@@ -123,7 +123,8 @@ def drip(f):
 
 # ---------------------------------------------------------------- a song: two passes, the second kept
 class Song:
-    def __init__(self, bpm, bars, seed, swing=0.06):
+    def __init__(self, bpm, bars, seed, swing=0.06, route=None):
+        self.route = route or {}   # instrument -> a bus of its own (the melody's, #163); the same 24 voices
         self.spb = 60.0 / bpm
         self.bars = bars
         self.L = bars * 4 * self.spb
@@ -136,8 +137,11 @@ class Song:
         b = beat + (self.swing if abs(beat % 1 - 0.5) < 1e-6 else 0.0)   # the offbeat eighths lag: the swing
         return max(0.0, (bar * 4 + b) * self.spb + (D.rng.uniform(-human, human) if human else 0.0))
 
-    def n(self, name, note, bar, beat, beats, vel=0.8, pan=None, human=0.008, **kw):
+    def n(self, name, note, bar, beat, beats, vel=0.8, pan=None, human=0.008, bus=None, **kw):
         ins = I(name)
+        bus = bus or self.route.get(name)
+        if bus:
+            kw['_bus'] = bus
         f = nf(note) if isinstance(note, str) else note
         dur = beats * self.spb
         s = ins.pick(f)
@@ -158,18 +162,38 @@ class Song:
         for p in (0, 1):
             self.drm.add(x, t0 + p * self.L, g, pan)
 
-    def render(self, wet=0.32, decay=3.0, dwet=0.12, ddecay=1.0, drums=1.0):
-        m = ps1.hall(self.mus.mix(), decay=decay, wet=wet)
-        dr = ps1.hall(self.drm.mix(), decay=ddecay, wet=dwet)
-        n = max(len(m), len(dr))
-        y = np.zeros((n, 2))
-        y[:len(m)] += m
-        y[:len(dr)] += dr * drums
+    def render(self, wet=0.32, decay=3.0, dwet=0.12, ddecay=1.0, drums=1.0, buses=None):
+        """The mix: the band through the hall; each bus (buses: name -> gain, wet, decay, and an EQ: lp, a dip at
+        dip_hz of dip_db) through its own; the drums through a short room."""
+        parts = [ps1.hall(self.mus.mix(), decay=decay, wet=wet)]
+        buses = buses or {}
+        for b in sorted(set(buses) | set(self.mus.bufs)):   # a bus with no settings plays as the band
+            o = buses.get(b, {})
+            x = self.mus.mix(b)
+            if o.get('dip_db'):
+                x = peak(x, o['dip_hz'], o['dip_db'], o.get('q', 1.0))
+            if o.get('lp'):
+                x = _lp(x, o['lp'], 1)
+            parts.append(ps1.hall(x, decay=o.get('decay', decay), wet=o.get('wet', wet)) * o.get('gain', 1.0))
+        parts.append(ps1.hall(self.drm.mix(), decay=ddecay, wet=dwet) * drums)
+        y = np.zeros((max(len(p) for p in parts), 2))
+        for p in parts:
+            y[:len(p)] += p
         return y
 
 
 def _lp(x, f, order=2):
     return signal.sosfiltfilt(signal.butter(order, f / (PSR / 2), 'low', output='sos'), x, axis=0)
+
+
+def peak(x, f, db, q=1.0):
+    """A peaking EQ (RBJ) at f: db < 0 dips it (the melody's presence, so it sits in the band)."""
+    A_ = 10 ** (db / 40)
+    w = 2 * np.pi * f / PSR
+    al = np.sin(w) / (2 * q)
+    b = np.array([1 + al * A_, -2 * np.cos(w), 1 - al * A_])
+    a = np.array([1 + al / A_, -2 * np.cos(w), 1 - al / A_])
+    return signal.lfilter(b / a[0], a / a[0], x, axis=0)
 
 
 def lofi(y, L, wow=0.0013, flutter=0.00018, lp=6200, sat=1.25, crackle=0.5, hiss=0.0025, seed=0):
@@ -224,13 +248,22 @@ def write_loop(out_dir, name, x2, pad):
     os.unlink(tmp)
 
 
+# ---------------------------------------------------------------- the melody's place in the mix (#163)
+# The melody on its own bus: about 4 dB over the rest of the band (A-weighted, where it plays), a little dip in its
+# presence and a little more hall, so it sings inside the band, not on top of it (0.110.0 had it 14 dB over).
+# The music box keeps its intro level (it was never over); at the end, under the flute, it only echoes.
+TOWN_BUSES = {'lead': dict(gain=0.32, wet=0.4, dip_hz=2600, dip_db=-3),
+              'box': dict(gain=0.92, wet=0.36, dip_hz=3000, dip_db=-1.5)}
+CRYPT_BUSES = {'lead': dict(gain=0.31, wet=0.38, dip_hz=2600, dip_db=-3)}
+
+
 # ---------------------------------------------------------------- Ravenhold: the town
 def town():
     """Ravenhold after the sky's judgment: cozy and warm, sad, and still hoping, like a JRPG town where something bad
     has happened (#162). D major with its borrowed minor iv (the bittersweet turn), 72 BPM, 24 bars: a music box alone
     by the fire, then the flute sings over a harp and warm strings; the middle falls to B minor and lifts on C major
     (hope); a soft brushed beat, a bell far off, rain on the roofs."""
-    s = Song(72, 24, 31000, swing=0.06)
+    s = Song(72, 24, 31000, swing=0.06, route={'flute': 'lead', 'box': 'box'})
     intro = [('D', ['D3', 'F#3', 'A3'], 'D2'), ('Bm', ['B2', 'D3', 'F#3'], 'B1'), ('G', ['G2', 'B2', 'D3'], 'G1'), ('A', ['A2', 'C#3', 'E3'], 'A1')]
     a_ = [('D', ['D3', 'F#3', 'A3', 'D4'], 'D2'), ('Bm', ['B2', 'D3', 'F#3', 'B3'], 'B1'), ('G', ['G2', 'B2', 'D3', 'G3'], 'G1'),
           ('Gm', ['G2', 'Bb2', 'D3', 'G3'], 'G1'), ('D/F#', ['F#2', 'A2', 'D3', 'F#3'], 'F#1'), ('Em7', ['E3', 'G3', 'B3', 'D4'], 'E2'),
@@ -257,7 +290,7 @@ def town():
     for bar, notes in ((0, ['A5', 'F#5', 'D5', 'F#5']), (1, ['F#5', 'D5', 'B4', 'D5']), (2, ['G5', 'D5', 'B4', 'D5']), (3, ['E5', 'C#5', 'A4', 'G5']),
                        (20, ['A5', 'F#5', 'D5', 'A5']), (21, ['F#5', 'D5', 'B4', 'F#5']), (22, ['G5', 'D5', 'Bb4', 'D5']), (23, ['E5', 'C#5', 'A4', 'E5'])):
         for i, nt in enumerate(notes):
-            s.n('box', nf(nt), bar, i, 1.8, 1.3 - 0.1 * i, human=0.012)
+            s.n('box', nf(nt), bar, i, 1.8, (1.3 - 0.1 * i) * (0.7 if bar >= 20 else 1), human=0.012)
     mel = [(4, 0, 'F#5', 2), (4, 2, 'E5', 1), (4, 3, 'D5', 1), (5, 0, 'B4', 3), (5, 3, 'A4', 0.5), (5, 3.5, 'B4', 0.5),
            (6, 0, 'D5', 1.5), (6, 1.5, 'E5', 0.5), (6, 2, 'D5', 1), (6, 3, 'B4', 1), (7, 0, 'Bb4', 3), (7, 3, 'A4', 1),
            (8, 0, 'A4', 1), (8, 1, 'D5', 1), (8, 2, 'F#5', 1.5), (8, 3.5, 'E5', 0.5), (9, 0, 'G5', 2), (9, 2, 'F#5', 1), (9, 3, 'E5', 1),
@@ -283,7 +316,7 @@ def town():
             s.d(Sh, bar, e * 0.5, 0.45 if e % 2 else 0.28, 0.3)
         if bar % 4 == 3:
             s.d(Rm, bar, 3.5, 0.3, -0.2)
-    y = s.render(wet=0.3, decay=2.8, dwet=0.12, ddecay=0.9, drums=0.5)
+    y = s.render(wet=0.3, decay=2.8, dwet=0.12, ddecay=0.9, drums=0.5, buses=TOWN_BUSES)
     n = len(y)
     keep = D.rng
     D.seed(31001)
@@ -300,7 +333,7 @@ def dungeon():
     D minor with a Dorian lift, 96 BPM, 32 bars: a driving bass and string ostinato, a lofi breakbeat, the organ and
     the choir in the dark; the flute carries the theme, the choir and strings answer, a harp sparkles in the third part;
     a bell and the timpani mark the sections. No crashes, no brass stabs."""
-    s = Song(96, 32, 32000, swing=0.04)
+    s = Song(96, 32, 32000, swing=0.04, route={'flute': 'lead'})
     prog = [('D2', ['D3', 'F3', 'A3']), ('D2', ['D3', 'F3', 'A3']), ('Bb1', ['Bb2', 'D3', 'F3']), ('C2', ['C3', 'E3', 'G3']),
             ('D2', ['D3', 'F3', 'A3']), ('D2', ['D3', 'F3', 'A3']), ('Bb1', ['Bb2', 'D3', 'F3']), ('A1', ['A2', 'C#3', 'E3']),
             ('G1', ['G2', 'Bb2', 'D3']), ('D2', ['D3', 'F3', 'A3']), ('Eb2', ['Eb3', 'G3', 'Bb3']), ('C2', ['C3', 'E3', 'G3']),
@@ -366,7 +399,7 @@ def dungeon():
             s.d(Ho, bar, 3.5, 0.3, 0.3)
         if bar % 8 == 7:
             s.d(Rm, bar, 3.25, 0.3, -0.2)
-    y = s.render(wet=0.3, decay=2.6, dwet=0.12, ddecay=0.9, drums=0.62)
+    y = s.render(wet=0.3, decay=2.6, dwet=0.12, ddecay=0.9, drums=0.62, buses=CRYPT_BUSES)
     return lofi(y, s.L, wow=0.0011, flutter=0.00016, lp=6000, crackle=0.5, seed=32002), s.L
 
 

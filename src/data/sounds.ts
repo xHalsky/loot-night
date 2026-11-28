@@ -45,9 +45,9 @@ export const MIX: Record<string, number> = {
   aoj_ring: 0.8, aoj_spark: 0.6, aoj_word: 0.75, aoj_strike: 1.0, aoj_quench: 0.4, aoj_ageof: 0.65, aoj_glint: 0.3,
   ui_panel: 0.45, ui_login: 0.55, ui_verified: 0.5,
   aoj_theme: 0.6,
-  // the RPG's music in play (#159): each at about -32.5 dB A-weighted as played (the files differ); 0.109.0's 0.22 to
-  // 0.26 left it unheard (#160); the effects sit under it (AOJ_SFX_GAIN, #161)
-  mus_town: 0.46, mus_dungeon: 0.38, mus_boss: 0.68,
+  // the RPG's music in play (#159): each as loud as 0.110.0's by LUFS (the files differ; #163 moved the melody into
+  // the band); 0.109.0's 0.22 to 0.26 left it unheard (#160); the effects sit under it (AOJ_SFX_GAIN, #161)
+  mus_town: 0.58, mus_dungeon: 0.5, mus_boss: 0.68,
 };
 
 /** Seamless loops: their loop length in seconds (the baked files carry LOOP_PAD of wrap-around on both sides). */

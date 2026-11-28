@@ -195,8 +195,8 @@ listening, so her sounds are the most important ones in the game.
     through one AOJ bus in `ui/audio.ts`: a gentle roll-off at `AOJ_TOP_HZ` (9,500 Hz, the console's own top), then
     one glue compressor (`AOJ_GLUE_DB` -22 dB, ratio 2.5, slow release) that the effects and the music share, so they
     breathe together like one speaker. The effects come in `AOJ_SFX_GAIN` (0.45, about -7 dB) under the music: in a
-    fight on the Crypt the effects alone measure 2 to 6 dB under the music alone, their peaks under its peaks, and a
-    fight lifts the whole only 2 to 3 dB. The audio-first cues (the legendary, the full bag, the goblin, a hero down,
+    fight on the Crypt the effects alone measure 6 to 8 dB under the music alone (unweighted), their peaks under its
+    peaks. The audio-first cues (the legendary, the full bag, the goblin, a hero down,
     an enrage, a wipe, the SMASH wind-up) have their `MIX` raised by the same 7 dB, so they still stand out. Her side,
     the room and the phone are not on this bus.
   - **Real life keeps its own** (the desk, her, the phone, the dog): the RPG's sounds never stand in for them, nor theirs
@@ -216,9 +216,15 @@ listening, so her sounds are the most important ones in the game.
 
   - Each is an exact loop (rendered twice, the second pass kept, so the notes and the reverb over its end ring into
     its start; the tape's wow runs whole cycles per loop), at 22,050 Hz stereo, `LOOP_SEC` in `data/sounds.ts`.
-  - Each track at about -32.5 dB A-weighted as played (`MIX` 0.38 to 0.68: the files differ; #160: at 0.22 to 0.26
-    it sat 9 dB under the blows and went unheard), with the effects under it (above): over her through the shut door,
-    about level with her TV while you peek. A new track crossfades in over `MUSIC_FADE_SEC`
+  - **The mix inside each track** (#163): the melody sings inside the band, not on top of it. It has a bus of its own
+    in `aoj_music.py` (`TOWN_BUSES`, `CRYPT_BUSES`; the same 24 voices): about 4 dB over the rest of the band where it
+    plays (A-weighted), with a small dip in its presence (-3 dB at 2.6 kHz) and a little more hall. In 0.110.0 the
+    flute stood 14 dB over everything. Ravenhold's music box keeps its level in the intro (it was never over); at the
+    end, under the flute, it only echoes. The Crypt's answers (strings and choir) sit 2 dB under the band.
+  - Each track as loud as 0.110.0's (`MIX` 0.5 to 0.68: the files differ; matched by integrated loudness, LUFS,
+    since A-weighting undercounts the band's low end; #160: at 0.22 to 0.26 it sat 9 dB under the blows and went
+    unheard), with the effects under it (above): over her through the shut door, about level with her TV while you
+    peek. A new track crossfades in over `MUSIC_FADE_SEC`
     (1.6 s); paused, the music holds its place silently; none while the launch runs (it has its own theme) or off the
     night. `test/music.py` checks it.
 - **The launch's sound and music** (#127; [aoj-world.md](aoj-world.md) §7b): the launch (the whole of it on the first Monday,
@@ -501,6 +507,13 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
   (96 BPM, a driving ostinato and a breakbeat) without getting aggressive. Rejected: a full battle theme in the crypt
   (crashes, brass stabs, a hard beat: tiring over a night, and it would steal Judgment's place); a minor-key town (all
   sad, no hope).
+- **The melody inside the band** (0.110.1, #163; Paweł on 0.110.0: "the melody instruments overpower the tracks").
+  Measured on the stems, the flute stood about 14 dB over the rest in both tracks; now about 4. Rejected:
+  - Lowering the flute's velocity in the score: the console's samples change colour with velocity, and the box, the
+    answers and the doubling would need their own passes; a bus moves the melody as one.
+  - Compressing the whole track to tame the melody: it squashes the beat and the band's swells with it.
+  - Levelling the new files by A-weighting: it undercounts the band's low end, and the tracks came out 2 to 3.6 dB
+    louder than 0.110.0's; LUFS keeps them where they were.
 - **Music in play: the King's Field revival** (0.109.0, #159; Paweł). The console's own instruments keep it in the
   world and the launch's family; the lofi beat and master give it the revival's warmth. It sits under her sounds
   because the stealth is listening. Rejected: one track for the whole RPG (town, crypt and a boss want different

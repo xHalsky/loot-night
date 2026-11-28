@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.110.1 (2026-11-28)
+
+Paweł on 0.110.0: he likes the tracks, but the melody instruments overpower them (#163).
+
+- **The melody sits inside the band** in Ravenhold and the Crypt. Measured on the stems, the flute stood about 14 dB
+  over everything else in both; now about 4 (A-weighted, where it plays). It has a bus of its own in `aoj_music.py`
+  (`TOWN_BUSES`, `CRYPT_BUSES`) sharing the console's 24 voices: lower, a small dip at 2.6 kHz, a little more hall.
+  Ravenhold's music box keeps its intro level (it was +2 dB, never over) and only echoes under the flute at the end.
+  The Crypt's answers already sat 2 dB under the band and stay.
+- Re-levelled to 0.110.0's loudness by LUFS (`MIX` town 0.58, dungeon 0.5; the boss unchanged at 0.68). In a fight
+  the effects measure 6 to 8 dB under the Crypt (unweighted).
+- `ps1.Sequencer` can send a note to a bus of its own (`_bus`); without one everything renders as before: Judgment
+  and the launch theme re-bake byte for byte.
+- Sims unchanged (sound only).
+
 ## 0.110.0 (2026-11-28)
 
 Paweł on 0.109.1: the RPG's effects are too loud against the music and should sound like one source (#161); the town

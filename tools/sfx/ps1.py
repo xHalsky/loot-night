@@ -188,6 +188,7 @@ class Sequencer:
 
     def __init__(self, length):
         self.buf = np.zeros((int(length * PSR) + PSR * 6, 2))
+        self.bufs = {}    # notes sent to a bus of their own (kw _bus): the same voices, mixed apart (#163)
         self.reqs = []    # (at, inst, f, dur, vel, pan, kw)
         self.notes = []   # (start, end) as played, for the voice count
 
@@ -213,6 +214,10 @@ class Sequencer:
                 active.remove(j)
             active.append(i)
         for i, (at, _, inst, f, dur, vel, pan, kw) in enumerate(reqs):
+            bus = kw.get('_bus')
+            if bus is not None:
+                kw = {k: v for k, v in kw.items() if k != '_bus'}
+            buf = self.buf if bus is None else self.bufs.setdefault(bus, np.zeros_like(self.buf))
             y = inst.render(f, dur, vel, **kw)
             m = int((cut[i] - at) * PSR)
             if m < len(y):
@@ -223,10 +228,10 @@ class Sequencer:
             p = inst.pan if pan is None else pan
             lg, rg = np.cos((p + 1) * np.pi / 4), np.sin((p + 1) * np.pi / 4)
             k = int(at * PSR)
-            n = min(len(y), len(self.buf) - k)
+            n = min(len(y), len(buf) - k)
             if n > 0:
-                self.buf[k:k + n, 0] += y[:n] * lg
-                self.buf[k:k + n, 1] += y[:n] * rg
+                buf[k:k + n, 0] += y[:n] * lg
+                buf[k:k + n, 1] += y[:n] * rg
             self.notes.append((at, at + len(y) / PSR))
 
     def add(self, x, at, gain=1.0, pan=0.0):
@@ -238,9 +243,9 @@ class Sequencer:
             self.buf[i:i + m, 0] += x[:m] * gain * lg
             self.buf[i:i + m, 1] += x[:m] * gain * rg
 
-    def mix(self):
+    def mix(self, bus=None):
         self._render()
-        return self.buf
+        return self.buf if bus is None else self.bufs.get(bus, np.zeros_like(self.buf))
 
     def voices_max(self, step=0.02):
         if not self.notes:
