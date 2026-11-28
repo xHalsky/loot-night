@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.109.1 (2026-11-28)
+
+Paweł on 0.109.0: he doesn't hear the new music (#160).
+
+- **The music is about 9 dB louder** (`MIX` town 0.59, dungeon 0.83, boss 0.72; were 0.22 to 0.26). Measured as
+  played (A-weighted) it was about -41 dB: 9 dB under each blow, as quiet as her TV through the shut door. The files
+  were levelled on their loudest drum hit, so most of each track sat well below that. Now it is about -32 dB, as loud
+  as you hear a blow. In the build it is over her TV through the shut door and about level with it while you peek.
+- `test/music.py` now measures the game's output in Chrome: with nothing but the town's music it comes out at about
+  -38 dBFS.
+
 ## 0.109.0 (2026-11-28)
 
 Paweł's notes: her sounds overpower everything and give away where she is by their loudness; the TV is annoying; the

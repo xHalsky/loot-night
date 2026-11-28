@@ -255,6 +255,15 @@ export function music(cue: string | null, level = 1) {
   src.start(now, ls);
   mus = { cue, level, src, gain: g };
 }
+/** For tests: how loud the game comes out right now (RMS of the master, dB full scale; -120 silent). */
+let meterNode: AnalyserNode | null = null;
+export function outputLevel(): number {
+  if (!ctx || !master) return -120;
+  if (!meterNode) { meterNode = ctx.createAnalyser(); meterNode.fftSize = 8192; master.connect(meterNode); }
+  const d = new Float32Array(meterNode.fftSize); meterNode.getFloatTimeDomainData(d);
+  let e = 0; for (const v of d) e += v * v;
+  return 10 * Math.log10(e / d.length + 1e-12);
+}
 /** For tests: the track playing and its level. */
 export const musicNow = () => (mus ? { cue: mus.cue, level: mus.level } : null);
 export const stopAmbience = () => ambience(null);

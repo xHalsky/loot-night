@@ -33,6 +33,12 @@ async def main():
         await pg.wait_for_timeout(300)
         now = await ev("L.audio.musicNow()")
         check(now and now['cue'] == 'mus_town' and now['level'] == 1, f'in town: Ravenhold {now}')
+        await pg.wait_for_timeout(2500)   # past its fade in
+        lv = []
+        for _ in range(12):
+            lv.append(await ev("L.audio.outputLevel()")); await pg.wait_for_timeout(250)
+        lv = sorted(lv)[len(lv) // 2]
+        check(lv > -42, f'...and it is heard: the game comes out at {lv:.1f} dBFS with nothing but the music (#160)')
         await ev("g.paused = true; 0"); await pg.wait_for_timeout(200)
         now = await ev("L.audio.musicNow()")
         check(now and now['cue'] == 'mus_town' and now['level'] == 0, f'paused: it holds, silent {now}')

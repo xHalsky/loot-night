@@ -208,7 +208,9 @@ listening, so her sounds are the most important ones in the game.
 
   - Each is an exact loop (rendered twice, the second pass kept, so the notes and the reverb over its end ring into
     its start; the tape's wow runs whole cycles per loop), at 22,050 Hz stereo, `LOOP_SEC` in `data/sounds.ts`.
-  - Under everything (`MIX` 0.22 to 0.26): her sounds stay above it. A new track crossfades in over `MUSIC_FADE_SEC`
+  - About as loud as you hear a blow (`MIX` 0.59 to 0.83, about -32 dB A-weighted as played; #160: at 0.22 to 0.26
+    it sat 9 dB under the blows and went unheard): over her through the shut door, about level with her TV while you
+    peek. A new track crossfades in over `MUSIC_FADE_SEC`
     (1.6 s); paused, the music holds its place silently; none while the launch runs (it has its own theme) or off the
     night. `test/music.py` checks it.
 - **The launch's sound and music** (#127; [aoj-world.md](aoj-world.md) §7b): the launch (the whole of it on the first Monday,
