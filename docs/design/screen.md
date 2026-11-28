@@ -191,6 +191,14 @@ listening, so her sounds are the most important ones in the game.
   - **Mix** (`MIX`): the blows come about once a second all night, so they sit quiet, under everything; the skills a
     step up; the big moves, the bosses' falls and the audio-first cues the loudest. Repeats are thinned in `ui/audio.ts`
     (a Fire hitting five plays once, a swarm's five bites once).
+  - **One console, one source** (#161): every RPG sound (the effects, the RPG's audio-first cues and the music) goes
+    through one AOJ bus in `ui/audio.ts`: a gentle roll-off at `AOJ_TOP_HZ` (9,500 Hz, the console's own top), then
+    one glue compressor (`AOJ_GLUE_DB` -22 dB, ratio 2.5, slow release) that the effects and the music share, so they
+    breathe together like one speaker. The effects come in `AOJ_SFX_GAIN` (0.45, about -7 dB) under the music: in a
+    fight on the Crypt the effects alone measure 2 to 6 dB under the music alone, their peaks under its peaks, and a
+    fight lifts the whole only 2 to 3 dB. The audio-first cues (the legendary, the full bag, the goblin, a hero down,
+    an enrage, a wipe, the SMASH wind-up) have their `MIX` raised by the same 7 dB, so they still stand out. Her side,
+    the room and the phone are not on this bus.
   - **Real life keeps its own** (the desk, her, the phone, the dog): the RPG's sounds never stand in for them, nor theirs
     for the RPG's (no apartment latch on the Hook, no desk slam on a SMASH).
   - **Listening:** `python3 tools/sfx/aoj_reel.py /tmp/out` writes every cue in groups at the game's mix, and a short
@@ -202,15 +210,15 @@ listening, so her sounds are the most important ones in the game.
 
   | Track | Where | What |
   |---|---|---|
-  | Ravenhold (`mus_town`, 76.8 s) | The town | The refuge in the rain: D Dorian, 75 BPM; a harp turning over warm strings, a round bass, a soft brushed beat, the flute singing in the middle and the end, a church bell far off, rain on the roofs |
-  | The Crypt (`mus_dungeon`, 64 s) | The dungeon | Lonely and slow: D Phrygian, 60 BPM; an organ drone and a choir in the dark, a music box falling down the scale in a huge hall, a flute alone, a slow heavy beat from bar 5, a toll far off, water dripping |
+  | Ravenhold (`mus_town`, 80 s) | The town | Cozy, sad and still hoping, a JRPG town after something bad happened (#162): D major with its borrowed minor iv (the bittersweet turn), 72 BPM; a music box alone by the fire, then the flute sings over a harp and warm strings and a round bass; the middle falls to B minor under a humming choir and lifts on C major; a soft brushed beat, a bell far off, rain on the roofs |
+  | The Crypt (`mus_dungeon`, 80 s) | The dungeon | On the move, a battle theme that does not tire (it is heard the most; #162): D minor with a Dorian lift, 96 BPM; a driving bass and a low string ostinato in eighths, a lofi breakbeat, the organ and the choir in the dark; the flute carries the theme with the strings an octave under, the choir and the strings answer, a harp sparkles in the third part; a bell and the timpani mark the sections; no crashes, no brass stabs (those are Judgment's) |
   | Judgment (`mus_boss`, 60 s) | A boss or the Abbot stands (from his pack waiting in the corridor) | D minor and its Phrygian dominant, 96 BPM; a driving ostinato in the low strings and the bass, the choir stabbing on every change, the organ, dark horns carrying the theme, timpani, a bell every eight bars, a harder beat |
 
   - Each is an exact loop (rendered twice, the second pass kept, so the notes and the reverb over its end ring into
     its start; the tape's wow runs whole cycles per loop), at 22,050 Hz stereo, `LOOP_SEC` in `data/sounds.ts`.
-  - About as loud as you hear a blow (`MIX` 0.59 to 0.83, about -32 dB A-weighted as played; #160: at 0.22 to 0.26
-    it sat 9 dB under the blows and went unheard): over her through the shut door, about level with her TV while you
-    peek. A new track crossfades in over `MUSIC_FADE_SEC`
+  - Each track at about -32.5 dB A-weighted as played (`MIX` 0.38 to 0.68: the files differ; #160: at 0.22 to 0.26
+    it sat 9 dB under the blows and went unheard), with the effects under it (above): over her through the shut door,
+    about level with her TV while you peek. A new track crossfades in over `MUSIC_FADE_SEC`
     (1.6 s); paused, the music holds its place silently; none while the launch runs (it has its own theme) or off the
     night. `test/music.py` checks it.
 - **The launch's sound and music** (#127; [aoj-world.md](aoj-world.md) §7b): the launch (the whole of it on the first Monday,
@@ -467,7 +475,7 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
 - **Size:** the build grows to 928 KB, still one file that loads instantly. Lower bitrates were not worth it:
   through-wall sounds are already 32 kbps. With the RPG's own sounds (#155, 95 cues) and the launch's music it is about
   4.7 MB; the RPG's files are 22,050 Hz at 40 kbps (their console holds nothing above 11 kHz). The three music loops
-  (#159) add 1.2 MB (22,050 Hz stereo at 48 kbps): about 6.2 MB.
+  (#159, #162) add 1.3 MB (22,050 Hz stereo at 48 kbps): about 6.4 MB.
 - **Her sound goes by the door, not the room** (0.109.0, #158; Paweł): with every room at its own volume and dullness,
   you could tell where she was by how loud she was, which made listening too easy; and next door she overpowered
   everything. Now the shut door muffles all of her alike and a peek opens it up: listening tells you what she is
@@ -476,6 +484,23 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
   her door (they are in your room).
 - **The TV through a TV speaker** (0.109.0, #158): a full-range TV over the walls was the loudest, clearest thing in
   the flat and grated over time. Baked through a small set's speaker and its compressor, and lower.
+- **The effects under the music, one source** (0.110.0, #161; Paweł: "the AOJ sound effects are too loud compared to
+  music ... sound like they come from one source"). With the music raised in #160 the blows still landed 2 to 5 dB
+  over it, every second, and the two sounded like separate things, clean effects over a lofi record. Now they share
+  one bus, one top and one glue compressor, and the effects sit about 7 dB lower. Rejected:
+  - Raising the music again: it would sit over her through the door, and listening is the stealth.
+  - Ducking the music under each blow (sidechain): with a blow a second the music would pump all fight.
+  - A low-pass as heavy as the music's own lofi master on the effects: the crunch that gives the blows their weight
+    (#157) lives at 2 to 5 kHz; only the top over 9.5 kHz goes.
+  - Turning every effect down alike: the audio-first cues (the legendary, a hero down, the goblin) must still cut
+    through, so their `MIX` came up by the same 7 dB.
+- **Ravenhold sad but hopeful, the Crypt a battle theme** (0.110.0, #162; Paweł). The first Ravenhold was a pleasant
+  rainy Dorian loop with nothing behind it; the town has been judged and still stands, so it is now a JRPG town after
+  something bad: warm major chords turning to the minor iv, a lonely music box, a hopeful lift in the middle. The first
+  Crypt (60 BPM, Phrygian, an organ drone) was the right dark but too sedated for the tune heard most; now it moves
+  (96 BPM, a driving ostinato and a breakbeat) without getting aggressive. Rejected: a full battle theme in the crypt
+  (crashes, brass stabs, a hard beat: tiring over a night, and it would steal Judgment's place); a minor-key town (all
+  sad, no hope).
 - **Music in play: the King's Field revival** (0.109.0, #159; Paweł). The console's own instruments keep it in the
   world and the launch's family; the lofi beat and master give it the revival's warmth. It sits under her sounds
   because the stealth is listening. Rejected: one track for the whole RPG (town, crypt and a boss want different

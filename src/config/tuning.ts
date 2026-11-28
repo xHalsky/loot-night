@@ -440,6 +440,11 @@ export const T = {
   DOOR_SOUND_SEC: 0.06,           // how fast it follows the door (a time constant)
   AMB_FADE_SEC: 0.6,              // her TV, kettle and shower fade in and out this fast
   MUSIC_FADE_SEC: 1.6,            // the RPG's music (#159): one track crossfades into the next this fast
+  // Age of Judgment as one machine playing (#161): its music and its effects through one output (the console's top end,
+  // a gentle glue compressor); the effects trimmed under the music
+  AOJ_SFX_GAIN: 0.45,             // about -7 dB: the effects sit under the music, not over it (a fight adds 2 to 3 dB to it)
+  AOJ_TOP_HZ: 9500,               // the console's output rolls off above this
+  AOJ_GLUE_DB: -22,               // the glue's threshold (ratio 2.5, soft knee): the loud moments lean on the music a little
   TV_LAUGH_CHANCE: 0.35,          // at each TV sound tick (2.5 s): the laugh track
   SLEEP_BREATH_CHANCE: 0.25,      // at each sleep tick (3 s): you hear her breathe (bedroom, very quiet)
   APT_MOVE_SEC: 2,

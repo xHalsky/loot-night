@@ -56,7 +56,7 @@ async def main():
         now = await ev("L.audio.musicNow()")
         check(now and now['cue'] == 'mus_dungeon', f'he falls: back to the Crypt {now}')
         lp = await ev("L.audio.loopPoints()")
-        for cue, sec in (('mus_town', 76.8), ('mus_dungeon', 64), ('mus_boss', 60)):
+        for cue, sec in (('mus_town', 80), ('mus_dungeon', 80), ('mus_boss', 60)):
             s, e = lp[cue]
             check(abs((e - s) - sec) < 0.01 and 0.24 < s < 0.4, f'{cue} loops {s:.3f}..{e:.3f}')
         check(not errs, 'no page errors ' + str(errs[:2]))

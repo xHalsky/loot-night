@@ -3,6 +3,28 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.110.0 (2026-11-28)
+
+Paweł on 0.109.1: the RPG's effects are too loud against the music and should sound like one source (#161); the town
+should be cozy, sad and hopeful, and the dungeon theme less sedated (#162).
+
+- **One AOJ bus** (#161): the RPG's effects and its music now go through one roll-off (`AOJ_TOP_HZ` 9,500 Hz) and one
+  shared glue compressor (`AOJ_GLUE_DB` -22 dB), so they breathe together like one speaker. The effects come in
+  `AOJ_SFX_GAIN` 0.45 (about -7 dB) under the music; the blows' own `MIX` came down a little more (slash 0.3 to 0.22,
+  and so on). Measured in Chrome in a fight on the Crypt: the effects alone sit 2 to 6 dB under the music alone, their
+  peaks under its peaks (before, the blows landed 2 to 5 dB over it). The audio-first cues (legendary, full bag,
+  goblin, hero down, enrage, wipe, the SMASH wind-up) were raised by the same 7 dB, so they still cut through.
+- **Ravenhold rewritten** (#162): 80 s, D major with its borrowed minor iv, 72 BPM. A music box alone by the fire,
+  then the flute over a harp, warm strings and a round bass; the middle falls to B minor under a humming choir and
+  lifts on C major. Rain, a bell far off, a soft brushed beat.
+- **The Crypt rewritten** (#162): 80 s, D minor with a Dorian lift, 96 BPM (was 60). A driving bass and string
+  ostinato, a lofi breakbeat, the organ and choir; the flute carries the theme, the choir and strings answer, a harp in
+  the third part, a bell and timpani marking the sections. No crashes or brass stabs, so it doesn't tire and leaves
+  Judgment its weight.
+- The music is re-levelled to the new files (`MIX` town 0.46, dungeon 0.38, boss 0.68), each still about -32.5 dB
+  A-weighted as played. `LOOP_SEC`, `test/sound.py` and `test/music.py` take the new loop lengths.
+- Sims unchanged (sound only).
+
 ## 0.109.1 (2026-11-28)
 
 Paweł on 0.109.0: he doesn't hear the new music (#160).

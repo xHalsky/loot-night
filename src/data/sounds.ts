@@ -15,15 +15,16 @@ export const MIX: Record<string, number> = {
   // hear while Excel covers the screen (synergy.md): legendary, bagfull, goblin, goblincatch, goblinlost, down, enrage,
   // wipe, and the SMASH wind-up. The blows come about once a second all night: quiet, under everything; the skills a
   // step up; the big moves, the bosses' falls and the audio-first cues the loudest.
-  legendary: 0.85, bagfull: 0.6, goblin: 0.6, goblincatch: 0.65, goblinlost: 0.5, down: 0.6, enrage: 0.8,
-  wipe: 0.65, slam: 0.75, coins: 0.5, trash: 0.5,
-  rpg_slash: 0.3, rpg_stab: 0.28, rpg_bolt: 0.28, rpg_smite: 0.28, rpg_bash: 0.5, rpg_backstab: 0.5, rpg_fire: 0.5,
-  rpg_frost: 0.45, rpg_crit: 0.4, rpg_combo: 0.45, rpg_shieldbreak: 0.6, rpg_whiff: 0.18,
-  rpg_hurt: 0.28, rpg_bite: 0.24, rpg_hex: 0.34, rpg_darkmend: 0.3,
+  // the audio-first ones a step over the rest, since every effect is trimmed under the music (AOJ_SFX_GAIN, #161)
+  legendary: 1.4, bagfull: 1.0, goblin: 1.0, goblincatch: 1.07, goblinlost: 0.82, down: 1.0, enrage: 1.32,
+  wipe: 1.07, slam: 0.75, coins: 0.5, trash: 0.5,
+  rpg_slash: 0.22, rpg_stab: 0.2, rpg_bolt: 0.2, rpg_smite: 0.2, rpg_bash: 0.5, rpg_backstab: 0.5, rpg_fire: 0.5,
+  rpg_frost: 0.45, rpg_crit: 0.32, rpg_combo: 0.45, rpg_shieldbreak: 0.6, rpg_whiff: 0.15,
+  rpg_hurt: 0.2, rpg_bite: 0.17, rpg_hex: 0.34, rpg_darkmend: 0.3,
   rpg_taunt: 0.5, rpg_smoke: 0.45, rpg_mend: 0.45, rpg_ward: 0.45, rpg_heal: 0.3,
   rpg_laststand: 0.6, rpg_heist: 0.55, rpg_cataclysm: 0.7, rpg_miracle: 0.6,
   rpg_levelup: 0.5, rpg_revive: 0.45, rpg_refuse: 0.35, rpg_ui: 0.4, rpg_swap: 0.35,
-  rpg_wind_smash: 0.9, rpg_smash: 0.85, rpg_wind_toll: 0.6, rpg_toll: 0.7, rpg_wind_execute: 0.7, rpg_execute: 0.85,
+  rpg_wind_smash: 1.5, rpg_smash: 0.85, rpg_wind_toll: 0.6, rpg_toll: 0.7, rpg_wind_execute: 0.7, rpg_execute: 0.85,
   rpg_wind_hook: 0.4, rpg_hook: 0.5, rpg_wind_shove: 0.45, rpg_shove: 0.55, rpg_interrupt: 0.6,
   die_hollow: 0.45, die_guardian: 0.48, die_revenant: 0.45, die_penitent: 0.42, die_confessor: 0.42, die_cherub: 0.3,
   die_ironwing: 0.4, die_vigil: 0.4, die_gravedigger: 0.5, die_gaoler: 0.8, die_bellringer: 0.8, die_inquisitor: 0.8,
@@ -44,14 +45,14 @@ export const MIX: Record<string, number> = {
   aoj_ring: 0.8, aoj_spark: 0.6, aoj_word: 0.75, aoj_strike: 1.0, aoj_quench: 0.4, aoj_ageof: 0.65, aoj_glint: 0.3,
   ui_panel: 0.45, ui_login: 0.55, ui_verified: 0.5,
   aoj_theme: 0.6,
-  // the RPG's music in play (#159): as loud as you hear a blow (about -32 dB A-weighted as played; the files differ,
-  // the Crypt the darkest); 0.107's 0.22 to 0.26 left it 9 dB under the blows, unheard (#160)
-  mus_town: 0.59, mus_dungeon: 0.83, mus_boss: 0.72,
+  // the RPG's music in play (#159): each at about -32.5 dB A-weighted as played (the files differ); 0.109.0's 0.22 to
+  // 0.26 left it unheard (#160); the effects sit under it (AOJ_SFX_GAIN, #161)
+  mus_town: 0.46, mus_dungeon: 0.38, mus_boss: 0.68,
 };
 
 /** Seamless loops: their loop length in seconds (the baked files carry LOOP_PAD of wrap-around on both sides). */
 export const LOOP_SEC: Record<string, number> = { tv: 9, kettle: 4, shower: 4, bath: 8, rain: 6,
-  mus_town: 76.8, mus_dungeon: 64, mus_boss: 60 };   // the music (#159): tools/sfx/aoj_music.py's LENGTHS
+  mus_town: 80, mus_dungeon: 80, mus_boss: 60 };   // the music (#159): tools/sfx/aoj_music.py's LENGTHS
 export const LOOP_PAD = 0.25;
 
 /** Her activity -> its continuous sound while she is at it. */

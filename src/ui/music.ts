@@ -14,8 +14,12 @@ export function musicFor(): string | null {
   return n.enemies.some(e => e.hp > 0 && (e.boss || e.defId === 'troll')) ? 'mus_boss' : 'mus_dungeon';
 }
 
+let muted = false;
+/** For the tests: the music held silent (to measure the effects alone). */
+export const muteMusic = (on: boolean) => { muted = on; };
+
 /** Every frame. */
 export function updateMusic() {
   const g = S.g;
-  music(musicFor(), g.paused || g.howto ? 0 : 1);
+  music(musicFor(), g.paused || g.howto || muted ? 0 : 1);
 }

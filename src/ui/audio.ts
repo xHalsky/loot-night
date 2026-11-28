@@ -13,6 +13,7 @@ let doorLP: BiquadFilterNode | null = null, doorGain: GainNode | null = null;   
 let roomBus: GainNode | null = null;    // your side of the door
 let hsIn: GainNode | null = null, hsFilter: BiquadFilterNode | null = null;   // the headset over both
 let gameBus: GainNode | null = null;
+let aojIn: GainNode | null = null, aojSfx: GainNode | null = null;   // Age of Judgment: one machine playing (#161)
 let doorNow = -1;
 
 // ---------- the sample bank ----------
@@ -98,6 +99,14 @@ export function initAudio() {
     roomBus = ctx.createGain(); roomBus.gain.value = 1; roomBus.connect(hsIn);
     doorNow = 0; doorTo = { lowpass: T.DOOR_SHUT_LOWPASS, gain: T.DOOR_SHUT_GAIN };
     gameBus = ctx.createGain(); gameBus.gain.value = 1; gameBus.connect(master);
+    // Age of Judgment's own (#161): its music and its effects through one output, the console's top end and a gentle
+    // glue, so they sound like one machine playing; the effects trimmed under the music
+    aojIn = ctx.createGain(); aojIn.gain.value = 1;
+    const dac = ctx.createBiquadFilter(); dac.type = 'lowpass'; dac.frequency.value = T.AOJ_TOP_HZ; dac.Q.value = 0.6;
+    const glue = ctx.createDynamicsCompressor();
+    glue.threshold.value = T.AOJ_GLUE_DB; glue.knee.value = 12; glue.ratio.value = 2.5; glue.attack.value = 0.01; glue.release.value = 0.25;
+    aojIn.connect(dac); dac.connect(glue); glue.connect(gameBus);
+    aojSfx = ctx.createGain(); aojSfx.gain.value = T.AOJ_SFX_GAIN; aojSfx.connect(aojIn);
     void loadBank(ctx);
   } catch { ctx = null; }
 }
@@ -126,6 +135,9 @@ export const doorSound = () => (doorLP && doorGain ? { ...doorTo, open: doorNow 
 
 type Bus = 'game' | 'apt' | 'room' | 'loud';
 const out = (bus: Bus) => (bus === 'apt' ? aptBus : bus === 'room' ? roomBus : bus === 'loud' ? master : gameBus);
+/** Age of Judgment's own effects (#161): they go through its output with its music, never the room's. */
+const AOJ_FX = new Set(['legendary', 'bagfull', 'trash', 'goblin', 'goblincatch', 'goblinlost', 'down', 'enrage', 'wipe']);
+const isAoj = (cue: string) => cue.startsWith('rpg_') || cue.startsWith('die_') || AOJ_FX.has(cue);
 
 interface PlayOpts { vol?: number; bus?: Bus; when?: number; lowpass?: number; jitter?: number; variant?: number; pan?: number }
 
@@ -136,7 +148,8 @@ export const soundLog = (clear = false) => { const out = heard.slice(); if (clea
 /** Starts a sample cue; returns its source and gain (to stop it), or null when it is not loaded (yet). */
 function start(cue: string, o: PlayOpts = {}): { src: AudioBufferSourceNode; g: GainNode } | null {
   const list = buffers[cue];
-  const dest = out(o.bus ?? 'game');
+  const bus = o.bus ?? 'game';
+  const dest = bus !== 'apt' && bus !== 'room' && isAoj(cue) ? aojSfx : out(bus);   // the game's own, through the game (#161)
   if (!ctx || !dest || !list?.length) return null;
   let k = o.variant != null ? o.variant % list.length : Math.floor(Math.random() * list.length);
   if (o.variant == null && list.length > 1 && k === lastPick[cue]) k = (k + 1) % list.length;   // never the same step twice
@@ -251,7 +264,7 @@ export function music(cue: string | null, level = 1) {
   const g = ctx.createGain();
   g.gain.setValueAtTime(0, now);
   g.gain.linearRampToValueAtTime((MIX[cue] ?? 0.3) * level, now + T.MUSIC_FADE_SEC);
-  src.connect(g); g.connect(gameBus);
+  src.connect(g); g.connect(aojIn ?? gameBus);   // the game's own output (#161)
   src.start(now, ls);
   mus = { cue, level, src, gain: g };
 }

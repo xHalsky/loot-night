@@ -27,7 +27,7 @@ from dsp import SR, tt
 from ps1 import PSR, nf
 import aoj_sfx as A
 
-LENGTHS = {'mus_town': 76.8, 'mus_dungeon': 64.0, 'mus_boss': 60.0}   # = LOOP_SEC (bars x beats x 60 / BPM)
+LENGTHS = {'mus_town': 80.0, 'mus_dungeon': 80.0, 'mus_boss': 60.0}   # = LOOP_SEC (bars x beats x 60 / BPM)
 
 
 # ---------------------------------------------------------------- instruments
@@ -63,7 +63,7 @@ def I(name):
             'brass': lambda: mk(ps1.brass_samples(), adsr=(0.08, 1.2, 0.6, 0.6), pan=0.1, gain=0.42),
             'flute': lambda: mk(ps1.flute_samples(), adsr=(0.09, 0.4, 0.85, 0.7), pan=0.3, gain=0.36),
             'harp': lambda: mk(ps1.harp_samples(), adsr=(0.002, 2.0, 1.0, 0.6), pan=-0.35, gain=0.22),
-            'box': lambda: mk(ps1.harp_samples(), adsr=(0.002, 2.0, 1.0, 0.9), pan=0.35, gain=0.2),   # the crypt's music box
+            'box': lambda: mk(ps1.harp_samples(), adsr=(0.002, 2.0, 1.0, 0.9), pan=0.35, gain=0.3),   # a music box (the town's, the crypt's)
             'bell': lambda: mk([ps1.bell_sample('D3')], adsr=(0.002, 2.5, 1.0, 2.5), pan=0.05, gain=0.3),
             'bass': lambda: mk(bass_samples(), adsr=(0.01, 0.5, 0.75, 0.15), pan=0.0, gain=0.24),
         }[name]()
@@ -226,113 +226,148 @@ def write_loop(out_dir, name, x2, pad):
 
 # ---------------------------------------------------------------- Ravenhold: the town
 def town():
-    """Ravenhold in the rain, inside the angel's ribs: the refuge. D Dorian, 75 BPM, 24 bars. A harp turning over warm
-    strings, a round bass, a soft brushed beat; the flute sings in the middle and the end; a church bell far off; rain."""
-    s = Song(75, 24, 31000, swing=0.07)
-    A_ = [('Dm7', ['D3', 'F3', 'A3', 'C4'], 'D2'), ('Gadd9', ['G3', 'B3', 'D4', 'A4'], 'G1'), ('Bbmaj7', ['Bb2', 'D3', 'F3', 'A3'], 'Bb1'),
-          ('Asus4', ['A2', 'D3', 'E3', 'A3'], 'A1')]
-    B_ = [('Gm7', ['G2', 'Bb2', 'D3', 'F3'], 'G1'), ('Dm/F', ['F3', 'A3', 'D4'], 'F1'), ('Ebmaj7', ['Eb3', 'G3', 'Bb3', 'D4'], 'Eb2'),
-          ('A', ['A2', 'C#3', 'E3', 'A3'], 'A1')]
-    A2 = [('Dm7', ['D3', 'F3', 'A3', 'C4'], 'D2'), ('Gadd9', ['G3', 'B3', 'D4', 'A4'], 'G1'), ('Fmaj7', ['F3', 'A3', 'C4', 'E4'], 'F1'),
-          ('Cadd9', ['C3', 'E3', 'G3', 'D4'], 'C2')]
-    prog = A_ + B_ + A2
-    for k, (_, ch, root) in enumerate(prog):
-        bar = 2 * k
-        s.chord('strings', ch, bar, 0, 8.2, 0.6)
-        # the harp turns over the chord, two octaves, eighths
-        tones = [nf(x) for x in ch] + [nf(x) * 2 for x in ch]
-        order = [0, 2, 4, 1, 3, 5, 2, 4, 6, 3, 5, 7, 4, 2, 3, 1]
-        for i in range(16):
-            s.n('harp', tones[order[i] % len(tones)], bar + i // 8, (i % 8) * 0.5, 1.5, 0.75 if i % 4 == 0 else 0.55)
-        # the bass: the root, its fifth on the and of 3, the root again
-        r = nf(root)
-        for b2 in (0, 1):
-            s.n('bass', r, bar + b2, 0, 1.6, 0.8)
-            s.n('bass', r * 1.5, bar + b2, 2.5, 0.8, 0.55)
-            s.n('bass', r, bar + b2, 3.5, 0.4, 0.45)
-    # the flute: the middle and the end
-    mel = [(8, 0, 'D5', 1.5), (8, 1.5, 'C5', 0.5), (8, 2, 'Bb4', 1), (8, 3, 'A4', 1), (9, 0, 'G4', 3),
-           (10, 0, 'F4', 1), (10, 1, 'A4', 1), (10, 2, 'D5', 2), (11, 0, 'C5', 1.5), (11, 1.5, 'A4', 0.5), (11, 2, 'F4', 2),
-           (12, 0, 'G4', 1), (12, 1, 'Bb4', 1), (12, 2, 'Eb5', 1.5), (12, 3.5, 'D5', 0.5), (13, 0, 'D5', 2), (13, 2, 'Bb4', 2),
-           (14, 0, 'A4', 2), (14, 2, 'E4', 1), (14, 3, 'G4', 1), (15, 0, 'A4', 3.5),
-           (16, 2, 'A4', 1), (16, 3, 'C5', 1), (17, 0, 'D5', 2.5), (17, 2.5, 'E5', 0.5), (17, 3, 'F5', 1),
-           (18, 0, 'E5', 2), (18, 2, 'D5', 1), (18, 3, 'B4', 1), (19, 0, 'D5', 3),
-           (20, 0, 'C5', 1), (20, 1, 'A4', 1), (20, 2, 'F4', 1), (20, 3, 'A4', 1), (21, 0, 'C5', 2), (21, 2, 'E5', 2),
-           (22, 0, 'D5', 1.5), (22, 1.5, 'C5', 0.5), (22, 2, 'G4', 2), (23, 0, 'E4', 2), (23, 2, 'D4', 2)]
+    """Ravenhold after the sky's judgment: cozy and warm, sad, and still hoping, like a JRPG town where something bad
+    has happened (#162). D major with its borrowed minor iv (the bittersweet turn), 72 BPM, 24 bars: a music box alone
+    by the fire, then the flute sings over a harp and warm strings; the middle falls to B minor and lifts on C major
+    (hope); a soft brushed beat, a bell far off, rain on the roofs."""
+    s = Song(72, 24, 31000, swing=0.06)
+    intro = [('D', ['D3', 'F#3', 'A3'], 'D2'), ('Bm', ['B2', 'D3', 'F#3'], 'B1'), ('G', ['G2', 'B2', 'D3'], 'G1'), ('A', ['A2', 'C#3', 'E3'], 'A1')]
+    a_ = [('D', ['D3', 'F#3', 'A3', 'D4'], 'D2'), ('Bm', ['B2', 'D3', 'F#3', 'B3'], 'B1'), ('G', ['G2', 'B2', 'D3', 'G3'], 'G1'),
+          ('Gm', ['G2', 'Bb2', 'D3', 'G3'], 'G1'), ('D/F#', ['F#2', 'A2', 'D3', 'F#3'], 'F#1'), ('Em7', ['E3', 'G3', 'B3', 'D4'], 'E2'),
+          ('Gm6', ['G2', 'Bb2', 'D3', 'E3'], 'G1'), ('A7', ['A2', 'C#3', 'E3', 'G3'], 'A1')]
+    b_ = [('Bm', ['B2', 'D3', 'F#3', 'B3'], 'B1'), ('F#m', ['F#2', 'A2', 'C#3', 'F#3'], 'F#1'), ('G', ['G2', 'B2', 'D3', 'G3'], 'G1'),
+          ('D/F#', ['F#2', 'A2', 'D3', 'F#3'], 'F#1'), ('Em', ['E2', 'G2', 'B2', 'E3'], 'E1'), ('Bm/D', ['D3', 'F#3', 'B3'], 'D2'),
+          ('Cmaj7', ['C3', 'E3', 'G3', 'B3'], 'C2'), ('A', ['A2', 'C#3', 'E3', 'A3'], 'A1')]
+    a2 = [('D', ['D3', 'F#3', 'A3', 'D4'], 'D2'), ('Bm', ['B2', 'D3', 'F#3', 'B3'], 'B1'), ('Gm', ['G2', 'Bb2', 'D3', 'G3'], 'G1'),
+          ('A7', ['A2', 'C#3', 'E3', 'G3'], 'A1')]
+    prog = intro + a_ + b_ + a2
+    for bar, (_, ch, root) in enumerate(prog):
+        s.chord('strings', ch, bar, 0, 4.15, 0.42 if bar < 2 else 0.55 if bar < 12 or bar >= 20 else 0.62)
+        if bar >= 2:   # the harp turns over the chord, eighths, softly
+            tones = [nf(x) for x in ch] + [nf(x) * 2 for x in ch]
+            order = [0, 2, 4, 3, 1, 3, 5, 2]
+            for i in range(8):
+                s.n('harp', tones[order[i] % len(tones)] * 2, bar, i * 0.5, 1.4, (0.48 if i % 4 == 0 else 0.34) * (0.7 if bar < 4 else 1))
+            r = nf(root)
+            s.n('bass', r, bar, 0, 1.8, 0.7)
+            s.n('bass', r * 1.5, bar, 2, 1.4, 0.45)
+        if 12 <= bar < 20:   # the sad middle: a choir hums under it
+            s.chord('choir_o', ch[:3], bar, 0, 4.1, 0.45)
+    # the music box by the fire (the intro, and again at the end)
+    for bar, notes in ((0, ['A5', 'F#5', 'D5', 'F#5']), (1, ['F#5', 'D5', 'B4', 'D5']), (2, ['G5', 'D5', 'B4', 'D5']), (3, ['E5', 'C#5', 'A4', 'G5']),
+                       (20, ['A5', 'F#5', 'D5', 'A5']), (21, ['F#5', 'D5', 'B4', 'F#5']), (22, ['G5', 'D5', 'Bb4', 'D5']), (23, ['E5', 'C#5', 'A4', 'E5'])):
+        for i, nt in enumerate(notes):
+            s.n('box', nf(nt), bar, i, 1.8, 1.3 - 0.1 * i, human=0.012)
+    mel = [(4, 0, 'F#5', 2), (4, 2, 'E5', 1), (4, 3, 'D5', 1), (5, 0, 'B4', 3), (5, 3, 'A4', 0.5), (5, 3.5, 'B4', 0.5),
+           (6, 0, 'D5', 1.5), (6, 1.5, 'E5', 0.5), (6, 2, 'D5', 1), (6, 3, 'B4', 1), (7, 0, 'Bb4', 3), (7, 3, 'A4', 1),
+           (8, 0, 'A4', 1), (8, 1, 'D5', 1), (8, 2, 'F#5', 1.5), (8, 3.5, 'E5', 0.5), (9, 0, 'G5', 2), (9, 2, 'F#5', 1), (9, 3, 'E5', 1),
+           (10, 0, 'D5', 1.5), (10, 1.5, 'Bb4', 0.5), (10, 2, 'E5', 2), (11, 0, 'C#5', 1), (11, 1, 'E5', 1), (11, 2, 'A4', 2),
+           (12, 0, 'F#5', 3), (12, 3, 'E5', 1), (13, 0, 'C#5', 2), (13, 2, 'A4', 2), (14, 0, 'B4', 1.5), (14, 1.5, 'D5', 0.5), (14, 2, 'G5', 2),
+           (15, 0, 'F#5', 3.5), (16, 0, 'G5', 1), (16, 1, 'F#5', 1), (16, 2, 'E5', 1), (16, 3, 'D5', 1), (17, 0, 'D5', 2), (17, 2, 'B4', 2),
+           (18, 0, 'E5', 2), (18, 2, 'G5', 1), (18, 3, 'E5', 1), (19, 0, 'D5', 2), (19, 2, 'C#5', 2),
+           (20, 0, 'F#5', 2), (20, 2, 'A5', 1), (20, 3, 'F#5', 1), (21, 0, 'E5', 2), (21, 2, 'D5', 1), (21, 3, 'B4', 1),
+           (22, 0, 'D5', 2), (22, 2, 'Bb4', 2), (23, 0, 'A4', 2), (23, 2, 'C#5', 1), (23, 3, 'E5', 1)]
     for bar, beat, nt, beats in mel:
-        s.n('flute', nt, bar, beat, beats * 0.95, 1.0, human=0.012)
-    # a church bell far off, twice a loop
-    for bar in (0, 12):
-        s.n('bell', 'D3', bar, 0, 6, 0.35, pan=-0.4)
-    # the beat: brushed, soft; it rests for the first two bars
-    K, S_, Rm, H, Sh, Br = kick(115, 58, 0.35, 0.11), snare(190, 0.1, 4500), rim(), hat(), shaker(), brush()
-    for bar in range(2, 24):
-        s.d(K, bar, 0, 0.85)
-        s.d(K, bar, 1.75, 0.5)
-        s.d(K, bar, 2.5, 0.7)
-        s.d(S_, bar, 1, 0.45, 0.05)
-        s.d(Br, bar, 1, 0.5, 0.05)
-        s.d(S_, bar, 3, 0.5, 0.05)
-        s.d(Br, bar, 3, 0.5, 0.05)
+        s.n('flute', nt, bar, beat, beats * 0.95, 0.95, human=0.012)
+    for bar in (12,):
+        s.n('bell', 'D3', bar, 0, 6, 0.3, pan=-0.4)
+    # the beat: soft and brushed, from bar 5
+    K, S_, Rm, Sh, Br = kick(100, 55, 0.3, 0.1), snare(180, 0.08, 4000), rim(), shaker(), brush()
+    for bar in range(4, 24):
+        s.d(K, bar, 0, 0.7)
+        s.d(K, bar, 2.5, 0.5)
+        s.d(Br, bar, 1, 0.55, 0.05)
+        s.d(S_, bar, 3, 0.3, 0.05)
+        s.d(Br, bar, 3, 0.55, 0.05)
         for e in range(8):
-            s.d(Sh, bar, e * 0.5, 0.55 if e % 2 else 0.35, 0.3)
+            s.d(Sh, bar, e * 0.5, 0.45 if e % 2 else 0.28, 0.3)
         if bar % 4 == 3:
-            s.d(Rm, bar, 3.5, 0.35, -0.2)
-    y = s.render(wet=0.3, decay=2.8, dwet=0.12, ddecay=0.9, drums=0.6)
-    # the rain on the roofs round the ribs
+            s.d(Rm, bar, 3.5, 0.3, -0.2)
+    y = s.render(wet=0.3, decay=2.8, dwet=0.12, ddecay=0.9, drums=0.5)
     n = len(y)
     keep = D.rng
     D.seed(31001)
-    rain = signal.sosfilt(signal.butter(2, [600 / (PSR / 2), 4000 / (PSR / 2)], 'band', output='sos'), D.rng.standard_normal(n)) * 0.012
+    rain = signal.sosfilt(signal.butter(2, [600 / (PSR / 2), 4000 / (PSR / 2)], 'band', output='sos'), D.rng.standard_normal(n)) * 0.01
     D.rng = keep
     y[:, 0] += rain
     y[:, 1] += np.roll(rain, 911)
-    return lofi(y, s.L, wow=0.0014, lp=5800, crackle=0.6, seed=31002), s.L
+    return lofi(y, s.L, wow=0.0014, lp=5600, crackle=0.6, seed=31002), s.L
 
 
 # ---------------------------------------------------------------- the Crypt: the dungeon
 def dungeon():
-    """Under the crypts, in the angel's body: lonely and slow. D Phrygian, 60 BPM, 16 bars. An organ drone and a choir
-    in the dark, a music box falling through the scale in a huge hall, a flute alone; from bar 5 a slow heavy beat;
-    a toll far off; water dripping."""
-    s = Song(60, 16, 32000, swing=0.05)
-    chords = [['D3', 'F3', 'A3'], ['D3', 'Eb3', 'G3', 'Bb3'], ['D3', 'G3', 'Bb3'], ['D3', 'E3', 'A3']]
-    for k, ch in enumerate(chords):
-        bar = 4 * k
-        s.chord('choir_o', ch, bar, 0, 16.4, 0.7)
-        s.n('organ', 'D2', bar, 0, 16.6, 0.5, adsr=(1.5, 1.0, 0.9, 1.6))
-        s.n('organ', 'A2', bar, 0, 16.6, 0.32, adsr=(1.5, 1.0, 0.9, 1.6))
-        s.n('strings', 'D2', bar, 0, 16.4, 0.35)
-    # the music box: down the Phrygian scale, slow, each time a little different
-    phr = ['A4', 'G4', 'F4', 'Eb4', 'D4']
-    motifs = [[0, 1, 2, 3, 4], [0, 2, 1, 3, 4], [1, 2, 3, 4, 3], [0, 1, 2, 4, 3]]
-    for bar in range(0, 16, 2):
-        mo = motifs[(bar // 2) % 4]
-        for i, idx in enumerate(mo):
-            nt = nf(phr[idx]) * (2 if bar >= 8 and i == 0 else 1)
-            s.n('box', nt, bar, i * 0.75, 2.5, 0.75 - 0.06 * i, human=0.015)
-    # the flute, alone, in the second half
-    for bar, beat, nt, beats in [(8, 0, 'A4', 3), (8, 3, 'Bb4', 1), (9, 0, 'A4', 4), (10, 0, 'G4', 2), (10, 2, 'F4', 2),
-                                 (11, 0, 'Eb4', 3), (11, 3, 'F4', 1), (12, 0, 'D4', 4), (13, 2, 'F4', 1), (13, 3, 'G4', 1),
-                                 (14, 0, 'A4', 2), (14, 2, 'Bb4', 1), (14, 3, 'A4', 1), (15, 0, 'D4', 3.5)]:
-        s.n('flute', nt, bar, beat, beats * 0.95, 0.85, human=0.015)
-    for bar in (0, 8):
-        s.n('bell', 'A1', bar, 0, 6, 0.4, pan=0.3)
-    # the beat: slow and heavy, from bar 5
-    K, S_, Rm, H = kick(105, 50, 0.5, 0.17), snare(160, 0.18, 3800, 0.6), rim(), hat()
-    for bar in range(4, 16):
-        s.d(K, bar, 0, 0.95)
-        s.d(K, bar, 2.5, 0.6)
-        s.d(S_, bar, 2, 0.55, 0.05)
+    """Down in the crypts, on the move (#162): a battle-ready theme that doesn't tire, since it is heard the most.
+    D minor with a Dorian lift, 96 BPM, 32 bars: a driving bass and string ostinato, a lofi breakbeat, the organ and
+    the choir in the dark; the flute carries the theme, the choir and strings answer, a harp sparkles in the third part;
+    a bell and the timpani mark the sections. No crashes, no brass stabs."""
+    s = Song(96, 32, 32000, swing=0.04)
+    prog = [('D2', ['D3', 'F3', 'A3']), ('D2', ['D3', 'F3', 'A3']), ('Bb1', ['Bb2', 'D3', 'F3']), ('C2', ['C3', 'E3', 'G3']),
+            ('D2', ['D3', 'F3', 'A3']), ('D2', ['D3', 'F3', 'A3']), ('Bb1', ['Bb2', 'D3', 'F3']), ('A1', ['A2', 'C#3', 'E3']),
+            ('G1', ['G2', 'Bb2', 'D3']), ('D2', ['D3', 'F3', 'A3']), ('Eb2', ['Eb3', 'G3', 'Bb3']), ('C2', ['C3', 'E3', 'G3']),
+            ('G1', ['G2', 'Bb2', 'D3']), ('D2', ['D3', 'F3', 'A3']), ('Bb1', ['Bb2', 'D3', 'F3']), ('A1', ['A2', 'C#3', 'E3', 'G3']),
+            ('D2', ['D3', 'F3', 'A3']), ('C2', ['C3', 'E3', 'G3']), ('Bb1', ['Bb2', 'D3', 'F3']), ('A1', ['A2', 'C#3', 'E3']),
+            ('D2', ['D3', 'F3', 'A3']), ('F1', ['F2', 'A2', 'C3']), ('G1', ['G2', 'B2', 'D3']), ('A1', ['A2', 'C#3', 'E3']),
+            ('Bb1', ['Bb2', 'D3', 'F3']), ('C2', ['C3', 'E3', 'G3']), ('D2', ['D3', 'F3', 'A3']), ('D2', ['D3', 'F3', 'A3']),
+            ('Bb1', ['Bb2', 'D3', 'F3']), ('C2', ['C3', 'E3', 'G3']), ('A1', ['A2', 'C#3', 'E3']), ('A1', ['A2', 'C#3', 'E3', 'G3'])]
+    bass_pat = [0, 0, 12, 0, 7, 0, 12, 7]   # eighths over the root
+    for bar, (root, ch) in enumerate(prog):
+        r = nf(root)
+        for e, st in enumerate(bass_pat):
+            s.n('bass', r * 2 ** (st / 12), bar, e * 0.5, 0.42, 0.62 if e in (0, 4) else 0.45, human=0.004)
+        # the strings ostinato: the chord broken in eighths, an octave up
+        tones = [nf(x) * 2 for x in ch]
         for e in range(8):
-            if e in (1, 3, 5, 7):
-                s.d(H, bar, e * 0.5, 0.35, 0.25)
-        if bar % 2:
-            s.d(Rm, bar, 3.75, 0.3, -0.2)
-    for bar, beat, f in ((1, 1.3, 1500), (3, 2.7, 1150), (6, 0.6, 1700), (9, 3.1, 1300), (12, 1.9, 1600), (14, 0.4, 1250)):
-        s.d(drip(f), bar, beat, 0.25, 0.5)
-    y = s.render(wet=0.42, decay=4.0, dwet=0.18, ddecay=1.6, drums=0.65)
-    return lofi(y, s.L, wow=0.0018, flutter=0.00022, lp=5200, crackle=0.8, seed=32002), s.L
+            s.n('ostinato', tones[[0, 1, 2, 1][e % 4] % len(tones)], bar, e * 0.5, 0.4, 0.42 if e % 2 == 0 else 0.3, human=0.004)
+        s.chord('organ_pad', ch, bar, 0, 4.1, 0.3)
+        if 8 <= bar < 16 or bar >= 24:
+            s.chord('choir_o', ch, bar, 0, 4.1, 0.45)
+        if 16 <= bar < 24:   # the harp sparkles
+            sp = [nf(x) * 4 for x in ch]
+            for e in range(8):
+                s.n('harp', sp[[0, 1, 2, 1, 2, 0, 1, 2][e] % len(sp)], bar, e * 0.5, 0.8, 0.3, human=0.006)
+    lead = [(0, 0, 'D5', 1.5), (0, 1.5, 'E5', 0.5), (0, 2, 'F5', 1), (0, 3, 'A5', 1), (1, 0, 'G5', 1.5), (1, 1.5, 'F5', 0.5), (1, 2, 'E5', 2),
+            (2, 0, 'D5', 1), (2, 1, 'F5', 1), (2, 2, 'G5', 1), (2, 3, 'F5', 1), (3, 0, 'E5', 3), (3, 3, 'C5', 1),
+            (4, 0, 'D5', 1.5), (4, 1.5, 'E5', 0.5), (4, 2, 'F5', 1), (4, 3, 'A5', 1), (5, 0, 'G5', 1), (5, 1, 'A5', 1), (5, 2, 'C6', 1.5), (5, 3.5, 'A5', 0.5),
+            (6, 0, 'Bb5', 2), (6, 2, 'A5', 1), (6, 3, 'G5', 1), (7, 0, 'A5', 2), (7, 2, 'G5', 0.5), (7, 2.5, 'F5', 0.5), (7, 3, 'E5', 1),
+            (16, 0, 'A5', 2), (16, 2, 'F5', 1), (16, 3, 'D5', 1), (17, 0, 'E5', 1.5), (17, 1.5, 'G5', 0.5), (17, 2, 'C6', 2),
+            (18, 0, 'Bb5', 1.5), (18, 1.5, 'A5', 0.5), (18, 2, 'G5', 1), (18, 3, 'F5', 1), (19, 0, 'E5', 2), (19, 2, 'C#5', 2),
+            (20, 0, 'D5', 1), (20, 1, 'F5', 1), (20, 2, 'A5', 1), (20, 3, 'D6', 1), (21, 0, 'C6', 2), (21, 2, 'A5', 1), (21, 3, 'F5', 1),
+            (22, 0, 'B5', 2), (22, 2, 'G5', 1), (22, 3, 'D5', 1), (23, 0, 'E5', 2), (23, 2, 'C#5', 1), (23, 3, 'A4', 1),
+            (24, 0, 'F5', 0.5), (24, 0.5, 'G5', 0.5), (24, 1, 'A5', 1), (25, 0, 'G5', 0.5), (25, 0.5, 'A5', 0.5), (25, 1, 'C6', 1),
+            (26, 0, 'A5', 3), (26, 3, 'G5', 0.5), (26, 3.5, 'F5', 0.5), (27, 0, 'D5', 4),
+            (28, 0, 'F5', 0.5), (28, 0.5, 'G5', 0.5), (28, 1, 'A5', 1), (29, 0, 'G5', 1), (29, 1, 'E5', 1), (29, 2, 'C5', 1),
+            (30, 0, 'E5', 2), (30, 2, 'D5', 1), (30, 3, 'C#5', 1), (31, 0, 'A4', 4)]
+    for bar, beat, nt, beats in lead:
+        s.n('flute', nt, bar, beat, beats * 0.93, 0.95, human=0.006)
+        s.n('ostinato', nf(nt) / 2, bar, beat, beats * 0.9, 0.3, human=0.006)   # strings an octave under: body
+    answer = [(8, 0, 'Bb4', 2), (8, 2, 'D5', 2), (9, 0, 'A4', 4), (10, 0, 'G4', 2), (10, 2, 'Bb4', 2), (11, 0, 'C5', 2), (11, 2, 'E5', 2),
+              (12, 0, 'D5', 2), (12, 2, 'Bb4', 2), (13, 0, 'A4', 2), (13, 2, 'F4', 2), (14, 0, 'F4', 2), (14, 2, 'D5', 2), (15, 0, 'C#5', 2), (15, 2, 'E5', 2)]
+    for bar, beat, nt, beats in answer:
+        s.n('strings', nt, bar, beat, beats * 1.02, 0.75, human=0.006)
+        s.n('choir_a', nt, bar, beat, beats * 0.95, 0.4, human=0.006, adsr=(0.12, 0.5, 0.75, 0.6))
+    for bar in (0, 16):
+        s.n('bell', 'A1', bar, 0, 5, 0.35, pan=0.3)
+    for bar in (0, 8, 16, 24):
+        s.d(timp_hit(prog[bar][0], 1.4, 0.7, 3400 + bar), bar, 0, 0.55)
+    # the breakbeat: kick and hats from the top, the snare from bar 3
+    K, S_, Rm, H, Ho = kick(118, 52, 0.38, 0.11), snare(195, 0.11, 5500), rim(), hat(), hat(True)
+    for bar in range(32):
+        s.d(K, bar, 0, 0.85)
+        s.d(K, bar, 0.75, 0.45)
+        s.d(K, bar, 2.5, 0.7)
+        if bar >= 2:
+            s.d(S_, bar, 1, 0.6, 0.05)
+            s.d(S_, bar, 3, 0.65, 0.05)
+            if bar % 2:
+                s.d(S_, bar, 3.75, 0.2, 0.05)   # a ghost
+        for e in range(8):
+            s.d(H, bar, e * 0.5, 0.36 if e % 2 == 0 else 0.24, 0.3)
+        if bar % 4 == 3:
+            s.d(Ho, bar, 3.5, 0.3, 0.3)
+        if bar % 8 == 7:
+            s.d(Rm, bar, 3.25, 0.3, -0.2)
+    y = s.render(wet=0.3, decay=2.6, dwet=0.12, ddecay=0.9, drums=0.62)
+    return lofi(y, s.L, wow=0.0011, flutter=0.00016, lp=6000, crackle=0.5, seed=32002), s.L
 
 
 # ---------------------------------------------------------------- Judgment: a boss fight
