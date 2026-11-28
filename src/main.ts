@@ -15,6 +15,7 @@ import { hover, tooltipHtml, entryIcon, uiPopHtml, screenHtml, debugHtml, toasts
 import { toggleHeadset } from './systems/apartment';
 import { initAudio, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
 import { blinkLit, blinkAge } from './ui/attention';
+import { musicOn, toggleMusic } from './ui/prefs';
 import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS } from './data/heroes';
 import { queueAbility } from './systems/battle';
 import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem } from './systems/bag';
@@ -79,7 +80,7 @@ import { COACH } from './data/tips';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, audio: { soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge }, herView: () => herView(), launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired } };   // test hook for the Playwright scripts
+(window as unknown as Record<string, unknown>).__lootnight = { S, audio: { soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn }, herView: () => herView(), launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired } };   // test hook for the Playwright scripts
 
 // ---------- DOM skeleton (#49, monitor-first; docs/design/screen.md) ----------
 // Left: the webcam view and her panel. Right: the desk, with the monitor on top. All RPG UI lives inside the game
@@ -157,6 +158,7 @@ const actions: Record<string, (arg: string) => void> = {
   altTab: () => { if (S.g.night) altTab(); },
   showRpg: () => { if (S.g.night && N().monitor !== 'rpg') altTab(); },
   showExcel: () => { if (S.g.night && N().monitor !== 'excel') altTab(); },
+  music: () => toggleMusic(),   // the tray's speaker (#167): the music on or off
   headset: () => { if (on('headset')) toggleHeadset(); },   // Tuesday on (#56)
   ability: a => { const [h, s] = a.split(',').map(Number); queueAbility(h, s); },
   bag: id => clickBagSlot(id),
@@ -997,7 +999,7 @@ window.addEventListener('pointerdown', ev => {
 // on the PC's taskbar, her paper on her panel and her windows, the RPG's leather card in the game screen (drawn by the
 // battle area or the panel). Items keep their DOM card (the side panel's item details).
 const tipCanvas = el('tipArea') as HTMLCanvasElement, tipCtx = tipCanvas.getContext('2d')!;
-const PC_TIPS = new Set(['tab:rpg', 'tab:excel', 'sleep', 'witching']);
+const PC_TIPS = new Set(['tab:rpg', 'tab:excel', 'sleep', 'witching', 'music']);   // the PC's yellow Win98 tips (the tray's speaker, #167)
 type TipModel = { style: 'desk' | 'pc' | 'her'; title?: string; key?: string; lines: [string, string][]; note?: string };
 /** The DOM tooltip's HTML as card lines: the name, plain lines, and its coloured notes as + (green), - (red) or a note. */
 function htmlLines(html: string): [string, string][] {

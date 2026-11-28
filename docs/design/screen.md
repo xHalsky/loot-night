@@ -103,7 +103,8 @@ chat says what happened, never how to play; the coach marks and the How-to cards
 
 **Monitor chrome.** The Win98 taskbar under the screen: Start, the app buttons for Age of Judgment (the RPG he plays, #102; its button fits "Age of Judgment · Tab") and Excel ("Tab"
 on the one you would switch to), the power button "Sleep" (greyed with "23:00+" until bedtime), the wallet (in dollars, #105) and
-the night clock (red with "witching hour" after 01:00). The Age of Judgment button flashes navy while the party is in
+the night clock (red with "witching hour" after 01:00), and in the tray left of them the speaker that turns the music
+on and off (#167, Audio). The Age of Judgment button flashes navy while the party is in
 trouble and you are away, and **blinks three times when the game chooses for you while Excel is in front** (#165,
 `ui/attention.ts`, `TASK_BLINK_FLASHES`, `TASK_BLINK_ON_SEC`): the safest path taken when nobody picked, a curio done
 the loud way or walked past, a boss pulled without you. Like a Windows app asking for you: you know something
@@ -232,19 +233,23 @@ listening, so her sounds are the most important ones in the game.
     (1.6 s); paused, the music holds its place silently; none while the launch runs (it has its own theme) or off the
     night. Ravenhold starts as the town comes in at the launch's end (#166), under the boys' chat and the How-to cards
     (0.109 held it until the last card closed). `test/music.py` checks it.
-- **Excel in front: the RPG is silent, the corporate funk plays** (#164; `tools/sfx/excel_music.py`, played by
+- **Excel in front: the RPG is silent, Excel's mall wave plays** (#164, #168; `tools/sfx/excel_music.py`, played by
   `ui/music.ts`). From the moment you press Tab toward Excel, Age of Judgment's window sound shuts (`AOJ_MUTE_SEC`,
   0.25 s), its music and its effects alike; the game plays on behind Excel and its music runs on silently, so you come
   back to it mid-phrase. Once Excel is all the way in front its own music comes up (`DESK_MUSIC_FADE_IN_SEC`) and goes
   as you switch back (`DESK_MUSIC_FADE_OUT_SEC`); each time it picks up where it was left. It is the PC's own sound,
-  on the game's output but not the RPG's (no console top, no glue), and plays quietly: `MIX` 0.13, about 9 dB under
+  on the game's output but not the RPG's (no console top, no glue), and plays quietly: `MIX` 0.14, about 9 dB under
   the RPG's music (LUFS, as played), so her sounds stay on top while you hide.
 
   | Track | What |
   |---|---|
-  | Corporate funk (`mus_excel`, 68.6 s, 32,000 Hz stereo) | An original 80s corporate funk, like a training video's or a TV business segment's: F major, 112 BPM, 32 bars (an intro; the groove with the lead; a lift where synth brass answers it, over Dm9, Ebmaj9, C11; a soft bridge with a string pad; a tag back into the intro). FM electric piano and FM slap bass (thumb and pops), muted funk guitar chicks, a synth lead with a dotted-eighth echo, a drum machine with a gated-reverb snare, claps, 16th hats and a tambourine; a light tape master (glue, a bright shelf, a soft top, a touch of wow). The lead sits about 3 dB over the band (#163's lesson). An exact loop like the RPG's music |
+  | Mall wave (`mus_excel`, 80 s, 32,000 Hz stereo) | Almost elevator music, to sit behind office work (#168): Eb major, 72 BPM, 24 bars of slow major-seventh and ninth chords (Ebmaj9, Cm9, Abmaj9, Bb13sus; then Fm9, Bb13 down to Abmaj7 and its minor Abm6; then a float on Ebmaj9 and Abmaj9 and home). A wide chorused string pad and a soft FM electric piano rolling the chords, a DX-style vibraphone carrying the tune with a slow tremolo, a breathy synth flute in the middle eight, a round soft bass; the drums a whisper (a soft kick, a cross-stick on two and four, a shaker; in the float the shaker alone). A big bright hall like a mall atrium, echoes on the tune, a warm tape master with a little wow. The tune about 3 dB over the band (#163's lesson). An exact loop like the RPG's music |
 
-  `test/excelaudio.py` checks the switch both ways, the funk's level and the blink (#165).
+  `test/excelaudio.py` checks the switch both ways, the track's level, the blink (#165) and the speaker (#167).
+- **The music on or off: the speaker in the PC's tray** (#167; `ui/prefs.ts`). Click it and the music goes, Age of
+  Judgment's and Excel's alike (each holds its place silently); the game keeps all its sounds. Muted, the speaker's
+  waves give way to a crimson x. The choice is the player's own setting, kept apart from the progress save in
+  `lootnight.prefs`, so it survives a reload and a new game.
 - **The launch's sound and music** (#127; [aoj-world.md](aoj-world.md) §7b): the launch (the whole of it on the first Monday,
   from the login every night after) has its own cue sheet, `LAUNCH_SOUND` (62 cues by the launch's second), `LAUNCH_LOOPS` (the rain) and `LAUNCH_MUSIC` (the
   theme, `aoj_theme`, from 6.2 s to 41.6 s) in `render/page/aoj.js`, played by `ui/launchSound.ts` on the launch's
@@ -499,8 +504,8 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
 - **Size:** the build grows to 928 KB, still one file that loads instantly. Lower bitrates were not worth it:
   through-wall sounds are already 32 kbps. With the RPG's own sounds (#155, 95 cues) and the launch's music it is about
   4.7 MB; the RPG's files are 22,050 Hz at 40 kbps (their console holds nothing above 11 kHz). The three music loops
-  (#159, #162) add 1.3 MB (22,050 Hz stereo at 48 kbps), Excel's funk (#164) 0.4 MB (32,000 Hz stereo at 48 kbps):
-  about 6.9 MB.
+  (#159, #162) add 1.3 MB (22,050 Hz stereo at 48 kbps), Excel's (#164, #168) 0.5 MB (32,000 Hz stereo at 48 kbps):
+  about 7.0 MB.
 - **Her sound goes by the door, not the room** (0.109.0, #158; Paweł): with every room at its own volume and dullness,
   you could tell where she was by how loud she was, which made listening too easy; and next door she overpowered
   everything. Now the shut door muffles all of her alike and a peek opens it up: listening tells you what she is
@@ -535,8 +540,18 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
     knowing.
   - Stopping the RPG's music in Excel and restarting it on return: a game minimised plays on; muted, it comes back
     mid-phrase.
-  - Restarting the funk at every switch: the intro over and over; it picks up where it was left.
-  - The funk through the RPG's console chain: it is the PC's sound, not the game's.
+  - Restarting Excel's track at every switch: the intro over and over; it picks up where it was left.
+  - Excel's track through the RPG's console chain: it is the PC's sound, not the game's.
+- **Excel's music is mall wave, not funk** (0.112.0, #168; Paweł on 0.111.0's 80s corporate funk: "way slower, very
+  light on drums, synthy, mall wave like, almost elevator music; something to be in the background while you do
+  office work"). The funk (F major, 112 BPM, slap bass, funk guitar, brass stabs, a gated snare) asked for attention;
+  hiding in Excel wants the opposite. Rejected: slowing the funk down (its parts are busy by nature); dropping the
+  drums altogether (a whisper of a beat keeps it from turning into a drone); mall crowd murmur under it (mallsoft's
+  trademark, but voices in the background would blur into hers).
+- **The music has its own off switch, the tray's speaker** (0.112.0, #167; Paweł): the game with its sounds and no
+  music. One switch for both tracks, as Windows' tray speaker was one for the whole PC. Kept as the player's own
+  setting, not with the progress: a new game keeps it. Rejected: a slider (more than asked; the game's levels are
+  set together); muting the effects too (that is the PC's volume, not the music).
 - **The game asks for you with a blink** (0.111.0, #165; Paweł): when it chooses for you while Excel is in front, its
   taskbar button blinks three times (0.4 s on, 0.4 s off) and stops, as Windows apps do. The choices: the path when
   nobody picked, a curio (the loud way or walked past), a boss pulled. Rejected: every pack pulled without you (one

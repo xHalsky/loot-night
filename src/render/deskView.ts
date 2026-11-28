@@ -11,6 +11,7 @@ import { fmtClock } from '../core/fx';
 import { maxHp } from '../systems/stats';
 import { isAway } from '../systems/autopilot';
 import { blinkLit } from '../ui/attention';
+import { musicOn } from '../ui/prefs';
 import { dogDesk } from './dogView';
 import { RARITY_COLOR } from '../data/items';
 
@@ -58,7 +59,7 @@ export function deskView(phoneHover = false) {
   const ph = deskPhone();
   return {
     screen: n.monitor === 'excel' ? 'excel' : 'rpg',
-    clock: fmtClock(n.clock), zl: Math.floor(g.zl), witching: isWitching(), sleepOk: n.clock >= T.EARLIEST_SLEEP, flash, blink: blinkLit(),
+    clock: fmtClock(n.clock), zl: Math.floor(g.zl), witching: isWitching(), sleepOk: n.clock >= T.EARLIEST_SLEEP, flash, blink: blinkLit(), music: musicOn(),
     you: { tired: on('tired'), zone: on('headset'), fuel },   // the YOU card shows what is in tonight (#56)
     tired: Math.round(n.tired), yawn: T.TIRED_YAWN, zone: n.headset ? Math.round(n.zone * 30) : 0, headset: n.headset,
     cans: g.monsters, hideCans, cansHidden: cansHidden && !hideCans, drinkAct: hideCans ? 'hideCans' : canDrink && !cansHidden ? 'openMonster' : '',
@@ -80,6 +81,7 @@ export function deskTip(key: string): string {
     case 'tab:excel': return 'Excel (Tab): it looks like work.';
     case 'sleep': return n.clock >= T.EARLIEST_SLEEP ? 'Log off and sleep: banks the run.' : 'Sleep opens at 23:00.';
     case 'witching': return 'Witching Hour: better drops, more sleep debt.';
+    case 'music': return musicOn() ? 'Music on. Click: off (the game keeps its sounds).' : 'Music off: the game plays its sounds only. Click: on.';
     default: return '';
   }
 }

@@ -3,6 +3,23 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.112.0 (2026-11-28)
+
+Paweł: a music on/off button, the speaker in the PC's taskbar, for both the RPG's and Excel's music (#167); and Excel's
+track way slower, light on drums, synthy, mall wave, almost elevator music (#168).
+
+- **The tray's speaker** (#167): left of the wallet and the clock, a Win98 speaker with its waves; click it and the
+  music goes (Age of Judgment's and Excel's, each holding its place silently), the game keeps all its sounds; muted,
+  a crimson x. Kept in `lootnight.prefs` (`ui/prefs.ts`), apart from the progress save: it survives a reload and a new
+  game. Its tooltip says which way it is.
+- **Excel's music is mall wave now** (#168, `tools/sfx/excel_music.py` rewritten): Eb major, 72 BPM (the funk was
+  112), 24 bars, an 80 s loop. A wide string pad, a soft FM piano, a vibraphone carrying the tune, a synth flute in the
+  middle, a round soft bass; the drums a soft kick, a cross-stick and a shaker, barely there. A big atrium hall, a warm
+  tape master. The tune about 3 dB over the band. Same level in play (`MIX` 0.14, re-levelled by LUFS).
+- `test/excelaudio.py` checks the speaker (off, the fight still sounding, Excel's track off too, kept over a reload and
+  a new game, on again) and now waits for a fight to begin, not a pack in the corridor (it flaked 1 in 4).
+- Sims unchanged.
+
 ## 0.111.0 (2026-11-28)
 
 Paweł: Excel should mute the RPG and play an 80s corporate funk quietly (#164); the game's taskbar button should blink

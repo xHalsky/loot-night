@@ -444,7 +444,7 @@ export const T = {
   // a gentle glue compressor); the effects trimmed under the music
   AOJ_SFX_GAIN: 0.45,             // about -7 dB: the effects sit under the music, not over it (a fight adds 2 to 3 dB to it)
   AOJ_MUTE_SEC: 0.25,             // Excel in front: Age of Judgment's sound shuts over this (#164)
-  DESK_MUSIC_FADE_IN_SEC: 0.8,    // Excel's corporate funk comes up as Excel is in front (#164)...
+  DESK_MUSIC_FADE_IN_SEC: 0.8,    // Excel's music comes up as Excel is in front (#164)...
   DESK_MUSIC_FADE_OUT_SEC: 0.3,   // ...and goes as you switch back
   TASK_BLINK_FLASHES: 3,          // the game chose for you while Excel was in front: its taskbar button blinks this often (#165)
   TASK_BLINK_ON_SEC: 0.4,         // each blink on (and off) this long, like a Windows app asking for you

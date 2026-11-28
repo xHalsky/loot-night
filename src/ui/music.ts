@@ -2,11 +2,13 @@
 // while a boss (or the Abbot) stands, from the moment its pack waits in the corridor. Ravenhold starts as the town comes
 // in at the launch's end, under the chat and the How-to cards (#166). Nothing during the launch (it has its own theme)
 // or off the night. Paused, it holds its place silently. The tracks: tools/sfx/aoj_music.py.
-// Excel in front (#164): Age of Judgment's sound is shut (it plays on silently) and Excel's corporate funk plays
+// Excel in front (#164): Age of Judgment's sound is shut (it plays on silently) and Excel's mall wave (#168) plays
 // quietly, picking up where it was left (tools/sfx/excel_music.py).
+// The speaker in the PC's tray (#167) turns both off: the tracks hold their place silently, the effects play on.
 import { S } from '../core/state';
 import { music, deskMusic, setAojSound } from './audio';
 import { launchHolds } from '../systems/launch';
+import { musicOn } from './prefs';
 
 /** The track that fits the night right now (null: none). */
 export function musicFor(): string | null {
@@ -36,7 +38,8 @@ export function aojHidden(): boolean {
 /** Every frame. */
 export function updateMusic() {
   const g = S.g;
-  music(musicFor(), g.paused || muted ? 0 : 1);
-  deskMusic(deskMusicFor(), g.paused ? 0 : 1);
+  const on = musicOn();
+  music(musicFor(), g.paused || muted || !on ? 0 : 1);
+  deskMusic(deskMusicFor(), g.paused || !on ? 0 : 1);
   setAojSound(aojHidden() ? 0 : 1);
 }

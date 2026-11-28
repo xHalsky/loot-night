@@ -74,6 +74,11 @@ const GL = {
   sigma: ['xxxx', 'x...', '.x..', 'x...', 'xxxx'],
   batt: ['xxxxx.', 'xxxxxx', 'xxxxx.'],
   wifi: ['.xxx.', 'x...x', '.xxx.', '..x..'],
+  // the tray's speaker (#167): the cone, its waves while the music plays; muted, a crimson x where the waves were
+  spk: ['...x', '..xx', 'xxxx', 'xxxx', 'xxxx', '..xx', '...x'],
+  waves: ['..', 'x.', '.x', '.x', '.x', 'x.', '..'],          // the inner arc, ) facing out of the cone
+  waves2: ['x.', '.x', '.x', '.x', '.x', '.x', 'x.'],         // the outer, taller
+  mutex: ['x.x', '.x.', 'x.x'],
 };
 const glyph = (g, x, y, idx) => GL[g].forEach((r, j) => [...r].forEach((c, i) => { if (c === 'x') putI(x + i, y + j, idx); }));
 // handwriting: Tiny5 sheared into a slant, each word on its own slightly wandering baseline, plus a tilt

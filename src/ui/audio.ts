@@ -241,7 +241,7 @@ const ambVol = (cue: string, level: number) => (MIX[cue] ?? 0.5) * level;   // t
 
 type Slot = { cue: string; level: number; src: AudioBufferSourceNode; gain: GainNode; t0: number; off0: number; ls: number; le: number };
 let mus: Slot | null = null;     // the RPG's (#159)
-let desk: Slot | null = null;    // the PC's own: Excel's corporate funk (#164)
+let desk: Slot | null = null;    // the PC's own: Excel's mall wave (#164, #168)
 const resumeAt: Record<string, number> = {};   // where a track that resumes was left
 
 function slotPos(m: Slot, now: number) { return m.ls + ((m.off0 - m.ls + (now - m.t0)) % (m.le - m.ls) + (m.le - m.ls)) % (m.le - m.ls); }
@@ -282,7 +282,7 @@ export function music(cue: string | null, level = 1) {
   if (!ctx || !gameBus) return;
   mus = playSlot(mus, cue, level, aojIn ?? gameBus, T.MUSIC_FADE_SEC, T.MUSIC_FADE_SEC, false);   // the game's own output (#161)
 }
-/** The PC's own music (#164): Excel's corporate funk while Excel is in front, picking up where it was left. */
+/** The PC's own music (#164): Excel's mall wave while Excel is in front, picking up where it was left. */
 export function deskMusic(cue: string | null, level = 1) {
   if (!ctx || !gameBus) return;
   desk = playSlot(desk, cue, level, gameBus, T.DESK_MUSIC_FADE_IN_SEC, T.DESK_MUSIC_FADE_OUT_SEC, true);

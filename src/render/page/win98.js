@@ -82,7 +82,8 @@ function lnIcon8(x, y) { rectI(x, y, 8, 8, P.void); HALO8.forEach((r, j) => [...
 // ---------------------------------------------------------------- the taskbar (474 x 15 at the screen's foot)
 // Start, the two task buttons (the front one pressed; Age of Judgment flashes navy while the party is in trouble and
 // blinks a few times when it chose for you, #165), "Tab = switch",
-// then Sleep and the tray (the wallet in zl, the clock; the clock turns crimson after 01:00).
+// then Sleep and the tray (the speaker that turns the music on and off, #167; the wallet in zl, the clock; the clock
+// turns crimson after 01:00).
 function taskbar98(st, t, screen) {
   const [x0, y0, w] = RSZ.task, x1 = x0 + w - 1;
   rectI(x0, y0, w, 15, P.u6); rectI(x0, y0, w, 1, P.u6); rectI(x0, y0 + 1, w, 1, P.moon);
@@ -107,9 +108,14 @@ function taskbar98(st, t, screen) {
   x += task(x, screen === 'excel' ? 'Excel' : 'Excel · Tab', xlIcon8, screen === 'excel', false) + 6;
   // tray: the wallet and the clock in a sunken well
   const zs = '$' + st.zl, zw = measure(zs, 'tiny') + 4, cs = st.clock, cw = measure(cs, 'tiny');   // the wallet in dollars (#105)
-  const tw = zw + cw + 16 + (st.witching ? 0 : 0), tx = x1 - tw - 2;
+  const sk = 15, tw = sk + zw + cw + 16, tx = x1 - tw - 2;
   w98Sunken(tx, y0 + 3, tw, 11, P.u6);
-  text(zs, tx + 4, y0 + 6, 'tiny', P.g3);
+  // the speaker: click to turn the music off and on (#167)
+  if (typeof dhit === 'function') dhit(tx + 1, y0 + 3, sk, 11, 'music', '', 'music');
+  glyph('spk', tx + 4, y0 + 5, P.u1);
+  if (st.music !== false) { glyph('waves', tx + 9, y0 + 5, P.u1); glyph('waves2', tx + 12, y0 + 5, P.u3); }
+  else glyph('mutex', tx + 10, y0 + 7, P.crimson);
+  text(zs, tx + 4 + sk, y0 + 6, 'tiny', P.g3);
   text(cs, tx + tw - 4, y0 + 6, 'tiny', st.witching ? P.crimson : P.u1, { align: 'r' });
   // Sleep: a button with the power glyph, greyed until 23:00
   const on = st.sleepOk ?? (st.clock < '20' && st.clock >= '00' ? true : st.clock >= '23');
