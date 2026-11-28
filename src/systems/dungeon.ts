@@ -146,10 +146,13 @@ export function updateDungeon(realDt: number) {
   } else if (n.phase === 'battle') {
     const r = updateBattle(dt);
     if (r === 'victory') battleEnded(isBossBattle());
-    if (r === 'victory' && n.curioFight) {   // the troll: extra loot, then the walk goes on (not one of the floor's battles)
-      const x = ENEMY_SLOTS[MID_SLOT].x;
-      rollBattleDrops(n.floor, { count: T.CURIO_TROLL_DROPS, minRare: true, at: [x - 20, x, x + 20] });
-      toast('The Abbot is down. The tithe is yours.', '#f2b84b'); sfx.victory();
+    if (r === 'victory' && n.curioFight) {   // a curio's fight: then the walk goes on (not one of the floor's battles)
+      if (n.curioFight === 'abbot') {   // the troll: his tithe
+        const x = ENEMY_SLOTS[MID_SLOT].x;
+        rollBattleDrops(n.floor, { count: T.CURIO_TROLL_DROPS, minRare: true, at: [x - 20, x, x + 20] });
+        toast('The Abbot is down. The tithe is yours.', '#f2b84b'); sfx.victory();
+      } else if (n.curioFight === 'woken') toast('The Abbot is down. His tithe is lost in the dark.', '#a999bd');   // you looked away (#169)
+      else toast('The alarm falls silent. The chest stays jammed.', '#a999bd');
       n.curioFight = false; n.phase = 'walk'; n.phaseT = T.WALK_SEC * 0.5;
     } else if (r === 'victory') {
       const boss = isBossBattle();

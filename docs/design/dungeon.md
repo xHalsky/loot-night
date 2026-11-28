@@ -198,8 +198,11 @@ after that the order is the player's and carries over from night to night.
   EXECUTE by position, Smoke Bomb, Heist, Backstab and when the breakers come; `python3 test/positions.py` shoots it.
 
 **Curios in the corridor** (#30, the RPG's third verb; content `src/data/curios.ts`, rules
-`src/systems/curios.ts`, numbers `CURIO_*`). On a battle floor, `CURIO_PER_FLOOR` (1 or 2) of the walks have a curio
-(none on vault or shrine floors, no repeats among the last three). It stands in the corridor (#99): it comes into
+`src/systems/curios.ts`, numbers `CURIO_*`). **Where they stand** (#170): a battle floor has one curio at most, on
+`CURIO_FLOOR_CHANCE` (30%) of floors, and never as its first thing: it waits on the walk after the first fight, the
+second, or the walk out after the last, at random (none on vault or shrine floors, no repeats among the last three). A
+path card that promises one always has it, on one of those walks. A new game's first floor has the Locked chest after
+its first fight, to show what is in store (and the timed action's rule below). It stands in the corridor (#99): it comes into
 view off the right edge as the walk starts (`CURIO_ENTER_X`), the party walks up to it at `CURIO_PACE` and stops with
 it at `CURIO_STOP_X` once the loot ahead is picked up. A parchment card names it and offers two choices, each with
 its real-life cost on the button, so the question is "can I afford this right now, given where she is?". The card's
@@ -212,6 +215,14 @@ time: the night clock runs, the battle does not. After the choice the curio stay
 walks on past it at the hurry pace (`WALK_HURRY_PACE`); it goes by behind them (drawn on its row behind the party,
 its glow dimmed) and the next fight starts once it is off the left edge (`CURIO_GONE_X`). The troll gets up into the
 fight instead. `python3 test/walk.py` checks and shoots it.
+
+**A curio's timed action needs your eyes** (#169). Picking the lock and sneaking past the Abbot run a bar on the card
+("Eyes on it: 4 s"). Look away while it fills (Excel in front, mid alt-tab, or the monitor she switched off) and it
+fails: nothing from it, its trap springs, and the taskbar blinks (#165). The Locked chest's lock jams and its alarm
+rings: a pack of the floor's comes running, a fight that is not one of the floor's three and pays nothing extra; the
+chest stays shut where it stands. The Abbot wakes roaring (Noise, the fight) and his tithe scatters into the dark:
+beaten, he leaves only what any enemy might. The button says it in short ("8 s. Alt-tab: jams"), its tip in full.
+`npx tsx test/curiorisk.ts` checks both and where curios stand.
 
 **The curios' look** (#131, the v2 redesign, [aoj-world.md](aoj-world.md) §4b): every curio is drawn in code at the
 characters' detail (`render/page/curios.js`, `drawCurio`), on the cart row with its feet on it, outlined as an actor.
@@ -243,9 +254,9 @@ waiting, at the choice's moment and after (`design/v2/review/curios-w5-a.png`, `
 
 | Curio | Choice A | Choice B |
 |---|---|---|
-| Locked chest | Pick the lock: 8 s standing still, quiet | Smash it: instant, Noise +25 |
+| Locked chest | Pick the lock: 8 s with the game in front; alt-tab and it jams, its alarm brings a pack, nothing from the chest | Smash it: instant, Noise +25 |
 | Sealed coffin | Open: Noise +5; 50% gold (20 x floor), 30% a rare, 20% a curse (party -15% damage until the next floor) | Leave it |
-| The Abbot, asleep on the tithe | Sneak: 6 s on the RPG screen; alt-tab (or the monitor going off) wakes him | Fight: a mini-boss (330 HP at floor 1 scale), Noise +15 (he wakes with a roar) |
+| The Abbot, asleep on the tithe | Sneak: 6 s on the RPG screen; alt-tab (or the monitor going off) wakes him, and his tithe is lost | Fight: a mini-boss (330 HP at floor 1 scale), Noise +15 (he wakes with a roar) |
 | Guild bank vault | Take one item: a free rare; 40 to 90 s later Hudzor (Mage) reads the log in guild chat and sulks (-20% damage for 45 s) | Close it |
 
 
@@ -265,7 +276,8 @@ with "run" (x2 when stacked), right-most; hovering says what you got and what it
 | Moonwell | Drink | Ultimates charge 40% faster | Flow drops to x1 |
 | Ritual Circle | Join the chant | Souls +50% | Enemies +20% HP |
 
-Strongbox and troll both pay 2 items (the first rare or better); the troll fight adds normal battle drops.
+Strongbox and troll both pay 2 items (the first rare or better); the troll fight adds normal battle drops (woken by
+your alt-tab, only those).
 His fight is not one of the floor's three battles and never counts as the boss. Away when the party reaches
 a curio: `CURIO_AWAY_RECKLESS` (50%) of the time they do the loud thing themselves (smash, open, pray,
 fight, withdraw, kick, with a party line), otherwise they walk past.
@@ -349,7 +361,7 @@ not black; #146, the lighter brown was barely readable on the lit vellum). Click
   floor, the card and what is on it; at most 15 letters, and the place alone when the card's icons leave less room.
 - **Features** (`NODE_FEATURE_CHANCE` a card): what stands on that floor. Six are curios with a run blessing
   (Wayside Shrine, Pilgrim, Supply Cart, Blood Altar, Moonwell, Ritual Circle), the Locked Chest is the strongbox;
-  each is sure to stand on the floor, in place of one of the random curios. Elite Pack and Goblin Den turn the floor
+  each is sure to stand on the floor (after a fight, never first; #170). Elite Pack and Goblin Den turn the floor
   into that map's floor.
 - **Conditions** (`NODE_CONDITION_CHANCE` a card): change the whole floor, and every one pays.
 
@@ -457,6 +469,21 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
 ([city.md](city.md)).
 
 ## Decisions
+
+- **A curio's timed action needs your eyes; curios are rarer and never first** (0.113.0, #169, #170; Paweł,
+  2026-11-28). Picking the lock had no risk: you could start it and hide in Excel and the chest still opened, so the
+  slow quiet choice was free. Now looking away fails it, loses its reward and springs its trap (the chest's alarm
+  brings a pack, a fight on autopilot while you are away; the Abbot keeps his tithe even when beaten), so the slow
+  choice is a bet on her staying away for 8 s. And 1 or 2 curios on every battle floor made them furniture, often the
+  first thing on a floor; now 30% of floors have one, after a fight, and a new game's first floor shows the chest.
+  Seeded bot nights (8 seeds, the good bot): curio choices 11.5 to 3.75 a night, gold 271 to 229, rare or better in the
+  bag 3.25 to 2.1 (curios were a loot source); depth, stars and wipes unchanged. Rejected:
+  - Pausing the action while you are away (no risk, only slower) or only losing the reward (Paweł asked for another
+    risk on top).
+  - A trap that only costs HP for the chest: the alarm's pack is a fight you are not there for, the dread the blink is
+    built on.
+  - Counting a peek at her door as looking away: the game stays on the monitor; the rule is the game not in front.
+  - A random curio on the first floor: the chest teaches the timed action's rule on the night it matters least.
 
 - **Enemies crumble and leave a pile of iron bones** (0.106.0, #154; Paweł, 2026-11-28): an enemy at 0 HP just
   vanished. Now it breaks into chunks that fall and heap up, and its own pile (one per kind, the bosses and the Abbot

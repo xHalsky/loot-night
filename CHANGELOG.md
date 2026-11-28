@@ -3,6 +3,27 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.113.0 (2026-11-28)
+
+Paweł: actions that take time should carry danger, alt-tab mid-bar loses the reward and brings another risk (#169);
+curios should be rarer, never the first thing on a floor, randomized, with one on a new game's first floor (#170).
+
+- **A curio's timed action needs your eyes** (#169): picking the lock (8 s) and sneaking past the Abbot (6 s) fail if
+  the game is not in front while the bar fills (Excel, mid alt-tab, the monitor she switched off). You get nothing,
+  the taskbar blinks, and the trap springs: the chest's lock jams and its alarm brings a pack of the floor's (a fight
+  that is not one of the floor's three, nothing extra after it; the chest stays shut); the Abbot wakes roaring and his
+  tithe is lost even if you beat him. Before, the pick paid out wherever you were. The buttons say it in short
+  ("8 s. Alt-tab: jams", "6 s. Alt-tab: wakes"), the tips in full; the bar reads "Eyes on it: 4 s".
+- **Curios rarer, after a fight, never first** (#170): one at most a floor, on `CURIO_FLOOR_CHANCE` 30% of battle
+  floors (was 1 or 2 on every one, `CURIO_PER_FLOOR` gone), on the walk after the first fight, the second, or the walk
+  out, at random. A path card's curio always stands, on one of those. A new game's first floor has the Locked chest
+  after its first fight.
+- Balance (seeded bot nights, 8 seeds, the good bot, before -> after): curio choices 11.5 -> 3.75 a night; gold
+  271 -> 229; rare or better in the bag 3.25 -> 2.1; depth 6.25, stars 3.0 and wipes 0.12 unchanged; a floor 38.1 ->
+  36.7 s. The idle bot's night is the same in depth, catches, wipes, gold and stars. The sims' baselines move with it.
+- `test/curiorisk.ts` (new): where curios stand (4,000 floors), the first floor's chest, the jam and its alarm, Tab
+  mid-pick, the woken Abbot's lost tithe, the tithe when fought on purpose.
+
 ## 0.112.0 (2026-11-28)
 
 Paweł: a music on/off button, the speaker in the PC's taskbar, for both the RPG's and Excel's music (#167); and Excel's

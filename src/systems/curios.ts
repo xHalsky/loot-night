@@ -8,7 +8,7 @@ const toast = toastAs('GAME');   // feed tag (#49)
 import { sfx } from '../ui/audio';
 import { ENRAGE_OF } from '../data/sounds';
 import { rollBattleDrops } from './loot';
-import { spawnCurioFight } from './battle';
+import { spawnCurioFight, spawnBattle } from './battle';
 import { isAway } from './autopilot';
 import { askAttention } from '../ui/attention';
 import { FEATURES } from '../data/routes';
@@ -22,13 +22,18 @@ import { boysSay } from './boys';
 // Curios in the corridor (docs/design/dungeon.md, #30). The party stops at one during a walk; you choose,
 // and every choice costs something from real life: Noise, time standing still, a real can, Mood-adjacent trouble.
 
-/** At the start of a battle floor: which walks (before battle 0, 1, 2) get a curio. */
+/** A new game's first floor: a curio to show what's in store (#170). */
+const firstEver = () => N().floor === 1 && S.g.curiosSeen.length === 0;
+
+/** At the start of a battle floor: whether a curio stands on it, and on which walk (#170). One at most, on
+ *  CURIO_FLOOR_CHANCE of floors (always when the path card promised one, and on a new game's first floor), and never
+ *  the floor's first thing: the walk after a fight (1, 2) or the walk out after the last (BATTLES_PER_FLOOR). */
 export function planCurios() {
   const n = N();
   n.featureMet = false;
-  const count = Math.max(n.feature && FEATURES[n.feature].curio ? 1 : 0, randi(...T.CURIO_PER_FLOOR));
-  const idx = [...Array(T.BATTLES_PER_FLOOR).keys()].sort(() => Math.random() - 0.5);
-  n.curioPlan = idx.slice(0, count);
+  if (firstEver()) { n.curioPlan = [1]; return; }   // the locked chest, after the first fight
+  const has = (n.feature && FEATURES[n.feature].curio) || chance(T.CURIO_FLOOR_CHANCE);
+  n.curioPlan = has ? [randi(1, T.BATTLES_PER_FLOOR)] : [];
 }
 
 /** The walk before a planned battle: a curio comes into view (#99). It stands in the corridor, off the right edge. */
@@ -37,7 +42,8 @@ export function approachCurio() {
   n.curioPlan = n.curioPlan.filter(i => i !== n.battleIdx);
   const recent = new Set(S.g.curiosSeen.slice(-3));   // avoid repeats within the last few
   const feat = n.feature ? FEATURES[n.feature].curio : undefined;   // the path's feature stands here (#52, 1.5)
-  const def = feat && !n.featureMet ? CURIO_BY_ID[feat] : pick(CURIOS.filter(c => !recent.has(c.id) && !FEATURE_ONLY.has(c.id)));
+  const def = firstEver() ? CURIO_BY_ID.strongbox   // the first one ever: a locked chest, and its rule (#169, #170)
+    : feat && !n.featureMet ? CURIO_BY_ID[feat] : pick(CURIOS.filter(c => !recent.has(c.id) && !FEATURE_ONLY.has(c.id)));
   if (feat) n.featureMet = true;
   S.g.curiosSeen = [...S.g.curiosSeen, def.id].slice(-6);
   n.curioAt = { id: def.id, x: T.CURIO_ENTER_X, passed: false };
@@ -72,9 +78,13 @@ export function updateCurio(realDt: number) {
   const c = n.curio;
   if (!c) return;
   c.t -= realDt;
-  if (c.stage === 'sneak' && (n.monitor !== 'rpg' || n.switching || n.monitorOff > 0)) {   // you looked away: he wakes
-    toast('The Abbot wakes up and roars!', '#ff8a80');
-    return trollFight();
+  // A curio's timed action needs your eyes (#169): look away while its bar fills (Excel, mid alt-tab, the monitor off)
+  // and it fails: nothing from it, and its trap springs; the taskbar asks for you.
+  if ((c.stage === 'sneak' || c.stage === 'pick') && (n.monitor !== 'rpg' || n.switching || n.monitorOff > 0)) {
+    askAttention();
+    if (c.stage === 'sneak') { toast('The Abbot wakes up and roars! His tithe scatters into the dark.', '#ff8a80'); return trollFight('woken'); }
+    toast('The lock jams. The chest\'s alarm rings out: they come running!', '#ff8a80');
+    return alarmFight();
   }
   if (c.t > 0) return;
   if (c.stage === 'ask') { toast('The party walks past.', '#a999bd'); return endCurio(); }
@@ -142,13 +152,24 @@ function bless(id: BlessingId) {
   if (id === 'shrine') boysSay('dmgBuff');   // the boys' chat (#109): a damage buff
 }
 
-function trollFight() {
+function trollFight(how: 'abbot' | 'woken' = 'abbot') {
   const n = N();
   n.noise = Math.min(100, n.noise + T.CURIO_ROAR_NOISE);
-  n.curio = null; n.curioFight = true; n.curioAt = null;   // he gets up: the troll is in the fight now
+  n.curio = null; n.curioFight = how; n.curioAt = null;   // he gets up: the troll is in the fight now
   spawnCurioFight(TROLL);
   n.phase = 'battle'; n.phaseT = 0;
   sfx.enrage(ENRAGE_OF.troll);   // he wakes roaring (#155)
+}
+
+/** The picked lock jammed (#169): the chest stays shut where it stands and its alarm brings a pack of the floor's,
+ *  a fight that is not one of the floor's three and pays nothing extra. */
+function alarmFight() {
+  const n = N();
+  sfx.aoj('refuse'); sfx.aoj('toll', true);
+  endCurio();
+  spawnBattle(n.floor, false, false);
+  n.curioFight = 'alarm'; n.phase = 'battle'; n.phaseT = 0;
+  sfx.aoj('spotted');
 }
 
 /** What was chosen at the curio standing in the corridor, for its look after the choice (#131): opened, emptied, used,

@@ -9,7 +9,7 @@ const K = heroLabel('knight'), M = heroLabel('mage'), PR = heroLabel('healer');
 // the button. `reckless` is what the party does on its own while you are away.
 
 export type CurioId = 'strongbox' | 'mailbox' | 'shrine' | 'troll' | 'bank' | 'vending' | 'pilgrim' | 'supply' | 'altar' | 'moonwell' | 'ritual';
-export interface CurioChoice { id: string; label: string; cost: string }
+export interface CurioChoice { id: string; label: string; cost: string; tip?: string }   // cost: the button's line (19 characters); tip: the whole of it, on hover
 export interface CurioDef { id: CurioId; name: string; line: string; sprite: Px[]; w: number; choices: CurioChoice[]; reckless: string; awayLine: string }
 
 const strongbox: Px[] = [[0,3,14,8,'#7a4a28'],[0,3,14,2,'#a0683a'],[0,6,14,1,'#5a3418'],[1,4,1,6,'#c9a46a'],[12,4,1,6,'#c9a46a'],[5,5,4,4,'#f2b84b'],[6,6,2,2,'#2a1a10'],[0,11,14,1,'#3a2410']];
@@ -27,7 +27,7 @@ const vending: Px[] = [[3,0,4,2,'#efe6cf'],[4,2,1,2,'#8a5a1c'],[1,5,2,3,'#c0392b
 
 export const CURIOS: CurioDef[] = [
   { id: 'strongbox', name: 'Locked chest', line: 'Iron bands, a heavy lock. Something rattles inside.', sprite: strongbox, w: 14,
-    choices: [{ id: 'pick', label: 'Pick the lock', cost: '{pick} s standing here, quiet' }, { id: 'smash', label: 'Smash it', cost: 'Instant. Noise +{smash}' }],
+    choices: [{ id: 'pick', label: 'Pick the lock', cost: '{pick} s. Alt-tab: jams', tip: '{pick} s with the game in front. Alt-tab and the lock jams: no loot, and its alarm brings a pack.' }, { id: 'smash', label: 'Smash it', cost: 'Instant. Noise +{smash}' }],
     reckless: 'smash', awayLine: `${PR}: "Box. Hammer. Done."` },
   { id: 'mailbox', name: 'Sealed coffin', line: 'Runes on the lid. Something inside is warm.', sprite: mailbox, w: 12,
     choices: [{ id: 'open', label: 'Open it', cost: 'Gold, a rare or a curse. Noise +{groan} (the lid grinds)' }, { id: 'leave', label: 'Leave it', cost: 'Nothing happens.' }],
@@ -52,7 +52,7 @@ export const CURIOS: CurioDef[] = [
     choices: [{ id: 'ritual', label: 'Join the chant', cost: 'Enemies +20% HP' }, { id: 'leave', label: 'Leave it', cost: 'Nothing happens.' }],
     reckless: 'ritual', awayLine: `${K} starts chanting. Loudly.` },
   { id: 'troll', name: 'The Abbot, asleep on the tithe', line: 'Every snore rattles the coins.', sprite: troll, w: 18,
-    choices: [{ id: 'sneak', label: 'Sneak and grab', cost: '{sneak} s on this screen. Alt-tab and he wakes up' }, { id: 'fight', label: 'Fight him', cost: 'A mini-boss. Noise +{roar} (he wakes with a roar)' }],
+    choices: [{ id: 'sneak', label: 'Sneak and grab', cost: '{sneak} s. Alt-tab: wakes', tip: '{sneak} s with the game in front. Alt-tab and he wakes up roaring: a fight, and his tithe is lost.' }, { id: 'fight', label: 'Fight him', cost: 'A mini-boss. Noise +{roar} (he wakes with a roar)' }],
     reckless: 'fight', awayLine: `${K}: "LEEROY..."` },
   { id: 'bank', name: 'Guild bank vault', line: 'Left open. The log says "officers only".', sprite: bank, w: 16,
     choices: [{ id: 'withdraw', label: 'Take one item', cost: `A free rare. ${M} checks the bank log later` }, { id: 'leave', label: 'Close it', cost: 'No loot.' }],

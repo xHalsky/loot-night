@@ -483,9 +483,9 @@ function curioView() {
   const choices = c.stage === 'ask'
     ? d.choices.map(ch => {
       const why = curioBlocked(ch.id);
-      return { label: [[curioText(ch.label), why ? 'u4' : 'u6']], cost: [[fit(why || curioText(ch.cost), 19), why ? 'u4' : 'u5']], act: why ? '' : 'curio', arg: ch.id, tip: why || curioText(ch.cost) };
+      return { label: [[curioText(ch.label), why ? 'u4' : 'u6']], cost: [[fit(why || curioText(ch.cost), 19), why ? 'u4' : 'u5']], act: why ? '' : 'curio', arg: ch.id, tip: why || curioText(ch.tip ?? ch.cost) };
     })
-    : [{ label: [[c.stage === 'pick' ? 'Picking the lock' : 'Sneaking', 'u6']], cost: [[`${Math.ceil(c.t)} s left`, 'u5']], act: '', arg: '', tip: '' }];
+    : [{ label: [[c.stage === 'pick' ? 'Picking the lock' : 'Sneaking', 'u6']], cost: [[fit(`Eyes on it: ${Math.ceil(c.t)} s`, 19), 'u5']], act: '', arg: '', tip: '' }];
   return { x: Math.round(at?.x ?? T.CURIO_STOP_X), px: d.sprite, ...curioLook(at, c.stage, c.stage === 'ask' ? 0 : 1 - Math.max(0, c.t / c.max)), card: { title: d.name, line: d.line, timer: c.stage === 'ask' ? Math.max(0, c.t / c.max) : 1 - Math.max(0, c.t / c.max), choices } };
 }
 const fit = (s: string, n: number) => (s.length <= n ? s : s.slice(0, n - 3).trimEnd() + '...');

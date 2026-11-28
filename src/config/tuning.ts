@@ -306,7 +306,7 @@ export const T = {
   AFFIX_SPREADSHEET_GOLD: 3,      // per kill while Excel is up, per item
   AFFIX_QUIET_NOISE: 30, AFFIX_DOG_SEC: 60,
   // Curios in the corridor (docs/design/dungeon.md, #30). Content: data/curios.ts.
-  CURIO_PER_FLOOR: [1, 2] as [number, number],   // on battle floors; none on vault or shrine floors
+  CURIO_FLOOR_CHANCE: 0.3,        // a battle floor has one curio this often (none on vault or shrine floors; a path card's always), after a fight, never first (#170)
   CURIO_WAIT_SEC: 7,              // real seconds the party waits at a curio before walking past
   CURIO_ENTER_X: 355, CURIO_STOP_X: 210, CURIO_GONE_X: -24,   // grid px (core/arena.ts): it comes in off the right edge, the party stops with it here, walks on until it is off the left edge (#99)
   CURIO_PACE: 55,                 // the walk's pace while a curio comes up

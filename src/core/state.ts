@@ -237,7 +237,8 @@ export interface Night {
   seal: boolean;   // the door seal is on (the Home app, #57; it was the towel)
   home: import('../systems/home').HomeNight;   // the battery and the devices tonight (#57)
   herReply: { msg: string; t: number; wait: number } | null;
-  curio: CurioState | null; curioPlan: number[]; curioFight: boolean; partyBuffs: PartyBuff[];   // curios (#30)
+  curio: CurioState | null; curioPlan: number[]; partyBuffs: PartyBuff[];   // curios (#30)
+  curioFight: false | 'abbot' | 'woken' | 'alarm';   // a fight a curio brought: the Abbot (woken by your alt-tab: his tithe lost), the chest's alarm (#169)
   curioAt?: CurioAt | null;      // the curio in the corridor, before and after the stop (#99)
   pack?: PackAhead | null;       // the next pack, standing in the corridor ahead until the party walks up to it (#118)
   sulk: number; bankNotice: number; bankItem: string;
