@@ -239,7 +239,7 @@ function taskbar(st, t, screen) {
   };
   const lnIcon = (x, y) => lnIcon8(x, y);   // the broken halo (#127)
   const xlIcon = (x, y) => { rectI(x, y, 8, 8, P.g3); rectI(x + 1, y + 2, 6, 5, P.moon); rectI(x + 3, y + 2, 1, 5, P.g4); rectI(x + 1, y + 4, 6, 1, P.g4); rectI(x, y, 8, 1, P.g4); };
-  const flash = st.flash && Math.floor(t * 2.5) % 2 === 0;
+  const flash = (st.flash && Math.floor(t * 2.5) % 2 === 0) || !!st.blink;
   let x = x0 + 21;
   x += tab(x, 'Age of Judgment', lnIcon, screen !== 'excel', flash) + 2;
   x += tab(x, 'Excel', xlIcon, screen === 'excel', false) + 6;

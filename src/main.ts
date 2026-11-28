@@ -13,7 +13,8 @@ import { drawMonitor, MON_W, MON_H } from './ui/monitor';
 import { drawDoor, doorHit, DOOR_W, DOOR_H } from './ui/door';
 import { hover, tooltipHtml, entryIcon, uiPopHtml, screenHtml, debugHtml, toastsHtml } from './ui/panels';
 import { toggleHeadset } from './systems/apartment';
-import { initAudio, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel } from './ui/audio';
+import { initAudio, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
+import { blinkLit, blinkAge } from './ui/attention';
 import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS } from './data/heroes';
 import { queueAbility } from './systems/battle';
 import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem } from './systems/bag';
@@ -78,7 +79,7 @@ import { COACH } from './data/tips';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, audio: { soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic }, herView: () => herView(), launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired } };   // test hook for the Playwright scripts
+(window as unknown as Record<string, unknown>).__lootnight = { S, audio: { soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge }, herView: () => herView(), launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired } };   // test hook for the Playwright scripts
 
 // ---------- DOM skeleton (#49, monitor-first; docs/design/screen.md) ----------
 // Left: the webcam view and her panel. Right: the desk, with the monitor on top. All RPG UI lives inside the game

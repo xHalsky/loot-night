@@ -14,6 +14,7 @@ import { ENRAGE_OF } from '../data/sounds';
 import { speedMult } from './tired';
 import { CD_PCT } from '../data/city';
 import { isAway, autopilotPull } from './autopilot';
+import { askAttention } from '../ui/attention';
 import { MARKS } from '../data/marks';
 import { overtimeGold } from './affixes';
 import { curioDmgMult, curioSpeedMult, partyCrit, partyCdMult } from './curios';
@@ -90,7 +91,7 @@ export function spawnBattle(floor: number, boss: boolean, elite: boolean) {
     n.enemies.push(makeEnemy(d, floor, elite, slot, true));
   }
   if (elite) { const lt = n.enemies.find(e => e.slot === MID_SLOT) ?? n.enemies[0]; if (lt) lt.elite = true; }
-  if (isAway()) autopilotPull();
+  if (isAway()) { autopilotPull(); if (n.enemies.some(e => e.boss)) askAttention(); }   // they pull the boss without you (#165)
 }
 /** The position a newcomer takes: a boss or a caster behind the mob, fodder in the front lane, then the back lane. */
 function freeSlot(d: EnemyDef): number {

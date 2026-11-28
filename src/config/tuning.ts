@@ -443,6 +443,11 @@ export const T = {
   // Age of Judgment as one machine playing (#161): its music and its effects through one output (the console's top end,
   // a gentle glue compressor); the effects trimmed under the music
   AOJ_SFX_GAIN: 0.45,             // about -7 dB: the effects sit under the music, not over it (a fight adds 2 to 3 dB to it)
+  AOJ_MUTE_SEC: 0.25,             // Excel in front: Age of Judgment's sound shuts over this (#164)
+  DESK_MUSIC_FADE_IN_SEC: 0.8,    // Excel's corporate funk comes up as Excel is in front (#164)...
+  DESK_MUSIC_FADE_OUT_SEC: 0.3,   // ...and goes as you switch back
+  TASK_BLINK_FLASHES: 3,          // the game chose for you while Excel was in front: its taskbar button blinks this often (#165)
+  TASK_BLINK_ON_SEC: 0.4,         // each blink on (and off) this long, like a Windows app asking for you
   AOJ_TOP_HZ: 9500,               // the console's output rolls off above this
   AOJ_GLUE_DB: -22,               // the glue's threshold (ratio 2.5, soft knee): the loud moments lean on the music a little
   TV_LAUGH_CHANCE: 0.35,          // at each TV sound tick (2.5 s): the laugh track

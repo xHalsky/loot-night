@@ -80,7 +80,8 @@ const HALO8 = ['..lll...', '.l....c.', 'l......d', 'l......d', 'l......d', 'l...
 function lnIcon8(x, y) { rectI(x, y, 8, 8, P.void); HALO8.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') putI(x + i, y + j, ch === 'c' ? P.crimson : ch === 'l' ? P.u6 : P.u4); })); }
 
 // ---------------------------------------------------------------- the taskbar (474 x 15 at the screen's foot)
-// Start, the two task buttons (the front one pressed; Loot Night flashes navy when it needs you), "Tab = switch",
+// Start, the two task buttons (the front one pressed; Age of Judgment flashes navy while the party is in trouble and
+// blinks a few times when it chose for you, #165), "Tab = switch",
 // then Sleep and the tray (the wallet in zl, the clock; the clock turns crimson after 01:00).
 function taskbar98(st, t, screen) {
   const [x0, y0, w] = RSZ.task, x1 = x0 + w - 1;
@@ -89,7 +90,7 @@ function taskbar98(st, t, screen) {
   w98Soft(x0 + 2, y0 + 3, 38, 11); w98Flag(x0 + 5, y0 + 5); dimI(x0 + 5, y0 + 5, 9, 8); text('Start', x0 + 16, y0 + 6, 'tiny', P.u4);   // does nothing: soft (#117)
   rectI(x0 + 43, y0 + 3, 1, 11, P.u5); rectI(x0 + 44, y0 + 3, 1, 11, P.moon);
   // task buttons
-  const flash = st.flash && Math.floor(t * 2.5) % 2 === 0;
+  const flash = (st.flash && Math.floor(t * 2.5) % 2 === 0) || !!st.blink;
   const task = (x, label, ic, front, fl, tw = 76) => {
     if (fl) { rectI(x, y0 + 3, tw, 11, P.wnavy); frameI(x, y0 + 3, tw, 11, P.u1); rectI(x, y0 + 3, tw - 1, 1, P.moon); rectI(x, y0 + 3, 1, 10, P.moon); }
     else if (front) w98Down(x, y0 + 3, tw, 11); else w98Raised(x, y0 + 3, tw, 11);

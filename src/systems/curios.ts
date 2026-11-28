@@ -10,6 +10,7 @@ import { ENRAGE_OF } from '../data/sounds';
 import { rollBattleDrops } from './loot';
 import { spawnCurioFight } from './battle';
 import { isAway } from './autopilot';
+import { askAttention } from '../ui/attention';
 import { FEATURES } from '../data/routes';
 /** Curios that only stand where a path's feature puts them? None yet: every curio can also turn up at random. */
 const FEATURE_ONLY = new Set<string>();
@@ -58,7 +59,8 @@ export function startCurio() {
   n.curio = { id: def.id, stage: 'ask', t: T.CURIO_WAIT_SEC, max: T.CURIO_WAIT_SEC };
   n.phase = 'curio';
   sfx.aoj('curio');
-  if (isAway()) {   // the reckless autopilot handles it, or walks past
+  if (isAway()) {   // the reckless autopilot handles it, or walks past; either way the taskbar asks for you (#165)
+    askAttention();
     if (chance(T.CURIO_AWAY_RECKLESS)) { toast(`[Party] ${def.awayLine}`, '#8fd0ff'); chooseCurio(def.reckless); }
     else endCurio();
   }

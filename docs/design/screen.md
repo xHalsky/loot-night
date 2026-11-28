@@ -103,8 +103,11 @@ chat says what happened, never how to play; the coach marks and the How-to cards
 
 **Monitor chrome.** The Win98 taskbar under the screen: Start, the app buttons for Age of Judgment (the RPG he plays, #102; its button fits "Age of Judgment · Tab") and Excel ("Tab"
 on the one you would switch to), the power button "Sleep" (greyed with "23:00+" until bedtime), the wallet (in dollars, #105) and
-the night clock (red with "witching hour" after 01:00). The Age of Judgment button flashes when the party is in trouble
-while you are away. Buffs: top right of the battle area.
+the night clock (red with "witching hour" after 01:00). The Age of Judgment button flashes navy while the party is in
+trouble and you are away, and **blinks three times when the game chooses for you while Excel is in front** (#165,
+`ui/attention.ts`, `TASK_BLINK_FLASHES`, `TASK_BLINK_ON_SEC`): the safest path taken when nobody picked, a curio done
+the loud way or walked past, a boss pulled without you. Like a Windows app asking for you: you know something
+happened, not what, and maybe you can't go back yet. It stops the moment the game is in front. Buffs: top right of the battle area.
 
 **Three UI flavours.** Every element belongs to one world, so the player knows at a glance what it is for.
 
@@ -176,7 +179,8 @@ listening, so her sounds are the most important ones in the game.
     | Loot | It clinks on the stone where it fell (a rare or better glints); the looter picks it up; the bag takes it with its rarity's sound (common to epic, a step richer each); gold, Souls, sold, identified (the runes, then its rarity), listed, built, a tree point, a respec, equipped, taken off, dropped, locked, the realm's buttons; "not now" (a latch that will not give) |
     | Curios | One approached, the lock picked, the chest opened, smashed, the potion rack kicked and its glass, the reliquary's stone lid, a curse, each blessing its own, sneaking, the guild bank |
 
-  - **Audio-first,** each recognisable with Excel covering the screen:
+  - **Audio-first,** each recognisable while your eyes are elsewhere (the door, the phone, her). With Excel in front
+    the RPG is silent (#164, below): only its taskbar button tells you anything.
 
     | Event | Sound |
     |---|---|
@@ -226,7 +230,21 @@ listening, so her sounds are the most important ones in the game.
     unheard), with the effects under it (above): over her through the shut door, about level with her TV while you
     peek. A new track crossfades in over `MUSIC_FADE_SEC`
     (1.6 s); paused, the music holds its place silently; none while the launch runs (it has its own theme) or off the
-    night. `test/music.py` checks it.
+    night. Ravenhold starts as the town comes in at the launch's end (#166), under the boys' chat and the How-to cards
+    (0.109 held it until the last card closed). `test/music.py` checks it.
+- **Excel in front: the RPG is silent, the corporate funk plays** (#164; `tools/sfx/excel_music.py`, played by
+  `ui/music.ts`). From the moment you press Tab toward Excel, Age of Judgment's window sound shuts (`AOJ_MUTE_SEC`,
+  0.25 s), its music and its effects alike; the game plays on behind Excel and its music runs on silently, so you come
+  back to it mid-phrase. Once Excel is all the way in front its own music comes up (`DESK_MUSIC_FADE_IN_SEC`) and goes
+  as you switch back (`DESK_MUSIC_FADE_OUT_SEC`); each time it picks up where it was left. It is the PC's own sound,
+  on the game's output but not the RPG's (no console top, no glue), and plays quietly: `MIX` 0.13, about 9 dB under
+  the RPG's music (LUFS, as played), so her sounds stay on top while you hide.
+
+  | Track | What |
+  |---|---|
+  | Corporate funk (`mus_excel`, 68.6 s, 32,000 Hz stereo) | An original 80s corporate funk, like a training video's or a TV business segment's: F major, 112 BPM, 32 bars (an intro; the groove with the lead; a lift where synth brass answers it, over Dm9, Ebmaj9, C11; a soft bridge with a string pad; a tag back into the intro). FM electric piano and FM slap bass (thumb and pops), muted funk guitar chicks, a synth lead with a dotted-eighth echo, a drum machine with a gated-reverb snare, claps, 16th hats and a tambourine; a light tape master (glue, a bright shelf, a soft top, a touch of wow). The lead sits about 3 dB over the band (#163's lesson). An exact loop like the RPG's music |
+
+  `test/excelaudio.py` checks the switch both ways, the funk's level and the blink (#165).
 - **The launch's sound and music** (#127; [aoj-world.md](aoj-world.md) §7b): the launch (the whole of it on the first Monday,
   from the login every night after) has its own cue sheet, `LAUNCH_SOUND` (62 cues by the launch's second), `LAUNCH_LOOPS` (the rain) and `LAUNCH_MUSIC` (the
   theme, `aoj_theme`, from 6.2 s to 41.6 s) in `render/page/aoj.js`, played by `ui/launchSound.ts` on the launch's
@@ -481,7 +499,8 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
 - **Size:** the build grows to 928 KB, still one file that loads instantly. Lower bitrates were not worth it:
   through-wall sounds are already 32 kbps. With the RPG's own sounds (#155, 95 cues) and the launch's music it is about
   4.7 MB; the RPG's files are 22,050 Hz at 40 kbps (their console holds nothing above 11 kHz). The three music loops
-  (#159, #162) add 1.3 MB (22,050 Hz stereo at 48 kbps): about 6.4 MB.
+  (#159, #162) add 1.3 MB (22,050 Hz stereo at 48 kbps), Excel's funk (#164) 0.4 MB (32,000 Hz stereo at 48 kbps):
+  about 6.9 MB.
 - **Her sound goes by the door, not the room** (0.109.0, #158; Paweł): with every room at its own volume and dullness,
   you could tell where she was by how loud she was, which made listening too easy; and next door she overpowered
   everything. Now the shut door muffles all of her alike and a peek opens it up: listening tells you what she is
@@ -507,6 +526,24 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
   (96 BPM, a driving ostinato and a breakbeat) without getting aggressive. Rejected: a full battle theme in the crypt
   (crashes, brass stabs, a hard beat: tiring over a night, and it would steal Judgment's place); a minor-key town (all
   sad, no hope).
+- **Excel in front shuts the RPG's sound** (0.111.0, #164; Paweł: "the AOJ should be muted and the 80's corporate
+  funk should play quietly in the back"). Hiding in Excel now hides the game's sound too, so what happens down there
+  is felt, not heard; the taskbar's blink (#165) is the only word from it. A consequence: the audio-first cues (the
+  legendary, the full bag, the goblin, a hero down) no longer reach you in Excel; they still speak when you look at
+  her, the door or the phone. Rejected:
+  - Keeping the audio-first cues through Excel: Paweł asked for the RPG muted, and the point is the dread of not
+    knowing.
+  - Stopping the RPG's music in Excel and restarting it on return: a game minimised plays on; muted, it comes back
+    mid-phrase.
+  - Restarting the funk at every switch: the intro over and over; it picks up where it was left.
+  - The funk through the RPG's console chain: it is the PC's sound, not the game's.
+- **The game asks for you with a blink** (0.111.0, #165; Paweł): when it chooses for you while Excel is in front, its
+  taskbar button blinks three times (0.4 s on, 0.4 s off) and stops, as Windows apps do. The choices: the path when
+  nobody picked, a curio (the loud way or walked past), a boss pulled. Rejected: every pack pulled without you (one
+  every 15 s or so: a blink that never means anything); a sound with it (the RPG is muted; Windows' flash is silent);
+  the trouble flash in its place (it stays: while the party is low or a hero is down the button keeps flashing).
+- **Ravenhold from the town's first frame** (0.111.0, #166; Paweł): it waited for the boys' chat and the How-to cards
+  to close, so the first Monday's town came in silent after the launch's theme. Now it comes in with the town.
 - **The melody inside the band** (0.110.1, #163; Paweł on 0.110.0: "the melody instruments overpower the tracks").
   Measured on the stems, the flute stood about 14 dB over the rest in both tracks; now about 4. Rejected:
   - Lowering the flute's velocity in the score: the console's samples change colour with velocity, and the box, the

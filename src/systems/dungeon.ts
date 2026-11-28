@@ -13,6 +13,7 @@ import { chance, pick } from '../core/rng';
 import { sfx } from '../ui/audio';
 import { MAP_INFO } from '../data/items';
 import { isAway } from './autopilot';
+import { askAttention } from '../ui/attention';
 import { auraRegen } from './positions';
 import { planCurios, approachCurio, walkCurio, updateCurio, curioFloorEnd, battleEnded } from './curios';
 import { FEATURES, CONDITIONS, type PathCard, type FeatureId, type ConditionId } from '../data/routes';
@@ -96,7 +97,7 @@ export function updateMapAway(dt: number) {
   if (n.phase !== 'mapChoice' || !n.paths) return;
   if (!isAway()) return;   // the same 'away' as the autopilot's: Excel, mid alt-tab, at the door, on the phone
   n.mapAway += dt;
-  if (n.mapAway >= T.MAP_AWAY_SEC) { toast('[Party] Nobody picked a path. We took the safest way down.', '#a999bd'); choosePath(n.safest); }
+  if (n.mapAway >= T.MAP_AWAY_SEC) { toast('[Party] Nobody picked a path. We took the safest way down.', '#a999bd'); choosePath(n.safest); askAttention(); }
 }
 
 /** Takes path card k down to the next floor (a map card uses up its map). */

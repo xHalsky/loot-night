@@ -14,6 +14,7 @@ let roomBus: GainNode | null = null;    // your side of the door
 let hsIn: GainNode | null = null, hsFilter: BiquadFilterNode | null = null;   // the headset over both
 let gameBus: GainNode | null = null;
 let aojIn: GainNode | null = null, aojSfx: GainNode | null = null;   // Age of Judgment: one machine playing (#161)
+let aojOut: GainNode | null = null;   // its window's sound: shut while Excel is in front (#164)
 let doorNow = -1;
 
 // ---------- the sample bank ----------
@@ -105,7 +106,8 @@ export function initAudio() {
     const dac = ctx.createBiquadFilter(); dac.type = 'lowpass'; dac.frequency.value = T.AOJ_TOP_HZ; dac.Q.value = 0.6;
     const glue = ctx.createDynamicsCompressor();
     glue.threshold.value = T.AOJ_GLUE_DB; glue.knee.value = 12; glue.ratio.value = 2.5; glue.attack.value = 0.01; glue.release.value = 0.25;
-    aojIn.connect(dac); dac.connect(glue); glue.connect(gameBus);
+    aojOut = ctx.createGain(); aojOut.gain.value = 1;
+    aojIn.connect(dac); dac.connect(glue); glue.connect(aojOut); aojOut.connect(gameBus);
     aojSfx = ctx.createGain(); aojSfx.gain.value = T.AOJ_SFX_GAIN; aojSfx.connect(aojIn);
     void loadBank(ctx);
   } catch { ctx = null; }
@@ -237,36 +239,60 @@ const ambVol = (cue: string, level: number) => (MIX[cue] ?? 0.5) * level;   // t
 
 // ---------- the RPG's music (#159) ----------
 
-let mus: { cue: string; level: number; src: AudioBufferSourceNode; gain: GainNode } | null = null;
+type Slot = { cue: string; level: number; src: AudioBufferSourceNode; gain: GainNode; t0: number; off0: number; ls: number; le: number };
+let mus: Slot | null = null;     // the RPG's (#159)
+let desk: Slot | null = null;    // the PC's own: Excel's corporate funk (#164)
+const resumeAt: Record<string, number> = {};   // where a track that resumes was left
 
-/** Keeps the RPG's music going: call every frame with the track that fits (null: none). level 0..1: 0 while paused
- *  (it keeps its place). A new track crossfades in from its loop's start. */
-export function music(cue: string | null, level = 1) {
-  if (!ctx || !gameBus) return;
+function slotPos(m: Slot, now: number) { return m.ls + ((m.off0 - m.ls + (now - m.t0)) % (m.le - m.ls) + (m.le - m.ls)) % (m.le - m.ls); }
+
+/** One music slot: keep `cue` playing at `level` (0 keeps its place silently), crossfade to another, or fade out.
+ *  `resume`: a track that comes back picks up where it was left, not at its loop's start. */
+function playSlot(cur: Slot | null, cue: string | null, level: number, dest: AudioNode, fadeIn: number, fadeOut: number, resume: boolean): Slot | null {
+  if (!ctx) return cur;
   const now = ctx.currentTime;
-  if (mus && mus.cue === cue) {
-    if (Math.abs(mus.level - level) > 0.01) { mus.level = level; mus.gain.gain.setTargetAtTime((MIX[cue!] ?? 0.3) * level, now, 0.15); }
-    return;
+  if (cur && cur.cue === cue) {
+    if (Math.abs(cur.level - level) > 0.01) { cur.level = level; cur.gain.gain.setTargetAtTime((MIX[cue!] ?? 0.3) * level, now, 0.15); }
+    return cur;
   }
-  if (mus) {
-    const old = mus;
-    old.gain.gain.cancelScheduledValues(now);
-    old.gain.gain.setValueAtTime(old.gain.gain.value, now);
-    old.gain.gain.linearRampToValueAtTime(0, now + T.MUSIC_FADE_SEC);
-    old.src.stop(now + T.MUSIC_FADE_SEC + 0.05);
-    mus = null;
+  if (cur) {
+    if (resume) resumeAt[cur.cue] = slotPos(cur, now + fadeOut);
+    cur.gain.gain.cancelScheduledValues(now);
+    cur.gain.gain.setValueAtTime(cur.gain.gain.value, now);
+    cur.gain.gain.linearRampToValueAtTime(0, now + fadeOut);
+    cur.src.stop(now + fadeOut + 0.05);
   }
   const b = cue ? buffers[cue]?.[0] : undefined;
-  if (!cue || !b) return;                         // not decoded yet: the next frame tries again
+  if (!cue || !b) return null;                    // not decoded yet: the next frame tries again
   const [ls, le] = loopAt[cue] ?? [0, b.duration];
   const src = ctx.createBufferSource();
   src.buffer = b; src.loop = true; src.loopStart = ls; src.loopEnd = le;
   const g = ctx.createGain();
   g.gain.setValueAtTime(0, now);
-  g.gain.linearRampToValueAtTime((MIX[cue] ?? 0.3) * level, now + T.MUSIC_FADE_SEC);
-  src.connect(g); g.connect(aojIn ?? gameBus);   // the game's own output (#161)
-  src.start(now, ls);
-  mus = { cue, level, src, gain: g };
+  g.gain.linearRampToValueAtTime((MIX[cue] ?? 0.3) * level, now + fadeIn);
+  src.connect(g); g.connect(dest);
+  const off = resume && resumeAt[cue] != null ? resumeAt[cue] : ls;
+  src.start(now, off);
+  return { cue, level, src, gain: g, t0: now, off0: off, ls, le };
+}
+
+/** Keeps the RPG's music going: call every frame with the track that fits (null: none). level 0..1: 0 while paused
+ *  (it keeps its place). A new track crossfades in from its loop's start. */
+export function music(cue: string | null, level = 1) {
+  if (!ctx || !gameBus) return;
+  mus = playSlot(mus, cue, level, aojIn ?? gameBus, T.MUSIC_FADE_SEC, T.MUSIC_FADE_SEC, false);   // the game's own output (#161)
+}
+/** The PC's own music (#164): Excel's corporate funk while Excel is in front, picking up where it was left. */
+export function deskMusic(cue: string | null, level = 1) {
+  if (!ctx || !gameBus) return;
+  desk = playSlot(desk, cue, level, gameBus, T.DESK_MUSIC_FADE_IN_SEC, T.DESK_MUSIC_FADE_OUT_SEC, true);
+}
+let aojOpen = 1;
+/** Age of Judgment's window sound (#164): shut (0) while Excel is in front, music and effects alike; it plays on. */
+export function setAojSound(open: number) {
+  if (!ctx || !aojOut || Math.abs(open - aojOpen) < 0.01) return;
+  aojOpen = open;
+  aojOut.gain.setTargetAtTime(open, ctx.currentTime, T.AOJ_MUTE_SEC / 3);
 }
 /** For tests: how loud the game comes out right now (RMS of the master, dB full scale; -120 silent). */
 let meterNode: AnalyserNode | null = null;
@@ -279,6 +305,8 @@ export function outputLevel(): number {
 }
 /** For tests: the track playing and its level. */
 export const musicNow = () => (mus ? { cue: mus.cue, level: mus.level } : null);
+export const deskMusicNow = () => (desk ? { cue: desk.cue, level: desk.level } : null);
+export const aojSoundNow = () => aojOpen;
 export const stopAmbience = () => ambience(null);
 /** For tests: what is looping now. */
 export const ambienceNow = () => (amb ? { cue: amb.cue, room: amb.room, level: amb.level } : null);
@@ -530,6 +558,7 @@ export const sfx = {
 /** Debug board (F1): play any cue as it would sound next door. */
 export function audition(cue: string) {
   initAudio();
+  if (cue === 'mus_excel') { deskMusic(desk?.cue === cue ? null : cue); return; }   // the PC's track (#164)
   if (cue.startsWith('mus_')) { music(mus?.cue === cue ? null : cue); return; }   // a track: on, or off again
   if (LOOP_SEC[cue]) { ambience(amb?.cue === cue ? null : cue, 'living'); return; }
   play(cue);

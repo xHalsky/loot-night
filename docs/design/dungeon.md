@@ -441,8 +441,11 @@ drawn by the same renderer; the town is still the old drawing (V2 continues).
 mid-switch, a minigame window open, or cables out because you ignored the dog), nobody casts the skills or the
 ultimates: the party fights on with its auto attacks (bought autocasts will fire in #53). Her desk visit and the
 monitor she switched off are forced on you, so they don't count. Party chat complains in the Feed ("Hudzor (Mage): afk
-again? pulling"), and the Loot Night taskbar button flashes orange like a Windows app wanting attention when party
-HP is under `AUTOPILOT_FLASH_HP` or a hero is down. Measured by `test/autopilot.ts` with packs (0.53; 40 s on Excel,
+again? pulling"), and the Age of Judgment taskbar button flashes navy like a Windows 98 app wanting attention when
+party HP is under `AUTOPILOT_FLASH_HP` or a hero is down. When the game **chooses for you** while Excel is in front (the
+safest path when nobody picked, a curio done the loud way or walked past, a boss pulled), the button blinks three times
+and stops (#165, [screen.md](screen.md), Monitor chrome); in Excel the RPG is silent (#164), so that blink is all you
+get. Measured by `test/autopilot.ts` with packs (0.53; 40 s on Excel,
 30 runs): the boss on floor 10 wipes 30/30, floor 15 18/19 (watching, it is still 12/19: the Black Knight is the
 wall); normal floors 3 and 8 wipe 0/30 and end at 71% and 64% party HP.
 

@@ -48,11 +48,14 @@ export const MIX: Record<string, number> = {
   // the RPG's music in play (#159): each as loud as 0.110.0's by LUFS (the files differ; #163 moved the melody into
   // the band); 0.109.0's 0.22 to 0.26 left it unheard (#160); the effects sit under it (AOJ_SFX_GAIN, #161)
   mus_town: 0.58, mus_dungeon: 0.5, mus_boss: 0.68,
+  // Excel's corporate funk (#164): quietly in the back, about 9 dB under the RPG's music (LUFS, as played)
+  mus_excel: 0.13,
 };
 
 /** Seamless loops: their loop length in seconds (the baked files carry LOOP_PAD of wrap-around on both sides). */
 export const LOOP_SEC: Record<string, number> = { tv: 9, kettle: 4, shower: 4, bath: 8, rain: 6,
-  mus_town: 80, mus_dungeon: 80, mus_boss: 60 };   // the music (#159): tools/sfx/aoj_music.py's LENGTHS
+  mus_town: 80, mus_dungeon: 80, mus_boss: 60,   // the music (#159): tools/sfx/aoj_music.py's LENGTHS
+  mus_excel: 32 * 4 * 60 / 112 };   // Excel's (#164): tools/sfx/excel_music.py's LENGTH
 export const LOOP_PAD = 0.25;
 
 /** Her activity -> its continuous sound while she is at it. */

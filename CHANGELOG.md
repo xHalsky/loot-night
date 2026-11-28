@@ -3,6 +3,28 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.111.0 (2026-11-28)
+
+Paweł: Excel should mute the RPG and play an 80s corporate funk quietly (#164); the game's taskbar button should blink
+briefly when it chooses for you while you are not in it, for the dread (#165); the town music should start with the
+town, not after the chat and the How-to cards (#166).
+
+- **Excel in front shuts Age of Judgment's sound** (#164): its music and effects alike, from the moment you press Tab
+  toward Excel (`AOJ_MUTE_SEC` 0.25 s, a gain after the RPG's glue in `ui/audio.ts`). The game plays on behind Excel
+  and its music runs on silently, so you come back mid-phrase. The audio-first cues no longer reach you in Excel.
+- **Excel's own music: an 80s corporate funk** (#164, `tools/sfx/excel_music.py`, `mus_excel`): original, F major,
+  112 BPM, 32 bars, 68.6 s loop. FM electric piano and slap bass, muted funk guitar, synth brass, a string pad, a synth
+  lead with an echo, a drum machine with a gated snare; a light tape master. It plays quietly once Excel is in front
+  (`MIX` 0.13, about 9 dB under the RPG's music) and picks up where it was left each time (`DESK_MUSIC_FADE_IN_SEC`,
+  `DESK_MUSIC_FADE_OUT_SEC`). A second music slot in `ui/audio.ts` (`deskMusic`), on the game's output, not the RPG's.
+- **The taskbar asks for you** (#165, `ui/attention.ts`): when the game chooses for you while Excel is in front (the
+  safest path when nobody picked, a curio done the loud way or walked past, a boss pulled without you), the Age of
+  Judgment button blinks three times (`TASK_BLINK_FLASHES`, `TASK_BLINK_ON_SEC` 0.4) and stops; it stops at once when
+  you switch back. The flash while the party is in trouble stays.
+- **Ravenhold starts as the town comes in** at the launch's end (#166), under the boys' chat and the How-to cards.
+- `test/excelaudio.py` checks all three; `test/sound.py` checks the new loop. Sims unchanged (sound and UI only).
+- The build grows to 6.9 MB (the funk is 415 KB).
+
 ## 0.110.1 (2026-11-28)
 
 Paweł on 0.110.0: he likes the tracks, but the melody instruments overpower them (#163).
