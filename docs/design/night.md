@@ -227,8 +227,9 @@ happening.
   - **The intro** (#201, `TI` in `page/title.js`, 4.25 s): the title builds itself from void in the order the lockup is
     made. The room dissolves in (an 8 × 8 Bayer fade, 0 to 1 s) while the theme fades in; "Baby, wait" is painted on
     left to right with a ragged brush edge (0.8 to 1.5 s); its three hearts pop in left to right, each swelling to
-    1.35 × and settling (from 1.45 s); the cloth banner unfurls from its left tail like a flag, its front lifting, the
-    cloth rippling as it comes and settling by 3.1 s (from 1.7 s); LOOT's carved letters drop in one by one, each landing
+    1.35 × and settling (from 1.45 s); the cloth banner unfurls from its left tail like a flag, its front lifting a
+    little, the cloth swelling gently as it comes (about 1 px, a long slow wave, #202) and settling by 3.1 s (from
+    1.7 s); LOOT's carved letters drop in one by one, each landing
     with a small bounce and a shake (L's 3 px, the others 2 px; from 2.3 s); the glow of the loot blooms out behind
     them and the heap of treasure rises at their foot (from 2.85 s); the coins drop onto the stack, loose one first and
     the stood one last, while the four loose coins are tossed up out of the heap to their places (from 3.05 s); the
@@ -391,8 +392,8 @@ happening.
   the room, then the brush line written as a hand writes it, its hearts drawn after it, the banner that hangs under it,
   the carved letters that hang under the banner, then what the letters stand on and what spills from them (glow,
   heap, coins), the badge (a sticker on the frame), the words. Each piece moves the way its material would: the
-  brush paints, the cloth unfurls and ripples (a travelling sine on each column, strongest at the moving front,
-  dying out by 3.1 s), the carved gold falls and lands heavy (the shake), the coins drop and get tossed. The parts are
+  brush paints, the cloth unfurls and ripples (a travelling sine on each column, dying out by 3.1 s; kept to about
+  1 px, long and slow, after Paweł found 4.5 px too much: a very gentle move, #202), the carved gold falls and lands heavy (the shake), the coins drop and get tossed. The parts are
   baked layers of the same picture, so the intro lands on it exactly and the picture stays the one source; the shake
   moves the whole frame by whole pixels over void. A press skips the intro rather than entering: a player who presses
   as it builds means "show me", and entering from half a title would skip the one beat that sells the game. Rejected:

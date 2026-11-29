@@ -145,7 +145,8 @@ const TI = {
   bg: [0, 1.0],                     // the room: dissolves in from void
   brush: [0.8, 0.7],                // Baby, wait: painted left to right
   hearts: [1.45, 0.15, 0.24],       // the three hearts: the first, between them, each pop
-  banner: [1.7, 0.85, 2.45, 0.65],  // the banner: unfurls from, over; ripples until it settles from, over
+  banner: [1.7, 0.85, 2.3, 0.8],    // the banner: unfurls from, over; ripples until it settles from, over
+  wave: [1.4, 0.035, 4.5, 1.5],     // its cloth, gently (#202): the swell (px), its length (rad/px), its speed (rad/s), the front's lift (px)
   letters: [2.3, 0.15, 0.3, 0.14],  // L, O, O, T: the first drops at, between them, the fall, the bounce
   shake: [0.18, 3, 2],              // a landing's shake: how long, L's, the others' (px)
   glow: [2.85, 0.5],                // the glow of loot blooms behind the word
@@ -188,9 +189,9 @@ function tiParts(t) {
   { // the banner: unrolls from its left tail, the cloth rippling; the front lifts as it comes; then it settles
     const N = TITLE.parts.banner, u = tiOut(tiK(t, [TI.banner[0], TI.banner[1]])), calm = tiK(t, [TI.banner[2], TI.banner[3]]);
     if (u <= 0) out.banner = null; else if (calm >= 1) out.banner = 'all';
-    else { const front = N.x0 - 2 + u * (N.w + 4), A = 4.5 * (1 - calm) * (1 - calm), om = t * 11;
-      out.banner = (x, y) => { if (x > front) return null; const lift = u < 1 ? -3.5 * Math.exp(-(front - x) / 10) : 0;
-        return [x, y + Math.round(A * Math.sin((x - N.x0) * 0.075 - om) * Math.min(1, (x - N.x0 + 8) / 40) + lift)]; }; } }
+    else { const front = N.x0 - 2 + u * (N.w + 4), [A0, k, w, L] = TI.wave, A = A0 * (1 - calm) * (1 - calm), om = t * w;
+      out.banner = (x, y) => { if (x > front) return null; const lift = u < 1 ? -L * Math.exp(-(front - x) / 14) : 0;
+        return [x, y + Math.round(A * Math.sin((x - N.x0) * k - om) * Math.min(1, (x - N.x0 + 8) / 40) + lift)]; }; } }
   // LOOT: each letter drops in and lands with a small bounce
   ['L', 'O1', 'O2', 'T'].forEach((n, i) => { const a = TI.letters[0] + i * TI.letters[1], u = (t - a) / TI.letters[2], v = (t - a - TI.letters[2]) / TI.letters[3];
     out[n] = u <= 0 ? null : u < 1 ? ((dy) => (x, y) => [x, y + dy])(-Math.round((1 - u) * (1 - u) * 240)) : v < 1 ? ((dy) => (x, y) => [x, y + dy])(-Math.round(3 * Math.sin(Math.PI * v))) : 'all'; });

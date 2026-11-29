@@ -3,6 +3,12 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.133.1 (2026-11-29)
+
+- **The banner's wave is gentle** (#202; Paweł: it waved too much). As it unfurls the cloth swells about 1 px (was
+  4.5), in a wave about twice as long and less than half as fast, the front lifting 1.5 px (was 3.5); it settles from
+  2.3 s over 0.8 s. `TI.wave` and `TI.banner` in `page/title.js`. The intro still lands on the picture exactly.
+
 ## 0.133.0 (2026-11-29)
 
 The title's intro (#201; Paweł: "the title screen pops up too fast, fade it in").
