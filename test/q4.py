@@ -1,7 +1,7 @@
-# Q4 with the real keyboard and mouse (#183, #184): a new save's first Monday, alt-tab into Excel, then from the first
-# open to Junior Analyst with only the keyboard (Space presses whatever is gold, else it types; Alt+M, Down, Enter hire
-# more Interns), and again with only the mouse (a click on the report does the next step; a golden cell and a gold Buy
-# are clicked); HR's mail opens and a key or a click closes it. Then every click on the screen answers (the ledger or
+# Q4 with the real keyboard and mouse (#183, #184, #188): a new save's first Monday, alt-tab into Excel, then from the
+# first open to Junior Analyst with only the keyboard (a key a digit, Space for what is gold, Ctrl+S to save; then
+# Alt+M, Enter hires the Intern), and again with only the mouse (a click on the report types a digit or sums; the floppy
+# saves; a golden cell is clicked; then the Intern's Buy); HR's mail opens and a key or a click closes it. Then every click on the screen answers (the ledger or
 # the status bar, or the cell still typing), no auto-repeat, bashing types one cell at a time, the taskbar's "Excel · Sheet full", and Excel's caption buttons are live again.
 # Screenshots: test/shots/q4_*.png (the whole frame). Run after npm run build: python3 test/q4.py [keys|mouse]
 import asyncio, os, sys
@@ -41,61 +41,69 @@ async def main():
             check(await ev("v.cells.every(c => !c) && v.status.length === 0 && v.lastIn === null && Math.abs(v.hustleX - 3) < 0.05"), 'the first open: an empty report, Hustle x3, nothing typed yet')
             await shot('keys_open')
             mail = hired = 0; t0 = await ev("n.q4.t")
-            for step in range(900):
-                if await ev("v.promoOn"):
+            for step in range(1500):
+                st = await ev("({ promo: v.promoOn, gold: v.gold, save: v.saveGold })")
+                if st['promo']:
                     mail += 1; await shot('keys_mail'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(250)
                     check(not await ev("v.promoOn"), 'Enter closes HR\'s mail')
                     break
-                # more Interns with the keys alone: Alt+M, Enter buys the focused row (the Intern), Esc
-                if await ev("v.mac[0].own >= 1 && v.mac[0].own < 3 && g.zl >= v.mac[0].cost + 5"):
-                    await pg.keyboard.press('Alt+m'); await pg.keyboard.press('Enter'); await pg.keyboard.press('Escape'); hired += 1
-                else:
-                    await pg.keyboard.press('Space')
-                await pg.wait_for_timeout(220)
+                if st['gold']: await pg.keyboard.press('Space')
+                elif st['save']: await pg.keyboard.press('Control+s')
+                else: await pg.keyboard.press('jkl'[step % 3])
+                await pg.wait_for_timeout(200)
+            check(await ev("v.mac[0].own") == 0, 'no Intern before Junior Analyst')
+            # the Intern with the keys alone: Alt+M, Enter buys the focused row (the Intern), Esc
+            await pg.wait_for_timeout(300)
+            if await ev("g.zl >= v.mac[0].cost"): await pg.keyboard.press('Alt+m'); await pg.keyboard.press('Enter'); await pg.keyboard.press('Escape'); hired += 1
             secs = await ev("n.q4.t") - t0
-            check(mail == 1 and await ev("q.title >= 1 && v.tShown >= 1"), f'keys only: Junior Analyst in {secs:.0f} s of Q4\'s clock (Interns: {await ev("v.mac[0].own")}, {hired} by Alt+M)')
+            check(mail == 1 and await ev("q.title >= 1 && v.tShown >= 1 && v.mac[0].own === 1"), f'keys only: Junior Analyst in {secs:.0f} s of Q4\'s clock, then the Intern by Alt+M (Interns: {await ev("v.mac[0].own")})')
             check(await ev("!g.paused"), 'Esc after Alt+M leaves the macros, it does not pause')
             await pg.wait_for_timeout(600); await shot('keys_after')
-            # no auto-repeat: holding a key types once
-            n0 = await ev("q.cells.filter(Boolean).length + q.saves * 15")
+            # no auto-repeat: holding a key types one digit
+            DIG = "q.cells.reduce((a, c) => a + (c && c.by === 'you' ? (c.d ?? 3) : 0), 0) + q.saves * 45"
+            await ev("q.own.intern = 0; 0"); n0 = await ev(DIG)
             await pg.keyboard.down('j'); await pg.wait_for_timeout(700); await pg.keyboard.up('j')
-            check(await ev("q.cells.filter(Boolean).length + q.saves * 15") - n0 <= 1, 'holding a key types once')
-            # bashing: six keys at once type one cell and line up one more, never several at once
-            await pg.wait_for_timeout(1500); c0 = await ev("q.cells.filter(Boolean).length + q.saves * 15")
-            await pg.evaluate("() => { for (const k of 'asdfgh') window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); }")
-            starts = await ev("q.cells.filter(c => c && c.by === 'you' && c.t > n.q4.t - 0.1).map(c => +c.t.toFixed(3))")
-            check(len(starts) <= 2 and (len(starts) < 2 or starts[1] - starts[0] > 0.2), f'six keys at once: one cell types, one more waits its turn ({starts})')
+            check(await ev(DIG) - n0 <= 1, 'holding a key types one digit')
+            # bashing: six keys at once are six digits, a cell after another, never two at once
+            await ev("q.cells = Array(15).fill(null); q.sums = [null, null, null]; 0"); await pg.wait_for_timeout(100)
+            await pg.evaluate("() => { for (const k of 'asdfjk') window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); }")
+            check(await ev("q.cells.slice(0, 2).every(c => c && c.d === 3) && !q.cells[2]"), 'six keys at once: six digits, two cells (B2, B3), one after the other')
+            # Space never types and never saves
+            n1 = await ev(DIG); await pg.keyboard.press('Space'); await pg.wait_for_timeout(80)
+            check(await ev(DIG) == n1, 'Space types nothing')
             # Ctrl+D now fills (or rests); Ctrl+S never opens the browser's dialog
             check(await ev("v.tShown >= 1"), 'Fill Down: Ctrl+D is unlocked')
         if 'mouse' in which:
             await night(pg, ev)
             mail = 0; t0 = await ev("n.q4.t")
-            for step in range(900):
-                st = await ev("({ promo: v.promoOn, gold: v.goldNow ? v.goldNow.i : -1, buy: !v.mac[0].own && g.zl >= v.mac[0].cost })")
+            for step in range(1500):
+                st = await ev("({ promo: v.promoOn, gold: v.goldNow ? v.goldNow.i : -1, save: v.saveGold })")
                 if st['promo']:
                     mail += 1; await shot('mouse_mail'); await pg.mouse.click(*await at(250, 120)); await pg.wait_for_timeout(250)
                     check(not await ev("v.promoOn"), 'a click closes HR\'s mail')
                     break
                 if st['gold'] >= 0:
                     i = st['gold']; await pg.mouse.click(*await at(60 + (i // 5) * 52 + 26, 64 + 12 * (1 + i % 5) + 5))
-                elif st['buy']:
-                    await pg.mouse.click(*await at(438, 142))
+                elif st['save']:
+                    await pg.mouse.click(*await at(41, 31))    # the floppy
                 else:
-                    await pg.mouse.click(*await at(96, 104))   # the report: always the next step, no aiming
+                    await pg.mouse.click(*await at(96, 104))   # the report: a digit, or the Sum; no aiming
                 await pg.wait_for_timeout(220)
             secs = await ev("n.q4.t") - t0
-            check(mail == 1 and await ev("q.title >= 1"), f'mouse only: Junior Analyst in {secs:.0f} s of Q4\'s clock (Interns: {await ev("v.mac[0].own")})')
+            await pg.wait_for_timeout(300); await pg.mouse.click(*await at(438, 142)); await pg.wait_for_timeout(100)   # the Intern's Buy
+            check(mail == 1 and await ev("q.title >= 1 && v.mac[0].own === 1"), f'mouse only: Junior Analyst in {secs:.0f} s of Q4\'s clock, then the Intern\'s Buy')
             await pg.wait_for_timeout(2600); await shot('mouse_newtoys')
         if 'clicks' in which:
+            DIG = "q.cells.reduce((a, c) => a + (c && c.by === 'you' ? (c.d ?? 3) : 0), 0) + q.saves * 45"
             await night(pg, ev)
             await ev("g.zl = 60; q.life = 74; 0")
             silent = []
             for y in range(1, 231, 7):
                 for x in range(1, 473, 9):
                     if await ev("v.promoOn"): await pg.keyboard.press('Enter'); await pg.wait_for_timeout(50)
-                    t = await ev("n.q4.t")
+                    t = await ev("n.q4.t"); d0 = await ev(DIG)
                     await pg.mouse.click(*await at(x, y))
-                    ans = await ev(f"(n.q4.log.length && n.q4.log.at(-1).t >= {t} - 1e-9) || (n.q4.status.length && n.q4.status.at(-1)[0] >= {t} - 1e-9) || v.promoOn || (n.q4.promo && n.q4.promo.end >= {t} - 1e-9) || n.q4.focus || n.q4.typeEnd > {t}")   # a click while a cell types: the typing goes on (and a key's tick)
+                    ans = await ev(DIG) != d0 or await ev(f"(n.q4.log.length && n.q4.log.at(-1).t >= {t} - 1e-9) || (n.q4.status.length && n.q4.status.at(-1)[0] >= {t} - 1e-9) || v.promoOn || (n.q4.promo && n.q4.promo.end >= {t} - 1e-9) || n.q4.focus")   # or a digit typed
                     if not ans: silent.append((x, y))
             check(not silent, f'every click on Excel answers, in the ledger or the status bar ({len(silent)} silent: {silent[:8]})')
             await shot('clicks')

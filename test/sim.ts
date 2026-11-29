@@ -32,7 +32,7 @@ import { dayName } from '../src/systems/week';
 import { startNight } from '../src/systems/night';
 import { travelToDungeon, choosePath, returnToTown } from '../src/systems/dungeon';
 import { altTab } from '../src/systems/excel';
-import { q4Do, q4GoldPick, q4PromoOn, q4Ready, q4Full, q4FillOk, q4Shown, own, macroCost, type Q4Act } from '../src/systems/q4';
+import { q4Do, q4GoldPick, q4PromoOn, q4Ready, q4Full, q4FillOk, q4Shown, q4CanType, own, macroCost, type Q4Act } from '../src/systems/q4';
 import { openPhone, momReply, bossPick, answerSlide, setPhoneHold, textReply, talkPick } from '../src/systems/interrupts';
 import { petStroke, plugIn } from '../src/systems/pets';
 import { answer as lapAnswer } from '../src/systems/lap';
@@ -115,15 +115,16 @@ if (mode === 'good' && process.env.AUTOSALVAGE) S.g.autoSalvage = true;   // off
 travelToDungeon();
 const dt = 1 / 60;
 let q4Acc = 0;
-// Q4 (#186): a player who clicks once a second (Q4RATE=n for n a second): what is gold first, Fill Down when it is
-// ready, Interns (four at most) and a VLOOKUP while the wallet keeps the Shop's Flowers, else the next step
+// Q4 (#186): a player who presses once a second (Q4RATE=n for n a second): what is gold first, Fill Down when it is
+// ready, Interns (four at most, from Junior Analyst) and a VLOOKUP while the wallet keeps the Shop's Flowers, else a
+// digit, or Ctrl+S once the report is done
 const Q4_RATE = Number(process.env.Q4RATE ?? 1);
 function q4Bot() {
   if (q4PromoOn()) { q4Do({ a: 'closePromo' }); return; }
   let e: Q4Act | null = q4GoldPick();
   if (!e && q4FillOk() && !q4Ready() && q4Full() < 0) e = { a: 'fill' };
   if (!e) { const id = ['intern', 'vlookup'].find(m => q4Shown() >= T.Q4_MACRO_AT[m] && S.g.zl - macroCost(m) >= T.SHOP_ZL.flowers && (m !== 'intern' || own('intern') < 4)); if (id) e = { a: 'buy', id }; }
-  if (!e) e = S.g.q4.cells.includes(null) ? { a: 'type' } : q4Ready() ? { a: 'save' } : { a: 'type' };
+  if (!e) e = q4CanType() ? { a: 'type' } : q4Ready() ? { a: 'save' } : { a: 'type' };   // a key a digit; Ctrl+S once it's done
   q4Do(e);
 }
 let runs = 1, banked = 0;

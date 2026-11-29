@@ -73,10 +73,15 @@ function playSyn(kind: 'mail' | 'crunch', vol: number) {
 }
 
 const C5 = 523.25;
+/** A key going down under your finger: a short bright tick and a soft thock (the keyboard, not Excel). */
+const click = () => { blip(0, 0.012, { noise: true, lp: 6000, vol: 0.035 }); blip(150 + Math.random() * 20, 0.03, { type: 'sine', vol: 0.05, to: 95 }); };
 const thunk = (v1 = 0.09, v2 = 0.05) => { blip(0, 0.08, { noise: true, lp: 700, vol: v1 }); blip(110, 0.09, { vol: v2, to: 70 }); };
 /** Each cue as the reference played it (q4rSounds). rate: a cell's or a Sum's pitch; vol: the Intern's quieter cells. */
 const CUES: Record<string, (rate: number, vol: number) => void> = {
-  q4_cell: (r, v) => blip(C5 * r, 0.09, { vol: 0.04 * (v < 1 ? 0.45 : 1) }),
+  // a cell: your three keys climb to its note (an octave under, a fourth under, the note: q4_digit, then q4_cell), each
+  // with the key's click; the Intern's cell is its note alone, quieter
+  q4_digit: (r) => { click(); blip(C5 * r, 0.06, { type: 'triangle', vol: 0.03 }); },
+  q4_cell: (r, v) => { if (v >= 1) click(); blip(C5 * r, 0.09, { vol: 0.04 * (v < 1 ? 0.45 : 1) }); },
   q4_sum: (r) => [1, 1.26, 1.5, 2].forEach((m, k) => blip(C5 * r * m, 0.12, { at: k * 0.05, vol: 0.03 })),
   q4_stamp_none: () => blip(0, 0.05, { noise: true, lp: 1400, vol: 0.05 }),
   q4_stamp_checked: (_r, v) => thunk(0.09 * v, 0.05 * v),
@@ -92,7 +97,6 @@ const CUES: Record<string, (rate: number, vol: number) => void> = {
   q4_fill: () => blip(659, 0.2, { vol: 0.03, to: 1318 }),
   q4_pivot: (_r, v) => { blip(0, 0.04, { noise: true, lp: 2200, vol: 0.05 * v }); blip(392, 0.08, { vol: 0.03 * v, at: 0.03 }); },
   q4_busy: () => blip(0, 0.03, { noise: true, lp: 2500, vol: 0.04 }),
-  q4_key: () => blip(0, 0.02, { noise: true, lp: 3200, vol: 0.022 }),   // a key while a cell types: just the keyboard
   q4_ding: () => { blip(880, 0.08, { type: 'sine', vol: 0.05 }); blip(660, 0.14, { type: 'sine', vol: 0.05, at: 0.08 }); },
   q4_mail: () => playSyn('mail', T.Q4_MAIL_VOL),
   q4_bin: () => playSyn('crunch', T.Q4_BIN_VOL),

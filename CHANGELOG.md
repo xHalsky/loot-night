@@ -3,6 +3,30 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.122.0 (2026-11-29)
+
+Paweł on 0.121.0: filling cells and saving shouldn't be on Space (a player would press Space for everything); save only
+with Ctrl+S, so it takes some thinking, not bashing; the Intern comes too fast, let the player type and have fun
+first; a cell takes as many keys as it has digits, three-digit figures typed one by one, with sound as satisfying (#188).
+
+- **A key a digit.** Every figure has three digits (100 to 999); each key types the next digit of the cell you are on,
+  left-aligned with a caret, and the third completes it: it flashes, pays, flies its coin. A click on the report types a
+  digit too. Bashing six keys is six digits, two cells, one after the other. The Intern's cells, Fill Down and
+  Copy-paste still come in whole. 0.121.0's typing queue is gone (nothing to queue).
+- **Space presses only what is gold** (a golden cell, a full month's Total, a charged Sort, the first hire); otherwise
+  it dings and says to type with the other keys. **Save is Ctrl+S**; with the mouse, the floppy or YOUR JOB's step 3.
+  A click on the report types or sums, never saves. YOUR JOB: "Type the sales: 3 keys".
+- **The Intern unlocks at Junior Analyst** (`Q4_MACRO_AT`); HR's mail says "And you can hire an Intern." 0.120.0's
+  saved-from-Q4 rule for the first hire is gone (not needed).
+- **The sound:** each of your keys is a key's click and thock and a short note climbing to the cell's own (an octave
+  under, a fourth under), the third key the cell's note itself, the pentatonic scale climbing cell by cell as before.
+- **The pace** (`test/q4pace.ts`, new: nonstop, six seeds): with 4 keys a second Junior Analyst at 37 s to 1:52 (1:20
+  typical; 0.121.0's 18 to 47 s), Analyst at 2:04 to 4:50; with 6 a second 38 s to 1:39. In the night (`sim.ts`, a key
+  a second, only while she is in; `python3 test/campaign.py 8 4`): Q4 pays $2.1 on Monday (0.121.0: $8.1), the wallet
+  never under $50 on Monday (Flowers stay a Monday buy), $120 after four nights (0.121.0: $166). Pay not tuned:
+  `Q4_CELL`, `Q4_SUM`, `Q4_SAVE` together are the knob if Q4 should pay more. 48 seeded bot nights (good): depth 6.0
+  -> 5.8, gold 229 -> 235, stars 3.00 -> 3.00, the night's end 1:02 -> 1:02. Sim baselines updated (idle unchanged).
+
 ## 0.121.0 (2026-11-29)
 
 Paweł on 0.120.0: the cells fill in too fast, and bashing the keyboard fills several at once, not one by one; no sound

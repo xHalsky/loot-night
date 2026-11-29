@@ -546,8 +546,7 @@ export const T = {
   Q4_GOLD_GAP_SEC: [15, 25],      // then one every 15 to 25 s...
   Q4_GOLD_HER: 3,                 // ...three times as often while she is in the room
   Q4_GOLD_ODDS: [0.6, 0.3, 0.1],  // Bonus, Crunch time, Copy-paste
-  Q4_DIGIT_SEC: 0.045,            // a typed cell's digits appear this far apart (Excel's edit mode; the reference's 0.03 read too fast)
-  Q4_TYPE_AHEAD: 1,               // cells you may type ahead of the one still typing (one at a time: keys beyond wait as busy typing)
+  Q4_DIGIT_SEC: 0.045,            // a cell typed at once (the Intern, Fill Down) rolls its digits in this far apart
   Q4_ROLL_SEC: 0.4,               // a Total counts up this long, then its stamp's freeze
   Q4_FULL_SEC: 0.2,               // a full month's Total turns gold this long after its last cell
   Q4_SAVE_GOLD_SEC: 0.35,         // Save turns gold this long after the last stamp lands
@@ -560,7 +559,7 @@ export const T = {
   Q4_MACRO_GROWTH: 1.5,           // a macro costs base x 1.5 per one owned
   // the macros: base cost, the title that unlocks them (index), what each does
   Q4_MACRO_BASE: { intern: 15, vlookup: 300, autosum: 1500, condfmt: 2000, pivotm: 4000, pq: 20000 } as Record<string, number>,
-  Q4_MACRO_AT: { intern: 0, vlookup: 2, autosum: 3, condfmt: 3, pivotm: 3, pq: 5 } as Record<string, number>,
+  Q4_MACRO_AT: { intern: 1, vlookup: 2, autosum: 3, condfmt: 3, pivotm: 3, pq: 5 } as Record<string, number>,
   Q4_TOY_AT: { sum: 0, sort: 1, fill: 1, pivot: 2 } as Record<string, number>,   // the toolbar's toys unlock at these titles
   Q4_INTERN_SEC: 2,               // the Intern types a cell this often (divided by how many you hired)
   Q4_VLOOKUP: 0.25,               // +25% a cell, each

@@ -4,7 +4,7 @@
 import { S, N } from '../core/state';
 import { T } from '../config/tuning';
 import { Q4_TITLES, MACROS } from '../data/q4';
-import { own, macroCost, q4Full, q4Ready, q4SaveGold, q4GoldNow, q4PromoOn, q4FillOk, q4GoldPick, shownWallet, shownTonight, q4InternSaved, q4Mult, q4Hustle, q4Rate, q4Shown, q4Do, type Q4Act } from '../systems/q4';
+import { own, macroCost, q4Full, q4Ready, q4SaveGold, q4GoldNow, q4PromoOn, q4FillOk, q4GoldPick, shownWallet, shownTonight, q4CanType, q4Mult, q4Hustle, q4Rate, q4Shown, q4Do, type Q4Act } from '../systems/q4';
 import { PK } from 'virtual:pagekit';
 
 let hover: { x: number; y: number } | null = null;
@@ -19,7 +19,7 @@ export function q4View() {
     sheet: q.sheet, cells: q.cells, sums: q.sums, saves: q.saves, prev: n.prev, clearT: n.clearT, saveT: n.saveT,
     life: q.life, title: q.title, tShown: q4Shown(), wallet: g.zl, shownWallet: shownWallet(), shownTonight: shownTonight(), pay: n.pay,
     mult: q4Mult(t), hustleX: q4Hustle(), cellNow: T.Q4_CELL * (1 + T.Q4_VLOOKUP * own('vlookup')) * q4Mult(t) * q4Hustle(), rate: q4Rate(t),
-    full, ready: q4Ready(), saveGold: q4SaveGold(), goldNow: q4GoldNow(), promoOn: q4PromoOn(), fillOk: q4FillOk(),
+    full, canType: q4CanType(), ready: q4Ready(), saveGold: q4SaveGold(), goldNow: q4GoldNow(), promoOn: q4PromoOn(), fillOk: q4FillOk(),
     gold: (q4GoldPick() || {}).a ?? null,
     promoT: promo ? promo.at : null, promoEnd: promo ? promo.end : null, promoTitle: promo ? promo.title : 0, promoSent: promo ? promo.sent : '',
     log: n.log, status: n.status, keys: n.keys.map(([t, k]) => ({ t, k })), press: n.press, fx: n.fx,
@@ -27,7 +27,7 @@ export function q4View() {
     sortCharge: q.sortCharge, sortT: n.sortT, fillReady: n.fillReady, fillT: n.fillT, pivotT: n.pivotT, unlockT: n.unlockT,
     buyT: n.buyT, buyK: n.buyK, focus: n.focus, focusK: n.focusK, lastIn: n.lastIn,
     internLast: n.internLast, internCell: n.internCell, intern: own('intern'),
-    mac: MACROS.map(m => ({ id: m.id, name: m.name, fx: m.fx, at: T.Q4_MACRO_AT[m.id], cost: macroCost(m.id), own: own(m.id), have: m.id === 'intern' && !own(m.id) ? q4InternSaved() : shownWallet() })),
+    mac: MACROS.map(m => ({ id: m.id, name: m.name, fx: m.fx, at: T.Q4_MACRO_AT[m.id], cost: macroCost(m.id), own: own(m.id) })),
   };
 }
 export type Q4ViewT = ReturnType<typeof q4View>;

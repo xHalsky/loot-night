@@ -1,8 +1,8 @@
 # Q4 videos with sound (#185, #187), drawn by the game and its sounds rendered by the game (ui/q4sound.ts, offline, at
 # the game's level), over Excel's music as the game plays it:
 #   promotion   the reference's promotion clip: a Sum crosses $75, HR's mail opens, a click closes it, Save, two keys
-#   bashing     six keys at once, then keys faster than a cell types, then Space through a report and its Save: one
-#               cell at a time, the notes climbing
+#   typing      six keys at once, then a key every 0.15 s, a digit a key (three a cell), Space on each gold Total,
+#               Ctrl+S once the report is done: the cells one by one, each figure climbing to its note
 # Writes test/shots/q4/NAME_build.mp4 (x3). Run after npm run build: python3 test/q4video.py [promotion|bashing]
 import asyncio, base64, os, re, subprocess, shutil, sys
 import numpy as np
@@ -10,13 +10,16 @@ from playwright.async_api import async_playwright
 from scipy.io import wavfile
 CLIPS = open('test/q4stills.py').read().split("CLIPS = r'''")[1].split("'''")[0]
 OUT = 'test/shots/q4'; SR = 44100
-BASH = r'''{ ev: () => { const E = [{ t: 0.5, key: 'asdfgh' }]; for (let k = 0; k < 20; k++) E.push({ t: 1.2 + k * 0.15, key: 'j' }); for (let t = 4.5; t < 14; t += 0.25) E.push({ t: +t.toFixed(2), key: ' ' }); return E; },
-  sc: { init: { wallet: 0, life: 0 }, tin: 0, gold: [] }, from: 0 }'''
-VIDEOS = {'promotion': ("clip('promo')", 9.6), 'bashing': (BASH, 14.5)}
+BASH = r'''{ ev: () => [{ t: 0.5, key: 'asdfjk' }], bot: { from: 1.2, every: 0.15 }, sc: { init: { wallet: 0, life: 0 }, tin: 0, gold: [] }, from: 0 }'''
+VIDEOS = {'promotion': ("clip('promo')", 9.6), 'typing': (BASH, 13.0)}
 def js(expr):
     return '''([T, first]) => {''' + CLIPS + '''
   const L = window.__lootnight, h = L.q4(), c = ''' + expr + ''', sc = c.sc || {}, I = sc.init || {};
   if (first) { L.S.g.night.clock = 20 * 60 + 6; h.scene({ ...I, tin: sc.tin ?? 0, gold: sc.gold || [], firstSum: sc.firstSum, noPromo: sc.noPromo }); }
+  if (c.bot) {   // a player at a key every 'every' s: Space for what is gold, Ctrl+S once it is done, else a digit
+    if (first) window.__q4bot = c.bot.from;
+    while (window.__q4bot <= T) { h.play(c.ev().map((e) => ({ ...e })), window.__q4bot); const v = h.view(); if (v.gold) h.key(' '); else if (v.saveGold) h.key('s', true); else if (v.canType) h.key('jkl'[Math.floor(window.__q4bot * 7) % 3]); window.__q4bot = +(window.__q4bot + c.bot.every).toFixed(3); }
+  }
   h.play(c.ev().map((e) => ({ ...e })), T);
   return h.draw(T, ptrAt(c.ev(), T));
 }'''
@@ -59,7 +62,7 @@ async def main():
             expr, end = VIDEOS[name]
             heard = await video(pg, name, expr, end)
             if name == 'promotion': print('  the mail and the bin at', [(round(a, 2), c) for a, c, r, v in heard if c in ('q4_mail', 'q4_bin')])
-            if name == 'bashing': print('  cells start at', [round(a, 2) for a, c, r, v in heard if c == 'q4_cell'][:12])
+            if name == 'typing': print('  cells in at', [round(a, 2) for a, c, r, v in heard if c == 'q4_cell'][:12])
         print('errors', errs)
         await b.close()
 asyncio.run(main())

@@ -18,7 +18,7 @@ const PENTA = [0, 2, 4, 7, 9];
 export const q4Heard: [number, string, number, number][] = [];
 
 export function newQ4Night(): Q4Night {
-  return { t: 0, tonight: 0, charge: 1, hustle: 0, tin: -99, typeEnd: -99, lastAct: -99, asked: false, lastIn: null, prev: null, clearT: -99, saveT: -99,
+  return { t: 0, tonight: 0, charge: 1, hustle: 0, tin: -99, lastAct: -99, asked: false, lastIn: null, prev: null, clearT: -99, saveT: -99,
     pay: [], log: [], status: [], keys: [], press: [], fx: [], fxSeed: 7, gold: null, goldNext: Infinity,
     crunchFrom: -99, crunchUntil: -99, x2From: -99, x2Until: -99, sortT: -99, fillReady: -99, fillT: -99, pivotT: [], unlockT: -99,
     buyT: -99, buyK: -1, focus: false, focusK: 0, internNext: Infinity, internLast: -99, internCell: -1, autoAt: Infinity, pivotNext: Infinity,
@@ -49,6 +49,14 @@ export function q4NightStart() {
 
 // ---------------------------------------------------------------- reading the state
 const sv = () => S.g.q4;
+/** A cell is done once all its digits are in (yours go in a key at a time; the Intern's and Fill Down's at once). */
+export const cellDone = (c: Q4Cell | null) => !!c && (c.d == null || c.d >= String(c.v).length);
+/** Where your next digit goes: the cell you are typing, else the next empty one (-1: none). */
+function openCell(): number {
+  const q = sv(), p = q.cells.findIndex(c => !!c && c.by === 'you' && !cellDone(c));
+  return p >= 0 ? p : q.cells.indexOf(null);
+}
+export const q4CanType = () => openCell() >= 0;
 const nq = () => N().q4;
 export const own = (id: MacroId | string) => sv().own[id] ?? 0;
 export const macroCost = (id: MacroId | string) => Math.round(T.Q4_MACRO_BASE[id] * T.Q4_MACRO_GROWTH ** own(id));
@@ -72,7 +80,7 @@ export function q4Rate(t = nq().t): number {
 export function q4Full(gold = false): number {
   const q = sv(), t = nq().t;
   for (let c = 0; c < 3; c++) {
-    if (q.sums[c] || ![0, 1, 2, 3, 4].every(r => q.cells[c * 5 + r])) continue;
+    if (q.sums[c] || ![0, 1, 2, 3, 4].every(r => cellDone(q.cells[c * 5 + r]))) continue;
     if (gold && Math.max(...[0, 1, 2, 3, 4].map(r => q.cells[c * 5 + r]!.t)) + T.Q4_FULL_SEC > t) return -1;
     return c;
   }
@@ -83,19 +91,15 @@ export const q4Ready = () => sv().sums.every(Boolean);
 export const q4SaveGold = () => q4Ready() && sv().sums.every(s => s && nq().t >= s.land + T.Q4_SAVE_GOLD_SEC);
 export function q4GoldNow() { const g = nq().gold, t = nq().t; return g && !g.taken && t >= g.t && t < g.t + T.Q4_GOLD_LIFE_SEC ? g : null; }
 export const q4PromoOn = () => { const p = nq().promo, t = nq().t; return !!p && t >= p.at && t < p.end; };
-export const q4FillOk = () => q4Shown() >= T.Q4_TOY_AT.fill && nq().t >= nq().fillReady && sv().cells.includes(null);
-/** What Space presses: whatever is gold, in this order; otherwise it types (null). */
+export const q4FillOk = () => q4Shown() >= T.Q4_TOY_AT.fill && nq().t >= nq().fillReady && !sv().cells.every(cellDone);
+/** What Space presses: whatever is gold, in this order (never typing, never Save: Ctrl+S saves; Paweł, 0.122.0). */
 export function q4GoldPick(): Q4Act | null {
   if (q4GoldNow()) return { a: 'gold' };
   if (q4Full(true) >= 0) return { a: 'sum' };
-  if (q4SaveGold()) return { a: 'save' };
   if (q4Shown() >= T.Q4_TOY_AT.sort && sv().sortCharge >= 1) return { a: 'sort' };
-  if (!own('intern') && q4InternSaved() >= macroCost('intern')) return { a: 'buy', id: 'intern' };
+  if (!own('intern') && q4Shown() >= T.Q4_MACRO_AT.intern && shownWallet() >= macroCost('intern')) return { a: 'buy', id: 'intern' };
   return null;
 }
-/** The first Intern is saved up for from Q4's own pay (the approved first open: his Buy fills as you earn; Space
- *  hires him once it is gold), so the wallet's starting dollars stay for the Shop's Flowers (#186). */
-export const q4InternSaved = () => Math.min(shownWallet(), sv().life - (S.g.zl - shownWallet()));
 /** Tonight's Q4 earnings as the big number shows them: each payment counts in as its coin or bill lands (Paweł,
  *  2026-11-29: the big number is tonight's Q4, not the wallet). */
 export function shownTonight(): number {
@@ -112,7 +116,7 @@ export function shownWallet(): number {
   return S.g.zl - pend;
 }
 /** The full sheet stops the Intern until you collect (the taskbar's Excel button flashes; until AutoSum is owned). */
-export const q4SheetFull = () => own('intern') > 0 && !own('autosum') && !sv().cells.includes(null);
+export const q4SheetFull = () => own('intern') > 0 && !own('autosum') && sv().cells.every(cellDone);
 
 // ---------------------------------------------------------------- randomness, particles, sounds
 function rnd(): number {   // mulberry32 on Q4's own seed
@@ -167,26 +171,43 @@ function openMail(at: number) {
 }
 
 // ---------------------------------------------------------------- typing, the Intern, golden cells
+/** A whole cell at once (the Intern, Fill Down, Copy-paste; your half-typed cell too): its digits roll in. */
 function typeAt(t: number, by: 'you' | 'intern', i0?: number, quiet = false): boolean {
-  const q = sv(), n = nq(), i = i0 ?? q.cells.indexOf(null);
-  if (i < 0 || q.cells[i]) return false;
+  const q = sv(), i = i0 ?? q.cells.indexOf(null);
+  if (i < 0 || cellDone(q.cells[i])) return false;
   q.cells[i] = { v: q4Val(q.sheet, i), t, by } as Q4Cell;
+  cellPaid(t, i, by, quiet);
+  return true;
+}
+/** Your key: the next digit of the cell you are typing (a key a digit, Paweł, 0.122.0); the last one completes it. */
+function typeDigit(t: number): boolean {
+  const q = sv(), i = openCell(); if (i < 0) return false;
+  const c = q.cells[i] ?? (q.cells[i] = { v: q4Val(q.sheet, i), t, by: 'you', d: 0 } as Q4Cell);
+  c.d = (c.d ?? 0) + 1; c.t = t;
+  const note = 2 ** (cellSemi(t, i) / 12);
+  if (cellDone(c)) cellPaid(t, i, 'you', false);
+  else cue(t, 'q4_digit', note * [0.5, 0.75][c.d - 1], 1);   // the cell's figure climbs to its note: an octave under, a fourth under, the note
+  return true;
+}
+const cellSemi = (t: number, i: number) => PENTA[i % 5] + Math.floor(i / 5) * 2 + semi(t);
+/** A cell is in: it pays, sparks, flies its coin, says so in the ledger and plays its note. */
+function cellPaid(t: number, i: number, by: 'you' | 'intern', quiet: boolean) {
+  const q = sv(), n = nq();
   const amt = cellPay(t, by === 'you' ? 'you' : 'macro'), [cx, cy, cw] = q4CellBox(i);
   burst(t + 0.06, cx + cw - 8, cy + 5, by === 'you' ? 7 : 4, 'spark', by === 'you' ? ['gold', 'g5', 'copper'] : ['u5', 'u4'], 60, 0.38, 90, { cone: [-Math.PI * 1.1, 0.1] });
   earn(t, amt, fly(t + 0.1, cx + cw - 10, cy + 4, 1, 'coin', 0.42) + 0.15);
   if (!quiet) log(t + 0.12, by === 'you' ? q4Addr(i) + ' typed' : 'The Intern typed ' + q4Addr(i), amt);
   if (by === 'you' && q4Shown() >= T.Q4_TOY_AT.sort) q.sortCharge = Math.min(1, Math.round((q.sortCharge + T.Q4_SORT_CHARGE) * 1e6) / 1e6);   // (ten tenths make 1, not 0.9999...)
   if (by !== 'you') { n.internLast = t; n.internCell = i; }
-  cue(t, 'q4_cell', 2 ** ((PENTA[i % 5] + Math.floor(i / 5) * 2 + semi(t)) / 12), by === 'you' ? 1 : 0.45);
-  return true;
+  cue(t, 'q4_cell', 2 ** (cellSemi(t, i) / 12), by === 'you' ? 1 : 0.45);
 }
 function spawnGold(t: number) {
   const n = nq(), q = sv(), herIn = N().visit?.stage === 'in';
   const p = n.plan?.length ? n.plan.shift()! : { t, i: Math.floor(rnd() * 15), out: rollGold() };
   n.goldNext = n.plan ? (n.plan[0]?.t ?? Infinity) : t + (T.Q4_GOLD_GAP_SEC[0] + rnd() * (T.Q4_GOLD_GAP_SEC[1] - T.Q4_GOLD_GAP_SEC[0])) / (herIn ? T.Q4_GOLD_HER : 1);
-  const filled = q.cells.map((c, i) => (c ? i : -1)).filter(i => i >= 0);
+  const filled = q.cells.map((c, i) => (cellDone(c) ? i : -1)).filter(i => i >= 0);
   if (!filled.length) return;   // nothing typed yet: it skips
-  const i = q.cells[p.i] ? p.i : filled.reduce((a, b) => (Math.abs(b - p.i) < Math.abs(a - p.i) ? b : a));
+  const i = cellDone(q.cells[p.i]) ? p.i : filled.reduce((a, b) => (Math.abs(b - p.i) < Math.abs(a - p.i) ? b : a));
   n.gold = { t: p.t, i, out: p.out };
   cue(p.t, 'q4_goldup');
 }
@@ -249,14 +270,7 @@ export function q4Do(e: Q4Act) {
   if (e.k) { n.keys.push([t, e.k]); if (n.keys.length > 4) n.keys.shift(); }
   const pressed = (id: string) => n.press.push([t, id]);
   switch (e.a) {
-    case 'type': {   // one cell at a time: a key while one types lines up the next; keys beyond that are just typing
-      const ahead = q.cells.filter(c => c && c.by === 'you' && c.t > t + 1e-9).length;
-      if (t < n.typeEnd && ahead >= T.Q4_TYPE_AHEAD) { cue(t, 'q4_key'); break; }
-      const at = Math.max(t, n.typeEnd), i = q.cells.indexOf(null);
-      if (!typeAt(at, 'you')) { status(t, q4Ready() ? 'Report done. Save it: Ctrl+S.' : 'Month full. Sum it: Space.'); break; }
-      n.typeEnd = at + q4TypeSec(q.cells[i]!.v);
-      break;
-    }
+    case 'type': if (!typeDigit(t)) status(t, q4Ready() ? 'Report done. Save it: Ctrl+S.' : 'Month full. Sum it: Space.'); break;
     case 'sum': doSum(t, e.c, 'you', e.stamp); break;
     case 'save': doSave(t, 'you'); break;
     case 'buy': doBuy(t, e.id || 'intern'); break;
@@ -268,7 +282,7 @@ export function q4Do(e: Q4Act) {
       cue(t, 'q4_goldgrab');
       if (g.out === 'bonus') { const amt = Math.max(T.Q4_BONUS_PAY * cellPay(t, 'you'), T.Q4_BONUS_MACRO_SEC * q4Rate(t)); earn(t, amt, fly(t + 0.05, gx + gw / 2, gy + 3, 8, 'coin', 0.5, 0.04) + 0.15); log(t, 'Golden cell: Bonus, 20 cells\' pay', amt); }
       else if (g.out === 'crunch') { n.crunchFrom = t; n.crunchUntil = t + T.Q4_CRUNCH_SEC; log(t, 'Golden cell: Crunch time, x5 for 8 s', 0); }
-      else { let k = 0; const w0 = S.g.zl; for (let i = 0; i < 15; i++) if (!q.cells[i]) typeAt(t + 0.05 + T.Q4_FILL_TICK_SEC * k++, 'you', i, true); log(t, 'Golden cell: Copy-paste, ' + k + ' cells', S.g.zl - w0); }
+      else { let k = 0; const w0 = S.g.zl; for (let i = 0; i < 15; i++) if (!cellDone(q.cells[i])) typeAt(t + 0.05 + T.Q4_FILL_TICK_SEC * k++, 'you', i, true); log(t, 'Golden cell: Copy-paste, ' + k + ' cells', S.g.zl - w0); }
       break;
     }
     case 'sort': {
@@ -282,9 +296,9 @@ export function q4Do(e: Q4Act) {
     }
     case 'fill': {
       if (q4Shown() < T.Q4_TOY_AT.fill || t < n.fillReady) break;
-      const i0 = q.cells.indexOf(null); if (i0 < 0) break;
+      const i0 = q.cells.findIndex(c => !cellDone(c)); if (i0 < 0) break;
       const c = Math.floor(i0 / 5); let k = 0; const w0 = S.g.zl;
-      for (let r = 0; r < 5; r++) if (!q.cells[c * 5 + r]) typeAt(t + T.Q4_FILL_TICK_SEC * k++, 'you', c * 5 + r, true);
+      for (let r = 0; r < 5; r++) if (!cellDone(q.cells[c * 5 + r])) typeAt(t + T.Q4_FILL_TICK_SEC * k++, 'you', c * 5 + r, true);
       burst(t, 208, 31, 10, 'spark', ['wnavy', 'gold', 'copper'], 60, 0.4, 60);
       n.fillReady = t + T.Q4_FILL_REST_SEC; n.fillT = t; pressed('fill'); log(t + 0.2, 'Filled down ' + Q4_MON[c] + ', ' + k + ' cells', S.g.zl - w0);
       cue(t, 'q4_fill');
@@ -315,7 +329,7 @@ export function q4Key(k: string, ctl: boolean, alt: boolean): boolean {
   if (ctl && !/^[sSdD]$/.test(k)) return false;
   if (alt && !/^[mM]$/.test(k)) return false;
   const n = nq(), q = sv(), lab = k === ' ' ? 'Space' : ctl ? 'Ctrl+' + k.toUpperCase() : alt ? 'Alt+M' : k.length === 1 ? k.toUpperCase() : k.replace('Arrow', '');
-  const typeOr = (): Q4Act => (q.cells.includes(null) ? { a: 'type' } : { a: 'ding', tip: q4Ready() ? 'Report done. Save it: Ctrl+S.' : 'Month full. Sum it: Space.' });
+  const typeOr = (): Q4Act => (q4CanType() ? { a: 'type' } : { a: 'ding', tip: q4Ready() ? 'Report done. Save it: Ctrl+S.' : 'Month full. Sum it: Space.' });
   const locked = (at: number) => ({ a: 'ding', tip: 'Unlocks at ' + Q4_TITLES[at] + '.' });
   let ev: Q4Act | null = null;
   if (q4PromoOn()) ev = { a: 'closePromo' };
@@ -326,14 +340,12 @@ export function q4Key(k: string, ctl: boolean, alt: boolean): boolean {
   else if (n.focus && (k === 'ArrowUp' || k === 'ArrowDown')) ev = { a: 'focus', d: k === 'ArrowUp' ? -1 : 1 };
   else if (n.focus && k === 'Enter') { const m = MACROS[n.focusK], at = T.Q4_MACRO_AT[m.id]; ev = q4Shown() < at ? locked(at) : S.g.zl >= macroCost(m.id) ? { a: 'buy', id: m.id } : { a: 'ding', tip: 'Not enough money yet: ' + money(macroCost(m.id)) + '.' }; }
   else if (k === 'Escape') return false;   // nothing picked: the build's Esc (pause)
-  else if (k === ' ') ev = q4GoldPick() || typeOr();
+  else if (k === ' ') ev = q4GoldPick() || { a: 'ding', tip: q4Ready() ? 'Report done. Save it: Ctrl+S.' : 'Space presses what is gold. Type with the other keys.' };
   else ev = typeOr();
   ev.k = lab;
   q4Do(ev);
   return true;
 }
-/** How long a cell types: its digits one by one, then a beat with the caret (the page's edit mode). */
-export const q4TypeSec = (v: number) => T.Q4_DIGIT_SEC * (Math.round(v).toLocaleString('en-US').length + 2);
 export const money = (v: number) => '$' + (v >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
 
 /** The switch to Excel just finished: Hustle is what the RPG charged; the first golden cell in 9 to 13 s; a mail

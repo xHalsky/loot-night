@@ -19,7 +19,7 @@ export type Q4StampId = 'none' | 'CHECKED' | 'TIDY' | 'BALANCED' | 'AUDIT-PROOF'
 export const Q4_LADDER: Q4StampId[] = ['none', 'CHECKED', 'TIDY', 'BALANCED', 'AUDIT-PROOF'];
 export const Q4_MON = ['Oct', 'Nov', 'Dec'];
 /** What a promotion's mail says is new, by title. */
-export const Q4_UNLOCKS = ['', 'New on your toolbar: Sort and Fill Down (Ctrl+D).', 'New on your toolbar: PivotTable. New macro: VLOOKUP.',
+export const Q4_UNLOCKS = ['', 'New on your toolbar: Sort and Fill Down (Ctrl+D). And you can hire an Intern.', 'New on your toolbar: PivotTable. New macro: VLOOKUP.',
   'New macros: AutoSum, Conditional Formatting and the Pivot macro.', 'Your team is proud of you.', 'New macro: Power Query.', 'The corner office is yours.'];
 
 // ---- the sheet's layout, in the game screen's px (474 x 232): 12 rows of 12 px from y 64
@@ -31,8 +31,8 @@ export const q4RevBox = (c: number) => [60 + c * 52, q4Y(8), 52, 12] as const;
 export const q4BuyBox = (k: number) => [407, q4Y(7 + k) + 1, 64, 10] as const;
 export const Q4_MAIL_BOX = [102, 44, 270, 162] as const;
 export const q4Addr = (i: number) => 'BCD'[Math.floor(i / 5)] + (2 + (i % 5));
-/** A cell's sales figure: the same for a sheet and a cell every time (the reference's q4rVal). */
-export function q4Val(sheet: number, i: number): number { return 180 + Math.floor(hash3(i + 1, sheet + 3, 77) * 2300); }
+/** A cell's sales figure, three digits (a key a digit, Paweł, 0.122.0): the same for a sheet and a cell every time. */
+export function q4Val(sheet: number, i: number): number { return 100 + Math.floor(hash3(i + 1, sheet + 3, 77) * 900); }
 // render/page/engine.js's hash, so a sheet reads the same numbers as the reference page
 function hash3(x: number, y: number, s: number): number {
   let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1442695041);

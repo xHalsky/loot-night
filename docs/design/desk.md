@@ -186,13 +186,15 @@ dollars into the wallet the Auction House and the Shop use. The RPG fights on be
   didn't work (crimson), and shows the last key. One pixel grid: Tiny5, Silkscreen Bold for headers, Micro 5 for the
   stamps, one numeral built at the grid's pixel for the money (`Q4R_BIG`). Gold is what to do now, moss is money,
   crimson money spent or "not yet", grey the Intern and locked things (etched). Excel's own pointers (CSS cursors).
-- **The loop:** type the sales (any key, or a click anywhere on the report: the next empty cell types its number, digits
-  one by one in edit mode, `Q4_DIGIT_SEC` apart; **one cell at a time**: a key while a cell types lines up the next,
-  `Q4_TYPE_AHEAD`, and keys beyond that are just typing, a key's tick), Sum each month (its Total turns gold `Q4_FULL_SEC` after its last cell: click it, AutoSum, or
-  Space; it counts up `Q4_ROLL_SEC` and rolls a stamp), Save the report (Ctrl+S, the floppy, or Space once it is gold:
-  it pays a bonus plus each stamp's extra again, and the report clears). `Q4_CELL`, `Q4_SUM` x the stamp, `Q4_SAVE`.
-  **Space presses whatever is gold** (a golden cell, a full month's Total, Save, a charged Sort, the first hire), else it
-  types; a click on the report always does the next step. Holding a key types once. Alt+M picks the macros (Up, Down,
+- **The loop:** type the sales (**a key a digit**: every figure has three digits, so three keys a cell, each digit in
+  as you press it, left-aligned with a caret; the last one completes the cell and pays; any key but Space, or a click
+  on the report), Sum each month (its Total turns gold `Q4_FULL_SEC` after its last cell: click it, AutoSum, or Space; it
+  counts up `Q4_ROLL_SEC` and rolls a stamp), Save the report (**Ctrl+S**; with the mouse, the floppy or YOUR JOB's step
+  3: it pays a bonus plus each stamp's extra again, and the report clears). `Q4_CELL`, `Q4_SUM` x the stamp, `Q4_SAVE`.
+  **Space presses only what is gold** (a golden cell, a full month's Total, a charged Sort, the first hire): it never
+  types and never saves, so the job takes a little thinking, not one key. A click on the report types a digit, or sums a
+  full month; it never saves. Holding a key types one digit. The Intern's cells and Fill Down's come in whole, their
+  digits rolling in `Q4_DIGIT_SEC` apart. Alt+M picks the macros (Up, Down,
   Enter buys, Esc leaves); Ctrl+D is Fill Down. Tab, G, H, the F-keys and Esc (nothing picked) stay the game's.
 - **Nothing is silent:** every other click is busywork (it pays like a cell, and its joke is the ledger line: "Cut.
   Nobody noticed.") or a not-yet ding with the reason in the status bar ("Unlocks at Junior Analyst."). Excel's caption
@@ -208,7 +210,8 @@ dollars into the wallet the Auction House and the Shop use. The RPG fights on be
 - **Golden cells** (only with Excel in front): the first `Q4_GOLD_FIRST_SEC` after a tab-in, then every
   `Q4_GOLD_GAP_SEC`, x`Q4_GOLD_HER` as often while she is in the room; on a filled cell, for `Q4_GOLD_LIFE_SEC`. Bonus
   (20 cells' pay, or 30 s of the macros if more), Crunch time (x`Q4_CRUNCH_MULT` for `Q4_CRUNCH_SEC`), Copy-paste.
-- **Macros** (base x `Q4_MACRO_GROWTH` per one owned; locked until their title): Intern (types a cell every
+- **Macros** (base x `Q4_MACRO_GROWTH` per one owned; locked until their title): Intern (from Junior Analyst: the first
+  minute or two is yours to type; types a cell every
   `Q4_INTERN_SEC`, divided by how many; stops at a full sheet: the taskbar's Excel flashes gold "Excel · Sheet full"
   until you collect), VLOOKUP (+25% a cell), AutoSum (sums gold months and saves gold reports by itself after
   `Q4_AUTOSUM_SEC`; that lifts the cap), Conditional Formatting (each moves 2% of the stamps a rung up, 40% at most),
@@ -234,7 +237,8 @@ dollars into the wallet the Auction House and the Shop use. The RPG fights on be
   The "of Greed" affix (gold a kill while Excel is up) is unchanged.
 - **Sound** (`ui/q4sound.ts`): the Excel Clicker chat's own, made the way the reference page made them and at its
   levels (`Q4_SFX_GAIN` undoes the master): generated tones, not files. A cell is a note of a pentatonic scale (each
-  month two semitones up, a fifth up in Crunch time; the Intern's quieter), a Sum a chord, each stamp its thunk and
+  month two semitones up, a fifth up in Crunch time; the Intern's quieter); your three keys climb to it (an octave
+  under, a fourth under, the note), each with a key's click and thock, a Sum a chord, each stamp its thunk and
   bells, bills a ka-ching, Save a fanfare, the toys', busywork's tick, the not-yet ding; the promotion's two are made
   sample by sample (the reference's synthesis, seeded): the mail chime (`Q4_MAIL_VOL`), the bin's crunch about 8 dB
   under it (`Q4_BIN_VOL`), paper and plastic (not the RPG's trash can). A file in `src/assets/sfx/own/` named after a
@@ -424,23 +428,24 @@ Flow, Zone and Tired are not here (#49): they have their own place (the corner, 
   mail from HR (not a system dialog). Built as a port of the approved reference (design/q4/page/q4r.js): its drawing as
   it is (render/page/q4.js) over the game's own stateful rules, so the build draws all 24 game-screen stills pixel for
   pixel (test/q4stills.py). The big number is tonight's Q4 earnings (Paweł, after playing 0.120.0; 0.120.0 showed the
-  wallet). My calls: the wallet starts at `START_ZL`, so the first Intern is saved up for from Q4's own pay (otherwise the first
-  Space hires him with the Flowers money and the first open stops teaching "type"); the AutoSum macro waits
-  `Q4_AUTOSUM_SEC` after a Total or Save turns gold (the spec gives no rate); Conditional Formatting bumps a share of
-  the rolls a rung (the spec: "2% of the stamp odds move up the ladder"); the first Sum of each sheet is CHECKED (the
-  spec; the reference only forced the first of a run); one promotion at a time, the next once the mail closes.
-  After playing 0.120.0 (0.121.0): bashing the keyboard typed several cells at once (every key started a cell, and
-  keys in one frame start together; the reference did the same) and the cells filled too fast. So one cell types at a
-  time, a key during it lines up one more, and the digits come 45 ms apart, not 30: a keyboard now types at most about
-  three cells a second. Rejected: a digit a key (four or five keys a cell would slow the whole pace and the mouse's
-  click on the report). The sounds in 0.120.0 were files baked after the page's, about 12 to 16 dB under the page's
-  level: Paweł heard nothing. Now they are the page's own, generated, at its level.
+  wallet). My calls: the AutoSum macro waits `Q4_AUTOSUM_SEC` after a Total or Save turns gold (the spec gives no
+  rate); Conditional Formatting bumps a share of the rolls a rung (the spec: "2% of the stamp odds move up the
+  ladder"); the first Sum of each sheet is CHECKED (the spec; the reference only forced the first of a run); one
+  promotion at a time, the next once the mail closes. The sounds in 0.120.0 were files baked after the page's, 12 to
+  16 dB under its level: Paweł heard nothing; now they are the page's own, generated, at its level (0.121.0).
+  **A key a digit** (Paweł, after playing 0.121.0; 0.122.0): every figure has three digits and takes three keys, the
+  cell paying on its last; Space presses only what is gold (it never types or saves) and Save is Ctrl+S (the floppy
+  or step 3 with the mouse; the report's click no longer saves), so the job asks for a little thinking, not one key
+  bashed; the Intern unlocks at Junior Analyst, so the first minute or two is typed by hand. Before it (0.120.0,
+  0.121.0): a key typed a whole four-digit cell, bashing typed several at once (0.121.0 queued them one at a time;
+  Paweł wanted it tactile instead), Space typed and saved, and the Intern came at $15 from the start (in about one
+  sheet, with the tab-in's Hustle). The pace (`test/q4pace.ts`, nonstop): Junior Analyst at 37 s to 1:52 with 4 keys a
+  second (1:20 typical; 0.121.0: 18 to 47 s), Analyst at 2 to 4:50. In the night (`sim.ts`, a key a second, only while
+  she is in) Q4 pays about $2 a night (0.121.0: $8; 0.119.0's numbers: $16); the wallet never drops under the starting
+  $50 on Monday, so Flowers stay a Monday buy; $120 after four nights (0.121.0: $166). If Q4 should pay more in the
+  night, `Q4_CELL`, `Q4_SUM` and `Q4_SAVE` together are the knob; the titles set the promotions' pace.
   Rejected: the reference's own replay of every action each frame (a night's log grows without end); the pointer drawn
-  in the frame (a CSS cursor never lags behind a 30 fps screen). The pace (sim.ts, a player who clicks once a second
-  and only works in Excel while she is in): Monday's Q4 pays $8 (0.119.0's numbers at the same rate: $16), the wallet
-  ends Monday at $56 (never under $49: Flowers stay a Monday buy, from the starting $50 as before), $166 after four
-  nights (0.119.0: $184). The fridge and the chair are not four-night buys in this model, with the old numbers or
-  the new; the titles are the knob.
+  in the frame (a CSS cursor never lags behind a 30 fps screen).
 - **Q4 instead of Tetris** (0.75, step 4, #55). The handoff made Excel your job: it must be fun to touch, pay
   something on every action, level up fast and keep earning while you play, in dollars (the real-life money; gold
   stays the RPG's). The numbers are grid doc 7i's (2026-11-20), not the handoff's first ones: AutoSum $0.4, a cell

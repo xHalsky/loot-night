@@ -137,8 +137,9 @@ export interface LapState { stage: 'arrive' | 'ask' | 'react' | 'leave'; t: numb
 
 // Q4, Excel: the clicker that pays dollars (#182 to #186, systems/q4.ts; claude/loot-night-q4-handoff.md).
 export type Q4StampName = 'none' | 'CHECKED' | 'TIDY' | 'BALANCED' | 'AUDIT-PROOF';
-/** A typed cell: its figure, when it was typed (Q4's clock; -50 from an earlier night), by whom. */
-export interface Q4Cell { v: number; t: number; by: 'you' | 'intern' }
+/** A typed cell: its figure, when it was typed (its last digit; Q4's clock, -50 from an earlier night), by whom, and
+ *  for yours the digits typed so far (a key a digit; done at all three). */
+export interface Q4Cell { v: number; t: number; by: 'you' | 'intern'; d?: number }
 /** A summed month: when, when its stamp lands, the total, the stamp, what it paid. */
 export interface Q4Sum { c: number; t: number; land: number; total: number; st: Q4StampName; amt: number }
 /** Q4 for the whole save: the title (and the titles HR has mailed), lifetime dollars, the macros owned, and the
@@ -161,7 +162,6 @@ export interface Q4Night {
   lastAct: number;                 // the night's clock (threat) of your last Q4 action: looking busy
   asked: boolean;                  // she is in and you sat idle: "What are you working on?"
   lastIn: number | null;           // your last Q4 action tonight (none yet: "Type anything.")
-  typeEnd: number;                 // when the cell you typed last finishes typing (one at a time)
   prev: { cells: (Q4Cell | null)[]; sums: (Q4Sum | null)[]; sheet: number } | null;   // the sheet just saved, as it clears
   clearT: number; saveT: number;
   pay: [number, number][];         // payments counting into the money as their coin or bill lands: [lands at, $]

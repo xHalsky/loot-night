@@ -57,7 +57,7 @@ const Q4R_TOYS = [['sum', 104, 46, 'AutoSum'], ['sort', 151, 32, 'Sort'], ['fill
 const Q4R_STD = [['new', 4], ['open', 19], ['save', 34], ['cut', 54], ['copy', 69], ['paste', 84]];
 const Q4R_SHORT = ['Intern', 'Jr. Analyst', 'Analyst', 'Sr. Analyst', 'Team Lead', 'Manager', 'Director'];
 // the step YOUR JOB is on: 0 type, 1 sum, 2 save
-const q4rStepNow = (S) => (S.full >= 0 ? 1 : S.ready ? 2 : S.cells.includes(null) ? 0 : 1);
+const q4rStepNow = (S) => (S.full >= 0 ? 1 : S.ready ? 2 : (S.canType ?? S.cells.includes(null)) ? 0 : 1);
 // ---------------------------------------------------------------- drawing pieces
 // the money's numeral: built at the grid's own pixel (9 x 13, 2 px stems, 1 px shaping), used for the money only
 const Q4R_BIG = {
@@ -176,7 +176,7 @@ function q4rTrophy(x, y) {
   const R = ['.GGGGGGGG.', 'GPGGGGGGCG', 'G.GPGGGC.G', 'G.GPGGGC.G', '.GGPGGGCG.', '..GGGGCG..', '...GGCG...', '....GC....', '....GC....', '...CCCC...', '..UUUUUU..', '..UUUUUU..'];
   R.forEach((r, j) => [...r].forEach((c, i) => { const m = { G: P.gold, P: P.pale, C: P.copper, U: P.u1 }[c]; if (m != null) putI(x + i, y + j, m); }));
 }
-const Q4R_UNLOCKS = ['', 'New on your toolbar: Sort and Fill Down (Ctrl+D).', 'New on your toolbar: PivotTable. New macro: VLOOKUP.', 'New macros: AutoSum, Conditional Formatting and the Pivot macro.', 'Your team is proud of you.', 'New macro: Power Query.', 'The corner office is yours.'];
+const Q4R_UNLOCKS = ['', 'New on your toolbar: Sort and Fill Down (Ctrl+D). And you can hire an Intern.', 'New on your toolbar: PivotTable. New macro: VLOOKUP.', 'New macros: AutoSum, Conditional Formatting and the Pivot macro.', 'Your team is proud of you.', 'New macro: Power Query.', 'The corner office is yours.'];
 const Q4R_MAIL = [102, 44, 270, 162];
 function q4rMailIcon8(x, y) { rectI(x, y + 1, 8, 6, P.moon); frameI(x, y + 1, 8, 6, P.u1); lineI(x, y + 1, x + 3, y + 4, P.u1); lineI(x + 7, y + 1, x + 4, y + 4, P.u1); }
 function q4rMailTool(id, x, y) {
@@ -267,10 +267,11 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
   // ---- the formula bar: the cell being typed (Excel's edit mode), or the sum
   rectI(0, 39, W, 1, P.u5);
   w98Sunken(2, 41, 40, 11); w98Sunken(56, 41, W - 58, 11); text('=', 46, 44, 'tiny', P.u5);
-  const dg = C.digit ?? 0.03, editing = cells.map((c, i) => c && T >= c.t && T - c.t < dg * (fmt(c.v).length + 2) ? i : -1).filter((i) => i >= 0).pop();
+  const dg = C.digit ?? 0.03, typed = (c) => (c.d != null ? Math.min(c.d, fmt(c.v).length) + (c.d >= fmt(c.v).length ? 2 : 0) : Math.floor((T - c.t) / dg) + 1);   // digits showing: yours a key a digit, the Intern's rolling in
+  const editing = cells.map((c, i) => c && T >= c.t && (c.d != null ? c.d < fmt(c.v).length : T - c.t < dg * (fmt(c.v).length + 2)) ? i : -1).filter((i) => i >= 0).pop();
   const summing = sums.find((s) => s && T >= s.t && T < s.land + 0.3);
   const nextI = cells.findIndex((c) => !c || T < c.t);   // a cell typed ahead waits its turn: the caret stays on it
-  if (editing != null) { const c = cells[editing]; text(q4rAddr(editing), 6, 44, 'tiny', P.u1); text(fmt(c.v).slice(0, Math.floor((T - c.t) / dg) + 1), 60, 44, 'tiny', P.u1); }
+  if (editing != null) { const c = cells[editing]; text(q4rAddr(editing), 6, 44, 'tiny', P.u1); text(fmt(c.v).slice(0, typed(c)), 60, 44, 'tiny', P.u1); }
   else if (summing) { const L = 'BCD'[summing.c]; text(L + '7', 6, 44, 'tiny', P.u1); text('=SUM(' + L + '2:' + L + '6)', 60, 44, 'tiny', P.u1); }
   else if (nextI >= 0 && !showPrev) text(q4rAddr(nextI), 6, 44, 'tiny', P.u1);
   // ---- the sheet: column letters, row numbers; gridlines off, the tables carry borders
@@ -294,8 +295,9 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
   // the cells: digits appear one by one, left-aligned with a caret (Excel's edit mode), then snap right; a paid cell flashes moss
   cells.forEach((c, i) => {
     if (!c || T < c.t) return;
-    const s = fmt(c.v), n = Math.floor((T - c.t) / dg) + 1, [x, y, w] = q4rCell(i), ink = c.by === 'you' ? P.u1 : P.u4;
-    if (T - c.t < 0.1) rectI(x, y, w - 1, 11, P.pale); else if (T - c.t < 0.25) rectI(x, y, w - 1, 11, P.g6);
+    const s = fmt(c.v), n = typed(c), [x, y, w] = q4rCell(i), ink = c.by === 'you' ? P.u1 : P.u4, half = c.d != null && c.d < s.length;
+    if (half) rectI(x, y, w - 1, 11, P.moon);   // half typed: no flash yet, it pays on its last digit
+    else if (T - c.t < 0.1) rectI(x, y, w - 1, 11, P.pale); else if (T - c.t < 0.25) rectI(x, y, w - 1, 11, P.g6);
     if (flipping) { rectI(x + 2, y + 1, w - 5, 9, P.u1); rectI(x + 2, y + 5, w - 5, 1, P.u4); const r2 = String(Math.floor(hash(i, Math.floor(tc * 24), 12) * 9000 + 1000)); text(r2, x + w - 5, y + 3, 'tiny', P.moon, { align: 'r' }); return; }
     if (n < s.length + 2) { const part = s.slice(0, n); text(part, x + 3, y + 4, 'tiny', ink); rectI(x + 4 + measure(part, 'tiny'), y + 2, 1, 8, P.u1); }
     else text(s, x + w - 5, y + 4, 'tiny', ink, { align: 'r' });
@@ -327,9 +329,9 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
     if (Math.floor(tc * 6) & 1) putI(x + 6 + Math.floor(hash(Math.floor(tc * 6), 1, 3) * (w - 12)), y + 2, P.moon); }
   // ---- YOUR JOB: the three steps in order, what each pays; the step you're on is gold
   navy(14, q4rY(9), 202, 12, 'Your job', S.tShown >= 1 ? 'Fill Down: Ctrl+D' : '');
-  const hustle = S.hustleX * S.mult, done = cells.filter((c) => c && T >= c.t).length, nsum = sums.filter(Boolean).length;
-  const steps = [
-    ['1', 'Type the sales: any key', done + '/15', q4rMoney(S.cellNow) + ' a cell'],
+  const hustle = S.hustleX * S.mult, done = cells.filter((c) => c && T >= c.t && !(c.d != null && c.d < fmt(c.v).length)).length, nsum = sums.filter(Boolean).length;
+  const steps = [   // (done: cells all in)
+    ['1', 'Type the sales: 3 keys', done + '/15', q4rMoney(S.cellNow) + ' a cell'],
     ['2', 'Sum each month: Space', nsum + '/3', q4rMoney(C.sum * hustle) + ' a month'],
     ['3', 'Save the report: Ctrl+S', S.ready ? '1/1' : '0/1', q4rMoney(C.save * hustle) + ' + stamps'],
   ];
@@ -397,9 +399,9 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
   const stY = H - 11; rectI(0, stY - 1, W, 1, P.moon);
   const lastSt = S.status.filter(([t]) => T - t >= 0 && T - t < 1.6).pop();
   const status = lastSt ? lastSt[1] : S.promoOn ? 'New mail from HR. Enter, or click to close it.' : T - S.saveT < 1.3 ? 'Saved as Q4_report_FINAL_v' + (3 + S.saves) + '.xls.'
-    : S.goldNow ? 'A golden cell! Click it, or Space.' : S.full >= 0 ? 'Month full. Click its Total, or Space.' : S.saveGold ? 'Report done. Save it: Ctrl+S, or Space.'
-    : S.unlockT > 0 && T - S.unlockT < 4 ? 'New on the toolbar: ' + (S.tShown === 1 ? 'Sort and Fill Down.' : 'PivotTable.') : sp === 'buy' ? 'You can hire an Intern: Space, or click Buy.'
-    : S.intern && cells.every(Boolean) ? 'Sheet full. The Intern waits for you.' : S.intern && T - S.internLast < 0.5 ? 'The Intern is typing.' : S.lastIn == null ? 'Type anything.' : editing != null ? 'Enter' : 'Ready';
+    : S.goldNow ? 'A golden cell! Click it, or Space.' : S.full >= 0 ? 'Month full. Click its Total, or Space.' : S.saveGold ? 'Report done. Save it: Ctrl+S, or the floppy.'
+    : S.unlockT > 0 && T - S.unlockT < 4 ? (S.tShown === 1 ? 'New: Sort and Fill Down. You can hire an Intern.' : 'New on the toolbar: PivotTable.') : sp === 'buy' ? 'You can hire an Intern: Space, or click Buy.'
+    : S.intern && !S.canType ? 'Sheet full. The Intern waits for you.' : S.intern && T - S.internLast < 0.5 ? 'The Intern is typing.' : S.lastIn == null ? 'Type anything.' : editing != null ? 'Enter' : 'Ready';
   w98Sunken(2, stY, W - 46, 10, P.u6); text(status, 5, stY + 3, 'tiny', lastSt && lastSt[2] ? P.crimson : P.u1);
   w98Sunken(W - 42, stY, 40, 10, P.u6);
   { const kf = S.keys.filter((k) => T - k.t >= 0 && T - k.t < 0.3).pop(); if (kf) { const kw = measure(kf.k, 'tiny') + 6; w98Down(W - 22 - kw / 2, stY + 1, kw, 8); text(kf.k, W - 22, stY + 3, 'tiny', P.u1, { align: 'c' }); } else text('NUM', W - 6, stY + 3, 'tiny', P.u1, { align: 'r' }); }
@@ -443,7 +445,7 @@ function q4Hit(x, y, S) {
     if (toy) { const [id] = toy, at = S.toyAt[id]; if (S.tShown < at) return { a: 'ding', tip: q4rLockedTip(at) };
       if (id === 'sum') return S.full >= 0 ? { a: 'sum' } : { a: 'ding', tip: 'Fill a month first.' };
       if (id === 'sort') return S.sortCharge >= 1 ? { a: 'sort' } : { a: 'ding', tip: 'Sort charges as you type.' };
-      if (id === 'fill') return S.fillOk ? { a: 'fill' } : { a: 'ding', tip: S.cells.includes(null) ? 'Fill Down is resting.' : 'Nothing to fill.' };
+      if (id === 'fill') return S.fillOk ? { a: 'fill' } : { a: 'ding', tip: S.canType ? 'Fill Down is resting.' : 'Nothing to fill.' };
       return { a: 'pivot' }; }
     const t = Q4R_STD.find(([, tx]) => x >= tx && x < tx + 14);
     if (t) { if (t[0] === 'save') return S.ready ? { a: 'save' } : { a: 'ding', tip: 'Sum all three months first.' }; return { a: 'busy', tip: Q4R_JOKES[t[0]] }; }
@@ -454,7 +456,7 @@ function q4Hit(x, y, S) {
   if (y < 13) return x >= 440 ? { a: 'ding', tip: 'Tab goes back to the game.' } : { a: 'busy', tip: 'Looks busy.' };
   // the report: Totals sum, everything else types
   for (let c = 0; c < 3; c++) if (inR(x, y, q4rTot(c))) { if (S.full === c) return { a: 'sum', c }; return S.sums[c] ? { a: 'ding', tip: Q4R_MON[c] + ' is summed.' } : { a: 'ding', tip: 'Fill ' + Q4R_MON[c] + ' first.' }; }
-  const typeOr = () => (S.cells.includes(null) ? { a: 'type' } : S.full >= 0 ? { a: 'sum' } : S.ready ? { a: 'save' } : { a: 'ding', tip: 'Month full. Sum it.' });   // a click on the report always does the next step
+  const typeOr = () => (S.canType ? { a: 'type' } : S.full >= 0 ? { a: 'sum' } : S.ready ? { a: 'ding', tip: 'Report done. Save it: the floppy, or Ctrl+S.' } : { a: 'ding', tip: 'Month full. Sum it.' });   // a click on the report types a digit, then sums; never saves
   if (inR(x, y, Q4R_TABLE)) return typeOr();
   // YOUR JOB: each step is a button for itself
   for (let k = 0; k < 3; k++) if (inR(x, y, q4rStep(k))) {
