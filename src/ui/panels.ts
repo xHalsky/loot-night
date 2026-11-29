@@ -1,4 +1,3 @@
-import { VERSION } from '../config/version';
 import { TRASH_TIP } from '../data/items';
 import { launchT } from '../systems/launch';
 import { dayName, rulesFor } from '../systems/week';
@@ -26,7 +25,6 @@ import {  abilityUnlocked } from '../systems/battle';
 import { entryName, entryColor, cap } from '../systems/loot';
 import { icon } from './icons';
 import { fmtClock } from '../core/fx';
-import { hasSave, savedDay } from '../systems/save';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const btn = (act: string, label: string, arg = '', cls = '') => `<button class="btn ${cls}" data-act="${act}" data-arg="${esc(arg)}">${label}</button>`;
@@ -223,20 +221,9 @@ function itemPopHtml(): string {
 
 
 // ---------------- Full-screen screens ----------------
-/** The title's press was taken (it flashes, then the night begins). */
-let titlePressed = false;
-export const setTitlePressed = (v: boolean) => { titlePressed = v; };
 export function screenHtml(): string {
   const g = S.g;
-  if (g.screen === 'title') {   // the title's stand-in (#195) until the title screen is built (claude/loot-night-title-handoff.md)
-    const next = hasSave() ? `${dayName(savedDay()).toUpperCase()} · NIGHT ${savedDay() + 1}` : '';
-    return `<div class="screen title-standin${titlePressed ? ' pressed' : ''}" aria-label="Press any button">
-      <div class="ts-prompt">PRESS ANY BUTTON</div>
-      ${next ? `<div class="ts-next">${next}</div>` : ''}
-      <div class="ts-sound">Play with sound: her footsteps are your warning.</div>
-      <div class="ts-ver">PLAYTEST BUILD v${VERSION}</div>
-    </div>`;
-  }
+  // the title (#198) is the renderer's, on its own canvas (main.ts drawTitleScreen); the stand-in's HTML is gone
   if (g.screen === 'results' && g.results) {
     const r = g.results;
     const STAR: [keyof typeof r.goals, string, string][] = [['deep', 'Deep', `floor ${r.goals.target}`], ['unseen', 'Unseen', 'never caught'], ['sweet', 'Sweet', 'she ended not furious']];

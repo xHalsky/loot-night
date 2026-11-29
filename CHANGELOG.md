@@ -3,6 +3,34 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.132.0 (2026-11-29)
+
+The title screen (#198, #199, #200; spec `claude/loot-night-title-handoff.md`, package `design/title/`). It replaces
+the title's stand-in (#195, 0.129.0); same place in the flow, same kept lines.
+
+- **The picture and what moves** (#198): a PC-98 title in 16 Moonwell colours, full frame at the game's whole-number
+  scales: the room over his shoulder, her in the doorway with the hall mirror, the lockup ("Baby, wait", I'M TRYING TO,
+  LOOT in carved gold), the Goblin Fuel sponsor badge. One baked picture (`tools/title/make_img.py` puts it in the
+  renderer) with the handoff's overlay ported as it is: the fight on his monitor, the city and the rain, the glint
+  and sparkles on LOOT, the dust, her blink, the twist hint in the mirror (`TITLE_TWIST`, on). It matches stills 01
+  to 07 pixel for pixel outside the text; a frame costs about 2 ms.
+- **The text:** PRESS ANY BUTTON and HALSKY LABS in DotGothic16 at 16 px (new font, Fontsource, OFL), the next night,
+  the version and the sound line in Tiny5, palette-exact with a 1 px void outline, where the stills have them.
+- **The press** (#199): any key, mouse button or pad button (key repeats ignored); its own sound, the prompt flashing,
+  an 8 × 8 Bayer fade from 0.5 s over 0.7 s, the next screen at 1.35 s (was 350 ms). No save: the first Monday's launch
+  from the Windows desktop; a save: the next night's login. **Where the browser blocks sound** the first press brings
+  in the theme (a 0.6 s fade in, the blink restarting) and the second enters; where sound runs, or music is off in the
+  tray, one press enters.
+- **The sound** (#200): `title_theme` (a seamless 68.571 s loop, a little under the launch's theme) and `press_start`
+  (a UI confirm) from the handoff's `title_sfx.py` through `tools/sfx/title_music.py`; replaceable from
+  `src/assets/sfx/own/`. The press's tail now fades out from 2.2 s (the script cut it mid-ring at 4 s). The theme
+  follows the tray's music setting; the title's two cues decode first.
+- The stand-in's HTML and CSS are gone.
+- **Tests:** `test/title.py` (new: the stills, the text's places, the frame's cost, the press in fresh tabs with sound
+  blocked and running, music off, a key's repeat, a new and a saved profile, the theme's seam); `test/titleaudio.py`
+  (new: both presses recorded for the ear); `test/tutmonday.py` is the blocked case now (two presses, then 1.7 s);
+  `test/week.py` reads the title from the game. Seeded sims identical.
+
 ## 0.131.0 (2026-11-29)
 
 Tutorial Pointers stay long enough to read (#197).

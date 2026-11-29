@@ -20,7 +20,10 @@ numbers), the phone's caller and app titles and the Home app's device names, the
 "?!" in How to hide's Answer her picture is Silkscreen bold at 1x, crimson (pink was too faint on the paper). Kept at
 2x where the size is the point and it sits together with the phone's look: the lock-screen clock, the battery's %, the
 dead phone's 0%, the boss's sum, the microsleep's "zzz" (Paweł, 2026-11-27). Rejected: Silkscreen bold for the
-headings (0.88.1: 1x but small caps and small), Pixelify Sans (off the grid: uneven strokes at any size).
+headings (0.88.1: 1x but small caps and small), Pixelify Sans (off the grid: uneven strokes at any size). **The title screen's 16 px text is DotGothic16** (#198;
+Fontsource, SIL OFL 1.1, `src/assets/fonts/dotgothic16-OFL.txt`): PRESS ANY BUTTON and HALSKY LABS, drawn at 16 px with
+its dots set 0.375 px right (where it renders crispest) and thresholded, one font pixel a grid pixel ([night.md](night.md),
+the title screen).
 
 | Zone | Where | Shows |
 |---|---|---|

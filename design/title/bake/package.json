@@ -1,0 +1,13 @@
+{
+  "name": "loot-night-title-bake",
+  "private": true,
+  "type": "module",
+  "scripts": { "bake": "node final6.mjs" },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@fontsource/grenze": "^5.0.0",
+    "@fontsource/kaushan-script": "^5.0.0",
+    "@fontsource/black-ops-one": "^5.0.0",
+    "@fontsource/silkscreen": "^5.0.0"
+  }
+}

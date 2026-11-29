@@ -78,14 +78,19 @@ function findLoop(cue: string, b: AudioBuffer, isOwn: boolean): [number, number]
   return [start, Math.min(b.duration, start + LOOP_SEC[cue])];
 }
 
+/** The title's own (#200) decode first: the title opens the context on its first frame and plays them at once. */
+const FIRST = new Set(['title_theme', 'press_start']);
 async function loadBank(c: AudioContext) {
-  await Promise.all(Object.entries(BANK).map(async ([cue, e]) => {
-    const list: AudioBuffer[] = [];
-    for (const u of e.urls) {
-      try { list.push(await decode(c, dataToBuffer(u))); loaded++; } catch { failed++; }
-    }
-    if (list.length) { buffers[cue] = list; loopAt[cue] = findLoop(cue, list[0], e.own); }
-  }));
+  const all = Object.entries(BANK), first = all.filter(([cue]) => FIRST.has(cue));
+  await Promise.all(first.map(([cue, e]) => loadCue(c, cue, e)));
+  await Promise.all(all.filter(([cue]) => !FIRST.has(cue)).map(([cue, e]) => loadCue(c, cue, e)));
+}
+async function loadCue(c: AudioContext, cue: string, e: { urls: string[]; own: boolean }) {
+  const list: AudioBuffer[] = [];
+  for (const u of e.urls) {
+    try { list.push(await decode(c, dataToBuffer(u))); loaded++; } catch { failed++; }
+  }
+  if (list.length) { buffers[cue] = list; loopAt[cue] = findLoop(cue, list[0], e.own); }
 }
 
 /** Test hook (#189, test/pickupvideo.py): everything the game plays, as a stream to record. */
@@ -307,6 +312,32 @@ function duck(kind: string) {
   g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(to, now + 0.012);
   g.setTargetAtTime(1, now + 0.06, T.MUSIC_DUCK_SEC / 3);
 }
+let titleSlot: Slot | null = null;   // the title's theme (#200)
+/** The title's theme (#200): keep it looping (fading in over fadeIn when it starts), or fade it out (null). Straight to
+ *  the PC's own output, outside Age of Judgment's console chain: the title is the real game's, not the MMO's. */
+export function titleMusic(cue: string | null, fadeIn: number, fadeOut: number) {
+  if (!ctx || !gameBus) return;
+  titleSlot = playSlot(titleSlot, cue, 1, gameBus, fadeIn, fadeOut, false);
+}
+export const titleMusicNow = () => (titleSlot ? titleSlot.cue : null);
+/** The sound's state (#199): 'none' before the title opens it; 'suspended' where the browser blocks sound until a
+ *  gesture; 'running'. */
+export const audioState = (): string => (ctx ? ctx.state : 'none');
+/** For the tests (#200): a loop's seam, as it plays. [the biggest sample step across the seam, the loop's own 99.9th
+ *  percentile step]: a click shows as a seam step well over the loop's own. */
+export function loopSeam(cue: string): [number, number] | null {
+  const b = buffers[cue]?.[0], lp = loopAt[cue]; if (!b || !lp) return null;
+  let seam = 0; const steps: number[] = [];
+  for (let c = 0; c < b.numberOfChannels; c++) {
+    const d = b.getChannelData(c), a = Math.round(lp[0] * b.sampleRate), e = Math.round(lp[1] * b.sampleRate);
+    for (let k = -64; k < 64; k++) { const i = k < 0 ? e + k : a + k, j = k + 1 < 0 ? e + k + 1 : a + k + 1; seam = Math.max(seam, Math.abs(d[j] - d[i])); }
+    for (let i = a; i < e - 1; i += 7) steps.push(Math.abs(d[i + 1] - d[i]));
+  }
+  steps.sort((x, y) => x - y);
+  return [seam, steps[Math.floor(steps.length * 0.999)]];
+}
+/** Whether a cue has decoded (the title's press falls back to the click until its own has). */
+export const cueReady = (cue: string) => !!buffers[cue]?.length;
 /** The PC's own music (#164): Excel's mall wave while Excel is in front, picking up where it was left. */
 export function deskMusic(cue: string | null, level = 1) {
   if (!ctx || !gameBus) return;

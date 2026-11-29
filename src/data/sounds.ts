@@ -52,12 +52,16 @@ export const MIX: Record<string, number> = {
   mus_town: 0.58, mus_dungeon: 0.5, mus_boss: 0.68,
   // Excel's mall wave (#164, #168): quietly in the back, about 9 dB under the RPG's music (LUFS, as played)
   mus_excel: 0.14,
+  // the title screen (#200; tools/sfx/title_music.py): its theme a little under the launch's (aoj_theme), the press as
+  // a UI confirm (ui_verified's level); both made at the same loudness as every cue
+  title_theme: 0.5, press_start: 0.5,
 };
 
 /** Seamless loops: their loop length in seconds (the baked files carry LOOP_PAD of wrap-around on both sides). */
 export const LOOP_SEC: Record<string, number> = { tv: 9, kettle: 4, shower: 4, bath: 8, rain: 6,
   mus_town: 80, mus_dungeon: 80, mus_boss: 60,   // the music (#159): tools/sfx/aoj_music.py's LENGTHS
-  mus_excel: 80 };   // Excel's (#164, #168): tools/sfx/excel_music.py's LENGTH (24 bars at 72 BPM)
+  mus_excel: 80,
+  title_theme: 20 * 4 * 60 / 70 };   // the title's theme (#200): tools/sfx/title_music.py, 20 bars at 70 BPM (68.571 s)   // Excel's (#164, #168): tools/sfx/excel_music.py's LENGTH (24 bars at 72 BPM)
 export const LOOP_PAD = 0.25;
 
 /** Her activity -> its continuous sound while she is at it. */

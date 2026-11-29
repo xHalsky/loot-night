@@ -11,9 +11,9 @@ import {  S, N, initialState } from './core/state';
 import { startLoop } from './core/loop';
 import { drawMonitor, MON_W, MON_H } from './ui/monitor';
 import { drawDoor, doorHit, doorRect, DOOR_W, DOOR_H } from './ui/door';
-import { hover, tooltipHtml, entryIcon, uiPopHtml, screenHtml, debugHtml, toastsHtml, setTitlePressed } from './ui/panels';
+import { hover, tooltipHtml, entryIcon, uiPopHtml, screenHtml, debugHtml, toastsHtml } from './ui/panels';
 import { toggleHeadset } from './systems/apartment';
-import { initAudio, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
+import { initAudio, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
 import { blinkLit, blinkAge } from './ui/attention';
 import { musicOn, toggleMusic } from './ui/prefs';
 import { nightHeld, nudgeLetsGo, nudgeAge, letsGoHint } from './ui/hold';
@@ -74,7 +74,8 @@ import { leanTo, leanNotch, leanFocus, leanView } from './systems/lean';
 import { cuddlePointer, endCuddle } from './systems/cuddle';
 import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
-import { load, wipeSave, hasSave } from './systems/save';
+import { load, save, wipeSave, hasSave, savedDay } from './systems/save';
+import { VERSION } from './config/version';
 import { addMood } from './systems/meters';
 import { queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked } from './systems/tutorial';
 import { TUT, RECORD_TILES } from './data/tutorial';
@@ -85,7 +86,7 @@ import type { ShopId } from './data/shop';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, audio: { tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn }, herView: () => herView(), q4: q4Hook, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
+(window as unknown as Record<string, unknown>).__lootnight = { S, titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), save: () => save(), title: () => ({ ...TT, state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn }, herView: () => herView(), q4: q4Hook, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/q4stills.py): a scene of the reference's clips, its actions played at their
@@ -139,6 +140,7 @@ stage.innerHTML = `
   <canvas id="modalArea" width="640" height="360"></canvas>
   <canvas id="planArea" width="640" height="360"></canvas>
   <canvas id="morningArea" width="640" height="360"></canvas>
+  <canvas id="titleArea" width="640" height="360"></canvas>
   <canvas id="coachArea" width="640" height="360"></canvas>
   <canvas id="tipArea" width="640" height="360"></canvas>
   <canvas id="pkFrame" width="${GRID_W}" height="${GRID_H}"></canvas>
@@ -172,14 +174,55 @@ function fit() {
 }
 window.addEventListener('resize', fit); fit();
 
-// ---------- The title's stand-in (#195): press any button, once. The press is the page's first user gesture, so the
-// launch's sound plays (initAudio ran just before it). No save: the first Monday's whole launch; a save: the night that
-// comes next, from its login. The intro window (Start Monday night) is gone. ----------
-let titleTaken = false;
+// ---------- The title screen (#198 to #200; claude/loot-night-title-handoff.md §2). It replaces the stand-in (#195).
+// The picture, what moves and the text are the renderer's (page/title.js), on their own full-frame canvas. It opens
+// the sound when it opens and reads the context's state: where sound runs (the desktop build, a browser that allows
+// it), its theme plays from the first frame and one press enters; where the browser blocks it (music on), the first
+// press starts the theme (a fade in, no flash, no press sound; the blink restarts) and the next press enters. With
+// music off in the tray one press always enters. The entering press: its sound, the prompt flashing, a Bayer fade to
+// void, the theme fading out, and at TITLE_NEXT_SEC no save -> the first Monday's whole launch, a save -> the login of
+// the night that comes next. The press is the page's first user gesture. ----------
+const TT = { open: -1, blink0: 0, ran: false, first: -1, press: -1, pad: false };   // seconds (performance.now)
+const nowS = () => performance.now() / 1000;
+/** Any key, mouse button or pad button on the title (the handlers ran initAudio just before: it resumes the sound). */
 function titlePress() {
-  if (titleTaken || S.g.screen !== 'title') return;
-  titleTaken = true; setTitlePressed(true); sfx.click();
-  window.setTimeout(() => { setTitlePressed(false); titleTaken = false; if (hasSave()) actions.continue(''); else actions.newGame(''); }, 350);
+  if (S.g.screen !== 'title' || TT.press >= 0 || TT.open < 0) return;
+  const now = nowS();
+  if (TT.first >= 0 && now - TT.first < T.TITLE_DOUBLE_SEC) return;   // one tap can't do both
+  if (musicOn() && !TT.ran && TT.first < 0) { TT.first = now; TT.blink0 = now; return; }   // blocked sound: this press brings in the theme
+  TT.press = now;
+  if (cueReady('press_start')) play('press_start'); else sfx.click();   // its own sound (#200); the click until it has decoded
+  titleMusic(null, 0, T.TITLE_THEME_OUT_SEC);
+  window.setTimeout(() => { if (S.g.screen !== 'title') return; if (hasSave()) actions.continue(''); else actions.newGame(''); }, T.TITLE_NEXT_SEC * 1000);
+}
+const titleCanvas = el('titleArea') as HTMLCanvasElement, titleCtx = titleCanvas.getContext('2d')!;
+/** Every frame: the title while it's up (its sound, a pad's buttons, the picture). */
+function drawTitleScreen() {
+  const on = S.g.screen === 'title';
+  titleCanvas.style.display = on ? 'block' : 'none';
+  if (!on) {
+    if (TT.open >= 0) { if (titleMusicNow()) titleMusic(null, 0, T.TITLE_THEME_OUT_SEC); Object.assign(TT, { open: -1, ran: false, first: -1, press: -1 }); }
+    return;
+  }
+  const now = nowS();
+  if (TT.open < 0) { TT.open = now; TT.blink0 = now; initAudio(); }   // the probe: a context made before a gesture starts suspended where sound is blocked
+  if (TT.first < 0 && TT.press < 0 && audioState() === 'running') TT.ran = true;   // sound runs without a press
+  // a pad's buttons (the Gamepad API is polled): a new press of any button
+  const pads = typeof navigator.getGamepads === 'function' ? [...navigator.getGamepads()] : [];
+  const down = pads.some(p => !!p && p.buttons.some(b => b.pressed));
+  if (down && !TT.pad) { initAudio(); titlePress(); }
+  TT.pad = down;
+  // the theme: from the first frame where sound runs, from the first press where it was blocked; never with music off
+  if (TT.press < 0) titleMusic(musicOn() && (TT.ran || TT.first >= 0) ? 'title_theme' : null, TT.first >= 0 ? T.TITLE_THEME_IN_SEC : T.TITLE_THEME_START_SEC, T.TITLE_THEME_OUT_SEC);
+  if (!PK.ready()) return;
+  const e = TT.press >= 0 ? now - TT.press : -1, cyc = T.TITLE_BLINK_ON + T.TITLE_BLINK_OFF;
+  const c = PK.title({
+    t: now - TT.open, twist: T.TITLE_TWIST,
+    fade: e < 0 ? 0 : Math.min(1, Math.max(0, (e - T.TITLE_FADE_AT) / T.TITLE_FADE_SEC)),
+    prompt: e >= 0 ? Math.floor(e / T.TITLE_FLASH_SEC) % 2 === 0 : (now - TT.blink0) % cyc < T.TITLE_BLINK_ON,
+    next: hasSave() ? `${dayName(savedDay()).toUpperCase()} · NIGHT ${savedDay() + 1}` : '', ver: VERSION,
+  });
+  if (c) titleCtx.drawImage(c, 0, 0);
 }
 // ---------- Actions ----------
 const actions: Record<string, (arg: string) => void> = {
@@ -1408,6 +1451,7 @@ function render() {
   if (g.screen === 'results' || g.screen === 'morning') tutFlag('night1');   // the first night played to its end: her note's first-night cues are done (#195)
   setHtml('screens', screenHtml());
   drawMorningScreen();   // V10 (#75): the morning, drawn by the renderer
+  drawTitleScreen();   // the title screen (#198): the renderer's, its sound and its press
   if (!g.night || g.screen !== 'night') planOpen = false;
   drawPlanScreen();   // V9 (#74): the plan off the wall, drawn by the renderer
   drawCoachScreen();   // V11 (#76): the coach mark, the renderer's; never over the caught screen

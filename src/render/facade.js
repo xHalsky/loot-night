@@ -7,7 +7,7 @@ let PK_READY = null;
 function pkInit() {
   if (PK_READY) return PK_READY;
   PK_READY = (async () => {
-    await Promise.all([document.fonts.load('60px czd'), document.fonts.load('16px cz'), document.fonts.load('30px sync'), document.fonts.load('40px rock'), document.fonts.load('16px gren'), document.fonts.load('8px silkb'), document.fonts.load('8px tiny5'), document.fonts.load('11px m5'), document.fonts.load('13px jb9'), document.fonts.load(`${1400 / 75}px j10`), HER_READY, CAUGHT_READY, MORNING_READY]);
+    await Promise.all([document.fonts.load('60px czd'), document.fonts.load('16px cz'), document.fonts.load('30px sync'), document.fonts.load('40px rock'), document.fonts.load('16px gren'), document.fonts.load('8px silkb'), document.fonts.load('16px dot16'), TITLE_READY, document.fonts.load('8px tiny5'), document.fonts.load('11px m5'), document.fonts.load('13px jb9'), document.fonts.load(`${1400 / 75}px j10`), HER_READY, CAUGHT_READY, MORNING_READY]);
     TC = document.createElement('canvas'); TC.width = 600; TC.height = 64; TX = TC.getContext('2d', { willReadFrequently: true });
     setRes(334, 232); buildDungeon(); cryptTells();   // the crypt's tells (#129): the ribs, the iron angel, the halo banner
   })();
@@ -120,6 +120,9 @@ export const PK = {
   q4Hit: (x, y, st) => q4Hit(x, y, st),
   /** Excel's pointers as CSS cursors: 'arrow', 'cell', 'fill'. */
   q4Cursor: (kind) => q4Cursor(kind),
+  /** The title screen (#198): one frame, 640 x 360 ({ t, twist, fade, prompt, next, ver }), or null until its picture
+   *  has loaded. */
+  title: (o) => drawTitleLive(o),
   coach: (id, o, t) => drawCoachLive(id, o, t),
   /** The tutorial's callout (#194), over the whole frame: { form, title, lines, rect, side, first, noClose, foot }. */
   tut: (o, t) => drawTutLive(o, t),

@@ -23,8 +23,12 @@ async def main():
         await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(800)
         await pg.screenshot(path='test/shots/tutmon_0_title.png')
         check(await pg.evaluate("()=>!/Start Monday night|Your guild needs you/.test(document.body.innerText)"), 'the intro window never shows')
-        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1200)   # press any button: the first gesture
-        check(await ev("g.screen") == 'night', 'press any button: the first Monday')
+        # press any button (#199): no autoplay flag here, so the browser blocks sound: the first press brings in the
+        # title's theme and stays, the second enters (the press sound, the fade, the night at 1.35 s)
+        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
+        check(await ev("g.screen") == 'title' and await ev("L.title().first > 0"), 'the first press: the theme, still the title')
+        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1700)
+        check(await ev("g.screen") == 'night', 'the second press: the first Monday')
         await pg.evaluate(GO, 'skipIntro'); await pg.wait_for_timeout(600)   # the testers' skip: no 38 s launch here
         shots = set()
         async def shot(name):

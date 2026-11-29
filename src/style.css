@@ -1,6 +1,7 @@
 /* The redesign's pixel fonts (V1, #66; grid doc §1), Fontsource, OFL. Family names as the renderer uses them. */
 @font-face{ font-family: silkb; src: url(./assets/fonts/silkscreen-700.woff2) format('woff2'); }
 @font-face { font-family: tiny5; src: url(./assets/fonts/tiny5-400.woff2) format('woff2'); }
+@font-face { font-family: dot16; src: url(./assets/fonts/dotgothic16-400.woff2) format('woff2'); }   /* the title's 16 px (#198): DotGothic16, Fontsource, OFL */
 @font-face { font-family: m5; src: url(./assets/fonts/micro5-400.woff2) format('woff2'); }
 @font-face { font-family: jb9; src: url(./assets/fonts/jacquarda-bastarda-9-400.woff2) format('woff2'); }
 @font-face { font-family: j10; src: url(./assets/fonts/jersey10-400.woff2) format('woff2'); }   /* the headings at their own size (#106): Jersey 10, 10 px capitals drawn 1:1 */
@@ -485,6 +486,7 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; font-family
 #microArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 36; image-rendering: pixelated; display: none; pointer-events: none; }
 #rsSmall { position: absolute; left: 0; top: 0; width: 984px; height: 720px; z-index: 21; image-rendering: pixelated; display: none; touch-action: none; }
 #morningArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 35; image-rendering: pixelated; display: none; }
+#titleArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 36; image-rendering: pixelated; display: none; background: #0a0814; }   /* the title (#198): full frame, over everything the night leaves */
 #planArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 30; image-rendering: pixelated; display: none; }
 #caughtArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 40; image-rendering: pixelated; display: none; cursor: pointer; }
 #dogOv { position: absolute; left: 0; top: 0; width: 984px; height: 720px; z-index: 6; image-rendering: pixelated; pointer-events: none; }
@@ -495,11 +497,3 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; font-family
   background: rgba(20, 16, 28, 0.88); border: 1px dashed #a999bd; border-radius: 4px; padding: 4px 10px; letter-spacing: 0.2px; }
 #skipIntro:hover{ background: rgba(46, 36, 62, 0.95); border-color: #f2c46b; color: #fff; }
 
-/* the title's stand-in (#195): black, the prompt, the sound line, the version (the title screen comes later) */
-.title-standin{ background: #0a0814; flex-direction: column; gap: 0; cursor: pointer; }
-.title-standin .ts-prompt{ font-family: silkb; font-size: 32px; color: #f1a934; letter-spacing: 2px; animation: tsblink 1.2s steps(1) infinite; margin-top: 380px; }
-.title-standin.pressed .ts-prompt{ animation: tsblink 0.14s steps(1) infinite; }
-.title-standin .ts-next{ font-family: tiny5; font-size: 16px; color: #c7b18c; margin-top: 10px; }
-.title-standin .ts-sound{ font-family: tiny5; font-size: 16px; color: #c7b18c; margin-top: 14px; }
-.title-standin .ts-ver{ position: absolute; left: 24px; bottom: 16px; font-family: tiny5; font-size: 16px; color: #39719d; }
-@keyframes tsblink{ 0%{ opacity: 1; } 64%{ opacity: 0; } }

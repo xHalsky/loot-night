@@ -685,6 +685,9 @@ _mus.register(cue, OUT, LOOP_PAD)
 # Excel's 80s corporate funk (#164): tools/sfx/excel_music.py
 import excel_music as _xl  # noqa: E402
 _xl.register(cue, OUT, LOOP_PAD)
+# the title screen's theme and its press (#200): tools/sfx/title_music.py (the handoff's title_sfx.py)
+import title_music as _title  # noqa: E402
+_title.register(cue, OUT, LOOP_PAD)
 
 
 if __name__ == '__main__':

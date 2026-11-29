@@ -33,6 +33,8 @@ declare module 'virtual:pagekit' {
     record(o: { groups: { group: string; name: string; items: { title: string; line: string }[] }[]; tab: number; tiles: string[]; tonight: string; off: boolean }, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     tip(tip: unknown, x: number, y: number): HTMLCanvasElement;
     inspect(bg: HTMLCanvasElement | null, o: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
+    /** The title screen (#198): one frame, or null until its picture has loaded. */
+    title(o: { t: number; twist: boolean; fade: number; prompt: boolean; next: string; ver: string }): HTMLCanvasElement | null;
     morning(scene: string, data: unknown, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     plan(frame: HTMLCanvasElement | null, layout: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     cableStart(deal: { kinds: number[]; colors: number[]; sockets: number[]; plugged: boolean[] }, plug: (p: number, slot: number) => boolean, elapsed: () => number): void;

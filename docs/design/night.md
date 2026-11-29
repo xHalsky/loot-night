@@ -208,15 +208,41 @@ Goblin Fuel lowers Tiredness and blocks microsleeps while the boost lasts (see [
 
 **Onboarding (the first night, #28).** No tutorial level and no walls of text; the first night teaches by
 happening.
-- **The title's stand-in** (#195, until the title screen is built, `claude/loot-night-title-handoff.md`): black,
-  **PRESS ANY BUTTON** in gold (Silkscreen, blinking 0.77 s on, 0.43 s off), for a returning player the night that
-  comes next under it ("TUESDAY · NIGHT 2"), one line "Play with sound: her footsteps are your warning.", and the
-  playtest build's version in the lower left (for bug reports). Any key or mouse button, once: it flashes, and 0.35 s
-  later no save starts the first Monday's whole launch, a save the night that comes next from its login. **The press is
-  the page's first user gesture**, so the launch's sound plays (checked in a fresh tab, `test/tutmonday.py`). The intro
-  window it replaces ("Loot Night · Raid night. Your guild needs you...", Start Monday night, Monday to Sunday, Esc
-  pause) is gone: its premise is the launch, the boys' chat and the `tonight` Heads-up; "the RPG plays itself" is the
-  `skills` Lesson; Esc is in the pause record.
+- **The title screen** (#198 to #200, 0.132.0; spec `claude/loot-night-title-handoff.md`, the package
+  `design/title/`; it replaced the stand-in of #195): the real game's title, full frame 640 × 360, outside the fiction
+  (no desk, no webcam panel), shown only when the game opens. A PC-98 title screen in 16 Moonwell colours: the room
+  over his right shoulder (the chair, the Zone headset lit cyan, the monitor, the window, the shelf, Goblin Fuel cans,
+  her text on his phone), her leaning on the doorframe backlit by the hallway with the hall mirror behind her, the
+  lockup ("Baby, wait" in crimson brush with three hearts, "I'M TRYING TO" on a cloth banner, LOOT in carved gold over a
+  heap of treasure) and the sponsor badge (SPONSORED BY THE GOBLIN FUEL, the can's own acid colours). One baked picture
+  (`title_base.png` in `page/title_img.js`, written by `tools/title/make_img.py`) with what moves drawn over it each
+  frame (`page/title.js`, the handoff's `title_overlay.js` ported as it is): his monitor's fight in the Shadow Crypt,
+  the city and the rain in the window, a glint across LOOT every 6 s and six sparkles, dust in the two lights, her
+  blink every 4.7 s, and **the twist hint** (`TITLE_TWIST`, on: Paweł's switch, not the player's): every 17 s, for
+  0.22 s, her reflection in the hall mirror looks back with crimson eyes. The text, palette-exact with a 1 px void
+  outline: **PRESS ANY BUTTON** in gold (DotGothic16 16 px, centred at y 309), blinking 0.77 s on, 0.43 s off; for a
+  returning player the night that comes next under it ("TUESDAY · NIGHT 2", Tiny5); the bottom row: "PLAYTEST BUILD
+  v…" left (for bug reports), "Play with sound: her footsteps are your warning." centred, HALSKY LABS right (DotGothic16,
+  2 px spacing). A frame costs about 2 ms.
+  - **The press** (any key, mouse button or pad button; a key's repeat does nothing): `press_start` sounds, the prompt
+    flashes at 0.14 s, from 0.5 s an 8 × 8 Bayer fade to void over 0.7 s while the theme fades out over 1.4 s, and at
+    1.35 s **no save** → the first Monday's whole launch from the Windows desktop, **a save** → the login of the night
+    that comes next. Taken once.
+  - **Sound** (`audio/title_sfx.py` through `tools/sfx/title_music.py`; placeholders until Paweł's music): the title
+    opens the sound on its first frame and reads its state. **Where it runs** (the desktop build, a browser that allows
+    it) the theme loops from the first frame and one press enters. **Where the browser blocks it** (music on) the first
+    press only resumes it: the theme fades in over 0.6 s and the prompt's blink restarts, no flash and no press sound,
+    the title stays; the next press enters (one within 0.25 s of the first is ignored, so one tap can't do both).
+    **Music off** in the tray: no theme, and one press always enters (its sound still plays). The theme is PC-98
+    dating-sim FM over King's Field's somber ground (D minor, 70 BPM, 20 bars), a seamless 68.571 s loop a little under
+    the launch's theme; the press a rising FM bell arpeggio with a low toll, its tail faded out from 2.2 s so it dies
+    away under the next screen's opening (the double-click, or the login's theme and rain).
+  - **The press is the page's first user gesture**, so the launch's sound plays. The intro window the stand-in replaced
+    ("Loot Night · Raid night. Your guild needs you...", Start Monday night) stays gone: its premise is the launch, the
+    boys' chat and the `tonight` Heads-up; "the RPG plays itself" is the `skills` Lesson; Esc is in the pause record.
+  - Tests: `python3 test/title.py` (the picture and what moves against the stills 01 to 07 pixel for pixel outside the
+    text, the text by place, a frame's cost; fresh tabs: blocked sound, sound running, music off, a key's repeat, a new
+    and a saved profile; the theme's seam), `python3 test/titleaudio.py` (both presses recorded, for the ear).
 - **The first Monday, taught by playing** (#195; the cards it replaces: #124's four, Your party, How to hide, Your job,
   Tonight). After Let's go one **Heads-up**, "Raid night": "The boys are online. She thinks you're working." / "Loot
   deep. Don't get caught playing." / "Three stars: floor N, stay unseen, keep her happy." (tonight's floor: the Deep
@@ -333,6 +359,17 @@ happening.
   the log `test/shots/tutweek.log`).
 
 ## Decisions
+
+- **The title screen** (0.132.0, #198 to #200; the redesign chat's design, Paweł's calls in the decisions log). The
+  build's calls, for Paweł's review: DotGothic16 drawn at 16 px with its dots set 0.375 px right (they sit off the
+  pixel grid at 16 px; there it renders crispest) and thresholded, one grid pixel a font pixel, rather than the
+  canvas's smoothed 32 px (the stills' text is the browser's); the text placed where the stills' ink is (the spec's
+  tops are its CSS boxes: the ink starts 1 px under), HALSKY LABS' right edge holding its last letter's 2 px spacing;
+  the press sound's tail faded out from 2.2 s (the script cut it at 4 s mid-ring, at -31 dBFS); the title's own two
+  cues decoded first, so the theme starts within the first second; until `press_start` has decoded a press clicks;
+  a pad's buttons polled on the title; the theme on the PC's clean output, not through Age of Judgment's console
+  chain (the title is the real game's). Rejected: drawing the title as HTML over the picture (off the grid); a theme
+  through the console chain.
 
 - **Pointers stay long enough to read** (0.131.0, #197, Paweł: 6 s was too fast). 5 s plus 0.12 s a character (about
   8 characters a second, plus the moment it takes to notice one), so the shortest stays 9.3 s and the longest 13.5 s.
