@@ -3,6 +3,27 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.121.0 (2026-11-29)
+
+Paweł on 0.120.0: the cells fill in too fast, and bashing the keyboard fills several at once, not one by one; no sound
+in Excel at all (the Excel Clicker chat's sounds were excellent); the big number should show only tonight's Q4
+earnings (#187).
+
+- **One cell at a time.** Every key started a cell at once, so keys landing in one frame typed together (the reference
+  page did the same). Now a key while a cell types lines up the next one (`Q4_TYPE_AHEAD`), and keys beyond that are
+  just typing (a key's tick). The digits come `Q4_DIGIT_SEC` 45 ms apart, not 30: a keyboard types at most about three
+  cells a second. The caret waits on a lined-up cell.
+- **The Excel Clicker sounds.** 0.120.0's cues played, but as files baked after the page's sounds, 12 to 16 dB under
+  the page's level. Now `ui/q4sound.ts` makes them the way the reference page did (`q4rBlip`, `q4rSynMail`,
+  `q4rSynCrunch`, `q4rSounds`), generated in the game at the page's level (`Q4_SFX_GAIN` undoes the master's 0.35);
+  the mail chime and the bin's crunch at the page's `Q4_MAIL_VOL` and `Q4_BIN_VOL`. A file in `src/assets/sfx/own/`
+  named after a cue still replaces it. The baked `q4_*` files and `tools/sfx/q4_sfx.py` are gone.
+- **The big number is tonight's Q4 earnings**, counting in as each payment lands (the open question in the Q4 handoff,
+  decided). The wallet stays in the tray; the Buy buttons still fill by it.
+- Balance unchanged (the seeded sims are byte for byte the same: the bot clicks once a second, under the cap). The
+  stills that type faster than the cap or show the wallet after a hire (02, 03, 06 to 09, 11, 17, 18) differ from the
+  package on purpose; the rest match pixel for pixel.
+
 ## 0.120.0 (2026-11-29)
 
 Q4, the Excel clicker, redesigned (approved by Paweł on 2026-11-29; the spec and the Issues are

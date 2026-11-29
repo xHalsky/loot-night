@@ -1,16 +1,21 @@
-# A promotion in the build, with its sound (#185): the reference's promotion clip (a Sum crosses $75, HR's mail opens,
-# a click closes it, Save, two keys) played through the game's rules and drawn by the game, 30 fps, x3; the sound is
-# every cue Q4 played at its time (the game's own files and MIX, a cell's pitch as its rate), over Excel's music.
-# Writes test/shots/q4/promotion_build.mp4. Run after npm run build: python3 test/q4video.py
-import asyncio, base64, os, re, subprocess, shutil
+# Q4 videos with sound (#185, #187), drawn by the game and its sounds rendered by the game (ui/q4sound.ts, offline, at
+# the game's level), over Excel's music as the game plays it:
+#   promotion   the reference's promotion clip: a Sum crosses $75, HR's mail opens, a click closes it, Save, two keys
+#   bashing     six keys at once, then keys faster than a cell types, then Space through a report and its Save: one
+#               cell at a time, the notes climbing
+# Writes test/shots/q4/NAME_build.mp4 (x3). Run after npm run build: python3 test/q4video.py [promotion|bashing]
+import asyncio, base64, os, re, subprocess, shutil, sys
 import numpy as np
 from playwright.async_api import async_playwright
 from scipy.io import wavfile
 CLIPS = open('test/q4stills.py').read().split("CLIPS = r'''")[1].split("'''")[0]
-OUT = 'test/shots/q4'; FR = '/tmp/q4video_frames'; SR = 44100
-END, HOLD = 9.6, 1.0
-JS = '''([T, first]) => {''' + CLIPS + '''
-  const L = window.__lootnight, h = L.q4(), c = clip('promo'), sc = c.sc || {}, I = sc.init || {};
+OUT = 'test/shots/q4'; SR = 44100
+BASH = r'''{ ev: () => { const E = [{ t: 0.5, key: 'asdfgh' }]; for (let k = 0; k < 20; k++) E.push({ t: 1.2 + k * 0.15, key: 'j' }); for (let t = 4.5; t < 14; t += 0.25) E.push({ t: +t.toFixed(2), key: ' ' }); return E; },
+  sc: { init: { wallet: 0, life: 0 }, tin: 0, gold: [] }, from: 0 }'''
+VIDEOS = {'promotion': ("clip('promo')", 9.6), 'bashing': (BASH, 14.5)}
+def js(expr):
+    return '''([T, first]) => {''' + CLIPS + '''
+  const L = window.__lootnight, h = L.q4(), c = ''' + expr + ''', sc = c.sc || {}, I = sc.init || {};
   if (first) { L.S.g.night.clock = 20 * 60 + 6; h.scene({ ...I, tin: sc.tin ?? 0, gold: sc.gold || [], firstSum: sc.firstSum, noPromo: sc.noPromo }); }
   h.play(c.ev().map((e) => ({ ...e })), T);
   return h.draw(T, ptrAt(c.ev(), T));
@@ -21,37 +26,40 @@ def mix_of():
 def dec(p):
     out = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
     return np.frombuffer(out, dtype=np.float32).astype(float)
+async def video(pg, name, expr, end, hold=1.0):
+    fr = f'/tmp/q4video_{name}'; shutil.rmtree(fr, ignore_errors=True); os.makedirs(fr)
+    n = int(end * 30) + 1
+    for k in range(n):
+        d = await pg.evaluate(js(expr), [k / 30, k == 0])
+        open(f'{fr}/{k:04d}.png', 'wb').write(base64.b64decode(d.split(',')[1]))
+    for k in range(n, n + int(hold * 30)): shutil.copy(f'{fr}/{n - 1:04d}.png', f'{fr}/{k:04d}.png')
+    total = end + hold
+    q4 = np.array(await pg.evaluate("([d]) => window.__lootnight.q4().sound(0, d)", [total]))
+    heard = await pg.evaluate("() => window.__lootnight.q4().heard()")
+    music = dec('src/assets/sfx/mus_excel.mp3')[int(0.25 * SR):][:len(q4)] * mix_of()['mus_excel'] * 0.35   # the music as the game plays it (MASTER_GAIN)
+    mixd = q4 + np.pad(music, (0, len(q4) - len(music)))
+    wavfile.write(f'/tmp/q4video_{name}.wav', SR, (np.clip(mixd, -1, 1) * 32767).astype(np.int16))
+    dst = f'{OUT}/{name}_build.mp4'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', f'{fr}/%04d.png', '-i', f'/tmp/q4video_{name}.wav', '-vf', 'scale=iw*3:ih*3:flags=neighbor',
+                    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', dst], check=True)
+    print(f'{name}: {len(heard)} cues, peak {20 * np.log10(np.max(np.abs(mixd)) + 1e-9):.1f} dBFS, music alone {20 * np.log10(np.sqrt(np.mean(music ** 2)) + 1e-9):.1f} dB RMS; wrote {dst}')
+    return heard
 async def main():
-    shutil.rmtree(FR, ignore_errors=True); os.makedirs(FR); os.makedirs(OUT, exist_ok=True)
+    want = sys.argv[1:] or list(VIDEOS)
+    os.makedirs(OUT, exist_ok=True)
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         pg = await b.new_page(viewport={'width': 1280, 'height': 720})
+        errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
         GO = "([a,arg])=>{const e=document.createElement('button'); e.dataset.act=a; if(arg!=null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
-        await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(600)
-        await pg.evaluate(GO, ['newGame', None]); await pg.wait_for_timeout(300); await pg.evaluate(GO, ['howtoClose', None])
-        await pg.evaluate("() => { window.__lootnight.S.g.paused = true; }"); await pg.wait_for_timeout(1500)
-        n = int(END * 30) + 1
-        for k in range(n):
-            d = await pg.evaluate(JS, [k / 30, k == 0])
-            open(f'{FR}/{k:04d}.png', 'wb').write(base64.b64decode(d.split(',')[1]))
-        for k in range(n, n + int(HOLD * 30)): shutil.copy(f'{FR}/{n - 1:04d}.png', f'{FR}/{k:04d}.png')
-        heard = await pg.evaluate("() => window.__lootnight.q4().heard()")
+        for name in want:
+            await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(600)
+            await pg.evaluate(GO, ['newGame', None]); await pg.wait_for_timeout(300); await pg.evaluate(GO, ['howtoClose', None])
+            await pg.evaluate("() => { window.__lootnight.S.g.paused = true; }"); await pg.wait_for_timeout(1500)
+            expr, end = VIDEOS[name]
+            heard = await video(pg, name, expr, end)
+            if name == 'promotion': print('  the mail and the bin at', [(round(a, 2), c) for a, c, r, v in heard if c in ('q4_mail', 'q4_bin')])
+            if name == 'bashing': print('  cells start at', [round(a, 2) for a, c, r, v in heard if c == 'q4_cell'][:12])
+        print('errors', errs)
         await b.close()
-    # the sound: every cue at its time, over Excel's music
-    M = mix_of(); total = END + HOLD + 0.5
-    out = np.zeros(int(total * SR))
-    mus = dec('src/assets/sfx/mus_excel.mp3')[int(0.25 * SR):]
-    out += mus[:len(out)] * M['mus_excel']
-    for at, cue, rate, vol in heard:
-        x = dec(f'src/assets/sfx/{cue}.mp3')
-        if rate != 1: x = np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)
-        i = int(max(0, at) * SR); x = x[:len(out) - i]
-        out[i:i + len(x)] += x * M.get(cue, 0.5) * vol
-    out = out / max(1e-9, np.max(np.abs(out))) * 0.89
-    wavfile.write('/tmp/q4video.wav', SR, (out * 32767).astype(np.int16))
-    dst = f'{OUT}/promotion_build.mp4'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', f'{FR}/%04d.png', '-i', '/tmp/q4video.wav', '-vf', 'scale=iw*3:ih*3:flags=neighbor',
-                    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', dst], check=True)
-    print('cues', len(heard), [(round(a, 2), c) for a, c, r, v in heard if c in ('q4_mail', 'q4_bin', 'q4_stamp_checked', 'q4_stamp_tidy')])
-    print('wrote', dst)
 asyncio.run(main())

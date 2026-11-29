@@ -1,7 +1,7 @@
 import { T } from '../config/tuning';
 import { S, N, newQ4Save, type Q4Night, type Q4Save, type Q4Cell, type Q4Sum, type Q4StampName, type Q4Fx } from '../core/state';
 import { Q4_TITLES, MACROS, Q4_LADDER, Q4_MON, q4Y, q4CellBox, q4TotBox, q4RevBox, q4BuyBox, Q4_MAIL_BOX, q4Addr, q4Val, type MacroId } from '../data/q4';
-import { sfx } from '../ui/audio';
+import { q4Sound } from '../ui/q4sound';
 import { toastAs, fmtClock } from '../core/fx';
 import { dayName } from './week';
 const toast = toastAs('EXCEL');
@@ -18,7 +18,7 @@ const PENTA = [0, 2, 4, 7, 9];
 export const q4Heard: [number, string, number, number][] = [];
 
 export function newQ4Night(): Q4Night {
-  return { t: 0, tonight: 0, charge: 1, hustle: 0, tin: -99, lastAct: -99, asked: false, lastIn: null, prev: null, clearT: -99, saveT: -99,
+  return { t: 0, tonight: 0, charge: 1, hustle: 0, tin: -99, typeEnd: -99, lastAct: -99, asked: false, lastIn: null, prev: null, clearT: -99, saveT: -99,
     pay: [], log: [], status: [], keys: [], press: [], fx: [], fxSeed: 7, gold: null, goldNext: Infinity,
     crunchFrom: -99, crunchUntil: -99, x2From: -99, x2Until: -99, sortT: -99, fillReady: -99, fillT: -99, pivotT: [], unlockT: -99,
     buyT: -99, buyK: -1, focus: false, focusK: 0, internNext: Infinity, internLast: -99, internCell: -1, autoAt: Infinity, pivotNext: Infinity,
@@ -96,6 +96,14 @@ export function q4GoldPick(): Q4Act | null {
 /** The first Intern is saved up for from Q4's own pay (the approved first open: his Buy fills as you earn; Space
  *  hires him once it is gold), so the wallet's starting dollars stay for the Shop's Flowers (#186). */
 export const q4InternSaved = () => Math.min(shownWallet(), sv().life - (S.g.zl - shownWallet()));
+/** Tonight's Q4 earnings as the big number shows them: each payment counts in as its coin or bill lands (Paweł,
+ *  2026-11-29: the big number is tonight's Q4, not the wallet). */
+export function shownTonight(): number {
+  const n = nq(), T0 = n.t;
+  let pend = 0;
+  for (const [t, v] of n.pay) if (t > T0) pend += t - 0.3 < T0 ? v * ((t - T0) / 0.3) : v;
+  return n.tonight - pend;
+}
 /** The wallet as the money shows it: payments count in as their coin or bill lands (0.3 s). */
 export function shownWallet(): number {
   const n = nq(), T0 = n.t;
@@ -241,7 +249,14 @@ export function q4Do(e: Q4Act) {
   if (e.k) { n.keys.push([t, e.k]); if (n.keys.length > 4) n.keys.shift(); }
   const pressed = (id: string) => n.press.push([t, id]);
   switch (e.a) {
-    case 'type': if (!typeAt(t, 'you')) status(t, q4Ready() ? 'Report done. Save it: Ctrl+S.' : 'Month full. Sum it: Space.'); break;
+    case 'type': {   // one cell at a time: a key while one types lines up the next; keys beyond that are just typing
+      const ahead = q.cells.filter(c => c && c.by === 'you' && c.t > t + 1e-9).length;
+      if (t < n.typeEnd && ahead >= T.Q4_TYPE_AHEAD) { cue(t, 'q4_key'); break; }
+      const at = Math.max(t, n.typeEnd), i = q.cells.indexOf(null);
+      if (!typeAt(at, 'you')) { status(t, q4Ready() ? 'Report done. Save it: Ctrl+S.' : 'Month full. Sum it: Space.'); break; }
+      n.typeEnd = at + q4TypeSec(q.cells[i]!.v);
+      break;
+    }
     case 'sum': doSum(t, e.c, 'you', e.stamp); break;
     case 'save': doSave(t, 'you'); break;
     case 'buy': doBuy(t, e.id || 'intern'); break;
@@ -317,6 +332,8 @@ export function q4Key(k: string, ctl: boolean, alt: boolean): boolean {
   q4Do(ev);
   return true;
 }
+/** How long a cell types: its digits one by one, then a beat with the caret (the page's edit mode). */
+export const q4TypeSec = (v: number) => T.Q4_DIGIT_SEC * (Math.round(v).toLocaleString('en-US').length + 2);
 export const money = (v: number) => '$' + (v >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
 
 /** The switch to Excel just finished: Hustle is what the RPG charged; the first golden cell in 9 to 13 s; a mail
@@ -366,7 +383,7 @@ export function updateQ4(dt: number) {
   // the sounds that are due: Excel's own, heard only with Excel in front
   if (n.cues.length) {
     const due = n.cues.filter(c => c[0] <= t); n.cues = n.cues.filter(c => c[0] > t);
-    if (up) for (const [at, name, rate, vol] of due) if (t - at < 0.25) { sfx.q4(name, rate, vol); q4Heard.push([at, name, rate, vol]); if (q4Heard.length > 400) q4Heard.shift(); }
+    if (up) for (const [at, name, rate, vol] of due) if (t - at < 0.25) { q4Sound(name, rate, vol); q4Heard.push([at, name, rate, vol]); if (q4Heard.length > 400) q4Heard.shift(); }
   }
   // forget what has finished
   if (n.fx.length > 40 || (n.fx.length && Math.floor(t * 2) !== Math.floor((t - dt) * 2))) n.fx = n.fx.filter(f => t < f.t + (f.k === 'fly' ? (f.dur ?? 0) + (f.stag ?? 0) * f.n + 0.3 : (f.life ?? 0)) || (f.top && !!p));
@@ -383,7 +400,7 @@ export function q4Scene(o: { cells?: number[]; sums?: (Q4StampName | null)[]; wa
   (o.sums ?? []).forEach((st, c) => { if (st) { const total = [0, 1, 2, 3, 4].reduce((a, r) => a + (q.cells[c * 5 + r]?.v ?? 0), 0); q.sums[c] = { t: -49, total, st, land: -48, amt: 0, c }; } });
   q.firstSum = o.firstSum ?? !q.sums.some(Boolean);
   S.g.q4 = q; S.g.zl = o.wallet ?? 0;
-  const n = N().q4 = newQ4Night();
+  const n = N().q4 = newQ4Night(); n.tonight = o.wallet ?? 0;   // the reference's money: what came in tonight before the scene
   n.hustle = 1; n.tin = o.tin ?? 0; n.charge = 0;
   n.lastIn = o.lastIn ?? (o.cells ? -50 : null);
   if (own('intern')) n.internNext = o.internNext ?? 0.4;

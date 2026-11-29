@@ -49,6 +49,8 @@ const loopAt: Record<string, [number, number]> = {};
 const lastPick: Record<string, number> = {};
 let loaded = 0;
 let failed = 0;
+/** A cue that has a file of yours in own/ (it replaces the generated one: Q4's, ui/q4sound.ts). */
+export const hasOwn = (cue: string) => !!BANK[cue]?.own;
 /** For the debug board and tests. */
 export const soundCues = () => Object.keys(BANK).sort();
 export const soundStatus = () => ({ cues: Object.keys(BANK).length, files: Object.values(BANK).reduce((a, b) => a + b.urls.length, 0), loaded, failed });
@@ -89,7 +91,7 @@ export function initAudio() {
   if (ctx) { if (ctx.state === 'suspended') void ctx.resume(); return; }
   try {
     ctx = new AudioContext();
-    master = ctx.createGain(); master.gain.value = 0.35; master.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = T.MASTER_GAIN; master.connect(ctx.destination);
     hsIn = ctx.createGain(); hsIn.gain.value = 1;
     hsFilter = ctx.createBiquadFilter(); hsFilter.type = 'lowpass'; hsFilter.frequency.value = 20000;
     hsIn.connect(hsFilter); hsFilter.connect(master);
@@ -175,6 +177,13 @@ function start(cue: string, o: PlayOpts = {}): { src: AudioBufferSourceNode; g: 
   return { src, g };
 }
 
+/** Q4's output (ui/q4sound.ts): the PC's sound, at the reference page's level (Q4_SFX_GAIN undoes the master). */
+let q4Bus: GainNode | null = null;
+export function q4Out(): { ctx: AudioContext; dest: AudioNode } | null {
+  if (!ctx || !gameBus) return null;
+  if (!q4Bus) { q4Bus = ctx.createGain(); q4Bus.gain.value = T.Q4_SFX_GAIN; q4Bus.connect(gameBus); }
+  return { ctx, dest: q4Bus };
+}
 /** Plays a sample cue. Returns false when it is not loaded (yet), so callers can fall back to a tone. */
 export function play(cue: string, o: PlayOpts = {}): boolean { return !!start(cue, o); }
 
@@ -429,9 +438,6 @@ export const sfx = {
   key() { play('key', { jitter: 0.06 }) || tone(1200 + Math.random() * 200, 0.03, 'square', 0.05); },
   click() { tone(700, 0.03, 'square', 0.08); },
   nope() { tone(330, 0.05, 'square', 0.05); tone(220, 0.07, 'square', 0.05, 0.06); },   // a click the night's hold refused (#173)
-  // Q4 (#185): Excel's own cues, baked by tools/sfx/q4_sfx.py (stand-ins, replaceable in own/); a cell's note is its
-  // pitch (rate), the Intern's quieter (vol)
-  q4(cue: string, rate = 1, vol = 1) { play(cue, { rate, vol }); },
   hiss(_loud: boolean) { play('can') || noise(0.35, 0.12, 2500, 0, 'game', 'highpass'); },
   canOpen() { play('can') || noise(0.45, 0.16, 3000, 0.05, 'game', 'highpass'); },
   fridge() { play('fridge') || tone(180, 0.3, 'sawtooth', 0.06, 0, 120); },

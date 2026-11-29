@@ -4,7 +4,7 @@
 import { S, N } from '../core/state';
 import { T } from '../config/tuning';
 import { Q4_TITLES, MACROS } from '../data/q4';
-import { own, macroCost, q4Full, q4Ready, q4SaveGold, q4GoldNow, q4PromoOn, q4FillOk, q4GoldPick, shownWallet, q4InternSaved, q4Mult, q4Hustle, q4Rate, q4Shown, q4Do, type Q4Act } from '../systems/q4';
+import { own, macroCost, q4Full, q4Ready, q4SaveGold, q4GoldNow, q4PromoOn, q4FillOk, q4GoldPick, shownWallet, shownTonight, q4InternSaved, q4Mult, q4Hustle, q4Rate, q4Shown, q4Do, type Q4Act } from '../systems/q4';
 import { PK } from 'virtual:pagekit';
 
 let hover: { x: number; y: number } | null = null;
@@ -14,10 +14,10 @@ export function q4View() {
   const g = S.g, q = g.q4, n = N().q4, t = n.t, promo = n.promo, full = q4Full(true);
   return {
     T: t, hover,
-    C: { cell: T.Q4_CELL, sum: T.Q4_SUM, save: T.Q4_SAVE, fillCd: T.Q4_FILL_REST_SEC, goldLife: T.Q4_GOLD_LIFE_SEC, roll: T.Q4_ROLL_SEC, digit: T.Q4_DIGIT_SEC, flap: T.Q4_SORT_FLAP_SEC },
+    C: { cell: T.Q4_CELL, sum: T.Q4_SUM, save: T.Q4_SAVE, fillCd: T.Q4_FILL_REST_SEC, goldLife: T.Q4_GOLD_LIFE_SEC, roll: T.Q4_ROLL_SEC, digit: T.Q4_DIGIT_SEC },
     at: T.Q4_TITLE_AT, toyAt: T.Q4_TOY_AT, titles: Q4_TITLES,
     sheet: q.sheet, cells: q.cells, sums: q.sums, saves: q.saves, prev: n.prev, clearT: n.clearT, saveT: n.saveT,
-    life: q.life, title: q.title, tShown: q4Shown(), wallet: g.zl, shownWallet: shownWallet(), pay: n.pay,
+    life: q.life, title: q.title, tShown: q4Shown(), wallet: g.zl, shownWallet: shownWallet(), shownTonight: shownTonight(), pay: n.pay,
     mult: q4Mult(t), hustleX: q4Hustle(), cellNow: T.Q4_CELL * (1 + T.Q4_VLOOKUP * own('vlookup')) * q4Mult(t) * q4Hustle(), rate: q4Rate(t),
     full, ready: q4Ready(), saveGold: q4SaveGold(), goldNow: q4GoldNow(), promoOn: q4PromoOn(), fillOk: q4FillOk(),
     gold: (q4GoldPick() || {}).a ?? null,

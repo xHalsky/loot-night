@@ -2,7 +2,7 @@
 # open to Junior Analyst with only the keyboard (Space presses whatever is gold, else it types; Alt+M, Down, Enter hire
 # more Interns), and again with only the mouse (a click on the report does the next step; a golden cell and a gold Buy
 # are clicked); HR's mail opens and a key or a click closes it. Then every click on the screen answers (the ledger or
-# the status bar), no auto-repeat, the taskbar's "Excel · Sheet full", and Excel's caption buttons are live again.
+# the status bar, or the cell still typing), no auto-repeat, bashing types one cell at a time, the taskbar's "Excel · Sheet full", and Excel's caption buttons are live again.
 # Screenshots: test/shots/q4_*.png (the whole frame). Run after npm run build: python3 test/q4.py [keys|mouse]
 import asyncio, os, sys
 from playwright.async_api import async_playwright
@@ -60,6 +60,11 @@ async def main():
             n0 = await ev("q.cells.filter(Boolean).length + q.saves * 15")
             await pg.keyboard.down('j'); await pg.wait_for_timeout(700); await pg.keyboard.up('j')
             check(await ev("q.cells.filter(Boolean).length + q.saves * 15") - n0 <= 1, 'holding a key types once')
+            # bashing: six keys at once type one cell and line up one more, never several at once
+            await pg.wait_for_timeout(1500); c0 = await ev("q.cells.filter(Boolean).length + q.saves * 15")
+            await pg.evaluate("() => { for (const k of 'asdfgh') window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); }")
+            starts = await ev("q.cells.filter(c => c && c.by === 'you' && c.t > n.q4.t - 0.1).map(c => +c.t.toFixed(3))")
+            check(len(starts) <= 2 and (len(starts) < 2 or starts[1] - starts[0] > 0.2), f'six keys at once: one cell types, one more waits its turn ({starts})')
             # Ctrl+D now fills (or rests); Ctrl+S never opens the browser's dialog
             check(await ev("v.tShown >= 1"), 'Fill Down: Ctrl+D is unlocked')
         if 'mouse' in which:
@@ -90,7 +95,7 @@ async def main():
                     if await ev("v.promoOn"): await pg.keyboard.press('Enter'); await pg.wait_for_timeout(50)
                     t = await ev("n.q4.t")
                     await pg.mouse.click(*await at(x, y))
-                    ans = await ev(f"(n.q4.log.length && n.q4.log.at(-1).t >= {t} - 1e-9) || (n.q4.status.length && n.q4.status.at(-1)[0] >= {t} - 1e-9) || v.promoOn || n.q4.focus")
+                    ans = await ev(f"(n.q4.log.length && n.q4.log.at(-1).t >= {t} - 1e-9) || (n.q4.status.length && n.q4.status.at(-1)[0] >= {t} - 1e-9) || v.promoOn || (n.q4.promo && n.q4.promo.end >= {t} - 1e-9) || n.q4.focus || n.q4.typeEnd > {t}")   # a click while a cell types: the typing goes on (and a key's tick)
                     if not ans: silent.append((x, y))
             check(not silent, f'every click on Excel answers, in the ledger or the status bar ({len(silent)} silent: {silent[:8]})')
             await shot('clicks')

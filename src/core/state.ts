@@ -161,6 +161,7 @@ export interface Q4Night {
   lastAct: number;                 // the night's clock (threat) of your last Q4 action: looking busy
   asked: boolean;                  // she is in and you sat idle: "What are you working on?"
   lastIn: number | null;           // your last Q4 action tonight (none yet: "Type anything.")
+  typeEnd: number;                 // when the cell you typed last finishes typing (one at a time)
   prev: { cells: (Q4Cell | null)[]; sums: (Q4Sum | null)[]; sheet: number } | null;   // the sheet just saved, as it clears
   clearT: number; saveT: number;
   pay: [number, number][];         // payments counting into the money as their coin or bill lands: [lands at, $]

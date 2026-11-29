@@ -267,10 +267,10 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
   // ---- the formula bar: the cell being typed (Excel's edit mode), or the sum
   rectI(0, 39, W, 1, P.u5);
   w98Sunken(2, 41, 40, 11); w98Sunken(56, 41, W - 58, 11); text('=', 46, 44, 'tiny', P.u5);
-  const editing = cells.map((c, i) => c && T >= c.t && T - c.t < 0.03 * fmt(c.v).length + 0.06 ? i : -1).filter((i) => i >= 0).pop();
+  const dg = C.digit ?? 0.03, editing = cells.map((c, i) => c && T >= c.t && T - c.t < dg * (fmt(c.v).length + 2) ? i : -1).filter((i) => i >= 0).pop();
   const summing = sums.find((s) => s && T >= s.t && T < s.land + 0.3);
-  const nextI = cells.indexOf(null);
-  if (editing != null) { const c = cells[editing]; text(q4rAddr(editing), 6, 44, 'tiny', P.u1); text(fmt(c.v).slice(0, Math.floor((T - c.t) / 0.03) + 1), 60, 44, 'tiny', P.u1); }
+  const nextI = cells.findIndex((c) => !c || T < c.t);   // a cell typed ahead waits its turn: the caret stays on it
+  if (editing != null) { const c = cells[editing]; text(q4rAddr(editing), 6, 44, 'tiny', P.u1); text(fmt(c.v).slice(0, Math.floor((T - c.t) / dg) + 1), 60, 44, 'tiny', P.u1); }
   else if (summing) { const L = 'BCD'[summing.c]; text(L + '7', 6, 44, 'tiny', P.u1); text('=SUM(' + L + '2:' + L + '6)', 60, 44, 'tiny', P.u1); }
   else if (nextI >= 0 && !showPrev) text(q4rAddr(nextI), 6, 44, 'tiny', P.u1);
   // ---- the sheet: column letters, row numbers; gridlines off, the tables carry borders
@@ -294,7 +294,7 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
   // the cells: digits appear one by one, left-aligned with a caret (Excel's edit mode), then snap right; a paid cell flashes moss
   cells.forEach((c, i) => {
     if (!c || T < c.t) return;
-    const s = fmt(c.v), n = Math.floor((T - c.t) / 0.03) + 1, [x, y, w] = q4rCell(i), ink = c.by === 'you' ? P.u1 : P.u4;
+    const s = fmt(c.v), n = Math.floor((T - c.t) / dg) + 1, [x, y, w] = q4rCell(i), ink = c.by === 'you' ? P.u1 : P.u4;
     if (T - c.t < 0.1) rectI(x, y, w - 1, 11, P.pale); else if (T - c.t < 0.25) rectI(x, y, w - 1, 11, P.g6);
     if (flipping) { rectI(x + 2, y + 1, w - 5, 9, P.u1); rectI(x + 2, y + 5, w - 5, 1, P.u4); const r2 = String(Math.floor(hash(i, Math.floor(tc * 24), 12) * 9000 + 1000)); text(r2, x + w - 5, y + 3, 'tiny', P.moon, { align: 'r' }); return; }
     if (n < s.length + 2) { const part = s.slice(0, n); text(part, x + 3, y + 4, 'tiny', ink); rectI(x + 4 + measure(part, 'tiny'), y + 2, 1, 8, P.u1); }
@@ -349,7 +349,7 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
     let cx = x + w - 4;   // the multipliers, right to left, each in its own chip
     for (const [on, lab, col] of [[true, 'Hustle x' + S.hustleX.toFixed(1), P.copper], [x2, 'Sort x2 ' + Math.ceil(S.x2Until - T) + 's', P.gold], [crunch, 'Crunch x5 ' + Math.ceil(S.crunchUntil - T) + 's', P.gold]]) {
       if (!on) continue; const cw = measure(lab, 'tiny') + 6; cx -= cw; rectI(cx, y + 2, cw, 8, col); text(lab, cx + 3, y + 4, 'tiny', P.u1); cx -= 3; }
-    const bump = S.pay.some(([t]) => T - t >= 0 && T - t < 0.06) ? 1 : 0, money = q4rMoney(Math.max(0, S.shownWallet));
+    const bump = S.pay.some(([t]) => T - t >= 0 && T - t < 0.06) ? 1 : 0, money = q4rMoney(Math.max(0, S.shownTonight ?? S.shownWallet));   // tonight's Q4 earnings (Paweł, 2026-11-29)
     q4rBigText(money, x + 6, y + 17 - bump, P.g3, P.g4);
     const rx = x + 166;
     text(S.intern ? 'Macros pay' : 'A cell pays', rx, y + 16, 'tiny', P.u4);

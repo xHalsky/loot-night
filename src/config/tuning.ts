@@ -546,7 +546,8 @@ export const T = {
   Q4_GOLD_GAP_SEC: [15, 25],      // then one every 15 to 25 s...
   Q4_GOLD_HER: 3,                 // ...three times as often while she is in the room
   Q4_GOLD_ODDS: [0.6, 0.3, 0.1],  // Bonus, Crunch time, Copy-paste
-  Q4_DIGIT_SEC: 0.03,             // a typed cell's digits appear this far apart (Excel's edit mode)
+  Q4_DIGIT_SEC: 0.045,            // a typed cell's digits appear this far apart (Excel's edit mode; the reference's 0.03 read too fast)
+  Q4_TYPE_AHEAD: 1,               // cells you may type ahead of the one still typing (one at a time: keys beyond wait as busy typing)
   Q4_ROLL_SEC: 0.4,               // a Total counts up this long, then its stamp's freeze
   Q4_FULL_SEC: 0.2,               // a full month's Total turns gold this long after its last cell
   Q4_SAVE_GOLD_SEC: 0.35,         // Save turns gold this long after the last stamp lands
@@ -572,6 +573,9 @@ export const T = {
   HUSTLE_RECHARGE_SEC: 30,        // ...and it charges back up while the RPG is on screen
   Q4_NOISE: 0.5,                  // Noise each of your Q4 actions makes (the Silent keys halve it)
   Q4_BUSY_SEC: 2, Q4_IDLE_SEC: 3, Q4_BUSY_MULT: 1.5,   // looking busy while she is in: acted in the last 2 s, her visit runs x1.5; idle 3 s, it waits
+  MASTER_GAIN: 0.35,              // everything's output level (ui/audio.ts)
+  Q4_SFX_GAIN: 1 / 0.35,          // Q4's sounds (ui/q4sound.ts) at the reference page's level: this undoes MASTER_GAIN
+  Q4_MAIL_VOL: 0.32, Q4_BIN_VOL: 0.09,   // HR's mail chime, and the bin's crunch about 8 dB (RMS) under it (the page's)
 
   // --- The Shop app (step 4.6, #55; prices from grid doc 7i, to be tuned in playtests) ---
   SHOP_ZL: { fuel: 29, chew: 29, keys: 249, fridge: 599, chair: 899, phone: 2999, flowers: 49, fluffy: 79, knee: 99, fury: 129, pjset: 149, cathoodie: 199, mirror: 199, vacuum: 899, speaker: 199, tv: 149, seal: 39, tea: 25 } as Record<string, number>,

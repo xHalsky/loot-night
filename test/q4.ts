@@ -9,7 +9,7 @@ const store: Record<string, string> = {};
 import { T } from '../src/config/tuning';
 import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
-import { q4Do, q4Key, q4GoldPick, q4Full, q4Ready, q4SaveGold, q4PromoOn, q4Shown, q4Hustle, q4Look, q4RollStamp, q4Enter, q4Migrate, q4SheetFull, own, macroCost, updateQ4, q4Scene } from '../src/systems/q4';
+import { q4TypeSec, q4Do, q4Key, q4GoldPick, q4Full, q4Ready, q4SaveGold, q4PromoOn, q4Shown, q4Hustle, q4Look, q4RollStamp, q4Enter, q4Migrate, q4SheetFull, own, macroCost, updateQ4, q4Scene } from '../src/systems/q4';
 import { save, load } from '../src/systems/save';
 
 let fails = 0;
@@ -20,14 +20,19 @@ const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
 
 // --- the first open, the loop and what it pays (Hustle x3 at the tab-in, falling to x1 over 15 s)
 {
-  const n = night(); q4Enter();
+  const n = night(); q4Enter(); n.q4.plan = []; n.q4.goldNext = Infinity;   // no golden cells here
   ok(S.g.zl === T.START_ZL && S.g.q4.cells.every(c => c === null) && q4Shown() === 0, `a new save: an empty report, $${S.g.zl} in the wallet`);
   ok(near(q4Hustle(), 3), `Hustle x${q4Hustle()} at the tab-in`);
   const z0 = S.g.zl; q4Key('j', false, false);
   ok(near(S.g.zl - z0, T.Q4_CELL * 3) && S.g.q4.cells[0]?.by === 'you', `any key types B2 and pays $${(S.g.zl - z0).toFixed(2)} (a cell x3)`);
+  // bashing: six keys at once type one cell and line up the next; the rest are just typing (one cell at a time)
+  for (let k = 0; k < 6; k++) q4Key('k', false, false);
+  const mine = S.g.q4.cells.filter(Boolean) as { t: number }[];
+  ok(mine.length === 2 && near(mine[1].t, mine[0].t + q4TypeSec((S.g.q4.cells[0] as { v: number }).v)),
+    `six keys while B2 types: one more cell, lined up to start when B2 has typed (${mine.map(c => c.t.toFixed(3)).join(', ')}); the rest just typing`);
   run(7.5);
   ok(near(q4Hustle(), 2), `Hustle x${q4Hustle().toFixed(2)} 7.5 s later`);
-  for (let k = 0; k < 4; k++) q4Key('k', false, false);
+  for (let k = 0; k < 3; k++) { q4Key('k', false, false); if (k < 2) run(0.4); }
   ok(q4Full() === 0 && q4Full(true) < 0, 'Oct is full; its Total turns gold only 0.2 s after its last cell');
   run(0.25);
   ok(q4GoldPick()?.a === 'sum', 'then Space presses its Total');
@@ -35,14 +40,14 @@ const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
   const s0 = S.g.q4.sums[0]!;
   ok(s0.st === 'CHECKED' && near(S.g.zl - z1, T.Q4_SUM * 2 * q4Hustle()), `the first Sum of a sheet is CHECKED: x2, $${(S.g.zl - z1).toFixed(2)}`);
   ok(n.q4.lastIn !== null && n.noise > 0, `each action makes Noise (${n.noise.toFixed(1)} after 6)`);
-  for (let k = 0; k < 10; k++) q4Key('l', false, false);
+  for (let k = 0; k < 10; k++) { q4Key('l', false, false); run(0.4); }
   run(0.25); q4Key(' ', false, false); run(0.25); q4Key(' ', false, false);
   ok(q4Ready() && !q4SaveGold(), 'all three summed; Save waits for the last stamp to land');
   run(0.9);
   ok(q4SaveGold() && q4GoldPick()?.a === 'save', 'then Save is gold (Space)');
   const z2 = S.g.zl, ver = S.g.q4.saves; q4Key('s', true, false);
   ok(S.g.zl > z2 && S.g.q4.saves === ver + 1 && S.g.q4.cells.every(c => c === null) && S.g.q4.sheet === 1, `Ctrl+S saves: +$${(S.g.zl - z2).toFixed(2)}, FINAL_v${4 + ver}, the report clears`);
-  q4Key('j', false, false); run(0.3); for (let k = 0; k < 4; k++) q4Key('j', false, false); run(0.25); q4Key(' ', false, false);
+  for (let k = 0; k < 5; k++) { q4Key('j', false, false); run(0.4); } q4Key(' ', false, false);
   ok(S.g.q4.sums[0]?.st === 'CHECKED', 'the next sheet\'s first Sum is CHECKED again');
   // keys that are the build's, and not yet
   ok(!q4Key('Tab', false, false) && !q4Key('g', false, false) && !q4Key('F3', false, false) && !q4Key('c', true, false), 'Tab, G, the F-keys and Ctrl+C are not Q4\'s');
@@ -86,7 +91,7 @@ const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
 {
   night();
   q4Scene({ title: 2, wallet: 100, life: 700, tin: -100 });
-  for (let k = 0; k < 9; k++) q4Do({ a: 'type' });
+  for (let k = 0; k < 9; k++) { q4Do({ a: 'type' }); run(0.35); }
   ok(near(S.g.q4.sortCharge, 0.9), `Sort charges 10% a cell (${S.g.q4.sortCharge.toFixed(1)})`);
   q4Do({ a: 'type' }); run(0.25);
   const z = S.g.zl; q4Do({ a: 'sort' });

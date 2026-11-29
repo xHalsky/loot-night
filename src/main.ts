@@ -34,6 +34,7 @@ import { monUiLiveHtml } from './ui/town';
 import { altTab } from './systems/excel';
 import { q4Key, q4PromoOn, q4Scene, q4Do, updateQ4, q4Heard, type Q4Act } from './systems/q4';
 import { q4Click, q4Hover, q4CursorKind, q4View } from './render/q4View';
+import { q4RenderCues } from './ui/q4sound';
 import { talkPick, openPhone, momReply, bossPick, closeGame, spawnInterrupt, answerSlide, answerSpeaker, phoneAction, setPhoneHold, textReply, togglePhoneDown, declineCall } from './systems/interrupts';
 import { openMonster, cancelMonster } from './systems/monster';
 import { monsterView, monsterTilt, monsterDown, monsterMove, monsterUp, monsterGrabbing, EB_SCENE } from './ui/monsterScene';
@@ -90,12 +91,17 @@ const q4Done = new Set<string>();
 function q4Hook() {
   return {
     scene: (o: Parameters<typeof q4Scene>[0]) => { const n = N(); n.monitor = 'excel'; n.switching = null; n.monitorOff = 0; q4Scene(o); q4Done.clear(); q4Heard.length = 0; },
-    play: (evs: (Q4Act & { t: number })[], to: number) => {   // each action once, at its time; then on to 'to'
+    play: (evs: (Q4Act & { t: number; key?: string })[], to: number) => {   // each action once, at its time; then on to 'to'
       const q = N().q4;
-      for (const e of [...evs].sort((a, b) => a.t - b.t)) { const key = e.t + ':' + e.a; if (e.t > to) break; if (q4Done.has(key)) continue; q4Done.add(key); if (e.t > q.t) updateQ4(e.t - q.t); q4Do({ ...e }); }
+      for (const e of [...evs].sort((a, b) => a.t - b.t)) {
+        const key = e.t + ':' + (e.a ?? e.key); if (e.t > to) break; if (q4Done.has(key)) continue; q4Done.add(key); if (e.t > q.t) updateQ4(e.t - q.t);
+        if (e.key) for (const k of e.key) q4Key(k, false, false); else q4Do({ ...e });   // keys: as pressed (several at once)
+      }
       if (to > q.t) updateQ4(to - q.t);
     },
     heard: () => q4Heard.slice(),
+    /** The cues heard, rendered offline at the game's level: a WAV's samples, 44.1 kHz mono (test/q4video.py). */
+    sound: async (from: number, dur: number) => Array.from(await q4RenderCues(q4Heard.slice(), from, dur)),
     draw: (tc: number, ptr?: unknown) => (PK.q4({ ...q4View(), ptr }, tc) as HTMLCanvasElement).toDataURL('image/png'),
     view: () => q4View(), click: (x: number, y: number) => q4Click(x, y), key: (k: string, c = false, a = false) => q4Key(k, c, a),
   };
