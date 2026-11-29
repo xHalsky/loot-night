@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.114.0 (2026-11-29)
+
+Paweł: after the town comes in on a new game, block everything but Let's go: clicking the portal first froze the party
+in a dungeon until Let's go and the cards; and show the player he has to click it (#173).
+
+- **The night holds until Let's go and the How-to cards** (`ui/hold.ts`): every action but Let's go and the cards'
+  Next and Close (and the debug ones) is refused while the boys' chat or a card is up, from the game, the desk, her
+  panel or the phone; so are a bag drag, the door and the plan. A refused click gives a soft "nope" (`sfx.nope`).
+- **Let's go asks for you:** it breathes while it waits; after a refused click (4 s, `LETSGO_NUDGE_SEC`) or once it has
+  waited 6 s (`LETSGO_HINT_SEC`) it blinks faster, "press to start the night" turns gold, the phone shakes on the
+  click, and the coach marks' gold ring marches round it with a callout ("Press Let's go on your phone to start the
+  night."). The coach layer takes a target rectangle and a mark with no close box for it.
+- `dbgDay` (F1, "play this night") now skips the chat as well as the cards. `test/small.py` had been playing a night
+  still held by the chat; it now fails only the away card's close box, as before this change.
+- `test/hold.py` (new). Sims unchanged (input and visuals only).
+
 ## 0.113.2 (2026-11-29)
 
 Paweł on 0.113.1: the tagline's font is too bold, hard to read; slimmer (#172).

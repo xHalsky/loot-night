@@ -427,6 +427,7 @@ export const sfx = {
   vibMsg() { if (!play('buzzmsg')) for (const w of [0, 0.22]) for (let i = 0; i < 3; i++) tone(162, 0.045, 'sawtooth', 0.09, w + i * 0.045); },
   key() { play('key', { jitter: 0.06 }) || tone(1200 + Math.random() * 200, 0.03, 'square', 0.05); },
   click() { tone(700, 0.03, 'square', 0.08); },
+  nope() { tone(330, 0.05, 'square', 0.05); tone(220, 0.07, 'square', 0.05, 0.06); },   // a click the night's hold refused (#173)
   // Q4 (#55): every action has its own sound
   q4Sum() { tone(1100, 0.025, 'square', 0.07); tone(1650, 0.04, 'triangle', 0.06, 0.03); noise(0.03, 0.05, 3500, 0.01); },
   q4Stamp() { tone(120, 0.12, 'sine', 0.35, 0, 60); noise(0.08, 0.2, 900); tone(1650, 0.06, 'triangle', 0.08, 0.06); },

@@ -1176,7 +1176,9 @@ const LIVE = {
     // while Age of Judgment launches on the PC (#127) there is no button at all (#142, Paweł: no loading pill); once
     // the town is in, the gold Let's go, and the player clicks it to start the night
     if (v.loading != null) { homeBar(); return; }
-    const gh = pill("Let's go", 203); tx('the night starts', 56, 223, P.s4, { align: 'c' });
+    // it breathes while it waits, faster and with a gold line when it asks for you (#173)
+    const hz = v.hint === 2 ? 2.5 : 0.8, lit = v.hint > 0 && Math.floor(t * hz * 2) % 2 === 1;
+    const gh = pill("Let's go", 203, { fill: lit ? P.pale : P.gold }); tx(v.hint === 2 ? 'press to start the night' : 'the night starts', 56, 223, v.hint === 2 ? P.gold : P.s4, { align: 'c' });
     hit(8, 203, PH.sw - 16, gh - 2, 'voiceOk', ''); homeBar(); homeHit('voiceOk');
   },
   // her chat, kept for good: scroll a bubble at a time (wheel), back to the newest, Text her

@@ -53,7 +53,15 @@ earlier nights stays on. What is not in yet does not happen and is not shown: no
   40 s **there is no button** (#142, Paweł: no "Age of Judgment is loading" pill), and Esc, Enter, the home bar and the
   close box do nothing. **At 40 s, as the town comes in, the gold Let's go appears and the night waits for it** (#142,
   Paweł: the player clicks to go on; it went down by itself in 0.101.1); Enter, Esc and the home bar work too. Then
-  the How-to cards.
+  the How-to cards. **Until the last card closes, nothing else answers** (#173, `ui/hold.ts`): every click in the game,
+  on the desk, in her panel and on the phone (but Let's go and the cards' own buttons), every bag drag, the door and
+  the plan, and the keys (which already went to Let's go or the cards) are refused with a soft "nope", so the party
+  can't walk into a dungeon that isn't running yet. **Let's go asks for you:** while it waits it breathes (gold to pale);
+  after a refused click (for `LETSGO_NUDGE_SEC`, 4 s) or once it has waited `LETSGO_HINT_SEC` (6 s), it blinks faster
+  with "press to start the night" in gold under it, the phone gives a little shake on the refused click, and the coach
+  marks' gold ring marches round it with a callout beside it ("Press Let's go on your phone to start the night.
+  Nothing else answers until you do."; no close box, the clicks go through). `python3 test/hold.py` checks and shoots
+  it.
   **The boys always text, never send voice notes**
   (#108): **from Tuesday** it is the same live chat, three bubbles (one from each, `NIGHT_CHAT`): banter about her and
   the raid in their chat voice, **never how to play** (#141, Paweł: the boys only talk about your girlfriend in the
@@ -252,6 +260,16 @@ happening.
   (each coach mark, the crawl, clearing, the bump; screens: `test/coach_*.png`).
 
 ## Decisions
+
+- **Nothing answers until Let's go and the cards** (0.114.0, #173; Paweł fell into it: on a new game he clicked the
+  portal before Let's go, which he hadn't noticed on the phone, and the party stood frozen in a dungeon that waited
+  for the night to start). The hold refuses every other click and points at Let's go, the one way on: it breathes,
+  and after a refused click or 6 s of waiting the coach ring and a callout point at it. Rejected:
+  - Starting the night by itself when the player clicks into the game: Paweł asked for the click to be the player's
+    (#142), and the cards after it would be skipped.
+  - Letting the town be browsed and blocking only the portal: anything that moves the night (Excel, the door, the
+    desk) has the same trap; one rule, one way on.
+  - A blinking arrow across the screen at the phone: the coach marks already are the game's way of pointing.
 
 - **Procrastination's tagline reads "Established: Eventually..."** (0.113.1, #171; Paweł: more readable, still
   stylized). Uncial Antiqua at 18 px read as a pattern ("esc. evencually"), so it is Grenze, semi-gothic, its spiky

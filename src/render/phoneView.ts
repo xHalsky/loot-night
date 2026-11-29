@@ -15,6 +15,7 @@ import { phoneAction } from '../systems/interrupts';
 import { preBlocked } from '../systems/preemptive';
 import { herUnread } from '../systems/messages';
 import { sfx } from '../ui/audio';
+import { letsGoHint } from '../ui/hold';
 
 const unquote = (s: string) => s.replace(/"/g, '');
 
@@ -101,7 +102,8 @@ export function phoneView() {
     const { shown, typing } = launch ? launchChatAt(g.voice!.chat, lt) : chatAt(g.voice!.chat, tt);   // the boys typing, a bubble at a time (#102; always text, #108); paced to the launch (#127: the first Monday's whole, every night after from the login)
     if (shown > chatSeen) { chatSeen = shown; sfx.chatIn(); }
     return { ...base, screen: 'intro', date: g.voice!.date, items: g.voice!.chat.slice(0, shown).map(([w, s]) => ['l', `${w}: ${s}`]), typing,
-      loading: launch && launchHolds() ? Math.min(1, Math.max(0, (lt - launchFrom()) / (T.LAUNCH_SEC - launchFrom()))) : null };   // until it has loaded: "Age of Judgment is loading", not a button
+      loading: launch && launchHolds() ? Math.min(1, Math.max(0, (lt - launchFrom()) / (T.LAUNCH_SEC - launchFrom()))) : null,   // until it has loaded: "Age of Judgment is loading", not a button
+      hint: letsGoHint() };   // Let's go breathes while it waits, and asks for you (#173)
   }
   if (n.game?.kind === 'phone') return gameView(n.game, base);
   const p = n.pre;

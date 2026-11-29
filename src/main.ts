@@ -16,6 +16,8 @@ import { toggleHeadset } from './systems/apartment';
 import { initAudio, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
 import { blinkLit, blinkAge } from './ui/attention';
 import { musicOn, toggleMusic } from './ui/prefs';
+import { nightHeld, nudgeLetsGo, nudgeAge, letsGoHint } from './ui/hold';
+import * as hold from './ui/hold';
 import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS } from './data/heroes';
 import { queueAbility } from './systems/battle';
 import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem } from './systems/bag';
@@ -257,7 +259,7 @@ const actions: Record<string, (arg: string) => void> = {
   dbgClock: () => { N().clock += 60; },
   dbgFloor: () => debugEndFloor(),
   dbgSkipLaunch: () => { skipLaunch(); stopLaunchSound(); },   // the launch (#127): straight to its end, its sound stopped
-  dbgDay: a => { S.g.day = Number(a); startNight(); S.g.howto = false; },   // the week (#56): play this night (0 = Monday) from 20:00
+  dbgDay: a => { S.g.day = Number(a); startNight(); S.g.voice = null; S.g.howto = false; },   // the week (#56): play this night (0 = Monday) from 20:00, straight in (no chat, no cards: #173)
   dbgRogue: () => { if (!S.g.heroes.some(h => h.id === 'rogue')) { S.g.day = Math.max(1, S.g.day); ensureParty(); S.g.heroes.forEach(h => { h.hp = maxHp(h); }); } },   // #52, 1.7
   dbgHook: () => hookLine(),
   dbgShove: () => shoveLine(),
@@ -270,6 +272,15 @@ const actions: Record<string, (arg: string) => void> = {
   lock: a => toggleLock(a),
   dbgDebt: () => { N().tired = Math.min(100, N().tired + 20); },
 };
+// The night waits for Let's go and the How-to cards after it (#173, ui/hold.ts): every action but those (and the debug
+// ones) is refused until then, from wherever it came (the game, the desk, her panel, the phone), and points at Let's go.
+const HELD_OK = new Set(['voiceOk', 'howtoNext', 'howtoClose']);
+for (const k of Object.keys(actions)) {
+  if (HELD_OK.has(k) || k.startsWith('dbg')) continue;
+  const f = actions[k];
+  actions[k] = a => { if (nightHeld()) { heldRefused(); return; } f(a); };
+}
+function heldRefused() { nudgeLetsGo(); sfx.nope(); }
 void rollBattleDrops;
 function dbgDrop(e: ReturnType<typeof itemEntry>) { const n = N(); if (n.location === 'dungeon' && n.phase !== 'mapChoice') n.floorLoot.push({ entry: e, x: 330 + n.floorLoot.length * 30, t: 0 }); else n.dropQueue.push(e); }
 
@@ -531,6 +542,7 @@ herCanvas.addEventListener('pointerdown', ev => {
   const h = herHitAt(ev);
   if (h) { if (h.act) { ev.preventDefault(); actions[h.act]?.(h.arg); herDirty = true; } return; }
   const hit = camXY(ev)[1] < DOOR_H ? doorHit(...camXY(ev)) : null;
+  if (hit && nightHeld()) { ev.preventDefault(); heldRefused(); return; }   // the door and the plan wait for Let's go too (#173)
   if (hit === 'plan') { ev.preventDefault(); planOpen = true; sfx.click(); }
   else if (hit === 'door') { ev.preventDefault(); setPeeking(true); herDirty = true; }
 });
@@ -586,7 +598,7 @@ document.addEventListener('pointerdown', ev => {
   }
   if (target.closest('[data-hold]') && S.g.night?.game) { ev.preventDefault(); setHold(true); return; }
   const it = target.closest('[data-item]') as HTMLElement | null;
-  if (it && S.g.night && !S.g.paused && ev.button === 0) { ev.preventDefault(); inv = { key: it.dataset.item!, x0: ev.clientX, y0: ev.clientY, moved: false }; hover.key = ''; return; }
+  if (it && S.g.night && !S.g.paused && ev.button === 0) { ev.preventDefault(); if (nightHeld()) { heldRefused(); return; } inv = { key: it.dataset.item!, x0: ev.clientX, y0: ev.clientY, moved: false }; hover.key = ''; return; }
   const t = target.closest('[data-act]') as HTMLElement | null;
   if (!t) return;
   const act = t.dataset.act!;
@@ -980,12 +992,28 @@ const coachCanvas = el('coachArea') as HTMLCanvasElement, coachCtx = coachCanvas
 let coachHits: SmHit[] = [], coachAt = 0;
 function drawCoachScreen() {
   const g = S.g, c = g.night?.coach, now = performance.now();
-  const on = !!c && PK.ready() && g.screen === 'night' && !g.paused && !g.howto && !g.night?.scare && caughtT(now) < 0 && !inspectOpen;
+  const want = letsGoHint() === 2 && PK.ready() && phWas;   // Let's go asks for you (#173): its ring and callout, no close box, clicks go through
+  if (want) coachCanvas.style.display = 'block';   // shown before it is measured (hidden, it has no size)
+  const go = want ? letsGoRect() : null;
+  const on = !!go || (!!c && PK.ready() && g.screen === 'night' && !g.paused && !g.howto && !g.night?.scare && caughtT(now) < 0 && !inspectOpen);
   coachCanvas.style.display = on ? 'block' : 'none';
   if (!on) { coachHits = []; return; }
   if (now - coachAt < 66) return; coachAt = now;   // the ring marches at 15 fps
-  const d = COACH[c!.id], r = PK.coach(c!.id, { title: d.title, text: d.text }, now / 1000);
-  coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0); coachHits = r.hits;
+  const r = go ? PK.coach('letsgo', { title: LETSGO_TIP.title, text: LETSGO_TIP.text, rect: go }, now / 1000)
+    : PK.coach(c!.id, { title: COACH[c!.id].title, text: COACH[c!.id].text }, now / 1000);
+  coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0); coachHits = go ? [] : r.hits;
+}
+const LETSGO_TIP = { title: "Let's go", text: 'Press Let\'s go on your phone to start the night.' };
+/** Let's go's pill in frame pixels, while it asks for you (letsGoHint 2); else null. */
+function letsGoRect(): [number, number, number, number] | null {
+  const h = phHits.filter(x => x.act === 'voiceOk').sort((a, b) => a.y - b.y)[0];
+  if (!h) return null;
+  const pr = phCanvas.getBoundingClientRect(), cr = coachCanvas.getBoundingClientRect();
+  if (!pr.width || !cr.width) return null;
+  const fx = (v: number) => ((pr.left + (v / phCanvas.width) * pr.width - cr.left) / cr.width) * 640;
+  const fy = (v: number) => ((pr.top + (v / phCanvas.height) * pr.height - cr.top) / cr.height) * 360;
+  const x0 = Math.round(fx(h.x)), y0 = Math.round(fy(h.y)), x1 = Math.round(fx(h.x + h.w)), y1 = Math.round(fy(h.y + h.h));
+  return [x0, y0, x1 - x0, y1 - y0];
 }
 window.addEventListener('pointerdown', ev => {
   if (!coachHits.length || coachCanvas.style.display !== 'block') return;
@@ -1188,7 +1216,9 @@ function drawPhone() {
     phCanvas.style.left = first ? `${left}px` : ''; el('phClose').style.left = first ? `${left + phCanvas.offsetWidth - 4}px` : '';
   }
   const now = performance.now(), k = Math.min(1, (now - (n!.phUp ?? 0)) / PH_RISE_MS), dy = Math.round((1 - (1 - (1 - k) ** 3)) * 540);
-  phCanvas.style.transform = dy ? `translateY(${dy}px)` : '';
+  const na = nudgeAge(), shake = na < 0.4 ? Math.round(Math.sin(na * 55) * 6 * (1 - na / 0.4)) : 0;   // a refused click: the phone shakes (#173)
+  phCanvas.style.transform = dy || shake ? `translate(${shake}px, ${dy}px)` : '';
+  if (shake) phLast = 0;
   el('phClose').style.visibility = launchHolds() ? 'hidden' : '';   // the launch (#127): not escapable, it sets the mood; its 40 s are the night's waiting
   el('phClose').dataset.act = voiceUp() ? 'voiceOk' : n!.game?.kind === 'phone' ? 'closeGame' : phoneAction() ? 'preCancel' : 'preMenu';
   if (now - phLast < 33) return;   // 30 fps is plenty for a phone
@@ -1205,7 +1235,7 @@ function drawPhone() {
 // the phone's chats scroll back (#140): drag the thread (a tap on a photo still opens it), or the wheel over it
 const phScroll = new Scroller();
 let phScrollRect: number[] | null = null, phScreenKey = '', phPending: { act: string; arg: string } | null = null;
-Object.assign((window as unknown as { __lootnight: object }).__lootnight, { feedScroll, phScroll });   // for the tests
+Object.assign((window as unknown as { __lootnight: object }).__lootnight, { feedScroll, phScroll, hold });   // for the tests
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
 const phXY = (ev: PointerEvent | WheelEvent) => { const r = phCanvas.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * phCanvas.width, ((ev.clientY - r.top) / r.height) * phCanvas.height] as const; };
 const phHitAt = (x: number, y: number) => { for (let i = phHits.length - 1; i >= 0; i--) { const h = phHits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; } return null; };

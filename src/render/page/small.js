@@ -271,8 +271,12 @@ const COACHES = {
   lean: { title: 'Lean in', text: 'She is doing yoga. Hold the door open and you lean in to watch. How far along she is tells you how long you have.', side: 'right' },
   leanview: { title: 'You are leaning in', text: 'Move the mouse to look: 1 2 3 are the rooms. The wheel opens the door wider, the right button looks closer. Let go of the door to get back to the game.', side: 'right' },
   tell: { title: 'She is turning', text: 'Her head turns toward your door. Let go now, or she sees you. The wider the door, the faster the red bar fills.', side: 'right', x: () => 148 + LEAN_LAST.xr + 10 },
+  // Let's go on the phone (#173): the night waits for it; the live call passes where the pill is (rect)
+  letsgo: { title: "Let's go", text: 'Press Let\'s go on your phone to start the night.', side: 'right', foot: 'Nothing else answers until you do.', noClose: true },
 };
 function coachTarget(id) {   // the frame rectangle each one points at
+  if (COACHES[id] && COACHES[id].rect) return COACHES[id].rect;   // passed in live (Let's go's pill, #173)
+  if (id === 'letsgo') return [20, 200, 96, 14];   // the page: the phone over her panel
   if (id === 'steps') return [157, 8, 474, 232];
   if (id === 'door') return [2, 269, 144, 59];
   if (id === 'headset') return [52, 198, 50, 46];
@@ -309,8 +313,8 @@ function drawCoach(ctx, id, t) {
     smGlass(x, y, w, h, { top: P.gold, edge: P.copper });
     text(C.title, x + 8, y + 6, 'tiny', P.gold);
     lines.forEach((l, k) => text(l, x + 8, y + 17 + k * 8, 'tiny', P.moon));
-    text('The game crawls until you do it.', x + 8, y + h - 11, 'tiny', P.s5);
-    smClose(x + w - 14, y + 4);
+    text(C.foot ?? 'The game crawls until you do it.', x + 8, y + h - 11, 'tiny', P.s5);
+    if (!C.noClose) smClose(x + w - 14, y + 4);
   });
   ctx.drawImage(L, 0, 0);
   return [x, y, w, h];
@@ -532,8 +536,9 @@ function drawInspectLive(bg, o, t) {
 // close box come back as hits (the rest lets the pointer through to the thing it points at)
 function drawCoachLive(id, o, t) {
   const c = smCanvas('coach', 640, 360), ctx = c.getContext('2d'); ctx.clearRect(0, 0, 640, 360);
-  const page = COACHES[id]; COACHES[id] = { ...page, title: o.title, text: o.text };
+  const page = COACHES[id]; COACHES[id] = { ...page, title: o.title, text: o.text, rect: o.rect ?? page.rect };
   const [x, y, w, h] = drawCoach(ctx, id, t); COACHES[id] = page; usePal(PAL_BASE);
+  if (page.noClose) return { canvas: c, hits: [] };   // nothing to close: it goes when you do it
   return { canvas: c, hits: [{ x: x + w - 14, y: y + 4, w: 10, h: 10, act: 'coachClose', arg: '', tip: '' }, { x, y, w, h, act: '', arg: '', tip: '' }] };
 }
 // tooltips next to the pointer (frame px), in the look of where the pointer is (grid doc 7k): 'desk' the desk's glass
