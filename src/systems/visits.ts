@@ -54,9 +54,7 @@ function endVisit() {
   const n = N();
   const v = n.visit;
   if (v.stage === 'in') sfx.doorClose();      // she pulls the door shut behind her
-  const passed = v.stage === 'in' && v.result !== 'caught';
   v.stage = 'idle'; v.checked = false; v.chat = null;
-  if (passed && on('headset')) tut('headset');   // you can listen now: time to learn what the headset costs (#49)
   n.cansHidden = false;                       // you pull the cans back out
   afterVisit();
 }

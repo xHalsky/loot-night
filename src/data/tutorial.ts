@@ -66,7 +66,7 @@ export const TUT: Record<string, TutDef> = {
   lean2: { form: 'lesson', rev: 1, group: 'hiding', title: 'Leaning in', body: 'The mouse looks around. Let go to play.', target: 'slit', side: 'right', game: true },
   lean3: { form: 'lesson', rev: 1, group: 'hiding', title: "She's turning", body: 'Let go now, or she sees you.', target: 'eye', side: 'right', urgent: true, game: true, record: 'Her head turns toward your door: let go, or she sees you. The wider the door, the faster.' },
   headset: { form: 'lesson', rev: 1, group: 'hiding', title: 'Your headset', body: "Press H, or click your head. In the Zone you loot more, but can't hear her.", target: 'head', side: 'right' },
-  chat: { form: 'lesson', rev: 1, group: 'hiding', title: 'Talk to her', body: 'Excel up, headset off, then answer her.', target: 'herChat', side: 'right', visit: true, excel: true, urgent: true },
+  chat: { form: 'lesson', rev: 1, group: 'hiding', title: 'Talk to her', body: 'Excel up, headset off, then answer her.', target: 'chatPrep', side: 'right', visit: true, excel: true, urgent: true },
   tired: { form: 'pointer', rev: 1, group: 'you', title: 'Tired', body: 'Next come microsleeps. Sleep is the cure.', target: 'tired', side: 'above', excel: true },
   late: { form: 'pointer', rev: 1, group: 'you', title: 'Past bedtime', body: 'Every hour up makes tomorrow start tired. Dawn is 06:00.', target: 'clock', side: 'above', excel: true },
   new_wed: { form: 'headsup', rev: 1, group: 'you', title: 'New tonight', body: 'Your phone rings now. Answering can pay. / Messages: a text can buy you time with her.' },

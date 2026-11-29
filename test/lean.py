@@ -2,7 +2,7 @@
 # 0.6 s the right screen is his view through the crack (the tutorial's Lessons, #194); the mouse leans 1 2 3 and the mirror, the
 # wheel opens the door, the right button looks closer; her tell and the red bar; the plan on the approved layout;
 # her other timers (the couch, the kitchen, the bath ajar, the sheet mask). Screens test/shots/lean_*.png.
-import asyncio, os, time
+import asyncio, os, time, re, json
 from playwright.async_api import async_playwright
 GO = "([a,arg])=>{const e=document.createElement('button'); e.dataset.act=a; if(arg!=null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
@@ -20,13 +20,12 @@ async def main():
         go = lambda a, arg=None: pg.evaluate(GO, [a, arg]); ev = lambda js: pg.evaluate(EV, js)
         async def shot(name, wait=300):
             await pg.wait_for_timeout(wait); path = f'test/shots/lean_{name}.png'; await pg.screenshot(path=path); shots.append((name, path))
+        ids = [i for i in re.findall(r"^  (\w+): \{ form:", open('src/data/tutorial.ts').read(), re.M) if i not in ('lean1', 'lean2', 'lean3')]   # the rest banked (#196: Tuesday's New tonight and the others: test/tutweek.py)
+        await pg.add_init_script("localStorage.setItem('lootnight.prefs', JSON.stringify({music: false, tutorial: {seen: %s, shows: {}, off: false}}))" % json.dumps({i: 9 for i in ids}))
         await pg.add_init_script('window.__lnDay = 1; window.__lnTutorials = true'); await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(500)
         await go('newGame'); await pg.wait_for_timeout(200)
         check(await ev("g.voice && !g.voice.chat.some(c => /lean in/.test(c[1]))"), "Tuesday: the boys' chat doesn't teach lean in (#141)")
-        await go('voiceOk') if False else None
-        await ev("g.voice = null; g.howto = true; 0"); await pg.wait_for_timeout(500)
-        await shot('0_howto')
-        await go('howtoClose')
+        await ev("L.launch.skip(); 0"); await pg.wait_for_timeout(300); await go('voiceOk'); await pg.wait_for_timeout(300)
         await ev(QUIET); await go('portal'); await pg.wait_for_timeout(1500)
         check(await ev("n.apt.activity") == 'yoga', 'her yoga first')
         check(await ev("(L.tut.cur() || {}).id") == 'lean1', 'coach mark 1 on the door')

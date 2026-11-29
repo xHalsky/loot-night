@@ -28,7 +28,7 @@ earlier nights stays on. What is not in yet does not happen and is not shown: no
 - **After Sunday** (week two is TBD, Paweł): the week starts again with everything on and nothing new tonight; each
   weekday keeps its own visits, dog and boys; she goes to bed every night (`WEEK_TWO_BED` 00:00 on weeknights, 01:00 on
   the weekend); Monday runs to dawn.
-- **The night's name** is everywhere: the feed's 20:00 line, How to hide, the phone's date and her chat's separators,
+- **The night's name** is everywhere: the feed's 20:00 line, the phone's date and her chat's separators,
   the results ("TUESDAY · RESULTS"), the morning ("Tue 07:40", "Start Tuesday night"; after the plug UNPLUGGED, what
   it cost and "Tuesday, again"), the title ("Continue · Tuesday", read from the save).
 - **The boys at 20:00** (grid doc 7m; `data/voice.ts`): every night of week one the phone rises into your hand while
@@ -98,9 +98,9 @@ earlier nights stays on. What is not in yet does not happen and is not shown: no
   sound (only the cues from 27 on; the theme from its offset there and the rain, both faded in over 1.5 s,
   `LAUNCH_LOGIN_SOUND_FADE_SEC`, and out over the fast part). F1's "Skip
   the launch" goes straight to its end and stops its sound; the bot sims and `test/` skip it. **Skip intro** (#191,
-  testing only, `TEST_SKIP_INTRO`, false for release): a small dashed button in the game chat while the launch, the
-  boys' chat and the How-to cards hold the night; a click ends the launch (its sound stopped), puts the chat down (it
-  stays in The Boys' thread) and closes the cards: the town, the night running. `python3 test/skipintro.py`. Its sound and music: [screen.md](screen.md), Audio.
+  testing only, `TEST_SKIP_INTRO`, false for release): a small dashed button in the game chat while the launch and the
+  boys' chat hold the night; a click ends the launch (its sound stopped) and puts the chat down (it stays in The Boys'
+  thread): the town, the night running. `python3 test/skipintro.py`. Its sound and music: [screen.md](screen.md), Audio.
 - **The boys' chat between the calls** (#109; `data/boys.ts`, `systems/boys.ts`): moments of the night post a line (or
   a short exchange) in The Boys' chat, grey, quiet (no banner, no sound, no effect on play), kept until the next call
   or 20:00 chat: the raid invite on the night's first trip down (or one of its exchanges; "it's 20:15" only near
@@ -115,8 +115,8 @@ earlier nights stays on. What is not in yet does not happen and is not shown: no
 - **The first chance** (`first` in the schedule, week one): her first visit tonight is the night's new type, within
   `VISIT_FIRST_DELAY_SEC` (35 s), never a fake-out, and safe. Tuesday a chat visit: caught on it, she lets it go ("Raid
   night? Fine. Just this once.": no catch, no Mood, no Goodwill spent). Thursday a snack run: cans in sight, she points
-  at them and takes none, and the plate is still yours. The coach marks are the build's (the footsteps, her at the
-  door, the phone, the headset); lean in's three come with lean in.
+  at them and takes none, and the plate is still yours. The tutorial's Lessons meet these chances (the footsteps and
+  the guided first visit, `chat`, `cans`; the phone's `ring`, the `headset`; lean in's three come with lean in).
 - **F1** has a button per night (it restarts the night at 20:00 with that night's rules).
 
 **Measured** (`DAY=n npx tsx test/sim.ts good`, 16 seeds a night; demands = the visits she came in on, phone events and
@@ -179,7 +179,7 @@ foot end; yellow, turned away with one foot out and her phone lit on your pillow
 in the duvet, the TV the only light; unplugged, the empty bed, her clip on her pillow and a note on yours. The caption
 in a night-plum window at the bottom; the summary in her beige paper window on the right: what the auction house sold,
 Wallet, Gold, Sleep debt and Best stars, LAST NIGHT's three stars with the reward each earned or "missed", what Q4
-paid ("Q4 last night: +$N", [desk.md](desk.md)), the
+paid ("Excel pay: +$N", [desk.md](desk.md)), the
 sleep-debt line, and her pink button for the next night (Enter and Esc too). The CGs are baked placeholders until
 Paweł's stills. Auction listings pay out here in dollars. **One reward per star** (`toMorning`): loot only comes from the game, so only
 the RPG star pays in loot.
@@ -247,6 +247,30 @@ happening.
     plan, the Auction House, auras: each says what it is where it is.
   - **The triggers** are `src/systems/tutwatch.ts`: what happened to this player, watched each frame (the systems
     stay as they are; the sims never run it).
+- **Later nights** (#196, T3): one Heads-up at 20:00, **New tonight**, one line per new thing (`NEW_TONIGHT`), then
+  each thing's Lesson or Pointer at its first use. Sunday has none. The How to hide and Tonight cards don't open.
+  | Night | New tonight | Then, at first use |
+  |---|---|---|
+  | Tue | "You get tired now. Sleep from 23:00, or push on to dawn." / "Your headset is in (H), and your door shows more." / "She may come in to talk now. Keep Excel up." | lean in's three (`lean1` her yoga at the door, `lean2` leaning in, `lean3` her tell); `headset` (after her first visit that passes, unless you found it); `chat` (her footsteps on a chat visit: the ring goes to Excel, then your head while the headset is on, then her answers; done at your first answer); `tired` (the first yawn, the Tired meter); `late` (01:00, the clock) |
+  | Wed | "Your phone rings now. Answering can pay." / "Messages: a text can buy you time with her." | `ring` (urgent); `text` (her visit just ended, Text her usable: "Her next visit waits longer, and her reply says where she is."); `goodwill` (its first gain); `raid` (Raid night? first usable, 40 Goodwill) |
+  | Thu | "The dog wants you too." / "Goblin Fuel fights tiredness. She looks for the cans." / "The Home app: gadgets that keep her busy." | `dog` (1 s after he jumps up, `TUT_DOG_SEC`: his head ringed; the card says only "gently!" now); the Goblin Fuel window (`fuel`: opens by itself the first time you're tired with cans, or at the first reach for the drink; banked); `cans` (urgent, a snack run's footsteps with cans in sight, the Drink button: "A snack run finds them. Press G."); `home` (the Home app first usable); `battery` (its first spend); `call` (the boys' call at its first line: "Pick a quiet reply. A loud one, she hears.") |
+  | Fri | "She goes to bed at midnight. Then your Noise can wake her." | `asleep` (a Heads-up when she goes to bed, the night's one more: "Keep your Noise under the mark.", the waking bar); `comebed` (her "come to bed" at the door: Coming, babe); `witching` (01:00, the clock) |
+  | Sat | "The weekend. She's off, and she wants your attention." | `tease` (she wants a look, the webcam); `lap` (on your lap, her answers); `towel` (her ask, Bring it) |
+  Cut: `hixx` (Hixx is in the party from Monday), `cuddle` (its window says it all). Lean in's wheel and right button
+  are in the pause record (lean1's line) and the door's tooltip on lean nights ("Leaning, the wheel opens it wider and
+  the right button looks closer."); the lean view itself has no tooltip (the pointer is his head there). The
+  `headset` and `text` triggers watch her visit's end, the lean into your face after it included.
+- **Words the player hasn't been told** (#196, section 6 of the spec): a made-up word never shows before its callout
+  unless what it names carries a tooltip; design names never reach the player. **Q4** is the report's name only
+  ("Q4_report_FINAL", the Q4 sheet tab, the boss's "Q4 totals"), which `cover` explains on the first Monday: Excel's
+  money header reads **Tonight's pay** (since 0.121.0 it shows tonight's Excel earnings, not the wallet: "YOUR MONEY"
+  would have been wrong), HR's mail "Your pay is up 25%.", the morning "Excel pay: +$N", the Silent keys "Excel makes
+  half the Noise.". New tooltips: **Hustle** (its chip; Excel's status bar, Windows 98 style: "Fresh at the desk: pay
+  x3, fading over 15 s."), **Flow** (the dungeon's corner and the floor map), **Souls** (the panels' footer counter),
+  **sleep debt** (the results card: its row only from Tuesday, a line under it with the rule), the **battery** (the
+  phone's tooltip on the desk), the **Witching Hour** (the clock's tooltip from Friday, before 01:00: the boys say it
+  at 20:00). The sweep (every player-facing string, `/tmp/tools/strings.py`) and where each word first appears is on
+  #196.
 - **The tutorial: one system, taught by playing** (#194, T1; spec `claude/loot-night-tutorial-handoff.md`; the
   registry `src/data/tutorial.ts`, the scheduler `src/systems/tutorial.ts`, drawn by `small.js` drawTut). It replaces
   the coach marks (#42). Every teaching moment is a callout in one of three forms, in one look that nothing else uses:
@@ -302,9 +326,25 @@ happening.
 - Tests: `npx tsx test/tips.ts`, `npx tsx test/tutorial.ts`
   (the words and the rules), `python3 test/tutorial.py` (a Lesson in the browser, the bank across a new game, the
   record; screens: `test/shots/tut_*.png`), `python3 test/tutmonday.py` (a fresh first Monday from the title, the
-  overlay's log and its spacing; screens `test/shots/tutmon_*.png`, the log `test/shots/tutmonday.log`).
+  overlay's log and its spacing; screens `test/shots/tutmon_*.png`, the log `test/shots/tutmonday.log`),
+  `python3 test/tutweek.py` (Tuesday to Saturday: each New tonight, each first use with its ring, only that night's
+  things in its log; the Goblin Fuel window banked as `fuel`; the Q4 words gone; screens `test/shots/tutweek_*.png`,
+  the log `test/shots/tutweek.log`).
 
 ## Decisions
+
+- **Later nights on the tutorial; the words** (0.130.0, #196, T3). New tonight at 20:00, then each night's things at
+  first use; the built Lessons on the system (lean in's three, the headset, the phone, the dog, the Goblin Fuel
+  window). Calls the spec left to the build, for Paweł's review: `text` fires when her visit ends (a text buys time
+  then; at 20:00 it would sit on the Heads-up); `chat` rings what to do next (Excel, the headset, her answers) since
+  its line has three steps; the dog's Lesson waits 1 s for his jump; `headset` moved from the visit's end to the
+  watcher (a lean into your face after the visit skipped it); the money header "Tonight's pay", not "YOUR MONEY" (it
+  shows tonight's earnings since 0.121.0); lean in's controls on the door's tooltip, not the lean view (the pointer
+  is his head there); the Witching Hour gets the clock's tooltip from Friday 20:00 (the boys' chat says it before the
+  01:00 Pointer); the sleep debt row hidden on Monday's results (no Tiredness that night). Rejected: a tooltip that
+  follows the head in the lean view (it would cover what you lean in to see); `text` at Wednesday's start (it would
+  point at the phone with nothing to buy time from); a New tonight line for the Witching Hour (Friday's one line
+  stays one thing).
 
 - **The first Monday without the cards; the intro window gone** (0.129.0, #195, T2). One Heads-up, then each thing
   as it first happens; the first visit guided and safe. Calls the spec left to the build, for Paweł's review: the

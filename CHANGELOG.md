@@ -3,6 +3,34 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.130.0 (2026-11-29)
+
+Later nights on the tutorial, and the words (#196, T3 of the tutorial).
+
+- **New tonight** at 20:00 on Tuesday to Saturday: one Heads-up, one line per new thing (Tuesday: tired, the headset
+  and the door, her chat; Wednesday: the phone, Messages; Thursday: the dog, Goblin Fuel, the Home app; Friday: her
+  bedtime and your Noise; Saturday: the weekend). Sunday has none.
+- **Each night's things at first use:** `chat` (her footsteps on a chat visit; its ring follows the next step: Excel,
+  then your head while the headset is on, then her answers), `tired` (the first yawn), `late` (01:00), `text` (her
+  visit just ended), `goodwill` (its first gain), `raid` (Raid night? first usable), `dog` (1 s after he jumps up),
+  `cans` (a snack run's footsteps with cans in sight), `home`, `battery` (its first spend), `call` (the boys' call),
+  `asleep` (a Heads-up when she goes to bed), `comebed`, `witching` (01:00), `tease`, `lap`, `towel`.
+- **The built teaching on the system:** the dog's first-time card is the `dog` Lesson (his card says only "gently!");
+  the Goblin Fuel window is banked as `fuel` in the player's settings (a new game doesn't show it again; off with
+  the tutorial); the `headset` Lesson now waits for her visit to end, the lean into your face after it included (it
+  was skipped when she leaned in).
+- **Q4 is a design name:** Excel's money header reads "Tonight's pay", HR's mail "Your pay is up 25%.", the morning
+  "Excel pay: +$N", the Silent keys "Excel makes half the Noise.". Q4 stays as the report's name only.
+- **Tooltips:** Hustle (its chip: Excel's status bar), Flow (the dungeon's corner, the floor map), Souls (the footer
+  counter), the battery (the phone on the desk), the Witching Hour (the clock, from Friday), lean in's wheel and right
+  button (the door, on lean nights). The results card shows sleep debt from Tuesday, with its rule under it.
+- Fixed on the way: the New tonight trigger used the night's first 0.2 s (a long first frame skipped it); a callout
+  whose moment isn't on is no longer queued (a lost chat filled the log); Excel's chips shorten before they reach the
+  header's words.
+- **Tests:** `test/tutweek.py` (new): Tuesday to Saturday, each New tonight, each first use with its ring, only that
+  night's things in its log, `fuel` banked, the Q4 words gone. `test/small.py` and `test/lean.py` turn the tutorial
+  on for the window and the Lessons they check. Seeded sims (good, idle) identical.
+
 ## 0.129.0 (2026-11-29)
 
 The first Monday without the cards, and without the intro window (#195, T2 of the tutorial).

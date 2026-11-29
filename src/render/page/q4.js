@@ -45,6 +45,7 @@ const q4rRev = (c) => [60 + c * 52, q4rY(8), 52, 12];
 const q4rStep = (k) => [14, q4rY(10 + k), 202, 12];
 const q4rMacRow = (k) => [222, q4rY(7 + k), 250, 12];
 const q4rBuy = (k) => [407, q4rY(7 + k) + 1, 64, 10];
+let Q4R_HUSTLE = null;   // the Hustle chip's rect, this frame (its status-bar tip)
 const Q4R_TABLE = [14, q4rY(1), 202, 96], Q4R_JOB = [14, q4rY(9), 202, 48], Q4R_MONEY = [222, q4rY(1), 250, 60], Q4R_MACS = [222, q4rY(6), 250, 84];
 const q4rMoney = (v) => '$' + (v >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
 const q4rVal = (sheet, i) => 180 + Math.floor(hash(i + 1, sheet + 3, 77) * 2300);
@@ -211,7 +212,7 @@ function q4rPromo(k, title, hov) {
   [['From:', 'Human Resources'], ['To:', 'you'], ['Sent:', 'Mon 20:06'], ['Subject:', 'Congratulations on your promotion!']].forEach(([a, b], r) => {
     text(a, cx + 40, cy + 42 + r * 8, 'tiny', P.u4, { align: 'r' }); text(b, cx + 45, cy + 42 + r * 8, 'tiny', P.u1); });
   const by = cy + 75, bh = ch - 77; w98Sunken(cx + 2, by, cw - 4, bh, P.moon);
-  const lines = ['Hi,', ...wrapTiny('Congratulations! Effective immediately you are ' + (/^[AEIOU]/.test(TITLES[title]) ? 'an ' : 'a ') + TITLES[title] + '. Your Q4 pay is up 25%.', 196), ...wrapTiny(Q4R_UNLOCKS[title], 196), 'Keep up the great work!', 'HR'];
+  const lines = ['Hi,', ...wrapTiny('Congratulations! Effective immediately you are ' + (/^[AEIOU]/.test(TITLES[title]) ? 'an ' : 'a ') + TITLES[title] + '. Your pay is up 25%.', 196), ...wrapTiny(Q4R_UNLOCKS[title], 196), 'Keep up the great work!', 'HR'];
   lines.forEach((l, i) => text(l, cx + 7, by + 5 + i * 8, 'tiny', P.u1));
   q4rTrophy(cx + cw - 22, by + 5);   // clip art, pasted into the mail
   const sk = k - 0.75; if (sk >= 0) { const sx = cx + cw - 44, sy = by + bh - 16 - (sk < 0.05 ? 1 : 0), tw = measure('APPROVED', 'micro'), sw = tw + 8;   // HR's own APPROVED stamp thunks onto the letter
@@ -345,12 +346,16 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
     if (k < 2) rectI(x + 1, y + 11, w - 1, 1, P.u6);
   });
   box(14, q4rY(9), 202, 48);
-  // ---- Q4 TONIGHT: the money, what the last thing paid and why, the next title
+  // ---- TONIGHT'S PAY: the money, what the last thing paid and why, the next title
   { const [x, y, w] = Q4R_MONEY;
-    navy(x, y, w, 12, 'Q4 tonight');
+    navy(x, y, w, 12, "Tonight's pay");   // Q4 is a design name (#196): tonight's Excel earnings
     let cx = x + w - 4;   // the multipliers, right to left, each in its own chip
-    for (const [on, lab, col] of [[true, 'Hustle x' + S.hustleX.toFixed(1), P.copper], [x2, 'Sort x2 ' + Math.ceil(S.x2Until - T) + 's', P.gold], [crunch, 'Crunch x5 ' + Math.ceil(S.crunchUntil - T) + 's', P.gold]]) {
-      if (!on) continue; const cw = measure(lab, 'tiny') + 6; cx -= cw; rectI(cx, y + 2, cw, 8, col); text(lab, cx + 3, y + 4, 'tiny', P.u1); cx -= 3; }
+    Q4R_HUSTLE = null;
+    const titleR = x + 4 + measure("Tonight's pay", 'silkb') + 4;   // the chips never cover the header's words: short forms when it's tight
+    for (const [on, lab0, col] of [[true, 'Hustle x' + S.hustleX.toFixed(1), P.copper], [x2, 'Sort x2 ' + Math.ceil(S.x2Until - T) + 's', P.gold], [crunch, 'Crunch x5 ' + Math.ceil(S.crunchUntil - T) + 's', P.gold]]) {
+      if (!on) continue; let lab = lab0; if (cx - measure(lab, 'tiny') - 6 < titleR) lab = lab.replace(/^\w+ /, ''); const cw = measure(lab, 'tiny') + 6; cx -= cw; rectI(cx, y + 2, cw, 8, col); text(lab, cx + 3, y + 4, 'tiny', P.u1);
+      if (!Q4R_HUSTLE) Q4R_HUSTLE = [cx, y + 1, cw, 10];   // the first chip is Hustle's: hovered, the status bar explains it (#196)
+      cx -= 3; }
     const bump = S.pay.some(([t]) => T - t >= 0 && T - t < 0.06) ? 1 : 0, money = q4rMoney(Math.max(0, S.shownTonight ?? S.shownWallet));   // tonight's Q4 earnings (Paweł, 2026-11-29)
     q4rBigText(money, x + 6, y + 17 - bump, P.g3, P.g4);
     const rx = x + 166;
@@ -398,7 +403,8 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
   for (const k of [0, 1]) w98Raised(4 + k * 11, sy2, 10, 10);
   const stY = H - 11; rectI(0, stY - 1, W, 1, P.moon);
   const lastSt = S.status.filter(([t]) => T - t >= 0 && T - t < 1.6).pop();
-  const status = lastSt ? lastSt[1] : S.promoOn ? 'New mail from HR. Enter, or click to close it.' : T - S.saveT < 1.3 ? 'Saved as Q4_report_FINAL_v' + (3 + S.saves) + '.xls.'
+  const hovHustle = S.hustleTip && hov && Q4R_HUSTLE && inR(hov.x, hov.y, Q4R_HUSTLE);
+  const status = lastSt ? lastSt[1] : hovHustle ? S.hustleTip : S.promoOn ? 'New mail from HR. Enter, or click to close it.' : T - S.saveT < 1.3 ? 'Saved as Q4_report_FINAL_v' + (3 + S.saves) + '.xls.'
     : S.goldNow ? 'A golden cell! Click it, or Space.' : S.full >= 0 ? 'Month full. Click its Total, or Space.' : S.saveGold ? 'Report done. Save it: Ctrl+S, or the floppy.'
     : S.unlockT > 0 && T - S.unlockT < 4 ? (S.tShown === 1 ? 'New: Sort and Fill Down. You can hire an Intern.' : 'New on the toolbar: PivotTable.') : sp === 'buy' ? 'You can hire an Intern: Space, or click Buy.'
     : S.intern && !S.canType ? 'Sheet full. The Intern waits for you.' : S.intern && T - S.internLast < 0.5 ? 'The Intern is typing.' : S.lastIn == null ? 'Type anything.' : editing != null ? 'Enter' : 'Ready';

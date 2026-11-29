@@ -506,7 +506,7 @@ const SHOP = {
   you: [
     { g: 'can', c: [P.g4, P.moon], name: 'Goblin Fuel', zl: 29, fx: 'Four cans for the drawer (it holds 8).' },
     { g: 'chew', c: [P.u4, P.moon], name: 'Dog chew', zl: 29, fx: 'His next visit comes 2 min later. One use.' },
-    { g: 'keys', c: [P.s3, P.moon], name: 'Silent keys', zl: 249, fx: 'Q4 makes half the Noise.' },
+    { g: 'keys', c: [P.s3, P.moon], name: 'Silent keys', zl: 249, fx: 'Excel makes half the Noise.' },
     { g: 'fridge', c: [P.s4, P.moon], name: 'Mini fridge', zl: 599, fx: 'A cold can already waits on the desk.' },
     { g: 'chair', c: [P.u3, P.moon], name: 'Ergo chair', zl: 899, fx: 'Tiredness builds 15% slower.' },
     { g: 'phone', c: [P.s3, P.moon], name: 'New phone', zl: 2999, fx: 'The battery drains 40% slower.' },

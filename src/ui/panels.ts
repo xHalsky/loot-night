@@ -1,7 +1,7 @@
 import { VERSION } from '../config/version';
 import { TRASH_TIP } from '../data/items';
 import { launchT } from '../systems/launch';
-import { dayName } from '../systems/week';
+import { dayName, rulesFor } from '../systems/week';
 // HTML renderers for the DOM parts of the screen. Every clickable element carries
 // data-act (+ data-arg); main.ts dispatches them on pointerdown.
 import { T } from '../config/tuning';
@@ -250,9 +250,10 @@ export function screenHtml(): string {
         <div><span class="dim">Deepest floor</span><b>${r.depth}</b></div>
         <div><span class="dim">Previous record</span><b>${r.prevRecord}</b></div>
         <div><span class="dim">Mood at the end</span><b>${r.mood}</b></div>
-        <div><span class="dim">Sleep debt</span><b>${r.debtBefore} → ${r.debtAfter}</b></div>
+        ${rulesFor(r.day ?? 0).on.includes('tired') || r.debtBefore || r.debtAfter ? `<div><span class="dim">Sleep debt</span><b>${r.debtBefore} → ${r.debtAfter}</b></div>` : ''}
       </div>
       <div class="stars-key dim">Each star pays in the morning: Deep a chest, Unseen her trust, Sweet breakfast.</div>
+      ${rulesFor(r.day ?? 0).on.includes('tired') ? `<div class="stars-key dim">Sleep debt: each ${T.SLEEP_DEBT_STEP_MIN} min up past ${fmtClock(T.BEDTIME)} adds 1, and every point starts the next night ${T.TIRED_PER_DEBT} Tiredness higher.</div>` : ''}
       ${r.nearMisses.length ? `<div class="near"><div class="kicker">SO CLOSE</div>${r.nearMisses.map(m => `<div>${esc(m)}</div>`).join('')}</div>` : ''}
       ${r.unidentified ? `<div class="near"><div class="kicker" style="color:#b98cff">WAITING AT THE APPRAISER</div><div>${r.unidentified} unidentified item${r.unidentified > 1 ? 's' : ''} in your bag: ${'<span class="sil">???</span>'.repeat(Math.min(6, r.unidentified))}</div></div>` : ''}
       <div class="row">${btn('morning', 'Next morning →', '', 'wide gold')}</div>

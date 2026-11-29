@@ -87,11 +87,12 @@ export function deskTip(key: string): string {
     case 'zone': return n.headset ? 'Zone fills while the headset is on: Flow and loot luck up, but you hear nothing.' : 'Zone: put the headset on (H). It empties the moment you take it off.';
     case 'drink': return S.g.monsters ? 'Goblin Fuel: drink one (G). While she is coming: hide the cans.' : 'No cans left. The Shop has more.';
     case 'decline': return 'Decline. Mom calls back once, the others give up.';
-    case 'phone': return 'Your phone: click to pick it up. Swipe it over: face down, Do Not Disturb.';
+    case 'phone': return `Your phone: click to pick it up. Swipe it over: face down, Do Not Disturb.${battOn() ? ` Battery ${battery()}%: calls and gadgets drain it; Charge is on its home screen.` : ''}`;   // the battery's tooltip (#196)
     case 'tab:rpg': return 'Age of Judgment (Tab)';
     case 'tab:excel': return 'Excel (Tab): it looks like work.';
     case 'sleep': return n.clock >= T.EARLIEST_SLEEP ? 'Log off and sleep: banks the run.' : 'Sleep opens at 23:00.';
     case 'witching': return 'Witching Hour: better drops, more sleep debt.';
+    case 'clock': return on('witching') ? `The Witching Hour starts at ${fmtClock(T.WITCHING_FROM)}: better drops, more sleep debt.` : '';   // the word before its Pointer (#196: the boys say it at 20:00)
     case 'music': return musicOn() ? 'Music on. Click: off (the game keeps its sounds).' : 'Music off: the game plays its sounds only. Click: on.';
     default: return '';
   }

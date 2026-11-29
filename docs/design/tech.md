@@ -33,7 +33,7 @@ self-contained `dist/index.html` that runs from any static host or as a claude.a
   The cuddle break (`herWinView.ts`) uses `#ebArea` like the break; the plan goes into `#planArea` over the whole frame,
   from her panel's and the right screen's canvases (`ui/plan.ts` holds the layout as data). The morning
   (`morningView.ts`) goes into `#morningArea`, drawn again only when it changes. The small pieces (`drawSmallPieces`
-  in `main.ts`): pause and How to hide into `#modalArea`, the microsleep's lids into `#microArea` (no input of its
+  in `main.ts`): pause and its record (How to play, #194) into `#modalArea`, the microsleep's lids into `#microArea` (no input of its
   own), away from the PC and the inspect window into `#rsSmall` over the right screen. Coach marks go into
   `#coachArea` and the real-life tooltips into `#tipArea` (both let the pointer through); the RPG's tooltip card is
   part of the battle area's or the panel's view (`setRpgTip` in `liveRpg.ts`). Q4 (`q4View.ts`) is drawn into the

@@ -99,7 +99,7 @@ drag (the lines follow the pointer; let go and it settles on a line's edge, so n
 wheel (a line at a time); a new line while you read back keeps your place; a chip at the bottom right goes back to
 the newest; a thin scroll bar on the right edge. **What she says is not in it** (#139): her words come from behind
 the door ([her.md](her.md)), what happened around them stays ("CAUGHT!", "Mood +5."). **No tips** (#141): the game
-chat says what happened, never how to play; the coach marks and the How-to cards teach. No header, no tabs.
+chat says what happened, never how to play; the tutorial teaches (#194). No header, no tabs.
 
 **Monitor chrome.** The Win98 taskbar under the screen: Start, the app buttons for Age of Judgment (the RPG he plays, #102; its button fits "Age of Judgment · Tab") and Excel ("Tab"
 on the one you would switch to), the power button "Sleep" (greyed with "23:00+" until bedtime), the wallet (in dollars, #105) and
@@ -255,7 +255,7 @@ listening, so her sounds are the most important ones in the game.
     unheard), with the effects under it (above): over her through the shut door, about level with her TV while you
     peek. A new track crossfades in over `MUSIC_FADE_SEC`
     (1.6 s); paused, the music holds its place silently; none while the launch runs (it has its own theme) or off the
-    night. Ravenhold starts as the town comes in at the launch's end (#166), under the boys' chat and the How-to cards
+    night. Ravenhold starts as the town comes in at the launch's end (#166), under the boys' chat
     (0.109 held it until the last card closed). `test/music.py` checks it.
 - **Excel in front: the RPG is silent, Excel's mall wave plays** (#164, #168; `tools/sfx/excel_music.py`, played by
   `ui/music.ts`). From the moment you press Tab toward Excel, Age of Judgment's window sound shuts (`AOJ_MUTE_SEC`,
@@ -373,7 +373,7 @@ front, below her: both read at once.
   grid px, so it survives the dither exactly. Away from the PC (making her tea) the chair stands empty.
 - **His head is the headset button** (#49): click it (or press H). A small headset icon on the wall beside his head is
   always there, grey when off and cyan when on. Hover: a cyan ring and "Click: headset on (H)" under his head (never over
-  the door). A coach mark teaches it after your first passed visit, unless you found the headset first.
+  the door). The tutorial's `headset` Lesson teaches it after her first visit that passes, unless you found the headset first.
 - **The plan on the wall** (#35, #41): only the corner of a blue sheet taped to the wall shows, coming in from the
   left edge of the frame; that corner is the click area. Click it (the cursor
   turns to a magnifier) and it opens large over the panel: the same plan with the dashed line of sight and no
@@ -439,7 +439,7 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
   Rejected: 30 fps (dropped frames next to the desk's halves); dithering in sRGB on a downscaled copy (cheaper, but
   bright edges like his glasses' glow came out darker than the stills).
 - **"Hold the door to peek" moved into the door's tooltip** (0.67): at grid size the handwritten hint on the door
-  was unreadable. The first-night coach mark still teaches peeking.
+  was unreadable. The tutorial's `peek` Lesson teaches peeking.
 - **The drink key is G** (0.66; decisions 2026-11-19): G for Goblin, the keycap is drawn on the Drink button and the
   keyboard's G key lights up. M was for Monster. G was free (F is the Priest's ultimate, H the headset).
 - **HP only on the sprites and the skill-bar portraits** (0.45): one value in one place; the party cards show what

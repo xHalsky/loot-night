@@ -14,7 +14,7 @@ const HEROES = [
 const SKILL_NAME = { taunt: 'Taunt', cleave: 'Bash', shield: 'Last Stand', backstab: 'Backstab', smoke: 'Smoke Bomb', pickpocket: 'Heist', hellfire: 'Fire', frost: 'Frost', soul: 'Cataclysm', mend: 'Mend', ward: 'Ward', judge: 'Miracle' };
 
 // ---------------------------------------------------------------- corner overlay + portal + buffs
-function cornerOverlay(st, t) {
+function cornerOverlay(st, t, hit) {
   smokeU(0, 0, 104, 36, 0.66);
   const [a, ...rest] = st.where.split(' · ');
   text(a, 4, 4, 'tiny', P.u6, { shadow: P.void });
@@ -23,6 +23,7 @@ function cornerOverlay(st, t) {
   // Flow is yellow (its own UI-only colour, apart from gold and from Zone's cyan); on a step-up it flashes moon white
   const w = text('Flow x' + st.flow, 4, 19, glow ? 'silkb' : 'tiny', glow ? P.moon : P.flow, glow ? { outline: P.flow } : { shadow: P.void });
   flowBar(4 + w + 4, 20, 30, 4, st.flowBar, glow);
+  if (hit) liveHit(2, 17, w + 40, 9, '', '', FLOW_TIP);   // the live game: Flow's tooltip (#196)
 }
 // the Flow bar: an engraved groove filled with flat yellow (palette-exact, no dither), a pale top row
 function flowBar(x, y, w, h, f, glow) {
@@ -277,11 +278,14 @@ function skillBar(st, t) {
 const SOUL = ['..X..', '.XM..', '.XMX.', 'XMMMX', 'XMMMX', '.XXX.'];
 function soulGlyph(x, y, dim) { sprite(x, y, SOUL, dim ? { X: 'u3', M: 'u4' } : null); }
 // footer: gold · Souls on the left, the record on the right
-function footerMoney(X0, PW, st) {
+const FLOW_TIP = 'Flow: watch the fight and the party hits harder. Look away and it falls.';   // its tooltip (#196)
+const SOULS_TIP = 'Souls: from floors, bosses and salvage. They buy skills and buildings. A wipe keeps them.';
+function footerMoney(X0, PW, st, hit) {
   const fh = st.trash ? 13 : 11, ty = H - (st.trash ? 8 : 7);   // the bag panels' footer is 2 px taller: the trash can stands in it (#148)
   for (let j = H - fh; j < H; j++) for (let i = X0; i < X0 + PW; i++) putU(i, j, j === H - fh ? 0.02 : j === H - fh + 1 ? 0.62 : lerp(0.34, 0.18, (j - H + fh - 2) / (fh - 3)) + 0.05 * (GR(i, j) - 0.5));
   let fx = X0 + 4; fx += text(st.gold + ' g', fx, ty, 'tiny', P.gold, { shadow: P.void }); fx += text(' · ', fx, ty, 'tiny', P.u4);
-  soulGlyph(fx, ty - 1); text(String(st.souls ?? st.scraps), fx + 7, ty, 'tiny', P.u6, { shadow: P.void });
+  soulGlyph(fx, ty - 1); const sw = text(String(st.souls ?? st.scraps), fx + 7, ty, 'tiny', P.u6, { shadow: P.void });
+  if (hit) panelHit(fx - 1, ty - 2, sw + 10, 9, '', '', SOULS_TIP);   // the live panel: the Souls counter's tooltip (#196)
   text('record ' + st.record, X0 + PW - (st.trash ? 19 : 4), ty, 'tiny', P.u5, { align: 'r', shadow: P.void });
 }
 // ---------------------------------------------------------------- side panel (140 x 232)

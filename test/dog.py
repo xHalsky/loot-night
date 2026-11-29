@@ -33,7 +33,7 @@ async def main():
         await go('newGame'); await pg.wait_for_timeout(200); await go('howtoClose')
         await ev("g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map','phone','dog'); n.phoneScript=[]; n.friendsLeft=0; n.visit.nextAt=1e9; n.apt.lastVisitEnd=1e9; n.lastDemand=-100; n.apt.calm=0; 0")
         await go('portal'); await pg.wait_for_timeout(800)
-        # 1 he jumps up; 2 he waits (the first time: the card)
+        # 1 he jumps up; 2 he waits (the first hint is the tutorial's dog Lesson now, #196; off under automation)
         await ev("n.lastDemand=-100; n.apt.activity='tv'; 0"); await go("dbgDog"); await ev("n.dog.sweet=2; 0")   # his favourite spot: the chin (the jump picks one at random)
         await pg.wait_for_timeout(250); await shot('1_jump', 0)
         await shot('2_wait', 1200)

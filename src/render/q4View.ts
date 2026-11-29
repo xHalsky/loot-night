@@ -18,6 +18,7 @@ export function q4View() {
     at: T.Q4_TITLE_AT, toyAt: T.Q4_TOY_AT, titles: Q4_TITLES,
     sheet: q.sheet, cells: q.cells, sums: q.sums, saves: q.saves, prev: n.prev, clearT: n.clearT, saveT: n.saveT,
     life: q.life, title: q.title, tShown: q4Shown(), wallet: g.zl, shownWallet: shownWallet(), shownTonight: shownTonight(), pay: n.pay,
+    hustleTip: `Fresh at the desk: pay x${T.Q4_HUSTLE_MAX}, fading over ${T.HUSTLE_DECAY_SEC} s.`,   // its status-bar tip (#196)
     mult: q4Mult(t), hustleX: q4Hustle(), cellNow: T.Q4_CELL * (1 + T.Q4_VLOOKUP * own('vlookup')) * q4Mult(t) * q4Hustle(), rate: q4Rate(t),
     full, canType: q4CanType(), ready: q4Ready(), saveGold: q4SaveGold(), goldNow: q4GoldNow(), promoOn: q4PromoOn(), fillOk: q4FillOk(),
     gold: (q4GoldPick() || {}).a ?? null,

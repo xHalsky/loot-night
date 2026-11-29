@@ -122,7 +122,7 @@ phone itself (she is awake and wondering; holding it back would let her walk in 
   |---|---|---|
   | Goblin Fuel | 29 | `SHOP_FUEL_CANS` (4) cans into the drawer, up to its 8; *full* when it is |
   | Dog chew | 29 | His next visit comes `SHOP_CHEW_SEC` (2 min) later (bought while he is in: the one after); once a night |
-  | Silent keys | 249 | Q4 makes half the Noise (kept) |
+  | Silent keys | 249 | Excel makes half the Noise (kept; #196: Q4 is a design name) |
   | Mini fridge | 599 | The energy break starts at the cold can on the desk, the drawer and the grab done (kept) |
   | Ergo chair | 899 | Tiredness builds at `SHOP_CHAIR_TIRED` (15% slower) (kept) |
   | New phone | 2,999 | The battery drains at `NEW_PHONE_DRAIN` (40% slower) (kept) |
@@ -179,8 +179,10 @@ dollars into the wallet the Auction House and the Shop use. The RPG fights on be
 - **The sheet:** one Excel 97 sheet laid out as tables in cells, each in its own space; no scroll bars, no gridlines,
   nothing hidden to scroll or slide to. Left: **the report** (North, South, East, West, Online down; Oct, Nov, Dec
   across; Total; a Review row where the stamps land) and **YOUR JOB** (the three steps in order, how to do each, what
-  each pays; the step you're on is gold). Right: **Q4 TONIGHT** (tonight's Q4 earnings in the money numeral, each
-  payment counting in as its coin lands; the wallet is the tray's; Hustle, Sort and Crunch chips, what a cell or the macros pay; the ledger line, what the last thing paid and why; the title and a bar
+  each pays; the step you're on is gold). Right: **TONIGHT'S PAY** (#196: Q4 is a design name; tonight's Excel
+  earnings in the money numeral, each payment counting in as its coin lands; the wallet is the tray's; Hustle, Sort and
+  Crunch chips (short forms when they'd reach the header's words; hovering Hustle's, the status bar says "Fresh at the
+  desk: pay x3, fading over 15 s."), what a cell or the macros pay; the ledger line, what the last thing paid and why; the title and a bar
   to the next) and **MACROS** (all six, always on screen). The toys sit on the toolbar with their names; the title bar's
   file goes up a version with each Save (FINAL_v4, v5...); the status bar always says what to do now, or why a click
   didn't work (crimson), and shows the last key. One pixel grid: Tiny5, Silkscreen Bold for headers, Micro 5 for the
@@ -341,8 +343,8 @@ microsleeps; then a `MONSTER_CRASH_SEC` crash (slower, Tiredness +`MONSTER_CRASH
 A shiba stands on the floor; from Thursday (the week: first at 90 s, then every 120 to 180 s) he jumps up and rests his head and front paws on the desk edge
 in front of the keyboard, whining (a little Noise). He keeps to the one-demand rule (the phone above): his
 arrival slides later while something else asks for you, never drops. The renderer draws him on the desk (grid doc
-7d) and on an overlay over the screen's bottom edge, so his ears rise in front of the taskbar. The first time, a card
-says *stroke his head, gently*.
+7d) and on an overlay over the screen's bottom edge, so his ears rise in front of the taskbar. The first time, the
+tutorial's `dog` Lesson rings his head ("Stroke his head with the mouse. Gently.", #196); his card says only *gently!*.
 
 Pet him by moving the mouse across his head (no button: the cursor turns into a hand there). Speed is measured in grid
 pixels: faster than `DOG_FAST` and he flinches (*gently!*, ears back, a little petting lost). One random spot (an ear
@@ -504,7 +506,8 @@ Flow, Zone and Tired are not here (#49): they have their own place (the corner, 
   closed, as every interrupt must be escapable; the cables stay out until fixed. Rejected: keeping the DOM dog over
   the new desk (a different pixel scale in one picture); a stricter `DOG_FAST` (760, tried during the build: a normal
   quick stroke flinched); counting the fast fix from the slam (the window had not opened yet).
-- **The inspect window opens when the drink first matters** (0.73, V11 #76). The handoff's call was "the first time you
+- **The inspect window opens when the drink first matters** (0.73, V11 #76; since 0.130.0, #196, it is the tutorial's
+  `fuel`: banked in `lootnight.prefs` with the rest, so a new game doesn't show it again, and off when tutorials are). The handoff's call was "the first time you
   have cans"; in this build that is the start of the first night, right after the How-to card, so it would be the
   second card in a row before anything has happened. It opens instead the first time you get tired enough to yawn
   (the moment the Drink button lights and the drink is the answer) or the first time you reach for it, whichever is

@@ -38,7 +38,7 @@ export const tutPending = (id: string) => tutOn() && !banked(id);
 
 interface Cur { id: string; t: number; arg: string; mark: number; town: boolean; clock: number; first: boolean; t0?: number }
 let cur: Cur | null = null;
-const queue: { id: string; at: number; arg: string }[] = [];
+export const queue: { id: string; at: number; arg: string }[] = [];
 let rt = 0, ct = 0, lastEnd = -1e9, lastPtr = -1e9;
 const GUIDED = ['steps', 'cover', 'clear'];   // the first visit, back to back (no spacing inside)
 let guided = false;
@@ -60,6 +60,8 @@ export function tut(id: string, arg: string | number = '') {
   if (cur?.id === id) return;
   const q = queue.find(x => x.id === id);
   if (q) { if (d.form === 'pointer') q.at = rt; q.arg = String(arg); return; }   // a Pointer's new trigger: its 10 s start again
+  const te = TESTS[id];
+  if (te?.valid && !te.valid({ id, t: 0, arg: String(arg), mark: 0, town: false, clock: 0, first: false })) return;   // its moment isn't on (no queue, no log)
   queue.push({ id, at: rt, arg: String(arg) });
 }
 /** The player did the thing: its Lesson is done; one not shown yet is banked silently (rule 5). */

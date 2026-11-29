@@ -10,6 +10,12 @@ import { nodeState } from './tree';
 import { NODES } from '../data/trees';
 import { q4YouCells } from './q4';
 import { sendHerSoon } from './apartment';
+import { preBlocked } from './preemptive';
+import { deviceBlocked, battOn } from './home';
+import { cansInSight } from './visits';
+import { onLap } from './lapsit';
+import { DEVICES } from '../data/home';
+import { NEW_TONIGHT } from '../data/tutorial';
 import { maxHp } from './stats';
 import type { HeroId } from '../core/state';
 import type { NodeId } from '../data/trees';
@@ -20,7 +26,7 @@ import type { NodeId } from '../data/trees';
 // it changes), so a dropped one waits for the next time its trigger happens (rule 3).
 
 let night: Night | null = null;
-let W = { phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, oop: false, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0 };
+let W = { first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, batt: 100, asleep: false, raidOk: false, homeOk: false, bedAsk: false, phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, oop: false, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0 };
 const hearts = (n: Night) => Math.ceil((100 - n.mood) / 20);
 
 /** The cheapest Shop item on tonight's shelves (the Shop opens Monday: For you and For her). */
@@ -48,21 +54,35 @@ tutTests({
   peek: { done: () => N().peeking || !!N().lean },
   snack: { done: () => N().visit.result !== 'offer', valid: () => N().visit.stage === 'in' && N().visit.kind === 'snack' },
   outpos: { done: () => !S.g.heroes.some(h => outOfPosition(h)), valid: () => N().location === 'dungeon' },
+  // later nights (#196)
+  chat: { done: () => (N().visit.chat?.asked ?? 0) > 0 && N().visit.result === 'chat', valid: () => N().visit.kind === 'chat' && N().visit.stage !== 'idle' && !['caught', 'deaf'].includes(N().visit.result ?? '') },
+  text: { done: () => N().pre?.id === 'text' },
+  raid: { done: () => N().pre?.id === 'raid' },
+  dog: { done: () => N().dog.pet > 0.001, valid: () => N().dog.stage === 'up' },
+  cans: { done: () => N().cansHidden, valid: () => ['hall', 'handle'].includes(N().visit.stage) && cansInSight() },
+  call: { done: () => { const g = N().game; return !(g?.kind === 'phone' && g.app === 'friends') || (g.beat ?? 0) > 0; } },
+  tease: { done: () => !!N().visit.result, valid: () => N().visit.kind === 'tease' && N().visit.stage === 'in' },
+  comebed: { valid: () => { const v = N().visit; return v.kind === 'tease' && !!v.bed && v.stage === 'in' && !v.result; } },
+  lap: { done: () => (N().visit.chat?.asked ?? 0) > 0, valid: () => onLap() },
+  towel: { done: () => N().pre?.id === 'towel', valid: () => N().herAsk?.kind === 'towel' || N().pre?.id === 'towel' },
 });
+/** Something on the Home app you can use now: tea (your money) or a gadget you own (its battery). */
+const homeNow = () => deviceBlocked('tea') === '' || DEVICES.some(d => deviceBlocked(d.id) === '');
 
 /** Each frame (real seconds): the triggers. */
 export function tutWatch(dt: number) {
   const n = N(), g = S.g, r = rules();
   if (night !== n) {   // a new night: fresh edges
     night = n;
-    W = { phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, oop: false, wallet: g.zl, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0 };
+    W = { first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, homeOk: false, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, oop: false, wallet: g.zl, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0 };
   }
   if (g.voice || g.howto) return;   // the night hasn't started: Let's go first
   W.rt += dt;
-  const started = W.rt < 0.2;   // the night's first frame after Let's go
+  const started = W.first; W.first = false;   // the night's first frame after Let's go
 
   // ---- 20:00: the night's Heads-up (Monday: tonight; later nights: New tonight, T3)
   if (started && r.week === 1 && r.day % 7 === 0) { tut('tonight'); tut('portal'); }
+  if (started && r.week === 1 && NEW_TONIGHT[r.day % 7]) tut(NEW_TONIGHT[r.day % 7]);   // New tonight (#196)
   if (n.location === 'town' && W.loc !== 'dungeon' && !banked('portal')) tut('portal');
 
   // ---- the party
@@ -106,10 +126,38 @@ export function tutWatch(dt: number) {
   if (hearts(n) < W.hearts) tut('mood');
   if (g.zl >= cheapest() && g.zl > W.wallet && n.visit.stage === 'idle' && on('shop')) tut('shop');   // Excel just paid, and it covers something
 
+  // ---- her, later nights (#196): each at its first use; the Lessons wait while their moment lasts
+  if (n.visit.kind === 'chat' && ['hall', 'handle', 'in'].includes(n.visit.stage) && !['caught', 'deaf'].includes(n.visit.result) && on('chat')) tut('chat');
+  if (n.visit.kind === 'snack' && ['hall', 'handle'].includes(n.visit.stage) && cansInSight()) tut('cans');
+  if (n.visit.kind === 'tease' && n.visit.stage === 'in' && !n.visit.result) { tut('tease'); if (n.visit.bed && !W.bedAsk) tut('comebed'); }
+  W.bedAsk = n.visit.kind === 'tease' && !!n.visit.bed && n.visit.stage === 'in' && !n.visit.result;
+  if (onLap()) tut('lap');
+  if (n.herAsk?.kind === 'towel') tut('towel');
+  if (n.dog.stage === 'up' && n.dog.pet <= 0.001 && T.DOG_WAIT_SEC - n.dog.t >= T.TUT_DOG_SEC && on('dog')) tut('dog');   // once he's up (his jump)
+  if (g.goodwill > W.goodwill + 0.01 && W.rt > 0.5) tut('goodwill');   // its first gain (a carried-over bank isn't one)
+  if (n.apt.asleep && !W.asleep && on('bed')) tut('asleep');   // she went to bed: a Heads-up (the night's one more)
+  // ---- the phone
+  const withHer = ['hall', 'handle', 'in'].includes(n.visit.stage) || !!n.lap;   // at your door, or leaning into your face after it
+  if (W.withHer && !withHer) { W.visitEnd = W.rt; if (n.visit.result !== 'caught' && on('headset')) tut('headset'); }   // she has gone: time to learn what the headset costs (#49)
+  W.withHer = withHer;
+  if (W.rt - W.visitEnd < 3 && on('messages') && !preBlocked('text')) { tut('text'); W.visitEnd = -1e9; }   // her visit just ended: a text buys time now
+  const raidOk = on('messages') && !preBlocked('raid');
+  if (raidOk && !W.raidOk) tut('raid');
+  W.raidOk = raidOk;
+  const homeOk = on('home') && n.visit.stage === 'idle' && !n.apt.asleep && homeNow();
+  if (homeOk && !W.homeOk) tut('home');
+  W.homeOk = homeOk;
+  const batt = battOn() ? n.home.batt : 100;
+  if (batt < 100 && W.batt >= 100) tut('battery');   // its first spend
+  if (n.game?.kind === 'phone' && n.game.app === 'friends' && n.game.stage === 'talk') tut('call');
+
   // ---- you
   if (n.clock >= T.EARLIEST_SLEEP && W.clock < T.EARLIEST_SLEEP) tut('sleep');
+  if (n.yawn > 0 && W.yawn <= 0 && on('tired')) tut('tired');   // the first yawn
+  if (n.clock >= T.BEDTIME && W.clock < T.BEDTIME && on('tired') && !rules().end) tut('late');   // 01:00, bedtime: the night goes on
+  if (n.clock >= T.WITCHING_FROM && W.clock < T.WITCHING_FROM && on('witching')) tut('witching');
 
-  W.phase = n.phase; W.loc = n.location; W.clock = n.clock; W.hearts = hearts(n); W.flowStep = fs; W.heardAt = n.apt.heardAt; W.activity = n.apt.activity; W.floor = n.floor; W.wallet = g.zl; W.visit = n.visit.stage; W.souls = g.mats;
+  W.yawn = n.yawn; W.goodwill = g.goodwill; W.batt = batt; W.asleep = n.apt.asleep; W.phase = n.phase; W.loc = n.location; W.clock = n.clock; W.hearts = hearts(n); W.flowStep = fs; W.heardAt = n.apt.heardAt; W.activity = n.apt.activity; W.floor = n.floor; W.wallet = g.zl; W.visit = n.visit.stage; W.souls = g.mats;
 }
 /** The player's own cast (not an autocast): the skills Lesson is done. */
 export const tutCast = () => tutDid('skills');

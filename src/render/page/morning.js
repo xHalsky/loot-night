@@ -122,7 +122,7 @@ function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
     y += 19;
   }
   y += 2;
-  if (data.q4) { zl9('Q4 last night: +$' + data.q4, sx + 8, y, 'tiny', C9.moss); y += 12; }
+  if (data.q4) { zl9('Excel pay: +$' + data.q4, sx + 8, y, 'tiny', C9.moss); y += 12; }
   for (let i = sx + 6; i < sx + sw - 6; i++) putI(i, y, (i & 1) ? C9.tan : C9.beige);
   y += 5;
   wrap9(NOTE, sw - 16).forEach((l) => { text(l, sx + 8, y, 'tiny', C9.brown); y += 9; });

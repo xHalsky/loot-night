@@ -1,9 +1,9 @@
 # The small pieces (V11, #76; grid doc 7k), the full-frame and right-screen ones, with the real mouse and keys:
 # no card at the night's start (#195), pause (Esc, Resume, How to play from it: the record, #194), the microsleep (closing, shut,
 # a click wakes you), away from the PC (charging the phone; the close box comes back early)
-# and the Goblin Fuel inspect window (once, when you first get tired; G drinks; never again). Screenshots
+# and the Goblin Fuel inspect window (once, when you first get tired; G drinks; never again; the tutorial's `fuel`, #196). Screenshots
 # test/shots/small_*.png and a sheet test/shots/small_sheet.png next to stills 062 to 065, 075 and 076.
-import asyncio, os
+import asyncio, os, re, json
 from playwright.async_api import async_playwright
 from PIL import Image
 GO = "([a,arg])=>{const e=document.createElement('button'); e.dataset.act=a; if(arg!=null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
@@ -30,6 +30,9 @@ async def main():
                     await pg.mouse.move(box[0] + x * box[2], box[1] + y * box[2])
                     if await pg.evaluate(f"()=>document.getElementById('{cid}').style.cursor") == want: return (box[0] + x * box[2], box[1] + y * box[2])
             return None
+        # the tutorial on, everything banked but the Goblin Fuel window (#196: it is the tutorial's fuel, off under automation)
+        ids = [i for i in re.findall(r"^  (\w+): \{ form:", open('src/data/tutorial.ts').read(), re.M) if i != 'fuel']
+        await pg.add_init_script("window.__lnTutorials = true; localStorage.setItem('lootnight.prefs', JSON.stringify({music: false, tutorial: {seen: %s, shows: {}, off: false}}))" % json.dumps({i: 9 for i in ids}))
         await pg.add_init_script('window.__lnDay = 1'); await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(500)
         await go('newGame'); await pg.wait_for_timeout(600)
         await ev("L.launch.skip(); 0"); await pg.wait_for_timeout(400); await go('voiceOk'); await pg.wait_for_timeout(200)   # the boys' chat and the launch come first, then Let's go (test/week.py, test/launch.py)

@@ -75,7 +75,7 @@ flyer's 27 px over its centre); the Gaoler, the Inquisitor and the Abbot stand a
 
 **Enemies.** Three plain ones (Hollow, the flyers, Revenant) and three that each ask for a
 different answer, joining from floors 2, 3 and 4. The first time you meet one, a line says what it is and does, never
-what to do about it (#141; the coach marks teach): "New: Penitent. Its Hook drags your last hero to the front."
+what to do about it (#141; the tutorial teaches): "New: Penitent. Its Hook drags your last hero to the front."
 
 | Enemy | From | Role | Answer |
 |---|---|---|---|

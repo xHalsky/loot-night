@@ -4,6 +4,7 @@ import { eyesBusy } from '../systems/eyes';
 import { askAwaySec } from '../systems/asks';
 import { lapSitQ } from '../systems/lapsit';
 import { S, N } from '../core/state';
+import { on } from '../systems/week';
 import { T } from '../config/tuning';
 import { moodZone } from '../systems/meters';
 import { hasLife } from '../systems/affixes';
@@ -154,7 +155,7 @@ export function herTip(key: string): string {
     case 'coming': return 'Go to bed with her. The night ends here, like Sleep, and the morning is the best one. No Witching Hour tonight.';
     case 'cuddleYes': return 'Go to her. The party fights on without you.';
     case 'cuddleNo': return 'Stay. She will not be happy.';
-    case 'door': return 'Your door. Hold it to peek out: the crack shows what she is doing.';
+    case 'door': return on('lean') ? 'Your door. Hold it to lean in and watch. Leaning, the wheel opens it wider and the right button looks closer.' : 'Your door. Hold it to peek out: the crack shows what she is doing.';   // lean in's controls (#196: the record and this tooltip)
     case 'headset': return n.headset ? 'Headset: on. Click your head or press H to take it off and hear her again.' : `Headset: click your head or press H. After ${T.ZONE_FILL_SEC} s you are in the Zone, but you can't hear her.`;   // the shared tooltip (#103)
     case 'plan': return 'The plan: who hears you, what the crack shows. Click it to open it.';
     default: return '';

@@ -138,10 +138,11 @@ rule stands (she sees you fast and comes over). Spying pays no Goodwill.
 bathroom (her at the basin in her sheet mask) and the bedroom; her shower or bath steam fogs it to her outline, clearing
 `MIRROR_DEFOG_SEC` (20) s after.
 
-**Taught on Tuesday** (week one 2b): Billy's note ("hold your door open longer: you lean in and see what she's
-doing"), the Lean in tile in How to hide (five tiles), her yoga first (no visit meanwhile), three coach marks: the door
-("She is doing yoga..."; holding the door ends its crawl), the slit ("Move the mouse to look...", till you lean through a
-stop or let go), her first tell ("She is turning", the game crawls till you let go: it never spots you). The first lean
+**Taught on Tuesday** (week one 2b, #196): the New tonight Heads-up ("your door shows more"), her yoga first (no visit
+meanwhile), the tutorial's three Lessons: `lean1` at the door ("She's busy. Hold your door open to lean in and
+watch."; holding the door ends its crawl), `lean2` on the slit ("The mouse looks around. Let go to play.", till you
+lean through a stop or let go), `lean3` at her first tell ("Let go now, or she sees you.", the game crawls till you let
+go: it never spots you). The wheel and the right button are in the pause record and the door's tooltip. The first lean
 can't be told on in its first `LEAN_FIRST_SAFE_SEC` (6 s).
 
 **Visit telegraph.**

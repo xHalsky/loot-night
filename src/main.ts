@@ -76,7 +76,7 @@ import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
 import { load, wipeSave, hasSave } from './systems/save';
 import { addMood } from './systems/meters';
-import { tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked } from './systems/tutorial';
+import { queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked } from './systems/tutorial';
 import { TUT, RECORD_TILES } from './data/tutorial';
 import './systems/tutwatch';   // the tutorial's triggers (#195, #196)
 import { pcSound } from './ui/pcsound';
@@ -758,7 +758,7 @@ function monsterKey() {
 }
 /** The first reach for the drink shows what it is first (V11): Drink G in the window goes on to the break. */
 function drinkOrInspect() {
-  if (S.g.monsters > 0 && !S.g.tipsSeen.includes('inspect:fuel')) { S.g.tipsSeen.push('inspect:fuel'); inspectOpen = true; sfx.click(); return; }
+  if (S.g.monsters > 0 && tutPending('fuel')) { tutDid('fuel'); inspectOpen = true; sfx.click(); return; }   // banked in the tutorial as fuel (#196)
   openMonster();
 }
 
@@ -946,7 +946,7 @@ function inspectView() {
 function drawSmallPieces() {
   const g = S.g, n = g.night, now = performance.now(), t = now / 1000, ready = PK.ready() && !!n && g.screen === 'night';
   // the inspect window opens by itself the first time the drink matters: tired enough to yawn (the Drink button lights)
-  if (ready && !inspectOpen && on('fuel') && g.monsters > 0 && !g.tipsSeen.includes('inspect:fuel') && !g.paused && !g.howto && n.tired >= T.TIRED_YAWN && !demandActive() && !n.switching && n.monitor === 'rpg') { g.tipsSeen.push('inspect:fuel'); inspectOpen = true; }
+  if (ready && !inspectOpen && on('fuel') && g.monsters > 0 && tutPending('fuel') && !tutCur() && !g.paused && !g.howto && n.tired >= T.TIRED_YAWN && !demandActive() && !n.switching && n.monitor === 'rpg') { tutDid('fuel'); inspectOpen = true; }
   if (inspectOpen && (!ready || n.game || n.pre || n.switching)) inspectOpen = false;
   // pause, How to hide
   if (!g.paused) recordOpen = false;
@@ -1047,6 +1047,12 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'coming': return her(h => h.tip === 'coming');
     case 'ask': return her(h => h.tip === 'ask');
     case 'herChat': return her(h => h.act === 'chatAnswer' || h.act === 'lapSitAnswer');
+    case 'chatPrep': {   // the chat Lesson (#196) rings the next step: Excel, then the headset, then her answers
+      const n = N();
+      if (n.monitor !== 'excel' && !n.switching) return desk(h => h.act === 'showExcel');
+      if (n.headset) return [52, 198, 50, 46];
+      return her(h => h.act === 'chatAnswer') ?? her(h => h.tip === 'heard');
+    }
     case 'door': return frameOf('herArea', 296, 720, doorRect());   // the door in the webcam view (camera px)
     case 'head': return [52, 198, 50, 46];
     case 'webcam': return [4, 4, 140, 236];
@@ -1123,7 +1129,7 @@ setTutBlock(() => inspectOpen || planOpen || !!S.g.night?.pre?.away || !!S.g.nig
 // on the PC's taskbar, her paper on her panel and her windows, the RPG's leather card in the game screen (drawn by the
 // battle area or the panel). Items keep their DOM card (the side panel's item details).
 const tipCanvas = el('tipArea') as HTMLCanvasElement, tipCtx = tipCanvas.getContext('2d')!;
-const PC_TIPS = new Set(['tab:rpg', 'tab:excel', 'sleep', 'witching', 'music']);   // the PC's yellow Win98 tips (the tray's speaker, #167)
+const PC_TIPS = new Set(['tab:rpg', 'tab:excel', 'sleep', 'witching', 'clock', 'music']);   // the PC's yellow Win98 tips (the tray's speaker, #167)
 type TipModel = { style: 'desk' | 'pc' | 'her'; title?: string; key?: string; lines: [string, string][]; note?: string };
 /** The DOM tooltip's HTML as card lines: the name, plain lines, and its coloured notes as + (green), - (red) or a note. */
 function htmlLines(html: string): [string, string][] {
@@ -1332,7 +1338,7 @@ function drawPhone() {
 const phScroll = new Scroller();
 let phScrollRect: number[] | null = null, phScreenKey = '', phPending: { act: string; arg: string } | null = null;
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { feedScroll, phScroll, hold });   // for the tests
-Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tut: { log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
+Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tut: { T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
 const phXY = (ev: PointerEvent | WheelEvent) => { const r = phCanvas.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * phCanvas.width, ((ev.clientY - r.top) / r.height) * phCanvas.height] as const; };
 const phHitAt = (x: number, y: number) => { for (let i = phHits.length - 1; i >= 0; i--) { const h = phHits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; } return null; };

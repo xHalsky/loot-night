@@ -10,7 +10,7 @@ export interface ShopItem { id: ShopId; tab: 'you' | 'her' | 'home'; g: string; 
 export const SHOP_ITEMS: ShopItem[] = [
   { id: 'fuel', tab: 'you', g: 'can', name: 'Goblin Fuel', fx: `${T.SHOP_FUEL_CANS} cans for the drawer (it holds ${T.MONSTER_DRAWER}).`, kind: 'repeat', needs: 'fuel' },
   { id: 'chew', tab: 'you', g: 'chew', name: 'Dog chew', fx: `His next visit comes ${T.SHOP_CHEW_SEC / 60} min later. One use.`, kind: 'night', needs: 'dog' },
-  { id: 'keys', tab: 'you', g: 'keys', name: 'Silent keys', fx: 'Q4 makes half the Noise.', kind: 'own' },
+  { id: 'keys', tab: 'you', g: 'keys', name: 'Silent keys', fx: 'Excel makes half the Noise.', kind: 'own' },
   { id: 'fridge', tab: 'you', g: 'fridge', name: 'Mini fridge', fx: 'A cold can already waits on the desk.', kind: 'own', needs: 'fuel' },
   { id: 'chair', tab: 'you', g: 'chair', name: 'Ergo chair', fx: `Tiredness builds ${Math.round((1 - T.SHOP_CHAIR_TIRED) * 100)}% slower.`, kind: 'own', needs: 'tired' },
   { id: 'phone', tab: 'you', g: 'phone', name: 'New phone', fx: `The battery drains ${Math.round((1 - T.NEW_PHONE_DRAIN) * 100)}% slower.`, kind: 'own', needs: 'home' },

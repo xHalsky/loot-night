@@ -463,6 +463,7 @@ export const T = {
   TUT_SHOWS_MAX: 2,               // closed without doing it: shown once more, then banked
   TUT_GUIDED_AFTER_SEC: 40,       // the guided first visit (#195): she comes once the party has been down this long...
   TUT_GUIDED_MAX_SEC: 120,        // ...or this long after Let's go, whichever is first (within 2 minutes, safe)
+  TUT_DOG_SEC: 1,                 // the dog Lesson waits this long after he jumps up (#196: his jump, then the ring round his head)
   // His face in the webcam view (#37, #38): reactions and status, no gameplay effect (yet: #39 poker face)
   HIS_GRIN_RARITY: 3,             // an epic or better drop makes him grin...
   HIS_GRIN_SEC: 2.5,              // ...for this long

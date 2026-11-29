@@ -255,9 +255,9 @@ shrinking the phone (its chat must stay readable) and leaving it over the monito
 - **The boys' first chat is paced to it** (`FIRST_CHAT`): the phone rises into your hand at 20:00 and the bubbles come
   one at a time after their typing dots (1.6 s), arriving at **2.6, 5.0, 8.4, 10.2, 12.8, 23.4, 29.6 and 37.0 s**
   (#133: Paweł asked for more to read while it boots, four mood lines; none from 17 to 23 s so the title's sounds stand
-  alone, §7b; #135: Mike's Tab tip dropped, the How-to cards teach it, and the last lands 3 s before the town comes in).
+  alone, §7b; #135: Mike's Tab tip dropped, the tutorial teaches it (#195), and the last lands 3 s before the town comes in).
   Until 40 s there is no button (#142: no loading pill); **at 40 s, as Ravenhold comes in, the gold Let's go appears**
-  and the night waits for the player's click (#142); the How-to cards follow. This replaces Monday's `CHAT_FIRST_SEC` /
+  and the night waits for the player's click (#142); then the night (the How-to cards are gone, #195). This replaces Monday's `CHAT_FIRST_SEC` /
   `CHAT_TYPE_*` pacing (about 6 s for six).
 - All fades are palette-exact (a Bayer-dithered fade to and from the void colour), never a blend.
 - **The studios are Halsky Labs (publisher) and Procrastination Studios (developer)** (Paweł). Both get a trademark

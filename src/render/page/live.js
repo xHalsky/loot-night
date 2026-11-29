@@ -383,7 +383,7 @@ function liveBattleArea(ctx, vm, t) {
   if (vm.juice) for (const c of vm.juice.casts) castCallout(c);   // the skill's name over the caster (#192), a buff's or a heal's icon over it (#193)
   for (const f of vm.flies) text(f.text, Math.round(f.x), Math.round(f.y), 'tiny', P[LIVE_IDX[f.idx] || 'moon'], { align: 'c', outline: P.void });
   // the corner, the portal, the buffs
-  cornerOverlay(vm.corner, t);
+  cornerOverlay(vm.corner, t, true);
   const [px, pw] = portalButton({ inBattle: !vm.portalOk, label: vm.bank });
   if (vm.portalOk) liveHit(px, 28, pw, PORTAL_H, 'toTown', '', vm.bank === '15 min' ? 'Back to the city, 15 min' : `Back to the city, 15 min: banks this run (${vm.bank.slice(5)})`);
   buffs(vm.buffs, t);
@@ -501,7 +501,7 @@ function livePaths(ctx, st, t) {
   if (hov >= 0 && hov < n) pathNote(st, st.cards[hov], nx, ny, 114, hov === st.safest);
   else { text('FLOOR ' + st.floor, nx, ny, 'silkb', NOTE_INK); wrapInk('Hover a path to read it.', nx, ny + 12, 114, NOTE_INK); }
   const fw = text('Flow x' + st.flow, 20, 20, 'tiny', P.u1);
-  flowBar(20 + fw + 4, 21, 30, 4, st.flowBar, false);
+  flowBar(20 + fw + 4, 21, 30, 4, st.flowBar, false); liveHit(18, 18, fw + 40, 9, '', '', FLOW_TIP);
   const [px, pw] = portalPlate(W - 18, 15, st.portalLabel, st.portalOk, { right: true });
   if (st.portalOk) liveHit(px, 15, pw, PORTAL_H, 'toTown', '', st.portalLabel === '15 min' ? 'Back to the city, 15 min' : `Back to the city, 15 min: banks this run (${st.portalLabel.slice(5)})`);
   const awayF = st.away / MAP_AWAY_SEC;
@@ -590,7 +590,7 @@ function liveTreePanel(st, t) {
   shadowU(X0 + 4, ry, PW - 8, 13, { k: 0.5, r: 2, dx: 1, dy: 2 }); plateU(X0 + 4, ry, PW - 8, 13, { top: 0.4, bot: 0.22, hi: 0.72 });
   text('Respec · free while testing', X0 + PW / 2, ry + 4, 'tiny', P.u6, { align: 'c', shadow: P.void });
   panelHit(X0 + 4, ry, PW - 8, 13, 'treeRespec', st.hero, 'Every Soul spent in this tree comes back.');
-  footerMoney(X0, PW, { gold: st.gold, souls: st.souls, record: st.record });
+  footerMoney(X0, PW, { gold: st.gold, souls: st.souls, record: st.record }, true);
 }
 // the side panel (V2, #53): for now the Skill Tree tab; the other tabs are still the DOM panel
 function livePanel(ctx, st, t) {
@@ -729,7 +729,7 @@ function livePartyPanel(st, t) {
   liveBag(st, X0, PW, 113);
   if (st.nope > 0) { const sh = Math.round(Math.sin(st.nope * 40) * 2 * st.nope); frameI(X0 + 1 + sh, 124, PW - 2, Math.ceil(st.bag.length / 6) * 22 + 3, P.crimson); }   // bag full: nuh-uh (#189)
   for (let j = H - 11; j < H; j++) for (let i = X0; i < X0 + PW; i++) putU(i, j, j === H - 11 ? 0.02 : j === H - 10 ? 0.62 : lerp(0.34, 0.18, (j - H + 9) / 8) + 0.05 * (GR(i, j) - 0.5));
-  footerMoney(X0, PW, st);
+  footerMoney(X0, PW, st, true);
   trashCan(st, X0, PW, t);
   lootFlights(st.flights, BA_W, t);   // a drop flying in from the floor (#189)
   void top;
@@ -766,7 +766,7 @@ function liveTownPanel(st, t) {
   text(`Enter the dungeon · floor ${F0}`, bx + bw / 2, by + 5, 'tiny', P.moon, { align: 'c', shadow: P.void });
   panelHit(bx, by, bw, bh, 'portal', '', `Into the Shadow Crypt at floor ${F0} (15 min).`);
   liveBag(st, X0, PW, 121);
-  footerMoney(X0, PW, st);
+  footerMoney(X0, PW, st, true);
   trashCan(st, X0, PW, t);
 }
 // the panel's dispatcher (replaces the Skill-Tree-only one above)
@@ -854,7 +854,7 @@ function liveServicePanel(st, t) {
     if (S0.ok) panelHit(X0 + 4, y + 25, PW - 8, 15, 'svcRun', '', S0.cost || '');
     for (const [k, ln] of wrapTiny(S0.note || '', PW - 8).entries()) text(ln, X0 + 4, y + 46 + k * 7, 'tiny', P.u4, { shadow: P.void });
   }
-  footerMoney(X0, PW, st);
+  footerMoney(X0, PW, st, true);
 }
 
 // the RPG's tooltip card next to the pointer (V11, #76; grid doc 5c, 7k): tip { x, y, w, lines [kind, text] }, kinds
