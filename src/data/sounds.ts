@@ -16,7 +16,7 @@ export const MIX: Record<string, number> = {
   // wipe, and the SMASH wind-up. The blows come about once a second all night: quiet, under everything; the skills a
   // step up; the big moves, the bosses' falls and the audio-first cues the loudest.
   // the audio-first ones a step over the rest, since every effect is trimmed under the music (AOJ_SFX_GAIN, #161)
-  legendary: 1.4, bagfull: 1.0, goblin: 1.0, goblincatch: 1.07, goblinlost: 0.82, down: 1.0, enrage: 1.32,
+  legendary: 1.4, bagfull: 1.0, goblin: 1.27, goblincatch: 1.21, goblinlost: 0.63, down: 1.0, enrage: 1.32,
   wipe: 1.07, slam: 0.75, coins: 0.5, trash: 0.5,
   rpg_slash: 0.22, rpg_stab: 0.2, rpg_bolt: 0.2, rpg_smite: 0.2, rpg_bash: 0.5, rpg_backstab: 0.5, rpg_fire: 0.5,
   rpg_frost: 0.45, rpg_crit: 0.32, rpg_combo: 0.45, rpg_shieldbreak: 0.6, rpg_whiff: 0.15,

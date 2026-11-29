@@ -155,10 +155,10 @@ function liveBattleArea(ctx, vm, t) {
       // downed heroes: dark, out of the light
       vm.party.forEach((m, n) => { if (m.down) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.V[i] *= 0.3; F.G[i] *= 0.7; } });
       if (battle) lights.push({ beam: true, x: 232, y: 0, x1: 206, y1: 204, w: 66, i: 0.5, air: 0.04, c: COLD, r: 1 });
-      if (vm.goblin) {
-        const [w, h] = pxSize(vm.goblin.px, 3), gx = vm.goblin.x, gy = CHAR_Y + 4;
-        TAG = 9; pxSprite(vm.goblin.px, Math.round(gx - w / 2), gy - h, 3); TAG = 0;
-        lights.push({ x: gx, y: gy - 20, r: 40, i: 0.6, c: WARM });
+      if (vm.goblin) {   // the loot goblin (#176): drawn in code like the roster, outlined as an actor
+        const gx = Math.round(vm.goblin.x), gy = CHAR_Y + 4;
+        TAG = 9; const [lx, ly] = lootGoblin(gx, gy, t); TAG = 0;
+        lights.push({ x: lx, y: ly, r: 38, i: 0.55, c: WARM });   // its gold glows in the dark
       }
     },
     fx(F, t, lights) {

@@ -13,8 +13,8 @@ with a plain interpolation (its grain), the console's reverb at 22,050 Hz.
 The world is iron angels, the Church and its crypts (aoj-world.md): everything here is iron, stone, chain, bells,
 choir and fire, and it plays it straight. Battle has weight (#157): every blow is a body hit with a fast-falling thump,
 a dense crunch and a short edge (blow()), pieces land as thuds and grit, iron is struck and stopped; nothing in battle
-rings but the bells, the choir and the organ (ringing iron read as empty pots and porcelain). The jokes stay in real life. The loot goblin stays what it is (a critter
-you catch, Goblin Fuel's mascot), its giggle through the same chain. Everything is seeded: a rebuild gives the same
+rings but the bells, the choir and the organ (ringing iron read as empty pots and porcelain). The jokes stay in real life. The loot goblin (#176) is a tithe-thief of the crypts
+(a critter you catch): a rough wet cackle, clawed feet on stone, a sack of stolen gold. Everything is seeded: a rebuild gives the same
 files. The wind-ups are as long as tuning's (BOSS_WINDUP_SEC 3, LOAN_WINDUP_SEC 2, EVICT_WINDUP_SEC 3,
 LINE_BREAK_WINDUP_SEC 1) and a little more: the game cuts them where the move lands.
 """
@@ -350,8 +350,37 @@ def blow(m, at, weight=1.0, f0=200, f1=None, tau=None, punch=0, crunch_lo=500, c
     m.add(slap(), at, edge)
 
 
+def cackle(n, f0, rate=8.0, vowel='e', drop=0.8):
+    """The loot goblin's (#176): a small rough throat, wet, n syllables that each rise and fall, the line falling."""
+    d = n / rate + 0.12
+    t = tt(d)
+    syl = (t * rate) % 1.0
+    f = f0 * np.interp(t, [0, d], [1.0, drop]) * (1 + 0.18 * np.sin(np.pi * np.clip(syl * 1.3, 0, 1)))
+    F = np.tile(np.array(D.VOWELS[vowel]) * 1.3, (len(t), 1))
+    v = D.voice(f, np.ones(len(t)), F, breath=0.75, tilt=0.6, jitter=0.13, maxf=6000)
+    v = np.tanh(2.2 * v / (np.max(np.abs(v)) + 1e-9))
+    pulses = np.zeros(len(t))
+    for k in range(n):
+        place(pulses, D.env_exp(0.11, 0.008, 0.045), k / rate)
+    return v * pulses / (np.max(np.abs(v * pulses)) + 1e-9)
+
+
+def scuttle(d, rate, g=1.0):
+    """Small clawed feet running on stone: quick taps, a scrape of grit under each."""
+    y = np.zeros(secs(d))
+    k, at = 0, 0.0
+    while at < d - 0.05:
+        tap = thunk(380 + 90 * (k % 2) + 40 * D.rng.random(), 0.04, 0.01)
+        gr = grit(0.03, 0.008, 2000, 7000, 900)
+        n = min(len(tap), len(gr))
+        place(y, (tap[:n] + 0.4 * gr[:n]) * (0.7 + 0.3 * D.rng.random()), at)
+        at += 1.0 / rate * (0.85 + 0.3 * D.rng.random())
+        k += 1
+    return y * g
+
+
 def giggle(n, f0, rate=9.0, vowel='i', drop=0.8):
-    """The loot goblin's (as it always was)."""
+    """The prototype goblin's giggle (kept for reference; #176 replaced it with cackle)."""
     d = n / rate + 0.1
     t = tt(d)
     f = f0 * np.interp(t, [0, d], [1.0, drop])
@@ -1765,42 +1794,53 @@ def register(cue, write, kenney):
         m.add(K('handle_coins_2', 2), 0.16, 0.35)
         out('rpg_withdraw', m, drive=1.2, wet=0.12, decay=1.0)
 
-    # ================================================ the loot goblin (Goblin Fuel's mascot: as it always was)
+    # ================================================ the loot goblin (#176): a tithe-thief of the crypts
     @cue('goblin')
     def _goblin():
-        """A loot goblin (audio-first): a purse jingling, its giggle."""
+        """A loot goblin (audio-first): it scuttles in on the stone, its sack of stolen gold clinking, and cackles."""
         D.seed(2000)
         m = Mix()
-        m.add(K('handle_coins'), 0.0, 0.55)
-        m.add(K('handle_coins_2', 2), 0.14, 0.35)
-        m.add(giggle(5, 720), 0.1, 0.8)
-        out('goblin', m, drive=1.4, wet=0.14, decay=1.2)
+        m.add(scuttle(1.3, 11.0, 1.0), 0.0, 0.7)
+        m.add(K('handle_coins', -3), 0.05, 0.5)
+        m.add(rattle(1.1, 14, 2200, 5200, 1.0, 0.03), 0.1, 0.35)
+        m.add(cackle(5, 360, 8.0, 'e', 0.82), 0.22, 0.95)
+        out('goblin', m, drive=1.6, wet=0.2, decay=1.6)
 
     @cue('goblincatch')
     def _goblincatch():
-        """Caught (audio-first): its squeal, the purse bursting."""
+        """Caught (audio-first): it shrieks, the sack rips, and the stolen gold pours out onto the stone."""
         D.seed(2001)
-        d = 0.42
+        d = 0.5
         t = tt(d)
-        f = np.interp(t, [0, 0.22, d], [850, 1550, 1300])
-        F = np.tile(np.array(D.VOWELS['i']) * 1.25, (len(t), 1))
-        F[:, 0] = np.interp(t, [0, d], [400, 900])
-        sq = D.voice(f, D.env_lin(d, [(0, 0), (0.02, 1), (0.3, 1), (d, 0)]), F, breath=0.4, tilt=0.7, jitter=0.05, maxf=7000)
-        sq = np.tanh(2 * sq / (np.max(np.abs(sq)) + 1e-9))
+        f = np.interp(t, [0, 0.12, 0.3, d], [760, 1450, 1250, 900])
+        F = np.tile(np.array(D.VOWELS['a']) * 1.35, (len(t), 1))
+        sh = D.voice(f, D.env_lin(d, [(0, 0), (0.02, 1), (0.32, 0.9), (d, 0)]), F, breath=0.55, tilt=0.65, jitter=0.1, maxf=7000)
+        sh = np.tanh(2.6 * sh / (np.max(np.abs(sh)) + 1e-9))
         m = Mix()
-        m.add(sq, 0.0, 0.75)
-        m.add(K('handle_coins'), 0.18, 0.8)
-        m.add(K('handle_coins_2', -1), 0.26, 0.6)
-        m.add(iron(2637, 0.6, 0.2, 0.5, GLASS), 0.2, 0.2)
-        out('goblincatch', m, drive=1.4, wet=0.14, decay=1.2)
+        m.add(sh, 0.0, 0.7)
+        m.add(grit(0.28, 0.07, 1400, 6000, 1400), 0.16, 0.55)   # the sack rips
+        m.add(K('handle_coins', -2), 0.22, 0.85)
+        m.add(K('handle_coins_2', -4), 0.3, 0.7)
+        m.add(rattle(0.9, 30, 2400, 6400, 0.7, 0.028), 0.24, 0.5)   # coins bouncing on the stone
+        for at, fq in [(0.26, 210), (0.34, 260), (0.47, 190)]:
+            m.add(thunk(fq, 0.1, 0.03), at, 0.45)   # the heavier gilt pieces
+        m.add(iron(2637, 0.7, 0.22, 0.5, GLASS), 0.3, 0.16)   # a glint of gold
+        out('goblincatch', m, drive=1.5, wet=0.18, decay=1.5)
 
     @cue('goblinlost')
     def _goblinlost():
-        """It got away (audio-first): a last giggle, its purse jingling off into the dark."""
+        """It got away (audio-first): a mocking cackle down the corridor, its feet and its gold fading into the dark."""
         D.seed(2002)
         m = Mix()
-        m.add(giggle(2, 560, 5.0, 'e', 0.85), 0.0, 0.8)
-        coins = np.concatenate([K('handle_coins'), K('handle_coins')])
-        away = D.lp(coins[:secs(1.0)] * np.interp(tt(1.0), [0, 1.0], [0.8, 0]), 2500)
-        m.add(away, 0.3)
-        out('goblinlost', m, drive=1.2, wet=0.22, decay=1.6)
+        laugh = cackle(4, 330, 6.5, 'a', 0.78)
+        m.add(D.lp(laugh, 3000), 0.0, 0.85)
+        steps = scuttle(1.4, 10.0, 1.0)
+        fade = np.interp(np.arange(len(steps)) / SR, [0, 1.4], [0.9, 0.0])
+        m.add(D.lp(steps * fade, 1800), 0.15, 0.6)
+        coins = np.concatenate([K('handle_coins', -3), K('handle_coins', -3)])
+        n = min(len(coins), secs(1.3))
+        away = D.lp(coins[:n] * np.interp(np.arange(n) / SR, [0, 1.3], [0.7, 0]), 2200)
+        m.add(away, 0.25, 0.5)
+        out('goblinlost', m, drive=1.3, wet=0.32, decay=2.2)
+
+

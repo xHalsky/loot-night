@@ -418,7 +418,14 @@ ones and locked ones too) and gold are lost, its Souls stay, and the party wakes
 portal's 15 minutes. He still slams the desk (Noise, the dog comes to see).
 
 **Loot goblin.** `GOBLIN_CHANCE` after a fight; runs across the battle area for 6 s; click it for 3 drops, one
-rare or better.
+rare or better. **Its look** (#176): a tithe-thief of the crypts, drawn in code like the roster and outlined as an
+actor (`lootGoblin` in `render/page/foes.js`): a small green goblin, hunched and running hard, long leaf ears standing
+up and back, mismatched gold eyes, a hooked nose, a fanged grin with one gold tooth, a gilt shard of the broken halo
+worn as a crown; on its back a burlap sack bigger than itself, an iron band round it, a stitched patch, gold at its
+mouth and coins dribbling from a tear; a coin in its fist. Its gold throws a warm light. **Its sound** (the AOJ
+chain, `tools/sfx/aoj_sfx.py`): it scuttles in on clawed feet, the sack clinking, and cackles (rough and wet, the
+line falling); caught, it shrieks, the sack rips and the gold pours onto the stone; lost, a mocking cackle and its
+feet and gold fading down the corridor.
 
 **The Shadow Crypt, in the redesign's look** (V2, #67; grid doc §3 to §5). The battle area is drawn by the
 redesign's renderer (`src/render/page/live.js` from the view model in `src/render/rpgView.ts`) on the 334 × 232
@@ -435,8 +442,7 @@ into the crypt's layers after they are built (`cryptTells` in `render/page/aoj.j
 `render/page/foes.js`). The party walks in position, front on the right
 (knight x 126, then 35 px apart); actors get the separation pass (fill light, rim, outline, halo). Enemies stand in
 the front lane (x 186, 226, 266), a boss behind them on the party's lane. Every enemy and curio is drawn in code as its
-Age of Judgment figure (the roster's look above, the curios' look); the loot goblin is still the prototype's pixel
-sprite, lit and dithered like the rigs, until Paweł's art. Over the scene: HP bars, mark tags, the cast's name with its bar, floating numbers, loot lying in its rarity
+Age of Judgment figure (the roster's look above, the curios' look), the loot goblin too. Over the scene: HP bars, mark tags, the cast's name with its bar, floating numbers, loot lying in its rarity
 light with the beam, the names flying up; the corner (where, Flow in yellow), the town portal plate, the buffs, the
 skill bar (portrait, HP tube, two skill wells and the ultimate's gilded well; cooldown sweeps, the answer pulse, the
 combo glow, "L3" on a skill still locked). Every action shows: slashes, claws, bolts, fire, frost, heal sparkles,
@@ -469,6 +475,16 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
 ([city.md](city.md)).
 
 ## Decisions
+
+- **The loot goblin joins the Age of Judgment** (0.115.0, #176; Paweł, 2026-11-29). It was the last prototype
+  sprite in the crypt (a 12 px block figure) with the prototype's giggle. Now a tithe-thief of the crypts, drawn in
+  code like everything else: a goblin under a sack of stolen gold bigger than itself, a shard of the broken halo for a
+  crown, so it belongs to the world (gold, the tithe, the halo) and still reads at a glance as "the thing you click
+  for loot". The sound goes through the same PS1 chain as every AOJ effect: feet on stone and a sack of coins say
+  where it is before you look, a rough cackle says what it is. It keeps its job (a critter you catch, not an enemy)
+  and its name. Rejected: keeping the old sprite until hand-made art (it was the one thing in the crypt that broke
+  the look); a cute high giggle (too toy-like next to the crypt's sounds); making it an iron fallen like the enemies
+  (it is not an enemy; it should look alive and greedy).
 
 - **A curio's timed action needs your eyes; curios are rarer and never first** (0.113.0, #169, #170; Paweł,
   2026-11-28). Picking the lock had no risk: you could start it and hide in Excel and the chest still opened, so the

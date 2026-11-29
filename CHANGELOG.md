@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.115.0 (2026-11-29)
+
+Paweł: the loot goblin still has its old look and sound; redesign both (#176).
+
+- **Look:** drawn in code like the roster (`lootGoblin`, `render/page/foes.js`), outlined as an actor: a green
+  goblin running hard under a burlap sack of stolen gold bigger than itself (an iron band, a patch, coins at the mouth
+  and dribbling from a tear), leaf ears up and back, mismatched gold eyes, a fanged grin with a gold tooth, a gilt
+  shard of the broken halo for a crown, a coin in its fist. Its gold lights the floor around it. The prototype's
+  12 px block sprite (`GOBLIN` in `ui/monitor.ts`) is gone.
+- **Sound:** the three cues re-baked through the AOJ chain (`tools/sfx/aoj_sfx.py`, new `cackle` and `scuttle`):
+  appears: clawed feet on stone, the sack clinking, a rough wet cackle (was a high giggle); caught: a shriek, the sack
+  rips, gold pours and bounces on the stone; lost: a mocking cackle, its feet and gold fading down the corridor.
+  Their levels in `sounds.ts` match the old cues' loudness (A-weighted): goblin 1.0 -> 1.27, goblincatch
+  1.07 -> 1.21, goblinlost 0.82 -> 0.63.
+- Visual and sound only: sims unchanged.
+
 ## 0.114.2 (2026-11-29)
 
 Paweł on 0.114.1: the light shafts taller; the lower rarities are barely visible behind corpses (#175).

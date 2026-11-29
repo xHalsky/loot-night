@@ -187,7 +187,7 @@ listening, so her sounds are the most important ones in the game.
     |---|---|
     | Legendary | The sky opens: a rising shimmer, a drum, the whole choir on D major with the brass, two bells, the harp to the top |
     | Full bag | A stuffed bag thumps, the leather strains, "nuh-uh" on a dull iron bell |
-    | Goblin appears / caught / escapes | Its giggle and a purse / its squeal, the purse bursting / a last giggle, coins jingling off |
+    | Goblin appears / caught / escapes | Clawed feet on stone, its sack clinking, a rough cackle / a shriek, the sack ripping, gold pouring onto the stone / a mocking cackle, feet and coins fading down the corridor |
     | Hero down | His armour crashing down, a low toll |
     | Boss enrage | Its own roar |
     | SMASH wind-up | The ball whirling faster and faster, 3 s |

@@ -1,7 +1,6 @@
 import { T } from '../config/tuning';
 import { PK } from 'virtual:pagekit';
 import { S, N } from '../core/state';
-import {  type Px } from '../data/heroes';
 import { q4View, q4SetHits } from '../render/q4View';
 import { sfx } from './audio';
 import { GAME_W, GAME_H, BATTLE_W } from './layout';
@@ -23,7 +22,6 @@ export function bar(c: CanvasRenderingContext2D, x: number, y: number, w: number
   c.fillStyle = color; c.fillRect(x + 2, y + 2, Math.max(0, (w - 4) * Math.min(1, pct)), h - 4);
 }
 
-export const GOBLIN: Px[] = [[3, 0, 6, 4, '#4caf50'], [4, 1, 1, 1, '#ffeb3b'], [7, 1, 1, 1, '#ffeb3b'], [2, 4, 8, 6, '#795548'], [9, 3, 3, 5, '#f2b84b'], [3, 10, 2, 3, '#4caf50'], [7, 10, 2, 3, '#4caf50']];
 /** The loot goblin runs across the battle area (grid px, core/arena.ts). */
 export const goblinPos = () => { const n = N(); if (!n.goblin) return null; return { x: 320 - (1 - n.goblin.t / T.GOBLIN_SEC) * 330, y: 200 }; };
 

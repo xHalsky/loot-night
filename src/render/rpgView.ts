@@ -21,7 +21,7 @@ import { maxHp } from '../systems/stats';
 import { abilitiesLocked, abilityUnlocked, bodies, moveOf, betweenFights, partySkill } from '../systems/battle';
 import { curioDef, curioBlocked, curioText } from '../systems/curios';
 import { CURIO_BY_ID } from '../data/curios';
-import { GOBLIN, goblinPos } from '../ui/monitor';
+import { goblinPos } from '../ui/monitor';
 import { POS_X, ENEMY_SLOTS, FLOOR_Y, MID_SLOT } from '../core/arena';
 import { floorName } from '../data/floorNames';
 import { unbanked } from '../systems/run';
@@ -492,7 +492,7 @@ const fit = (s: string, n: number) => (s.length <= n ? s : s.slice(0, n - 3).tri
 
 function goblinView() {
   const gp = goblinPos();
-  return gp ? { x: gp.x, px: GOBLIN } : null;
+  return gp ? { x: gp.x } : null;   // drawn in code by the page (lootGoblin, #176)
 }
 
 // the skill bar (grid doc §5): groups in marching order, two skills and the ultimate's gilded well
