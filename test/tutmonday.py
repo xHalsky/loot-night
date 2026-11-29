@@ -84,6 +84,9 @@ async def main():
         shown = [l for l in log if l['how'] not in ('dropped', 'passed by', 'waits')]
         check(reads_before_fight[:2] == ['tonight', 'portal'] and len(reads_before_fight) == 2, f'Let\'s go to the first fight: one Heads-up and one Lesson ({reads_before_fight})')
         check(sum(1 for l in shown if l['form'] == 'headsup') <= 1, 'one Heads-up at 20:00')
+        ids = [l['id'] for l in shown]
+        check(all(i in ids for i in ('steps', 'cover', 'clear')) and ids.index('steps') < ids.index('cover') < ids.index('clear'), f'the guided first visit: steps, cover, clear in order ({ids})')
+        check(all(l['how'] == 'done' for l in shown if l['id'] in ('steps', 'cover', 'clear')), 'each done by doing it')
         # the spacing (rule 2): two that aren't urgent at least 20 s apart, outside the chains and town; Pointers a minute
         URGENT = {'steps', 'windup', 'hold', 'snack', 'lean3', 'ring', 'cans', 'chat'}; CHAIN = {'cover', 'clear', 'loot', 'skills', 'lean2', 'lean3'}
         prev = None; bad = []

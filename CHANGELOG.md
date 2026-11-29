@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.130.1 (2026-11-29)
+
+The guided first visit's footsteps Lesson is back (#196).
+
+- 0.130.0 stopped queuing a callout whose moment wasn't on yet. Her visit asks for `steps` a frame before her
+  footsteps start, so the first Monday's guided visit lost its first step (Tab). The check is gone; the chat
+  Lesson's own trigger skips a chat already lost, which was what it was for.
+- `test/tutmonday.py` now checks the guided visit: steps, cover and clear, in order, each done by doing it.
+  Seeded sims identical.
+
 ## 0.130.0 (2026-11-29)
 
 Later nights on the tutorial, and the words (#196, T3 of the tutorial).
