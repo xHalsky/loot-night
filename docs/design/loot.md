@@ -111,9 +111,10 @@ while active.
 **Loot on the floor.** Drops land where each enemy fell (spread out when several share a spot), **on the party's walk
 line** (`FLOOR_Y` = `PARTY_Y`, #144, Paweł: they lay below it, so the heroes never seemed to touch them), and bounce
 once; the front hero picks one up as his feet reach it. Each shows a bundle with a gleam and **a pillar of light in its
-rarity colour rising from it, every drop** (#174; `LOOT_PILLAR` in `render/page/live.js`): common 30 px tall and one
-pixel wide, a map 34, uncommon 38 and three wide, rare 64, epic 80 and five wide, legendary 96; every pillar dithered
-as densely as a rare's, so even a common one reads in a pile of corpses. Rare and up also cast a soft shaft of light
+rarity colour rising from it, every drop** (#174, #175; `LOOT_PILLAR` in `render/page/live.js`): common 56 px tall,
+a map 60, uncommon 64, rare 88 (three pixels wide), epic 104 and legendary 120 (five wide); each at full strength for
+its first 18 px (`LOOT_PILLAR_FULL`, the height of a corpse pile) before it fades, and dithered as densely as a rare's,
+so even a common one stands clear of the bones. Rare and up also cast a soft shaft of light
 round their pillar; each lies in a glow pool, wider the rarer, a pool of light in the darkness.
 Drops fall where the enemy died; there is no loot pause. On the walk after the fight the drops come toward the party
 with the floor and **whoever walks in front** (the first standing hero in the marching order) picks each one up as he
@@ -181,7 +182,9 @@ Souls.
 ## Decisions
 
 - **Every drop has a light pillar, bigger the rarer** (0.114.1, #174; Paweł: a common or uncommon drop had no beam and
-  was lost in the pile of corpses #154 left). Before, only rare and up had one (57 px). Rejected: a brighter bundle
+  was lost in the pile of corpses #154 left). Before, only rare and up had one (57 px). In 0.114.2 (#175, Paweł: the
+  low ones were still barely visible behind corpses) they grew taller (common 30 to 56 px) and stay at full strength
+  for their first 18 px, since a pillar faded from its foot was faintest exactly where it cleared the pile. Rejected: a brighter bundle
   alone (the corpses' bones are as light); labels over every drop (the RPG keeps its floor clean; names fly up on
   pickup); the same pillar for all (rarity should read from across the screen).
 

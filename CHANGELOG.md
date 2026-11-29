@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.114.2 (2026-11-29)
+
+Paweł on 0.114.1: the light shafts taller; the lower rarities are barely visible behind corpses (#175).
+
+- Taller pillars: common 30 -> 56 px, map 34 -> 60, uncommon 38 -> 64, rare 64 -> 88, epic 80 -> 104, legendary
+  96 -> 120; commons and maps three pixels wide too. Each holds full strength for its first 18 px
+  (`LOOT_PILLAR_FULL`, a corpse pile's height) before fading: faded from the foot, the part clearing the pile was the
+  faintest.
+- Visual only: sims unchanged.
+
 ## 0.114.1 (2026-11-29)
 
 Paweł: normal enemies' drops have no light pillar and get lost, especially in a pile of corpses; a pillar for every

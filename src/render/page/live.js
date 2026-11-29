@@ -34,8 +34,10 @@ const pxSize = (rects, s) => [Math.max(...rects.map((q) => q[0] + q[2])) * s, Ma
 // ---- loot lying on the floor: a pool of its rarity light, the pillar rising from it, motes
 const LOOT_MAT = { common: [M_STONE, 0.7], uncommon: [M_MOSS, 0.78], rare: [M_STONE, 0.9], epic: [M_MAGIC, 0.9], legendary: [M_LOOT, 1], map: [M_UMBER, 0.85] };
 // every drop stands in a pillar of its rarity light (#174: a common one was lost in a pile of corpses), taller and
-// wider the rarer: [height, side columns]; rare and up also cast a soft shaft of light round it
-const LOOT_PILLAR = { common: [30, 0], map: [34, 0], uncommon: [38, 1], rare: [64, 1], epic: [80, 2], legendary: [96, 2] };
+// wider the rarer: [height, side columns]; full strength for its first LOOT_PILLAR_FULL px (over a corpse pile), then
+// it fades (#175: the top, where it clears the pile, was the faintest); rare and up also cast a soft shaft of light
+const LOOT_PILLAR = { common: [56, 1], map: [60, 1], uncommon: [64, 1], rare: [88, 1], epic: [104, 2], legendary: [120, 2] };
+const LOOT_PILLAR_FULL = 18;
 function lootOnFloor(F, it, t, lights) {
   const IX = Math.round(it.x), IY = it.y, [mat, k] = LOOT_MAT[it.r] || LOOT_MAT.common, pulse = 0.5 + 0.5 * Math.sin(t * 3 + IX);
   const big = it.r === 'epic' || it.r === 'legendary' || it.r === 'rare';
@@ -47,7 +49,7 @@ function lootOnFloor(F, it, t, lights) {
   }
   const kp = Math.max(k, 0.9);   // the pillar as dense as a rare's for every drop: a common one must read in the debris
   for (let y = IY - 3; y >= IY - 3 - ph; y--) {
-    const a = (1 - (IY - 3 - y) / ph) ** 1.25, wob = 0.5 + 0.5 * Math.sin(y * 0.35 - t * 5);
+    const a = (1 - Math.max(0, IY - 3 - y - LOOT_PILLAR_FULL) / (ph - LOOT_PILLAR_FULL)) ** 1.1, wob = 0.5 + 0.5 * Math.sin(y * 0.35 - t * 5);
     if (a * (1.1 + 0.3 * wob) * kp > BAYER8[((y & 7) << 3) | (IX & 7)]) put(IX, y, 0.66 + 0.32 * a, mat, 1);
     for (let sc = 1; sc <= pw; sc++) for (const sd of [-sc, sc]) if (a * (sc === 1 ? 0.7 : 0.36) * kp > BAYER8[((y & 7) << 3) | ((IX + sd) & 7)]) put(IX + sd, y, (sc === 1 ? 0.5 : 0.42) + 0.3 * a, mat, 1);
   }
