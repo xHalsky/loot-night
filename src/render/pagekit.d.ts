@@ -24,7 +24,8 @@ declare module 'virtual:pagekit' {
     lap(t: number, o: { say?: string; mouse?: boolean }): HTMLCanvasElement;
     lean(o: { act: string; stage: number; u: number; slit: number; focus: boolean; mirror: string; look: string; bar: number; t: number }): HTMLCanvasElement;
     photo(key: string, t: number, o: { first?: boolean; time?: string }): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string }[] };
-    q4(st: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
+    q4(st: unknown, t: number): HTMLCanvasElement;
+    q4Hit(x: number, y: number, st: unknown): { a: string; c?: number; id?: string; tip?: string } | null;
     q4Cursor(kind: string): string;
     coach(id: string, o: { title: string; text: string; rect?: [number, number, number, number] }, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     tip(tip: unknown, x: number, y: number): HTMLCanvasElement;

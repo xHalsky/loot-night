@@ -525,36 +525,52 @@ export const T = {
   FACE_UNLOCK_SEC: 1.2,           // hold the phone to your face
   SLIDE_DIST: 150, DOOR_DIST: 70, TAKE_DIST: 170, PULL_DIST: 60, TOSS_DIST: 130,
 
-  // --- Q4, the Excel clicker (handoff step 4, #55; numbers from grid doc 7i, 2026-11-20: all to be tuned in playtests) ---
-  // The toys pay on every action, times the title, Sort and Hustle; the macros pay on their own all night (not Hustle).
-  Q4_SUM: 0.4,                    // zl an AutoSum (Space or the big sigma)
-  Q4_BALANCED_CHANCE: 0.10, Q4_BALANCED_MULT: 5,   // an AutoSum lands BALANCED this often and pays this many times
-  Q4_ROLL_SEC: 0.4,               // the column rolls this long after an AutoSum
-  Q4_FILL_CELL: 0.15,             // zl a filled cell
-  Q4_FILL_MAX: 10,                // cells one flick can fill (a faster flick fills more)
-  Q4_FILL_TICK_SEC: 0.04,         // the cascade: a cell every 40 ms
-  Q4_SORT_MULT: 2, Q4_SORT_SEC: 5, Q4_SORT_CD: 10, Q4_SORT_CD_LEAD: 3,   // Sort: everything x2 for 5 s; 10 s cooldown, 3 s less from Team Lead
-  Q4_SORT_FLAP_SEC: 0.6,          // the split-flap reshuffle
-  Q4_PIVOT_TURN: 1.2,             // zl a full turn of the pivot table
-  Q4_PIVOT_FRICTION: 0.5,         // its spin slows by this share a second
-  Q4_PIVOT_MAX: 20,               // rad/s: the fastest fling
-  Q4_HUSTLE_MAX: 3,               // toys pay up to x3 right after you switch to Excel...
+  // --- Q4, the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md 2.10, design/q4): *start* values, to be
+  // tuned in the playtests. Type the sales, Sum each month, Save the report; each pays, times the title, Crunch time,
+  // Sort and Hustle (what you do) or Power Query (what the macros do). Dollars, in the wallet (S.g.zl).
+  Q4_CELL: 0.05,                  // $ a typed cell
+  Q4_SUM: 0.60,                   // $ a Sum, times its stamp
+  Q4_SAVE: 1.20,                  // $ a Save, plus each stamp's extra (x - 1) times Q4_SUM again
+  Q4_SORT_PAY: 10, Q4_PIVOT_PAY: 2, Q4_BONUS_PAY: 20,   // in cells' pay: Sort, a PivotTable click, a golden cell's Bonus
+  Q4_BONUS_MACRO_SEC: 30,         // ...or this many seconds of the macros' pay, if more
+  Q4_TITLE_AT: [0, 75, 600, 3000, 12000, 50000, 200000],   // lifetime $ for each title (data/q4.ts names them)
+  Q4_TITLE_MULT: 1.25,            // each title: all of Q4 x1.25 (stacking)
+  Q4_CRUNCH_MULT: 5, Q4_CRUNCH_SEC: 8,   // a golden cell's Crunch time: everything x5 for 8 s
+  Q4_SORT_MULT: 2, Q4_SORT_SEC: 5,       // Sort: everything x2 for 5 s, from the flaps' end...
+  Q4_SORT_FLAP_SEC: 0.6,          // ...the split-flap clatter
+  Q4_SORT_CHARGE: 0.1,            // Sort charges this much a cell you type
+  Q4_FILL_REST_SEC: 6,            // Fill Down rests this long
+  Q4_FILL_TICK_SEC: 0.04,         // Fill Down and Copy-paste type a cell every 40 ms
+  Q4_GOLD_LIFE_SEC: 4,            // a golden cell lasts this long
+  Q4_GOLD_FIRST_SEC: [9, 13],     // the first golden cell after a tab-in
+  Q4_GOLD_GAP_SEC: [15, 25],      // then one every 15 to 25 s...
+  Q4_GOLD_HER: 3,                 // ...three times as often while she is in the room
+  Q4_GOLD_ODDS: [0.6, 0.3, 0.1],  // Bonus, Crunch time, Copy-paste
+  Q4_DIGIT_SEC: 0.03,             // a typed cell's digits appear this far apart (Excel's edit mode)
+  Q4_ROLL_SEC: 0.4,               // a Total counts up this long, then its stamp's freeze
+  Q4_FULL_SEC: 0.2,               // a full month's Total turns gold this long after its last cell
+  Q4_SAVE_GOLD_SEC: 0.35,         // Save turns gold this long after the last stamp lands
+  Q4_CLEAR_SEC: 0.35,             // the report clears this long after a Save
+  Q4_PROMO_DELAY_SEC: 0.3,        // HR's mail opens this long after the payment that earned it lands...
+  Q4_PROMO_SEC: 6,                // ...and closes by itself after this
+  // the stamps a Sum rolls: odds, pay, the freeze before it lands
+  Q4_STAMPS: { none: { p: 0.70, x: 1, hit: 0.04 }, CHECKED: { p: 0.20, x: 2, hit: 0.06 }, TIDY: { p: 0.07, x: 4, hit: 0.07 },
+    BALANCED: { p: 0.027, x: 10, hit: 0.09 }, 'AUDIT-PROOF': { p: 0.003, x: 50, hit: 0.14 } } as Record<string, { p: number; x: number; hit: number }>,
+  Q4_MACRO_GROWTH: 1.5,           // a macro costs base x 1.5 per one owned
+  // the macros: base cost, the title that unlocks them (index), what each does
+  Q4_MACRO_BASE: { intern: 15, vlookup: 300, autosum: 1500, condfmt: 2000, pivotm: 4000, pq: 20000 } as Record<string, number>,
+  Q4_MACRO_AT: { intern: 0, vlookup: 2, autosum: 3, condfmt: 3, pivotm: 3, pq: 5 } as Record<string, number>,
+  Q4_TOY_AT: { sum: 0, sort: 1, fill: 1, pivot: 2 } as Record<string, number>,   // the toolbar's toys unlock at these titles
+  Q4_INTERN_SEC: 2,               // the Intern types a cell this often (divided by how many you hired)
+  Q4_VLOOKUP: 0.25,               // +25% a cell, each
+  Q4_AUTOSUM_SEC: 1,              // the AutoSum macro presses a gold Total or Save after this (divided by how many)
+  Q4_COND: 0.02, Q4_COND_MAX: 0.40,   // Conditional Formatting: each moves 2% of the stamps a rung up the ladder, 40% at most
+  Q4_PIVOTM_TURNS: 0.3,           // the Pivot macro turns PivotTable this often a second, each
+  Q4_PQ: 1,                       // Power Query: +100% of what the macros earn, each (added, not multiplied)
+  Q4_HUSTLE_MAX: 3,               // what you do pays up to x3 right after you switch to Excel...
   HUSTLE_DECAY_SEC: 15,           // ...down to x1 over this...
   HUSTLE_RECHARGE_SEC: 30,        // ...and it charges back up while the RPG is on screen
-  Q4_TITLE_AT: [0, 50, 300, 1500, 6000, 25000, 100000],   // lifetime zl for each title (data/q4.ts names them)
-  Q4_TITLE_MULT: 1.25,            // each title: all of Q4 x1.25 (stacking)
-  Q4_MACRO_GROWTH: 1.5,           // a macro level costs base x 1.5^level
-  // the macros: base cost, the title that unlocks them (index), what a level does
-  Q4_MACRO_BASE: { intern: 20, autofill: 60, vlookup: 150, cond: 300, pivotm: 800, pq: 4000 } as Record<string, number>,
-  Q4_MACRO_AT: { intern: 0, autofill: 1, vlookup: 2, cond: 3, pivotm: 3, pq: 5 } as Record<string, number>,
-  Q4_INTERN_SUMS: 0.5,            // AutoSums a second, a level
-  Q4_AUTOFILL_CELLS: 1,           // cells a second, a level
-  Q4_VLOOKUP: 0.25,               // +25% a filled cell, a level
-  Q4_COND: 0.02, Q4_COND_MAX: 0.40,   // +2% BALANCED chance a level, 40% at most
-  Q4_PIVOTM_TURNS: 0.3,           // turns a second, a level
-  Q4_PQ: 1,                       // Power Query: +100% of what the macros earn, a level (added, not multiplied)
-  Q4_PIVOT_AT: 2,                 // the pivot spinner unlocks at Analyst
-  Q4_NOISE: 0.5, Q4_NOISE_FLICK: 1, Q4_NOISE_SORT: 1.5, Q4_NOISE_SPIN: 1,   // Noise a toy action makes (the Silent keys halve it)
+  Q4_NOISE: 0.5,                  // Noise each of your Q4 actions makes (the Silent keys halve it)
   Q4_BUSY_SEC: 2, Q4_IDLE_SEC: 3, Q4_BUSY_MULT: 1.5,   // looking busy while she is in: acted in the last 2 s, her visit runs x1.5; idle 3 s, it waits
 
   // --- The Shop app (step 4.6, #55; prices from grid doc 7i, to be tuned in playtests) ---

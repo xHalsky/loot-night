@@ -686,6 +686,9 @@ _mus.register(cue, OUT, LOOP_PAD)
 import excel_music as _xl  # noqa: E402
 _xl.register(cue, OUT, LOOP_PAD)
 
+# Excel's Q4 (#185): tools/sfx/q4_sfx.py, the PC's own sound card
+import q4_sfx as _q4  # noqa: E402
+_q4.register(cue, write, kenney)
 
 if __name__ == '__main__':
     # a name ending in * bakes every cue that starts with it ('rpg_*', 'die_*')

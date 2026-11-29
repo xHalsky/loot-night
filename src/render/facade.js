@@ -114,8 +114,10 @@ export const PK = {
   lap: (t, o) => { const c = smCanvas('lap', 640, 360), g = c.getContext('2d'); g.clearRect(0, 0, 640, 360); lapOver(g, t, o || {}); return c; },
   inspect: (bg, o, t) => drawInspectLive(bg, o, t),
   /** A coach mark over the whole frame, transparent (V11): id, { title, text }; hits: the close box, then the callout. */
-  /** Q4, the Excel clicker (step 4, #55; grid doc 7i): the game screen, 474 x 232, from the game's view; hits in its px. */
+  /** Q4, the Excel clicker (#182; design/q4): the game screen, 474 x 232, from the game's view (render/q4View.ts). */
   q4: (st, t) => drawQ4Live(st, t),
+  /** What a click at (x, y) on Excel means (q4rHit): { a, c, id, tip }. */
+  q4Hit: (x, y, st) => q4Hit(x, y, st),
   /** Excel's pointers as CSS cursors: 'arrow', 'cell', 'fill'. */
   q4Cursor: (kind) => q4Cursor(kind),
   coach: (id, o, t) => drawCoachLive(id, o, t),

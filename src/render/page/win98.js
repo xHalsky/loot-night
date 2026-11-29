@@ -45,7 +45,7 @@ function w98Title(x, y, w, title, o = {}) {
   text(title, tx, y + 3, 'tiny', act ? P.moon : P.u6);
   // caption buttons: minimise, maximise, close
   const bx = x + w - 2;
-  const cap = (bx0, g) => { w98Soft(bx0, y + 2, 9, 8); g(bx0, y + 2); dimI(bx0 + 1, y + 3, 7, 6); };   // they never do anything: soft (#117)
+  const cap = (bx0, g) => { w98Raised(bx0, y + 2, 9, 8); g(bx0, y + 2); };   // live again (#182): a click on them says Tab goes back to the game
   cap(bx - 9, (a, b) => { rectI(a + 2, b + 2, 4, 1, P.u1); putI(a + 2, b + 3, P.u1); putI(a + 5, b + 3, P.u1); for (let k = 0; k < 4; k++) { putI(a + 2 + k, b + 2 + k, P.u1); putI(a + 5 - k, b + 2 + k, P.u1); } });
   if (!o.dialog) {
     cap(bx - 20, (a, b) => { rectI(a + 2, b + 2, 5, 4, P.u1); rectI(a + 3, b + 4, 3, 1, P.u6); rectI(a + 3, b + 3, 3, 1, P.u6); rectI(a + 2, b + 2, 5, 1, P.u1); });
@@ -92,20 +92,23 @@ function taskbar98(st, t, screen) {
   rectI(x0 + 43, y0 + 3, 1, 11, P.u5); rectI(x0 + 44, y0 + 3, 1, 11, P.moon);
   // task buttons
   const flash = (st.flash && Math.floor(t * 2.5) % 2 === 0) || !!st.blink;
-  const task = (x, label, ic, front, fl, tw = 76) => {
-    if (fl) { rectI(x, y0 + 3, tw, 11, P.wnavy); frameI(x, y0 + 3, tw, 11, P.u1); rectI(x, y0 + 3, tw - 1, 1, P.moon); rectI(x, y0 + 3, 1, 10, P.moon); }
+  const task = (x, label, ic, front, fl, tw = 76, gold = false) => {
+    if (gold) { rectI(x, y0 + 3, tw, 11, P.gold); frameI(x, y0 + 3, tw, 11, P.u1); rectI(x, y0 + 3, tw - 1, 1, P.pale); rectI(x, y0 + 3, 1, 10, P.pale); }
+    else if (fl) { rectI(x, y0 + 3, tw, 11, P.wnavy); frameI(x, y0 + 3, tw, 11, P.u1); rectI(x, y0 + 3, tw - 1, 1, P.moon); rectI(x, y0 + 3, 1, 10, P.moon); }
     else if (front) w98Down(x, y0 + 3, tw, 11); else w98Raised(x, y0 + 3, tw, 11);
     ic(x + 3, y0 + 5);
-    text(fitTiny(label, tw - 16), x + 14, y0 + 6, 'tiny', fl ? P.moon : P.u1);
+    text(fitTiny(label, tw - 16), x + 14, y0 + 6, 'tiny', fl && !gold ? P.moon : P.u1);
     return tw;
   };
   let x = x0 + 48;
   // the app in front is pressed; the other one carries the key that switches to it. The RPG's button fits its name
   // with "· Tab" (Age of Judgment, #102)
   const rw = Math.max(76, measure('Age of Judgment · Tab', 'tiny') + 18);
-  if (typeof dhit === 'function') { dhit(x, y0 + 3, rw, 11, 'showRpg', '', 'tab:rpg'); dhit(x + rw + 3, y0 + 3, 76, 11, 'showExcel', '', 'tab:excel'); }
+  // the Intern waits at a full sheet: Excel's button flashes gold until you collect (#184)
+  const full = st.xlFull && screen !== 'excel', xl = full ? 'Excel · Sheet full · Tab' : screen === 'excel' ? 'Excel' : 'Excel · Tab', xw = Math.max(76, measure(xl, 'tiny') + 18);   // in Excel the status bar says it
+  if (typeof dhit === 'function') { dhit(x, y0 + 3, rw, 11, 'showRpg', '', 'tab:rpg'); dhit(x + rw + 3, y0 + 3, xw, 11, 'showExcel', '', 'tab:excel'); }
   x += task(x, screen === 'excel' ? 'Age of Judgment · Tab' : 'Age of Judgment', lnIcon8, screen !== 'excel', flash, rw) + 3;   // the RPG he plays (#102)
-  x += task(x, screen === 'excel' ? 'Excel' : 'Excel · Tab', xlIcon8, screen === 'excel', false) + 6;
+  x += task(x, xl, xlIcon8, screen === 'excel', false, xw, full && Math.floor(t * 2.5) % 2 === 0) + 6;
   // tray: the wallet and the clock in a sunken well
   const zs = '$' + st.zl, zw = measure(zs, 'tiny') + 4, cs = st.clock, cw = measure(cs, 'tiny');   // the wallet in dollars (#105)
   const sk = 15, tw = sk + zw + cw + 16, tx = x1 - tw - 2;

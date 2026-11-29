@@ -32,8 +32,8 @@ import type { PreId } from './data/preemptive';
 import { buildCity, openService, servicePick, serviceRun } from './systems/town';
 import { monUiLiveHtml } from './ui/town';
 import { altTab } from './systems/excel';
-import { q4Sum, q4PromoOk } from './systems/q4';
-import { q4Down, q4Move, q4Up, q4CursorKind, q4Dragging } from './render/q4View';
+import { q4Key, q4PromoOn, q4Scene, q4Do, updateQ4, q4Heard, type Q4Act } from './systems/q4';
+import { q4Click, q4Hover, q4CursorKind, q4View } from './render/q4View';
 import { talkPick, openPhone, momReply, bossPick, closeGame, spawnInterrupt, answerSlide, answerSpeaker, phoneAction, setPhoneHold, textReply, togglePhoneDown, declineCall } from './systems/interrupts';
 import { openMonster, cancelMonster } from './systems/monster';
 import { monsterView, monsterTilt, monsterDown, monsterMove, monsterUp, monsterGrabbing, EB_SCENE } from './ui/monsterScene';
@@ -82,8 +82,24 @@ import { COACH } from './data/tips';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, audio: { soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn }, herView: () => herView(), launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired } };   // test hook for the Playwright scripts
+(window as unknown as Record<string, unknown>).__lootnight = { S, audio: { soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn }, herView: () => herView(), q4: q4Hook, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired } };   // test hook for the Playwright scripts
 
+// Q4's test hook (#182, test/q4.py and test/q4stills.py): a scene of the reference's clips, its actions played at their
+// times on Q4's clock, and the screen drawn at 474 x 232 (with the reference's scripted pointer, ptr, for the stills).
+const q4Done = new Set<string>();
+function q4Hook() {
+  return {
+    scene: (o: Parameters<typeof q4Scene>[0]) => { const n = N(); n.monitor = 'excel'; n.switching = null; n.monitorOff = 0; q4Scene(o); q4Done.clear(); q4Heard.length = 0; },
+    play: (evs: (Q4Act & { t: number })[], to: number) => {   // each action once, at its time; then on to 'to'
+      const q = N().q4;
+      for (const e of [...evs].sort((a, b) => a.t - b.t)) { const key = e.t + ':' + e.a; if (e.t > to) break; if (q4Done.has(key)) continue; q4Done.add(key); if (e.t > q.t) updateQ4(e.t - q.t); q4Do({ ...e }); }
+      if (to > q.t) updateQ4(to - q.t);
+    },
+    heard: () => q4Heard.slice(),
+    draw: (tc: number, ptr?: unknown) => (PK.q4({ ...q4View(), ptr }, tc) as HTMLCanvasElement).toDataURL('image/png'),
+    view: () => q4View(), click: (x: number, y: number) => q4Click(x, y), key: (k: string, c = false, a = false) => q4Key(k, c, a),
+  };
+}
 // ---------- DOM skeleton (#49, monitor-first; docs/design/screen.md) ----------
 // Left: the webcam view and her panel. Right: the desk, with the monitor on top. All RPG UI lives inside the game
 // screen (the battle canvas, its overlay and the side panel); the YOU card and the feed sit on the desk.
@@ -629,20 +645,19 @@ document.addEventListener('contextmenu', ev => {
   if (kind === 'bag') equipItemOn(a, N().heroTab); else unequip(Number(a), b);
 });
 
-// Q4 (step 4, #55): the mouse on Excel, in the game screen's px (474 x 232); drags go on outside the monitor
+// Q4 (#183): the mouse on Excel, in the game screen's px (474 x 232). Every click answers (page/q4.js, q4rHit).
 const q4XY = (ev: PointerEvent) => { const r = monCanvas.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * 474, ((ev.clientY - r.top) / r.height) * 232] as const; };
 const q4On = () => { const n = S.g.night; return !!n && !S.g.paused && n.monitor === 'excel' && !n.switching && n.monitorOff <= 0 && !n.game; };
 monCanvas.addEventListener('pointerdown', ev => {
   if (!q4On() || ev.button !== 0) return;
-  if (q4Down(...q4XY(ev), performance.now())) ev.preventDefault();
+  ev.preventDefault(); q4Click(...q4XY(ev));
 });
 monCanvas.addEventListener('pointermove', ev => {
-  if (!q4On()) { monCanvas.style.cursor = 'default'; return; }
-  const [x, y] = q4XY(ev), k = q4CursorKind(x, y);
-  monCanvas.style.cursor = k === 'pointer' ? PK.q4Cursor('arrow') : PK.q4Cursor(k);
+  if (!q4On()) { monCanvas.style.cursor = 'default'; q4Hover(null); return; }
+  const [x, y] = q4XY(ev);
+  q4Hover(x, y); monCanvas.style.cursor = PK.q4Cursor(q4CursorKind(x, y));
 });
-document.addEventListener('pointermove', ev => { if (q4Dragging() && S.g.night) q4Move(...q4XY(ev), performance.now()); });
-document.addEventListener('pointerup', () => { if (q4Dragging()) q4Up(performance.now()); });
+monCanvas.addEventListener('pointerleave', () => q4Hover(null));
 
 // Away from the desk (a pre-emptive action): nothing on the desk reacts, only the away card.
 window.addEventListener('pointerdown', ev => {
@@ -667,6 +682,7 @@ window.addEventListener('keydown', ev => {
   }
   if (caughtT(performance.now()) >= 0) { ev.preventDefault(); caughtEnd(performance.now()); return; }   // her screen takes the key (V7)
   if (g.howto) { if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); if (g.voice) voiceOk(); else if (ev.key !== 'Escape' && howtoGame().next) actions.howtoNext(''); else actions.howtoClose(''); } return; }   // the voice note, the cards (Enter: the next one; Esc skips them): the night waits
+  if (ev.key === 'Escape' && !g.paused && n.monitor === 'excel' && !n.switching && !n.game && (n.q4.focus || q4PromoOn())) { ev.preventDefault(); q4Key('Escape', false, false); return; }   // Q4: Esc leaves the macros (or closes HR's mail)
   if (ev.key === 'Escape') { if (planOpen) { planOpen = false; return; } if (g.night?.photo) { closePhoto(); return; } g.paused = !g.paused; return; }   // her photo (#92): Esc closes it
   if (g.paused) return;
   if (n.switching) { ev.preventDefault(); return; }
@@ -677,7 +693,7 @@ window.addEventListener('keydown', ev => {
   const handsFree = !n.game || (n.game.kind === 'phone' && !!n.game.speaker);   // a call on speaker keeps your hands free
   if (k === 'h' && handsFree && on('headset')) { toggleHeadset(); return; }
   if (k === 'g' && !n.game) { monsterKey(); return; }   // Goblin Fuel: the Drink button on the YOU card, its G keycap (V3)
-  if (k === 'l' && hover.key) { const [kind, a, b] = hover.key.split(':'); const id = kind === 'bag' ? a : S.g.heroes[Number(a)]?.gear[b as 'weapon']?.id; if (id) toggleLock(id); return; }
+  if (k === 'l' && hover.key && n.monitor !== 'excel') { const [kind, a, b] = hover.key.split(':'); const id = kind === 'bag' ? a : S.g.heroes[Number(a)]?.gear[b as 'weapon']?.id; if (id) toggleLock(id); return; }
   // The phone is touch only (#54, 3.2): no keys answer it. A call on speaker leaves your hands free, so the skill
   // keys and the rest still work while it lasts.
   if (n.game && !(n.game.kind === 'phone' && n.game.speaker)) {
@@ -685,9 +701,9 @@ window.addEventListener('keydown', ev => {
     if (gm.kind === 'monster' && (ev.key === ' ' || ev.code === 'Space')) { ev.preventDefault(); monsterTilt(true); return; }   // Space tilts the can, wherever it is (#61, #62)
     return;
   }
-  if (n.monitor === 'excel') {   // Q4: Space is AutoSum; Enter closes the promotion
-    if (ev.key === ' ' || ev.code === 'Space') { ev.preventDefault(); if (!ev.repeat) q4Sum(); }
-    else if (ev.key === 'Enter' && n.q4.promo) { ev.preventDefault(); q4PromoOk(); }
+  if (n.monitor === 'excel') {   // Q4 (#183): any key types, Space presses whatever is gold, Ctrl+S, Ctrl+D, Alt+M; holding a key types once
+    if (ev.repeat) { ev.preventDefault(); return; }
+    if (q4Key(ev.key, ev.ctrlKey || ev.metaKey, ev.altKey)) ev.preventDefault();
     return;
   }
   g.heroes.forEach((h, hi) => {
@@ -900,8 +916,8 @@ function howtoGame() {
   if (id === 'job') return { ...base, kicker: 'Your job', title: 'Excel is your cover. It pays, too.', ids: ['cover', 'work', 'spend'],
     tiles: {
       cover: ['Your cover', 'Tab (or the taskbar) flips between the game and Excel. The party fights on behind it, but without your skills.'],
-      work: ['Work', `Click the sheet to earn dollars: Sum (or Space), drag the corner of the Fill cell, Sort for x${T.Q4_SORT_MULT}. Right after you tab in, Hustle pays up to x${T.Q4_HUSTLE_MAX}.`],
-      spend: ['Spend', 'Dollars buy macros in Excel\'s right pane (they earn while you play) and things in the Shop on your phone: flowers for her, upgrades for you.'],
+      work: ['Work', `Type the sales (any key), Sum each month (Space), Save the report (Ctrl+S): each pays more than the last. Right after you tab in, Hustle pays up to x${T.Q4_HUSTLE_MAX}.`],
+      spend: ['Spend', 'Hire an Intern: he types while you play. Promotions unlock tools and macros. Dollars also buy things in the Shop on your phone: flowers for her, upgrades for you.'],
     },
     foot: 'When she peeks, keep working: busy, she leaves sooner; idle, she lingers and asks what you are doing.',
   };

@@ -9,7 +9,7 @@ import { rand, randi } from '../core/rng';
 import { maxHp } from './stats';
 import { entryValue, removeEntry, sweepFloorLoot, genItem, itemEntry } from './loot';
 import { initVisits } from './visits';
-import { newQ4Night } from './q4';
+import { newQ4Night, q4NightStart } from './q4';
 import { newHomeNight } from './home';
 import { startTired } from './tired';
 import { planPhone } from './interrupts';
@@ -57,6 +57,7 @@ export function startNight() {
   if (on('fuel')) S.g.monsters = Math.max(S.g.monsters ?? 0, T.MONSTER_PER_NIGHT);   // the Goblin Fuel comes in on Thursday (#56)
   setHeadset(false); stopAmbience();
   planPhone();   // tonight's phone events (#54, 3.2)
+  q4NightStart();   // Q4's sheet from the save, its times in the past (#183)
   S.g.screen = 'night';
   S.g.paused = false;
   // before the night (#28, #56): the boys' chat on the phone, then How to hide on the first Monday and a night with a new tile

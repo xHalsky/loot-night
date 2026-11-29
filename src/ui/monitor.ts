@@ -1,7 +1,7 @@
 import { T } from '../config/tuning';
 import { PK } from 'virtual:pagekit';
 import { S, N } from '../core/state';
-import { q4View, q4SetHits } from '../render/q4View';
+import { q4View } from '../render/q4View';
 import { sfx } from './audio';
 import { GAME_W, GAME_H, BATTLE_W } from './layout';
 
@@ -53,18 +53,17 @@ function drawDungeon(c: CanvasRenderingContext2D) {
 function sidePanelBack(c: CanvasRenderingContext2D) { c.fillStyle = '#2a1f14'; c.fillRect(BATTLE_W, 0, GAME_W - BATTLE_W, GAME_H); }
 
 
-// ---------------- Excel: Q4, the clicker that pays zl (step 4, #55), drawn by the renderer ----------------
+// ---------------- Excel: Q4, the clicker that pays dollars (#182), drawn by the renderer ----------------
 let q4At = 0, q4Last: HTMLCanvasElement | null = null;
 function drawExcel(c: CanvasRenderingContext2D) {
   if (!PK.ready()) { c.fillStyle = '#c0c0c0'; c.fillRect(0, 0, MON_W, MON_H); return; }
   const now = performance.now();
   if (!q4Last || now - q4At >= 33) {   // 30 fps
     q4At = now;
-    const r = PK.q4(q4View(now), now / 1000);
-    q4SetHits(r.hits); q4Last = r.canvas;
+    q4Last = PK.q4(q4View(), now / 1000);
   }
   c.imageSmoothingEnabled = false;
-  c.drawImage(q4Last, 0, 0, 474, 232, 0, 0, MON_W, MON_H);
+  if (q4Last) c.drawImage(q4Last, 0, 0, 474, 232, 0, 0, MON_W, MON_H);
 }
 
 

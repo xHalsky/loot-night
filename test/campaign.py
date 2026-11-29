@@ -20,4 +20,6 @@ for k in range(NIGHTS):
     print(f"night {k + 1} ({ns[0].get('day', '?')}): stars {avg(lambda n: n['stars']):.2f} | depth {avg(lambda n: n['depth']):.1f} | caught {avg(lambda n: n['caught']):.2f} | wipes {avg(lambda n: n['wipes']):.2f}"
           f" | built before it {avg(lambda n: len(n['built'])):.1f} (none in {sum(b == 0 for b in builds)}/{len(ns)}, 2+ in {sum(b >= 2 for b in builds)}/{len(ns)})"
           f" | bag worth {avg(lambda n: n['bagValue']):.0f} g, gold after the city {avg(lambda n: n['goldAfterCity']):.0f}")
+    # the Shop's pace (#186): what Q4 paid, the wallet at the night's end (the bot buys nothing in the Shop; Flowers $49)
+    print(f"   Q4 ${avg(lambda n: n['q4']):.1f} | wallet ${avg(lambda n: n['zl']):.0f} (lowest ${min(n['zl'] for n in ns)}) | title {avg(lambda n: n['q4title']):.1f}")
     print('   built:', [' '.join(n['built']) or '-' for n in ns])

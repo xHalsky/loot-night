@@ -419,44 +419,14 @@ Tetris is removed (and the `EXCEL_*` Tetris constants and its gold). Excel is yo
 into the same wallet as the Auction House. It must be fun to touch, pay something on every action, level up
 fast, and keep earning on its own while you're back in the RPG.
 
-### 4.1 The screen
-- Fills the game screen (474 × 232) as a Windows 98/XP Excel window. File name in the title
-  bar: "Q4_report_FINAL_v3.xls".
-- Shows: your job title and a progress bar to the next promotion, złoty per second, the Hustle meter, the
-  toys (4.2) and a **Macros** ribbon tab listing the automation (4.3) with Buy buttons and costs.
-- **Juice rules for every action:** responds in under 100 ms, has its own sound, a number pop with the zł it
-  paid, and a small animation. Clicks feel physical: buttons depress, stamps thunk, cells tick.
-- While Excel is up, the skill bar is blocked (as now) and the RPG is hidden (as now).
-
-### 4.2 The toys (each one pays)
-
-| Toy | Input | What happens | Pays (*start*) |
-|---|---|---|---|
-| Σ AutoSum | Click the big Σ (or Space) | The column's numbers roll for 0.4 s; 10% chance of a BALANCED stamp with a 2 px shake | `SIGMA_BASE` 1 zł; BALANCED ×5 |
-| Fill flick | Drag the fill handle down and release | Cells fill in a cascade (40 ms per cell) with a tick each; a faster flick fills more cells, up to `FILL_MAX` 10; the column then resets | `FILL_CELL_BASE` 0.4 zł per cell |
-| Sort | Click Sort | The column reshuffles like a split-flap board, clack-clack (0.6 s) | Everything (toys and macros) ×2 for 5 s; cooldown 10 s |
-| Pivot spinner | Grab the pivot table and spin it (unlocks at Analyst) | Keeps spinning with momentum, friction slows it | `PIVOT_TURN_BASE` 3 zł per full turn |
-
-### 4.3 Automation (Macros tab)
-Levels; each level costs `base × 1.15^level`. All of it keeps running while you're in the RPG and in town
-(pauses only when the game is paused, and between nights).
-
-| Macro | Per level | Base cost (*start*) | Unlocks at |
-|---|---|---|---|
-| Intern | Presses Σ for you, +0.5 presses per second | 15 zł | start |
-| AutoFill | Fills 1 cell per second | 50 zł | Junior Analyst |
-| VLOOKUP | +25% per filled cell | 120 zł | Analyst |
-| Conditional Formatting | +2% BALANCED chance (max 40%) | 200 zł | Senior Analyst |
-| Pivot macro | The spinner turns on its own, +0.3 turns per second | 500 zł | Senior Analyst |
-| Power Query | ×2 everything the macros earn | 2000 zł | Manager |
-
-### 4.4 Promotions (the levels, fast)
-- By lifetime złoty earned in Q4 (*start*): Intern (start), Junior Analyst 50, Analyst 300, Senior Analyst
-  1,500, Team Lead 6,000, Manager 25,000, Director 100,000.
-- Each promotion: all Q4 income ×1.5 (stacking), its unlocks from 4.3 (Team Lead: Sort cooldown −3 s), and a
-  Windows 98/XP dialog "Congrats on your promotion!" with a confetti burst (1.5 s).
-- Pacing target: the first promotion after about 30 s of clicking, then one every 1–3 minutes of mixed play.
-- Q4 progress persists across nights.
+### 4.1 to 4.4: replaced by the Q4 redesign (2026-11-29)
+Q4 was redesigned and approved on 2026-11-29: the spec and its Issues (#182 to #186) are
+`design/q4/spec/loot-night-q4-handoff.md` (the project doc `claude/loot-night-q4-handoff.md`), the design record
+`design/q4/spec/loot-night-q4-juice.md`, and the approved reference page, stills, videos and sounds `design/q4/`. It
+replaces this step's screen (4.1), toys (4.2), automation (4.3) and promotions (4.4), and grid doc 7i's Q4: one sheet
+where you type the sales, Sum each month (each Sum rolls a stamp) and Save the report; toys on the toolbar; six macros;
+golden cells; each promotion a mail from HR. The game as it is: [desk.md](desk.md), Excel and alt-tab. 4.5 holds, with
+2.9 of the new spec (every Q4 action makes `Q4_NOISE`); 4.6 (the Shop) is untouched.
 
 ### 4.5 How it connects to the rest
 - **Hustle:** right after you switch to Excel (once the alt-tab lag ends), toy payouts are ×3, falling
@@ -468,7 +438,7 @@ Levels; each level costs `base × 1.15^level`. All of it keeps running while you
   reads "What are you working on?" until you act again. It never causes a catch by itself. Switching back to
   the RPG before she leaves still gets you caught, as now.
 - **Noise:** each toy action adds `Q4_NOISE` (*start* 0.5; a flick 1, a sort 1.5). The Silent keyboard and
-  mouse halves it.
+  mouse halves it. (Since the Q4 redesign: each of your Q4 actions makes `Q4_NOISE`, the same for all.)
 - **Morning screen:** add "Q4 tonight: +N zł".
 - The "of Greed" affix (+gold per kill while Excel is up) stays as it is.
 

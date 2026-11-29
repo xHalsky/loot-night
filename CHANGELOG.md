@@ -3,6 +3,52 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.120.0 (2026-11-29)
+
+Q4, the Excel clicker, redesigned (approved by Paweł on 2026-11-29; the spec and the Issues are
+`claude/loot-night-q4-handoff.md`, the package `design/q4/`). Built as a port of the approved reference page
+(`design/q4/page/q4r.js`): its drawing as it is, over the game's own rules. Fixes #182, #183, #184, #185, #186.
+
+- **#182, the screen:** one Excel 97 sheet laid out as tables in cells: the report (regions, Oct to Dec, Total, a
+  Review row for the stamps) and YOUR JOB on the left; Q4 TONIGHT (the wallet in a numeral built at the grid's pixel,
+  the chips, the ledger line, the title bar) and all six MACROS on the right; the toys on the toolbar with their names;
+  the file's version in the title bar; no scroll bars, no gridlines. Tiny5, Silkscreen Bold, Micro 5. Excel's part of
+  0.91.4's dimmed dead buttons is gone (its caption buttons are raised again and answer); the taskbar keeps its soft
+  Start. The build draws all 24 of the package's game-screen stills pixel for pixel (`test/q4stills.py`).
+- **#183, the loop and the input:** type the sales (any key, or a click anywhere on the report), Sum each month (its
+  Total turns gold), Save the report (Ctrl+S); Space presses whatever is gold; Alt+M picks the macros; Ctrl+D fills;
+  holding a key types once; Esc leaves the macros (or closes HR's mail) before it pauses. Every other click is busywork
+  (it pays like a cell, the ledger says the joke) or a not-yet ding with the reason in the status bar. Hustle, Noise
+  (every action `Q4_NOISE`), looking busy and the save follow handoff 2.9. A save from before keeps its title and the
+  macros that still exist.
+- **#184, macros, toys, golden cells, promotions, stamps:** the Intern (stops at a full sheet: the taskbar's Excel
+  flashes "Excel · Sheet full" until you collect), VLOOKUP, AutoSum (sums and saves by itself), Conditional Formatting,
+  the Pivot macro, Power Query; Sort's charge and split-flap, Fill Down and its rest, PivotTable's quarter turns;
+  golden cells (Bonus, Crunch time, Copy-paste; three times as often while she is in); titles at $75, $600, $3,000 and
+  on, each a mail from HR that zooms open, gets HR's APPROVED stamp and crumples into the bin (any click or key, or
+  6 s; earned in the RPG it waits for the next tab-in); the stamp ladder (none, CHECKED, TIDY, BALANCED, AUDIT-PROOF
+  with its shake and copper flash). Gone: the big Σ, the fill flick, the pivot spinner, the Macros pane, AutoFill, the
+  promotion dialog.
+- **#185, particles and sound:** coins, bills, sparks, ink, stars, paper, embers, chads, paper clips and sticky notes
+  as data with their times, drawn by the reference's own code. Sounds through `tools/sfx/q4_sfx.py` (the PC's sound
+  card, stand-ins): a cell is a pentatonic note, a Sum a chord, the stamps' thunks and bells, the ka-ching, Save's
+  fanfare, the toys' and the ding; the promotion's chime and the bin's crunch are the reference's synthesis ported
+  (the same samples as `design/q4/audio/`), the chime about 4 dB over Excel's music, the crunch about 8 dB under it.
+  Excel's sounds only play with Excel in front.
+- **#186, numbers and pace:** every number in `tuning.ts` (`Q4_*`, marked start). The first Intern is saved up for from
+  Q4's own pay (the wallet starts at $50: otherwise the first Space would hire him with the Flowers money).
+  **Balance** (`test/sim.ts`'s bot now works in Excel at one action a second, only while she is in; `python3 test/campaign.py 8 4`,
+  which now prints Q4's pay and the wallet each night): Monday's Q4 $15.6 -> $8.1 (0.119.0's numbers at the same rate), Monday's wallet at the end $65 ->
+  $56, never under $49: Flowers stay a Monday buy (from the starting $50, as before); after four nights $184 -> $166.
+  48 seeded bot nights (good): depth 5.7 -> 6.0, gold 222 -> 229, stars 3.00 -> 3.00, the night's end 1:01 -> 1:02.
+  Sim baselines updated (idle unchanged).
+- Tests: `test/q4.ts` (the rules: the loop and its pay, 1,000 seeded Sums within their odds, golden cells, the toys,
+  the macros, the mail, Hustle, busy, the save), `test/q4.py` (keys only and mouse only from a new save to Junior
+  Analyst, every click answers, the caption buttons, the taskbar), `test/q4stills.py`, `test/q4frames.py` (the full
+  frame) and `test/q4video.py` (a promotion with its sound).
+- Docs: `desk.md` (Excel and Q4, a decision entry), `handoff-redesign.md` step 4.1 to 4.4 point to the new spec,
+  `tech.md`. The package is in `design/q4/`.
+
 ## 0.119.0 (2026-11-29)
 
 Paweł on 0.118.1: the steps are too fast, all wrong: real steps, only 3 or 4, "thump, thump. thump, door creak"; and

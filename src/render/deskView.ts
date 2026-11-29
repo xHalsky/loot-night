@@ -11,6 +11,7 @@ import { fmtClock } from '../core/fx';
 import { maxHp } from '../systems/stats';
 import { isAway } from '../systems/autopilot';
 import { blinkLit } from '../ui/attention';
+import { q4SheetFull } from '../systems/q4';
 import { musicOn } from '../ui/prefs';
 import { dogDesk } from './dogView';
 import { RARITY_COLOR } from '../data/items';
@@ -59,7 +60,7 @@ export function deskView(phoneHover = false) {
   const ph = deskPhone();
   return {
     screen: n.monitor === 'excel' ? 'excel' : 'rpg',
-    clock: fmtClock(n.clock), zl: Math.floor(g.zl), witching: isWitching(), sleepOk: n.clock >= T.EARLIEST_SLEEP, flash, blink: blinkLit(), music: musicOn(),
+    clock: fmtClock(n.clock), zl: Math.floor(g.zl), witching: isWitching(), sleepOk: n.clock >= T.EARLIEST_SLEEP, flash, blink: blinkLit(), music: musicOn(), xlFull: q4SheetFull(),
     you: { tired: on('tired'), zone: on('headset'), fuel },   // the YOU card shows what is in tonight (#56)
     tired: Math.round(n.tired), yawn: T.TIRED_YAWN, zone: n.headset ? Math.round(n.zone * 30) : 0, headset: n.headset,
     cans: g.monsters, hideCans, cansHidden: cansHidden && !hideCans, drinkAct: hideCans ? 'hideCans' : canDrink && !cansHidden ? 'openMonster' : '',

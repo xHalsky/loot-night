@@ -141,7 +141,7 @@ const out = (bus: Bus) => (bus === 'apt' ? aptBus : bus === 'room' ? roomBus : b
 const AOJ_FX = new Set(['legendary', 'bagfull', 'trash', 'goblin', 'goblincatch', 'goblinlost', 'down', 'enrage', 'wipe']);
 const isAoj = (cue: string) => cue.startsWith('rpg_') || cue.startsWith('die_') || AOJ_FX.has(cue);
 
-interface PlayOpts { vol?: number; bus?: Bus; when?: number; lowpass?: number; jitter?: number; variant?: number; pan?: number }
+interface PlayOpts { vol?: number; bus?: Bus; when?: number; lowpass?: number; jitter?: number; variant?: number; pan?: number; rate?: number }
 
 /** The cues started lately, newest last (for the tests: test/aojsound.py). */
 const heard: string[] = [];
@@ -160,6 +160,7 @@ function start(cue: string, o: PlayOpts = {}): { src: AudioBufferSourceNode; g: 
   const src = ctx.createBufferSource();
   src.buffer = list[k];
   if (o.jitter) src.playbackRate.value = 1 + (Math.random() * 2 - 1) * o.jitter;
+  if (o.rate) src.playbackRate.value = o.rate;   // a note's pitch (Q4's cells, #185)
   const g = ctx.createGain();
   const vol = (o.vol ?? 1) * (MIX[cue] ?? 0.5);   // no room makes her quieter or duller (#158): the door does, and you find her by what you hear
   const lowpass = o.lowpass;
@@ -428,13 +429,9 @@ export const sfx = {
   key() { play('key', { jitter: 0.06 }) || tone(1200 + Math.random() * 200, 0.03, 'square', 0.05); },
   click() { tone(700, 0.03, 'square', 0.08); },
   nope() { tone(330, 0.05, 'square', 0.05); tone(220, 0.07, 'square', 0.05, 0.06); },   // a click the night's hold refused (#173)
-  // Q4 (#55): every action has its own sound
-  q4Sum() { tone(1100, 0.025, 'square', 0.07); tone(1650, 0.04, 'triangle', 0.06, 0.03); noise(0.03, 0.05, 3500, 0.01); },
-  q4Stamp() { tone(120, 0.12, 'sine', 0.35, 0, 60); noise(0.08, 0.2, 900); tone(1650, 0.06, 'triangle', 0.08, 0.06); },
-  q4Tick() { tone(2400 + Math.random() * 300, 0.012, 'square', 0.045); },
-  q4Clack() { for (let i = 0; i < 7; i++) { tone(900 + Math.random() * 500, 0.015, 'square', 0.06, i * 0.08); noise(0.02, 0.06, 2200, i * 0.08); } },
-  q4Whir() { tone(220, 0.5, 'triangle', 0.06, 0, 520); },
-  q4Promo() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.14, 'square', 0.1, i * 0.07)); noise(0.3, 0.05, 5000, 0.35); },
+  // Q4 (#185): Excel's own cues, baked by tools/sfx/q4_sfx.py (stand-ins, replaceable in own/); a cell's note is its
+  // pitch (rate), the Intern's quieter (vol)
+  q4(cue: string, rate = 1, vol = 1) { play(cue, { rate, vol }); },
   hiss(_loud: boolean) { play('can') || noise(0.35, 0.12, 2500, 0, 'game', 'highpass'); },
   canOpen() { play('can') || noise(0.45, 0.16, 3000, 0.05, 'game', 'highpass'); },
   fridge() { play('fridge') || tone(180, 0.3, 'sawtooth', 0.06, 0, 120); },

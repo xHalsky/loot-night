@@ -170,40 +170,71 @@ one-demand rule). `npx tsx test/phone.ts` checks the script, the spacing, each e
 
 ### Excel and alt-tab
 
-**Excel is the cover, and your job: Q4** (step 4, #55; grid doc 7i; `systems/q4.ts`, `render/q4View.ts`). Alt-tab
-(Tab or the taskbar buttons) flips the monitor between the game and a maximised Windows 98 Excel,
-"Q4_report_FINAL_v3.xls", over the whole game screen. Being on Excel is what passes her check; working in it pays
-dollars into the wallet the Auction House pays into. The RPG fights on behind it, recklessly ([dungeon.md](dungeon.md)).
-- **The sheet:** your job title and an Excel data bar to the next one (lifetime dollars); what the macros pay a
-  second; Sort's x2 chip; the Hustle bar; the report (five regions and a Total) with the four toys in its columns;
-  the Macros pane on the right; the status bar with "Q4 tonight: +$N" and the wallet. Excel's own pointers. **Only the toys, Buy and OK are clickable** (and the taskbar's two apps and Sleep):
-  the rest of the chrome (Start, caption buttons, menus, toolbar, Macros toggle, scroll bar, sheet tabs) is drawn softer
-  (#117: `w98Soft`, `dimI`, u4 labels) so it still reads as UI but nobody wastes a click. Rejected: flat greyed-out
-  controls (they stop looking like buttons) and removing the chrome (the window stops looking like Excel).
-- **The toys, each pays** (times the title, Sort and Hustle), each with its sound, a moss "+$N" rising over it and
-  a little animation: **AutoSum** (the big Σ or Space, `Q4_SUM`; the column rolls `Q4_ROLL_SEC`; `Q4_BALANCED_CHANCE`
-  lands a BALANCED stamp with a shake, x`Q4_BALANCED_MULT`); the **fill flick** (drag the corner of C4 down and let
-  go: the further and faster, the more cells, up to `Q4_FILL_MAX`; they fill in a cascade, `Q4_FILL_CELL` each, then
-  the column resets); **Sort** (the column reshuffles like a split-flap board; everything, toys and macros, pays
-  x`Q4_SORT_MULT` for `Q4_SORT_SEC`; `Q4_SORT_CD` cooldown, 3 s less from Team Lead); the **pivot spinner** (from
-  Analyst: grab the PivotTable, turn it by hand or fling it; it spins with momentum and friction, `Q4_PIVOT_TURN` a
-  full turn).
-- **Macros** (the pane: name, level, what it does, Buy at `Q4_MACRO_BASE` x 1.5^level; locked until their title):
-  Intern (AutoSum by itself), AutoFill (cells a second), VLOOKUP (+25% a filled cell), Conditional Formatting (+2%
-  BALANCED, 40% at most), Pivot macro (turns a second), Power Query (+100% of all the macros earn, a level). They run
-  all night, in the RPG and the town too (not while paused); Hustle doesn't touch them.
-- **Titles** by lifetime dollars (`Q4_TITLE_AT`): Intern, Junior Analyst, Analyst, Senior Analyst, Team Lead, Manager,
-  Director; each x`Q4_TITLE_MULT` on all of Q4. A promotion is Excel's dialog ("Congrats on your promotion!", the new
-  title, what it unlocked, OK or Enter) with confetti; earned in the RPG, it waits for Excel and the feed says so.
-  Q4 lasts across nights (the save); the morning shows what it paid.
-- **Hustle:** after an alt-tab into Excel the toys pay up to x`Q4_HUSTLE_MAX`, falling to x1 over `HUSTLE_DECAY_SEC`;
-  it charges back up while the RPG is on screen (`HUSTLE_RECHARGE_SEC`). Short stints, her visits, pay best.
-- **Looking busy** (FNAF 2's mask): while she is in on a Peek and Excel is up, a toy in the last `Q4_BUSY_SEC` runs
-  her visit x`Q4_BUSY_MULT` (she leaves sooner); idle `Q4_IDLE_SEC` and her timer waits, her note asking "What are you
-  working on?", until you act. It never causes a catch by itself; switching back to the RPG while she is there still
+**Excel is the cover, and your job: Q4** (redesigned 2026-11-29, #182 to #186; the spec
+`design/q4/spec/loot-night-q4-handoff.md`, the approved reference `design/q4/page/q4r.js`; `systems/q4.ts`,
+`render/q4View.ts`, `render/page/q4.js`). Alt-tab (Tab or the taskbar buttons) flips the monitor between the game and a
+maximised Windows 98 Excel over the whole game screen. Being on Excel is what passes her check; working in it pays
+dollars into the wallet the Auction House and the Shop use. The RPG fights on behind it, recklessly
+([dungeon.md](dungeon.md)).
+- **The sheet:** one Excel 97 sheet laid out as tables in cells, each in its own space; no scroll bars, no gridlines,
+  nothing hidden to scroll or slide to. Left: **the report** (North, South, East, West, Online down; Oct, Nov, Dec
+  across; Total; a Review row where the stamps land) and **YOUR JOB** (the three steps in order, how to do each, what
+  each pays; the step you're on is gold). Right: **Q4 TONIGHT** (the wallet in the money numeral, Hustle, Sort and
+  Crunch chips, what a cell or the macros pay; the ledger line, what the last thing paid and why; the title and a bar
+  to the next) and **MACROS** (all six, always on screen). The toys sit on the toolbar with their names; the title bar's
+  file goes up a version with each Save (FINAL_v4, v5...); the status bar always says what to do now, or why a click
+  didn't work (crimson), and shows the last key. One pixel grid: Tiny5, Silkscreen Bold for headers, Micro 5 for the
+  stamps, one numeral built at the grid's pixel for the money (`Q4R_BIG`). Gold is what to do now, moss is money,
+  crimson money spent or "not yet", grey the Intern and locked things (etched). Excel's own pointers (CSS cursors).
+- **The loop:** type the sales (any key, or a click anywhere on the report: the next empty cell types its number, digits
+  one by one in edit mode), Sum each month (its Total turns gold `Q4_FULL_SEC` after its last cell: click it, AutoSum, or
+  Space; it counts up `Q4_ROLL_SEC` and rolls a stamp), Save the report (Ctrl+S, the floppy, or Space once it is gold:
+  it pays a bonus plus each stamp's extra again, and the report clears). `Q4_CELL`, `Q4_SUM` x the stamp, `Q4_SAVE`.
+  **Space presses whatever is gold** (a golden cell, a full month's Total, Save, a charged Sort, the first hire), else it
+  types; a click on the report always does the next step. Holding a key types once. Alt+M picks the macros (Up, Down,
+  Enter buys, Esc leaves); Ctrl+D is Fill Down. Tab, G, H, the F-keys and Esc (nothing picked) stay the game's.
+- **Nothing is silent:** every other click is busywork (it pays like a cell, and its joke is the ledger line: "Cut.
+  Nobody noticed.") or a not-yet ding with the reason in the status bar ("Unlocks at Junior Analyst."). Excel's caption
+  buttons are live again ("Tab goes back to the game."): 0.91.4's dimmed dead buttons (#117) are gone from Excel; the
+  taskbar keeps its soft Start.
+- **Stamps** (`Q4_STAMPS`): none 70%, CHECKED x2 20%, TIDY x4 7%, BALANCED x10 2.7% (it shakes), AUDIT-PROOF x50 0.3%
+  (the window shakes and the sheet flashes copper, so the room catches it); the first Sum of each sheet is CHECKED.
+- **The toys** (on the toolbar; locked ones etched, they blink gold when a title unlocks them): AutoSum (start: the
+  same as a full Total); Sort (Junior Analyst: charges `Q4_SORT_CHARGE` a cell you type; full, it clatters like a
+  split-flap board, pays `Q4_SORT_PAY` cells, then everything x`Q4_SORT_MULT` for `Q4_SORT_SEC`); Fill Down (Junior
+  Analyst: the rest of the month types itself, then it rests `Q4_FILL_REST_SEC`); PivotTable (Analyst: a quarter turn,
+  `Q4_PIVOT_PAY` cells).
+- **Golden cells** (only with Excel in front): the first `Q4_GOLD_FIRST_SEC` after a tab-in, then every
+  `Q4_GOLD_GAP_SEC`, x`Q4_GOLD_HER` as often while she is in the room; on a filled cell, for `Q4_GOLD_LIFE_SEC`. Bonus
+  (20 cells' pay, or 30 s of the macros if more), Crunch time (x`Q4_CRUNCH_MULT` for `Q4_CRUNCH_SEC`), Copy-paste.
+- **Macros** (base x `Q4_MACRO_GROWTH` per one owned; locked until their title): Intern (types a cell every
+  `Q4_INTERN_SEC`, divided by how many; stops at a full sheet: the taskbar's Excel flashes gold "Excel · Sheet full"
+  until you collect), VLOOKUP (+25% a cell), AutoSum (sums gold months and saves gold reports by itself after
+  `Q4_AUTOSUM_SEC`; that lifts the cap), Conditional Formatting (each moves 2% of the stamps a rung up, 40% at most),
+  Pivot macro (turns PivotTable `Q4_PIVOTM_TURNS` a second), Power Query (+100% of what the macros earn, added). They
+  run all night, in the RPG and the town too (not while paused); Hustle doesn't touch them. The first Intern is saved
+  up for from Q4's own pay: his Buy fills as Q4 earns and Space hires him once it is gold, so the wallet's starting
+  dollars stay for the Shop.
+- **Titles** by lifetime dollars (`Q4_TITLE_AT`: 75, 600, 3,000, 12,000, 50,000, 200,000): Intern, Junior Analyst,
+  Analyst, Senior Analyst, Team Lead, Manager, Director; each x`Q4_TITLE_MULT` on all of Q4. **A promotion is mail from
+  HR**: a 90s office mail client's read note (High importance, the body with what is new, clip art, HR's APPROVED stamp)
+  zooming open from the tray `Q4_PROMO_DELAY_SEC` after the payment that earned it lands, with a new-mail chime and a
+  party horn, chads, paper clips and sticky notes drifting down; any click or key closes it (or `Q4_PROMO_SEC`): it
+  crumples into a ball and drops into the bin with a quiet crunch. Earned in the RPG, it waits for the next tab-in; the
+  feed says "Mail from HR: you are a Junior Analyst." Q4 lasts across nights (the save: the title, lifetime dollars, the
+  macros, the sheet, its version, Sort's charge); the morning shows what it paid.
+- **Hustle:** right after an alt-tab into Excel what you do pays up to x`Q4_HUSTLE_MAX`, falling to x1 over
+  `HUSTLE_DECAY_SEC`; it charges back up while the RPG is on screen (`HUSTLE_RECHARGE_SEC`). Short stints pay best.
+- **Looking busy** (FNAF 2's mask): while she is in on a Peek and Excel is up, any Q4 action in the last `Q4_BUSY_SEC`
+  runs her visit x`Q4_BUSY_MULT` (she leaves sooner); idle `Q4_IDLE_SEC` and her timer waits, her note asking "What are
+  you working on?", until you act. It never causes a catch by itself; switching back to the RPG while she is there still
   does.
-- **Noise:** every toy action makes `Q4_NOISE` (a flick or a fling `Q4_NOISE_FLICK`, a sort `Q4_NOISE_SORT`); the
-  Silent keys (Shop) halve it. The "of Greed" affix (gold a kill while Excel is up) is unchanged.
+- **Noise:** each of your Q4 actions makes `Q4_NOISE` (the Silent keys from the Shop halve it). Typing fast is loud.
+  The "of Greed" affix (gold a kill while Excel is up) is unchanged.
+- **Sound** (`tools/sfx/q4_sfx.py`, stand-ins): a cell is a note of a pentatonic scale (each month two semitones up, a
+  fifth up in Crunch time; the Intern's quieter), a Sum a chord, each stamp its thunk and bells, bills a ka-ching, Save a
+  fanfare; the promotion's two are made sample by sample (the reference's synthesis, seeded): the mail chime a little
+  over Excel's music, the bin's crunch about 8 dB under the chime, paper and plastic (not the RPG's trash can).
 
 **Alt-tab lag.** Every switch, both ways, takes a random `ALT_TAB_LAG_SEC` (1.0 to 2.5 s). No input
 works meanwhile (only pause and debug); a second alt-tab is ignored; skills cannot be cast. Until it
@@ -382,6 +413,24 @@ Flow, Zone and Tired are not here (#49): they have their own place (the corner, 
   play Excel to fill a bar they did not watch, and it caught players who switched in time (the lag ate the
   time Excel needed to fill it). The reckless autopilot now carries the cost of hiding. Rejected: keeping
   the meter but filling it faster (the same thing with extra UI).
+- **Q4 redesigned** (0.120.0, #182 to #186; approved by Paweł 2026-11-29, the decisions log's "Q4 redesigned"). The
+  first Q4 (0.75) was a dashboard of toys: a big Σ, a fill flick, a pivot spinner, a Macros pane, a BALANCED stamp 10%
+  of the time. Paweł's redesign makes it a job you can read: one sheet, three steps in order that each pay more, the
+  money's cause and effect carried by particles, a stamp ladder in the RPG's rarity colours, and a promotion that is
+  mail from HR (not a system dialog). Built as a port of the approved reference (design/q4/page/q4r.js): its drawing as
+  it is (render/page/q4.js) over the game's own stateful rules, so the build draws all 24 game-screen stills pixel for
+  pixel (test/q4stills.py). My calls: the big number is the wallet (the tray's number; open for Paweł: tonight's Q4
+  only); the wallet starts at `START_ZL`, so the first Intern is saved up for from Q4's own pay (otherwise the first
+  Space hires him with the Flowers money and the first open stops teaching "type"); the AutoSum macro waits
+  `Q4_AUTOSUM_SEC` after a Total or Save turns gold (the spec gives no rate); Conditional Formatting bumps a share of
+  the rolls a rung (the spec: "2% of the stamp odds move up the ladder"); the first Sum of each sheet is CHECKED (the
+  spec; the reference only forced the first of a run); one promotion at a time, the next once the mail closes.
+  Rejected: the reference's own replay of every action each frame (a night's log grows without end); the pointer drawn
+  in the frame (a CSS cursor never lags behind a 30 fps screen). The pace (sim.ts, a player who clicks once a second
+  and only works in Excel while she is in): Monday's Q4 pays $8 (0.119.0's numbers at the same rate: $16), the wallet
+  ends Monday at $56 (never under $49: Flowers stay a Monday buy, from the starting $50 as before), $166 after four
+  nights (0.119.0: $184). The fridge and the chair are not four-night buys in this model, with the old numbers or
+  the new; the titles are the knob.
 - **Q4 instead of Tetris** (0.75, step 4, #55). The handoff made Excel your job: it must be fun to touch, pay
   something on every action, level up fast and keep earning while you play, in dollars (the real-life money; gold
   stays the RPG's). The numbers are grid doc 7i's (2026-11-20), not the handoff's first ones: AutoSum $0.4, a cell

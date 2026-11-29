@@ -50,6 +50,11 @@ export const MIX: Record<string, number> = {
   mus_town: 0.58, mus_dungeon: 0.5, mus_boss: 0.68,
   // Excel's mall wave (#164, #168): quietly in the back, about 9 dB under the RPG's music (LUFS, as played)
   mus_excel: 0.14,
+  // Q4 (#185, tools/sfx/q4_sfx.py): Excel's own stand-ins in the reference's balance (q4rSounds), a cell about 6 dB under
+  // Excel's music, HR's mail chime about 4 dB over it, the mail into the bin about 8 dB (RMS) under the chime: quiet
+  q4_cell: 0.16, q4_sum: 0.25, q4_stamp_none: 0.14, q4_stamp_checked: 0.22, q4_stamp_tidy: 0.19, q4_stamp_balanced: 0.19,
+  q4_stamp_audit: 0.35, q4_kaching: 0.12, q4_save: 0.18, q4_buy: 0.17, q4_goldup: 0.14, q4_goldgrab: 0.2, q4_sort: 0.17,
+  q4_fill: 0.14, q4_pivot: 0.11, q4_busy: 0.09, q4_ding: 0.2, q4_mail: 0.31, q4_bin: 0.075,
 };
 
 /** Seamless loops: their loop length in seconds (the baked files carry LOOP_PAD of wrap-around on both sides). */

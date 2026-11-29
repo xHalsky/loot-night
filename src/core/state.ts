@@ -135,24 +135,50 @@ export interface DogState { stage: 'away' | 'up' | 'happy'; t: number; next: num
 /** She leans into your face from the right, asking three things (docs/design/her.md, #65). */
 export interface LapState { stage: 'arrive' | 'ask' | 'react' | 'leave'; t: number; q: number; asked: number; order: number[]; sweet: number; rude: number; face: 'smile' | 'neutral' | 'pout' | 'blush' | 'wink'; line: string; outfit: string }
 
-// Q4, Excel: the clicker that pays zl (#55, systems/q4.ts).
-/** Q4 for the whole save (#55): lifetime zl earned in Q4 (the titles come from it) and each macro's level. */
-export interface Q4Save { life: number; rank: number; macros: Record<string, number> }
-/** Q4 tonight: what it paid, Sort, Hustle, the toys' state (their animations), looking busy, the promotion to show. */
+// Q4, Excel: the clicker that pays dollars (#182 to #186, systems/q4.ts; claude/loot-night-q4-handoff.md).
+export type Q4StampName = 'none' | 'CHECKED' | 'TIDY' | 'BALANCED' | 'AUDIT-PROOF';
+/** A typed cell: its figure, when it was typed (Q4's clock; -50 from an earlier night), by whom. */
+export interface Q4Cell { v: number; t: number; by: 'you' | 'intern' }
+/** A summed month: when, when its stamp lands, the total, the stamp, what it paid. */
+export interface Q4Sum { c: number; t: number; land: number; total: number; st: Q4StampName; amt: number }
+/** Q4 for the whole save: the title (and the titles HR has mailed), lifetime dollars, the macros owned, and the
+ *  sheet itself (cells, Totals and stamps, the file's version, Sort's charge). */
+export interface Q4Save {
+  life: number; title: number; mailed: number; own: Record<string, number>;
+  sheet: number; saves: number; cells: (Q4Cell | null)[]; sums: (Q4Sum | null)[]; sortCharge: number; firstSum: boolean;
+}
+/** A particle effect, as data (drawn by page/q4.js's q4rFx): a flight of coins or bills, or a burst of pieces. */
+export interface Q4Fx {
+  k: 'fly' | 'burst'; t: number; x: number; y: number; n: number; seed: number;
+  item?: 'coin' | 'bill'; dur?: number; stag?: number; to?: [number, number] | null;
+  shape?: string; cols?: string[]; sp?: number; life?: number; g?: number; cone?: [number, number]; area?: [number, number]; big?: boolean; top?: boolean;
+}
+/** Q4 tonight: its clock, what it paid, Hustle, looking busy, and everything with a time on it. */
 export interface Q4Night {
-  tonight: number;                 // zl Q4 paid tonight (the morning shows it)
-  sortT: number; sortCd: number;   // Sort's x2 left, its cooldown
-  flapT: number;                   // the split-flap reshuffle, counting down
-  charge: number; hustle: number;  // Hustle: charged in the RPG (0..1), in Excel what is left of it (0..1, x1 to x3)
-  lastAct: number;                 // the night's clock (threat) of the last toy action: looking busy
+  t: number;                       // Q4's clock (s): every time below is on it
+  tonight: number;                 // $ Q4 paid tonight (the morning shows it)
+  charge: number; hustle: number; tin: number;   // Hustle: charged in the RPG (0..1); what it was at the tab-in, and when (x3 falling to x1)
+  lastAct: number;                 // the night's clock (threat) of your last Q4 action: looking busy
   asked: boolean;                  // she is in and you sat idle: "What are you working on?"
-  roll: number; stamp: number; sums: number;   // AutoSum: the roll and the BALANCED stamp counting down; how many so far (the column's numbers)
-  fill: { n: number; done: number; t: number; hold: number } | null;   // a flick: cells to fill, filled, the cascade's clock, the hold after it
-  pivot: { ang: number; om: number; acc: number; grab: boolean };      // the spinner: angle, its spin (rad/s), the angle toward the next paid turn, held
-  auto: { sum: number; fill: number; turn: number };                  // the macros' fractions toward the next press, cell, turn
-  pops: { s: string; toy: string; i: number; t: number }[];           // the zl that just paid, rising over the toy that paid it
-  promo: { title: number; t: number } | null;                          // a promotion to show (its dialog), and since when
-  last: 'sum' | 'fill' | 'sort' | 'pivot';                             // the toy used last (the formula bar)
+  lastIn: number | null;           // your last Q4 action tonight (none yet: "Type anything.")
+  prev: { cells: (Q4Cell | null)[]; sums: (Q4Sum | null)[]; sheet: number } | null;   // the sheet just saved, as it clears
+  clearT: number; saveT: number;
+  pay: [number, number][];         // payments counting into the money as their coin or bill lands: [lands at, $]
+  log: { t: number; s: string; amt: number; st?: string; busy?: boolean }[];   // the ledger (newest last)
+  status: [number, string, boolean][];   // the status bar's messages: [at, text, a not-yet ding]
+  keys: [number, string][]; press: [number, string][];   // the last keys (the status bar's well); buttons pressed
+  fx: Q4Fx[]; fxSeed: number;
+  gold: { t: number; i: number; out: 'bonus' | 'crunch' | 'copy'; taken?: number } | null; goldNext: number;
+  plan?: { t: number; i: number; out: 'bonus' | 'crunch' | 'copy' }[];   // tests and stills: golden cells on a script
+  noPromo?: boolean;               // tests and stills: no promotions (the reference's clips that show something else)
+  crunchFrom: number; crunchUntil: number; x2From: number; x2Until: number;
+  sortT: number; fillReady: number; fillT: number; pivotT: number[]; unlockT: number;
+  buyT: number; buyK: number; focus: boolean; focusK: number;
+  internNext: number; internLast: number; internCell: number;
+  autoAt: number; pivotNext: number;   // the AutoSum and Pivot macros' next press
+  promo: { title: number; at: number; end: number; sent: string; gone?: boolean; mailed?: boolean } | null;   // HR's mail
+  cues: [number, string, number, number][];   // sounds due: [at, cue, rate, volume]
+  rng: number;                     // Q4's own seeded randomness (stamps, golden cells): the RPG's stream stays its own
 }
 
 /** A pre-emptive action in progress. stage: doing it; ask = her "stay for one episode?"; episode = staying.
@@ -277,7 +303,7 @@ export interface Results {
   day: number;                     // the day just played (#56); unplugged: it is played again
   endClock: number; stars: number; depth: number; prevRecord: number;
   debtBefore: number; debtAfter: number; mood: number; caught: boolean;
-  q4?: number;                     // zl Q4 paid that night (#55)
+  q4?: number;                     // $ Q4 paid that night (#55)
   unidentified: number; nearMisses: string[];
   goals: { deep: boolean; unseen: boolean; sweet: boolean; target: number };   // the three stars (#54, 3.1)
 }
@@ -292,7 +318,7 @@ export interface GameState {
   furniture: Record<'training' | 'inn' | 'library' | 'treasury', number>;   // city building levels
   sleepDebt: number;
   monsters: number;
-  q4: Q4Save;           // Q4: lifetime zl and the macros (#55)
+  q4: Q4Save;           // Q4: the title, lifetime dollars, the macros, the sheet (#182)
   owned: string[];      // the Shop's lasting things you bought (#55, 4.6)
   giftNew?: string[]; giftWorn?: string[];   // her gifts (#91): bought and not worn yet (she wears the newest next); worn at least once (the Goodwill)
   bestStars: number; record: number; nightsPlayed: number;
@@ -328,6 +354,10 @@ export function newHero(id: HeroId, name: string, role: string, hp: number): Her
   return { id, name, role, level: 1, xp: 0, hp, downed: false, atb: Math.random() * 50, gear: {}, cd: [0, 0, 0, 0], ult: 0, queued: null };
 }
 
+/** A new save's Q4: an Intern with an empty report. */
+export function newQ4Save(): Q4Save {
+  return { life: 0, title: 0, mailed: 0, own: {}, sheet: 0, saves: 0, cells: Array(15).fill(null), sums: [null, null, null], sortCharge: 0, firstSum: true };
+}
 export function initialState(): GameState {
   return {
     heroes: [newHero('knight', HERO_NAME.knight, HERO_CLASS.knight, 130), newHero('rogue', HERO_NAME.rogue, HERO_CLASS.rogue, 85), newHero('mage', HERO_NAME.mage, HERO_CLASS.mage, 75), newHero('healer', HERO_NAME.healer, HERO_CLASS.healer, 90)],   // the marching order (#52, 1.6); the rogue from night 1 (#96)
@@ -335,7 +365,7 @@ export function initialState(): GameState {
     bag: [], bagSize: T.BAG_SIZE, autoSalvage: false,
     gold: T.START_GOLD, mats: 0, zl: T.START_ZL,
     furniture: { training: 0, inn: 0, library: 0, treasury: 0 },
-    sleepDebt: 0, monsters: 0, q4: { life: 0, rank: 0, macros: {} }, owned: [], bestStars: 0, record: 0, nightsPlayed: 0, day: 0, mapPath: [], tipsSeen: [], howto: false, seen: [], curiosSeen: [], goodwill: 0, floorCans: [],
+    sleepDebt: 0, monsters: 0, q4: newQ4Save(), owned: [], bestStars: 0, record: 0, nightsPlayed: 0, day: 0, mapPath: [], tipsSeen: [], howto: false, seen: [], curiosSeen: [], goodwill: 0, floorCans: [],
     pendingListings: [], pity: 0, uid: 1, checkpoints: [1], startFloor: 1, drops: 0, legendaryFound: false,
     night: null, screen: 'title', paused: false, debug: false, timeScale: 1, realLifeOff: false,
     results: null, morning: null,
