@@ -157,8 +157,7 @@ function liveBattleArea(ctx, vm, t) {
       if (battle) lights.push({ beam: true, x: 232, y: 0, x1: 206, y1: 204, w: 66, i: 0.5, air: 0.04, c: COLD, r: 1 });
       if (vm.goblin) {   // the loot goblin (#176): drawn in code like the roster, outlined as an actor
         const gx = Math.round(vm.goblin.x), gy = CHAR_Y + 4;
-        TAG = 9; const [lx, ly] = lootGoblin(gx, gy, t); TAG = 0;
-        lights.push({ x: lx, y: ly, r: 38, i: 0.55, c: WARM });   // its gold glows in the dark
+        TAG = 9; lootGoblin(gx, gy, t, { lights, warm: WARM }); TAG = 0;   // his gold and the coin in his fist glow; his candle burns with the others
       }
     },
     fx(F, t, lights) {
@@ -183,7 +182,7 @@ function liveBattleArea(ctx, vm, t) {
   });
   for (const f of vm.floaters) floater(f.text, Math.round(f.x), Math.round(f.y), P[LIVE_IDX[f.idx] || 'moon'], f.big);
   for (const f of vm.flies) text(f.text, Math.round(f.x), Math.round(f.y), 'tiny', P[LIVE_IDX[f.idx] || 'moon'], { align: 'c', outline: P.void });
-  if (vm.goblin) liveHit(vm.goblin.x - 16, CHAR_Y - 40, 32, 44, 'goblin', '', 'Catch the loot goblin!');
+  if (vm.goblin) liveHit(vm.goblin.x - 20, CHAR_Y - 46, 44, 52, 'goblin', '', 'Catch the loot goblin!');   // the goblin and his sack (#177)
   // the corner, the portal, the buffs
   cornerOverlay(vm.corner, t);
   const [px, pw] = portalButton({ inBattle: !vm.portalOk, label: vm.bank });

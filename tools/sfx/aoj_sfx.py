@@ -13,8 +13,9 @@ with a plain interpolation (its grain), the console's reverb at 22,050 Hz.
 The world is iron angels, the Church and its crypts (aoj-world.md): everything here is iron, stone, chain, bells,
 choir and fire, and it plays it straight. Battle has weight (#157): every blow is a body hit with a fast-falling thump,
 a dense crunch and a short edge (blow()), pieces land as thuds and grit, iron is struck and stopped; nothing in battle
-rings but the bells, the choir and the organ (ringing iron read as empty pots and porcelain). The jokes stay in real life. The loot goblin (#176) is a tithe-thief of the crypts
-(a critter you catch): a rough wet cackle, clawed feet on stone, a sack of stolen gold. Everything is seeded: a rebuild gives the same
+rings but the bells, the choir and the organ (ringing iron read as empty pots and porcelain). The jokes stay in real life. The loot goblin (#176, #177) is a crypt goblin
+(a critter you catch) staggering under a sack too heavy for him: his voice is throat.py's (a source-filter throat: he
+laughs when he gets away and is crushed when caught), his feet, his hoard grinding in the burlap, the gold pouring out. Everything is seeded: a rebuild gives the same
 files. The wind-ups are as long as tuning's (BOSS_WINDUP_SEC 3, LOAN_WINDUP_SEC 2, EVICT_WINDUP_SEC 3,
 LINE_BREAK_WINDUP_SEC 1) and a little more: the game cuts them where the move lands.
 """
@@ -26,6 +27,7 @@ import ps1
 from dsp import SR, tt, secs, place
 from ps1 import PSR, nf
 from launch import trim_tail, dsine, noise_burst, resample_pitch, thunder_roll, woodtap
+import throat as T
 
 KEN = None   # make.py's kenney(), set by register()
 _KC = {}
@@ -350,46 +352,134 @@ def blow(m, at, weight=1.0, f0=200, f1=None, tau=None, punch=0, crunch_lo=500, c
     m.add(slap(), at, edge)
 
 
-def cackle(n, f0, rate=8.0, vowel='e', drop=0.8):
-    """The loot goblin's (#176): a small rough throat, wet, n syllables that each rise and fall, the line falling."""
-    d = n / rate + 0.12
-    t = tt(d)
-    syl = (t * rate) % 1.0
-    f = f0 * np.interp(t, [0, d], [1.0, drop]) * (1 + 0.18 * np.sin(np.pi * np.clip(syl * 1.3, 0, 1)))
-    F = np.tile(np.array(D.VOWELS[vowel]) * 1.3, (len(t), 1))
-    v = D.voice(f, np.ones(len(t)), F, breath=0.75, tilt=0.6, jitter=0.13, maxf=6000)
-    v = np.tanh(2.2 * v / (np.max(np.abs(v)) + 1e-9))
-    pulses = np.zeros(len(t))
-    for k in range(n):
-        place(pulses, D.env_exp(0.11, 0.008, 0.045), k / rate)
-    return v * pulses / (np.max(np.abs(v * pulses)) + 1e-9)
+# ---------------------------------------------------------------- the loot goblin's (#177): his voice and his hoard
+GOB = 1.22   # his throat: a small tract (every formant up a fifth of the way), a man's voice pitched up
 
 
-def scuttle(d, rate, g=1.0):
-    """Small clawed feet running on stone: quick taps, a scrape of grit under each."""
-    y = np.zeros(secs(d))
-    k, at = 0, 0.0
-    while at < d - 0.05:
-        tap = thunk(380 + 90 * (k % 2) + 40 * D.rng.random(), 0.04, 0.01)
-        gr = grit(0.03, 0.008, 2000, 7000, 900)
-        n = min(len(tap), len(gr))
-        place(y, (tap[:n] + 0.4 * gr[:n]) * (0.7 + 0.3 * D.rng.random()), at)
-        at += 1.0 / rate * (0.85 + 0.3 * D.rng.random())
+def gob_say(plan, pts, seed, **kw):
+    """The goblin's voice (throat.py): rough (jitter, shimmer, a little rasp), breathy, a small tract."""
+    o = dict(size=GOB, jitter=0.024, shimmer=0.11, diplo=0.16, flutter=0.06, tilt=0.3, seed=seed)
+    o.update(kw)
+    return T.say(plan, pts, **o)
+
+
+def gob_puff(seed):
+    """Puffing under the load: a short hard breath out, a whisper of voice in it."""
+    return gob_say([T.seg(0.015, 'uh', 0, 0.5), T.seg(0.08, 'uh', 0.12, 0.9), T.gap(0.04)], [(0, 230), (0.15, 200)], seed, air=0.06)
+
+
+def gob_grunt(seed):
+    """Heaving the sack higher: a strained grunt through the nose, then out of the mouth, rasping."""
+    plan = [T.seg(0.16, 'n', 0.6, 0.05, diplo=0.45, oq=0.42), T.seg(0.2, 'uh', 1.0, 0.12, diplo=0.5, oq=0.42), T.seg(0.1, 'uh', 0.25, 0.6), T.gap(0.04)]
+    return gob_say(plan, [(0, 200), (0.18, 225), (0.36, 205), (0.5, 175)], seed, flutter=0.16, shimmer=0.14)
+
+
+def gob_snicker(seed, calls=4, f0=(380, 320)):
+    """A greedy little laugh over his gold, through his teeth: heh heh heh heh."""
+    p, f = T.laugh(calls, f0[0], f0[1], 7.0, 6.0, 'e', 0.85, 0.5, h=0.035, seed=seed)
+    return gob_say(p + [T.gap(0.04)], f, seed)
+
+
+def gob_ack(seed):
+    """Snatched: a yelp cut off at the throat, "ack!"."""
+    plan = [T.seg(0.012, 'ae', 0, 0.45), T.seg(0.12, 'ae', 1.0, 0.15, oq=0.45), T.gap(0.03, 0, 'e'), T.seg(0.018, 'e', 0, 0.25, fric=(0.35, 2300, 2.5)), T.seg(0.03, 'e', 0, 0.2), T.gap(0.04)]
+    return gob_say(plan, [(0, 650), (0.04, 760), (0.13, 700), (0.26, 600)], seed, smooth_a=3, tilt=0.2)
+
+
+def gob_aww(seed):
+    """Disappointed: a long whining "awww..." that sinks, breaks into a rasp and runs out of breath."""
+    plan = [T.seg(0.05, 'o', 0, 0.5), T.seg(0.42, 'o', 1.0, 0.2), T.seg(0.3, 'oh', 0.8, 0.3), T.seg(0.38, 'u', 0.45, 0.5, diplo=0.45, oq=0.72), T.gap(0.05)]
+    pts = [(0, 470), (0.05, 485), (0.2, 535), (0.5, 445), (0.8, 330), (1.15, 238), (1.2, 230)]
+    y = gob_say(plan, pts, seed, tilt=0.38, diplo=0.05)   # the whine clear, the rasp only where it breaks
+    t = np.arange(len(y)) / SR
+    return y * (1 + 0.2 * np.sin(2 * np.pi * 6.5 * t) * np.clip((t - 0.45) / 0.3, 0, 1))   # the sob in it
+
+
+def gob_sniff(seed):
+    """A sniff: breath drawn in hard through the nose."""
+    return gob_say([T.seg(0.03, 'n', 0, 0.5), T.seg(0.09, 'n', 0, 1.0), T.gap(0.03)], [(0, 300), (0.2, 300)], seed, air=0.12)
+
+
+def gob_whimper(seed):
+    """A small hurt whimper through the nose, "hnnn"."""
+    plan = [T.seg(0.03, 'n', 0, 0.4), T.seg(0.34, 'n', 0.6, 0.25), T.gap(0.04)]
+    return gob_say(plan, [(0, 370), (0.12, 400), (0.3, 330), (0.42, 300)], seed, diplo=0.25)
+
+
+def gob_laugh(seed):
+    """Got away: a snicker through his nose, then a full mocking cackle, "HAH HAH HAH ha ha haa", breath drawn in
+    with a squeak, and one last "heh"."""
+    p1, f1 = T.laugh(3, 340, 320, 7.5, 7.0, 'n', 0.55, 0.45, h=0.03, seed=seed, nasal=True)
+    t0 = sum(s['d'] for s in p1)
+    p2, f2 = T.laugh(7, 540, 330, 5.4, 3.7, 'a', 1.0, 0.5, seed=seed + 1, last_long=True, start=t0)
+    t1 = t0 + sum(s['d'] for s in p2)
+    gp, gf = T.gasp(0.3, 780, 0.22)
+    p3, f3 = T.laugh(1, 380, 380, 4, 4, 'e', 0.45, 0.45, seed=seed + 2, start=t1 + 0.42)
+    plan = p1 + p2 + [T.gap(0.06)] + gp + [T.gap(0.06)] + p3 + [T.gap(0.05)]
+    pts = f1 + f2 + [(t1 + 0.06, gf), (t1 + 0.36, gf * 1.1), (t1 + 0.42, 380)] + f3 + [(t1 + 1.2, 330)]
+    return gob_say(plan, pts, seed + 3)
+
+
+COIN = [(1.0, 1.0), (1.59, 0.62), (2.14, 0.46), (2.65, 0.3), (3.16, 0.2)]   # a thin gold disc
+
+
+def coin(f=None, tau=None):
+    """One coin landing on the stone: a small disc's bright ring, very short, and its tick."""
+    f = f or float(D.rng.uniform(2300, 3700))
+    return tink(f, 0.1, tau or 0.01 + 0.014 * D.rng.random(), COIN)
+
+
+def coin_pour(d, mode, n):
+    """The hoard pouring out on the stone: a few first, the rush, then the stragglers; some bounce."""
+    y = np.zeros(secs(d + 0.3))
+    for _ in range(n):
+        at = min(d, float(D.rng.gamma(2.0, mode)))
+        f = float(D.rng.uniform(2300, 3700))
+        g = 0.35 + 0.65 * D.rng.random()
+        place(y, coin(f), at, g)
+        if D.rng.random() < 0.45:   # it bounces once
+            place(y, coin(f * 1.01, 0.008), at + 0.04 + 0.07 * D.rng.random(), g * 0.35)
+    return y
+
+
+def spin_down(d=0.85, f=3100):
+    """A coin spinning down on the stone: its rattle quickening as it falls flat, then still."""
+    y = np.zeros(secs(d + 0.15))
+    at, k = 0.0, 0
+    while at < d:
+        q = at / d
+        place(y, coin(f * (1.0 + 0.015 * (k % 2)), 0.006), at, 0.55 * (1 - 0.55 * q))
+        at += 1 / (8 + 60 * q ** 2.2)
         k += 1
-    return y * g
+    place(y, coin(f * 0.97, 0.03), d, 0.6)
+    return y
 
 
-def giggle(n, f0, rate=9.0, vowel='i', drop=0.8):
-    """The prototype goblin's giggle (kept for reference; #176 replaced it with cackle)."""
-    d = n / rate + 0.1
-    t = tt(d)
-    f = f0 * np.interp(t, [0, d], [1.0, drop])
-    F = np.tile(np.array(D.VOWELS[vowel]) * 1.25, (len(t), 1))
-    v = D.voice(f, np.ones(len(t)), F, breath=0.5, tilt=0.8, jitter=0.03, maxf=6000)
-    pulses = np.zeros(len(t))
-    for k in range(n):
-        place(pulses, D.env_exp(0.09, 0.03, 0.006), k / rate)
-    return v * pulses / (np.max(np.abs(v * pulses)) + 1e-9)
+def footfall(heavy=1.0):
+    """A bare clawed foot slapping the stone under a load: the slap, the flesh, the weight behind it, a claw's tick."""
+    m = Mix()
+    m.add(slap(0.012, 900, 6500), 0, 0.6)
+    m.add(D.lp(D.white(0.05) * D.env_exp(0.05, 0.009), 1700), 0, 0.6)
+    m.add(thunk(105 + 30 * D.rng.random(), 0.09, 0.022), 0.002, 0.55 * heavy)
+    m.add(tink(4300 + 600 * D.rng.random(), 0.03, 0.004), 0.008, 0.12)
+    return m.out()
+
+
+def jostle(g=1.0):
+    """The hoard shifting in the sack as a foot lands: a fistful of coins grinding, muffled by the burlap."""
+    x = K('handle_coins', float(D.rng.uniform(-5, -2)))
+    i = int(D.rng.integers(0, max(1, len(x) - secs(0.24))))
+    return D.lp(D.fade(x[i:i + secs(0.24)], 0.004, 0.09), 5000) * g
+
+
+def rip(d=0.3):
+    """Burlap tearing: fibres snapping faster and faster, then gone."""
+    y = np.zeros(secs(d + 0.05))
+    at = 0.0
+    while at < d:
+        place(y, D.bp(D.white(0.009), 1400, 6800) * D.env_exp(0.009, 0.002), at, 0.5 + 0.5 * D.rng.random())
+        at += (0.5 + D.rng.random()) / (40 + 240 * at / d)
+    return y + 0.45 * grit(d + 0.05, d * 0.5, 1200, 7000, 1500)
 
 
 def timp(note='D2', d=1.6, vel=1.0, seed=700):
@@ -447,8 +537,8 @@ def register(cue, write, kenney):
     global KEN
     KEN = kenney
 
-    def out(name, x, **kw):
-        write(name, psx(x.out() if isinstance(x, Mix) else x, **kw), 'game')
+    def out(name, x, profile='game', **kw):
+        write(name, psx(x.out() if isinstance(x, Mix) else x, **kw), profile)
 
     # ================================================ the heroes' blows (one per weapon; #157: weight, not clank)
     @cue('rpg_slash')
@@ -1794,53 +1884,67 @@ def register(cue, write, kenney):
         m.add(K('handle_coins_2', 2), 0.16, 0.35)
         out('rpg_withdraw', m, drive=1.2, wet=0.12, decay=1.0)
 
-    # ================================================ the loot goblin (#176): a tithe-thief of the crypts
+    # ================================================ the loot goblin (#176, #177): a crypt goblin, his sack too heavy
     @cue('goblin')
     def _goblin():
-        """A loot goblin (audio-first): it scuttles in on the stone, its sack of stolen gold clinking, and cackles."""
+        """A loot goblin (audio-first): he staggers in under his sack, bare feet slapping the stone, the hoard grinding
+        in the burlap on every step, puffing; he heaves it higher with a grunt, the relics clank, and he snickers."""
         D.seed(2000)
         m = Mix()
-        m.add(scuttle(1.3, 11.0, 1.0), 0.0, 0.7)
-        m.add(K('handle_coins', -3), 0.05, 0.5)
-        m.add(rattle(1.1, 14, 2200, 5200, 1.0, 0.03), 0.1, 0.35)
-        m.add(cackle(5, 360, 8.0, 'e', 0.82), 0.22, 0.95)
-        out('goblin', m, drive=1.6, wet=0.2, decay=1.6)
+        at, k = 0.0, 0
+        while at < 2.05:   # an uneven, labouring gait, coming in
+            q = min(1.0, at / 0.5)
+            m.add(footfall(), at, 0.5 * (0.45 + 0.55 * q))
+            m.add(jostle(), at + 0.012, 0.6 * (0.45 + 0.55 * q))
+            at += 0.2 + 0.05 * D.rng.random() + (0.09 if k % 4 == 3 else 0)
+            k += 1
+        for b, sd in ((0.1, 2010), (0.47, 2011), (0.84, 2012)):
+            m.add(gob_puff(sd), b, 0.3)
+        m.add(gob_grunt(2013), 1.0, 0.75)
+        m.add(K('handle_coins', -4), 1.08, 0.75)                     # the hoard slumps as he heaves it
+        m.add(thunk(240, 0.12, 0.03), 1.1, 0.3)
+        m.add(iron(1240, 0.7, 0.24, 0.6, GLASS), 1.12, 0.12)          # the saint's gilt halo against the angel's feather
+        m.add(tink(1850, 0.3, 0.05), 1.14, 0.12)
+        m.add(gob_snicker(2014), 1.5, 0.85)
+        out('goblin', m, drive=0.35, wet=0.16, decay=1.4, profile='gamehq')
 
     @cue('goblincatch')
     def _goblincatch():
-        """Caught (audio-first): it shrieks, the sack rips, and the stolen gold pours out onto the stone."""
+        """Caught (audio-first): "ack!", the sack rips and the hoard pours out onto the stone, the relics land, one coin
+        spins down; and he's crushed: a long whining "awww...", a sniff, a whimper."""
         D.seed(2001)
-        d = 0.5
-        t = tt(d)
-        f = np.interp(t, [0, 0.12, 0.3, d], [760, 1450, 1250, 900])
-        F = np.tile(np.array(D.VOWELS['a']) * 1.35, (len(t), 1))
-        sh = D.voice(f, D.env_lin(d, [(0, 0), (0.02, 1), (0.32, 0.9), (d, 0)]), F, breath=0.55, tilt=0.65, jitter=0.1, maxf=7000)
-        sh = np.tanh(2.6 * sh / (np.max(np.abs(sh)) + 1e-9))
         m = Mix()
-        m.add(sh, 0.0, 0.7)
-        m.add(grit(0.28, 0.07, 1400, 6000, 1400), 0.16, 0.55)   # the sack rips
-        m.add(K('handle_coins', -2), 0.22, 0.85)
-        m.add(K('handle_coins_2', -4), 0.3, 0.7)
-        m.add(rattle(0.9, 30, 2400, 6400, 0.7, 0.028), 0.24, 0.5)   # coins bouncing on the stone
-        for at, fq in [(0.26, 210), (0.34, 260), (0.47, 190)]:
-            m.add(thunk(fq, 0.1, 0.03), at, 0.45)   # the heavier gilt pieces
-        m.add(iron(2637, 0.7, 0.22, 0.5, GLASS), 0.3, 0.16)   # a glint of gold
-        out('goblincatch', m, drive=1.5, wet=0.18, decay=1.5)
+        m.add(gob_ack(2020), 0.0, 0.85)
+        m.add(K('impact_soft_heavy_000', 5), 0.0, 0.3)                # snatched by the scruff
+        m.add(rip(0.3), 0.1, 0.5)
+        m.add(K('handle_coins', -2), 0.2, 0.8)
+        m.add(K('handle_coins_2', -1), 0.34, 0.6)
+        m.add(coin_pour(1.2, 0.2, 80), 0.22, 0.55)
+        m.add(thunk(250, 0.14, 0.035), 0.4, 0.4)                       # the relics hit the floor
+        m.add(iron(1180, 1.0, 0.32, 0.6, GLASS), 0.4, 0.16)            # the gilt halo rings
+        m.add(tink(1900, 0.35, 0.06), 0.5, 0.2)                        # the iron feather
+        m.add(spin_down(0.85, 3150), 1.0, 0.45)
+        m.add(gob_aww(2021), 0.5, 1.0)
+        m.add(gob_sniff(2022), 1.82, 0.3)
+        m.add(gob_whimper(2023), 2.0, 0.55)
+        out('goblincatch', m, drive=0.3, wet=0.16, decay=1.5, profile='gamehq')
 
     @cue('goblinlost')
     def _goblinlost():
-        """It got away (audio-first): a mocking cackle down the corridor, its feet and its gold fading into the dark."""
+        """He got away (audio-first): laughing at you, a snicker and then a full cackle, as he runs off down the
+        corridor, his feet and his gold going with him into the dark."""
         D.seed(2002)
         m = Mix()
-        laugh = cackle(4, 330, 6.5, 'a', 0.78)
-        m.add(D.lp(laugh, 3000), 0.0, 0.85)
-        steps = scuttle(1.4, 10.0, 1.0)
-        fade = np.interp(np.arange(len(steps)) / SR, [0, 1.4], [0.9, 0.0])
-        m.add(D.lp(steps * fade, 1800), 0.15, 0.6)
-        coins = np.concatenate([K('handle_coins', -3), K('handle_coins', -3)])
-        n = min(len(coins), secs(1.3))
-        away = D.lp(coins[:n] * np.interp(np.arange(n) / SR, [0, 1.3], [0.7, 0]), 2200)
-        m.add(away, 0.25, 0.5)
-        out('goblinlost', m, drive=1.3, wet=0.32, decay=2.2)
-
-
+        m.add(gob_laugh(2030), 0.0, 1.0)
+        at, k = 0.04, 0
+        while at < 1.9:   # running off, lighter now he's free of you: quick steps, the sack still clinking
+            m.add(footfall(0.6), at, 0.42)
+            if k % 2 == 0:
+                m.add(jostle(), at + 0.01, 0.4)
+            at += 0.14 + 0.03 * D.rng.random()
+            k += 1
+        y = m.out()
+        t = np.arange(len(y)) / SR
+        far = np.clip((t - 0.25) / 1.9, 0, 1)                       # down the corridor: duller and quieter
+        y = (y * (1 - far) + D.lp(y, 2600, 2) * far) * (1 - 0.55 * far)
+        out('goblinlost', y, drive=0.3, wet=0.24, decay=2.2, profile='gamehq')

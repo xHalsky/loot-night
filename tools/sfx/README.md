@@ -6,9 +6,13 @@
 - `kenney/`: the CC0 recordings used (Kenney "RPG Audio" and "Impact Sounds", public domain, see
   `LICENSE-CC0.txt`). Credit is not required; Kenney (kenney.nl) is thanked in the CHANGELOG anyway.
 - `dsp.py`: filters, noise, envelopes and a small formant voice (additive harmonics shaped by vowel formants).
+- `throat.py`: a source-filter voice for the RPG's creatures (#177): glottal pulses with jitter, shimmer and rasp,
+  breath riding them, five moving formants, [h], [k] and the nose; `laugh()` builds a laugh call by call. The loot
+  goblin speaks with it (`aoj_sfx.py`).
 - `make.py`: one function per cue. Through-wall sounds export at 24 kHz / 32 kbps, the rest at 32 kHz / 48 kbps;
   one-shots are loudness-matched (loudest 300 ms at -18 dB RMS, peaks under -1 dB) so the mix lives in
-  `src/data/sounds.ts`. Loops (`tv`, `kettle`, `shower`) are cyclic and carry 0.25 s of wrap-around on each side.
+  `src/data/sounds.ts`. The RPG's cues (`aoj_sfx.py`, through the console chain) export at 22,050 Hz / 40 kbps, the
+  loot goblin's at 64 kbps (`gamehq`). Loops (`tv`, `kettle`, `shower`) are cyclic and carry 0.25 s of wrap-around on each side.
 
 Your own recordings never go through here: put them in `src/assets/sfx/own/` (see the README there).
 Design notes: `docs/design/screen.md`, Audio.

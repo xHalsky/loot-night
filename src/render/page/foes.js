@@ -875,76 +875,150 @@ function ironAngelStatue(cx) {
 // One enemy of the live battle (render/rpgView.ts gives its look and pose) drawn as its v2 figure, with its own lights.
 // look: hollow guardian revenant penitent confessor cherub ironwing vigil gravedigger gaoler bellringer inquisitor abbot.
 // f.pose: { wind, strike, after, recover } from the attack timelines; f.toll, f.swing, f.shield, f.bodies, f.fly.
-// ---------------------------------------------------------------- the loot goblin (#176)
-// A tithe-thief of the crypts: a hunched little scavenger who strips the gilding off the fallen angels and robs the
-// Church's dead. Sage skin, long ears swept back with plum insides, mismatched gold eyes (gold is loot), a hooked
-// nose, a grin with one gold tooth; a stolen shard of the broken halo tipped on its head for a crown. Over its back a
-// bulging burlap tithe sack with an iron band, coins glinting at its mouth and dribbling from a tear as it runs. It is
-// a critter you catch, not an enemy (no crimson on it): it scampers right to left, fast, bobbing. Facing left, lit
-// from the upper left; drawn back to front (the far leg, the far arm, the sack, the body, the near leg, the head, the
-// near arm, the falling coins).
+// ---------------------------------------------------------------- the loot goblin (#176, #177)
+// A crypt goblin: a gaunt little thief the Gaoler couldn't keep (his broken manacle still on his wrist), who robs the
+// Church's tithe and strips the gilding off the fallen angels. He takes more than he can carry and carries it anyway:
+// bent double under a tithe sack bigger than he is, one fist knotted in its burlap over his shoulder (the Church's burlap, the broken halo stamped on it in wine, wax seals on cords), stuffed past closing with loot gold,
+// a saint's gilt halo and an angel's iron feather. He staggers on bowed legs, sinking on every step, his neck straining,
+// sweating, coins dribbling from a tear; and still bites one more coin between his teeth. Grey-green crypt skin, ribs,
+// long torn ears swept back, a hooked nose, gritted needle teeth, greedy gold eyes (gold is loot). A critter you catch,
+// not an enemy: no crimson on him but the halo's spark. Facing left, lit from the upper left; drawn back to front (the
+// far leg, the far arm, the body, the sack, the near leg, the far ear, the head, the near ear, the near arm,
+// the coins, the sweat).
 function lootGoblin(cx, fy, t, o = {}) {
-  const S = 1.3, ph = t * 13, s = Math.sin(ph), c = Math.cos(ph), bob = -Math.round(Math.abs(s) * 2.4), Y = fy + bob;
-  const X = (u) => cx + u * S, V = (v) => Y + v * S, F = (v) => fy + v * S;   // local units to the screen, scaled
-  const skin = (x, y, x0, y0, r) => 0.5 + 0.34 * clamp(1 - Math.hypot(x - x0 + r * 0.45, y - y0 + r * 0.45) / (r * 1.7));   // lit from the upper left
-  // a leg: thigh, shin, a long bare foot (one pushes off behind while the other reaches)
-  const leg = (sw, d) => {
-    const hx = X(1), hy = V(-10), kx = X(1 - sw * 4), ky = V(-5.5), fx = X(1 - sw * 6.5), fyy = F(0) - Math.max(0, sw * c) * 2;
-    limb(hx, hy, kx, ky, 3.6, 3, 0.46 * d, 0.8 * d, M_MOSS); limb(kx, ky, fx, fyy - 1.5, 3, 2.4, 0.42 * d, 0.76 * d, M_MOSS);
-    poly([[fx - 4.5, fyy - 2.5], [fx + 1.5, fyy - 2.5], [fx + 1.5, fyy + 0.5], [fx - 5.5, fyy + 0.5]], (x) => (0.5 + 0.24 * clamp((fx + 1 - x) / 6)) * d, M_MOSS);   // the foot, toes forward
+  const S = 1.3, ph = t * 10, s = Math.sin(ph), c = Math.cos(ph);
+  const sink = Math.round((1 - Math.abs(s)) * 1.6);   // he sinks under the weight on every footfall
+  const sway = Math.sin(t * 2.1) * 0.9 + Math.sin(t * 4.7) * 0.4;   // the load sways him
+  const Y = fy + sink;
+  const X = (u) => cx + u * S, V = (v) => Y + v * S;
+  const lit = (x, y, x0, y0, r) => clamp(1 - Math.hypot(x - x0 + r * 0.5, y - y0 + r * 0.55) / (r * 1.7));
+  const skin = (x, y, x0, y0, r, k = 1) => (0.42 + 0.34 * lit(x, y, x0, y0, r)) * k;
+  const rotEll = (x0, y0, rx, ry, an, fn, mat) => {
+    const ca = Math.cos(an), sa = Math.sin(an), R = Math.max(rx, ry);
+    for (let j = Math.floor(y0 - R); j <= Math.ceil(y0 + R); j++) for (let i = Math.floor(x0 - R); i <= Math.ceil(x0 + R); i++) {
+      const dx = i + 0.5 - x0, dy = j + 0.5 - y0, u = (dx * ca + dy * sa) / rx, v = (-dx * sa + dy * ca) / ry;
+      if (u * u + v * v <= 1) put(i, j, fn(i, j), mat);
+    }
   };
-  leg(-s, 0.8);
-  // the far arm, up over its shoulder to the sack's neck
-  limb(X(2), V(-19), X(5), V(-27), 2.6, 2.2, 0.36, 0.64, M_MOSS);
-  // the tithe sack, lagging the bob: burlap lit from the upper left, an iron band and its rivets, a patch, the neck
-  const sx = X(7.5), sy = F(-25) + Math.round(bob * 0.5 + Math.sin(ph - 0.9));
-  ellipse(sx, sy, 7.5 * S, 8.5 * S, (x, y) => {
-    const l = clamp(1 - Math.hypot(x - sx + 4, y - sy + 5) / 16), weave = ((x + y) & 1) ? 0.04 : 0;
-    return 0.36 + 0.42 * l + weave;
-  }, M_UMBER);
-  const bw = Math.round(7.5 * S);
-  for (let i = -bw; i <= bw; i++) { const yy = Math.round(sy + 3 + i * 0.12); put(sx + i, yy, 0.6 - 0.016 * (i + bw), M_STONE); put(sx + i, yy + 1, 0.26, M_STONE); }   // the iron band
-  put(Math.round(sx - 5), Math.round(sy + 3), 0.95, M_STONE); put(Math.round(sx + 4), Math.round(sy + 4), 0.85, M_STONE);
-  rect(Math.round(sx + 1), Math.round(sy - 7), 5, 4, (x, y) => ((x + y) % 3 ? 0.5 : 0.38), M_UMBER); line(sx + 1, sy - 7, sx + 5, sy - 7, 0.28, M_UMBER);   // a stitched patch
-  poly([[sx - 3, sy - 12], [sx + 3, sy - 13], [sx + 2, sy - 9], [sx - 2, sy - 9]], 0.5, M_UMBER);   // the gathered neck
-  line(sx - 4, sy - 10, sx + 3, sy - 10, 0.22, M_UMBER);   // the cord
-  for (const [dx, dy, k] of [[-2, -14, 0], [0, -15, 1], [2, -14, 2], [1, -13, 3], [-1, -13, 4]]) put(Math.round(sx + dx), Math.round(sy + dy), 0.78 + 0.22 * Math.sin(t * 7 + k * 1.7), M_LOOT, 1);   // gold at its mouth
-  line(sx + 3, sy - 17, sx + 6, sy - 12, 0.95, M_UMBER, 1); put(Math.round(sx + 3), Math.round(sy - 17), 1, M_UMBER, 1);   // a gilt angel's feather sticking out
-  // the body: hunched forward, sage, ribs under the skin, a ragged dusk loincloth
-  ellipse(X(-1), V(-14), 6 * S, 7 * S, (x, y) => skin(x, y, X(-1), V(-14), 6 * S), M_MOSS);
-  for (const [du, dv] of [[-3, -15], [-1, -13], [1, -15], [-2, -12]]) put(Math.round(X(du)), Math.round(V(dv)), 0.46, M_MOSS);
-  poly([[X(-4.5), V(-11)], [X(4.5), V(-11)], [X(4.5), V(-8)], [X(1.5), V(-5.5)], [X(-1), V(-8)], [X(-4.5), V(-6.5)]], (x, y) => 0.36 + 0.12 * clamp((X(4.5) - x) / 10) - (((x + y) & 3) === 0 ? 0.08 : 0), M_DUSK);
-  // the near leg
-  leg(s, 1);
-  // the head, forward and low: the far ear behind it, then the head, the near ear over it
-  const hx = X(-8.5), hy = V(-24), fl = Math.round(s * 1.5);
-  poly([[hx + 2, hy - 4], [hx + 9, hy - 15 + fl], [hx + 9, hy - 9 + fl], [hx + 5, hy - 1]], 0.46, M_MOSS); line(hx + 4, hy - 3, hx + 8, hy - 12 + fl, 0.5, M_DUSK);   // the far ear, up and back
-  ellipse(hx, hy, 5.5 * S, 5 * S, (x, y) => skin(x, y, hx, hy, 5.5 * S), M_MOSS);
-  line(hx - 5, hy - 3, hx + 1, hy - 4, 0.3, M_MOSS); line(hx - 5, hy - 2, hx + 1, hy - 3, 0.36, M_MOSS);   // the heavy brow
-  // the mismatched gold eyes: the near one wide, the far one small; pinprick pupils
-  rect(Math.round(hx - 4), Math.round(hy - 1), 3, 3, 1, M_LOOT, 1); put(Math.round(hx - 4), Math.round(hy), 0.04, M_DUSK);
-  rect(Math.round(hx + 1), Math.round(hy - 1), 2, 2, 0.9, M_LOOT, 1);
-  // the hooked nose, warty, hanging over the grin
-  poly([[hx - 5, hy + 1], [hx - 10, hy + 2], [hx - 9, hy + 5], [hx - 5, hy + 3]], (x) => 0.5 + 0.26 * clamp((hx - 4 - x) / 6), M_MOSS); put(Math.round(hx - 8), Math.round(hy + 2), 0.8, M_MOSS);
-  // the grin: ear to ear, fangs, one gold tooth
-  line(hx - 5, hy + 5, hx + 4, hy + 4, 0.04, M_DUSK);
-  for (const dx of [-4, -2, 0, 2]) put(Math.round(hx + dx), Math.round(hy + 5 - dx * 0.11), 0.95, M_UMBER);
-  put(Math.round(hx - 3), Math.round(hy + 5), 1, M_LOOT, 1);
-  // the near ear: a long leaf standing up and back (clear of the sack), plum inside, flapping as it runs
-  poly([[hx - 1, hy - 4], [hx + 4, hy - 18 - fl], [hx + 6, hy - 11 - fl], [hx + 4, hy - 2]], (x, y) => 0.58 + 0.22 * clamp((hy - 4 - y) / 14), M_MOSS);
-  line(hx + 1, hy - 4, hx + 4, hy - 15 - fl, 0.52, M_DUSK);
-  // the crown: a stolen shard of the broken halo, gilt, tipped over one ear
-  for (let a = -2.7; a <= -0.8; a += 0.14) put(Math.round(hx + 1 + Math.cos(a) * 5.5), Math.round(hy - 7 + Math.sin(a) * 2.6), 0.92 + 0.08 * Math.sin(t * 3 + a), M_UMBER, 1);
-  // the near arm: reaching forward, a coin clutched in the fist
-  const hand = [X(-10) - Math.round(c * 2.5), V(-11) + Math.round(s * 1.2)];
-  limb(X(-3), V(-18), X(-6), V(-13), 2.8, 2.5, 0.46, 0.8, M_MOSS); limb(X(-6), V(-13), hand[0], hand[1], 2.5, 2.3, 0.46, 0.8, M_MOSS);
-  rect(Math.round(hand[0] - 2), Math.round(hand[1] - 1), 2, 2, 1, M_LOOT, 1);
-  // coins dribbling from the sack's tear, falling behind it as it runs
-  for (let k = 0; k < 5; k++) {
-    const life = ((t * 1.6 + k * 0.2) % 1), x = sx + 5 + life * 12 + hash(k, 3, 17) * 3, y = sy + 8 + life * life * (fy - sy - 8);
+  // two-bone reach with the knee (or elbow) toward ±x: k -1 forward (left), +1 back
+  const reach = (ax, ay, bx, by, l1, l2, k = -1) => {
+    const dx = bx - ax, dy = by - ay, d = Math.max(0.01, Math.min(l1 + l2 - 0.01, Math.hypot(dx, dy)));
+    const a = Math.atan2(dy, dx), b = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1));
+    const k1 = [ax + Math.cos(a + b) * l1, ay + Math.sin(a + b) * l1], k2 = [ax + Math.cos(a - b) * l1, ay + Math.sin(a - b) * l1];
+    return (k1[0] - k2[0]) * k < 0 ? k2 : k1;
+  };
+  // a leg: bowed, short quick steps; the foot barely lifts (the load)
+  const hipX = X(3.4), hipY = V(-9);
+  const leg = (sw, cw, d) => {
+    const fx = X(1.2) - sw * 4.4 * S, lift = Math.max(0, cw) * 1.8, fyy = fy - lift;
+    const [kx, ky] = reach(hipX, hipY, fx, fyy - 1.5, 5.4 * S, 5.4 * S);
+    limb(hipX, hipY, kx, ky, 3.8, 3, 0.38 * d, 0.78 * d, M_MOSS); limb(kx, ky, fx, fyy - 1.5, 3, 2.3, 0.36 * d, 0.74 * d, M_MOSS);
+    put(Math.round(kx - 1), Math.round(ky), 0.84 * d, M_MOSS);   // the knobbly knee
+    poly([[fx - 4.5, fyy - 2.6], [fx + 1.5, fyy - 2.6], [fx + 1.8, fyy + 0.5], [fx - 5.2, fyy + 0.5]], (x) => (0.42 + 0.3 * clamp((fx + 1 - x) / 6)) * d, M_MOSS);   // a long bare foot
+    put(Math.round(fx - 5), Math.round(fyy), 0.2 * d, M_MOSS);   // a claw
+  };
+  leg(-s, -c, 0.7);
+  // the far arm swings for balance
+  const shx = X(-5.4), shy = V(-13.2);
+  { const hx2 = X(-8) - s * 2.2 * S, hy2 = V(-6.6), [ex, ey] = reach(shx + 1, shy + 1, hx2, hy2, 4.3 * S, 4.3 * S, 1);
+    limb(shx + 1, shy + 1, ex, ey, 2.4, 2.1, 0.3, 0.56, M_MOSS); limb(ex, ey, hx2, hy2, 2.1, 1.9, 0.3, 0.56, M_MOSS); rect(Math.round(hx2 - 1), Math.round(hy2 - 1), 2, 2, 0.5, M_MOSS); }
+  // the body, bent double at 45 degrees: gaunt, ribs, a pot belly; the rope belt and a rag at the hips
+  const bx0 = X(-1), by0 = V(-12);
+  rotEll(bx0, by0, 6.8 * S, 4.1 * S, Math.PI * 0.12, (x, y) => skin(x, y, bx0, by0, 6 * S), M_MOSS);
+  ellipse(X(-1.6), V(-9.4), 3.4 * S, 2.4 * S, (x, y) => skin(x, y, X(-1.6), V(-11), 4 * S, 0.88), M_MOSS);   // the belly, sagging
+  for (let k = 0; k < 3; k++) for (let i = 0; i < 3; i++) put(Math.round(X(-4 + k * 1.8) + i * 0.5), Math.round(V(-12.8 + k * 0.5) + i), 0.3, M_MOSS);   // ribs
+  for (let j = -3; j <= 2; j++) put(Math.round(X(3.6) + j * 0.5), Math.round(V(-11.2) + j), j & 1 ? 0.66 : 0.5, M_UMBER);   // the rope belt
+  poly([[X(2.6), V(-9.6)], [X(6.4), V(-10.6)], [X(6.2), V(-5.4)], [X(4.6), V(-6.6)], [X(3.4), V(-5)]], (x, y) => 0.22 + 0.1 * clamp((X(6.4) - x) / 5) - (((x + y) & 3) === 0 ? 0.06 : 0), M_DUSK);   // a rag
+  // the tithe sack, far too heavy: on his back, pressing him down, lagging his sway
+  const sx = X(2.6) + Math.round(sway), sy = V(-24) + Math.round(Math.sin(ph - 1.2) * 0.6), RX = 10.5 * S, RY = 9.6 * S;
+  const sack = (x, y) => {   // burlap lit from the upper left, a weave, the weight's folds pulling to the bottom
+    const l = clamp(1 - Math.hypot(x - sx + RX * 0.45, y - sy + RY * 0.6) / (RX * 1.55)), weave = ((x + y) & 1) ? 0.035 : 0;
+    const fold = Math.sin((x - sx) * 0.55 + (y - sy) * 0.2) > 0.86 && y > sy - 2 ? -0.08 : 0;
+    return 0.3 + 0.42 * l + weave + fold;
+  };
+  ellipse(sx, sy, RX, RY, sack, M_UMBER);
+  const gx = sx + 3.6 * S, gy = sy + 6.2 * S, GX = 8.4 * S, GY = 5.4 * S;
+  ellipse(gx, gy, GX, GY, (x, y) => sack(x, y) - 0.05, M_UMBER);   // the heavy bottom, sagging over his rump
+  for (let x = Math.round(gx - GX + 1); x <= gx + GX - 1; x++) { const y = Math.round(gy + GY * Math.sqrt(Math.max(0, 1 - ((x + 0.5 - gx) / GX) ** 2))) - 1; put(x, y, 0.08, M_UMBER); }   // its shadowed underside
+  brokenHalo(sx + 3, sy + 1, 5.5, 0.62, M_DANGER, t, { spark: true, w: 2 });   // the broken halo stamped on it in the Church's wine
+  rect(Math.round(sx + 6), Math.round(sy - 7), 4, 4, (x, y) => ((x + y) % 3 ? 0.44 : 0.3), M_UMBER); line(sx + 6, sy - 7, sx + 9, sy - 7, 0.2, M_UMBER);   // a patch
+  const tear = [Math.round(gx + GX - 3), Math.round(gy + 2)];
+  line(tear[0] - 2, tear[1] + 1, tear[0] + 1, tear[1] - 1, 0.03, M_UMBER); put(tear[0], tear[1], 1, M_LOOT, 1);   // the new tear the coins come out of
+  // the gathered neck, up at the top, can't close over what's in it
+  const nx = sx - 3 * S, ny = sy - RY + 1;
+  poly([[nx - 4, ny + 2], [nx + 4, ny + 2], [nx + 3, ny - 2], [nx - 3, ny - 2]], (x) => 0.36 + 0.24 * clamp((nx + 4 - x) / 8), M_UMBER);
+  { const fx0 = nx + 2, fy0 = ny - 2, fx1 = nx + 10 + Math.round(sway * 0.5), fy1 = ny - 12;   // an angel's iron feather, a blade with a gilt quill
+    limb(fx0, fy0, fx1, fy1, 3.4, 1, 0.28, 0.6, M_STONE); line(fx0 - 1, fy0 - 1, fx1 - 1, fy1, 0.94, M_STONE);
+    for (let k = 1; k < 4; k++) { const q = k / 4; put(Math.round(fx0 + (fx1 - fx0) * q + 1), Math.round(fy0 + (fy1 - fy0) * q), 0.12, M_STONE); }
+    put(Math.round(fx0), Math.round(fy0), 0.95, M_UMBER); }
+  brokenHalo(nx - 3, ny - 6, 3.4, 0.96, M_UMBER, t, { spark: false });   // a gilt halo off a saint, the relic's ring
+  for (const [dx, dy, k] of [[-2, -3, 0], [-1, -4, 1], [0, -3, 2], [1, -4, 3], [2, -3, 4], [-1, -2, 5], [1, -2, 6], [0, -5, 7], [3, -2, 8]]) put(Math.round(nx + dx), Math.round(ny + dy), 0.76 + 0.24 * Math.sin(t * 7 + k * 1.7), M_LOOT, 1);   // gold heaped at the mouth
+  line(nx - 4, ny + 1, nx + 4, ny + 1, 0.74, M_UMBER);   // the cord
+  for (const [dx, l] of [[-3, 4], [1, 6]]) { const sw2 = Math.round(sway * 0.6); line(nx + dx, ny + 2, nx + dx + sw2, ny + l, 0.5, M_UMBER); rect(nx + dx + sw2 - 1, ny + l, 3, 2, (x, y) => (y === ny + l ? 0.62 : 0.44), M_DANGER); }   // two wax seals
+  // the near leg, in front of the sack's sagging bottom
+  leg(s, c, 1);
+  // the head, thrust forward and low, the neck straining
+  const hx = X(-10.6), hy = V(-14.2) + Math.round(sway * 0.3), flap = Math.round(s * 0.8);
+  limb(shx, shy, hx + 2.5, hy + 1, 4, 3.2, 0.34, 0.66, M_MOSS);   // the scrawny neck, its tendons standing out
+  line(shx - 1, shy - 1, hx + 2, hy + 3, 0.78, M_MOSS);
+  // the far ear behind the head: long, up and back. A dark contour keeps the ears and the head off the burlap
+  const ring = (fn) => { for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) fn(dx, dy); };
+  const farEar = [[hx, hy - 4], [hx + 8, hy - 15 + flap], [hx + 7.5, hy - 9 + flap], [hx + 2, hy - 1]];
+  ring((dx, dy) => poly(farEar.map(([x, y]) => [x + dx, y + dy]), 0.04, M_DUSK));
+  poly(farEar, 0.38, M_MOSS);
+  poly([[hx + 1.5, hy - 3.5], [hx + 7, hy - 12.5 + flap], [hx + 6.5, hy - 9.5 + flap], [hx + 2.5, hy - 2]], 0.36, M_DUSK);
+  ellipse(hx, hy, 4.2 * S + 1, 3.9 * S + 1, 0.04, M_DUSK);
+  ellipse(hx, hy, 4.2 * S, 3.9 * S, (x, y) => skin(x, y, hx, hy, 4.2 * S), M_MOSS);
+  put(Math.round(hx + 2), Math.round(hy - 3), 0.52, M_MOSS); put(Math.round(hx + 3), Math.round(hy), 0.5, M_MOSS);   // wrinkles
+  line(hx - 5, hy - 3, hx, hy - 3, 0.2, M_MOSS); put(Math.round(hx - 5), Math.round(hy - 4), 0.74, M_MOSS);   // the heavy brow, knotted
+  rect(Math.round(hx - 4), Math.round(hy - 2), 2, 2, 1, M_LOOT, 1); put(Math.round(hx - 4), Math.round(hy - 2), 0.04, M_DUSK);   // the near eye, greedy gold, a slit pupil
+  put(Math.round(hx - 1), Math.round(hy - 2), 0.85, M_LOOT, 1);   // the far eye
+  // the long hooked nose hanging over the mouth, a wart on it
+  poly([[hx - 3.5, hy - 1.5], [hx - 8.5, hy + 0.5], [hx - 9.5, hy + 2.5], [hx - 8, hy + 4.5], [hx - 6.5, hy + 3], [hx - 4.5, hy + 2]], (x) => 0.46 + 0.32 * clamp((hx - 3 - x) / 6), M_MOSS);
+  put(Math.round(hx - 7), Math.round(hy + 1), 0.84, M_MOSS); put(Math.round(hx - 8), Math.round(hy + 4), 0.3, M_MOSS);
+  // the mouth pulled tight under it, two fangs gritted up over the lip, the jutting chin
+  line(hx - 6, hy + 5, hx - 1, hy + 4, 0.03, M_DUSK);
+  put(Math.round(hx - 5), Math.round(hy + 4), 0.9, M_UMBER); put(Math.round(hx - 3), Math.round(hy + 4), 0.9, M_UMBER);
+  put(Math.round(hx - 4), Math.round(hy + 6), 0.5, M_MOSS); put(Math.round(hx - 3), Math.round(hy + 6), 0.44, M_MOSS);
+  rect(Math.round(hx - 7), Math.round(hy + 4), 3, 2, (x) => (x === Math.round(hx - 7) ? 1 : 0.84), M_LOOT, 1);   // one more coin, bitten between his teeth
+  if (o.lights) o.lights.push({ x: Math.round(hx - 6), y: Math.round(hy + 4), r: 18, i: 0.4, c: o.warm });
+  // a Penitent's candle stub stuck to his crown in its own wax: it lights his way
+  rect(Math.round(hx + 1), Math.round(hy - 8), 2, 3, (x) => (x === Math.round(hx + 1) ? 0.96 : 0.78), M_UMBER);
+  for (const [dx, dy] of [[0, -5], [3, -5], [0, -4], [3, -4], [3, -3]]) put(Math.round(hx + dx), Math.round(hy + dy), 0.86, M_UMBER);
+  { const fx = Math.round(hx + 1), fy2 = Math.round(hy - 10), f = hash(Math.floor(t * 13), cx | 0, 7);   // its flame, flickering
+    put(fx, fy2, 1, M_UMBER, 1); put(fx, fy2 - 1, 0.9, M_UMBER, 1); if (f > 0.5) put(fx + (f > 0.8 ? 1 : 0), fy2 - 2, 0.78, M_UMBER, 1);
+    if (o.lights) o.lights.push({ x: fx, y: fy2, r: 16, i: 0.35, c: o.warm }); }
+  // the near ear: big, torn, up and back, plum inside, flapping with his steps
+  const nearEar = [[hx + 0.5, hy - 3.5], [hx + 11, hy - 14 - flap], [hx + 10.5, hy - 7 - flap], [hx + 3, hy + 0.5]];
+  ring((dx, dy) => poly(nearEar.map(([x, y]) => [x + dx, y + dy]), 0.04, M_DUSK));
+  poly(nearEar, (x, y) => 0.52 + 0.24 * clamp((hy - y) / 14), M_MOSS);
+  poly([[hx + 2.5, hy - 2.5], [hx + 9.5, hy - 11.5 - flap], [hx + 9, hy - 7 - flap], [hx + 3.5, hy - 0.5]], (x, y) => 0.42 + 0.14 * clamp((hy - y) / 12), M_DUSK);
+  put(Math.round(hx + 10), Math.round(hy - 10 - flap), 0, M_DUSK); put(Math.round(hx + 10), Math.round(hy - 9 - flap), 0, M_DUSK);   // the notch
+  // the near arm: up and back to the sack, his fist knotted in its burlap; the Gaoler's broken manacle on the wrist,
+  // its chain hanging
+  { const fist = [sx - RX * 0.66 + Math.round(sway * 0.5), sy + RY * 0.46], [ex, ey] = reach(shx, shy + 1, fist[0], fist[1], 4.2 * S, 4.4 * S, -1);
+    limb(shx, shy + 1, ex, ey, 2.9, 2.5, 0.4, 0.74, M_MOSS); limb(ex, ey, fist[0], fist[1], 2.5, 2.3, 0.4, 0.74, M_MOSS);
+    rect(Math.round(fist[0] - 1), Math.round(fist[1] - 1), 3, 3, (x, y) => (x === Math.round(fist[0] - 1) || y === Math.round(fist[1] - 1) ? 0.76 : 0.56), M_MOSS);
+    for (let k = -1; k <= 1; k++) put(Math.round(fist[0] + 2), Math.round(fist[1] + k), 0.22, M_UMBER);   // the burlap bunched in it
+    const q0 = 0.62, wx = Math.round(ex + (fist[0] - ex) * q0), wy = Math.round(ey + (fist[1] - ey) * q0);
+    rect(wx - 1, wy - 1, 3, 3, (x, y) => (x === wx - 1 || y === wy - 1 ? 0.92 : 0.46), M_STONE);   // the manacle
+    for (let k = 1; k <= 3; k++) { const lx = wx + Math.round(Math.sin(ph * 0.5 + k) * k * 0.5), ly = wy + 1 + k * 2; put(lx, ly, k === 3 ? 0.44 : 0.78, M_STONE); put(lx, ly + 1, 0.32, M_STONE); }   // the broken chain
+  }
+  // coins dribbling from the tear, falling behind him
+  for (let k = 0; k < 4; k++) {
+    const life = ((t * 1.5 + k * 0.25) % 1), x = tear[0] + 1 + life * 9 + hash(k, 3, 17) * 3, y = tear[1] + life * life * (fy - tear[1]);
     if (y < fy) put(Math.round(x), Math.round(y), 0.8 + 0.2 * Math.sin(t * 20 + k), M_LOOT, 1);
   }
-  return [Math.round(sx), Math.round(sy - 12)];   // where the gold glows from
+  // sweat flying off his head
+  for (let k = 0; k < 2; k++) {
+    const q = ((t * 1.7 + k * 0.5) % 1), x = hx - 2 - q * 6, y = hy - 5 - Math.sin(q * Math.PI) * 4 + q * q * 8;
+    if (q < 0.85) put(Math.round(x), Math.round(y), 0.95, M_STONE);
+  }
+  if (o.lights) {   // the gold heaped at the sack's mouth glows, and the whole hoard throws a low warm light round him
+    o.lights.push({ x: Math.round(nx), y: Math.round(ny - 3), r: 42, i: 0.6, c: o.warm });
+    o.lights.push({ x: Math.round(X(-2)), y: Math.round(V(-14)), r: 46, i: 0.32, c: o.warm });
+  }
+  return [Math.round(nx), Math.round(ny - 4)];
 }
 
 const FOE_FLY = { ironwing: true, vigil: true, cherub: true };

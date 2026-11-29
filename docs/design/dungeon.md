@@ -418,14 +418,26 @@ ones and locked ones too) and gold are lost, its Souls stay, and the party wakes
 portal's 15 minutes. He still slams the desk (Noise, the dog comes to see).
 
 **Loot goblin.** `GOBLIN_CHANCE` after a fight; runs across the battle area for 6 s; click it for 3 drops, one
-rare or better. **Its look** (#176): a tithe-thief of the crypts, drawn in code like the roster and outlined as an
-actor (`lootGoblin` in `render/page/foes.js`): a small green goblin, hunched and running hard, long leaf ears standing
-up and back, mismatched gold eyes, a hooked nose, a fanged grin with one gold tooth, a gilt shard of the broken halo
-worn as a crown; on its back a burlap sack bigger than itself, an iron band round it, a stitched patch, gold at its
-mouth and coins dribbling from a tear; a coin in its fist. Its gold throws a warm light. **Its sound** (the AOJ
-chain, `tools/sfx/aoj_sfx.py`): it scuttles in on clawed feet, the sack clinking, and cackles (rough and wet, the
-line falling); caught, it shrieks, the sack rips and the gold pours onto the stone; lost, a mocking cackle and its
-feet and gold fading down the corridor.
+rare or better. **Who he is** (#176, #177; [aoj-world.md](aoj-world.md) §4): a crypt goblin, a thief the Gaoler
+couldn't keep, who robs the Church's tithe and strips the gilding off the fallen angels; he takes more than he can carry
+and carries it anyway. **His look** (`lootGoblin` in `render/page/foes.js`, drawn in code like the roster and outlined
+as an actor): bent double under a tithe sack bigger than he is, its weight sinking him on every step, his head thrust
+out under its front edge, bowed legs taking short labouring steps, the load swaying him; one fist knotted in the
+burlap over his shoulder, the Gaoler's broken manacle on that wrist, its chain swinging; one more coin bitten between
+his teeth. Grey-green crypt skin, ribs, a pot belly, a rope belt and a rag; long torn ears swept up and back (a dark
+contour keeps them off the burlap), a hooked nose, a greedy gold eye; a Penitent's candle stub stuck to his crown in its
+own wax. The sack is the Church's burlap, the broken halo stamped on it in wine, two wax seals on its cord, a patch and a
+new tear the coins dribble out of; stuffed past closing: gold heaped at its mouth, a saint's gilt halo and an angel's
+iron feather sticking out. Sweat flies off his head. His light: the gold at the sack's mouth, a low warm glow from the
+whole hoard, the coin in his teeth lighting his face from below, his candle. **His sound** (the AOJ chain; his voice
+from `tools/sfx/throat.py`, a source-filter throat: glottal pulses with jitter, shimmer and rasp, breath riding them,
+five moving formants, a small tract): appearing, he staggers in, bare feet slapping the stone, the hoard grinding in the
+burlap on every step, puffing; he heaves it higher with a grunt, the relics clank, he snickers over his gold. Caught,
+"ack!", the sack rips, the hoard pours out and bounces on the stone, the relics land, one coin spins down; and he is
+crushed: a long whining "awww..." that sinks and breaks, a sniff, a whimper. Got away, he laughs at you (a snicker
+through his nose, then a full cackle, breath drawn in with a squeak, one last "heh") as he runs off, his feet and his
+gold fading down the corridor. The three cues bake at the console's 22,050 Hz like every RPG cue, at 64 kbit/s
+(`gamehq`) where the rest use 40: a voice and a pour of coins swirl at 40.
 
 **The Shadow Crypt, in the redesign's look** (V2, #67; grid doc §3 to §5). The battle area is drawn by the
 redesign's renderer (`src/render/page/live.js` from the view model in `src/render/rpgView.ts`) on the 334 × 232
@@ -476,7 +488,20 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
 
 ## Decisions
 
-- **The loot goblin joins the Age of Judgment** (0.115.0, #176; Paweł, 2026-11-29). It was the last prototype
+- **The loot goblin is a crypt goblin bent double under a sack too heavy for him, with a real voice** (0.116.0,
+  #177; Paweł, 2026-11-29, on 0.115.0: visibly hunched under a bag way too heavy for him, because greed; lore-friendly;
+  his sounds too low fidelity and simplistic, PS1-era, laughing when he escapes, disappointed when caught). The
+  0.115.0 goblin ran upright with a sack beside him, a generic loot goblin (a crown, a gold tooth), and its voice was the
+  old formant pad (sine harmonics under three peaks), so it sounded like a toy. Now the sack is bigger than he is and
+  sits on his back, sinking him on every step, his head out under it; every lore tell is one the world already has (the
+  tithe, the broken halo, wax seals, a saint's gilt halo, an angel's iron feather, the Gaoler's manacle, a Penitent's
+  candle), none new. His voice is built like a real one (throat.py) and the three cues tell a story each (he staggers
+  in; caught, he's crushed; free, he laughs). Rejected: a porter's strap across his forehead (at 40 px it read as a
+  stick from his head to the sack); a candlestick in the sack (it read as a cross, which the world doesn't use); the
+  sack in the Church's wine (a big dark red shape reads as danger); a recorded voice (none is in the project, and the
+  bake stays code and CC0); 40 kbit/s for these three (it smears the coins).
+- **The loot goblin joins the Age of Judgment** (0.115.0, #176; Paweł, 2026-11-29). Superseded in look and sound by
+  0.116.0 above. It was the last prototype
   sprite in the crypt (a 12 px block figure) with the prototype's giggle. Now a tithe-thief of the crypts, drawn in
   code like everything else: a goblin under a sack of stolen gold bigger than itself, a shard of the broken halo for a
   crown, so it belongs to the world (gold, the tithe, the halo) and still reads at a glance as "the thing you click

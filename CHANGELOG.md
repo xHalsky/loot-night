@@ -3,6 +3,28 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.116.0 (2026-11-29)
+
+Paweł on 0.115.0: the goblin should be visibly hunched, carrying a bag way too heavy for him (greed); lore-friendly;
+his sounds too low fidelity and simplistic, PS1-era; he laughs when he escapes and is disappointed when caught (#177).
+
+- **Look:** a crypt goblin, a thief the Gaoler couldn't keep, bent double under a tithe sack bigger than he is, sinking
+  on every step, the load swaying him, his head thrust out under it; one fist knotted in the burlap (the Gaoler's broken
+  manacle on the wrist), one more coin in his teeth, a Penitent's candle stub on his crown, long torn ears swept up and
+  back with a dark contour. The sack: the broken halo stamped in wine, wax seals, a patch, a tear the coins dribble from,
+  gold, a saint's gilt halo and an angel's iron feather sticking out. He lights himself (the gold, the coin, the
+  candle), so he reads off the beam too. The click area covers him and the sack.
+- **Voice:** a new source-filter throat (`tools/sfx/throat.py`): glottal pulses with jitter, shimmer and rasp, breath
+  riding them, five moving formants, [h], [k] and the nose; laughs built as real laughter is (h-onset calls with their
+  own pitch arcs, slowing and falling, a gasp in). It replaces the old cackle (sine harmonics under three peaks).
+- **The three cues:** appears: he staggers in (feet, the hoard grinding in the burlap on every step, puffing), heaves
+  it with a grunt, the relics clank, he snickers. Caught: "ack!", the sack rips, the hoard pours and bounces, the relics
+  land, a coin spins down, a crushed "awww...", a sniff, a whimper. Got away: he laughs at you as he runs off, fading
+  down the corridor. Baked at 64 kbit/s (`gamehq`, the same 22,050 Hz) instead of 40. Levels in `sounds.ts` matched
+  (A-weighted) to the old cues, the escape laugh raised to the others' level: goblin 1.27 -> 1.35, goblincatch
+  1.21 -> 1.09, goblinlost 0.63 -> 1.08.
+- Visual and sound only: sims unchanged.
+
 ## 0.115.0 (2026-11-29)
 
 Paweł: the loot goblin still has its old look and sound; redesign both (#176).
