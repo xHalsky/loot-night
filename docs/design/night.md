@@ -254,9 +254,10 @@ happening.
 ## Decisions
 
 - **Procrastination's tagline reads "Established: Eventually..."** (0.113.1, #171; Paweł: more readable, still
-  stylized). Uncial Antiqua at 18 px read as a pattern ("esc. evencually"), so it is Grenze Bold at 15 px: semi-gothic,
-  its spiky serifs kin to the New Rocker logo above it, every letter clear at the launch's pixel size; the uncial font
-  left the build. Rejected (set side by side at size): Almendra (its uncial E), Fondamento and Eagle Lake (thin
+  stylized). Uncial Antiqua at 18 px read as a pattern ("esc. evencually"), so it is Grenze, semi-gothic, its spiky
+  serifs kin to the New Rocker logo above it; the uncial font left the build. First Grenze Bold at 15 px; Paweł found
+  it too bold to read (0.113.2, #172), so Grenze Regular at 16 px: at this size 500 and up land on two-pixel stems that
+  close the counters, 400 keeps single-pixel stems and open letters. Rejected (set side by side at size): Almendra (its uncial E), Fondamento and Eagle Lake (thin
   strokes break up), New Rocker (the logo's own face, a twin), Cinzel (Age of Judgment's title).
 
 - **The studio logos hold, and the next screen fades in over them** (0.100.0, #133; Paweł, 2026-11-27): a logo that
@@ -269,7 +270,7 @@ happening.
   keeps its studio-gear sting (the red rule, the LABS badge, the fly-in that locks with an orchestra stab) with more
   detail, and PRESENTS is centred under the whole lockup between rules, bigger, so it no longer floats. Procrastination
   Studios was changed completely (it had gone from a wobbly badge to a sleek ring and hourglass, neither landed): a
-  spiky chrome logo that drops in and bounces, STUDIOS signed at its corner, "Established: Eventually..." in Grenze Bold (#171; it was "est. eventually" in uncial, hard to read),
+  spiky chrome logo that drops in and bounces, STUDIOS signed at its corner, "Established: Eventually..." in Grenze Regular (#171, #172; it was "est. eventually" in uncial, hard to read),
   and the scroller carries the joke (the intro was due in March) and greets the boys. Rejected: Sora and Fredoka (too
   soft), the ring and hourglass (too corporate for the scene), copying a real group's logo or a real crack's text
   (original only), a scroller with real groups' names.

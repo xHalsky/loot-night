@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.113.2 (2026-11-29)
+
+Paweł on 0.113.1: the tagline's font is too bold, hard to read; slimmer (#172).
+
+- "Established: Eventually..." is Grenze Regular at 16 px (was Bold at 15): single-pixel stems, open letters. At this
+  size the 500 and 600 weights land on two-pixel stems like the Bold. The Bold's file leaves the build.
+- Visual only: sims unchanged.
+
 ## 0.113.1 (2026-11-29)
 
 Paweł: on the Procrastination logo, "est. eventually" becomes "Established: Eventually...", in a more readable face
