@@ -3,6 +3,23 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.134.0 (2026-11-29)
+
+Two notes from Paweł on Excel.
+
+- **What does nothing for the job is a little softer** (#203; Paweł: grey out a tiny bit what looks clickable but
+  isn't, so the focus is on what is). In the taskbar's soft Start look (#117): the caption buttons, the menu bar, the
+  toolbar's New, Open, Cut, Copy and Paste, the zoom box, the name box and formula bar, the column letters and row
+  numbers, the other sheet tabs and their arrows. Labels a step lighter, bevels without the dark outline, fields in the
+  face colour, no hover. A click on them still answers as busywork. The floppy, the toys, the report, YOUR JOB, the
+  macros and a golden cell are as they were.
+- **Excel's music is 90s office hold music** (#204; Paweł: the mall wave sounded too much like Age of Judgment's music,
+  an RPG town, not a corporate job). F major, 96 BPM, 32 bars: a clean chorused electric guitar on the tune, a DX
+  electric piano comping (and taking the chorus), a synth bass in eighths, a light dry drum machine, a small dry room.
+  No strings, flute, vibraphone or hall. Same 80 s loop; `MIX` 0.14 to 0.13, so it plays at the same loudness (the
+  file is 0.7 LU louder).
+- **Tests:** `test/q4.py` and `test/excelaudio.py` pass (its wording follows the new track); seeded sims identical.
+
 ## 0.133.1 (2026-11-29)
 
 - **The banner's wave is gentle** (#202; Paweł: it waved too much). As it unfurls the cloth swells about 1 px (was

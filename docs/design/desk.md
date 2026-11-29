@@ -200,8 +200,13 @@ dollars into the wallet the Auction House and the Shop use. The RPG fights on be
   Enter buys, Esc leaves); Ctrl+D is Fill Down. Tab, G, H, the F-keys and Esc (nothing picked) stay the game's.
 - **Nothing is silent:** every other click is busywork (it pays like a cell, and its joke is the ledger line: "Cut.
   Nobody noticed.") or a not-yet ding with the reason in the status bar ("Unlocks at Junior Analyst."). Excel's caption
-  buttons are live again ("Tab goes back to the game."): 0.91.4's dimmed dead buttons (#117) are gone from Excel; the
-  taskbar keeps its soft Start.
+  buttons are live ("Tab goes back to the game.").
+- **What does nothing for the job is a little softer** (#203, as the taskbar's soft Start, #117), so the eye goes to
+  what works: the caption buttons, the menu bar, the toolbar's New, Open, Cut, Copy and Paste, the zoom box, the name
+  box and the formula bar, the column letters and row numbers, the other sheet tabs and their scroll arrows. Their
+  labels are a step lighter (u4), their bevels lose the dark outline (`w98Soft`), the fields take the face colour, the
+  toolbar icons' ink and gold soften (`Q4R_SOFT`), and none of them lights up under the pointer. A click on them still
+  answers as busywork. Full strength: the floppy, the toys, the report, YOUR JOB, the macros' Buy, a golden cell.
 - **Stamps** (`Q4_STAMPS`): none 70%, CHECKED x2 20%, TIDY x4 7%, BALANCED x10 2.7% (it shakes), AUDIT-PROOF x50 0.3%
   (the window shakes and the sheet flashes copper, so the room catches it); the first Sum of each sheet is CHECKED.
 - **The toys** (on the toolbar; locked ones etched, they blink gold when a title unlocks them): AutoSum (start: the
@@ -448,6 +453,13 @@ Flow, Zone and Tired are not here (#49): they have their own place (the corner, 
   night, `Q4_CELL`, `Q4_SUM` and `Q4_SAVE` together are the knob; the titles set the promotions' pace.
   Rejected: the reference's own replay of every action each frame (a night's log grows without end); the pointer drawn
   in the frame (a CSS cursor never lags behind a 30 fps screen).
+- **Excel's dead parts softened** (0.134.0, #203; Paweł: grey out a tiny bit what looks clickable but isn't, so the focus
+  is on what is). 0.120.0 had taken 0.91.4's soft look out of Excel (the reference drew every control at full strength,
+  and every click answers). Back now, in the same soft look as the taskbar's Start, on everything an Excel user would
+  try to click that only does busywork. My calls, for Paweł's review: the strength (labels one step lighter, not the
+  etched look of a locked toy: that one means "later", these mean "not part of the job"); the name box and formula bar
+  softened too (they still show what is typed); no hover on them; the active sheet tab Q4 stays full. Rejected:
+  making them do nothing at all (a click that answers with a joke and a cell's pay is part of looking busy).
 - **Q4 instead of Tetris** (0.75, step 4, #55). The handoff made Excel your job: it must be fun to touch, pay
   something on every action, level up fast and keep earning while you play, in dollars (the real-life money; gold
   stays the RPG's). The numbers are grid doc 7i's (2026-11-20), not the handoff's first ones: AutoSum $0.4, a cell

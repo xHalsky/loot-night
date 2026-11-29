@@ -50,8 +50,9 @@ export const MIX: Record<string, number> = {
   // the RPG's music in play (#159): each as loud as 0.110.0's by LUFS (the files differ; #163 moved the melody into
   // the band); 0.109.0's 0.22 to 0.26 left it unheard (#160); the effects sit under it (AOJ_SFX_GAIN, #161)
   mus_town: 0.58, mus_dungeon: 0.5, mus_boss: 0.68,
-  // Excel's mall wave (#164, #168): quietly in the back, about 9 dB under the RPG's music (LUFS, as played)
-  mus_excel: 0.14,
+  // Excel's music, 90s office hold music (#164, #168, #204): quietly in the back, about 9 dB under the RPG's music
+  // (LUFS, as played; #204's file is 0.7 LU louder than the mall wave's, so 0.14 -> 0.13 plays it at the same level)
+  mus_excel: 0.13,
   // the title screen (#200; tools/sfx/title_music.py): its theme a little under the launch's (aoj_theme), the press as
   // a UI confirm (ui_verified's level); both made at the same loudness as every cue
   title_theme: 0.5, press_start: 0.5,
@@ -61,7 +62,7 @@ export const MIX: Record<string, number> = {
 export const LOOP_SEC: Record<string, number> = { tv: 9, kettle: 4, shower: 4, bath: 8, rain: 6,
   mus_town: 80, mus_dungeon: 80, mus_boss: 60,   // the music (#159): tools/sfx/aoj_music.py's LENGTHS
   mus_excel: 80,
-  title_theme: 20 * 4 * 60 / 70 };   // the title's theme (#200): tools/sfx/title_music.py, 20 bars at 70 BPM (68.571 s)   // Excel's (#164, #168): tools/sfx/excel_music.py's LENGTH (24 bars at 72 BPM)
+  title_theme: 20 * 4 * 60 / 70 };   // the title's theme (#200): tools/sfx/title_music.py, 20 bars at 70 BPM (68.571 s)   // Excel's (#164, #168, #204): tools/sfx/excel_music.py's LENGTH (32 bars at 96 BPM)
 export const LOOP_PAD = 0.25;
 
 /** Her activity -> its continuous sound while she is at it. */

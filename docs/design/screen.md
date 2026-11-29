@@ -260,17 +260,17 @@ listening, so her sounds are the most important ones in the game.
     (1.6 s); paused, the music holds its place silently; none while the launch runs (it has its own theme) or off the
     night. Ravenhold starts as the town comes in at the launch's end (#166), under the boys' chat
     (0.109 held it until the last card closed). `test/music.py` checks it.
-- **Excel in front: the RPG is silent, Excel's mall wave plays** (#164, #168; `tools/sfx/excel_music.py`, played by
+- **Excel in front: the RPG is silent, Excel's hold music plays** (#164, #168, #204; `tools/sfx/excel_music.py`, played by
   `ui/music.ts`). From the moment you press Tab toward Excel, Age of Judgment's window sound shuts (`AOJ_MUTE_SEC`,
   0.25 s), its music and its effects alike; the game plays on behind Excel and its music runs on silently, so you come
   back to it mid-phrase. Once Excel is all the way in front its own music comes up (`DESK_MUSIC_FADE_IN_SEC`) and goes
   as you switch back (`DESK_MUSIC_FADE_OUT_SEC`); each time it picks up where it was left. It is the PC's own sound,
-  on the game's output but not the RPG's (no console top, no glue), and plays quietly: `MIX` 0.14, about 9 dB under
+  on the game's output but not the RPG's (no console top, no glue), and plays quietly: `MIX` 0.13, about 9 dB under
   the RPG's music (LUFS, as played), so her sounds stay on top while you hide.
 
   | Track | What |
   |---|---|
-  | Mall wave (`mus_excel`, 80 s, 32,000 Hz stereo) | Almost elevator music, to sit behind office work (#168): Eb major, 72 BPM, 24 bars of slow major-seventh and ninth chords (Ebmaj9, Cm9, Abmaj9, Bb13sus; then Fm9, Bb13 down to Abmaj7 and its minor Abm6; then a float on Ebmaj9 and Abmaj9 and home). A wide chorused string pad and a soft FM electric piano rolling the chords, a DX-style vibraphone carrying the tune with a slow tremolo, a breathy synth flute in the middle eight, a round soft bass; the drums a whisper (a soft kick, a cross-stick on two and four, a shaker; in the float the shaker alone). A big bright hall like a mall atrium, echoes on the tune, a warm tape master with a little wow. The tune about 3 dB over the band (#163's lesson). An exact loop like the RPG's music |
+  | Hold music (`mus_excel`, 80 s, 32,000 Hz stereo) | A corporate job, not an RPG town (#204): 90s office hold music, the corporate training video, the CD-ROM that came with the spreadsheet. F major, 96 BPM, 32 bars of bright pop chords (Fmaj9, C/E, Dm9, Bbmaj9; ii-V turnarounds into C9sus), never a minor iv. A clean chorused electric guitar carries the tune (A, A'), then chops the offbeats while a brighter DX electric piano takes the chorus in octaves (B); in C the band drops to hats and the held bass, the guitar comes back with a short answer and a snare fill brings it home. Under it all a DX electric piano comping in syncopation, a tight synth bass in eighths with octave jumps, a small dry drum machine kept light (a soft kick, a short snare on two and four, closed hats, an open hat now and then). A small dry room, a dotted-eighth echo on the tune, a clean master. The tune about 2 dB over the band (#163's lesson). An exact loop like the RPG's music |
 
   `test/excelaudio.py` checks the switch both ways, the track's level, the blink (#165) and the speaker (#167).
 - **The music on or off: the speaker in the PC's tray** (#167; `ui/prefs.ts`). Click it and the music goes, Age of
@@ -578,6 +578,16 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
     mid-phrase.
   - Restarting Excel's track at every switch: the intro over and over; it picks up where it was left.
   - Excel's track through the RPG's console chain: it is the PC's sound, not the game's.
+- **Excel's music is 90s office hold music, not mall wave** (0.134.0, #204; Paweł on the mall wave: it sounds too much
+  like Age of Judgment's music, an RPG town, not a corporate job). The mall wave had the town's ingredients: a string
+  pad, a vibraphone carrying the tune (a bell, the music box's cousin), a breathy flute, a big hall, a slow tempo. The
+  office's are the ones nobody would put in a fantasy town: a DX electric piano, a clean chorused electric guitar, a
+  synth bass in eighths, a drum machine, a small dry room, bright major pop chords. It keeps what Paweł asked of the
+  funk's replacement: light on drums, synthy, background music for office work (96 BPM, between the funk's 112 and the
+  mall wave's 72). My calls, for Paweł's review: hold music as the corporate reference (the PC is a Windows 98 office
+  PC), the guitar on the tune, the level (the same as played: `MIX` 0.14 to 0.13 for a file 0.7 LU louder). Rejected:
+  glockenspiel, marimba or ukulele (today's corporate stock music, but bells and mallets read as the town again); a
+  saxophone lead (smooth jazz turns it into a lounge); keeping the mall wave's hall (the space was half of its fantasy).
 - **Excel's music is mall wave, not funk** (0.112.0, #168; Paweł on 0.111.0's 80s corporate funk: "way slower, very
   light on drums, synthy, mall wave like, almost elevator music; something to be in the background while you do
   office work"). The funk (F major, 112 BPM, slap bass, funk guitar, brass stabs, a gated snare) asked for attention;

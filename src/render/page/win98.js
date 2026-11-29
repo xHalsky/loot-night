@@ -45,11 +45,12 @@ function w98Title(x, y, w, title, o = {}) {
   text(title, tx, y + 3, 'tiny', act ? P.moon : P.u6);
   // caption buttons: minimise, maximise, close
   const bx = x + w - 2;
-  const cap = (bx0, g) => { w98Raised(bx0, y + 2, 9, 8); g(bx0, y + 2); };   // live again (#182): a click on them says Tab goes back to the game
-  cap(bx - 9, (a, b) => { rectI(a + 2, b + 2, 4, 1, P.u1); putI(a + 2, b + 3, P.u1); putI(a + 5, b + 3, P.u1); for (let k = 0; k < 4; k++) { putI(a + 2 + k, b + 2 + k, P.u1); putI(a + 5 - k, b + 2 + k, P.u1); } });
+  // live again (#182): a click on them says Tab goes back to the game; o.soft: they do nothing else, so softer (#203)
+  const ink = o.soft ? P.u4 : P.u1, cap = (bx0, g) => { (o.soft ? w98Soft : w98Raised)(bx0, y + 2, 9, 8); g(bx0, y + 2); };
+  cap(bx - 9, (a, b) => { rectI(a + 2, b + 2, 4, 1, ink); putI(a + 2, b + 3, ink); putI(a + 5, b + 3, ink); for (let k = 0; k < 4; k++) { putI(a + 2 + k, b + 2 + k, ink); putI(a + 5 - k, b + 2 + k, ink); } });
   if (!o.dialog) {
-    cap(bx - 20, (a, b) => { rectI(a + 2, b + 2, 5, 4, P.u1); rectI(a + 3, b + 4, 3, 1, P.u6); rectI(a + 3, b + 3, 3, 1, P.u6); rectI(a + 2, b + 2, 5, 1, P.u1); });
-    cap(bx - 29, (a, b) => rectI(a + 2, b + 5, 4, 1, P.u1));
+    cap(bx - 20, (a, b) => { rectI(a + 2, b + 2, 5, 4, ink); rectI(a + 3, b + 4, 3, 1, P.u6); rectI(a + 3, b + 3, 3, 1, P.u6); rectI(a + 2, b + 2, 5, 1, ink); });
+    cap(bx - 29, (a, b) => rectI(a + 2, b + 5, 4, 1, ink));
   }
 }
 // a window: the raised frame, the title, a face; returns the client rectangle

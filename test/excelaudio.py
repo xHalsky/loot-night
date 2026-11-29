@@ -1,4 +1,4 @@
-# Excel in front (#164): Age of Judgment's sound shuts (its music plays on silently) and Excel's corporate funk plays
+# Excel in front (#164): Age of Judgment's sound shuts (its music plays on silently) and Excel's own music plays
 # quietly, back off as you switch back; Ravenhold starts as the town comes in at the first launch's end, under the
 # chat and the How-to cards (#166); the game choosing for you while Excel is in front blinks its taskbar button a few
 # times and stops (#165). Run after `npm run build`.
@@ -52,13 +52,13 @@ async def main():
         await until(ev, pg, "n.monitor === 'excel' && !n.switching", 5); await pg.wait_for_timeout(1500)
         dm, mn = await ev("L.audio.deskMusicNow()"), await ev("L.audio.musicNow()")
         check(await ev("L.audio.aojSoundNow()") == 0, 'Excel in front: Age of Judgment shut')
-        check(dm and dm['cue'] == 'mus_excel' and dm['level'] == 1, f'...the corporate funk plays {dm}')
+        check(dm and dm['cue'] == 'mus_excel' and dm['level'] == 1, f'...Excel\'s music plays {dm}')
         check(mn and mn['cue'] == 'mus_town', f'...and Ravenhold plays on behind it, silently {mn}')
         xl = await level(ev, pg)
         check(-60 < xl < rpg - 4, f'...quietly: {xl:.1f} dBFS against the RPG music\'s {rpg:.1f}')
         await pg.evaluate(GO, 'showRpg')
         await until(ev, pg, "n.monitor === 'rpg' && !n.switching", 5); await pg.wait_for_timeout(600)
-        check(await ev("L.audio.aojSoundNow()") == 1 and await ev("L.audio.deskMusicNow()") is None, 'back in the game: its sound open, the funk gone')
+        check(await ev("L.audio.aojSoundNow()") == 1 and await ev("L.audio.deskMusicNow()") is None, 'back in the game: its sound open, Excel\'s music gone')
         # the game chooses for you while Excel is in front: the path at a floor's end
         await pg.evaluate(GO, 'portal')
         await until(ev, pg, "n.location === 'dungeon' && n.enemies.some(e => e.hp > 0)", 20)
@@ -93,7 +93,7 @@ async def main():
         check(fx > 0 and await ev("L.audio.aojSoundNow()") == 1, f'...the fight still sounds ({fx} effects in 3 s)')
         await pg.evaluate(GO, 'showExcel'); await until(ev, pg, "n.monitor === 'excel' && !n.switching", 5); await pg.wait_for_timeout(1200)
         dm = await ev("L.audio.deskMusicNow()")
-        check(dm and dm['cue'] == 'mus_excel' and dm['level'] == 0, f'...and in Excel the funk is off too {dm}')
+        check(dm and dm['cue'] == 'mus_excel' and dm['level'] == 0, f'...and in Excel its music is off too {dm}')
         await pg.reload(); await pg.wait_for_timeout(800)
         check(not await ev("L.audio.musicOn()"), 'reloaded: still off (lootnight.prefs)')
         await pg.evaluate(GO, 'newGame'); await pg.wait_for_timeout(200); await pg.evaluate(GO, 'howtoClose'); await pg.wait_for_timeout(2500)

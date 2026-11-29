@@ -84,6 +84,8 @@ function q4rBigText(s, x, y, idx, shade) {
   return cx - x - 2;
 }
 const q4rBigW = (s) => [...s].reduce((a, ch) => a + (Q4R_BIG[ch] ? Q4R_BIG[ch][0].length + 2 : 4), 0) - 2;
+// the toolbar's icons that do nothing (#203): their ink and gold soften toward the face
+const Q4R_SOFT = (c) => (c === P.u1 ? P.u4 : c === P.gold ? P.pale : c);
 function q4rTool(id, x, y, c, rot = 0) {
   const k = (n) => c(n);
   if (id === 'new') { rectI(x + 1, y, 6, 8, k(P.moon)); frameI(x + 1, y, 6, 8, k(P.u1)); }
@@ -240,15 +242,19 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
   const crunch = T >= S.crunchFrom && T < S.crunchUntil, x2 = T >= S.x2From && T < S.x2Until, sp = S.gold, step = showPrev ? 2 : q4rStepNow(S);
   const flipping = T >= S.sortT && T < S.sortT + 0.6;
   // ---- the window: the file's version climbs with each Save
-  w98Title(1, 1, W - 2, 'Microsoft Excel - Q4_report_FINAL_v' + (3 + S.saves - (showPrev ? 1 : 0)) + '.xls', { icon: xlIcon8 });
+  // What looks clickable but does nothing for the job (#203) is a little softer, as the taskbar's Start (#117): the
+  // caption buttons, the menus, the toolbar's New, Open, Cut, Copy and Paste, the zoom, the name box and formula bar,
+  // the column and row headers, the other sheet tabs and their arrows. Labels go u4, bevels lose their dark outline,
+  // fields go to the face colour, and none of them lights up under the pointer. A click on them still answers (busy).
+  w98Title(1, 1, W - 2, 'Microsoft Excel - Q4_report_FINAL_v' + (3 + S.saves - (showPrev ? 1 : 0)) + '.xls', { icon: xlIcon8, soft: true });
   const menu = q4rMenu();
-  for (const [m, mx, mw] of menu) { if (hov && hov.y >= 13 && hov.y < 22 && hov.x >= mx - 3 && hov.x < mx + mw + 3) w98Raised(mx - 3, 13, mw + 6, 10); text(m, mx, 15, 'tiny', P.u1); putI(mx, 20, P.u1); }
+  for (const [m, mx] of menu) { text(m, mx, 15, 'tiny', P.u4); putI(mx, 20, P.u4); }
   rectI(0, 22, W, 1, P.u5); rectI(0, 23, W, 1, P.moon);
   // ---- the toolbar: the usual six, then the toys with their names, then the zoom
   for (const [id, tx] of Q4R_STD) {
     const gold = id === 'save' && S.saveGold;
-    if (gold) q4rGoldFace(tx, 25, 14, 13, pressed('save'), pulse); else if (hov && inR(hov.x, hov.y, [tx, 25, 14, 13])) w98Raised(tx, 25, 14, 13);
-    q4rTool(id, tx + 3, 27, (c) => c);
+    if (gold) q4rGoldFace(tx, 25, 14, 13, pressed('save'), pulse); else if (id === 'save' && hov && inR(hov.x, hov.y, [tx, 25, 14, 13])) w98Raised(tx, 25, 14, 13);
+    q4rTool(id, tx + 3, 27, id === 'save' ? (c) => c : Q4R_SOFT);
   }
   for (const sx of [49, 99, 289]) { rectI(sx + 1, 26, 1, 11, P.u5); rectI(sx + 2, 26, 1, 11, P.moon); }
   for (const [id, tx, tw, lab] of Q4R_TOYS) {
@@ -264,10 +270,10 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
     if (id === 'sort' && !lock && S.sortCharge < 1) { const n = Math.round((tw - 4) * S.sortCharge); rectI(tx + 2, 36, tw - 4, 1, P.u5); rectI(tx + 2, 36, n, 1, P.wnavy); }   // Sort charges as you type
     if (id === 'fill' && !lock && T < S.fillReady) { const n = Math.round((tw - 4) * (1 - (S.fillReady - T) / C.fillCd)); rectI(tx + 2, 36, tw - 4, 1, P.u5); rectI(tx + 2, 36, n, 1, P.wnavy); }
   }
-  w98Sunken(294, 26, 30, 11, P.moon); text('100%', 297, 29, 'tiny', P.u1);
+  w98Sunken(294, 26, 30, 11, P.u6); text('100%', 297, 29, 'tiny', P.u4);
   // ---- the formula bar: the cell being typed (Excel's edit mode), or the sum
   rectI(0, 39, W, 1, P.u5);
-  w98Sunken(2, 41, 40, 11); w98Sunken(56, 41, W - 58, 11); text('=', 46, 44, 'tiny', P.u5);
+  w98Sunken(2, 41, 40, 11, P.u6); w98Sunken(56, 41, W - 58, 11, P.u6); text('=', 46, 44, 'tiny', P.u5);
   const dg = C.digit ?? 0.03, typed = (c) => (c.d != null ? Math.min(c.d, fmt(c.v).length) + (c.d >= fmt(c.v).length ? 2 : 0) : Math.floor((T - c.t) / dg) + 1);   // digits showing: yours a key a digit, the Intern's rolling in
   const editing = cells.map((c, i) => c && T >= c.t && (c.d != null ? c.d < fmt(c.v).length : T - c.t < dg * (fmt(c.v).length + 2)) ? i : -1).filter((i) => i >= 0).pop();
   const summing = sums.find((s) => s && T >= s.t && T < s.land + 0.3);
@@ -278,9 +284,9 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
   // ---- the sheet: column letters, row numbers; gridlines off, the tables carry borders
   const top = 54, gy = 64, gh = 144;
   rectI(0, top, W, 10, P.u6); rectI(0, top + 9, W, 1, P.u5);
-  for (const [c, x, w] of Q4R_SHEET) { rectI(x + w - 1, top, 1, 10, P.u5); text(c, x + w / 2, top + 2, 'tiny', P.u1, { align: 'c' }); }
+  for (const [c, x, w] of Q4R_SHEET) { rectI(x + w - 1, top, 1, 10, P.u5); text(c, x + w / 2, top + 2, 'tiny', P.u4, { align: 'c' }); }
   rectI(14, gy, W - 15, gh, P.moon);
-  for (let r = 1; r <= 12; r++) { const y = q4rY(r); w98Raised(0, y, 14, 12); text(String(r), 7, y + 4, 'tiny', P.u1, { align: 'c' }); }
+  for (let r = 1; r <= 12; r++) { const y = q4rY(r); w98Soft(0, y, 14, 12); text(String(r), 7, y + 4, 'tiny', P.u4, { align: 'c' }); }
   const navy = (x, y, w, h, s, right, rcol = P.wsky) => { rectI(x, y, w, h, P.wnavy); text(s, x + 4, y + 4, 'silkb', P.moon); if (right) text(right, x + w - 4, y + 4, 'tiny', rcol, { align: 'r' }); };
   const box = (x, y, w, h) => frameI(x, y, w + 1, h + 1, P.u4);
   // ---- the report (A to D, rows 1 to 8)
@@ -399,8 +405,8 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
   if (audit) for (let j = gy; j < gy + gh; j++) for (let i = 14; i < W - 1; i++) if (((i + j) & 1) && B.I[j * W + i] === P.moon) B.I[j * W + i] = P.ember;
   // ---- the sheet tabs, the status bar (what to do now, or why that click didn't work; the last key)
   const sy2 = 209; rectI(0, sy2 - 1, W, 1, P.u5);
-  [['Q4', true], ['Q3_old', false], ['Sheet3', false]].forEach(([n, on], k) => { const x = 30 + k * 44; rectI(x, sy2, 42, 10, on ? P.moon : P.u6); frameI(x, sy2 - (on ? 1 : 0), 42, on ? 11 : 10, P.u1); if (on) rectI(x + 1, sy2 - 1, 40, 1, P.moon); text(n, x + 21, sy2 + 3, 'tiny', P.u1, { align: 'c' }); });
-  for (const k of [0, 1]) w98Raised(4 + k * 11, sy2, 10, 10);
+  [['Q4', true], ['Q3_old', false], ['Sheet3', false]].forEach(([n, on], k) => { const x = 30 + k * 44; rectI(x, sy2, 42, 10, on ? P.moon : P.u6); frameI(x, sy2 - (on ? 1 : 0), 42, on ? 11 : 10, on ? P.u1 : P.u5); if (on) rectI(x + 1, sy2 - 1, 40, 1, P.moon); text(n, x + 21, sy2 + 3, 'tiny', on ? P.u1 : P.u4, { align: 'c' }); });
+  for (const k of [0, 1]) w98Soft(4 + k * 11, sy2, 10, 10);
   const stY = H - 11; rectI(0, stY - 1, W, 1, P.moon);
   const lastSt = S.status.filter(([t]) => T - t >= 0 && T - t < 1.6).pop();
   const hovHustle = S.hustleTip && hov && Q4R_HUSTLE && inR(hov.x, hov.y, Q4R_HUSTLE);
