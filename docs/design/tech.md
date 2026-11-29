@@ -77,6 +77,7 @@ and "Redesign frame": the mockup's frame (Dungeon, Battle, Map, Town, Q4) drawn 
   spam: skills on cooldown; away: 40 s on Excel). Reports wipes, the lowest party HP during the fight, close
   calls (survived under 25%) and fight length.
 - `python3 test/boss.py`: screenshot of the boss cast bar.
+- `python3 test/skipintro.py`: the testers' Skip intro (#191) on the first Monday and a later night.
 - Loot by hand (#189): the bots take each drop after a 0.6 to 1.5 s reaction while they watch (`BOT_PICK_SEC`, their
   own RNG so the game's stream stays the game's), nothing while away; at a full bag a rare+ worth more than the bag's
   cheapest unlocked item takes its place. `NOPICK=1` never takes anything, `NOSKILL=1` never presses a skill,

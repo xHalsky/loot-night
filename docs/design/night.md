@@ -97,7 +97,10 @@ earlier nights stays on. What is not in yet does not happen and is not shown: no
   fast (#149; `launchRate`: T 30.4 to 40 in 2 s, `LAUNCH_FAST_FROM`, `LAUNCH_FAST_SEC`), the town in 7.4 s, with their
   sound (only the cues from 27 on; the theme from its offset there and the rain, both faded in over 1.5 s,
   `LAUNCH_LOGIN_SOUND_FADE_SEC`, and out over the fast part). F1's "Skip
-  the launch" goes straight to its end and stops its sound; the bot sims and `test/` skip it. Its sound and music: [screen.md](screen.md), Audio.
+  the launch" goes straight to its end and stops its sound; the bot sims and `test/` skip it. **Skip intro** (#191,
+  testing only, `TEST_SKIP_INTRO`, false for release): a small dashed button in the game chat while the launch, the
+  boys' chat and the How-to cards hold the night; a click ends the launch (its sound stopped), puts the chat down (it
+  stays in The Boys' thread) and closes the cards: the town, the night running. `python3 test/skipintro.py`. Its sound and music: [screen.md](screen.md), Audio.
 - **The boys' chat between the calls** (#109; `data/boys.ts`, `systems/boys.ts`): moments of the night post a line (or
   a short exchange) in The Boys' chat, grey, quiet (no banner, no sound, no effect on play), kept until the next call
   or 20:00 chat: the raid invite on the night's first trip down (or one of its exchanges; "it's 20:15" only near

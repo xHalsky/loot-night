@@ -133,6 +133,7 @@ stage.innerHTML = `
   <canvas id="lapFx" width="1280" height="720"></canvas>
   <div id="lapUi"></div>
   <div id="screens"></div>
+  <button id="skipIntro" data-act="skipIntro" title="Testing only: straight to the town, no boot, no chat, no How-to cards">Skip intro ›</button>
   <canvas id="modalArea" width="640" height="360"></canvas>
   <canvas id="planArea" width="640" height="360"></canvas>
   <canvas id="morningArea" width="640" height="360"></canvas>
@@ -283,6 +284,9 @@ const actions: Record<string, (arg: string) => void> = {
   dbgClock: () => { N().clock += 60; },
   dbgFloor: () => debugEndFloor(),
   dbgSkipLaunch: () => { skipLaunch(); stopLaunchSound(); },   // the launch (#127): straight to its end, its sound stopped
+  // Skip intro (#191, testing only, TEST_SKIP_INTRO): the launch to its end, the boys' chat down (it still goes into The
+  // Boys' thread), the How-to cards closed: the town, the night on
+  skipIntro: () => { if (!T.TEST_SKIP_INTRO || !S.g.night) return; skipLaunch(); stopLaunchSound(); chatDown(); S.g.howto = false; S.g.voice = null; S.g.howtoPage = 0; S.g.howtoAll = false; sfx.click(); },
   dbgDay: a => { S.g.day = Number(a); startNight(); S.g.voice = null; S.g.howto = false; },   // the week (#56): play this night (0 = Monday) from 20:00, straight in (no chat, no cards: #173)
   dbgRogue: () => { if (!S.g.heroes.some(h => h.id === 'rogue')) { S.g.day = Math.max(1, S.g.day); ensureParty(); S.g.heroes.forEach(h => { h.hp = maxHp(h); }); } },   // #52, 1.7
   dbgHook: () => hookLine(),
@@ -298,7 +302,7 @@ const actions: Record<string, (arg: string) => void> = {
 };
 // The night waits for Let's go and the How-to cards after it (#173, ui/hold.ts): every action but those (and the debug
 // ones) is refused until then, from wherever it came (the game, the desk, her panel, the phone), and points at Let's go.
-const HELD_OK = new Set(['voiceOk', 'howtoNext', 'howtoClose']);
+const HELD_OK = new Set(['voiceOk', 'howtoNext', 'howtoClose', 'skipIntro']);
 for (const k of Object.keys(actions)) {
   if (HELD_OK.has(k) || k.startsWith('dbg')) continue;
   const f = actions[k];
@@ -921,7 +925,7 @@ function howtoGame() {
     tiles: {
       runs: ['Runs', 'Go down through the Dungeon Portal. The party walks and fights on its own, floor after floor. At each floor\'s end you pick the next floor on the map.'],
       skills: ['Skills', 'Each hero\'s skills sit under the fight. Press a lit one\'s key to cast it: 1, Z, Q or A. Grey ones are locked, or have nothing to hit.'],
-      loot: ['Loot', 'Drops land where enemies fall; the front hero picks them up. A green arrow marks an upgrade: right-click it to equip. Weapons, helms and armor fit one class.'],
+      loot: ['Loot', 'Drops land where enemies fall: click one, or press Space, to take it. A green arrow marks an upgrade: right-click it to equip. Weapons, helms and armor fit one class.'],
       bank: ['Bank it', 'A run\'s loot is safe once the town portal (top left, between fights) takes you to the city. If the whole party falls, the run\'s loot and gold are lost.'],
     },
     foot: `In the city, sell loot to the Merchant for gold or melt it at the Salvage Forge for Souls, then spend them on buildings and skills. Each trip costs ${T.COST_TRAVEL_MIN} minutes of the night.`,
@@ -1290,9 +1294,11 @@ phCanvas.addEventListener('pointerup', phUp); phCanvas.addEventListener('pointer
 phCanvas.addEventListener('wheel', ev => { if (!inThread(...phXY(ev))) return; ev.preventDefault(); phScroll.wheel(ev.deltaY < 0 ? 1 : -1); phLast = 0; }, { passive: false });   // a message at a time
 
 // ---------- Render ----------
+const skipIntroBtn = el('skipIntro');
 function render() {
   const g = S.g;
   const n = g.night;
+  skipIntroBtn.style.display = T.TEST_SKIP_INTRO && g.screen === 'night' && !!n && nightHeld() ? 'block' : 'none';   // testing only (#191)
   // the webcam and her panel (V4, #69): 15 fps, a webcam's own rate (reading the webcam back and dithering it costs a
   // few ms), on the frames the battle area and the panel skip; a click or a hover on the panel shows at once
   const tNow = performance.now(), covered = PK.ready() && caughtT(tNow) >= 0;   // her caught screen covers the whole frame (V7): nothing under it draws

@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.125.0 (2026-11-29)
+
+Paweł: a small Skip intro button for testers, straight into the town (#191).
+
+- **Skip intro** (testing only, `TEST_SKIP_INTRO`, false for release): a small dashed button in the game chat while the
+  launch, the boys' chat and the How-to cards hold the night, every night. A click ends the launch and its sound, puts
+  the boys' chat down (kept in The Boys' thread) and closes the How-to cards: the town, the night running. The coach
+  marks still come as their moments do. `test/skipintro.py` (new).
+- The How-to cards' Loot tile says to click a drop or press Space (it still said the front hero picks them up).
+
 ## 0.124.0 (2026-11-29)
 
 Paweł on 0.123.0: let the party stay after a fight so the loot can be collected (shorter with none on the floor); a
