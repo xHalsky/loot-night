@@ -200,6 +200,8 @@ function lootFlights(list, ox, t) {
 // ---- every action shows (docs/design/dungeon.md): slashes, claws, bolts, fire, frost, heals, rings. k: 0..1 of its life
 function liveVfx(v, t, lights) {
   const { kind, x, y, x2, y2 } = v, k = clamp(v.k), f = 1 - k;
+  const own = { fire: fireFx, frost: frostFx, bash: bashFx, backstab: backstabFx, heal: healFx, taunt: tauntFx, laststand: (v2, t2, l2) => tauntFx(v2, t2, l2, true), smoke: smokeFx, ward: wardFx }[kind];   // the skills' own (#193, skillfx.js)
+  if (own) { own(v, t, lights); return; }
   const arc = (r, a0, a1, val, mat) => { for (let a = a0; a <= a1; a += 0.12) put(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r * 0.8), val, mat, 1); };
   if (kind === 'chain') { if (k < 0.95) chain(x2, 178, x, 178); return; }   // the Hook: the chain stays on the hooked hero while he is dragged
   if (kind === 'smoke') {   // Smoke Bomb: a grey cloud over the enemy lanes, thinning at the end
@@ -281,11 +283,7 @@ function castFx(c, lights) {
     const q = (k - a0) / 0.6; if (q <= 0 || q >= 1) continue;
     put(Math.round(X - 12 + h2 * 24 + Math.sin(q * 6 + i) * 2), Math.round(Y - 4 - q * (30 + 30 * h1)), 1 - q * 0.6, mat, 1);
   }
-  if (c.ult && k < 0.7) {   // an ultimate: a pillar of light on him
-    const q = k / 0.7, w = 7 * (1 - q) + 2;
-    for (let yy = 30; yy < Y; yy++) for (let dx = -w; dx <= w; dx++) { const px = X + dx, a = (1 - Math.abs(dx) / (w + 1)) * (1 - q); if (a * 1.2 > BAYER8[((yy & 7) << 3) | (px & 7)]) put(px, yy, 0.9, M_LOOT, 1); }
-    lights.push({ beam: true, x: X, y: 30, x1: X, y1: Y, w: 10 + 6 * (1 - q), i: 0.8 * (1 - q), air: 0.05, c: WARM, r: 1 });
-  }
+  if (c.ult) ultFx(c, lights);   // an ultimate's own (#193, skillfx.js)
   lights.push({ x: X, y: Y - 10, r: c.ult ? 120 : 60, i: (c.ult ? 1.6 : 1.0) * (1 - k) ** 2, c: lc });
 }
 
@@ -297,7 +295,7 @@ function spottedMark(cx, by, k) { sprite(Math.round(cx) - 3, by - SPOTTED.length
 const LIVE_HERO = { knight: 0, rogue: 1, mage: 2, priest: 3 };
 const LIVE_IDX = { crimson: 'crimson', gold: 'gold', moon: 'moon', moss: 'g6', heal: 'g6', bone: 'u6', pale: 'pale', arcane: 'arcane', stone: 's6', dusk: 'd5' };
 function liveBattleArea(ctx, vm, t) {
-  LIVE_HITS = [];
+  LIVE_HITS = []; LIVE_VM = vm;
   setRes(BA_W, GS_H, BAR_Y); CX = 167;
   const F = buf('live', BA_W, GS_H); clearFrame(F); bind(F);
   // the party in marching order, from the front (right)
@@ -350,6 +348,7 @@ function liveBattleArea(ctx, vm, t) {
       vm.party.forEach((m, n) => { if (m.fade > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.V[i] *= 1 - m.fade; F.G[i] *= 1 - 0.6 * m.fade; } });   // stepping into the door's dark (#178)
       vm.party.forEach((m, n) => {   // #192: hit, he flashes crimson; casting, he flares
         if (m.hurt > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1 && !F.E[i]) { if (m.hurt > 0.75) { F.M[i] = M_DANGER; F.V[i] = Math.max(F.V[i], 0.75); } else F.V[i] = Math.min(1, F.V[i] + 0.3 * m.hurt); }
+        if (m.heal > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { if (m.heal > 0.55) { F.M[i] = M_MOSS; F.V[i] = Math.max(F.V[i], 0.92); F.G[i] = Math.min(1, F.G[i] + 0.6); } else F.V[i] = Math.min(1, F.V[i] + 0.4 * m.heal); }   // healed: a flash of green-white (#193)
         if (m.cast > 0) { for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.V[i] = Math.min(1, F.V[i] + 0.45 * m.cast); F.G[i] = Math.min(1, F.G[i] + 0.5 * m.cast); } lights.push({ x: m.x, y: CHAR_Y - 24, r: 46, i: 1.1 * m.cast, c: JUICE_LC[m.castIdx] || WARM }); }
       });
       if (battle) lights.push({ beam: true, x: 232, y: 0, x1: 206, y1: 204, w: 66, i: 0.5, air: 0.04, c: COLD, r: 1 });
@@ -381,12 +380,7 @@ function liveBattleArea(ctx, vm, t) {
     if (e.wind) windup(e.x - 2, ty - 2, e.wind.label, e.wind.f);
   });
   for (const f of vm.floaters) floater(f.text, Math.round(f.x), Math.round(f.y), P[LIVE_IDX[f.idx] || 'moon'], f.big);
-  if (vm.juice) for (const c of vm.juice.casts) {   // #192: the skill's name over the caster, punched in, rising, gone
-    if (!c.label || c.k > 0.8) continue;
-    const q = c.k / 0.8, y = Math.round(100 - 6 * q - (c.age < 0.05 ? 0 : 2)), col = P[c.idx] ?? P.moon;
-    if (q > 0.6 && Math.floor(c.age * 30) % 2) continue;   // flickering out
-    text(c.label, clamp(Math.round(c.x), 30, W - 30), y, 'silkb', c.age < 0.06 ? P.moon : col, { align: 'c', outline: P.void });
-  }
+  if (vm.juice) for (const c of vm.juice.casts) castCallout(c);   // the skill's name over the caster (#192), a buff's or a heal's icon over it (#193)
   for (const f of vm.flies) text(f.text, Math.round(f.x), Math.round(f.y), 'tiny', P[LIVE_IDX[f.idx] || 'moon'], { align: 'c', outline: P.void });
   // the corner, the portal, the buffs
   cornerOverlay(vm.corner, t);

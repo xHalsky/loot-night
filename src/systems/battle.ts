@@ -230,7 +230,7 @@ function castAbility(h: Hero, slot: number) {
     if (e) {
       const sure = (legendOn('widow') && e.marks?.chill! > 0) || (rule('rogue', 'ambush') && e.marks?.stagger! > 0);   // Widow's Kiss on Chilled; Ambush on Staggered
       const m = cashIn(e, 'stagger', `BACKSTAB x${T.MARK_STAGGER_BACKSTAB}`) ? T.MARK_STAGGER_BACKSTAB : 1;
-      hitAs = 'backstab'; hitEnemy(e, st.atk * A.power! * mult * m, sure ? 1000 : st.crit, 'slash', me); hitAs = null;
+      hitAs = 'backstab'; hitEnemy(e, st.atk * A.power! * mult * m, sure ? 1000 : st.crit, 'backstab', me); hitAs = null;   // its own effect (#193)
     }
     return;
   }
@@ -254,7 +254,7 @@ function castAbility(h: Hero, slot: number) {
     if (e) {
       hitEnemy(e, st.atk * A.power! * mult, st.crit, 'frost', me); if (e.hp > 0) mark(e, 'chill', chillSec());
       const second = legendOn('frostbinder') ? n.enemies.find(x => x !== e && x.hp > 0 && !(x.marks?.chill! > 0)) : undefined;   // Frostbinder
-      if (second) { mark(second, 'chill', chillSec()); vfx('frost', enemyCenter(second), me, 0.35); }
+      if (second) { mark(second, 'chill', chillSec()); vfx('frost', enemyCenter(second), me, T.VFX_SEC.frost); }
     }
     return;
   }
@@ -273,7 +273,7 @@ function castUlt(h: Hero, st: ReturnType<typeof heroStats>, mult: number, me: { 
   attacker = h;
   h.ult = 0;
   if (h.id === 'knight') {
-    n.lastStand = T.LAST_STAND_SEC; vfx('taunt', me, undefined, 0.9); sfx.skill('laststand');
+    n.lastStand = T.LAST_STAND_SEC; vfx('laststand', me, undefined, 0.9); sfx.skill('laststand');
     toast(`${heroLabel(h.id)}: LAST STAND! Nobody falls for ${T.LAST_STAND_SEC} s.`, '#f2b84b');
     return;
   }
@@ -294,7 +294,7 @@ function castUlt(h: Hero, st: ReturnType<typeof heroStats>, mult: number, me: { 
   }
   if (h.id === 'healer') {
     sfx.skill('miracle'); toast(`${heroLabel(h.id)}: MIRACLE!`, '#f2b84b');
-    S.g.heroes.forEach(x => { if (x.downed) reviveHero(x, 1); x.hp = maxHp(x); vfx('heal', heroCenter(S.g.heroes.indexOf(x)), undefined, 1); });
+    S.g.heroes.forEach(x => { if (x.downed) reviveHero(x, 1); x.hp = maxHp(x); vfx('heal', heroCenter(S.g.heroes.indexOf(x)), undefined, T.VFX_SEC.heal); juice('heal', heroCenter(S.g.heroes.indexOf(x)), 0, { hero: S.g.heroes.indexOf(x) }); });
     if (legendOn('vigil')) { n.ward = Math.max(n.ward, T.LEGEND_VIGIL_WARD_SEC); vfx('ward', heroCenter(1), undefined, 0.8); }   // Vigil Censer
   }
 }
@@ -341,7 +341,7 @@ function heroDamageMult(h?: Hero): number {
 
 function hitEnemy(e: Enemy, raw: number, crit: number, kind: VfxKind = 'slash', from?: { x: number; y: number }, skill = true): number {
   const n = N();
-  vfx(kind, enemyCenter(e), from, kind === 'bolt' ? 0.35 : kind === 'fire' ? 0.6 : 0.35);
+  vfx(kind, enemyCenter(e), from, T.VFX_SEC[kind] ?? 0.35);   // #193: each effect as long as it needs
   if (n.tired >= T.TIRED_SLUGGISH && chance(T.ECHO_DROWSY_MISS)) {   // Drowsy: your eyes close mid-swing
     const c = enemyCenter(e); floatText(c.x + rand(-6, 6), enemyNumY(e), 'zzz', '#a999bd'); sfx.whiff(false);
     return 0;
@@ -371,7 +371,8 @@ function hitEnemy(e: Enemy, raw: number, crit: number, kind: VfxKind = 'slash', 
 
 function healHero(h: Hero, amount: number) {
   if (h.downed) return;
-  vfx('heal', heroCenter(S.g.heroes.indexOf(h)), undefined, 0.8);
+  vfx('heal', heroCenter(S.g.heroes.indexOf(h)), undefined, T.VFX_SEC.heal);
+  juice('heal', heroCenter(S.g.heroes.indexOf(h)), 0, { hero: S.g.heroes.indexOf(h) });   // #193: the healed one flashes
   const mx = maxHp(h);
   const before = h.hp;
   amount *= blessPow('potion', T.BLESS_POTION_HEAL) * (1 + heroFx(h, 'healIn'));   // the Potions run blessing; Hardened (tree)

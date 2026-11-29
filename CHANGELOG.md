@@ -3,6 +3,43 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.127.0 (2026-11-29)
+
+Paweł: remake the skill effects with more detail (fire a bigger fire with particles, not an orange circle; the healed
+hero flashing for a split second, more magic particles); buffs and heals should show the skill's icon, a bit bigger and
+more detailed than on the bar, rising and fading over the skill's name, to show who did what (#193).
+
+- **The skills' effects, remade** (`src/render/page/skillfx.js`, new): each layered (a flash, a body, particles, what
+  lingers, its light) and seeded per effect.
+  - **Fire** (Hellfire and Cataclysm's blows): a lance, a fireball bursting, then a second of fire on each enemy:
+    nine swaying tongues of flame (pale heart, gold, copper, wine tips), wisps tearing off, embers, smoke over its
+    head, coals under it.
+  - **Frost:** ice spikes bursting up round its feet and shattering into falling shards; snowflakes, a cold mist.
+  - **Bash:** a star of rays that reads over the enemy's white flash, a ring of dust over the floor, cracks, chips,
+    stun stars.
+  - **Backstab:** a shadow's streak to its back, a crimson X, blood. **Taunt:** three thick crimson rings, a ring on
+    every enemy. **Last Stand** gets its own: the rally in gold, a blaze and gold fire at every hero.
+  - **Smoke Bomb:** glass, a solid cloud thrown out, then thin puffs over the lanes.
+  - **Mend and every heal:** the healed hero flashes white (new: `juice('heal')`, Miracle's heals too), a rune ring,
+    a shaft of light behind him, green and gold motes spiralling up, crosses, twinkles.
+  - **Ward:** a gold dome over the party with a lattice and rising runes.
+  - **Ultimates:** Heist a fountain of coins bouncing on the floor; Cataclysm the sky flashing and comets on every
+    enemy; Miracle shafts from above behind each hero and feathers.
+- **Crisp colours:** the effects sit on the palette's exact steps and skip the vignette. Before, colours between steps
+  (and "orange" taken from the umber ramp, which tops out in beige) dithered into mush. Shafts of light pass behind the
+  heroes instead of covering them.
+- **Who did what:** Taunt, Last Stand, Smoke Bomb, Heist, Mend, Ward and Miracle show their bar icon over the caster,
+  over the name: the bar's own picture at 2x, redrawn with Scale2x and shaded (lit top-left edges, shaded bottom-right),
+  outlined, a glow in his colour behind; it pops in, rises with the name and fades out.
+- **Durations:** each skill's effect its own length (`VFX_SEC`: Fire 1.0 s, Frost 0.95, Bash 0.75, Backstab 0.55,
+  heals 1.0); the cast's name and icon live 1.1 s (`JUICE_SEC.cast`; the slot's press and the hero's flare keep
+  their old timing). Frost's second target gets the full effect.
+- **Unchanged rules:** drawn only, no new RNG calls: the seeded sims (good, idle) are identical. A busy moment draws in
+  about 23 ms a frame in headless Chrome (20 before).
+- **Tests:** `test/juice.py` runs the game at a tenth of its speed so each frame lands at the cast's real age (it used
+  to drift by the screenshots' own time) and covers Heist and Miracle; `test/skillfxvideo.py` (new) records the
+  battle area scaled up, every skill at full and quarter speed, with sound.
+
 ## 0.126.0 (2026-11-29)
 
 Paweł: the AOJ gameplay lacks the tactile feel (a skill clicked feels like nothing happens; the effects too subtle, no

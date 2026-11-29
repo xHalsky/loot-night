@@ -477,18 +477,46 @@ the front lane (x 186, 226, 266), a boss behind them on the party's lane. Every 
 Age of Judgment figure (the roster's look above, the curios' look), the loot goblin too. Over the scene: HP bars, mark tags, the cast's name with its bar, floating numbers, loot lying in its rarity
 light with the beam (taken by hand, flying to the bag, #189); the corner (where, Flow in yellow), the town portal plate, the buffs, the
 skill bar (portrait, HP tube, two skill wells and the ultimate's gilded well; cooldown sweeps, the answer pulse, the
-combo glow, "L3" on a skill still locked). Every action shows: slashes, claws, bolts, fire, frost, heal sparkles,
-Ward's and Taunt's rings, sized to read on the field (#192: a wider, thicker swing; Bash's shockwave; Smite's shaft of
-light; Fire a burst with flames licking up; Frost ice shards; Mend a column of light and rising crosses; Taunt a wide
-crimson shockwave; Ward the barrier rising). **The hit feel** (#192; the rules log each moment in `n.juice`, seeded
+combo glow, "L3" on a skill still locked). Every action shows: slashes, claws, bolts, Smite's shaft of light, sized to
+read on the field (#192). **The skills' own effects** (#193, `render/page/skillfx.js`): each is layered (a flash, a
+body, particles, what lingers, its light), seeded per effect and drawn on the palette's exact steps so it stays crisp
+(fire gold and copper, not dithered between steps):
+- **Fire** (Hellfire, and every blow of Cataclysm): a lance from Hudzor's hand, a fireball bursting on each enemy, then
+  a fire on it for a second: nine tongues of flame (a pale heart, gold, copper, wine at the tips) swaying and
+  flickering up its body, wisps tearing off the tips, embers rising, smoke rolling off over its head, coals glowing
+  under it. The heart cools first as it dies down.
+- **Frost:** a cold bolt and flash, nine ice spikes bursting up round its feet (a lit edge, a pale face, a shaded side)
+  and holding it, then shattering into shards that fly and fall; snowflakes drift, a cold mist on the floor.
+- **Bash:** a star of gold and copper rays that reads over the struck enemy's white flash, a ring of dust rolling over
+  the floor, cracks running out, chips of stone thrown, dust, stun stars circling its head.
+- **Backstab:** a shadow streaking from Hixx round to its back, two cuts crossing in a crimson X round a white edge,
+  blood thrown and dripping to the floor.
+- **Taunt:** three thick crimson rings rolling out from Dutch, streaks from his helm, a ring on every enemy as it turns
+  on him. **Last Stand** the same rally in gold.
+- **Smoke Bomb:** the vial bursting (a lilac flash, glass), a cloud thrown out solid, then puffs drifting over the
+  enemy lanes for its duration, thin enough to see the enemies through.
+- **Mend and every heal:** the healed hero flashes white for a split second (`juice('heal')`, 0.3 s), a rune ring lights
+  under him with gold marks turning, a shaft of light comes down behind him, green and gold motes spiral up, crosses
+  rise, twinkles wink round him.
+- **Ward:** a gold dome over the whole party, its ring on the floor, a lattice shimmering up, runes lifting off.
+- **The ultimates** add their own at the cast: Last Stand a gold blaze and gold fire at every hero's feet; Heist a
+  fountain of spinning coins bouncing on the floor; Cataclysm the sky flashing and comets falling on every enemy;
+  Miracle a shaft of light from above behind each hero (each flashes as healed), feathers drifting down.
+
+**Who did what** (#193): a buff or a heal (Taunt, Last Stand, Smoke Bomb, Heist, Mend, Ward, Miracle) also shows its
+skill-bar icon over the caster, over the skill's name, rising with it and fading out (dithered). It is the bar's own
+picture at twice the size, redrawn rather than blown up: Scale2x rounds its diagonals, then every edge facing the light
+(top left) is lit a step and every edge facing away shaded a step, with an outline and a glow in his colour behind it.
+Damage skills keep the name alone: their effect lands on the enemy, so who did it already shows. **The hit feel** (#192; the rules log each moment in `n.juice`, seeded
 by a count, never the game's RNG, so the sims don't move; drawn by `impactFx`, `castFx` in `render/page/live.js`):
 a blow lands with the struck enemy white for an instant, then lit, knocked back 4 px (a boss 2), a flash where it
 landed, rays bursting out and chips and sparks thrown and falling, in its material (steel, fire, frost, the arcane,
 the light); a hero hit flashes crimson and is knocked back; a crit and a cast shake the screen (`SHAKE_PX`) and hold
 the picture still for an instant (`HITSTOP_SEC`: the battle area's clock stops). **A skill pressed answers at
 once:** the slot flashes white, pops and throws a ring, the hero flares in his class colour with a ring opening on
-the floor and sparks rising, and the skill's name punches in over him ("BASH!") and rises; an ultimate puts a pillar
-of light on him. Autocasts show the same, without the press's sound. `python3 test/juice.py` shoots every skill. **Melee hits swing the weapon** (#97, `SWING_SEC`): the Knight's Slash and Bash take
+the floor and sparks rising, and the skill's name punches in over him ("BASH!") and rises; an ultimate adds its own
+effect (above). Autocasts show the same, without the press's sound. `python3 test/juice.py` shoots every skill (at a
+tenth of the speed, each frame at the cast's own age); `python3 test/skillfxvideo.py` records them for review. **Melee hits swing the weapon** (#97, `SWING_SEC`): the Knight's Slash and Bash take
 the sword off his shoulder, up behind the helm, over the top and down at the enemy, drawn over his shield; Hixx's
 Stab and Backstab use both daggers (0.87.1, Paweł): the near hand cocks low and cuts up and forward, and a beat later
 the far hand comes over the top from behind his hood and cuts down and forward, so the two cuts cross in an X. Each
@@ -517,6 +545,21 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
 ([city.md](city.md)).
 
 ## Decisions
+
+- **The skills' effects, remade; an icon for who did what** (0.127.0, #193; Paweł, 2026-11-29: "fire should be a bigger
+  fire effect with particles, not just an orange circle; the heal should make the healed character flash for a split
+  second and there should be more magic particles", and buffs and heals should show "the image of the skill icon, a
+  bit bigger and more detailed than in the skill bar, going up and fading away, over the skill name"). Each effect is
+  now layered and seeded (above). Two findings on the way: effect colours set between a ramp's steps (and the umber
+  ramp, which tops out in beige, used for "orange") dithered into mush, so the effects now sit on exact palette
+  steps; and a column of light drawn over a hero hid him, so shafts pass behind the heroes and the hero flashes.
+  The icon is the bar's own (it has to read as the same skill), scaled twice with Scale2x and shaded rather than a new
+  drawing: a first pass drew new medallion icons, which looked like other skills. Rejected: a 1.5x icon (pixel art
+  does not scale by halves); icons for the damage skills too (the hit already says who); a tile behind the icon like
+  the bar's (too heavy over the caster's head; a glow in his colour instead); covering the enemies in solid smoke for
+  Smoke Bomb's whole duration (it would hide the fight: the burst is solid, the lingering puffs thin). The effects
+  are drawn only, the rules' RNG untouched (the seeded sims are identical); headless Chrome draws a busy moment in
+  about 23 ms a frame (20 before).
 
 - **Taking a path: down the stair in the dark, the next floor fading in** (0.119.0, #181; Paweł, 2026-11-29). The
   sound went three rounds: 0.118.0 (#179: eight quick steps, a door, a harp: "too simple, lacks fidelity, the steps'

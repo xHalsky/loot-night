@@ -1,6 +1,6 @@
 # The hit feel (#192): a fight with every skill pressed, frames right after each press (the slot's flash, the caster's
 # flare and his skill's name, the blow's white flash, knock, rays and chips), and a crit and an enemy's blow.
-# Run after `npm run build`; writes test/shots/juice_<skill>.png (frames left to right: 30, 90, 200, 400 ms).
+# Run after `npm run build`; writes test/shots/juice_<skill>.png (frames left to right: 40, 150, 320, 650 ms).
 import asyncio, os
 from playwright.async_api import async_playwright
 from PIL import Image
@@ -34,17 +34,24 @@ async def main():
         async def burst(name, key):
             await ev("S.g.heroes.forEach(h => { h.cd = [0,0,0,0]; h.ult = 1; }); 0")
             await pg.wait_for_timeout(250)
-            if key: await pg.keyboard.press(key)
             ims = []
+            if key:   # #193: the game at a tenth of its speed, each frame at the cast's own age (a screenshot takes a while)
+                await ev("g.timeScale = 0.1; 0"); await pg.keyboard.press(key)
             t0 = await pg.evaluate("performance.now()")
-            for at in (30, 90, 200, 400):
-                now = await pg.evaluate("performance.now()"); await pg.wait_for_timeout(max(0, at - (now - t0)))
-                await pg.screenshot(path='/tmp/j.png', clip=clip); ims.append(Image.open('/tmp/j.png').convert('RGB').resize((334, 232)))
+            for i, at in enumerate((40, 150, 320, 650)):
+                if key:
+                    for _ in range(400):
+                        if await ev(f"(n.juice.filter(j => j.kind === 'cast' || j.kind === 'ult').at(-1)?.t ?? 9) >= {at / 1000}"): break
+                        await pg.wait_for_timeout(15)
+                else:
+                    now = await pg.evaluate("performance.now()"); await pg.wait_for_timeout(max(0, at - (now - t0)))
+                await pg.screenshot(path=f'/tmp/juice_raw_{name}_{i}.png', clip=clip); ims.append(Image.open(f'/tmp/juice_raw_{name}_{i}.png').convert('RGB').resize((334, 232), Image.NEAREST))
+            await ev("g.timeScale = 1; 0")
             o = Image.new('RGB', (334 * 4 + 12, 232), (10, 8, 14))
             for i, im in enumerate(ims): o.paste(im, (i * 338, 0))
             o.save(f'test/shots/juice_{name}.png')
         KEYS = {'knight': '123', 'rogue': 'zxc', 'mage': 'qwe', 'healer': 'asd'}
-        for name, hid, slot in (('taunt', 'knight', 1), ('bash', 'knight', 2), ('backstab', 'rogue', 1), ('smoke', 'rogue', 2), ('fire', 'mage', 1), ('frost', 'mage', 2), ('mend', 'healer', 1), ('ward', 'healer', 2), ('cataclysm', 'mage', 3), ('laststand', 'knight', 3)):
+        for name, hid, slot in (('taunt', 'knight', 1), ('bash', 'knight', 2), ('backstab', 'rogue', 1), ('smoke', 'rogue', 2), ('fire', 'mage', 1), ('frost', 'mage', 2), ('mend', 'healer', 1), ('ward', 'healer', 2), ('cataclysm', 'mage', 3), ('laststand', 'knight', 3), ('heist', 'rogue', 3), ('miracle', 'healer', 3)):
             before = await ev("n.juice.filter(j => j.kind === 'cast' || j.kind === 'ult').length")
             await burst(name, KEYS[hid][slot - 1])
             st = await ev(f"[g.heroes.find(h => h.id === '{hid}').cd.map(x => +x.toFixed(1)), n.phase, n.action, n.toasts.slice(-2).map(t => t.text)]")

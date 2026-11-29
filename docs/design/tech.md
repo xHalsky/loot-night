@@ -78,8 +78,11 @@ and "Redesign frame": the mockup's frame (Dungeon, Battle, Map, Town, Q4) drawn 
   calls (survived under 25%) and fight length.
 - `python3 test/boss.py`: screenshot of the boss cast bar.
 - `python3 test/skipintro.py`: the testers' Skip intro (#191) on the first Monday and a later night.
-- `python3 test/juice.py`: the hit feel (#192), frames after every skill pressed; `python3 test/juicevideo.py`: a
-  review video with the game's sound (a fight, every skill clicked, the ultimates, the realm's clicks).
+- `python3 test/juice.py`: the hit feel (#192) and the skills' effects (#193), frames at 40, 150, 320 and 650 ms after
+  every skill pressed (the game at a tenth of its speed so each frame lands at the cast's own age); `python3
+  test/juicevideo.py`: a review video with the game's sound (a fight, every skill clicked, the ultimates, the realm's
+  clicks); `python3 test/skillfxvideo.py`: the battle area cropped and scaled up, every skill and ultimate at full
+  speed, then at a quarter speed.
 - Loot by hand (#189): the bots take each drop after a 0.6 to 1.5 s reaction while they watch (`BOT_PICK_SEC`, their
   own RNG so the game's stream stays the game's), nothing while away; at a full bag a rare+ worth more than the bag's
   cheapest unlocked item takes its place. `NOPICK=1` never takes anything, `NOSKILL=1` never presses a skill,

@@ -410,7 +410,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   }).filter(c => c.x > -80 && c.x < 420);
   // floating numbers and effects: the systems place them on the grid (core/arena.ts)
   const floaters = n.fx.map(f => ({ text: f.text, x: f.x, y: f.y, idx: colorIdx(f.color), big: f.text.endsWith('!') }));
-  const vfx = n.vfx.map(v => ({ kind: v.kind, x: v.kind === 'chain' ? heroX(0) + 6 : v.x, y: v.kind === 'ward' ? 196 : v.y, x2: v.x2, y2: v.y2, k: v.t / v.dur }));   // the Hook's chain follows the hooked hero
+  const vfx = n.vfx.map(v => ({ kind: v.kind, x: v.kind === 'chain' ? heroX(0) + 6 : v.x, y: v.kind === 'ward' ? 196 : v.y, x2: v.x2, y2: v.y2, k: v.t / v.dur, age: v.t, dur: v.dur, sd: Math.floor(v.seed * 100000), fy: ENEMY_SLOTS.find(sl => sl.x === v.x)?.y ?? FLOOR_Y }));   // #193: its age, seed and floor for the skills' own   // the Hook's chain follows the hooked hero
   const loot = n.floorLoot.map(l => ({ id: l.entry.id, x: l.x, y: FLOOR_Y, r: rarOf(l.entry), name: entryName(l.entry), idx: RARITY_IDX[rarOf(l.entry)] ?? 'stone',
     hold: l.hold ? { k: l.hold.left / l.hold.max, left: l.hold.left, brk: T.LOOT_HOLD_BREAK_SEC } : null }));   // #189: take it by hand
   const gone = n.lootGone.map(g => ({ x: g.x, y: FLOOR_Y, r: g.r, kind: g.kind, k: g.t / (g.kind === 'gutter' ? T.LOOT_GUTTER_SEC : T.LOOT_SINK_SEC) }));
@@ -435,9 +435,10 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   const door = n.door ? { x: Math.round(n.door.x), open: n.phase === 'exit' ? Math.min(1, n.phaseT / T.DOOR_OPEN_SEC) : 0,
     k: n.door.x0 > T.DOOR_X ? (n.door.x0 - n.door.x) / (n.door.x0 - T.DOOR_X) : 1, still: n.door.x - T.DOOR_X } : null;
   const juice = juiceView();
-  juice.casts.forEach(c => { const m = party[c.hero] as Record<string, unknown> | undefined; if (m && c.k < 0.35) { m.cast = 1 - c.k / 0.35; m.castIdx = c.idx; } });   // his flare
+  juice.casts.forEach(c => { const m = party[c.hero] as Record<string, unknown> | undefined; if (m && c.age < 0.26) { m.cast = 1 - c.age / 0.26; m.castIdx = c.idx; } });   // his flare
+  juice.heals.forEach(c => { const m = party[c.hero] as Record<string, unknown> | undefined; if (m) m.heal = Math.max(Number(m.heal ?? 0), 1 - c.k); });   // healed: he flashes (#193)
   juice.hurts.forEach(c => { const m = party[c.hero] as Record<string, unknown> | undefined; if (m && c.k < 0.4) { m.hurt = 1 - c.k / 0.4; m.x = (m.x as number) - Math.round(3 * (1 - c.k / 0.4)); } });   // red, knocked back
-  (bar as Record<string, unknown>).press = juice.casts.filter(c => c.slot != null && c.k < 0.45).map(c => ({ hero: c.hero, slot: c.slot, k: c.k / 0.45, ult: c.ult }));
+  (bar as Record<string, unknown>).press = juice.casts.filter(c => c.slot != null && c.age < 0.34).map(c => ({ hero: c.hero, slot: c.slot, k: c.age / 0.34, ult: c.ult }));
   return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, door, gone, lootFlights: lootFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null };
 }
@@ -450,15 +451,16 @@ function juiceView() {
   const impacts = all.filter(j => j.kind === 'hit' || j.kind === 'crit' || j.kind === 'hurt').map(j => ({ kind: j.kind, fx: j.fx ?? 'slash', x: j.x, y: j.y, k: j.t / j.dur, age: j.t, power: j.power, seed: j.seed }));
   const casts = all.filter(j => j.kind === 'cast' || j.kind === 'ult').map(j => {
     const h = S.g.heroes[j.hero ?? 0];
-    return { hero: j.hero ?? 0, slot: j.slot, ult: j.kind === 'ult', x: heroX(j.hero ?? 0), k: j.t / j.dur, age: j.t, label: j.label ?? '', idx: HERO_IDX[h?.id ?? 'knight'] ?? 'moon', power: j.power, seed: j.seed };
+    return { hero: j.hero ?? 0, id: h?.id ?? 'knight', slot: j.slot, ult: j.kind === 'ult', x: heroX(j.hero ?? 0), k: j.t / j.dur, age: j.t, label: j.label ?? '', idx: HERO_IDX[h?.id ?? 'knight'] ?? 'moon', power: j.power, seed: j.seed };
   });
   const hurts = all.filter(j => j.kind === 'hurt').map(j => ({ hero: j.hero ?? 0, k: j.t / j.dur }));
+  const heals = all.filter(j => j.kind === 'heal').map(j => ({ hero: j.hero ?? 0, k: j.t / j.dur }));   // #193: the healed flash
   let shake = 0, stop = 0;
   for (const j of all) {
     const a = T.SHAKE_PX[j.kind] ?? 0; if (a && j.t < T.SHAKE_SEC) shake = Math.max(shake, a * (1 - j.t / T.SHAKE_SEC));
     const s = T.HITSTOP_SEC[j.kind] ?? 0; if (s && j.t < s) stop = Math.max(stop, s - j.t);
   }
-  return { impacts, casts, hurts, shake, stop };
+  return { impacts, casts, hurts, heals, shake, stop };
 }
 /** The card over a hovered hero (grid doc §5d): his position, what is wrong, what his aura gives and to whom. */
 function heroCard(i: number) {

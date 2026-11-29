@@ -476,7 +476,8 @@ export const T = {
   MUSIC_DUCK_SEC: 0.35,           // ...and comes back over this
   // the hit feel (#192), drawn only (render/liveRpg.ts): how long each moment shows, the screen's shake (grid px) and the
   // hit-stop (the picture holds still for an instant) by kind
-  JUICE_SEC: { hit: 0.32, crit: 0.45, hurt: 0.32, cast: 0.75, ult: 1.1 } as Record<string, number>,
+  JUICE_SEC: { hit: 0.32, crit: 0.45, hurt: 0.32, cast: 1.1, ult: 1.6, heal: 0.3 } as Record<string, number>,   // cast: its name and (buffs, heals) its icon rising (#193)
+  VFX_SEC: { slash: 0.35, bolt: 0.35, smite: 0.45, bash: 0.75, backstab: 0.55, fire: 1.0, frost: 0.95, heal: 1.0 } as Record<string, number>,   // a skill's effect, drawn only (#193)
   SHAKE_PX: { hit: 0, crit: 1.5, hurt: 0.7, cast: 2, ult: 4 } as Record<string, number>,
   SHAKE_SEC: 0.22,
   HITSTOP_SEC: { hit: 0, crit: 0.06, hurt: 0, cast: 0.05, ult: 0.11 } as Record<string, number>,
