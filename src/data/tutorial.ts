@@ -80,7 +80,7 @@ export const TUT: Record<string, TutDef> = {
   cans: { form: 'lesson', rev: 1, group: 'hiding', title: 'Hide cans', body: 'A snack run finds them. Press G.', target: 'drink', side: 'above', urgent: true, excel: true },
   home: { form: 'pointer', rev: 1, group: 'phone', title: 'Home app', body: 'Gadgets that keep her busy. Pick up your phone: Home.', target: 'phone', side: 'right', excel: true },
   battery: { form: 'pointer', rev: 1, group: 'phone', title: 'Battery', body: 'Gadgets and calls drain it. Charge it on the home screen.', target: 'phone', side: 'right', excel: true },
-  call: { form: 'lesson', rev: 1, group: 'phone', title: 'The boys', body: 'Pick a quiet reply. A loud one, she hears.', target: 'phoneHand', side: 'right', game: true, excel: true },
+  call: { form: 'lesson', rev: 1, group: 'phone', title: 'The boys', body: 'Say no, nicely. A rude reply and they get louder.', target: 'phoneHand', side: 'right', game: true, excel: true },
   new_fri: { form: 'headsup', rev: 1, group: 'you', title: 'New tonight', body: 'She goes to bed at midnight. Then your Noise can wake her.' },
   asleep: { form: 'headsup', rev: 1, group: 'hiding', title: "She's asleep", body: 'Keep your Noise under the mark.', target: 'wake' },
   comebed: { form: 'pointer', rev: 1, group: 'hiding', title: 'Come to bed', body: "'Coming, babe' ends the night on her best morning.", target: 'coming', side: 'right', excel: true, visit: true },

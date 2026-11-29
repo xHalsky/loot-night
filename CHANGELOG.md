@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.130.2 (2026-11-29)
+
+The boys' call Lesson says what the call asks (#196).
+
+- `call` read "Pick a quiet reply. A loud one, she hears." The call has no quiet or loud replies: the right one says
+  no nicely, a rude one makes the boys louder (Noise on speaker). It reads "Say no, nicely. A rude reply and they get
+  louder." now, the call's own goal line in the tutorial's voice.
+
 ## 0.130.1 (2026-11-29)
 
 The guided first visit's footsteps Lesson is back (#196).
