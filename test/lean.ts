@@ -17,7 +17,7 @@ const closeCoach = () => tutClose();
 const show = () => updateTutorial(0.01);
 import { ROOM_DISTANCE } from '../src/data/apartment';
 import { updateApartment } from '../src/systems/apartment';
-import { bedAt, howtoTiles, voiceNote } from '../src/systems/week';
+import { bedAt, voiceNote } from '../src/systems/week';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
@@ -34,8 +34,7 @@ ok(ROOM_DISTANCE.bathroom === 'far' && ROOM_DISTANCE.bedroom === 'middle', 'the 
 let n = night(0); n.peeking = true; run(2); ok(!n.lean, 'Monday: holding the door is only the glance');
 n = night(1);
 ok(n.apt.activity === 'yoga' && n.apt.calm > 0 && n.apt.calmHard, 'Tuesday opens with her yoga, and no visit while it lasts');
-ok(howtoTiles().ids.join() === 'listen,tab,answer,headset,lean' && howtoTiles().isNew.includes('lean'), 'How to hide: five tiles, Lean in new tonight');
-ok(!voiceNote()!.chat.some(c => /lean in|door open/.test(c[1])), "the boys' chat doesn't teach it (#141): the How-to card does");
+ok(!voiceNote()!.chat.some(c => /lean in|door open/.test(c[1])), "the boys' chat doesn't teach it (#141): the tutorial does");
 tutReset(); updateLean(0.01); show(); ok(cur() === 'lean1', 'Lesson lean1: the door (she is doing yoga)'); closeCoach();
 n.peeking = true; run(T.LEAN_DELAY - 0.1); ok(!n.lean, 'holding the door: not yet...');
 run(0.2); show(); ok(!!n.lean && cur() === 'lean2', `...past ${T.LEAN_DELAY} s you lean in (Lesson lean2)`); closeCoach();

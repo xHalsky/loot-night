@@ -1,6 +1,6 @@
-# The night waits for Let's go and the How-to cards (#173): until then a click anywhere else (the portal, the town,
+# The night waits for Let's go (#173): until then a click anywhere else (the portal, the town,
 # the desk) does nothing but point at Let's go: the button breathes, then the gold ring and a callout ask for it, the
-# phone shakes on a refused click. Let's go works, the cards' buttons work, then the night is yours.
+# phone shakes on a refused click. Let's go works, then the night is yours (no How-to cards since #195).
 # Run after `npm run build`; shoots test/hold_*.png.
 import asyncio
 from playwright.async_api import async_playwright
@@ -45,16 +45,10 @@ async def main():
         # after LETSGO_HINT_SEC it asks by itself
         await pg.wait_for_timeout(int(1000 * 4.2))
         check(await ev("L.hold.letsGoHint()") == 2, 'left waiting: it keeps asking')
-        # Let's go: the cards come up; still held
+        # Let's go: the chat goes down and the night is yours (no cards after it, #195)
         await pg.evaluate(GO, 'voiceOk'); await pg.wait_for_timeout(300)
-        check(await ev("!g.voice && g.howto"), "Let's go: the chat goes down, the How-to cards come up")
+        check(await ev("!g.voice && !g.howto && !L.hold.nightHeld()"), "Let's go: the chat goes down, the night is yours")
         check(await ev("L.hold.letsGoHint()") == 0 and await ev("document.getElementById('coachArea').style.display") == 'none', '...the hint goes')
-        await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(150)
-        check(await ev("n.location") == 'town', 'the portal while a card is up: refused')
-        await pg.evaluate(GO, 'howtoNext'); await pg.wait_for_timeout(100)
-        check(await ev("g.howtoPage") == 1, "the card's Next works")
-        await pg.evaluate(GO, 'howtoClose'); await pg.wait_for_timeout(200)
-        check(await ev("!g.howto && !L.hold.nightHeld()"), 'the cards closed: the night is yours')
         await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(300)
         check(await ev("n.location") == 'dungeon', 'now the portal takes the party down')
         check(errs == [], f'no page errors {errs[:3]}')

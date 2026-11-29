@@ -7,7 +7,7 @@ const store: Record<string, string> = {};
 import { T } from '../src/config/tuning';
 import { S, N, initialState } from '../src/core/state';
 import { startNight, checkNightEnd, endNight } from '../src/systems/night';
-import { rulesFor, rules, on, dayName, howtoTiles, howtoOpens, bedAt } from '../src/systems/week';
+import { rulesFor, rules, on, dayName, bedAt, chatDown } from '../src/systems/week';
 import { pickKind, startVisit, updateVisits } from '../src/systems/visits';
 import { NIGHT_CHAT, FIRST_CHAT } from '../src/data/voice';
 import { chatAt } from '../src/render/phoneView';
@@ -89,23 +89,18 @@ const gapAt = (day: number) => { n = night(day); n.mood = 60; n.noise = 0; n.apt
 const g0 = gapAt(0), g6 = gapAt(6);
 ok(Math.abs(g0 - T.DOOR_MAX_GAP_SEC) < 0.5 && Math.abs(g6 - T.DOOR_MAX_GAP_SEC / 1.6) < 0.5, `the longest gap: ${g0.toFixed(1)} s Monday, ${g6.toFixed(1)} s Sunday`);
 
-// --- How to hide ---
-const tiles = (d: number) => { S.g.day = d; const k = howtoTiles(); return `${k.ids.join(',')}|${k.isNew.join(',')}|${k.answer}|${howtoOpens()}`; };
-ok(tiles(0) === 'listen,tab,peek,answer||mon|true', `Monday: four tiles (the door's crack until lean in), the card opens (${tiles(0)})`);
-ok(tiles(1) === 'listen,tab,answer,headset,lean|headset,lean,answer|tue|true', `Tuesday: the headset, lean in and the chat in What she wants new (${tiles(1)})`);
-ok(tiles(2) === 'listen,tab,answer,headset,lean||tue|false', `Wednesday: nothing new to hide from, no card (${tiles(2)})`);
-ok(tiles(3) === 'listen,tab,answer,headset,lean|answer|thu|true', `Thursday: the cans and the cuddle in What she wants (${tiles(3)})`);
-ok(tiles(7) === 'listen,tab,answer,headset,lean||thu|false', `week two: no card (${tiles(7)})`);
+// --- How to hide: no cards before the night any more (#195); the boys' chat alone holds it ---
+ok([0, 1, 2, 3, 7].every(d => { S.g = initialState(); S.g.day = d; startNight(); const held = S.g.howto && !!S.g.voice; chatDown(); return held && !S.g.howto; }), 'every night: the chat holds it, Let\'s go starts it (no How-to card after it)');
 
 // --- the boys at 20:00: always their chat, never a voice note (#102, #108) ---
 n = night(0); ok(S.g.voice?.chat?.length === FIRST_CHAT.length && new Set(S.g.voice.chat.map(c => c[0])).size === 3 && S.g.voice?.date === 'Today 20:00', 'Monday: the boys\' chat, all three of them');
 ok(S.g.voice!.chat[0][0] === 'Billy' && S.g.voice!.chat[0][1] === "yo. realm's up" && S.g.voice!.chat.some(c => c[1].startsWith('11 sharp')), "Billy opens it: the realm's up, 11 sharp (#109)");
 { const end = chatAt(FIRST_CHAT, 99), mid = chatAt(FIRST_CHAT, 1.0); let t = 0; while (chatAt(FIRST_CHAT, t).shown < FIRST_CHAT.length) t += 0.05;
   ok(end.shown === FIRST_CHAT.length && !end.typing && mid.shown < FIRST_CHAT.length && t <= 1.4 * FIRST_CHAT.length, `the bubbles come one at a time with typing dots, all in by ${t.toFixed(1)} s`); }
-S.g = initialState(); S.g.day = 0; startNight(); ok(S.g.howto && !!S.g.voice, 'the night waits for it (howto), the card after it');
+S.g = initialState(); S.g.day = 0; startNight(); ok(S.g.howto && !!S.g.voice, 'the night waits for it (howto)');
 ok([1, 2, 3, 4, 5, 6].every(d => { S.g = initialState(); S.g.day = d; startNight(); return S.g.voice?.chat.length === 3 && new Set(S.g.voice.chat.map(c => c[0])).size === 3; }), 'their chat every night of week one, all three of them');
 ok([...Object.values(NIGHT_CHAT).flat(), ...FIRST_CHAT].map(c => c[1]).every(l => !/[\u2013\u2014]/.test(l) && l.replace(/\b[A-Z]{2,}\b|\(G\)/g, '') === l.replace(/\b[A-Z]{2,}\b|\(G\)/g, '').toLowerCase()), 'their chat voice: lowercase (shouted words aside), no dashes');
-S.g = initialState(); S.g.day = 7; startNight(); ok(!!S.g.voice && S.g.voice.chat.length === 0 && S.g.voice.launch === 'login' && !howtoOpens(), 'week two: no note (only the login launching, #127) and no card');
+S.g = initialState(); S.g.day = 7; startNight(); ok(!!S.g.voice && S.g.voice.chat.length === 0 && S.g.voice.launch === 'login', 'week two: no note (only the login launching, #127)');
 n = night(1); n.mood = T.MOOD_MAX; checkNightEnd(); startNight();
 ok(S.g.voice?.date === 'Tuesday, again' && S.g.voice.chat[0][1] === 'game over man. GAME OVER.' && S.g.voice.chat[1][1] === 'tuesday again then.' && S.g.voice.chat[2][0] === 'Lance', 'after the plug: Billy, then Lance, in their chat (#109)');
 

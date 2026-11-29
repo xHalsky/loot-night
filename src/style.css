@@ -494,3 +494,12 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; font-family
 #skipIntro{ display: none; position: absolute; right: 22px; top: 604px; z-index: 60; font: 600 12px Inter, system-ui, sans-serif; color: #e8e0f0;
   background: rgba(20, 16, 28, 0.88); border: 1px dashed #a999bd; border-radius: 4px; padding: 4px 10px; letter-spacing: 0.2px; }
 #skipIntro:hover{ background: rgba(46, 36, 62, 0.95); border-color: #f2c46b; color: #fff; }
+
+/* the title's stand-in (#195): black, the prompt, the sound line, the version (the title screen comes later) */
+.title-standin{ background: #0a0814; flex-direction: column; gap: 0; cursor: pointer; }
+.title-standin .ts-prompt{ font-family: silkb; font-size: 32px; color: #f1a934; letter-spacing: 2px; animation: tsblink 1.2s steps(1) infinite; margin-top: 380px; }
+.title-standin.pressed .ts-prompt{ animation: tsblink 0.14s steps(1) infinite; }
+.title-standin .ts-next{ font-family: tiny5; font-size: 16px; color: #c7b18c; margin-top: 10px; }
+.title-standin .ts-sound{ font-family: tiny5; font-size: 16px; color: #c7b18c; margin-top: 14px; }
+.title-standin .ts-ver{ position: absolute; left: 24px; bottom: 16px; font-family: tiny5; font-size: 16px; color: #39719d; }
+@keyframes tsblink{ 0%{ opacity: 1; } 64%{ opacity: 0; } }

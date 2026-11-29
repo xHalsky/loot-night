@@ -69,7 +69,7 @@ async def main():
         await pg.screenshot(path='test/shots/launch_after_skip.png')
         check(await ev("!!g.voice"), "after it: the phone stays up, Let's go is there (#142)")
         await pg.evaluate(GO, 'voiceOk'); await pg.wait_for_timeout(300)
-        check(await ev("!g.voice && g.howto"), "Let's go: the phone goes down, the How-to cards next")
+        check(await ev("!g.voice && !g.howto"), "Let's go: the phone goes down, the night starts (no How-to cards, #195)")
         check(await ev("n.log.some(l=>l.text.startsWith('Welcome to Age of Judgment'))"), 'the welcome line in the feed')
         print('ERRORS', errs); check(not errs, 'no page errors')
         await b.close()

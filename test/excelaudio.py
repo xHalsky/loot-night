@@ -33,7 +33,7 @@ async def main():
         check(await ev("L.audio.musicNow()") is None, 'the launch still runs: no music under its theme')
         await until(ev, pg, "L.launch.t() > 40.3", 5)
         now = await ev("L.audio.musicNow()")
-        check(now and now['cue'] == 'mus_town' and now['level'] == 1 and await ev("g.howto"), f'the town is in: Ravenhold plays under the chat and the How-to cards {now}')
+        check(now and now['cue'] == 'mus_town' and now['level'] == 1 and await ev("g.howto"), f'the town is in: Ravenhold plays under the chat, the night waits for Let\'s go {now}')
         await pg.close()
         # a later night, Excel in front
         pg = await b.new_page(viewport={'width': 1280, 'height': 720}); pg.on('pageerror', lambda e: errs.append(str(e)))

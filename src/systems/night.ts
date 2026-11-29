@@ -19,7 +19,7 @@ import { toastAs } from '../core/fx';
 const toast = toastAs('GAME');   // feed tag (#49)
 import { sfx, setHeadset, stopAmbience } from '../ui/audio';
 import { cityOutlook } from './town';
-import { rules, on, dayName, howtoOpens, voiceNote } from './week';
+import { rules, on, dayName, voiceNote } from './week';
 
 export function newNight(): Night {
   return {
@@ -62,7 +62,7 @@ export function startNight() {
   S.g.paused = false;
   // before the night (#28, #56): the boys' chat on the phone, then How to hide on the first Monday and a night with a new tile
   S.g.voice = voiceNote();
-  S.g.howto = howtoOpens() || !!S.g.voice;
+  S.g.howto = !!S.g.voice;   // the boys' chat holds the night until Let's go (the cards are gone, #195)
   toast(`[Night] ${dayName()}, 20:00.`, '#8fb3ff');   // the night's name: the room's clock, not the realm's (#145)
 }
 

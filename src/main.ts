@@ -4,14 +4,14 @@ import { launchHolds, skipLaunch, launchT, launchSeek } from './systems/launch';
 import { stopLaunchSound, updateLaunchSound, launchFired } from './ui/launchSound';
 import { updateMusic, musicFor, muteMusic } from './ui/music';
 import { fmtClock } from './core/fx';
-import { on, rules, dayName, howtoTiles, chatDown } from './systems/week';
+import { on, rules, dayName, chatDown } from './systems/week';
 import './ios.css';
 import { T } from './config/tuning';
 import {  S, N, initialState } from './core/state';
 import { startLoop } from './core/loop';
 import { drawMonitor, MON_W, MON_H } from './ui/monitor';
-import { drawDoor, doorHit, DOOR_W, DOOR_H } from './ui/door';
-import { hover, tooltipHtml, entryIcon, uiPopHtml, screenHtml, debugHtml, toastsHtml } from './ui/panels';
+import { drawDoor, doorHit, doorRect, DOOR_W, DOOR_H } from './ui/door';
+import { hover, tooltipHtml, entryIcon, uiPopHtml, screenHtml, debugHtml, toastsHtml, setTitlePressed } from './ui/panels';
 import { toggleHeadset } from './systems/apartment';
 import { initAudio, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
 import { blinkLit, blinkAge } from './ui/attention';
@@ -74,10 +74,11 @@ import { leanTo, leanNotch, leanFocus, leanView } from './systems/lean';
 import { cuddlePointer, endCuddle } from './systems/cuddle';
 import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
-import { load, wipeSave } from './systems/save';
+import { load, wipeSave, hasSave } from './systems/save';
 import { addMood } from './systems/meters';
-import { tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked } from './systems/tutorial';
+import { tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked } from './systems/tutorial';
 import { TUT, RECORD_TILES } from './data/tutorial';
+import './systems/tutwatch';   // the tutorial's triggers (#195, #196)
 import { pcSound } from './ui/pcsound';
 import { shopBuy, owns } from './systems/shop';
 import type { ShopId } from './data/shop';
@@ -134,7 +135,7 @@ stage.innerHTML = `
   <canvas id="lapFx" width="1280" height="720"></canvas>
   <div id="lapUi"></div>
   <div id="screens"></div>
-  <button id="skipIntro" data-act="skipIntro" title="Testing only: straight to the town, no boot, no chat, no How-to cards">Skip intro ›</button>
+  <button id="skipIntro" data-act="skipIntro" title="Testing only: straight to the town, no boot, no chat">Skip intro ›</button>
   <canvas id="modalArea" width="640" height="360"></canvas>
   <canvas id="planArea" width="640" height="360"></canvas>
   <canvas id="morningArea" width="640" height="360"></canvas>
@@ -171,6 +172,15 @@ function fit() {
 }
 window.addEventListener('resize', fit); fit();
 
+// ---------- The title's stand-in (#195): press any button, once. The press is the page's first user gesture, so the
+// launch's sound plays (initAudio ran just before it). No save: the first Monday's whole launch; a save: the night that
+// comes next, from its login. The intro window (Start Monday night) is gone. ----------
+let titleTaken = false;
+function titlePress() {
+  if (titleTaken || S.g.screen !== 'title') return;
+  titleTaken = true; setTitlePressed(true); sfx.click();
+  window.setTimeout(() => { setTitlePressed(false); titleTaken = false; if (hasSave()) actions.continue(''); else actions.newGame(''); }, 350);
+}
 // ---------- Actions ----------
 const actions: Record<string, (arg: string) => void> = {
   newGame: () => { wipeSave(); S.g = initialState(); S.g.day = (window as unknown as { __lnDay?: number }).__lnDay ?? 0; startNight(); },   // __lnDay: the tests start on a later night (test only)
@@ -185,8 +195,7 @@ const actions: Record<string, (arg: string) => void> = {
   tutToggle: () => { tutToggle(); },
   tutGot: () => tutGot(),   // a Heads-up's Got it
   tutClose: () => tutClose(),
-  howtoNext: () => { S.g.howtoPage = (S.g.howtoPage ?? 0) + 1; sfx.click(); },   // Next: the next card (#101, #124)
-  howtoClose: () => { S.g.howto = false; S.g.voice = null; S.g.howtoPage = 0; S.g.howtoAll = false; },
+  howtoClose: () => { S.g.howto = false; S.g.voice = null; },
   voiceOk: () => voiceOk(),   // the boys' chat at 20:00: Let's go (the week, #56)
   altTab: () => { if (S.g.night) altTab(); },
   showRpg: () => { if (S.g.night && N().monitor !== 'rpg') altTab(); },
@@ -292,7 +301,7 @@ const actions: Record<string, (arg: string) => void> = {
   dbgSkipLaunch: () => { skipLaunch(); stopLaunchSound(); },   // the launch (#127): straight to its end, its sound stopped
   // Skip intro (#191, testing only, TEST_SKIP_INTRO): the launch to its end, the boys' chat down (it still goes into The
   // Boys' thread), the How-to cards closed: the town, the night on
-  skipIntro: () => { if (!T.TEST_SKIP_INTRO || !S.g.night) return; skipLaunch(); stopLaunchSound(); chatDown(); S.g.howto = false; S.g.voice = null; S.g.howtoPage = 0; S.g.howtoAll = false; sfx.click(); },
+  skipIntro: () => { if (!T.TEST_SKIP_INTRO || !S.g.night) return; skipLaunch(); stopLaunchSound(); chatDown(); S.g.howto = false; S.g.voice = null; sfx.click(); },
   dbgDay: a => { S.g.day = Number(a); startNight(); S.g.voice = null; S.g.howto = false; },   // the week (#56): play this night (0 = Monday) from 20:00, straight in (no chat, no cards: #173)
   dbgRogue: () => { if (!S.g.heroes.some(h => h.id === 'rogue')) { S.g.day = Math.max(1, S.g.day); ensureParty(); S.g.heroes.forEach(h => { h.hp = maxHp(h); }); } },   // #52, 1.7
   dbgHook: () => hookLine(),
@@ -308,7 +317,7 @@ const actions: Record<string, (arg: string) => void> = {
 };
 // The night waits for Let's go and the How-to cards after it (#173, ui/hold.ts): every action but those (and the debug
 // ones) is refused until then, from wherever it came (the game, the desk, her panel, the phone), and points at Let's go.
-const HELD_OK = new Set(['voiceOk', 'howtoNext', 'howtoClose', 'skipIntro']);
+const HELD_OK = new Set(['voiceOk', 'howtoClose', 'skipIntro']);
 for (const k of Object.keys(actions)) {
   if (HELD_OK.has(k) || k.startsWith('dbg')) continue;
   const f = actions[k];
@@ -616,12 +625,13 @@ document.addEventListener('pointermove', ev => { if (S.g.night?.lean) { leanTo((
 document.addEventListener('pointerdown', leanButtons, true);
 document.addEventListener('wheel', ev => { if (!S.g.night?.lean) return; ev.preventDefault(); leanNotch(ev.deltaY < 0 ? 1 : -1); }, { passive: false });
 document.addEventListener('contextmenu', ev => { if (S.g.night?.lean || S.g.night?.peeking) ev.preventDefault(); });
-document.addEventListener('keyup', ev => { if (ev.key === ' ' || ev.code === 'Space') { monsterTilt(false); lootSpace(false); if (S.g.night?.game?.kind === 'monster') ev.preventDefault(); } });
+document.addEventListener('keyup', ev => { if (!S.g.night) return; if (ev.key === ' ' || ev.code === 'Space') { monsterTilt(false); lootSpace(false); if (S.g.night?.game?.kind === 'monster') ev.preventDefault(); } });
 window.addEventListener('blur', () => monsterTilt(false));
 document.addEventListener('pointercancel', () => { drag = null; setDrag(0); setHold(false); });
 
 document.addEventListener('pointerdown', ev => {
   initAudio();
+  if (S.g.screen === 'title' && !(ev.target as HTMLElement).closest('[data-act], #debug')) { ev.preventDefault(); titlePress(); return; }   // any mouse button (#195)
   if (S.g.night && !S.g.paused && wakeUp()) { ev.preventDefault(); return; }
   const target = ev.target as HTMLElement;
   const dg = target.closest('[data-drag]') as HTMLElement | null;
@@ -691,15 +701,17 @@ window.addEventListener('keydown', ev => {
   initAudio();
   const g = S.g;
   if (ev.key === 'F1') { ev.preventDefault(); g.debug = !g.debug; return; }
+  if (g.screen === 'title') { if (!ev.repeat && !['Shift', 'Control', 'Alt', 'Meta'].includes(ev.key)) { ev.preventDefault(); titlePress(); } return; }   // any key (#195)
   if (g.screen === 'morning' && (ev.key === 'Escape' || ev.key === 'Enter')) { ev.preventDefault(); actions.startNight(''); return; }   // her pink button (V10)
   if (g.screen !== 'night' || !g.night) return;
   const n = g.night;
+  if (tutHolds() && !g.paused) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tutGot(); } else if (ev.key !== 'Escape') ev.preventDefault(); if (ev.key !== 'Escape') return; }   // a Heads-up: Got it (#194)
   if (inspectOpen) {   // the inspect window: G drinks, Esc or Enter closes it (V11)
     if (ev.key.toLowerCase() === 'g') { ev.preventDefault(); actions.inspectDrink(''); return; }
     if (ev.key === 'Escape' || ev.key === 'Enter') { ev.preventDefault(); actions.inspectClose(''); return; }
   }
   if (caughtT(performance.now()) >= 0) { ev.preventDefault(); caughtEnd(performance.now()); return; }   // her screen takes the key (V7)
-  if (g.howto) { if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); if (g.voice) voiceOk(); else if (ev.key !== 'Escape' && howtoGame().next) actions.howtoNext(''); else actions.howtoClose(''); } return; }   // the voice note, the cards (Enter: the next one; Esc skips them): the night waits
+  if (g.howto) { if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); if (g.voice) voiceOk(); else actions.howtoClose(''); } return; }   // the boys' chat: Let's go (Enter, Space or Esc); the night waits
   if (ev.key === 'Escape' && !g.paused && n.monitor === 'excel' && !n.switching && !n.game && (n.q4.focus || q4PromoOn())) { ev.preventDefault(); q4Key('Escape', false, false); return; }   // Q4: Esc leaves the macros (or closes HR's mail)
   if (ev.key === 'Escape' && g.paused && recordOpen) { recordOpen = false; return; }   // the record: back to pause (#194)
   if (ev.key === 'Escape') { if (planOpen) { planOpen = false; return; } if (g.night?.photo) { closePhoto(); return; } g.paused = !g.paused; return; }   // her photo (#92): Esc closes it
@@ -921,60 +933,6 @@ function voiceOk() {
   if (!v || launchHolds()) return;   // nothing starts the night before Age of Judgment has loaded (#127); then Let's go (#142)
   chatDown(); sfx.click();
 }
-// The cards before the night (#124): the first Monday (and the pause menu's How to play) shows all four, one area
-// each: the party, How to hide, the job, tonight's stars. A later night with a new tile shows How to hide and the
-// stars (#101). Each card's tiles and its foot are about its own area only.
-const HOWTO_ANSWER = {
-  mon: 'Quick light steps: she checks your screen, so have Excel up. Plates clinking: a snack. She only looks at the desk; take the plate from her note, it heals the party.',
-  tue: 'Quick light steps: she checks your screen, so have Excel up. Plates clinking: a snack; take the plate. Humming: a chat. Excel up, headset off, answer her.',
-  thu: 'Quick light steps: she checks your screen. Plates clinking: a snack; hide your cans (G), take the plate. Humming: a chat; headset off, answer her. Slow steps: a cuddle.',
-};
-type HowtoCardId = 'party' | 'her' | 'job' | 'stars';
-function howtoDeck(): HowtoCardId[] { return rules().day === 0 || S.g.howtoAll ? ['party', 'her', 'job', 'stars'] : ['her', 'stars']; }
-function howtoGame() {
-  const deck = howtoDeck(), page = Math.min(S.g.howtoPage ?? 0, deck.length - 1), id = deck[page];
-  const base = { head: `${dayName()}, 20:00`, isNew: [] as string[], next: page < deck.length - 1, page: deck.length > 2 ? [page + 1, deck.length] : null };
-  if (id === 'party') return { ...base, kicker: 'Your party', title: 'The party fights by itself.', ids: ['runs', 'skills', 'loot', 'bank'],
-    tiles: {
-      runs: ['Runs', 'Go down through the Dungeon Portal. The party walks and fights on its own, floor after floor. At each floor\'s end you pick the next floor on the map.'],
-      skills: ['Skills', 'Each hero\'s skills sit under the fight. Press a lit one\'s key to cast it: 1, Z, Q or A. Grey ones are locked, or have nothing to hit.'],
-      loot: ['Loot', 'Drops land where enemies fall: click one, or press Space, to take it. A green arrow marks an upgrade: right-click it to equip. Weapons, helms and armor fit one class.'],
-      bank: ['Bank it', 'A run\'s loot is safe once the town portal (top left, between fights) takes you to the city. If the whole party falls, the run\'s loot and gold are lost.'],
-    },
-    foot: `In the city, sell loot to the Merchant for gold or melt it at the Salvage Forge for Souls, then spend them on buildings and skills. Each trip costs ${T.COST_TRAVEL_MIN} minutes of the night.`,
-  };
-  if (id === 'job') return { ...base, kicker: 'Your job', title: 'Excel is your cover. It pays, too.', ids: ['cover', 'work', 'spend'],
-    tiles: {
-      cover: ['Your cover', 'Tab (or the taskbar) flips between the game and Excel. The party fights on behind it, but without your skills.'],
-      work: ['Work', `Type the sales (any key), Sum each month (Space), Save the report (Ctrl+S): each pays more than the last. Right after you tab in, Hustle pays up to x${T.Q4_HUSTLE_MAX}.`],
-      spend: ['Spend', 'Hire an Intern: he types while you play. Promotions unlock tools and macros. Dollars also buy things in the Shop on your phone: flowers for her, upgrades for you.'],
-    },
-    foot: 'When she peeks, keep working: busy, she leaves sooner; idle, she lingers and asks what you are doing.',
-  };
-  if (id === 'stars') {   // tonight's stars (#101): what a good night is (the sticky note's old job)
-    const f = N().deepTarget, end = rules().end;
-    return { ...base, ids: ['deep', 'unseen', 'sweet'], kicker: 'Tonight', title: 'Three stars make a good night.', floor: f,
-      tiles: {
-        deep: [`Floor ${f}`, `Reach floor ${f} in any run tonight, and a chest with an item waits in the morning.`],
-        unseen: ["Don't get caught", `Never let her see the game, and she starts tomorrow with ${T.STAR_UNSEEN_GOODWILL} more Goodwill.`],
-        sweet: ['Keep her happy', 'Log off before the tag by her name says furious, and she makes you breakfast.'],
-      },
-      foot: `Stars count when you log off with Sleep on the taskbar, from ${fmtClock(T.EARLIEST_SLEEP)}.${end ? ` Tonight the night also ends by itself at ${fmtClock(end)}, your run banked.` : ''} If she pulls the plug, you get none.`,
-    };
-  }
-  const k = howtoTiles();
-  return { ...base, ids: k.ids, isNew: k.isNew,
-    tiles: {
-      listen: ['Listen', 'Her TV, the kettle, the shower: you hear where she is. The line under your door names the last sound. Footsteps mean she is coming to you.'],
-      tab: ['Tab to Excel', 'Footsteps? Press Tab now. Switching takes a second or two, so never wait for the handle. If she sees the game, you are caught.'],
-      peek: ['Peek', 'Hold your door to open it a crack and see where she is. The wider it opens, the more you see, and the more she can see you.'],
-      answer: ['What she wants', HOWTO_ANSWER[k.answer]],
-      headset: ['Headset (H)', 'Click your head or press H. After 30 s you are in the Zone: faster Flow, more loot. But you cannot hear her coming.'],
-      lean: ['Lean in', 'Hold the door open: you lean in and see what she is doing. Move the mouse to look. While you look you cannot play, and she can see you.'],
-    },
-    foot: 'Her hearts are her patience. It wears thin as the night goes on; every visit you get through wins some back, and every catch costs a lot and weakens the party for a while. When it runs out, she pulls the plug and the night starts over.',
-  };
-}
 function inspectView() {
   const pct = (v: number) => Math.round(Math.abs(v) * 100);
   return {
@@ -992,12 +950,12 @@ function drawSmallPieces() {
   if (inspectOpen && (!ready || n.game || n.pre || n.switching)) inspectOpen = false;
   // pause, How to hide
   if (!g.paused) recordOpen = false;
-  const modal = !ready ? '' : g.paused ? (recordOpen ? `record${recordTab}` : 'pause') : g.howto && !g.voice ? `howto${g.howtoPage ?? 0}` : n.photo ? 'photo' : '';   // each card draws its own dimmed frame (#124: they differ in height)   // the boys' chat comes first (#56); her photo beside the phone (#92)
+  const modal = !ready ? '' : g.paused ? (recordOpen ? `record${recordTab}` : 'pause') : n.photo ? 'photo' : '';   // her photo beside the phone (#92); the How-to cards are gone (#195)
   if (modal !== modalWas) { modalWas = modal; modalCanvas.style.display = modal ? 'block' : 'none'; modalAt = 0; if (!modal) modalHits = []; }
   if (modal && now - modalAt >= 66) {
-    const first = modalAt === 0; modalAt = now;
+    modalAt = now;
     if (modal === 'photo') modalCtx.clearRect(0, 0, modalCanvas.width, modalCanvas.height);
-    const r = modal === 'pause' ? PK.pause(t) : modal.startsWith('record') ? PK.record(recordView(), t) : modal === 'photo' ? PK.photo(n!.photo!.key, n!.photo!.t, { first: n!.photo!.first, time: fmtClock(n!.photo!.clock) }) : PK.howto(first ? composeFrame() : null, howtoGame(), t, false);
+    const r = modal === 'pause' ? PK.pause(t) : modal.startsWith('record') ? PK.record(recordView(), t) : PK.photo(n!.photo!.key, n!.photo!.t, { first: n!.photo!.first, time: fmtClock(n!.photo!.clock) });
     modalCtx.drawImage(r.canvas, 0, 0); modalHits = r.hits;
   }
   // the microsleep: the lids close over the frame; shut, zzz
@@ -1011,7 +969,7 @@ function drawSmallPieces() {
   const p = ready ? n.pre : null, away = !!p && p.away && !g.paused;
   const rs = away ? 'away' : inspectOpen && !g.paused ? 'inspect' : ready && n.lean && !g.paused ? 'lean' : '';   // lean in (#77): his view through the crack
   rsSmallCanvas.style.display = rs ? 'block' : 'none';
-  rsSmallCanvas.style.cursor = rs === 'lean' ? 'none' : '';   // leaning, the pointer is his head
+  if (rs === 'lean') rsSmallCanvas.style.cursor = 'none'; else if (rsSmallCanvas.style.cursor === 'none') rsSmallCanvas.style.cursor = '';   // leaning, the pointer is his head (only then: the hover's pointer stays)
   if (!rs) { rsSmallHits = []; return; }
   if (now - rsSmallAt < 33) return; rsSmallAt = now;
   if (rs === 'lean') { rsSmallCtx.drawImage(PK.lean(leanView(t)), 0, 0); rsSmallHits = []; return; }
@@ -1089,7 +1047,7 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'coming': return her(h => h.tip === 'coming');
     case 'ask': return her(h => h.tip === 'ask');
     case 'herChat': return her(h => h.act === 'chatAnswer' || h.act === 'lapSitAnswer');
-    case 'door': return her(h => h.tip === 'door') ?? [2, 269, 144, 59];
+    case 'door': return frameOf('herArea', 296, 720, doorRect());   // the door in the webcam view (camera px)
     case 'head': return [52, 198, 50, 46];
     case 'webcam': return [4, 4, 140, 236];
     case 'leanDoor': return PK.coachRect('lean');
@@ -1101,7 +1059,7 @@ function tutRect(key: string, arg: string): R4 | null {
 /** A callout's lines, filled in for now. */
 function tutLines(id: string): string[] {
   const n = N(), d = TUT[id];
-  const fill = (s: string) => s.replace('{floor}', String(n.deepTarget)).replace('{windup}', windupLine());
+  const fill = (s: string) => s.replace('{floor}', String(n.deepTarget)).replace('{windup}', windupLine()).replace('{sleep}', rules().end ? `Ends the night. Tonight it ends by itself at ${fmtClock(rules().end)}.` : 'Ends the night and banks the run.');
   return fill(d.body).split(' / ');
 }
 /** The wind-up's line names the best answer bought, with its key (#194 audit: on Monday only Taunt is ready). */
@@ -1441,6 +1399,7 @@ function render() {
     el('ui').classList.toggle('off', n.monitor === 'excel' || n.monitorOff > 0 || !!n.switching);   // the side panel is on the screen: it goes with it
   }
   if (g.screen !== 'night' || g.paused || g.howto) stopAmbience();   // her TV does not follow you to the title or the morning
+  if (g.screen === 'results' || g.screen === 'morning') tutFlag('night1');   // the first night played to its end: her note's first-night cues are done (#195)
   setHtml('screens', screenHtml());
   drawMorningScreen();   // V10 (#75): the morning, drawn by the renderer
   if (!g.night || g.screen !== 'night') planOpen = false;

@@ -461,6 +461,8 @@ export const T = {
   TUT_POINTER_WAIT_SEC: 10,       // a Pointer that can't show this soon after its trigger is dropped (it waits for the next time)
   TUT_POINTER_SEC: 6,             // a Pointer goes by itself after this
   TUT_SHOWS_MAX: 2,               // closed without doing it: shown once more, then banked
+  TUT_GUIDED_AFTER_SEC: 40,       // the guided first visit (#195): she comes once the party has been down this long...
+  TUT_GUIDED_MAX_SEC: 120,        // ...or this long after Let's go, whichever is first (within 2 minutes, safe)
   // His face in the webcam view (#37, #38): reactions and status, no gameplay effect (yet: #39 poker face)
   HIS_GRIN_RARITY: 3,             // an epic or better drop makes him grin...
   HIS_GRIN_SEC: 2.5,              // ...for this long

@@ -1,0 +1,116 @@
+import { T } from '../config/tuning';
+import { S, N, type Night } from '../core/state';
+import { tut, tutDid, tutPending, banked, tutTests, tutRan, setTutWatch } from './tutorial';
+import { rules, on } from './week';
+import { canWear } from './gear';
+import { bagFree } from './loot';
+import { outOfPosition } from './positions';
+import { CITY } from '../data/city';
+import { nodeState } from './tree';
+import { NODES } from '../data/trees';
+import { q4YouCells } from './q4';
+import { sendHerSoon } from './apartment';
+import { maxHp } from './stats';
+import type { HeroId } from '../core/state';
+import type { NodeId } from '../data/trees';
+
+// The tutorial's triggers (#195, T2; #196, T3): what happened to this player, watched each frame (real time, from
+// the tutorial's update), so the systems stay as they are and the sims never see it (tutorials are off there).
+// Lessons are level-triggered (they wait in the queue while their moment lasts); Pointers fire on an edge (the moment
+// it changes), so a dropped one waits for the next time its trigger happens (rule 3).
+
+let night: Night | null = null;
+let W = { phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, oop: false, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0 };
+const hearts = (n: Night) => Math.ceil((100 - n.mood) / 20);
+
+/** The cheapest Shop item on tonight's shelves (the Shop opens Monday: For you and For her). */
+const cheapest = () => Math.min(T.SHOP_ZL.flowers, T.SHOP_ZL.fluffy, T.SHOP_ZL.keys);
+/** A plot you can build now: its id. */
+const plotNow = () => CITY.find(c => { const lv = S.g.furniture[c.id] ?? 0; return lv < 3 && S.g.gold >= c.gold[lv] && S.g.mats >= c.mats[lv]; })?.id ?? '';
+/** A tree node you can buy now. */
+const nodeNow = () => S.g.heroes.some(h => (Object.keys(NODES) as NodeId[]).some(id => nodeState(h.id as HeroId, id) === 'buy'));
+/** Something a hero can wear, in the bag: an upgrade first. */
+function wearable(): string {
+  const items = S.g.bag.filter(e => e.kind === 'item' && e.item.identified && S.g.heroes.some(h => canWear(h, e.item)));
+  const sel = S.g.heroes[N().heroTab];   // right-click wears it on the hero picked in the panel: his own first
+  return (items.find(e => e.kind === 'item' && !!sel && canWear(sel, e.item)) ?? items[0])?.id ?? '';
+}
+const gearCount = () => S.g.heroes.reduce((a, h) => a + Object.keys(h.gear).length, 0);
+
+tutTests({
+  portal: { done: () => N().location === 'dungeon' },
+  skills: { valid: () => N().phase === 'battle' },
+  loot: { done: c => S.g.bag.some(e => e.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg), valid: c => N().floorLoot.some(l => l.entry.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg) },
+  hold: { done: c => !N().floorLoot.some(l => l.entry.id === c.arg) && (S.g.bag.some(e => e.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg)), valid: c => N().floorLoot.some(l => l.entry.id === c.arg && !!l.hold) || N().lootFlights.some(f => f.entry.id === c.arg) },
+  path: { done: () => N().phase !== 'mapChoice' },
+  cover: { mark: () => q4YouCells(), done: c => { const k = q4YouCells(); return k >= c.mark + 3 || k < c.mark; }, valid: () => N().monitor === 'excel' },
+  clear: { done: () => N().monitor === 'rpg' && !N().switching, valid: () => true },
+  peek: { done: () => N().peeking || !!N().lean },
+  snack: { done: () => N().visit.result !== 'offer', valid: () => N().visit.stage === 'in' && N().visit.kind === 'snack' },
+  outpos: { done: () => !S.g.heroes.some(h => outOfPosition(h)), valid: () => N().location === 'dungeon' },
+});
+
+/** Each frame (real seconds): the triggers. */
+export function tutWatch(dt: number) {
+  const n = N(), g = S.g, r = rules();
+  if (night !== n) {   // a new night: fresh edges
+    night = n;
+    W = { phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, oop: false, wallet: g.zl, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0 };
+  }
+  if (g.voice || g.howto) return;   // the night hasn't started: Let's go first
+  W.rt += dt;
+  const started = W.rt < 0.2;   // the night's first frame after Let's go
+
+  // ---- 20:00: the night's Heads-up (Monday: tonight; later nights: New tonight, T3)
+  if (started && r.week === 1 && r.day % 7 === 0) { tut('tonight'); tut('portal'); }
+  if (n.location === 'town' && W.loc !== 'dungeon' && !banked('portal')) tut('portal');
+
+  // ---- the party
+  if (n.location === 'dungeon') W.dungeonSec += dt;
+  if (n.phase === 'battle' && W.phase !== 'battle') W.battleAt = W.rt;
+  if (n.phase === 'battle' && W.battleAt >= 0 && W.rt - W.battleAt >= 1.5) tut('skills');
+  const drop = n.floorLoot.find(l => l.entry.kind === 'item');
+  if (drop) tut('loot', drop.entry.id);
+  const held = n.floorLoot.find(l => l.hold);
+  if (held && !W.hold) tut('hold', held.entry.id);
+  W.hold = !!held;
+  if (n.phase === 'walk' && W.phase === 'battle') { const id = wearable(); if (id) tut('gear', id); }
+  if (n.phase === 'mapChoice') tut('path');
+  if (n.floor > W.floor && n.floor >= 3) tut('bank');   // floor 2 cleared
+  if (n.phase === 'walk' && W.phase === 'battle' && S.g.heroes.some(h => !h.downed && h.hp < maxHp(h) * 0.4)) tut('bank');   // a hero under 40% after a fight
+  if (n.location === 'town' && W.loc === 'dungeon') { const p = plotNow(); if (p) tut('town', p); if (nodeNow()) tut('souls'); }
+  if (n.location === 'town' && g.mats > W.souls && nodeNow()) tut('souls');
+  const fs = Math.floor(n.flow / T.FLOW_GLOW_STEP);
+  if (fs > W.flowStep && n.flow > T.FLOW_MIN + 0.01) tut('flow');
+  const oop = g.heroes.findIndex(h => outOfPosition(h));
+  if (oop >= 0 && !W.oop) tut('outpos', oop);
+  W.oop = oop >= 0;
+  const full = bagFree() <= 0;
+  if (full && !W.bagFull) tut('bagfull');
+  W.bagFull = full;
+
+  // ---- her: the guided first visit (steps, cover, clear): scripted within 2 minutes, it can't catch him
+  if (tutPending('steps') && on('her') && !n.visit.safe) {
+    const a = n.apt, ready = n.location === 'dungeon' && W.dungeonSec >= T.TUT_GUIDED_AFTER_SEC;
+    if (n.visit.stage === 'idle' && !W.guided) {
+      if (!ready && W.rt < T.TUT_GUIDED_MAX_SEC) a.lastVisitEnd = n.threat;   // she waits: the party is just getting going
+      else { W.guided = true; a.forceKind = 'peek'; n.firstSafe = 'peek'; sendHerSoon(); }
+    }
+  }
+  const inVisit = ['hall', 'handle', 'in'].includes(n.visit.stage);
+  if (inVisit && n.monitor === 'excel') tut('cover');
+  if (n.visit.stage === 'idle' && W.visit === 'in' && n.monitor === 'excel' && (banked('cover') || tutRan('cover'))) { tut('clear'); W.clearAt = W.rt; }
+  if (n.apt.heardAt !== W.heardAt && banked('clear') && W.rt - W.clearAt >= 20) tut('listen');
+  if (n.apt.activity !== W.activity && banked('listen')) tut('peek');
+  if (n.visit.kind === 'snack' && n.visit.stage === 'in' && n.visit.result === 'offer') tut('snack');
+  if (hearts(n) < W.hearts) tut('mood');
+  if (g.zl >= cheapest() && g.zl > W.wallet && n.visit.stage === 'idle' && on('shop')) tut('shop');   // Excel just paid, and it covers something
+
+  // ---- you
+  if (n.clock >= T.EARLIEST_SLEEP && W.clock < T.EARLIEST_SLEEP) tut('sleep');
+
+  W.phase = n.phase; W.loc = n.location; W.clock = n.clock; W.hearts = hearts(n); W.flowStep = fs; W.heardAt = n.apt.heardAt; W.activity = n.apt.activity; W.floor = n.floor; W.wallet = g.zl; W.visit = n.visit.stage; W.souls = g.mats;
+}
+/** The player's own cast (not an autocast): the skills Lesson is done. */
+export const tutCast = () => tutDid('skills');
+setTutWatch(tutWatch);

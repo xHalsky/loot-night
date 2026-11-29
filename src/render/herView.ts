@@ -8,6 +8,7 @@ import { T } from '../config/tuning';
 import { moodZone } from '../systems/meters';
 import { hasLife } from '../systems/affixes';
 import { END_HINT } from '../data/tips';
+import { tutFlagged } from '../systems/tutorial';
 import { CHAT_QS, VISIT_CUE } from '../data/content';
 import { ROOM_NAME } from '../data/apartment';
 import { webcamSide } from '../ui/door';
@@ -16,6 +17,9 @@ type Col = 'rose' | 'lilac' | 'cyan' | 'purple' | 'pink' | 'brown' | 'crimson' |
 interface Pill { name: string; cost?: string; act: string; arg: string; tip?: string }
 
 const up = (s: string) => s.toUpperCase();
+/** The first Monday's labelled cues in her note (END_HINT, VISIT_CUE): the first night ever played, not every Monday (#195:
+ *  a new game from Monday doesn't repeat them; the bank keeps 'night1'). */
+const firstNight = () => S.g.day === 0 && !tutFlagged('night1');
 
 function heard(): { glyph: 'note' | '?' | 'hs'; glyphCol?: Col; parts: [string, Col][] } | null {
   const n = N(), a = n.apt;
@@ -39,13 +43,13 @@ function middle(hover: string) {
     return { win: { label: 'ASLEEP', labelCol: 'purple' as Col, right: n.apt.wake >= T.WAKE_TEXT ? 'stirring' : 'shh', bar: Math.min(1, n.apt.wake / 100), barCol: 'lilac' as Col,
       marks: [T.WAKE_TEXT / 100], barLabels: [[T.WAKE_TEXT / 100, 'texts you'], [1, 'gets up']] as [number, string][], barTip: 'wake' } };
   }
-  if (v.stage === 'idle' && S.g.day === 0 && n.apt.cued && !n.headset && END_HINT[n.apt.activity]) { label = 'listen'; body = END_HINT[n.apt.activity]; tone = 'warn'; }   // first night: name the tell
+  if (v.stage === 'idle' && firstNight() && n.apt.cued && !n.headset && END_HINT[n.apt.activity]) { label = 'listen'; body = END_HINT[n.apt.activity]; tone = 'warn'; }   // first night: name the tell
   if (n.leanSpotted && v.stage === 'idle') return { win: { label: 'HER', pink: true, line: n.leanSpotted.good ? '"Enjoying the view?" She blushes and turns back.' : '"Enjoying the view, creep?"' } };   // she saw you leaning in (#77)
   if (v.kind === 'tease') return teaseWin();   // she wants you (#85, #89)
   if (v.stage === 'idle' && n.herAsk) return askWin();       // "Babe, towel!", "Babe, bring my wine?" (#93, #88)
   if (v.stage === 'idle' && n.herThanks && !n.pre) return thanksWin();
   if (v.stage === 'far' && !n.headset) { label = 'footsteps'; body = 'Footsteps... is she coming?'; tone = 'warn'; }
-  if (v.stage === 'hall') { label = 'at the door'; body = S.g.day === 0 ? VISIT_CUE[v.kind] : 'Her shadow is at the door.'; tone = 'alarm'; }
+  if (v.stage === 'hall') { label = 'at the door'; body = firstNight() ? VISIT_CUE[v.kind] : 'Her shadow is at the door.'; tone = 'alarm'; }
   if (v.stage === 'handle') { label = 'door'; body = 'The handle is turning!'; tone = 'alarm'; }
   if (v.stage === 'passing') { label = 'footsteps'; body = 'She walked past. Phew.'; tone = 'warn'; }
   if (v.stage === 'in') {

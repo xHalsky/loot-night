@@ -1,5 +1,5 @@
 # The small pieces (V11, #76; grid doc 7k), the full-frame and right-screen ones, with the real mouse and keys:
-# How to hide at the night's start (Got it), pause (Esc, Resume, How to hide from it), the microsleep (closing, shut,
+# no card at the night's start (#195), pause (Esc, Resume, How to play from it: the record, #194), the microsleep (closing, shut,
 # a click wakes you), away from the PC (charging the phone; the close box comes back early)
 # and the Goblin Fuel inspect window (once, when you first get tired; G drinks; never again). Screenshots
 # test/shots/small_*.png and a sheet test/shots/small_sheet.png next to stills 062 to 065, 075 and 076.
@@ -34,16 +34,8 @@ async def main():
         await go('newGame'); await pg.wait_for_timeout(600)
         await ev("L.launch.skip(); 0"); await pg.wait_for_timeout(400); await go('voiceOk'); await pg.wait_for_timeout(200)   # the boys' chat and the launch come first, then Let's go (test/week.py, test/launch.py)
 
-        # How to hide at the start of the night: the night waits; Got it
-        check(await ev("g.howto") and await disp(pg, 'modalArea') == 'block', 'How to hide opens on Tuesday (the headset is new)')
-        await shot('1_howto', 300)
-        btn = await find('modalArea', 640, 360, x0=250, x1=390, y0=250, y1=330)
-        check(btn is not None, 'its Got it button'); await pg.mouse.click(*btn); await pg.wait_for_timeout(300)
-        check(await ev("g.howto && g.howtoPage === 1") and await disp(pg, 'modalArea') == 'block', 'Got it: tonight\'s stars next (#101)')
-        await shot('1b_stars', 200)
-        btn = await find('modalArea', 640, 360, x0=250, x1=390, y0=250, y1=330)
-        check(btn is not None, 'its Got it button'); await pg.mouse.click(*btn); await pg.wait_for_timeout(200)
-        check(not await ev("g.howto") and await disp(pg, 'modalArea') == 'none', 'Got it closes it')
+        # after Let's go no card: the night runs (the How-to cards and the stars card are gone, #195)
+        check(not await ev("g.howto") and await disp(pg, 'modalArea') != 'block', "Let's go: no card, the night runs")
         await go('dbgDay', '4'); await pg.wait_for_timeout(300)   # the rest on Friday: everything the build has is on (#56)
         await ev("g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map','phone','dog'); n.phoneScript=[]; n.friendsLeft=0; n.visit.nextAt=1e9; n.apt.lastVisitEnd=1e9; n.dog.nextAt=1e9; 0")
         await go('portal'); await pg.wait_for_timeout(800)
@@ -56,10 +48,13 @@ async def main():
         check(not await ev("g.paused"), 'Resume resumes')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         btn = await find('modalArea', 640, 360, x0=330, x1=440, y0=180, y1=240)
-        check(btn is not None, 'How to hide on the pause card'); await pg.mouse.click(*btn); await pg.wait_for_timeout(300)
-        check(await ev("g.howto && !g.paused"), 'How to hide from pause')
+        check(btn is not None, 'How to play on the pause card'); await pg.mouse.click(*btn); await pg.wait_for_timeout(300)
+        check(await ev("g.paused && !g.howto") and await disp(pg, 'modalArea') == 'block', 'How to play from pause: the record (#194)')
+        await shot('2b_record')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        check(not await ev("g.howto"), 'Esc closes How to hide')
+        check(await ev("g.paused"), 'Esc: back to pause')
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
+        check(not await ev("g.paused"), 'Esc again resumes')
 
         # the microsleep: closing, shut, a click wakes you
         await ev("n.blink={state:'closing', lid:0.55, nextIn:999}; g.timeScale=0; 0"); await shot('3_micro_closing', 300)
@@ -87,7 +82,7 @@ async def main():
         check(await ev("n.game && n.game.kind") == 'monster' and await disp(pg, 'rsSmall') == 'none', 'never again: G goes straight to the break')
         check(not errs, 'errors: ' + ('none' if not errs else errs[0]))
         await b.close()
-    pair = {'1_howto': '063__small-pieces__windows__how-to-hide', '2_pause': '064__small-pieces__windows__pause', '3_micro_closing': '075__small-pieces__microsleep__closing',
+    pair = {'2_pause': '064__small-pieces__windows__pause', '3_micro_closing': '075__small-pieces__microsleep__closing',
             '4_micro_shut': '076__small-pieces__microsleep__shut', '5_away': '065__small-pieces__windows__away-charging', '7_inspect': '062__small-pieces__windows__goblin-fuel'}
     rows = [(n, Image.open(pth).convert('RGB')) for n, pth in shots]
     sheet = Image.new('RGB', (1280 * 2 + 8, len(rows) * 728), (20, 16, 26))

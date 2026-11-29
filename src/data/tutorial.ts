@@ -26,6 +26,7 @@ export interface TutDef {
   game?: boolean;         // may show over its own minigame or window (the phone in your hand, her on your lap)
   side?: 'right' | 'left' | 'above' | 'below' | 'over';
   noBank?: boolean;       // never banked (Let's go: a gate every night, not a lesson)
+  now?: boolean;          // its moment is seconds long (the first fight on floor 1): it skips the spacing, not the queue
   record?: string;        // the pause record's line, when the callout's own line reads only in its moment
 }
 
@@ -35,16 +36,16 @@ export const TUT: Record<string, TutDef> = {
   // ---- before the night
   letsgo: { form: 'lesson', rev: 1, group: 'you', title: "Let's go", body: "Press Let's go on your phone to start the night.", target: 'letsgo', noBank: true },
   // ---- the first Monday: the core (each at the first time its trigger happens)
-  tonight: { form: 'headsup', rev: 1, group: 'you', title: 'Raid night', body: "The boys are raiding. She thinks you're working. / Loot deep. Don't get caught playing. / Three stars: floor {floor}, stay unseen, keep her happy.", record: 'Three stars: go deep, stay unseen, keep her happy.' },
+  tonight: { form: 'headsup', rev: 1, group: 'you', title: 'Raid night', body: "The boys are online. She thinks you're working. / Loot deep. Don't get caught playing. / Three stars: floor {floor}, stay unseen, keep her happy.", record: 'Three stars: go deep, stay unseen, keep her happy.' },
   portal: { form: 'lesson', rev: 1, group: 'party', title: 'The dungeon', body: "Click the portal. The night's clock only runs down there.", target: 'portal', side: 'below' },
-  skills: { form: 'lesson', rev: 1, group: 'party', title: 'Skills', body: 'They fight on their own. Skills are yours: press 1, or click.', target: 'skill1', side: 'above' },
+  skills: { form: 'lesson', rev: 1, group: 'party', title: 'Skills', body: 'They fight on their own. Skills are yours: press 1, or click.', target: 'skill1', side: 'above', now: true },
   loot: { form: 'lesson', rev: 2, group: 'party', title: 'Loot', body: 'Click it, or press Space. Leave it and the party walks past.', target: 'drop', side: 'right' },   // rev 2: manual pickup (0.123.0)
   gear: { form: 'lesson', rev: 1, group: 'party', title: 'Gear', body: 'Right-click to wear it. Each class wears its own.', target: 'bagItem', side: 'left' },
   path: { form: 'lesson', rev: 1, group: 'party', title: 'Next floor', body: 'Pick a path. Skulls mean danger.', target: 'paths', side: 'above' },
   steps: { form: 'lesson', rev: 1, group: 'hiding', title: 'Footsteps', body: "She's coming. Press Tab: Excel hides the game.", target: 'taskExcel', side: 'above', urgent: true },
   cover: { form: 'lesson', rev: 1, group: 'excel', title: 'Your job', body: 'The Q4 sales report. Type anything: it pays real money.', target: 'report', side: 'right', excel: true, visit: true },
   clear: { form: 'lesson', rev: 1, group: 'hiding', title: "She's gone", body: 'Press Tab to get back to the raid.', target: 'taskRpg', side: 'above', excel: true },
-  sleep: { form: 'pointer', rev: 1, group: 'you', title: 'Sleep', body: 'Ends the night. Tonight it ends by itself at 01:00.', target: 'sleep', side: 'above', excel: true, record: 'Ends the night and banks the run. Opens at 23:00.' },
+  sleep: { form: 'pointer', rev: 1, group: 'you', title: 'Sleep', body: '{sleep}', target: 'sleep', side: 'above', excel: true, record: 'Ends the night and banks the run. Opens at 23:00.' },
   // ---- when it first matters (any night)
   listen: { form: 'pointer', rev: 1, group: 'hiding', title: 'Listen', body: 'You hear her through the door. Each sound is a room.', target: 'heard', side: 'right', excel: true },
   peek: { form: 'lesson', rev: 1, group: 'hiding', title: 'Your door', body: "Hold it for a quick look at what she's doing.", target: 'door', side: 'right' },

@@ -51,6 +51,8 @@ export function q4NightStart() {
 const sv = () => S.g.q4;
 /** A cell is done once all its digits are in (yours go in a key at a time; the Intern's and Fill Down's at once). */
 export const cellDone = (c: Q4Cell | null) => !!c && (c.d == null || c.d >= String(c.v).length);
+/** The cells you typed on the sheet now (the tutorial's cover: three typed, #195). */
+export const q4YouCells = () => sv().cells.filter(c => !!c && c.by === 'you' && cellDone(c)).length;
 /** Where your next digit goes: the cell you are typing, else the next empty one (-1: none). */
 function openCell(): number {
   const q = sv(), p = q.cells.findIndex(c => !!c && c.by === 'you' && !cellDone(c));

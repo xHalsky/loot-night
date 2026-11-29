@@ -3,6 +3,33 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.129.0 (2026-11-29)
+
+The first Monday without the cards, and without the intro window (#195, T2 of the tutorial).
+
+- **The intro window is gone** ("Loot Night · Raid night. Your guild needs you...", Start Monday night). A stand-in
+  title until the title screen is built: black, PRESS ANY BUTTON, "Play with sound: her footsteps are your warning.",
+  the night that comes next for a returning player, the playtest version in the lower left. Any key or mouse button
+  is the page's first user gesture: the launch's sound plays (checked in a fresh tab). No save: the first Monday's
+  launch; a save: the next night's login.
+- **The four How-to cards are gone** (0.94.0, #124): after Let's go the night starts. On the first Monday one Heads-up
+  ("Raid night": the boys are online and she thinks you're working; loot deep, don't get caught playing; three stars
+  with tonight's floor), then the core as it first happens: the portal, skills (1.5 s into the first fight), the
+  first drop (`loot` rev 2: click or Space), gear, the first floor map, Sleep at 23:00.
+- **The guided first visit:** her first visit waits until the party has been down 40 s (at most 120 s after Let's go),
+  comes as a peek that can't catch, and teaches Tab, the report (three cells) and Tab back, back to back.
+- **When it first matters:** listen, peek (hold the door), the wind-up (the best answer bought, with its key), the
+  first hold, bank it, the town, Souls, the Shop (when Excel pays), the snack run's plate, her patience hearts, Flow,
+  out of position, a full bag.
+- Her note's first-night cues (the end of each activity, each visit's hallway cue) belong to the first night ever
+  played, not to every Monday.
+- Fixed on the way: a Space keyup with no night running threw (the title's press); the away window's and the
+  inspect window's buttons lost their hand pointer every frame (since 0.85.0, the lean's cursor reset).
+- **Tests:** `test/tutmonday.py` (new): a fresh Monday from the title; its overlay log holds no two callouts within
+  20 s outside the guided visit, Pointers a minute apart, one Heads-up, and one Heads-up and one Lesson before the
+  first fight. `test/onboarding.py` removed (the cards and the old title). `test/week.ts`, `test/tips.ts`,
+  `test/lean.ts`, `test/hold.py`, `test/week.py`, `test/small.py`, `test/stars.py` on the new flow. Seeded sims (good, idle) identical.
+
 ## 0.128.0 (2026-11-29)
 
 Paweł approved one tutorial system (spec `claude/loot-night-tutorial-handoff.md`); T1 of three (#194): the system.

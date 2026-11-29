@@ -53,19 +53,20 @@ earlier nights stays on. What is not in yet does not happen and is not shown: no
   40 s **there is no button** (#142, Paweł: no "Age of Judgment is loading" pill), and Esc, Enter, the home bar and the
   close box do nothing. **At 40 s, as the town comes in, the gold Let's go appears and the night waits for it** (#142,
   Paweł: the player clicks to go on; it went down by itself in 0.101.1); Enter, Esc and the home bar work too. Then
-  the How-to cards. **Until the last card closes, nothing else answers** (#173, `ui/hold.ts`): every click in the game,
-  on the desk, in her panel and on the phone (but Let's go and the cards' own buttons), every bag drag, the door and
-  the plan, and the keys (which already went to Let's go or the cards) are refused with a soft "nope", so the party
+  the night starts (the How-to cards are gone, #195: the tutorial's Heads-up comes up in it). **Until Let's go,
+  nothing else answers** (#173, `ui/hold.ts`): every click in the game,
+  on the desk, in her panel and on the phone (but Let's go itself), every bag drag, the door and
+  the plan, and the keys (which already went to Let's go) are refused with a soft "nope", so the party
   can't walk into a dungeon that isn't running yet. **Let's go asks for you:** while it waits it breathes (gold to pale);
   after a refused click (for `LETSGO_NUDGE_SEC`, 4 s) or once it has waited `LETSGO_HINT_SEC` (6 s), it blinks faster
-  with "press to start the night" in gold under it, the phone gives a little shake on the refused click, and the coach
-  marks' gold ring marches round it with a callout beside it ("Press Let's go on your phone to start the night.
-  Nothing else answers until you do."; no close box, the clicks go through). `python3 test/hold.py` checks and shoots
+  with "press to start the night" in gold under it, the phone gives a little shake on the refused click, and the
+  tutorial's gold ring marches round it with its callout beside it ("Press Let's go on your phone to start the night.
+  Nothing else answers until you do."; no close box, the clicks go through; not banked, #194). `python3 test/hold.py` checks and shoots
   it.
   **The boys always text, never send voice notes**
   (#108): **from Tuesday** it is the same live chat, three bubbles (one from each, `NIGHT_CHAT`): banter about her and
   the raid in their chat voice, **never how to play** (#141, Paweł: the boys only talk about your girlfriend in the
-  group chat, never like a tutorial; the How-to cards teach tonight's new things): Tuesday "is she still doing the
+  group chat, never like a tutorial; the tutorial teaches tonight's new things): Tuesday "is she still doing the
   yoga thing in the living room?", Wednesday "we'll call you mid-raid. as is tradition", Thursday "goblin fuel restock
   day", Friday "witching hour at 1. i've seen drops you wouldn't believe", Saturday "she's bored. you're the
   entertainment.", Sunday "monday the patch drops. tonight we farm". After the plug the boys react the same way (Billy
@@ -74,8 +75,7 @@ earlier nights stays on. What is not in yet does not happen and is not shown: no
   nights' chats are paced to the launch from the login (below): their bubbles spread evenly from 26.6 to 29.4 s
   (`CHAT_LOGIN_FROM`, `CHAT_LOGIN_TO`; three bubbles at 26.6, 28.0 and 29.4, the replay's four at 26.6, 27.5, 28.5 and
   29.4), each after up to 1.6 s of dots, all in before Log in is pressed and 3 real s before the town; no button until
-  40 s; then Let's go (#142; `chatDown`), and How to hide
-  follows on a night with a new tile, then tonight's stars; then the night starts. The message stays in The Boys' chat
+  40 s; then Let's go (#142; `chatDown`), and the night starts (its New tonight Heads-up first, #196). The message stays in The Boys' chat
   until the next call. Week two has no chat (nothing new): the phone comes up empty while the login plays, Let's go
   at 40 s.
 - **The launch** (#127, the v2 redesign; [aoj-world.md](aoj-world.md) §6 to §7b; `systems/launch.ts`,
@@ -208,38 +208,45 @@ Goblin Fuel lowers Tiredness and blocks microsleeps while the boost lasts (see [
 
 **Onboarding (the first night, #28).** No tutorial level and no walls of text; the first night teaches by
 happening.
-- **Title:** two lines (raid night, your girlfriend thinks you are doing spreadsheets; the RPG plays itself,
-  your job is to listen, hide and keep everyone happy) and "turn the sound on".
-- **The cards before the night** (the renderer's glass card over the dimmed frame, grid doc 7k; `howtoGame` in
-  `main.ts`; #124). **The first Monday shows four, one area each**, and the night waits until the last one's "Got it"
-  (Enter: the next card, "Next" on the others; Esc skips them all; "1 of 4" in the corner). The pause menu's **How to
-  play** opens all four on any night. A later night with a new tile shows How to hide and Tonight. Each card has a
-  kicker, a title (Jersey 10, [screen.md](screen.md)), its tiles (a small picture, a number, a name, one to three
-  sentences) and a foot, **and every line on a card is about that card's area only** (Paweł, #124: the old How to hide
-  mixed a snack run that said nothing about what to do, a door peek tacked onto listening, and the party's controls in
-  her foot).
-  1. **Your party** · "The party fights by itself.": Runs (down through the Dungeon Portal, the party fights on its
-     own, pick the next floor on the map), Skills (each hero's under the fight, the lit ones' keys 1, Z, Q or A; grey
-     is locked or has nothing to hit, #123), Loot (drops where enemies fall, the front hero picks them up, the green
-     arrow and right-click, class gear), Bank it (the town portal banks the run; a wipe loses its loot and gold).
-     Foot: the city (Merchant for gold, Salvage Forge for Souls, buildings and skills; each trip 15 minutes).
-  2. **How to hide** · "Hide the game before she sees it.": Listen (where she is by sound, the last-heard line,
-     footsteps mean she is coming), Tab to Excel (now, never wait for the handle; seen = caught), Peek (until lean in
-     replaces it on Tuesday: hold the door, the wider the more she sees you), What she wants (each visit's hallway cue
-     and its answer: Monday a peek and a snack run, which only looks at the desk, so you take the plate; Tuesday the
-     chat; Thursday the cans and the cuddle), then the Headset and Lean in from Tuesday. Foot: her patience (the
-     hearts): it wears thin, a visit you get through wins some back, a catch costs a lot and weakens the party, and
-     at none she pulls the plug and the night starts over. Tonight's new tiles are framed gold with "new tonight":
-     the headset, lean in and What she wants (the chat) on Tuesday, What she wants on Thursday.
-  3. **Your job** · "Excel is your cover. It pays, too.": Your cover (Tab or the taskbar; the party fights on without
-     your skills), Work (Sum or Space, the Fill cell's corner, Sort x2, Hustle up to x3 right after you tab in), Spend
-     (macros, and the Shop on your phone). Foot: busy while she peeks, she leaves sooner; idle, she lingers and asks.
-     This is where Excel's pay is taught since Lance's line left the first chat (0.91.2).
-  4. **Tonight** · "Three stars make a good night.": Floor N (reach it in any run tonight: a chest with an item in
-     the morning), Don't get caught (tomorrow starts with `STAR_UNSEEN_GOODWILL` more Goodwill), Keep her happy (log
-     off before the tag by her name says furious: she makes you breakfast). Foot: stars count when you log off with
-     Sleep on the taskbar from 23:00; on Monday the night also ends by itself at 01:00, the run banked; a pulled plug
-     gives none.
+- **The title's stand-in** (#195, until the title screen is built, `claude/loot-night-title-handoff.md`): black,
+  **PRESS ANY BUTTON** in gold (Silkscreen, blinking 0.77 s on, 0.43 s off), for a returning player the night that
+  comes next under it ("TUESDAY · NIGHT 2"), one line "Play with sound: her footsteps are your warning.", and the
+  playtest build's version in the lower left (for bug reports). Any key or mouse button, once: it flashes, and 0.35 s
+  later no save starts the first Monday's whole launch, a save the night that comes next from its login. **The press is
+  the page's first user gesture**, so the launch's sound plays (checked in a fresh tab, `test/tutmonday.py`). The intro
+  window it replaces ("Loot Night · Raid night. Your guild needs you...", Start Monday night, Monday to Sunday, Esc
+  pause) is gone: its premise is the launch, the boys' chat and the `tonight` Heads-up; "the RPG plays itself" is the
+  `skills` Lesson; Esc is in the pause record.
+- **The first Monday, taught by playing** (#195; the cards it replaces: #124's four, Your party, How to hide, Your job,
+  Tonight). After Let's go one **Heads-up**, "Raid night": "The boys are online. She thinks you're working." / "Loot
+  deep. Don't get caught playing." / "Three stars: floor N, stay unseen, keep her happy." (tonight's floor: the Deep
+  star's target had no other place since the Tonight card). Then each thing at the first time it happens:
+  - **The core:** `portal` (the Dungeon Portal: "Click the portal. The night's clock only runs down there."),
+    `skills` (1.5 s into the first fight, Dutch's first well: "They fight on their own. Skills are yours: press 1, or
+    click."; its moment is seconds long, so it skips the spacing), `loot` (rev 2, the first drop's pillar: "Click it,
+    or press Space. Leave it and the party walks past."; right after `skills`), `gear` (the next walk with something
+    wearable, the item in the bag, his own first: "Right-click to wear it. Each class wears its own."), `path` (the
+    first floor map: "Pick a path. Skulls mean danger."), `sleep` (a Pointer at 23:00 on Sleep: "Ends the night.
+    Tonight it ends by itself at 01:00.").
+  - **The guided first visit:** while `steps` isn't banked, her first visit waits until the party has been down
+    `TUT_GUIDED_AFTER_SEC` (40 s, at most `TUT_GUIDED_MAX_SEC` 120 s after Let's go), then comes as a peek that can't
+    catch him (the night's safe first chance). `steps` (urgent, the footsteps, the Excel task button: "She's coming.
+    Press Tab: Excel hides the game."), `cover` (her at the door with Excel up, the report: "The Q4 sales report. Type
+    anything: it pays real money.", three cells typed) and `clear` (she has left, the Age of Judgment task button:
+    "Press Tab to get back to the raid.") run back to back.
+  - **When it first matters** (any night): `listen` (her first sound 20 s after `clear`, the last-heard line),
+    `peek` (her next activity, the door in the webcam: "Hold it for a quick look at what she's doing."), `windup` (the
+    first SMASH: the best answer bought, with its key: Bash 2, Taunt 1, Ward S), `hold` (the first rare-or-better
+    hold), `bank` (floor 2 cleared or a hero under 40% after a fight: "A wipe loses this run's loot. The town portal
+    keeps it."), `town` (back in town with a plot affordable: "Gold and Souls build the town. Click a plot."), `souls`
+    (a tree node affordable, the Skill Tree tab), `shop` (Excel just paid and covers a Shop item: "Excel money buys real
+    things. Pick it up: Shop."), `snack` (the first snack run's plate), `mood` (her first heart lost: "Her patience:
+    When the last heart goes, she pulls the plug."), `flow` (Flow's first step up), `outpos` (a hero first out of
+    position), `bagfull`.
+  - **No callout, on purpose:** curios, getting caught, the morning, Excel past its first three cells, enemies, the
+    plan, the Auction House, auras: each says what it is where it is.
+  - **The triggers** are `src/systems/tutwatch.ts`: what happened to this player, watched each frame (the systems
+    stay as they are; the sims never run it).
 - **The tutorial: one system, taught by playing** (#194, T1; spec `claude/loot-night-tutorial-handoff.md`; the
   registry `src/data/tutorial.ts`, the scheduler `src/systems/tutorial.ts`, drawn by `small.js` drawTut). It replaces
   the coach marks (#42). Every teaching moment is a callout in one of three forms, in one look that nothing else uses:
@@ -290,12 +297,24 @@ happening.
 - **Labelled cues on the first night:** the her-note names the hallway cue of each visit type (`VISIT_CUE`; a snack
   run's says to take the plate: there are no cans on Monday, #124) and,
   new, the cue that ends each activity (`END_HINT`: "The kettle clicked off. Tea, then maybe a snack run.").
-  Later nights rely on the sound.
-- Tests: `npx tsx test/tips.ts`, `python3 test/onboarding.py` (screens: `test/onb_*.png`), `npx tsx test/tutorial.ts`
+  Later nights rely on the sound. Only **the first night ever played** (#195: `night1`, kept with the tutorial's bank
+  once a night reaches its end), so a new game from Monday doesn't repeat them.
+- Tests: `npx tsx test/tips.ts`, `npx tsx test/tutorial.ts`
   (the words and the rules), `python3 test/tutorial.py` (a Lesson in the browser, the bank across a new game, the
-  record; screens: `test/shots/tut_*.png`).
+  record; screens: `test/shots/tut_*.png`), `python3 test/tutmonday.py` (a fresh first Monday from the title, the
+  overlay's log and its spacing; screens `test/shots/tutmon_*.png`, the log `test/shots/tutmonday.log`).
 
 ## Decisions
+
+- **The first Monday without the cards; the intro window gone** (0.129.0, #195, T2). One Heads-up, then each thing
+  as it first happens; the first visit guided and safe. Calls the spec left to the build, for Paweł's review: the
+  Heads-up's third line names tonight's floor (the Tonight card was its only place); `skills` skips the spacing (floor
+  1's fights last seconds: under the 20 s rule it missed fight after fight); `loot` comes right after it (the first
+  drop falls in the same fight); the guided visit waits for 40 s down (in town she'd find the RPG's town on screen,
+  with nothing yet to teach Tab); `shop` fires when Excel pays, not at 20:00 (at 20:00 the wallet's $50 already covers
+  Flowers, and it would beat the first fight); her note's first-night cues keyed to the first night ever played.
+  Rejected: the four cards kept as a How to play page (the record replaces them, filled as you go); a Heads-up per
+  core thing (one at 20:00 is the rule); `skills` urgent (it would jump her footsteps).
 
 - **One tutorial system, banked in the player's settings** (0.128.0, #194, T1; Paweł approved the spec 2026-11-29: the
   cards before the first Monday were overwhelming, and nothing should repeat after a restart). The coach marks become

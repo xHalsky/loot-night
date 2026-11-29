@@ -18,7 +18,7 @@ import { askAttention } from '../ui/attention';
 import { MARKS } from '../data/marks';
 import { overtimeGold } from './affixes';
 import { curioDmgMult, curioSpeedMult, partyCrit, partyCdMult } from './curios';
-import { tut } from './tutorial';
+import { tut, tutDid } from './tutorial';
 import { POS_X, ENEMY_SLOTS, MID_SLOT, HEAD_Y } from '../core/arena';
 import { dropFromKill } from './loot';
 import { layFallen } from './corpses';
@@ -174,6 +174,7 @@ export function queueAbility(heroIdx: number, slot: number) {
   // Cast right now: no waiting for the hero's turn, no global cooldown.
   h.lunge = 0.3;
   sfx.press();   // #192: the press answers at once, under the skill's own sound
+  tutDid('skills');   // the player's own cast (#195)
   castAbility(h, slot);
 }
 

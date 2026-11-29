@@ -7,7 +7,7 @@ const toast = toastAs('LOOT');   // feed tag (#49)
 import { LIFE_AFFIXES, CROSS_AFFIXES, INSOMNIAC_AFFIXES, SPECIAL_BY_ID, type SpecialAffix } from '../data/affixes';
 import { crossBonus, isWitching } from './affixes';
 import { sfx } from '../ui/audio';
-import { tut } from './tutorial';
+import { tut, tutDid } from './tutorial';
 import { noteDrop, rareWhy, setRareWhy, PACE } from './pacing';
 import { blessPow } from './run';
 import { ENEMY_SLOTS, FLOOR_Y } from '../core/arena';
@@ -243,6 +243,7 @@ export function takeDrop(id: string | null, auto = false): boolean {
     return false;
   }
   n.floorLoot = n.floorLoot.filter(x => x !== l);
+  if (!auto) { tutDid('loot'); if (l.hold) tutDid('hold'); }   // taken by hand (#195)
   markRun(l.entry);
   if (l.hold) PACE.heldSec += l.hold.max - l.hold.left;
   PACE.picked++; if (isHigh(l.entry)) { PACE.pickedHigh++; if (l.entry.kind === 'item') PACE.pickedRare++; }   // rare+ items, and maps and feathers

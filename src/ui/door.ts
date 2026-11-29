@@ -21,6 +21,8 @@ const TOP = 34, BOT = 370, X0 = 48, DW = 184;   // door opening, centred in the 
 export const PLAN_RECT = { x: -30, y: 122, w: 64, h: 74 };
 const HIM_X = 140, HIM_Y = 394;   // centred; his hair stays below the light gap under the door (#40)
 /** What a click on the webcam view hits. */
+/** The door in the webcam view (the camera's px, as doorHit reads them): what the tutorial's peek Lesson rings (#195). */
+export const doorRect = (): [number, number, number, number] => [X0 - 6 + OFF, TOP - 6, DW + 12, BOT - TOP + 14];
 export function doorHit(x: number, y: number): 'door' | 'plan' | null {
   x -= OFF;
   const P = PLAN_RECT;

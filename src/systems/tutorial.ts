@@ -36,21 +36,22 @@ export const banked = (id: string) => (bank().seen[id] ?? 0) >= (TUT[id]?.rev ??
 /** Not banked yet and tutorials on: the systems keep its first chance safe (rule 6). */
 export const tutPending = (id: string) => tutOn() && !banked(id);
 
-interface Cur { id: string; t: number; arg: string; mark: number; town: boolean; clock: number; first: boolean }
+interface Cur { id: string; t: number; arg: string; mark: number; town: boolean; clock: number; first: boolean; t0?: number }
 let cur: Cur | null = null;
 const queue: { id: string; at: number; arg: string }[] = [];
 let rt = 0, ct = 0, lastEnd = -1e9, lastPtr = -1e9;
 const GUIDED = ['steps', 'cover', 'clear'];   // the first visit, back to back (no spacing inside)
 let guided = false;
 /** A chain: the next one comes right after the one before it (the first visit; lean in's three), no spacing inside. */
-const PREV: Record<string, string> = { cover: 'steps', clear: 'cover', lean2: 'lean1', lean3: 'lean2' };
+const PREV: Record<string, string> = { cover: 'steps', clear: 'cover', lean2: 'lean1', lean3: 'lean2', loot: 'skills' };   // loot: the first drop comes right after the first fight's skills
+const CHAIN_SEC: Record<string, number> = { loot: 90 };
 const endedAt: Record<string, number> = {};
 let block: (id: string, d: TutDef) => boolean = () => false;
 /** main.ts: what only the page knows blocks a callout (the inspect window, the plan on the wall, the phone in hand). */
 export const setTutBlock = (f: (id: string, d: TutDef) => boolean) => { block = f; };
 
 /** The overlay's log (F1): each callout, its form, the clock when it showed, seconds on screen, how it ended. */
-export const tutLog: { id: string; form: string; clock: string; secs: number; how: string }[] = [];
+export const tutLog: { id: string; form: string; clock: string; secs: number; how: string; at?: number; end?: number; town?: boolean; ptrClock?: boolean }[] = [];
 
 /** A callout's trigger came (rule 8). arg: what it rings when that's a thing (a drop's id, a hero's index). */
 export function tut(id: string, arg: string | number = '') {
@@ -76,6 +77,9 @@ function put(id: string) {
   tutKeep();
 }
 
+/** A flag kept with the bank (not a callout): 'night1', the first night played to its end (#195). */
+export function tutFlag(key: string) { if (!live) return; const b = bank(); if (b.seen[key]) return; b.seen[key] = 1; tutKeep(); }
+export const tutFlagged = (key: string) => !!bank().seen[key];
 /** The callout up now, for main.ts to draw: its id, form, arg, seconds up, and whether to write out the crawl line. */
 export function tutCur() { return cur ? { id: cur.id, def: TUT[cur.id], arg: cur.arg, t: cur.t, first: cur.first } : null; }
 /** The game crawls under a Lesson. */
@@ -122,24 +126,31 @@ const clockRuns = () => clockRate() > 0;
 const HU_AT20 = new Set(['tonight', 'new_tue', 'new_wed', 'new_thu', 'new_fri', 'new_sat']);
 function spacingOk(id: string, d: TutDef): boolean {
   if (d.form === 'headsup') { const h = (N().tutHu ??= { at20: 0, during: 0 }); return HU_AT20.has(id) ? h.at20 < 1 : h.during < 1; }
-  if (d.urgent || inTown() || (guided && GUIDED.includes(id)) || (PREV[id] && rt - (endedAt[PREV[id]] ?? -1e9) < 30)) return true;
+  if (d.urgent || d.now || inTown() || (guided && GUIDED.includes(id)) || (PREV[id] && rt - (endedAt[PREV[id]] ?? -1e9) < (CHAIN_SEC[id] ?? 30))) return true;
   if (rt - lastEnd < T.TUT_GAP_SEC) return false;
   if (d.form === 'pointer' && clockRuns() && ct - lastPtr < T.TUT_POINTER_GAP_SEC) return false;
   return true;
 }
-const rank = (d: TutDef) => (d.urgent ? 0 : d.form === 'pointer' ? 2 : 1);
+const rank = (d: TutDef) => (d.urgent ? 0 : d.now ? 0.5 : d.form === 'pointer' ? 2 : 1);
 
 function show(q: { id: string; arg: string }) {
   const d = TUT[q.id], b = bank() as { crawlSaid?: boolean }, n = N();
   const first = d.form === 'lesson' && !b.crawlSaid;
   if (first) { b.crawlSaid = true; tutKeep(); }
-  cur = { id: q.id, t: 0, arg: q.arg, mark: TESTS[q.id]?.mark?.() ?? 0, town: inTown(), clock: n.clock, first };
+  cur = { id: q.id, t: 0, arg: q.arg, mark: TESTS[q.id]?.mark?.() ?? 0, town: inTown(), clock: n.clock, first, t0: rt };
   if (d.form === 'pointer' && clockRuns()) lastPtr = ct;
   if (d.form === 'headsup') { const h = (n.tutHu ??= { at20: 0, during: 0 }); if (HU_AT20.has(q.id)) h.at20++; else h.during++; }
   if (GUIDED.includes(q.id)) guided = true;
+  ran.add(q.id);
   chime?.();
 }
 let chime: (() => void) | null = null;
+const ran = new Set<string>();
+/** It has shown at least once since the page opened (the guided visit's clear follows a cover that showed). */
+export const tutRan = (id: string) => ran.has(id);
+let watch: ((dt: number) => void) | null = null;
+/** The triggers (systems/tutwatch.ts) register here: they run each frame before the next callout is picked. */
+export const setTutWatch = (f: (dt: number) => void) => { watch = f; };
 /** The one chime (ui/tutsound.ts), set by main.ts so the systems stay free of audio. */
 export const setTutChime = (f: () => void) => { chime = f; };
 
@@ -149,9 +160,9 @@ function end(how: string) {
   cur = null; endedAt[c.id] = rt;
   if (how === 'done' || how === 'shown' || how === 'got') put(c.id);
   else if (how === 'closed' || how === 'passed') { b.shows[c.id] = (b.shows[c.id] ?? 0) + 1; if (b.shows[c.id] >= T.TUT_SHOWS_MAX) put(c.id); else tutKeep(); }
-  if (!c.town && !d.urgent && !(guided && GUIDED.includes(c.id))) lastEnd = rt;
+  if (!c.town && !d.urgent) lastEnd = rt;   // the chains skip the spacing in spacingOk; the last of one starts it again
   if (c.id === 'clear' || !GUIDED.includes(c.id)) guided = false;
-  tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how });
+  tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how, at: Math.round((c.t0 ?? rt) * 10) / 10, end: Math.round(rt * 10) / 10, town: c.town });
   if (tutLog.length > 60) tutLog.shift();
 }
 
@@ -162,6 +173,7 @@ export function updateTutorial(dt: number) {
   if (g.paused) return;
   rt += dt; if (!g.howto && !g.voice && clockRuns()) ct += dt;
   if (bank().off) { if (cur) end('passed'); queue.length = 0; return; }
+  watch?.(dt);
   if (cur) {
     const d = TUT[cur.id], te = TESTS[cur.id];
     cur.t += dt;

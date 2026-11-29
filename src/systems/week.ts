@@ -52,23 +52,13 @@ export const dayName = (day = S.g.day ?? 0) => WEEK()[((day % WEEK().length) + W
 /** When she goes to bed tonight (Infinity: she stays up). */
 export const bedAt = () => { const b = rules().bed; return b ? b - (S.g.night?.wear?.top === 'pjset' ? T.GIFT_PJ_BED_MIN : 0) : Infinity; };   // the pajama set (#91): 30 min earlier
 
-/** How to hide's tiles tonight (grid doc 7k): one per thing that is on, tonight's new ones framed gold. What she
- *  wants' words follow the visit types that are on (mon: peek and snack; tue: + chat; thu: + cuddle, the cans). */
-export function howtoTiles(): { ids: string[]; isNew: string[]; answer: 'mon' | 'tue' | 'thu' } {
-  const ids = on('lean') ? ['listen', 'tab', 'answer'] : ['listen', 'tab', 'peek', 'answer'], isNew: string[] = [];   // holding the door: a peek on Monday, lean in from Tuesday (#124)
-  if (on('headset')) { ids.push('headset'); if (isNewTonight('headset')) isNew.push('headset'); }
-  if (on('lean')) { ids.push('lean'); if (isNewTonight('lean')) isNew.push('lean'); }   // lean in (#77): five tiles from Tuesday
-  if (isNewTonight('chat') || isNewTonight('cuddle') || isNewTonight('fuel')) isNew.push('answer');   // What she wants grows: the chat on Tuesday (#124), the cuddle and the cans on Thursday
-  return { ids, isNew, answer: on('cuddle') || on('fuel') ? 'thu' : on('chat') ? 'tue' : 'mon' };
-}
-/** How to hide opens before the night: the first Monday, and any night with a new tile. */
-export const howtoOpens = () => rules().day === 0 || howtoTiles().isNew.length > 0;
-/** The boys' 20:00 chat goes down: it stays in The Boys' chat until the next call (#102); How to hide next on a night
- *  that has it, else the night starts. Let's go does it, once the launch is over (#142). */
+/** The boys' 20:00 chat goes down: it stays in The Boys' chat until the next call (#102), and the night starts (the
+ *  How-to cards are gone, #195: the tutorial's Heads-up comes up in the night). Let's go does it, once the launch is
+ *  over (#142). */
 export function chatDown() {
   const v = S.g.voice; if (!v) return;
   if (v.chat.length) boysLog([['sys', v.date], ...v.chat.map(([w, s]) => ['l', `${w}: ${s}`] as ['l', string])]);
-  S.g.voice = null; S.g.howto = howtoOpens();
+  S.g.voice = null; S.g.howto = false;
 }
 
 /** The boys at 20:00 (grid doc 7m), always in their chat (#108): the first Monday they're stoked (#102); after that
