@@ -344,6 +344,8 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   const g = S.g, n = N();
   if (n.location === 'town' && n.townTab === 'tree') return { tree: treeView(treeHov ?? n.treeSel ?? null) };
   if (n.location === 'town') return { town: townView(townHov) };
+  // a path taken (#181): the map stays, the taken card lit, and fades to black while the party goes down the stair
+  if (n.phase === 'descend' && n.paths) return { paths: pathsView(n.descend?.k ?? -1, 0), fade: Math.min(1, n.phaseT / T.DESCEND_FADE_SEC) };
   if (n.phase === 'mapChoice' && n.paths) return { paths: pathsView(hov, hovT) };
   // the party in marching order, front first (#52, 1.6): position 1 is S.g.heroes[0]
   const order = g.heroes.map((h, i) => ({ h, i }));
@@ -414,7 +416,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   // (k: how far it has come, 0 to 1; still: how far it has to go, so the page knows where the floor will stop)
   const door = n.door ? { x: Math.round(n.door.x), open: n.phase === 'exit' ? Math.min(1, n.phaseT / T.DOOR_OPEN_SEC) : 0,
     k: n.door.x0 > T.DOOR_X ? (n.door.x0 - n.door.x) / (n.door.x0 - T.DOOR_X) : 1, still: n.door.x - T.DOOR_X } : null;
-  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk', door, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk', door, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null };
 }
 

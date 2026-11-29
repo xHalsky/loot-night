@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.119.0 (2026-11-29)
+
+Paweł on 0.118.1: the steps are too fast, all wrong: real steps, only 3 or 4, "thump, thump. thump, door creak"; and
+the next floor shows up too fast after choosing the path: the sound should play with a short delay, the floor showing
+up with a fade (#181).
+
+- `rpg_descend`: three heavy steps at a walking pace in the stair's ring (0, 0.5 and 1.16 s: thump, thump. thump), then
+  the latch and a real door's creak pitched down, opening in the same stair (at 1.56 s). The harp is gone.
+- A path taken no longer starts the next floor at once: a new `descend` phase. The map fades to black (dithered) over
+  `DESCEND_FADE_SEC` (0.35 s), the screen stays dark while the steps play, and at `DESCEND_SEC` (1.62 s, the door) the
+  next floor starts and fades in over `FLOOR_FADE_SEC` (0.9 s). Nothing can be clicked while it is dark.
+- **Balance:** 1.62 s more per floor. 48 seeded bot nights (good): depth 5.8 -> 5.7, gold 231 -> 222, stars 3.00 ->
+  3.00, the night's end 1:02 -> 1:01. Sim baselines updated; `test/routes.ts` waits out the descent.
+- `test/tooltips.py` fails (no shots taken) before this change too (not touched here).
+
 ## 0.118.1 (2026-11-29)
 
 Paweł on 0.118.0: the trash approved; the route choice's sound too simple, lacking fidelity, the steps' weight and the

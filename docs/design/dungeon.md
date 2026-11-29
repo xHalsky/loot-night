@@ -346,8 +346,11 @@ sill, the broken halo gilt on the keystone, a candle on an iron bracket each sid
 from below, with their sound (the bolt, the hinges groaning, the leaves landing against the walls); the party marches
 to the door on the stopped floor at `EXIT_PACE`, in marching order, the front hero picking up anything he walks over,
 and each hero steps up onto the sill and into the dark (`EXIT_FADE_SEC`, his HP bar gone with him). When the last is
-through, the floor is cleared (the bounty, the sound) and the route choice opens; taking a path plays the party
-going down the stair and through the next floor's door (`rpg_descend`, #179). About 1.5 s more per floor than the
+through, the floor is cleared (the bounty, the sound) and the route choice opens. **Taking a path** (#181,
+`DESCEND_*`, `FLOOR_FADE_SEC`): the map fades to black (dithered, as the launch's fades) over `DESCEND_FADE_SEC` while
+the party goes down the stair behind the door: three heavy steps in the stair's ring, "thump, thump. thump"
+(`rpg_descend`). At `DESCEND_SEC` (1.62 s) the next floor's door creaks open and the floor starts, fading in from black
+over `FLOOR_FADE_SEC` (the battle area and its bar alike). Nothing can be clicked while it is dark. About 1.5 s more per floor than the
 old walk out (`WALK_SEC`); the foreground's twisted pillar is eased aside while the door comes up, so it never stands
 in front of it. A shrine floor still ends at once (no walk); a vault floor's walk ends at its door.
 
@@ -503,19 +506,18 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
 
 ## Decisions
 
-- **Taking a path sounds like going down** (0.118.0, #179; 0.118.1, #180; Paweł, 2026-11-29: party members walking
-  down stairs, then doors opening, short but pleasant so the click feels good; then: too simple, lacking fidelity, the
-  steps' weight and a medieval staircase's reverb). `rpg_descend` replaces the parchment's rustle: eight steps down a
-  stone stair, the four heroes in turn, each with his weight in it (a low-mid thump as the body lands, a real boot
-  recording pitched down, the stone's knock, the heel's click, the sole scuffing the grit a beat later) and his own
-  layer (the knight's plate and mail, the rogue's soft leather, the mage's robe, the priest's staff knocking the step
-  ahead). They sit in the stair: a stone tube's close walls throw every step straight back (a flutter of short
-  echoes) and it rings on, dark; as they wind down each step comes back duller and further and more of it is the stair.
-  At the bottom the latch and the next floor's door in the same ring, a breath of air and a harp rising D, A, D, F
-  sharp. About 1.6 s before its tail; baked at 64 kbit/s. It follows the floor's door (#178). Rejected: a long
-  groaning door (the floor's door has one); a fanfare (a boss slain's); the weight as sub-bass (94% of the energy under
-  150 Hz washed through the stair and small speakers lose it: it lives in the low mids); the console's big hall for
-  the stair (a stair is a tight stone tube, not a hall).
+- **Taking a path: down the stair in the dark, the next floor fading in** (0.119.0, #181; Paweł, 2026-11-29). The
+  sound went three rounds: 0.118.0 (#179: eight quick steps, a door, a harp: "too simple, lacks fidelity, the steps'
+  weight, a medieval staircase's reverb"), 0.118.1 (#180: the same eight with weight and a stairwell: "too fast, all
+  wrong; real steps, only 3 or 4: thump, thump. thump, door creak"), now: three heavy steps at a walking pace in the
+  stair's ring (each a low-mid thump as the body lands, a real boot recording pitched down, the stone's knock, the
+  heel's click, the sole scuffing a beat later, the knight's plate and mail), a pause before the third, then the latch
+  and a real door's creak pitched down, opening in the same stair. And the next floor no longer appears the instant the
+  card is clicked: the map fades to black, the screen stays dark while they go down, and the floor fades in as its door
+  opens (a `descend` phase the sims run too: 1.62 s more per floor; 48 bot nights: depth 5.8 to 5.7, gold 231 to 222,
+  stars 3.00). Rejected: the eight-step patter (it read as running, not walking down a stair); the harp on the door
+  (not in Paweł's "thump, thump. thump, door creak"); the weight as sub-bass (it washed through the stair and small
+  speakers lose it: it lives in the low mids); a dark beat with the dungeon still drawn under it (the fade is the beat).
 - **A floor ends at its door** (0.117.0, #178; Paweł, 2026-11-29: the level scrolling stops, the party marches to the
   right end of the screen and through a visible door). The walk out used to just scroll on until the route map took
   over the battle area: nothing said the floor was over. Now the corridor ends in a wall with a door; the scroll stops

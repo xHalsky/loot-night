@@ -1554,37 +1554,29 @@ def register(cue, write, kenney):
 
     @cue('rpg_descend')
     def _descend():
-        """A path card taken (the route choice, #179): the party goes down the stone stair behind the floor's door, each
-        in his own step and with his weight in it (the knight's plate and mail, the rogue's soft leather, the mage's robe,
-        the priest's staff), the stair's close walls throwing every step back; they wind down and away, less of each step
-        and more of the stair. At the bottom the latch and the next floor's door, in the stair's ring, and a harp
-        rising: down we go."""
+        """A path card taken (the route choice, #179 to #181): three heavy steps down the stone stair behind the floor's
+        door, at a walking pace, in the stair's ring ("thump, thump. thump"), then the next floor's door creaking open in
+        the same stair. The screen is dark while it plays; the next floor fades in with the door (DESCEND_SEC)."""
         D.seed(18700)
-        order = ['knight', 'rogue', 'mage', 'priest']
-        dry, send = np.zeros(secs(2.2)), np.zeros(secs(2.2))
-        at = 0.0
-        for k in range(8):
-            q = k / 7
-            x = stair_step(order[k % 4], k)
-            place(dry, D.lp(x, 10500 - 5500 * q), at, 1.0 - 0.45 * q)              # winding down: duller, further
-            place(send, x, at, 0.55 + 0.35 * q)
-            at += 0.13 + 0.035 * D.rng.random() + (0.03 if k % 4 == 3 else 0)
-        d0 = at + 0.05                                                              # the door at the bottom, in the stair
+        dry, send = np.zeros(secs(3.6)), np.zeros(secs(3.6))
+        for k, at in enumerate((0.0, 0.5, 1.16)):                                # thump, thump. thump
+            x = stair_step('knight', k + 1, 1.15)
+            place(dry, D.lp(x, 9500 - 1500 * k), at, 1.0 - 0.07 * k)              # each one a turn further down
+            place(send, x, at, 0.65 + 0.1 * k)
+        d0 = 1.56                                                                 # the door at the bottom
         door = Mix()
-        door.add(K('metal_latch', -4), 0.0, 0.8)
-        door.add(thunk(150, 0.14, 0.04), 0.012, 0.55)
-        door.add(kick(110, 60, 0.18, 0.05, 1.3), 0.012, 0.35)
-        door.add(D.fade(K('creak_1', -7)[:secs(0.4)], 0.005, 0.14), 0.08, 0.5)
+        door.add(K('metal_latch', -4), 0.0, 0.75)
+        door.add(thunk(150, 0.14, 0.04), 0.012, 0.45)
+        door.add(D.lp(K('door_open_2', -3), 6500), 0.1, 0.95)                    # the leaf creaking open on its hinges
+        door.add(K('creak_2', -6), 0.22, 0.35)
         dx = door.out()
-        place(dry, D.lp(dx, 4500), d0, 0.55)
-        place(send, dx, d0, 0.9)
+        place(dry, dx, d0, 0.85)
+        place(send, dx, d0, 0.7)
         m = Mix()
         m.add(dry, 0.0, 1.0)
-        m.add(stairwell(send), 0.0, 0.5)
-        m.add(D.lp(D.white(0.6), 900) * D.env_lin(0.6, [(0, 0), (0.15, 1), (0.6, 0)]), d0 + 0.1, 0.12)   # the next floor's air
-        for kk, n_ in enumerate(('D4', 'A4', 'D5', 'F#5')):                           # and a harp rising: down we go
-            play(m, 'harp', n_, d0 + 0.14 + kk * 0.07, 0.9, 0.5 - kk * 0.05)
-        out('rpg_descend', m, drive=0.3, wet=0.07, decay=1.2, profile='gamehq')
+        m.add(stairwell(send, decay=1.9), 0.0, 0.5)
+        m.add(D.lp(D.white(0.9), 900) * D.env_lin(0.9, [(0, 0), (0.3, 1), (0.9, 0)]), d0 + 0.4, 0.1)   # the next floor's air
+        out('rpg_descend', m, drive=0.3, wet=0.06, decay=1.2, profile='gamehq')
 
     # ================================================ loot
     @cue('rpg_floordrop')

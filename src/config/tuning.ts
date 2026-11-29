@@ -153,6 +153,10 @@ export const T = {
   DOOR_PLANT_SEC: 0.4, DOOR_PACE: 110,
   DOOR_ENTER_X: 378, DOOR_X: 294,  // grid px (core/arena.ts), the door's centre: placed here (its wall just off the 334 px area), stops here
   DOOR_OPEN_SEC: 0.7, EXIT_PACE: 84, EXIT_FADE_SEC: 0.4,
+  // a path taken (#181): the map fades to black over DESCEND_FADE_SEC while the party goes down the stair (the
+  // rpg_descend sound: three steps, the next door's latch at about 1.56 s); at DESCEND_SEC the next floor starts and
+  // fades in over FLOOR_FADE_SEC, with the door creaking open
+  DESCEND_SEC: 1.62, DESCEND_FADE_SEC: 0.35, FLOOR_FADE_SEC: 0.9,
   SWING_SEC: 0.42,                // a melee hit's weapon swing (the Knight, the Rogue; #97): wind-up, the cut, back to the guard
   // the boys' chat between the calls (#109; systems/boys.ts): text pacing only, no effect on play
   BOYS_GAP_SEC: 40,               // at least this long (night seconds) between two posts

@@ -82,6 +82,8 @@ export function drawLiveRpg(cv: HTMLCanvasElement) {
   const fk = launchFadeK(); if (fk > 0) { PK.ditherBlack(cv, fk); hits = []; }   // after the launch the town fades in from black (#127)
   const ms = performance.now() - now; msAvg = msAvg ? msAvg * 0.9 + ms * 0.1 : ms;
   hits = r.hits;
+  const ff = Number(vm.fade) || 0;   // a path taken: the map fades to black, the next floor fades in from it (#181)
+  if (ff > 0) { PK.ditherBlack(cv, ff); if (ff >= 0.5) hits = []; }
 }
 
 // ---- the side panel in the renderer (V2, #53): for now the Skill Tree tab, over the DOM panel

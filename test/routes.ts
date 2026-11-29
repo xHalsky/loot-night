@@ -11,6 +11,8 @@ import { FEATURES, CONDITIONS, type FeatureId, type ConditionId, type PathCard }
 
 function fresh() { S.g = initialState(); S.g.realLifeOff = true; startNight(); S.g.howto = false; travelToDungeon(); }
 function toMap() { debugEndFloor(); }
+/** A path taken goes down the stair first (#181): the next floor starts at the bottom. */
+function down() { for (let t = 0; t < 5 && N().phase === 'descend'; t += 1 / 30) step(1 / 30); }
 function runFloor(card: PathCard, sec = 90) {
   const n = N(); n.paths = [card]; n.safest = 0; choosePath(0);
   const seen: string[] = [];
@@ -32,11 +34,11 @@ for (const f of Object.keys(FEATURES) as FeatureId[]) {
   const want = FEATURES[f];
   const seen = runFloor({ feat: f });
   if (want.curio) ok(seen.includes(want.curio), `feature ${f}: the ${want.curio} curio stood on the floor (saw ${seen.join(', ') || 'none'})`);
-  else { fresh(); toMap(); N().paths = [{ feat: f }]; choosePath(0); ok(N().floorMap === want.map, `feature ${f}: floor map ${N().floorMap}`); }
+  else { fresh(); toMap(); N().paths = [{ feat: f }]; choosePath(0); down(); ok(N().floorMap === want.map, `feature ${f}: floor map ${N().floorMap}`); }
 }
 // conditions stay for the floor and go with it
 for (const c of Object.keys(CONDITIONS) as ConditionId[]) {
-  fresh(); toMap(); N().paths = [{ cond: c }]; choosePath(0);
+  fresh(); toMap(); N().paths = [{ cond: c }]; choosePath(0); down();
   ok(N().cond === c && (!CONDITIONS[c].map || N().floorMap === CONDITIONS[c].map), `condition ${c}: on the floor${CONDITIONS[c].map ? ', map ' + N().floorMap : ''}`);
 }
 // away: the safest card is taken after MAP_AWAY_SEC in all, never a map
@@ -47,6 +49,7 @@ for (let t = 0; t < 2.5; t += 1 / 30) step(1 / 30);
 n.monitor = 'rpg'; for (let t = 0; t < 3; t += 1 / 30) step(1 / 30);
 ok(N().phase === 'mapChoice', 'away 2.5 s then back: still choosing');
 N().monitor = 'excel'; for (let t = 0; t < 2.7; t += 1 / 30) step(1 / 30);
+down();
 ok(N().phase !== 'mapChoice' && N().cond === 'silent' && N().feature === 'shrine', `away 5 s in all: the safest path was taken (${N().feature}, ${N().cond})`);
 // generation: the safest is never a map, a boss floor has one card
 let mapSafest = 0, bossOk = 0;

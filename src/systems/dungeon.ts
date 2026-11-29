@@ -107,11 +107,18 @@ export function choosePath(k: number) {
   const card = n.paths[k];
   let kind: MapKind | 'plain' = 'plain';
   if (card.map) { const e = removeEntry(card.map); if (e && e.kind === 'map') kind = e.map; }
-  n.paths = null; n.mapAway = 0;
-  n.floor++;
-  sfx.aoj('descend');   // down the stair behind the door, through the next floor's (#179)
+  n.mapAway = 0;
+  sfx.aoj('descend');   // down the stair behind the door, through the next floor's (#179, #180)
   if (kind !== 'plain') toast(`Next floor: ${MAP_INFO[kind].name}`, MAP_INFO[kind].color);
-  startFloor(kind, card);
+  n.descend = { k, kind }; n.phase = 'descend'; n.phaseT = 0;   // the map fades to black while they go down the stair (#181)
+}
+/** At the bottom of the stair (#181): the next floor, fading in as its door opens. */
+function arrive() {
+  const n = N(), d = n.descend!, card = n.paths![d.k];
+  n.paths = null; n.descend = null;
+  n.floor++;
+  n.fadeIn = T.FLOOR_FADE_SEC;
+  startFloor(d.kind, card);
 }
 
 /** True while the player is inspecting an item or making a choice: the fight slows down. */
@@ -121,6 +128,7 @@ export function updateDungeon(realDt: number) {
   if (n.location !== 'dungeon') return;
   updateMapAway(realDt);
   updateCorpses(realDt);   // the fallen age, and fade (#154)
+  if (n.fadeIn) n.fadeIn = Math.max(0, n.fadeIn - realDt);   // the new floor fading in (#181)
   const dt = realDt;   // an open item window does not slow the fight: gearing is part of the juggle (#49)
   if (n.goblin) { n.goblin.t -= dt; if (n.goblin.t <= 0) { n.goblin = null; toast('The loot goblin escaped.', '#a999bd'); sfx.goblinLost(); } }
   // the Blood pact (#52, 1.5b): heroes bleed outside fights, never below 1 HP
@@ -171,6 +179,8 @@ export function updateDungeon(realDt: number) {
       n.battleIdx++;
       n.phase = 'walk'; n.phaseT = 0;
     } else if (r === 'wipe') wipe();
+  } else if (n.phase === 'descend') {   // a path taken: dark while the party goes down the stair (#181)
+    if (n.phaseT >= T.DESCEND_SEC) arrive();
   } else if (n.phase === 'exit') {   // the floor stands still: the party marches to the door, and through it (#178)
     moveFloorLoot(0, dt, T.EXIT_PACE * n.phaseT);   // the front hero picks up what he marches over
     if (n.phaseT >= exitSec()) floorEnd();
@@ -233,7 +243,7 @@ function wipe() {
   if (n.dog.stage === 'away' && !n.unplugged) triggerDog();
   toast(`[You] You slam the desk. Noise +${T.ECHO_SLAM_NOISE}.`, '#ff8a80');
   const trash = !n.enemies.some(e => e.boss);
-  n.floorLoot = []; n.dropQueue = []; n.lootFly = []; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.goblin = null; n.curio = null; n.curioAt = null; clearCorpses();
+  n.floorLoot = []; n.dropQueue = []; n.lootFly = []; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.descend = null; n.goblin = null; n.curio = null; n.curioAt = null; clearCorpses();
   loseRun();
   boysSay(trash ? 'wipeTrash' : 'wipe');   // the boys' chat (#109)
   S.g.heroes.forEach(h => { h.downed = false; h.hp = maxHp(h); h.atb = 0; h.queued = null; });
@@ -268,7 +278,7 @@ export function returnToTown() {
   n.clock += T.COST_TRAVEL_MIN;
   sweepFloorLoot();
   bankRun();
-  clearCorpses(); n.location = 'town'; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.goblin = null; n.curio = null; n.curioAt = null; n.phase = 'walk';
+  clearCorpses(); n.location = 'town'; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.descend = null; n.paths = null; n.goblin = null; n.curio = null; n.curioAt = null; n.phase = 'walk';
   toast('Back in town.', '#8fb3ff'); sfx.portal();
 }
 
