@@ -31,24 +31,31 @@ function pxSprite(rects, x, y, s, flip) {
 }
 const pxSize = (rects, s) => [Math.max(...rects.map((q) => q[0] + q[2])) * s, Math.max(...rects.map((q) => q[1] + q[3])) * s];
 
-// ---- loot lying on the floor: a pool of its rarity light, the beam rising from it, motes
+// ---- loot lying on the floor: a pool of its rarity light, the pillar rising from it, motes
 const LOOT_MAT = { common: [M_STONE, 0.7], uncommon: [M_MOSS, 0.78], rare: [M_STONE, 0.9], epic: [M_MAGIC, 0.9], legendary: [M_LOOT, 1], map: [M_UMBER, 0.85] };
+// every drop stands in a pillar of its rarity light (#174: a common one was lost in a pile of corpses), taller and
+// wider the rarer: [height, side columns]; rare and up also cast a soft shaft of light round it
+const LOOT_PILLAR = { common: [30, 0], map: [34, 0], uncommon: [38, 1], rare: [64, 1], epic: [80, 2], legendary: [96, 2] };
 function lootOnFloor(F, it, t, lights) {
   const IX = Math.round(it.x), IY = it.y, [mat, k] = LOOT_MAT[it.r] || LOOT_MAT.common, pulse = 0.5 + 0.5 * Math.sin(t * 3 + IX);
   const big = it.r === 'epic' || it.r === 'legendary' || it.r === 'rare';
+  const [ph, pw] = LOOT_PILLAR[it.r] || LOOT_PILLAR.common;
   for (let y = IY - 4; y <= IY + 4; y++) for (let x = IX - 13; x <= IX + 13; x++) {
     const d = ((x - IX) / 13) ** 2 + ((y - IY) / 3.6) ** 2; if (d >= 1 || x < 0 || x >= W || y < 0 || y >= H) continue;
     const i2 = y * W + x; if (F.T[i2]) continue;
     F.X[i2] += 0.28 * k * (1 - d) ** 1.2 * (0.82 + 0.18 * pulse); if (d < 0.8) F.M[i2] = mixMat(x, y, F.M[i2], mat, Math.min(1, (0.8 - d) / 0.5));
   }
-  if (big) for (let y = IY - 3; y >= IY - 60; y--) {
-    const a = (1 - (IY - 3 - y) / 57) ** 1.25, wob = 0.5 + 0.5 * Math.sin(y * 0.35 - t * 5);
-    if (a * (1.1 + 0.3 * wob) * k > BAYER8[((y & 7) << 3) | (IX & 7)]) put(IX, y, 0.62 + 0.33 * a, mat, 1);
-    for (const sd of [-1, 1]) if (a * 0.7 * k > BAYER8[((y & 7) << 3) | ((IX + sd) & 7)]) put(IX + sd, y, 0.5 + 0.3 * a, mat, 1);
+  const kp = Math.max(k, 0.9);   // the pillar as dense as a rare's for every drop: a common one must read in the debris
+  for (let y = IY - 3; y >= IY - 3 - ph; y--) {
+    const a = (1 - (IY - 3 - y) / ph) ** 1.25, wob = 0.5 + 0.5 * Math.sin(y * 0.35 - t * 5);
+    if (a * (1.1 + 0.3 * wob) * kp > BAYER8[((y & 7) << 3) | (IX & 7)]) put(IX, y, 0.66 + 0.32 * a, mat, 1);
+    for (let sc = 1; sc <= pw; sc++) for (const sd of [-sc, sc]) if (a * (sc === 1 ? 0.7 : 0.36) * kp > BAYER8[((y & 7) << 3) | ((IX + sd) & 7)]) put(IX + sd, y, (sc === 1 ? 0.5 : 0.42) + 0.3 * a, mat, 1);
   }
+  const lc = mat === M_LOOT ? WARM : mat === M_MAGIC ? [1.1, 0.85, 1.5] : mat === M_MOSS ? [0.85, 1.2, 0.9] : COLD;
+  if (big) lights.push({ beam: true, x: IX, y: IY - 3 - ph, x1: IX, y1: IY - 3, w: 4 + pw * 2, i: (0.16 + 0.06 * pulse) * k, air: 0.03, c: lc, r: 1 });
   // the item: a little bundle in its material, a glint on top
   rect(IX - 3, IY - 2, 7, 3, 0.55, mat, 1); rect(IX - 2, IY - 3, 5, 1, 0.8, mat, 1); if (pulse > 0.7) put(IX, IY - 4, 1, mat, 1);
-  lights.push({ x: IX, y: IY - 3, r: big ? 34 : 20, i: (0.35 + 0.15 * pulse) * k, c: mat === M_LOOT ? WARM : mat === M_MAGIC ? [1.1, 0.85, 1.5] : COLD });
+  lights.push({ x: IX, y: IY - 3, r: it.r === 'legendary' ? 46 : it.r === 'epic' ? 40 : big ? 34 : 22, i: (0.35 + 0.15 * pulse) * k, c: lc });
 }
 
 // ---- every action shows (docs/design/dungeon.md): slashes, claws, bolts, fire, frost, heals, rings. k: 0..1 of its life

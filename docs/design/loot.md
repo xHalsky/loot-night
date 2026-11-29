@@ -110,8 +110,11 @@ while active.
 
 **Loot on the floor.** Drops land where each enemy fell (spread out when several share a spot), **on the party's walk
 line** (`FLOOR_Y` = `PARTY_Y`, #144, Paweł: they lay below it, so the heroes never seemed to touch them), and bounce
-once; the front hero picks one up as his feet reach it. Each shows a bundle with a gleam, an additive beam in its rarity colour (taller and wider
-for better rarities) with a soft halo, a glow pool, rising sparkles and a pool of light in the darkness.
+once; the front hero picks one up as his feet reach it. Each shows a bundle with a gleam and **a pillar of light in its
+rarity colour rising from it, every drop** (#174; `LOOT_PILLAR` in `render/page/live.js`): common 30 px tall and one
+pixel wide, a map 34, uncommon 38 and three wide, rare 64, epic 80 and five wide, legendary 96; every pillar dithered
+as densely as a rare's, so even a common one reads in a pile of corpses. Rare and up also cast a soft shaft of light
+round their pillar; each lies in a glow pool, wider the rarer, a pool of light in the darkness.
 Drops fall where the enemy died; there is no loot pause. On the walk after the fight the drops come toward the party
 with the floor and **whoever walks in front** (the first standing hero in the marching order) picks each one up as he
 walks over it (`LOOTER_REACH`, in front of his feet; #95). Nobody runs ahead for it. The next pack is placed beyond the farthest
@@ -176,6 +179,11 @@ swapped out. A locked item you haven't banked is still lost on a wipe (#52; tune
 Souls.
 
 ## Decisions
+
+- **Every drop has a light pillar, bigger the rarer** (0.114.1, #174; Paweł: a common or uncommon drop had no beam and
+  was lost in the pile of corpses #154 left). Before, only rare and up had one (57 px). Rejected: a brighter bundle
+  alone (the corpses' bones are as light); labels over every drop (the RPG keeps its floor clean; names fly up on
+  pickup); the same pillar for all (rarity should read from across the screen).
 
 - **Fewer rares from the plain roll** (0.59, #52 1.9; target: a rare or better about every 30 s of combat). The roll
   gave one every 8 to 16 s, so a rare meant nothing. Now the plain roll makes about 4% rares, and most rares come from

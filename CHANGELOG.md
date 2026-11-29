@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.114.1 (2026-11-29)
+
+Paweł: normal enemies' drops have no light pillar and get lost, especially in a pile of corpses; a pillar for every
+drop, bigger for rare items (#174).
+
+- Every drop on the floor rises a pillar of its rarity light (`LOOT_PILLAR`, `render/page/live.js`): common 30 px and
+  one pixel wide, a map 34, uncommon 38 and three wide, rare 64 (was 57), epic 80 and five wide, legendary 96. Each is
+  dithered as densely as a rare's so a common one reads in the debris; rare and up add a soft shaft of light; the glow
+  pool widens with rarity (uncommon's light is green now, not cold).
+- Visual only: sims unchanged.
+
 ## 0.114.0 (2026-11-29)
 
 Paweł: after the town comes in on a new game, block everything but Let's go: clicking the portal first froze the party
