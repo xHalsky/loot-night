@@ -86,7 +86,7 @@ import type { ShopId } from './data/shop';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), save: () => save(), title: () => ({ ...TT, state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn }, herView: () => herView(), q4: q4Hook, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
+(window as unknown as Record<string, unknown>).__lootnight = { S, titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn }, herView: () => herView(), q4: q4Hook, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/q4stills.py): a scene of the reference's clips, its actions played at their
@@ -182,14 +182,21 @@ window.addEventListener('resize', fit); fit();
 // music off in the tray one press always enters. The entering press: its sound, the prompt flashing, a Bayer fade to
 // void, the theme fading out, and at TITLE_NEXT_SEC no save -> the first Monday's whole launch, a save -> the login of
 // the night that comes next. The press is the page's first user gesture. ----------
-const TT = { open: -1, blink0: 0, ran: false, first: -1, press: -1, pad: false };   // seconds (performance.now)
+const TT = { open: -1, intro0: 0, blink0: 0, ran: false, first: -1, press: -1, last: -1, pad: false };   // seconds (performance.now)
+const introEnd = () => (PK.ready() ? PK.titleIntroEnd() : 0);
+/** The intro (#201): how far into it the title is (it builds itself from void; a press skips it to its end). */
+const introAt = (now: number) => now - TT.intro0;
 const nowS = () => performance.now() / 1000;
 /** Any key, mouse button or pad button on the title (the handlers ran initAudio just before: it resumes the sound). */
 function titlePress() {
   if (S.g.screen !== 'title' || TT.press >= 0 || TT.open < 0) return;
   const now = nowS();
-  if (TT.first >= 0 && now - TT.first < T.TITLE_DOUBLE_SEC) return;   // one tap can't do both
-  if (musicOn() && !TT.ran && TT.first < 0) { TT.first = now; TT.blink0 = now; return; }   // blocked sound: this press brings in the theme
+  if (TT.last >= 0 && now - TT.last < T.TITLE_DOUBLE_SEC) return;   // one tap can't do both
+  TT.last = now;
+  const blocked = musicOn() && !TT.ran && TT.first < 0;
+  if (blocked) TT.first = now;   // blocked sound: this press brings in the theme
+  if (introAt(now) < introEnd()) { TT.intro0 = now - introEnd(); TT.blink0 = now; return; }   // the intro (#201): a press skips it to its end, nothing more
+  if (blocked) { TT.blink0 = now; return; }
   TT.press = now;
   if (cueReady('press_start')) play('press_start'); else sfx.click();   // its own sound (#200); the click until it has decoded
   titleMusic(null, 0, T.TITLE_THEME_OUT_SEC);
@@ -201,11 +208,11 @@ function drawTitleScreen() {
   const on = S.g.screen === 'title';
   titleCanvas.style.display = on ? 'block' : 'none';
   if (!on) {
-    if (TT.open >= 0) { if (titleMusicNow()) titleMusic(null, 0, T.TITLE_THEME_OUT_SEC); Object.assign(TT, { open: -1, ran: false, first: -1, press: -1 }); }
+    if (TT.open >= 0) { if (titleMusicNow()) titleMusic(null, 0, T.TITLE_THEME_OUT_SEC); Object.assign(TT, { open: -1, ran: false, first: -1, press: -1, last: -1 }); }
     return;
   }
   const now = nowS();
-  if (TT.open < 0) { TT.open = now; TT.blink0 = now; initAudio(); }   // the probe: a context made before a gesture starts suspended where sound is blocked
+  if (TT.open < 0) { TT.open = now; TT.intro0 = now; TT.blink0 = now; initAudio(); }   // the probe: a context made before a gesture starts suspended where sound is blocked
   if (TT.first < 0 && TT.press < 0 && audioState() === 'running') TT.ran = true;   // sound runs without a press
   // a pad's buttons (the Gamepad API is polled): a new press of any button
   const pads = typeof navigator.getGamepads === 'function' ? [...navigator.getGamepads()] : [];
@@ -215,11 +222,11 @@ function drawTitleScreen() {
   // the theme: from the first frame where sound runs, from the first press where it was blocked; never with music off
   if (TT.press < 0) titleMusic(musicOn() && (TT.ran || TT.first >= 0) ? 'title_theme' : null, TT.first >= 0 ? T.TITLE_THEME_IN_SEC : T.TITLE_THEME_START_SEC, T.TITLE_THEME_OUT_SEC);
   if (!PK.ready()) return;
-  const e = TT.press >= 0 ? now - TT.press : -1, cyc = T.TITLE_BLINK_ON + T.TITLE_BLINK_OFF;
+  const e = TT.press >= 0 ? now - TT.press : -1, cyc = T.TITLE_BLINK_ON + T.TITLE_BLINK_OFF, it = introAt(now), done = now - TT.intro0 - introEnd();
   const c = PK.title({
-    t: now - TT.open, twist: T.TITLE_TWIST,
+    t: now - TT.open, intro: it, glintT: done, twist: T.TITLE_TWIST,   // the glint's first sweep as the intro lands
     fade: e < 0 ? 0 : Math.min(1, Math.max(0, (e - T.TITLE_FADE_AT) / T.TITLE_FADE_SEC)),
-    prompt: e >= 0 ? Math.floor(e / T.TITLE_FLASH_SEC) % 2 === 0 : (now - TT.blink0) % cyc < T.TITLE_BLINK_ON,
+    prompt: e >= 0 ? Math.floor(e / T.TITLE_FLASH_SEC) % 2 === 0 : (now - Math.max(TT.blink0, TT.intro0 + introEnd())) % cyc < T.TITLE_BLINK_ON,
     next: hasSave() ? `${dayName(savedDay()).toUpperCase()} · NIGHT ${savedDay() + 1}` : '', ver: VERSION,
   });
   if (c) titleCtx.drawImage(c, 0, 0);

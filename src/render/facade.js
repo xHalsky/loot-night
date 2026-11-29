@@ -123,6 +123,8 @@ export const PK = {
   /** The title screen (#198): one frame, 640 x 360 ({ t, twist, fade, prompt, next, ver }), or null until its picture
    *  has loaded. */
   title: (o) => drawTitleLive(o),
+  /** When the title's intro (#201) has all landed, seconds from its opening. */
+  titleIntroEnd: () => titleIntroEnd(),
   coach: (id, o, t) => drawCoachLive(id, o, t),
   /** The tutorial's callout (#194), over the whole frame: { form, title, lines, rect, side, first, noClose, foot }. */
   tut: (o, t) => drawTutLive(o, t),

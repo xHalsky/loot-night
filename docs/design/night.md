@@ -208,7 +208,7 @@ Goblin Fuel lowers Tiredness and blocks microsleeps while the boost lasts (see [
 
 **Onboarding (the first night, #28).** No tutorial level and no walls of text; the first night teaches by
 happening.
-- **The title screen** (#198 to #200, 0.132.0; spec `claude/loot-night-title-handoff.md`, the package
+- **The title screen** (#198 to #201, 0.132.0 and 0.133.0; spec `claude/loot-night-title-handoff.md`, the package
   `design/title/`; it replaced the stand-in of #195): the real game's title, full frame 640 × 360, outside the fiction
   (no desk, no webcam panel), shown only when the game opens. A PC-98 title screen in 16 Moonwell colours: the room
   over his right shoulder (the chair, the Zone headset lit cyan, the monitor, the window, the shelf, Goblin Fuel cans,
@@ -224,13 +224,28 @@ happening.
   returning player the night that comes next under it ("TUESDAY · NIGHT 2", Tiny5); the bottom row: "PLAYTEST BUILD
   v…" left (for bug reports), "Play with sound: her footsteps are your warning." centred, HALSKY LABS right (DotGothic16,
   2 px spacing). A frame costs about 2 ms.
+  - **The intro** (#201, `TI` in `page/title.js`, 4.25 s): the title builds itself from void in the order the lockup is
+    made. The room dissolves in (an 8 × 8 Bayer fade, 0 to 1 s) while the theme fades in; "Baby, wait" is painted on
+    left to right with a ragged brush edge (0.8 to 1.5 s); its three hearts pop in left to right, each swelling to
+    1.35 × and settling (from 1.45 s); the cloth banner unfurls from its left tail like a flag, its front lifting, the
+    cloth rippling as it comes and settling by 3.1 s (from 1.7 s); LOOT's carved letters drop in one by one, each landing
+    with a small bounce and a shake (L's 3 px, the others 2 px; from 2.3 s); the glow of the loot blooms out behind
+    them and the heap of treasure rises at their foot (from 2.85 s); the coins drop onto the stack, loose one first and
+    the stood one last, while the four loose coins are tossed up out of the heap to their places (from 3.05 s); the
+    sponsor badge slides in from the right with an overshoot (3.65 s); the words dissolve in last (3.9 s). Then the
+    glint's first sweep and the prompt's blink. Every part keeps its drop shadow as it moves. The last frame is the
+    picture pixel for pixel, and from there the title draws as before. **A press during the intro skips it to its
+    end** and does nothing more (where the browser blocks sound it also brings in the theme); the next press enters.
+    The parts come from the bake: `final6.mjs` writes the room without the lockup (`title_bg.png`) and each part of the
+    lockup and the badge with its shadow (`title_parts.png` and `.json`, 23 parts and their shadows), and checks they
+    stack back to `title_base.png` exactly. An intro frame costs at most about 6 ms.
   - **The press** (any key, mouse button or pad button; a key's repeat does nothing): `press_start` sounds, the prompt
     flashes at 0.14 s, from 0.5 s an 8 × 8 Bayer fade to void over 0.7 s while the theme fades out over 1.4 s, and at
     1.35 s **no save** → the first Monday's whole launch from the Windows desktop, **a save** → the login of the night
     that comes next. Taken once.
   - **Sound** (`audio/title_sfx.py` through `tools/sfx/title_music.py`; placeholders until Paweł's music): the title
     opens the sound on its first frame and reads its state. **Where it runs** (the desktop build, a browser that allows
-    it) the theme loops from the first frame and one press enters. **Where the browser blocks it** (music on) the first
+    it) the theme fades in with the room over its first second, loops, and one press (after the intro) enters. **Where the browser blocks it** (music on) the first
     press only resumes it: the theme fades in over 0.6 s and the prompt's blink restarts, no flash and no press sound,
     the title stays; the next press enters (one within 0.25 s of the first is ignored, so one tap can't do both).
     **Music off** in the tray: no theme, and one press always enters (its sound still plays). The theme is PC-98
@@ -241,8 +256,9 @@ happening.
     ("Loot Night · Raid night. Your guild needs you...", Start Monday night) stays gone: its premise is the launch, the
     boys' chat and the `tonight` Heads-up; "the RPG plays itself" is the `skills` Lesson; Esc is in the pause record.
   - Tests: `python3 test/title.py` (the picture and what moves against the stills 01 to 07 pixel for pixel outside the
-    text, the text by place, a frame's cost; fresh tabs: blocked sound, sound running, music off, a key's repeat, a new
-    and a saved profile; the theme's seam), `python3 test/titleaudio.py` (both presses recorded, for the ear).
+    text, the text by place, a frame's cost; the intro: void at its start, the picture exactly at its end, its frames'
+    cost; fresh tabs: a press during the intro, blocked sound, sound running, music off, a key's repeat, a new and a
+    saved profile; the theme's seam), `python3 test/titleaudio.py` (both presses recorded, for the ear).
 - **The first Monday, taught by playing** (#195; the cards it replaces: #124's four, Your party, How to hide, Your job,
   Tonight). After Let's go one **Heads-up**, "Raid night": "The boys are online. She thinks you're working." / "Loot
   deep. Don't get caught playing." / "Three stars: floor N, stay unseen, keep her happy." (tonight's floor: the Deep
@@ -370,6 +386,18 @@ happening.
   a pad's buttons polled on the title; the theme on the PC's clean output, not through Age of Judgment's console
   chain (the title is the real game's). Rejected: drawing the title as HTML over the picture (off the grid); a theme
   through the console chain.
+- **The title's intro** (0.133.0, #201; Paweł: "the title screen pops up too fast, fade it in... animate each part of
+  the game title separately, in a logic order, according to their build"). The order follows how the lockup is made:
+  the room, then the brush line written as a hand writes it, its hearts drawn after it, the banner that hangs under it,
+  the carved letters that hang under the banner, then what the letters stand on and what spills from them (glow,
+  heap, coins), the badge (a sticker on the frame), the words. Each piece moves the way its material would: the
+  brush paints, the cloth unfurls and ripples (a travelling sine on each column, strongest at the moving front,
+  dying out by 3.1 s), the carved gold falls and lands heavy (the shake), the coins drop and get tossed. The parts are
+  baked layers of the same picture, so the intro lands on it exactly and the picture stays the one source; the shake
+  moves the whole frame by whole pixels over void. A press skips the intro rather than entering: a player who presses
+  as it builds means "show me", and entering from half a title would skip the one beat that sells the game. Rejected:
+  a plain fade of the whole picture (what Paweł asked to go past); animating the logo as one piece; drawing the parts
+  live from vector shapes (two sources to keep in step, and off the 16 colours); a press that enters mid-intro.
 
 - **Pointers stay long enough to read** (0.131.0, #197, Paweł: 6 s was too fast). 5 s plus 0.12 s a character (about
   8 characters a second, plus the moment it takes to notice one), so the shortest stays 9.3 s and the longest 13.5 s.

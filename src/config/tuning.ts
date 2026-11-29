@@ -462,7 +462,7 @@ export const T = {
   TITLE_FADE_AT: 0.5, TITLE_FADE_SEC: 0.7, TITLE_NEXT_SEC: 1.35,
   TITLE_THEME_IN_SEC: 0.6,         // where the browser blocked sound: the first press fades the theme in over this...
   TITLE_THEME_OUT_SEC: 1.4,        // ...and the entering press fades it out over this
-  TITLE_THEME_START_SEC: 0.05,     // where sound runs, the theme from the first frame (no click)
+  TITLE_THEME_START_SEC: 1.0,      // where sound runs, the theme from the first frame, fading in with the room (#201)
   TITLE_DOUBLE_SEC: 0.25,          // a second press this soon after the first is ignored (one tap can't do both)
   TITLE_TWIST: true,               // the twist hint (her reflection's eyes, 0.22 s every 17 s): Paweł's switch, not the player's
   TUT_GAP_SEC: 20,                // between two that aren't urgent (callouts in town don't count)

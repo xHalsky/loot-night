@@ -20,8 +20,8 @@ async def take(b, name, saved):
     await pg.goto(URL); await pg.wait_for_timeout(500)
     if saved:
         await ev("L.S.g.day = 1; L.save(); 0"); await pg.reload(); await pg.wait_for_timeout(500)
-    for _ in range(100):   # the theme has decoded and plays
-        if await ev("L.title().theme === 'title_theme'"): break
+    for _ in range(150):   # the theme plays and the intro (#201) has landed
+        if await ev("L.title().theme === 'title_theme' && L.title().introDone"): break
         await pg.wait_for_timeout(50)
     await pg.evaluate(REC, 0)
     await pg.wait_for_timeout(2000); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(6000)

@@ -24,9 +24,9 @@ async def main():
         await pg.screenshot(path='test/shots/tutmon_0_title.png')
         check(await pg.evaluate("()=>!/Start Monday night|Your guild needs you/.test(document.body.innerText)"), 'the intro window never shows')
         # press any button (#199): no autoplay flag here, so the browser blocks sound: the first press brings in the
-        # title's theme and stays, the second enters (the press sound, the fade, the night at 1.35 s)
+        # title's theme (and skips its intro, #201) and stays, the second enters (the press sound, the fade, the night at 1.35 s)
         await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
-        check(await ev("g.screen") == 'title' and await ev("L.title().first > 0"), 'the first press: the theme, still the title')
+        check(await ev("g.screen") == 'title' and await ev("L.title().first > 0 && L.title().introDone"), 'the first press: the theme, the intro skipped, still the title')
         await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1700)
         check(await ev("g.screen") == 'night', 'the second press: the first Monday')
         await pg.evaluate(GO, 'skipIntro'); await pg.wait_for_timeout(600)   # the testers' skip: no 38 s launch here

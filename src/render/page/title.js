@@ -78,8 +78,15 @@ function makeTitleAnim(META) {
   var near2 = function (h) { if (N2[h]) return N2[h]; var c = C[h] || HX(h), ds = P16.map(function (p, k) { return [Math.hypot((p[0] - c[0]) * 0.9, (p[1] - c[1]) * 1.2, (p[2] - c[2]) * 0.8), k]; }).sort(function (a, b) { return a[0] - b[0]; });
     var f = ds[0][0] < 6 ? 0 : ds[0][0] / (ds[0][0] + ds[1][0]); return (N2[h] = [P16[ds[0][1]], P16[ds[1][1]], f]); };
   return {
+    // o.phase (#201, the intro): 'under' draws only what lies under the logo (the monitor, the window), 'over' only what
+    // lies over it (the glint and sparkles while o.gold, the dust, her blink, the twist), '' or absent all of it in the
+    // reference's order. o.glintT: the glint's own clock (default t). o.air 0..1: the dust and her eyes dissolve in
+    // with the background (1: all of them).
     frame: function (D, t, o) {   // D: the frame's RGBA, the picture already in it (the reference drew into a cleared layer)
+      var under = o.phase !== 'over', over = o.phase !== 'under', air = o.air == null ? 1 : o.air, gT = o.glintT == null ? t : o.glintT;
+      var putA = function (x, y, c) { if (air >= 1 || bay(x, y) < air) put(x, y, c); };
       var put = function (x, y, c) { if (x < 0 || y < 0 || x >= W || y >= H) return; var i = (y * W + x) * 4, n = near2(c), k = n[2] > 0 && bay(x * 5 + 3, y * 3 + 1) < n[2] * 0.95 ? n[1] : n[0]; D[i] = k[0]; D[i + 1] = k[1]; D[i + 2] = k[2]; D[i + 3] = 255; };
+      if (under) {
       drawGame(t);
       var flick = (t * 7.3) % 11 < 0.25;
       runs(META.mScreen, function (x, y) { var uv = hom(META.hScreen, x, y), gx = Math.min(GW - 1, Math.max(0, Math.floor(uv[0] * GW))), gy = Math.min(GH - 1, Math.max(0, Math.floor((1 - uv[1]) * GH)));
@@ -88,36 +95,142 @@ function makeTitleAnim(META) {
         var rs = (((x * 3 + y - Math.floor(t * 42)) % 23) + 23) % 23, col = hash(x >> 1, 7); if (rs < 1 && col < 0.35) c = c === '#0a0814' || c === '#1e1a3e' ? '#2d4e80' : '#5398b5';
         for (var k = 0; k < drops.length; k++) { var dr = drops[k], dv = (dr[1] - (t * dr[2]) % 1 + 1) % 1; if (Math.abs(u - dr[0]) < 0.006 && Math.abs(v - dv) < 0.012) c = v - dv > 0 ? '#81c1c8' : '#39719d'; }
         put(x, y, c); });
+      }
+      if (!over) return;
       // a glint sweeps across the gold every 6 s
-      var gp = ((t % 6) / 1.3) * 420 - 60, L = META.logo;
-      if (gp < 380) runs(META.mFace, function (x, y) { var q = (x - L[0]) - (y - L[1]) * 0.7 - gp; if (q > -3 && q < 3) put(x, y, Math.abs(q) < 1.2 ? '#f2efdc' : '#fae299'); });
-      sparks.forEach(function (s) { var a = Math.sin(t * 2.1 + s[2]); if (a < 0.35) return; var r = a > 0.9 ? 3 : a > 0.7 ? 2 : 1, x = Math.round(s[0]), y = Math.round(s[1]);
+      var gp = ((gT % 6) / 1.3) * 420 - 60, L = META.logo;
+      if (o.gold !== false && gp < 380) runs(META.mFace, function (x, y) { var q = (x - L[0]) - (y - L[1]) * 0.7 - gp; if (q > -3 && q < 3) put(x, y, Math.abs(q) < 1.2 ? '#f2efdc' : '#fae299'); });
+      if (o.gold !== false) sparks.forEach(function (s) { var a = Math.sin(t * 2.1 + s[2]); if (a < 0.35) return; var r = a > 0.9 ? 3 : a > 0.7 ? 2 : 1, x = Math.round(s[0]), y = Math.round(s[1]);
         for (var k = -r; k <= r; k++) { put(x + k, y, Math.abs(k) === r ? '#f1a934' : '#fae299'); put(x, y + k, Math.abs(k) === r ? '#f1a934' : '#fae299'); } put(x, y, '#f2efdc'); });
       motes.forEach(function (mo, k) { var x, y;
-        if (mo[3] === 0) { x = 70 + mo[0] * 190 + Math.sin(t * 0.4 + k) * 6; y = 150 + ((mo[1] * 200 + t * (3 + mo[2] * 5)) % 190); if (y > 330 - (x - 70) * 0.2) return; put(Math.round(x), Math.round(y), mo[2] < 0.4 ? '#aa8667' : '#8a614d'); }
-        else { x = 300 + mo[0] * 170 + Math.sin(t * 0.3 + k) * 8; y = 150 + ((mo[1] * 110 - t * (2 + mo[2] * 3) + 1100) % 110); put(Math.round(x), Math.round(y), mo[2] < 0.5 ? '#2d4e80' : '#39719d'); } });
+        if (mo[3] === 0) { x = 70 + mo[0] * 190 + Math.sin(t * 0.4 + k) * 6; y = 150 + ((mo[1] * 200 + t * (3 + mo[2] * 5)) % 190); if (y > 330 - (x - 70) * 0.2) return; putA(Math.round(x), Math.round(y), mo[2] < 0.4 ? '#aa8667' : '#8a614d'); }
+        else { x = 300 + mo[0] * 170 + Math.sin(t * 0.3 + k) * 8; y = 150 + ((mo[1] * 110 - t * (2 + mo[2] * 3) + 1100) % 110); putA(Math.round(x), Math.round(y), mo[2] < 0.5 ? '#2d4e80' : '#39719d'); } });
       // she blinks; now and then her reflection looks back at you
-      var bl = t % 4.7; if (bl > 4.52) { put(META.herEye[0], META.herEye[1] - 1, META.lid); put(META.herEye[0] - 1, META.herEye[1] - 1, META.lid); put(META.herEye[0] + 1, META.herEye[1] - 1, META.lid); put(META.herEye[0], META.herEye[1], META.lid); put(META.herEye[0] - 1, META.herEye[1], META.lid); }
-      if (o.twist && t % 17 > 16.78) META.mirrorEyes.forEach(function (p) { put(p[0], p[1], '#d23c5a'); });
+      var bl = t % 4.7; if (bl > 4.52) { putA(META.herEye[0], META.herEye[1] - 1, META.lid); putA(META.herEye[0] - 1, META.herEye[1] - 1, META.lid); putA(META.herEye[0] + 1, META.herEye[1] - 1, META.lid); putA(META.herEye[0], META.herEye[1], META.lid); putA(META.herEye[0] - 1, META.herEye[1], META.lid); }
+      if (o.twist && t % 17 > 16.78) META.mirrorEyes.forEach(function (p) { putA(p[0], p[1], '#d23c5a'); });
       if (o.fade > 0) for (var y2 = 0; y2 < H; y2++) for (var x2 = 0; x2 < W; x2++) if (bay(x2, y2) < o.fade) { var i2 = (y2 * W + x2) * 4; D[i2] = 10; D[i2 + 1] = 8; D[i2 + 2] = 20; D[i2 + 3] = 255; }
     }
   };
 }
 
 
-const TITLE = { ready: false, base: null, anim: null, canvas: null, ctx: null, img: null };
-const TITLE_READY = new Promise((res) => {
-  const im = new Image();
-  im.onload = () => {
-    const c = document.createElement('canvas'); c.width = 640; c.height = 360; const g = c.getContext('2d', { willReadFrequently: true });
-    g.drawImage(im, 0, 0); TITLE.base = g.getImageData(0, 0, 640, 360).data;
-    TITLE.anim = makeTitleAnim(TITLE_META);
-    TITLE.canvas = document.createElement('canvas'); TITLE.canvas.width = 640; TITLE.canvas.height = 360;
-    TITLE.ctx = TITLE.canvas.getContext('2d'); TITLE.img = TITLE.ctx.createImageData(640, 360);
-    TITLE.ready = true; res();
-  };
-  im.onerror = () => res(); im.src = TITLE_BASE_SRC;
+const TITLE = { ready: false, base: null, bg: null, parts: null, anim: null, canvas: null, ctx: null, img: null };
+const titleRGBA = (src) => new Promise((res) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); res({ w: im.width, h: im.height, d: g.getImageData(0, 0, im.width, im.height).data }); }; im.onerror = () => res(null); im.src = src; });
+const TITLE_READY = Promise.all([titleRGBA(TITLE_BASE_SRC), titleRGBA(TITLE_BG_SRC), titleRGBA(TITLE_PARTS_SRC)]).then(([base, bg, atlas]) => {
+  if (!base || !bg || !atlas) return;
+  TITLE.base = base.d; TITLE.bg = bg.d;
+  // each part of the logo and the badge (#201): its pixels at its own place, and its box as an image (for scaling)
+  TITLE.parts = {};
+  for (const name of TITLE_PARTS.order) {
+    const [x0, y0, w, h, ay] = TITLE_PARTS.boxes[name], xs = [], ys = [], cs = [], box = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((ay + y) * atlas.w + x) * 4; if (!atlas.d[i + 3]) continue;
+      xs.push(x0 + x); ys.push(y0 + y); cs.push(atlas.d[i], atlas.d[i + 1], atlas.d[i + 2]); box.set([atlas.d[i], atlas.d[i + 1], atlas.d[i + 2], 255], (y * w + x) * 4); }
+    TITLE.parts[name] = { x0, y0, w, h, xs: Int16Array.from(xs), ys: Int16Array.from(ys), cs: Uint8Array.from(cs), box };
+  }
+  TITLE.anim = makeTitleAnim(TITLE_META);
+  TITLE.canvas = document.createElement('canvas'); TITLE.canvas.width = 640; TITLE.canvas.height = 360;
+  TITLE.ctx = TITLE.canvas.getContext('2d'); TITLE.img = TITLE.ctx.createImageData(640, 360);
+  TITLE.ready = true;
 });
+
+// ---------------------------------------------------------------- the intro (#201)
+// The title opens on void and builds itself in the order the lockup is made: the room dissolves in (a Bayer fade from
+// void), "Baby, wait" is painted on with the brush left to right, its three hearts pop in one after another, the cloth
+// banner unfurls from its left tail like a flag, rippling until it settles, LOOT's carved letters drop in one by one and
+// land with a thud that shakes the screen, the glow of loot blooms behind them, the heap of treasure rises at their foot,
+// the coins drop onto the stack and the loose ones are tossed up out of the heap, the sponsor badge slides in from the
+// right, and last the words. Then the glint sweeps the gold. Times in seconds from the title's opening.
+const TI = {
+  bg: [0, 1.0],                     // the room: dissolves in from void
+  brush: [0.8, 0.7],                // Baby, wait: painted left to right
+  hearts: [1.45, 0.15, 0.24],       // the three hearts: the first, between them, each pop
+  banner: [1.7, 0.85, 2.45, 0.65],  // the banner: unfurls from, over; ripples until it settles from, over
+  letters: [2.3, 0.15, 0.3, 0.14],  // L, O, O, T: the first drops at, between them, the fall, the bounce
+  shake: [0.18, 3, 2],              // a landing's shake: how long, L's, the others' (px)
+  glow: [2.85, 0.5],                // the glow of loot blooms behind the word
+  heap: [2.85, 0.32],               // the heap rises at its foot
+  bed: [3.05, 0.12],                // the stack's bed (its outline and shadow line)
+  coins: [3.1, 0.09, 0.17],         // the coins drop onto the stack (the loose one first, the stood one last): from, between, the fall
+  fly: [3.2, 0.08, 0.5],            // the tossed coins: from, between, the flight
+  badge: [3.65, 0.35],              // the sponsor badge slides in from the right
+  text: [3.9, 0.3],                 // the words dissolve in
+  end: 4.25,                        // the prompt's blink starts; the glint begins its first sweep
+};
+const tiK = (t, [a, d]) => Math.max(0, Math.min(1, (t - a) / d));
+const tiOut = (u) => 1 - (1 - u) * (1 - u);
+const tiBack = (u) => { const c = 1.6; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+const tiBay = (x, y) => (TITLE_BAYER[y & 7][x & 7] + 0.5) / 64;
+const tiHash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+/** A part's pixels into the frame, each through map(x, y) -> [X, Y] (its place this frame) or null (not yet). */
+function tiLayer(D, name, map) {
+  const P = TITLE.parts[name]; if (!P) return;
+  for (let k = 0; k < P.xs.length; k++) { const q = map(P.xs[k], P.ys[k]); if (!q) continue; const X = q[0], Y = q[1];
+    if (X < 0 || Y < 0 || X >= 640 || Y >= 360) continue; const i = (Y * 640 + X) * 4; D[i] = P.cs[k * 3]; D[i + 1] = P.cs[k * 3 + 1]; D[i + 2] = P.cs[k * 3 + 2]; D[i + 3] = 255; }
+}
+/** A part scaled about its own centre (the hearts' pop): sampled back from the frame, so it grows without holes. */
+function tiScaled(D, name, sc, dx = 0, dy = 0) {
+  const P = TITLE.parts[name]; if (!P || sc <= 0) return;
+  const cx = P.x0 + P.w / 2, cy = P.y0 + P.h / 2, rx = Math.ceil(P.w / 2 * sc) + 1, ry = Math.ceil(P.h / 2 * sc) + 1;
+  for (let Y = Math.floor(cy - ry); Y <= cy + ry; Y++) for (let X = Math.floor(cx - rx); X <= cx + rx; X++) {
+    const sx = Math.floor(cx + (X + 0.5 - cx) / sc), sy = Math.floor(cy + (Y + 0.5 - cy) / sc), bx = sx - P.x0, by = sy - P.y0;
+    if (bx < 0 || by < 0 || bx >= P.w || by >= P.h || !P.box[(by * P.w + bx) * 4 + 3]) continue;
+    const XX = X + dx, YY = Y + dy; if (XX < 0 || YY < 0 || XX >= 640 || YY >= 360) continue;
+    const j = (by * P.w + bx) * 4, i = (YY * 640 + XX) * 4; D[i] = P.box[j]; D[i + 1] = P.box[j + 1]; D[i + 2] = P.box[j + 2]; D[i + 3] = 255; }
+}
+/** How each part stands at intro time t: a map for tiLayer (null: none of it yet; 'all': at rest), or a scale. */
+function tiParts(t) {
+  const out = {};
+  const B = TITLE.parts.brush, k = tiK(t, TI.brush);
+  out.brush = k >= 1 ? 'all' : k <= 0 ? null : ((front) => (x, y) => (x + tiHash(y, 3) * 8 - (y - B.y0) * 0.18 < front ? [x, y] : null))(B.x0 - 12 + k * (B.w + 30));
+  const hs = ['heart0', 'heart1', 'heart2'].filter((n) => TITLE.parts[n]).sort((a, b) => TITLE.parts[a].x0 - TITLE.parts[b].x0);
+  hs.forEach((n, i) => { const u = tiK(t, [TI.hearts[0] + i * TI.hearts[1], TI.hearts[2]]); out[n] = u >= 1 ? 'all' : u <= 0 ? null : { scale: u < 0.6 ? 1.35 * u / 0.6 : 1.35 - 0.35 * (u - 0.6) / 0.4 }; });
+  { // the banner: unrolls from its left tail, the cloth rippling; the front lifts as it comes; then it settles
+    const N = TITLE.parts.banner, u = tiOut(tiK(t, [TI.banner[0], TI.banner[1]])), calm = tiK(t, [TI.banner[2], TI.banner[3]]);
+    if (u <= 0) out.banner = null; else if (calm >= 1) out.banner = 'all';
+    else { const front = N.x0 - 2 + u * (N.w + 4), A = 4.5 * (1 - calm) * (1 - calm), om = t * 11;
+      out.banner = (x, y) => { if (x > front) return null; const lift = u < 1 ? -3.5 * Math.exp(-(front - x) / 10) : 0;
+        return [x, y + Math.round(A * Math.sin((x - N.x0) * 0.075 - om) * Math.min(1, (x - N.x0 + 8) / 40) + lift)]; }; } }
+  // LOOT: each letter drops in and lands with a small bounce
+  ['L', 'O1', 'O2', 'T'].forEach((n, i) => { const a = TI.letters[0] + i * TI.letters[1], u = (t - a) / TI.letters[2], v = (t - a - TI.letters[2]) / TI.letters[3];
+    out[n] = u <= 0 ? null : u < 1 ? ((dy) => (x, y) => [x, y + dy])(-Math.round((1 - u) * (1 - u) * 240)) : v < 1 ? ((dy) => (x, y) => [x, y + dy])(-Math.round(3 * Math.sin(Math.PI * v))) : 'all'; });
+  { const G = TITLE.parts.glow, u = tiOut(tiK(t, TI.glow)), cx = G.x0 + G.w / 2, cy = G.y0 + G.h / 2 + 6;
+    out.glow = u <= 0 ? null : u >= 1 ? 'all' : (x, y) => (Math.hypot((x - cx) / (G.w / 2), (y - cy) / (G.h / 2)) < u * 1.08 - tiBay(x, y) * 0.12 ? [x, y] : null); }
+  { const Hp = TITLE.parts.heap, u = tiOut(tiK(t, TI.heap)), bot = Hp.y0 + Hp.h - 1, dy = Math.round((1 - u) * 26);
+    out.heap = u <= 0 ? null : u >= 1 ? 'all' : (x, y) => (y + dy <= bot ? [x, y + dy] : null); }
+  { const u = tiK(t, TI.bed); out.coinbed = u <= 0 ? null : u >= 1 ? 'all' : (x, y) => (tiBay(x, y) < u ? [x, y] : null); }
+  ['loose', 'stack0', 'stack1', 'stack2', 'stack3', 'stand'].forEach((n, i) => { const u = tiK(t, [TI.coins[0] + i * TI.coins[1], TI.coins[2]]);
+    out[n] = u <= 0 ? null : u >= 1 ? 'all' : ((dy, k) => (x, y) => (tiBay(x, y) < k ? [x, y + dy] : null))(-Math.round((1 - u) * (1 - u) * 34), Math.min(1, u * 3)); });
+  { const Hp = TITLE.parts.heap;
+    ['fly0', 'fly1', 'fly2', 'fly3'].forEach((n, i) => { const F = TITLE.parts[n], u = tiK(t, [TI.fly[0] + i * TI.fly[1], TI.fly[2]]);
+      if (u <= 0) { out[n] = null; return; } if (u >= 1) { out[n] = 'all'; return; }
+      const ex = F.x0 + F.w / 2, ey = F.y0 + F.h / 2, sx = Math.max(Hp.x0 + 10, Math.min(Hp.x0 + Hp.w - 10, ex)), sy = Hp.y0 + 4, e = tiOut(u);
+      const cx = sx + (ex - sx) * e, cy = sy + (ey - sy) * e - 34 * 4 * e * (1 - e), dx = Math.round(cx - ex), dy = Math.round(cy - ey), k = Math.min(1, u * 4);
+      out[n] = (x, y) => (tiBay(x, y) < k ? [x + dx, y + dy] : null); }); }
+  { const u = tiK(t, TI.badge), dx = Math.round((1 - tiBack(u)) * 190); out.badge = u <= 0 ? null : u >= 1 ? 'all' : (x, y) => [x + dx, y]; }
+  return out;
+}
+/** The intro's shake this frame: LOOT's letters landing. */
+function tiShake(t) {
+  let a = 0; ['L', 'O1', 'O2', 'T'].forEach((n, i) => { const land = TI.letters[0] + i * TI.letters[1] + TI.letters[2], e = t - land;
+    if (e >= 0 && e < TI.shake[0]) a = Math.max(a, (i === 0 ? TI.shake[1] : TI.shake[2]) * (1 - e / TI.shake[0])); });
+  return a ? [Math.round(Math.sin(t * 97) * a), Math.round(Math.cos(t * 71) * a * 0.6)] : [0, 0];
+}
+/** The frame during the intro: the background (dissolving in), what lies under the logo, every shadow, the parts in
+ *  their order, then what lies over the logo. Once it has all landed it is the picture again, pixel for pixel. */
+function tiCompose(D, t, o) {
+  const bgK = tiK(t, TI.bg), st = tiParts(t), names = TITLE_PARTS.order;
+  D.set(TITLE.bg);
+  const draw = (n, map, sh) => { if (map === null || map === undefined) return; if (map === 'all') tiLayer(D, n, (x, y) => [x, y]);
+    else if (typeof map === 'function') tiLayer(D, n, sh ? (x, y) => map(x - 3, y - 4) && ((q) => [q[0] + 3, q[1] + 4])(map(x - 3, y - 4)) : map);
+    else if (map.scale != null) tiScaled(D, n, map.scale); };
+  for (const n of names) if (n.endsWith('~')) { const m = st[n.slice(0, -1)]; if (m && m.scale != null) tiScaled(D, n, m.scale); else draw(n, m, true); }
+  // the monitor and the window run over the logo's shadows, as in the picture (the room's lights through the blinds)
+  TITLE.anim.frame(D, o.t, { phase: 'under', twist: false, fade: 0 });
+  if (bgK < 1) for (let y = 0; y < 360; y++) for (let x = 0; x < 640; x++) if (tiBay(x, y) >= bgK) { const i = (y * 640 + x) * 4; D[i] = 10; D[i + 1] = 8; D[i + 2] = 20; D[i + 3] = 255; }
+  for (const n of names) if (!n.endsWith('~')) draw(n, st[n], false);
+  TITLE.anim.frame(D, o.t, { phase: 'over', twist: o.twist !== false && bgK >= 1, gold: false, air: bgK, fade: 0 });
+}
 const TITLE_HEX = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
 const TITLE_N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
 /** A line of text into the frame's RGBA: palette-exact, a 1 px void outline (8 neighbours) on the grid. top: its box's
@@ -128,28 +241,37 @@ function titleText(D, str, x, top, f, hex, o = {}) {
   if (!p.length) return g.w;
   let minY = 1e9; for (let k = 1; k < p.length; k += 2) minY = Math.min(minY, p[k]);
   const x0 = Math.round(o.align === 'c' ? x - g.w / 2 : o.align === 'r' ? x - g.w : x), dy = top + 1 - minY;
-  const put = (px, py, c) => { if (px < 0 || py < 0 || px >= 640 || py >= 360) return; const i = (py * 640 + px) * 4; D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255; };
+  const k = o.k == null ? 1 : o.k;   // dissolving in (#201): a Bayer threshold
+  const put = (px, py, c) => { if (px < 0 || py < 0 || px >= 640 || py >= 360 || (k < 1 && tiBay(px, py) >= k)) return; const i = (py * 640 + px) * 4; D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255; };
   const ink = TITLE_HEX(hex), edge = TITLE_HEX('#0a0814');
   for (let k = 0; k < p.length; k += 2) for (const [ex, ey] of TITLE_N8) put(p[k] + x0 + ex, p[k + 1] + dy + ey, edge);
   for (let k = 0; k < p.length; k += 2) put(p[k] + x0, p[k + 1] + dy, ink);
   return g.w;
 }
-/** The title, one frame (640 x 360), or null until its picture has loaded. o: { t (s since it opened), twist,
- *  fade 0..1 (the press's Bayer fade), prompt (show PRESS ANY BUTTON this frame), next ('' or the night that comes
- *  next), ver }. */
+/** The title, one frame (640 x 360), or null until its picture has loaded. o: { t (s since it opened), intro (s into
+ *  the intro; absent: over), glintT (the glint's clock), twist, fade 0..1 (the press's Bayer fade), prompt (show PRESS
+ *  ANY BUTTON this frame), next ('' or the night that comes next), ver }. */
 function drawTitleLive(o) {
   if (!TITLE.ready) return null;
-  const D = TITLE.img.data; D.set(TITLE.base);
-  TITLE.anim.frame(D, o.t, { twist: o.twist !== false, fade: 0 });
+  const D = TITLE.img.data, it = o.intro == null ? 99 : o.intro;
+  if (it < TI.end) tiCompose(D, it, o);   // the intro (#201): it builds itself
+  else { D.set(TITLE.base); TITLE.anim.frame(D, o.t, { twist: o.twist !== false, fade: 0, glintT: o.glintT, gold: o.gold }); }   // the picture, and what moves over it
   // the text (§2): the prompt in gold (the next action), the next night, the bottom row
-  if (o.prompt) titleText(D, 'PRESS ANY BUTTON', 320, 309, 'dot16', '#f1a934', { align: 'c' });
-  if (o.next) titleText(D, o.next, 320, 332, 'tiny', '#c7b18c', { align: 'c' });
-  titleText(D, 'PLAYTEST BUILD v' + o.ver, 12, 344, 'tiny', '#39719d');
-  titleText(D, 'Play with sound: her footsteps are your warning.', 320, 344, 'tiny', '#81c1c8', { align: 'c' });
-  titleText(D, 'HALSKY LABS', 628 - 2, 336, 'dot16', '#c7b18c', { align: 'r', ls: 2 });   // its box's right edge at 628 holds the last letter's 2 px spacing (as the reference's CSS)
+  const tk = it < TI.end ? tiK(it, TI.text) : 1;   // the words dissolve in last
+  if (tk > 0) {
+    if (o.prompt && it >= TI.end) titleText(D, 'PRESS ANY BUTTON', 320, 309, 'dot16', '#f1a934', { align: 'c' });
+    if (o.next) titleText(D, o.next, 320, 332, 'tiny', '#c7b18c', { align: 'c', k: tk });
+    titleText(D, 'PLAYTEST BUILD v' + o.ver, 12, 344, 'tiny', '#39719d', { k: tk });
+    titleText(D, 'Play with sound: her footsteps are your warning.', 320, 344, 'tiny', '#81c1c8', { align: 'c', k: tk });
+    titleText(D, 'HALSKY LABS', 628 - 2, 336, 'dot16', '#c7b18c', { align: 'r', ls: 2, k: tk });   // its box's right edge at 628 holds the last letter's 2 px spacing (as the reference's CSS)
+  }
   // the press: an 8 x 8 Bayer fade to void over everything, text included (the reference's own, from its overlay)
   if (o.fade > 0) for (let y = 0; y < 360; y++) for (let x = 0; x < 640; x++) if ((TITLE_BAYER[y & 7][x & 7] + 0.5) / 64 < o.fade) { const i = (y * 640 + x) * 4; D[i] = 10; D[i + 1] = 8; D[i + 2] = 20; D[i + 3] = 255; }
-  TITLE.ctx.putImageData(TITLE.img, 0, 0);
+  const [sx, sy] = it < TI.end ? tiShake(it) : [0, 0];   // LOOT's letters landing shake the screen
+  if (sx || sy) { TITLE.ctx.fillStyle = '#0a0814'; TITLE.ctx.fillRect(0, 0, 640, 360); }
+  TITLE.ctx.putImageData(TITLE.img, sx, sy);
   return TITLE.canvas;
 }
+/** When the intro has all landed (s from the title's opening): the prompt's blink starts here. */
+const titleIntroEnd = () => TI.end;
 const TITLE_BAYER = [[0,32,8,40,2,34,10,42],[48,16,56,24,50,18,58,26],[12,44,4,36,14,46,6,38],[60,28,52,20,62,30,54,22],[3,35,11,43,1,33,9,41],[51,19,59,27,49,17,57,25],[15,47,7,39,13,45,5,37],[63,31,55,23,61,29,53,21]];

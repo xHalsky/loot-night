@@ -37,6 +37,7 @@ for (let i = 0; i < W * H; i++) if (reg[i] === 4) {
 for (let i = 0; i < W * H; i++) { const x = i % W, y = (i / W) | 0; let c = to16(col[i], x, y);
   const r = Math.hypot((x - 320) / 360, (y - 200) / 230), v = Math.max(0, Math.min(1, (r - 0.5) / 0.4));
   if (bay(x, y) < v * 0.95) c = DARK[c]; if (bay(x + 4, y + 4) < v * 0.45) c = DARK[c]; col[i] = c; }
+const BG = col.slice();   // the picture without the logo and the badge: the intro's background (#201)
 // the logo with its drop shadow
 const L = drawLogo(), LX = 90, LY = 0;
 for (let y = 0; y < L.LH; y++) for (let x = 0; x < L.LW; x++) {
@@ -51,6 +52,38 @@ for (let y = 0; y < L.LH; y++) for (let x = 0; x < L.LW; x++) {
 // the sponsor bug, bottom right over the desk, in its own acid print colours (not mapped to the 16: it is meant to clash)
 const Bd = drawBadge(), BX = W - Bd.BW - 6, BY = 268;
 for (let y = 0; y < Bd.BH; y++) for (let x = 0; x < Bd.BW; x++) { const c = Bd.px[y * Bd.BW + x]; if (!c) continue; const X = BX + x, Y = BY + y; if (X < W && Y < H) { col[Y * W + X] = c; reg[Y * W + X] = 0; } }
+// ---- the intro's parts (#201): the background alone, and each part of the logo and the badge as a layer of its own,
+// in the picture's own colours at its own place (so it can move and land exactly where it belongs), each with its drop
+// shadow as a layer too. Stacked in order (the background, every shadow, the parts, the badge) they make base.png
+// again, pixel for pixel (checked here).
+const LAY = {}, NAMES = [];
+const addLayer = (name, pts) => { LAY[name] = pts; NAMES.push(name); };   // pts: [x, y, colour]
+for (const name of L.order) {
+  const lay = L.layers[name], pts = [], sh = [];
+  for (let y = 0; y < L.LH; y++) for (let x = 0; x < L.LW; x++) { const c = lay[y * L.LW + x]; if (!c) continue; const X = LX + x, Y = LY + y;
+    if (X >= 0 && Y >= 0 && X < W && Y < H) pts.push([X, Y, to16(c, X, Y)]);
+    const SX = X + 3, SY = Y + 4; if (SX >= 0 && SY >= 0 && SX < W && SY < H && (((SX + SY) & 1) === 0 || bay(SX, SY) < 0.5)) sh.push([SX, SY, '#0a0814']); }
+  if (pts.length) addLayer(name, pts); if (sh.length) addLayer(name + '~', sh);
+}
+{ const pts = []; for (let y = 0; y < Bd.BH; y++) for (let x = 0; x < Bd.BW; x++) { const c = Bd.px[y * Bd.BW + x]; if (!c) continue; const X = BX + x, Y = BY + y; if (X < W && Y < H) pts.push([X, Y, c]); } addLayer('badge', pts); }
+{ // the check: they stack back into the picture
+  const re = BG.slice(); for (const n of NAMES) if (n.endsWith('~')) for (const [x, y, c] of LAY[n]) re[y * W + x] = c;
+  for (const n of NAMES) if (!n.endsWith('~')) for (const [x, y, c] of LAY[n]) re[y * W + x] = c;
+  let bad = 0; for (let i = 0; i < W * H; i++) if (re[i] !== col[i]) bad++;
+  if (bad) throw new Error('the parts do not stack back into the picture: ' + bad + ' px differ');
+}
+{ // an atlas: each layer cropped to its box, one under another
+  const boxes = {}; let ay = 0, aw = 0;
+  for (const n of NAMES) { const P = LAY[n]; let x0 = W, y0 = H, x1 = 0, y1 = 0; for (const [x, y] of P) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    boxes[n] = [x0, y0, x1 - x0 + 1, y1 - y0 + 1, ay]; ay += y1 - y0 + 1; aw = Math.max(aw, x1 - x0 + 1); }
+  const c = createCanvas(aw, ay), x = c.getContext('2d'), img = x.createImageData(aw, ay);
+  for (const n of NAMES) { const [x0, y0, , , oy] = boxes[n]; for (const [X, Y, col2] of LAY[n]) { const i = ((Y - y0 + oy) * aw + (X - x0)) * 4; img.data.set([...RGB(col2), 255], i); } }
+  x.putImageData(img, 0, 0); fs.writeFileSync('parts.png', c.toBuffer('image/png'));
+  fs.writeFileSync('parts.json', JSON.stringify({ order: NAMES, boxes }));
+  const b = createCanvas(W, H), bx = b.getContext('2d'), bi = bx.createImageData(W, H);
+  for (let i = 0; i < W * H; i++) bi.data.set([...RGB(BG[i]), 255], i * 4);
+  bx.putImageData(bi, 0, 0); fs.writeFileSync('bg.png', b.toBuffer('image/png'));
+}
 // outputs: the base picture and a map (R,G = u,v; B = region) for what moves
 const out = (name, fn) => { const c = createCanvas(W, H), x = c.getContext('2d'), img = x.createImageData(W, H);
   for (let i = 0; i < W * H; i++) img.data.set(fn(i), i * 4); x.putImageData(img, 0, 0); fs.writeFileSync(name, c.toBuffer('image/png')); return c; };

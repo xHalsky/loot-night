@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.133.0 (2026-11-29)
+
+The title's intro (#201; Paweł: "the title screen pops up too fast, fade it in").
+
+- **The title builds itself** over 4.25 s, in the order the lockup is made: the room dissolves in from void (Bayer,
+  1 s) with the theme fading in under it; "Baby, wait" is painted on left to right; its three hearts pop in one by one;
+  the cloth banner unfurls from its left tail like a flag and ripples until it settles; LOOT's letters drop in one by
+  one and land with a shake; the glow blooms behind them, the heap rises, the coins drop onto the stack while the loose
+  ones are tossed out of the heap; the sponsor badge slides in from the right; the words dissolve in last. Then the
+  glint's first sweep and the prompt's blink. Timings in `TI` (`page/title.js`).
+- **A press during the intro skips it** to its end and does nothing more (where sound is blocked it also brings in the
+  theme); the next press enters.
+- **The layers come from the bake:** `logo4.mjs` tags each pixel it writes with its part, `final6.mjs` writes the room
+  without the lockup (`title_bg.png`) and each part with its drop shadow (`title_parts.png` and `.json`), and checks
+  they stack back to `title_base.png` exactly. The intro's last frame is the picture pixel for pixel.
+- `TITLE_THEME_START_SEC` 0.05 → 1.0 (the theme fades in with the room).
+- **Tests:** `test/title.py` adds the intro (void at 0 s, the picture exactly at its end, its frames' cost at most
+  about 6 ms, a press during it in a fresh tab); the tests that read the title wait for the intro (`week.py`,
+  `titleaudio.py`); `tutmonday.py`'s first press now also skips it. Seeded sims identical.
+
 ## 0.132.0 (2026-11-29)
 
 The title screen (#198, #199, #200; spec `claude/loot-night-title-handoff.md`, package `design/title/`). It replaces

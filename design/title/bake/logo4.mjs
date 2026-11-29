@@ -22,7 +22,14 @@ function dist(m) { const d = new Float32Array(LW * LH); for (let i = 0; i < d.le
 const ramp = (r, v, x, y) => { v = Math.max(0, Math.min(1, v)); const f = v * (r.length - 1); let k = Math.floor(f); if (f - k > bay(x, y)) k++; return r[Math.min(r.length - 1, k)]; };
 
 export function drawLogo() {
-  const px = new Array(LW * LH).fill(null), face = new Uint8Array(LW * LH);
+  // the parts (#201: the title's intro animates each on its own): every write lands in px as before (the picture is the
+  // same, byte for byte), and also in its part's own full layer (nothing of it hidden by what comes later)
+  const layers = {}, order = []; let cur = null, redirect = null;
+  const part = (name, re = null) => { cur = name; redirect = re; };
+  const raw = new Array(LW * LH).fill(null);
+  const px = new Proxy(raw, { set(t, k, v) { t[k] = v; const i = +k; if (cur && Number.isInteger(i)) { const name = redirect ? redirect(i) || cur : cur;
+    if (!layers[name]) { layers[name] = new Array(LW * LH).fill(null); order.push(name); } layers[name][i] = v; } return true; } });
+  const face = new Uint8Array(LW * LH);
   const put = (m, fn) => { for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) if (m[y * LW + x]) { const c = fn(x, y); if (c) px[y * LW + x] = c; } };
 
   // ---- where LOOT will be: measured first, so what goes behind and under it can be placed ----
@@ -33,6 +40,7 @@ export function drawLogo() {
   const set = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < LW && y < LH) px[y * LW + x] = c; };
 
   // ---- a glow of loot behind it all: dithered rays from the word's heart ----
+  part('glow');
   for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const dx = (x - gcx) / 205, dy = (y - gcy) / 112, r = Math.hypot(dx, dy); if (r > 1) continue;
     const a = Math.atan2(dy, dx), band = Math.floor((a + Math.PI) * 18 / Math.PI) & 1, k = Math.pow(1 - r, 1.4) * (band ? 1 : 0.45);
     const b = bay(x, y); set(x, y, k > 0.5 && b < (k - 0.5) * 1.4 ? '#c16229' : k > 0.3 && b < 0.75 ? '#852e30' : k > 0.15 && b < k * 2 ? '#452c3d' : k > 0.06 && b < k * 1.5 ? '#241c2e' : null); }
@@ -61,6 +69,11 @@ export function drawLogo() {
     for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x * x + y * y <= r * r + 0.5) { const X = Math.round(cx + x), Y = Math.round(cy + y); if (X >= 0 && Y >= 0 && X < LW && Y < LH) brush[Y * LW + X] = 1; } }
   for (let i = 0; i < LW * LH; i++) if (hearts[i]) brush[i] = 1;
   let bt = LH, bb = 0; brush.forEach((v, i) => { if (v) { const y = (i / LW) | 0; bt = Math.min(bt, y); bb = Math.max(bb, y); } });
+  { // the three hearts are parts of their own (they pop in after the stroke): each its pixels and its shadow's
+    const hid = new Int8Array(LW * LH).fill(-1);
+    dots.forEach(([cx, cy, sz], n) => { const r = sz / 2 + 2; for (let i = 0; i < LW * LH; i++) { if (!hearts[i]) continue; const x = i % LW, y = (i / LW) | 0;
+      if (Math.abs(x - cx) > r || Math.abs(y - cy) > r) continue; hid[i] = n; const j = (y + 4) * LW + x + 3; if (j < LW * LH) hid[j] = n; } });
+    part('brush', (i) => (hid[i] >= 0 && (hearts[i] || !brush[i]) ? 'heart' + hid[i] : null)); }
   put(shift(brush, 3, 4), () => '#0a0814');
   const bdd = dist(brush);
   put(brush, (x, y) => { const i = y * LW + x, t = (y - bt) / (bb - bt);
@@ -68,6 +81,7 @@ export function drawLogo() {
     return t > 0.62 ? (bay(x, y) < (t - 0.62) * 2.2 ? '#852e30' : '#d23c5a') : t < 0.2 && bay(x, y) < 0.3 ? '#d9a69c' : '#d23c5a'; });
 
   // ---- I'M TRYING TO on an embroidered cloth banner: swallowtail ends folded behind, the band waving ----
+  part('banner');
   const xa = 168, xb = 410, yc = 92, hh = 11;
   const mid = (x) => yc - 4 * Math.sin(Math.PI * (x - xa) / (xb - xa)) + 1.2 * Math.sin((x - xa) * 0.06);
   const band = new Uint8Array(LW * LH), tails = new Uint8Array(LW * LH), folds = new Uint8Array(LW * LH);
@@ -105,8 +119,10 @@ export function drawLogo() {
 
   // ---- LOOT, its initial oversized ----
   const LP = [];
+  const lootPart = (i) => { const x = i % LW; return x < (LP[0][1] + LP[1][0]) / 2 ? 'L' : x < (LP[1][1] + LP[2][0]) / 2 ? 'O1' : x < (LP[2][1] + LP[3][0]) / 2 ? 'O2' : 'T'; };
   const loot = maskOf((x) => { x.font = '140px GR9'; x.fillText('L', 84, 170); const wl = x.measureText('L').width; LP.push([84, 84 + wl]); x.font = '100px GR9'; let cx = 84 + wl + 1;
     for (const [ch, lift] of [['O', -2], ['O', -2], ['T', 0]]) { x.fillText(ch, cx, 170 + lift); const w = x.measureText(ch).width; LP.push([cx, cx + w]); cx += w + 1; } });
+  part('loot', lootPart);   // a letter each (they drop in one after another)
   const ext = []; for (let k = 1; k <= 7; k++) ext.push(shift(loot, Math.round(k * 0.45), k));
   const extAll = new Uint8Array(LW * LH); ext.forEach((e) => e.forEach((v, i) => { if (v) extAll[i] = 1; }));
   const body = new Uint8Array(LW * LH); for (let i = 0; i < body.length; i++) body[i] = loot[i] || extAll[i];
@@ -172,6 +188,7 @@ export function drawLogo() {
   for (const k of [1, 2]) { const ox = Math.round((LP[k][0] + LP[k][1]) / 2); let oy = LH; for (let i = 0; i < loot.length; i++) if (loot[i] && Math.abs((i % LW) - ox) < 1) oy = Math.min(oy, (i / LW) | 0); ruby(ox, oy + 6, 2, 2); }
 
   // ---- a heap of treasure along the foot of the word: coins, gems, a goblet ----
+  part('heap');
   { let hx0 = LW, hx1 = 0; for (let i = 0; i < loot.length; i++) if (loot[i]) { hx0 = Math.min(hx0, i % LW); hx1 = Math.max(hx1, i % LW); }
     hx0 -= 10; hx1 += 4; const yB = bot + 14;
     const topY = (x) => { const u = (x - hx0) / (hx1 - hx0); if (u < 0 || u > 1) return LH; const env = Math.sin(Math.PI * u) ** 0.6;
@@ -210,7 +227,7 @@ export function drawLogo() {
   // ---- coins: a short stack and one stood on its edge against the T, big, round, minted ----
   let lx1 = 0; for (let i = 0; i < loot.length; i++) if (loot[i]) lx1 = Math.max(lx1, i % LW);
   const footY = bot + 12, cpx = new Map();
-  const cput = (x, y, c) => cpx.set(y * LW + x, c);
+  const cput = (x, y, c) => { const k = y * LW + x; cpx.set(k, c); if (k >= 0 && k < LW * LH) { if (!layers[cur]) { layers[cur] = new Array(LW * LH).fill(null); order.push(cur); } layers[cur][k] = c; } };   // a coin's own layer as it is drawn
   const flatCoin = (cx, cy, R, isTop) => { // the top face at cy, the edge below it, 3 px thick
     const ry = R * 0.42;
     for (let x = -R; x <= R; x++) { const yb = Math.sqrt(Math.max(0, 1 - (x / R) ** 2)) * ry, e = (x + R) / (2 * R);
@@ -227,14 +244,19 @@ export function drawLogo() {
       const crown = (Math.abs(x) < rx * 0.42 && y > -R * 0.15 && y < R * 0.25) || (y <= -R * 0.15 && y > -R * 0.42 && (Math.abs(x) < 1 || Math.abs(Math.abs(x) - rx * 0.36) < 1));
       cput(cx + x, cy + y, ring ? (x + y < 0 ? '#fae299' : '#c16229') : bead ? '#fae299' : crown ? (y < 0 || x < 0 ? '#fae299' : '#c16229') : (x + y < -R * 0.4 ? '#fae299' : x + y > R * 0.6 ? '#c16229' : '#f1a934')); }
   };
-  [0, 1, 2, 3].forEach((k) => flatCoin(lx1 + 10 + [0, 1, -1, 1][k], footY - k * 4, 11, k === 3));
-  standCoin(lx1 + 32, footY - 6, 11);
-  flatCoin(lx1 - 6, footY + 4, 9, true);
-  flyCoin(gx0 - 20, gy0 + 54, 7, 0.95); flyCoin(gx0 - 32, gy0 + 24, 4, 0.45); flyCoin(gx1 + 24, gy0 + 30, 6, 0.6); flyCoin(gx1 + 38, gy0 + 62, 4, 1);
+  [0, 1, 2, 3].forEach((k) => { part('stack' + k); flatCoin(lx1 + 10 + [0, 1, -1, 1][k], footY - k * 4, 11, k === 3); });
+  part('stand'); standCoin(lx1 + 32, footY - 6, 11);
+  part('loose'); flatCoin(lx1 - 6, footY + 4, 9, true);
+  part('fly0'); flyCoin(gx0 - 20, gy0 + 54, 7, 0.95); part('fly1'); flyCoin(gx0 - 32, gy0 + 24, 4, 0.45); part('fly2'); flyCoin(gx1 + 24, gy0 + 30, 6, 0.6); part('fly3'); flyCoin(gx1 + 38, gy0 + 62, 4, 1);
+  part('coinbed');   // under the stack: its shadow line and the coins' dark outline
   const cm = new Uint8Array(LW * LH); for (const k of cpx.keys()) if (k >= 0 && k < LW * LH) cm[k] = 1;
   for (let x = lx1 - 22; x < lx1 + 50; x++) { const y = footY + 6; if (x >= 0 && x < LW && y < LH && !loot[y * LW + x]) px[y * LW + x] = '#0a0814'; }
   put(dilate(cm, 1), () => '#0a0814');
+  part(null);   // the coins themselves: already in their own layers
   for (const [k, c] of cpx) if (k >= 0 && k < LW * LH) px[k] = c;
 
-  return { px, face, LW, LH };
+  // the stacking order is the picture's: the coins' bed (their outline and shadow line) lies under the coins, which
+  // were written last over everything (cpx)
+  order.splice(order.indexOf('coinbed'), 1); order.splice(order.indexOf('stack0'), 0, 'coinbed');
+  return { px: raw, face, LW, LH, layers, order };
 }
