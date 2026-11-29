@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.118.1 (2026-11-29)
+
+Paweł on 0.118.0: the trash approved; the route choice's sound too simple, lacking fidelity, the steps' weight and the
+reverb of steps in a medieval staircase (#180).
+
+- `rpg_descend` rebuilt: each step has the body's weight in it (a low-mid thump, a real boot recording pitched down,
+  the stone's knock, the heel's click, the sole scuffing a beat later) and its hero's own layer from recordings (the
+  knight's plate and mail, the rogue's soft leather, the mage's robe, the priest's staff). A new stairwell reverb
+  (`stairwell` in `aoj_sfx.py`): a stone tube's flutter of close echoes and a dark ring, at full rate, the lows kept out
+  of it; the steps wind down into it, duller and further. The door and the harp sit in the same stair. 64 kbit/s
+  (`gamehq`). Mix 0.6 -> 0.42 (a little under the floor-cleared sound, as before).
+- Sound only: sims unchanged.
+
 ## 0.118.0 (2026-11-29)
 
 Paweł: the trash should sound like emptying the recycle bin in Windows 98; taking a route should sound like the

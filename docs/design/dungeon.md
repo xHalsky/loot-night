@@ -503,13 +503,19 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
 
 ## Decisions
 
-- **Taking a path sounds like going down** (0.118.0, #179; Paweł, 2026-11-29: party members walking down stairs, then
-  doors opening, short but pleasant so the click feels good). `rpg_descend` replaces the parchment's rustle: eight
-  quick steps on a stone stair, the four heroes in turn (the knight's mail, the rogue's soft boots, the mage's robe, the
-  priest's staff), each duller than the last as they go down; the latch, a short swing of the next floor's door, a
-  breath of air and a harp rising D, A, D, F sharp. About 1.3 s before its tail. It follows the floor's door (#178): out
-  through it, down the stair, in through the next. Rejected: a long groaning door (the floor's door already has one,
-  and this has to feel quick); a fanfare (a boss slain's).
+- **Taking a path sounds like going down** (0.118.0, #179; 0.118.1, #180; Paweł, 2026-11-29: party members walking
+  down stairs, then doors opening, short but pleasant so the click feels good; then: too simple, lacking fidelity, the
+  steps' weight and a medieval staircase's reverb). `rpg_descend` replaces the parchment's rustle: eight steps down a
+  stone stair, the four heroes in turn, each with his weight in it (a low-mid thump as the body lands, a real boot
+  recording pitched down, the stone's knock, the heel's click, the sole scuffing the grit a beat later) and his own
+  layer (the knight's plate and mail, the rogue's soft leather, the mage's robe, the priest's staff knocking the step
+  ahead). They sit in the stair: a stone tube's close walls throw every step straight back (a flutter of short
+  echoes) and it rings on, dark; as they wind down each step comes back duller and further and more of it is the stair.
+  At the bottom the latch and the next floor's door in the same ring, a breath of air and a harp rising D, A, D, F
+  sharp. About 1.6 s before its tail; baked at 64 kbit/s. It follows the floor's door (#178). Rejected: a long
+  groaning door (the floor's door has one); a fanfare (a boss slain's); the weight as sub-bass (94% of the energy under
+  150 Hz washed through the stair and small speakers lose it: it lives in the low mids); the console's big hall for
+  the stair (a stair is a tight stone tube, not a hall).
 - **A floor ends at its door** (0.117.0, #178; Paweł, 2026-11-29: the level scrolling stops, the party marches to the
   right end of the screen and through a visible door). The walk out used to just scroll on until the route map took
   over the battle area: nothing said the floor was over. Now the corridor ends in a wall with a door; the scroll stops

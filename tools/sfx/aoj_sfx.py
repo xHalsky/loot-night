@@ -504,22 +504,55 @@ def crumple(d, squeezes, dens=700, bright=1.0):
     return y + rustle
 
 
-def stone_step(who, k, g=1.0):
-    """One foot landing on a stone stair: the heel's knock on the step and the scuff; then who it is: the knight's mail
-    shivers and his sabaton clinks, the rogue barely lands, the mage's robe swishes, the priest's staff taps the step."""
+def stair_step(who, k, g=1.0):
+    """One foot coming down a stone step with the body's weight behind it: the heel lands (a low thump whose pitch
+    falls, a real boot on a hard step pitched down, the stone's knock), the sole rolls forward a beat later and scuffs
+    the grit on the worn step; then who it is: the knight's plate settles and his mail shivers, the rogue's soft
+    leather, the mage's robe dragging, the priest's staff knocking the step before him."""
     m = Mix()
-    soft = 0.45 if who == 'rogue' else 1.0
-    m.add(thunk(150 + 25 * D.rng.random() - k * 4, 0.07, 0.016), 0, 0.7 * soft)
-    m.add(slap(0.008, 1400, 6500), 0, 0.35 * soft)
-    m.add(grit(0.06, 0.016, 1500, 6500, 1800), 0.004, 0.35 * soft)
+    heavy = {'knight': 1.3, 'rogue': 0.6, 'mage': 0.85, 'priest': 1.0}[who]
+    f = 98 + 14 * D.rng.random()
+    m.add(D.hp(kick(f * 1.7, f, 0.12, 0.03, 1.5), 60), 0, 0.5 * heavy)             # the weight landing (low mids: small speakers keep it)
+    m.add(K(f'footstep_wood_00{k % 5}', -4 if who != 'rogue' else -2), 0, 1.1 * heavy)   # a boot on a hard step (a real one, pitched down)
+    m.add(slap(0.01, 1400, 7000), 0.001, 0.45 * heavy)                              # the heel's click on stone
+    m.add(thunk(175 + 30 * D.rng.random(), 0.1, 0.02), 0.002, 0.6 * heavy)         # the stone's knock
+    m.add(grit(0.11, 0.03, 900, 6000, 1100), 0.045, 0.8)                            # the sole rolling forward on the grit
     if who == 'knight':
-        m.add(mail(0.12, 0.035), 0.008, 0.28)
-        m.add(tink(2600 + 200 * D.rng.random(), 0.05, 0.008), 0.003, 0.12)
+        m.add(D.lp(K(f'impact_plate_light_00{k % 5}', -7), 3500), 0.012, 0.3)         # his plate settling
+        m.add(D.lp(mail(0.16, 0.045), 6000), 0.014, 0.13)
+    elif who == 'rogue':
+        m.add(D.lp(K(f'footstep_carpet_00{k % 5}', -2), 3200), 0.0, 0.55)
     elif who == 'mage':
-        m.add(D.bp(D.white(0.14), 700, 3000) * D.env_lin(0.14, [(0, 0), (0.04, 1), (0.14, 0)]), 0, 0.22)
+        m.add(D.fade(D.hp(K('cloth_1', -3), 500)[:secs(0.28)], 0.01, 0.1), 0.0, 0.4)  # his robe dragging over the step
     elif who == 'priest' and k % 2 == 0:
-        m.add(woodtap(620, 0.07), 0.06, 0.4)
+        m.add(woodtap(470, 0.1), 0.085, 0.5)                                         # the staff, a step ahead of him
+        m.add(thunk(320, 0.07, 0.012), 0.085, 0.3)
     return m.out() * g
+
+
+def stairwell(x, decay=1.7, size=0.6, damp=0.42):
+    """A stone stair winding down: the close walls throw a sound straight back (a flutter of short echoes), and the
+    stone tube rings on in a dark tail. Freeverb's shape at full rate, smaller and brighter than ps1.hall's. Wet only."""
+    x = D.hp(D.lp(np.asarray(x, dtype=np.float64), 3600, 2), 170, 2)   # the stone swallows the highs first; the lows don't wash
+    n = len(x) + int(decay * SR * 1.1)
+    xin = np.concatenate([x, np.zeros(n - len(x))])
+    er = np.zeros(n)
+    for i, (d, a) in enumerate([(0.007, 0.6), (0.013, 0.5), (0.021, 0.42), (0.029, 0.34), (0.038, 0.27), (0.05, 0.2), (0.063, 0.15), (0.079, 0.1)]):
+        place(er, D.lp(x, 6000 - 500 * i), d, a)                                    # the flutter between the walls
+    acc = np.zeros(n)
+    for c in (1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617):
+        L = int(c * size)
+        gfb = 10 ** (-3 * L / SR / decay)
+        a = np.zeros(L + 2); a[0] = 1; a[L] = -gfb * (1 - damp); a[L + 1] = -gfb * damp
+        b = np.zeros(L + 1); b[L] = 1
+        acc += signal.lfilter(b, a, xin + 0.5 * er)
+    acc /= 8
+    for ap in (556, 441, 341, 225):
+        L = int(ap * size)
+        b = np.zeros(L + 1); b[0] = -0.5; b[L] = 1
+        a = np.zeros(L + 1); a[0] = 1; a[L] = -0.5
+        acc = signal.lfilter(b, a, acc)
+    return er + D.lp(acc * 3.0, 4200, 1)
 
 
 def timp(note='D2', d=1.6, vel=1.0, seed=700):
@@ -1521,26 +1554,37 @@ def register(cue, write, kenney):
 
     @cue('rpg_descend')
     def _descend():
-        """A path card taken (the route choice, #179): the party goes down the stair behind the floor's door, each in his
-        own step (the knight's mail, the rogue's soft boots, the mage's robe, the priest's staff), duller as they go
-        down; at the bottom the latch, the next floor's door swinging open and a harp rising: down we go."""
+        """A path card taken (the route choice, #179): the party goes down the stone stair behind the floor's door, each
+        in his own step and with his weight in it (the knight's plate and mail, the rogue's soft leather, the mage's robe,
+        the priest's staff), the stair's close walls throwing every step back; they wind down and away, less of each step
+        and more of the stair. At the bottom the latch and the next floor's door, in the stair's ring, and a harp
+        rising: down we go."""
         D.seed(18700)
-        m = Mix()
         order = ['knight', 'rogue', 'mage', 'priest']
+        dry, send = np.zeros(secs(2.2)), np.zeros(secs(2.2))
         at = 0.0
-        for k in range(8):   # two steps each, close together: a quick, light cadence
-            x = stone_step(order[k % 4], k)
-            x = D.lp(x, 7500 - k * 480)                                   # further down the stair
-            m.add(x, at, 0.95 - k * 0.04)
-            at += 0.095 + 0.02 * D.rng.random()
-        d0 = at + 0.04
-        m.add(K('metal_latch', -3), d0, 0.6)                              # the latch at the bottom
-        m.add(thunk(190, 0.1, 0.03), d0 + 0.01, 0.35)
-        m.add(D.fade(K('creak_1', -6)[:secs(0.32)], 0.005, 0.12), d0 + 0.07, 0.4)   # a short swing, not a groan
-        m.add(D.lp(D.white(0.5), 1100) * D.env_lin(0.5, [(0, 0), (0.12, 1), (0.5, 0)]), d0 + 0.1, 0.18)   # the air of the next floor
-        for kk, n_ in enumerate(('D4', 'A4', 'D5', 'F#5')):              # and a harp rising: down we go
-            play(m, 'harp', n_, d0 + 0.12 + kk * 0.07, 0.9, 0.55 - kk * 0.05)
-        out('rpg_descend', m, drive=0.6, wet=0.2, decay=1.6)
+        for k in range(8):
+            q = k / 7
+            x = stair_step(order[k % 4], k)
+            place(dry, D.lp(x, 10500 - 5500 * q), at, 1.0 - 0.45 * q)              # winding down: duller, further
+            place(send, x, at, 0.55 + 0.35 * q)
+            at += 0.13 + 0.035 * D.rng.random() + (0.03 if k % 4 == 3 else 0)
+        d0 = at + 0.05                                                              # the door at the bottom, in the stair
+        door = Mix()
+        door.add(K('metal_latch', -4), 0.0, 0.8)
+        door.add(thunk(150, 0.14, 0.04), 0.012, 0.55)
+        door.add(kick(110, 60, 0.18, 0.05, 1.3), 0.012, 0.35)
+        door.add(D.fade(K('creak_1', -7)[:secs(0.4)], 0.005, 0.14), 0.08, 0.5)
+        dx = door.out()
+        place(dry, D.lp(dx, 4500), d0, 0.55)
+        place(send, dx, d0, 0.9)
+        m = Mix()
+        m.add(dry, 0.0, 1.0)
+        m.add(stairwell(send), 0.0, 0.5)
+        m.add(D.lp(D.white(0.6), 900) * D.env_lin(0.6, [(0, 0), (0.15, 1), (0.6, 0)]), d0 + 0.1, 0.12)   # the next floor's air
+        for kk, n_ in enumerate(('D4', 'A4', 'D5', 'F#5')):                           # and a harp rising: down we go
+            play(m, 'harp', n_, d0 + 0.14 + kk * 0.07, 0.9, 0.5 - kk * 0.05)
+        out('rpg_descend', m, drive=0.3, wet=0.07, decay=1.2, profile='gamehq')
 
     # ================================================ loot
     @cue('rpg_floordrop')
