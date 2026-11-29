@@ -9,7 +9,7 @@ import { MAP_CARD, FEATURE_TEXT, CONDITION_TEXT } from '../data/routes';
 import { ULT_SLOT, ABILITIES, HOME_POSITIONS, AURAS, HERO_NAME, HERO_CLASS, heroLabel } from '../data/heroes';
 import { outOfPosition } from '../systems/positions';
 import { boughtCount, autocastBought, autocastOn, nodeState, nodeCost } from '../systems/tree';
-import { NODES, TREES, BUYABLE, type NodeId } from '../data/trees';
+import { NODES, TREES, BUYABLE, LIGHT_FINGERS, inTree, type NodeId } from '../data/trees';
 import { heroPower, xpNeeded, heroStats, heroBaseStats, itemPower } from '../systems/stats';
 import { CITY } from '../data/city';
 import { serviceApplies, serviceSum } from '../systems/town';
@@ -26,7 +26,7 @@ import { goblinPos } from '../ui/monitor';
 import { POS_X, ENEMY_SLOTS, FLOOR_Y, MID_SLOT } from '../core/arena';
 import { floorName } from '../data/floorNames';
 import { unbanked } from '../systems/run';
-import { isLocked } from '../systems/loot';
+import { isLocked, entryName, lootHolding } from '../systems/loot';
 import { BLESSINGS, type BlessingId } from '../data/blessings';
 
 /** The live battle area replaces the old one whenever the party is in the dungeon (the floor map too), and in town
@@ -57,6 +57,7 @@ function nodeInfo(hero: HeroId, id: NodeId): { name: string; kind: string; fx: s
   if (id === 's2') return { name: sk(2), kind: 'Unlock · skill 2', fx: skillText(hero, 2) };
   if (id === 'ult') return { name: sk(3), kind: 'Ultimate', fx: skillText(hero, 3) + ' Never autocasts.' };
   if (n.kind === 'rule') { const R = Tr.rules[id as 'r1a']; return { name: R.name, kind: `Rule · ${sk(id[1] === '1' ? 1 : 2)}`, fx: R.fx }; }
+  if (id === 'lf1' || id === 'lf2') return { ...LIGHT_FINGERS[id], kind: id === 'lf1' ? 'Autocast · loot' : 'Autocast · loot, rare and up' };   // #189
   if (n.kind === 'auto') { const s = sk(id === 'a1' ? 1 : 2); return { name: `Autocast ${s}`, kind: `Autocast · ${s}`, fx: `${s} casts itself the moment it's ready. Dumb on purpose: no marks, no combos. It keeps firing while you're away.` }; }
   const St = Tr.stats[id as 'g1'], to = n.to === 'ult' ? sk(3) : n.to === 's2' ? sk(2) : n.to === 'r1' ? `${sk(1)}'s rules` : n.to === 'r2' ? `${sk(2)}'s rules` : 'its autocast';
   return { name: St.name, kind: `Stat · on the way to ${to}`, fx: St.fx };
@@ -65,7 +66,7 @@ export function treeView(hov: string | null) {
   const hero = treeHero(), Tr = TREES[hero];
   const pair = (r: 'r1' | 'r2') => [[Tr.rules[`${r}a`].name, Tr.rules[`${r}a`].fx], [Tr.rules[`${r}b`].name, Tr.rules[`${r}b`].fx]];
   const st = Object.fromEntries(Object.entries(Tr.stats).map(([k, v]) => [k, [v.name, v.fx]]));
-  return { hero, bought: [...(S.g.trees?.[hero] ?? [])], souls: S.g.mats, hov, texts: { r1: pair('r1'), r2: pair('r2'), st } };
+  return { hero, bought: [...(S.g.trees?.[hero] ?? [])], souls: S.g.mats, hov, texts: { r1: pair('r1'), r2: pair('r2'), st, lf: hero === 'rogue' ? [[LIGHT_FINGERS.lf1.name, LIGHT_FINGERS.lf1.fx], [LIGHT_FINGERS.lf2.name, LIGHT_FINGERS.lf2.fx]] : null }, costs: { lf1: T.TREE_COST_NODE.lf1, lf2: T.TREE_COST_NODE.lf2 } };
 }
 export function panelView(hov: string | null) {
   const n = N(), town = n.location === 'town', tab = town ? (n.townTab ?? 'town') : 'party';
@@ -159,7 +160,20 @@ function partyPanelView() {
   const gear: Record<string, unknown> = {};
   for (const sl of ['weapon', 'helm', 'armor', 'boots', 'ring', 'trinket'] as const) gear[sl] = gearCell(h.gear[sl], sl);
   return { party: partyCards(rightClassOf(h)), sel: S.g.heroes.indexOf(h), hero: { name: h.name, cls: HERO_CLASS[h.id], pow: heroPower(h) }, gear, ghosts: CLASS_ICON[h.id], aim: aimOf(h),
-    stats: [row('hp', 'HP', r0), row('atk', 'ATK', r1), row('armor', 'ARM', r1), row('speed', 'SPD', r1), row('crit', 'CRIT', r1), row('luck', 'LUCK', r1)], ...bagView(true), ...foot() };
+    stats: [row('hp', 'HP', r0), row('atk', 'ATK', r1), row('armor', 'ARM', r1), row('speed', 'SPD', r1), row('crit', 'CRIT', r1), row('luck', 'LUCK', r1)], ...bagView(true), ...foot(),
+    flights: lootFlightsView(), nope: n.bagNope > 0 ? n.bagNope / T.LOOT_NOPE_SEC : 0 };
+}
+// ---- loot by hand (#189): what flies from the floor into the bag (both canvases draw it, in the game screen's px)
+const rarOf = (e: BagEntry) => (e.kind === 'item' ? e.item.rarity : 'map');
+const flightR = (e: BagEntry) => (e.kind === 'item' ? e.item.rarity : e.kind === 'feather' ? 'epic' : 'rare');   // as its bag cell
+export function lootFlightsView() {
+  const n = N(), g = S.g;
+  if (n.location !== 'dungeon') return [];
+  // to: the bag slot's middle in game px (live.js liveBag: the party panel's bag at y 126, cells 22 apart); the Souls
+  // counter (footerMoney, after the gold) is worked out by the page from the gold text
+  return n.lootFlights.map((f, k) => ({ x0: f.x0, y0: FLOOR_Y, k: Math.min(1, f.t / f.dur), lift: T.LOOT_LIFT_SEC / f.dur, r: flightR(f.entry), seed: k * 13 + Math.round(f.x0),
+    icon: f.entry.kind === 'item' ? itemIcon(f.entry.item) : f.entry.kind, gold: `${g.gold} g`,
+    to: f.slot < 0 ? null : [334 + 6 + (f.slot % 6) * 22 + 10, 126 + Math.floor(f.slot / 6) * 22 + 10] }));
 }
 function townPanelView() {
   const g = S.g, cps = [...g.checkpoints].sort((a, b) => a - b), f = cps.includes(g.startFloor) ? g.startFloor : 1;
@@ -211,14 +225,15 @@ function servicePanelView(svc: ServiceSpot) {
 }
 function treePanelView(hov: string | null) {
   const n = N(), g = S.g, hero = treeHero(), bought = [...(g.trees?.[hero] ?? [])] as NodeId[];
-  const id = ((hov ?? n.treeSel ?? BUYABLE.find(x => nodeState(hero, x) === 'buy') ?? 's2') as NodeId);
+  const want = (hov ?? n.treeSel) as NodeId | null, id = ((want && NODES[want] && inTree(hero, want) ? want : null) ?? BUYABLE.find(x => nodeState(hero, x) === 'buy') ?? 's2') as NodeId;   // Light Fingers is Hixx's alone
   const info = nodeInfo(hero, id), state = id === 'root' || id === 's1' ? 'owned' : nodeState(hero, id), N0 = NODES[id];
   const notes: [string, string][] = [];
   if (state === 'owned') notes.push(['+', id === 'root' || id === 's1' ? 'He starts with it.' : 'Bought.']);
   if (N0.pair) notes.push(['-', state === 'shut' ? `Shut: you took ${nodeInfo(hero, N0.pair).name}. Respec to swap.` : `Locks ${nodeInfo(hero, N0.pair).name}.`]);
   if (state === 'locked' && N0.kind === 'ult') notes.push(['-', `Needs ${T.TREE_ULT_NEEDS} nodes in his tree: ${bought.length} of ${T.TREE_ULT_NEEDS}.`]);
   else if (state === 'locked' && N0.req) notes.push(['-', `Needs ${nodeInfo(hero, N0.req).name}.`]);
-  if (N0.kind === 'auto') notes.push(['+', 'A loop mark on its well. Right-click the well to switch it off.']);
+  if (N0.kind === 'auto' && !N0.only) notes.push(['+', 'A loop mark on its well. Right-click the well to switch it off.']);
+  if (N0.only) notes.push(['+', 'Always on. A full bag leaves the drop on the floor for you.']);
   const party = partyCards();
   const tv = treeView(hov);
   return { tab: 'tree', hero, short: HERO_NAME[hero], cls: HERO_CLASS[hero], souls: g.mats, gold: g.gold, record: Math.max(g.record, n.deepest), party, bought, ultName: ABILITIES[hero][3].name,
@@ -349,12 +364,13 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   if (n.phase === 'mapChoice' && n.paths) return { paths: pathsView(hov, hovT) };
   // the party in marching order, front first (#52, 1.6): position 1 is S.g.heroes[0]
   const order = g.heroes.map((h, i) => ({ h, i }));
+  const holding = n.phase === 'walk' && lootHolding(), lastUp = g.heroes.map((h, i) => (h.downed ? -1 : i)).filter(i => i >= 0).pop() ?? -1;   // #189: the walk holds, the last hero looks back
   const party = order.map(({ h }, position) => {
     const id = PAGE_ID[h.id];
     // the march out (#178): each hero walks on the stopped floor; at the door he steps up onto its sill and into the dark
     const ex = n.phase === 'exit' ? exitPose(position) : null;
     return { id, x: heroX(position), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / T.SWING_SEC : null,
-      ...(ex ? { walk: ex.k < 1, fade: ex.k, dy: -Math.round(ex.k * 5), hide: ex.k >= 1 } : {}) };
+      ...(ex ? { walk: ex.k < 1, fade: ex.k, dy: -Math.round(ex.k * 5), hide: ex.k >= 1 } : {}), back: holding && position === lastUp };
   });
   // the enemies: six positions, fodder in two lanes, the boss or the lieutenant behind them. The next pack stands in
   // the corridor ahead, as far right as the party still has to walk (#118); a newcomer runs in from off the right edge
@@ -395,8 +411,10 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   // floating numbers and effects: the systems place them on the grid (core/arena.ts)
   const floaters = n.fx.map(f => ({ text: f.text, x: f.x, y: f.y, idx: colorIdx(f.color), big: f.text.endsWith('!') }));
   const vfx = n.vfx.map(v => ({ kind: v.kind, x: v.kind === 'chain' ? heroX(0) + 6 : v.x, y: v.kind === 'ward' ? 196 : v.y, x2: v.x2, y2: v.y2, k: v.t / v.dur }));   // the Hook's chain follows the hooked hero
-  const loot = n.floorLoot.map(l => ({ x: l.x, y: FLOOR_Y, r: l.entry.kind === 'item' ? l.entry.item.rarity : 'map' }));
-  const flies = n.lootFly.filter(f => f.t >= f.delay).map(f => { const k = (f.t - f.delay) / f.max; return { text: f.text, x: f.x + f.dx, y: 186 - k * 48, idx: rarityIdxOf(f.color) }; });
+  const loot = n.floorLoot.map(l => ({ id: l.entry.id, x: l.x, y: FLOOR_Y, r: rarOf(l.entry), name: entryName(l.entry), idx: RARITY_IDX[rarOf(l.entry)] ?? 'stone',
+    hold: l.hold ? { k: l.hold.left / l.hold.max, left: l.hold.left, brk: T.LOOT_HOLD_BREAK_SEC } : null }));   // #189: take it by hand
+  const gone = n.lootGone.map(g => ({ x: g.x, y: FLOOR_Y, r: g.r, kind: g.kind, k: g.t / (g.kind === 'gutter' ? T.LOOT_GUTTER_SEC : T.LOOT_SINK_SEC) }));
+  const flies: { text: string; x: number; y: number; idx: string }[] = [];   // the old names flying up from the looter's feet (#49): gone with #189, the item itself flies
   // the corner
   const step = Math.floor((n.flow + 1e-6) / T.FLOW_GLOW_STEP);
   if (step > flowStep && n.flow > T.FLOW_MIN + 0.01) flowGlowUntil = nowMs + T.FLOW_GLOW_SEC * 1000;
@@ -416,7 +434,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   // (k: how far it has come, 0 to 1; still: how far it has to go, so the page knows where the floor will stop)
   const door = n.door ? { x: Math.round(n.door.x), open: n.phase === 'exit' ? Math.min(1, n.phaseT / T.DOOR_OPEN_SEC) : 0,
     k: n.door.x0 > T.DOOR_X ? (n.door.x0 - n.door.x) / (n.door.x0 - T.DOOR_X) : 1, still: n.door.x - T.DOOR_X } : null;
-  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk', door, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, door, gone, lootFlights: lootFlightsView(), fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null };
 }
 

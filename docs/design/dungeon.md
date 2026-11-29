@@ -9,8 +9,8 @@ feed's welcome and the boys' chat. The game itself keeps its own title on the ti
 `HERO_NAME`, `HERO_CLASS`; the cast of 2026-11-27): **Dutch** (Knight, tank, in front, carries the torch: you),
 **Hixx** (Rogue, #52 1.7), **Hudzor** (Mage) and **Arkbishop** (Priest), the characters of your friends Mike, Billy and
 Lance. A save from before the rogue was in from night 1 gets him at the next night, second in line, at the party's
-lowest level, with a feed line. Whoever walks in
-front picks up the loot by walking over it (#95; see Loot drops in [loot.md](loot.md)), so no role line says it.
+lowest level, with a feed line. Nobody picks up the loot: you do, by hand (#189; see Loot on the floor in
+[loot.md](loot.md)), and Hixx learns to (Light Fingers, [trees.md](trees.md)).
 Party and guild chat use the character names, as an MMO would; the friends' phone calls use their real names. The rogue's colour is ember (`#c16229`); Z, X and C light up ember on the desk keyboard.
 **Every place that names a hero shows his class** (Knight, Rogue, Mage, Priest), from the one table in `heroes.ts`
 that the renderer reads too (`PK.heroNames`): on a card or tooltip the name is line 1 and the class line 2 in the class
@@ -27,9 +27,9 @@ ring, trinket). Old saves are renamed on load.
 **An encounter is a pack:** `PACK_MIN` + floor / 2 enemies (5 on floor 1, at most `PACK_MAX` 12), six on screen
 (`src/core/arena.ts`): fodder in two close lanes (front x 186, 226, 266; back x 205, 245, darker), a boss or a caster
 (the Confessor) behind them on the party's lane. **The party walks up to it** (#118; `systems/dungeon.ts`, `PACK_*`): once
-the walk has gone `PACK_PLANT_SEC` (1 s) the pack stands in the corridor just off the right edge (`PACK_ENTER_X`, or
-further if loot still lies ahead, so it is all picked up first; after a curio once the curio will be off the left edge
-by the time the pack is reached). It stands still, idling, and the corridor brings it in at `PACK_PACE` (about 3 s).
+the walk has gone `PACK_PLANT_SEC` (1 s) the pack stands in the corridor just off the right edge (`PACK_ENTER_X`; after
+a curio once the curio will be off the left edge by the time the pack is reached; loot on the floor does not move it,
+#189). It stands still, idling, and the corridor brings it in at `PACK_PACE` (about 3 s).
 When its front enemy is in view (`PACK_SPOT_X`) it has seen the party: a red **"!"** (crimson, a wine shade, the void
 outline) pops over every head with a short rising chirp, hops up 3 px and settles, and is gone after `PACK_ALERT_SEC`
 (0.5 s; #120). No HP bars while it comes up, and nothing
@@ -204,7 +204,7 @@ second, or the walk out after the last, at random (none on vault or shrine floor
 path card that promises one always has it, on one of those walks. A new game's first floor has the Locked chest after
 its first fight, to show what is in store (and the timed action's rule below). It stands in the corridor (#99): it comes into
 view off the right edge as the walk starts (`CURIO_ENTER_X`), the party walks up to it at `CURIO_PACE` and stops with
-it at `CURIO_STOP_X` once the loot ahead is picked up. A parchment card names it and offers two choices, each with
+it at `CURIO_STOP_X` (the loot lies where it is while you choose, #189). A parchment card names it and offers two choices, each with
 its real-life cost on the button, so the question is "can I afford this right now, given where she is?". The card's
 description is the whole line (wrapped to two lines if it ever needs them; the choices move down with it) in the
 darkest umber ink on a flat band of the paper's lightest tone (#125): on the grained, burnt paper the letters
@@ -338,14 +338,15 @@ sweep and level lock. The auto attack has no button.
 
 **The floor's door** (#178; `systems/dungeon.ts`, `DOOR_*`, `EXIT_*`; drawn by `floorDoor` in `render/page/live.js`). A
 floor ends when its battles are done. After the last fight (and once any curio is behind) the walk goes on
-`DOOR_PLANT_SEC` (0.4 s), then the corridor's end comes up from off the right edge (`DOOR_ENTER_X`, or further if loot
-still lies ahead, so it is all picked up first) at `DOOR_PACE`: a wall of ashlar blocks closing the corridor on the
+`DOOR_PLANT_SEC` (0.4 s), then the corridor's end comes up from off the right edge (`DOOR_ENTER_X`; loot on the floor
+does not hold it back, #189: where it stops, a rare+ still lying there gets its hold and the march out waits for it,
+[loot.md](loot.md)) at `DOOR_PACE`: a wall of ashlar blocks closing the corridor on the
 curio row, its thickness showing at its left edge, a pointed arch in it with iron-bound oak double doors on a stone
 sill, the broken halo gilt on the keystone, a candle on an iron bracket each side (warm lights). When the arch reaches
 `DOOR_X` the scroll stops. The doors swing in over `DOOR_OPEN_SEC` onto a dark stair going down, a cold breath of light
 from below, with their sound (the bolt, the hinges groaning, the leaves landing against the walls); the party marches
-to the door on the stopped floor at `EXIT_PACE`, in marching order, the front hero picking up anything he walks over,
-and each hero steps up onto the sill and into the dark (`EXIT_FADE_SEC`, his HP bar gone with him). When the last is
+to the door on the stopped floor at `EXIT_PACE`, in marching order (a drop still lying there can be clicked till the
+last is through; then it stays behind, #189), and each hero steps up onto the sill and into the dark (`EXIT_FADE_SEC`, his HP bar gone with him). When the last is
 through, the floor is cleared (the bounty, the sound) and the route choice opens. **Taking a path** (#181,
 `DESCEND_*`, `FLOOR_FADE_SEC`): the map fades to black (dithered, as the launch's fades) over `DESCEND_FADE_SEC` while
 the party goes down the stair behind the door: three heavy steps in the stair's ring, "thump, thump. thump"
@@ -683,7 +684,8 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
   point of use (hover, and the pulsing answers during a wind-up) rather than in a help screen.
 - **No auto-attack button.** It was always on, so the button was noise. Keys start at 1 / Q / A.
 - **Knight in front with the torch**, so the light leads the party, and the front hero picks up the loot.
-- **The front hero walks over the loot** (0.87, #95; Paweł after the first playtest). From 0.53 a looter (the rogue, or
+- **The front hero walks over the loot** (0.87, #95; Paweł after the first playtest; replaced in 0.123.0, #189: the
+  loot is picked up by hand, see [loot.md](loot.md)). From 0.53 a looter (the rogue, or
   the Knight on night 1) ran ahead of his place to each drop and back; it read as the Knight breaking ranks after every
   fight. Now the drops scroll in with the floor and the first standing hero picks up what reaches his feet; after the
   floor's last fight the party still walks forward, out of the floor, over the drops. Rejected: a pickup pause, and

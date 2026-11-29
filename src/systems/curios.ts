@@ -48,14 +48,14 @@ export function approachCurio() {
   S.g.curiosSeen = [...S.g.curiosSeen, def.id].slice(-6);
   n.curioAt = { id: def.id, x: T.CURIO_ENTER_X, passed: false };
 }
-/** The walk moved the corridor dx grid px: the curio comes up to the party (who stop at it once the loot is picked
- *  up), or, passed, goes by behind them until it is off the left edge. */
+/** The walk moved the corridor dx grid px: the curio comes up to the party (who stop at it; the loot lies there while
+ *  you choose, #189), or, passed, goes by behind them until it is off the left edge. */
 export function walkCurio(dx: number) {
   const n = N(), c = n.curioAt;
   if (!c) return;
   c.x -= dx;
   if (c.passed) { if (c.x < T.CURIO_GONE_X) n.curioAt = null; return; }
-  if (c.x <= T.CURIO_STOP_X && !n.floorLoot.length) startCurio();
+  if (c.x <= T.CURIO_STOP_X) startCurio();
 }
 
 /** The party stops at the curio: your choice. */

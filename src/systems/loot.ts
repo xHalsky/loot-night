@@ -1,5 +1,5 @@
 import { T } from '../config/tuning';
-import { S, N, uid, RARITIES, SLOTS, type BagEntry, type Item, type Rarity, type Stat, type MapKind, type Slot, type Enemy, type HeroId } from '../core/state';
+import { S, N, uid, RARITIES, SLOTS, type Night, type BagEntry, type Item, type Rarity, type Stat, type MapKind, type Slot, type Enemy, type HeroId } from '../core/state';
 import { pick, weighted, chance, rand } from '../core/rng';
 import { ADJECTIVES, SLOT_STATS, nounsFor, isClassSlot, SOFT_NOUNS, METAL_ADJECTIVES, STAT_BASE, RARITY_MULT, HAS_DOWNSIDE, MAP_INFO, FEATHER, RARITY_COLOR } from '../data/items';
 import { toastAs } from '../core/fx';
@@ -8,9 +8,11 @@ import { LIFE_AFFIXES, CROSS_AFFIXES, INSOMNIAC_AFFIXES, SPECIAL_BY_ID, type Spe
 import { crossBonus, isWitching } from './affixes';
 import { sfx } from '../ui/audio';
 import { coach } from './coach';
-import { noteDrop, rareWhy, setRareWhy } from './pacing';
+import { noteDrop, rareWhy, setRareWhy, PACE } from './pacing';
 import { blessPow } from './run';
-import { ENEMY_SLOTS, POS_X, LOOTER_REACH } from '../core/arena';
+import { ENEMY_SLOTS, FLOOR_Y } from '../core/arena';
+import { owns } from './tree';
+import { holdCue, lootWatching } from './lootcues';
 import { LEGENDS, SETS, SET_SLOTS } from '../data/legendaries';
 import { legendOn } from './gear';
 import { boysSay, isUpgradeForSomeone } from './boys';
@@ -179,7 +181,7 @@ export function rollBattleExtras() {
   if (out.length) sfx.dropFloor(false);
 }
 
-/** Drops go onto the floor where the enemies stood (grid px); the looter picks them up during the walk. */
+/** Drops go onto the floor where the enemies stood (grid px); you take them by hand (#189): a click or Space. */
 export function rollBattleDrops(floor: number, opts: { boss?: boolean; elite?: boolean; count?: number; minRare?: boolean; at?: number[]; up?: number }) {
   const n = N();
   const count = opts.count ?? (opts.boss ? T.BOSS_DROPS : 1);
@@ -203,38 +205,107 @@ export function deliverPackage(): BagEntry {
   return e;
 }
 
-/** Everything still lying on the floor goes straight to the bag queue (leaving the floor). */
-export function sweepFloorLoot() { const n = N(); n.floorLoot.forEach(l => markRun(l.entry)); n.dropQueue.push(...n.floorLoot.map(l => l.entry)); n.floorLoot = []; }
+/** Leaving the floor with drops still on it (the town portal, the night's end): they stay behind (#189: a drop only
+ *  reaches the bag through a click or Light Fingers). */
+export function leaveFloorLoot(why = 'Left behind') {
+  const n = N();
+  for (const l of n.floorLoot) { if (isHigh(l.entry)) { PACE.lostHigh++; if (isLeg(l.entry)) PACE.lostLeg++; toast(`${why}: ${entryName(l.entry)}.`, entryColor(l.entry)); } else PACE.lostLow++; }
+  n.floorLoot = [];
+}
 /** Picked up during a run: unbanked until the town portal (#52, 1.4). */
 function markRun(e: BagEntry) { if (!N().run) return; e.run = true; if (e.kind === 'item') e.item.run = true; }
 
-/** Who picks up the loot (#95): the first standing hero in the marching order, by walking over it. */
-export function looterIndex(): number { return Math.max(0, S.g.heroes.findIndex(h => !h.downed)); }
-/** Walking moves floor loot toward the party with the floor; whoever walks in front picks up what reaches his feet
- *  (#95: nobody runs ahead for it). */
-/** The corridor moved dx grid px: the loot with it; the front hero picks up what is within reach of his feet. march: how
- *  far the party has walked on a stopped floor (the walk out through the door, #178). */
-export function moveFloorLoot(dx: number, dt: number, march = 0) {
-  const n = N(), home = POS_X[looterIndex()] + march;
-  for (const l of n.floorLoot) { l.x -= dx; l.t += dt; }   // grid px (core/arena.ts)
-  const got = n.floorLoot.filter(l => l.x <= home + LOOTER_REACH);
-  if (!got.length) return;
-  n.floorLoot = n.floorLoot.filter(l => !got.includes(l));
-  const waiting = n.lootFly.filter(f => f.t < f.delay).length;
-  got.forEach((l, i) => {
-    markRun(l.entry); n.dropQueue.push(l.entry); sfx.aoj('pickup');
-    // its name flies up from where it lay (#49): a batch is staggered and spread sideways; legendaries stay longer
-    const leg = l.entry.kind === 'item' && l.entry.item.rarity === 'legendary';
-    const k = waiting + i;
-    n.lootFly.push({ x: l.x, text: entryName(l.entry), color: entryColor(l.entry), t: 0, max: leg ? T.LOOT_FLY_LEGENDARY_SEC : T.LOOT_FLY_SEC,
-      delay: k * T.LOOT_FLY_STAGGER_SEC, dx: k === 0 ? 0 : (k % 2 ? 1 : -1) * Math.min(3, Math.ceil(k / 2)) * 7 });
-  });
+// ---------------------------------------------------------------- loot by hand (#189; claude/loot-night-manual-pickup.md)
+const rIdx = (e: BagEntry) => (e.kind === 'item' ? RARITIES.indexOf(e.item.rarity) : 2);   // a map or a feather: as a rare
+/** Rare and up (and maps and feathers) hold the walk at the left edge; commons and uncommons are lost there. */
+export const isHigh = (e: BagEntry) => rIdx(e) >= 2;
+const isLeg = (e: BagEntry) => e.kind === 'item' && e.item.rarity === 'legendary';
+const holdSec = (e: BagEntry) => (e.kind === 'item' ? T.LOOT_HOLD_SEC[e.item.rarity] ?? T.LOOT_HOLD_SEC.rare : T.LOOT_HOLD_SEC.rare);
+/** Light Fingers on Hixx's tree: I takes commons and uncommons by himself, II everything. */
+export function lightFingers(e: BagEntry): boolean {
+  if (!S.g.heroes.some(h => h.id === 'rogue')) return false;
+  return owns('rogue', 'lf2') || (owns('rogue', 'lf1') && !isHigh(e));
+}
+/** A rare+ drop at the edge holds the walk (the floor and the party stand still). */
+export const lootHolding = () => N().floorLoot.some(l => l.hold);
+const toBag = () => N().lootFlights.filter(f => f.slot >= 0).length;
+
+/** Take a drop (a click on its pillar, Space for the oldest, Light Fingers): it lifts off the stone and flies into the
+ *  bag's next empty slot, or to the Souls counter with auto-salvage on. A full bag: the "nuh-uh", it stays. */
+export function takeDrop(id: string | null, auto = false): boolean {
+  const n = N();
+  if (n.location !== 'dungeon') return false;
+  const l = id ? n.floorLoot.find(x => x.entry.id === id) : [...n.floorLoot].sort((a, b) => a.x - b.x)[0];   // Space: the oldest is the leftmost
+  if (!l) return false;
+  const salvage = S.g.autoSalvage && l.entry.kind === 'item' && RARITIES.indexOf(l.entry.item.rarity) < 2;
+  if (!salvage && S.g.bag.length + toBag() >= S.g.bagSize) {
+    if (!auto) { sfx.bagFull(); n.bagNope = T.LOOT_NOPE_SEC; }
+    return false;
+  }
+  n.floorLoot = n.floorLoot.filter(x => x !== l);
+  markRun(l.entry);
+  if (l.hold) PACE.heldSec += l.hold.max - l.hold.left;
+  PACE.picked++; if (isHigh(l.entry)) { PACE.pickedHigh++; if (l.entry.kind === 'item') PACE.pickedRare++; }   // rare+ items, and maps and feathers
+  n.lootFlights.push({ entry: l.entry, x0: l.x, slot: salvage ? -1 : S.g.bag.length + toBag(), t: 0, dur: T.LOOT_LIFT_SEC + T.LOOT_FLIGHT_SEC * (isLeg(l.entry) ? 1.3 : 1) });
+  sfx.aoj('pickup');
+  return true;
+}
+/** Hold Space: one drop after another, a beat apart so each flight shows. */
+export function lootSpace(down: boolean) {
+  const n = N();
+  if (!down) { n.lootSpace = null; return; }
+  takeDrop(null); n.lootSpace = T.LOOT_SPACE_REPEAT_SEC;
+}
+/** A drop gone: a common guttering out at the edge, or a held rare+ whose time ran out (it sinks into the stone). */
+function loseDrop(l: Night['floorLoot'][number], kind: 'gutter' | 'sink') {
+  const n = N();
+  n.floorLoot = n.floorLoot.filter(x => x !== l);
+  n.lootGone.push({ x: l.x, r: l.entry.kind === 'item' ? l.entry.item.rarity : 'map', t: 0, kind });
+  if (kind === 'gutter') { PACE.lostLow++; return; }
+  PACE.lostHigh++; if (isLeg(l.entry)) PACE.lostLeg++;
+  if (l.hold) PACE.heldSec += l.hold.max;
+  toast(`Lost: ${entryName(l.entry)}.`, entryColor(l.entry));
+  sfx.aoj('lost'); holdCue('lost');
+}
+/** The corridor moved dx grid px: the loot with it. At the left edge a common or uncommon gutters out; rare and up
+ *  stop there and hold the walk (#189). */
+export function moveFloorLoot(dx: number) {
+  const n = N();
+  for (const l of n.floorLoot) if (!l.hold) l.x -= dx;   // grid px (core/arena.ts)
+  for (const l of [...n.floorLoot]) {
+    if (l.hold || l.x > T.LOOT_EDGE_X) continue;
+    if (!isHigh(l.entry)) { loseDrop(l, 'gutter'); continue; }
+    l.x = T.LOOT_EDGE_X; const max = holdSec(l.entry); l.hold = { left: max, max, tick: 1 };
+    PACE.holds++; holdCue('start');
+  }
+}
+
+/** The door has come up and the floor stopped (#189): a rare+ still on it never reaches the left edge, so it gets its
+ *  hold where it lies, and the march out waits for it (taken or lost). Commons and uncommons stay behind with the floor. */
+export function holdAtDoor(): boolean {
+  const n = N();
+  for (const l of n.floorLoot) if (isHigh(l.entry) && !l.hold) { const max = holdSec(l.entry); l.hold = { left: max, max, tick: 1 }; PACE.holds++; holdCue('start'); }
+  return lootHolding();
 }
 
 export function updateDrops(dt: number) {
   const n = N();
-  for (const f of n.lootFly) f.t += dt;
-  n.lootFly = n.lootFly.filter(f => f.t < f.delay + f.max);
+  // loot by hand (#189): the flights land, the holds drain, Light Fingers takes what he may, held Space takes the next
+  for (const f of n.lootFlights) f.t += dt;
+  for (const f of n.lootFlights.filter(x => x.t >= x.dur)) landDrop(f);
+  n.lootFlights = n.lootFlights.filter(x => x.t < x.dur);
+  for (const g of n.lootGone) g.t += dt;
+  n.lootGone = n.lootGone.filter(g => g.t < (g.kind === 'gutter' ? T.LOOT_GUTTER_SEC : T.LOOT_SINK_SEC));
+  if (n.bagNope > 0) n.bagNope = Math.max(0, n.bagNope - dt);
+  for (const l of [...n.floorLoot]) {
+    l.t += dt;   // how long it has lain there (in a fight too)
+    if (!l.hold) { if (l.t >= T.LOOT_LF_DELAY_SEC && lightFingers(l.entry)) takeDrop(l.entry.id, true); continue; }
+    if (lightFingers(l.entry) && takeDrop(l.entry.id, true)) continue;
+    const h = l.hold; h.left -= dt; h.tick -= dt;
+    if (h.left <= 0) { loseDrop(l, 'sink'); continue; }
+    if (h.tick <= 0) { h.tick += h.left <= T.LOOT_HOLD_BREAK_SEC ? 0.5 : 1; holdCue('tick'); }
+  }
+  if (n.lootSpace != null && (n.lootSpace -= dt) <= 0) { takeDrop(null); n.lootSpace = T.LOOT_SPACE_REPEAT_SEC; }
   for (const f of n.fresh) f.t -= dt;
   n.fresh = n.fresh.filter(f => f.t > 0);
   if (n.reject) { n.reject.t = Math.max(0, n.reject.t - dt); n.reject.glow = Math.max(0, (n.reject.glow ?? 0) - dt); if (n.reject.t <= 0 && n.reject.glow <= 0) n.reject = null; }
@@ -256,6 +327,18 @@ export function updateDrops(dt: number) {
   else { n.dropPopup = { entry: e, t: T.DROP_WAIT_SEC }; sfx.bagFull(); toast('Bag full! The drop waits on the floor.', '#ff8a80'); }
 }
 
+/** A flight lands: in the bag's slot (its yellow outline, the feed line, that rarity's sound), or as Souls. */
+function landDrop(f: Night['lootFlights'][number]) {
+  const n = N(), e = f.entry;
+  if (f.slot < 0 && e.kind === 'item') {
+    const y = T.SALVAGE_YIELD[RARITIES.indexOf(e.item.rarity)];
+    S.g.mats += y; toast(`Auto-salvaged ${entryName(e)}: +${y} Souls`, '#9a8a6a'); sfx.aoj('souls');
+    return;
+  }
+  announce(e);
+  if (bagFree() > 0) { S.g.bag.push(e); n.fresh.push({ id: e.id, t: T.BAG_NEW_SEC }); if (e.kind === 'item') coach('loot'); }
+  else { n.dropPopup = { entry: e, t: T.DROP_WAIT_SEC }; sfx.bagFull(); toast('Bag full! The drop waits on the floor.', '#ff8a80'); }
+}
 /** Echo: a legendary makes him yell. Noise (less into the headset mic); she asks if she is awake. */
 function legendaryYell() {
   const n = N();

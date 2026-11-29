@@ -11,7 +11,12 @@ give stats only (`ABILITY_UNLOCK` is gone).
 that gate skill 2 (g1, g2), skill 2 (s2), on each skill a stat that leads to its rule pair (p1, p2) and the pair (r1a/r1b,
 r2a/r2b: buying one shuts the other, respec frees it), on each skill a stat that leads to its autocast (q1, q2) and the
 autocast (a1, a2), and three stats up the middle to the ultimate (m1 to m3; the last raises the hero's aura). 17 nodes
-to buy, 15 at most.
+to buy, 15 at most. **Hixx's tree has two more** (#189): **Light Fingers** (lf1, needs Nimble, his first stat node; in the
+lower right corner, where skill 3's autocast used to be) and **Light Fingers II** (lf2, needs I), autocasts with no
+skill well: always on. "Light Fingers. Hixx takes what's on the floor." (commons and uncommons fly to the bag by
+themselves as they land) / "Light Fingers II. Nothing on the floor gets past him." (every drop does, so no hold is left).
+An automatic pickup looks and sounds like a click; a full bag leaves the drop on the floor ([loot.md](loot.md)). They
+count as nodes bought for the cost rule and the ultimate's six. Other heroes' trees don't show them.
 
 | Hero | Rule pair on skill 1 | Rule pair on skill 2 |
 |---|---|---|
@@ -27,8 +32,8 @@ crit); Hudzor Focus, Arcane Mind, Pyromancy, Spellpower, Elementalist (Burning a
 (ultimate +20% faster), Warded, Mentor (aura 15%); Arkbishop Devotion, Faith, Grace, Mercy, Bastion (Ward soaks 20%
 more), Zeal, Shepherd (the party's max HP +5%), Vigil, Halo (aura 1.5% a second).
 
-**Costs** `TREE_COST`: stat 20, unlock 40, rule 40, autocast 60, ultimate 120 Souls, each × (1 + `TREE_COST_STEP`
-0.15 × nodes already bought in that tree). Souls are one pool for the four trees and the buildings. **Respec** is free
+**Costs** `TREE_COST`: stat 20, unlock 40, rule 40, autocast 60, ultimate 120 Souls; Light Fingers I 60 and II 120
+(`TREE_COST_NODE`); each × (1 + `TREE_COST_STEP` 0.15 × nodes already bought in that tree). Souls are one pool for the four trees and the buildings. **Respec** is free
 while testing: every Soul spent in that tree comes back. Buying is in town only.
 
 **Autocast** (2.3): a bought autocast puts a loop mark on its skill well, on by default; right-click the well to switch
@@ -51,6 +56,16 @@ the way to the ultimate): 3 to 4 nodes a night (target 1 to 2 a run); fights 9 t
 mostly banked with a full bag, 3.5 to 4.5 minutes; a rare or better every 16 to 31 s; the first legendary by drop 40.
 
 ## Decisions
+
+- **Light Fingers on Hixx's tree** (0.123.0, #189; Paweł approved it in two stages, 2026-11-29). Loot is picked up by
+  hand now ([loot.md](loot.md)); auto-pickup comes back as a Rogue node when her systems start taking your attention.
+  Target: I around Tuesday or Wednesday, II around Thursday or Friday. Measured (week-long bot campaigns from Monday,
+  16 seeds; `python3 test/early.py lf`; the bot earns 55 to 80 Souls a night and spends some on the city): a player who
+  saves for Nimble and Light Fingers I gets I on night 2.2 (Tuesday, Monday to Thursday); one who goes on saving for
+  II gets it on night 5.0 (Friday) at 90 Souls; at the spec's 120 it was night 5.9 (Saturday), so II costs 90. A
+  player who spreads his Souls over the four trees (the bots' usual plan) gets neither in the first week (I once in 16
+  weeks, on Friday): Light Fingers is a choice you make, not a node you drift into.
+  Rejected: a trinket with the same effect (a gear slot; a random drop can't be timed to her nights).
 
 - **Skills from the tree only** (0.60, #53). Night 1 is played with skill 1 and the auto attack; skill 2 is the first
   thing the Souls of the first run buy, and the ultimates arrive around nights 3 and 4. Levels give stats only. Rejected:

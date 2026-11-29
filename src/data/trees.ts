@@ -6,9 +6,9 @@ import { heroLabel } from './heroes';
 // beyond its effect. Every hero starts with his auto attack (root) and skill 1; skill 2 is an unlock, each skill has a
 // rule pair (buy one, the other shuts) and an autocast, the ultimate needs TREE_ULT_NEEDS nodes, and stat nodes sit on
 // the way to everything. Ids and the layout are the page's (src/render/page/tree.js, TN): the same for every hero.
-export type NodeId = 'root' | 's1' | 'g1' | 'g2' | 's2' | 'p1' | 'r1a' | 'r1b' | 'q1' | 'a1' | 'p2' | 'r2a' | 'r2b' | 'q2' | 'a2' | 'm1' | 'm2' | 'm3' | 'ult';
+export type NodeId = 'root' | 's1' | 'g1' | 'g2' | 's2' | 'p1' | 'r1a' | 'r1b' | 'q1' | 'a1' | 'p2' | 'r2a' | 'r2b' | 'q2' | 'a2' | 'm1' | 'm2' | 'm3' | 'ult' | 'lf1' | 'lf2';
 export type NodeKind = 'root' | 'skill' | 'unlock' | 'stat' | 'rule' | 'auto' | 'ult';
-export const NODES: Record<NodeId, { kind: NodeKind; req?: NodeId; pair?: NodeId; to?: string }> = {
+export const NODES: Record<NodeId, { kind: NodeKind; req?: NodeId; pair?: NodeId; to?: string; only?: HeroId }> = {
   root: { kind: 'root' }, s1: { kind: 'skill' },
   g1: { kind: 'stat', req: 'root', to: 's2' }, g2: { kind: 'stat', req: 'g1', to: 's2' }, s2: { kind: 'unlock', req: 'g2' },
   p1: { kind: 'stat', req: 's1', to: 'r1' }, r1a: { kind: 'rule', req: 'p1', pair: 'r1b' }, r1b: { kind: 'rule', req: 'p1', pair: 'r1a' },
@@ -17,6 +17,15 @@ export const NODES: Record<NodeId, { kind: NodeKind; req?: NodeId; pair?: NodeId
   q2: { kind: 'stat', req: 's2', to: 'a2' }, a2: { kind: 'auto', req: 'q2' },
   m1: { kind: 'stat', req: 'root', to: 'ult' }, m2: { kind: 'stat', req: 'm1', to: 'ult' }, m3: { kind: 'stat', req: 'm2', to: 'ult' },
   ult: { kind: 'ult' },
+  // Light Fingers (#189): Hixx's loot autocasts, in the spot skill 3's autocast left; after his first stat node
+  lf1: { kind: 'auto', req: 'g1', only: 'rogue' }, lf2: { kind: 'auto', req: 'lf1', only: 'rogue' },
+};
+/** The node is in this hero's tree (Light Fingers is the Rogue's alone). */
+export const inTree = (hero: HeroId, id: NodeId) => !NODES[id].only || NODES[id].only === hero;
+/** Light Fingers' names and what they do (played straight). */
+export const LIGHT_FINGERS: Record<'lf1' | 'lf2', { name: string; fx: string }> = {
+  lf1: { name: 'Light Fingers', fx: "Hixx takes what's on the floor: commons and uncommons fly to the bag by themselves as they land." },
+  lf2: { name: 'Light Fingers II', fx: 'Nothing on the floor gets past him: every drop flies to the bag by itself, rare and up too.' },
 };
 export const BUYABLE: NodeId[] = (Object.keys(NODES) as NodeId[]).filter(id => id !== 'root' && id !== 's1');
 

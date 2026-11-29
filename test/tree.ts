@@ -56,5 +56,17 @@ party(); buy('rogue', 'g1', 'g2', 's2', 'p2', 'r2b'); n = fight(); n.enemies.for
 const rhp = H('rogue').hp; for (let i = 0; i < 120; i++) updateBattle(1 / 30); ok(H('rogue').hp === rhp, 'Vanish: nobody hits Hixx during Smoke Bomb');
 party(); buy('healer', 'p1', 'r1a'); n = fight(); queueAbility(S.g.heroes.indexOf(H('healer')), 1); ok((n.sanctuary ?? 0) > 0, 'Sanctuary: Mend raises the party\'s armor');
 
+// Light Fingers (#189): Hixx's alone, after Nimble, its own costs, no skill well's autocast flag, refunded on respec
+party(500);
+ok(nodeState('knight', 'lf1') === 'locked' && nodeState('mage', 'lf2') === 'locked', 'Light Fingers is not in the other trees');
+ok(nodeState('rogue', 'lf1') === 'locked' && nodeState('rogue', 'lf2') === 'locked', 'Light Fingers I needs Nimble, II needs I');
+buy('rogue', 'g1'); const lfc = nodeCost('rogue', 'lf1');
+ok(nodeState('rogue', 'lf1') === 'buy' && lfc === Math.round(T.TREE_COST_NODE.lf1 * (1 + T.TREE_COST_STEP)), `Light Fingers I after Nimble: ${lfc} Souls`);
+const ac0 = JSON.stringify(S.g.autocast ?? {}); buy('rogue', 'lf1');
+ok(owns('rogue', 'lf1') && JSON.stringify(S.g.autocast ?? {}) === ac0, 'bought; no skill well gets an autocast mark');
+const lf2c = nodeCost('rogue', 'lf2'); buy('rogue', 'lf2');
+ok(owns('rogue', 'lf2') && lf2c === Math.round(T.TREE_COST_NODE.lf2 * (1 + 2 * T.TREE_COST_STEP)), `Light Fingers II: ${lf2c} Souls`);
+const m0 = S.g.mats; respec('rogue'); ok(S.g.mats === 500 && m0 < 500 && !owns('rogue', 'lf1'), 'respec gives every Soul back');
+
 console.log(fail ? `${fail} failed` : 'all passed');
 process.exit(fail ? 1 : 0);

@@ -2,8 +2,8 @@ import { T } from '../config/tuning';
 import { updateCorpses, walkCorpses, clearCorpses } from './corpses';
 import { S, N, type MapKind } from '../core/state';
 import { spawnBattle, updateBattle, reviveHero, tickCooldowns } from './battle';
-import { rollBattleDrops, rollBattleExtras, removeEntry, entryName, moveFloorLoot, sweepFloorLoot, looterIndex } from './loot';
-import { ENEMY_SLOTS, MID_SLOT, POS_X, LOOTER_REACH } from '../core/arena';
+import { rollBattleDrops, rollBattleExtras, removeEntry, entryName, moveFloorLoot, leaveFloorLoot, lootHolding, holdAtDoor } from './loot';
+import { ENEMY_SLOTS, MID_SLOT, POS_X } from '../core/arena';
 import { gainGold, gainSouls, startRun, bankRun, loseRun, blessCount } from './run';
 import { maxHp } from './stats';
 import { toastAs } from '../core/fx';
@@ -59,7 +59,7 @@ function startFloor(map: MapKind | 'plain', card?: PathCard) {
 function floorEnd() {
   const n = N();
   S.g.heroes.forEach(h => reviveHero(h, T.DOWNED_REVIVE_PCT));
-  sweepFloorLoot();
+  leaveFloorLoot();
   const pay = T.FLOOR_GOLD_BASE + T.FLOOR_GOLD_PER * n.floor;   // floor bounty: depth pays, not only lucky drops
   const souls = T.SOULS_PER_FLOOR_BASE + n.floor;              // #52, 1.4
   gainGold(pay); gainSouls(souls);
@@ -137,19 +137,24 @@ export function updateDungeon(realDt: number) {
   auraRegen(realDt, maxHp);   // the priest's blessing on his neighbours (#52, 1.6)
   if (n.phase === 'walk' || n.phase === 'curio' || n.phase === 'exit') tickCooldowns(realDt);   // between fights the cooldowns run too: party skills work there (#122)
   if (n.phase === 'curio') { updateCurio(realDt); return; }   // the party stands at a curio: your time, not the battle's
+  if (n.phase === 'walk' && lootHolding()) return;   // a rare+ at the left edge holds the walk (#189): nothing comes up, the party waits
   n.phaseT += dt;
-  if (n.phase === 'walk') {   // the walk picks up the loot (#52, 1.3: no loot pause); it lasts at least WALK_SEC
+  if (n.phase === 'walk') {   // the walk: WALK_SEC, plus any holds (#189: the loot is yours to take, nobody walks over it)
     if (!n.curioAt && !n.pack && !n.door && n.curioPlan.includes(n.battleIdx)) approachCurio();   // a curio comes into view (#99)
-    const c = n.curioAt, sp = n.floorLoot.length || c?.passed ? T.WALK_HURRY_PACE : n.pack ? T.PACK_PACE : n.door ? T.DOOR_PACE : c ? T.CURIO_PACE : T.WALK_PACE;   // hurry over to the loot, on past a curio, up to the door
+    const c = n.curioAt, sp = c?.passed ? T.WALK_HURRY_PACE : n.pack ? T.PACK_PACE : n.door ? T.DOOR_PACE : c ? T.CURIO_PACE : T.WALK_PACE;   // on past a curio, up to the door
     n.walkScroll += dt * sp;
-    moveFloorLoot(dt * sp * 0.7, dt); walkCorpses(dt * sp * 0.7);   // the camera's pace on the grid (render/rpgView.ts): the front hero walks over it (#95)
+    moveFloorLoot(dt * sp * 0.7); walkCorpses(dt * sp * 0.7);   // the camera's pace on the grid (render/rpgView.ts): the loot drifts to the left edge
     walkCurio(dt * sp * 0.7);
     if (n.phase !== 'walk') return;   // the party stopped at the curio
     if (n.pack) { walkPack(dt * sp * 0.7, dt); return; }   // the next pack comes up; the fight starts when it is in position (#118)
     if (n.battleIdx >= T.BATTLES_PER_FLOOR) {   // after the floor's last fight: the walk out to the floor's door (#178)
       if (n.door) {   // it comes up; at its spot the scroll stops and the party marches out through it
         n.door.x -= dt * sp * 0.7;
-        if (n.door.x <= T.DOOR_X) { n.door.x = T.DOOR_X; n.phase = 'exit'; n.phaseT = 0; sfx.aoj('door'); }
+        if (n.door.x <= T.DOOR_X) {
+          n.door.x = T.DOOR_X;
+          if (holdAtDoor()) return;   // #189: the floor has stopped short of the edge; a rare+ still lying there holds the march out
+          n.phase = 'exit'; n.phaseT = 0; sfx.aoj('door');
+        }
       } else if (n.phaseT >= T.DOOR_PLANT_SEC && doorFits()) plantDoor();
       return;
     }
@@ -182,22 +187,19 @@ export function updateDungeon(realDt: number) {
   } else if (n.phase === 'descend') {   // a path taken: dark while the party goes down the stair (#181)
     if (n.phaseT >= T.DESCEND_SEC) arrive();
   } else if (n.phase === 'exit') {   // the floor stands still: the party marches to the door, and through it (#178)
-    moveFloorLoot(0, dt, T.EXIT_PACE * n.phaseT);   // the front hero picks up what he marches over
     if (n.phaseT >= exitSec()) floorEnd();
   }
 }
 
-/** The floor's door (#178): placed just off the right edge, or further if loot still lies ahead (he picks it all up
- *  on the way, as before a pack). */
+/** The floor's door (#178): placed just off the right edge (#189: no longer beyond the loot, nobody walks over it). */
 function plantDoor() {
-  const n = N();
-  const loot = n.floorLoot.reduce((m, l) => Math.max(m, l.x), -1e9) - (POS_X[looterIndex()] + LOOTER_REACH) + 4;
-  const x = Math.max(T.DOOR_ENTER_X, T.DOOR_X + loot);
+  const n = N(), x = T.DOOR_ENTER_X;
   n.door = { x, x0: x };
 }
-/** A curio still in view when the door would stop: wait (it moves with the corridor; after that the floor stands still). */
+/** A curio still in view when the door would stop: wait (it moves with the corridor; after that the floor stands still).
+ *  Loot on the floor does not hold the door back (#189): it comes up after the last fight's walk, as normal. */
 function doorFits(): boolean {
-  const c = N().curioAt;
+  const n = N(), c = n.curioAt;
   return !c || (c.passed && c.x < T.CURIO_GONE_X + (T.DOOR_ENTER_X - T.DOOR_X));
 }
 /** The march out takes this long: the last hero reaches the door and steps through. */
@@ -208,14 +210,13 @@ export function exitPose(p: number): { x: number; k: number } {
   return s < d ? { x: POS_X[p] + s, k: 0 } : { x: T.DOOR_X, k: Math.min(1, (s - d) / (T.EXIT_PACE * T.EXIT_FADE_SEC)) };
 }
 
-/** The next pack is placed in the corridor (#118): just off the right edge, or further if loot still lies ahead (he
- *  picks it all up on the way). It stands still; the walk brings it in. */
+/** The next pack is placed in the corridor (#118): just off the right edge. It stands still; the walk brings it in
+ *  (#189: the loot still on the floor drifts on to the left edge; it can be taken mid-fight too). */
 function plantPack() {
   const n = N();
   spawnBattle(n.floor, isBossBattle(), n.floorMap === 'elite');
   const front = Math.min(...n.enemies.map(e => ENEMY_SLOTS[e.slot]?.x ?? ENEMY_SLOTS[0].x));
-  const loot = n.floorLoot.reduce((m, l) => Math.max(m, l.x), -1e9) - (POS_X[looterIndex()] + LOOTER_REACH) + 4;
-  n.pack = { at: Math.max(T.PACK_ENTER_X - front, loot), front, spot: -1 };
+  n.pack = { at: T.PACK_ENTER_X - front, front, spot: -1 };
 }
 /** A curio in the corridor would still be on screen when the pack arrives: wait. A passed one is fine if it is off
  *  the left edge by then (they both move with the corridor). */
@@ -243,7 +244,7 @@ function wipe() {
   if (n.dog.stage === 'away' && !n.unplugged) triggerDog();
   toast(`[You] You slam the desk. Noise +${T.ECHO_SLAM_NOISE}.`, '#ff8a80');
   const trash = !n.enemies.some(e => e.boss);
-  n.floorLoot = []; n.dropQueue = []; n.lootFly = []; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.descend = null; n.goblin = null; n.curio = null; n.curioAt = null; clearCorpses();
+  n.floorLoot = []; n.lootFlights = []; n.lootSpace = null; n.dropQueue = []; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.descend = null; n.goblin = null; n.curio = null; n.curioAt = null; clearCorpses();
   loseRun();
   boysSay(trash ? 'wipeTrash' : 'wipe');   // the boys' chat (#109)
   S.g.heroes.forEach(h => { h.downed = false; h.hp = maxHp(h); h.atb = 0; h.queued = null; });
@@ -276,7 +277,7 @@ export function returnToTown() {
   const n = N();
   if (!canLeaveDungeon()) { toast(n.run?.oath ? "The Pilgrim's oath: no portal until the next boss is dead." : 'Finish the battle first.', '#a999bd'); return; }
   n.clock += T.COST_TRAVEL_MIN;
-  sweepFloorLoot();
+  leaveFloorLoot();   // what lies on the floor stays behind (#189)
   bankRun();
   clearCorpses(); n.location = 'town'; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.descend = null; n.paths = null; n.goblin = null; n.curio = null; n.curioAt = null; n.phase = 'walk';
   toast('Back in town.', '#8fb3ff'); sfx.portal();

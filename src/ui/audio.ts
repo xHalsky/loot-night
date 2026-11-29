@@ -87,6 +87,11 @@ async function loadBank(c: AudioContext) {
   }));
 }
 
+/** Test hook (#189, test/pickupvideo.py): everything the game plays, as a stream to record. */
+export function audioTap(): MediaStream | null {
+  if (!ctx || !master) return null;
+  const d = ctx.createMediaStreamDestination(); master.connect(d); return d.stream;
+}
 export function initAudio() {
   if (ctx) { if (ctx.state === 'suspended') void ctx.resume(); return; }
   try {

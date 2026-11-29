@@ -92,8 +92,9 @@ function taskbar98(st, t, screen) {
   rectI(x0 + 43, y0 + 3, 1, 11, P.u5); rectI(x0 + 44, y0 + 3, 1, 11, P.moon);
   // task buttons
   const flash = (st.flash && Math.floor(t * 2.5) % 2 === 0) || !!st.blink;
-  const task = (x, label, ic, front, fl, tw = 76, gold = false) => {
-    if (gold) { rectI(x, y0 + 3, tw, 11, P.gold); frameI(x, y0 + 3, tw, 11, P.u1); rectI(x, y0 + 3, tw - 1, 1, P.pale); rectI(x, y0 + 3, 1, 10, P.pale); }
+  const task = (x, label, ic, front, fl, tw = 76, gold = false, lit = null) => {
+    if (lit != null && !fl && !gold) { rectI(x, y0 + 3, tw, 11, lit); frameI(x, y0 + 3, tw, 11, P.u1); rectI(x, y0 + 3, tw - 1, 1, P.pale); rectI(x, y0 + 3, 1, 10, P.pale); }
+    else if (gold) { rectI(x, y0 + 3, tw, 11, P.gold); frameI(x, y0 + 3, tw, 11, P.u1); rectI(x, y0 + 3, tw - 1, 1, P.pale); rectI(x, y0 + 3, 1, 10, P.pale); }
     else if (fl) { rectI(x, y0 + 3, tw, 11, P.wnavy); frameI(x, y0 + 3, tw, 11, P.u1); rectI(x, y0 + 3, tw - 1, 1, P.moon); rectI(x, y0 + 3, 1, 10, P.moon); }
     else if (front) w98Down(x, y0 + 3, tw, 11); else w98Raised(x, y0 + 3, tw, 11);
     ic(x + 3, y0 + 5);
@@ -107,7 +108,12 @@ function taskbar98(st, t, screen) {
   // the Intern waits at a full sheet: Excel's button flashes gold until you collect (#184)
   const full = st.xlFull && screen !== 'excel', xl = full ? 'Excel · Sheet full · Tab' : screen === 'excel' ? 'Excel' : 'Excel · Tab', xw = Math.max(76, measure(xl, 'tiny') + 18);   // in Excel the status bar says it
   if (typeof dhit === 'function') { dhit(x, y0 + 3, rw, 11, 'showRpg', '', 'tab:rpg'); dhit(x + rw + 3, y0 + 3, xw, 11, 'showExcel', '', 'tab:excel'); }
-  x += task(x, screen === 'excel' ? 'Age of Judgment · Tab' : 'Age of Judgment', lnIcon8, screen !== 'excel', flash, rw) + 3;   // the RPG he plays (#102)
+  // a rare+ drop holding the walk (#189): the button lights in its rarity colour, flashing in the last seconds, a 2 px bar
+  // draining along its bottom (it stays under the blinks and the trouble flash)
+  const lh = st.lootHold, lit = lh && (!lh.late || Math.floor(t * 4) % 2 === 0) ? P[RARITY_TEXT[lh.r] || 's6'] : null;
+  task(x, screen === 'excel' ? 'Age of Judgment · Tab' : 'Age of Judgment', lnIcon8, screen !== 'excel', flash, rw, false, lit);   // the RPG he plays (#102)
+  if (lh) { rectI(x + 1, y0 + 11, rw - 2, 2, P.u1); rectI(x + 1, y0 + 11, Math.round((rw - 2) * lh.k), 2, lit != null ? P.moon : P[RARITY_TEXT[lh.r] || 's6']); }
+  x += rw + 3;
   x += task(x, xl, xlIcon8, screen === 'excel', false, xw, full && Math.floor(t * 2.5) % 2 === 0) + 6;
   // tray: the wallet and the clock in a sunken well
   const zs = '$' + st.zl, zw = measure(zs, 'tiny') + 4, cs = st.clock, cw = measure(cs, 'tiny');   // the wallet in dollars (#105)

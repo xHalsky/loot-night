@@ -2,7 +2,7 @@
 // autocast switches. Rules only; the effects are read where they act (battle, stats, positions, run).
 import { T } from '../config/tuning';
 import { S, type Hero, type HeroId } from '../core/state';
-import { NODES, TREES, type NodeId, type RuleId, type StatFx } from '../data/trees';
+import { NODES, TREES, inTree, type NodeId, type RuleId, type StatFx } from '../data/trees';
 import { toastAs } from '../core/fx';
 import { sfx } from '../ui/audio';
 import { boysSay } from './boys';
@@ -13,12 +13,13 @@ const bought = (id: HeroId): NodeId[] => ((S.g.trees ??= {})[id] ??= []) as Node
 /** Owns the node (the root and skill 1 from the start). */
 export function owns(hero: HeroId, node: NodeId): boolean { return node === 'root' || node === 's1' || bought(hero).includes(node); }
 export const boughtCount = (hero: HeroId) => bought(hero).length;
+const baseCost = (node: NodeId) => { const k = NODES[node].kind; return T.TREE_COST_NODE[node] ?? T.TREE_COST[k === 'skill' ? 'unlock' : k] ?? 0; };
 export function nodeCost(hero: HeroId, node: NodeId): number {
-  const k = NODES[node].kind;
-  return Math.round((T.TREE_COST[k === 'skill' ? 'unlock' : k] ?? 0) * (1 + T.TREE_COST_STEP * bought(hero).length));
+  return Math.round(baseCost(node) * (1 + T.TREE_COST_STEP * bought(hero).length));
 }
 export function nodeState(hero: HeroId, node: NodeId): NodeState {
   const n = NODES[node];
+  if (!inTree(hero, node)) return 'locked';   // not in his tree (Light Fingers is the Rogue's)
   if (owns(hero, node)) return 'owned';
   if (n.pair && owns(hero, n.pair)) return 'shut';
   if (n.kind === 'ult' ? bought(hero).length < T.TREE_ULT_NEEDS : n.req && !owns(hero, n.req)) return 'locked';
@@ -30,7 +31,7 @@ export function buyNode(hero: HeroId, node: NodeId): boolean {
   if (st !== 'buy' || S.g.night?.location === 'dungeon') { sfx.refuse(); return false; }
   S.g.mats -= nodeCost(hero, node);
   bought(hero).push(node);
-  if (NODES[node].kind === 'auto') (S.g.autocast ??= {})[`${hero}:${node === 'a1' ? 1 : 2}`] = true;
+  if (NODES[node].kind === 'auto' && (node === 'a1' || node === 'a2')) (S.g.autocast ??= {})[`${hero}:${node === 'a1' ? 1 : 2}`] = true;
   sfx.aoj('tree'); boysSay('build');   // the boys' chat (#109)
   return true;
 }
@@ -39,7 +40,7 @@ export function respec(hero: HeroId) {
   const list = bought(hero);
   if (!list.length) return;
   let refund = 0;
-  for (let k = 0; k < list.length; k++) { const kind = NODES[list[k]].kind; refund += Math.round((T.TREE_COST[kind] ?? 0) * (1 + T.TREE_COST_STEP * k)); }
+  for (let k = 0; k < list.length; k++) refund += Math.round(baseCost(list[k]) * (1 + T.TREE_COST_STEP * k));
   S.g.mats += refund; S.g.trees![hero] = [];
   for (const s of [1, 2]) delete S.g.autocast?.[`${hero}:${s}`];
   toast(`Respec: +${refund} Souls back.`, '#c9b08a'); sfx.aoj('respec');

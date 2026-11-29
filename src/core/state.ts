@@ -215,11 +215,14 @@ export interface Night {
   monitor: 'rpg' | 'excel';
   action: 'none' | 'miniGame' | 'pre';   // pre: busy with a pre-emptive action (systems/preemptive.ts)
   dropQueue: BagEntry[];
-  floorLoot: { entry: BagEntry; x: number; t: number }[];   // drops lying on the dungeon floor (screen x)
+  floorLoot: { entry: BagEntry; x: number; t: number; hold?: { left: number; max: number; tick: number } }[];   // drops on the dungeon floor (grid x); hold: a rare+ at the left edge holding the walk (#189)
+  lootFlights: { entry: BagEntry; x0: number; slot: number; t: number; dur: number }[];   // drops taken (#189): flying into the bag's slot (or the Souls counter, slot -1)
+  lootGone: { x: number; r: string; t: number; kind: 'gutter' | 'sink' }[];   // drops lost (#189): a common guttering out at the edge, a held rare+ sinking into the stone
+  lootSpace: number | null;        // Space held in the RPG: the next drop in this long (#189)
+  bagNope: number;                 // a drop that didn't fit: the bag's "nuh-uh" shows this long (#189)
   corpses?: Corpse[];                                        // the fallen (#154): crumbling, then a pile of iron bones that fades
   fresh: { id: string; t: number }[];                       // bag slots that just received loot (blink)
   reject: { id: string; t: number; glow?: number } | null;  // a bag item that wouldn't go on (#113): it shakes in its square for t s; its class's portrait glows for glow s (#121)
-  lootFly: { x: number; text: string; color: string; t: number; max: number; delay: number; dx: number }[];   // picked-up loot: names flying up from the floor (#49)
   dropPopup: { entry: BagEntry; t: number } | null;
   reserve: { defId: string; elite: boolean }[];   // the pack waiting off screen (#52, 1.3)
   run: RunState | null;                           // the run since the town portal (#52, 1.4)

@@ -3,6 +3,37 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.123.0 (2026-11-29)
+
+Loot is picked up by hand, and Hixx learns Light Fingers (#189; Paweł approved the spec, the project doc
+`claude/loot-night-manual-pickup.md`, on 2026-11-29). Replaces the front hero walking over the drops (#95, handoff 1.3)
+and 0.117.0's door placed beyond the loot.
+
+- **A click on a drop's light pillar takes it** (hover: its name over it in its rarity colour), mid-fight too; **Space**
+  takes the oldest (leftmost), held one every 0.15 s. It lifts with a squash and flies in an arc into the bag's next
+  slot (or to the Souls counter with auto-salvage), trailing sparks of its rarity, more the rarer; the slot's yellow
+  outline, the feed line and the rarity's sound as it lands. A full bag: the "nuh-uh", the bag's frame flashes, the
+  drop stays. Nobody walks to the loot; the walk no longer hurries for it, packs and the door no longer wait for it.
+- **Loot you leave:** a common or uncommon gutters out at the left edge. Rare and up (maps and feathers too) stop 24 px
+  in and **hold the walk**: the party stands, the last hero turns to look back, a bar drains under the item (rare 8 s,
+  epic 12 s, legendary 20 s), the pillar flickers faster and breaks up in its last 3 s; taken, the walk goes on; run
+  out, it sinks into the stone with a low thud and a dull bell (`rpg_lost`, new) and "Lost: [name]." Where the door
+  stops the floor, a rare+ still lying there gets its hold. Not watching: the taskbar's Age of Judgment button lights
+  in the item's colour with the bar along its bottom, flashing at the end, and **the PC's own sound** (new,
+  `ui/pcsound.ts`: a "window wants you" chime, a tick a second, a dull drop) plays through Excel and the headset.
+- **Light Fingers I and II** on Hixx's tree (after Nimble): commons and uncommons, then everything, fly to the bag by
+  themselves. Costs 60 and 90 Souls under the tree's +15% rule (II was 120 in the spec; see below).
+- **The bots pick up by hand** (0.6 to 1.5 s a drop while watching, nothing while away; at a full bag a rare+ replaces
+  the cheapest unlocked item), and the F1 overlay shows lost, holds, seconds held and legendaries lost per run.
+  48 seeded nights, Monday, before -> after: depth 5.83 -> 5.83, gold 224 -> 224, rare+ items a minute of combat 3.54
+  dropped (all picked up but what a full bag skipped) -> 3.46 dropped, 3.45 taken, stars 3.00, wipes 0.08 -> 0.00; lost
+  at a full bag 24.1 a night before, now 20.2 commons and uncommons at the edge and 0.10 rare+ (1.0% of the rare+
+  drops: the holds are long enough), 0.27 holds a night, no legendary lost of 54. Tuesday: depth 5.90 -> 5.77, gold
+  228 -> 228, rare+ 4.16 -> 3.69 dropped (3.67 taken), 2.5% of rare+ lost.
+  Light Fingers for a player who saves for it: I on Tuesday (night 2.2), II on Friday (night 5.0; at 120 Souls it was
+  Saturday, 5.9); with Souls spread over the four trees and the city, neither in the first week. Early-night report on
+  the Issue. Sim baselines updated.
+
 ## 0.122.0 (2026-11-29)
 
 Paweł on 0.121.0: filling cells and saving shouldn't be on Space (a player would press Space for everything); save only

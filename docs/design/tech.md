@@ -77,6 +77,14 @@ and "Redesign frame": the mockup's frame (Dungeon, Battle, Map, Town, Q4) drawn 
   spam: skills on cooldown; away: 40 s on Excel). Reports wipes, the lowest party HP during the fight, close
   calls (survived under 25%) and fight length.
 - `python3 test/boss.py`: screenshot of the boss cast bar.
+- Loot by hand (#189): the bots take each drop after a 0.6 to 1.5 s reaction while they watch (`BOT_PICK_SEC`, their
+  own RNG so the game's stream stays the game's), nothing while away; at a full bag a rare+ worth more than the bag's
+  cheapest unlocked item takes its place. `NOPICK=1` never takes anything, `NOSKILL=1` never presses a skill,
+  `LF=one|first` saves Souls for Light Fingers. `python3 test/loot48.py [nights] [day]`: 48 seeded nights, the loot
+  numbers (`SIMDIR=` runs another checkout's sim, for a before); `python3 test/early.py [curios|skills|lf]`: the
+  early-night report (curio choices per run by curio rate, Monday's floors 1 to 5 with and without skills, the night
+  Light Fingers is bought); `python3 test/pickup.py`: the pickup in the browser (click, Space, full bag, the edge, a
+  hold, a legendary lost in Excel, Light Fingers), shots `test/pickup_*.png`.
 - Playwright scripts reach game state through `window.__lootnight.S` (a test hook in `main.ts`).
 - `python3 test/*.py`: Playwright screenshot scripts (Chrome at `/usr/bin/google-chrome`).
 - `node test/pkcheck/build.mjs && python3 test/pkcheck/check.py`: builds the renderer alone and compares its default

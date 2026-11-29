@@ -6,12 +6,45 @@ import { DEFAULT_ORDER } from '../src/data/heroes';
 // the good bot puts the line back after a Hook or a Shove (#52, 1.6)
 let lineFixes = 0, nodesBought = 0;
 // the bot's skill trees (#53): in town, skill 2 first, then the way to the ultimate, the rules, the autocasts
-const TREE_PLAN = ['g1', 'g2', 's2', 'm1', 'm2', 'm3', 'p1', 'r1a', 'ult', 'p2', 'r2a', 'q1', 'a1', 'q2', 'a2'] as const;
+// Hixx's Light Fingers (#189): I after his skill 2, II after the ultimate (NOLF=1: never; a player who likes clicking)
+const TREE_PLAN = ['g1', 'g2', 's2', 'lf1', 'm1', 'm2', 'm3', 'p1', 'r1a', 'ult', 'lf2', 'p2', 'r2a', 'q1', 'a1', 'q2', 'a2'] as const;
+const lfAt: Record<string, string> = {};   // the night and the night's clock each Light Fingers node was bought
+let nightNo = 1;
+// LF=first: a player who saves every Soul for Hixx's Nimble, then Light Fingers I, then II, before anything else;
+// LF=one: the same for Light Fingers I only, then the plan as usual
+const LF_FIRST = process.env.LF === 'first' ? ['g1', 'lf1', 'lf2'] : process.env.LF === 'one' ? ['g1', 'lf1'] : [];
 function buyTrees() {
+  for (const id of LF_FIRST) {
+    if (!S.g.heroes.some(h => h.id === 'rogue') || owns('rogue', id as NodeId)) continue;
+    if (nodeState('rogue', id as NodeId) !== 'buy') return;   // saving for it
+    buyNode('rogue', id as NodeId); nodesBought++; if (id.startsWith('lf')) lfAt[id] = `${nightNo}@${S.g.night ? Math.round(N().clock) : 0}`;
+  }
   for (let pass = 0; pass < 40; pass++) {
     let any = false;
-    for (const h of S.g.heroes) { const next = TREE_PLAN.find(id => !owns(h.id, id) && nodeState(h.id, id) !== 'shut'); if (next && nodeState(h.id, next) === 'buy') { buyNode(h.id, next); nodesBought++; any = true; } }
+    for (const h of S.g.heroes) {
+      const next = TREE_PLAN.find(id => inTree(h.id, id) && !(process.env.NOLF && id.startsWith('lf')) && !owns(h.id, id) && nodeState(h.id, id) !== 'shut');
+      if (next && nodeState(h.id, next) === 'buy') { buyNode(h.id, next); nodesBought++; any = true; if (next.startsWith('lf')) lfAt[next] = `${nightNo}@${S.g.night ? Math.round(N().clock) : 0}`; }
+    }
     if (!any) break;
+  }
+}
+// loot by hand (#189): the bot takes each drop 0.6 to 1.5 s after it sees it (its own RNG, so the game's stream stays
+// the game's), while it watches the game; away or in Excel, nothing, and a fresh reaction when it looks back. A full
+// bag: a rare+ worth more than the bag's least valuable unlocked item takes its place (that one goes in the bin); a
+// common or uncommon is left to the edge.
+let botR = ((Number(process.env.SEED) || 1) * 2654435761) >>> 0;
+const botRand = () => { botR = (botR + 0x6D2B79F5) >>> 0; let x = botR; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+const seenAt = new Map<string, number>(); let trashedFor = 0;
+function pickBot(now: number) {
+  const n = N();
+  if (n.location !== 'dungeon' || !lootWatching()) { seenAt.clear(); return; }
+  const nv = (e: any) => (e.kind === 'item' ? e.item.value : 15);
+  for (const l of [...n.floorLoot]) {
+    const id = l.entry.id;
+    if (!seenAt.has(id)) { seenAt.set(id, now + T.BOT_PICK_SEC[0] + botRand() * (T.BOT_PICK_SEC[1] - T.BOT_PICK_SEC[0])); continue; }
+    if (now < seenAt.get(id)! || takeDrop(id, true) || !isHigh(l.entry)) continue;
+    const worst = S.g.bag.filter((e: any) => !(e.kind === 'item' && e.item.locked)).sort((a, b) => nv(a) - nv(b))[0];
+    if (worst && nv(worst) < nv(l.entry) && trashItem({ bag: worst.id }) && takeDrop(id, true)) trashedFor++;
   }
 }
 function fixLine() {
@@ -40,7 +73,9 @@ import { openMonster, monsterDrawerOpen, monsterPlaced, monsterOpenCan, monsterD
 import { wakeUp } from '../src/systems/tired';
 import { hideCans, takePlate, chatAnswer, cuddleAnswer } from '../src/systems/visits';
 import { cuddleDot, cuddlePointer } from '../src/systems/cuddle';
-import { skipDrop } from '../src/systems/loot';
+import { skipDrop, takeDrop, isHigh } from '../src/systems/loot';
+import { lootWatching } from '../src/systems/lootcues';
+import { inTree, type NodeId } from '../src/data/trees';
 import { chooseCurio, curioBlocked } from '../src/systems/curios';
 import { startPre, preBlocked } from '../src/systems/preemptive';
 import { battOn, battery, deviceBlocked, useDevice, orderTea, phoneDead } from '../src/systems/home';
@@ -52,7 +87,7 @@ import { lapSitAnswer } from '../src/systems/lapsit';
 import { takeAsk } from '../src/systems/asks';
 import { endNight } from '../src/systems/night';
 import { heroStats, heroBaseStats } from '../src/systems/stats';
-import { equipOn, clickBagSlot } from '../src/systems/bag';
+import { equipOn, clickBagSlot, trashItem } from '../src/systems/bag';
 import { salvage, vendor, buildCity, salvageYield } from '../src/systems/town';
 import { CITY } from '../src/data/city';
 import { STAT_BASE } from '../src/data/items';
@@ -103,6 +138,7 @@ S.g = initialState();
 if (process.env.HOME === '1') S.g.owned.push('vacuum', 'speaker', 'tv', 'seal');   // HOME=1 (#57): every device installed
 S.g.day = Number(process.env.DAY ?? 0);   // the week (#56): DAY=n starts on that night (0 = Monday); the save's day carries over with NIGHTS
 for (let night = 1; night <= NIGHTS; night++) {
+nightNo = night;
 let built: string[] = [];
 startNight(); S.g.howto = false; /* the bot reads the how-to card (#28) */
 if (process.env.LIFE === 'off') S.g.realLifeOff = true;   // #52, 1.1: the RPG alone
@@ -140,6 +176,7 @@ const calls: Record<string, number> = {};
 const wipeAt: number[] = [];
 let demands = 0, t01 = 0, teases = 0, lastTease = '';
 const asks: Record<string, number> = {}; let baths = 0, lastAct = '', laps = 0, lapSeen = false;   // the week (#56): what real life asked of you before 01:00 (her visits, the phone, the dog) and when 01:00 came
+const floorSecs: Record<number, number[]> = {}; let curF = 0, curF0 = 0, soulsIn = 0, soulsLast = S.g.mats;   // Souls earned tonight (#189: when Light Fingers can be afforded)
 let epicFound = 0; let betweenCasts = 0; let monsters = 0; let lastTired = 0; let texts = 0, wakes = 0, maxWake = 0, noiseSum = 0, noiseN = 0;
 while (S.g.screen === 'night' && t < 2000) {
   const n = N();
@@ -199,6 +236,7 @@ while (S.g.screen === 'night' && t < 2000) {
       const worst = gearBot ? S.g.bag.filter((e: any) => !(e.kind === 'item' && e.item.locked)).sort((a, b) => nv(a) - nv(b))[0] : undefined;
       if (worst && nv(n.dropPopup.entry) > nv(worst)) { clickBagSlot(worst.id); swapped++; } else { skipDrop(); skipped++; }
     }
+    if (!process.env.NOPICK) pickBot(t);   // NOPICK=1: a bot that never takes anything by hand
     if ((gearBot || mode === 'good') && n.phase === 'walk' && Math.floor(t * 2) !== Math.floor((t - dt) * 2)) tryEquip();   // the good bot gears up on the walk (#49): twice a second
     // Abilities when ready.
     // PRE=1: a bot that texts her while she is busy, twice a night (an upper bound: it knows where she is)
@@ -222,9 +260,9 @@ while (S.g.screen === 'night' && t < 2000) {
       if (ch) { curioPicks[ch] = (curioPicks[ch] ?? 0) + 1; chooseCurio(ch); }
     }
     if (mode === 'good' && n.action === 'none' && n.monitor === 'rpg' && !n.switching) fixLine();
-    S.g.heroes.forEach((h, i) => { [1, 2, 3].forEach(s => { if (n.action === 'none' && n.monitor === 'rpg' && h.cd[s] <= 0 && abilityUnlocked(h, s) && (s !== 3 || h.ult >= 1) && n.phase === 'battle' && !h.downed && n.enemies.some(e => e.hp > 0)) queueAbility(i, s); }); });
+    if (!process.env.NOSKILL) S.g.heroes.forEach((h, i) => { [1, 2, 3].forEach(s => { if (n.action === 'none' && n.monitor === 'rpg' && h.cd[s] <= 0 && abilityUnlocked(h, s) && (s !== 3 || h.ult >= 1) && n.phase === 'battle' && !h.downed && n.enemies.some(e => e.hp > 0)) queueAbility(i, s); }); });
     // a good player heals up between fights (#122): Miracle when someone is down, Mend when someone is under 70%
-    if (mode === 'good' && n.action === 'none' && n.monitor === 'rpg' && !n.switching && betweenFights()) {
+    if (mode === 'good' && !process.env.NOSKILL && n.action === 'none' && n.monitor === 'rpg' && !n.switching && betweenFights()) {   // NOSKILL=1: a bot that never presses a skill (#189, the early-night report)
       const pi = S.g.heroes.findIndex(h => h.id === 'healer'), p = S.g.heroes[pi];
       if (p && !p.downed && !p.moving) {
         if (S.g.heroes.some(h => h.downed) && p.ult >= 1 && abilityUnlocked(p, 3)) { queueAbility(pi, 3); betweenCasts++; }
@@ -236,6 +274,7 @@ while (S.g.screen === 'night' && t < 2000) {
   } else {
     if (n.phase === 'mapChoice') choosePath(N().safest);
     if (n.dropPopup) skipDrop();
+    if (!process.env.NOPICK) pickBot(t);
   }
   if (n.apt.activity !== lastAct) { if (n.apt.activity === 'bath') baths++; lastAct = n.apt.activity; }
   const before = n.catches;
@@ -249,12 +288,14 @@ while (S.g.screen === 'night' && t < 2000) {
   if (!firstLegend && S.g.legendaryFound) firstLegend = S.g.drops;
   // back in town after a wipe or a bank: the next run starts at the deepest checkpoint (#52, 1.4)
   if (S.g.night && N().location === 'town' && S.g.screen === 'night' && !process.env.STAY) { if (!process.env.NOTREE) buyTrees(); S.g.startFloor = Math.max(...S.g.checkpoints); travelToDungeon(); runs++; }
+  if (S.g.mats > soulsLast) soulsIn += S.g.mats - soulsLast; soulsLast = S.g.mats;
   if (S.g.night && S.g.heroes[0].level > lvlAt.length + 1) lvlAt.push(Math.round(t));
+  if (S.g.night) { const m = N(), f = m.location === 'dungeon' ? m.floor : 0; if (f !== curF) { if (curF && f === curF + 1) (floorSecs[curF] ??= []).push(Math.round(t - curF0)); curF = f; curF0 = t; } }   // a floor's time, start to the next floor (#189)
   if (S.g.night) { lastTired = N().tired; lastFloor = N().floor; const a = N().apt; maxWake = Math.max(maxWake, a.wake); noiseSum += N().noise; noiseN++; for (const tt of N().toasts) { if (tt.t > 3.99 && (tt.text.startsWith('Text from') || tt.text.startsWith('Babe: "are you coming'))) texts++; if (tt.t > 3.99 && tt.text.startsWith('You woke')) wakes++; } }
 }
 const r = S.g.results!; const N0tired = lastTired;
 const gear = S.g.heroes.map(h => { const st = heroStats(h), b = heroBaseStats(h); return { atk: (st.atk - b.atk) / st.atk, hp: (st.hp - b.hp) / st.hp, slots: Object.values(h.gear).filter(Boolean).length, ilvl: Object.values(h.gear).reduce((a, it: any) => a + (it?.ilvl ?? 0), 0) }; });
 const gearStats = { equips, skipped, swapped, gearAtk: +(gear.reduce((a, x) => a + x.atk, 0) / gear.length).toFixed(2), gearHp: +(gear.reduce((a, x) => a + x.hp, 0) / gear.length).toFixed(2),
   slots: gear.reduce((a, x) => a + x.slots, 0), gearIlvl: +(gear.reduce((a, x) => a + x.ilvl, 0) / Math.max(1, gear.reduce((a, x) => a + x.slots, 0))).toFixed(1), wipeAt };
-console.log(JSON.stringify({ mode, night, day: dayName(r.day), home: homeUsed, battEnd: battOn() ? battery() : null, demands, teases, asks, baths, laps, gwEnd: Math.round(S.g.goodwill), secApart: demands ? Math.round(t01 / demands) : null, q4: S.g.results?.q4 ?? 0, zl: Math.floor(S.g.zl), q4title: S.g.q4.title, q4own: { ...S.g.q4.own }, ...gearStats, built, bagValue, city: { ...S.g.furniture }, goldAfterCity, nextCost: next ? [next.gold, next.mats] : null, realSec: Math.round(t), ending: r.ending, stars: r.stars, depth: r.depth, endClock: r.endClock, mood: r.mood, visits, kinds, caught, wipes, texts, wakes, maxWake: Math.round(maxWake), monsters, tired: Math.round(N0tired), avgNoise: Math.round(noiseSum / noiseN), debt: r.debtAfter, gold: S.g.gold, mats: S.g.mats, sell: S.g.bag.map(e => e.kind === 'item' ? Math.round(e.item.value * (e.item.identified ? 1 : T.UNIDENTIFIED_VENDOR_MULT)) : 15), bagRar: S.g.bag.map(e => e.kind === 'item' ? ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity) : -1), salvage: S.g.bag.reduce((a, e) => a + (e.kind === 'item' ? T.SALVAGE_YIELD[['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity)] : 0), 0), bag: S.g.bag.length, levels: S.g.heroes.map(h => h.level), party: S.g.heroes.map(h => h.id).join(','), lineFixes, nodesBought, trees: S.g.heroes.map(h => (S.g.trees?.[h.id] ?? []).length).join(','), runEnds, firstLegend, lvlAt, curioPicks, preUsed, calls, epicFound, betweenCasts, rarePlus: S.g.bag.filter(e => e.kind === 'item' && ['rare', 'epic', 'legendary'].includes(e.item.rarity)).length, witched: S.g.bag.filter(e => e.kind === 'item' && e.item.witched).length, near: r.nearMisses, runs, banked, pace: { ...PACE, combat: Math.round(PACE.combat), encounter: +(PACE.encounterSum / Math.max(1, PACE.encounters)).toFixed(1), floor: +(PACE.floorSum / Math.max(1, PACE.floors)).toFixed(1) } }));
+console.log(JSON.stringify({ mode, night, day: dayName(r.day), home: homeUsed, battEnd: battOn() ? battery() : null, demands, teases, asks, baths, laps, gwEnd: Math.round(S.g.goodwill), secApart: demands ? Math.round(t01 / demands) : null, q4: S.g.results?.q4 ?? 0, zl: Math.floor(S.g.zl), q4title: S.g.q4.title, q4own: { ...S.g.q4.own }, ...gearStats, built, bagValue, city: { ...S.g.furniture }, goldAfterCity, nextCost: next ? [next.gold, next.mats] : null, realSec: Math.round(t), ending: r.ending, stars: r.stars, depth: r.depth, endClock: r.endClock, mood: r.mood, visits, kinds, caught, wipes, texts, wakes, maxWake: Math.round(maxWake), monsters, tired: Math.round(N0tired), avgNoise: Math.round(noiseSum / noiseN), debt: r.debtAfter, gold: S.g.gold, mats: S.g.mats, sell: S.g.bag.map(e => e.kind === 'item' ? Math.round(e.item.value * (e.item.identified ? 1 : T.UNIDENTIFIED_VENDOR_MULT)) : 15), bagRar: S.g.bag.map(e => e.kind === 'item' ? ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity) : -1), salvage: S.g.bag.reduce((a, e) => a + (e.kind === 'item' ? T.SALVAGE_YIELD[['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity)] : 0), 0), bag: S.g.bag.length, levels: S.g.heroes.map(h => h.level), party: S.g.heroes.map(h => h.id).join(','), lineFixes, nodesBought, trees: S.g.heroes.map(h => (S.g.trees?.[h.id] ?? []).length).join(','), runEnds, firstLegend, lvlAt, curioPicks, preUsed, calls, epicFound, betweenCasts, rarePlus: S.g.bag.filter(e => e.kind === 'item' && ['rare', 'epic', 'legendary'].includes(e.item.rarity)).length, witched: S.g.bag.filter(e => e.kind === 'item' && e.item.witched).length, near: r.nearMisses, runs, banked, loot: { lostLow: PACE.lostLow, lostHigh: PACE.lostHigh, holds: PACE.holds, heldSec: Math.round(PACE.heldSec), lostLeg: PACE.lostLeg, legs: PACE.legs, picked: PACE.picked, pickedHigh: PACE.pickedHigh, pickedRare: PACE.pickedRare, runs: PACE.runs, trashedFor }, lfAt, floorSecs, soulsIn, pace: { ...PACE, combat: Math.round(PACE.combat), encounter: +(PACE.encounterSum / Math.max(1, PACE.encounters)).toFixed(1), floor: +(PACE.floorSum / Math.max(1, PACE.floors)).toFixed(1) } }));
 }

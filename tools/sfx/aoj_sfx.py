@@ -1591,6 +1591,17 @@ def register(cue, write, kenney):
             m.add(thunk(380 + 50 * k, 0.08, 0.02), 0.09, 0.2)   # a bounce
             out(f'rpg_floordrop_{k}', m, drive=1.6, wet=0.14, decay=1.0)
 
+    @cue('rpg_lost')
+    def _lost():
+        """A held drop's time runs out (#189): its light dies, it sinks into the stone with a low thud and one dull bell."""
+        D.seed(19050)
+        m = Mix()
+        m.add(D.lp(D.white(0.5), 500) * env_ar(0.5, 0.06, 0.12), 0.0, 0.6)   # the stone closing over it
+        m.add(kick(110, 42, 0.45, 0.16, sat=1.2), 0.04, 1.9)
+        m.add(thud(150, 60, 0.35, 0.1), 0.04, 1.1)
+        m.add(iron(196, 2.2, 0.75, 0.3), 0.07, 0.95)   # one dull bell, far off
+        out('rpg_lost', m, drive=0.8, wet=0.2, decay=1.6)
+
     @cue('rpg_glint')
     def _glint():
         """...and when it is rare or better, it glints as it lands."""

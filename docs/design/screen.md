@@ -108,7 +108,9 @@ on and off (#167, Audio). The Age of Judgment button flashes navy while the part
 trouble and you are away, and **blinks three times when the game chooses for you while Excel is in front** (#165,
 `ui/attention.ts`, `TASK_BLINK_FLASHES`, `TASK_BLINK_ON_SEC`): the safest path taken when nobody picked, a curio done
 the loud way or walked past, a boss pulled without you. Like a Windows app asking for you: you know something
-happened, not what, and maybe you can't go back yet. It stops the moment the game is in front. Buffs: top right of the battle area.
+happened, not what, and maybe you can't go back yet. It stops the moment the game is in front. **A loot hold lights it**
+(#189, [loot.md](loot.md)): the button in the held item's rarity colour, the hold's bar draining 2 px tall along its
+bottom, flashing in the last 3 s; the bar stays under the blinks and the trouble flash. Buffs: top right of the battle area.
 
 **Three UI flavours.** Every element belongs to one world, so the player knows at a glance what it is for.
 
@@ -177,11 +179,17 @@ listening, so her sounds are the most important ones in the game.
     | Enraged | Each boss its own roar (the Gaoler muzzled, chains thrashing; the Bellringer's cracked bell; the Inquisitor's iron roar and the organ; the Abbot through his jaw-plate, the pipe hissing, also when he wakes) |
     | The fallen (#154) | Each kind its own fall, the pieces landing as its figure crumbles (the Hollow's helm rolling, the Guardian's shield, the Revenant's rods and heart-lens, the Penitent's cage and candle, the Confessor's grille and censer, a Cherub's porcelain face per body, the Ironwing's shriek, the Vigil's rotor winding down, the Gravedigger's coffin lids); the bosses and the Abbot their own, bigger (the Gaoler's ball and chain, the Bellringer's last cracked toll, the Inquisitor's blade-feathers and sword, the Abbot's mace and the tithe spilling). Several at once follow each other a beat apart; the variant follows the corpse, never a random draw |
     | The crypt | The pack sees the party ("!"), the portal there and back, the floor's door opening (#178), a floor cleared, a path card taken (#179 to #181: three heavy steps down a stone stair in its ring, "thump, thump. thump", then the next floor's door creaking open as the floor fades in), a boss slain (after his fall) |
-    | Loot | It clinks on the stone where it fell (a rare or better glints); the looter picks it up; the bag takes it with its rarity's sound (common to epic, a step richer each); gold, Souls, sold, identified (the runes, then its rarity), listed, built, a tree point, a respec, equipped, taken off, dropped, locked, the realm's buttons; "not now" (a latch that will not give) |
+    | Loot | It clinks on the stone where it fell (a rare or better glints); you take it (#189) and it lifts off the stone; the bag takes it with its rarity's sound (common to epic, a step richer each); a held one lost: a low thud as it sinks into the stone and one dull bell; gold, Souls, sold, identified (the runes, then its rarity), listed, built, a tree point, a respec, equipped, taken off, dropped, locked, the realm's buttons; "not now" (a latch that will not give) |
     | Curios | One approached, the lock picked, the chest opened, smashed, the potion rack kicked and its glass, the reliquary's stone lid, a curse, each blessing its own, sneaking, the guild bank |
 
   - **Audio-first,** each recognisable while your eyes are elsewhere (the door, the phone, her). With Excel in front
-    the RPG is silent (#164, below): only its taskbar button tells you anything.
+    the RPG is silent (#164, below): only its taskbar button tells you anything, and the PC's own sounds.
+
+    **The PC's own sounds** (#189, `src/ui/pcsound.ts`): clean tones from the PC's sound card, made in code in the
+    Windows 98 spirit (no Microsoft recording), on the same bus as Q4's sounds, so Excel in front does not mute them
+    and the headset does not muffle them. A loot hold calling you back: "the window wants you" (two soft bell tones up)
+    as it starts, a soft tick every second (every half second in its last 3 s), a dull drop if it is lost; with the
+    game in front only the tick, quiet.
 
     | Event | Sound |
     |---|---|

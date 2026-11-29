@@ -125,17 +125,76 @@ function lootOnFloor(F, it, t, lights) {
     const i2 = y * W + x; if (F.T[i2]) continue;
     F.X[i2] += 0.28 * k * (1 - d) ** 1.2 * (0.82 + 0.18 * pulse); if (d < 0.8) F.M[i2] = mixMat(x, y, F.M[i2], mat, Math.min(1, (0.8 - d) / 0.5));
   }
-  const kp = Math.max(k, 0.9);   // the pillar as dense as a rare's for every drop: a common one must read in the debris
+  // held at the edge (#189): the pillar flickers, faster as its time drains, and breaks up in the last seconds
+  const hd = it.hold, fl = hd ? (Math.sin(t * Math.PI * 2 * (2 + 10 * (1 - hd.k))) > -0.2 ? 1 : 0.55) : 1;
+  const brk = hd && hd.left < hd.brk ? 1 - hd.left / hd.brk : 0, bseed = Math.floor(t * 14);
+  // the pillar as dense as a rare's for every drop: a common one must read in the debris; held, denser still (it stands
+  // in the last hero's legs) and the flicker in its brightness
+  const kp = hd ? 1.25 : Math.max(k, 0.9), vk = hd ? (fl < 1 ? 0.7 : 1.05) : 1;
+  const gap = (x, y) => brk > 0 && hash(x >> 1, y >> 2, bseed) < brk * 0.6;
   for (let y = IY - 3; y >= IY - 3 - ph; y--) {
     const a = (1 - Math.max(0, IY - 3 - y - LOOT_PILLAR_FULL) / (ph - LOOT_PILLAR_FULL)) ** 1.1, wob = 0.5 + 0.5 * Math.sin(y * 0.35 - t * 5);
-    if (a * (1.1 + 0.3 * wob) * kp > BAYER8[((y & 7) << 3) | (IX & 7)]) put(IX, y, 0.66 + 0.32 * a, mat, 1);
-    for (let sc = 1; sc <= pw; sc++) for (const sd of [-sc, sc]) if (a * (sc === 1 ? 0.7 : 0.36) * kp > BAYER8[((y & 7) << 3) | ((IX + sd) & 7)]) put(IX + sd, y, (sc === 1 ? 0.5 : 0.42) + 0.3 * a, mat, 1);
+    if (a * (1.1 + 0.3 * wob) * kp > BAYER8[((y & 7) << 3) | (IX & 7)] && !gap(IX, y)) put(IX, y, Math.min(1, (0.66 + 0.32 * a) * vk), mat, 1);
+    for (let sc = 1; sc <= pw; sc++) for (const sd of [-sc, sc]) if (a * (sc === 1 ? 0.7 : 0.36) * kp > BAYER8[((y & 7) << 3) | ((IX + sd) & 7)] && !gap(IX + sd, y)) put(IX + sd, y, ((sc === 1 ? 0.5 : 0.42) + 0.3 * a) * vk, mat, 1);
   }
   const lc = mat === M_LOOT ? WARM : mat === M_MAGIC ? [1.1, 0.85, 1.5] : mat === M_MOSS ? [0.85, 1.2, 0.9] : COLD;
-  if (big) lights.push({ beam: true, x: IX, y: IY - 3 - ph, x1: IX, y1: IY - 3, w: 4 + pw * 2, i: (0.16 + 0.06 * pulse) * k, air: 0.03, c: lc, r: 1 });
+  if (big) lights.push({ beam: true, x: IX, y: IY - 3 - ph, x1: IX, y1: IY - 3, w: 4 + pw * 2, i: (0.16 + 0.06 * pulse) * k * fl * (1 - 0.6 * brk), air: 0.03, c: lc, r: 1 });
   // the item: a little bundle in its material, a glint on top
   rect(IX - 3, IY - 2, 7, 3, 0.55, mat, 1); rect(IX - 2, IY - 3, 5, 1, 0.8, mat, 1); if (pulse > 0.7) put(IX, IY - 4, 1, mat, 1);
-  lights.push({ x: IX, y: IY - 3, r: it.r === 'legendary' ? 46 : it.r === 'epic' ? 40 : big ? 34 : 22, i: (0.35 + 0.15 * pulse) * k, c: lc });
+  lights.push({ x: IX, y: IY - 3, r: it.r === 'legendary' ? 46 : it.r === 'epic' ? 40 : big ? 34 : 22, i: (0.35 + 0.15 * pulse) * k * fl, c: lc });
+}
+// a drop gone (#189): a common's pillar gutters out at the edge (no sound); a held one's light dies and the item sinks
+// into the stone. g.k: 0 to 1 of it
+function lootGoneFx(F, g, t, lights) {
+  const IX = Math.round(g.x), IY = g.y, [mat, k] = LOOT_MAT[g.r] || LOOT_MAT.common, [ph] = LOOT_PILLAR[g.r] || LOOT_PILLAR.common, f = 1 - g.k;
+  const lc = mat === M_LOOT ? WARM : mat === M_MAGIC ? [1.1, 0.85, 1.5] : mat === M_MOSS ? [0.85, 1.2, 0.9] : COLD;
+  if (g.kind === 'gutter') {   // the pillar shrinks down into its pool, sputtering
+    const top = Math.round(ph * f * f), on = Math.sin(t * 40 + IX) > 0.3 - f;
+    for (let y = IY - 3; y >= IY - 3 - top; y--) if (on && f * 0.9 > BAYER8[((y & 7) << 3) | (IX & 7)]) put(IX, y, 0.5 + 0.3 * f, mat, 1);
+    if (f > 0.4) { rect(IX - 3, IY - 2, 7, 3, 0.45 * f, mat, 1); }
+    lights.push({ x: IX, y: IY - 3, r: 18, i: 0.3 * f * k, c: lc });
+    return;
+  }
+  // sink: the light snuffs in the first third, the bundle goes down into the stone, a ring of dust
+  const lf = clamp(1 - g.k * 3), dy = Math.round(clamp(g.k * 1.6) * 4);
+  for (let y = IY - 3; y >= IY - 3 - ph * lf; y--) if (lf * 0.8 > BAYER8[((y & 7) << 3) | (IX & 7)]) put(IX, y, 0.4 + 0.3 * lf, mat, 1);
+  for (let j = 0; j < 3 - dy; j++) rect(IX - 3 + (j === 0 ? 1 : 0), IY - 2 + dy + j, j === 0 ? 5 : 7, 1, 0.35 + 0.2 * f, mat, 1);
+  if (g.k > 0.25 && g.k < 0.8) for (let a = 0; a < 10; a++) { const r = 4 + (g.k - 0.25) * 22, x = Math.round(IX + Math.cos(a * 0.63) * r), y = Math.round(IY + Math.sin(a * 0.63) * r * 0.25); if (hash(a, 3, 91) > g.k) put(x, y, 0.3, M_STONE, 0); }
+  lights.push({ x: IX, y: IY - 3, r: 30, i: 0.5 * lf * k, c: lc });
+}
+// ---- loot flying to the bag (#189): it lifts with a squash, arcs to the bag's next slot (or the Souls counter) with a
+// trail of its rarity's sparks, more the rarer. Drawn by the battle area and by the side panel, each its own part
+// (ox: the canvas's left edge in game px). Indexed pixels over everything.
+const FLIGHT_COL = { common: ['u6', 'moon'], uncommon: ['g6', 'g5'], rare: ['s6', 's5'], epic: ['arcane', 'pale'], legendary: ['gold', 'copper'] };
+const FLIGHT_SPARKS = { common: 3, uncommon: 5, rare: 9, epic: 14, legendary: 22 };
+const flightTo = (f) => f.to || [BA_W + 8 + measure(f.gold, 'tiny') + measure(' · ', 'tiny') + 3, H - 6];   // the Souls counter
+function flightAt(f, u) {   // the arc: from above the drop to the slot, the control point high between them
+  const sx = f.x0, sy = f.y0 - 14, [tx, ty] = flightTo(f), cx = (sx + tx) / 2, cy = Math.min(sy, ty) - 46, v = 1 - u;
+  return [v * v * sx + 2 * v * u * cx + u * u * tx, v * v * sy + 2 * v * u * cy + u * u * ty];
+}
+function lootFlights(list, ox, t) {
+  for (const f of list || []) {
+    const [c1, c2] = (FLIGHT_COL[f.r] || FLIGHT_COL.common).map((k) => P[k]), X = (x) => Math.round(x) - ox;
+    if (f.k < f.lift) {   // the lift: squashed on the stone, then stretched as it leaves it
+      const q = f.k / f.lift, w = q < 0.4 ? 9 : 5, h = q < 0.4 ? 2 : 5, y = Math.round(f.y0 - 2 - (q < 0.4 ? 0 : (q - 0.4) / 0.6 * 12));
+      rectI(X(f.x0 - (w >> 1)), y - h + 1, w, h, c1); rectI(X(f.x0 - (w >> 1)), y - h + 1, w, 1, c2);
+      continue;
+    }
+    const u = (f.k - f.lift) / (1 - f.lift), e = u * u * (3 - 2 * u);   // ease in and out
+    const n = FLIGHT_SPARKS[f.r] || 3, big = f.r === 'epic' || f.r === 'legendary';
+    for (let i = 1; i <= n; i++) {   // the trail: sparks shed along the arc, jittered, drifting down as they fade
+      const ub = e - i * 0.022; if (ub <= 0) break;
+      const [px, py] = flightAt(f, ub), j = hash(i, f.seed, Math.floor(t * 20)), age = i / (n + 1);
+      const x = Math.round(px + (hash(i, f.seed, 7) - 0.5) * (4 + 8 * age)), y = Math.round(py + (j - 0.5) * 4 + age * 9);
+      const col = j > 0.72 ? c2 : c1;
+      if (age < 0.35 || (big && age < 0.6)) { putI(X(x), y, col); putI(X(x) + 1, y, col); putI(X(x), y + 1, col); putI(X(x) + 1, y + 1, col); }   // fresh: 2 px
+      else if (1 - age > BAYER8[((y & 7) << 3) | (x & 7)] * 0.8) putI(X(x), y, col);
+      if (big && i % 3 === 0 && age < 0.7) { putI(X(x) - 1, y - 2, P.pale); putI(X(x) + 2, y + 2, P.pale); }   // a glint
+    }
+    const [px, py] = flightAt(f, e);
+    icon(f.icon, X(px) - 6, Math.round(py) - 6);
+    if (f.r !== 'common') { putI(X(px) - 7, Math.round(py), c1); putI(X(px) + 7, Math.round(py), c1); }
+  }
 }
 
 // ---- every action shows (docs/design/dungeon.md): slashes, claws, bolts, fire, frost, heals, rings. k: 0..1 of its life
@@ -191,7 +250,7 @@ function liveBattleArea(ctx, vm, t) {
   const F = buf('live', BA_W, GS_H); clearFrame(F); bind(F);
   // the party in marching order, from the front (right)
   PARTY.length = 0;
-  for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, walk: m.walk, dy: m.dy, hide: m.hide });
+  for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, walk: m.walk, dy: m.dy, hide: m.hide, back: m.back });
   const battle = vm.mode === 'battle';
   const r = drawDungeon(F, t, {
     battle, live: { cam: vm.cam, walking: vm.walking }, cam: vm.cam, foreOff: battle ? 98 : vm.door ? doorForeOff(vm.cam, vm.door) : undefined,
@@ -245,7 +304,8 @@ function liveBattleArea(ctx, vm, t) {
       candleFlames(t);   // the Penitents' candles, the Confessor's ring, the Bellringer's and the Abbot's (#130): a warm light each
       for (const [x, y] of AOJ.candles) lights.push({ x, y, r: 30, i: 0.7, c: WARM });
       for (const [x, y] of AOJ.lamps) lights.push({ x, y, r: 36, i: 0.85, c: WARM });
-      for (const it of vm.loot) lootOnFloor(F, it, t, lights); for (const v of vm.vfx || []) liveVfx(v, t, lights);
+      for (const it of vm.loot) lootOnFloor(F, it, t, lights); for (const g of vm.gone || []) lootGoneFx(F, g, t, lights);
+      for (const v of vm.vfx || []) liveVfx(v, t, lights);
     },
   });
   bind(F); CLIP = null;
@@ -277,6 +337,7 @@ function liveBattleArea(ctx, vm, t) {
   }
   // the party: press on a hero (or his portrait) and drag onto another to swap (grid doc §5d)
   vm.party.forEach((m, i) => { if (!m.hide) liveHit(m.x - 12, 150, 24, 48, 'hero', i, ''); });
+  lootOverlay(vm, t);   // after the heroes: a click on a drop's pillar takes it, even with a hero standing in it (#189)
   if (vm.drag) for (const rx of vm.drag.rings) floorRing(rx, t);
   // the skill bar: groups in marching order, keys with the hero; auras on the pilasters, x0.7 when out of position
   const bar = vm.bar;
@@ -293,6 +354,25 @@ function liveBattleArea(ctx, vm, t) {
   if (vm.drag) ghostPortrait(vm.drag.id, Math.round(vm.drag.x - 11), Math.round(vm.drag.y - 12));
   composeInto(ctx, F, r, 0);
   return LIVE_HITS;
+}
+
+// the drops over the scene (#189): the whole pillar takes a click, the name over it on hover in its rarity colour, a
+// held one's bar under it draining in its rarity colour; then the flights
+function lootOverlay(vm, t) {
+  for (const it of vm.loot) {
+    const IX = Math.round(it.x), IY = it.y, [ph, pw] = LOOT_PILLAR[it.r] || LOOT_PILLAR.common, col = P[(FLIGHT_COL[it.r === 'map' ? 'rare' : it.r] || FLIGHT_COL.common)[0]];
+    liveHit(IX - 3 - pw, IY - 6 - ph, 7 + 2 * pw, ph + 10, 'lootTake', it.id, '');
+    if (it.hold) {
+      const bw = 24, bx = clamp(IX - bw / 2, 1, W - bw - 1), by = IY + 5, fill = Math.round((bw - 2) * it.hold.k), late = it.hold.left < it.hold.brk;
+      rectI(bx, by, bw, 4, P.void); rectI(bx + 1, by + 1, bw - 2, 2, P.s2);
+      if (!late || Math.sin(t * 22) > -0.4) rectI(bx + 1, by + 1, fill, 2, col);
+    }
+    if (vm.lootHov === it.id || it.hold) {
+      const ty = Math.max(30, IY - 12 - ph), tw = measure(it.name, 'tiny');
+      text(it.name, clamp(IX, tw / 2 + 2, W - tw / 2 - 2), ty, 'tiny', col, { align: 'c', outline: P.void });
+    }
+  }
+  lootFlights(vm.lootFlights, 0, t);
 }
 
 // ---- the floor map as the route choice (#52, 1.5; grid doc §5b), from the game's path cards
@@ -366,7 +446,8 @@ function liveTreeSetup(st) {
   TREE_HERO = TREE_PAGE_HERO[st.hero];
   const T = TREES[TREE_HERO];
   T.bought = st.bought.slice(); TREE_SOULS = st.souls;
-  if (st.texts) { T.r1 = st.texts.r1; T.r2 = st.texts.r2; Object.assign(T.st, st.texts.st); }
+  if (st.texts) { T.r1 = st.texts.r1; T.r2 = st.texts.r2; Object.assign(T.st, st.texts.st); T.lf = st.texts.lf; }
+  if (st.costs) Object.assign(NODE_COST, st.costs);
   return T;
 }
 const TREE_HIT_R = { skill: 11, unlock: 11, ult: 15, rule: 8, stat: 6, auto: 7, root: 8 };
@@ -376,7 +457,7 @@ function liveTree(ctx, st, t) {
   TREE_LIVE = true; TREE_LIVE_HOV = st.hov;
   screenTree(ctx, t);
   TREE_LIVE = false;
-  for (const id of Object.keys(TN)) { const n = TN[id]; if (n.kind === 'fork') continue; const r = TREE_HIT_R[n.kind]; liveHit(n.x - r, n.y - r, 2 * r, 2 * r, 'treeNode', id, ''); }
+  for (const id of Object.keys(TN)) { const n = TN[id]; if (n.kind === 'fork' || !inTreeP(id)) continue; const r = TREE_HIT_R[n.kind]; liveHit(n.x - r, n.y - r, 2 * r, 2 * r, 'treeNode', id, ''); }
   return LIVE_HITS;
 }
 // a party card from the game (hud.js partyCard reads the page's own heroes)
@@ -570,9 +651,11 @@ function livePartyPanel(st, t) {
     if (d) text(d, sx + 44, y, 'tiny', d[0] === '+' ? P.g6 : P.crimson);
   });
   liveBag(st, X0, PW, 113);
+  if (st.nope > 0) { const sh = Math.round(Math.sin(st.nope * 40) * 2 * st.nope); frameI(X0 + 1 + sh, 124, PW - 2, Math.ceil(st.bag.length / 6) * 22 + 3, P.crimson); }   // bag full: nuh-uh (#189)
   for (let j = H - 11; j < H; j++) for (let i = X0; i < X0 + PW; i++) putU(i, j, j === H - 11 ? 0.02 : j === H - 10 ? 0.62 : lerp(0.34, 0.18, (j - H + 9) / 8) + 0.05 * (GR(i, j) - 0.5));
   footerMoney(X0, PW, st);
   trashCan(st, X0, PW, t);
+  lootFlights(st.flights, BA_W, t);   // a drop flying in from the floor (#189)
   void top;
 }
 function liveTownPanel(st, t) {

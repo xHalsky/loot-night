@@ -110,22 +110,51 @@ while active.
 
 **Loot on the floor.** Drops land where each enemy fell (spread out when several share a spot), **on the party's walk
 line** (`FLOOR_Y` = `PARTY_Y`, #144, Paweł: they lay below it, so the heroes never seemed to touch them), and bounce
-once; the front hero picks one up as his feet reach it. Each shows a bundle with a gleam and **a pillar of light in its
+once. Each shows a bundle with a gleam and **a pillar of light in its
 rarity colour rising from it, every drop** (#174, #175; `LOOT_PILLAR` in `render/page/live.js`): common 56 px tall,
 a map 60, uncommon 64, rare 88 (three pixels wide), epic 104 and legendary 120 (five wide); each at full strength for
 its first 18 px (`LOOT_PILLAR_FULL`, the height of a corpse pile) before it fades, and dithered as densely as a rare's,
 so even a common one stands clear of the bones. Rare and up also cast a soft shaft of light
 round their pillar; each lies in a glow pool, wider the rarer, a pool of light in the darkness.
-Drops fall where the enemy died; there is no loot pause. On the walk after the fight the drops come toward the party
-with the floor and **whoever walks in front** (the first standing hero in the marching order) picks each one up as he
-walks over it (`LOOTER_REACH`, in front of his feet; #95). Nobody runs ahead for it. The next pack is placed beyond the farthest
-drop, so the walk lasts until every drop is picked up (#118; the floor's walk out: at least `WALK_SEC`), at `WALK_HURRY_PACE` (75) instead of `WALK_PACE` (40) while loot lies ahead; after
-the floor's last fight this is the walk out of the floor, over the drops, before the map. (0.62.2 to 0.86 a looter ran
-ahead of his place to each drop and back; the playtest read it as the Knight breaking ranks. Decision in
-[dungeon.md](dungeon.md). `python3 test/walk.py` shoots it.) A collected item's name flies up from where it lay, in its rarity colour, and its bag slot
-gets a bright yellow outline (#49; [screen.md](screen.md)). Floor loot is swept into the bag when you
-leave by portal or the floor ends. Everything picked up in a run is unbanked (a dashed mark on its bag cell) until
-the town portal banks it; a wipe loses it ([dungeon.md](dungeon.md), runs).
+Drops fall where the enemy died; there is no loot pause.
+
+**You pick it up by hand** (#189; spec: the project doc `claude/loot-night-manual-pickup.md`). Nobody walks to a drop
+or over it: **a click anywhere on its light pillar takes it**, in a fight too (a click is then a choice between a skill
+and the loot); hovering a pillar shows the item's name over it in its rarity colour. **Space** takes the oldest drop,
+which is the leftmost; held, one every `LOOT_SPACE_REPEAT_SEC` (0.15 s), so each flight still shows. Taken, the item
+lifts off the stone with a squash (`LOOT_LIFT_SEC`), flies in an arc into the bag's next empty slot (`LOOT_FLIGHT_SEC`,
+0.55 s; a legendary's a third longer) trailing sparks of its rarity colour at the grid's pixel, more the rarer (3 for a
+common to 22 for a legendary, with glints from epic up), and lands: the slot gets its yellow outline, the LOOT feed line
+and that rarity's bag sound play (the pickup sound plays as it lifts). With auto-salvage on, a common or uncommon flies
+to the Souls counter instead. **A full bag:** the click gets the "nuh-uh" (the bag's frame flashes crimson and shakes)
+and the drop stays on the floor; make room and click it again. Everything taken in a run is unbanked (a dashed mark on
+its bag cell) until the town portal banks it; a wipe loses it ([dungeon.md](dungeon.md), runs).
+
+**Loot you leave.** The walk carries the floor, and the drops on it, to the left. **A common or uncommon is lost at the
+left edge** (`LOOT_EDGE_X`, 24 px in): its pillar gutters out into its pool, no sound (`LOOT_GUTTER_SEC`). **Rare and
+up (and maps and feathers, which count as rare) stop there and hold the walk**: the floor and the party stand still, the
+last standing hero turns to look back, and a bar under the item in its rarity colour drains, `LOOT_HOLD_SEC` rare 8 s,
+epic 12 s, legendary 20 s, the item's name shown over it all the while. The pillar flickers, faster as the bar drains,
+and in the last `LOOT_HOLD_BREAK_SEC` (3 s) it breaks up in dithered gaps. A click or Space takes it and the walk goes
+on. When the bar runs out its light dies, it sinks into the stone (`LOOT_SINK_SEC`) with a low thud and one dull bell
+(`rpg_lost`), and the feed says "Lost: [item name]." in its colour. Several rare+ drops each get their own hold. During a
+hold no pack comes up and nothing moves on the floor; the cooldowns run, as between fights; the clock and real life
+go on. **The floor's door** comes up after the last fight's walk as normal; where it stops, the floor stops short of the
+edge, so a rare+ still lying there gets its hold where it lies and the march out waits for it. What is still on the
+floor when you leave it (the door, the town portal, the night's end) stays behind; a rare+ left that way gets a feed
+line ("Left behind: ..."). Flights already in the air land.
+
+**When you're not watching** (Excel in front, leaning in, the phone in your hand, away): the taskbar's Age of Judgment
+button lights in the held item's rarity colour with its bar draining 2 px tall along its bottom, and flashes in the
+last 3 s; the bar stays under the three blinks and the trouble flash. The cue comes from **the PC's own sound**, not
+the game (Excel in front mutes the game): a "the window wants you" chime as the hold starts, a soft tick every second
+(every half second in the last 3 s), a dull drop when it is lost (`src/ui/pcsound.ts`, made in code, Windows 98 in
+spirit; through the same clean bus as Q4's sounds, so the headset does not muffle it). With the game in front the tick
+is quiet and there is no chime.
+
+**Light Fingers** (Hixx's tree, [trees.md](trees.md)): with I, commons and uncommons fly to the bag by themselves
+`LOOT_LF_DELAY_SEC` (0.35 s) after they land; with II, every drop does, so no hold is left. An automatic pickup looks
+and sounds like a click. With a full bag the drop stays on the floor, to be taken by hand.
 
 **Bag** (the side panel). A green ▲ in a slot's corner marks an upgrade: it would raise some hero's Power.
 `BAG_SIZE` (18) slots, 3 rows, plus the Treasury row (`TREASURY_ROW`, 6 slots shown,
@@ -177,10 +206,25 @@ hero's HP, ATK, ARM, SPD, CRIT and LUCK, with the share that comes from gear in 
 **Lock.** Hover an item and press L: a padlock; it cannot be sold, salvaged, listed, dropped, trashed or
 swapped out. A locked item you haven't banked is still lost on a wipe (#52; tune after the playtests).
 
-**Auto-salvage.** A toggle in the bag header: while on, common and uncommon pickups turn straight into
-Souls.
+**Auto-salvage.** A toggle in the bag header: while on, common and uncommon pickups fly to the Souls counter and turn
+into Souls as they land.
 
 ## Decisions
+
+- **Loot is picked up by hand; Light Fingers** (0.123.0, #189; Paweł, 2026-11-29, the redesign chat; spec in the
+  project doc `claude/loot-night-manual-pickup.md`). From minute 2 to the end of Tuesday the RPG asked almost nothing
+  of you; a click per drop gives the eyes and hands a reason to stay on the game, and makes looking away cost
+  something. Replaces the front hero walking over the loot (0.87, #95, and handoff 1.3's walk lasting until the pickup
+  is done: the walk is the walk again, plus any holds) and 0.117.0's door placed beyond the loot. The handoff's "no
+  loot straight to the bag" still holds: every drop lands on the floor first. Holding the walk at the left edge rather
+  than at the door (Paweł: a door hold would need a "go back for it" button): the item is still in view, so the click
+  is the same click, and while you are away a hold costs twice (the run stands still, the timer drains). Light Fingers
+  brings auto-pickup back on Hixx's tree when her systems start taking your attention (Wednesday on). Rejected: a
+  hero running for each drop (Paweł: the sound and the flight are feedback enough); a trinket with the same effect (a
+  gear slot, and a random drop can't be timed to her nights; maybe later as a rare drop). Bot nights (48 seeded,
+  Monday): see the CHANGELOG's 0.123.0 and the Issue. My calls, for Paweł's review: maps and feathers hold like a rare;
+  a rare+ still on the floor where the door stops gets its hold there; floor loot left by the door, the portal or the
+  night's end is lost (a feed line for rare+); the "nuh-uh" also flashes the bag's frame.
 
 - **The trash sounds like the old desktop's bin** (0.118.0, #179; Paweł, 2026-11-29: inspired by emptying the
   recycle bin in Windows 98). The game runs on that desktop, so destroying an item gets its throw-it-away sound: paper

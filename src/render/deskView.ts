@@ -23,6 +23,16 @@ const CALLS = new Set(['mom', 'courier', 'friends']);
 
 /** The game chat (the feed, #138): the night's log, oldest first (it is a chat: the newest at the bottom), every line
  *  in full; no tips pinned on it any more (#141). Empty while Age of Judgment launches (#127), until the town's welcome. */
+/** A rare+ drop holding the walk (#189): the taskbar's Age of Judgment button lights in its rarity colour with a bar
+ *  draining along its bottom, and flashes in the last seconds. The one with the least time left. */
+function lootHoldView() {
+  const n = N();
+  if (n.location !== 'dungeon') return null;
+  const l = n.floorLoot.filter(x => x.hold).sort((a, b) => a.hold!.left - b.hold!.left)[0];
+  if (!l || !l.hold) return null;
+  const r = l.entry.kind === 'item' ? l.entry.item.rarity : l.entry.kind === 'feather' ? 'epic' : 'rare';
+  return { r, k: l.hold.left / l.hold.max, late: l.hold.left < T.LOOT_HOLD_BREAK_SEC };
+}
 export function feedView(): { rows: [string, string, string, string?][]; you: boolean } {
   const n = N(), you = on('tired') || on('headset') || on('fuel');   // the YOU card above it from Tuesday (#56)
   if (launchHolds()) return { rows: [], you };
@@ -60,7 +70,7 @@ export function deskView(phoneHover = false) {
   const ph = deskPhone();
   return {
     screen: n.monitor === 'excel' ? 'excel' : 'rpg',
-    clock: fmtClock(n.clock), zl: Math.floor(g.zl), witching: isWitching(), sleepOk: n.clock >= T.EARLIEST_SLEEP, flash, blink: blinkLit(), music: musicOn(), xlFull: q4SheetFull(),
+    clock: fmtClock(n.clock), zl: Math.floor(g.zl), witching: isWitching(), sleepOk: n.clock >= T.EARLIEST_SLEEP, flash, blink: blinkLit(), music: musicOn(), xlFull: q4SheetFull(), lootHold: lootHoldView(),
     you: { tired: on('tired'), zone: on('headset'), fuel },   // the YOU card shows what is in tonight (#56)
     tired: Math.round(n.tired), yawn: T.TIRED_YAWN, zone: n.headset ? Math.round(n.zone * 30) : 0, headset: n.headset,
     cans: g.monsters, hideCans, cansHidden: cansHidden && !hideCans, drinkAct: hideCans ? 'hideCans' : canDrink && !cansHidden ? 'openMonster' : '',

@@ -74,6 +74,7 @@ export function drawLiveRpg(cv: HTMLCanvasElement) {
   treeHov = h?.act === 'treeNode' ? h.arg : null;
   const townHov = h?.act === 'townSpot' ? h.arg : null;
   const vm = buildBattleView(now, hovPath, hovT, pp, treeHov, townHov) as Record<string, unknown>;
+  vm.lootHov = h?.act === 'lootTake' ? h.arg : null;   // #189: the hovered drop's name over its pillar
   const tipHere = rpgTip?.area === 'ba' && !vm.town && !vm.tree && !vm.paths;
   if (tipHere) vm.tip = rpgTip;
   if (rpgTip?.area === 'ba' || !rpgTip) rpgTipDrawn = tipHere;

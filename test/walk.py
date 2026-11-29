@@ -1,7 +1,8 @@
-# The walk (#95, #99): nobody runs ahead for the loot, the front hero picks it up by walking over it, and after the
-# floor's last fight the party still walks forward (out of the floor) over the drops; a curio comes into view off the
-# right edge, the party stops at it, and after the choice walks on past it (it goes by behind them, off the left edge)
-# before the next fight. Writes test/shots/walk_loot.png and test/shots/walk_curio.png (frames left to right, top to bottom).
+# The walk (#95, #99, #189): nobody walks to the loot or picks it up by walking over it; after the floor's last fight
+# the door comes up as normal, and where the floor stops a rare and an epic still lying there hold the march out until
+# they are taken (a click), a common stays behind; a curio comes into view off the right edge, the party stops at it,
+# and after the choice walks on past it (it goes by behind them, off the left edge) before the next fight.
+# Writes test/shots/walk_loot.png and test/shots/walk_curio.png (frames left to right, top to bottom).
 import asyncio, os
 from playwright.async_api import async_playwright
 from PIL import Image
@@ -30,22 +31,21 @@ async def main():
         await ev(QUIET); await go('portal'); await pg.wait_for_timeout(500); await ev(QUIET)
         check(await ev("g.heroes.map(h=>h.id).join()") == 'knight,rogue,mage,healer', 'Monday: Hixx in the party, second (#96)')
         await go('toDungeon'); await pg.wait_for_timeout(300)
-        # 1. after the floor's last fight: three drops ahead; the party walks out over them
+        # 1. after the floor's last fight: three drops ahead; nobody picks them up, the door comes up as normal
         await ev("""(()=>{n.enemies=[]; n.reserve=[]; n.curioPlan=[]; n.curio=null; n.curioAt=null; n.battleIdx=3; n.phase='walk'; n.phaseT=0;
           const mk=(id,r)=>({kind:'item',id,item:{id,name:'Drop '+id,slot:'helm',rarity:r,ilvl:2,affixes:[],value:5,identified:true}});
           n.floorLoot=[{entry:mk('l1','rare'),x:190,t:0},{entry:mk('l2','common'),x:240,t:0},{entry:mk('l3','epic'),x:300,t:0}]; 0})()""")
         frames, seen = [], []
         for k in range(8):
             f = f'/tmp/walk_l{k}.png'; await pg.screenshot(path=f, clip=CLIP); frames.append(f)
-            seen.append(await ev("[n.phase, n.floorLoot.map(l=>Math.round(l.x)), g.bag.length]"))
+            seen.append(await ev("[n.phase, n.floorLoot.map(l=>Math.round(l.x)), g.bag.length, !!n.door, n.floorLoot.filter(l=>l.hold).length]"))
             await pg.wait_for_timeout(420)
         sheet(frames, 'test/shots/walk_loot.png')
-        check(all('looterDx' not in str(s) for s in seen) and await ev("n.looterDx === undefined"), 'no looter run any more')
-        check(seen[0][0] == 'walk' and seen[0][2] == 0, 'after the last fight the party walks, the drops still on the floor')
-        picked = [s for s in seen if s[0] == 'walk']
-        check(all(min(s[1] or [999]) > 126 for s in picked), f'drops are picked up at the front hero\'s feet, never behind him ({[s[1] for s in picked]})')
-        await pg.wait_for_timeout(2500)
-        check(await ev("g.bag.length") == 3 and await ev("n.phase") == 'mapChoice', 'all three walked over, then the floor ends (the map)')
+        check(all(s[2] == 0 for s in seen), f'nobody picks anything up by walking ({[s[1] for s in seen]})')
+        check(any(s[3] for s in seen), 'the door comes up all the same')
+        check(seen[-1][4] == 2 and seen[-1][0] == 'walk', f'where the floor stops, the rare and the epic hold the march out ({seen[-1]})')
+        await go('lootTake', 'l1'); await go('lootTake', 'l3'); await pg.wait_for_timeout(6500)
+        st = await ev("[g.bag.length, n.phase, n.floorLoot.length, n.lootFlights.length]"); check(st[0] == 2 and st[1] == "mapChoice", f"both taken: the party marches out, the common stays behind, the map {st}")
         # 2. a curio: comes in off the right edge, the party stops at it, then walks past it
         await go('path', '0'); await pg.wait_for_timeout(300)
         await ev("n.enemies=[]; n.reserve=[]; n.floorLoot=[]; n.curioPlan=[0]; n.curio=null; n.curioAt=null; n.battleIdx=0; n.phase='walk'; n.phaseT=0; 0")

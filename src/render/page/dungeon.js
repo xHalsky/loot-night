@@ -330,8 +330,9 @@ function drawDungeon(F, t, o = {}) {
     TAG = n + 1;
     // out of battle the rogue carries his daggers reverse-gripped; walking, he runs his own gait (phase quantized to 8 frames)
     const wp = wk ? Math.floor((((t / ROGUE_WALK.T) + m.ph * 0.2) % 1) * ROGUE_WALK.frames) / ROGUE_WALK.frames : null;
+    if (m.back) MIRX = Math.round(m.x);   // he turns to look back (#189)
     PARTY_DRAW[m.id](m.x + (m.lunge || 0), y0, s, b, t, !o.battle, wp, wk ? null : m.swing);
-    TAG = 0; MAT = M_STONE;
+    MIRX = null; TAG = 0; MAT = M_STONE;
   });
   lights.push({ x: CX, y: 292, r: 190, i: 0.42, c: COLD, sy: 1.6 });
   if (FX.book && PARTY.some((m) => m.id === { book: 'mage', sun: 'knight', censer: 'priest', eyes: 'rogue' }['book'])) lights.push({ x: FX.book[0], y: FX.book[1], r: 150, i: 0.9 + 0.1 * Math.sin(t * 5), c: [1.0, 0.85, 1.45] });

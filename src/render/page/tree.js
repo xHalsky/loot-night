@@ -49,12 +49,16 @@ const TN = {
   q2: { x: 293, y: 170, kind: 'stat', req: 's2', to: 'a2' }, a2: { x: 318, y: 170, kind: 'auto', req: 'q2' },
   m1: { x: 167, y: 174, kind: 'stat', req: 'root', to: 'ult' }, m2: { x: 167, y: 142, kind: 'stat', req: 'm1', to: 'ult' }, m3: { x: 167, y: 110, kind: 'stat', req: 'm2', to: 'ult' },
   ult: { x: 167, y: 52, kind: 'ult' },
+  // Light Fingers (#189): the Rogue's alone, his loot autocasts, off Nimble in the corner skill 3's autocast left
+  lf1: { x: 272, y: 210, kind: 'auto', req: 'g1', only: 'rogue' }, lf2: { x: 304, y: 210, kind: 'auto', req: 'lf1', only: 'rogue' },
 };
-const TEDGES = [['root', 's1'], ['root', 'g1'], ['g1', 'g2'], ['g2', 's2'], ['root', 'm1'], ['m1', 'm2'], ['m2', 'm3'], ['m3', 'ult'], ['s1', 'p1'], ['p1', 'f1'], ['f1', 'r1a'], ['f1', 'r1b'], ['s1', 'q1'], ['q1', 'a1'], ['s2', 'p2'], ['p2', 'f2'], ['f2', 'r2a'], ['f2', 'r2b'], ['s2', 'q2'], ['q2', 'a2']];
+const inTreeP = (id) => !TN[id].only || TN[id].only === TREE_HERO;
+const TEDGES = [['g1', 'lf1'], ['lf1', 'lf2'], ['root', 's1'], ['root', 'g1'], ['g1', 'g2'], ['g2', 's2'], ['root', 'm1'], ['m1', 'm2'], ['m2', 'm3'], ['m3', 'ult'], ['s1', 'p1'], ['p1', 'f1'], ['f1', 'r1a'], ['f1', 'r1b'], ['s1', 'q1'], ['q1', 'a1'], ['s2', 'p2'], ['p2', 'f2'], ['f2', 'r2a'], ['f2', 'r2b'], ['s2', 'q2'], ['q2', 'a2']];
 // costs set 2026-11-20 against the Souls income (souls_floor model in the grid doc 6c); tune in the playtests
 const BASE_COST = { stat: 20, unlock: 40, rule: 40, auto: 60, ult: 120 }, TREE_COST_STEP = 0.15;
 function nodeInfo(T, id) {
   const n = TN[id], k = n.kind;
+  if (id === 'lf1' || id === 'lf2') { const [nm, fx] = (T.lf || [['Light Fingers', ''], ['Light Fingers II', '']])[id === 'lf1' ? 0 : 1]; return { name: nm, kind: id === 'lf1' ? 'Autocast · loot' : 'Autocast · loot, rare and up', fx }; }
   if (id === 's1') return { name: SKILL_NAME[T.s1], kind: 'Skill 1 · from the start', fx: 'His first skill. Every hero starts with his auto attack (' + T.auto + ') and this.' };
   if (id === 's2') return { name: SKILL_NAME[T.s2], kind: 'Unlock · skill 2', fx: T.s2Fx };
   if (id === 'ult') return { name: SKILL_NAME[T.ult], kind: 'Ultimate', fx: T.ultFx + ' Never autocasts.' };
@@ -72,7 +76,8 @@ function nodeState(T, id) {
   if (n.req && !have.has(n.req)) return 'locked';
   return nodeCost(T, id) <= TREE_SOULS ? 'buy' : 'poor';
 }
-const nodeCost = (T, id) => Math.round(BASE_COST[TN[id].kind === 'skill' ? 'unlock' : TN[id].kind] * (1 + TREE_COST_STEP * T.bought.length));
+const NODE_COST = { lf1: 60, lf2: 90 };   // Light Fingers (the game's TREE_COST_NODE comes with the view)
+const nodeCost = (T, id) => Math.round((NODE_COST[id] ?? BASE_COST[TN[id].kind === 'skill' ? 'unlock' : TN[id].kind]) * (1 + TREE_COST_STEP * T.bought.length));
 const CLS_IDX = () => P[CLASS_COL[TREE_HERO]];
 // ---------------------------------------------------------------- the constellation
 const TLOOP = ['.mmm.', 'm...m', 'm..mm', 'm..m.', '.mm..'];
@@ -139,10 +144,11 @@ function screenTree(ctx, t) {
   // twinkle
   for (let k = 0; k < 24; k++) { if (Math.sin(t * (1.3 + hash(k, 5, 52)) + k) < 0.7) continue; putI(Math.floor(hash(k, 6, 52) * W), Math.floor(hash(k, 7, 52) * H), P.moon); }
   // glow under what he owns
-  for (const id of Object.keys(TN)) if (TN[id].kind !== 'fork' && nodeState(T, id) === 'owned') treeGlow(TN[id].x, TN[id].y, TN[id].kind === 'stat' ? 9 : 16, T.neb, 0.34);
+  for (const id of Object.keys(TN)) if (TN[id].kind !== 'fork' && inTreeP(id) && nodeState(T, id) === 'owned') treeGlow(TN[id].x, TN[id].y, TN[id].kind === 'stat' ? 9 : 16, T.neb, 0.34);
   // the lines: lit between owned nodes, dashed toward what you can take, sparse toward what is locked
   const est = (id) => (TN[id].kind === 'fork' ? (nodeState(T, id === 'f1' ? 'p1' : 'p2') === 'owned' ? 'owned' : 'locked') : nodeState(T, id));
   for (const [a, b] of TEDGES) {
+    if (!inTreeP(a) || !inTreeP(b)) continue;
     const sa = est(a), sb = est(b);
     edgeLine(a, b, sa === 'owned' && sb === 'owned' ? (TN[b].kind === 'fork' && !['a', 'b'].some((q) => nodeState(T, 'r' + b[1] + q) === 'owned') ? 'open' : 'owned') : sa === 'owned' && (sb === 'buy' || sb === 'poor') ? 'open' : 'locked', t);
   }
@@ -150,7 +156,8 @@ function screenTree(ctx, t) {
   for (const [a, b] of [['r1a', 'r1b'], ['r2a', 'r2b']]) { const cx = (TN[a].x + TN[b].x) / 2, cy = TN[a].y; sprite(Math.round(cx) - 5, cy - 2, ['.uu..uu..', 'u..uu..u.', '.uu..uu..'].map((r) => r.replace(/u/g, 't')), null); }
   for (const id of ['f1', 'f2']) { const { x, y } = TN[id]; rectI(x - 1, y - 1, 3, 3, P.void); putI(x, y, P.s4); }
   const hov = treeHovered(t);
-  for (const id of Object.keys(TN)) if (TN[id].kind !== 'fork') drawNode(T, id, t, id === hov);
+  for (const id of Object.keys(TN)) if (TN[id].kind !== 'fork' && inTreeP(id)) drawNode(T, id, t, id === hov);
+  if (inTreeP('lf1')) text('Light Fingers', (TN.lf1.x + TN.lf2.x) / 2, TN.lf1.y + 8, 'tiny', P.u4, { align: 'c', shadow: P.void });
   // names: under the skills and the ultimate, over the rules; stats and autocasts on hover
   const lab = (id, dx, dy, al) => { const s = nodeState(T, id), info = nodeInfo(T, id); text(info.name, TN[id].x + dx, TN[id].y + dy, 'tiny', id === hov ? P.moon : s === 'owned' ? P.u6 : s === 'locked' || s === 'shut' ? P.u3 : P.u5, { align: al || 'c', shadow: P.void }); };
   lab('s1', 0, 12); lab('s2', 0, 12); lab('ult', 22, -3, 'l'); lab('root', -10, -2, 'r');

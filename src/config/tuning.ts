@@ -195,6 +195,16 @@ export const T = {
   PACK_ENTER_X: 350, PACK_SPOT_X: 326,   // grid px (core/arena.ts): the front enemy starts here, just off the 334 px area; spotted here
   PACK_ALERT_SEC: 0.5,            // the "!" when the pack sees the party: it hops up, then is gone (#120; was until the fight)
   // Drops per kill (#52, 1.3): they fall where the enemy died; the front hero walks over them on the next walk (#95)
+  // loot by hand (#189; claude/loot-night-manual-pickup.md): a click on a drop's pillar or Space takes it; *start* values
+  LOOT_EDGE_X: 24,                // grid px: at the battle area's left edge a common or uncommon is lost, a rare+ holds the walk
+  LOOT_HOLD_SEC: { rare: 8, epic: 12, legendary: 20 } as Record<string, number>,   // how long a rare+ holds the walk (a map or a feather: as a rare)
+  LOOT_HOLD_BREAK_SEC: 3,         // its last seconds: the pillar breaks up, the taskbar flashes, the tick doubles
+  LOOT_LIFT_SEC: 0.12, LOOT_FLIGHT_SEC: 0.55,   // a taken drop lifts off the stone, then flies into the bag (a legendary 30% longer)
+  LOOT_SPACE_REPEAT_SEC: 0.15,    // Space held: the next drop this long after
+  LOOT_GUTTER_SEC: 0.5, LOOT_SINK_SEC: 0.9,   // a lost drop's pillar guttering out; a held one sinking into the stone
+  LOOT_NOPE_SEC: 0.5,             // a full bag's "nuh-uh" on the bag count
+  LOOT_LF_DELAY_SEC: 0.35,        // Light Fingers takes a drop this long after it lands (you see it land first)
+  BOT_PICK_SEC: [0.6, 1.5],       // the bots take a drop after a reaction this long while watching (test/sim.ts)
   DROP_CHANCE: 0.35,              // each kill drops an item; elites always; bosses BOSS_DROPS
   LEGENDARY_FIRST_BY: 40,         // the first legendary of a save drops within its first 40 drops (night 1 has 45 to 75)
   // Runs (#52, 1.4): from the town portal until the town portal (banked) or a wipe (lost)
@@ -232,6 +242,7 @@ export const T = {
   // Skill trees (#53; grid doc §6c): skills come only from the tree. Costs set 2026-11-20 against the Souls income
   TREE_COST: { stat: 20, unlock: 40, rule: 40, auto: 60, ult: 120 } as Record<string, number>,
   TREE_COST_STEP: 0.15,           // each node x (1 + this x nodes already bought in that tree)
+  TREE_COST_NODE: { lf1: 60, lf2: 90 } as Record<string, number>,   // Light Fingers I and II (#189; target: I around Tuesday or Wednesday, II around Thursday or Friday; II was 120 in the spec: Saturday)
   TREE_ULT_NEEDS: 6,              // the ultimate needs this many nodes bought in his tree
   RULE_HOLD_ARMOR: 0.3, RULE_THORNS: 0.3, RULE_CONCUSSION: 2,
   RULE_SHIV: 0.3, RULE_CHOKE_DPS: 0.25,
