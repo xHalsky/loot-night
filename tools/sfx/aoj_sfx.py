@@ -1445,6 +1445,23 @@ def register(cue, write, kenney):
         m.add(K('drop_leather', -3), 0.25, 0.5)
         out('rpg_floor', m, drive=1.4, wet=0.28, decay=2.0)
 
+    @cue('rpg_door')
+    def _door():
+        """The floor's door (#178): the bolt drawn, the iron-bound leaves groaning open on their hinges, dragging on the
+        stone, their weight landing against the walls; a breath of cold air up the stair."""
+        D.seed(18650)
+        m = Mix()
+        m.add(K('metal_latch', -6), 0.0, 0.7)                        # the bolt
+        m.add(thunk(170, 0.16, 0.045), 0.02, 0.55)
+        m.add(K('creak_2', -9), 0.12, 0.8)                           # the hinges, the oak's weight on them
+        m.add(K('creak_3', -11), 0.3, 0.6)
+        m.add(grit(0.75, 0.32, 250, 2200, 420), 0.14, 0.45)           # the leaves dragging on the stone
+        m.add(D.lp(D.white(0.9), 700) * D.env_lin(0.9, [(0, 0), (0.35, 1), (0.9, 0)]), 0.35, 0.35)   # the stair's cold breath
+        for at, f in ((0.66, 120), (0.74, 105)):                      # each leaf's weight landing against the wall
+            m.add(thunk(f, 0.2, 0.06), at, 0.6)
+            m.add(rubble(0.3, 5, 0.12, 200, 900), at, 0.2)
+        out('rpg_door', m, drive=0.8, wet=0.26, decay=2.0)
+
     @cue('wipe')
     def _wipe():
         """PARTY WIPE (audio-first): a dirge on the organ, down to D minor, the funeral bell (he slams the desk on its

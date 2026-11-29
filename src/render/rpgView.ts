@@ -20,6 +20,7 @@ import { STAT_LABEL } from '../data/items';
 import { maxHp } from '../systems/stats';
 import { abilitiesLocked, abilityUnlocked, bodies, moveOf, betweenFights, partySkill } from '../systems/battle';
 import { curioDef, curioBlocked, curioText } from '../systems/curios';
+import { exitPose } from '../systems/dungeon';
 import { CURIO_BY_ID } from '../data/curios';
 import { goblinPos } from '../ui/monitor';
 import { POS_X, ENEMY_SLOTS, FLOOR_Y, MID_SLOT } from '../core/arena';
@@ -325,6 +326,7 @@ function pathsView(hov: number, hovT: number) {
 export interface PartyPointer { drag: { from: number; x: number; y: number; over: number } | null; hover: number }
 /** Where a hero stands now: his position's x, or on the way there after a swap, a Hook or a Shove. */
 export function heroX(i: number): number {
+  if (N().phase === 'exit') return Math.round(exitPose(i).x);   // marching out through the floor's door (#178)
   const h = S.g.heroes[i];
   if (!h?.moving || h.from == null) return POS_X[i];
   const k = 1 - h.moving / T.SWAP_SEC, e = k * k * (3 - 2 * k);
@@ -347,7 +349,10 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   const order = g.heroes.map((h, i) => ({ h, i }));
   const party = order.map(({ h }, position) => {
     const id = PAGE_ID[h.id];
-    return { id, x: heroX(position), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / T.SWING_SEC : null };
+    // the march out (#178): each hero walks on the stopped floor; at the door he steps up onto its sill and into the dark
+    const ex = n.phase === 'exit' ? exitPose(position) : null;
+    return { id, x: heroX(position), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / T.SWING_SEC : null,
+      ...(ex ? { walk: ex.k < 1, fade: ex.k, dy: -Math.round(ex.k * 5), hide: ex.k >= 1 } : {}) };
   });
   // the enemies: six positions, fodder in two lanes, the boss or the lieutenant behind them. The next pack stands in
   // the corridor ahead, as far right as the party still has to walk (#118); a newcomer runs in from off the right edge
@@ -405,7 +410,11 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   // a drag: the portrait lifts under the pointer, rings under both heroes, the target's portrait gets the gold frame
   const drag = pp.drag ? { id: PAGE_ID[g.heroes[pp.drag.from]?.id ?? 'knight'], x: pp.drag.x, y: pp.drag.y, rings: [heroX(pp.drag.from), ...(pp.drag.over >= 0 && pp.drag.over !== pp.drag.from ? [heroX(pp.drag.over)] : [])] } : null;
   if (pp.drag && pp.drag.over >= 0 && pp.drag.over !== pp.drag.from) (bar as { dropOn: number }).dropOn = pp.drag.over;
-  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk', party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  // the floor's door (#178): in the corridor once the last fight is done; it swings open as the scroll stops
+  // (k: how far it has come, 0 to 1; still: how far it has to go, so the page knows where the floor will stop)
+  const door = n.door ? { x: Math.round(n.door.x), open: n.phase === 'exit' ? Math.min(1, n.phaseT / T.DOOR_OPEN_SEC) : 0,
+    k: n.door.x0 > T.DOOR_X ? (n.door.x0 - n.door.x) / (n.door.x0 - T.DOOR_X) : 1, still: n.door.x - T.DOOR_X } : null;
+  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk', door, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null };
 }
 

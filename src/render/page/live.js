@@ -38,6 +38,84 @@ const LOOT_MAT = { common: [M_STONE, 0.7], uncommon: [M_MOSS, 0.78], rare: [M_ST
 // it fades (#175: the top, where it clears the pile, was the faintest); rare and up also cast a soft shaft of light
 const LOOT_PILLAR = { common: [56, 1], map: [60, 1], uncommon: [64, 1], rare: [88, 1], epic: [104, 2], legendary: [120, 2] };
 const LOOT_PILLAR_FULL = 18;
+// ---- the floor's door (#178): the corridor ends in a masonry block jutting from the back wall, its front face on the
+// curio row, its side face receding to the far wall; a pointed arch in it with iron-bound double doors on a stone sill,
+// a candle on each side, the broken halo gilt on the keystone. Open, the leaves swing in onto a dark stair going down
+// and a cold breath of light from below. cx: the arch's centre (grid px, moving with the corridor); open 0 to 1.
+const DOOR_B = 190, DOOR_SPRING = 148, DOOR_HW = 16, DOOR_R = 32;
+// The foreground's twisted pillar (dungeon.js FORE, its centre at x 90 of a FORE_P strip) must not stand in front of the
+// door where the floor stops: where it would, the strip is eased aside while the door comes up (k 0 to 1). The camera's
+// stop is cam + still, so the shift is the same every frame of the approach: no jump.
+function doorForeOff(cam, d) {
+  const nat = Math.round(cam * 1.45) - 40, stop = Math.round((cam + d.still) * 1.45) - 40, a = d.x - d.still - 66, b = W + 4;
+  const s = ((90 - stop) % FORE_P + FORE_P) % FORE_P;   // the pillar's centre on the screen at the stop (and s - FORE_P)
+  let e = 0;
+  for (const c of [s, s - FORE_P]) if (c + 16 > a && c - 16 < b) { const L = c - (a - 18), R = (b + 18) - c; e = L < R ? L : -R; }   // ease it left past the door, or right off the screen
+  return nat + Math.round(e * (d.k * d.k * (3 - 2 * d.k)));
+}
+function doorInside(x, y, cx, hw, R) {   // a pointed arch of half-width hw, its arcs of radius R from the springing points
+  const d = x + 0.5 - cx;
+  if (Math.abs(d) > hw || y > DOOR_B) return false;
+  if (y >= DOOR_SPRING) return true;
+  const c = d < 0 ? cx + DOOR_HW : cx - DOOR_HW, q = R * R - (x + 0.5 - c) ** 2;
+  return q > 0 && y + 0.5 >= DOOR_SPRING - Math.sqrt(q);
+}
+function floorDoor(cx, open, t, lights) {
+  MAT = M_STONE; EMI = 0; TAG = 0;
+  const x0 = cx - 30, tau = 0.05, xs = x0 + (CX - x0) * tau;   // the wall's thickness: its side face, a short return toward the vanishing point
+  poly([[x0, 0], [x0, DOOR_B], [xs, DOOR_B + (VPY - DOOR_B) * tau], [xs, VPY * tau]], (x, y) => 0.16 + 0.08 * clamp((x - xs) / Math.max(1, x0 - xs)) - ((y + 3) % 9 === 0 ? 0.06 : 0), M_STONE);
+  // the front face: ashlar blocks, staggered, each its own tone; mortar between
+  for (let y = 0; y <= DOOR_B; y++) for (let x = x0; x < W + 1; x++) {
+    const row = Math.floor((y + 3) / 9), bx = Math.floor((x - x0 + (row % 2) * 8) / 16), jy = (y + 3) % 9 === 0, jx = (x - x0 + (row % 2) * 8) % 16 === 0;
+    const lit = 0.06 * clamp(1 - (x - x0) / 60) - 0.1 * clamp(1 - (y - 40) / 80);   // darker up into the vault: the arch holds the eye
+    put(x, y, jy || jx ? 0.12 : 0.24 + 0.09 * hash(bx, row, 41) + lit - (hash(x, y, 43) > 0.93 ? 0.05 : 0), M_STONE);
+  }
+  for (let y = 0; y <= DOOR_B; y++) put(x0, y, 0.56, M_STONE);   // the arris catching the light
+  // the archivolt: a ring of voussoirs round the arch, the jambs' blocks below the springing
+  for (let y = DOOR_SPRING - DOOR_R - 8; y <= DOOR_B; y++) for (let x = cx - DOOR_HW - 6; x <= cx + DOOR_HW + 6; x++) {
+    if (!doorInside(x, y, cx, DOOR_HW + 5, DOOR_R + 5) || doorInside(x, y, cx, DOOR_HW, DOOR_R)) continue;
+    let joint;
+    if (y >= DOOR_SPRING) joint = (y - DOOR_SPRING) % 10 === 0;
+    else { const c = x + 0.5 < cx ? cx + DOOR_HW : cx - DOOR_HW, an = Math.atan2(y + 0.5 - DOOR_SPRING, x + 0.5 - c); joint = Math.abs(((an * 6) % 1 + 1) % 1 - 0.5) > 0.44; }
+    const l = clamp(1 - (x - (cx - DOOR_HW - 6)) / 44) * 0.16 + clamp((DOOR_B - y) / 90) * 0.06;
+    put(x, y, joint ? 0.2 : 0.46 + l, M_STONE);
+  }
+  brokenHalo(cx + 0.5, DOOR_SPRING - DOOR_R + 1.5, 4, 0.96, M_UMBER, t, { spark: true });   // the keystone
+  // inside: the dark, a stair going down, a cold breath of light from below once the doors open
+  for (let y = DOOR_SPRING - DOOR_R; y <= DOOR_B; y++) for (let x = cx - DOOR_HW; x <= cx + DOOR_HW; x++) if (doorInside(x, y, cx, DOOR_HW, DOOR_R)) put(x, y, 0.02 + 0.16 * open * clamp((y - 150) / 40) ** 2, M_STONE);
+  for (let k = 0; k < 6; k++) {   // the stair going down: each step's nosing, fainter as it drops away from the light
+    const y = DOOR_B - 2 - k * 5, xa = cx - DOOR_HW + 2 + k * 2;
+    line(xa, y, cx + DOOR_HW - 1, y, (0.6 - k * 0.09) * (0.25 + 0.75 * open), M_STONE); line(xa, y + 1, cx + DOOR_HW - 1, y + 1, 0.06, M_STONE);
+  }
+  if (open > 0) lights.push({ x: cx, y: DOOR_B - 4, r: 42, i: 0.75 * open, c: COLD });   // a cold breath of light from the stair below
+  // the leaves: iron-bound planks, swinging in (narrower and darker as they turn)
+  const w = Math.max(2, Math.round(DOOR_HW * (1 - 0.86 * open))), dark = 1 - 0.38 * open;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < w; i++) {
+      const x = side < 0 ? cx - DOOR_HW + i : cx + DOOR_HW - 1 - i, u = i / Math.max(1, w - 1), plank = Math.floor(u * 4) !== Math.floor(((i + 1) / Math.max(1, w - 1)) * 4) && i < w - 1;
+      for (let y = DOOR_SPRING - DOOR_R; y <= DOOR_B; y++) {
+        if (!doorInside(x, y, cx, DOOR_HW, DOOR_R)) continue;
+        const strap = [DOOR_B - 9, DOOR_B - 24, DOOR_B - 39].some((s) => y >= s && y < s + 3);
+        let v = plank ? 0.2 : 0.34 + 0.08 * hash(Math.floor(u * 4), side, 47) - (hash(x, y, 48) > 0.9 ? 0.05 : 0);
+        if (strap) v = (y === [DOOR_B - 9, DOOR_B - 24, DOOR_B - 39].find((s) => y >= s && y < s + 3) ? 0.74 : 0.36);
+        put(x, y, v * dark, strap ? M_STONE : M_UMBER);
+      }
+      if (i === w - 1) for (let y = DOOR_SPRING; y <= DOOR_B; y += 7) put(x, y, 0.7 * dark, M_STONE);   // studs at the meeting edge
+    }
+    if (open < 0.5) { const rx = cx + side * 4 - (side > 0 ? 1 : 0), ry = DOOR_B - 30; put(rx, ry - 1, 0.8, M_STONE); put(rx - 1, ry, 0.6, M_STONE); put(rx + 1, ry, 0.5, M_STONE); put(rx, ry + 1, 0.4, M_STONE); }   // the ring pulls
+  }
+  // the sill: a stone step in front of it
+  for (let x = cx - DOOR_HW - 8; x <= cx + DOOR_HW + 8; x++) { put(x, DOOR_B, 0.66, M_STONE); put(x, DOOR_B + 1, 0.36, M_STONE); put(x, DOOR_B + 2, 0.2, M_STONE); }
+  // a candle on an iron bracket each side
+  [[cx - DOOR_HW - 13, DOOR_SPRING - 4], [cx + DOOR_HW + 13, DOOR_SPRING - 4]].forEach(([bx, by], n) => {
+    line(bx - 2, by + 4, bx + 2, by + 4, 0.62, M_STONE); line(bx, by + 4, bx, by + 7, 0.4, M_STONE); put(bx, by + 8, 0.3, M_STONE);
+    rect(bx - 1, by - 2, 3, 6, (x) => (x === bx - 1 ? 0.96 : x === bx ? 0.84 : 0.7), M_UMBER);
+    for (const [dx, dy] of [[-2, 4], [2, 4], [2, 5], [-2, 5], [2, 6]]) put(bx + dx, by + dy, 0.86, M_UMBER);   // wax run down the cup
+    flame(bx, by - 3, t, 80 + n, M_LOOT, 4);
+    lights.push({ x: bx, y: by - 5, r: 58, i: 1.0 * (0.9 + 0.1 * hash(Math.floor(t * 10), n, 49)), c: WARM });
+  });
+}
+
 function lootOnFloor(F, it, t, lights) {
   const IX = Math.round(it.x), IY = it.y, [mat, k] = LOOT_MAT[it.r] || LOOT_MAT.common, pulse = 0.5 + 0.5 * Math.sin(t * 3 + IX);
   const big = it.r === 'epic' || it.r === 'legendary' || it.r === 'rare';
@@ -113,11 +191,12 @@ function liveBattleArea(ctx, vm, t) {
   const F = buf('live', BA_W, GS_H); clearFrame(F); bind(F);
   // the party in marching order, from the front (right)
   PARTY.length = 0;
-  for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing });
+  for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, walk: m.walk, dy: m.dy, hide: m.hide });
   const battle = vm.mode === 'battle';
   const r = drawDungeon(F, t, {
-    battle, live: { cam: vm.cam, walking: vm.walking }, cam: vm.cam, foreOff: battle ? 98 : undefined,
+    battle, live: { cam: vm.cam, walking: vm.walking }, cam: vm.cam, foreOff: battle ? 98 : vm.door ? doorForeOff(vm.cam, vm.door) : undefined,
     behind(F, t, lights) {
+      if (vm.door) floorDoor(vm.door.x, vm.door.open, t, lights);   // the floor's door (#178): the corridor's end, behind everything on the floor
       // the fallen (#154, corpses.js): on the floor, behind the party (they walk over them) and the living; the back
       // lane's dimmer, as the living (in drawCorpse)
       (vm.corpses || []).forEach((c, k) => drawCorpse(F, c, t, lights, 40 + (k % 60)));
@@ -154,6 +233,7 @@ function liveBattleArea(ctx, vm, t) {
       });
       // downed heroes: dark, out of the light
       vm.party.forEach((m, n) => { if (m.down) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.V[i] *= 0.3; F.G[i] *= 0.7; } });
+      vm.party.forEach((m, n) => { if (m.fade > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.V[i] *= 1 - m.fade; F.G[i] *= 1 - 0.6 * m.fade; } });   // stepping into the door's dark (#178)
       if (battle) lights.push({ beam: true, x: 232, y: 0, x1: 206, y1: 204, w: 66, i: 0.5, air: 0.04, c: COLD, r: 1 });
       if (vm.goblin) {   // the loot goblin (#176): drawn in code like the roster, outlined as an actor
         const gx = Math.round(vm.goblin.x), gy = CHAR_Y + 4;
@@ -170,7 +250,7 @@ function liveBattleArea(ctx, vm, t) {
   });
   bind(F); CLIP = null;
   // over the scene: HP bars, marks, casts, numbers
-  vm.party.forEach((m) => hpBar(m.x, 120, m.down ? 0 : m.hp));
+  vm.party.forEach((m) => { if (!m.fade) hpBar(m.x, 120, m.down ? 0 : m.hp); });   // gone through the door: no bar (#178)
   vm.enemies.forEach((e) => {
     if (e.dead) return;
     const by = e.barY;
@@ -196,7 +276,7 @@ function liveBattleArea(ctx, vm, t) {
     liveHit(84 + 188 - 10, 0, 12, 10, 'curioLeave', '', 'Walk past');
   }
   // the party: press on a hero (or his portrait) and drag onto another to swap (grid doc §5d)
-  vm.party.forEach((m, i) => liveHit(m.x - 12, 150, 24, 48, 'hero', i, ''));
+  vm.party.forEach((m, i) => { if (!m.hide) liveHit(m.x - 12, 150, 24, 48, 'hero', i, ''); });
   if (vm.drag) for (const rx of vm.drag.rings) floorRing(rx, t);
   // the skill bar: groups in marching order, keys with the hero; auras on the pilasters, x0.7 when out of position
   const bar = vm.bar;

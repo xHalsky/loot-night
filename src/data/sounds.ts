@@ -29,7 +29,7 @@ export const MIX: Record<string, number> = {
   die_hollow: 0.45, die_guardian: 0.48, die_revenant: 0.45, die_penitent: 0.42, die_confessor: 0.42, die_cherub: 0.3,
   die_ironwing: 0.4, die_vigil: 0.4, die_gravedigger: 0.5, die_gaoler: 0.8, die_bellringer: 0.8, die_inquisitor: 0.8,
   die_abbot: 0.7,
-  rpg_spotted: 0.45, rpg_portal: 0.45, rpg_victory: 0.6, rpg_floor: 0.45, rpg_page: 0.35,
+  rpg_spotted: 0.45, rpg_portal: 0.45, rpg_victory: 0.6, rpg_floor: 0.45, rpg_door: 0.5, rpg_page: 0.35,
   rpg_floordrop: 0.3, rpg_glint: 0.3, rpg_pickup: 0.3, rpg_loot: 0.5, rpg_identify: 0.4,
   rpg_gold: 0.45, rpg_sell: 0.45, rpg_souls: 0.4, rpg_list: 0.4, rpg_build: 0.5, rpg_tree: 0.45, rpg_respec: 0.4,
   rpg_equip: 0.45, rpg_unequip: 0.4, rpg_drop: 0.4, rpg_lock: 0.45,

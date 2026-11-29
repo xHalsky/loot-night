@@ -161,7 +161,7 @@ export interface Q4Night {
  *  framing, her look cycle (busy, her tell, she sees you), the red bar 0..1, the creak's last notch, how long it's on. */
 export interface LeanState { u: number; u0: number; slit: number; focus: boolean; look: 'busy' | 'tell' | 'sees'; lookT: number; bar: number; notchAt: number; t: number; safe: number }
 export interface PreState { id: string; stage: 'doing'; t: number; max: number; away: boolean; withHer: boolean; mult: number; outcome: string }
-export type DungeonPhase = 'walk' | 'battle' | 'loot' | 'mapChoice' | 'curio';
+export type DungeonPhase = 'walk' | 'battle' | 'loot' | 'mapChoice' | 'curio' | 'exit';   // exit: the scroll stopped, the party marches out through the floor's door (#178)
 /** A curio the party stopped at (systems/curios.ts). stage: ask = waiting for your choice; pick, sneak = in progress. */
 export interface CurioState { id: string; stage: 'ask' | 'pick' | 'sneak'; t: number; max: number }
 /** The curio standing in the corridor (#99): coming up (the party stops at it), or passed and going by behind them. x: grid px. */
@@ -241,6 +241,7 @@ export interface Night {
   curioFight: false | 'abbot' | 'woken' | 'alarm';   // a fight a curio brought: the Abbot (woken by your alt-tab: his tithe lost), the chest's alarm (#169)
   curioAt?: CurioAt | null;      // the curio in the corridor, before and after the stop (#99)
   pack?: PackAhead | null;       // the next pack, standing in the corridor ahead until the party walks up to it (#118)
+  door?: { x: number; x0: number } | null;   // the floor's door (#178): its centre (grid px), coming up the corridor after the last fight from x0
   sulk: number; bankNotice: number; bankItem: string;
   goodBoy: number; excused: boolean; goodDog: number; forgiven: boolean; witchingSaid: boolean; walkby: boolean;   // forgiven: tonight's Forgiveness is used   // goodDog: Good Boy (petted on his favourite spot), goblins x2   // goodBoy: seconds the petted dog still counts; excused: tonight's excuse is used
   smoke: number; heist: number;   // seconds left of the rogue's Smoke Bomb and Heist (#52, 1.7)

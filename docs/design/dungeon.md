@@ -336,6 +336,20 @@ area with a framed portrait per hero (vertical HP gauge, the one HP readout outs
 cards carry it; click to select in the side panel), then that hero's skills with glyph, hotkey (10 px), cooldown
 sweep and level lock. The auto attack has no button.
 
+**The floor's door** (#178; `systems/dungeon.ts`, `DOOR_*`, `EXIT_*`; drawn by `floorDoor` in `render/page/live.js`). A
+floor ends when its battles are done. After the last fight (and once any curio is behind) the walk goes on
+`DOOR_PLANT_SEC` (0.4 s), then the corridor's end comes up from off the right edge (`DOOR_ENTER_X`, or further if loot
+still lies ahead, so it is all picked up first) at `DOOR_PACE`: a wall of ashlar blocks closing the corridor on the
+curio row, its thickness showing at its left edge, a pointed arch in it with iron-bound oak double doors on a stone
+sill, the broken halo gilt on the keystone, a candle on an iron bracket each side (warm lights). When the arch reaches
+`DOOR_X` the scroll stops. The doors swing in over `DOOR_OPEN_SEC` onto a dark stair going down, a cold breath of light
+from below, with their sound (the bolt, the hinges groaning, the leaves landing against the walls); the party marches
+to the door on the stopped floor at `EXIT_PACE`, in marching order, the front hero picking up anything he walks over,
+and each hero steps up onto the sill and into the dark (`EXIT_FADE_SEC`, his HP bar gone with him). When the last is
+through, the floor is cleared (the bounty, the sound) and the route choice opens. About 1.5 s more per floor than the
+old walk out (`WALK_SEC`); the foreground's twisted pillar is eased aside while the door comes up, so it never stands
+in front of it. A shrine floor still ends at once (no walk); a vault floor's walk ends at its door.
+
 **Choosing the way down: the route choice** (#52, 1.5; grid doc §5b; `src/data/routes.ts`). When a floor ends,
 the battle area shows the floor map on vellum: the run so far down the left (the last four floors as gilded roundels,
 boss floors crimson, the last one "you are here" in a red-ink ring), and a fork from there to each candidate room,
@@ -487,6 +501,17 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
 ([city.md](city.md)).
 
 ## Decisions
+
+- **A floor ends at its door** (0.117.0, #178; Paweł, 2026-11-29: the level scrolling stops, the party marches to the
+  right end of the screen and through a visible door). The walk out used to just scroll on until the route map took
+  over the battle area: nothing said the floor was over. Now the corridor ends in a wall with a door; the scroll stops
+  and the party walks off the screen's right side through it, a beat that says "done, down we go". It is the game's
+  logic (an `exit` phase the sims run), not only a picture: the route choice opens only once the last hero is through.
+  Seeded bot nights (48, the good bot): depth 5.9 to 5.8, gold 225 to 231, stars 3.00, within the nights' spread (about
+  1.5 s more per floor). Rejected: a door in the far back wall (the floor meets it at y 150, far behind the party's walk
+  line at 196: they would have to walk into the picture; it would be tiny); a full side face down to the back wall
+  (it reached x 292 when the door was placed: it would pop in); a walk-out cut short to pay for the march (the loot
+  must still be walked over).
 
 - **The loot goblin is a crypt goblin bent double under a sack too heavy for him, with a real voice** (0.116.0,
   #177; Paweł, 2026-11-29, on 0.115.0: visibly hunched under a bag way too heavy for him, because greed; lore-friendly;

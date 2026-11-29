@@ -212,8 +212,10 @@ function markRun(e: BagEntry) { if (!N().run) return; e.run = true; if (e.kind =
 export function looterIndex(): number { return Math.max(0, S.g.heroes.findIndex(h => !h.downed)); }
 /** Walking moves floor loot toward the party with the floor; whoever walks in front picks up what reaches his feet
  *  (#95: nobody runs ahead for it). */
-export function moveFloorLoot(dx: number, dt: number) {
-  const n = N(), home = POS_X[looterIndex()];
+/** The corridor moved dx grid px: the loot with it; the front hero picks up what is within reach of his feet. march: how
+ *  far the party has walked on a stopped floor (the walk out through the door, #178). */
+export function moveFloorLoot(dx: number, dt: number, march = 0) {
+  const n = N(), home = POS_X[looterIndex()] + march;
   for (const l of n.floorLoot) { l.x -= dx; l.t += dt; }   // grid px (core/arena.ts)
   const got = n.floorLoot.filter(l => l.x <= home + LOOTER_REACH);
   if (!got.length) return;

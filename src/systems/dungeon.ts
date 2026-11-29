@@ -34,7 +34,7 @@ function startFloor(map: MapKind | 'plain', card?: PathCard) {
   n.feature = card?.feat ?? null; n.cond = card?.cond ?? null;
   if (n.feature && FEATURES[n.feature].map) map = FEATURES[n.feature].map!;   // Elite Pack, Goblin Den
   if (n.cond && CONDITIONS[n.cond].map) map = CONDITIONS[n.cond].map!;          // Cursed
-  n.floorMap = map; n.battleIdx = 0; n.enemies = []; n.pack = null; n.phaseT = 0; clearCorpses();
+  n.floorMap = map; n.battleIdx = 0; n.enemies = []; n.pack = null; n.door = null; n.phaseT = 0; clearCorpses();
   n.curio = null; n.curioAt = null; n.curioFight = false; n.curioPlan = []; curioFloorEnd();
   n.deepest = Math.max(n.deepest, n.floor);
   S.g.mapPath[n.floor] = map === 'plain' ? (n.floor % T.CHECKPOINT_EVERY === 0 ? 'boss' : 'plain') : map;   // the dungeon map (#48)
@@ -64,7 +64,7 @@ function floorEnd() {
   const souls = T.SOULS_PER_FLOOR_BASE + n.floor;              // #52, 1.4
   gainGold(pay); gainSouls(souls);
   toast(`Floor ${n.floor} cleared: +${pay} gold, +${souls} Souls.`, '#f2b84b'); sfx.aoj('floor');
-  n.phase = 'mapChoice'; n.phaseT = 0; n.enemies = []; n.pack = null;
+  n.phase = 'mapChoice'; n.phaseT = 0; n.enemies = []; n.pack = null; n.door = null;
   makePaths();
 }
 
@@ -127,19 +127,22 @@ export function updateDungeon(realDt: number) {
   const pact = blessCount('altar');
   if (pact && n.phase !== 'battle') S.g.heroes.forEach(h => { if (!h.downed) h.hp = Math.max(1, h.hp - maxHp(h) * T.BLESS_ALTAR_DRAIN * pact * realDt); });
   auraRegen(realDt, maxHp);   // the priest's blessing on his neighbours (#52, 1.6)
-  if (n.phase === 'walk' || n.phase === 'curio') tickCooldowns(realDt);   // between fights the cooldowns run too: party skills work there (#122)
+  if (n.phase === 'walk' || n.phase === 'curio' || n.phase === 'exit') tickCooldowns(realDt);   // between fights the cooldowns run too: party skills work there (#122)
   if (n.phase === 'curio') { updateCurio(realDt); return; }   // the party stands at a curio: your time, not the battle's
   n.phaseT += dt;
   if (n.phase === 'walk') {   // the walk picks up the loot (#52, 1.3: no loot pause); it lasts at least WALK_SEC
-    if (!n.curioAt && !n.pack && n.curioPlan.includes(n.battleIdx)) approachCurio();   // a curio comes into view (#99)
-    const c = n.curioAt, sp = n.floorLoot.length || c?.passed ? T.WALK_HURRY_PACE : n.pack ? T.PACK_PACE : c ? T.CURIO_PACE : T.WALK_PACE;   // hurry over to the loot, and on past a curio
+    if (!n.curioAt && !n.pack && !n.door && n.curioPlan.includes(n.battleIdx)) approachCurio();   // a curio comes into view (#99)
+    const c = n.curioAt, sp = n.floorLoot.length || c?.passed ? T.WALK_HURRY_PACE : n.pack ? T.PACK_PACE : n.door ? T.DOOR_PACE : c ? T.CURIO_PACE : T.WALK_PACE;   // hurry over to the loot, on past a curio, up to the door
     n.walkScroll += dt * sp;
     moveFloorLoot(dt * sp * 0.7, dt); walkCorpses(dt * sp * 0.7);   // the camera's pace on the grid (render/rpgView.ts): the front hero walks over it (#95)
     walkCurio(dt * sp * 0.7);
     if (n.phase !== 'walk') return;   // the party stopped at the curio
     if (n.pack) { walkPack(dt * sp * 0.7, dt); return; }   // the next pack comes up; the fight starts when it is in position (#118)
-    if (n.battleIdx >= T.BATTLES_PER_FLOOR) {   // after the floor's last fight: the walk out, until he has walked over all the loot and the curio is behind
-      if (n.phaseT >= T.WALK_SEC && !n.floorLoot.length && !n.curioAt) floorEnd();
+    if (n.battleIdx >= T.BATTLES_PER_FLOOR) {   // after the floor's last fight: the walk out to the floor's door (#178)
+      if (n.door) {   // it comes up; at its spot the scroll stops and the party marches out through it
+        n.door.x -= dt * sp * 0.7;
+        if (n.door.x <= T.DOOR_X) { n.door.x = T.DOOR_X; n.phase = 'exit'; n.phaseT = 0; sfx.aoj('door'); }
+      } else if (n.phaseT >= T.DOOR_PLANT_SEC && doorFits()) plantDoor();
       return;
     }
     if (n.phaseT >= T.PACK_PLANT_SEC && packFits()) plantPack();
@@ -168,7 +171,31 @@ export function updateDungeon(realDt: number) {
       n.battleIdx++;
       n.phase = 'walk'; n.phaseT = 0;
     } else if (r === 'wipe') wipe();
+  } else if (n.phase === 'exit') {   // the floor stands still: the party marches to the door, and through it (#178)
+    moveFloorLoot(0, dt, T.EXIT_PACE * n.phaseT);   // the front hero picks up what he marches over
+    if (n.phaseT >= exitSec()) floorEnd();
   }
+}
+
+/** The floor's door (#178): placed just off the right edge, or further if loot still lies ahead (he picks it all up
+ *  on the way, as before a pack). */
+function plantDoor() {
+  const n = N();
+  const loot = n.floorLoot.reduce((m, l) => Math.max(m, l.x), -1e9) - (POS_X[looterIndex()] + LOOTER_REACH) + 4;
+  const x = Math.max(T.DOOR_ENTER_X, T.DOOR_X + loot);
+  n.door = { x, x0: x };
+}
+/** A curio still in view when the door would stop: wait (it moves with the corridor; after that the floor stands still). */
+function doorFits(): boolean {
+  const c = N().curioAt;
+  return !c || (c.passed && c.x < T.CURIO_GONE_X + (T.DOOR_ENTER_X - T.DOOR_X));
+}
+/** The march out takes this long: the last hero reaches the door and steps through. */
+export const exitSec = () => (T.DOOR_X - POS_X[POS_X.length - 1]) / T.EXIT_PACE + T.EXIT_FADE_SEC + 0.1;
+/** Hero at position p in the march out: where he is (grid x) and how far through the door (0 to 1, gone at 1). */
+export function exitPose(p: number): { x: number; k: number } {
+  const s = T.EXIT_PACE * N().phaseT, d = T.DOOR_X - POS_X[p];
+  return s < d ? { x: POS_X[p] + s, k: 0 } : { x: T.DOOR_X, k: Math.min(1, (s - d) / (T.EXIT_PACE * T.EXIT_FADE_SEC)) };
 }
 
 /** The next pack is placed in the corridor (#118): just off the right edge, or further if loot still lies ahead (he
@@ -206,7 +233,7 @@ function wipe() {
   if (n.dog.stage === 'away' && !n.unplugged) triggerDog();
   toast(`[You] You slam the desk. Noise +${T.ECHO_SLAM_NOISE}.`, '#ff8a80');
   const trash = !n.enemies.some(e => e.boss);
-  n.floorLoot = []; n.dropQueue = []; n.lootFly = []; n.enemies = []; n.reserve = []; n.pack = null; n.goblin = null; n.curio = null; n.curioAt = null; clearCorpses();
+  n.floorLoot = []; n.dropQueue = []; n.lootFly = []; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.goblin = null; n.curio = null; n.curioAt = null; clearCorpses();
   loseRun();
   boysSay(trash ? 'wipeTrash' : 'wipe');   // the boys' chat (#109)
   S.g.heroes.forEach(h => { h.downed = false; h.hp = maxHp(h); h.atb = 0; h.queued = null; });
@@ -241,7 +268,7 @@ export function returnToTown() {
   n.clock += T.COST_TRAVEL_MIN;
   sweepFloorLoot();
   bankRun();
-  clearCorpses(); n.location = 'town'; n.enemies = []; n.reserve = []; n.pack = null; n.goblin = null; n.curio = null; n.curioAt = null; n.phase = 'walk';
+  clearCorpses(); n.location = 'town'; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.goblin = null; n.curio = null; n.curioAt = null; n.phase = 'walk';
   toast('Back in town.', '#8fb3ff'); sfx.portal();
 }
 

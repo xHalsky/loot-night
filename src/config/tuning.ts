@@ -144,7 +144,15 @@ export const T = {
   // --- Dungeon ---
   BATTLES_PER_FLOOR: 3,
   CHECKPOINT_EVERY: 5,
-  WALK_SEC: 4,                    // the walk out after a floor's last fight lasts at least this; before a fight the pack sets it (PACK_*, #118)
+  WALK_SEC: 4,                    // after a curio's fight the walk goes on as if half of this had passed (the pack plants at PACK_PLANT_SEC)
+  // the floor's door (#178; systems/dungeon.ts): after the last fight (and any curio behind) the walk goes on DOOR_PLANT_SEC,
+  // then the door is placed in the corridor just off the right edge (or beyond the loot still lying ahead: he picks it all
+  // up on the way) and comes up at DOOR_PACE. At DOOR_X the scroll stops; the doors swing open over DOOR_OPEN_SEC and the
+  // party marches to it at EXIT_PACE on the stopped floor, each hero stepping in through it over EXIT_FADE_SEC. The route
+  // choice opens when the last is through.
+  DOOR_PLANT_SEC: 0.4, DOOR_PACE: 110,
+  DOOR_ENTER_X: 378, DOOR_X: 294,  // grid px (core/arena.ts), the door's centre: placed here (its wall just off the 334 px area), stops here
+  DOOR_OPEN_SEC: 0.7, EXIT_PACE: 84, EXIT_FADE_SEC: 0.4,
   SWING_SEC: 0.42,                // a melee hit's weapon swing (the Knight, the Rogue; #97): wind-up, the cut, back to the guard
   // the boys' chat between the calls (#109; systems/boys.ts): text pacing only, no effect on play
   BOYS_GAP_SEC: 40,               // at least this long (night seconds) between two posts

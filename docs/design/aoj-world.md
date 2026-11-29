@@ -92,6 +92,8 @@ The checkpoints (every 5 floors) end each depth. The boss table cycles as now.
     side, a carved plinth with its name worn away, the halo cut into it and wax run down its front;
   - **the banner carries the broken halo** (in umber) instead of the sun;
   - **colossal riveted ribs rise through the far hall,** seen through the arches.
+  - **every floor ends at its door** (#178): the corridor closes in a wall of ashlar, a pointed arch in it with
+    iron-bound oak doors, the broken halo gilt on the keystone, a candle each side; it opens on a stair going down.
 - **The Ossuary (6–10):** walls of stacked skulls in rows between bands of long bones; pillars of stacked skulls under
   femur capitals; arches of femurs, radiating. In one bay **a jewelled catacomb saint** sits on his throne in gilt armour
   (umber highs) with gems (arcane and moss), a crown, candles at his feet. In another **a chandelier of bones** hangs from

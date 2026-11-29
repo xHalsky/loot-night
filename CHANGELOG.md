@@ -3,6 +3,25 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.117.0 (2026-11-29)
+
+Paweł: the floor ends when all battles are done; the level scrolling should stop and the party march to the right
+end of the screen and through a visible door (#178).
+
+- **The floor's door:** after the last fight (and any curio behind) the corridor's end comes up from the right: a
+  wall of ashlar closing the corridor, a pointed arch with iron-bound oak double doors on a stone sill, the broken halo
+  gilt on the keystone, a candle each side. It is placed beyond any loot still lying ahead, so the walk picks it all up.
+  At its spot the scroll stops, the doors swing in onto a stair going down (a cold light from below), and the party
+  marches to it on the stopped floor and steps through, one by one, into the dark. The route choice opens when the last
+  is through. New `exit` phase (`systems/dungeon.ts`), `DOOR_*` and `EXIT_*` in `tuning.ts`; party skills and
+  cooldowns work during it as on the walk.
+- The foreground's twisted pillar is eased aside while the door comes up, so it never hides it.
+- A new sound for it (`rpg_door`): the bolt, the hinges groaning, the leaves dragging and landing against the walls, a
+  cold breath up the stair.
+- **Balance:** about 1.5 s more per floor. 48 seeded bot nights (good): depth 5.9 -> 5.8, gold 225 -> 231, stars
+  3.00 -> 3.00, the night's end 1:04 -> 1:02: within the nights' spread. Sim baselines updated.
+- `test/boss.py` fails on a missing skill button before this change too (not touched here).
+
 ## 0.116.0 (2026-11-29)
 
 Paweł on 0.115.0: the goblin should be visibly hunched, carrying a bag way too heavy for him (greed); lore-friendly;
