@@ -5,7 +5,7 @@
 // palette: a chiselled bevel lit from the upper left, a metal gradient on the face, outlines and a drop shadow.
 // Everything here writes palette indices to the UI layer (putI), so it is exact; glows go into the lit scene.
 // ===========================================================================
-const LG_FONTS = { czd: 'cinzel-decorative-latin-900-normal', cz: 'cinzel-latin-900-normal', sync: 'syncopate-latin-700-normal', rock: 'new-rocker-latin-400-normal', unci: 'uncial-antiqua-latin-400-normal' };
+const LG_FONTS = { czd: 'cinzel-decorative-latin-900-normal', cz: 'cinzel-latin-900-normal', sync: 'syncopate-latin-700-normal', rock: 'new-rocker-latin-400-normal', gren: 'grenze-latin-700-normal' };
 let LGC = null, LGX = null; const LGCACHE = new Map();
 function lgCtx() { if (!LGC) { LGC = document.createElement('canvas'); LGC.width = 1024; LGC.height = 360; LGX = LGC.getContext('2d', { willReadFrequently: true }); } return LGX; }
 const eIO = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
@@ -420,9 +420,10 @@ function halskyLabs(u, len, cx, cy) {
 
 // ---------------------------------------------------------------------------
 // PROCRASTINATION STUDIOS (#133, Paweł: changed completely, after the old cracktros and demos the pirate scene put
-// before the games; the name and "est. eventually" kept). A big chrome PROCRASTINATION in a spiky display face (New
+// before the games; the name and its tagline kept). A big chrome PROCRASTINATION in a spiky display face (New
 // Rocker) with a deep extrusion, sparkles and a rippling mirror reflection; STUDIOS tagged at its right like an artist's
-// signature; "est. eventually" in uncial lettering, a copper gradient through it, in a dark band between two rules; a
+// signature; "Established: Eventually..." in Grenze Bold (#171: readable, its spiky serifs kin to the logo's; it was
+// "est. eventually" in uncial), a copper gradient through it, in a dark band between two rules; a
 // sine scroller over two copper bars at the bottom; a parallax starfield. In: it fades in over Halsky Labs with the
 // stars; the logo drops in from above and bounces, wobbling, and lands in a burst of sparkles; its reflection; the band
 // opens; the copper bars swing in and the scroller starts. Then it holds until the title fades in over it.
@@ -455,7 +456,7 @@ function procrastinationStudios(u, len, cx, cy) {
   // STUDIOS tagged at its right under the reflection, like the artist's signature on a logo
   const so = clamp((u - PS_T.studios) / 0.3);
   if (so > 0) { const tw = measure('STUDIOS', 'silkb', 3), sy0 = base + 31; textRows('STUDIOS', lx + LM.tw - tw - 2, sy0, 'silkb', (dy2, X) => (lgBay(X, sy0 + dy2) < so ? [P.moon, P.s6, P.s6, P.s5, P.s5, P.s4][Math.min(5, dy2)] : P.void), { ls: 3, shadow: P.void }); }
-  // the tagline band: two rules opening from the middle, a dark band, "est. eventually" with a copper gradient
+  // the tagline band: two rules opening from the middle, a dark band, "Established: Eventually..." with a copper gradient
   const ba = eIO(clamp((u - PS_T.band) / 0.45)), bandY = 136, half = Math.round(150 * ba);
   if (half > 0) {
     for (let x = cx - half; x <= cx + half; x++) {
@@ -463,7 +464,7 @@ function procrastinationStudios(u, len, cx, cy) {
       for (let y = bandY - bh; y <= bandY + bh; y++) if (lgBay(x, y) < 0.75) putI(x, y, P.d1);
       putI(x, bandY - 12, (x & 1) ? P.d4 : P.d3); putI(x, bandY + 12, (x & 1) ? P.d4 : P.d3);
     }
-    const TM = typeMask('est. eventually', '18px unci'), tx = Math.round(cx - TM.tw / 2) - TM.pad, ty = bandY + 5 + TM.oy;
+    const TM = typeMask('Established: Eventually...', '15px gren'), tx = Math.round(cx - TM.tw / 2) - TM.pad, ty = bandY + 5 + TM.oy;
     const tv = clamp((u - PS_T.band - 0.2) / 0.4);
     shadeMask(TM, tx, ty, { ramp: [P.d4, P.d5, P.d6, P.pale, P.moon], B: 0, o1: P.void, face: (sx, sy) => 1 - clamp((sy - (bandY + 5 - TM.cap)) / TM.cap) * 0.85, show: (sx, sy) => (lgBay(sx, sy) < tv ? 0 : false) });
   }

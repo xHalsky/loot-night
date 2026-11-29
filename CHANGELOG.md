@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.113.1 (2026-11-29)
+
+Paweł: on the Procrastination logo, "est. eventually" becomes "Established: Eventually...", in a more readable face
+that still fits (#171).
+
+- The tagline in its band reads "Established: Eventually..." in Grenze Bold, 15 px (`gren`, SIL OFL 1.1, the licence
+  beside it): semi-gothic, its spiky serifs kin to the New Rocker logo, clear at the launch's size. Uncial Antiqua is
+  gone from the build (it was only used here). Same band, gradient, timing.
+- Visual only: sims unchanged.
+
 ## 0.113.0 (2026-11-28)
 
 Paweł: actions that take time should carry danger, alt-tab mid-bar loses the reward and brings another risk (#169);
