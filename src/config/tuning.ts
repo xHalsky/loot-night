@@ -470,7 +470,16 @@ export const T = {
   MUSIC_FADE_SEC: 1.6,            // the RPG's music (#159): one track crossfades into the next this fast
   // Age of Judgment as one machine playing (#161): its music and its effects through one output (the console's top end,
   // a gentle glue compressor); the effects trimmed under the music
-  AOJ_SFX_GAIN: 0.45,             // about -7 dB: the effects sit under the music, not over it (a fight adds 2 to 3 dB to it)
+  AOJ_SFX_GAIN: 0.7,              // about -3 dB (#192: was 0.45, the blows 15 dB under the music, no hit feel); the mix per cue in data/sounds.ts
+  MUSIC_FIGHT_LEVEL: 0.75,        // in a fight the music steps back 2.5 dB so the blows read (#192)
+  MUSIC_DUCK: { skill: 0.6, crit: 0.75, ult: 0.4 } as Record<string, number>,   // the music dips under a skill, a crit, an ultimate (#192)...
+  MUSIC_DUCK_SEC: 0.35,           // ...and comes back over this
+  // the hit feel (#192), drawn only (render/liveRpg.ts): how long each moment shows, the screen's shake (grid px) and the
+  // hit-stop (the picture holds still for an instant) by kind
+  JUICE_SEC: { hit: 0.32, crit: 0.45, hurt: 0.32, cast: 0.75, ult: 1.1 } as Record<string, number>,
+  SHAKE_PX: { hit: 0, crit: 1.5, hurt: 0.7, cast: 2, ult: 4 } as Record<string, number>,
+  SHAKE_SEC: 0.22,
+  HITSTOP_SEC: { hit: 0, crit: 0.06, hurt: 0, cast: 0.05, ult: 0.11 } as Record<string, number>,
   AOJ_MUTE_SEC: 0.25,             // Excel in front: Age of Judgment's sound shuts over this (#164)
   DESK_MUSIC_FADE_IN_SEC: 0.8,    // Excel's music comes up as Excel is in front (#164)...
   DESK_MUSIC_FADE_OUT_SEC: 0.3,   // ...and goes as you switch back

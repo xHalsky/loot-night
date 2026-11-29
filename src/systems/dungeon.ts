@@ -108,7 +108,7 @@ export function choosePath(k: number) {
   let kind: MapKind | 'plain' = 'plain';
   if (card.map) { const e = removeEntry(card.map); if (e && e.kind === 'map') kind = e.map; }
   n.mapAway = 0;
-  sfx.aoj('descend');   // down the stair behind the door, through the next floor's (#179, #180)
+  sfx.uiStamp(); sfx.aoj('descend');   // the seal on the card (#192), then down the stair behind the door, through the next floor's (#179, #180)
   if (kind !== 'plain') toast(`Next floor: ${MAP_INFO[kind].name}`, MAP_INFO[kind].color);
   n.descend = { k, kind }; n.phase = 'descend'; n.phaseT = 0;   // the map fades to black while they go down the stair (#181)
 }
@@ -300,7 +300,9 @@ export function travelToDungeon(floor = S.g.startFloor) {
 export function pickStartFloor(step: number) {
   const list = [...S.g.checkpoints].sort((a, b) => a - b);
   const i = Math.max(0, list.indexOf(S.g.startFloor));
+  const was = S.g.startFloor;
   S.g.startFloor = list[Math.max(0, Math.min(list.length - 1, i + step))] ?? 1;
+  if (S.g.startFloor !== was) sfx.uiTick(); else sfx.refuse();   // #192: a step on the dial, or the end of it
 }
 
 export { entryName };

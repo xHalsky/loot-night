@@ -34,9 +34,12 @@ _KC = {}
 
 
 # ---------------------------------------------------------------- the console
-def psx(x, rate=22050, drive=0.0, wet=0.14, decay=1.2, pre=0.0):
-    """A cue through the console: drive, the sample at its own rate through ADPCM, back up plainly, the reverb."""
+def psx(x, rate=22050, drive=0.0, wet=0.14, decay=1.2, pre=0.0, lowcut=0):
+    """A cue through the console: drive, the sample at its own rate through ADPCM, back up plainly, the reverb.
+    lowcut (#192): the deep sub thinned first, so the loudness goes to the thump and the crunch a laptop plays."""
     x = np.asarray(x, dtype=np.float64)
+    if lowcut:
+        x = D.hp(x, lowcut, 2)
     x = x / (np.max(np.abs(x)) + 1e-9) * 0.92
     if drive > 0:
         x = np.tanh(drive * x) / np.tanh(drive) * 0.92
@@ -338,18 +341,31 @@ def body(d, tau, lo=120, hi=600):
     return nz / (np.max(np.abs(nz)) + 1e-9) * env_ar(d, 0.002, tau)
 
 
-def blow(m, at, weight=1.0, f0=200, f1=None, tau=None, punch=0, crunch_lo=500, crunch_hi=3200, crunch_tau=None, edge=0.5, crunch_g=1.0):
+def crack(d=0.03, lo=1800, hi=7500, n=3, tau=0.007):
+    """Where it lands (#192): a few hard ticks inside 6 ms over a bright burst, bone and iron giving. The hit's
+    instant: without it a blow is a thud heard from the next room."""
+    x = np.zeros(secs(d))
+    for i in range(n):
+        place(x, D.click(0.006, lo * 0.7, hi, 0.0009), i * 0.0021, 1.0 - 0.22 * i)
+    nz = D.bp(D.white(d), lo, hi) * D.env_exp(d, tau, 0.0002)
+    y = x / (np.max(np.abs(x)) + 1e-9) + 0.8 * nz / (np.max(np.abs(nz)) + 1e-9)
+    return np.tanh(1.6 * y)
+
+
+def blow(m, at, weight=1.0, f0=200, f1=None, tau=None, punch=0, crunch_lo=500, crunch_hi=3200, crunch_tau=None, edge=0.5, crunch_g=1.0, crack_g=1.0):
     """The core of a blow at `at`, heavier with `weight` (0.5 a dagger, 1 a sword, 1.5 a shield or a crit): the punch
     (a Kenney body hit), its low thump, the body's thud, the crunch (where a blow is heard), its edge. Balanced by
-    band like a struck body: about a third sub, a third body, a quarter crunch, a little edge (#157)."""
+    band like a struck body: about a third sub, a third body, a quarter crunch, a little edge (#157). #192: the crack
+    on top where it lands, and the crunch reaching up to 5 kHz (it stopped at 3, a dull thud)."""
     f1 = f1 or 85 - 18 * weight
     tau = tau or 0.045 + 0.035 * weight
     ctau = crunch_tau or 0.035 + 0.02 * weight
-    m.add(K(f'impact_punch_heavy_00{punch % 3}', -1 - 1.5 * weight), at, 0.6)
-    m.add(kick(f0, f1, 0.15 + 0.2 * weight, tau), at, 0.35)
-    m.add(body(0.12 + 0.1 * weight, 0.03 + 0.03 * weight), at, 1.0)
-    m.add(crunch(0.1 + 0.08 * weight, ctau, crunch_lo, crunch_hi, grain=0.55), at, 2.5 * crunch_g)
-    m.add(slap(), at, edge)
+    m.add(K(f'impact_punch_heavy_00{punch % 3}', -1 - 1.5 * weight), at, 0.55)
+    m.add(kick(f0, f1, 0.15 + 0.2 * weight, tau, sat=2.0), at, 0.22)
+    m.add(body(0.12 + 0.1 * weight, 0.03 + 0.03 * weight), at, 0.8)
+    m.add(crunch(0.1 + 0.08 * weight, ctau, max(crunch_lo, 700), max(crunch_hi, 5500), grain=0.7), at, 3.6 * crunch_g)
+    m.add(crack(0.025 + 0.01 * weight, 1600 + 300 * (1.5 - min(weight, 1.5)), 7500), at, 1.5 * crack_g)
+    m.add(slap(), at, edge * 1.4)
 
 
 # ---------------------------------------------------------------- the loot goblin's (#177): his voice and his hoard
@@ -626,7 +642,7 @@ def register(cue, write, kenney):
             m.add(cut(0.09, 6000 - 400 * k, 2000), hit, 0.45)
             m.add(squelch(0.1, 0.035), hit + 0.004, 0.35)
             m.add(thunk(230 + 25 * k, 0.1, 0.025), hit, 0.25)
-            out(f'rpg_slash_{k}', m, drive=3.4, wet=0.06, decay=0.7)
+            out(f'rpg_slash_{k}', m, 'gamehq', lowcut=95, drive=4.0, wet=0.03, decay=0.5)
 
     @cue('rpg_stab')
     def _stab():
@@ -639,7 +655,7 @@ def register(cue, write, kenney):
             blow(m, hit, 0.6, 210 - 10 * k, 75, 0.045, punch=k + 1, crunch_lo=600, crunch_hi=4000, crunch_tau=0.025, crunch_g=1.6)
             m.add(cut(0.06, 7000, 3000, 0.02), hit, 0.35)
             m.add(squelch(0.09, 0.03), hit + 0.006, 0.5)
-            out(f'rpg_stab_{k}', m, drive=3.0, wet=0.05, decay=0.6)
+            out(f'rpg_stab_{k}', m, 'gamehq', lowcut=95, drive=3.8, wet=0.03, decay=0.5)
 
     @cue('rpg_bolt')
     def _bolt():
@@ -653,8 +669,9 @@ def register(cue, write, kenney):
             m.add(grit(0.12, 0.04, 1200, 7000, dens=4000), 0.0, 0.45)
             m.add(kick(160, 55, 0.35, 0.07), 0.02, 0.4)
             m.add(boom(0.35, 1500, 0.07), 0.02, 0.5)
-            m.add(crunch(0.16, 0.04, 400, 3500, grain=0.7), 0.02, 2.4)
-            out(f'rpg_bolt_{k}', m, drive=3.6, wet=0.07, decay=0.8)
+            m.add(crunch(0.16, 0.04, 500, 5000, grain=0.7), 0.02, 2.4)
+            m.add(crack(0.03, 2000, 8000, 4), 0.02, 1.6)   # #192: where it lands
+            out(f'rpg_bolt_{k}', m, 'gamehq', lowcut=95, drive=4.0, wet=0.04, decay=0.6)
 
     @cue('rpg_smite')
     def _smite():
@@ -668,7 +685,7 @@ def register(cue, write, kenney):
             m.add(K(f'impact_wood_heavy_00{k}', -6), hit, 0.45)
             t = tt(0.4)
             m.add(D.bp(D.white(0.4), 3500, 8000) * np.clip(t / 0.03, 0, 1) * np.exp(-t / 0.12), hit + 0.01, 0.12)   # the light
-            out(f'rpg_smite_{k}', m, drive=3.4, wet=0.08, decay=0.8)
+            out(f'rpg_smite_{k}', m, 'gamehq', lowcut=95, drive=4.0, wet=0.04, decay=0.6)
 
     @cue('rpg_bash')
     def _bash():
@@ -682,7 +699,10 @@ def register(cue, write, kenney):
         m.add(thunk(170, 0.2, 0.05), hit, 0.35)
         m.add(boom(0.5, 600, 0.14), hit, 0.6)
         m.add(rubble(0.6, 6, 0.06, 200, 800), hit + 0.03, 0.4)
-        out('rpg_bash', m, drive=4.0, wet=0.08, decay=0.9)
+        m.add(crack(0.05, 1400, 7000, 4, 0.012), hit, 1.6)   # #192: the frame inside giving way
+        m.add(crunch(0.25, 0.08, 700, 5500, grain=0.8), hit + 0.01, 2.2)
+        m.add(kick(110, 45, 0.4, 0.12, sat=2.4), hit, 0.25)  # and the floor taking it
+        out('rpg_bash', m, 'gamehq', lowcut=95, drive=4.4, wet=0.06, decay=0.8)
 
     @cue('rpg_backstab')
     def _backstab():
@@ -695,7 +715,9 @@ def register(cue, write, kenney):
         blow(m, hit, 1.3, 170, 50, 0.1, punch=2, crunch_lo=350, crunch_hi=3200, crunch_tau=0.055, crunch_g=1.4)
         m.add(squelch(0.16, 0.05), hit + 0.005, 0.6)
         m.add(crunch(0.2, 0.07, 250, 1800, grain=0.8), hit + 0.06, 0.5)   # the twist
-        out('rpg_backstab', m, drive=3.8, wet=0.06, decay=0.8)
+        m.add(crack(0.035, 2200, 8000, 3), hit, 0.8)                      # #192: the point going through
+        m.add(cut(0.12, 7500, 2500, 0.04), hit - 0.01, 0.5)
+        out('rpg_backstab', m, 'gamehq', lowcut=95, drive=4.2, wet=0.05, decay=0.7)
 
     @cue('rpg_fire')
     def _fire():
@@ -708,7 +730,11 @@ def register(cue, write, kenney):
         m.add(boom(0.7, 700, 0.18, attack=0.015), 0.0, 1.0)
         m.add(kick(130, 42, 0.5, 0.13, drop=0.05), 0.0, 0.45)
         m.add(crackle(1.0, 70, 0.35, 700, 6000), 0.03, 0.55)
-        out('rpg_fire', m, rate=16000, drive=3.0, wet=0.12, decay=1.1)
+        m.add(K('impact_punch_heavy_002', -6), 0.0, 0.7)    # #192: the burst lands hard, then roars
+        m.add(crack(0.05, 1200, 6500, 4, 0.014), 0.0, 1.6)
+        m.add(crunch(0.3, 0.09, 800, 5500, grain=0.85), 0.0, 1.8)
+        m.add(crackle(0.8, 160, 0.25, 1500, 7000), 0.02, 0.6)
+        out('rpg_fire', m, 'gamehq', lowcut=95, rate=22050, drive=3.4, wet=0.1, decay=1.0)
 
     @cue('rpg_frost')
     def _frost():
@@ -721,7 +747,11 @@ def register(cue, write, kenney):
         m.add(K('impact_punch_heavy_001', -4), 0.02, 0.6)
         m.add(rattle(0.4, 7, 2600, 5200, 0.07, tau=0.02, ratios=GLASS), 0.03, 0.15)
         m.add(noise_burst(0.7, 3500, 9000, 0.2, 0.02), 0.04, 0.25)
-        out('rpg_frost', m, drive=3.0, wet=0.12, decay=1.1)
+        m.add(crack(0.04, 2500, 9000, 4, 0.01), 0.02, 1.8)   # #192: the ice snapping shut
+        m.add(crunch(0.18, 0.05, 1500, 7000, grain=0.9), 0.02, 1.6)
+        m.add(K('impact_glass_light_001', -3), 0.025, 0.55)
+        m.add(K('impact_glass_light_002', 2), 0.06, 0.3)
+        out('rpg_frost', m, 'gamehq', lowcut=95, drive=3.4, wet=0.09, decay=0.9)
 
     @cue('rpg_crit')
     def _crit():
@@ -735,7 +765,9 @@ def register(cue, write, kenney):
             m.add(body(0.3, 0.08), 0.0, 1.0)
             m.add(crunch(0.25, 0.07, 400, 4000, grain=0.75), 0.0, 3.0)
             m.add(slap(0.02, 1500, 8000), 0.0, 0.7)
-            out(f'rpg_crit_{k}', m, drive=4.2, wet=0.08, decay=0.9)
+            m.add(crack(0.05, 1500, 7500, 4, 0.012), 0.0, 2.0)   # #192: bone giving way
+            m.add(crunch(0.2, 0.06, 900, 6000, grain=0.85), 0.0, 2.0)
+            out(f'rpg_crit_{k}', m, 'gamehq', lowcut=95, drive=4.6, wet=0.05, decay=0.7)
 
     @cue('rpg_combo')
     def _combo():
@@ -747,7 +779,7 @@ def register(cue, write, kenney):
         blow(m, 0.075, 1.5, 120, 30, 0.14, punch=2, crunch_lo=200, crunch_hi=3500, crunch_tau=0.07)
         m.add(crunch(0.3, 0.09, 700, 6000, grain=0.85), 0.08, 0.6)
         m.add(boom(0.6, 500, 0.15), 0.075, 0.6)
-        out('rpg_combo', m, drive=4.0, wet=0.1, decay=1.0)
+        out('rpg_combo', m, 'gamehq', lowcut=95, drive=4.4, wet=0.06, decay=0.8)
 
     @cue('rpg_shieldbreak')
     def _shieldbreak():
@@ -761,7 +793,7 @@ def register(cue, write, kenney):
         m.add(thunk(160, 0.25, 0.06), 0.0, 0.4)
         m.add(rubble(1.0, 10, 0.15, 180, 900), 0.12, 0.6)
         m.add(K('impact_glass_light_000', -8), 0.03, 0.15)
-        out('rpg_shieldbreak', m, drive=3.8, wet=0.1, decay=1.0)
+        out('rpg_shieldbreak', m, 'gamehq', lowcut=95, drive=4.2, wet=0.08, decay=0.9)
 
     @cue('rpg_whiff')
     def _whiff():
@@ -784,7 +816,7 @@ def register(cue, write, kenney):
             m.add(K(f'impact_soft_heavy_00{k}', -3), 0.0, 0.7)
             m.add(mail(0.14, 0.04), 0.004, 0.18)
             m.add(thunk(200 + 30 * k, 0.1, 0.03), 0.0, 0.2)
-            out(f'rpg_hurt_{k}', m, drive=3.4, wet=0.06, decay=0.7)
+            out(f'rpg_hurt_{k}', m, 'gamehq', lowcut=95, drive=4.0, wet=0.03, decay=0.5)
 
     @cue('rpg_bite')
     def _bite():
@@ -796,7 +828,7 @@ def register(cue, write, kenney):
             hit = 0.05
             blow(m, hit, 0.5, 220, 70, 0.04, punch=k + 1, crunch_lo=600, crunch_hi=4500, crunch_tau=0.03)
             m.add(crunch(0.1, 0.03, 900, 5000, grain=0.9), hit + 0.01, 0.6)
-            out(f'rpg_bite_{k}', m, drive=3.2, wet=0.05, decay=0.6)
+            out(f'rpg_bite_{k}', m, 'gamehq', lowcut=95, drive=3.8, wet=0.03, decay=0.5)
 
     @cue('rpg_hex')
     def _hex():
@@ -810,7 +842,7 @@ def register(cue, write, kenney):
         m.add(kick(120, 36, 0.45, 0.12), 0.2, 1.0)
         m.add(K('impact_soft_heavy_000', -3), 0.2, 0.7)
         m.add(crunch(0.15, 0.05, 250, 2500), 0.2, 0.4)
-        out('rpg_hex', m, rate=16000, drive=3.0, wet=0.2, decay=1.4)
+        out('rpg_hex', m, 'gamehq', lowcut=95, rate=16000, drive=3.4, wet=0.14, decay=1.2)
 
     @cue('rpg_darkmend')
     def _darkmend():
@@ -835,7 +867,10 @@ def register(cue, write, kenney):
         for n_, v in (('D3', 0.9), ('A3', 0.7), ('D2', 0.6)):
             play(m, 'brass', n_, 0.3, 0.75, v, adsr=(0.06, 0.3, 0.85, 0.35))
         m.add(timp('D2', 1.5, 0.9, 711), 0.3, 0.7)
-        out('rpg_taunt', m, drive=1.8, wet=0.24, decay=1.8)
+        m.add(crack(0.04, 1500, 7000, 3, 0.01), 0.0, 0.7)    # #192: the two blows on the shield bite
+        m.add(crack(0.04, 1500, 7000, 3, 0.01), 0.17, 0.8)
+        m.add(rasp(0.5, 260, 30, 0.16), 0.3, 0.35)           # and he roars into the horn
+        out('rpg_taunt', m, 'gamehq', lowcut=95, drive=2.2, wet=0.2, decay=1.6)
 
     @cue('rpg_smoke')
     def _smoke():
@@ -848,7 +883,9 @@ def register(cue, write, kenney):
         t = tt(1.4)
         m.add(swept(1.4, [(0, 4200), (1, 900)], np.clip(t / 0.06, 0, 1) * np.exp(-t / 0.5), q=1.6), 0.02, 0.7)
         m.add(D.lp(D.white(1.0), 500) * env_ar(1.0, 0.08, 0.3), 0.02, 0.6)
-        out('rpg_smoke', m, drive=1.4, wet=0.22, decay=1.4)
+        m.add(crack(0.03, 2500, 8500, 3), 0.0, 1.4)          # #192: the vial bursting
+        m.add(kick(160, 70, 0.2, 0.05), 0.0, 0.2)
+        out('rpg_smoke', m, 'gamehq', lowcut=95, drive=1.8, wet=0.18, decay=1.2)
 
     @cue('rpg_mend')
     def _mend():
@@ -859,8 +896,11 @@ def register(cue, write, kenney):
             play(m, 'choir_a', n_, 0.05, 0.9, v, adsr=(0.12, 0.5, 0.8, 0.6))
         for i, n_ in enumerate(('D4', 'F#4', 'A4', 'D5', 'F#5')):
             play(m, 'harp', n_, i * 0.055, 1.2, 0.5)
-        m.add(rattle(1.0, 12, 3500, 7500, 0.35, tau=0.06, ratios=GLASS, decay=1.0), 0.1, 0.12)
-        out('rpg_mend', m, drive=1.0, wet=0.34, decay=2.2)
+        m.add(rattle(1.0, 12, 3500, 7500, 0.35, tau=0.06, ratios=GLASS, decay=1.0), 0.1, 0.35)
+        play(m, 'bell', 'D5', 0.0, 1.2, 0.5)                 # #192: it answers at once: a bright bell on the press
+        t = tt(0.5)
+        m.add(swept(0.5, [(0, 900), (1, 5000)], np.clip(t / 0.02, 0, 1) * np.exp(-t / 0.18), q=0.8), 0.0, 0.35)   # the light rising
+        out('rpg_mend', m, 'gamehq', lowcut=95, drive=1.4, wet=0.28, decay=1.8)
 
     @cue('rpg_heal')
     def _heal():
@@ -888,7 +928,11 @@ def register(cue, write, kenney):
         m.add(hum, 0.0, 0.35)
         m.add(D.lp(D.white(0.5), 600) * env_ar(0.5, 0.05, 0.12), 0.0, 0.4)
         m.add(rattle(0.9, 10, 3000, 6000, 0.25, tau=0.05, ratios=GLASS), 0.05, 0.1)
-        out('rpg_ward', m, drive=1.2, wet=0.32, decay=2.2)
+        m.add(K('impact_plate_light_002', -6), 0.0, 0.9)     # #192: the barrier slamming up round them
+        m.add(kick(150, 70, 0.25, 0.07), 0.0, 0.2)
+        m.add(crack(0.03, 2000, 7000, 3), 0.0, 1.2)
+        m.add(rattle(0.5, 8, 2500, 6000, 0.08, tau=0.03, ratios=GLASS), 0.0, 0.4)
+        out('rpg_ward', m, 'gamehq', lowcut=95, drive=1.6, wet=0.26, decay=1.8)
 
     @cue('rpg_laststand')
     def _laststand():
@@ -1827,15 +1871,96 @@ def register(cue, write, kenney):
         m.add(K('metal_latch', 2), 0.07, 0.6)
         out('rpg_lock', m, drive=1.4, wet=0.08, decay=0.8)
 
-    @cue('rpg_ui')
-    def _ui():
-        """The realm's own buttons (the town's tabs, the tree, the heroes): a soft tick on stone and parchment."""
+    @cue('rpg_press')
+    def _press():
+        """A skill pressed (and the realm's big buttons): a stone key driven down into iron, a hard click, a grain of
+        grit. Under the skill's own sound, so the press itself answers (#192)."""
         for k in range(2):
-            D.seed(20800 + k)
+            D.seed(20900 + k)
             m = Mix()
-            m.add(woodtap(1100 + 400 * k, 0.06, 1.0), 0.0, 0.7)
-            m.add(D.bp(D.white(0.03), 3000, 8000) * D.env_exp(0.03, 0.006), 0.0, 0.25)
-            out(f'rpg_ui_{k}', m, drive=1.2, wet=0.0)
+            m.add(crack(0.02, 2400, 8000, 2, 0.004), 0.0, 1.0)
+            m.add(thunk(300 + 40 * k, 0.07, 0.018), 0.003, 0.6)
+            m.add(kick(240, 110, 0.07, 0.018, sat=2.0), 0.003, 0.3)
+            m.add(crunch(0.05, 0.012, 900, 5500, grain=0.8), 0.004, 1.6)
+            out(f'rpg_press_{k}', m, 'gamehq', lowcut=95, drive=2.6, wet=0.0)
+
+    @cue('rpg_tab')
+    def _tab():
+        """A tab or a hero picked: a leather-bound page slapped over, an iron clasp snapping (#192)."""
+        for k in range(2):
+            D.seed(20920 + k)
+            m = Mix()
+            m.add(D.hp(K('drop_leather', 4 + 2 * k), 400)[:secs(0.09)], 0.0, 0.8)
+            m.add(K('metal_click', -1 - 2 * k), 0.018, 0.7)
+            m.add(crack(0.018, 2600, 8500, 2, 0.004), 0.018, 0.45)
+            out(f'rpg_tab_{k}', m, 'gamehq', lowcut=95, drive=2.0, wet=0.0)
+
+    @cue('rpg_select')
+    def _select():
+        """Something picked (an item, a node, a building): an iron rivet tapped, crisp, with a grain of grit (#192)."""
+        for k in range(3):
+            D.seed(20940 + k)
+            m = Mix()
+            m.add(K('metal_click', 2 - 1.5 * k), 0.0, 0.8)
+            m.add(woodtap(1300 + 250 * k, 0.05, 1.0), 0.0, 0.4)
+            m.add(crunch(0.035, 0.008, 1500, 6500, grain=0.9), 0.0, 0.6)
+            out(f'rpg_select_{k}', m, 'gamehq', lowcut=95, drive=2.0, wet=0.0)
+
+    @cue('rpg_hover')
+    def _hover():
+        """The pointer over a card (a floor on the map, a curio's choice): a corner of parchment flicked (#192)."""
+        for k in range(3):
+            D.seed(20960 + k)
+            m = Mix()
+            t = tt(0.05)
+            m.add(D.bp(D.white(0.05), 2200 + 400 * k, 8000) * np.clip(t / 0.004, 0, 1) * np.exp(-t / 0.012), 0.0, 0.8)
+            m.add(D.click(0.008, 3000, 8000, 0.0012), 0.0, 0.5)
+            out(f'rpg_hover_{k}', m, 'gamehq', lowcut=95, drive=1.4, wet=0.0)
+
+    @cue('rpg_stamp')
+    def _stamp():
+        """A floor chosen on the map: the seal pressed into the wax on its card, hard, a crunch of the wax (#192)."""
+        D.seed(20980)
+        m = Mix()
+        m.add(K('impact_soft_heavy_001', -3), 0.0, 0.6)
+        m.add(kick(200, 80, 0.15, 0.04, sat=2.2), 0.0, 0.3)
+        m.add(crunch(0.12, 0.035, 900, 5500, grain=0.85), 0.004, 2.4)
+        m.add(crack(0.025, 1800, 7000, 3, 0.006), 0.0, 1.2)
+        m.add(D.hp(K('cloth_2', 3), 900)[:secs(0.16)], 0.05, 0.35)   # the vellum under it
+        out('rpg_stamp', m, 'gamehq', lowcut=95, drive=2.8, wet=0.05, decay=0.6)
+
+    @cue('rpg_close')
+    def _close():
+        """A card or a page put away (Walk past, a service closed): an iron latch dropping shut (#192)."""
+        D.seed(21000 - 5)
+        m = Mix()
+        m.add(K('metal_latch', -3), 0.0, 0.8)
+        m.add(thunk(220, 0.09, 0.022), 0.01, 0.5)
+        m.add(crack(0.02, 2000, 7000, 2, 0.005), 0.01, 0.4)
+        out('rpg_close', m, 'gamehq', lowcut=95, drive=2.2, wet=0.04, decay=0.5)
+
+    @cue('rpg_toggle')
+    def _toggle():
+        """A switch (auto-salvage on or off): a lever thrown over two notches, the second the heavier (#192)."""
+        for k in range(2):
+            D.seed(21010 + k)
+            m = Mix()
+            m.add(K('metal_click', 1 - 2 * k), 0.0, 0.6)
+            m.add(K('metal_click', -3 - 2 * k), 0.06, 0.9)
+            m.add(thunk(260 - 60 * k, 0.07, 0.02), 0.06, 0.5)
+            m.add(crunch(0.04, 0.01, 1200, 5000, grain=0.9), 0.06, 0.5)
+            out(f'rpg_toggle_{k}', m, 'gamehq', lowcut=95, drive=2.2, wet=0.0)
+
+    @cue('rpg_tick')
+    def _tick():
+        """A step on a dial (the floor picker's arrows): a ratchet pawl clicking over one tooth (#192)."""
+        for k in range(2):
+            D.seed(21020 + k)
+            m = Mix()
+            m.add(K('metal_click', 4 - 2 * k), 0.0, 0.7)
+            m.add(crack(0.015, 3000, 9000, 2, 0.003), 0.0, 0.4)
+            m.add(thunk(520 - 60 * k, 0.04, 0.01), 0.002, 0.35)
+            out(f'rpg_tick_{k}', m, 'gamehq', lowcut=95, drive=2.0, wet=0.0)
 
     # ================================================ curios
     @cue('rpg_curio')

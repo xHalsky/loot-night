@@ -194,8 +194,8 @@ const actions: Record<string, (arg: string) => void> = {
   useSel: () => useSelected(),
   heroTab: a => setHeroTab(Number(a)),
   swap: a => { const [i, j] = a.split(',').map(Number); swapHeroes(i, j); },   // marching order (#52, 1.6)
-  townTab: a => { N().townTab = a as 'town' | 'inventory' | 'tree'; sfx.ui(); },   // the town side panel's tabs (#53)
-  treeHero: a => { N().treeHero = a as HeroId; N().treeSel = undefined; sfx.ui(); },
+  townTab: a => { N().townTab = a as 'town' | 'inventory' | 'tree'; sfx.uiTab(); },   // the town side panel's tabs (#53)
+  treeHero: a => { N().treeHero = a as HeroId; N().treeSel = undefined; sfx.uiTab(); },
   treeNode: a => { N().treeSel = a; sfx.ui(); },
   treeBuy: a => { const n = N(); if (n.treeHero || S.g.heroes[0]) buyNode((n.treeHero ?? S.g.heroes[0].id) as HeroId, a as NodeId); },
   treeRespec: a => respec(a as HeroId),
@@ -216,15 +216,15 @@ const actions: Record<string, (arg: string) => void> = {
   pre: a => startPre(a as PreId),
   preMenu: () => { N().preMenu = null; },
   preCancel: () => cancelPre(),
-  curioLeave: () => { toast('The party walks past.', '#a999bd'); endCurio(); },
-  toTown: () => returnToTown(),
+  curioLeave: () => { toast('The party walks past.', '#a999bd'); sfx.uiClose(); endCurio(); },
+  toTown: () => { sfx.press(); returnToTown(); },   // #192: the button answers before the portal's own sound swells
   goblin: () => catchGoblin(),   // the live battle area's goblin (V2)
   lootTake: (id) => { takeDrop(id); },   // a click on a drop's pillar takes it (#189)
   pickFloor: a => pickStartFloor(Number(a)),   // #52, 1.4: the town's floor picker
   gate: () => travelToDungeon(),
   sleep: () => endNight('sleep'),
   build: a => buildCity(a as 'training'),
-  portal: () => travelToDungeon(),
+  portal: () => { sfx.press(); travelToDungeon(); },
   openPhone: () => openPhone(),
   openMonster: () => drinkOrInspect(),
   inspectClose: () => { inspectOpen = false; },
@@ -296,7 +296,7 @@ const actions: Record<string, (arg: string) => void> = {
   dbgUnplug: () => triggerUnplug(),
   dbgLap: () => startLap(),
   dbgFrame: a => setPreview(!a || previewScene() === a ? null : a as PreviewScene),
-  autoSalvage: () => { S.g.autoSalvage = !S.g.autoSalvage; sfx.ui(); },
+  autoSalvage: () => { S.g.autoSalvage = !S.g.autoSalvage; sfx.uiToggle(S.g.autoSalvage); },
   lock: a => toggleLock(a),
   dbgDebt: () => { N().tired = Math.min(100, N().tired + 20); },
 };

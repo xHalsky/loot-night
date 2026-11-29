@@ -13,17 +13,19 @@ export const MIX: Record<string, number> = {
   bark: 0.6, whine: 0.35,
   // the RPG (#155): Age of Judgment's own, through the console chain (tools/sfx/aoj_sfx.py). Audio-first, what you must
   // hear while Excel covers the screen (synergy.md): legendary, bagfull, goblin, goblincatch, goblinlost, down, enrage,
-  // wipe, and the SMASH wind-up. The blows come about once a second all night: quiet, under everything; the skills a
-  // step up; the big moves, the bosses' falls and the audio-first cues the loudest.
+  // wipe, and the SMASH wind-up. The big moves, the bosses' falls and the audio-first cues the loudest.
   // the audio-first ones a step over the rest, since every effect is trimmed under the music (AOJ_SFX_GAIN, #161)
   legendary: 1.4, bagfull: 1.0, goblin: 1.35, goblincatch: 1.09, goblinlost: 1.08, down: 1.0, enrage: 1.32,
   wipe: 1.07, slam: 0.75, coins: 0.5, trash: 0.4,
-  rpg_slash: 0.22, rpg_stab: 0.2, rpg_bolt: 0.2, rpg_smite: 0.2, rpg_bash: 0.5, rpg_backstab: 0.5, rpg_fire: 0.5,
-  rpg_frost: 0.45, rpg_crit: 0.32, rpg_combo: 0.45, rpg_shieldbreak: 0.6, rpg_whiff: 0.15,
-  rpg_hurt: 0.2, rpg_bite: 0.17, rpg_hex: 0.34, rpg_darkmend: 0.3,
-  rpg_taunt: 0.5, rpg_smoke: 0.45, rpg_mend: 0.45, rpg_ward: 0.45, rpg_heal: 0.3,
-  rpg_laststand: 0.6, rpg_heist: 0.55, rpg_cataclysm: 0.7, rpg_miracle: 0.6,
-  rpg_levelup: 0.5, rpg_revive: 0.45, rpg_refuse: 0.35, rpg_ui: 0.4, rpg_swap: 0.35,
+  rpg_slash: 0.5, rpg_stab: 0.5, rpg_bolt: 0.53, rpg_smite: 0.5, rpg_bash: 0.9, rpg_backstab: 0.9, rpg_fire: 1.0,
+  rpg_frost: 0.95, rpg_crit: 0.91, rpg_combo: 0.84, rpg_shieldbreak: 0.9, rpg_whiff: 0.25,
+  rpg_hurt: 0.45, rpg_bite: 0.52, rpg_hex: 0.64, rpg_darkmend: 0.3,
+  rpg_taunt: 1.12, rpg_smoke: 0.83, rpg_mend: 0.88, rpg_ward: 0.97, rpg_heal: 0.3,
+  rpg_laststand: 1.4, rpg_heist: 2.2, rpg_cataclysm: 1.3, rpg_miracle: 1.8,
+  rpg_levelup: 0.5, rpg_revive: 0.45, rpg_refuse: 0.35, rpg_swap: 0.35,
+  // #192: the blows at about the music's level, the crits and skills over it, the ultimates the loudest (the music steps
+  // back in a fight and dips under the big ones, MUSIC_DUCK); the realm's UI, each kind of click its own and crunchy
+  rpg_press: 1.13, rpg_tab: 0.89, rpg_select: 0.72, rpg_hover: 0.65, rpg_stamp: 0.83, rpg_close: 0.68, rpg_toggle: 0.76, rpg_tick: 0.72,
   rpg_wind_smash: 1.5, rpg_smash: 0.85, rpg_wind_toll: 0.6, rpg_toll: 0.7, rpg_wind_execute: 0.7, rpg_execute: 0.85,
   rpg_wind_hook: 0.4, rpg_hook: 0.5, rpg_wind_shove: 0.45, rpg_shove: 0.55, rpg_interrupt: 0.6,
   die_hollow: 0.45, die_guardian: 0.48, die_revenant: 0.45, die_penitent: 0.42, die_confessor: 0.42, die_cherub: 0.3,

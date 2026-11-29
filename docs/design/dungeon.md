@@ -475,10 +475,20 @@ into the crypt's layers after they are built (`cryptTells` in `render/page/aoj.j
 (knight x 126, then 35 px apart); actors get the separation pass (fill light, rim, outline, halo). Enemies stand in
 the front lane (x 186, 226, 266), a boss behind them on the party's lane. Every enemy and curio is drawn in code as its
 Age of Judgment figure (the roster's look above, the curios' look), the loot goblin too. Over the scene: HP bars, mark tags, the cast's name with its bar, floating numbers, loot lying in its rarity
-light with the beam, the names flying up; the corner (where, Flow in yellow), the town portal plate, the buffs, the
+light with the beam (taken by hand, flying to the bag, #189); the corner (where, Flow in yellow), the town portal plate, the buffs, the
 skill bar (portrait, HP tube, two skill wells and the ultimate's gilded well; cooldown sweeps, the answer pulse, the
 combo glow, "L3" on a skill still locked). Every action shows: slashes, claws, bolts, fire, frost, heal sparkles,
-Ward's and Taunt's rings. **Melee hits swing the weapon** (#97, `SWING_SEC`): the Knight's Slash and Bash take
+Ward's and Taunt's rings, sized to read on the field (#192: a wider, thicker swing; Bash's shockwave; Smite's shaft of
+light; Fire a burst with flames licking up; Frost ice shards; Mend a column of light and rising crosses; Taunt a wide
+crimson shockwave; Ward the barrier rising). **The hit feel** (#192; the rules log each moment in `n.juice`, seeded
+by a count, never the game's RNG, so the sims don't move; drawn by `impactFx`, `castFx` in `render/page/live.js`):
+a blow lands with the struck enemy white for an instant, then lit, knocked back 4 px (a boss 2), a flash where it
+landed, rays bursting out and chips and sparks thrown and falling, in its material (steel, fire, frost, the arcane,
+the light); a hero hit flashes crimson and is knocked back; a crit and a cast shake the screen (`SHAKE_PX`) and hold
+the picture still for an instant (`HITSTOP_SEC`: the battle area's clock stops). **A skill pressed answers at
+once:** the slot flashes white, pops and throws a ring, the hero flares in his class colour with a ring opening on
+the floor and sparks rising, and the skill's name punches in over him ("BASH!") and rises; an ultimate puts a pillar
+of light on him. Autocasts show the same, without the press's sound. `python3 test/juice.py` shoots every skill. **Melee hits swing the weapon** (#97, `SWING_SEC`): the Knight's Slash and Bash take
 the sword off his shoulder, up behind the helm, over the top and down at the enemy, drawn over his shield; Hixx's
 Stab and Backstab use both daggers (0.87.1, Paweł): the near hand cocks low and cuts up and forward, and a beat later
 the far hand comes over the top from behind his hood and cuts down and forward, so the two cuts cross in an X. Each

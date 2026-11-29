@@ -5,6 +5,7 @@ import { S } from '../core/state';
 import { buildBattleView, liveActive, panelActive, panelView, type PartyPointer } from './rpgView';
 import { launchT, launchFrom } from '../systems/launch';
 import { T } from '../config/tuning';
+import { sfx } from '../ui/audio';
 
 /** The launch (#127): its frame (474 x 232) while it runs, drawn once per frame for both canvases; then the town fades in. */
 const launchOn = () => { const lt = launchT(); return lt >= 0 && lt < T.LAUNCH_SEC; };
@@ -21,7 +22,8 @@ let rpgTip: RpgTip | null = null, rpgTipDrawn = false;
 export function setRpgTip(t: RpgTip | null) { rpgTip = t; }
 /** Whether the last frames drew the card (else the DOM tooltip shows it: the town, the tree and the path cards). */
 export const rpgTipShown = () => rpgTipDrawn;
-let ptr: [number, number] | null = null, hovPath = -1, hovT = 0;
+let ptr: [number, number] | null = null, hovPath = -1, hovT = 0, hovChoice = "";
+let animT = 0, animLast = 0;   // the battle area's own clock (#192: it stops for the hit-stop)
 /** The pointer over the battle area (grid px), for hovers the renderer draws (the floor map's paths, a hero's card). */
 export function livePointer(p: [number, number] | null) { ptr = p; if (drag && p) { drag.x = p[0]; drag.y = p[1]; if (Math.hypot(p[0] - drag.x0, p[1] - drag.y0) > 4) drag.moved = true; } }
 // Swap by drag (marching order, #52 1.6): press on a portrait or a hero, drag onto another, let go.
@@ -69,7 +71,9 @@ export function drawLiveRpg(cv: HTMLCanvasElement) {
     }
   }
   const h = ptr ? liveHitAt(ptr[0], ptr[1]) : null, hp = h?.act === 'path' ? Number(h.arg) : -1;
-  if (hp !== hovPath) { hovPath = hp; hovT = now / 1000; }
+  if (hp !== hovPath) { if (hp >= 0) sfx.uiHover(); hovPath = hp; hovT = animT; }   // #192: a card under the pointer (the battle area runs on its own clock)
+  const hc = h && (h.act === 'curio' || h.act === 'curioLeave') ? h.act + h.arg : '';
+  if (hc !== hovChoice) { if (hc) sfx.uiHover(); hovChoice = hc; }
   const pp: PartyPointer = { drag: drag?.moved ? { from: drag.from, x: drag.x, y: drag.y, over: heroAt(drag.x, drag.y) } : null, hover: h?.act === 'hero' ? Number(h.arg) : -1 };
   treeHov = h?.act === 'treeNode' ? h.arg : null;
   const townHov = h?.act === 'townSpot' ? h.arg : null;
@@ -78,8 +82,16 @@ export function drawLiveRpg(cv: HTMLCanvasElement) {
   const tipHere = rpgTip?.area === 'ba' && !vm.town && !vm.tree && !vm.paths;
   if (tipHere) vm.tip = rpgTip;
   if (rpgTip?.area === 'ba' || !rpgTip) rpgTipDrawn = tipHere;
-  const r = PK.battleArea(vm, now / 1000);
-  cv.getContext('2d')!.drawImage(r.canvas, 0, 0);
+  // #192: the hit-stop holds the picture still for an instant (its clock stops), the shake moves it
+  const dtA = animLast ? Math.min(0.1, (now - animLast) / 1000) : 0; animLast = now;
+  const jv = vm.juice as { shake: number; stop: number } | undefined;
+  if (!(jv && jv.stop > 0)) animT += dtA;
+  const r = PK.battleArea(vm, animT);
+  const c2 = cv.getContext('2d')!, sh = jv?.shake ?? 0;
+  if (sh > 0.2) {
+    const dx = Math.round(Math.sin(now * 0.091) * sh), dy = Math.round(Math.cos(now * 0.077) * sh * 0.7);
+    c2.fillStyle = '#000'; c2.fillRect(0, 0, cv.width, cv.height); c2.drawImage(r.canvas, dx, dy);
+  } else c2.drawImage(r.canvas, 0, 0);
   const fk = launchFadeK(); if (fk > 0) { PK.ditherBlack(cv, fk); hits = []; }   // after the launch the town fades in from black (#127)
   const ms = performance.now() - now; msAvg = msAvg ? msAvg * 0.9 + ms * 0.1 : ms;
   hits = r.hits;

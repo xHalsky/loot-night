@@ -213,28 +213,80 @@ function liveVfx(v, t, lights) {
   if (kind === 'slash' || kind === 'bash' || kind === 'smite' || kind === 'claw') {
     const mat = kind === 'claw' ? M_DANGER : kind === 'smite' ? M_LOOT : kind === 'bash' ? M_UMBER : M_STONE;
     if (kind === 'claw') for (let n = -1; n <= 1; n++) line(x - 5 + n * 3, y - 6, x + 3 + n * 3, y + 6 - 12 * k * 0, 0.9 * f + 0.1, mat, 1);
-    else arc(8 + 4 * k, -2.2 + k * 1.2, -0.4 + k * 1.6, 0.95 * f + 0.1, mat);
-    if (kind === 'bash' && k < 0.5) arc(12 * k + 4, 0, 6.28, 0.8, M_UMBER);
-    lights.push({ x, y, r: 26, i: 0.5 * f, c: kind === 'smite' ? WARM : COLD });
+    else { const R = kind === 'bash' ? 16 : 12; arc(R + 7 * k, -2.4 + k * 1.3, -0.3 + k * 1.7, 0.95 * f + 0.1, mat); arc(R + 1 + 7 * k, -2.3 + k * 1.3, -0.4 + k * 1.7, 0.85 * f + 0.1, mat); arc(R - 2 + 7 * k, -2.0 + k * 1.3, -0.6 + k * 1.7, 0.6 * f, mat); }   // #192: a wider, thicker swing
+    if (kind === 'bash' && k < 0.6) { arc(26 * k + 5, 0, 6.28, 0.9 * (1 - k), M_UMBER); arc(26 * k + 6, 0, 6.28, 0.6 * (1 - k), M_UMBER); }   // the shockwave
+    if (kind === 'smite' && k < 0.5) for (let yy = y - 40; yy < y; yy++) if ((1 - k * 2) * 1.2 > BAYER8[((yy & 7) << 3) | (x & 7)]) { put(x, yy, 0.95, M_LOOT, 1); put(x + 1, yy, 0.7, M_LOOT, 1); }   // a shaft of light
+    lights.push({ x, y, r: kind === 'bash' ? 44 : 32, i: 0.8 * f, c: kind === 'smite' ? WARM : COLD });
   } else if (kind === 'bolt') {
     const n = 10; let px = x2, py = y2;
     for (let i = 1; i <= n; i++) { const q = i / n, nx = lerp(x2, x, q) + (i < n ? (hash(i, Math.floor(t * 20), 7) - 0.5) * 8 : 0), ny = lerp(y2, y, q) + (i < n ? (hash(i, Math.floor(t * 20), 8) - 0.5) * 6 : 0); line(px, py, nx, ny, 0.95 * f + 0.05, M_MAGIC, 1); px = nx; py = ny; }
     lights.push({ x, y, r: 40, i: 0.7 * f, c: [1.0, 0.85, 1.5] });
   } else if (kind === 'fire') {
-    for (let n = 0; n < 30; n++) { const an = hash(n, 1, 3) * 6.28, d = k * (5 + hash(n, 2, 3) * 14), up = k * k * 12 * hash(n, 3, 3); put(Math.round(x + Math.cos(an) * d), Math.round(y + Math.sin(an) * d * 0.8 - up), 1 - k * 0.5, M_UMBER, 1); }
-    ellipse(x, y, 5 * f + 1, 5 * f + 1, 1, M_UMBER, 1);
-    lights.push({ x, y, r: 70 * (1 - k * 0.5), i: 1.1 * f, c: WARM });
+    for (let n = 0; n < 64; n++) { const an = hash(n, 1, 3) * 6.28, d = k * (8 + hash(n, 2, 3) * 24), up = k * k * 22 * hash(n, 3, 3); put(Math.round(x + Math.cos(an) * d), Math.round(y + Math.sin(an) * d * 0.8 - up), 1 - k * 0.5, n % 4 ? M_UMBER : M_LOOT, 1); }   // #192: a bigger burst
+    ellipse(x, y, 10 * f + 1, 9 * f + 1, 1, M_UMBER, 1); if (k < 0.3) ellipse(x, y, 5 * (1 - k / 0.3) + 1, 5 * (1 - k / 0.3) + 1, 1, M_LOOT, 1);
+    for (let n = 0; n < 6; n++) { const fx = x - 12 + n * 5, h = Math.round((10 + 8 * hash(n, 7, 3)) * f); for (let yy = 0; yy < h; yy++) if ((1 - yy / h) * f * 1.3 > BAYER8[(((y - yy) & 7) << 3) | (fx & 7)]) put(fx + Math.round(Math.sin(yy * 0.5 + t * 14 + n) ), y - yy, 0.95, yy < h / 2 ? M_LOOT : M_UMBER, 1); }   // flames licking up
+    lights.push({ x, y, r: 90 * (1 - k * 0.5), i: 1.5 * f, c: WARM });
   } else if (kind === 'frost') {
-    for (let a = 0; a < 8; a++) { const an = a * 0.785, r = 3 + 9 * k; line(x, y, x + Math.cos(an) * r, y + Math.sin(an) * r, 0.95 * f + 0.1, M_STONE, 1); }
-    lights.push({ x, y, r: 40, i: 0.6 * f, c: COLD });
+    for (let a = 0; a < 12; a++) { const an = a * 0.5236 + 0.2, r = 5 + 18 * Math.min(1, k * 2.2), r0 = a % 2 ? 2 : 5; line(x + Math.cos(an) * r0, y + Math.sin(an) * r0, x + Math.cos(an) * r, y + Math.sin(an) * r * 0.85, 0.95 * f + 0.1, M_STONE, 1); }   // #192: ice shards bursting
+    if (k < 0.5) { const q = k / 0.5; ellipse(x, y, 7 * (1 - q) + 2, 7 * (1 - q) + 2, 1, M_STONE, 1); }
+    for (let n = 0; n < 14; n++) { const an = hash(n, 4, 9) * 6.28, d = 6 + k * 22 * hash(n, 5, 9); put(Math.round(x + Math.cos(an) * d), Math.round(y + Math.sin(an) * d * 0.7 + k * k * 10), 0.95 * f + 0.05, M_STONE, 1); }
+    lights.push({ x, y, r: 60, i: 1.0 * f, c: COLD });
   } else if (kind === 'heal') {
-    for (let n = 0; n < 10; n++) { if (hash(n, Math.floor(t * 12), 2) < 0.3) continue; const px = x - 8 + hash(n, 9, 1) * 16, py = y + 6 - k * (14 + hash(n, 8, 1) * 14); put(px, py, 1, M_MOSS, 1); put(px - 1, py, 0.7, M_MOSS, 1); put(px + 1, py, 0.7, M_MOSS, 1); }
-    lights.push({ x, y, r: 30, i: 0.45 * f, c: [0.85, 1.2, 0.9] });
+    for (let n = 0; n < 18; n++) { if (hash(n, Math.floor(t * 12), 2) < 0.25) continue; const px = Math.round(x - 11 + hash(n, 9, 1) * 22), py = Math.round(y + 10 - k * (18 + hash(n, 8, 1) * 22)); put(px, py, 1, M_MOSS, 1); put(px - 1, py, 0.7, M_MOSS, 1); put(px + 1, py, 0.7, M_MOSS, 1); put(px, py - 1, 0.7, M_MOSS, 1); put(px, py + 1, 0.7, M_MOSS, 1); }   // #192: more, and crosses
+    if (k < 0.5) for (let yy = y - 34; yy < y + 14; yy++) for (const dx of [-1, 0, 1]) if ((1 - k * 2) * (dx ? 0.5 : 1) > BAYER8[((yy & 7) << 3) | ((x + dx) & 7)]) put(x + dx, yy, 0.9, M_MOSS, 1);   // a column of light
+    lights.push({ x, y, r: 44, i: 0.8 * f, c: [0.85, 1.2, 0.9] });
   } else if (kind === 'ward' || kind === 'taunt') {
-    const mat = kind === 'ward' ? M_LOOT : M_DANGER, r = kind === 'ward' ? 70 : 10 + 30 * k;
-    for (let a = 0; a < 6.28; a += 0.05) { const px = Math.round(x + Math.cos(a) * r), py = Math.round(y + Math.sin(a) * r * 0.18); if (f * 0.9 > BAYER8[((py & 7) << 3) | (px & 7)]) put(px, py, 0.85, mat, 1); }
-    lights.push({ x, y, r: 60, i: 0.4 * f, c: kind === 'ward' ? WARM : [1.3, 0.8, 0.8] });
+    const mat = kind === 'ward' ? M_LOOT : M_DANGER, r = kind === 'ward' ? 70 : 12 + 64 * k;
+    for (const dr of kind === 'ward' ? [0] : [0, 3, 6]) for (let a = 0; a < 6.28; a += 0.04) { const px = Math.round(x + Math.cos(a) * (r - dr)), py = Math.round(y + Math.sin(a) * (r - dr) * (kind === 'ward' ? 0.18 : 0.35)); if (f * (dr ? 0.6 : 1) > BAYER8[((py & 7) << 3) | (px & 7)]) put(px, py, 0.9, mat, 1); }   // #192: Taunt a wide red shockwave
+    if (kind === 'ward' && k < 0.6) for (let a = 0; a < 6.28; a += 0.09) { const px = Math.round(x + Math.cos(a) * 70), h = Math.round(30 * (1 - k / 0.6) * (0.6 + 0.4 * Math.sin(a * 3 + t * 8))); for (let yy = 0; yy < h; yy++) if ((1 - yy / h) * 0.8 > BAYER8[(((y - yy) & 7) << 3) | (px & 7)]) put(px, y - yy + Math.round(Math.sin(a) * 12), 0.85, M_LOOT, 1); }   // the barrier rising
+    lights.push({ x, y, r: kind === 'taunt' ? 90 : 70, i: 0.8 * f, c: kind === 'ward' ? WARM : [1.4, 0.75, 0.75] });
   }
+}
+
+// ---- the hit feel (#192): every blow lands with a flash, a burst of rays and sparks and chips flying; a hero hit
+// throws iron and blood; a cast flares the hero, rings the floor under him and lifts sparks; an ultimate is a pillar of
+// light. Seeded per moment (the rules' count), drawn in the scene's materials and lights.
+const JUICE_LC = { s6: [0.8, 1.0, 1.35], copper: [1.35, 0.85, 0.55], arcane: [1.1, 0.8, 1.55], g6: [0.85, 1.25, 0.9], moon: WARM };
+const IMPACT_MAT = { slash: M_STONE, bash: M_UMBER, smite: M_LOOT, bolt: M_MAGIC, fire: M_UMBER, frost: M_STONE, claw: M_DANGER, backstab: M_DANGER };
+function impactFx(j, lights) {
+  const { x, y, k, power, seed } = j, hurt = j.kind === 'hurt', crit = j.kind === 'crit';
+  const mat = hurt ? M_DANGER : IMPACT_MAT[j.fx] ?? M_STONE, core = j.fx === 'fire' ? M_LOOT : mat, X = Math.round(x), Y = Math.round(y);
+  const s = 1 + 0.45 * (power - 1), age = j.age;
+  if (age < 0.06) { ellipse(X, Y, 3 + 2.5 * s, 3 + 2 * s, 1, core, 1); }   // the flash where it lands
+  else if (age < 0.12) ellipse(X, Y, 2 + 1.5 * s, 2 + 1.2 * s, 0.85, core, 1);
+  if (k < 0.45) {   // rays bursting out
+    const rays = crit ? 10 : hurt ? 5 : 7, q = k / 0.45, len = (5 + 7 * s) * (0.35 + 0.65 * q);
+    for (let a = 0; a < rays; a++) {
+      const an = (a / rays) * 6.283 + seed * 6.283 + hash(a, Math.floor(seed * 997), 5) * 0.5, r0 = len * 0.35 + 2;
+      line(X + Math.cos(an) * r0, Y + Math.sin(an) * r0 * 0.8, X + Math.cos(an) * len, Y + Math.sin(an) * len * 0.8, 0.95 - 0.5 * q, a % 3 ? mat : core, 1);
+    }
+  }
+  const nd = Math.round((hurt ? 6 : 8) * s);   // chips and sparks: thrown out, falling
+  for (let i = 0; i < nd; i++) {
+    const h1 = hash(i, Math.floor(seed * 1000), 11), h2 = hash(i, Math.floor(seed * 1000), 13), an = -2.6 + h1 * 2.4 + (hurt ? 3.14 : 0) * (h2 > 0.5 ? 0 : 1) * 0.3;
+    const sp = (28 + 50 * h2) * s * (hurt ? 0.7 : 1), px = X + Math.cos(an) * sp * age * (hurt ? -1 : 1), py = Y + Math.sin(an) * sp * age + 140 * age * age;
+    if (age < 0.12 + 0.3 * h2 && py < 210) { put(Math.round(px), Math.round(py), 1 - k * 0.6, i % 3 ? mat : core, 1); if (i % 2 === 0) put(Math.round(px) + 1, Math.round(py), 0.8 - k * 0.5, mat, 1); }
+  }
+  lights.push({ x: X, y: Y, r: 26 + 14 * s, i: (crit ? 1.4 : 1.0) * (1 - k) ** 2, c: hurt ? [1.4, 0.7, 0.6] : j.fx === 'fire' ? WARM : j.fx === 'bolt' ? [1.0, 0.85, 1.5] : j.fx === 'frost' ? COLD : [1.15, 1.05, 0.95] });
+}
+function castFx(c, lights) {
+  const X = Math.round(c.x), Y = CHAR_Y, k = c.k, mat = c.idx === 'copper' ? M_UMBER : c.idx === 'arcane' ? M_MAGIC : c.idx === 'g6' ? M_MOSS : c.ult ? M_LOOT : M_STONE, lc = JUICE_LC[c.idx] || WARM;
+  if (k < 0.5) {   // a ring on the floor under him, opening out
+    const q = k / 0.5, r = 6 + (c.ult ? 34 : 22) * q;
+    for (let a = 0; a < 6.283; a += 0.06) { const px = Math.round(X + Math.cos(a) * r), py = Math.round(Y + Math.sin(a) * r * 0.22); if ((1 - q) * 1.1 > BAYER8[((py & 7) << 3) | (px & 7)]) put(px, py, 0.95, mat, 1); }
+  }
+  const ns = c.ult ? 26 : 12;   // sparks rising round him
+  for (let i = 0; i < ns; i++) {
+    const h1 = hash(i, Math.floor(c.seed * 1000), 21), h2 = hash(i, Math.floor(c.seed * 1000), 23), a0 = h1 * 0.4;
+    const q = (k - a0) / 0.6; if (q <= 0 || q >= 1) continue;
+    put(Math.round(X - 12 + h2 * 24 + Math.sin(q * 6 + i) * 2), Math.round(Y - 4 - q * (30 + 30 * h1)), 1 - q * 0.6, mat, 1);
+  }
+  if (c.ult && k < 0.7) {   // an ultimate: a pillar of light on him
+    const q = k / 0.7, w = 7 * (1 - q) + 2;
+    for (let yy = 30; yy < Y; yy++) for (let dx = -w; dx <= w; dx++) { const px = X + dx, a = (1 - Math.abs(dx) / (w + 1)) * (1 - q); if (a * 1.2 > BAYER8[((yy & 7) << 3) | (px & 7)]) put(px, yy, 0.9, M_LOOT, 1); }
+    lights.push({ beam: true, x: X, y: 30, x1: X, y1: Y, w: 10 + 6 * (1 - q), i: 0.8 * (1 - q), air: 0.05, c: WARM, r: 1 });
+  }
+  lights.push({ x: X, y: Y - 10, r: c.ult ? 120 : 60, i: (c.ult ? 1.6 : 1.0) * (1 - k) ** 2, c: lc });
 }
 
 // ---- the battle area (dungeon walk, battle, curio, loot) from the game's state
@@ -286,13 +338,20 @@ function liveBattleArea(ctx, vm, t) {
           for (let k = 0; k < bodies; k++) { const ox = bodies > 1 ? (k % 3) * 13 - 13 + (k >= 3 ? 6 : 0) : 0, oy = bodies > 1 ? (k >= 3 ? -6 : 0) : 0; pxSprite(e.px, Math.round(x - w / 2 + ox), fy - h + oy + fly, e.s, true); }
         }
         TAG = 0;
-        if (e.flash > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === 11 + n && !F.E[i]) F.V[i] = Math.min(1, F.V[i] + 0.35 * e.flash / 0.15);
+        if (e.flash > 0) {   // #192: the instant it lands it goes white, then it stays lit a moment
+          const wf = e.flash / 0.15;
+          for (let i = 0; i < W * H; i++) if (F.T[i] === 11 + n) { if (wf > 0.6) { F.V[i] = 0.98; F.M[i] = M_STONE; F.G[i] = Math.min(1, F.G[i] + 0.4); } else if (!F.E[i]) F.V[i] = Math.min(1, F.V[i] + 0.55 * wf); }
+        }
         if (e.back) for (let i = 0; i < W * H; i++) if (F.T[i] === 11 + n) { F.G[i] *= 0.62; if (F.E[i] === 0) F.V[i] *= 0.9; }
         if (!e.look && e.rig === 'necro' && EFX.necro) lights.push({ x: EFX.necro[0], y: EFX.necro[1], r: 70, i: 0.55, c: [1.0, 0.8, 1.6] });
       });
       // downed heroes: dark, out of the light
       vm.party.forEach((m, n) => { if (m.down) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.V[i] *= 0.3; F.G[i] *= 0.7; } });
       vm.party.forEach((m, n) => { if (m.fade > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.V[i] *= 1 - m.fade; F.G[i] *= 1 - 0.6 * m.fade; } });   // stepping into the door's dark (#178)
+      vm.party.forEach((m, n) => {   // #192: hit, he flashes crimson; casting, he flares
+        if (m.hurt > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1 && !F.E[i]) { if (m.hurt > 0.75) { F.M[i] = M_DANGER; F.V[i] = Math.max(F.V[i], 0.75); } else F.V[i] = Math.min(1, F.V[i] + 0.3 * m.hurt); }
+        if (m.cast > 0) { for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.V[i] = Math.min(1, F.V[i] + 0.45 * m.cast); F.G[i] = Math.min(1, F.G[i] + 0.5 * m.cast); } lights.push({ x: m.x, y: CHAR_Y - 24, r: 46, i: 1.1 * m.cast, c: JUICE_LC[m.castIdx] || WARM }); }
+      });
       if (battle) lights.push({ beam: true, x: 232, y: 0, x1: 206, y1: 204, w: 66, i: 0.5, air: 0.04, c: COLD, r: 1 });
       if (vm.goblin) {   // the loot goblin (#176): drawn in code like the roster, outlined as an actor
         const gx = Math.round(vm.goblin.x), gy = CHAR_Y + 4;
@@ -306,6 +365,7 @@ function liveBattleArea(ctx, vm, t) {
       for (const [x, y] of AOJ.lamps) lights.push({ x, y, r: 36, i: 0.85, c: WARM });
       for (const it of vm.loot) lootOnFloor(F, it, t, lights); for (const g of vm.gone || []) lootGoneFx(F, g, t, lights);
       for (const v of vm.vfx || []) liveVfx(v, t, lights);
+      if (vm.juice) { for (const j of vm.juice.impacts) impactFx(j, lights); for (const c of vm.juice.casts) castFx(c, lights); }   // #192
     },
   });
   bind(F); CLIP = null;
@@ -321,6 +381,12 @@ function liveBattleArea(ctx, vm, t) {
     if (e.wind) windup(e.x - 2, ty - 2, e.wind.label, e.wind.f);
   });
   for (const f of vm.floaters) floater(f.text, Math.round(f.x), Math.round(f.y), P[LIVE_IDX[f.idx] || 'moon'], f.big);
+  if (vm.juice) for (const c of vm.juice.casts) {   // #192: the skill's name over the caster, punched in, rising, gone
+    if (!c.label || c.k > 0.8) continue;
+    const q = c.k / 0.8, y = Math.round(100 - 6 * q - (c.age < 0.05 ? 0 : 2)), col = P[c.idx] ?? P.moon;
+    if (q > 0.6 && Math.floor(c.age * 30) % 2) continue;   // flickering out
+    text(c.label, clamp(Math.round(c.x), 30, W - 30), y, 'silkb', c.age < 0.06 ? P.moon : col, { align: 'c', outline: P.void });
+  }
   for (const f of vm.flies) text(f.text, Math.round(f.x), Math.round(f.y), 'tiny', P[LIVE_IDX[f.idx] || 'moon'], { align: 'c', outline: P.void });
   // the corner, the portal, the buffs
   cornerOverlay(vm.corner, t);
@@ -342,6 +408,14 @@ function liveBattleArea(ctx, vm, t) {
   // the skill bar: groups in marching order, keys with the hero; auras on the pilasters, x0.7 when out of position
   const bar = vm.bar;
   skillBar({ ...bar, order: bar.order.map((id) => LIVE_HERO[id]) }, t);
+  for (const p of bar.press || []) {   // #192: the slot you pressed flashes, pops and throws a ring
+    const n = bar.heroIdx.indexOf(p.hero); if (n < 0 || !p.slot) continue;
+    const sx = [6, 88, 170, 252][n] + 28 + (p.slot - 1) * 16, sy = BAR_Y + 6, q = p.k;
+    if (q < 0.35) { const a = 1 - q / 0.35; for (let j = 0; j < 18; j++) for (let i = 0; i < 15; i++) if (a * 1.1 > BAYER8[((j & 7) << 3) | (i & 7)]) putI(sx + i, sy + j, a > 0.7 ? P.moon : P.pale); }
+    const r = Math.round(1 + 6 * q), col = p.ult ? P.gold : q < 0.5 ? P.moon : P.pale;
+    if (q < 0.9) for (let i = -r; i < 15 + r; i++) for (const yy of [sy - r, sy + 17 + r]) if (((i + yy) & 1) || q < 0.4) putI(sx + i, yy, col);
+    if (q < 0.9) for (let j = -r; j < 18 + r; j++) for (const xx of [sx - r, sx + 14 + r]) if (((j + xx) & 1) || q < 0.4) putI(xx, sy + j, col);
+  }
   const gx = [6, 88, 170, 252];
   bar.order.forEach((id, n) => {
     const x = gx[n];

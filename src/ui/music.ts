@@ -9,6 +9,7 @@ import { S } from '../core/state';
 import { music, deskMusic, setAojSound } from './audio';
 import { launchHolds } from '../systems/launch';
 import { musicOn } from './prefs';
+import { T } from '../config/tuning';
 
 /** The track that fits the night right now (null: none). */
 export function musicFor(): string | null {
@@ -39,7 +40,8 @@ export function aojHidden(): boolean {
 export function updateMusic() {
   const g = S.g;
   const on = musicOn();
-  music(musicFor(), g.paused || muted || !on ? 0 : 1);
+  const fight = g.night?.location === 'dungeon' && g.night.phase === 'battle' ? T.MUSIC_FIGHT_LEVEL : 1;   // #192: the blows read over it
+  music(musicFor(), g.paused || muted || !on ? 0 : fight);
   deskMusic(deskMusicFor(), g.paused || !on ? 0 : 1);
   setAojSound(aojHidden() ? 0 : 1);
 }

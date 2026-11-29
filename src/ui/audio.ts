@@ -15,6 +15,7 @@ let hsIn: GainNode | null = null, hsFilter: BiquadFilterNode | null = null;   //
 let gameBus: GainNode | null = null;
 let aojIn: GainNode | null = null, aojSfx: GainNode | null = null;   // Age of Judgment: one machine playing (#161)
 let aojOut: GainNode | null = null;   // its window's sound: shut while Excel is in front (#164)
+let musDuck: GainNode | null = null;   // the RPG's music dips under a skill, a crit, an ultimate (#192)
 let doorNow = -1;
 
 // ---------- the sample bank ----------
@@ -116,6 +117,7 @@ export function initAudio() {
     aojOut = ctx.createGain(); aojOut.gain.value = 1;
     aojIn.connect(dac); dac.connect(glue); glue.connect(aojOut); aojOut.connect(gameBus);
     aojSfx = ctx.createGain(); aojSfx.gain.value = T.AOJ_SFX_GAIN; aojSfx.connect(aojIn);
+    musDuck = ctx.createGain(); musDuck.gain.value = 1; musDuck.connect(aojIn);
     void loadBank(ctx);
   } catch { ctx = null; }
 }
@@ -295,7 +297,15 @@ function playSlot(cur: Slot | null, cue: string | null, level: number, dest: Aud
  *  (it keeps its place). A new track crossfades in from its loop's start. */
 export function music(cue: string | null, level = 1) {
   if (!ctx || !gameBus) return;
-  mus = playSlot(mus, cue, level, aojIn ?? gameBus, T.MUSIC_FADE_SEC, T.MUSIC_FADE_SEC, false);   // the game's own output (#161)
+  mus = playSlot(mus, cue, level, musDuck ?? aojIn ?? gameBus, T.MUSIC_FADE_SEC, T.MUSIC_FADE_SEC, false);   // the game's own output (#161)
+}
+/** The music dips under a big moment (#192: a skill, a crit, an ultimate) and comes back: the hit gets the room. */
+function duck(kind: string) {
+  if (!ctx || !musDuck) return;
+  const to = T.MUSIC_DUCK[kind] ?? 1, now = ctx.currentTime, g = musDuck.gain;
+  if (to >= g.value) return;   // already under a deeper dip
+  g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(to, now + 0.012);
+  g.setTargetAtTime(1, now + 0.06, T.MUSIC_DUCK_SEC / 3);
 }
 /** The PC's own music (#164): Excel's mall wave while Excel is in front, picking up where it was left. */
 export function deskMusic(cue: string | null, level = 1) {
@@ -470,15 +480,28 @@ export const sfx = {
    *  over it. 'none': the cast has its own sound (Cataclysm). */
   strike(kind: string, crit: boolean) {
     if (kind === 'none') return;
-    if (!rpg('rpg_' + kind, { pan: PAN_FOE, vol: crit ? 1.15 : 1 }, 0.045)) { if (crit) { tone(440, 0.1, 'square', 0.12, 0, 220); noise(0.08, 0.15, 2000); } else tone(220, 0.06, 'square', 0.08, 0, 110); }
-    if (crit) rpg('rpg_crit', { pan: PAN_FOE }, 0.06);
+    if (!rpg('rpg_' + kind, { pan: PAN_FOE, vol: crit ? 1.15 : 1, jitter: 0.05 }, 0.045)) { if (crit) { tone(440, 0.1, 'square', 0.12, 0, 220); noise(0.08, 0.15, 2000); } else tone(220, 0.06, 'square', 0.08, 0, 110); }
+    if (crit) { rpg('rpg_crit', { pan: PAN_FOE, jitter: 0.04 }, 0.06); duck('crit'); }
   },
   /** An enemy's blow on a hero: steel on mail, a bite (Ironwings, Cherubs), a hex (the Confessor). */
-  hurt(kind: 'hurt' | 'bite' | 'hex') { rpg('rpg_' + kind, { pan: PAN_PARTY }, 0.06) || tone(160, 0.06, 'square', 0.06, 0, 90); },
+  hurt(kind: 'hurt' | 'bite' | 'hex') { rpg('rpg_' + kind, { pan: PAN_PARTY, jitter: 0.05 }, 0.06) || tone(160, 0.06, 'square', 0.06, 0, 90); },
   /** A miss: Smoke Bomb, a dodge, a drowsy swing. */
   whiff(party = true) { rpg('rpg_whiff', { pan: party ? PAN_PARTY : PAN_FOE }, 0.08); },
   /** A skill or an ultimate: each has its own (taunt, backstab, smoke, mend, ward, laststand, heist, cataclysm, miracle). */
-  skill(id: string) { rpg('rpg_' + id, {}, 0.05) || tone(520, 0.12, 'triangle', 0.18, 0, 1040); },
+  skill(id: string) { rpg('rpg_' + id, {}, 0.05) || tone(520, 0.12, 'triangle', 0.18, 0, 1040); duck(['laststand', 'heist', 'cataclysm', 'miracle'].includes(id) ? 'ult' : 'skill'); },
+  /** A skill pressed and cast (#192): the stone key going down under the skill's own sound, so the press answers. */
+  press() { rpg('rpg_press', {}, 0.04); },
+  /** Skills that sound in their blows (Bash, Backstab, Fire, Frost) dip the music too. */
+  duck(kind: 'skill' | 'crit' | 'ult') { duck(kind); },
+  /** The realm's UI, each kind of click its own (#192): a tab or a hero picked, something selected, a card under the
+   *  pointer, a floor chosen (the seal), something put away, a switch, a step on a dial. */
+  uiTab() { rpg('rpg_tab', {}, 0.03) || tone(700, 0.03, 'square', 0.08); },
+  uiSelect() { rpg('rpg_select', { jitter: 0.03 }, 0.03) || tone(700, 0.03, 'square', 0.08); },
+  uiHover() { rpg('rpg_hover', { jitter: 0.05 }, 0.05); },
+  uiStamp() { rpg('rpg_stamp', {}, 0.1); },
+  uiClose() { rpg('rpg_close', {}, 0.05); },
+  uiToggle(on: boolean) { rpg('rpg_toggle', { variant: on ? 0 : 1 }, 0.05); },
+  uiTick() { rpg('rpg_tick', { jitter: 0.03 }, 0.03); },
   /** The Priest heals one hero. */
   healOne() { rpg('rpg_heal', { pan: PAN_PARTY }, 0.2) || (tone(660, 0.1, 'sine', 0.15), tone(990, 0.15, 'sine', 0.15, 0.08)); },
   /** A hero back on his feet (the shrine, a feather). */
@@ -493,7 +516,7 @@ export const sfx = {
   /** Not now (a skill not ready, the wrong slot, locked, too poor): a latch that will not give. */
   refuse() { rpg('rpg_refuse', {}, 0.08) || tone(200, 0.25, 'sawtooth', 0.15, 0, 90); },
   /** The realm's own buttons (the town's tabs, the tree, the heroes, a service). */
-  ui() { rpg('rpg_ui', {}, 0.03) || tone(700, 0.03, 'square', 0.08); },
+  ui() { rpg('rpg_select', { jitter: 0.03 }, 0.03) || tone(700, 0.03, 'square', 0.08); },   // #192: the old soft tick was 40 dB down
   /** A named RPG cue with nothing else to it: swap, page, pickup, equip, unequip, drop, lock, gold, sell, souls, list,
    *  build, tree, respec, curio, pick, chest, groan, curse, sneak, withdraw, floor; loud: through the speakers (a crash,
    *  the potion rack: they make Noise). */

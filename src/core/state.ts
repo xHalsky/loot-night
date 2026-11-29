@@ -66,8 +66,12 @@ export interface Corpse { uid: number; defId: string; look?: 'ironwing' | 'vigil
 export type MarkId = 'stagger' | 'chill' | 'judged' | 'taunted';
 export interface FloatFx { x: number; y: number; text: string; color: string; t: number }
 export interface Toast { text: string; color: string; t: number }
-export type VfxKind = 'slash' | 'claw' | 'bolt' | 'fire' | 'frost' | 'heal' | 'taunt' | 'bash' | 'smite' | 'ward' | 'chain' | 'smoke';
+export type VfxKind = 'slash' | 'claw' | 'bolt' | 'fire' | 'frost' | 'heal' | 'taunt' | 'bash' | 'smite' | 'ward' | 'chain' | 'smoke' | 'backstab';   // backstab: a hit's sparks only (#192)
 export interface Vfx { kind: VfxKind; x: number; y: number; x2: number; y2: number; t: number; dur: number; seed: number }
+/** A moment the screen answers (#192): a blow landing (its flash, knock, sparks), a hero hit, a skill cast (the slot,
+ *  the hero's flare, its name over him), an ultimate. Drawn only: the shake and the hit-stop are the renderer's.
+ *  power: 1 a blow, 1.6 a skill's, 2 a crit, 3 an ultimate. Seeded without the game's RNG (sims stay the same). */
+export interface Juice { kind: 'hit' | 'crit' | 'hurt' | 'cast' | 'ult'; x: number; y: number; t: number; dur: number; power: number; seed: number; fx?: VfxKind; hero?: number; slot?: number; label?: string; color?: string }
 
 export type VisitStage = 'idle' | 'far' | 'hall' | 'handle' | 'in' | 'passing';
 /** What she comes for (docs/design/her.md, visit types). Each asks for a different answer. */
@@ -291,7 +295,7 @@ export interface Night {
   appraised?: { id: string; t: number } | null;                                     // the Appraiser's reveal in the panel
   everCaught: boolean; unidentifiedFound: number;
   goblin: { t: number } | null;
-  fx: FloatFx[]; vfx: Vfx[]; beams: { x: number; color: string; t: number }[];
+  fx: FloatFx[]; vfx: Vfx[]; juice: Juice[]; beams: { x: number; color: string; t: number }[];
   toasts: Toast[];
   walkScroll: number;
   market: number;

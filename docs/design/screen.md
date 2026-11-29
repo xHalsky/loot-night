@@ -201,17 +201,33 @@ listening, so her sounds are the most important ones in the game.
     | SMASH wind-up | The ball whirling faster and faster, 3 s |
     | Party wipe | A dirge on the organ down to D minor, the funeral bell; on its last chord he slams the desk (real life) |
 
-  - **Mix** (`MIX`): the blows come about once a second all night, so they sit quiet, under everything; the skills a
-    step up; the big moves, the bosses' falls and the audio-first cues the loudest. Repeats are thinned in `ui/audio.ts`
-    (a Fire hitting five plays once, a swarm's five bites once).
+  - **Mix** (`MIX`, #192): the blows, the party's and the enemies', sit about level with the music (momentary
+    loudness as played), their crack poking over it; the crits and the skills 3 to 5 dB over it; the ultimates, the big
+    moves, the bosses' falls and the audio-first cues the loudest. In a fight the music steps back 2.5 dB
+    (`MUSIC_FIGHT_LEVEL`) and dips under a skill, a crit or an ultimate (`MUSIC_DUCK`, back over `MUSIC_DUCK_SEC`).
+    Each blow plays at a slightly different pitch (5%) so a fight is not a machine gun. Repeats are thinned in
+    `ui/audio.ts` (a Fire hitting five plays once, a swarm's five bites once).
+  - **A blow's crunch** (#192, `crack()` and `blow()` in `tools/sfx/aoj_sfx.py`): every hit, both sides, is a
+    hard crack where it lands (a few ticks inside 6 ms over a bright burst), a crunch reaching up to 5.5 kHz, the
+    thump and the body's thud, the weapon's own on top; dry (a short room at most), the deep sub thinned (`lowcut`
+    95 Hz) so the loudness goes to what a laptop plays, at 64 kbit/s (40k smeared the crack). About a third of a
+    blow's first 80 ms is now 2 to 6 kHz (was a tenth), its transient 3 to 4 dB sharper, its tail half as long.
+  - **A skill pressed answers** (#192): `rpg_press`, a stone key going down, under the skill's own sound (and a
+    refusal's latch when it can't be cast); each skill's sound has a hard opening of its own (Bash the frame giving way,
+    Backstab the point going through, Fire the burst landing, Frost the ice snapping shut, Taunt two bites on the
+    shield and a roar, Smoke the vial, Mend a bright bell, Ward the barrier slamming up).
+  - **The realm's UI** (#192), each kind of click its own, crunchy, in iron, stone and parchment: `rpg_tab` (a tab, a
+    hero: a leather page slapped over, a clasp), `rpg_select` (an item, a node, a building: an iron rivet tapped),
+    `rpg_hover` (a floor card or a curio's choice under the pointer: parchment flicked), `rpg_stamp` (a floor chosen:
+    the seal pressed into its wax, then the stair), `rpg_close` (Walk past, a page put away: a latch), `rpg_toggle`
+    (auto-salvage: a lever over two notches), `rpg_tick` (the floor dial: a pawl over one tooth), `rpg_press` (the
+    portal plates). The old soft tick (`rpg_ui`) is gone: in play it was about 40 dB down, so most clicks were silent.
   - **One console, one source** (#161): every RPG sound (the effects, the RPG's audio-first cues and the music) goes
     through one AOJ bus in `ui/audio.ts`: a gentle roll-off at `AOJ_TOP_HZ` (9,500 Hz, the console's own top), then
     one glue compressor (`AOJ_GLUE_DB` -22 dB, ratio 2.5, slow release) that the effects and the music share, so they
-    breathe together like one speaker. The effects come in `AOJ_SFX_GAIN` (0.45, about -7 dB) under the music: in a
-    fight on the Crypt the effects alone measure 6 to 8 dB under the music alone (unweighted), their peaks under its
-    peaks. The audio-first cues (the legendary, the full bag, the goblin, a hero down,
-    an enrage, a wipe, the SMASH wind-up) have their `MIX` raised by the same 7 dB, so they still stand out. Her side,
-    the room and the phone are not on this bus.
+    breathe together like one speaker. The effects come in at `AOJ_SFX_GAIN` (0.7, about -3 dB; 0.45 from 0.110 to
+    0.125, which with the blows' `MIX` left them 15 dB under the music in play) and each cue's `MIX` sets its place
+    (above). Her side, the room and the phone are not on this bus.
   - **Real life keeps its own** (the desk, her, the phone, the dog): the RPG's sounds never stand in for them, nor theirs
     for the RPG's (no apartment latch on the Hook, no desk slam on a SMASH).
   - **Listening:** `python3 tools/sfx/aoj_reel.py /tmp/out` writes every cue in groups at the game's mix, and a short
@@ -522,6 +538,15 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
   her door (they are in your room).
 - **The TV through a TV speaker** (0.109.0, #158): a full-range TV over the walls was the loudest, clearest thing in
   the flat and grated over time. Baked through a small set's speaker and its compressor, and lower.
+- **Hits with crunch, skills that answer, a sound for every click** (0.126.0, #192; Paweł: "I click the skill and it
+  feels like nothing happens", "no crunch, no HIT FEEL", "every AOJ UI interaction should have its own crunchy
+  sound"). Measured first: the blows sat about 15 dB under the music in play (0.107's "quiet, under everything" and
+  0.110's -7 dB on every effect), the skills about 9, Mend 20, the UI's tick 40, and the blows' crunch stopped at
+  3 kHz under a sub-heavy thump. So: the blows up to the music's level and re-baked with a crack, the skills and crits
+  over it, the music stepping back in a fight and dipping under the big moments, a press sound, a UI family; and on
+  screen the hit feel (dungeon.md). Rejected: louder files alone (the loudness matching would hand the gain to the
+  sub); raising the music's bus instead (it sits over her through the door); leaving the console chain for clean hits
+  (they'd sound like another machine, #161). This reverses part of the decision below.
 - **The effects under the music, one source** (0.110.0, #161; Paweł: "the AOJ sound effects are too loud compared to
   music ... sound like they come from one source"). With the music raised in #160 the blows still landed 2 to 5 dB
   over it, every second, and the two sounded like separate things, clean effects over a lofi record. Now they share

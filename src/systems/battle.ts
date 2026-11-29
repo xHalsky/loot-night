@@ -1,9 +1,9 @@
 import { T } from '../config/tuning';
 import { lapMouse } from './lapsit';
 import { eyesBusy } from './eyes';
-import { S, N, type Enemy, type Hero, type HeroId, type VfxKind, type MarkId } from '../core/state';
+import { S, N, type Enemy, type Hero, type HeroId, type VfxKind, type MarkId, type Juice } from '../core/state';
 import { ENEMIES, BOSSES, ENEMY_BY_ID, bossFor, type EnemyDef } from '../data/enemies';
-import { ABILITIES, ULT_SLOT, heroLabel, HERO_NAME } from '../data/heroes';
+import { ABILITIES, ULT_SLOT, heroLabel, HERO_NAME, HERO_COLORS } from '../data/heroes';
 import { pick, rand, chance } from '../core/rng';
 import { gainGold, blessPow, blessCount } from './run';
 import { heroStats, maxHp, xpNeeded } from './stats';
@@ -42,6 +42,11 @@ const heroNumY = 108;
 const enemyNumY = (e: Enemy) => (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).bar - (e.boss ? 30 : 12);
 function vfx(kind: VfxKind, at: { x: number; y: number }, from?: { x: number; y: number }, dur = 0.4) {
   N().vfx.push({ kind, x: at.x, y: at.y, x2: from?.x ?? at.x, y2: from?.y ?? at.y, t: 0, dur, seed: Math.random() });
+}
+/** A moment the screen answers (#192): drawn only, seeded by a count (never the game's RNG). */
+let juiceN = 0;
+function juice(kind: Juice['kind'], at: { x: number; y: number }, power: number, o: Partial<Juice> = {}) {
+  N().juice.push({ kind, x: at.x, y: at.y, t: 0, dur: T.JUICE_SEC[kind] ?? 0.4, power, seed: ((juiceN++ * 0.6180339887) % 1), ...o });
 }
 
 function makeEnemy(def: EnemyDef, floor: number, elite: boolean, slot = 0, pack = false): Enemy {
@@ -168,6 +173,7 @@ export function queueAbility(heroIdx: number, slot: number) {
   if (!castableNow(h.id, slot)) { toast('No enemies in reach.', '#a999bd'); sfx.refuse(); return; }   // party skills work between fights too (#122)
   // Cast right now: no waiting for the hero's turn, no global cooldown.
   h.lunge = 0.3;
+  sfx.press();   // #192: the press answers at once, under the skill's own sound
   castAbility(h, slot);
 }
 
@@ -185,13 +191,15 @@ function castAbility(h: Hero, slot: number) {
   h.nextCrit = false;
   h.queued = null;
   attacker = h;
+  const hi = S.g.heroes.indexOf(h);   // #192: the cast shows (the slot, his flare, the skill's name over him), autocast or not
+  juice(slot === ULT_SLOT ? 'ult' : 'cast', heroCenter(hi), slot === ULT_SLOT ? 3 : 1.5, { hero: hi, slot, label: ABILITIES[h.id][slot].name.toUpperCase() + '!', color: HERO_COLORS[h.id] });
   if (MELEE_SKILL[h.id] === slot) h.swing = T.SWING_SEC;   // Bash, Backstab: the weapon swings (#97)
   if (slot === ULT_SLOT) return castUlt(h, st, mult, me);
   const extraCd = (h.id === 'mage' && slot === 1 && rule('mage', 'inferno') ? T.RULE_INFERNO_CD : 0);
   h.cd[slot] = (ABILITIES[h.id][slot].cd + extraCd) * (1 - heroFx(h, 'cd')) * (h.id === 'rogue' && slot === 1 && rule('rogue', 'shiv') ? 1 - T.RULE_SHIV : 1) * auraCd(h) * (1 - CD_PCT[S.g.furniture.library ?? 0]) * (1 - T.BLESS_PILGRIM_CD) ** blessCount('pilgrim') * (n.cond === 'flooded' ? 1 + T.COND_FLOODED_CD : 1) * partyCdMult();
   if (n.cond !== 'silent') n.noise = Math.min(100, n.noise + T.NOISE_ABILITY);   // Silent Halls: skills make no Noise
   const snd = SKILL_SOUND[h.id]?.[slot];
-  if (snd) sfx.skill(snd);
+  if (snd) sfx.skill(snd); else sfx.duck('skill');   // #192: the ones heard in their blows dip the music too
   const A = ABILITIES[h.id][slot];
   if (h.id === 'knight' && slot === 1) {
     n.taunt = A.dur!; vfx('taunt', me, undefined, 0.7); toast(`${heroLabel(h.id)}: TAUNT`, '#6aa8ff');
@@ -349,6 +357,7 @@ function hitEnemy(e: Enemy, raw: number, crit: number, kind: VfxKind = 'slash', 
   }
   const full = e.hp >= e.maxHp;
   e.hp -= dmg; e.flash = 0.15;
+  juice(isCrit ? 'crit' : 'hit', enemyCenter(e), isCrit ? 2 : skill ? 1.6 : 1, { fx: hitAs === 'backstab' ? 'backstab' : kind });   // #192: it lands: flash, knock, sparks
   if (isCrit && e.hp <= 0 && !e.per) boysSay(attacker?.id === 'mage' && e.boss ? 'mageBoss' : full ? 'oneShot' : 'combo');   // the boys' chat (#109): a crit kill
   if (e.boss && !e.enraged && e.hp > 0 && e.hp < e.maxHp * T.ECHO_ENRAGE_HP) {   // enrage: the fight of the night, don't look away
     e.enraged = true; sfx.enrage(ENRAGE_OF[e.defId] ?? 0);
@@ -452,6 +461,7 @@ function attackHero(e: Enemy, atk: number) {
   const dmg = Math.max(1, Math.round(raw * rand(0.9, 1.1) - armor * 0.5));
   const i = S.g.heroes.indexOf(target);
   vfx('claw', heroCenter(i), undefined, 0.35);
+  juice('hurt', heroCenter(i), 1, { hero: i });   // #192: he takes it: a red flash, knocked back
   sfx.hurt(role === 'healer' ? 'hex' : e.defId === 'bat' || role === 'swarm' ? 'bite' : 'hurt');   // its own blow (#155)
   floatText(heroCenter(i).x + rand(-6, 6), heroNumY, `-${fmtNum(dmg)}`, '#ff8a80');
   hurtHero(target, dmg);

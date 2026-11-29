@@ -394,7 +394,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
     if (e.stunned > 0) tags.push(['STUNNED', 'moon']);
     const wind = (e.wind ?? 0) > 0 && e.windMax ? { label: windLabel(e), f: 1 - (e.wind ?? 0) / e.windMax } : null;
     return {
-      dead: e.hp <= 0, boss, lane, x, barY, back: lane === 'back', hp: Math.max(0, e.hp / (e.maxHp || 1)), flash: e.flash, lunge: (e.lunge ?? 0) > 0 ? 3 : 0, ph: (e.uid % 7) * 0.9,
+      dead: e.hp <= 0, boss, lane, x: x + Math.round((boss ? 2 : 4) * Math.max(0, e.flash ?? 0) / 0.15), barY, back: lane === 'back', hp: Math.max(0, e.hp / (e.maxHp || 1)), flash: e.flash, lunge: (e.lunge ?? 0) > 0 ? 3 : 0, ph: (e.uid % 7) * 0.9,   // #192: knocked back while it flashes
       rig: rig?.rig, o: rig?.o, px: rig || look ? null : d?.sprite, s, bodies: e.per ? bodies(e) : 1, fly: look ? fly : e.defId === 'bat', tags: tags.slice(0, 2), wind,
       ...(fp ?? {}), n: e.uid % 4,
       ahead: !!pack, alert,   // coming up: no HP bar; as it sees the party, a red "!" pops over its head for a moment
@@ -434,10 +434,32 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   // (k: how far it has come, 0 to 1; still: how far it has to go, so the page knows where the floor will stop)
   const door = n.door ? { x: Math.round(n.door.x), open: n.phase === 'exit' ? Math.min(1, n.phaseT / T.DOOR_OPEN_SEC) : 0,
     k: n.door.x0 > T.DOOR_X ? (n.door.x0 - n.door.x) / (n.door.x0 - T.DOOR_X) : 1, still: n.door.x - T.DOOR_X } : null;
-  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, door, gone, lootFlights: lootFlightsView(), grab: T.LOOT_GRAB_HALF, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  const juice = juiceView();
+  juice.casts.forEach(c => { const m = party[c.hero] as Record<string, unknown> | undefined; if (m && c.k < 0.35) { m.cast = 1 - c.k / 0.35; m.castIdx = c.idx; } });   // his flare
+  juice.hurts.forEach(c => { const m = party[c.hero] as Record<string, unknown> | undefined; if (m && c.k < 0.4) { m.hurt = 1 - c.k / 0.4; m.x = (m.x as number) - Math.round(3 * (1 - c.k / 0.4)); } });   // red, knocked back
+  (bar as Record<string, unknown>).press = juice.casts.filter(c => c.slot != null && c.k < 0.45).map(c => ({ hero: c.hero, slot: c.slot, k: c.k / 0.45, ult: c.ult }));
+  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, door, gone, lootFlights: lootFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null };
 }
 
+// ---- the hit feel (#192): the moments the rules logged (systems/battle.ts juice()), for the page; the shake and the
+// hit-stop for the renderer
+const HERO_IDX: Record<string, string> = { knight: 's6', rogue: 'copper', mage: 'arcane', healer: 'g6' };
+function juiceView() {
+  const n = N(), all = n.juice ?? [];
+  const impacts = all.filter(j => j.kind === 'hit' || j.kind === 'crit' || j.kind === 'hurt').map(j => ({ kind: j.kind, fx: j.fx ?? 'slash', x: j.x, y: j.y, k: j.t / j.dur, age: j.t, power: j.power, seed: j.seed }));
+  const casts = all.filter(j => j.kind === 'cast' || j.kind === 'ult').map(j => {
+    const h = S.g.heroes[j.hero ?? 0];
+    return { hero: j.hero ?? 0, slot: j.slot, ult: j.kind === 'ult', x: heroX(j.hero ?? 0), k: j.t / j.dur, age: j.t, label: j.label ?? '', idx: HERO_IDX[h?.id ?? 'knight'] ?? 'moon', power: j.power, seed: j.seed };
+  });
+  const hurts = all.filter(j => j.kind === 'hurt').map(j => ({ hero: j.hero ?? 0, k: j.t / j.dur }));
+  let shake = 0, stop = 0;
+  for (const j of all) {
+    const a = T.SHAKE_PX[j.kind] ?? 0; if (a && j.t < T.SHAKE_SEC) shake = Math.max(shake, a * (1 - j.t / T.SHAKE_SEC));
+    const s = T.HITSTOP_SEC[j.kind] ?? 0; if (s && j.t < s) stop = Math.max(stop, s - j.t);
+  }
+  return { impacts, casts, hurts, shake, stop };
+}
 /** The card over a hovered hero (grid doc §5d): his position, what is wrong, what his aura gives and to whom. */
 function heroCard(i: number) {
   const h = S.g.heroes[i];

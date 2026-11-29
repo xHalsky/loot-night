@@ -3,6 +3,29 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.126.0 (2026-11-29)
+
+Paweł: the AOJ gameplay lacks the tactile feel (a skill clicked feels like nothing happens; the effects too subtle, no
+good unique sounds); no normal attack, the party's or the enemies', has crunch or hit feel; every AOJ UI click should
+have its own crunchy sound (choosing a floor card had none) (#192).
+
+- **Measured first:** the blows sat about 15 dB under the music in play, the skills about 9, Mend about 20, the UI's
+  tick about 40 (so most clicks were silent); the blows' crunch stopped at 3 kHz under a sub-heavy thump; nothing on the
+  bar or the hero answered a press; the skills' effects were 8 to 14 px across.
+- **Sound:** every blow re-baked with a crack where it lands and a crunch to 5.5 kHz, drier, the deep sub thinned, at
+  64 kbit/s (2 to 6 kHz now a third of a blow's first 80 ms, was a tenth); the skills' sounds with a hard opening each
+  (Mend a bright bell, Ward the barrier slamming up, Taunt a roar); a press sound under every skill pressed; the mix
+  (`AOJ_SFX_GAIN` 0.45 to 0.7, the blows' `MIX` about level with the music, crits and skills over it, the ultimates
+  the loudest); the music steps back 2.5 dB in a fight and dips under skills, crits and ultimates; each blow a little
+  off-pitch. A UI family: tab, select, hover, the seal, close, toggle, tick, press, on every AOJ click (the floor card
+  gets a tick under the pointer and the seal when chosen, the floor dial its pawl, Walk past its latch).
+- **Picture:** a blow's target white for an instant and knocked back, a flash, rays and flying chips; a hero hit
+  flashes crimson; the screen shakes and the picture holds still an instant on crits, casts and ultimates; a skill
+  pressed flashes its slot, flares its hero, puts its name over him; the skills' effects about twice the size; an
+  ultimate a pillar of light.
+- Visual and audio only: 48 seeded nights unchanged (the moments are seeded by a count, not the game's RNG). Fixed
+  on the way: `test/aojsound.py` still waited for the old auto-pickup.
+
 ## 0.125.0 (2026-11-29)
 
 Paweł: a small Skip intro button for testers, straight into the town (#191).

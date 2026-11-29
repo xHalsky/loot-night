@@ -61,7 +61,7 @@ export function useSelected() {
   if (e && e.kind === 'feather') useFeather(e.id);
 }
 
-export function setHeroTab(i: number) { N().heroTab = i; sfx.ui(); }
+export function setHeroTab(i: number) { N().heroTab = i; sfx.uiTab(); }   // #192: a hero picked
 
 /** Drag a worn item back to the bag. False when it stays on (a full bag). */
 export function unequip(heroIdx: number, slot: string): boolean {

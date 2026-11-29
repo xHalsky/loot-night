@@ -122,7 +122,7 @@ export function serviceApplies(svc: ServiceSpot, e: BagEntry): boolean {
   if (e.kind !== 'item' || e.item.locked) return false;
   return svc === 'appraiser' ? !e.item.identified : e.item.identified;
 }
-export function openService(svc: ServiceSpot | null) { const n = N(); n.svc = svc; n.svcPick = []; n.appraised = null; n.townTab = 'town'; n.plotHot = null; sfx.ui(); }
+export function openService(svc: ServiceSpot | null) { const n = N(); n.svc = svc; n.svcPick = []; n.appraised = null; n.townTab = 'town'; n.plotHot = null; if (svc) sfx.uiTab(); else sfx.uiClose(); }   // #192: a page opened, a page put away
 export function servicePick(id: string) {
   const n = N(), e = S.g.bag.find(x => x.id === id);
   if (!n.svc || !e || !serviceApplies(n.svc, e)) { sfx.refuse(); return; }

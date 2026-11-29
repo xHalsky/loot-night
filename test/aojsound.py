@@ -139,20 +139,21 @@ async def main():
         heard = await until(lambda h: 'enrage' in h, 8000)
         check('enrage' in heard, 'a boss ENRAGED: enrage')
 
-        # loot: Heist makes every kill drop; it clinks on the stone, the looter picks it up, the bag takes it
+        # loot: Heist makes every kill drop; it clinks on the stone, you take it (#189: Space), the bag takes it
         await fight()
         await log()
         await ev("n.heist = 30; n.enemies.forEach(e => { e.hp = 0; e.maxHp = 100; e.boss = false; e.defId = 'skeleton'; }); n.reserve = []; 0")
         await pg.wait_for_timeout(600)
         heard = await log(False)
         check('rpg_floordrop' in heard, 'drops land on the stone: rpg_floordrop')
+        await ev("g.bag = []; 0"); await pg.keyboard.down(' '); await pg.wait_for_timeout(700); await pg.keyboard.up(' ')
         for _ in range(60):
             heard = await log(False)
             if 'rpg_pickup' in heard and any(c in heard for c in ('rpg_loot', 'legendary', 'bagfull')):
                 break
             await pg.wait_for_timeout(150)
         heard = await log()
-        check('rpg_pickup' in heard, 'the looter picks it up: rpg_pickup')
+        check('rpg_pickup' in heard, 'taken (Space): rpg_pickup')
         check(any(c in heard for c in ('rpg_loot', 'legendary', 'bagfull')), 'the bag takes it: ' + ', '.join(c for c in heard if c in ('rpg_loot', 'legendary', 'bagfull')))
         await ev("n.heist = 0; 0")
 
@@ -167,7 +168,7 @@ async def main():
         check('wipe' in heard and 'slam' in heard, 'PARTY WIPE: the dirge, then the desk slam (real life)')
         check(await ev("n.location") == 'town', '...and the party wakes in town')
         await pg.evaluate(GO, 'townTab|tree'); await pg.wait_for_timeout(100)
-        check('rpg_ui' in await log(), 'the town\'s tabs: rpg_ui')
+        check('rpg_tab' in await log(), 'the town\'s tabs: rpg_tab (#192)')
 
         check(not errs, 'no page errors ' + str(errs[:2]))
         await b.close()
