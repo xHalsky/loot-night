@@ -482,6 +482,46 @@ def rip(d=0.3):
     return y + 0.45 * grit(d + 0.05, d * 0.5, 1200, 7000, 1500)
 
 
+# ---------------------------------------------------------------- paper and stairs (#179)
+def crumple(d, squeezes, dens=700, bright=1.0):
+    """Paper crumpled in a fist: crackles in bursts (one per squeeze: (at, width) in seconds), each crackle a tiny click
+    in its own band (the sheet's folds snapping), a few loud, most small; a dry rustle under them."""
+    n = secs(d)
+    t = np.arange(n) / SR
+    env = sum(np.exp(-0.5 * ((t - a) / w) ** 2) for a, w in squeezes)
+    y = np.zeros(n)
+    k = 0
+    while k < n:   # clumps of crackles following the squeezes (a fold gives, then the next)
+        k += int(D.rng.exponential(SR / (dens * max(0.03, env[min(k, n - 1)]))))
+        if k >= n:
+            break
+        for j in range(int(D.rng.integers(1, 5))):
+            L = int(D.rng.uniform(0.0003, 0.0018) * SR) + 4
+            fc = float(D.rng.uniform(1800, 8500)) * bright
+            c = D.bp(D.rng.standard_normal(L + 40), fc * 0.7, min(10500, fc * 1.4), 2)[:L + 40] * np.exp(-np.arange(L + 40) / L)
+            place(y, c * env[k] * min(3.0, D.rng.pareto(2.5) + 0.3) * 0.4, k / SR + j * float(D.rng.uniform(0.002, 0.007)))
+    rustle = D.bp(D.rng.standard_normal(n), 1200, 7500, 2) * env * 0.035
+    return y + rustle
+
+
+def stone_step(who, k, g=1.0):
+    """One foot landing on a stone stair: the heel's knock on the step and the scuff; then who it is: the knight's mail
+    shivers and his sabaton clinks, the rogue barely lands, the mage's robe swishes, the priest's staff taps the step."""
+    m = Mix()
+    soft = 0.45 if who == 'rogue' else 1.0
+    m.add(thunk(150 + 25 * D.rng.random() - k * 4, 0.07, 0.016), 0, 0.7 * soft)
+    m.add(slap(0.008, 1400, 6500), 0, 0.35 * soft)
+    m.add(grit(0.06, 0.016, 1500, 6500, 1800), 0.004, 0.35 * soft)
+    if who == 'knight':
+        m.add(mail(0.12, 0.035), 0.008, 0.28)
+        m.add(tink(2600 + 200 * D.rng.random(), 0.05, 0.008), 0.003, 0.12)
+    elif who == 'mage':
+        m.add(D.bp(D.white(0.14), 700, 3000) * D.env_lin(0.14, [(0, 0), (0.04, 1), (0.14, 0)]), 0, 0.22)
+    elif who == 'priest' and k % 2 == 0:
+        m.add(woodtap(620, 0.07), 0.06, 0.4)
+    return m.out() * g
+
+
 def timp(note='D2', d=1.6, vel=1.0, seed=700):
     """A timpani hit d long, let go over its last 40% (the console's own decays longer)."""
     y = ps1.from_psr(ps1.timpani_hit(nf(note), d, vel, seed=seed))
@@ -1479,14 +1519,28 @@ def register(cue, write, kenney):
         play(m, 'bell', 'D2', 1.65, 3.0, 0.7)
         out('wipe', m, drive=1.6, wet=0.34, decay=2.6)
 
-    @cue('rpg_page')
-    def _page():
-        """A path card taken (the route choice): parchment, a step down."""
+    @cue('rpg_descend')
+    def _descend():
+        """A path card taken (the route choice, #179): the party goes down the stair behind the floor's door, each in his
+        own step (the knight's mail, the rogue's soft boots, the mage's robe, the priest's staff), duller as they go
+        down; at the bottom the latch, the next floor's door swinging open and a harp rising: down we go."""
         D.seed(18700)
         m = Mix()
-        m.add(D.hp(K('cloth_2', 6), 1500)[:secs(0.18)], 0.0, 0.7)
-        m.add(woodtap(900, 0.08), 0.06, 0.4)
-        out('rpg_page', m, drive=1.2, wet=0.1, decay=0.9)
+        order = ['knight', 'rogue', 'mage', 'priest']
+        at = 0.0
+        for k in range(8):   # two steps each, close together: a quick, light cadence
+            x = stone_step(order[k % 4], k)
+            x = D.lp(x, 7500 - k * 480)                                   # further down the stair
+            m.add(x, at, 0.95 - k * 0.04)
+            at += 0.095 + 0.02 * D.rng.random()
+        d0 = at + 0.04
+        m.add(K('metal_latch', -3), d0, 0.6)                              # the latch at the bottom
+        m.add(thunk(190, 0.1, 0.03), d0 + 0.01, 0.35)
+        m.add(D.fade(K('creak_1', -6)[:secs(0.32)], 0.005, 0.12), d0 + 0.07, 0.4)   # a short swing, not a groan
+        m.add(D.lp(D.white(0.5), 1100) * D.env_lin(0.5, [(0, 0), (0.12, 1), (0.5, 0)]), d0 + 0.1, 0.18)   # the air of the next floor
+        for kk, n_ in enumerate(('D4', 'A4', 'D5', 'F#5')):              # and a harp rising: down we go
+            play(m, 'harp', n_, d0 + 0.12 + kk * 0.07, 0.9, 0.55 - kk * 0.05)
+        out('rpg_descend', m, drive=0.6, wet=0.2, decay=1.6)
 
     # ================================================ loot
     @cue('rpg_floordrop')
@@ -1580,15 +1634,17 @@ def register(cue, write, kenney):
 
     @cue('trash')
     def _trash():
-        """An item thrown in the bag's trash (#148): it lands in an iron bin, a crunch, two dull notes down."""
+        """An item thrown in the bag's trash (#148, #179): after the old desktop's recycle bin being emptied, not the
+        crypt's: a sheet crumpled up in two quick squeezes, dropped in the tin, a last rustle as it settles. Dry and clean
+        like a PC's own sound: not through the console."""
         D.seed(19500)
         m = Mix()
-        m.add(K('impact_tin_medium_002', -3), 0.0, 0.85)
-        m.add(D.fade(D.hp(K('cloth_2', -1), 900)[:secs(0.2)], 0.002, 0.06), 0.04, 0.55)
-        m.add(rattle(0.4, 6, 1500, 4200, 0.06), 0.02, 0.3)
-        for at, f in ((0.12, nf('D4')), (0.21, nf('A3'))):
-            m.add(iron(f, 0.3, 0.1, 0.4, BOWL), at, 0.4)
-        out('trash', m, drive=1.8, wet=0.12, decay=1.0)
+        m.add(crumple(0.34, [(0.05, 0.035), (0.19, 0.045)], 170), 0.0, 1.0)
+        m.add(D.lp(K('drop_leather', 4), 4000), 0.33, 0.3)               # the ball lands in the bin
+        m.add(K('impact_tin_medium_002', 5), 0.33, 0.16)                  # the tin, lightly
+        m.add(crumple(0.2, [(0.06, 0.04)], 70, 0.85), 0.35, 0.45)         # it settles
+        x = m.out()
+        write('trash', D.fade(x, 0.001, 0.03), 'desk')
 
     @cue('rpg_gold')
     def _gold():

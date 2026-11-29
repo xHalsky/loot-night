@@ -71,7 +71,7 @@ GROUPS = [
     ('Enraged', ['enrage_0', 'enrage_1', 'enrage_2', 'enrage_3']),
     ('The fallen', ['die_hollow', 'die_guardian', 'die_revenant', 'die_penitent', 'die_confessor', 'die_cherub_0', 'die_cherub_1',
                     'die_cherub_2', 'die_ironwing', 'die_vigil', 'die_gravedigger', 'die_abbot', 'die_gaoler', 'die_bellringer', 'die_inquisitor']),
-    ('The crypt', ['rpg_spotted', 'rpg_portal', 'rpg_victory', 'rpg_floor', 'rpg_page', 'wipe']),
+    ('The crypt', ['rpg_spotted', 'rpg_portal', 'rpg_victory', 'rpg_floor', 'rpg_door', 'rpg_descend', 'wipe']),
     ('Loot', ['rpg_floordrop_0', 'rpg_floordrop_1', 'rpg_glint', 'rpg_pickup_0', 'rpg_loot_0', 'rpg_loot_1', 'rpg_loot_2', 'rpg_loot_3', 'legendary',
               'bagfull', 'trash', 'rpg_gold', 'rpg_sell', 'rpg_souls', 'rpg_identify', 'rpg_list', 'rpg_build', 'rpg_tree', 'rpg_respec',
               'rpg_equip_0', 'rpg_unequip', 'rpg_drop', 'rpg_lock', 'rpg_ui_0', 'rpg_ui_1']),

@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.118.0 (2026-11-29)
+
+Paweł: the trash should sound like emptying the recycle bin in Windows 98; taking a route should sound like the
+party walking down stairs and doors opening, short but pleasant, so the click feels good (#179).
+
+- **Trash** (`trash`): a sheet crumpled in two quick squeezes (crackles in clumps over a dry rustle), dropped in the
+  tin, a rustle as it settles. Made from scratch in the spirit of the old desktop's bin, dry and clean like a PC's own
+  sound (not through the console). Mix 0.5 -> 0.4 (the same loudness).
+- **Route choice** (`rpg_descend`, replaces `rpg_page`): eight quick steps down a stone stair, the four heroes in turn
+  (the knight's mail, the rogue's soft boots, the mage's robe, the priest's staff), duller as they go down; the latch,
+  a short swing of the next floor's door, a breath of air, a harp rising D, A, D, F sharp. Through the console chain.
+- Sound only: sims unchanged.
+
 ## 0.117.0 (2026-11-29)
 
 Paweł: the floor ends when all battles are done; the level scrolling should stop and the party march to the right

@@ -109,7 +109,7 @@ export function choosePath(k: number) {
   if (card.map) { const e = removeEntry(card.map); if (e && e.kind === 'map') kind = e.map; }
   n.paths = null; n.mapAway = 0;
   n.floor++;
-  sfx.aoj('page');
+  sfx.aoj('descend');   // down the stair behind the door, through the next floor's (#179)
   if (kind !== 'plain') toast(`Next floor: ${MAP_INFO[kind].name}`, MAP_INFO[kind].color);
   startFloor(kind, card);
 }

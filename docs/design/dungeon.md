@@ -346,7 +346,8 @@ sill, the broken halo gilt on the keystone, a candle on an iron bracket each sid
 from below, with their sound (the bolt, the hinges groaning, the leaves landing against the walls); the party marches
 to the door on the stopped floor at `EXIT_PACE`, in marching order, the front hero picking up anything he walks over,
 and each hero steps up onto the sill and into the dark (`EXIT_FADE_SEC`, his HP bar gone with him). When the last is
-through, the floor is cleared (the bounty, the sound) and the route choice opens. About 1.5 s more per floor than the
+through, the floor is cleared (the bounty, the sound) and the route choice opens; taking a path plays the party
+going down the stair and through the next floor's door (`rpg_descend`, #179). About 1.5 s more per floor than the
 old walk out (`WALK_SEC`); the foreground's twisted pillar is eased aside while the door comes up, so it never stands
 in front of it. A shrine floor still ends at once (no walk); a vault floor's walk ends at its door.
 
@@ -502,6 +503,13 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
 
 ## Decisions
 
+- **Taking a path sounds like going down** (0.118.0, #179; Paweł, 2026-11-29: party members walking down stairs, then
+  doors opening, short but pleasant so the click feels good). `rpg_descend` replaces the parchment's rustle: eight
+  quick steps on a stone stair, the four heroes in turn (the knight's mail, the rogue's soft boots, the mage's robe, the
+  priest's staff), each duller than the last as they go down; the latch, a short swing of the next floor's door, a
+  breath of air and a harp rising D, A, D, F sharp. About 1.3 s before its tail. It follows the floor's door (#178): out
+  through it, down the stair, in through the next. Rejected: a long groaning door (the floor's door already has one,
+  and this has to feel quick); a fanfare (a boss slain's).
 - **A floor ends at its door** (0.117.0, #178; Paweł, 2026-11-29: the level scrolling stops, the party marches to the
   right end of the screen and through a visible door). The walk out used to just scroll on until the route map took
   over the battle area: nothing said the floor was over. Now the corridor ends in a wall with a door; the scroll stops

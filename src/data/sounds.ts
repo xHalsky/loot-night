@@ -17,7 +17,7 @@ export const MIX: Record<string, number> = {
   // step up; the big moves, the bosses' falls and the audio-first cues the loudest.
   // the audio-first ones a step over the rest, since every effect is trimmed under the music (AOJ_SFX_GAIN, #161)
   legendary: 1.4, bagfull: 1.0, goblin: 1.35, goblincatch: 1.09, goblinlost: 1.08, down: 1.0, enrage: 1.32,
-  wipe: 1.07, slam: 0.75, coins: 0.5, trash: 0.5,
+  wipe: 1.07, slam: 0.75, coins: 0.5, trash: 0.4,
   rpg_slash: 0.22, rpg_stab: 0.2, rpg_bolt: 0.2, rpg_smite: 0.2, rpg_bash: 0.5, rpg_backstab: 0.5, rpg_fire: 0.5,
   rpg_frost: 0.45, rpg_crit: 0.32, rpg_combo: 0.45, rpg_shieldbreak: 0.6, rpg_whiff: 0.15,
   rpg_hurt: 0.2, rpg_bite: 0.17, rpg_hex: 0.34, rpg_darkmend: 0.3,
@@ -29,7 +29,7 @@ export const MIX: Record<string, number> = {
   die_hollow: 0.45, die_guardian: 0.48, die_revenant: 0.45, die_penitent: 0.42, die_confessor: 0.42, die_cherub: 0.3,
   die_ironwing: 0.4, die_vigil: 0.4, die_gravedigger: 0.5, die_gaoler: 0.8, die_bellringer: 0.8, die_inquisitor: 0.8,
   die_abbot: 0.7,
-  rpg_spotted: 0.45, rpg_portal: 0.45, rpg_victory: 0.6, rpg_floor: 0.45, rpg_door: 0.5, rpg_page: 0.35,
+  rpg_spotted: 0.45, rpg_portal: 0.45, rpg_victory: 0.6, rpg_floor: 0.45, rpg_door: 0.5, rpg_descend: 0.6,
   rpg_floordrop: 0.3, rpg_glint: 0.3, rpg_pickup: 0.3, rpg_loot: 0.5, rpg_identify: 0.4,
   rpg_gold: 0.45, rpg_sell: 0.45, rpg_souls: 0.4, rpg_list: 0.4, rpg_build: 0.5, rpg_tree: 0.45, rpg_respec: 0.4,
   rpg_equip: 0.45, rpg_unequip: 0.4, rpg_drop: 0.4, rpg_lock: 0.45,
