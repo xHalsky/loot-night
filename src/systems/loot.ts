@@ -267,17 +267,29 @@ function loseDrop(l: Night['floorLoot'][number], kind: 'gutter' | 'sink') {
   toast(`Lost: ${entryName(l.entry)}.`, entryColor(l.entry));
   sfx.aoj('lost'); holdCue('lost');
 }
-/** The corridor moved dx grid px: the loot with it. At the left edge a common or uncommon gutters out; rare and up
- *  stop there and hold the walk (#189). */
+/** The corridor moved dx grid px: the loot with it. Rare and up stop just in front of the party and hold the walk
+ *  there (#190; one that fell behind that point holds where it lies); a common or uncommon goes on under the party and
+ *  gutters out at the left edge (#189). */
 export function moveFloorLoot(dx: number) {
   const n = N();
-  for (const l of n.floorLoot) if (!l.hold) l.x -= dx;   // grid px (core/arena.ts)
+  for (const l of n.floorLoot) {   // grid px (core/arena.ts)
+    if (l.hold) continue;
+    const was = l.x; l.x -= dx;
+    if (isHigh(l.entry) && was > T.LOOT_HOLD_X && l.x < T.LOOT_HOLD_X) l.x = T.LOOT_HOLD_X;
+  }
   for (const l of [...n.floorLoot]) {
-    if (l.hold || l.x > T.LOOT_EDGE_X) continue;
-    if (!isHigh(l.entry)) { loseDrop(l, 'gutter'); continue; }
-    l.x = T.LOOT_EDGE_X; const max = holdSec(l.entry); l.hold = { left: max, max, tick: 1 };
+    if (l.hold) continue;
+    if (!isHigh(l.entry)) { if (l.x <= T.LOOT_EDGE_X) loseDrop(l, 'gutter'); continue; }
+    if (l.x > T.LOOT_HOLD_X) continue;
+    const max = holdSec(l.entry); l.hold = { left: max, max, tick: 1 };
     PACE.holds++; holdCue('start');
   }
+}
+/** Something on the floor you could take now: a free bag slot for it (or auto-salvage takes it). After a fight the
+ *  party stays while there is (#190). */
+export function lootToTake(): boolean {
+  const n = N(), room = S.g.bag.length + toBag() < S.g.bagSize;
+  return n.floorLoot.some(l => room || (S.g.autoSalvage && l.entry.kind === 'item' && RARITIES.indexOf(l.entry.item.rarity) < 2));
 }
 
 /** The door has come up and the floor stopped (#189): a rare+ still on it never reaches the left edge, so it gets its

@@ -1,5 +1,6 @@
 # Loot by hand (#189): a click on a drop's pillar takes it (the name over it on hover, in its rarity colour), it flies
-# to the bag with its rarity's sparks; Space takes the oldest; a common at the left edge gutters out; a rare there holds
+# to the bag with its rarity's sparks; the click area is generous (#190); Space takes the oldest; a common at the left
+# edge gutters out; a rare stops in front of the party and holds
 # the walk (the bar under it, the taskbar's button lit with its bar); Light Fingers I takes commons by himself.
 # Run after `npm run build`; shoots test/pickup_*.png.
 import asyncio, os
@@ -33,8 +34,8 @@ async def main():
         await shot('test/pickup_pillars.png', 60, 172, 334)
         # 2. a click on the epic's pillar, high up, takes it: it flies to the bag
         bag0 = await ev("g.bag.length")
-        await pg.mouse.click(X(230), Y(140)); await pg.wait_for_timeout(260)
-        check(await ev(f"!n.floorLoot.some(l => l.entry.id === '{ids[3]}') && n.lootFlights.length === 1"), 'a click on the pillar takes it: in the air')
+        await pg.mouse.click(X(230 + 12), Y(140)); await pg.wait_for_timeout(260)   # 12 px off the pillar: generous (#190)
+        check(await ev(f"!n.floorLoot.some(l => l.entry.id === '{ids[3]}') && n.lootFlights.length === 1"), 'a click 12 px off the pillar takes it: in the air')
         await shot('test/pickup_flight.png', 60, 172)
         await pg.wait_for_timeout(700)
         check(await ev(f"g.bag.length === {bag0} + 1 && g.bag.some(e => e.id === '{ids[3]}') && n.fresh.some(f => f.id === '{ids[3]}')"), '...it lands in the bag with the yellow outline')
@@ -51,12 +52,12 @@ async def main():
         check(st[0] and st[1] > 0, f'a full bag: the nuh-uh, the drop stays on the floor {st}')
         await shot('test/pickup_full.png')
         await ev("g.bag = g.bag.filter(e => !e.id.startsWith('pad')); n.floorLoot = []; 0")
-        # 5. the walk: a common at the left edge gutters out, a rare there holds the walk
-        await ev("n.phase = 'walk'; n.phaseT = 0; 0")
-        c = await ev(f"L.loot.drop(0, 40)"); rr = await ev(f"L.loot.drop(2, 70)")
+        # 5. the walk: a common at the left edge gutters out, a rare stops in front of the party and holds the walk
+        await ev("n.phase = 'walk'; n.phaseT = 0; n.linger = 0; n.curioPlan = []; 0")
+        c = await ev(f"L.loot.drop(0, 40)"); rr = await ev(f"L.loot.drop(2, 190)")
         await pg.wait_for_timeout(1500)
         check(await ev(f"!n.floorLoot.some(l => l.entry.id === '{c}') && !g.bag.some(e => e.id === '{c}')"), 'a common at the left edge is lost')
-        check(await ev(f"!!n.floorLoot.find(l => l.entry.id === '{rr}')?.hold"), 'a rare at the left edge holds the walk')
+        check(await ev(f"!!n.floorLoot.find(l => l.entry.id === '{rr}')?.hold && n.floorLoot.find(l => l.entry.id === '{rr}').x === 162"), 'a rare stops in front of the front hero and holds the walk')
         s0 = await ev("n.walkScroll"); await pg.wait_for_timeout(500)
         check(await ev(f"n.walkScroll === {s0}"), '...the floor stands still')
         await pg.wait_for_timeout(5200)
@@ -68,7 +69,7 @@ async def main():
         await pg.wait_for_timeout(800)
         check(await ev("n.walkScroll") > s0, '...and the walk resumes')
         # 6. a legendary left at the edge, the player in Excel: the taskbar lights, it sinks
-        await ev("n.phase = 'walk'; 0"); lg = await ev("L.loot.drop(4, 26)")
+        await ev("n.phase = 'walk'; 0"); lg = await ev("L.loot.drop(4, 160)")
         await pg.keyboard.press('Tab'); await pg.wait_for_timeout(2500)
         mon = await ev("[n.monitor, !!n.switching, g.paused, n.pre, !!n.game, n.location, n.phase]"); check(mon[0] == 'excel', f'in Excel {mon}')
         await pg.screenshot(path='test/pickup_excel.png')

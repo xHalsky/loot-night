@@ -2,7 +2,7 @@ import { T } from '../config/tuning';
 import { updateCorpses, walkCorpses, clearCorpses } from './corpses';
 import { S, N, type MapKind } from '../core/state';
 import { spawnBattle, updateBattle, reviveHero, tickCooldowns } from './battle';
-import { rollBattleDrops, rollBattleExtras, removeEntry, entryName, moveFloorLoot, leaveFloorLoot, lootHolding, holdAtDoor } from './loot';
+import { rollBattleDrops, rollBattleExtras, removeEntry, entryName, moveFloorLoot, leaveFloorLoot, lootHolding, holdAtDoor, lootToTake } from './loot';
 import { ENEMY_SLOTS, MID_SLOT, POS_X } from '../core/arena';
 import { gainGold, gainSouls, startRun, bankRun, loseRun, blessCount } from './run';
 import { maxHp } from './stats';
@@ -48,12 +48,12 @@ function startFloor(map: MapKind | 'plain', card?: PathCard) {
     rollBattleDrops(n.floor, { count: T.VAULT_DROPS });
     n.noise += T.NOISE_VAULT;
     toast('Treasure Vault!', '#ff9a4d');
-    n.phase = 'walk'; n.phaseT = 0; n.battleIdx = T.BATTLES_PER_FLOOR; return;
+    n.phase = 'walk'; n.phaseT = 0; n.battleIdx = T.BATTLES_PER_FLOOR; n.linger = T.LOOT_LINGER_SEC; return;
   }
   planCurios();
   if (map === 'cursed') toast('Cursed Floor: your heals do half, every drop is one rarity better.', '#c77dff');
   if (map === 'goblin') toast('Goblin Den: a goblin after every battle.', '#9fe05a');
-  n.phase = 'walk';
+  n.phase = 'walk'; n.linger = 0;
 }
 
 function floorEnd() {
@@ -137,7 +137,11 @@ export function updateDungeon(realDt: number) {
   auraRegen(realDt, maxHp);   // the priest's blessing on his neighbours (#52, 1.6)
   if (n.phase === 'walk' || n.phase === 'curio' || n.phase === 'exit') tickCooldowns(realDt);   // between fights the cooldowns run too: party skills work there (#122)
   if (n.phase === 'curio') { updateCurio(realDt); return; }   // the party stands at a curio: your time, not the battle's
-  if (n.phase === 'walk' && lootHolding()) return;   // a rare+ at the left edge holds the walk (#189): nothing comes up, the party waits
+  if (n.phase === 'walk' && n.linger > 0) {   // after a fight the party stays while the loot lies there (#190): shorter once there is nothing left to take
+    if (!lootToTake()) n.linger = Math.min(n.linger, T.LOOT_LINGER_EMPTY_SEC);
+    n.linger -= dt; return;
+  }
+  if (n.phase === 'walk' && lootHolding()) return;   // a rare+ in front of the party holds the walk (#189, #190): nothing comes up, the party waits
   n.phaseT += dt;
   if (n.phase === 'walk') {   // the walk: WALK_SEC, plus any holds (#189: the loot is yours to take, nobody walks over it)
     if (!n.curioAt && !n.pack && !n.door && n.curioPlan.includes(n.battleIdx)) approachCurio();   // a curio comes into view (#99)
@@ -169,7 +173,7 @@ export function updateDungeon(realDt: number) {
         toast('The Abbot is down. The tithe is yours.', '#f2b84b'); sfx.victory();
       } else if (n.curioFight === 'woken') toast('The Abbot is down. His tithe is lost in the dark.', '#a999bd');   // you looked away (#169)
       else toast('The alarm falls silent. The chest stays jammed.', '#a999bd');
-      n.curioFight = false; n.phase = 'walk'; n.phaseT = T.WALK_SEC * 0.5;
+      n.curioFight = false; n.phase = 'walk'; n.phaseT = T.WALK_SEC * 0.5; n.linger = T.LOOT_LINGER_SEC;
     } else if (r === 'victory') {
       const boss = isBossBattle();
       rollBattleExtras();
@@ -182,7 +186,7 @@ export function updateDungeon(realDt: number) {
       }
       if (!n.goblin && (n.floorMap === 'goblin' || chance(T.GOBLIN_CHANCE * (n.goodDog > 0 ? T.GOOD_BOY_GOBLIN : 1)))) { n.goblin = { t: T.GOBLIN_SEC }; toast('A LOOT GOBLIN!', '#f2b84b'); sfx.goblin(); }
       n.battleIdx++;
-      n.phase = 'walk'; n.phaseT = 0;
+      n.phase = 'walk'; n.phaseT = 0; n.linger = T.LOOT_LINGER_SEC;   // the party stays while the loot lies there (#190)
     } else if (r === 'wipe') wipe();
   } else if (n.phase === 'descend') {   // a path taken: dark while the party goes down the stair (#181)
     if (n.phaseT >= T.DESCEND_SEC) arrive();
@@ -244,7 +248,7 @@ function wipe() {
   if (n.dog.stage === 'away' && !n.unplugged) triggerDog();
   toast(`[You] You slam the desk. Noise +${T.ECHO_SLAM_NOISE}.`, '#ff8a80');
   const trash = !n.enemies.some(e => e.boss);
-  n.floorLoot = []; n.lootFlights = []; n.lootSpace = null; n.dropQueue = []; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.descend = null; n.goblin = null; n.curio = null; n.curioAt = null; clearCorpses();
+  n.floorLoot = []; n.lootFlights = []; n.lootSpace = null; n.linger = 0; n.dropQueue = []; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.descend = null; n.goblin = null; n.curio = null; n.curioAt = null; clearCorpses();
   loseRun();
   boysSay(trash ? 'wipeTrash' : 'wipe');   // the boys' chat (#109)
   S.g.heroes.forEach(h => { h.downed = false; h.hp = maxHp(h); h.atb = 0; h.queued = null; });

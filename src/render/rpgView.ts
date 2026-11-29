@@ -364,13 +364,13 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   if (n.phase === 'mapChoice' && n.paths) return { paths: pathsView(hov, hovT) };
   // the party in marching order, front first (#52, 1.6): position 1 is S.g.heroes[0]
   const order = g.heroes.map((h, i) => ({ h, i }));
-  const holding = n.phase === 'walk' && lootHolding(), lastUp = g.heroes.map((h, i) => (h.downed ? -1 : i)).filter(i => i >= 0).pop() ?? -1;   // #189: the walk holds, the last hero looks back
+  const holding = n.phase === 'walk' && (lootHolding() || n.linger > 0);   // the party stays after a fight, or for a rare+ in front of it (#189, #190)
   const party = order.map(({ h }, position) => {
     const id = PAGE_ID[h.id];
     // the march out (#178): each hero walks on the stopped floor; at the door he steps up onto its sill and into the dark
     const ex = n.phase === 'exit' ? exitPose(position) : null;
     return { id, x: heroX(position), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / T.SWING_SEC : null,
-      ...(ex ? { walk: ex.k < 1, fade: ex.k, dy: -Math.round(ex.k * 5), hide: ex.k >= 1 } : {}), back: holding && position === lastUp };
+      ...(ex ? { walk: ex.k < 1, fade: ex.k, dy: -Math.round(ex.k * 5), hide: ex.k >= 1 } : {}) };
   });
   // the enemies: six positions, fodder in two lanes, the boss or the lieutenant behind them. The next pack stands in
   // the corridor ahead, as far right as the party still has to walk (#118); a newcomer runs in from off the right edge
@@ -434,7 +434,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   // (k: how far it has come, 0 to 1; still: how far it has to go, so the page knows where the floor will stop)
   const door = n.door ? { x: Math.round(n.door.x), open: n.phase === 'exit' ? Math.min(1, n.phaseT / T.DOOR_OPEN_SEC) : 0,
     k: n.door.x0 > T.DOOR_X ? (n.door.x0 - n.door.x) / (n.door.x0 - T.DOOR_X) : 1, still: n.door.x - T.DOOR_X } : null;
-  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, door, gone, lootFlights: lootFlightsView(), fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, door, gone, lootFlights: lootFlightsView(), grab: T.LOOT_GRAB_HALF, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null };
 }
 

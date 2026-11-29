@@ -18,7 +18,7 @@ avg = lambda f: sum(f(r) for r in rs) / len(rs)
 mins = lambda r: max(1e-9, r['pace']['combat'] / 60)
 g = lambda r, k, d=0: (r.get('loot') or {}).get(k, d)
 print(f'{len(rs)} seeded good nights (day {DAY}){" in " + DIR if DIR != "/home/claude/loot-night" else ""}')
-print(f"depth {avg(lambda r: r['depth']):.2f} | gold {avg(lambda r: r['gold']):.0f} | rare+ dropped/min {avg(lambda r: r['pace']['rarePlus'] / mins(r)):.2f} | items dropped/min {avg(lambda r: r['pace']['items'] / mins(r)):.2f} | bag at the end {avg(lambda r: r['bag']):.1f} | stars {avg(lambda r: r['stars']):.2f} | wipes {avg(lambda r: r['wipes']):.2f} | runs {avg(lambda r: r['runs']):.1f} | skipped at a full bag {avg(lambda r: r['skipped']):.1f}/night")
+print(f"depth {avg(lambda r: r['depth']):.2f} | gold {avg(lambda r: r['gold']):.0f} | rare+ dropped/min {avg(lambda r: r['pace']['rarePlus'] / mins(r)):.2f} | items dropped/min {avg(lambda r: r['pace']['items'] / mins(r)):.2f} | bag at the end {avg(lambda r: r['bag']):.1f} | stars {avg(lambda r: r['stars']):.2f} | wipes {avg(lambda r: r['wipes']):.2f} | runs {avg(lambda r: r['runs']):.1f} | a floor {avg(lambda r: r['pace']['floor']):.1f} s | skipped at a full bag {avg(lambda r: r['skipped']):.1f}/night")
 if 'loot' in rs[0]:
     tot = lambda k: sum(g(r, k) for r in rs)
     rp = (tot('pickedHigh') + tot('lostHigh')) or 1   # every rare+ drop (maps and feathers hold like a rare): taken or lost

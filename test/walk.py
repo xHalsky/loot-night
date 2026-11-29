@@ -1,6 +1,6 @@
 # The walk (#95, #99, #189): nobody walks to the loot or picks it up by walking over it; after the floor's last fight
-# the door comes up as normal, and where the floor stops a rare and an epic still lying there hold the march out until
-# they are taken (a click), a common stays behind; a curio comes into view off the right edge, the party stops at it,
+# the door comes up as normal; a rare, then an epic, stop in front of the party and hold the walk until taken (a
+# click, #190), a common stays behind; a curio comes into view off the right edge, the party stops at it,
 # and after the choice walks on past it (it goes by behind them, off the left edge) before the next fight.
 # Writes test/shots/walk_loot.png and test/shots/walk_curio.png (frames left to right, top to bottom).
 import asyncio, os
@@ -43,8 +43,13 @@ async def main():
         sheet(frames, 'test/shots/walk_loot.png')
         check(all(s[2] == 0 for s in seen), f'nobody picks anything up by walking ({[s[1] for s in seen]})')
         check(any(s[3] for s in seen), 'the door comes up all the same')
-        check(seen[-1][4] == 2 and seen[-1][0] == 'walk', f'where the floor stops, the rare and the epic hold the march out ({seen[-1]})')
-        await go('lootTake', 'l1'); await go('lootTake', 'l3'); await pg.wait_for_timeout(6500)
+        check(seen[-1][4] == 1 and 162 in seen[-1][1] and seen[-1][0] == 'walk', f'the rare stops in front of the party and holds the walk ({seen[-1]})')
+        await go('lootTake', 'l1'); await pg.wait_for_timeout(300)
+        for _ in range(60):
+            if await ev("n.floorLoot.some(l => l.hold)"): break
+            await pg.wait_for_timeout(100)
+        check(await ev("n.floorLoot.find(l => l.hold)?.entry.id") == 'l3', 'taken; the walk goes on and the epic stops in front of them in turn')
+        await go('lootTake', 'l3'); await pg.wait_for_timeout(6500)
         st = await ev("[g.bag.length, n.phase, n.floorLoot.length, n.lootFlights.length]"); check(st[0] == 2 and st[1] == "mapChoice", f"both taken: the party marches out, the common stays behind, the map {st}")
         # 2. a curio: comes in off the right edge, the party stops at it, then walks past it
         await go('path', '0'); await pg.wait_for_timeout(300)

@@ -8,7 +8,7 @@ import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { travelToDungeon, updateDungeon } from '../src/systems/dungeon';
 import { queueAbility } from '../src/systems/battle';
-import { ENEMY_SLOTS } from '../src/core/arena';
+import { ENEMY_SLOTS, POS_X } from '../src/core/arena';
 import { updateDrops, takeDrop } from '../src/systems/loot';
 
 let fail = 0;
@@ -47,14 +47,14 @@ t = 0; while (!n.pack && t < 5) { updateDungeon(DT); updateDrops(DT); t += DT; }
 ok(!!n.pack && Math.abs(t - T.PACK_PLANT_SEC) < 0.05, `loot ahead: the pack is placed on time all the same (${t.toFixed(2)} s)`);
 while (n.phase === 'walk' && t < 15) { updateDungeon(DT); updateDrops(DT); t += DT; }
 ok(n.phase === 'battle' && S.g.bag.length === 0, 'the fight starts with nothing picked up: the loot is yours to take');
-// a common at the left edge gutters out; a rare there holds the walk until it is taken
+// a common at the left edge gutters out; a rare stops just in front of the party and holds the walk until it is taken (#190)
 n = fresh();
-n.floorLoot = [{ entry: item('c'), x: T.LOOT_EDGE_X + 6, t: 0 }, { entry: item('r', 'rare'), x: T.LOOT_EDGE_X + 40, t: 0 }];
+n.floorLoot = [{ entry: item('c'), x: T.LOOT_EDGE_X + 6, t: 0 }, { entry: item('r', 'rare'), x: T.LOOT_HOLD_X + 50, t: 0 }];
 t = 0; while (n.floorLoot.some(l => l.entry.id === 'c') && t < 5) { updateDungeon(DT); updateDrops(DT); t += DT; }
 ok(!n.floorLoot.some(l => l.entry.id === 'c') && n.lootGone.some(g => g.kind === 'gutter') && S.g.bag.length === 0, 'a common at the left edge is lost (it gutters out)');
 while (!n.floorLoot[0]?.hold && t < 10) { updateDungeon(DT); updateDrops(DT); t += DT; }
 const h = n.floorLoot[0]?.hold;
-ok(!!h && h.max === T.LOOT_HOLD_SEC.rare && n.floorLoot[0].x === T.LOOT_EDGE_X, `a rare stops at ${T.LOOT_EDGE_X} px from the edge and holds the walk for ${h?.max} s`);
+ok(!!h && h.max === T.LOOT_HOLD_SEC.rare && n.floorLoot[0].x === T.LOOT_HOLD_X && T.LOOT_HOLD_X > POS_X[0], `a rare stops at x ${T.LOOT_HOLD_X}, in front of the front hero (x ${POS_X[0]}), and holds the walk for ${h?.max} s`);
 const sc0 = n.walkScroll, ph0 = n.phaseT; for (let k = 0; k < 60; k++) { updateDungeon(DT); updateDrops(DT); }
 ok(n.walkScroll === sc0 && n.phaseT === ph0 && n.phase === 'walk', 'during the hold the floor and the party stand still');
 ok(takeDrop('r') && !n.floorLoot.length && n.lootFlights.length === 1, 'a click takes it: it flies to the bag');
@@ -62,7 +62,7 @@ for (let k = 0; k < 60; k++) { updateDungeon(DT); updateDrops(DT); }
 ok(n.walkScroll > sc0 && S.g.bag.some(e => e.id === 'r'), 'the walk resumes; it lands in the bag');
 // left there, it sinks when its time runs out
 n = fresh(); S.g.bag = [];
-n.floorLoot = [{ entry: item('l', 'legendary'), x: T.LOOT_EDGE_X + 2, t: 0 }];
+n.floorLoot = [{ entry: item('l', 'legendary'), x: T.LOOT_HOLD_X + 2, t: 0 }];
 t = 0; while (n.floorLoot.length && t < 30) { updateDungeon(DT); updateDrops(DT); t += DT; }
 ok(!n.floorLoot.length && n.lootGone.some(g => g.kind === 'sink') && !S.g.bag.length && t > T.LOOT_HOLD_SEC.legendary - 0.1, `a legendary left at the edge sinks after ${t.toFixed(1)} s; the toast says what was lost`);
 ok(n.toasts.some(x => x.text === 'Lost: l.'), 'the feed: "Lost: [name]."');
@@ -75,6 +75,25 @@ n.curio = null; n.phase = 'walk'; n.curioAt!.passed = true; n.phaseT = 0;
 let seen = false; t = 0;
 while (n.phase === 'walk' && t < 15) { updateDungeon(DT); t += DT; if (n.pack && n.curioAt && !seen) { seen = true; ok(n.curioAt.x < T.CURIO_GONE_X + n.pack.at + 1, 'placed while the curio passes behind, but it is off screen by the time the pack arrives'); } }
 ok(n.phase === 'battle' && !n.curioAt, 'the curio is gone when the fight starts');
+
+// after a fight (#190): the party stays while loot lies there, goes on soon once it is taken; no loot, a short stop
+const { updateBattle } = await import('../src/systems/battle');
+function won(loot: boolean) {
+  const m = fresh(); t = 0; while (m.phase === 'walk' && t < 10) { updateDungeon(DT); t += DT; }
+  m.enemies.forEach(e => { e.hp = 0; }); updateDungeon(DT);
+  m.floorLoot = loot ? [{ entry: item('w1'), x: 220, t: 0 }] : [];   // the fight's own drops replaced by one, or none
+  return m;
+}
+n = won(true);
+ok(n.phase === 'walk' && n.linger > 0, `a fight won with loot on the floor: the party stays (${n.linger.toFixed(1)} s)`);
+let s0 = n.walkScroll; t = 0; while (n.walkScroll === s0 && t < 10) { updateDungeon(DT); updateDrops(DT); t += DT; }
+ok(Math.abs(t - T.LOOT_LINGER_SEC) < 0.1, `...for ${t.toFixed(2)} s with the loot left lying there`);
+n = won(true); for (let k = 0; k < 30; k++) { updateDungeon(DT); updateDrops(DT); }
+takeDrop('w1'); s0 = n.walkScroll; t = 0; while (n.walkScroll === s0 && t < 10) { updateDungeon(DT); updateDrops(DT); t += DT; }
+ok(t <= T.LOOT_LINGER_EMPTY_SEC + 0.05, `...taken, it goes on ${t.toFixed(2)} s later`);
+n = won(false); s0 = n.walkScroll; t = 0; while (n.walkScroll === s0 && t < 10) { updateDungeon(DT); updateDrops(DT); t += DT; }
+ok(t <= T.LOOT_LINGER_EMPTY_SEC + 0.05, `no loot: a ${t.toFixed(2)} s stop`);
+void updateBattle;
 
 // the floor's last fight: the walk out, no pack
 n = fresh(); n.battleIdx = T.BATTLES_PER_FLOOR;

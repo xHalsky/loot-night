@@ -250,7 +250,7 @@ function liveBattleArea(ctx, vm, t) {
   const F = buf('live', BA_W, GS_H); clearFrame(F); bind(F);
   // the party in marching order, from the front (right)
   PARTY.length = 0;
-  for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, walk: m.walk, dy: m.dy, hide: m.hide, back: m.back });
+  for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, walk: m.walk, dy: m.dy, hide: m.hide });
   const battle = vm.mode === 'battle';
   const r = drawDungeon(F, t, {
     battle, live: { cam: vm.cam, walking: vm.walking }, cam: vm.cam, foreOff: battle ? 98 : vm.door ? doorForeOff(vm.cam, vm.door) : undefined,
@@ -322,7 +322,6 @@ function liveBattleArea(ctx, vm, t) {
   });
   for (const f of vm.floaters) floater(f.text, Math.round(f.x), Math.round(f.y), P[LIVE_IDX[f.idx] || 'moon'], f.big);
   for (const f of vm.flies) text(f.text, Math.round(f.x), Math.round(f.y), 'tiny', P[LIVE_IDX[f.idx] || 'moon'], { align: 'c', outline: P.void });
-  if (vm.goblin) liveHit(vm.goblin.x - 20, CHAR_Y - 46, 44, 52, 'goblin', '', 'Catch the loot goblin!');   // the goblin and his sack (#177)
   // the corner, the portal, the buffs
   cornerOverlay(vm.corner, t);
   const [px, pw] = portalButton({ inBattle: !vm.portalOk, label: vm.bank });
@@ -338,6 +337,7 @@ function liveBattleArea(ctx, vm, t) {
   // the party: press on a hero (or his portrait) and drag onto another to swap (grid doc §5d)
   vm.party.forEach((m, i) => { if (!m.hide) liveHit(m.x - 12, 150, 24, 48, 'hero', i, ''); });
   lootOverlay(vm, t);   // after the heroes: a click on a drop's pillar takes it, even with a hero standing in it (#189)
+  if (vm.goblin) liveHit(vm.goblin.x - 20, CHAR_Y - 46, 44, 52, 'goblin', '', 'Catch the loot goblin!');   // the goblin and his sack (#177), over the loot
   if (vm.drag) for (const rx of vm.drag.rings) floorRing(rx, t);
   // the skill bar: groups in marching order, keys with the hero; auras on the pilasters, x0.7 when out of position
   const bar = vm.bar;
@@ -359,9 +359,17 @@ function liveBattleArea(ctx, vm, t) {
 // the drops over the scene (#189): the whole pillar takes a click, the name over it on hover in its rarity colour, a
 // held one's bar under it draining in its rarity colour; then the flights
 function lootOverlay(vm, t) {
+  // the click areas (#190: generous, it's about clicking, not precision): each drop's reaches vm.grab px each side, split
+  // at the midpoint with a neighbour, from its pillar's top to the skill bar; added after the heroes, so they win
+  const byX = vm.loot.map((it) => it).sort((a, b) => a.x - b.x), G = vm.grab || 18;
+  byX.forEach((it, k) => {
+    const [ph] = LOOT_PILLAR[it.r] || LOOT_PILLAR.common, x = it.x;
+    const x0 = Math.round(Math.max(x - G, k > 0 ? (byX[k - 1].x + x) / 2 : -1e9)), x1 = Math.round(Math.min(x + G, k < byX.length - 1 ? (byX[k + 1].x + x) / 2 : 1e9));
+    const y0 = Math.max(BAND + 2, it.y - ph - 16);   // under the band (the corner, the portal, a curio's card)
+    liveHit(x0, y0, Math.max(1, x1 - x0), BAR_Y - y0, 'lootTake', it.id, '');
+  });
   for (const it of vm.loot) {
-    const IX = Math.round(it.x), IY = it.y, [ph, pw] = LOOT_PILLAR[it.r] || LOOT_PILLAR.common, col = P[(FLIGHT_COL[it.r === 'map' ? 'rare' : it.r] || FLIGHT_COL.common)[0]];
-    liveHit(IX - 3 - pw, IY - 6 - ph, 7 + 2 * pw, ph + 10, 'lootTake', it.id, '');
+    const IX = Math.round(it.x), IY = it.y, [ph] = LOOT_PILLAR[it.r] || LOOT_PILLAR.common, col = P[(FLIGHT_COL[it.r === 'map' ? 'rare' : it.r] || FLIGHT_COL.common)[0]];
     if (it.hold) {
       const bw = 24, bx = clamp(IX - bw / 2, 1, W - bw - 1), by = IY + 5, fill = Math.round((bw - 2) * it.hold.k), late = it.hold.left < it.hold.brk;
       rectI(bx, by, bw, 4, P.void); rectI(bx + 1, by + 1, bw - 2, 2, P.s2);

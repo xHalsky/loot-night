@@ -126,9 +126,8 @@ function fbm(x, y, s = 0, P = 0) { return (vnoise(x, y, s, P) * 0.57 + vnoise(x 
 const mixMat = (x, y, a, b, f) => (f > BAYER8[((y & 7) << 3) | (x & 7)] ? b : a);
 
 // ---------- primitives (into bound buffer) ----------
-let MIRX = null;   // a column to mirror what is drawn round (#189: the last hero turns to look back at a held drop)
 function put(x, y, v, mat = MAT, emi = EMI) {
-  x |= 0; y |= 0; if (MIRX !== null) x = 2 * MIRX - x; if (x < 0 || y < 0 || x >= BW || y >= BH) return;
+  x |= 0; y |= 0; if (x < 0 || y < 0 || x >= BW || y >= BH) return;
   const i = y * BW + x; B.V[i] = v; B.M[i] = mat; B.E[i] = emi; B.T[i] = TAG; B.A[i] = 1; B.DX[i] = DXV;
 }
 function rect(x, y, w, h, v, mat = MAT, emi = EMI) {

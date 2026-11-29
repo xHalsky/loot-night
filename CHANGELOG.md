@@ -3,6 +3,24 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.124.0 (2026-11-29)
+
+Paweł on 0.123.0: let the party stay after a fight so the loot can be collected (shorter with none on the floor); a
+generous grab area (clicking moving loot isn't fun; it's about clicking, not precision); rare loot waits in front of
+the party, not after they walked over it at the left edge (#190).
+
+- **The party stays after a fight** `LOOT_LINGER_SEC` (4 s) while loot lies on the floor, `LOOT_LINGER_EMPTY_SEC`
+  (0.5 s) once it's clear, with none, or with nothing on it that fits in the bag. The vault's drops and a curio's fight
+  too.
+- **Each drop's click area** reaches 18 px each side (`LOOT_GRAB_HALF`, split at the midpoint with a neighbour), from
+  its pillar's top to the skill bar; over the heroes' click area, under the goblin's.
+- **Rare and up stop in front of the party** (`LOOT_HOLD_X`, x 162, past the Knight's shield) and hold the walk there,
+  facing it; one that fell behind that point holds where it lies. Commons and uncommons still go on to the left edge.
+  The look back is gone.
+- 48 seeded bot nights, before -> after. Monday: a floor 39.6 -> 43.1 s, depth 5.83 -> 5.73, gold 224 -> 217, holds 0.27
+  -> 2.25 a night, rare+ lost 1.0% -> 0.7%, stars 3.00. Tuesday: a floor 39.7 -> 41.2 s, depth 5.77 -> 5.98, gold 228 ->
+  232, holds 0.42 -> 2.02, rare+ lost 2.5% -> 2.5%. Sim baselines updated.
+
 ## 0.123.0 (2026-11-29)
 
 Loot is picked up by hand, and Hixx learns Light Fingers (#189; Paweł approved the spec, the project doc

@@ -55,20 +55,20 @@ async def main():
         await cap('2. A common left on the floor: lost at the left edge')
         # the walk with nothing else coming up (no pack, no curio, no door), so only our drops reach the edge
         await ev("n.curioPlan = []; window.__calm = setInterval(() => { const m = window.__lootnight.S.g.night; m.pack = null; m.enemies = []; m.reserve = []; m.door = null; m.curioAt = null; m.goblin = null; }, 30); 0")
-        await ev("n.phase = 'walk'; n.phaseT = 0; L.loot.drop(0, 120); 0")
+        await ev("n.phase = 'walk'; n.phaseT = 0; n.linger = 0; L.loot.drop(0, 120); 0")
         await pg.mouse.move(X(200), Y(60), steps=8)
         await pg.wait_for_timeout(4200)
         # 3. a rare held at the edge, taken in time
-        await cap('3. A rare at the edge holds the walk (8 s): taken in time')
-        await ev("L.loot.drop(2, 90); 0")
+        await cap('3. A rare stops in front of the party and holds the walk (8 s): taken in time')
+        await ev("L.loot.drop(2, 230); 0")
         for _ in range(60):
             if await ev("n.floorLoot.some(l => l.hold)"): break
             await pg.wait_for_timeout(100)
         await pg.wait_for_timeout(3500)
-        await click(24, 150); await pg.wait_for_timeout(1800)
+        await click(162, 150); await pg.wait_for_timeout(1800)
         # 4. a legendary held while you are in Excel: the taskbar, the PC's ticks; lost
         await cap('4. A legendary held (20 s) while you are in Excel: the taskbar bar, the PC ticks. Lost.')
-        await ev("L.loot.drop(4, 60); 0")
+        await ev("L.loot.drop(4, 200); 0")
         for _ in range(60):
             if await ev("n.floorLoot.some(l => l.hold)"): break
             await pg.wait_for_timeout(100)

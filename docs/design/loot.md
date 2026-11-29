@@ -130,19 +130,30 @@ to the Souls counter instead. **A full bag:** the click gets the "nuh-uh" (the b
 and the drop stays on the floor; make room and click it again. Everything taken in a run is unbanked (a dashed mark on
 its bag cell) until the town portal banks it; a wipe loses it ([dungeon.md](dungeon.md), runs).
 
-**Loot you leave.** The walk carries the floor, and the drops on it, to the left. **A common or uncommon is lost at the
-left edge** (`LOOT_EDGE_X`, 24 px in): its pillar gutters out into its pool, no sound (`LOOT_GUTTER_SEC`). **Rare and
-up (and maps and feathers, which count as rare) stop there and hold the walk**: the floor and the party stand still, the
-last standing hero turns to look back, and a bar under the item in its rarity colour drains, `LOOT_HOLD_SEC` rare 8 s,
-epic 12 s, legendary 20 s, the item's name shown over it all the while. The pillar flickers, faster as the bar drains,
+**After a fight the party stays** (#190, Paweł: let the player collect the loot): `LOOT_LINGER_SEC` (4 s) standing
+where the fight ended while loot lies on the floor; once the floor is clear (all taken, none dropped, or nothing on it
+fits in the bag and auto-salvage takes none of it) only `LOOT_LINGER_EMPTY_SEC` (0.5 s). A Treasure Vault's drops and a
+curio's fight get the same stop.
+
+**Loot you leave.** The walk carries the floor, and the drops on it, to the left. **A common or uncommon goes on under
+the party and is lost at the left edge** (`LOOT_EDGE_X`, 24 px in): its pillar gutters out into its pool, no sound
+(`LOOT_GUTTER_SEC`). **Rare and up (and maps and feathers, which count as rare) stop just in front of the party**
+(`LOOT_HOLD_X`, x 162, past the Knight's shield; #190, Paweł: they wait in front of it, looking at it, not walk over it)
+**and hold the walk** there: the floor and the party stand still, facing it, and a bar under the item in its rarity
+colour drains, `LOOT_HOLD_SEC` rare 8 s, epic 12 s, legendary 20 s, the item's name shown over it all the while. One
+that fell behind that point (a goblin's) holds where it lies. The pillar flickers, faster as the bar drains,
 and in the last `LOOT_HOLD_BREAK_SEC` (3 s) it breaks up in dithered gaps. A click or Space takes it and the walk goes
 on. When the bar runs out its light dies, it sinks into the stone (`LOOT_SINK_SEC`) with a low thud and one dull bell
-(`rpg_lost`), and the feed says "Lost: [item name]." in its colour. Several rare+ drops each get their own hold. During a
-hold no pack comes up and nothing moves on the floor; the cooldowns run, as between fights; the clock and real life
-go on. **The floor's door** comes up after the last fight's walk as normal; where it stops, the floor stops short of the
-edge, so a rare+ still lying there gets its hold where it lies and the march out waits for it. What is still on the
-floor when you leave it (the door, the town portal, the night's end) stays behind; a rare+ left that way gets a feed
-line ("Left behind: ..."). Flights already in the air land.
+(`rpg_lost`), and the feed says "Lost: [item name]." in its colour. Several rare+ drops each get their own hold, one
+after another as they come up. During a hold no pack comes up and nothing moves on the floor; the cooldowns run, as
+between fights; the clock and real life go on. **The floor's door** comes up after the last fight's walk as normal;
+where it stops the floor, a rare+ still lying there gets its hold where it lies and the march out waits for it. What
+is still on the floor when you leave it (the door, the town portal, the night's end) stays behind; a rare+ left that way
+gets a feed line ("Left behind: ..."). Flights already in the air land.
+
+**The click area is generous** (#190, Paweł: clicking moving loot was no fun; it's about clicking, not precision): each
+drop's reaches `LOOT_GRAB_HALF` (18 px) to each side of it, split at the midpoint with a neighbour, from its pillar's
+top (under the band) down to the skill bar; it is over the heroes' (a click there takes the loot), under the goblin's.
 
 **When you're not watching** (Excel in front, leaning in, the phone in your hand, away): the taskbar's Age of Judgment
 button lights in the held item's rarity colour with its bar draining 2 px tall along its bottom, and flashes in the
@@ -210,6 +221,16 @@ swapped out. A locked item you haven't banked is still lost on a wipe (#52; tune
 into Souls as they land.
 
 ## Decisions
+
+- **The party stays after a fight, the click area is generous, and rare loot waits in front of the party** (0.124.0,
+  #190; Paweł on 0.123.0). After a fight with loot the party stood still only for the fight; the drops started moving
+  at once and had to be hit as they slid by. Now it stays 4 s (half a second once there's nothing to take), each drop
+  takes a click anywhere in an 18 px-wide reach of it, and a rare+ stops in front of the party rather than at the left
+  edge (it read as the party walking over it and only then waiting, looking back). This replaces the edge hold of
+  0.123.0 and the spec's "why the edge and not the door". Bot nights (48 seeded, Monday): a floor 39.6 -> 43.1 s,
+  depth 5.83 -> 5.73, holds 0.27 -> 2.25 a night, rare+ lost 1.0% -> 0.7%. My calls, for Paweł's review: the 4 s and
+  the 0.5 s; the stop ends early when nothing on the floor fits in the bag; the hold point at x 162 (past the Knight's
+  shield); the click area over the heroes' and under the goblin's.
 
 - **Loot is picked up by hand; Light Fingers** (0.123.0, #189; Paweł, 2026-11-29, the redesign chat; spec in the
   project doc `claude/loot-night-manual-pickup.md`). From minute 2 to the end of Tuesday the RPG asked almost nothing

@@ -27,13 +27,14 @@ ring, trinket). Old saves are renamed on load.
 **An encounter is a pack:** `PACK_MIN` + floor / 2 enemies (5 on floor 1, at most `PACK_MAX` 12), six on screen
 (`src/core/arena.ts`): fodder in two close lanes (front x 186, 226, 266; back x 205, 245, darker), a boss or a caster
 (the Confessor) behind them on the party's lane. **The party walks up to it** (#118; `systems/dungeon.ts`, `PACK_*`): once
-the walk has gone `PACK_PLANT_SEC` (1 s) the pack stands in the corridor just off the right edge (`PACK_ENTER_X`; after
+the walk has gone `PACK_PLANT_SEC` (1 s; the walk starts after the party's stop for the loot, `LOOT_LINGER_SEC`, #190,
+[loot.md](loot.md)) the pack stands in the corridor just off the right edge (`PACK_ENTER_X`; after
 a curio once the curio will be off the left edge by the time the pack is reached; loot on the floor does not move it,
 #189). It stands still, idling, and the corridor brings it in at `PACK_PACE` (about 3 s).
 When its front enemy is in view (`PACK_SPOT_X`) it has seen the party: a red **"!"** (crimson, a wine shade, the void
 outline) pops over every head with a short rising chirp, hops up 3 px and settles, and is gone after `PACK_ALERT_SEC`
 (0.5 s; #120). No HP bars while it comes up, and nothing
-can be hit ("No enemies in reach"). In position, the fight starts. A walk with no loot lasts about 4.1 s, as the old
+can be hit ("No enemies in reach"). In position, the fight starts. A walk with no loot lasts about 4.1 s (after the 0.5 s stop), as the old
 `WALK_SEC` (4 s) one did. The rest of the pack waits off screen and steps into a free position as the front ones die
 (`STEP_IN_SEC`, 0.6 s, running in from off the right edge). A pack member has `PACK_HP_MULT` (1.25) of a lone enemy's HP and
 `PACK_ATK_MULT` (0.7) of its attack (tuned in 0.59, #52 1.9: the good bot's fights take 9 to 12 s against the 8 to 12 s
@@ -339,8 +340,8 @@ sweep and level lock. The auto attack has no button.
 **The floor's door** (#178; `systems/dungeon.ts`, `DOOR_*`, `EXIT_*`; drawn by `floorDoor` in `render/page/live.js`). A
 floor ends when its battles are done. After the last fight (and once any curio is behind) the walk goes on
 `DOOR_PLANT_SEC` (0.4 s), then the corridor's end comes up from off the right edge (`DOOR_ENTER_X`; loot on the floor
-does not hold it back, #189: where it stops, a rare+ still lying there gets its hold and the march out waits for it,
-[loot.md](loot.md)) at `DOOR_PACE`: a wall of ashlar blocks closing the corridor on the
+does not hold it back, #189, though a rare+ coming up stops the walk in front of the party, and where the door stops a
+rare+ still lying there gets its hold and the march out waits for it, [loot.md](loot.md)) at `DOOR_PACE`: a wall of ashlar blocks closing the corridor on the
 curio row, its thickness showing at its left edge, a pointed arch in it with iron-bound oak double doors on a stone
 sill, the broken halo gilt on the keystone, a candle on an iron bracket each side (warm lights). When the arch reaches
 `DOOR_X` the scroll stops. The doors swing in over `DOOR_OPEN_SEC` onto a dark stair going down, a cold breath of light

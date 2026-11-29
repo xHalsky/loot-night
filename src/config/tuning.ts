@@ -194,9 +194,13 @@ export const T = {
   PACK_PLANT_SEC: 1, PACK_PACE: 75,
   PACK_ENTER_X: 350, PACK_SPOT_X: 326,   // grid px (core/arena.ts): the front enemy starts here, just off the 334 px area; spotted here
   PACK_ALERT_SEC: 0.5,            // the "!" when the pack sees the party: it hops up, then is gone (#120; was until the fight)
-  // Drops per kill (#52, 1.3): they fall where the enemy died; the front hero walks over them on the next walk (#95)
+  // Drops per kill (#52, 1.3): they fall where the enemy died
   // loot by hand (#189; claude/loot-night-manual-pickup.md): a click on a drop's pillar or Space takes it; *start* values
-  LOOT_EDGE_X: 24,                // grid px: at the battle area's left edge a common or uncommon is lost, a rare+ holds the walk
+  LOOT_EDGE_X: 24,                // grid px: at the battle area's left edge a common or uncommon is lost
+  LOOT_HOLD_X: 162,               // grid px: a rare+ stops here, just in front of the front hero (POS_X[0] 126; his shield reaches 150) and holds the walk (#190; was the left edge)
+  LOOT_LINGER_SEC: 4,             // after a fight the party stays this long while loot lies on the floor (#190)...
+  LOOT_LINGER_EMPTY_SEC: 0.5,     // ...and goes on this long after the floor is clear (no loot, all taken, or nothing that fits in the bag)
+  LOOT_GRAB_HALF: 18,             // grid px: a drop's click area reaches this far each side (to the midpoint with a neighbour), its pillar's top to the skill bar
   LOOT_HOLD_SEC: { rare: 8, epic: 12, legendary: 20 } as Record<string, number>,   // how long a rare+ holds the walk (a map or a feather: as a rare)
   LOOT_HOLD_BREAK_SEC: 3,         // its last seconds: the pillar breaks up, the taskbar flashes, the tick doubles
   LOOT_LIFT_SEC: 0.12, LOOT_FLIGHT_SEC: 0.55,   // a taken drop lifts off the stone, then flies into the bag (a legendary 30% longer)
