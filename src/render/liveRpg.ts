@@ -122,6 +122,9 @@ export function panelHitAt(x: number, y: number): Hit | null {
   return null;
 }
 
+/** The battle area's and the panel's hit regions now (grid px), for what the tutorial rings (#194). */
+export const liveHitsNow = () => hits;
+export const panelHitsNow = () => panelHits;
 /** The topmost hit region under a point in grid px (later regions are drawn over earlier ones). */
 export function liveHitAt(x: number, y: number): Hit | null {
   for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; }

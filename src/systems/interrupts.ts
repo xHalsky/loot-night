@@ -12,7 +12,7 @@ import { sfx } from '../ui/audio';
 import { MOM_LINES, MOM_REPLIES, COURIER_TALKS, FRIENDS_TALKS, type TalkStep } from '../data/content';
 import { PRE_BY_ID, type PreId } from '../data/preemptive';
 import { addBuff } from './curios';
-import { coach } from './coach';
+import { tut } from './tutorial';
 import { realLifeFree } from './reallife';
 import { herSay, boysLog, herRead } from './messages';
 import { phoneDead, drain } from './home';
@@ -59,7 +59,7 @@ export function spawnInterrupt(k: InterruptKind, force = false) {
   }
   n.interrupts.push({ kind: k, t: max, max, msgs: [], pend, pingAt: -9 });
   if (isCall(k) && n.phoneDown <= 0) sfx.vibCall();   // only calls buzz; face-down (Do Not Disturb): nothing does
-  coach('phone');
+  tut('ring');
   return true;
 }
 

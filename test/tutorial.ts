@@ -1,0 +1,93 @@
+// The tutorial system (#194, T1): the registry's word limits, and the scheduler's rules with a stepped clock: one at a
+// time, urgent first, 20 s between two that aren't urgent, Pointers one a minute while the clock runs, a Pointer
+// dropped 10 s after its trigger, the crawl under a Lesson, a Heads-up holding the night, done before the trigger
+// banks silently, closed twice banks, rev teaches again, the bank surviving a new game, Show again, off.
+// Run: npx tsx test/tutorial.ts
+const store: Record<string, string> = {};
+(globalThis as any).localStorage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; }, removeItem: (k: string) => { delete store[k]; } };
+(globalThis as any).performance ??= { now: () => Date.now() };
+import { T } from '../src/config/tuning';
+import { S, N, initialState } from '../src/core/state';
+import { startNight } from '../src/systems/night';
+import { TUT } from '../src/data/tutorial';
+import { setTutLive, tut, tutDid, tutCur, tutClose, tutGot, updateTutorial, tutScale, tutHolds, banked, tutReset, tutToggle, tutLog, tutRecord } from '../src/systems/tutorial';
+
+let fails = 0;
+const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
+
+// ---- the words (spec section 1)
+for (const [id, d] of Object.entries(TUT)) {
+  const words = d.title.split(/\s+/).length;
+  if (words > 3) ok(false, `${id}: title "${d.title}" is ${words} words`);
+  if (d.form === 'headsup') {
+    const lines = d.body.split(' / ');
+    if (lines.length > 3 || lines.some(l => l.replace(/\{[a-z]+\}/g, '99').length > 60)) ok(false, `${id}: a Heads-up has ${lines.length} lines, longest ${Math.max(...lines.map(l => l.length))}`);
+  } else if (d.body !== '{windup}' && d.body.length > 90) ok(false, `${id}: body ${d.body.length} characters`);
+  if (/—/.test(d.body + d.title)) ok(false, `${id}: an em dash`);
+}
+ok(true, `the registry: ${Object.keys(TUT).length} callouts, titles 3 words at most, bodies 90 characters, Heads-ups 3 lines of 60`);
+
+// ---- the scheduler
+setTutLive(true);
+const night = (day = 0) => {
+  S.g = initialState(); S.g.day = day; startNight(); S.g.howto = false; S.g.voice = null;
+  const n = N(); n.phoneScript = []; n.friendsLeft = 0; n.location = 'dungeon'; n.phase = 'walk'; n.apt.lastVisitEnd = 1e9;
+  return n;
+};
+const run = (sec: number) => { for (let i = 0; i < Math.round(sec * 20); i++) updateTutorial(0.05); };
+const cur = () => tutCur()?.id ?? '';
+
+let n = night();
+tut('flow'); run(0.1);
+ok(cur() === 'flow' && tutScale() === 1, 'a Pointer shows: no crawl');
+run(T.TUT_POINTER_SEC + 0.1); ok(cur() === '' && banked('flow'), `it goes after ${T.TUT_POINTER_SEC} s and is banked`);
+tut('portal'); run(1); ok(cur() === '', `the next one that isn't urgent waits: ${T.TUT_GAP_SEC} s apart`);
+run(T.TUT_GAP_SEC); ok(cur() === 'portal' && tutScale() === T.COACH_SLOW, 'then the Lesson: the game crawls');
+tut('steps'); run(0.1); ok(cur() === 'portal', 'one at a time');
+tutClose(); run(0.1); ok(cur() === '' || cur() === 'steps', 'closed');
+ok(!banked('portal'), 'closed without doing it: not banked (one more showing)');
+n.visit.stage = 'far'; tut('steps'); run(0.2); ok(cur() === 'steps', 'urgent: no spacing (footsteps)');
+n.monitor = 'excel'; run(0.1); ok(cur() === '' && banked('steps'), 'done (Tab): banked');
+n.monitor = 'rpg'; n.visit.stage = 'idle';
+run(T.TUT_GAP_SEC + 1); tut('portal'); run(0.2); ok(cur() === 'portal', 'the closed Lesson shows once more at its next trigger');
+tutClose(); run(0.1); ok(banked('portal'), `closed twice: banked (${T.TUT_SHOWS_MAX} showings at most)`);
+
+// Pointers: one a minute while the clock runs; dropped 10 s after the trigger
+run(T.TUT_GAP_SEC + 1);
+tut('bank'); run(0.2); ok(cur() === 'bank', 'a Pointer');
+run(T.TUT_POINTER_SEC + 0.1);
+tut('mood'); run(T.TUT_GAP_SEC + 1); ok(cur() === '' && !banked('mood'), `the next Pointer can't show within a minute, and after ${T.TUT_POINTER_WAIT_SEC} s it is dropped (not banked)`);
+ok(tutLog.some(l => l.id === 'mood' && l.how === 'dropped'), 'the overlay logs it: dropped');
+run(T.TUT_POINTER_GAP_SEC); tut('mood'); run(0.2); ok(cur() === 'mood', 'its next trigger, past the minute: shown');
+run(T.TUT_POINTER_SEC + 0.1);
+
+// done before its trigger: banked silently
+tutDid('town'); tut('town'); run(T.TUT_GAP_SEC + 1); ok(cur() !== 'town' && banked('town'), 'done before its trigger: banked, never shown');
+
+// never over a visit (except its own Lesson), Excel in front (unless about Excel)
+run(T.TUT_GAP_SEC + 1); n.visit.stage = 'hall'; tut('gear', 'x'); run(0.5); ok(cur() === '', 'never over a visit');
+n.visit.stage = 'idle'; n.monitor = 'excel'; run(0.5); ok(cur() === '', 'never over Excel unless it is about Excel');
+n.monitor = 'rpg';
+
+// a Heads-up holds the night; one at 20:00 and one more during the night
+n = night(1); run(0.1); tut('new_tue'); run(0.1);
+ok(cur() === 'new_tue' && tutHolds(), 'a Heads-up holds the night');
+tutGot(); run(0.1); ok(!tutHolds() && banked('new_tue'), 'Got it: banked');
+tutReset(); tut('new_tue'); run(0.2); ok(cur() === '', 'only one Heads-up at 20:00 a night');
+tut('asleep'); run(0.2); ok(cur() === 'asleep', 'and one more during the night');
+tutGot(); run(0.1);
+
+// rev: a changed mechanic teaches again
+const bank = JSON.parse(store['lootnight.prefs']).tutorial;
+bank.seen.loot = 1; store['lootnight.prefs'] = JSON.stringify({ ...JSON.parse(store['lootnight.prefs']), tutorial: bank });
+ok(TUT.loot.rev === 2, 'loot is rev 2 (manual pickup)');
+
+// the bank lives in the player's settings: a new game keeps it
+tutDid('skills'); S.g = initialState(); startNight(); ok(banked('skills'), 'a new game keeps the bank (lootnight.prefs, not the save)');
+ok(tutRecord().find(g => g.group === 'party')!.items.some(i => i.id === 'skills'), 'the record lists it under Your party');
+tutReset(); ok(!banked('skills'), 'Show tutorials again: cleared');
+tutToggle(); night(); tut('flow'); run(0.5); ok(cur() === '', 'Tutorials: off');
+tutToggle();
+
+console.log(fails ? `${fails} FAILED` : 'PASS');
+process.exit(fails ? 1 : 0);

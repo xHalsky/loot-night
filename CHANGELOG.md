@@ -3,6 +3,33 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.128.0 (2026-11-29)
+
+Paweł approved one tutorial system (spec `claude/loot-night-tutorial-handoff.md`); T1 of three (#194): the system.
+The audit of the build against the spec is posted on #194.
+
+- **The registry** (`src/data/tutorial.ts`): every callout's form, revision, group, title, line, target and flags, the
+  audit's wording in. Titles of 3 words, bodies of 90 characters, Heads-ups of 3 lines of 60 (`test/tutorial.ts`
+  checks them; two of the spec's titles were 4 words: "Talk to her", "Look at her").
+- **Three forms, one look:** Lesson (the ring, the callout, the crawl), Pointer (6 s, a click, or its target hovered),
+  Heads-up (centred, the frame dimmed, the game waiting, Got it with a click, Enter or Space). The book mark, the one
+  chime (two soft clean notes), the crawl written out on the very first Lesson, an hourglass after.
+- **The scheduler** (`src/systems/tutorial.ts`): one at a time, urgent first; 20 s apart, Pointers one a minute while
+  the clock runs (`TUT_*`, *start*); a Pointer dropped 10 s after its trigger; never over a visit (bar its own
+  Lesson), a minigame, the launch, the morning, Excel (unless about Excel); chains back to back; done before the
+  trigger banks silently; Heads-ups one at 20:00 and one more a night.
+- **The bank** in `lootnight.prefs` (not the save): two showings at most, `rev`, an old save's coach marks banked.
+  Pause, **How to play** is now the record (five tabs, newest first, tonight's stars), with **Show tutorials again**
+  and **Tutorials: on / off**.
+- **The coach marks moved onto it:** the footsteps (`steps`, now ringing the Excel task button), the phone (`ring`),
+  the old "loot" mark (`gear`: it taught equipping), the wind-up, the headset, lean in's three (cut to the length
+  rule). Her-at-your-door goes (the visits' own Lessons replace it in T2). Let's go's ask takes the look.
+- **The F1 overlay** logs each callout (id, form, clock, seconds, how it ended).
+- **Bots and sims run with tutorials off:** headless never turns it on; under automation it is off unless a test asks.
+  Seeded sims (good, idle) identical before and after.
+- **Tests:** `test/tutorial.ts` (new), `test/tutorial.py` (new; replaces `test/coach.py`), `test/lean.ts` and
+  `test/lean.py` on the new Lessons.
+
 ## 0.127.0 (2026-11-29)
 
 Paweł: remake the skill effects with more detail (fire a bigger fire with particles, not an orange circle; the healed

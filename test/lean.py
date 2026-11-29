@@ -1,5 +1,5 @@
 # Lean in (V12, #77; grid doc 7l), with the real mouse: Tuesday, her yoga; hold the door in the webcam view and past
-# 0.6 s the right screen is his view through the crack (the coach marks); the mouse leans 1 2 3 and the mirror, the
+# 0.6 s the right screen is his view through the crack (the tutorial's Lessons, #194); the mouse leans 1 2 3 and the mirror, the
 # wheel opens the door, the right button looks closer; her tell and the red bar; the plan on the approved layout;
 # her other timers (the couch, the kitchen, the bath ajar, the sheet mask). Screens test/shots/lean_*.png.
 import asyncio, os, time
@@ -20,7 +20,7 @@ async def main():
         go = lambda a, arg=None: pg.evaluate(GO, [a, arg]); ev = lambda js: pg.evaluate(EV, js)
         async def shot(name, wait=300):
             await pg.wait_for_timeout(wait); path = f'test/shots/lean_{name}.png'; await pg.screenshot(path=path); shots.append((name, path))
-        await pg.add_init_script('window.__lnDay = 1'); await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(500)
+        await pg.add_init_script('window.__lnDay = 1; window.__lnTutorials = true'); await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(500)
         await go('newGame'); await pg.wait_for_timeout(200)
         check(await ev("g.voice && !g.voice.chat.some(c => /lean in/.test(c[1]))"), "Tuesday: the boys' chat doesn't teach lean in (#141)")
         await go('voiceOk') if False else None
@@ -29,7 +29,7 @@ async def main():
         await go('howtoClose')
         await ev(QUIET); await go('portal'); await pg.wait_for_timeout(1500)
         check(await ev("n.apt.activity") == 'yoga', 'her yoga first')
-        check(await ev("n.coach && n.coach.id") == 'lean', 'coach mark 1 on the door')
+        check(await ev("(L.tut.cur() || {}).id") == 'lean1', 'coach mark 1 on the door')
         await shot('1_coach')
         # hold the door: find it in the webcam (cursor 'grab')
         door = None
@@ -43,7 +43,7 @@ async def main():
         check(await ev("!!n.lean"), 'held past 0.6 s: leaning in')
         await pg.mouse.move(296 + 984 * 0.64, 300); await pg.wait_for_timeout(500)
         await shot('2_stop3_yoga', 400)
-        check(await ev("n.coach && n.coach.id") == 'leanview', 'coach mark 2 on the slit')
+        check(await ev("(L.tut.cur() || {}).id") == 'lean2', 'coach mark 2 on the slit')
         await pg.mouse.move(296 + 984 * 0.1, 300); await pg.wait_for_timeout(300)
         await pg.mouse.move(296 + 984 * 0.64, 300); await pg.wait_for_timeout(300)
         for _ in range(6): await pg.mouse.wheel(0, -100); await pg.wait_for_timeout(400)
@@ -57,12 +57,12 @@ async def main():
         check(await ev("!!n.lean && !n.lean.focus"), 'right button up: back, still leaning')
         # her tell
         await ev("n.lean.safe = 0; n.lean.lookT = 0.01; 0"); await pg.wait_for_timeout(400)
-        check(await ev("n.lean.look") == 'tell' and await ev("n.coach && n.coach.id") == 'tell', 'her tell: coach mark 3')
+        check(await ev("n.lean.look") == 'tell' and await ev("(L.tut.cur() || {}).id") == 'lean3', 'her tell: coach mark 3')
         await shot('5_tell', 300)
         await pg.mouse.up(); await pg.wait_for_timeout(400)
         check(await ev("!n.lean && !n.peeking"), 'let go: back to the game')
         # her other timers
-        await ev("g.tipsSeen.push('coach:tell', 'coach:leanview', 'coach:lean'); n.coach = null; 0")
+        await ev("0")   # lean in's three Lessons are banked by now (#194)
         for name, js, u in [('couch', "n.apt.activity='tv'; n.apt.room='living'; n.apt.t=10; n.apt.dur=30", 0.64), ('kitchen', "n.apt.activity='tea'; n.apt.room='kitchen'; n.apt.t=8; n.apt.dur=16", 0.1),
                             ('bath', "n.apt.activity='bath'; n.apt.room='bathroom'; n.apt.ajar=true; n.apt.t=100; n.apt.dur=140", 0.38), ('mask', "n.apt.activity='mask'; n.apt.room='bathroom'; n.apt.t=60; n.apt.dur=80; g.owned.push('mirror')", 0.84)]:
             await ev(js + "; n.apt.moving = 0; n.apt.calm = 99; n.apt.calmHard = true; 0")

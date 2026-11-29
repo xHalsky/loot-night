@@ -28,6 +28,9 @@ declare module 'virtual:pagekit' {
     q4Hit(x: number, y: number, st: unknown): { a: string; c?: number; id?: string; tip?: string } | null;
     q4Cursor(kind: string): string;
     coach(id: string, o: { title: string; text: string; rect?: [number, number, number, number] }, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
+    tut(o: { form: string; title: string; lines: string[]; rect: [number, number, number, number] | null; side?: string; first?: boolean; noClose?: boolean; foot?: string }, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
+    coachRect(id: string): [number, number, number, number];
+    record(o: { groups: { group: string; name: string; items: { title: string; line: string }[] }[]; tab: number; tiles: string[]; tonight: string; off: boolean }, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     tip(tip: unknown, x: number, y: number): HTMLCanvasElement;
     inspect(bg: HTMLCanvasElement | null, o: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     morning(scene: string, data: unknown, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };

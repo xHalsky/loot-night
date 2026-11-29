@@ -1,3 +1,4 @@
+import { tutDid } from './tutorial';
 import { T } from '../config/tuning';
 import { maybeSelfie } from './selfies';
 import { wearing } from './wardrobe';
@@ -200,7 +201,7 @@ export function sendHerSoon() { const a = N().apt; if (a.asleep) return; a.force
 export function toggleHeadset() {
   const n = N();
   n.headset = !n.headset;
-  if (n.headset) { if (!S.g.tipsSeen.includes('coach:headset')) S.g.tipsSeen.push('coach:headset'); }   // found it alone: no coach mark (#49)
+  if (n.headset) tutDid('headset');   // found it alone: banked, never shown (#49, #194)
   if (!n.headset && n.zone > 0) toast('[You] Headset off: Zone lost.', '#ff9a4d');
   setHeadset(n.headset);
   sfx.click();

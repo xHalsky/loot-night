@@ -18,7 +18,7 @@ import { askAttention } from '../ui/attention';
 import { MARKS } from '../data/marks';
 import { overtimeGold } from './affixes';
 import { curioDmgMult, curioSpeedMult, partyCrit, partyCdMult } from './curios';
-import { coach } from './coach';
+import { tut } from './tutorial';
 import { POS_X, ENEMY_SLOTS, MID_SLOT, HEAD_Y } from '../core/arena';
 import { dropFromKill } from './loot';
 import { layFallen } from './corpses';
@@ -485,7 +485,7 @@ function bossMove(e: Enemy): boolean {
   const move = moveOf(e);
   if (move === 'slam' && e.acts % T.BOSS_SLAM_EVERY === 0) {
     e.wind = e.windMax = T.BOSS_WINDUP_SEC;
-    toast(`${e.name} winds up SMASH!`, '#ff8a80'); sfx.windup('smash', e.uid); coach('windup');
+    toast(`${e.name} winds up SMASH!`, '#ff8a80'); sfx.windup('smash', e.uid); tut('windup');
     return true;
   }
   if (move === 'loan' && e.acts % T.LOAN_EVERY === 0) {

@@ -19,7 +19,7 @@ import { musicOn, toggleMusic } from './ui/prefs';
 import { nightHeld, nudgeLetsGo, nudgeAge, letsGoHint } from './ui/hold';
 import * as hold from './ui/hold';
 import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS } from './data/heroes';
-import { queueAbility } from './systems/battle';
+import { queueAbility, abilityUnlocked } from './systems/battle';
 import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem } from './systems/bag';
 import { skipDrop, rollBattleDrops, genItem, itemEntry, mapEntry, toggleLock, isLocked, takeDrop, lootSpace } from './systems/loot';
 import { choosePath, returnToTown, travelToDungeon, catchGoblin, pickStartFloor, debugEndFloor } from './systems/dungeon';
@@ -56,7 +56,7 @@ import type { HeroId } from './core/state';
 import { setRpgTip, rpgTipShown, type RpgTip } from './render/liveRpg';
 import { setPanelPtr, shakeDx } from './render/rpgView';
 import { canWear } from './systems/gear';
-import { drawLiveRpg, liveHitAt, liveShown, livePointer, liveDragStart, liveDragEnd, liveDragging, drawLivePanel, panelHitAt, livePanelShown, liveDrewAt } from './render/liveRpg';
+import { drawLiveRpg, liveHitAt, liveShown, livePointer, liveDragStart, liveDragEnd, liveDragging, drawLivePanel, panelHitAt, livePanelShown, liveDrewAt, liveHitsNow, panelHitsNow } from './render/liveRpg';
 import { PK } from 'virtual:pagekit';
 import { phoneShown, phoneView, shopFlashed, voiceUp } from './render/phoneView';
 import { deskView, deskTip, feedView } from './render/deskView';
@@ -76,10 +76,11 @@ import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
 import { load, wipeSave } from './systems/save';
 import { addMood } from './systems/meters';
-import { closeCoach } from './systems/coach';
+import { tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked } from './systems/tutorial';
+import { TUT, RECORD_TILES } from './data/tutorial';
+import { pcSound } from './ui/pcsound';
 import { shopBuy, owns } from './systems/shop';
 import type { ShopId } from './data/shop';
-import { COACH } from './data/tips';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
@@ -177,7 +178,13 @@ const actions: Record<string, (arg: string) => void> = {
   startNight: () => startNight(),
   morning: () => toMorning(),
   resume: () => { S.g.paused = false; },
-  howtoOpen: () => { S.g.paused = false; S.g.howto = true; S.g.howtoPage = 0; S.g.howtoAll = true; },   // the pause menu's How to play: all four cards (#124)
+  howtoOpen: () => { recordOpen = true; recordTab = 0; },   // the pause menu's How to play: the record of what was taught (#194)
+  recordTab: a => { recordTab = Number(a); },
+  recordClose: () => { recordOpen = false; },
+  tutReset: () => { tutReset(); },   // Show tutorials again: they come back at their next triggers
+  tutToggle: () => { tutToggle(); },
+  tutGot: () => tutGot(),   // a Heads-up's Got it
+  tutClose: () => tutClose(),
   howtoNext: () => { S.g.howtoPage = (S.g.howtoPage ?? 0) + 1; sfx.click(); },   // Next: the next card (#101, #124)
   howtoClose: () => { S.g.howto = false; S.g.voice = null; S.g.howtoPage = 0; S.g.howtoAll = false; },
   voiceOk: () => voiceOk(),   // the boys' chat at 20:00: Let's go (the week, #56)
@@ -274,7 +281,6 @@ const actions: Record<string, (arg: string) => void> = {
   dbgCall: a => spawnInterrupt(a as 'courier', true),
   dbgGoblin: () => { N().goblin = { t: T.GOBLIN_SEC }; sfx.goblin(); },
   dbgSfx: a => audition(a),
-  coachClose: () => closeCoach(),
   dbgCalm: () => { N().apt.calm += 30; toast(`Debug: her next visit waits (calm ${Math.round(N().apt.calm)} s).`, '#a999bd'); },   // the framework's debug action (#19)
   dbgEpic: () => dbgDrop(itemEntry(genItem(N().floor, 3))),
   dbgLeg: () => dbgDrop(itemEntry(genItem(N().floor, 4))),
@@ -695,6 +701,7 @@ window.addEventListener('keydown', ev => {
   if (caughtT(performance.now()) >= 0) { ev.preventDefault(); caughtEnd(performance.now()); return; }   // her screen takes the key (V7)
   if (g.howto) { if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); if (g.voice) voiceOk(); else if (ev.key !== 'Escape' && howtoGame().next) actions.howtoNext(''); else actions.howtoClose(''); } return; }   // the voice note, the cards (Enter: the next one; Esc skips them): the night waits
   if (ev.key === 'Escape' && !g.paused && n.monitor === 'excel' && !n.switching && !n.game && (n.q4.focus || q4PromoOn())) { ev.preventDefault(); q4Key('Escape', false, false); return; }   // Q4: Esc leaves the macros (or closes HR's mail)
+  if (ev.key === 'Escape' && g.paused && recordOpen) { recordOpen = false; return; }   // the record: back to pause (#194)
   if (ev.key === 'Escape') { if (planOpen) { planOpen = false; return; } if (g.night?.photo) { closePhoto(); return; } g.paused = !g.paused; return; }   // her photo (#92): Esc closes it
   if (g.paused) return;
   if (n.switching) { ev.preventDefault(); return; }
@@ -901,6 +908,12 @@ const microCanvas = el('microArea') as HTMLCanvasElement, microCtx = microCanvas
 const rsSmallCanvas = el('rsSmall') as HTMLCanvasElement, rsSmallCtx = rsSmallCanvas.getContext('2d')!;
 type SmHit = { x: number; y: number; w: number; h: number; act: string; arg: string };
 let modalHits: SmHit[] = [], rsSmallHits: SmHit[] = [], modalWas = '', modalAt = 0, rsSmallAt = 0, rsSmallBg = 0, microAt = 0, inspectOpen = false;
+let recordOpen = false, recordTab = 0;   // pause, How to play: the tutorial's record (#194)
+/** The record: every callout banked so far by group, How to hide's tiles met so far, tonight's three stars. */
+function recordView() {
+  const n = S.g.night;
+  return { groups: tutRecord(), tab: recordTab, tiles: RECORD_TILES.filter(([id]) => banked(id)).map(([, tile]) => tile), tonight: n ? `Tonight: floor ${n.deepTarget}, unseen, happy` : '', off: tutIsOff() };
+}
 /** Let's go on the boys' chat at 20:00 (the week, #56; #108): the phone goes down, the chat stays in The Boys' until the
  *  next call; How to hide next on a night with a new tile, else the night starts. */
 function voiceOk() {
@@ -978,12 +991,13 @@ function drawSmallPieces() {
   if (ready && !inspectOpen && on('fuel') && g.monsters > 0 && !g.tipsSeen.includes('inspect:fuel') && !g.paused && !g.howto && n.tired >= T.TIRED_YAWN && !demandActive() && !n.switching && n.monitor === 'rpg') { g.tipsSeen.push('inspect:fuel'); inspectOpen = true; }
   if (inspectOpen && (!ready || n.game || n.pre || n.switching)) inspectOpen = false;
   // pause, How to hide
-  const modal = !ready ? '' : g.paused ? 'pause' : g.howto && !g.voice ? `howto${g.howtoPage ?? 0}` : n.photo ? 'photo' : '';   // each card draws its own dimmed frame (#124: they differ in height)   // the boys' chat comes first (#56); her photo beside the phone (#92)
+  if (!g.paused) recordOpen = false;
+  const modal = !ready ? '' : g.paused ? (recordOpen ? `record${recordTab}` : 'pause') : g.howto && !g.voice ? `howto${g.howtoPage ?? 0}` : n.photo ? 'photo' : '';   // each card draws its own dimmed frame (#124: they differ in height)   // the boys' chat comes first (#56); her photo beside the phone (#92)
   if (modal !== modalWas) { modalWas = modal; modalCanvas.style.display = modal ? 'block' : 'none'; modalAt = 0; if (!modal) modalHits = []; }
   if (modal && now - modalAt >= 66) {
     const first = modalAt === 0; modalAt = now;
     if (modal === 'photo') modalCtx.clearRect(0, 0, modalCanvas.width, modalCanvas.height);
-    const r = modal === 'pause' ? PK.pause(t) : modal === 'photo' ? PK.photo(n!.photo!.key, n!.photo!.t, { first: n!.photo!.first, time: fmtClock(n!.photo!.clock) }) : PK.howto(first ? composeFrame() : null, howtoGame(), t, false);
+    const r = modal === 'pause' ? PK.pause(t) : modal.startsWith('record') ? PK.record(recordView(), t) : modal === 'photo' ? PK.photo(n!.photo!.key, n!.photo!.t, { first: n!.photo!.first, time: fmtClock(n!.photo!.clock) }) : PK.howto(first ? composeFrame() : null, howtoGame(), t, false);
     modalCtx.drawImage(r.canvas, 0, 0); modalHits = r.hits;
   }
   // the microsleep: the lids close over the frame; shut, zzz
@@ -1019,24 +1033,110 @@ for (const [c, hits] of [[modalCanvas, () => modalHits], [rsSmallCanvas, () => r
   c.addEventListener('pointermove', ev => { c.style.cursor = smHitAt(hits(), ...smXY(c, ev)) ? 'pointer' : 'default'; hover.key = ''; });
 }
 
-// Coach marks (V11, #76): the renderer's ring and callout over the frame; the pointer goes through to what it points
-// at, except on the callout (its close box closes it).
+// The tutorial (#194; spec claude/loot-night-tutorial-handoff.md): the callout up now (systems/tutorial.ts), drawn by
+// the renderer over the frame: the ring round its target, the callout beside it (a Heads-up centred, the frame dimmed).
+// The pointer goes through to what it points at, except on the callout (its close box closes it); a Heads-up takes
+// every click (Got it). Let's go's ask (#173) has the same look; it is a gate, not banked.
 const coachCanvas = el('coachArea') as HTMLCanvasElement, coachCtx = coachCanvas.getContext('2d')!;
-let coachHits: SmHit[] = [], coachAt = 0;
+let coachHits: SmHit[] = [], coachAt = 0, tutRectNow: [number, number, number, number] | null = null;
+type R4 = [number, number, number, number];
+/** A rectangle in a canvas's own pixels, in frame pixels (the coach canvas's 640 x 360). */
+function frameOf(id: string, cw: number, ch: number, r: R4): R4 | null {
+  const e = el(id), b = e.getBoundingClientRect(), k = coachCanvas.getBoundingClientRect();
+  if (!b.width || !k.width || getComputedStyle(e).display === 'none') return null;
+  const fx = (v: number) => ((b.left + (v / cw) * b.width - k.left) / k.width) * 640, fy = (v: number) => ((b.top + (v / ch) * b.height - k.top) / k.height) * 360;
+  const x0 = Math.round(fx(r[0])), y0 = Math.round(fy(r[1])), x1 = Math.round(fx(r[0] + r[2])), y1 = Math.round(fy(r[1] + r[3]));
+  return [x0, y0, x1 - x0, y1 - y0];
+}
+type Hit4 = { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string };
+const unionOf = (hs: Hit4[]): R4 | null => { if (!hs.length) return null; const x0 = Math.min(...hs.map(h => h.x)), y0 = Math.min(...hs.map(h => h.y)), x1 = Math.max(...hs.map(h => h.x + h.w)), y1 = Math.max(...hs.map(h => h.y + h.h)); return [x0, y0, x1 - x0, y1 - y0]; };
+/** What a callout rings, in frame pixels: found among the hit regions of the canvas it lives on. */
+function tutRect(key: string, arg: string): R4 | null {
+  const live = (f: (h: Hit4) => boolean) => { const r = unionOf(liveHitsNow().filter(f)); return r && frameOf('rpgArea', 334, 232, r); };
+  const panel = (f: (h: Hit4) => boolean) => { const r = unionOf(panelHitsNow().filter(f)); return r && frameOf('spArea', 140, 232, r); };
+  const desk = (f: (h: Hit4) => boolean) => { const r = unionOf(deskHits.filter(f)); return r && frameOf('rsArea', 492, 360, r); };
+  const her = (f: (h: Hit4) => boolean) => { const r = unionOf(herHits.filter(f)); return r && frameOf('herArea', 148, 360, r); };
+  const hero = (id: string) => S.g.heroes.findIndex(h => h.id === id);
+  switch (key) {
+    case 'letsgo': return letsGoRect();
+    case 'portal': return live(h => h.act === 'townSpot' && h.arg === 'portal') ?? panel(h => h.act === 'portal');
+    case 'skill1': return live(h => h.act === 'ability' && h.arg === `${hero('knight')},1`);
+    case 'windupSkill': return live(h => h.act === 'ability' && h.arg === arg) ?? live(h => h.act === 'ability');
+    case 'drop': return live(h => h.act === 'lootTake' && h.arg === arg);
+    case 'bagItem': return panel(h => h.act === 'bagCell' && h.arg === arg);
+    case 'paths': return live(h => h.act === 'path');
+    case 'toTown': return live(h => h.act === 'toTown');
+    case 'plot': return live(h => h.act === 'townSpot' && h.arg === arg);
+    case 'treeTab': return panel(h => h.act === 'townTab' && h.arg === 'tree');
+    case 'flow': return frameOf('rpgArea', 334, 232, [3, 17, 72, 9]);
+    case 'outHero': return live(h => h.act === 'hero' && h.arg === arg);
+    case 'trash': return panel(h => h.act === 'trash');
+    case 'taskExcel': return desk(h => h.act === 'showExcel');
+    case 'taskRpg': return desk(h => h.act === 'showRpg');
+    case 'sleep': return desk(h => h.act === 'sleep');
+    case 'clock': return desk(h => h.tip === 'clock' || h.tip === 'witching');
+    case 'tired': return desk(h => h.tip === 'tired');
+    case 'drink': return desk(h => h.tip === 'drink');
+    case 'phone': return deskHits.some(h => h.act === 'phone') ? PK.coachRect('phone') : frameOf('phHand', 126, 252, [0, 0, 126, 252]);   // on the desk: its corners through the desk's camera
+    case 'phoneHand': return frameOf('phHand', 126, 252, [0, 0, 126, 252]);
+    case 'dog': return desk(h => h.act === 'dogHead');
+    case 'report': return [171, 72, 202, 96];   // Excel's report (the game screen at 157, 8; the report at 14, 64)
+    case 'heard': return her(h => h.tip === 'heard');
+    case 'hearts': return her(h => h.tip === 'patience');
+    case 'goodwill': return her(h => h.tip === 'goodwill');
+    case 'wake': return her(h => h.tip === 'wake');
+    case 'plate': return her(h => h.act === 'takePlate');
+    case 'coming': return her(h => h.tip === 'coming');
+    case 'ask': return her(h => h.tip === 'ask');
+    case 'herChat': return her(h => h.act === 'chatAnswer' || h.act === 'lapSitAnswer');
+    case 'door': return her(h => h.tip === 'door') ?? [2, 269, 144, 59];
+    case 'head': return [52, 198, 50, 46];
+    case 'webcam': return [4, 4, 140, 236];
+    case 'leanDoor': return PK.coachRect('lean');
+    case 'slit': return PK.coachRect('leanview');
+    case 'eye': return PK.coachRect('tell');
+    default: return null;
+  }
+}
+/** A callout's lines, filled in for now. */
+function tutLines(id: string): string[] {
+  const n = N(), d = TUT[id];
+  const fill = (s: string) => s.replace('{floor}', String(n.deepTarget)).replace('{windup}', windupLine());
+  return fill(d.body).split(' / ');
+}
+/** The wind-up's line names the best answer bought, with its key (#194 audit: on Monday only Taunt is ready). */
+function windupLine(): string {
+  const has = (id: string, slot: number) => { const h = S.g.heroes.find(x => x.id === id); return !!h && !h.downed && abilityUnlocked(h, slot); };
+  if (has('knight', 2)) return 'The boss winds up. Press 2: Bash stops the blow.';
+  if (has('knight', 1)) return 'The boss winds up. Press 1: Taunt draws it to Dutch.';
+  if (has('healer', 2)) return 'The boss winds up. Press S: Ward softens it.';
+  return 'The boss winds up a big blow. Brace for it.';
+}
 function drawCoachScreen() {
-  const g = S.g, c = g.night?.coach, now = performance.now();
+  const g = S.g, c = tutCur(), now = performance.now();
   const want = letsGoHint() === 2 && PK.ready() && phWas;   // Let's go asks for you (#173): its ring and callout, no close box, clicks go through
-  if (want) coachCanvas.style.display = 'block';   // shown before it is measured (hidden, it has no size)
+  const on0 = want || (!!c && PK.ready() && g.screen === 'night' && !g.paused && !g.howto && !(g.night?.scare) && caughtT(now) < 0 && !inspectOpen);
+  if (on0) coachCanvas.style.display = 'block';   // shown before it is measured (hidden, it has no size)
   const go = want ? letsGoRect() : null;
-  const on = !!go || (!!c && PK.ready() && g.screen === 'night' && !g.paused && !g.howto && !g.night?.scare && caughtT(now) < 0 && !inspectOpen);
+  const on = !!go || (on0 && !!c);
   coachCanvas.style.display = on ? 'block' : 'none';
-  if (!on) { coachHits = []; return; }
+  if (!on) { coachHits = []; tutRectNow = null; return; }
   if (now - coachAt < 66) return; coachAt = now;   // the ring marches at 15 fps
-  const r = go ? PK.coach('letsgo', { title: LETSGO_TIP.title, text: LETSGO_TIP.text, rect: go }, now / 1000)
-    : PK.coach(c!.id, { title: COACH[c!.id].title, text: COACH[c!.id].text }, now / 1000);
+  let r;
+  if (go) { const d = TUT.letsgo; r = PK.tut({ form: 'lesson', title: d.title, lines: [d.body], rect: go, side: 'right', noClose: true, foot: 'Nothing else answers until you do.' }, now / 1000); tutRectNow = null; }
+  else {
+    const d = c!.def, rect = d.target ? tutRect(d.target, c!.arg) : null;
+    tutRectNow = rect;
+    r = PK.tut({ form: d.form, title: d.title, lines: tutLines(c!.id), rect, side: d.side, first: c!.first }, now / 1000);
+  }
   coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0); coachHits = go ? [] : r.hits;
 }
-const LETSGO_TIP = { title: "Let's go", text: 'Press Let\'s go on your phone to start the night.' };
+// a Pointer goes when its target is hovered: it has done its job
+window.addEventListener('pointermove', ev => {
+  if (!tutRectNow || coachCanvas.style.display !== 'block') return;
+  const [x, y] = smXY(coachCanvas, ev), [rx, ry, rw, rh] = tutRectNow;
+  if (x >= rx && x < rx + rw && y >= ry && y < ry + rh) tutTargetHovered();
+});
 /** Let's go's pill in frame pixels, while it asks for you (letsGoHint 2); else null. */
 function letsGoRect(): [number, number, number, number] | null {
   const h = phHits.filter(x => x.act === 'voiceOk').sort((a, b) => a.y - b.y)[0];
@@ -1055,6 +1155,11 @@ window.addEventListener('pointerdown', ev => {
   ev.preventDefault(); ev.stopImmediatePropagation();
   if (h.act) { sfx.click(); actions[h.act]?.(''); coachAt = 0; }
 }, true);
+// the tutorial lives in the browser game only: under automation (the Playwright bots) it stays off unless a test asks
+// for it (window.__lnTutorials); the headless sims never turn it on (#194: bots and sims run with tutorials off)
+setTutLive(!navigator.webdriver || !!(window as unknown as { __lnTutorials?: boolean }).__lnTutorials);
+setTutChime(() => pcSound.tutorial());
+setTutBlock(() => inspectOpen || planOpen || !!S.g.night?.pre?.away || !!S.g.night?.photo);
 
 // Tooltips (V11, #76; grid doc 7k): the look of where the pointer is. The desk's glass on the desk, Windows 98's yellow
 // on the PC's taskbar, her paper on her panel and her windows, the RPG's leather card in the game screen (drawn by the
@@ -1269,6 +1374,7 @@ function drawPhone() {
 const phScroll = new Scroller();
 let phScrollRect: number[] | null = null, phScreenKey = '', phPending: { act: string; arg: string } | null = null;
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { feedScroll, phScroll, hold });   // for the tests
+Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tut: { log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
 const phXY = (ev: PointerEvent | WheelEvent) => { const r = phCanvas.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * phCanvas.width, ((ev.clientY - r.top) / r.height) * phCanvas.height] as const; };
 const phHitAt = (x: number, y: number) => { for (let i = phHits.length - 1; i >= 0; i--) { const h = phHits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; } return null; };

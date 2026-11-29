@@ -240,15 +240,47 @@ happening.
      off before the tag by her name says furious: she makes you breakfast). Foot: stars count when you log off with
      Sleep on the taskbar from 23:00; on Monday the night also ends by itself at 01:00, the run banked; a pulled plug
      gives none.
-- **Coach marks for the core loop** (`COACH` in `src/data/tips.ts`, `src/systems/coach.ts`, #42): the first
-  footsteps, her first time in the doorway, the first phone, the first loot and the first boss wind-up get a
-  callout next to the thing itself, and the game crawls at `COACH_SLOW` (a quarter speed). The renderer draws them
-  one way everywhere (grid doc 7k): a marching gold ring round the target and a copper one 1 px out, a glass callout
-  with a gold top row, a gold wedge toward the target, "The game crawls until you do it." and a close box; the
-  pointer goes through to the target, except on the callout. The crawl lasts until the player does it: Tab, answering her, opening the phone, equipping, a skill. It also clears when the
-  moment passes, after `COACH_MAX_SEC` real seconds, or with ✕. Once per save. A more important one bumps a
-  less important one (footsteps > doorway > phone > wind-up > loot), and the bumped one comes back next time.
-  Hidden while her caught screen is up.
+- **The tutorial: one system, taught by playing** (#194, T1; spec `claude/loot-night-tutorial-handoff.md`; the
+  registry `src/data/tutorial.ts`, the scheduler `src/systems/tutorial.ts`, drawn by `small.js` drawTut). It replaces
+  the coach marks (#42). Every teaching moment is a callout in one of three forms, in one look that nothing else uses:
+  the coach mark's glass callout with the gold top row, the **tutorial mark** (an open book, void on gold) at its left
+  end before the title, and **one chime** (`pcSound.tutorial`: two soft notes a fourth apart, clean, not the console
+  chain, not a Windows bell).
+  - **Lesson:** do it now. The marching gold ring round the target, the callout beside it with a wedge toward it, a
+    close box; the game crawls (`COACH_SLOW`) until you do it, its moment passes, `COACH_MAX_SEC` real seconds, or ✕.
+    The very first Lesson a player sees writes out "The game crawls until you do it."; after that a 5 x 5 hourglass
+    at the top row's right end says it.
+  - **Pointer:** a meter or a word shows up for the first time. The same ring and callout, no crawl; it goes after
+    `TUT_POINTER_SEC` (6 s), on a click, or when its target is hovered.
+  - **Heads-up:** something is about to change. The callout centred, 220 wide, the frame dimmed (a checker), the
+    game waiting; one gold **Got it** (click, Enter or Space).
+  - **The words:** a title of at most 3 words, a body of at most 90 characters (a Heads-up: 3 lines of 60), line one
+    what to do with its key, line two why; one thing per callout; plain, second person, the game's own voice
+    (`npx tsx test/tutorial.ts` checks every limit).
+  - **The rules** (`TUT_*` in `tuning.ts`): one at a time, the rest queued (urgent first: the footsteps, her at your
+    door, her tell, a wind-up, a loot hold, the phone; then Lessons, then Pointers); 20 s between two that aren't
+    urgent, Pointers at most one a minute while the night's clock runs, neither counting in town; a Pointer that
+    can't show within 10 s of its trigger is dropped and waits for the next time (never shown late); never over a
+    visit (except that visit's own Lesson), a minigame, the launch, the morning, Excel in front (unless it's about
+    Excel), the caught screen, pause; a chain (the guided first visit; lean in's three) comes back to back; done
+    before its trigger: banked silently; Heads-ups at most one at 20:00 and one more during a night; triggered by
+    first use, not by the schedule.
+  - **The bank** is the player's own settings (`lootnight.prefs`, `tutorial: { seen: { id: rev }, shows, off }`),
+    not the save: a reload, a replay and a new game from Monday never repeat one. Banked when done (a Pointer: when
+    shown; a Heads-up: Got it); closed without doing it, it shows once more at its next chance, then is banked. A
+    callout's `rev` goes up when its mechanic changes and it is taught once more. An old save's coach marks are banked
+    as their callouts on the first load (steps, ring, gear, windup, headset, lean in's three, the Goblin Fuel window,
+    the dog).
+  - **Pause, How to play** is the record: every callout banked so far, title and line, in five tabs (Your party,
+    Hiding, Excel, Phone and home, You), newest first; How to hide's pictures at the top of Hiding (only those met);
+    tonight's three stars in its corner; **Show tutorials again** (clears the bank) and **Tutorials: on / off**.
+  - **Bots and sims run with tutorials off:** the headless sims never turn it on, and under automation
+    (`navigator.webdriver`, the Playwright bots) it stays off unless a test asks (`window.__lnTutorials`). Seeded
+    outputs don't move.
+  - The F1 overlay logs each callout: id, form, the clock, seconds on screen, how it ended (done, shown, got, closed,
+    passed, dropped, waits).
+  - **Let's go's ask** (#173) has the same look with no close box ("Nothing else answers until you do."): a gate every
+    night the chat holds it, not banked.
 - **Her opening line** (`TIPS` in `src/data/tips.ts`, `src/systems/tips.ts`): "I'm watching my show, babe. Don't
   play all night, okay?" a few seconds into the first night (`TIP_HER_AT`), once per save, said through the door
   (#139). **No other tips** (#141, Paweł: no tutorial or meta tips in the game chat): the guild's first-time lines
@@ -259,10 +291,20 @@ happening.
   run's says to take the plate: there are no cans on Monday, #124) and,
   new, the cue that ends each activity (`END_HINT`: "The kettle clicked off. Tea, then maybe a snack run.").
   Later nights rely on the sound.
-- Tests: `npx tsx test/tips.ts`, `python3 test/onboarding.py` (screens: `test/onb_*.png`), `python3 test/coach.py`
-  (each coach mark, the crawl, clearing, the bump; screens: `test/coach_*.png`).
+- Tests: `npx tsx test/tips.ts`, `python3 test/onboarding.py` (screens: `test/onb_*.png`), `npx tsx test/tutorial.ts`
+  (the words and the rules), `python3 test/tutorial.py` (a Lesson in the browser, the bank across a new game, the
+  record; screens: `test/shots/tut_*.png`).
 
 ## Decisions
+
+- **One tutorial system, banked in the player's settings** (0.128.0, #194, T1; Paweł approved the spec 2026-11-29: the
+  cards before the first Monday were overwhelming, and nothing should repeat after a restart). The coach marks become
+  its Lessons; Pointers and Heads-ups are new; all three share the coach mark's look plus a book mark and one chime,
+  so a player knows it's tutorial time. The bank lives in `lootnight.prefs` beside the music setting, so a new game
+  from Monday doesn't teach again. Rejected: keeping it in the save (a new game would repeat Monday's lessons); a
+  per-form look (the point is one look); the old bump order (a queue by priority with spacing replaces it: a bumped
+  mark used to come back only at its next moment); turning tutorials off for the bots by a save flag (the Playwright
+  bots and the sims are told apart from players by `navigator.webdriver`, so no save or test has to carry it).
 
 - **Nothing answers until Let's go and the cards** (0.114.0, #173; Paweł fell into it: on a new game he clicked the
   portal before Let's go, which he hadn't noticed on the phone, and the party stood frozen in a dungeon that waited

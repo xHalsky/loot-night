@@ -121,6 +121,12 @@ export const PK = {
   /** Excel's pointers as CSS cursors: 'arrow', 'cell', 'fill'. */
   q4Cursor: (kind) => q4Cursor(kind),
   coach: (id, o, t) => drawCoachLive(id, o, t),
+  /** The tutorial's callout (#194), over the whole frame: { form, title, lines, rect, side, first, noClose, foot }. */
+  tut: (o, t) => drawTutLive(o, t),
+  /** The frame rectangle a built coach mark pointed at (lean in's door, slit and eye: they move with the lean). */
+  coachRect: (id) => coachTarget(id),
+  /** The pause record, How to play (#194): { groups, tab, tiles, tonight, off }; hits: tabs, Back, reset, on / off. */
+  record: (o, t) => drawRecordLive(o, t),
   /** A tooltip over the whole frame, transparent (V11): { style: desk | pc | her, title, key, lines, note } at the pointer. */
   tip: (tip, x, y) => drawTipLive(tip, x, y),
   /** Caught (V7, #72; grid doc 7e): the full-frame scare, 640 x 360. rung 1 to 3, T seconds since the catch, cost the line. */

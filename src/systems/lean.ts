@@ -12,7 +12,7 @@ import { rand, clamp } from '../core/rng';
 import { addMood } from './meters';
 import { addGoodwill } from './goodwill';
 import { owns } from './shop';
-import { coach } from './coach';
+import { tut, tutCur, tutDid } from './tutorial';
 import { toastAs } from '../core/fx';
 const toast = toastAs('HER');
 import { sfx } from '../ui/audio';
@@ -54,7 +54,7 @@ function start() {
   const u = n.apt.activity === 'tea' ? 0.1 : n.apt.activity === 'mask' ? 0.84 : n.apt.room === 'bathroom' ? 0.38 : 0.64;   // each activity opens centred on her
   n.lean = { u, u0: u, slit: T.LEAN_SLIT_START, focus: false, look: 'busy', lookT: rand(...T.LEAN_LOOK_GAP), bar: 0, notchAt: -9, t: 0, safe: first ? T.LEAN_FIRST_SAFE_SEC : 0 };
   if (first) S.g.tipsSeen.push('lean:first');
-  coach('leanview');
+  tutDid('lean1'); tut('lean2');   // leaning in: the door's Lesson is done (or banked, if he found it alone)
 }
 export function stopLean() { const n = N(); n.lean = null; n.leanHold = 0; }
 
@@ -63,7 +63,7 @@ export function updateLean(dt: number) {
   const n = N(), a = n.apt;
   if ((a.activity === 'shower' || a.activity === 'bath') && a.moving <= 0) n.leanFog = T.MIRROR_DEFOG_SEC; else n.leanFog = Math.max(0, n.leanFog - dt);
   if (n.leanSpotted && (n.leanSpotted.t -= dt) <= 0) n.leanSpotted = null;
-  if (on('lean') && !n.lean && a.activity === 'yoga' && a.moving <= 0 && n.visit.stage === 'idle' && !n.game && n.location === 'dungeon') coach('lean');   // the first chance (week one 2b)
+  if (on('lean') && !n.lean && a.activity === 'yoga' && a.moving <= 0 && n.visit.stage === 'idle' && !n.game && n.location === 'dungeon') tut('lean1');   // the first chance (week one 2b)
   if (!n.peeking || !on('lean') || n.visit.stage === 'in' || n.pre?.away) { if (n.lean) stopLean(); n.leanHold = 0; return; }
   n.leanHold += dt;
   if (!n.lean) { if (n.leanHold >= T.LEAN_DELAY) start(); return; }
@@ -73,8 +73,8 @@ export function updateLean(dt: number) {
   if (!canLook()) { l.look = 'busy'; l.lookT = Math.max(l.lookT, 1); }
   else {
     l.lookT -= dt;
-    if (l.look === 'busy' && l.lookT <= 0 && l.safe <= 0) { l.look = 'tell'; l.lookT = T.SPOT_TELL_SEC; coach('tell'); }
-    else if (l.look === 'tell' && l.lookT <= 0 && n.coach?.id !== 'tell') { l.look = 'sees'; l.lookT = T.LEAN_LOOK_SEC; }   // her first tell crawls until you let go
+    if (l.look === 'busy' && l.lookT <= 0 && l.safe <= 0) { l.look = 'tell'; l.lookT = T.SPOT_TELL_SEC; tut('lean3'); }
+    else if (l.look === 'tell' && l.lookT <= 0 && tutCur()?.id !== 'lean3') { l.look = 'sees'; l.lookT = T.LEAN_LOOK_SEC; }   // her first tell crawls until you let go
     else if (l.look === 'sees' && l.lookT <= 0) { l.look = 'busy'; l.lookT = rand(...T.LEAN_LOOK_GAP); }
   }
   if (l.look === 'sees') l.bar += T.LEAN_SPOT_RATE * spotMult(l) * dt;

@@ -10,7 +10,11 @@ import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { updateLean, leanNotch, leanTo, leanFocus, leanMirror, leanStage, leanAct, spotMult } from '../src/systems/lean';
 import { abilitiesLocked } from '../src/systems/battle';
-import { closeCoach, updateCoach } from '../src/systems/coach';
+import { setTutLive, tutClose, updateTutorial, tutCur, tutReset } from '../src/systems/tutorial';
+setTutLive(true);   // the tutorial (#194): lean in's three Lessons
+const cur = () => tutCur()?.id;
+const closeCoach = () => tutClose();
+const show = () => updateTutorial(0.01);
 import { ROOM_DISTANCE } from '../src/data/apartment';
 import { updateApartment } from '../src/systems/apartment';
 import { bedAt, howtoTiles, voiceNote } from '../src/systems/week';
@@ -32,15 +36,15 @@ n = night(1);
 ok(n.apt.activity === 'yoga' && n.apt.calm > 0 && n.apt.calmHard, 'Tuesday opens with her yoga, and no visit while it lasts');
 ok(howtoTiles().ids.join() === 'listen,tab,answer,headset,lean' && howtoTiles().isNew.includes('lean'), 'How to hide: five tiles, Lean in new tonight');
 ok(!voiceNote()!.chat.some(c => /lean in|door open/.test(c[1])), "the boys' chat doesn't teach it (#141): the How-to card does");
-updateLean(0.01); ok(n.coach?.id === 'lean', 'coach mark 1: the door (she is doing yoga)'); closeCoach();
+tutReset(); updateLean(0.01); show(); ok(cur() === 'lean1', 'Lesson lean1: the door (she is doing yoga)'); closeCoach();
 n.peeking = true; run(T.LEAN_DELAY - 0.1); ok(!n.lean, 'holding the door: not yet...');
-run(0.2); ok(!!n.lean && n.coach?.id === 'leanview', `...past ${T.LEAN_DELAY} s you lean in (coach mark 2)`); closeCoach();
+run(0.2); show(); ok(!!n.lean && cur() === 'lean2', `...past ${T.LEAN_DELAY} s you lean in (Lesson lean2)`); closeCoach();
 ok(abilitiesLocked() === 'Eyes busy', 'Eyes busy: no skills');
 // the first lean is safe for 6 s
 yoga(); n.lean!.lookT = 0.1; run(T.LEAN_FIRST_SAFE_SEC - 0.5); ok(n.lean!.look === 'busy' && n.lean!.bar === 0, `the first lean: no tell in its first ${T.LEAN_FIRST_SAFE_SEC} s`);
-run(0.6); ok(n.lean!.look === 'tell' && n.coach?.id === 'tell', 'then her tell (coach mark 3)');
+run(0.6); show(); ok(n.lean!.look === 'tell' && cur() === 'lean3', 'then her tell (Lesson lean3, urgent: no spacing)');
 run(3); ok(n.lean!.look === 'tell' && n.lean!.bar === 0, 'the first tell crawls till you let go: it never spots you');
-n.peeking = false; run(0.05); updateCoach(0.01); ok(!n.lean && !n.coach, 'let go: back to the game');
+n.peeking = false; run(0.05); show(); ok(!n.lean && !cur(), 'let go: back to the game');
 
 // --- the red bar ---
 const bar = (slit: number, focus = false) => {

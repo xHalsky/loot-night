@@ -3,12 +3,12 @@
 // Windows 98 spirit (no Microsoft recording). For now: the game's loot hold calling you back (systems/lootcues.ts).
 import { q4Out } from './audio';
 
-type Tone = { f: number; dur: number; at?: number; vol: number; type?: OscillatorType; to?: number };
+type Tone = { f: number; dur: number; at?: number; vol: number; type?: OscillatorType; to?: number; atk?: number };
 function tone(o: Tone) {
   const a = q4Out(); if (!a) return;
   const { ctx, dest } = a, t = ctx.currentTime + (o.at ?? 0), g = ctx.createGain(), os = ctx.createOscillator();
   os.type = o.type ?? 'sine'; os.frequency.setValueAtTime(o.f, t); if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t + o.dur);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0006, t + o.dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.vol, t + (o.atk ?? 0.006)); g.gain.exponentialRampToValueAtTime(0.0006, t + o.dur);
   os.connect(g); g.connect(dest); os.start(t); os.stop(t + o.dur + 0.02);
 }
 function click(vol: number, lp = 2600, at = 0) {
@@ -19,6 +19,12 @@ function click(vol: number, lp = 2600, at = 0) {
   f.type = 'lowpass'; f.frequency.value = lp; g.gain.value = vol; s.buffer = b; s.connect(f); f.connect(g); g.connect(dest); s.start(t);
 }
 export const pcSound = {
+  /** The tutorial's one chime (#194): two soft notes, a fourth up, clean and round, the same every time. Not the
+   *  console chain (the game's), not a Windows-style bell (the PC's own wants, above): the game's own voice. */
+  tutorial() {
+    tone({ f: 659.3, dur: 0.34, vol: 0.045, atk: 0.02 }); tone({ f: 1318.5, dur: 0.18, vol: 0.006, atk: 0.02 });
+    tone({ f: 880, dur: 0.5, at: 0.14, vol: 0.05, atk: 0.02 }); tone({ f: 1760, dur: 0.22, at: 0.14, vol: 0.006, atk: 0.02 });
+  },
   /** A window wants you: two soft bell tones up, a little shimmer on the second. */
   want() {
     tone({ f: 880, dur: 0.16, vol: 0.05, type: 'triangle' }); tone({ f: 1760, dur: 0.1, vol: 0.012 });

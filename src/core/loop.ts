@@ -18,7 +18,7 @@ import { updateDrops } from '../systems/loot';
 import { checkNightEnd } from '../systems/night';
 import { updateHim } from '../systems/him';
 import { updateTips } from '../systems/tips';
-import { updateCoach, coachScale } from '../systems/coach';
+import { updateTutorial, tutScale, tutHolds } from '../systems/tutorial';
 import { updatePacing } from '../systems/pacing';
 import { updateBoys } from '../systems/boys';
 import { updateLaunch } from '../systems/launch';
@@ -28,7 +28,7 @@ const STEP = 1 / 60;
 /** One fixed step of the game, systems see docs/design/tech.md. */
 export function step(dt: number) {
   const g = S.g;
-  if (g.screen !== 'night' || g.paused || g.howto || !g.night) return;
+  if (g.screen !== 'night' || g.paused || g.howto || !g.night || tutHolds()) return;   // a Heads-up holds the night (#194)
   const life = !g.realLifeOff;   // debug (#52, 1.1): real life off, nobody is home
   updateMeters(dt);      // clocks, flow, mood, noise, busy, buffs
   updatePre(dt);
@@ -56,9 +56,9 @@ export function startLoop(render: () => void) {
   let acc = 0;
   const frame = (now: number) => {
     const real = Math.min(0.25, (now - last) / 1000);
-    updateCoach(real);
+    updateTutorial(real);   // the tutorial (#194): real seconds
     updateLaunch(real);   // the first Monday's launch (#127): its own clock, real seconds
-    acc += real * S.g.timeScale * coachScale();   // a coach mark makes the game crawl (#42)
+    acc += real * S.g.timeScale * tutScale();   // a Lesson makes the game crawl (#194)
     last = now;
     while (acc >= STEP) { step(STEP); acc -= STEP; }
     render();

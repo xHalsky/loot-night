@@ -1,0 +1,212 @@
+import { T } from '../config/tuning';
+import { S, N } from '../core/state';
+import { TUT, TUT_GROUPS, type TutDef, type TutGroup } from '../data/tutorial';
+import { tutBank, tutKeep } from '../ui/prefs';
+import { clockRate } from './meters';
+import { launchHolds } from './launch';
+import { fmtClock } from '../core/fx';
+
+// The tutorial system (#194; spec `claude/loot-night-tutorial-handoff.md`). It replaces the coach marks (#42) and the
+// How-to cards (#124): every teaching moment is a callout from the registry (data/tutorial.ts), in one of three forms,
+// shown by the rules below and banked in the player's settings (`lootnight.prefs`), so nothing repeats after a reload,
+// a replay or a new game. The game calls tut(id) at a callout's trigger and tutDid(id) when the player does the thing
+// (before its callout came, that banks it silently). Real time: the scheduler runs from the frame loop, not the step,
+// so it is not slowed by its own crawl. **Bots and sims run with tutorials off** (they never set it live), so no rule
+// here touches a seeded run.
+//
+// The rules (spec section 2):
+//  1. One at a time; the rest queue by priority: urgent, then Lessons (and Heads-ups), then Pointers.
+//  2. TUT_GAP_SEC between two that aren't urgent; Pointers at most one a TUT_POINTER_GAP_SEC while the night's clock
+//     runs. Callouts in town don't count (the clock is stopped there, nothing presses).
+//  3. A Pointer that can't show within TUT_POINTER_WAIT_SEC of its trigger is dropped and waits for the next trigger.
+//  4. Never over a visit (except that visit's own Lesson), a minigame, the launch, the morning, Excel in front (unless
+//     it's about Excel); nor over pause, a caught scare, the cards before the night.
+//  5. Done before its trigger: banked silently (tutDid).
+//  6. The first chance is safe while its Lesson isn't banked (the systems ask tutPending()).
+//  7. Heads-ups: at most one at 20:00 and one more during a night.
+//  8. Triggered by first use: the systems call tut(id) when it happens to this player.
+
+let live = false;
+/** main.ts turns it on in the browser game (not under automation: the bots in the Playwright tests play without). */
+export const setTutLive = (on: boolean) => { live = on; };
+const bank = () => tutBank(S.g?.tipsSeen ?? []);
+/** Tutorials are on: live and not switched off in the pause record. */
+export const tutOn = () => live && !bank().off;
+export const banked = (id: string) => (bank().seen[id] ?? 0) >= (TUT[id]?.rev ?? 1);
+/** Not banked yet and tutorials on: the systems keep its first chance safe (rule 6). */
+export const tutPending = (id: string) => tutOn() && !banked(id);
+
+interface Cur { id: string; t: number; arg: string; mark: number; town: boolean; clock: number; first: boolean }
+let cur: Cur | null = null;
+const queue: { id: string; at: number; arg: string }[] = [];
+let rt = 0, ct = 0, lastEnd = -1e9, lastPtr = -1e9;
+const GUIDED = ['steps', 'cover', 'clear'];   // the first visit, back to back (no spacing inside)
+let guided = false;
+/** A chain: the next one comes right after the one before it (the first visit; lean in's three), no spacing inside. */
+const PREV: Record<string, string> = { cover: 'steps', clear: 'cover', lean2: 'lean1', lean3: 'lean2' };
+const endedAt: Record<string, number> = {};
+let block: (id: string, d: TutDef) => boolean = () => false;
+/** main.ts: what only the page knows blocks a callout (the inspect window, the plan on the wall, the phone in hand). */
+export const setTutBlock = (f: (id: string, d: TutDef) => boolean) => { block = f; };
+
+/** The overlay's log (F1): each callout, its form, the clock when it showed, seconds on screen, how it ended. */
+export const tutLog: { id: string; form: string; clock: string; secs: number; how: string }[] = [];
+
+/** A callout's trigger came (rule 8). arg: what it rings when that's a thing (a drop's id, a hero's index). */
+export function tut(id: string, arg: string | number = '') {
+  const d = TUT[id];
+  if (!d || !tutOn() || banked(id) || !S.g.night) return;
+  if (cur?.id === id) return;
+  const q = queue.find(x => x.id === id);
+  if (q) { if (d.form === 'pointer') q.at = rt; q.arg = String(arg); return; }   // a Pointer's new trigger: its 10 s start again
+  queue.push({ id, at: rt, arg: String(arg) });
+}
+/** The player did the thing: its Lesson is done; one not shown yet is banked silently (rule 5). */
+export function tutDid(id: string) {
+  if (!live || !TUT[id] || banked(id)) return;
+  if (cur?.id === id) { end('done'); return; }
+  const i = queue.findIndex(x => x.id === id); if (i >= 0) queue.splice(i, 1);
+  endedAt[id] = rt; put(id);
+}
+function put(id: string) {
+  const b = bank(), d = TUT[id];
+  if (d.noBank) return;
+  b.seen[id] = d.rev; delete b.shows[id];
+  (b as { order?: string[] }).order = [...((b as { order?: string[] }).order ?? []).filter(x => x !== id), id];
+  tutKeep();
+}
+
+/** The callout up now, for main.ts to draw: its id, form, arg, seconds up, and whether to write out the crawl line. */
+export function tutCur() { return cur ? { id: cur.id, def: TUT[cur.id], arg: cur.arg, t: cur.t, first: cur.first } : null; }
+/** The game crawls under a Lesson. */
+export const tutScale = () => (cur && TUT[cur.id].form === 'lesson' ? T.COACH_SLOW : 1);
+/** A Heads-up holds the night (the game waits for Got it). */
+export const tutHolds = () => !!cur && TUT[cur.id].form === 'headsup';
+/** The close box (a Lesson closed without doing it: counted; a Pointer: shown). */
+export const tutClose = () => { if (cur) end(TUT[cur.id].form === 'pointer' ? 'shown' : 'closed'); };
+/** Got it (a Heads-up), click, Enter or Space. */
+export const tutGot = () => { if (cur && TUT[cur.id].form === 'headsup') end('got'); };
+/** The pointer is on a Pointer's target: it has done its job. */
+export const tutTargetHovered = () => { if (cur && TUT[cur.id].form === 'pointer' && cur.t > 0.5) end('shown'); };
+
+// ---- each callout's tests: done (the player did it), valid (its moment is still on), mark (taken when it shows)
+type Test = { done?: (c: Cur) => boolean; valid?: (c: Cur) => boolean; mark?: () => number };
+const gearCount = () => S.g.heroes.reduce((a, h) => a + Object.keys(h.gear).length, 0);
+const TESTS: Record<string, Test> = {
+  steps: { done: () => { const n = N(); return n.monitor === 'excel' || n.switching?.to === 'excel'; }, valid: () => ['far', 'hall', 'handle'].includes(N().visit.stage) },
+  ring: { done: () => N().game?.kind === 'phone', valid: () => N().interrupts.length > 0 },
+  gear: { mark: gearCount, done: c => gearCount() > c.mark, valid: c => S.g.bag.some(e => e.id === c.arg) },
+  windup: { done: () => S.g.heroes.some(h => h.queued !== null), valid: () => N().enemies.some(e => (e.wind ?? 0) > 0) },
+  headset: { done: () => N().headset, valid: () => N().visit.stage === 'idle' },
+  lean1: { done: () => !!N().lean || N().peeking, valid: () => N().apt.activity === 'yoga' && N().visit.stage === 'idle' },
+  lean2: { done: () => { const l = N().lean; return !l || Math.abs(l.u - l.u0) > 0.2; } },
+  lean3: { done: () => !N().lean },
+};
+/** More tests from the Issues that wire their callouts (T2, T3). */
+export function tutTests(more: Record<string, Test>) { Object.assign(TESTS, more); }
+
+/** Rule 4: what it may not show over right now. */
+function blocked(id: string, d: TutDef): boolean {
+  const g = S.g, n = g.night;
+  if (!n || g.screen !== 'night' || g.paused || g.howto || g.voice || launchHolds() || n.scare > 0) return true;
+  const visit = !['idle', 'passing'].includes(n.visit.stage) || !!n.lap;
+  if (visit && !d.visit && !d.urgent) return true;
+  if (n.game && !d.game) return true;
+  if ((n.monitor === 'excel' || n.switching) && !d.excel) return true;
+  if (n.lean && id !== 'lean2' && id !== 'lean3') return true;
+  return block(id, d);
+}
+const inTown = () => N().location === 'town';
+const clockRuns = () => clockRate() > 0;
+/** Heads-ups (rule 7): the night's at 20:00, and one more during it. */
+const HU_AT20 = new Set(['tonight', 'new_tue', 'new_wed', 'new_thu', 'new_fri', 'new_sat']);
+function spacingOk(id: string, d: TutDef): boolean {
+  if (d.form === 'headsup') { const h = (N().tutHu ??= { at20: 0, during: 0 }); return HU_AT20.has(id) ? h.at20 < 1 : h.during < 1; }
+  if (d.urgent || inTown() || (guided && GUIDED.includes(id)) || (PREV[id] && rt - (endedAt[PREV[id]] ?? -1e9) < 30)) return true;
+  if (rt - lastEnd < T.TUT_GAP_SEC) return false;
+  if (d.form === 'pointer' && clockRuns() && ct - lastPtr < T.TUT_POINTER_GAP_SEC) return false;
+  return true;
+}
+const rank = (d: TutDef) => (d.urgent ? 0 : d.form === 'pointer' ? 2 : 1);
+
+function show(q: { id: string; arg: string }) {
+  const d = TUT[q.id], b = bank() as { crawlSaid?: boolean }, n = N();
+  const first = d.form === 'lesson' && !b.crawlSaid;
+  if (first) { b.crawlSaid = true; tutKeep(); }
+  cur = { id: q.id, t: 0, arg: q.arg, mark: TESTS[q.id]?.mark?.() ?? 0, town: inTown(), clock: n.clock, first };
+  if (d.form === 'pointer' && clockRuns()) lastPtr = ct;
+  if (d.form === 'headsup') { const h = (n.tutHu ??= { at20: 0, during: 0 }); if (HU_AT20.has(q.id)) h.at20++; else h.during++; }
+  if (GUIDED.includes(q.id)) guided = true;
+  chime?.();
+}
+let chime: (() => void) | null = null;
+/** The one chime (ui/tutsound.ts), set by main.ts so the systems stay free of audio. */
+export const setTutChime = (f: () => void) => { chime = f; };
+
+function end(how: string) {
+  if (!cur) return;
+  const c = cur, d = TUT[c.id], b = bank();
+  cur = null; endedAt[c.id] = rt;
+  if (how === 'done' || how === 'shown' || how === 'got') put(c.id);
+  else if (how === 'closed' || how === 'passed') { b.shows[c.id] = (b.shows[c.id] ?? 0) + 1; if (b.shows[c.id] >= T.TUT_SHOWS_MAX) put(c.id); else tutKeep(); }
+  if (!c.town && !d.urgent && !(guided && GUIDED.includes(c.id))) lastEnd = rt;
+  if (c.id === 'clear' || !GUIDED.includes(c.id)) guided = false;
+  tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how });
+  if (tutLog.length > 60) tutLog.shift();
+}
+
+/** The frame loop (real seconds): runs the one up, or picks the next. */
+export function updateTutorial(dt: number) {
+  const g = S.g;
+  if (!live || !g.night || g.screen !== 'night') { if (cur) end('passed'); queue.length = 0; return; }
+  if (g.paused) return;
+  rt += dt; if (!g.howto && !g.voice && clockRuns()) ct += dt;
+  if (bank().off) { if (cur) end('passed'); queue.length = 0; return; }
+  if (cur) {
+    const d = TUT[cur.id], te = TESTS[cur.id];
+    cur.t += dt;
+    if (d.form === 'headsup') return;   // only Got it ends it
+    if (te?.done?.(cur)) { end('done'); return; }
+    if (te?.valid && !te.valid(cur)) { end(d.form === 'pointer' ? 'shown' : 'passed'); return; }
+    if (d.form === 'pointer' && cur.t >= T.TUT_POINTER_SEC) { end('shown'); return; }
+    if (d.form === 'lesson' && cur.t >= T.COACH_MAX_SEC && !d.urgent && cur.id !== 'cover') { end('passed'); return; }
+    if (d.form === 'lesson' && d.urgent && cur.t >= T.COACH_MAX_SEC) { end('passed'); return; }
+    if (blocked(cur.id, d) && !(d.form === 'lesson' && (d.visit || d.urgent))) {   // something it may not show over came up
+      if (d.form === 'pointer') end(cur.t >= T.TUT_POINTER_SEC / 2 ? 'shown' : 'dropped');
+      else { const c = cur; cur = null; queue.unshift({ id: c.id, at: rt, arg: c.arg }); tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how: 'waits' }); }
+    }
+    return;
+  }
+  // drop what can no longer show: a Pointer too long after its trigger (rule 3), a Lesson whose moment passed
+  for (let i = queue.length - 1; i >= 0; i--) {
+    const q = queue[i], d = TUT[q.id], te = TESTS[q.id];
+    const stale = d.form === 'pointer' && rt - q.at > T.TUT_POINTER_WAIT_SEC;
+    const gone = d.form !== 'headsup' && te?.valid && !te.valid({ id: q.id, t: 0, arg: q.arg, mark: 0, town: false, clock: 0, first: false });
+    if (stale || gone || banked(q.id)) { queue.splice(i, 1); if (stale || gone) tutLog.push({ id: q.id, form: d.form, clock: fmtClock(N().clock), secs: 0, how: stale ? 'dropped' : 'passed by' }); }
+  }
+  const order = [...queue].sort((a, b) => rank(TUT[a.id]) - rank(TUT[b.id]) || a.at - b.at);
+  for (const q of order) {
+    const d = TUT[q.id];
+    if (blocked(q.id, d) || !spacingOk(q.id, d)) continue;
+    queue.splice(queue.indexOf(q), 1);
+    if (d.form === 'headsup' && !spacingOk(q.id, d)) continue;
+    show(q);
+    return;
+  }
+}
+
+/** The pause record (How to play): every callout banked so far, by group, newest first inside a group. */
+export function tutRecord(): { group: TutGroup; name: string; items: { id: string; title: string; line: string }[] }[] {
+  const b = bank() as { order?: string[] }, order = b.order ?? Object.keys(bank().seen);
+  return TUT_GROUPS.map(([group, name]) => ({
+    group, name,
+    items: order.filter(id => banked(id) && TUT[id]?.group === group).reverse().map(id => {
+      const d = TUT[id];
+      return { id, title: d.title, line: d.record ?? d.body.replace(/\{[a-z]+\}/g, '').split(' / ').join(' ') };
+    }),
+  }));
+}
+/** Show tutorials again: the bank cleared (they come back at their next triggers); on / off kept. */
+export function tutReset() { const b = bank(); b.seen = {}; b.shows = {}; (b as { order?: string[]; crawlSaid?: boolean }).order = []; (b as { crawlSaid?: boolean }).crawlSaid = false; tutKeep(); queue.length = 0; if (cur) cur = null; }
+export function tutToggle() { const b = bank(); b.off = !b.off; tutKeep(); if (b.off && cur) end('passed'); }
+export const tutIsOff = () => bank().off;

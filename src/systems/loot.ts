@@ -7,7 +7,7 @@ const toast = toastAs('LOOT');   // feed tag (#49)
 import { LIFE_AFFIXES, CROSS_AFFIXES, INSOMNIAC_AFFIXES, SPECIAL_BY_ID, type SpecialAffix } from '../data/affixes';
 import { crossBonus, isWitching } from './affixes';
 import { sfx } from '../ui/audio';
-import { coach } from './coach';
+import { tut } from './tutorial';
 import { noteDrop, rareWhy, setRareWhy, PACE } from './pacing';
 import { blessPow } from './run';
 import { ENEMY_SLOTS, FLOOR_Y } from '../core/arena';
@@ -335,7 +335,7 @@ export function updateDrops(dt: number) {
     return;
   }
   announce(e);
-  if (bagFree() > 0) { S.g.bag.push(e); n.fresh.push({ id: e.id, t: T.BAG_NEW_SEC }); if (e.kind === 'item') coach('loot'); }
+  if (bagFree() > 0) { S.g.bag.push(e); n.fresh.push({ id: e.id, t: T.BAG_NEW_SEC }); if (e.kind === 'item') tut('gear', e.id); }
   else { n.dropPopup = { entry: e, t: T.DROP_WAIT_SEC }; sfx.bagFull(); toast('Bag full! The drop waits on the floor.', '#ff8a80'); }
 }
 
@@ -348,7 +348,7 @@ function landDrop(f: Night['lootFlights'][number]) {
     return;
   }
   announce(e);
-  if (bagFree() > 0) { S.g.bag.push(e); n.fresh.push({ id: e.id, t: T.BAG_NEW_SEC }); if (e.kind === 'item') coach('loot'); }
+  if (bagFree() > 0) { S.g.bag.push(e); n.fresh.push({ id: e.id, t: T.BAG_NEW_SEC }); if (e.kind === 'item') tut('gear', e.id); }
   else { n.dropPopup = { entry: e, t: T.DROP_WAIT_SEC }; sfx.bagFull(); toast('Bag full! The drop waits on the floor.', '#ff8a80'); }
 }
 /** Echo: a legendary makes him yell. Noise (less into the headset mic); she asks if she is awake. */

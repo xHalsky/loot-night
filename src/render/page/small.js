@@ -541,6 +541,117 @@ function drawCoachLive(id, o, t) {
   if (page.noClose) return { canvas: c, hits: [] };   // nothing to close: it goes when you do it
   return { canvas: c, hits: [{ x: x + w - 14, y: y + 4, w: 10, h: 10, act: 'coachClose', arg: '', tip: '' }, { x, y, w, h, act: '', arg: '', tip: '' }] };
 }
+// ---------------------------------------------------------------- the tutorial (#194)
+// One look for every teaching moment: the coach mark's glass callout with the gold top row, the tutorial mark (an open
+// book, void on gold) at its left end before the title, and one chime (the game plays it). Three forms:
+//  lesson  - the ring round the target, the callout beside it; the game crawls. The very first one writes it out
+//            ("The game crawls until you do it."); after that a 5 x 5 hourglass at the top row's right end says it.
+//  pointer - the same ring and callout, no crawl (goes after 6 s, on a click, or when its target is hovered).
+//  headsup - the same callout, centred, 220 wide, the frame dimmed behind it, one gold Got it; it may ring one thing.
+const TUT_BOOK = ['.vv.vv.', 'v..v..v', 'v..v..v', 'v..v..v', 'v..v..v', 'vvvvvvv', '...v...'];
+const TUT_GLASS = ['vvvvv', '.vMv.', '..v..', '.vMv.', 'vvvvv'];
+function tutMark(x, y) { rectI(x, y, 9, 9, P.gold); TUT_BOOK.forEach((r, j) => [...r].forEach((c, i) => { if (c === 'v') putI(x + 1 + i, y + 1 + j, P.void); })); }
+function tutGlass(x, y) { TUT_GLASS.forEach((r, j) => [...r].forEach((c, i) => { if (c === 'v') putI(x + i, y + j, P.s5); else if (c === 'M') putI(x + i, y + j, P.gold); })); }
+// o: { form, title, lines: [strings], rect: [x, y, w, h] | null, side, first, noClose, foot }; returns the callout's rectangle
+function drawTut(ctx, o, t) {
+  const hu = o.form === 'headsup';
+  const w = hu ? 220 : 150;
+  const body = hu ? o.lines.flatMap((l) => wrapTiny(l, w - 20)) : wrapTiny(o.lines.join(' '), w - 16);
+  const foot = o.foot ?? (o.form === 'lesson' && o.first ? 'The game crawls until you do it.' : '');
+  const h = hu ? 24 + body.length * 9 + 26 : 22 + body.length * 8 + (foot ? 14 : 6);
+  const r = o.rect;
+  let x, y;
+  if (hu || !r) { x = 320 - w / 2; y = Math.round(180 - h / 2); }
+  else {
+    const [tx, ty, tw, th] = r, side = o.side || 'right';
+    if (side === 'over') { x = tx + Math.round(tw / 2 - w / 2); y = ty + 30; }
+    else if (side === 'right') { x = tx + tw + 10; y = ty + Math.round(th / 2 - h / 2); if (x + w > 636) { x = tx - w - 10; o = { ...o, side: 'left' }; } }
+    else if (side === 'left') { x = tx - w - 10; y = ty + Math.round(th / 2 - h / 2); if (x < 4) { x = tx + tw + 10; o = { ...o, side: 'right' }; } }
+    else if (side === 'below') { x = tx + Math.round(tw / 2 - w / 2); y = ty + th + 10; if (y + h > 356) { y = ty - h - 10; o = { ...o, side: 'above' }; } }
+    else { x = tx + Math.round(tw / 2 - w / 2); y = ty - h - 10; if (y < 4) { y = ty + th + 10; o = { ...o, side: 'below' }; } }
+    x = Math.max(4, Math.min(636 - w, x)); y = Math.max(4, Math.min(356 - h, y));
+  }
+  const L = smLayer(640, 360, () => {
+    if (hu) for (let j = 0; j < 360; j++) for (let i = (j & 1); i < 640; i += 2) putI(i, j, P.void);   // the frame dimmed: the game waits
+    if (r) {
+      const [tx, ty, tw, th] = r;
+      smMarch(tx - 2, ty - 2, tw + 4, th + 4, t); smMarch(tx - 3, ty - 3, tw + 6, th + 6, t + 0.25, P.copper);
+      if (!hu) {   // the wedge: from the callout toward the target's middle
+        const side = o.side || 'right', mx = Math.max(tx + 6, Math.min(tx + tw - 6, x + w / 2)), wy = Math.max(y + 7, Math.min(y + h - 7, ty + Math.round(th / 2)));
+        if (side === 'right') for (let k = 0; k < 6; k++) rectI(x - 1 - k, wy - (5 - k), 1, (5 - k) * 2 + 1, P.gold);
+        else if (side === 'left') for (let k = 0; k < 6; k++) rectI(x + w + k, wy - (5 - k), 1, (5 - k) * 2 + 1, P.gold);
+        else if (side === 'above') for (let k = 0; k < 6; k++) rectI(Math.round(mx) - (5 - k), y + h + k, (5 - k) * 2 + 1, 1, P.gold);
+        else if (side === 'below') for (let k = 0; k < 6; k++) rectI(Math.round(mx) - (5 - k), y - 1 - k, (5 - k) * 2 + 1, 1, P.gold);
+      }
+    }
+    shadowFlatSm(x + 2, y + 3, w, h);
+    smGlass(x, y, w, h, { top: P.gold, edge: P.copper });
+    tutMark(x + 5, y + 4);
+    text(o.title, x + 18, y + 6, 'tiny', P.gold);
+    if (o.form === 'lesson' && !o.first && !o.foot) tutGlass(x + w - (o.noClose ? 10 : 22), y + 6);   // the hourglass: the game crawls
+    if (!hu && !o.noClose) smClose(x + w - 14, y + 4);
+    if (hu) body.forEach((l, k) => text(l, x + 10, y + 19 + k * 9, 'tiny', P.moon));
+    else body.forEach((l, k) => text(l, x + 8, y + 17 + k * 8, 'tiny', P.moon));
+    if (foot) text(foot, x + 8, y + h - 11, 'tiny', P.s5);
+    if (hu) smBtn(x + w / 2 - 40, y + h - 20, 80, 'Got it', { gold: true });
+  });
+  ctx.drawImage(L, 0, 0);
+  return [x, y, w, h];
+}
+function drawTutLive(o, t) {
+  const c = smCanvas('coach', 640, 360), ctx = c.getContext('2d'); ctx.clearRect(0, 0, 640, 360);
+  const [x, y, w, h] = drawTut(ctx, o, t); usePal(PAL_BASE);
+  if (o.form === 'headsup') return { canvas: c, hits: [{ x: x + w / 2 - 40, y: y + h - 20, w: 80, h: 14, act: 'tutGot', arg: '', tip: '' }, { x: 0, y: 0, w: 640, h: 360, act: '', arg: '', tip: '' }] };   // everything else waits
+  if (o.noClose) return { canvas: c, hits: [] };
+  return { canvas: c, hits: [{ x: x + w - 14, y: y + 4, w: 10, h: 10, act: 'tutClose', arg: '', tip: '' }, { x, y, w, h, act: o.form === 'pointer' ? 'tutClose' : '', arg: '', tip: '' }] };
+}
+
+// ---------------------------------------------------------------- the record: pause, How to play (#194)
+// Every callout banked so far, title and line, grouped; How to hide's picture tiles at the top of Hiding (only those
+// met so far). Under it: Show tutorials again, Tutorials on / off. The frame stays black (pause can't be a peek).
+// o: { groups: [{ name, items: [{ title, line }] }], tab, tiles: [ids], tonight: string, off: bool }
+function drawRecordLive(o, t) {
+  const c = smCanvas('full', 640, 360), ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#0a0814'; ctx.fillRect(0, 0, 640, 360);
+  const w = 452, h = 300, x0 = 94, y0 = 30, hits = [];
+  const g = o.groups[o.tab] || { name: '', items: [] };
+  const L = smLayer(w, h, () => {
+    smGlass(0, 0, w, h);
+    tutMark(10, 7); text('How to play', 23, 9, 'tiny', P.gold);
+    if (o.tonight) text(o.tonight, w - 12, 9, 'tiny', P.s5, { align: 'r' });
+    let tx = 12;
+    o.groups.forEach((gr, k) => {
+      const lab = gr.name + (gr.items.length ? ' ' + gr.items.length : ''), tw = measure(lab, 'tiny') + 12, on = k === o.tab;
+      rectI(tx, 22, tw, 12, on ? P.gold : P.s2); if (!on) rectI(tx, 22, tw, 1, P.s3);
+      text(lab, tx + 6, 25, 'tiny', on ? P.void : gr.items.length ? P.moon : P.s4);
+      hits.push({ x: x0 + tx, y: y0 + 22, w: tw, h: 12, act: 'recordTab', arg: String(k), tip: '' });
+      tx += tw + 3;
+    });
+    rectI(12, 34, w - 24, 1, P.gold);
+    let y = 40;
+    if (g.group === 'hiding' && o.tiles.length) {   // How to hide's pictures, the ones met so far
+      o.tiles.slice(0, 6).forEach((id, k) => { const tx2 = 12 + k * 70; howtoArt(id, tx2, y, t, {}); text(HOWTO_TILES[id] ? HOWTO_TILES[id][0] : id, tx2, y + 42, 'tiny', P.u6); });
+      y += 54;
+    }
+    if (!g.items.length) wrapTiny('Nothing here yet. It fills in as you meet things.', w - 24).forEach((l) => { text(l, 12, y, 'tiny', P.s4); y += 8; });
+    for (const it of g.items) {
+      const ls = wrapTiny(it.line, w - 24 - 92);
+      if (y + ls.length * 8 > h - 34) { text('...', 12, y, 'tiny', P.s4); break; }
+      text(it.title, 12, y, 'tiny', P.gold);
+      ls.forEach((l, n) => text(l, 104, y + n * 8, 'tiny', P.moon));
+      y += ls.length * 8 + 4;
+    }
+    smBtn(12, h - 24, 70, 'Back', { key: 'Esc' });
+    smBtn(w - 12 - 120 - 6 - 130, h - 24, 130, 'Show tutorials again');
+    smBtn(w - 12 - 120, h - 24, 120, o.off ? 'Tutorials: off' : 'Tutorials: on', { gold: !o.off });
+  });
+  ctx.drawImage(L, x0, y0); usePal(PAL_BASE);
+  hits.push({ x: x0 + 12, y: y0 + h - 24, w: 70, h: 14, act: 'recordClose', arg: '', tip: '' });
+  hits.push({ x: x0 + w - 12 - 120 - 6 - 130, y: y0 + h - 24, w: 130, h: 14, act: 'tutReset', arg: '', tip: '' });
+  hits.push({ x: x0 + w - 12 - 120, y: y0 + h - 24, w: 120, h: 14, act: 'tutToggle', arg: '', tip: '' });
+  return { canvas: c, hits };
+}
+
 // tooltips next to the pointer (frame px), in the look of where the pointer is (grid doc 7k): 'desk' the desk's glass
 // (a name and its key, + and - lines, a count), 'pc' Windows 98's yellow, 'her' her PC-98 paper. tip: { style, title,
 // key, lines: [[sign, text]], note }. Drawn only when it changes.

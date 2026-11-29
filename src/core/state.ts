@@ -242,6 +242,7 @@ export interface Night {
   apt: Apartment;
   headset: boolean;
   scare: number;
+  tutHu?: { at20: number; during: number };   // the tutorial's Heads-ups tonight (#194, rule 7)
   zone: number;                  // 0..1, fills while the headset is on
   tired: number;                 // 0..100, live sleepiness (starts from sleep debt)
   blink: { state: 'open' | 'closing' | 'closed'; lid: number; nextIn: number };
@@ -287,7 +288,6 @@ export interface Night {
   grin: number;   // seconds left of his grin after a big drop (the webcam view, #37)
   say?: { text: string; t: number; max: number }[];   // what she says, waiting for the door's speech bubble (#139): the head shows, t counts down
   goldStart: number;   // gold when the night began: the F1 line shows tonight's income (#2)
-  coach: { id: 'steps' | 'door' | 'phone' | 'loot' | 'windup' | 'headset' | 'lean' | 'leanview' | 'tell'; t: number; mark: number } | null;   // a coach mark is up (#42)
   moodDrift: number;
   selected: string | null; heroTab: number;
   townTab?: 'town' | 'inventory' | 'tree'; treeHero?: HeroId; treeSel?: string;   // the town side panel's tab; the skill tree shown (#53)

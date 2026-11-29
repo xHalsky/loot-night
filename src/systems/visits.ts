@@ -26,7 +26,7 @@ import { startCuddle } from './cuddle';
 import { sealSteps } from './home';
 import { addBuff } from './curios';
 import { addGoodwill, tryForgive } from './goodwill';
-import { coach } from './coach';
+import { tut } from './tutorial';
 import { boysSay } from './boys';
 
 // Her visits (docs/design/her.md). Her movements between visits come from apartment.ts.
@@ -56,7 +56,7 @@ function endVisit() {
   if (v.stage === 'in') sfx.doorClose();      // she pulls the door shut behind her
   const passed = v.stage === 'in' && v.result !== 'caught';
   v.stage = 'idle'; v.checked = false; v.chat = null;
-  if (passed && on('headset') && !S.g.tipsSeen.includes('headset')) coach('headset');   // you can listen now: time to learn what the headset costs (#49)
+  if (passed && on('headset')) tut('headset');   // you can listen now: time to learn what the headset costs (#49)
   n.cansHidden = false;                       // you pull the cans back out
   afterVisit();
 }
@@ -76,7 +76,7 @@ export function pickKind(from: string, woken = false, green = moodZone(N().mood)
 export function startVisit(woken = false, kind?: VisitKind) {
   const v = N().visit;
   if (v.stage !== 'idle') return;
-  coach('steps');
+  tut('steps');
   v.stage = 'far'; v.t = FAR; v.fake = !woken && !kind && !N().apt.forceKind && chance(T.FAKEOUT_CHANCE); v.checked = false; v.result = ''; v.chat = null;
   if (!v.fake) boysSay('herVisit');   // the boys' chat (#109)
   v.bed = false; v.looked = 0; v.gw = 0; v.esc = false; v.ask = undefined; v.lapSit = false;
@@ -154,7 +154,7 @@ export function updateVisits(dt: number) {
       break;
     case 'passing': if (hearsApartment()) toast(pick(FAKEOUT_LINES), '#a999bd'); endVisit(); break;
     case 'hall': v.stage = 'handle'; v.t = HANDLE; sfx.handle(); break;
-    case 'handle': v.stage = 'in'; v.t = T.VISIT_IN_SEC; v.checked = false; sfx.door(); coach('door'); break;
+    case 'handle': v.stage = 'in'; v.t = T.VISIT_IN_SEC; v.checked = false; sfx.door(); break;
     case 'in': leave(); break;
   }
 }

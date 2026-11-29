@@ -78,6 +78,9 @@ and "Redesign frame": the mockup's frame (Dungeon, Battle, Map, Town, Q4) drawn 
   calls (survived under 25%) and fight length.
 - `python3 test/boss.py`: screenshot of the boss cast bar.
 - `python3 test/skipintro.py`: the testers' Skip intro (#191) on the first Monday and a later night.
+- `npx tsx test/tutorial.ts`: the tutorial (#194): every callout's word limits, and the scheduler's rules with a
+  stepped clock; `python3 test/tutorial.py`: a Lesson in the browser, the bank across a reload and a new game, the
+  record. Under automation the tutorial is off unless a test sets `window.__lnTutorials` (the bots play without).
 - `python3 test/juice.py`: the hit feel (#192) and the skills' effects (#193), frames at 40, 150, 320 and 650 ms after
   every skill pressed (the game at a tenth of its speed so each frame lands at the cast's own age); `python3
   test/juicevideo.py`: a review video with the game's sound (a fight, every skill clicked, the ultimates, the realm's

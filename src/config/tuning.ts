@@ -455,6 +455,12 @@ export const T = {
   // First-night onboarding (#28): tips pinned at the top of the feed, two timed ones on a fresh save
   TIP_HER_AT: 4,   // her opening line on a fresh save, said through the door (#139); the pinned tips went with #141
   COACH_SLOW: 0.25, COACH_MAX_SEC: 14,   // coach marks (#42): the game runs at a quarter speed until you act; real-second cap
+  // the tutorial system (#194, spec section 2; *start*): one callout at a time, in real seconds
+  TUT_GAP_SEC: 20,                // between two that aren't urgent (callouts in town don't count)
+  TUT_POINTER_GAP_SEC: 60,        // Pointers at most one a minute while the night's clock runs
+  TUT_POINTER_WAIT_SEC: 10,       // a Pointer that can't show this soon after its trigger is dropped (it waits for the next time)
+  TUT_POINTER_SEC: 6,             // a Pointer goes by itself after this
+  TUT_SHOWS_MAX: 2,               // closed without doing it: shown once more, then banked
   // His face in the webcam view (#37, #38): reactions and status, no gameplay effect (yet: #39 poker face)
   HIS_GRIN_RARITY: 3,             // an epic or better drop makes him grin...
   HIS_GRIN_SEC: 2.5,              // ...for this long
