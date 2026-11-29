@@ -459,7 +459,10 @@ export const T = {
   TUT_GAP_SEC: 20,                // between two that aren't urgent (callouts in town don't count)
   TUT_POINTER_GAP_SEC: 60,        // Pointers at most one a minute while the night's clock runs
   TUT_POINTER_WAIT_SEC: 10,       // a Pointer that can't show this soon after its trigger is dropped (it waits for the next time)
-  TUT_POINTER_SEC: 6,             // a Pointer goes by itself after this
+  TUT_POINTER_BASE_SEC: 5,        // a Pointer goes by itself after this, plus...
+  TUT_POINTER_PER_CHAR: 0.12,     // ...this per character of its title and body (#197: 6 s flat was too fast to read;
+                                  // 9.3 s for the shortest, 13.5 s for the longest)
+  TUT_POINTER_FILL_CHARS: 45,     // a {placeholder} counts as this many characters (filled in when it shows)
   TUT_SHOWS_MAX: 2,               // closed without doing it: shown once more, then banked
   TUT_GUIDED_AFTER_SEC: 40,       // the guided first visit (#195): she comes once the party has been down this long...
   TUT_GUIDED_MAX_SEC: 120,        // ...or this long after Let's go, whichever is first (within 2 minutes, safe)

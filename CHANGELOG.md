@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.131.0 (2026-11-29)
+
+Tutorial Pointers stay long enough to read (#197).
+
+- Paweł: the callouts that go by themselves left before they could be read. A Pointer now stays 5 s plus 0.12 s a
+  character of its title and body (`TUT_POINTER_BASE_SEC`, `TUT_POINTER_PER_CHAR`): 9.3 s for the shortest
+  (Goodwill), 13.5 s for the longest (Raid night?), most about 11 to 13 s, against 6 s for all before. A click or
+  hovering its target still ends it early; the spacing is unchanged.
+- `test/tutorial.ts` checks a Pointer is still up just before its time and that every Pointer stays 9 to 15 s.
+  The fresh Monday (`test/tutmonday.py`) passes its spacing checks with the longer Pointers. Seeded sims identical.
+
 ## 0.130.2 (2026-11-29)
 
 The boys' call Lesson says what the call asks (#196).

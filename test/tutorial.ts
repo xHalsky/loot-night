@@ -10,7 +10,7 @@ import { T } from '../src/config/tuning';
 import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { TUT } from '../src/data/tutorial';
-import { setTutLive, tut, tutDid, tutCur, tutClose, tutGot, updateTutorial, tutScale, tutHolds, banked, tutReset, tutToggle, tutLog, tutRecord } from '../src/systems/tutorial';
+import { setTutLive, tut, tutDid, tutCur, tutClose, tutGot, updateTutorial, tutScale, tutHolds, banked, tutReset, tutToggle, tutLog, tutRecord, ptrSec } from '../src/systems/tutorial';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
@@ -40,7 +40,9 @@ const cur = () => tutCur()?.id ?? '';
 let n = night();
 tut('flow'); run(0.1);
 ok(cur() === 'flow' && tutScale() === 1, 'a Pointer shows: no crawl');
-run(T.TUT_POINTER_SEC + 0.1); ok(cur() === '' && banked('flow'), `it goes after ${T.TUT_POINTER_SEC} s and is banked`);
+run(ptrSec('flow') - 0.5); ok(cur() === 'flow', `still up ${(ptrSec('flow') - 0.5).toFixed(1)} s in (#197: long enough to read)`);
+run(0.6); ok(cur() === '' && banked('flow'), `it goes after ${ptrSec('flow').toFixed(1)} s and is banked`);
+ok(Object.entries(TUT).filter(([, d]) => d.form === 'pointer').every(([id]) => ptrSec(id) >= 9 && ptrSec(id) <= 15), `every Pointer stays 9 to 15 s (${Object.entries(TUT).filter(([, d]) => d.form === 'pointer').map(([id]) => id + ' ' + ptrSec(id).toFixed(1)).join(', ')})`);
 tut('portal'); run(1); ok(cur() === '', `the next one that isn't urgent waits: ${T.TUT_GAP_SEC} s apart`);
 run(T.TUT_GAP_SEC); ok(cur() === 'portal' && tutScale() === T.COACH_SLOW, 'then the Lesson: the game crawls');
 tut('steps'); run(0.1); ok(cur() === 'portal', 'one at a time');
@@ -55,11 +57,11 @@ tutClose(); run(0.1); ok(banked('portal'), `closed twice: banked (${T.TUT_SHOWS_
 // Pointers: one a minute while the clock runs; dropped 10 s after the trigger
 run(T.TUT_GAP_SEC + 1);
 tut('bank'); run(0.2); ok(cur() === 'bank', 'a Pointer');
-run(T.TUT_POINTER_SEC + 0.1);
+run(ptrSec('bank') + 0.1);
 tut('mood'); run(T.TUT_GAP_SEC + 1); ok(cur() === '' && !banked('mood'), `the next Pointer can't show within a minute, and after ${T.TUT_POINTER_WAIT_SEC} s it is dropped (not banked)`);
 ok(tutLog.some(l => l.id === 'mood' && l.how === 'dropped'), 'the overlay logs it: dropped');
 run(T.TUT_POINTER_GAP_SEC); tut('mood'); run(0.2); ok(cur() === 'mood', 'its next trigger, past the minute: shown');
-run(T.TUT_POINTER_SEC + 0.1);
+run(ptrSec('mood') + 0.1);
 
 // done before its trigger: banked silently
 tutDid('town'); tut('town'); run(T.TUT_GAP_SEC + 1); ok(cur() !== 'town' && banked('town'), 'done before its trigger: banked, never shown');

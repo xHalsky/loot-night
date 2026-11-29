@@ -282,7 +282,8 @@ happening.
     The very first Lesson a player sees writes out "The game crawls until you do it."; after that a 5 x 5 hourglass
     at the top row's right end says it.
   - **Pointer:** a meter or a word shows up for the first time. The same ring and callout, no crawl; it goes after
-    `TUT_POINTER_SEC` (6 s), on a click, or when its target is hovered.
+    long enough to read it (#197: `TUT_POINTER_BASE_SEC` 5 s plus `TUT_POINTER_PER_CHAR` 0.12 s a character of its
+    title and body, 9 to 13.5 s), on a click, or when its target is hovered.
   - **Heads-up:** something is about to change. The callout centred, 220 wide, the frame dimmed (a checker), the
     game waiting; one gold **Got it** (click, Enter or Space).
   - **The words:** a title of at most 3 words, a body of at most 90 characters (a Heads-up: 3 lines of 60), line one
@@ -332,6 +333,13 @@ happening.
   the log `test/shots/tutweek.log`).
 
 ## Decisions
+
+- **Pointers stay long enough to read** (0.131.0, #197, Paweł: 6 s was too fast). 5 s plus 0.12 s a character (about
+  8 characters a second, plus the moment it takes to notice one), so the shortest stays 9.3 s and the longest 13.5 s.
+  It still goes early on a click or when its target is hovered, and the spacing is unchanged (a minute between
+  Pointers from their start, 20 s after any callout ends). Rejected: a flat longer time (short ones would linger);
+  holding it while the pointer is over it (the mouse is on the game while you play, so it would rarely help);
+  a countdown bar on it (it would hurry the reading it's meant to give time for).
 
 - **Later nights on the tutorial; the words** (0.130.0, #196, T3). New tonight at 20:00, then each night's things at
   first use; the built Lessons on the system (lean in's three, the headset, the phone, the dog, the Goblin Fuel

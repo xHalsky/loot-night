@@ -35,6 +35,8 @@ export const tutOn = () => live && !bank().off;
 export const banked = (id: string) => (bank().seen[id] ?? 0) >= (TUT[id]?.rev ?? 1);
 /** Not banked yet and tutorials on: the systems keep its first chance safe (rule 6). */
 export const tutPending = (id: string) => tutOn() && !banked(id);
+/** How long a Pointer stays up (#197): long enough to read its words, a base plus a little per character. */
+export const ptrSec = (id: string) => { const d = TUT[id]; return T.TUT_POINTER_BASE_SEC + T.TUT_POINTER_PER_CHAR * (d.title.length + d.body.replace(/\{\w+\}/g, 'x'.repeat(T.TUT_POINTER_FILL_CHARS)).length); };
 
 interface Cur { id: string; t: number; arg: string; mark: number; town: boolean; clock: number; first: boolean; t0?: number }
 let cur: Cur | null = null;
@@ -180,11 +182,11 @@ export function updateTutorial(dt: number) {
     if (d.form === 'headsup') return;   // only Got it ends it
     if (te?.done?.(cur)) { end('done'); return; }
     if (te?.valid && !te.valid(cur)) { end(d.form === 'pointer' ? 'shown' : 'passed'); return; }
-    if (d.form === 'pointer' && cur.t >= T.TUT_POINTER_SEC) { end('shown'); return; }
+    if (d.form === 'pointer' && cur.t >= ptrSec(cur.id)) { end('shown'); return; }
     if (d.form === 'lesson' && cur.t >= T.COACH_MAX_SEC && !d.urgent && cur.id !== 'cover') { end('passed'); return; }
     if (d.form === 'lesson' && d.urgent && cur.t >= T.COACH_MAX_SEC) { end('passed'); return; }
     if (blocked(cur.id, d) && !(d.form === 'lesson' && (d.visit || d.urgent))) {   // something it may not show over came up
-      if (d.form === 'pointer') end(cur.t >= T.TUT_POINTER_SEC / 2 ? 'shown' : 'dropped');
+      if (d.form === 'pointer') end(cur.t >= ptrSec(cur.id) / 2 ? 'shown' : 'dropped');
       else { const c = cur; cur = null; queue.unshift({ id: c.id, at: rt, arg: c.arg }); tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how: 'waits' }); }
     }
     return;
