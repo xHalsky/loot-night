@@ -1,22 +1,25 @@
-"""Excel's music (#164, #168, #204): 90s office hold music, quietly in the background while Excel is in front (the RPG
+"""Excel's music (#164, #168, #204, #216): the corporate job, quietly in the background while Excel is in front (the RPG
 is muted then). Registered into make.py:
 
     python3 tools/sfx/make.py mus_excel
 
 The PC's own sound, so none of the console's chain. Paweł on the first take (an 80s corporate funk at 112 BPM): way
-slower, very light on drums, synthy, almost elevator music. On the second (mall wave: a string pad, a vibraphone tune,
-a breathy flute in a big hall, 72 BPM): it sounded too much like Age of Judgment's music, an RPG town, not a corporate
-job (#204). So now the sound of a 90s office: the music on hold when you call the bank, the corporate training video,
-the CD-ROM that came with the spreadsheet. F major, 96 BPM, 32 bars of bright pop chords (Fmaj9, C/E, Dm9, Bbmaj9;
-ii-V turnarounds), never a minor iv. A DX electric piano comping in syncopation, a clean chorused electric guitar
-carrying the tune (then chopping the offbeats while the piano takes the chorus), a tight synth bass in eighths, a
-small, dry drum machine (a soft kick, a short snare on two and four, closed hats, an open hat now and then). A small
-dry room, a clean CD master: no hall, no tape wow, no strings, no flute, no bells, nothing out of a fantasy town.
-Original music.
+slower, very light on drums, synthy, almost elevator music. On the second (mall wave, 72 BPM): too much like Age of
+Judgment's music, an RPG town (#204). On the third (90s office hold music, 96 BPM: a DX piano, a clean guitar on a
+tune, a drum machine): still too much like Age of Judgment's music (#216); the player has to feel the change from the
+videogame to a clinical corporate job. Against the Crypt it shared the tempo (96), a lead tune over a beat, a hall.
 
-An exact loop like the RPG's music: rendered twice, the second pass kept, so the echoes and the room over the loop's
-end ring into its start. The file carries LOOP_PAD of wrap-around on both sides; LOOP_SEC in src/data/sounds.ts holds
-LENGTH.
+So now the stock music of a corporate video: the onboarding module, the quarterly town hall, the "our values" slide.
+Everything Age of Judgment's music is not: 120 BPM on a grid (no swing, no human timing), C major on the four chords
+every corporate track uses (Cadd9, G, Am7, Fmaj7, a bar each, over and over), no tune to follow, only patterns: a
+synth pluck's ostinato in sixteenths, a clean piano pulsing eighths, a saw pad pumping under the beat, a round sine
+bass, a soft four-on-the-floor kick, claps on two and four, a shaker, a noise riser into the top. Hi-fi and dry: a
+small bright room, wide stereo, a bright digital master. No tape, no lofi, no hall, no minor key, no strings, no
+flute, no choir, no bells or mallets (a marimba or a glockenspiel would be the stock music's, but they are the town's
+music box again), nothing sampled from the console. Original music.
+
+An exact loop like the RPG's music: rendered twice, the second pass kept, so the room over the loop's end rings into
+its start. The file carries LOOP_PAD of wrap-around on both sides; LOOP_SEC in src/data/sounds.ts holds LENGTH.
 """
 import os
 import subprocess
@@ -29,10 +32,10 @@ from scipy.io import wavfile
 import dsp as D
 from dsp import SR
 
-BPM, BARS = 96, 32
+BPM, BARS = 120, 32
 SPB = 60.0 / BPM
-LENGTH = BARS * 4 * SPB   # = LOOP_SEC (80 s)
-OUT_SR, OUT_BR = 32000, '48k'   # the PC's sound (the desk's rate), in stereo
+LENGTH = BARS * 4 * SPB   # = LOOP_SEC (64 s)
+OUT_SR, OUT_BR = 32000, '64k'   # the PC's sound (the desk's rate), in stereo; a little more bitrate: it's hi-fi
 tt = D.tt   # the same sample count as D.white(d)
 
 
@@ -55,104 +58,101 @@ def adsr(n, a, d, s, r, hold):
     return e * np.where(t > hold, rel, 1)
 
 
-# ---------------------------------------------------------------- the instruments
-def epiano(f, dur, vel, bright=1.0):
-    """A DX-style electric piano: a 1:1 pair for the body, a 1:14 pair for the tine's bark (brighter for the lead)."""
-    d = dur + 0.35
-    t = tt(d)
-    i1 = (1.5 * vel * bright) * np.exp(-t / 0.3) + 0.2
-    body = np.sin(2 * np.pi * f * t + i1 * np.sin(2 * np.pi * f * t))
-    tine = np.sin(2 * np.pi * f * t + (1.6 * vel * bright) * np.exp(-t / 0.012) * np.sin(2 * np.pi * 14 * f * t))
-    dec = 1.2 * (261.6 / f) ** 0.4
-    amp = adsr(len(t), 0.002, dec, 0.0, 0.12, dur) * np.exp(-t / (dec * 2.2))
-    return (body * 0.7 + tine * 0.45 * bright) * amp * vel
-
-
-def guitar(f, dur, vel, mute=False):
-    """A clean electric guitar, picked: the string's harmonics (shaped by where it is picked, the high ones dying
-    first), a pick's click; muted, it chokes at once (the offbeat chops)."""
-    d = dur + (0.04 if mute else 0.25)
+# ---------------------------------------------------------------- the instruments: clean, clinical
+def pluck(f, vel):
+    """A synth pluck, the tech explainer's: two saws a few cents apart, the filter snapping shut (each harmonic dies
+    faster than the one under it), a touch of its own echo left to the mix."""
+    d = 0.5
     t = tt(d)
     y = np.zeros_like(t)
-    base = 0.07 if mute else 1.1
-    for k in range(1, 18):
-        if k * f > 9000:
+    for det in (1.0, 2 ** (8 / 1200)):
+        for k in range(1, 40):
+            fk = k * f * det
+            if fk > 13000:
+                break
+            y += (1.0 / k) * np.sin(2 * np.pi * fk * t) * np.exp(-t / (0.22 / (1 + 0.55 * (k - 1))))
+    return y * np.minimum(1, t / 0.0015) * np.exp(-t / 0.35) * vel * 0.5
+
+
+def piano(f, dur, vel):
+    """A clean digital piano: a stiff string's partials (a little inharmonic), the high ones dying first, the hammer;
+    damped at the key's release."""
+    d = dur + 0.18
+    t = tt(d)
+    y = np.zeros_like(t)
+    B = 0.00035
+    for k in range(1, 14):
+        fk = k * f * np.sqrt(1 + B * k * k)
+        if fk > 12000:
             break
-        a = abs(np.sin(np.pi * k * 0.19)) / k ** 0.85
-        y += a * np.sin(2 * np.pi * k * f * t + 0.7 * k) * np.exp(-t / (base / (1 + 0.3 * (k - 1))))
-    y += D.bp(D.white(d), 1800, 6500) * np.exp(-t / 0.004) * (0.35 if mute else 0.2)
-    amp = np.minimum(1, t / 0.0015) * np.clip(1 - (t - dur) / (0.03 if mute else 0.12), 0, 1)
-    return D.hp(y * amp, 90) * vel * 0.6
+        y += (1.0 / k ** 1.1) * np.sin(2 * np.pi * fk * t + 0.3 * k) * np.exp(-t / (1.8 * (261.6 / f) ** 0.3 / (1 + 0.45 * (k - 1))))
+    y += D.bp(D.white(d), 900, 5000) * np.exp(-t / 0.003) * 0.15
+    damp = np.clip(1 - (t - dur) / 0.12, 0, 1)
+    return y * damp * np.minimum(1, t / 0.001) * vel * 0.35
 
 
-def synbass(f, dur, vel):
-    """A tight synth bass (a DX solid bass): FM with a quick bright attack that settles round, cut short."""
-    d = dur + 0.05
+def riser(d):
+    """White noise swept up over d seconds (three bands crossfading low to high), growing: into the loop's top."""
     t = tt(d)
-    idx = 1.6 * np.exp(-t / 0.05) + 0.35
-    y = np.sin(2 * np.pi * f * t + idx * np.sin(2 * np.pi * f * t)) * 0.85 + 0.25 * np.sin(2 * np.pi * f * t)
-    return D.hp(D.lp(y, 1800), 32) * adsr(len(t), 0.004, 0.35, 0.65, 0.04, dur) * vel
+    u = t / d
+    lo, mid, hi = D.bp(D.white(d), 300, 1200), D.bp(D.white(d), 1200, 4000), D.hp(D.white(d), 4000)
+    y = lo * np.clip(1 - 2 * u, 0, 1) + mid * (1 - np.abs(2 * u - 1)) + hi * np.clip(2 * u - 1, 0, 1)
+    return y * u ** 2
 
 
-# ---------------------------------------------------------------- the drum machine: small and dry
+def sinebass(f, dur, vel):
+    """A round sine bass with a touch of its second harmonic, cut clean."""
+    d = dur + 0.03
+    t = tt(d)
+    y = np.sin(2 * np.pi * f * t) + 0.18 * np.sin(4 * np.pi * f * t)
+    return y * adsr(len(t), 0.004, 0.4, 0.8, 0.025, dur) * vel
+
+
+def pad(fs, dur, vel, pump=False):
+    """An airy pad: three detuned saws a voice, low-passed, slow in and out; pumping, it ducks under every beat (the
+    kick's sidechain)."""
+    d = dur + 0.4
+    t = tt(d)
+    y = np.zeros_like(t)
+    for f in fs:
+        for dt in (-0.06, 0.0, 0.07):
+            ph = (f * (1 + dt / 100) * t) % 1.0
+            y += 2 * ph - 1
+    y = D.lp(y / (3 * len(fs)), 1400)
+    duck = 1 - 0.7 * np.exp(-(t % SPB) / 0.09) if pump else 1.0
+    return y * adsr(len(t), 0.5, 1.0, 1.0, 0.4, dur) * duck * vel
+
+
+# ---------------------------------------------------------------- the drums: small, tight, quantized
 def _kick():
-    t = tt(0.4)
-    f = 52 + 60 * np.exp(-t / 0.025)
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.13) * np.minimum(1, t / 0.002)
+    t = tt(0.3)
+    f = 48 + 70 * np.exp(-t / 0.018)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.11) * np.minimum(1, t / 0.0015)
 
 
-def _snare():
+def _clap():
     t = tt(0.25)
-    tone = np.sin(2 * np.pi * 185 * t) * np.exp(-t / 0.045) * 0.6
-    noise = D.bp(D.white(0.25), 1400, 8000) * np.exp(-t / 0.07)
-    return (tone + noise) * np.minimum(1, t / 0.001)
+    burst = np.zeros_like(t)
+    for k, at in enumerate((0.0, 0.011, 0.022)):
+        burst += np.where(t >= at, np.exp(-(t - at) / (0.006 if k < 2 else 0.07)), 0) * (0.8 if k < 2 else 1.0)
+    return D.bp(D.white(0.25), 900, 4500) * burst
 
 
-def _hat(open_=False):
-    d = 0.3 if open_ else 0.08
-    t = tt(d)
-    return D.hp(D.bp(D.white(d), 6000, 14000), 5000) * np.exp(-t / (0.14 if open_ else 0.018)) * np.minimum(1, t / 0.0008)
+def _shaker(acc):
+    t = tt(0.07)
+    return D.hp(D.white(0.07), 6000) * np.minimum(1, t / 0.006) * np.exp(-t / 0.022) * acc
 
 
-# ---------------------------------------------------------------- the song
-CH = {   # voicings (the piano's middle) and the bass note
-    'Fmaj9': (['A3', 'C4', 'E4', 'G4'], 'F1'), 'C/E': (['G3', 'C4', 'E4', 'G4'], 'E1'), 'Dm9': (['F3', 'A3', 'C4', 'E4'], 'D2'),
-    'Bbmaj9': (['A3', 'C4', 'D4', 'F4'], 'Bb1'), 'Am7': (['G3', 'C4', 'E4', 'A4'], 'A1'), 'C9sus': (['Bb3', 'D4', 'F4', 'G4'], 'C2'),
-    'C9': (['Bb3', 'D4', 'E4', 'G4'], 'C2'), 'Gm9': (['F3', 'Bb3', 'D4', 'A4'], 'G1'), 'C/Bb': (['G3', 'C4', 'E4', 'G4'], 'Bb1'),
-}
-FORM = (['Fmaj9', 'C/E', 'Dm9', 'Bbmaj9', 'Fmaj9', 'C/E', 'Bbmaj9', ('C9sus', 'C9')] +     # A: the guitar's tune 0-7
-        ['Fmaj9', 'Am7', 'Bbmaj9', 'C9sus', 'Dm9', 'Am7', 'Gm9', ('C9sus', 'C9')] +        # A': again, a new ending 8-15
-        ['Bbmaj9', 'C/Bb', 'Am7', 'Dm9', 'Gm9', 'C9sus', 'Fmaj9', ('C9sus', 'C9')] +       # B: the piano's chorus 16-23
-        ['Fmaj9', 'Bbmaj9', 'Fmaj9', 'Bbmaj9', 'Dm9', 'C/E', 'Bbmaj9', ('C9sus', 'C9')])   # C: down to hats, then home 24-31
-A1, A2, B_, C_ = range(0, 8), range(8, 16), range(16, 24), range(24, 32)
-_A = [   # the tune's first four bars (bar, beat, note, beats), played again in A'
-    (0, 0, 'A4', 0.5), (0, 0.5, 'C5', 0.5), (0, 1, 'F5', 1), (0, 2, 'E5', 0.5), (0, 2.5, 'C5', 1.5),
-    (1, 0, 'D5', 0.5), (1, 0.5, 'E5', 0.5), (1, 1, 'G5', 1.5), (1, 2.5, 'E5', 0.5), (1, 3, 'D5', 1),
-    (2, 0, 'F5', 0.5), (2, 0.5, 'E5', 0.5), (2, 1, 'D5', 0.5), (2, 1.5, 'A4', 1), (2, 2.5, 'C5', 0.5), (2, 3, 'D5', 1),
-    (3, 0, 'C5', 1.5), (3, 1.5, 'D5', 0.5), (3, 2, 'F5', 2)]
-MEL_GTR = _A + [
-    (4, 0, 'A5', 0.5), (4, 0.5, 'G5', 0.5), (4, 1, 'F5', 1), (4, 2, 'C5', 0.5), (4, 2.5, 'F5', 1.5),
-    (5, 0, 'E5', 0.5), (5, 0.5, 'D5', 0.5), (5, 1, 'C5', 0.5), (5, 1.5, 'G5', 1.5), (5, 3, 'E5', 1),
-    (6, 0, 'D5', 1), (6, 1, 'F5', 0.5), (6, 1.5, 'A5', 1), (6, 2.5, 'G5', 0.5), (6, 3, 'F5', 1),
-    (7, 0, 'G5', 1.5), (7, 1.5, 'F5', 0.5), (7, 2, 'E5', 2)] + [(b + 8, bt, n, d) for b, bt, n, d in _A] + [
-    (12, 0, 'A5', 1), (12, 1, 'G5', 0.5), (12, 1.5, 'F5', 0.5), (12, 2, 'E5', 0.5), (12, 2.5, 'F5', 1.5),
-    (13, 0, 'E5', 0.5), (13, 0.5, 'C5', 0.5), (13, 1, 'A4', 1), (13, 2, 'C5', 0.5), (13, 2.5, 'E5', 1.5),
-    (14, 0, 'D5', 0.5), (14, 0.5, 'F5', 0.5), (14, 1, 'A5', 1), (14, 2, 'G5', 0.5), (14, 2.5, 'F5', 0.5), (14, 3, 'D5', 1),
-    (15, 0, 'C5', 2), (15, 2.5, 'E5', 0.5), (15, 3, 'F5', 0.5), (15, 3.5, 'G5', 0.5),   # a pickup into the chorus
-    (28, 0, 'F5', 0.5), (28, 0.5, 'A5', 1), (28, 1.5, 'G5', 0.5), (28, 2, 'F5', 2),
-    (29, 0, 'E5', 0.5), (29, 0.5, 'G5', 1), (29, 1.5, 'F5', 0.5), (29, 2, 'E5', 1), (29, 3, 'C5', 1),
-    (30, 0, 'D5', 1), (30, 1, 'C5', 1), (30, 2, 'D5', 0.5), (30, 2.5, 'F5', 1.5),
-    (31, 0, 'G5', 1.5), (31, 1.5, 'A5', 0.5), (31, 2, 'G5', 2)]
-MEL_EP = [   # B: the piano's chorus, in octaves
-    (16, 0, 'F5', 0.5), (16, 0.5, 'A5', 0.5), (16, 1, 'C6', 1), (16, 2, 'A5', 0.5), (16, 2.5, 'G5', 1.5),
-    (17, 0, 'E5', 0.5), (17, 0.5, 'G5', 0.5), (17, 1, 'C6', 1), (17, 2, 'Bb5', 0.5), (17, 2.5, 'G5', 1.5),
-    (18, 0, 'A5', 0.5), (18, 0.5, 'G5', 0.5), (18, 1, 'E5', 1), (18, 2, 'C5', 0.5), (18, 2.5, 'E5', 1.5),
-    (19, 0, 'F5', 0.5), (19, 0.5, 'E5', 0.5), (19, 1, 'D5', 0.5), (19, 1.5, 'F5', 0.5), (19, 2, 'A5', 2),
-    (20, 0, 'Bb5', 0.5), (20, 0.5, 'A5', 0.5), (20, 1, 'G5', 1), (20, 2, 'F5', 0.5), (20, 2.5, 'D5', 1.5),
-    (21, 0, 'G5', 1), (21, 1, 'F5', 0.5), (21, 1.5, 'G5', 0.5), (21, 2, 'Bb5', 2),
-    (22, 0, 'A5', 1.5), (22, 1.5, 'G5', 0.5), (22, 2, 'F5', 1), (22, 3, 'E5', 1),
-    (23, 0, 'F5', 0.5), (23, 0.5, 'G5', 1.5), (23, 2, 'E5', 2)]
-SWING = 0.0   # straight eighths: the drum machine's
+# ---------------------------------------------------------------- the song: four chords, over and over
+CH = {   # (voicing, bass)
+    'C': (['C4', 'E4', 'G4', 'D5'], 'C2'), 'G': (['B3', 'D4', 'G4', 'D5'], 'G1'),
+    'Am': (['A3', 'C4', 'E4', 'G4'], 'A1'), 'F': (['A3', 'C4', 'E4', 'F4'], 'F1')}
+PROG = ['C', 'G', 'Am', 'F']
+ARP = {   # the pluck's sixteenths (an octave up from the voicing, by the voicing's index; -1 a rest)
+    'C': [0, 2, 1, 3, 2, 1, 0, 2, 3, 1, 2, 0, 3, 2, 1, 2], 'G': [0, 2, 1, 3, 2, 1, 0, 2, 3, 1, 2, 0, 3, 2, 1, 2],
+    'Am': [0, 2, 1, 3, 2, 1, 0, 2, 3, 1, 2, 0, 3, 2, 1, 2], 'F': [0, 2, 1, 3, 2, 1, 0, 2, 3, 1, 2, 0, 3, 2, 1, 2]}
+ACC = [1.0, 0.55, 0.7, 0.9, 0.55, 0.7, 0.95, 0.55, 0.7, 0.9, 0.55, 0.7, 0.95, 0.6, 0.75, 0.6]   # 3-3-2 accents
+FULL, MORE, BREAK, BUILD = range(0, 8), range(8, 16), range(16, 24), range(24, 32)
 
 
 class Tl:
@@ -161,10 +161,8 @@ class Tl:
         self.n = int((2 * LENGTH + 5) * SR)
         self.bus = {}
 
-    def at(self, bar, beat, human=0.0):
-        step = beat * 4
-        sw = SWING if abs(step - round(step)) < 1e-6 and int(round(step)) % 2 == 1 else 0.0
-        return max(0.0, (bar * 4 + beat + sw) * SPB + (D.rng.uniform(-human, human) if human else 0.0))
+    def at(self, bar, beat):
+        return (bar * 4 + beat) * SPB   # on the grid: no swing, no human timing
 
     def put(self, bus, x, t, gain=1.0, pan=0.0):
         b = self.bus.setdefault(bus, np.zeros((self.n, 2)))
@@ -177,61 +175,51 @@ class Tl:
                 b[i:i + m, 1] += x[:m] * gain * rg
 
 
-def chords_of(bar):
-    c = FORM[bar]
-    return [(c, 0, 4)] if isinstance(c, str) else [(c[0], 0, 2), (c[1], 2, 2)]
-
-
 def compose(tl):
     D.seed(64100)
-    K, SN, HC, HO = _kick(), _snare(), _hat(), _hat(True)
+    K, CL = _kick(), _clap()
     for bar in range(BARS):
-        down = 24 <= bar < 28   # C's first half: hats and the snare only, the bass held
-        # the drum machine
-        if not down:
-            tl.put('drums', K, tl.at(bar, 0), 0.9)
-            tl.put('drums', K, tl.at(bar, 2), 0.8)
-            if bar % 2 == 1:
-                tl.put('drums', K, tl.at(bar, 2.5), 0.45)
-        for b in (1, 3):
-            tl.put('drums', SN, tl.at(bar, b, 0.002), 0.32 if down else 0.42, 0.1)
-        for e in range(8):
-            if e == 7 and (bar in B_ or bar % 4 == 3):
-                tl.put('drums', HO, tl.at(bar, 3.5, 0.002), 0.3, -0.3)
-            else:
-                tl.put('drums', HC, tl.at(bar, e / 2, 0.003), 0.36 if e % 2 else 0.24, -0.3)
-        if bar == 31:   # a little fill home
-            for k, b in enumerate((3, 3.25, 3.5, 3.75)):
-                tl.put('drums', SN, tl.at(bar, b, 0.002), 0.18 + 0.06 * k, 0.1)
-        for ch, b0, beats in chords_of(bar):
-            vo, root = CH[ch]
-            r = nf(root)
-            fs = [nf(x) for x in vo]
-            # the piano comps in syncopation: the one, the and of two, the and of three (two-beat chords: the one, its and)
-            comp = [(0, 0.9, 0.42), (1.5, 0.45, 0.3), (2.5, 1.2, 0.34)] if beats == 4 else [(0, 0.9, 0.4), (1.5, 0.45, 0.28)]
-            ep_g = 0.55 if bar in B_ else 1.0   # under the chorus the piano's left hand steps back
-            for hb, hd, hv in comp:
-                for k, f in enumerate(fs):
-                    tl.put('ep', epiano(f, hd * SPB, hv), tl.at(bar, b0 + hb, 0.003) + 0.006 * k, 0.32 * ep_g, -0.35 + 0.23 * k)
-            # the guitar chops the offbeats while the piano has the tune, and in C
-            if bar in B_ or bar in C_:
-                for e in range(beats):
-                    for k, f in enumerate(fs[1:]):
-                        tl.put('chop', guitar(f * 2, 0.12 * SPB, 0.5), tl.at(bar, b0 + e + 0.5, 0.004) + 0.004 * k, 1.0, 0.45)
-            # the bass in eighths: the root, an octave jump, the fifth into the next bar
-            if down:
-                tl.put('bass', synbass(r, beats * 1.0 * SPB, 0.8), tl.at(bar, b0))
-            elif beats == 4:
-                for b, semi, dur, v in ((0, 0, 1.3, 0.9), (1.5, 0, 0.42, 0.6), (2, 12, 0.4, 0.55), (2.5, 0, 0.9, 0.75), (3.5, 7, 0.42, 0.6)):
-                    tl.put('bass', synbass(r * 2 ** (semi / 12), dur * SPB, v), tl.at(bar, b, 0.003))
-            else:
-                for b, semi, dur, v in ((0, 0, 0.9, 0.85), (1.5, 12, 0.42, 0.55)):
-                    tl.put('bass', synbass(r * 2 ** (semi / 12), dur * SPB, v), tl.at(bar, b0 + b, 0.003))
-    for bar, beat, nt, beats in MEL_GTR:
-        tl.put('gtr', guitar(nf(nt), beats * SPB * 0.92, 0.75 if bar >= 28 else 0.85), tl.at(bar, beat, 0.004), 1.0, -0.1)
-    for bar, beat, nt, beats in MEL_EP:
-        for o in (0.5, 1.0):
-            tl.put('lead', epiano(nf(nt) * o, beats * SPB * 0.85, 0.6, 1.25), tl.at(bar, beat, 0.003), 0.6 if o < 1 else 1.0, 0.05)
+        ch = PROG[bar % 4]
+        vo, root = CH[ch]
+        fs, r = [nf(x) for x in vo], nf(root)
+        brk = bar in BREAK
+        drums = not brk and not (bar in BUILD and bar < 28)
+        # the pluck's ostinato, every bar; in the break only its accents
+        for s, k in enumerate(ARP[ch]):
+            if k < 0 or (brk and ACC[s] < 0.9):
+                continue
+            tl.put('plk', pluck(fs[k] * 2, ACC[s] * 0.8), tl.at(bar, s / 4), 1.0, -0.35 if s % 2 else 0.35)
+        # the piano: pulsing eighths with the band, a whole note in the break
+        if brk:
+            for f in fs:
+                tl.put('pno', piano(f, 4 * SPB * 0.95, 0.6), tl.at(bar, 0), 1.0, -0.1)
+        else:
+            for e in range(8):
+                v = 0.62 if e % 2 == 0 else 0.42
+                for f in fs[:3]:
+                    tl.put('pno', piano(f, 0.42 * SPB, v), tl.at(bar, e / 2), 1.0, -0.1)
+        # the pad: pumping under the beat in the second half, swelling free in the break
+        if bar in MORE or brk:
+            tl.put('pad', pad([f * 0.5 for f in fs] + [fs[-1]], 4 * SPB, 0.5, pump=not brk), tl.at(bar, 0), 1.0, 0.0)
+        # the bass: the root in eighths (a held note in the break)
+        if brk:
+            tl.put('bass', sinebass(r * 2, 4 * SPB * 0.95, 0.6), tl.at(bar, 0))
+        elif bar not in BUILD or bar >= 26:
+            for e in range(8):
+                tl.put('bass', sinebass(r * (2 if e % 2 == 0 else 4), 0.4 * SPB, 0.85 if e % 2 == 0 else 0.5), tl.at(bar, e / 2))
+        # the drums: four on the floor, claps on two and four, a shaker in sixteenths
+        if drums:
+            for b in range(4):
+                tl.put('drums', K, tl.at(bar, b), 0.9)
+            for b in (1, 3):
+                tl.put('drums', CL, tl.at(bar, b), 0.5, 0.05)
+        if not brk:
+            for s in range(16):
+                tl.put('shk', _shaker(0.55 if s % 2 else 0.3), tl.at(bar, s / 4), 1.0, 0.5)
+        if bar == 31:   # a clap roll and a riser back into the top
+            for k in range(8):
+                tl.put('drums', CL, tl.at(bar, 2 + k / 4), 0.18 + 0.05 * k, 0.05)
+            tl.put('rise', riser(4 * SPB), tl.at(bar, 0))
 
 
 # ---------------------------------------------------------------- effects and the master
@@ -334,21 +322,21 @@ def glue(x, thr_db=-16, ratio=2.0, att=0.01, rel=0.2):
     return x * (10 ** (out / 20))[:, None]
 
 
-# the balance: the tune about 3 dB over the rest of the band (#163's lesson); the drum machine light
-BUS_GAIN = {'drums': 0.4, 'bass': 0.25, 'ep': 0.7, 'chop': 0.3, 'gtr': 0.61, 'lead': 0.475}
+# the balance: no tune, so the pluck sits on top; the drums tight and present (it's the beat that says "corporate")
+BUS_GAIN = {'plk': 0.5, 'pno': 0.42, 'pad': 0.2, 'rise': 0.05, 'bass': 0.3, 'drums': 0.38, 'shk': 0.16}
 
 
 def mixdown(tl):
-    """A small dry room: a short plate on everything, chorus on the piano and the guitars, a dotted-eighth echo on
-    the tune."""
+    """A small bright room on the melodic parts, the drums and the bass dry."""
     b = tl.bus
     parts = {}
-    parts['drums'] = plate(b['drums'], 0.7, 0.07)
+    parts['plk'] = plate(echo(b['plk'], 0.75 * SPB, 0.18, 0.1, 6000), 0.6, 0.08)
+    parts['pno'] = plate(b['pno'], 0.7, 0.1)
+    parts['pad'] = chorus(b['pad'], 0.3, 0.003, 0.012)
+    parts['rise'] = b['rise']
     parts['bass'] = b['bass']
-    parts['ep'] = plate(chorus(b['ep'], 0.6, 0.002, 0.01), 1.1, 0.12)
-    parts['chop'] = plate(chorus(b['chop'], 0.8, 0.0018, 0.009), 0.9, 0.1)
-    parts['gtr'] = plate(echo(chorus(b['gtr'], 0.7, 0.0022, 0.011), 0.75 * SPB, 0.25, 0.14, 4500), 1.3, 0.12)
-    parts['lead'] = plate(echo(chorus(b['lead'], 0.5, 0.002, 0.01), 0.75 * SPB, 0.22, 0.12, 5000), 1.3, 0.13)
+    parts['drums'] = b['drums']
+    parts['shk'] = b['shk']
     return {k: v * BUS_GAIN[k] for k, v in parts.items()}
 
 
@@ -365,12 +353,12 @@ def shelf(x, f, db):
 
 
 def master(y):
-    """A clean CD master: glue, a little shine (+2 dB from 4 kHz) under a 13 kHz top, a touch of saturation."""
-    y = glue(y, -20, 1.8, 0.02, 0.25)
-    y = shelf(y, 4000, 2.0)
-    y = signal.sosfiltfilt(signal.butter(2, 13000 / (SR / 2), 'low', output='sos'), y, axis=0)
+    """A bright digital master: glue, +3 dB of shine from 5 kHz up to the file's top, a clean limit."""
+    y = glue(y, -20, 2.0, 0.01, 0.15)
+    y = shelf(y, 5000, 3.0)
+    y = signal.sosfiltfilt(signal.butter(2, 15500 / (SR / 2), 'low', output='sos'), y, axis=0)
     pk = np.max(np.abs(y)) + 1e-9
-    return np.tanh(1.05 * y / pk) / np.tanh(1.05) * pk
+    return np.tanh(1.02 * y / pk) / np.tanh(1.02) * pk
 
 
 def render(stems=False):

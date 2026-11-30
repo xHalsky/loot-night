@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.141.0 (2026-11-30)
+
+- **Excel's music is a clinical corporate job** (#216, Paweł: the business theme sounded too much like Age of
+  Judgment's music; the player should feel the change from the videogame to the job). The 90s hold music shared the
+  Crypt's tempo (96 BPM), a tune over a beat and a hall. Now the stock music of a corporate video: 120 BPM on a grid,
+  C major on four chords over and over, no tune, only patterns (a synth pluck in sixteenths, a clean piano pulsing
+  eighths, a pumping saw pad, a sine bass, four-on-the-floor kick, claps, shaker, a riser into the top), hi-fi, dry,
+  bright. 64 s loop (was 80), `MIX` 0.11 so it plays as loud as before.
+- **The trash can plays the Drop sound** (#217): the item window's Drop (`rpg_drop`), the same act; the bin's own cue
+  is gone from the build.
+
 ## 0.140.1 (2026-11-30)
 
 - **The exit door's dark is vague** (#213, Paweł on 0.140.0: the lit opening at the end read as a long corridor; the

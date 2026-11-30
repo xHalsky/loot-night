@@ -73,7 +73,7 @@ GROUPS = [
                     'die_cherub_2', 'die_ironwing', 'die_vigil', 'die_gravedigger', 'die_abbot', 'die_gaoler', 'die_bellringer', 'die_inquisitor']),
     ('The crypt', ['rpg_spotted', 'rpg_portal', 'rpg_victory', 'rpg_floor', 'rpg_door', 'rpg_descend', 'wipe']),
     ('Loot', ['rpg_floordrop_0', 'rpg_floordrop_1', 'rpg_glint', 'rpg_pickup_0', 'rpg_loot_0', 'rpg_loot_1', 'rpg_loot_2', 'rpg_loot_3', 'legendary',
-              'bagfull', 'trash', 'rpg_gold', 'rpg_sell', 'rpg_souls', 'rpg_identify', 'rpg_list', 'rpg_build', 'rpg_tree', 'rpg_respec',
+              'bagfull', 'rpg_gold', 'rpg_sell', 'rpg_souls', 'rpg_identify', 'rpg_list', 'rpg_build', 'rpg_tree', 'rpg_respec',
               'rpg_equip_0', 'rpg_unequip', 'rpg_drop', 'rpg_lock', 'rpg_tab_0', 'rpg_select_0', 'rpg_hover_0', 'rpg_stamp', 'rpg_close', 'rpg_toggle_0', 'rpg_tick_0']),
     ('Curios', ['rpg_curio', 'rpg_pick', 'rpg_chest', 'rpg_crash', 'rpg_kick', 'rpg_glass', 'rpg_groan', 'rpg_curse', 'rpg_bless_0', 'rpg_bless_1',
                 'rpg_bless_2', 'rpg_bless_3', 'rpg_bless_4', 'rpg_bless_5', 'rpg_bless_6', 'rpg_sneak', 'rpg_withdraw']),

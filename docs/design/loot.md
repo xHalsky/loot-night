@@ -180,9 +180,8 @@ a tan tin with dark ribs, lid and body one colour (#150, Paweł: the lid was cri
 bag or off a hero's gear slot, and it is gone: no question asked (the player knows what he is doing), nothing back
 (Salvage is the paid way out), in town or in the dungeon. Maps and feathers go the same way. While an item is in your
 hand the lid lifts; over the bin the item shrinks to `TRASH_GHOST_SCALE` (0.6) so a breathing crimson glow shows round
-it and the lid jumps higher; let go, the lid claps shut (`TRASH_CLAP_SEC` 0.35 s), the `trash` sound plays (#179, after the
-old desktop's recycle bin being emptied: a sheet crumpled in two quick squeezes, dropped in the tin, a rustle as it
-settles; dry and clean, not through the console) and the feed says "Destroyed <name>." A locked item is refused: the lid stays down,
+it and the lid jumps higher; let go, the lid claps shut (`TRASH_CLAP_SEC` 0.35 s), the item window's Drop sound plays
+(`rpg_drop`, #217: the same throw-away as the Drop button) and the feed says "Destroyed <name>." A locked item is refused: the lid stays down,
 the item in hand gets the crimson ring and shakes, flies back, and the feed says "Locked. Unlock it first (L)."
 Hovered, the bin's tooltip: "Trash. Drag an item here to destroy it. No way back." `python3 test/trash.py` plays it.
 
@@ -264,7 +263,10 @@ into Souls as they land.
   a rare+ still on the floor where the door stops gets its hold there; floor loot left by the door, the portal or the
   night's end is lost (a feed line for rare+); the "nuh-uh" also flashes the bag's frame.
 
-- **The trash sounds like the old desktop's bin** (0.118.0, #179; Paweł, 2026-11-29: inspired by emptying the
+- **The trash can uses the Drop sound** (0.141.0, #217; Paweł, 2026-11-30: he had asked for a desktop bin sound for
+  the trash can, forgetting the game already had the sound of dropping an item; use that one). The bin's own cue
+  (`trash`) is gone from the build. Rejected: keeping two sounds for the same act.
+- **The trash sounded like the old desktop's bin** (0.118.0 to 0.140.1, #179; replaced by #217 above; Paweł, 2026-11-29: inspired by emptying the
   recycle bin in Windows 98). The game runs on that desktop, so destroying an item gets its throw-it-away sound: paper
   crumpled and dropped in a bin, made from scratch (crackles in clumps over a dry rustle, Kenney's leather drop and tin),
   not Microsoft's recording. Rejected: keeping the crypt's iron bin (Paweł wanted the desktop's); the console chain

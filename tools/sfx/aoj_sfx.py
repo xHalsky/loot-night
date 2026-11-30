@@ -1770,20 +1770,6 @@ def register(cue, write, kenney):
             m.add(thud(f * 0.5, f * 0.5, 0.2, 0.06), at, 0.3)
         out('bagfull', m, drive=2.0, wet=0.14, decay=1.0)
 
-    @cue('trash')
-    def _trash():
-        """An item thrown in the bag's trash (#148, #179): after the old desktop's recycle bin being emptied, not the
-        crypt's: a sheet crumpled up in two quick squeezes, dropped in the tin, a last rustle as it settles. Dry and clean
-        like a PC's own sound: not through the console."""
-        D.seed(19500)
-        m = Mix()
-        m.add(crumple(0.34, [(0.05, 0.035), (0.19, 0.045)], 170), 0.0, 1.0)
-        m.add(D.lp(K('drop_leather', 4), 4000), 0.33, 0.3)               # the ball lands in the bin
-        m.add(K('impact_tin_medium_002', 5), 0.33, 0.16)                  # the tin, lightly
-        m.add(crumple(0.2, [(0.06, 0.04)], 70, 0.85), 0.35, 0.45)         # it settles
-        x = m.out()
-        write('trash', D.fade(x, 0.001, 0.03), 'desk')
-
     @cue('rpg_gold')
     def _gold():
         """Gold in the realm (a reliquary's old coins, the guild bank): coins in the hand, one more on top."""
