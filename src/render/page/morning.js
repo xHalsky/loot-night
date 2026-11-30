@@ -31,15 +31,6 @@ const MORNING_DEMO = {
 function zl9(str, x, y, font, col, o = {}) {   // text with every "N zl" written as dollars, "+$N" (#105; it drew zł)
   return text(str.replace(/([+~-]?)(\d[\d.,]*) ?zl\b/g, '$1$$$2'), x, y, font, col, o);
 }
-function star9(x, y, on) {   // a 7 x 7 star: gold with a plum edge when earned, a purple outline when not
-  const S = ['...x...', '..xxx..', 'xxxxxxx', '.xxxxx.', '.xx.xx.', 'x.....x'];
-  S.forEach((r, j) => [...r].forEach((c, i) => {
-    if (c !== 'x') return;
-    const edge = j === 0 || i === 0 || i === 6 || S[j][i - 1] !== 'x' || S[j][i + 1] !== 'x' || (S[j + 1] && S[j + 1][i] !== 'x') || j === 5;
-    putI(x + i, y + j, on ? (edge ? C9.brown : C9.gold) : (edge ? C9.tan : -1));
-  }));
-  if (on) putI(x + 3, y + 2, C9.moon);
-}
 // Breakfast: her at the stove in your shirt, from behind, the morning light through the window; a code stand-in in her
 // sixteen colours until Paweł draws it (the art list's Breakfast still). Framed as a photo, "Breakfast" under it.
 function breakfast9(F, x, y) {
@@ -83,57 +74,43 @@ function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
   win9(cx, cy, cw, ch, { fill: C9.plum, hi: C9.purple, lo: C9.void, edge: C9.lilac });
   heart9(cx + 7, cy + 12, true);
   wrap9(MORNING_CAPTION[scene] || '', cw - 30).slice(0, 2).forEach((l, k, a) => text(l, cx + 19, cy + (a.length > 1 ? 8 : 12) + k * 9, 'tiny', C9.beige));
-  // the summary: her panel's beige paper window
-  const sx = 440, sy = 14, sw = 192;
+  // the summary (#205): her beige paper window, the morning half of the night's end pair (nightend.js): the pink tab
+  // with the day, the head line, last night's stars as medallions with what each paid, the morning's numbers as status
+  // rows, the note, her pink button
+  const sx = 440, sw = 192, pad = 8, iw = sw - pad * 2;
   const NOTE = data.note || (data.replay ? `Tonight is ${data.night} again. Party, gear, gold, Souls and city carry over.` : (data.debt > 0 ? `Sleep debt ${data.debt}: tonight starts at Tiredness ${10 + data.debt * 3}.` : 'No sleep debt: tonight starts fresh.') + ' Party, gear, gold and city carry over.');
-  const noteLines = wrap9(NOTE, sw - 16).length;
-  const headLines = wrap9(data.sold ? `Auction house sold ${data.sold} items: +$${data.paid}` : 'Nothing sold overnight.', sw - 16).length;
-  const repLines = data.replay ? wrap9('She pulled the plug. No stars, and the cheaper half of your bag is gone.', sw - 16).length : 0;
-  const sh = 7 + 20 + 5 + headLines * 9 + 3 + 64 + (data.replay ? 13 + repLines * 9 : 0) + 11 + data.stars.length * 19 + 2 + (data.q4 ? 12 : 0) + 5 + noteLines * 9 + 8 + 20 + 7;
+  const noteL = wrap9(NOTE, iw), repL = data.replay ? wrap9('She pulled the plug. No stars, and the cheaper half of your bag is gone.', iw) : [];
+  const starL = data.stars.map((s) => (s.got ? wrap9(s.reward, iw - 18).slice(0, 2) : ['missed']));
+  const rows = [['Wallet', '$' + data.zl, C9.moss], ['Gold', String(data.gold), C9.brown], ['Sold overnight', data.sold ? `${data.sold} item${data.sold > 1 ? 's' : ''}, +$${data.paid}` : 'nothing', data.sold ? C9.moss : C9.tan]];
+  if (data.q4) rows.push(['Excel pay', '+$' + data.q4, C9.moss]);
+  rows.push(['Sleep debt', String(data.debt), data.debt ? C9.crimson : C9.plum], ['Best stars', data.best + ' / 3', C9.plum]);
+  const sh = 8 + 18 + 6 + (repL.length ? 11 + repL.length * 9 + 4 : 0) + 11 + starL.reduce((a, l) => a + 8 + l.length * 8 + 4, 0) + 3 + 11 + rows.length * 11 + 4 + noteL.length * 9 + 6 + 18 + 8;
+  const sy = 22;
   win9(sx, sy, sw, sh);
-  let y = sy + 7;
-  text('Morning', sx + 8, y, 'head', C9.plum);
-  text(data.when || 'Tue 07:40', sx + sw - 8, y + 5, 'tiny', C9.brown, { align: 'r' });
-  y += 20;
-  for (let i = sx + 6; i < sx + sw - 6; i++) putI(i, y, (i & 1) ? C9.tan : C9.beige);
-  y += 5;
-  wrap9(data.sold ? `Auction house sold ${data.sold} item${data.sold > 1 ? 's' : ''}: +$${data.paid}` : 'Nothing sold overnight.', sw - 16).forEach((l) => { zl9(l, sx + 8, y, 'tiny', C9.plum); y += 9; });
-  y += 3;
-  // four numbers in small inset cells
-  const cells = [['Wallet', '$' + data.zl, C9.moss], ['Gold', String(data.gold), C9.brown], ['Sleep debt', String(data.debt), data.debt ? C9.crimson : C9.plum], ['Best stars', data.best + ' / 3', C9.plum]];
-  cells.forEach(([lab, val, col], k) => {
-    const bx = sx + 7 + (k % 2) * 90, by = y + Math.floor(k / 2) * 30;
-    win9(bx, by, 87, 27, { fill: C9.moon, hi: C9.tan, lo: C9.moon, edge: C9.tan, shadow: false });
-    text(lab, bx + 5, by + 4, 'tiny', C9.brown);
-    zl9(val, bx + 5, by + 12, 'head', col);   // the same face as the card's heading (#106)
+  tab9(sx + 8, sy - 9, data.replay ? data.night + ', again' : data.night + ' morning');
+  let y = sy + 8;
+  text(data.replay ? 'Unplugged' : ({ green: 'Good morning', yellow: 'Morning', red: 'Rough morning' }[scene] || 'Morning'), sx + pad, y, 'head', data.replay ? C9.crimson : C9.plum);   // the head line follows how the night ended
+  text((data.when || 'Tue 07:40').replace(/^\w+ /, ''), sx + sw - pad, y + 3, 'tiny', C9.brown, { align: 'r' });
+  y += 18; rule9(sx + 6, y, sw - 12); y += 6;
+  if (repL.length) { sect9(sx + pad, y, 'SHE PULLED THE PLUG', C9.crimson); y += 11; repL.forEach((l) => { text(l, sx + pad, y, 'tiny', C9.plum); y += 9; }); y += 4; }
+  // last night's stars, each with what it paid this morning (the handoff's step 3)
+  sect9(sx + pad, y, 'LAST NIGHT'); y += 11;
+  data.stars.forEach((s, k) => {
+    medal9(sx + pad + 6, y + 6, 6, s.got);
+    text(s.name, sx + pad + 16, y, 'tiny', s.got ? C9.plum : C9.tan);
+    starL[k].forEach((l, j) => text(l, sx + pad + 16, y + 8 + j * 8, 'tiny', s.got ? C9.brown : C9.tan));
+    y += 8 + starL[k].length * 8 + 4;
   });
-  y += 64;
-  // last night's stars, one reward each (the handoff's step 3)
-  if (data.replay) {   // unplugged (week one): no stars, the cheaper half of the bag gone, the same night again
-    text('UNPLUGGED', sx + 8, y, 'tiny', C9.crimson); y += 10;
-    wrap9('She pulled the plug. No stars, and the cheaper half of your bag is gone.', sw - 16).forEach((l) => { text(l, sx + 8, y, 'tiny', C9.plum); y += 9; });
-    y += 3;
-  }
-  text('LAST NIGHT', sx + 8, y, 'tiny', C9.rose); y += 11;
-  for (const s of data.stars) {
-    star9(sx + 8, y, s.got);
-    text(s.name, sx + 19, y, 'tiny', s.got ? C9.plum : C9.tan);
-    text(s.got ? s.reward : 'missed', sx + 19, y + 8, 'tiny', s.got ? C9.brown : C9.tan);
-    y += 19;
-  }
-  y += 2;
-  if (data.q4) { zl9('Excel pay: +$' + data.q4, sx + 8, y, 'tiny', C9.moss); y += 12; }
-  for (let i = sx + 6; i < sx + sw - 6; i++) putI(i, y, (i & 1) ? C9.tan : C9.beige);
-  y += 5;
-  wrap9(NOTE, sw - 16).forEach((l) => { text(l, sx + 8, y, 'tiny', C9.brown); y += 9; });
+  y += 3;
+  sect9(sx + pad, y, 'THIS MORNING'); y += 11;
+  rows.forEach(([l, v, c]) => { row9(sx + pad, y, iw, l, v, { value: c }); y += 11; });
+  y += 4; rule9(sx + 6, y - 3, sw - 12);
+  noteL.forEach((l) => { text(l, sx + pad, y + 2, 'tiny', C9.brown); y += 9; });
   // the next night: her pink button
-  const by = y + 8, hov = !!o.hover;
-  MORNING_BTN = [sx + 7, by, sw - 14, 20];
-  win9(sx + 7, by, sw - 14, 20, { fill: hov ? C9.rose : C9.pink, hi: C9.skin, lo: C9.rose, edge: C9.plum });
-  text(data.next || (data.replay ? data.night + ', again' : 'Start ' + data.night + ' night'), sx + sw / 2, by + 7, 'tiny', C9.plum, { align: 'c' });
-  spr(sx + sw - 21, by + 7, ['x..', 'xx.', 'xxx', 'xx.', 'x..'], { x: C9.plum });
+  const by = y + 6, hov = !!o.hover;
+  MORNING_BTN = btn9(sx + pad, by, iw, data.next || (data.replay ? data.night + ', again' : 'Start ' + data.night + ' night'), hov);
   // the Sweet star's Breakfast (fan-service 9, #94): its picture, a photo under the summary
-  if (!data.replay && data.stars.some((s) => s.name === 'Sweet' && s.got) && by + 28 + 86 <= 358) breakfast9(F, sx + sw / 2 - 56, by + 28);
+  if (!data.replay && data.stars.some((s) => s.name === 'Sweet' && s.got) && by + 24 + 86 <= 358) breakfast9(F, sx + sw / 2 - 56, by + 24);
   const ctx = MORNING_CANVAS.getContext('2d'), img = ctx.createImageData(640, 360), D = img.data;
   for (let i = 0; i < 640 * 360; i++) { const q = PC98_RGB[F.I[i] < 0 ? 0 : F.I[i]], p = i * 4; D[p] = q[0]; D[p + 1] = q[1]; D[p + 2] = q[2]; D[p + 3] = 255; }
   ctx.putImageData(img, 0, 0);

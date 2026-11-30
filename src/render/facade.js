@@ -78,6 +78,8 @@ export const PK = {
   /** The morning (V10, #75; grid doc 7h): her CG by how the night ended, the summary, the caption; 640 x 360 and the
    *  pink button's hit. scene: green, yellow, red or unplugged. */
   morning: (scene, data, hover) => drawMorningLive(scene, data, hover),
+  /** The night's results (#205), her plum window over a night sky; t: seconds since it came up (the medallions land). */
+  results: (data, t, hover) => drawResultsLive(data, t, hover),
   /** The small pieces (V11, #76; grid doc 7k). Full frame, 640 x 360: pause; How to hide over the frame dimmed
    *  (frame or null to keep; black when paused); the microsleep's lids (lid 0..1) over the frame. Right screen,
    *  492 x 360: away from the PC (st { what, left, total } or { ask, yes, no }); the Goblin Fuel inspect window. */

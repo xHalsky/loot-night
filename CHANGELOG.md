@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.135.0 (2026-11-30)
+
+The night's end, redesigned as one pair in her PC-98 look (#205; Paweł: the night summary was never redesigned;
+redo it together with the morning's summary, in her PC-98 window).
+
+- **The results** are the renderer's now (the last old DOM card on a full screen): a night sky and her plum window. A
+  pink name tab ("Monday night"), the head line (how the night ended), the count, three star cards whose medallions land
+  one by one with a soft bell each (`sfx.star`), what each asked and what it pays in the morning, the numbers as
+  dotted-leader rows (deepest floor, record, her mood's word, sleep debt), SO CLOSE, AT THE APPRAISER, and her pink
+  Next morning button. Enter, Space or Esc go on too, after `RESULTS_KEY_GUARD_SEC` (0.8 s).
+- **The morning's summary** speaks the same grammar on her beige paper: the name tab with the day, a head line by how
+  the night ended (Good morning, Morning, Rough morning, Unplugged), LAST NIGHT's medallions with what each paid,
+  THIS MORNING's status rows, the note, the pink button. The CGs, the caption and Breakfast stay.
+- `test/morning.py` goes through the new results (renderer, no DOM card, the key guard, the pink button);
+  `test/week.py` presses Enter there. Seeded sims identical.
+
 ## 0.134.0 (2026-11-29)
 
 Two notes from Paweł on Excel.

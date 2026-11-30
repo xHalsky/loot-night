@@ -81,7 +81,7 @@ async def main():
         check(await to_results(), 'Monday: 01:00 ends the night')
         check(await ev("g.results.ending") == 'sleep' and await ev("g.results.bedtime"), 'as a Sleep, at bedtime')
         await shot('5_monday_results')
-        await pg.click('[data-act=morning]'); await pg.wait_for_timeout(500)
+        await pg.wait_for_timeout(900); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500)   # the results are the renderer's (#205): Enter goes on
         await shot('6_tuesday_morning')
         spot = await morning_button(); check(spot is not None, 'the morning\'s pink button')
         await pg.mouse.click(*spot); await pg.wait_for_timeout(700)
@@ -105,7 +105,7 @@ async def main():
         await ev("n.mood = 100; 0")
         check(await to_results(), 'unplugged: the night ends')
         await shot('9_unplugged_results')
-        await pg.click('[data-act=morning]'); await pg.wait_for_timeout(500)
+        await pg.wait_for_timeout(900); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500)   # the results are the renderer's (#205): Enter goes on
         await shot('10_replay_morning')
         spot = await morning_button(); await pg.mouse.click(*spot); await pg.wait_for_timeout(700)
         check(await ev("g.day") == 1 and await ev("g.nightsPlayed") == 2, 'the replay: Tuesday again, the third night played')

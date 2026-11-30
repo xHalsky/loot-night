@@ -458,6 +458,7 @@ export const T = {
   // the tutorial system (#194, spec section 2; *start*): one callout at a time, in real seconds
   // The title screen (#198 to #200; claude/loot-night-title-handoff.md §2): PRESS ANY BUTTON blinks on and off; the
   // entering press flashes it, a Bayer fade to void runs from FADE_AT over FADE_SEC, the next screen comes at NEXT_SEC
+  RESULTS_KEY_GUARD_SEC: 0.8,      // the night's results (#205): Enter, Space or Esc go on to the morning only after this (a key held as the night ended)
   TITLE_BLINK_ON: 0.77, TITLE_BLINK_OFF: 0.43, TITLE_FLASH_SEC: 0.14,
   TITLE_FADE_AT: 0.5, TITLE_FADE_SEC: 0.7, TITLE_NEXT_SEC: 1.35,
   TITLE_THEME_IN_SEC: 0.6,         // where the browser blocked sound: the first press fades the theme in over this...

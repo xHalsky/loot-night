@@ -41,6 +41,7 @@ import { monsterView, monsterTilt, monsterDown, monsterMove, monsterUp, monsterG
 import { setPeeking } from './systems/peek';
 import { drawLapFx, lapUiHtml } from './ui/deskFx';
 import { morningView, morningScene } from './render/morningView';
+import { resultsView } from './render/resultsView';
 import { cuddleView, winToCuddle, CUD_WIN } from './render/herWinView';
 import { demandActive } from './systems/reallife';
 import { PLAN, PLAN_MIRROR } from './ui/plan';
@@ -86,7 +87,7 @@ import type { ShopId } from './data/shop';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn }, herView: () => herView(), q4: q4Hook, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
+(window as unknown as Record<string, unknown>).__lootnight = { S, titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown) => PK.morning(sc, d, false).canvas, resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn }, herView: () => herView(), q4: q4Hook, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/q4stills.py): a scene of the reference's clips, its actions played at their
@@ -753,6 +754,8 @@ window.addEventListener('keydown', ev => {
   if (ev.key === 'F1') { ev.preventDefault(); g.debug = !g.debug; return; }
   if (g.screen === 'title') { if (!ev.repeat && !['Shift', 'Control', 'Alt', 'Meta'].includes(ev.key)) { ev.preventDefault(); titlePress(); } return; }   // any key (#195)
   if (g.screen === 'morning' && (ev.key === 'Escape' || ev.key === 'Enter')) { ev.preventDefault(); actions.startNight(''); return; }   // her pink button (V10)
+  if (g.screen === 'results' && (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) {   // her pink button (#205); not in the first moment, so a key held as the night ended doesn't skip it
+    ev.preventDefault(); if (resultsAt >= 0 && performance.now() / 1000 - resultsAt >= T.RESULTS_KEY_GUARD_SEC) { sfx.click(); actions.morning(''); } return; }
   if (g.screen !== 'night' || !g.night) return;
   const n = g.night;
   if (tutHolds() && !g.paused) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tutGot(); } else if (ev.key !== 'Escape') ev.preventDefault(); if (ev.key !== 'Escape') return; }   // a Heads-up: Got it (#194)
@@ -947,10 +950,19 @@ planCanvas.addEventListener('pointermove', ev => { const h = planHitAt(ev); plan
 // is drawn again only when something changes (the renderer keeps the last picture).
 const morningCanvas = el('morningArea') as HTMLCanvasElement, morningCtx = morningCanvas.getContext('2d')!;
 let morningHits: { x: number; y: number; w: number; h: number; act: string }[] = [], morningHover = false;
+let resultsAt = -1, resultsLanded = 0;   // the night's results (#205): when they came up; how many medallions have landed
 function drawMorningScreen() {
-  const on = S.g.screen === 'morning' && !!S.g.morning && PK.ready();
+  const res = S.g.screen === 'results' && !!S.g.results;
+  const on = (res || (S.g.screen === 'morning' && !!S.g.morning)) && PK.ready();
   morningCanvas.style.display = on ? 'block' : 'none';
+  if (!res) { resultsAt = -1; resultsLanded = 0; }
   if (!on) return;
+  if (res) {   // her plum window over the night sky; each earned star chimes as its medallion lands
+    const now = performance.now() / 1000; if (resultsAt < 0) resultsAt = now;
+    const v = resultsView(), r = PK.results(v, now - resultsAt, morningHover);
+    r.lands.forEach((l, k) => { if (l && k >= resultsLanded) { resultsLanded = k + 1; if (v.stars[k].got) sfx.star(k); } });
+    morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits; return;
+  }
   const r = PK.morning(morningScene(), morningView(), morningHover);
   morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits;
 }

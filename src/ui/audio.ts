@@ -609,6 +609,8 @@ export const sfx = {
   // ----- shared by the desk and the RPG's old callers -----
   heal() { tone(660, 0.1, 'sine', 0.15); tone(990, 0.15, 'sine', 0.15, 0.08); },
   level() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.12, 'square', 0.12, i * 0.08)); },
+  /** The night's results (#205): an earned star's medallion lands, a soft bell a step higher each (k 0..2). */
+  star(k = 0) { const f = [784, 880, 988][k] ?? 784; tone(f, 0.2, 'triangle', 0.09); tone(f * 1.5, 0.28, 'sine', 0.05, 0.05); },
   bad() { tone(200, 0.25, 'sawtooth', 0.15, 0, 90); },
   good() { tone(660, 0.08, 'square', 0.12); tone(880, 0.12, 'square', 0.12, 0.07); },
   coin() { play('coins', { variant: 1 }) || (tone(1320, 0.05, 'square', 0.1), tone(1760, 0.12, 'square', 0.1, 0.06)); },

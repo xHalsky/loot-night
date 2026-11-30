@@ -224,28 +224,7 @@ function itemPopHtml(): string {
 export function screenHtml(): string {
   const g = S.g;
   // the title (#198) is the renderer's, on its own canvas (main.ts drawTitleScreen); the stand-in's HTML is gone
-  if (g.screen === 'results' && g.results) {
-    const r = g.results;
-    const STAR: [keyof typeof r.goals, string, string][] = [['deep', 'Deep', `floor ${r.goals.target}`], ['unseen', 'Unseen', 'never caught'], ['sweet', 'Sweet', 'she ended not furious']];
-    const stars = STAR.map(([k, name, why]) => `<span class="star-n ${r.goals[k] ? 'on' : ''}"><span class="star">★</span><b>${name}</b><small>${why}</small></span>`).join('');
-    const endTxt = r.ending === 'sleep' ? (r.bedtime ? `${fmtClock(r.endClock)}: bedtime. You log off.` : `Logged off at ${fmtClock(r.endClock)}`) : r.ending === 'dawn' ? 'Dawn. The sun is up and so are you.' : `Unplugged. She pulled the plug. Half the bag is gone. ${dayName(r.day)}, again.`;
-    return `<div class="screen"><div class="card">
-      <div class="kicker">${dayName(r.day ?? 0).toUpperCase()} · RESULTS</div>
-      <div class="stars">${stars}</div>
-      <h2>${endTxt}</h2>
-      <div class="grid2">
-        <div><span class="dim">Deepest floor</span><b>${r.depth}</b></div>
-        <div><span class="dim">Previous record</span><b>${r.prevRecord}</b></div>
-        <div><span class="dim">Mood at the end</span><b>${r.mood}</b></div>
-        ${rulesFor(r.day ?? 0).on.includes('tired') || r.debtBefore || r.debtAfter ? `<div><span class="dim">Sleep debt</span><b>${r.debtBefore} → ${r.debtAfter}</b></div>` : ''}
-      </div>
-      <div class="stars-key dim">Each star pays in the morning: Deep a chest, Unseen her trust, Sweet breakfast.</div>
-      ${rulesFor(r.day ?? 0).on.includes('tired') ? `<div class="stars-key dim">Sleep debt: each ${T.SLEEP_DEBT_STEP_MIN} min up past ${fmtClock(T.BEDTIME)} adds 1, and every point starts the next night ${T.TIRED_PER_DEBT} Tiredness higher.</div>` : ''}
-      ${r.nearMisses.length ? `<div class="near"><div class="kicker">SO CLOSE</div>${r.nearMisses.map(m => `<div>${esc(m)}</div>`).join('')}</div>` : ''}
-      ${r.unidentified ? `<div class="near"><div class="kicker" style="color:#b98cff">WAITING AT THE APPRAISER</div><div>${r.unidentified} unidentified item${r.unidentified > 1 ? 's' : ''} in your bag: ${'<span class="sil">???</span>'.repeat(Math.min(6, r.unidentified))}</div></div>` : ''}
-      <div class="row">${btn('morning', 'Next morning →', '', 'wide gold')}</div>
-    </div></div>`;
-  }
+  // the night's results (#205) are the renderer's too (main.ts drawMorningScreen, render/page/nightend.js)
   return '';
 }
 

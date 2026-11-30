@@ -1,6 +1,8 @@
-# The morning (V10, #75; grid doc 7h): four nights, ended four ways (logged off with her happy, dawn with her
-# yellow, dawn with her red, unplugged), each through the results card to the renderer's morning: her CG, the caption,
-# the summary with the night's numbers and the stars' rewards. The pink button, Enter and Esc start the next night.
+# The night's end (V10, #75, #205; grid doc 7h, docs/design/night.md): four nights, ended four ways (logged off with
+# her happy, dawn with her yellow, dawn with her red, unplugged), each through the night's results (her plum window
+# over the night sky: a key in its first moment does nothing, then its pink button or Enter goes on) to the renderer's
+# morning: her CG, the caption, the summary with the night's numbers and the stars' rewards. The pink button, Enter
+# and Esc start the next night.
 # Screenshots test/shots/morning_*.png and a sheet test/shots/morning_sheet.png next to stills 040 to 043.
 import asyncio, os
 from playwright.async_api import async_playwright
@@ -36,7 +38,22 @@ async def main():
                 await pg.wait_for_timeout(50)
             check(await ev("g.screen") == 'results', f'{scene}: the night ends ({await ev("g.results && g.results.ending")})')
             if scene == 'green': await ev("g.results.goals={deep:true, unseen:true, sweet:true, target:g.results.goals.target}; 0")   # every star, to see every reward
-            await pg.click('[data-act=morning]'); await pg.wait_for_timeout(400)
+            shown = await pg.evaluate("()=>document.getElementById('morningArea').style.display")
+            check(shown == 'block' and not await pg.evaluate("()=>document.getElementById('screens').innerHTML.trim()"), f'{scene}: the results are the renderer\'s, no DOM card')
+            if k == 0:
+                await pg.keyboard.press('Enter'); await pg.wait_for_timeout(100)
+                check(await ev("g.screen") == 'results', f'{scene}: a key in the results\' first moment does nothing')
+            await pg.wait_for_timeout(1400)
+            path = f'test/shots/results_{scene}.png'; await pg.screenshot(path=path); shots.append(('results ' + scene, path))
+            if nxt == 'button':   # the results' pink button: scan its row for the pointer cursor
+                spot = None
+                for yy in range(200, 340, 3):
+                    await pg.mouse.move(2 * 450, 2 * yy)
+                    if await pg.evaluate("()=>document.getElementById('morningArea').style.cursor") == 'pointer': spot = (2 * 450, 2 * yy); break
+                check(spot is not None, f'{scene}: the results\' pink button is there')
+                if spot: await pg.mouse.click(*spot)
+            else: await pg.keyboard.press('Enter')
+            await pg.wait_for_timeout(400)
             shown = await pg.evaluate("()=>document.getElementById('morningArea').style.display")
             check(await ev("g.screen") == 'morning' and shown == 'block', f'{scene}: the morning is the renderer\'s')
             path = f'test/shots/morning_{scene}.png'; await pg.screenshot(path=path); shots.append((scene, path))

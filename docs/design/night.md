@@ -169,18 +169,38 @@ before dawn and when Mood reaches red ([dungeon.md](dungeon.md), runs).
 
 The RPG keeps its own record: the deepest floor ever reached, which raises the next night's Deep target.
 
-**Results screen.** The three stars by name (Deep with tonight's floor), lit or not; depth vs. record, sleep
-debt before and after, and near misses: "Deep: N floors short of tonight's target", Sweet's Mood short,
-Unseen's catches, and the cheapest city building with the gold and Souls still missing.
+**The night's end: the results and the morning, one pair in her PC-98 look** (#205; `render/page/nightend.js`,
+`render/resultsView.ts`). The night is her plum window over a night sky; the morning is her beige paper over the bed
+CG. They share one grammar: a pink name tab with a heart over the window ("Monday night", "Tuesday morning"), a head
+line, sections with a heart bullet in rose (SO CLOSE, LAST NIGHT, THIS MORNING), the stars as medallions (earned: a
+gold star on a rose disc in a gold ring; missed: the star's outline on a dark disc), status rows with dotted leaders
+(dating-sim parameters), and her pink button with a ▶.
+
+**Results screen.** Full frame: a night sky (void dithering into plum toward the town's glow, still stars, a few that
+twinkle, a crescent moon) and her plum window centred on it, 404 wide, as tall as it needs. The head line says how the
+night ended ("01:00. Bedtime, you log off.", "Logged off at 00:42.", "00:40. Coming, babe.", "Dawn. The sun is up, and
+so are you.", "Unplugged." in crimson), a line under it the count ("2 of 3 stars tonight."; unplugged: "She pulled the
+plug. Half the bag is gone. Tuesday, again."). Three cards, one per star: the medallion, the name in the head face,
+what it asked ("reach floor 3", "never caught", "she ends not furious") and what it pays in the morning ("a chest",
+"her trust", "breakfast") or "missed". The medallions land one by one (from 0.35 s, 0.3 s apart: a swell to 1.3 and
+back), each earned one with a soft bell a step higher (`sfx.star`) and twinkles round it after. Then the numbers:
+Deepest floor and Record ("4, new!" in gold), She ended (her mood's word in its colour: happy, a bit annoyed,
+furious), Sleep debt before > after (from Tuesday, crimson when it grew); SO CLOSE with the near misses ("Deep: N
+floors short of tonight's target", Sweet's Mood short, Unseen's catches, the run the night ended, the cheapest city
+building with the gold and Souls still missing); AT THE APPRAISER with the unknown items as ? chips; the sleep-debt
+rule when the debt grew. Her pink "Next morning" button; Enter, Space or Esc too, after `RESULTS_KEY_GUARD_SEC`
+(0.8 s), so a key held as the night ended doesn't skip it.
 
 **Morning screen** (grid doc 7h). A PC-98 dating-sim CG of her asleep over the whole frame, in her panel's 16 colours,
 picked by how the night ended (`morningScene`): green, asleep face down under the thick duvet, her feet out at the
 foot end; yellow, turned away with one foot out and her phone lit on your pillow; red, asleep on the couch wrapped
 in the duvet, the TV the only light; unplugged, the empty bed, her clip on her pillow and a note on yours. The caption
-in a night-plum window at the bottom; the summary in her beige paper window on the right: what the auction house sold,
-Wallet, Gold, Sleep debt and Best stars, LAST NIGHT's three stars with the reward each earned or "missed", what Q4
-paid ("Excel pay: +$N", [desk.md](desk.md)), the
-sleep-debt line, and her pink button for the next night (Enter and Esc too). The CGs are baked placeholders until
+in a night-plum window at the bottom; the summary in her beige paper window on the right (#205, the results' pair):
+the pink tab with the day ("Tuesday morning"; a replay "Tuesday, again"), the head line by how the night ended ("Good
+morning", "Morning", "Rough morning"; "Unplugged" in crimson) and the time, LAST NIGHT's three stars as small
+medallions with the reward each paid or "missed", THIS MORNING's status rows (Wallet, Gold, Sold overnight, Excel pay
+([desk.md](desk.md)), Sleep debt, Best stars), the sleep-debt line, and her pink button for the next night (Enter and
+Esc too). The CGs are baked placeholders until
 Paweł's stills. Auction listings pay out here in dollars. **One reward per star** (`toMorning`): loot only comes from the game, so only
 the RPG star pays in loot.
 - **Deep: a chest:** one item from the normal drop table at tonight's deepest floor, into the bag; a full bag keeps
@@ -551,10 +571,19 @@ happening.
   (`render/morningView.ts`), never its sample text: the Tiredness the sleep debt leads to comes from `TIRED_BASE` and
   `TIRED_PER_DEBT`, the rewards from the star tuning, the chest's name from the item rolled. It shows the time and no
   day, and the button reads "Start night N": every night is Monday until the week (#56) names them, and "Tue 07:40" over
-  "Start Monday night" would contradict itself. The results screen stays as it is between the night and the morning:
-  the redesign has no results screen, and its numbers (depth against the record, near misses, the appraiser's
-  waiting items) have no place on the morning's summary. Rejected: folding the results into the morning (no room in
-  the summary without dropping the near misses); the page's day and night names now.
+  "Start Monday night" would contradict itself. The results screen stayed as it was between the night and the morning
+  (the redesign had no results screen) until #205. Rejected: folding the results into the morning (no room in the
+  summary without dropping the near misses); the page's day and night names now.
+- **The night's end as one pair in her PC-98 look** (0.135.0, #205; Paweł: the night summary was never redesigned,
+  redo it with the morning's summary, in her PC-98 window). The results were the last old DOM card on a full screen;
+  the morning's beige summary (7h) was the redesign's but read as a list of boxes. Now both are hers and speak one
+  grammar (the name tab, the head line, heart-bulleted sections, medallion stars, dotted-leader status rows, the pink
+  ▶ button), the night in plum over a night sky, the morning in beige over her CG, so the two read as one beat. My
+  calls, for Paweł's review: the night sky behind the results (the desk frozen behind a card read as more of the
+  night; the sky says it's over); the medallions landing with a bell each; the mood as her panel's word, not a number
+  (the player never sees a Mood number); "Good morning", "Morning", "Rough morning" by ending; the key guard. Rejected:
+  the Tonight sticky note and an Age of Judgment session card (Paweł picked her PC-98 window); a portrait of her on the
+  results (no neutral portrait exists yet: the caught faces are angry, and her art is Paweł's).
 - **The week, with what the build has** (0.77, #56). The schedule is the week doc's, as data, so it can be edited
   without code. My calls, for Paweł to check: Make her tea and the towel (the handoff's Tuesday door moves, which the
   week doc dropped for lean in) came in on Thursday in 0.77 and 0.78, standing in for the smart home's bubble tea and
