@@ -344,9 +344,9 @@ does not hold it back, #189, though a rare+ coming up stops the walk in front of
 rare+ still lying there gets its hold and the march out waits for it, [loot.md](loot.md)) at `DOOR_PACE`: a wall of ashlar blocks closing the corridor on the
 curio row, its thickness showing at its left edge, a pointed arch in it with iron-bound oak double doors on a stone
 sill, the broken halo gilt on the keystone, a candle on an iron bracket each side (warm lights). When the arch reaches
-`DOOR_X` the scroll stops. The doors swing in over `DOOR_OPEN_SEC` onto the dark of the way down (#213): no stair, only
-darkness and, far in and low (the way goes down), a small lit opening, a soft halo round it, its gleam running back
-along the passage floor, its warm light breathing out across the sill; with their sound (the bolt, the hinges groaning, the leaves landing against the walls); the party marches
+`DOOR_X` the scroll stops. The doors swing in over `DOOR_OPEN_SEC` onto darkness (#213), kept vague, since the way on
+may go up or down, near or far: no stair, no shape, only a soft warm glow somewhere deep in it, dithered in from the
+black and breathing like a far flame, its warmth spilling out across the sill; with their sound (the bolt, the hinges groaning, the leaves landing against the walls); the party marches
 to the door on the stopped floor at `EXIT_PACE`, in marching order (a drop still lying there can be clicked till the
 last is through; then it stays behind, #189), and each hero steps up onto the sill and into the dark (`EXIT_FADE_SEC`, his HP bar gone with him). When the last is
 through, the floor is cleared (the bounty, the sound) and the route choice opens. **Taking a path** (#181,
@@ -622,10 +622,13 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
   layer) over a 45% blend: alone the mesh read as a screen door at this size, a blend alone as a modern alpha. My calls:
   see-through whenever the party stands (loot, a curio too), not only in a fight; eased over about a third of a
   second; its lights dimmed with it. Rejected: fading it out entirely (the place would jump); keeping the swap.
-- **The floor's exit door opens onto the dark, a light far in** (0.140.0, #213; Paweł, 2026-11-30: "it shows the
-  entrance to staircase going up and right now the idea is they are going DOWN ... show just darkness and light going
-  out further in"). A small lit opening low in the dark (the way goes down), its halo and its gleam along the passage
-  floor, its warm light out across the sill. The way in keeps its stair (they came down it).
+- **The floor's exit door opens onto vague darkness, a glow deep in it** (0.140.0 and 0.140.1, #213; Paweł,
+  2026-11-30: "it shows the entrance to staircase going up and right now the idea is they are going DOWN ... show just
+  darkness and light going out further in"; then, on 0.140.0's lit opening: "seems like a long corridor. The exit is
+  always to the floor up or down, and have to be universal so the darkness needs to keep this vague"). A soft warm
+  glow with no edge, at no telling height, breathing; its warmth out across the sill. Rejected: the stair going up;
+  a small lit opening low in the dark with its gleam along a floor (0.140.0: it read as a long corridor). The way in
+  keeps its stair (they came down it).
 - **The party comes in by a door on every floor** (0.139.0, #211; Paweł, 2026-11-30: "we have the party going to the
   exit on each floor, but no entrance"; and #210: the first floor through the cathedral's big entrance). The floor
   stands still while they step out one by one, as the exit is a march on a stopped floor, then the walk. My calls, for

@@ -3,6 +3,12 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.140.1 (2026-11-30)
+
+- **The exit door's dark is vague** (#213, Paweł on 0.140.0: the lit opening at the end read as a long corridor; the
+  exit leads up or down, so it must stay universal): no shape in the doorway any more, only a soft warm glow somewhere
+  deep in the dark, dithered in from the black and breathing like a far flame, its warmth across the sill. Render only.
+
 ## 0.140.0 (2026-11-30)
 
 The first biome gets its three looks, the front layer stays put in a fight, and the exit door goes down (Paweł's

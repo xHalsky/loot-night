@@ -86,19 +86,17 @@ function floorDoor(cx, open, t, lights) {
     put(x, y, joint ? 0.2 : 0.46 + l, M_STONE);
   }
   brokenHalo(cx + 0.5, DOOR_SPRING - DOOR_R + 1.5, 4, 0.96, M_UMBER, t, { spark: true });   // the keystone
-  // inside (Paweł, #213): only darkness, and a light far in, deeper down, where the party is going: a small lit
-  // opening at the end of the dark, low (the way goes down), a soft halo round it, its gleam running back along the
-  // passage floor to the sill; once the doors open, its breath spills out across the sill
-  const fy = DOOR_B - 13, fx = cx + 0.5;   // the far light's foot
+  // inside (Paweł, #213): only darkness, kept vague (the way on may go up or down, near or far): no shape in it, only
+  // a soft glow somewhere deep in the dark, dithered in from the black, breathing like a far flame; its warmth spills
+  // out across the sill once the doors open
+  const br = 0.88 + 0.08 * Math.sin(t * 2.1) + 0.04 * Math.sin(t * 5.3 + 1.7);
   for (let y = DOOR_SPRING - DOOR_R; y <= DOOR_B; y++) for (let x = cx - DOOR_HW; x <= cx + DOOR_HW; x++) {
     if (!doorInside(x, y, cx, DOOR_HW, DOOR_R)) continue;
-    const dx = x + 0.5 - fx, far = y <= fy && y >= fy - 8 && Math.abs(dx) <= (y >= fy - 5 ? 2.5 : 2.5 - (fy - 5 - y) * 0.8);   // the lit opening far in, its little pointed head
-    const halo = clamp(1 - Math.hypot(dx / 10, (y + 0.5 - (fy - 3)) / 9)), gleam = y > fy && Math.abs(dx) <= 2 + (y - fy) * 0.55 ? clamp(1 - (y - fy) / 15) : 0;
-    if (far) put(x, y, (0.62 + 0.18 * (y - fy + 8) / 8) * open, M_UMBER, 1);
-    else { const v = 0.012 + (0.16 * halo * halo + 0.13 * gleam) * open; put(x, y, v, v > 0.05 ? M_UMBER : M_STONE, 1); }
+    const g = clamp(1 - Math.hypot((x + 0.5 - cx) / 15, (y + 0.5 - (DOOR_B - 28)) / 26)) * open * br;   // broad and soft, no edge, at no telling height
+    put(x, y, 0.012 + 0.3 * g * g, mixMat(x, y, M_STONE, M_UMBER, clamp(g * 1.5)), 1);
   }
   if (open > 0) {
-    lights.push({ x: cx, y: fy - 2, r: 40, i: 0.55 * open, c: WARM });   // the light far in, breathing out across the sill
+    lights.push({ x: cx, y: DOOR_B - 16, r: 44, i: 0.5 * open * br, c: WARM });   // its breath across the sill
     lights.push({ x: cx, y: DOOR_B + 6, r: 30, i: 0.3 * open, c: COLD });
   }
   // the leaves: iron-bound planks, swinging in (narrower and darker as they turn)
