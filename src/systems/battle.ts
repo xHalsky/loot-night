@@ -156,7 +156,7 @@ export function abilitiesLocked(): string | null {
 const PARTY_SKILLS: Record<HeroId, number[]> = { knight: [ULT_SLOT], rogue: [ULT_SLOT], mage: [], healer: [1, 2, ULT_SLOT] };
 export const partySkill = (id: HeroId, slot: number) => PARTY_SKILLS[id].includes(slot);
 /** Between fights in the dungeon (#122): the walk (the next pack coming up included) and a curio stop. */
-export function betweenFights(): boolean { const n = N(); return n.location === 'dungeon' && (n.phase === 'walk' || n.phase === 'curio' || n.phase === 'exit'); }
+export function betweenFights(): boolean { const n = N(); return n.location === 'dungeon' && (n.phase === 'walk' || n.phase === 'curio' || n.phase === 'exit' || n.phase === 'enter'); }
 /** A skill can go off now: in a fight with an enemy standing, or a party skill between fights. */
 export function castableNow(id: HeroId, slot: number): boolean {
   const n = N();

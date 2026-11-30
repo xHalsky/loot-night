@@ -20,7 +20,8 @@ import { STAT_LABEL } from '../data/items';
 import { maxHp } from '../systems/stats';
 import { abilitiesLocked, abilityUnlocked, bodies, moveOf, betweenFights, partySkill } from '../systems/battle';
 import { curioDef, curioBlocked, curioText } from '../systems/curios';
-import { exitPose } from '../systems/dungeon';
+import { exitPose, enterPose } from '../systems/dungeon';
+import { gateNow, gateFade } from '../systems/gate';
 import { CURIO_BY_ID } from '../data/curios';
 import { goblinPos } from '../ui/monitor';
 import { POS_X, ENEMY_SLOTS, FLOOR_Y, MID_SLOT } from '../core/arena';
@@ -348,6 +349,7 @@ export interface PartyPointer { drag: { from: number; x: number; y: number; over
 /** Where a hero stands now: his position's x, or on the way there after a swap, a Hook or a Shove. */
 export function heroX(i: number): number {
   if (N().phase === 'exit') return Math.round(exitPose(i).x);   // marching out through the floor's door (#178)
+  if (N().phase === 'enter') return Math.round(enterPose(i).x);   // coming in by the door on the left (#210, #211)
   const h = S.g.heroes[i];
   if (!h?.moving || h.from == null) return POS_X[i];
   const k = 1 - h.moving / T.SWAP_SEC, e = k * k * (3 - 2 * k);
@@ -364,7 +366,7 @@ function townView(hov: string | null) {
 export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag: null, hover: -1 }, treeHov: string | null = null, townHov: string | null = null) {
   const g = S.g, n = N();
   if (n.location === 'town' && n.townTab === 'tree') return { tree: treeView(treeHov ?? n.treeSel ?? null) };
-  if (n.location === 'town') return { town: townView(townHov) };
+  if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow() }, fade: gateFade() };   // the cathedral's doors opening, the town fading to black (#210)
   // a path taken (#181): the map stays, the taken card lit, and fades to black while the party goes down the stair
   if (n.phase === 'descend' && n.paths) return { paths: pathsView(n.descend?.k ?? -1, 0), fade: Math.min(1, n.phaseT / T.DESCEND_FADE_SEC) };
   if (n.phase === 'mapChoice' && n.paths) return { paths: pathsView(hov, hovT) };
@@ -375,8 +377,10 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
     const id = PAGE_ID[h.id];
     // the march out (#178): each hero walks on the stopped floor; at the door he steps up onto its sill and into the dark
     const ex = n.phase === 'exit' ? exitPose(position) : null;
+    const en = n.phase === 'enter' ? enterPose(position) : null;   // the way in (#211): out of the doorway's dark, down off its sill
     return { id, x: heroX(position), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / T.SWING_SEC : null,
-      ...(ex ? { walk: ex.k < 1, fade: ex.k, dy: -Math.round(ex.k * 5), hide: ex.k >= 1 } : {}) };
+      ...(ex ? { walk: ex.k < 1, fade: ex.k, dy: -Math.round(ex.k * 5), hide: ex.k >= 1 } : {}),
+      ...(en ? { walk: en.walking, fade: en.k, dy: -Math.round(en.k * 5), hide: en.k >= 1 } : {}) };
   });
   // the enemies: six positions, fodder in two lanes, the boss or the lieutenant behind them. The next pack stands in
   // the corridor ahead, as far right as the party still has to walk (#118); a newcomer runs in from off the right edge
@@ -445,7 +449,11 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   juice.heals.forEach(c => { const m = party[c.hero] as Record<string, unknown> | undefined; if (m) m.heal = Math.max(Number(m.heal ?? 0), 1 - c.k); });   // healed: he flashes (#193)
   juice.hurts.forEach(c => { const m = party[c.hero] as Record<string, unknown> | undefined; if (m && c.k < 0.4) { m.hurt = 1 - c.k / 0.4; m.x = (m.x as number) - Math.round(3 * (1 - c.k / 0.4)); } });   // red, knocked back
   (bar as Record<string, unknown>).press = juice.casts.filter(c => c.slot != null && c.age < 0.34).map(c => ({ hero: c.hero, slot: c.slot, k: c.age / 0.34, ult: c.ult }));
-  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, door, gone, lootFlights: lootFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  // the door they came in by (#210, #211): opening as the floor fades in (the great door is open already, from town),
+  // shutting once the walk begins, then going away with the corridor
+  const e = n.entry, entry = e ? { x: Math.round(e.x), big: e.big, cam0: e.cam0 * 0.7, x0: e.x0, gone: T.ENTRY_GONE_X,
+    open: e.shut >= 0 ? Math.max(0, 1 - e.shut / (e.big ? T.ENTRY_SHUT_SEC : T.ENTRY_SHUT_SMALL_SEC)) : e.big ? 1 : Math.min(1, n.phase === 'enter' ? n.phaseT / T.ENTRY_OPEN_SEC : 1) } : null;
+  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, door, entry, gone, lootFlights: lootFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null };
 }
 

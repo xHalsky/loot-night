@@ -37,7 +37,7 @@ export const TUT: Record<string, TutDef> = {
   letsgo: { form: 'lesson', rev: 1, group: 'you', title: "Let's go", body: "Press Let's go on your phone to start the night.", target: 'letsgo', noBank: true },
   // ---- the first Monday: the core (each at the first time its trigger happens)
   tonight: { form: 'headsup', rev: 1, group: 'you', title: 'Raid night', body: "The boys are online. She thinks you're working. / Loot deep. Don't get caught playing. / Three stars: floor {floor}, stay unseen, keep her happy.", record: 'Three stars: go deep, stay unseen, keep her happy.' },
-  portal: { form: 'lesson', rev: 1, group: 'party', title: 'The dungeon', body: "Click the portal. The night's clock only runs down there.", target: 'portal', side: 'below' },
+  portal: { form: 'lesson', rev: 1, group: 'party', title: 'The dungeon', body: "Click the cathedral. The night's clock only runs down there.", target: 'portal', side: 'below' },
   skills: { form: 'lesson', rev: 1, group: 'party', title: 'Skills', body: 'They fight on their own. Skills are yours: press 1, or click.', target: 'skill1', side: 'above', now: true },
   loot: { form: 'lesson', rev: 2, group: 'party', title: 'Loot', body: 'Click it, or press Space. Leave it and the party walks past.', target: 'drop', side: 'right' },   // rev 2: manual pickup (0.123.0)
   gear: { form: 'lesson', rev: 1, group: 'party', title: 'Gear', body: 'Right-click to wear it. Each class wears its own.', target: 'bagItem', side: 'left' },

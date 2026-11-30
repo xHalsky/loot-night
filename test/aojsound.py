@@ -38,7 +38,8 @@ async def main():
                  "g.trees = {knight:['s2','ult'], rogue:['s2','ult'], mage:['s2','ult'], healer:['s2','ult']}; 0")
         await log()
         await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(400)
-        check('rpg_portal' in await log(), 'the portal down: rpg_portal')
+        check('rpg_cathedral' in await log(), 'into the cathedral: rpg_cathedral (#210)')
+        await pg.wait_for_timeout(1300)   # the doors open, the town goes dark, the run starts (GATE_SEC)
 
         async def until(ok, ms):   # the log, once it has what ok() wants (or the time is up)
             for _ in range(ms // 100):

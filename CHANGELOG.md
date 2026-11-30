@@ -3,6 +3,34 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.139.0 (2026-11-30)
+
+Into the dungeon in stages (#210, #211; Paweł's playtest notes: clicking the portal and being shown the floor at
+once was too abrupt; the party should enter every floor through a door, as it leaves by one).
+
+- **The cathedral replaces the Dungeon Portal** in Ravenhold (#210): the Church's great west front under the angel's
+  ribs, dark and menacing in the town's style: soot-black stone, two towers with crimson lancets and slate spires
+  running off the map, a steep gable with the broken halo, a crimson and violet rose window, a deep pointed portal
+  round iron-bound doors, buttresses, gargoyles, steps, fire bowls, graves. Its hover outline is crimson.
+- **Going in:** a click on it (or Enter the dungeon) swings its great doors open onto the nave's dark with a heavy,
+  creaky sound (`rpg_cathedral`), the town fades to black, and the run starts (`systems/gate.ts`, `GATE_*`: about
+  1.45 s, game time). The portal Lesson is done at the click, so the doors never open at the Lesson's crawl.
+- **The way in, every floor** (#211): each floor starts with the party coming in by a door on the left, the mirror of
+  its exit: it opens as the floor fades in, the heroes step out of the dark one by one and walk to their places, then
+  the walk begins and the door shuts behind them (`rpg_doorshut`) and goes away with the corridor (`ENTRY_*`, about
+  2.2 s; party skills work and cooldowns run meanwhile). Floor 1 from town is the cathedral's great door: taller, the
+  rainy night of Ravenhold behind it, cold light spilling in, booming shut behind them (`rpg_greatshut`).
+- New sounds: `rpg_cathedral`, `rpg_greatshut`, `rpg_doorshut` (`tools/sfx/aoj_sfx.py`).
+- Texts: the town's sign and card read Cathedral ("Down into its crypt"), the feed "The cathedral: floor N.", the
+  Lesson "Click the cathedral. The night's clock only runs down there."
+- The portal that will take runs to the later levels once the first biome is beaten is #212 (designed with the
+  second biome); the floor picker stays meanwhile.
+- **Balance** (about 2.2 s more a floor; `test/balance.py 16 good`, before -> after): depth 5.8 -> 5.8, the night ends
+  1:01 -> 1:03, stars 3.00 -> 3.00, wipes 0.12 -> 0.00, gold a night 211 -> 217, visits 3.9 -> 3.6. Seeded single
+  nights differ (their timing moved).
+- Tests: `test/entrance.py` (new: the town's doors, floor 1's great door, floor 2's interior door, frames and a
+  sheet); `test/between.ts`, `test/pack.ts`, `test/aojsound.py`, `test/hold.py` updated for the way in.
+
 ## 0.138.1 (2026-11-30)
 
 She reads as an adult woman in every picture (#209; Paweł on 0.138.0: "the GF looks too chibi. She looks like a child.

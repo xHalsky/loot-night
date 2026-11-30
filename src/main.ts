@@ -23,7 +23,8 @@ import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS } from './data/heroes';
 import { queueAbility, abilityUnlocked } from './systems/battle';
 import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem } from './systems/bag';
 import { skipDrop, rollBattleDrops, genItem, itemEntry, mapEntry, toggleLock, isLocked, takeDrop, lootSpace } from './systems/loot';
-import { choosePath, returnToTown, travelToDungeon, catchGoblin, pickStartFloor, debugEndFloor } from './systems/dungeon';
+import { choosePath, returnToTown, catchGoblin, pickStartFloor, debugEndFloor } from './systems/dungeon';
+import { openCathedral } from './systems/gate';
 import { chooseCurio, endCurio } from './systems/curios';
 import { toast } from './core/fx';
 import { startPre, cancelPre } from './systems/preemptive';
@@ -270,7 +271,7 @@ const actions: Record<string, (arg: string) => void> = {
   // the town map (V2): the portal goes down, a service opens in the panel's Town tab, a plot lights its build row
   townSpot: a => {
     const n = N();
-    if (a === 'portal') { travelToDungeon(); return; }
+    if (a === 'portal') { openCathedral(); return; }   // the cathedral (#210): its doors open, then the run
     if (a === 'forge' || a === 'merchant' || a === 'appraiser' || a === 'auction') { openService(a); return; }
     n.townTab = 'town'; n.svc = null; n.plotHot = a; sfx.ui();
   },
@@ -289,10 +290,10 @@ const actions: Record<string, (arg: string) => void> = {
   goblin: () => catchGoblin(),   // the live battle area's goblin (V2)
   lootTake: (id) => { takeDrop(id); },   // a click on a drop's pillar takes it (#189)
   pickFloor: a => pickStartFloor(Number(a)),   // #52, 1.4: the town's floor picker
-  gate: () => travelToDungeon(),
+  gate: () => openCathedral(),
   sleep: () => endNight('sleep'),
   build: a => buildCity(a as 'training'),
-  portal: () => { sfx.press(); travelToDungeon(); },
+  portal: () => { sfx.press(); openCathedral(); },
   openPhone: () => openPhone(),
   openMonster: () => drinkOrInspect(),
   inspectClose: () => { inspectOpen = false; },

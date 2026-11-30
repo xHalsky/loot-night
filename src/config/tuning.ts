@@ -158,6 +158,19 @@ export const T = {
   // rpg_descend sound: three steps, the next door's latch at about 1.56 s); at DESCEND_SEC the next floor starts and
   // fades in over FLOOR_FADE_SEC, with the door creaking open
   DESCEND_SEC: 1.62, DESCEND_FADE_SEC: 0.35, FLOOR_FADE_SEC: 0.9,
+  // the way in (#210, #211): every floor starts at a door on the left, the mirror of its exit. It opens over
+  // ENTRY_OPEN_SEC as the floor fades in; the front hero steps out of the dark at ENTRY_FIRST_SEC, the others
+  // ENTRY_GAP_SEC apart, each taking ENTRY_STEP_SEC to step down off the sill and walking at ENTRY_PACE to his place;
+  // once all are there the walk begins and the door swings shut over ENTRY_SHUT_SEC, going away with the corridor.
+  // Floor 1 from town is the cathedral's great door (ENTRY_BIG_X), a run from a checkpoint the interior one.
+  ENTRY_X: 30, ENTRY_BIG_X: 36,   // grid px (core/arena.ts): the door's centre, its wall running off the left edge (the last hero, at 21, stops in its doorway)
+  ENTRY_OPEN_SEC: 0.7, ENTRY_FIRST_SEC: 0.45, ENTRY_GAP_SEC: 0.28, ENTRY_STEP_SEC: 0.25, ENTRY_PACE: 84,
+  ENTRY_SHUT_SEC: 0.55, ENTRY_SHUT_SMALL_SEC: 0.3,   // the great door's leaves meet on rpg_greatshut's boom (0.42 s in), the interior door's on rpg_doorshut's (0.22 s)
+  ENTRY_GONE_X: -90,              // the door is forgotten once the corridor has taken it this far off the left edge
+  // the cathedral in town (#210; ui, not rules: the bots go straight in): its great doors swing open over
+  // GATE_OPEN_SEC with the rpg_cathedral sound, the town fades to black over GATE_FADE_SEC from GATE_FADE_AT, and the
+  // run starts at GATE_SEC (the first floor then fades in, FLOOR_FADE_SEC)
+  GATE_OPEN_SEC: 0.95, GATE_FADE_AT: 0.75, GATE_FADE_SEC: 0.45, GATE_SEC: 1.45,
   SWING_SEC: 0.42,                // a melee hit's weapon swing (the Knight, the Rogue; #97): wind-up, the cut, back to the guard
   // the boys' chat between the calls (#109; systems/boys.ts): text pacing only, no effect on play
   BOYS_GAP_SEC: 40,               // at least this long (night seconds) between two posts

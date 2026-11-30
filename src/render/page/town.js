@@ -5,7 +5,7 @@
 // ===========================================================================
 const TW = { ew: [[69, 10], [131, 12], [191, 9]], ns: [[68, 10], [265, 10]], ave: [157, 20], plaza: [116, 79, 102, 52], fountain: [167, 104], court: [131, 52, 72, 17] };
 const SPOTS = [
-  { id: 'portal', name: 'Dungeon Portal', kind: 'gate', box: [138, 0, 58, 61], line: 'Down into the dungeon', sub: '15 min' },
+  { id: 'portal', name: 'Cathedral', kind: 'gate', box: [134, 0, 66, 63], line: 'Down into its crypt', sub: '15 min' },   // the way down (#210; was the Dungeon Portal)
   { id: 'appraiser', name: 'Appraiser', kind: 'service', box: [2, 0, 65, 69], line: 'Identifies unknown items', sign: [34, 70], mark: 'eye' },
   { id: 'library', name: 'Library', kind: 'plot', lv: 1, box: [79, 5, 50, 64], sign: [104, 70], mark: 'book' },
   { id: 'auction', name: 'Auction House', kind: 'service', box: [204, 0, 60, 69], line: 'Sells loot for real money', sign: [234, 70], mark: 'gavel' },
@@ -175,47 +175,132 @@ function house16(x0, y0, w, rh, wh, o = {}) {
 }
 
 // ---------------------------------------------------------------- the buildings
-// Dungeon Portal: a pointed arch of voussoirs cut into a mound of boulders, on worn steps; skulls, chains, graves,
-// violet braziers
-function bPortal() {
-  const cx = 167;
-  DXV = 9;
-  for (let y = 0; y <= 52; y++) for (let x = 138; x <= 196; x++) {
-    const dx = (x - cx) / 28, top = 2 + Math.abs(dx) ** 2 * 10 + 1.5 * (fbm(x * 0.3, 0, 44) - 0.5);
-    if (y < top) continue;
-    let v = rockV(x, y, 0.27, 10, 7, 45) - 0.05 * Math.abs(dx), m = M_STONE;
-    if (y < top + 1.5 + 2 * fbm(x * 0.4, 1, 46)) { m = M_MOSS; v = 0.24 + 0.12 * hash(x >> 1, y >> 1, 47); }
-    put(x, y, v, m, 0);
+// The cathedral (#210; it replaced the Dungeon Portal): the Church's great west front under the angel's ribs, the way
+// down into its crypt. Dark and menacing: soot-black stone streaked by the rain, two towers whose spires run off the
+// top of the map, a steep gable with the broken halo, a rose window and lancets glowing crimson like the fallen
+// angels' eyes, a deep pointed portal of three orders round iron-bound doors (they open, town.js townLife, when the
+// party goes in), buttresses with pinnacles, gargoyles, worn steps, graves either side, fire bowls.
+const CATH = { cx: 167, door: [160, 174, 40, 54] };   // the great doors' box (x0, x1, top, sill)
+const CRIMSONC = [1.7, 0.45, 0.55];
+function cathArch(x, y, cx, hw, spring, bot) {   // inside a pointed (equilateral) arch: springing at y spring, its foot at bot
+  const d = Math.abs(x + 0.5 - cx); if (d > hw || y > bot) return false;
+  if (y >= spring) return true;
+  const c = x + 0.5 < cx ? cx + hw : cx - hw, q = (2 * hw) ** 2 - (x + 0.5 - c) ** 2;
+  return q > 0 && y + 0.5 >= spring - Math.sqrt(q) * 0.62;
+}
+function cathLancet(cx, top, bot, hw, glow) {   // a tall pointed window: crimson glass, a mullion, a stone frame
+  for (let y = top - 1; y <= bot + 1; y++) for (let x = cx - hw - 1; x <= cx + hw + 1; x++) {
+    const inn = cathArch(x, y, cx + 0.5, hw, top + hw + 1, bot), out = cathArch(x, y, cx + 0.5, hw + 1, top + hw + 1, bot + 1);
+    if (inn) put(x, y, (x === Math.round(cx) && hw > 1 ? 0.12 : glow * (0.75 + 0.25 * hash(x, y >> 1, 811))) , x === Math.round(cx) && hw > 1 ? M_STONE : M_DANGER, x === Math.round(cx) && hw > 1 ? 0 : 1);
+    else if (out) put(x, y, x < cx ? 0.5 : 0.26, M_STONE, 0);
   }
-  // the pointed arch: wedge-shaped voussoirs around the opening, jamb blocks below the springing line
-  for (let y = 5; y <= 50; y++) for (let x = 144; x <= 190; x++) {
-    const ox = Math.abs(x + 0.5 - cx), inner = y < 26 ? 17 - Math.max(0, 26 - y) ** 1.5 * 0.2 : 17, outer = y < 26 ? 22 - Math.max(0, 25 - y) ** 1.5 * 0.2 : 22;
-    if (ox > outer) continue;
-    if (ox <= inner) { put(x, y, 0.03, M_DUSK, 0); continue; }
-    let joint, sid;
-    if (y >= 26) { joint = (y - 26) % 4 === 0; sid = Math.floor((y - 26) / 4) + (x < cx ? 0 : 50); }
-    else { const a = Math.atan2(26 - y, ox) / 0.21; joint = a % 1 < 0.2; sid = Math.floor(a) + (x < cx ? 100 : 150); }
-    let v = 0.44 + 0.1 * (hash(sid, 0, 48) - 0.5) + (x < cx ? 0.06 : -0.08);
-    if (ox < inner + 1.2) v += 0.16; else if (ox > outer - 1) v -= 0.12;
-    if (joint) v = 0.14;
-    put(x, y, v, M_STONE, 0);
+}
+function cathPinnacle(x, y, h) {   // a buttress's pinnacle: a stone needle with crockets
+  for (let j = 0; j < h; j++) { const w = j < h - 3 ? 1 : 0; for (let i = -w; i <= w; i++) put(x + i, y - j, i < 0 ? 0.46 : i > 0 ? 0.18 : 0.32, M_STONE, 0); if (j % 3 === 1 && j < h - 2) { put(x - 2, y - j, 0.4, M_STONE, 0); put(x + 2, y - j, 0.16, M_STONE, 0); } }
+  put(x, y - h, 0.6, M_STONE, 0);
+}
+function cathSpire(cx, base, hw, tip) {   // a steep slate spire from the tower's top up past the map's edge: lit on the left
+  for (let y = tip; y <= base; y++) {
+    const w = hw * (y - tip) / (base - tip);
+    for (let x = Math.floor(cx - w); x <= Math.ceil(cx + w); x++) {
+      const u = (x + 0.5 - cx) / Math.max(0.6, w), course = (y - tip) % 4 === 0, slate = (x + ((y >> 2) & 1) * 2) % 4 === 0;
+      let v = u < -0.15 ? 0.36 : u < 0.2 ? 0.24 : 0.12;
+      if (course) v -= 0.08; else if (slate) v -= 0.04;
+      if (Math.abs(u) > 0.85) v = u < 0 ? 0.5 : 0.06;   // its edges: the moon on the left, the dark on the right
+      put(x, y, v, M_DUSK, 0);
+    }
   }
-  // keystone skull, two skulls on the jambs, chains
-  skull(cx - 2, 2); skull(146, 30, 0.76); skull(184, 30, 0.7);
-  for (const x of [151, 182]) for (let y = 13; y < 32; y++) { const k = (y >> 1) & 1; put(x + (k && y & 1 ? 1 : 0), y, k ? 0.6 : 0.38, M_STONE, 0); if (!k) put(x - 1, y, 0.2, M_STONE, 0); }
-  // worn steps
+}
+function cathGargoyle(x, y, dir) {   // a hunched stone beast on the corner, leaning out
+  [[0, 0], [dir, 0], [2 * dir, 0], [dir, -1], [2 * dir, -1], [3 * dir, -1], [3 * dir, 0], [4 * dir, 1], [dir, 1], [0, 1]].forEach(([i, j], k) => put(x + i, y + j, k < 3 ? 0.36 : k === 5 ? 0.5 : 0.22, M_STONE, 0));
+  put(x + 3 * dir, y - 1, 0.7, M_DANGER, 1);   // an ember in its eye
+}
+function bCathedral() {
+  const { cx } = CATH, sd = 913;
+  DXV = 14;
+  // the nave's steep roof, running back from the gable: dark slate, seen from above between the towers
+  frontGable(150, -10, 35, 12, 14, { mat: M_DUSK, v: 0.26, shade: true, tw: 3 });
+  // the towers, each a tall shaft of stone; their spires (steep slate cones) run off the top of the map
+  for (const [x0, flip] of [[136, 0], [184, 1]]) {
+    facade(x0, 12, 15, 43, { mat: M_STONE, v: 0.36, sd: sd + x0, eave: 1, side: 0.2, m: { hmin: 3, hmax: 4, lmin: 3, lmax: 6, joint: 0.18, hi: 0.1 } });
+    cathSpire(x0 + 7, 9, 8, -26);
+    for (let x = x0 - 1; x <= x0 + 15; x++) { put(x, 11, 0.6 - (x - x0) * 0.02, M_STONE, 0); put(x, 12, 0.16, M_STONE, 0); if ((x - x0) % 3 === 0) { put(x, 10, 0.54, M_STONE, 0); put(x, 9, 0.46, M_STONE, 0); } }   // the parapet's merlons
+    cathLancet(x0 + 7, 15, 28, 2, 0.85);   // the belfry's lancet
+    cathLancet(x0 + 7, 34, 46, 1, 0.7);
+    for (let y = 30; y <= 31; y++) for (let x = x0; x < x0 + 15; x++) put(x, y, y === 30 ? 0.52 - (x - x0) * 0.015 : 0.14, M_STONE, 0);   // a string course
+    for (let y = 12; y < 55; y++) { put(x0, y, 0.62, M_STONE, 0); put(x0 + 14, y, 0.12, M_STONE, 0); }   // the lit corner, the shaded one
+    cathGargoyle(flip ? x0 + 15 : x0 - 1, 14, flip ? 1 : -1);
+  }
+  // the west front between them
+  facade(151, 20, 33, 35, { mat: M_STONE, v: 0.34, sd: sd + 3, eave: 0, side: 0.12, m: { hmin: 3, hmax: 4, lmin: 4, lmax: 7, joint: 0.18, hi: 0.1 } });
+  frontGable(150, 6, 35, 4, 12, { mat: M_STONE, v: 0.36, shade: false, tw: 4 });   // the gable's stone face
+  for (let x = 150; x <= 184; x++) { const ax = Math.abs(x - cx), y = Math.round(6 + 4 + (12 * ax) / 17.5); put(x, y, 0.5, M_STONE, 0); put(x, y + 1, 0.16, M_STONE, 0); }   // its coping
+  brokenHalo(cx + 0.5, 12.5, 3, 0.9, M_UMBER, 0, { spark: true });   // the Church's sign on the gable
+  // the rose window: tracery round a crimson eye
+  for (let y = 18; y <= 34; y++) for (let x = 158; x <= 176; x++) {
+    const dx = x + 0.5 - cx, dy = y + 0.5 - 26, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+    if (d < 6.6) { const spoke = Math.abs(((a / (Math.PI / 6)) % 1 + 1) % 1 - 0.5) > 0.4, hub = d < 1.8;
+      put(x, y, hub ? 0.95 : spoke || (d > 4 && d < 4.8) ? 0.14 : 0.6 + 0.35 * (1 - d / 6.6), hub ? M_DANGER : spoke || (d > 4 && d < 4.8) ? M_STONE : (Math.round(a * 1.9) & 1 ? M_DANGER : M_MAGIC), hub || !(spoke || (d > 4 && d < 4.8)) ? 1 : 0); }
+    else if (d < 8.2) put(x, y, (d < 7.4 ? 0.56 : 0.22) + (dx < 0 ? 0.06 : -0.1), M_STONE, 0);
+  }
+  // the great portal: three orders of voussoirs stepping in to the doors, the tympanum with the halo, the doors shut
+  const [dx0, dx1, dtop, sill] = CATH.door;
+  for (let order = 3; order >= 0; order--) {
+    const hw = 7 + order * 2;
+    for (let y = dtop - 12; y <= sill; y++) for (let x = cx - hw - 1; x <= cx + hw + 1; x++) {
+      if (!cathArch(x, y, cx, hw, 44 - order, sill) || (order > 0 && cathArch(x, y, cx, hw - 2, 44 - order + 1, sill))) continue;
+      if (order === 0) continue;
+      const joint = y >= 44 - order ? (y - 44) % 4 === 0 : ((x + y * 2) % 5 === 0);
+      put(x, y, joint ? 0.12 : 0.24 + order * 0.07 + (x < cx ? 0.06 : -0.08), M_STONE, 0);
+    }
+  }
+  for (let y = dtop - 10; y < dtop + 2; y++) for (let x = dx0; x < dx1; x++) if (cathArch(x, y, cx, 7, 44, sill)) put(x, y, 0.2 + (hash(x, y, 917) - 0.5) * 0.05, M_STONE, 0);   // the tympanum
+  brokenHalo(cx + 0.5, dtop - 4.5, 2.5, 0.7, M_UMBER, 0, {});
+  cathDoors(0, 0);
+  // buttresses at the front's corners, a pinnacle on each
+  for (const bx of [150, 182]) {
+    for (let y = 22; y <= 55; y++) for (let i = 0; i < 3; i++) put(bx + i, y, (i === 0 ? 0.44 : i === 1 ? 0.3 : 0.16) - (y - 22) * 0.002 - ((y + bx) % 5 === 0 ? 0.08 : 0), M_STONE, 0);
+    for (let y = 36; y <= 37; y++) for (let i = -1; i < 4; i++) put(bx + i, y, y === 36 ? 0.5 : 0.12, M_STONE, 0);   // its set-off
+    cathPinnacle(bx + 1, 21, 9);
+  }
+  // the steps, worn in the middle; braziers (fire bowls) at their foot, graves either side
   DXV = 1;
-  for (let k = 0; k < 4; k++) for (let x = 145 - k * 2; x <= 189 + k * 2; x++) {
-    const wear = Math.max(0, 1 - Math.abs(x - cx) / 14) * 0.08, jt = hash(Math.floor((x + k * 3) / 6), k, 49) < 0.2 || (x + k * 3) % 6 === 0;
-    put(x, 51 + k * 2, 0.52 - k * 0.03 + wear - (jt ? 0.14 : 0) + 0.04 * (GR(x, k) - 0.5) - (x - 145) * 0.0015, M_STONE, 0);
-    put(x, 52 + k * 2, 0.24 - (x > cx ? 0.04 : 0), M_STONE, 0);
+  for (let k = 0; k < 4; k++) for (let x = 146 - k * 3; x <= 188 + k * 3; x++) {
+    const wear = Math.max(0, 1 - Math.abs(x - cx) / 12) * 0.07, jt = hash(Math.floor((x + k * 3) / 6), k, 919) < 0.2 || (x + k * 3) % 6 === 0;
+    put(x, 55 + k * 2, 0.42 - k * 0.03 + wear - (jt ? 0.13 : 0) + 0.04 * (GR(x, k) - 0.5) - (x - 146) * 0.0012, M_STONE, 0);
+    put(x, 56 + k * 2, 0.18 - (x > cx ? 0.04 : 0), M_STONE, 0);
   }
-  for (const [x, y] of [[147, 52], [186, 54], [150, 56], [183, 58]]) { put(x, y, 0.3, M_MOSS, 0); put(x + 1, y, 0.22, M_MOSS, 0); }
-  // graves either side, braziers (bowls; flames are animated)
-  grave(139, 36, 0); grave(134, 44, 1); grave(191, 37, 1); grave(196, 45, 0);
-  brazier(143, 46); brazier(191, 46);
+  for (const [x, y] of [[148, 56], [185, 58], [151, 60], [182, 60]]) { put(x, y, 0.28, M_MOSS, 0); put(x + 1, y, 0.2, M_MOSS, 0); }
+  grave(127, 40, 0); grave(122, 48, 1); grave(204, 41, 1); grave(209, 49, 0);
+  brazier(141, 53); brazier(193, 53);
   DXV = 0;
-  tl(cx, 30, 70, 0.9, VIOLETC); tl(143, 43, 26, 0.6, VIOLETC); tl(191, 43, 26, 0.6, VIOLETC);
+  tl(cx, 26, 40, 0.75, CRIMSONC); tl(143, 22, 18, 0.55, CRIMSONC); tl(191, 22, 18, 0.55, CRIMSONC); tl(143, 40, 12, 0.4, CRIMSONC); tl(191, 40, 12, 0.4, CRIMSONC); tl(141, 51, 24, 0.6, FIREC); tl(193, 51, 24, 0.6, FIREC);
+}
+// the great doors: two iron-bound oak leaves under the tympanum; open (0 to 1) swings them in, narrower and darker,
+// showing the nave's dark with its far candles and the crimson glow of the altar
+function cathDoors(open, t, lights) {
+  const { cx } = CATH, [dx0, dx1, , sill] = CATH.door, top = 44 - 7 * 0.62 * Math.sqrt(3) | 0;
+  for (let y = 30; y <= sill; y++) for (let x = dx0; x < dx1; x++) {
+    if (!cathArch(x, y, cx, 7, 44, sill) || y < CATH.door[2] - 1) continue;
+    let v = 0.03 + 0.05 * open * clamp((y - 44) / 10), m = M_DUSK, e = 0;   // the nave's dark
+    if (open > 0.15) {
+      if (Math.abs(x + 0.5 - cx) < 1.5 && y > 44 && y < 50) { v = 0.5 * open; m = M_DANGER; e = 1; }   // the altar's glow, far down the nave
+      else if ((x === cx - 4 || x === cx + 3) && y === 47) { v = 0.9 * open; m = M_LOOT; e = 1; }   // two candles
+    }
+    put(x, y, v, m, e);
+  }
+  const w = Math.max(1, Math.round(7 * (1 - 0.86 * open))), dark = 1 - 0.4 * open;
+  for (const side of [-1, 1]) for (let i = 0; i < w; i++) {
+    const x = side < 0 ? dx0 + i : dx1 - 1 - i, u = i / Math.max(1, w - 1), plank = Math.floor(u * 3) !== Math.floor(((i + 1) / Math.max(1, w - 1)) * 3) && i < w - 1;
+    for (let y = CATH.door[2] - 1; y <= sill; y++) {
+      if (!cathArch(x, y, cx, 7, 44, sill)) continue;
+      const strap = y === 46 || y === 51 || y === 42;
+      put(x, y, (strap ? 0.62 : plank ? 0.14 : 0.34 + 0.06 * hash(Math.floor(u * 3), side, 921) + (i === 0 ? 0.08 : 0)) * dark, strap ? M_STONE : M_UMBER, 0);
+    }
+    if (i === w - 1) for (const y of [43, 48, 53]) put(x, y, 0.6 * dark, M_STONE, 0);   // studs at the meeting edge
+  }
+  if (open > 0 && lights) { lights.push({ x: cx, y: 48, r: 26, i: 0.7 * open, c: CRIMSONC }); lights.push({ x: cx, y: sill + 3, r: 18, i: 0.4 * open, c: WARMC }); }
+  void top; void t;
 }
 // Appraiser: a round violet tower under a fish-scale cone, a corbelled gallery, the glowing eye window, a crystal on
 // the spire, star banners, a brass telescope; a curio shop at its foot with a crystal ball in a bay window
@@ -745,12 +830,12 @@ function buildTownLayer() {
   paintGround();
   fountain();
   for (const [bx, by] of [[121, 84], [212, 84], [121, 125], [212, 125]]) { brazier(bx, by); tl(bx, by - 2, 34, 0.75, FIREC); }
-  tl(167, 61, 30, 0.45, VIOLETC); for (const tx of [134, 199]) { DXV = 7; for (let y = 56; y <= 62; y++) put(tx, y, 0.42, M_UMBER, 0); put(tx - 1, 62, 0.3, M_STONE, 0); put(tx + 1, 62, 0.2, M_STONE, 0); tl(tx, 54, 22, 0.55, FIREC); }
+  for (const tx of [134, 199]) { DXV = 7; for (let y = 56; y <= 62; y++) put(tx, y, 0.42, M_UMBER, 0); put(tx - 1, 62, 0.3, M_STONE, 0); put(tx + 1, 62, 0.2, M_STONE, 0); tl(tx, 54, 22, 0.55, FIREC); }
   tl(TW.fountain[0], TW.fountain[1], 30, 0.45, COLDC);
   bScenery();
   // the named buildings, each tagged for the hover halo
   const tagBy = (id, fn) => { const k = SPOTS.findIndex((s) => s.id === id) + 1, V0 = L.V.slice(), M0 = L.M.slice(), E0 = L.E.slice(); fn(); for (let i = 0; i < W * H; i++) if (L.V[i] !== V0[i] || L.M[i] !== M0[i] || L.E[i] !== E0[i]) L.BT[i] = k; };
-  tagBy('portal', bPortal); tagBy('appraiser', bAppraiser); tagBy('library', plotLevel('library') ? bLibrary : bLibrary0); tagBy('auction', bAuction);
+  tagBy('portal', bCathedral); tagBy('appraiser', bAppraiser); tagBy('library', plotLevel('library') ? bLibrary : bLibrary0); tagBy('auction', bAuction);
   tagBy('treasury', plotLevel('treasury') ? bTreasury1 : bTreasury0); tagBy('merchant', bMerchant); tagBy('training', plotLevel('training') ? bTraining : bTraining0); tagBy('forge', bForge); tagBy('inn', plotLevel('inn') ? bInn : bInn0);
   for (const [lx, ly] of LANTERNS) { lampPost(lx, ly); tl(lx, ly - 7, 20, 0.5, WARMC); }
   DXV = 0;
@@ -832,7 +917,7 @@ function routePos(R, q) {
   let d = (q % 1) * L; for (let k = 0; k < seg.length; k++) { if (d <= seg[k]) { const f = d / seg[k]; return [lerp(R[k][0], R[k + 1][0], f), lerp(R[k][1], R[k + 1][1], f), Math.sign(R[k + 1][0] - R[k][0]) || 1]; } d -= seg[k]; }
   return [R[R.length - 1][0], R[R.length - 1][1], 1];
 }
-// the crowds: adventurers at the portal court, townsfolk on the plaza, each building's own people
+// the crowds: adventurers in the cathedral's court, townsfolk on the plaza, each building's own people
 const CROWD = [
   ...[[138, 60, 'knight'], [144, 63, 'mage'], [150, 59, 'archer'], [156, 64, 'cleric'], [161, 58, 'rogue'], [176, 63, 'knight'], [182, 59, 'mage'], [188, 64, 'archer'], [193, 60, 'cleric'], [171, 66, 'rogue'], [140, 67, 'mage'], [196, 67, 'knight'], [148, 67, 'folkB'], [186, 67, 'folkA']],
   ...[[150, 51, 'guard'], [184, 51, 'guard']],
@@ -843,19 +928,11 @@ function flame(x, y, t, n, mat = M_LOOT, h = 3) { for (let j = 0; j < h; j++) { 
 function smoke(x, y, t, n, len = 18) { for (let k = 0; k < 6; k++) { const q = ((t * 0.18 + k / 6 + hash(n, 0, 5)) % 1), sx = x + Math.sin(q * 5 + n) * 2 + q * 6, sy = y - q * len, r = 0.6 + q * 2.2; for (let j = Math.floor(sy - r); j <= sy + r; j++) for (let i = Math.floor(sx - r); i <= sx + r; i++) { if (i < 0 || j < 0 || i >= W || j >= H) continue; const d = Math.hypot(i - sx, j - sy) / r; if (d < 1) { const ii = j * W + i; B.X[ii] += (1 - d) * 0.08 * (1 - q); } } } }
 
 function townLife(F, t, lights, o) {
-  // portal: the vortex turning inside the arch, violet braziers, the rune ring in the court
-  const cx = 167;
-  for (let y = 8; y <= 49; y++) for (let x = 151; x <= 183; x++) {
-    const i = y * W + x; if (F.M[i] !== M_DUSK || F.V[i] > 0.05) continue;
-    const dx = x + 0.5 - cx, dy = (y + 0.5 - 30) * 1.15, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
-    const sw = Math.sin(a * 2 + r * 0.42 - t * 3.2), g = clamp(1 - r / 24);
-    put(x, y, clamp(0.2 + 0.55 * g + 0.25 * sw * g + (r < 3 ? 0.4 : 0)), sw > 0.55 && g > 0.2 ? M_DANGER : M_MAGIC, 1);
-  }
-  lights.push({ x: cx, y: 30, r: 46, i: 0.55 + 0.1 * Math.sin(t * 2), c: VIOLETC });
-  for (const bx of [143, 191]) { flame(bx, 45, t, bx, M_MAGIC, 4); }
-  for (let a = 0; a < 120; a++) { const an = a / 120 * 6.283 + t * 0.3, x = Math.round(167 + Math.cos(an) * 25), y = Math.round(61 + Math.sin(an) * 4.5); if (a % 6 < 4) put(x, y, a % 12 === 0 ? 1 : 0.62, M_MAGIC, 1); }
-  // a hero walking up the steps and vanishing in a violet flash
-  { const q = (t % 7) / 7; if (q < 0.7) folk(167, Math.round(58 - q / 0.7 * 12), 'knight', t, 1, 1); else if (q < 0.82) { const k = (q - 0.7) / 0.12; for (let n = 0; n < 10; n++) put(Math.round(167 + Math.cos(n * 0.63) * k * 7), Math.round(44 + Math.sin(n * 0.63) * k * 5), 1 - k * 0.6, M_MAGIC, 1); lights.push({ x: 167, y: 44, r: 30, i: 0.9 * (1 - k), c: VIOLETC }); } }
+  // the cathedral (#210): its fire bowls, its crimson glass breathing, the great doors swinging open when the party goes in
+  for (const bx of [141, 193]) flame(bx, 52, t, bx, M_LOOT, 4);
+  lights.push({ x: 167, y: 26, r: 34, i: 0.35 + 0.12 * Math.sin(t * 1.3), c: CRIMSONC });
+  const gate = o.live?.gate;
+  if (gate != null) cathDoors(Math.min(1, gate / 0.95) ** 0.8, t, lights);
   // court torches, fire bowls, lanterns
   for (const tx of [134, 199]) flame(tx, 55, t, tx, M_LOOT, 3);
   for (const [bx, by] of [[121, 84], [212, 84], [121, 125], [212, 125]]) { flame(bx, by - 1, t, bx + by, M_LOOT, 4); flame(bx - 1, by - 1, t, bx * 3, M_LOOT, 2); flame(bx + 1, by - 1, t, by * 5, M_LOOT, 2); }
@@ -936,7 +1013,7 @@ function tooltip(sp, st, t) {
   if (sp.id === 'portal') { x = 204; y = 4; }
   shadowU(x, y, tw, th, { k: 0.7, r: 5, dx: 3, dy: 4 });
   leatherU(x + 3, y + 3, tw - 6, th - 6, { v: 0.14, vig: 0.3 });
-  mouldU(x, y, tw, th, { mat: sp.id === 'portal' ? M_MAGIC : M_UMBER, bosses: false, k: sp.id === 'portal' ? 1.1 : 1 });
+  mouldU(x, y, tw, th, { mat: sp.id === 'portal' ? M_DANGER : M_UMBER, bosses: false, k: sp.id === 'portal' ? 1.1 : 1 });
   text(sp.name.toUpperCase(), x + 7, y + 6, 'silkb', sp.id === 'portal' ? P.moon : P.u6, { ls: 1, shadow: P.void });
   lines.forEach(([l, c], k) => text(l, x + 7, y + 14 + k * 7, 'tiny', c, { shadow: P.void }));
 }
@@ -944,11 +1021,11 @@ function townUI(F, t, lights, o) {
   const L = TOWN_LAYER, st = { ...SIDE_TOWN };
   const order = ['appraiser', 'treasury', 'portal', 'forge', 'library', 'merchant', 'inn', 'auction', 'training'];
   const hid = o.live ? o.hover : o.hover ?? order[Math.floor(t / 3) % order.length], hk = SPOTS.findIndex((s) => s.id === hid) + 1;
-  if (hk > 0) hoverHalo(L, hk, t, hid === 'portal' ? M_MAGIC : M_LOOT);
-  if (hid === 'portal') lights.push({ x: 167, y: 30, r: 60, i: 0.35 + 0.15 * Math.sin(t * 2.6), c: VIOLETC });
+  if (hk > 0) hoverHalo(L, hk, t, hid === 'portal' ? M_DANGER : M_LOOT);
+  if (hid === 'portal') lights.push({ x: 167, y: 30, r: 60, i: 0.3 + 0.12 * Math.sin(t * 2.6), c: CRIMSONC });
   for (const id of Object.keys(MARK_AT)) markSign(id, id === hid);
-  // the portal's name sits on the cliff over the arch
-  { const w = measure('Dungeon Portal', 'tiny') + 6, x = Math.round(167 - w / 2), hot = hid === 'portal'; shadowU(x, 0, w, 8, { k: 0.5, r: 2, dx: 1, dy: 2 }); rectI(x, 0, w, 8, P.void); rectI(x + 1, 0, w - 2, 7, hot ? P.d2 : P.u2); rectI(x + 1, 0, w - 2, 1, hot ? P.d4 : P.u3); text('Dungeon Portal', x + 3, 1, 'tiny', hot ? P.moon : P.u6); }
+  // the cathedral's name sits over its gable (#210)
+  { const w = measure('Cathedral', 'tiny') + 6, x = Math.round(167 - w / 2), hot = hid === 'portal'; shadowU(x, 0, w, 8, { k: 0.5, r: 2, dx: 1, dy: 2 }); rectI(x, 0, w, 8, P.void); rectI(x + 1, 0, w - 2, 7, hot ? P.d2 : P.u2); rectI(x + 1, 0, w - 2, 1, hot ? P.d4 : P.u3); text('Cathedral', x + 3, 1, 'tiny', hot ? P.moon : P.u6); }
   for (const sp of SPOTS) nameSign(sp, sp.id === hid);
   smokeU(0, 0, 92, 18, 0.62);
   text('Ravenhold · town', 4, 4, 'tiny', P.u6, { shadow: P.void });

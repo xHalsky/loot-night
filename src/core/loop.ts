@@ -14,6 +14,7 @@ import { updateRealLife } from '../systems/reallife';
 import { updateCuddle } from '../systems/cuddle';
 import { updateQ4 } from '../systems/q4';
 import { updateDungeon } from '../systems/dungeon';
+import { updateGate } from '../systems/gate';
 import { updateDrops } from '../systems/loot';
 import { checkNightEnd } from '../systems/night';
 import { updateHim } from '../systems/him';
@@ -45,6 +46,7 @@ export function step(dt: number) {
   updateCuddle(dt);
   updateSwitch(dt);
   updateQ4(dt);        // Q4: the toys' animations, Hustle, the macros all night (#55)
+  updateGate(dt);       // the cathedral's doors opening in town (#210)
   updateDungeon(dt);     // walking, battle, loot
   updateDrops(dt);
   updatePacing(dt);

@@ -195,8 +195,9 @@ The approved 16-bit town (grid doc 6), plus:
 - **Wet streets:** puddles on the streets, the plaza and the court (dark mirrors with a pale rim on their far edge);
   **every lantern and fire bowl throws a shimmering reflection** down the wet stones.
 - **A colder night:** `TOWN_AMB` about `[0.56, 0.6, 0.84]` (was `[0.72, 0.72, 0.9]`).
-- **The Dungeon Portal is the angel's chest:** two pairs of colossal iron ribs rise out of the court and arch in over
-  the portal like a gothic arch; **a crimson heart-light** where they meet over the arch.
+- **The way down is the angel's chest:** two pairs of colossal iron ribs rise out of the court and arch in over the
+  cathedral (it replaced the Dungeon Portal, #210) like a gothic arch; **a crimson heart-light** where they meet over
+  its gable. The Church built its cathedral in the angel's chest; the crypt under it is the first biome.
 - **The fountain's statue is the broken halo,** iron, standing in the basin, its spark in the gap.
 
 ## 6. The title art and the logo

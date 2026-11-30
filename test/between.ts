@@ -21,13 +21,17 @@ function fresh() {
   startNight(); S.g.howto = false; const n = N(); n.dog.next = 1e9; travelToDungeon(); n.curioPlan = [];
   return n;
 }
+/** Through the floor's door (#211): the party comes in, then the walk. */
+function inside(n: ReturnType<typeof N>) { for (let k = 0; k < 600 && n.phase === 'enter'; k++) updateDungeon(1 / 30); return n; }
 const H = (id: HeroId) => heroById(id)!;
 const idx = (id: HeroId) => S.g.heroes.indexOf(H(id));
 const cast = (id: HeroId, slot: number) => { N().toasts = []; queueAbility(idx(id), slot); return N().toasts.map(t => t.text).join(' | '); };   // the feed is capped: start it empty
 
 // on the walk: Mend heals everyone and goes on cooldown, which the walk runs down
 let n = fresh();
-ok(n.phase === 'walk', 'a fresh floor starts on the walk');
+ok(n.phase === 'enter' && !!n.entry?.big, 'a fresh run starts at the cathedral\'s great door (#210)');
+inside(n);
+ok(n.phase === 'walk', 'then the walk');
 S.g.heroes.forEach(h => { h.hp = Math.round(maxHp(h) * 0.4); });
 const before = S.g.heroes.map(h => h.hp);
 cast('healer', 1);
@@ -49,8 +53,12 @@ const res = refused.map(([id, s, name]) => { const cdB = H(id).cd[s], ultB = H(i
 ok(res.every(r => r.ok), `the rest need an enemy: ${res.map(r => r.name + (r.ok ? '' : ' (cast!)')).join(', ')} say "No enemies in reach"`);
 ok(['knight', 'rogue', 'mage', 'healer'].flatMap(id => [1, 2, 3].filter(s => partySkill(id as HeroId, s)).map(s => `${id}${s}`)).join(' ') === 'knight3 rogue3 healer1 healer2 healer3', 'the party skills: Last Stand, Heist, Mend, Ward, Miracle');
 
-// the next pack coming up: still between fights; a Ward cast now carries into the fight
+// on the way in (#211): still between fights; skills that need an enemy wait
 n = fresh();
+ok(n.phase === 'enter' && castableNow('healer', 2) && !castableNow('mage', 1), 'coming in by the door: Ward yes, Fire no');
+
+// the next pack coming up: still between fights; a Ward cast now carries into the fight
+n = inside(fresh());
 let t = 0; while (!n.pack && t < 5) { updateDungeon(1 / 30); t += 1 / 30; }
 ok(!!n.pack && castableNow('healer', 2) && !castableNow('mage', 1), 'while the pack comes up: Ward yes, Fire no');
 n.visit.nextAt = 1e9; n.phoneScript = [];
@@ -61,7 +69,7 @@ ok(n.phase === 'battle' && n.ward > 2 && n.ward < 5, `a Ward cast as the pack co
 ok(castableNow('mage', 1), 'in the fight everything goes');
 
 // at a curio
-n = fresh(); n.curioPlan = [0];
+n = inside(fresh()); n.curioPlan = [0];
 t = 0; while (n.phase !== 'curio' && t < 10) { updateDungeon(1 / 30); t += 1 / 30; }
 H('knight').hp = 5; cast('healer', 1);
 ok(n.phase === 'curio' && H('knight').hp > 5, 'at a curio: Mend works');

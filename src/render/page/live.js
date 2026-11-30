@@ -116,6 +116,94 @@ function floorDoor(cx, open, t, lights) {
   });
 }
 
+// ---- the way in (#210, #211): every floor starts at a door on the left, the mirror of its exit: the wall runs off
+// the left edge, its free edge turning toward the vanishing point on the right. Floors from below: the interior door,
+// the stair the party came down behind it. Floor 1 from town: the cathedral's great door, taller and wider, the
+// rainy night of Ravenhold behind it, cold light spilling in until it booms shut.
+const ENTRY_G = { small: { HW: DOOR_HW, SPRING: DOOR_SPRING, R: DOOR_R }, big: { HW: 25, SPRING: 122, R: 50 } };
+function archIn(x, y, cx, hw, R, G) {   // inside a pointed arch of half-width hw whose arcs (radius R) spring from G's springing points
+  const d = x + 0.5 - cx;
+  if (Math.abs(d) > hw || y > DOOR_B) return false;
+  if (y >= G.SPRING) return true;
+  const c = d < 0 ? cx + G.HW : cx - G.HW, q = R * R - (x + 0.5 - c) ** 2;
+  return q > 0 && y + 0.5 >= G.SPRING - Math.sqrt(q);
+}
+function entryForeOff(cam, e) {   // the foreground's pillar never stands over the way in: eased off it, back as the door goes
+  const nat = Math.round(cam * 1.45) - 40, nat0 = Math.round(e.cam0 * 1.45) - 40, s0 = ((90 - nat0) % FORE_P + FORE_P) % FORE_P;
+  let D = 0;
+  for (const c of [s0, s0 - FORE_P]) if (c > -30 && c < e.x0 + 90) D = (e.x0 + 110) - c;
+  const k = clamp((e.x - e.gone) / Math.max(1, e.x0 - e.gone));
+  return nat - Math.round(D * k * k * (3 - 2 * k));
+}
+function floorEntry(cx, open, big, t, lights) {
+  const G = big ? ENTRY_G.big : ENTRY_G.small, HW = G.HW, R = G.R;
+  MAT = M_STONE; EMI = 0; TAG = 0;
+  const x1 = cx + HW + (big ? 18 : 14), tau = 0.05, xs = x1 + (CX - x1) * tau;   // the wall's free edge, its side face turning toward the vanishing point
+  poly([[x1, 0], [x1, DOOR_B], [xs, DOOR_B + (VPY - DOOR_B) * tau], [xs, VPY * tau]], (x, y) => 0.16 + 0.08 * clamp((xs - x) / Math.max(1, xs - x1)) - ((y + 3) % 9 === 0 ? 0.06 : 0), M_STONE);
+  for (let y = 0; y <= DOOR_B; y++) for (let x = -1; x <= x1; x++) {   // the front face: ashlar, staggered, each block its own tone
+    const row = Math.floor((y + 3) / 9), bx = Math.floor((x1 - x + (row % 2) * 8) / 16), jy = (y + 3) % 9 === 0, jx = (x1 - x + (row % 2) * 8) % 16 === 0;
+    const lit = 0.06 * clamp(1 - (x1 - x) / 60) - 0.1 * clamp(1 - (y - 40) / 80);
+    put(x, y, jy || jx ? 0.12 : 0.24 + 0.09 * hash(bx, row, 61) + lit - (hash(x, y, 63) > 0.93 ? 0.05 : 0), M_STONE);
+  }
+  for (let y = 0; y <= DOOR_B; y++) put(x1, y, 0.56, M_STONE);   // the arris catching the light
+  // the archivolt; the great door has a second, outer order of voussoirs
+  for (const [w, hw0] of big ? [[5, HW], [6, HW + 5]] : [[5, HW]]) for (let y = G.SPRING - R - w - hw0 + HW - 8; y <= DOOR_B; y++) for (let x = cx - hw0 - w - 1; x <= cx + hw0 + w + 1; x++) {
+    if (!archIn(x, y, cx, hw0 + w, R + (hw0 - HW) + w, G) || archIn(x, y, cx, hw0, R + (hw0 - HW), G)) continue;
+    let joint;
+    if (y >= G.SPRING) joint = (y - G.SPRING) % 10 === 0;
+    else { const c = x + 0.5 < cx ? cx + HW : cx - HW, an = Math.atan2(y + 0.5 - G.SPRING, x + 0.5 - c); joint = Math.abs(((an * 6) % 1 + 1) % 1 - 0.5) > 0.44; }
+    const l = clamp(1 - (cx + hw0 + w - x) / 44) * 0.16 + clamp((DOOR_B - y) / 90) * 0.06 - (hw0 > HW ? 0.08 : 0);
+    put(x, y, joint ? 0.2 : 0.46 + l, M_STONE);
+  }
+  brokenHalo(cx + 0.5, G.SPRING - R + 1.5 - (big ? 6 : 0), big ? 6 : 4, 0.96, M_UMBER, t, { spark: true });   // the keystone
+  // behind it: the stair they came down, or the cathedral's porch in the rain
+  if (big) {
+    for (let y = G.SPRING - R; y <= DOOR_B; y++) for (let x = cx - HW; x <= cx + HW; x++) {
+      if (!archIn(x, y, cx, HW, R, G)) continue;
+      let v = 0.12 + 0.2 * clamp((y - (G.SPRING - R)) / 70), m = M_DUSK;   // the night sky, paler toward the roofs
+      const roof = 150 + Math.round(6 * Math.sin(x * 0.7) + 4 * hash(x >> 2, 0, 65));
+      if (y > roof) { v = 0.06; m = M_STONE; if (hash(x >> 1, y >> 2, 66) > 0.84 && y < 170) { v = 0.8; m = M_LOOT; } }   // the town's roofs, a lit window or two
+      if (y > 174) { v = 0.18 + 0.16 * ((x + y) % 5 === 0 ? 1 : 0) + 0.06 * Math.sin(x * 0.9 + t * 2); m = M_STONE; if ((y - 174) % 6 === 0) v = 0.08; }   // the wet steps outside, shining
+      put(x, y, v * (0.35 + 0.65 * open), m, y > roof && m === M_LOOT ? 1 : 0);
+    }
+    for (let k = 0; k < 26; k++) {   // the rain, falling past the door
+      const rx = cx - HW + ((hash(k, 1, 67) * 2 * HW + t * 14 * (k % 3 + 1)) % (2 * HW)), ry = (G.SPRING - R) + ((hash(k, 2, 68) * 120 + t * 160) % 120);
+      for (let j = 0; j < 4; j++) { const X = Math.round(rx - j * 0.4), Y = Math.round(ry + j); if (archIn(X, Y, cx, HW, R, G)) put(X, Y, 0.62 * open, M_STONE, 0); }
+    }
+    if (open > 0) lights.push({ x: cx + 8, y: DOOR_B - 30, r: 110, i: 0.9 * open, c: COLD });   // the night's cold light, spilling in
+  } else {
+    for (let y = G.SPRING - R; y <= DOOR_B; y++) for (let x = cx - HW; x <= cx + HW; x++) if (archIn(x, y, cx, HW, R, G)) put(x, y, 0.02 + 0.12 * open * clamp((y - 150) / 40) ** 2, M_STONE);
+    for (let k = 0; k < 6; k++) {   // the stair they came down, going up into the dark
+      const y = DOOR_B - 2 - k * 5, xb = cx + HW - 2 - k * 2;
+      line(cx - HW + 1, y, xb, y, (0.5 - k * 0.08) * (0.25 + 0.75 * open), M_STONE); line(cx - HW + 1, y + 1, xb, y + 1, 0.06, M_STONE);
+    }
+    if (open > 0) lights.push({ x: cx, y: DOOR_B - 4, r: 34, i: 0.45 * open, c: COLD });
+  }
+  // the leaves: iron-bound planks, swung back against the reveals while open (narrower and darker as they turn)
+  const w = Math.max(2, Math.round(HW * (1 - 0.86 * open))), dark = 1 - 0.38 * open, straps = big ? [DOOR_B - 10, DOOR_B - 30, DOOR_B - 50, DOOR_B - 70] : [DOOR_B - 9, DOOR_B - 24, DOOR_B - 39];
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < w; i++) {
+      const x = side < 0 ? cx - HW + i : cx + HW - 1 - i, u = i / Math.max(1, w - 1), plank = Math.floor(u * (big ? 5 : 4)) !== Math.floor(((i + 1) / Math.max(1, w - 1)) * (big ? 5 : 4)) && i < w - 1;
+      for (let y = G.SPRING - R; y <= DOOR_B; y++) {
+        if (!archIn(x, y, cx, HW, R, G)) continue;
+        const sOn = straps.find((s0) => y >= s0 && y < s0 + 3);
+        let v = plank ? 0.18 : 0.3 + 0.08 * hash(Math.floor(u * 5), side, 69) - (hash(x, y, 70) > 0.9 ? 0.05 : 0);
+        if (sOn != null) v = y === sOn ? 0.7 : 0.34;
+        put(x, y, v * dark, sOn != null ? M_STONE : M_UMBER);
+      }
+      if (i === w - 1) for (let y = G.SPRING; y <= DOOR_B; y += 7) put(x, y, 0.7 * dark, M_STONE);
+    }
+    if (open < 0.5) { const rx = cx + side * (big ? 6 : 4) - (side > 0 ? 1 : 0), ry = DOOR_B - (big ? 40 : 30); put(rx, ry - 1, 0.8, M_STONE); put(rx - 1, ry, 0.6, M_STONE); put(rx + 1, ry, 0.5, M_STONE); put(rx, ry + 1, 0.4, M_STONE); }
+  }
+  for (let x = cx - HW - 8; x <= cx + HW + 8; x++) { put(x, DOOR_B, 0.66, M_STONE); put(x, DOOR_B + 1, 0.36, M_STONE); put(x, DOOR_B + 2, 0.2, M_STONE); }   // the sill
+  // a candle on its bracket on the free side (the other is off the edge)
+  const bx = cx + HW + (big ? 11 : 9), by = G.SPRING - 4;
+  line(bx - 2, by + 4, bx + 2, by + 4, 0.62, M_STONE); line(bx, by + 4, bx, by + 7, 0.4, M_STONE); put(bx, by + 8, 0.3, M_STONE);
+  rect(bx - 1, by - 2, 3, 6, (x) => (x === bx - 1 ? 0.96 : x === bx ? 0.84 : 0.7), M_UMBER);
+  flame(bx, by - 3, t, 83, M_LOOT, 4);
+  lights.push({ x: bx, y: by - 5, r: 58, i: 1.0 * (0.9 + 0.1 * hash(Math.floor(t * 10), 3, 71)), c: WARM });
+}
+
 function lootOnFloor(F, it, t, lights) {
   const IX = Math.round(it.x), IY = it.y, [mat, k] = LOOT_MAT[it.r] || LOOT_MAT.common, pulse = 0.5 + 0.5 * Math.sin(t * 3 + IX);
   const big = it.r === 'epic' || it.r === 'legendary' || it.r === 'rare';
@@ -303,9 +391,10 @@ function liveBattleArea(ctx, vm, t) {
   for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, walk: m.walk, dy: m.dy, hide: m.hide });
   const battle = vm.mode === 'battle';
   const r = drawDungeon(F, t, {
-    battle, live: { cam: vm.cam, walking: vm.walking }, cam: vm.cam, foreOff: battle ? 98 : vm.door ? doorForeOff(vm.cam, vm.door) : undefined,
+    battle, live: { cam: vm.cam, walking: vm.walking }, cam: vm.cam, foreOff: battle ? 98 : vm.door ? doorForeOff(vm.cam, vm.door) : vm.entry ? entryForeOff(vm.cam, vm.entry) : undefined,
     behind(F, t, lights) {
       if (vm.door) floorDoor(vm.door.x, vm.door.open, t, lights);   // the floor's door (#178): the corridor's end, behind everything on the floor
+      if (vm.entry) floorEntry(vm.entry.x, vm.entry.open, vm.entry.big, t, lights);   // the way in (#210, #211): the corridor's start
       // the fallen (#154, corpses.js): on the floor, behind the party (they walk over them) and the living; the back
       // lane's dimmer, as the living (in drawCorpse)
       (vm.corpses || []).forEach((c, k) => drawCorpse(F, c, t, lights, 40 + (k % 60)));
@@ -791,7 +880,7 @@ function livePanelAll(ctx, st, t) {
 function liveTown(ctx, st, t) {
   LIVE_HITS = [];
   for (const [id, b] of Object.entries(st.build)) BUILD[id] = { ...BUILD[id], fx: (l) => b.fx[l] ?? '', cost: b.cost };
-  screenTown(ctx, t, { live: { levels: st.levels, gold: st.gold, souls: st.souls }, hover: st.hover, noTip: st.noTip, runCard: st.runCard });
+  screenTown(ctx, t, { live: { levels: st.levels, gold: st.gold, souls: st.souls, gate: st.gate }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null, runCard: st.runCard });
   for (const sp of SPOTS) { const [x, y, w, h] = sp.box; liveHit(x, y, w, h, 'townSpot', sp.id, ''); }
   return LIVE_HITS;
 }

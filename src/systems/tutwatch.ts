@@ -44,7 +44,7 @@ function wearable(): string {
 const gearCount = () => S.g.heroes.reduce((a, h) => a + Object.keys(h.gear).length, 0);
 
 tutTests({
-  portal: { done: () => N().location === 'dungeon' },
+  portal: { done: () => N().location === 'dungeon' || N().gate != null },   // done at the click: the cathedral's doors then open at full speed (#210)
   skills: { valid: () => N().phase === 'battle' },
   loot: { done: c => S.g.bag.some(e => e.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg), valid: c => N().floorLoot.some(l => l.entry.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg) },
   hold: { done: c => !N().floorLoot.some(l => l.entry.id === c.arg) && (S.g.bag.some(e => e.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg)), valid: c => N().floorLoot.some(l => l.entry.id === c.arg && !!l.hold) || N().lootFlights.some(f => f.entry.id === c.arg) },

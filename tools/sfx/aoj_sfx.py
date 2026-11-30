@@ -1579,6 +1579,53 @@ def register(cue, write, kenney):
             m.add(rubble(0.3, 5, 0.12, 200, 900), at, 0.2)
         out('rpg_door', m, drive=0.8, wet=0.26, decay=2.0)
 
+    @cue('rpg_cathedral')
+    def _cathedral():
+        """The cathedral's great doors (#210), heard in town as the party goes in: the iron bar lifted out of its
+        brackets, the huge oak leaves groaning open on old hinges (long, low, creaking in fits), dragging on the stone
+        sill, each landing against the inner wall with a boom that rolls down the dark nave."""
+        D.seed(18660)
+        m = Mix()
+        m.add(K('metal_latch', -9), 0.0, 0.8)                                   # the bar lifted
+        m.add(thunk(110, 0.22, 0.06), 0.03, 0.7)
+        m.add(K('metal_click', -12), 0.16, 0.45)
+        for at, name, semis, g in ((0.18, 'creak_1', -12, 0.95), (0.42, 'creak_2', -10, 0.85), (0.62, 'creak_3', -13, 0.8), (0.86, 'creak_2', -14, 0.6)):
+            m.add(D.lp(K(name, semis), 3800), at, g)                             # the hinges, the oak's weight on them, in fits
+        m.add(D.lp(K('door_open_1', -9), 4200), 0.2, 0.75)
+        m.add(grit(1.0, 0.45, 160, 1600, 380), 0.24, 0.5)                       # the leaves dragging over the sill
+        for at, f in ((1.02, 70), (1.12, 62)):                                   # each leaf's weight landing against the wall
+            m.add(boom(0.9, 220, 0.28), at, 0.8)
+            m.add(thunk(f, 0.3, 0.09), at, 0.7)
+            m.add(rubble(0.4, 6, 0.2, 140, 700), at + 0.02, 0.22)
+        m.add(D.lp(D.white(1.4), 520) * D.env_lin(1.4, [(0, 0), (0.5, 1), (1.4, 0)]), 0.5, 0.18)   # the nave's cold breath
+        out('rpg_cathedral', m, drive=0.7, wet=0.42, decay=3.4)
+
+    @cue('rpg_greatshut')
+    def _greatshut():
+        """The cathedral's great doors swinging shut behind the party (#210): a last groan, the boom of the leaves
+        meeting, the bar dropping into its brackets, and the nave ringing with it."""
+        D.seed(18670)
+        m = Mix()
+        m.add(D.lp(K('creak_3', -12), 3500), 0.0, 0.6)
+        m.add(grit(0.45, 0.25, 160, 1400, 320), 0.05, 0.35)
+        m.add(boom(1.1, 200, 0.34), 0.42, 1.0)                                   # the leaves meet
+        m.add(thunk(58, 0.34, 0.1), 0.42, 0.85)
+        m.add(K('impact_wood_heavy_000', -8), 0.42, 0.7)
+        m.add(K('metal_latch', -10), 0.62, 0.6)                                  # the bar dropped home
+        m.add(thunk(140, 0.16, 0.05), 0.64, 0.4)
+        out('rpg_greatshut', m, drive=0.8, wet=0.46, decay=3.6)
+
+    @cue('rpg_doorshut')
+    def _doorshut():
+        """A floor's door swinging shut behind the party (#211): the hinge, the leaves meeting, the latch."""
+        D.seed(18680)
+        m = Mix()
+        m.add(D.lp(K('creak_2', -6), 5000), 0.0, 0.45)
+        m.add(D.lp(K('door_close_2', -4), 6000), 0.18, 0.8)
+        m.add(thunk(120, 0.16, 0.05), 0.22, 0.6)
+        m.add(K('metal_latch', -5), 0.3, 0.5)
+        out('rpg_doorshut', m, drive=0.6, wet=0.3, decay=2.0)
+
     @cue('wipe')
     def _wipe():
         """PARTY WIPE (audio-first): a dirge on the organ, down to D minor, the funeral bell (he slams the desk on its

@@ -356,6 +356,21 @@ over `FLOOR_FADE_SEC` (the battle area and its bar alike). Nothing can be clicke
 old walk out (`WALK_SEC`); the foreground's twisted pillar is eased aside while the door comes up, so it never stands
 in front of it. A shrine floor still ends at once (no walk); a vault floor's walk ends at its door.
 
+**The way in** (#210, #211; `systems/dungeon.ts` `enterBy`, `enterPose`, `ENTRY_*`; drawn by `floorEntry` in
+`render/page/live.js`). Every floor starts at a door on the left, the mirror of its exit: the corridor's start, a
+wall of ashlar running off the left edge, its free edge turning toward the vanishing point, a pointed arch with
+iron-bound oak doors, the broken halo on the keystone, a candle on its bracket. The floor stands still (`enter`):
+the doors open over `ENTRY_OPEN_SEC` as the floor fades in (the creak is `rpg_descend`'s last part), the front hero
+steps out of the dark at `ENTRY_FIRST_SEC`, the others `ENTRY_GAP_SEC` apart, each stepping down off the sill over
+`ENTRY_STEP_SEC` (his HP bar back once he is out) and walking at `ENTRY_PACE` to his place (the last, at 21, stops in
+the doorway). When all are in (about 2.2 s) the walk begins and the doors swing shut behind them (`rpg_doorshut`),
+going away with the corridor; the foreground's pillar is eased off the way in, as off the exit. **Floor 1 from town**
+is the cathedral's great door instead (`ENTRY_BIG_X`): taller and wider, a second order of voussoirs, the rainy night
+of Ravenhold behind it (roofs with a lit window or two, the rain falling past, the wet steps shining), its cold
+light spilling in; it is open already (the town opened it) and booms shut behind them (`rpg_greatshut`). A run from a
+checkpoint comes in by the interior door. Between fights the whole way in: party skills work, the cooldowns run, the
+town portal is there. Shrine floors still end at once (no corridor).
+
 **Choosing the way down: the route choice** (#52, 1.5; grid doc §5b; `src/data/routes.ts`). When a floor ends,
 the battle area shows the floor map on vellum: the run so far down the left (the last four floors as gilded roundels,
 boss floors crimson, the last one "you are here" in a red-ink ring), and a fork from there to each candidate room,
@@ -416,7 +431,7 @@ Maps (dropped as loot, 8% per drop):
 | Goblin Den | A loot goblin after every battle; each catch gives `GOBLIN_DEN_DROPS` items and +`GOBLIN_DEN_NOISE` Noise |
 
 
-**Runs** (#52, 1.4; `src/systems/run.ts`). A run starts at the Dungeon Portal in the city, at floor 1 or any
+**Runs** (#52, 1.4; `src/systems/run.ts`). A run starts at the cathedral in the city (#210), at floor 1 or any
 checkpoint you unlocked (the side panel's ◀ floor N ▶ by Enter the dungeon). Beating the boss of floor 5n unlocks
 starting at 5n+1, for good (`S.g.checkpoints`), and gives `SOULS_PER_BOSS` (20) Souls. The run goes floor after
 floor until the town portal (the run is banked) or a wipe (it is lost). Items and gold picked up in a run are
@@ -547,6 +562,16 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
 ([city.md](city.md)).
 
 ## Decisions
+
+- **The party comes in by a door on every floor** (0.139.0, #211; Paweł, 2026-11-30: "we have the party going to the
+  exit on each floor, but no entrance"; and #210: the first floor through the cathedral's big entrance). The floor
+  stands still while they step out one by one, as the exit is a march on a stopped floor, then the walk. My calls, for
+  Paweł's review: the door at the left edge with its wall running off it (a door in the back wall would put the party
+  walking out toward you, against the side view), the front hero first, the timings (about 2.2 s a floor), the doors
+  shutting as the walk begins, the great door already open on floor 1 (the town opened it). **Measured** (16 bot
+  nights, `test/balance.py 16 good`, before -> after): see the CHANGELOG for 0.139.0. Rejected: a purely visual way in
+  over the first second of the walk (the first pack is planted 1 s in and is in view a second later: no room), a camera
+  that pans in from the door (it would move the party's places).
 
 - **The skills' effects, remade; an icon for who did what** (0.127.0, #193; Paweł, 2026-11-29: "fire should be a bigger
   fire effect with particles, not just an orange circle; the heal should make the healed character flash for a split

@@ -13,7 +13,11 @@ import { updateDrops, takeDrop } from '../src/systems/loot';
 
 let fail = 0;
 const ok = (c: boolean, what: string) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fail++; };
-function fresh() { S.g = initialState(); S.g.realLifeOff = true; startNight(); S.g.howto = false; const n = N(); n.dog.next = 1e9; travelToDungeon(); n.curioPlan = []; return n; }
+function fresh() {
+  S.g = initialState(); S.g.realLifeOff = true; startNight(); S.g.howto = false; const n = N(); n.dog.next = 1e9; travelToDungeon(); n.curioPlan = [];
+  for (let k = 0; k < 600 && n.phase === 'enter'; k++) updateDungeon(1 / 60);   // in by the cathedral's door first (#210, #211)
+  return n;
+}
 const DT = 1 / 60;
 
 // a fresh floor: the walk, then the pack is placed off the right edge

@@ -10,14 +10,23 @@ site, a built one its building, and the static layer is rebuilt when a level cha
 building for now (#81). Dark medieval with a gothic edge: thick stone
 houses under slate roofs on a grid of cobbled streets that meet at right angles (three east to west, two north to
 south, an avenue south from the plaza). In the middle a square plaza of pale flagstones with a fountain; above it
-the court in front of the Dungeon Portal, cut into the cliff at the top centre: a pointed arch with skulls and
-chains, a violet vortex turning inside it, violet braziers, a few graves. **In the v2 redesign's world** (#128,
+the court in front of **the cathedral** at the top centre (#210; it replaced the Dungeon Portal), the way down: the
+Church's great west front, dark and menacing (`bCathedral` in `render/page/town.js`): soot-black stone streaked by the
+rain, two towers with crimson-glowing lancets whose slate spires run off the top of the map, a steep gable with the
+broken halo, a rose window glowing crimson and violet like the fallen angels' eyes, a deep pointed portal of three
+orders round iron-bound oak doors, buttresses with pinnacles, gargoyles, worn steps, fire bowls, a few graves. Its
+glass breathes a crimson light. **Going in** (`systems/gate.ts`): a click on it (or Enter the dungeon in the panel)
+swings its great doors open over `GATE_OPEN_SEC` onto the nave's dark (an altar's crimson glow, two candles) with
+the `rpg_cathedral` sound (the bar lifted, the oak groaning open on old hinges, dragging on the sill, each leaf
+booming against the wall), the town fades to black from `GATE_FADE_AT`, and at `GATE_SEC` the run starts: the first
+floor fades in at the cathedral's great door, the party walking in ([dungeon.md](dungeon.md), the way in). It is game
+time (it holds with the pause); the bots go straight in. **In the v2 redesign's world** (#128,
 [aoj-world.md](aoj-world.md) §5) the town stands in a fallen iron angel's ribcage, and **it always rains**: about 340
 slanted streaks over everything (150 to 240 px a second) and splashes on the ground, never over its UI (the signs, the
 hovered building's outline, the cards and the panel are the UI layer, drawn after). The streets, the plaza and the
 court shine with puddles (dark mirrors with a pale rim on their far edge), and every lantern and fire bowl throws a
-shimmering reflection down the wet stones. Two pairs of iron ribs rise out of the court and arch in over the Dungeon
-Portal like a gothic arch, a crimson heart-light pulsing where they meet; the fountain's statue is the broken halo in
+shimmering reflection down the wet stones. Two pairs of iron ribs rise out of the court and arch in over the
+cathedral like a gothic arch, a crimson heart-light pulsing where they meet; the fountain's statue is the broken halo in
 iron with its crimson spark. A colder night: `TOWN_AMB` [0.56, 0.6, 0.84] (was [0.72, 0.72, 0.9]). The puddles, ribs
 and halo go into the town's layer once when it is built (`ravenholdIron` in `render/page/aoj.js`, with the layer's
 rebuild for a new building level); the reflections, the heart-light and the rain every frame after the town's life
@@ -47,10 +56,10 @@ panel's Town tab, never in a window over the town:
 | Building | Where | Looks like | Click: action | Cost |
 |---|---|---|---|---|
 | Appraiser | top left | A violet-slate tower: a crystal glowing on the spire with runes circling it, the eye window, star banners, a brass telescope; a curio shop with a crystal ball at its foot; the appraiser stands in a rune circle on the street | identify epics (`IDENTIFY_COST.epic`) and legendaries, one at a time; the reveal | gold, 10 min |
-| Auction House | right of the portal | A pale guildhall: columned porch, a gold coin in the pediment, coin banners, a bell tower, lots glowing on two pedestals; the auctioneer on the steps, bidders raising paddles | list for dollars, paid next morning, price × the night's market factor (`MARKET_RANGE`) | 5 min each |
+| Auction House | right of the cathedral | A pale guildhall: columned porch, a gold coin in the pediment, coin banners, a bell tower, lots glowing on two pedestals; the auctioneer on the steps, bidders raising paddles | list for dollars, paid next morning, price × the night's market factor (`MARKET_RANGE`) | 5 min each |
 | Merchant | east side of the plaza | A wooden shop with a striped awning, a window of bottles, a counter of fruit and potions, two market stalls on the plaza | sell for gold (unidentified items at `UNIDENTIFIED_VENDOR_MULT`) | free |
 | Salvage Forge | south, right of the avenue | A stone smithy with its hearth open to the street, a tall chimney; a lean-to with tools on the wall, a heap of broken blades, helms and shields, the anvil, a steaming quench barrel; the smith hammering, sparks | break into Souls (`SALVAGE_YIELD` 1/2/4/8/16 by rarity) | free |
-| Dungeon Portal | top centre | See above | goes down: enter the dungeon at the checkpoint | 15 min |
+| Cathedral | top centre | See above | goes down into its crypt: enter the dungeon at the checkpoint | 15 min |
 
 **A service is a page of the Town tab** (`servicePanelView` / `liveServicePanel`): a header with its name, mark and
 one line ("◂" goes back to the build list), then the bag. Each item it takes shows what it pays in its corner
@@ -61,9 +70,9 @@ may pay more); the Forge reminds you that AUTO melts commons and uncommons as th
 item at a time: "Looking closely..." with a ring of sparks, then a flash and the IDENTIFIED card (the item, its
 rarity and slot, whose legendary or set piece it is on its own row, "For Hixx (Rogue)", its lines, its special or
 legendary rule) that stays for a few seconds. Locked items refuse every action. The Town
-tab keeps an "Enter the dungeon · floor N" button, and the Dungeon Portal on the map goes down too.
+tab keeps an "Enter the dungeon · floor N" button, and the cathedral on the map goes down too.
 
-**Build plots.** Four plots, each fixed to one building (`src/data/city.ts`): Library (left of the portal),
+**Build plots.** Four plots, each fixed to one building (`src/data/city.ts`): Library (left of the cathedral),
 Treasury (top right), Training Grounds (south, left of the avenue), Inn (bottom right). An unbuilt plot is cleared
 ground with stakes and string where the walls will go, its materials stacked, a work lamp, and a notice board with
 the building's mark. The materials are the clue:
@@ -107,6 +116,17 @@ buildings a night and a 7-night campaign does not finish it (all three levels co
 results screen counts your bag too: "Sell and salvage your bag in the city: it pays for the Inn."
 
 ## Decisions
+
+- **The cathedral replaces the Dungeon Portal** (0.139.0, #210; Paweł, 2026-11-30: clicking the portal and being
+  shown the floor at once was too abrupt; a big monastery the party goes into, drawn in the town's style, dark and
+  menacing; its doors open with a heavy creak, fade to black, the party walks in by its great entrance). The first
+  biome is the cathedral and its crypt. Once it is beaten a portal will appear at the cathedral's entrance and take
+  runs to the later levels (#212, designed with the second biome); until then the floor picker keeps choosing the
+  start floor and the party always goes in by the cathedral. My calls, for Paweł's review: the name (Cathedral; he
+  wrote monastery and cathedral); the look (a west front with two towers under the angel's ribs, its glass crimson
+  like the fallen angels' eyes, the hover outline crimson too); the timings (doors 0.95 s, black at 1.2 s, the run at
+  1.45 s); the town's part as game time, so the pause holds it. Rejected: the party walking up the steps in town (at
+  the map's scale four 6 px figures read as townsfolk; their entrance plays in the dungeon instead).
 
 - **A top-down night town you click into** (0.47, #50; was two rows of buildings facing each other across a
   plaza, with services as side-panel buttons): the two rows read as a menu with pictures, not a place. Now the

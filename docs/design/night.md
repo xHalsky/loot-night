@@ -291,7 +291,7 @@ happening.
   Tonight). After Let's go one **Heads-up**, "Raid night": "The boys are online. She thinks you're working." / "Loot
   deep. Don't get caught playing." / "Three stars: floor N, stay unseen, keep her happy." (tonight's floor: the Deep
   star's target had no other place since the Tonight card). Then each thing at the first time it happens:
-  - **The core:** `portal` (the Dungeon Portal: "Click the portal. The night's clock only runs down there."),
+  - **The core:** `portal` (the cathedral, #210: "Click the cathedral. The night's clock only runs down there."),
     `skills` (1.5 s into the first fight, Dutch's first well: "They fight on their own. Skills are yours: press 1, or
     click."; its moment is seconds long, so it skips the spacing), `loot` (rev 2, the first drop's pillar: "Click it,
     or press Space. Leave it and the party walks past."; right after `skills`), `gear` (the next walk with something

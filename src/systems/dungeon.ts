@@ -26,15 +26,16 @@ export function enterDungeon(floor: number) {
   const n = N();
   n.location = 'dungeon';
   n.floor = floor;
-  startFloor('plain');
+  n.fadeIn = T.FLOOR_FADE_SEC;   // the town went dark at the cathedral's doors (#210): the first floor fades in
+  startFloor('plain', undefined, floor === 1);
 }
 
-function startFloor(map: MapKind | 'plain', card?: PathCard) {
+function startFloor(map: MapKind | 'plain', card?: PathCard, big = false) {
   const n = N();
   n.feature = card?.feat ?? null; n.cond = card?.cond ?? null;
   if (n.feature && FEATURES[n.feature].map) map = FEATURES[n.feature].map!;   // Elite Pack, Goblin Den
   if (n.cond && CONDITIONS[n.cond].map) map = CONDITIONS[n.cond].map!;          // Cursed
-  n.floorMap = map; n.battleIdx = 0; n.enemies = []; n.pack = null; n.door = null; n.phaseT = 0; clearCorpses();
+  n.floorMap = map; n.battleIdx = 0; n.enemies = []; n.pack = null; n.door = null; n.entry = null; n.phaseT = 0; clearCorpses();
   n.curio = null; n.curioAt = null; n.curioFight = false; n.curioPlan = []; curioFloorEnd();
   n.deepest = Math.max(n.deepest, n.floor);
   S.g.mapPath[n.floor] = map === 'plain' ? (n.floor % T.CHECKPOINT_EVERY === 0 ? 'boss' : 'plain') : map;   // the dungeon map (#48)
@@ -48,12 +49,34 @@ function startFloor(map: MapKind | 'plain', card?: PathCard) {
     rollBattleDrops(n.floor, { count: T.VAULT_DROPS });
     n.noise += T.NOISE_VAULT;
     toast('Treasure Vault!', '#ff9a4d');
-    n.phase = 'walk'; n.phaseT = 0; n.battleIdx = T.BATTLES_PER_FLOOR; n.linger = T.LOOT_LINGER_SEC; return;
+    n.battleIdx = T.BATTLES_PER_FLOOR; enterBy(big); return;
   }
   planCurios();
   if (map === 'cursed') toast('Cursed Floor: your heals do half, every drop is one rarity better.', '#c77dff');
   if (map === 'goblin') toast('Goblin Den: a goblin after every battle.', '#9fe05a');
-  n.phase = 'walk'; n.linger = 0;
+  enterBy(big);
+}
+
+/** The floor starts at its door on the left (#210, #211): the party comes in through it, then the walk begins. */
+function enterBy(big: boolean) {
+  const n = N();
+  const x = big ? T.ENTRY_BIG_X : T.ENTRY_X;
+  n.entry = { x, x0: x, big, shut: -1, cam0: n.walkScroll };
+  n.phase = 'enter'; n.phaseT = 0; n.linger = 0;
+}
+/** The way in takes this long: the last hero to reach his place is there. */
+export function enterSec(): number {
+  const x0 = N().entry?.x ?? T.ENTRY_X;
+  return Math.max(...POS_X.map((px, p) => T.ENTRY_FIRST_SEC + p * T.ENTRY_GAP_SEC + T.ENTRY_STEP_SEC + (px - Math.min(x0, px)) / T.ENTRY_PACE));
+}
+/** Hero at position p on the way in: where he is (grid x), how far still in the doorway's dark (1: not out yet, 0: out),
+ *  and whether he is walking. */
+export function enterPose(p: number): { x: number; k: number; walking: boolean } {
+  const n = N(), x0 = Math.min(n.entry?.x ?? T.ENTRY_X, POS_X[p]), t = n.phaseT - (T.ENTRY_FIRST_SEC + p * T.ENTRY_GAP_SEC);   // the last hero steps out where he stops
+  if (t < 0) return { x: x0, k: 1, walking: false };
+  if (t < T.ENTRY_STEP_SEC) return { x: x0, k: 1 - t / T.ENTRY_STEP_SEC, walking: true };
+  const x = Math.min(POS_X[p], x0 + (t - T.ENTRY_STEP_SEC) * T.ENTRY_PACE);
+  return { x, k: 0, walking: x < POS_X[p] };
 }
 
 function floorEnd() {
@@ -118,7 +141,7 @@ function arrive() {
   n.paths = null; n.descend = null;
   n.floor++;
   n.fadeIn = T.FLOOR_FADE_SEC;
-  startFloor(d.kind, card);
+  startFloor(d.kind, card);   // the next floor's door on the left, opening as it fades in (#211)
 }
 
 /** True while the player is inspecting an item or making a choice: the fight slows down. */
@@ -135,7 +158,7 @@ export function updateDungeon(realDt: number) {
   const pact = blessCount('altar');
   if (pact && n.phase !== 'battle') S.g.heroes.forEach(h => { if (!h.downed) h.hp = Math.max(1, h.hp - maxHp(h) * T.BLESS_ALTAR_DRAIN * pact * realDt); });
   auraRegen(realDt, maxHp);   // the priest's blessing on his neighbours (#52, 1.6)
-  if (n.phase === 'walk' || n.phase === 'curio' || n.phase === 'exit') tickCooldowns(realDt);   // between fights the cooldowns run too: party skills work there (#122)
+  if (n.phase === 'walk' || n.phase === 'curio' || n.phase === 'exit' || n.phase === 'enter') tickCooldowns(realDt);   // between fights the cooldowns run too: party skills work there (#122)
   if (n.phase === 'curio') { updateCurio(realDt); return; }   // the party stands at a curio: your time, not the battle's
   if (n.phase === 'walk' && n.linger > 0) {   // after a fight the party stays while the loot lies there (#190): shorter once there is nothing left to take
     if (!lootToTake()) n.linger = Math.min(n.linger, T.LOOT_LINGER_EMPTY_SEC);
@@ -147,6 +170,7 @@ export function updateDungeon(realDt: number) {
     if (!n.curioAt && !n.pack && !n.door && n.curioPlan.includes(n.battleIdx)) approachCurio();   // a curio comes into view (#99)
     const c = n.curioAt, sp = c?.passed ? T.WALK_HURRY_PACE : n.pack ? T.PACK_PACE : n.door ? T.DOOR_PACE : c ? T.CURIO_PACE : T.WALK_PACE;   // on past a curio, up to the door
     n.walkScroll += dt * sp;
+    if (n.entry) { n.entry.x -= dt * sp * 0.7; n.entry.shut += dt; if (n.entry.x < T.ENTRY_GONE_X) n.entry = null; }   // the door they came in by, shutting, left behind (#211)
     moveFloorLoot(dt * sp * 0.7); walkCorpses(dt * sp * 0.7);   // the camera's pace on the grid (render/rpgView.ts): the loot drifts to the left edge
     walkCurio(dt * sp * 0.7);
     if (n.phase !== 'walk') return;   // the party stopped at the curio
@@ -188,6 +212,12 @@ export function updateDungeon(realDt: number) {
       n.battleIdx++;
       n.phase = 'walk'; n.phaseT = 0; n.linger = T.LOOT_LINGER_SEC;   // the party stays while the loot lies there (#190)
     } else if (r === 'wipe') wipe();
+  } else if (n.phase === 'enter') {   // the floor stands still while the party comes in by its door (#210, #211)
+    if (n.phaseT >= enterSec()) {
+      n.phase = 'walk'; n.phaseT = 0;
+      if (n.floorMap === 'vault') n.linger = T.LOOT_LINGER_SEC;   // the vault's drops lie there: the party stays for them (#190)
+      if (n.entry) { n.entry.shut = 0; sfx.aoj(n.entry.big ? 'greatshut' : 'doorshut'); }
+    }
   } else if (n.phase === 'descend') {   // a path taken: dark while the party goes down the stair (#181)
     if (n.phaseT >= T.DESCEND_SEC) arrive();
   } else if (n.phase === 'exit') {   // the floor stands still: the party marches to the door, and through it (#178)
@@ -248,7 +278,7 @@ function wipe() {
   if (n.dog.stage === 'away' && !n.unplugged) triggerDog();
   toast(`[You] You slam the desk. Noise +${T.ECHO_SLAM_NOISE}.`, '#ff8a80');
   const trash = !n.enemies.some(e => e.boss);
-  n.floorLoot = []; n.lootFlights = []; n.lootSpace = null; n.linger = 0; n.dropQueue = []; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.descend = null; n.goblin = null; n.curio = null; n.curioAt = null; clearCorpses();
+  n.floorLoot = []; n.lootFlights = []; n.lootSpace = null; n.linger = 0; n.dropQueue = []; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.entry = null; n.descend = null; n.goblin = null; n.curio = null; n.curioAt = null; clearCorpses();
   loseRun();
   boysSay(trash ? 'wipeTrash' : 'wipe');   // the boys' chat (#109)
   S.g.heroes.forEach(h => { h.downed = false; h.hp = maxHp(h); h.atb = 0; h.queued = null; });
@@ -283,18 +313,19 @@ export function returnToTown() {
   n.clock += T.COST_TRAVEL_MIN;
   leaveFloorLoot();   // what lies on the floor stays behind (#189)
   bankRun();
-  clearCorpses(); n.location = 'town'; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.descend = null; n.paths = null; n.goblin = null; n.curio = null; n.curioAt = null; n.phase = 'walk';
+  clearCorpses(); n.location = 'town'; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.entry = null; n.descend = null; n.paths = null; n.goblin = null; n.curio = null; n.curioAt = null; n.phase = 'walk';
   toast('Back in town.', '#8fb3ff'); sfx.portal();
 }
 
-/** A run starts at the Dungeon Portal, at floor 1 or an unlocked checkpoint (the town's floor picker). */
+/** A run starts at the cathedral (#210), at floor 1 or an unlocked checkpoint (the town's floor picker; the portal that
+ *  will take runs to the later levels is #212). The town's door animation plays before this (ui, main.ts). */
 export function travelToDungeon(floor = S.g.startFloor) {
   const n = N();
   const start = S.g.checkpoints.includes(floor) ? floor : 1;
   n.clock += T.COST_TRAVEL_MIN;
   startRun(start);
   enterDungeon(start);
-  toast(`Dungeon Portal: floor ${start}.`, '#8fb3ff'); sfx.portal();
+  toast(`The cathedral: floor ${start}.`, '#8fb3ff');
 }
 /** The town's floor picker: floor 1 and every unlocked checkpoint. */
 export function pickStartFloor(step: number) {
