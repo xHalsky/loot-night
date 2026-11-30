@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.141.2 (2026-11-30)
+
+- **Excel's music, redone as the corporate lounge** (#216, Paweł on 0.141.1: it sounded like retro JRPG town music).
+  A diatonic progression arpeggiated with no beat is a town theme, so now downtempo electronic: a clean straight beat
+  the whole way (kick on one and three, finger snaps on two and four, a hat on every and), a sub bass, filtered chord
+  stabs on the offbeats with a ping-pong echo, a pad ducking under the kick; no tune, no arpeggio, no piano, no bells,
+  a two-chord vamp (Fmaj9, Em9). 84 BPM, 68.6 s loop, `MIX` 0.14 (as loud as played).
+
 ## 0.141.1 (2026-11-30)
 
 - **Excel's music, downtempo** (#216, Paweł on 0.141.0: way slower, too energetic): 80 BPM (was 120), the pluck in

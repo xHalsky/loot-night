@@ -9,16 +9,17 @@ Judgment's music, an RPG town (#204). On the third (90s office hold music, 96 BP
 tune, a drum machine): still too much like Age of Judgment's music (#216); the player has to feel the change from the
 videogame to a clinical corporate job. Against the Crypt it shared the tempo (96), a lead tune over a beat, a hall.
 
-So now the stock music of a corporate video: the onboarding module, the quarterly town hall, the "our values" slide.
-Everything Age of Judgment's music is not, but downtempo (#216, Paweł on the first take at 120 BPM with four on the
-floor: way slower, too energetic): 80 BPM on a grid (no swing, no human timing), C major on the four chords every
-corporate track uses (Cadd9, G, Am7, Fmaj7, a bar each, over and over), no tune to follow, only patterns: a soft synth
-pluck's ostinato in eighths, a clean piano holding each chord, a low still saw pad, a round sine bass; a half-time
-beat in the middle third only (a soft kick, a clap on the three, a shaker). Hi-fi and dry: a small bright room, wide
-stereo, a clean digital master. No tape, no lofi, no hall, no minor key, no strings, no flute, no choir, no bells or
-mallets (a marimba or a glockenspiel would be the stock music's, but they are the town's music box again), nothing
-sampled from the console. Original music. The form: calm (8 bars: pluck, piano, pad, bass), the beat (8), the break
-(8: the pluck's accents over the chords), back to calm.
+Then the stock music of a corporate video at 120 BPM: not Age of Judgment's, but too energetic (Paweł). Slowed to 80
+with the beat in a third of it, its pluck arpeggio over the four chords became a retro JRPG town (Paweł): a diatonic
+progression arpeggiated, with no beat, is what a town theme is.
+
+So now the corporate lounge, the music of the lobby and of the slide under the quarterly numbers: downtempo
+electronic. What says "not a game" is kept the whole way: a clean, straight electronic beat (the kick on one and three,
+finger snaps on two and four, a closed hat on every and; no swing, no dust, no human timing), a sub bass, chord stabs
+through a low-pass on the offbeats with a ping-pong echo, a pad ducking under the kick. And nothing a town theme is
+made of: no tune, no arpeggio, no piano, no bells or mallets, no cadence: a two-chord vamp in F Lydian (Fmaj9, Em9,
+two bars each, over and over). 84 BPM; hi-fi, dry and bright; nothing sampled from the console. Original music. The
+form: the vamp (8 bars), a shaker and busier stabs (8), the stabs thinned and darker (8).
 
 An exact loop like the RPG's music: rendered twice, the second pass kept, so the room over the loop's end rings into
 its start. The file carries LOOP_PAD of wrap-around on both sides; LOOP_SEC in src/data/sounds.ts holds LENGTH.
@@ -34,9 +35,9 @@ from scipy.io import wavfile
 import dsp as D
 from dsp import SR
 
-BPM, BARS = 80, 24
+BPM, BARS = 84, 24
 SPB = 60.0 / BPM
-LENGTH = BARS * 4 * SPB   # = LOOP_SEC (72 s)
+LENGTH = BARS * 4 * SPB   # = LOOP_SEC (68.571 s)
 OUT_SR, OUT_BR = 32000, '64k'   # the PC's sound (the desk's rate), in stereo; a little more bitrate: it's hi-fi
 tt = D.tt   # the same sample count as D.white(d)
 
@@ -60,50 +61,35 @@ def adsr(n, a, d, s, r, hold):
     return e * np.where(t > hold, rel, 1)
 
 
-# ---------------------------------------------------------------- the instruments: clean, clinical
-def pluck(f, vel):
-    """A synth pluck, the tech explainer's: two saws a few cents apart, the filter snapping shut (each harmonic dies
-    faster than the one under it), a touch of its own echo left to the mix."""
-    d = 0.5
+# ---------------------------------------------------------------- the instruments: electronic, clean
+def stab(fs, dur, vel):
+    """A deep-house chord stab, slowed: two saws a voice a few cents apart through a low-pass that opens on the hit and
+    settles dark (each harmonic weighed by the moving cutoff), short."""
+    d = dur + 0.12
     t = tt(d)
+    fc = 700 + 2600 * np.exp(-t / 0.07)
     y = np.zeros_like(t)
-    for det in (1.0, 2 ** (8 / 1200)):
-        for k in range(1, 40):
-            fk = k * f * det
-            if fk > 13000:
-                break
-            y += (1.0 / k) * np.sin(2 * np.pi * fk * t) * np.exp(-t / (0.22 / (1 + 0.55 * (k - 1))))
-    return y * np.minimum(1, t / 0.0015) * np.exp(-t / 0.35) * vel * 0.5
+    for f in fs:
+        for det in (1.0, 2 ** (9 / 1200)):
+            for k in range(1, 30):
+                fk = k * f * det
+                if fk > 9000:
+                    break
+                y += (1.0 / k) * np.sin(2 * np.pi * fk * t + 0.9 * k) * np.exp(-fk / fc)
+    return y / (2 * len(fs)) * adsr(len(t), 0.003, 0.25, 0.55, 0.08, dur) * vel
 
 
-def piano(f, dur, vel):
-    """A clean digital piano: a stiff string's partials (a little inharmonic), the high ones dying first, the hammer;
-    damped at the key's release."""
-    d = dur + 0.18
+def sub(f, dur, vel):
+    """A sub bass: a sine with some of its second harmonic (so a laptop's speakers hear it), round attack, cut clean."""
+    d = dur + 0.04
     t = tt(d)
-    y = np.zeros_like(t)
-    B = 0.00035
-    for k in range(1, 14):
-        fk = k * f * np.sqrt(1 + B * k * k)
-        if fk > 12000:
-            break
-        y += (1.0 / k ** 1.1) * np.sin(2 * np.pi * fk * t + 0.3 * k) * np.exp(-t / (1.8 * (261.6 / f) ** 0.3 / (1 + 0.45 * (k - 1))))
-    y += D.bp(D.white(d), 900, 5000) * np.exp(-t / 0.003) * 0.15
-    damp = np.clip(1 - (t - dur) / 0.12, 0, 1)
-    return y * damp * np.minimum(1, t / 0.001) * vel * 0.35
+    y = np.sin(2 * np.pi * f * t) + 0.3 * np.sin(4 * np.pi * f * t)
+    return y * adsr(len(t), 0.008, 0.5, 0.85, 0.035, dur) * vel
 
 
-def sinebass(f, dur, vel):
-    """A round sine bass with a touch of its second harmonic, cut clean."""
-    d = dur + 0.03
-    t = tt(d)
-    y = np.sin(2 * np.pi * f * t) + 0.18 * np.sin(4 * np.pi * f * t)
-    return y * adsr(len(t), 0.004, 0.4, 0.8, 0.025, dur) * vel
-
-
-def pad(fs, dur, vel, pump=False):
-    """An airy pad: three detuned saws a voice, low-passed, slow in and out; pumping, it ducks under every beat (the
-    kick's sidechain)."""
+def pad(fs, dur, vel, duck_period=None):
+    """An airy pad: three detuned saws a voice, low-passed, slow in and out; ducking under the kick (its sidechain,
+    the kick every duck_period seconds from the note's start)."""
     d = dur + 0.4
     t = tt(d)
     y = np.zeros_like(t)
@@ -111,24 +97,28 @@ def pad(fs, dur, vel, pump=False):
         for dt in (-0.06, 0.0, 0.07):
             ph = (f * (1 + dt / 100) * t) % 1.0
             y += 2 * ph - 1
-    y = D.lp(y / (3 * len(fs)), 1400)
-    duck = 1 - 0.7 * np.exp(-(t % SPB) / 0.09) if pump else 1.0
-    return y * adsr(len(t), 0.5, 1.0, 1.0, 0.4, dur) * duck * vel
+    y = D.lp(y / (3 * len(fs)), 1200)
+    duck = 1 - 0.5 * np.exp(-(t % duck_period) / 0.16) if duck_period else 1.0
+    return y * adsr(len(t), 0.6, 1.0, 1.0, 0.5, dur) * duck * vel
 
 
-# ---------------------------------------------------------------- the drums: small, tight, quantized
+# ---------------------------------------------------------------- the drums: clean, straight, soft
 def _kick():
-    t = tt(0.3)
-    f = 48 + 70 * np.exp(-t / 0.018)
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.11) * np.minimum(1, t / 0.0015)
+    t = tt(0.35)
+    f = 46 + 55 * np.exp(-t / 0.02)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.16) * np.minimum(1, t / 0.002)
 
 
-def _clap():
-    t = tt(0.25)
-    burst = np.zeros_like(t)
-    for k, at in enumerate((0.0, 0.011, 0.022)):
-        burst += np.where(t >= at, np.exp(-(t - at) / (0.006 if k < 2 else 0.07)), 0) * (0.8 if k < 2 else 1.0)
-    return D.bp(D.white(0.25), 900, 4500) * burst
+def _snap():
+    """A finger snap: two quick bursts, bright, short."""
+    t = tt(0.12)
+    burst = np.where(t >= 0, np.exp(-t / 0.004), 0) * 0.7 + np.where(t >= 0.008, np.exp(-np.maximum(0, t - 0.008) / 0.028), 0)
+    return D.bp(D.white(0.12), 1600, 7000) * burst
+
+
+def _hat():
+    t = tt(0.06)
+    return D.hp(D.white(0.06), 7500) * np.exp(-t / 0.014) * np.minimum(1, t / 0.0005)
 
 
 def _shaker(acc):
@@ -136,16 +126,14 @@ def _shaker(acc):
     return D.hp(D.white(0.07), 6000) * np.minimum(1, t / 0.006) * np.exp(-t / 0.022) * acc
 
 
-# ---------------------------------------------------------------- the song: four chords, over and over
-CH = {   # (voicing, bass)
-    'C': (['C4', 'E4', 'G4', 'D5'], 'C2'), 'G': (['B3', 'D4', 'G4', 'D5'], 'G1'),
-    'Am': (['A3', 'C4', 'E4', 'G4'], 'A1'), 'F': (['A3', 'C4', 'E4', 'F4'], 'F1')}
-PROG = ['C', 'G', 'Am', 'F']
-ARP = {   # the pluck's sixteenths (an octave up from the voicing, by the voicing's index; -1 a rest)
-    'C': [0, 2, 1, 3, 2, 1, 0, 2, 3, 1, 2, 0, 3, 2, 1, 2], 'G': [0, 2, 1, 3, 2, 1, 0, 2, 3, 1, 2, 0, 3, 2, 1, 2],
-    'Am': [0, 2, 1, 3, 2, 1, 0, 2, 3, 1, 2, 0, 3, 2, 1, 2], 'F': [0, 2, 1, 3, 2, 1, 0, 2, 3, 1, 2, 0, 3, 2, 1, 2]}
-ACC = [1.0, 0.6, 0.75, 0.85, 0.6, 0.8, 0.7, 0.6]   # the pluck's eighths
-CALM, BEAT, BREAK = range(0, 8), range(8, 16), range(16, 24)
+# ---------------------------------------------------------------- the song: a two-chord vamp, over and over
+CH = {   # (voicing, sub)
+    'Fmaj9': (['F3', 'A3', 'C4', 'E4', 'G4'], 'F1'), 'Em9': (['E3', 'G3', 'B3', 'D4', 'F#4'], 'E1')}
+PROG = ['Fmaj9', 'Fmaj9', 'Em9', 'Em9']   # F Lydian: two bars each, no cadence, no tune
+STABS = [(0.75, 0.42, 0.7), (2.5, 0.42, 0.9), (3.25, 0.3, 0.55)]   # the stabs: (beat, length in beats, velocity)
+STABS_B = [(0.75, 0.42, 0.7), (1.5, 0.3, 0.5), (2.5, 0.42, 0.9), (3.5, 0.3, 0.6)]
+SUBS = [(0, 1.4, 0.9), (1.75, 0.55, 0.6), (2.5, 1.3, 0.8)]   # the sub's rhythm
+A_, B_, C_ = range(0, 8), range(8, 16), range(16, 24)
 
 
 class Tl:
@@ -170,37 +158,33 @@ class Tl:
 
 def compose(tl):
     D.seed(64100)
-    K, CL = _kick(), _clap()
+    K, SN, HT = _kick(), _snap(), _hat()
     for bar in range(BARS):
         ch = PROG[bar % 4]
         vo, root = CH[ch]
         fs, r = [nf(x) for x in vo], nf(root)
-        brk, beat = bar in BREAK, bar in BEAT
-        # the pluck's ostinato in eighths, soft; in the break only its accents
-        for e in range(8):
-            k = ARP[ch][2 * e]
-            if brk and ACC[e] < 0.8:
+        # the beat, the whole way: the kick on one and three, snaps on two and four, a hat on every and, a soft shaker
+        for b in (0, 2):
+            tl.put('drums', K, tl.at(bar, b), 0.85)
+        for b in (1, 3):
+            tl.put('drums', SN, tl.at(bar, b), 1.2, 0.15)
+        for e in range(4):
+            tl.put('hats', HT, tl.at(bar, e + 0.5), 0.4 if bar not in C_ else 0.3, -0.25)
+        if bar in B_:
+            for s in range(16):
+                tl.put('shk', _shaker(0.5 if s % 2 else 0.25), tl.at(bar, s / 4), 1.0, 0.45)
+        # the sub
+        for b, dur, v in SUBS:
+            tl.put('bass', sub(r * 2, dur * SPB, v), tl.at(bar, b))
+        # the chord stabs on the offbeats (busier in B, sparse and darker in C)
+        pat = STABS_B if bar in B_ else STABS
+        for b, dur, v in pat:
+            if bar in C_ and v < 0.7:
                 continue
-            tl.put('plk', pluck(fs[k] * 2, ACC[e] * 0.6), tl.at(bar, e / 2), 1.0, -0.3 if e % 2 else 0.3)
-        # the piano: the chord held on the one, its top again on the three
-        for f in fs:
-            tl.put('pno', piano(f, 2 * SPB * 0.95, 0.5), tl.at(bar, 0), 1.0, -0.1)
-        tl.put('pno', piano(fs[-1], 2 * SPB * 0.9, 0.32), tl.at(bar, 2), 1.0, -0.1)
-        # the pad, always, low and still
-        tl.put('pad', pad([f * 0.5 for f in fs] + [fs[-1]], 4 * SPB, 0.45), tl.at(bar, 0), 1.0, 0.0)
-        # the bass: the root held a bar (half notes with the beat)
-        if beat:
-            for b in (0, 2):
-                tl.put('bass', sinebass(r * 2, 1.9 * SPB, 0.8 if b == 0 else 0.6), tl.at(bar, b))
-        else:
-            tl.put('bass', sinebass(r * 2, 3.9 * SPB, 0.7), tl.at(bar, 0))
-        # the beat, half-time: the kick on the one and the and of two, a soft clap on the three, a shaker in eighths
-        if beat:
-            tl.put('drums', K, tl.at(bar, 0), 0.8)
-            tl.put('drums', K, tl.at(bar, 1.5), 0.55)
-            tl.put('drums', CL, tl.at(bar, 2), 0.4, 0.05)
-            for e in range(8):
-                tl.put('shk', _shaker(0.5 if e % 2 else 0.28), tl.at(bar, e / 2), 1.0, 0.5)
+            tl.put('stab', stab(fs[1:] if bar in C_ else fs, dur * SPB, v), tl.at(bar, b), 1.0, 0.0)
+        # the pad: the chord held two bars, ducking under the kick
+        if bar % 2 == 0:
+            tl.put('pad', pad([f * 0.5 for f in fs[:3]] + fs[3:], 8 * SPB, 0.5, duck_period=2 * SPB), tl.at(bar, 0), 1.0, 0.0)
 
 
 # ---------------------------------------------------------------- effects and the master
@@ -303,19 +287,19 @@ def glue(x, thr_db=-16, ratio=2.0, att=0.01, rel=0.2):
     return x * (10 ** (out / 20))[:, None]
 
 
-# the balance: no tune, so the pluck sits on top; the drums tight and present (it's the beat that says "corporate")
-BUS_GAIN = {'plk': 0.5, 'pno': 0.45, 'pad': 0.22, 'bass': 0.3, 'drums': 0.36, 'shk': 0.12}
+# the balance: no tune, so the stabs sit on top; the drums tight and present (it's the beat that says "corporate")
+BUS_GAIN = {'stab': 0.55, 'pad': 1.0, 'bass': 0.17, 'drums': 0.4, 'hats': 0.4, 'shk': 0.25}
 
 
 def mixdown(tl):
-    """A small bright room on the melodic parts, the drums and the bass dry."""
+    """A small bright room and a dotted-eighth ping-pong on the stabs, a chorus on the pad, the beat and the sub dry."""
     b = tl.bus
     parts = {}
-    parts['plk'] = plate(echo(b['plk'], 0.75 * SPB, 0.18, 0.1, 6000), 0.6, 0.08)
-    parts['pno'] = plate(b['pno'], 0.7, 0.1)
-    parts['pad'] = chorus(b['pad'], 0.3, 0.003, 0.012)
+    parts['stab'] = plate(echo(b['stab'], 0.75 * SPB, 0.3, 0.2, 4000), 0.8, 0.1)
+    parts['pad'] = chorus(b['pad'], 0.25, 0.003, 0.012)
     parts['bass'] = b['bass']
-    parts['drums'] = b['drums']
+    parts['drums'] = plate(b['drums'], 0.5, 0.05)
+    parts['hats'] = b['hats']
     parts['shk'] = b['shk']
     return {k: v * BUS_GAIN[k] for k, v in parts.items()}
 

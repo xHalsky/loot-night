@@ -265,12 +265,12 @@ listening, so her sounds are the most important ones in the game.
   0.25 s), its music and its effects alike; the game plays on behind Excel and its music runs on silently, so you come
   back to it mid-phrase. Once Excel is all the way in front its own music comes up (`DESK_MUSIC_FADE_IN_SEC`) and goes
   as you switch back (`DESK_MUSIC_FADE_OUT_SEC`); each time it picks up where it was left. It is the PC's own sound,
-  on the game's output but not the RPG's (no console top, no glue), and plays quietly: `MIX` 0.13, about 9 dB under
+  on the game's output but not the RPG's (no console top, no glue), and plays quietly: `MIX` 0.14, about 9 dB under
   the RPG's music (LUFS, as played), so her sounds stay on top while you hide.
 
   | Track | What |
   |---|---|
-  | The corporate job (`mus_excel`, 72 s, 32,000 Hz stereo, 64 kbit/s) | A clinical corporate job, everything Age of Judgment's music is not (#216): the stock music of a corporate video (the onboarding module, the town hall, the "our values" slide), downtempo. 80 BPM on a grid (no swing, no human timing); C major on the four chords every corporate track uses (Cadd9, G, Am7, Fmaj7, a bar each, over and over); no tune to follow, only patterns: a soft synth pluck's ostinato in eighths (two saws a few cents apart, the filter snapping shut, alternating left and right), a clean piano holding each chord (its top again on the three), a low still saw pad, a round sine bass. The form: calm (8 bars: pluck, piano, pad, bass held), the beat (8: half-time, a soft kick on the one and the and of two, a clap on the three, a shaker in eighths, the bass in halves), the break (8: the pluck's accents over the chords), back to calm. Hi-fi and dry: a small bright room, wide stereo, a clean digital master. An exact loop like the RPG's music |
+  | The corporate job (`mus_excel`, 68.6 s, 32,000 Hz stereo, 64 kbit/s) | A clinical corporate job, everything Age of Judgment's music is not (#216): the corporate lounge, the music of the lobby and of the slide under the quarterly numbers; downtempo electronic. 84 BPM on a grid (no swing, no human timing). A clean, straight beat the whole way (a soft kick on one and three, finger snaps on two and four, a closed hat on every and; a shaker in the middle third), a sub bass with a syncopated push, chord stabs through a low-pass on the offbeats with a dotted-eighth ping-pong echo, a pad ducking under the kick. No tune, no arpeggio, no piano, no bells or mallets, no cadence: a two-chord vamp in F Lydian (Fmaj9, Em9, two bars each, over and over). The form: the vamp (8 bars), a shaker and busier stabs (8), the stabs thinned and darker (8). Hi-fi, dry and bright. An exact loop like the RPG's music |
 
   `test/excelaudio.py` checks the switch both ways, the track's level, the blink (#165) and the speaker (#167).
 - **The music on or off: the speaker in the PC's tray** (#167; `ui/prefs.ts`). Click it and the music goes, Age of
@@ -578,20 +578,23 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
     mid-phrase.
   - Restarting Excel's track at every switch: the intro over and over; it picks up where it was left.
   - Excel's track through the RPG's console chain: it is the PC's sound, not the game's.
-- **Excel's music is a clinical corporate job, downtempo, not hold music** (0.141.0 and 0.141.1, #216; Paweł,
+- **Excel's music is the corporate lounge: downtempo electronic, not hold music** (0.141.0 to 0.141.2, #216; Paweł,
   2026-11-30: the business theme "sounds too much like our AOJ music, needs to change to sound like a corporate job,
-  noticeably different than AOJ music, so player feels the change to clinical corporate job from the videogame"; then,
-  on 0.141.0 at 120 BPM: "slow the excel music way down, it has to be down tempo, it's too energetic"). The hold music
-  shared the Crypt's bones: its tempo (96 BPM), a lead tune over a beat, a hall's echo; heard quietly behind Excel, the
-  bones are what carry. So the opposite on each: on a grid, no tune (patterns only), four chords on repeat, synth
-  plucks and a saw pad (electronic, where Age of Judgment's are sampled and acoustic), a clean piano (Age of Judgment
-  has none), hi-fi, dry and bright (it is lofi, dark and in a hall); and downtempo: 80 BPM (between the town's 72 and
-  the Crypt's 96, with none of their instruments), the pluck in eighths, the chords held, a half-time beat in only a
-  third of the loop. My calls, for Paweł's review: the corporate-video reference (the clinical feel over the period);
-  the four-chord loop; 80 BPM; the beat only in the middle third; 72 s; the level (as loud as played, `MIX` 0.13).
-  Rejected: 0.141.0's 120 BPM with four on the floor, claps on two and four, a sixteenth ostinato, a pumping pad and a
-  riser (too energetic); a marimba ostinato and a glockenspiel's ding (the stock music's own, but mallets and bells
-  are the town's music box again, #204's lesson); a lead tune (that was the shared bone); swing or human timing.
+  noticeably different than AOJ music, so player feels the change to clinical corporate job from the videogame"; on
+  0.141.0 at 120 BPM: "slow the excel music way down, it has to be down tempo, it's too energetic"; on 0.141.1 at 80
+  BPM: "now it sounds like retro jRPG town music"). Three lessons. The hold music shared the Crypt's bones (its
+  tempo, a lead tune over a beat, a hall's echo); heard quietly behind Excel, the bones are what carry. 0.141.0's
+  four on the floor was the first that read as not a game, but was too energetic. 0.141.1 slowed it and took the beat
+  out of two thirds of it, and a diatonic progression arpeggiated with no beat is what a JRPG town theme is. So: the
+  clean, straight electronic beat stays the whole way (it is what says "produced track", not "game"), and nothing a
+  town theme is made of goes in: no tune, no arpeggio, no piano, no bells or mallets, no cadence; a two-chord vamp
+  (F Lydian: Fmaj9, Em9), chord stabs through a filter, a sub, a ducking pad, at 84 BPM. My calls, for Paweł's review:
+  the lounge as the corporate reference (the lobby, the slide under the numbers); the vamp; snaps, not claps (softer);
+  84 BPM (between the town's 72 and the Crypt's 96, with none of their instruments); the level (as played, `MIX`
+  0.14). Rejected: 0.141.0's 120 BPM with four on the floor, a sixteenth pluck, a pumping pad and a riser (too
+  energetic); 0.141.1's pluck arpeggio over I-V-vi-IV with the beat in a third of it (a JRPG town); a marimba or a
+  glockenspiel (mallets and bells are the town's music box, #204's lesson); a lead tune (the shared bone); swing,
+  dust or human timing (Age of Judgment's lofi beat).
 - **Excel's music is 90s office hold music, not mall wave** (0.134.0, #204; Paweł on the mall wave: it sounds too much
   like Age of Judgment's music, an RPG town, not a corporate job). The mall wave had the town's ingredients: a string
   pad, a vibraphone carrying the tune (a bell, the music box's cousin), a breathy flute, a big hall, a slow tempo. The
