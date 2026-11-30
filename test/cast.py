@@ -53,8 +53,8 @@ async def main():
         k = await pg.evaluate("()=>window.__lootnight.S.g.bag.findIndex(e=>e.id==='E1')")
         await pg.evaluate("k=>{const n=window.__lootnight.S.g.night; n.selected=window.__lootnight.S.g.bag[k].id}", k); await pg.wait_for_timeout(500)
         await pg.screenshot(path='test/shots/cast_equip.png', clip={'x': sp[0] - 10, 'y': sp[1], 'width': 300, 'height': 470})
-        eq = await pg.evaluate("()=>Array.from(document.querySelectorAll('.pop-eq-btn')).map(b=>b.querySelector('b').textContent+'/'+(b.querySelector('i')?.textContent||'')).join(',')")
-        check(eq in ('Dutch/Knight,Hixx/Rogue,Hudzor/Mage,Arkbishop/Priest'), f'equip buttons: name over class ({eq or "window not open"})')
+        eq = await pg.evaluate("()=>{const p=window.__lootnight.itemUi.pop(); return p ? p.buttons.filter(b=>b.kind==='equip').map(b=>b.label+'/'+b.cls).join(',') : ''}")   # the renderer's window (#206): the name, his class colour down the plate
+        check(eq == 'Dutch/knight,Hixx/rogue,Hudzor/mage,Arkbishop/healer', f'equip plates: one per hero, his class colour ({eq or "window not open"})')
         # the feed: a few real lines (down, revived, level up)
         await pg.evaluate("()=>{const n=window.__lootnight.S.g.night; n.selected=null}")
         await pg.evaluate("()=>{const g=window.__lootnight.S.g; const h=g.heroes.find(h=>h.id==='healer'); h.hp=1; const n=g.night; n.enemies.forEach(e=>{e.atk=999})}")

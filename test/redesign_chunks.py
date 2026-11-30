@@ -91,10 +91,10 @@ async def main():
         if not sel_id: fails.append('no item in the bag for the details window')
         else:
             await ev(pg, "n.selected=arg", sel_id); await pg.wait_for_timeout(400)
-            await shot(pg, '3_rpg_windows', 'item_details', sel='.sp-pop')
+            await shot(pg, '3_rpg_windows', 'item_details', sel='#spArea')
             await shot(pg, '3_rpg_windows', 'item_details_on_the_monitor', clip=MONITOR)
             await ev(pg, "n.selected=null; n.dropPopup={entry:g.bag.find(x=>x.id===arg), t:8}", sel_id); await pg.wait_for_timeout(400)
-            await shot(pg, '3_rpg_windows', 'bag_full_new_drop', sel='.sp-pop')
+            await shot(pg, '3_rpg_windows', 'bag_full_new_drop', sel='#spArea')
             await ev(pg, "n.dropPopup=null")
 
         # ---- 4 night overlays ----

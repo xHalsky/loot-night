@@ -53,21 +53,31 @@ function ghostPortrait(id, x, y) {
   for (let j = 0; j < 20; j++) for (let i = 0; i < 18; i++) if ((i + j) & 1) putI(x + 2 + i, y + 2 + j, L[j * 18 + i]);
 }
 function wrapTiny_shadowed(str, maxW) { const out = []; let cur = ''; for (const w of str.split(' ')) { const n = cur ? cur + ' ' + w : w; if (measure(n, 'tiny') > maxW && cur) { out.push(cur); cur = w; } else cur = n; } if (cur) out.push(cur); return out; }
-// a tooltip card: the path cards' bronze and leather; lines [kind, text]: 'h' head, '+' you get, '-' it costs, 'n' note
-function tipCard(x, y, w, lines) {
-  let h = 8; for (const [k, s] of lines) h += k === 'h' ? 10 : k === 'c' ? 9 : wrapTiny(s, w - (k === 'n' || k === 'b' ? 12 : 17)).length * 7 + 1;
+// a tooltip card: the path cards' bronze and leather; lines [kind, text]: 'h' head, '+' you get, '-' it costs, 'n' note,
+// 'b' a plain line, 'c' a hero's class. A colour after a colon (#206): 'h:epic' (a rarity's text colour), 'b:g6',
+// 'n:crimson'; 'k:crimson' a kicker in capitals. Heads wrap like the rest.
+const tipCol = (k, d) => { const c = k.indexOf(':') > 0 ? k.slice(k.indexOf(':') + 1) : ''; return c ? P[RARITY_TEXT[c] || c] ?? d : d; };
+const tipKind = (k) => (k.indexOf(':') > 0 ? k.slice(0, k.indexOf(':')) : k);
+function tipLineH(k, s, w) {
+  const b = tipKind(k);
+  return b === 'h' ? wrapTiny(s, w - 12).length * 7 + 3 : b === 'c' ? 9 : b === 'k' ? 9 : wrapTiny(s, w - (b === 'n' || b === 'b' ? 12 : 17)).length * 7 + 1;
+}
+function tipCard(x, y, w, lines, o = {}) {
+  let h = 8; for (const [k, s] of lines) h += tipLineH(k, s, w);
   shadowU(x, y, w, h, { k: 0.7, r: 4, dx: 2, dy: 3 });
   leatherU(x + 3, y + 3, w - 6, h - 6, { v: 0.13, vig: 0.25 });
-  mouldU(x, y, w, h, { k: 0.9, bosses: false });
+  mouldU(x, y, w, h, { k: 0.9, bosses: false, mat: o.mat });
   let yy = y + 5;
   for (const [k, s, extra] of lines) {
-    if (k === 'h') { const nw = text(s, x + 6, yy, 'tiny', P.moon, { shadow: P.void }); if (extra) extra(x + 6 + nw + 4, yy); yy += 10; continue; }
+    const b = tipKind(k);
+    if (b === 'h') { wrapTiny(s, w - 12).forEach((ln, i) => { const nw = text(ln, x + 6, yy, 'tiny', tipCol(k, P.moon), { shadow: P.void }); if (extra && i === 0) extra(x + 6 + nw + 4, yy); yy += 7; }); yy += 3; continue; }
     // c: a hero's class under his name, in the class colour (knight steel, rogue ember, mage violet, priest gold)
-    if (k === 'c') { text(s, x + 6, yy - 2, 'tiny', P[CLASS_COL[s.toLowerCase()] || 'u6'], { shadow: P.void }); yy += 9; continue; }
-    const tx = k === 'n' || k === 'b' ? x + 6 : x + 11, col = k === '+' ? P.g5 : P.crimson;   // b: a plain line in bone (V11)
-    if (k === '+') { putI(x + 7, yy + 1, col); putI(x + 6, yy + 2, col); putI(x + 7, yy + 2, col); putI(x + 8, yy + 2, col); putI(x + 7, yy + 3, col); }
-    if (k === '-') { putI(x + 6, yy + 2, col); putI(x + 7, yy + 2, col); putI(x + 8, yy + 2, col); }
-    for (const ln of wrapTiny(s, w - (k === 'n' || k === 'b' ? 12 : 17))) { text(ln, tx, yy, 'tiny', k === 'n' ? P.u4 : P.u6, { shadow: P.void }); yy += 7; }
+    if (b === 'c') { text(s, x + 6, yy - 2, 'tiny', P[CLASS_COL[s.toLowerCase()] || 'u6'], { shadow: P.void }); yy += 9; continue; }
+    if (b === 'k') { text(s.toUpperCase(), x + 6, yy, 'tiny', tipCol(k, P.u5), { shadow: P.void }); yy += 9; continue; }
+    const tx = b === 'n' || b === 'b' ? x + 6 : x + 11, col = b === '+' ? P.g5 : P.crimson;   // b: a plain line in bone (V11)
+    if (b === '+') { putI(x + 7, yy + 1, col); putI(x + 6, yy + 2, col); putI(x + 7, yy + 2, col); putI(x + 8, yy + 2, col); putI(x + 7, yy + 3, col); }
+    if (b === '-') { putI(x + 6, yy + 2, col); putI(x + 7, yy + 2, col); putI(x + 8, yy + 2, col); }
+    for (const ln of wrapTiny(s, w - (b === 'n' || b === 'b' ? 12 : 17))) { text(ln, tx, yy, 'tiny', tipCol(k, b === 'n' ? P.u4 : P.u6), { shadow: P.void }); yy += 7; }
     yy += 1;
   }
   return h;

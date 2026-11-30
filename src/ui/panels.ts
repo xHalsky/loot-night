@@ -1,11 +1,10 @@
 import { TRASH_TIP } from '../data/items';
 import { launchT } from '../systems/launch';
-import { dayName, rulesFor } from '../systems/week';
 // HTML renderers for the DOM parts of the screen. Every clickable element carries
 // data-act (+ data-arg); main.ts dispatches them on pointerdown.
 import { T } from '../config/tuning';
 import { soundCues, soundStatus } from './audio';
-import {  S, N, type BagEntry, type Item, type Hero, type HeroId } from '../core/state';
+import {  S, type BagEntry, type Item, type Hero, type HeroId } from '../core/state';
 import { PK } from 'virtual:pagekit';
 import { ABILITIES, HOTKEYS, HERO_COLORS, heroRole, HOME_POSITIONS, AURAS, HERO_NAME, HERO_CLASS, heroLabel, ULT_SLOT } from '../data/heroes';
 import { autocastBought, autocastOn } from '../systems/tree';
@@ -22,7 +21,7 @@ import {  PRE_BY_ID, type PreId } from '../data/preemptive';
 import { RARITY_COLOR, STAT_LABEL, MAP_INFO, FEATHER } from '../data/items';
 import { heroStats, itemPower, heroPower } from '../systems/stats';
 import {  abilityUnlocked } from '../systems/battle';
-import { entryName, entryColor, cap } from '../systems/loot';
+import { entryName, cap } from '../systems/loot';
 import { icon } from './icons';
 import { fmtClock } from '../core/fx';
 
@@ -148,11 +147,6 @@ export function tooltipHtml(): string {
   return `<div class="tooltip" style="left:${left}px;top:${top}px">${body}</div>`;
 }
 
-function affixLines(item: Item): string {
-  if (!item.identified) return `<div class="dim">Unidentified: stats hidden. Identify at the Appraiser in town.</div>`;
-  return item.affixes.map(a => `<div style="color:${a.amount >= 0 ? '#6fcf7f' : '#ff8a80'}">${a.amount >= 0 ? '+' : ''}${a.amount} ${STAT_LABEL[a.stat]}</div>`).join('');
-}
-
 /** "Rare Mage Weapon" for class gear (#113), "Rare Ring" for the rest. */
 const kindOf = (it: Item) => `${cap(it.rarity)} ${it.cls ? HERO_CLASS[it.cls] + ' ' : ''}${cap(it.slot)}`;
 /** Class gear the hero can't wear (#113): one red line instead of the power change. */
@@ -165,68 +159,9 @@ function powerCompare(h: Hero, item: Item): string {
 }
 
 
-/** The item window (#49): over the party and gear block of the side panel, so the bag below stays clickable and
- *  the battle stays in view. One Equip button per hero with the power change. */
-function detailHtml(e: BagEntry): string {
-  const town = N().location === 'town';
-  const close = '<button class="mg-close" data-act="closeSel" aria-label="Close">\u2715</button>';
-  let body = '';
-  if (e.kind === 'item') {
-    const it = e.item;
-    const eq = it.identified ? `<div class="pop-eq">${S.g.heroes.map((h, i) => {
-      if (!canWear(h, it)) return '';   // class gear (#113): only its class gets a button
-      const d = heroPower(h, { [it.slot]: it }) - heroPower(h);
-      return `<button class="pop-eq-btn" data-act="equip" data-arg="${i}"><b>${h.name}</b><i style="color:${clsHex(h.id)}">${HERO_CLASS[h.id]}</i><em class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? `\u25b2 +${d}` : d < 0 ? `\u25bc ${d}` : '='}</em></button>`;
-    }).join('')}</div>` : '<div class="dim">Unidentified: the Appraiser in town reveals it.</div>';
-    body = `<div class="d-name" style="color:${RARITY_COLOR[it.rarity]}">${esc(entryName(e))}</div>
-      <div class="pop-sub">${kindOf(it)}${it.identified && (it.legend || it.set) ? ` · ${heroLabel((it.legend ? LEGEND_BY_ID[it.legend] : SET_BY_ID[it.set!]).hero)}` : ''} · item level ${it.ilvl}${it.identified ? ` · \u25c6 ${itemPower(it)}` : ''}</div>
-      ${it.identified ? `<div class="pop-aff">${affixLines(it)}</div>${specialLine(it)}${ruleLines(it)}` : ''}${eq}
-      ${town ? '<div class="dim">Sell, identify, salvage or list it at the services above.</div>' : ''}`;
-  } else if (e.kind === 'map') {
-    body = `<div class="d-name" style="color:${MAP_INFO[e.map].color}">${entryName(e)}</div><div>${MAP_INFO[e.map].desc}</div><div class="dim">Pick it when a floor ends.</div>`;
-  } else {
-    body = `<div class="d-name" style="color:${FEATHER.color}">${FEATHER.name}</div><div>${FEATHER.desc}</div><div class="pop-eq">${btn('useSel', 'Use now', '', 'sm green')}</div>`;
-  }
-  return `<div class="sp-pop">${close}${body}<div class="d-foot">${btn('dropSel', 'Drop', '', 'sm red')}</div></div>`;
-}
+// The item window and Bag full (#49) are the renderer's since #206 (render/itemCard.ts, live.js livePop).
 
-/** A new drop with a full bag: click a bag item to swap it, or leave it (the drop waits DROP_WAIT_SEC). */
-function dropPopupHtml(): string {
-  const n = N();
-  const p = n.dropPopup!;
-  const e = p.entry;
-  return `<div class="sp-pop full">
-    <div class="pop-kick">Bag full: new drop</div>
-    <div class="d-name" style="color:${entryColor(e)}">${esc(entryName(e))}</div>
-    ${e.kind === 'item' && e.item.identified ? `<div class="pop-aff">${affixLines(e.item)}</div>` : ''}
-    <div>Click a bag item below to swap it for this one.</div>
-    <div class="timebar"><div style="width:${(p.t / T.DROP_WAIT_SEC) * 100}%"></div></div>
-    <div class="d-foot">${btn('skipDrop', `Leave it (${Math.ceil(p.t)} s)`, '', 'sm')}</div></div>`;
-}
-
-/** The side panel inside the game screen (#49): the party, the selected hero's gear and stats, the bag and the
- *  Treasury row; in town the city menu (build, services) and the bag. No HP here (the battle and the skill bar
- *  show it), no instruction text in the headers. Hidden with the rest of the game (Excel, monitor off, switching). */
-export function uiPopHtml(): string { return itemPopHtml(); }
-/** The item window or the bag-full popup, if one is open (drawn over the side panel's top block). */
-function itemPopHtml(): string {
-  const n = S.g.night;
-  if (!n) return '';
-  if (n.dropPopup) return dropPopupHtml();
-  if (!n.selected) return '';
-  const e = S.g.bag.find(x => x.id === n.selected);
-  return e ? detailHtml(e) : '';
-}
-
-
-
-// ---------------- Full-screen screens ----------------
-export function screenHtml(): string {
-  const g = S.g;
-  // the title (#198) is the renderer's, on its own canvas (main.ts drawTitleScreen); the stand-in's HTML is gone
-  // the night's results (#205) are the renderer's too (main.ts drawMorningScreen, render/page/nightend.js)
-  return '';
-}
+// The full-screen screens (the title #198, the night's results #205, the morning) are the renderer's.
 
 export function debugHtml(): string {
   const g = S.g;
@@ -247,12 +182,6 @@ export function debugHtml(): string {
     <div class="dim">Sounds (${soundStatus().loaded}/${soundStatus().files} loaded${soundStatus().failed ? `, ${soundStatus().failed} failed` : ''}; loops toggle)</div>
     <div class="row sfx-board">${soundCues().map(c => btn('dbgSfx', c, c, 'sm')).join('')}</div>
   </div>`;
-}
-
-export function toastsHtml(): string {
-  const n = S.g.night;
-  if (!n) return '';
-  return (n.reveal ? `<div class="reveal"><div class="kicker">APPRAISER</div><b>${esc(n.reveal.name)}</b></div>` : '');
 }
 
 /** Tonight (#42): a sticky note on his desk with the three stars, live. What a good night looks like, while you

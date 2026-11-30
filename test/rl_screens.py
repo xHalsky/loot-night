@@ -192,13 +192,10 @@ async def main():
             await dbg(pg, 'dbgMap'); await pg.wait_for_timeout(800); sel_id = await ev(pg, "return g.bag[0]?g.bag[0].id:null")
         if sel_id:
             await ev(pg, "n.selected=arg", sel_id); await pg.wait_for_timeout(400)
-            await shot(pg, 'windows', 'rpg_item_details', sel='.sp-pop')
+            await shot(pg, 'windows', 'rpg_item_details', sel='#spArea')
             await ev(pg, "n.selected=null; n.dropPopup={entry:g.bag.find(x=>x.id===arg), t:8}", sel_id); await pg.wait_for_timeout(400)
-            await shot(pg, 'windows', 'rpg_bag_full_new_drop', sel='.sp-pop')
+            await shot(pg, 'windows', 'rpg_bag_full_new_drop', sel='#spArea')
             await ev(pg, "n.dropPopup=null")
-        await ev(pg, "n.reveal={name:'Ironbark Greatsword', t:3}"); await pg.wait_for_timeout(300)
-        await shot(pg, 'windows_going', 'rpg_appraiser_reveal__to_the_town_side_panel', sel='.reveal')
-        await ev(pg, "n.reveal=null")
 
         # ---- the monitor's other app, and full-screen overlays ----
         await ev(pg, "n.monitor='excel'"); await pg.wait_for_timeout(500)

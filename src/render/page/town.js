@@ -779,6 +779,10 @@ function screenTown(ctx, t, o = {}) {
   if (o.preview) { const LMs = F.LM, ds = VIEW.strength; VIEW.strength = TOWN_DITHER; F.LM = null; composeInto(ctx, F, { lights, ambient: [0.85, 0.85, 0.9], tint: 0, vig: 0 }, 0); F.LM = LMs; VIEW.strength = ds; return; }
   if (!o.noLife) { townLife(F, t, lights, o); townRain(F, t, lights); }   // it always rains (#128): over the town, under its UI
   if (!o.noUI) townUI(F, t, lights, o);
+  if (o.runCard) {   // the run end card (#206): what the run banked or lost, for a moment over the city
+    const w = 150; let h = 8; for (const [k, s] of o.runCard.lines) h += tipLineH(k, s, w);
+    tipCard(Math.round(BA_W / 2 - w / 2), Math.round(GS_H / 2 - h / 2) - 8, w, o.runCard.lines.map(([k, s]) => [k, s, null]), { mat: o.runCard.banked ? M_MOSS : M_DANGER });
+  }
   const ds = VIEW.strength; VIEW.strength = TOWN_DITHER;
   composeInto(ctx, F, { lights, ambient: TOWN_AMB, tint: 0.26, vig: 0 }, 0);
   VIEW.strength = ds;

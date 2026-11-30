@@ -3,6 +3,25 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.136.0 (2026-11-30)
+
+The RPG's last DOM windows, in the renderer (#206; the UI audit after Paweł: update every window the latest redesign
+never touched).
+
+- **Item tooltips** in the bag and gear are the RPG's card (grid doc 5c): the name in its rarity's colour, kind, item
+  level and power, the stats in moss or crimson, the special affix, a legend's rule, a set and its bonuses, and the power
+  change for the selected hero as a bullet (or why he can't wear it). `render/itemCard.ts`; the card's kinds take a
+  colour (`h:epic`, `b:g6`, `k:crimson`) and heads wrap.
+- **The item window** (a click on an item) is a card over the panel's top block: the item's cell, its name and power,
+  its stats two to a row, then plates two to a row: Equip for each hero who can wear it (his class colour down the
+  plate, the power change with an arrow), Use now, Drop; a close box. **Bag full** is the same card with a crimson
+  moulding, the swap line, a timer groove and Leave it.
+- **The run end card** over the town is the RPG's card in the middle of Ravenhold: Run banked (moss) or Party wipe
+  (crimson), the deepest floor, what was banked or lost, the Souls, the blessings.
+- The Appraiser's DOM toast is gone (the panel's reveal, 6b, shows it). `ui/town.ts` and the DOM item windows went.
+- **Tests:** `classgear.py`, `cast.py` and `tips.py` read the renderer's card and window (`__lootnight.itemUi`);
+  `classgear.py`'s "shakes in hand" check fails as it did before this build. Seeded sims identical.
+
 ## 0.135.0 (2026-11-30)
 
 The night's end, redesigned as one pair in her PC-98 look (#205; Paweł: the night summary was never redesigned;

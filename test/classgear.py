@@ -46,7 +46,7 @@ async def main():
         await pg.mouse.move(*centre(k_st)); await pg.wait_for_timeout(250)
         r_st = await pg.evaluate(RING, list(cell(k_st)))
         await pg.screenshot(path='test/shots/classgear_hover.png', clip={'x': sp[0], 'y': sp[1] + 110 * sp[2], 'width': 140 * sp[2], 'height': 60 * sp[2]})
-        tip = await pg.evaluate("()=>document.getElementById('tooltipLayer').innerText")
+        tip = await pg.evaluate("()=>{const t=window.__lootnight.itemUi.tip(); return t ? t.lines.map(l=>l[1]).join(' ') : ''}")   # the RPG's card (#206)
         await pg.mouse.move(*centre(k_sw)); await pg.wait_for_timeout(250)
         r_sw = await pg.evaluate(RING, list(cell(k_sw)))
         check(r_st >= 80 and r_sw == 0, f'hover: the staff has a crimson ring ({r_st} px), the knight\'s sword none ({r_sw})')
@@ -77,7 +77,7 @@ async def main():
         async def held(k, slot, name):
             await pg.mouse.move(*centre(k)); await pg.mouse.down(); await pg.wait_for_timeout(60)
             early = await pg.evaluate(SLOTRING, list(slot)); await pg.wait_for_timeout(200)
-            r = await pg.evaluate(SLOTRING, list(slot)); r['window'] = await pg.evaluate("()=>!!document.querySelector('.sp-pop')"); r['glow'] = await mage_glow()
+            r = await pg.evaluate(SLOTRING, list(slot)); r['window'] = await pg.evaluate("()=>!!window.__lootnight.itemUi.pop()"); r['glow'] = await mage_glow()
             await pg.screenshot(path=f'test/shots/classgear_held_{name}.png', clip={'x': sp[0], 'y': sp[1] + 54 * sp[2], 'width': 140 * sp[2], 'height': 120 * sp[2]})
             await pg.mouse.up(); await pg.wait_for_timeout(150); after = await pg.evaluate(SLOTRING, list(slot))
             return early, r, after

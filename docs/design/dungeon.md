@@ -429,7 +429,9 @@ forced end loses: Sleep (and "Coming, babe" when it lands, and Monday's 01:00 be
 the night like Sleep) banks the run, what lies on the floor included; dawn, unplugged and any other forced end lose it
 like a wipe, Souls kept, floor loot gone. The feed warns once of each while a run is going: `RUN_WARN_DAWN_MIN` (15) game
 minutes before dawn, and when her Mood reaches red. The results say what the run banked or lost. A run end card
-shows for `RUN_CARD_SEC` over the city: the deepest floor, what was banked or lost, the Souls.
+shows for `RUN_CARD_SEC` over the city (#206, the RPG's card in the middle of Ravenhold): "Run banked" in moss with a
+moss moulding or "Party wipe" in crimson with a crimson one, the deepest floor, what was banked or lost as a bullet,
+the Souls (kept), the run's blessings.
 `npx tsx test/runend.ts` checks the three endings and the warnings.
 
 **Downed and wipe.** At 0 HP a hero is downed and stops attacking. Downed heroes return at 30% when the floor ends,

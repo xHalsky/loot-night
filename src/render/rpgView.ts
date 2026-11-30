@@ -28,6 +28,7 @@ import { floorName } from '../data/floorNames';
 import { unbanked } from '../systems/run';
 import { isLocked, entryName, lootHolding } from '../systems/loot';
 import { BLESSINGS, type BlessingId } from '../data/blessings';
+import { popView, runCardView } from './itemCard';
 
 /** The live battle area replaces the old one whenever the party is in the dungeon (the floor map too), and in town
  *  while the Skill Tree tab is open (the tree covers the town, #53). */
@@ -72,8 +73,13 @@ export function panelView(hov: string | null) {
   const n = N(), town = n.location === 'town', tab = town ? (n.townTab ?? 'town') : 'party';
   if (tab === 'tree') return { ...treePanelView(hov), tabs: true };
   if (tab === 'town' && n.svc) return { ...servicePanelView(n.svc), tabs: true };
-  if (tab === 'town') return { ...townPanelView(), tabs: true };
-  return { ...partyPanelView(), tabs: town, tab };
+  if (tab === 'town') return { ...townPanelView(), tabs: true, pop: popPanel() };
+  return { ...partyPanelView(), tabs: town, tab, pop: popPanel() };
+}
+/** The item window or Bag full over the panel's top block (#206), its item's cell as the bag draws it. */
+function popPanel() {
+  const p = popView();
+  return p ? { ...p, cell: p.cell ? { ...cellOf(p.cell), sel: false, up: false, isNew: false } : null } : null;
 }
 // an item in a panel cell (hud.js itemCell): icon, rarity, power, lock, NEW, the unbanked dashes, the upgrade arrow
 const SLOT_ICON: Record<string, string> = { weapon: 'sword', helm: 'helm', armor: 'armor', boots: 'boots', ring: 'ring', trinket: 'amulet' };
@@ -352,7 +358,7 @@ export function heroX(i: number): number {
 function townView(hov: string | null) {
   const g = S.g, n = N(), build: Record<string, { fx: string[]; cost: number[][] }> = {}, levels: Record<string, number> = {};
   for (const c of CITY) { build[c.id] = { fx: ['', ...c.effect], cost: c.gold.map((gg, k) => [gg, c.mats[k]]) }; levels[c.id] = g.furniture[c.id] ?? 0; }
-  return { build, levels, gold: g.gold, souls: g.mats, hover: hov ?? n.svc ?? n.plotHot ?? null, noTip: !hov };
+  return { build, levels, gold: g.gold, souls: g.mats, hover: hov ?? n.svc ?? n.plotHot ?? null, noTip: !hov, runCard: runCardView() };
 }
 
 export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag: null, hover: -1 }, treeHov: string | null = null, townHov: string | null = null) {

@@ -779,6 +779,7 @@ function livePanelAll(ctx, st, t) {
   else if (st.tab === 'town') liveTownPanel(st, t);
   else livePartyPanel(st, t);
   if (st.tabs) { tabStrip(st.tab); let x = 4; for (const [id, , w] of TABS) { panelHit(x, 0, w, 11, 'townTab', id, ''); x += w; } }
+  if (st.pop && !st.svc && st.tab !== 'tree') livePop(st.pop, st.tabs ? 12 : 1, st.tab === 'town' ? 121 : 113, t);
   if (st.tip) liveTip(st.tip);
   composeInto(ctx, S, { lights: [], ambient: [0.1, 0.1, 0.2], tint: 0, vig: 0 }, 0);
   return LIVE_PANEL_HITS;
@@ -790,7 +791,7 @@ function livePanelAll(ctx, st, t) {
 function liveTown(ctx, st, t) {
   LIVE_HITS = [];
   for (const [id, b] of Object.entries(st.build)) BUILD[id] = { ...BUILD[id], fx: (l) => b.fx[l] ?? '', cost: b.cost };
-  screenTown(ctx, t, { live: { levels: st.levels, gold: st.gold, souls: st.souls }, hover: st.hover, noTip: st.noTip });
+  screenTown(ctx, t, { live: { levels: st.levels, gold: st.gold, souls: st.souls }, hover: st.hover, noTip: st.noTip, runCard: st.runCard });
   for (const sp of SPOTS) { const [x, y, w, h] = sp.box; liveHit(x, y, w, h, 'townSpot', sp.id, ''); }
   return LIVE_HITS;
 }
@@ -857,11 +858,95 @@ function liveServicePanel(st, t) {
   footerMoney(X0, PW, st, true);
 }
 
+// ---- the item window over the panel's top block (#49, #206; grid doc 5c): the item clicked (its cell, its name in
+// its rarity's colour, what it is and does, one Equip plate per hero who can wear it with his power change, Use now
+// for a feather, Drop, the close box), or a new drop when the bag is full (a crimson kicker and moulding, the swap line,
+// its timer and Leave it). The bag below stays clickable; what it covers doesn't answer.
+const UP5 = ['..x..', '.xxx.', 'xxxxx'], DOWN5 = ['xxxxx', '.xxx.', '..x..'];
+function livePop(pop, top, bagY, t) {
+  const X0 = 3, PW = W - 6, y0 = top + 1, maxH = Math.max(40, bagY - y0 - 2), tw = PW - 12;
+  const kick = pop.lines.find(([k]) => tipKind(k) === 'k'), name = pop.lines.find(([k]) => tipKind(k) === 'h');
+  const subs = pop.lines.filter(([k]) => k === 'n').slice(0, 2), rest = pop.lines.filter((l) => l !== kick && l !== name && !subs.includes(l));
+  const grid = pop.buttons.filter((b) => b.kind !== 'plain'), others = pop.buttons.filter((b) => b.kind === 'plain');   // Equip per hero, Use now, Drop: two to a row; Leave it across
+  const nx = X0 + (pop.cell ? 30 : 6), nw = PW - (nx - X0) - (pop.close ? 16 : 6);
+  const nameL = name ? wrapTiny(name[1], nw).slice(0, 2) : [], subL = subs.flatMap(([, s]) => wrapTiny(s, PW - (nx - X0) - 6).slice(0, 1));
+  const headH = Math.max(pop.cell ? 23 : 0, (nameL.length + subL.length) * 7 + 1) + (kick ? 9 : 0);
+  // affixes two to a row when they're short; everything else across
+  const rows = [];
+  for (let i = 0; i < rest.length; i++) {
+    const [k, s] = rest[i], nx2 = rest[i + 1];
+    if (/^b:(g6|crimson)$/.test(k) && measure(s, 'tiny') < tw / 2 - 4 && nx2 && /^b:(g6|crimson)$/.test(nx2[0]) && measure(nx2[1], 'tiny') < tw / 2 - 4) { rows.push([[k, s], nx2]); i++; }
+    else rows.push([[k, s]]);
+  }
+  const rowH = (r) => (r.length > 1 ? 8 : tipLineH(r[0][0], r[0][1], PW));
+  const noteL = pop.note ? wrapTiny(pop.note, tw) : [];
+  const btnH = (grid.length ? Math.ceil(grid.length / 2) * 12 : 0) + (others.length ? 14 : 0) + (pop.timer != null ? 7 : 0) + (noteL.length ? noteL.length * 7 + 1 : 0);
+  let bodyH = 0; const shown = [];
+  for (const r of rows) { const h = rowH(r); if (5 + headH + 3 + bodyH + h + btnH + 4 > maxH) break; shown.push(r); bodyH += h; }
+  const h = Math.min(maxH, 5 + headH + 3 + bodyH + btnH + 4);
+  panelHit(X0, y0, PW, h, '', '', '');   // it covers what's under it
+  shadowU(X0, y0, PW, h, { k: 0.7, r: 4, dx: 2, dy: 3 });
+  leatherU(X0 + 3, y0 + 3, PW - 6, h - 6, { v: 0.13, vig: 0.25 });
+  mouldU(X0, y0, PW, h, { k: 0.9, bosses: false, mat: pop.full ? M_DANGER : M_UMBER });
+  let y = y0 + 5;
+  if (kick) { text(kick[1].toUpperCase(), X0 + 6, y, 'tiny', tipCol(kick[0], P.crimson), { shadow: P.void }); y += 9; }
+  if (pop.cell) liveCell(X0 + 5, y, pop.cell);
+  nameL.forEach((ln, k) => text(ln, nx, y + 1 + k * 7, 'tiny', tipCol(name[0], P.moon), { shadow: P.void }));
+  subL.forEach((ln, k) => text(ln, nx, y + 1 + nameL.length * 7 + k * 7, 'tiny', P.u4, { shadow: P.void }));
+  y += headH - (kick ? 9 : 0) + 3;
+  for (const r of shown) {
+    if (r.length > 1) { r.forEach(([k, s], c) => text(s, X0 + 6 + c * Math.floor(tw / 2 + 2), y, 'tiny', tipCol(k, P.u6), { shadow: P.void })); y += 8; continue; }
+    const [k, s] = r[0], b = tipKind(k), tx = b === '+' || b === '-' ? X0 + 11 : X0 + 6, col = b === '+' ? P.g5 : P.crimson;
+    if (b === '+') { putI(X0 + 7, y + 1, col); putI(X0 + 6, y + 2, col); putI(X0 + 7, y + 2, col); putI(X0 + 8, y + 2, col); putI(X0 + 7, y + 3, col); }
+    if (b === '-') { putI(X0 + 6, y + 2, col); putI(X0 + 7, y + 2, col); putI(X0 + 8, y + 2, col); }
+    for (const ln of wrapTiny(s, PW - (b === '+' || b === '-' ? 17 : 12))) { text(ln, tx, y, 'tiny', tipCol(k, b === 'n' ? P.u4 : P.u6), { shadow: P.void }); y += 7; }
+    y += 1;
+  }
+  let by = y0 + h - 4 - btnH;
+  if (noteL.length) { noteL.forEach((ln) => { text(ln, X0 + 6, by, 'tiny', P.u4, { shadow: P.void }); by += 7; }); by += 1; }
+  // Equip, one plate for each hero who can wear it (his class colour down its left edge, the power change at the
+  // right), Use now (moss) for a feather, Drop (crimson): two to a row
+  const bw = Math.floor((PW - 14) / 2);
+  grid.forEach((b, i) => {
+    const bx = X0 + 5 + (i % 2) * (bw + 4), yy = by + Math.floor(i / 2) * 12;
+    if (b.kind !== 'equip') {
+      plateU(bx, yy, bw, 11, { mat: b.kind === 'drop' ? M_DANGER : M_MOSS, top: 0.4, bot: 0.22, hi: 0.78 });
+      text(b.label, bx + bw / 2, yy + 3, 'tiny', P.moon, { align: 'c', shadow: P.void });
+      panelHit(bx, yy, bw, 11, b.act, b.arg, ''); return;
+    }
+    plateU(bx, yy, bw, 11, { top: 0.5, bot: 0.26, hi: 0.82 });
+    rectI(bx + 1, yy + 1, 1, 9, P[CLASS_COL[b.cls]] ?? P.u6);
+    text(b.label, bx + 5, yy + 3, 'tiny', P.moon, { shadow: P.void });
+    const d = b.delta || 0, ds = d ? String(Math.abs(d)) : '=', dw = measure(ds, 'tiny');
+    text(ds, bx + bw - 4, yy + 3, 'tiny', d > 0 ? P.g6 : d < 0 ? P.crimson : P.u4, { align: 'r', shadow: P.void });
+    if (d) sprite(bx + bw - 10 - dw, yy + 4, d > 0 ? UP5 : DOWN5, { x: d > 0 ? 'g6' : 'crimson' });
+    panelHit(bx, yy, bw, 11, b.act, b.arg, `text:Equip it on ${b.label}.`);
+  });
+  if (grid.length) by += Math.ceil(grid.length / 2) * 12;
+  if (pop.timer != null) {   // a new drop waits on the floor: its time runs out of a groove
+    wellU(X0 + 5, by + 1, PW - 10, 4, { v: 0.06 });
+    rectI(X0 + 6, by + 2, Math.round((PW - 12) * pop.timer), 2, pop.timer < 0.34 ? P.crimson : P.gold);
+    by += 7;
+  }
+  others.forEach((b, i) => {   // Leave it (a new drop)
+    const ow = Math.floor((PW - 10 - (others.length - 1) * 4) / others.length), bx = X0 + 5 + i * (ow + 4);
+    plateU(bx, by, ow, 12, { top: 0.42, bot: 0.22, hi: 0.78 });
+    text(b.label, bx + ow / 2, by + 3, 'tiny', P.moon, { align: 'c', shadow: P.void });
+    panelHit(bx, by, ow, 12, b.act, b.arg, '');
+  });
+  if (pop.close) {   // the close box: bronze, a cross
+    const cx = X0 + PW - 13, cy = y0 + 4;
+    plateU(cx, cy, 9, 9, { top: 0.44, bot: 0.24, hi: 0.8 });
+    for (let k = 0; k < 5; k++) { putI(cx + 2 + k, cy + 2 + k, P.u6); putI(cx + 6 - k, cy + 2 + k, P.u6); }
+    panelHit(cx - 2, cy - 2, 13, 13, 'closeSel', '', '');
+  }
+}
+
 // the RPG's tooltip card next to the pointer (V11, #76; grid doc 5c, 7k): tip { x, y, w, lines [kind, text] }, kinds
 // h (the head), c (a hero's class, under his name), + and - (bullets), b (a plain line), n (a note); below the pointer, or above it near the bottom
 function liveTip(tip) {
   const w = Math.min(tip.w || 132, W - 4);
-  let h = 8; for (const [k, s] of tip.lines) h += k === 'h' ? 10 : k === 'c' ? 9 : wrapTiny(s, w - (k === 'n' || k === 'b' ? 12 : 17)).length * 7 + 1;
+  let h = 8; for (const [k, s] of tip.lines) h += tipLineH(k, s, w);
   const x = clamp(Math.round(tip.x + 8), 2, W - w - 2), y = tip.y + 14 + h > H - 2 ? Math.max(2, Math.round(tip.y - h - 6)) : Math.round(tip.y + 14);
   tipCard(x, y, w, tip.lines.map(([k, s]) => [k, s, null]));
 }

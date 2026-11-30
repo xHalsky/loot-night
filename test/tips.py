@@ -39,17 +39,17 @@ async def main():
         # the RPG: a skill on the bar (the battle area draws the card)
         await pg.mouse.move(314 + (6 + 28 + 7) * 2, 16 + (206 + 15) * 2); await shot('4_rpg_skill')
         check(not await tip_on() and not await dom_on(), 'a skill: the RPG\'s card, in the battle area')
-        # an item in the bag keeps its DOM card
+        # an item in the bag: the RPG's card too (#206; it kept a DOM card until then)
         await ev("n.dropQueue=[]; n.phase='mapChoice'; 0"); await go('dbgEpic'); await pg.wait_for_timeout(600)   # between floors a drop goes to the bag
         bag = await pg.evaluate("()=>{const r=document.getElementById('spArea').getBoundingClientRect(); return [r.left, r.top, r.width / 140]}")
         found = False
         for yy in range(130, 200, 6):
             for xx in range(6, 134, 6):
                 await pg.mouse.move(bag[0] + xx * bag[2], bag[1] + yy * bag[2]); await pg.wait_for_timeout(30)
-                if await dom_on(): found = True; break
+                if await pg.evaluate("()=>{const t=window.__lootnight.itemUi.tip(); return !!t && t.lines.some(l=>l[0].startsWith('h:'))}"): found = True; break
             if found: break
         await shot('5_item')
-        check(found, 'an item in the bag: its DOM card')
+        check(found and not await dom_on(), 'an item in the bag: the RPG\'s card, no DOM box')
         check(not errs, 'errors: ' + ('none' if not errs else errs[0]))
         await b.close()
     pair = {'1_desk_drink': '072__small-pieces__tooltips__desk-drink', '2_pc_sleep': '073__small-pieces__tooltips__windows-sleep', '3_her_plan': '074__small-pieces__tooltips__hers-the-plan'}

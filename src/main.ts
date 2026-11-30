@@ -11,7 +11,8 @@ import {  S, N, initialState } from './core/state';
 import { startLoop } from './core/loop';
 import { drawMonitor, MON_W, MON_H } from './ui/monitor';
 import { drawDoor, doorHit, doorRect, DOOR_W, DOOR_H } from './ui/door';
-import { hover, tooltipHtml, entryIcon, uiPopHtml, screenHtml, debugHtml, toastsHtml } from './ui/panels';
+import { hover, tooltipHtml, entryIcon, debugHtml } from './ui/panels';
+import { itemTipLines, popView } from './render/itemCard';
 import { toggleHeadset } from './systems/apartment';
 import { initAudio, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
 import { blinkLit, blinkAge } from './ui/attention';
@@ -30,7 +31,6 @@ import { useDevice, orderTea } from './systems/home';
 import type { DeviceId } from './data/home';
 import type { PreId } from './data/preemptive';
 import { buildCity, openService, servicePick, serviceRun } from './systems/town';
-import { monUiLiveHtml } from './ui/town';
 import { altTab } from './systems/excel';
 import { q4Key, q4PromoOn, q4Scene, q4Do, updateQ4, q4Heard, type Q4Act } from './systems/q4';
 import { q4Click, q4Hover, q4CursorKind, q4View } from './render/q4View';
@@ -87,7 +87,7 @@ import type { ShopId } from './data/shop';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown) => PK.morning(sc, d, false).canvas, resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn }, herView: () => herView(), q4: q4Hook, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
+(window as unknown as Record<string, unknown>).__lootnight = { S, titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown) => PK.morning(sc, d, false).canvas, resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn }, herView: () => herView(), q4: q4Hook, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/q4stills.py): a scene of the reference's clips, its actions played at their
@@ -1227,8 +1227,11 @@ function realTip(): TipModel | null {
   if (hover.src === 'her' && k.startsWith('pre:')) { const L = htmlLines(tooltipHtml()), h = L.find(l => l[0] === 'h'); return { style: 'her', title: h?.[1], lines: L.filter(l => l[0] !== 'h').map(([, t]) => ['', t] as [string, string]) }; }
   return null;
 }
+let lastRpgTip: RpgTip | null = null;   // for the tests (#206)
 function rpgTipNow(): RpgTip | null {
   const k = hover.key;
+  if (k && hover.src === 'rpg' && /^(bag|gear):/.test(k)) {   // an item (#206): the RPG's card, not the old DOM box
+    const L = itemTipLines(k); return L ? { area: hover.area as 'ba' | 'sp', x: hover.ax, y: hover.ay, w: 132, lines: L } : null; }
   if (!k || hover.src !== 'rpg' || !/^(text|skill|hero):|^(autosalvage|trash)$/.test(k)) return null;
   const lines: [string, string][] = k.startsWith('text:') ? [['b', k.slice(5)]] : k === 'autosalvage' ? [['h', 'Auto-salvage'], ['b', 'Common and uncommon drops turn straight into Souls.']]
     : k === 'trash' ? [['h', 'Trash'], ['b', TRASH_TIP]] : htmlLines(tooltipHtml());
@@ -1237,7 +1240,7 @@ function rpgTipNow(): RpgTip | null {
 function drawTips() {
   const g = S.g, quiet = !g.night || inv?.moved || g.screen !== 'night' || g.paused || g.howto;
   const real = quiet || !PK.ready() ? null : realTip(), rpg = quiet || !PK.ready() ? null : rpgTipNow();
-  setRpgTip(rpg);
+  setRpgTip(rpg); lastRpgTip = rpg;
   tipCanvas.style.display = real ? 'block' : 'none';
   if (real) { tipCtx.clearRect(0, 0, 640, 360); tipCtx.drawImage(PK.tip(real, Math.round(hover.x / 2), Math.round(hover.y / 2)), 0, 0); }
   setHtml('tooltipLayer', quiet || real || (rpg && rpgTipShown()) ? '' : tooltipHtml());
@@ -1453,10 +1456,7 @@ function render() {
   drawMonitor(monCtx, liveShown());
   if (n) {
     el('headHit').style.display = on('headset') ? 'block' : 'none';   // Tuesday's (#56): nothing to click on Monday (#103)
-    setHtml('monUi', monUiLiveHtml());   // the run end card over the town; the rest of the RPG is the renderer's
-    el('ui').classList.toggle('cv', livePanelShown());   // the panel is drawn by the renderer: the DOM keeps only its item windows
-    setHtml('ui', livePanelShown() ? `<div class="sp-top cvtop ${N().location === 'town' ? 'cvtown' : ''}">${uiPopHtml()}</div>` : '');   // dark until the renderer's fonts load
-    setHtml('toasts', toastsHtml());
+    el('ui').classList.toggle('cv', livePanelShown());   // the panel, its item window and Bag full, the item cards and the run end card are the renderer's (#206)
     drawLapFx();
     if (onLap() && PK.ready()) {   // the lap sit (#86): the back of her head over the battle's left third; you play around her
       const lc = (el('lapFx') as HTMLCanvasElement).getContext('2d')!; lc.imageSmoothingEnabled = false;
@@ -1468,7 +1468,6 @@ function render() {
   }
   if (g.screen !== 'night' || g.paused || g.howto) stopAmbience();   // her TV does not follow you to the title or the morning
   if (g.screen === 'results' || g.screen === 'morning') tutFlag('night1');   // the first night played to its end: her note's first-night cues are done (#195)
-  setHtml('screens', screenHtml());
   drawMorningScreen();   // V10 (#75): the morning, drawn by the renderer
   drawTitleScreen();   // the title screen (#198): the renderer's, its sound and its press
   if (!g.night || g.screen !== 'night') planOpen = false;

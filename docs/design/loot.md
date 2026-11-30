@@ -209,9 +209,17 @@ says "Mage only: Dutch (Knight) can't use it." **Whose it is shows too** (#121):
 `RIGHT_CLASS_GLOW_SEC` (1.2 s) after a refusal (right-click, or let go on his slot), the portrait of the hero who can
 wear it glows in his class colour: a second ring of it just outside his portrait's outline and a checkered halo
 beyond that, breathing (not the gold of the selection frame). Anything let go where it can't go flies back the same way.
-`python3 test/classgear.py` plays all of it. Hover tooltips show the
-name, rarity, slot and power, the stats and special affix, and for bag items whether it is better for the
-selected hero; the detailed stat comparison is in the item's click panel. Next to the grid, a stat block shows the selected
+`python3 test/classgear.py` plays all of it. **Hover tooltips** are the RPG's card (#206; grid doc 5c, leather with a
+bronze moulding; `render/itemCard.ts`): the name in its rarity's colour, the kind and the item level and power, the
+stats (moss, crimson when negative), the special affix (her pink for a real-life one), a legend's rule (copper) or a
+set and its bonuses (arcane), and for bag items the power change for the selected hero as a moss + or crimson - bullet
+(or why he can't wear it). **A click opens the item window** over the panel's top block, so the bag below stays
+clickable and the fight stays in view: the item's cell, its name, kind and power beside it, the stats two to a row,
+the rest across, then the plates, two to a row: Equip for each hero who can wear it (his class colour down its left
+edge, the power change with a moss or crimson arrow), Use now (moss) for a feather, Drop (crimson); a close box.
+**Bag full** takes the same place with a crimson moulding: BAG FULL: NEW DROP, the drop's cell and stats, "Click a bag
+item below to swap it for this one.", its time running out of a groove (gold, crimson in the last third) and Leave it.
+What either window covers doesn't answer while it is up. Next to the grid, a stat block shows the selected
 hero's HP, ATK, ARM, SPD, CRIT and LUCK, with the share that comes from gear in green (red if gear lowers it).
 
 **Lock.** Hover an item and press L: a padlock; it cannot be sold, salvaged, listed, dropped, trashed or
@@ -221,6 +229,15 @@ swapped out. A locked item you haven't banked is still lost on a wipe (#52; tune
 into Souls as they land.
 
 ## Decisions
+
+- **The RPG's last DOM windows go to the renderer** (0.136.0, #206; Paweł: update every window the redesign never
+  touched). The item tooltip, the item window, Bag full and the run end card were the old DOM layer (smooth fonts, CSS
+  borders) over a renderer's panel; now they are the RPG's own card. The Appraiser's DOM toast went: the panel's
+  reveal (6b) was already there. My calls, for Paweł's review: the window keeps to the panel's top block (the bag
+  below stays clickable), so a long legendary shows what fits and the hover card has the rest; Equip, Use now and
+  Drop share one grid of plates, two to a row; the hero's class shows as his colour down the plate (the name alone
+  on the plate); the run end card in the middle of the town, moss or crimson. Rejected: letting the window grow over
+  the bag (it covered the items you swap with); a scrolling window (DOM-only).
 
 - **The party stays after a fight, the click area is generous, and rare loot waits in front of the party** (0.124.0,
   #190; Paweł on 0.123.0). After a fight with loot the party stood still only for the fight; the drops started moving

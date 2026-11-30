@@ -1,0 +1,102 @@
+// The RPG's item cards in the renderer (#206; grid doc 5c, 6b): the item tooltip in the bag and gear, the item window
+// (a click on an item), Bag full, and the run end card over the town. Lines are [kind, text] for the renderer's
+// tooltip card (live.js tipCard): 'h:<rarity|colour>' the head, 'n' a note (dim), 'b' a plain line, 'b:<colour>' a
+// line in a colour (affixes moss or crimson, a real-life special her pink, a legend's rule copper, a set arcane),
+// '+' and '-' bullets (moss, crimson), 'k:<colour>' a kicker in capitals.
+import { S, type BagEntry, type Hero, type Item } from '../core/state';
+import { T } from '../config/tuning';
+import { STAT_LABEL, MAP_INFO, FEATHER } from '../data/items';
+import { HERO_CLASS, HERO_NAME, heroLabel } from '../data/heroes';
+import { LEGEND_BY_ID, SET_BY_ID } from '../data/legendaries';
+import { legendOn, setPieces, canWear } from '../systems/gear';
+import { specialText } from '../systems/affixes';
+import { itemPower, heroPower } from '../systems/stats';
+import { entryName, cap } from '../systems/loot';
+import { BLESSINGS, type BlessingId } from '../data/blessings';
+
+export type Line = [string, string];
+const kindOf = (it: Item) => `${cap(it.rarity)} ${it.cls ? HERO_CLASS[it.cls] + ' ' : ''}${cap(it.slot)}`;
+const wrong = (h: Hero, it: Item) => `${HERO_CLASS[it.cls!]} only: ${heroLabel(h.id)} can't use it.`;
+
+/** What an item is and does: its head, kind, stats, special, legend rule or set. */
+function itemBody(it: Item, name: string): Line[] {
+  const L: Line[] = [['h:' + it.rarity, name], ['n', kindOf(it)], ['n', `item level ${it.ilvl} · power ${it.identified ? itemPower(it) : '?'}${it.locked ? ' · locked' : ''}`]];
+  if (!it.identified) { L.push(['n', 'Unidentified: the Appraiser in town reveals it.']); return L; }
+  for (const a of it.affixes) L.push([a.amount >= 0 ? 'b:g6' : 'b:crimson', `${a.amount >= 0 ? '+' : ''}${a.amount} ${STAT_LABEL[a.stat]}`]);
+  const sp = specialText(it);
+  if (sp) L.push([sp.life ? 'b:d6' : sp.active ? 'b:s6' : 'n', `${sp.life ? 'Real life' : sp.active ? 'Active' : 'Inactive'}: ${sp.text}`]);
+  if (it.legend) { const G = LEGEND_BY_ID[it.legend], on = legendOn(it.legend); L.push([on ? 'b:copper' : 'n', `${heroLabel(G.hero)}: ${G.rule}${on ? '' : ` Only on ${HERO_NAME[G.hero]}.`}`]); }
+  if (it.set) {
+    const St = SET_BY_ID[it.set], h = S.g.heroes.find(x => x.id === St.hero), k = h ? setPieces(h, it.set) : 0;
+    L.push(['b:arcane', `${St.name} set: ${heroLabel(St.hero)} wears ${k}/3`], [k >= 2 ? '+' : 'n', `2 pieces: ${St.two}.`], [k >= 3 ? '+' : 'n', `3 pieces: ${St.three}.`]);
+  }
+  return L;
+}
+/** The selected hero against it: the power change, or why he can't wear it. */
+function compare(h: Hero | undefined, it: Item): Line[] {
+  if (!h) return [];
+  if (!canWear(h, it)) return [['-', wrong(h, it)]];
+  if (!it.identified) return [];
+  const d = heroPower(h, { [it.slot]: it }) - heroPower(h);
+  return [d > 0 ? ['+', `+${d} power for ${heroLabel(h.id)}`] : d < 0 ? ['-', `${d} power for ${heroLabel(h.id)}`] : ['n', `Same power for ${heroLabel(h.id)}`]];
+}
+function entryBody(e: BagEntry): Line[] {
+  if (e.kind === 'map') return [['h:rare', entryName(e)], ['b', MAP_INFO[e.map].desc]];
+  if (e.kind === 'feather') return [['h:epic', FEATHER.name], ['b', FEATHER.desc]];
+  return itemBody(e.item, entryName(e));
+}
+
+/** The tooltip over a bag or gear cell (hover keys 'bag:<id>', 'gear:<hero>:<slot>'), or null. */
+export function itemTipLines(key: string): Line[] | null {
+  const n = S.g.night, p = key.split(':');
+  if (!n) return null;
+  if (p[0] === 'bag') {
+    const e = S.g.bag.find(x => x.id === p[1]);
+    if (!e) return null;
+    return e.kind === 'item' ? [...entryBody(e), ...compare(S.g.heroes[n.heroTab], e.item)] : entryBody(e);
+  }
+  if (p[0] === 'gear') { const it = S.g.heroes[Number(p[1])]?.gear[p[2] as Item['slot']]; return it ? itemBody(it, it.name) : null; }
+  return null;
+}
+
+export type PopButton = { label: string; sub?: string; act: string; arg: string; kind: 'equip' | 'gold' | 'drop' | 'use' | 'plain'; cls?: string; delta?: number };
+export type PopView = { full: boolean; cell: BagEntry | null; lines: Line[]; buttons: PopButton[]; close: boolean; timer?: number; note?: string };
+
+/** The window over the side panel's top block (#49, #206): the item clicked, or a new drop when the bag is full. */
+export function popView(): PopView | null {
+  const n = S.g.night;
+  if (!n) return null;
+  if (n.dropPopup) {
+    const p = n.dropPopup, e = p.entry;
+    return { full: true, cell: e, lines: [['k:crimson', 'Bag full: new drop'], ...entryBody(e).slice(0, 6), ['b', 'Click a bag item below to swap it for this one.']], buttons: [{ label: `Leave it (${Math.ceil(p.t)} s)`, act: 'skipDrop', arg: '', kind: 'plain' }], close: false, timer: Math.max(0, Math.min(1, p.t / T.DROP_WAIT_SEC)) };
+  }
+  if (!n.selected) return null;
+  const e = S.g.bag.find(x => x.id === n.selected);
+  if (!e) return null;
+  const buttons: PopButton[] = [];
+  let note = '';
+  if (e.kind === 'item') {
+    const it = e.item;
+    if (it.identified) S.g.heroes.forEach((h, i) => {
+      if (!canWear(h, it)) return;   // class gear (#113): only its class gets a button
+      buttons.push({ label: h.name, act: 'equip', arg: String(i), kind: 'equip', cls: h.id, delta: heroPower(h, { [it.slot]: it }) - heroPower(h) });
+    });
+  } else if (e.kind === 'map') note = 'Pick it when a floor ends.';
+  else buttons.push({ label: 'Use now', act: 'useSel', arg: '', kind: 'use' });
+  buttons.push({ label: 'Drop', act: 'dropSel', arg: '', kind: 'drop' });
+  return { full: false, cell: e, lines: entryBody(e), buttons, close: true, note };
+}
+
+/** The run end card over the town (#52 1.4, #206): what the run banked or lost. */
+export function runCardView() {
+  const n = S.g.night, c = n?.runCard;
+  if (!n || !c || c.t <= 0 || n.location !== 'town') return null;
+  const lines: Line[] = [
+    [c.banked ? 'h:g6' : 'h:crimson', c.banked ? 'Run banked' : 'Party wipe'],
+    ['b', `Deepest floor ${c.deepest}`],
+    [c.banked ? '+' : '-', `${c.banked ? 'Banked' : 'Lost'} ${c.items} item${c.items === 1 ? '' : 's'} and ${c.gold} gold`],
+    ['+', `${c.banked ? '' : 'Kept '}${c.souls} Souls`],
+  ];
+  if (c.blessings.length) lines.push(['n', `Blessings: ${[...new Set(c.blessings)].map(id => BLESSINGS[id as BlessingId].name).join(', ')}`]);
+  return { lines, t: c.t, banked: c.banked };
+}
