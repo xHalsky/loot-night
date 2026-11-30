@@ -588,8 +588,8 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
   out of two thirds of it, and a diatonic progression arpeggiated with no beat is what a JRPG town theme is. So: the
   clean, straight electronic beat stays the whole way (it is what says "produced track", not "game"), and nothing a
   town theme is made of goes in: no tune, no arpeggio, no piano, no bells or mallets, no cadence; a two-chord vamp
-  (F Lydian: Fmaj9, Em9), chord stabs through a filter, a sub, a ducking pad, at 84 BPM. My calls, for Paweł's review:
-  the lounge as the corporate reference (the lobby, the slide under the numbers); the vamp; snaps, not claps (softer);
+  (F Lydian: Fmaj9, Em9), chord stabs through a filter, a sub, a ducking pad, at 84 BPM. Approved (Paweł, 2026-11-30,
+  on 0.141.2), with what were my calls: the lounge as the corporate reference (the lobby, the slide under the numbers); the vamp; snaps, not claps (softer);
   84 BPM (between the town's 72 and the Crypt's 96, with none of their instruments); the level (as played, `MIX`
   0.14). Rejected: 0.141.0's 120 BPM with four on the floor, a sixteenth pluck, a pumping pad and a riser (too
   energetic); 0.141.1's pluck arpeggio over I-V-vi-IV with the beat in a third of it (a JRPG town); a marimba or a
