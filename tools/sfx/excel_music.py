@@ -10,13 +10,15 @@ tune, a drum machine): still too much like Age of Judgment's music (#216); the p
 videogame to a clinical corporate job. Against the Crypt it shared the tempo (96), a lead tune over a beat, a hall.
 
 So now the stock music of a corporate video: the onboarding module, the quarterly town hall, the "our values" slide.
-Everything Age of Judgment's music is not: 120 BPM on a grid (no swing, no human timing), C major on the four chords
-every corporate track uses (Cadd9, G, Am7, Fmaj7, a bar each, over and over), no tune to follow, only patterns: a
-synth pluck's ostinato in sixteenths, a clean piano pulsing eighths, a saw pad pumping under the beat, a round sine
-bass, a soft four-on-the-floor kick, claps on two and four, a shaker, a noise riser into the top. Hi-fi and dry: a
-small bright room, wide stereo, a bright digital master. No tape, no lofi, no hall, no minor key, no strings, no
-flute, no choir, no bells or mallets (a marimba or a glockenspiel would be the stock music's, but they are the town's
-music box again), nothing sampled from the console. Original music.
+Everything Age of Judgment's music is not, but downtempo (#216, Paweł on the first take at 120 BPM with four on the
+floor: way slower, too energetic): 80 BPM on a grid (no swing, no human timing), C major on the four chords every
+corporate track uses (Cadd9, G, Am7, Fmaj7, a bar each, over and over), no tune to follow, only patterns: a soft synth
+pluck's ostinato in eighths, a clean piano holding each chord, a low still saw pad, a round sine bass; a half-time
+beat in the middle third only (a soft kick, a clap on the three, a shaker). Hi-fi and dry: a small bright room, wide
+stereo, a clean digital master. No tape, no lofi, no hall, no minor key, no strings, no flute, no choir, no bells or
+mallets (a marimba or a glockenspiel would be the stock music's, but they are the town's music box again), nothing
+sampled from the console. Original music. The form: calm (8 bars: pluck, piano, pad, bass), the beat (8), the break
+(8: the pluck's accents over the chords), back to calm.
 
 An exact loop like the RPG's music: rendered twice, the second pass kept, so the room over the loop's end rings into
 its start. The file carries LOOP_PAD of wrap-around on both sides; LOOP_SEC in src/data/sounds.ts holds LENGTH.
@@ -32,9 +34,9 @@ from scipy.io import wavfile
 import dsp as D
 from dsp import SR
 
-BPM, BARS = 120, 32
+BPM, BARS = 80, 24
 SPB = 60.0 / BPM
-LENGTH = BARS * 4 * SPB   # = LOOP_SEC (64 s)
+LENGTH = BARS * 4 * SPB   # = LOOP_SEC (72 s)
 OUT_SR, OUT_BR = 32000, '64k'   # the PC's sound (the desk's rate), in stereo; a little more bitrate: it's hi-fi
 tt = D.tt   # the same sample count as D.white(d)
 
@@ -91,15 +93,6 @@ def piano(f, dur, vel):
     return y * damp * np.minimum(1, t / 0.001) * vel * 0.35
 
 
-def riser(d):
-    """White noise swept up over d seconds (three bands crossfading low to high), growing: into the loop's top."""
-    t = tt(d)
-    u = t / d
-    lo, mid, hi = D.bp(D.white(d), 300, 1200), D.bp(D.white(d), 1200, 4000), D.hp(D.white(d), 4000)
-    y = lo * np.clip(1 - 2 * u, 0, 1) + mid * (1 - np.abs(2 * u - 1)) + hi * np.clip(2 * u - 1, 0, 1)
-    return y * u ** 2
-
-
 def sinebass(f, dur, vel):
     """A round sine bass with a touch of its second harmonic, cut clean."""
     d = dur + 0.03
@@ -151,8 +144,8 @@ PROG = ['C', 'G', 'Am', 'F']
 ARP = {   # the pluck's sixteenths (an octave up from the voicing, by the voicing's index; -1 a rest)
     'C': [0, 2, 1, 3, 2, 1, 0, 2, 3, 1, 2, 0, 3, 2, 1, 2], 'G': [0, 2, 1, 3, 2, 1, 0, 2, 3, 1, 2, 0, 3, 2, 1, 2],
     'Am': [0, 2, 1, 3, 2, 1, 0, 2, 3, 1, 2, 0, 3, 2, 1, 2], 'F': [0, 2, 1, 3, 2, 1, 0, 2, 3, 1, 2, 0, 3, 2, 1, 2]}
-ACC = [1.0, 0.55, 0.7, 0.9, 0.55, 0.7, 0.95, 0.55, 0.7, 0.9, 0.55, 0.7, 0.95, 0.6, 0.75, 0.6]   # 3-3-2 accents
-FULL, MORE, BREAK, BUILD = range(0, 8), range(8, 16), range(16, 24), range(24, 32)
+ACC = [1.0, 0.6, 0.75, 0.85, 0.6, 0.8, 0.7, 0.6]   # the pluck's eighths
+CALM, BEAT, BREAK = range(0, 8), range(8, 16), range(16, 24)
 
 
 class Tl:
@@ -182,44 +175,32 @@ def compose(tl):
         ch = PROG[bar % 4]
         vo, root = CH[ch]
         fs, r = [nf(x) for x in vo], nf(root)
-        brk = bar in BREAK
-        drums = not brk and not (bar in BUILD and bar < 28)
-        # the pluck's ostinato, every bar; in the break only its accents
-        for s, k in enumerate(ARP[ch]):
-            if k < 0 or (brk and ACC[s] < 0.9):
+        brk, beat = bar in BREAK, bar in BEAT
+        # the pluck's ostinato in eighths, soft; in the break only its accents
+        for e in range(8):
+            k = ARP[ch][2 * e]
+            if brk and ACC[e] < 0.8:
                 continue
-            tl.put('plk', pluck(fs[k] * 2, ACC[s] * 0.8), tl.at(bar, s / 4), 1.0, -0.35 if s % 2 else 0.35)
-        # the piano: pulsing eighths with the band, a whole note in the break
-        if brk:
-            for f in fs:
-                tl.put('pno', piano(f, 4 * SPB * 0.95, 0.6), tl.at(bar, 0), 1.0, -0.1)
+            tl.put('plk', pluck(fs[k] * 2, ACC[e] * 0.6), tl.at(bar, e / 2), 1.0, -0.3 if e % 2 else 0.3)
+        # the piano: the chord held on the one, its top again on the three
+        for f in fs:
+            tl.put('pno', piano(f, 2 * SPB * 0.95, 0.5), tl.at(bar, 0), 1.0, -0.1)
+        tl.put('pno', piano(fs[-1], 2 * SPB * 0.9, 0.32), tl.at(bar, 2), 1.0, -0.1)
+        # the pad, always, low and still
+        tl.put('pad', pad([f * 0.5 for f in fs] + [fs[-1]], 4 * SPB, 0.45), tl.at(bar, 0), 1.0, 0.0)
+        # the bass: the root held a bar (half notes with the beat)
+        if beat:
+            for b in (0, 2):
+                tl.put('bass', sinebass(r * 2, 1.9 * SPB, 0.8 if b == 0 else 0.6), tl.at(bar, b))
         else:
+            tl.put('bass', sinebass(r * 2, 3.9 * SPB, 0.7), tl.at(bar, 0))
+        # the beat, half-time: the kick on the one and the and of two, a soft clap on the three, a shaker in eighths
+        if beat:
+            tl.put('drums', K, tl.at(bar, 0), 0.8)
+            tl.put('drums', K, tl.at(bar, 1.5), 0.55)
+            tl.put('drums', CL, tl.at(bar, 2), 0.4, 0.05)
             for e in range(8):
-                v = 0.62 if e % 2 == 0 else 0.42
-                for f in fs[:3]:
-                    tl.put('pno', piano(f, 0.42 * SPB, v), tl.at(bar, e / 2), 1.0, -0.1)
-        # the pad: pumping under the beat in the second half, swelling free in the break
-        if bar in MORE or brk:
-            tl.put('pad', pad([f * 0.5 for f in fs] + [fs[-1]], 4 * SPB, 0.5, pump=not brk), tl.at(bar, 0), 1.0, 0.0)
-        # the bass: the root in eighths (a held note in the break)
-        if brk:
-            tl.put('bass', sinebass(r * 2, 4 * SPB * 0.95, 0.6), tl.at(bar, 0))
-        elif bar not in BUILD or bar >= 26:
-            for e in range(8):
-                tl.put('bass', sinebass(r * (2 if e % 2 == 0 else 4), 0.4 * SPB, 0.85 if e % 2 == 0 else 0.5), tl.at(bar, e / 2))
-        # the drums: four on the floor, claps on two and four, a shaker in sixteenths
-        if drums:
-            for b in range(4):
-                tl.put('drums', K, tl.at(bar, b), 0.9)
-            for b in (1, 3):
-                tl.put('drums', CL, tl.at(bar, b), 0.5, 0.05)
-        if not brk:
-            for s in range(16):
-                tl.put('shk', _shaker(0.55 if s % 2 else 0.3), tl.at(bar, s / 4), 1.0, 0.5)
-        if bar == 31:   # a clap roll and a riser back into the top
-            for k in range(8):
-                tl.put('drums', CL, tl.at(bar, 2 + k / 4), 0.18 + 0.05 * k, 0.05)
-            tl.put('rise', riser(4 * SPB), tl.at(bar, 0))
+                tl.put('shk', _shaker(0.5 if e % 2 else 0.28), tl.at(bar, e / 2), 1.0, 0.5)
 
 
 # ---------------------------------------------------------------- effects and the master
@@ -323,7 +304,7 @@ def glue(x, thr_db=-16, ratio=2.0, att=0.01, rel=0.2):
 
 
 # the balance: no tune, so the pluck sits on top; the drums tight and present (it's the beat that says "corporate")
-BUS_GAIN = {'plk': 0.5, 'pno': 0.42, 'pad': 0.2, 'rise': 0.05, 'bass': 0.3, 'drums': 0.38, 'shk': 0.16}
+BUS_GAIN = {'plk': 0.5, 'pno': 0.45, 'pad': 0.22, 'bass': 0.3, 'drums': 0.36, 'shk': 0.12}
 
 
 def mixdown(tl):
@@ -333,7 +314,6 @@ def mixdown(tl):
     parts['plk'] = plate(echo(b['plk'], 0.75 * SPB, 0.18, 0.1, 6000), 0.6, 0.08)
     parts['pno'] = plate(b['pno'], 0.7, 0.1)
     parts['pad'] = chorus(b['pad'], 0.3, 0.003, 0.012)
-    parts['rise'] = b['rise']
     parts['bass'] = b['bass']
     parts['drums'] = b['drums']
     parts['shk'] = b['shk']
@@ -353,9 +333,9 @@ def shelf(x, f, db):
 
 
 def master(y):
-    """A bright digital master: glue, +3 dB of shine from 5 kHz up to the file's top, a clean limit."""
+    """A clean digital master: glue, +1.5 dB of shine from 5 kHz up to the file's top, a clean limit."""
     y = glue(y, -20, 2.0, 0.01, 0.15)
-    y = shelf(y, 5000, 3.0)
+    y = shelf(y, 5000, 1.5)
     y = signal.sosfiltfilt(signal.butter(2, 15500 / (SR / 2), 'low', output='sos'), y, axis=0)
     pk = np.max(np.abs(y)) + 1e-9
     return np.tanh(1.02 * y / pk) / np.tanh(1.02) * pk

@@ -265,12 +265,12 @@ listening, so her sounds are the most important ones in the game.
   0.25 s), its music and its effects alike; the game plays on behind Excel and its music runs on silently, so you come
   back to it mid-phrase. Once Excel is all the way in front its own music comes up (`DESK_MUSIC_FADE_IN_SEC`) and goes
   as you switch back (`DESK_MUSIC_FADE_OUT_SEC`); each time it picks up where it was left. It is the PC's own sound,
-  on the game's output but not the RPG's (no console top, no glue), and plays quietly: `MIX` 0.11, about 9 dB under
+  on the game's output but not the RPG's (no console top, no glue), and plays quietly: `MIX` 0.13, about 9 dB under
   the RPG's music (LUFS, as played), so her sounds stay on top while you hide.
 
   | Track | What |
   |---|---|
-  | The corporate job (`mus_excel`, 64 s, 32,000 Hz stereo, 64 kbit/s) | A clinical corporate job, everything Age of Judgment's music is not (#216): the stock music of a corporate video (the onboarding module, the town hall, the "our values" slide). 120 BPM on a grid (no swing, no human timing); C major on the four chords every corporate track uses (Cadd9, G, Am7, Fmaj7, a bar each, over and over); no tune to follow, only patterns: a synth pluck's ostinato in sixteenths (two saws a few cents apart, the filter snapping shut, 3-3-2 accents, alternating left and right), a clean piano pulsing eighths, a saw pad pumping under the beat, a round sine bass in eighths, a soft four-on-the-floor kick, claps on two and four, a shaker in sixteenths. The form: the band (8 bars), the pad joins (8), a break (pad free, the pluck's accents, whole-note piano, no drums: 8), the build back (the bass, then the drums, a clap roll and a noise riser into the top: 8). Hi-fi and dry: a small bright room, wide stereo, a bright digital master (+3 dB from 5 kHz). An exact loop like the RPG's music |
+  | The corporate job (`mus_excel`, 72 s, 32,000 Hz stereo, 64 kbit/s) | A clinical corporate job, everything Age of Judgment's music is not (#216): the stock music of a corporate video (the onboarding module, the town hall, the "our values" slide), downtempo. 80 BPM on a grid (no swing, no human timing); C major on the four chords every corporate track uses (Cadd9, G, Am7, Fmaj7, a bar each, over and over); no tune to follow, only patterns: a soft synth pluck's ostinato in eighths (two saws a few cents apart, the filter snapping shut, alternating left and right), a clean piano holding each chord (its top again on the three), a low still saw pad, a round sine bass. The form: calm (8 bars: pluck, piano, pad, bass held), the beat (8: half-time, a soft kick on the one and the and of two, a clap on the three, a shaker in eighths, the bass in halves), the break (8: the pluck's accents over the chords), back to calm. Hi-fi and dry: a small bright room, wide stereo, a clean digital master. An exact loop like the RPG's music |
 
   `test/excelaudio.py` checks the switch both ways, the track's level, the blink (#165) and the speaker (#167).
 - **The music on or off: the speaker in the PC's tray** (#167; `ui/prefs.ts`). Click it and the music goes, Age of
@@ -578,17 +578,20 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
     mid-phrase.
   - Restarting Excel's track at every switch: the intro over and over; it picks up where it was left.
   - Excel's track through the RPG's console chain: it is the PC's sound, not the game's.
-- **Excel's music is a clinical corporate job, not hold music** (0.141.0, #216; Paweł, 2026-11-30: the business theme
-  "sounds too much like our AOJ music, needs to change to sound like a corporate job, noticeably different than AOJ
-  music, so player feels the change to clinical corporate job from the videogame"). The hold music shared the Crypt's
-  bones: its tempo (96 BPM), a lead tune over a beat, a hall's echo; heard quietly behind Excel, the bones are what
-  carry. So the opposite on each: 120 BPM on a grid, no tune (patterns only), four chords on repeat, four on the floor
-  with claps, synth plucks and a pumping saw pad (electronic, where Age of Judgment's are sampled and acoustic), a clean
-  piano (Age of Judgment has none), hi-fi, dry and bright (it is lofi, dark and in a hall). My calls, for Paweł's
-  review: the corporate-video reference (2010s stock music on a Windows 98 PC: the clinical feel over the period);
-  the four-chord loop; 64 s; the level (as loud as played: `MIX` 0.13 to 0.11 for a file 1.5 LU louder). Rejected: a
-  marimba ostinato and a glockenspiel's ding (the stock music's own, but mallets and bells are the town's music box
-  again, #204's lesson); a lead tune (that was the shared bone); swing or human timing.
+- **Excel's music is a clinical corporate job, downtempo, not hold music** (0.141.0 and 0.141.1, #216; Paweł,
+  2026-11-30: the business theme "sounds too much like our AOJ music, needs to change to sound like a corporate job,
+  noticeably different than AOJ music, so player feels the change to clinical corporate job from the videogame"; then,
+  on 0.141.0 at 120 BPM: "slow the excel music way down, it has to be down tempo, it's too energetic"). The hold music
+  shared the Crypt's bones: its tempo (96 BPM), a lead tune over a beat, a hall's echo; heard quietly behind Excel, the
+  bones are what carry. So the opposite on each: on a grid, no tune (patterns only), four chords on repeat, synth
+  plucks and a saw pad (electronic, where Age of Judgment's are sampled and acoustic), a clean piano (Age of Judgment
+  has none), hi-fi, dry and bright (it is lofi, dark and in a hall); and downtempo: 80 BPM (between the town's 72 and
+  the Crypt's 96, with none of their instruments), the pluck in eighths, the chords held, a half-time beat in only a
+  third of the loop. My calls, for Paweł's review: the corporate-video reference (the clinical feel over the period);
+  the four-chord loop; 80 BPM; the beat only in the middle third; 72 s; the level (as loud as played, `MIX` 0.13).
+  Rejected: 0.141.0's 120 BPM with four on the floor, claps on two and four, a sixteenth ostinato, a pumping pad and a
+  riser (too energetic); a marimba ostinato and a glockenspiel's ding (the stock music's own, but mallets and bells
+  are the town's music box again, #204's lesson); a lead tune (that was the shared bone); swing or human timing.
 - **Excel's music is 90s office hold music, not mall wave** (0.134.0, #204; Paweł on the mall wave: it sounds too much
   like Age of Judgment's music, an RPG town, not a corporate job). The mall wave had the town's ingredients: a string
   pad, a vibraphone carrying the tune (a bell, the music box's cousin), a breathy flute, a big hall, a slow tempo. The

@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.141.1 (2026-11-30)
+
+- **Excel's music, downtempo** (#216, Paweł on 0.141.0: way slower, too energetic): 80 BPM (was 120), the pluck in
+  soft eighths (was sixteenths), the piano holding each chord (was pulsing eighths), the bass held, the pad still (no
+  pumping), a half-time beat in the middle third only (was four on the floor with claps throughout), no riser or clap
+  roll. 72 s loop; `MIX` 0.13 (as loud as played).
+
 ## 0.141.0 (2026-11-30)
 
 - **Excel's music is a clinical corporate job** (#216, Paweł: the business theme sounded too much like Age of
