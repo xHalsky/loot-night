@@ -192,9 +192,15 @@ rule when the debt grew. Her pink "Next morning" button; Enter, Space or Esc too
 (0.8 s), so a key held as the night ended doesn't skip it.
 
 **Morning screen** (grid doc 7h). A PC-98 dating-sim CG of her asleep over the whole frame, in her panel's 16 colours,
-picked by how the night ended (`morningScene`): green, asleep face down under the thick duvet, her feet out at the
-foot end; yellow, turned away with one foot out and her phone lit on your pillow; red, asleep on the couch wrapped
-in the duvet, the TV the only light; unplugged, the empty bed, her clip on her pillow and a note on yours. The caption
+drawn flat in 2D with her likeness (her face, long black hair with its cool sheen, pointed bangs, blush, the pink
+clip), seen from the bed's side, picked by how the night ended (`morningScene`): green, asleep on her side facing you
+with a little smile, in your tee, hugging your pillow under the thick duvet, her bare feet out at the foot end, soles
+to you, the sun through the blinds in stripes; yellow, the blinds shut, her back to you, her phone lit on the pillow
+past her face (its cool glow on the pillow and her hair), one foot out; red, asleep on the couch wrapped in the lilac
+duvet with a pout, the TV the only light; unplugged, the empty bed in grey light with the blinds up, the duvet folded
+back on her side, her clip in the dent of her pillow and a note with a heart on yours. What matters stays left of
+x 430 and above y 320 (the summary and the caption). Drawn by `tools/morning2d/` (`scenes.py --bake` writes
+`morning_img.js`). The caption
 in a night-plum window at the bottom; the summary in her beige paper window on the right (#205, the results' pair):
 the pink tab with the day ("Tuesday morning"; a replay "Tuesday, again"), the head line by how the night ended ("Good
 morning", "Morning", "Rough morning"; "Unplugged" in crimson) and the time, LAST NIGHT's three stars as small
@@ -584,6 +590,17 @@ happening.
   (the player never sees a Mood number); "Good morning", "Morning", "Rough morning" by ending; the key guard. Rejected:
   the Tonight sticky note and an Age of Judgment session card (Paweł picked her PC-98 window); a portrait of her on the
   results (no neutral portrait exists yet: the caught faces are angry, and her art is Paweł's).
+- **The mornings drawn flat, with her face** (0.138.0, #208; Paweł: "make them just 2d (not faux 3d like what we
+  have), use the likeness of the GF"). The 3D CGs showed her face down with only her hair and clip on the pillow, so
+  the one moment built around her never showed her. Now they are drawn like her other windows: flat shapes in her 16
+  colours with an ink outline, tones as 50% checkers, her head from the build's her (`tools/morning2d/her2d.py`), seen
+  from the bed's side a little above, so her face and her feet share the frame. The morning rules stay (the thick
+  duvet, her covered and comfy, only her feet out, suggestive only). My calls, for Paweł's review: green on her side
+  facing you with a little smile (face down hid her); yellow with the blinds shut so her phone is the light; red with
+  a pout (she went to sleep annoyed); her soles turned toward you (a 2D cheat; from the side they would be edge on).
+  Rejected: the 3D ray-marched pipeline (`design/redesign/page/tools/morning/`; it read as faux 3D, and a face from it
+  would not have been hers); a close up of her face on the pillow (it lost the feet and the bed); her hair fanned round
+  her head on the pillow (it read as a spiky halo; it falls to the side she lies on).
 - **The week, with what the build has** (0.77, #56). The schedule is the week doc's, as data, so it can be edited
   without code. My calls, for Paweł to check: Make her tea and the towel (the handoff's Tuesday door moves, which the
   week doc dropped for lean in) came in on Thursday in 0.77 and 0.78, standing in for the smart home's bubble tea and

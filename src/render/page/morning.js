@@ -3,8 +3,8 @@
 // step 3: one reward per star, and "Q4" on the morning). The night's end as a PC-98 dating-sim CG of her asleep, by how
 // the night ended (green: asleep in your shirt hugging your pillow; yellow: back turned, her phone lit; red: asleep on the
 // couch, the TV on; unplugged: an empty bed and a note), in her 16 colours; the summary in her panel's beige paper
-// window on the right, the caption in the caught window's night plum at the bottom. Baked: morning/ (a ray-marched 3D
-// pass, drawn soles laid over it, quantised to flat tones with 50% checkers) -> morning_img.js.
+// window on the right, the caption in the caught window's night plum at the bottom. Drawn flat in 2D with her likeness
+// (#208): tools/morning2d/scenes.py --bake -> morning_img.js.
 // ===========================================================================
 const MORNING_IDX = {};
 const MORNING_READY = typeof MORNING_SRC === 'undefined' ? Promise.resolve() : Promise.all(Object.entries(MORNING_SRC).map(([k, src]) => new Promise((res) => {

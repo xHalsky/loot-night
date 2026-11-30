@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.138.0 (2026-11-30)
+
+The mornings drawn flat in 2D, with her likeness (#208; Paweł: "make them just 2d (not faux 3d like what we have), use
+the likeness of the GF").
+
+- **Four new CGs** in her 16 colours, drawn like her other windows (flat shapes, ink outline, 50% checker tones), seen
+  from the bed's side a little above so her face and her feet share the frame:
+  - green: asleep on her side facing you with a little smile, in your tee, hugging your pillow, her feet out at the
+    foot end, soles to you, the sun through the blinds in stripes;
+  - yellow: the blinds shut, her back to you, her phone lit on the pillow past her face, one foot out;
+  - red: on the couch wrapped in the lilac duvet, a pout, the TV the only light;
+  - unplugged: the empty bed in grey light, the duvet folded back on her side, her clip on her pillow, the note with a
+    heart on yours.
+- Her head is the build's her (long black hair with its cool sheen, pointed bangs, blush hatching, the pink clip, no
+  glasses). The morning rules hold: the thick duvet, her covered, only her feet out.
+- New tool `tools/morning2d/` (`ink.py` the flat inking kit, `her2d.py` her head, `scenes.py` the four scenes;
+  `python3 tools/morning2d/scenes.py --bake` writes `src/render/page/morning_img.js`, 34 KB for all four, was 43 KB).
+  Stills in `design/morning2d/`. The 3D pipeline in `design/redesign/page/tools/morning/` is no longer used.
+- `test/morning.py` passes; seeded sims identical.
+
 ## 0.137.0 (2026-11-30)
 
 The last two pieces from the UI audit (#207).

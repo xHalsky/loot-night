@@ -71,7 +71,7 @@ small pieces and the interruptions; the note under the frame describes the state
 | `mono.js`, `textlab.js` | Explorations not taken (battle colour variants; bigger fonts): kept so the page runs | |
 | `bake_her.py` | Bakes the webcam views from prototype screenshots | §7b |
 | `tools/caught/` | The caught portraits: `gf_svg.js` (vector layers) → `render.js` (4×) → `compose.py` (PC-98 ramps) | §7e |
-| `tools/morning/` | The mornings: `scene.html` (WebGL SDF ray-marcher) → `compose.py` (ramps, ink), `sole.js` + `project.py` (the soles) | §7h |
+| `tools/morning/` | The mornings: `scene.html` (WebGL SDF ray-marcher) → `compose.py` (ramps, ink), `sole.js` + `project.py` (the soles) | §7h; replaced in the game by `tools/morning2d/` (flat 2D, #208) |
 
 **To rebuild:** put the font files in a `fonts/` folder next to `page/` (see Fonts), then run `python3 build.py` in
 `page/`. The built file already embeds them, so viewing needs nothing.

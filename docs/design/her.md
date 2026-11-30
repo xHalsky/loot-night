@@ -318,7 +318,7 @@ wears one, Goodwill +`GIFT_GOODWILL` (20) ("She's wearing the fluffy socks you g
 | Cat-ear hoodie | 199 | Top | One more tease a night, any night (`GIFT_CAT_TEASES`), and looking at her pays x`GIFT_CAT_GOODWILL` |
 
 She wears them at your door, on your lap, in the crack, in her selfies (the mirror one). The mornings' CGs are baked
-and don't change yet (Paweł's art). Expressions follow the situation: suspicious while she looks, smile when she
+(drawn flat with her likeness, #208; she sleeps in your tee) and don't change with the outfit yet (Paweł's art). Expressions follow the situation: suspicious while she looks, smile when she
 buys it, angry, then furious with an anger mark on later catches, pout when woken, blush and wink on lean
 visits and when she leans in. A small reaction bubble (?, !, heart, ...) over her head.
 
