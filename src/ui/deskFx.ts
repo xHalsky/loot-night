@@ -1,8 +1,7 @@
-// Her questions: she leans into your face from the right (#65), over the whole stage on its own canvas (drawLapFx),
-// and the DOM part of it (her line and three answers). Rules live in systems/lap.ts. (The dog and the cable fix moved
+// Her questions: she leans into your face from the right (#65), over the whole stage on its own canvas (drawLapFx);
+// her line and three answers are the renderer's (#207). Rules live in systems/lap.ts. (The dog and the cable fix moved
 // to the renderer in V6, #71: render/page/dog.js and cables.js, render/dogView.ts.)
 import { S } from '../core/state';
-import { LAP_QS } from '../systems/lap';
 import { drawHerPeek } from './her';
 import { herLook } from '../systems/wardrobe';
 
@@ -29,14 +28,4 @@ export function drawLapFx() {
   drawHerPeek(c, { outfit: look.outfit, face: l.face, blink: (t % 4.1) < 0.13 }, Math.min(2, l.sweet),
     PEEK_X + Math.round(ease * 600 / 3) * 3, PEEK_Y + Math.round((ease * 360 + breathe) / 3) * 3, 1);
 }
-
-/** DOM part of the lap scene: her line and the three answers. */
-export function lapUiHtml(): string {
-  const l = S.g.night?.lap;
-  if (!l) return '';
-  const bubble = `<div class="lap-bubble">${l.line}</div>`;
-  if (l.stage !== 'ask') return bubble;
-  const q = LAP_QS[l.q];
-  return `${bubble}<div class="lap-answers">${l.order.map(k => `<button class="lap-ans" data-act="lapAns" data-arg="${k}">${q.a[k]}</button>`).join('')}
-    <div class="lap-timer"><i style="width:${Math.max(0, Math.round(l.t / 7 * 20) * 5)}%"></i></div></div>`;
-}
+// Her line and the three answers are the renderer's since #207 (render/page/herask.js, main.ts drawHerAsk).

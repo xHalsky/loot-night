@@ -69,6 +69,8 @@ export const PK = {
   ebCursor: (kind) => ebCursorURL(kind),
   /** The dog's NO SIGNAL (V6, #71): the monitor's message box drifting on black, 474 x 232. */
   noSignal: (t) => drawNoSignal(t),
+  /** She turned the monitor off (#207): the monitor's own message box, the seconds left. */
+  monitorOff: (t, secs) => drawNoSignal(t, DESK_VARIANT, 1, ['MONITOR OFF', `She turned it off: ${secs} s`, 'The party fights on.']),
   /** The cuddle break (V9, #74; grid doc 7g) over the right screen, 492 x 360: bg (the right screen, four times a second,
    *  or null), st { p, warmth, jerk, near, mx, my (window px, null off it), secs }, and the close box's hit. */
   cuddle: (bg, st, t) => drawCuddleLive(bg, st, t),
@@ -80,6 +82,8 @@ export const PK = {
   morning: (scene, data, hover) => drawMorningLive(scene, data, hover),
   /** The night's results (#205), her plum window over a night sky; t: seconds since it came up (the medallions land). */
   results: (data, t, hover) => drawResultsLive(data, t, hover),
+  /** Her questions when she leans in (#207): her PC-98 window over the frame, see-through elsewhere. */
+  herAsk: (v, t) => drawHerAsk(v, t),
   /** The small pieces (V11, #76; grid doc 7k). Full frame, 640 x 360: pause; How to hide over the frame dimmed
    *  (frame or null to keep; black when paused); the microsleep's lids (lid 0..1) over the frame. Right screen,
    *  492 x 360: away from the PC (st { what, left, total } or { ask, yes, no }); the Goblin Fuel inspect window. */

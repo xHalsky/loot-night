@@ -13,6 +13,7 @@ declare module 'virtual:pagekit' {
     panel(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     ebreak(bg: HTMLCanvasElement | null, st: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     ebWarm(n: number, ms: number): boolean;
+    monitorOff(t: number, secs: number): HTMLCanvasElement;
     noSignal(t: number): HTMLCanvasElement;
     caught(rung: number, T: number, cost: string): HTMLCanvasElement;
     cuddle(bg: HTMLCanvasElement | null, st: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
@@ -36,6 +37,7 @@ declare module 'virtual:pagekit' {
     /** The title screen (#198): one frame, or null until its picture has loaded. */
     title(o: { t: number; intro?: number; glintT?: number; gold?: boolean; twist: boolean; fade: number; prompt: boolean; next: string; ver: string }): HTMLCanvasElement | null;
     titleIntroEnd(): number;
+    herAsk(v: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     results(data: unknown, t: number, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; lands: boolean[] };
     morning(scene: string, data: unknown, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     plan(frame: HTMLCanvasElement | null, layout: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };

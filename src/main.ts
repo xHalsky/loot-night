@@ -39,7 +39,8 @@ import { talkPick, openPhone, momReply, bossPick, closeGame, spawnInterrupt, ans
 import { openMonster, cancelMonster } from './systems/monster';
 import { monsterView, monsterTilt, monsterDown, monsterMove, monsterUp, monsterGrabbing, EB_SCENE } from './ui/monsterScene';
 import { setPeeking } from './systems/peek';
-import { drawLapFx, lapUiHtml } from './ui/deskFx';
+import { drawLapFx } from './ui/deskFx';
+import { LAP_QS } from './systems/lap';
 import { morningView, morningScene } from './render/morningView';
 import { resultsView } from './render/resultsView';
 import { cuddleView, winToCuddle, CUD_WIN } from './render/herWinView';
@@ -135,7 +136,7 @@ stage.innerHTML = `
     </div>
   </div>
   <canvas id="lapFx" width="1280" height="720"></canvas>
-  <div id="lapUi"></div>
+  <canvas id="askArea" width="640" height="360"></canvas>
   <div id="screens"></div>
   <button id="skipIntro" data-act="skipIntro" title="Testing only: straight to the town, no boot, no chat">Skip intro ›</button>
   <canvas id="modalArea" width="640" height="360"></canvas>
@@ -946,6 +947,23 @@ planCanvas.addEventListener('pointerdown', ev => {   // the ✕ or a click outsi
 });
 planCanvas.addEventListener('pointermove', ev => { const h = planHitAt(ev); planCanvas.style.cursor = !h || h.act === 'planClose' ? 'pointer' : 'default'; hover.key = ''; });
 
+// Her questions when she leans in (#207): her PC-98 window, the renderer's. The canvas lets clicks through; the stage
+// answers a click on a pill before anything under it.
+const askCanvas = el('askArea') as HTMLCanvasElement, askCtx = askCanvas.getContext('2d')!;
+let askHits: { x: number; y: number; w: number; h: number; act: string; arg: string }[] = [], askHover = -1;
+function drawHerAsk() {
+  const l = S.g.night?.lap, on = !!l && PK.ready() && !(l.stage === 'arrive' && l.t > 0.8) && !(l.stage === 'leave' && l.t < 0.5);
+  askCanvas.style.display = on ? 'block' : 'none';
+  if (!on || !l) { if (askHits.length) stage.style.cursor = ''; askHits = []; return; }
+  const q = LAP_QS[l.q];
+  const v = { stage: l.stage, n: l.stage === 'ask' ? l.asked + 1 : Math.max(1, l.asked), of: T.LAP_QUESTIONS, line: l.line, answers: l.order.map(k => q.a[k]), timer: l.t / T.LAP_ASK_SEC, secs: Math.max(0, l.t), hover: askHover };
+  const r = PK.herAsk(v, performance.now() / 1000);
+  askCtx.clearRect(0, 0, 640, 360); askCtx.drawImage(r.canvas, 0, 0); askHits = r.hits;
+}
+const askHitAt = (ev: PointerEvent) => { if (askCanvas.style.display !== 'block') return null; const p = toStage(ev), x = p.x / 2, y = p.y / 2; return askHits.find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) ?? null; };
+stage.addEventListener('pointerdown', ev => { const h = askHitAt(ev); if (!h) return; ev.preventDefault(); ev.stopImmediatePropagation(); const l = S.g.night?.lap; if (l) actions.lapAns(String(l.order[Number(h.arg)])); }, true);
+stage.addEventListener('pointermove', ev => { const h = askHitAt(ev); askHover = h ? Number(h.arg) : -1; if (askCanvas.style.display === 'block') stage.style.cursor = h ? 'pointer' : ''; }, true);
+
 // The morning (V10, #75): her CG by how the night ended, the summary and the caption, all the renderer's. Still, so it
 // is drawn again only when something changes (the renderer keeps the last picture).
 const morningCanvas = el('morningArea') as HTMLCanvasElement, morningCtx = morningCanvas.getContext('2d')!;
@@ -1462,7 +1480,7 @@ function render() {
       const lc = (el('lapFx') as HTMLCanvasElement).getContext('2d')!; lc.imageSmoothingEnabled = false;
       lc.drawImage(PK.lap(performance.now() / 1000, { say: n.lapSay?.text, mouse: n.lapMouse > 0 }), 0, 0, 1280, 720);
     }
-    setHtml('lapUi', lapUiHtml());
+    drawHerAsk();
     el('desk').classList.toggle('yawn', n.yawn > 0);
     el('ui').classList.toggle('off', n.monitor === 'excel' || n.monitorOff > 0 || !!n.switching);   // the side panel is on the screen: it goes with it
   }

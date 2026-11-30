@@ -243,7 +243,8 @@ Excel takes 1 to 2.5 s ([desk.md](desk.md)): commit on the hallway cue or earlie
 
 **Caught (ladder per night).** Every catch: the scare and a sting, Mood +`CATCH_MOOD`, and Guilt (party
 −`GUILT_DMG` damage for `GUILT_SEC`, [synergy.md](synergy.md)). 1st: Flow reset too. 3rd and later: she turns the
-monitor off for `MONITOR_OFF_SEC` and Flow resets.
+monitor off for `MONITOR_OFF_SEC` and Flow resets: black, with the monitor's own message box drifting on it as NO
+SIGNAL does (MONITOR OFF, "She turned it off: 7 s", "The party fights on."; #207, `PK.monitorOff`).
 
 **The caught screen** (grid doc 7e). Her, head and shoulders, in your doorway with the hallway light behind her, a
 late PC-98 dating-sim portrait over the whole frame, one face per rung: a stern glare, then her glasses blank white
@@ -266,8 +267,10 @@ raises it. At `WAKE_UP` she gets up and comes to your door (never a fake-out), t
 **She leans into your face.** After a passed visit, while she is happy (`LAP_CHANCE` 40%, at most every
 `LAP_MIN_GAP_SEC`), she leans in between you and the screen: in from outside the right edge, over the whole
 frame (the webcam, the monitor, the desk; the rest dims), bent forward with her head tilted, chest up, her body
-running off the bottom right (`drawHerPeek` in `src/ui/her.ts`, `drawLapFx` in `src/ui/deskFx.ts`). Her line
-sits by her face, your three answers on the left. Hotkeys still work (#9). No visits or phone meanwhile. She asks
+running off the bottom right (`drawHerPeek` in `src/ui/her.ts`, `drawLapFx` in `src/ui/deskFx.ts`; her picture is
+the prototype's until Paweł's art). Her line and your answers are in her PC-98 window on the left (#207;
+`render/page/herask.js`, grid doc 7m): her name on a pink tab, SHE LEANS IN 1/3 in rose with her seconds, her line in
+beige, her time in a pink bar, your three answers as pink pills (rose under the pointer). Hotkeys still work (#9). No visits or phone meanwhile. She asks
 `LAP_QUESTIONS` (3) questions, `LAP_ASK_SEC` each, with a sweet, a meh and a rude answer, shuffled;
 silence is meh. Two sweet: she kisses your cheek and leaves happy (Mood `LAP_HAPPY_MOOD`, no visits for
 `LAP_CALM_SEC`). Two rude: she sulks off ("Fine. Enjoy your elf."). Poses change with each sweet answer
@@ -320,6 +323,12 @@ buys it, angry, then furious with an anger mark on later catches, pout when woke
 visits and when she leans in. A small reaction bubble (?, !, heart, ...) over her head.
 
 ## Decisions
+
+- **Her questions in her window** (0.137.0, #207; the UI audit after Paweł: update every window the latest redesign
+  never touched). The leaning-in questions kept the prototype's DOM speech bubble and white pills in its handwritten
+  font; now they use her PC-98 window as her moments do (7m). Her own picture stays the prototype's (her art is
+  Paweł's). My calls: her line moves from a bubble by her face into the window (a dating-sim text window), the window's
+  top stays put while the answers come and go; a click on a pill is answered before anything under it.
 
 - **Her words are speech bubbles from behind the door, not feed lines** (0.102.0, #139; Paweł, 2026-11-27): the game
   chat is the PC's log, and she is in the flat, not in it; a manga bubble from the door puts her voice where she is.

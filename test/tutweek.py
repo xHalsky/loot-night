@@ -148,7 +148,7 @@ async def main():
         html = open('dist/index.html').read()
         for bad in ["'Q4 tonight'", 'Your Q4 pay', 'Q4 last night', 'Q4 makes half']:
             check(bad not in html, f'no "{bad}" in the build')
-        for good in ["Tonight's pay", 'Your pay is up 25%', 'Excel pay: +$', 'Excel makes half the Noise.']:
+        for good in ["Tonight's pay", 'Your pay is up 25%', 'Excel pay', 'Excel makes half the Noise.']:   # the morning's row (#205)
             check(good in html, f'"{good}" in the build')
         await cx.close()
         await b.close()

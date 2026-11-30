@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.137.0 (2026-11-30)
+
+The last two pieces from the UI audit (#207).
+
+- **Her questions when she leans in** use her PC-98 window (grid doc 7m) instead of the prototype's DOM bubble and
+  white pills: her name on a pink tab, SHE LEANS IN 1/3 and her seconds, her line, her time in a pink bar, your three
+  answers as pink pills (rose under the pointer). Her picture stays the prototype's (Paweł's art). The DOM `#lapUi` and
+  its styles went.
+- **She turned the monitor off** (her third catch): the monitor's own message box drifting on black, as NO SIGNAL
+  does: MONITOR OFF, "She turned it off: 7 s", "The party fights on." (`PK.monitorOff`; it was canvas text in
+  Pixelify Sans).
+- `test/tutweek.py` looks for the morning's "Excel pay" row (#205 made it a status row). Seeded sims identical.
+
 ## 0.136.0 (2026-11-30)
 
 The RPG's last DOM windows, in the renderer (#206; the UI audit after Paweł: update every window the latest redesign

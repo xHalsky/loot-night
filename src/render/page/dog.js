@@ -442,16 +442,17 @@ function dogCard(V, t) {
 }
 // NO SIGNAL: the monitor's own message box, drifting on black (the party fights on behind it, unseen)
 let NOSIG_CANVAS = null;
-function drawNoSignal(t, v = DESK_VARIANT, flick = 1) {
+// msg: the box's lines (the first in moon, the rest in steel); the monitor off (#207) uses it with its own words
+function drawNoSignal(t, v = DESK_VARIANT, flick = 1, msg = ['NO SIGNAL', 'check the cable']) {
   if (!NOSIG_CANVAS) { NOSIG_CANVAS = document.createElement('canvas'); NOSIG_CANVAS.width = GS_W; NOSIG_CANVAS.height = GS_H; }
   setRes(GS_W, GS_H);
   const F = buf('nosig', GS_W, GS_H); clearFrame(F); bind(F); CLIP = null;
   rectI(0, 0, W, H, P.void);
   if (flick >= 1) {
-    const bw = 120, bh = 38, px = (t * 9) % (2 * (W - bw)), py = (t * 6) % (2 * (H - bh)), x = Math.round(px < W - bw ? px : 2 * (W - bw) - px), y = Math.round(py < H - bh ? py : 2 * (H - bh) - py);
+    const bw = Math.max(120, ...msg.map((m) => measure(m, 'tiny') + 20)), bh = 25 + (msg.length - 1) * 13 - (msg.length > 2 ? (msg.length - 2) * 4 : 0);
+    const px = (t * 9) % (2 * (W - bw)), py = (t * 6) % (2 * (H - bh)), x = Math.round(px < W - bw ? px : 2 * (W - bw) - px), y = Math.round(py < H - bh ? py : 2 * (H - bh) - py);
     rectI(x, y, bw, bh, P.s2); frameI(x, y, bw, bh, P.s3); rectI(x + 1, y + 1, bw - 2, 1, P.s4);
-    text('NO SIGNAL', x + bw / 2, y + 8, 'tiny', P.moon, { align: 'c' });
-    text('check the cable', x + bw / 2, y + 21, 'tiny', P.s5, { align: 'c' });
+    msg.forEach((m, k) => text(m, x + bw / 2, y + 8 + (k ? 13 + (k - 1) * 9 : 0), 'tiny', k ? P.s5 : P.moon, { align: 'c' }));
   } else { for (let y = 0; y < H; y += 3) rectI(0, y, W, 1, P.s1); }
   usePal(deskSet(v));
   composeInto(NOSIG_CANVAS.getContext('2d'), F, { lights: [], ambient: [1, 1, 1], tint: 0, vig: 0 }, 0);
