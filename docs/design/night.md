@@ -193,7 +193,8 @@ rule when the debt grew. Her pink "Next morning" button; Enter, Space or Esc too
 
 **Morning screen** (grid doc 7h). A PC-98 dating-sim CG of her asleep over the whole frame, in her panel's 16 colours,
 drawn flat in 2D with her likeness (her face, long black hair with its cool sheen, pointed bangs, blush, the pink
-clip), seen from the bed's side, picked by how the night ended (`morningScene`): green, asleep on her side facing you
+clip) and an adult woman's proportions (her head about a seventh of her height), seen from the bed's side, picked by
+how the night ended (`morningScene`): green, asleep on her side facing you
 with a little smile, in your tee, hugging your pillow under the thick duvet, her bare feet out at the foot end, soles
 to you, the sun through the blinds in stripes; yellow, the blinds shut, her back to you, her phone lit on the pillow
 past her face (its cool glow on the pillow and her hair), one foot out; red, asleep on the couch wrapped in the lilac
@@ -601,6 +602,13 @@ happening.
   Rejected: the 3D ray-marched pipeline (`design/redesign/page/tools/morning/`; it read as faux 3D, and a face from it
   would not have been hers); a close up of her face on the pillow (it lost the feet and the bed); her hair fanned round
   her head on the pillow (it read as a spiky halo; it falls to the side she lies on).
+- **She reads as an adult woman in the mornings** (0.138.1, #209; Paweł on 0.138.0: she looked chibi, like a child).
+  The first flat pass gave her a head almost half her length and feet half a head long. Now she is drawn to an adult
+  woman's proportions ([eye-candy.md](eye-candy.md), the rule): her head about a seventh of her height, a narrower face
+  with a chin, the eyes at mid-head, a nose and lips, a longer neck, a waist and a hip under the duvet, long legs, feet
+  as long as her head. So the whole of her fits left of x 430, the shot is wider and her face smaller (about 55 px).
+  Rejected: keeping the big head and cutting her legs off at the frame (the feet are the morning's point), a camera
+  that shrinks her body in perspective behind a near head (a big head over a small body reads young again).
 - **The week, with what the build has** (0.77, #56). The schedule is the week doc's, as data, so it can be edited
   without code. My calls, for Paweł to check: Make her tea and the towel (the handoff's Tuesday door moves, which the
   week doc dropped for lean in) came in on Thursday in 0.77 and 0.78, standing in for the smart home's bubble tea and

@@ -50,22 +50,28 @@ function cuddleFace9(x, y, wm, t) {
   const hair = { fill: C.plum, shade: C.void, hi: C.purple, hiCut: -0.55, line: C.void }, skin = { fill: C.skin, shade: C.beige, line: C.brown, cut: 0.4 };
   const I = PHONEOS.vPaint(W, H, (i, j) => ((i + j) & 1 ? C.plum : C.purple), [
     { poly: [[0, 44], [22, 38], [56, 46], [56, 62], [0, 62]], fill: C.void, shade: C.void, line: C.void },   // your shoulder
-    { poly: [[10, 12], [40, 6], [52, 26], [50, 54], [34, 60], [16, 52]], ...hair },                         // her hair over it
-    { ell: [30, 30, 13, 15], ...skin },                                                                      // her face, tilted on you
-    { poly: [[14, 18], [24, 10], [38, 9], [46, 17], [44, 26], [38, 22], [33, 26], [28, 21], [22, 26], [17, 24]], ...hair },   // the bangs
+    // an adult woman's face (#208): an oval that tapers to her chin, the eyes at the middle of her head, a nose,
+    // lips, a slender neck; her long hair falls past your shoulder
+    { poly: [[10, 10], [40, 4], [52, 24], [53, 62], [8, 62], [8, 44]], ...hair },                            // her hair over it
+    { poly: [[25, 40], [35, 40], [36, 62], [24, 62]], fill: C.beige, shade: C.tan, line: C.brown },          // her neck
+    { poly: [[19, 18], [41, 18], [42, 29], [39, 38], [33, 45], [30, 46], [27, 45], [21, 38], [18, 29]], ...skin },   // her face, on you
+    { poly: [[15, 16], [24, 8], [38, 7], [46, 15], [45, 22], [41, 19], [37, 23], [33, 19], [29, 23], [25, 19], [21, 23], [17, 21]], ...hair },   // the bangs
+    { poly: [[17, 18], [21, 20], [20, 46], [16, 50], [13, 40]], ...hair }, { poly: [[43, 18], [39, 20], [40, 46], [44, 50], [47, 40]], ...hair },   // the locks by her face
   ]);
   const put = (i, j, c) => { if (i >= 0 && j >= 0 && i < W && j < H) I[j * W + i] = c; };
-  // eyes: open and soft, then closed, closed and smiling, asleep
-  for (const ex of [23, 34]) {
-    if (step === 0) { for (let i = 0; i < 5; i++) put(ex + i, 30, C.void); put(ex + 1, 31, C.moss); put(ex + 2, 31, C.void); put(ex + 3, 31, C.moss); put(ex + 2, 32, C.moss); }
-    else if (step === 3) { for (let i = 0; i < 5; i++) put(ex + i, 32 - (i === 0 || i === 4 ? 0 : 1) + 1, C.void); }
-    else { for (let i = 0; i < 5; i++) put(ex + i, 31 + (i === 0 || i === 4 ? 0 : 1), C.void); }
+  // eyes: open and soft, then closed, closed and smiling, asleep; long lashes at the outer corners
+  for (const [ex, o] of [[22, -1], [33, 1]]) {
+    if (step === 0) { for (let i = 0; i < 6; i++) put(ex + i, 27, C.void); put(ex + 1, 28, C.moss); put(ex + 2, 28, C.void); put(ex + 3, 28, C.void); put(ex + 4, 28, C.moss); }
+    else if (step === 3) { for (let i = 0; i < 6; i++) put(ex + i, 28 + (i === 0 || i === 5 ? 0 : 1), C.void); }
+    else { for (let i = 0; i < 6; i++) put(ex + i, 28 + (i === 0 || i === 5 ? -1 : 0), C.void); }
+    put(o < 0 ? ex - 1 : ex + 6, 26, C.void);   // the lash
   }
-  if (step >= 2) for (const ex of [22, 36]) for (let i = 0; i < 5; i += 2) { put(ex + i, 35, C.rose); put(ex + i + 1, 36, C.rose); }   // a blush
-  if (step === 2) { put(28, 39, C.rose); put(29, 40, C.rose); put(30, 40, C.rose); put(31, 39, C.rose); }   // a smile
-  else { put(29, 39, C.rose); put(30, 39, C.rose); }
-  for (const [a, b] of [[0, -2], [2, 0], [1, 2], [-1, 2], [-2, 0]]) put(44 + a, 14 + b, C.pink);   // the clip
-  put(44, 14, C.gold);
+  put(30, 32, C.beige); put(30, 33, C.beige); put(29, 34, C.beige);   // her nose
+  if (step >= 2) for (const ex of [21, 35]) for (let i = 0; i < 4; i += 2) { put(ex + i, 32, C.rose); put(ex + i + 1, 33, C.rose); }   // a blush
+  if (step === 2) { put(27, 37, C.brown); put(28, 38, C.brown); put(29, 38, C.brown); put(30, 38, C.brown); put(31, 37, C.brown); put(29, 39, C.rose); }   // a smile, her lips
+  else { for (let i = 27; i <= 31; i++) put(i, 38, C.brown); put(28, 39, C.rose); put(29, 39, C.rose); put(30, 39, C.rose); }
+  for (const [a, b] of [[0, -2], [2, 0], [1, 2], [-1, 2], [-2, 0]]) put(43 + a, 12 + b, C.pink);   // the clip
+  put(43, 12, C.gold);
   // frame it: a little lilac window, and "z" rising when she's asleep
   for (let j = -1; j <= H; j++) for (let i = -1; i <= W; i++) { if (i === -1 || j === -1 || i === W || j === H) putI(x + i, y + j, C.lilac); else putI(x + i, y + j, I[j * W + i]); }
   if (step === 3) { const k = Math.floor(t * 1.5) % 3; text('z', x + W - 10, y + 6 - k * 2, 'tiny', C.lilac); }

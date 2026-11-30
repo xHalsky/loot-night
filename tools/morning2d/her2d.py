@@ -27,11 +27,15 @@ DRAPE_STRANDS = [[(-14, -42), (-34, -30), (-42, -6), (-46, 24), (-52, 54)], [(-6
                  [(-22, -39), (-40, -22), (-46, 4), (-50, 34), (-56, 60)], [(-30, -28), (-34, 0), (-36, 28), (-38, 52)]]
 SPREAD2 = [(-30, 34), (-44, 22), (-58, 2), (-52, -16), (-62, -34), (-46, -46), (-48, -62), (-26, -60), (-14, -74), (2, -60), (22, -66), (30, -50), (46, -44), (38, -28), (30, -10), (0, -28)]
 SPREAD = [(-34, 30), (-46, 0), (-50, -34), (-36, -58), (-10, -66), (18, -62), (40, -46), (40, -20), (30, -8), (14, -30), (-14, -32), (-30, -8)]
-FACE = [(-19, -12), (-18.5, 6), (-12, 19), (-3, 25), (0, 25.5), (3, 25), (12, 19), (18.5, 6), (19, -12), (12, -22), (0, -25), (-12, -22)]
-NECK = [(-7, 16), (7, 16), (8, 36), (-8, 36)]
-BANGS = [(-23, -24), (-14, -35), (0, -38), (14, -35), (23, -24), (23, -9), (19, -3), (16, -10), (12, -2), (8, -9), (3, -1), (-2, -8), (-6, -1),
-         (-10, -8), (-14, -2), (-17, -9), (-20, -3), (-23, -10)]
-LOCK_L = [(-17, -14), (-24, -12), (-25, 10), (-23, 34), (-18, 48), (-16, 34), (-15, 12), (-14, -2)]
+# An adult woman's head (#208 after Paweł: the first pass read as a child): an oval face that tapers from the
+# cheekbones to a defined chin, the eyes at the middle of the head (crown -39, chin 24), a slender neck, side locks
+# framing it; the bangs end above the brows.
+FACE = [(-16, -14), (-16.4, -3), (-15.2, 6), (-12, 13), (-6.5, 20), (-2, 23.4), (0, 24), (2, 23.4), (6.5, 20), (12, 13), (15.2, 6),
+        (16.4, -3), (16, -14), (10, -22), (0, -25), (-10, -22)]
+NECK = [(-6, 14), (6, 14), (6.4, 42), (-6.4, 42)]
+BANGS = [(-22, -24), (-14, -35), (0, -38), (14, -35), (22, -24), (21, -12), (18, -7), (15, -12), (11, -6), (7.5, -11), (3, -5.5), (-1.5, -10.5),
+         (-5.5, -5.5), (-9.5, -10.5), (-13, -6.5), (-16, -11.5), (-19, -7), (-21.5, -12)]
+LOCK_L = [(-15.5, -14), (-22, -12), (-23, 10), (-22, 36), (-18, 58), (-15, 40), (-14, 14), (-13.5, -2)]
 LOCK_R = [(x * -1, y) for x, y in LOCK_L]
 
 
@@ -51,8 +55,9 @@ def head(p, ox, oy, rot, s=1.0, mood='sweet', clip_side=1, hair_spread=None, bac
     ids['neck'] = p.shape(catmull(T(NECK), n=4), C['pink'], C['brown'])
     ids['face'] = p.shape(catmull(T(FACE)), C['skin'], C['brown'])
     # the face's shade: the side away from the light, under the bangs
-    p.tone(ids['face'], catmull(T([(-21, -14), (-21, 30), (-10, 30), (-14, 8), (-16, -6)])), C['pink'], band=1)
-    p.tone(ids['face'], catmull(T([(-22, -14), (22, -14), (22, -6), (0, -3), (-22, -6)])), C['pink'], band=1)
+    p.tone(ids['face'], catmull(T([(-19, -14), (-19, 28), (-8, 28), (-12.5, 10), (-14, -4)])), C['pink'], band=1)
+    p.tone(ids['face'], catmull(T([(-20, -16), (20, -16), (20, -11), (0, -8), (-20, -11)])), C['pink'], band=1)
+    p.tone(ids['face'], catmull(T([(-6, 19), (0, 21), (6, 19), (6, 26), (-6, 26)]), n=4), C['pink'], band=1)   # under the chin
     ids['lockL'] = p.shape(catmull(T(LOCK_L)), C['plum'], C['void'])
     ids['lockR'] = p.shape(catmull(T(LOCK_R)), C['plum'], C['void'])
     ids['bangs'] = p.shape(catmull(T(BANGS), n=6), C['plum'], C['void'])
@@ -72,33 +77,33 @@ def face_lines(p, ids, mood='sweet', blush=True, s=1.0):
     T = ids['T']
     w = 2 if s >= 2 else 1
     for sgn in (-1, 1):
-        # a closed eye: a soft downward arc, heavier to its outer corner, lashes off it
-        eye = [(sgn * 4, 2.5), (sgn * 7, 4.6), (sgn * 10.5, 4.8), (sgn * 13.5, 3.2), (sgn * 15, 1.6)]
+        # a closed eye at the middle of her head: a long, shallow arc, its outer end swept out into lashes
+        eye = [(sgn * 3.5, -1.6), (sgn * 6.5, -0.4), (sgn * 10, -0.2), (sgn * 12.8, -1.2)]
         p.line(catmull(T(eye), closed=False, n=8), C['void'], width=w)
-        p.line(catmull(T([(x, y + 0.7) for x, y in eye[1:4]]), closed=False, n=6), C['void'], width=w)
-        p.line(T([(sgn * 15, 1.6), (sgn * 17.2, 0.6)]), C['void'], width=w)
-        p.line(T([(sgn * 13.5, 3.4), (sgn * 15.6, 5.0)]), C['void'], width=w)
-        if s >= 2:   # close up: the lid's crease above, a lash between
-            p.line(catmull(T([(sgn * 5, 0.4), (sgn * 9, 1.4), (sgn * 13, 0.6)]), closed=False, n=6), C['pink'])
-            p.line(T([(sgn * 10.5, 5.2), (sgn * 11, 6.6)]), C['void'])
-            p.line(T([(sgn * 8, 5.1), (sgn * 8.2, 6.3)]), C['void'])
-        # the brow, a thin soft line under the bangs' tips
-        p.line(catmull(T([(sgn * 5, -6.5), (sgn * 10, -8), (sgn * 15, -7.4)] if mood == 'pout' else [(sgn * 5, -8), (sgn * 10, -9.2), (sgn * 15, -8.4)]), closed=False, n=5), C['brown'], clip=p.S == ids['face'])
-        if blush:   # blush: rose hatching across the cheek, as the build's her
-            cx, cy = sgn * 11, 10
-            for k in range(4):
-                p.line(T([(cx - 4 + k * 2.4, cy + 2.2), (cx - 2.2 + k * 2.4, cy - 2)]), C['rose'])
-    # nose and mouth
-    p.line(T([(0.4, 9.6), (1.0, 11.0)]), C['pink'], width=w)
+        p.line(T([(sgn * 12.8, -1.2), (sgn * 15, -2.6)]), C['void'], width=w)
+        p.line(T([(sgn * 12.2, -0.6), (sgn * 14.6, 0.6)]), C['void'], width=w)
+        p.line(catmull(T([(sgn * 4.5, -4.2), (sgn * 8.5, -3.6), (sgn * 12, -4.2)]), closed=False, n=6), C['pink'], clip=p.S == ids['face'])   # the lid's crease
+        # the brow: long and slim, just under the bangs
+        p.line(catmull(T([(sgn * 4, -7.4), (sgn * 9, -9.2), (sgn * 14, -8.4)] if mood == 'pout' else [(sgn * 4, -8.6), (sgn * 9, -9.8), (sgn * 14, -9.2)]), closed=False, n=5), C['brown'], clip=p.S == ids['face'])
+        if blush:   # a light blush: three short rose hatches high on the cheek
+            cx, cy = sgn * 10.5, 5
+            for k in range(3):
+                p.line(T([(cx - 3 + k * 2.6, cy + 1.6), (cx - 1.6 + k * 2.6, cy - 1.6)]), C['rose'])
+    # the nose: its bridge and a shadow under its tip
+    p.line(T([(0.6, 2.5), (1.6, 7.2)]), C['pink'], width=w)
+    p.line(T([(-0.8, 8.4), (1.8, 8.4)]), C['pink'], width=w)
+    # the lips: the upper lip's line with its dip, the lower lip a short rose stroke
     if mood == 'pout':
-        p.line(catmull(T([(-3, 17.5), (0, 16.6), (3, 17.5)]), closed=False, n=4), C['brown'], width=w)
+        p.line(catmull(T([(-3.6, 13.4), (-1, 12.6), (0, 13), (1, 12.6), (3.6, 13.4)]), closed=False, n=4), C['brown'], width=w)
+        p.line(T([(-1.6, 15), (1.6, 15)]), C['rose'], width=w)
     else:
-        p.line(catmull(T([(-3.2, 16.2), (-1, 17.6), (1, 17.6), (3.2, 16.2)]), closed=False, n=4), C['brown'], width=w)
-        p.line(T([(-1, 18.6), (1, 18.6)]), C['rose'])
+        p.line(catmull(T([(-3.8, 12.6), (-1.2, 13.4), (0, 13.1), (1.2, 13.4), (3.8, 12.6)]), closed=False, n=4), C['brown'], width=w)
+        p.line(T([(-1.6, 14.8), (1.6, 14.8)]), C['rose'], width=w)
 
 
-BACK_ROUND = [(-31, -6), (-29, -28), (-16, -39), (0, -41), (16, -39), (29, -28), (32, -6), (31, 14), (24, 30), (10, 38), (0, 39), (-10, 38),
-              (-24, 30), (-31, 14)]
+# her head from behind: about three quarters as wide as it is long, as an adult's (its hair included)
+BACK_ROUND = [(-24, -6), (-22.5, -28), (-12.5, -39), (0, -41), (12.5, -39), (22.5, -28), (25, -6), (24, 14), (19, 30), (8, 38), (0, 39), (-8, 38),
+              (-19, 30), (-24, 14)]
 
 
 def head_back(p, ox, oy, rot, s=1.0, drape=True):
@@ -112,13 +117,13 @@ def head_back(p, ox, oy, rot, s=1.0, drape=True):
         p.tone(sp, catmull(T([(-6, -44), (-26, -39), (-40, -26), (-46, -4), (-49, 22), (-53, 48), (-49, 48), (-45, 22), (-42, -4), (-36, -24), (-24, -35), (-6, -40)]), n=6), C['purple'], band=1)
     ids['neck'] = p.shape(catmull(T([(-9, 26), (9, 26), (10, 46), (-10, 46)]), n=4), C['pink'], C['brown'])
     # the edge of her cheek and jaw past her hair, on the side up off the pillow
-    ids['cheek'] = p.shape(catmull(T([(24, 4), (32, 8), (35.5, 18), (32, 30), (22, 39), (18, 24)]), n=5), C['skin'], C['brown'])
-    p.tone(ids['cheek'], catmull(T([(14, 0), (24, 4), (22, 36), (14, 36)]), n=3), C['pink'], band=1)
+    ids['cheek'] = p.shape(catmull(T([(19, 2), (25.5, 6), (28, 16), (25, 28), (16, 37), (13, 22)]), n=5), C['skin'], C['brown'])
+    p.tone(ids['cheek'], catmull(T([(10, 0), (19, 4), (17, 36), (10, 36)]), n=3), C['pink'], band=1)
     ids['back'] = p.shape(catmull(T(BACK_ROUND)), C['plum'], C['void'])
     # the sheen: a wide band across the back of her head, purple with denim in its middle
-    sheen = [(-30, -12), (-20, -27), (0, -33), (20, -27), (30, -12), (29, -4), (18, -17), (0, -22), (-18, -17), (-29, -4)]
+    sheen = [(-24, -12), (-16, -27), (0, -33), (16, -27), (24, -12), (23, -4), (14, -17), (0, -22), (-14, -17), (-23, -4)]
     p.tone(ids['back'], catmull(T(sheen)), C['purple'], band=1)
-    p.tone(ids['back'], catmull(T([(-22, -20), (0, -28), (22, -20), (21, -17), (0, -25), (-21, -17)]), n=6), C['denim'], band=0)
+    p.tone(ids['back'], catmull(T([(-17, -20), (0, -28), (17, -20), (16, -17), (0, -25), (-16, -17)]), n=6), C['denim'], band=0)
     # the hair parted over her nape, falling to both sides
     ids['nape'] = [p.shape(catmull(T([(-2, 18), (-14, 26), (-22, 40), (-18, 56), (-10, 44), (-4, 32)]), n=5), C['plum'], C['void']),
                    p.shape(catmull(T([(2, 18), (14, 26), (22, 40), (18, 56), (10, 44), (4, 32)]), n=5), C['plum'], C['void'])]
@@ -129,7 +134,7 @@ def head_back(p, ox, oy, rot, s=1.0, drape=True):
 def back_strands(p, ids):
     T = ids['T']
     for k in range(5):
-        x = -20 + k * 10
+        x = -16 + k * 8
         p.line(catmull(T([(x * 0.6, -36), (x * 1.0, -14), (x * 0.95, 12), (x * 0.5, 30)]), closed=False, n=6), C['void'], clip=p.S == ids['back'])
     if 'spread' in ids:
         for st in DRAPE_STRANDS:

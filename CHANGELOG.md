@@ -3,6 +3,23 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.138.1 (2026-11-30)
+
+She reads as an adult woman in every picture (#209; Paweł on 0.138.0: "the GF looks too chibi. She looks like a child.
+We need to make sure every picture depicts a woman, as per strict steam requirements").
+
+- **The mornings redrawn to an adult woman's proportions:** her head about a seventh of her height (it was almost
+  half her length), an oval face tapering to a chin with the eyes at mid-head, a nose and lips, a longer neck; under
+  the duvet her shoulder, waist and hip and long legs with her knees drawn up; her feet as long as her head. The shot
+  is wider so all of her fits left of the summary. Yellow lies the same way with her back to you, his tee on her back,
+  her phone on your pillow by the wall.
+- **Breakfast** (the photo under the summary): a smaller head, wider shoulders, a waist under the shirt, longer legs.
+- **The cuddle close-up:** an adult face (it was round with tiny features) and her neck.
+- **The jersey selfie:** the jersey's number is 99 (17 could read as her age); her head drawn to an adult proportion.
+- Checked and already adult: her doorway and panel sprite, the caught portraits, the lap sit, the lean-in views.
+- The rule is in `docs/design/eye-candy.md`: proportions, face, no age cues, a check before any picture of her ships.
+- `test/morning.py`, `test/herwin.py` and `test/selfies.py` pass; seeded sims identical.
+
 ## 0.138.0 (2026-11-30)
 
 The mornings drawn flat in 2D, with her likeness (#208; Paweł: "make them just 2d (not faux 3d like what we have), use

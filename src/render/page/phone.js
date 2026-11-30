@@ -757,21 +757,24 @@ function selfieArt(key) {
       return v - 0.08 > bay(x, y) * 0.5 + 0.35 ? C.lilac : v > bay(x, y) * 0.5 + 0.08 ? C.purple : C.plum;
     };
     const hemTex = (x, y, c) => (y >= 171 && y <= 172 ? C.moon : c);
+    // her head at an adult woman's proportion to her body (#208): drawn about 0.86 of the first stand-in's size,
+    // scaled about her chin
+    const K = 0.86, hx = (x) => 92 + (x - 92) * K, hy = (y) => 61 + (y - 61) * K, hp = (pts) => pts.map(([x, y]) => (y <= 62 ? [hx(x), hy(y)] : [x, y]));
     const S = [
       { poly: [[128, 150], [180, 144], [180, 240], [122, 240]], fill: C.beige, shade: C.tan, line: C.plum, light: [0.2, 0.9], cut: 0.1 },   // the bed behind her
-      { poly: [[71, 22], [113, 22], [124, 52], [128, 118], [121, 132], [112, 126], [108, 86], [76, 86], [72, 126], [63, 132], [56, 118], [60, 52]], ...hair },
+      { poly: hp([[71, 22], [113, 22], [124, 52], [128, 118], [121, 132], [112, 126], [108, 86], [76, 86], [72, 126], [63, 132], [56, 118], [60, 52]]), ...hair },
       { poly: [[66, 168], [90, 168], [89, 206], [86, 240], [70, 240], [67, 206]], ...skin },
       { poly: [[94, 168], [120, 168], [118, 204], [111, 240], [95, 240], [95, 206]], ...skin },
       { poly: [[58, 72], [126, 72], [132, 98], [124, 102], [124, 174], [112, 178], [92, 175], [72, 178], [60, 174], [60, 102], [52, 98]], ...jer, tex: hemTex },
       { poly: [[116, 72], [128, 74], [137, 92], [133, 113], [120, 115], [116, 94]], ...jer, tex: (x, y, c) => (y >= 110 ? C.moon : c) },
       { cap: [126, 114, 121, 164, 5.5, 4.5], ...skin },
       { ell: [118, 170, 6, 5], ...skin },
-      { poly: [[85, 58], [99, 58], [100, 76], [84, 76]], ...skinD },
+      { poly: [[86, 58], [98, 58], [99, 76], [85, 76]], ...skinD },
       { poly: [[80, 72], [104, 72], [92, 87]], ...skin, line: C.moon },
-      { ell: [92, 42, 16, 19], ...skin },
-      { poly: [[74, 28], [81, 30], [79, 62], [73, 76], [67, 68]], ...hair },
-      { poly: [[104, 30], [111, 27], [118, 68], [113, 78], [105, 62]], ...hair },
-      { poly: arcCut(92, 40, 20, 22, 39), ...hair, tex: (x, y, c) => (y === 38 && x % 5 === 0 ? C.skin : (x - 84) % 9 === 0 && y > 22 && y < 36 && c === C.plum ? C.void : c) },
+      { ell: [92, hy(42), 16 * K, 19 * K], ...skin },
+      { poly: hp([[74, 28], [81, 30], [79, 62], [73, 76], [67, 68]]), ...hair },
+      { poly: hp([[104, 30], [111, 27], [118, 68], [113, 78], [105, 62]]), ...hair },
+      { poly: arcCut(92, hy(40), 20 * K, 22 * K, hy(39)), ...hair, tex: (x, y, c) => (y === Math.round(hy(38)) && x % 5 === 0 ? C.skin : (x - 84) % 9 === 0 && y > hy(22) && y < hy(36) && c === C.plum ? C.void : c) },
       { cap: [60, 84, 46, 106, 7, 6], ...skin },
       { cap: [46, 106, 64, 64, 6, 4.5], ...skin },
       { poly: [[66, 72], [50, 84], [42, 103], [55, 109], [63, 93]], ...jer, tex: (x, y, c) => (x + y * 0.55 > 101 && x + y * 0.55 < 104 ? C.moon : c) },
@@ -783,22 +786,26 @@ function selfieArt(key) {
     const rect = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(x + i, y + j, c); };
     // the phone's camera block, its lenses and flash
     rect(61, 35, 11, 11, C.void); rect(62, 36, 4, 4, C.denim); rect(67, 41, 4, 4, C.denim); put(62, 36, C.moon); put(67, 41, C.moon); put(69, 37, C.gold);
-    // her one eye (the other is behind the phone), the lashes, a blush, a small smile
-    rect(95, 43, 9, 2, C.void); put(94, 44, C.void); put(104, 44, C.void); rect(97, 45, 4, 4, C.moss); rect(98, 46, 2, 3, C.void); put(97, 45, C.moon); put(101, 47, C.cyan);
-    rect(96, 49, 6, 1, C.tan);
-    for (let i = 0; i < 6; i++) if (i % 2 === 0) { put(99 + i, 52, C.rose); put(100 + i, 53, C.rose); }
-    put(91, 57, C.rose); rect(92, 58, 4, 1, C.rose); put(96, 57, C.rose);
+    // her one eye (the other is behind the phone), the lashes, a blush, her lips; scaled with her head
+    const R = (x, y) => [Math.round(hx(x)), Math.round(hy(y))], pr = (x, y, c) => { const [a, b] = R(x, y); put(a, b, c); };
+    { const [ex, ey] = R(95, 45); rect(ex, ey - 2, 8, 2, C.void); put(ex - 1, ey - 1, C.void); put(ex + 8, ey - 2, C.void); put(ex + 9, ey - 3, C.void);
+      rect(ex + 2, ey, 3, 3, C.moss); rect(ex + 3, ey + 1, 1, 2, C.void); put(ex + 2, ey, C.moon); }
+    pr(97, 50, C.tan); pr(99, 50, C.tan);
+    for (let i = 0; i < 6; i += 2) { pr(99 + i, 52, C.rose); pr(100 + i, 53, C.rose); }
+    { const [mx, my] = R(91, 57); rect(mx, my, 5, 1, C.brown); put(mx + 1, my + 1, C.rose); put(mx + 2, my + 1, C.rose); put(mx + 3, my + 1, C.rose); }
     // the pink flower clip
-    for (const [a, b] of [[0, -3], [3, -1], [2, 3], [-2, 3], [-3, -1]]) { rect(110 + a - 1, 26 + b - 1, 3, 3, C.pink); put(110 + a, 26 + b, C.rose); }
-    rect(109, 25, 3, 3, C.gold);
-    // his number on her: 17, moon on the jersey
+    { const [cx2, cy2] = R(110, 26);
+      for (const [a, b] of [[0, -3], [3, -1], [2, 3], [-2, 3], [-3, -1]]) { rect(cx2 + a - 1, cy2 + b - 1, 3, 3, C.pink); put(cx2 + a, cy2 + b, C.rose); }
+      rect(cx2 - 1, cy2 - 1, 3, 3, C.gold); }
+    // his number on her: 99, moon on the jersey (#208: never a number that could read as her age)
     const dig = (x, y, segs) => { for (const sg of segs) rect(x + sg[0], y + sg[1], sg[2], sg[3], C.moon); };
-    if (!top) { dig(80, 108, [[4, 0, 3, 22], [2, 2, 2, 3]]); dig(90, 108, [[0, 0, 12, 3], [9, 3, 3, 6], [6, 9, 3, 6], [4, 15, 3, 7]]);
+    const NINE = [[0, 0, 12, 3], [0, 0, 3, 12], [9, 0, 3, 22], [0, 9, 12, 3], [0, 19, 12, 3]];
+    if (!top) { dig(78, 108, NINE); dig(93, 108, NINE);
     rect(56, 98, 2, 3, C.crimson); rect(126, 98, 2, 3, C.crimson); }
     if (top === 'fury') { rect(82, 104, 20, 14, C.moss); rect(85, 107, 3, 3, C.gold); rect(96, 107, 3, 3, C.gold); rect(87, 113, 10, 2, C.void); rect(80, 121, 24, 2, C.moss); }   // Goblin Fury: the goblin, the title bar
     if (top === 'pjset') { for (let y = 96; y < 168; y += 12) rect(91, y, 2, 2, C.moon); }   // the buttons
     if (top === 'cathoodie') {   // the hood's ears, up over her crown
-      for (const [a, b, c2] of [[74, 26, 80], [99, 26, 105]]) for (let j = 0; j < 12; j++) { const w = Math.round((12 - j) * 0.55); rect(c2 - w, b - j, w * 2 + 1, 1, j < 9 && w > 1 ? (j > 1 ? C.rose : C.pink) : C.pink); }
+      for (const [b, c2] of [[Math.round(hy(26)), Math.round(hx(80))], [Math.round(hy(26)), Math.round(hx(105))]]) for (let j = 0; j < 11; j++) { const w = Math.round((11 - j) * 0.5); rect(c2 - w, b - j, w * 2 + 1, 1, j < 8 && w > 1 ? (j > 1 ? C.rose : C.pink) : C.pink); }
       rect(84, 132, 16, 10, C.rose);   // the pocket
     }
   } else {   // under the duvet, "it's cold": seen from above, the duvet up to her nose

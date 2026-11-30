@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image
 
 from ink import Pic, C, catmull, ellipse, xf, stripes, mask_of, LIGHTER, DARKER, W, H
+from scipy import ndimage
 from her2d import head, head_back, back_strands, face_lines, clip_flower, spread_pts, DRAPE_STRANDS
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -72,9 +73,11 @@ def pillow(p, cx, cy, w, h, rot=0, col='moon', squash=0.0, line='tan'):
 
 
 # ---------------------------------------------------------------- her bare feet, soles toward you
-SOLE = [(0, 20), (4.6, 18.4), (6.2, 12), (6.4, 4), (7.8, -5), (8.4, -11), (7.2, -15.5), (3, -17.5), (-2, -18), (-6.2, -16.4), (-8, -11),
-        (-7.4, -5), (-4.8, 2), (-4.4, 10), (-4.6, 17)]
-TOES = [(-4.4, -18.6, 3.0, 3.6), (0.2, -20.0, 2.1, 2.5), (3.4, -19.2, 1.9, 2.3), (5.9, -17.4, 1.7, 2.0), (7.6, -14.6, 1.5, 1.8)]
+# An adult woman's sole (#208): long and slender (about 2.7 times as long as it is wide), the heel narrower than the
+# ball, the arch drawn in on the inner side, five slim toes tapering from the big toe. 40 units heel to toe.
+SOLE = [(0.4, 20), (3.6, 18.8), (4.8, 14), (4.8, 7), (6.0, -1), (7.2, -8), (7.0, -12.5), (4.4, -15), (0, -16.2), (-4, -16.2), (-6.8, -14),
+        (-7.4, -9), (-6.4, -3), (-3.2, 3), (-2.8, 10), (-3.4, 16.4)]
+TOES = [(-4.4, -18.2, 2.4, 3.4), (-0.7, -19.4, 1.7, 2.8), (2.3, -18.8, 1.55, 2.5), (4.8, -17.4, 1.4, 2.1), (6.7, -15.2, 1.2, 1.8)]
 
 
 def sole(p, x, y, rot, s=1.0, mirror=False):
@@ -83,8 +86,8 @@ def sole(p, x, y, rot, s=1.0, mirror=False):
     m = -1 if mirror else 1
     T = lambda pts: xf([(px * m, py) for px, py in pts], x, y, rot, s)
     ids = [p.shape(catmull(T(SOLE), n=5), C['skin'], C['brown'])]
-    p.tone(ids[0], catmull(T([(-6, -6), (-3, -7), (-2, 4), (-2.4, 12), (-5.4, 12), (-5.8, 2)]), n=4), C['pink'], band=1)    # the arch
-    p.tone(ids[0], catmull(T([(4.4, 0), (6.8, -2), (6.8, 14), (4.6, 17), (3.6, 10)]), n=4), C['pink'], band=1)             # the outer edge
+    p.tone(ids[0], catmull(T([(-6.6, -5), (-3.4, -5.6), (-0.6, 3), (-1, 11), (-4, 11), (-4.6, 3)]), n=4), C['pink'], band=1)   # the arch
+    p.tone(ids[0], catmull(T([(4.2, -2), (6.4, -4), (6, 14), (4, 17.6), (3.2, 10)]), n=4), C['pink'], band=1)                 # the outer edge
     for tx, ty, rx, ry in TOES:
         t = p.shape(catmull(T(ellipse(tx, ty, rx, ry, n=14))), C['skin'], C['brown'])
         p.tone(t, catmull(T(ellipse(tx, ty + ry * 0.5, rx, ry * 0.6, n=10))), C['pink'], band=0)
@@ -93,9 +96,8 @@ def sole(p, x, y, rot, s=1.0, mirror=False):
 
 
 def sole_lines(p, T):
-    """The sole's soft creases, drawn after the outline: under the toes, across the ball."""
-    p.line(catmull(T([(-6.6, -14.2), (-2, -15.4), (3, -15), (6.8, -12.8)]), closed=False, n=6), C['pink'])
-    p.line(catmull(T([(-6.4, -8), (0, -9.4), (5.8, -8)]), closed=False, n=6), C['pink'])
+    """The sole's soft creases, drawn after the outline: under the toes."""
+    p.line(catmull(T([(-6.2, -13.6), (-2, -14.8), (2.6, -14.4), (6.2, -12)]), closed=False, n=6), C['pink'])
 
 
 def leg(p, pts, col='skin'):
@@ -134,88 +136,241 @@ def duvet(p, pts, near=None, lit=None, col='lilac', line='purple', shade='purple
     return did
 
 
+# ---------------------------------------------------------------- her body: an adult woman's proportions
+# Paweł (#208): the first pass read as a child (her head nearly half her length, her feet half a head). She is an
+# adult woman, and every picture must read so. Measured in her head's length HL (crown to chin), as a figure drawing
+# is: about 7.5 heads tall; shoulders about 1.6 heads wide, hips about 1.6, the waist about 1.1; shoulders 0.4 below
+# the chin, the waist 1.6, the hips' widest 2.4, the hip joint 2.9; thigh 1.9, calf 1.8, foot 0.95, upper arm 1.35,
+# forearm 1.15, hand 0.75. Lying on her side the camera's tilt squeezes her across the body by 0.85.
+def capsule(a, b, ra, rb, n=14):
+    """A tapered capsule from point a (radius ra) to point b (radius rb), as a polygon."""
+    (ax, ay), (bx, by) = a, b
+    ang = math.atan2(by - ay, bx - ax)
+    pts = []
+    for k in range(n + 1):
+        t = ang + math.pi / 2 + math.pi * k / n
+        pts.append((ax + math.cos(t) * ra, ay + math.sin(t) * ra))
+    for k in range(n + 1):
+        t = ang - math.pi / 2 + math.pi * k / n
+        pts.append((bx + math.cos(t) * rb, by + math.sin(t) * rb))
+    return pts
+
+
+def body_mask(parts):
+    m = np.zeros((H, W), bool)
+    for a, b, ra, rb in parts:
+        m |= mask_of(capsule(a, b, ra, rb))
+    return m
+
+
+def soften(m, grow, smooth=3.0):
+    """The duvet over a body: grown by its thickness, its outline smoothed into soft curves."""
+    g = ndimage.binary_dilation(m, iterations=grow) if grow > 0 else m
+    return ndimage.gaussian_filter(g.astype(np.float32), smooth) > 0.5
+
+
+def side_body(chin, HL, yc, sq=0.85, flex=60, bend=100):
+    """Her body lying on her side along the bed (head at the left), knees drawn up toward you; returns the parts under
+    the duvet and the landmarks (px). chin: the chin's point; yc: the body's centre line at the shoulders. flex: the
+    thighs' angle forward from the body (degrees); bend: the knees' bend. Toward you reads as down the screen at half
+    its length (the camera looks down at about 30 degrees)."""
+    cx = chin[0]
+    A = lambda k: cx + k * HL
+    r = lambda w: w * HL / 2 * sq
+    sh, wa, hp, hj = A(0.45), A(1.6), A(2.4), A(2.9)
+    th, ca = math.radians(flex), math.radians(flex - bend)
+    hjp = (hj, yc + 6)
+    knee = (hj + 1.9 * HL * math.cos(th), yc + 6 + 1.9 * HL * math.sin(th) * 0.5)
+    ankle = (knee[0] + 1.8 * HL * math.cos(ca), knee[1] + 1.8 * HL * math.sin(ca) * 0.5)
+    parts = [((sh, yc), (wa, yc + 3), r(1.6), r(1.02)),          # the shoulders down to the waist
+             ((wa, yc + 3), (hp, yc + 2), r(1.02), r(1.72)),       # the waist out to the hips
+             ((hp, yc + 2), hjp, r(1.72), r(1.4)),
+             (hjp, knee, r(1.15), r(0.6)),                        # the thighs, toward you
+             (knee, ankle, r(0.6), r(0.32))]                      # the calves, back under the duvet
+    return parts, dict(sh=sh, wa=wa, hp=hp, hj=hj, knee=knee, ankle=ankle, yc=yc)
+
+
+FOOT_P = [(0, -2), (0.5, -9), (3, -17), (6, -24), (-14, -27), (-40, -28), (-40, -14), (-14, -14), (-6, -11),   # the heel, the Achilles, the leg
+          (9, -24), (20, -22), (31, -17.5), (42, -13), (50, -10), (56, -7.6), (60, -4.6), (61, -1.8), (58, 0.6), (51, 0.6), (43, 1),
+          (34, -1.4), (24, -3.4), (15, -2.2), (8, 0.8), (3, 1)]
+
+
+def foot_side(p, x, y, length, rot=0.0, flip=False):
+    """An adult woman's bare foot from the side, toes to the right (flip: to the left), its length about her head's:
+    the heel, the arch lifted, the ball, the toes; the sole a step pinker. x, y: the heel's bottom."""
+    k = length / 60
+    m = -1 if flip else 1
+    T = lambda pts: xf([(px * k * m, py * k) for px, py in pts], x, y, rot * m)
+    fid = p.shape(T(LEG_FOOT), C['skin'], C['brown'])
+    p.tone(fid, catmull(T([(-1, -2), (14, -4.4), (26, -5.6), (36, -3.4), (46, -1.2), (60, -1.4), (60, 3), (-1, 3)]), n=3), C['pink'], band=1)   # the sole
+    p.tone(fid, catmull(T([(-46, -10), (-20, -9), (-4, -9), (-4, 3), (-46, 3)]), n=3), C['pink'], band=1)                                         # the calf's underside
+    p.tone(fid, catmull(T([(-40, -18.5), (-8, -17.6), (8, -19.6), (22, -18.4), (40, -12), (30, -13.6), (12, -16.5), (-8, -15.6), (-40, -16.4)]), n=3), C['moon'], band=0)   # light along its top
+    return fid, T
+
+
+def _leg_foot():
+    """The lower leg and foot as one outline (heel at 0, 0, toes to +x, the leg going back to -x)."""
+    top = catmull([(-46, -20), (-24, -19.5), (-8, -19), (6, -21.5), (20, -20.5), (31, -16.5), (42, -12.4), (50, -9.6), (56, -7.4), (60, -4.6), (61.5, -1.6)], closed=False, n=5)
+    bot = catmull([(58.5, 0.8), (51, 0.8), (43, 1.2), (34, -1.2), (24, -3.2), (15, -2), (7, 1), (1, 0.6), (-2, -4), (-6, -7.6), (-20, -6.4), (-46, -4)], closed=False, n=5)
+    return top + bot
+
+
+LEG_FOOT = _leg_foot()
+
+
+def foot_lines(p, T):
+    p.line(catmull(T([(11, -13), (14, -11), (13, -8.5)]), closed=False, n=4), C['pink'])   # the ankle bone
+    for tx in (51, 54.5, 57.5):
+        p.line(T([(tx, -6.4 + (tx - 51) * 0.3), (tx + 0.6, -3.2 + (tx - 51) * 0.25)]), C['pink'])   # the toes
+
+
+def leg_out(p, a, b, ra, rb):
+    """A lower leg out from under the duvet to the ankle."""
+    return p.shape(catmull(capsule(a, b, ra, rb), n=2), C['skin'], C['brown'])
+
+
+def fill_down(m, bottom):
+    """A duvet's front: each column of m filled from its top down to bottom(x) (it lies down to the bed, no gaps)."""
+    out = m.copy()
+    for x in range(W):
+        ys = np.nonzero(m[:, x])[0]
+        if len(ys):
+            out[ys[0]:int(bottom(x)), x] = True
+    return out
+
+
+def lit_top(m, depth=4):
+    """The band along a mask's top edge, where the light falls on it."""
+    up = np.zeros_like(m)
+    up[depth:, :] = m[:-depth, :]
+    return m & ~up
+
+
 # ---------------------------------------------------------------- green: asleep in your shirt, hugging your pillow
-# From the bed's side, a little above: she lies curled on her side, facing you, across the bed; her face on her pillow,
-# eyes shut, a little smile, her hair fanned out; the thick duvet up to her shoulder; his pillow in her arms; her bare
-# feet out at the foot end, soles toward you. Sun through the blinds in stripes.
-GX, GY, GR, GS = 104, 186, -60, 1.75
+# From the bed's side, a little above: she lies on her side facing you, a little smile, her hair down over her pillow;
+# the thick duvet over her shoulder, waist, hip and legs; his tee on her shoulder, her arm round his pillow; her bare
+# feet out at the duvet's end. The sun through the blinds in stripes.
+GX, GY, GR, GS = 71, 199, -82, 0.87
 
 
 def green():
     p = Pic()
     bedroom(p)
-    pillow(p, 96, 206, 176, 72, D(-4))
+    pillow(p, 72, 224, 150, 52, D(-3))
     hs = head(p, GX, GY, D(GR), GS, back=True, hair_spread=True)
-    # the feet first: the duvet covers their ankles
-    sb, Tb = sole(p, 398, 254, D(56), 1.15, mirror=True)
-    sf, Tf = sole(p, 404, 282, D(46), 1.2)
-    duvet(p, [(150, 216), (172, 198), (214, 188), (262, 182), (300, 170), (332, 166), (360, 174), (382, 198), (390, 232), (396, 266), (392, 300),
-              (402, 340), (130, 342), (128, 300), (136, 256)],
-          near=[(120, 300), (260, 306), (400, 296), (410, 344), (120, 344)],
-          lit=[(176, 200), (216, 190), (262, 186), (300, 176), (336, 170), (366, 174), (340, 182), (300, 190), (262, 198), (214, 204), (184, 210)])
-    # his pillow in her arms; his tee's sleeve on her upper arm over the duvet, her forearm and hand round the pillow
-    nx, ny = xf([(0, 30)], GX, GY, D(GR), GS)[0]
-    pillow(p, 222, 266, 112, 52, D(12), squash=0.5)
-    arm = p.shape(catmull([(nx + 34, ny + 14), (nx + 52, ny + 26), (nx + 72, ny + 38), (nx + 86, ny + 40), (nx + 84, ny + 50), (nx + 66, ny + 50), (nx + 44, ny + 36), (nx + 28, ny + 24)], n=5), C['skin'], C['brown'])
-    p.tone(arm, catmull([(nx + 28, ny + 32), (nx + 84, ny + 48), (nx + 84, ny + 54), (nx + 28, ny + 40)], n=3), C['pink'], band=1)
-    slv = sleeve(p, [(nx - 4, ny - 10), (nx + 14, ny - 14), (nx + 32, ny - 6), (nx + 44, ny + 8), (nx + 52, ny + 18), (nx + 36, ny + 30), (nx + 18, ny + 20), (nx + 2, ny + 8), (nx - 8, ny)],
-           light=[(nx - 2, ny - 10), (nx + 14, ny - 12), (nx + 30, ny - 4), (nx + 38, ny + 6), (nx + 24, ny + 2), (nx + 8, ny - 4)])
-    clip_flower(p, *xf([(17, -31)], GX, GY, D(GR), GS)[0], r=5.4)
+    chin = xf([(0, 24)], GX, GY, D(GR), GS)[0]
+    HL = 63 * GS
+    parts, L = side_body(chin, HL, chin[1] + 4)
+    yc, (kx, ky), (ax, ay) = L['yc'], L['knee'], L['ankle']
+    # her feet first, soles toward you, the duvet over her ankles
+    k = 0.95 * HL / 40
+    end = ax - 4
+    for (hx, hy, rot, mir) in ((end + 2, ay + 22, 84, True), (end + 6, ay + 6, 78, False)):
+        p.shape(catmull(capsule((hx - 16, hy - 2), (hx + 2, hy - 1), 6.5, 5.2), n=2), C['skin'], C['brown'])   # the ankle into the duvet
+        c = (hx + 20 * k * math.sin(D(rot)), hy - 20 * k * math.cos(D(rot)))
+        sid, Ts = sole(p, c[0], c[1], D(rot), k, mirror=mir)
+        (Tb if False else None)
+        if mir:
+            Tb = Ts
+        else:
+            Tf = Ts
+    # the thick duvet: over her (her body grown by its thickness, its top lit) and spread on toward you to the bed's
+    # edge and over it; cut back at her shoulder; her feet come out at its end
+    mound = soften(body_mask(parts), 8, 3.4)
+    spread = fill_down(mound, lambda x: 344)
+    hem = catmull([(L['sh'] - 2, yc - 40), (L['sh'] - 4, yc), (L['sh'] - 14, yc + 40), (L['sh'] - 30, H)], closed=False, n=6)
+    foot_hem = catmull([(end - 6, 0), (end - 2, ay - 24), (end + 2, ay), (end + 4, ay + 22), (end + 10, 300), (end + 14, H)], closed=False, n=6)
+    duv = soften((mound | spread) & mask_of(hem + [(W, H), (W, 0)]) & ~mask_of(foot_hem + [(W, H), (W, 0)]), 0, 2.4)
+    did = p.shape(duv, C['lilac'], C['purple'])
+    p.tone(did, lit_top(duv, 6), C['moon'], band=1)
+    p.tone(did, mask_of([(0, 296), (W, 290), (W, H), (0, H)]), C['purple'], band=2)       # its front, falling to the bed's edge
+    # his tee: her shoulder and upper arm over the duvet's edge; his pillow in her arms, her forearm and hand on it
+    sx, sy = L['sh'], yc - 0.55 * HL
+    el = (sx + 1.0 * HL, yc + 0.22 * HL)
+    pillow(p, chin[0] + 52, yc + 0.8 * HL, 1.9 * HL, 0.75 * HL, D(8), squash=0.5)
+    wr = (sx + 0.1 * HL, yc + 0.58 * HL)
+    p.shape(catmull(capsule(el, wr, 0.16 * HL, 0.11 * HL), n=2), C['skin'], C['brown'])                     # her forearm
+    hl = 0.75 * HL
+    hand = p.shape(catmull([(wr[0] + 3, wr[1] - 5), (wr[0] - hl * 0.3, wr[1] - 6.5), (wr[0] - hl * 0.75, wr[1] - 4), (wr[0] - hl, wr[1] + 1),
+                            (wr[0] - hl * 0.92, wr[1] + 5), (wr[0] - hl * 0.4, wr[1] + 6), (wr[0] + 3, wr[1] + 5)], n=4), C['skin'], C['brown'])   # her hand, long fingers
+    p.tone(hand, [(wr[0] - hl - 2, wr[1] + 2), (wr[0] + 4, wr[1] + 2), (wr[0] + 4, wr[1] + 8), (wr[0] - hl - 2, wr[1] + 8)], C['pink'], band=1)
+    slv = sleeve(p, catmull([(sx - 14, sy + 10), (sx - 4, sy - 4), (sx + 14, sy - 6), (el[0] - 2, el[1] - 16), (el[0] + 10, el[1] - 4), (el[0] + 4, el[1] + 10),
+                             (sx + 22, sy + 30), (sx - 6, sy + 28)], n=4),
+                 light=[(sx - 10, sy + 6), (sx, sy - 4), (sx + 14, sy - 4), (el[0] - 4, el[1] - 14), (sx + 16, sy + 8)])
+    clip_flower(p, *xf([(17, -31)], GX, GY, D(GR), GS)[0], r=3.6)
     sunlight(p)
     p.outline()
     face_lines(p, hs, 'sweet', s=GS)
     hair_strands(p, hs)
     sole_lines(p, Tb); sole_lines(p, Tf)
-    p.line(catmull([(nx + 10, ny + 2), (nx + 26, ny + 12), (nx + 34, ny + 24)], closed=False, n=5), C['void'], clip=p.S == slv)   # a fold in the sleeve
-    for f in ([(290, 182), (302, 226), (300, 270)], [(346, 172), (360, 214), (366, 262), (360, 300)], [(250, 296), (266, 316)], [(150, 300), (176, 318)]):
-        p.line(catmull(f, closed=False, n=8), C['purple'])
+    p.line(catmull([(sx + 4, sy + 6), (el[0] - 14, el[1] - 2), (el[0] - 4, el[1] + 4)], closed=False, n=5), C['void'], clip=p.S == slv)   # a fold in the sleeve
     for k in range(3):   # her fingers on his pillow
-        p.line([(nx + 76 + k * 3, ny + 41), (nx + 78 + k * 3, ny + 48)], C['pink'])
+        p.line([(wr[0] - hl * 0.8 + k * 7, wr[1] - 2), (wr[0] - hl * 0.76 + k * 7, wr[1] + 4)], C['pink'])
+    hp, wa = L['hp'], L['wa']
+    for f in ([(wa + 2, yc - 14), (wa + 8, yc + 14), (wa + 4, yc + 44), (wa - 4, 300)], [(hp + 30, yc - 18), (hp + 40, yc + 12), (kx - 6, ky + 8), (kx - 14, 300)],
+              [(kx + 22, ky - 26), (kx + 34, ky - 4), (kx + 36, ky + 30), (kx + 30, 304)], [(L['sh'] + 10, 270), (L['sh'] + 4, 306)]):
+        p.line(catmull(f, closed=False, n=8), C['purple'], clip=p.S == did)
     return p
 
 
 # ---------------------------------------------------------------- yellow: back turned, her phone still lit
-# The blinds shut, the room dim. She lies on her side with her back to you, the duvet up over her shoulder, the back of
-# her head on her pillow, her hair down it, her clip; her phone lies lit on the pillow past her face, its cool glow on
-# the pillow and her hair. She kicked one corner off: one foot out at the foot end.
-YX, YY, YR, YS = 110, 190, -62, 1.75
-PHONE = (190, 158)
+# The blinds shut, the room dim. She lies on her side with her back to you, her knees drawn up away from you, the
+# thick duvet over her shoulder, waist, hip and legs; the back of her head on her pillow, her hair down it, her clip;
+# her phone lit on your pillow past her face, its cool glow on the pillows and her hair. She kicked one corner off:
+# one foot out at the duvet's end, its sole toward you.
+YX, YY, YR, YS = 66, 199, -82, 0.83
+PHONE = (168, 166)
 
 
 def phone_glow():
-    return mask_of(catmull(ellipse(PHONE[0] - 14, PHONE[1] + 10, 58, 34, D(-12)), n=4))
+    return mask_of(catmull(ellipse(PHONE[0] - 26, PHONE[1] + 10, 64, 26, D(-6)), n=4))
 
 
 def yellow():
     p = Pic()
     bedroom(p)
-    pillow(p, 104, 204, 182, 74, D(-4))
-    # her phone on the pillow past her head: face up, lit
-    ph = p.shape(xf([(-13, -7), (13, -7), (13, 7), (-13, 7)], PHONE[0], PHONE[1], D(-14)), C['void'], C['void'])
-    scr = p.shape(xf([(-11, -5), (11, -5), (11, 5), (-11, 5)], PHONE[0], PHONE[1], D(-14)), C['cyan'], None)
-    p.tone(scr, xf([(-11, -5), (2, -5), (-6, 5), (-11, 5)], PHONE[0], PHONE[1], D(-14)), C['moon'], band=1)
+    pillow(p, 140, 172, 136, 36, D(-2))     # your pillow, by the wall
+    pillow(p, 72, 224, 150, 52, D(-3))
+    # her phone on your pillow past her head: face up, lit
+    ph = p.shape(xf([(-10, -5.5), (10, -5.5), (10, 5.5), (-10, 5.5)], PHONE[0], PHONE[1], D(-10)), C['void'], C['void'])
+    scr = p.shape(xf([(-8.5, -4), (8.5, -4), (8.5, 4), (-8.5, 4)], PHONE[0], PHONE[1], D(-10)), C['cyan'], None)
+    p.tone(scr, xf([(-8.5, -4), (1, -4), (-5, 4), (-8.5, 4)], PHONE[0], PHONE[1], D(-10)), C['moon'], band=1)
     hs = head_back(p, YX, YY, D(YR), YS)
-    leg(p, [(370, 290), (386, 280), (398, 282), (394, 294), (380, 300)])
-    sf, Tf = sole(p, 402, 266, D(40), 1.2)
-    nx, ny = xf([(0, 40)], YX, YY, D(YR), YS)[0]
-    duvet(p, [(nx - 18, ny - 8), (nx + 4, ny - 30), (nx + 40, ny - 40), (250, 176), (300, 168), (340, 170), (372, 184), (388, 214), (392, 250), (386, 292),
-              (402, 340), (124, 342), (120, 300), (nx - 26, ny + 22)],
-          near=[(118, 280), (220, 262), (300, 250), (380, 256), (410, 344), (118, 344)],
-          lit=[(nx + 6, ny - 26), (nx + 40, ny - 36), (250, 182), (300, 174), (338, 176), (300, 184), (250, 192), (nx + 40, ny - 26)])
-    # his tee's collar and the top of her shoulder at the duvet's edge
-    tee = sleeve(p, [(nx - 20, ny + 2), (nx - 12, ny - 14), (nx + 4, ny - 24), (nx + 24, ny - 28), (nx + 40, ny - 26), (nx + 22, ny - 14), (nx + 2, ny - 2), (nx - 10, ny + 10)],
-                 light=[(nx - 10, ny - 12), (nx + 4, ny - 22), (nx + 24, ny - 26), (nx + 8, ny - 16)])
-    clip_flower(p, *xf([(16, -30)], YX, YY, D(YR), YS)[0], r=5.4)
+    nape = xf([(0, 24)], YX, YY, D(YR), YS)[0]
+    HL = 63 * YS
+    parts, L = side_body(nape, HL, nape[1] + 4)
+    yc, (kx, ky), (ax, ay) = L['yc'], L['knee'], L['ankle']
+    # she kicked the duvet's corner off: one foot out at its end, the sole toward you (as green's, one foot)
+    k = 0.95 * HL / 40
+    end = ax - 4
+    hx, hy, rot = end + 4, ay + 8, D(80)
+    p.shape(catmull(capsule((hx - 18, hy - 2), (hx + 2, hy - 1), 7.5, 6.2), n=2), C['skin'], C['brown'])   # the ankle into the duvet
+    sid, Tf = sole(p, hx + 20 * k * math.sin(rot), hy - 20 * k * math.cos(rot), rot, k)
+    # her back in his tee, from her nape to where the duvet starts at her waist
+    torso = body_mask(parts[:2])
+    hx0 = L['sh'] + 0.62 * HL
+    tee = p.shape(torso & mask_of([(nape[0] - 6, 0), (hx0 + 10, 0), (hx0 + 10, H), (nape[0] - 6, H)]), C['denim'], C['void'])
+    p.tone(tee, lit_top(torso, 5), C['cyan'], band=1)
+    p.tone(tee, mask_of([(0, yc + 0.35 * HL), (W, yc + 0.35 * HL), (W, H), (0, H)]), C['plum'], band=1)   # its underside, in shade
+    mound = soften(body_mask(parts), 8, 3.4)
+    hem = catmull([(hx0, yc - 50), (hx0 - 2, yc - 10), (hx0 - 8, yc + 30), (hx0 - 24, 300), (hx0 - 30, H)], closed=False, n=6)
+    foot_hem = catmull([(end - 6, 0), (end - 2, hy - 24), (end + 2, hy), (end + 4, hy + 22), (end + 10, 300), (end + 14, H)], closed=False, n=6)
+    duv = soften(fill_down(mound, lambda x: 344) & mask_of(hem + [(W, H), (W, 0)]) & ~mask_of(foot_hem + [(W, H), (W, 0)]), 0, 2.4)
+    did = p.shape(duv, C['lilac'], C['purple'])
+    p.tone(did, lit_top(duv, 6), C['moon'], band=1)
+    p.tone(did, mask_of([(0, 296), (W, 290), (W, H), (0, H)]), C['purple'], band=2)
+    clip_flower(p, *xf([(13, -30)], YX, YY, D(YR), YS)[0], r=3.6)
     # the room in the blinds' dim light; her phone's glow on the pillow and her hair the brightest thing in it
     glow = phone_glow()
     p.light(~np.isin(p.S, [scr]), ramp=DARKER_SOFT, band=0)
-    reach = [s_ for s_ in range(1, p.n + 1) if p.lines.get(s_) in (C['tan'], C['void'], C['brown']) and s_ not in (ph, scr, tee)]
+    reach = [s_ for s_ in range(1, p.n + 1) if p.lines.get(s_) in (C['tan'], C['void'], C['brown']) and s_ not in (ph, scr, tee, did)]
     p.light(glow, sids=reach, ramp=COOL, band=2)
     p.outline()
     back_strands(p, hs)
     sole_lines(p, Tf)
-    for f in ([(270, 180), (282, 226), (290, 266)], [(334, 172), (350, 214), (356, 258), (352, 296)], [(170, 290), (196, 312)]):
-        p.line(catmull(f, closed=False, n=8), C['plum'])
+    hp, wa = L['hp'], L['wa']
+    for f in ([(hp + 30, yc - 18), (hp + 40, yc + 12), (kx - 6, ky + 8), (kx - 14, 300)], [(kx + 22, ky - 26), (kx + 34, ky - 4), (kx + 36, ky + 30), (kx + 30, 304)]):
+        p.line(catmull(f, closed=False, n=8), C['plum'], clip=p.S == did)
     return p
 
 
@@ -227,55 +382,58 @@ COOL = {8: 12, 9: 8, 10: 9, 1: 2, 2: 4, 6: 7, 7: 12}
 
 # ---------------------------------------------------------------- red: asleep on the couch, the TV still on
 # The living room at night, lit only by the TV behind you: cool light from the front, the room falling off to dark. She
-# lies on the couch, wrapped from shoulder to toes in the lilac duvet she dragged out of bed, her head on its arm
-# cushion, facing you, a little pout (she went to sleep annoyed).
-RX, RY, RR, RS = 106, 178, -70, 1.75
+# lies on the couch on her side facing you, wrapped from shoulder to toes in the lilac duvet she dragged out of bed,
+# her head on its arm cushion, a little pout (she went to sleep annoyed).
+RX, RY, RR, RS = 72, 184, -82, 0.82
 
 
 def red():
     p = Pic()
     p.shape([(0, 0), (W, 0), (W, 250), (0, 250)], C['plum'], None)                     # the wall, in the dark
     p.tone(1, [(0, 0), (W, 0), (W, 60), (0, 80)], C['void'], band=2)
-    win = p.shape([(300, 18), (430, 18), (430, 120), (300, 120)], C['void'], C['purple'])   # the window: night
+    p.shape([(300, 18), (430, 18), (430, 112), (300, 112)], C['void'], C['purple'])      # the window: night
     for k, (sx, sy) in enumerate([(318, 40), (352, 30), (396, 52), (414, 86), (336, 92), (372, 70)]):
         p.dot(sx, sy, C['lilac'] if k % 2 else C['moon'])
-    p.shape([(364, 18), (366, 18), (366, 120), (364, 120)], C['purple'], None)
+    p.shape([(364, 18), (366, 18), (366, 112), (364, 112)], C['purple'], None)
     p.shape([(0, 250), (W, 250), (W, H), (0, H)], C['void'], None)                    # the floor
-    # the couch: its back, seat and arm, in the TV's cool light
-    back = p.shape([(10, 116), (436, 116), (436, 214), (10, 214)], C['denim'], C['void'])
-    p.tone(back, [(10, 112), (470, 112), (470, 124), (10, 126)], C['cyan'], band=1)
-    p.tone(back, [(10, 186), (470, 186), (470, 214), (10, 214)], C['plum'], band=2)
-    seat = p.shape([(20, 206), (436, 206), (436, 300), (20, 300)], C['denim'], C['void'])
-    p.tone(seat, [(20, 206), (470, 206), (470, 216), (20, 218)], C['cyan'], band=1)
-    p.tone(seat, [(20, 262), (470, 262), (470, 300), (20, 300)], C['plum'], band=2)
-    arm2 = p.shape(catmull([(424, 150), (450, 140), (488, 150), (490, 300), (424, 300)], n=5), C['denim'], C['void'])
-    p.tone(arm2, [(420, 140), (492, 140), (492, 156), (420, 158)], C['cyan'], band=1)
-    p.tone(arm2, [(420, 150), (440, 150), (440, 300), (420, 300)], C['plum'], band=1)
-    arm = p.shape(catmull([(-10, 150), (30, 140), (62, 150), (66, 300), (-10, 300)], n=5), C['denim'], C['void'])
-    p.tone(arm, [(-10, 140), (66, 140), (66, 156), (-10, 158)], C['cyan'], band=1)
-    p.tone(arm, [(40, 150), (70, 150), (70, 300), (44, 300)], C['plum'], band=1)
+    # the couch: its back, seat and arms, in the TV's cool light
+    back = p.shape([(6, 118), (440, 118), (440, 200), (6, 200)], C['denim'], C['void'])
+    p.tone(back, [(6, 112), (470, 112), (470, 126), (6, 128)], C['cyan'], band=1)
+    p.tone(back, [(6, 176), (470, 176), (470, 200), (6, 200)], C['plum'], band=2)
+    seat = p.shape([(14, 196), (440, 196), (440, 300), (14, 300)], C['denim'], C['void'])
+    p.tone(seat, [(14, 196), (470, 196), (470, 206), (14, 208)], C['cyan'], band=1)
+    p.tone(seat, [(14, 262), (470, 262), (470, 300), (14, 300)], C['plum'], band=2)
+    arm2 = p.shape(catmull([(428, 146), (452, 136), (488, 146), (490, 300), (428, 300)], n=5), C['denim'], C['void'])
+    p.tone(arm2, [(420, 136), (492, 136), (492, 152), (420, 154)], C['cyan'], band=1)
+    p.tone(arm2, [(420, 146), (440, 146), (440, 300), (420, 300)], C['plum'], band=1)
+    arm = p.shape(catmull([(-10, 146), (14, 136), (34, 146), (38, 300), (-10, 300)], n=5), C['denim'], C['void'])
+    p.tone(arm, [(-10, 136), (38, 136), (38, 152), (-10, 154)], C['cyan'], band=1)
+    p.tone(arm, [(20, 146), (42, 146), (42, 300), (24, 300)], C['plum'], band=1)
     # the cushion under her head
-    pillow(p, 96, 196, 120, 56, D(-8), col='purple', line='void')
+    pillow(p, 70, 206, 104, 44, D(-4), col='purple', line='void')
     hs = head(p, RX, RY, D(RR), RS, back=True, hair_spread=True)
-    nx, ny = xf([(0, 34)], RX, RY, D(RR), RS)[0]
-    # the duvet wrapped round her, shoulder to toes, falling over the seat's edge
-    duvet(p, [(nx - 14, ny - 10), (nx + 10, ny - 26), (220, 170), (290, 164), (360, 170), (404, 184), (420, 208), (414, 240), (420, 280), (410, 310),
-              (300, 318), (200, 320), (130, 316), (120, 280), (nx - 22, ny + 26)],
-          near=[(116, 262), (250, 270), (420, 256), (424, 322), (116, 322)],
-          lit=[(nx + 12, ny - 20), (220, 176), (290, 170), (360, 176), (400, 190), (360, 186), (290, 182), (220, 188), (nx + 14, ny - 8)],
-          top='cyan')
-    clip_flower(p, *xf([(17, -31)], RX, RY, D(RR), RS)[0], r=5.4)
-    # the TV's light: cool, from the front, the far side of everything falling into dark
-    p.light(np.ones((H, W), bool), sids=[hs['face'], hs['neck']], ramp=TV_SKIN, band=0)
+    chin = xf([(0, 24)], RX, RY, D(RR), RS)[0]
+    HL = 63 * RS
+    parts, L = side_body(chin, HL, chin[1] + 4, flex=58, bend=112)
+    yc, (kx, ky), (ax, ay) = L['yc'], L['knee'], L['ankle']
+    # the duvet wrapped round all of her, shoulder to toes, falling over the seat's edge
+    feet = [((ax - 10, ay), (ax + 0.7 * HL, ay + 10), 0.3 * HL, 0.22 * HL)]
+    mound = soften(body_mask(parts + feet), 9, 3.4)
+    hem = catmull([(L['sh'] - 2, yc - 40), (L['sh'] - 6, yc), (L['sh'] - 16, yc + 40), (L['sh'] - 30, H)], closed=False, n=6)
+    xr = max(np.nonzero(mound.any(axis=0))[0])
+    duv = soften((fill_down(mound, lambda x: 312 - max(0, x - (xr - 70)) * 1.6) | mound) & mask_of(hem + [(W, H), (W, 0)]), 0, 2.4)
+    did = p.shape(duv, C['lilac'], C['purple'])
+    p.tone(did, lit_top(duv, 6), C['cyan'], band=1)                    # the TV's light along its top
+    p.tone(did, mask_of([(0, 284), (W, 278), (W, H), (0, H)]), C['purple'], band=2)
+    clip_flower(p, *xf([(17, -31)], RX, RY, D(RR), RS)[0], r=3.6)
     p.outline()
     face_lines(p, hs, 'pout', s=RS)
     hair_strands(p, hs)
-    for f in ([(256, 172), (270, 220), (276, 262)], [(340, 170), (356, 216), (360, 258), (354, 300)], [(170, 290), (200, 312)]):
-        p.line(catmull(f, closed=False, n=8), C['purple'])
+    hp, wa = L['hp'], L['wa']
+    for f in ([(wa + 2, yc - 14), (wa + 8, yc + 16), (wa + 4, yc + 46), (wa - 4, 296)], [(hp + 30, yc - 18), (hp + 40, yc + 12), (kx - 6, ky + 8), (kx - 14, 300)],
+              [(ax - 6, ay - 22), (ax + 4, ay), (ax + 8, ay + 24)]):
+        p.line(catmull(f, closed=False, n=8), C['purple'], clip=p.S == did)
     return p
-
-
-TV_SKIN = {}   # her skin keeps its colours in the TV's light; the far side of her face is shaded in head()
 
 
 # ---------------------------------------------------------------- unplugged: the empty bed

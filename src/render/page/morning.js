@@ -46,14 +46,17 @@ function breakfast9(F, x, y) {
     { ell: [74, 43, 13, 3.5], fill: C.void, shade: C.plum, line: C.void },                 // the pan
     { cap: [87, 43, 97, 41, 1.2, 1], fill: C.void, line: C.void },                            // its handle
     { ell: [70, 42, 4, 1.6], fill: C.moon, line: C.tan }, { ell: [78, 42.5, 4, 1.6], fill: C.moon, line: C.tan },   // two eggs
-    { cap: [37, 52, 36, 66, 3.6, 3], ...skin }, { cap: [46, 52, 47, 66, 3.6, 3], ...skin },  // her legs, bare
-    { poly: [[29, 20], [53, 20], [58, 54], [25, 54]], ...shirt },                              // your shirt, to mid-thigh
-    { cap: [53, 24, 66, 38, 3.4, 2.8], ...shirt }, { ell: [67, 39, 2.6, 2.2], ...skin },      // her arm to the pan
-    { poly: [[31, 4], [51, 4], [55, 18], [53, 40], [41, 44], [29, 40], [27, 18]], ...hair },  // her hair down her back
-    { ell: [41, 9, 9, 9], ...hair },                                                           // the back of her head
+    // an adult woman's proportions (#208): her head about a fifth of her height to mid-thigh, shoulders wider than it,
+    // a waist under the loose shirt, long legs
+    { cap: [37.5, 50, 37, 66, 3, 2.6], ...skin }, { cap: [45, 50, 45.5, 66, 3, 2.6], ...skin },  // her legs, bare
+    { poly: [[30, 16], [52, 16], [53, 26], [51, 34], [54, 52], [28, 52], [31, 34], [29, 26]], ...shirt },   // your shirt, to mid-thigh
+    { cap: [58, 28, 66, 37.5, 2.2, 1.8], ...skin }, { ell: [67, 39, 2.2, 1.8], ...skin },      // her forearm and hand to the pan
+    { cap: [50, 19, 58, 28, 3.4, 3], ...shirt },                                               // its sleeve
+    { poly: [[33, 5], [49, 5], [51, 13], [50, 33], [41, 36], [32, 33], [31, 13]], ...hair },   // her hair down her back
+    { ell: [41, 8.5, 6.5, 7], ...hair },                                                       // the back of her head
   ]);
-  for (const [a, b] of [[0, -2], [2, 0], [1, 2], [-1, 2], [-2, 0]]) I[(7 + b) * W + 48 + a] = C.pink;   // the pink clip
-  I[7 * W + 48] = C.gold;
+  for (const [a, b] of [[0, -2], [2, 0], [1, 2], [-1, 2], [-2, 0]]) I[(6 + b) * W + 46 + a] = C.pink;   // the pink clip
+  I[6 * W + 46] = C.gold;
   for (let k = 0; k < 7; k++) { const sx2 = 70 + Math.round(Math.sin(k * 1.7) * 3), sy2 = 36 - k * 4; if (sy2 > 0) I[sy2 * W + sx2] = C.moon; }   // steam
   // the photo: a moon border, a shadow, the picture, a caption strip
   for (let j = 0; j < H + 18; j++) for (let i = 0; i < W + 12; i++) { const X = x + i + 2, Y = y + j + 2; if (X < 640 && Y < 360) F.I[Y * 640 + X] = C.void; }

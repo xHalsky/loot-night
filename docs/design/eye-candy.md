@@ -60,6 +60,18 @@ fantasy violence. Every moment above was checked against it:
 fades, fog, silhouettes); no nudity, no sexual acts, no exposed underwear; nothing in the RPG plays on real life
 (#44). New cloth sits on her panel's sixteen colours so nothing reads see-through after the dither (0.84).
 
+**She is an adult woman in every picture, and it must show** (Paweł, 2026-11-30: a strict Steam requirement and a line
+we never cross; #209). Every drawing of her, stand-in or final, is checked before it ships:
+- **Proportions:** her head (crown to chin) is about one seventh of her height, at most one sixth: crown to mid-thigh
+  about 4.5 heads, crown to knee about 5.5; shoulders and hips about 1.6 heads wide, a waist between them; long legs;
+  her foot about as long as her head. Lying down under the duvet, her hip is the highest point of the mound.
+- **Face:** an oval that tapers to a defined chin, the eyes at the middle of her head (not low under a big forehead),
+  a nose and lips, a slender neck, long lashes; blush light. Never a round face with tiny features.
+- **No age cues:** no number that could read as her age (13 to 19) on her clothes or anywhere near her, no school
+  uniform, no childlike props or poses.
+- **The check:** a still of the picture beside her full figure at the same scale; if her head reads as more than a
+  sixth of her height, or the face reads young, it is redrawn before it ships.
+
 **Store-facing** (the capsule, key art and trailer, #60): the key art is the doorway with him in front (her in the
 light, him a silhouette at the PC, the RPG glowing on the monitor), the game's whole joke in one frame. Capsule
 alternatives: lean in through the slit (her yoga or the couch), the lap sit over the battle. Trailer beats: the
