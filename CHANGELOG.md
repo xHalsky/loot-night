@@ -3,6 +3,30 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.140.0 (2026-11-30)
+
+The first biome gets its three looks, the front layer stays put in a fight, and the exit door goes down (Paweł's
+playtest notes, #213, #214, #215).
+
+- **Three looks for the first biome** (#215, `render/page/tilesets.js`): floor 1 is **the Defiled Cathedral's nave**,
+  above ground at night (clustered piers, pointed arches, stained glass dark in the rain with lightning far off, pews,
+  a saint pulled down, a torn banner, a marble floor with a crimson runner); the floors under it are **the Shadow
+  Crypt**, tombed up and three times as long (twelve bays: burial shelves, a sealed tomb door, a charnel wall with a
+  bone chandelier, a caved-in wall with roots, a dance of the dead, a chained skeleton, cobwebs; a 2,100 px front
+  layer with chains, a cracked pier, a standing coffin, a fallen angel, a lantern and more); a boss floor is **the boss
+  vault** (rust and old-blood stone, crimson cracks breathing like a heart, crimson lanterns and braziers, cages, a
+  judgment seat, the angel's iron hand through the wall, a colossal broken halo behind). Each has its own far hall,
+  arcade, floor, front layer, mist and light. The look follows the floor (`tilesetOf` in `data/floorNames.ts`).
+- **The cathedral's name: the Defiled Cathedral** (#215): its sign, its card ("Purge what woke below"), the HUD on
+  floor 1 ("Defiled Cathedral · floor 1 ..."), the feed going in ("The Defiled Cathedral." or "The Shadow Crypt: floor
+  N." from a checkpoint).
+- **The front layer in a fight** (#214): no longer swapped for a fixed one with its pillar pinned left; it stays where
+  it stands and turns see-through, a 16-bit dither mesh over a real blend, whenever the party stands (a fight, loot, a
+  curio), eased in and out.
+- **The exit door** (#213): opens onto darkness with a small light far in and low, no stair going up.
+- Rules unchanged: the seeded sims (`SEED=7`, good and idle) match 0.139.0 byte for byte.
+- New screenshot test: `test/tilesets.py` (each look walking, in a fight, see-through, the exit door).
+
 ## 0.139.0 (2026-11-30)
 
 Into the dungeon in stages (#210, #211; Paweł's playtest notes: clicking the portal and being shown the floor at

@@ -25,7 +25,7 @@ import { gateNow, gateFade } from '../systems/gate';
 import { CURIO_BY_ID } from '../data/curios';
 import { goblinPos } from '../ui/monitor';
 import { POS_X, ENEMY_SLOTS, FLOOR_Y, MID_SLOT } from '../core/arena';
-import { floorName } from '../data/floorNames';
+import { floorName, tilesetOf, placeOf, CRYPT_NAME } from '../data/floorNames';
 import { unbanked } from '../systems/run';
 import { isLocked, entryName, lootHolding } from '../systems/loot';
 import { BLESSINGS, type BlessingId } from '../data/blessings';
@@ -338,7 +338,7 @@ function pathsView(hov: number, hovT: number) {
       ...floorName(next, { feat: c.feat, cond: c.cond, boss: c.boss ? bossId : undefined }, k) };
   });
   const portalOk = !n.run?.oath;
-  return { title: 'Shadow Crypt', sub: `Floor ${n.floor} cleared · ${next % T.CHECKPOINT_EVERY === 0 ? 'the boss waits below' : 'choose the way down'}`, floor: next, hist, cards, mapInfo,
+  return { title: CRYPT_NAME, sub: `Floor ${n.floor} cleared · ${next % T.CHECKPOINT_EVERY === 0 ? 'the boss waits below' : 'choose the way down'}`, floor: next, hist, cards, mapInfo,
     safest: n.safest, away: n.mapAway, hov, hovT, flow: n.flow.toFixed(1), flowBar: (n.flow - T.FLOW_MIN) / (T.FLOW_MAX - T.FLOW_MIN),
     bossName: next % T.CHECKPOINT_EVERY === 0 ? bossFor(next, T.CHECKPOINT_EVERY).name : '',
     portalOk, portalLabel: portalOk ? bankLabel() : 'oath', texts: { feat: FEATURE_TEXT, cond: CONDITION_TEXT } };
@@ -432,7 +432,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   const map = n.floorMap === 'plain' ? '' : ` · ${MAP_INFO[n.floorMap].name.toLowerCase()}`;
   const boss = n.floor % T.CHECKPOINT_EVERY === 0 ? ' · boss floor' : '';
   const corner = {
-    where: `Shadow Crypt · floor ${n.floor} · battle ${Math.min(n.battleIdx + 1, T.BATTLES_PER_FLOOR)}/${T.BATTLES_PER_FLOOR}${map}${boss}`,
+    where: `${placeOf(n.floor)} · floor ${n.floor} · battle ${Math.min(n.battleIdx + 1, T.BATTLES_PER_FLOOR)}/${T.BATTLES_PER_FLOOR}${map}${boss}`,
     flow: n.flow.toFixed(1), flowBar: (n.flow - T.FLOW_MIN) / (T.FLOW_MAX - T.FLOW_MIN), flowGlow: nowMs < flowGlowUntil,
   };
     const u = unbanked();
@@ -453,7 +453,9 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   // shutting once the walk begins, then going away with the corridor
   const e = n.entry, entry = e ? { x: Math.round(e.x), big: e.big, cam0: e.cam0 * 0.7, x0: e.x0, gone: T.ENTRY_GONE_X,
     open: e.shut >= 0 ? Math.max(0, 1 - e.shut / (e.big ? T.ENTRY_SHUT_SEC : T.ENTRY_SHUT_SMALL_SEC)) : e.big ? 1 : Math.min(1, n.phase === 'enter' ? n.phaseT / T.ENTRY_OPEN_SEC : 1) } : null;
-  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, door, entry, gone, lootFlights: lootFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  // the front layer goes see-through (#214): in a fight, and while the party stands for loot or a curio
+  const see = n.phase === 'battle' || n.phase === 'loot' || n.phase === 'curio' || holding;
+  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null };
 }
 

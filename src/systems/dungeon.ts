@@ -12,6 +12,7 @@ const toast = toastAs('GAME');   // feed tag (#49)
 import { chance, pick } from '../core/rng';
 import { sfx } from '../ui/audio';
 import { MAP_INFO } from '../data/items';
+import { CATHEDRAL_NAME, CRYPT_NAME } from '../data/floorNames';
 import { isAway } from './autopilot';
 import { askAttention } from '../ui/attention';
 import { auraRegen } from './positions';
@@ -325,7 +326,7 @@ export function travelToDungeon(floor = S.g.startFloor) {
   n.clock += T.COST_TRAVEL_MIN;
   startRun(start);
   enterDungeon(start);
-  toast(`The cathedral: floor ${start}.`, '#8fb3ff');
+  toast(start === 1 ? `The ${CATHEDRAL_NAME}.` : `The ${CRYPT_NAME}: floor ${start}.`, '#8fb3ff');   // the place (#215)
 }
 /** The town's floor picker: floor 1 and every unlocked checkpoint. */
 export function pickStartFloor(step: number) {

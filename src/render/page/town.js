@@ -5,7 +5,7 @@
 // ===========================================================================
 const TW = { ew: [[69, 10], [131, 12], [191, 9]], ns: [[68, 10], [265, 10]], ave: [157, 20], plaza: [116, 79, 102, 52], fountain: [167, 104], court: [131, 52, 72, 17] };
 const SPOTS = [
-  { id: 'portal', name: 'Cathedral', kind: 'gate', box: [134, 0, 66, 63], line: 'Down into its crypt', sub: '15 min' },   // the way down (#210; was the Dungeon Portal)
+  { id: 'portal', name: 'Defiled Cathedral', kind: 'gate', box: [134, 0, 66, 63], line: 'Purge what woke below', sub: '15 min' },   // the way down (#210; was the Dungeon Portal)
   { id: 'appraiser', name: 'Appraiser', kind: 'service', box: [2, 0, 65, 69], line: 'Identifies unknown items', sign: [34, 70], mark: 'eye' },
   { id: 'library', name: 'Library', kind: 'plot', lv: 1, box: [79, 5, 50, 64], sign: [104, 70], mark: 'book' },
   { id: 'auction', name: 'Auction House', kind: 'service', box: [204, 0, 60, 69], line: 'Sells loot for real money', sign: [234, 70], mark: 'gavel' },
@@ -1025,7 +1025,7 @@ function townUI(F, t, lights, o) {
   if (hid === 'portal') lights.push({ x: 167, y: 30, r: 60, i: 0.3 + 0.12 * Math.sin(t * 2.6), c: CRIMSONC });
   for (const id of Object.keys(MARK_AT)) markSign(id, id === hid);
   // the cathedral's name sits over its gable (#210)
-  { const w = measure('Cathedral', 'tiny') + 6, x = Math.round(167 - w / 2), hot = hid === 'portal'; shadowU(x, 0, w, 8, { k: 0.5, r: 2, dx: 1, dy: 2 }); rectI(x, 0, w, 8, P.void); rectI(x + 1, 0, w - 2, 7, hot ? P.d2 : P.u2); rectI(x + 1, 0, w - 2, 1, hot ? P.d4 : P.u3); text('Cathedral', x + 3, 1, 'tiny', hot ? P.moon : P.u6); }
+  { const w = measure('Defiled Cathedral', 'tiny') + 6, x = Math.round(167 - w / 2), hot = hid === 'portal'; shadowU(x, 0, w, 8, { k: 0.5, r: 2, dx: 1, dy: 2 }); rectI(x, 0, w, 8, P.void); rectI(x + 1, 0, w - 2, 7, hot ? P.d2 : P.u2); rectI(x + 1, 0, w - 2, 1, hot ? P.d4 : P.u3); text('Defiled Cathedral', x + 3, 1, 'tiny', hot ? P.moon : P.u6); }
   for (const sp of SPOTS) nameSign(sp, sp.id === hid);
   smokeU(0, 0, 92, 18, 0.62);
   text('Ravenhold · town', 4, 4, 'tiny', P.u6, { shadow: P.void });

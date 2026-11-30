@@ -260,16 +260,35 @@ function flame_shadowed(x, y, t, seed, big) {
   if (big) put(Math.round(x) - 1, y - 2, 0.75, M_UMBER, 1);
   return f;
 }
-function drawMist(F, cam, t) {
+function drawMist(F, cam, t, ms) {
+  const dens = ms ? ms.a : 1, mm = ms ? ms.mat : M_DUSK;
   for (let y = 158; y < H; y++) {
     const sp = spdAt(y + 0.5), base = clamp((y - 158) / 46);
     for (let x = 0; x < W; x++) {
       const wx = cam + (x - CX) / sp + t * 5;
       const d = vnoise(wx / 34, y / 7 + t * 0.05, 91) * 0.65 + vnoise(wx / 12, y / 3, 92) * 0.35;
-      const a = clamp((d - 0.42) * 2.2) * (0.25 + 0.55 * base);
+      const a = clamp((d - 0.42) * 2.2) * (0.25 + 0.55 * base) * dens;
       if (a <= 0.02) continue;
       const i = y * W + x; F.V[i] = lerp(F.V[i], 0.45, a * 0.55); F.X[i] += a * 0.17;
-      if (a > 0.3 && !F.T[i]) F.M[i] = mixMat(x, y, M_STONE, M_DUSK, 0.45);
+      if (a > 0.3 && !F.T[i]) F.M[i] = mixMat(x, y, M_STONE, mm, 0.45);
+    }
+  }
+}
+
+// the front layer seen through (#214): a mesh first (the ordered dither's checkerboard grows in as s comes up, anchored
+// to the layer so it doesn't crawl), and what is left of it blended with what is behind (real transparency). Behind
+// keeps its tag, so a hero or a foe behind a pillar still flashes and lights as itself.
+const SEE_MESH = 0.5, SEE_BLEND = 0.45;
+function blitSee(F, L, ox, s) {
+  const lw = L.w, cut = s * SEE_MESH, a = s * SEE_BLEND;
+  for (let y = 0; y < Math.min(H, L.h); y++) {
+    const row = y * lw, frow = y * W;
+    for (let x = 0; x < W; x++) {
+      const lx = (((x + ox) % lw) + lw) % lw, li = row + lx; if (!L.A[li]) continue;
+      if (BAYER8[((y & 7) << 3) | (lx & 7)] < cut) continue;   // left out: the mesh
+      const i = frow + x;
+      if (!F.A[i]) { F.V[i] = L.V[li]; F.M[i] = L.M[li]; F.E[i] = L.E[li]; F.T[i] = 0; F.A[i] = 1; F.DX[i] = ox; continue; }
+      F.V[i] = lerp(L.V[li], F.V[i], a); F.M[i] = mixMat(lx, y, L.M[li], F.M[i], a); if (a < 0.3) F.E[i] = L.E[li];
     }
   }
 }
@@ -286,26 +305,29 @@ function drawDungeon(F, t, o = {}) {
   let T0 = performance.now();
   bind(F); MAT = M_STONE; EMI = 0; TAG = 0; DXV = 0;
   const offFar = Math.round(cam * 0.3) + 60, offMid = Math.round(cam * 0.7), offFore = o.foreOff ?? (Math.round(cam * 1.45) - 40);
+  const FWd = DG.far.w, MWd = DG.mid.w, OWd = DG.fore.w;   // the layers' own widths (the tilesets', tilesets.js #215)
   blit(F, DG.far, offFar, 0, FLOOR_Y);
+  if (DG.farFx) DG.farFx(F, t, offFar);   // the glass's rain and lightning, the cracks' heartbeat: on the far layer, before the arcade covers it
   blit(F, DG.mid, offMid, 0, FLOOR_Y);
+  if (DG.midFx) DG.midFx(F, t, offMid);
   T0 = tick('layers', T0);
-  drawFloor(F, cam);
+  (DG.floorFn || drawFloor)(F, cam, t);
   T0 = tick('floor', T0);
   bind(F);
   const lights = [];
   // far candles (no light)
-  const mf = ((offFar % FAR_P) + FAR_P) % FAR_P;
-  DG.farFlames.forEach(([lx, ly]) => { for (const b of [lx - mf, lx - mf + FAR_P, lx - mf + 2 * FAR_P]) { const bx = Math.round(b); if (bx < 0 || bx >= W) continue; const mx = (((bx + offMid) % MID_P) + MID_P) % MID_P; if (!DG.mid.A[(ly - 1) * MID_P + mx]) put(bx, ly - 1, 0.9, M_UMBER, 1); } });
+  const mf = ((offFar % FWd) + FWd) % FWd;
+  DG.farFlames.forEach(([lx, ly]) => { for (let b = lx - mf; b < W; b += FWd) { const bx = Math.round(b); if (bx < 0 || bx >= W) continue; const mx = (((bx + offMid) % MWd) + MWd) % MWd; if (!DG.mid.A[(ly - 1) * MWd + mx]) put(bx, ly - 1, 0.9, M_UMBER, 1); } });
   // arcade candles, lamps, moon shafts
-  const mm = ((offMid % MID_P) + MID_P) % MID_P;
-  DG.flames.forEach(([lx, ly], n) => { for (const b of [lx - mm, lx - mm + MID_P]) if (b > -4 && b < W + 4) flame(b, ly, t, n, false); });
-  DG.lamps.forEach(([lx, ly, r, i], n) => { for (const b of [lx - mm, lx - mm + MID_P]) if (b > -r && b < W + r) lights.push({ x: b, y: ly, r, i: i * (0.88 + 0.14 * hash(Math.floor(t * 10), n, 6)), c: WARM }); });
-  DG.beams.forEach(([x0, y0, x1, y1, w]) => { for (const b of [-mm, MID_P - mm]) if (x0 + b > -40 && x1 + b < W + 40) lights.push({ beam: true, x: x0 + b, y: y0, x1: x1 + b, y1, w, i: 0.36, air: 0.11, c: COLD, r: 1 }); });
-  // floor props (bones and skulls), world-anchored
-  const kP = Math.floor(cam / PROP_P);
+  const mm = ((offMid % MWd) + MWd) % MWd;
+  DG.flames.forEach(([lx, ly, fm, fh], n) => { for (let b = lx - mm; b < W + 4; b += MWd) if (b > -4) flame(b, ly, t, n, fm ?? false, fh ?? 3); });
+  DG.lamps.forEach(([lx, ly, r, i, c], n) => { for (let b = lx - mm; b < W + r; b += MWd) if (b > -r) lights.push({ x: b, y: ly, r, i: i * (0.88 + 0.14 * hash(Math.floor(t * 10), n, 6)), c: c || WARM }); });
+  DG.beams.forEach(([x0, y0, x1, y1, w]) => { for (const b of [-mm, MWd - mm]) if (x0 + b > -40 && x1 + b < W + 40) lights.push({ beam: true, x: x0 + b, y: y0, x1: x1 + b, y1, w, i: 0.36, air: 0.11, c: COLD, r: 1 }); });
+  // floor props (bones and skulls; the nave's pages and glass), world-anchored
+  const PP = DG.propP || PROP_P, kP = Math.floor(cam / PP);
   for (let k = kP - 1; k <= kP + 1; k++) for (const [wx, y, kind] of DG.props) {
-    const sx = Math.round(CX + (k * PROP_P + wx - cam) * spdAt(y)); if (sx < -10 || sx > W + 10) continue;
-    DXV = -sx; if (kind === 's') { skull(sx, y - 4, 0.6); bones(sx + 6, y, 0.5); } else { bones(sx, y, 0.55); bones(sx + 3, y - 2, 0.45); }
+    const sx = Math.round(CX + (k * PP + wx - cam) * spdAt(y)); if (sx < -10 || sx > W + 10) continue;
+    DXV = -sx; if (DG.propFn) DG.propFn(sx, y, kind); else if (kind === 's') { skull(sx, y - 4, 0.6); bones(sx + 6, y, 0.5); } else { bones(sx, y, 0.55); bones(sx + 3, y - 2, 0.45); }
   }
   DXV = 0;
   // carts (one per loop, parked ahead)
@@ -343,7 +365,7 @@ function drawDungeon(F, t, o = {}) {
   partyFX(F, t);
   outline(F, 0.3);
   T0 = tick('fx+outline', T0);
-  drawMist(F, cam, t);
+  drawMist(F, cam, t, DG.mist);
   T0 = tick('mist', T0);
   // dust motes drifting through the light
   for (const m of MOTES) {
@@ -361,15 +383,17 @@ function drawDungeon(F, t, o = {}) {
     }
     lights.push({ x: 100, y: 160, r: 120, i: 0.6 * Math.sin(q * Math.PI), c: WARM });
   }
-  // foreground plane
-  blit(F, DG.fore, offFore, 0, H);
-  const mfo = ((offFore % FORE_P) + FORE_P) % FORE_P;
+  // foreground plane: opaque while the party walks; in a fight (and while it stands for loot or a curio) see-through,
+  // where it stands (Paweł, #214): a 16-bit mesh (every other pixel left out, the Genesis way) over a real blend
+  const see = o.foreSee || 0;
+  if (see > 0.01) blitSee(F, DG.fore, offFore, see); else blit(F, DG.fore, offFore, 0, H);
+  const mfo = ((offFore % OWd) + OWd) % OWd;
   bind(F);
-  DG.foreFlames.forEach(([lx, ly], n) => { for (const b of [lx - mfo, lx - mfo + FORE_P]) if (b > -4 && b < W + 4) flame(b, ly, t, 50 + n, true); });
-  DG.foreLamps.forEach(([lx, ly, r, i]) => { for (const b of [lx - mfo, lx - mfo + FORE_P]) if (b > -r && b < W + r) lights.push({ x: b, y: ly, r, i, c: WARM }); });
+  DG.foreFlames.forEach(([lx, ly, fm, fh], n) => { for (let b = lx - mfo; b < W + 4; b += OWd) if (b > -4) flame(b, ly, t, 50 + n, fm ?? true, fh ?? 3); });
+  DG.foreLamps.forEach(([lx, ly, r, i, c]) => { for (let b = lx - mfo; b < W + r; b += OWd) if (b > -r) lights.push({ x: b, y: ly, r, i: i * (1 - 0.4 * see), c: c || WARM }); });
   T0 = tick('fore', T0);
   DG.lights = lights; DG.p = p; DG.cam = cam;
   if (o.fx) o.fx(F, t, lights);
-  return { lights, ambient: [0.075, 0.068, 0.15], tint: 0.28, vig: 1, p };
+  return { lights, ambient: DG.ambient || [0.075, 0.068, 0.15], tint: DG.tint ?? 0.28, vig: 1, p };
 }
 

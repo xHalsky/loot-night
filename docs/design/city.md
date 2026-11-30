@@ -10,7 +10,8 @@ site, a built one its building, and the static layer is rebuilt when a level cha
 building for now (#81). Dark medieval with a gothic edge: thick stone
 houses under slate roofs on a grid of cobbled streets that meet at right angles (three east to west, two north to
 south, an avenue south from the plaza). In the middle a square plaza of pale flagstones with a fountain; above it
-the court in front of **the cathedral** at the top centre (#210; it replaced the Dungeon Portal), the way down: the
+the court in front of **the Defiled Cathedral** at the top centre (#210; it replaced the Dungeon Portal; its name
+#215: something woke under it, and Ravenhold needs it purged; its sign's line "Purge what woke below"), the way down: the
 Church's great west front, dark and menacing (`bCathedral` in `render/page/town.js`): soot-black stone streaked by the
 rain, two towers with crimson-glowing lancets whose slate spires run off the top of the map, a steep gable with the
 broken halo, a rose window glowing crimson and violet like the fallen angels' eyes, a deep pointed portal of three
@@ -59,7 +60,7 @@ panel's Town tab, never in a window over the town:
 | Auction House | right of the cathedral | A pale guildhall: columned porch, a gold coin in the pediment, coin banners, a bell tower, lots glowing on two pedestals; the auctioneer on the steps, bidders raising paddles | list for dollars, paid next morning, price × the night's market factor (`MARKET_RANGE`) | 5 min each |
 | Merchant | east side of the plaza | A wooden shop with a striped awning, a window of bottles, a counter of fruit and potions, two market stalls on the plaza | sell for gold (unidentified items at `UNIDENTIFIED_VENDOR_MULT`) | free |
 | Salvage Forge | south, right of the avenue | A stone smithy with its hearth open to the street, a tall chimney; a lean-to with tools on the wall, a heap of broken blades, helms and shields, the anvil, a steaming quench barrel; the smith hammering, sparks | break into Souls (`SALVAGE_YIELD` 1/2/4/8/16 by rarity) | free |
-| Cathedral | top centre | See above | goes down into its crypt: enter the dungeon at the checkpoint | 15 min |
+| Defiled Cathedral | top centre | See above | goes in by its nave, down into its crypt: enter the dungeon at the checkpoint | 15 min |
 
 **A service is a page of the Town tab** (`servicePanelView` / `liveServicePanel`): a header with its name, mark and
 one line ("◂" goes back to the build list), then the bag. Each item it takes shows what it pays in its corner
@@ -117,6 +118,10 @@ results screen counts your bag too: "Sell and salvage your bag in the city: it p
 
 ## Decisions
 
+- **The cathedral's name: the Defiled Cathedral** (0.140.0, #215; Paweł, 2026-11-30: "give it some in lore spooky
+  name on the town screen, so it suggests something happened and the town needs to get rid of the evil within"). On
+  its sign, the hover card ("Purge what woke below"), the HUD on floor 1 and the toast going in; the floors under it
+  stay the Shadow Crypt. Rejected: Hollow, Forsaken, Profaned Cathedral (defiled says something was done in it).
 - **The cathedral replaces the Dungeon Portal** (0.139.0, #210; Paweł, 2026-11-30: clicking the portal and being
   shown the floor at once was too abrupt; a big monastery the party goes into, drawn in the town's style, dark and
   menacing; its doors open with a heavy creak, fade to black, the party walks in by its great entrance). The first

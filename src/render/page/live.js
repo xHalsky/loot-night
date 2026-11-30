@@ -43,14 +43,19 @@ const LOOT_PILLAR_FULL = 18;
 // a candle on each side, the broken halo gilt on the keystone. Open, the leaves swing in onto a dark stair going down
 // and a cold breath of light from below. cx: the arch's centre (grid px, moving with the corridor); open 0 to 1.
 const DOOR_B = 190, DOOR_SPRING = 148, DOOR_HW = 16, DOOR_R = 32;
-// The foreground's twisted pillar (dungeon.js FORE, its centre at x 90 of a FORE_P strip) must not stand in front of the
-// door where the floor stops: where it would, the strip is eased aside while the door comes up (k 0 to 1). The camera's
-// stop is cam + still, so the shift is the same every frame of the approach: no jump.
+// The foreground's pillars (each tileset's front layer lists them, DG.forePillars; the crypt's first is the twisted one
+// at x 90) must not stand in front of the door where the floor stops: where one would, the strip is eased aside while
+// the door comes up (k 0 to 1). The camera's stop is cam + still, so the shift is the same every frame of the
+// approach: no jump.
+function forePillarsAt(off) {   // the pillars' centres on the screen for the front layer at offset off (each, and one strip left)
+  const w = DG.fore.w, out = [];
+  for (const p of DG.forePillars || [90]) { const s = ((p - off) % w + w) % w; out.push(s, s - w); }
+  return out;
+}
 function doorForeOff(cam, d) {
   const nat = Math.round(cam * 1.45) - 40, stop = Math.round((cam + d.still) * 1.45) - 40, a = d.x - d.still - 66, b = W + 4;
-  const s = ((90 - stop) % FORE_P + FORE_P) % FORE_P;   // the pillar's centre on the screen at the stop (and s - FORE_P)
   let e = 0;
-  for (const c of [s, s - FORE_P]) if (c + 16 > a && c - 16 < b) { const L = c - (a - 18), R = (b + 18) - c; e = L < R ? L : -R; }   // ease it left past the door, or right off the screen
+  for (const c of forePillarsAt(stop)) if (c + 16 > a && c - 16 < b) { const L = c - (a - 18), R = (b + 18) - c; e = L < R ? L : -R; }   // ease it left past the door, or right off the screen
   return nat + Math.round(e * (d.k * d.k * (3 - 2 * d.k)));
 }
 function doorInside(x, y, cx, hw, R) {   // a pointed arch of half-width hw, its arcs of radius R from the springing points
@@ -81,13 +86,21 @@ function floorDoor(cx, open, t, lights) {
     put(x, y, joint ? 0.2 : 0.46 + l, M_STONE);
   }
   brokenHalo(cx + 0.5, DOOR_SPRING - DOOR_R + 1.5, 4, 0.96, M_UMBER, t, { spark: true });   // the keystone
-  // inside: the dark, a stair going down, a cold breath of light from below once the doors open
-  for (let y = DOOR_SPRING - DOOR_R; y <= DOOR_B; y++) for (let x = cx - DOOR_HW; x <= cx + DOOR_HW; x++) if (doorInside(x, y, cx, DOOR_HW, DOOR_R)) put(x, y, 0.02 + 0.16 * open * clamp((y - 150) / 40) ** 2, M_STONE);
-  for (let k = 0; k < 6; k++) {   // the stair going down: each step's nosing, fainter as it drops away from the light
-    const y = DOOR_B - 2 - k * 5, xa = cx - DOOR_HW + 2 + k * 2;
-    line(xa, y, cx + DOOR_HW - 1, y, (0.6 - k * 0.09) * (0.25 + 0.75 * open), M_STONE); line(xa, y + 1, cx + DOOR_HW - 1, y + 1, 0.06, M_STONE);
+  // inside (Paweł, #213): only darkness, and a light far in, deeper down, where the party is going: a small lit
+  // opening at the end of the dark, low (the way goes down), a soft halo round it, its gleam running back along the
+  // passage floor to the sill; once the doors open, its breath spills out across the sill
+  const fy = DOOR_B - 13, fx = cx + 0.5;   // the far light's foot
+  for (let y = DOOR_SPRING - DOOR_R; y <= DOOR_B; y++) for (let x = cx - DOOR_HW; x <= cx + DOOR_HW; x++) {
+    if (!doorInside(x, y, cx, DOOR_HW, DOOR_R)) continue;
+    const dx = x + 0.5 - fx, far = y <= fy && y >= fy - 8 && Math.abs(dx) <= (y >= fy - 5 ? 2.5 : 2.5 - (fy - 5 - y) * 0.8);   // the lit opening far in, its little pointed head
+    const halo = clamp(1 - Math.hypot(dx / 10, (y + 0.5 - (fy - 3)) / 9)), gleam = y > fy && Math.abs(dx) <= 2 + (y - fy) * 0.55 ? clamp(1 - (y - fy) / 15) : 0;
+    if (far) put(x, y, (0.62 + 0.18 * (y - fy + 8) / 8) * open, M_UMBER, 1);
+    else { const v = 0.012 + (0.16 * halo * halo + 0.13 * gleam) * open; put(x, y, v, v > 0.05 ? M_UMBER : M_STONE, 1); }
   }
-  if (open > 0) lights.push({ x: cx, y: DOOR_B - 4, r: 42, i: 0.75 * open, c: COLD });   // a cold breath of light from the stair below
+  if (open > 0) {
+    lights.push({ x: cx, y: fy - 2, r: 40, i: 0.55 * open, c: WARM });   // the light far in, breathing out across the sill
+    lights.push({ x: cx, y: DOOR_B + 6, r: 30, i: 0.3 * open, c: COLD });
+  }
   // the leaves: iron-bound planks, swinging in (narrower and darker as they turn)
   const w = Math.max(2, Math.round(DOOR_HW * (1 - 0.86 * open))), dark = 1 - 0.38 * open;
   for (const side of [-1, 1]) {
@@ -128,10 +141,10 @@ function archIn(x, y, cx, hw, R, G) {   // inside a pointed arch of half-width h
   const c = d < 0 ? cx + G.HW : cx - G.HW, q = R * R - (x + 0.5 - c) ** 2;
   return q > 0 && y + 0.5 >= G.SPRING - Math.sqrt(q);
 }
-function entryForeOff(cam, e) {   // the foreground's pillar never stands over the way in: eased off it, back as the door goes
-  const nat = Math.round(cam * 1.45) - 40, nat0 = Math.round(e.cam0 * 1.45) - 40, s0 = ((90 - nat0) % FORE_P + FORE_P) % FORE_P;
+function entryForeOff(cam, e) {   // the foreground's pillars never stand over the way in: eased off it, back as the door goes
+  const nat = Math.round(cam * 1.45) - 40, nat0 = Math.round(e.cam0 * 1.45) - 40;
   let D = 0;
-  for (const c of [s0, s0 - FORE_P]) if (c > -30 && c < e.x0 + 90) D = (e.x0 + 110) - c;
+  for (const c of forePillarsAt(nat0)) if (c > -30 && c < e.x0 + 90) D = Math.max(D, (e.x0 + 110) - c);
   const k = clamp((e.x - e.gone) / Math.max(1, e.x0 - e.gone));
   return nat - Math.round(D * k * k * (3 - 2 * k));
 }
@@ -381,17 +394,22 @@ function castFx(c, lights) {
 const SPOTTED = ['.vvvv.', 'vRRRWv', 'vRRRWv', 'vRRRWv', '.vRWv.', '.vRWv.', '.vRWv.', '..vv..', '.vvvv.', '.vRWv.', '.vRWv.', '.vvvv.'];
 function spottedMark(cx, by, k) { sprite(Math.round(cx) - 3, by - SPOTTED.length - (k < 0.5 ? Math.round(Math.sin(k / 0.5 * Math.PI) * 3) : 0), SPOTTED); }
 const LIVE_HERO = { knight: 0, rogue: 1, mage: 2, priest: 3 };
+const LIVE_SEE = { k: 0, t: null }, SEE_RATE = 7;   // the front layer's see-through, 0 to 1, eased at SEE_RATE per second (#213)
 const LIVE_IDX = { crimson: 'crimson', gold: 'gold', moon: 'moon', moss: 'g6', heal: 'g6', bone: 'u6', pale: 'pale', arcane: 'arcane', stone: 's6', dusk: 'd5' };
 function liveBattleArea(ctx, vm, t) {
   LIVE_HITS = []; LIVE_VM = vm;
   setRes(BA_W, GS_H, BAR_Y); CX = 167;
+  useTileset(vm.tileset || 'basement');   // the floor's look (#215): the cathedral's nave, its crypt, a boss's vault
   const F = buf('live', BA_W, GS_H); clearFrame(F); bind(F);
+  // the front layer goes see-through in a fight, and while the party stands for loot or a curio (#214), smoothly
+  const dt = LIVE_SEE.t == null ? 0 : Math.max(0, Math.min(0.1, t - LIVE_SEE.t)); LIVE_SEE.t = t;
+  LIVE_SEE.k += ((vm.see ? 1 : 0) - LIVE_SEE.k) * Math.min(1, dt * SEE_RATE);
   // the party in marching order, from the front (right)
   PARTY.length = 0;
   for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, walk: m.walk, dy: m.dy, hide: m.hide });
   const battle = vm.mode === 'battle';
   const r = drawDungeon(F, t, {
-    battle, live: { cam: vm.cam, walking: vm.walking }, cam: vm.cam, foreOff: battle ? 98 : vm.door ? doorForeOff(vm.cam, vm.door) : vm.entry ? entryForeOff(vm.cam, vm.entry) : undefined,
+    battle, live: { cam: vm.cam, walking: vm.walking }, cam: vm.cam, foreSee: LIVE_SEE.k, foreOff: vm.door ? doorForeOff(vm.cam, vm.door) : vm.entry ? entryForeOff(vm.cam, vm.entry) : undefined,
     behind(F, t, lights) {
       if (vm.door) floorDoor(vm.door.x, vm.door.open, t, lights);   // the floor's door (#178): the corridor's end, behind everything on the floor
       if (vm.entry) floorEntry(vm.entry.x, vm.entry.open, vm.entry.big, t, lights);   // the way in (#210, #211): the corridor's start

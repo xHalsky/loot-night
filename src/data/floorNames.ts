@@ -1,5 +1,6 @@
 import type { FeatureId, ConditionId } from './routes';
 import type { MapKind } from '../core/state';
+import { T } from '../config/tuning';
 
 // The floors' names on the floor map (#147, Paweł): in the world's lore (Age of Judgment: the iron angels came down
 // burning, the world is built on their bodies; the crypts under Ravenhold go down through the Shadow Crypt, the
@@ -56,3 +57,16 @@ export function floorName(floor: number, o: { feat?: FeatureId; cond?: Condition
   if (o.cond) return { name: `${COND_WORD[o.cond]} ${depth}`, short: depth };
   return { name: `${LORE_WORD[fix(floor, 7 + k, LORE_WORD.length)]} ${depth}`, short: depth };
 }
+
+// The first biome (#215, Paweł): the party goes in by the Defiled Cathedral's great door (something woke under it, and
+// Ravenhold needs it purged), so floor 1 is its nave, above ground; every floor under it is its crypt, the Shadow
+// Crypt; a boss floor is the crypt's boss vault. The look (the renderer's tileset) and the place on the HUD follow.
+export const CATHEDRAL_NAME = 'Defiled Cathedral';
+export const CRYPT_NAME = 'Shadow Crypt';
+export type Tileset = 'cathedral' | 'basement' | 'boss';
+/** A floor's look: the nave (floor 1), the crypt, or a boss's vault (a boss floor). */
+export function tilesetOf(floor: number): Tileset {
+  return floor <= 1 ? 'cathedral' : floor % T.CHECKPOINT_EVERY === 0 ? 'boss' : 'basement';
+}
+/** The place a floor is in, for the HUD and the toasts. */
+export const placeOf = (floor: number) => (floor <= 1 ? CATHEDRAL_NAME : CRYPT_NAME);

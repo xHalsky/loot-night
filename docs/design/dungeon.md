@@ -344,8 +344,9 @@ does not hold it back, #189, though a rare+ coming up stops the walk in front of
 rare+ still lying there gets its hold and the march out waits for it, [loot.md](loot.md)) at `DOOR_PACE`: a wall of ashlar blocks closing the corridor on the
 curio row, its thickness showing at its left edge, a pointed arch in it with iron-bound oak double doors on a stone
 sill, the broken halo gilt on the keystone, a candle on an iron bracket each side (warm lights). When the arch reaches
-`DOOR_X` the scroll stops. The doors swing in over `DOOR_OPEN_SEC` onto a dark stair going down, a cold breath of light
-from below, with their sound (the bolt, the hinges groaning, the leaves landing against the walls); the party marches
+`DOOR_X` the scroll stops. The doors swing in over `DOOR_OPEN_SEC` onto the dark of the way down (#213): no stair, only
+darkness and, far in and low (the way goes down), a small lit opening, a soft halo round it, its gleam running back
+along the passage floor, its warm light breathing out across the sill; with their sound (the bolt, the hinges groaning, the leaves landing against the walls); the party marches
 to the door on the stopped floor at `EXIT_PACE`, in marching order (a drop still lying there can be clicked till the
 last is through; then it stays behind, #189), and each hero steps up onto the sill and into the dark (`EXIT_FADE_SEC`, his HP bar gone with him). When the last is
 through, the floor is cleared (the bounty, the sound) and the route choice opens. **Taking a path** (#181,
@@ -353,8 +354,8 @@ through, the floor is cleared (the bounty, the sound) and the route choice opens
 the party goes down the stair behind the door: three heavy steps in the stair's ring, "thump, thump. thump"
 (`rpg_descend`). At `DESCEND_SEC` (1.62 s) the next floor's door creaks open and the floor starts, fading in from black
 over `FLOOR_FADE_SEC` (the battle area and its bar alike). Nothing can be clicked while it is dark. About 1.5 s more per floor than the
-old walk out (`WALK_SEC`); the foreground's twisted pillar is eased aside while the door comes up, so it never stands
-in front of it. A shrine floor still ends at once (no walk); a vault floor's walk ends at its door.
+old walk out (`WALK_SEC`); the front layer's pillars (each look lists its own, `DG.forePillars`) are eased aside while
+the door comes up, so none stands in front of it. A shrine floor still ends at once (no walk); a vault floor's walk ends at its door.
 
 **The way in** (#210, #211; `systems/dungeon.ts` `enterBy`, `enterPose`, `ENTRY_*`; drawn by `floorEntry` in
 `render/page/live.js`). Every floor starts at a door on the left, the mirror of its exit: the corridor's start, a
@@ -364,7 +365,7 @@ the doors open over `ENTRY_OPEN_SEC` as the floor fades in (the creak is `rpg_de
 steps out of the dark at `ENTRY_FIRST_SEC`, the others `ENTRY_GAP_SEC` apart, each stepping down off the sill over
 `ENTRY_STEP_SEC` (his HP bar back once he is out) and walking at `ENTRY_PACE` to his place (the last, at 21, stops in
 the doorway). When all are in (about 2.2 s) the walk begins and the doors swing shut behind them (`rpg_doorshut`),
-going away with the corridor; the foreground's pillar is eased off the way in, as off the exit. **Floor 1 from town**
+going away with the corridor; the front layer's pillars are eased off the way in, as off the exit. **Floor 1 from town**
 is the cathedral's great door instead (`ENTRY_BIG_X`): taller and wider, a second order of voussoirs, the rainy night
 of Ravenhold behind it (roofs with a lit window or two, the rain falling past, the wet steps shining), its cold
 light spilling in; it is open already (the town opened it) and booms shut behind them (`rpg_greatshut`). A run from a
@@ -476,19 +477,56 @@ through his nose, then a full cackle, breath drawn in with a squeak, one last "h
 gold fading down the corridor. The three cues bake at the console's 22,050 Hz like every RPG cue, at 64 kbit/s
 (`gamehq`) where the rest use 40: a voice and a pour of coins swirl at 40.
 
-**The Shadow Crypt, in the redesign's look** (V2, #67; grid doc §3 to §5). The battle area is drawn by the
+**The battle area, in the redesign's look** (V2, #67; grid doc §3 to §5). The battle area is drawn by the
 redesign's renderer (`src/render/page/live.js` from the view model in `src/render/rpgView.ts`) on the 334 × 232
 grid: a 64 px band where the curio card opens, the 142 px picture, the 26 px skill bar. The dark baroque ossuary in
-Moonwell 32, Bayer-dithered: far catacomb, the ossuary arcade, a perspective floor, ground mist, a foreground pillar
-pinned to the left edge in battle, warm candles against cold moonlight. **Its tells** (#129, the v2 redesign,
+Moonwell 32, Bayer-dithered: a far hall, the arcade (the middle layer), a perspective floor, ground mist, a front
+layer passing in front of the party, warm candles against the cold. Each of the first biome's three looks (below)
+has its own of every layer. **The front layer in a fight** (#214, Paweł): it stays where it stands (it used to be
+swapped for a fixed one with its pillar pinned to the left edge) and turns see-through, in a 16-bit way: an
+ordered-dither mesh (every other pixel left out, the Genesis way; anchored to the layer, so it doesn't crawl) over a
+real blend (what is left of it is 45% what is behind, `SEE_MESH`, `SEE_BLEND` in `render/page/dungeon.js`). It eases
+in and out (`SEE_RATE`, 7 a second) and is see-through whenever the party stands: a fight, loot after one or held for a
+rare+, a curio; heroes and foes behind it keep their flashes, their lights and their clicks.
+
+**The first biome's three looks** (#215, Paweł, 2026-11-30; `render/page/tilesets.js`, `tilesetOf` and `placeOf` in
+`data/floorNames.ts`). The party goes in by the cathedral, so the look follows the floor. **Floor 1: the Defiled
+Cathedral's nave**, above ground (the HUD says Defiled Cathedral): clustered piers and pointed arches, a blind
+triforium, the clerestory's lancets high up; through the arches the aisle's tall windows. The stained glass is dark
+(always night, no light comes in): panes of colour in lead came, a little brighter than the nave as the night sky
+behind is, medallions of the broken halo, some panes broken through to the sky and a star; rain runs down it outside,
+and now and then lightning far off shows its colours for an instant (render only, `lightningAt`). Pews along the
+arcade's foot (one tipped on its back, one with a shrouded dead on it, a hymnal, a page), candles on the piers and
+iron stands; a side chapel walled off, its saint pulled down (only the robe stands, the head on the floor, half its
+halo gone, claw marks down the wall); a banner of the Church torn half away. The floor: marble slabs, dark and pale,
+veined, a worn crimson runner with gold edges down the middle, torn in places; pages, broken glass, a hymnal, a
+candle knocked down. In front: pew ends, two clustered columns, an iron chandelier with its candles lit, a censer, a
+torn banner, a candle stand knocked over, the lectern. **Every floor under it: the Shadow Crypt** (the cathedral's
+basement), tombed up and three times as long as the old crypt so the walk doesn't keep passing the same things: twelve
+bays (the arch, the ossuary with the iron angel, the arch with the portcullis and the niche wall with the sarcophagus,
+as before; then burial shelves with shrouded dead and coffins, an arch hung with chains and a broken gate, a sealed
+tomb door with candles at its foot, a charnel wall of stacked skulls under a bone chandelier, the wall caved in with
+roots through it, an iron gate lit from below, a faded dance of the dead over a reliquary shelf, a skeleton chained
+by the wrists beside a torch), cobwebs in the corners, roots and drips from the vault, some columns' candles burned
+out; the far hall 990 px (niches, coffins, a stair down, the angel's ribs); the front layer 2,100 px (the twisted
+pillar, the gibbet, the candelabra, the skull pile as before, plus chains and a hook, a cracked square pier hung with
+webs, a coffin stood on its end, a curtain of web, a fallen iron angel, a lantern on its chain, rubble, roots, a second
+twisted pillar). **A boss floor: the boss vault**, the same stone and the angel's iron, but it gets real: the stone runs
+to rust and old blood, the iron stays iron; crimson glows up out of cracks in the walls and the floor and breathes
+like a heart (a slow double beat); crimson lanterns on the riveted iron pillars, braziers of crimson fire; cages with
+the dead in them, a judgment seat under the broken halo, the angel's iron hand breaking out through the wall, skulls on
+pikes under crimson banners, chains with hooks; behind the arches the broken halo colossal on the far wall, its rim
+catching the crimson. In front: iron pikes with skulls, two iron pillars, a chain sagging across the vault, a cage, a
+brazier. Crimson mist, a redder ambient, light tinting harder. Each look is built the first time it is needed (a
+hitch while its floor fades in from black). **The crypt's tells** (#129, the v2 redesign,
 [aoj-world.md](aoj-world.md) §3: the crypt has iron under the stone): three colossal riveted iron ribs rise through the
 far hall, seen through the arches, a dim crimson eye-light on one; the moonlit saint in the alcove is **an iron angel**,
 one of the fallen set up as a saint (folded wings of riveted iron feathers rising above its head, the gilt broken halo
 with its spark, a serene iron face with one ember eye weeping rust, its hands on a great sword point down, a robe of
 iron folds with riveted bands, green patina low in the folds, the moon's rim down its right side, a carved plinth with
 its name worn away and wax down its front); the banner carries the broken halo in umber instead of the sun. Drawn once
-into the crypt's layers after they are built (`cryptTells` in `render/page/aoj.js`, the statue `ironAngelStatue` in
-`render/page/foes.js`). The party walks in position, front on the right
+into the crypt's layers (`buildBasement` in `render/page/tilesets.js`; the old mockup page's still by `cryptTells` in
+`render/page/aoj.js`; the statue `ironAngelStatue` in `render/page/foes.js`). The party walks in position, front on the right
 (knight x 126, then 35 px apart); actors get the separation pass (fill light, rim, outline, halo). Enemies stand in
 the front lane (x 186, 226, 266), a boss behind them on the party's lane. Every enemy and curio is drawn in code as its
 Age of Judgment figure (the roster's look above, the curios' look), the loot goblin too. Over the scene: HP bars, mark tags, the cast's name with its bar, floating numbers, loot lying in its rarity
@@ -563,6 +601,31 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
 
 ## Decisions
 
+- **The first biome has three looks: the cathedral's nave, its crypt, a boss's vault** (0.140.0, #215; Paweł,
+  2026-11-30: the party comes into the cathedral, so floor 1 a cathedral floor above ground, the floors under it its
+  basement, tombed up, with more in both layers "as this is the place where testers will spend the most time now", and a
+  boss look that "has to change enough ... to suggest the shit gets real here, while still looking as it's in the same
+  biome"; and a spooky in-lore name). The look follows the floor (floor 1, a boss floor, the rest), not the route
+  cards: a map item's floor or a feature keeps the look of where it is. My calls, for Paweł's review: the name
+  **Defiled Cathedral** (Hollow, Forsaken and Profaned were the others; defiled says something was done in it, and the
+  town sign's line says what to do: "Purge what woke below"); above ground told by the glass (the night sky behind it,
+  rain on it, far lightning showing its colours for an instant: light seen, not let in), not by moonlight; the
+  defilement told by things (the saint pulled down, the tipped pew, the torn banner, claw marks, a dead on a pew), no
+  blood; the crypt kept as approved and grown to twelve bays; the boss vault told by its palette (rust and old-blood
+  stone, crimson breathing in the cracks) over the same bricks, iron and skulls. Rejected: one look for floors 1 to 5
+  with props swapped (not enough of a change for the boss, and the nave above ground can't share the crypt's walls); the
+  boss look on every 5th floor's whole walk only once the boss shows (the floor would change look mid-walk); a
+  lightning flash lighting the nave (Paweł: no light comes in).
+- **The front layer stays in a fight and turns see-through** (0.140.0, #214; Paweł, 2026-11-30: the battle swapped
+  it for a fixed one "with the pillar set always in place on the far left. ... make it transparent ... a bit of 16 bit
+  SEGA dithered transparency and real transparency"). A checkerboard mesh from the ordered dither (anchored to the
+  layer) over a 45% blend: alone the mesh read as a screen door at this size, a blend alone as a modern alpha. My calls:
+  see-through whenever the party stands (loot, a curio too), not only in a fight; eased over about a third of a
+  second; its lights dimmed with it. Rejected: fading it out entirely (the place would jump); keeping the swap.
+- **The floor's exit door opens onto the dark, a light far in** (0.140.0, #213; Paweł, 2026-11-30: "it shows the
+  entrance to staircase going up and right now the idea is they are going DOWN ... show just darkness and light going
+  out further in"). A small lit opening low in the dark (the way goes down), its halo and its gleam along the passage
+  floor, its warm light out across the sill. The way in keeps its stair (they came down it).
 - **The party comes in by a door on every floor** (0.139.0, #211; Paweł, 2026-11-30: "we have the party going to the
   exit on each floor, but no entrance"; and #210: the first floor through the cathedral's big entrance). The floor
   stands still while they step out one by one, as the exit is a march on a stopped floor, then the walk. My calls, for

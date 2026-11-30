@@ -78,12 +78,15 @@ The checkpoints (every 5 floors) end each depth. The boss table cycles as now.
 
 | Floors | Where | Family | The set | Signature enemies | Its curio (sample) |
 |---|---|---|---|---|---|
-| 1–5 | **Shadow Crypt** | Stone | The approved crypt, with iron under the stone | Hollow, Penitent, Confessor | the Potion cart |
+| 1–5 | **The Defiled Cathedral** (floor 1, its nave) and **the Shadow Crypt** (its basement) | Stone | The nave above ground; the approved crypt, with iron under the stone; the boss vault on floor 5 (#215) | Hollow, Penitent, Confessor | the Potion cart |
 | 6–10 | **The Ossuary** | Umber | Walls of skulls and long bones, a jewelled saint, a chandelier of bones | Cherubs | a gilt reliquary |
 | 11–15 | **The Iron Saint** | Stone darks, crimson | Inside the angel: hull plates, ribs, pipes, the great eye | Hollows as bare frames, the Hunter | (not drawn) |
 | 16+ | **The Brood** | Moss and dusk | The crypt overgrown with resin, cocoons, cold glow | Drones | a cocoon with a hand pressed inside |
 
-- **Shadow Crypt (1–5):** as approved (grid doc 5), plus three tells:
+- **The Defiled Cathedral and the Shadow Crypt (1–5)** (#215, [dungeon.md](dungeon.md), the three looks): floor 1 is the
+  cathedral's nave, above ground, defiled (its saint pulled down, its pews tipped, its glass dark in the rain); the
+  floors under it its crypt; floor 5 the boss vault, where the crimson glows up out of the cracks. The crypt as approved
+  (grid doc 5), tombed up, plus three tells:
   - **the moonlit saint in the alcove is an iron angel** (redrawn with more detail, approved 2026-11-27): one of
     the fallen, set up by the Church as a saint. Folded wings of riveted iron feathers rising to points above its head
     (scalloped coverts above, long primaries below), the gilt broken halo with its spark, a serene iron face with one eye
