@@ -58,7 +58,7 @@ export const TREES: Record<HeroId, TreeDef> = {
   },
   rogue: {
     rules: {
-      r1a: { id: 'ambush', name: 'Ambush', fx: 'Backstab always crits on Staggered enemies.' },
+      r1a: { id: 'ambush', name: 'Ambush', fx: `Backstab's kill line rises from ${Math.round(T.BS_EXEC * 100)}% to ${Math.round(T.RULE_AMBUSH_EXEC * 100)}%.` },
       r1b: { id: 'shiv', name: 'Shiv', fx: `Backstab's cooldown -${pct(T.RULE_SHIV)}.` },
       r2a: { id: 'choking', name: 'Choking Smoke', fx: `Smoke Bomb also hurts every enemy for ${pct(T.RULE_CHOKE_DPS)} of his attack a second.` },
       r2b: { id: 'vanish', name: 'Vanish', fx: `${heroLabel('rogue')} can't be targeted during Smoke Bomb.` },

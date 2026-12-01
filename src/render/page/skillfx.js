@@ -222,6 +222,53 @@ function backstabFx(v, t, lights) {
   lights.push({ x, y, r: 46, i: 1.3 * (1 - q) ** 2, c: [1.45, 0.65, 0.6] });
 }
 
+// ---- Backstab's own (#228): he stabs from behind (the enemy's right), so the blood comes out of its front (left)
+// stab 1, the thrust: a white point driven in, crimson blood thrown out of the front, ember sparks off the blade
+function stab1Fx(v, t, lights) {
+  const { x, y, age } = v, sd = v.sd, fy = v.fy ?? y + 28, q = Math.min(1, age / (v.dur || 1));
+  if (age < 0.07) { const L = Math.round(18 * Math.min(1, age / 0.03)); for (let s = 0; s < L; s++) { fxp(x + 14 - s, y, FXC.moon); fxp(x + 14 - s, y - 1, FXC.crimson); fxp(x + 14 - s, y + 1, FXC.crimson); } }
+  if (age < 0.06) fxBlob(x - 2, y, 5 - 60 * age, FXC.pale);
+  fxEach(sd + 5, 34, age, 0.06, 0.28, 0.5, (i, a, k, h) => {   // blood out of the front, falling
+    const an = Math.PI + (h(3) - 0.5) * 1.1, sp = 50 + 80 * h(4), px = x - 4 + Math.cos(an) * sp * a, py = y + Math.sin(an) * sp * a + 260 * a * a;
+    if (py > fy) { fxp(px, fy + (i % 3), FXC.wine); return; }
+    fxp(px, py, h(6) > 0.3 ? FXC.crimson : FXC.wine); if (h(5) > 0.5) fxp(px + 1, py, FXC.wine);
+  });
+  fxEach(sd + 9, 14, age, 0.03, 0.12, 0.25, (i, a, k, h) => {   // ember sparks off the blade, behind it
+    const an = (h(3) - 0.5) * 2.4, sp = 60 + 60 * h(4), px = x + 10 + Math.cos(an) * sp * a, py = y + Math.sin(an) * sp * a;
+    fxp(px, py, k < 0.4 ? FXC.pale : FXC.copper);
+  });
+  lights.push({ x, y, r: 40, i: 1.2 * (1 - q) ** 2, c: [1.5, 0.6, 0.5] });
+}
+// stab 2, the reverse slash: a bigger crimson X burnt across it, more blood
+function stab2Fx(v, t, lights) {
+  const { x, y, age } = v, sd = v.sd, fy = v.fy ?? y + 28, q = Math.min(1, age / (v.dur || 1));
+  const cut = (t0, dir) => {
+    const a = age - t0; if (a < 0 || a > 0.45) return;
+    const g = Math.min(1, a / 0.05), f = 1 - Math.max(0, a - 0.14) / 0.31, L = 22;
+    for (let s = -L; s <= -L + 2 * L * g; s++) {
+      const px = x + s, py = y + s * dir, w = 1 - Math.abs(s) / (L + 1);
+      if (f < 1 && f * 1.2 < fxBay(px, py)) continue;
+      fxp(px, py, FXC.moon); fxp(px + 1, py, FXC.crimson); fxp(px - 1, py, FXC.crimson);
+      if (w > 0.3) { fxp(px, py - 1, FXC.crimson); fxp(px, py + 1, FXC.crimson); fxp(px + 2, py, FXC.wine); fxp(px - 2, py, FXC.wine); }
+      if (w > 0.7) { fxp(px, py - 2, FXC.wine); fxp(px, py + 2, FXC.wine); }
+    }
+  };
+  cut(0, -1); cut(0.04, 1);
+  if (age < 0.08) fxBlob(x, y, 8 - 70 * age, FXC.pale);
+  fxEach(sd + 3, 44, age, 0.08, 0.3, 0.6, (i, a, k, h) => {
+    const an = Math.PI + (h(3) - 0.5) * 1.6, sp = 50 + 90 * h(4), px = x + Math.cos(an) * sp * a, py = y + Math.sin(an) * sp * a + 240 * a * a;
+    if (py > fy) { fxp(px, fy + (i % 3), FXC.wine); return; }
+    fxp(px, py, h(6) > 0.3 ? FXC.crimson : FXC.wine); if (h(5) > 0.55) fxp(px - 1, py, FXC.wine);
+  });
+  lights.push({ x, y, r: 56, i: 1.6 * (1 - q) ** 2, c: [1.6, 0.5, 0.5] });
+}
+// the execute: a crimson shock opening out from it as it goes void (live.js), then it crumbles
+function execFx(v, t, lights) {
+  const { x, y, age } = v, q = Math.min(1, age / (v.dur || 1));
+  if (q < 0.6) fxRing(x, y + 8, 6 + 40 * fxEase(q / 0.6), 12 * (0.3 + q), FXC.crimson, 1.2 * (1 - q / 0.6));
+  lights.push({ x, y, r: 90, i: 2.2 * (1 - q) ** 2, c: [2, 0.25, 0.3] });
+}
+
 // ---- Mend and every heal (Arkbishop): a rune ring lights on the floor under the healed, a shaft of light comes down
 // on him, motes of green and gold spiral up round him, crosses rise, twinkles wink; he flashes (live.js, the party)
 function healFx(v, t, lights) {

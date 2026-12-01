@@ -83,10 +83,14 @@ ok(N().floorLoot.length >= kills, `Heist: ${kills} kills, ${N().floorLoot.length
 
 // Backstab: x2 on a Staggered enemy (and spends the mark)
 night(2); for (const h of S.g.heroes) h.level = 5; fight(2);
-const e0 = N().enemies[0]; e0.hp = e0.maxHp = 1e9; e0.armor = 0; N().tired = 0;
+const e0 = N().enemies[0]; e0.hp = e0.maxHp = 1e9; e0.armor = 0; e0.atk = 0; N().tired = 0;
+N().enemies.slice(1).forEach(e => { e.hp = 0; e.maxHp = 0; }); N().reserve = [];   // Backstab goes for the most hurt (#228): leave him one
+S.g.heroes.forEach(h => { if (h.id !== 'rogue') h.downed = true; });   // nobody else hits it
+const strike = () => { const r0 = H('rogue'); r0.cd[1] = 0; r0.atb = 0; queueAbility(S.g.heroes.indexOf(r0), 1); for (let k = 0; k < 90 && r0.strike; k++) { r0.atb = 0; updateBattle(1 / 60); } };
 let plain = 0, stag = 0;
-for (let i = 0; i < 40; i++) { const r0 = H('rogue'); r0.cd[1] = 0; const b = e0.hp; queueAbility(S.g.heroes.indexOf(r0), 1); plain += b - e0.hp; }
-for (let i = 0; i < 40; i++) { const r0 = H('rogue'); r0.cd[1] = 0; e0.marks = { stagger: 5 }; const b = e0.hp; queueAbility(S.g.heroes.indexOf(r0), 1); stag += b - e0.hp; }
+for (let i = 0; i < 40; i++) { const b = e0.hp; strike(); plain += b - e0.hp; }
+for (let i = 0; i < 40; i++) { e0.marks = { stagger: 5 }; const b = e0.hp; strike(); stag += b - e0.hp; }
+S.g.heroes.forEach(h => { h.downed = false; });
 ok(Math.abs(stag / plain - T.MARK_STAGGER_BACKSTAB) < 0.25 && !e0.marks?.stagger, `Backstab on Staggered: x${(stag / plain).toFixed(2)}, the mark is spent`);
 
 // line breakers: none before LINE_BREAK_FROM, none with the boss, about LINE_BREAK_CHANCE after

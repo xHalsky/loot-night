@@ -365,7 +365,7 @@ function goldFlights(list, ox, t) {
 // ---- every action shows (docs/design/dungeon.md): slashes, claws, bolts, fire, frost, heals, rings. k: 0..1 of its life
 function liveVfx(v, t, lights) {
   const { kind, x, y, x2, y2 } = v, k = clamp(v.k), f = 1 - k;
-  const own = { fire: fireFx, frost: frostFx, bash: bashFx, backstab: backstabFx, heal: healFx, taunt: tauntFx, laststand: (v2, t2, l2) => tauntFx(v2, t2, l2, true), smoke: smokeFx, ward: wardFx }[kind];   // the skills' own (#193, skillfx.js)
+  const own = { fire: fireFx, frost: frostFx, bash: bashFx, backstab: backstabFx, stab1: stab1Fx, stab2: stab2Fx, exec: execFx, heal: healFx, taunt: tauntFx, laststand: (v2, t2, l2) => tauntFx(v2, t2, l2, true), smoke: smokeFx, ward: wardFx }[kind];   // the skills' own (#193, skillfx.js)
   if (own) { own(v, t, lights); return; }
   const arc = (r, a0, a1, val, mat) => { for (let a = a0; a <= a1; a += 0.12) put(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r * 0.8), val, mat, 1); };
   if (kind === 'chain') { if (k < 0.95) chain(x2, 178, x, 178); return; }   // the Hook: the chain stays on the hooked hero while he is dragged
@@ -414,7 +414,7 @@ function liveVfx(v, t, lights) {
 // throws iron and blood; a cast flares the hero, rings the floor under him and lifts sparks; an ultimate is a pillar of
 // light. Seeded per moment (the rules' count), drawn in the scene's materials and lights.
 const JUICE_LC = { s6: [0.8, 1.0, 1.35], copper: [1.35, 0.85, 0.55], arcane: [1.1, 0.8, 1.55], g6: [0.85, 1.25, 0.9], moon: WARM };
-const IMPACT_MAT = { slash: M_STONE, bash: M_UMBER, smite: M_LOOT, bolt: M_MAGIC, fire: M_UMBER, frost: M_STONE, claw: M_DANGER, backstab: M_DANGER };
+const IMPACT_MAT = { slash: M_STONE, bash: M_UMBER, smite: M_LOOT, bolt: M_MAGIC, fire: M_UMBER, frost: M_STONE, claw: M_DANGER, backstab: M_DANGER, stab1: M_DANGER, stab2: M_DANGER };
 function impactFx(j, lights) {
   const { x, y, k, power, seed } = j, hurt = j.kind === 'hurt', crit = j.kind === 'crit';
   const mat = hurt ? M_DANGER : IMPACT_MAT[j.fx] ?? M_STONE, core = j.fx === 'fire' ? M_LOOT : mat, X = Math.round(x), Y = Math.round(y);
@@ -471,6 +471,7 @@ function liveBattleArea(ctx, vm, t) {
   // the party in marching order, from the front (right)
   PARTY.length = 0;
   for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, walk: m.walk, dy: m.dy, hide: m.hide });
+  const bs = (vm.party.find((m) => m.strike) || {}).strike || null;   // Backstab under way (#228)
   const battle = vm.mode === 'battle';
   const r = drawDungeon(F, t, {
     battle, live: { cam: vm.cam, walking: vm.walking }, cam: vm.cam, foreSee: LIVE_SEE.k, foreOff: vm.door ? doorForeOff(vm.cam, vm.door) : vm.entry ? entryForeOff(vm.cam, vm.entry) : undefined,
@@ -480,6 +481,7 @@ function liveBattleArea(ctx, vm, t) {
       // the fallen (#154, corpses.js): on the floor, behind the party (they walk over them) and the living; the back
       // lane's dimmer, as the living (in drawCorpse)
       (vm.corpses || []).forEach((c, k) => drawCorpse(F, c, t, lights, 40 + (k % 60)));
+      if (bs) bsStreak(bs, t);   // Backstab's shadow along the walk line, under everyone (#228)
       if (vm.curio && vm.curio.id && CURIO_DRAW[vm.curio.id]) {   // the v2 curios, drawn in code (#131, curios.js)
         const cx = vm.curio.x;
         mulEllipse(cx, CART_Y, 24, 3, 0.3);
@@ -507,6 +509,11 @@ function liveBattleArea(ctx, vm, t) {
           for (let k = 0; k < bodies; k++) { const ox = bodies > 1 ? (k % 3) * 13 - 13 + (k >= 3 ? 6 : 0) : 0, oy = bodies > 1 ? (k >= 3 ? -6 : 0) : 0; pxSprite(e.px, Math.round(x - w / 2 + ox), fy - h + oy + fly, e.s, true); }
         }
         TAG = 0;
+        if (e.exec) {   // Backstab's execute (#228): two frames of a void silhouette on a crimson flash, then it crumbles
+          for (let i = 0; i < W * H; i++) if (F.T[i] === 11 + n) { F.V[i] = 0; F.M[i] = 0; F.E[i] = 1; }
+          lights.push({ x, y: fy - 30, r: 150, i: 3, c: [2.4, 0.2, 0.28] });
+          return;
+        }
         if (e.flash > 0) {   // #192: the instant it lands it goes white, then it stays lit a moment
           const wf = e.flash / 0.15;
           for (let i = 0; i < W * H; i++) if (F.T[i] === 11 + n) { if (wf > 0.6) { F.V[i] = 0.98; F.M[i] = M_STONE; F.G[i] = Math.min(1, F.G[i] + 0.4); } else if (!F.E[i]) F.V[i] = Math.min(1, F.V[i] + 0.55 * wf); }
@@ -536,6 +543,7 @@ function liveBattleArea(ctx, vm, t) {
       for (const p of vm.goldPiles || []) goldPile(F, p, t, lights);   // #219: gold under the loot's pillars
       for (const it of vm.loot) lootOnFloor(F, it, t, lights); for (const g of vm.gone || []) lootGoneFx(F, g, t, lights);
       for (const v of vm.vfx || []) liveVfx(v, t, lights);
+      if (bs) bsOver(F, bs, t, lights);   // Backstab (#228): the mark, the vanish, him behind the target, never under the front layer
       if (vm.juice) { for (const j of vm.juice.impacts) impactFx(j, lights); for (const c of vm.juice.casts) castFx(c, lights); }   // #192
     },
   });
@@ -1190,4 +1198,79 @@ function liveTip(tip) {
   let h = 8; for (const [k, s] of tip.lines) h += tipLineH(k, s, w);
   const x = clamp(Math.round(tip.x + 8), 2, W - w - 2), y = tip.y + 14 + h > H - 2 ? Math.max(2, Math.round(tip.y - h - 6)) : Math.round(tip.y + 14);
   tipCard(x, y, w, tip.lines.map(([k, s]) => [k, s, null]));
+}
+
+
+// ---- Backstab (#228): Hixx out of the line. The game's view (rpgView strikeView) says where he is; this draws it.
+// He is drawn into a buffer of his own (facing right, as in the line), then copied onto the frame mirrored to face back
+// at the target, through a Bayer threshold (dithering in and out), with the void outline the party gets; the afterimage
+// is the same shape in one flat plum.
+let BS_BUF = null;
+function bsFigure(x, fy, t, pose, q) {
+  if (!BS_BUF || BS_BUF.w !== W || BS_BUF.h !== H) BS_BUF = mkBuf(W, H);
+  const L = BS_BUF, keep = B; L.V.fill(0); L.M.fill(0); L.E.fill(0); L.T.fill(0); L.A.fill(0); L.DX.fill(0);
+  bind(L); TAG = 1; rogue(x, fy, 0, 0, t, false, null, pose ? q : null, pose); TAG = 0; MAT = M_STONE; bind(keep);
+  return L;
+}
+function bsBlit(F, L, x, mirror, k, flat) {
+  const fig = [];
+  for (let y = 1; y < H - 1; y++) for (let lx = 0; lx < W; lx++) {
+    const li = y * W + lx; if (!L.T[li]) continue;
+    const fx = mirror ? 2 * x - lx : lx; if (fx < 1 || fx >= W - 1) continue;
+    if (k < 1 && BAYER8[((y & 7) << 3) | (fx & 7)] >= k) continue;
+    const i = y * W + fx;
+    if (flat) { F.V[i] = flat[0]; F.M[i] = flat[1]; F.E[i] = 2; F.A[i] = 1; F.T[i] = 0; continue; }
+    F.V[i] = Math.min(1, L.E[li] ? L.V[li] : L.V[li] * ACTOR.lift); F.M[i] = L.M[li]; F.E[i] = L.E[li]; F.A[i] = 1; F.T[i] = 0; F.X[i] = 0;
+    fig.push(i);
+  }
+  if (flat) return;
+  const on = new Set(fig);
+  for (const i of fig) for (const j of [i - 1, i + 1, i - W, i + W]) if (!on.has(j)) { F.V[j] = 0; F.M[j] = 0; F.E[j] = 1; F.A[j] = 1; }
+}
+// the shadow streaking along the walk line, under everyone: a dark band, densest at its head, a few ember sparks
+function bsStreak(bs, t) {
+  let x0, x1, y0, y1, u;
+  if (bs.mode === 'away') { [x0, y0] = bs.from; [x1, y1] = bs.spot; u = bs.u; }
+  else if (bs.mode === 'back') { [x0, y0] = bs.spot; [x1, y1] = bs.home; u = bs.u; }
+  else return;
+  const hx = x0 + (x1 - x0) * u, hy = y0 + (y1 - y0) * u, len = Math.abs(hx - x0), dir = Math.sign(x1 - x0) || 1;
+  for (let d = 0; d <= len; d++) {
+    const x = Math.round(hx - dir * d), f = 1 - d / (len + 1), y = Math.round(hy + (y0 - hy) * (d / (len + 1)));
+    for (let dy = -24; dy <= -6; dy++) {
+      const w = 1 - Math.abs(dy + 15) / 10; if (w <= 0) continue;
+      if (f * w * 1.4 < fxBay(x, y + dy)) continue;
+      put(x, y + dy, 0.12 + 0.1 * w * f, M_DUSK, 2);
+    }
+    if (d % 9 === 3 && f > 0.4) fxp(x, y - 8 - (d % 5), FXC.copper);
+  }
+}
+// over everything: the ember bracket on the target, the eyes, the vanish (smoke, dither-out, the afterimage), him
+// behind the target, the dither back in at home
+function bsOver(F, bs, t, lights) {
+  const [hx, hy] = bs.home, a = bs.t;
+  if (bs.tell) {   // the mark: four ember corners round the target, closing in
+    const { x, y, boss } = bs.tell, w = boss ? 20 : 13, h = boss ? 62 : 44, c = Math.max(0, 3 - a * 30) | 0, top = y - h;
+    for (const [cx, cy, dx, dy] of [[x - w - c, top - c, 1, 1], [x + w + c, top - c, -1, 1], [x - w - c, y + 2 + c, 1, -1], [x + w + c, y + 2 + c, -1, -1]])
+      for (let k = 0; k < 4; k++) { fxp(cx + dx * k, cy, FXC.copper); fxp(cx, cy + dy * k, FXC.copper); }
+  }
+  if (bs.mode === 'tell' && FX.eyes) lights.push({ x: FX.eyes[0], y: FX.eyes[1], r: 16, i: 1.6, c: [1.8, 0.7, 0.3] });   // his eyes flare
+  if (a >= bs.vanish && a < bs.vanish + 0.3) {   // the vanish: the afterimage fading, the smoke puff, him dithering out
+    const q = (a - bs.vanish) / 0.3;
+    if (bs.mode !== 'tell') {
+      bsBlit(F, bsFigure(hx, hy, t), hx, false, 1 - q, [3 / 7, M_DUSK]);
+      if (q < 0.15) bsBlit(F, bsFigure(hx, hy, t), hx, false, 1 - q / 0.15);
+    }
+    fxEach(228, 22, a - bs.vanish, 0.05, 0.25, 0.4, (i, ag, k, r) => {
+      const x = hx - 4 + (r(3) - 0.5) * 26 * (0.4 + k), y = hy - 6 - r(4) * 34 - k * 8;
+      const sz = 1 + Math.round(2 * (1 - k)); if ((1 - k) * 1.2 < fxBay(x, y)) return;
+      for (let dx = 0; dx < sz; dx++) for (let dy = 0; dy < sz; dy++) put(x + dx, y + dy, 0.28 + 0.2 * r(5), M_STONE, 2);
+    });
+  }
+  if (bs.mode === 'behind') {
+    const [sx, sy] = bs.spot, k = Math.min(1, bs.since / 0.04);
+    bsBlit(F, bsFigure(sx, sy, t, bs.pose, bs.q), sx, true, k);
+    if (FX.eyes) lights.push({ x: 2 * sx - FX.eyes[0], y: FX.eyes[1], r: 10, i: 0.8, c: [1.6, 0.7, 0.35] });
+    lights.push({ x: sx - 6, y: sy - 30, r: 46, i: 0.5, c: [1.4, 0.75, 0.45] });   // the ember round him, so he reads in the back lane
+  }
+  if (bs.mode === 'back' && bs.u > 0.7) bsBlit(F, bsFigure(hx, hy, t), hx, false, (bs.u - 0.7) / 0.3);   // home: dithering back in
 }

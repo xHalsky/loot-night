@@ -51,9 +51,11 @@ party(2); let n = fight(); legend('frostbinder'); cast('mage', 2);
 ok(n.enemies.filter(e => e.marks?.chill! > 0).length === 2, 'Frostbinder: Frost chills two enemies');
 party(2); n = fight(); legend('lantern'); H('knight').cd[1] = 9; n.enemies.forEach(e => { e.marks = { stagger: 5 }; }); cast('knight', 2);
 ok(H('knight').cd[1] === 0, 'Last Lantern: Bash on a Staggered enemy resets Taunt');
-party(2); n = fight(); legend('widow'); let crits = 0;
-for (let i = 0; i < 20; i++) { n.enemies[0].marks = { chill: 5 }; n.fx = []; cast('rogue', 1); if (n.fx.some(f => f.text.endsWith('!') && f.text.startsWith('-'))) crits++; }
-ok(crits === 20, `Widow's Kiss: Backstab on Chilled always crits (${crits}/20)`);
+party(2); n = fight(); legend('widow');
+{ const a = n.enemies.filter(e => e.hp > 0); a[0].hp = a[0].maxHp * 0.5; a[0].marks = { chill: 5 };   // the most hurt, Chilled (#228)
+  cast('rogue', 1); const hit = new Set<number>();
+  for (let k = 0; k < 120 && H('rogue').strike; k++) { const s = H('rogue').strike!; if (s.stab >= 0) hit.add(s.uid); updateBattle(1 / 60); }
+  ok(hit.size === 2, `Widow's Kiss: Backstab on a Chilled enemy steps on to a second and stabs it too (${hit.size} stabbed)`); }
 party(2); n = fight(); legend('vigil'); H('healer').ult = 1; n.ward = 0; cast('healer', 3);
 ok(n.ward >= T.LEGEND_VIGIL_WARD_SEC - 0.01, 'Vigil Censer: Miracle raises Ward');
 party(2); n = fight(); legend('ashchoir'); n.partyBuffs = [{ name: 'Curse', dmg: -0.15, floor: true } as any]; n.crash = 5; cast('healer', 1);

@@ -3,6 +3,28 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.152.0 (2026-12-01)
+
+- **Backstab goes behind them** (#228, Paweł's spec). Hixx vanishes, appears behind the most wounded enemy (a
+  Staggered one first, anywhere in the pack, a tie to the one furthest back) and stabs twice at 2x, both crits, x2 on
+  a Staggered one; a normal enemy left under 25% dies (never an elite, a boss, the Abbot or a swarm). A kill gives back
+  half the cooldown (once a cast). Its target dead on his way: he goes for the next; nobody left: he comes back and the
+  whole cooldown is given back. He keeps his place in the line (a Hook or Shove moves where he comes back to); while
+  out he can't be targeted and doesn't auto-attack or autocast; the fight isn't won until he's back. Cooldown 8 to 10 s.
+  **Ambush:** the kill line rises to 40%. **Widow's Kiss:** on a Chilled enemy he steps on to a second and stabs it too.
+- **Its look**, about 0.7 s: an ember bracket on the target, his eyes flare and he sinks; smoke, a dither-out, a plum
+  afterimage, a shadow streak along the walk line under everyone; behind the target, mirrored, over the front layer;
+  the thrust (blood out of its front, ember sparks, a 2 px shake and a hit-stop), the reverse slash (a bigger crimson
+  X), the execute (two frames of a void silhouette on a crimson flash, then the crumble, 3 px); back into the line. His
+  new poses (a thrust from the hip, a reverse slash from shoulder height) keep the near arm in front of the body. The
+  name shows where he appears, no icon. Five new sounds (vanish, appear, two stabs, the execute), 3 to 5 dB over the
+  blows. The boys' line stays.
+- **Balance** (48 seeded Monday nights, before -> after): depth 5.81 -> 5.94, floor-5 wipes 2 -> 4, Hixx's share of the
+  damage 30% -> 28%, Backstab per fight 1.27 -> 1.57 casts, 0.50 -> 1.30 kills, 0.10 executes; its biggest number 385 ->
+  303, still the biggest outside the ultimates (Fire 202). Under half a floor: not tuned. Without skills unchanged
+  (4.94). `python3 test/backstab_balance.py`, `python3 test/backstab.py`, `python3 test/backstabvideo.py`;
+  test/loot.ts and test/positions.ts follow the new rules.
+
 ## 0.151.0 (2026-12-01)
 
 - **Exact pixels at any Windows display scaling** (#229, a playtester: smeared Tiny5 and banding on a laptop at 125 %).

@@ -87,7 +87,23 @@ what to do about it (#141; the tutorial teaches): "New: Penitent. Its Hook drags
 | Gravedigger | floor 6 | Shove (marching order below) | Drag the front hero back |
 
 Skill targeting: Bash goes for a winding-up boss, then a shield, then the front enemy; Frost goes for a
-healer, then the front enemy; Backstab hits the front enemy.
+healer, then the front enemy; Backstab goes for the most wounded Staggered enemy, else the most wounded (its HP share),
+anywhere in the pack, a tie to the one furthest back (one still stepping in only if there's no other).
+
+**Backstab** (#228): Hixx leaves the line and comes back. He keeps his place in the marching order (a Hook or a Shove
+while he's out moves the place he comes back to); while he's out nobody can target him (blows, SMASH, EXECUTE) and he
+doesn't auto-attack or autocast. The timeline from the cast (`BS_*`): the tell to 0.10 s (an ember bracket on the
+target, his eyes flare, he sinks 1 px), the vanish (smoke, a dither-out, a plum afterimage fading 0.3 s, a shadow
+streak along the walk line under everyone), he appears behind the target at 0.18, mirrored to face it, drawn over the
+front layer and the target; the thrust at 0.22 and a reverse slash at 0.38, power 2 each, both always crits (x2 on a
+Staggered target, which spends the mark); a normal enemy left under `BS_EXEC` (25%) of its HP dies (the execute: two
+frames of a void silhouette on a crimson flash, then it crumbles; never an elite, a boss, the Abbot or a swarm); back
+from 0.55, in the line at 0.70. A kill gives back half the cooldown, once a cast. If the target dies before he gets
+there he goes for the next by the same rule; with nobody left he comes back and the whole cooldown is given back. A
+fight isn't won until he's back. Cooldown 10 s. Autocast uses the same rules; between fights it stays dimmed (it needs
+an enemy). Its name shows over where he appears, with no icon. Its sounds (vanish, appear, two stabs, the second
+heavier, the execute) go through the AOJ chain 3 to 5 dB over the blows. `python3 test/backstab.py` (stills and the
+rules in the page), `python3 test/backstabvideo.py` (a review video with sound).
 
 **Bosses** rotate per checkpoint floor: floor 5 the Gaoler, 10 the Bellringer, 15 the Inquisitor, then around
 again with floor scaling. Each has its own telegraphed move: a cast bar at the top centre and the skills
@@ -156,7 +172,7 @@ automatically. 4, R and F stay dark.
 | Hero | Skill 1 | Skill 2 (the tree) | Ultimate (the tree) |
 |---|---|---|---|
 | Knight (1, 2, 3) | Taunt: enemies hit the knight for 5 s, marks them Taunted | Bash: 2x to the front enemy, 1.5 s stun, Stagger; interrupts SMASH | Last Stand: for `LAST_STAND_SEC` (6 s) no hero can drop below 1 HP |
-| Rogue (Q, W, E) | Backstab: 3x to the front enemy, x`MARK_STAGGER_BACKSTAB` (2) on Staggered (spends it); cd 8 | Smoke Bomb: enemies miss `SMOKE_MISS` (50%) of their attacks for `SMOKE_SEC` (4 s); big moves still land; cd 14 | Heist: for `HEIST_SEC` (8 s) every kill drops an item |
+| Rogue (Q, W, E) | Backstab (#228): behind the most wounded enemy, two stabs of 2x, both crits, x`MARK_STAGGER_BACKSTAB` (2) on Staggered (spends it); a normal enemy under 25% after them dies; a kill gives back half the cooldown; cd 10 | Smoke Bomb: enemies miss `SMOKE_MISS` (50%) of their attacks for `SMOKE_SEC` (4 s); big moves still land; cd 14 | Heist: for `HEIST_SEC` (8 s) every kill drops an item |
 | Mage (A, S, D) | Fire: 1x to every enemy | Frost: 2.6x to the front enemy, Chill | Cataclysm: `CATACLYSM_POWER` (8x) to every enemy, double on Staggered or Chilled |
 | Healer (Z, X, C) | Mend: heals the party | Ward: 40% less damage for 6 s | Miracle: revives every downed hero and fully heals the party |
 
@@ -548,8 +564,9 @@ body, particles, what lingers, its light), seeded per effect and drawn on the pa
   and holding it, then shattering into shards that fly and fall; snowflakes drift, a cold mist on the floor.
 - **Bash:** a star of gold and copper rays that reads over the struck enemy's white flash, a ring of dust rolling over
   the floor, cracks running out, chips of stone thrown, dust, stun stars circling its head.
-- **Backstab:** a shadow streaking from Hixx round to its back, two cuts crossing in a crimson X round a white edge,
-  blood thrown and dripping to the floor.
+- **Backstab** (#228): the strike itself is drawn (above, Skill targeting): the thrust a white point driven in, blood
+  out of the enemy's front, ember sparks off the blade; the reverse slash a bigger crimson X burnt across it, more blood;
+  the execute a crimson shock opening out as the enemy goes void.
 - **Taunt:** three thick crimson rings rolling out from Dutch, streaks from his helm, a ring on every enemy as it turns
   on him. **Last Stand** the same rally in gold.
 - **Smoke Bomb:** the vial bursting (a lilac flash, glass), a cloud thrown out solid, then puffs drifting over the
@@ -577,7 +594,8 @@ the floor and sparks rising, and the skill's name punches in over him ("BASH!") 
 effect (above). Autocasts show the same, without the press's sound. `python3 test/juice.py` shoots every skill (at a
 tenth of the speed, each frame at the cast's own age); `python3 test/skillfxvideo.py` records them for review. **Melee hits swing the weapon** (#97, `SWING_SEC`): the Knight's Slash and Bash take
 the sword off his shoulder, up behind the helm, over the top and down at the enemy, drawn over his shield; Hixx's
-Stab and Backstab use both daggers (0.87.1, Paweł): the near hand cocks low and cuts up and forward, and a beat later
+Stab uses both daggers (0.87.1, Paweł; Backstab has its own poses since #228: a thrust from the hip and a reverse
+slash from shoulder height, the near dagger only, mirrored behind the target): the near hand cocks low and cuts up and forward, and a beat later
 the far hand comes over the top from behind his hood and cuts down and forward, so the two cuts cross in an X. Each
 cut leaves a bright crescent smear along the edge, Hixx's bigger than his daggers so they read from position 2 over the
 Knight's back. Casts and the ranged heroes
@@ -605,334 +623,10 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
 
 ## Decisions
 
-- **The skill keys run down the keyboard in the starting order, and stay with the hero** (0.142.0, #218; Paweł,
-  2026-12-01: Hixx is second in the order but had the lowest row, Z X C; keys by the starting order or by the slot?).
-  Dutch 1 2 3, Hixx Q W E, Hudzor A S D, Arkbishop Z X C (the ultimates 3, E, D, C); the desk keyboard's backlight
-  follows (Q W E ember, A S D arcane, Z X C gold). Keys belong to the hero, as decided for the marching order
-  (2026-11-20): an enemy's Hook or Shove reorders the party mid-fight, so keys by slot would remap under the player's
-  fingers (Mend's key firing Backstab), and the player learns "heal" as a place on the keyboard, not a slot. The cost:
-  after a swap the bar's groups (which follow the order) read out of the keyboard's row order; each shows its own keys.
-  Rejected: keys by slot; keeping Z X C on the rogue (he got the leftover row when he joined last).
-- **The first biome has three looks: the cathedral's nave, its crypt, a boss's vault** (0.140.0, #215; Paweł,
-  2026-11-30: the party comes into the cathedral, so floor 1 a cathedral floor above ground, the floors under it its
-  basement, tombed up, with more in both layers "as this is the place where testers will spend the most time now", and a
-  boss look that "has to change enough ... to suggest the shit gets real here, while still looking as it's in the same
-  biome"; and a spooky in-lore name). The look follows the floor (floor 1, a boss floor, the rest), not the route
-  cards: a map item's floor or a feature keeps the look of where it is. My calls, for Paweł's review: the name
-  **Defiled Cathedral** (Hollow, Forsaken and Profaned were the others; defiled says something was done in it, and the
-  town sign's line says what to do: "Purge what woke below"); above ground told by the glass (the night sky behind it,
-  rain on it, far lightning showing its colours for an instant: light seen, not let in), not by moonlight; the
-  defilement told by things (the saint pulled down, the tipped pew, the torn banner, claw marks, a dead on a pew), no
-  blood; the crypt kept as approved and grown to twelve bays; the boss vault told by its palette (rust and old-blood
-  stone, crimson breathing in the cracks) over the same bricks, iron and skulls. Rejected: one look for floors 1 to 5
-  with props swapped (not enough of a change for the boss, and the nave above ground can't share the crypt's walls); the
-  boss look on every 5th floor's whole walk only once the boss shows (the floor would change look mid-walk); a
-  lightning flash lighting the nave (Paweł: no light comes in).
-- **The front layer stays in a fight and turns see-through** (0.140.0, #214; Paweł, 2026-11-30: the battle swapped
-  it for a fixed one "with the pillar set always in place on the far left. ... make it transparent ... a bit of 16 bit
-  SEGA dithered transparency and real transparency"). A checkerboard mesh from the ordered dither (anchored to the
-  layer) over a 45% blend: alone the mesh read as a screen door at this size, a blend alone as a modern alpha. My calls:
-  see-through whenever the party stands (loot, a curio too), not only in a fight; eased over about a third of a
-  second; its lights dimmed with it. Rejected: fading it out entirely (the place would jump); keeping the swap.
-- **The floor's exit door opens onto vague darkness, a glow deep in it** (0.140.0 and 0.140.1, #213; Paweł,
-  2026-11-30: "it shows the entrance to staircase going up and right now the idea is they are going DOWN ... show just
-  darkness and light going out further in"; then, on 0.140.0's lit opening: "seems like a long corridor. The exit is
-  always to the floor up or down, and have to be universal so the darkness needs to keep this vague"). A soft warm
-  glow with no edge, at no telling height, breathing; its warmth out across the sill. Rejected: the stair going up;
-  a small lit opening low in the dark with its gleam along a floor (0.140.0: it read as a long corridor). The way in
-  keeps its stair (they came down it).
-- **The party comes in by a door on every floor** (0.139.0, #211; Paweł, 2026-11-30: "we have the party going to the
-  exit on each floor, but no entrance"; and #210: the first floor through the cathedral's big entrance). The floor
-  stands still while they step out one by one, as the exit is a march on a stopped floor, then the walk. My calls, for
-  Paweł's review: the door at the left edge with its wall running off it (a door in the back wall would put the party
-  walking out toward you, against the side view), the front hero first, the timings (about 2.2 s a floor), the doors
-  shutting as the walk begins, the great door already open on floor 1 (the town opened it). **Measured** (16 bot
-  nights, `test/balance.py 16 good`, before -> after): see the CHANGELOG for 0.139.0. Rejected: a purely visual way in
-  over the first second of the walk (the first pack is planted 1 s in and is in view a second later: no room), a camera
-  that pans in from the door (it would move the party's places).
-
-- **The skills' effects, remade; an icon for who did what** (0.127.0, #193; Paweł, 2026-11-29: "fire should be a bigger
-  fire effect with particles, not just an orange circle; the heal should make the healed character flash for a split
-  second and there should be more magic particles", and buffs and heals should show "the image of the skill icon, a
-  bit bigger and more detailed than in the skill bar, going up and fading away, over the skill name"). Each effect is
-  now layered and seeded (above). Two findings on the way: effect colours set between a ramp's steps (and the umber
-  ramp, which tops out in beige, used for "orange") dithered into mush, so the effects now sit on exact palette
-  steps; and a column of light drawn over a hero hid him, so shafts pass behind the heroes and the hero flashes.
-  The icon is the bar's own (it has to read as the same skill), scaled twice with Scale2x and shaded rather than a new
-  drawing: a first pass drew new medallion icons, which looked like other skills. Rejected: a 1.5x icon (pixel art
-  does not scale by halves); icons for the damage skills too (the hit already says who); a tile behind the icon like
-  the bar's (too heavy over the caster's head; a glow in his colour instead); covering the enemies in solid smoke for
-  Smoke Bomb's whole duration (it would hide the fight: the burst is solid, the lingering puffs thin). The effects
-  are drawn only, the rules' RNG untouched (the seeded sims are identical); headless Chrome draws a busy moment in
-  about 23 ms a frame (20 before).
-
-- **Taking a path: down the stair in the dark, the next floor fading in** (0.119.0, #181; Paweł, 2026-11-29). The
-  sound went three rounds: 0.118.0 (#179: eight quick steps, a door, a harp: "too simple, lacks fidelity, the steps'
-  weight, a medieval staircase's reverb"), 0.118.1 (#180: the same eight with weight and a stairwell: "too fast, all
-  wrong; real steps, only 3 or 4: thump, thump. thump, door creak"), now: three heavy steps at a walking pace in the
-  stair's ring (each a low-mid thump as the body lands, a real boot recording pitched down, the stone's knock, the
-  heel's click, the sole scuffing a beat later, the knight's plate and mail), a pause before the third, then the latch
-  and a real door's creak pitched down, opening in the same stair. And the next floor no longer appears the instant the
-  card is clicked: the map fades to black, the screen stays dark while they go down, and the floor fades in as its door
-  opens (a `descend` phase the sims run too: 1.62 s more per floor; 48 bot nights: depth 5.8 to 5.7, gold 231 to 222,
-  stars 3.00). Rejected: the eight-step patter (it read as running, not walking down a stair); the harp on the door
-  (not in Paweł's "thump, thump. thump, door creak"); the weight as sub-bass (it washed through the stair and small
-  speakers lose it: it lives in the low mids); a dark beat with the dungeon still drawn under it (the fade is the beat).
-- **A floor ends at its door** (0.117.0, #178; Paweł, 2026-11-29: the level scrolling stops, the party marches to the
-  right end of the screen and through a visible door). The walk out used to just scroll on until the route map took
-  over the battle area: nothing said the floor was over. Now the corridor ends in a wall with a door; the scroll stops
-  and the party walks off the screen's right side through it, a beat that says "done, down we go". It is the game's
-  logic (an `exit` phase the sims run), not only a picture: the route choice opens only once the last hero is through.
-  Seeded bot nights (48, the good bot): depth 5.9 to 5.8, gold 225 to 231, stars 3.00, within the nights' spread (about
-  1.5 s more per floor). Rejected: a door in the far back wall (the floor meets it at y 150, far behind the party's walk
-  line at 196: they would have to walk into the picture; it would be tiny); a full side face down to the back wall
-  (it reached x 292 when the door was placed: it would pop in); a walk-out cut short to pay for the march (the loot
-  must still be walked over).
-
-- **The loot goblin is a crypt goblin bent double under a sack too heavy for him, with a real voice** (0.116.0,
-  #177; Paweł, 2026-11-29, on 0.115.0: visibly hunched under a bag way too heavy for him, because greed; lore-friendly;
-  his sounds too low fidelity and simplistic, PS1-era, laughing when he escapes, disappointed when caught). The
-  0.115.0 goblin ran upright with a sack beside him, a generic loot goblin (a crown, a gold tooth), and its voice was the
-  old formant pad (sine harmonics under three peaks), so it sounded like a toy. Now the sack is bigger than he is and
-  sits on his back, sinking him on every step, his head out under it; every lore tell is one the world already has (the
-  tithe, the broken halo, wax seals, a saint's gilt halo, an angel's iron feather, the Gaoler's manacle, a Penitent's
-  candle), none new. His voice is built like a real one (throat.py) and the three cues tell a story each (he staggers
-  in; caught, he's crushed; free, he laughs). Rejected: a porter's strap across his forehead (at 40 px it read as a
-  stick from his head to the sack); a candlestick in the sack (it read as a cross, which the world doesn't use); the
-  sack in the Church's wine (a big dark red shape reads as danger); a recorded voice (none is in the project, and the
-  bake stays code and CC0); 40 kbit/s for these three (it smears the coins).
-- **The loot goblin joins the Age of Judgment** (0.115.0, #176; Paweł, 2026-11-29). Superseded in look and sound by
-  0.116.0 above. It was the last prototype
-  sprite in the crypt (a 12 px block figure) with the prototype's giggle. Now a tithe-thief of the crypts, drawn in
-  code like everything else: a goblin under a sack of stolen gold bigger than itself, a shard of the broken halo for a
-  crown, so it belongs to the world (gold, the tithe, the halo) and still reads at a glance as "the thing you click
-  for loot". The sound goes through the same PS1 chain as every AOJ effect: feet on stone and a sack of coins say
-  where it is before you look, a rough cackle says what it is. It keeps its job (a critter you catch, not an enemy)
-  and its name. Rejected: keeping the old sprite until hand-made art (it was the one thing in the crypt that broke
-  the look); a cute high giggle (too toy-like next to the crypt's sounds); making it an iron fallen like the enemies
-  (it is not an enemy; it should look alive and greedy).
-
-- **A curio's timed action needs your eyes; curios are rarer and never first** (0.113.0, #169, #170; Paweł,
-  2026-11-28). Picking the lock had no risk: you could start it and hide in Excel and the chest still opened, so the
-  slow quiet choice was free. Now looking away fails it, loses its reward and springs its trap (the chest's alarm
-  brings a pack, a fight on autopilot while you are away; the Abbot keeps his tithe even when beaten), so the slow
-  choice is a bet on her staying away for 8 s. And 1 or 2 curios on every battle floor made them furniture, often the
-  first thing on a floor; now 30% of floors have one, after a fight, and a new game's first floor shows the chest.
-  Seeded bot nights (8 seeds, the good bot): curio choices 11.5 to 3.75 a night, gold 271 to 229, rare or better in the
-  bag 3.25 to 2.1 (curios were a loot source); depth, stars and wipes unchanged. Rejected:
-  - Pausing the action while you are away (no risk, only slower) or only losing the reward (Paweł asked for another
-    risk on top).
-  - A trap that only costs HP for the chest: the alarm's pack is a fight you are not there for, the dread the blink is
-    built on.
-  - Counting a peek at her door as looking away: the game stays on the monitor; the rule is the game not in front.
-  - A random curio on the first floor: the chest teaches the timed action's rule on the night it matters least.
-
-- **Enemies crumble and leave a pile of iron bones** (0.106.0, #154; Paweł, 2026-11-28): an enemy at 0 HP just
-  vanished. Now it breaks into chunks that fall and heap up, and its own pile (one per kind, the bosses and the Abbot
-  their own, bigger) lies there and fades. Iron bones because the roster is iron (the angels' iron, the Church's
-  smiths); each pile carries the figure's own pieces so it reads as who fell. Drawn behind the party, who walk over
-  them. Rejected: a generic pile for all (Paweł asked for one per kind), the figure tipping over whole (they are
-  constructs: they come apart), corpses that stay all floor (the corridor fills up; 9 s covers the fight and the walk
-  on). Its sound came the same day (0.107.0, #155): each kind's own fall and each boss's own ([screen.md](screen.md),
-  Audio; the first call, no sound because the RPG was chiptune, went with the chiptune).
-
-- **The floor map reads like the world's** (0.103.0, #146, #147; Paweł, 2026-11-28): the cards show only what a floor
-  has, named in the lore from it (a "Floor 4" told you nothing the subtitle didn't), the margin in the darkest ink,
-  and its foot explains the corner's skulls and hourglass. The floor's number moved under the name in the margin (every
-  card is the same floor). Rejected: random names (a card should keep its name while you look, and the name should
-  say what is there), long names that push the icons off the card, black ink (the map's style is brown ink).
-- **The curios drawn in code** (0.99, #131, the v2 redesign; aoj-world.md §4b): each curio is a figure in the world's
-  lore (Church iron, the broken halo, crimson only for the angels' light, gold only for loot) at the characters'
-  detail, with its states after each choice, instead of a prototype sprite that looked the same before and after. The
-  look after a choice is kept on the corridor's curio (`done`, `out`), visual only, set where the outcome is already
-  decided, so no random draw is added and the sims are unchanged. Effects (flames, smoke, sigils, the floor's ink) go
-  after the outline pass, like the foes' candle flames: outlined, a flame or a wisp of smoke read as a black-ringed
-  blob. The light dims over 2 s after the choice rather than at once, so the choice's moment shows lit. The cheese on
-  the Supply Cart is umber's pale highs, not gold (gold is only for loot). Rejected: keeping the Px sprites with new
-  colours (no states, no detail), and a separate sprite sheet per state (the curios are drawn the way the foes are).
-- **The cast of 2026-11-27** (0.89, #107; decisions doc): the heroes are the friends' characters now, so they carry
-  the friends' names for them: Dutch (the Knight, you; a nod to Paweł's film hero), Hixx (the Rogue, Mike's), Hudzor
-  (the Mage, Billy's), Arkbishop (the Priest, Lance's). Every place a hero is named shows his class, so nobody has to
-  learn four new names cold. Display names only: the ids, stats, skills, keys, colours and art are unchanged, and the
-  old names are gone from the game. Rejected: renaming the ids (it would break saves and the art's keys), and a
-  name-only party (the class is what tells you who tanks and who heals).
-
-- **Pacing tuned to the 1.9 targets** (0.59, #52 1.9). Fights were a little long and the floors too safe: night-1 runs
-  went to floor 6 to 9 and never wiped. Pack HP down (x1.25 from x1.4), pack attack up (x0.7 from x0.5), enemy
-  attack growth up (1.15 a floor from 1.12). Measured with the good bot: fights 9 to 12 s, items every 3 to 5 s, the
-  first legendary on night 1; night-1 runs now end on floors 5 to 10, often wiping (the floor-5 Ogre is a wall now,
-  the floor-10 Warlock wipes a careful party 6 times in 30). The target of runs ending on floors 3 to 5 is not met:
-  the bot reacts instantly and never looks away from a fight it can see, so a player should stop earlier; pushing
-  enemies harder for the bot would make night 2 and later a wall. Rejected for now: a steeper curve (waits for the
-  playtest, with longer floors as Paweł expects, #80).
-
-- **A night's end and the run** (0.57, #52 1.4; Paweł, 2026-11-24): going further in the RPG always carries a risk;
-  short runs give less, long risky ones more. So your choice banks (Sleep) and a forced end loses the unbanked run
-  (dawn, unplugged, a night's scheduled end), with a warning before each. Unplugged keeps its old cost on top (the
-  cheaper half of what is left in the bag, handoff 3.1). Rejected: everything banks (0.53 to 0.56: Sleep was a free
-  portal, so the last run of the night carried no risk, just when real life is most dangerous); only the portal banks
-  (every night would end "portal, then Sleep", a chore rather than a choice); the run waits for the next night (it
-  clashes with each night opening in town and one dungeon a night, #3).
-- **Positions, not ranks** (0.90.1, #110; Paweł: "rank" made no sense for the order in the formation): every
-  tooltip, cast, feed line and the code say position (Position 1 is the front; "Hook · position 4", "Home positions 2
-  to 4"). Rejected: "slot" (the gear and the skill wells already have slots). The Q4 job ladder keeps its own
-  "rank" (a title, saved).
-- **Marching order** (0.56, #52 1.6; Paweł approved the mockups on 2026-11-20). A hero's position is his place in the
-  party list, so the picture, the skill bar and the rules read one order. Rejected: a position field per hero (two
-  orders to keep in step). **EXECUTE names a position, not a hero:** whoever stands there when it lands takes it, so a
-  swap is an answer, as in Darkest Dungeon (following the hero would make the swap pointless). **A swap costs 1 s
-  without acting** for both heroes (and everyone a Hook or Shove moves), so fixing the line is a choice in a fight,
-  not a free click. The breakers act on a schedule (2nd action, then every 4th) after a 1 s cast that names the position,
-  so you can see it coming; rejected: a random chance per action (unreadable). Night 1 now starts Knight, Healer,
-  Mage: the Mage's home positions are 3 to 4. Arkbishop's blessing works in the whole dungeon, walks included (between
-  fights is where regeneration matters, and it eases the Blood pact for his neighbours).
-- **The rogue from night 1** (0.87, #96; Paweł after the first playtest: three heroes on Monday read as one missing).
-  He joined on Tuesday (0.56 to 0.86, #56) so each night added one thing; Tuesday still has chat visits, the headset,
-  Tiredness, the night past 01:00 and lean in, so it lost little. Monday with four (12 nights each, good bot): depth
-  5.7 to 6.0, wipes 0.25 to 0; the idle bot is still caught (2.4 a night). Rejected: keeping him for Tuesday with a
-  bigger entrance. A save that lacks him gets him at the party's lowest level: at level 1 he would be dead weight on
-  the deeper floors. Two skills and Heist (Pickpocket was dropped with the other second unlocks, decisions 2026-11-20).
-  Since the v2 redesign (#130) the Penitent and the Gravedigger have their own figures.
-
-- **The RPG plays it straight** (0.43, #44): plain fantasy names (WoW and D&D tropes) for the party, enemies,
-  bosses, skills, items, curios, the town (Ravenhold) and the dungeon (Shadow Crypt), so the real-life half
-  carries the jokes and the contrast does the work. The first roster was a debt joke (Debt Skeleton, the
-  Auditor, Junk Mail, the Bailiff's FINAL NOTICE, the Landlord's EVICTION); it read as one more joke on a
-  screen already full of them, and the long names cost reading time mid-fight. Names are one or two words;
-  boss moves are one word in capitals (SMASH, SUMMON / EMPOWER, EXECUTE). Mechanics did not change.
-  Rejected: keeping the jokes in flavour text only (the names are what you read); renaming the ids too
-  (breaks saves and tests for no player gain). The party chat keeps its gamer banter: that is the friends
-  talking, not the game.
-- **Party skills between fights** (0.93, #122; Paweł: buffs and heals should work between battles). Only the skills
-  that help the party: an attack between fights has nothing to hit, and Taunt or Smoke Bomb nothing to hold. Their
-  cooldowns had only run in fights; that would have left Mend on cooldown at most fight ends (10 s against 9 s fights),
-  so the feature would rarely work, and they now run on the walk too. Measured (32 good-bot nights; the bot now heals
-  between fights, Mend under 70% HP and Miracle when someone is down): depth 6.0 / 6.0, wipes 0.22 / 0.16, Noise 67 /
-  74 (more casts, more Noise: the price). Rejected: every skill between fights (nothing to hit), cooldowns frozen on
-  the walk (the heal is rarely ready), the ultimates charging on the walk (they are the fight's reward), and casting on
-  the floor map (the party isn't on screen).
-- **Instant skills stay instant** (decided in the balance pass, 0.40, #2): with no global cooldown the bot
-  reaches floor 9 to 10 by 01:00, which is the depth a normal night is tuned for; the noise from skill spam is
-  already priced (`NOISE_ABILITY` 3.5, loud multi-hit skills once per cast) and wakes her 1 to 2 times a
-  night. Rejected: longer cooldowns (the party would feel slow on the screen you are risking it all for) and
-  more Noise per skill (the bed phase would end in a wake-up every time).
-
-- **Run blessings replace the short curio buffs** (0.54, #52 1.5b). A buff that ran out in 30 to 60 s was decided by
-  the clock, not by the run; a blessing that lasts the run and has a real cost makes the curio a bet on how far this
-  run goes. The green flame's can offering and the potion cart's "Pay" are gone (the bargain and "Leave it" only).
-- **Packs, runs and banking** (0.53, #52 1.3 and 1.4). Encounters are packs of six on screen with the rest waiting,
-  so a fight reads as a mob; drops come per kill where the enemy fell, and the walk picks them up (the loot pause is
-  gone). The corpse run is gone: a wipe now costs the run's unbanked loot, which makes the town portal a choice
-  (bank now, or push for the next floor). The unbanked count sits on the town portal plate,
-  not as a fourth corner line: on the grid there is no room under Flow above the plate, and the portal is what
-  banks it (Paweł kept it there, 2026-11-24, with the plate widened: at 54 px "bank 12 · 1240 g" spilled over
-  its edges and the gradient's dither ran under the second line; the trip's 15 min moves to the tooltip while
-  the run holds something). Position targeting (melee on positions 1 and 2) came early with the packs: six attackers hitting at random wiped
-  the back row.
-- **Real-time combat, three slots, ultimates on charge** (0.51, #52 1.2). The ATB turns were already timers; now
-  each unit attacks on `BASE_ATTACK_SEC` × 10 / speed, about 2.8x the old pace, and turn counts are seconds. The
-  third skill (Rally, Storm, Revive) is gone: the skill bar has no room for four wells (decisions 2026-11-20), and
-  each ultimate covers the dropped skill's ground (Last Stand Rally's, Cataclysm Storm's, Miracle Revive's). The
-  reckless autopilot is gone too: away now simply means no skills, so watching is what pays. Rejected: keeping the
-  autopilot penalties on top (with no skills away was already punishing; 40 s on Excel during a boss still wipes).
-  Item growth compounds only for attack, HP and armor; speed, crit and luck stay linear (percentages would run
-  away). Until the trees (#53) the ultimates need only their charge.
-- **Instant skills, no GCD** (0.13). Waiting for the hero's turn felt unresponsive. Side effect: the bot
-  reaches about floor 10 by bedtime (was 5 to 7) and skill spam can wake her. Open: #2.
-- **Tooltips over a manual** (0.19): the RPG is half of a split-attention game, so skills are taught at the
-  point of use (hover, and the pulsing answers during a wind-up) rather than in a help screen.
-- **No auto-attack button.** It was always on, so the button was noise. Keys start at 1 / Q / A.
-- **Knight in front with the torch**, so the light leads the party, and the front hero picks up the loot.
-- **The front hero walks over the loot** (0.87, #95; Paweł after the first playtest; replaced in 0.123.0, #189: the
-  loot is picked up by hand, see [loot.md](loot.md)). From 0.53 a looter (the rogue, or
-  the Knight on night 1) ran ahead of his place to each drop and back; it read as the Knight breaking ranks after every
-  fight. Now the drops scroll in with the floor and the first standing hero picks up what reaches his feet; after the
-  floor's last fight the party still walks forward, out of the floor, over the drops. Rejected: a pickup pause, and
-  the drops flying to the bag on their own (nobody walks over anything).
-- **Packs stand in the corridor** (0.92, #118; Paweł): they used to pop into their positions the moment the walk
-  ended, and newcomers popped in 50 px right of their slot. Now the party walks up to a pack that stands waiting, it
-  shows a "!" when it comes into view (it has seen the party), and newcomers run in from off the right edge. The walk
-  is as long as before (1 s, then about 3 s of approach), so the night's pace and the balance barely move. Rejected:
-  the pack walking towards the party (they wait for you; the walk is yours), the "!" on each enemy as it comes into
-  view (the pack sees the party at once), keeping the HP bars on the way in (full bars are noise next to the "!"), and
-  a longer approach (it adds up over three fights a floor). **The "!" is red and gone in half a second** (0.92.2, #120;
-  Paweł on 0.92.0): first it was gold and stayed until the fight, which shouted; it only has to say they noticed you.
-- **Curios stand in the corridor** (0.87, #99; Paweł after the first playtest): they used to pop up halfway through
-  the walk and vanish after the choice. Walking up to one and past it costs about 4 s a curio; the hurry pace on the
-  way past keeps it short. Rejected: starting the next fight while it is still behind the party (it would stand
-  frozen at the left edge for the whole fight).
-- **Floor choice on a map** instead of a list in the right panel: the choice reads as a route.
-- **The whole descent on parchment** (0.44, #48; replaced by the route choice in 0.55): the old node map showed only the next row, upward, so it
-  never felt like going down and forgot where you had been. Rows of five ending in the boss match the
-  checkpoint rhythm, and a serpentine fits four levels (20 floors) on the monitor. Map choices moved to cards
-  under the map, so branches never collide with rooms. Rejected: one row per floor with scrolling (only six
-  floors visible); keeping the choices as nodes on the map (they crossed the stairs).
-- **Reckless, not just slower** (#15): leaving the game has to be dangerous, or Excel is free and the stealth
-  layer has no teeth. Rejected: pausing loot or resetting Flow while away (no danger, the player just waits).
-  Random targeting was chosen over flat damage boosts because it reads as "nobody is tanking".
-- **Bosses should make you sweat, not wipe you** (0.18). Stat buffs alone turn into random wipes, so the
-  pressure comes from a telegraphed attack you can answer. The brace rule exists because Bash's cooldown
-  fits between wind-ups: without it one button answered everything. Measured with `test/autopilot.ts`
-  (lowest party HP during the fight, which matters because a boss kill levels the party up and heals it):
-  floor-10 boss, a player using skills on cooldown dips to ~49% with some close calls and no wipes;
-  a player who saves Taunt and Ward only for the wind-up wipes about half the time; 40 s on Excel always wipes.
-  The floor-5 boss is milder (~66 to 70%); RPG depth (#27) will give floors 5/10/15 their own bosses.
-  Ogre history: 700/16 → 850/24 (0.15) → 1100/28 (0.18) → 1700/28 (0.23, the full kit halved kill times).
-- **Curios cost real life, not RPG resources** (0.26): every choice spends Noise, standing still, a real can
-  or gold, so the RPG's third verb is a stealth decision too. Out on purpose, so it does not become a pocket
-  Darkest Dungeon: no hero stress, no torch meter, no provisions. Curios are a garnish on the walk, not a
-  system to manage. Measured (10 good-bot nights each): taking the quiet choice, 4.6 visits, 1.1 wakes,
-  average Noise 27 (before curios: 5.0, 2.2, 29; the quiet stops are quiet time); taking the loud choice every
-  time, 5.8 visits, 3.1 wakes, Noise 44.
-  - The away party acting on a curio (half the time) keeps the reckless autopilot a character, and makes
-    "away" cost something even on a walk. Rejected: curios pausing until you come back (walking away from
-    the keyboard would be free).
-  - The sneak fails on alt-tab, so a troll and her steps at the same time is a real choice.
-  - Rejected alternatives for the third verb: standing orders for the autopilot, a Loop Hero floor deck, a
-    torch light meter, pull control, raid marks, loot council, playing only the knight.
-- **Each new enemy asks one question** (0.24): heal (focus it), shield (Bash), swarm (area damage). Plain stat
-  variants were rejected: they make fights longer without asking for a different button. The answers lean on
-  skills, so a pack with a shield or a swarm is worse while you are away (floor 8, 40 s away: 4/12 wipes,
-  was 2/15).
-- **A boss per checkpoint, each with its own move** (0.24): the Ogre teaches "answer the cast bar", the
-  Warlock "kill the adds first", the Black Knight "break the shield, then survive the targeted hit". Bash's
-  roles change per boss (interrupt, add killer, shield breaker), so the same button is a new decision.
-  - The Warlock's first version only called a friend into a free slot, so killing the friend caused the next
-    summon and leaving it alive was better. Empowering a living friend fixed the incentive.
-  - Measured with `test/autopilot.ts` (lowest party HP, careful / skill spam): floor 5 Ogre 69% / 67%;
-    floor 10 Warlock 52% / 62% with 1 to 3 wipes in 12; floor 15 Black Knight 60% / 55%, about 60 s.
-    40 s on Excel wipes on all three. Shark at attack 32 wiped 3 to 4 in 10 (too punishing); at 24, 67 to 72%.
-- **The route choice** (0.55, #52 1.5; Paweł approved the mockups on 2026-11-20): a path is a floor with at most one
-  feature and one condition, every condition pays, and the card shows only names and skulls, the full text in the
-  margin on hover (the descriptions stayed hidden until hover since 0.24; at 2 to 3 cards the names fit).
-  Away takes the **safest** path, not the riskiest: being away already costs the skills, a second punishment on the
-  map made leaving feel like a trap. The away time adds up across glances, or a glance every 4 s would stall the
-  party forever. A map card is never taken for you (it spends an item). A feature replaces a random curio instead
-  of adding one, so floors don't get longer. The map draws only the run so far (four floors), since runs start at
-  checkpoints. Rejected: the whole descent on parchment from 0.44 (#48: four levels in a serpentine; it read well
-  but the run is now the unit, and the cards needed the space); a full Slay the Spire branching map several floors
-  ahead (too much to read between alt-tabs); conditions that only cost (nobody would pick them).
-- **Marks reward order, not speed** (0.23): two skills that are fine alone are better in sequence, so the
-  player has a reason to look at the fight between alt-tabs. Judged pays off only on skill hits: when it
-  also healed off auto attacks, the party healed itself while you sat on Excel and the reckless autopilot
-  lost its teeth (floor 8, 40 s away: 0 wipes and 44% HP, back to 2/15 wipes and 22% after the change).
-  Rejected: a combo meter (one more bar to watch), marks from auto attacks other than Smite (passive, no
-  decision).
-- **Noise per cast went from 4 to 3.5** with the third skill (0.23): a bot casting everything on cooldown
-  drew 5.9 visits and 3.6 wakes a night at 4, against 4.5 and 2.0 before the kit; at 3.5 it is 3.8 and 1.3
-  with the same average Noise (26). The design wants few visits and real dread, not more of them.
-- **No permadeath.** Progress is never wiped (pillar 4); a wipe costs the run's unbanked loot and the walk back
-  to town, never what was banked.
-- Rejected: a 12-slot bag inside the battle UI and drag-to-equip mid-fight as the main loop. Equipping
-  happens in the side panel, with the fight in view and at full speed (#49).
-
-## Planned
-
-- **Away-from-PC dangers** (ideas, #24): Need/Greed rolls on rare+ drops (away = auto-pass, "xX_Ninja_Xx
-  won [Legendary]"), a ready check before
-  bosses, a Party Patience meter that vote-kicks you at 100.
-
-- Ultimates (slot 4) for later nights. Not scheduled.
-- Combo floors: [synergy.md](synergy.md).
-- One dungeon type and mechanic per night: [campaign.md](campaign.md), #3.
-- Balance of instant skills: #2.
+- **Backstab goes behind them** (0.152.0, #228, Paweł's spec): out of the line to the most wounded enemy, two crits, an
+  execute under 25% for normal enemies, half the cooldown back on a kill. It was a 3x hit on the front enemy, the same
+  job as Bash's. My calls: one refund a cast (two kills with Widow's Kiss don't give the whole cooldown back); the
+  first stab killing it means no second stab (no hop to another); an enemy still stepping in is a target only when
+  there's no other; the win waits for him to come back; the bots' numbers (48 seeded Mondays): depth 5.81 to 5.94,
+  floor-5 wipes 2 to 4, his share 30 to 28%, Backstab 1.27 to 1.57 casts a fight, 0.50 to 1.30 kills, 0.10 executes;
+  its biggest number 385 to 303, still the biggest outside the ultimates (Fire 202). Not tuned (under half a floor).

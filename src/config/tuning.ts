@@ -279,6 +279,18 @@ export const T = {
   MARK_SEC: 6,                    // how long a mark stays on an enemy (Taunted lasts as long as the taunt)
   MARK_STAGGER_FIRE: 2,           // Fire on a Staggered enemy (Bash marks it)
   MARK_STAGGER_BACKSTAB: 2,       // Backstab on a Staggered enemy
+  // Backstab (#228): he vanishes, appears behind the most hurt enemy, two stabs that always crit; a normal enemy under
+  // BS_EXEC of its HP after them dies (never an elite, a boss, the Abbot or a swarm). Seconds from the cast.
+  BS_VANISH: 0.10,                // the tell, then he's gone (smoke, dither-out)
+  BS_APPEAR: 0.18,                // he appears behind the target
+  BS_STAB1: 0.04,                 // the thrust, after he appears
+  BS_STAB2: 0.20,                 // the reverse slash, after he appears
+  BS_LEAVE: 0.37,                 // he leaves the target, after he appears (0.55 from the cast)
+  BS_BACK: 0.15,                  // the way back (in the line at 0.70)
+  BS_STEP: 0.08,                  // Widow's Kiss: the step on to the second enemy
+  BS_EXEC: 0.25,                  // the kill line, a share of max HP
+  RULE_AMBUSH_EXEC: 0.40,         // Ambush (the tree): the kill line rises to this
+  BS_KILL_REFUND: 0.5,            // a kill gives back this share of the cooldown (once a cast)
   // the rogue (Hixx), the fourth hero (#52, 1.7): in the party from night 1 (#96)
   SMOKE_SEC: 4, SMOKE_MISS: 0.5,  // Smoke Bomb: enemies miss this share of their attacks
   HEIST_SEC: 8,                   // Heist (ultimate): every kill drops an item for this long
@@ -521,11 +533,11 @@ export const T = {
   MUSIC_DUCK_SEC: 0.35,           // ...and comes back over this
   // the hit feel (#192), drawn only (render/liveRpg.ts): how long each moment shows, the screen's shake (grid px) and the
   // hit-stop (the picture holds still for an instant) by kind
-  JUICE_SEC: { hit: 0.32, crit: 0.45, hurt: 0.32, cast: 1.1, ult: 1.6, heal: 0.3 } as Record<string, number>,   // cast: its name and (buffs, heals) its icon rising (#193)
-  VFX_SEC: { slash: 0.35, bolt: 0.35, smite: 0.45, bash: 0.75, backstab: 0.55, fire: 1.0, frost: 0.95, heal: 1.0 } as Record<string, number>,   // a skill's effect, drawn only (#193)
-  SHAKE_PX: { hit: 0, crit: 1.5, hurt: 0.7, cast: 2, ult: 4 } as Record<string, number>,
+  JUICE_SEC: { hit: 0.32, crit: 0.45, hurt: 0.32, cast: 1.1, ult: 1.6, heal: 0.3, stab: 0.4, exec: 0.6 } as Record<string, number>,   // cast: its name and (buffs, heals) its icon rising (#193)
+  VFX_SEC: { slash: 0.35, bolt: 0.35, smite: 0.45, bash: 0.75, backstab: 0.55, stab1: 0.4, stab2: 0.5, exec: 0.6, fire: 1.0, frost: 0.95, heal: 1.0 } as Record<string, number>,   // a skill's effect, drawn only (#193)
+  SHAKE_PX: { hit: 0, crit: 1.5, hurt: 0.7, cast: 2, ult: 4, stab: 2, exec: 3 } as Record<string, number>,
   SHAKE_SEC: 0.22,
-  HITSTOP_SEC: { hit: 0, crit: 0.06, hurt: 0, cast: 0.05, ult: 0.11 } as Record<string, number>,
+  HITSTOP_SEC: { hit: 0, crit: 0.06, hurt: 0, cast: 0.05, ult: 0.11, stab: 0.06, exec: 0.08 } as Record<string, number>,
   AOJ_MUTE_SEC: 0.25,             // Excel in front: Age of Judgment's sound shuts over this (#164)
   DESK_MUSIC_FADE_IN_SEC: 0.8,    // Excel's music comes up as Excel is in front (#164)...
   DESK_MUSIC_FADE_OUT_SEC: 0.3,   // ...and goes as you switch back

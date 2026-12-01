@@ -344,7 +344,7 @@ function drawDungeon(F, t, o = {}) {
   if (o.behind) o.behind(F, t, lights);   // the game's curio (#99): on the cart row, behind the party as they walk past
   // party
   PARTY.forEach((m, n) => {
-    if (m.hide) return;   // gone through the floor's door (#178)
+    if (m.hide) { if (m.id === 'rogue') FX.eyes = null; return; }   // gone through the floor's door (#178), or out on a Backstab (#228)
     const wk = m.walk ?? walking, y0 = CHAR_Y + (m.dy || 0);   // the game's march out (#178): each hero walks on a stopped floor
     const f = wk ? Math.floor(t * 8 + m.ph * 1.3) % 4 : 0;
     const s = wk ? [0, 2, 0, -2][f] : 0, b = wk ? [0, -1, 0, -1][f] : (Math.sin(t * 2.1 + m.ph) > 0.55 ? -1 : 0);

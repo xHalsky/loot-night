@@ -18,6 +18,7 @@ export const MIX: Record<string, number> = {
   legendary: 1.4, bagfull: 1.0, goblin: 1.35, goblincatch: 1.09, goblinlost: 1.08, down: 1.0, enrage: 1.32,
   wipe: 1.07, slam: 0.75, coins: 0.5,
   rpg_slash: 0.5, rpg_stab: 0.5, rpg_bolt: 0.53, rpg_smite: 0.5, rpg_bash: 0.9, rpg_backstab: 0.9, rpg_fire: 1.0,
+  rpg_bs_vanish: 0.75, rpg_bs_appear: 0.75, rpg_bs_stab1: 0.8, rpg_bs_stab2: 0.9, rpg_bs_execute: 1.0,   // Backstab (#228): 3 to 5 dB over the blows
   rpg_frost: 0.95, rpg_crit: 0.91, rpg_combo: 0.84, rpg_shieldbreak: 0.9, rpg_whiff: 0.25,
   rpg_hurt: 0.45, rpg_bite: 0.52, rpg_hex: 0.64, rpg_darkmend: 0.3,
   rpg_taunt: 1.12, rpg_smoke: 0.83, rpg_mend: 0.88, rpg_ward: 0.97, rpg_heal: 0.3,

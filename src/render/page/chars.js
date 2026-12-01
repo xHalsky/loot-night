@@ -275,7 +275,7 @@ function priest(cx, fy, s, b, t) {
 // Draw order, back to front: cloak, far arm and its dagger (hanging at his side), far leg, near leg, torso, tabard,
 // near arm and its dagger, capelet, hood.
 const ROGUE_WALK = { T: 1.0, frames: 12, stride: 5, lift: 3, thigh: 17.5, shin: 13.5 };
-function rogue(cx, fy, s, b, t, carry, wp, swq) {
+function rogue(cx, fy, s, b, t, carry, wp, swq, pose) {   // pose (#228): Backstab's 'thrust' or 'slash' (the near dagger), swq its progress
   const walk = wp != null, TAU = Math.PI * 2, W_ = ROGUE_WALK, CL = M_DUSK, LE = M_UMBER;
   const bob = walk ? -Math.round(0.5 - 0.5 * Math.cos(TAU * 2 * wp)) : 0;
   const Y = walk ? fy + 1 + bob : fy + b;
@@ -341,10 +341,14 @@ function rogue(cx, fy, s, b, t, carry, wp, swq) {
   // a melee hit (#97): both daggers. The near hand cocks low and cuts up and forward; a beat later the far hand comes
   // over the top from behind his hood and cuts down and forward, so the two smears cross in an X. Angles of the far
   // cut run past 2 pi so it turns clockwise, over the top.
-  const KR = [[cx + 15, Y - 25, Math.atan2(-1, 5)], [cx + 12, Y - 21, 1.25], [cx + 22, Y - 36, -1.35]];
+  // Backstab's own (#228), the near hand only: the thrust pulls back to the hip and drives straight in at belly height;
+  // the reverse slash comes from shoulder height (never over the hood) down and forward. The far hand stays at his side.
+  const KR = pose === 'thrust' ? [[cx + 15, Y - 25, Math.atan2(-1, 5)], [cx + 8, Y - 29, -0.05], [cx + 27, Y - 33, -0.08]]
+    : pose === 'slash' ? [[cx + 15, Y - 25, Math.atan2(-1, 5)], [cx + 13, Y - 47, -2.2], [cx + 25, Y - 27, 0.75]]
+    : [[cx + 15, Y - 25, Math.atan2(-1, 5)], [cx + 12, Y - 21, 1.25], [cx + 22, Y - 36, -1.35]];
   const KF = [[cx - 6, Y - 26, Math.PI], [cx - 3, Y - 51, 4.3], [cx + 19, Y - 31, 7.15]];
   const swinging = swq != null && swq >= 0 && !carry && !walk, qf = swinging ? clamp((swq - 0.12) / 0.88) : 0;
-  const RS = swinging ? swingPose(swq, KR, 4) : null, FS = swinging ? swingPose(qf, KF, 5) : null;
+  const RS = swinging ? swingPose(swq, KR, pose === 'thrust' ? 0 : 4) : null, FS = swinging && !pose ? swingPose(qf, KF, 5) : null;
   if (!FS) {
   // far upper arm (left side), behind the body
   limb(FA.s[0], FA.s[1], FA.e[0], FA.e[1], 3.2, 2.8, 0.08, 0.24, LE);
@@ -399,7 +403,7 @@ function rogue(cx, fy, s, b, t, carry, wp, swq) {
   }
   if (RS) {
     const ux = Math.cos(RS[2]), uy = Math.sin(RS[2]), hx = Math.round(RS[0]), hy = Math.round(RS[1]);
-    swingSmear(swq, KR, 4, 4, 17);   // bigger than the dagger: from position 2 it has to read over the Knight's back
+    swingSmear(swq, KR, pose === 'thrust' ? 0 : 4, 4, 17);   // bigger than the dagger: from position 2 it has to read over the Knight's back
     armTo(NA.s, [hx, hy], 10.5, 1, 3.2, 2.8, 0.18, 0.6, LE);
     rect(hx - 1, hy - 1, 3, 3, 0.24, LE); put(hx + 1, hy - 1, 0.5, LE);             // fist
     line(hx + ux * 2 - uy * 2, hy + uy * 2 + ux * 2, hx + ux * 2 + uy * 2, hy + uy * 2 - ux * 2, 0.7, M_STONE);   // guard

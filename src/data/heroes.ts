@@ -63,7 +63,7 @@ export const ABILITIES: Record<HeroId, AbilityDef[]> = {
   ],
   rogue: [
     { name: 'Stab', short: 'STAB', cd: 0, desc: 'Auto attack on the front enemy.' },
-    { name: 'Backstab', short: 'BACKSTAB', cd: 8, power: 3, tip: 'Hits the front enemy for {dmg}. [stagger]Staggered[/] ones take x{backstab}.', desc: 'Hits the front enemy for {dmg}. A [stagger]Staggered[/] enemy takes x{backstab}.', use: 'Right after Bash.' },
+    { name: 'Backstab', short: 'BACKSTAB', cd: 10, power: 2, tip: 'Vanishes and appears behind the most hurt enemy: two stabs for {dmg} each, both crits. A normal enemy left under {exec}% dies. [stagger]Staggered[/] ones take x{backstab}.', desc: 'Vanishes and appears behind the most hurt enemy (a [stagger]Staggered[/] one first): two stabs for {dmg} each, both crits, x{backstab} on a Staggered one. A normal enemy left under {exec}% of its HP dies. A kill gives back half the cooldown.', use: 'On the hurt ones, or right after Bash.' },
     { name: 'Smoke Bomb', short: 'SMOKE BOMB', cd: 14, dur: T.SMOKE_SEC, tip: 'Enemies miss half their attacks for {dur} s.', desc: 'For {dur} s enemies miss half their attacks. Big moves still land.', use: 'A big pack, or before you look away.' },
     { name: 'Heist', short: 'HEIST', cd: 0, dur: T.HEIST_SEC, ult: true, tip: 'Ultimate: for {dur} s every kill drops an item.', desc: 'Ultimate. For {dur} s every kill drops an item. Charges during fights.', use: 'A big pack about to die.' },
   ],

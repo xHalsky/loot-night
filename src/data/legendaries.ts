@@ -12,7 +12,7 @@ export const LEGENDS: LegendDef[] = [
   { id: 'tithe', name: 'The Tithe', slot: 'armor', hero: 'knight', rule: `Taunted enemies drop ${T.LEGEND_TITHE_GOLD} gold a floor deep each time they hit the Knight.` },
   { id: 'lantern', name: 'Last Lantern', slot: 'trinket', hero: 'knight', rule: "Bash on a Staggered enemy resets Taunt's cooldown." },
   { id: 'ashchoir', name: 'Ash Choir', slot: 'weapon', hero: 'healer', rule: 'Mend also clears the party\'s debuffs.' },
-  { id: 'widow', name: "Widow's Kiss", slot: 'weapon', hero: 'rogue', rule: 'Backstab always crits on Chilled enemies.' },
+  { id: 'widow', name: "Widow's Kiss", slot: 'weapon', hero: 'rogue', rule: 'Backstab on a Chilled enemy steps on to a second enemy and stabs it too.' },
   { id: 'stormcoil', name: 'Stormcoil', slot: 'trinket', hero: 'mage', rule: 'A Bolt that kills jumps to another enemy.' },
   { id: 'gilded', name: 'Gilded Hand', slot: 'trinket', hero: 'rogue', rule: 'Heist drops roll one rarity higher.' },
   { id: 'vigil', name: 'Vigil Censer', slot: 'trinket', hero: 'healer', rule: `Miracle also raises Ward for ${T.LEGEND_VIGIL_WARD_SEC} s.` },

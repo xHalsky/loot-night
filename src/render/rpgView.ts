@@ -54,7 +54,7 @@ function skillText(hero: HeroId, slot: number): string {
   const A = ABILITIES[hero][slot];
   return (A.tip ?? A.desc).replace(/^Ultimate: /, '').replace(/\[(\w+)\](.*?)\[\/\]/g, '$2').replace('{dmg}', `${A.power ?? 1}x attack`).replace('{heal}', 'a big heal')
     .replace(/\{dur\}/g, String(A.dur ?? 0)).replace('{stagger}', String(T.MARK_STAGGER_FIRE)).replace('{shatter}', String(T.MARK_CHILL_BASH))
-    .replace('{reflect}', String(Math.round(T.MARK_TAUNT_REFLECT * 100))).replace('{backstab}', String(T.MARK_STAGGER_BACKSTAB));
+    .replace('{reflect}', String(Math.round(T.MARK_TAUNT_REFLECT * 100))).replace('{backstab}', String(T.MARK_STAGGER_BACKSTAB)).replace('{exec}', String(Math.round(T.BS_EXEC * 100)));
 }
 function nodeInfo(hero: HeroId, id: NodeId): { name: string; kind: string; fx: string } {
   const Tr = TREES[hero], n = NODES[id], sk = (s: number) => ABILITIES[hero][s].name;
@@ -415,6 +415,33 @@ function pathsView(hov: number, hovT: number) {
 /** The pointer's business with the party (marching order, #52 1.6): a hero being dragged, the one under the pointer. */
 export interface PartyPointer { drag: { from: number; x: number; y: number; over: number } | null; hover: number }
 /** Where a hero stands now: his position's x, or on the way there after a swap, a Hook or a Shove. */
+/** Backstab under way (#228), for the renderer: where he is and what he does. mode: 'tell' (still in the line, sinking,
+ *  his eyes flaring), 'away' (gone: the streak toward the target, u 0..1), 'behind' (behind the target, facing back
+ *  at it; pose 'thrust' or 'slash' with its progress q), 'back' (the streak home, u 0..1). t: seconds from the cast;
+ *  home: his place in the line (his current position: a Hook or Shove moves it); spot: where he stands behind the
+ *  target (inside the battle area); tell: the first target's spot for the bracket mark, until he appears. */
+const BS_POSE_SEC = 0.16;
+function strikeView(h: Hero, position: number) {
+  const s = h.strike!, n = N(), at = performance.now();
+  const spotOf = (slot: number): [number, number] => { const sl = ENEMY_SLOTS[slot] ?? ENEMY_SLOTS[0]; return [Math.min(334 - 12, sl.x + 17), sl.y]; };
+  const target = n.enemies.find(e => e.uid === s.uid);
+  const home: [number, number] = [heroX(position), FLOOR_Y], spot = spotOf(target && s.stab < 0 ? target.slot : s.slot);
+  const tellE = n.enemies.find(e => e.uid === s.tell), tell = s.seg === 0 && s.stab < 0 && tellE && tellE.hp > 0 ? { x: (ENEMY_SLOTS[tellE.slot] ?? ENEMY_SLOTS[0]).x, y: (ENEMY_SLOTS[tellE.slot] ?? ENEMY_SLOTS[0]).y, boss: tellE.boss } : null;
+  const base = { t: s.t, home, spot, tell, vanish: T.BS_VANISH, exec: s.exec != null ? s.t - s.exec : null, at };
+  if (s.t < T.BS_VANISH) return { ...base, mode: 'tell' as const };
+  if (s.leave != null && s.t >= s.leave) return { ...base, mode: 'back' as const, u: Math.min(1, (s.t - s.leave) / T.BS_BACK) };
+  if (s.stab < 0) {
+    const from = s.seg ? spotOf(s.trail ?? s.slot) : home, d = s.seg ? T.BS_STEP : s.appear - T.BS_VANISH;
+    return { ...base, mode: 'away' as const, from, u: Math.min(1, Math.max(0, 1 - (s.appear - s.t) / d)) };
+  }
+  const q1 = (s.t - (s.appear + T.BS_STAB1 - BS_POSE_SEC / 2)) / BS_POSE_SEC, q2 = (s.t - (s.appear + T.BS_STAB2 - BS_POSE_SEC / 2)) / BS_POSE_SEC;
+  const pose = q2 >= 0 ? 'slash' : 'thrust', q = Math.max(0, Math.min(1, pose === 'slash' ? q2 : q1));
+  return { ...base, mode: 'behind' as const, pose, q, since: s.t - s.appear };
+}
+/** An enemy Backstab has just executed: drawn two frames longer, as a void silhouette on a crimson flash (#228). */
+function execNow(uid: number): boolean {
+  return S.g.heroes.some(h => h.strike && h.strike.uid === uid && h.strike.exec != null && h.strike.t - h.strike.exec < 0.07);
+}
 export function heroX(i: number): number {
   if (N().phase === 'exit') return Math.round(exitPose(i).x);   // marching out through the floor's door (#178)
   if (N().phase === 'enter') return Math.round(enterPose(i).x);   // coming in by the door on the left (#210, #211)
@@ -446,7 +473,9 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
     // the march out (#178): each hero walks on the stopped floor; at the door he steps up onto its sill and into the dark
     const ex = n.phase === 'exit' ? exitPose(position) : null;
     const en = n.phase === 'enter' ? enterPose(position) : null;   // the way in (#211): out of the doorway's dark, down off its sill
+    const sv = h.strike ? strikeView(h, position) : null;   // Backstab (#228): out of the line
     return { id, x: heroX(position), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / T.SWING_SEC : null,
+      ...(sv ? { strike: sv, hide: sv.mode !== 'tell', dy: sv.mode === 'tell' ? 1 : 0 } : {}),
       ...(ex ? { walk: ex.k < 1, fade: ex.k, dy: -Math.round(ex.k * 5), hide: ex.k >= 1 } : {}),
       ...(en ? { walk: en.walking, fade: en.k, dy: -Math.round(en.k * 5), hide: en.k >= 1 } : {}) };
   });
@@ -472,7 +501,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
     if (e.stunned > 0) tags.push(['STUNNED', 'moon']);
     const wind = (e.wind ?? 0) > 0 && e.windMax ? { label: windLabel(e), f: 1 - (e.wind ?? 0) / e.windMax } : null;
     return {
-      dead: e.hp <= 0, boss, lane, x: x + Math.round((boss ? 2 : 4) * Math.max(0, e.flash ?? 0) / 0.15), barY, back: lane === 'back', hp: Math.max(0, e.hp / (e.maxHp || 1)), flash: e.flash, lunge: (e.lunge ?? 0) > 0 ? 3 : 0, ph: (e.uid % 7) * 0.9,   // #192: knocked back while it flashes
+      dead: e.hp <= 0 && !execNow(e.uid), exec: execNow(e.uid), boss, lane, x: x + Math.round((boss ? 2 : 4) * Math.max(0, e.flash ?? 0) / 0.15), barY, back: lane === 'back', hp: Math.max(0, e.hp / (e.maxHp || 1)), flash: e.flash, lunge: (e.lunge ?? 0) > 0 ? 3 : 0, ph: (e.uid % 7) * 0.9,   // #192: knocked back while it flashes
       rig: rig?.rig, o: rig?.o, px: rig || look ? null : d?.sprite, s, bodies: e.per ? bodies(e) : 1, fly: look ? fly : e.defId === 'bat', tags: tags.slice(0, 2), wind,
       ...(fp ?? {}), n: e.uid % 4,
       ahead: !!pack, alert,   // coming up: no HP bar; as it sees the party, a red "!" pops over its head for a moment
@@ -536,7 +565,7 @@ function juiceView() {
   const impacts = all.filter(j => j.kind === 'hit' || j.kind === 'crit' || j.kind === 'hurt').map(j => ({ kind: j.kind, fx: j.fx ?? 'slash', x: j.x, y: j.y, k: j.t / j.dur, age: j.t, power: j.power, seed: j.seed }));
   const casts = all.filter(j => j.kind === 'cast' || j.kind === 'ult').map(j => {
     const h = S.g.heroes[j.hero ?? 0];
-    return { hero: j.hero ?? 0, id: h?.id ?? 'knight', slot: j.slot, ult: j.kind === 'ult', x: heroX(j.hero ?? 0), k: j.t / j.dur, age: j.t, label: j.label ?? '', idx: HERO_IDX[h?.id ?? 'knight'] ?? 'moon', power: j.power, seed: j.seed };
+    return { hero: j.hero ?? 0, id: h?.id ?? 'knight', slot: j.slot, ult: j.kind === 'ult', x: j.noIcon ? j.x : heroX(j.hero ?? 0), k: j.t / j.dur, age: j.t, label: j.label ?? '', idx: HERO_IDX[h?.id ?? 'knight'] ?? 'moon', power: j.power, seed: j.seed };
   });
   const hurts = all.filter(j => j.kind === 'hurt').map(j => ({ hero: j.hero ?? 0, k: j.t / j.dur }));
   const heals = all.filter(j => j.kind === 'heal').map(j => ({ hero: j.hero ?? 0, k: j.t / j.dur }));   // #193: the healed flash

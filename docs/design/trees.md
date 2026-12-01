@@ -21,7 +21,7 @@ count as nodes bought for the cost rule and the ultimate's six. Other heroes' tr
 | Hero | Rule pair on skill 1 | Rule pair on skill 2 |
 |---|---|---|
 | Dutch (Knight) | Hold the Line: Taunt also gives him +30% armor / Thorns: Taunted enemies take 30% of their hits back | Cleaving Bash: Bash hits the two front enemies / Concussion: Bash stuns twice as long |
-| Hixx (Rogue) | Ambush: Backstab always crits on Staggered / Shiv: Backstab's cooldown -30% | Choking Smoke: Smoke Bomb hurts every enemy for 25% of his attack a second / Vanish: he can't be targeted during Smoke Bomb |
+| Hixx (Rogue) | Ambush: Backstab's kill line rises from 25% to 40% (#228) / Shiv: Backstab's cooldown -30% | Choking Smoke: Smoke Bomb hurts every enemy for 25% of his attack a second / Vanish: he can't be targeted during Smoke Bomb |
 | Hudzor (Mage) | Wildfire: Fire's targets burn for 30% of its damage over 3 s / Inferno: Fire +40% damage, cooldown +3 s | Lingering Chill: Chill lasts twice as long / Shatterpoint: Bash shatters Chilled for x4 instead of x2.5 |
 | Arkbishop (Priest) | Sanctuary: Mend gives the party +20% armor for 5 s / Greater Mend: Mend heals 30% more | Aegis: Ward lasts 3 s longer / Retribution: any enemy hitting a warded hero takes 25% back |
 

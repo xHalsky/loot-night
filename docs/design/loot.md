@@ -59,7 +59,7 @@ anyone.
 | The Tithe | armor | Knight | Taunted enemies drop `LEGEND_TITHE_GOLD` (2) gold × floor each time they hit the Knight |
 | Last Lantern | trinket | Knight | Bash on a Staggered enemy resets Taunt's cooldown |
 | Ash Choir | weapon | Healer | Mend also clears the party's debuffs (curio curses, the sugar crash) |
-| Widow's Kiss | weapon | Hixx (Rogue) | Backstab always crits on Chilled enemies |
+| Widow's Kiss | weapon | Hixx (Rogue) | Backstab on a Chilled enemy steps on to a second enemy and stabs it too (#228) |
 | Stormcoil | trinket | Mage | A Bolt that kills jumps to another enemy |
 | Gilded Hand | trinket | Hixx (Rogue) | Heist drops roll one rarity higher |
 | Vigil Censer | trinket | Healer | Miracle also raises Ward for `LEGEND_VIGIL_WARD_SEC` (4 s) |

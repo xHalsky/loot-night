@@ -43,6 +43,17 @@ export interface Hero {
   moving?: number;       // seconds left changing position (a swap, a Hook, a Shove): he doesn't act (#52, 1.6)
   from?: number;         // the position he is moving from (0-based), for the walk between positions
   nextCrit?: boolean;    // Nightglass (3 pieces): Smoke Bomb makes his next hit a crit (#52, 1.8)
+  strike?: Strike;       // Backstab (#228): he is out of the line, behind an enemy; untargetable, no auto attacks
+}
+/** Backstab under way (#228), timed from the cast (seconds). He vanishes, appears behind the target (appear), stabs
+ *  twice, maybe executes it, (Widow's Kiss on a Chilled one) steps on to a second, then comes back (leave .. leave +
+ *  BS_BACK). uid: the target now; slot: where he appeared (the view stands him there); stab: stabs landed on it (-1
+ *  on the way); seg: which target (0, 1); kills: this cast's kills; exec: when the last execute landed; tell: the
+ *  target at the cast (the bracket mark); widow: a second target is owed; raw: a stab's damage before the mark. */
+export interface Strike {
+  t: number; uid: number; slot: number; stab: number; seg: number; appear: number; leave?: number; from: number;
+  kills: number; exec?: number; tell: number; widow: boolean; raw: number; m: number; trail?: number; retarget?: boolean;
+  cd: number; first?: number;   // the cooldown it was cast on (the kill refund's share); Widow's first target
 }
 
 export interface Enemy {
@@ -67,12 +78,12 @@ export interface Corpse { uid: number; defId: string; look?: 'ironwing' | 'vigil
 export type MarkId = 'stagger' | 'chill' | 'judged' | 'taunted';
 export interface FloatFx { x: number; y: number; text: string; color: string; t: number }
 export interface Toast { text: string; color: string; t: number }
-export type VfxKind = 'slash' | 'claw' | 'bolt' | 'fire' | 'frost' | 'heal' | 'taunt' | 'bash' | 'smite' | 'ward' | 'chain' | 'smoke' | 'backstab' | 'laststand';   // backstab: a hit's sparks only (#192)
+export type VfxKind = 'slash' | 'claw' | 'bolt' | 'fire' | 'frost' | 'heal' | 'taunt' | 'bash' | 'smite' | 'ward' | 'chain' | 'smoke' | 'backstab' | 'laststand' | 'stab1' | 'stab2' | 'exec';   // backstab: a hit's sparks only (#192)
 export interface Vfx { kind: VfxKind; x: number; y: number; x2: number; y2: number; t: number; dur: number; seed: number }
 /** A moment the screen answers (#192): a blow landing (its flash, knock, sparks), a hero hit, a skill cast (the slot,
  *  the hero's flare, its name over him), an ultimate. Drawn only: the shake and the hit-stop are the renderer's.
  *  power: 1 a blow, 1.6 a skill's, 2 a crit, 3 an ultimate. Seeded without the game's RNG (sims stay the same). */
-export interface Juice { kind: 'hit' | 'crit' | 'hurt' | 'cast' | 'ult' | 'heal'; x: number; y: number; t: number; dur: number; power: number; seed: number; fx?: VfxKind; hero?: number; slot?: number; label?: string; color?: string }
+export interface Juice { noIcon?: boolean; kind: 'hit' | 'crit' | 'hurt' | 'cast' | 'ult' | 'heal' | 'stab' | 'exec'; x: number; y: number; t: number; dur: number; power: number; seed: number; fx?: VfxKind; hero?: number; slot?: number; label?: string; color?: string }
 
 export type VisitStage = 'idle' | 'far' | 'hall' | 'handle' | 'in' | 'passing';
 /** What she comes for (docs/design/her.md, visit types). Each asks for a different answer. */

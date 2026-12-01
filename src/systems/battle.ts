@@ -3,6 +3,7 @@ import { lapMouse } from './lapsit';
 import { eyesBusy } from './eyes';
 import { S, N, type Enemy, type Hero, type HeroId, type VfxKind, type MarkId, type Juice } from '../core/state';
 import { ENEMIES, BOSSES, ENEMY_BY_ID, bossFor, type EnemyDef } from '../data/enemies';
+import { TROLL } from '../data/curios';
 import { ABILITIES, ULT_SLOT, heroLabel, HERO_NAME, HERO_COLORS } from '../data/heroes';
 import { pick, rand, chance } from '../core/rng';
 import { gainGold, blessPow, blessCount } from './run';
@@ -29,6 +30,9 @@ import { skillOwned, rule, heroFx, autocastOn } from './tree';
 import { boysSay, boysNoteDown } from './boys';
 
 let enemyUid = 1;
+/** Who dealt what, for the balance check (#228; test/sim.ts prints it with STATS=1). Counting only: no effect on play. */
+export const BATTLE_STATS = { dmg: { knight: 0, rogue: 0, mage: 0, healer: 0 } as Record<string, number>, fights: 0, bsCasts: 0, bsExecs: 0, bsKills: 0, bsTop: 0, top: {} as Record<string, number> };
+let statSrc = '';   // the source of the next hits: 'rogue:backstab', 'knight:auto'...
 // A multi-hit skill (Fire, Cataclysm) is one noisy moment: its crits add Noise once.
 let loudOnce = false, critHeard = false;
 /** The sound the next blows make instead of their weapon's (Backstab's own; none under Cataclysm, which has its own). */
@@ -82,6 +86,7 @@ export const bodies = (e: Enemy) => e.per ? Math.max(0, Math.ceil(e.hp / e.per -
 /** A pack (#52, 1.3): PACK_MIN + floor / 2 enemies, six on screen (the boss or the lieutenant behind the fodder
  *  in two lanes), the rest waiting off screen. An Elite Pack is stronger and its lieutenant always drops a rare. */
 export function spawnBattle(floor: number, boss: boolean, elite: boolean) {
+  S.g.heroes.forEach(h => { h.strike = undefined; });   // a Backstab never carries into a new fight (#228)
   const n = N();
   boysSay(boss ? 'bossStart' : 'trashStart');   // the boys' chat (#109)
   const pool = ENEMIES.filter(d => (d.from ?? 1) <= floor && !d.breaker);
@@ -91,6 +96,7 @@ export function spawnBattle(floor: number, boss: boolean, elite: boolean) {
   if (!boss && floor >= T.LINE_BREAK_FROM && S.g.heroes.length > 1 && chance(T.LINE_BREAK_CHANCE)) defs.push(ENEMY_BY_ID[pick(['ghoul', 'brute'])]);
   while (defs.length < size) defs.push(pick(pool));
   n.enemies = []; n.reserve = [];
+  BATTLE_STATS.fights++;
   for (const d of defs) {
     const slot = freeSlot(d);
     if (slot < 0) { n.reserve.push({ defId: d.id, elite }); continue; }
@@ -125,6 +131,7 @@ export { BOSSES };
 
 /** A curio's fight (the troll): one mini-boss, scaled like the floor. */
 export function spawnCurioFight(def: EnemyDef) {
+  S.g.heroes.forEach(h => { h.strike = undefined; });
   const n = N();
   n.enemies = [makeEnemy(def, n.floor, n.floorMap === 'elite', MID_SLOT)]; n.reserve = [];
   if (isAway()) autopilotPull();
@@ -182,7 +189,7 @@ export function queueAbility(heroIdx: number, slot: number) {
 /** A skill's own sound when it is cast (#155); Bash, Backstab, Fire and Frost sound in their blows. */
 const SKILL_SOUND: Partial<Record<HeroId, string[]>> = { knight: ['', 'taunt'], rogue: ['', '', 'smoke'], healer: ['', 'mend', 'ward'] };
 /** The skill slot that is a melee hit with the weapon (#97): the Knight's Bash, the Rogue's Backstab. */
-const MELEE_SKILL: Partial<Record<HeroId, number>> = { knight: 2, rogue: 1 };
+const MELEE_SKILL: Partial<Record<HeroId, number>> = { knight: 2 };   // Backstab is his own (#228): he goes behind them
 function castAbility(h: Hero, slot: number) {
   const n = N();
   const me = heroCenter(S.g.heroes.indexOf(h));
@@ -192,9 +199,9 @@ function castAbility(h: Hero, slot: number) {
   st.crit += auraCrit(h) + (h.nextCrit ? 1000 : 0);   // the rogue's keen eye (marching order); Nightglass's next crit
   h.nextCrit = false;
   h.queued = null;
-  attacker = h;
+  attacker = h; statSrc = `${h.id}:${ABILITIES[h.id][slot].name}`;
   const hi = S.g.heroes.indexOf(h);   // #192: the cast shows (the slot, his flare, the skill's name over him), autocast or not
-  juice(slot === ULT_SLOT ? 'ult' : 'cast', heroCenter(hi), slot === ULT_SLOT ? 3 : 1.5, { hero: hi, slot, label: ABILITIES[h.id][slot].name.toUpperCase() + '!', color: HERO_COLORS[h.id] });
+  if (!(h.id === 'rogue' && slot === 1)) juice(slot === ULT_SLOT ? 'ult' : 'cast', heroCenter(hi), slot === ULT_SLOT ? 3 : 1.5, { hero: hi, slot, label: ABILITIES[h.id][slot].name.toUpperCase() + '!', color: HERO_COLORS[h.id] });   // Backstab's name shows where he appears (#228)
   if (MELEE_SKILL[h.id] === slot) h.swing = T.SWING_SEC;   // Bash, Backstab: the weapon swings (#97)
   if (slot === ULT_SLOT) return castUlt(h, st, mult, me);
   const extraCd = (h.id === 'mage' && slot === 1 && rule('mage', 'inferno') ? T.RULE_INFERNO_CD : 0);
@@ -226,14 +233,14 @@ function castAbility(h: Hero, slot: number) {
     }
     return;
   }
-  if (h.id === 'rogue' && slot === 1) {   // Backstab: the front enemy; x2 on Staggered (Bash first)
+  if (h.id === 'rogue' && slot === 1) {   // Backstab (#228): out of the line, behind the most hurt enemy, two stabs
     boysSay('backstab');   // the boys' chat (#109): text only
-    const e = frontEnemy();
-    if (e) {
-      const sure = (legendOn('widow') && e.marks?.chill! > 0) || (rule('rogue', 'ambush') && e.marks?.stagger! > 0);   // Widow's Kiss on Chilled; Ambush on Staggered
-      const m = cashIn(e, 'stagger', `BACKSTAB x${T.MARK_STAGGER_BACKSTAB}`) ? T.MARK_STAGGER_BACKSTAB : 1;
-      hitAs = 'backstab'; hitEnemy(e, st.atk * A.power! * mult * m, sure ? 1000 : st.crit, 'backstab', me); hitAs = null;   // its own effect (#193)
-    }
+    BATTLE_STATS.bsCasts++;
+    const e = bsTarget();
+    if (!e) return;
+    juice('cast', heroCenter(hi), 0.6, { hero: hi, slot: 1, label: '' });   // the press and his flare; the name shows where he appears
+    h.strike = { t: 0, uid: e.uid, tell: e.uid, slot: e.slot, stab: -1, seg: 0, appear: T.BS_APPEAR, from: hi, kills: 0, widow: legendOn('widow') && e.marks?.chill! > 0, raw: st.atk * A.power! * mult, m: 1, cd: h.cd[1] };
+    sfx.skill('bs_vanish');
     return;
   }
   if (h.id === 'rogue' && slot === 2) {
@@ -359,6 +366,7 @@ function hitEnemy(e: Enemy, raw: number, crit: number, kind: VfxKind = 'slash', 
   }
   const full = e.hp >= e.maxHp;
   e.hp -= dmg; e.flash = 0.15;
+  if (attacker) { const dealt = Math.min(dmg, Math.max(0, e.hp + dmg)); BATTLE_STATS.dmg[attacker.id] += dealt; const k = statSrc || `${attacker.id}:${skill ? 'skill' : 'auto'}`; BATTLE_STATS.top[k] = Math.max(BATTLE_STATS.top[k] ?? 0, dmg); }
   juice(isCrit ? 'crit' : 'hit', enemyCenter(e), isCrit ? 2 : skill ? 1.6 : 1, { fx: hitAs === 'backstab' ? 'backstab' : kind });   // #192: it lands: flash, knock, sparks
   if (isCrit && e.hp <= 0 && !e.per) boysSay(attacker?.id === 'mage' && e.boss ? 'mageBoss' : full ? 'oneShot' : 'combo');   // the boys' chat (#109): a crit kill
   if (e.boss && !e.enraged && e.hp > 0 && e.hp < e.maxHp * T.ECHO_ENRAGE_HP) {   // enrage: the fight of the night, don't look away
@@ -390,6 +398,67 @@ export function bashTarget(): Enemy | undefined { const a = N().enemies.filter(e
 /** Frost goes for a healer first (focus the healer), then the front enemy. */
 export function frostTarget(): Enemy | undefined { const a = N().enemies.filter(e => e.hp > 0); return a.find(e => roleOf(e) === 'healer') ?? a[0]; }
 function weakestEnemy(): Enemy | undefined { return [...N().enemies].filter(e => e.hp > 0).sort((a, b) => a.hp - b.hp)[0]; }
+/** Backstab's target (#228): the most wounded Staggered enemy, else the most wounded (HP share), anywhere in the pack;
+ *  a tie goes to the one furthest back. One still stepping in only if there's no other. (A player's mark would come
+ *  first: the build has none.) */
+function bsTarget(not?: number): Enemy | undefined {
+  let a = N().enemies.filter(e => e.hp > 0 && e.uid !== not);
+  if (a.some(e => !((e.enter ?? 0) > 0))) a = a.filter(e => !((e.enter ?? 0) > 0));
+  if (a.some(e => e.marks?.stagger! > 0)) a = a.filter(e => e.marks?.stagger! > 0);
+  const x = (e: Enemy) => (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x;
+  return a.sort((p, q) => p.hp / p.maxHp - q.hp / q.maxHp || x(q) - x(p))[0];
+}
+/** Backstab under way (#228): the timeline in Strike's comment. Kills give back half the cooldown, once a cast. */
+function updateStrike(h: Hero, dt: number) {
+  const s = h.strike!, n = N(), hi = S.g.heroes.indexOf(h);
+  s.t += dt;
+  const alive = (uid: number) => n.enemies.find(e => e.uid === uid && e.hp > 0);
+  if (s.leave == null && !n.enemies.some(e => e.hp > 0) && s.stab !== 1) s.leave = s.t;   // nothing left to stab: back now
+  if (s.leave != null) { if (s.t >= s.leave + T.BS_BACK) h.strike = undefined; return; }
+  if (s.stab < 0) {   // on the way
+    if (s.t < s.appear) return;
+    let e = alive(s.uid);
+    if (!e) { e = bsTarget(s.seg ? s.first : undefined); if (e) s.retarget = true; }   // it died before he got there
+    if (!e) { if (s.seg === 0) h.cd[1] = 0; s.leave = s.t; return; }   // no enemy left: back, the whole cooldown given back
+    s.uid = e.uid; s.slot = e.slot; s.stab = 0;
+    s.m = cashIn(e, 'stagger', `BACKSTAB x${T.MARK_STAGGER_BACKSTAB}`) ? T.MARK_STAGGER_BACKSTAB : 1;
+    const c = enemyCenter(e);
+    juice('cast', { x: c.x + 17, y: c.y - 6 }, 1.5, { hero: hi, label: 'BACKSTAB!', color: HERO_COLORS.rogue, noIcon: true });   // the name over where he appears
+    sfx.skill('bs_appear');
+    return;
+  }
+  const e = alive(s.uid);
+  const stab = (k: 1 | 2) => {
+    if (!e) return;
+    attacker = h; statSrc = 'rogue:Backstab'; hitAs = k === 1 ? 'bs_stab1' : 'bs_stab2';
+    hitEnemy(e, s.raw * s.m, 1000, k === 1 ? 'stab1' : 'stab2', undefined);   // always a crit
+    hitAs = null;
+    juice('stab', enemyCenter(e), k === 1 ? 2 : 2.4);
+    if (e.hp <= 0) killed();
+  };
+  const killed = () => {
+    BATTLE_STATS.bsKills++;
+    if (!s.kills) h.cd[1] = Math.max(0, h.cd[1] - s.cd * T.BS_KILL_REFUND);   // half the cooldown back, once a cast
+    s.kills++;
+  };
+  if (s.stab === 0 && s.t >= s.appear + T.BS_STAB1) { stab(1); s.stab = 1; }
+  if (s.stab === 1 && s.t >= s.appear + T.BS_STAB2) {
+    stab(2); s.stab = 2;
+    const line = rule('rogue', 'ambush') ? T.RULE_AMBUSH_EXEC : T.BS_EXEC;
+    if (e && e.hp > 0 && !e.boss && !e.elite && !e.per && e.defId !== TROLL.id && e.hp < e.maxHp * line) {   // the execute
+      e.hp = 0; s.exec = s.t;
+      const c = enemyCenter(e);
+      vfx('exec', c, undefined, T.VFX_SEC.exec); juice('exec', c, 3);
+      floatText(c.x, enemyNumY(e) - 8, 'EXECUTED', '#d23c5a'); sfx.skill('bs_execute');
+      BATTLE_STATS.bsExecs++; killed();
+    }
+    if (s.widow && s.seg === 0) {   // Widow's Kiss: on to a second enemy
+      const next = bsTarget(s.uid);
+      if (next) { s.first = s.uid; s.trail = s.slot; s.seg = 1; s.uid = next.uid; s.stab = -1; s.appear = s.t + T.BS_STEP; return; }
+    }
+    s.leave = s.appear + T.BS_LEAVE;
+  }
+}
 
 /** A hero's auto attack (not a skill: it doesn't cash in Judged). */
 function heroAct(h: Hero, skill = false) {
@@ -401,7 +470,7 @@ function heroAct(h: Hero, skill = false) {
   const st = heroStats(h);
   st.crit += auraCrit(h) + (h.nextCrit ? 1000 : 0);
   h.nextCrit = false;
-  attacker = h;
+  attacker = h; statSrc = `${h.id}:auto`;
   const mult = heroDamageMult(h);
   // Auto attack (slot 0).
   if (h.id === 'healer') {
@@ -441,7 +510,7 @@ function enemyAct(e: Enemy) {
  *  or the next; casters hit positions 3 and 4; fliers hit anyone (#52, 1.6: positions are the marching order). */
 function attackHero(e: Enemy, atk: number) {
   const n = N();
-  const alive = aliveHeroes();
+  const alive = aliveHeroes().filter(h => !h.strike);   // Backstab: out of the line, out of reach (#228)
   if (!alive.length) return;
   let target: Hero;
   const role = roleOf(e), knight = heroById('knight');
@@ -546,7 +615,7 @@ function eviction(e: Enemy) {
   const n = N();
   const knight = heroById('knight')!;
   let v = S.g.heroes[e.evict ?? 0];
-  if (!v || v.downed) v = mostHurt();
+  if (!v || v.downed || v.strike) v = aliveHeroes().filter(h => !h.strike).sort((a, b) => a.hp / maxHp(a) - b.hp / maxHp(b))[0];   // Backstab: out of reach (#228)
   e.evict = undefined; e.lunge = 0.3;
   sfx.land('execute', e.uid); n.noise = Math.min(100, n.noise + T.NOISE_CRIT);
   if (v) {
@@ -596,7 +665,7 @@ function bossSlam(e: Enemy) {
   sfx.land('smash', e.uid); n.noise = Math.min(100, n.noise + T.NOISE_CRIT);
   const ward = n.ward > 0 ? T.BOSS_SLAM_WARD_MULT : 1;
   const knight = heroById('knight')!;
-  const targets = n.taunt > 0 && !knight.downed ? [knight] : aliveHeroes();
+  const targets = n.taunt > 0 && !knight.downed ? [knight] : aliveHeroes().filter(h => !h.strike);   // Backstab: out of reach (#228)
   const pct = targets.length === 1 && targets[0] === knight && n.taunt > 0 ? T.BOSS_SLAM_TAUNT_PCT : T.BOSS_SLAM_PCT;
   for (const h of targets) {
     const dmg = Math.max(1, Math.round(maxHp(h) * pct * ward));
@@ -643,6 +712,7 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
   for (const h of S.g.heroes) {
     if (h.downed) continue;
     if (abilityUnlocked(h, ULT_SLOT)) h.ult = Math.min(1, h.ult + dt / T.ULT_CHARGE_SEC * blessPow('moonwell', T.BLESS_MOON_ULT) * (n.cond === 'haunted' ? 1 + T.COND_HAUNTED_ULT : 1) * (1 + heroFx(h, 'ultRate')));   // only during fights, once bought (Ley Lines: faster)
+    if (h.strike) { updateStrike(h, dt); if (h.strike) continue; }   // Backstab: out of the line, no attacks (#228)
     if (h.moving) continue;   // changing places: no attacks for SWAP_SEC (#52, 1.6)
     autocast(h);   // the tree's autocasts: dumb, and they keep firing while you're away (#53, 2.3)
     h.atb += atbRate(heroStats(h).speed) * dt * speedMult() * curioSpeedMult() * flowK * (1 + heroFx(h, 'atkSpeed'));
@@ -678,7 +748,7 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
   }
   stepIn();
   if (aliveHeroes().length === 0) return 'wipe';
-  if (n.enemies.every(e => e.hp <= 0) && !n.reserve.length) return 'victory';
+  if (n.enemies.every(e => e.hp <= 0) && !n.reserve.length && !S.g.heroes.some(h => h.strike)) return 'victory';   // he comes back first (#228)
   return null;
 }
 

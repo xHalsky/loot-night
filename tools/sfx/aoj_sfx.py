@@ -719,6 +719,69 @@ def register(cue, write, kenney):
         m.add(cut(0.12, 7500, 2500, 0.04), hit - 0.01, 0.5)
         out('rpg_backstab', m, 'gamehq', lowcut=95, drive=4.2, wet=0.05, decay=0.7)
 
+    # ---- Backstab redone (#228): he vanishes, appears behind it, two stabs (the second heavier), the execute. 3 to 5 dB
+    # over the blows, through the same chain.
+    @cue('rpg_bs_vanish')
+    def _bs_vanish():
+        """Backstab, the vanish: a cloak snapped shut and a puff of smoke, a breath sucked in."""
+        D.seed(22801)
+        m = Mix()
+        t = tt(0.32)
+        m.add(swept(0.32, [(0, 5200), (1, 1400)], np.clip(t / 0.01, 0, 1) * np.exp(-t / 0.08), q=1.4), 0.0, 0.75)   # the puff
+        m.add(whoosh(0.22, [(0, 900), (1, 3800)]), 0.0, 0.6)                                                                    # the cloak
+        m.add(thud(140, 60, 0.08, 0.03), 0.0, 0.35)
+        out('rpg_bs_vanish', m, 'gamehq', lowcut=95, drive=3.0, wet=0.08, decay=0.6)
+
+    @cue('rpg_bs_appear')
+    def _bs_appear():
+        """Backstab, the appear: a rush of air arriving from behind and a boot set down on stone."""
+        D.seed(22802)
+        m = Mix()
+        t = tt(0.2)
+        m.add(swept(0.2, [(0, 1600), (1, 6500)], np.clip(t / 0.12, 0, 1) * np.exp(-np.maximum(0, t - 0.12) / 0.02), q=1.0), 0.0, 0.7)
+        m.add(thud(110, 50, 0.1, 0.03), 0.16, 0.7)
+        m.add(crunch(0.06, 0.02, 600, 3000, grain=0.6), 0.16, 0.35)
+        out('rpg_bs_appear', m, 'gamehq', lowcut=95, drive=3.2, wet=0.06, decay=0.6)
+
+    @cue('rpg_bs_stab1')
+    def _bs_stab1():
+        """Backstab, the thrust: the point driven in from behind, wet, the blade grating on bone."""
+        D.seed(22803)
+        m = Mix()
+        hit = 0.03
+        blow(m, hit, 1.35, 180, 55, 0.08, punch=2, crunch_lo=400, crunch_hi=3400, crunch_tau=0.05, crunch_g=1.3)
+        m.add(squelch(0.14, 0.045), hit + 0.004, 0.75)
+        m.add(crack(0.03, 2400, 8200, 3), hit, 0.85)
+        m.add(cut(0.08, 8000, 3000, 0.03), hit - 0.015, 0.5)
+        out('rpg_bs_stab1', m, 'gamehq', lowcut=95, drive=4.4, wet=0.05, decay=0.65)
+
+    @cue('rpg_bs_stab2')
+    def _bs_stab2():
+        """Backstab, the reverse slash: heavier, the blade ripped out and across, a wet tear and the body jolting."""
+        D.seed(22804)
+        m = Mix()
+        t = tt(0.12)
+        m.add(swept(0.12, [(0, 3000), (1, 8000)], np.clip(t / 0.01, 0, 1) * np.exp(-t / 0.04), q=0.7), 0.0, 0.4)
+        hit = 0.05
+        blow(m, hit, 1.6, 150, 45, 0.12, punch=1, crunch_lo=300, crunch_hi=3000, crunch_tau=0.07, crunch_g=1.6)
+        m.add(squelch(0.2, 0.06), hit + 0.006, 0.85)
+        m.add(crunch(0.22, 0.08, 220, 1700, grain=0.85), hit + 0.04, 0.55)
+        m.add(cut(0.16, 7000, 2200, 0.05), hit - 0.01, 0.6)
+        out('rpg_bs_stab2', m, 'gamehq', lowcut=95, drive=4.6, wet=0.06, decay=0.75)
+
+    @cue('rpg_bs_execute')
+    def _bs_execute():
+        """Backstab's execute: a deep iron toll under a crack, the body giving way, a cold breath out."""
+        D.seed(22805)
+        m = Mix()
+        m.add(iron(70, 0.9, 0.45), 0.0, 0.7)
+        m.add(thud(80, 40, 0.3, 0.08), 0.0, 0.9)
+        m.add(crack(0.05, 1800, 7000, 4), 0.0, 0.9)
+        m.add(crunch(0.4, 0.15, 180, 1500, grain=0.9), 0.04, 0.6)
+        t = tt(0.8)
+        m.add(swept(0.8, [(0, 2400), (1, 500)], np.clip(t / 0.1, 0, 1) * np.exp(-t / 0.3), q=1.4), 0.1, 0.4)
+        out('rpg_bs_execute', m, 'gamehq', lowcut=80, drive=4.8, wet=0.12, decay=1.1)
+
     @cue('rpg_fire')
     def _fire():
         """Fire: the burst on them, its blast and roar and the crackling after (heard once however many it hits)."""
