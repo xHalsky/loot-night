@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.147.1 (2026-12-01)
+
+- **The homes are warrens: homes built on homes, filling every block between the streets** (#224, Paweł on 0.147.0:
+  the seven shacks left everything around the buildings empty, and the flavour homes need to be stacked and cramped,
+  like a walled city, organic, not a strategy game's map). Each block is filled in rows from its back to its front
+  with stacks of mismatched rooms (planks, plaster, scrap plates, brick), 1 to 6 storeys, upper rooms jutting out on
+  struts or set back, their feet out of line; dark alleys with plank bridges; cluttered roofs (huts, barrels, coops,
+  stovepipes that smoke); small windows, about one in five lit; balconies, ladders, stairs, pipes, lanterns; laundry
+  strung over the roofs. The services keep the streets round them as breathing room. The wayside shrine is set into
+  the warren by the plaza. Seeded, so the warrens never change; sims unchanged (drawing only).
+
 ## 0.147.0 (2026-12-01)
 
 - **Ravenhold is built from the fallen angel** (#224, Paweł picked B of the three mockups). Every named building is

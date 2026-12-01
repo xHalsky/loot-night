@@ -209,8 +209,9 @@ The approved 16-bit town (grid doc 6), plus:
   Auction House a hall under a fallen wing, the Merchant a shop in a fallen helm, the Forge a smelter in the breached
   breastplate; the Library a hall vaulted by a section of the spine, the Treasury a vault crowned with blades behind a
   joint's round plate, the Training Grounds a yard fenced with feathers, the Inn under a fallen pauldron. The
-  angels' crimson stays theirs: their eyes, lenses and the molten breach only. **The people scrape by:** a few
-  patched shacks between the buildings, a wayside shrine, laundry, junk ([city.md](city.md) has the layout).
+  angels' crimson stays theirs: their eyes, lenses and the molten breach only. **The people scrape by:**
+  crammed into warrens in every block between the streets, homes stacked on homes, a wayside shrine in one
+  ([city.md](city.md) has the layout).
   Rejected: A, the Church's town (chapels and a tithe hall), C, the penitent town (a crooked tarred folk-horror town).
 
 ## 6. The title art and the logo

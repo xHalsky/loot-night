@@ -377,78 +377,164 @@ function aojInn() {
   tl(304, 168, 34, 0.75, WARMC); tl(302, 182, 14, 0.4, WARMC);
 }
 
-// ---------------------------------------------------------------- the homes: shacks for people who scrape by
-// patched planks and scrap, a sagging roof patched with a plate or a feather, a stovepipe, one small window, a door of
-// boards or a curtain; a rain barrel, junk. o: { thatch, lit, curtain, pipe, lean }
-function shack(x0, y0, w, wh, sd, o = {}) {
-  const dv = DXV; DXV = 8;
-  const rh = Math.max(7, Math.round(w * 0.34)), wy = y0 + rh, vp = vplanks(sd, 2);
-  for (let y = wy; y < wy + wh; y++) for (let x = x0 + 1; x < x0 + w - 1; x++) {
-    const patch = fbm(x * 0.22, y * 0.22, sd + 1), col = Math.floor((x - x0) / 2);
-    let v = 0.34 + vp(x, y) * 0.8 - 0.14 * ((x - x0) / w) + 0.1 * (hash(col, sd, 3) - 0.5), m = M_UMBER;
-    if (hash(col, 7, sd) > 0.86 && (y - wy) % 7 < 2) v -= 0.14;   // a missing board's gap
-    if (patch > 0.68) { m = M_STONE; v = 0.2 + 0.12 * (1 - (x - x0) / w) + ((x * 3 + y) % 7 === 0 ? 0.4 : 0); }   // a scrap plate nailed over a hole
-    if (y === wy) v *= 0.45;
-    if (y >= wy + wh - 2) v *= 0.7;
-    put(x, y, v, m, 0);
+// ---------------------------------------------------------------- the homes: a warren, homes built on homes (#224)
+// Ravenhold spends what it has on the Church and the trades; its people live crammed into every block the services
+// leave, rooms stacked on rooms. A warren fills a block in rows from its back to its front: each row is a run of
+// stacks of mismatched rooms (planks, plaster, scrap plates, brick), upper rooms jutting past lower ones on struts or
+// set back, narrow dark alleys between some; roofs of plate, shingle, thatch or tarp under barrels, crates, coops,
+// rooftop huts and stovepipes; balconies, ladders, stairs, pipes, laundry strung across. Every choice hashes off sd.
+// o: { rows: the rows' foot lines, back to front; over: how far past y0 a stack may rise; skip: [[xa, xb]] kept clear
+// in the front row; pipes: how many stovepipes may smoke }
+function warren(x0, y0, x1, y1, sd, o = {}) {
+  const dv = DXV, h = (a, b, c = 0) => hash(a * 7 + c, b, sd), top0 = y0 - (o.over ?? 3), rows = o.rows;
+  const dim = (x, y, k) => { if (x < 0 || y < 0 || x >= BW || y >= BH) return; const i = y * BW + x; B.V[i] = clamp(B.V[i] * k); };
+  let pipes = o.pipes ?? 3;
+  const MATS = ['plank', 'plank', 'plank', 'plaster', 'plaster', 'plate', 'plate', 'brick'];
+  const wall = (kind, x, y, xa, yt, s2) => {
+    if (kind === 'plank') { const c = (x - xa) >> 1; return [0.3 + 0.12 * hash(c, s2, 3) - ((x - xa) % 2 ? 0 : 0.05) - (hash(x, y, s2) > 0.94 ? 0.08 : 0), M_UMBER]; }
+    if (kind === 'plaster') { const f = fbm(x * 0.35, y * 0.35, s2); if (f > 0.66) return [((y & 1) ? 0.3 : 0.38) - ((x + (y >> 1)) % 3 === 0 ? 0.08 : 0), M_UMBER]; return [0.46 + 0.1 * f - (hash(x, y, s2) > 0.95 ? 0.14 : 0), M_UMBER]; }
+    if (kind === 'plate') { const sx = (x - xa) % 5 === 0, sy = (y - yt) % 4 === 0; if (sx && sy) return [0.62, M_STONE]; if (fbm(x * 0.3, y * 0.3, s2) > 0.7) return [0.3, M_UMBER]; return [0.26 + 0.08 * hash((x - xa) / 5 | 0, (y - yt) / 4 | 0, s2) - (sx || sy ? 0.08 : 0), M_STONE]; }
+    const row = (y - yt) >> 1, off = row & 1 ? 2 : 0; return [(y - yt) % 2 === 1 ? 0.18 : (x - xa + off) % 4 === 0 ? 0.22 : 0.32 + 0.08 * hash((x - xa + off) >> 2, row, s2), M_STONE];   // brick
+  };
+  const lamp = (x, y) => { put(x, y - 1, 0.3, M_STONE, 0); put(x, y, 0.95, M_LOOT, 1); tl(x, y + 1, 10, 0.32, WARMC); };
+  const tops = [];   // each row's stacks, for the lines strung between the rows
+  rows.forEach((base, r) => {
+    const front = r === rows.length - 1, cols = []; tops.push(cols);
+    let x = x0 - Math.floor(h(r, 1) * 3);
+    while (x <= x1) {
+      let w = (h(x, r, 32) < 0.2 ? 5 : 7) + Math.floor(h(x, r, 2) * 9); if (x1 - (x + w - 1) < 5) w = x1 - x + 1;
+      const skip = front && (o.skip || []).some(([a, b]) => x <= b && x + w - 1 >= a);
+      if (!skip) cols.push({ xa: x, xb: x + w - 1, base: front ? base - (h(x, r, 33) < 0.3 ? 1 : 0) : base + Math.round((h(x, r, 33) - 0.5) * 5) });
+      else { const nx = (o.skip.find(([a, b]) => x <= b && x + w - 1 >= a))[1] + 1; x = Math.max(nx, x + 1); continue; }
+      x += w + (h(x, r, 3) < 0.2 ? 1 + Math.floor(h(x, r, 4) * 2) : 0);
+    }
+    // each column's stack of rooms
+    for (const c of cols) {
+      const fb = c.base, avail = fb - top0, tower = !front && r > 0 && h(c.xa, r, 31) < 0.22;
+      let n = (front ? 1 + Math.floor(h(c.xa, r, 5) * 3) : 2 + Math.floor(h(c.xa, r, 5) * 3)) + (tower ? 2 : 0);
+      const st = []; let yb = fb, xa = c.xa, xb = c.xb;
+      for (let k = 0; k < n; k++) {
+        const sh = (k === 0 && front ? 7 : 6) + (h(c.xa, k, 6) > 0.6 ? 1 : 0);
+        if (fb - yb + sh + 3 > avail) break;
+        if (k > 0) { const q = h(c.xa, k, 7); if (q < 0.3) { xa -= 1 + (q < 0.12 ? 1 : 0); } else if (q < 0.55) xa += 1 + (q < 0.4 ? 1 : 0); const q2 = h(c.xb, k, 8); if (q2 < 0.3) xb += 1 + (q2 < 0.12 ? 1 : 0); else if (q2 < 0.55) xb -= 1 + (q2 < 0.4 ? 1 : 0); xa = Math.max(x0 - 1, xa); xb = Math.min(x1 + 1, xb); if (xb - xa < 4) break; }
+        st.push({ xa, xb, yt: yb - sh + 1, yb, kind: MATS[Math.floor(h(c.xa, k, 9) * MATS.length)] });
+        yb -= sh;
+      }
+      c.st = st; c.top = st.length ? st[st.length - 1].yt : fb;
+    }
+    // alleys: dark slots between stacks that don't meet
+    for (let k = 0; k < cols.length - 1; k++) { const a = cols[k], b = cols[k + 1]; if (!a.st.length || !b.st.length) continue; const ya = Math.max(a.top, b.top), yz = Math.min(a.base, b.base); for (let x = a.xb + 1; x < b.xa; x++) for (let y = ya; y <= yz; y++) put(x, y, 0.03 + 0.04 * ((y - ya) / Math.max(1, yz - ya)), M_DUSK, 0);
+      if (b.xa - a.xb >= 2 && h(a.xb, r, 34) < 0.45) { const by = ya + 3 + Math.floor(h(a.xb, r, 35) * Math.max(1, yz - ya - 6)); for (let x = a.xb - 1; x <= b.xa + 1; x++) { put(x, by, 0.46, M_UMBER, 0); put(x, by + 1, 0.16, M_UMBER, 0); } put(a.xb + 1, by - 2, 0.36, M_UMBER, 0); put(b.xa - 1, by - 2, 0.3, M_UMBER, 0); for (let x = a.xb + 1; x < b.xa; x++) put(x, by - 2, 0.38, M_UMBER, 0); }   // a plank bridge over it
+    }
+    // the stacks, shortest first, so a taller stack's rooms jut over a lower neighbour's roof
+    for (const c of [...cols].sort((a, b) => b.top - a.top)) {
+      if (!c.st.length) continue;
+      const base = c.base;
+      DXV = base - c.top + 2;
+      c.st.forEach((s3, k) => {
+        const above = c.st[k + 1], below = c.st[k - 1];
+        for (let y = s3.yt; y <= s3.yb; y++) for (let x = s3.xa; x <= s3.xb; x++) {
+          let [v, m] = wall(s3.kind, x, y, s3.xa, s3.yt, sd * 13 + k * 5 + c.xa);
+          if (x === s3.xa) v += 0.18; else if (x === s3.xb) v -= 0.14;
+          if (y === s3.yb) { v = 0.2 + 0.06 * hash(x >> 2, k, sd); m = M_UMBER; }   // the floor beam
+          else if (y === s3.yt && above) v *= 0.6;                       // under the room above
+          put(x, y, clamp(v), m, 0);
+        }
+        // a room jutting past the one below: struts down to its wall
+        if (below) { if (s3.xa < below.xa) { put(s3.xa, s3.yb + 1, 0.3, M_UMBER, 0); put(s3.xa + 1, s3.yb + 2, 0.26, M_UMBER, 0); for (let x = s3.xa; x < below.xa; x++) dim(x, s3.yb + 1, 0.55); } if (s3.xb > below.xb) { put(s3.xb, s3.yb + 1, 0.24, M_UMBER, 0); put(s3.xb - 1, s3.yb + 2, 0.2, M_UMBER, 0); } }
+        // windows: small and many, a few lit, some boarded, a sill
+        const wy = s3.yt + 2, ww = 2, wh = s3.yb - s3.yt >= 6 ? 3 : 2;
+        for (let wx = s3.xa + 2 + Math.floor(h(c.xa, k, 10) * 2); wx + ww <= s3.xb - 1; wx += 4 + Math.floor(h(wx, k, 11) * 3)) {
+          if (k === 0 && front && h(wx, r, 12) < 0.35) { // a door, dark or lit
+            const lit = h(wx, r, 13) < 0.35;
+            for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) put(wx + i, s3.yb - 5 + j, lit ? (j < 2 ? 0.08 : 0.6 + 0.1 * j / 5) : 0.05, lit && j >= 2 ? M_LOOT : M_DUSK, lit && j >= 2 ? 1 : 0);
+            if (lit) tl(wx + 1, s3.yb - 1, 10, 0.35, WARMC);
+            wx += 2; continue;
+          }
+          const q = h(wx, s3.yt, 14), lit = q < 0.22, board = q > 0.88;
+          for (let j = 0; j < wh; j++) for (let i = 0; i < ww; i++) put(wx + i, wy + j, board ? (i === j ? 0.5 : 0.3) : lit ? 0.62 + 0.26 * hash(wx, j, sd) : 0.04, board ? M_UMBER : lit ? M_LOOT : M_DUSK, lit && !board ? 1 : 0);
+          for (let i = 0; i < ww; i++) put(wx + i, wy + wh, 0.5, M_UMBER, 0);
+          if (lit && h(wx, wy, 15) < 0.5) tl(wx + 1, wy + 1, 7, 0.22, WARMC);
+          if (!lit && !board && h(wx, wy, 16) < 0.18) put(wx + (wx & 1), wy + wh - 1, 0.4, M_MOSS, 0);   // a pot on the sill
+        }
+      });
+      // the roof and what's on it
+      const t = c.st[c.st.length - 1], kind = Math.floor(h(c.xa, r, 17) * 4), rx0 = t.xa - 1, rx1 = t.xb + 1, ry = t.yt;
+      const cloth = [M_MAGIC, M_MOSS, M_UMBER][Math.floor(h(c.xa, r, 18) * 3)];
+      for (let x = rx0; x <= rx1; x++) {
+        const u = (x - rx0) / Math.max(1, rx1 - rx0), lean = kind === 1 ? Math.round(u * 2) : 0;
+        if (kind === 0) { put(x, ry - 2, 0.66, M_STONE, 0); put(x, ry - 1, (x - rx0) % 4 === 0 ? 0.24 : 0.36, M_STONE, 0); }            // plate
+        else if (kind === 1) { for (let y = ry - 3 + lean; y <= ry - 1; y++) put(x, y, (y === ry - 3 + lean ? 0.6 : 0.34) - ((x + y) % 3 === 0 ? 0.08 : 0), M_DUSK, 0); }   // a lean-to of shingles
+        else if (kind === 2) { put(x, ry - 3, 0.62, M_UMBER, 0); put(x, ry - 2, 0.4, M_UMBER, 0); put(x, ry - 1, 0.32, M_UMBER, 0); if (hash(x, r, sd) > 0.6) put(x, ry, 0.28, M_UMBER, 0); }   // thatch, ragged
+        else { const sag = Math.round(Math.sin(u * Math.PI) * 1); put(x, ry - 2 + sag, 0.56, cloth, 0); put(x, ry - 1 + sag, 0.3, cloth, 0); }   // a tarp
+        put(x, ry, 0.08, M_DUSK, 0);   // the eave's shadow
+      }
+      DXV += 4;
+      const q = h(c.xa, r, 19), cx = t.xa + 1 + Math.floor(h(c.xb, r, 20) * Math.max(1, t.xb - t.xa - 4)), cy = ry - 3;
+      if (q < 0.16 && t.xb - t.xa >= 7) {   // a hut on the roof
+        const hw = 4 + Math.floor(h(cx, r, 21) * 3);
+        for (let y = cy - 4; y <= cy; y++) for (let x = cx; x < cx + hw && x <= t.xb; x++) put(x, y, y === cy - 4 ? 0.5 : (x === cx ? 0.46 : 0.34) - (y === cy ? 0.12 : 0), M_UMBER, 0);
+        if (h(cx, r, 22) < 0.5) { put(cx + 1, cy - 2, 0.8, M_LOOT, 1); tl(cx + 1, cy - 2, 7, 0.2, WARMC); }
+      } else if (q < 0.34 && pipes > 0) { pipes--; for (let j = 0; j < 5; j++) { put(cx, cy - j, 0.5, M_STONE, 0); put(cx + 1, cy - j, 0.26, M_STONE, 0); } CHIMS.push([cx + 1, cy - 6]); }
+      else if (q < 0.48) { for (let j = 0; j < 3; j++) { put(cx, cy - j, 0.5, M_UMBER, 0); put(cx + 1, cy - j, 0.34, M_UMBER, 0); } put(cx, cy - 3, 0.6, M_UMBER, 0); put(cx + 1, cy - 3, 0.44, M_UMBER, 0); }   // a barrel
+      else if (q < 0.58) { for (let j = 0; j < 7; j++) put(cx, cy - j, 0.4, M_UMBER, 0); put(cx + 1, cy - 6, 0.5, cloth, 0); put(cx + 2, cy - 6, 0.4, cloth, 0); put(cx + 1, cy - 5, 0.36, cloth, 0); }   // a pole with a rag
+      else if (q < 0.66) { for (let y = cy - 2; y <= cy; y++) for (let x = cx; x < cx + 4; x++) put(x, y, (x + y) % 2 ? 0.16 : 0.4, M_UMBER, 0); }   // a coop
+      else if (q < 0.76) { put(cx, cy, 0.5, M_UMBER, 0); put(cx + 1, cy, 0.4, M_UMBER, 0); put(cx + 2, cy, 0.3, M_UMBER, 0); put(cx + 1, cy - 1, 0.46, M_UMBER, 0); }   // crates
+      DXV = base - c.top + 2;
+      // on the walls: a balcony, a ladder, a pipe, a lantern
+      const a = h(c.xa, r, 23);
+      if (c.st.length >= 2 && a < 0.3) {   // a balcony on a room above the ground, laundry on its rail
+        const s3 = c.st[1], left = h(c.xa, r, 24) < 0.5, bx0 = left ? s3.xa - 2 : s3.xb - 2, bx1 = bx0 + 4;
+        for (let x = bx0; x <= bx1; x++) { put(x, s3.yb, 0.5, M_UMBER, 0); put(x, s3.yb - 3, 0.44, M_UMBER, 0); }
+        put(bx0, s3.yb - 1, 0.4, M_UMBER, 0); put(bx0, s3.yb - 2, 0.4, M_UMBER, 0); put(bx1, s3.yb - 1, 0.3, M_UMBER, 0); put(bx1, s3.yb - 2, 0.3, M_UMBER, 0);
+        put(bx0 + 1, s3.yb - 2, 0.5, cloth, 0); put(bx0 + 1, s3.yb - 1, 0.4, cloth, 0); put(bx0 + 3, s3.yb - 2, 0.6, M_UMBER, 0);
+      } else if (c.st.length >= 2 && a < 0.48) {   // a ladder up the side
+        const lx = h(c.xb, r, 25) < 0.5 ? c.st[0].xa + 1 : c.st[0].xb - 3;
+        for (let y = c.st[1].yt + 1; y <= base; y++) { put(lx, y, 0.56, M_UMBER, 0); put(lx + 2, y, 0.36, M_UMBER, 0); if ((y & 1) === 0) put(lx + 1, y, 0.48, M_UMBER, 0); }
+      } else if (front && a < 0.6) {   // outside stairs to the first floor
+        const s3 = c.st[0], left = h(c.xa, r, 26) < 0.5;
+        for (let k = 0; k <= s3.yb - s3.yt; k++) { const x = left ? s3.xa + 1 + k : s3.xb - 1 - k, y = s3.yb - k; put(x, y, 0.52, M_UMBER, 0); put(x, y + 1, 0.2, M_UMBER, 0); }
+      }
+      if (h(c.xb, r, 27) < 0.3) { const px = c.st[0].xb - 1; for (let y = c.top; y <= base; y++) { put(px, y, 0.56, M_STONE, 0); if (y % 5 === 0) put(px - 1, y, 0.4, M_STONE, 0); } }   // a drain pipe
+      if (h(c.xa, r, 28) < 0.14) lamp(c.st[0].xa + 2, c.st[0].yt - 1);
+    }
+    // laundry strung across from stack to stack
+    for (let k = 0; k < cols.length - 1; k++) {
+      const a = cols[k], b = cols[k + 1]; if (!a.st.length || !b.st.length || h(a.xb, r, 29) > 0.4) continue;
+      const y = Math.max(a.top, b.top) + 2 + Math.floor(h(a.xb, r, 30) * 4), xa2 = a.xb - 3, xb2 = b.xa + 3, n2 = xb2 - xa2;
+      DXV = Math.min(a.base, b.base) - y;
+      for (let x = xa2; x <= xb2; x++) { const sag = Math.round(Math.sin(((x - xa2) / n2) * Math.PI) * 1.5); put(x, y + sag, 0.22, M_DUSK, 0); if ((x - xa2) % 3 === 1 && x < xb2 - 1) { const m = [M_MAGIC, M_UMBER, M_MOSS, M_STONE][Math.floor(hash(x, y, sd) * 4)]; put(x, y + sag + 1, 0.54, m, 0); put(x, y + sag + 2, 0.44, m, 0); } }
+    }
+  });
+  // ropes strung from the rows behind to the rows in front, over the roofs: laundry, a lantern
+  for (let r = 0; r < tops.length - 1; r++) for (const a of tops[r]) {
+    if (!a.st.length || h(a.xa, r, 36) > 0.32) continue;
+    const near = tops[r + 1].filter((b) => b.st.length && Math.abs((b.xa + b.xb) / 2 - (a.xa + a.xb) / 2) < 16); if (!near.length) continue;
+    const b = near[Math.floor(h(a.xb, r, 37) * near.length)], ax = a.xa + 1 + Math.floor(h(a.xa, r, 38) * (a.xb - a.xa - 1)), ay = a.top + 1, bx = b.xa + 1 + Math.floor(h(b.xa, r, 39) * (b.xb - b.xa - 1)), by = b.top + 1;
+    const n2 = Math.max(Math.abs(bx - ax), Math.abs(by - ay)); if (n2 < 4) continue;
+    DXV = Math.max(2, b.base - by);
+    for (let k = 0; k <= n2; k++) { const q = k / n2, x = Math.round(ax + (bx - ax) * q), y = Math.round(ay + (by - ay) * q + Math.sin(q * Math.PI) * 2); put(x, y, 0.2, M_DUSK, 0); if (k % 3 === 1 && k < n2 - 1 && h(x, y, 40) < 0.7) { const m = [M_MAGIC, M_UMBER, M_MOSS, M_STONE][Math.floor(hash(x, y, sd) * 4)]; put(x, y + 1, 0.54, m, 0); put(x, y + 2, 0.42, m, 0); } }
+    if (h(a.xa, r, 41) < 0.3) { const q = 0.5, x = Math.round(ax + (bx - ax) * q), y = Math.round(ay + (by - ay) * q + 2); put(x, y + 1, 0.3, M_STONE, 0); put(x, y + 2, 0.95, M_LOOT, 1); tl(x, y + 3, 10, 0.3, WARMC); }
   }
-  // the roof: sagging in the middle, patched
-  const tex = o.thatch ? thatch(sd + 2) : shingles(sd + 2, { ch: 2, tw: 2, shadow: 0.2 });
-  hipRoof(x0 - 1, y0, w + 2, rh + 1, { mat: o.thatch ? M_UMBER : M_DUSK, v: o.thatch ? 0.42 : 0.36, tex, moss: 0.4, round: o.thatch ? [2, 3] : undefined, lip: o.thatch ? 1 : undefined, back: 0.3 });
-  const mid = x0 + Math.round(w / 2); for (let x = mid - 3; x <= mid + 3; x++) put(x, y0 + Math.round(rh * 0.6), 0.1, M_DUSK, 0);   // the sag
-  const px = x0 + Math.round(w * (0.2 + 0.5 * hash(sd, 1, 4))), py = y0 + Math.round(rh * 0.55);
-  if (hash(sd, 2, 4) > 0.5) { for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) put(px + i, py + j, j === 0 ? 0.5 : 0.3 - i * 0.02, M_STONE, 0); put(px + 1, py + 1, 0.7, M_STONE, 0); put(px + 4, py + 1, 0.7, M_STONE, 0); }
-  else loreFeather(px - 2, py - 1, 0.3, 9, 1.6, { v: 0.3 });
-  // a stovepipe, leaning
-  if (o.pipe !== false) { const sx = x0 + w - 5; for (let j = 0; j < 7; j++) { put(sx + (j > 4 ? 1 : 0), y0 + 2 - j, 0.46, M_STONE, 0); put(sx + 1 + (j > 4 ? 1 : 0), y0 + 2 - j, 0.24, M_STONE, 0); } CHIMS.push([sx + 2, y0 - 5]); }
-  // one small window, a door or a curtain
-  const wx = x0 + 3, wwy = wy + Math.max(2, Math.round(wh / 2) - 3);
-  for (let j = -1; j <= 3; j++) for (let i = -1; i <= 3; i++) { const fr = i < 0 || i > 2 || j < 0 || j > 2; put(wx + i, wwy + j, fr ? (i < 0 || j < 0 ? 0.36 : 0.16) : (o.lit ? 0.62 + 0.2 * (j === 2 ? 1 : 0) : 0.06), fr ? M_UMBER : o.lit ? M_LOOT : M_DUSK, !fr && o.lit ? 1 : 0); }
-  if (o.lit) tl(wx + 1, wwy + 1, 12, 0.35, WARMC);
-  const dx = x0 + w - 9;
-  for (let j = 0; j < 7; j++) for (let i = 0; i < 4; i++) put(dx + i, wy + wh - 7 + j, o.curtain ? (i === 1 || i === 2 ? 0.34 : 0.44) - j * 0.01 : 0.3 + vp(dx + i, j) * 0.5, o.curtain ? M_MAGIC : M_UMBER, 0);
-  if (o.curtain) for (let i = 0; i < 4; i++) put(dx + i, wy + wh - 8, 0.4, M_UMBER, 0);
-  DXV = 3;
-  if (hash(sd, 5, 4) > 0.4) barrel(x0 - 3, wy + wh - 6, { water: true });
   DXV = dv;
 }
-// laundry on a line between two poles
-function laundry(x0, x1, y) {
-  for (const px of [x0, x1]) for (let j = 0; j < 9; j++) put(px, y + j, 0.42, M_UMBER, 0);
-  for (let x = x0; x <= x1; x++) put(x, y + Math.round(Math.sin(((x - x0) / (x1 - x0)) * Math.PI) * 1.5), 0.5, M_UMBER, 0);
-  for (let k = 0; k < 3; k++) { const cx2 = x0 + 3 + k * Math.floor((x1 - x0 - 4) / 3), m = [M_MAGIC, M_UMBER, M_MOSS][k]; for (let j = 1; j <= 4; j++) for (let i = 0; i < 3; i++) put(cx2 + i, y + 1 + j, 0.5 - i * 0.08 - j * 0.03, m, 0); }
-}
-// a patch of beans and cabbages in rows, a stick fence
-function vegPatch(x0, y0, w, h) {
-  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) put(x, y, (y - y0) % 3 === 2 ? 0.16 : dirtV(x, y, 0.22), M_UMBER, 0);
-  for (let y = y0; y < y0 + h; y += 3) for (let x = x0 + 1; x < x0 + w - 1; x += 2) if (hash(x, y, 541) > 0.3) put(x, y, 0.32 + 0.14 * hash(x, y, 542), M_MOSS, 0);
-  for (let x = x0 - 1; x <= x0 + w; x += 2) { put(x, y0 + h, 0.4, M_UMBER, 0); put(x, y0 + h - 1, 0.5, M_UMBER, 0); }
-}
-// scrap and junk piled against a wall
-function junk(cx, by, rx) {
-  for (let y = by - 4; y <= by; y++) for (let x = cx - rx; x <= cx + rx; x++) { const e = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - by) / 4.5); if (e < 1) put(x, y, 0.16 + 0.28 * hash(x >> 1, y, 543) - 0.06 * (x - cx) / rx, hash(x, y >> 1, 544) > 0.7 ? M_UMBER : M_STONE, 0); }
-}
 function aojHomes() {
-  shack(8, 92, 30, 15, 551, { lit: true, curtain: true });
-  laundry(42, 60, 108); vegPatch(42, 116, 20, 9);
-  shack(290, 94, 28, 14, 552, { thatch: true, lit: true });
-  junk(325, 122, 6); cart(278, 116);
-  shack(14, 156, 30, 15, 553, { lit: false });
-  vegPatch(48, 168, 14, 10); junk(8, 186, 5);
-  for (const [x, sd, o] of [[4, 554, { thatch: true }], [96, 555, { lit: true }], [196, 556, { curtain: true, lit: true }], [300, 557, { thatch: true }]]) shack(x, 202, 26, 13, sd, o);
-  // a wayside shrine where the chapel stood: an iron saint in a niche of plates, candles; a few graves, a dead tree
+  // the blocks between the streets, crammed; the services keep the streets round them as their breathing room
+  warren(0, 79, 66, 130, 601, { rows: [92, 104, 117, 130], over: 4 });
+  warren(78, 79, 115, 130, 602, { rows: [92, 104, 117, 130], over: 4, skip: [[100, 115]] });
+  warren(275, 79, 333, 130, 603, { rows: [92, 104, 117, 130], over: 4 });
+  warren(0, 143, 66, 190, 604, { rows: [155, 167, 179, 190], over: 4 });
+  for (const [xa, xb, sd] of [[0, 66, 605], [78, 156, 606], [177, 264, 607], [275, 333, 608]]) warren(xa, 200, xb, 232, sd, { rows: [212, 224, 236], over: 1, pipes: 2 });
+  // a wayside shrine where the warren opens onto the plaza: an iron saint in a niche of plates, candles
   DXV = 10;
-  plate([[92, 120], [92, 104], [97, 99], [102, 104], [102, 120]], 0.18, 0.5);
-  for (let y = 105; y <= 116; y++) for (let x = 95; x <= 99; x++) put(x, y, 0.06, M_DUSK, 0);
-  for (let j = 0; j < 7; j++) put(97, 108 + j, 0.62 - j * 0.04, M_STONE, 0); put(96, 110, 0.44, M_STONE, 0); put(98, 110, 0.3, M_STONE, 0);
-  brokenHalo(97.5, 107, 2, 0.9, M_UMBER, 0, { spark: false });
-  DXV = 3; loreCandles(93, 123, 5, 2);
-  for (const [gx, gy, k] of [[84, 84, 1], [104, 86, 0], [86, 126, 0]]) grave(gx, gy, k);
-  DXV = 10;
-  for (let y = 88; y <= 118; y++) put(111, y, 0.3, M_UMBER, 0); line(111, 95, 106, 88, 0.26, M_UMBER, 0); line(111, 100, 115, 93, 0.22, M_UMBER, 0); line(111, 106, 107, 102, 0.24, M_UMBER, 0);
-  loreCrow(106, 87);
+  plate([[102, 129], [102, 112], [107, 107], [112, 112], [112, 129]], 0.2, 0.52);
+  for (let y = 113; y <= 125; y++) for (let x = 105; x <= 109; x++) put(x, y, 0.06, M_DUSK, 0);
+  for (let j = 0; j < 7; j++) put(107, 116 + j, 0.62 - j * 0.04, M_STONE, 0); put(106, 118, 0.44, M_STONE, 0); put(108, 118, 0.3, M_STONE, 0);
+  brokenHalo(107.5, 115, 2, 0.9, M_UMBER, 0, { spark: false });
+  loreCrow(109, 106);
+  DXV = 3; loreCandles(103, 131, 5, 2);
   DXV = 0;
-  tl(97, 118, 16, 0.45, WARMC);
+  tl(107, 127, 16, 0.45, WARMC);
 }
 
 // ---------------------------------------------------------------- the plaza's saint (it replaced the fountain)
@@ -514,5 +600,5 @@ function aojLife(F, t, lights) {
   const { x: cx, y: by } = SAINT;
   loreFlicker([...loreFlames(cx - 15, by - 3, 6), ...loreFlames(cx + 4, by - 3, 6), ...loreFlames(cx - 10, by - 6, 3), ...loreFlames(cx + 5, by - 6, 3)].filter((_, k) => k % 2 === 0), t, lights, 8, 0.2);
   folk(cx - 22, by + 1, 'cleric', t, 0, 1); folk(cx + 21, by + 2, 'folkB', t, 0, -1); folk(cx - 9, by + 4, 'folkA', t, 0, 1); folk(cx + 8, by + 4, 'folkC', t, 0, -1);
-  loreFlicker(loreFlames(93, 123, 5), t, lights, 7, 0.2);   // the wayside shrine
+  loreFlicker(loreFlames(103, 131, 5), t, lights, 7, 0.2);   // the wayside shrine
 }

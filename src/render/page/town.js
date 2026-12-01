@@ -375,11 +375,11 @@ function bInn0() {
   cart(a + 25, b + 6); for (let i = 0; i < 9; i++) { const h = 2 + Math.round(1.5 * Math.sin((i + 0.5) / 9 * Math.PI)); for (let j = 0; j < h; j++) put(a + 26 + i, b + 5 - j, 0.5 + 0.1 * (h - j) / h + (hash(i, j, 6) > 0.75 ? 0.1 : 0), M_LOOT, 0); }
   DXV = 0;
 }
-// the homes and the trees (#224: fewer homes, more room between the buildings)
+// the homes and two trees (#224: the warrens)
 function bScenery() {
-  aojHomes();   // the homes (#224): shacks for people who scrape by, a wayside shrine where the chapel stood (townlore.js)
+  aojHomes();   // the homes (#224): warrens, homes built on homes in every block the services leave, a wayside shrine (townlore.js)
   DXV = 8;
-  tree(63, 40, 5, 38); cypress(3, 34, 13, 3, 39); cypress(331, 128, 12, 3, 36); cypress(117, 128, 11, 3, 37); tree(68, 186, 4, 35);
+  tree(63, 40, 5, 38); cypress(3, 34, 13, 3, 39);
   DXV = 0;
 }
 // lantern posts at the street corners (flames animated)

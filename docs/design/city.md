@@ -9,8 +9,8 @@ canvas town (`src/ui/townMap.ts`) was removed in 0.62.3. The map follows the bui
 site, a built one its building, and the static layer is rebuilt when a level changes. Lv 2 and 3 show the Lv 1
 building for now (#81). A grid of cobbled streets that meet at right angles (three east to west, two north to
 south, an avenue south from the plaza), with room between the buildings: **the town is built from the fallen angel**
-(#224, [aoj-world.md](aoj-world.md) §5): its services and plots are made of the wreck, and the people live in a few
-shacks between them. In the middle a square plaza of pale flagstones with **an iron angel saint** on a stepped plinth
+(#224, [aoj-world.md](aoj-world.md) §5): its services and plots are made of the wreck, and the people live crammed into
+warrens in every block between them. In the middle a square plaza of pale flagstones with **an iron angel saint** on a stepped plinth
 (it replaced the fountain); above it
 the court in front of **the Defiled Cathedral** at the top centre (#210; it replaced the Dungeon Portal; its name
 #215: something woke under it, and Ravenhold needs it purged; its sign's line "Purge what woke below"), the way down: the
@@ -44,12 +44,17 @@ four fire bowls on the plaza, the saint's candles, torches and a glowing rune ri
 the streets (some with lanterns), and each building has its own: bidders and an auctioneer, a guard at the Treasury,
 the smith at his anvil, drinkers on the Inn's bench.
 
-**The homes are flavour, and poor** (#224): Ravenhold spends what it has on the Church and the trades, and its people
-scrape by. Seven shacks fill the space between the buildings (`shack` in `render/page/townlore.js`): patched planks
-with scrap plates nailed over the holes, sagging shingle or thatch roofs patched with a plate or a feather, a leaning
-stovepipe, one small window (lit or dark), a board door or a curtain, a rain barrel. Laundry on a line, a vegetable
-patch, junk heaps, a cart. Where the chapel stood, a wayside shrine: a small iron saint in a niche of plates with
-candles, a few graves, a dead tree with a crow.
+**The homes are flavour: warrens, homes built on homes** (#224): Ravenhold spends what it has on the Church and the
+trades, and its people scrape by, crammed into every block the services leave (the walled-city kind of slum). The
+services keep only the streets round them as breathing room. A warren (`warren` in `render/page/townlore.js`) fills a
+block in rows from its back to its front, each row a run of stacks of mismatched rooms (planks, plaster, scrap plates,
+brick), 1 to 6 storeys, upper rooms jutting past lower ones on struts or set back, their feet not in line; narrow dark
+alleys with plank bridges over them; roofs of plate, shingle, thatch or tarp under barrels, crates, coops, rooftop huts
+and stovepipes; small windows, a few lit, some boarded; balconies with laundry, ladders, outside stairs, drain pipes,
+lanterns; ropes of laundry strung over the roofs from row to row. Every choice hashes off the block's seed, so the
+warrens never change. Six blocks: the west and east middle blocks, the one between the Library's street and the plaza
+(open at its front onto the plaza for a wayside shrine: a small iron saint in a niche of plates, candles, a crow),
+the south-west block and the strip along the bottom edge.
 
 **Light.** A moonlit night: a dark blue veil over everything with holes cut for each light. Candlelit windows,
 lantern posts at the street corners, the forge's hearth, the portal. Fires and lanterns flicker; chimneys smoke,
@@ -145,6 +150,13 @@ buildings a night and a 7-night campaign does not finish it (all three levels co
 results screen counts your bag too: "Sell and salvage your bag in the city: it pays for the Inn."
 
 ## Decisions
+
+- **The homes are warrens, the services' breathing room is their streets** (0.147.1, #224; Paweł on 0.147.0's seven
+  shacks in open grass: "the space around all buildings empty"; "the flavor buildings can, and need to be stacked, it's
+  a dreadful world ... cramped (like that Hong Kong building/town) ... it has to look organic, not like some Age of
+  Empires map"). Rejected: separate shacks of one design in a row (read as a strategy game's map). My calls, for
+  review: how dense (every block between the streets, nothing left open but the plaza, the court and the Training
+  Grounds); about one window in five lit; the shrine set into the warren facing the plaza.
 
 - **The town is built from the angel; the homes are shacks; a saint for the fountain** (0.147.0, #224; Paweł picked B
   of three mockups and asked for poorer homes, fewer of them, more room between the buildings and a religious statue
