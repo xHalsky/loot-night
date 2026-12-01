@@ -161,7 +161,7 @@ function cbTraining(lot) {   // a sand yard behind a fence of the angel's iron f
   // the ring: four posts, rope, two sparring on the sand
   for (const [u, d] of [[4, 6], [11, 6], [11, 13], [4, 13]]) { const [x, y] = F.P(u, d, 0); rect(x, y - 6, 1, 6, 0.5, M_UMBER, 0); }
   for (const [[ua, da], [ub, db]] of [[[4, 6], [11, 6]], [[11, 6], [11, 13]], [[11, 13], [4, 13]], [[4, 13], [4, 6]]]) for (const z of [3, 5]) lin(F, ua, da, z, ub, db, z, 0.72, M_UMBER);
-  { const [x, y] = F.P(6.5, 9, 0); folk(x, y, 'knight', 1.3, 0, 1); const [x2, y2] = F.P(8.5, 10.5, 0); folk(x2, y2, 'folkB', 1.7, 0, -1); }   // the two sparring: today's townsfolk until the crowd (#230)
+  { const [x, y] = F.P(6.5, 9, 0); npcB(x, y, NPC.trainer, 1.3, 0, 1, {}); const [x2, y2] = F.P(8.5, 10.5, 0); npcB(x2, y2, NPC.folkD, 1.7, 0, -1, {}); }   // the two sparring (the crowd's figures, #231)
   { const [x, y] = F.P(15.5, 12, 0); ellipse(x, y - 8, 3, 3, (xx, yy) => [0.8, 0.5, 0.8, 0.5][Math.min(3, Math.floor(Math.hypot(xx - x, yy - y + 8)))], M_DANGER, 0); rect(x - 2, y - 5, 1, 5, 0.4, M_UMBER, 0); rect(x + 2, y - 5, 1, 5, 0.4, M_UMBER, 0); }
   for (let u = 19; u >= 1; u -= 1) if (u < 7 || u > 13) post(u, 19, 8 + (Math.round(u) % 2), 0.66);   // the front fence, the gate open in its middle
   for (const u of [7, 13]) { const [x, y] = F.P(u, 19, 0); rect(x, y - 13, 2, 13, 0.45, M_STONE, 0); glowR(x, y - 15, 2, 2, 1); tl(x, y - 14, 18, 0.6, FIREC); }

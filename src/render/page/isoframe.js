@@ -39,28 +39,133 @@ function isoLayer(levels) {
 /** The spot's tag in the layer: the order of C_SPOTS from 1 (the cathedral is 9, its whole mass). */
 const isoTag = (id) => C_SPOTS.findIndex((s) => s.id === id) + 1;
 
-// a few of today's walkers (town.js's folk) until the crowd: up and down each row's lane, round the square; sorted by
-// i + j, hidden where the depth map says a building stands nearer
-const ISO_WALK = Array.from({ length: 12 }, (_, k) => ({ k, kind: ['folkA', 'knight', 'folkB', 'mage', 'folkC', 'rogue', 'cleric', 'folkA', 'guard', 'folkB', 'archer', 'folkC'][k], off: hash(k, 1, 230), sp: 0.008 + hash(k, 2, 230) * 0.008 }));
-function isoWalkPos(w, t) {
-  const q = ((w.off + t * w.sp) % 1 + 1) % 1, u = q < 0.5 ? q * 2 : 2 - q * 2;
-  if (w.k < 6) { const along = 32 + u * 72, lane = 35 + (w.k % 3) * 1.6; return [w.k % 2 ? [lane, along] : [along, lane], (w.k % 2 ? 1 : -1) * (q < 0.5 ? 1 : -1), 1]; }
-  const a = q * 6.283 + w.k, r = 12 + (w.k % 4) * 5; return [[69 + Math.cos(a) * r, 69 + Math.sin(a * 0.9) * r * 0.9], Math.cos(a) > 0 ? -1 : 1, 1];
+// ---- the crowd (#231; docs/design/town-crowd.md, direction B), placed from the town's own data (isotown.js:
+// isoWalkable, ISO_STREETS, ISO_PLACES): townsfolk by density on the walkable ground, walking the streets or standing
+// at the doors and the square; players running the streets (3x the pace, a hop now and then), waiting at the gate,
+// dancing in the square, one walking up into the great door every 7 s. People are drawn after the rain, sorted by
+// i + j, hidden where the depth map says something nearer stands, then the actor pass; then the UI.
+const CROWD_PX = 120;   // walkable ground (px) a townsperson (the spec's start)
+// a route along a polyline of the street graph: [i, j] at fraction q (an open one goes out and back)
+function isoRoute(pts) {
+  const closed = pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1], seg = [];
+  let L = 0; for (let k = 0; k < pts.length - 1; k++) { const d = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); seg.push(d); L += d; }
+  return { pts, seg, L, closed };
 }
-const ISO_IDLE = [[33, 26, 'guard'], [26, 33, 'guard'], [62, 30, 'smith'], [64, 76, 'bard'], [62, 74, 'folkA'], [31, 61, 'folkC']];
-function isoPeople(F, t, lights, L) {
-  const people = [];
-  for (const w of ISO_WALK) { const [[i, j], f] = isoWalkPos(w, t); people.push({ i, j, f, walk: 1 + w.k * 0.3, kind: w.kind }); }
-  for (const [i, j, kind] of ISO_IDLE) people.push({ i, j, f: i > j ? -1 : 1, walk: 0, kind });
-  people.sort((a, b) => a.i + a.j - (b.i + b.j));
-  for (const pe of people) {
-    const [x0, y0] = isoP(pe.i, pe.j, 0), x = Math.round(x0), y = Math.round(y0), d = pe.i + pe.j;
-    if (x < 2 || y < 10 || x >= W - 4 || y >= H) continue;
-    const save = []; for (let yy = y - 12; yy <= y + 1; yy++) for (let xx = x - 3; xx <= x + 4; xx++) { if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const k = yy * W + xx; save.push([k, F.V[k], F.M[k], F.E[k], F.T[k], F.G[k]]); }
-    mulEllipse(x + 0.5, y + 0.6, 2.5, 1, 0.55);
-    TAG = 40; folk(x, y, pe.kind, t, pe.walk, pe.f, { lights }); TAG = 0;
-    for (const [k, v, m, e, tg, g] of save) if (L.DEP[k] > d + 2) { F.V[k] = v; F.M[k] = m; F.E[k] = e; F.T[k] = tg; F.G[k] = g; }
+function routeAt(R, q) {
+  q = ((q % 1) + 1) % 1; let u = q, back = false;
+  if (!R.closed) { back = q >= 0.5; u = back ? 2 - q * 2 : q * 2; }
+  let d = u * R.L;
+  for (let k = 0; k < R.seg.length; k++) {
+    if (d <= R.seg[k] || k === R.seg.length - 1) { const f = Math.min(1, d / R.seg[k]), a = R.pts[k], b = R.pts[k + 1], i = a[0] + (b[0] - a[0]) * f, j = a[1] + (b[1] - a[1]) * f, dx = (b[0] - a[0]) - (b[1] - a[1]); return [i, j, (back ? -1 : 1) * (dx >= 0 ? 1 : -1)]; }
+    d -= R.seg[k];
   }
+  return [R.pts[0][0], R.pts[0][1], 1];
+}
+let CROWD_CAST = null;
+/** The crowd's cast, from the town's data: how many townsfolk the walkable ground holds, who walks which street. */
+function crowdCast() {
+  if (CROWD_CAST) return CROWD_CAST;
+  let area = 0;
+  for (let y = 0; y < GS_H; y++) for (let x = 0; x < BA_W; x++) { const [i, j] = isoInv(x + 0.5, y + 0.5); if (isoWalkable(i, j)) area++; }
+  const routes = ISO_STREETS.map(isoRoute), PXU = 1.79;   // px along a street per world unit
+  const idle = [...ISO_PLACES.guards.map(([i, j]) => [i, j, 'guard']), [...ISO_PLACES.doors.forge, 'smith'], [...ISO_PLACES.square[0], 'bard'],
+    ...Object.entries(ISO_PLACES.doors).filter(([id]) => id !== 'forge').map(([, [i, j]], k) => [i + (k % 2 ? 0.5 : -0.5), j + (k % 2 ? -1.5 : 1.5), ['folkB', 'folkC', 'folkA', 'folkD', 'priest', 'folkA', 'folkB'][k]]),
+    ...ISO_PLACES.square.slice(1).map(([i, j], k) => [i + 2, j - 2, ['folkA', 'kid', 'folkC', 'folkD'][k]])].filter(([i, j]) => isoWalkable(i, j));
+  const n = Math.max(0, Math.round(area / CROWD_PX) - idle.length), kinds = ['folkA', 'folkB', 'folkC', 'folkD', 'folkA', 'folkB', 'priest', 'folkC', 'kid', 'folkD'];
+  const walkers = Array.from({ length: n }, (_, k) => {
+    const r = k % routes.length, R = routes[r], lane = (Math.floor(k / routes.length) % 3 - 1) * 1.4;   // side by side on a street
+    return { k, kind: kinds[k % kinds.length], R, lane, off: hash(k, 1, 231), sp: (2 + 1.5 * hash(k, 2, 231)) / (R.L * PXU * (R.closed ? 1 : 2)), lantern: k % 6 === 2, crate: k % 9 === 4 };
+  });
+  const RUN = [0, 1, 5, 4, 6, 9, 11];   // the players run the lanes, round the square's edge and the saint, across it
+  const runners = PLAYERS.filter((p) => p.gate == null && !p.dance).map((p, k) => { const R = routes[RUN[k % RUN.length]]; return { p, R, off: hash(k, 3, 231), sp: (6.5 + 2 * hash(k, 4, 231)) / (R.L * PXU * (R.closed ? 1 : 2)), k }; });
+  CROWD_CAST = { area, walkers, idle, runners };
+  return CROWD_CAST;
+}
+// the chat (§2): one bubble at most, a random player (never the same twice in a row), a random line (none again until
+// the list is used up), 2.2 s + 0.08 s a character (2.6 to 4.4), then 1.2 to 3.4 s of nothing; on real time
+const CHAT = { cur: null, next: 1.5, last: null, used: new Set(), log: [] };   // log: the last lines said (the tests read it)
+function chatPick(t, heads, taken) {
+  if (CHAT.cur && t >= CHAT.cur.e) { CHAT.cur = null; CHAT.next = t + 1.2 + Math.random() * 2.2; }
+  if (CHAT.cur || t < CHAT.next) return;
+  if (CHAT.used.size >= MMO_LINES.length) CHAT.used.clear();
+  const free = MMO_LINES.filter((l) => !CHAT.used.has(l)), line = free[Math.floor(Math.random() * free.length)];
+  const dur = Math.max(2.6, Math.min(4.4, 2.2 + 0.08 * line.length));
+  // who can say it: a player on screen, his body showing, not on the portal steps, not the last to speak, with room
+  // for the bubble clear of the signs, the plaque, the hovered building and the tooltip
+  const can = heads.filter((h) => h.vis && !h.steps && h.until >= dur && h.p !== CHAT.last && !taken.some((q) => overlap(bubbleRect(h.x, h.y - 6, line, h.p), q)));
+  if (!can.length) return;   // nobody can now: try again next frame
+  const h = can[Math.floor(Math.random() * can.length)];
+  CHAT.used.add(line);
+  CHAT.cur = { p: h.p, line, s: t, e: t + dur }; CHAT.last = h.p;
+  CHAT.log.push(CHAT.cur); if (CHAT.log.length > 200) CHAT.log.shift();
+}
+const overlap = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+/** Everyone on the map at time t, sorted by i + j (nearest last): townsfolk walking and standing, the players. */
+function crowdPeople(t) {
+  const C = crowdCast(), people = [];
+  for (const w of C.walkers) {
+    let [i, j, f] = routeAt(w.R, w.off + t * w.sp);
+    const a = w.R.pts[0], b = w.R.pts[1], di = a[0] === b[0] ? w.lane : 0, dj = a[1] === b[1] ? w.lane : 0;   // side by side on a straight street
+    if (isoWalkable(i + di, j + dj)) { i += di; j += dj; }
+    people.push({ i, j, f, walk: 1 + w.k * 0.3, K: NPC[w.kind], o: { lantern: w.lantern, crate: w.crate } });
+  }
+  for (const [i, j, kind] of C.idle) people.push({ i, j, f: i > j ? -1 : 1, walk: 0, K: NPC[kind], o: {} });
+  for (const r of C.runners) {
+    const [i, j, f] = routeAt(r.R, r.off + t * r.sp), hq = (t * 0.27 + r.k * 0.37) % 1;
+    people.push({ i, j, f, walk: 1 + r.k, dy: hq < 0.07 ? -Math.round(Math.sin(hq / 0.07 * Math.PI) * 4) : 0, player: r.p });
+  }
+  for (const p of PLAYERS) {
+    if (p.gate != null) { const [i, j] = ISO_PLACES.gate[p.gate]; let dy = 0; if (p.hop) { const hq = (t * p.hop + p.gate * 0.13) % 1; if (hq < 0.16) dy = -Math.round(Math.sin(hq / 0.16 * Math.PI) * 3); } people.push({ i, j, f: i > j ? -1 : 1, walk: 0, dy, player: p }); }
+    if (p.dance) { const [i, j] = ISO_PLACES.square[0]; people.push({ i: i + 1.5, j: j - 1.5, f: Math.floor(t * 2.5) % 2 ? 1 : -1, walk: 0, dy: Math.floor(t * 5) % 2 ? -1 : 0, player: p }); }
+  }
+  // the portal runner, every 7 s: up the forecourt (0 to 0.6), up the steps (to 0.8), gone into the door (to 0.92)
+  { const q = (t % 7) / 7, [A, B, D] = ISO_PLACES.run;
+    if (q < 0.92) {
+      const up = q >= 0.6, u = up ? Math.min(1, (q - 0.6) / 0.2) : q / 0.6, P0 = up ? B : A, P1 = up ? D : B;
+      people.push({ i: P0[0] + (P1[0] - P0[0]) * u, j: P0[1] + (P1[1] - P0[1]) * u, f: P1[0] - P0[0] - (P1[1] - P0[1]) >= 0 ? 1 : -1, walk: q < 0.8 ? 1 : 0, player: PORTAL_RUNNER, z: up ? u * ISO_PLACES.stepsZ : 0, steps: up, fade: q < 0.8 ? 1 : 1 - (q - 0.8) / 0.12, until: Math.max(0, 0.6 * 7 - (t % 7)) });   // until: how long before he is on the steps (he may not start a line he cannot finish)
+    } }
+  return people.sort((a, b) => a.i + a.j - (b.i + b.j));
+}
+/** The people, after the rain and before the actor pass: returns the players' heads for the names and the bubble. */
+function townCrowd(F, t, lights, L) {
+  const heads = [];
+  for (const pe of crowdPeople(t)) {
+    const [x0, y0] = isoP(pe.i, pe.j, pe.z || 0), x = Math.round(x0), y = Math.round(y0), d = pe.i + pe.j;
+    if (x < 2 || y < 14 || x >= W - 4 || y >= H) continue;
+    const vis = !(L.DEP[(y - 6) * W + x] > d + 2);   // the body's middle shows (a lantern hidden behind a house lights nothing)
+    PUT_DEP = L.DEP; PUT_D = d + 2; PUT_FADE = pe.fade ?? 1;   // hidden where something nearer stands; the runner dissolving into the door
+    if (!pe.steps) mulEllipse(x + 0.5, y + 0.8, pe.player ? 4 : 3, 1.3, pe.player ? 0.7 : 0.55);
+    TAG = pe.player ? 50 : 40;
+    if (pe.player) playerFig(x, y + (pe.dy || 0), pe.player, t, pe.walk, pe.f, 'big'); else npcB(x, y, pe.K, t, pe.walk, pe.f, vis ? { ...pe.o, lights } : pe.o);
+    TAG = 0; PUT_DEP = null; PUT_FADE = 1;
+    if (pe.player && (pe.fade ?? 1) > 0.5) {
+      heads.push({ p: pe.player, x: x + 1, y: y - 11 + (pe.dy || 0), foot: y, vis, steps: !!pe.steps, until: pe.until ?? 1e9 });
+      if (vis) lights.push(playerLight(x, y, pe.player, true, 0.5));
+    }
+  }
+  return heads;
+}
+/** The names (nearest the viewer first; one that would overlap a name, a sign, the hovered building or the tooltip
+ *  waits) and the bubble (never over a sign or the tooltip). */
+function crowdUI(t, heads0, taken, ui) {
+  const under = (h) => ui.some((q) => h.x >= q[0] && h.x < q[0] + q[2] && h.y + 6 >= q[1] && h.y + 6 < q[1] + q[3]);   // a body under a sign, the plaque or the tooltip
+  const heads = heads0.map((h) => (h.vis && under(h) ? { ...h, vis: false } : h));
+  chatPick(t, heads, taken);
+  // the bubble stays with its speaker while he is on screen (over a house he walks behind, as in the game it mocks);
+  // it only hides while it would cover a sign, the plaque, the hovered building or the tooltip
+  const c = CHAT.cur, spk = c ? heads.find((h) => h.p === c.p) : null;
+  if (c && !spk) { c.e = Math.min(c.e, t); c.cut = true; }   // he left the screen (the portal runner, into the door)
+  let bub = null;
+  if (spk) { const r = bubbleRect(spk.x, spk.y - 6, c.line, spk.p); if (!taken.some((q) => overlap(r, q))) bub = r; }
+  const used = taken.slice(); if (bub) used.push(bub);
+  // the names: nearest the viewer first; one that would overlap a name, a sign, the hovered building, the tooltip or
+  // the bubble waits; none for a hidden body or for the one speaking
+  heads.filter((h) => h.vis && !(spk && h === spk)).sort((a, b) => b.foot - a.foot).forEach((h) => {
+    const w = (h.p.tagW ??= measure(h.p.name, 'tiny') + 2), r = [h.x - w / 2, h.y - 7, w, 8];
+    if (used.some((q) => overlap(r, q))) return;
+    used.push(r); nameTag(h.x, h.y, h.p);
+  });
+  if (bub) chatBubble(spk.x, spk.y - 6, c.line, 'B', spk.p, t - c.s);
 }
 
 // the tooltip's lines: the game's own words (#222), as the 0.150 town gave them (town.js SPOTS and BUILD)
@@ -96,11 +201,12 @@ function isoFrame(F, t, lights, L, o) {
   for (const [sx, sy] of C_SPARK) for (let k = 0; k < 7; k++) { const q = (t * 0.7 + k / 7) % 1, x = sx + Math.round(Math.sin(k * 3 + t * 4) * 2 + q * 4), y = sy - Math.round(q * 20); put(x, y, 1 - q * 0.4, M_LOOT, 1); }
   const gate = o.live?.gate;
   if (gate != null) isoDoors(Math.min(1, gate / 0.95) ** 0.8, t, lights);
+  let heads = [];
   if (!o.noLife) {
     rainFx(F, t, 140, (x, y) => { const [i, j] = isoInv(x, y); return cZone(i, j) >= 1 && cZone(i, j) <= 3; });
-    isoPeople(F, t, lights, L);
+    heads = townCrowd(F, t, lights, L);   // the people after the rain (#231)
   }
-  outline(F);
+  outline(F);   // the actor pass: the people's outline, rim and lift
   if (o.noUI) return;
   // the hovered building: its halo, its name over its sign; every building's sign; the cathedral's plaque
   const hot = o.hover ?? null, hk = hot ? isoTag(hot) : 0;
@@ -121,6 +227,13 @@ function isoFrame(F, t, lights, L, o) {
   }
   text('Ravenhold', 4, 3, 'tiny', P.u6, { shadow: P.void });
   const hs = C_SPOTS[hk - 1];
+  let tip = null;
+  if (hs && !o.noTip) {
+    const st0 = o.live || {}, ln = isoTipLines(hs.id, st0), tw0 = Math.max(measure(hs.name.toUpperCase(), 'silkb', 1), ...ln.map(([l]) => measure(l, 'tiny'))) + 14, th0 = 16 + ln.length * 7;
+    tip = [!!hs.lot && hs.lot[0] !== 8 ? W - tw0 - 4 : 4, H - th0 - 4, tw0, th0];
+  }
+  // the crowd's names and its one bubble: never over a sign, the cathedral's plaque, the hovered building or the tooltip
+  if (!o.noLife) { const ui = [...ISO_SIGNS.map((q) => q.slice(1)), ...(tip ? [tip] : [])]; crowdUI(t, heads, [...ui, ...(hk && L.box[hk] ? [[L.box[hk][0], L.box[hk][1], L.box[hk][2] - L.box[hk][0] + 1, L.box[hk][3] - L.box[hk][1] + 1]] : [])], ui); }
   if (hs && !o.noTip) {
     // docked in the bottom corner on its side (the left row and the cathedral left, the right row right): never by
     // the building or the pointer, over the night outside the town (Paweł, 2026-12-01)

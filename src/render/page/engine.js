@@ -95,6 +95,9 @@ const BAYER8 = new Float32Array(64);
 let B = null, BW = W, BH = H;
 let MAT = 0, EMI = 0, TAG = 0, DXV = 0;
 let OX = 0, OY = 0;   // a translation for whole drawings: the town lays its buildings out by moving their art (#224)
+// a depth gate (#231): while set, nothing is drawn where the map says something nearer than PUT_D stands, nor (PUT_FADE
+// under 1) on the ordered dither's pixels above PUT_FADE: a figure dissolving
+let PUT_DEP = null, PUT_D = 0, PUT_FADE = 1;
 function mkBuf(w, h, frame) {
   const n = w * h;
   const b = { w, h, V: new Float32Array(n), M: new Uint8Array(n), E: new Uint8Array(n), T: new Uint8Array(n), A: new Uint8Array(n), DX: new Int16Array(n) };
@@ -129,7 +132,8 @@ const mixMat = (x, y, a, b, f) => (f > BAYER8[((y & 7) << 3) | (x & 7)] ? b : a)
 // ---------- primitives (into bound buffer) ----------
 function put(x, y, v, mat = MAT, emi = EMI) {
   x = (x | 0) + OX; y = (y | 0) + OY; if (x < 0 || y < 0 || x >= BW || y >= BH) return;
-  const i = y * BW + x; B.V[i] = v; B.M[i] = mat; B.E[i] = emi; B.T[i] = TAG; B.A[i] = 1; B.DX[i] = DXV;
+  const i = y * BW + x;
+  if (PUT_DEP !== null && (PUT_DEP[i] > PUT_D || (PUT_FADE < 1 && PUT_FADE <= BAYER8[((y & 7) << 3) | (x & 7)]))) return; B.V[i] = v; B.M[i] = mat; B.E[i] = emi; B.T[i] = TAG; B.A[i] = 1; B.DX[i] = DXV;
 }
 function rect(x, y, w, h, v, mat = MAT, emi = EMI) {
   const x0 = Math.max(0, Math.floor(x)), x1 = Math.min(BW, Math.floor(x + w)), y0 = Math.max(0, Math.floor(y)), y1 = Math.min(BH, Math.floor(y + h));
@@ -160,7 +164,7 @@ function mulEllipse(cx, cy, rx, ry, f) {
   for (let j = Math.floor(cy - ry); j <= Math.ceil(cy + ry); j++) for (let i = Math.floor(cx - rx); i <= Math.ceil(cx + rx); i++) {
     if (i < 0 || j < 0 || i >= BW || j >= BH) continue;
     const dx = (i + 0.5 - cx) / rx, dy = (j + 0.5 - cy) / ry, d = dx * dx + dy * dy;
-    if (d <= 1) B.V[j * BW + i] *= lerp(f, 1, d * d);
+    if (d <= 1 && !(PUT_DEP !== null && PUT_DEP[j * BW + i] > PUT_D)) B.V[j * BW + i] *= lerp(f, 1, d * d);
   }
 }
 const grad = (x0, y0, x1, y1, v0, v1) => { const dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy || 1; return (x, y) => lerp(v0, v1, clamp(((x - x0) * dx + (y - y0) * dy) / L)); };
@@ -285,14 +289,21 @@ function compose(F, img, lights, ambient, tintK = 0.4, vig = 0) {
     if (l.beam) { l.dx = l.x1 - l.x; l.dy = l.y1 - l.y; l.len2 = l.dx * l.dx + l.dy * l.dy; }
   }
   const aS = ambient[0] * 0.3 + ambient[1] * 0.55 + ambient[2] * 0.15;
-  const RL = []; let nl2 = 0;
+  // the round lights are summed a row at a time over their own spans (#231: a crowd's dozen player lights cost what
+  // their pixels cost, not a test per light at every pixel of the row); the beams stay per pixel
+  const RL = [], ROW = new Float32Array(W * 3); let nl2 = 0, ra = W, rb = -1;
   for (let y = 0; y < H; y++) {
-  // cull lights to the ones that can reach this row
-  nl2 = 0;
+  nl2 = 0; if (rb >= ra) ROW.fill(0, ra * 3, rb * 3 + 3); ra = W; rb = -1;
   for (let k = 0; k < nl; k++) {
     const l = lights[k];
-    if (l.beam) { if (y + 0.5 >= Math.min(l.y, l.y1) - l.w && y + 0.5 <= Math.max(l.y, l.y1) + l.w) RL[nl2++] = l; }
-    else if (Math.abs(y + 0.5 - l.y) * l.sy < l.r) RL[nl2++] = l;
+    if (l.beam) { if (y + 0.5 >= Math.min(l.y, l.y1) - l.w && y + 0.5 <= Math.max(l.y, l.y1) + l.w) RL[nl2++] = l; continue; }
+    const dy = (y + 0.5 - l.y) * l.sy; if (Math.abs(dy) >= l.r) continue;
+    const dy2 = dy * dy, xa = Math.max(0, Math.ceil(l.x - l.r - 0.5)), xb = Math.min(W - 1, Math.floor(l.x + l.r - 0.5)), n = l.n;
+    if (xa < ra) ra = xa; if (xb > rb) rb = xb;
+    for (let x = xa; x <= xb; x++) {
+      const dx = x + 0.5 - l.x, d2 = dx * dx + dy2;
+      if (d2 < l.r2) { let f = 1 - Math.sqrt(d2) / l.r; f = f * f * l.i; const k3 = x * 3; ROW[k3] += n[0] * f; ROW[k3 + 1] += n[1] * f; ROW[k3 + 2] += n[2] * f; }
+    }
   }
   for (let x = 0; x < W; x++) {
     const i = y * W + x, o = i * 4;
@@ -302,18 +313,12 @@ function compose(F, img, lights, ambient, tintK = 0.4, vig = 0) {
     if (!F.E[i]) {
       let Lr = ambient[0], Lg = ambient[1], Lb = ambient[2];
       if (F.LM) { const k3 = i * 3; Lr += F.LM[k3]; Lg += F.LM[k3 + 1]; Lb += F.LM[k3 + 2]; }
-      for (let k = 0; k < nl2; k++) {
-        const l = RL[k];
-        if (l.beam) {
-          const px = x + 0.5 - l.x, py = y + 0.5 - l.y, u = (px * l.dx + py * l.dy) / l.len2;
-          if (u < 0 || u > 1) continue;
-          const qx = px - u * l.dx, qy = py - u * l.dy, w = l.w * (0.55 + 0.45 * u), d = Math.sqrt(qx * qx + qy * qy);
-          if (d < w) { let f = 1 - d / w; f = f * Math.sqrt(f) * l.i; Lr += l.n[0] * f; Lg += l.n[1] * f; Lb += l.n[2] * f; air += f * l.air; }
-          continue;
-        }
-        const dx = x + 0.5 - l.x; if (dx > l.r || dx < -l.r) continue;
-        const dy = (y + 0.5 - l.y) * l.sy, d2 = dx * dx + dy * dy;
-        if (d2 < l.r2) { let f = 1 - Math.sqrt(d2) / l.r; f = f * f * l.i; Lr += l.n[0] * f; Lg += l.n[1] * f; Lb += l.n[2] * f; }
+      if (x >= ra && x <= rb) { const k3 = x * 3; Lr += ROW[k3]; Lg += ROW[k3 + 1]; Lb += ROW[k3 + 2]; }
+      for (let k = 0; k < nl2; k++) {   // the beams over this row
+        const l = RL[k], px = x + 0.5 - l.x, py = y + 0.5 - l.y, u = (px * l.dx + py * l.dy) / l.len2;
+        if (u < 0 || u > 1) continue;
+        const qx = px - u * l.dx, qy = py - u * l.dy, w = l.w * (0.55 + 0.45 * u), d = Math.sqrt(qx * qx + qy * qy);
+        if (d < w) { let f = 1 - d / w; f = f * Math.sqrt(f) * l.i; Lr += l.n[0] * f; Lg += l.n[1] * f; Lb += l.n[2] * f; air += f * l.air; }
       }
       if (F.T[i]) { Lr += ACTOR.fill[0]; Lg += ACTOR.fill[1]; Lb += ACTOR.fill[2]; }
       let Ls = Lr * 0.3 + Lg * 0.55 + Lb * 0.15;

@@ -1340,6 +1340,9 @@ function drawTips() {
 (window as unknown as Record<string, unknown>).__lnLayers = presentLayers;
 (window as unknown as Record<string, unknown>).__lnTitleFs = () => (PK.ready() ? PK.titleFs() : null);
 (window as unknown as Record<string, unknown>).__lnTown = (id: string) => (PK.ready() ? PK.townPoint(id) : null);   // a point on a building's own pixels (#230)
+(window as unknown as Record<string, unknown>).__lnCrowd = (t?: number) => (PK.ready() ? PK.crowdInfo(t) : null);   // the crowd and its chat (#231)
+(window as unknown as Record<string, unknown>).__lnTownMaps = (x: number, y: number, w: number, h: number) => (PK.ready() ? PK.townMaps(x, y, w, h) : null);   // the town's tag and depth maps (#231)
+(window as unknown as Record<string, unknown>).__lnBenchTown = (n: number) => (PK.ready() ? PK.benchTown(n) : null);   // the town's frame cost (#231)
 (window as unknown as Record<string, unknown>).__lnPresent = present;   // for the tests: its cost (#229)   // for the tests (#229): where each visible canvas went, grid px
 (window as unknown as Record<string, unknown>).__lnScale = () => ({ ...presentScale(), ms: presentMs(), fits: fits.n, mqFits: fits.mq, frameFits: fits.frame, frameXY: (x: number, y: number) => frameXY({ clientX: x, clientY: y }), backing: () => (document.getElementById('pixels') as HTMLCanvasElement).toDataURL() });
 (window as unknown as Record<string, unknown>).__lnShakeDx = shakeDx;   // for the tests: the shake's hops (#114)

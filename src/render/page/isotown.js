@@ -236,6 +236,43 @@ function cHome(h) {
 }
 
 // ---------------------------------------------------------------- the eight buildings, each on its 20 x 20 lot
+// ---- where people go (#231; town-iso.md §5): the crowd reads these and carries no positions of its own
+/** Walkable ground: the square (round the saint's plinth and the fire bowls), the forecourt at the great door, the
+ *  lane in front of each row (i or j 33 to 40, clear of the props). Never lots, props, homes or the cut. */
+function isoWalkable(i, j) {
+  for (const [a, b] of [[43, 43], [95, 43], [43, 95], [95, 95]]) if (Math.abs(i - a) < 2 && Math.abs(j - b) < 2) return false;   // the fire bowls
+  if (i >= 40 && i < 98 && j >= 40 && j < 98) return i < 88 && j < 88 && Math.hypot(i - 69, j - 69) > 10;   // the square, not the saint's plinth, nor so near the front rim's homes that their roofs cut a figure off at the knees
+  if (i >= 28 && i < 40 && j >= 28 && j < 40) return i + j > 71.5 || (i + j > 64 && Math.abs(i - j) > 10);   // the forecourt, below the steps (the steps are the gate's: isoOnSteps)
+  if (i >= 33 && i < 40 && j >= 33 && j < 88) return true;   // the left row's lane (its far end runs behind the front rim's homes)
+  if (j >= 33 && j < 40 && i >= 33 && i < 88) return true;   // the right row's lane
+  return false;
+}
+/** The great door's three steps (the gate's players wait on them, the portal runner climbs them). */
+const isoOnSteps = (i, j) => i >= 28 && j >= 28 && i + j > 64 && i + j <= 71.5 && Math.abs(i - j) <= 10;
+/** The street graph: the lanes' centre lines, the forecourt into the square, a ring round the saint, the square's edge
+ *  and its crossings ([i, j] polylines; a closed one ends where it starts; every walk out and back or round is at least
+ *  120 px, town-crowd.md §3). */
+const ISO_STREETS = [
+  [[36.5, 36], [36.5, 86]], [[36, 36.5], [86, 36.5]],   // the lanes in front of the rows
+  [[39, 35], [48, 44], [48, 86]], [[35, 39], [44, 48], [86, 48]],   // out of the forecourt either side of its fire bowl and down the square
+  Array.from({ length: 17 }, (_, k) => (k === 16 ? [84, 69] : [69 + 15 * Math.cos(k / 16 * 6.2832), 69 + 15 * Math.sin(k / 16 * 6.2832)])),   // round the saint
+  [[46, 46], [85, 46], [85, 85], [46, 85], [46, 46]],   // the square's edge
+  ...[50, 57, 81].flatMap((v) => [[[44, v], [86, v]], [[v, 44], [v, 86]]]),   // across it, clear of the saint's plinth
+  [[44, 64], [55, 64], [57, 57], [64, 55], [74, 55], [81, 57], [83, 64], [86, 64]],   // in, behind the saint and out
+  [[44, 74], [55, 74], [57, 81], [64, 83], [74, 83], [81, 81], [83, 74], [86, 74]],   // in, in front of it and out
+];
+/** Named spots: the gate (the great door; the players wait at the foot of the facade either side of the steps, above
+ *  the cathedral's plaque, which covers the rest of the forecourt), the portal runner's way (up the forecourt, up the
+ *  steps, into the door), the square (round the saint) and each building's door (its lot's edge + 5, in front of its
+ *  middle). */
+const ISO_PLACES = {
+  guards: [[36, 57], [57, 36]],   // on the lanes, either side of the forecourt's mouth (clear of the plaque)
+  door: [34, 34], gate: [[34.7, 30.3], [30.3, 34.7], [36.25, 30], [30, 36.25]],   // at the door's jambs on the top step, one step down outside them (all above the plaque)
+  run: [[47, 43], [37, 33], [34, 34]], stepsZ: 2,   // the last leg climbs the three steps to the door's sill
+  square: [[80, 82], [58, 81], [82, 58], [60, 56], [77, 53]],
+  doors: Object.fromEntries(C_SPOTS.filter((s) => s.lot).map((s) => [s.id, s.lot[0] === 8 ? [s.lot[0] + 25, s.lot[1] + 9] : [s.lot[0] + 9, s.lot[1] + 25]])),
+};
+
 // the saint on the square: an iron angel on a stepped round plinth, wings raised, the gilded broken halo
 function cSaint() {
   const p = isoP(69, 69, 0);

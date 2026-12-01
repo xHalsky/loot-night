@@ -3,6 +3,33 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.154.0 (2026-12-01)
+
+- **Ravenhold's crowd, direction B** (#231; Paweł's pick; the spec `docs/design/town-crowd.md`, the package in
+  `design/crowd/`), placed on the isometric town by `town-iso.md` §5. People are drawn after the rain with contact
+  shadows, sorted by i + j and hidden where the depth map says something nearer stands, through the actor pass:
+  57 townsfolk (one per 120 px² of walkable ground, the spec's start) at 9 px, and 13 Age of Judgment players at
+  11 px in rarity-coloured gear with a light at their feet and decluttered name tags. Seven run the streets at three
+  times the pace and hop now and then, four wait on the cathedral's steps (two hop), one dances by the saint, and one
+  walks up the steps into the great door every 7 s and dissolves in it.
+- **One MMO chat bubble at a time** on a runtime scheduler (real time, `Math.random`): a random player who shows on
+  screen, never the same twice in a row; a random line from 51, none again until the list is used up; 2.6 to 4.4 s,
+  then 1.2 to 3.4 s of nothing. Names and the bubble never cover a trade sign, the cathedral's plaque, the hovered
+  building or the docked card; "free buffs at fountain" became "free buffs at the saint".
+- **The town's data, not the crowd's:** `isoWalkable` (the walkable mask), `isoOnSteps`, `ISO_STREETS` (the street
+  graph the routes are generated from) and `ISO_PLACES` (door, gate, the runner's way, the square, each building's
+  door) in `isotown.js`. The port of `npcB`, `playerFig`, `nameTag`, `chatBubble`, `MMO_LINES`, `RAR` and the cast is
+  `src/render/page/crowd.js`; the frame is the end of `isoframe.js`. The old walkers are gone; the Training Grounds'
+  sparring pair are B's townsfolk.
+- Engine: a depth gate in `put` and `mulEllipse` (`PUT_DEP`, with an ordered-dither fade); the compositor sums round
+  lights a row at a time over their own spans instead of testing every light at every pixel of the row (same picture;
+  it pays for the players' lights).
+- Tests: `python3 test/crowd.py` (two minutes of positions: nobody off the walkable ground or on a building's pixels;
+  a chat log on real time: gaps, durations, no player twice in a row, no line again before the list is used up);
+  `test/towniso.py`, `test/town.py`, `test/entrance.py` pass. Rules, bots and sims unchanged (seeded good night
+  identical). The town's frame, headless Chrome, 36 runs of 40 frames: median 7.7 ms before, 7.8 after; best 6.1 before, 6.7
+  after (noisy machine; about 0.6 ms).
+
 ## 0.153.0 (2026-12-01)
 
 - **Ravenhold is an isometric diorama** (#230; the redesign chat's spec `docs/design/town-iso.md`, Paweł's v4; the

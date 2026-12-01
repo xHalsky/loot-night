@@ -15,8 +15,20 @@ the square's middle; it always rains. The code: `src/render/page/isotown.js` (th
 cathedral, the homes, the saint, the plan sheet, the layer's build), `isobuild.js` (the eight buildings, in each
 row's own frame), `isoframe.js` (the frame and `screenTown`), `isokit.js` (helpers), through `liveTown` and the view in
 `src/render/rpgView.ts`. The static diorama is built once per set of plot levels and cached (with its depth map and
-its tag map); smoke, sparks, rain, a few walkers (today's townsfolk on the lanes and round the square, sorted by
-i + j and hidden by the depth map, until the crowd is built) and the UI go on top each frame.
+its tag map); smoke, sparks, rain, the crowd and the UI go on top each frame.
+
+**The town is full of people** (0.154.0, #231; the spec is [town-crowd.md](town-crowd.md), direction B, placed by
+town-iso.md §5). About one townsperson per 120 px² of walkable ground (57 today: 9 px figures in hoods and cloaks,
+guards, the smith, the bard, a priest, kids, lanterns and crates) walking the lanes, round and across the square, and
+standing at the doors and round the saint; and 13 Age of Judgment players, 11 px in rarity-coloured gear with a pool
+of their rarity's light at their feet and their name over them: seven running the streets at three times the pace
+with a hop now and then, four waiting on the cathedral's steps, one dancing by the saint, and one walking up into the
+great door every 7 s. They are drawn after the rain with contact shadows, sorted by i + j and hidden by the depth map
+where something nearer stands, through the actor pass. One MMO chat bubble at a time ("LF1M tank then go"), a random
+player (never the same twice in a row), a random line (none again until all 51 are said), 2.6 to 4.4 s, then a pause;
+on real time while the town is shown. Names and the bubble never cover a sign, the cathedral's plaque, the hovered
+building or the card. Where people may go is the town's own data (`isoWalkable`, `ISO_STREETS`, `ISO_PLACES` in
+`isotown.js`); the crowd is `crowd.js` and the end of `isoframe.js`.
 
 **Every building is the button, by its own pixels.** The layer tags each building with its props (the cathedral its
 whole mass), and the click and the hover test that tag, not a box (`mask` on the town's hit regions); its floating
@@ -114,10 +126,21 @@ results screen counts your bag too: "Sell and salvage your bag in the city: it p
 
 ## Decisions
 
+- **Ravenhold's crowd, direction B** (0.154.0, #231; Paweł's pick in the redesign chat over A, outlined people at the
+  old size, and C, big players over small townsfolk): 9 px townsfolk after the rain through the actor pass, 11 px
+  players in rarity colours with name tags, one chat bubble at a time. Spec: [town-crowd.md](town-crowd.md). Placed
+  from the town's own walkable mask, street graph and spots, not the mockup's coordinates. Calls in the build: the
+  spec's density (one per 120 px²) kept, once the square and lanes stop where the front rim's roofs would cut a figure
+  off at the knees (with the full square it read as a solid crowd); the gate's four wait on the steps, the only part of
+  the forecourt the cathedral's plaque leaves visible (the plaque stays where 0.153.0 put it; moving it up the facade
+  would show the whole forecourt and the runner's walk, not done); a bubble follows its speaker behind a house rather
+  than ending early; "free buffs at fountain" became "free buffs at the saint". Rejected: a fixed count; the mockup's
+  routes; ending a bubble when its speaker passes behind something (it cut lines short).
+
 - **Ravenhold as an isometric diorama** (0.153.0, #230; redesign chat, Paweł picked the iso direction of three): the
   eight buildings in two rows of four along the back edges facing a big square, the cathedral's great door at its
   head; each building reads as its trade with its work on the pavement; the Appraiser's eye an iron sculpture on its
   roof; the crypt as a passage in the cut; the tooltip docked outside the diorama. Spec: [town-iso.md](town-iso.md).
   It replaces the 0.147 to 0.149 town (the entries below about the walled city, the warrens and the plot layout).
   Hit-testing by each building's own pixels replaced the boxes; a tagged pixel far from its lot is dropped from the
-  tag (the layer's diff tagging can catch a stray one). Until the crowd is built, a few of the old townsfolk walk.
+  tag (the layer's diff tagging can catch a stray one). Until the crowd (0.154.0) a few of the old townsfolk walked it.
