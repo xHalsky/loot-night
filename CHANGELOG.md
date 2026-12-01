@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.150.0 (2026-12-01)
+
+- **The run end card stays until you click OK** (#225, Paweł: "Run banked" went too fast). A gold OK on the card; a
+  click anywhere on it closes it; the next run clears it. `RUN_CARD_SEC` is gone. `python3 test/runcard.py`.
+- **The rogue's weapon icon is two crossed daggers** (#226), so it reads apart from the knight's sword at a glance.
+- **The trash takes a drop anywhere along the footer** (#227, Paweł: no aiming for the small bin): from the panel's
+  right edge 90 px in (`TRASH_DROP_W`), under the bag; the bag's cells keep their drops. `test/trash.py` checks both,
+  and now waits for the cathedral's doors before its dungeon part (it had been failing since 0.139).
+- Ravenhold's look is approved as built in 0.149.0 (Paweł).
+
 ## 0.149.0 (2026-12-01)
 
 - **Ravenhold is a walled city** (#224, Paweł on 0.148.0: the homes only made a T, everything was disjointed and plain;

@@ -91,10 +91,10 @@ export function popView(): PopView | null {
   return { full: false, cell: e, lines: entryBody(e), buttons, close: true, note };
 }
 
-/** The run end card over the town (#52 1.4, #206): what the run banked or lost. */
+/** The run end card over the town (#52 1.4, #206): what the run banked or lost; it stays until clicked away (#225). */
 export function runCardView() {
   const n = S.g.night, c = n?.runCard;
-  if (!n || !c || c.t <= 0 || n.location !== 'town') return null;
+  if (!n || !c || n.location !== 'town') return null;
   const lines: Line[] = [
     [c.banked ? 'h:g6' : 'h:crimson', c.banked ? 'Run banked' : 'Party wipe'],
     ['b', `Deepest floor ${c.deepest}`],
@@ -102,5 +102,5 @@ export function runCardView() {
     ['+', `${c.banked ? '' : 'Kept '}${c.souls} Souls`],
   ];
   if (c.blessings.length) lines.push(['n', `Blessings: ${[...new Set(c.blessings)].map(id => BLESSINGS[id as BlessingId].name).join(', ')}`]);
-  return { lines, t: c.t, banked: c.banked };
+  return { lines, banked: c.banked };
 }

@@ -32,6 +32,7 @@ export function addBlessing(id: BlessingId) { const r = S.g.night?.run; if (r) r
 export function startRun(floor: number) {
   const n = N();
   n.run = { startFloor: floor, deepest: floor, gold: 0, items: 0, souls: 0, blessings: [], oath: false };
+  n.runCard = null;   // the last run's card goes with the next run (#225)
   boysSay('invite');   // the boys' chat (#109): the night's first trip down
 }
 /** What the run would bank or lose now: items and maps in the bag and on the heroes picked up this run. */
@@ -65,7 +66,7 @@ export function loseRun() {
 }
 function endRun(r: RunState, banked: boolean, items: number) {
   const n = N();
-  n.runCard = { ...r, items, banked, t: T.RUN_CARD_SEC };
+  n.runCard = { ...r, items, banked };   // stays over the town until clicked away (#225)
   toast(banked
     ? `Run banked: floor ${r.deepest}, ${items} items, ${r.gold} gold, ${r.souls} Souls.`
     : `PARTY WIPE. Lost ${items} items and ${r.gold} gold. Kept ${r.souls} Souls.`, banked ? '#f2b84b' : '#ff8a80');

@@ -36,7 +36,7 @@ bag looks like a staff whatever it is called:
 | Class | Weapon | Helm | Armor |
 |---|---|---|---|
 | Knight (Dutch) | Sword, Longsword, Broadsword: the steel sword | Helm, Greathelm, Warhelm: the steel helm | Breastplate, Plate, Chainmail: the plate |
-| Rogue (Hixx) | Dagger, Dirk, Stiletto: the dagger | Hood, Cowl: the hood | Leathers, Jerkin, Tunic: the brown leathers |
+| Rogue (Hixx) | Dagger, Dirk, Stiletto: two crossed daggers (#226, so it never reads as the knight's sword) | Hood, Cowl: the hood | Leathers, Jerkin, Tunic: the brown leathers |
 | Mage (Hudzor) | Staff, Rod, Stave: the staff with a purple orb | Circlet, Diadem: the gold circlet | Robe, Garb: the purple robe |
 | Priest (Arkbishop) | Mace, Scepter, Morningstar: the gold mace | Mitre, Crown: the mitre | Vestments, Raiment: the cream vestments |
 
@@ -197,7 +197,9 @@ time, then is lost. With a drop every battle the bag fills by floor 5 or so: dro
 Inventory tab and the party panel in the dungeon; the footer is 2 px taller there and "record" moves left for it):
 a tan tin with dark ribs, lid and body one colour (#150, Paweł: the lid was crimson), a bin's shape so it reads as
 "throw away" at a glance. Drag any item onto it, from the
-bag or off a hero's gear slot, and it is gone: no question asked (the player knows what he is doing), nothing back
+bag or off a hero's gear slot, and it is gone. **The bin takes a drop anywhere along the footer** (#227, Paweł: grab and
+trash quickly, no aiming for the icon): let go under the bag, from the panel's right edge `TRASH_DROP_W` (90 px) in, past
+the counters; the bag's own cells keep their drops. Gone: no question asked (the player knows what he is doing), nothing back
 (Salvage is the paid way out), in town or in the dungeon. Maps and feathers go the same way. While an item is in your
 hand the lid lifts; over the bin the item shrinks to `TRASH_GHOST_SCALE` (0.6) so a breathing crimson glow shows round
 it and the lid jumps higher; let go, the lid claps shut (`TRASH_CLAP_SEC` 0.35 s), the item window's Drop sound plays

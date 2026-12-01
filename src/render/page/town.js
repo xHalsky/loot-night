@@ -326,6 +326,7 @@ let TOWN_AMB = [0.56, 0.6, 0.84];   // a colder night (#128, the v2 redesign: Ra
 let TOWN_DITHER = 0.03; // the town is hand-textured pixel art: almost no ordered dither
 
 // ---------------------------------------------------------------- frame
+let RUN_CARD_AT = null;   // where the run end card was drawn: the whole card is its button (#225)
 function screenTown(ctx, t, o = {}) {
   setRes(BA_W, GS_H); CX = 167;
   // the live town is rebuilt (and its lights re-baked) only when a building's level changes
@@ -340,9 +341,13 @@ function screenTown(ctx, t, o = {}) {
   if (o.preview) { const LMs = F.LM, ds = VIEW.strength; VIEW.strength = TOWN_DITHER; F.LM = null; composeInto(ctx, F, { lights, ambient: [0.85, 0.85, 0.9], tint: 0, vig: 0 }, 0); F.LM = LMs; VIEW.strength = ds; return; }
   if (!o.noLife) { townLife(F, t, lights, o); townRain(F, t, lights); }   // it always rains (#128): over the town, under its UI
   if (!o.noUI) townUI(F, t, lights, o);
-  if (o.runCard) {   // the run end card (#206): what the run banked or lost, for a moment over the city
-    const w = 150; let h = 8; for (const [k, s] of o.runCard.lines) h += tipLineH(k, s, w);
-    tipCard(Math.round(BA_W / 2 - w / 2), Math.round(GS_H / 2 - h / 2) - 8, w, o.runCard.lines.map(([k, s]) => [k, s, null]), { mat: o.runCard.banked ? M_MOSS : M_DANGER });
+  RUN_CARD_AT = null;
+  if (o.runCard) {   // the run end card (#206): what the run banked or lost, over the city until its button is clicked (#225)
+    const w = 150; let h = 8 + 20; for (const [k, s] of o.runCard.lines) h += tipLineH(k, s, w);
+    const x = Math.round(BA_W / 2 - w / 2), y = Math.round(GS_H / 2 - h / 2) - 8;
+    tipCard(x, y, w, o.runCard.lines.map(([k, s]) => [k, s, null]), { mat: o.runCard.banked ? M_MOSS : M_DANGER, padB: 20 });
+    flatButton(x + 30, y + h - 22, w - 60, 'OK', true);
+    RUN_CARD_AT = [x, y, w, h];
   }
   const ds = VIEW.strength; VIEW.strength = TOWN_DITHER;
   composeInto(ctx, F, { lights, ambient: TOWN_AMB, tint: 0.26, vig: 0 }, 0);

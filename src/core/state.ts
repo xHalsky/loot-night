@@ -237,7 +237,7 @@ export interface Night {
   run: RunState | null;                           // the run since the town portal (#52, 1.4)
   paths: PathCard[] | null; safest: number; mapAway: number;   // the route choice at a floor's end (#52, 1.5)
   feature: FeatureId | null; cond: ConditionId | null; featureMet?: boolean;   // this floor's feature and condition; the feature's curio has stood
-  runCard: (RunState & { banked: boolean; t: number }) | null;   // the run end card
+  runCard: (RunState & { banked: boolean }) | null;   // the run end card, over the town until clicked away (#225)
   firstSafe?: string;   // the week (#56): tonight's first visit of this type is early and safe
   looking: boolean;     // the pointer is over the webcam view (the UI sets it): during a tease, you look at her (#85)
   tease: { left: number; next: number; bedAt: number; bedDone: boolean };   // tonight's tease visits left, when the next is due (play s); when she gets up to say come to bed (#89)

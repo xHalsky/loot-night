@@ -63,7 +63,7 @@ function tipLineH(k, s, w) {
   return b === 'h' ? wrapTiny(s, w - 12).length * 7 + 3 : b === 'c' ? 9 : b === 'k' ? 9 : wrapTiny(s, w - (b === 'n' || b === 'b' || b === 'p' ? 12 : 17)).length * 7 + (b === 'p' ? 3 : 1);
 }
 function tipCard(x, y, w, lines, o = {}) {
-  let h = 8; for (const [k, s] of lines) h += tipLineH(k, s, w);
+  let h = 8 + (o.padB || 0); for (const [k, s] of lines) h += tipLineH(k, s, w);
   shadowU(x, y, w, h, { k: 0.7, r: 4, dx: 2, dy: 3 });
   leatherU(x + 3, y + 3, w - 6, h - 6, { v: 0.13, vig: 0.25 });
   mouldU(x, y, w, h, { k: 0.9, bosses: false, mat: o.mat });

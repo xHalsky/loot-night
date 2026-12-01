@@ -273,6 +273,7 @@ const actions: Record<string, (arg: string) => void> = {
   treeBuy: a => { const n = N(); if (n.treeHero || S.g.heroes[0]) buyNode((n.treeHero ?? S.g.heroes[0].id) as HeroId, a as NodeId); },
   treeRespec: a => respec(a as HeroId),
   // the town map (V2): the portal goes down, a service opens in the panel's Town tab, a plot lights its build row
+  runCardOk: () => { const n = N(); if (n) n.runCard = null; sfx.click(); },   // the run end card's OK (#225)
   townSpot: a => {
     const n = N();
     if (a === 'portal') { openCathedral(); return; }   // the cathedral (#210): its doors open, then the run
@@ -595,6 +596,9 @@ el('spArea').addEventListener('contextmenu', ev => {
 /** Where an item dragged over the side panel's canvas lands: a gear slot, a party card, or the bag. */
 function panelDrop(ev: PointerEvent): string {
   const [x, y] = spXY(ev), h = panelHitAt(x, y);
+  // the trash takes a drop anywhere on the panel's footer right of the counters, under the bag (#227): no aiming for the bin
+  const hs = panelHitsNow(), tr = hs.find(q => q.act === 'trash'), bag = hs.find(q => q.act === 'bagArea');
+  if (tr && bag && y >= bag.y + bag.h && x >= tr.x + tr.w - T.TRASH_DROP_W) return 'trash';
   if (!h) return '';
   if (h.act === 'gearCell') return `slot:${h.arg}`;
   if (h.act === 'heroTab') return `hero:${h.arg}`;

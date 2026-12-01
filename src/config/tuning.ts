@@ -238,7 +238,6 @@ export const T = {
   // Runs (#52, 1.4): from the town portal until the town portal (banked) or a wipe (lost)
   SOULS_PER_FLOOR_BASE: 3,        // each floor cleared gives 3 + floor Souls
   SOULS_PER_BOSS: 20,
-  RUN_CARD_SEC: 2.5,              // the run end card over the battle area
   // The route choice (#52, 1.5): path cards on the floor map
   PATHS_EARLY: 2, PATHS_LATE: 3, PATHS_LATE_FROM: 6,   // cards for the next floor: 2 up to floor 5, 3 after (a map item adds one)
   PATHS_MAX: 3,                   // what fits on the map; a map item's card takes a generated one's place
@@ -330,6 +329,7 @@ export const T = {
   PICKUP_HOLD_SEC: 0.12,          // held this long on a bag item (or dragged), it is picked up: its gear slot lights (#114)
   GHOST_RETURN_SEC: 0.16,         // an item let go where it can't go flies back to its square in this long
   TRASH_GHOST_SCALE: 0.6,         // the item in hand shrinks to this over the trash can, so the bin and its glow show round it (#148)
+  TRASH_DROP_W: 90,               // the trash takes a dragged item anywhere this wide along the panel's footer, from its right edge (#227; the bin is 17)
   TRASH_CLAP_SEC: 0.35,           // the bag's trash can (#148): its lid claps shut over this long after an item goes in
   LOOT_FLY_SEC: 1.6, LOOT_FLY_LEGENDARY_SEC: 2.6, LOOT_FLY_STAGGER_SEC: 0.3,   // picked-up loot: its name flies up from the floor (#49)
   POWER_PER_ILVL: 10,             // item power = 10 x item level x rarity multiplier; hero Power = average of 6 slots

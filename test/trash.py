@@ -45,6 +45,20 @@ async def main():
         ok(ids[0] not in after and len(after) == len(ids) - 1, f'dropped on the bin: the item is gone ({len(ids)} -> {len(after)})')
         feed = await pg.evaluate("()=>(window.__lootnight.S.g.night.log||[]).slice(-3).map(l=>l.text||l[0]||String(l))")
         print('feed:', feed)
+        # the wide drop (#227): let go anywhere on the footer right of the counters and it goes in; on the bag's last row it stays
+        def drag_to(k, gx, gy):
+            return (4 + 2 + (k % 6) * 22 + 10, 126 + (k // 6) * 22 + 10, gx, gy)
+        ids = await bag(); bx, by, gx, gy = drag_to(0, 56, 228)
+        await pg.mouse.move(*at(bx, by)); await pg.mouse.down(); await pg.mouse.move(*at(bx + 10, by + 10), steps=3); await pg.mouse.move(*at(gx, gy), steps=6); await pg.wait_for_timeout(150)
+        await pg.screenshot(path='test/shots/trash_wide.png', clip=clip)
+        await pg.mouse.up(); await pg.wait_for_timeout(400)
+        after = await bag(); ok(ids[0] not in after, f'let go on the footer 70 px left of the bin: the item is gone ({len(ids)} -> {len(after)})')
+        ids = await bag(); bx, by, gx, gy = drag_to(0, 120, 205)
+        await pg.mouse.move(*at(bx, by)); await pg.mouse.down(); await pg.mouse.move(*at(bx + 10, by + 10), steps=3); await pg.mouse.move(*at(gx, gy), steps=6); await pg.wait_for_timeout(150)
+        await pg.mouse.up(); await pg.wait_for_timeout(400)
+        ok(ids[0] in await bag(), "let go on the bag's last row, over the bin: it stays in the bag")
+        for a in ['dbgEpic', 'dbgEpic']: await pg.evaluate(GO, a)
+        await pg.wait_for_timeout(200)
         # a locked item: refused, it stays
         await pg.evaluate("()=>{const e=window.__lootnight.S.g.bag.find(e=>e.kind==='item'); e.item.locked=true; window.__lk=e.id}")
         lk = await pg.evaluate("()=>window.__lk"); k = (await bag()).index(lk)
@@ -59,7 +73,11 @@ async def main():
         await pg.screenshot(path='test/shots/trash_town.png', clip=clip)
         # a hero wears something (moved from the bag), then into the dungeon
         await pg.evaluate("()=>{const g=window.__lootnight.S.g, h=g.heroes[0]; g.night.heroTab=0; g.bag.forEach(e=>{if(e.kind==='item')e.item.locked=false}); const i=g.bag.findIndex(e=>e.kind==='item'); if(i>=0){const it=g.bag[i].item; h.gear[it.slot]=it; g.bag.splice(i,1)}}")
-        await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(300)
+        await pg.evaluate(GO, 'portal')
+        for _ in range(60):   # the cathedral's doors open first (#210)
+            if await pg.evaluate("()=>window.__lootnight.S.g.night.location!=='town'"): break
+            await pg.wait_for_timeout(250)
+        await pg.wait_for_timeout(300)
         worn = await pg.evaluate("()=>{const g=window.__lootnight.S.g, h=g.heroes[g.night.heroTab]; const s=['weapon','helm','armor','boots','ring','trinket'].find(s=>h.gear[s]&&!h.gear[s].locked); return s||''}")
         if worn:
             idx = ['weapon', 'helm', 'armor', 'boots', 'ring', 'trinket'].index(worn)
