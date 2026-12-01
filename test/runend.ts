@@ -23,7 +23,7 @@ let s = setup(); endNight('sleep');
 ok(S.g.bag.length === 7 && S.g.gold === s.gold + 200 && !S.g.bag.some(e => e.run), `Sleep banks the run: bag ${S.g.bag.length}, gold +${S.g.gold - s.gold}`);
 s = setup(); N().clock = T.DAWN; checkNightEnd();
 ok(S.g.results?.ending === 'dawn' && S.g.bag.length === 3 && S.g.gold === s.gold && S.g.mats === 30, `dawn loses it: bag ${S.g.bag.length}, gold +${S.g.gold - s.gold}, Souls ${S.g.mats}`);
-ok(!!S.g.results?.nearMisses.some(l => l.startsWith('Dawn ended the trip')), 'the results say what dawn took');
+ok(!!S.g.results?.nearMisses.some(l => l.startsWith('Dawn ended the run')), 'the results say what dawn took');
 s = setup(); N().mood = T.MOOD_MAX; checkNightEnd();
 ok(S.g.results?.ending === 'unplugged' && S.g.bag.length === 2 && S.g.gold === s.gold, `unplugged loses it, then the cheaper half of the rest (3 left, 2 kept): bag ${S.g.bag.length}`);
 s = setup(); N().clock = T.DAWN - T.RUN_WARN_DAWN_MIN; checkNightEnd(); N().mood = T.MOOD_RED; checkNightEnd(); checkNightEnd();

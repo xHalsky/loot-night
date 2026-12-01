@@ -10,7 +10,7 @@ import { N } from '../core/state';
 import { toastAs } from '../core/fx';
 const toast = toastAs('HER');
 import { sfx } from '../ui/audio';
-import { addMood } from './meters';
+import { addMood, moodTxt } from './meters';
 import { addGoodwill } from './goodwill';
 
 export interface LapSitQ { q: string; a: [string, string, string] }   // [sweet, meh, rude]
@@ -66,8 +66,8 @@ export function lapSitEnd() {
   if (v.result !== 'lap') return;
   v.chat = null; v.t = 1.6; n.lapMouse = 0; n.lapSay = null;
   const good = c?.good ?? 0, bad = c?.bad ?? 0;
-  if (good >= 2) { v.result = 'lapGood'; addMood(T.CHAT_PASS_MOOD); addGoodwill(T.GOODWILL_CHAT, 'on your lap'); toast(`She kisses your cheek and hops off. "Go get them, knight." Mood ${T.CHAT_PASS_MOOD}.`, '#6fcf7f'); }
-  else if (bad >= 2) { v.result = 'lapBad'; addMood(T.CHAT_BAD_MOOD); toast(`"Fine. Enjoy your elf." She gets up. Mood +${T.CHAT_BAD_MOOD}.`, '#ff8a80'); }
+  if (good >= 2) { v.result = 'lapGood'; addMood(T.CHAT_PASS_MOOD); addGoodwill(T.GOODWILL_CHAT, 'on your lap'); toast(`She kisses your cheek and hops off. "Go get them, knight." ${moodTxt(T.CHAT_PASS_MOOD)}.`, '#6fcf7f'); }
+  else if (bad >= 2) { v.result = 'lapBad'; addMood(T.CHAT_BAD_MOOD); toast(`"Fine. Enjoy your elf." She gets up. ${moodTxt(T.CHAT_BAD_MOOD)}.`, '#ff8a80'); }
   else { v.result = 'lapMeh'; addMood(T.CHAT_MEH_MOOD); toast('"Okay, nerd. I\'ll let you play."', '#ffb07a'); }
 }
 

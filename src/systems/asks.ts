@@ -7,7 +7,7 @@ import { S, N } from '../core/state';
 import { toastAs } from '../core/fx';
 const toast = toastAs('HER');
 import { sfx } from '../ui/audio';
-import { addMood } from './meters';
+import { addMood, moodTxt } from './meters';
 import { addGoodwill } from './goodwill';
 import { startVisit } from './visits';
 import { demandActive } from './reallife';
@@ -55,7 +55,7 @@ export function askIgnored(kind: AskKind) {
   const n = N(), a = n.apt;
   n.herAsk = null;
   addMood(T.ASK_IGNORE_MOOD);
-  toast(`"Fine. I'll get it myself." Mood +${T.ASK_IGNORE_MOOD}.`, '#ffb07a');
+  toast(`"Fine. I'll get it myself." ${moodTxt(T.ASK_IGNORE_MOOD)}.`, '#ffb07a');
   a.t = 0; a.cued = true; a.wineAt = -1; a.towelAsk = false;   // she's out of the water
   startVisit(false, 'peek');
   n.visit.ask = kind;

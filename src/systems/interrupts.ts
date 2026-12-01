@@ -2,7 +2,7 @@ import { T } from '../config/tuning';
 import { rules, on, bedAt } from './week';
 import { S, N, isCall, type InterruptKind, type PhoneGame } from '../core/state';
 import { rand, randi, pick } from '../core/rng';
-import { addMood } from './meters';
+import { addMood, moodTxt } from './meters';
 import { visitSooner } from './visits';
 import { replyText } from './apartment';
 import { maxHp } from './stats';
@@ -270,7 +270,7 @@ function fail(kind: InterruptKind, how: string) {
   if (kind === 'courier') { toast(how === 'declined' ? 'Declined. The courier leaves a note. No parcel tonight.' : 'Missed delivery. The parcel goes back to the depot.', '#ffb07a'); return; }
   if (kind === 'friends') { friendsBlast(how); return; }
   addMood(T.MOM_FAIL_MOOD); visitSooner();
-  toast(`Mom call ${how}. She called your girlfriend. Mood +${T.MOM_FAIL_MOOD}.`, '#ff8a80');
+  toast(`Mom call ${how}. She called your girlfriend. ${moodTxt(T.MOM_FAIL_MOOD)}.`, '#ff8a80');
   sfx.bad();
 }
 
@@ -315,5 +315,5 @@ function declined(kind: InterruptKind) {
   if (kind === 'courier' || kind === 'friends') { fail(kind, 'declined'); return; }
   addMood(T.MOM_DECLINE_MOOD);
   n.momCallback = n.threat + rand(...T.MOM_CALLBACK_SEC);
-  toast(`Declined. Mom texts: "CALL ME BACK!!" She will try again. Mood +${T.MOM_DECLINE_MOOD}.`, '#ffb07a');
+  toast(`Declined. Mom texts: "CALL ME BACK!!" She will try again. ${moodTxt(T.MOM_DECLINE_MOOD)}.`, '#ffb07a');
 }

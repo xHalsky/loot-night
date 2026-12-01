@@ -5,7 +5,7 @@
 // ===========================================================================
 const TW = { ew: [[69, 10], [131, 12], [191, 9]], ns: [[68, 10], [265, 10]], ave: [157, 20], plaza: [116, 79, 102, 52], fountain: [167, 104], court: [131, 52, 72, 17] };
 const SPOTS = [
-  { id: 'portal', name: 'Defiled Cathedral', kind: 'gate', box: [134, 0, 66, 63], line: 'Purge what woke below', lines: ['Click: start a trip into the dungeon.', 'Getting there takes {travel} min of tonight.'] },   // the way down (#210; was the Dungeon Portal)
+  { id: 'portal', name: 'Defiled Cathedral', kind: 'gate', box: [134, 0, 66, 63], line: 'Purge what woke below', lines: ['Click: start a run in the dungeon.', 'Getting there takes {travel} min of tonight.'] },   // the way down (#210; was the Dungeon Portal)
   { id: 'appraiser', name: 'Appraiser', kind: 'service', box: [2, 0, 65, 69], line: 'Identifies unknown items', lines: ['Reveals what unknown items do.', 'Epic and legendary loot drops unknown.', 'Costs gold.'], sign: [34, 70], mark: 'eye' },
   { id: 'library', name: 'Library', kind: 'plot', lv: 1, box: [79, 5, 50, 64], sign: [104, 70], mark: 'book' },
   { id: 'auction', name: 'Auction House', kind: 'service', box: [204, 0, 60, 69], line: 'Sells loot for real money', lines: ['Sells loot for real-life dollars.', 'Paid tomorrow morning: spend it', 'in the Shop app on your phone.'], sign: [234, 70], mark: 'gavel' },

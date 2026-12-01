@@ -1150,7 +1150,7 @@ function tutRect(key: string, arg: string): R4 | null {
 /** A callout's lines, filled in for now. */
 function tutLines(id: string): string[] {
   const n = N(), d = TUT[id];
-  const fill = (s: string) => s.replace('{floor}', String(n.deepTarget)).replace('{windup}', windupLine()).replace('{sleep}', rules().end ? `Ends the night. Tonight it ends by itself at ${fmtClock(rules().end)}.` : 'Ends the night. Keeps what this trip picked up.');
+  const fill = (s: string) => s.replace('{floor}', String(n.deepTarget)).replace('{windup}', windupLine()).replace('{sleep}', rules().end ? `Ends the night. Tonight it ends by itself at ${fmtClock(rules().end)}.` : 'Ends the night and banks the run.');
   return fill(d.body).split(' / ');
 }
 /** The wind-up's line names the best answer bought, with its key (#194 audit: on Monday only Taunt is ready). */

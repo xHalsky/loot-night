@@ -80,10 +80,10 @@ export function checkNightEnd() {
 function warnRun() {
   const n = N(), w = (n.runWarned ??= {});
   const end = rules().end;
-  if (end && !w.bed && n.clock >= end - T.BEDTIME_WARN_MIN) { w.bed = true; toast(`[Night] Bedtime at ${String(Math.floor(end / 60) % 24).padStart(2, '0')}:00 tonight: the night ends then, and your party comes home with this trip's loot.`, '#8fb3ff'); }
+  if (end && !w.bed && n.clock >= end - T.BEDTIME_WARN_MIN) { w.bed = true; toast(`[Night] Bedtime at ${String(Math.floor(end / 60) % 24).padStart(2, '0')}:00 tonight: the night ends then, your run banked.`, '#8fb3ff'); }
   if (!n.run) return;
-  if (!w.dawn && n.clock >= T.DAWN - T.RUN_WARN_DAWN_MIN) { w.dawn = true; toast(`[Night] Dawn in ${T.RUN_WARN_DAWN_MIN} minutes. A trip still going at dawn is lost: take the town portal or sleep.`, '#ff8a80'); }
-  if (!w.plug && n.mood >= T.MOOD_RED) { w.plug = true; toast("[Her] She's close to pulling the plug. If she does, this trip is lost.", '#ff8a80'); }
+  if (!w.dawn && n.clock >= T.DAWN - T.RUN_WARN_DAWN_MIN) { w.dawn = true; toast(`[Night] Dawn in ${T.RUN_WARN_DAWN_MIN} minutes. This run isn't banked.`, '#ff8a80'); }
+  if (!w.plug && n.mood >= T.MOOD_RED) { w.plug = true; toast("[Her] She's close to pulling the plug. This run isn't banked.", '#ff8a80'); }
 }
 
 export function canSleep() { const n = N(); return n.clock >= T.EARLIEST_SLEEP && (n.location === 'town' || n.phase !== 'battle'); }
@@ -123,11 +123,11 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
 
   const prevRecord = S.g.record;
   const near: string[] = [];
-  if (run && (run.items || run.gold)) near.push(bank ? `Home safe on the way to bed: kept ${run.items} items, ${run.gold} gold.`
-    : `${ending === 'dawn' ? 'Dawn' : 'The plug'} ended the trip on floor ${run.deepest}: ${run.items} items and ${run.gold} gold lost.`);
+  if (run && (run.items || run.gold)) near.push(bank ? `Run banked on the way to bed: ${run.items} items, ${run.gold} gold.`
+    : `${ending === 'dawn' ? 'Dawn' : 'The plug'} ended the run on floor ${run.deepest}: ${run.items} items and ${run.gold} gold lost.`);
   if (survived && !goals.deep) near.push(`Deep: ${target - depth} floor${target - depth > 1 ? 's' : ''} short of tonight's target (floor ${target}).`);
   if (depth > prevRecord && prevRecord > 0) near.push(`New depth record: floor ${depth}!`);
-  if (survived && !goals.sweet) near.push(`Sweet: missed by ${Math.ceil(n.mood - T.MOOD_RED + 1)} Mood.`);
+  if (survived && !goals.sweet) near.push(`Sweet: her Mood ended ${Math.ceil(n.mood - T.MOOD_RED + 1)} too low.`);
   if (survived && n.everCaught) near.push(`Unseen: caught ${n.catches}x tonight.`);
   const city = cityOutlook();   // counts what your bag sells and salvages for, like you would in the city
   if (city.next) {

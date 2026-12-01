@@ -397,17 +397,19 @@ front, below her: both read at once.
 
 **Tooltips** are written for a player who has never played an RPG (#222): a title (the thing's name), then what
 clicking it does, what it costs (time on the night's clock, gold, Souls, Noise) and what that means, one short line
-each, 2 to 5 lines. Words the game made up or borrowed from games are said in plain words or explained where they are
-used: a **trip** (from the town portal down until you come back), **carried** (picked up on this trip, the dashed
-outline and the gold counter's dashed underline) and **safe**, "if the whole party dies" rather than "wipe", "15
-minutes of tonight" rather than "15 min", "skills are ready again 8% sooner" rather than "Cooldowns -8%"; a mark
-(Staggered, Chilled, Judged, Taunted), Flow, Zone, Souls, Noise and Goodwill are explained in the tooltip that is
-about them. A key goes in brackets when it is the way to do the thing, (Tab), (H), (G). No formulas and no "use it
-when" advice. One string per tooltip, lines split by `\n`, a first line without a full stop is the title
-(`ui/tipText.ts`); the texts that need the game's state are in `render/tips.ts` (gold, Souls, Flow, the town portal,
-the way down, buildings, the town's services, blessings), the desk's in `deskTip`, hers in `herTip`, the curios' choices in
-`data/curios.ts`. `python3 test/plaintips.py` hovers about 30 of them, prints them, and fails on the old jargon (bank,
-banked, run gold, this run, wipe, nodes) or a missing title.
+each, 2 to 5 lines. The game's own words stay (a **run**, **banked**, **unbanked**, Flow, Souls) and are explained
+where they are used: "Unbanked: 45 (lost if the party dies)", "the portal banks them: yours for good", "15 minutes of
+tonight" rather than "15 min", "skills are ready again 8% sooner" rather than "Cooldowns -8%"; a mark (Staggered,
+Chilled, Judged, Taunted), Flow, Zone, Souls, Noise and Goodwill are explained in the tooltip that is about them. A
+key goes in brackets when it is the way to do the thing, (Tab), (H), (G). No formulas and no "use it when" advice.
+One string per tooltip, lines split by `\n`, a first line without a full stop is the title (`ui/tipText.ts`); the
+texts that need the game's state are in `render/tips.ts` (gold, Souls, Flow, the town portal, the way down, buildings,
+the town's services, blessings), the desk's in `deskTip`, hers in `herTip`, the curios' choices in `data/curios.ts`.
+`python3 test/plaintips.py` hovers about 30 of them, prints them, and fails on a missing title or on words the game
+doesn't use (trip, carried).
+**Her Mood reads down** (#223): her panel's hearts are her Mood (the label says Mood, was Patience), 100 at five hearts,
+a heart per 20, and every change says which way the hearts go: "Mood -10" when she is upset, "Mood +20" after a good
+cuddle (`moodTxt`). The rules still count her anger up toward the plug (`n.mood`); only what the player reads flips.
 Each takes the look of where the pointer is (grid doc 7k; `drawTips` in `main.ts`, `test/tips.py`): the desk's glass
 on the desk (Goblin Fuel's with its key, + and - lines and the count in the drawer), Windows 98's pale yellow on the
 PC's taskbar (the tabs, Sleep, the Witching Hour), her PC-98 paper on her panel and her windows (a name in plum when
@@ -474,15 +476,21 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
   fixed slot; a long note is clamped to two lines, a visit note with replies uses the empty "before" slot.
   Rejected: moving the stats above the note (the note is the thing to read first); shrinking the webcam.
 
-- **Tooltips in plain words** (0.144, #222): Paweł, a long-time player, could not tell from the tooltips what
-  "banked" or "run gold" meant, what the town portal cost or what Sleep did, so a new player had no chance. Every
-  tooltip now has a title and says what clicking does, what it costs and what that means, and explains or avoids the
-  game's own words; "run" became "trip", "banked" "safe" or "kept", a "wipe" "the whole party dies" across the toasts,
-  the trip's end card and the tutorial too, so the tooltips and the rest of the game use the same words. The town
-  portal's plate says "keep 2 · 45 g" (was "bank"). Rejected: a glossary page (players don't open it at the moment
-  they wonder); longer tutorials (Paweł: we can't assume players remember the terms, however much we teach first);
-  keeping #43's rule of no prices and no control hints (it is what left Sleep and the portal unexplained; the
-  limit of a few short lines stays, now with a title on top).
+- **Her Mood counts down, like the hearts** (0.145, #223, Paweł: "+6 Mood will always read as good"). The toasts said
+  "Mood +6" when she got angrier, because the rules count anger up. Now every change reads the way her hearts move
+  ("Mood -6"), and the hearts are labelled Mood (they were Patience: two names for one meter). Rejected: another word
+  for it (Paweł picked a subtractive Mood); turning the rules' number around (dozens of tuning values and tests for no
+  change the player sees).
+- **Tooltips in plain words** (0.144, #222; words settled in 0.145): Paweł, a long-time player, could not tell from the
+  tooltips what "banked" or "run gold" meant, what the town portal cost or what Sleep did, so a new player had no
+  chance. Every tooltip now has a title and says what clicking does, what it costs and what that means. 0.144 also
+  swapped the game's words (a run became a "trip", banked "safe", unbanked "carried") in the toasts, the run card and
+  the tutorial; Paweł reverted that in 0.145: players know what a run is, and the words were never the problem, the
+  missing explanation was. So the words stay and each tooltip explains them ("30 g unbanked (lost on death)").
+  Rejected: new words (confusing in context); a glossary page (players don't open it at the moment they wonder);
+  longer tutorials (we can't assume players remember the terms, however much we teach first); keeping #43's rule of
+  no prices and no control hints (it is what left Sleep and the portal unexplained; the limit of a few short lines
+  stays, now with a title on top).
 - **Tooltips trimmed to the crucial** (0.42, #43): they had grown to 8 to 12 lines (formulas, auto attacks, stat
   lines, prices, control hints, backfires, repeat rules) and covered the door, the skill bar or the bag. Now 2
   to 6 lines. Rejected: a "more info" key (one more thing to learn); smaller text (the pixel font is already at

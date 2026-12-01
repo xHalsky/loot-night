@@ -19,6 +19,11 @@ export function clockRate(): number {
 export function moodZone(m: number): 'green' | 'yellow' | 'red' {
   return m < T.MOOD_GREEN ? 'green' : m < T.MOOD_RED ? 'yellow' : 'red';
 }
+/** A change of her Mood as the player reads it (#223): her Mood drains as she gets upset (the hearts), so the rules'
+ *  +d (worse) reads "Mood -d" and a good -d reads "Mood +d". The rules keep counting up toward the plug. */
+export const moodTxt = (d: number): string => `Mood ${d > 0 ? '-' : '+'}${Math.abs(Math.round(d))}`;
+/** Her Mood as the player reads it, 0 to 100: 100 is happy, 0 pulls the plug. */
+export const moodShown = (mood: number) => Math.max(0, Math.round(T.MOOD_MAX - mood));
 export function addMood(d: number) { const n = N(); n.mood = clamp(n.mood + d, 0, T.MOOD_MAX); }
 
 export function updateMeters(dt: number) {

@@ -2,10 +2,12 @@
 
 ## Now
 
-**Her stats** (left panel, "Babe" box): patience as hearts with a mood word (happy, a bit annoyed,
+**Her stats** (left panel, "Babe" box): her **Mood** as five hearts with a mood word (happy, a bit annoyed,
 furious, asleep), catches as broken hearts, and after midnight a "waking up" meter.
-Internally this is **Mood** 0 to 100: green below `MOOD_GREEN` (+10% loot luck), red from `MOOD_RED`
-(visits likelier). 100 ends the night.
+Internally `n.mood` counts her anger 0 to 100: green below `MOOD_GREEN` (+10% loot luck), red from `MOOD_RED`
+(visits likelier). 100 ends the night. **The player reads it the other way round** (#223): the hearts are 100 minus
+that, a heart per 20, and every change in the toasts says which way the hearts go (`moodTxt`: the rules' +6 reads
+"Mood -6", a good cuddle's -20 reads "Mood +20"). The numbers in this doc are the rules' (+ is worse).
 
 **The apartment** (`src/data/apartment.ts`, `src/systems/apartment.ts`). Between visits she moves
 through the flat doing activities, each with a room, a sound and a duration:

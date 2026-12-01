@@ -58,7 +58,7 @@ export const CURIOS: CurioDef[] = [
     choices: [{ id: 'withdraw', label: 'Take one item', cost: `A free rare. ${M} checks the bank log later`, tip: `Take one item\nA free rare item. Later ${M} reads the bank log and sulks: his damage is {sulk}% lower for {sulkSec} s.` }, { id: 'leave', label: 'Close it', cost: 'No loot.' }],
     reckless: 'withdraw', awayLine: `${PR}: "Nobody reads the bank log."` },
   { id: 'vending', name: 'Potion cart', line: 'Nobody minds it. A sign says "PAY HERE".', sprite: vending, w: 10,
-    choices: [{ id: 'potion', label: 'Shake it', cost: 'Noise +{kick} · 50/50', tip: 'Shake it\nA coin flip: a potion falls out (heals are {heal}% stronger for this trip), or the glass breaks (every hero loses {glass}% of their health).\nNoise +{kick} either way.' }, { id: 'leave', label: 'Leave it', cost: 'Nothing happens.' }],
+    choices: [{ id: 'potion', label: 'Shake it', cost: 'Noise +{kick} · 50/50', tip: 'Shake it\nA coin flip: a potion falls out (heals are {heal}% stronger for this run), or the glass breaks (every hero loses {glass}% of their health).\nNoise +{kick} either way.' }, { id: 'leave', label: 'Leave it', cost: 'Nothing happens.' }],
     reckless: 'potion', awayLine: `${K} shakes the cart. Hard.` },
 ];
 export const CURIO_BY_ID: Record<string, CurioDef> = Object.fromEntries(CURIOS.map(c => [c.id, c]));

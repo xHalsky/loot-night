@@ -1,6 +1,6 @@
 import { T } from '../config/tuning';
 import { N } from '../core/state';
-import { addMood } from './meters';
+import { addMood, moodTxt } from './meters';
 import { toastAs } from '../core/fx';
 const toast = toastAs('HER');   // feed tag (#49)
 import { sfx, setDoorOpen } from '../ui/audio';
@@ -49,7 +49,7 @@ function spotted() {
   n.peekSus = 0; n.peeking = false;
   addMood(T.PEEK_CAUGHT_MOOD);
   n.flow = T.FLOW_MIN;
-  toast(`She saw you peeking. "What are you doing?!" Mood +${T.PEEK_CAUGHT_MOOD}, Flow reset. She is coming.`, '#ff8a80');
+  toast(`She saw you peeking. "What are you doing?!" ${moodTxt(T.PEEK_CAUGHT_MOOD)}, Flow reset. She is coming.`, '#ff8a80');
   sfx.sting();
   // She rushes over: straight to the hallway stage, short.
   if (v.stage === 'idle' || v.stage === 'far' || v.stage === 'passing') {

@@ -2,7 +2,7 @@ import { T } from '../config/tuning';
 import { wet } from '../data/apartment';
 import { S, N, type Room } from '../core/state';
 import { rand, clamp } from '../core/rng';
-import { addMood } from './meters';
+import { addMood, moodTxt } from './meters';
 import { toastAs } from '../core/fx';
 import { sfx } from '../ui/audio';
 import { on } from './week';
@@ -99,14 +99,14 @@ export function useDevice(id: DeviceId, room: Room = 'living'): boolean {
   if (id === 'speaker') {
     h.uses.speaker = (h.uses.speaker ?? 0) + 1; rest('speaker', T.SPEAKER_REST); sfx.timer();
     if (herFree()) { a.calm += T.SPEAKER_CALM; sendHerTo(room, 'TIMER'); }
-    if (h.uses.speaker >= T.SPEAKER_MOOD_FROM) { addMood(T.SPEAKER_MOOD); toast(`[Her] "Who keeps setting timers?!" Mood +${T.SPEAKER_MOOD}.`, '#ffb07a'); }
+    if (h.uses.speaker >= T.SPEAKER_MOOD_FROM) { addMood(T.SPEAKER_MOOD); toast(`[Her] "Who keeps setting timers?!" ${moodTxt(T.SPEAKER_MOOD)}.`, '#ffb07a'); }
     return true;
   }
   // the TV cast: only while her show's credits roll; at any other time nothing happens (the use is gone)
   h.uses.tv = (h.uses.tv ?? 0) + 1; rest('tv', T.TV_REST); sfx.click();
   if (h.uses.tv > T.TV_MAX) {   // the third time she notices
     addMood(T.TV_NOTICE_MOOD); a.forceDoor = true; a.t = Math.min(a.t, 2);
-    toast(`[Her] "The TV keeps starting the next one by itself..." She looks at your door. Mood +${T.TV_NOTICE_MOOD}.`, '#ff8a80');
+    toast(`[Her] "The TV keeps starting the next one by itself..." She looks at your door. ${moodTxt(T.TV_NOTICE_MOOD)}.`, '#ff8a80');
   } else if (a.activity === 'tv' && a.cued && !a.asleep && n.visit.stage === 'idle') {
     a.t = rand(...ACT_BY_ID.tv.dur); a.cued = false;   // one more episode
   }

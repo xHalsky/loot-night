@@ -41,8 +41,8 @@ function compare(h: Hero | undefined, it: Item): Line[] {
   const d = heroPower(h, { [it.slot]: it }) - heroPower(h);
   return [d > 0 ? ['+', `+${d} power for ${heroLabel(h.id)}`] : d < 0 ? ['-', `${d} power for ${heroLabel(h.id)}`] : ['n', `Same power for ${heroLabel(h.id)}`]];
 }
-/** A bag entry picked up on this trip (the dashed outline): not yours yet (#222). */
-const CARRIED: Line = ['n', 'Carried (the dashed outline): yours once you take the town portal or sleep. Lost if the whole party dies.'];
+/** A bag entry picked up this run (the dashed outline): unbanked (#222). */
+const CARRIED: Line = ['n', 'Unbanked (the dashed outline): lost if the whole party dies. The town portal or Sleep banks it.'];
 function entryBody(e: BagEntry): Line[] {
   const run = e.run ? [CARRIED] : [];
   if (e.kind === 'map') return [['h:rare', entryName(e)], ['b', `${MAP_INFO[e.map].desc}.`], ['n', 'A map: when a floor ends, it adds this path to your choices. Used up when you take it.'], ...run];
@@ -96,9 +96,9 @@ export function runCardView() {
   const n = S.g.night, c = n?.runCard;
   if (!n || !c || c.t <= 0 || n.location !== 'town') return null;
   const lines: Line[] = [
-    [c.banked ? 'h:g6' : 'h:crimson', c.banked ? 'Home safe' : 'Party wiped out'],
+    [c.banked ? 'h:g6' : 'h:crimson', c.banked ? 'Run banked' : 'Party wipe'],
     ['b', `Deepest floor ${c.deepest}`],
-    [c.banked ? '+' : '-', `${c.banked ? 'Kept' : 'Lost'} ${c.items} item${c.items === 1 ? '' : 's'} and ${c.gold} gold`],
+    [c.banked ? '+' : '-', `${c.banked ? 'Banked' : 'Lost'} ${c.items} item${c.items === 1 ? '' : 's'} and ${c.gold} gold`],
     ['+', `${c.banked ? '' : 'Kept '}${c.souls} Souls`],
   ];
   if (c.blessings.length) lines.push(['n', `Blessings: ${[...new Set(c.blessings)].map(id => BLESSINGS[id as BlessingId].name).join(', ')}`]);

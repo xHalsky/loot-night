@@ -1,7 +1,7 @@
 // The tooltips the game's state fills in (#222; docs/design/ui.md, Tooltips). Written for a player who has never
-// played an RPG: the name, then what clicking does, what it costs, and what that means. Words the game made up or
-// borrowed from games are said in plain words where they matter: a "trip" (into the dungeon and back), "carried"
-// (picked up on this trip, not safe yet) and "safe", "if the whole party dies". Lines split by '\n' (ui/tipText.ts).
+// played an RPG: the name, then what clicking does, what it costs, and what that means. The game's own words stay
+// (a run, banked, unbanked) and are explained where they are used: "45 g unbanked (lost if the party dies)", what the
+// town portal banks. Lines split by '\n' (ui/tipText.ts).
 import { T } from '../config/tuning';
 import { S, N } from '../core/state';
 import { tip } from '../ui/tipText';
@@ -14,8 +14,8 @@ import type { ServiceSpot } from '../core/state';
 const min = (m: number) => `${m} minutes of tonight`;
 const items = (k: number) => `${k} item${k === 1 ? '' : 's'}`;
 const and = (a: string[]) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
-/** What this trip carries, in words ("3 items and 45 gold"), or ''. */
-function carried(): string {
+/** What this run would bank, in words ("3 items and 45 gold"), or ''. */
+function unbankedWords(): string {
   const u = unbanked(), parts: string[] = [];
   if (u.items) parts.push(items(u.items));
   if (u.gold) parts.push(`${u.gold} gold`);
@@ -26,19 +26,19 @@ function carried(): string {
 export function goldTip(): string {
   const n = N(), g = S.g, run = n.location === 'dungeon' && n.run ? n.run.gold : 0;
   if (run > 0) return tip('Gold',
-    `Safe: ${g.gold}. Carried: ${run}, picked up on this trip.`,
-    'Carried gold is only yours once you take the town portal or go to sleep.',
-    'If the whole party dies, or dawn comes first, you lose it.');
+    `Banked: ${g.gold}. Unbanked: ${run} (lost if the party dies).`,
+    'Unbanked gold is what you picked up this run. The town portal or Sleep banks it: then it is yours for good.',
+    'Dawn, or her pulling the plug, loses it too.');
   return tip('Gold',
     'Enemies drop it (click the coins), every floor you clear pays some, and the Merchant in town buys loot.',
     'Spend it in town on buildings, and on identifying items.',
-    n.location === 'dungeon' && 'Gold you pick up down here is only yours once you are back in town.');
+    n.location === 'dungeon' && 'Gold picked up this run is unbanked (lost if the party dies) until the town portal or Sleep banks it.');
 }
 /** The Souls counter. */
 export const soulsTip = () => tip('Souls',
   'Earned on every floor, from bosses, and by melting loot at the Salvage Forge.',
   'Spend them in town on skills and buildings.',
-  'Always safe: you keep them even if the whole party dies.');
+  'Never at risk: you keep them even if the whole party dies.');
 /** The record, at the footer's right. */
 export const recordTip = () => tip('Record', `The deepest floor you have ever reached: ${Math.max(S.g.record, N().deepest)}.`);
 /** Flow, in the battle area's corner and on the floor map. */
@@ -49,22 +49,22 @@ export const flowTip = () => tip('Flow',
 
 /** The town portal, down in the dungeon. inBattle: the plate is dimmed. */
 export function portalTip(inBattle: boolean): string {
-  const n = N(), c = carried(), bless = n.run?.blessings.length ?? 0;
+  const n = N(), c = unbankedWords(), bless = n.run?.blessings.length ?? 0;
   if (inBattle) return tip('Town portal', 'Not during a fight. Win it first, then you can go back to town.');
   if (n.run?.oath) return tip('Town portal', "Closed: you swore the Pilgrim's oath. It opens again once the next boss is dead.");
   return tip('Town portal',
     `Go back to town. Takes ${min(T.COST_TRAVEL_MIN)}.`,
-    c ? `Everything this trip picked up becomes safe: ${c}.` : 'Nothing picked up on this trip yet.',
-    'Your next trip starts at floor 1, or the floor after a boss you have beaten.' + (bless ? " This trip's blessings end." : ''),
+    c ? `Unbanked now (lost if the party dies): ${c}. The portal banks them: yours for good.` : 'Nothing to bank yet.',
+    'Ends the run: the next one starts at floor 1, or the floor after a boss you have beaten.' + (bless ? " The run's blessings end." : ''),
     (n.floorGold.length > 0 || n.floorLoot.length > 0) && 'Coins and items still on the floor stay behind.');
 }
 /** The town panel's way down. */
 export const descendTip = (floor: number) => tip(`${placeOf(floor)}, floor ${floor}`,
-  `Start a trip down. Getting there takes ${min(T.COST_TRAVEL_MIN)}; the night's clock only runs down there.`,
-  'What you find is carried until you come back: the town portal or Sleep keep it, a dead party loses it.');
+  `Start a run. Getting there takes ${min(T.COST_TRAVEL_MIN)}; the night's clock only runs down there.`,
+  'What you pick up is unbanked (lost if the party dies) until the town portal or Sleep banks it.');
 /** The arrows by the starting floor. */
 export const floorPickTip = () => tip('Starting floor',
-  'Where your next trip starts: floor 1, or the floor after any boss you have beaten.',
+  'Where your next run starts: floor 1, or the floor after any boss you have beaten.',
   'Deeper floors drop better loot, and hit harder.');
 
 /** What a building does at a level, in words. */
@@ -114,10 +114,10 @@ const BLESS_SAYS: Record<BlessingId, { got: string; cost: string }> = {
 /** A blessing in the buffs row: what it gives, what it costs, for how long. */
 export function blessingTip(id: BlessingId, count: number): string {
   const d = BLESSINGS[id], b = BLESS_SAYS[id];
-  return tip(count > 1 ? `${d.name} x${count}` : d.name, `You get: ${b.got}${count > 1 ? `, ${count} times over` : ''}.`, `The price: ${b.cost}.`, 'Lasts until this trip ends.');
+  return tip(count > 1 ? `${d.name} x${count}` : d.name, `You get: ${b.got}${count > 1 ? `, ${count} times over` : ''}.`, `The price: ${b.cost}.`, 'Lasts until this run ends.');
 }
 /** A blessing's choice on a curio card, before you take it. */
-export const blessChoiceTip = (id: BlessingId) => { const d = BLESSINGS[id], b = BLESS_SAYS[id]; return tip(d.name, `You get: ${b.got}.`, `The price: ${b.cost}.`, 'Lasts until this trip ends.'); };
+export const blessChoiceTip = (id: BlessingId) => { const d = BLESSINGS[id], b = BLESS_SAYS[id]; return tip(d.name, `You get: ${b.got}.`, `The price: ${b.cost}.`, 'Lasts until this run ends.'); };
 
 /** The bag's AUTO switch. */
 export const autoSalvageTip = () => tip(`Auto-salvage: ${S.g.autoSalvage ? 'on' : 'off'}`,

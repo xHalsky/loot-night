@@ -8,7 +8,7 @@ import { pick, rand, clamp } from '../core/rng';
 import { toastAs } from '../core/fx';
 const toast = toastAs('HER');   // feed tag (#49)
 import { sfx } from '../ui/audio';
-import { addMood } from './meters';
+import { addMood, moodTxt } from './meters';
 import { herSay, boysLog } from './messages';
 import { phoneDead, battery, charged } from './home';
 import { boysSay } from './boys';
@@ -81,7 +81,7 @@ function land(id: PreId) {
   if (id === 'charge') { finishPre(); charged(); return; }
   if (p.mult === 0 && !PRE_BY_ID[id].toggle && !PRE_BY_ID[id].goodwill) {   // the 3rd time: she gets suspicious
     finishPre(); a.forceKind = 'peek'; addMood(T.PRE_SUSPICIOUS_MOOD);
-    toast(`${pick(SUSPICIOUS_LINES)} Her next visit is a check. Mood +${T.PRE_SUSPICIOUS_MOOD}.`, '#ff8a80'); sfx.bad();
+    toast(`${pick(SUSPICIOUS_LINES)} Her next visit is a check. ${moodTxt(T.PRE_SUSPICIOUS_MOOD)}.`, '#ff8a80'); sfx.bad();
     return;
   }
   if (id === 'text') {

@@ -15,7 +15,7 @@ export const LIFE_AFFIXES: LifeAffix[] = [
   { kind: 'life', id: 'earplugs', suffix: 'of Vigilance', desc: 'Headset on, you still hear her steps in the hallway.' },
   { kind: 'life', id: 'quick', suffix: 'of Stealth', desc: 'Alt-tab is {quick}% faster.' },
   { kind: 'life', id: 'fiveMore', suffix: 'of Vigor', desc: 'Tiredness builds {tired}% slower.' },
-  { kind: 'life', id: 'excuses', suffix: 'of Charm', desc: 'Once a night, a catch becomes a pass (Mood +{excuse}).' },
+  { kind: 'life', id: 'excuses', suffix: 'of Charm', desc: 'Once a night, a catch becomes a pass (Mood -{excuse}, not a catch).' },
   { kind: 'life', id: 'owl', suffix: 'of Slumber', desc: 'While she sleeps, your Noise wakes her {owl}% slower.' },
   { kind: 'life', id: 'cans', suffix: 'of Hiding', desc: 'On a Snack run, your cans hide themselves.' },
 ];

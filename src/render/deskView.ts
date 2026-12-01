@@ -98,15 +98,15 @@ export function deskTip(key: string): string {
     case 'tab:excel': return tip('Excel', 'Looks like work. Switch here (Tab) before anyone sees the game.', 'Your party keeps fighting without you, but Flow drains while you look away.');
     case 'sleep': {
       if (n.clock < T.EARLIEST_SLEEP) return tip('Sleep', `Opens at ${fmtClock(T.EARLIEST_SLEEP)}. Until then, the night is yours.`);
-      const trip = n.location === 'dungeon' && n.run;
+      const run = n.location === 'dungeon' && n.run;
       return tip('Sleep', 'Ends tonight and goes to the morning, with its rewards.',
-        trip && 'Your party comes home: what this trip picked up is kept, just like with the town portal.',
-        trip && n.phase === 'battle' && 'Not during a fight: win it first.',
+        run && 'Banks this run, like the town portal: what you picked up is yours for good.',
+        run && n.phase === 'battle' && 'Not during a fight: win it first.',
         n.clock < T.BEDTIME ? `Before ${bed}: you start tomorrow less tired.` : `After ${bed}: you start tomorrow more tired. The later, the worse.`);
     }
     case 'witching': return tip('Witching Hour', `From ${fmtClock(T.WITCHING_FROM)} until dawn, ${pc(T.WITCHING_UPGRADE)} of drops come one rarity better.`, 'The price: you are up late, so you start tomorrow more tired.');
     case 'clock': return tip(`The night's clock: ${fmtClock(n.clock)}`, 'It only runs while your party is in the dungeon. Town errands cost a few minutes each.',
-      `At ${fmtClock(T.DAWN)} it's dawn and the night ends: a trip still going is lost.`,
+      `At ${fmtClock(T.DAWN)} it's dawn and the night ends: an unbanked run is lost.`,
       on('witching') && `From ${fmtClock(T.WITCHING_FROM)}, the Witching Hour: better drops, but a worse morning.`);   // the word before its Pointer (#196: the boys say it at 20:00)
     case 'wallet': return tip(`Your money: $${Math.floor(S.g.zl)}`, 'Real-life money, earned in Excel and at the Auction House.', 'Spend it in the Shop app on your phone.');
     case 'music': return musicOn() ? tip('Music: on', 'Click to turn the music off. Sound effects stay on.') : tip('Music: off', 'Click to turn the music back on.');

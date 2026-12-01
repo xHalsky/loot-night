@@ -87,7 +87,7 @@ the building's mark. The materials are the clue:
 
 A click on a plot (built or not) lights its row in the Town tab's build list (and closes an open service): level
 pips, the next effect and the Build button with its cost (greyed when you cannot pay). Hovering the plot shows the
-same on its card. The trip end card ("Home safe" / "Party wiped out") still shows over the town when you come back.
+same on its card. The run end card ("Run banked" / "Run lost") still shows over the town when you come back.
 
 | Building | Lv 1 / 2 / 3 | Gold | Scraps |
 |---|---|---|---|

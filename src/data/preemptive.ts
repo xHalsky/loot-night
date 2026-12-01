@@ -14,7 +14,7 @@ export const PRE_ACTIONS: PreDef[] = [
   { id: 'text', name: 'Text her', where: 'phone', cost: '{text} s on the phone',
     tip: 'Her next visit comes {textCalm} s later, and her reply tells you where she is. Works while she is busy with something; if she is on her way somewhere, she comes to chat instead.',
     works: 'she is busy with something (TV, kitchen, bedroom, bathroom)',
-    effect: 'Her next visit waits {textCalm} s longer (unless you get loud), Mood {textMood}. Her reply tells you where she is.',
+    effect: 'Her next visit waits {textCalm} s longer (unless you get loud), {textMood}. Her reply tells you where she is.',
     backfire: 'On her way somewhere: she comes to chat right away. In the shower: she comes to chat after.' },
   { id: 'raid', name: 'Raid night?', where: 'phone', cost: '{raidCost} Goodwill · {text} s', goodwill: true,
     tip: 'Ask her openly for a Raid night: no visits for {raidSec} s, however loud you get. Needs {raidCost} Goodwill, and she has to be awake.',

@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.145.0 (2026-12-01)
+
+- **Run, banked and unbanked are back, explained in every tooltip** (#222, Paweł: "trip" was way off and confusing,
+  and so were "safe" and "kept"; people know what a run is). 0.144.0's word swap is reverted in the toasts, the run end
+  card, the tutorial, the portal plate ("bank 2 · 45 g") and the blessing chip ("run"). The tooltips keep 0.144.0's
+  plain explanations, in the game's own words: the gold counter "Banked: 180. Unbanked: 45 (lost if the party dies).";
+  the town portal "Unbanked now (lost if the party dies): 2 items and 45 gold. The portal banks them: yours for good.";
+  Sleep "Banks this run, like the town portal"; an item from this run "Unbanked (the dashed outline): lost if the
+  whole party dies." `test/plaintips.py` fails on "trip" or "carried" now.
+- **Her Mood reads down** (#223, Paweł: "+6 Mood will always read as good"). Every Mood change in the toasts says which
+  way her hearts go: "Mood -6" when she gets upset, "Mood +20" after a good cuddle. The hearts on her panel are labelled
+  Mood (were Patience: two names for one meter), a heart per 20 of 100, and their tooltips say so; the results' Sweet
+  line reads "her Mood ended 4 too low". The rules are unchanged (they still count her anger up to the plug), so the
+  seeded sims give the same numbers; only the idle sim's results text moved.
+
 ## 0.144.0 (2026-12-01)
 
 - **Tooltips in plain words** (#222, Paweł: "banked" and "run gold" aren't intuitive even for a long-time player; the

@@ -67,7 +67,7 @@ function endRun(r: RunState, banked: boolean, items: number) {
   const n = N();
   n.runCard = { ...r, items, banked, t: T.RUN_CARD_SEC };
   toast(banked
-    ? `Home safe from floor ${r.deepest}: kept ${items} items, ${r.gold} gold and ${r.souls} Souls.`
-    : `PARTY WIPED OUT. This trip's ${items} items and ${r.gold} gold are lost. Souls kept: ${r.souls}.`, banked ? '#f2b84b' : '#ff8a80');
+    ? `Run banked: floor ${r.deepest}, ${items} items, ${r.gold} gold, ${r.souls} Souls.`
+    : `PARTY WIPE. Lost ${items} items and ${r.gold} gold. Kept ${r.souls} Souls.`, banked ? '#f2b84b' : '#ff8a80');
   n.run = null;
 }

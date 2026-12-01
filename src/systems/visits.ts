@@ -13,7 +13,7 @@ import { rules, on } from './week';
 import { T } from '../config/tuning';
 import { S, N, type VisitKind } from '../core/state';
 import { chance, pick, weighted, rand } from '../core/rng';
-import { addMood, moodZone } from './meters';
+import { addMood, moodZone, moodTxt } from './meters';
 import { toastAs } from '../core/fx';
 const toast = toastAs('HER');   // feed tag (#49)
 import { sfx, ambience } from '../ui/audio';
@@ -163,7 +163,7 @@ function updateIn(dt: number) {
   const v = n.visit;
   if (!v.checked) {
     v.checked = true;
-    if (n.seal) { addMood(T.SEAL_SEEN_MOOD); toast(`"Why is your door sealed? What are you doing in there?" Mood +${T.SEAL_SEEN_MOOD}.`, '#ffb07a'); }
+    if (n.seal) { addMood(T.SEAL_SEEN_MOOD); toast(`"Why is your door sealed? What are you doing in there?" ${moodTxt(T.SEAL_SEEN_MOOD)}.`, '#ffb07a'); }
     if (n.pre?.away) { emptyChair(); return; }
     if (v.lean) lookOnly();
     else if (v.kind === 'snack') snackArrive();
@@ -231,7 +231,7 @@ function updateTease(dt: number) {
   if (!v.esc) { v.esc = true; v.t = T.TEASE_ESCALATE_SEC; sfx.hum(); toast(v.bed ? '"Babe... come to bed."' : '"Baaabe."', '#ff9ab8'); return; }
   const m = Math.round(T.TEASE_IGNORE_MOOD * (v.bed ? T.BED_TEASE_MOOD_MULT : 1));
   addMood(m); v.result = 'pout'; v.t = 1.5;
-  toast(`${v.bed ? '"Fine. Goodnight."' : '"Fine. Enjoy your elves."'} Mood +${m}.`, '#ffb07a');
+  toast(`${v.bed ? '"Fine. Goodnight."' : '"Fine. Enjoy your elves."'} ${moodTxt(m)}.`, '#ffb07a');
 }
 function endTease() {
   const n = N(), bed = n.visit.bed;
@@ -286,7 +286,7 @@ function check() {
   if (v.kind === 'chat') {
     if (n.headset) {
       v.result = 'deaf'; addMood(T.CHAT_HEADSET_MOOD);
-      toast(`"Babe? BABE. Are you even listening?" Headset on. Mood +${T.CHAT_HEADSET_MOOD}.`, '#ff8a80'); sfx.bad();
+      toast(`"Babe? BABE. Are you even listening?" Headset on. ${moodTxt(T.CHAT_HEADSET_MOOD)}.`, '#ff8a80'); sfx.bad();
       return;
     }
     const order = CHAT_QS.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, T.CHAT_QUESTIONS);
@@ -312,7 +312,7 @@ function snackArrive() {
     v.result = 'snackFail';
     addMood(T.SNACK_FAIL_MOOD);
     if (S.g.monsters > 0) S.g.monsters--;
-    toast(`"Another one?! I am taking this." She confiscates a can. Mood +${T.SNACK_FAIL_MOOD}.`, '#ff8a80'); sfx.bad();
+    toast(`"Another one?! I am taking this." She confiscates a can. ${moodTxt(T.SNACK_FAIL_MOOD)}.`, '#ff8a80'); sfx.bad();
     return;
   }
   v.result = 'offer'; v.t = T.SNACK_TAKE_SEC;
@@ -351,8 +351,8 @@ export function chatAnswer(kind: number, timeout = false) {
   c.asked++;
   if (c.asked >= T.CHAT_QUESTIONS || c.bad >= 2) {
     v.chat = null; v.t = 1.6;
-    if (c.good >= 2) { v.result = 'chatGood'; addMood(T.CHAT_PASS_MOOD); toast(`Nice talk. "Okay, back to your spreadsheets, cutie." Mood ${T.CHAT_PASS_MOOD}.`, '#6fcf7f'); addGoodwill(T.GOODWILL_CHAT, 'good chat'); }
-    else if (c.bad >= 2) { v.result = 'chatBad'; addMood(T.CHAT_BAD_MOOD); toast(`"Wow. Okay." She leaves. Mood +${T.CHAT_BAD_MOOD}.`, '#ff8a80'); }
+    if (c.good >= 2) { v.result = 'chatGood'; addMood(T.CHAT_PASS_MOOD); toast(`Nice talk. "Okay, back to your spreadsheets, cutie." ${moodTxt(T.CHAT_PASS_MOOD)}.`, '#6fcf7f'); addGoodwill(T.GOODWILL_CHAT, 'good chat'); }
+    else if (c.bad >= 2) { v.result = 'chatBad'; addMood(T.CHAT_BAD_MOOD); toast(`"Wow. Okay." She leaves. ${moodTxt(T.CHAT_BAD_MOOD)}.`, '#ff8a80'); }
     else { v.result = 'chatMeh'; addMood(T.CHAT_MEH_MOOD); toast('"Mhm. Talk later."', '#ffb07a'); }
     return;
   }
@@ -368,21 +368,21 @@ export function cuddleAnswer(yes: boolean) {
   if (yes) { v.result = 'cuddling'; startCuddle(); return; }
   v.result = 'refused'; v.t = 1.6;
   addMood(T.CUDDLE_REFUSE_MOOD);
-  toast(`"One sec, babe." She sighs and leaves. Mood +${T.CUDDLE_REFUSE_MOOD}.`, '#ff8a80'); sfx.bad();
+  toast(`"One sec, babe." She sighs and leaves. ${moodTxt(T.CUDDLE_REFUSE_MOOD)}.`, '#ff8a80'); sfx.bad();
 }
 /** Called by the cuddle minigame when it ends. */
 export function cuddleDone(score: number | null) {
   const v = N().visit;
   if (v.stage !== 'in') return;
   v.t = 1.6;
-  if (score === null) { v.result = 'refused'; addMood(T.CUDDLE_REFUSE_MOOD); toast(`You pulled away for the game. Mood +${T.CUDDLE_REFUSE_MOOD}.`, '#ff8a80'); return; }
+  if (score === null) { v.result = 'refused'; addMood(T.CUDDLE_REFUSE_MOOD); toast(`You pulled away for the game. ${moodTxt(T.CUDDLE_REFUSE_MOOD)}.`, '#ff8a80'); return; }
   if (score >= T.CUDDLE_PASS) {
-    v.result = 'cuddleGood'; addMood(T.CUDDLE_PASS_MOOD); toast(`Warm. "Okay, go play, I love you." Mood ${T.CUDDLE_PASS_MOOD}.`, '#ff9ab8'); sfx.kiss();
+    v.result = 'cuddleGood'; addMood(T.CUDDLE_PASS_MOOD); toast(`Warm. "Okay, go play, I love you." ${moodTxt(T.CUDDLE_PASS_MOOD)}.`, '#ff9ab8'); sfx.kiss();
     addGoodwill(T.GOODWILL_CUDDLE, 'cuddle');
     addBuff({ name: 'Loved', dmg: T.ECHO_LOVED_DMG, speed: 0, crit: T.ECHO_LOVED_CRIT, t: 1, max: 1, icon: 'loved', fights: 1 });   // echo: life feeds the RPG
     toast(`Loved: party +${Math.round(T.ECHO_LOVED_DMG * 100)}% damage, +${T.ECHO_LOVED_CRIT}% crit for the next fight.`, '#ff9ab8');
   }
-  else { v.result = 'cuddleMeh'; addMood(T.CUDDLE_FAIL_MOOD); toast(`"You are so restless." Mood +${T.CUDDLE_FAIL_MOOD}.`, '#ffb07a'); }
+  else { v.result = 'cuddleMeh'; addMood(T.CUDDLE_FAIL_MOOD); toast(`"You are so restless." ${moodTxt(T.CUDDLE_FAIL_MOOD)}.`, '#ffb07a'); }
 }
 
 function caught() {
@@ -395,7 +395,7 @@ function caught() {
   if (hasLife('excuses') && !n.excused) {   // of Infinite Excuses: once a night she buys it
     n.excused = true; n.visit.result = 'pass';
     addMood(T.AFFIX_EXCUSE_MOOD);
-    toast(`You: "It's a team-building exercise, for work." She squints. She buys it. Once. Mood +${T.AFFIX_EXCUSE_MOOD}.`, '#ff7ab8'); sfx.good();
+    toast(`You: "It's a team-building exercise, for work." She squints. She buys it. Once. ${moodTxt(T.AFFIX_EXCUSE_MOOD)}.`, '#ff7ab8'); sfx.good();
     return;
   }
   if (tryForgive()) {   // Goodwill 60+: once a night she lets it go (and leaves: no second look)

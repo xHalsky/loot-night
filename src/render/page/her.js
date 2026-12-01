@@ -174,7 +174,7 @@ function herUI(st, t) {
   // stats: fixed slots at the bottom
   const HS = { ...HER_STATS, ...(st.stats || {}) };
   const sy = 331;
-  text('Patience', 4, sy, 'tiny', C9.beige);
+  text('Mood', 4, sy, 'tiny', C9.beige);   // her Mood as hearts: they drain as she gets upset (#223; was Patience)
   for (let k = 0; k < 5; k++) heart9(42 + k * 8, sy - 1, k < HS.patience);
   text('Caught', 88, sy, 'tiny', C9.beige);
   for (let k = 0; k < 3; k++) eye9(119 + k * 8, sy, k < HS.caught);
@@ -633,7 +633,7 @@ function herUILive(st, t) {
   }
   // stats: fixed slots at the bottom
   const HS = st.stats, sy = 331;
-  text('Patience', 4, sy, 'tiny', C9.beige);
+  text('Mood', 4, sy, 'tiny', C9.beige);   // her Mood as hearts: they drain as she gets upset (#223; was Patience)
   for (let k = 0; k < 5; k++) heart9(42 + k * 8, sy - 1, k < HS.patience);
   text('Caught', 88, sy, 'tiny', C9.beige);
   for (let k = 0; k < 3; k++) eye9(119 + k * 8, sy, k < HS.caught);

@@ -1,6 +1,6 @@
-# Tooltips in plain words (#222): hovers the tooltips Paweł named (the gold counter carrying a trip's gold, the town
+# Tooltips in plain words (#222): hovers the tooltips Paweł named (the gold counter with a run's unbanked gold, the town
 # portal in and out of a fight, Sleep before and after 23:00) and a sample of the rest (the way down, the starting
-# floor, a building, a skill, a carried item, a blessing, a curio's choices, the desk's tray), prints each tooltip's
+# floor, a building, a skill, an unbanked item, a blessing, a curio's choices, the desk's tray), prints each tooltip's
 # lines, checks that each has a title and none uses the old jargon, and writes test/shots/tip_<name>.png (a crop
 # around the pointer) and a contact sheet test/shots/tips_plain.png.
 import asyncio, os, re, json
@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright
 from PIL import Image
 GO = "a=>{const e=document.createElement('button'); e.dataset.act=a; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
-JARGON = re.compile(r'\b(bank|banks|banked|unbanked|wipe|wipes|run gold|this run|nodes?)\b', re.I)
+JARGON = re.compile(r'\b(trips?|carried|wipe|wipes|run gold|nodes?)\b', re.I)   # the game's words (run, banked, unbanked) stay, explained; #222's own replacements went
 fails, shots = [], []
 def check(ok, msg): print(('ok   ' if ok else 'FAIL ') + msg); (None if ok else fails.append(msg))
 CANVAS = {'live': ('rpgArea', 334, 232), 'panel': ('spArea', 140, 232), 'desk': ('rsArea', 492, 360)}
@@ -53,7 +53,7 @@ async def main():
         await ev("(g.realLifeOff = true, n.curioPlan = [], g.tutOff = true, g.gold = 180, g.mats = 9, g.checkpoints = [1, 6], g.record = 7, 0)")
         await pg.wait_for_timeout(300)
         # ---- town
-        await hover('descend', 'panel', "h=>h.act==='portal'", ['15 minutes', 'carried'])
+        await hover('descend', 'panel', "h=>h.act==='portal'", ['15 minutes', 'unbanked (lost if the party dies)'])
         await hover('startfloor', 'panel', "h=>h.act==='pickFloor'", ['boss'])
         await hover('build', 'panel', "h=>h.act==='build'", ['Costs', 'gold', 'Souls'])
         await hover('goldtown', 'panel', "h=>/^Gold/.test(h.tip)", ['Merchant'])
@@ -65,11 +65,11 @@ async def main():
         await ev("(n.phase='mapChoice', 0)"); await pg.evaluate(GO, 'dbgEpic'); await pg.evaluate(GO, 'dbgMap'); await ev("(n.phase='walk', g.bag.forEach(e=>{if(e.kind==='item') e.item.identified=true}), 0)")
         await ev("(n.pack=null, n.enemies=[], n.reserve=[], n.phaseT=-60, n.run.gold=45, g.bag.forEach(e=>e.run=true), n.run.blessings.push('moonwell'), n.floorGold=[{id:1,x:205,amount:9,t:0}], n.linger=99, 0)")
         await pg.wait_for_timeout(300)
-        await hover('goldrun', 'panel', "h=>/^Gold/.test(h.tip)", ['Carried: 45', 'town portal', 'whole party dies'])
-        await hover('portal', 'live', "h=>h.act==='toTown'", ['15 minutes', 'safe', 'floor 1', 'blessings', 'stay behind'])
-        await hover('blessing', 'live', "h=>/^Moonwater/.test(h.tip)", ['You get', 'The price', 'trip'])
+        await hover('goldrun', 'panel', "h=>/^Gold/.test(h.tip)", ['Unbanked: 45 (lost if the party dies)', 'town portal'])
+        await hover('portal', 'live', "h=>h.act==='toTown'", ['15 minutes', 'Unbanked now (lost if the party dies)', 'banks them', 'floor 1', 'blessings', 'stay behind'])
+        await hover('blessing', 'live', "h=>/^Moonwater/.test(h.tip)", ['You get', 'The price', 'run'])
         await hover('flow', 'live', "h=>/^Flow/.test(h.tip)", ['x3'])
-        await hover('item', 'panel', "h=>/^bag:/.test(h.tip) && window.__lootnight.S.g.bag.find(e=>'bag:'+e.id===h.tip)?.kind==='item'", ['Carried', 'power'])
+        await hover('item', 'panel', "h=>/^bag:/.test(h.tip) && window.__lootnight.S.g.bag.find(e=>'bag:'+e.id===h.tip)?.kind==='item'", ['Unbanked', 'power'])
         await hover('map', 'panel', "h=>/^bag:/.test(h.tip) && window.__lootnight.S.g.bag.find(e=>'bag:'+e.id===h.tip)?.kind==='map'", ['adds this path'])
         await hover('autosalvage', 'panel', "h=>h.tip==='autosalvage'", ['Souls'])
         await hover('trash', 'panel', "h=>h.tip==='trash'", ['for good'])
@@ -85,11 +85,11 @@ async def main():
         await ev("(n.curio={id:'strongbox', stage:'ask', t:20, max:20}, n.curioAt={id:'strongbox', x:200}, 0)"); await pg.wait_for_timeout(300)
         await hover('curiopick', 'live', "h=>h.act==='curio' && h.arg==='pick'", ['Excel'])
         await ev("(n.curio=null, n.curioAt=null, n.phase='walk', 0)")
-        # ---- the desk's tray: Sleep before and after 23:00 (here, mid-trip), the clock, the wallet
+        # ---- the desk's tray: Sleep before and after 23:00 (here, mid-run), the clock, the wallet
         await ev("(n.clock = 22*60, 0)"); await pg.wait_for_timeout(500)
         await hover('sleepearly', 'desk', "h=>h.act==='sleep'", ['23:00'])
         await ev("(n.clock = 23*60+30, 0)"); await pg.wait_for_timeout(500)
-        await hover('sleep', 'desk', "h=>h.act==='sleep'", ['Ends tonight', 'town portal', 'less tired'])
+        await hover('sleep', 'desk', "h=>h.act==='sleep'", ['Ends tonight', 'Banks this run', 'less tired'])
         await hover('clock', 'desk', "h=>h.tip==='clock'", ['dungeon'])
         await hover('wallet', 'desk', "h=>h.tip==='wallet'", ['Shop'])
         await hover('music', 'desk', "h=>h.act==='music'")

@@ -202,8 +202,8 @@ function townPanelView() {
   return { tab: 'town', builds, floor: f, floorTip: floorPickTip(), descendTip: descendTip(f), canDown: cps[0] !== f, canUp: cps[cps.length - 1] !== f, ...bagView(), ...foot() };
 }
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
-/** The Town portal plate's second line: what it banks, or the trip's time when the run holds nothing yet. */
-const bankLabel = (u = unbanked()) => (u.items || u.gold ? `keep ${u.items} · ${u.gold} g` : '15 min');
+/** The Town portal plate's second line: what it banks, or the way back's time when the run holds nothing yet. */
+const bankLabel = (u = unbanked()) => (u.items || u.gold ? `bank ${u.items} · ${u.gold} g` : '15 min');
 const SVC: Record<ServiceSpot, { name: string; mark: string; line: string }> = {
   forge: { name: 'SALVAGE FORGE', mark: 'anvil', line: 'Melt gear into Souls.' },
   merchant: { name: 'MERCHANT', mark: 'scales', line: 'Buys loot for gold.' },
@@ -531,7 +531,7 @@ function buffList() {
   // run blessings sit right-most: the curio's icon in a dashed frame, "run" (grid doc §5c)
   const counts = new Map<string, number>();
   for (const b of n.run?.blessings ?? []) counts.set(b, (counts.get(b) ?? 0) + 1);
-  for (const [id, k] of counts) { const d = BLESSINGS[id as BlessingId]; out.push({ picon: d.icon, run: true, label: k > 1 ? `x${k}` : 'trip', tip: blessingTip(id as BlessingId, k) }); }
+  for (const [id, k] of counts) { const d = BLESSINGS[id as BlessingId]; out.push({ picon: d.icon, run: true, label: k > 1 ? `x${k}` : 'run', tip: blessingTip(id as BlessingId, k) }); }
   const add = (icon: string, left: number, max: number, tip: string, bad = false) => out.push({ icon, label: `${Math.ceil(left)}s`, bad, sweep: max ? 1 - left / max : undefined, tip });
   if (n.boost > 0) add('can', n.boost, T.MONSTER_BOOST_SEC, `Goblin Fuel\nThe party acts ${Math.round(T.MONSTER_SPEED * 100)}% faster. A sugar crash follows.`);
   if (n.crash > 0) add('crash', n.crash, T.MONSTER_CRASH_SEC, `Sugar crash\nAfter the Goblin Fuel: the party acts ${Math.round(-T.MONSTER_CRASH_SPEED * 100)}% slower.`, true);

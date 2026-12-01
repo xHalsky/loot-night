@@ -7,7 +7,7 @@ import { S, N } from '../core/state';
 import { on } from '../systems/week';
 import { T } from '../config/tuning';
 import { tip } from '../ui/tipText';
-import { moodZone } from '../systems/meters';
+import { moodZone, moodShown } from '../systems/meters';
 import { hasLife } from '../systems/affixes';
 import { END_HINT } from '../data/tips';
 import { tutFlagged } from '../systems/tutorial';
@@ -144,10 +144,10 @@ export function herView(hover = '') {
 export function herTip(key: string): string {
   const n = N(), pc = (v: number) => `${Math.round(v * 100)}%`;
   switch (key) {
-    case 'mood': return tip('Her mood', 'It sours when she catches you gaming or you ignore her, and gets better when you are sweet to her.',
-      'If it runs out, she pulls the plug: the night ends, this trip is lost, and so is half your bag.');
+    case 'mood': return tip(`Her mood: ${moodShown(n.mood)} of ${T.MOOD_MAX}`, 'The hearts at the bottom. It drops when she catches you gaming or you ignore her, and comes back when you are sweet to her.',
+      'At 0 she pulls the plug: the night ends, an unbanked run is lost, and so is half your bag.');
     case 'heard': return tip('Last heard', 'The last thing you heard her do, and where. Her sounds tell you where she is.');
-    case 'patience': return tip(`Her patience: ${Math.round(100 - n.mood)}`, 'The hearts. Every heart she loses brings her to your door sooner. Being sweet wins them back.');
+    case 'patience': return tip(`Her mood: ${moodShown(n.mood)} of ${T.MOOD_MAX}`, `A heart is ${T.MOOD_MAX / 5}. Every heart she loses brings her to your door sooner; being sweet wins them back.`, 'When the last heart goes, she pulls the plug.');
     case 'caught': return tip(`Caught ${n.catches} tonight`, `Every catch sours her mood, and guilt makes the party deal ${pc(T.GUILT_DMG)} less damage for ${T.GUILT_SEC} s.`,
       'The 1st catch also resets Flow. The 3rd turns your monitor off.');
     case 'goodwill': return tip(`Goodwill: ${Math.round(S.g.goodwill)}`, 'Earned by being good to her: answering her, cuddles, chats.',
@@ -157,7 +157,7 @@ export function herTip(key: string): string {
     case 'wake': return tip(`Waking up: ${Math.round(n.apt.wake)}`, `She is stirring. At ${T.WAKE_TEXT} she texts you; when it's full, she gets up.`);
     case 'plate': return tip('The plate', 'Take it and say thanks: the party heals.');
     case 'ask': return tip('She needs something', "Go and bring it. You're away from the PC for a few seconds; the party fights on without you.", 'Ignore her and she gets it herself, by way of your door, and her mood sours.');
-    case 'coming': return tip('Come to bed', 'Go to bed with her. The night ends here like Sleep (this trip is kept), and the morning is the best one.', 'No Witching Hour tonight.');
+    case 'coming': return tip('Come to bed', 'Go to bed with her. The night ends here like Sleep (the run is banked), and the morning is the best one.', 'No Witching Hour tonight.');
     case 'cuddleYes': return tip('Go to her', 'A cuddle. Done well, her mood gets better, you earn Goodwill, and the party hits harder in the next fight.', 'The party fights on without you meanwhile.');
     case 'cuddleNo': return tip('Stay', 'Keep playing. She will not be happy.');
     case 'door': return on('lean')
