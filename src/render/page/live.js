@@ -976,9 +976,11 @@ function liveTown(ctx, st, t) {
 function liveServicePanel(st, t) {
   const X0 = 4, PW = W - 4, S0 = st.svc;
   panelFrame();
-  serviceHead(X0, PW, 14, S0.name, S0.mark, S0.line);
+  serviceHead(X0, PW, 14, S0.name, S0.mark, S0.modes ? '' : S0.line);
   panelHit(X0, 14, 40, 10, 'svcClose', '', 'Back to the list of buildings.');
-  const y0 = 36;
+  if (S0.modes) svcModes(X0, PW, 25, S0.modes);   // Sell | Gamble, Salvage | Reroll (#221)
+  if (S0.gamble) { gamblePage(X0, PW, 39, S0.gamble, t); footerMoney(X0, PW, st, true); return; }
+  const y0 = S0.modes ? 39 : 36;
   S0.cells.forEach((c, k) => {
     const x = X0 + 2 + (k % 6) * 22, y = y0 + Math.floor(k / 6) * 22;
     liveCell(x, y, c && c.locked ? null : c);
@@ -989,8 +991,22 @@ function liveServicePanel(st, t) {
     panelHit(x, y, 21, 21, 'svcPick', c.id, 'bag:' + c.id);
   });
   let y = y0 + Math.ceil(S0.cells.length / 6) * 22 + 4;
-  if (S0.reveal) {
-    const R = S0.reveal, q = R.t;
+  if (S0.mode === 'reroll') { rerollPage(X0, PW, y, S0); footerMoney(X0, PW, st, true); return; }
+  if (S0.reveal) revealCard(X0, PW, y, S0.reveal);
+  else {
+    const w0 = zl9(S0.summary, X0 + 4, y, 'tiny', P.u6, { shadow: P.void });
+    if (S0.soul) soulGlyph(X0 + 6 + w0, y - 1);
+    for (const [k, ln] of wrapTiny(S0.why, PW - 8).entries()) text(ln, X0 + 4, y + 8 + k * 7, 'tiny', P.u4, { shadow: P.void });
+    flatButton(X0 + 4, y + 25, PW - 8, S0.button, S0.ok, S0.soul);
+    if (S0.ok) panelHit(X0 + 4, y + 25, PW - 8, 15, 'svcRun', '', S0.tip || '');
+    for (const [k, ln] of wrapTiny(S0.note || '', PW - 8).entries()) text(ln, X0 + 4, y + 46 + k * 7, 'tiny', P.u4, { shadow: P.void });
+  }
+  footerMoney(X0, PW, st, true);
+}
+// the reveal card (the Appraiser's IDENTIFIED, a gamble's GAMBLED): sparks while looking, a flash, the item's lines
+function revealCard(X0, PW, y, R) {
+  {
+    const q = R.t;
     if (q < 1.4) {
       const pulse = q > 0.9 ? (q - 0.9) / 0.5 : 0;
       wellU(X0 + 2, y, PW - 4, 70, { v: 0.08 });
@@ -1010,7 +1026,7 @@ function liveServicePanel(st, t) {
       shadowU(X0 + 2, y, PW - 4, H, { k: 0.6, r: 4, dx: 2, dy: 3 });
       leatherU(X0 + 3, y + 1, PW - 6, H - 2, { v: 0.13, vig: 0.25 });
       mouldU(X0 + 2, y, PW - 4, H, { mat: M_MAGIC, k: 1, bosses: false });
-      text('IDENTIFIED', X0 + 8, y + 6, 'silkb', P.arcane, { shadow: P.void });
+      text(R.title || 'IDENTIFIED', X0 + 8, y + 6, 'silkb', P.arcane, { shadow: P.void });
       liveCell(X0 + 8, y + 15, R.cell);
       for (const [k, ln] of wrapTiny(R.name, PW - 40).slice(0, 2).entries()) text(ln, X0 + 33, y + 17 + k * 7, 'tiny', rc, { shadow: P.void });
       text(R.sub, X0 + 33, y + 31, 'tiny', P.u5, { shadow: P.void });
@@ -1024,15 +1040,62 @@ function liveServicePanel(st, t) {
       }
       if (flash) for (let j = y; j < y + H; j++) for (let i = X0 + 2; i < X0 + PW - 2; i++) if (((i + j) & 1) === 0) putI(i, j, P.moon);
     }
-  } else {
-    const w0 = zl9(S0.summary, X0 + 4, y, 'tiny', P.u6, { shadow: P.void });
-    if (S0.soul) soulGlyph(X0 + 6 + w0, y - 1);
-    for (const [k, ln] of wrapTiny(S0.why, PW - 8).entries()) text(ln, X0 + 4, y + 8 + k * 7, 'tiny', P.u4, { shadow: P.void });
-    flatButton(X0 + 4, y + 25, PW - 8, S0.button, S0.ok, S0.soul);
-    if (S0.ok) panelHit(X0 + 4, y + 25, PW - 8, 15, 'svcRun', '', S0.tip || '');
-    for (const [k, ln] of wrapTiny(S0.note || '', PW - 8).entries()) text(ln, X0 + 4, y + 46 + k * 7, 'tiny', P.u4, { shadow: P.void });
   }
-  footerMoney(X0, PW, st, true);
+}
+// a service's two pages (#221): two tabs under its name, the one open lit like the panel's own tabs
+function svcModes(X0, PW, y, modes) {
+  const w = Math.floor((PW - 6) / modes.length);
+  modes.forEach((m, k) => {
+    const x = X0 + 3 + k * w;
+    plateU(x, y, w - 2, 11, m.on ? { top: 0.5, bot: 0.26, hi: 0.82 } : { top: 0.24, bot: 0.14, hi: 0.36, lo: 0.06 });
+    if (m.on) rectI(x + 2, y + 10, w - 6, 1, P.gold);
+    text(m.label, x + (w - 2) / 2, y + 3, 'tiny', m.on ? P.moon : P.u4, { align: 'c', shadow: P.void });
+    panelHit(x, y, w - 2, 11, m.on ? '' : 'svcMode', m.id, m.tip);
+  });
+}
+// the Merchant's Gamble page (#221): whose class gear (four chips), six slots with the price, the odds; a gamble's reveal
+function gamblePage(X0, PW, y, G, t) {
+  const cw = Math.floor((PW - 4) / G.heroes.length);
+  G.heroes.forEach((h, k) => {
+    const x = X0 + 2 + k * cw;
+    plateU(x, y, cw - 2, 10, h.on ? { top: 0.46, bot: 0.24, hi: 0.8 } : { top: 0.2, bot: 0.12, hi: 0.32, lo: 0.06 });
+    if (h.on) frameI(x, y, cw - 2, 10, P[CLASS_COL[h.id === 'healer' ? 'priest' : h.id]] ?? P.gold);
+    text(h.label, x + (cw - 2) / 2, y + 2, 'tiny', h.on ? P.moon : P.u4, { align: 'c', shadow: P.void });
+    panelHit(x, y, cw - 2, 10, 'gambleFor', h.id, h.tip);
+  });
+  const sw = Math.floor((PW - 6) / 2), y1 = y + 13;
+  G.slots.forEach((sl, k) => {
+    const x = X0 + 2 + (k % 2) * (sw + 2), yy = y1 + Math.floor(k / 2) * 25;
+    plateU(x, yy, sw, 23, G.ok ? { top: 0.34, bot: 0.18, hi: 0.6 } : { top: 0.2, bot: 0.12, hi: 0.3, lo: 0.06 });
+    itemCell(x + 1, yy + 1, { icon: sl.icon, r: 'common' }, {});
+    if (sl.cls) rectI(x + 2, yy + 2, 1, 19, P[CLASS_COL[sl.cls === 'healer' ? 'priest' : sl.cls]] ?? P.u6);
+    text(sl.label, x + 25, yy + 4, 'tiny', G.ok ? P.moon : P.u4, { shadow: P.void });
+    text(G.price + ' g', x + 25, yy + 13, 'tiny', G.ok ? P.gold : P.u4, { shadow: P.void });
+    panelHit(x, yy, sw, 23, G.ok ? 'gamble' : '', sl.slot, sl.tip);
+  });
+  const y2 = y1 + 3 * 25 + 2;
+  if (G.reveal) { revealCard(X0, PW, y2, G.reveal); return; }
+  let ly = y2;
+  for (const ln of wrapTiny(`Floor ${G.level} items. ${G.odds}`, PW - 8)) { text(ln, X0 + 4, ly, 'tiny', P.u5, { shadow: P.void }); ly += 7; }
+  if (G.why) text(G.why, X0 + 4, ly + 2, 'tiny', P.crimson, { shadow: P.void });
+}
+// the Forge's Reroll page (#221): under the bag, the picked item's stats as buttons with the price; paid, the old stat
+// and two new rolls to pick from
+function rerollPage(X0, PW, y, S0) {
+  const R = S0.reroll;
+  if (!R) { for (const [k, ln] of wrapTiny(S0.why, PW - 8).entries()) text(ln, X0 + 4, y + k * 7, 'tiny', P.u4, { shadow: P.void }); return; }
+  const name = wrapTiny(R.name, PW - 8)[0];
+  text(name, X0 + 4, y, 'tiny', P[RARITY_TEXT[R.rarity]] || P.u6, { shadow: P.void });
+  const rows = R.options || R.lines;
+  text(R.options ? 'Keep one:' : `Reroll a stat: ${R.cost} g${R.times ? ` (rerolled ${R.times}x)` : ''}`, X0 + 4, y + 8, 'tiny', R.options || R.ok ? P.u6 : P.u4, { shadow: P.void });
+  rows.forEach((r, k) => {
+    const yy = y + 17 + k * 13, ok = R.options ? true : R.ok;
+    plateU(X0 + 3, yy, PW - 6, 12, ok ? { top: 0.34, bot: 0.18, hi: 0.6 } : { top: 0.2, bot: 0.12, hi: 0.3, lo: 0.06 });
+    if (R.options) text(r.old ? 'old' : 'new', X0 + PW - 7, yy + 3, 'tiny', r.old ? P.u4 : P.gold, { align: 'r', shadow: P.void });
+    else if (k === R.line) rectI(X0 + 3, yy, 1, 12, P.gold);
+    text(r.text, X0 + 7, yy + 3, 'tiny', r.bad ? P.crimson : P.g6, { shadow: P.void });
+    panelHit(X0 + 3, yy, PW - 6, 12, R.options ? 'rerollKeep' : ok ? 'rerollLine' : '', k, r.tip);
+  });
 }
 
 // ---- the item window over the panel's top block (#49, #206; grid doc 5c): the item clicked (its cell, its name in

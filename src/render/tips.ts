@@ -31,7 +31,7 @@ export function goldTip(): string {
     'Dawn, or her pulling the plug, loses it too.');
   return tip('Gold',
     'Enemies drop it (click the coins), every floor you clear pays some, and the Merchant in town buys loot.',
-    'Spend it in town on buildings, and on identifying items.',
+    'Spend it in town: buildings, identifying items, gambling at the Merchant, rerolls at the Forge.',
     n.location === 'dungeon' && 'Gold picked up this run is unbanked (lost if the party dies) until the town portal or Sleep banks it.');
 }
 /** The Souls counter. */

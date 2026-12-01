@@ -1,7 +1,7 @@
 // The battle area's view model (V2, #67): the game's state, read once a frame and handed to the renderer
 // (src/render/page/live.js). Rules never live here; this file only reads S.g / N() and lays things out on the grid.
 import { T } from '../config/tuning';
-import { S, N, RARITIES, type Enemy, type Hero, type HeroId, type Item, type BagEntry, type Stat, type ServiceSpot } from '../core/state';
+import { S, N, RARITIES, type Enemy, type Hero, type HeroId, type Item, type BagEntry, type Stat, type ServiceSpot, type Slot } from '../core/state';
 import { ENEMY_BY_ID, bossFor } from '../data/enemies';
 import { MAP_INFO, RARITY_COLOR, CLASS_ICON, isClassSlot } from '../data/items';
 import { canWear } from '../systems/gear';
@@ -31,6 +31,8 @@ import { isLocked, entryName, lootHolding } from '../systems/loot';
 import { pileOf } from '../systems/gold';
 import { BLESSINGS, type BlessingId } from '../data/blessings';
 import { popView, runCardView } from './itemCard';
+import { gamblePrice, gambleBlocked, gambleFor, gambleLevel, rerollCost } from '../systems/sinks';
+import { tip } from '../ui/tipText';
 import { goldTip, soulsTip, recordTip, flowTip, portalTip, descendTip, floorPickTip, buildTip, buildSays, serviceTip, blessingTip, blessChoiceTip } from './tips';
 
 /** The live battle area replaces the old one whenever the party is in the dungeon (the floor map too), and in town
@@ -217,7 +219,8 @@ function servicePanelView(svc: ServiceSpot) {
     const e = g.bag[k], c = cellOf(e);
     if (e) {
       const ok = serviceApplies(svc, e), v = ok ? serviceSum(svc, [e.id]) : 0;
-      Object.assign(c, { applies: ok, picked: picked.includes(e.id), sel: false, badge: !ok ? '' : svc === 'forge' ? `+${v}` : svc === 'auction' ? `$${v}` : `${v}g`, badgeCol: svc === 'forge' ? 'u6' : 'gold' });
+      const rr = svc === 'forge' && n.svcMode === 'reroll';   // the reroll (#221): each item's price
+      Object.assign(c, { applies: ok, picked: picked.includes(e.id), sel: false, badge: !ok ? '' : rr && e.kind === 'item' ? `${rerollCost(e.item)}g` : svc === 'forge' ? `+${v}` : svc === 'auction' ? `$${v}` : `${v}g`, badgeCol: svc === 'forge' && !rr ? 'u6' : 'gold' });
     }
     cells.push(c);
   }
@@ -233,16 +236,67 @@ function servicePanelView(svc: ServiceSpot) {
   if (svc === 'appraiser') {
     S0.why = 'Only the unknown ones: epics and legendaries.';
     S0.summary = k ? `Identify: ${sum} g (${T.COST_IDENTIFY_MIN} min)` : 'Pick an unknown item.'; S0.button = `Identify · ${sum} g`; S0.ok = k > 0 && g.gold >= sum;
-    const a = n.appraised, e = a && g.bag.find(x => x.id === a.id);
-    if (a && e && e.kind === 'item' && a.t < 6) {
-      const it = e.item, sp = it.special ? specialText(it) : null, who = it.legend ? LEGEND_BY_ID[it.legend].hero : it.set ? SET_BY_ID[it.set].hero : it.cls ?? null;
-      const lines: [string, string, string][] = it.affixes.map(x => [`${x.amount >= 0 ? '+' : ''}${x.amount} ${STAT_LABEL[x.stat]}`, x.amount >= 0 ? 'g6' : 'crimson', '']);
-      if (sp) lines.push([SPECIAL_BY_ID[it.special!].suffix, sp.life ? 'real life' : 'cross', sp.text]);
-      if (it.legend) lines.push([LEGEND_BY_ID[it.legend].name, 'rule', LEGEND_BY_ID[it.legend].rule]);
-      S0.reveal = { t: a.t, cell: cellOf(e), name: it.name, sub: `${cap(it.rarity)} ${it.slot}`, who: who ? `For ${heroLabel(who)}` : '', lines };
-    }
+    const a = n.appraised;
+    if (a && a.t < 6) S0.reveal = revealOf(a.id, a.t, 'IDENTIFIED');
+  }
+  if (svc === 'merchant' || svc === 'forge') {   // two pages each (#221): Sell or Gamble, Salvage or Reroll
+    const mode = n.svcMode ?? (svc === 'forge' ? 'salvage' : 'sell'), pages = svc === 'forge' ? ['salvage', 'reroll'] as const : ['sell', 'gamble'] as const;
+    Object.assign(S0, { mode, modes: pages.map(id => ({ id, label: cap(id), on: id === mode, tip: MODE_TIP[id] })) });
+    if (mode === 'gamble') Object.assign(S0, { gamble: gambleView() });
+    if (mode === 'reroll') Object.assign(S0, rerollView(picked[0]));
   }
   return { tab: 'town', svc: S0, ...foot() };
+}
+const MODE_TIP: Record<'sell' | 'gamble' | 'salvage' | 'reroll', string> = {
+  sell: 'Sell\nPick items from your bag; the Merchant pays gold for them at once.',
+  gamble: 'Gamble\nPay gold for an item of the slot you pick. You see how good it is only once it is yours.',
+  salvage: 'Salvage\nPick items from your bag; the Forge melts them into Souls.',
+  reroll: 'Reroll\nPick an item, then one of its stats (say, its +5 Armor). Pay gold to roll that stat again, then keep the old one or take one of two new rolls. The other stats stay.',
+};
+/** The reveal card (the Appraiser's, a gamble's): the item's cell, name, kind, whose it is, its lines. */
+function revealOf(id: string, t: number, title: string) {
+  const e = S.g.bag.find(x => x.id === id);
+  if (!e || e.kind !== 'item') return null;
+  const it = e.item, sp = it.identified && it.special ? specialText(it) : null, who = it.legend ? LEGEND_BY_ID[it.legend].hero : it.set ? SET_BY_ID[it.set].hero : it.cls ?? null;
+  const lines: [string, string, string][] = it.identified ? it.affixes.map(x => [`${x.amount >= 0 ? '+' : ''}${x.amount} ${STAT_LABEL[x.stat]}`, x.amount >= 0 ? 'g6' : 'crimson', '']) : [['Unidentified: the Appraiser reveals it.', 'u5', '']];
+  if (sp) lines.push([SPECIAL_BY_ID[it.special!].suffix, sp.life ? 'real life' : 'cross', sp.text]);
+  if (it.legend && it.identified) lines.push([LEGEND_BY_ID[it.legend].name, 'rule', LEGEND_BY_ID[it.legend].rule]);
+  return { t, title, cell: cellOf(e), name: entryName(e), sub: `${cap(it.rarity)} ${it.slot}`, who: who ? `For ${heroLabel(who)}` : '', lines };
+}
+const GAMBLE_SLOTS: Slot[] = ['weapon', 'helm', 'armor', 'boots', 'ring', 'trinket'];
+/** The Merchant's Gamble page: whose class gear, six slots, the price, the odds; the last gamble's reveal. */
+function gambleView() {
+  const n = N(), price = gamblePrice(), why = gambleBlocked(), who = gambleFor();
+  const pc = (k: number) => Math.round(T.GAMBLE_ODDS[k] * 100);
+  const g = n.gambled && n.gambled.t < 6 ? revealOf(n.gambled.id, n.gambled.t, 'GAMBLED') : null;
+  return {
+    price, ok: !why, why, level: gambleLevel(),
+    heroes: S.g.heroes.map(h => ({ id: h.id, label: HERO_CLASS[h.id], on: h.id === who, tip: `${HERO_CLASS[h.id]}\nA weapon, helm or armor gambled now is ${heroLabel(h.id)}'s class gear. Boots, rings and trinkets fit anyone.` })),
+    slots: GAMBLE_SLOTS.map(sl => ({ slot: sl, label: cap(sl), icon: isClassSlot(sl) ? CLASS_ICON[who][sl] : sl === 'trinket' ? 'amulet' : sl, cls: isClassSlot(sl) ? who : null,
+      tip: tip(`Gamble: ${isClassSlot(sl) ? `${HERO_CLASS[who]}'s ${sl}` : sl}`, `Pay ${price} gold for a random ${sl} from floor ${gambleLevel()} (your record). Takes ${T.GAMBLE_MIN} minutes of tonight.`,
+        `It could be: uncommon ${pc(1)}%, rare ${pc(2)}%, epic ${pc(3)}%, legendary ${pc(4)}%. Epic and legendary come unidentified.`, why && `Not now: ${why}`) })),
+    odds: `Rare or better ${pc(2) + pc(3) + pc(4)}%, epic or better ${pc(3) + pc(4)}%.`,
+    reveal: g,
+  };
+}
+/** The Forge's Reroll page: the bag (identified items with lines), the picked item's lines with the price, or the
+ *  three lines to choose from once one is paid for. */
+function rerollView(id: string | undefined) {
+  const n = N(), e = id ? S.g.bag.find(x => x.id === id) : undefined;
+  const line = (x: { stat: Stat; amount: number }) => `${x.amount >= 0 ? '+' : ''}${x.amount} ${STAT_LABEL[x.stat]}`;
+  if (!e || e.kind !== 'item') return { why: 'Pick an item, then the stat you want to change. Commons have no stats to reroll.', summary: '', reroll: null };
+  const it = e.item, cost = rerollCost(it), ok = S.g.gold >= cost, r = n.reroll && n.reroll.id === it.id ? n.reroll : null;
+  return {
+    why: '', summary: '',
+    reroll: {
+      name: it.name, rarity: it.rarity, cost, ok, times: it.rerolls ?? 0,
+      lines: it.affixes.map((x, k) => ({ text: line(x), bad: x.amount < 0, tip: tip(`Reroll ${line(x)}`, `Pay ${cost} gold to roll this stat again. Then you pick: keep it, or take one of two new rolls. The item's other stats stay. Takes ${T.REROLL_MIN} minutes of tonight.`,
+        k === 0 ? 'Its main stat: the kind stays, only the number changes.' : x.amount < 0 ? 'A minus stays a minus: maybe another stat, another size.' : 'It may turn into a stat the item doesn\'t have yet.',
+        `Each reroll of this item costs ${Math.round((T.REROLL_STEP - 1) * 100)}% more than the last.`, !ok && `Not now: needs ${cost} gold.`) })),
+      options: r ? r.options.map((x, k) => ({ text: line(x), bad: x.amount < 0, old: k === 0, tip: k === 0 ? tip('Keep the old stat', `${line(x)} stays. The gold is spent either way.`) : tip('Take this one', `${line(r.options[0])} becomes ${line(x)}.`) })) : null,
+      line: r ? r.line : -1,
+    },
+  };
 }
 function treePanelView(hov: string | null) {
   const n = N(), g = S.g, hero = treeHero(), bought = [...(g.trees?.[hero] ?? [])] as NodeId[];

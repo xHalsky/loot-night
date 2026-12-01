@@ -1,5 +1,5 @@
 import { T } from '../config/tuning';
-import { S, N, uid, RARITIES, SLOTS, type Night, type BagEntry, type Item, type Rarity, type Stat, type MapKind, type Slot, type Enemy, type HeroId } from '../core/state';
+import { S, N, uid, RARITIES, SLOTS, type Night, type BagEntry, type Item, type Rarity, type Stat, type MapKind, type Slot, type Enemy, type HeroId, type Affix } from '../core/state';
 import { pick, weighted, chance, rand } from '../core/rng';
 import { ADJECTIVES, SLOT_STATS, nounsFor, isClassSlot, SOFT_NOUNS, METAL_ADJECTIVES, STAT_BASE, RARITY_MULT, HAS_DOWNSIDE, MAP_INFO, FEATHER, RARITY_COLOR } from '../data/items';
 import { toastAs } from '../core/fx';
@@ -61,21 +61,30 @@ function rollSpecial(rarity: Rarity): SpecialAffix | null {
   return null;
 }
 
+/** What a gamble asks of a new item (#221): its rarity, its slot, and for a weapon, helm or armor whose it is. */
+export interface GenOpts { rarity?: Rarity; slot?: Slot; cls?: HeroId }
 /** A new item. up: shift the rolled rarity up (Gilded Hand). Loot rules (#52, 1.8): a main stat line, then at most
  *  AFFIX_LINES by rarity (common 0 to epic and legendary 3); the downside (rare up) and a special affix each count as
  *  one. Every legendary is a named one with a rule for a hero in the party; an epic may be a set piece. */
-export function genItem(ilvl: number, minRarity = 0, up = 0): Item {
-  let rarity = rollRarity(ilvl, minRarity);
-  if (up) rarity = RARITIES[Math.min(RARITIES.length - 1, RARITIES.indexOf(rarity) + up)];
-  if (S.g.night?.floorMap === 'cursed' && S.g.night.location === 'dungeon') { if (RARITIES.indexOf(rarity) === 1) setRareWhy('cursed'); rarity = RARITIES[Math.min(RARITIES.length - 1, RARITIES.indexOf(rarity) + 1)]; }
+export function genItem(ilvl: number, minRarity = 0, up = 0, o: GenOpts = {}): Item {
+  let rarity = o.rarity ?? rollRarity(ilvl, minRarity);
   let witched = false;
-  if (isWitching() && rarity !== 'legendary' && chance(T.WITCHING_UPGRADE)) { rarity = RARITIES[RARITIES.indexOf(rarity) + 1]; witched = true; }   // the Witching Hour shifts it up
+  if (!o.rarity) {   // a drop; a gamble (o.rarity) has its own odds and nothing shifts it (#221)
+    if (up) rarity = RARITIES[Math.min(RARITIES.length - 1, RARITIES.indexOf(rarity) + up)];
+    if (S.g.night?.floorMap === 'cursed' && S.g.night.location === 'dungeon') { if (RARITIES.indexOf(rarity) === 1) setRareWhy('cursed'); rarity = RARITIES[Math.min(RARITIES.length - 1, RARITIES.indexOf(rarity) + 1)]; }
+    if (isWitching() && rarity !== 'legendary' && chance(T.WITCHING_UPGRADE)) { rarity = RARITIES[RARITIES.indexOf(rarity) + 1]; witched = true; }   // the Witching Hour shifts it up
+  }
   const inParty = (id: string) => S.g.heroes.some(h => h.id === id);
-  const legend = rarity === 'legendary' ? pick(LEGENDS.filter(l => inParty(l.hero))) : undefined;
-  const set = rarity === 'epic' && chance(T.SET_CHANCE) ? pick(SETS.filter(s => inParty(s.hero))) : undefined;
-  const slot = legend?.slot ?? (set ? pick(SET_SLOTS) : pick(SLOTS));
+  // a slot asked for (a gamble): a legendary or a set piece only where one fits that slot (and that class); else epic
+  const fits = (slot: Slot, hero: HeroId) => (!o.slot || slot === o.slot) && (!o.cls || !isClassSlot(slot) || hero === o.cls);
+  const legends = LEGENDS.filter(l => inParty(l.hero) && fits(l.slot, l.hero));
+  if (rarity === 'legendary' && !legends.length) rarity = 'epic';
+  const legend = rarity === 'legendary' ? pick(legends) : undefined;
+  const sets = SETS.filter(s => inParty(s.hero) && (!o.slot || (SET_SLOTS as Slot[]).includes(o.slot)) && fits(o.slot ?? 'weapon', s.hero));
+  const set = rarity === 'epic' && sets.length && chance(T.SET_CHANCE) ? pick(sets) : undefined;
+  const slot = legend?.slot ?? o.slot ?? (set ? pick(SET_SLOTS) : pick(SLOTS));
   // class gear (#113): a weapon, helm or armor is for one hero in the party (a legendary's or a set's own hero)
-  const cls: HeroId | undefined = isClassSlot(slot) ? legend?.hero ?? set?.hero ?? pick(S.g.heroes.map(h => h.id)) ?? 'knight' : undefined;
+  const cls: HeroId | undefined = isClassSlot(slot) ? legend?.hero ?? set?.hero ?? o.cls ?? pick(S.g.heroes.map(h => h.id)) ?? 'knight' : undefined;
   const mult = RARITY_MULT[rarity];
   const pool = [...SLOT_STATS[slot]];
   const affixes: { stat: Stat; amount: number }[] = [];
@@ -104,6 +113,21 @@ export function genItem(ilvl: number, minRarity = 0, up = 0): Item {
   const value = Math.round(6 * ilvl * mult * mult + 3 * (affixes.length - 1 + (sp ? 1 : 0)) + (sp ? 10 * mult : 0) + (legend || set ? 10 * mult : 0));
   return { id: uid(), name, slot, rarity, ilvl, affixes, value, identified: ri < 3, ...(sp ? { special: sp.id, specialAmt } : {}), ...(witched ? { witched } : {}),
     ...(legend ? { legend: legend.id } : {}), ...(set ? { set: set.id } : {}), ...(cls ? { cls } : {}) };
+}
+
+/** One affix line rolled again (the Forge's reroll, #221): the main line (0) keeps its stat and rolls its amount; a
+ *  bonus line rolls a stat the item doesn't have yet; the downside (a minus) rolls another downside. */
+export function rollAffixLine(it: Item, i: number): Affix {
+  const a = it.affixes[i], mult = RARITY_MULT[it.rarity], others = it.affixes.filter((_, k) => k !== i).map(x => x.stat);
+  if (a.amount < 0) {
+    const free = (['atk', 'hp', 'armor', 'speed', 'crit'] as Stat[]).filter(s => !others.includes(s));
+    const stat = free.length ? pick(free) : a.stat;
+    return { stat, amount: -round1(statBase(stat, it.ilvl) * 0.6 * rand(0.8, 1.2)) };
+  }
+  if (i === 0) return { stat: a.stat, amount: round1(statBase(a.stat, it.ilvl) * mult * rand(0.8, 1.15)) };
+  const free = SLOT_STATS[it.slot].filter(s => !others.includes(s));
+  const stat = free.length ? pick(free) : a.stat;
+  return { stat, amount: round1(statBase(stat, it.ilvl) * mult * rand(0.8, 1.15) * 0.6) };
 }
 
 /** Adjective + noun, plus "of X" only when the item has a special affix (#44): a suffix means a special effect.

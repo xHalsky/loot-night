@@ -58,8 +58,8 @@ panel's Town tab, never in a window over the town:
 |---|---|---|---|---|
 | Appraiser | top left | A violet-slate tower: a crystal glowing on the spire with runes circling it, the eye window, star banners, a brass telescope; a curio shop with a crystal ball at its foot; the appraiser stands in a rune circle on the street | identify epics (`IDENTIFY_COST.epic`) and legendaries, one at a time; the reveal | gold, 10 min |
 | Auction House | right of the cathedral | A pale guildhall: columned porch, a gold coin in the pediment, coin banners, a bell tower, lots glowing on two pedestals; the auctioneer on the steps, bidders raising paddles | list for dollars, paid next morning, price × the night's market factor (`MARKET_RANGE`) | 5 min each |
-| Merchant | east side of the plaza | A wooden shop with a striped awning, a window of bottles, a counter of fruit and potions, two market stalls on the plaza | sell for gold (unidentified items at `UNIDENTIFIED_VENDOR_MULT`) | free |
-| Salvage Forge | south, right of the avenue | A stone smithy with its hearth open to the street, a tall chimney; a lean-to with tools on the wall, a heap of broken blades, helms and shields, the anvil, a steaming quench barrel; the smith hammering, sparks | break into Souls (`SALVAGE_YIELD` 1/2/4/8/16 by rarity) | free |
+| Merchant | east side of the plaza | A wooden shop with a striped awning, a window of bottles, a counter of fruit and potions, two market stalls on the plaza | sell for gold (unidentified items at `UNIDENTIFIED_VENDOR_MULT`); **gamble** gold for an item of a slot you pick (#221) | free; a gamble `GAMBLE_MIN` (5 min) |
+| Salvage Forge | south, right of the avenue | A stone smithy with its hearth open to the street, a tall chimney; a lean-to with tools on the wall, a heap of broken blades, helms and shields, the anvil, a steaming quench barrel; the smith hammering, sparks | break into Souls (`SALVAGE_YIELD` 1/2/4/8/16 by rarity); **reroll** one stat of an item for gold (#221) | free; a reroll `REROLL_MIN` (5 min) |
 | Defiled Cathedral | top centre | See above | goes in by its nave, down into its crypt: enter the dungeon at the checkpoint | 15 min |
 
 **A service is a page of the Town tab** (`servicePanelView` / `liveServicePanel`): a header with its name, mark and
@@ -70,8 +70,28 @@ items to pick them (a gold frame and a tick), then one button does them all: "Sa
 may pay more); the Forge reminds you that AUTO melts commons and uncommons as they drop. The Appraiser takes one
 item at a time: "Looking closely..." with a ring of sparks, then a flash and the IDENTIFIED card (the item, its
 rarity and slot, whose legendary or set piece it is on its own row, "For Hixx (Rogue)", its lines, its special or
-legendary rule) that stays for a few seconds. Locked items refuse every action. The Town
+legendary rule) that stays for a few seconds. Locked items refuse every action (but a reroll). The Town
 tab keeps an "Enter the dungeon · floor N" button, and the cathedral on the map goes down too.
+
+**Gold sinks after the city** (#221; `systems/sinks.ts`). The city's 12 levels (10,150 g) and identifying were all
+gold bought, so from week two gold piled up with nothing to buy (14-night bot campaigns: the city done by night 11,
+then about 1,000 g a night of gold and loot with nowhere to go, 3,800 g on hand by the second Sunday). Two sinks
+that never run out, each a page of its building (two tabs under its name: **Sell | Gamble**, **Salvage | Reroll**):
+- **The Merchant gambles** (Diablo 2's way). Four class chips (whose weapon, helm or armor it will be; boots, rings
+  and trinkets fit anyone) and six slots, each with the price: `GAMBLE_PRICE_BASE` + `GAMBLE_PRICE_PER_ILVL` × your
+  record depth (floor 10: 400 g). The item rolls at that depth on the gamble's own odds (`GAMBLE_ODDS`: uncommon 50%,
+  rare 33%, epic 13%, legendary 4%; no commons; a slot with no legendary for that class rolls epic), lands in the bag
+  banked, and shows on a GAMBLED card; epics and legendaries come unidentified, like a drop (the Appraiser is one
+  more sink). Pity, the first-legendary rule and the Witching Hour don't touch it. On average a gamble sells back for
+  about 36% of its price, so it is a real sink; about one in six is epic or better (floor drops at floor 10: 1.3%), so
+  it is where surplus gold turns into upgrades: 2 to 3 gambles a night take week two's surplus.
+- **The Forge rerolls one stat** (Diablo 3's Mystic). Pick an identified item with stats (locked ones too: nothing is
+  lost; commons have none), then one of its stats: pay, and choose between the old stat and two new rolls. The main
+  stat keeps its kind and rolls its number; another stat may become one the item doesn't have; a minus stays a minus.
+  The price is `REROLL_BASE` by rarity × (1 + `REROLL_PER_ILVL` × item level) (a floor-10 rare: 110 g), ×
+  `REROLL_STEP` (1.5) for every earlier reroll of that item, shown on each item's cell. Leaving the page with a
+  reroll waiting keeps the old stat. Value and name don't change.
+`npx tsx --import ./test/seed.mjs test/sinks.ts` checks the rules; `python3 test/sinks.py` shoots both pages.
 
 **Build plots.** Four plots, each fixed to one building (`src/data/city.ts`): Library (left of the cathedral),
 Treasury (top right), Training Grounds (south, left of the avenue), Inn (bottom right). An unbuilt plot is cleared
@@ -117,6 +137,13 @@ buildings a night and a 7-night campaign does not finish it (all three levels co
 results screen counts your bag too: "Sell and salvage your bag in the city: it pays for the Inn."
 
 ## Decisions
+
+- **Gold sinks: the Merchant gambles, the Forge rerolls a stat** (0.146.0, #221; Paweł picked both of the four
+  options). Measured before: gold had nothing to buy from week two. Rejected: a rotating Merchant stock (a shop
+  of fixed items is a smaller thrill than an unknown roll, and needs restocking rules); more city levels (they run out
+  again). My calls, for review: the price by record depth; the odds; no commons; gambles unidentified at epic and up;
+  the reroll keeps the old stat as a choice (never makes an item worse) and climbs 1.5x per item; locked items can be
+  rerolled; worn gear has to come off first. The bots don't gamble or reroll yet, so the seeded sims don't move.
 
 - **The cathedral's name: the Defiled Cathedral** (0.140.0, #215; Paweł, 2026-11-30: "give it some in lore spooky
   name on the town screen, so it suggests something happened and the town needs to get rid of the evil within"). On

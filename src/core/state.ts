@@ -20,6 +20,7 @@ export interface Item {
   special?: string; specialAmt?: number;   // a special affix id (src/data/affixes.ts) and its stat or gold amount
   witched?: boolean;             // the Witching Hour shifted it up a rarity
   run?: boolean;                 // picked up this run, not banked yet (#52, 1.4): lost on a wipe, even worn
+  rerolls?: number;              // times the Forge rerolled a line on it (#221): each costs REROLL_STEP more
   legend?: LegendId;             // a legendary: its rule (src/data/legendaries.ts, #52 1.8)
   set?: SetId;                   // a set piece
   cls?: HeroId;                  // class gear (#113): a weapon, helm or armor only this hero can wear; boots, rings and trinkets have none
@@ -297,6 +298,9 @@ export interface Night {
   selected: string | null; heroTab: number;
   townTab?: 'town' | 'inventory' | 'tree'; treeHero?: HeroId; treeSel?: string;   // the town side panel's tab; the skill tree shown (#53)
   svc?: ServiceSpot | null; svcPick?: string[]; plotHot?: string | null;           // a service open in the Town tab, the items picked; the plot clicked on the map
+  svcMode?: 'sell' | 'gamble' | 'salvage' | 'reroll';                            // the Merchant's and the Forge's two pages (#221)
+  gambleCls?: HeroId; gambled?: { id: string; t: number } | null;                // whose class gear the Merchant gambles; the last gamble's reveal
+  reroll?: { id: string; line: number; options: Affix[] } | null;                  // a paid reroll waiting for its pick: the old line, then two new ones
   appraised?: { id: string; t: number } | null;                                     // the Appraiser's reveal in the panel
   everCaught: boolean; unidentifiedFound: number;
   goblin: { t: number } | null;

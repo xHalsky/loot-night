@@ -1,4 +1,5 @@
 import type { ServiceSpot, BagEntry } from '../core/state';
+import { canReroll, rerollKeep } from './sinks';
 import { T } from '../config/tuning';
 import { S, N, RARITIES } from '../core/state';
 import { removeEntry, entryName } from './loot';
@@ -119,15 +120,26 @@ export function applyCity() {
 // ---- services in the side panel (grid doc §6b): pick items in the bag grid, then one gold button acts on all of them
 /** Does the item apply here? Locked, unknown and maps never do; at the Appraiser only the unknown ones. */
 export function serviceApplies(svc: ServiceSpot, e: BagEntry): boolean {
+  if (svc === 'forge' && N().svcMode === 'reroll') return e.kind === 'item' && canReroll(e.item);   // the reroll (#221): locked items too, nothing is lost
   if (e.kind !== 'item' || e.item.locked) return false;
   return svc === 'appraiser' ? !e.item.identified : e.item.identified;
 }
-export function openService(svc: ServiceSpot | null) { const n = N(); n.svc = svc; n.svcPick = []; n.appraised = null; n.townTab = 'town'; n.plotHot = null; if (svc) sfx.uiTab(); else sfx.uiClose(); }   // #192: a page opened, a page put away
+export function openService(svc: ServiceSpot | null) { const n = N(); n.svc = svc; n.svcPick = []; n.appraised = null; n.gambled = null; n.reroll = null; n.svcMode = svc === 'forge' ? 'salvage' : svc === 'merchant' ? 'sell' : undefined; n.townTab = 'town'; n.plotHot = null; if (svc) sfx.uiTab(); else sfx.uiClose(); }   // #192: a page opened, a page put away
+/** The Merchant's Sell or Gamble, the Forge's Salvage or Reroll (#221). A paid reroll keeps its old line if left. */
+export function setServiceMode(m: 'sell' | 'gamble' | 'salvage' | 'reroll') {
+  const n = N();
+  if (!n.svc || (n.svc === 'forge') !== (m === 'salvage' || m === 'reroll') || (n.svc === 'merchant') !== (m === 'sell' || m === 'gamble')) return;
+  if (n.reroll) rerollKeep(0);
+  n.svcMode = m; n.svcPick = []; n.gambled = null; sfx.uiTab();
+}
 export function servicePick(id: string) {
   const n = N(), e = S.g.bag.find(x => x.id === id);
   if (!n.svc || !e || !serviceApplies(n.svc, e)) { sfx.refuse(); return; }
   const p = (n.svcPick ??= []);
-  if (n.svc === 'appraiser') { n.svcPick = p.includes(id) ? [] : [id]; sfx.ui(); return; }   // one at a time: the reveal
+  if (n.svc === 'appraiser' || (n.svc === 'forge' && n.svcMode === 'reroll')) {   // one at a time: the reveal, the reroll
+    if (n.reroll) rerollKeep(0);
+    n.svcPick = p.includes(id) ? [] : [id]; sfx.ui(); return;
+  }
   if (p.includes(id)) p.splice(p.indexOf(id), 1); else p.push(id);
   sfx.ui();
 }

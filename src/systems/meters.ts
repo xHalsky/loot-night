@@ -80,5 +80,6 @@ export function updateMeters(dt: number) {
   if (n.say?.length) { n.say[0].t -= dt; if (n.say[0].t <= 0) n.say.shift(); }   // her speech bubble at the door (#139)
   n.toasts = n.toasts.filter(t => t.t > 0);
   if (n.reveal) { n.reveal.t -= dt; if (n.reveal.t <= 0) n.reveal = null; }
-  if (n.appraised) n.appraised.t += dt;   // the Appraiser's reveal in the panel: sparks, a flash, the card
+  if (n.appraised) n.appraised.t += dt;
+  if (n.gambled) n.gambled.t += dt;   // the Merchant's gamble (#221): the same reveal   // the Appraiser's reveal in the panel: sparks, a flash, the card
 }

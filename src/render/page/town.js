@@ -10,9 +10,9 @@ const SPOTS = [
   { id: 'library', name: 'Library', kind: 'plot', lv: 1, box: [79, 5, 50, 64], sign: [104, 70], mark: 'book' },
   { id: 'auction', name: 'Auction House', kind: 'service', box: [204, 0, 60, 69], line: 'Sells loot for real money', lines: ['Sells loot for real-life dollars.', 'Paid tomorrow morning: spend it', 'in the Shop app on your phone.'], sign: [234, 70], mark: 'gavel' },
   { id: 'treasury', name: 'Treasury', kind: 'plot', lv: 0, box: [276, 15, 56, 54], sign: [304, 70], mark: 'coin' },
-  { id: 'merchant', name: 'Merchant', kind: 'service', box: [199, 81, 65, 49], line: 'Buys loot for gold', lines: ['Buys your loot for gold, paid at once.', 'Gold buys buildings.'], sign: [242, 132], mark: 'scales' },
+  { id: 'merchant', name: 'Merchant', kind: 'service', box: [199, 81, 65, 49], line: 'Buys loot for gold', lines: ['Buys your loot for gold, paid at once.', 'Gambles: gold for a random item', 'of the slot you pick.'], sign: [242, 132], mark: 'scales' },
   { id: 'training', name: 'Training Grounds', kind: 'plot', lv: 1, box: [79, 143, 77, 47], sign: [117, 192], mark: 'swords' },
-  { id: 'forge', name: 'Salvage Forge', kind: 'service', box: [178, 132, 86, 58], line: 'Melts gear into Souls', lines: ['Melts loot you do not need into Souls.', 'Souls buy skills and buildings.'], sign: [221, 192], mark: 'anvil' },
+  { id: 'forge', name: 'Salvage Forge', kind: 'service', box: [178, 132, 86, 58], line: 'Melts gear into Souls', lines: ['Melts loot you do not need into Souls.', 'Rerolls one stat of an item for gold.'], sign: [221, 192], mark: 'anvil' },
   { id: 'inn', name: 'Inn', kind: 'plot', lv: 1, box: [276, 134, 56, 56], sign: [304, 192], mark: 'tankard' },
 ];
 // the build's city (src/data/city.ts): gold and Souls (were scraps) per level

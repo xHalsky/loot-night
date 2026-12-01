@@ -664,4 +664,15 @@ export const T = {
   SALVAGE_YIELD: [1, 2, 4, 8, 16],
   ZL_PER_VALUE: 1 / 6,
   MARKET_RANGE: [0.8, 1.3] as [number, number],
+  // Gold sinks after the city (#221; docs/design/city.md): they never run out.
+  // The Merchant gambles (Diablo 2's way): gold for an item of a slot you pick, at your record depth, rarity unknown
+  // until bought. Its sell-back is about 40% of the price on average (the sink); 17% of gambles are epic or better.
+  GAMBLE_PRICE_BASE: 50, GAMBLE_PRICE_PER_ILVL: 35,   // a gamble at item level L costs BASE + PER x L (floor 10: 400 g)
+  GAMBLE_ODDS: [0, 0.5, 0.33, 0.13, 0.04],            // common, uncommon, rare, epic, legendary (drops at floor 10: 1.3% epic+)
+  GAMBLE_MIN: 5,                                      // minutes of the night a gamble takes
+  // The Salvage Forge rerolls one affix line (Diablo 3's Mystic): pay, then keep the old line or one of two new ones.
+  REROLL_BASE: [0, 25, 50, 100, 160],                 // gold at item level 1, by rarity
+  REROLL_PER_ILVL: 0.12,                              // x (1 + this x item level): a floor-10 rare costs 110 g
+  REROLL_STEP: 1.5,                                   // each reroll of the same item costs this much more than the last
+  REROLL_MIN: 5,                                      // minutes of the night a reroll takes
 };

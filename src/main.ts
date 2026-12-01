@@ -32,7 +32,8 @@ import { startPre, cancelPre } from './systems/preemptive';
 import { useDevice, orderTea } from './systems/home';
 import type { DeviceId } from './data/home';
 import type { PreId } from './data/preemptive';
-import { buildCity, openService, servicePick, serviceRun } from './systems/town';
+import { buildCity, openService, servicePick, serviceRun, setServiceMode } from './systems/town';
+import { gamble, setGambleFor, rerollLine, rerollKeep } from './systems/sinks';
 import { altTab } from './systems/excel';
 import { q4Key, q4PromoOn, q4Scene, q4Do, updateQ4, q4Heard, type Q4Act } from './systems/q4';
 import { q4Click, q4Hover, q4CursorKind, q4View } from './render/q4View';
@@ -56,7 +57,7 @@ import { maxHp } from './systems/stats';
 import { swapHeroes, ensureParty, hookLine, shoveLine } from './systems/positions';
 import { toggleAutocast, buyNode, respec } from './systems/tree';
 import type { NodeId } from './data/trees';
-import type { HeroId } from './core/state';
+import type { HeroId, Slot } from './core/state';
 import { setRpgTip, rpgTipShown, type RpgTip } from './render/liveRpg';
 import { setPanelPtr, shakeDx } from './render/rpgView';
 import { canWear } from './systems/gear';
@@ -281,6 +282,11 @@ const actions: Record<string, (arg: string) => void> = {
   svcClose: () => openService(null),
   svcPick: a => servicePick(a),
   svcRun: () => serviceRun(),
+  svcMode: a => setServiceMode(a as 'sell' | 'gamble' | 'salvage' | 'reroll'),   // the Merchant's and the Forge's two pages (#221)
+  gambleFor: a => setGambleFor(a as HeroId),
+  gamble: a => { gamble(a as Slot); },
+  rerollLine: a => rerollLine(N().svcPick?.[0] ?? '', Number(a)),
+  rerollKeep: a => rerollKeep(Number(a)),
   skipDrop: () => skipDrop(),
   nextFloor: () => choosePath(N().safest),   // the old map's button
   path: a => choosePath(Number(a)),          // a path card on the floor map (#52, 1.5)

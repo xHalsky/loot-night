@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.146.0 (2026-12-01)
+
+- **Gold sinks: the Merchant gambles, the Salvage Forge rerolls a stat** (#221, Paweł approved both). From week two
+  gold had nothing to buy (14-night bot campaigns: the city done by night 11, then about 1,000 g a night of gold and
+  loot with nowhere to go). Each building gets a second page, two tabs under its name.
+  - **Gamble** (Diablo 2's way): pick whose class gear (Knight, Rogue, Mage, Priest) and a slot; pay 50 + 35 g per
+    floor of your record depth (floor 10: 400 g) and 5 minutes; the item lands in the bag on a GAMBLED card. Odds:
+    uncommon 50%, rare 33%, epic 13%, legendary 4%; epics and legendaries come unidentified, like a drop. A gamble sells
+    back for about 36% of its price on average; about one in six is epic or better.
+  - **Reroll** (Diablo 3's Mystic): pick an item, then one of its stats; pay and choose between the old stat and two
+    new rolls. A floor-10 rare costs 110 g; every reroll of the same item costs 1.5x the last (each item's price shows
+    on its cell). The main stat keeps its kind; a minus stays a minus; no stat twice.
+  - New `systems/sinks.ts`, `genItem` takes a rarity, a slot and a class (drops unchanged: the seeded sims give the
+    same numbers). Tests `test/sinks.ts`, `test/sinks.py`. The bots don't gamble or reroll yet.
+- The gold tooltip and the town map's Merchant and Forge cards name the new uses.
+
 ## 0.145.0 (2026-12-01)
 
 - **Run, banked and unbanked are back, explained in every tooltip** (#222, Paweł: "trip" was way off and confusing,
