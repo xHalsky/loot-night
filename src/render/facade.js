@@ -133,6 +133,8 @@ export const PK = {
   titleIntroEnd: () => titleIntroEnd(),
   /** The title's Fullscreen button (#229) as last drawn, grid px, or null. */
   titleFs: () => titleFsBox(),
+  /** The town (#230): a point on a building's own pixels, grid px (for the tests). */
+  townPoint: (id) => isoTownPoint(id),
   coach: (id, o, t) => drawCoachLive(id, o, t),
   /** The tutorial's callout (#194), over the whole frame: { form, title, lines, rect, side, first, noClose, foot }. */
   tut: (o, t) => drawTutLive(o, t),

@@ -12,7 +12,7 @@ const launchOn = () => { const lt = launchT(); return lt >= 0 && lt < T.LAUNCH_S
 /** 0..1 of black over the town as it fades in after the launch. */
 const launchFadeK = () => { const lt = launchT(); return lt >= T.LAUNCH_SEC && lt < T.LAUNCH_SEC + T.LAUNCH_FADE_SEC ? 1 - (lt - T.LAUNCH_SEC) / T.LAUNCH_FADE_SEC : 0; };
 
-type Hit = { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string };
+type Hit = { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string; mask?: (x: number, y: number) => boolean };   // mask: its own pixels only (the town's buildings, #230)
 let started = false, ready = false, lastDraw = 0, shown = false;
 let hits: Hit[] = [];
 let msAvg = 0;
@@ -128,6 +128,6 @@ export const liveHitsNow = () => hits;
 export const panelHitsNow = () => panelHits;
 /** The topmost hit region under a point in grid px (later regions are drawn over earlier ones). */
 export function liveHitAt(x: number, y: number): Hit | null {
-  for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; }
+  for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h && (!h.mask || h.mask(x, y))) return h; }
   return null;
 }

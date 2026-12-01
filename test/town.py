@@ -23,19 +23,21 @@ async def main():
         at = lambda gx, gy: (r[0] + gx * r[2], r[1] + gy * r[2])
         pat = lambda px, py: (sp[0] + px * sp[2], sp[1] + py * sp[2])
         async def click(x, y): await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.up(); await pg.wait_for_timeout(300)
-        await pg.mouse.move(*at(30, 40)); await pg.wait_for_timeout(600)
+        bp = {}
+        for bid in ('appraiser', 'library', 'forge', 'merchant'): bp[bid] = at(*await pg.evaluate(f"()=>window.__lnTown('{bid}')"))   # on each building's own pixels (#230)
+        await pg.mouse.move(*bp['appraiser']); await pg.wait_for_timeout(600)
         await pg.screenshot(path='test/shots/town_hover.png', clip=clip)
-        await click(*at(30, 175)); await pg.mouse.move(*at(160, 120)); await pg.wait_for_timeout(400)
+        await click(*bp['library']); await pg.mouse.move(*at(160, 120)); await pg.wait_for_timeout(400)
         await pg.screenshot(path='test/shots/town_plot.png', clip=clip)
-        await click(*at(304, 40))   # the forge
+        await click(*bp['forge'])   # the forge
         for k in [0, 1]: await click(*pat(4 + 2 + (k % 6) * 22 + 10, 36 + (k // 6) * 22 + 10))
         await pg.screenshot(path='test/shots/town_forge.png', clip=clip)
         await click(*pat(70, 138))   # Salvage 2
-        await click(*at(92, 40))   # the merchant
+        await click(*bp['merchant'])   # the merchant
         await click(*pat(4 + 2 + 0 * 22 + 10, 36 + 10))   # the Runed Band (the forge took the first two)
         await pg.screenshot(path='test/shots/town_merchant.png', clip=clip)
         await click(*pat(70, 138))   # Sell 1
-        await click(*at(30, 30))    # the appraiser
+        await click(*bp['appraiser'])    # the appraiser
         k = await pg.evaluate("()=>window.__lootnight.S.g.bag.findIndex(e=>e.kind==='item'&&!e.item.identified)")
         await click(*pat(4 + 2 + (k % 6) * 22 + 10, 36 + (k // 6) * 22 + 10))
         await click(*pat(70, 138))   # Identify

@@ -30,7 +30,11 @@ async def main():
         await pg.click('#skipIntro'); await pg.wait_for_timeout(2000)
         await ev("(g.realLifeOff = true, n.curioPlan = [], 0)")
         await pg.screenshot(path='test/shots/entrance_town.png')
-        await pg.evaluate(GO, 'portal')
+        r = await pg.evaluate("()=>{const r=document.getElementById('rpgArea').getBoundingClientRect(); return [r.left,r.top,r.width/334]}")
+        cp = await pg.evaluate("()=>window.__lnTown('portal')")   # a point on the cathedral's own pixels (#230)
+        await pg.mouse.move(r[0] + cp[0] * r[2], r[1] + cp[1] * r[2]); await pg.wait_for_timeout(200)
+        await pg.evaluate("()=>{ window.__ph = []; setInterval(() => { const n = window.__lootnight.S.g.night, k = n.location + ':' + n.phase + ':' + !!(n.entry && n.entry.big); if (window.__ph[window.__ph.length - 1] !== k) window.__ph.push(k); }, 20); }")   # the phases as they come (the frames take a while)
+        await pg.mouse.down(); await pg.mouse.up()
         st = await ev("[n.location, n.gate != null]")
         check(st[0] == 'town' and st[1], f'a click: the cathedral\'s doors open in town first ({st})')
         gate = await frames(pg, 'gate', [0.15, 0.45, 0.75, 1.05, 1.35])
@@ -38,7 +42,8 @@ async def main():
             if await ev("n.location") == 'dungeon': break
             await pg.wait_for_timeout(50)
         st = await ev("[n.location, n.phase, !!(n.entry && n.entry.big)]")
-        check(st[0] == 'dungeon' and st[1] == 'enter' and st[2], f'the cathedral: floor 1 starts at its great door ({st})')
+        ph = await pg.evaluate("()=>window.__ph")
+        check('dungeon:enter:true' in ph, f'the cathedral: floor 1 starts at its great door ({ph})')
         await ev("(n.curioPlan = [], 0)")
         big = await frames(pg, 'big', [0.0, 0.35, 0.7, 1.05, 1.4, 1.75, 2.1, 2.6])
         for k in range(80):

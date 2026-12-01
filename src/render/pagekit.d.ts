@@ -9,7 +9,7 @@ declare module 'virtual:pagekit' {
     ditherBlack(c: HTMLCanvasElement, a: number): void;
     aojIcon(): HTMLCanvasElement;
     launchSheet(): { sound: [number, string, string][]; loops: [string, number, number, number, number][]; music: { cue: string; at: number; end: number; parts: [number, number, string][] }; end: number };
-    battleArea(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
+    battleArea(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string; mask?: (x: number, y: number) => boolean }[] };
     panel(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     ebreak(bg: HTMLCanvasElement | null, st: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     ebWarm(n: number, ms: number): boolean;
@@ -38,6 +38,7 @@ declare module 'virtual:pagekit' {
     title(o: { t: number; intro?: number; glintT?: number; gold?: boolean; twist: boolean; fade: number; prompt: boolean; next: string; ver: string; fs?: { label: string; hot: boolean } | null }): HTMLCanvasElement | null;
     titleIntroEnd(): number;
     titleFs(): { x: number; y: number; w: number; h: number } | null;
+    townPoint(id: string): [number, number] | null;
     herAsk(v: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     results(data: unknown, t: number, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; lands: boolean[] };
     morning(scene: string, data: unknown, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };

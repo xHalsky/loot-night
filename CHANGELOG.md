@@ -3,6 +3,32 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.153.0 (2026-12-01)
+
+- **Ravenhold is an isometric diorama** (#230; the redesign chat's spec `docs/design/town-iso.md`, Paweł's v4; the
+  package in `design/town-redesign/`). It replaces the 0.147 to 0.149 town (the walled city, the warrens, the
+  buildings of `townlore.js`, removed). The cathedral's great door at the head of a big square; the eight buildings in
+  two rows of four along the back edges, each reading as its trade with its work on the pavement; plots as parchment
+  plans at level 0, the building from level 1 with its level as pips on its sign; the crypt as a passage in the cut;
+  rain, smoke, sparks. Ported from the mockup's `mockC.js` and `mockCb.js` into `src/render/page/isotown.js`,
+  `isobuild.js`, `isokit.js` and `isoframe.js`; the static layer is cached per set of plot levels.
+- **Hit-testing by each building's own pixels:** the layer's tag map (the building with its props, the cathedral's
+  whole mass) answers the hover and the click, not a box (town hit regions carry a `mask`); the trade signs click as
+  their building. Stray tagged pixels far from a building's lot are dropped from its tag.
+- **The UI:** the hover halo round the building's pixels, the trade signs, the name on hover, the cathedral's plaque
+  always, "Ravenhold" top left, and the tooltip docked in the bottom corner on the hovered building's side (the left
+  row and the cathedral left, the right row right), with the game's words. The side panel and every click's effect are
+  unchanged.
+- **The cathedral's doors** (#210) open on the new great door: the leaves swing in on crimson dark; the same sound and
+  timings.
+- **People:** the crowd is its own task (next); until then twelve of the old townsfolk walk the lanes and the square
+  and six stand about, sorted by i + j and hidden by the depth map. The sparring pair in the Training Grounds are the
+  old townsfolk too.
+- Tests: `python3 test/towniso.py` (stills; every building and the cathedral hit by its own pixels and not by a point
+  in its box off them); `test/town.py` and `test/entrance.py` click the new buildings (entrance's phase check no longer
+  races its screenshots); `test/townlore.py` went with the old buildings. Rules, bots and sims unchanged; the town's
+  frame in F1 10.8 ms before, 11.2 ms after (headless Chrome).
+
 ## 0.152.0 (2026-12-01)
 
 - **Backstab goes behind them** (#228, Paweł's spec). Hixx vanishes, appears behind the most wounded enemy (a

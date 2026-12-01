@@ -1339,6 +1339,7 @@ function drawTips() {
 (window as unknown as Record<string, unknown>).__lnCoach = () => coachHits;   // for the tests: the close box, then the callout
 (window as unknown as Record<string, unknown>).__lnLayers = presentLayers;
 (window as unknown as Record<string, unknown>).__lnTitleFs = () => (PK.ready() ? PK.titleFs() : null);
+(window as unknown as Record<string, unknown>).__lnTown = (id: string) => (PK.ready() ? PK.townPoint(id) : null);   // a point on a building's own pixels (#230)
 (window as unknown as Record<string, unknown>).__lnPresent = present;   // for the tests: its cost (#229)   // for the tests (#229): where each visible canvas went, grid px
 (window as unknown as Record<string, unknown>).__lnScale = () => ({ ...presentScale(), ms: presentMs(), fits: fits.n, mqFits: fits.mq, frameFits: fits.frame, frameXY: (x: number, y: number) => frameXY({ clientX: x, clientY: y }), backing: () => (document.getElementById('pixels') as HTMLCanvasElement).toDataURL() });
 (window as unknown as Record<string, unknown>).__lnShakeDx = shakeDx;   // for the tests: the shake's hops (#114)

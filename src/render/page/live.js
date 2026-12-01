@@ -4,7 +4,7 @@
 // The page's screens above stay as they were (the preview and the stills); this file is the game's.
 // ===========================================================================
 let LIVE_HITS = [];
-function liveHit(x, y, w, h, act, arg, tip) { LIVE_HITS.push({ x, y, w, h, act, arg: arg == null ? '' : String(arg), tip: tip || '' }); }
+function liveHit(x, y, w, h, act, arg, tip, mask) { LIVE_HITS.push({ x, y, w, h, act, arg: arg == null ? '' : String(arg), tip: tip || '', ...(mask ? { mask } : {}) }); }   // mask(x, y): only its own pixels (#230)
 
 // ---- the prototype's Px sprites (enemies the page has no rig for, curios) as lit, dithered stand-ins: each colour
 // goes to the nearest step of the nearest material ramp, so they take the scene's light like the rigs do
@@ -977,7 +977,14 @@ function liveTown(ctx, st, t) {
   LIVE_HITS = [];
   for (const [id, b] of Object.entries(st.build)) BUILD[id] = { ...BUILD[id], fx: (l) => b.fx[l] ?? '', cost: b.cost };
   screenTown(ctx, t, { live: { levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, gate: st.gate }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null, runCard: st.runCard });
-  for (const sp of SPOTS) { const [x, y, w, h] = sp.box; liveHit(x, y, w, h, 'townSpot', sp.id, ''); }
+  // #230: each building by its own pixels (the layer's tag map, props included; the cathedral its whole mass), then
+  // the trade signs and the cathedral's plaque over them
+  const L = ISO_LAYER;
+  if (L) for (const sp of C_SPOTS) {
+    const k = isoTag(sp.id), b = L.box[k]; if (!b) continue;
+    liveHit(b[0], b[1], b[2] - b[0] + 1, b[3] - b[1] + 1, 'townSpot', sp.id, '', (x, y) => L.BT[(y | 0) * BA_W + (x | 0)] === k);
+  }
+  for (const [id, x, y, w, h] of ISO_SIGNS) liveHit(x, y, w, h, 'townSpot', id, '');
   if (RUN_CARD_AT) liveHit(...RUN_CARD_AT, 'runCardOk', '');   // the run end card: a click anywhere on it closes it (#225)
   return LIVE_HITS;
 }

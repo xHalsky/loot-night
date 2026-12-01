@@ -2,86 +2,31 @@
 
 ## Now
 
-**The city is the hub, on the monitor.** Ravenhold at night, seen from above at an angle like a SNES jRPG town,
-filling the whole battle area (334 × 232 on the grid). Since 0.62 it is the redesign's town (`screenTown` in
-`src/render/page/town.js`, through `liveTown` and the view in `src/render/rpgView.ts`; grid doc §6); the old
-canvas town (`src/ui/townMap.ts`) was removed in 0.62.3. The map follows the build: an unbuilt plot is a building
-site, a built one its building, and the static layer is rebuilt when a level changes. Lv 2 and 3 show the Lv 1
-building for now (#81). **A walled city** (#224): two cobbled lanes run east to west (along the plots' fronts) and an avenue south from the
-plaza; everything else is homes, no grass anywhere. **The town is built from the fallen angel**
-(#224, [aoj-world.md](aoj-world.md) §5): its services and plots are made of the wreck, and the people live crammed into
-warrens in every block between them. **It is laid out like the UI it is** (#224): the cathedral at the top's middle,
-the plaza in the centre, the four services in the top row and the four plots in the bottom row, two each side,
-mirrored, each on its own plot (52 x 68, `PLACE` in `render/page/town.js`), none touching another or another's name.
-**Each building stands in the warren:** homes behind and beside it (no lot walls, no bare ground: the warren is drawn
-first and the building over it), a dark rim cutting it from the homes round it, its name plate on the lane below. The inner
-pairs flank the middle: the Merchant and the Auction House (selling), the Training Grounds and the Inn (the party's
-attack and health); the outer pairs are the Appraiser and the Salvage Forge (working on items), the Library and the
-Treasury (cooldowns, the bag). Everything that isn't a building, a lane, the plaza, the court or the avenue is warren,
-behind the buildings too, beside the cathedral behind its ribs, both sides of the plaza, under the plaza either side
-of the avenue, and along the bottom edge. In the middle a square plaza of pale flagstones with **an iron angel saint** on a stepped plinth
-(it replaced the fountain); above it
-the court in front of **the Defiled Cathedral** at the top centre (#210; it replaced the Dungeon Portal; its name
-#215: something woke under it, and Ravenhold needs it purged; its sign's line "Purge what woke below"), the way down: the
-Church's great west front, dark and menacing (`bCathedral` in `render/page/town.js`): soot-black stone streaked by the
-rain, two towers with crimson-glowing lancets whose slate spires run off the top of the map, a steep gable with the
-broken halo, a rose window glowing crimson and violet like the fallen angels' eyes, a deep pointed portal of three
-orders round iron-bound oak doors, buttresses with pinnacles, gargoyles, worn steps, fire bowls, a few graves. Its
-glass breathes a crimson light. **Going in** (`systems/gate.ts`): a click on it (or Enter the dungeon in the panel)
-swings its great doors open over `GATE_OPEN_SEC` onto the nave's dark (an altar's crimson glow, two candles) with
-the `rpg_cathedral` sound (the bar lifted, the oak groaning open on old hinges, dragging on the sill, each leaf
-booming against the wall), the town fades to black from `GATE_FADE_AT`, and at `GATE_SEC` the run starts: the first
-floor fades in at the cathedral's great door, the party walking in ([dungeon.md](dungeon.md), the way in). It is game
-time (it holds with the pause); the bots go straight in. **In the v2 redesign's world** (#128,
-[aoj-world.md](aoj-world.md) §5) the town stands in a fallen iron angel's ribcage, and **it always rains**: about 340
-slanted streaks over everything (150 to 240 px a second) and splashes on the ground, never over its UI (the signs, the
-hovered building's outline, the cards and the panel are the UI layer, drawn after). The streets, the plaza and the
-court shine with puddles (dark mirrors with a pale rim on their far edge), and every lantern and fire bowl throws a
-shimmering reflection down the wet stones. Two pairs of iron ribs rise out of the court and arch in over the
-cathedral like a gothic arch, a crimson heart-light pulsing where they meet. A colder night: `TOWN_AMB` [0.56, 0.6, 0.84] (was [0.72, 0.72, 0.9]). The puddles and ribs
-go into the town's layer once when it is built (`ravenholdIron` in `render/page/aoj.js`, with the layer's
-rebuild for a new building level); the reflections, the heart-light and the rain every frame after the town's life
-(`townRain`). The night clock stops here; city actions
-cost fixed minutes (`COST_IDENTIFY_MIN`, `COST_FURNITURE_MIN`, `COST_LIST_MIN`, `COST_TRAVEL_MIN`). Threat time
-keeps running, so she and the phone still come.
+**The city is the hub, on the monitor: Ravenhold as an isometric diorama** (0.153.0, #230; the spec is
+[town-iso.md](town-iso.md), Paweł's v4). A 108 x 108 block of the town in the angel's chest, filling the battle area
+(334 x 232 on the grid), seen from a 2:1 iso camera, its front cut showing the crypt as a vaulted passage. The
+Defiled Cathedral stands at the head of a big square, its great door to you (rose window, archivolts, the leaves ajar
+on crimson, steps down into a forecourt), the angel's ribs arching over it to a crimson heart-light; the eight
+buildings stand in two rows of four along the back edges, facing the square: left (from the cathedral out) Merchant,
+Appraiser, Training Grounds, Library; right Auction House, Salvage Forge, Inn, Treasury. Each reads as its trade by
+its own look with its work on the pavement in front (town-iso.md §3); an unbuilt plot is a parchment plan pinned flat
+on its lot, levels 1 to 3 the building, the level as pips on its sign. Homes fill the rest; the iron saint stands in
+the square's middle; it always rains. The code: `src/render/page/isotown.js` (the layout, the kit, the ground, the
+cathedral, the homes, the saint, the plan sheet, the layer's build), `isobuild.js` (the eight buildings, in each
+row's own frame), `isoframe.js` (the frame and `screenTown`), `isokit.js` (helpers), through `liveTown` and the view in
+`src/render/rpgView.ts`. The static diorama is built once per set of plot levels and cached (with its depth map and
+its tag map); smoke, sparks, rain, a few walkers (today's townsfolk on the lanes and round the square, sorted by
+i + j and hidden by the depth map, until the crowd is built) and the UI go on top each frame.
 
-**The cathedral and the saint are where the town gathers.** Adventurers crowd the court (knights, mages with
-glowing staves, archers, rogues, clerics; two guards on the steps), and a few at a time walk up the avenue and go in.
-On the plaza pilgrims kneel round the saint's plinth (a cleric among them), candles burn on its steps and cloth
-offerings are tied to it; a bard plays at one side, a few people stand about. Those two places get the most light:
-four fire bowls on the plaza, the saint's candles, torches and a glowing rune ring on the court. Elsewhere people walk
-the streets (some with lanterns), and each building has its own: bidders and an auctioneer, a guard at the Treasury,
-the smith at his anvil, drinkers on the Inn's bench.
-
-**The homes are flavour: warrens, homes built on homes** (#224): Ravenhold spends what it has on the Church and the
-trades, and its people scrape by, crammed into every bit of the town the Church and the trades leave (a walled city,
-Kowloon's kind). The services keep only the lanes in front of them as breathing room. A warren (`warren` in `render/page/townlore.js`) fills a
-block in rows from its back to its front, each row a run of stacks of mismatched rooms, 2 to 7 storeys (towers often): the ground floors mostly
-grey rubble stone and rose brick, the rooms piled on them brick, stone, whitewash in timber frames, planks, now and
-then planks painted green, rarely iron plates (each room one material, textured coarsely so its colour reads through
-the dither; a block of one material reads as a brown blob, 0.147.1); roofs mostly plate and slate, some shingle,
-thatch or tarp, each a slab seen from above, lighter than the walls (the moon), so the warren reads as roofs over
-walls over dark alleys; the ground floors darker toward their foot; windows in a regular grid per stack, some stacks
-well lit and most dim; upper rooms jutting past lower ones on struts or set back, their feet not in line; narrow dark
-alleys with plank bridges over them; barrels, crates, coops, rooftop huts and stovepipes on the roofs; some windows boarded; balconies with laundry, ladders, outside stairs, drain pipes,
-lanterns; guild cloths hung down the walls (violet, green, rose, umber, grey, a gilt glyph, some lit from behind),
-paper lanterns under the eaves, rooftop shrines with a candle, poles with crossbars and rags strung together by ropes
-over the roofs; ropes of laundry strung over the roofs from row to row. Every choice hashes off the block's seed, so the
-warrens never change. The blocks: the four beside the plaza between the rows (the one next to it on the west open at its
-front onto the plaza for a wayside shrine: a small iron saint in a niche of plates, candles, a crow), two towers either
-side of the avenue under the plaza, and the strip along the bottom edge (the place's name, "Ravenhold · town", sits
-in its corner, over the warren, clear of the buildings).
-
-**Light.** A moonlit night: a dark blue veil over everything with holes cut for each light. Candlelit windows,
-lantern posts at the street corners, the forge's hearth, the portal. Fires and lanterns flicker; chimneys smoke,
-the forge sparks and steams. The static town (and every light that does not flicker) is drawn once per set of
-building levels and cached; the people, fire, water, magic and smoke move.
-
-**Every building shows its trade, and is the button.** Its name sits on a plate on the curb below it, and a shop
-sign with its mark (eye, book, gavel, coin, scales, crossed swords, anvil, tankard) hangs high on its side toward the
-middle, in the gap beside it. Hovering a
-building gives it a gold halo, the cursor turns into a hand and a card says what it does (a plot's card: its level,
-the next effect and the cost). The open service keeps its halo. A click does what it says, always in the side
+**Every building is the button, by its own pixels.** The layer tags each building with its props (the cathedral its
+whole mass), and the click and the hover test that tag, not a box (`mask` on the town's hit regions); its floating
+trade sign (eye, scales, gavel, anvil, book, crossed swords, tankard, coin; a plan's faded) is clickable too. Hovering
+gives the building a breathing gold halo round its own pixels (crimson for the cathedral) and its name plaque over its
+sign; the cathedral's red plaque at its door is always there. The card docks in the bottom corner on the building's
+side (the left row and the cathedral left, the right row right), never by the building or the pointer; its words are
+the game's (#222). A click on the cathedral opens its great door (the leaves swing in on crimson dark, with the
+creak), the town fades to black and the run starts (#210, timings `GATE_*`). A click on a building does what it says,
+always in the side
 panel's Town tab, never in a window over the town:
 
 | Building | Where | Looks like | Click: action | Cost |
@@ -169,115 +114,10 @@ results screen counts your bag too: "Sell and salvage your bag in the city: it p
 
 ## Decisions
 
-- **A walled city: every building on its own walled lot, homes everywhere else, no grass** (0.149.0, #224; Paweł on
-  0.148.0: housing only in a T, everything disjointed, plain; "all interactable buildings should be more square and
-  have square plots, with no grass ... all the available space should be taken by housing ... more like Kowloon
-  City"). The placement stays; the two north-south streets and the middle lane went (their space is homes); the
-  warren draws roofs as slabs and adds cloths, paper lanterns, shrines and the rope web. Rejected: keeping a street
-  round every lot (it reads as a grid of blocks, a strategy game's map); walled, paved lots (Paweł, the same round:
-  the walls behind the buildings read as wasted space; homes go behind them instead, and a dark rim keeps each
-  building readable).
-
-- **The town laid out like the UI it is; unbuilt plots as plans** (0.148.0, #224; Paweł: the buildings were chaotic,
-  "it's basically a UI acting as a town map": the cathedral stays top middle and the plaza in the centre, the rest in a
-  logical, symmetric order, no building over another or another's name, the Merchant and the Auction House's names
-  touched; unbuilt plots "a bit more faded and brighter, ... parchment map color, to signal this is a PLAN"). Services
-  top, plots bottom, two each side, mirrored; the inner pairs flank the middle (the two that sell, the two that raise
-  attack and health), the outer pairs the rest (the two that work on items, cooldowns and the bag). The Training
-  Grounds and the Inn are drawn smaller to fit their slots (a yard 51 wide, the pauldron roof narrower); the Salvage
-  Forge lost its crane and slag heap (an anvil and a trough at its foot instead) and its bone chimney is shorter. The
-  plots' building sites (materials, stakes, a work lamp) are gone. The trade signs hang high in the gap beside each
-  building; the place's name moved to the bottom corner (it covered the Appraiser). Rejected: services round the plaza
-  (the plaza's sides are 52 tall, too short for the Eye and the smelter, and their names would sit on the plots'
-  rooftops); the mark beside each name plate (the long names of the two right-hand services leave no room). My calls,
-  for review: which pairs go where; the plan's look (self-lit sepia parchment).
-
-- **The homes are warrens, the services' breathing room is their streets** (0.147.1, #224; Paweł on 0.147.0's seven
-  shacks in open grass: "the space around all buildings empty"; "the flavor buildings can, and need to be stacked, it's
-  a dreadful world ... cramped (like that Hong Kong building/town) ... it has to look organic, not like some Age of
-  Empires map"). Rejected: separate shacks of one design in a row (read as a strategy game's map). My calls, for
-  review: how dense (every block between the streets, nothing left open but the plaza, the court and the Training
-  Grounds); about one window in five lit; the shrine set into the warren facing the plaza.
-
-- **The town is built from the angel; the homes are shacks; a saint for the fountain** (0.147.0, #224; Paweł picked B
-  of three mockups and asked for poorer homes, fewer of them, more room between the buildings and a religious statue
-  for the fountain: "the town is focused on important infrastructure ... normal people just scrape by"). Rejected:
-  A, the Church's town (chapels and a tithe hall: the cathedral already carries the Church), C, the penitent town (folk
-  horror reads as a different game from the angels' iron). Changes: 14 houses and the chapel became 7 shacks and a
-  wayside shrine; the Library narrowed to clear the cathedral's left rib and the Auction House moved right off its
-  right rib (their hover boxes with them); the plaza's market stalls and strings of lights went (a saint's plaza is
-  quieter). My calls, for review: the saint's pose (wings raised, head bowed, hands joined, the gilded broken halo);
-  the shrine where the chapel stood; which plot became which piece of the angel.
-
-- **Gold sinks: the Merchant gambles, the Forge rerolls a stat** (0.146.0, #221; Paweł picked both of the four
-  options). Measured before: gold had nothing to buy from week two. Rejected: a rotating Merchant stock (a shop
-  of fixed items is a smaller thrill than an unknown roll, and needs restocking rules); more city levels (they run out
-  again). My calls, for review: the price by record depth; the odds; no commons; gambles unidentified at epic and up;
-  the reroll keeps the old stat as a choice (never makes an item worse) and climbs 1.5x per item; locked items can be
-  rerolled; worn gear has to come off first. The bots don't gamble or reroll yet, so the seeded sims don't move.
-
-- **The cathedral's name: the Defiled Cathedral** (0.140.0, #215; Paweł, 2026-11-30: "give it some in lore spooky
-  name on the town screen, so it suggests something happened and the town needs to get rid of the evil within"). On
-  its sign, the hover card ("Purge what woke below"), the HUD on floor 1 and the toast going in; the floors under it
-  stay the Shadow Crypt. Rejected: Hollow, Forsaken, Profaned Cathedral (defiled says something was done in it).
-- **The cathedral replaces the Dungeon Portal** (0.139.0, #210; Paweł, 2026-11-30: clicking the portal and being
-  shown the floor at once was too abrupt; a big monastery the party goes into, drawn in the town's style, dark and
-  menacing; its doors open with a heavy creak, fade to black, the party walks in by its great entrance). The first
-  biome is the cathedral and its crypt. Once it is beaten a portal will appear at the cathedral's entrance and take
-  runs to the later levels (#212, designed with the second biome); until then the floor picker keeps choosing the
-  start floor and the party always goes in by the cathedral. My calls, for Paweł's review: the name (Cathedral; he
-  wrote monastery and cathedral); the look (a west front with two towers under the angel's ribs, its glass crimson
-  like the fallen angels' eyes, the hover outline crimson too); the timings (doors 0.95 s, black at 1.2 s, the run at
-  1.45 s); the town's part as game time, so the pause holds it. Rejected: the party walking up the steps in town (at
-  the map's scale four 6 px figures read as townsfolk; their entrance plays in the dungeon instead).
-
-- **A top-down night town you click into** (0.47, #50; was two rows of buildings facing each other across a
-  plaza, with services as side-panel buttons): the two rows read as a menu with pictures, not a place. Now the
-  town is a jRPG-style map at night with the portal as its landmark and the buildings themselves as the buttons
-  (hover glow, painted signs). The side panel keeps the BUILD list (costs and effects at a glance) and the gate
-  button; the SERVICES buttons went, since every one was a building on the map. Rejected: keeping the service
-  buttons as well (two ways to the same window, and the panel overflowed); UI name plates over the buildings (they
-  turned the town back into a menu).
-- **Square streets, buildings that show their trade, crowds where the town gathers** (0.48, #51). The first
-  version's streets wound between the buildings and read as messy; a right-angle grid is the SNES town people
-  remember. Its buildings were the same stone house with different signs; now each one is built from its trade,
-  with a hanging mark to back it up. Its unbuilt plots were scaffolded half-buildings that looked nearly finished;
-  now they are empty ground with that building's materials, so you can guess what will stand there. Its few
-  hooded walkers made a dead town; now the crowd sits where the game's two big moments are (going down, and coming
-  back to sell), and those two places carry the most light. Rejected: the old MMO crowd with guild tags and chat
-  bubbles (busy at this zoom, and the guild jokes live in the feed, #44); scaffolding at level 0 (it read as
-  built).
-- **No windows over the town: services are pages of the Town tab** (0.62, V2 with #53; Paweł, 2026-11-19). The
-  redesign draws the town on the grid; DOM windows over it covered the map you had just clicked and duplicated the
-  bag that sits right beside it. Now a building opens in the panel next to the bag, and you pick several items
-  and run the service once (one button, the total on it) instead of one button per item. A plot lights its build
-  row instead of opening a build window. Rejected: keeping the DOM windows over the redesign map (two looks on one
-  screen); a page per plot (the build row already holds level, effect and cost); one action button per item (a
-  bag of 18 was a long list of buttons; picks with a total read faster and match the forge's AUTO). The redesign
-  also brings name plates under the buildings back (0.48 rejected them as menu-like): at this zoom on the grid
-  the buildings are small and the plates are how you find the Appraiser on night one.
-- **Hub decisions near the bag** (0.45, #49): the build list and the bag share the side panel, so selling and
-  building happen next to each other. Rejected: a separate town screen (one more screen to learn).
-- **Fixed buildings, upgradeable plots.** The earlier "player house with furniture" (Training Dummy,
-  Bed, Bookshelf, Loot Chest, Altar...) became four city buildings; old saves migrate Dummy → Training
-  Grounds and Bed → Inn.
-- **Sell-only auction house**, permanently (see [loot.md](loot.md)).
-- **A floor bounty, not cheaper buildings** (0.40, #2): gold came only from selling drops, so a night with bad
-  drops or a wipe could not pay for anything (a third of bot runs built nothing before night 2). A bounty per
-  cleared floor (about 180 gold for a normal night) sets a floor under the income and makes depth, which
-  means staying hidden longer, pay into the city. Rejected: cheaper buildings (the city would be done in
-  three nights); gold from every kill (noise in the feed, and drops already carry the excitement).
-- **No wandering merchant** (rejected 2026-11-16, #21). The idea was a 30 s merchant to pull the player back
-  into the game, but it sold gear (breaking the sell-only rule) and added a system for little gain. Kept simple.
-- **Borderless window upgrade removed** (0.14): real-life upgrades need their own store, not the
-  auction house.
-
-## Planned
-
-- City dangers (ideas, #24): dungeon queue with a 10 s accept and a Deserter debuff, timed buyer offers on
-  listings in the Feed, AFK disconnect and login queue.
-
-- Real-life upgrade store paid in dollars (better mouse, quieter keyboard, shorter alt-tab lag): #4.
-- A city that opens one or two buildings per night, a Quest board with bounties, town players who
-  remember last night: [synergy.md](synergy.md).
-- Per-dungeon scraps (Swamp Ink on Tuesday, and so on): [campaign.md](campaign.md).
+- **Ravenhold as an isometric diorama** (0.153.0, #230; redesign chat, Paweł picked the iso direction of three): the
+  eight buildings in two rows of four along the back edges facing a big square, the cathedral's great door at its
+  head; each building reads as its trade with its work on the pavement; the Appraiser's eye an iron sculpture on its
+  roof; the crypt as a passage in the cut; the tooltip docked outside the diorama. Spec: [town-iso.md](town-iso.md).
+  It replaces the 0.147 to 0.149 town (the entries below about the walled city, the warrens and the plot layout).
+  Hit-testing by each building's own pixels replaced the boxes; a tagged pixel far from its lot is dropped from the
+  tag (the layer's diff tagging can catch a stray one). Until the crowd is built, a few of the old townsfolk walk.

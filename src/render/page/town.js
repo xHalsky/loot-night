@@ -327,7 +327,7 @@ let TOWN_DITHER = 0.03; // the town is hand-textured pixel art: almost no ordere
 
 // ---------------------------------------------------------------- frame
 let RUN_CARD_AT = null;   // where the run end card was drawn: the whole card is its button (#225)
-function screenTown(ctx, t, o = {}) {
+function screenTownV1(ctx, t, o = {}) {   // the 0.147 to 0.150 town: replaced by the iso diorama (#230, isoframe.js), kept unused
   setRes(BA_W, GS_H); CX = 167;
   // the live town is rebuilt (and its lights re-baked) only when a building's level changes
   const lv = o.live?.levels ? { library: o.live.levels.library | 0, treasury: o.live.levels.treasury | 0, training: o.live.levels.training | 0, inn: o.live.levels.inn | 0 } : null, key = lv ? JSON.stringify(lv) : '';
