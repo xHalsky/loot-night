@@ -687,4 +687,34 @@ export const T = {
   REROLL_PER_ILVL: 0.12,                              // x (1 + this x item level): a floor-10 rare costs 110 g
   REROLL_STEP: 1.5,                                   // each reroll of the same item costs this much more than the last
   REROLL_MIN: 5,                                      // minutes of the night a reroll takes
+  // the party has fallen (#234; docs/design/dungeon.md): the wipe's sequence, seconds from the last hero's fall
+  FALLEN: {
+    hold: 2.0,        // the view holds (never skipped): enemies idle, the music fades, the light dims, the HUD goes out
+    dim: 0.35,        // the light dims this much over the hold, a dithered vignette closing in
+    bag: 0.4,         // the bag's unbanked items crumble from here, one every bagGap (the gold's dashed part counts down)
+    bagGap: 0.12,
+    goldSec: 1.2,     // the gold counting down
+    dirge: 0.3,       // the wipe's dirge starts (it ends by 2.6; the desk slam on its last chord)
+    slam: 1.5,
+    bell: 2.2,        // one deep bell: it calls the Sextons
+    black: 2.7,       // dithered to black from hold: the party is moved to town here (the losses were in at 0)
+    screen: 3.3,      // the death screen faded in by here
+    doors: 3.4,       // the great doors grind open (doorsSec)
+    doorsSec: 1.0,
+    out: 4.0,         // two Sextons step out onto the top step, two heroes over each one's shoulders
+    heave: 4.9,       // they heave: the four bodies tumble down the steps, bodyGap apart, landing after flySec
+    bodyGap: 0.15,
+    flySec: 0.38,
+    back: 5.7,        // they turn and walk back in
+    shut: 6.5,        // the doors boom shut, then the bolt
+    title: 6.7,       // THE PARTY HAS FALLEN fades in (titleSec); the lines under it
+    titleSec: 0.5,
+    lines: 7.1,
+    spark: 8.2,       // the saint's spark: a glint to the heap, Dutch's gauntlet closes, a choir breath
+    dark: 8.8,        // to black
+    town: 9.4,        // the town fades in (to end), Ravenhold's music with it
+    end: 10.0,
+    skipAt: 2.7,      // a click or Space skips from here (never on a save's first wipe), fading to town over skipSec
+    skipSec: 0.4,
+  },
 };

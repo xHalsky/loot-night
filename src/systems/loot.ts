@@ -259,7 +259,7 @@ const toBag = () => N().lootFlights.filter(f => f.slot >= 0).length;
  *  bag's next empty slot, or to the Souls counter with auto-salvage on. A full bag: the "nuh-uh", it stays. */
 export function takeDrop(id: string | null, auto = false): boolean {
   const n = N();
-  if (n.location !== 'dungeon') return false;
+  if (n.location !== 'dungeon' || n.phase === 'fallen') return false;   // fallen (#234): the crypt keeps them
   const l = id ? n.floorLoot.find(x => x.entry.id === id) : [...n.floorLoot].sort((a, b) => a.x - b.x)[0];   // Space: the oldest is the leftmost
   if (!id) { const g = leftmostGold(); if (g && (!l || g.x <= l.x)) return takeGold(g.id, auto); }   // ...a pile of gold too (#219)
   if (!l) return false;

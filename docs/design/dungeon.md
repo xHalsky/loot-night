@@ -467,13 +467,46 @@ minutes before dawn, and when her Mood reaches red. The results say what the run
 stays over the city until its gold OK is clicked (#225, Paweł: at 2.5 s it went too fast to read; a click anywhere on
 it closes it, the next run clears it) (#206, the RPG's card in the middle of Ravenhold): "Run banked" in moss with a
 moss moulding or "Party wipe" in crimson with a crimson one, the deepest floor, what was banked or lost as a bullet,
-the Souls (kept), the run's blessings.
+the Souls (kept), the run's blessings. **After a wipe the card shows only if the death screen didn't** (#234): a
+death screen watched to its end has said all of it, so the town comes in clean; a skipped one, or one that played
+while the game wasn't in front, leaves the card.
 `npx tsx test/runend.ts` checks the three endings and the warnings.
 
 **Downed and wipe.** At 0 HP a hero is downed and stops attacking. Downed heroes return at 30% when the floor ends,
 or via a Phoenix Feather from the bag (50%), or Miracle. All down = **PARTY WIPE**: the run's unbanked items (worn
 ones and locked ones too) and gold are lost, its Souls stay, and the party wakes in the city at full HP after the
-portal's 15 minutes. He still slams the desk (Noise, the dog comes to see).
+portal's 15 minutes. He still slams the desk (Noise, the dog comes to see). Why the Souls stay: they ride in the
+Spark ([aoj-world.md](aoj-world.md) §5b).
+
+**The death screen** (#234, Paweł's spec, 0.157.0). A wipe plays out as a short scene instead of a cut to the city.
+The rules don't change: **every loss is applied and saved at the fall** (0 s; a reload never comes back into the
+scene, and the losses are in the save). Times in `T.FALLEN`, seconds from the fall:
+
+| s | What happens |
+|---|---|
+| 0 to 2.0 | **The hold, never skippable.** The enemies stand (casts cancelled), the music fades out (1.5 s), the dirge (0.3 to about 2.6), the desk slam (1.5). The light dims about 35% with a dithered vignette; the HUD goes out (the skill bar grey, the portal hidden); the drops on the floor fade; in the bag and on the heroes **the run's unbanked items grey and dither out one by one** from 0.4 s, 0.12 s apart, and the run's gold counts down. |
+| 2.0 to 2.7 | A dither to black; a single deep bell at 2.2. |
+| 2.7 to 3.3 | The death screen fades in: the cathedral's doors at the top of five wet steps, the rainy plaza, the iron saint far off; rain. |
+| 3.4 | The doors grind open (1.0 s). |
+| 4.0 | **Two Sextons** step out (§5b of the world doc), each carrying two heroes draped over its shoulders (A: Dutch and Hixx, B: Hudzor and Arkbishop). |
+| 4.9 | **The heave:** they cast them down the steps, one body every 0.15 s, tumbling (three frames) into a heap in the puddle. |
+| 5.7 | The Sextons walk back in; at 6.5 the doors boom shut and the bolt drops. |
+| 6.7 | THE PARTY HAS FALLEN (Cinzel Black, bone white on the stone ramp, a void outline and a drop shadow) fades in over 0.5 s. |
+| 7.1 | The lines (Tiny5): "Fell on floor N", "Unbanked lost: N items · N g", "Souls kept: N" with the soul wisp. |
+| 8.2 | The saint's spark flares, a glint runs down to the heap, Dutch's gauntlet closes; a choir's breath. |
+| 8.8 to 9.4 | A fade to black, then the city fades in with Ravenhold's music; the saint's spark glints once on the map. |
+
+- **Skip:** from 2.7, a click or Space fades to the city (0.4 s). **Never on the save's first wipe** (it plays whole
+  once). The hold is never skippable.
+- **The GAME chat** gets "The party has fallen on floor N. The Sextons carried them out to the saint."
+- **Sound** goes through the AOJ chain (`rpg_fallen_*`, the dirge retimed to the hold), muted in Excel like the rest.
+- **Not in front:** it plays out unseen (the taskbar blinks) and the run card waits in the city. **Real life never
+  pauses** for it; Esc pauses it like the rest of the RPG; the night ending aborts it; a reload never returns to it.
+  Curio fights and bosses fall the same way.
+- **Bots** skip at 2.7. 16 seeded nights before and after: depth 6.0 to 5.94, gold 398 to 397, wipes 4 and 4 (the
+  phone and her timings move a little with the extra seconds).
+- `python3 test/fallen.py` checks the losses in the save at the fall, the first-wipe block, every beat's sound, the skip and the
+  card, and takes a still of every beat.
 
 **Loot goblin.** `GOBLIN_CHANCE` after a fight; runs across the battle area for 6 s; click it for 3 drops, one
 rare or better. **Who he is** (#176, #177; [aoj-world.md](aoj-world.md) §4): a crypt goblin, a thief the Gaoler
@@ -623,6 +656,16 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
 
 ## Decisions
 
+- **A wipe plays the death screen, the Sextons** (0.157.0, #234, Paweł's spec): pacing, art, sound and text, the rules
+  unchanged (losses applied and saved at the fall). Paweł's: the Spark and the Sextons as the reason the Souls stay;
+  the sequence and its times (a 2 s hold that can't be skipped, 9.4 s to the city); the skip from 2.7, never on the
+  first wipe; the bag's items crumbling during the hold; the title's wording; Dutch's hand stirring instead of a full
+  resurrection; the saint's glint on the town map; bots skip at 2.7. My calls: the carried heroes are draped across
+  the Sextons' shoulders (folded over an arm didn't read at this size); the Sextons' hoods drawn last, over the body
+  on the shoulder; the music fades out over 1.5 s and the dirge is retimed to end inside the hold; a screen watched to
+  its end clears the run card (it said the same thing), a skipped or unseen one leaves it. Rejected: a full
+  resurrection on screen (too long for something that happens a few times a week), the Brute's Gravediggers carrying
+  them (an enemy doing a rite's work), a skippable hold (the losses need a moment to land).
 - **Backstab goes behind them** (0.152.0, #228, Paweł's spec): out of the line to the most wounded enemy, two crits, an
   execute under 25% for normal enemies, half the cooldown back on a kill. It was a 3x hit on the front enemy, the same
   job as Bash's. My calls: one refund a cast (two kills with Widow's Kiss don't give the whole cooldown back); the

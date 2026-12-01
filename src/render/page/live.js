@@ -229,7 +229,7 @@ function lootOnFloor(F, it, t, lights) {
   const brk = hd && hd.left < hd.brk ? 1 - hd.left / hd.brk : 0, bseed = Math.floor(t * 14);
   // the pillar as dense as a rare's for every drop: a common one must read in the debris; held, denser still (it stands
   // in the last hero's legs) and the flicker in its brightness
-  const kp = hd ? 1.25 : Math.max(k, 0.9), vk = hd ? (fl < 1 ? 0.7 : 1.05) : 1;
+  const kp = (hd ? 1.25 : Math.max(k, 0.9)) * (1 - (it.dim || 0)), vk = hd ? (fl < 1 ? 0.7 : 1.05) : 1;   // dim: the party has fallen, the pillar fades (#234)
   const gap = (x, y) => brk > 0 && hash(x >> 1, y >> 2, bseed) < brk * 0.6;
   for (let y = IY - 3; y >= IY - 3 - ph; y--) {
     const a = (1 - Math.max(0, IY - 3 - y - LOOT_PILLAR_FULL) / (ph - LOOT_PILLAR_FULL)) ** 1.1, wob = 0.5 + 0.5 * Math.sin(y * 0.35 - t * 5);
@@ -237,10 +237,10 @@ function lootOnFloor(F, it, t, lights) {
     for (let sc = 1; sc <= pw; sc++) for (const sd of [-sc, sc]) if (a * (sc === 1 ? 0.7 : 0.36) * kp > BAYER8[((y & 7) << 3) | ((IX + sd) & 7)] && !gap(IX + sd, y)) put(IX + sd, y, ((sc === 1 ? 0.5 : 0.42) + 0.3 * a) * vk, mat, 1);
   }
   const lc = mat === M_LOOT ? WARM : mat === M_MAGIC ? [1.1, 0.85, 1.5] : mat === M_MOSS ? [0.85, 1.2, 0.9] : COLD;
-  if (big) lights.push({ beam: true, x: IX, y: IY - 3 - ph, x1: IX, y1: IY - 3, w: 4 + pw * 2, i: (0.16 + 0.06 * pulse) * k * fl * (1 - 0.6 * brk), air: 0.03, c: lc, r: 1 });
+  if (big && kp > 0) lights.push({ beam: true, x: IX, y: IY - 3 - ph, x1: IX, y1: IY - 3, w: 4 + pw * 2, i: (0.16 + 0.06 * pulse) * k * fl * (1 - 0.6 * brk) * (1 - (it.dim || 0)), air: 0.03, c: lc, r: 1 });
   // the item: a little bundle in its material, a glint on top
   rect(IX - 3, IY - 2, 7, 3, 0.55, mat, 1); rect(IX - 2, IY - 3, 5, 1, 0.8, mat, 1); if (pulse > 0.7) put(IX, IY - 4, 1, mat, 1);
-  lights.push({ x: IX, y: IY - 3, r: it.r === 'legendary' ? 46 : it.r === 'epic' ? 40 : big ? 34 : 22, i: (0.35 + 0.15 * pulse) * k * fl, c: lc });
+  lights.push({ x: IX, y: IY - 3, r: it.r === 'legendary' ? 46 : it.r === 'epic' ? 40 : big ? 34 : 22, i: (0.35 + 0.15 * pulse) * k * fl * (1 - 0.8 * (it.dim || 0)), c: lc });
 }
 // a drop gone (#189): a common's pillar gutters out at the edge (no sound); a held one's light dies and the item sinks
 // into the stone. g.k: 0 to 1 of it
@@ -564,8 +564,10 @@ function liveBattleArea(ctx, vm, t) {
   for (const f of vm.flies) text(f.text, Math.round(f.x), Math.round(f.y), 'tiny', P[LIVE_IDX[f.idx] || 'moon'], { align: 'c', outline: P.void });
   // the corner, the portal, the buffs
   cornerOverlay(vm.corner, t, true);
-  const [px, pw] = portalButton({ inBattle: !vm.portalOk, label: vm.bank });
-  liveHit(px, 28, pw, PORTAL_H, vm.portalOk ? 'toTown' : '', '', vm.portalTip || '');   // its tooltip says why it's shut in a fight (#222)
+  if (!vm.fallen) {   // the party has fallen (#234): the portal goes
+    const [px, pw] = portalButton({ inBattle: !vm.portalOk, label: vm.bank });
+    liveHit(px, 28, pw, PORTAL_H, vm.portalOk ? 'toTown' : '', '', vm.portalTip || '');   // its tooltip says why it's shut in a fight (#222)
+  }
   buffs(vm.buffs, t);
   vm.buffs.forEach((b, k) => liveHit(W - 4 - 13 - k * 16, 3, 13, 13, '', '', b.tip));
   // the curio card in the band
@@ -600,6 +602,7 @@ function liveBattleArea(ctx, vm, t) {
   if (vm.heroCard) tipCard(clamp(Math.round(vm.heroCard.x - 75), 2, W - 152), 34, 150, vm.heroCard.lines.map(([k, s]) => [k, s, null]));
   if (vm.tip) liveTip(vm.tip);
   if (vm.drag) ghostPortrait(vm.drag.id, Math.round(vm.drag.x - 11), Math.round(vm.drag.y - 12));
+  if (vm.fallen) fallenHold(F, r, vm.fallen);   // the party has fallen (#234): the HUD out, the light dimming, the vignette closing in
   composeInto(ctx, F, r, 0);
   return LIVE_HITS;
 }
@@ -794,12 +797,14 @@ function livePanel(ctx, st, t) {
 function liveCell(x, y, c, o = {}) {
   if (c && c.locked) { itemCell(x, y, null, { locked: true }); return; }
   if (c && c.lifted) { itemCell(x, y, null, { ghost: o.ghost }); return; }
+  const under = c && c.crumble > 0 ? cellSnap(x, y) : null;   // the party has fallen (#234): the empty square under it
   itemCell(x, y, c && c.empty ? null : c, { isNew: c && c.isNew, ghost: o.ghost, dx: c && c.shake });
   if (!c || c.empty) return;
   if (c.run) for (let k = 0; k < 17; k++) if ((k >> 1) & 1) { putI(x + 2 + k, y + 2, P.u5); putI(x + 2 + k, y + 18, P.u5); putI(x + 2, y + 2 + k, P.u5); putI(x + 18, y + 2 + k, P.u5); }
   if (c.up) sprite(x + 2, y + 2, ['..g..', '.ggg.', 'ggggg'], { g: 'g6' });
   if (c.sel) { frameI(x - 1, y - 1, 23, 23, P.pale); frameI(x, y, 21, 21, P.gold); }
   if (c.bad) frameI(x - 1, y - 1, 23, 23, P.crimson);
+  if (c.crumble > 0) crumbleCell(x, y, c.crumble, under);   // the party has fallen (#234): the crypt keeps it
 }
 // the slot a picked-up item goes in (#114): a thin ring round the square with its corners left out (softer than the
 // selection's double frame); gold, or crimson when the selected hero can't wear it
@@ -976,7 +981,7 @@ function livePanelAll(ctx, st, t) {
 function liveTown(ctx, st, t) {
   LIVE_HITS = [];
   for (const [id, b] of Object.entries(st.build)) BUILD[id] = { ...BUILD[id], fx: (l) => b.fx[l] ?? '', cost: b.cost };
-  screenTown(ctx, t, { live: { levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, gate: st.gate }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null, runCard: st.runCard });
+  screenTown(ctx, t, { live: { levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, gate: st.gate, glint: st.glint }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null, runCard: st.runCard });
   // #230: each building by its own pixels (the layer's tag map, props included; the cathedral its whole mass), then
   // the trade signs and the cathedral's plaque over them
   const L = ISO_LAYER;

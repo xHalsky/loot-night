@@ -68,6 +68,7 @@ import { PACE } from '../src/systems/pacing';
 import { maxHp } from '../src/systems/stats';
 import { dayName } from '../src/systems/week';
 import { startNight } from '../src/systems/night';
+import { skipFallen } from '../src/systems/fallen';
 import { travelToDungeon, choosePath, returnToTown } from '../src/systems/dungeon';
 import { altTab } from '../src/systems/excel';
 import { q4Do, q4GoldPick, q4PromoOn, q4Ready, q4Full, q4FillOk, q4Shown, q4CanType, own, macroCost, type Q4Act } from '../src/systems/q4';
@@ -292,8 +293,9 @@ while (S.g.screen === 'night' && t < 2000) {
   if (S.g.night && N().visit.stage === 'in' && N().visit.t < 0.02 && N().visit.result) outcomes[N().visit.result] = 1 + (outcomes[N().visit.result] ?? 0);
   if (S.g.night && N().runCard && N().runCard !== lastCard) { lastCard = N().runCard; runEnds.push(`${N().runCard!.deepest}${N().runCard!.banked ? 'b' : 'w'}${Math.round(t - runT0)}s`); runT0 = t; if (N().runCard!.banked) banked++; else { wipes++; wipeAt.push(lastFloor); } }
   if (!firstLegend && S.g.legendaryFound) firstLegend = S.g.drops;
+  if (S.g.night && N().fallen) skipFallen(true);   // the party has fallen (#234): the bot skips the death screen the moment it may
   // back in town after a wipe or a bank: the next run starts at the deepest checkpoint (#52, 1.4)
-  if (S.g.night && N().location === 'town' && S.g.screen === 'night' && !process.env.STAY) { if (!process.env.NOTREE) buyTrees(); S.g.startFloor = Math.max(...S.g.checkpoints); travelToDungeon(); runs++; }
+  if (S.g.night && N().location === 'town' && !N().fallen && S.g.screen === 'night' && !process.env.STAY) { if (!process.env.NOTREE) buyTrees(); S.g.startFloor = Math.max(...S.g.checkpoints); travelToDungeon(); runs++; }
   if (S.g.mats > soulsLast) soulsIn += S.g.mats - soulsLast; soulsLast = S.g.mats;
   if (S.g.night && S.g.heroes[0].level > lvlAt.length + 1) lvlAt.push(Math.round(t));
   if (S.g.night) { const m = N(), f = m.location === 'dungeon' ? m.floor : 0; if (f !== curF) { if (curF && f === curF + 1) (floorSecs[curF] ??= []).push(Math.round(t - curF0)); curF = f; curF0 = t; } }   // a floor's time, start to the next floor (#189)

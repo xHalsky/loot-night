@@ -312,6 +312,8 @@ function isoFrame(F, t, lights, L, o) {
     heads = townCrowd(F, t, lights, L, o.live && o.live.levels);   // the people after the rain (#231, #233)
   }
   outline(F);   // the actor pass: the people's outline, rim and lift
+  const gl = o.live && o.live.glint;   // the party is back (#234): the saint's spark glints once
+  if (gl != null && gl > 0.05 && gl < 0.6) { const q = 1 - Math.abs(gl - 0.3) / 0.25, [sx, sy] = [170, 116], r = Math.round(1 + 3 * clamp(q)); for (let d = -r; d <= r; d++) { put(sx + d, sy, 1 - Math.abs(d) / (r + 1), M_DANGER, 1); put(sx, sy + d, 1 - Math.abs(d) / (r + 1), M_DANGER, 1); } lights.push({ x: sx, y: sy, r: 26, i: 1.4 * clamp(q), c: [1.7, 0.35, 0.4] }); }
   if (o.noUI) return;
   // the hovered building: its halo, its name over its sign; every building's sign; the cathedral's plaque
   const hot = o.hover ?? null, hk = hot ? isoTag(hot) : 0;

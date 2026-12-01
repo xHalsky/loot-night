@@ -69,6 +69,6 @@ function endRun(r: RunState, banked: boolean, items: number) {
   n.runCard = { ...r, items, banked };   // stays over the town until clicked away (#225)
   toast(banked
     ? `Run banked: floor ${r.deepest}, ${items} items, ${r.gold} gold, ${r.souls} Souls.`
-    : `PARTY WIPE. Lost ${items} items and ${r.gold} gold. Kept ${r.souls} Souls.`, banked ? '#f2b84b' : '#ff8a80');
+    : `The party has fallen on floor ${n.floor}. The Sextons carried them out to the saint.`, banked ? '#f2b84b' : '#ff8a80');   // #234: the numbers are on the death screen and the run end card
   n.run = null;
 }

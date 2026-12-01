@@ -1,5 +1,6 @@
 // The battle area's view model (V2, #67): the game's state, read once a frame and handed to the renderer
 // (src/render/page/live.js). Rules never live here; this file only reads S.g / N() and lays things out on the grid.
+import { fallenNow } from '../systems/fallen';
 import { T } from '../config/tuning';
 import { S, N, RARITIES, type Enemy, type Hero, type HeroId, type Item, type BagEntry, type Stat, type ServiceSpot, type Slot } from '../core/state';
 import { ENEMY_BY_ID, bossFor } from '../data/enemies';
@@ -154,14 +155,29 @@ function binView() {
 function heldGear() { const lift = panelPtr.lift; return lift?.startsWith('gear:') ? S.g.heroes[N().heroTab]?.gear[lift.slice(5) as Item['slot']] : undefined; }
 /** ring: the party tab, where the selected hero is on show; hovering class gear he can't wear rings it red (#113). */
 function bagView(ring = false) {
-  const g = S.g, cells: Record<string, unknown>[] = [];
+  const g = S.g, cells: Record<string, unknown>[] = [], fl = holdNow();
+  if (fl) {   // the party has fallen (#234): the bag as it was, its unbanked items crumbling one after another
+    let r = 0;
+    for (let k = 0; k < T.BAG_SIZE + T.TREASURY_ROW; k++) {
+      const e = fl.bag[k];
+      if (k >= g.bagSize) { cells.push({ locked: true }); continue; }
+      const c = cellOf(e, false);
+      if (e?.run) { const q = crumbleAt(fl, r++); if (q >= 1) { cells.push({ empty: true }); continue; } c.crumble = q; }
+      cells.push(c);
+    }
+    return { bag: cells, bagCount: fl.bag.length, bagSize: g.bagSize, autoSalvage: g.autoSalvage, trash: binView() };
+  }
   for (let k = 0; k < T.BAG_SIZE + T.TREASURY_ROW; k++) cells.push(k >= g.bagSize ? { locked: true } : cellOf(g.bag[k], ring));
   return { bag: cells, bagCount: g.bag.length, bagSize: g.bagSize, autoSalvage: g.autoSalvage, trash: binView() };
 }
+/** The party has fallen and the view still holds on the fight (#234): what crumbles. */
+function holdNow() { const f = fallenNow(); return f && !f.town ? f : null; }
+/** An unbanked item's crumbling (0 to 1): the r-th from FALLEN.bag, FALLEN.bagGap apart, 0.3 s each. */
+const crumbleAt = (f: { t: number }, r: number) => Math.max(0, Math.min(1, (f.t - T.FALLEN.bag - r * T.FALLEN.bagGap) / 0.3));
 /** The footer's money (#219): in a run the gold counter counts the run's gold too (unbanked: marked, as the bag's
  *  items are), so a pile taken shows at once; it swells as one lands. */
 const foot = () => {
-  const n = N(), run = n.location === 'dungeon' && n.run ? n.run.gold : 0;
+  const n = N(), fl = holdNow(), run = fl ? Math.round(fl.gold * (1 - Math.max(0, Math.min(1, (fl.t - T.FALLEN.bag) / T.FALLEN.goldSec)))) : n.location === 'dungeon' && n.run ? n.run.gold : 0;   // fallen (#234): the run's gold counts down
   return { gold: S.g.gold + run, goldRun: run, goldBump: n.goldBump > 0 ? n.goldBump / T.GOLD_BUMP_SEC : 0, souls: S.g.mats, record: Math.max(S.g.record, n.deepest), goldTip: goldTip(), soulsTip: soulsTip(), recordTip: recordTip() };
 };
 /** Gold flying into the counter (#219): both canvases draw it; the page finds the counter from its text. */
@@ -181,7 +197,12 @@ function partyPanelView() {
   const r1 = (v: number) => String(Math.round(v * 10) / 10), r0 = (v: number) => String(Math.round(v));
   const row = (k: Stat, label: string, f: (v: number) => string) => { const d = st[k] - base[k]; return [label, f(st[k]), Math.abs(d) >= 0.05 ? `${d > 0 ? '+' : ''}${f(d)}` : ''] as const; };
   const gear: Record<string, unknown> = {};
-  for (const sl of ['weapon', 'helm', 'armor', 'boots', 'ring', 'trinket'] as const) gear[sl] = gearCell(h.gear[sl], sl);
+  const fl = holdNow(), worn = fl ? fl.gear[S.g.heroes.indexOf(h)] ?? h.gear : h.gear;   // fallen (#234): his gear as it was
+  let r = fl ? fl.bag.filter(e => e.run).length : 0;
+  for (const sl of ['weapon', 'helm', 'armor', 'boots', 'ring', 'trinket'] as const) {
+    const c = gearCell(worn[sl], sl) as Record<string, unknown> | null;
+    if (fl && c && worn[sl]?.run) { const q = crumbleAt(fl, r++); gear[sl] = q >= 1 ? null : { ...c, crumble: q }; } else gear[sl] = c;
+  }
   return { party: partyCards(rightClassOf(h)), sel: S.g.heroes.indexOf(h), hero: { name: h.name, cls: HERO_CLASS[h.id], pow: heroPower(h) }, gear, ghosts: CLASS_ICON[h.id], aim: aimOf(h),
     stats: [row('hp', 'HP', r0), row('atk', 'ATK', r1), row('armor', 'ARM', r1), row('speed', 'SPD', r1), row('crit', 'CRIT', r1), row('luck', 'LUCK', r1)], ...bagView(true), ...foot(),
     flights: lootFlightsView(), goldFlights: goldFlightsView(), nope: n.bagNope > 0 ? n.bagNope / T.LOOT_NOPE_SEC : 0 };
@@ -460,8 +481,9 @@ function townView(hov: string | null) {
 
 export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag: null, hover: -1 }, treeHov: string | null = null, townHov: string | null = null) {
   const g = S.g, n = N();
-  if (n.location === 'town' && n.townTab === 'tree') return { tree: treeView(treeHov ?? n.treeSel ?? null) };
-  if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow() }, fade: gateFade() };   // the cathedral's doors opening, the town fading to black (#210)
+  const fl = fallenNow(), fallen = fl ? { t: fl.t, B: T.FALLEN, first: fl.first, skip: fl.skip, town: fl.town, floor: fl.floor, items: fl.items, gold: fl.gold, souls: fl.souls } : null;   // the party has fallen (#234)
+  if (n.location === 'town' && n.townTab === 'tree' && !fl) return { tree: treeView(treeHov ?? n.treeSel ?? null) };
+  if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: fl ? fl.t - T.FALLEN.town : null }, fade: gateFade(), fallen };   // the cathedral's doors opening, the town fading to black (#210)
   // a path taken (#181): the map stays, the taken card lit, and fades to black while the party goes down the stair
   if (n.phase === 'descend' && n.paths) return { paths: pathsView(n.descend?.k ?? -1, 0), fade: Math.min(1, n.phaseT / T.DESCEND_FADE_SEC) };
   if (n.phase === 'mapChoice' && n.paths) return { paths: pathsView(hov, hovT) };
@@ -518,7 +540,8 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   // floating numbers and effects: the systems place them on the grid (core/arena.ts)
   const floaters = n.fx.map(f => ({ text: f.text, x: f.x, y: f.y, idx: colorIdx(f.color), big: f.text.endsWith('!') }));
   const vfx = n.vfx.map(v => ({ kind: v.kind, x: v.kind === 'chain' ? heroX(0) + 6 : v.x, y: v.kind === 'ward' ? 196 : v.y, x2: v.x2, y2: v.y2, k: v.t / v.dur, age: v.t, dur: v.dur, sd: Math.floor(v.seed * 100000), fy: ENEMY_SLOTS.find(sl => sl.x === v.x)?.y ?? FLOOR_Y }));   // #193: its age, seed and floor for the skills' own   // the Hook's chain follows the hooked hero
-  const loot = n.floorLoot.map(l => ({ id: l.entry.id, x: l.x, y: FLOOR_Y, r: rarOf(l.entry), name: entryName(l.entry), idx: RARITY_IDX[rarOf(l.entry)] ?? 'stone',
+  const dim = fl ? Math.min(1, fl.t / 1.2) : 0;   // fallen (#234): the pillars fade, the crypt keeps them
+  const loot = n.floorLoot.map(l => ({ id: l.entry.id, x: l.x, y: FLOOR_Y, r: rarOf(l.entry), name: entryName(l.entry), idx: RARITY_IDX[rarOf(l.entry)] ?? 'stone', dim,
     hold: l.hold ? { k: l.hold.left / l.hold.max, left: l.hold.left, brk: T.LOOT_HOLD_BREAK_SEC } : null }));   // #189: take it by hand
   const goldPiles = n.floorGold.map(p => ({ id: p.id, x: p.x, y: FLOOR_Y, tier: pileOf(p.amount), name: `${p.amount} gold`, t: p.t }));   // #219: gold on the floor
   const gone = n.lootGone.map(g => ({ x: g.x, y: FLOOR_Y, r: g.r, kind: g.kind, k: g.t / (g.kind === 'gutter' ? T.LOOT_GUTTER_SEC : T.LOOT_SINK_SEC) }));
@@ -553,7 +576,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
     open: e.shut >= 0 ? Math.max(0, 1 - e.shut / (e.big ? T.ENTRY_SHUT_SEC : T.ENTRY_SHUT_SMALL_SEC)) : e.big ? 1 : Math.min(1, n.phase === 'enter' ? n.phaseT / T.ENTRY_OPEN_SEC : 1) } : null;
   // the front layer goes see-through (#214): in a fight, and while the party stands for loot or a curio
   const see = n.phase === 'battle' || n.phase === 'loot' || n.phase === 'curio' || holding;
-  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), portalTip: portalTip(n.phase === 'battle'), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  return { fallen, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle' && !fl, bank: bankLabel(u), portalTip: portalTip(n.phase === 'battle'), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null };
 }
 
@@ -688,6 +711,7 @@ function barView(heroes: Hero[]) {
       else if (!combo && !h.downed) { const c = comboLabel(h.id, si); if (c) combo = { key, label: c }; }
     });
   });
+  if (n.fallen) { for (const h of heroes) for (const key of KEYS[h.id]) { off[key] = 'idle'; delete cooldown[key]; delete ult[key]; } answer = null; combo = null; }   // fallen (#234): the HUD goes out
   return { order: heroes.map(h => PAGE_ID[h.id]), heroIdx: heroes.map((_, i) => i), selected: n.heroTab, hp, cooldown, ult, answer, combo, queued: null, autocast, off, blocked: abilitiesLocked() && n.location === 'dungeon' ? abilitiesLocked() : null,
     outpos: heroes.filter(outOfPosition).map(h => PAGE_ID[h.id]), stopped: heroes.filter(h => h.moving).map(h => PAGE_ID[h.id]), outLabel: `x${T.OUT_OF_POSITION_MULT}`, dropOn: -1 };
 }

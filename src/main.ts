@@ -1,3 +1,4 @@
+import { skipFallen } from './systems/fallen';
 import './style.css';
 import { TRASH_TIP } from './data/items';
 import { launchHolds, skipLaunch, launchT, launchSeek } from './systems/launch';
@@ -8,7 +9,7 @@ import { on, rules, dayName, chatDown } from './systems/week';
 import './ios.css';
 import { T } from './config/tuning';
 import {  S, N, initialState } from './core/state';
-import { startLoop } from './core/loop';
+import { startLoop, step } from './core/loop';
 import { drawMonitor, MON_W, MON_H } from './ui/monitor';
 import { drawDoor, doorHit, doorRect, DOOR_W, DOOR_H } from './ui/door';
 import { hover, tooltipHtml, entryIcon, debugHtml } from './ui/panels';
@@ -315,6 +316,7 @@ const actions: Record<string, (arg: string) => void> = {
   treeRespec: a => respec(a as HeroId),
   // the town map (V2): the portal goes down, a service opens in the panel's Town tab, a plot lights its build row
   runCardOk: () => { const n = N(); if (n) n.runCard = null; sfx.click(); },   // the run end card's OK (#225)
+  fallenSkip: () => { skipFallen(); },   // a click on the death screen (#234)
   townSpot: a => {
     const n = N();
     if (a === 'portal') { openCathedral(); return; }   // the cathedral (#210): its doors open, then the run
@@ -856,6 +858,7 @@ window.addEventListener('keydown', ev => {
   }
   if (ev.key === ' ' || ev.code === 'Space') {   // Space takes the oldest drop on the floor; held, one every 0.15 s (#189)
     ev.preventDefault();
+    if (n.fallen) { if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0) skipFallen(); return; }   // the party has fallen (#234): Space skips the death screen, when it may
     if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0 && n.location === 'dungeon') lootSpace(true);
     return;
   }
@@ -1340,6 +1343,7 @@ function drawTips() {
 (window as unknown as Record<string, unknown>).__lnLayers = presentLayers;
 (window as unknown as Record<string, unknown>).__lnTitleFs = () => (PK.ready() ? PK.titleFs() : null);
 (window as unknown as Record<string, unknown>).__lnTown = (id: string) => (PK.ready() ? PK.townPoint(id) : null);   // a point on a building's own pixels (#230)
+(window as unknown as Record<string, unknown>).__lnFallenSeek = (t: number) => { const n = S.g.night; let guard = 0; while (n?.fallen && n.fallen.t < t - 1e-9 && guard++ < 2000) step(Math.min(1 / 60, t - n.fallen.t)); return n?.fallen ? n.fallen.t : null; };   // the death screen at a moment (#234, tests)
 (window as unknown as Record<string, unknown>).__lnCrowd = () => (PK.ready() ? PK.crowdInfo() : null);   // the crowd and its chat (#231)
 (window as unknown as Record<string, unknown>).__lnCrowdRun = (seed: number, secs: number, every: number, levels?: Record<string, number>) => (PK.ready() ? PK.crowdRun(seed, secs, every, levels) : null);   // a fresh crowd run (#233)
 (window as unknown as Record<string, unknown>).__lnTownMaps = (x: number, y: number, w: number, h: number) => (PK.ready() ? PK.townMaps(x, y, w, h) : null);   // the town's tag and depth maps (#231)

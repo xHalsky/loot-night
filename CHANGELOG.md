@@ -3,6 +3,29 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.157.0 (2026-12-01)
+
+- **A party wipe plays a death screen: the Sextons** (#234, Paweł's spec). The rules don't change: every loss is
+  applied and saved at the fall. Then a 2 s hold that can't be skipped (enemies stand, the music fades, the dirge, the
+  light dims with a dithered vignette, the HUD goes out, the run's unbanked items grey and crumble out of the bag and
+  off the heroes one by one, the run's gold counts down), a dither to black and a bell, and the scene: the cathedral's
+  doors at the top of wet steps in the rain, two Sextons (the Church's blind iron constructs) carry the four heroes out
+  on their shoulders and heave them down into a heap in the puddle, walk back in, the doors boom shut. THE PARTY HAS
+  FALLEN, the floor, what was lost, the Souls kept; the iron saint's spark flares and Dutch's gauntlet closes. Then the
+  city, where the saint's spark glints once. 9.4 s to the city.
+- **Skip** from 2.7 s with a click or Space (0.4 s fade), never on the save's first wipe. A screen watched to its end
+  clears the run card; a skipped or unseen one leaves it. Not in front: it plays out unseen and the taskbar blinks. Esc
+  pauses it, the night ending aborts it, a reload never returns to it (the losses are in the save).
+- **Lore** (the world doc, §5b): the Spark, a sliver of the angel's heart-ember every sworn hero carries, is why the
+  Souls stay; the Sextons carry the dead up to be relit and, since the defilement, cast them out to the saint.
+- **Sound:** a bell, the doors' grind and boom, the Sextons' steps and heave, the bodies landing, a choir's breath and
+  rain (`rpg_fallen_*`, through the AOJ chain, muted in Excel); the dirge retimed to end inside the hold.
+- The GAME chat: "The party has fallen on floor N. The Sextons carried them out to the saint."
+- **Bots** skip at 2.7. 16 seeded nights before and after: depth 6.0 to 5.94, gold 398 to 397, wipes 4 and 4 (event
+  timing moves a little with the extra seconds; SEED=7 alone: gold 184 to 210).
+- Tests: `test/fallen.py` (the losses in the save at the fall, the first-wipe block, every beat's sound, the skip,
+  the card, a still of every beat).
+
 ## 0.156.0 (2026-12-01)
 
 - **The crowd lives in random states and wanders the whole town** (#233; Paweł: they bunched in the middle, always

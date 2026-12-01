@@ -1,3 +1,4 @@
+import { updateFallen } from '../systems/fallen';
 import { updatePeek } from '../systems/peek';
 import { updateLean } from '../systems/lean';
 import { updateSwitch } from '../systems/excel';
@@ -49,6 +50,7 @@ export function step(dt: number) {
   updateQ4(dt);        // Q4: the toys' animations, Hustle, the macros all night (#55)
   updateGate(dt);       // the cathedral's doors opening in town (#210)
   updateDungeon(dt);     // walking, battle, loot
+  updateFallen(dt);     // the party has fallen (#234): the hold, the death screen, the town
   updateDrops(dt);
   updateGold(dt);   // #219
   updatePacing(dt);

@@ -1,3 +1,4 @@
+import { fallenStart } from './fallen';
 import { T } from '../config/tuning';
 import { updateCorpses, walkCorpses, clearCorpses } from './corpses';
 import { S, N, type MapKind } from '../core/state';
@@ -5,7 +6,7 @@ import { spawnBattle, updateBattle, reviveHero, tickCooldowns } from './battle';
 import { rollBattleDrops, rollBattleExtras, removeEntry, entryName, moveFloorLoot, leaveFloorLoot, lootHolding, holdAtDoor, lootToTake } from './loot';
 import { moveFloorGold, leaveFloorGold } from './gold';
 import { ENEMY_SLOTS, MID_SLOT, POS_X } from '../core/arena';
-import { gainGold, gainSouls, startRun, bankRun, loseRun, blessCount } from './run';
+import { gainGold, gainSouls, startRun, bankRun, loseRun, blessCount, unbanked } from './run';
 import { maxHp } from './stats';
 import { toastAs } from '../core/fx';
 import { heroLabel } from '../data/heroes';
@@ -151,6 +152,7 @@ function arrive() {
 export function updateDungeon(realDt: number) {
   const n = N();
   if (n.location !== 'dungeon') return;
+  if (n.phase === 'fallen') { updateCorpses(realDt); return; }   // the party has fallen (#234): the view holds, nothing acts
   updateMapAway(realDt);
   updateCorpses(realDt);   // the fallen age, and fade (#154)
   if (n.fadeIn) n.fadeIn = Math.max(0, n.fadeIn - realDt);   // the new floor fading in (#181)
@@ -271,21 +273,22 @@ function walkPack(dx: number, dt: number) {
 }
 
 /** PARTY WIPE (#52, 1.4): the run is lost (its unbanked items and gold), its Souls stay; the party wakes in town at
- *  full HP after the portal's travel time. He still slams the desk. */
+ *  full HP after the portal's travel time. He still slams the desk. All of it here, at the moment the last hero falls,
+ *  and saved (#234); then the party has fallen: the hold, the death screen, the town (fallen.ts). */
 function wipe() {
   const n = N();
-  sfx.wipe();
+  const bag = S.g.bag.slice(), gear = S.g.heroes.map(h => ({ ...h.gear })), floor = n.floor, souls = n.run?.souls ?? 0;   // for the hold: what crumbles
   battleEnded();
   n.noise = Math.min(100, n.noise + T.ECHO_SLAM_NOISE);   // echo: he slams the desk, the dog comes to see
   if (n.dog.stage === 'away' && !n.unplugged) triggerDog();
   toast(`[You] You slam the desk. Noise +${T.ECHO_SLAM_NOISE}.`, '#ff8a80');
   const trash = !n.enemies.some(e => e.boss);
-  n.floorLoot = []; n.lootFlights = []; n.floorGold = []; n.goldFlights = []; n.lootSpace = null; n.linger = 0; n.dropQueue = []; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.entry = null; n.descend = null; n.goblin = null; n.curio = null; n.curioAt = null; clearCorpses();
+  n.lootFlights = []; n.goldFlights = []; n.lootSpace = null; n.linger = 0; n.dropQueue = []; n.goblin = null;   // nothing more comes in (the floor's drops stay to be seen, out of reach)
+  const u = unbanked();
   loseRun();
   boysSay(trash ? 'wipeTrash' : 'wipe');   // the boys' chat (#109)
-  S.g.heroes.forEach(h => { h.downed = false; h.hp = maxHp(h); h.atb = 0; h.queued = null; });
   n.clock += T.COST_TRAVEL_MIN;
-  n.location = 'town'; n.phase = 'walk';
+  fallenStart({ bag, gear, floor, items: u.items, gold: u.gold, souls });
 }
 
 export function catchGoblin() {
@@ -299,6 +302,7 @@ export function catchGoblin() {
 }
 
 export function useFeather(id: string) {
+  if (N().phase === 'fallen') return;   // the party has fallen (#234): too late
   const downed = S.g.heroes.find(h => h.downed);
   if (!downed) { toast('Nobody is down.', '#a999bd'); return; }
   removeEntry(id);
@@ -306,7 +310,7 @@ export function useFeather(id: string) {
   toast(`${heroLabel(downed.id)} revived!`, '#ff7ab8'); sfx.revive();
 }
 
-export function canLeaveDungeon() { const n = N(); return n.location === 'dungeon' && n.phase !== 'battle' && !n.run?.oath; }
+export function canLeaveDungeon() { const n = N(); return n.location === 'dungeon' && n.phase !== 'battle' && n.phase !== 'fallen' && !n.run?.oath; }
 
 /** The town portal: the run is banked (#52, 1.4). */
 export function returnToTown() {

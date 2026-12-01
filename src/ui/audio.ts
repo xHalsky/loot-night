@@ -415,6 +415,7 @@ function lootTone(r: number) {
   if (r >= 3) { tone(base / 2, 0.3, 'triangle', 0.12); noise(0.25, 0.06, 6000, 0.05, 'game', 'highpass'); }
 }
 
+let fallenRainH: { src: AudioBufferSourceNode; g: GainNode } | null = null;   // the death screen's rain (#234)
 let downAt = -1;
 
 // ---------- the RPG's helpers (#155) ----------
@@ -604,8 +605,16 @@ export const sfx = {
   down() { const now = ctx?.currentTime ?? 0; if (now - downAt < 0.4) return; downAt = now; play('down', { pan: PAN_PARTY }) || sfx.bad(); },
   /** A boss ENRAGED: one roar each (0 the Gaoler, 1 the Bellringer, 2 the Inquisitor, 3 the Abbot, also when he wakes). */
   enrage(k = 0) { play('enrage', { bus: 'loud', variant: k, pan: PAN_FOE }) || tone(80, 0.8, 'sawtooth', 0.2, 0, 60, 'loud'); },
-  /** Party wipe: the dirge, and on its last chord he slams the desk (the Noise echo: real life, the desk slam). */
-  wipe() { for (const k of [...winds.keys()]) windStop(k, 0.1); if (!play('wipe')) [233, 220, 208, 196].forEach((f, i) => tone(f, 0.35, 'sawtooth', 0.12, i * 0.36)); play('slam', { bus: 'loud', when: 1.7, vol: 0.8 }); },
+  /** The party has fallen (#234): the wipe's dirge from FALLEN.dirge, and on its last chord he slams the desk (the Noise echo:
+   *  real life, the desk slam). */
+  fallen() { for (const k of [...winds.keys()]) windStop(k, 0.1); if (!play('wipe', { when: T.FALLEN.dirge })) [233, 220, 208, 196].forEach((f, i) => tone(f, 0.3, 'sawtooth', 0.12, T.FALLEN.dirge + i * 0.3)); play('slam', { bus: 'loud', when: T.FALLEN.slam, vol: 0.8 }); },
+  /** The death screen's rain (#234): on as the screen goes dark, faded out when the town is back. */
+  fallenRain(on: boolean) {
+    if (on && !fallenRainH) fallenRainH = start('rpg_fallen_rain', {});
+    else if (!on && fallenRainH && ctx) { const { src, g } = fallenRainH, t = ctx.currentTime; fallenRainH = null; try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 1.2); src.stop(t + 1.3); } catch { /* done */ } }
+  },
+  /** A body on the cathedral's steps (#234): stone, water, and each hero's own (0 plate, 1 leather, 2 robe, 3 staff). */
+  fallenBody(k: number) { play('rpg_fallen_body', { variant: k }) || tone(90, 0.25, 'sine', 0.2, 0, 50); },
   // ----- shared by the desk and the RPG's old callers -----
   heal() { tone(660, 0.1, 'sine', 0.15); tone(990, 0.15, 'sine', 0.15, 0.08); },
   level() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.12, 'square', 0.12, i * 0.08)); },

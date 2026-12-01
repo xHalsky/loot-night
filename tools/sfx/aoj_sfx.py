@@ -1691,20 +1691,129 @@ def register(cue, write, kenney):
 
     @cue('wipe')
     def _wipe():
-        """PARTY WIPE (audio-first): a dirge on the organ, down to D minor, the funeral bell (he slams the desk on its
-        last chord: the real-life slam, sfx.wipe)."""
+        """PARTY WIPE (audio-first): a dirge on the organ, down to D minor, the funeral bell. Retimed for the party
+        falling (#234): it starts 0.3 s after the fall and is done by about 2.6 s (the bell that calls the Sextons
+        comes at 2.2); he slams the desk on its last chord (sfx.fallen)."""
         D.seed(18800)
         m = Mix()
-        for at, ch in ((0.0, ('D3', 'F3', 'A3')), (0.55, ('C3', 'E3', 'A3')), (1.1, ('Bb2', 'D3', 'F3'))):
+        for at, ch in ((0.0, ('D3', 'F3', 'A3')), (0.38, ('C3', 'E3', 'A3')), (0.76, ('Bb2', 'D3', 'F3'))):
             for n_ in ch:
-                play(m, 'organ', n_, at, 0.5, 0.5, adsr=(0.04, 0.3, 0.9, 0.3))
+                play(m, 'organ', n_, at, 0.36, 0.5, adsr=(0.03, 0.25, 0.9, 0.22))
         for n_ in ('D2', 'A2', 'D3', 'F3'):
-            play(m, 'organ', n_, 1.65, 1.8, 0.5, adsr=(0.04, 0.3, 0.9, 0.9))
+            play(m, 'organ', n_, 1.2, 0.8, 0.5, adsr=(0.03, 0.3, 0.9, 0.5))
         for n_, v in (('D3', 0.3), ('A3', 0.25)):
-            play(m, 'choir_o', n_, 1.65, 1.6, v, adsr=(0.2, 0.5, 0.8, 0.9))
-        play(m, 'bell', 'D2', 0.0, 1.6, 0.4)
-        play(m, 'bell', 'D2', 1.65, 3.0, 0.7)
-        out('wipe', m, drive=1.6, wet=0.34, decay=2.6)
+            play(m, 'choir_o', n_, 1.2, 0.75, v, adsr=(0.15, 0.4, 0.8, 0.5))
+        play(m, 'bell', 'D2', 0.0, 1.1, 0.4)
+        play(m, 'bell', 'D2', 1.2, 1.1, 0.6)
+        out('wipe', m, drive=1.6, wet=0.3, decay=1.6)
+
+    # ================================================ the party has fallen (#234): the death screen
+    @cue('rpg_fallen_bell')
+    def _fallen_bell():
+        """One deep cathedral bell, the bell that calls the Sextons: a low strike, its long hum in the nave."""
+        D.seed(23400)
+        m = Mix()
+        play(m, 'bell', 'G1', 0.0, 4.5, 1.0)
+        play(m, 'bell', 'G2', 0.0, 3.0, 0.3)
+        m.add(thunk(48, 0.4, 0.16), 0.0, 0.5)
+        m.add(boom(1.6, 160, 0.5), 0.0, 0.35)
+        out('rpg_fallen_bell', m, drive=0.8, wet=0.5, decay=4.2)
+
+    @cue('rpg_fallen_grind')
+    def _fallen_grind():
+        """The great doors grinding open (1 s): the town's door, heavier and pitched down: the hinges' groan, the
+        leaves dragging over the stone sill, a low rumble."""
+        D.seed(23401)
+        m = Mix()
+        m.add(D.lp(K('creak_3', -16), 2200), 0.0, 0.9)
+        m.add(D.lp(K('creak_1', -14), 2400), 0.35, 0.6)
+        m.add(grit(1.0, 0.6, 140, 1100, 380), 0.02, 0.55)                      # the leaves dragging on the sill
+        m.add(drone(46, 1.1, D.env_exp(1.1, 0.7), voices=3, lp=300), 0.0, 0.35)  # the rumble
+        m.add(thunk(70, 0.3, 0.12), 0.96, 0.6)                                 # open: they stop
+        out('rpg_fallen_grind', m, drive=0.9, wet=0.44, decay=3.0)
+
+    @cue('rpg_fallen_step')
+    def _fallen_step():
+        """A Sexton's foot: iron coming down on wet stone, the splash under it, the iron bell at its hip clinking."""
+        for k in range(3):
+            D.seed(23410 + k)
+            m = Mix()
+            f = 70 + 8 * k
+            m.add(D.hp(kick(f * 1.8, f, 0.16, 0.05, 1.8), 45), 0.0, 0.8)           # the weight
+            m.add(D.lp(K(f'impact_metal_light_00{k}', -9), 3000), 0.0, 0.55)       # iron on stone
+            m.add(K(f'footstep_wood_00{k + 1}', -7), 0.0, 0.6)
+            m.add(squelch(0.12, 0.04), 0.004, 0.5)                                  # the wet
+            m.add(grit(0.08, 0.025, 2000, 8000, 1600), 0.01, 0.4)
+            m.add(tink(2500 + 180 * k, 0.3, 0.09), 0.07, 0.22)                     # the hip bell
+            m.add(tink(3600 + 140 * k, 0.2, 0.06), 0.11, 0.12)
+            out(f'rpg_fallen_step_{k}', m, drive=1.2, wet=0.32, decay=2.0)
+
+    @cue('rpg_fallen_heave')
+    def _fallen_heave():
+        """The heave: the iron bodies groaning as they swing the dead off their shoulders, cloth and armour going up."""
+        D.seed(23420)
+        m = Mix()
+        m.add(D.lp(K('creak_2', -20), 1800), 0.0, 0.7)                          # iron joints groaning
+        m.add(rasp(0.35, 160, 30), 0.0, 0.25)
+        m.add(whoosh(0.4, [(0, 250), (1, 1200)], at=0.7, q=0.8), 0.12, 0.5)    # up and away
+        m.add(D.hp(K('cloth_2', -4), 400), 0.15, 0.4)
+        m.add(D.lp(mail(0.25, 0.06), 6000), 0.2, 0.25)
+        out('rpg_fallen_heave', m, drive=1.0, wet=0.34, decay=2.2)
+
+    @cue('rpg_fallen_body')
+    def _fallen_body():
+        """A body landing at the foot of the steps, in the puddle: the battle's fall thud, water, and his own layer
+        (0 the knight's plate, 1 the rogue's leather, 2 the mage's robe, 3 the priest's staff)."""
+        for k, who in enumerate(('knight', 'rogue', 'mage', 'priest')):
+            D.seed(23430 + k)
+            m = Mix()
+            heavy = {'knight': 1.3, 'rogue': 0.75, 'mage': 0.85, 'priest': 1.0}[who]
+            m.add(body(0.28, 0.08), 0.0, 0.9 * heavy)                               # the fall
+            m.add(kick(120, 50, 0.3, 0.08, 1.6), 0.0, 0.6 * heavy)
+            m.add(K(f'impact_soft_heavy_00{k % 3}', -5), 0.0, 0.7)
+            m.add(D.hp(grit(0.3, 0.09, 1500, 9000, 2600), 900), 0.005, 0.7)        # the splash
+            m.add(squelch(0.2, 0.06), 0.01, 0.7)
+            if who == 'knight':
+                m.add(D.lp(K('impact_plate_light_002', -9), 4000), 0.01, 0.8); m.add(D.lp(mail(0.3, 0.07), 6000), 0.02, 0.35)
+            elif who == 'rogue':
+                m.add(K('drop_leather', -3), 0.0, 0.7)
+            elif who == 'mage':
+                m.add(D.hp(K('cloth_1', -5), 300), 0.0, 0.6)
+            else:
+                m.add(woodtap(380, 0.12, 1.0), 0.06, 0.6); m.add(woodtap(330, 0.1, 1.0), 0.16, 0.35)   # the staff clattering
+            out(f'rpg_fallen_body_{k}', m, drive=1.4, wet=0.3, decay=1.6)
+
+    @cue('rpg_fallen_shut')
+    def _fallen_shut():
+        """The great doors booming shut behind the Sextons, then the bolt shot home; the square ringing with it."""
+        D.seed(23440)
+        m = Mix()
+        m.add(D.lp(K('creak_3', -18), 2000), 0.0, 0.4)
+        m.add(boom(1.4, 160, 0.4), 0.18, 1.1)
+        m.add(thunk(46, 0.4, 0.14), 0.18, 0.9)
+        m.add(K('impact_wood_heavy_001', -10), 0.18, 0.8)
+        m.add(K('metal_latch', -12), 0.62, 0.8)                                 # the bolt
+        m.add(thunk(120, 0.2, 0.06), 0.64, 0.45)
+        out('rpg_fallen_shut', m, drive=0.9, wet=0.48, decay=3.4)
+
+    @cue('rpg_fallen_breath')
+    def _fallen_breath():
+        """The spark in the saint's halo: a single soft choir breath, a high bell under it."""
+        D.seed(23450)
+        m = Mix()
+        for n_, v in (('A3', 0.35), ('E4', 0.25), ('A4', 0.18)):
+            play(m, 'choir_a', n_, 0.0, 1.3, v, adsr=(0.35, 0.5, 0.7, 0.7))
+        play(m, 'bell', 'A5', 0.12, 1.4, 0.12)
+        out('rpg_fallen_breath', m, drive=0.5, wet=0.5, decay=3.0)
+
+    @cue('rpg_fallen_rain')
+    def _fallen_rain():
+        """The death screen's rain bed (7.5 s): drops on wet stone, the run-off, a far hush; in and out softly."""
+        D.seed(23460)
+        d = 7.5
+        x = D.hp(grit(d, d, 1800, 9000, 2400), 600) * 0.5 + D.lp(D.white(d) * 0.25, 900) + D.hp(crackle(d, 90, 0.01, 1200, 7000), 800) * 0.6
+        env = np.clip(tt(d) / 0.6, 0, 1) * np.clip((d - tt(d)) / 1.2, 0, 1)
+        out('rpg_fallen_rain', x * env, drive=0.3, wet=0.4, decay=2.0)
 
     @cue('rpg_descend')
     def _descend():

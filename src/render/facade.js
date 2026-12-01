@@ -20,7 +20,11 @@ function pkBattleArea(vm, t) {
   BENCH_VM = vm;
   if (!LIVE_CANVAS) { LIVE_CANVAS = document.createElement('canvas'); LIVE_CANVAS.width = BA_W; LIVE_CANVAS.height = GS_H; }
   if (vm.curio && vm.curio.card) for (const c of vm.curio.card.choices) { c.label = c.label.map(([s, k]) => [s, P[k]]); c.cost = c.cost.map(([s, k]) => [s, P[k]]); }
-  const hits = vm.town ? liveTown(LIVE_CANVAS.getContext('2d'), vm.town, t) : vm.tree ? liveTree(LIVE_CANVAS.getContext('2d'), vm.tree, t) : vm.paths ? livePaths(LIVE_CANVAS.getContext('2d'), vm.paths, t) : liveBattleArea(LIVE_CANVAS.getContext('2d'), vm, t);
+  const c2 = LIVE_CANVAS.getContext('2d'), fl = vm.fallen;   // the party has fallen (#234): the hold, the death screen, the town fading in
+  if (fl && fallenCovers(fl)) return { canvas: LIVE_CANVAS, hits: screenFallen(c2, fl, t) };
+  let hits = vm.town ? liveTown(c2, vm.town, t) : vm.tree ? liveTree(c2, vm.tree, t) : vm.paths ? livePaths(c2, vm.paths, t) : liveBattleArea(c2, vm, t);
+  if (fl && fl.town) fallenTownVeil(c2, fl);
+  if (fl && !fl.town) hits = [];   // the hold: nothing on the fight answers
   return { canvas: LIVE_CANVAS, hits };
 }
 let PANEL_CANVAS = null;

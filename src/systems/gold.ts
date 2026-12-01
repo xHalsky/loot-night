@@ -40,7 +40,7 @@ export function dropGold(e: Enemy) {
  *  the leftmost (Space). */
 export function takeGold(id: number | null, auto = false): boolean {
   const n = N();
-  if (n.location !== 'dungeon') return false;
+  if (n.location !== 'dungeon' || n.phase === 'fallen') return false;   // fallen (#234)
   const p = id == null ? leftmostGold() : n.floorGold.find(x => x.id === id);
   if (!p) return false;
   n.floorGold = n.floorGold.filter(x => x !== p);

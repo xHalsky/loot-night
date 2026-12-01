@@ -15,6 +15,8 @@ import { T } from '../config/tuning';
 export function musicFor(): string | null {
   const g = S.g, n = g.night;
   if (g.screen !== 'night' || !n || launchHolds()) return null;
+  const f = n.fallen;   // the party has fallen (#234): the music fades out, Ravenhold comes back with the town
+  if (f && (f.skip != null ? f.t < f.skip + T.FALLEN.skipSec / 2 : f.t < T.FALLEN.town)) return null;
   if (n.location === 'town') return 'mus_town';
   if (n.location !== 'dungeon') return null;
   return n.enemies.some(e => e.hp > 0 && (e.boss || e.defId === 'troll')) ? 'mus_boss' : 'mus_dungeon';

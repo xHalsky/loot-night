@@ -11,7 +11,7 @@ import { sfx } from '../ui/audio';
 /** Open the cathedral's doors: the run starts GATE_SEC later. A second click while they open does nothing. */
 export function openCathedral() {
   const n = N();
-  if (!n || n.location !== 'town' || n.gate != null) return;
+  if (!n || n.location !== 'town' || n.gate != null || n.fallen) return;   // not while the party has fallen (#234)
   n.gate = 0; sfx.aoj('cathedral', true);
 }
 export function updateGate(dt: number) {

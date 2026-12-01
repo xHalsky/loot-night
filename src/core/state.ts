@@ -204,7 +204,19 @@ export interface Q4Night {
  *  framing, her look cycle (busy, her tell, she sees you), the red bar 0..1, the creak's last notch, how long it's on. */
 export interface LeanState { u: number; u0: number; slit: number; focus: boolean; look: 'busy' | 'tell' | 'sees'; lookT: number; bar: number; notchAt: number; t: number; safe: number }
 export interface PreState { id: string; stage: 'doing'; t: number; max: number; away: boolean; withHer: boolean; mult: number; outcome: string }
-export type DungeonPhase = 'walk' | 'battle' | 'loot' | 'mapChoice' | 'curio' | 'exit' | 'descend' | 'enter';   // exit: the scroll stopped, the party marches out through the floor's door (#178); descend: a path taken, the screen dark, down the stair (#181); enter: the floor stands still while the party comes in by its door on the left (#210, #211)
+/** The party has fallen (#234): the wipe's sequence. Its losses are in from t 0; this is only what plays. */
+export interface FallenState {
+  t: number;              // seconds since the last hero fell
+  floor: number; items: number; gold: number; souls: number;   // the death screen's lines
+  first: boolean;         // the save's first wipe: it can't be skipped
+  seen: boolean;          // the game was in front for its title: the death screen carried the numbers (no run end card)
+  skip: number | null;    // skipped at this t (fading to town)
+  town: boolean;          // the party is in town (from t black)
+  fired: string[];        // the beats whose sounds have played
+  bag: BagEntry[];        // the bag before the losses (its unbanked items crumble during the hold)
+  gear: Partial<Record<Slot, Item>>[];   // each hero's gear before the losses
+}
+export type DungeonPhase = 'walk' | 'battle' | 'loot' | 'mapChoice' | 'curio' | 'exit' | 'descend' | 'enter' | 'fallen';   // fallen: the wipe's hold (#234)   // exit: the scroll stopped, the party marches out through the floor's door (#178); descend: a path taken, the screen dark, down the stair (#181); enter: the floor stands still while the party comes in by its door on the left (#210, #211)
 /** A curio the party stopped at (systems/curios.ts). stage: ask = waiting for your choice; pick, sneak = in progress. */
 export interface CurioState { id: string; stage: 'ask' | 'pick' | 'sneak'; t: number; max: number }
 /** The curio standing in the corridor (#99): coming up (the party stops at it), or passed and going by behind them. x: grid px. */
@@ -249,6 +261,7 @@ export interface Night {
   paths: PathCard[] | null; safest: number; mapAway: number;   // the route choice at a floor's end (#52, 1.5)
   feature: FeatureId | null; cond: ConditionId | null; featureMet?: boolean;   // this floor's feature and condition; the feature's curio has stood
   runCard: (RunState & { banked: boolean }) | null;   // the run end card, over the town until clicked away (#225)
+  fallen: FallenState | null;   // the party has fallen (#234): the wipe's sequence, the hold then the death screen
   firstSafe?: string;   // the week (#56): tonight's first visit of this type is early and safe
   looking: boolean;     // the pointer is over the webcam view (the UI sets it): during a tease, you look at her (#85)
   tease: { left: number; next: number; bedAt: number; bedDone: boolean };   // tonight's tease visits left, when the next is due (play s); when she gets up to say come to bed (#89)
