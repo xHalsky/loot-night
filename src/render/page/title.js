@@ -251,7 +251,8 @@ function titleText(D, str, x, top, f, hex, o = {}) {
 }
 /** The title, one frame (640 x 360), or null until its picture has loaded. o: { t (s since it opened), intro (s into
  *  the intro; absent: over), glintT (the glint's clock), twist, fade 0..1 (the press's Bayer fade), prompt (show PRESS
- *  ANY BUTTON this frame), next ('' or the night that comes next), ver }. */
+ *  ANY BUTTON this frame), next ('' or the night that comes next), ver, fs (the Fullscreen button: { label, hot }, or
+ *  null where the page can't go fullscreen) }. */
 function drawTitleLive(o) {
   if (!TITLE.ready) return null;
   const D = TITLE.img.data, it = o.intro == null ? 99 : o.intro;
@@ -266,6 +267,8 @@ function drawTitleLive(o) {
     titleText(D, 'Play with sound: her footsteps are your warning.', 320, 344, 'tiny', '#81c1c8', { align: 'c', k: tk });
     titleText(D, 'HALSKY LABS', 628 - 2, 336, 'dot16', '#c7b18c', { align: 'r', ls: 2, k: tk });   // its box's right edge at 628 holds the last letter's 2 px spacing (as the reference's CSS)
   }
+  TITLE_FS = null;
+  if (o.fs && tk > 0) titleFs(D, o.fs, tk);
   // the press: an 8 x 8 Bayer fade to void over everything, text included (the reference's own, from its overlay)
   if (o.fade > 0) for (let y = 0; y < 360; y++) for (let x = 0; x < 640; x++) if ((TITLE_BAYER[y & 7][x & 7] + 0.5) / 64 < o.fade) { const i = (y * 640 + x) * 4; D[i] = 10; D[i + 1] = 8; D[i + 2] = 20; D[i + 3] = 255; }
   const [sx, sy] = it < TI.end ? tiShake(it) : [0, 0];   // LOOT's letters landing shake the screen
@@ -273,6 +276,22 @@ function drawTitleLive(o) {
   TITLE.ctx.putImageData(TITLE.img, sx, sy);
   return TITLE.canvas;
 }
+/** The Fullscreen button (#229), top right, in the bottom row's parchment (gold when pointed at, the next action's
+ *  colour): four corner marks, then the word and its key. Its box (grid px) is kept for the pointer. */
+let TITLE_FS = null;
+function titleFs(D, fs, k) {
+  const hex = fs.hot ? '#f1a934' : '#c7b18c', top = 8, right = 628;
+  const w = titleText(D, fs.label, right, top, 'tiny', hex, { align: 'r', k });
+  const ix = right - w - 13, iy = top + 1, ink = TITLE_HEX(hex), edge = TITLE_HEX('#0a0814');
+  const pts = []; for (const [cx, cy, dx, dy] of [[0, 0, 1, 1], [8, 0, -1, 1], [0, 6, 1, -1], [8, 6, -1, -1]]) {   // a 9 x 7 frame's corners
+    pts.push([cx, cy], [cx + dx, cy], [cx + 2 * dx, cy], [cx, cy + dy], [cx, cy + 2 * dy]);
+  }
+  const put = (px, py, c) => { if (px < 0 || py < 0 || px >= 640 || py >= 360 || (k < 1 && tiBay(px, py) >= k)) return; const i = (py * 640 + px) * 4; D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255; };
+  for (const [x, y] of pts) for (const [ex, ey] of TITLE_N8) put(ix + x + ex, iy + y + ey, edge);
+  for (const [x, y] of pts) put(ix + x, iy + y, ink);
+  TITLE_FS = { x: ix - 3, y: top - 3, w: right - ix + 6, h: 15 };
+}
+const titleFsBox = () => TITLE_FS;
 /** When the intro has all landed (s from the title's opening): the prompt's blink starts here. */
 const titleIntroEnd = () => TI.end;
 const TITLE_BAYER = [[0,32,8,40,2,34,10,42],[48,16,56,24,50,18,58,26],[12,44,4,36,14,46,6,38],[60,28,52,20,62,30,54,22],[3,35,11,43,1,33,9,41],[51,19,59,27,49,17,57,25],[15,47,7,39,13,45,5,37],[63,31,55,23,61,29,53,21]];

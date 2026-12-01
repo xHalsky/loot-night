@@ -1,0 +1,170 @@
+// The one picture on screen (#229). Every canvas in the game draws at grid resolution, as it always has; none of them
+// is shown by the browser any more (they stay in the DOM at opacity 0, where they still take the pointer). Once a
+// frame, present() copies each visible one, in the DOM's paint order, into a single canvas whose backing store is
+// exactly the frame in device pixels (640k x 360k), each grid pixel as a k x k square (imageSmoothingEnabled off).
+// That canvas sits on a whole device pixel and is sized to its own backing store, so the browser never scales the
+// pixel art: what is drawn is what lands on the screen, at any devicePixelRatio. The pointer is mapped back through
+// the same numbers (canvasXY).
+import { GRID_W, GRID_H } from '../render/grid';
+
+let screenCv: HTMLCanvasElement | null = null, sx: CanvasRenderingContext2D | null = null;
+let roots: HTMLElement[] = [];
+let K = 2, DPR = 1, OX = 0, OY = 0;   // grid scale, device pixel ratio, the frame's offset in the window (device px)
+let grid = false;   // F1's Show grid
+let devBox: [number, number] | null = null;   // the frame canvas's size on the screen in device px, as the browser reports it
+
+/** An element that isn't a canvas but shows a picture of the renderer's (the phone's close box): drawn like a canvas. */
+const pictures = new Map<HTMLElement, () => CanvasImageSource | null>();
+export function pxPicture(e: HTMLElement, pic: () => CanvasImageSource | null) { pictures.set(e, pic); }
+
+/** Set up: the frame canvas (pointer-events none, over the stage) and the containers whose canvases it shows. */
+export function presentInit(cv: HTMLCanvasElement, containers: HTMLElement[]) {
+  screenCv = cv; sx = cv.getContext('2d')!; roots = containers;
+  if (typeof ResizeObserver !== 'undefined') {
+    try {
+      new ResizeObserver(e => { const b = e[0].devicePixelContentBoxSize?.[0]; devBox = b ? [b.inlineSize, b.blockSize] : null; })
+        .observe(cv, { box: 'device-pixel-content-box' });
+    } catch { /* an older browser: no readout */ }
+  }
+}
+/** The window changed (size, zoom, monitor): the frame canvas's backing store is the frame in device pixels. */
+export function presentFit(k: number, dpr: number, ox: number, oy: number) {
+  K = k; DPR = dpr; OX = ox; OY = oy;
+  if (!screenCv) return;
+  if (screenCv.width !== GRID_W * k) screenCv.width = GRID_W * k;
+  if (screenCv.height !== GRID_H * k) screenCv.height = GRID_H * k;
+}
+export const presentScale = () => ({ k: K, dpr: DPR, ox: OX, oy: OY, dev: devBox });
+export const showGrid = () => grid;
+export function toggleGrid() { grid = !grid; }
+
+// ---- the paint order: the CSS stacking order of the canvases, which the browser used to work out for us
+type Node = { e: HTMLElement; z: number };
+const paths = new WeakMap<Element, Element[]>();   // each canvas's ancestors up to its container (the DOM is fixed)
+function ancestors(e: Element, root: Element): Element[] {
+  let a = paths.get(e);
+  if (a && a.length && a[a.length - 1].parentElement === root) return a;
+  a = []; for (let p = e.parentElement; p && p !== root; p = p.parentElement) a.unshift(p);
+  paths.set(e, a); return a;
+}
+/** The levels of stacking contexts down to the element: each positioned ancestor with a z-index, then the element. */
+function zPath(e: HTMLElement, root: HTMLElement): Node[] {
+  const out: Node[] = [];
+  for (const a of ancestors(e, root)) {
+    const cs = getComputedStyle(a);
+    if (cs.position !== 'static' && cs.zIndex !== 'auto') out.push({ e: a as HTMLElement, z: Number(cs.zIndex) });
+  }
+  const z = getComputedStyle(e).zIndex;
+  out.push({ e, z: z === 'auto' ? 0 : Number(z) });
+  return out;
+}
+function before(a: Node[], b: Node[]): number {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    if (a[i].e === b[i].e) continue;
+    if (a[i].z !== b[i].z) return a[i].z - b[i].z;
+    return a[i].e.compareDocumentPosition(b[i].e) & Node_FOLLOWING ? -1 : 1;
+  }
+  return a.length - b.length;
+}
+const Node_FOLLOWING = 4;   // Node.DOCUMENT_POSITION_FOLLOWING
+
+type Drawn = { x: number; y: number; w: number; h: number };   // device px in the frame
+const drawn = new WeakMap<Element, Drawn>();
+
+let msAvg = 0;
+export const presentMs = () => msAvg;
+/** Every frame, last: the visible canvases into the frame canvas. */
+export function present() {
+  if (!screenCv || !sx || !roots.length) return;
+  const t0 = performance.now();
+  presentFrame();
+  const ms = performance.now() - t0; msAvg = msAvg ? msAvg * 0.95 + ms * 0.05 : ms;
+}
+function presentFrame() {
+  if (!screenCv || !sx) return;
+  const vp = screenCv.getBoundingClientRect(), u = K / DPR;   // CSS px per grid px
+  const g = sx;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
+  g.clearRect(0, 0, screenCv.width, screenCv.height);
+  g.imageSmoothingEnabled = false;
+  const layers: { e: HTMLElement; root: number; path: Node[]; r: DOMRect; pic: CanvasImageSource }[] = [];
+  roots.forEach((root, ri) => {
+    const list: HTMLElement[] = [...root.getElementsByTagName('canvas')];
+    for (const p of pictures.keys()) if (root.contains(p)) list.push(p);
+    for (const e of list) {
+      const r = e.getBoundingClientRect();
+      if (r.width < 0.5 || r.height < 0.5) continue;   // display: none, here or above
+      if (getComputedStyle(e).visibility !== 'visible') continue;
+      const pic = e instanceof HTMLCanvasElement ? (e.width && e.height ? e : null) : pictures.get(e)!();
+      if (!pic) continue;
+      layers.push({ e, root: ri, path: zPath(e, root), r, pic });
+    }
+  });
+  layers.sort((a, b) => a.root - b.root || before(a.path, b.path));
+  for (const L of layers) {
+    // where it is, in whole grid px (a canvas between grid pixels would be the old bug again: it snaps)
+    const gx = Math.round((L.r.left - vp.left) / u), gy = Math.round((L.r.top - vp.top) / u);
+    const gw = Math.round(L.r.width / u), gh = Math.round(L.r.height / u);
+    if (gw <= 0 || gh <= 0) continue;
+    const d = { x: gx * K, y: gy * K, w: gw * K, h: gh * K };
+    drawn.set(L.e, d);
+    // what the browser did with CSS: the ancestors' opacity, blur and clipping, the canvas's own background
+    let alpha = 1, blur = 0; const clips: Drawn[] = [];
+    for (const a of ancestors(L.e, roots[L.root])) {
+      const cs = getComputedStyle(a);
+      alpha *= Number(cs.opacity);
+      const m = /blur\(([\d.]+)px\)/.exec(cs.filter); if (m) blur += Number(m[1]);
+      if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
+        const b = a.getBoundingClientRect();
+        clips.push({ x: Math.round((b.left - vp.left) / u) * K, y: Math.round((b.top - vp.top) / u) * K, w: Math.round(b.width / u) * K, h: Math.round(b.height / u) * K });
+      }
+    }
+    if (alpha <= 0) continue;
+    g.save();
+    if (clips.length) { g.beginPath(); for (const c of clips) { g.rect(c.x, c.y, c.w, c.h); g.clip(); g.beginPath(); } }
+    g.globalAlpha = alpha;
+    if (blur > 0) g.filter = `blur(${blur * K / 2}px)`;   // CSS px on the x2 stage: K / 2 device px each
+    const bg = getComputedStyle(L.e).backgroundColor;
+    if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') { g.fillStyle = bg; g.fillRect(d.x, d.y, d.w, d.h); }
+    const sw = (L.pic as HTMLCanvasElement).width, sh = (L.pic as HTMLCanvasElement).height;
+    g.drawImage(L.pic, 0, 0, sw, sh, d.x, d.y, d.w, d.h);
+    g.restore();
+  }
+  if (grid) drawGrid(g);
+}
+
+/** Show grid (F1): a line between grid pixels every 8, brighter every 32, one device pixel wide on the boundary. If the
+ *  art lines up with it at every scale, every grid pixel is a whole k x k square. */
+function drawGrid(g: CanvasRenderingContext2D) {
+  for (let x = 0; x <= GRID_W; x += 8) { g.fillStyle = x % 32 ? 'rgba(80,220,255,.35)' : 'rgba(80,220,255,.7)'; g.fillRect(Math.min(x * K, GRID_W * K - 1), 0, 1, GRID_H * K); }
+  for (let y = 0; y <= GRID_H; y += 8) { g.fillStyle = y % 32 ? 'rgba(80,220,255,.35)' : 'rgba(80,220,255,.7)'; g.fillRect(0, Math.min(y * K, GRID_H * K - 1), GRID_W * K, 1); }
+}
+
+/** A pointer position in a canvas's own pixels, through the same k, devicePixelRatio and letterbox the picture went
+ *  through: the frame's device pixel under the pointer, then where that canvas was drawn. */
+export function canvasXY(c: HTMLCanvasElement, ev: { clientX: number; clientY: number }): [number, number] {
+  const d = drawn.get(c);
+  if (!d || !screenCv) {   // not on screen yet: the DOM's box
+    const b = c.getBoundingClientRect(); return [((ev.clientX - b.left) / b.width) * c.width, ((ev.clientY - b.top) / b.height) * c.height];
+  }
+  const vp = screenCv.getBoundingClientRect();
+  const dx = (ev.clientX - vp.left) * DPR, dy = (ev.clientY - vp.top) * DPR;   // device px in the frame
+  return [((dx - d.x) / d.w) * c.width, ((dy - d.y) / d.h) * c.height];
+}
+/** The pointer in grid px of the whole frame. */
+export function frameXY(ev: { clientX: number; clientY: number }): [number, number] {
+  if (!screenCv) return [0, 0];
+  const vp = screenCv.getBoundingClientRect();
+  return [((ev.clientX - vp.left) * DPR) / K, ((ev.clientY - vp.top) * DPR) / K];
+}
+/** For the tests: where each visible canvas was drawn (grid px) and whether its DOM box sits on whole grid pixels. */
+export function presentLayers() {
+  if (!screenCv) return [];
+  const vp = screenCv.getBoundingClientRect(), u = K / DPR, out: { id: string; x: number; y: number; w: number; h: number; off: number }[] = [];
+  for (const root of roots) for (const e of [...root.getElementsByTagName('canvas'), ...pictures.keys()] as HTMLElement[]) {
+    const r = e.getBoundingClientRect(); if (r.width < 0.5 || getComputedStyle(e).visibility !== 'visible') continue;
+    const fx = (r.left - vp.left) / u, fy = (r.top - vp.top) / u, fw = r.width / u, fh = r.height / u;
+    out.push({ id: e.id || e.className, x: fx, y: fy, w: fw, h: fh, off: Math.max(...[fx, fy, fw, fh].map(v => Math.abs(v - Math.round(v)))) });
+  }
+  return out;
+}

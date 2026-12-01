@@ -4,8 +4,18 @@
 
 **One screen, monitor first** (#49) on **one 640 × 360 pixel grid** (V1, #66; grid doc §1), shown at a whole number
 of device pixels per grid pixel (×2 720p and the Steam Deck, ×3 1080p, ×4 1440p, ×6 4K) and letterboxed in anything
-else (`src/render/grid.ts`). The DOM parts are still laid out at ×2 (1280 × 720, sizes in `src/ui/layout.ts`, all
-even) while they move onto the grid; the redesign's renderer (`src/render/`, tech.md) draws at grid size.
+else, on whole device pixels (`src/render/grid.ts`). k is counted in device pixels: Windows laptops run at 125 % or
+150 % display scaling (devicePixelRatio 1.25, 1.5), where ×2 is 1280 × 720 device px, not CSS px. **What is on screen
+is one canvas** (#229, `src/ui/present.ts`): its backing store is the frame in device pixels (640k × 360k) and its box
+is exactly that, so the browser shows it 1:1 and never scales the pixel art. Every frame the game's canvases (all drawn
+at grid size by the redesign's renderer, `src/render/`, tech.md) are copied into it in the DOM's paint order, each grid
+pixel a k × k square. The DOM stage under it (laid out at ×2, 1280 × 720, sizes in `src/ui/layout.ts`, all even) is only
+where the pointer goes: its canvases are there unseen, and the pointer is mapped back through the frame's own k,
+devicePixelRatio and letterbox. Over the frame stay the few plain DOM pieces: the F1 debug (with the scale it runs at
+and **Show grid**, a line between grid pixels every 8), the old tooltip box, the drag ghost's frame, the testers' Skip
+intro. **Fullscreen:** the title's button (top right, FULLSCREEN F11) and F11 anywhere, through the Fullscreen API;
+where the page may not go fullscreen (an iframe without the permission) the button isn't there and F11 is the
+browser's own.
 
 **The main visual rule: one resolution** (Paweł, 2026-11-27). Everything on screen is drawn at the grid's own pixel:
 one grid pixel is one block of the same size everywhere. No pixel art scaled up to chunkier pixels (a 1x font drawn
@@ -467,9 +477,23 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
 - **Her desk visit covers the battle area only** (0.45): the side panel stays usable, as the right panel was.
 - **Sizes on an even grid** (0.45): every layout number is even, so a 640 × 360 pixel-art version can scale by 2.
 - **Whole-number scales only, letterboxed** (0.50, V1): a fractional scale smears the 1 px outlines and the dither.
-  The scale is counted in device pixels, so a laptop at 125% OS zoom still gets exact pixels. Rejected: a 960 × 540
-  grid for bigger text (no whole-number scale at 1440p or on the Steam Deck; decisions 2026-11-20); filling the
-  window at any scale (it was the old behaviour).
+  Rejected: a 960 × 540 grid for bigger text (no whole-number scale at 1440p or on the Steam Deck; decisions
+  2026-11-20); filling the window at any scale (it was the old behaviour).
+- **The whole picture in device pixels, drawn by us** (0.151, #229; a playtester's Windows laptop: smeared Tiny5,
+  banding). k was already counted in device pixels; what wasn't was everything after it. The browser drew the ×2 DOM
+  stage through a CSS `scale(k / dpr / 2)` with each canvas upscaled by `image-rendering: pixelated`, and at 125 %
+  and 225 % display scaling with a letterbox its layers landed between device pixels and were resampled: about 60 % of
+  grid pixels were not whole squares, at the right k. Now one canvas with a device-resolution backing store, filled by
+  `drawImage` with smoothing off, on a whole device pixel and sized to itself (`test/scale.py`: exact at
+  devicePixelRatio 1, 1.25, 1.5, 2, 2.25 and 3, windowed and full screen). A change of devicePixelRatio with no resize
+  (another monitor, a browser's zoom) re-fits through a `matchMedia` resolution query, set up again after each change,
+  and a check every frame (DevTools' ratio override fires no event at all).
+  Rejected: a device-resolution backing store for each of the game's ~25 canvases (every draw site and the reads
+  between canvases change, and the hidden ones cost memory at ×6); laying the DOM out in a `--px` unit instead of the
+  transform (tried with CSS `zoom`, the same thing in one line: worse, each element snaps its own way); trusting
+  `pixelated` at whole factors (that was the bug). The DOM stage keeps its one transform: it only takes the pointer
+  now, and the pointer goes through the frame's own numbers. Chrome DevTools' device emulation is no test of this:
+  it lays fractional ratios out unlike a real screen (`--force-device-scale-factor` does what Windows does).
 
 - **Fixed slots under the webcam** (0.44, #46): the stats jumped up whenever the last-heard line or the
   "before" row hid (a catch, a visit), so your eye lost Patience exactly when it mattered. Every row now has a

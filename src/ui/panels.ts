@@ -27,6 +27,7 @@ import {  abilityUnlocked } from '../systems/battle';
 import { entryName, cap } from '../systems/loot';
 import { icon } from './icons';
 import { fmtClock } from '../core/fx';
+import { presentScale, presentMs, showGrid } from './present';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const btn = (act: string, label: string, arg = '', cls = '') => `<button class="btn ${cls}" data-act="${act}" data-arg="${esc(arg)}">${label}</button>`;
@@ -167,6 +168,12 @@ function powerCompare(h: Hero, item: Item): string {
 
 // The full-screen screens (the title #198, the night's results #205, the morning) are the renderer's.
 
+/** #229: the scale the frame is shown at, for a playtester's report: x k, the device pixel ratio, the frame in device
+ *  pixels as the browser reports it (it must be 640k x 360k) and its letterbox. */
+function scaleLine(): string {
+  const p = presentScale(), want = `${640 * p.k}x${360 * p.k}`, got = p.dev ? `${p.dev[0]}x${p.dev[1]}` : '?';
+  return `scale x${p.k} · dpr ${+p.dpr.toFixed(3)} · frame ${got} device px${p.dev && got !== want ? ` (should be ${want}!)` : ''} at ${p.ox},${p.oy} · present ${presentMs().toFixed(2)} ms`;
+}
 export function debugHtml(): string {
   const g = S.g;
   if (!g.debug) return '';
@@ -181,6 +188,7 @@ export function debugHtml(): string {
     <div class="row">${btn('dbgEpic', 'Epic', '', 'sm')}${btn('dbgLeg', 'Legend', '', 'sm')}${btn('dbgMap', 'Map', '', 'sm')}${btn('dbgGold', '+1k g', '', 'sm')}</div>
     <div class="row">${btn('dbgMood', 'Mood-20', '', 'sm')}${btn('dbgClock', '+1h', '', 'sm')}${btn('dbgDebt', 'Tired+20', '', 'sm')}${btn('dbgFloor', 'End floor', '', 'sm')}</div><div class="row">${btn('dbgRogue', HERO_NAME.rogue, '', 'sm')}${btn('dbgHook', 'Hook', '', 'sm')}${btn('dbgShove', 'Shove', '', 'sm')}</div><div class="row">${btn('dbgDog', 'Dog', '', 'sm')}${btn('dbgUnplug', 'Unplug', '', 'sm')}${btn('dbgLap', 'Lap', '', 'sm')}${launchT() >= 0 && launchT() < T.LAUNCH_SEC ? btn('dbgSkipLaunch', 'Skip the launch', '', 'sm gold') : ''}</div>
     ${n ? `<div class="dim">tutorial${tutCur() ? ` · up: ${tutCur()!.id} (${tutCur()!.def.form}) ${tutCur()!.t.toFixed(1)} s` : ''} · ${tutLog.slice(-6).map(l => `${l.clock} ${l.id} ${l.form[0]} ${l.secs}s ${l.how}`).join(' · ') || 'none yet'}</div>` : ''}
+    <div class="dim">${scaleLine()} ${btn('dbgGrid', showGrid() ? 'Hide grid' : 'Show grid', '', 'sm')}</div>
     <div class="dim">Redesign frame (V1): the mockup's renderer in the build</div>
     <div class="row">${(['dungeon', 'battle', 'map', 'town', 'excel'] as const).map(k => btn('dbgFrame', k === 'excel' ? 'Q4' : k[0].toUpperCase() + k.slice(1), k, 'sm')).join('')}${btn('dbgFrame', 'Off', '', 'sm')}</div>
     <div class="dim">Sounds (${soundStatus().loaded}/${soundStatus().files} loaded${soundStatus().failed ? `, ${soundStatus().failed} failed` : ''}; loops toggle)</div>

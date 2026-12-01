@@ -52,6 +52,7 @@ import { PLAN, PLAN_MIRROR } from './ui/plan';
 import { caughtTick, caughtT, caughtEnd, caughtShot } from './render/caughtView';
 import { dogStroked, DOG_SPOTS } from './render/dogView';
 import { GRID_W, GRID_H, STAGE_K, gridScale } from './render/grid';
+import { presentInit, presentFit, present, presentMs, canvasXY, frameXY, pxPicture, presentLayers, presentScale, toggleGrid } from './ui/present';
 import { drawPreview, setPreview, previewScene, type PreviewScene } from './render/preview';
 import { maxHp } from './systems/stats';
 import { swapHeroes, ensureParty, hookLine, shoveLine } from './systems/positions';
@@ -143,7 +144,6 @@ stage.innerHTML = `
   <canvas id="lapFx" width="1280" height="720"></canvas>
   <canvas id="askArea" width="640" height="360"></canvas>
   <div id="screens"></div>
-  <button id="skipIntro" data-act="skipIntro" title="Testing only: straight to the town, no boot, no chat">Skip intro ›</button>
   <canvas id="modalArea" width="640" height="360"></canvas>
   <canvas id="planArea" width="640" height="360"></canvas>
   <canvas id="morningArea" width="640" height="360"></canvas>
@@ -151,11 +151,18 @@ stage.innerHTML = `
   <canvas id="coachArea" width="640" height="360"></canvas>
   <canvas id="tipArea" width="640" height="360"></canvas>
   <canvas id="pkFrame" width="${GRID_W}" height="${GRID_H}"></canvas>
-  <div id="debug"></div>
-  <div id="tooltipLayer"></div>
-  <div id="ghost"></div>
   <canvas id="caughtArea" width="640" height="360"></canvas>
   <canvas id="microArea" width="640" height="360"></canvas>`;
+// #229: the one picture on screen (ui/present.ts) over the stage, and over it the few things that are plain DOM (the
+// F1 debug, the old tooltip box, the drag ghost's frame, the testers' Skip intro), laid out like the stage
+const viewport = document.getElementById('viewport')!;
+viewport.insertAdjacentHTML('beforeend', `<canvas id="pixels"></canvas><div id="stageTop">
+  <button id="skipIntro" data-act="skipIntro" title="Testing only: straight to the town, no boot, no chat">Skip intro ›</button>
+  <div id="debug"></div>
+  <div id="tooltipLayer"></div>
+  <div id="ghost"></div></div>`);
+const stageTop = document.getElementById('stageTop')!;
+presentInit(document.getElementById('pixels') as HTMLCanvasElement, [stage, stageTop]);
 
 const el = (id: string) => document.getElementById(id)!;
 const doorCtx = (el('doorCanvas') as HTMLCanvasElement).getContext('2d', { willReadFrequently: true })!;   // on the CPU: her panel reads it back every frame (V4)
@@ -169,17 +176,44 @@ function setHtml(id: string, html: string) {
 }
 
 // ---------- Scale the 1280x720 stage to the window ----------
-// V1 (#66): the 640 x 360 grid at a whole number of device pixels per grid pixel, letterboxed. The DOM stage is laid
-// out at x2 (1280 x 720), so it scales by k / 2; the viewport sits on whole device pixels so nothing lands between them.
-let stageScale = 1;
+// V1 (#66), #229: the 640 x 360 grid at a whole number of device pixels per grid pixel, letterboxed on whole device
+// pixels. k is counted in device pixels: devicePixelRatio is 1.25 or 1.5 on most Windows laptops (125 % / 150 %
+// display scaling), so x2 there is 1280 x 720 *device* px, not CSS px. The picture is one canvas with a backing store
+// of 640k x 360k device px (ui/present.ts), so the browser never scales the pixel art. The DOM stage under it is only
+// where the pointer goes (and the F1 debug): it is laid out at x2 (1280 x 720) and scaled by k / dpr / 2 to line up.
+let stageScale = 1, fitDpr = 0, fits = { n: 0, mq: 0, frame: 0 };   // how many times it fitted, and from what (for the tests)
 function fit() {
-  const dpr = window.devicePixelRatio || 1, k = gridScale(window.innerWidth, window.innerHeight, dpr);
+  fits.n++;
+  const dpr = fitDpr = window.devicePixelRatio || 1;
+  const cw = Math.min(window.innerWidth, window.visualViewport?.width ?? window.innerWidth), ch = Math.min(window.innerHeight, window.visualViewport?.height ?? window.innerHeight);
+  const W = Math.floor(cw * dpr), H = Math.floor(ch * dpr), k = gridScale(W, H);
   const s = stageScale = k / dpr / STAGE_K;
-  stage.style.transform = `scale(${s})`;
-  const vp = el('viewport'), w = GRID_W * k / dpr, h = GRID_H * k / dpr;
-  Object.assign(vp.style, { width: `${w}px`, height: `${h}px`, left: `${Math.round((window.innerWidth * dpr - GRID_W * k) / 2) / dpr}px`, top: `${Math.round((window.innerHeight * dpr - GRID_H * k) / 2) / dpr}px` });
+  stage.style.transform = stageTop.style.transform = `scale(${s})`;
+  const ox = Math.max(0, Math.round((W - GRID_W * k) / 2)), oy = Math.max(0, Math.round((H - GRID_H * k) / 2));   // the letterbox, whole device px
+  document.documentElement.style.setProperty('--px', `${k / dpr}px`);   // one grid pixel in CSS px: the viewport is 640 x 360 of them
+  Object.assign(viewport.style, { left: `${ox / dpr}px`, top: `${oy / dpr}px` });
+  presentFit(k, dpr, ox, oy);
 }
-window.addEventListener('resize', fit); fit();
+// a devicePixelRatio change with no resize (the window dragged to another monitor; some browsers' zoom): a media query
+// on the current ratio fires once when it stops matching, then it is set up again on the new one
+let dprQuery: MediaQueryList | null = null;
+function watchDpr() {
+  dprQuery?.removeEventListener('change', onDpr);
+  dprQuery = window.matchMedia?.(`(resolution: ${window.devicePixelRatio || 1}dppx)`) ?? null;
+  dprQuery?.addEventListener('change', onDpr);
+}
+function onDpr() { fits.mq++; fit(); watchDpr(); }
+/** Every frame: a ratio that changed with no event at all (DevTools' override does that; so might a browser) re-fits too. */
+function checkDpr() { if ((window.devicePixelRatio || 1) !== fitDpr) { fits.frame++; fit(); watchDpr(); } }
+window.addEventListener('resize', fit); window.visualViewport?.addEventListener('resize', fit); document.addEventListener('fullscreenchange', fit);
+fit(); watchDpr();
+/** Fullscreen (#229): the title's button and F11. Where the page can't go fullscreen (an iframe without the permission)
+ *  the button isn't shown and F11 is the browser's own. */
+const canFullscreen = () => !!document.fullscreenEnabled && typeof document.documentElement.requestFullscreen === 'function';
+function toggleFullscreen() {
+  if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => {});
+  else if (canFullscreen()) void document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+}
 
 // ---------- The title screen (#198 to #200; claude/loot-night-title-handoff.md §2). It replaces the stand-in (#195).
 // The picture, what moves and the text are the renderer's (page/title.js), on their own full-frame canvas. It opens
@@ -189,7 +223,7 @@ window.addEventListener('resize', fit); fit();
 // music off in the tray one press always enters. The entering press: its sound, the prompt flashing, a Bayer fade to
 // void, the theme fading out, and at TITLE_NEXT_SEC no save -> the first Monday's whole launch, a save -> the login of
 // the night that comes next. The press is the page's first user gesture. ----------
-const TT = { open: -1, intro0: 0, blink0: 0, ran: false, first: -1, press: -1, last: -1, pad: false };   // seconds (performance.now)
+const TT = { open: -1, intro0: 0, blink0: 0, ran: false, first: -1, press: -1, last: -1, pad: false, fsHot: false };   // seconds (performance.now)
 const introEnd = () => (PK.ready() ? PK.titleIntroEnd() : 0);
 /** The intro (#201): how far into it the title is (it builds itself from void; a press skips it to its end). */
 const introAt = (now: number) => now - TT.intro0;
@@ -210,6 +244,12 @@ function titlePress() {
   window.setTimeout(() => { if (S.g.screen !== 'title') return; if (hasSave()) actions.continue(''); else actions.newGame(''); }, T.TITLE_NEXT_SEC * 1000);
 }
 const titleCanvas = el('titleArea') as HTMLCanvasElement, titleCtx = titleCanvas.getContext('2d')!;
+/** The pointer on the title's Fullscreen button (#229), through the frame's own mapping. */
+function titleFsAt(ev: PointerEvent): boolean {
+  const b = S.g.screen === 'title' && PK.ready() ? PK.titleFs() : null; if (!b) return false;
+  const [x, y] = canvasXY(titleCanvas, ev); return x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h;
+}
+document.addEventListener('pointermove', ev => { if (S.g.screen !== 'title') return; TT.fsHot = titleFsAt(ev); titleCanvas.style.cursor = TT.fsHot ? 'pointer' : ''; });
 /** Every frame: the title while it's up (its sound, a pad's buttons, the picture). */
 function drawTitleScreen() {
   const on = S.g.screen === 'title';
@@ -235,6 +275,7 @@ function drawTitleScreen() {
     fade: e < 0 ? 0 : Math.min(1, Math.max(0, (e - T.TITLE_FADE_AT) / T.TITLE_FADE_SEC)),
     prompt: e >= 0 ? Math.floor(e / T.TITLE_FLASH_SEC) % 2 === 0 : (now - Math.max(TT.blink0, TT.intro0 + introEnd())) % cyc < T.TITLE_BLINK_ON,
     next: hasSave() ? `${dayName(savedDay()).toUpperCase()} · NIGHT ${savedDay() + 1}` : '', ver: VERSION,
+    fs: canFullscreen() && TT.press < 0 ? { label: `${document.fullscreenElement ? 'WINDOWED' : 'FULLSCREEN'} F11`, hot: TT.fsHot } : null,   // #229
   });
   if (c) titleCtx.drawImage(c, 0, 0);
 }
@@ -337,7 +378,9 @@ const actions: Record<string, (arg: string) => void> = {
   phScroll: a => { if (a === 'end') phScroll.reset(); else phScroll.wheel(Number(a)); },   // the chip back to the newest (#140)
   // Debug (F1)
   dbgSpeed: a => { S.g.timeScale = Number(a); },
-  dbgLife: () => { S.g.realLifeOff = !S.g.realLifeOff; },   // #52, 1.1: nobody is home
+  dbgLife: () => { S.g.realLifeOff = !S.g.realLifeOff; },
+  dbgGrid: () => toggleGrid(),   // #229: Show grid, a line between grid pixels every 8
+  fullscreen: () => toggleFullscreen(),   // #52, 1.1: nobody is home
   dbgVisit: a => triggerVisitNow((a || undefined) as VisitKind | undefined),
   dbgAsk: a => { const n = N(), ap = n.apt; if (n.visit.stage !== 'idle') return; ap.activity = a === 'wine' ? 'bath' : 'shower'; ap.room = 'bathroom'; ap.moving = 0; ap.asleep = false; ap.t = 60; ap.cued = false; startAsk(a as 'towel' | 'wine'); },
   dbgBath: () => { const ap = N().apt; ap.activity = 'bath'; ap.room = 'bathroom'; ap.moving = 0.5; ap.asleep = false; ap.t = 130; ap.cued = false; ap.ajar = true; ap.towelAsk = true; ap.wineAt = 110; },
@@ -413,7 +456,7 @@ function ghostCell(shot: HTMLCanvasElement, bad: boolean, c?: HTMLCanvasElement)
   if (bad) { g.fillStyle = '#d23c5a'; g.fillRect(0, 0, c.width, 1); g.fillRect(0, c.height - 1, c.width, 1); g.fillRect(0, 0, 1, c.height); g.fillRect(c.width - 1, 0, 1, c.height); }
   return c;
 }
-const toStage = (ev: PointerEvent | MouseEvent) => { const r = stage.getBoundingClientRect(); return { x: (ev.clientX - r.left) / stageScale, y: (ev.clientY - r.top) / stageScale }; };
+const toStage = (ev: PointerEvent | MouseEvent) => { const [x, y] = frameXY(ev); return { x: x * STAGE_K, y: y * STAGE_K }; };   // #229: the frame's own mapping, in stage px (x2)
 const ghost = () => el('ghost');
 /** The ghost shakes (#113): the bag square's hops (shakeDx), in whole grid px (x2 on the stage). */
 let ghostShakeAt = 0;
@@ -553,9 +596,9 @@ document.addEventListener('pointerup', () => {
 });
 // The webcam view: hold the door to peek; click the plan on the wall to open it (#35).
 let planOpen = false;
-const camXY = (ev: PointerEvent) => { const r = el('herArea').getBoundingClientRect(); return [(ev.clientX - r.left) / stageScale, (ev.clientY - r.top) / stageScale] as const; };   // the webcam canvas's px (V4: under her panel, the same size)
+const camXY = (ev: PointerEvent) => { const [x, y] = canvasXY(el('herArea') as HTMLCanvasElement, ev); return [x * 2, y * 2] as const; };   // the webcam canvas's px (V4: under her panel, the same size)
 // The live battle area (V2): its hit regions are in grid px; the tooltip keys are the old ones ('skill:h:s', 'text:...').
-const rpgXY = (ev: PointerEvent) => { const r = el('rpgArea').getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * 334, ((ev.clientY - r.top) / r.height) * 232] as const; };
+const rpgXY = (ev: PointerEvent) => canvasXY(el('rpgArea') as HTMLCanvasElement, ev);   // #229: through the picture's own k, dpr and letterbox
 el('rpgArea').addEventListener('pointerdown', ev => {
   if (ev.button !== 0 || !S.g.night || S.g.paused) return;
   const [x, y] = rpgXY(ev), h = liveHitAt(x, y);
@@ -565,7 +608,7 @@ el('rpgArea').addEventListener('pointerdown', ev => {
   actions[h.act]?.(h.arg);
 });
 // the side panel's canvas (#53): its hit regions are in panel px (140 x 232)
-const spXY = (ev: PointerEvent) => { const r = el('spArea').getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * 140, ((ev.clientY - r.top) / r.height) * 232] as const; };
+const spXY = (ev: PointerEvent) => canvasXY(el('spArea') as HTMLCanvasElement, ev);
 el('spArea').addEventListener('pointerdown', ev => {
   if (ev.button !== 0 || !S.g.night || S.g.paused) return;
   const [x, y] = spXY(ev), h = panelHitAt(x, y);
@@ -698,7 +741,11 @@ document.addEventListener('pointercancel', () => { drag = null; setDrag(0); setH
 
 document.addEventListener('pointerdown', ev => {
   initAudio();
-  if (S.g.screen === 'title' && !(ev.target as HTMLElement).closest('[data-act], #debug')) { ev.preventDefault(); titlePress(); return; }   // any mouse button (#195)
+  if (S.g.screen === 'title' && !(ev.target as HTMLElement).closest('[data-act], #debug')) {   // any mouse button (#195)
+    ev.preventDefault();
+    if (titleFsAt(ev)) { if (ev.button === 0) toggleFullscreen(); return; }   // the Fullscreen button (#229) is not a press
+    titlePress(); return;
+  }
   if (S.g.night && !S.g.paused && wakeUp()) { ev.preventDefault(); return; }
   const target = ev.target as HTMLElement;
   const dg = target.closest('[data-drag]') as HTMLElement | null;
@@ -741,7 +788,7 @@ document.addEventListener('contextmenu', ev => {
 });
 
 // Q4 (#183): the mouse on Excel, in the game screen's px (474 x 232). Every click answers (page/q4.js, q4rHit).
-const q4XY = (ev: PointerEvent) => { const r = monCanvas.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * 474, ((ev.clientY - r.top) / r.height) * 232] as const; };
+const q4XY = (ev: PointerEvent) => { const [x, y] = canvasXY(monCanvas, ev); return [x * 474 / monCanvas.width, y * 232 / monCanvas.height] as const; };
 const q4On = () => { const n = S.g.night; return !!n && !S.g.paused && n.monitor === 'excel' && !n.switching && n.monitorOff <= 0 && !n.game; };
 monCanvas.addEventListener('pointerdown', ev => {
   if (!q4On() || ev.button !== 0) return;
@@ -768,7 +815,8 @@ window.addEventListener('keydown', ev => {
   initAudio();
   const g = S.g;
   if (ev.key === 'F1') { ev.preventDefault(); g.debug = !g.debug; return; }
-  if (g.screen === 'title') { if (!ev.repeat && !['Shift', 'Control', 'Alt', 'Meta'].includes(ev.key)) { ev.preventDefault(); titlePress(); } return; }   // any key (#195)
+  if (ev.key === 'F11' && canFullscreen()) { ev.preventDefault(); if (!ev.repeat) toggleFullscreen(); return; }   // #229: the page's own fullscreen (the browser's F11 isn't the Fullscreen API)
+  if (g.screen === 'title') { if (!ev.repeat && !['Shift', 'Control', 'Alt', 'Meta', 'F11'].includes(ev.key)) { ev.preventDefault(); titlePress(); } return; }   // any key (#195)
   if (g.screen === 'morning' && (ev.key === 'Escape' || ev.key === 'Enter')) { ev.preventDefault(); actions.startNight(''); return; }   // her pink button (V10)
   if (g.screen === 'results' && (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) {   // her pink button (#205); not in the first moment, so a key held as the night ended doesn't skip it
     ev.preventDefault(); if (resultsAt >= 0 && performance.now() / 1000 - resultsAt >= T.RESULTS_KEY_GUARD_SEC) { sfx.click(); actions.morning(''); } return; }
@@ -891,7 +939,7 @@ function drawEnergyBreak() {
   ebCtx.drawImage(r.canvas, 0, 0);
   ebHits = r.hits;
 }
-const ebXY = (ev: PointerEvent) => { const r = ebCanvas.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * 492, ((ev.clientY - r.top) / r.height) * 360] as const; };
+const ebXY = (ev: PointerEvent) => canvasXY(ebCanvas, ev);
 const inEbScene = (x: number, y: number) => x >= EB_SCENE.x && y >= EB_SCENE.y && x < EB_SCENE.x + EB_SCENE.w && y < EB_SCENE.y + EB_SCENE.h;
 ebCanvas.addEventListener('pointerdown', ev => {
   if (!S.g.night || S.g.paused || ev.button !== 0) return;
@@ -953,7 +1001,7 @@ function drawPlanScreen() {
   const r = PK.plan(planFrame, owns('mirror') ? PLAN_MIRROR : PLAN, now / 1000);   // the hall mirror on it once you buy it (#77)
   planCtx.drawImage(r.canvas, 0, 0); planHits = r.hits;
 }
-const planXY = (ev: PointerEvent) => { const r = planCanvas.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * 640, ((ev.clientY - r.top) / r.height) * 360] as const; };
+const planXY = (ev: PointerEvent) => canvasXY(planCanvas, ev);
 const planHitAt = (ev: PointerEvent) => { const [x, y] = planXY(ev); return planHits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) ?? null; };
 planCanvas.addEventListener('pointerdown', ev => {   // the ✕ or a click outside the sheet closes it; a click on the sheet does nothing
   ev.preventDefault(); ev.stopPropagation();
@@ -999,7 +1047,7 @@ function drawMorningScreen() {
   const r = PK.morning(morningScene(), morningView(), morningHover);
   morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits;
 }
-const morningHitAt = (ev: PointerEvent) => { const b = morningCanvas.getBoundingClientRect(), x = ((ev.clientX - b.left) / b.width) * 640, y = ((ev.clientY - b.top) / b.height) * 360; return morningHits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) ?? null; };
+const morningHitAt = (ev: PointerEvent) => { const [x, y] = canvasXY(morningCanvas, ev); return morningHits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) ?? null; };
 morningCanvas.addEventListener('pointerdown', ev => { initAudio(); const h = morningHitAt(ev); if (h) { ev.preventDefault(); sfx.click(); actions[h.act]?.(''); } });
 morningCanvas.addEventListener('pointermove', ev => { morningHover = !!morningHitAt(ev); morningCanvas.style.cursor = morningHover ? 'pointer' : 'default'; });
 morningCanvas.addEventListener('pointerleave', () => { morningHover = false; });
@@ -1075,7 +1123,7 @@ function drawSmallPieces() {
     : PK.inspect(bg, inspectView(), t);
   rsSmallCtx.drawImage(r.canvas, 0, 0); rsSmallHits = r.hits;
 }
-const smXY = (c: HTMLCanvasElement, ev: PointerEvent) => { const b = c.getBoundingClientRect(); return [((ev.clientX - b.left) / b.width) * c.width, ((ev.clientY - b.top) / b.height) * c.height] as const; };
+const smXY = (c: HTMLCanvasElement, ev: PointerEvent) => canvasXY(c, ev);
 const smHitAt = (hits: SmHit[], x: number, y: number) => hits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) ?? null;
 for (const [c, hits] of [[modalCanvas, () => modalHits], [rsSmallCanvas, () => rsSmallHits]] as const) {
   c.addEventListener('pointerdown', ev => {
@@ -1289,6 +1337,10 @@ function drawTips() {
 (window as unknown as Record<string, unknown>).__lnTips = { hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits }), now: () => ({ real: realTip(), rpg: lastRpgTip, key: hover.key }) };   // for the tests (#222): where the tooltips are, and the one showing
 (window as unknown as Record<string, unknown>).__lnPhone = () => { const r = phCanvas.getBoundingClientRect(); return phHits.map(h => ({ act: h.act, arg: h.arg, x: r.left + (h.x + h.w / 2) * r.width / phCanvas.width, y: r.top + (h.y + h.h / 2) * r.height / phCanvas.height })); };   // for the tests
 (window as unknown as Record<string, unknown>).__lnCoach = () => coachHits;   // for the tests: the close box, then the callout
+(window as unknown as Record<string, unknown>).__lnLayers = presentLayers;
+(window as unknown as Record<string, unknown>).__lnTitleFs = () => (PK.ready() ? PK.titleFs() : null);
+(window as unknown as Record<string, unknown>).__lnPresent = present;   // for the tests: its cost (#229)   // for the tests (#229): where each visible canvas went, grid px
+(window as unknown as Record<string, unknown>).__lnScale = () => ({ ...presentScale(), ms: presentMs(), fits: fits.n, mqFits: fits.mq, frameFits: fits.frame, frameXY: (x: number, y: number) => frameXY({ clientX: x, clientY: y }), backing: () => (document.getElementById('pixels') as HTMLCanvasElement).toDataURL() });
 (window as unknown as Record<string, unknown>).__lnShakeDx = shakeDx;   // for the tests: the shake's hops (#114)
 (window as unknown as Record<string, unknown>).__lnCaught = () => ({ t: caughtT(performance.now()), ...caughtShot() });   // for the tests
 el('screen').addEventListener('pointerdown', () => { if (S.g.night?.unplugged && cablesHidden) { cablesHidden = false; sfx.click(); } });
@@ -1352,7 +1404,7 @@ function drawFeed() {
   feedAt = r.rect; feedChip = r.chip;
   feedCtx.clearRect(0, 0, w, h); feedCtx.drawImage(r.canvas, 0, 0);
 }
-const feedY = (ev: PointerEvent | WheelEvent) => { const b = feedCanvas.getBoundingClientRect(); return [((ev.clientX - b.left) / b.width) * feedCanvas.width, ((ev.clientY - b.top) / b.height) * feedCanvas.height] as const; };
+const feedY = (ev: PointerEvent | WheelEvent) => canvasXY(feedCanvas, ev);
 feedCanvas.addEventListener('pointerdown', ev => {
   if (!S.g.night || S.g.paused || ev.button !== 0) return;
   ev.preventDefault(); ev.stopPropagation();
@@ -1372,7 +1424,7 @@ function deskHitsSet(hits: typeof deskHits) {
     Object.assign(px.style, { left: `${x0 * 2}px`, top: `${y0 * 2}px`, width: `${(ph.x + ph.w - x0) * 2}px`, height: `${(Math.min(ph.y + ph.h, 360) - y0) * 2}px` });
   }
 }
-const rsXY = (ev: PointerEvent) => { const r = rsCanvas.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * 492, ((ev.clientY - r.top) / r.height) * 360] as const; };
+const rsXY = (ev: PointerEvent) => canvasXY(rsCanvas, ev);
 function deskHitAt(ev: PointerEvent) { const [x, y] = rsXY(ev); for (let i = deskHits.length - 1; i >= 0; i--) { const h = deskHits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; } return null; }
 rsCanvas.addEventListener('pointerdown', ev => {
   if (!S.g.night || S.g.paused || ev.button !== 0) return;
@@ -1408,9 +1460,9 @@ const PH_RISE_MS = 320;
 let phCloseArt = false, phFirstWas = false;
 function drawPhone() {
   const n = S.g.night, on = !!n && phoneShown() && PK.ready() && !S.g.paused;
-  if (!phCloseArt && PK.ready()) {   // the close box in pixels (#104): the renderer's, set once as the button's picture
-    phCloseArt = true; const b = el('phClose');
-    b.style.setProperty('--x', `url(${PK.closeBox(false).toDataURL()})`); b.style.setProperty('--x-hot', `url(${PK.closeBox(true).toDataURL()})`);
+  if (!phCloseArt && PK.ready()) {   // the close box in pixels (#104): the renderer's, drawn into the frame (#229) like a canvas
+    phCloseArt = true; const b = el('phClose'), box = [PK.closeBox(false), PK.closeBox(true)];
+    pxPicture(b, () => box[b.matches(':hover') ? 1 : 0]);
   }
   if (on !== phWas) { phWas = on; phCanvas.style.display = on ? 'block' : 'none'; el('phClose').style.display = on ? 'block' : 'none'; if (!on) phHits = []; }
   if (!on) return;
@@ -1446,7 +1498,7 @@ let phScrollRect: number[] | null = null, phScreenKey = '', phPending: { act: st
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { feedScroll, phScroll, hold });   // for the tests
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tut: { T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
-const phXY = (ev: PointerEvent | WheelEvent) => { const r = phCanvas.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * phCanvas.width, ((ev.clientY - r.top) / r.height) * phCanvas.height] as const; };
+const phXY = (ev: PointerEvent | WheelEvent) => canvasXY(phCanvas, ev);
 const phHitAt = (x: number, y: number) => { for (let i = phHits.length - 1; i >= 0; i--) { const h = phHits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; } return null; };
 phCanvas.addEventListener('pointerdown', ev => {
   if (!S.g.night || S.g.paused || ev.button !== 0) return;
@@ -1472,6 +1524,7 @@ phCanvas.addEventListener('wheel', ev => { if (!inThread(...phXY(ev))) return; e
 // ---------- Render ----------
 const skipIntroBtn = el('skipIntro');
 function render() {
+  checkDpr();   // #229
   const g = S.g;
   const n = g.night;
   skipIntroBtn.style.display = T.TEST_SKIP_INTRO && g.screen === 'night' && !!n && nightHeld() ? 'block' : 'none';   // testing only (#191)
@@ -1519,6 +1572,7 @@ function render() {
   drawCaughtScreen();   // V7 (#72)
   drawSmallPieces();   // V11 (#76): pause, How to hide, the microsleep, away from the PC, the Goblin Fuel inspect
   drawTips();   // V11 (#76): the tooltip in the look of where the pointer is; the DOM one for items
+  present();   // #229: everything above, into the one picture on screen
 }
 
 startLoop(render);

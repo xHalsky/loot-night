@@ -18,7 +18,8 @@ self-contained `dist/index.html` that runs from any static host or as a claude.a
   `vite.config.ts` concatenates them in the order of `page/ORDER` with `facade.js` at the end into one module,
   `virtual:pagekit`. The game reaches it only through `PK` (types in `pagekit.d.ts`). It draws into palette-index
   buffers on the CPU (Moonwell 32, Graphite, PC-98; Bayer 8 × 8 dither; UI palette-exact) and hands back canvases
-  at grid size. `grid.ts` holds the 640 × 360 grid and its whole-number scale. `rpgView.ts` reads the game into a view
+  at grid size. `grid.ts` holds the 640 × 360 grid and its whole-number scale; `src/ui/present.ts` (#229) copies every
+  visible canvas, in paint order, into the one device-resolution canvas that is the picture on screen (screen.md). `rpgView.ts` reads the game into a view
   model (no rules), `liveRpg.ts` draws it into `#rpgArea` at 30 fps and turns clicks and hovers into the game's
   actions through the hit regions the renderer returns (grid px). The panel goes the same way into `#spArea`, the phone in your hand
   (`phoneView.ts`) into `#phHand`, her panel (`herView.ts`; the webcam canvas `#doorCanvas` stays drawn, hidden, and is

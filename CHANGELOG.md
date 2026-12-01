@@ -3,6 +3,33 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.151.0 (2026-12-01)
+
+- **Exact pixels at any Windows display scaling** (#229, a playtester: smeared Tiny5 and banding on a laptop at 125 %).
+  The scale k was already counted in device pixels; the picture wasn't. The browser drew the ×2 DOM stage through a
+  CSS `scale(k / dpr / 2)`, each canvas upscaled by `image-rendering: pixelated`, and with a letterbox at
+  devicePixelRatio 1.25 and 2.25 the layers landed between device pixels and were resampled: about 60 % of grid
+  pixels were not whole k × k squares (1, 1.5, 2 and 3 were exact). Now **one canvas is the picture**
+  (`src/ui/present.ts`): its backing store is the frame in device pixels, 640k × 360k, on a whole device pixel and sized
+  to itself, and every frame the game's canvases are copied into it with `drawImage`, smoothing off, in the DOM's paint
+  order (their opacity, blur and clipping kept). The game's canvases stay in the DOM unseen and take the pointer; the
+  pointer is mapped back through the frame's own k, devicePixelRatio and letterbox (`canvasXY`, `frameXY`).
+- **Re-fits when devicePixelRatio changes without a resize** (another monitor, a browser's zoom): a `matchMedia`
+  resolution query, set up again after each change, and a check every frame (DevTools' ratio override fires no event
+  at all). The window's size counts the visual viewport, floored.
+- **Fullscreen:** a FULLSCREEN F11 button at the title's top right (gold when pointed at; WINDOWED in fullscreen) and
+  F11 anywhere, through the Fullscreen API. Where the page can't go fullscreen the button isn't drawn and F11 stays
+  the browser's. A 1080p laptop at 125 % gets ×2 in a window and ×3 in fullscreen.
+- **F1 shows the scale** (×k, devicePixelRatio, the frame's size in device px as the browser reports it, the letterbox)
+  for a playtester's report, and **Show grid**: a line between grid pixels every 8, brighter every 32.
+- `python3 test/scale.py`: Chrome at a real device scale (`--force-device-scale-factor`, what Windows does; DevTools'
+  emulation lays fractional ratios out differently) for devicePixelRatio 1, 1.25, 1.5, 2, 2.25 and 3, windowed and at
+  a 1920 × 1080 screen's size: the screen equals the backing store, every grid pixel a whole square, the Show grid on
+  the boundaries, real mouse moves at the corner pixels' edges, the Fullscreen button; then a ratio change mid-game.
+  At devicePixelRatio 1 (where the old way was exact) the frame equals the browser's own drawing of the same canvases
+  pixel for pixel in the title, town, F1, dungeon, phone, energy break, dog, pause, lap sit and morning. Sims
+  unchanged (drawing only).
+
 ## 0.150.0 (2026-12-01)
 
 - **The run end card stays until you click OK** (#225, Paweł: "Run banked" went too fast). A gold OK on the card; a
