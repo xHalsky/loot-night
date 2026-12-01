@@ -7,16 +7,19 @@ filling the whole battle area (334 × 232 on the grid). Since 0.62 it is the red
 `src/render/page/town.js`, through `liveTown` and the view in `src/render/rpgView.ts`; grid doc §6); the old
 canvas town (`src/ui/townMap.ts`) was removed in 0.62.3. The map follows the build: an unbuilt plot is a building
 site, a built one its building, and the static layer is rebuilt when a level changes. Lv 2 and 3 show the Lv 1
-building for now (#81). A grid of cobbled streets that meet at right angles (three east to west, two north to
-south, an avenue south from the plaza), with room between the buildings: **the town is built from the fallen angel**
+building for now (#81). **A walled city** (#224): two cobbled lanes run east to west (along the plots' fronts) and an avenue south from the
+plaza; everything else is homes, no grass anywhere. **The town is built from the fallen angel**
 (#224, [aoj-world.md](aoj-world.md) §5): its services and plots are made of the wreck, and the people live crammed into
 warrens in every block between them. **It is laid out like the UI it is** (#224): the cathedral at the top's middle,
 the plaza in the centre, the four services in the top row and the four plots in the bottom row, two each side,
-mirrored, each in its own slot (`PLACE` in `render/page/town.js`), none touching another or another's name. The inner
+mirrored, each on its own plot (52 x 68, `PLACE` in `render/page/town.js`), none touching another or another's name.
+**Each building stands in the warren:** homes behind and beside it (no lot walls, no bare ground: the warren is drawn
+first and the building over it), a dark rim cutting it from the homes round it, its name plate on the lane below. The inner
 pairs flank the middle: the Merchant and the Auction House (selling), the Training Grounds and the Inn (the party's
 attack and health); the outer pairs are the Appraiser and the Salvage Forge (working on items), the Library and the
-Treasury (cooldowns, the bag). Between the rows, beside the plaza, the warrens; under the plaza the avenue between two
-warren towers. In the middle a square plaza of pale flagstones with **an iron angel saint** on a stepped plinth
+Treasury (cooldowns, the bag). Everything that isn't a building, a lane, the plaza, the court or the avenue is warren,
+behind the buildings too, beside the cathedral behind its ribs, both sides of the plaza, under the plaza either side
+of the avenue, and along the bottom edge. In the middle a square plaza of pale flagstones with **an iron angel saint** on a stepped plinth
 (it replaced the fountain); above it
 the court in front of **the Defiled Cathedral** at the top centre (#210; it replaced the Dungeon Portal; its name
 #215: something woke under it, and Ravenhold needs it purged; its sign's line "Purge what woke below"), the way down: the
@@ -51,15 +54,19 @@ the streets (some with lanterns), and each building has its own: bidders and an 
 the smith at his anvil, drinkers on the Inn's bench.
 
 **The homes are flavour: warrens, homes built on homes** (#224): Ravenhold spends what it has on the Church and the
-trades, and its people scrape by, crammed into every block the services leave (the walled-city kind of slum). The
-services keep only the streets round them as breathing room. A warren (`warren` in `render/page/townlore.js`) fills a
-block in rows from its back to its front, each row a run of stacks of mismatched rooms, 1 to 6 storeys: the ground floors mostly
+trades, and its people scrape by, crammed into every bit of the town the Church and the trades leave (a walled city,
+Kowloon's kind). The services keep only the lanes in front of them as breathing room. A warren (`warren` in `render/page/townlore.js`) fills a
+block in rows from its back to its front, each row a run of stacks of mismatched rooms, 2 to 7 storeys (towers often): the ground floors mostly
 grey rubble stone and rose brick, the rooms piled on them brick, stone, whitewash in timber frames, planks, now and
 then planks painted green, rarely iron plates (each room one material, textured coarsely so its colour reads through
 the dither; a block of one material reads as a brown blob, 0.147.1); roofs mostly plate and slate, some shingle,
-thatch or tarp; upper rooms jutting past lower ones on struts or set back, their feet not in line; narrow dark
-alleys with plank bridges over them; barrels, crates, coops, rooftop huts and stovepipes on the roofs; small windows, a few lit, some boarded; balconies with laundry, ladders, outside stairs, drain pipes,
-lanterns; ropes of laundry strung over the roofs from row to row. Every choice hashes off the block's seed, so the
+thatch or tarp, each a slab seen from above, lighter than the walls (the moon), so the warren reads as roofs over
+walls over dark alleys; the ground floors darker toward their foot; windows in a regular grid per stack, some stacks
+well lit and most dim; upper rooms jutting past lower ones on struts or set back, their feet not in line; narrow dark
+alleys with plank bridges over them; barrels, crates, coops, rooftop huts and stovepipes on the roofs; some windows boarded; balconies with laundry, ladders, outside stairs, drain pipes,
+lanterns; guild cloths hung down the walls (violet, green, rose, umber, grey, a gilt glyph, some lit from behind),
+paper lanterns under the eaves, rooftop shrines with a candle, poles with crossbars and rags strung together by ropes
+over the roofs; ropes of laundry strung over the roofs from row to row. Every choice hashes off the block's seed, so the
 warrens never change. The blocks: the four beside the plaza between the rows (the one next to it on the west open at its
 front onto the plaza for a wayside shrine: a small iron saint in a niche of plates, candles, a crow), two towers either
 side of the avenue under the plaza, and the strip along the bottom edge (the place's name, "Ravenhold · town", sits
@@ -161,6 +168,15 @@ buildings a night and a 7-night campaign does not finish it (all three levels co
 results screen counts your bag too: "Sell and salvage your bag in the city: it pays for the Inn."
 
 ## Decisions
+
+- **A walled city: every building on its own walled lot, homes everywhere else, no grass** (0.149.0, #224; Paweł on
+  0.148.0: housing only in a T, everything disjointed, plain; "all interactable buildings should be more square and
+  have square plots, with no grass ... all the available space should be taken by housing ... more like Kowloon
+  City"). The placement stays; the two north-south streets and the middle lane went (their space is homes); the
+  warren draws roofs as slabs and adds cloths, paper lanterns, shrines and the rope web. Rejected: keeping a street
+  round every lot (it reads as a grid of blocks, a strategy game's map); walled, paved lots (Paweł, the same round:
+  the walls behind the buildings read as wasted space; homes go behind them instead, and a dark rim keeps each
+  building readable).
 
 - **The town laid out like the UI it is; unbuilt plots as plans** (0.148.0, #224; Paweł: the buildings were chaotic,
   "it's basically a UI acting as a town map": the cathedral stays top middle and the plaza in the centre, the rest in a

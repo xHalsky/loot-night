@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.149.0 (2026-12-01)
+
+- **Ravenhold is a walled city** (#224, Paweł on 0.148.0: the homes only made a T, everything was disjointed and plain;
+  every building on a square plot, no grass, all the rest housing, like Kowloon). The placement stays. Each of the
+  eight buildings stands in the warren, homes behind and beside it, a dark rim cutting it out (a first try with walled
+  lots was rejected the same round: the walls behind the buildings read as wasted space). The two north-south streets
+  and the middle lane are gone: everything that isn't a building, a lane, the avenue, the plaza or the court is
+  warren, including beside the cathedral behind its ribs. The lamp posts went (the warren's lanterns light the lanes). No grass anywhere (bare trampled earth under it all, the cliff's grass lip gone).
+- **The warren reads as a city:** roofs are slabs seen from above, lighter than the walls; ground floors darken
+  toward their foot; windows sit in a grid per stack, some stacks well lit and most dim; taller stacks and more towers;
+  guild cloths hung down the walls (a gilt glyph, some lit from behind), paper lanterns under the eaves, rooftop
+  shrines with a candle, rooftop poles strung together with ropes. The Appraiser loses its ladder and the Treasury's
+  buttresses are slimmer, to fit their lots. Sims unchanged (drawing only).
+
 ## 0.148.0 (2026-12-01)
 
 - **Ravenhold laid out like the UI it is** (#224, Paweł: the buildings were chaotic; logical and symmetric, the

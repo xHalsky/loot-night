@@ -3,17 +3,17 @@
 // Layout from the UI inventory §6, halved. The static town is a cached, lit layer with its
 // static lights baked into a light map (F.LM); life, fire, the vortex and the UI go on top each frame.
 // ===========================================================================
-const TW = { ew: [[69, 10], [131, 12], [211, 9]], ns: [[59, 8], [267, 8]], ave: [157, 20], plaza: [116, 79, 102, 52], court: [131, 52, 72, 17] };
+const TW = { ew: [[68, 9], [206, 9]], ns: [], ave: [161, 12], plaza: [116, 79, 102, 52], court: [131, 52, 72, 17] };   // two lanes and the avenue: the rest is warren and plots (#224)
 const SPOTS = [
   { id: 'portal', name: 'Defiled Cathedral', kind: 'gate', box: [134, 0, 66, 63], line: 'Purge what woke below', lines: ['Click: start a run in the dungeon.', 'Getting there takes {travel} min of tonight.'] },   // the way down (#210; was the Dungeon Portal)
-  { id: 'appraiser', name: 'Appraiser', kind: 'service', box: [1, 0, 58, 69], line: 'Identifies unknown items', lines: ['Reveals what unknown items do.', 'Epic and legendary loot drops unknown.', 'Costs gold.'], sign: [30, 70], mark: 'eye' },
-  { id: 'library', name: 'Library', kind: 'plot', lv: 1, box: [1, 143, 58, 68], sign: [30, 212], mark: 'book' },
-  { id: 'auction', name: 'Auction House', kind: 'service', box: [216, 0, 51, 69], line: 'Sells loot for real money', lines: ['Sells loot for real-life dollars.', 'Paid tomorrow morning: spend it', 'in the Shop app on your phone.'], sign: [241, 70], mark: 'gavel' },
-  { id: 'treasury', name: 'Treasury', kind: 'plot', lv: 0, box: [275, 143, 58, 68], sign: [304, 212], mark: 'coin' },
-  { id: 'merchant', name: 'Merchant', kind: 'service', box: [67, 0, 51, 69], line: 'Buys loot for gold', lines: ['Buys your loot for gold, paid at once.', 'Gambles: gold for a random item', 'of the slot you pick.'], sign: [92, 70], mark: 'scales' },
-  { id: 'training', name: 'Training Grounds', kind: 'plot', lv: 1, box: [67, 143, 51, 68], sign: [92, 212], mark: 'swords' },
-  { id: 'forge', name: 'Salvage Forge', kind: 'service', box: [275, 0, 58, 69], line: 'Melts gear into Souls', lines: ['Melts loot you do not need into Souls.', 'Rerolls one stat of an item for gold.'], sign: [304, 70], mark: 'anvil' },
-  { id: 'inn', name: 'Inn', kind: 'plot', lv: 1, box: [216, 143, 51, 68], sign: [241, 212], mark: 'tankard' },
+  { id: 'appraiser', name: 'Appraiser', kind: 'service', box: [2, 0, 52, 68], line: 'Identifies unknown items', lines: ['Reveals what unknown items do.', 'Epic and legendary loot drops unknown.', 'Costs gold.'], sign: [28, 69], mark: 'eye' },
+  { id: 'library', name: 'Library', kind: 'plot', lv: 1, box: [2, 138, 52, 68], sign: [28, 207], mark: 'book' },
+  { id: 'auction', name: 'Auction House', kind: 'service', box: [217, 0, 52, 68], line: 'Sells loot for real money', lines: ['Sells loot for real-life dollars.', 'Paid tomorrow morning: spend it', 'in the Shop app on your phone.'], sign: [243, 69], mark: 'gavel' },
+  { id: 'treasury', name: 'Treasury', kind: 'plot', lv: 0, box: [280, 138, 52, 68], sign: [306, 207], mark: 'coin' },
+  { id: 'merchant', name: 'Merchant', kind: 'service', box: [65, 0, 52, 68], line: 'Buys loot for gold', lines: ['Buys your loot for gold, paid at once.', 'Gambles: gold for a random item', 'of the slot you pick.'], sign: [91, 69], mark: 'scales' },
+  { id: 'training', name: 'Training Grounds', kind: 'plot', lv: 1, box: [65, 138, 52, 68], sign: [91, 207], mark: 'swords' },
+  { id: 'forge', name: 'Salvage Forge', kind: 'service', box: [280, 0, 52, 68], line: 'Melts gear into Souls', lines: ['Melts loot you do not need into Souls.', 'Rerolls one stat of an item for gold.'], sign: [306, 69], mark: 'anvil' },
+  { id: 'inn', name: 'Inn', kind: 'plot', lv: 1, box: [217, 138, 52, 68], sign: [243, 207], mark: 'tankard' },
 ];
 // the build's city (src/data/city.ts): gold and Souls (were scraps) per level
 const BUILD = {
@@ -83,14 +83,13 @@ function paintGround() {
       continue;
     }
     if (ds + n > -2.2 + 1.6 * fbm(x * 0.3, y * 0.3, 84)) { put(x, y, dirtV(x, y), M_UMBER, 0); continue; }
-    put(x, y, grassV(x, y), M_MOSS, 0);
+    put(x, y, dirtV(x, y) * 0.7, M_UMBER, 0);   // no grass in the walled town (#224): trampled earth where nothing stands
   }
-  // the cliff along the top: boulders, a grass lip, a dark foot
+  // the cliff along the top: boulders, a dark foot
   DXV = 5;
   for (let x = 0; x < W; x++) {
     const edge = 10 + Math.round(2.5 * fbm(x * 0.12, 3, 61)), lip = 1 + Math.round(2 * fbm(x * 0.3, 0, 63));
     for (let y = 0; y <= edge; y++) {
-      if (y < lip) { put(x, y, grassV(x, y) + 0.08, M_MOSS, 0); continue; }
       put(x, y, rockV(x, y, 0.27, 8, 5) * (y === edge ? 0.45 : y === lip ? 0.8 : 1), M_STONE, 0);
     }
   }
@@ -271,15 +270,16 @@ function bScenery() {
   DXV = 0;
 }
 // lantern posts at the street corners (flames animated)
-const LANTERNS = [[60, 92], [65, 118], [268, 92], [273, 118], [60, 160], [65, 196], [268, 160], [273, 196], [158, 160], [175, 196]];   // along the streets' edges (#224)
+const LANTERNS = [];   // no lamp posts: the warren's lanterns light the lanes (#224)
 
-// The layout (#224): the cathedral at the top's middle, the plaza in the centre; the four services in the top row and the
-// four plots in the bottom row, two each side of the middle, mirrored. The inner pairs flank the middle: the Merchant and
-// the Auction House (selling), the Training Grounds and the Inn (the party's attack and health); the outer pairs the
-// Appraiser and the Salvage Forge (working on items), the Library and the Treasury (cooldowns, the bag). Each building's
-// art keeps its own coordinates and is moved here, [dx, dy]; the Training Grounds and the Inn are drawn from their
-// slot's corner.
-const PLACE = { appraiser: [-3, 0], merchant: [-148, -60], auction: [0, 0], forge: [101, -122], library: [-72, 141], treasury: [3, 141], training: [67, 143], inn: [216, 143] };
+// The layout (#224): a walled city. The cathedral at the top's middle, the plaza in the centre; eight plots, the four
+// services in the top row and the four plots in the bottom row, two each side of the middle, mirrored, each building
+// standing in the warren with homes behind and beside it; everything else is warren, cut by two lanes (the
+// buildings' fronts) and the avenue. The inner pairs flank the middle: the Merchant and the Auction House (selling), the Training Grounds
+// and the Inn (the party's attack and health); the outer pairs the Appraiser and the Salvage Forge (working on items),
+// the Library and the Treasury (cooldowns, the bag). Each building's art keeps its own coordinates and is moved here,
+// [dx, dy]; the Training Grounds and the Inn are drawn from their plot's corner.
+const PLACE = { appraiser: [-2, -1], merchant: [-150, -60], auction: [1, 0], forge: [102, -122], library: [-72, 138], treasury: [3, 140], training: [65, 141], inn: [217, 139] };
 function buildTownLayer() {
   TLIGHTS.length = 0; CHIMS.length = 0;
   const L = mkBuf(BA_W, GS_H, true); clearFrame(L); bind(L); CLIP = null; MAT = M_STONE; EMI = 0; TAG = 0; DXV = 0;
@@ -311,6 +311,9 @@ function buildTownLayer() {
   tagBy('portal', bCathedral); tagBy('appraiser', placed('appraiser', aojAppraiser)); tagBy('library', plot('library', aojLibrary)); tagBy('auction', placed('auction', aojAuction));
   tagBy('treasury', plot('treasury', aojTreasury)); tagBy('merchant', placed('merchant', aojMerchant)); tagBy('training', plot('training', aojTraining)); tagBy('forge', placed('forge', aojForge)); tagBy('inn', plot('inn', aojInn));
   for (const [lx, ly] of LANTERNS) { lampPost(lx, ly); tl(lx, ly - 7, 20, 0.5, WARMC); }
+  // each building cut from the warren round it by a dark rim, so it reads as its own (#224); not the cathedral
+  { const rim = []; for (let y = 1; y < L.h - 1; y++) for (let x = 1; x < L.w - 1; x++) { const i = y * L.w + x; if (L.BT[i]) continue; const k = L.BT[i - 1] || L.BT[i + 1] || L.BT[i - L.w] || L.BT[i + L.w]; if (k > 1 && k < 255) rim.push(i); }
+    for (const i of rim) { L.V[i] = 0.03; L.M[i] = M_DUSK; L.E[i] = 0; } }
   DXV = 0;
   castShadows(L);
   for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) { const i = y * W + x; if (L.E[i] && L.M[i] === M_LOOT && L.V[i] > 0.7 && hash(x, y, 71) < 0.12) tl(x, y + 2, 9, 0.18, WARMC); }
@@ -381,8 +384,7 @@ function folk(x, y, kind, t, walk = 0, face = 1, o = {}) {
 }
 // walkers on the street grid: each follows a loop of points at its own pace
 const ROUTES = [
-  [[0, 74], [334, 74]], [[334, 136], [0, 136]], [[0, 215], [334, 215]], [[63, 14], [63, 232]], [[270, 232], [270, 14]],
-  [[166, 232], [166, 132]], [[40, 74], [63, 74], [63, 136], [155, 136]], [[334, 74], [270, 74], [270, 215], [180, 215]],
+  [[0, 72], [334, 72]], [[334, 210], [0, 210]], [[166, 232], [166, 132]], [[166, 132], [166, 210], [0, 210]], [[166, 210], [334, 210]],
 ];
 const WALKERS = Array.from({ length: 26 }, (_, k) => ({ r: k % ROUTES.length, off: hash(k, 1, 91), sp: 0.012 + hash(k, 2, 91) * 0.012, kind: ['folkA', 'folkB', 'folkC', 'guard', 'folkA', 'archer', 'folkB', 'cleric'][k % 8], lantern: k % 5 === 1, crate: k % 7 === 3 }));
 function routePos(R, q) {
@@ -395,7 +397,7 @@ const CROWD = [
   ...[[138, 60, 'knight'], [144, 63, 'mage'], [150, 59, 'archer'], [156, 64, 'cleric'], [161, 58, 'rogue'], [176, 63, 'knight'], [182, 59, 'mage'], [188, 64, 'archer'], [193, 60, 'cleric'], [171, 66, 'rogue'], [140, 67, 'mage'], [196, 67, 'knight'], [148, 67, 'folkB'], [186, 67, 'folkA']],
   ...[[150, 51, 'guard'], [184, 51, 'guard']],
   ...[[128, 92, 'bard'], [124, 97, 'folkA'], [132, 98, 'folkB'], [127, 101, 'folkC'], [136, 94, 'folkA'], [140, 112, 'folkB'], [194, 114, 'folkC'], [150, 93, 'folkA'], [184, 92, 'folkB'], [196, 124, 'guard'], [140, 126, 'folkC'], [176, 127, 'folkA'], [122, 118, 'folkB']],
-  ...[[33, 76, 'mage'], [39, 77, 'folkB'], [256, 80, 'folkA'], [252, 66, 'folkB'], [218, 66, 'folkC'], [212, 64, 'folkA'], [88, 68, 'folkB'], [80, 68, 'smith'], [22, 210, 'cleric'], [40, 210, 'folkC']],
+  ...[[33, 74, 'mage'], [39, 75, 'folkB'], [260, 72, 'folkA'], [252, 70, 'folkB'], [228, 70, 'folkC'], [236, 71, 'folkA'], [86, 70, 'folkB'], [80, 70, 'smith'], [22, 211, 'cleric'], [40, 211, 'folkC']],
 ];
 function flame(x, y, t, n, mat = M_LOOT, h = 3) { for (let j = 0; j < h; j++) { const w = j === 0 ? 1 : 0; for (let i = -w; i <= w; i++) put(x + i + (j === h - 1 && hash(n, Math.floor(t * 9), 4) > 0.5 ? 1 : 0), y - j, 1 - j * 0.16 - (i ? 0.1 : 0), mat, 1); } }
 function smoke(x, y, t, n, len = 18) { x += OX; y += OY; for (let k = 0; k < 6; k++) { const q = ((t * 0.18 + k / 6 + hash(n, 0, 5)) % 1), sx = x + Math.sin(q * 5 + n) * 2 + q * 6, sy = y - q * len, r = 0.6 + q * 2.2; for (let j = Math.floor(sy - r); j <= sy + r; j++) for (let i = Math.floor(sx - r); i <= sx + r; i++) { if (i < 0 || j < 0 || i >= W || j >= H) continue; const d = Math.hypot(i - sx, j - sy) / r; if (d < 1) { const ii = j * W + i; B.X[ii] += (1 - d) * 0.08 * (1 - q); } } } }
@@ -422,12 +424,12 @@ function townLife(F, t, lights, o) {
   // bard's notes rising
   for (let k = 0; k < 3; k++) { const q = (t * 0.4 + k / 3) % 1; const x = Math.round(130 + q * 6 + Math.sin(q * 6) * 2), y = Math.round(86 - q * 14); put(x, y, 0.9 - q * 0.5, M_LOOT, 1); put(x + 1, y - 1, 0.7 - q * 0.4, M_LOOT, 1); put(x + 1, y - 2, 0.7 - q * 0.4, M_LOOT, 1); }
   // crowds and walkers
-  CROWD.forEach(([x, y, kind], k) => folk(x, y, kind, t, 0, k % 3 === 0 ? -1 : 1, { lights, raise: (kind === 'folkA' || kind === 'folkC') && y > 60 && y < 70 && x > 205 && x < 262 && Math.floor(t * 0.8 + k) % 4 === 0 ? M_LOOT : null }));
+  CROWD.forEach(([x, y, kind], k) => folk(x, y, kind, t, 0, k % 3 === 0 ? -1 : 1, { lights, raise: (kind === 'folkA' || kind === 'folkC') && y > 66 && y < 74 && x > 215 && x < 270 && Math.floor(t * 0.8 + k) % 4 === 0 ? M_LOOT : null }));
   for (const w of WALKERS) { const [x, y, f] = routePos(ROUTES[w.r], t * w.sp + w.off); folk(x, y + 2, w.kind, t, 1 + w.off, f, { lights, lantern: w.lantern, crate: w.crate }); }
 }
 
 // ---------------------------------------------------------------- map UI: halo, trade signs, name signs, overlay, tooltip
-const MARK_AT = { appraiser: [59, 6], merchant: [118, 6], auction: [207, 6], forge: [267, 6], library: [59, 150], training: [118, 150], inn: [207, 150], treasury: [267, 150] };   // each hangs high on its building's side toward the middle, in the gap beside it (#224)
+const MARK_AT = { appraiser: [55, 4], merchant: [118, 4], auction: [207, 4], forge: [270, 4], library: [55, 142], training: [118, 142], inn: [207, 142], treasury: [270, 142] };   // each hangs high off the housing beside its plot, toward the middle (#224)
 function markSign(id, hot) {
   const [x, y] = MARK_AT[id], m = SPOTS.find((s) => s.id === id).mark;
   put(x + 4, y - 2, 0.4, M_STONE); put(x + 1, y - 2, 0.4, M_STONE); put(x + 2, y - 2, 0.4, M_STONE); put(x + 3, y - 2, 0.4, M_STONE); put(x + 1, y - 1, 0.3, M_STONE); put(x + 7, y - 1, 0.3, M_STONE);
