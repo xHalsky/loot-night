@@ -1,3 +1,4 @@
+import { updateDownFx } from '../systems/downfx';
 import { updateFallen } from '../systems/fallen';
 import { updatePeek } from '../systems/peek';
 import { updateLean } from '../systems/lean';
@@ -51,6 +52,7 @@ export function step(dt: number) {
   updateGate(dt);       // the cathedral's doors opening in town (#210)
   updateDungeon(dt);     // walking, battle, loot
   updateFallen(dt);     // the party has fallen (#234): the hold, the death screen, the town
+  updateDownFx(dt);     // a hero's death and return on the skill bar, his cry (#235)
   updateDrops(dt);
   updateGold(dt);   // #219
   updatePacing(dt);

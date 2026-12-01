@@ -717,4 +717,24 @@ export const T = {
     skipAt: 2.7,      // a click or Space skips from here (never on a save's first wipe), fading to town over skipSec
     skipSec: 0.4,
   },
+  // A hero down (#235, docs/design/dungeon.md, "Downed and wipe"): his group on the skill bar dies with him (seconds).
+  DOWN_FX: {
+    fall: 1.2,        // the death: the portrait's crimson flash, the icons crumbling, the group going dark
+    stagger: 0.3,     // deaths together are this far apart (their cries and their crumbles)
+    flash: 0.1,       // the portrait crimson (3 frames at 30 fps)
+    tombIn: 0.15,     // the tombstone drops onto the portrait from here ...
+    tombSec: 0.2,     // ... over this long
+    dark: 0.25,       // the ultimate's frame and the rail over the group go dark, the gem out
+    word: 0.6,        // DOWN comes up across the two skill wells (wine, then crimson at word + 0.15)
+    shake: 0.06,      // a dead skill pressed: the group shakes 1 px each way twice, a step each this long
+    tip: 1.6,         // ... and a key press shows the down card over the group this long
+    rise: 0.6,        // a revive: the relight sweeps across the group this long
+    riseGap: 0.12,    // revives together: their chimes this far apart
+  },
+  // Paweł's two calls on #235, off until he says so: the dead hero's portrait greyscale with a tombstone (b), and his
+  // cry heard through Excel at a low level (a; it overrides "the game's sounds don't reach you in Excel" for it only)
+  DOWN_TOMB_LOOK: false,
+  DOWN_CRY_IN_EXCEL: false,
+  DOWN_CRY_EXCEL_VOL: 0.35,       // the cry through Excel: this loud, and dull (a lowpass), as from the window behind
+  DOWN_CRY_EXCEL_LOWPASS: 2400,
 };

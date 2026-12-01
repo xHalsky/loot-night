@@ -80,7 +80,11 @@ P.flow = 32; P.flowHi = 33;
 // Only the skill bar's "not now" state writes them (hud.js greyU), by index; they never join the dither.
 const ASH_HEX = ['#1c1c1c', '#303030', '#484848', '#646464', '#868686', '#aeaeae'];
 P.ash1 = 34; P.ash2 = 35; P.ash3 = 36; P.ash4 = 37; P.ash5 = 38; P.ash6 = 39;
-const PAL_BASE = makePalSet([...PAL, FLOW_Y, FLOW_Y2, ...ASH_HEX], RAMP_IDX, 32);
+// + the desk's Graphite neutrals (#235): a dead hero's portrait and tombstone on the skill bar and his party card, kept
+// apart from the ash greys of a skill that can't be used now. UI-only, by index, never in the dither.
+const GRAPHITE_HEX = ['#17191e', '#24272e', '#363b44', '#525a65', '#828b96', '#c9c3b8'];
+P.gr1 = 40; P.gr2 = 41; P.gr3 = 42; P.gr4 = 43; P.gr5 = 44; P.gr6 = 45;
+const PAL_BASE = makePalSet([...PAL, FLOW_Y, FLOW_Y2, ...ASH_HEX, ...GRAPHITE_HEX], RAMP_IDX, 32);
 usePal(PAL_BASE);
 
 // Bayer 8x8 ordered-dither thresholds

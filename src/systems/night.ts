@@ -48,7 +48,7 @@ export function startNight() {
   S.g.night = newNight();
   ensureParty();   // an old save gets the rogue and the marching order (#52, 1.6; #96)
   S.g.heroes.forEach(h => { h.moving = undefined; h.from = undefined; h.strike = undefined; });
-  S.g.heroes.forEach(h => { h.downed = false; h.hp = maxHp(h); h.queued = null; h.cd = [0, 0, 0, 0]; h.ult = 0; h.atb = Math.random() * 50; });
+  S.g.heroes.forEach(h => { h.downed = false; h.dfx = undefined; h.hp = maxHp(h); h.queued = null; h.cd = [0, 0, 0, 0]; h.ult = 0; h.atb = Math.random() * 50; });
   initVisits();
   chooseWear(); if (wearing('cathoodie')) S.g.night.tease.left += T.GIFT_CAT_TEASES;   // her gifts tonight (#91)
   giftFirstNote();

@@ -38,7 +38,7 @@ export function fallenToTown() {
   const n = N(), f = n.fallen;
   if (f) f.town = true;
   n.floorLoot = []; n.lootFlights = []; n.floorGold = []; n.goldFlights = []; n.lootSpace = null; n.linger = 0; n.dropQueue = []; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.entry = null; n.descend = null; n.goblin = null; n.curio = null; n.curioAt = null; clearCorpses();
-  S.g.heroes.forEach(h => { h.downed = false; h.hp = maxHp(h); h.atb = 0; h.queued = null; });
+  S.g.heroes.forEach(h => { h.downed = false; h.dfx = undefined; h.hp = maxHp(h); h.atb = 0; h.queued = null; });   // no relight: they wake in town (#235)
   n.location = 'town'; n.phase = 'walk';
 }
 

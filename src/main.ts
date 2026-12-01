@@ -16,7 +16,8 @@ import { hover, tooltipHtml, entryIcon, debugHtml } from './ui/panels';
 import { itemTipLines, popView } from './render/itemCard';
 import { toggleHeadset } from './systems/apartment';
 import { initAudio, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
-import { blinkLit, blinkAge } from './ui/attention';
+import { blinkLit, blinkAge, blinkOnceAge } from './ui/attention';
+import { DOWN_LOOK, heroFell } from './systems/downfx';
 import { musicOn, toggleMusic } from './ui/prefs';
 import { nightHeld, nudgeLetsGo, nudgeAge, letsGoHint } from './ui/hold';
 import * as hold from './ui/hold';
@@ -864,7 +865,7 @@ window.addEventListener('keydown', ev => {
   }
   g.heroes.forEach((h, hi) => {
     const slot = HOTKEYS[h.id].indexOf(k);
-    if (slot > 0) queueAbility(hi, slot);
+    if (slot > 0 && !(ev.repeat && h.downed)) queueAbility(hi, slot, true);   // a dead hero's key held: one answer (#235)
   });
 });
 void sfx;
@@ -1337,6 +1338,8 @@ function drawTips() {
   setHtml('tooltipLayer', quiet || real || (rpg && rpgTipShown()) ? '' : tooltipHtml());
 }
 
+// #235: Paweł's two calls on a dead hero (the tombstone look, the cry through Excel), switched for the review stills and tests
+(window as unknown as Record<string, unknown>).__lnDown = { look: DOWN_LOOK, set: (o: { tomb?: boolean; excel?: boolean }) => Object.assign(DOWN_LOOK, o), blinkOnceAge, fell: (i: number) => { const h = S.g.heroes[i]; h.hp = 0; h.downed = true; heroFell(h); }, palettes: () => PK.palettes() };
 (window as unknown as Record<string, unknown>).__lnTips = { hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits }), now: () => ({ real: realTip(), rpg: lastRpgTip, key: hover.key }) };   // for the tests (#222): where the tooltips are, and the one showing
 (window as unknown as Record<string, unknown>).__lnPhone = () => { const r = phCanvas.getBoundingClientRect(); return phHits.map(h => ({ act: h.act, arg: h.arg, x: r.left + (h.x + h.w / 2) * r.width / phCanvas.width, y: r.top + (h.y + h.h / 2) * r.height / phCanvas.height })); };   // for the tests
 (window as unknown as Record<string, unknown>).__lnCoach = () => coachHits;   // for the tests: the close box, then the callout

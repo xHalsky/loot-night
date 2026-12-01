@@ -53,7 +53,8 @@ for `FLOW_GLOW_SEC`. The town portal button sits under it. The city's bottom-lef
 
 **The side panel** (140 × 232 on the grid, drawn by the redesign's renderer since 0.61: `livePanelAll` in
 `src/render/page/live.js` from the view in `src/render/rpgView.ts`; grid doc §5, §6b). In the dungeon: four party cards
-(portrait in the class outline, short name, "Lv5", power, a thin XP line, a red "!" when a hero falls behind; no HP);
+(portrait in the class outline, short name, "Lv5", power, a thin XP line, a red "!" when a hero falls behind, never on a
+downed one; no HP);
 click one to select it, drop an item on one to equip it. The selected hero: an engraved strip ("DUTCH Knight
 ◆44"), a 3 × 2 gear grid (weapon, helm, armor / boots, ring, trinket; power in the corner) and the six stats with the
 gear's share. The bag: "BAG 7/18" and the AUTO salvage switch in its header, 6 × 3 slots, then the Treasury row (the
@@ -121,7 +122,8 @@ on and off (#167, Audio). The Age of Judgment button flashes navy while the part
 trouble and you are away, and **blinks three times when the game chooses for you while Excel is in front** (#165,
 `ui/attention.ts`, `TASK_BLINK_FLASHES`, `TASK_BLINK_ON_SEC`): the safest path taken when nobody picked, a curio done
 the loud way or walked past, a boss pulled without you. Like a Windows app asking for you: you know something
-happened, not what, and maybe you can't go back yet. It stops the moment the game is in front. **A loot hold lights it**
+happened, not what, and maybe you can't go back yet. It stops the moment the game is in front. **A hero's death blinks it once,** whatever is in front, Excel and the game
+itself included (#235, `blinkOnce`). **A loot hold lights it**
 (#189, [loot.md](loot.md)): the button in the held item's rarity colour, the hold's bar draining 2 px tall along its
 bottom, flashing in the last 3 s; the bar stays under the blinks and the trouble flash. Buffs: top right of the battle area.
 
@@ -209,7 +211,7 @@ listening, so her sounds are the most important ones in the game.
     | Legendary | The sky opens: a rising shimmer, a drum, the whole choir on D major with the brass, two bells, the harp to the top |
     | Full bag | A stuffed bag thumps, the leather strains, "nuh-uh" on a dull iron bell |
     | Goblin appears / caught / escapes | He staggers in: bare feet slapping the stone, the hoard grinding in the sack, puffing, a grunt, a snicker / "ack!", the sack rips, the gold pours out, a coin spins down, a crushed "awww...", a sniff, a whimper / he laughs at you as he runs off, his feet and gold fading down the corridor |
-    | Hero down | His armour crashing down, a low toll |
+    | Hero down | His own cry (#235: four men, three takes each; [dungeon.md](dungeon.md), "A downed hero is unmistakable"), his body hitting the floor with his kit, the old toll under it. Two deaths together: 0.3 s apart. A dead skill pressed: a dull knock. Back on his feet: a small chime |
     | Boss enrage | Its own roar |
     | SMASH wind-up | The ball whirling faster and faster, 3 s |
     | Party wipe | A dirge on the organ down to D minor, the funeral bell; on its last chord he slams the desk (real life) |

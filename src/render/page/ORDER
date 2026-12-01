@@ -1,6 +1,7 @@
 engine.js
 kit.js
 hud.js
+downed.js
 dungeon.js
 chars.js
 enemies.js

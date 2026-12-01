@@ -71,7 +71,7 @@ async def main():
         check('rpg_slash' in heard and 'rpg_stab' in heard, 'the Knight slashes, the Rogue stabs')
 
         # every skill and ultimate its own
-        skills = [('knight', 1, 'rpg_taunt'), ('knight', 2, 'rpg_bash'), ('rogue', 1, 'rpg_backstab'), ('rogue', 2, 'rpg_smoke'),
+        skills = [('knight', 1, 'rpg_taunt'), ('knight', 2, 'rpg_bash'), ('rogue', 1, 'rpg_bs_vanish'), ('rogue', 2, 'rpg_smoke'),
                   ('mage', 1, 'rpg_fire'), ('mage', 2, 'rpg_frost'), ('healer', 1, 'rpg_mend'), ('healer', 2, 'rpg_ward'),
                   ('knight', 3, 'rpg_laststand'), ('rogue', 3, 'rpg_heist'), ('mage', 3, 'rpg_cataclysm'), ('healer', 3, 'rpg_miracle')]
         for hid, slot, cue in skills:
@@ -167,7 +167,10 @@ async def main():
         await pg.wait_for_timeout(300)
         heard = await log()
         check('wipe' in heard and 'slam' in heard, 'PARTY WIPE: the dirge, then the desk slam (real life)')
-        check(await ev("n.location") == 'town', '...and the party wakes in town')
+        for _ in range(60):   # the death screen first (#234): the town comes in the dark at FALLEN.black
+            if await ev("n.location") == 'town': break
+            await pg.wait_for_timeout(100)
+        check(await ev("n.location") == 'town', '...and the party wakes in town (after the death screen\'s hold, #234)')
         await pg.evaluate(GO, 'townTab|tree'); await pg.wait_for_timeout(100)
         check('rpg_tab' in await log(), 'the town\'s tabs: rpg_tab (#192)')
 

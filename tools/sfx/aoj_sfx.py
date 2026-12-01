@@ -436,6 +436,105 @@ def gob_laugh(seed):
     return gob_say(plan, pts, seed + 3)
 
 
+# ---------------------------------------------------------------- the heroes' death cries (#235)
+# Four men in pain, each in his own throat (throat.py, the goblin's source-filter voice, played straight): a breath
+# drawn in, the glottis shut a moment, the cry (pressed, rough, climbing to its peak), the voice breaking, a ragged end
+# running out of breath into a rattle of fry. Then he hits the floor (the cue adds the fall and the toll under it).
+# What tells them apart (Paweł: four distinct people): the pitch (Arkbishop lowest, Hudzor highest), the vowel, the
+# length, the size of the throat and one trait each: Dutch's cry rings inside his great helm, Hixx's is cut off through
+# his teeth and caught on a gasp, Hudzor's flips up into falsetto and ends in a sob, Arkbishop's is an old man's,
+# wavering, closing to a murmur.
+CRY = {
+    #           throat  rest, peak   onset, peak, break, tail vowels   open  rasp  flutter  cry s  shimmer jitter  break: f0 x, s
+    'knight': dict(size=0.9, f0=(116, 312), v=('uh', 'a', 'a', 'uh'), oq=0.4, diplo=0.32, flutter=0.12, d=1.25, shimmer=0.07, jitter=0.016, brk=(0.58, 0.08), jaw=1.12, tilt=0.08, rough=0.35),
+    'rogue': dict(size=1.04, f0=(148, 440), v=('ae', 'ae', 'e', 'ih'), oq=0.48, diplo=0.22, flutter=0.05, d=0.88, shimmer=0.06, jitter=0.014, brk=(0.62, 0.05), jaw=1.1, tilt=0.06, rough=0.28),
+    'mage': dict(size=1.09, f0=(164, 520), v=('a', 'ae', 'a', 'oh'), oq=0.64, diplo=0.14, flutter=0.04, d=1.35, shimmer=0.06, jitter=0.012, brk=(1.32, 0.09), jaw=1.08, tilt=0.14, rough=0.18),
+    'priest': dict(size=0.95, f0=(102, 268), v=('oh', 'o', 'o', 'u'), oq=0.56, diplo=0.26, flutter=0.09, d=1.4, shimmer=0.12, jitter=0.022, brk=(0.66, 0.07), jaw=1.06, tilt=0.16, rough=0.3),
+}
+CRY_HEROES = ('knight', 'rogue', 'mage', 'priest')
+
+
+def cry(who, k):
+    """A hero's death cry, variant k: returns (voice at SR peak 1, where it ends in seconds)."""
+    V = CRY[who]
+    rng = np.random.default_rng(23500 + 10 * CRY_HEROES.index(who) + k)
+    j = lambda a=1.0: 1 + a * rng.uniform(-1, 1)   # noqa: E731  (each variant a little different)
+    rest, peak = V['f0'][0] * j(0.05), V['f0'][1] * j(0.07)
+    d = V['d'] * j(0.1)
+    v0, v1, v2, v3 = V['v']
+    if k == 1:   # the other vowel a man might find in the same cry
+        v1 = {'a': 'ae', 'ae': 'a', 'o': 'oh'}.get(v1, v1)
+    inhale = 0.12 + 0.07 * rng.random()
+    shut = 0.03 + 0.02 * rng.random()
+    on, body, brk_at = 0.07, d * (0.42 + 0.06 * rng.uniform(-1, 1)), 0.0
+    bx, bd = V['brk']
+    tail = d - on - body - bd
+    oq = V['oq']
+    plan = [T.seg(0.02, 'ih', 0.0, 0.3), T.seg(inhale, 'ih', 0.06, 0.85, oq=0.8), T.gap(shut, 0.0, v0)]
+    plan += [T.seg(on, v0, 0.9, 0.3, oq=oq - 0.08, diplo=V['diplo'] * 0.6, fs=V['jaw'])]
+    plan += [T.seg(body * 0.4, v1, 1.0, 0.24, oq=oq - 0.04, diplo=V['diplo'], fs=V['jaw']), T.seg(body * 0.6, v2, 1.0, 0.28, oq=oq, diplo=V['diplo'], fs=V['jaw'])]
+    plan += [T.seg(bd, v2, 0.62, 0.3, oq=oq + 0.05, diplo=0.72)]                            # the voice breaking
+    plan += [T.seg(tail * 0.55, v3, 0.75, 0.3, oq=min(0.8, oq + 0.12), diplo=V['diplo'] + 0.18),
+             T.seg(tail * 0.45, v3, 0.32, 0.55, oq=0.78, diplo=0.62)]                      # ragged, out of breath
+    if who == 'priest':   # the lips closing on it: a murmur
+        plan[-1] = T.seg(tail * 0.45, 'm', 0.3, 0.35, oq=0.78, diplo=0.55, nasal=True)
+    plan += [T.seg(0.16, 'uh', 0.0, 0.42), T.gap(0.05)]                                       # the last breath out
+    if who == 'rogue':   # cut off through his teeth, then caught on a gasp
+        plan[-2] = T.seg(0.05, 'ih', 0.0, 0.5, fric=(0.25, 4200, 2.0))
+        plan[-1] = T.gap(0.06)
+        plan += [T.seg(0.13, 'ih', 0.05, 0.7, oq=0.8), T.gap(0.05)]
+    # the pitch: a dense track, every 10 ms, so the break can jump
+    t0 = 0.02 + inhale + shut
+    t1, t2 = t0 + on, t0 + on + body
+    t3, t4 = t2 + bd, t2 + bd + tail
+    total = sum(s['d'] for s in plan)
+    pts = []
+    wob = np.convolve(rng.standard_normal(int(total * 100) + 40), np.hanning(9) / np.hanning(9).sum(), 'same') * 2.2
+    for tq in np.arange(0, total + 0.01, 0.01):
+        if tq < t0:
+            f = rest * 1.15
+        elif tq < t1:   # the onset: up from a low push to most of the peak
+            q = (tq - t0) / on
+            f = rest * 1.5 + (peak * 0.86 - rest * 1.5) * (1 - (1 - q) ** 2)
+        elif tq < t2:   # the peak: still climbing a little, straining
+            q = (tq - t1) / body
+            f = peak * (0.86 + 0.14 * np.sin(q * np.pi * 0.8))
+        elif tq < t3:   # the break: a jump (up into falsetto, or down into a crack)
+            f = peak * bx * (1 + 0.04 * np.sin((tq - t2) * 90))
+        elif tq < t4:   # sinking, running out
+            q = (tq - t3) / tail
+            f = peak * 0.8 * (1 - q) ** 1.6 + rest * 0.62 * (1 - (1 - q) ** 1.6)
+            if q > 0.6:   # into the fry
+                f = f * (1 - 0.35 * (q - 0.6) / 0.4)
+        else:
+            f = rest * 0.55
+        if who == 'priest':   # an old man's tremor
+            f *= 1 + 0.045 * np.sin(2 * np.pi * 5.2 * tq)
+        if t0 <= tq < t4:   # no throat holds a cry steady: it wanders, and trembles hardest at the peak
+            strain = 1.0 if t1 <= tq < t3 else 0.5
+            f *= 1 + 0.035 * wob[int(tq * 100)] + 0.022 * strain * np.sin(2 * np.pi * (8.5 + 2 * wob[int(tq * 100) // 7]) * tq)
+        pts.append((float(tq), float(f)))
+    y = T.say(plan, pts, size=V['size'], jitter=V['jitter'], shimmer=V['shimmer'], flutter=V['flutter'], diplo=V['diplo'],
+              tilt=V['tilt'], oq=oq, seed=23500 + 10 * CRY_HEROES.index(who) + k, smooth_f=18, smooth_a=6, air=0.05)
+    t = np.arange(len(y)) / SR
+    if who == 'mage':   # the sob in the tail
+        y = y * (1 + 0.32 * np.sin(2 * np.pi * 6.4 * t) * np.clip((t - t3) / 0.15, 0, 1))
+    if who == 'knight':   # inside his great helm: the voice rings in the iron (a short comb)
+        dl = secs(0.0017)
+        z = y.copy()
+        for _ in range(3):
+            z[dl:] += 0.42 * z[:-dl]
+        y = 0.55 * y + 0.45 * D.lp(z / (np.max(np.abs(z)) + 1e-9), 4200)
+    # the strain: a rough flutter of the loudness at the peak (the folds slapping), and the throat driven hard
+    rough = D.lp(rng.standard_normal(len(y)), 45, 2)
+    rough /= np.max(np.abs(rough)) + 1e-9
+    at_peak = np.clip((t - t0) / 0.08, 0, 1) * np.clip((t4 - t) / 0.25, 0, 1)
+    y = y * (1 + V['rough'] * rough * at_peak)
+    y = np.tanh(2.2 * y / (np.max(np.abs(y)) + 1e-9))
+    y = D.hp(y, 90, 2)
+    return y / (np.max(np.abs(y)) + 1e-9), t4
+
+
 COIN = [(1.0, 1.0), (1.59, 0.62), (2.14, 0.46), (2.65, 0.3), (3.16, 0.2)]   # a thin gold disc
 
 
@@ -1097,6 +1196,58 @@ def register(cue, write, kenney):
         for n_, v in (('D3', 0.3), ('F3', 0.25)):
             play(m, 'choir_o', n_, 0.2, 0.7, v, adsr=(0.15, 0.4, 0.7, 0.6))
         out('down', m, drive=2.0, wet=0.28, decay=2.0)
+
+    # ================================================ a hero's death (#235): his own cry, then he hits the floor
+    @cue('rpg_cry')
+    def _cry():
+        """A hero dies (audio-first): his own cry (cry(): three takes each, so a second death of the same man is not
+        the same sound), then his body hitting the floor with his kit (the knight's plate, the rogue's leather, the
+        mage's robe, the priest's staff), and under it the old toll for the fallen (the bell; the choir is gone: no
+        music in a death). Played straight."""
+        for hi, who in enumerate(CRY_HEROES):
+            heavy = {'knight': 1.3, 'rogue': 0.8, 'mage': 0.9, 'priest': 1.0}[who]
+            for k in range(3):
+                D.seed(23600 + 10 * hi + k)
+                m = Mix()
+                y, end = cry(who, k)
+                m.add(y, 0.0, 1.0)
+                at = end - 0.05
+                f = Mix()
+                fall(f, 0.0, heavy, punch=k + hi, soft=k)
+                if who == 'knight':
+                    f.add(D.lp(K('impact_plate_light_002', -8), 4000), 0.01, 0.9); f.add(D.lp(mail(0.3, 0.07), 6000), 0.02, 0.4)
+                elif who == 'rogue':
+                    f.add(K('drop_leather', -3), 0.0, 0.8)
+                elif who == 'mage':
+                    f.add(D.hp(K('cloth_1', -5), 300), 0.0, 0.7)
+                else:
+                    f.add(woodtap(380, 0.12, 1.0), 0.07, 0.6); f.add(woodtap(330, 0.1, 1.0), 0.18, 0.35)   # his staff clattering
+                m.add(f.out(), at, 0.5)
+                b = Mix()
+                play(b, 'bell', 'A2', 0.0, 1.6, 0.55)
+                m.add(b.out(), 0.14, 0.3)
+                out(f'rpg_cry_{who}_{k}', m, profile='gamehq', drive=0.6, wet=0.2, decay=1.6)
+
+    @cue('rpg_down_tick')
+    def _down_tick():
+        """A dead hero's skill pressed: a dull knock on a dead well, no blow in it (nothing happens)."""
+        D.seed(23650)
+        m = Mix()
+        m.add(thunk(170, 0.07, 0.018), 0.0, 0.9)
+        m.add(D.lp(grit(0.03, 0.008, 300, 2000, 900), 1800), 0.0, 0.25)
+        out('rpg_down_tick', m, drive=0.6, wet=0.06, decay=0.6)
+
+    @cue('rpg_relight')
+    def _relight():
+        """A hero back on his feet (#235): his skills light again along the bar, a small rising glint and a soft bell."""
+        D.seed(23660)
+        m = Mix()
+        t = tt(0.35)
+        m.add(swept(0.35, [(0, 900), (1, 4200)], (t / 0.35) ** 2, q=0.9), 0.0, 0.12)
+        for i, f_ in enumerate((1568, 2093, 2637)):
+            m.add(tink(f_, 0.3, 0.06), 0.06 + i * 0.07, 0.3 - 0.06 * i)
+        play(m, 'bell', 'D5', 0.22, 1.2, 0.3)
+        out('rpg_relight', m, drive=0.4, wet=0.26, decay=1.6)
 
     @cue('rpg_revive')
     def _revive():

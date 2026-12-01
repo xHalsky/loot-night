@@ -20,6 +20,7 @@ export function save() {
     const g = S.g as unknown as Record<string, unknown>;
     const data: Record<string, unknown> = { v: 1 };
     PERSIST.forEach(k => { data[k] = g[k]; });
+    data.heroes = S.g.heroes.map(h => ({ ...h, dfx: undefined }));   // his group's death on the bar is the view's (#235)
     localStorage.setItem(KEY, JSON.stringify(data));
   } catch { /* storage unavailable: play on without saving */ }
 }
@@ -44,7 +45,7 @@ export function load(): boolean {
     if (!('day' in data)) fresh.day = data.nightsPlayed ?? 0;   // a save from before the week (#56): one night a day
     S.g = fresh as unknown as GameState;
     S.g.q4 = q4Migrate(S.g.q4);   // a Q4 from before the redesign (#183): the title and the macros kept, an empty report
-    S.g.heroes.forEach(h => { h.downed = false; h.queued = null; h.strike = undefined; h.cd = [0, 0, 0, 0]; h.ult = 0; h.name = HERO_NAME[h.id] ?? h.name; h.role = HERO_CLASS[h.id] ?? h.role; });   // old saves get the current names and classes (#44)
+    S.g.heroes.forEach(h => { h.downed = false; h.queued = null; h.strike = undefined; h.dfx = undefined; h.cd = [0, 0, 0, 0]; h.ult = 0; h.name = HERO_NAME[h.id] ?? h.name; h.role = HERO_CLASS[h.id] ?? h.role; });   // old saves get the current names and classes (#44)
     classGear();
     // Items named before the RPG content pass (#44) get a name from the current lists, once.
     const items = [...S.g.bag.flatMap(e => e.kind === 'item' ? [e.item] : []), ...S.g.heroes.flatMap(h => Object.values(h.gear))];

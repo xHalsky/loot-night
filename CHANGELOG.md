@@ -3,6 +3,32 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.158.0 (2026-12-01)
+
+- **A downed hero is unmistakable on the skill bar** (#235; Paweł's playtests: a downed group read as a skill on
+  cooldown or blocked, so he pressed dead Hixx's skills, and he missed the death watching the cooldowns). His group
+  dies with him and overrides every other state: void wells without icons, DOWN in crimson across the two skill wells,
+  the ultimate's frame black copper with its gem out, the HP tube empty with a crimson cap, the rail over it dark; no
+  cooldown sweep, combo or answer glow, queued tick, autocast loop or blocked plate on it (the blocked dither skips it
+  and its plate moves over the living). His aura's glyph on the pilaster goes grey. No "!" on a dead hero's card.
+- **His death plays out** (1.2 s): the portrait flashes crimson, the icons break into chunks that drop and heap (the
+  enemies' crumble), then dither out, the frame and the rail go dark, DOWN comes up. Deaths together are 0.3 s apart.
+  The taskbar blinks once, whatever is in front (Excel too).
+- **Each hero has his own death cry,** three takes each (`rpg_cry_*`): the goblin's source-filter throat, played
+  straight, through the RPG's console chain: a breath drawn in, the cry, the voice breaking, a ragged end, then his
+  body hitting the floor with his kit, the old toll under it. Dutch inside his helm, Hixx cut off through his teeth,
+  Hudzor breaking into falsetto, Arkbishop an old man's tremor. Replaces the one toll for all four.
+- **A dead hero's skill pressed answers** and never casts: the group shakes 1 px twice, a dull knock, and by a key his
+  card over the group ("Hixx · down / Skills return on revive."); hovered, his tooltip says the same. A revive lights the
+  group again with a sweep and a chime.
+- **Two of Paweł's calls wait behind switches, off in this build:** the greyscale portrait with a tombstone
+  (`DOWN_TOMB_LOOK`) and the cry heard through Excel at a low level (`DOWN_CRY_IN_EXCEL`). The review stills show both.
+- Rules, bots and sims unchanged (seeded nights identical byte for byte). Tests: `test/downed.py` (the cry and the
+  blink, the stagger, the death's stills, nothing leaking onto a dead group, blocked, a press by key and by click, the
+  tooltip, Excel with call (a) off and on, the revive, crisp and palette-exact at x2 and x3 with the look off and on);
+  `test/aojsound.py` brought up to date (Backstab's cast is heard as he vanishes, #228; a wipe reaches town after the
+  death screen's hold, #234).
+
 ## 0.157.0 (2026-12-01)
 
 - **A party wipe plays a death screen: the Sextons** (#234, Paweł's spec). The rules don't change: every loss is

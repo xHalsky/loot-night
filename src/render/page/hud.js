@@ -249,8 +249,18 @@ function skillBar(st, t) {
   const gx = [6, 88, 170, 252];
   // groups follow the marching order (position 1 on the left); keys stay with the hero (positions.js)
   const order = st.order || [0, 1, 2, 3];
+  if (st.fx) DOWN_FX_PAGE = st.fx;   // the game's timings (tuning's DOWN_FX)
+  const dead = (n) => !!(st.down && st.down[HEROES[order[n]].id]);
   order.forEach((hi, n) => {
     const hero = HEROES[hi], x = gx[n], sel = st.selected === n, hp = st.hp[hi];
+    // a hero down (#235): his group dies with him, over every other state (downed.js)
+    if (dead(n)) {
+      const dn = st.down[hero.id];
+      downGroup(n, x, x + downShake(dn.deny), y0, hero, dn, st, t);
+      if (n < HEROES.length - 1) pilasterU(x + 79, y0 + 7, y0 + 23);
+      if (st.dropOn === n && typeof positionMarks === 'function') positionMarks(x, y0, hero.id, n, { dropOn: n }, t);
+      return;
+    }
     portrait(hero.id, x, y0 + 3, { selected: sel, downed: hp <= 0 });
     // vertical HP tube beside the portrait
     const crit = hp < 0.35, hh = Math.round(21 * clamp(hp));
@@ -263,13 +273,23 @@ function skillBar(st, t) {
     hero.skills.forEach((sk, k) => skillSlot(x + 28 + k * 16, y0 + 6, sk, hero.keys[k], st, t, k === 2));
     if (n < HEROES.length - 1) pilasterU(x + 79, y0 + 7, y0 + 23);
     if (typeof positionMarks === 'function') positionMarks(x, y0, hero.id, n, st, t);
+    if (st.rise && st.rise[hero.id] != null) riseOver(n, x, x, y0, hero, st.rise[hero.id], st, t);   // back on his feet (#235)
   });
   if (typeof auraGlyphs === 'function' && st.auras !== false) auraGlyphs(order.map((hi) => HEROES[hi].id), order.map((hi) => st.hp[hi]), gx, y0);
   if (st.blocked) {
-    for (let j = y0 + 4; j < y0 + BAR_H; j++) for (let i = 0; i < W; i++) if ((i + j) & 1) putI(i, j, P.void);
-    const w = measure(st.blocked, 'silkb', 1) + 12, bx = (W - w) >> 1;
+    // the whole bar blocked, but never a dead hero's group (#235): its plate sits over the longest run of the living
+    const span = (n) => [gx[n] - 3, gx[n] + 79];
+    for (let j = y0 + 4; j < y0 + BAR_H; j++) for (let i = 0; i < W; i++) if ((i + j) & 1 && !order.some((_, n) => dead(n) && i >= span(n)[0] && i < span(n)[1])) putI(i, j, P.void);
+    let best = null, run = null;
+    for (let n = 0; n <= order.length; n++) {
+      if (n < order.length && !dead(n)) run = run ? [run[0], n] : [n, n];
+      else if (run) { if (!best || run[1] - run[0] > best[1] - best[0]) best = run; run = null; }
+    }
+    const cx = best && order.some((_, n) => dead(n)) ? (gx[best[0]] + gx[best[1]] + 76) >> 1 : W >> 1;
+    const w = measure(st.blocked, 'silkb', 1) + 12, bx = clamp(cx - (w >> 1), 2, W - w - 2);
     shadowU(bx, y0 + 8, w, 12); plateU(bx, y0 + 8, w, 12, { top: 0.4, bot: 0.22 });
-    text(st.blocked, W >> 1, y0 + 11, 'silkb', P.u6, { align: 'c', ls: 1, shadow: P.void });
+    text(st.blocked, bx + (w >> 1), y0 + 11, 'silkb', P.u6, { align: 'c', ls: 1, shadow: P.void });
+    order.forEach((hi, n) => { if (dead(n)) { const dn = st.down[HEROES[hi].id]; CLIP = [gx[n] - 3, y0, gx[n] + 75, y0 + BAR_H]; downGroup(n, gx[n], gx[n] + downShake(dn.deny), y0, HEROES[hi], dn, st, t); CLIP = null; } });   // a plate too wide for the living: the dead stay on top
   }
 }
 

@@ -19,13 +19,14 @@ const AURA = {
 function auraGlyphs(ids, hps, gx, y0) {
   for (let n = 0; n < ids.length - 1; n++) {
     const a = ids[n], b = ids[n + 1], gl = [];
-    if (hps[n] > 0 && AURA[a].back) gl.push(AURA[a].g);       // the one in front gives to the one behind
-    if (hps[n + 1] > 0 && AURA[b].front) gl.push(AURA[b].g);  // the one behind gives to the one in front
+    // a downed hero's aura is off (#235): its glyph stays, grey (it was gone; now you see what you lost)
+    if (AURA[a].back) gl.push([AURA[a].g, hps[n] <= 0]);       // the one in front gives to the one behind
+    if (AURA[b].front) gl.push([AURA[b].g, hps[n + 1] <= 0]);  // the one behind gives to the one in front
     const x = gx[n] + 76, ys = gl.length === 2 ? [y0 + 8, y0 + 16] : [y0 + 12];
-    gl.forEach((g, k) => {
+    gl.forEach(([g, off], k) => {
       const y = ys[k];
       rectI(x - 1, y - 1, 7, 7, P.void); putI(x - 1, y - 1, P.u2); putI(x + 5, y - 1, P.u2); putI(x - 1, y + 5, P.u2); putI(x + 5, y + 5, P.u2);
-      g.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.') putI(x + i, y + j, P[PX[c]]); }));
+      g.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.') putI(x + i, y + j, off ? ashAt(PAL_LAB[P[PX[c]]][0] * 0.75, 0, 0, false) : P[PX[c]]); }));
     });
   }
 }

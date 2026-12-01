@@ -473,7 +473,38 @@ while the game wasn't in front, leaves the card.
 `npx tsx test/runend.ts` checks the three endings and the warnings.
 
 **Downed and wipe.** At 0 HP a hero is downed and stops attacking. Downed heroes return at 30% when the floor ends,
-or via a Phoenix Feather from the bag (50%), or Miracle. All down = **PARTY WIPE**: the run's unbanked items (worn
+or via a Phoenix Feather from the bag (50%), or Miracle. His aura is off (its glyph on the pilaster goes grey).
+
+**A downed hero is unmistakable** (#235, 0.158.0; Paweł's playtests: a downed group read as a skill on cooldown or
+blocked, so he pressed dead Hixx's skills; he watches the cooldowns, not the battlefield, so he missed the death; and
+every hero fell to one toll, muted in Excel). Times in `T.DOWN_FX`; `systems/downfx.ts`, drawn by
+`render/page/downed.js`.
+- **His group on the skill bar dies with him** and overrides every other state for its 76 px: no icons (void wells
+  with their rims), DOWN in Tiny5 crimson across the two skill wells, the ultimate's frame black copper with its gem
+  out, the HP tube empty with a 1 px crimson cap, the rail over the group dark. Nothing else shows on it: no cooldown
+  sweep, combo or answer glow, queued tick, autocast loop or out-of-position tab; the bar's blocked state dithers the
+  living only and puts its plate over the longest run of them. It is not the blocked style (which dithers and writes
+  on a plate). The keys stay, dim. The portrait: the old void checker, or (Paweł's call, `DOWN_TOMB_LOOK`, off until he
+  says so) greyscale in the desk's Graphite with a 7 × 8 tombstone dropping onto its lower right; the PARTY card the
+  same, its XP line kept, never the "!".
+- **His death** (`fall`, 1.2 s): the portrait flashes crimson (0.1 s, 3 frames at 30 fps), the icons break into 3 px
+  chunks that drop to the wells' floors and heap (the enemies' crumble), then dither out; the frame and the rail go dark
+  at 0.25, DOWN comes up at 0.6 (wine, then crimson). **His cry starts on the first frame** (below) and the taskbar
+  blinks once, whatever is in front (Excel too). Deaths together are 0.3 s apart (`stagger`): the later ones wait
+  their turn, cry and crumble. In a wipe the cries still waiting are dropped: the dirge takes over.
+- **His cry:** four men, each his own (`rpg_cry_<hero>`, three takes each, `tools/sfx/aoj_sfx.py` `cry()`): the
+  goblin's source-filter throat played straight, a breath drawn in, the glottis shut a beat, the cry (pressed, rough,
+  climbing), the voice breaking, a ragged end into a rattle, then his body hits the floor with his kit and the old toll
+  rings under it. Dutch the lowest-but-one, inside his great helm (the voice rings in the iron); Hixx short, cut off
+  through his teeth and caught on a gasp; Hudzor the highest, flipping into falsetto and ending in a sob; Arkbishop the
+  lowest, an old man's tremor, closing to a murmur. 0.8 to 1.6 s of cry. Through the RPG's console chain, like every
+  cue. In Excel it is shut with the game's sound (#164) unless Paweł's call (`DOWN_CRY_IN_EXCEL`, off) lets it
+  through, low and dull, as from the window behind.
+- **A dead skill pressed** (a key or a click): never a cast; it always answers: the group shakes 1 px each way twice, a
+  dull knock (`rpg_down_tick`, no blow in it), and by a key his card over the group ("Hixx · down", "Skills return on
+  revive.") for 1.6 s; hovered, his skills' tooltip says the same. A held key answers once.
+- **A revive** (the floor's end, a feather, Miracle, the shrine, Mom's call): a relight sweeps across his group from
+  the left (0.6 s), a small chime (`rpg_relight`), and the group is as it was. All down = **PARTY WIPE**: the run's unbanked items (worn
 ones and locked ones too) and gold are lost, its Souls stay, and the party wakes in the city at full HP after the
 portal's 15 minutes. He still slams the desk (Noise, the dog comes to see). Why the Souls stay: they ride in the
 Spark ([aoj-world.md](aoj-world.md) §5b).
@@ -655,6 +686,22 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
 ([city.md](city.md)).
 
 ## Decisions
+
+- **A downed hero is unmistakable; each hero has his own death cry** (0.158.0, #235, Paweł's spec). Paweł's: the
+  group overrides every state (void wells, DOWN, the ultimate gone black copper, the crimson cap, the rail dark); the
+  death's beats (the crimson flash, the icons crumbling, 0.3 s between deaths); a dead press always answers (the
+  shake, a dull tick, the card); the revive's relight and chime; no "!" on a dead hero's card; the aura glyph grey;
+  four cries in the goblin's throat through the console chain, the toll under them; one taskbar blink in every state.
+  **Behind switches until he says so:** the greyscale portrait with its tombstone (`DOWN_TOMB_LOOK`) and the cry
+  through Excel (`DOWN_CRY_IN_EXCEL`, which would override #164's "the RPG is silent in Excel" for this cue only).
+  My calls: the keys stay under the void wells, dim; the out-of-position tab goes with the rest; the blocked plate
+  moves over the longest run of the living; the card on a key press only (the mouse has the tooltip), its name alone
+  with no class line (it has 1.6 s); a held key answers once; in a wipe the cries still waiting are dropped for the
+  dirge; the choir left the toll (no music in a death); the Graphite greys are UI-only slots in the RPG's palette
+  (40 to 45), apart from the ash greys of a skill that can't be used now. Rejected: the blocked style for the dead
+  (it is what he mistook it for); hiding a dead hero's aura glyph (it was gone before; grey shows what is lost); one
+  cry for all four (they must read as four people). The keys stay as built (0.142.0: Hixx Q W E, his ultimate E);
+  the grid doc's C and the handoff's V are older.
 
 - **A wipe plays the death screen, the Sextons** (0.157.0, #234, Paweł's spec): pacing, art, sound and text, the rules
   unchanged (losses applied and saved at the fall). Paweł's: the Spark and the Sextons as the reason the Souls stay;

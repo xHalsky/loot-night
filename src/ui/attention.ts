@@ -13,11 +13,19 @@ const front = () => { const n = S.g.night; return !n || (n.monitor === 'rpg' && 
 /** The game chose for you: blink, if you are not looking at it. */
 export function askAttention() { if (!front()) since = now(); }
 
-/** Whether the button is lit this frame (it stops the moment the game is in front again). */
+/** A hero died (#235): one blink, whatever is in front (Excel too, the game itself too). */
+let onceAt = -1e9;
+export function blinkOnce() { onceAt = now(); }
+
+/** Whether the button is lit this frame (it stops the moment the game is in front again; a death's one blink doesn't). */
 export function blinkLit(): boolean {
+  const o = now() - onceAt;
+  if (o >= 0 && o < T.TASK_BLINK_ON_SEC) return true;
   const k = now() - since;
   if (front() || k < 0 || k >= (2 * T.TASK_BLINK_FLASHES - 1) * T.TASK_BLINK_ON_SEC) return false;
   return Math.floor(k / T.TASK_BLINK_ON_SEC) % 2 === 0;
 }
 /** For tests: seconds since the last blink began. */
 export const blinkAge = () => now() - since;
+/** For tests: seconds since a death's one blink (#235). */
+export const blinkOnceAge = () => now() - onceAt;

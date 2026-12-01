@@ -44,7 +44,12 @@ export interface Hero {
   from?: number;         // the position he is moving from (0-based), for the walk between positions
   nextCrit?: boolean;    // Nightglass (3 pieces): Smoke Bomb makes his next hit a crit (#52, 1.8)
   strike?: Strike;       // Backstab (#228): he is out of the line, behind an enemy; untargetable, no auto attacks
+  dfx?: DownFx;          // his group on the skill bar dying and coming back (#235); the view's only, never saved
 }
+/** A hero's death and revive as the skill bar shows them (#235; systems/downfx.ts), in seconds of the night's clock.
+ *  fell: since his death began (negative while it waits its turn behind another's); rise: since he came back; deny:
+ *  since a dead skill of his was pressed (key: by a key, so its card shows over the group). */
+export interface DownFx { fell: number | null; begun: boolean; rise: number | null; deny: number | null; key: boolean }
 /** Backstab under way (#228), timed from the cast (seconds). He vanishes, appears behind the target (appear), stabs
  *  twice, maybe executes it, (Widow's Kiss on a Chilled one) steps on to a second, then comes back (leave .. leave +
  *  BS_BACK). uid: the target now; slot: where he appeared (the view stands him there); stab: stabs landed on it (-1

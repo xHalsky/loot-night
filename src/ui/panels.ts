@@ -111,6 +111,8 @@ export function tooltipHtml(): string {
       // name on line 1, the class on line 2 in the class colour (cast of 2026-11-27); the position moved to the note
       body = `<div class="tt-name" style="color:${HERO_COLORS[h.id]}">${h.name}</div><div class="tt-class" style="color:${clsHex(h.id)}">${HERO_CLASS[h.id]}</div><div>${r.role}</div>
         <div class="tt-sub" ${out ? 'style="color:#ff8a80"' : ''}>${out ? `Spot ${positionOf(h)} in the marching order: the wrong place for him, so he ${h.id === 'healer' ? 'heals' : 'hits'} at ${Math.round(T.OUT_OF_POSITION_MULT * 100)}%. ` : `Spot ${positionOf(h)} in the marching order. `}He works best in spots ${a0} to ${b0} (1 is the front). Drag a hero onto another to swap them.</div>${gives ? `<div class="tt-sub" style="color:#9fe08a">${gives}</div>` : ''}`;
+    } else if (h.downed) {   // a dead hero's skill (#235): what it is, not what it would do
+      body = `<div class="tt-name" style="color:${HERO_COLORS[h.id]}">${HERO_NAME[h.id]} · down</div><div>Skills return on revive.</div>`;
     } else {
       const si = Number(parts[2]); const a = ABILITIES[h.id][si];
       const unlocked = abilityUnlocked(h, si);

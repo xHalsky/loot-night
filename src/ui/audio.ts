@@ -155,7 +155,7 @@ const out = (bus: Bus) => (bus === 'apt' ? aptBus : bus === 'room' ? roomBus : b
 const AOJ_FX = new Set(['legendary', 'bagfull', 'goblin', 'goblincatch', 'goblinlost', 'down', 'enrage', 'wipe']);
 const isAoj = (cue: string) => cue.startsWith('rpg_') || cue.startsWith('die_') || AOJ_FX.has(cue);
 
-interface PlayOpts { vol?: number; bus?: Bus; when?: number; lowpass?: number; jitter?: number; variant?: number; pan?: number; rate?: number }
+interface PlayOpts { vol?: number; bus?: Bus; when?: number; lowpass?: number; jitter?: number; variant?: number; pan?: number; rate?: number; direct?: boolean }   // direct: past the game's window (#235)
 
 /** The cues started lately, newest last (for the tests: test/aojsound.py). */
 const heard: string[] = [];
@@ -165,7 +165,7 @@ export const soundLog = (clear = false) => { const out = heard.slice(); if (clea
 function start(cue: string, o: PlayOpts = {}): { src: AudioBufferSourceNode; g: GainNode } | null {
   const list = buffers[cue];
   const bus = o.bus ?? 'game';
-  const dest = bus !== 'apt' && bus !== 'room' && isAoj(cue) ? aojSfx : out(bus);   // the game's own, through the game (#161)
+  const dest = !o.direct && bus !== 'apt' && bus !== 'room' && isAoj(cue) ? aojSfx : out(bus);   // the game's own, through the game (#161)
   if (!ctx || !dest || !list?.length) return null;
   let k = o.variant != null ? o.variant % list.length : Math.floor(Math.random() * list.length);
   if (o.variant == null && list.length > 1 && k === lastPick[cue]) k = (k + 1) % list.length;   // never the same step twice
@@ -601,7 +601,19 @@ export const sfx = {
   goblin() { play('goblin') || [1200, 1400, 1200, 1500].forEach((f, i) => tone(f, 0.05, 'square', 0.08, i * 0.08)); },
   goblinCatch() { play('goblincatch') || sfx.good(); },
   goblinLost() { play('goblinlost') || tone(600, 0.3, 'triangle', 0.08, 0, 300); },
-  /** A hero goes down (once per moment, even when a slam drops three). */
+  /** A hero's death (#235): his own cry (three takes each), his fall and the toll under it. With Excel in front the
+   *  game's sound is shut (#164) and the cry with it, unless Paweł's call lets it through (DOWN_CRY_IN_EXCEL): then it
+   *  comes past the game's window, low and dull, as from the window behind. */
+  cry(id: string, throughExcel: boolean) {
+    const cue = `rpg_cry_${id === 'healer' ? 'priest' : id}`;
+    if (throughExcel && aojOpen < 0.5) { play(cue, { direct: true, vol: T.DOWN_CRY_EXCEL_VOL, lowpass: T.DOWN_CRY_EXCEL_LOWPASS, pan: PAN_PARTY }); return; }
+    play(cue, { pan: PAN_PARTY }) || sfx.down();
+  },
+  /** A dead hero's skill pressed (#235): a dull knock, no blow in it. */
+  downTick() { rpg('rpg_down_tick', {}, 0.05) || tone(140, 0.06, 'sine', 0.12); },
+  /** A hero back on his feet (#235): his group lights again; k: the k-th of a few at once, a little later each. */
+  relight(k = 0) { play('rpg_relight', { when: k * T.DOWN_FX.riseGap }) || (tone(1568, 0.1, 'sine', 0.08, k * T.DOWN_FX.riseGap), tone(2093, 0.14, 'sine', 0.08, k * T.DOWN_FX.riseGap + 0.07)); },
+  /** A hero goes down (once per moment, even when a slam drops three). The old toll: the cries' fallback. */
   down() { const now = ctx?.currentTime ?? 0; if (now - downAt < 0.4) return; downAt = now; play('down', { pan: PAN_PARTY }) || sfx.bad(); },
   /** A boss ENRAGED: one roar each (0 the Gaoler, 1 the Bellringer, 2 the Inquisitor, 3 the Abbot, also when he wakes). */
   enrage(k = 0) { play('enrage', { bus: 'loud', variant: k, pan: PAN_FOE }) || tone(80, 0.8, 'sawtooth', 0.2, 0, 60, 'loud'); },

@@ -1,3 +1,4 @@
+import { heroFell, deadPressed } from './downfx';
 import { T } from '../config/tuning';
 import { lapMouse } from './lapsit';
 import { eyesBusy } from './eyes';
@@ -171,9 +172,10 @@ export function castableNow(id: HeroId, slot: number): boolean {
   return (n.phase === 'battle' && n.enemies.some(e => e.hp > 0)) || (betweenFights() && partySkill(id, slot));
 }
 
-export function queueAbility(heroIdx: number, slot: number) {
+export function queueAbility(heroIdx: number, slot: number, byKey = false) {
   const h = S.g.heroes[heroIdx];
-  if (!h || slot === 0 || h.downed) return;
+  if (!h || slot === 0) return;
+  if (h.downed) { if (!N().fallen) deadPressed(h, byKey); return; }   // never a cast; it always answers (#235)
   if (abilitiesLocked()) { sfx.refuse(); return; }
   if (!abilityUnlocked(h, slot) || h.cd[slot] > 0 || (slot === ULT_SLOT && !ultReady(h))) { sfx.refuse(); return; }
   if (h.moving) { toast(`${heroLabel(h.id)} is changing places.`, '#a999bd'); sfx.refuse(); return; }   // a swap: 1 s without acting (#52, 1.6)
@@ -546,7 +548,7 @@ function attackHero(e: Enemy, atk: number) {
 function hurtHero(h: Hero, dmg: number) {
   h.hp -= dmg;
   if (h.hp <= 0 && N().lastStand > 0) { h.hp = 1; return; }
-  if (h.hp <= 0) { h.hp = 0; h.downed = true; h.queued = null; toast(`${heroLabel(h.id)} is down!`, '#ff8a80'); sfx.down(); boysNoteDown(); }
+  if (h.hp <= 0) { h.hp = 0; h.downed = true; h.queued = null; toast(`${heroLabel(h.id)} is down!`, '#ff8a80'); heroFell(h); boysNoteDown(); }   // his own cry, his group dying on the bar (#235)
 }
 
 /** A boss's telegraphed move starts instead of a normal action. Returns true when it did. */

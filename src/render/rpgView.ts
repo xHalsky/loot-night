@@ -34,6 +34,7 @@ import { BLESSINGS, type BlessingId } from '../data/blessings';
 import { popView, runCardView } from './itemCard';
 import { gamblePrice, gambleBlocked, gambleFor, gambleLevel, rerollCost } from '../systems/sinks';
 import { tip } from '../ui/tipText';
+import { DOWN_LOOK } from '../systems/downfx';
 import { goldTip, soulsTip, recordTip, flowTip, portalTip, descendTip, floorPickTip, buildTip, buildSays, serviceTip, blessingTip, blessChoiceTip } from './tips';
 
 /** The live battle area replaces the old one whenever the party is in the dungeon (the floor map too), and in town
@@ -189,7 +190,7 @@ export function goldFlightsView() {
 }
 function partyCards(glowFor: HeroId | null = null) {
   const powers = S.g.heroes.map(h => heroPower(h)), best = Math.max(...powers);
-  return S.g.heroes.map((h, i) => ({ hero: h.id, id: PAGE_ID[h.id], short: HERO_NAME[h.id], lv: h.level, pow: powers[i], xp: h.xp / xpNeeded(h), down: h.downed, alert: best > 0 && powers[i] < best * T.POWER_BEHIND,
+  return S.g.heroes.map((h, i) => ({ hero: h.id, id: PAGE_ID[h.id], short: HERO_NAME[h.id], lv: h.level, pow: powers[i], xp: h.xp / xpNeeded(h), down: h.downed, tomb: DOWN_LOOK.tomb, alert: !h.downed && best > 0 && powers[i] < best * T.POWER_BEHIND,   // down: no "!" (#235)
     glow: h.id === glowFor }));   // the hero this wrong-class item is for (#121)
 }
 function partyPanelView() {
@@ -711,10 +712,23 @@ function barView(heroes: Hero[]) {
       else if (!combo && !h.downed) { const c = comboLabel(h.id, si); if (c) combo = { key, label: c }; }
     });
   });
+  // a hero down (#235): his group dies with him and overrides every other state (render/page/downed.js); his death
+  // (fell: seconds into it), a dead skill pressed (deny), a revive lighting it again (rise)
+  const down: Record<string, { fell: number; deny: number | null }> = {}, rise: Record<string, number> = {};
+  let downTip: { n: number; lines: [string, string][] } | null = null;
+  if (!n.fallen) heroes.forEach((h, gi) => {
+    const pid = PAGE_ID[h.id], d = h.dfx;
+    if (h.downed && (!d || d.fell == null || d.fell >= 0)) down[pid] = { fell: d?.fell ?? T.DOWN_FX.fall, deny: d?.deny ?? null };
+    else if (!h.downed && d?.rise != null) rise[pid] = d.rise;
+    if (h.downed && d?.deny != null && d.key && d.deny < T.DOWN_FX.tip) downTip = { n: gi, lines: downLines(h) };
+  });
   if (n.fallen) { for (const h of heroes) for (const key of KEYS[h.id]) { off[key] = 'idle'; delete cooldown[key]; delete ult[key]; } answer = null; combo = null; }   // fallen (#234): the HUD goes out
   return { order: heroes.map(h => PAGE_ID[h.id]), heroIdx: heroes.map((_, i) => i), selected: n.heroTab, hp, cooldown, ult, answer, combo, queued: null, autocast, off, blocked: abilitiesLocked() && n.location === 'dungeon' ? abilitiesLocked() : null,
+    down, rise, downTip, tomb: DOWN_LOOK.tomb, fx: T.DOWN_FX,
     outpos: heroes.filter(outOfPosition).map(h => PAGE_ID[h.id]), stopped: heroes.filter(h => h.moving).map(h => PAGE_ID[h.id]), outLabel: `x${T.OUT_OF_POSITION_MULT}`, dropOn: -1 };
 }
+/** A dead hero's card (#235): over his group when a key of his is pressed, and as his skills' tooltip. */
+export const downLines = (h: Hero): [string, string][] => [['h', `${HERO_NAME[h.id]} · down`], ['b', 'Skills return on revive.']];
 /** A mark on the field that this skill cashes in (docs/design/dungeon.md, ability marks): the well glows gold. */
 function comboLabel(id: HeroId, si: number): string {
   const alive = N().enemies.filter(e => e.hp > 0);

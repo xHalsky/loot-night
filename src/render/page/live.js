@@ -598,6 +598,7 @@ function liveBattleArea(ctx, vm, t) {
     liveHit(x, BAR_Y + 3, 22, 24, 'heroTab', bar.heroIdx[n], '');
     for (let k = 0; k < 3; k++) liveHit(x + 28 + k * 16, BAR_Y + 6, 15, 18, 'ability', `${bar.heroIdx[n]},${k + 1}`, `skill:${bar.heroIdx[n]}:${k + 1}`);
   });
+  if (bar.downTip) downCard(bar.downTip.n, bar.downTip.lines);   // a dead hero's key pressed (#235)
   // the hovered hero's card over his head; the portrait lifted under the pointer while dragging
   if (vm.heroCard) tipCard(clamp(Math.round(vm.heroCard.x - 75), 2, W - 152), 34, 150, vm.heroCard.lines.map(([k, s]) => [k, s, null]));
   if (vm.tip) liveTip(vm.tip);
@@ -728,7 +729,7 @@ function livePartyCard(x, y, c, sel) {
   shadowU(x, y, w, h, { k: 0.55, r: 3, dx: 1, dy: 2 });
   plateU(x, y, w, h, sel ? { top: 0.4, bot: 0.2, hi: 0.9, lo: 0.08 } : { top: 0.26, bot: 0.13, hi: 0.56, lo: 0.05 });
   if (sel) frameI(x, y, w, h, P.gold);
-  portrait(c.id, x + 5, y + 3, { selected: false, downed: c.down });
+  if (c.down) portraitDown(c.id, x + 5, y + 3, Infinity, c.tomb); else portrait(c.id, x + 5, y + 3, { selected: false });   // down (#235): Paweł's call (b), greyscale and a tombstone
   rectI(x + 5, y + 27, 22, 1, P.void); rectI(x + 5, y + 27, Math.round(22 * clamp(c.xp)), 1, P.pale);
   text(c.short, x + 1 + (w >> 1), y + 28, 'tiny', sel ? P.moon : P.u6, { align: 'c', shadow: P.void });
   text('Lv' + c.lv, x + 2, y + 34, 'tiny', P.u5, { shadow: P.void });
