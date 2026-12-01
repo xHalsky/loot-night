@@ -61,6 +61,7 @@ const before = { ...it.affixes[1] }, g0 = S.g.gold;
 rerollLine(it.id, 1);
 ok(S.g.gold === g0 - cost0 && it.rerolls === 1 && !!n.reroll && n.reroll.options.length === 3, 'paid: the old line and two new ones to pick from');
 ok(n.reroll!.options[0].stat === before.stat && n.reroll!.options[0].amount === before.amount, '...the first is the old line');
+ok(JSON.stringify(n.reroll!.options[1]) !== JSON.stringify(n.reroll!.options[2]), '...the two new rolls differ');
 ok(rerollCost(it) === Math.round(cost0 * T.REROLL_STEP), `the next reroll of this item costs ${rerollCost(it)} g (x${T.REROLL_STEP})`);
 rerollLine(it.id, 0); ok(S.g.gold === g0 - cost0, 'no second reroll while one waits for its pick');
 const pickNew = { ...n.reroll!.options[1] }; rerollKeep(1);

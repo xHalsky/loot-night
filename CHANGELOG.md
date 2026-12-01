@@ -14,7 +14,7 @@ Versions before 0.14.0 predate the repository (they exist only as published arti
     back for about 36% of its price on average; about one in six is epic or better.
   - **Reroll** (Diablo 3's Mystic): pick an item, then one of its stats; pay and choose between the old stat and two
     new rolls. A floor-10 rare costs 110 g; every reroll of the same item costs 1.5x the last (each item's price shows
-    on its cell). The main stat keeps its kind; a minus stays a minus; no stat twice.
+    on its cell). The main stat keeps its kind; a minus stays a minus; no stat twice; the two new rolls always differ.
   - New `systems/sinks.ts`, `genItem` takes a rarity, a slot and a class (drops unchanged: the seeded sims give the
     same numbers). Tests `test/sinks.ts`, `test/sinks.py`. The bots don't gamble or reroll yet.
 - The gold tooltip and the town map's Merchant and Forge cards name the new uses.

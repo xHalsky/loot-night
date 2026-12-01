@@ -3,7 +3,7 @@
 // run out, and each pays back in the loop: a gamble can be the upgrade the floors haven't dropped, a reroll fixes the
 // one bad line on an item you like.
 import { T } from '../config/tuning';
-import { S, N, RARITIES, type HeroId, type Item, type Rarity, type Slot } from '../core/state';
+import { S, N, RARITIES, type Affix, type HeroId, type Item, type Rarity, type Slot } from '../core/state';
 import { genItem, itemEntry, rollAffixLine } from './loot';
 import { isClassSlot } from '../data/items';
 import { sfx } from '../ui/audio';
@@ -60,7 +60,10 @@ export function rerollLine(id: string, line: number) {
   S.g.gold -= cost;
   it.rerolls = (it.rerolls ?? 0) + 1;
   n.clock += T.REROLL_MIN;
-  n.reroll = { id, line, options: [{ ...it.affixes[line] }, rollAffixLine(it, line), rollAffixLine(it, line)] };
+  const old = { ...it.affixes[line] }, same = (a: Affix, b: Affix) => a.stat === b.stat && a.amount === b.amount;
+  const a = rollAffixLine(it, line); let b = rollAffixLine(it, line);
+  for (let k = 0; k < 6 && (same(a, b) || same(b, old)); k++) b = rollAffixLine(it, line);   // two different new rolls
+  n.reroll = { id, line, options: [old, a, b] };
   sfx.aoj('souls');
 }
 /** Keep one of the three: 0 the old line, 1 or 2 a new one. */
