@@ -25,13 +25,13 @@ async def main():
         async def click(x, y): await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.up(); await pg.wait_for_timeout(300)
         await pg.mouse.move(*at(30, 40)); await pg.wait_for_timeout(600)
         await pg.screenshot(path='test/shots/town_hover.png', clip=clip)
-        await click(*at(104, 40)); await pg.mouse.move(*at(160, 120)); await pg.wait_for_timeout(400)
+        await click(*at(30, 175)); await pg.mouse.move(*at(160, 120)); await pg.wait_for_timeout(400)
         await pg.screenshot(path='test/shots/town_plot.png', clip=clip)
-        await click(*at(220, 160))   # the forge
+        await click(*at(304, 40))   # the forge
         for k in [0, 1]: await click(*pat(4 + 2 + (k % 6) * 22 + 10, 36 + (k // 6) * 22 + 10))
         await pg.screenshot(path='test/shots/town_forge.png', clip=clip)
         await click(*pat(70, 138))   # Salvage 2
-        await click(*at(230, 100))   # the merchant
+        await click(*at(92, 40))   # the merchant
         await click(*pat(4 + 2 + 0 * 22 + 10, 36 + 10))   # the Runed Band (the forge took the first two)
         await pg.screenshot(path='test/shots/town_merchant.png', clip=clip)
         await click(*pat(70, 138))   # Sell 1

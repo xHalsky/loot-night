@@ -229,7 +229,7 @@ function frontGable(x0, y0, w, h, gh, o = {}) {
       put(x, y, v, mat, 0);
     }
   }
-  if (o.shade) for (let x = x0; x < x0 + w; x++) { const b = Math.ceil(y0 + h + (gh * Math.abs(x - cx)) / hw); for (const [d, f] of [[0, 0.45], [1, 0.7]]) { const yy = b + d; if (yy >= 0 && yy < BH && x >= 0 && x < BW) B.V[yy * BW + x] *= f; } }
+  if (o.shade) for (let x = x0; x < x0 + w; x++) { const b = Math.ceil(y0 + h + (gh * Math.abs(x - cx)) / hw); for (const [d, f] of [[0, 0.45], [1, 0.7]]) { const yy = b + d + OY, xx = x + OX; if (yy >= 0 && yy < BH && xx >= 0 && xx < BW) B.V[yy * BW + xx] *= f; } }
   if (o.finial) { put(Math.round(cx), y0 + h - 1, 0.7, M_STONE, 0); put(Math.round(cx), y0 + h - 2, 0.6, M_STONE, 0); }
 }
 // cone roof over a round tower, fish-scale slates in courses that curve around it

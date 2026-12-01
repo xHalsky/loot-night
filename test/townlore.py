@@ -5,8 +5,9 @@ from playwright.async_api import async_playwright
 from PIL import Image
 GO = "a=>{const e=document.createElement('button'); e.dataset.act=a; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
-BOX = {'appraiser': (0, 0, 68, 82), 'library': (76, 0, 48, 82), 'cathedral': (118, 0, 98, 76), 'auction': (210, 0, 62, 82), 'treasury': (272, 10, 62, 72),
-       'merchant': (212, 74, 60, 62), 'saint': (128, 62, 78, 72), 'training': (76, 128, 84, 72), 'forge': (174, 116, 94, 80), 'inn': (270, 116, 64, 82), 'west': (0, 76, 124, 66), 'south': (0, 140, 334, 92)}
+BOX = {'appraiser': (0, 0, 70, 82), 'merchant': (60, 0, 66, 82), 'cathedral': (118, 0, 98, 76), 'auction': (206, 0, 70, 82), 'forge': (262, 0, 72, 82),
+       'library': (0, 136, 70, 86), 'training': (60, 136, 66, 86), 'inn': (206, 136, 70, 86), 'treasury': (262, 136, 72, 86),
+       'saint': (128, 62, 78, 72), 'west': (0, 76, 124, 66), 'south': (0, 140, 334, 92)}
 async def main():
     os.makedirs('test/shots', exist_ok=True)
     async with async_playwright() as p:

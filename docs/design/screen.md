@@ -39,7 +39,7 @@ side panel included. Real life stays: her panel, the desk, the YOU card and the 
 **The corner, not a top bar.** The game has no top bar: "Shadow Crypt · floor 4 · battle 1/3" (plus the floor's
 map and "boss floor") and "Flow x1.4" with a small bar sit in the battle's top-left corner, 10 px at about 70%,
 on no plate. Each time Flow passes a step of `FLOW_GLOW_STEP` (0.5) the Flow text brightens, grows and glows gold
-for `FLOW_GLOW_SEC`. The town portal button sits under it. The city's corner reads "Ravenhold · town".
+for `FLOW_GLOW_SEC`. The town portal button sits under it. The city's bottom-left corner reads "Ravenhold · town".
 
 **The side panel** (140 × 232 on the grid, drawn by the redesign's renderer since 0.61: `livePanelAll` in
 `src/render/page/live.js` from the view in `src/render/rpgView.ts`; grid doc §5, §6b). In the dungeon: four party cards

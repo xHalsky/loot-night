@@ -205,33 +205,30 @@ function aojForge() {
   }
   // the chimney: a hollow iron bone, knuckled at the top
   DXV = 18;
-  for (let y = 122; y <= 156; y++) { const w = y < 128 ? 9 : 7, x0 = y < 128 ? 213 : 214; for (let x = x0; x < x0 + w; x++) put(x, y, 0.2 + 0.5 * clamp(1 - (x - x0) / w) - (y < 124 ? 0.1 : 0) + (y % 8 === 0 ? -0.08 : 0), M_STONE, 0); }
-  ellipse(217.5, 121.5, 5, 2.5, 0.08, M_DUSK, 0);
-  // the crane: a post and an iron finger in three segments, a hook with slag
-  DXV = 16;
-  for (let y = 140; y <= 187; y++) { put(236, y, 0.5, M_UMBER, 0); put(237, y, 0.28, M_UMBER, 0); }
-  let px = 237, py = 140;
-  for (const [len, ang] of [[12, -0.25], [9, 0.45], [6, 1.25]]) { const nx = px + Math.cos(ang) * len, ny = py + Math.sin(ang) * len; ironRod(px, py, nx, ny, 3); ironJoint(Math.round(px), Math.round(py), 2); px = nx; py = ny; }
-  loreChain(Math.round(px), Math.round(py), Math.round(px), Math.round(py) + 10);
-  ellipse(px + 0.5, py + 12.5, 2.5, 2, 0.4, M_STONE, 0); put(Math.round(px), Math.round(py) + 12, 0.8, M_DANGER, 1);
-  // the slag heap, cracked with crimson; a quench pit
-  DXV = 5;
-  for (let y = 172; y <= 188; y++) for (let x = 240; x <= 264; x++) { const e = Math.hypot((x + 0.5 - 252) / 12, (y + 0.5 - 188) / 15); if (e >= 1) continue; const cr = fbm(x * 0.5, y * 0.5, 345); put(x, y, cr > 0.62 ? 0.7 + 0.3 * (cr - 0.62) : 0.12 + 0.12 * hash(x >> 1, y >> 1, 346), cr > 0.62 ? M_DANGER : M_STONE, cr > 0.62 ? 1 : 0); }
-  for (let y = 182; y <= 187; y++) for (let x = 226; x <= 234; x++) put(x, y, y === 182 ? 0.5 : 0.16 + (y === 183 ? 0.2 : 0), y === 182 ? M_STONE : M_STONE, y === 183 ? 1 : 0);
+  for (let y = 128; y <= 156; y++) { const w = y < 134 ? 9 : 7, x0 = y < 134 ? 213 : 214; for (let x = x0; x < x0 + w; x++) put(x, y, 0.2 + 0.5 * clamp(1 - (x - x0) / w) - (y < 124 ? 0.1 : 0) + (y % 8 === 0 ? -0.08 : 0), M_STONE, 0); }
+  ellipse(217.5, 127.5, 5, 2.5, 0.08, M_DUSK, 0);
+  // the anvil at its foot, a quench trough
+  DXV = 4;
+  for (let x = 183; x <= 189; x++) { put(x, 184, x < 186 ? 0.72 : 0.5, M_STONE, 0); put(x, 185, 0.3, M_STONE, 0); }
+  for (let y = 186; y <= 188; y++) { put(185, y, 0.5, M_STONE, 0); put(186, y, 0.3, M_STONE, 0); }
+  for (let x = 220; x <= 226; x++) { put(x, 185, 0.5, M_STONE, 0); put(x, 186, 0.36, M_STONE, 1); put(x, 187, 0.16, M_STONE, 0); }
   DXV = 0;
-  tl(203, 182, 46, 0.95, CRIMSONC); tl(252, 180, 22, 0.45, CRIMSONC);
+  tl(203, 182, 46, 0.95, CRIMSONC);
 }
-function aojServicesLife(F, t, lights) {
-  // the Eye watches: its lens brightens and its slit narrows; the visor and the wing's joint breathe; the smelter roars
+// each building's life, in its own coordinates (the town moves it with its building, #224)
+function appraiserLife(t, lights) {   // the Eye watches: its lens brightens and its slit narrows; the appraiser at it
   const k = 0.5 + 0.5 * Math.sin(t * 0.9);
   lights.push({ x: 34, y: 24, r: 34, i: 0.25 + 0.2 * k, c: CRIMSONC });
   for (let y = 17; y <= 30; y++) put(34, y, 0.06 + 0.1 * k, M_DANGER, 1);
-  lights.push({ x: 261, y: 8, r: 18, i: 0.3 + 0.15 * Math.sin(t * 1.3), c: CRIMSONC });
-  folk(30, 41, 'mage', t, 0, 1);   // the appraiser on the deck, reading through the eye
+  folk(30, 41, 'mage', t, 0, 1);
+}
+function auctionLife(t, lights) { lights.push({ x: 261, y: 8, r: 18, i: 0.3 + 0.15 * Math.sin(t * 1.3), c: CRIMSONC }); }   // the wing's joint breathes
+function forgeLife(t, lights) {   // the smelter roars, the smith hammers at the anvil, sparks fly from the bone chimney
   for (let k2 = 0; k2 < 12; k2++) { const x = 193 + k2 * 2, h = 1 + Math.round(3 * (0.5 + 0.5 * Math.sin(t * 8 + k2 * 1.9))); for (let j = 0; j < h; j++) put(x, 181 - j, 0.95 - j * 0.15, M_DANGER, 1); }
   lights.push({ x: 203, y: 182, r: 44, i: 0.3 + 0.15 * Math.sin(t * 7), c: CRIMSONC });
-  folk(244, 184, 'smith', t, 0, -1);
-  for (let k2 = 0; k2 < 5; k2++) { const q = (t * 0.45 + k2 / 5) % 1; put(Math.round(218 + Math.sin(q * 8 + k2) * 3), Math.round(121 - q * 24), 1 - q * 0.7, M_DANGER, 1); }
+  const hit = (t * 2.2) % 1 < 0.15; folk(181, 189, 'smith', t, 0, 1, { raise: hit ? null : M_STONE });
+  if (hit) { put(188, 182, 1, M_LOOT, 1); put(190, 181, 0.9, M_LOOT, 1); lights.push({ x: 187, y: 183, r: 10, i: 0.5, c: FIREC }); }
+  for (let k2 = 0; k2 < 5; k2++) { const q = (t * 0.45 + k2 / 5) % 1; put(Math.round(218 + Math.sin(q * 8 + k2) * 3), Math.round(127 - q * 24), 1 - q * 0.7, M_DANGER, 1); }
 }
 
 
@@ -302,80 +299,85 @@ function aojTreasury() {
 }
 // Training Grounds: a sand yard fenced with iron feathers driven into the ground; its gate two ribs leaning together;
 // dummies of armour pieces on posts (a helm, a breastplate), round plates for targets, a rack of blades, scrap heaps
-function aojTraining() {
+function aojTraining() {   // drawn from its slot's corner (51 x 68)
   DXV = 0;
-  for (let y = 144; y <= 190; y++) for (let x = 79; x <= 157; x++) {
-    const d = Math.min(x - 80, 156 - x, y - 146, 189 - y) + 3 * (fbm(x * 0.25, y * 0.25, 93) - 0.5); if (d < 0) continue;
+  for (let y = 12; y <= 63; y++) for (let x = 0; x <= 50; x++) {
+    const d = Math.min(x - 1, 49 - x, y - 14, 62 - y) + 3 * (fbm(x * 0.25, y * 0.25, 93) - 0.5); if (d < 0) continue;
     let v = 0.36 + dirtV(x, y, 0.28); if (d < 1.5) v -= 0.1;
     put(x, y, v, M_UMBER, 0);
   }
-  for (let a = 0; a < 90; a++) { const an = (a / 90) * 6.283; put(Math.round(124 + Math.cos(an) * 14), Math.round(171 + Math.sin(an) * 7.5), 0.86, M_UMBER, 0); }
+  for (let a = 0; a < 70; a++) { const an = (a / 70) * 6.283; put(Math.round(25 + Math.cos(an) * 10), Math.round(46 + Math.sin(an) * 5.5), 0.86, M_UMBER, 0); }
   DXV = 3;
-  for (let k = 0; k < 8; k++) { const an = (k / 8) * 6.283, px = Math.round(124 + Math.cos(an) * 14), py = Math.round(171 + Math.sin(an) * 7.5); put(px, py - 2, 0.7, M_STONE, 0); put(px, py - 1, 0.5, M_STONE, 0); put(px, py, 0.34, M_STONE, 0); }
+  for (let k = 0; k < 6; k++) { const an = (k / 6) * 6.283 + 0.5, px = Math.round(25 + Math.cos(an) * 10), py = Math.round(46 + Math.sin(an) * 5.5); put(px, py - 2, 0.7, M_STONE, 0); put(px, py - 1, 0.5, M_STONE, 0); put(px, py, 0.34, M_STONE, 0); }
   // the fence: feathers driven in edge-on, pointed, leaning a little either way
   DXV = 9;
-  for (let x = 80; x <= 155; x += 3) {
-    if (x >= 109 && x <= 125) continue;
-    const top = 137 + Math.floor(hash(x, 0, 521) * 3), lean = hash(x, 1, 521) > 0.5 ? 1 : 0;
-    for (let y = top; y <= 148; y++) { const xx = x + (y < top + 3 ? lean : 0); put(xx, y, y === top ? 0.7 : 0.46 - (y - top) * 0.01, M_STONE, 0); put(xx + 1, y, y === top ? 0.3 : 0.22, M_STONE, 0); }
+  for (let x = 1; x <= 48; x += 3) {
+    if (x >= 16 && x <= 33) continue;
+    const top = 8 + Math.floor(hash(x, 0, 521) * 3), lean = hash(x, 1, 521) > 0.5 ? 1 : 0;
+    for (let y = top; y <= 18; y++) { const xx = x + (y < top + 3 ? lean : 0); put(xx, y, y === top ? 0.7 : 0.46 - (y - top) * 0.01, M_STONE, 0); put(xx + 1, y, y === top ? 0.3 : 0.22, M_STONE, 0); }
   }
-  for (let y = 149; y <= 187; y += 3) { put(80, y, 0.5, M_STONE, 0); put(80, y + 1, 0.4, M_STONE, 0); put(155, y, 0.3, M_STONE, 0); put(155, y + 1, 0.22, M_STONE, 0); }
-  for (let x = 80; x <= 155; x += 3) { if (x >= 109 && x <= 125) continue; put(x, 186, 0.56, M_STONE, 0); put(x, 187, 0.4, M_STONE, 0); put(x + 1, 187, 0.24, M_STONE, 0); }
-  // the gate: two ribs leaning together, a crossed-blades banner
+  for (let y = 19; y <= 59; y += 3) { put(1, y, 0.5, M_STONE, 0); put(1, y + 1, 0.4, M_STONE, 0); put(49, y, 0.3, M_STONE, 0); put(49, y + 1, 0.22, M_STONE, 0); }
+  for (let x = 1; x <= 48; x += 3) { if (x >= 19 && x <= 30) continue; put(x, 61, 0.56, M_STONE, 0); put(x, 62, 0.4, M_STONE, 0); put(x + 1, 62, 0.24, M_STONE, 0); }
+  // the gate: two ribs leaning together, the Church's banner with the broken halo
   DXV = 14;
-  for (const [sx, dir] of [[110, 1], [125, -1]]) for (let k = 0; k <= 30; k++) { const q = k / 30, x = Math.round(sx + dir * 7.5 * Math.sin(q * Math.PI / 2) ** 1.6), y = Math.round(148 - 18 * q); for (let i = 0; i < 2; i++) put(x + i * dir, y, (dir > 0 ? (i ? 0.36 : 0.62) : (i ? 0.62 : 0.3)) - (k % 6 === 0 ? 0.12 : 0), M_STONE, 0); }
-  for (let x = 112; x <= 124; x++) put(x, 138, x === 112 || x === 124 ? 0.7 : 0.5, M_STONE, 0);   // the crossbar the banner hangs from (the trade sign is its emblem)
-  for (let y = 139; y <= 150; y++) for (let x = 114; x <= 122; x++) { if (y >= 149 && Math.abs(x - 118) < 1 + (y - 149) * 2) continue; put(x, y, 0.66 - (x - 114) * 0.03 - (y === 150 ? 0.1 : 0), M_UMBER, 0); }
+  for (const [sx, dir] of [[18, 1], [32, -1]]) for (let k = 0; k <= 24; k++) { const q = k / 24, x = Math.round(sx + dir * 6 * Math.sin(q * Math.PI / 2) ** 1.6), y = Math.round(18 - 17 * q); for (let i = 0; i < 2; i++) put(x + i * dir, y, (dir > 0 ? (i ? 0.36 : 0.62) : (i ? 0.62 : 0.3)) - (k % 6 === 0 ? 0.12 : 0), M_STONE, 0); }
+  for (let x = 19; x <= 31; x++) put(x, 4, x === 19 || x === 31 ? 0.7 : 0.5, M_STONE, 0);
+  for (let y = 5; y <= 15; y++) for (let x = 21; x <= 29; x++) { if (y >= 14 && Math.abs(x - 25) < 1 + (y - 14) * 2) continue; put(x, y, 0.52 - (x - 21) * 0.03 - (y === 15 ? 0.1 : 0), M_DUSK, 0); }
+  brokenHalo(25.5, 9.5, 2.5, 0.95, M_UMBER, 0, { spark: false });
   // dummies: a post, a breastplate, a helm with a visor slit
   DXV = 8;
-  for (const [dx, dy] of [[90, 160], [100, 166], [92, 176]]) {
+  for (const [dx, dy] of [[8, 26], [9, 42]]) {
     for (let j = 0; j < 9; j++) put(dx, dy + j, 0.34, M_UMBER, 0);
     for (let i = -3; i <= 4; i++) put(dx + i, dy + 1, 0.4 - i * 0.02, M_UMBER, 0);
     for (let y = dy - 2; y <= dy + 4; y++) for (let x = dx - 2; x <= dx + 2; x++) { const e = Math.hypot((x + 0.5 - dx - 0.5) / 2.6, (y + 0.5 - dy - 1) / 3.6); if (e < 1) put(x, y, 0.62 - 0.14 * (x - dx) - (y === dy + 1 ? 0.12 : 0), M_STONE, 0); }
     for (let y = dy - 6; y <= dy - 3; y++) for (let x = dx - 1; x <= dx + 1; x++) put(x, y, 0.62 - (x - dx) * 0.16 - (y === dy - 5 && x !== dx - 1 ? 0.5 : 0), M_STONE, 0);
   }
-  // targets: round plates on stands, a dented boss
-  for (const [tx, ty] of [[146, 156], [146, 170]]) {
+  // a target: a round plate on a stand, a dented boss
+  { const tx = 43, ty = 27;
     put(tx - 2, ty + 4, 0.4, M_UMBER, 0); put(tx - 3, ty + 5, 0.4, M_UMBER, 0); put(tx + 2, ty + 4, 0.3, M_UMBER, 0); put(tx + 3, ty + 5, 0.3, M_UMBER, 0);
     for (let y = ty - 3; y <= ty + 3; y++) for (let x = tx - 3; x <= tx + 3; x++) { const d = Math.hypot(x - tx, y - ty); if (d <= 3.3) put(x, y, (d < 1.2 ? 0.8 : Math.floor(d) % 2 ? 0.46 : 0.32) - 0.08 * (x - tx) / 3, M_STONE, 0); }
-    line(tx + 1, ty - 1, tx + 3, ty - 3, 0.6, M_UMBER, 0);
-  }
-  // a rack of blades (feathers cut to swords), scrap heaps for hay bales
+    line(tx + 1, ty - 1, tx + 3, ty - 3, 0.6, M_UMBER, 0); }
+  // a rack of blades (feathers cut to swords), a scrap heap
   DXV = 6;
-  for (let x = 131; x <= 143; x++) { put(x, 150, 0.56, M_UMBER, 0); put(x, 156, 0.44, M_UMBER, 0); }
-  for (let k = 0; k < 6; k++) { const x = 132 + k * 2; for (let y = 147; y <= 157; y++) put(x, y, y < 149 ? 0.9 : 0.62 - (k & 1) * 0.12, M_STONE, 0); put(x, 158, 0.4, M_UMBER, 0); }
-  for (const x of [130, 144]) for (let y = 149; y <= 159; y++) put(x, y, 0.36, M_UMBER, 0);
+  for (let x = 36; x <= 46; x++) { put(x, 37, 0.56, M_UMBER, 0); put(x, 43, 0.44, M_UMBER, 0); }
+  for (let k = 0; k < 5; k++) { const x = 37 + k * 2; for (let y = 34; y <= 44; y++) put(x, y, y < 36 ? 0.9 : 0.62 - (k & 1) * 0.12, M_STONE, 0); put(x, 45, 0.4, M_UMBER, 0); }
+  for (const x of [35, 47]) for (let y = 36; y <= 46; y++) put(x, y, 0.36, M_UMBER, 0);
   DXV = 4;
-  for (const [hx, hy] of [[136, 178], [132, 182]]) for (let y = hy - 3; y <= hy + 2; y++) for (let x = hx - 4; x <= hx + 4; x++) { const e = Math.hypot((x + 0.5 - hx) / 4.5, (y + 0.5 - hy) / 3.5); if (e < 1) put(x, y, 0.2 + 0.3 * hash(x >> 1, y >> 1, 522) - 0.08 * (x - hx) / 4, M_STONE, 0); }
-  brazier(86, 182); brazier(150, 182);
+  for (let y = 50; y <= 56; y++) for (let x = 37; x <= 47; x++) { const e = Math.hypot((x + 0.5 - 42) / 5.5, (y + 0.5 - 55) / 4); if (e < 1) put(x, y, 0.2 + 0.3 * hash(x >> 1, y >> 1, 522) - 0.08 * (x - 42) / 5, M_STONE, 0); }
+  brazier(5, 58); brazier(45, 58);
   DXV = 0;
-  for (const [bx, by] of [[86, 182], [150, 182]]) tl(bx, by - 2, 30, 0.6, FIREC);
+  for (const bx of [5, 45]) tl(bx, 56, 26, 0.6, FIREC);
+}
+function trainingLife(t, lights) {   // two sparring in the ring, the fire baskets
+  const sw = Math.sin(t * 5); folk(21 + Math.round(sw), 48, 'knight', t, 0, 1); folk(30 - Math.round(sw), 48, 'folkC', t, 0, -1); if (sw > 0.9) put(26, 43, 1, M_STONE, 1);
+  for (const bx of [5, 45]) flame(bx, 57, t, bx * 11, M_LOOT, 3);
 }
 // Inn: two storeys of patched timber under a fallen pauldron for a roof (the shoulder plate's curve, its riveted rim),
 // a stovepipe through it, warm bottle-glass windows, a door spilling light, barrels and a bench
-function aojInn() {
+function aojInn() {   // drawn from its slot's corner (51 x 68)
   DXV = 12;
-  facade(279, 166, 50, 22, { mat: M_UMBER, v: 0.6, tex: plaster(92), sd: 92, eave: 3, quoins: false });
-  timber(279, 169, 50, 16, { step: 9, rails: [0, 15], v: 0.18 });
-  facade(277, 150, 54, 16, { mat: M_UMBER, v: 0.42, tex: vplanks(93, 3), sd: 93, eave: 2, plinth: 0, quoins: false, moss: false });
-  for (let x = 277; x <= 330; x++) put(x, 165, x % 3 === 0 ? 0.56 : 0.16, M_UMBER, 0);
+  facade(4, 44, 43, 20, { mat: M_UMBER, v: 0.6, tex: plaster(92), sd: 92, eave: 3, quoins: false });
+  timber(4, 47, 43, 15, { step: 8, rails: [0, 14], v: 0.18 });
+  facade(2, 30, 47, 14, { mat: M_UMBER, v: 0.42, tex: vplanks(93, 3), sd: 93, eave: 2, plinth: 0, quoins: false, moss: false });
+  for (let x = 2; x <= 48; x++) put(x, 43, x % 3 === 0 ? 0.56 : 0.16, M_UMBER, 0);
   // the pauldron: a curved plate laid over the house, rim riveted, its lowest edge overhanging the upper floor
-  const inP = (x, y) => y <= 152 && y >= 124 && Math.hypot((x + 0.5 - 304) / 31, (y + 0.5 - 156) / 30) < 1;
-  loreIronShell(272, 124, 336, 152, inP, (x, y) => clamp(0.62 - 0.55 * (x + 0.5 - 304) / 31 - 0.3 * (y + 0.5 - 140) / 16), { sd: 531, ph: 5, curve: (x) => -Math.round(((x + 0.5 - 304) / 31) ** 2 * 8) });
-  for (let x = 272; x <= 336; x++) for (let y = 124; y <= 153; y++) { if (!inP(x, y)) continue; if (!inP(x, y + 1) || y === 152) { put(x, y, 0.5 - 0.3 * ((x - 272) / 64), M_STONE, 0); put(x, y + 1, 0.12, M_STONE, 0); if (x % 4 === 0) put(x, y - 1, 0.72, M_STONE, 0); } }
-  rustPatch(312, 134, 12, 10, 532);
-  CHIMS.push([318, 120]);
-  for (let y = 120; y <= 134; y++) { put(317, y, 0.5, M_STONE, 0); put(318, y, 0.3, M_STONE, 0); } put(316, 120, 0.6, M_STONE, 0); put(319, 120, 0.3, M_STONE, 0);
+  const inP = (x, y) => y <= 31 && y >= 7 && Math.hypot((x + 0.5 - 25) / 25.5, (y + 0.5 - 34) / 27) < 1;
+  loreIronShell(0, 7, 50, 31, inP, (x, y) => clamp(0.62 - 0.55 * (x + 0.5 - 25) / 25.5 - 0.3 * (y + 0.5 - 20) / 14), { sd: 531, ph: 5, curve: (x) => -Math.round(((x + 0.5 - 25) / 25.5) ** 2 * 7) });
+  for (let x = 0; x <= 50; x++) for (let y = 7; y <= 32; y++) { if (!inP(x, y)) continue; if (!inP(x, y + 1) || y === 31) { put(x, y, 0.5 - 0.3 * (x / 50), M_STONE, 0); put(x, y + 1, 0.12, M_STONE, 0); if (x % 4 === 0) put(x, y - 1, 0.72, M_STONE, 0); } }
+  rustPatch(31, 15, 11, 9, 532);
+  CHIMS.push([39, 1]);
+  for (let y = 1; y <= 13; y++) { put(38, y, 0.5, M_STONE, 0); put(39, y, 0.3, M_STONE, 0); } put(37, 1, 0.6, M_STONE, 0); put(40, 1, 0.3, M_STONE, 0);
   // bottle-glass windows, the door
   const bottle = (wx, wy) => { for (let j = -1; j <= 5; j++) for (let i = -1; i <= 6; i++) { const fr = j < 0 || j > 4 || i < 0 || i > 5; if (fr) put(wx + i, wy + j, j < 0 || i < 0 ? 0.32 : 0.14, M_UMBER, 0); else { const r = Math.hypot((i % 3) - 1, (j % 3) - 1); put(wx + i, wy + j, r < 0.6 ? 0.98 : 0.7 + 0.1 * hash(i, j, wx), M_LOOT, 1); } } };
-  for (const wx of [282, 300, 318]) bottle(wx, 155);
-  bottle(282, 172); bottle(317, 172);
-  loreDoorway(299, 175, 7, 12, { pointed: false, frame: M_UMBER });
+  for (const wx of [6, 22, 38]) bottle(wx, 35);
+  bottle(7, 50); bottle(37, 50);
+  loreDoorway(22, 52, 7, 12, { pointed: false, frame: M_UMBER });
   DXV = 4;
-  barrel(278, 181); barrel(283, 182); barrelSide(280, 177); bench(309, 186, 13);
+  barrel(0, 59); barrel(5, 60); bench(33, 64, 12);
   DXV = 0;
-  tl(304, 168, 34, 0.75, WARMC); tl(302, 182, 14, 0.4, WARMC);
+  tl(25, 46, 32, 0.75, WARMC); tl(25, 60, 14, 0.4, WARMC);
 }
+function innLife(t, lights) { folk(36, 66, 'folkA', t, 0, -1); folk(42, 66, 'folkB', t, 0, 1); folk(3, 66, 'folkC', t, 0, 1); }   // drinkers on the bench, one by the barrels
 
 // ---------------------------------------------------------------- the homes: a warren, homes built on homes (#224)
 // Ravenhold spends what it has on the Church and the trades; its people live crammed into every block the services
@@ -539,11 +541,13 @@ function warren(x0, y0, x1, y1, sd, o = {}) {
 }
 function aojHomes() {
   // the blocks between the streets, crammed; the services keep the streets round them as their breathing room
-  warren(0, 79, 66, 130, 601, { rows: [92, 104, 117, 130], over: 4 });
-  warren(78, 79, 115, 130, 602, { rows: [92, 104, 117, 130], over: 4, skip: [[100, 115]] });
-  warren(275, 79, 333, 130, 603, { rows: [92, 104, 117, 130], over: 4 });
-  warren(0, 143, 66, 190, 604, { rows: [155, 167, 179, 190], over: 4 });
-  for (const [xa, xb, sd] of [[0, 66, 605], [78, 156, 606], [177, 264, 607], [275, 333, 608]]) warren(xa, 200, xb, 232, sd, { rows: [212, 224, 236], over: 1, pipes: 2 });
+  warren(0, 79, 58, 130, 601, { rows: [92, 104, 117, 130], over: 4 });
+  warren(67, 79, 115, 130, 602, { rows: [92, 104, 117, 130], over: 4, skip: [[100, 115]] });
+  warren(218, 79, 266, 130, 603, { rows: [92, 104, 117, 130], over: 4 });
+  warren(275, 79, 333, 130, 609, { rows: [92, 104, 117, 130], over: 4 });
+  warren(128, 143, 155, 210, 604, { rows: [158, 171, 184, 197, 210], over: 4, pipes: 2 });
+  warren(178, 143, 205, 210, 610, { rows: [158, 171, 184, 197, 210], over: 4, pipes: 2 });
+  for (const [xa, xb, sd] of [[0, 58, 605], [67, 156, 606], [177, 266, 607], [275, 333, 608]]) warren(xa, 221, xb, 232, sd, { rows: [232, 244], over: 1, pipes: 1 });
   // a wayside shrine where the warren opens onto the plaza: an iron saint in a niche of plates, candles
   DXV = 10;
   plate([[102, 129], [102, 112], [107, 107], [112, 112], [112, 129]], 0.2, 0.52);
@@ -614,7 +618,6 @@ function plazaSaint() {
 }
 
 function aojLife(F, t, lights) {
-  aojServicesLife(F, t, lights);
   // the saint: candles flicker, pilgrims kneeling at the plinth; the wayside shrine's candles
   const { x: cx, y: by } = SAINT;
   loreFlicker([...loreFlames(cx - 15, by - 3, 6), ...loreFlames(cx + 4, by - 3, 6), ...loreFlames(cx - 10, by - 6, 3), ...loreFlames(cx + 5, by - 6, 3)].filter((_, k) => k % 2 === 0), t, lights, 8, 0.2);

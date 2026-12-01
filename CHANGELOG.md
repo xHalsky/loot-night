@@ -3,6 +3,23 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.148.0 (2026-12-01)
+
+- **Ravenhold laid out like the UI it is** (#224, Paweł: the buildings were chaotic; logical and symmetric, the
+  cathedral top middle and the plaza in the centre, no building over another or another's name). The four services
+  in the top row, the four plots in the bottom row, two each side of the middle, mirrored: Appraiser, Merchant,
+  cathedral, Auction House, Salvage Forge; Library, Training Grounds, avenue, Inn, Treasury. The inner pairs flank the
+  middle (selling; attack and health), the outer pairs the rest (working on items; cooldowns and the bag). Each
+  building sits in its own slot with its name on the street below and its sign high in the gap beside it; none touch.
+  The warrens fill the blocks beside the plaza, two towers flank the avenue, a strip runs along the bottom; the
+  streets moved with the slots, and so did the lanterns, the walkers and the crowds.
+- **An unbuilt plot shows its building as a plan:** the Lv 1 building on self-lit parchment, in faded sepia with
+  inked edges, no light or smoke (the building sites with their materials are gone).
+- The Training Grounds and the Inn are drawn to fit their slots; the Salvage Forge drops its crane and slag heap for
+  an anvil and a trough, its chimney shorter. "Ravenhold · town" moved to the bottom corner (it covered the Appraiser).
+  The renderer can move a whole drawing (`OX`, `OY` in `put`, `at()` in the town). Sims unchanged (drawing only);
+  `test/town.py` clicks the new spots.
+
 ## 0.147.2 (2026-12-01)
 
 - **The warrens in colour: stone, brick, whitewash, a little iron** (#224, Paweł: all the homes wooden brown made that

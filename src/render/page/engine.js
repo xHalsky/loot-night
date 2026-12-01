@@ -94,6 +94,7 @@ const BAYER8 = new Float32Array(64);
 // ---------- buffers ----------
 let B = null, BW = W, BH = H;
 let MAT = 0, EMI = 0, TAG = 0, DXV = 0;
+let OX = 0, OY = 0;   // a translation for whole drawings: the town lays its buildings out by moving their art (#224)
 function mkBuf(w, h, frame) {
   const n = w * h;
   const b = { w, h, V: new Float32Array(n), M: new Uint8Array(n), E: new Uint8Array(n), T: new Uint8Array(n), A: new Uint8Array(n), DX: new Int16Array(n) };
@@ -127,7 +128,7 @@ const mixMat = (x, y, a, b, f) => (f > BAYER8[((y & 7) << 3) | (x & 7)] ? b : a)
 
 // ---------- primitives (into bound buffer) ----------
 function put(x, y, v, mat = MAT, emi = EMI) {
-  x |= 0; y |= 0; if (x < 0 || y < 0 || x >= BW || y >= BH) return;
+  x = (x | 0) + OX; y = (y | 0) + OY; if (x < 0 || y < 0 || x >= BW || y >= BH) return;
   const i = y * BW + x; B.V[i] = v; B.M[i] = mat; B.E[i] = emi; B.T[i] = TAG; B.A[i] = 1; B.DX[i] = DXV;
 }
 function rect(x, y, w, h, v, mat = MAT, emi = EMI) {
@@ -155,6 +156,7 @@ function line(x0, y0, x1, y1, v, mat = MAT, emi = EMI) {
   for (;;) { put(x0, y0, sv(v, x0, y0), mat, emi); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
 }
 function mulEllipse(cx, cy, rx, ry, f) {
+  cx += OX; cy += OY;
   for (let j = Math.floor(cy - ry); j <= Math.ceil(cy + ry); j++) for (let i = Math.floor(cx - rx); i <= Math.ceil(cx + rx); i++) {
     if (i < 0 || j < 0 || i >= BW || j >= BH) continue;
     const dx = (i + 0.5 - cx) / rx, dy = (j + 0.5 - cy) / ry, d = dx * dx + dy * dy;

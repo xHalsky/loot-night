@@ -10,7 +10,13 @@ site, a built one its building, and the static layer is rebuilt when a level cha
 building for now (#81). A grid of cobbled streets that meet at right angles (three east to west, two north to
 south, an avenue south from the plaza), with room between the buildings: **the town is built from the fallen angel**
 (#224, [aoj-world.md](aoj-world.md) §5): its services and plots are made of the wreck, and the people live crammed into
-warrens in every block between them. In the middle a square plaza of pale flagstones with **an iron angel saint** on a stepped plinth
+warrens in every block between them. **It is laid out like the UI it is** (#224): the cathedral at the top's middle,
+the plaza in the centre, the four services in the top row and the four plots in the bottom row, two each side,
+mirrored, each in its own slot (`PLACE` in `render/page/town.js`), none touching another or another's name. The inner
+pairs flank the middle: the Merchant and the Auction House (selling), the Training Grounds and the Inn (the party's
+attack and health); the outer pairs are the Appraiser and the Salvage Forge (working on items), the Library and the
+Treasury (cooldowns, the bag). Between the rows, beside the plaza, the warrens; under the plaza the avenue between two
+warren towers. In the middle a square plaza of pale flagstones with **an iron angel saint** on a stepped plinth
 (it replaced the fountain); above it
 the court in front of **the Defiled Cathedral** at the top centre (#210; it replaced the Dungeon Portal; its name
 #215: something woke under it, and Ravenhold needs it purged; its sign's line "Purge what woke below"), the way down: the
@@ -54,9 +60,10 @@ the dither; a block of one material reads as a brown blob, 0.147.1); roofs mostl
 thatch or tarp; upper rooms jutting past lower ones on struts or set back, their feet not in line; narrow dark
 alleys with plank bridges over them; barrels, crates, coops, rooftop huts and stovepipes on the roofs; small windows, a few lit, some boarded; balconies with laundry, ladders, outside stairs, drain pipes,
 lanterns; ropes of laundry strung over the roofs from row to row. Every choice hashes off the block's seed, so the
-warrens never change. Six blocks: the west and east middle blocks, the one between the Library's street and the plaza
-(open at its front onto the plaza for a wayside shrine: a small iron saint in a niche of plates, candles, a crow),
-the south-west block and the strip along the bottom edge.
+warrens never change. The blocks: the four beside the plaza between the rows (the one next to it on the west open at its
+front onto the plaza for a wayside shrine: a small iron saint in a niche of plates, candles, a crow), two towers either
+side of the avenue under the plaza, and the strip along the bottom edge (the place's name, "Ravenhold · town", sits
+in its corner, over the warren, clear of the buildings).
 
 **Light.** A moonlit night: a dark blue veil over everything with holes cut for each light. Candlelit windows,
 lantern posts at the street corners, the forge's hearth, the portal. Fires and lanterns flicker; chimneys smoke,
@@ -64,17 +71,18 @@ the forge sparks and steams. The static town (and every light that does not flic
 building levels and cached; the people, fire, water, magic and smoke move.
 
 **Every building shows its trade, and is the button.** Its name sits on a plate on the curb below it, and a shop
-sign with its mark (eye, book, gavel, coin, scales, crossed swords, anvil, tankard) hangs from its wall. Hovering a
+sign with its mark (eye, book, gavel, coin, scales, crossed swords, anvil, tankard) hangs high on its side toward the
+middle, in the gap beside it. Hovering a
 building gives it a gold halo, the cursor turns into a hand and a card says what it does (a plot's card: its level,
 the next effect and the cost). The open service keeps its halo. A click does what it says, always in the side
 panel's Town tab, never in a window over the town:
 
 | Building | Where | Looks like | Click: action | Cost |
 |---|---|---|---|---|
-| Appraiser | top left | **The Eye:** one of the angel's eyes, a great crimson lens on a timber scaffold, pulsing; an iron shack at its foot with the appraiser at the window | identify epics (`IDENTIFY_COST.epic`) and legendaries, one at a time; the reveal | gold, 10 min |
-| Auction House | right of the cathedral | **The wing hall:** a riveted iron hall under a fallen wing (its feathers fanned over the roof, the joint with a crimson eye-light), lots on two pedestals, chain posts; the auctioneer on the steps, bidders raising paddles | list for dollars, paid next morning, price × the night's market factor (`MARKET_RANGE`) | 5 min each |
-| Merchant | east side of the plaza | **The helm:** a shop in a fallen helm, its visor slit glowing crimson, a counter of wares in the opening | sell for gold (unidentified items at `UNIDENTIFIED_VENDOR_MULT`); **gamble** gold for an item of a slot you pick (#221) | free; a gamble `GAMBLE_MIN` (5 min) |
-| Salvage Forge | south, right of the avenue | **The smelter:** a breached breastplate leaning back, molten iron glowing in the breach, a chimney of bone, a crane made of a finger, a slag heap; the smith hammering, sparks | break into Souls (`SALVAGE_YIELD` 1/2/4/8/16 by rarity); **reroll** one stat of an item for gold (#221) | free; a reroll `REROLL_MIN` (5 min) |
+| Appraiser | top row, far left | **The Eye:** one of the angel's eyes, a great crimson lens on a timber scaffold, pulsing; an iron shack at its foot with the appraiser at the window | identify epics (`IDENTIFY_COST.epic`) and legendaries, one at a time; the reveal | gold, 10 min |
+| Auction House | top row, right of the cathedral | **The wing hall:** a riveted iron hall under a fallen wing (its feathers fanned over the roof, the joint with a crimson eye-light), lots on two pedestals, chain posts; the auctioneer on the steps, bidders raising paddles | list for dollars, paid next morning, price × the night's market factor (`MARKET_RANGE`) | 5 min each |
+| Merchant | top row, left of the cathedral | **The helm:** a shop in a fallen helm, its visor slit glowing crimson, a counter of wares in the opening | sell for gold (unidentified items at `UNIDENTIFIED_VENDOR_MULT`); **gamble** gold for an item of a slot you pick (#221) | free; a gamble `GAMBLE_MIN` (5 min) |
+| Salvage Forge | top row, far right | **The smelter:** a breached breastplate leaning back, molten iron glowing in the breach, a chimney of bone, a crane made of a finger, a slag heap; the smith hammering, sparks | break into Souls (`SALVAGE_YIELD` 1/2/4/8/16 by rarity); **reroll** one stat of an item for gold (#221) | free; a reroll `REROLL_MIN` (5 min) |
 | Defiled Cathedral | top centre | See above | goes in by its nave, down into its crypt: enter the dungeon at the checkpoint | 15 min |
 
 **A service is a page of the Town tab** (`servicePanelView` / `liveServicePanel`): a header with its name, mark and
@@ -108,17 +116,18 @@ that never run out, each a page of its building (two tabs under its name: **Sell
   reroll waiting keeps the old stat. Value and name don't change.
 `npx tsx --import ./test/seed.mjs test/sinks.ts` checks the rules; `python3 test/sinks.py` shoots both pages.
 
-**Build plots.** Four plots, each fixed to one building (`src/data/city.ts`): Library (left of the cathedral),
-Treasury (top right), Training Grounds (south, left of the avenue), Inn (bottom right). An unbuilt plot is cleared
-ground with stakes and string where the walls will go, its materials stacked, a work lamp, and a notice board with
-the building's mark. The materials are the clue:
+**Build plots.** Four plots in the bottom row, each fixed to one building (`src/data/city.ts`): the Library (far
+left), the Training Grounds (left of the avenue), the Inn (right of the avenue), the Treasury (far right). **An unbuilt
+plot shows its building as a plan** (#224): the Lv 1 building drawn on parchment, self-lit like a sheet laid on the
+ground, its tones turned to faded sepia and its edges inked, no light, smoke or people; it says what you will get, and
+that it is not there yet. Its sign hangs as a built one's does.
 
-| Plot | Level 0: what is stacked there | Lv 1 | Lv 2 | Lv 3 |
+| Plot | Level 0 | Lv 1 | Lv 2 | Lv 3 |
 |---|---|---|---|---|
-| Library | stone, planks, crates of books, scrolls, a lectern under a cloth; a scholar waiting | a hall vaulted by a section of the angel's spine, its round end wall holding a great window of shelves, book stacks, a lectern with a chained book | + a clock tower | + an observatory dome with a telescope and stars |
-| Treasury | a vault door leaning on a frame, strongboxes with gold bands, iron bars, stone; a guard already on watch | a squat riveted vault crowned with blades, its door a joint's round plate (bolts, a wheel), a crimson lens over it, barred slits with gold behind them, torches, a guard | gold trim and gold columns | + fire bowls, a gold dome, coins glinting |
-| Training Grounds | logs, fence posts, a straw dummy on its back, a crate of practice swords, a target leaning on the logs, sand | a sand yard fenced with iron feathers: dummies of armour pieces on posts, round plates for targets, a rack of blades, scrap heaps, a sparring ring with two fighting, a gate of two leaning ribs with the crossed-swords banner, fire baskets | + barracks, an archer, a drill | + a watchtower with a lookout, a torch and a banner, more sparring |
-| Inn | stacked kegs, planks, a table and benches, the tankard sign leaning, a hay cart; a traveller on a barrel with a mug | two storeys of patched timber under a fallen pauldron for a roof, a stovepipe through it, bottle-glass windows, the tankard sign, barrels, drinkers on a bench | + a stable with a horse looking out | taller: a second floor with a balcony and a bard |
+| Library | the Lv 1 building's plan | a hall vaulted by a section of the angel's spine, its round end wall holding a great window of shelves, book stacks, a lectern with a chained book | + a clock tower | + an observatory dome with a telescope and stars |
+| Treasury | the Lv 1 building's plan | a squat riveted vault crowned with blades, its door a joint's round plate (bolts, a wheel), a crimson lens over it, barred slits with gold behind them, torches, a guard | gold trim and gold columns | + fire bowls, a gold dome, coins glinting |
+| Training Grounds | the Lv 1 building's plan | a sand yard fenced with iron feathers: dummies of armour pieces on posts, round plates for targets, a rack of blades, scrap heaps, a sparring ring with two fighting, a gate of two leaning ribs with the Church's banner, fire baskets | + barracks, an archer, a drill | + a watchtower with a lookout, a torch and a banner, more sparring |
+| Inn | the Lv 1 building's plan | two storeys of patched timber under a fallen pauldron for a roof, a stovepipe through it, bottle-glass windows, the tankard sign, barrels, drinkers on a bench | + a stable with a horse looking out | taller: a second floor with a balcony and a bard |
 
 A click on a plot (built or not) lights its row in the Town tab's build list (and closes an open service): level
 pips, the next effect and the Build button with its cost (greyed when you cannot pay). Hovering the plot shows the
@@ -152,6 +161,20 @@ buildings a night and a 7-night campaign does not finish it (all three levels co
 results screen counts your bag too: "Sell and salvage your bag in the city: it pays for the Inn."
 
 ## Decisions
+
+- **The town laid out like the UI it is; unbuilt plots as plans** (0.148.0, #224; Paweł: the buildings were chaotic,
+  "it's basically a UI acting as a town map": the cathedral stays top middle and the plaza in the centre, the rest in a
+  logical, symmetric order, no building over another or another's name, the Merchant and the Auction House's names
+  touched; unbuilt plots "a bit more faded and brighter, ... parchment map color, to signal this is a PLAN"). Services
+  top, plots bottom, two each side, mirrored; the inner pairs flank the middle (the two that sell, the two that raise
+  attack and health), the outer pairs the rest (the two that work on items, cooldowns and the bag). The Training
+  Grounds and the Inn are drawn smaller to fit their slots (a yard 51 wide, the pauldron roof narrower); the Salvage
+  Forge lost its crane and slag heap (an anvil and a trough at its foot instead) and its bone chimney is shorter. The
+  plots' building sites (materials, stakes, a work lamp) are gone. The trade signs hang high in the gap beside each
+  building; the place's name moved to the bottom corner (it covered the Appraiser). Rejected: services round the plaza
+  (the plaza's sides are 52 tall, too short for the Eye and the smelter, and their names would sit on the plots'
+  rooftops); the mark beside each name plate (the long names of the two right-hand services leave no room). My calls,
+  for review: which pairs go where; the plan's look (self-lit sepia parchment).
 
 - **The homes are warrens, the services' breathing room is their streets** (0.147.1, #224; Paweł on 0.147.0's seven
   shacks in open grass: "the space around all buildings empty"; "the flavor buildings can, and need to be stacked, it's
