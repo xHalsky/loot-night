@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.155.0 (2026-12-01)
+
+- **The diorama is a solid block** (#232, Paweł: no catacombs on the edges, no cut-off look). Its two front faces are
+  plain stone (the left in the moon's light, the right in shade, darker toward a straight bottom edge, the top edge and
+  the near corner lit). The earth strata with their ragged bottom and the crypt's vaulted passage (dark bays, crimson
+  glows, candles, skulls) are gone. Static layer only: rules, bots, sims, the crowd and the clicks unchanged.
+
 ## 0.154.0 (2026-12-01)
 
 - **Ravenhold's crowd, direction B** (#231; Paweł's pick; the spec `docs/design/town-crowd.md`, the package in

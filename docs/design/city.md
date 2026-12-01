@@ -4,7 +4,7 @@
 
 **The city is the hub, on the monitor: Ravenhold as an isometric diorama** (0.153.0, #230; the spec is
 [town-iso.md](town-iso.md), Paweł's v4). A 108 x 108 block of the town in the angel's chest, filling the battle area
-(334 x 232 on the grid), seen from a 2:1 iso camera, its front cut showing the crypt as a vaulted passage. The
+(334 x 232 on the grid), seen from a 2:1 iso camera, standing as a solid block of stone in the night. The
 Defiled Cathedral stands at the head of a big square, its great door to you (rose window, archivolts, the leaves ajar
 on crimson, steps down into a forecourt), the angel's ribs arching over it to a crimson heart-light; the eight
 buildings stand in two rows of four along the back edges, facing the square: left (from the cathedral out) Merchant,
@@ -125,6 +125,12 @@ buildings a night and a 7-night campaign does not finish it (all three levels co
 results screen counts your bag too: "Sell and salvage your bag in the city: it pays for the Inn."
 
 ## Decisions
+
+- **The diorama is a solid block** (0.155.0, #232; Paweł: "get rid of the catacombs on the edges, just make it a solid
+  block, no cut off, no sewers"): its two front faces are plain stone, lit left and shaded right, with a straight
+  bottom edge. Replaces the mockup's cut (earth strata with a ragged bottom, the crypt's vaulted passage with crimson
+  glows, candles and skulls), approved with the iso town in v4 and found wrong in play. Rejected: keeping stone courses
+  or strata on the faces (they still read as a cut).
 
 - **Ravenhold's crowd, direction B** (0.154.0, #231; Paweł's pick in the redesign chat over A, outlined people at the
   old size, and C, big players over small townsfolk): 9 px townsfolk after the rain through the actor pass, 11 px

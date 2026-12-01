@@ -29,13 +29,14 @@ this file.)
   onto the pavement in front; the Appraiser without the cone). Rejected on the way: a lean-to over the forge's work
   floor (from the iso camera its roof hides the work).
 - **v4 (Paweł's notes on v3):** the Appraiser's eye is an iron sculpture on its roof facing the building's front, not
-  a window facing the camera; the crypt in the cut is a vaulted passage (four crimson arches read as doors); the
-  tooltip docks outside the diorama (Paweł: keep it that way, it never covers the view).
+  a window facing the camera; the crypt in the cut is a vaulted passage (four crimson arches read as doors; the cut
+  itself went in 0.155.0, #232); the tooltip docks outside the diorama (Paweł: keep it that way, it never covers the
+  view).
 
 ## 2. The diorama
 
 - **Projection:** 2:1 isometric, `x = 167 + (i − j) · 1.6`, `y = 40 + (i + j) · 0.8 − z · 1.6` (world units; `IS`).
-  The block is 108 × 108; its front cut is 12 px deep. Faces are lit from the moon (upper left); a building's front is
+  The block is 108 × 108; its front faces are 12 px deep. Faces are lit from the moon (upper left); a building's front is
   lifted a little on both rows so neither reads as a shadow.
 - **Zones** (`cZone`): the cathedral's ground (i < 28 and j < 36, or j < 28 and i < 36); the forecourt and the lane
   in front of each row (i or j 28 to 40); the square (40 to 98 on both); the lots; homes everywhere else.
@@ -47,8 +48,9 @@ this file.)
 - **Painter's order and depth:** everything that stands is drawn back to front by i + j; every face writes its depth
   into a depth map (`CDEP`), so a person or effect drawn later is hidden where a nearer building stands.
 - **The ground:** wet cobbled lanes, the square in warm flagstones with rings round the saint and puddles, the lots
-  paved. **The cut:** earth and stone strata, a vaulted passage along both cut faces (dark bays between piers, a
-  faint crimson glow low in some, a candle or a skull). **The homes:** stacked iso rooms of mixed stone, brick,
+  paved. **The block's faces:** solid stone, the left in the moon's light and the right in shade, darker toward a
+  straight bottom edge, the top edge and the near corner lit (0.155.0, #232, Paweł: a solid block, no cut-off look;
+  the mockup's earth strata and the crypt's vaulted passage along both faces were removed). **The homes:** stacked iso rooms of mixed stone, brick,
   plaster and planks behind the two rows (2 to 5 high, gable or flat roofs, chimneys, few lit windows) and one storey
   along the front rim. **The sky:** rain, the moon, the angel's ribs arching over the cathedral to a crimson
   heart-light. Four fire bowls at the square's corners.
@@ -92,7 +94,7 @@ this file.)
   tankard, coin), plots with three level pips under it; a plan's sign is faded sepia. Names show on hover only. The
   cathedral keeps its red name plaque at its door, always.
 - **The tooltip docks outside the diorama:** bottom-aligned in the bottom corner on the hovered building's side (left
-  row and the cathedral bottom-left, right row bottom-right), over the night, the cut and at most the front rim's
+  row and the cathedral bottom-left, right row bottom-right), over the night, the block's faces and at most the front rim's
   one-storey homes; never over a building, the square or the lanes, never by the building or the pointer. Content is
   the game's tooltip as today (plain words, #222).
 - "Ravenhold" in the top-left corner.
@@ -103,7 +105,7 @@ The crowd chat's direction B (`claude/loot-night-town-crowd.md`) was placed on t
 reference code (copied as `crowd_ref.js`) to check it fits: it does. It stays its own task, built after this one.
 What this town gives it, replacing that doc's section 3 assumptions:
 - **Walkable ground:** the square, the forecourt and the lane in front of each row (i or j 33 to 40, clear of the
-  props). Routes: up and down each row's lane, round and across the square; never on lots, props, homes or the cut.
+  props). Routes: up and down each row's lane, round and across the square; never on lots, props, homes or the block's faces.
 - **Spots:** `gate` = the cathedral's steps and forecourt (around (34, 34)); `square` = round the saint (69, 69);
   each building's front at (lot edge + 5) in front of its middle.
 - **Order:** people are sorted by i + j and hidden where the depth map says a building is nearer (the mockup's

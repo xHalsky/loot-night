@@ -1,8 +1,8 @@
 // Ravenhold as an isometric diorama (#230): the approved mockup's mockC.js (design/town-redesign/), its layout, kit,
 // ground, cathedral, homes, saint, plan sheet and the static layer's build. The eight buildings are isobuild.js.
 // ===========================================================================
-// C · THE RELIQUARY: isometric diorama (2:1). Ravenhold is a block of ground cut out of the night: the crypt shows in
-// the cut under it. The Defiled Cathedral at the back corner, caged by the angel's ribs, its great door facing you at
+// C · THE RELIQUARY: isometric diorama (2:1). Ravenhold is a solid block of stone set in the night (#232: no cut, no
+// crypt in its faces). The Defiled Cathedral at the back corner, caged by the angel's ribs, its great door facing you at
 // the head of the square. The eight buildings stand in two rows of four along the two back edges, shoulder to
 // shoulder on the same 20 x 20 lot, all facing the square (services nearest the cathedral, plots further out).
 // The square takes the whole front half for the people; the homes are stacked behind the rows and low along the rim.
@@ -97,28 +97,15 @@ function cSky() {
   ellipse(40, 26, 8, 8, (x, y) => (Math.hypot(x - 37, y - 23) < 6 ? 0.94 : 0.8), M_STONE, 1);
   for (let y = 0; y < 70; y++) for (let x = 0; x < 110; x++) { const d = Math.hypot(x - 40, y - 26); if (d < 44 && d > 9) { const i = y * W + x; B.V[i] += 0.05 * (1 - d / 44) ** 2; } }
 }
-// the cut under the block: earth and old stone, the crypt's vaults glowing crimson in it
+// the block's two front faces: solid stone, the left in the moon's light, the right in shade, darker toward a straight
+// bottom edge, the top edge and the near corner lit (#232: Paweł, a solid block, no cut and no crypt in it)
 function cCut() {
   const L0 = IS.ox - IS.N * IS.S, R0 = IS.ox + IS.N * IS.S, edge = (x) => (x < IS.ox ? IS.oy + IS.N * IS.S / 2 + (x - L0) / 2 : IS.oy + IS.N * IS.S - (x - IS.ox) / 2);
   for (let x = Math.ceil(L0); x <= Math.floor(R0); x++) {
     const ye = edge(x), left = x < IS.ox;
-    for (let k = 0; k < IS.D + 4 * hash(x >> 2, 1, 5); k++) {
-      const y = Math.round(ye + k), layer = Math.floor((k + 3 * Math.sin(x / 9)) / 6);
-      put(x, y, (left ? 0.3 : 0.18) - k * 0.006 + [0.02, -0.04, 0.03, -0.02, 0][layer % 5] + 0.04 * hash(x >> 1, y >> 1, 7), layer % 2 ? M_UMBER : M_STONE, 0);
-    }
+    for (let k = 0; k < IS.D; k++) put(x, Math.round(ye + k), (left ? 0.36 : 0.2) - k * 0.008 + 0.015 * hash(x >> 1, Math.round(ye + k) >> 1, 7) + (k === IS.D - 1 ? -0.08 : 0), M_STONE, 0);
   }
-  // the crypt below, seen in the cut as a vaulted passage running under the town: dark bays between stone piers,
-  // a faint crimson glow low in some, a candle or a skull (the town sits on its dungeon)
-  for (let x = Math.ceil(L0) + 3; x <= Math.floor(R0) - 3; x++) {
-    const ye = edge(x), b = ((Math.floor(x - L0) % 15) + 15) % 15, left = x < IS.ox, bay = Math.floor((x - L0) / 15);
-    if (Math.abs(x - IS.ox) < 4) continue;
-    const top = b < 2 ? 99 : 4 + 2.4 * (1 - Math.sin(Math.PI * (b - 2) / 12.5)), floor = 10;
-    for (let k = Math.ceil(top); k <= floor; k++) { const y = Math.round(ye + k), glow = hash(bay, 3, 7) < 0.45 ? clamp((k - 6) / 4) : 0; put(x, y, glow ? 0.3 + 0.35 * glow : 0.03, glow ? M_DANGER : M_DUSK, glow ? 1 : 0); }
-    if (b >= 2) put(x, Math.round(ye + top - 1), (left ? 0.5 : 0.36), M_STONE, 0);
-    if (b === 8 && hash(bay, 5, 7) < 0.5) { put(x, Math.round(ye + floor - 1), 1, M_LOOT, 1); put(x, Math.round(ye + floor - 2), 0.85, M_LOOT, 1); }
-    if (b === 5 && hash(bay, 6, 7) < 0.4) { put(x, Math.round(ye + floor), 0.8, M_UMBER, 0); put(x + 1, Math.round(ye + floor), 0.7, M_UMBER, 0); }
-    if (b === 7 && hash(bay, 3, 7) < 0.45) tl(x, ye + 9, 12, 0.3, LOREC.crimson);
-  }
+  for (let k = 0; k < IS.D; k++) put(Math.round(IS.ox), Math.round(edge(IS.ox) + k), 0.46 - k * 0.008, M_STONE, 0);   // the near corner
   for (let x = Math.ceil(L0); x <= Math.floor(R0); x++) put(x, Math.round(edge(x)), 0.7, M_STONE, 0);
 }
 function cGround() {
