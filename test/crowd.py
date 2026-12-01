@@ -19,26 +19,32 @@ async def main():
         await pg.evaluate(GO, ['voiceOk', None]); await pg.evaluate(GO, ['howtoClose', None]); await pg.wait_for_timeout(1500)
         await pg.evaluate(EV, "n.phoneScript=[]; n.friendsLeft=0; n.visit.nextAt=1e9; 0")
         info = await pg.evaluate("()=>window.__lnCrowd()")
-        print(f"walkable ground {info['area']} px, townsfolk {info['walkers']} walking + {info['idle']} standing, players {info['players']}")
-        print(f"streets {len(info['routes'])}: walks of {min(info['routes']):.0f} to {max(info['routes']):.0f} px, townsfolk on each {info['used']}")
-        if min(info['routes']) < 120: fails.append('a street walk under 120 px')
-        if 0 in info['used']: fails.append('a street nobody walks')
-        # positions over two minutes of the town's time (every 0.1 s)
-        bad, seen, hidden_feet = [], 0, 0
-        for k in range(0, 1200):
-            ppl = await pg.evaluate("t=>window.__lnCrowd(t).people", k / 10) if k % 1 == 0 else None
-            for q in ppl:
+        print(f"walkable ground {info['area']} px, {info['people']} people ({info['players']} players)")
+        # four minutes of a fresh crowd (seeded), every 0.1 s: where everyone is and what they're doing (#233)
+        import collections
+        bad, seen, acts, quad, doors = [], 0, collections.Counter(), collections.Counter(), set()
+        runs = await pg.evaluate("()=>window.__lnCrowdRun(231, 240, 0.1)")
+        for smp in runs:
+            for a in smp['acts']: acts[a] += 1
+            for q in smp['people']:
                 seen += 1
                 d = q['i'] + q['j']
-                gate = q['n'] in GATE or q['n'] == 'Sir Pwnsalot'   # the gate's players and the runner: the steps are theirs
-                if not (q['walk'] or gate and q['onSteps']): bad.append(('not walkable', k / 10, q)); continue
-                on_building = q['bt'] > 0 and q['bt2'] > 0 and q['dep'] <= d + 2   # the feet (and 2 px under them) drawn over a building's (or its props') pixels: standing on it
-                if on_building and not (gate and q['onSteps'] and q['bt'] == 9):
-                    bad.append(('on a building', k / 10, q))
-                if q['dep'] > d + 2: hidden_feet += 1
-        print(f"positions checked {seen}, feet behind something nearer {hidden_feet}, on roofs/walls/lots {len(bad)}")
+                if q['door']:   # going in or coming out of a door: within a step of its door spot
+                    doors.add((round(q['i']), round(q['j'])))
+                    continue
+                if not (q['walk'] or q['steps'] and (q['onSteps'] or d >= 71.5)): bad.append(('not walkable', smp['t'], q)); continue
+                on_building = q['bt'] > 0 and q['bt2'] > 0 and q['dep'] <= d + 2   # the feet (and 2 px under them) on a building's pixels
+                if on_building and not (q['steps'] and q['bt'] == 9): bad.append(('on a building', smp['t'], q))
+                if q['n'] == 'folk' and smp['t'] >= 30: quad[(q['i'] >= 60.5, q['j'] >= 60.5)] += 1
+        T = sum(acts.values()); share = {k: round(v / T, 2) for k, v in acts.items()}
+        Q = sum(quad.values()); qs = {k: round(v / Q, 2) for k, v in quad.items()}
+        print(f"positions checked {seen}; standing {share.get('stand', 0)}, walking {share.get('walk', 0)}, running {share.get('run', 0)}, inside {share.get('in', 0)}; quarters of the ground {sorted(qs.values())}")
+        print(f"off the walkable ground or on a building {len(bad)}")
         for x in bad[:8]: print('   ', x)
         if bad: fails.append('someone stands where nobody can')
+        if share.get('stand', 0) < 0.4 or share.get('walk', 0) > 0.45: fails.append(f'too busy: {share}')
+        if not share.get('in'): fails.append('nobody goes into a building')
+        if min(qs.values()) < 0.12: fails.append(f'bunched up: {qs}')
         # the chat on real time
         await pg.wait_for_timeout(int(SECS * 1000))
         info = await pg.evaluate("()=>window.__lnCrowd()")

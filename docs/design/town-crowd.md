@@ -113,26 +113,32 @@ The crowd is a layer on top of whatever town the redesign lands; it reads the to
 >   name tags; one MMO chat bubble at a time from a list of stereotypical lines; placed from the redesigned town's
 >   streets and spots. Spec: `claude/loot-night-town-crowd.md`."
 
-## 5. As built (0.154.0, #231)
+## 5. As built (0.154.0, #231; the crowd's life and the plaque reworked in 0.156.0, #233)
 
 - **Code:** `src/render/page/crowd.js` (the port: `npcB`, `playerFig`, `playerLight`, `nameTag`, `chatBubble` B,
-  `MMO_LINES`, `RAR`, `NPC`, the cast in `PLAYERS` and `PORTAL_RUNNER`); the frame in `isoframe.js` (`crowdCast`,
-  `crowdPeople`, `townCrowd`, `chatPick`, `crowdUI`). The town's own data in `isotown.js`: `isoWalkable(i, j)` (the
-  mask), `isoOnSteps`, `ISO_STREETS` (the street graph) and `ISO_PLACES` (door, gate, the runner's way, square, each
-  building's door). The crowd's code carries no positions.
+  `MMO_LINES`, `RAR`, `NPC`, the cast in `PLAYERS` and `PORTAL_RUNNER`); the crowd's life and frame in `isoframe.js`
+  (`crowdSim`, `crowdDecide`, `crowdTick`, `crowdPeople`, `townCrowd`, `chatPick`, `crowdUI`). The town's own data in
+  `isotown.js`: `isoWalkable(i, j)` (the mask), `isoOnSteps`, and `ISO_PLACES` (the gate, the guards' posts, the great
+  door's steps, the square, each building's door). The crowd's code carries no positions.
 - **Walkable ground** (town-iso §5): the square (not the saint's plinth or the four fire bowls), the forecourt below and
   beside the great door's steps, the lane in front of each row. The square stops at 88 and the lanes at 88: past
   that the front rim's roofs cut a figure off at the knees. 6,882 px; at the spec's one per 120 px² that is 57
-  townsfolk (47 walking, 10 standing at the doors and round the saint), plus 13 players.
-- **Streets** (14): the two lanes; out of the forecourt either side of its fire bowl and down the square; a ring round
-  the saint; the square's edge; three crossings each way; two walks in round the saint (in front, behind) and out.
-  Open ones are walked out and back, closed ones round; every walk is 150 to 279 px (the spec's 120 at least) and every
-  street has 3 or 4 townsfolk on it, side by side where the ground allows. Runners take the lanes, the edge, the ring
-  and three crossings. The two guards stand on the lanes either side of the forecourt's mouth.
-- **The gate:** the cathedral's red plaque sits over the forecourt and stays (signs win), so the gate's four wait where
-  they show: on the steps at the door's jambs and a step down outside them. The portal runner comes up from the square,
-  climbs the steps and dissolves into the door's dark (an ordered dither) every 7 s; most of his walk passes behind the
-  plaque.
+  townsfolk (two guards, the smith and the bard at their posts), plus 13 players.
+- **Their life (0.156.0, #233, replacing 0.154's routes along a street graph; Paweł: "not a bunch of bees"):** each
+  person runs a queue of things to do and picks the next at random by role and by what they just did. Townsfolk stand
+  12 to 40 s (facing whoever stands close by, so twos and threes read as talking), stroll 4 to 12 units to a spot
+  nearby (75%) or cross to anywhere on the walkable ground, and now and then walk to a door (the nearer likelier), fade
+  out into the building, stay 15 to 45 s and fade out of a door. Players stand 6 to 20 s, walk, run (hopping now and
+  then), go into a building or up the steps into the great door (25 to 50 s in the dungeon) and back out of it; the
+  gate's four stand in the forecourt either side of the steps, sometimes one goes in and comes back; Lulu dances and
+  rests. Unbuilt plots (plans) and the doors behind the front rim have no traffic. Measured over four minutes: about
+  60% standing, 30% walking, 10% inside; the four quarters of the ground hold 16 to 32% of the townsfolk (the back,
+  by the shops, busiest). A stroll is one try: off the ground means stay as long as any stand (retrying, or walking
+  from anywhere to anywhere, crowds the middle and thins the edges). Ways go straight, or round the saint's plinth and
+  the top fire bowl by waypoints.
+- **The gate:** the cathedral's red plaque shows only while it's hovered (0.156.0), so the gate's four stand in the
+  forecourt; going in, a player climbs the steps and dissolves into the door's dark (an ordered dither), and coming
+  out he appears there and walks down.
 - **Order:** sorted by i + j; each figure (and its shadow) is drawn through a depth gate on the town's depth map
   (`PUT_DEP` in `put`), so whatever stands nearer stays in front. The actor pass after them; then the signs, the names,
   the bubble, the tooltip.
@@ -140,12 +146,15 @@ The crowd is a layer on top of whatever town the redesign lands; it reads the to
   or the tooltip; none for a body hidden by the depth map or under a sign.
 - **The chat:** on the battle area's clock (it runs while the town is shown). The speaker must show (not hidden, not
   under a sign), not be on the steps, not have spoken last, and his bubble must fit clear of the signs, the plaque, the
-  hovered building and the tooltip; the portal runner only takes a line he can finish before the steps. The bubble then
+  hovered building and the tooltip; nobody takes a line he can't finish before a door, and the one speaking doesn't
+  walk off into one. The bubble then
   follows him, over a house he walks behind, and only hides while it would cover one of those. One line changed for the
   town's names: "free buffs at the saint".
 - **Scale** kept at the spec's 9 and 11 px.
 - **Cost:** the player lights made the compositor sum round lights a row at a time over their own spans; the town's
-  frame costs about 0.6 ms more than 0.153.0.
-- **Tests:** `test/crowd.py` (two minutes of positions: nobody off the walkable ground or standing on a building's
-  pixels; every street walked, none under 120 px; a chat log on real time: gaps, durations, never the same player twice
-  in a row, no line again before the list is used up). Hooks `__lnCrowd(t)`, `__lnTownMaps`, `__lnBenchTown(n)`.
+  frame costs about 0.6 ms more than 0.153.0 (0.156.0 no more than 0.155.0).
+- **Tests:** `test/crowd.py` (four minutes of a seeded crowd every 0.1 s: nobody off the walkable ground or standing on
+  a building's pixels but at a door or on the steps; at least 40% standing, at most 45% walking, someone inside; no
+  quarter of the ground under 12% of the townsfolk; a chat log on real time: gaps, durations, never the same player
+  twice in a row, no line again before the list is used up). Hooks `__lnCrowd()`, `__lnCrowdRun(seed, secs, every)`,
+  `__lnTownMaps`, `__lnBenchTown(n)`.

@@ -142,10 +142,17 @@ export const PK = {
   benchTown: (n) => { if (!BENCH_VM || !BENCH_VM.town) return null; const c = LIVE_CANVAS.getContext('2d'), t0 = performance.now(); for (let k = 0; k < n; k++) liveTown(c, BENCH_VM.town, 100 + k / 60); return (performance.now() - t0) / n; },
   /** The town's tag and depth maps over a rectangle (tests). */
   townMaps: (x0, y0, w, h) => { const L = ISO_LAYER, bt = [], dep = []; if (L) for (let y = y0; y < y0 + h; y++) { const a = [], b = []; for (let x = x0; x < x0 + w; x++) { a.push(L.BT[y * BA_W + x]); b.push(Math.round(L.DEP[y * BA_W + x])); } bt.push(a); dep.push(b); } return { bt, dep }; },
-  crowdInfo: (t) => {
-    const C = crowdCast(), L = ISO_LAYER, said = (c) => ({ p: c.p.name, line: c.line, s: c.s, e: c.e, cut: !!c.cut });
-    const people = t == null ? null : crowdPeople(t).map((pe) => { const [x, y] = isoP(pe.i, pe.j, pe.z || 0).map(Math.round), k = y * BA_W + x; return { n: pe.player ? pe.player.name : 'folk', i: pe.i, j: pe.j, x, y, walk: isoWalkable(pe.i, pe.j), onSteps: isoOnSteps(pe.i, pe.j), bt: L ? L.BT[k] : -1, bt2: L ? L.BT[k + 2 * BA_W] : -1, dep: L ? L.DEP[k] : -1, steps: !!pe.steps }; });
-    return { routes: ISO_STREETS.map(isoRoute).map((R) => R.L * 1.79 * (R.closed ? 1 : 2)), used: ISO_STREETS.map((_, k) => C.walkers.filter((w) => w.R.pts === ISO_STREETS[k]).length), area: C.area, walkers: C.walkers.length, idle: C.idle.length, players: PLAYERS.length + 1, chat: CHAT.cur ? said(CHAT.cur) : null, log: CHAT.log.map(said), lines: MMO_LINES.length, people };
+  crowdInfo: () => ({ area: crowdArea(), people: CROWD_LIVE ? CROWD_LIVE.agents.length : 0, players: PLAYERS.length + 1, chat: CHAT.cur ? { p: CHAT.cur.p.name, line: CHAT.cur.line, s: CHAT.cur.s, e: CHAT.cur.e, cut: !!CHAT.cur.cut } : null, log: CHAT.log.map((c) => ({ p: c.p.name, line: c.line, s: c.s, e: c.e, cut: !!c.cut })), lines: MMO_LINES.length }),
+  /** A fresh crowd run for secs (1/30 s steps), sampled every `every` s: where everyone is and what they're doing. */
+  crowdRun: (seed, secs, every, levels) => {
+    const S = crowdSim(seed, levels), L = ISO_LAYER, out = [], dt = 1 / 30; let next = 0;
+    for (let k = 0; k * dt <= secs; k++) {
+      if (k) crowdStep(S, dt);
+      if (S.now + 1e-9 < next) continue;
+      next += every;
+      out.push({ t: S.now, inside: S.agents.filter((a) => a.inside).length, acts: S.agents.map((a) => a.act), people: crowdPeople(S).map((pe) => { const [x, y] = isoP(pe.i, pe.j, pe.z).map(Math.round), k2 = y * BA_W + x; return { n: pe.player ? pe.player.name : 'folk', i: pe.i, j: pe.j, x, y, act: pe.act, walk: isoWalkable(pe.i, pe.j), onSteps: isoOnSteps(pe.i, pe.j), door: !!pe.door, steps: !!pe.steps, fade: pe.fade, bt: L ? L.BT[k2] : -1, bt2: L ? L.BT[k2 + 2 * BA_W] : -1, dep: L ? L.DEP[k2] : -1 }; }) });
+    }
+    return out;
   },
   coach: (id, o, t) => drawCoachLive(id, o, t),
   /** The tutorial's callout (#194), over the whole frame: { form, title, lines, rect, side, first, noClose, foot }. */

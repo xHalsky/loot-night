@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.156.0 (2026-12-01)
+
+- **The crowd lives in random states and wanders the whole town** (#233; Paweł: they bunched in the middle, always
+  moving, "like a bunch of bees"). Townsfolk and players stand about most of the time (by someone, they face each
+  other), stroll to a spot nearby or cross to anywhere on the walkable ground, and walk to a building's door, fade out
+  into it and later fade out of a door; players also run with a hop now and then, and go up the steps into the great
+  door and come back out of it. Measured over four minutes: about 60% standing, 30% walking, 10% inside, the four
+  quarters of the ground holding 16 to 32% of the townsfolk (was: everyone moving all the time along routes through the
+  middle). Replaces 0.154's street graph (`ISO_STREETS`, gone) and the portal runner every 7 s.
+- **The cathedral's name plaque shows only while it's hovered**, like the other buildings' names (Paweł: always on,
+  with the bubbles, too busy). The gate's four players now stand in the forecourt by the steps.
+- Tests: `test/crowd.py` checks a seeded four-minute crowd (where people stand, how much they stand and walk, how they
+  spread) and the chat as before; `test/towniso.py`, `test/town.py`, `test/entrance.py` pass. Rules, bots and sims
+  unchanged; the town's frame no slower than 0.155.0.
+
 ## 0.155.0 (2026-12-01)
 
 - **The diorama is a solid block** (#232, Paweł: no catacombs on the edges, no cut-off look). Its two front faces are

@@ -41,11 +41,8 @@ declare module 'virtual:pagekit' {
     townPoint(id: string): [number, number] | null;
     benchTown(n: number): number | null;
     townMaps(x0: number, y0: number, w: number, h: number): { bt: number[][]; dep: number[][] };
-    crowdInfo(t?: number): {
-      routes: number[]; used: number[]; area: number; walkers: number; idle: number; players: number; lines: number;
-      chat: { p: string; line: string; s: number; e: number } | null; log: { p: string; line: string; s: number; e: number; cut: boolean }[];
-      people: { n: string; i: number; j: number; x: number; y: number; walk: boolean; onSteps: boolean; bt: number; bt2: number; dep: number; steps: boolean }[] | null;
-    };
+    crowdInfo(): { area: number; people: number; players: number; lines: number; chat: { p: string; line: string; s: number; e: number; cut: boolean } | null; log: { p: string; line: string; s: number; e: number; cut: boolean }[] };
+    crowdRun(seed: number, secs: number, every: number, levels?: Record<string, number>): { t: number; inside: number; acts: string[]; people: { n: string; i: number; j: number; x: number; y: number; act: string; walk: boolean; onSteps: boolean; door: boolean; steps: boolean; fade: number; bt: number; bt2: number; dep: number }[] }[];
     herAsk(v: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     results(data: unknown, t: number, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; lands: boolean[] };
     morning(scene: string, data: unknown, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };

@@ -92,7 +92,7 @@ this file.)
   name plaque appears over its trade sign (plots with their level pips).
 - **Trade signs:** a small floating sign over every building (eye, scales, gavel, anvil, book, crossed swords,
   tankard, coin), plots with three level pips under it; a plan's sign is faded sepia. Names show on hover only. The
-  cathedral keeps its red name plaque at its door, always.
+  cathedral's name is its red plaque at its door, on hover like the others (0.156.0, #233; it was always on).
 - **The tooltip docks outside the diorama:** bottom-aligned in the bottom corner on the hovered building's side (left
   row and the cathedral bottom-left, right row bottom-right), over the night, the block's faces and at most the front rim's
   one-storey homes; never over a building, the square or the lanes, never by the building or the pointer. Content is

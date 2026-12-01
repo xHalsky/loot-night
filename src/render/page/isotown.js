@@ -236,26 +236,13 @@ function isoWalkable(i, j) {
 }
 /** The great door's three steps (the gate's players wait on them, the portal runner climbs them). */
 const isoOnSteps = (i, j) => i >= 28 && j >= 28 && i + j > 64 && i + j <= 71.5 && Math.abs(i - j) <= 10;
-/** The street graph: the lanes' centre lines, the forecourt into the square, a ring round the saint, the square's edge
- *  and its crossings ([i, j] polylines; a closed one ends where it starts; every walk out and back or round is at least
- *  120 px, town-crowd.md §3). */
-const ISO_STREETS = [
-  [[36.5, 36], [36.5, 86]], [[36, 36.5], [86, 36.5]],   // the lanes in front of the rows
-  [[39, 35], [48, 44], [48, 86]], [[35, 39], [44, 48], [86, 48]],   // out of the forecourt either side of its fire bowl and down the square
-  Array.from({ length: 17 }, (_, k) => (k === 16 ? [84, 69] : [69 + 15 * Math.cos(k / 16 * 6.2832), 69 + 15 * Math.sin(k / 16 * 6.2832)])),   // round the saint
-  [[46, 46], [85, 46], [85, 85], [46, 85], [46, 46]],   // the square's edge
-  ...[50, 57, 81].flatMap((v) => [[[44, v], [86, v]], [[v, 44], [v, 86]]]),   // across it, clear of the saint's plinth
-  [[44, 64], [55, 64], [57, 57], [64, 55], [74, 55], [81, 57], [83, 64], [86, 64]],   // in, behind the saint and out
-  [[44, 74], [55, 74], [57, 81], [64, 83], [74, 83], [81, 81], [83, 74], [86, 74]],   // in, in front of it and out
-];
-/** Named spots: the gate (the great door; the players wait at the foot of the facade either side of the steps, above
- *  the cathedral's plaque, which covers the rest of the forecourt), the portal runner's way (up the forecourt, up the
- *  steps, into the door), the square (round the saint) and each building's door (its lot's edge + 5, in front of its
- *  middle). */
+/** Named spots: the gate (the players waiting in the forecourt either side of the steps' foot), the guards' posts, the
+ *  great door's steps (their foot, the door on the top step and its height: the way into the cathedral), the square
+ *  (round the saint) and each building's door (its lot's edge + 5, in front of its middle). */
 const ISO_PLACES = {
-  guards: [[36, 57], [57, 36]],   // on the lanes, either side of the forecourt's mouth (clear of the plaque)
-  door: [34, 34], gate: [[34.7, 30.3], [30.3, 34.7], [36.25, 30], [30, 36.25]],   // at the door's jambs on the top step, one step down outside them (all above the plaque)
-  run: [[47, 43], [37, 33], [34, 34]], stepsZ: 2,   // the last leg climbs the three steps to the door's sill
+  guards: [[36, 57], [57, 36]],   // on the lanes by the first two buildings
+  gate: [[40, 35], [35, 40], [41.5, 37], [37, 41.5]],   // the forecourt, two each side of the way up the steps
+  steps: { foot: [36.5, 36.5], door: [34, 34], z: 2 },
   square: [[80, 82], [58, 81], [82, 58], [60, 56], [77, 53]],
   doors: Object.fromEntries(C_SPOTS.filter((s) => s.lot).map((s) => [s.id, s.lot[0] === 8 ? [s.lot[0] + 25, s.lot[1] + 9] : [s.lot[0] + 9, s.lot[1] + 25]])),
 };

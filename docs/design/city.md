@@ -19,22 +19,23 @@ its tag map); smoke, sparks, rain, the crowd and the UI go on top each frame.
 
 **The town is full of people** (0.154.0, #231; the spec is [town-crowd.md](town-crowd.md), direction B, placed by
 town-iso.md §5). About one townsperson per 120 px² of walkable ground (57 today: 9 px figures in hoods and cloaks,
-guards, the smith, the bard, a priest, kids, lanterns and crates) walking the lanes, round and across the square, and
-standing at the doors and round the saint; and 13 Age of Judgment players, 11 px in rarity-coloured gear with a pool
-of their rarity's light at their feet and their name over them: seven running the streets at three times the pace
-with a hop now and then, four waiting on the cathedral's steps, one dancing by the saint, and one walking up into the
-great door every 7 s. They are drawn after the rain with contact shadows, sorted by i + j and hidden by the depth map
+guards, the smith, the bard, a priest, kids, lanterns and crates) and 13 Age of Judgment players, 11 px in
+rarity-coloured gear with a pool of their rarity's light at their feet and their name over them. Each lives through
+random states (0.156.0, #233): standing about (about 60% of the time; by someone, they face each other), strolling to a
+spot nearby or anywhere on the walkable ground, going into a building's door (a fade) and coming out of one a while
+later. Players also run at three times the pace with a hop now and then, and go up the steps into the great door and
+come back out of it; four wait in the forecourt by the steps, one dances by the saint. They are drawn after the rain with contact shadows, sorted by i + j and hidden by the depth map
 where something nearer stands, through the actor pass. One MMO chat bubble at a time ("LF1M tank then go"), a random
 player (never the same twice in a row), a random line (none again until all 51 are said), 2.6 to 4.4 s, then a pause;
-on real time while the town is shown. Names and the bubble never cover a sign, the cathedral's plaque, the hovered
-building or the card. Where people may go is the town's own data (`isoWalkable`, `ISO_STREETS`, `ISO_PLACES` in
-`isotown.js`); the crowd is `crowd.js` and the end of `isoframe.js`.
+on real time while the town is shown. Names and the bubble never cover a sign, a name plaque, the hovered building or
+the card. Where people may go is the town's own data (`isoWalkable`, `isoOnSteps`, `ISO_PLACES` in `isotown.js`); the
+crowd is `crowd.js` and the end of `isoframe.js`.
 
 **Every building is the button, by its own pixels.** The layer tags each building with its props (the cathedral its
 whole mass), and the click and the hover test that tag, not a box (`mask` on the town's hit regions); its floating
 trade sign (eye, scales, gavel, anvil, book, crossed swords, tankard, coin; a plan's faded) is clickable too. Hovering
 gives the building a breathing gold halo round its own pixels (crimson for the cathedral) and its name plaque over its
-sign; the cathedral's red plaque at its door is always there. The card docks in the bottom corner on the building's
+sign; the cathedral's is a red plaque at its door (on hover too since 0.156.0). The card docks in the bottom corner on the building's
 side (the left row and the cathedral left, the right row right), never by the building or the pointer; its words are
 the game's (#222). A click on the cathedral opens its great door (the leaves swing in on crimson dark, with the
 creak), the town fades to black and the run starts (#210, timings `GATE_*`). A click on a building does what it says,
@@ -125,6 +126,15 @@ buildings a night and a 7-night campaign does not finish it (all three levels co
 results screen counts your bag too: "Sell and salvage your bag in the city: it pays for the Inn."
 
 ## Decisions
+
+- **The crowd wanders, in random states; the cathedral's name on hover only** (0.156.0, #233; Paweł on 0.155.0: they
+  bunched in the middle, always moving, "like a bunch of bees"; the plaque always on, with the bubbles, made the screen
+  too busy). Everyone stands about most of the time, strolls nearby or crosses the town, goes into a building and comes
+  out of one; players also run, and go into the cathedral and back out. Replaces the 0.154 routes along a street graph
+  and the portal runner every 7 s. My calls: about 60% standing, 30% walking, 10% inside; a stroll is a single try (off
+  the ground means stay: retrying, or walking anywhere to anywhere, crowds the middle and thins the edges); the nearer
+  doors likelier; unbuilt plots and the doors behind the front rim have no traffic; the gate's four now stand in the
+  forecourt, the plaque no longer over it.
 
 - **The diorama is a solid block** (0.155.0, #232; Paweł: "get rid of the catacombs on the edges, just make it a solid
   block, no cut off, no sewers"): its two front faces are plain stone, lit left and shaded right, with a straight
