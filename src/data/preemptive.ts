@@ -12,17 +12,17 @@ export interface PreDef { id: PreId; name: string; where: 'phone' | 'desk'; cost
 
 export const PRE_ACTIONS: PreDef[] = [
   { id: 'text', name: 'Text her', where: 'phone', cost: '{text} s on the phone',
-    tip: 'Her next visit waits {textCalm} s longer, and her reply tells you where she is.',
+    tip: 'Her next visit comes {textCalm} s later, and her reply tells you where she is. Works while she is busy with something; if she is on her way somewhere, she comes to chat instead.',
     works: 'she is busy with something (TV, kitchen, bedroom, bathroom)',
     effect: 'Her next visit waits {textCalm} s longer (unless you get loud), Mood {textMood}. Her reply tells you where she is.',
     backfire: 'On her way somewhere: she comes to chat right away. In the shower: she comes to chat after.' },
   { id: 'raid', name: 'Raid night?', where: 'phone', cost: '{raidCost} Goodwill · {text} s', goodwill: true,
-    tip: 'She agrees: no visits for {raidSec} s, however loud you get.',
+    tip: 'Ask her openly for a Raid night: no visits for {raidSec} s, however loud you get. Needs {raidCost} Goodwill, and she has to be awake.',
     works: 'she is awake (before midnight)',
     effect: 'No visits for {raidSec} s, even if you get loud: you asked her openly, so she does not get suspicious.',
     backfire: 'Without {raidCost} Goodwill she will not say yes.' },
   { id: 'charge', name: 'Charge', where: 'desk', cost: '{charge} s away from the PC', away: true, toggle: true,
-    tip: 'Plug the phone in: +{chargeAdd}%. You are away from the PC meanwhile.', works: 'always',
+    tip: 'Plug the phone in: battery +{chargeAdd}%. You are away from the PC while you do it: if she comes in, she sees whatever is on the monitor.', works: 'always',
     effect: 'Phone battery +{chargeAdd}%.', backfire: 'If she comes meanwhile, she sees whatever is on your monitor.' },
 ];
 export const PRE_BY_ID = Object.fromEntries(PRE_ACTIONS.map(a => [a.id, a])) as Record<PreId, PreDef>;

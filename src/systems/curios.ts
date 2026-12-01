@@ -217,7 +217,9 @@ export const curioDef = (c: CurioState | null): CurioDef | undefined => c ? CURI
 
 /** Button text with the numbers filled in. */
 export function curioText(s: string): string {
-  return s.replace('{pick}', String(T.CURIO_PICK_SEC)).replace('{smash}', String(T.CURIO_SMASH_NOISE)).replace('{groan}', String(T.CURIO_GROAN_NOISE))
-    .replace('{bell}', String(T.BLESS_SHRINE_NOISE)).replace('{sneak}', String(T.CURIO_SNEAK_SEC)).replace('{roar}', String(T.CURIO_ROAR_NOISE))
-    .replace('{kick}', String(T.CURIO_KICK_NOISE));
+  const pc = (v: number) => String(Math.round(v * 100));
+  const V: Record<string, string> = { pick: String(T.CURIO_PICK_SEC), smash: String(T.CURIO_SMASH_NOISE), groan: String(T.CURIO_GROAN_NOISE), bell: String(T.BLESS_SHRINE_NOISE),
+    sneak: String(T.CURIO_SNEAK_SEC), roar: String(T.CURIO_ROAR_NOISE), kick: String(T.CURIO_KICK_NOISE), fee: pc(T.CURIO_FEE_DMG), sulk: pc(T.CURIO_SULK_DMG),
+    sulkSec: String(T.CURIO_SULK_SEC), heal: pc(T.BLESS_POTION_HEAL), glass: pc(T.BLESS_POTION_GLASS) };
+  return s.replace(/\{(\w+)\}/g, (m, k: string) => V[k] ?? m);
 }

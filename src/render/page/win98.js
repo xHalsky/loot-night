@@ -130,7 +130,7 @@ function taskbar98(st, t, screen) {
   // Sleep: a button with the power glyph, greyed until 23:00
   const on = st.sleepOk ?? (st.clock < '20' && st.clock >= '00' ? true : st.clock >= '23');
   const sl = on ? 'Sleep' : 'Sleep (23:00+)', sw = measure(sl, 'tiny') + 17, sx = tx - sw - 3;
-  if (typeof dhit === 'function') { dhit(sx, y0 + 3, sw, 11, 'sleep', '', 'sleep'); dhit(tx, y0 + 3, tw, 11, '', '', st.witching ? 'witching' : 'clock'); }
+  if (typeof dhit === 'function') { dhit(sx, y0 + 3, sw, 11, 'sleep', '', 'sleep'); dhit(tx + 1 + sk, y0 + 3, zw, 11, '', '', 'wallet'); dhit(tx + 1 + sk + zw, y0 + 3, tw - sk - zw - 1, 11, '', '', st.witching ? 'witching' : 'clock'); }   // speaker, wallet, clock side by side (#222)
   w98Raised(sx, y0 + 3, sw, 11);
   glyph('power', sx + 4, y0 + 6, on ? P.u1 : P.u5);
   if (on) text(sl, sx + 12, y0 + 6, 'tiny', P.u1); else { text(sl, sx + 13, y0 + 7, 'tiny', P.moon); text(sl, sx + 12, y0 + 6, 'tiny', P.u5); }

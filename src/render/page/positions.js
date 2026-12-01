@@ -59,8 +59,8 @@ function wrapTiny_shadowed(str, maxW) { const out = []; let cur = ''; for (const
 const tipCol = (k, d) => { const c = k.indexOf(':') > 0 ? k.slice(k.indexOf(':') + 1) : ''; return c ? P[RARITY_TEXT[c] || c] ?? d : d; };
 const tipKind = (k) => (k.indexOf(':') > 0 ? k.slice(0, k.indexOf(':')) : k);
 function tipLineH(k, s, w) {
-  const b = tipKind(k);
-  return b === 'h' ? wrapTiny(s, w - 12).length * 7 + 3 : b === 'c' ? 9 : b === 'k' ? 9 : wrapTiny(s, w - (b === 'n' || b === 'b' ? 12 : 17)).length * 7 + 1;
+  const b = tipKind(k);   // 'p' (#222): a paragraph of a tooltip written in plain words, a 'b' with room after it
+  return b === 'h' ? wrapTiny(s, w - 12).length * 7 + 3 : b === 'c' ? 9 : b === 'k' ? 9 : wrapTiny(s, w - (b === 'n' || b === 'b' || b === 'p' ? 12 : 17)).length * 7 + (b === 'p' ? 3 : 1);
 }
 function tipCard(x, y, w, lines, o = {}) {
   let h = 8; for (const [k, s] of lines) h += tipLineH(k, s, w);
@@ -74,11 +74,11 @@ function tipCard(x, y, w, lines, o = {}) {
     // c: a hero's class under his name, in the class colour (knight steel, rogue ember, mage violet, priest gold)
     if (b === 'c') { text(s, x + 6, yy - 2, 'tiny', P[CLASS_COL[s.toLowerCase()] || 'u6'], { shadow: P.void }); yy += 9; continue; }
     if (b === 'k') { text(s.toUpperCase(), x + 6, yy, 'tiny', tipCol(k, P.u5), { shadow: P.void }); yy += 9; continue; }
-    const tx = b === 'n' || b === 'b' ? x + 6 : x + 11, col = b === '+' ? P.g5 : P.crimson;   // b: a plain line in bone (V11)
+    const tx = b === 'n' || b === 'b' || b === 'p' ? x + 6 : x + 11, col = b === '+' ? P.g5 : P.crimson;   // b: a plain line in bone (V11)
     if (b === '+') { putI(x + 7, yy + 1, col); putI(x + 6, yy + 2, col); putI(x + 7, yy + 2, col); putI(x + 8, yy + 2, col); putI(x + 7, yy + 3, col); }
     if (b === '-') { putI(x + 6, yy + 2, col); putI(x + 7, yy + 2, col); putI(x + 8, yy + 2, col); }
-    for (const ln of wrapTiny(s, w - (b === 'n' || b === 'b' ? 12 : 17))) { text(ln, tx, yy, 'tiny', tipCol(k, b === 'n' ? P.u4 : P.u6), { shadow: P.void }); yy += 7; }
-    yy += 1;
+    for (const ln of wrapTiny(s, w - (b === 'n' || b === 'b' || b === 'p' ? 12 : 17))) { text(ln, tx, yy, 'tiny', tipCol(k, b === 'n' ? P.u4 : P.u6), { shadow: P.void }); yy += 7; }
+    yy += b === 'p' ? 3 : 1;
   }
   return h;
 }

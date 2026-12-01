@@ -5,14 +5,14 @@
 // ===========================================================================
 const TW = { ew: [[69, 10], [131, 12], [191, 9]], ns: [[68, 10], [265, 10]], ave: [157, 20], plaza: [116, 79, 102, 52], fountain: [167, 104], court: [131, 52, 72, 17] };
 const SPOTS = [
-  { id: 'portal', name: 'Defiled Cathedral', kind: 'gate', box: [134, 0, 66, 63], line: 'Purge what woke below', sub: '15 min' },   // the way down (#210; was the Dungeon Portal)
-  { id: 'appraiser', name: 'Appraiser', kind: 'service', box: [2, 0, 65, 69], line: 'Identifies unknown items', sign: [34, 70], mark: 'eye' },
+  { id: 'portal', name: 'Defiled Cathedral', kind: 'gate', box: [134, 0, 66, 63], line: 'Purge what woke below', lines: ['Click: start a trip into the dungeon.', 'Getting there takes {travel} min of tonight.'] },   // the way down (#210; was the Dungeon Portal)
+  { id: 'appraiser', name: 'Appraiser', kind: 'service', box: [2, 0, 65, 69], line: 'Identifies unknown items', lines: ['Reveals what unknown items do.', 'Epic and legendary loot drops unknown.', 'Costs gold.'], sign: [34, 70], mark: 'eye' },
   { id: 'library', name: 'Library', kind: 'plot', lv: 1, box: [79, 5, 50, 64], sign: [104, 70], mark: 'book' },
-  { id: 'auction', name: 'Auction House', kind: 'service', box: [204, 0, 60, 69], line: 'Sells loot for real money', sign: [234, 70], mark: 'gavel' },
+  { id: 'auction', name: 'Auction House', kind: 'service', box: [204, 0, 60, 69], line: 'Sells loot for real money', lines: ['Sells loot for real-life dollars.', 'Paid tomorrow morning: spend it', 'in the Shop app on your phone.'], sign: [234, 70], mark: 'gavel' },
   { id: 'treasury', name: 'Treasury', kind: 'plot', lv: 0, box: [276, 15, 56, 54], sign: [304, 70], mark: 'coin' },
-  { id: 'merchant', name: 'Merchant', kind: 'service', box: [199, 81, 65, 49], line: 'Buys loot for gold', sign: [242, 132], mark: 'scales' },
+  { id: 'merchant', name: 'Merchant', kind: 'service', box: [199, 81, 65, 49], line: 'Buys loot for gold', lines: ['Buys your loot for gold, paid at once.', 'Gold buys buildings.'], sign: [242, 132], mark: 'scales' },
   { id: 'training', name: 'Training Grounds', kind: 'plot', lv: 1, box: [79, 143, 77, 47], sign: [117, 192], mark: 'swords' },
-  { id: 'forge', name: 'Salvage Forge', kind: 'service', box: [178, 132, 86, 58], line: 'Melts gear into Souls', sign: [221, 192], mark: 'anvil' },
+  { id: 'forge', name: 'Salvage Forge', kind: 'service', box: [178, 132, 86, 58], line: 'Melts gear into Souls', lines: ['Melts loot you do not need into Souls.', 'Souls buy skills and buildings.'], sign: [221, 192], mark: 'anvil' },
   { id: 'inn', name: 'Inn', kind: 'plot', lv: 1, box: [276, 134, 56, 56], sign: [304, 192], mark: 'tankard' },
 ];
 // the build's city (src/data/city.ts): gold and Souls (were scraps) per level
@@ -1003,14 +1003,15 @@ function hoverHalo(L, k, t, mat) {
 function tooltip(sp, st, t) {
   const lines = [];
   if (sp.kind === 'plot') {
-    const b = BUILD[sp.id], lv = st.levels[sp.id];
-    lines.push([lv ? `Level ${lv}: ${b.fx(lv)}` : 'Empty plot, materials ready.', P.u5]);
-    if (lv < 3) { const [g, sc] = b.cost[lv]; lines.push([`${lv ? 'Upgrade' : 'Build'}: ${b.fx(lv + 1)}`, P.u6]); lines.push([`${g} g · ${sc} Souls`, g <= st.gold && sc <= (st.souls ?? st.scraps) ? P.gold : P.u4]); }
-  } else { lines.push([sp.line, P.u6]); if (sp.sub) lines.push([sp.sub, P.d6]); }
+    const b = BUILD[sp.id], lv = st.levels[sp.id], says = st.build?.[sp.id]?.says, fx = (l) => (says ? says[l] : b.fx(l));   // the game's plain words (#222), the page's own short ones
+    lines.push([lv ? `Level ${lv}: ${fx(lv)}.` : 'Empty plot. Build here for good.', P.u5]);
+    if (lv < 3) { const [g, sc] = b.cost[lv]; lines.push([`${lv ? 'Upgrade' : 'Build'}: ${fx(lv + 1)}.`, P.u6]); lines.push([`${g} gold and ${sc} Souls, ${st.mins?.build ?? 15} min of tonight`, g <= st.gold && sc <= (st.souls ?? st.scraps) ? P.gold : P.u4]); }
+    lines.push(['Click: its row in the panel on the right.', P.u4]);
+  } else { for (const l of sp.lines || [sp.line]) lines.push([l.replace('{travel}', String(st.mins?.travel ?? 15)), P.u6]); if (sp.sub) lines.push([sp.sub, P.d6]); }
   const tw = Math.max(measure(sp.name.toUpperCase(), 'silkb', 1), ...lines.map(([l]) => measure(l, 'tiny'))) + 14, th = 16 + lines.length * 7;
   let [bx, by, bw, bh] = sp.box; let x = Math.round(bx + bw / 2 - tw / 2), y = by + bh + 12;
   if (y + th > H - 4) y = by - th - 4; if (y < 4) y = by + bh + 12; x = Math.max(4, Math.min(W - tw - 4, x));
-  if (sp.id === 'portal') { x = 204; y = 4; }
+  if (sp.id === 'portal') { x = Math.min(204, W - tw - 4); y = 4; }
   shadowU(x, y, tw, th, { k: 0.7, r: 5, dx: 3, dy: 4 });
   leatherU(x + 3, y + 3, tw - 6, th - 6, { v: 0.14, vig: 0.3 });
   mouldU(x, y, tw, th, { mat: sp.id === 'portal' ? M_DANGER : M_UMBER, bosses: false, k: sp.id === 'portal' ? 1.1 : 1 });

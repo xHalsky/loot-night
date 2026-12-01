@@ -432,12 +432,14 @@ Maps (dropped as loot, 8% per drop):
 | Goblin Den | A loot goblin after every battle; each catch gives `GOBLIN_DEN_DROPS` items and +`GOBLIN_DEN_NOISE` Noise |
 
 
-**Runs** (#52, 1.4; `src/systems/run.ts`). A run starts at the cathedral in the city (#210), at floor 1 or any
+**Runs** (#52, 1.4; `src/systems/run.ts`), called **trips** in everything the player reads (#222). A run starts at the cathedral in the city (#210), at floor 1 or any
 checkpoint you unlocked (the side panel's ◀ floor N ▶ by Enter the dungeon). Beating the boss of floor 5n unlocks
 starting at 5n+1, for good (`S.g.checkpoints`), and gives `SOULS_PER_BOSS` (20) Souls. The run goes floor after
 floor until the town portal (the run is banked) or a wipe (it is lost). Items and gold picked up in a run are
-**unbanked**: a dashed mark on their bag cell, and the town portal plate says what it banks ("bank 7 · 420 g"),
-in the battle corner and on the floor map; with nothing to bank it says "15 min". The plate is as wide as that
+**unbanked** ("carried" to the player): a dashed mark on their bag cell, a dashed underline under the gold counter,
+and the town portal plate says what it keeps ("keep 7 · 420 g"), in the battle corner and on the floor map; with
+nothing to keep it says "15 min". The portal's tooltip spells it out: back to town, 15 minutes of tonight, what
+becomes safe, where the next trip starts, the blessings ending, what stays on the floor; in a fight, why it's shut. The plate is as wide as that
 line and drawn in two flat bands (the name on arcane, the line on deep dusk), so neither sits on a dither.
 Floor bounty and the other RPG gold go to the run first. Each floor cleared gives `SOULS_PER_FLOOR_BASE` + floor
 Souls; Souls go straight to the pool and are never lost. **When the night ends mid-run,** your choice banks and a
@@ -445,8 +447,8 @@ forced end loses: Sleep (and "Coming, babe" when it lands, and Monday's 01:00 be
 the night like Sleep) banks the run, what lies on the floor included; dawn, unplugged and any other forced end lose it
 like a wipe, Souls kept, floor loot gone. The feed warns once of each while a run is going: `RUN_WARN_DAWN_MIN` (15) game
 minutes before dawn, and when her Mood reaches red. The results say what the run banked or lost. A run end card
-shows for `RUN_CARD_SEC` over the city (#206, the RPG's card in the middle of Ravenhold): "Run banked" in moss with a
-moss moulding or "Party wipe" in crimson with a crimson one, the deepest floor, what was banked or lost as a bullet,
+shows for `RUN_CARD_SEC` over the city (#206, the RPG's card in the middle of Ravenhold): "Home safe" in moss with a
+moss moulding or "Party wiped out" in crimson with a crimson one, the deepest floor, what was banked or lost as a bullet,
 the Souls (kept), the run's blessings.
 `npx tsx test/runend.ts` checks the three endings and the warnings.
 

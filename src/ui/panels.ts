@@ -1,4 +1,6 @@
 import { TRASH_TIP } from '../data/items';
+import { tipParts } from './tipText';
+import { autoSalvageTip } from '../render/tips';
 import { launchT } from '../systems/launch';
 // HTML renderers for the DOM parts of the screen. Every clickable element carries
 // data-act (+ data-arg); main.ts dispatches them on pointerdown.
@@ -13,7 +15,7 @@ import { LEGEND_BY_ID, SET_BY_ID } from '../data/legendaries';
 import { legendOn, setPieces, canWear } from '../systems/gear';
 import { pacingLine } from '../systems/pacing';
 import { liveMs } from '../render/liveRpg';
-import { markText } from '../data/marks';
+import { markText, marksIn, MARKS } from '../data/marks';
 import { specialText } from '../systems/affixes';
 import { tutLog, tutCur } from '../systems/tutorial';
 import { cityOutlook } from '../systems/town';
@@ -91,12 +93,11 @@ export function tooltipHtml(): string {
   if (!n || !hover.key) return '';
   const parts = hover.key.split(':');
   let body = '';
-  if (parts[0] === 'text') {   // a plain line from the live battle area (V2)
+  if (parts[0] === 'text' || parts[0] === 'autosalvage' || parts[0] === 'trash') {   // a tooltip string (ui/tipText.ts, #222): the title, then its lines
+    const p = tipParts(parts[0] === 'text' ? hover.key.slice(5) : parts[0] === 'trash' ? TRASH_TIP : autoSalvageTip());
     const left = Math.min(hover.x + 16, 1280 - 270), top = Math.max(8, Math.min(hover.y - 40, 720 - 60));
-    return `<div class="tooltip" style="left:${left}px;top:${top}px"><div>${esc(hover.key.slice(5))}</div></div>`;
+    return `<div class="tooltip" style="left:${left}px;top:${top}px">${p.title ? `<div class="tt-name">${esc(p.title)}</div>` : ''}${p.lines.map(l => `<div>${esc(l)}</div>`).join('')}</div>`;
   }
-  if (parts[0] === 'autosalvage') return `<div class="tooltip" style="left:${Math.min(hover.x - 120, 1280 - 250)}px;top:${hover.y + 14}px"><div class="tt-name">Auto-salvage</div><div>Common and uncommon drops turn straight into Souls.</div></div>`;
-  if (parts[0] === 'trash') return `<div class="tooltip" style="left:${Math.min(hover.x - 120, 1280 - 250)}px;top:${hover.y - 60}px"><div class="tt-name">Trash</div><div>${TRASH_TIP}</div></div>`;   // the bag's trash can (#148)
   if (parts[0] === 'pre') return `<div class="tooltip" style="left:${Math.min(hover.x + 16, 1280 - 270)}px;bottom:${Math.max(8, 720 - hover.y + 14)}px">${preTip(parts[1] as PreId)}</div>`;   // low on screen: open upwards
   else if (parts[0] === 'skill' || parts[0] === 'hero') {
     const h = S.g.heroes[Number(parts[1])];
@@ -104,10 +105,10 @@ export function tooltipHtml(): string {
     const st = heroStats(h);
     if (parts[0] === 'hero') {
       const r = heroRole(h.id, S.g.heroes.some(x => x.id === 'rogue')), [a0, b0] = HOME_POSITIONS[h.id], out = outOfPosition(h);
-      const gives = aurasOn(h).map(g => `${AURAS[g].name} from ${heroLabel(g)}: ${AURAS[g].gives}.`).join(' ');
+      const gives = aurasOn(h).map(g => `Next to ${heroLabel(g)}, he ${AURAS[g].gives} (${AURAS[g].name}).`).join(' ');
       // name on line 1, the class on line 2 in the class colour (cast of 2026-11-27); the position moved to the note
       body = `<div class="tt-name" style="color:${HERO_COLORS[h.id]}">${h.name}</div><div class="tt-class" style="color:${clsHex(h.id)}">${HERO_CLASS[h.id]}</div><div>${r.role}</div>
-        <div class="tt-sub" ${out ? 'style="color:#ff8a80"' : ''}>${out ? `Position ${positionOf(h)}, out of position: ${h.id === 'healer' ? 'heals' : 'hits'} at ${Math.round(T.OUT_OF_POSITION_MULT * 100)}%. ` : `Position ${positionOf(h)}. `}Home positions ${a0} to ${b0}. Drag to swap.</div>${gives ? `<div class="tt-sub" style="color:#9fe08a">${gives}</div>` : ''}`;
+        <div class="tt-sub" ${out ? 'style="color:#ff8a80"' : ''}>${out ? `Spot ${positionOf(h)} in the marching order: the wrong place for him, so he ${h.id === 'healer' ? 'heals' : 'hits'} at ${Math.round(T.OUT_OF_POSITION_MULT * 100)}%. ` : `Spot ${positionOf(h)} in the marching order. `}He works best in spots ${a0} to ${b0} (1 is the front). Drag a hero onto another to swap them.</div>${gives ? `<div class="tt-sub" style="color:#9fe08a">${gives}</div>` : ''}`;
     } else {
       const si = Number(parts[2]); const a = ABILITIES[h.id][si];
       const unlocked = abilityUnlocked(h, si);
@@ -116,7 +117,9 @@ export function tooltipHtml(): string {
         .replace('{stagger}', String(T.MARK_STAGGER_FIRE)).replace('{backstab}', String(T.MARK_STAGGER_BACKSTAB)).replace('{shatter}', String(T.MARK_CHILL_BASH)).replace('{reflect}', String(Math.round(T.MARK_TAUNT_REFLECT * 100))));
       body = `<div class="tt-name" style="color:${HERO_COLORS[h.id]}">${a.name} <span class="dim">· ${HOTKEYS[h.id][si].toUpperCase()}</span></div>
         <div>${desc}</div>
-        ${!unlocked ? `<div class="tt-hint" style="color:#f2c46b">${si === ULT_SLOT ? `Buy it in town, in the skill tree of ${heroLabel(h.id)}. Needs ${T.TREE_ULT_NEEDS} nodes.` : `Unlock it in town, in the skill tree of ${heroLabel(h.id)}.`}</div>` : autocastBought(h.id, si) ? `<div class="tt-hint" style="color:#9fe08a">Autocast ${autocastOn(h.id, si) ? 'on' : 'off'}: right-click to switch.</div>` : a.ult ? `<div class="tt-hint" style="color:#f2c46b">Charge ${Math.floor(h.ult * 100)}%: fills during fights in ${T.ULT_CHARGE_SEC} s.</div>` : ''}`;
+        ${marksIn(a.tip ?? a.desc).map(m => `<div class="tt-sub">${MARKS[m].says}</div>`).join('')}
+        ${a.ult ? `<div class="tt-sub">Ultimate: his strongest skill. It charges up while the party fights (${Math.floor(h.ult * 100)}% now, full after ${T.ULT_CHARGE_SEC} s of fighting).</div>` : a.cd ? `<div class="tt-sub">Cooldown ${a.cd} s: after you use it, it needs ${a.cd} s before it's ready again.</div>` : ''}
+        ${!unlocked ? `<div class="tt-hint" style="color:#f2c46b">${si === ULT_SLOT ? `Locked. Buy it in town, in the skill tree of ${heroLabel(h.id)}, once ${T.TREE_ULT_NEEDS} of his other skills there are bought.` : `Locked. Buy it in town, in the skill tree of ${heroLabel(h.id)}.`}</div>` : autocastBought(h.id, si) ? `<div class="tt-hint" style="color:#9fe08a">Autocast ${autocastOn(h.id, si) ? 'on: he uses it by himself when it is ready' : 'off: only when you press it'}. Right-click to switch.</div>` : ''}`;
     }
     const left = Math.min(hover.x + 16, 1280 - 270), top = Math.max(8, Math.min(hover.y - 150, 720 - 200));
     return `<div class="tooltip" style="left:${left}px;top:${top}px">${body}</div>`;

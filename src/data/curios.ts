@@ -27,10 +27,10 @@ const vending: Px[] = [[3,0,4,2,'#efe6cf'],[4,2,1,2,'#8a5a1c'],[1,5,2,3,'#c0392b
 
 export const CURIOS: CurioDef[] = [
   { id: 'strongbox', name: 'Locked chest', line: 'Iron bands, a heavy lock. Something rattles inside.', sprite: strongbox, w: 14,
-    choices: [{ id: 'pick', label: 'Pick the lock', cost: '{pick} s. Alt-tab: jams', tip: '{pick} s with the game in front. Alt-tab and the lock jams: no loot, and its alarm brings a pack.' }, { id: 'smash', label: 'Smash it', cost: 'Instant. Noise +{smash}' }],
+    choices: [{ id: 'pick', label: 'Pick the lock', cost: '{pick} s. Alt-tab: jams', tip: 'Pick the lock\nTakes {pick} s and makes no Noise. Keep the game on screen until it is done: switch to Excel and the lock jams, you get nothing, and its alarm brings a pack of enemies.' }, { id: 'smash', label: 'Smash it', cost: 'Instant. Noise +{smash}', tip: 'Smash it\nOpens at once, with rare loot inside. Loud: Noise +{smash}, and she might hear it.' }],
     reckless: 'smash', awayLine: `${PR}: "Box. Hammer. Done."` },
   { id: 'mailbox', name: 'Sealed coffin', line: 'Runes on the lid. Something inside is warm.', sprite: mailbox, w: 12,
-    choices: [{ id: 'open', label: 'Open it', cost: 'Gold, a rare or a curse. Noise +{groan} (the lid grinds)' }, { id: 'leave', label: 'Leave it', cost: 'Nothing happens.' }],
+    choices: [{ id: 'open', label: 'Open it', cost: 'Gold, a rare or a curse. Noise +{groan} (the lid grinds)', tip: 'Open it\nInside: gold, a rare item, or a curse (the party deals {fee}% less damage until the next floor).\nThe lid grinds: Noise +{groan}.' }, { id: 'leave', label: 'Leave it', cost: 'Nothing happens.' }],
     reckless: 'open', awayLine: `${M}: "Ooh, a coffin. Mine."` },
   // Run blessings (#52, 1.5b; data/blessings.ts): a bargain and "Leave it". Ids are the blessing ids.
   { id: 'shrine', name: 'Wayside Shrine', line: 'A green flame on a stone altar. A bell hangs over it.', sprite: shrine, w: 14,
@@ -52,13 +52,13 @@ export const CURIOS: CurioDef[] = [
     choices: [{ id: 'ritual', label: 'Join the chant', cost: 'Enemies +20% HP' }, { id: 'leave', label: 'Leave it', cost: 'Nothing happens.' }],
     reckless: 'ritual', awayLine: `${K} starts chanting. Loudly.` },
   { id: 'troll', name: 'The Abbot, asleep on the tithe', line: 'Every snore rattles the coins.', sprite: troll, w: 18,
-    choices: [{ id: 'sneak', label: 'Sneak and grab', cost: '{sneak} s. Alt-tab: wakes', tip: '{sneak} s with the game in front. Alt-tab and he wakes up roaring: a fight, and his tithe is lost.' }, { id: 'fight', label: 'Fight him', cost: 'A mini-boss. Noise +{roar} (he wakes with a roar)' }],
+    choices: [{ id: 'sneak', label: 'Sneak and grab', cost: '{sneak} s. Alt-tab: wakes', tip: 'Sneak and grab\nTakes {sneak} s: rare loot, no fight. Keep the game on screen until it is done: switch to Excel and he wakes up roaring. Then you fight him, and his coins are lost.' }, { id: 'fight', label: 'Fight him', cost: 'A mini-boss. Noise +{roar} (he wakes with a roar)', tip: 'Fight him\nA mini-boss fight for his loot. He wakes with a roar: Noise +{roar}.' }],
     reckless: 'fight', awayLine: `${K}: "LEEROY..."` },
   { id: 'bank', name: 'Guild bank vault', line: 'Left open. The log says "officers only".', sprite: bank, w: 16,
-    choices: [{ id: 'withdraw', label: 'Take one item', cost: `A free rare. ${M} checks the bank log later` }, { id: 'leave', label: 'Close it', cost: 'No loot.' }],
+    choices: [{ id: 'withdraw', label: 'Take one item', cost: `A free rare. ${M} checks the bank log later`, tip: `Take one item\nA free rare item. Later ${M} reads the bank log and sulks: his damage is {sulk}% lower for {sulkSec} s.` }, { id: 'leave', label: 'Close it', cost: 'No loot.' }],
     reckless: 'withdraw', awayLine: `${PR}: "Nobody reads the bank log."` },
   { id: 'vending', name: 'Potion cart', line: 'Nobody minds it. A sign says "PAY HERE".', sprite: vending, w: 10,
-    choices: [{ id: 'potion', label: 'Shake it', cost: 'Noise +{kick} · 50/50' }, { id: 'leave', label: 'Leave it', cost: 'Nothing happens.' }],
+    choices: [{ id: 'potion', label: 'Shake it', cost: 'Noise +{kick} · 50/50', tip: 'Shake it\nA coin flip: a potion falls out (heals are {heal}% stronger for this trip), or the glass breaks (every hero loses {glass}% of their health).\nNoise +{kick} either way.' }, { id: 'leave', label: 'Leave it', cost: 'Nothing happens.' }],
     reckless: 'potion', awayLine: `${K} shakes the cart. Hard.` },
 ];
 export const CURIO_BY_ID: Record<string, CurioDef> = Object.fromEntries(CURIOS.map(c => [c.id, c]));

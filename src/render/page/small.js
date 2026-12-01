@@ -662,23 +662,28 @@ function drawTipLive(tip, px, py) {
   TIP_KEY = key;
   const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 640, 360);
   const lines = tip.lines || [], st = tip.style;
-  if (st === 'pc') {   // Windows' own: pale yellow, a black line, black Tiny5
-    const ws = lines.flatMap(([, s2]) => wrapTiny(s2, 170)), w = Math.max(...ws.map((l) => measure(l, 'tiny'))) + 8, h = ws.length * 8 + 5;
+  if (st === 'pc') {   // Windows' own: pale yellow, a black line, black Tiny5; a title (#222) underlined, a gap after it
+    const paras = lines.map(([, s2]) => wrapTiny(s2, 170)), ws = paras.flat(), tw = tip.title ? measure(tip.title, 'tiny') : 0, th = tip.title ? 10 : 0;
+    const w = Math.max(tw, ...ws.map((l) => measure(l, 'tiny'))) + 8, h = th + ws.length * 8 + (paras.length - 1) * 2 + 5;   // 2 px between paragraphs
     const x = Math.max(2, Math.min(638 - w, px + 2)), y = py + 16 + h > 358 ? py - h - 4 : py + 16;
-    const L = smLayer(640, 360, () => { rectI(x, y, w, h, P.pale); frameI(x, y, w, h, P.void); ws.forEach((l, k) => text(l, x + 4, y + 3 + k * 8, 'tiny', P.void)); });
+    const L = smLayer(640, 360, () => {
+      rectI(x, y, w, h, P.pale); frameI(x, y, w, h, P.void);
+      if (tip.title) { text(tip.title, x + 4, y + 3, 'tiny', P.void); text(tip.title, x + 5, y + 3, 'tiny', P.void); rectI(x + 4, y + 10, tw + 1, 1, P.u4); }   // bold: drawn twice, a px apart
+      let yy = y + 3 + th; for (const para of paras) { for (const l of para) { text(l, x + 4, yy, 'tiny', P.void); yy += 8; } yy += 2; }
+    });
     ctx.drawImage(L, 0, 0);
   } else if (st === 'her') {   // her paper: the name in plum, the line in brown
-    const w = 132, body = lines.flatMap(([, s2]) => wrapTiny(s2, w - 12)), h = (tip.title ? 9 : 0) + body.length * 8 + 12;
+    const w = 132, paras = lines.map(([, s2]) => wrapTiny(s2, w - 12)), body = paras.flat(), h = (tip.title ? 9 : 0) + body.length * 8 + (paras.length - 1) * 2 + 12;
     const x = Math.max(2, Math.min(638 - w, px + 10)), y = Math.max(2, Math.min(356 - h, py + 10));
     const L = smLayer(640, 360, () => {
       win9(x, y, w, h); let yy = y + 5;
       if (tip.title) { text(tip.title, x + 6, yy, 'tiny', C9.plum); yy += 9; }
-      for (const l of body) { text(l, x + 6, yy, 'tiny', C9.brown); yy += 8; }
+      for (const para of paras) { for (const l of para) { text(l, x + 6, yy, 'tiny', C9.brown); yy += 8; } yy += 2; }
     }, PC98_RGB);
     ctx.drawImage(L, 0, 0);
   } else {   // the desk's glass
     const w = 156, mid = [], titleH = tip.title ? 11 : 0;
-    let h = 8 + titleH; for (const [sign, s2] of lines) h += wrapTiny(s2, w - (sign ? 18 : 12)).length * 8 + (sign ? 2 : 0);
+    let h = 8 + titleH; for (const [sign, s2] of lines) h += wrapTiny(s2, w - (sign ? 18 : 12)).length * 8 + 2;   // 2 px after each paragraph (#222)
     if (tip.note) h += 9;
     const x = Math.max(2, Math.min(638 - w, px + 10)), y = py + 14 + h > 358 ? Math.max(2, py - h - 6) : py + 14;
     const L = smLayer(640, 360, () => {
@@ -687,7 +692,7 @@ function drawTipLive(tip, px, py) {
       if (tip.title) { text(tip.title, x + 6, yy, 'tiny', P.moon); if (tip.key) text(tip.key, x + w - 6, yy, 'tiny', P.s5, { align: 'r' }); yy += 11; }
       for (const [sign, s2] of lines) {
         if (sign) yy = smBullets(x + 6, yy, w - 10, [[sign, s2]]);
-        else { for (const l of wrapTiny(s2, w - 12)) { text(l, x + 6, yy, 'tiny', P.u6); yy += 8; } }
+        else { for (const l of wrapTiny(s2, w - 12)) { text(l, x + 6, yy, 'tiny', P.u6); yy += 8; } yy += 2; }
       }
       if (tip.note) text(tip.note, x + 6, yy + 1, 'tiny', P.s5);
     });

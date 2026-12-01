@@ -6,6 +6,7 @@ import { isWitching } from '../systems/affixes';
 // (desk.js drawDeskLive): the taskbar, the Tonight note, the keyboard's lights, the phone lying on the desk, the YOU
 // card and the feed. Rules stay in systems/; this only reads them.
 import { T } from '../config/tuning';
+import { tip } from '../ui/tipText';
 import { S, N } from '../core/state';
 import { fmtClock } from '../core/fx';
 import { maxHp } from '../systems/stats';
@@ -81,19 +82,34 @@ export function deskView(phoneHover = false) {
 
 /** Hover text for what the desk shows (main.ts sets it as the tooltip's key, 'text:...'). */
 export function deskTip(key: string): string {
-  const n = N();
+  const n = N(), pc = (v: number) => `${Math.round(Math.abs(v) * 100)}%`, bed = fmtClock(T.BEDTIME);
   switch (key) {
-    case 'tired': return `Tired ${Math.round(n.tired)}: from ${T.TIRED_YAWN} you yawn and nod off. Goblin Fuel or Sleep bring it down.`;
-    case 'zone': return n.headset ? 'Zone fills while the headset is on: Flow and loot luck up, but you hear nothing.' : 'Zone: put the headset on (H). It empties the moment you take it off.';
-    case 'drink': return S.g.monsters ? 'Goblin Fuel: drink one (G). While she is coming: hide the cans.' : 'No cans left. The Shop has more.';
-    case 'decline': return 'Decline. Mom calls back once, the others give up.';
-    case 'phone': return `Your phone: click to pick it up. Swipe it over: face down, Do Not Disturb.${battOn() ? ` Battery ${battery()}%: calls and gadgets drain it; Charge is on its home screen.` : ''}`;   // the battery's tooltip (#196)
-    case 'tab:rpg': return 'Age of Judgment (Tab)';
-    case 'tab:excel': return 'Excel (Tab): it looks like work.';
-    case 'sleep': return n.clock >= T.EARLIEST_SLEEP ? 'Log off and sleep: banks the run.' : 'Sleep opens at 23:00.';
-    case 'witching': return 'Witching Hour: better drops, more sleep debt.';
-    case 'clock': return on('witching') ? `The Witching Hour starts at ${fmtClock(T.WITCHING_FROM)}: better drops, more sleep debt.` : '';   // the word before its Pointer (#196: the boys say it at 20:00)
-    case 'music': return musicOn() ? 'Music on. Click: off (the game keeps its sounds).' : 'Music off: the game plays its sounds only. Click: on.';
+    case 'tired': return tip(`Tiredness ${Math.round(n.tired)}`, 'It rises as the night goes on.',
+      `From ${T.TIRED_MICROSLEEP} your eyes start to close: click or press any key to snap awake. From ${T.TIRED_SLUGGISH} the party misses more and you react slower.`,
+      `Goblin Fuel brings it down. Sleep before ${bed} and you start tomorrow fresher.`);
+    case 'zone': return n.headset
+      ? tip('Zone', `Fills while you wear the headset. When it's full, Flow builds ${pc(T.ZONE_FLOW_MULT - 1)} faster and your drops get better.`, 'The catch: with the headset on, you can barely hear her coming.')
+      : tip('Zone', `Put the headset on (H) and it fills in ${T.ZONE_FILL_SEC} s: Flow builds faster and your drops get better.`, 'With the headset on you can barely hear her. Taking it off empties the Zone.');
+    case 'drink': return S.g.monsters ? tip('Goblin Fuel', 'Drink one (G).') : tip('Goblin Fuel', 'No cans left. Buy more in the Shop app on your phone.');
+    case 'decline': return tip('Decline the call', 'Mom calls back once. Everyone else gives up.');
+    case 'phone': return tip('Your phone', 'Click to pick it up: messages, the Shop and more.', 'Grab it and swipe left or right to flip it face down: Do Not Disturb, calls stop getting through.',
+      battOn() && `Battery ${battery()}%: calls and apps drain it. Charge it from its home screen.`);   // the battery's tooltip (#196)
+    case 'tab:rpg': return tip('Age of Judgment', 'The game. Tab switches between it and Excel.');
+    case 'tab:excel': return tip('Excel', 'Looks like work. Switch here (Tab) before anyone sees the game.', 'Your party keeps fighting without you, but Flow drains while you look away.');
+    case 'sleep': {
+      if (n.clock < T.EARLIEST_SLEEP) return tip('Sleep', `Opens at ${fmtClock(T.EARLIEST_SLEEP)}. Until then, the night is yours.`);
+      const trip = n.location === 'dungeon' && n.run;
+      return tip('Sleep', 'Ends tonight and goes to the morning, with its rewards.',
+        trip && 'Your party comes home: what this trip picked up is kept, just like with the town portal.',
+        trip && n.phase === 'battle' && 'Not during a fight: win it first.',
+        n.clock < T.BEDTIME ? `Before ${bed}: you start tomorrow less tired.` : `After ${bed}: you start tomorrow more tired. The later, the worse.`);
+    }
+    case 'witching': return tip('Witching Hour', `From ${fmtClock(T.WITCHING_FROM)} until dawn, ${pc(T.WITCHING_UPGRADE)} of drops come one rarity better.`, 'The price: you are up late, so you start tomorrow more tired.');
+    case 'clock': return tip(`The night's clock: ${fmtClock(n.clock)}`, 'It only runs while your party is in the dungeon. Town errands cost a few minutes each.',
+      `At ${fmtClock(T.DAWN)} it's dawn and the night ends: a trip still going is lost.`,
+      on('witching') && `From ${fmtClock(T.WITCHING_FROM)}, the Witching Hour: better drops, but a worse morning.`);   // the word before its Pointer (#196: the boys say it at 20:00)
+    case 'wallet': return tip(`Your money: $${Math.floor(S.g.zl)}`, 'Real-life money, earned in Excel and at the Auction House.', 'Spend it in the Shop app on your phone.');
+    case 'music': return musicOn() ? tip('Music: on', 'Click to turn the music off. Sound effects stay on.') : tip('Music: off', 'Click to turn the music back on.');
     default: return '';
   }
 }

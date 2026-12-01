@@ -3,6 +3,31 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.144.0 (2026-12-01)
+
+- **Tooltips in plain words** (#222, Paweł: "banked" and "run gold" aren't intuitive even for a long-time player; the
+  town portal's and Sleep's tooltips don't say what they cost or mean). Every tooltip now has a title and says what
+  clicking does, what it costs (time on the night's clock, gold, Souls, Noise) and what that means, in 2 to 5 short
+  lines, for a player who has never played an RPG. The gold counter: "Safe: 180. Carried: 45, picked up on this
+  trip", when carried gold becomes yours and when it's lost. The town portal: 15 minutes of tonight, what becomes
+  safe, where the next trip starts, the blessings ending, what stays on the floor; in a fight, why it's shut. Sleep:
+  ends tonight, keeps the trip, and what 01:00 means for tomorrow. Also rewritten: Flow, Souls, the way down, the
+  starting floor, buildings (in words: "every hero hits 10% harder", what you're short of), the town services,
+  blessings ("You get / The price / Lasts until this trip ends"), the curios' choices, skills (what a mark does, the
+  cooldown, the ultimate's charge), heroes (the marching order, auras), items (carried, locked, unknown), maps, the
+  Phoenix Feather, the desk's tray and meters, her panel, the phone's actions. New: the starting floor, the record,
+  the wallet, the services' buttons, Drop, Use now, Leave it, the loot goblin.
+- **One set of words across the game**: a run is a **trip**, unbanked loot is **carried**, banked is **safe** or
+  **kept**, a wipe is "the whole party dies". The toasts ("Home safe from floor 7: kept ..."), the trip's end card
+  ("Home safe" / "Party wiped out"), the warnings, the tutorial's portal callout ("Keep it") and the portal plate
+  ("keep 2 · 45 g", was "bank") say the same.
+- One tooltip format for every look (`ui/tipText.ts`: lines split by a newline, a title on top); the game's
+  state-filled texts in `render/tips.ts`. Windows' yellow tooltips draw the title bold and underlined; every look
+  leaves a little room between lines. The tray's speaker, wallet and clock each have their own hover area (the
+  clock's covered the speaker). New `test/plaintips.py`: hovers about 30 tooltips, fails on the old jargon or a
+  missing title. No balance change: the seeded good sim is the same; the idle one's results text changed with the
+  words.
+
 ## 0.143.0 (2026-12-01)
 
 - **Gold drops on the floor, picked up Diablo 1's way** (#219, Paweł). A kill leaves a pile of coins 40% of the time

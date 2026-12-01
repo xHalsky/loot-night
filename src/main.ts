@@ -87,6 +87,8 @@ import './systems/tutwatch';   // the tutorial's triggers (#195, #196)
 import { pcSound } from './ui/pcsound';
 import { shopBuy, owns } from './systems/shop';
 import type { ShopId } from './data/shop';
+import { tipParts } from './ui/tipText';
+import { autoSalvageTip } from './render/tips';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
@@ -893,18 +895,18 @@ ebCanvas.addEventListener('pointermove', ev => {
   const [x, y] = ebXY(ev), p = toStage(ev), h = ebHits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
   if (S.g.night?.game?.kind === 'cuddle') {   // your hand is the cursor over her window (drawn by the renderer)
     ebCanvas.style.cursor = h ? 'pointer' : cudMouse ? 'none' : 'default';
-    hover.key = h ? `text:Pull away, back to the game. She won't like it (Mood +${T.CUDDLE_REFUSE_MOOD}).` : ''; hover.x = p.x; hover.y = p.y; hover.src = 'cud';
+    hover.key = h ? 'text:Pull away\nBack to the game. She will not like it: her mood sours.' : ''; hover.x = p.x; hover.y = p.y; hover.src = 'cud';
     return;
   }
   if (cableShown) {
     const on = inEbScene(x, y) && PK.cableMove(x - EB_SCENE.x, y - EB_SCENE.y);
     ebCanvas.style.cursor = h ? 'pointer' : on ? PK.ebCursor(PK.cableDragging() ? 'grab' : 'hand') : 'default';
-    hover.key = h ? 'text:Close it. Click the dark monitor to come back to the cables.' : ''; hover.x = p.x; hover.y = p.y; hover.src = 'eb';
+    hover.key = h ? 'text:Close\nHides the cables. Click the dark monitor to come back to them.' : ''; hover.x = p.x; hover.y = p.y; hover.src = 'eb';
     return;
   }
   monsterMove(x - EB_SCENE.x, y - EB_SCENE.y);
   ebCanvas.style.cursor = h ? 'pointer' : inEbScene(x, y) && PK.ready() ? PK.ebCursor(monsterGrabbing() ? 'grab' : 'hand') : 'default';
-  hover.key = h ? 'text:Stop the energy break. Before the can is open nothing is lost.' : ''; hover.x = p.x; hover.y = p.y; hover.src = 'eb';
+  hover.key = h ? 'text:Stop the break\nPuts the can down. Before it is open, nothing is lost.' : ''; hover.x = p.x; hover.y = p.y; hover.src = 'eb';
 });
 document.addEventListener('pointerup', () => { if (cableShown) PK.cableUp(); if (S.g.night?.game?.kind === 'monster') { monsterUp(); ebCanvas.style.cursor = PK.ready() ? PK.ebCursor('hand') : 'default'; } });
 
@@ -1148,7 +1150,7 @@ function tutRect(key: string, arg: string): R4 | null {
 /** A callout's lines, filled in for now. */
 function tutLines(id: string): string[] {
   const n = N(), d = TUT[id];
-  const fill = (s: string) => s.replace('{floor}', String(n.deepTarget)).replace('{windup}', windupLine()).replace('{sleep}', rules().end ? `Ends the night. Tonight it ends by itself at ${fmtClock(rules().end)}.` : 'Ends the night and banks the run.');
+  const fill = (s: string) => s.replace('{floor}', String(n.deepTarget)).replace('{windup}', windupLine()).replace('{sleep}', rules().end ? `Ends the night. Tonight it ends by itself at ${fmtClock(rules().end)}.` : 'Ends the night. Keeps what this trip picked up.');
   return fill(d.body).split(' / ');
 }
 /** The wind-up's line names the best answer bought, with its key (#194 audit: on Monday only Taunt is ready). */
@@ -1212,7 +1214,7 @@ setTutBlock(() => inspectOpen || planOpen || !!S.g.night?.pre?.away || !!S.g.nig
 // on the PC's taskbar, her paper on her panel and her windows, the RPG's leather card in the game screen (drawn by the
 // battle area or the panel). Items keep their DOM card (the side panel's item details).
 const tipCanvas = el('tipArea') as HTMLCanvasElement, tipCtx = tipCanvas.getContext('2d')!;
-const PC_TIPS = new Set(['tab:rpg', 'tab:excel', 'sleep', 'witching', 'clock', 'music']);   // the PC's yellow Win98 tips (the tray's speaker, #167)
+const PC_TIPS = new Set(['tab:rpg', 'tab:excel', 'sleep', 'witching', 'clock', 'music', 'wallet']);   // the PC's yellow Win98 tips (the tray's speaker, #167)
 type TipModel = { style: 'desk' | 'pc' | 'her'; title?: string; key?: string; lines: [string, string][]; note?: string };
 /** The DOM tooltip's HTML as card lines: the name, plain lines, and its coloured notes as + (green), - (red) or a note. */
 function htmlLines(html: string): [string, string][] {
@@ -1230,32 +1232,39 @@ function htmlLines(html: string): [string, string][] {
   }
   return out;
 }
-const titled = (s: string): TipModel => { const m = /^([^:.]{2,24}): (.+)$/.exec(s); return m ? { style: 'her', title: m[1], lines: [['', m[2][0].toUpperCase() + m[2].slice(1)]] } : { style: 'her', lines: [['', s]] }; };
+const titled = (s: string): TipModel => {
+  const p = tipParts(s); if (p.title) return { style: 'her', title: p.title, lines: p.lines.map(l => ['', l] as [string, string]) };
+  const m = /^([^:.]{2,24}): (.+)$/.exec(s); return m ? { style: 'her', title: m[1], lines: [['', m[2][0].toUpperCase() + m[2].slice(1)]] } : { style: 'her', lines: [['', s]] };
+};
+/** A tooltip string (ui/tipText.ts) in the desk's glass or Windows' yellow: its title, then its lines. */
+const tipModel = (style: 'desk' | 'pc', s: string): TipModel => { const p = tipParts(s); return { style, title: p.title, lines: p.lines.map(l => ['', l] as [string, string]) }; };
 function realTip(): TipModel | null {
   const k = hover.key, n = S.g.night;
   if (!k || !n) return null;
   if (hover.src === 'desk' && k.startsWith('desk:')) {
     const id = k.slice(5);
-    if (PC_TIPS.has(id)) return { style: 'pc', lines: [['', deskTip(id)]] };
+    if (PC_TIPS.has(id)) return tipModel('pc', deskTip(id));
     if (id === 'drink' && S.g.monsters > 0) {
       const pct = (v: number) => Math.round(Math.abs(v) * 100);
-      return { style: 'desk', title: 'Goblin Fuel', key: 'Drink (G)', lines: [['+', `Party ${pct(T.MONSTER_SPEED)}% faster for ${T.MONSTER_BOOST_SEC} s, Tiredness ${T.MONSTER_TIRED}.`], ['-', `Then a crash: ${pct(T.MONSTER_CRASH_SPEED)}% slower for ${T.MONSTER_CRASH_SEC} s.`], ['', 'While she is coming, G hides the cans.']], note: `${S.g.monsters} of ${Math.max(T.MONSTER_DRAWER, S.g.monsters)} in the drawer.` };
+      return { style: 'desk', title: 'Goblin Fuel', key: 'Drink (G)', lines: [['+', `The party acts ${pct(T.MONSTER_SPEED)}% faster for ${T.MONSTER_BOOST_SEC} s. Tiredness ${T.MONSTER_TIRED}.`], ['-', `Then a sugar crash: ${pct(T.MONSTER_CRASH_SPEED)}% slower for ${T.MONSTER_CRASH_SEC} s, Tiredness +${T.MONSTER_CRASH_TIRED}.`], ['', `Empty cans stay on the desk. If she comes in, G hides them. You have ${S.g.monsters}.`]], note: `${S.g.monsters} of ${Math.max(T.MONSTER_DRAWER, S.g.monsters)} in the drawer.` };
     }
-    return { style: 'desk', lines: [['', deskTip(id)]] };
+    return tipModel('desk', deskTip(id));
   }
-  if (hover.src === 'eb' && k.startsWith('text:')) return { style: 'desk', lines: [['', k.slice(5)]] };
+  if (hover.src === 'eb' && k.startsWith('text:')) return tipModel('desk', k.slice(5));
   if ((hover.src === 'her' || hover.src === 'cud') && k.startsWith('text:')) return titled(k.slice(5));
   if (hover.src === 'her' && k.startsWith('pre:')) { const L = htmlLines(tooltipHtml()), h = L.find(l => l[0] === 'h'); return { style: 'her', title: h?.[1], lines: L.filter(l => l[0] !== 'h').map(([, t]) => ['', t] as [string, string]) }; }
   return null;
 }
 let lastRpgTip: RpgTip | null = null;   // for the tests (#206)
+/** A tooltip string as the RPG card's lines: the title as its head, the rest plain. */
+function cardLines(s: string): [string, string][] { const p = tipParts(s); return [...(p.title ? [['h', p.title] as [string, string]] : []), ...p.lines.map((l, k) => [k < p.lines.length - 1 ? 'p' : 'b', l] as [string, string])]; }
 function rpgTipNow(): RpgTip | null {
   const k = hover.key;
   if (k && hover.src === 'rpg' && /^(bag|gear):/.test(k)) {   // an item (#206): the RPG's card, not the old DOM box
     const L = itemTipLines(k); return L ? { area: hover.area as 'ba' | 'sp', x: hover.ax, y: hover.ay, w: 132, lines: L } : null; }
   if (!k || hover.src !== 'rpg' || !/^(text|skill|hero):|^(autosalvage|trash)$/.test(k)) return null;
-  const lines: [string, string][] = k.startsWith('text:') ? [['b', k.slice(5)]] : k === 'autosalvage' ? [['h', 'Auto-salvage'], ['b', 'Common and uncommon drops turn straight into Souls.']]
-    : k === 'trash' ? [['h', 'Trash'], ['b', TRASH_TIP]] : htmlLines(tooltipHtml());
+  const text = k.startsWith('text:') ? k.slice(5) : k === 'autosalvage' ? autoSalvageTip() : k === 'trash' ? TRASH_TIP : '';
+  const lines: [string, string][] = text ? cardLines(text) : htmlLines(tooltipHtml());
   return lines.length ? { area: hover.area as 'ba' | 'sp', x: hover.ax, y: hover.ay, w: hover.area === 'sp' ? 132 : 150, lines } : null;
 }
 function drawTips() {
@@ -1267,6 +1276,7 @@ function drawTips() {
   setHtml('tooltipLayer', quiet || real || (rpg && rpgTipShown()) ? '' : tooltipHtml());
 }
 
+(window as unknown as Record<string, unknown>).__lnTips = { hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits }), now: () => ({ real: realTip(), rpg: lastRpgTip, key: hover.key }) };   // for the tests (#222): where the tooltips are, and the one showing
 (window as unknown as Record<string, unknown>).__lnPhone = () => { const r = phCanvas.getBoundingClientRect(); return phHits.map(h => ({ act: h.act, arg: h.arg, x: r.left + (h.x + h.w / 2) * r.width / phCanvas.width, y: r.top + (h.y + h.h / 2) * r.height / phCanvas.height })); };   // for the tests
 (window as unknown as Record<string, unknown>).__lnCoach = () => coachHits;   // for the tests: the close box, then the callout
 (window as unknown as Record<string, unknown>).__lnShakeDx = shakeDx;   // for the tests: the shake's hops (#114)

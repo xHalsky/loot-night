@@ -12,10 +12,10 @@ export const HERO_CLASS: Record<HeroId, string> = { knight: 'Knight', rogue: 'Ro
 /** A hero named inside a line of text: "Hudzor (Mage)". On a card the name is the head and the class the line under it. */
 export const heroLabel = (id: HeroId) => `${HERO_NAME[id]} (${HERO_CLASS[id]})`;
 export const HERO_ROLE: Record<HeroId, { role: string; auto: string }> = {
-  knight: { role: 'Tank. Stands in front and carries the torch.', auto: 'Slashes the front enemy.' },
-  rogue: { role: 'Damage. Crits and smokes.', auto: 'Stabs the front enemy.' },
-  mage: { role: 'Damage. Fragile, hits hard.', auto: 'Bolts the weakest enemy (finishes kills).' },
-  healer: { role: 'Support. Keeps everyone alive.', auto: 'Heals an ally under 60% HP, otherwise smites the front enemy and Judges it (your skill hits on it heal).' },
+  knight: { role: 'Tank: stands in front, takes the hits and carries the torch.', auto: 'Slashes the front enemy.' },
+  rogue: { role: 'Damage: lands critical hits (double damage) and throws smoke so enemies miss.', auto: 'Stabs the front enemy.' },
+  mage: { role: 'Damage: hits hard, but goes down fast.', auto: 'Bolts the weakest enemy (finishes kills).' },
+  healer: { role: 'Support: heals and protects the party.', auto: 'Heals an ally under 60% HP, otherwise smites the front enemy and Judges it (your skill hits on it heal).' },
 };
 
 /** Home positions (#52, 1.6): outside them a hero deals and heals OUT_OF_POSITION_MULT. Position 1 is the front. Data per hero, so
@@ -26,9 +26,9 @@ export const DEFAULT_ORDER: HeroId[][] = [['knight', 'healer', 'mage'], ['knight
 /** Auras (#52, 1.6): what each hero gives his neighbour (back: the one behind him; front: the one in front). */
 export const AURAS: Record<HeroId, { back?: boolean; front?: boolean; name: string; gives: string }> = {
   knight: { back: true, name: 'Shield wall', gives: `takes ${Math.round(T.AURA_KNIGHT_TAKEN * 100)}% less damage` },
-  rogue: { front: true, name: 'Keen eye', gives: `gets +${T.AURA_ROGUE_CRIT}% crit` },
-  mage: { front: true, name: 'Haste', gives: `gets ${Math.round(T.AURA_MAGE_CD * 100)}% shorter cooldowns` },
-  healer: { front: true, back: true, name: 'Blessing', gives: `regenerates ${Math.round(T.AURA_PRIEST_REGEN * 100)}% HP per second` },
+  rogue: { front: true, name: 'Keen eye', gives: `gets +${T.AURA_ROGUE_CRIT}% chance of critical hits (double damage)` },
+  mage: { front: true, name: 'Haste', gives: `gets his skills back ${Math.round(T.AURA_MAGE_CD * 100)}% sooner` },
+  healer: { front: true, back: true, name: 'Blessing', gives: `gets back ${Math.round(T.AURA_PRIEST_REGEN * 100)}% health every second` },
 };
 
 /** A hero's role line. Whoever walks in front picks up the loot (#95), so no role says so. */

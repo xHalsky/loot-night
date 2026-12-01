@@ -56,7 +56,7 @@ function screenDungeon(ctx, t) {
     const hh = Math.max(2, Math.round((62 * Math.round(open * 6)) / 6));
     CLIP = [60, 33 - (hh >> 1), 280, 33 + (hh >> 1)];
     curioWindow({
-      title: 'Potion cart', line: 'Shake it: 50/50, +30% healing for the run or broken glass.',
+      title: 'Potion cart', line: 'Shake it: 50/50, +30% healing for this trip or broken glass.',
       timer: p < 7.2 ? 1 : clamp(1 - (p - 7.2) / 6.2, 0.36, 1),
       choices: [
         { icon: 'skull', label: [['Shake it', P.u6]], cost: [['Noise +15', P.crimson], [' · 50/50', P.u5]], focus: p > 9.2, pressed: p > 10.55 && p < 10.85 },
@@ -67,7 +67,7 @@ function screenDungeon(ctx, t) {
   }
   // cart sign (diegetic) + feedback
   if (DG.cartX > 178 && DG.cartX < W + 40) { const sx = DG.cartX, sw = measure('PAY HERE', 'tiny') + 9, x0 = sx - (sw >> 1), y0 = CART_Y - 63; shadowU(x0, y0, sw, 11, { k: 0.6, r: 3, dx: 2, dy: 2 }); parchU(x0, y0, sw, 11, { v: 0.9, burn: 0.3 }); frameI(x0, y0, sw, 11, P.void); putI(x0 + 2, y0 + 2, P.u3); putI(x0 + sw - 3, y0 + 2, P.u3); text('PAY HERE', sx, y0 + 3, 'tiny', P.u1, { align: 'c' }); }
-  if (p > 11.1 && p < 12.5) { const y = Math.round(112 - (p - 11.1) / 1.4 * 12); floater('+30% healing, this run', 74, y, P.g6); }
+  if (p > 11.1 && p < 12.5) { const y = Math.round(112 - (p - 11.1) / 1.4 * 12); floater('+30% healing, this trip', 74, y, P.g6); }
   if (p > 10.9 && p < 12.2) { const y = Math.round(CART_Y - 76 - (p - 10.9) / 1.3 * 14), x = (DG.cartX || 275) - 4; text('Noise +15', x, y, 'tiny', P.crimson, { align: 'c', outline: P.void }); }
   skillBar({ selected: 0, hp, cooldown: {}, queued: null }, t);
   composeInto(ctx, F, r, 0);

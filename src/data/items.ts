@@ -1,7 +1,7 @@
 import type { Rarity, Slot, Stat, MapKind, HeroId } from '../core/state';
 
 /** The bag's trash can, its tooltip (#148). */
-export const TRASH_TIP = 'Drag an item here to destroy it. No way back.';
+export const TRASH_TIP = 'Trash\nDrag an item here to destroy it for good. You get nothing for it: in town, the Merchant pays gold and the Salvage Forge pays Souls.';
 export const RARITY_COLOR: Record<Rarity, string> = {
   common: '#8e8a99', uncommon: '#6fcf7f', rare: '#6aa8ff', epic: '#b98cff', legendary: '#ff9a4d',
 };
@@ -66,10 +66,10 @@ export const ADJECTIVES: Record<Rarity, string[]> = {
 };
 
 export const MAP_INFO: Record<MapKind, { name: string; desc: string; color: string; value: number }> = {
-  elite: { name: 'Elite Pack', desc: 'Harder enemies, a guaranteed rare', color: '#f2b84b', value: 30 },
-  shrine: { name: 'Shrine', desc: 'Full heal, revive all, no loot', color: '#6fcf7f', value: 30 },
-  vault: { name: 'Treasure Vault', desc: 'No battle, 5 items, +30 Noise', color: '#ff9a4d', value: 30 },
+  elite: { name: 'Elite Pack', desc: 'Harder enemies, and a rare item for sure', color: '#f2b84b', value: 30 },
+  shrine: { name: 'Shrine', desc: 'Heals the whole party and brings back anyone who is down. No loot', color: '#6fcf7f', value: 30 },
+  vault: { name: 'Treasure Vault', desc: 'No fight, 5 items, but loud: Noise +30', color: '#ff9a4d', value: 30 },
   cursed: { name: 'Cursed Floor', desc: 'Your heals do half; every drop is one rarity better', color: '#c77dff', value: 30 },
-  goblin: { name: 'Goblin Den', desc: 'A loot goblin after every battle; catching one is loud', color: '#9fe05a', value: 30 },
+  goblin: { name: 'Goblin Den', desc: 'A loot goblin after every fight; catching one is loud', color: '#9fe05a', value: 30 },
 };
-export const FEATHER = { name: 'Phoenix Feather', desc: 'Revive a downed hero at 50% HP', color: '#ff7ab8', value: 50 };
+export const FEATHER = { name: 'Phoenix Feather', desc: 'Brings a downed hero back to life at 50% health', color: '#ff7ab8', value: 50 };

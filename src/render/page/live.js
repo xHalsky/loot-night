@@ -557,19 +557,19 @@ function liveBattleArea(ctx, vm, t) {
   // the corner, the portal, the buffs
   cornerOverlay(vm.corner, t, true);
   const [px, pw] = portalButton({ inBattle: !vm.portalOk, label: vm.bank });
-  if (vm.portalOk) liveHit(px, 28, pw, PORTAL_H, 'toTown', '', vm.bank === '15 min' ? 'Back to the city, 15 min' : `Back to the city, 15 min: banks this run (${vm.bank.slice(5)})`);
+  liveHit(px, 28, pw, PORTAL_H, vm.portalOk ? 'toTown' : '', '', vm.portalTip || '');   // its tooltip says why it's shut in a fight (#222)
   buffs(vm.buffs, t);
   vm.buffs.forEach((b, k) => liveHit(W - 4 - 13 - k * 16, 3, 13, 13, '', '', b.tip));
   // the curio card in the band
   if (vm.curio && vm.curio.card) {
     const cby = curioWindow(vm.curio.card, t);   // the choices' row moves down when the description takes two lines (#125)
     vm.curio.card.choices.forEach((c, k) => { if (c.act) liveHit(84 + 7 + k * 89, cby, 85, 20, c.act, c.arg, c.tip); });
-    liveHit(84 + 188 - 10, 0, 12, 10, 'curioLeave', '', 'Walk past');
+    liveHit(84 + 188 - 10, 0, 12, 10, 'curioLeave', '', 'Walk past\nLeave it alone and walk on. Nothing happens.');
   }
   // the party: press on a hero (or his portrait) and drag onto another to swap (grid doc §5d)
   vm.party.forEach((m, i) => { if (!m.hide) liveHit(m.x - 12, 150, 24, 48, 'hero', i, ''); });
   lootOverlay(vm, t);   // after the heroes: a click on a drop's pillar takes it, even with a hero standing in it (#189)
-  if (vm.goblin) liveHit(vm.goblin.x - 20, CHAR_Y - 46, 44, 52, 'goblin', '', 'Catch the loot goblin!');   // the goblin and his sack (#177), over the loot
+  if (vm.goblin) liveHit(vm.goblin.x - 20, CHAR_Y - 46, 44, 52, 'goblin', '', 'Loot goblin\nClick him before he runs off: his sack holds rare loot.');   // the goblin and his sack (#177), over the loot
   if (vm.drag) for (const rx of vm.drag.rings) floorRing(rx, t);
   // the skill bar: groups in marching order, keys with the hero; auras on the pilasters, x0.7 when out of position
   const bar = vm.bar;
@@ -676,9 +676,9 @@ function livePaths(ctx, st, t) {
   if (hov >= 0 && hov < n) pathNote(st, st.cards[hov], nx, ny, 114, hov === st.safest);
   else { text('FLOOR ' + st.floor, nx, ny, 'silkb', NOTE_INK); wrapInk('Hover a path to read it.', nx, ny + 12, 114, NOTE_INK); }
   const fw = text('Flow x' + st.flow, 20, 20, 'tiny', P.u1);
-  flowBar(20 + fw + 4, 21, 30, 4, st.flowBar, false); liveHit(18, 18, fw + 40, 9, '', '', FLOW_TIP);
+  flowBar(20 + fw + 4, 21, 30, 4, st.flowBar, false); liveHit(18, 18, fw + 40, 9, '', '', st.flowTip || '');
   const [px, pw] = portalPlate(W - 18, 15, st.portalLabel, st.portalOk, { right: true });
-  if (st.portalOk) liveHit(px, 15, pw, PORTAL_H, 'toTown', '', st.portalLabel === '15 min' ? 'Back to the city, 15 min' : `Back to the city, 15 min: banks this run (${st.portalLabel.slice(5)})`);
+  liveHit(px, 15, pw, PORTAL_H, st.portalOk ? 'toTown' : '', '', st.portalTip || '');
   const awayF = st.away / MAP_AWAY_SEC;
   st.cards.slice(0, n).forEach((c, k) => { pathCard2(MAP_CARD_X[n][k], CARD_Y, c, st, k === hov, k === st.safest, awayF); liveHit(MAP_CARD_X[n][k], CARD_Y - 2, CARD_W, CARD_H + 2, 'path', k, ''); });
   const left = Math.max(0, Math.ceil(MAP_AWAY_SEC - st.away));
@@ -764,7 +764,7 @@ function liveTreePanel(st, t) {
   const ry = 200;
   shadowU(X0 + 4, ry, PW - 8, 13, { k: 0.5, r: 2, dx: 1, dy: 2 }); plateU(X0 + 4, ry, PW - 8, 13, { top: 0.4, bot: 0.22, hi: 0.72 });
   text('Respec · free while testing', X0 + PW / 2, ry + 4, 'tiny', P.u6, { align: 'c', shadow: P.void });
-  panelHit(X0 + 4, ry, PW - 8, 13, 'treeRespec', st.hero, 'Every Soul spent in this tree comes back.');
+  panelHit(X0 + 4, ry, PW - 8, 13, 'treeRespec', st.hero, 'Respec\nUnlearn every skill in this tree and get all its Souls back, to choose again. Free.');
   footerMoney(X0, PW, { gold: st.gold, souls: st.souls, record: st.record }, true);
 }
 // the side panel (V2, #53): for now the Skill Tree tab; the other tabs are still the DOM panel
@@ -933,14 +933,15 @@ function liveTownPanel(st, t) {
   const fy = 92, F0 = st.floor;
   wellU(X0 + 2, fy, PW - 4, 12, { v: 0.08 });
   arrowBtn(X0 + 3, fy + 1, -1, st.canDown); arrowBtn(X0 + PW - 13, fy + 1, 1, st.canUp);
-  if (st.canDown) panelHit(X0 + 3, fy + 1, 9, 10, 'pickFloor', -1, '');
-  if (st.canUp) panelHit(X0 + PW - 13, fy + 1, 9, 10, 'pickFloor', 1, '');
+  if (st.canDown) panelHit(X0 + 3, fy + 1, 9, 10, 'pickFloor', -1, st.floorTip);
+  if (st.canUp) panelHit(X0 + PW - 13, fy + 1, 9, 10, 'pickFloor', 1, st.floorTip);
+  panelHit(X0 + 14, fy, PW - 30, 12, '', '', st.floorTip);
   text('floor ' + F0, X0 + PW / 2 - 4, fy + 4, 'tiny', P.moon, { align: 'r', shadow: P.void }); text(F0 === 1 ? 'the start' : 'checkpoint', X0 + PW / 2, fy + 4, 'tiny', P.u4);
   const bx = X0 + 2, by = fy + 13, bw = PW - 4, bh = 15;   // 1 px up, and the bag 3 (#148): its last row clears the taller footer
   shadowU(bx, by, bw, bh, { k: 0.6, r: 3, dx: 1, dy: 2 });
   plateU(bx, by, bw, bh, { mat: M_MAGIC, top: 0.4, bot: 0.3, hi: 0.86, hiMat: M_DUSK, lo: 0.2, grain: 0.03 });
   text(`Enter the dungeon · floor ${F0}`, bx + bw / 2, by + 5, 'tiny', P.moon, { align: 'c', shadow: P.void });
-  panelHit(bx, by, bw, bh, 'portal', '', `Into the Shadow Crypt at floor ${F0} (15 min).`);
+  panelHit(bx, by, bw, bh, 'portal', '', st.descendTip);
   liveBag(st, X0, PW, 121);
   footerMoney(X0, PW, st, true);
   trashCan(st, X0, PW, t);
@@ -967,7 +968,7 @@ function livePanelAll(ctx, st, t) {
 function liveTown(ctx, st, t) {
   LIVE_HITS = [];
   for (const [id, b] of Object.entries(st.build)) BUILD[id] = { ...BUILD[id], fx: (l) => b.fx[l] ?? '', cost: b.cost };
-  screenTown(ctx, t, { live: { levels: st.levels, gold: st.gold, souls: st.souls, gate: st.gate }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null, runCard: st.runCard });
+  screenTown(ctx, t, { live: { levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, gate: st.gate }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null, runCard: st.runCard });
   for (const sp of SPOTS) { const [x, y, w, h] = sp.box; liveHit(x, y, w, h, 'townSpot', sp.id, ''); }
   return LIVE_HITS;
 }
@@ -976,7 +977,7 @@ function liveServicePanel(st, t) {
   const X0 = 4, PW = W - 4, S0 = st.svc;
   panelFrame();
   serviceHead(X0, PW, 14, S0.name, S0.mark, S0.line);
-  panelHit(X0, 14, 40, 10, 'svcClose', '', 'Back to the build list');
+  panelHit(X0, 14, 40, 10, 'svcClose', '', 'Back to the list of buildings.');
   const y0 = 36;
   S0.cells.forEach((c, k) => {
     const x = X0 + 2 + (k % 6) * 22, y = y0 + Math.floor(k / 6) * 22;
@@ -1028,7 +1029,7 @@ function liveServicePanel(st, t) {
     if (S0.soul) soulGlyph(X0 + 6 + w0, y - 1);
     for (const [k, ln] of wrapTiny(S0.why, PW - 8).entries()) text(ln, X0 + 4, y + 8 + k * 7, 'tiny', P.u4, { shadow: P.void });
     flatButton(X0 + 4, y + 25, PW - 8, S0.button, S0.ok, S0.soul);
-    if (S0.ok) panelHit(X0 + 4, y + 25, PW - 8, 15, 'svcRun', '', S0.cost || '');
+    if (S0.ok) panelHit(X0 + 4, y + 25, PW - 8, 15, 'svcRun', '', S0.tip || '');
     for (const [k, ln] of wrapTiny(S0.note || '', PW - 8).entries()) text(ln, X0 + 4, y + 46 + k * 7, 'tiny', P.u4, { shadow: P.void });
   }
   footerMoney(X0, PW, st, true);
@@ -1088,7 +1089,7 @@ function livePop(pop, top, bagY, t) {
     if (b.kind !== 'equip') {
       plateU(bx, yy, bw, 11, { mat: b.kind === 'drop' ? M_DANGER : M_MOSS, top: 0.4, bot: 0.22, hi: 0.78 });
       text(b.label, bx + bw / 2, yy + 3, 'tiny', P.moon, { align: 'c', shadow: P.void });
-      panelHit(bx, yy, bw, 11, b.act, b.arg, ''); return;
+      panelHit(bx, yy, bw, 11, b.act, b.arg, b.tip || ''); return;
     }
     plateU(bx, yy, bw, 11, { top: 0.5, bot: 0.26, hi: 0.82 });
     rectI(bx + 1, yy + 1, 1, 9, P[CLASS_COL[b.cls]] ?? P.u6);
@@ -1096,7 +1097,7 @@ function livePop(pop, top, bagY, t) {
     const d = b.delta || 0, ds = d ? String(Math.abs(d)) : '=', dw = measure(ds, 'tiny');
     text(ds, bx + bw - 4, yy + 3, 'tiny', d > 0 ? P.g6 : d < 0 ? P.crimson : P.u4, { align: 'r', shadow: P.void });
     if (d) sprite(bx + bw - 10 - dw, yy + 4, d > 0 ? UP5 : DOWN5, { x: d > 0 ? 'g6' : 'crimson' });
-    panelHit(bx, yy, bw, 11, b.act, b.arg, `text:Equip it on ${b.label}.`);
+    panelHit(bx, yy, bw, 11, b.act, b.arg, `text:Equip on ${b.label}\nPuts it on ${b.label}. What he wore goes back into the bag.\nThe number: how much his power goes up (green) or down (red).`);
   });
   if (grid.length) by += Math.ceil(grid.length / 2) * 12;
   if (pop.timer != null) {   // a new drop waits on the floor: its time runs out of a groove
@@ -1108,7 +1109,7 @@ function livePop(pop, top, bagY, t) {
     const ow = Math.floor((PW - 10 - (others.length - 1) * 4) / others.length), bx = X0 + 5 + i * (ow + 4);
     plateU(bx, by, ow, 12, { top: 0.42, bot: 0.22, hi: 0.78 });
     text(b.label, bx + ow / 2, by + 3, 'tiny', P.moon, { align: 'c', shadow: P.void });
-    panelHit(bx, by, ow, 12, b.act, b.arg, '');
+    panelHit(bx, by, ow, 12, b.act, b.arg, b.tip || '');
   });
   if (pop.close) {   // the close box: bronze, a cross
     const cx = X0 + PW - 13, cy = y0 + 4;

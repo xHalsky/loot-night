@@ -20,8 +20,9 @@ const wrong = (h: Hero, it: Item) => `${HERO_CLASS[it.cls!]} only: ${heroLabel(h
 
 /** What an item is and does: its head, kind, stats, special, legend rule or set. */
 function itemBody(it: Item, name: string): Line[] {
-  const L: Line[] = [['h:' + it.rarity, name], ['n', kindOf(it)], ['n', `item level ${it.ilvl} · power ${it.identified ? itemPower(it) : '?'}${it.locked ? ' · locked' : ''}`]];
-  if (!it.identified) { L.push(['n', 'Unidentified: the Appraiser in town reveals it.']); return L; }
+  const L: Line[] = [['h:' + it.rarity, name], ['n', kindOf(it)], ['n', `From floor ${it.ilvl} · power ${it.identified ? itemPower(it) : '?'}`]];
+  if (it.locked) L.push(['n', 'Locked: it cannot be sold, melted or dropped by mistake. L unlocks it.']);
+  if (!it.identified) { L.push(['n', 'Unknown: nobody can wear it until the Appraiser in town identifies it, for gold.']); return L; }
   for (const a of it.affixes) L.push([a.amount >= 0 ? 'b:g6' : 'b:crimson', `${a.amount >= 0 ? '+' : ''}${a.amount} ${STAT_LABEL[a.stat]}`]);
   const sp = specialText(it);
   if (sp) L.push([sp.life ? 'b:d6' : sp.active ? 'b:s6' : 'n', `${sp.life ? 'Real life' : sp.active ? 'Active' : 'Inactive'}: ${sp.text}`]);
@@ -40,10 +41,13 @@ function compare(h: Hero | undefined, it: Item): Line[] {
   const d = heroPower(h, { [it.slot]: it }) - heroPower(h);
   return [d > 0 ? ['+', `+${d} power for ${heroLabel(h.id)}`] : d < 0 ? ['-', `${d} power for ${heroLabel(h.id)}`] : ['n', `Same power for ${heroLabel(h.id)}`]];
 }
+/** A bag entry picked up on this trip (the dashed outline): not yours yet (#222). */
+const CARRIED: Line = ['n', 'Carried (the dashed outline): yours once you take the town portal or sleep. Lost if the whole party dies.'];
 function entryBody(e: BagEntry): Line[] {
-  if (e.kind === 'map') return [['h:rare', entryName(e)], ['b', MAP_INFO[e.map].desc]];
-  if (e.kind === 'feather') return [['h:epic', FEATHER.name], ['b', FEATHER.desc]];
-  return itemBody(e.item, entryName(e));
+  const run = e.run ? [CARRIED] : [];
+  if (e.kind === 'map') return [['h:rare', entryName(e)], ['b', `${MAP_INFO[e.map].desc}.`], ['n', 'A map: when a floor ends, it adds this path to your choices. Used up when you take it.'], ...run];
+  if (e.kind === 'feather') return [['h:epic', FEATHER.name], ['b', `${FEATHER.desc}.`], ['n', 'Click it, then Use now.'], ...run];
+  return [...itemBody(e.item, entryName(e)), ...run];
 }
 
 /** The tooltip over a bag or gear cell (hover keys 'bag:<id>', 'gear:<hero>:<slot>'), or null. */
@@ -59,7 +63,7 @@ export function itemTipLines(key: string): Line[] | null {
   return null;
 }
 
-export type PopButton = { label: string; sub?: string; act: string; arg: string; kind: 'equip' | 'gold' | 'drop' | 'use' | 'plain'; cls?: string; delta?: number };
+export type PopButton = { label: string; sub?: string; act: string; arg: string; kind: 'equip' | 'gold' | 'drop' | 'use' | 'plain'; cls?: string; delta?: number; tip?: string };
 export type PopView = { full: boolean; cell: BagEntry | null; lines: Line[]; buttons: PopButton[]; close: boolean; timer?: number; note?: string };
 
 /** The window over the side panel's top block (#49, #206): the item clicked, or a new drop when the bag is full. */
@@ -68,7 +72,7 @@ export function popView(): PopView | null {
   if (!n) return null;
   if (n.dropPopup) {
     const p = n.dropPopup, e = p.entry;
-    return { full: true, cell: e, lines: [['k:crimson', 'Bag full: new drop'], ...entryBody(e).slice(0, 6), ['b', 'Click a bag item below to swap it for this one.']], buttons: [{ label: `Leave it (${Math.ceil(p.t)} s)`, act: 'skipDrop', arg: '', kind: 'plain' }], close: false, timer: Math.max(0, Math.min(1, p.t / T.DROP_WAIT_SEC)) };
+    return { full: true, cell: e, lines: [['k:crimson', 'Bag full: new drop'], ...entryBody(e).slice(0, 6), ['b', 'Click a bag item below to swap it for this one.']], buttons: [{ label: `Leave it (${Math.ceil(p.t)} s)`, act: 'skipDrop', arg: '', kind: 'plain', tip: 'Leave it\nYour bag is full, so the new drop stays behind. When the timer runs out, it is left behind anyway.' }], close: false, timer: Math.max(0, Math.min(1, p.t / T.DROP_WAIT_SEC)) };
   }
   if (!n.selected) return null;
   const e = S.g.bag.find(x => x.id === n.selected);
@@ -82,8 +86,8 @@ export function popView(): PopView | null {
       buttons.push({ label: h.name, act: 'equip', arg: String(i), kind: 'equip', cls: h.id, delta: heroPower(h, { [it.slot]: it }) - heroPower(h) });
     });
   } else if (e.kind === 'map') note = 'Pick it when a floor ends.';
-  else buttons.push({ label: 'Use now', act: 'useSel', arg: '', kind: 'use' });
-  buttons.push({ label: 'Drop', act: 'dropSel', arg: '', kind: 'drop' });
+  else buttons.push({ label: 'Use now', act: 'useSel', arg: '', kind: 'use', tip: `Use now\n${FEATHER.desc}.` });
+  buttons.push({ label: 'Drop', act: 'dropSel', arg: '', kind: 'drop', tip: 'Drop\nGets rid of it for good, for nothing. In town the Merchant pays gold for it, the Salvage Forge Souls.' });
   return { full: false, cell: e, lines: entryBody(e), buttons, close: true, note };
 }
 
@@ -92,9 +96,9 @@ export function runCardView() {
   const n = S.g.night, c = n?.runCard;
   if (!n || !c || c.t <= 0 || n.location !== 'town') return null;
   const lines: Line[] = [
-    [c.banked ? 'h:g6' : 'h:crimson', c.banked ? 'Run banked' : 'Party wipe'],
+    [c.banked ? 'h:g6' : 'h:crimson', c.banked ? 'Home safe' : 'Party wiped out'],
     ['b', `Deepest floor ${c.deepest}`],
-    [c.banked ? '+' : '-', `${c.banked ? 'Banked' : 'Lost'} ${c.items} item${c.items === 1 ? '' : 's'} and ${c.gold} gold`],
+    [c.banked ? '+' : '-', `${c.banked ? 'Kept' : 'Lost'} ${c.items} item${c.items === 1 ? '' : 's'} and ${c.gold} gold`],
     ['+', `${c.banked ? '' : 'Kept '}${c.souls} Souls`],
   ];
   if (c.blessings.length) lines.push(['n', `Blessings: ${[...new Set(c.blessings)].map(id => BLESSINGS[id as BlessingId].name).join(', ')}`]);

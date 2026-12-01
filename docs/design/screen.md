@@ -395,15 +395,25 @@ front, below her: both read at once.
   as her window with pink answers. Asleep, her window says ASLEEP with the waking meter (lilac, a mark at
   `WAKE_TEXT` "texts you", "gets up" at its end). `python3 test/her.py` shoots the states next to the stills.
 
-**Tooltips** carry only what you need to decide, because the screen is dense and a tooltip covers part of it:
-what it is, what it does in one line, and a cost, an unlock level or the one comparison that matters (an
-item: ▲ / ▼ power for the selected hero). Never formulas, prices, control hints or "use it when" advice;
-the click panels and the design docs hold the detail. `python3 test/tooltips.py` hovers each kind.
+**Tooltips** are written for a player who has never played an RPG (#222): a title (the thing's name), then what
+clicking it does, what it costs (time on the night's clock, gold, Souls, Noise) and what that means, one short line
+each, 2 to 5 lines. Words the game made up or borrowed from games are said in plain words or explained where they are
+used: a **trip** (from the town portal down until you come back), **carried** (picked up on this trip, the dashed
+outline and the gold counter's dashed underline) and **safe**, "if the whole party dies" rather than "wipe", "15
+minutes of tonight" rather than "15 min", "skills are ready again 8% sooner" rather than "Cooldowns -8%"; a mark
+(Staggered, Chilled, Judged, Taunted), Flow, Zone, Souls, Noise and Goodwill are explained in the tooltip that is
+about them. A key goes in brackets when it is the way to do the thing, (Tab), (H), (G). No formulas and no "use it
+when" advice. One string per tooltip, lines split by `\n`, a first line without a full stop is the title
+(`ui/tipText.ts`); the texts that need the game's state are in `render/tips.ts` (gold, Souls, Flow, the town portal,
+the way down, buildings, the town's services, blessings), the desk's in `deskTip`, hers in `herTip`, the curios' choices in
+`data/curios.ts`. `python3 test/plaintips.py` hovers about 30 of them, prints them, and fails on the old jargon (bank,
+banked, run gold, this run, wipe, nodes) or a missing title.
 Each takes the look of where the pointer is (grid doc 7k; `drawTips` in `main.ts`, `test/tips.py`): the desk's glass
 on the desk (Goblin Fuel's with its key, + and - lines and the count in the drawer), Windows 98's pale yellow on the
 PC's taskbar (the tabs, Sleep, the Witching Hour), her PC-98 paper on her panel and her windows (a name in plum when
 the line has one, the line in brown), and the RPG's leather card in the game screen, drawn by the battle area or the
-panel themselves (skills, heroes, plain lines). Items keep their DOM card: it compares stats and goes with the side
+panel themselves (skills, heroes, plain lines). Every look draws the title apart (Windows' in bold, underlined) and
+leaves 2 px between lines, so a tooltip of four lines reads as four things. Items keep their DOM card: it compares stats and goes with the side
 panel's item details. His head (the headset's button, from Tuesday) takes her panel's look like the rest of the
 webcam (#103): "Headset" and what it does; there is no ring or label of its own. No element carries a browser
 `title` (the OS tooltip is outside the look): buttons name themselves with `aria-label`.
@@ -464,6 +474,15 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
   fixed slot; a long note is clamped to two lines, a visit note with replies uses the empty "before" slot.
   Rejected: moving the stats above the note (the note is the thing to read first); shrinking the webcam.
 
+- **Tooltips in plain words** (0.144, #222): Paweł, a long-time player, could not tell from the tooltips what
+  "banked" or "run gold" meant, what the town portal cost or what Sleep did, so a new player had no chance. Every
+  tooltip now has a title and says what clicking does, what it costs and what that means, and explains or avoids the
+  game's own words; "run" became "trip", "banked" "safe" or "kept", a "wipe" "the whole party dies" across the toasts,
+  the trip's end card and the tutorial too, so the tooltips and the rest of the game use the same words. The town
+  portal's plate says "keep 2 · 45 g" (was "bank"). Rejected: a glossary page (players don't open it at the moment
+  they wonder); longer tutorials (Paweł: we can't assume players remember the terms, however much we teach first);
+  keeping #43's rule of no prices and no control hints (it is what left Sleep and the portal unexplained; the
+  limit of a few short lines stays, now with a title on top).
 - **Tooltips trimmed to the crucial** (0.42, #43): they had grown to 8 to 12 lines (formulas, auto attacks, stat
   lines, prices, control hints, backfires, repeat rules) and covered the door, the skill bar or the bag. Now 2
   to 6 lines. Rejected: a "more info" key (one more thing to learn); smaller text (the pixel font is already at

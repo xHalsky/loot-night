@@ -18,7 +18,7 @@ import { SPECIAL_BY_ID } from '../data/affixes';
 import { LEGEND_BY_ID, SET_BY_ID } from '../data/legendaries';
 import { STAT_LABEL } from '../data/items';
 import { maxHp } from '../systems/stats';
-import { abilitiesLocked, abilityUnlocked, bodies, moveOf, betweenFights, partySkill } from '../systems/battle';
+import { abilitiesLocked, abilityUnlocked, bodies, moveOf, betweenFights, partySkill, wardTaken } from '../systems/battle';
 import { curioDef, curioBlocked, curioText } from '../systems/curios';
 import { exitPose, enterPose } from '../systems/dungeon';
 import { gateNow, gateFade } from '../systems/gate';
@@ -31,6 +31,7 @@ import { isLocked, entryName, lootHolding } from '../systems/loot';
 import { pileOf } from '../systems/gold';
 import { BLESSINGS, type BlessingId } from '../data/blessings';
 import { popView, runCardView } from './itemCard';
+import { goldTip, soulsTip, recordTip, flowTip, portalTip, descendTip, floorPickTip, buildTip, buildSays, serviceTip, blessingTip, blessChoiceTip } from './tips';
 
 /** The live battle area replaces the old one whenever the party is in the dungeon (the floor map too), and in town
  *  while the Skill Tree tab is open (the tree covers the town, #53). */
@@ -159,7 +160,7 @@ function bagView(ring = false) {
  *  items are), so a pile taken shows at once; it swells as one lands. */
 const foot = () => {
   const n = N(), run = n.location === 'dungeon' && n.run ? n.run.gold : 0;
-  return { gold: S.g.gold + run, goldRun: run, goldBump: n.goldBump > 0 ? n.goldBump / T.GOLD_BUMP_SEC : 0, souls: S.g.mats, record: Math.max(S.g.record, n.deepest) };
+  return { gold: S.g.gold + run, goldRun: run, goldBump: n.goldBump > 0 ? n.goldBump / T.GOLD_BUMP_SEC : 0, souls: S.g.mats, record: Math.max(S.g.record, n.deepest), goldTip: goldTip(), soulsTip: soulsTip(), recordTip: recordTip() };
 };
 /** Gold flying into the counter (#219): both canvases draw it; the page finds the counter from its text. */
 export function goldFlightsView() {
@@ -197,12 +198,12 @@ export function lootFlightsView() {
 }
 function townPanelView() {
   const g = S.g, cps = [...g.checkpoints].sort((a, b) => a - b), f = cps.includes(g.startFloor) ? g.startFloor : 1;
-  const builds = CITY.map(c => { const lv = g.furniture[c.id] ?? 0; return { id: c.id, name: c.name, lv, fx: lv >= 3 ? c.effect[2] : `Next: ${c.effect[lv]}`, gold: c.gold[lv], souls: c.mats[lv], ok: lv < 3 && g.gold >= c.gold[lv] && g.mats >= c.mats[lv], tip: lv < 3 ? `${c.name}: ${c.effect[lv]} (15 min)` : '', hot: N().plotHot === c.id }; });   // the plot clicked on the map lights its row
-  return { tab: 'town', builds, floor: f, canDown: cps[0] !== f, canUp: cps[cps.length - 1] !== f, ...bagView(), ...foot() };
+  const builds = CITY.map(c => { const lv = g.furniture[c.id] ?? 0; return { id: c.id, name: c.name, lv, fx: lv >= 3 ? c.effect[2] : `Next: ${c.effect[lv]}`, gold: c.gold[lv], souls: c.mats[lv], ok: lv < 3 && g.gold >= c.gold[lv] && g.mats >= c.mats[lv], tip: buildTip(c), hot: N().plotHot === c.id }; });   // the plot clicked on the map lights its row
+  return { tab: 'town', builds, floor: f, floorTip: floorPickTip(), descendTip: descendTip(f), canDown: cps[0] !== f, canUp: cps[cps.length - 1] !== f, ...bagView(), ...foot() };
 }
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 /** The Town portal plate's second line: what it banks, or the trip's time when the run holds nothing yet. */
-const bankLabel = (u = unbanked()) => (u.items || u.gold ? `bank ${u.items} · ${u.gold} g` : '15 min');
+const bankLabel = (u = unbanked()) => (u.items || u.gold ? `keep ${u.items} · ${u.gold} g` : '15 min');
 const SVC: Record<ServiceSpot, { name: string; mark: string; line: string }> = {
   forge: { name: 'SALVAGE FORGE', mark: 'anvil', line: 'Melt gear into Souls.' },
   merchant: { name: 'MERCHANT', mark: 'scales', line: 'Buys loot for gold.' },
@@ -221,7 +222,7 @@ function servicePanelView(svc: ServiceSpot) {
     cells.push(c);
   }
   const sum = serviceSum(svc, picked), k = picked.length;
-  const S0 = { ...SVC[svc], cells, soul: svc === 'forge', summary: '', why: 'Locked, unknown and maps: no.', button: '', ok: k > 0, note: '', cost: '', reveal: null as unknown };
+  const S0 = { ...SVC[svc], cells, soul: svc === 'forge', summary: '', why: 'Locked, unknown and maps: no.', button: '', ok: k > 0, note: '', cost: '', tip: serviceTip(svc, k, sum), reveal: null as unknown };
   if (svc === 'forge') { S0.summary = `${k} picked: +${sum}`; S0.button = `Salvage ${k} · +${sum}`; S0.note = "The bag's AUTO melts commons and uncommons as they drop."; }
   if (svc === 'merchant') {
     S0.summary = `${k} picked: +${sum} g`; S0.button = `Sell ${k} · +${sum} g`;
@@ -354,7 +355,7 @@ function pathsView(hov: number, hovT: number) {
   return { title: CRYPT_NAME, sub: `Floor ${n.floor} cleared · ${next % T.CHECKPOINT_EVERY === 0 ? 'the boss waits below' : 'choose the way down'}`, floor: next, hist, cards, mapInfo,
     safest: n.safest, away: n.mapAway, hov, hovT, flow: n.flow.toFixed(1), flowBar: (n.flow - T.FLOW_MIN) / (T.FLOW_MAX - T.FLOW_MIN),
     bossName: next % T.CHECKPOINT_EVERY === 0 ? bossFor(next, T.CHECKPOINT_EVERY).name : '',
-    portalOk, portalLabel: portalOk ? bankLabel() : 'oath', texts: { feat: FEATURE_TEXT, cond: CONDITION_TEXT } };
+    portalOk, portalLabel: portalOk ? bankLabel() : 'oath', portalTip: portalTip(false), flowTip: flowTip(), texts: { feat: FEATURE_TEXT, cond: CONDITION_TEXT } };
 }
 
 /** The pointer's business with the party (marching order, #52 1.6): a hero being dragged, the one under the pointer. */
@@ -371,9 +372,9 @@ export function heroX(i: number): number {
 
 // ---- the town (V2, #53; grid doc §6): Ravenhold, the hovered building's halo and card; a service holds its halo
 function townView(hov: string | null) {
-  const g = S.g, n = N(), build: Record<string, { fx: string[]; cost: number[][] }> = {}, levels: Record<string, number> = {};
-  for (const c of CITY) { build[c.id] = { fx: ['', ...c.effect], cost: c.gold.map((gg, k) => [gg, c.mats[k]]) }; levels[c.id] = g.furniture[c.id] ?? 0; }
-  return { build, levels, gold: g.gold, souls: g.mats, hover: hov ?? n.svc ?? n.plotHot ?? null, noTip: !hov, runCard: runCardView() };
+  const g = S.g, n = N(), build: Record<string, { fx: string[]; says: string[]; cost: number[][] }> = {}, levels: Record<string, number> = {};
+  for (const c of CITY) { build[c.id] = { fx: ['', ...c.effect], says: ['', 1, 2, 3].map(l => (l ? buildSays(c, l as number) : '')), cost: c.gold.map((gg, k) => [gg, c.mats[k]]) }; levels[c.id] = g.furniture[c.id] ?? 0; }
+  return { build, levels, mins: { build: T.COST_FURNITURE_MIN, travel: T.COST_TRAVEL_MIN }, gold: g.gold, souls: g.mats, hover: hov ?? n.svc ?? n.plotHot ?? null, noTip: !hov, runCard: runCardView() };
 }
 
 export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag: null, hover: -1 }, treeHov: string | null = null, townHov: string | null = null) {
@@ -447,7 +448,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   const boss = n.floor % T.CHECKPOINT_EVERY === 0 ? ' · boss floor' : '';
   const corner = {
     where: `${placeOf(n.floor)} · floor ${n.floor} · battle ${Math.min(n.battleIdx + 1, T.BATTLES_PER_FLOOR)}/${T.BATTLES_PER_FLOOR}${map}${boss}`,
-    flow: n.flow.toFixed(1), flowBar: (n.flow - T.FLOW_MIN) / (T.FLOW_MAX - T.FLOW_MIN), flowGlow: nowMs < flowGlowUntil,
+    flow: n.flow.toFixed(1), flowBar: (n.flow - T.FLOW_MIN) / (T.FLOW_MAX - T.FLOW_MIN), flowGlow: nowMs < flowGlowUntil, flowTip: flowTip(),
   };
     const u = unbanked();
   const bar = barView(order.map(o => o.h));
@@ -469,7 +470,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
     open: e.shut >= 0 ? Math.max(0, 1 - e.shut / (e.big ? T.ENTRY_SHUT_SEC : T.ENTRY_SHUT_SMALL_SEC)) : e.big ? 1 : Math.min(1, n.phase === 'enter' ? n.phaseT / T.ENTRY_OPEN_SEC : 1) } : null;
   // the front layer goes see-through (#214): in a fight, and while the party stands for loot or a curio
   const see = n.phase === 'battle' || n.phase === 'loot' || n.phase === 'curio' || holding;
-  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), portalTip: portalTip(n.phase === 'battle'), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null };
 }
 
@@ -498,18 +499,18 @@ function heroCard(i: number) {
   if (!h) return null;
   const [a, b] = HOME_POSITIONS[h.id];
   const lines: [string, string][] = [['h', HERO_NAME[h.id]], ['c', HERO_CLASS[h.id]]];   // name, then the class in its colour (cast of 2026-11-27)
-  if (outOfPosition(h)) lines.push(['-', `Out of position: ${h.id === 'healer' ? 'heals' : 'hits'} at ${Math.round(T.OUT_OF_POSITION_MULT * 100)}%. His positions are ${a} to ${b}.`]);
+  if (outOfPosition(h)) lines.push(['-', `Wrong spot: he ${h.id === 'healer' ? 'heals' : 'hits'} at ${Math.round(T.OUT_OF_POSITION_MULT * 100)}%. He belongs in spots ${a} to ${b} (1 is the front).`]);
   const A = AURAS[h.id], to: string[] = [];
   const front = S.g.heroes[i - 1], back = S.g.heroes[i + 1];
   if (A.front && front) to.push(`${heroLabel(front.id)}, in front of him,`);
   if (A.back && back) to.push(`${heroLabel(back.id)}, behind him,`);
   if (h.downed) lines.push(['-', 'Down: his aura is gone.']);
   else if (to.length) lines.push(['+', `${to.join(' and ')} ${to.length > 1 ? A.gives.replace(/^\w+/, w => PLURAL[w] ?? w) : A.gives}.`]);
-  else lines.push(['n', `Nobody stands where his aura reaches.`]);
-  lines.push(['n', `Position ${i + 1}. ${outOfPosition(h) ? 'Drag him back. Away, the line stays broken.' : 'Drag him onto another hero to swap.'}`]);
+  else lines.push(['n', 'His aura (a bonus for the heroes next to him) reaches nobody here.']);
+  lines.push(['n', `Spot ${i + 1} in the marching order. ${outOfPosition(h) ? 'Drag him back where he belongs.' : 'Drag him onto another hero to swap them.'}`]);
   return { x: heroX(i), lines };
 }
-const PLURAL: Record<string, string> = { takes: 'take', gets: 'get', regenerates: 'regenerate' };
+const PLURAL: Record<string, string> = { takes: 'take', gets: 'get', regenerates: 'regenerate' };   // AURAS' gives, for two heroes ("get back 1%")
 
 function windLabel(e: Enemy): string {
   const m = moveOf(e) ?? '';
@@ -530,21 +531,21 @@ function buffList() {
   // run blessings sit right-most: the curio's icon in a dashed frame, "run" (grid doc §5c)
   const counts = new Map<string, number>();
   for (const b of n.run?.blessings ?? []) counts.set(b, (counts.get(b) ?? 0) + 1);
-  for (const [id, k] of counts) { const d = BLESSINGS[id as BlessingId]; out.push({ picon: d.icon, run: true, label: k > 1 ? `x${k}` : 'run', tip: `${d.name}, this run: ${d.got}. Cost: ${d.cost}.` }); }
+  for (const [id, k] of counts) { const d = BLESSINGS[id as BlessingId]; out.push({ picon: d.icon, run: true, label: k > 1 ? `x${k}` : 'trip', tip: blessingTip(id as BlessingId, k) }); }
   const add = (icon: string, left: number, max: number, tip: string, bad = false) => out.push({ icon, label: `${Math.ceil(left)}s`, bad, sweep: max ? 1 - left / max : undefined, tip });
-  if (n.boost > 0) add('can', n.boost, T.MONSTER_BOOST_SEC, 'Goblin Fuel: party acts 30% faster');
-  if (n.crash > 0) add('crash', n.crash, T.MONSTER_CRASH_SEC, 'Sugar crash: party slower', true);
-  if (n.lastStand > 0) add('shield', n.lastStand, T.LAST_STAND_SEC, 'Last Stand: nobody drops below 1 HP');
-  if (n.taunt > 0) add('taunt', n.taunt, ABILITIES.knight[1].dur ?? 5, 'Taunt: enemies hit the knight');
-  if (n.ward > 0) add('ward', n.ward, ABILITIES.healer[2].dur ?? 6, 'Ward: party protected');
+  if (n.boost > 0) add('can', n.boost, T.MONSTER_BOOST_SEC, `Goblin Fuel\nThe party acts ${Math.round(T.MONSTER_SPEED * 100)}% faster. A sugar crash follows.`);
+  if (n.crash > 0) add('crash', n.crash, T.MONSTER_CRASH_SEC, `Sugar crash\nAfter the Goblin Fuel: the party acts ${Math.round(-T.MONSTER_CRASH_SPEED * 100)}% slower.`, true);
+  if (n.lastStand > 0) add('shield', n.lastStand, T.LAST_STAND_SEC, 'Last Stand\nNo hero can drop below 1 health.');
+  if (n.taunt > 0) add('taunt', n.taunt, ABILITIES.knight[1].dur ?? 5, 'Taunt\nEvery enemy attacks the knight.');
+  if (n.ward > 0) add('ward', n.ward, ABILITIES.healer[2].dur ?? 6, `Ward\nThe party takes ${Math.round((1 - wardTaken()) * 100)}% less damage.`);
   for (const b of n.partyBuffs) {
-    if (b.fights !== undefined) out.push({ icon: 'cleave', label: 'next', tip: `${b.name}: party +${Math.round(b.dmg * 100)}% damage for the next fight` });
-    else if (b.floor) out.push({ icon: b.dmg < 0 ? 'crash' : 'cleave', label: 'floor', bad: b.dmg < 0, tip: `${b.name}: party ${Math.round(b.dmg * 100)}% damage until the next floor` });
-    else add(b.dmg < 0 ? 'crash' : 'hellfire', b.t, b.max, `${b.name}: party ${b.dmg >= 0 ? '+' : ''}${Math.round(b.dmg * 100)}% damage${b.speed ? `, +${Math.round(b.speed * 100)}% speed` : ''}`, b.dmg < 0);
+    if (b.fights !== undefined) out.push({ icon: 'cleave', label: 'next', tip: `${b.name}\nThe party deals ${Math.round(b.dmg * 100)}% more damage in the next fight.` });
+    else if (b.floor) out.push({ icon: b.dmg < 0 ? 'crash' : 'cleave', label: 'floor', bad: b.dmg < 0, tip: `${b.name}\nThe party deals ${Math.round(Math.abs(b.dmg) * 100)}% ${b.dmg < 0 ? 'less' : 'more'} damage until the next floor.` });
+    else add(b.dmg < 0 ? 'crash' : 'hellfire', b.t, b.max, `${b.name}\nThe party deals ${Math.round(Math.abs(b.dmg) * 100)}% ${b.dmg < 0 ? 'less' : 'more'} damage${b.speed ? ` and acts ${Math.round(b.speed * 100)}% faster` : ''}.`, b.dmg < 0);
   }
-  if (n.goodDog > 0) add('judge', n.goodDog, T.GOOD_BOY_SEC, `Good Boy: loot goblins x${T.GOOD_BOY_GOBLIN}`);
-  if (n.sulk > 0) add('crash', n.sulk, T.CURIO_SULK_SEC, `${heroLabel('mage')} sulks about the guild bank`, true);
-  if (n.guilt > 0) add('crash', n.guilt, T.GUILT_SEC, 'Guilt: party -10% damage', true);
+  if (n.goodDog > 0) add('judge', n.goodDog, T.GOOD_BOY_SEC, `Good Boy\nHe found you a lucky sock: loot goblins show up ${T.GOOD_BOY_GOBLIN} times as often.`);
+  if (n.sulk > 0) add('crash', n.sulk, T.CURIO_SULK_SEC, `${heroLabel('mage')} sulks\nHe read the guild bank log: his damage is ${Math.round(T.CURIO_SULK_DMG * 100)}% lower.`, true);
+  if (n.guilt > 0) add('crash', n.guilt, T.GUILT_SEC, `Guilt\nShe caught you: the party deals ${Math.round(T.GUILT_DMG * 100)}% less damage for a while.`, true);
   return out.slice(0, 7);
 }
 
@@ -566,7 +567,7 @@ function curioView() {
   const choices = c.stage === 'ask'
     ? d.choices.map(ch => {
       const why = curioBlocked(ch.id);
-      return { label: [[curioText(ch.label), why ? 'u4' : 'u6']], cost: [[fit(why || curioText(ch.cost), 19), why ? 'u4' : 'u5']], act: why ? '' : 'curio', arg: ch.id, tip: why || curioText(ch.tip ?? ch.cost) };
+      return { label: [[curioText(ch.label), why ? 'u4' : 'u6']], cost: [[fit(why || curioText(ch.cost), 19), why ? 'u4' : 'u5']], act: why ? '' : 'curio', arg: ch.id, tip: why || (ch.tip ? curioText(ch.tip) : ch.id in BLESSINGS ? blessChoiceTip(ch.id as BlessingId) : curioText(ch.cost)) };
     })
     : [{ label: [[c.stage === 'pick' ? 'Picking the lock' : 'Sneaking', 'u6']], cost: [[fit(`Eyes on it: ${Math.ceil(c.t)} s`, 19), 'u5']], act: '', arg: '', tip: '' }];
   return { x: Math.round(at?.x ?? T.CURIO_STOP_X), px: d.sprite, ...curioLook(at, c.stage, c.stage === 'ask' ? 0 : 1 - Math.max(0, c.t / c.max)), card: { title: d.name, line: d.line, timer: c.stage === 'ask' ? Math.max(0, c.t / c.max) : 1 - Math.max(0, c.t / c.max), choices } };

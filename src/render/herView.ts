@@ -6,6 +6,7 @@ import { lapSitQ } from '../systems/lapsit';
 import { S, N } from '../core/state';
 import { on } from '../systems/week';
 import { T } from '../config/tuning';
+import { tip } from '../ui/tipText';
 import { moodZone } from '../systems/meters';
 import { hasLife } from '../systems/affixes';
 import { END_HINT } from '../data/tips';
@@ -141,23 +142,31 @@ export function herView(hover = '') {
 
 /** Tooltips for the panel's hit regions (her PC-98 tooltip look comes with the small pieces, V11). */
 export function herTip(key: string): string {
-  const n = N();
+  const n = N(), pc = (v: number) => `${Math.round(v * 100)}%`;
   switch (key) {
-    case 'mood': return 'Her mood. It sours when she catches you or you ignore her, and recovers when you are sweet.';
-    case 'heard': return 'The last thing you heard her do, and where. Her sounds tell you where she is.';
-    case 'patience': return `Patience ${Math.round(100 - n.mood)}. Every heart she loses brings her to your door sooner.`;
-    case 'caught': return `Caught ${n.catches} tonight. Every catch brings Guilt; the 1st also resets Flow, the 3rd turns your monitor off.`;
-    case 'goodwill': return `Goodwill: earned with her. ${T.GOODWILL_RAID} buys a Raid night, ${T.GOODWILL_FORGIVE} forgives a catch.`;
-    case 'noise': return `Your Noise.${n.apt.asleep ? ` Above ${T.WAKE_NOISE_FLOOR} it wakes her.` : ' How much reaches her depends on where she is.'}`;
-    case 'wake': return `Waking up ${Math.round(n.apt.wake)}. At ${T.WAKE_TEXT} she texts you; full, she gets up.`;
-    case 'plate': return 'Take it and say thanks: the party heals.';
-    case 'ask': return `Go and bring it. You're away from the PC for a few seconds; the party fights on. Ignore her and she gets it herself, by way of your door (Mood +${T.ASK_IGNORE_MOOD}).`;
-    case 'coming': return 'Go to bed with her. The night ends here, like Sleep, and the morning is the best one. No Witching Hour tonight.';
-    case 'cuddleYes': return 'Go to her. The party fights on without you.';
-    case 'cuddleNo': return 'Stay. She will not be happy.';
-    case 'door': return on('lean') ? 'Your door. Hold it to lean in and watch. Leaning, the wheel opens it wider and the right button looks closer.' : 'Your door. Hold it to peek out: the crack shows what she is doing.';   // lean in's controls (#196: the record and this tooltip)
-    case 'headset': return n.headset ? 'Headset: on. Click your head or press H to take it off and hear her again.' : `Headset: click your head or press H. After ${T.ZONE_FILL_SEC} s you are in the Zone, but you can't hear her.`;   // the shared tooltip (#103)
-    case 'plan': return 'The plan: who hears you, what the crack shows. Click it to open it.';
+    case 'mood': return tip('Her mood', 'It sours when she catches you gaming or you ignore her, and gets better when you are sweet to her.',
+      'If it runs out, she pulls the plug: the night ends, this trip is lost, and so is half your bag.');
+    case 'heard': return tip('Last heard', 'The last thing you heard her do, and where. Her sounds tell you where she is.');
+    case 'patience': return tip(`Her patience: ${Math.round(100 - n.mood)}`, 'The hearts. Every heart she loses brings her to your door sooner. Being sweet wins them back.');
+    case 'caught': return tip(`Caught ${n.catches} tonight`, `Every catch sours her mood, and guilt makes the party deal ${pc(T.GUILT_DMG)} less damage for ${T.GUILT_SEC} s.`,
+      'The 1st catch also resets Flow. The 3rd turns your monitor off.');
+    case 'goodwill': return tip(`Goodwill: ${Math.round(S.g.goodwill)}`, 'Earned by being good to her: answering her, cuddles, chats.',
+      `At ${T.GOODWILL_RAID} you can text her for a Raid night (no visits for a while). At ${T.GOODWILL_FORGIVE} she lets one catch go, once a night.`);
+    case 'noise': return tip('Your Noise', 'How loud you are: clicks, critical hits, cans, swearing at the screen. If she hears it, she comes to check.',
+      n.apt.asleep ? `She is asleep: above ${T.WAKE_NOISE_FLOOR} Noise she starts waking up.` : 'How much reaches her depends on where she is.');
+    case 'wake': return tip(`Waking up: ${Math.round(n.apt.wake)}`, `She is stirring. At ${T.WAKE_TEXT} she texts you; when it's full, she gets up.`);
+    case 'plate': return tip('The plate', 'Take it and say thanks: the party heals.');
+    case 'ask': return tip('She needs something', "Go and bring it. You're away from the PC for a few seconds; the party fights on without you.", 'Ignore her and she gets it herself, by way of your door, and her mood sours.');
+    case 'coming': return tip('Come to bed', 'Go to bed with her. The night ends here like Sleep (this trip is kept), and the morning is the best one.', 'No Witching Hour tonight.');
+    case 'cuddleYes': return tip('Go to her', 'A cuddle. Done well, her mood gets better, you earn Goodwill, and the party hits harder in the next fight.', 'The party fights on without you meanwhile.');
+    case 'cuddleNo': return tip('Stay', 'Keep playing. She will not be happy.');
+    case 'door': return on('lean')
+      ? tip('Your door', 'Hold it to lean in and watch the hallway. While leaning, the mouse wheel opens it wider, and the right button looks closer.')
+      : tip('Your door', 'Hold it to peek out: the crack shows what she is doing.');   // lean in's controls (#196: the record and this tooltip)
+    case 'headset': return n.headset
+      ? tip('Headset: on', 'Click your head or press H to take it off and hear her again.')
+      : tip('Headset', `Click your head or press H to put it on. After ${T.ZONE_FILL_SEC} s you are in the Zone (better Flow and drops), but you can barely hear her.`);   // the shared tooltip (#103)
+    case 'plan': return tip('The plan', 'A map of the flat: who hears you from where, and what the door crack shows. Click to open it.');
     default: return '';
   }
 }
