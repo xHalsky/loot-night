@@ -202,6 +202,16 @@ The approved 16-bit town (grid doc 6), plus:
   cathedral (it replaced the Dungeon Portal, #210) like a gothic arch; **a crimson heart-light** where they meet over
   its gable. The Church built its cathedral in the angel's chest; the crypt under it is the first biome.
 - **The fountain's statue is the broken halo,** iron, standing in the basin, its spark in the gap.
+- **The buildings are not in the lore yet** (#224): the v2 pass changed the town's weather, the ribs, the fountain and
+  the cathedral; the eight buildings are still the 16-bit town's generic fantasy. Three directions are mocked up in the
+  renderer on the four services (`render/page/townlore.js`, `PK.townStyle('a' | 'b' | 'c')`, `python3 test/townlore.py`):
+  **A, the Church's town** (the Church runs the trades: the Appraiser a chapel with an angel's eye as a relic in its rose
+  window, the Auction House a Tithe Hall with a pulpit, the Merchant an almonry cloister, the Forge a bell foundry
+  melting angel iron); **B, built from the angel** (the town scavenged from the wreck: the Appraiser one of the angel's
+  eyes on a scaffold, the Auction House a hall under a fallen wing, the Merchant a shop in a fallen helm, the Forge a
+  smelter in the breached breastplate); **C, the penitent town** (folk horror under the Inquisition: a crooked tarred
+  Witness House with a painted eye and a crow cage, an Oath Hall with a gibbet sign and oaths nailed to the door, a
+  peddler's yard with a straw effigy, a black smithy with horseshoes against ill luck). Paweł picks; the plots follow.
 
 ## 6. The title art and the logo
 

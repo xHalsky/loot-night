@@ -835,14 +835,15 @@ function buildTownLayer() {
   bScenery();
   // the named buildings, each tagged for the hover halo
   const tagBy = (id, fn) => { const k = SPOTS.findIndex((s) => s.id === id) + 1, V0 = L.V.slice(), M0 = L.M.slice(), E0 = L.E.slice(); fn(); for (let i = 0; i < W * H; i++) if (L.V[i] !== V0[i] || L.M[i] !== M0[i] || L.E[i] !== E0[i]) L.BT[i] = k; };
-  tagBy('portal', bCathedral); tagBy('appraiser', bAppraiser); tagBy('library', plotLevel('library') ? bLibrary : bLibrary0); tagBy('auction', bAuction);
-  tagBy('treasury', plotLevel('treasury') ? bTreasury1 : bTreasury0); tagBy('merchant', bMerchant); tagBy('training', plotLevel('training') ? bTraining : bTraining0); tagBy('forge', bForge); tagBy('inn', plotLevel('inn') ? bInn : bInn0);
+  const alt = loreStyle(), b = (id, fn) => (alt && alt[id]) || fn;   // a lore mockup (#224, townlore.js) swaps the services
+  tagBy('portal', bCathedral); tagBy('appraiser', b('appraiser', bAppraiser)); tagBy('library', plotLevel('library') ? bLibrary : bLibrary0); tagBy('auction', b('auction', bAuction));
+  tagBy('treasury', plotLevel('treasury') ? bTreasury1 : bTreasury0); tagBy('merchant', b('merchant', bMerchant)); tagBy('training', plotLevel('training') ? bTraining : bTraining0); tagBy('forge', b('forge', bForge)); tagBy('inn', plotLevel('inn') ? bInn : bInn0);
   for (const [lx, ly] of LANTERNS) { lampPost(lx, ly); tl(lx, ly - 7, 20, 0.5, WARMC); }
   DXV = 0;
   castShadows(L);
   for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) { const i = y * W + x; if (L.E[i] && L.M[i] === M_LOOT && L.V[i] > 0.7 && hash(x, y, 71) < 0.12) tl(x, y + 2, 9, 0.18, WARMC); }
   bakeLM(L);
-  L.chimneys = [...CHIMS, [217, 122]];
+  L.chimneys = [...CHIMS, alt?.chimney ?? [217, 122]];
   return (TOWN_LAYER = L);
 }
 let TOWN_LAYER = null;
@@ -944,17 +945,19 @@ function townLife(F, t, lights, o) {
     lights.push({ x: fx, y: fy, r: 26, i: 0.3, c: COLDC }); }
   // two strings of lights across the plaza
   for (const [a, b] of [[[121, 82], [212, 82]], [[121, 123], [212, 123]]]) for (let k = 0; k <= 22; k++) { const q = k / 22, x = Math.round(lerp(a[0], b[0], q)), y = Math.round(lerp(a[1], b[1], q) + Math.sin(q * Math.PI) * 4); put(x, y, (k + Math.floor(t * 2)) % 5 === 0 ? 0.7 : 1, M_LOOT, 1); }
+  const alt = loreStyle();
+  if (alt) alt.life(F, t, lights);   // a lore mockup's own life (#224)
   // appraiser: runes circling the spire crystal, the appraiser in a rune circle with a customer
-  for (let k = 0; k < 5; k++) { const an = t * 1.6 + k * 1.256; put(Math.round(40 + Math.cos(an) * 6), Math.round(2 + Math.sin(an) * 2), 0.9, M_MAGIC, 1); }
-  for (let a = 0; a < 40; a++) { const an = a / 40 * 6.283 - t; if (a % 3) put(Math.round(36 + Math.cos(an) * 6), Math.round(77 + Math.sin(an) * 2), 0.7, M_MAGIC, 1); }
+  if (!alt) for (let k = 0; k < 5; k++) { const an = t * 1.6 + k * 1.256; put(Math.round(40 + Math.cos(an) * 6), Math.round(2 + Math.sin(an) * 2), 0.9, M_MAGIC, 1); }
+  if (!alt) for (let a = 0; a < 40; a++) { const an = a / 40 * 6.283 - t; if (a % 3) put(Math.round(36 + Math.cos(an) * 6), Math.round(77 + Math.sin(an) * 2), 0.7, M_MAGIC, 1); }
   // forge: the hearth roaring, sparks off the anvil, smoke from the tall chimney
-  for (let k = 0; k < 14; k++) { const x = 190 + k * 1.6, h = 4 + Math.round(5 * (0.5 + 0.5 * Math.sin(t * 10 + k * 1.7))); for (let j = 0; j < h; j++) put(Math.round(x), 186 - j, 1 - j * 0.07, M_LOOT, 1); }
-  lights.push({ x: 199, y: 178, r: 40, i: 0.35 + 0.15 * Math.sin(t * 9), c: FIREC });
-  { const hit = (t * 2.2) % 1 < 0.15; folk(229, 182, 'smith', t, 0, 1, { raise: hit ? null : M_STONE }); if (hit) { for (let k = 0; k < 7; k++) put(Math.round(232 + Math.cos(k) * 4 * ((t * 2.2) % 1 / 0.15)), Math.round(178 - Math.abs(Math.sin(k)) * 4 * ((t * 2.2) % 1 / 0.15)), 1, M_LOOT, 1); lights.push({ x: 232, y: 178, r: 18, i: 0.6, c: FIREC }); } }
-  smoke(258, 176, t, 3, 10);
+  if (!alt) for (let k = 0; k < 14; k++) { const x = 190 + k * 1.6, h = 4 + Math.round(5 * (0.5 + 0.5 * Math.sin(t * 10 + k * 1.7))); for (let j = 0; j < h; j++) put(Math.round(x), 186 - j, 1 - j * 0.07, M_LOOT, 1); }
+  if (!alt) lights.push({ x: 199, y: 178, r: 40, i: 0.35 + 0.15 * Math.sin(t * 9), c: FIREC });
+  if (!alt) { const hit = (t * 2.2) % 1 < 0.15; folk(229, 182, 'smith', t, 0, 1, { raise: hit ? null : M_STONE }); if (hit) { for (let k = 0; k < 7; k++) put(Math.round(232 + Math.cos(k) * 4 * ((t * 2.2) % 1 / 0.15)), Math.round(178 - Math.abs(Math.sin(k)) * 4 * ((t * 2.2) % 1 / 0.15)), 1, M_LOOT, 1); lights.push({ x: 232, y: 178, r: 18, i: 0.6, c: FIREC }); } }
+  if (!alt) smoke(258, 176, t, 3, 10);
   // chimney smoke everywhere, sparks from the forge chimney
   for (const [i0, [sx, sy]] of (TOWN_LAYER.chimneys || []).entries()) smoke(sx, sy, t, i0, i0 === TOWN_LAYER.chimneys.length - 1 ? 26 : 16);
-  for (let k = 0; k < 5; k++) { const q = (t * 0.5 + k / 5) % 1; put(Math.round(218 + Math.sin(q * 9 + k) * 3), Math.round(122 - q * 22), 1 - q * 0.7, M_LOOT, 1); }
+  if (!alt) for (let k = 0; k < 5; k++) { const q = (t * 0.5 + k / 5) % 1; put(Math.round(218 + Math.sin(q * 9 + k) * 3), Math.round(122 - q * 22), 1 - q * 0.7, M_LOOT, 1); }
   // training grounds: two sparring in the ring (once it is built)
   if (plotLevel('training')) { const sw = Math.sin(t * 5); folk(119 + Math.round(sw), 173, 'knight', t, 0, 1); folk(128 - Math.round(sw), 173, 'folkC', t, 0, -1); if (sw > 0.9) put(124, 168, 1, M_STONE, 1); }
   if (plotLevel('training')) { for (const tx of [112, 124]) flame(tx, 139, t, tx * 7, M_LOOT, 3); for (const [bx, by] of [[86, 182], [150, 182]]) flame(bx, by - 1, t, bx * 11, M_LOOT, 3); }

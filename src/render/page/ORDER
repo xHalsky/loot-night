@@ -10,6 +10,7 @@ paths.js
 positions.js
 townkit.js
 town.js
+townlore.js
 townpanel.js
 tree.js
 desk.js

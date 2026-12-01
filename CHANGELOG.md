@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.146.1 (2026-12-01)
+
+- **Mockups: Ravenhold's buildings in the Age of Judgment's lore, three directions** (#224, Paweł asked whether the
+  buildings went through the lore redesign: they hadn't). A, the Church's town; B, built from the angel's wreck; C,
+  the penitent folk-horror town; each redraws the four services in their own footprints with their own life
+  (`render/page/townlore.js`, `PK.townStyle`, `test/townlore.py`). Not in play: the game draws the town as before.
+
 ## 0.146.0 (2026-12-01)
 
 - **Gold sinks: the Merchant gambles, the Salvage Forge rerolls a stat** (#221, Paweł approved both). From week two
