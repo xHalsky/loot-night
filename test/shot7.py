@@ -11,9 +11,9 @@ async def main():
         await pg.evaluate("document.querySelector('[data-act=newGame]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))"); await pg.evaluate("()=>{window.__lootnight.S.g.howto=false}")
         await pg.evaluate("document.querySelector('[data-act=gate]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
         await pg.wait_for_timeout(5500)
-        await pg.keyboard.press('w')
+        await pg.keyboard.press('s')   # the mage's Frost (#218: the mage is A S D)
         await pg.keyboard.press('2')
-        await pg.keyboard.press('s')
+        await pg.keyboard.press('x')   # the priest's Ward (Z X C)
         for i in range(8):
             await pg.wait_for_timeout(350)
             await pg.screenshot(path=f'test/v{i}.png', clip={'x':300,'y':10,'width':650,'height':410})

@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.142.0 (2026-12-01)
+
+- **The skill keys run down the keyboard in the starting order** (#218, Paweł: Hixx is second in the order but had
+  the lowest row): Dutch 1 2 3, Hixx Q W E, Hudzor A S D, Arkbishop Z X C (ultimates 3, E, D, C). The keys stay with
+  the hero wherever he stands (an enemy's Hook or Shove reorders the party mid-fight; keys by slot would remap under
+  the fingers). The skill bar, the tooltips and the desk keyboard's backlight (Q W E ember, A S D arcane, Z X C gold)
+  follow. `test/between.py` presses the new keys and waits for the way in (#211).
+
 ## 0.141.2 (2026-11-30)
 
 - **Excel's music, redone as the corporate lounge** (#216, Paweł on 0.141.1: it sounded like retro JRPG town music).

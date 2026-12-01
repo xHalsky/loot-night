@@ -11,7 +11,7 @@ feed's welcome and the boys' chat. The game itself keeps its own title on the ti
 Lance. A save from before the rogue was in from night 1 gets him at the next night, second in line, at the party's
 lowest level, with a feed line. Nobody picks up the loot: you do, by hand (#189; see Loot on the floor in
 [loot.md](loot.md)), and Hixx learns to (Light Fingers, [trees.md](trees.md)).
-Party and guild chat use the character names, as an MMO would; the friends' phone calls use their real names. The rogue's colour is ember (`#c16229`); Z, X and C light up ember on the desk keyboard.
+Party and guild chat use the character names, as an MMO would; the friends' phone calls use their real names. The rogue's colour is ember (`#c16229`); Q, W and E light up ember on the desk keyboard.
 **Every place that names a hero shows his class** (Knight, Rogue, Mage, Priest), from the one table in `heroes.ts`
 that the renderer reads too (`PK.heroNames`): on a card or tooltip the name is line 1 and the class line 2 in the class
 colour (knight steel, rogue ember, mage violet, priest gold); in a line of text "Hudzor (Mage)" (`heroLabel`); in a
@@ -156,9 +156,9 @@ automatically. 4, R and F stay dark.
 | Hero | Skill 1 | Skill 2 (the tree) | Ultimate (the tree) |
 |---|---|---|---|
 | Knight (1, 2, 3) | Taunt: enemies hit the knight for 5 s, marks them Taunted | Bash: 2x to the front enemy, 1.5 s stun, Stagger; interrupts SMASH | Last Stand: for `LAST_STAND_SEC` (6 s) no hero can drop below 1 HP |
-| Rogue (Z, X, C) | Backstab: 3x to the front enemy, x`MARK_STAGGER_BACKSTAB` (2) on Staggered (spends it); cd 8 | Smoke Bomb: enemies miss `SMOKE_MISS` (50%) of their attacks for `SMOKE_SEC` (4 s); big moves still land; cd 14 | Heist: for `HEIST_SEC` (8 s) every kill drops an item |
-| Mage (Q, W, E) | Fire: 1x to every enemy | Frost: 2.6x to the front enemy, Chill | Cataclysm: `CATACLYSM_POWER` (8x) to every enemy, double on Staggered or Chilled |
-| Healer (A, S, D) | Mend: heals the party | Ward: 40% less damage for 6 s | Miracle: revives every downed hero and fully heals the party |
+| Rogue (Q, W, E) | Backstab: 3x to the front enemy, x`MARK_STAGGER_BACKSTAB` (2) on Staggered (spends it); cd 8 | Smoke Bomb: enemies miss `SMOKE_MISS` (50%) of their attacks for `SMOKE_SEC` (4 s); big moves still land; cd 14 | Heist: for `HEIST_SEC` (8 s) every kill drops an item |
+| Mage (A, S, D) | Fire: 1x to every enemy | Frost: 2.6x to the front enemy, Chill | Cataclysm: `CATACLYSM_POWER` (8x) to every enemy, double on Staggered or Chilled |
+| Healer (Z, X, C) | Mend: heals the party | Ward: 40% less damage for 6 s | Miracle: revives every downed hero and fully heals the party |
 
 Hixx's auto attack (Stab) hits the front enemy. His stats (*start*): HP 85, attack 12, armor 3, speed 13,
 crit 12, luck 5. Pickpocket is not in the kit: Heist covers its ground (decisions 2026-11-20).
@@ -601,6 +601,14 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
 
 ## Decisions
 
+- **The skill keys run down the keyboard in the starting order, and stay with the hero** (0.142.0, #218; Paweł,
+  2026-12-01: Hixx is second in the order but had the lowest row, Z X C; keys by the starting order or by the slot?).
+  Dutch 1 2 3, Hixx Q W E, Hudzor A S D, Arkbishop Z X C (the ultimates 3, E, D, C); the desk keyboard's backlight
+  follows (Q W E ember, A S D arcane, Z X C gold). Keys belong to the hero, as decided for the marching order
+  (2026-11-20): an enemy's Hook or Shove reorders the party mid-fight, so keys by slot would remap under the player's
+  fingers (Mend's key firing Backstab), and the player learns "heal" as a place on the keyboard, not a slot. The cost:
+  after a swap the bar's groups (which follow the order) read out of the keyboard's row order; each shows its own keys.
+  Rejected: keys by slot; keeping Z X C on the rogue (he got the leftover row when he joined last).
 - **The first biome has three looks: the cathedral's nave, its crypt, a boss's vault** (0.140.0, #215; Paweł,
   2026-11-30: the party comes into the cathedral, so floor 1 a cathedral floor above ground, the floors under it its
   basement, tombed up, with more in both layers "as this is the place where testers will spend the most time now", and a

@@ -249,7 +249,7 @@ function treePanelView(hov: string | null) {
 
 const PAGE_ID: Record<HeroId, string> = { knight: 'knight', rogue: 'rogue', mage: 'mage', healer: 'priest' };
 const PH: Record<string, number> = { knight: 2.6, rogue: 3.4, mage: 1.3, priest: 0 };
-const KEYS: Record<HeroId, string[]> = { knight: ['1', '2', '3'], rogue: ['Z', 'X', 'C'], mage: ['Q', 'W', 'E'], healer: ['A', 'S', 'D'] };
+const KEYS: Record<HeroId, string[]> = { knight: ['1', '2', '3'], rogue: ['Q', 'W', 'E'], mage: ['A', 'S', 'D'], healer: ['Z', 'X', 'C'] };   // data/heroes.ts HOTKEYS (#218)
 const PAGE_SLOT: Record<string, number> = { knight: 0, rogue: 1, mage: 2, priest: 3 };   // hud.js HEROES order
 // where everyone stands: core/arena.ts (grid doc §4b, §4c); the systems place numbers and drops there too
 const RIG: Record<string, { rig: string; o?: Record<string, unknown> }> = {

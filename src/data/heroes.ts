@@ -47,9 +47,9 @@ export const HERO_COLORS: Record<HeroId, string> = { knight: '#3d6fb4', rogue: '
 // and the ultimate on the third key; 4, R and F stay dark.
 export const HOTKEYS: Record<HeroId, string[]> = {
   knight: ['', '1', '2', '3'],   // slot 0 is the auto attack: always on, no key
-  rogue: ['', 'z', 'x', 'c'],
-  mage: ['', 'q', 'w', 'e'],
-  healer: ['', 'a', 's', 'd'],
+  rogue: ['', 'q', 'w', 'e'],   // one keyboard row per hero, down the rows in the starting order (#218): the keys stay
+  mage: ['', 'a', 's', 'd'],    // with the hero wherever he stands (Hook and Shove move heroes mid-fight)
+  healer: ['', 'z', 'x', 'c'],
 };
 /** The ultimate's slot (charged in fights, always manual). */
 export const ULT_SLOT = 3;

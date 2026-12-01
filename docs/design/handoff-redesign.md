@@ -51,8 +51,9 @@ the redesign is in, once the numbers are tuned (decided 2026-11-24), so it no lo
 - **Ultimates:** a charge meter per hero that fills over `ULT_CHARGE_SEC` (*start* 20) seconds of combat (it
   only fills during fights, never between them). Always manual, never autocast. The 4th well in the skill bar
   (now a locked placeholder) becomes the ultimate.
-- **Keys, one keyboard row per hero, ultimate on the 4th key:** Knight 1 2 3 + 4, Mage Q W E + R,
-  Priest A S D + F, Rogue Z X C + V. Keys belong to the hero, not to the position.
+- **Keys, one keyboard row per hero:** Knight 1 2 3, Rogue Q W E, Mage A S D, Priest Z X C, down the rows in the
+  starting order (#218; the ultimate on the third key since three slots a hero). Keys belong to the hero, not to the
+  position.
 - **Away:** when the RPG is not on screen (Excel, switching, monitor off, hands busy), manual skills and
   ultimates are not cast. Only bought autocasts fire (step 2). Remove the old autopilot skill use
   (`AUTOPILOT_HEAL_BELOW`, `AUTOPILOT_NO_TANK` and the rest of that logic); the party still fights with auto
@@ -207,12 +208,12 @@ No blessing cards. The choice at the end of a floor is the route, on the parchme
 | Slot | Skill | Effect (*start* values) |
 |---|---|---|
 | Auto | Stab | Hits the front enemy |
-| Z | Backstab | Big hit on the front enemy (power 3), ×2 on Staggered (combos with Bash). cd 8 |
-| X | Smoke Bomb | Enemies miss 50% of their attacks for 4 s. cd 14 |
-| C | Pickpocket | A hit (power 1) that rolls an extra gold drop. cd 10 |
-| V | Heist (ultimate) | For 8 s, every kill drops an item |
+| Q | Backstab | Big hit on the front enemy (power 3), ×2 on Staggered (combos with Bash). cd 8 |
+| W | Smoke Bomb | Enemies miss 50% of their attacks for 4 s. cd 14 |
+| E | Pickpocket | A hit (power 1) that rolls an extra gold drop. cd 10 |
+| E | Heist (ultimate; Pickpocket dropped, three slots a hero) | For 8 s, every kill drops an item |
 
-- Class tile colour and keyboard backlight colour for Z X C V: pick one that doesn't clash with the meaning
+- Class tile colour and keyboard backlight colour for the rogue's row (Q W E since #218): pick one that doesn't clash with the meaning
   colours (not crimson, gold, moss or cyan).
 - Party cards, the skill bar and the side panel all go to 4 heroes.
 

@@ -106,7 +106,7 @@ const KEYROWS = [
 ];
 // hotkeys light up in the colour of what they drive: knight steel, rogue ember, mage arcane, priest gold;
 // Tab (Excel) green; H (headset, Zone) cyan; G (Goblin Fuel) moss
-const KEYLIT = { '1': 'steel', '2': 'steel', '3': 'steel', Z: 'ember', X: 'ember', C: 'ember', Q: 'arcane', W: 'arcane', E: 'arcane', A: 'gold', S: 'gold', D: 'gold', Tab: 'g5', H: 's6', G: 'g5' };
+const KEYLIT = { '1': 'steel', '2': 'steel', '3': 'steel', Q: 'ember', W: 'ember', E: 'ember', A: 'arcane', S: 'arcane', D: 'arcane', Z: 'gold', X: 'gold', C: 'gold', Tab: 'g5', H: 's6', G: 'g5' };
 const KEYGLOW = { steel: [0.6, 0.95, 1.3], ember: [1.4, 0.72, 0.42], arcane: [0.95, 0.65, 1.5], gold: [1.3, 0.9, 0.5], g5: [0.7, 1.2, 0.8], s6: [0.6, 1.05, 1.3] };
 // ---------------------------------------------------------------- the camera
 // First person, looking straight at the monitor; eye level at the monitor's top edge, so the desk's depth lines run
