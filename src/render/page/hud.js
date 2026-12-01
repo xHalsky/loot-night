@@ -280,10 +280,18 @@ function soulGlyph(x, y, dim) { sprite(x, y, SOUL, dim ? { X: 'u3', M: 'u4' } : 
 // footer: gold · Souls on the left, the record on the right
 const FLOW_TIP = 'Flow: watch the fight and the party hits harder. Look away and it falls.';   // its tooltip (#196)
 const SOULS_TIP = 'Souls: from floors, bosses and salvage. They buy skills and buildings. A wipe keeps them.';
+const GOLD_TIP = 'Gold: picked up off the floor, paid by the merchant and for each floor cleared. It buys buildings.';
 function footerMoney(X0, PW, st, hit) {
   const fh = st.trash ? 13 : 11, ty = H - (st.trash ? 8 : 7);   // the bag panels' footer is 2 px taller: the trash can stands in it (#148)
   for (let j = H - fh; j < H; j++) for (let i = X0; i < X0 + PW; i++) putU(i, j, j === H - fh ? 0.02 : j === H - fh + 1 ? 0.62 : lerp(0.34, 0.18, (j - H + fh - 2) / (fh - 3)) + 0.05 * (GR(i, j) - 0.5));
-  let fx = X0 + 4; fx += text(st.gold + ' g', fx, ty, 'tiny', P.gold, { shadow: P.void }); fx += text(' · ', fx, ty, 'tiny', P.u4);
+  // the gold counter (#219): in a run it counts the run's gold too, its part unbanked (dashed under it, as the bag's
+  // unbanked items are); a pile landing makes it swell and shine
+  const bump = st.goldBump || 0, gx = X0 + 4, gw = measure(st.gold + ' g', 'tiny');
+  let fx = gx; fx += text(st.gold + ' g', fx, ty - (bump > 0.5 ? 1 : 0), 'tiny', bump > 0.3 ? P.pale : P.gold, { shadow: P.void });
+  if (st.goldRun > 0) for (let i = 0; i < gw - 4; i += 3) { putI(gx + i, ty + 6, P.gold); putI(gx + i + 1, ty + 6, P.gold); }
+  if (bump > 0) { const k = 1 - bump, sx = gx + Math.round(gw * k), sy = ty - 2 + Math.round(Math.sin(k * 6) * 1); putI(sx, sy, P.moon); putI(sx - 1, sy + 1, P.pale); putI(sx + 1, sy + 1, P.pale); putI(sx, sy + 2, P.pale); }   // a glint running over it
+  if (hit) panelHit(gx - 1, ty - 2, gw + 2, 10, '', '', st.goldRun > 0 ? `Gold: ${st.gold - st.goldRun} banked, ${st.goldRun} from this run. The town portal banks it; a wipe loses it.` : GOLD_TIP);
+  fx += text(' · ', fx, ty, 'tiny', P.u4);
   soulGlyph(fx, ty - 1); const sw = text(String(st.souls ?? st.scraps), fx + 7, ty, 'tiny', P.u6, { shadow: P.void });
   if (hit) panelHit(fx - 1, ty - 2, sw + 10, 9, '', '', SOULS_TIP);   // the live panel: the Souls counter's tooltip (#196)
   text('record ' + st.record, X0 + PW - (st.trash ? 19 : 4), ty, 'tiny', P.u5, { align: 'r', shadow: P.void });

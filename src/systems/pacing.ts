@@ -5,11 +5,12 @@ import { nodeCost } from './tree';
 // encounter and a floor take, and how much drops per minute of combat. Reset at the start of each night.
 export const PACE = { combat: 0, encounters: 0, encounterSum: 0, lastEncounter: 0, floors: 0, floorSum: 0, lastFloor: 0, items: 0, rarePlus: 0, rareWhy: {} as Record<string, number>,
   // loot by hand (#189): drops lost (commons and uncommons; rare and up), holds and the seconds they held the walk, legendaries lost and found, drops taken, runs
-  lostLow: 0, lostHigh: 0, holds: 0, heldSec: 0, lostLeg: 0, legs: 0, picked: 0, pickedHigh: 0, pickedRare: 0, runs: 0 };
+  lostLow: 0, lostHigh: 0, holds: 0, heldSec: 0, lostLeg: 0, legs: 0, picked: 0, pickedHigh: 0, pickedRare: 0, runs: 0,
+  goldPiles: 0, goldTaken: 0, goldLost: 0 };   // gold on the floor (#219): piles dropped, gold taken, gold left (amounts)
 let curBattle = 0, inBattle = false, floorT = 0, lastFloorNo = -1;
 
 export function resetPacing() {
-  Object.assign(PACE, { combat: 0, encounters: 0, encounterSum: 0, lastEncounter: 0, floors: 0, floorSum: 0, lastFloor: 0, items: 0, rarePlus: 0, rareWhy: {}, lostLow: 0, lostHigh: 0, holds: 0, heldSec: 0, lostLeg: 0, legs: 0, picked: 0, pickedHigh: 0, pickedRare: 0, runs: 0 });
+  Object.assign(PACE, { combat: 0, encounters: 0, encounterSum: 0, lastEncounter: 0, floors: 0, floorSum: 0, lastFloor: 0, items: 0, rarePlus: 0, rareWhy: {}, lostLow: 0, lostHigh: 0, holds: 0, heldSec: 0, lostLeg: 0, legs: 0, picked: 0, pickedHigh: 0, pickedRare: 0, runs: 0, goldPiles: 0, goldTaken: 0, goldLost: 0 });
   curBattle = 0; inBattle = false; floorT = 0; lastFloorNo = -1;
 }
 /** A drop hit the floor (systems/loot.ts). */

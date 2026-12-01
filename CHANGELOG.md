@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.143.0 (2026-12-01)
+
+- **Gold drops on the floor, picked up Diablo 1's way** (#219, Paweł). A kill leaves a pile of coins 40% of the time
+  (elites and bosses always), bigger the tougher the enemy and the deeper the floor, in three looks: a few coins, a
+  heap, a hoard (a boss's). Taken by a click, Space (the leftmost drop, gold or item) or Light Fingers (I takes gold
+  too); it needs no bag slot. The coins jump off the stone and stream into the gold counter, spinning, and the counter
+  swells; new sounds: coins landing on the stone, a hoard spilling, Diablo-style coins in the hand on pickup
+  (`rpg_golddrop`, `rpg_goldhoard`, `rpg_goldpick`). The party stays after a fight while gold lies there; a pile left
+  goes at the left edge. New `systems/gold.ts`, tests `test/gold.ts` and `test/goldfloor.py`.
+- **The gold counter counts the run's gold** (#220, Paweł: "stuck on 100g"): it showed only banked gold, and the
+  dungeon's gold is the run's until the town portal or Sleep, so it never moved in a run. Now it counts both, the
+  run's part dashed (unbanked), the tooltip splitting them.
+- Balance (16 good bot nights, before -> after): depth 5.9 -> 5.8, banked gold 235 -> 401 a night, a player who sells
+  the bag ends with 916 -> 985 g. The bots take gold like loot (test/sim.ts). The seeded sims' baselines move.
+
 ## 0.142.0 (2026-12-01)
 
 - **The skill keys run down the keyboard in the starting order** (#218, Paweł: Hixx is second in the order but had

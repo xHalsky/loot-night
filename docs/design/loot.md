@@ -164,8 +164,28 @@ spirit; through the same clean bus as Q4's sounds, so the headset does not muffl
 is quiet and there is no chime.
 
 **Light Fingers** (Hixx's tree, [trees.md](trees.md)): with I, commons and uncommons fly to the bag by themselves
-`LOOT_LF_DELAY_SEC` (0.35 s) after they land; with II, every drop does, so no hold is left. An automatic pickup looks
-and sounds like a click. With a full bag the drop stays on the floor, to be taken by hand.
+`LOOT_LF_DELAY_SEC` (0.35 s) after they land, and gold too; with II, every drop does, so no hold is left. An automatic
+pickup looks and sounds like a click. With a full bag the drop stays on the floor, to be taken by hand.
+
+**Gold on the floor** (#219, Paweł: Diablo 1's gold; `systems/gold.ts`). A kill leaves a pile of coins
+`GOLD_DROP_CHANCE` (40%) of the time, an elite or a boss always, a little in front of where its item falls. How much:
+(`GOLD_BASE` 1 + `GOLD_PER_FLOOR` 0.45 x floor) x its toughness x 0.7 to 1.3, the toughness (its kind's HP /
+`GOLD_HP_REF` 80)^`GOLD_HP_EXP` 0.6, x`GOLD_ELITE_MULT` 2.5 for an elite and x`GOLD_BOSS_MULT` 2 for a boss: on floor 1
+an Ironwing about 2, a Guardian about 3; an elite about 6 on floor 3; a boss about 40 on floor 5. Three looks by the
+amount: a few coins lying flat (under `GOLD_PILE_MID` 5), a heap with coins spilled round it (5+), a hoard (from
+`GOLD_PILE_BIG` 18; the bosses'); bright gold in the dark, a soft warm light, now and then a coin catching it. Its
+amount over it on hover. It lands with coins ticking on the stone (a hoard spills, one coin spinning down). Taken like
+a drop: a click on it (a generous area, under a drop's pillar if both are there), Space (the leftmost drop, gold or
+item), Light Fingers. Gold needs no bag slot. Taken, it sounds like Diablo's (a handful of coins in the hand, bright and
+quick, one ringing on top), its coins jump off the stone and stream into the gold counter, spinning, sparks of light
+among them (more coins the bigger the pile), and the counter swells and shines as they land. The party stays after a
+fight while gold lies there, as for loot; a pile left drifts with the floor to the left edge and is gone (no hold: it
+is never a rare). Leaving the floor (its end, the town portal, the night's end) lands what is in the air; the piles
+stay behind.
+
+**The gold counter** (the footer, #220): in a run it counts the run's gold too, so a pile taken shows at once; its run
+part is unbanked (a dashed line under it, as the bag's unbanked items have) until the town portal or Sleep, and a wipe
+loses it. Its tooltip splits the two.
 
 **Bag** (the side panel). A green ▲ in a slot's corner marks an upgrade: it would raise some hero's Power.
 `BAG_SIZE` (18) slots, 3 rows, plus the Treasury row (`TREASURY_ROW`, 6 slots shown,
@@ -229,6 +249,19 @@ into Souls as they land.
 
 ## Decisions
 
+- **Gold drops on the floor and is picked up by hand, Diablo 1's way** (0.143.0, #219; Paweł, 2026-12-01: "I want the
+  feeling that Diablo 1's gold pickup was"; Light Fingers takes gold too; it flies with a coin particle effect into
+  the inventory's gold counter with a Diablo 1 like sound; stacks in levels by amount, the biggest from tougher
+  enemies). My calls, for Paweł's review: three looks (a few coins, a heap, a hoard; his "1 levels" read as three,
+  Diablo's own count); the amounts (40% of kills, bigger by the kind's HP, x2.5 elites, x2 bosses; a boss about 40 g on
+  floor 5); Space takes gold too, leftmost first; the party stays for gold as for loot; a pile left at the edge is gone
+  (no hold); the pickup sound on the take (Diablo's moment), the counter's swell on the landing; gold flies to the
+  counter, never needs a bag slot. Measured over 16 good bot nights (before -> after): depth 5.9 -> 5.8, banked gold
+  235 -> 401 a night, a player who sells the bag ends with 916 -> 985 g (8% richer). Rejected: gold as a bag item (it
+  would take slots); one look for every pile (no reward in seeing a hoard).
+- **The gold counter counts the run's gold** (0.143.0, #220; Paweł: "I'm stuck on 100g in AOJ. Is this a bug?"). It
+  showed only banked gold, and the dungeon's gold (each floor's bounty) is the run's until the town portal or Sleep,
+  so it never moved in a run. Now it counts both, the run's part dashed (unbanked), the tooltip splitting them.
 - **The RPG's last DOM windows go to the renderer** (0.136.0, #206; Paweł: update every window the redesign never
   touched). The item tooltip, the item window, Bag full and the run end card were the old DOM layer (smooth fonts, CSS
   borders) over a renderer's panel; now they are the RPG's own card. The Appraiser's DOM toast went: the panel's

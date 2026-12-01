@@ -16,6 +16,7 @@ import { holdCue, lootWatching } from './lootcues';
 import { LEGENDS, SETS, SET_SLOTS } from '../data/legendaries';
 import { legendOn } from './gear';
 import { boysSay, isUpgradeForSomeone } from './boys';
+import { takeGold, leftmostGold } from './gold';
 
 function round1(v: number) { return Math.round(v * 10) / 10; }
 /** A stat's base roll at this item level. Attack, HP and armor compound (ITEM_POWER_GROWTH a level, #52 1.2) to keep pace
@@ -236,6 +237,7 @@ export function takeDrop(id: string | null, auto = false): boolean {
   const n = N();
   if (n.location !== 'dungeon') return false;
   const l = id ? n.floorLoot.find(x => x.entry.id === id) : [...n.floorLoot].sort((a, b) => a.x - b.x)[0];   // Space: the oldest is the leftmost
+  if (!id) { const g = leftmostGold(); if (g && (!l || g.x <= l.x)) return takeGold(g.id, auto); }   // ...a pile of gold too (#219)
   if (!l) return false;
   const salvage = S.g.autoSalvage && l.entry.kind === 'item' && RARITIES.indexOf(l.entry.item.rarity) < 2;
   if (!salvage && S.g.bag.length + toBag() >= S.g.bagSize) {
@@ -290,6 +292,7 @@ export function moveFloorLoot(dx: number) {
  *  party stays while there is (#190). */
 export function lootToTake(): boolean {
   const n = N(), room = S.g.bag.length + toBag() < S.g.bagSize;
+  if (n.floorGold.length) return true;   // gold always fits (#219)
   return n.floorLoot.some(l => room || (S.g.autoSalvage && l.entry.kind === 'item' && RARITIES.indexOf(l.entry.item.rarity) < 2));
 }
 

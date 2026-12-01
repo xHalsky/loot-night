@@ -16,6 +16,7 @@ import { updateQ4 } from '../systems/q4';
 import { updateDungeon } from '../systems/dungeon';
 import { updateGate } from '../systems/gate';
 import { updateDrops } from '../systems/loot';
+import { updateGold } from '../systems/gold';
 import { checkNightEnd } from '../systems/night';
 import { updateHim } from '../systems/him';
 import { updateTips } from '../systems/tips';
@@ -49,6 +50,7 @@ export function step(dt: number) {
   updateGate(dt);       // the cathedral's doors opening in town (#210)
   updateDungeon(dt);     // walking, battle, loot
   updateDrops(dt);
+  updateGold(dt);   // #219
   updatePacing(dt);
   checkNightEnd();
 }

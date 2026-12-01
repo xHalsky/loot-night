@@ -24,7 +24,7 @@ export const NODES: Record<NodeId, { kind: NodeKind; req?: NodeId; pair?: NodeId
 export const inTree = (hero: HeroId, id: NodeId) => !NODES[id].only || NODES[id].only === hero;
 /** Light Fingers' names and what they do (played straight). */
 export const LIGHT_FINGERS: Record<'lf1' | 'lf2', { name: string; fx: string }> = {
-  lf1: { name: 'Light Fingers', fx: "Hixx takes what's on the floor: commons and uncommons fly to the bag by themselves as they land." },
+  lf1: { name: 'Light Fingers', fx: "Hixx takes what's on the floor: gold, commons and uncommons fly to you by themselves as they land." },
   lf2: { name: 'Light Fingers II', fx: 'Nothing on the floor gets past him: every drop flies to the bag by itself, rare and up too.' },
 };
 export const BUYABLE: NodeId[] = (Object.keys(NODES) as NodeId[]).filter(id => id !== 'root' && id !== 's1');

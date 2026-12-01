@@ -85,7 +85,7 @@ const { updateBattle } = await import('../src/systems/battle');
 function won(loot: boolean) {
   const m = fresh(); t = 0; while (m.phase === 'walk' && t < 10) { updateDungeon(DT); t += DT; }
   m.enemies.forEach(e => { e.hp = 0; }); updateDungeon(DT);
-  m.floorLoot = loot ? [{ entry: item('w1'), x: 220, t: 0 }] : [];   // the fight's own drops replaced by one, or none
+  m.floorLoot = loot ? [{ entry: item('w1'), x: 220, t: 0 }] : []; m.floorGold = [];   // the fight's own drops replaced by one, or none (its gold too, #219)
   return m;
 }
 n = won(true);
@@ -97,6 +97,8 @@ takeDrop('w1'); s0 = n.walkScroll; t = 0; while (n.walkScroll === s0 && t < 10) 
 ok(t <= T.LOOT_LINGER_EMPTY_SEC + 0.05, `...taken, it goes on ${t.toFixed(2)} s later`);
 n = won(false); s0 = n.walkScroll; t = 0; while (n.walkScroll === s0 && t < 10) { updateDungeon(DT); updateDrops(DT); t += DT; }
 ok(t <= T.LOOT_LINGER_EMPTY_SEC + 0.05, `no loot: a ${t.toFixed(2)} s stop`);
+n = won(false); n.floorGold = [{ id: 1, x: 220, amount: 3, t: 0 }]; s0 = n.walkScroll; t = 0; while (n.walkScroll === s0 && t < 10) { updateDungeon(DT); updateDrops(DT); t += DT; }
+ok(Math.abs(t - T.LOOT_LINGER_SEC) < 0.1, `gold on the floor holds the party too (#219): ${t.toFixed(2)} s`);
 void updateBattle;
 
 // the floor's last fight: the walk out, no pack

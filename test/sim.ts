@@ -46,6 +46,11 @@ function pickBot(now: number) {
     const worst = S.g.bag.filter((e: any) => !(e.kind === 'item' && e.item.locked)).sort((a, b) => nv(a) - nv(b))[0];
     if (worst && nv(worst) < nv(l.entry) && trashItem({ bag: worst.id }) && takeDrop(id, true)) trashedFor++;
   }
+  for (const p of [...n.floorGold]) {   // gold (#219): taken the same way, after the same reaction
+    const id = 'g' + p.id;
+    if (!seenAt.has(id)) { seenAt.set(id, now + T.BOT_PICK_SEC[0] + botRand() * (T.BOT_PICK_SEC[1] - T.BOT_PICK_SEC[0])); continue; }
+    if (now >= seenAt.get(id)!) takeGold(p.id, true);
+  }
 }
 function fixLine() {
   const want = DEFAULT_ORDER[S.g.heroes.length >= 4 ? 1 : 0];
@@ -74,6 +79,7 @@ import { wakeUp } from '../src/systems/tired';
 import { hideCans, takePlate, chatAnswer, cuddleAnswer } from '../src/systems/visits';
 import { cuddleDot, cuddlePointer } from '../src/systems/cuddle';
 import { skipDrop, takeDrop, isHigh } from '../src/systems/loot';
+import { takeGold } from '../src/systems/gold';
 import { lootWatching } from '../src/systems/lootcues';
 import { inTree, type NodeId } from '../src/data/trees';
 import { chooseCurio, curioBlocked } from '../src/systems/curios';

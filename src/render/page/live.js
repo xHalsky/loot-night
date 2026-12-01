@@ -296,6 +296,72 @@ function lootFlights(list, ox, t) {
   }
 }
 
+// ---- gold on the floor (#219; Diablo 1's): a pile of coins where an enemy fell, in three looks by its amount (a few
+// coins, a heap, a hoard), bright in the dark with a coin catching the light now and then; taken, its coins jump off
+// the stone and fly into the gold counter in a stream, spinning, sparks of light among them.
+const GOLD_W = [7, 13, 21], GOLD_H = [2, 5, 8];
+function goldPile(F, p, t, lights) {
+  const IX = Math.round(p.x), IY = p.y, tier = p.tier, w = GOLD_W[tier], h = GOLD_H[tier], sd = p.id * 7;
+  mulEllipse(IX, IY + 1, w / 2 + 2, 2, 0.55);   // its shadow on the stone
+  if (tier === 0) {   // a few coins lying flat, one on its edge
+    for (const [dx, dy] of [[-3, 0], [0, -1], [2, 0], [-1, 1]]) { put(IX + dx, IY + dy, 0.95, M_LOOT, 1); put(IX + dx + 1, IY + dy, 0.7, M_LOOT, 1); }
+    put(IX + 4, IY - 2, 1, M_LOOT, 1); put(IX + 4, IY - 1, 0.7, M_LOOT, 1);
+  } else {
+    for (let j = 0; j < h; j++) {   // the mound, row by row from the stone up: coins edge on, the light catching their rims
+      const half = Math.round((w / 2) * (1 - (j / h) ** 1.6));
+      for (let i = -half; i <= half; i++) {
+        const r = hash(i + 40, j, sd), edge = (i + j * 2 + sd) % 3 === 0;
+        put(IX + i, IY - j, Math.min(1, (edge ? 0.55 : 0.8 + 0.2 * r) * (0.86 + 0.14 * (j / h)) + (i < 0 ? 0.06 : 0)), M_LOOT, 1);
+      }
+    }
+    for (let k = 0; k < tier * 4; k++) { const dx = Math.round((hash(k, 3, sd) - 0.5) * (w + 8)), dy = Math.round(hash(k, 4, sd) * 2); put(IX + dx, IY + dy, 0.92, M_LOOT, 1); put(IX + dx + 1, IY + dy, 0.65, M_LOOT, 1); }   // coins spilled round it
+  }
+  const tw = Math.floor(t * 2.6 + hash(sd, 1, 5) * 4), on = hash(tw, sd, 9) > 0.55, k = t * 2.6 % 1;   // a coin catching the light
+  if (on && k < 0.5) {
+    const gx = IX + Math.round((hash(tw, sd, 11) - 0.5) * (w - 2)), gy = IY - Math.round(hash(tw, sd, 13) * (h - 1)) - 1, b = 1 - Math.abs(k - 0.25) * 4;
+    put(gx, gy, 1, M_LOOT, 1); if (b > 0.4) { put(gx - 1, gy, 0.9, M_LOOT, 1); put(gx + 1, gy, 0.9, M_LOOT, 1); put(gx, gy - 1, 0.9, M_LOOT, 1); }
+  }
+  lights.push({ x: IX, y: IY - 2, r: [16, 22, 30][tier], i: [0.32, 0.45, 0.62][tier], c: WARM });
+}
+// the click areas (generous, as the loot's), each pile's amount on hover; added before the loot's, so a drop's pillar
+// over a pile wins
+function goldOverlay(vm) {
+  for (const p of vm.goldPiles || []) {
+    const G = [10, 12, 15][p.tier], y0 = p.y - 20 - GOLD_H[p.tier];
+    liveHit(Math.round(p.x - G), y0, 2 * G, BAR_Y - y0, 'goldTake', p.id, '');
+  }
+}
+function goldLabels(vm) {
+  for (const p of vm.goldPiles || []) if (vm.goldHov === p.id) {
+    const tw = measure(p.name, 'tiny');
+    text(p.name, clamp(Math.round(p.x), tw / 2 + 2, W - tw / 2 - 2), p.y - 12 - GOLD_H[p.tier], 'tiny', P.gold, { align: 'c', outline: P.void });
+  }
+}
+const goldTo = (f) => [BA_W + 8 + measure(f.gold, 'tiny') / 2, H - 6];   // the gold counter (footerMoney), in game px
+function goldFlightAt(f, u, lane) {   // the arc to the counter; each coin on its own lane a little apart
+  const sx = f.x0 + lane * 3, sy = f.y0 - 10, [tx, ty] = goldTo(f), cx = (sx + tx) / 2 + lane * 6, cy = Math.min(sy, ty) - 40 - lane * 4, v = 1 - u;
+  return [v * v * sx + 2 * v * u * cx + u * u * tx, v * v * sy + 2 * v * u * cy + u * u * ty];
+}
+function goldFlights(list, ox, t) {
+  const X = (x) => Math.round(x) - ox, coin = (x, y, ph) => {   // a coin spinning: face on, edge on, face on
+    const s = Math.floor(ph * 4) % 4, wv = s === 0 || s === 2 ? 3 : s === 1 ? 2 : 1;
+    rectI(X(x) - (wv >> 1), y - 1, wv, 3, P.gold); if (wv === 3) { putI(X(x) - 1, y - 1, P.pale); putI(X(x) + 1, y + 1, P.copper); } else putI(X(x), y - 1, P.pale);
+  };
+  for (const f of list || []) {
+    const n = [4, 8, 14][f.tier] || 4;
+    for (let i = 0; i < n; i++) {
+      const lag = i * (0.4 / n), k = clamp((f.k - lag) / (1 - lag)), lane = (hash(i, f.seed, 3) - 0.5) * 2;   // a stream: each coin a beat after the last
+      if (k <= 0) { coin(f.x0 + lane * 4, Math.round(f.y0 - 1), 0); continue; }   // still on the stone
+      if (k < f.lift * 1.5) { const q = k / (f.lift * 1.5); coin(f.x0 + lane * 4, Math.round(f.y0 - 2 - q * 10 - hash(i, f.seed, 5) * 4 * q), t * 6 + i); continue; }   // the jump off the stone
+      const u = (k - f.lift * 1.5) / (1 - f.lift * 1.5), e = u * u * (3 - 2 * u);
+      if (u >= 1) continue;
+      const [px, py] = goldFlightAt(f, e, lane);
+      coin(px, Math.round(py), t * 7 + i * 0.37);
+      if (hash(i, f.seed, Math.floor(t * 18)) > 0.7) { const gx = X(px) + (hash(i, 9, Math.floor(t * 18)) > 0.5 ? 2 : -2), gy = Math.round(py) + 2; putI(gx, gy, P.pale); }   // a spark of light behind it
+    }
+  }
+}
+
 // ---- every action shows (docs/design/dungeon.md): slashes, claws, bolts, fire, frost, heals, rings. k: 0..1 of its life
 function liveVfx(v, t, lights) {
   const { kind, x, y, x2, y2 } = v, k = clamp(v.k), f = 1 - k;
@@ -467,6 +533,7 @@ function liveBattleArea(ctx, vm, t) {
       candleFlames(t);   // the Penitents' candles, the Confessor's ring, the Bellringer's and the Abbot's (#130): a warm light each
       for (const [x, y] of AOJ.candles) lights.push({ x, y, r: 30, i: 0.7, c: WARM });
       for (const [x, y] of AOJ.lamps) lights.push({ x, y, r: 36, i: 0.85, c: WARM });
+      for (const p of vm.goldPiles || []) goldPile(F, p, t, lights);   // #219: gold under the loot's pillars
       for (const it of vm.loot) lootOnFloor(F, it, t, lights); for (const g of vm.gone || []) lootGoneFx(F, g, t, lights);
       for (const v of vm.vfx || []) liveVfx(v, t, lights);
       if (vm.juice) { for (const j of vm.juice.impacts) impactFx(j, lights); for (const c of vm.juice.casts) castFx(c, lights); }   // #192
@@ -532,6 +599,7 @@ function liveBattleArea(ctx, vm, t) {
 // the drops over the scene (#189): the whole pillar takes a click, the name over it on hover in its rarity colour, a
 // held one's bar under it draining in its rarity colour; then the flights
 function lootOverlay(vm, t) {
+  goldOverlay(vm);   // #219: the piles' click areas first, so a drop's pillar over a pile wins
   // the click areas (#190: generous, it's about clicking, not precision): each drop's reaches vm.grab px each side, split
   // at the midpoint with a neighbour, from its pillar's top to the skill bar; added after the heroes, so they win
   const byX = vm.loot.map((it) => it).sort((a, b) => a.x - b.x), G = vm.grab || 18;
@@ -553,7 +621,9 @@ function lootOverlay(vm, t) {
       text(it.name, clamp(IX, tw / 2 + 2, W - tw / 2 - 2), ty, 'tiny', col, { align: 'c', outline: P.void });
     }
   }
+  goldLabels(vm);
   lootFlights(vm.lootFlights, 0, t);
+  goldFlights(vm.goldFlights, 0, t);   // #219
 }
 
 // ---- the floor map as the route choice (#52, 1.5; grid doc §5b), from the game's path cards
@@ -837,6 +907,7 @@ function livePartyPanel(st, t) {
   footerMoney(X0, PW, st, true);
   trashCan(st, X0, PW, t);
   lootFlights(st.flights, BA_W, t);   // a drop flying in from the floor (#189)
+  goldFlights(st.goldFlights, BA_W, t);   // gold flying into the counter (#219)
   void top;
 }
 function liveTownPanel(st, t) {

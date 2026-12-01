@@ -23,6 +23,7 @@ import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS } from './data/heroes';
 import { queueAbility, abilityUnlocked } from './systems/battle';
 import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem } from './systems/bag';
 import { skipDrop, rollBattleDrops, genItem, itemEntry, mapEntry, toggleLock, isLocked, takeDrop, lootSpace } from './systems/loot';
+import { takeGold } from './systems/gold';
 import { choosePath, returnToTown, catchGoblin, pickStartFloor, debugEndFloor } from './systems/dungeon';
 import { openCathedral } from './systems/gate';
 import { chooseCurio, endCurio } from './systems/curios';
@@ -289,6 +290,7 @@ const actions: Record<string, (arg: string) => void> = {
   toTown: () => { sfx.press(); returnToTown(); },   // #192: the button answers before the portal's own sound swells
   goblin: () => catchGoblin(),   // the live battle area's goblin (V2)
   lootTake: (id) => { takeDrop(id); },   // a click on a drop's pillar takes it (#189)
+  goldTake: (id) => { takeGold(Number(id)); },   // a click on a pile of gold (#219)
   pickFloor: a => pickStartFloor(Number(a)),   // #52, 1.4: the town's floor picker
   gate: () => openCathedral(),
   sleep: () => endNight('sleep'),

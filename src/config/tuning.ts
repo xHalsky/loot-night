@@ -224,6 +224,16 @@ export const T = {
   LOOT_LF_DELAY_SEC: 0.35,        // Light Fingers takes a drop this long after it lands (you see it land first)
   BOT_PICK_SEC: [0.6, 1.5],       // the bots take a drop after a reaction this long while watching (test/sim.ts)
   DROP_CHANCE: 0.35,              // each kill drops an item; elites always; bosses BOSS_DROPS
+  // Gold on the floor (#219; Paweł: Diablo 1's gold): kills leave piles of coins, taken by hand like loot (a click,
+  // Space, Light Fingers); they fly into the gold counter. A pile left drifts to the edge and is gone.
+  GOLD_DROP_CHANCE: 0.4,          // a kill leaves gold this often; an elite or a boss always
+  GOLD_BASE: 1, GOLD_PER_FLOOR: 0.45,  // a pile: (BASE + PER x floor) x the enemy's toughness x GOLD_SPREAD
+  GOLD_SPREAD: [0.7, 1.3],
+  GOLD_HP_REF: 80, GOLD_HP_EXP: 0.6,   // toughness: (its kind's HP / REF)^EXP: a Guardian more than an Ironwing, a boss far more
+  GOLD_ELITE_MULT: 2.5, GOLD_BOSS_MULT: 2,
+  GOLD_PILE_MID: 5, GOLD_PILE_BIG: 18,  // the pile's look: a few coins under MID, a heap from MID, a hoard from BIG
+  GOLD_LIFT_SEC: 0.1, GOLD_FLIGHT_SEC: 0.5,   // taken: the coins jump off the stone, then fly into the gold counter
+  GOLD_BUMP_SEC: 0.35,            // the counter swells and shines this long as a pile lands in it
   LEGENDARY_FIRST_BY: 40,         // the first legendary of a save drops within its first 40 drops (night 1 has 45 to 75)
   // Runs (#52, 1.4): from the town portal until the town portal (banked) or a wipe (lost)
   SOULS_PER_FLOOR_BASE: 3,        // each floor cleared gives 3 + floor Souls

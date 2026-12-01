@@ -8,6 +8,7 @@ import { S, N, type Night, type Results, type Item, type BagEntry } from '../cor
 import { rand, randi } from '../core/rng';
 import { maxHp } from './stats';
 import { entryValue, removeEntry, leaveFloorLoot, genItem, itemEntry } from './loot';
+import { leaveFloorGold } from './gold';
 import { initVisits } from './visits';
 import { newQ4Night, q4NightStart } from './q4';
 import { newHomeNight } from './home';
@@ -26,7 +27,7 @@ export function newNight(): Night {
     clock: T.NIGHT_START, threat: 0, location: 'town', phase: 'walk', phaseT: 0,
     floor: 1, battleIdx: 0, floorMap: 'plain', checkpoint: Math.max(1, ...S.g.checkpoints), deepest: 0, deepTarget: Math.max(T.STAR_DEEP_MIN, S.g.record + T.STAR_DEEP_OFFSET),
     enemies: [], mood: T.MOOD_START, noise: 0, catches: 0, phoneScript: [], friendsLeft: 0, friendsFloor: 0, lastDemand: 0, flow: T.FLOW_MIN,
-    monitor: 'rpg', action: 'none', dropQueue: [], floorLoot: [], lootFlights: [], lootGone: [], lootSpace: null, bagNope: 0, linger: 0, fresh: [], reject: null, dropPopup: null, reserve: [], pack: null, door: null, run: null, runCard: null, paths: null, safest: 0, mapAway: 0, feature: null, cond: null,
+    monitor: 'rpg', action: 'none', dropQueue: [], floorLoot: [], lootFlights: [], floorGold: [], goldFlights: [], goldBump: 0, lootGone: [], lootSpace: null, bagNope: 0, linger: 0, fresh: [], reject: null, dropPopup: null, reserve: [], pack: null, door: null, run: null, runCard: null, paths: null, safest: 0, mapAway: 0, feature: null, cond: null,
     visit: { stage: 'idle', t: 0, nextAt: 0, fake: false, checked: false, result: '', kind: 'peek' },
     apt: { room: 'living', activity: 'tv', t: 0, moving: 0, soundT: 0, heard: null, heardWhat: '', heardAt: 0, showerUsed: false, lastVisitEnd: 0, forceDoor: false, asleep: false, wake: 0, textSent: false, cued: false, calm: 0, forceKind: null },
     headset: false, scare: 0, zone: 0, tired: 0, blink: { state: 'open', lid: 0, nextIn: 40 }, boost: 0, crash: 0, cans: 0, bin: [], log: [], peeking: false, peek: 0, peekSus: 0, phoneDown: 0, flipFx: 0, momCallback: 0, switching: null, dog: { stage: 'away', t: 0, next: rules().dog?.[0] ?? Infinity, ignores: 0, limit: 2, pet: 0, sweet: 0, flinch: 0 }, unplugged: null, lap: null, cansHidden: false,
@@ -95,7 +96,7 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
   // kept (#52, 1.4; decided 2026-11-24: going deeper always carries a risk). What lies on the floor goes with it.
   const bank = ending === 'sleep';
   // What lies on the floor stays behind (#189: only a click or Light Fingers takes it); what was in the air lands.
-  leaveFloorLoot('Left on the floor');
+  leaveFloorLoot('Left on the floor'); leaveFloorGold();   // #219: gold in the air lands (the run's), the piles stay
   n.dropQueue.push(...n.lootFlights.filter(f => f.slot >= 0).map(f => f.entry)); n.lootFlights = [];
   if (n.run && !bank) n.dropQueue = n.dropQueue.filter(e => !e.run);   // a forced end loses the run, its loot with it
   // Pending drops land in the bag where possible.

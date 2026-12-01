@@ -220,7 +220,10 @@ export interface Night {
   action: 'none' | 'miniGame' | 'pre';   // pre: busy with a pre-emptive action (systems/preemptive.ts)
   dropQueue: BagEntry[];
   floorLoot: { entry: BagEntry; x: number; t: number; hold?: { left: number; max: number; tick: number } }[];   // drops on the dungeon floor (grid x); hold: a rare+ at the left edge holding the walk (#189)
-  lootFlights: { entry: BagEntry; x0: number; slot: number; t: number; dur: number }[];   // drops taken (#189): flying into the bag's slot (or the Souls counter, slot -1)
+  lootFlights: { entry: BagEntry; x0: number; slot: number; t: number; dur: number }[];
+  floorGold: { id: number; x: number; amount: number; t: number }[];   // gold piles on the floor (#219): grid x, how long it has lain
+  goldFlights: { x0: number; amount: number; t: number; dur: number }[];   // piles taken, flying into the gold counter (#219)
+  goldBump: number;                // seconds left of the counter's swell as gold lands (#219)   // drops taken (#189): flying into the bag's slot (or the Souls counter, slot -1)
   lootGone: { x: number; r: string; t: number; kind: 'gutter' | 'sink' }[];   // drops lost (#189): a common guttering out at the edge, a held rare+ sinking into the stone
   lootSpace: number | null;        // Space held in the RPG: the next drop in this long (#189)
   bagNope: number;                 // a drop that didn't fit: the bag's "nuh-uh" shows this long (#189)

@@ -1780,6 +1780,41 @@ def register(cue, write, kenney):
         m.add(tink(3300, 0.1, 0.02, ratios=[(1, 1), (2.4, 0.4)]), 0.25, 0.25)
         out('rpg_gold', m, drive=1.4, wet=0.14, decay=1.0)
 
+    @cue('rpg_goldpick')
+    def _goldpick():
+        """Gold taken off the floor (#219), Diablo's way: a handful of coins in the hand, bright, quick, a last coin
+        ringing on top. Three takes."""
+        for k in range(3):
+            D.seed(19650 + k)
+            m = Mix()
+            body = K('handle_coins' if k != 1 else 'handle_coins_2', 3 + k)[:secs(0.22)]
+            body = body * np.linspace(1, 0, len(body)) ** 1.5
+            m.add(D.hp(body, 1500), 0.0, 0.5)
+            for j, at in enumerate((0.0, 0.028 + 0.006 * k, 0.062)):
+                m.add(tink(float(D.rng.uniform(3300, 4700)), 0.1, 0.012 + 0.01 * D.rng.random(), COIN), at, 0.55 - 0.08 * j)
+            m.add(tink(5000 + 300 * k, 0.45, 0.11, COIN), 0.07, 0.24)   # the ring on top
+            out(f'rpg_goldpick_{k}', m, drive=1.2, wet=0.12, decay=0.7)
+
+    @cue('rpg_golddrop')
+    def _golddrop():
+        """A few coins falling on the stone where an enemy fell (#219): tick, tick, one bounces."""
+        for k in range(3):
+            D.seed(19700 + k)
+            m = Mix()
+            m.add(coin_pour(0.12, 0.025, 3 + k), 0.0, 0.5)
+            m.add(thunk(260 + 30 * k, 0.05, 0.012), 0.0, 0.15)
+            out(f'rpg_golddrop_{k}', m, drive=1.2, wet=0.1, decay=0.6)
+
+    @cue('rpg_goldhoard')
+    def _goldhoard():
+        """A boss's hoard spilling on the stone (#219): a rush of coins, the stragglers, one spinning down."""
+        D.seed(19750)
+        m = Mix()
+        m.add(coin_pour(0.3, 0.05, 16), 0.0, 0.55)
+        m.add(spin_down(0.5, 3300), 0.25, 0.3)
+        m.add(thunk(180, 0.08, 0.02), 0.0, 0.25)
+        out('rpg_goldhoard', m, drive=1.3, wet=0.14, decay=0.9)
+
     @cue('rpg_sell')
     def _sell():
         """Sold to the merchant: set on the counter, coins pushed back."""

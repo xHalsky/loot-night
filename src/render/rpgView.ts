@@ -28,6 +28,7 @@ import { POS_X, ENEMY_SLOTS, FLOOR_Y, MID_SLOT } from '../core/arena';
 import { floorName, tilesetOf, placeOf, CRYPT_NAME } from '../data/floorNames';
 import { unbanked } from '../systems/run';
 import { isLocked, entryName, lootHolding } from '../systems/loot';
+import { pileOf } from '../systems/gold';
 import { BLESSINGS, type BlessingId } from '../data/blessings';
 import { popView, runCardView } from './itemCard';
 
@@ -154,7 +155,19 @@ function bagView(ring = false) {
   for (let k = 0; k < T.BAG_SIZE + T.TREASURY_ROW; k++) cells.push(k >= g.bagSize ? { locked: true } : cellOf(g.bag[k], ring));
   return { bag: cells, bagCount: g.bag.length, bagSize: g.bagSize, autoSalvage: g.autoSalvage, trash: binView() };
 }
-const foot = () => ({ gold: S.g.gold, souls: S.g.mats, record: Math.max(S.g.record, N().deepest) });
+/** The footer's money (#219): in a run the gold counter counts the run's gold too (unbanked: marked, as the bag's
+ *  items are), so a pile taken shows at once; it swells as one lands. */
+const foot = () => {
+  const n = N(), run = n.location === 'dungeon' && n.run ? n.run.gold : 0;
+  return { gold: S.g.gold + run, goldRun: run, goldBump: n.goldBump > 0 ? n.goldBump / T.GOLD_BUMP_SEC : 0, souls: S.g.mats, record: Math.max(S.g.record, n.deepest) };
+};
+/** Gold flying into the counter (#219): both canvases draw it; the page finds the counter from its text. */
+export function goldFlightsView() {
+  const n = N();
+  if (n.location !== 'dungeon') return [];
+  const f0 = foot(), text = `${f0.gold} g`;
+  return n.goldFlights.map((f, k) => ({ x0: f.x0, y0: FLOOR_Y, k: Math.min(1, f.t / f.dur), lift: T.GOLD_LIFT_SEC / f.dur, tier: pileOf(f.amount), amount: f.amount, seed: k * 17 + Math.round(f.x0), gold: text }));
+}
 function partyCards(glowFor: HeroId | null = null) {
   const powers = S.g.heroes.map(h => heroPower(h)), best = Math.max(...powers);
   return S.g.heroes.map((h, i) => ({ hero: h.id, id: PAGE_ID[h.id], short: HERO_NAME[h.id], lv: h.level, pow: powers[i], xp: h.xp / xpNeeded(h), down: h.downed, alert: best > 0 && powers[i] < best * T.POWER_BEHIND,
@@ -168,7 +181,7 @@ function partyPanelView() {
   for (const sl of ['weapon', 'helm', 'armor', 'boots', 'ring', 'trinket'] as const) gear[sl] = gearCell(h.gear[sl], sl);
   return { party: partyCards(rightClassOf(h)), sel: S.g.heroes.indexOf(h), hero: { name: h.name, cls: HERO_CLASS[h.id], pow: heroPower(h) }, gear, ghosts: CLASS_ICON[h.id], aim: aimOf(h),
     stats: [row('hp', 'HP', r0), row('atk', 'ATK', r1), row('armor', 'ARM', r1), row('speed', 'SPD', r1), row('crit', 'CRIT', r1), row('luck', 'LUCK', r1)], ...bagView(true), ...foot(),
-    flights: lootFlightsView(), nope: n.bagNope > 0 ? n.bagNope / T.LOOT_NOPE_SEC : 0 };
+    flights: lootFlightsView(), goldFlights: goldFlightsView(), nope: n.bagNope > 0 ? n.bagNope / T.LOOT_NOPE_SEC : 0 };
 }
 // ---- loot by hand (#189): what flies from the floor into the bag (both canvases draw it, in the game screen's px)
 const rarOf = (e: BagEntry) => (e.kind === 'item' ? e.item.rarity : 'map');
@@ -423,6 +436,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   const vfx = n.vfx.map(v => ({ kind: v.kind, x: v.kind === 'chain' ? heroX(0) + 6 : v.x, y: v.kind === 'ward' ? 196 : v.y, x2: v.x2, y2: v.y2, k: v.t / v.dur, age: v.t, dur: v.dur, sd: Math.floor(v.seed * 100000), fy: ENEMY_SLOTS.find(sl => sl.x === v.x)?.y ?? FLOOR_Y }));   // #193: its age, seed and floor for the skills' own   // the Hook's chain follows the hooked hero
   const loot = n.floorLoot.map(l => ({ id: l.entry.id, x: l.x, y: FLOOR_Y, r: rarOf(l.entry), name: entryName(l.entry), idx: RARITY_IDX[rarOf(l.entry)] ?? 'stone',
     hold: l.hold ? { k: l.hold.left / l.hold.max, left: l.hold.left, brk: T.LOOT_HOLD_BREAK_SEC } : null }));   // #189: take it by hand
+  const goldPiles = n.floorGold.map(p => ({ id: p.id, x: p.x, y: FLOOR_Y, tier: pileOf(p.amount), name: `${p.amount} gold`, t: p.t }));   // #219: gold on the floor
   const gone = n.lootGone.map(g => ({ x: g.x, y: FLOOR_Y, r: g.r, kind: g.kind, k: g.t / (g.kind === 'gutter' ? T.LOOT_GUTTER_SEC : T.LOOT_SINK_SEC) }));
   const flies: { text: string; x: number; y: number; idx: string }[] = [];   // the old names flying up from the looter's feet (#49): gone with #189, the item itself flies
   // the corner
@@ -455,7 +469,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
     open: e.shut >= 0 ? Math.max(0, 1 - e.shut / (e.big ? T.ENTRY_SHUT_SEC : T.ENTRY_SHUT_SMALL_SEC)) : e.big ? 1 : Math.min(1, n.phase === 'enter' ? n.phaseT / T.ENTRY_OPEN_SEC : 1) } : null;
   // the front layer goes see-through (#214): in a fight, and while the party stands for loot or a curio
   const see = n.phase === 'battle' || n.phase === 'loot' || n.phase === 'curio' || holding;
-  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  return { mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle', bank: bankLabel(u), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null };
 }
 

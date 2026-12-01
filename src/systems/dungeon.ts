@@ -3,6 +3,7 @@ import { updateCorpses, walkCorpses, clearCorpses } from './corpses';
 import { S, N, type MapKind } from '../core/state';
 import { spawnBattle, updateBattle, reviveHero, tickCooldowns } from './battle';
 import { rollBattleDrops, rollBattleExtras, removeEntry, entryName, moveFloorLoot, leaveFloorLoot, lootHolding, holdAtDoor, lootToTake } from './loot';
+import { moveFloorGold, leaveFloorGold } from './gold';
 import { ENEMY_SLOTS, MID_SLOT, POS_X } from '../core/arena';
 import { gainGold, gainSouls, startRun, bankRun, loseRun, blessCount } from './run';
 import { maxHp } from './stats';
@@ -83,7 +84,7 @@ export function enterPose(p: number): { x: number; k: number; walking: boolean }
 function floorEnd() {
   const n = N();
   S.g.heroes.forEach(h => reviveHero(h, T.DOWNED_REVIVE_PCT));
-  leaveFloorLoot();
+  leaveFloorLoot(); leaveFloorGold();
   const pay = T.FLOOR_GOLD_BASE + T.FLOOR_GOLD_PER * n.floor;   // floor bounty: depth pays, not only lucky drops
   const souls = T.SOULS_PER_FLOOR_BASE + n.floor;              // #52, 1.4
   gainGold(pay); gainSouls(souls);
@@ -172,7 +173,7 @@ export function updateDungeon(realDt: number) {
     const c = n.curioAt, sp = c?.passed ? T.WALK_HURRY_PACE : n.pack ? T.PACK_PACE : n.door ? T.DOOR_PACE : c ? T.CURIO_PACE : T.WALK_PACE;   // on past a curio, up to the door
     n.walkScroll += dt * sp;
     if (n.entry) { n.entry.x -= dt * sp * 0.7; n.entry.shut += dt; if (n.entry.x < T.ENTRY_GONE_X) n.entry = null; }   // the door they came in by, shutting, left behind (#211)
-    moveFloorLoot(dt * sp * 0.7); walkCorpses(dt * sp * 0.7);   // the camera's pace on the grid (render/rpgView.ts): the loot drifts to the left edge
+    moveFloorLoot(dt * sp * 0.7); moveFloorGold(dt * sp * 0.7); walkCorpses(dt * sp * 0.7);   // the camera's pace on the grid (render/rpgView.ts): the loot drifts to the left edge
     walkCurio(dt * sp * 0.7);
     if (n.phase !== 'walk') return;   // the party stopped at the curio
     if (n.pack) { walkPack(dt * sp * 0.7, dt); return; }   // the next pack comes up; the fight starts when it is in position (#118)
@@ -279,7 +280,7 @@ function wipe() {
   if (n.dog.stage === 'away' && !n.unplugged) triggerDog();
   toast(`[You] You slam the desk. Noise +${T.ECHO_SLAM_NOISE}.`, '#ff8a80');
   const trash = !n.enemies.some(e => e.boss);
-  n.floorLoot = []; n.lootFlights = []; n.lootSpace = null; n.linger = 0; n.dropQueue = []; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.entry = null; n.descend = null; n.goblin = null; n.curio = null; n.curioAt = null; clearCorpses();
+  n.floorLoot = []; n.lootFlights = []; n.floorGold = []; n.goldFlights = []; n.lootSpace = null; n.linger = 0; n.dropQueue = []; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.entry = null; n.descend = null; n.goblin = null; n.curio = null; n.curioAt = null; clearCorpses();
   loseRun();
   boysSay(trash ? 'wipeTrash' : 'wipe');   // the boys' chat (#109)
   S.g.heroes.forEach(h => { h.downed = false; h.hp = maxHp(h); h.atb = 0; h.queued = null; });
@@ -313,6 +314,7 @@ export function returnToTown() {
   if (!canLeaveDungeon()) { toast(n.run?.oath ? "The Pilgrim's oath: no portal until the next boss is dead." : 'Finish the battle first.', '#a999bd'); return; }
   n.clock += T.COST_TRAVEL_MIN;
   leaveFloorLoot();   // what lies on the floor stays behind (#189)
+  leaveFloorGold();   // #219: gold in the air lands first, so the portal banks it
   bankRun();
   clearCorpses(); n.location = 'town'; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.entry = null; n.descend = null; n.paths = null; n.goblin = null; n.curio = null; n.curioAt = null; n.phase = 'walk';
   toast('Back in town.', '#8fb3ff'); sfx.portal();

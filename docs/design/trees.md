@@ -13,8 +13,8 @@ r2a/r2b: buying one shuts the other, respec frees it), on each skill a stat that
 autocast (a1, a2), and three stats up the middle to the ultimate (m1 to m3; the last raises the hero's aura). 17 nodes
 to buy, 15 at most. **Hixx's tree has two more** (#189): **Light Fingers** (lf1, needs Nimble, his first stat node; in the
 lower right corner, where skill 3's autocast used to be) and **Light Fingers II** (lf2, needs I), autocasts with no
-skill well: always on. "Light Fingers. Hixx takes what's on the floor." (commons and uncommons fly to the bag by
-themselves as they land) / "Light Fingers II. Nothing on the floor gets past him." (every drop does, so no hold is left).
+skill well: always on. "Light Fingers. Hixx takes what's on the floor." (gold, commons and uncommons fly to you by
+themselves as they land; gold since #219) / "Light Fingers II. Nothing on the floor gets past him." (every drop does, so no hold is left).
 An automatic pickup looks and sounds like a click; a full bag leaves the drop on the floor ([loot.md](loot.md)). They
 count as nodes bought for the cost rule and the ultimate's six. Other heroes' trees don't show them.
 
