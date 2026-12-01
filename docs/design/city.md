@@ -47,10 +47,12 @@ the smith at his anvil, drinkers on the Inn's bench.
 **The homes are flavour: warrens, homes built on homes** (#224): Ravenhold spends what it has on the Church and the
 trades, and its people scrape by, crammed into every block the services leave (the walled-city kind of slum). The
 services keep only the streets round them as breathing room. A warren (`warren` in `render/page/townlore.js`) fills a
-block in rows from its back to its front, each row a run of stacks of mismatched rooms (planks, plaster, scrap plates,
-brick), 1 to 6 storeys, upper rooms jutting past lower ones on struts or set back, their feet not in line; narrow dark
-alleys with plank bridges over them; roofs of plate, shingle, thatch or tarp under barrels, crates, coops, rooftop huts
-and stovepipes; small windows, a few lit, some boarded; balconies with laundry, ladders, outside stairs, drain pipes,
+block in rows from its back to its front, each row a run of stacks of mismatched rooms, 1 to 6 storeys: the ground floors mostly
+grey rubble stone and rose brick, the rooms piled on them brick, stone, whitewash in timber frames, planks, now and
+then planks painted green, rarely iron plates (each room one material, textured coarsely so its colour reads through
+the dither; a block of one material reads as a brown blob, 0.147.1); roofs mostly plate and slate, some shingle,
+thatch or tarp; upper rooms jutting past lower ones on struts or set back, their feet not in line; narrow dark
+alleys with plank bridges over them; barrels, crates, coops, rooftop huts and stovepipes on the roofs; small windows, a few lit, some boarded; balconies with laundry, ladders, outside stairs, drain pipes,
 lanterns; ropes of laundry strung over the roofs from row to row. Every choice hashes off the block's seed, so the
 warrens never change. Six blocks: the west and east middle blocks, the one between the Library's street and the plaza
 (open at its front onto the plaza for a wayside shrine: a small iron saint in a niche of plates, candles, a crow),

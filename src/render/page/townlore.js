@@ -389,12 +389,30 @@ function warren(x0, y0, x1, y1, sd, o = {}) {
   const dv = DXV, h = (a, b, c = 0) => hash(a * 7 + c, b, sd), top0 = y0 - (o.over ?? 3), rows = o.rows;
   const dim = (x, y, k) => { if (x < 0 || y < 0 || x >= BW || y >= BH) return; const i = y * BW + x; B.V[i] = clamp(B.V[i] * k); };
   let pipes = o.pipes ?? 3;
-  const MATS = ['plank', 'plank', 'plank', 'plaster', 'plaster', 'plate', 'plate', 'brick'];
-  const wall = (kind, x, y, xa, yt, s2) => {
-    if (kind === 'plank') { const c = (x - xa) >> 1; return [0.3 + 0.12 * hash(c, s2, 3) - ((x - xa) % 2 ? 0 : 0.05) - (hash(x, y, s2) > 0.94 ? 0.08 : 0), M_UMBER]; }
-    if (kind === 'plaster') { const f = fbm(x * 0.35, y * 0.35, s2); if (f > 0.66) return [((y & 1) ? 0.3 : 0.38) - ((x + (y >> 1)) % 3 === 0 ? 0.08 : 0), M_UMBER]; return [0.46 + 0.1 * f - (hash(x, y, s2) > 0.95 ? 0.14 : 0), M_UMBER]; }
-    if (kind === 'plate') { const sx = (x - xa) % 5 === 0, sy = (y - yt) % 4 === 0; if (sx && sy) return [0.62, M_STONE]; if (fbm(x * 0.3, y * 0.3, s2) > 0.7) return [0.3, M_UMBER]; return [0.26 + 0.08 * hash((x - xa) / 5 | 0, (y - yt) / 4 | 0, s2) - (sx || sy ? 0.08 : 0), M_STONE]; }
-    const row = (y - yt) >> 1, off = row & 1 ? 2 : 0; return [(y - yt) % 2 === 1 ? 0.18 : (x - xa + off) % 4 === 0 ? 0.22 : 0.32 + 0.08 * hash((x - xa + off) >> 2, row, s2), M_STONE];   // brick
+  // what a room is built of: the ground floors mostly masonry, the rooms piled on them lighter; iron is rare
+  const GROUND = ['stone', 'stone', 'stone', 'stone', 'brick', 'brick', 'plaster', 'plank'];
+  const UPPER = ['brick', 'brick', 'brick', 'stone', 'stone', 'stone', 'plaster', 'plaster', 'plaster', 'plank', 'plank', 'paint', 'iron', 'iron'];
+  const wall = (kind, x, y, xa, yt, s2) => {   // chunky textures, so each room reads as its colour through the dither
+    const lx = x - xa, ly = y - yt;
+    if (kind === 'brick') {   // rose-red brick (dusk): a mortar course every third row, a few bricks darker or gone
+      const row = Math.floor(ly / 3), off = row & 1 ? 2 : 0;
+      if (ly % 3 === 2 || ((lx + off) % 5 === 4 && ly % 3 === 0)) return [0.44, M_DUSK];
+      const q = hash((lx + off) / 5 | 0, row, s2); return [q > 0.93 ? 0.3 : 0.62 + 0.1 * q, M_DUSK];
+    }
+    if (kind === 'stone') {   // grey rubble stone in courses, moss creeping up from the foot
+      const row = Math.floor(ly / 3), bw = 4 + Math.floor(hash(row, 0, s2) * 3), cx = Math.floor((lx + row * 2) / bw);
+      if (ly % 3 === 2 || (lx + row * 2) % bw === 0) return [0.38, M_STONE];
+      if (fbm(x * 0.4, y * 0.5, s2) > 0.72) return [0.44, M_MOSS];
+      return [0.56 + 0.12 * hash(cx, row, s2), M_STONE];
+    }
+    if (kind === 'plaster') {   // whitewash in a timber frame, flaking to the brick behind
+      if (lx % 6 === 0 || ly === 0) return [0.3, M_UMBER];
+      const f = fbm(x * 0.35, y * 0.35, s2); if (f > 0.7) return [0.6, M_DUSK];
+      return [0.78 + 0.08 * f, M_UMBER];
+    }
+    if (kind === 'paint') { const c = lx >> 1; return [0.44 + 0.06 * hash(c, s2, 3) - (lx % 2 ? 0 : 0.05), M_MOSS]; }   // planks painted green, long ago
+    if (kind === 'iron') { const sx = lx % 5 === 0, sy = ly % 4 === 0; if (sx && sy) return [0.72, M_STONE]; if (fbm(x * 0.3, y * 0.3, s2) > 0.7) return [0.42, M_UMBER]; return [0.3 + 0.08 * hash(lx / 5 | 0, ly / 4 | 0, s2) - (sx || sy ? 0.06 : 0), M_STONE]; }
+    const c = lx >> 1; return [0.44 + 0.1 * hash(c, s2, 3) - (lx % 2 ? 0 : 0.05) - (hash(x, y, s2) > 0.94 ? 0.08 : 0), M_UMBER];   // planks
   };
   const lamp = (x, y) => { put(x, y - 1, 0.3, M_STONE, 0); put(x, y, 0.95, M_LOOT, 1); tl(x, y + 1, 10, 0.32, WARMC); };
   const tops = [];   // each row's stacks, for the lines strung between the rows
@@ -417,7 +435,7 @@ function warren(x0, y0, x1, y1, sd, o = {}) {
         const sh = (k === 0 && front ? 7 : 6) + (h(c.xa, k, 6) > 0.6 ? 1 : 0);
         if (fb - yb + sh + 3 > avail) break;
         if (k > 0) { const q = h(c.xa, k, 7); if (q < 0.3) { xa -= 1 + (q < 0.12 ? 1 : 0); } else if (q < 0.55) xa += 1 + (q < 0.4 ? 1 : 0); const q2 = h(c.xb, k, 8); if (q2 < 0.3) xb += 1 + (q2 < 0.12 ? 1 : 0); else if (q2 < 0.55) xb -= 1 + (q2 < 0.4 ? 1 : 0); xa = Math.max(x0 - 1, xa); xb = Math.min(x1 + 1, xb); if (xb - xa < 4) break; }
-        st.push({ xa, xb, yt: yb - sh + 1, yb, kind: MATS[Math.floor(h(c.xa, k, 9) * MATS.length)] });
+        st.push({ xa, xb, yt: yb - sh + 1, yb, kind: (k === 0 ? GROUND : UPPER)[Math.floor(h(c.xa, k, 9) * (k === 0 ? GROUND : UPPER).length)] });
         yb -= sh;
       }
       c.st = st; c.top = st.length ? st[st.length - 1].yt : fb;
@@ -435,7 +453,7 @@ function warren(x0, y0, x1, y1, sd, o = {}) {
         const above = c.st[k + 1], below = c.st[k - 1];
         for (let y = s3.yt; y <= s3.yb; y++) for (let x = s3.xa; x <= s3.xb; x++) {
           let [v, m] = wall(s3.kind, x, y, s3.xa, s3.yt, sd * 13 + k * 5 + c.xa);
-          if (x === s3.xa) v += 0.18; else if (x === s3.xb) v -= 0.14;
+          if (x === s3.xa) v += 0.12; else if (x === s3.xb) v -= 0.18;
           if (y === s3.yb) { v = 0.2 + 0.06 * hash(x >> 2, k, sd); m = M_UMBER; }   // the floor beam
           else if (y === s3.yt && above) v *= 0.6;                       // under the room above
           put(x, y, clamp(v), m, 0);
@@ -459,14 +477,15 @@ function warren(x0, y0, x1, y1, sd, o = {}) {
         }
       });
       // the roof and what's on it
-      const t = c.st[c.st.length - 1], kind = Math.floor(h(c.xa, r, 17) * 4), rx0 = t.xa - 1, rx1 = t.xb + 1, ry = t.yt;
+      const t = c.st[c.st.length - 1], kind = [0, 0, 1, 2, 3, 4, 4][Math.floor(h(c.xa, r, 17) * 7)], rx0 = t.xa - 1, rx1 = t.xb + 1, ry = t.yt;
       const cloth = [M_MAGIC, M_MOSS, M_UMBER][Math.floor(h(c.xa, r, 18) * 3)];
       for (let x = rx0; x <= rx1; x++) {
         const u = (x - rx0) / Math.max(1, rx1 - rx0), lean = kind === 1 ? Math.round(u * 2) : 0;
         if (kind === 0) { put(x, ry - 2, 0.66, M_STONE, 0); put(x, ry - 1, (x - rx0) % 4 === 0 ? 0.24 : 0.36, M_STONE, 0); }            // plate
         else if (kind === 1) { for (let y = ry - 3 + lean; y <= ry - 1; y++) put(x, y, (y === ry - 3 + lean ? 0.6 : 0.34) - ((x + y) % 3 === 0 ? 0.08 : 0), M_DUSK, 0); }   // a lean-to of shingles
         else if (kind === 2) { put(x, ry - 3, 0.62, M_UMBER, 0); put(x, ry - 2, 0.4, M_UMBER, 0); put(x, ry - 1, 0.32, M_UMBER, 0); if (hash(x, r, sd) > 0.6) put(x, ry, 0.28, M_UMBER, 0); }   // thatch, ragged
-        else { const sag = Math.round(Math.sin(u * Math.PI) * 1); put(x, ry - 2 + sag, 0.56, cloth, 0); put(x, ry - 1 + sag, 0.3, cloth, 0); }   // a tarp
+        else if (kind === 3) { const sag = Math.round(Math.sin(u * Math.PI) * 1); put(x, ry - 2 + sag, 0.56, cloth, 0); put(x, ry - 1 + sag, 0.3, cloth, 0); }   // a tarp
+        else { put(x, ry - 3, 0.6, M_STONE, 0); put(x, ry - 2, (x & 1) ? 0.42 : 0.34, M_STONE, 0); put(x, ry - 1, 0.28, M_STONE, 0); }   // slate
         put(x, ry, 0.08, M_DUSK, 0);   // the eave's shadow
       }
       DXV += 4;

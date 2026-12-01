@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.147.2 (2026-12-01)
+
+- **The warrens in colour: stone, brick, whitewash, a little iron** (#224, Paweł: all the homes wooden brown made that
+  part of the map a brown blob). The ground floors are mostly grey rubble stone and rose brick; the rooms above are
+  brick, stone, whitewash in timber frames and planks, a few painted green, iron plates rarely. Roofs mostly plate and
+  slate. Textures are coarser (a mortar course every third row) and lighter, so each room's colour reads through the
+  dither and the night. Sims unchanged (drawing only).
+
 ## 0.147.1 (2026-12-01)
 
 - **The homes are warrens: homes built on homes, filling every block between the streets** (#224, Paweł on 0.147.0:
