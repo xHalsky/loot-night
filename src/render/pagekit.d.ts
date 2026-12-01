@@ -5,7 +5,6 @@ declare module 'virtual:pagekit' {
     heroNames(t: Record<string, { name: string; cls: string }>): void;
     classHex(cls: string): string;
     ready(): boolean;
-    townStyle(s: string | null): void;
     launch(t: number): HTMLCanvasElement | null;
     ditherBlack(c: HTMLCanvasElement, a: number): void;
     aojIcon(): HTMLCanvasElement;

@@ -1282,7 +1282,6 @@ function drawTips() {
   setHtml('tooltipLayer', quiet || real || (rpg && rpgTipShown()) ? '' : tooltipHtml());
 }
 
-(window as unknown as Record<string, unknown>).__lnTownStyle = (s: string | null) => PK.townStyle(s);   // the town's lore mockups (#224)
 (window as unknown as Record<string, unknown>).__lnTips = { hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits }), now: () => ({ real: realTip(), rpg: lastRpgTip, key: hover.key }) };   // for the tests (#222): where the tooltips are, and the one showing
 (window as unknown as Record<string, unknown>).__lnPhone = () => { const r = phCanvas.getBoundingClientRect(); return phHits.map(h => ({ act: h.act, arg: h.arg, x: r.left + (h.x + h.w / 2) * r.width / phCanvas.width, y: r.top + (h.y + h.h / 2) * r.height / phCanvas.height })); };   // for the tests
 (window as unknown as Record<string, unknown>).__lnCoach = () => coachHits;   // for the tests: the close box, then the callout

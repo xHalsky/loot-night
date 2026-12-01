@@ -3,6 +3,25 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.147.0 (2026-12-01)
+
+- **Ravenhold is built from the fallen angel** (#224, Paweł picked B of the three mockups). Every named building is
+  made of the wreck: the Appraiser one of its eyes on a scaffold, the Auction House a hall under a fallen wing, the
+  Merchant a shop in a fallen helm, the Salvage Forge a smelter in the breached breastplate; the plots too, once built:
+  the Library vaulted by a section of the spine, the Treasury a vault crowned with blades behind a joint's round
+  plate, the Training Grounds fenced with feathers, the Inn under a fallen pauldron. Unbuilt plots are still their
+  building sites.
+- **The homes are poor, and fewer** (Paweł: "the town is focused on important infrastructure ... normal people just
+  scrape by"). 14 stone houses and the chapel became 7 patched shacks (scrap plates over holes, sagging patched roofs,
+  stovepipes, one small window) and a wayside shrine, with laundry, a vegetable patch and junk between. More room
+  between the buildings: the Library narrowed off the cathedral's left rib, the Auction House moved right off its
+  right one (their hover boxes with them), the Treasury's sign moved to its left wall.
+- **An iron angel saint replaced the fountain:** wings raised, head bowed, hands joined, the gilded broken halo with its
+  crimson spark; candles on its plinth, cloth offerings, pilgrims kneeling. The plaza's market stalls and strings of
+  lights went. The saint is kept out of the rain's puddle pass.
+- The mockup switch (`PK.townStyle`, `__lnTownStyle`) and directions A and C are gone; `python3 test/townlore.py` now
+  shoots the town built and unbuilt and each building close up. Sims unchanged (drawing only).
+
 ## 0.146.1 (2026-12-01)
 
 - **Mockups: Ravenhold's buildings in the Age of Judgment's lore, three directions** (#224, Paweł asked whether the

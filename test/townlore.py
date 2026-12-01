@@ -1,12 +1,12 @@
-# Ravenhold's lore mockups (#224): the town as built and in each style (a, b, c), the whole map and each service
-# building close up at 3x. Writes test/shots/lore_<style>.png and lore_<style>_<building>.png, and a sheet per building.
-import asyncio, os, sys
+# Ravenhold in the Age of Judgment's lore (#224): the town built (every plot Lv 1) and unbuilt (Lv 0), and each building
+# close up at 4x. Writes test/shots/town_built.png, town_unbuilt.png, town_<building>.png and a sheet.
+import asyncio, os
 from playwright.async_api import async_playwright
 from PIL import Image
 GO = "a=>{const e=document.createElement('button'); e.dataset.act=a; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
-STYLES = sys.argv[1].split(',') if len(sys.argv) > 1 else ['now', 'a', 'b', 'c']
-BOX = {'appraiser': (0, 0, 68, 82), 'auction': (198, 0, 70, 82), 'merchant': (194, 74, 74, 62), 'forge': (174, 116, 94, 80)}
+BOX = {'appraiser': (0, 0, 68, 82), 'library': (76, 0, 48, 82), 'cathedral': (118, 0, 98, 76), 'auction': (210, 0, 62, 82), 'treasury': (272, 10, 62, 72),
+       'merchant': (212, 74, 60, 62), 'saint': (128, 62, 78, 72), 'training': (76, 128, 84, 72), 'forge': (174, 116, 94, 80), 'inn': (270, 116, 64, 82), 'west': (0, 76, 124, 66), 'south': (0, 140, 334, 92)}
 async def main():
     os.makedirs('test/shots', exist_ok=True)
     async with async_playwright() as p:
@@ -16,17 +16,18 @@ async def main():
         await pg.add_init_script('window.__lnDay = 5'); await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(600)
         await pg.evaluate(GO, 'newGame'); await pg.wait_for_timeout(1500)
         await pg.click('#skipIntro'); await pg.wait_for_timeout(2500)
-        await pg.evaluate(EV, "(g.realLifeOff = true, g.tutOff = true, g.furniture = {training: 1, inn: 1, library: 1, treasury: 1}, 0)")
+        await pg.evaluate(EV, "(L.launch.skip(), g.voice = null, g.howto = false, 0)"); await pg.wait_for_timeout(800)
         await pg.mouse.move(5, 5)
         box = await pg.evaluate("()=>{const r=document.getElementById('rpgArea').getBoundingClientRect(); return {x:r.left,y:r.top,w:r.width,h:r.height}}")
-        for st in STYLES:
-            await pg.evaluate("s=>window.__lnTownStyle(s)", None if st == 'now' else st); await pg.wait_for_timeout(900)
-            path = f'test/shots/lore_{st}.png'
+        for name, lv in (('built', 1), ('unbuilt', 0)):
+            await pg.evaluate(EV, f"(g.realLifeOff = true, g.tutOff = true, g.furniture = {{training: {lv}, inn: {lv}, library: {lv}, treasury: {lv}}}, 0)"); await pg.wait_for_timeout(900)
+            path = f'test/shots/town_{name}.png'
             await pg.screenshot(path=path, clip={'x': box['x'], 'y': box['y'], 'width': box['w'], 'height': box['h']})
-            im = Image.open(path); sx = im.width / 334
-            for name, (x, y, w, h) in BOX.items():
-                c = im.crop((round(x * sx), round(y * sx), round((x + w) * sx), round((y + h) * sx)))
-                c.resize((c.width * 2, c.height * 2), Image.NEAREST).save(f'test/shots/lore_{st}_{name}.png')
+            if name == 'built':
+                im = Image.open(path); sx = im.width / 334
+                for bn, (x, y, w, h) in BOX.items():
+                    c = im.crop((round(x * sx), round(y * sx), round((x + w) * sx), round((y + h) * sx)))
+                    c.resize((c.width * 2, c.height * 2), Image.NEAREST).save(f'test/shots/town_{bn}.png')
         print('errors:', errs[:2] or 'none')
         await b.close()
 asyncio.run(main())

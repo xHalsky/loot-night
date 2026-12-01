@@ -140,8 +140,6 @@ export const PK = {
   record: (o, t) => drawRecordLive(o, t),
   /** A tooltip over the whole frame, transparent (V11): { style: desk | pc | her, title, key, lines, note } at the pointer. */
   tip: (tip, x, y) => drawTipLive(tip, x, y),
-  /** A lore mockup for Ravenhold's service buildings (#224, townlore.js): 'a', 'b', 'c' or null for the built town. */
-  townStyle: (s) => { LORE_STYLE = s || null; TOWN_LAYER = null; TOWN_KEY = '-'; },
   /** Caught (V7, #72; grid doc 7e): the full-frame scare, 640 x 360. rung 1 to 3, T seconds since the catch, cost the line. */
   caught: (rung, T, cost) => drawCaughtLive(rung, T, cost),
   /** The cable fix (V6): start it on the game's deal and rule; the pointer in scene px; draw it over the right screen. */

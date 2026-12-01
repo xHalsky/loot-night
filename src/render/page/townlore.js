@@ -1,22 +1,15 @@
 // ===========================================================================
-// Ravenhold's buildings in the Age of Judgment's lore: three mockups to choose from (#224; aoj-world.md §1, §2, §5).
-// The v2 pass gave the town its rain, the ribs, the halo fountain and the cathedral; the services were still the
-// 16-bit town's generic fantasy. Each style redraws the four services (Appraiser, Auction House, Merchant, Salvage
-// Forge) in their own footprints, with their own life. PK.townStyle('a' | 'b' | 'c') shows one; null, the built town.
-//   A · the Church's town: the Church that worships the iron angels runs Ravenhold's trades. Stone, lancets, candles,
-//       gilded broken halos (umber), the angels' crimson only in relics.
-//   B · built from the angel: Ravenhold scavenged from the wreck it stands in. Riveted iron plates, feather blades,
-//       chains, rust, the angels' crimson lenses as its lamps.
-//   C · the penitent town: a grim folk-horror town under the Inquisition. Tarred timber, sagging roofs, crows,
-//       effigies, tallow light, oaths nailed to doors.
-// Rules (aoj-world §2): Moonwell 32 only; iron is the stone family; crimson is the angels' (a relic, a lens); gilding
-// is umber's highs; gold stays loot (warm window light stays the town's).
+// Ravenhold's buildings in the Age of Judgment's lore (#224; aoj-world.md §5). Paweł picked "built from the angel"
+// (2026-12-01) out of three mockups: Ravenhold is scavenged from the fallen angel it stands in. Its important buildings
+// are made of the wreck: the services and the plots are riveted plates, feather blades, joints and lenses, the
+// angels' crimson burning in them as lamps. Its people scrape by in shacks of planks and scrap; the Church's faith
+// stands in the plaza, an iron angel saint on a plinth (it replaced the fountain).
+// Rules (aoj-world §2): Moonwell 32 only; iron is the stone family; crimson is the angels' (a lens, an eye, a spark);
+// gilding is umber's highs; gold stays loot (warm window light stays the town's).
 // ===========================================================================
-let LORE_STYLE = null;
-const loreStyle = () => (LORE_STYLE && LORE_STYLES[LORE_STYLE]) || null;
-
 // ---------------------------------------------------------------- shared bits
 function loreCandle(x, y, h = 2) { for (let j = 0; j < h; j++) put(x, y - j, 0.86 - j * 0.05, M_UMBER, 0); put(x, y - h, 0.95, M_LOOT, 1); }
+const loreFlames = (x, y, n, sp = 2) => Array.from({ length: n }, (_, k) => [x + k * sp, y - (k % 2) - 2 - (k % 3 === 1 ? 1 : 0)]);   // where loreCandles' flames are
 function loreCandles(x, y, n, sp = 2) { for (let k = 0; k < n; k++) loreCandle(x + k * sp, y - (k % 2), 2 + (k % 3 === 1 ? 1 : 0)); }
 function loreFlicker(pts, t, lights, r = 10, i = 0.3) { for (const [x, y, s] of pts) { const f = 0.75 + 0.25 * Math.sin(t * 11 + (s ?? x)); put(x, y, f, M_LOOT, 1); lights.push({ x, y, r, i: i * f, c: WARMC }); } }
 function loreChain(x0, y0, x1, y1) { const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0))); for (let k = 0; k <= n; k++) { const q = k / n, sag = Math.sin(q * Math.PI) * 0.12 * n; put(Math.round(lerp(x0, x1, q)), Math.round(lerp(y0, y1, q) + sag), k & 1 ? 0.3 : 0.62, M_STONE, 0); } }
@@ -84,176 +77,24 @@ function loreFeather(x0, y0, ang, len, wid, o = {}) {
   }
 }
 
-// ================================================================ A · the Church's town
-// The Appraiser is the Chapel of the Eye: an octagonal stone chapter tower, its spire crowned with the gilded broken
-// halo; in its rose window, a relic: an iron angel's eye in a gilded ring, still burning crimson. A small chapel porch
-// with a saint's niche and votive candles.
-function aAppraiser() {
-  DXV = 16;
-  const cx = 39.5, r = 10;
-  const tex = masonry(29, 18, 22, 50, 141, { hmin: 3, hmax: 4, lmin: 3, lmax: 6, joint: 0.2, hi: 0.1 });
-  for (let y = 20; y <= 66; y++) for (let x = 28; x <= 51; x++) {
-    const u = (x + 0.5 - cx) / r; if (Math.abs(u) >= 1) continue;
-    const facet = Math.floor((u + 1) * 2.5), lam = [0.62, 0.48, 0.34, 0.22, 0.14][facet];   // an octagon: flat faces, not a drum
-    let v = lam + tex(x, y) * 0.8 - (y < 23 ? 0.12 : 0);
-    if (Math.abs((u + 1) * 2.5 - Math.round((u + 1) * 2.5)) < 0.12) v += 0.1;   // arrises
-    put(x, y, v, M_STONE, 0);
+// tarred boards: dark planks with a sheen of pitch, gaps between boards
+function loreTar(x0, y0, w, h, o = {}) {
+  const vp = vplanks(o.sd ?? 401, o.bw ?? 3);
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
+    let v = (o.v ?? 0.16) + vp(x, y) * 0.7 - 0.06 * ((x - x0) / w) + (fbm(x * 0.6, y * 0.08, o.sd ?? 401) > 0.62 ? 0.08 : 0);
+    if (y === y0) v *= 0.5;
+    put(x, y, v, o.mat ?? M_DUSK, 0);
   }
-  // corbel table and a pierced parapet under the spire
-  for (let x = 27; x <= 52; x++) { put(x, 19, 0.66 - (x - 27) * 0.014, M_STONE, 0); put(x, 20, (x % 3 ? 0.42 : 0.1) - (x - 27) * 0.01, M_STONE, 0); put(x, 21, 0.2, M_STONE, 0); }
-  for (let x = 28; x <= 51; x += 3) { put(x, 17, 0.6 - (x - 28) * 0.01, M_STONE, 0); put(x, 18, 0.46 - (x - 28) * 0.01, M_STONE, 0); }
-  coneRoof(cx, 0, 16, 10, { mat: M_STONE, v: 0.3, ry: 2.5 });
-  for (let y = 4; y <= 16; y += 3) { const hw = 10 * (y / 16); put(Math.round(cx - hw), y, 0.6, M_STONE, 0); }   // crockets up the lit edge
-  brokenHalo(cx + 0.5, 3, 4, 0.95, M_UMBER, 0, { w: 1, gap: 0.8 });
-  // the rose window: tracery round the relic, the iron eye in its gilded ring
-  for (let y = 23; y <= 37; y++) for (let x = 32; x <= 47; x++) {
-    const d = Math.hypot(x + 0.5 - cx, y + 0.5 - 30), a = Math.atan2(y + 0.5 - 30, x + 0.5 - cx);
-    if (d < 4.2) { put(x, y, d < 1.3 ? 1 : d < 2.6 ? 0.74 : 0.34, M_DANGER, 1); continue; }
-    if (d < 5) { put(x, y, 0.9 - 0.25 * Math.cos(a + 2.4), M_UMBER, 0); continue; }   // the gilded ring
-    if (d < 6.6) { const sp = Math.abs(((a + 3.2) * 6 / 6.283) % 1 - 0.5) < 0.16; put(x, y, sp ? 0.14 : 0.5 + 0.2 * hash(Math.floor((a + 3.2) * 1.9), 1, 9), sp ? M_STONE : M_MAGIC, sp ? 0 : 1); continue; }
-    if (d < 7.6) put(x, y, (x < cx ? 0.62 : 0.3) - ((Math.floor((a + 3.2) * 4) & 1) ? 0.08 : 0), M_STONE, 0);
-  }
-  // two lancets of crimson glass lower down, a buttress at each side
-  cathLancet(33, 42, 54, 1, 0.7); cathLancet(45, 42, 54, 1, 0.55);
-  for (const bx of [27, 50]) for (let y = 36; y <= 66; y++) { const w = y > 55 ? 3 : 2; for (let i = 0; i < w; i++) put(bx + i - (bx > 40 ? w - 2 : 0), y, (i === 0 ? 0.58 : 0.24) - ((y - 36) % 6 === 0 ? 0.1 : 0), M_STONE, 0); }
-  loreDoorway(36, 57, 7, 10);
-  // the chapel porch: a low stone nave with a slate roof, a saint's niche over its door, votive candles on a stand
-  DXV = 9;
-  facade(5, 46, 23, 21, { mat: M_STONE, v: 0.42, sd: 142, m: { hmin: 3, hmax: 4, lmin: 4, lmax: 7 }, quoins: true });
-  hipRoof(3, 36, 27, 11, { mat: M_STONE, v: 0.26, tex: scales(143), moss: 0.15 });
-  for (let y = 49; y <= 56; y++) for (let x = 13; x <= 19; x++) { const ins = cathArch(x, y, 16.5, 3, 52, 56); if (ins) put(x, y, 0.08, M_DUSK, 0); else if (cathArch(x, y, 16.5, 4, 52, 57)) put(x, y, x < 16 ? 0.62 : 0.32, M_STONE, 0); }
-  for (let j = 0; j < 4; j++) put(16, 52 + j, 0.56 - j * 0.04, M_STONE, 0); put(15, 53, 0.4, M_STONE, 0); put(17, 53, 0.3, M_STONE, 0);   // the iron saint
-  brokenHalo(17, 51, 2, 0.9, M_UMBER, 0, { spark: false });
-  door16(14, 58, 5, 8, { frame: M_STONE, fv: 0.5 });
-  win16(7, 53, 3, 5, { arch: true, fv: 0.5 }); win16(23, 53, 3, 5, { arch: true, fv: 0.5 });
-  // candle stand by the door, and a row on the steps
-  DXV = 3;
-  for (let x = 6; x <= 12; x++) put(x, 64, 0.5, M_STONE, 0); for (const x of [6, 12]) for (let y = 65; y <= 67; y++) put(x, y, 0.36, M_STONE, 0);
-  loreCandles(7, 63, 3); loreCandles(21, 66, 3);
-  DXV = 0;
-  tl(cx, 30, 34, 0.6, CRIMSONC); tl(cx, 48, 22, 0.35, CRIMSONC); tl(10, 60, 14, 0.5, WARMC); tl(24, 63, 12, 0.45, WARMC); tl(cx, 62, 18, 0.4, WARMC);
 }
-// The Auction House is the Tithe Hall: a stone hall under a steep slate gable with a bell-cote; the gilded broken halo
-// in a roundel; the auctioneer's stone pulpit over the doors; bids and pardons nailed to boards, sealed in crimson wax.
-function aAuction() {
-  DXV = 12;
-  facade(208, 22, 52, 40, { mat: M_STONE, v: 0.44, sd: 161, m: { hmin: 3, hmax: 4, lmin: 5, lmax: 9 }, eave: 0, quoins: true });
-  frontGable(206, 6, 56, 16, 16, { mat: M_STONE, v: 0.24, finial: false, shade: true, tw: 3 });
-  // the bell-cote on the ridge: two piers, a pointed opening, the bell
-  for (let y = 0; y <= 9; y++) for (let x = 229; x <= 239; x++) {
-    const ins = cathArch(x, y, 234.5, 3, 4, 9), out = cathArch(x, y, 234.5, 5.5, 4, 10);
-    if (ins) put(x, y, 0.06, M_DUSK, 0); else if (out) put(x, y, x < 234 ? 0.6 : 0.32, M_STONE, 0);
-  }
-  ellipse(234.5, 6.5, 2, 2.2, (x) => (x < 234 ? 0.92 : 0.62), M_UMBER, 0); put(234, 9, 0.5, M_UMBER, 0);
-  // the roundel with the halo
-  ellipse(234.5, 24.5, 6.5, 6.5, 0.12, M_STONE, 0);
-  for (let a = 0; a < 60; a++) { const an = a / 60 * 6.283; put(Math.round(234.5 + Math.cos(an) * 7), Math.round(24.5 + Math.sin(an) * 7), Math.cos(an + 2.4) > 0 ? 0.66 : 0.3, M_STONE, 0); }
-  brokenHalo(235, 25, 4.5, 0.95, M_UMBER, 0, { w: 2, gap: 0.8, bigSpark: true });
-  // tall lancets of warm glass
-  const warm = [M_LOOT, M_LOOT, M_UMBER];
-  lancet(212, 36, 5, 18, 0, warm); lancet(251, 36, 5, 18, 1, warm);
-  // the pulpit: a stone drum on a corbel over the doors, the auctioneer stands in it (townLife)
-  for (let y = 39; y <= 44; y++) for (let x = 227; x <= 241; x++) { const k = y - 39; if (y === 44 && (x < 230 || x > 238)) continue; put(x, y, (k === 0 ? 0.74 : 0.5 - k * 0.05) - 0.12 * ((x - 227) / 14) - (x % 3 === 0 && k > 0 ? 0.08 : 0), M_STONE, 0); }
-  for (let j = 0; j < 4; j++) for (let x = 231 + j; x <= 237 - j; x++) put(x, 45 + j, 0.36 - j * 0.04, M_STONE, 0);
-  banner(229, 40, 5, M_DANGER, null); banner(237, 40, 5, M_DANGER, null);
-  loreDoorway(229, 49, 11, 13);
-  // boards of bids and pardons, crimson seals
-  for (const bx of [216, 244]) {
-    for (let y = 47; y <= 56; y++) for (let x = bx; x <= bx + 8; x++) put(x, y, (y === 47 || x === bx ? 0.5 : 0.32) + vplanks(bx)(x, y) * 0.4, M_UMBER, 0);
-    for (let k = 0; k < 5; k++) { const px = bx + 1 + (k % 3) * 2 + (k > 2 ? 1 : 0), py = 48 + (k > 2 ? 4 : 0); rect(px, py, 2, 3, 0.86 - (k & 1) * 0.08, M_UMBER, 0); put(px + (k & 1), py + 2, 0.7, M_DANGER, 0); }
-  }
-  for (const [bx, mat] of [[207, M_DANGER], [258, M_DANGER]]) banner(bx, 24, 14, mat, null);
-  for (const bx of [207, 258]) brokenHalo(bx + 1.5, 29, 1.5, 0.85, M_UMBER, 0, { spark: false });
-  DXV = 1;
-  loreSteps(214, 254, 62, 3, 0.62);
-  DXV = 3; loreCandles(225, 61, 2, 2); loreCandles(241, 61, 2, 2);
-  DXV = 0;
-  tl(234, 54, 30, 0.55, WARMC); tl(214, 45, 18, 0.4, WARMC); tl(253, 45, 18, 0.4, WARMC); tl(234, 25, 14, 0.3, CRIMSONC);
-}
-// The Merchant is the Almonry: a cloister walk of three pointed arches with the stalls under them (candles, votive
-// halos hanging, relic jars, bread), the almoners' dormitory above under slates; a candle stand and a pilgrims' cart
-function aMerchant() {
-  DXV = 11;
-  facade(214, 92, 50, 35, { mat: M_STONE, v: 0.44, sd: 181, m: { hmin: 3, hmax: 4, lmin: 4, lmax: 8 } });
-  hipRoof(212, 80, 54, 13, { mat: M_STONE, v: 0.26, tex: scales(182), moss: 0.12 });
-  CHIMS.push(chimney16(255, 76, 4, 7));
-  for (const wx of [219, 229, 239, 249]) win16(wx, 95, 3, 5, { arch: true, fv: 0.5 });
-  // the arcade
-  const fills = (k) => (x, y) => {
-    let v = 0.08 + 0.05 * ((y - 106) / 18), m = M_DUSK, e = 0;
-    if (y >= 117 && y <= 118) { v = y === 117 ? 0.62 : 0.4; m = M_UMBER; }   // the counter
-    if (y > 118) v = 0.3 + vplanks(183 + k)(x, y) * 0.6, m = M_UMBER;
-    put(x, y, v, m, e);
-  };
-  [217, 232, 247].forEach((ax, k) => loreArch(ax, 104, 13, 22, fills(k)));
-  for (const cx of [216, 230, 245, 260]) for (let y = 110; y <= 126; y++) { put(cx, y, 0.6, M_STONE, 0); put(cx + 1, y, 0.36, M_STONE, 0); }
-  // under the arches: votive halos hanging, candles, relic jars, loaves
-  for (const [hx, hy] of [[220, 110], [226, 112], [235, 110], [241, 112], [250, 110], [256, 112]]) { put(hx, hy - 3, 0.3, M_STONE, 0); put(hx, hy - 2, 0.3, M_STONE, 0); brokenHalo(hx + 0.5, hy + 0.5, 1.6, 0.9, M_UMBER, 0, { spark: false }); }
-  loreCandles(219, 116, 4, 2); loreCandles(250, 116, 3, 2);
-  for (let k = 0; k < 4; k++) { const jx = 234 + k * 2; put(jx, 115, 0.5, M_STONE, 0); put(jx, 116, 0.62, k & 1 ? M_MAGIC : M_DANGER, 1); }
-  for (let k = 0; k < 3; k++) ellipse(240.5 + k * 3, 115.5, 1.2, 0.9, (x) => (x < 240 + k * 3 ? 0.78 : 0.58), M_UMBER, 0);
-  // the candle stand on the plaza: an iron tiered rack of tapers
-  DXV = 6;
-  for (let j = 0; j < 3; j++) { const w = 12 - j * 4, y = 108 - j * 4; for (let x = 205 - w / 2; x <= 205 + w / 2; x++) put(Math.round(x), y, 0.5, M_STONE, 0); for (let k = 0; k <= w / 2; k++) loreCandle(Math.round(205 - w / 2 + k * 2), y - 1, 2); }
-  for (let y = 99; y <= 112; y++) put(205, y, 0.42, M_STONE, 0); for (let x = 201; x <= 209; x++) put(x, 112, 0.38, M_STONE, 0);
-  // a pilgrims' cart with sacks and a banner pole
-  cart(198, 117); sack(201, 115, { mat: M_UMBER }); for (let y = 104; y <= 117; y++) put(211, y, 0.44, M_UMBER, 0); banner(212, 104, 7, M_DANGER, null);
-  DXV = 0;
-  tl(226, 114, 18, 0.5, WARMC); tl(241, 114, 18, 0.5, WARMC); tl(255, 114, 16, 0.45, WARMC); tl(205, 100, 18, 0.55, WARMC);
-}
-// The Salvage Forge is the Church's Foundry: a stone foundry hall open on an arch; inside, the crucible of molten
-// angel iron, crimson; in the yard a timber gantry with a half-cast bell, bell moulds, ingots. Its tall chimney.
-function aForge() {
-  DXV = 12;
-  facade(179, 154, 46, 34, { mat: M_STONE, v: 0.42, sd: 201, m: { hmin: 3, hmax: 5, lmin: 3, lmax: 7, joint: 0.24, hi: 0.13 } });
-  hipRoof(177, 139, 50, 15, { mat: M_STONE, v: 0.36, soot: 0.14, tex: scales(202) });
-  // the great arch, the crucible inside
-  loreArch(186, 160, 26, 28, (x, y) => {
-    const d = Math.hypot((x + 0.5 - 199) / 7, (y + 0.5 - 181) / 3.6);
-    if (d < 1) put(x, y, d < 0.55 ? 1 : 0.78, M_DANGER, 1);
-    else if (Math.hypot((x + 0.5 - 199) / 8.5, (y + 0.5 - 182) / 5) < 1) put(x, y, 0.4 - 0.2 * ((x - 191) / 16), M_STONE, 0);   // the crucible's lip
-    else put(x, y, 0.06 + 0.06 * ((y - 160) / 28), M_DUSK, 0);
-  });
-  for (let x = 189; x <= 209; x++) put(x, 187, 0.3, M_STONE, 0);
-  brokenHalo(199.5, 157, 2.5, 0.9, M_UMBER, 0, { spark: false });   // the keystone's halo
-  // tall stone chimney (the smoke and sparks rise from 217, 122)
-  DXV = 16;
-  const ct = masonry(213, 120, 10, 36, 203, { hmin: 2, hmax: 3, lmin: 2, lmax: 4, joint: 0.2 });
-  for (let y = 122; y <= 155; y++) for (let x = 214; x <= 221; x++) put(x, y, 0.46 + ct(x, y) - 0.2 * ((x - 214) / 7) - (y < 126 ? 0.12 : 0), M_STONE, 0);
-  for (let x = 213; x <= 222; x++) { put(x, 121, 0.52 - (x - 213) * 0.02, M_STONE, 0); put(x, 120, x === 213 ? 0.4 : 0.06, M_STONE, 0); }
-  // the yard: a timber gantry with the half-cast bell, two bell moulds, ingots of angel iron
-  DXV = 14;
-  for (const gx of [229, 257]) for (let y = 146; y <= 187; y++) { put(gx, y, 0.5, M_UMBER, 0); put(gx + 1, y, 0.28, M_UMBER, 0); }
-  for (let x = 227; x <= 260; x++) { put(x, 146, 0.6 - (x - 227) * 0.006, M_UMBER, 0); put(x, 147, 0.34, M_UMBER, 0); }
-  line(230, 152, 236, 147, 0.42, M_UMBER, 0); line(256, 152, 250, 147, 0.32, M_UMBER, 0);
-  loreChain(243, 148, 243, 155);
-  for (let y = 156; y <= 171; y++) { const q = (y - 156) / 15, hw = 2.5 + 5 * q * q + (y > 168 ? 1 : 0); for (let x = Math.round(243.5 - hw); x <= Math.round(243.5 + hw); x++) { const u = (x + 0.5 - 243.5) / hw; put(x, y, (0.86 - 0.42 * (u + 1) / 2) - (y === 171 ? 0.2 : 0) + (y === 165 ? 0.08 : 0), M_UMBER, 0); } }
-  brokenHalo(243.5, 163, 2, 0.98, M_UMBER, 0, { spark: false });
-  DXV = 6;
-  for (const [mx, my] of [[236, 182], [252, 181]]) for (let y = my - 6; y <= my; y++) for (let x = mx - 5; x <= mx + 5; x++) { const e = Math.hypot((x + 0.5 - mx) / 5, (y + 0.5 - my) / 6.5); if (e < 1) put(x, y, 0.5 - 0.22 * ((x - mx) / 5) - 0.08 * hash(x >> 1, y >> 1, 9), M_UMBER, 0); }
-  DXV = 3;
-  for (let k = 0; k < 5; k++) { const ix = 230 + (k % 3) * 4 + (k > 2 ? 2 : 0), iy = 186 - (k > 2 ? 2 : 0); for (let i = 0; i < 4; i++) { put(ix + i, iy, 0.62 - i * 0.08, M_STONE, 0); put(ix + i, iy + 1, 0.3, M_STONE, 0); } put(ix + 1, iy, 0.7, M_DANGER, 1); }
-  DXV = 0;
-  tl(199, 180, 46, 0.9, CRIMSONC); tl(243, 162, 16, 0.25, WARMC);
-}
-function aLife(F, t, lights) {
-  // the relic in the rose window breathes; candles flicker; the auctioneer in the pulpit lifts his gavel
-  lights.push({ x: 39, y: 30, r: 26, i: 0.3 + 0.12 * Math.sin(t * 1.7), c: CRIMSONC });
-  put(39, 30, 0.85 + 0.15 * Math.sin(t * 1.7), M_DANGER, 1);
-  loreFlicker([[7, 61], [9, 60], [11, 61], [21, 63], [23, 62], [25, 63]], t, lights, 8, 0.25);
-  folk(234, 41, 'cleric', t, 0, 1, { raise: Math.floor(t * 0.9) % 3 === 0 ? M_UMBER : null });
-  // the foundry: the crucible boiling crimson, sparks, the founder at the moulds, the chimney's sparks
-  for (let k = 0; k < 10; k++) { const x = 193 + k * 1.3, h = 1 + Math.round(2 * (0.5 + 0.5 * Math.sin(t * 7 + k * 2.1))); for (let j = 0; j < h; j++) put(Math.round(x), 179 - j, 0.95 - j * 0.15, M_DANGER, 1); }
-  lights.push({ x: 199, y: 180, r: 40, i: 0.3 + 0.12 * Math.sin(t * 6), c: CRIMSONC });
-  folk(232, 182, 'smith', t, 0, -1);
-  for (let k = 0; k < 5; k++) { const q = (t * 0.5 + k / 5) % 1; put(Math.round(218 + Math.sin(q * 9 + k) * 3), Math.round(122 - q * 22), 1 - q * 0.7, M_DANGER, 1); }
-}
-
-// ================================================================ B · built from the angel
+// a jettied storey: a tarred wall over a beam, the floor above sticking out a pixel or two
+function loreJetty(x0, y, w) { for (let x = x0 - 1; x <= x0 + w; x++) { put(x, y, 0.5 - (x - x0) * 0.004, M_UMBER, 0); put(x, y + 1, 0.22, M_UMBER, 0); } for (let x = x0; x < x0 + w; x += 4) put(x, y + 2, 0.3, M_UMBER, 0); }
+// a crow: four pixels of black with a beak
+function loreCrow(x, y, f = 1) { put(x, y, 0.12, M_DUSK, 0); put(x + f, y, 0.1, M_DUSK, 0); put(x + 2 * f, y - 1, 0.14, M_DUSK, 0); put(x + 3 * f, y - 1, 0.4, M_UMBER, 0); put(x + f, y + 1, 0.06, M_DUSK, 0); }
+// ---------------------------------------------------------------- the services
 // The Appraiser is the Eye: one of the fallen angel's eyes, the size of a house, set upright in its iron orbit on a
 // timber scaffold; its lens still glows crimson, and the appraiser reads items through it from a deck. An iron-plate
 // shack at its foot under a roof of iron feathers.
-function bAppraiserB() {
+function aojAppraiser() {
   DXV = 9;
   loreIronWall(7, 50, 48, 17, { v: 0.26, sd: 301 });
   for (let k = 0; k < 7; k++) loreFeather(4 + k * 7.5, 44 + (k & 1), 0.32, 12, 2.6, { v: 0.26 });   // the roof: feathers laid like shingles
@@ -295,31 +136,31 @@ function bAppraiserB() {
 }
 // The Auction House is Under the Wing: one of the angel's wings, fallen across a hall of riveted plate, its feathers
 // the roof; chains hold it to iron posts; a crimson lens burns at its joint. Lots on chained pedestals.
-function bAuctionB() {
+function aojAuction() {
   DXV = 12;
-  loreIronWall(210, 28, 48, 32, { v: 0.28, sd: 311, pw: 10, ph: 7 });
-  loreDoorway(228, 41, 12, 19, { pointed: false });
-  for (let x = 227; x <= 241; x++) { put(x, 38, 0.66, M_STONE, 0); put(x, 39, 0.3, M_STONE, 0); }
-  win16(215, 38, 5, 6, { frame: M_STONE, fv: 0.46 }); win16(249, 38, 5, 6, { frame: M_STONE, fv: 0.46 });
+  loreIronWall(221, 28, 38, 32, { v: 0.28, sd: 311, pw: 10, ph: 7 });
+  loreDoorway(234, 41, 11, 19, { pointed: false });
+  for (let x = 233; x <= 246; x++) { put(x, 38, 0.66, M_STONE, 0); put(x, 39, 0.3, M_STONE, 0); }
+  win16(225, 38, 4, 6, { frame: M_STONE, fv: 0.46 }); win16(251, 38, 4, 6, { frame: M_STONE, fv: 0.46 });
   // the wing: feathers fanned from the joint at the upper right, down over the hall to the left
   DXV = 16;
-  for (let k = 0; k < 9; k++) loreFeather(260 - k * 0.6, 8 + k * 0.6, Math.PI - 0.16 - k * 0.07, 58 - k * 3.6, 3.6, { v: 0.26 + (k & 1) * 0.06 });
-  for (let k = 0; k < 6; k++) loreFeather(262, 10 + k * 2.5, Math.PI - 0.75 - k * 0.12, 24 - k * 1.8, 2.6, { v: 0.22 });
+  for (let k = 0; k < 9; k++) loreFeather(260 - k * 0.5, 8 + k * 0.7, Math.PI - 0.2 - k * 0.075, 44 - k * 2.6, 3.4, { v: 0.26 + (k & 1) * 0.06 });
+  for (let k = 0; k < 6; k++) loreFeather(262, 10 + k * 2.5, Math.PI - 0.8 - k * 0.12, 22 - k * 1.6, 2.6, { v: 0.22 });
   // the joint: a riveted knuckle, its lens burning
   ellipse(261.5, 8.5, 5, 5, (x, y) => 0.2 + 0.4 * clamp((265 - x + 12 - y) / 14), M_STONE, 0);
   rivets(257, 5, 265, 5, 4); eyeLight(261, 8, 0, 3, true);
   // chains to posts at the corners
-  for (const [px, py, cx2, cy2] of [[206, 60, 214, 18], [262, 60, 262, 13]]) { for (let y = py - 18; y <= py; y++) { put(px, y, 0.52, M_STONE, 0); put(px + 1, y, 0.24, M_STONE, 0); } loreChain(px, py - 18, cx2, cy2); }
+  for (const [px, py, cx2, cy2] of [[218, 60, 222, 22], [262, 60, 262, 13]]) { for (let y = py - 18; y <= py; y++) { put(px, y, 0.52, M_STONE, 0); put(px + 1, y, 0.24, M_STONE, 0); } loreChain(px, py - 18, cx2, cy2); }
   // lots: crimson shards in cages on pedestals; steps of plate
   DXV = 5;
-  for (const px of [214, 250]) { block(px, 57, 6, 6, 2, { mat: M_STONE, v: 0.4 }); for (let y = 50; y <= 56; y++) { put(px, y, 0.5, M_STONE, 0); put(px + 5, y, 0.3, M_STONE, 0); if (y % 2 === 0) for (let x = px + 1; x <= px + 4; x++) put(x, y, 0.36, M_STONE, 0); } put(px + 2, 53, 0.9, M_DANGER, 1); put(px + 3, 54, 0.7, M_DANGER, 1); }
-  DXV = 1; loreSteps(220, 248, 61, 3, 0.48);
+  for (const px of [223, 252]) { block(px, 57, 6, 6, 2, { mat: M_STONE, v: 0.4 }); for (let y = 50; y <= 56; y++) { put(px, y, 0.5, M_STONE, 0); put(px + 5, y, 0.3, M_STONE, 0); if (y % 2 === 0) for (let x = px + 1; x <= px + 4; x++) put(x, y, 0.36, M_STONE, 0); } put(px + 2, 53, 0.9, M_DANGER, 1); put(px + 3, 54, 0.7, M_DANGER, 1); }
+  DXV = 1; loreSteps(231, 248, 61, 3, 0.48);
   DXV = 0;
-  tl(234, 52, 28, 0.5, WARMC); tl(261, 8, 22, 0.55, CRIMSONC); tl(217, 54, 10, 0.4, CRIMSONC); tl(253, 54, 10, 0.4, CRIMSONC);
+  tl(239, 52, 26, 0.5, WARMC); tl(261, 8, 22, 0.55, CRIMSONC); tl(226, 54, 10, 0.4, CRIMSONC); tl(255, 54, 10, 0.4, CRIMSONC);
 }
 // The Merchant is the Helm: an angel's helm, fallen on its side, cut open at the front and turned into a shop; wares
-// hang on chains in the opening; its visor slit burns crimson. Two stalls roofed with single feathers on the plaza.
-function bMerchantB() {
+// hang on chains in the opening; its visor slit burns crimson.
+function aojMerchant() {
   DXV = 13;
   const cx = 241, cy = 104;
   const inHelm = (x, y) => y <= 126 && Math.hypot((x + 0.5 - cx) / 25, (y + 0.5 - cy) / 23) < 1;
@@ -339,24 +180,16 @@ function bMerchantB() {
     put(x, y, v, m, 0);
   }
   for (const [hx, n, m] of [[230, 6, M_STONE], [236, 4, M_UMBER], [244, 5, M_STONE], [251, 6, M_UMBER]]) { for (let j = 0; j < n; j++) put(hx, 101 + j, j & 1 ? 0.3 : 0.6, M_STONE, 0); rect(hx - 1, 101 + n, 3, 3, 0.62, m, 0); put(hx - 1, 101 + n, 0.85, m, 0); }
-  for (let k = 0; k < 5; k++) put(232 + k * 5, 116, 0.86, [M_LOOT, M_DANGER, M_MAGIC, M_LOOT, M_MOSS][k], 1);
+  for (let k = 0; k < 5; k++) put(232 + k * 5, 116, 0.86, [M_LOOT, M_UMBER, M_MAGIC, M_LOOT, M_MOSS][k], 1);
   // the crest: a fan of feathers on top
   DXV = 16;
   for (let k = 0; k < 4; k++) loreFeather(236 + k * 3, 82, -Math.PI / 2 - 0.6 + k * 0.38, 9 - k, 1.6, { v: 0.36 });
-  // two stalls on the plaza, each roofed with one feather
-  DXV = 7;
-  for (const [sx, sy] of [[199, 90], [199, 110]]) {
-    loreFeather(sx - 2, sy, 0.08, 18, 3, { v: 0.3 });
-    for (let j = sy + 2; j < sy + 12; j++) { put(sx, j, 0.46, M_UMBER, 0); put(sx + 13, j, 0.3, M_UMBER, 0); }
-    for (let x = sx; x <= sx + 13; x++) { put(x, sy + 9, 0.56, M_STONE, 0); put(x, sy + 10, 0.3, M_STONE, 0); }
-    for (let k = 0; k < 5; k++) put(sx + 2 + k * 2, sy + 8, 0.7 - (k & 1) * 0.2, k === 2 ? M_DANGER : M_STONE, k === 2 ? 1 : 0);
-  }
   DXV = 0;
-  tl(241, 93, 30, 0.55, CRIMSONC); tl(241, 112, 22, 0.5, WARMC); tl(205, 98, 10, 0.3, CRIMSONC); tl(205, 118, 10, 0.3, CRIMSONC);
+  tl(241, 93, 30, 0.55, CRIMSONC); tl(241, 112, 22, 0.5, WARMC);
 }
 // The Salvage Forge is the Smelter: a furnace built into the angel's breastplate where it lies breached; molten angel
 // iron runs crimson; a crane made of a jointed iron finger lifts slag; the chimney is a hollow iron bone.
-function bForgeB() {
+function aojForge() {
   DXV = 14;
   // the breastplate: a great curved plate leaning back, ribbed, breached in the middle
   const inPlate = (x, y) => Math.hypot((x + 0.5 - 203) / 26, (y + 0.5 - 188) / 50) < 1;
@@ -388,7 +221,7 @@ function bForgeB() {
   DXV = 0;
   tl(203, 182, 46, 0.95, CRIMSONC); tl(252, 180, 22, 0.45, CRIMSONC);
 }
-function bLife(F, t, lights) {
+function aojServicesLife(F, t, lights) {
   // the Eye watches: its lens brightens and its slit narrows; the visor and the wing's joint breathe; the smelter roars
   const k = 0.5 + 0.5 * Math.sin(t * 0.9);
   lights.push({ x: 34, y: 24, r: 34, i: 0.25 + 0.2 * k, c: CRIMSONC });
@@ -401,167 +234,285 @@ function bLife(F, t, lights) {
   for (let k2 = 0; k2 < 5; k2++) { const q = (t * 0.45 + k2 / 5) % 1; put(Math.round(218 + Math.sin(q * 8 + k2) * 3), Math.round(121 - q * 24), 1 - q * 0.7, M_DANGER, 1); }
 }
 
-// ================================================================ C · the penitent town
-// tarred boards: dark planks with a sheen of pitch, gaps between boards
-function loreTar(x0, y0, w, h, o = {}) {
-  const vp = vplanks(o.sd ?? 401, o.bw ?? 3);
-  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
-    let v = (o.v ?? 0.16) + vp(x, y) * 0.7 - 0.06 * ((x - x0) / w) + (fbm(x * 0.6, y * 0.08, o.sd ?? 401) > 0.62 ? 0.08 : 0);
-    if (y === y0) v *= 0.5;
-    put(x, y, v, o.mat ?? M_DUSK, 0);
-  }
-}
-// a jettied storey: a tarred wall over a beam, the floor above sticking out a pixel or two
-function loreJetty(x0, y, w) { for (let x = x0 - 1; x <= x0 + w; x++) { put(x, y, 0.5 - (x - x0) * 0.004, M_UMBER, 0); put(x, y + 1, 0.22, M_UMBER, 0); } for (let x = x0; x < x0 + w; x += 4) put(x, y + 2, 0.3, M_UMBER, 0); }
-// a crow: four pixels of black with a beak
-function loreCrow(x, y, f = 1) { put(x, y, 0.12, M_DUSK, 0); put(x + f, y, 0.1, M_DUSK, 0); put(x + 2 * f, y - 1, 0.14, M_DUSK, 0); put(x + 3 * f, y - 1, 0.4, M_UMBER, 0); put(x + f, y + 1, 0.06, M_DUSK, 0); }
-// The Appraiser is the Witness House: a tall, crooked tower-house of tarred timber, each storey jettied out over the
-// one below and leaning; a great eye painted on a board; a crow cage on a beam; bone lanterns; a low annex.
-function cAppraiser() {
-  DXV = 16;
-  // three storeys, each a little wider and shifted, leaning right as they climb
-  for (const [x0, y0, w, h, sd] of [[26, 50, 20, 17, 411], [25, 34, 23, 16, 412], [27, 18, 24, 16, 413]]) { loreTar(x0, y0, w, h, { sd, v: 0.14 }); loreJetty(x0, y0, w); }
-  // a steep, sagging shingle roof with moss, a crooked chimney
-  hipRoof(24, 1, 30, 18, { mat: M_DUSK, v: 0.24, tex: shingles(414, { ch: 2, tw: 2 }), moss: 0.35, ri: 13, back: 0.2 });
-  CHIMS.push(chimney16(46, 0, 3, 6, { soot: true }));
-  // the painted eye: a pale board, the eye in black and umber
-  for (let y = 21; y <= 29; y++) for (let x = 30; x <= 47; x++) put(x, y, (y === 21 || y === 29 || x === 30 || x === 47 ? 0.4 : 0.8) + vplanks(415, 3)(x, y) * 0.3, M_UMBER, 0);
-  for (let y = 22; y <= 28; y++) for (let x = 31; x <= 46; x++) { const e = ((x + 0.5 - 38.5) / 7.5) ** 2 + ((y + 0.5 - 25.5) / 3) ** 2; if (e < 1 && e > 0.78) put(x, y, 0.08, M_DUSK, 0); const ir = Math.hypot(x + 0.5 - 38.5, (y + 0.5 - 25.5) * 1.3); if (ir < 2.6) put(x, y, ir < 1.2 ? 0.04 : 0.36, ir < 1.2 ? M_DUSK : M_UMBER, 0); }
-  // small windows, one lit; the door; sigils cut in the boards
-  win16(29, 39, 3, 4, { frame: M_UMBER, fv: 0.3, lit: true, sill: false }); win16(41, 39, 3, 4, { frame: M_UMBER, fv: 0.3, lit: false, sill: false });
-  door16(33, 57, 6, 10, { frame: M_UMBER, fv: 0.34, arch: false });
-  for (const [sx, sy] of [[28, 56], [42, 54]]) { put(sx, sy, 0.62, M_UMBER, 0); put(sx + 1, sy + 1, 0.62, M_UMBER, 0); put(sx - 1, sy + 1, 0.62, M_UMBER, 0); put(sx, sy + 2, 0.62, M_UMBER, 0); }
-  // the beam with the crow cage, a crow on top
-  for (let x = 48; x <= 60; x++) { put(x, 35, 0.48, M_UMBER, 0); put(x, 36, 0.24, M_UMBER, 0); }
-  line(48, 44, 55, 36, 0.3, M_UMBER, 0);
-  loreChain(58, 37, 58, 41);
-  for (let y = 42; y <= 50; y++) for (let x = 55; x <= 61; x++) { const e = Math.hypot((x + 0.5 - 58) / 3.5, (y + 0.5 - 47) / 5); if (e >= 1) continue; if (e > 0.78 || (x - 55) % 2 === 0) put(x, y, 0.5 - 0.06 * (x - 55), M_STONE, 0); }
-  loreCrow(57, 46); loreCrow(53, 34, -1);
-  // the annex: a low lean-to, a bone lantern on a post
-  DXV = 8;
-  loreTar(6, 52, 20, 15, { sd: 416, v: 0.13 });
-  hipRoof(4, 43, 24, 10, { mat: M_DUSK, v: 0.22, tex: shingles(417, { ch: 2, tw: 2 }), moss: 0.4, back: 0.3 });
-  win16(10, 56, 4, 4, { frame: M_UMBER, fv: 0.3 }); win16(19, 56, 3, 4, { frame: M_UMBER, fv: 0.3, lit: false });
-  DXV = 6;
-  for (let y = 56; y <= 67; y++) put(58, y, 0.42, M_UMBER, 0); skull(56, 52, 0.86); put(58, 55, 0.9, M_LOOT, 1);
-  DXV = 0;
-  tl(30, 41, 12, 0.4, WARMC); tl(12, 58, 12, 0.4, WARMC); tl(58, 55, 14, 0.45, WARMC);
-}
-// The Auction House is the Oath Hall: a long hall of plaster and black timbers under a heavy sagging roof; a gibbet
-// of a sign beam with a hanging scale; bids and oaths nailed to the door; a chained cage holding tonight's lot.
-function cAuction() {
-  DXV = 12;
-  facade(209, 30, 50, 31, { mat: M_UMBER, v: 0.5, tex: plaster(421), sd: 421, quoins: false });
-  timber(209, 30, 50, 29, { step: 8, v: 0.12, rails: [0, 13, 28], cross: true });
-  loreJetty(209, 43, 50);
-  hipRoof(205, 4, 58, 27, { mat: M_DUSK, v: 0.22, tex: shingles(422, { ch: 2, tw: 3, shadow: 0.2 }), moss: 0.3, back: 0.3 });
-  for (const dx of [222, 246]) { for (let y = 14; y <= 21; y++) for (let x = dx; x <= dx + 6; x++) put(x, y, y === 14 ? 0.3 : 0.18, M_DUSK, 0); win16(dx + 2, 17, 3, 3, { frame: M_UMBER, fv: 0.3, sill: false, lintel: false }); }   // dormers
-  for (const wx of [214, 249]) win16(wx, 33, 4, 5, { frame: M_UMBER, fv: 0.24 });
-  win16(214, 47, 4, 5, { frame: M_UMBER, fv: 0.24, lit: false }); win16(249, 47, 4, 5, { frame: M_UMBER, fv: 0.24 });
-  // the door with papers nailed over it
-  door16(229, 46, 10, 15, { frame: M_UMBER, fv: 0.3, arch: false });
-  for (let k = 0; k < 7; k++) { const px = 228 + (k * 5) % 12, py = 42 + Math.floor(k / 3) * 4 + (k & 1); rect(px, py, 3, 3, 0.82 - (k % 3) * 0.08, M_UMBER, 0); put(px + 1, py, 0.2, M_DUSK, 0); }
-  // the sign beam: a gibbet arm with a hanging scale
+
+// ---------------------------------------------------------------- the plots, built (Lv 1; Lv 2 and 3 show Lv 1, #81)
+// Library: a hall vaulted by a section of the angel's spine, the gaps between its hoops plated over; its round end
+// wall holds a great window full of shelves; books stacked outside, a lectern with a chained book.
+function aojLibrary() {
   DXV = 14;
-  for (let y = 26; y <= 61; y++) { put(206, y, 0.46, M_UMBER, 0); put(207, y, 0.24, M_UMBER, 0); }
-  for (let x = 203; x <= 222; x++) { put(x, 26, 0.5, M_UMBER, 0); put(x, 27, 0.26, M_UMBER, 0); }
-  line(208, 34, 215, 27, 0.34, M_UMBER, 0);
-  loreChain(219, 28, 219, 33);
-  for (let x = 213; x <= 225; x++) put(x, 34, 0.6, M_STONE, 0);
-  for (const sx of [213, 225]) { put(sx, 35, 0.4, M_STONE, 0); put(sx, 36, 0.4, M_STONE, 0); for (let x = sx - 2; x <= sx + 2; x++) put(x, 37, 0.56 - (x - sx + 2) * 0.06, M_STONE, 0); }
-  // the lot in its cage, chained; black candles on the steps
-  DXV = 6;
-  for (let y = 50; y <= 61; y++) for (let x = 251; x <= 259; x++) { const bar = (x - 251) % 2 === 0 || y === 50 || y === 61; if (bar) put(x, y, 0.5 - 0.05 * ((x - 251) / 2), M_STONE, 0); }
-  put(255, 57, 0.95, M_MAGIC, 1); put(254, 58, 0.7, M_MAGIC, 1); put(256, 58, 0.6, M_MAGIC, 1);
-  loreChain(259, 52, 263, 61);
-  DXV = 1; loreSteps(222, 246, 62, 2, 0.4, M_UMBER);
-  DXV = 3; for (const cx2 of [220, 247]) { for (let j = 0; j < 3; j++) put(cx2, 61 - j, 0.14, M_DUSK, 0); put(cx2, 58, 0.9, M_LOOT, 1); }
-  DXV = 0;
-  tl(216, 35, 14, 0.35, WARMC); tl(251, 35, 14, 0.35, WARMC); tl(251, 49, 14, 0.35, WARMC); tl(255, 57, 12, 0.4, VIOLETC); tl(220, 58, 10, 0.4, WARMC); tl(247, 58, 10, 0.4, WARMC);
-}
-// The Merchant is the Peddler's Yard: a deep thatched lean-to on posts over the counter, strings of garlic, herbs,
-// bones and charms hanging from its eave; a straw effigy with a crown of twigs bent into the broken halo; a cart
-function cMerchant() {
-  DXV = 11;
-  loreTar(219, 98, 44, 29, { sd: 431, v: 0.12 });
-  hipRoof(214, 80, 54, 22, { mat: M_UMBER, v: 0.4, tex: thatch(432), round: [3, 5], lip: 2, moss: 0.25 });
-  // posts and the dark yard under the eave, the counter
-  for (const px of [217, 240, 263]) for (let y = 100; y <= 126; y++) { put(px, y, 0.44, M_UMBER, 0); put(px + 1, y, 0.24, M_UMBER, 0); }
-  for (let x = 218; x <= 262; x++) { put(x, 116, 0.56 - (x - 218) * 0.004, M_UMBER, 0); put(x, 117, 0.32, M_UMBER, 0); for (let y = 118; y <= 124; y++) put(x, y, 0.2 + vplanks(433)(x, y) * 0.6, M_UMBER, 0); }
-  // strings hanging from the eave: garlic, herbs, bones, charms
-  for (let k = 0; k < 11; k++) {
-    const sx = 220 + k * 4, n = 4 + (k * 3) % 4, kind = k % 4;
-    for (let j = 0; j < n; j++) put(sx, 102 + j, 0.36, M_UMBER, 0);
-    const y = 102 + n;
-    if (kind === 0) for (let j = 0; j < 3; j++) { put(sx - 1, y + j, 0.86, M_UMBER, 0); put(sx, y + j, 0.92, M_STONE, 0); }   // garlic
-    else if (kind === 1) for (let j = 0; j < 3; j++) { put(sx - 1, y + j, 0.4, M_MOSS, 0); put(sx + 1, y + j, 0.3, M_MOSS, 0); }   // herbs
-    else if (kind === 2) { put(sx, y, 0.86, M_UMBER, 0); put(sx - 1, y + 1, 0.8, M_UMBER, 0); put(sx + 1, y + 1, 0.7, M_UMBER, 0); put(sx, y + 2, 0.78, M_UMBER, 0); }   // a bone
-    else brokenHalo(sx + 0.5, y + 1.5, 1.6, 0.7, M_UMBER, 0, { spark: false });   // a twig halo
+  const cx = 100.5, x0 = 84, x1 = 117, hw = (x1 - x0 + 1) / 2;
+  // the vault going back: hoops (the vertebrae) and the plates between, shaded as a cylinder lit from the left
+  for (let y = 9; y <= 30; y++) for (let x = x0; x <= x1; x++) {
+    const u = (x + 0.5 - cx) / hw, lam = clamp(0.58 - 0.62 * u) * Math.sqrt(Math.max(0, 1 - u * u * 0.85)), band = (y - 9) % 5;
+    let v = 0.1 + 0.34 * lam, m = M_STONE;
+    if (band === 0) v += 0.2 * lam + 0.04; else if (band === 1) v += 0.08 * lam; else if (band === 4) v -= 0.08;
+    if (band > 1 && fbm(x * 0.3, y * 0.3, 501) > 0.66) { m = M_UMBER; v = 0.24 + 0.2 * lam; }
+    put(x, y, v, m, 0);
   }
-  // goods on the counter: tallow candles, jars, a basket
-  loreCandles(222, 115, 3); for (let k = 0; k < 4; k++) { put(236 + k * 2, 114, 0.4, M_STONE, 0); put(236 + k * 2, 115, 0.6, k & 1 ? M_MOSS : M_UMBER, 0); }
-  ellipse(252.5, 114.5, 3, 1.6, (x) => (x < 252 ? 0.6 : 0.4), M_UMBER, 0);
-  // the straw effigy on the plaza side, a twig halo for a crown; a cart with sacks
-  DXV = 14;
-  for (let y = 88; y <= 121; y++) put(205, y, 0.42, M_UMBER, 0);
-  for (let x = 199; x <= 211; x++) put(x, 96, 0.4, M_UMBER, 0);
-  for (let y = 92; y <= 112; y++) { const hw = y < 97 ? 2 : 2 + (y - 97) * 0.22; for (let x = Math.round(205 - hw); x <= Math.round(205 + hw); x++) put(x, y, 0.62 + 0.2 * hash(x, y, 434) - 0.08 * ((x - 205) / hw), M_UMBER, 0); }
-  for (const sx of [199, 211]) for (let j = 0; j < 4; j++) put(sx + (sx < 205 ? -j % 2 : j % 2), 96 + j, 0.7, M_UMBER, 0);
-  brokenHalo(205.5, 88.5, 3, 0.62, M_UMBER, 0, { spark: false });
-  put(204, 93, 0.1, M_DUSK, 0); put(206, 93, 0.1, M_DUSK, 0);
-  DXV = 5; cart(199, 118); sack(201, 116, { mat: M_UMBER });
-  DXV = 0;
-  tl(240, 112, 26, 0.5, WARMC); tl(224, 111, 10, 0.4, WARMC);
-}
-// The Salvage Forge is the Black Smithy: a low smithy of tarred planks under a sagging roof, a great stone hearth and
-// chimney at its end roaring through a wide door; horseshoes nailed in a row against ill luck; a pitch pot on a tripod
-// over its own fire; an anvil; a scarecrow by the woodpile
-function cForge() {
-  DXV = 12;
-  loreTar(181, 156, 52, 32, { sd: 441, v: 0.12 });
-  hipRoof(178, 140, 58, 18, { mat: M_DUSK, v: 0.22, tex: shingles(442, { ch: 2, tw: 3 }), moss: 0.3, soot: 0.15, back: 0.3 });
-  // the hearth: a stone chimney breast at the left, the fire seen through the wide door
-  DXV = 16;
-  const ct = masonry(186, 120, 14, 68, 443, { hmin: 3, hmax: 4, lmin: 3, lmax: 6, joint: 0.22 });
-  for (let y = 122; y <= 187; y++) { const w = y < 150 ? 9 : 14, x0 = y < 150 ? 188 : 186; for (let x = x0; x < x0 + w; x++) put(x, y, 0.4 + ct(x, y) - 0.18 * ((x - x0) / w) - (y < 126 ? 0.12 : 0), M_STONE, 0); }
-  for (let x = 187; x <= 197; x++) { put(x, 121, 0.5, M_STONE, 0); put(x, 120, x === 187 ? 0.4 : 0.06, M_STONE, 0); }
-  for (let y = 172; y <= 187; y++) for (let x = 189; x <= 197; x++) { const q = (y - 172) / 15; if (y < 175) put(x, y, 0.08, M_STONE, 0); else put(x, y, 0.5 + 0.45 * q, M_LOOT, 1); }
-  // the wide door, the glow inside
-  for (let y = 166; y <= 187; y++) for (let x = 204; x <= 222; x++) { const q = (y - 166) / 21; if (q < 0.5) put(x, y, 0.05 + 0.08 * q, M_DUSK, 0); else put(x, y, 0.4 + 0.55 * (q - 0.5) / 0.5, M_LOOT, 1); }
-  for (let y = 176; y <= 186; y++) { put(210, y, 0.08, M_DUSK, 0); put(215, y, 0.08, M_DUSK, 0); } for (let x = 208; x <= 217; x++) put(x, 176, 0.1, M_DUSK, 0);   // an anvil's silhouette inside
-  for (let y = 165; y <= 187; y++) { put(203, y, 0.46, M_UMBER, 0); put(223, y, 0.28, M_UMBER, 0); } for (let x = 203; x <= 223; x++) put(x, 165, 0.5, M_UMBER, 0);
-  // horseshoes nailed in a row over the door
-  for (let k = 0; k < 5; k++) { const hx = 205 + k * 4; put(hx, 160, 0.6, M_STONE, 0); put(hx + 2, 160, 0.6, M_STONE, 0); put(hx, 161, 0.5, M_STONE, 0); put(hx + 2, 161, 0.5, M_STONE, 0); put(hx + 1, 162, 0.44, M_STONE, 0); }
-  // anvil, the pitch pot over its fire, the scarecrow, the woodpile
+  for (let y = 9; y <= 30; y += 5) { put(x0 - 1, y, 0.5, M_STONE, 0); put(x1 + 1, y, 0.2, M_STONE, 0); }   // the hoops stand proud
+  for (const [sx, h] of [[100, 5], [96, 3], [105, 3]]) for (let j = 0; j < h; j++) put(sx, 8 - j, 0.6 - j * 0.08, M_STONE, 0);   // a vertebra's spines on the ridge
+  // the round end wall: plates in a half-disc over a rectangle
+  const inWall = (x, y) => x >= x0 - 1 && x <= x1 + 1 && y <= 64 && (y >= 38 || Math.hypot(x + 0.5 - cx, (y + 0.5 - 38) * 1.1) < hw + 1);
+  loreIronShell(x0 - 1, 20, x1 + 1, 64, inWall, (x) => clamp(0.6 - 0.5 * (x + 0.5 - cx) / hw), { sd: 502, ph: 6 });
+  for (let a = 0; a < 80; a++) { const an = Math.PI + (a / 80) * Math.PI, x = Math.round(cx + Math.cos(an) * (hw + 1)), y = Math.round(38 + Math.sin(an) * (hw + 1) / 1.1); put(x, y, x < cx ? 0.66 : 0.3, M_STONE, 0); }
+  // the great window: shelves of books in warm light
+  for (let y = 25; y <= 45; y++) for (let x = 90; x <= 111; x++) {
+    const d = Math.hypot(x + 0.5 - cx, (y + 0.5 - 36) * 1.05); if (d > 10.5) continue;
+    if (d > 9.2) { put(x, y, x < cx ? 0.62 : 0.3, M_STONE, 0); continue; }
+    if (Math.abs(x + 0.5 - cx) < 0.8 || (y - 26) % 5 === 0) { put(x, y, 0.16, M_UMBER, 0); continue; }   // mullion, shelves
+    const book = hash(x, Math.floor((y - 26) / 5), 503);
+    put(x, y, 0.5 + 0.4 * book, book > 0.75 ? M_UMBER : book > 0.5 ? M_MAGIC : book > 0.25 ? M_MOSS : M_LOOT, 1);
+  }
+  loreDoorway(96, 51, 9, 13, { pointed: false });
+  for (let x = 95; x <= 105; x++) put(x, 49, 0.62, M_STONE, 0);
+  // book stacks, a lectern with a chained book, a hanging lamp
   DXV = 4;
-  for (let x = 229; x <= 237; x++) { put(x, 180, x === 229 ? 0.5 : 0.82 - (x - 229) * 0.03, M_STONE, 0); put(x, 181, 0.46, M_STONE, 0); }
-  for (let y = 182; y <= 187; y++) for (let x = 231; x <= 235; x++) put(x, y, 0.36 - (x - 231) * 0.03, M_UMBER, 0);
-  DXV = 8;
-  line(243, 170, 247, 186, 0.4, M_UMBER, 0); line(253, 170, 249, 186, 0.3, M_UMBER, 0); line(248, 168, 248, 186, 0.34, M_UMBER, 0);
-  loreChain(248, 170, 248, 174);
-  ellipse(248, 178, 4, 3.4, (x) => (x < 247 ? 0.32 : 0.16), M_STONE, 0); for (let x = 245; x <= 251; x++) put(x, 175, 0.06, M_DUSK, 0);
-  DXV = 14;
-  for (let y = 152; y <= 187; y++) put(259, y, 0.42, M_UMBER, 0); for (let x = 254; x <= 264; x++) put(x, 160, 0.4, M_UMBER, 0);
-  for (let y = 156; y <= 172; y++) { const hw = y < 160 ? 2 : 3; for (let x = 259 - hw; x <= 259 + hw; x++) put(x, y, 0.5 + 0.2 * hash(x, y, 444) - (x > 259 ? 0.12 : 0), y < 160 ? M_UMBER : M_DUSK, 0); }
-  for (let x = 256; x <= 262; x++) put(x, 153, 0.18, M_DUSK, 0);
-  loreCrow(261, 151);
-  DXV = 4; woodpile(238, 182, 10, 5);
+  for (const [bx, by] of [[86, 61], [110, 62]]) for (let k = 0; k < 3; k++) { const m = [M_MAGIC, M_UMBER, M_MOSS][k], x = bx + (k & 1); for (let i = 0; i < 5; i++) { put(x + i, by - k * 2, 0.86 - i * 0.04, M_UMBER, 0); put(x + i, by - k * 2 + 1, 0.56 - i * 0.04, m, 0); } }
+  DXV = 6;
+  for (let y = 60; y <= 67; y++) put(116, y, 0.4, M_STONE, 0); for (let x = 113; x <= 119; x++) put(x, 59, 0.62 - (x - 113) * 0.05, M_UMBER, 0); loreChain(116, 60, 119, 66);
   DXV = 0;
-  tl(193, 180, 30, 0.75, FIREC); tl(213, 182, 34, 0.7, FIREC); tl(248, 184, 12, 0.4, FIREC);
+  tl(cx, 36, 30, 0.6, WARMC); tl(cx, 60, 18, 0.45, WARMC);
 }
-function cLife(F, t, lights) {
-  // tallow light flickering, the crows shifting, the smithy's fire through the door, the pitch pot's fire
-  lights.push({ x: 213, y: 182, r: 40, i: 0.32 + 0.14 * Math.sin(t * 9), c: FIREC });
-  for (let k = 0; k < 10; k++) { const x = 190 + k * 0.8, h = 3 + Math.round(4 * (0.5 + 0.5 * Math.sin(t * 10 + k * 1.7))); for (let j = 0; j < h; j++) put(Math.round(x), 186 - j, 1 - j * 0.09, M_LOOT, 1); }
-  for (let k = 0; k < 4; k++) { const h = 1 + Math.round(2 * (0.5 + 0.5 * Math.sin(t * 12 + k))); for (let j = 0; j < h; j++) put(246 + k, 185 - j, 0.95 - j * 0.2, M_LOOT, 1); }
-  { const hit = (t * 2) % 1 < 0.15; folk(228, 183, 'smith', t, 0, 1, { raise: hit ? null : M_STONE }); }
-  loreFlicker([[58, 55], [220, 58], [247, 58], [222, 112], [224, 111]], t, lights, 8, 0.25);
-  if (Math.floor(t * 0.5) % 2) loreCrow(57, 46);
-  smoke(192, 118, t, 7, 20);
+// Treasury: the Vault, squat and riveted, crowned with blades; its door is a joint's round plate, bolted and wheeled;
+// a crimson lens over it, torches either side, slits with a glint of gold behind their bars
+function aojTreasury() {
+  DXV = 12;
+  loreIronWall(283, 28, 44, 34, { v: 0.24, sd: 511, pw: 12, ph: 8 });
+  for (let x = 281; x <= 328; x++) { for (let y = 22; y <= 27; y++) put(x, y, (y === 22 ? 0.62 : y === 27 ? 0.14 : 0.38) - 0.12 * ((x - 281) / 47) + ((x - 281) % 8 === 0 ? -0.1 : 0), M_STONE, 0); if ((x - 281) % 8 === 4) put(x, 24, 0.72, M_STONE, 0); }
+  DXV = 16;
+  for (let k = 0; k < 9; k++) loreFeather(283 + k * 5.2, 23, -Math.PI / 2 + (k - 4) * 0.05, 9 + (k % 3), 1.6, { v: 0.34 });   // the crown of blades
+  DXV = 8;
+  for (const [bx, d] of [[279, -1], [325, 1]]) plate([[bx, 62], [bx + 4 * d, 30], [bx + 6 * d, 30], [bx + 6 * d, 62]].map(([x, y]) => [x, y]), 0.18, 0.5);   // buttress plates
+  // the vault door: concentric rings, bolts, the wheel
+  for (let y = 40; y <= 61; y++) for (let x = 295; x <= 316; x++) {
+    const d = Math.hypot(x + 0.5 - 305.5, y + 0.5 - 51), a = Math.atan2(y + 0.5 - 51, x + 0.5 - 305.5); if (d > 10.5) continue;
+    const lit = clamp(0.5 - 0.5 * Math.cos(a + 2.4));   // 1 at the upper left
+    let v = 0.26 + 0.4 * lit - (Math.floor(d) % 3 === 0 ? 0.12 : 0);
+    if (d > 9.4) v = 0.14 + 0.6 * lit; if (Math.abs(d - 8.1) < 0.5 && Math.floor((a + 3.2) * 3.2) % 2 === 0) v = 0.92;
+    if (d < 4.2 && (Math.abs(Math.sin(a * 2)) < 0.25 || Math.abs(d - 3.6) < 0.6)) v = 0.82;
+    put(x, y, v, M_STONE, 0);
+  }
+  put(305, 51, 0.95, M_LOOT, 1);
+  eyeLight(305, 36, 0, 5, true);
+  for (const wx of [287, 320]) { for (let j = 0; j < 7; j++) for (let i = 0; i < 4; i++) { const bar = i % 2 === 1; put(wx + i, 38 + j, bar ? 0.56 : 0.58 + 0.24 * (j > 3 ? 1 : 0), bar ? M_STONE : M_LOOT, bar ? 0 : 1); } tl(wx + 2, 42, 12, 0.3, WARMC); }
+  for (const tx of [292, 318]) { put(tx, 49, 0.3, M_UMBER, 0); put(tx, 48, 0.9, M_LOOT, 1); put(tx, 47, 0.75, M_LOOT, 1); tl(tx, 47, 18, 0.55, WARMC); }
+  DXV = 1; loreSteps(296, 314, 62, 2, 0.46);
+  DXV = 0;
+  tl(305, 36, 18, 0.5, CRIMSONC);
+}
+// Training Grounds: a sand yard fenced with iron feathers driven into the ground; its gate two ribs leaning together;
+// dummies of armour pieces on posts (a helm, a breastplate), round plates for targets, a rack of blades, scrap heaps
+function aojTraining() {
+  DXV = 0;
+  for (let y = 144; y <= 190; y++) for (let x = 79; x <= 157; x++) {
+    const d = Math.min(x - 80, 156 - x, y - 146, 189 - y) + 3 * (fbm(x * 0.25, y * 0.25, 93) - 0.5); if (d < 0) continue;
+    let v = 0.36 + dirtV(x, y, 0.28); if (d < 1.5) v -= 0.1;
+    put(x, y, v, M_UMBER, 0);
+  }
+  for (let a = 0; a < 90; a++) { const an = (a / 90) * 6.283; put(Math.round(124 + Math.cos(an) * 14), Math.round(171 + Math.sin(an) * 7.5), 0.86, M_UMBER, 0); }
+  DXV = 3;
+  for (let k = 0; k < 8; k++) { const an = (k / 8) * 6.283, px = Math.round(124 + Math.cos(an) * 14), py = Math.round(171 + Math.sin(an) * 7.5); put(px, py - 2, 0.7, M_STONE, 0); put(px, py - 1, 0.5, M_STONE, 0); put(px, py, 0.34, M_STONE, 0); }
+  // the fence: feathers driven in edge-on, pointed, leaning a little either way
+  DXV = 9;
+  for (let x = 80; x <= 155; x += 3) {
+    if (x >= 109 && x <= 125) continue;
+    const top = 137 + Math.floor(hash(x, 0, 521) * 3), lean = hash(x, 1, 521) > 0.5 ? 1 : 0;
+    for (let y = top; y <= 148; y++) { const xx = x + (y < top + 3 ? lean : 0); put(xx, y, y === top ? 0.7 : 0.46 - (y - top) * 0.01, M_STONE, 0); put(xx + 1, y, y === top ? 0.3 : 0.22, M_STONE, 0); }
+  }
+  for (let y = 149; y <= 187; y += 3) { put(80, y, 0.5, M_STONE, 0); put(80, y + 1, 0.4, M_STONE, 0); put(155, y, 0.3, M_STONE, 0); put(155, y + 1, 0.22, M_STONE, 0); }
+  for (let x = 80; x <= 155; x += 3) { if (x >= 109 && x <= 125) continue; put(x, 186, 0.56, M_STONE, 0); put(x, 187, 0.4, M_STONE, 0); put(x + 1, 187, 0.24, M_STONE, 0); }
+  // the gate: two ribs leaning together, a crossed-blades banner
+  DXV = 14;
+  for (const [sx, dir] of [[110, 1], [125, -1]]) for (let k = 0; k <= 30; k++) { const q = k / 30, x = Math.round(sx + dir * 7.5 * Math.sin(q * Math.PI / 2) ** 1.6), y = Math.round(148 - 18 * q); for (let i = 0; i < 2; i++) put(x + i * dir, y, (dir > 0 ? (i ? 0.36 : 0.62) : (i ? 0.62 : 0.3)) - (k % 6 === 0 ? 0.12 : 0), M_STONE, 0); }
+  for (let x = 112; x <= 124; x++) put(x, 138, x === 112 || x === 124 ? 0.7 : 0.5, M_STONE, 0);   // the crossbar the banner hangs from (the trade sign is its emblem)
+  for (let y = 139; y <= 150; y++) for (let x = 114; x <= 122; x++) { if (y >= 149 && Math.abs(x - 118) < 1 + (y - 149) * 2) continue; put(x, y, 0.66 - (x - 114) * 0.03 - (y === 150 ? 0.1 : 0), M_UMBER, 0); }
+  // dummies: a post, a breastplate, a helm with a visor slit
+  DXV = 8;
+  for (const [dx, dy] of [[90, 160], [100, 166], [92, 176]]) {
+    for (let j = 0; j < 9; j++) put(dx, dy + j, 0.34, M_UMBER, 0);
+    for (let i = -3; i <= 4; i++) put(dx + i, dy + 1, 0.4 - i * 0.02, M_UMBER, 0);
+    for (let y = dy - 2; y <= dy + 4; y++) for (let x = dx - 2; x <= dx + 2; x++) { const e = Math.hypot((x + 0.5 - dx - 0.5) / 2.6, (y + 0.5 - dy - 1) / 3.6); if (e < 1) put(x, y, 0.62 - 0.14 * (x - dx) - (y === dy + 1 ? 0.12 : 0), M_STONE, 0); }
+    for (let y = dy - 6; y <= dy - 3; y++) for (let x = dx - 1; x <= dx + 1; x++) put(x, y, 0.62 - (x - dx) * 0.16 - (y === dy - 5 && x !== dx - 1 ? 0.5 : 0), M_STONE, 0);
+  }
+  // targets: round plates on stands, a dented boss
+  for (const [tx, ty] of [[146, 156], [146, 170]]) {
+    put(tx - 2, ty + 4, 0.4, M_UMBER, 0); put(tx - 3, ty + 5, 0.4, M_UMBER, 0); put(tx + 2, ty + 4, 0.3, M_UMBER, 0); put(tx + 3, ty + 5, 0.3, M_UMBER, 0);
+    for (let y = ty - 3; y <= ty + 3; y++) for (let x = tx - 3; x <= tx + 3; x++) { const d = Math.hypot(x - tx, y - ty); if (d <= 3.3) put(x, y, (d < 1.2 ? 0.8 : Math.floor(d) % 2 ? 0.46 : 0.32) - 0.08 * (x - tx) / 3, M_STONE, 0); }
+    line(tx + 1, ty - 1, tx + 3, ty - 3, 0.6, M_UMBER, 0);
+  }
+  // a rack of blades (feathers cut to swords), scrap heaps for hay bales
+  DXV = 6;
+  for (let x = 131; x <= 143; x++) { put(x, 150, 0.56, M_UMBER, 0); put(x, 156, 0.44, M_UMBER, 0); }
+  for (let k = 0; k < 6; k++) { const x = 132 + k * 2; for (let y = 147; y <= 157; y++) put(x, y, y < 149 ? 0.9 : 0.62 - (k & 1) * 0.12, M_STONE, 0); put(x, 158, 0.4, M_UMBER, 0); }
+  for (const x of [130, 144]) for (let y = 149; y <= 159; y++) put(x, y, 0.36, M_UMBER, 0);
+  DXV = 4;
+  for (const [hx, hy] of [[136, 178], [132, 182]]) for (let y = hy - 3; y <= hy + 2; y++) for (let x = hx - 4; x <= hx + 4; x++) { const e = Math.hypot((x + 0.5 - hx) / 4.5, (y + 0.5 - hy) / 3.5); if (e < 1) put(x, y, 0.2 + 0.3 * hash(x >> 1, y >> 1, 522) - 0.08 * (x - hx) / 4, M_STONE, 0); }
+  brazier(86, 182); brazier(150, 182);
+  DXV = 0;
+  for (const [bx, by] of [[86, 182], [150, 182]]) tl(bx, by - 2, 30, 0.6, FIREC);
+}
+// Inn: two storeys of patched timber under a fallen pauldron for a roof (the shoulder plate's curve, its riveted rim),
+// a stovepipe through it, warm bottle-glass windows, a door spilling light, barrels and a bench
+function aojInn() {
+  DXV = 12;
+  facade(279, 166, 50, 22, { mat: M_UMBER, v: 0.6, tex: plaster(92), sd: 92, eave: 3, quoins: false });
+  timber(279, 169, 50, 16, { step: 9, rails: [0, 15], v: 0.18 });
+  facade(277, 150, 54, 16, { mat: M_UMBER, v: 0.42, tex: vplanks(93, 3), sd: 93, eave: 2, plinth: 0, quoins: false, moss: false });
+  for (let x = 277; x <= 330; x++) put(x, 165, x % 3 === 0 ? 0.56 : 0.16, M_UMBER, 0);
+  // the pauldron: a curved plate laid over the house, rim riveted, its lowest edge overhanging the upper floor
+  const inP = (x, y) => y <= 152 && y >= 124 && Math.hypot((x + 0.5 - 304) / 31, (y + 0.5 - 156) / 30) < 1;
+  loreIronShell(272, 124, 336, 152, inP, (x, y) => clamp(0.62 - 0.55 * (x + 0.5 - 304) / 31 - 0.3 * (y + 0.5 - 140) / 16), { sd: 531, ph: 5, curve: (x) => -Math.round(((x + 0.5 - 304) / 31) ** 2 * 8) });
+  for (let x = 272; x <= 336; x++) for (let y = 124; y <= 153; y++) { if (!inP(x, y)) continue; if (!inP(x, y + 1) || y === 152) { put(x, y, 0.5 - 0.3 * ((x - 272) / 64), M_STONE, 0); put(x, y + 1, 0.12, M_STONE, 0); if (x % 4 === 0) put(x, y - 1, 0.72, M_STONE, 0); } }
+  rustPatch(312, 134, 12, 10, 532);
+  CHIMS.push([318, 120]);
+  for (let y = 120; y <= 134; y++) { put(317, y, 0.5, M_STONE, 0); put(318, y, 0.3, M_STONE, 0); } put(316, 120, 0.6, M_STONE, 0); put(319, 120, 0.3, M_STONE, 0);
+  // bottle-glass windows, the door
+  const bottle = (wx, wy) => { for (let j = -1; j <= 5; j++) for (let i = -1; i <= 6; i++) { const fr = j < 0 || j > 4 || i < 0 || i > 5; if (fr) put(wx + i, wy + j, j < 0 || i < 0 ? 0.32 : 0.14, M_UMBER, 0); else { const r = Math.hypot((i % 3) - 1, (j % 3) - 1); put(wx + i, wy + j, r < 0.6 ? 0.98 : 0.7 + 0.1 * hash(i, j, wx), M_LOOT, 1); } } };
+  for (const wx of [282, 300, 318]) bottle(wx, 155);
+  bottle(282, 172); bottle(317, 172);
+  loreDoorway(299, 175, 7, 12, { pointed: false, frame: M_UMBER });
+  DXV = 4;
+  barrel(278, 181); barrel(283, 182); barrelSide(280, 177); bench(309, 186, 13);
+  DXV = 0;
+  tl(304, 168, 34, 0.75, WARMC); tl(302, 182, 14, 0.4, WARMC);
 }
 
-const LORE_STYLES = {
-  a: { name: 'The Church’s town', appraiser: aAppraiser, auction: aAuction, merchant: aMerchant, forge: aForge, life: aLife, chimney: [217, 122] },
-  b: { name: 'Built from the angel', appraiser: bAppraiserB, auction: bAuctionB, merchant: bMerchantB, forge: bForgeB, life: bLife, chimney: [217, 120] },
-  c: { name: 'The penitent town', appraiser: cAppraiser, auction: cAuction, merchant: cMerchant, forge: cForge, life: cLife, chimney: [192, 118] },
-};
+// ---------------------------------------------------------------- the homes: shacks for people who scrape by
+// patched planks and scrap, a sagging roof patched with a plate or a feather, a stovepipe, one small window, a door of
+// boards or a curtain; a rain barrel, junk. o: { thatch, lit, curtain, pipe, lean }
+function shack(x0, y0, w, wh, sd, o = {}) {
+  const dv = DXV; DXV = 8;
+  const rh = Math.max(7, Math.round(w * 0.34)), wy = y0 + rh, vp = vplanks(sd, 2);
+  for (let y = wy; y < wy + wh; y++) for (let x = x0 + 1; x < x0 + w - 1; x++) {
+    const patch = fbm(x * 0.22, y * 0.22, sd + 1), col = Math.floor((x - x0) / 2);
+    let v = 0.34 + vp(x, y) * 0.8 - 0.14 * ((x - x0) / w) + 0.1 * (hash(col, sd, 3) - 0.5), m = M_UMBER;
+    if (hash(col, 7, sd) > 0.86 && (y - wy) % 7 < 2) v -= 0.14;   // a missing board's gap
+    if (patch > 0.68) { m = M_STONE; v = 0.2 + 0.12 * (1 - (x - x0) / w) + ((x * 3 + y) % 7 === 0 ? 0.4 : 0); }   // a scrap plate nailed over a hole
+    if (y === wy) v *= 0.45;
+    if (y >= wy + wh - 2) v *= 0.7;
+    put(x, y, v, m, 0);
+  }
+  // the roof: sagging in the middle, patched
+  const tex = o.thatch ? thatch(sd + 2) : shingles(sd + 2, { ch: 2, tw: 2, shadow: 0.2 });
+  hipRoof(x0 - 1, y0, w + 2, rh + 1, { mat: o.thatch ? M_UMBER : M_DUSK, v: o.thatch ? 0.42 : 0.36, tex, moss: 0.4, round: o.thatch ? [2, 3] : undefined, lip: o.thatch ? 1 : undefined, back: 0.3 });
+  const mid = x0 + Math.round(w / 2); for (let x = mid - 3; x <= mid + 3; x++) put(x, y0 + Math.round(rh * 0.6), 0.1, M_DUSK, 0);   // the sag
+  const px = x0 + Math.round(w * (0.2 + 0.5 * hash(sd, 1, 4))), py = y0 + Math.round(rh * 0.55);
+  if (hash(sd, 2, 4) > 0.5) { for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) put(px + i, py + j, j === 0 ? 0.5 : 0.3 - i * 0.02, M_STONE, 0); put(px + 1, py + 1, 0.7, M_STONE, 0); put(px + 4, py + 1, 0.7, M_STONE, 0); }
+  else loreFeather(px - 2, py - 1, 0.3, 9, 1.6, { v: 0.3 });
+  // a stovepipe, leaning
+  if (o.pipe !== false) { const sx = x0 + w - 5; for (let j = 0; j < 7; j++) { put(sx + (j > 4 ? 1 : 0), y0 + 2 - j, 0.46, M_STONE, 0); put(sx + 1 + (j > 4 ? 1 : 0), y0 + 2 - j, 0.24, M_STONE, 0); } CHIMS.push([sx + 2, y0 - 5]); }
+  // one small window, a door or a curtain
+  const wx = x0 + 3, wwy = wy + Math.max(2, Math.round(wh / 2) - 3);
+  for (let j = -1; j <= 3; j++) for (let i = -1; i <= 3; i++) { const fr = i < 0 || i > 2 || j < 0 || j > 2; put(wx + i, wwy + j, fr ? (i < 0 || j < 0 ? 0.36 : 0.16) : (o.lit ? 0.62 + 0.2 * (j === 2 ? 1 : 0) : 0.06), fr ? M_UMBER : o.lit ? M_LOOT : M_DUSK, !fr && o.lit ? 1 : 0); }
+  if (o.lit) tl(wx + 1, wwy + 1, 12, 0.35, WARMC);
+  const dx = x0 + w - 9;
+  for (let j = 0; j < 7; j++) for (let i = 0; i < 4; i++) put(dx + i, wy + wh - 7 + j, o.curtain ? (i === 1 || i === 2 ? 0.34 : 0.44) - j * 0.01 : 0.3 + vp(dx + i, j) * 0.5, o.curtain ? M_MAGIC : M_UMBER, 0);
+  if (o.curtain) for (let i = 0; i < 4; i++) put(dx + i, wy + wh - 8, 0.4, M_UMBER, 0);
+  DXV = 3;
+  if (hash(sd, 5, 4) > 0.4) barrel(x0 - 3, wy + wh - 6, { water: true });
+  DXV = dv;
+}
+// laundry on a line between two poles
+function laundry(x0, x1, y) {
+  for (const px of [x0, x1]) for (let j = 0; j < 9; j++) put(px, y + j, 0.42, M_UMBER, 0);
+  for (let x = x0; x <= x1; x++) put(x, y + Math.round(Math.sin(((x - x0) / (x1 - x0)) * Math.PI) * 1.5), 0.5, M_UMBER, 0);
+  for (let k = 0; k < 3; k++) { const cx2 = x0 + 3 + k * Math.floor((x1 - x0 - 4) / 3), m = [M_MAGIC, M_UMBER, M_MOSS][k]; for (let j = 1; j <= 4; j++) for (let i = 0; i < 3; i++) put(cx2 + i, y + 1 + j, 0.5 - i * 0.08 - j * 0.03, m, 0); }
+}
+// a patch of beans and cabbages in rows, a stick fence
+function vegPatch(x0, y0, w, h) {
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) put(x, y, (y - y0) % 3 === 2 ? 0.16 : dirtV(x, y, 0.22), M_UMBER, 0);
+  for (let y = y0; y < y0 + h; y += 3) for (let x = x0 + 1; x < x0 + w - 1; x += 2) if (hash(x, y, 541) > 0.3) put(x, y, 0.32 + 0.14 * hash(x, y, 542), M_MOSS, 0);
+  for (let x = x0 - 1; x <= x0 + w; x += 2) { put(x, y0 + h, 0.4, M_UMBER, 0); put(x, y0 + h - 1, 0.5, M_UMBER, 0); }
+}
+// scrap and junk piled against a wall
+function junk(cx, by, rx) {
+  for (let y = by - 4; y <= by; y++) for (let x = cx - rx; x <= cx + rx; x++) { const e = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - by) / 4.5); if (e < 1) put(x, y, 0.16 + 0.28 * hash(x >> 1, y, 543) - 0.06 * (x - cx) / rx, hash(x, y >> 1, 544) > 0.7 ? M_UMBER : M_STONE, 0); }
+}
+function aojHomes() {
+  shack(8, 92, 30, 15, 551, { lit: true, curtain: true });
+  laundry(42, 60, 108); vegPatch(42, 116, 20, 9);
+  shack(290, 94, 28, 14, 552, { thatch: true, lit: true });
+  junk(325, 122, 6); cart(278, 116);
+  shack(14, 156, 30, 15, 553, { lit: false });
+  vegPatch(48, 168, 14, 10); junk(8, 186, 5);
+  for (const [x, sd, o] of [[4, 554, { thatch: true }], [96, 555, { lit: true }], [196, 556, { curtain: true, lit: true }], [300, 557, { thatch: true }]]) shack(x, 202, 26, 13, sd, o);
+  // a wayside shrine where the chapel stood: an iron saint in a niche of plates, candles; a few graves, a dead tree
+  DXV = 10;
+  plate([[92, 120], [92, 104], [97, 99], [102, 104], [102, 120]], 0.18, 0.5);
+  for (let y = 105; y <= 116; y++) for (let x = 95; x <= 99; x++) put(x, y, 0.06, M_DUSK, 0);
+  for (let j = 0; j < 7; j++) put(97, 108 + j, 0.62 - j * 0.04, M_STONE, 0); put(96, 110, 0.44, M_STONE, 0); put(98, 110, 0.3, M_STONE, 0);
+  brokenHalo(97.5, 107, 2, 0.9, M_UMBER, 0, { spark: false });
+  DXV = 3; loreCandles(93, 123, 5, 2);
+  for (const [gx, gy, k] of [[84, 84, 1], [104, 86, 0], [86, 126, 0]]) grave(gx, gy, k);
+  DXV = 10;
+  for (let y = 88; y <= 118; y++) put(111, y, 0.3, M_UMBER, 0); line(111, 95, 106, 88, 0.26, M_UMBER, 0); line(111, 100, 115, 93, 0.22, M_UMBER, 0); line(111, 106, 107, 102, 0.24, M_UMBER, 0);
+  loreCrow(106, 87);
+  DXV = 0;
+  tl(97, 118, 16, 0.45, WARMC);
+}
+
+// ---------------------------------------------------------------- the plaza's saint (it replaced the fountain)
+// An iron angel saint on a stepped stone plinth: wings folded down its back, head bowed, hands joined, the gilded
+// broken halo over it with the angels' spark; votive candles and cloth offerings round the plinth.
+const SAINT = { x: 167, y: 124 };   // the plinth's foot
+function plazaSaint() {
+  const { x: cx, y: by } = SAINT;
+  // a round dais of worn flagstones clears the cobbles round it
+  DXV = 0;
+  for (let y = by - 8; y <= by + 6; y++) for (let x = cx - 30; x <= cx + 30; x++) {
+    const e = Math.hypot((x + 0.5 - cx) / 30, (y + 0.5 - by) / 7); if (e > 1) continue;
+    const flag = ((x - cx + 40) % 7 === 0 && (y + 1) % 2 === 0) || (y - by + 9) % 4 === 0;
+    put(x, y, e > 0.92 ? 0.5 : (flag ? 0.16 : 0.3 + 0.08 * hash(Math.floor(x / 7), Math.floor(y / 4), 562)) - 0.06 * e, M_STONE, 0);
+  }
+  DXV = 4;
+  [[36, 3], [26, 3], [16, 4]].reduce((y, [w, h]) => { for (let j = 0; j < h; j++) for (let x = cx - w / 2; x < cx + w / 2; x++) { const u = (x - cx + w / 2) / w; put(Math.round(x), y - j, j === h - 1 ? 0.78 - 0.3 * u : 0.52 - 0.34 * u - ((Math.round(x) * 7) % 9 === 0 ? 0.1 : 0), M_STONE, 0); } return y - h; }, by);
+  for (let x = cx - 5; x <= cx + 5; x++) put(x, by - 8, x % 2 ? 0.2 : 0.3, M_UMBER, 0);   // an inscription band
+  // the figure, drawn into buffers first so it gets dark outlines: round the whole, and between the body and the wings
+  const y0 = by - 10, WG = new Map(), BD = new Map(); let buf = WG;
+  const set = (x, y, v) => buf.set(x + ',' + y, [x, y, clamp(v)]);
+  const inPoly = (px, py, P) => { let c = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const [xa, ya] = P[a], [xb, yb] = P[b]; if ((ya > py) !== (yb > py) && px < ((xb - xa) * (py - ya)) / (yb - ya) + xa) c = !c; } return c; };
+  // the wings, raised behind it: from the shoulders up past the head (the halo between them), long feathers down the
+  // outer side; the left one lit, the right in shade, feather lines along them, the outer edge notched
+  const WING = [[3, -19], [6, -24], [8, -30], [10, -35], [12, -40], [13, -34], [14, -27], [14, -20], [13, -12], [11, -5], [9, -9], [7, -14], [5, -17]];
+  for (const d of [-1, 1]) for (let y = y0 - 41; y <= y0 - 4; y++) for (let x = cx - 15; x <= cx + 15; x++) {
+    const u = (x + 0.5 - cx) * d, w = y + 0.5 - y0; if (!inPoly(u, w, WING)) continue;
+    const along = Math.hypot(u - 3, w + 19), out = u - (3 + (-(w + 19)) * 0.38);   // how far along the wing, how far to its outer edge
+    let v = d < 0 ? 0.74 - along * 0.008 : 0.3 - along * 0.004;
+    if (Math.floor(along) % 4 === 0) v -= d < 0 ? 0.2 : 0.1;                   // feather lines
+    if (out > 6 && (Math.floor(w) & 1)) v -= 0.1;                               // the notched outer edge
+    if (d < 0 && out < 1.2) v += 0.12;                                          // the lit leading edge
+    set(x, y, v);
+  }
+  buf = BD;
+  // the robe, widening to the hem, lit from the left, in folds
+  for (let y = y0 - 20; y <= y0; y++) { const hw = 3 + (y - y0 + 20) * 0.19; for (let x = Math.round(cx - hw); x <= Math.round(cx + hw) - 1; x++) { const u = (x + 0.5 - cx) / hw; set(x, y, 0.2 + 0.6 * clamp(0.6 - 0.7 * u) - ((x * 2 + y) % 6 === 0 && y > y0 - 12 ? 0.12 : 0)); } }
+  // the sleeves meeting at the joined hands, the hands bright
+  for (let k = 0; k <= 4; k++) { set(cx - 4 + k, y0 - 19 + k, 0.86 - k * 0.04); set(cx + 3 - k, y0 - 19 + k, 0.4); }
+  set(cx - 1, y0 - 15, 0.95); set(cx, y0 - 15, 0.8); set(cx - 1, y0 - 16, 0.9); set(cx, y0 - 16, 0.7);
+  // the head, bowed in its hood, the face in shadow
+  for (let y = y0 - 26; y <= y0 - 20; y++) for (let x = cx - 3; x <= cx + 2; x++) { const e = Math.hypot((x + 0.5 - cx) / 3, (y + 0.5 - (y0 - 23)) / 3.6); if (e > 1) continue; set(x, y, 0.84 - 0.5 * clamp((x + 0.5 - cx + 3) / 6) - (y === y0 - 20 ? 0.16 : 0)); }
+  set(cx - 1, y0 - 22, 0.12); set(cx, y0 - 22, 0.1); set(cx, y0 - 21, 0.14);
+  const draw = (B) => { for (const [x, y, v] of B.values()) put(x, y, v, M_STONE, 0); };
+  const ring = (B, other) => { for (const [x, y] of B.values()) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = x + dx + ',' + (y + dy); if (!B.has(k) && !(other && other.has(k))) put(x + dx, y + dy, 0.02, M_DUSK, 0); } };
+  DXV = 22;
+  ring(WG, BD); draw(WG);
+  ring(BD, null);   // the body cut from the wings behind it
+  brokenHalo(cx, y0 - 23, 6, 1, M_UMBER, 0, { w: 1, gap: 0.9, bigSpark: true });   // gilded, between the wings, behind the head
+  draw(BD);
+  rustPatch(cx - 1, y0 - 11, 6, 9, 561, 0.6);
+  // offerings: cloth ribbons tied to the plinth, candles along the steps
+  DXV = 2;
+  for (const [rx, m] of [[cx - 16, M_MAGIC], [cx - 12, M_UMBER], [cx + 11, M_MOSS], [cx + 15, M_MAGIC]]) for (let j = 0; j < 3; j++) put(rx + (j >= 2 ? 1 : 0), by - 2 + j, 0.62 - j * 0.07, m, 0);
+  loreCandles(cx - 15, by - 3, 6, 2); loreCandles(cx + 4, by - 3, 6, 2); loreCandles(cx - 10, by - 6, 3, 2); loreCandles(cx + 5, by - 6, 3, 2);
+  DXV = 0;
+  tl(cx, by - 4, 30, 0.7, WARMC); tl(cx - 4, y0 - 22, 22, 0.35, COLDC); tl(cx + 4, y0 - 29, 12, 0.35, CRIMSONC);
+}
+
+function aojLife(F, t, lights) {
+  aojServicesLife(F, t, lights);
+  // the saint: candles flicker, pilgrims kneeling at the plinth; the wayside shrine's candles
+  const { x: cx, y: by } = SAINT;
+  loreFlicker([...loreFlames(cx - 15, by - 3, 6), ...loreFlames(cx + 4, by - 3, 6), ...loreFlames(cx - 10, by - 6, 3), ...loreFlames(cx + 5, by - 6, 3)].filter((_, k) => k % 2 === 0), t, lights, 8, 0.2);
+  folk(cx - 22, by + 1, 'cleric', t, 0, 1); folk(cx + 21, by + 2, 'folkB', t, 0, -1); folk(cx - 9, by + 4, 'folkA', t, 0, 1); folk(cx + 8, by + 4, 'folkC', t, 0, -1);
+  loreFlicker(loreFlames(93, 123, 5), t, lights, 7, 0.2);   // the wayside shrine
+}

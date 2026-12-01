@@ -7,9 +7,11 @@ filling the whole battle area (334 × 232 on the grid). Since 0.62 it is the red
 `src/render/page/town.js`, through `liveTown` and the view in `src/render/rpgView.ts`; grid doc §6); the old
 canvas town (`src/ui/townMap.ts`) was removed in 0.62.3. The map follows the build: an unbuilt plot is a building
 site, a built one its building, and the static layer is rebuilt when a level changes. Lv 2 and 3 show the Lv 1
-building for now (#81). Dark medieval with a gothic edge: thick stone
-houses under slate roofs on a grid of cobbled streets that meet at right angles (three east to west, two north to
-south, an avenue south from the plaza). In the middle a square plaza of pale flagstones with a fountain; above it
+building for now (#81). A grid of cobbled streets that meet at right angles (three east to west, two north to
+south, an avenue south from the plaza), with room between the buildings: **the town is built from the fallen angel**
+(#224, [aoj-world.md](aoj-world.md) §5): its services and plots are made of the wreck, and the people live in a few
+shacks between them. In the middle a square plaza of pale flagstones with **an iron angel saint** on a stepped plinth
+(it replaced the fountain); above it
 the court in front of **the Defiled Cathedral** at the top centre (#210; it replaced the Dungeon Portal; its name
 #215: something woke under it, and Ravenhold needs it purged; its sign's line "Purge what woke below"), the way down: the
 Church's great west front, dark and menacing (`bCathedral` in `render/page/town.js`): soot-black stone streaked by the
@@ -27,21 +29,27 @@ slanted streaks over everything (150 to 240 px a second) and splashes on the gro
 hovered building's outline, the cards and the panel are the UI layer, drawn after). The streets, the plaza and the
 court shine with puddles (dark mirrors with a pale rim on their far edge), and every lantern and fire bowl throws a
 shimmering reflection down the wet stones. Two pairs of iron ribs rise out of the court and arch in over the
-cathedral like a gothic arch, a crimson heart-light pulsing where they meet; the fountain's statue is the broken halo in
-iron with its crimson spark. A colder night: `TOWN_AMB` [0.56, 0.6, 0.84] (was [0.72, 0.72, 0.9]). The puddles, ribs
-and halo go into the town's layer once when it is built (`ravenholdIron` in `render/page/aoj.js`, with the layer's
+cathedral like a gothic arch, a crimson heart-light pulsing where they meet. A colder night: `TOWN_AMB` [0.56, 0.6, 0.84] (was [0.72, 0.72, 0.9]). The puddles and ribs
+go into the town's layer once when it is built (`ravenholdIron` in `render/page/aoj.js`, with the layer's
 rebuild for a new building level); the reflections, the heart-light and the rain every frame after the town's life
 (`townRain`). The night clock stops here; city actions
 cost fixed minutes (`COST_IDENTIFY_MIN`, `COST_FURNITURE_MIN`, `COST_LIST_MIN`, `COST_TRAVEL_MIN`). Threat time
 keeps running, so she and the phone still come.
 
-**The portal and the fountain are where the town gathers.** Adventurers crowd the portal court (knights, mages
-with glowing staves, archers, rogues, clerics; two guards on the steps), and a few at a time walk up the avenue and
-vanish into the vortex in a violet flash. Townsfolk fill the plaza: a bard with listeners, people on the fountain's
-rim, kids chasing each other round it, a guard, two market stalls on its east side. Those two places get the most
-light: four fire bowls and two strings of lights on the plaza, the fountain lit from inside, torches and a glowing
-rune ring on the court. Elsewhere people walk the streets (some with lanterns), and each building has its own:
-bidders and an auctioneer, guards at the Treasury, the smith at his anvil, drinkers on the Inn's bench.
+**The cathedral and the saint are where the town gathers.** Adventurers crowd the court (knights, mages with
+glowing staves, archers, rogues, clerics; two guards on the steps), and a few at a time walk up the avenue and go in.
+On the plaza pilgrims kneel round the saint's plinth (a cleric among them), candles burn on its steps and cloth
+offerings are tied to it; a bard plays at one side, a few people stand about. Those two places get the most light:
+four fire bowls on the plaza, the saint's candles, torches and a glowing rune ring on the court. Elsewhere people walk
+the streets (some with lanterns), and each building has its own: bidders and an auctioneer, a guard at the Treasury,
+the smith at his anvil, drinkers on the Inn's bench.
+
+**The homes are flavour, and poor** (#224): Ravenhold spends what it has on the Church and the trades, and its people
+scrape by. Seven shacks fill the space between the buildings (`shack` in `render/page/townlore.js`): patched planks
+with scrap plates nailed over the holes, sagging shingle or thatch roofs patched with a plate or a feather, a leaning
+stovepipe, one small window (lit or dark), a board door or a curtain, a rain barrel. Laundry on a line, a vegetable
+patch, junk heaps, a cart. Where the chapel stood, a wayside shrine: a small iron saint in a niche of plates with
+candles, a few graves, a dead tree with a crow.
 
 **Light.** A moonlit night: a dark blue veil over everything with holes cut for each light. Candlelit windows,
 lantern posts at the street corners, the forge's hearth, the portal. Fires and lanterns flicker; chimneys smoke,
@@ -56,10 +64,10 @@ panel's Town tab, never in a window over the town:
 
 | Building | Where | Looks like | Click: action | Cost |
 |---|---|---|---|---|
-| Appraiser | top left | A violet-slate tower: a crystal glowing on the spire with runes circling it, the eye window, star banners, a brass telescope; a curio shop with a crystal ball at its foot; the appraiser stands in a rune circle on the street | identify epics (`IDENTIFY_COST.epic`) and legendaries, one at a time; the reveal | gold, 10 min |
-| Auction House | right of the cathedral | A pale guildhall: columned porch, a gold coin in the pediment, coin banners, a bell tower, lots glowing on two pedestals; the auctioneer on the steps, bidders raising paddles | list for dollars, paid next morning, price × the night's market factor (`MARKET_RANGE`) | 5 min each |
-| Merchant | east side of the plaza | A wooden shop with a striped awning, a window of bottles, a counter of fruit and potions, two market stalls on the plaza | sell for gold (unidentified items at `UNIDENTIFIED_VENDOR_MULT`); **gamble** gold for an item of a slot you pick (#221) | free; a gamble `GAMBLE_MIN` (5 min) |
-| Salvage Forge | south, right of the avenue | A stone smithy with its hearth open to the street, a tall chimney; a lean-to with tools on the wall, a heap of broken blades, helms and shields, the anvil, a steaming quench barrel; the smith hammering, sparks | break into Souls (`SALVAGE_YIELD` 1/2/4/8/16 by rarity); **reroll** one stat of an item for gold (#221) | free; a reroll `REROLL_MIN` (5 min) |
+| Appraiser | top left | **The Eye:** one of the angel's eyes, a great crimson lens on a timber scaffold, pulsing; an iron shack at its foot with the appraiser at the window | identify epics (`IDENTIFY_COST.epic`) and legendaries, one at a time; the reveal | gold, 10 min |
+| Auction House | right of the cathedral | **The wing hall:** a riveted iron hall under a fallen wing (its feathers fanned over the roof, the joint with a crimson eye-light), lots on two pedestals, chain posts; the auctioneer on the steps, bidders raising paddles | list for dollars, paid next morning, price × the night's market factor (`MARKET_RANGE`) | 5 min each |
+| Merchant | east side of the plaza | **The helm:** a shop in a fallen helm, its visor slit glowing crimson, a counter of wares in the opening | sell for gold (unidentified items at `UNIDENTIFIED_VENDOR_MULT`); **gamble** gold for an item of a slot you pick (#221) | free; a gamble `GAMBLE_MIN` (5 min) |
+| Salvage Forge | south, right of the avenue | **The smelter:** a breached breastplate leaning back, molten iron glowing in the breach, a chimney of bone, a crane made of a finger, a slag heap; the smith hammering, sparks | break into Souls (`SALVAGE_YIELD` 1/2/4/8/16 by rarity); **reroll** one stat of an item for gold (#221) | free; a reroll `REROLL_MIN` (5 min) |
 | Defiled Cathedral | top centre | See above | goes in by its nave, down into its crypt: enter the dungeon at the checkpoint | 15 min |
 
 **A service is a page of the Town tab** (`servicePanelView` / `liveServicePanel`): a header with its name, mark and
@@ -100,10 +108,10 @@ the building's mark. The materials are the clue:
 
 | Plot | Level 0: what is stacked there | Lv 1 | Lv 2 | Lv 3 |
 |---|---|---|---|---|
-| Library | stone, planks, crates of books, scrolls, a lectern under a cloth; a scholar waiting | a hall with four stained-glass windows, a book over the door, book stacks | + a clock tower | + an observatory dome with a telescope and stars |
-| Treasury | a vault door leaning on a frame, strongboxes with gold bands, iron bars, stone; a guard already on watch | a squat vault with battlements, buttresses, barred windows, an iron-banded door with a gold lock, guards | gold trim and gold columns | + fire bowls, a gold dome, coins glinting |
-| Training Grounds | logs, fence posts, a straw dummy on its back, a crate of practice swords, a target leaning on the logs, sand | a fenced sand yard: dummies, targets, a weapon rack, a sparring ring with two fighting, a gate with the crossed-swords banner and torches | + barracks, an archer, a drill | + a watchtower with a lookout, a torch and a banner, more sparring |
-| Inn | stacked kegs, planks, a table and benches, the tankard sign leaning, a hay cart; a traveller on a barrel with a mug | a half-timbered inn with bottle-glass windows, the tankard sign, barrels, drinkers on a bench | + a stable with a horse looking out | taller: a second floor with a balcony and a bard |
+| Library | stone, planks, crates of books, scrolls, a lectern under a cloth; a scholar waiting | a hall vaulted by a section of the angel's spine, its round end wall holding a great window of shelves, book stacks, a lectern with a chained book | + a clock tower | + an observatory dome with a telescope and stars |
+| Treasury | a vault door leaning on a frame, strongboxes with gold bands, iron bars, stone; a guard already on watch | a squat riveted vault crowned with blades, its door a joint's round plate (bolts, a wheel), a crimson lens over it, barred slits with gold behind them, torches, a guard | gold trim and gold columns | + fire bowls, a gold dome, coins glinting |
+| Training Grounds | logs, fence posts, a straw dummy on its back, a crate of practice swords, a target leaning on the logs, sand | a sand yard fenced with iron feathers: dummies of armour pieces on posts, round plates for targets, a rack of blades, scrap heaps, a sparring ring with two fighting, a gate of two leaning ribs with the crossed-swords banner, fire baskets | + barracks, an archer, a drill | + a watchtower with a lookout, a torch and a banner, more sparring |
+| Inn | stacked kegs, planks, a table and benches, the tankard sign leaning, a hay cart; a traveller on a barrel with a mug | two storeys of patched timber under a fallen pauldron for a roof, a stovepipe through it, bottle-glass windows, the tankard sign, barrels, drinkers on a bench | + a stable with a horse looking out | taller: a second floor with a balcony and a bard |
 
 A click on a plot (built or not) lights its row in the Town tab's build list (and closes an open service): level
 pips, the next effect and the Build button with its cost (greyed when you cannot pay). Hovering the plot shows the
@@ -137,6 +145,16 @@ buildings a night and a 7-night campaign does not finish it (all three levels co
 results screen counts your bag too: "Sell and salvage your bag in the city: it pays for the Inn."
 
 ## Decisions
+
+- **The town is built from the angel; the homes are shacks; a saint for the fountain** (0.147.0, #224; Paweł picked B
+  of three mockups and asked for poorer homes, fewer of them, more room between the buildings and a religious statue
+  for the fountain: "the town is focused on important infrastructure ... normal people just scrape by"). Rejected:
+  A, the Church's town (chapels and a tithe hall: the cathedral already carries the Church), C, the penitent town (folk
+  horror reads as a different game from the angels' iron). Changes: 14 houses and the chapel became 7 shacks and a
+  wayside shrine; the Library narrowed to clear the cathedral's left rib and the Auction House moved right off its
+  right rib (their hover boxes with them); the plaza's market stalls and strings of lights went (a saint's plaza is
+  quieter). My calls, for review: the saint's pose (wings raised, head bowed, hands joined, the gilded broken halo);
+  the shrine where the chapel stood; which plot became which piece of the angel.
 
 - **Gold sinks: the Merchant gambles, the Forge rerolls a stat** (0.146.0, #221; Paweł picked both of the four
   options). Measured before: gold had nothing to buy from week two. Rejected: a rotating Merchant stock (a shop

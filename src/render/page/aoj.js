@@ -308,7 +308,7 @@ function cryptTells() {
 // new level), and townRain every frame after the town's life, under its UI (signs and outlines are the UI layer).
 // The approved 16-bit town, plus: it rains, the streets shine with puddles and lantern reflections, the portal is
 // framed by two pairs of colossal iron ribs rising out of the court (the town sits in the angel's chest, a crimson
-// heart-light where they meet), and the fountain's statue is a broken iron halo standing in the basin.
+// heart-light where they meet). The plaza's iron saint is the town's (townlore.js, #224; it replaced the fountain).
 const STREETS = () => [...TW.ew.map(([y, h]) => [0, y, W, h]), ...TW.ns.map(([x, w]) => [x, 10, w, H]), [TW.ave[0], 131, TW.ave[1], H], TW.plaza, TW.court];
 function ravenholdIron(L) {
   bind(L); MAT = M_STONE; EMI = 0; TAG = 0; CLIP = null;
@@ -342,16 +342,6 @@ function ravenholdIron(L) {
   rib(-1, 121, 66, 165, -4, 12, 8); rib(1, 213, 66, 169, -4, 12, 8);
   for (const [x, y] of [[124, 64], [210, 64], [133, 58], [201, 58]]) { ellipse(x + 0.5, y + 1.5, 4, 2, 0.08, M_STONE, 0); }
   ellipse(167.5, 2.5, 4, 3.5, 0.2, M_STONE, 0); eyeLight(167, 2, 0, 1, true);
-  // the fountain's statue: a broken iron halo standing in the basin
-  const [fx, fy] = TW.fountain;
-  for (let y = fy - 22; y <= fy - 8; y++) for (let x = fx - 10; x <= fx + 10; x++) { const i = y * W + x; if (L.M[i] === M_STONE && L.V[i] < 0.75 && Math.abs(x - fx) > 1) { /* keep the basin */ } }
-  for (let k = 0; k < 90; k++) {
-    const an = (k / 90) * Math.PI * 2 - Math.PI; let d = an + Math.PI / 4; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < 0.38) continue;
-    const lit = 0.55 + 0.4 * Math.cos(an + 2.4);
-    for (const [r, f] of [[11, 1], [10, 0.7], [9, 0.4]]) put(Math.round(fx + Math.cos(an) * r * 0.9), Math.round(fy - 19 + Math.sin(an) * r), lit * f, M_STONE, 0);
-  }
-  rect(fx - 1, fy - 9, 3, 9, (x) => (x === fx - 1 ? 0.7 : 0.4), M_STONE, 0);
-  eyeLight(Math.round(fx + Math.cos(-Math.PI / 4) * 9), Math.round(fy - 19 + Math.sin(-Math.PI / 4) * 10), 0, 2, true);
   DXV = 0;
 }
 function townRain(F, t, lights) {

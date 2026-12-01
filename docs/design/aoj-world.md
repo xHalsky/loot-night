@@ -53,7 +53,7 @@ bodies. **Ravenhold** stands in the ribcage of one; under its crypts, something 
   
 - **The emblem: the broken halo.** A ring with a gap at the upper right (centred at minus 45 degrees, about a tenth of
   the ring) and a **crimson spark in the gap**. It is in the game's logo (section 6), the Hollows' shields and tabards, the Confessor's stole, the banners, the saint's head, the Cherubs, the
-  fountain in Ravenhold, the login's spinner. Iron in the world, gilded where the Church made it holy.
+  saint on Ravenhold's plaza, the login's spinner. Iron in the world, gilded where the Church made it holy.
 - **A reskin is only a reskin:** every enemy keeps its stats, role and moves; the HUD, the casts, the marks and the
   bars don't change.
 - **Draw order follows depth in every pose** (Paweł, 2026-11-27, after the same bug came back: the Gaoler's and the
@@ -201,17 +201,17 @@ The approved 16-bit town (grid doc 6), plus:
 - **The way down is the angel's chest:** two pairs of colossal iron ribs rise out of the court and arch in over the
   cathedral (it replaced the Dungeon Portal, #210) like a gothic arch; **a crimson heart-light** where they meet over
   its gable. The Church built its cathedral in the angel's chest; the crypt under it is the first biome.
-- **The fountain's statue is the broken halo,** iron, standing in the basin, its spark in the gap.
-- **The buildings are not in the lore yet** (#224): the v2 pass changed the town's weather, the ribs, the fountain and
-  the cathedral; the eight buildings are still the 16-bit town's generic fantasy. Three directions are mocked up in the
-  renderer on the four services (`render/page/townlore.js`, `PK.townStyle('a' | 'b' | 'c')`, `python3 test/townlore.py`):
-  **A, the Church's town** (the Church runs the trades: the Appraiser a chapel with an angel's eye as a relic in its rose
-  window, the Auction House a Tithe Hall with a pulpit, the Merchant an almonry cloister, the Forge a bell foundry
-  melting angel iron); **B, built from the angel** (the town scavenged from the wreck: the Appraiser one of the angel's
-  eyes on a scaffold, the Auction House a hall under a fallen wing, the Merchant a shop in a fallen helm, the Forge a
-  smelter in the breached breastplate); **C, the penitent town** (folk horror under the Inquisition: a crooked tarred
-  Witness House with a painted eye and a crow cage, an Oath Hall with a gibbet sign and oaths nailed to the door, a
-  peddler's yard with a straw effigy, a black smithy with horseshoes against ill luck). Paweł picks; the plots follow.
+- **The plaza's saint** (it replaced the fountain): an iron angel on a stepped plinth, wings raised behind it, head
+  bowed, hands joined, the gilded broken halo with its crimson spark between the wings; candles on its steps, cloth
+  offerings tied to it, pilgrims kneeling (`plazaSaint` in `render/page/townlore.js`).
+- **The buildings are built from the angel** (#224, B of three mockups; Paweł, 2026-12-01). The town scavenged the
+  wreck for what matters, the trades and the Church: the Appraiser is one of the angel's eyes on a scaffold, the
+  Auction House a hall under a fallen wing, the Merchant a shop in a fallen helm, the Forge a smelter in the breached
+  breastplate; the Library a hall vaulted by a section of the spine, the Treasury a vault crowned with blades behind a
+  joint's round plate, the Training Grounds a yard fenced with feathers, the Inn under a fallen pauldron. The
+  angels' crimson stays theirs: their eyes, lenses and the molten breach only. **The people scrape by:** a few
+  patched shacks between the buildings, a wayside shrine, laundry, junk ([city.md](city.md) has the layout).
+  Rejected: A, the Church's town (chapels and a tithe hall), C, the penitent town (a crooked tarred folk-horror town).
 
 ## 6. The title art and the logo
 
