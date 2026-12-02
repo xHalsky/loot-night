@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "check": "tsc"
+    "check": "tsc",
+    "test": "node test/run.mjs"
   },
   "keywords": [],
   "author": "",

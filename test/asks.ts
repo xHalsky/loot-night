@@ -55,12 +55,16 @@ run(T.WINE_AWAY_SEC + 0.1); ok(!n.pre && Math.round(S.g.goodwill - g0) === T.ASK
 ok(n.apt.activity === 'bath' && n.apt.t < t0, 'and her bath goes on');
 
 // --- the towel, ignored ---
+// (her ignored-towel peek in green Mood may roll a lean in the doorway, which has no check: LEAN_CHANCE off here so the
+// catch below is tested every run; it made this test fail about one run in five)
+const leanChance = T.LEAN_CHANCE; (T as { LEAN_CHANCE: number }).LEAN_CHANCE = 0;
 n = night(5); inBath('shower', T.END_CUE_SEC + 1); n.apt.towelAsk = true;
 run(1.1); ok(n.herAsk?.kind === 'towel', 'getting out: "Babe, towel!"');
 const m0 = n.mood; run(T.ASK_SEC + 0.05);
 ok(!n.herAsk && n.mood === m0 + T.ASK_IGNORE_MOOD && n.visit.stage !== 'idle' && n.visit.kind === 'peek' && n.visit.ask === 'towel' && n.visit.from === 'shower', `ignored: Mood +${T.ASK_IGNORE_MOOD}, she comes to your door in her towel to get one (a peek)`);
 for (let i = 0; i < 60 * 12 && n.visit.stage !== 'in'; i++) updateVisits(1 / 60);
 updateVisits(1 / 60); ok(n.catches === 1, 'the game on screen when she looks in: caught (catch rules apply)');
+(T as { LEAN_CHANCE: number }).LEAN_CHANCE = leanChance;
 
 // --- the towel, brought: then she finishes ---
 n = night(6); inBath('bath', T.END_CUE_SEC + 1); n.apt.towelAsk = true; run(1.1); takeAsk();
