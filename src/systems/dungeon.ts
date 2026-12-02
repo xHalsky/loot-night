@@ -1,4 +1,5 @@
 import { fallenStart } from './fallen';
+import { save } from './save';
 import { T } from '../config/tuning';
 import { updateCorpses, walkCorpses, clearCorpses } from './corpses';
 import { S, N, type MapKind } from '../core/state';
@@ -320,6 +321,7 @@ export function returnToTown() {
   leaveFloorLoot();   // what lies on the floor stays behind (#189)
   leaveFloorGold();   // #219: gold in the air lands first, so the portal banks it
   bankRun();
+  save();   // #243: banked is permanent: the gold, Souls and items the portal banked survive a reload (the night itself is not saved)
   clearCorpses(); n.location = 'town'; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.entry = null; n.descend = null; n.paths = null; n.goblin = null; n.curio = null; n.curioAt = null; n.phase = 'walk';
   toast('Back in town.', '#8fb3ff'); sfx.portal();
 }

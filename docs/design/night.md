@@ -661,4 +661,6 @@ happening.
 ## Planned
 
 - Week two and the endgame: TBD (Paweł).
-- Save between nights exists for progress only (party, bag, city, debt); a night in progress is not saved.
+- Save between nights exists for progress only (party, bag, city, debt); a night in progress is not saved. The one save inside a
+  night is the town portal (#243): what it banks (gold, Souls, the run's items) is permanent, so a reload mid-night comes back to
+  the start of that night with those kept. A run that has not banked is never in a save.

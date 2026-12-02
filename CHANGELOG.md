@@ -3,6 +3,25 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.162.0 (2026-12-02)
+
+**Bug: a run banked at the town portal was lost on a reload** (#243). Reported as "banked gold shows 100 again after a
+reload"; reproduced headless, and it was not only gold: the gold, the Souls and the run's items the portal banked were
+all gone, back to the last save (a night's end, the morning, a build, a wipe or a sink). The cause was none of the four
+guesses: gold is in the saved fields, `load()` restores it and nothing resets it on boot. `returnToTown()` banked the run
+in memory and never called `save()`, and the design said a night in progress is not saved.
+
+- **The town portal saves** (`systems/dungeon.ts`, one line). What a run banks is permanent; a reload mid-night comes
+  back to the start of that night with it kept. A run that has not banked is still never in a save (its gold lives in the
+  run, not the purse). The night itself is still not saved.
+- **New test `test/portalsave.ts`:** banks 150 gold, 30 Souls and an item through the portal, reloads (serialize, then
+  load into a fresh state) and checks all three; then a second run that never banks, saved in the middle of it, and the
+  unbanked gold is not restored. It fails on 0.161.0 (6 checks) and passes now.
+- Seeded bot nights (good and idle, seed 7) are identical to 0.161.0. No tuning value changed.
+- Docs: `night.md`, `tech.md` and `screen.md` say what saves now. Same class, not changed: selling and identifying at the
+  Merchant and the Appraiser, equipping and the skill tree change saved fields mid-night and are kept only at the next
+  save (open question in #243: a general town autosave).
+
 ## 0.161.0 (2026-12-02)
 
 **Cleanup pass, no gameplay changes** (#238; the code audit of 0.158.0, the Project doc `claude/loot-night-audit.md`,
