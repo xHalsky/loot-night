@@ -29,6 +29,7 @@ import { positionMult, auraTaken, auraCrit, auraCd, heroById, hookLine, shoveLin
 import { legendOn, setOn } from './gear';
 import { skillOwned, rule, heroFx, autocastOn } from './tree';
 import { boysSay, boysNoteDown } from './boys';
+import { partyNote } from './party';
 
 let enemyUid = 1;
 /** Who dealt what, for the balance check (#228; test/sim.ts prints it with STATS=1). Counting only: no effect on play. */
@@ -90,6 +91,7 @@ export function spawnBattle(floor: number, boss: boolean, elite: boolean) {
   S.g.heroes.forEach(h => { h.strike = undefined; });   // a Backstab never carries into a new fight (#228)
   const n = N();
   boysSay(boss ? 'bossStart' : 'trashStart');   // the boys' chat (#109)
+  partyNote('pull');   // Billy's count of pulls tonight (#248)
   const pool = ENEMIES.filter(d => (d.from ?? 1) <= floor && !d.breaker);
   const size = Math.round(Math.min(T.PACK_MAX, T.PACK_MIN + Math.floor(floor / 2)) * (n.cond === 'swarm' ? 1 + T.COND_SWARM_PACK : 1));
   const defs: EnemyDef[] = boss ? [bossFor(floor, T.CHECKPOINT_EVERY)] : [];

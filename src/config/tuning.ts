@@ -178,6 +178,13 @@ export const T = {
   BOYS_SAME_GAP_SEC: 240,         // ...and between two posts for the same moment
   BOYS_RANDOM_SEC: [150, 240] as [number, number],   // a line with no moment of its own, now and then in the dungeon
   BOYS_THREAD_MAX: 30,            // The Boys' chat keeps this many lines
+  // the party's voices (#248; docs/design/party-voices.md): text pacing only, no effect on play
+  PARTY_TEXT_GAP_SEC: 40,         // the Boys' chat, until the bubbles take the dungeon's lines (#249): between two posts
+  PARTY_SAME_GAP_SEC: 240,        // two lines for the same moment
+  PARTY_REPEAT_SEC: 900,          // a line is not said again within 15 min (night seconds, counted across the nights)
+  PARTY_THREAD_ONE_IN: 4,         // about one turn in four is a thread (a 2 to 4 line exchange)
+  PARTY_SHOW_BASE_SEC: 2.2, PARTY_SHOW_PER_CHAR: 0.08, PARTY_SHOW_MAX_SEC: 6,   // how long a line is on show: its reading time
+  PARTY_FOLLOW_SEC: 0.3,          // a thread's next turn is picked this long after the line before it ends
   CHAT_FIRST_SEC: 0.4, CHAT_TYPE_SEC: 0.25, CHAT_TYPE_PER_CHAR: 0.012, CHAT_TYPE_MAX: 0.8, CHAT_GAP_SEC: 0.2,   // the other 20:00 chats (#102): typing dots, then the bubble
   // The launch on the first Monday (#127, the v2 redesign; aoj-world §7): Age of Judgment launches on the PC for 40 s while
   // the boys' first chat comes in, its bubbles arriving at these launch seconds, each after the typing dots. Nothing

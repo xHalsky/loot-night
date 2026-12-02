@@ -4,7 +4,11 @@
 const KEY = 'lootnight.prefs';
 /** The tutorial bank (#194): seen[id] is the revision banked; shows[id] how often it was closed without being done. */
 export type TutBank = { seen: Record<string, number>; shows: Record<string, number>; off: boolean };
-type Prefs = { music: boolean; tutorial?: TutBank };
+/** The party's lines (#248): which of each pool's lines are still unsaid (a deck is the pool's indices, shuffled, with a
+ *  signature of the pool so an edited pool starts a fresh deck), when each was last said (party seconds), and the
+ *  party's own random generator. Kept here, not in the save: a reload, a new night and a new game never repeat a line. */
+export type PartyBank = { clock: number; rng: number; decks: Record<string, { sig: number; left: number[] }>; said: Record<string, number> };
+type Prefs = { music: boolean; tutorial?: TutBank; party?: PartyBank };
 let prefs: Prefs = { music: true };
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { /* no storage: the defaults */ }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch { /* play on unsaved */ } };
@@ -25,3 +29,13 @@ export function tutBank(legacy: string[] = []): TutBank {
   return prefs.tutorial;
 }
 export const tutKeep = () => keep();
+
+/** The party's bank. The generator starts from the clock where storage works, from a fixed number where it does not
+ *  (the tests, so a seeded night replays exactly; the party never touches the game's Math.random). */
+const canStore = (() => { try { return typeof localStorage !== 'undefined' && localStorage.getItem(KEY) !== undefined; } catch { return false; } })();
+export function partyBank(): PartyBank {
+  return prefs.party ??= { clock: 0, rng: canStore ? (Date.now() ^ 0x9e3779b9) >>> 0 : 0x9e3779b9, decks: {}, said: {} };
+}
+export const partyKeep = () => keep();
+/** For the tests: an empty bank with this seed. */
+export function partyReset(seed = 0x9e3779b9) { prefs.party = { clock: 0, rng: seed >>> 0, decks: {}, said: {} }; return prefs.party; }

@@ -1,0 +1,201 @@
+# Loot Night: the party comes alive (the boys' voices, party bubbles, texts over the phone)
+
+**Status: voices approved by Paweł (2026-12-02); the line pool is written** in `docs/design/party-lines.md` (for his
+cuts and additions). The systems (sections 3 to 6) stay for his review. Decided so far: the buzz costs Noise (5c).
+Precedence: the decisions log (`claude/loot-night-decisions.md`) > this doc > `docs/design/town-crowd.md` (for the bubble's
+look) > the grid doc. (Built in 0.167.0 to 0.170.0, Issues #248 to #251; section 9 and the handoff prompt of the design chat's
+copy are not repeated here.)
+
+**Paweł's brief:** the party reads as a solo RPG's NPCs, not an MMO party of friends. He took:
+- party speech bubbles in the dungeon, in the town bubble's look but bigger;
+- banter between the three;
+- texts while you're away from the game, shown as flat 2D bubbles over the lying phone (her texts use them too);
+- making them look like players.
+
+Not now: a story reason for pressing their skill keys (only if gameplay calls for it). **The game chat keeps only what the
+player needs** (its fluff gets its own revision, separate from this). The boys need sharper personalities: Billy an
+impatient charger who plays the mage, Mike a loot goblin.
+
+## 1. How the voices are written (the research, applied)
+
+1. **One comic lens each, tied to a want.** Every event is seen through one flaw, so the joke comes from the character,
+   not from a gag (the sitcom "comic point of view"). A flaw only drives comedy when it blocks what the character wants.
+2. **A role in the group and an opinion of each of the others** (BioWare's party process: what each one thinks of the
+   rest decides the banter). Friction, not agreement: indifference is the killer.
+3. **The lens carries the voice; typing style only supports it.** No catchphrases (they wear out and become memes).
+4. **The name-cover test:** read a line without the name. Most lines should be clearly one person's. Short functional
+   lines (wb, ok, go) are fine but are still typed in the speaker's style.
+5. **They react to what you do** (Hades' reactivity), **and to each other**: Valve's follow-up rule. A line can
+   call for a reply. The reply is picked when the line ends, by whoever fits best, and the exchange just stops if the
+   situation changed.
+6. **Memory:**
+   - Lines leave the deck when said.
+   - Facts expire, so a running gag isn't told twice in a row.
+   - Running counts (Billy's pulls, Lance's revives, Mike's tally) quote true numbers.
+   - Specific lines beat generic ones; generic ones are the fallback.
+7. **Write many, keep the best;** check how each line makes the player feel. The away texts should feel urgent and
+   funny, never like guilt.
+
+## 2. The boys
+
+| | **Billy** (Hudzor, Mage) | **Mike** (Hixx, Rogue) | **Lance** (Arkbishop, Priest) |
+|---|---|---|---|
+| Type | The charger | The loot goblin | The martyr healer |
+| Lens | Standing still is losing | Every moment is a loot moment | Everything proves nobody thanks the healer |
+| Wants | The next fight, the biggest number | The drop. All of them | One thank you (and his bed) |
+| Flaw | No patience: pulls before the tank, then panics and blames lag, the tank, the healer | Greed dressed as fairness: still the calm organiser, but every rule he writes is for him; he'd sell anyone for an epic and explain why it's fair | Keeps score, passive-aggressive, secretly loves being needed |
+| On Dutch | Needs him: no tank, no fight. The loudest when Dutch is gone | Dutch away is an opportunity: his share, his gold, his drops on the floor | Covers for him: he knows (she's home) |
+| On the others | Demands heals from Lance; ruins Mike's plans by pulling | Lets Billy die if a chest is nearer; eyes Lance's drops | Keeps Billy's ledger; the only one who sees through Mike |
+| Types | Bursts of short messages, no punctuation, capitals when it's happening, counts down | Calm whole sentences, numbers, rules, "technically", "we"; capitals for one thing only: a drop | One sentence, full stops, often a number or the time; never capitals, never "!" |
+| Never | Waits, reads, says sorry | Panics, gives anything away | Hurries, shouts |
+
+- **The pairs:**
+  - Billy and Lance: he pulls and screams, Lance keeps the ledger.
+  - Billy and Mike: Mike plans the loot, Billy's pull wrecks it.
+  - Mike and Lance: Mike wants Lance's drops, and Lance is the only one who notices.
+  - All three and Dutch: Billy needs him, Mike exploits him, Lance covers for him. That gives three angles on every
+    absence.
+- **From 2026-11-27:**
+  - Billy stays loud and panicky, now with a cause: he caused it.
+  - Mike stays the organiser, now greedy.
+  - Lance is unchanged, only sharpened.
+  - The film references stay (the friends' inside joke) under the existing rule: never named, an exact quote 5 words at
+    most.
+  - The existing ~50 lines are audited against the lenses (lines doc, section G).
+- **The archetype, not the meme:** Billy is the reckless-charger type. Never the famous name or its shout (the town
+  chat's no-memes rule). Mike's lines never call him a goblin: the Loot Goblin is the critter's name.
+- Style rules unchanged: lowercase (shouts in capitals), short, no em dashes, no real people. They know she exists and
+  that you hide from her, never where she is or what she's doing. **They never teach.** Nagging you to come back isn't
+  teaching.
+
+The samples that checked the voices are the opening rows of each group in the lines doc.
+
+## 3. Party bubbles (the dungeon)
+
+- **Look:** the town bubble (dark s1 plate, s3 edge with cut corners, 1 px tail, soft drop shadow, pops open from its
+  middle row in 0.1 s), with the **character's name in his class colour**, then **up to three lines** of Tiny5 in moon,
+  28 characters a line (*start*), about 120 px wide at most. A bigger plate, same font (the resolution rule).
+- **Where:** over the speaker's head, following him, clamped inside the battle area. Never over:
+  - an enemy's cast name and bar;
+  - the skill bar;
+  - the floor map or a curio window.
+
+  If it would land on any of these, it waits.
+- **One bubble at a time** in the battle area (as in town), shown 2.2 s + 0.08 s a character, 6 s at most.
+- **In a fight:** one-line lines only, none while a boss winds up. Longer talk happens on the walk, at the loot stop and
+  at the floor's door.
+- **Dutch never speaks** (he's you). **A downed hero still talks** (in an MMO, the dead type): the bubble rises from his
+  body.
+- **Pace (*start*, lower than the town's, which Paweł found busy):**
+  - Ambient lines: one every 25 to 45 s.
+  - Triggered lines: at most one per 8 s.
+  - About one turn in four is a thread.
+- **Triggers:** the current in-dungeon pool's triggers (boss, wipe, crit, legendary, party low, Backstab...) **move from
+  the phone to the bubbles**. New ones: the pull, a floor's start, a curio, the door, gold piles, the goblin, a hero down
+  or revived, loot left on the floor, a run banked.
+- **Nothing goes into the game chat.** The phone's Boys' chat keeps the real-life talk: 20:00, the call, the plug, and
+  the away texts.
+
+## 4. Threads
+
+- 2 to 3 lines, rarely 4.
+- Each reply is picked when the line before it ends (Valve's follow-up), by the friend whose lens fits.
+- If a fight starts or the state has changed, the thread just stops.
+- Pair lines (one friend at another) carry a random chance, so they don't wear out.
+- Threads never resolve into anything that touches the rules.
+
+## 5. Texts over the phone
+
+### 5a. Notification bubbles (every incoming text: hers, the boys', the boss's)
+
+- **A flat 2D bubble over the lying phone**, readable and not in perspective: the phone's own chat bubble (incoming
+  grey, the contact's name in his or her colour, white Tiny5). The phone's screen still lights as now.
+- **The stack:**
+  - Stacks up and to the right from the phone, newest nearest the phone; at most 3 (a 4th pushes the oldest out).
+  - Each shows 3.5 s + 0.06 s a character, then fades in 0.3 s.
+  - A run of texts from one chat shares one header.
+- **Never over** the game screen, her panel, the Tonight note or the YOU card. The stack stays over the desk, the keyboard
+  and the taskbar's empty middle (builder: check the room against `layout.ts`).
+- **A click on a bubble** picks the phone up at that chat.
+- **Face down:** no bubbles (that is what face down is for); the glow flares as now. **Phone in hand:** none (you're
+  reading). **During a call:** they wait.
+- **A text that waits for an answer** (hers) carries a small gold timer chip and stays until answered or timed out.
+- Everything stays in the chat's history; unread counts show in Messages.
+- **Sound:** the text buzz on a burst's first bubble only (*start*).
+
+### 5b. When the boys text
+
+- **Away** means the RPG isn't in front: Excel, mid alt-tab, the monitor off, away from the PC, the lean-in view. A peek at
+  the door doesn't count (as the curio rule).
+- **Three tiers** (*start*):
+  - After 12 s of grace, a text every 7 to 12 s (a thread counts as one).
+  - From 12 s, they notice; from 30 s, they nag; from 70 s, they give up or mutiny.
+  - At most 10 texts an absence; after that, only events.
+- **Events while away:** a wipe; a boss pulled; a rare-or-better held on the floor (Mike counts its timer down: real
+  information, played as greed); a legendary in the bag; the party low; the goblin.
+- **Coming back:** within 1 s of the game returning to front after 12 s or more away, one of them answers in a party
+  bubble: a welcome back or a recap ("you missed an epic", "we died. twice.").
+- **Memory:**
+  - Absences tonight: the third in five minutes opens on "again?" lines, and Lance's cover stories run out.
+  - Running counts are true: Billy's pulls, Lance's revives, Mike's tally.
+
+### 5c. The buzz costs Noise (Paweł, 2026-12-02)
+
+- **A face-up phone's buzz is Noise**, so the face-down flip is a real choice: silent, but no bubbles, and you miss her
+  texts as they come.
+- **Only buzzes make Noise:** a burst's first text (5a). The quiet bubbles after it don't. Every buzz counts the same,
+  whoever sent it: hers, the boys', the boss's.
+- **It goes through the existing hearing model.** It is one more Noise event at the desk, so how much she hears follows
+  her room (`HEAR_DISTANCE`, the shower covering everything), and asleep it feeds the waking meter like any Noise. No new
+  "nearby" rule.
+- **Its size (*start*, tune in the playtests):** about the Noise of 2 s of typing, small next to a shouted reply on the
+  call. The Silent keys and the headset don't touch it.
+- **Face down:** no buzz, no Noise (as the phone's label already says, "Face-down: silent").
+- **The boys' away texts are the main source**, so stepping away from the game costs a little more while she's near. The
+  10-texts cap (5b) and the burst rule keep it small.
+- **My calls, for Paweł's review:**
+  - The size (2 s of typing).
+  - Her texts buzz too: the same phone, the same rule.
+  - One tutorial Pointer the first time a buzz adds Noise: "Phone buzzed. Face down: silent." (the tutorial spec's rules
+    and its banking).
+
+## 6. They look like players
+
+- **Name tags** over Hudzor, Hixx and Arkbishop between fights: the town's tag look in class colours, hidden in fights and
+  while speaking. None over Dutch.
+- **On the walk and at stops** (cosmetic only: the formation is unchanged for the rules, and they're back in place before
+  a fight):
+  - Billy hops, runs a few steps ahead and back, spins.
+  - Mike crouches over every corpse pile, drops behind and catches up running.
+  - Lance sits down to drink at any stop longer than 2 s.
+- **After a boss:** Billy jumps, Mike dances on the pile, Lance sits.
+- **In Ravenhold:** the three wait together on the cathedral's steps with their tags (outside the 30-name crowd), talking
+  in the town's bubbles ("ready?", "dutch inv", where's the tank, Mike eyeing the Auction House). They go in with you.
+- The draw-order rule holds in every pose.
+
+## 7. The pool (written: `docs/design/party-lines.md`)
+
+| Part | Planned | Written (single lines; threads) |
+|---|---|---|
+| Dungeon singles, by trigger and speaker | ~160 | 285 |
+| Dungeon threads | ~40 | 40 (126 turns) |
+| Away texts, by tier, speaker and what the party is doing | ~220 | 180; 10 threads |
+| Event texts while away | ~40 | 31 |
+| Coming back | ~45 | 33 |
+| Ravenhold, the party on the steps | ~30 | 19; 6 threads |
+| The existing ~50 lines | audited | audited (section G) |
+
+- **About 600 lines.** The away texts are the part to extend first: the player is off the game most.
+- **One data file**, one row per speaker and trigger. A check (in the build) fails on any of: a line over its cap, an em
+  dash, a banned term, a capital or "!" in a Lance line.
+- The pool must last 3 nights with no line twice (decks persisted in the player's prefs, as the town chat's §4); the
+  size is checked by counting absences and texts a night in the 48 seeded bot nights.
+
+## 8. My calls, for Paweł's review
+
+- Mike stays the organiser, now the loot goblin; Billy is the charger; Lance is unchanged.
+- A downed hero still talks.
+- The bubble's size (3 lines of 28), the pace numbers, the away tiers.
+- The notification stack's place, face down shows no bubbles, the gold timer chip on her texts.
+- The welcome back as a party bubble, not a text.
+- The buzz's size, her texts buzzing too, the buzz's Pointer (5c).

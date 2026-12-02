@@ -37,7 +37,7 @@ n.threat += T.BOYS_SAME_GAP_SEC + 1; ok(BOYS_ONCE.includes('invite') && !boysSay
 const lines = S.g.boysThread!.map(l => l.text);
 ok(lines.every(l => /^(Billy|Mike|Lance): /.test(l) && S.g.boysThread!.every(x => x.s === 'l')), 'grey lines, the speaker first');
 for (let i = 0; i < 40; i++) { n.threat += T.BOYS_GAP_SEC + 1; S.g.boysThread!.push(...S.g.boysThread!.slice(0, 1)); }
-n.threat += T.BOYS_SAME_GAP_SEC + 1; boysSay('bossKill'); ok(len() <= T.BOYS_THREAD_MAX, `the thread keeps ${T.BOYS_THREAD_MAX} lines`);
+n.threat += T.BOYS_SAME_GAP_SEC + 1; boysSay('cleanTab'); ok(len() <= T.BOYS_THREAD_MAX, `the thread keeps ${T.BOYS_THREAD_MAX} lines`);
 // the odd line in the dungeon
 S.g.boysThread = []; n.location = 'dungeon'; n.phase = 'walk';
 for (let i = 0; i < T.BOYS_RANDOM_SEC[1] * 30 + 30; i++) { n.threat += 1 / 30; updateBoys(1 / 30); }

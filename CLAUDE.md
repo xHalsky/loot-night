@@ -13,7 +13,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
 | Rules (no drawing) | `src/systems/*.ts` |
 | Drawing + DOM | `src/ui/*.ts`, `src/style.css`, `src/ios.css` |
 | The redesign's renderer (the mockup page's code, 640 × 360 grid) | `src/render/` (game talks to it through `PK` in `facade.js`) |
-| Content tables (enemies, items, lines) | `src/data/*.ts` |
+| Content tables (enemies, items, lines) | `src/data/*.ts` (the party's lines: `docs/design/party-lines.md` is the source, `src/data/party.gen.ts` is generated from it) |
 | Text (no browser text: baked 1-bit atlases, `drawText`) | `src/text/atlas.ts`, baked by `tools/fonts/bake.py` into `src/assets/glyphs/` and `src/text/glyphs.gen.ts` |
 | Sounds | files `src/assets/sfx/` (baked by `tools/sfx/make.py`; your own in `own/` win), mix `src/data/sounds.ts` |
 | Design bible (one file per system) | `docs/design/` (start at `README.md`) |
@@ -33,6 +33,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/sim.ts good         # headless bot plays one night, prints a JSON summary
     npx tsx test/sim.ts idle         # bot that never hides (should get caught)
     npx tsx test/alttab.ts           # alt-tab timing acceptance test
+    npx tsx tools/party-lines-check/check.ts  # the party's line pool: counts, FAILS on a cap, em dash, banned term, Lance capital (#248)
+    python3 tools/party-lines/gen.py # rebuild src/data/party.gen.ts after editing docs/design/party-lines.md
+    npx tsx test/party.ts            # the party's voices: the pool's check, decks, 15 min no-repeat, gaps, threads (#248)
     npx tsx test/atlas.ts            # text atlas: PNG = JSON = the game's bits, layout rules, the browser's widths (#247)
     npx tsx test/autopilot.ts        # reckless autopilot: present vs 40 s away (wipes, party HP)
     npx tsx test/noise.ts            # Noise by distance and masking

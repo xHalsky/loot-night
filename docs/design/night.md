@@ -101,17 +101,18 @@ earlier nights stays on. What is not in yet does not happen and is not shown: no
   testing only, `TEST_SKIP_INTRO`: on in the playtest build, off in the release build, `npm run build:release`): a small dashed button in the game chat while the launch and the
   boys' chat hold the night; a click ends the launch (its sound stopped) and puts the chat down (it stays in The Boys'
   thread): the town, the night running. `python3 test/skipintro.py`. Its sound and music: [screen.md](screen.md), Audio.
-- **The boys' chat between the calls** (#109; `data/boys.ts`, `systems/boys.ts`): moments of the night post a line (or
-  a short exchange) in The Boys' chat, grey, quiet (no banner, no sound, no effect on play), kept until the next call
-  or 20:00 chat: the raid invite on the night's first trip down (or one of its exchanges; "it's 20:15" only near
-  20:15), a wipe (a trash wipe adds the starter slime), a crit that kills from full HP, a mage crit on the boss's
-  killing blow, a crit kill or a combo ("impressive."), Backstab, a boss fight starting and a boss down, a call you
-  didn't take, an Appraiser reveal that is nobody's upgrade, an upgrade or a legendary landing in the bag, a cheap
-  Auction listing, a tree node bought, a clean tab-out, her on her way, the party low, a clean banked run, a damage buff
-  (the Raid buff, the Shrine), the sugar crash, your first yawn, Raid night? open, Raid night? after 23:00; and, with
-  no moment of their own, the odd line in the dungeon. Spaced: `BOYS_GAP_SEC` (40 s) between posts, `BOYS_SAME_GAP_SEC`
-  (240 s) for the same moment, a few once a night; the thread keeps `BOYS_THREAD_MAX` (30). Rejected: a banner or a
-  feed line for them (the phone and the feed carry what wants you; these are flavour you find when you look).
+- **The boys' chat between the calls** (#109, #248; `data/boys.ts`, `systems/boys.ts`): the real-life moments post a line
+  (or a short exchange) in The Boys' chat, grey, quiet (no banner, no sound, no effect on play), kept until the next call
+  or 20:00 chat: the raid invite on the night's first trip down ("it's 20:15" only near 20:15), a call you didn't take,
+  a clean tab-out, her on her way, Raid night? open, Raid night? after 23:00. Spaced: `BOYS_GAP_SEC` (40 s) between
+  posts, `BOYS_SAME_GAP_SEC` (240 s) for the same moment, a few once a night; the thread keeps `BOYS_THREAD_MAX` (30).
+  The in-dungeon moments (a wipe, a crit kill, a boss starting and down, Backstab, the party low, an upgrade or a
+  legendary, a clean banked run, a damage buff, the odd line) are the **party's voices**: [party-voices.md](party-voices.md),
+  the pool in [party-lines.md](party-lines.md), the engine `systems/party.ts`. Until the bubbles show them (0.168.0) they
+  still land in this chat. The old film-quote lines (the sugar crash, your first yawn, a cheap Auction listing, a tree
+  node bought, a bad Appraiser reveal, a trash fight starting) are cut: the moment happens, nobody says anything.
+  Rejected: a banner or a feed line for them (the phone and the feed carry what wants you; these are flavour you find
+  when you look).
 - **The first chance** (`first` in the schedule, week one): her first visit tonight is the night's new type, within
   `VISIT_FIRST_DELAY_SEC` (35 s), never a fake-out, and safe. Tuesday a chat visit: caught on it, she lets it go ("Raid
   night? Fine. Just this once.": no catch, no Mood, no Goodwill spent). Thursday a snack run: cans in sight, she points

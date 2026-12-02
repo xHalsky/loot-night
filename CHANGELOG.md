@@ -3,6 +3,25 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.167.0 (2026-12-02)
+
+**The party's voices, part 1: the lines as data** (#248; docs/design/party-voices.md, party-lines.md). Billy (the charger),
+Mike (the loot goblin) and Lance (the martyr healer) get a line pool of their own: 548 single lines and 56 threads
+(181 turns) in 156 rows, kept in `docs/design/party-lines.md` and generated into `src/data/party.gen.ts` by
+`tools/party-lines/gen.py`. The old in-dungeon lines of The Boys' chat are replaced by it (section G of the lines doc);
+the real-life ones (the raid invite, you missing their call, Raid night?, her on her way, a clean tab-out) stay on the phone.
+- `systems/party.ts`: which line, who says it, when it may not be said. Decks per pool (no line again until the rest
+  are said), no line again within 15 min, 240 s between two lines for one moment, one voice at a time, a thread's next
+  turn picked when the line before it ends and dropped if its moment has passed. Slots `{time} {pulls} {revives} {secs}
+  {floor} {gold} {deaths} {n}` read live game data. Its own random generator and its decks live in the player's prefs
+  (`lootnight.prefs`), not in the save: no repeat across visits, nights or a new game.
+- Until the bubbles (0.168.0) show them, the dungeon's lines still land in The Boys' chat, 40 s apart as before.
+- `tools/party-lines-check`: counts the lines and fails on a cap breach (fight 28, bubble 56, away 60, Ravenhold 26,
+  slots counted at their largest), an em dash, a banned term, or a capital or "!" in a Lance line. 0 failures.
+- Balance and play: unchanged. The seeded sims (`good` and `idle`, seeds 1 to 3, and a 3-night run) are byte-identical
+  to 0.166.0: the party draws nothing from the game's random, and the old draws are kept.
+- Tests: `test/party.ts` (new); `test/boys.ts` follows the split.
+
 ## 0.166.0 (2026-12-02)
 
 **Text: the browser draws none** (#247). A playtester's Opera 141 on Windows at devicePixelRatio 1.25 passed every
