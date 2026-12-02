@@ -17,8 +17,6 @@ import { toastAs } from '../core/fx';
 const toast = toastAs('HER');
 import { sfx } from '../ui/audio';
 
-/** Holding the door: does tonight have lean in? */
-export const leanOn = () => !!N()?.lean;
 
 /** What the lean shows of her: the page's activity names (lean.js leanScene and herPlace). */
 export function leanAct(): string {

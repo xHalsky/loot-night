@@ -100,9 +100,8 @@ panel's canvas, until the redesign draws them. Details: name, rarity, slot,
 item level and power, the affixes in two columns, and one Equip button per hero with the power change (▲ +4).
 They slow nothing: the fight and the clock keep going while you look (#49).
 
-**Loot pickup.** When the front hero walks over a drop, its name flies up from where it lay, in its rarity colour on
-a dark outline (`LOOT_FLY_SEC`; legendaries `LOOT_FLY_LEGENDARY_SEC`); a batch is spaced `LOOT_FLY_STAGGER_SEC`
-apart and fanned sideways. Its bag slot shines with a NEW badge for `BAG_NEW_SEC`, and a LOOT line goes to the feed.
+**Loot pickup** is by hand (#189; [loot.md](loot.md), You pick it up by hand): a drop clicked flies into the bag with
+its rarity's particles. Its bag slot gets a yellow outline for `BAG_NEW_SEC`, and a LOOT line goes to the feed.
 
 **The desk is drawn by the renderer** (V3, #68; grid doc §7): the whole right screen (492 × 360 on the grid) is one
 picture, `drawDeskLive` in `src/render/page/desk.js` from the view in `src/render/deskView.ts`, under the monitor's

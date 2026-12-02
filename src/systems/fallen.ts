@@ -42,8 +42,6 @@ export function fallenToTown() {
   n.location = 'town'; n.phase = 'walk';
 }
 
-/** The sequence is on (the hold, the death screen, the town fading in). */
-export const fallenActive = (): boolean => !!S.g.night?.fallen;
 /** The sequence's beats as the page and the sound need them (null: none). */
 export function fallenNow() { return S.g.night?.fallen ?? null; }
 

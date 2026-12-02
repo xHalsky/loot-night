@@ -17,8 +17,6 @@ export const DEVICE_BY_ID = Object.fromEntries(DEVICES.map(d => [d.id, d])) as R
 
 /** The rooms the vacuum can run in, as the Home app names them. */
 export const HOME_ROOMS: [Room, string][] = [['living', 'Living'], ['kitchen', 'Kitchen'], ['bathroom', 'Bath'], ['bedroom', 'Bedroom'], ['hallway', 'Hallway']];
-/** The speaker pair: one in each of these rooms. */
-export const SPEAKER_ROOMS: Room[] = ['kitchen', 'bathroom'];
 /** Next door on the build's plan (ui/plan.ts): rooms that share a wall or an opening. The vacuum reaches her here. */
 export const ROOM_NEXT: Record<Room, Room[]> = {
   bedroom: ['bathroom', 'hallway', 'living'],

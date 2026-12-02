@@ -137,8 +137,6 @@ export function spawnCurioFight(def: EnemyDef) {
   n.enemies = [makeEnemy(def, n.floor, n.floorMap === 'elite', MID_SLOT)]; n.reserve = [];
   if (isAway()) autopilotPull();
 }
-/** Heals every living hero for a share of their max HP. */
-export function healParty(pct: number) { aliveHeroes().forEach(h => healHero(h, maxHp(h) * pct)); }
 
 export const aliveHeroes = () => S.g.heroes.filter(h => !h.downed);
 /** Skill 2 and the ultimate come from the skill tree (#53). */
@@ -179,7 +177,6 @@ export function queueAbility(heroIdx: number, slot: number, byKey = false) {
   if (abilitiesLocked()) { sfx.refuse(); return; }
   if (!abilityUnlocked(h, slot) || h.cd[slot] > 0 || (slot === ULT_SLOT && !ultReady(h))) { sfx.refuse(); return; }
   if (h.moving) { toast(`${heroLabel(h.id)} is changing places.`, '#a999bd'); sfx.refuse(); return; }   // a swap: 1 s without acting (#52, 1.6)
-  const n = N();
   if (!castableNow(h.id, slot)) { toast('No enemies in reach.', '#a999bd'); sfx.refuse(); return; }   // party skills work between fights too (#122)
   // Cast right now: no waiting for the hero's turn, no global cooldown.
   h.lunge = 0.3;
@@ -762,4 +759,3 @@ export function reviveHero(h: Hero, pct: number) {
   if (!h.downed) return;
   h.downed = false; h.hp = Math.max(1, Math.round(maxHp(h) * pct)); h.atb = 0;
 }
-export const anyBoss = () => N().enemies.some(e => e.boss);

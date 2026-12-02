@@ -121,8 +121,6 @@ the scale and Show grid, and the sound board.
 
 - Some content still lives outside `src/data/` (cable colours and count in `systems/pets.ts`); move to
   `src/data/` and `tuning.ts` when touched.
-- The RPG's old drawing (DOM side panel, town windows, canvas town, sprites) went in 0.62.3. Unused exports left
-  in rules and real-life code (`healParty`, `anyBoss`, `moodLabel`, a few layout constants) go when touched.
 - Tag pushes blocked from Claude sessions: #11.
 - The renderer draws on the CPU: in headless Chrome (2 cores) the full frame takes 50 to 70 ms and the RPG screen
   about 22 ms. Before it drives the game every frame (V2), static parts need caching or a lower redraw rate.

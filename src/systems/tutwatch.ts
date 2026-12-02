@@ -1,6 +1,6 @@
 import { T } from '../config/tuning';
 import { S, N, type Night } from '../core/state';
-import { tut, tutDid, tutPending, banked, tutTests, tutRan, setTutWatch } from './tutorial';
+import { tut, tutPending, banked, tutTests, tutRan, setTutWatch } from './tutorial';
 import { rules, on } from './week';
 import { canWear } from './gear';
 import { bagFree } from './loot';
@@ -41,7 +41,6 @@ function wearable(): string {
   const sel = S.g.heroes[N().heroTab];   // right-click wears it on the hero picked in the panel: his own first
   return (items.find(e => e.kind === 'item' && !!sel && canWear(sel, e.item)) ?? items[0])?.id ?? '';
 }
-const gearCount = () => S.g.heroes.reduce((a, h) => a + Object.keys(h.gear).length, 0);
 
 tutTests({
   portal: { done: () => N().location === 'dungeon' || N().gate != null },   // done at the click: the cathedral's doors then open at full speed (#210)
@@ -159,6 +158,4 @@ export function tutWatch(dt: number) {
 
   W.yawn = n.yawn; W.goodwill = g.goodwill; W.batt = batt; W.asleep = n.apt.asleep; W.phase = n.phase; W.loc = n.location; W.clock = n.clock; W.hearts = hearts(n); W.flowStep = fs; W.heardAt = n.apt.heardAt; W.activity = n.apt.activity; W.floor = n.floor; W.wallet = g.zl; W.visit = n.visit.stage; W.souls = g.mats;
 }
-/** The player's own cast (not an autocast): the skills Lesson is done. */
-export const tutCast = () => tutDid('skills');
 setTutWatch(tutWatch);

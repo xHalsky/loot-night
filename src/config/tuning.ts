@@ -343,7 +343,6 @@ export const T = {
   TRASH_GHOST_SCALE: 0.6,         // the item in hand shrinks to this over the trash can, so the bin and its glow show round it (#148)
   TRASH_DROP_W: 90,               // the trash takes a dragged item anywhere this wide along the panel's footer, from its right edge (#227; the bin is 17)
   TRASH_CLAP_SEC: 0.35,           // the bag's trash can (#148): its lid claps shut over this long after an item goes in
-  LOOT_FLY_SEC: 1.6, LOOT_FLY_LEGENDARY_SEC: 2.6, LOOT_FLY_STAGGER_SEC: 0.3,   // picked-up loot: its name flies up from the floor (#49)
   POWER_PER_ILVL: 10,             // item power = 10 x item level x rarity multiplier; hero Power = average of 6 slots
   POWER_BEHIND: 0.85,             // a hero under this share of the party's best Power gets a 'needs gear' tag
   DROP_WAIT_SEC: 8,
@@ -450,12 +449,10 @@ export const T = {
   NOISE_CRIT: 3, NOISE_ABILITY: 3.5, NOISE_BOSS_KILL: 20, NOISE_VAULT: 30, NOISE_LEVEL: 6,
 
   // --- Visits (night 1: Peek only) ---
-  VISIT_INTERVAL_SEC: [60, 90] as [number, number],
   VISIT_FIRST_DELAY_SEC: 35,
   TELEGRAPH_SEC: { far: 5, hall: 3, handle: 0.9 },   // handle stage < the shortest alt-tab lag: too late to switch
   VISIT_IN_SEC: 2.5,
   FAKEOUT_CHANCE: 0.2,
-  VISIT_RED_SPEEDUP: 0.7,
   PEEK_PASS_MOOD: -5,
   // Visit types (Monday set). Weights when she comes to your door; Cuddle only while she is happy (green).
   // The type depends on what she was doing (VISIT_BIAS, docs/design/her.md); VISIT_RANDOM of the time it ignores that
@@ -601,12 +598,11 @@ export const T = {
   // rude twice: Discord rings at full volume. Declined: chat spam.
   FRIENDS_TIMER: 8, FRIENDS_TALK_SEC: 8, FRIENDS_RUDE_NOISE: 8, FRIENDS_MAX_MISSES: 2,
   FRIENDS_FAIL_NOISE: 30, FRIENDS_DECLINE_NOISE: 15, FRIENDS_BUFF_DMG: 0.2, FRIENDS_BUFF_SPD: 0.1,
-  MOM_TIMER: 8, MOM_FAIL_MOOD: 10, MOM_BEATS: 2, MOM_MAX_MISSES: 3, MOM_SWEEP_SEC: 2.4, MOM_ZONE: 0.3, MOM_READ_SEC: 1.6,   // she talks first (marker waits), then you reply
+  MOM_TIMER: 8, MOM_FAIL_MOOD: 10, MOM_BEATS: 2, MOM_MAX_MISSES: 3, MOM_SWEEP_SEC: 2.4, MOM_ZONE: 0.3,   // she talks first (marker waits), then you reply
   BOSS_WINDOW_SEC: 10, BOSS_ROWS: 1,
   BOSS_ZL: 50,                    // answering the boss: overtime pay in dollars (not gold: money rule). Ignoring him costs nothing
   TEXT_CHAT_SEC: 8,
   FACE_UNLOCK_SEC: 1.2,           // hold the phone to your face
-  SLIDE_DIST: 150, DOOR_DIST: 70, TAKE_DIST: 170, PULL_DIST: 60, TOSS_DIST: 130,
 
   // --- Q4, the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md 2.10, design-archive-0.158:design/q4): *start* values, to be
   // tuned in the playtests. Type the sales, Sum each month, Save the report; each pays, times the title, Crunch time,

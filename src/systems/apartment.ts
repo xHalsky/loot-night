@@ -3,7 +3,7 @@ import { T } from '../config/tuning';
 import { maybeSelfie } from './selfies';
 import { wearing } from './wardrobe';
 import { rules, bedAt, on, isNewTonight } from './week';
-import { S, N, type ActivityId, type Room } from '../core/state';
+import { N, type ActivityId, type Room } from '../core/state';
 import { ACTIVITIES, ACT_BY_ID, ROOM_DISTANCE, wet } from '../data/apartment';
 import { askFree, startAsk } from './asks';
 import { rand, weighted, chance, clamp } from '../core/rng';

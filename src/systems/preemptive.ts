@@ -120,5 +120,4 @@ function reply(kind: string) {
 }
 
 // ---- Effects other systems read ----
-export const isOutOfRoom = () => !!N().pre?.away;
 export { S };

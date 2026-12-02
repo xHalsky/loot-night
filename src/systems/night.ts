@@ -14,7 +14,6 @@ import { newQ4Night, q4NightStart } from './q4';
 import { newHomeNight } from './home';
 import { startTired } from './tired';
 import { planPhone } from './interrupts';
-import { moodZone } from './meters';
 import { save } from './save';
 import { toastAs } from '../core/fx';
 const toast = toastAs('GAME');   // feed tag (#49)
@@ -172,4 +171,3 @@ export function toMorning() {
   save();
 }
 
-export const moodLabel = (m: number) => moodZone(m);

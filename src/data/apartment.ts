@@ -27,4 +27,3 @@ export const ROOM_DISTANCE: Record<Room, 'next' | 'middle' | 'far'> = { hallway:
  *  The camera looks at him from his desk; your door is behind him, the hallway straight beyond it. As in the
  *  crack (#64): the kitchen, the bathroom and the bedroom are on the right, the living room on the left. */
 export const ROOM_LOOK: Record<Room, number> = { living: -1, bathroom: 1, bedroom: 1, kitchen: 1, hallway: 1 };
-export const ROOM_SHORT: Record<Room, string> = { living: 'Living', kitchen: 'Kitchen', bathroom: 'Bath', bedroom: 'Bedroom', hallway: 'Hallway' };

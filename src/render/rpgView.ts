@@ -4,7 +4,7 @@ import { fallenNow } from '../systems/fallen';
 import { T } from '../config/tuning';
 import { S, N, RARITIES, type Enemy, type Hero, type HeroId, type Item, type BagEntry, type Stat, type ServiceSpot, type Slot } from '../core/state';
 import { ENEMY_BY_ID, bossFor } from '../data/enemies';
-import { MAP_INFO, RARITY_COLOR, CLASS_ICON, isClassSlot } from '../data/items';
+import { MAP_INFO, CLASS_ICON, isClassSlot } from '../data/items';
 import { canWear } from '../systems/gear';
 import { MAP_CARD, FEATURE_TEXT, CONDITION_TEXT } from '../data/routes';
 import { ULT_SLOT, ABILITIES, HOME_POSITIONS, AURAS, HERO_NAME, HERO_CLASS, heroLabel } from '../data/heroes';
@@ -484,7 +484,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   const g = S.g, n = N();
   const fl = fallenNow(), fallen = fl ? { t: fl.t, B: T.FALLEN, first: fl.first, skip: fl.skip, town: fl.town, floor: fl.floor, items: fl.items, gold: fl.gold, souls: fl.souls } : null;   // the party has fallen (#234)
   if (n.location === 'town' && n.townTab === 'tree' && !fl) return { tree: treeView(treeHov ?? n.treeSel ?? null) };
-  if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: fl ? fl.t - T.FALLEN.town : null }, fade: gateFade(), fallen };   // the cathedral's doors opening, the town fading to black (#210)
+  if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), gateOpen: T.GATE_OPEN_SEC, ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: fl ? fl.t - T.FALLEN.town : null }, fade: gateFade(), fallen };   // the cathedral's doors opening, the town fading to black (#210)
   // a path taken (#181): the map stays, the taken card lit, and fades to black while the party goes down the stair
   if (n.phase === 'descend' && n.paths) return { paths: pathsView(n.descend?.k ?? -1, 0), fade: Math.min(1, n.phaseT / T.DESCEND_FADE_SEC) };
   if (n.phase === 'mapChoice' && n.paths) return { paths: pathsView(hov, hovT) };
@@ -626,10 +626,6 @@ function windLabel(e: Enemy): string {
   if (m === 'hook') return `${base} · position ${S.g.heroes.length}`;
   if (m === 'shove') return `${base} · position 1`;
   return base;
-}
-function rarityIdxOf(color: string): string {
-  for (const [r, c] of Object.entries(RARITY_COLOR)) if (c.toLowerCase() === color.toLowerCase()) return RARITY_IDX[r] ?? 'moon';
-  return colorIdx(color);
 }
 
 // buffs, right to left from the top-right corner (grid doc §5)

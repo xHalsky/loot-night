@@ -31,7 +31,6 @@ export function q4View() {
     mac: MACROS.map(m => ({ id: m.id, name: m.name, fx: m.fx, at: T.Q4_MACRO_AT[m.id], cost: macroCost(m.id), own: own(m.id) })),
   };
 }
-export type Q4ViewT = ReturnType<typeof q4View>;
 
 /** A click on Excel at (x, y) in the game screen's px: what it means (page/q4.js's q4rHit), done. */
 export function q4Click(x: number, y: number) {

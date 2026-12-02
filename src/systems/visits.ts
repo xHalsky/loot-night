@@ -252,12 +252,6 @@ function emptyChair() {
   v.result = 'caught'; toast('She finds your chair empty, and the game running.', '#ff8a80'); caught();
 }
 
-/** Outside a visit: she passes and looks at your screen (a pre-emptive backfire). */
-export function screenGlance(why: string) {
-  if (screenPasses()) { toast(`${why} She glances at your screen: Excel. Fine.`, '#ffb07a'); return; }
-  toast(`${why} She glances at your screen.`, '#ff8a80');
-  caught();
-}
 
 /** Green Mood at bedtime: she stops at your door in your gaming hoodie on her way to bed. No check. */
 function walkBy() {

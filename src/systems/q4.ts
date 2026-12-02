@@ -62,7 +62,6 @@ export const q4CanType = () => openCell() >= 0;
 const nq = () => N().q4;
 export const own = (id: MacroId | string) => sv().own[id] ?? 0;
 export const macroCost = (id: MacroId | string) => Math.round(T.Q4_MACRO_BASE[id] * T.Q4_MACRO_GROWTH ** own(id));
-export const q4Title = () => sv().title;
 /** The title the player has been told about (HR's mail opened): what is unlocked on screen. */
 export const q4Shown = () => sv().mailed;
 export const q4Up = () => { const n = N(); return n.monitor === 'excel' && !n.switching && n.monitorOff <= 0; };
@@ -330,7 +329,7 @@ export function q4Key(k: string, ctl: boolean, alt: boolean): boolean {
   if (['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'g', 'G', 'h', 'H'].includes(k) || /^F\d+$/.test(k)) return false;
   if (ctl && !/^[sSdD]$/.test(k)) return false;
   if (alt && !/^[mM]$/.test(k)) return false;
-  const n = nq(), q = sv(), lab = k === ' ' ? 'Space' : ctl ? 'Ctrl+' + k.toUpperCase() : alt ? 'Alt+M' : k.length === 1 ? k.toUpperCase() : k.replace('Arrow', '');
+  const n = nq(), lab = k === ' ' ? 'Space' : ctl ? 'Ctrl+' + k.toUpperCase() : alt ? 'Alt+M' : k.length === 1 ? k.toUpperCase() : k.replace('Arrow', '');
   const typeOr = (): Q4Act => (q4CanType() ? { a: 'type' } : { a: 'ding', tip: q4Ready() ? 'Report done. Save it: Ctrl+S.' : 'Month full. Sum it: Space.' });
   const locked = (at: number) => ({ a: 'ding', tip: 'Unlocks at ' + Q4_TITLES[at] + '.' });
   let ev: Q4Act | null = null;

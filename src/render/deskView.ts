@@ -67,7 +67,6 @@ export function deskView(phoneHover = false) {
   const fuel = on('fuel'), hideCans = fuel && coming && g.monsters > 0 && !n.cansHidden;
   const cansHidden = n.cansHidden && n.visit.stage !== 'idle';
   const canDrink = fuel && g.monsters > 0 && !n.game && !n.pre;
-  const red = n.mood >= T.MOOD_RED;
   const ph = deskPhone();
   return {
     screen: n.monitor === 'excel' ? 'excel' : 'rpg',
