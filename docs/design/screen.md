@@ -51,8 +51,9 @@ set to 1, a draw that asks for a face, weight or slant the page hasn't loaded wa
 `test/fonts.py` checks every style is loaded and lands on whole pixels, and that the DOM's visible text asks only for
 loaded weights. The logos' faces (Cinzel, Cinzel Decorative, Syncopate, New Rocker, Grenze; the death screen's carved
 title) are art drawn at their art's sizes, not text styles. The DOM's last words (the old tooltip box, the drag
-ghost's hero name, Skip intro, F1's debug panel) are Pixelify Sans and Inter from Google Fonts at the weights
-`index.html` loads; their bold is 600, the loaded one. Rejected: the browser's bold of Tiny5 (it has none: a faked
+ghost's hero name, Skip intro, F1's debug panel) are Pixelify Sans, Inter and Patrick Hand, bundled like the rest
+(`src/assets/fonts/`, Fontsource's latin files; they came from Google Fonts until 0.161, which an offline Steam build
+can't reach) at the weights `style.css` registers; their bold is 600, the loaded one. Rejected: the browser's bold of Tiny5 (it has none: a faked
 bold smears like the overstrike did); an alias with no weight on Silkscreen's 700 file (it looked right, but a later
 "bold" on it would be faked on top).
 

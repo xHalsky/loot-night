@@ -14,6 +14,15 @@
 @font-face { font-family: sync; font-weight: 700; src: url(./assets/fonts/syncopate-700.woff2) format('woff2'); }   /* Halsky Labs (#133; Apache 2.0) */
 @font-face { font-family: rock; font-weight: 400; src: url(./assets/fonts/new-rocker-400.woff2) format('woff2'); }   /* Procrastination Studios' scene logo (#133; OFL) */
 @font-face { font-family: gren; font-weight: 400; src: url(./assets/fonts/grenze-400.woff2) format('woff2'); }   /* its tagline, Grenze Regular (#171, #172; OFL) */
+/* The DOM's own faces (the old tooltip box, the drag ghost, Skip intro, F1, the close discs), bundled so they work
+   offline, on Steam too (#238; they came from Google Fonts): Fontsource's latin files, SIL OFL 1.1, the licences
+   beside them. Only the weights the CSS asks for. */
+@font-face { font-family: 'Pixelify Sans'; font-weight: 400; font-display: swap; src: url(./assets/fonts/pixelify-sans-400.woff2) format('woff2'); }
+@font-face { font-family: 'Pixelify Sans'; font-weight: 600; font-display: swap; src: url(./assets/fonts/pixelify-sans-600.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url(./assets/fonts/inter-400.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url(./assets/fonts/inter-600.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 700; font-display: swap; src: url(./assets/fonts/inter-700.woff2) format('woff2'); }
+@font-face { font-family: 'Patrick Hand'; font-weight: 400; font-display: swap; src: url(./assets/fonts/patrick-hand-400.woff2) format('woff2'); }
 *{ box-sizing: border-box; }
 html{ font-synthesis: none; }   /* #237: never a faked bold, slant or small caps; a face shows as it was made */
 b, strong{ font-weight: 600; }   /* the DOM's bold is the 600 we load (Pixelify Sans, Inter: index.html); Patrick Hand has none (400 where it's used) */

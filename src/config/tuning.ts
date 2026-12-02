@@ -1,3 +1,4 @@
+import { RELEASE } from './build';
 // Every tunable number lives here (docs/design/README.md, rules for builders).
 // Times: night clock in minutes after midnight of the evening (20:00 = 1200, 01:00 = 1500).
 
@@ -5,7 +6,7 @@
 export interface NightPlan { day: string; adds: string[]; visits: number; bed: number; end: number; dog: [number, number, number] | null; friends: number; first?: string; teases?: [number, number] }
 
 export const T = {
-  TEST_SKIP_INTRO: true,         // testing only (#191): a small "Skip intro" button while the launch, the boys' chat and the How-to cards hold the night; false for release
+  TEST_SKIP_INTRO: !RELEASE,     // testing only (#191): a small "Skip intro" button while the launch and the boys' chat hold the night; off in the release build (config/build.ts, #238)
   // --- Night clock ---
   NIGHT_START: 20 * 60,
   BEDTIME: 25 * 60,
