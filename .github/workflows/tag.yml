@@ -13,3 +13,5 @@ jobs:
         with:
           fetch-depth: 0
       - run: tools/tag-versions.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
