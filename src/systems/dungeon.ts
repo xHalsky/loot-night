@@ -4,6 +4,7 @@ import { T } from '../config/tuning';
 import { updateCorpses, walkCorpses, clearCorpses } from './corpses';
 import { S, N, type MapKind } from '../core/state';
 import { spawnBattle, updateBattle, reviveHero, tickCooldowns } from './battle';
+import { spawnGoblin, goblinX } from './goblin';
 import { rollBattleDrops, rollBattleExtras, removeEntry, entryName, moveFloorLoot, leaveFloorLoot, lootHolding, holdAtDoor, lootToTake } from './loot';
 import { moveFloorGold, leaveFloorGold } from './gold';
 import { ENEMY_SLOTS, MID_SLOT, POS_X } from '../core/arena';
@@ -86,7 +87,7 @@ export function enterPose(p: number): { x: number; k: number; walking: boolean }
 function floorEnd() {
   const n = N();
   S.g.heroes.forEach(h => reviveHero(h, T.DOWNED_REVIVE_PCT));
-  leaveFloorLoot(); leaveFloorGold();
+  leaveFloorLoot(); leaveFloorGold(); n.goblin = null;
   const pay = T.FLOOR_GOLD_BASE + T.FLOOR_GOLD_PER * n.floor;   // floor bounty: depth pays, not only lucky drops
   const souls = T.SOULS_PER_FLOOR_BASE + n.floor;              // #52, 1.4
   gainGold(pay); gainSouls(souls);
@@ -158,7 +159,11 @@ export function updateDungeon(realDt: number) {
   updateCorpses(realDt);   // the fallen age, and fade (#154)
   if (n.fadeIn) n.fadeIn = Math.max(0, n.fadeIn - realDt);   // the new floor fading in (#181)
   const dt = realDt;   // an open item window does not slow the fight: gearing is part of the juggle (#49)
-  if (n.goblin) { n.goblin.t -= dt; if (n.goblin.t <= 0) { n.goblin = null; toast('The loot goblin escaped.', '#a999bd'); sfx.goblinLost(); } }
+  if (n.goblin) {   // #245: running, he counts up to his time on this floor; caught, the escape timer stops and his catch animation plays
+    const g = n.goblin;
+    if (g.caught !== null) { g.caught += dt; if (g.caught >= T.GOBLIN_CATCH_SEC) n.goblin = null; }
+    else { g.t += dt; if (g.t >= g.dur) { n.goblin = null; toast('The loot goblin escaped.', '#a999bd'); sfx.goblinLost(); } }
+  }
   // the Blood pact (#52, 1.5b): heroes bleed outside fights, never below 1 HP
   const pact = blessCount('altar');
   if (pact && n.phase !== 'battle') S.g.heroes.forEach(h => { if (!h.downed) h.hp = Math.max(1, h.hp - maxHp(h) * T.BLESS_ALTAR_DRAIN * pact * realDt); });
@@ -176,7 +181,8 @@ export function updateDungeon(realDt: number) {
     const c = n.curioAt, sp = c?.passed ? T.WALK_HURRY_PACE : n.pack ? T.PACK_PACE : n.door ? T.DOOR_PACE : c ? T.CURIO_PACE : T.WALK_PACE;   // on past a curio, up to the door
     n.walkScroll += dt * sp;
     if (n.entry) { n.entry.x -= dt * sp * 0.7; n.entry.shut += dt; if (n.entry.x < T.ENTRY_GONE_X) n.entry = null; }   // the door they came in by, shutting, left behind (#211)
-    moveFloorLoot(dt * sp * 0.7); moveFloorGold(dt * sp * 0.7); walkCorpses(dt * sp * 0.7);   // the camera's pace on the grid (render/rpgView.ts): the loot drifts to the left edge
+    moveFloorLoot(dt * sp * 0.7); moveFloorGold(dt * sp * 0.7); walkCorpses(dt * sp * 0.7);
+    if (n.goblin?.caught != null) n.goblin.x -= dt * sp * 0.7;   // a caught goblin stands on the floor: it carries him left like a drop (#245)   // the camera's pace on the grid (render/rpgView.ts): the loot drifts to the left edge
     walkCurio(dt * sp * 0.7);
     if (n.phase !== 'walk') return;   // the party stopped at the curio
     if (n.pack) { walkPack(dt * sp * 0.7, dt); return; }   // the next pack comes up; the fight starts when it is in position (#118)
@@ -213,7 +219,7 @@ export function updateDungeon(realDt: number) {
         gainSouls(T.SOULS_PER_BOSS);
         toast(`Checkpoint: runs can start at floor ${n.checkpoint}. +${T.SOULS_PER_BOSS} Souls.`, '#8fb3ff');
       }
-      if (!n.goblin && (n.floorMap === 'goblin' || chance(T.GOBLIN_CHANCE * (n.goodDog > 0 ? T.GOOD_BOY_GOBLIN : 1)))) { n.goblin = { t: T.GOBLIN_SEC }; toast('A LOOT GOBLIN!', '#f2b84b'); sfx.goblin(); }
+      if (!n.goblin && (n.floorMap === 'goblin' || chance(T.GOBLIN_CHANCE * (n.goodDog > 0 ? T.GOOD_BOY_GOBLIN : 1)))) { spawnGoblin(); toast('A LOOT GOBLIN!', '#f2b84b'); sfx.goblin(); }
       n.battleIdx++;
       n.phase = 'walk'; n.phaseT = 0; n.linger = T.LOOT_LINGER_SEC;   // the party stays while the loot lies there (#190)
     } else if (r === 'wipe') wipe();
@@ -294,10 +300,12 @@ function wipe() {
 
 export function catchGoblin() {
   const n = N();
-  if (!n.goblin) return;
-  n.goblin = null;
-  const den = n.floorMap === 'goblin';
-  rollBattleDrops(n.floor, { count: den ? T.GOBLIN_DEN_DROPS : T.GOBLIN_DROPS, minRare: true });
+  const g = n.goblin;
+  if (!g || g.caught !== null) return;   // a second click while he is being caught does nothing (#245)
+  g.x = goblinX(g); g.caught = 0;   // he stays for his animation; the drops are rolled now, so a floor's end mid-animation loses nothing silently
+  const den = n.floorMap === 'goblin', count = den ? T.GOBLIN_DEN_DROPS : T.GOBLIN_DROPS;
+  const [lo, hi] = T.GOBLIN_SPILL_CLAMP;
+  rollBattleDrops(n.floor, { count, minRare: true, at: T.GOBLIN_SPILL_DX.slice(0, count).map(dx => Math.max(lo, Math.min(hi, g.x + dx))), spill: T.GOBLIN_SPILL_AT, clamp: [lo, hi] });   // they spill from his sack, toward the party
   if (den) n.noise = Math.min(100, n.noise + T.GOBLIN_DEN_NOISE);
   toast(den ? 'Goblin caught! (it squeals)' : 'Goblin caught!', '#f2b84b'); sfx.goblinCatch();
 }

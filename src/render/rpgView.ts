@@ -25,10 +25,11 @@ import { exitPose, enterPose } from '../systems/dungeon';
 import { gateNow, gateFade } from '../systems/gate';
 import { CURIO_BY_ID } from '../data/curios';
 import { goblinPos } from '../ui/monitor';
+import { goblinMult } from '../systems/goblin';
 import { POS_X, ENEMY_SLOTS, FLOOR_Y, MID_SLOT } from '../core/arena';
 import { floorName, tilesetOf, placeOf, CRYPT_NAME } from '../data/floorNames';
 import { unbanked } from '../systems/run';
-import { isLocked, entryName, lootHolding } from '../systems/loot';
+import { isLocked, entryName, lootHolding, landed } from '../systems/loot';
 import { pileOf } from '../systems/gold';
 import { BLESSINGS, type BlessingId } from '../data/blessings';
 import { popView, runCardView } from './itemCard';
@@ -543,7 +544,8 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   const vfx = n.vfx.map(v => ({ kind: v.kind, x: v.kind === 'chain' ? heroX(0) + 6 : v.x, y: v.kind === 'ward' ? 196 : v.y, x2: v.x2, y2: v.y2, k: v.t / v.dur, age: v.t, dur: v.dur, sd: Math.floor(v.seed * 100000), fy: ENEMY_SLOTS.find(sl => sl.x === v.x)?.y ?? FLOOR_Y }));   // #193: its age, seed and floor for the skills' own   // the Hook's chain follows the hooked hero
   const dim = fl ? Math.min(1, fl.t / 1.2) : 0;   // fallen (#234): the pillars fade, the crypt keeps them
   const loot = n.floorLoot.map(l => ({ id: l.entry.id, x: l.x, y: FLOOR_Y, r: rarOf(l.entry), name: entryName(l.entry), idx: RARITY_IDX[rarOf(l.entry)] ?? 'stone', dim,
-    hold: l.hold ? { k: l.hold.left / l.hold.max, left: l.hold.left, brk: T.LOOT_HOLD_BREAK_SEC } : null }));   // #189: take it by hand
+    hold: l.hold ? { k: l.hold.left / l.hold.max, left: l.hold.left, brk: T.LOOT_HOLD_BREAK_SEC } : null,
+    air: landed(l) ? null : { k: (l.t - (l.spill ?? 0)) / T.GOBLIN_SPILL_FLY } }));   // #189: take it by hand; #245: still in the air out of a goblin's sack (k < 0: still in it)
   const goldPiles = n.floorGold.map(p => ({ id: p.id, x: p.x, y: FLOOR_Y, tier: pileOf(p.amount), name: `${p.amount} gold`, t: p.t }));   // #219: gold on the floor
   const gone = n.lootGone.map(g => ({ x: g.x, y: FLOOR_Y, r: g.r, kind: g.kind, k: g.t / (g.kind === 'gutter' ? T.LOOT_GUTTER_SEC : T.LOOT_SINK_SEC) }));
   const flies: { text: string; x: number; y: number; idx: string }[] = [];   // the old names flying up from the looter's feet (#49): gone with #189, the item itself flies
@@ -678,8 +680,11 @@ function curioView() {
 const fit = (s: string, n: number) => (s.length <= n ? s : s.slice(0, n - 3).trimEnd() + '...');
 
 function goblinView() {
-  const gp = goblinPos();
-  return gp ? { x: gp.x } : null;   // drawn in code by the page (lootGoblin, #176)
+  const gp = goblinPos(), g = N().goblin;
+  if (!gp || !g) return null;
+  const speed = goblinMult(N().floor);
+  // drawn in code by the page (lootGoblin, #176): his speed, how long he has run, and the catch's clock (null while he runs)
+  return { x: gp.x, speed, walk: g.t, caught: g.caught, catchSec: T.GOBLIN_CATCH_SEC, flee: T.GOBLIN_FLEE_MULT, pxs: T.GOBLIN_SPEED * speed, floor: N().floor };
 }
 
 // the skill bar (grid doc §5): groups in marching order, two skills and the ultimate's gilded well

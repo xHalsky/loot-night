@@ -144,6 +144,18 @@ the fallen angels. He takes more than he can carry and carries it anyway: bent d
 is (burlap stamped with the broken halo in wine, wax seals on its cord), stuffed past closing with gold, a saint's gilt
 halo and an angel's iron feather; a Penitent's candle stub stuck to his crown; one more coin in his teeth. No crimson on
 him but the stamp's spark ([dungeon.md](dungeon.md), Loot goblin).
+His catch (#245) is poses on the same rig, all in code, in this order. *Grabbed* (0.2 s): he freezes mid-step, two frames
+of a flash in gold and white (no crimson: a critter, not an enemy), he jolts up 3 px, both ears shoot straight up, his
+eyes go wide (a pale centre), the coin pops out of his teeth and arcs to the floor. *The sack rips* (1.0 s): the tear
+bursts into a gash, 14 to 20 gold coins pour out (they arc, bounce once on the floor line and wink out by 1.6 s; decoration
+only), the saint's halo and the iron feather tumble out with them, the sack deflates (fill 1 to 0.3: smaller, lower,
+slack folds, the heap and seals gone). *The last coin* (0.5 s): one rolls out and spins on its edge (3, 1, 3 px wide),
+wobbles and falls flat; he stares at it. *"Awww..."* (0.7 s): he drops onto his rump, legs out, ears drooping back and
+down, head low, two 1 px sniffs, the candle's flame down to a stub. *Off he goes* (0.5 s): upright and light (no sink, no
+load sway), he scuttles left at three times his run speed and dithers out (BAYER8) over the last 0.3 s. Deeper goblins
+look richer so that the speed reads as "this one is worth it": +1 coin heaped at the sack's mouth every 3 floors (9 to
+15), and from floor 10 one of them glints legendary orange. His lights are low (candle r 12, i 0.25; the coin in his
+teeth i 0.3) and the dim is V x 0.9, glow x 0.8, because the gold must carry him. Beats live as fractions in `foes.js`.
 
 **The fallen** (#154, Paweł 2026-11-28): every enemy crumbles to the ground and leaves a pile of iron bones of its own
 kind, with its own pieces (the helm, the shield, the cage, the grille, the wings, the rotor, the spade, the ball, the

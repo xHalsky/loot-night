@@ -3,6 +3,31 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.164.0 (2026-12-02)
+
+**Loot goblin: speed by depth, the back lane, a catch animation** (#245). He used to run 55 px/s on every floor in front
+of the party and just vanish when caught.
+
+- **Speed scales with depth:** `GOBLIN_SEC` is gone. He runs `GOBLIN_SPEED` (55 px/s on floor 1) x `min(1.6, 1 + 0.05 x
+  (floor - 1))` over `GOBLIN_RUN_PX` (330): 6.0 s on screen on floor 1, 5.0 on 5, 4.1 on 10, 3.75 from floor 13 (the cap, so
+  a deep one can still be caught after Excel and an alt-tab). Steady speed, fixed at spawn (`n.goblin = { t, dur, caught,
+  x }`; `systems/goblin.ts` has the one spawn helper, used by a won battle, the Goblin Den and the debug button). His legs
+  scale with it so his feet don't skate.
+- **Back lane:** he runs at y 190 behind the party (the `behind` hook), dimmed like a back-lane enemy; his gold glints
+  stay bright. His hit box stays on top of the heroes and the loot.
+- **The catch, 2.9 s:** grabbed (a gold-white flash, ears up, eyes wide, the bitten coin pops out), the sack rips and the
+  gold pours out, the last coin spins down, "awww...", and he scuttles off. The drops are still rolled at the click; they
+  spill out of his sack at 0.30, 0.55 and 0.80 s in arcs and their pillars show as they land. A second click does
+  nothing; leaving the floor mid-animation keeps the drops ("Left behind").
+- **Richer when deeper (the optional part):** +1 coin in the heap every 3 floors (9 to 15); from floor 10 one glints orange.
+- Numbers in `tuning.ts`: `GOBLIN_SPEED`, `_PER_FLOOR`, `_MAX`, `GOBLIN_RUN_PX`, `GOBLIN_CATCH_SEC`, `GOBLIN_SPILL_AT`,
+  `GOBLIN_SPILL_FLY`, `GOBLIN_FLEE_MULT` (plus `GOBLIN_SPILL_DX`, `GOBLIN_SPILL_CLAMP` for where the drops land).
+- **Checks:** new `test/goblin.ts` (time on screen on floors 1, 5, 10, 13 and 30, the cap, the escape freezing at a catch,
+  no second catch, drops inside 24..300 when caught at x 10 and x 315, the portal mid-animation, an escape still escaping).
+  Seeded bot nights (seed 7, good and idle) are identical to 0.163.0: the bots never catch goblins. `python3
+  test/scripts/goblin.py` shoots the run and the beats.
+- Docs: `dungeon.md` (the goblin's rules and the rejected alternatives), `aoj-world.md` (the poses), `screen.md`.
+
 ## 0.163.0 (2026-12-02)
 
 **A general town autosave** (#244; follows #243). A reload in town still lost what the visit had done since the last full

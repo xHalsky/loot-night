@@ -7,6 +7,7 @@ import { GAME_W, GAME_H, BATTLE_W } from './layout';
 
 /** The canvas is the whole game screen (#49); the side panel is DOM over its right part. */
 export const MON_W = GAME_W, MON_H = GAME_H;
+import { goblinX } from '../systems/goblin';
 export function bar(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, pct: number, color: string) {
   c.fillStyle = '#0d0a12'; c.fillRect(x, y, w, h);
   c.strokeStyle = '#4a3a5c'; c.lineWidth = 2; c.strokeRect(x + 1, y + 1, w - 2, h - 2);
@@ -14,7 +15,7 @@ export function bar(c: CanvasRenderingContext2D, x: number, y: number, w: number
 }
 
 /** The loot goblin runs across the battle area (grid px, core/arena.ts). */
-export const goblinPos = () => { const n = N(); if (!n.goblin) return null; return { x: 320 - (1 - n.goblin.t / T.GOBLIN_SEC) * 330, y: 200 }; };
+export const goblinPos = () => { const n = N(); if (!n.goblin) return null; return { x: goblinX(n.goblin), y: 190 }; };   // #245: the back lane; caught, his x is where the click left him
 
 export function drawMonitor(c: CanvasRenderingContext2D, live = false) {
   const n = S.g.night;

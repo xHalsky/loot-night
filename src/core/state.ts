@@ -248,7 +248,7 @@ export interface Night {
   monitor: 'rpg' | 'excel';
   action: 'none' | 'miniGame' | 'pre';   // pre: busy with a pre-emptive action (systems/preemptive.ts)
   dropQueue: BagEntry[];
-  floorLoot: { entry: BagEntry; x: number; t: number; hold?: { left: number; max: number; tick: number } }[];   // drops on the dungeon floor (grid x); hold: a rare+ at the left edge holding the walk (#189)
+  floorLoot: { entry: BagEntry; x: number; t: number; spill?: number; hold?: { left: number; max: number; tick: number } }[];   // drops on the dungeon floor (grid x); hold: a rare+ at the left edge holding the walk (#189)
   lootFlights: { entry: BagEntry; x0: number; slot: number; t: number; dur: number }[];
   floorGold: { id: number; x: number; amount: number; t: number }[];   // gold piles on the floor (#219): grid x, how long it has lain
   goldFlights: { x0: number; amount: number; t: number; dur: number }[];   // piles taken, flying into the gold counter (#219)
@@ -332,7 +332,7 @@ export interface Night {
   reroll?: { id: string; line: number; options: Affix[] } | null;                  // a paid reroll waiting for its pick: the old line, then two new ones
   appraised?: { id: string; t: number } | null;                                     // the Appraiser's reveal in the panel
   everCaught: boolean; unidentifiedFound: number;
-  goblin: { t: number } | null;
+  goblin: { t: number; dur: number; caught: number | null; x: number } | null;   // #245: t counts up to dur (his run); caught: seconds since the click (null: running); x: where he stands once caught (it scrolls with the floor)
   fx: FloatFx[]; vfx: Vfx[]; juice: Juice[]; beams: { x: number; color: string; t: number }[];
   toasts: Toast[];
   walkScroll: number;

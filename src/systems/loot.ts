@@ -207,7 +207,7 @@ export function rollBattleExtras() {
 }
 
 /** Drops go onto the floor where the enemies stood (grid px); you take them by hand (#189): a click or Space. */
-export function rollBattleDrops(floor: number, opts: { boss?: boolean; elite?: boolean; count?: number; minRare?: boolean; at?: number[]; up?: number }) {
+export function rollBattleDrops(floor: number, opts: { boss?: boolean; elite?: boolean; count?: number; minRare?: boolean; at?: number[]; up?: number; spill?: number[]; clamp?: [number, number] }) {
   const n = N();
   const count = opts.count ?? (opts.boss ? T.BOSS_DROPS : 1);
   const out: BagEntry[] = [], whys: string[] = [];
@@ -218,7 +218,11 @@ export function rollBattleDrops(floor: number, opts: { boss?: boolean; elite?: b
   // each drop lands where an enemy fell (spread a little when several share a body)
   const at = opts.at?.length ? opts.at : [186, 226, 266];
   out.forEach((e, i) => noteDrop(e.kind === 'item' ? e.item.rarity : null, whys[i]));
-  out.forEach((e, i) => n.floorLoot.push({ entry: e, x: at[i % at.length] + (Math.floor(i / at.length) * 11) + (Math.random() - 0.5) * 7, t: 0 }));
+  out.forEach((e, i) => {
+    let x = at[i % at.length] + (Math.floor(i / at.length) * 11) + (Math.random() - 0.5) * 7;
+    if (opts.clamp) x = Math.max(opts.clamp[0], Math.min(opts.clamp[1], x));
+    n.floorLoot.push({ entry: e, x, t: 0, ...(opts.spill ? { spill: opts.spill[i % opts.spill.length] } : {}) });   // spill: it leaves a goblin's sack at this time (#245)
+  });
   if (out.length) sfx.dropFloor(out.some(e => e.kind === 'item' && RARITIES.indexOf(e.item.rarity) >= 2));   // it lands on the stone; a rare glints (#155)
 }
 
@@ -248,12 +252,15 @@ export function lightFingers(e: BagEntry): boolean {
 export const lootHolding = () => N().floorLoot.some(l => l.hold);
 const toBag = () => N().lootFlights.filter(f => f.slot >= 0).length;
 
+/** A drop spilling out of a goblin's sack is in the air until its arc ends: no pillar, no click, no Light Fingers (#245). */
+export const landed = (l: { t: number; spill?: number }) => l.spill === undefined || l.t >= l.spill + T.GOBLIN_SPILL_FLY;
+
 /** Take a drop (a click on its pillar, Space for the oldest, Light Fingers): it lifts off the stone and flies into the
  *  bag's next empty slot, or to the Souls counter with auto-salvage on. A full bag: the "nuh-uh", it stays. */
 export function takeDrop(id: string | null, auto = false): boolean {
   const n = N();
   if (n.location !== 'dungeon' || n.phase === 'fallen') return false;   // fallen (#234): the crypt keeps them
-  const l = id ? n.floorLoot.find(x => x.entry.id === id) : [...n.floorLoot].sort((a, b) => a.x - b.x)[0];   // Space: the oldest is the leftmost
+  const l = id ? n.floorLoot.find(x => x.entry.id === id && landed(x)) : [...n.floorLoot].filter(landed).sort((a, b) => a.x - b.x)[0];   // Space: the oldest is the leftmost
   if (!id) { const g = leftmostGold(); if (g && (!l || g.x <= l.x)) return takeGold(g.id, auto); }   // ...a pile of gold too (#219)
   if (!l) return false;
   const salvage = S.g.autoSalvage && l.entry.kind === 'item' && RARITIES.indexOf(l.entry.item.rarity) < 2;
@@ -332,7 +339,7 @@ export function updateDrops(dt: number) {
   if (n.bagNope > 0) n.bagNope = Math.max(0, n.bagNope - dt);
   for (const l of [...n.floorLoot]) {
     l.t += dt;   // how long it has lain there (in a fight too)
-    if (!l.hold) { if (l.t >= T.LOOT_LF_DELAY_SEC && lightFingers(l.entry)) takeDrop(l.entry.id, true); continue; }
+    if (!l.hold) { if (landed(l) && l.t >= T.LOOT_LF_DELAY_SEC && lightFingers(l.entry)) takeDrop(l.entry.id, true); continue; }
     if (lightFingers(l.entry) && takeDrop(l.entry.id, true)) continue;
     const h = l.hold; h.left -= dt; h.tick -= dt;
     if (h.left <= 0) { loseDrop(l, 'sink'); continue; }

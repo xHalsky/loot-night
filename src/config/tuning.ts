@@ -351,7 +351,18 @@ export const T = {
   RARITY_WEIGHTS: [68, 28, 3.3, 0.55, 0.15],   // 1.9: a rare or better about every 30 s of combat (was 60/25/10/4/1: every 12 to 16 s)
   RARITY_SHIFT_PER_FLOOR: [-0.6, 0.4, 0.13, 0.05, 0.02],
   PITY_EPIC: 40,
-  GOBLIN_CHANCE: 0.03, GOBLIN_SEC: 6, GOBLIN_DROPS: 3,
+  GOBLIN_CHANCE: 0.03, GOBLIN_DROPS: 3,
+  // the loot goblin (#245): his speed grows with the floor, so a deep one is on screen for less time (never under ~3.5 s)
+  GOBLIN_SPEED: 55,               // px/s on floor 1 (330 px in 6 s)
+  GOBLIN_SPEED_PER_FLOOR: 0.05,   // +5% per floor past the first...
+  GOBLIN_SPEED_MAX: 1.6,          // ...up to x1.6 (reached on floor 13)
+  GOBLIN_RUN_PX: 330,             // x 320 to x -10
+  GOBLIN_CATCH_SEC: 2.9,          // the catch animation, matched to the goblincatch sound (3.19 s)
+  GOBLIN_SPILL_AT: [0.3, 0.55, 0.8],   // the drops leave his sack at these times (they are rolled at the click)
+  GOBLIN_SPILL_FLY: 0.35,         // a drop's arc from the tear to its spot
+  GOBLIN_FLEE_MULT: 3,            // he scuttles off at this times his run speed
+  GOBLIN_SPILL_DX: [6, 22, 38],   // each drop lands this far right of him (toward the party), clamped to GOBLIN_SPILL_CLAMP
+  GOBLIN_SPILL_CLAMP: [24, 300],
   // Special affixes (docs/design/loot.md): chance per rarity to roll one; life ones only from epic up.
   AFFIX_CROSS_CHANCE: { rare: 0.3, epic: 0.45, legendary: 0.35 } as Record<string, number>,
   AFFIX_LIFE_CHANCE: { epic: 0.35, legendary: 0.65 } as Record<string, number>,

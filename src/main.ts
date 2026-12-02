@@ -26,6 +26,7 @@ import { queueAbility, abilityUnlocked } from './systems/battle';
 import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem } from './systems/bag';
 import { skipDrop, rollBattleDrops, genItem, itemEntry, mapEntry, toggleLock, isLocked, takeDrop, lootSpace } from './systems/loot';
 import { takeGold } from './systems/gold';
+import { spawnGoblin } from './systems/goblin';
 import { choosePath, returnToTown, catchGoblin, pickStartFloor, debugEndFloor } from './systems/dungeon';
 import { openCathedral } from './systems/gate';
 import { chooseCurio, endCurio } from './systems/curios';
@@ -396,7 +397,7 @@ const actions: Record<string, (arg: string) => void> = {
   dbgMom: () => spawnInterrupt('mom', true),
   dbgBoss: () => spawnInterrupt('boss', true),
   dbgCall: a => spawnInterrupt(a as 'courier', true),
-  dbgGoblin: () => { N().goblin = { t: T.GOBLIN_SEC }; sfx.goblin(); },
+  dbgGoblin: () => { spawnGoblin(); sfx.goblin(); },
   dbgSfx: a => audition(a),
   dbgCalm: () => { N().apt.calm += 30; toast(`Debug: her next visit waits (calm ${Math.round(N().apt.calm)} s).`, '#a999bd'); },   // the framework's debug action (#19)
   dbgEpic: () => dbgDrop(itemEntry(genItem(N().floor, 3))),

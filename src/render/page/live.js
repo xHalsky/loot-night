@@ -215,6 +215,27 @@ function floorEntry(cx, open, big, t, lights) {
   lights.push({ x: bx, y: by - 5, r: 58, i: 1.0 * (0.9 + 0.1 * hash(Math.floor(t * 10), 3, 71)), c: WARM });
 }
 
+// The loot goblin (#245): he runs the back lane (y 190), drawn behind the party and dimmed like a back-lane enemy. His gold,
+// his eyes, the halo's spark and his candle are emissive, so they stay bright: you spot him by the glint of gold.
+function goblinBehind(F, g, t, lights) {
+  const gx = Math.round(g.x), gy = LANE.back;
+  TAG = 9; lootGoblin(gx, gy, t, { lights, warm: WARM, speed: g.speed, walk: g.walk, caught: g.caught, catchSec: g.catchSec, flee: g.flee, pxs: g.pxs, floor: g.floor }); TAG = 0;
+  for (let i = 0; i < W * H; i++) if (F.T[i] === 9) { F.G[i] *= 0.8; if (F.E[i] === 0) F.V[i] *= 0.9; }   // dimmed like a back-lane enemy (V x 0.9), the glow at x 0.8 not 0.62: he must still read in the dark of the far corridor
+  if (g.caught != null && g.caught < 0.12) {   // grabbed: two frames of a flash in gold-white, no crimson (a critter, not an enemy)
+    for (let i = 0; i < W * H; i++) if (F.T[i] === 9) { F.V[i] = 0.98; F.M[i] = F.E[i] || ((i + ((i / W) | 0)) & 1) ? M_LOOT : M_STONE; F.G[i] = Math.min(1, F.G[i] + 0.4); }
+  }
+  const fade = g.caught == null ? 0 : clamp((g.caught - (g.catchSec - 0.3)) / 0.3);   // he dithers out over the last 0.3 s, like heroes stepping through the door
+  if (fade > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === 9 && fade > BAYER8[(((i / W | 0) & 7) << 3) | ((i % W) & 7)]) { F.V[i] = 0; F.M[i] = 0; F.E[i] = 0; F.T[i] = 0; F.A[i] = 0; }
+}
+// a drop leaving a goblin's sack (#245): a spark in its rarity's colour, from the tear in an arc to its spot; the pillar comes up as it lands
+function spillFly(F, it, t, lights) {
+  const k = it.air.k; if (k < 0) return;
+  const [mat, kk] = LOOT_MAT[it.r] || LOOT_MAT.common, [tx, ty] = GOBLIN_TEAR, lc = mat === M_LOOT ? WARM : mat === M_MAGIC ? [1.1, 0.85, 1.5] : mat === M_MOSS ? [0.85, 1.2, 0.9] : COLD;
+  const at = (q) => [tx + (it.x - tx) * q, ty + (it.y - ty) * q - Math.sin(q * Math.PI) * 24];
+  for (let j = 3; j >= 0; j--) { const [x, y] = at(Math.max(0, k - j * 0.07)); if (j === 0) rect(Math.round(x) - 1, Math.round(y) - 1, 3, 3, 1, mat, 1); else put(Math.round(x), Math.round(y), 0.9 - j * 0.2, mat, 1); }
+  const [lx, ly] = at(k); lights.push({ x: Math.round(lx), y: Math.round(ly), r: 22, i: 0.5 * kk, c: lc });
+}
+
 function lootOnFloor(F, it, t, lights) {
   const IX = Math.round(it.x), IY = it.y, [mat, k] = LOOT_MAT[it.r] || LOOT_MAT.common, pulse = 0.5 + 0.5 * Math.sin(t * 3 + IX);
   const big = it.r === 'epic' || it.r === 'legendary' || it.r === 'rare';
@@ -492,6 +513,7 @@ function liveBattleArea(ctx, vm, t) {
         TAG = 8; pxSprite(vm.curio.px, Math.round(cx - w / 2), CART_Y - h, 3); TAG = 0;
         lights.push({ x: cx - 10, y: CART_Y - 30, r: 80, i: vm.curio.passed ? 0.3 : 0.8, c: WARM });   // passed, its glow must not wash out the party walking in front of it
       }
+      if (vm.goblin) goblinBehind(F, vm.goblin, t, lights);   // the loot goblin (#176, #245): in the back lane, after the corpses and the curio, so the party hides him where they overlap
     },
     enemies(F, t, lights) {
       AOJ.candles = []; AOJ.lamps = [];
@@ -530,10 +552,6 @@ function liveBattleArea(ctx, vm, t) {
         if (m.cast > 0) { for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.V[i] = Math.min(1, F.V[i] + 0.45 * m.cast); F.G[i] = Math.min(1, F.G[i] + 0.5 * m.cast); } lights.push({ x: m.x, y: CHAR_Y - 24, r: 46, i: 1.1 * m.cast, c: JUICE_LC[m.castIdx] || WARM }); }
       });
       if (battle) lights.push({ beam: true, x: 232, y: 0, x1: 206, y1: 204, w: 66, i: 0.5, air: 0.04, c: COLD, r: 1 });
-      if (vm.goblin) {   // the loot goblin (#176): drawn in code like the roster, outlined as an actor
-        const gx = Math.round(vm.goblin.x), gy = CHAR_Y + 4;
-        TAG = 9; lootGoblin(gx, gy, t, { lights, warm: WARM }); TAG = 0;   // his gold and the coin in his fist glow; his candle burns with the others
-      }
     },
     fx(F, t, lights) {
       curioFx();   // the curio's flames, smoke, sigils and sparks (#131)
@@ -541,7 +559,7 @@ function liveBattleArea(ctx, vm, t) {
       for (const [x, y] of AOJ.candles) lights.push({ x, y, r: 30, i: 0.7, c: WARM });
       for (const [x, y] of AOJ.lamps) lights.push({ x, y, r: 36, i: 0.85, c: WARM });
       for (const p of vm.goldPiles || []) goldPile(F, p, t, lights);   // #219: gold under the loot's pillars
-      for (const it of vm.loot) lootOnFloor(F, it, t, lights); for (const g of vm.gone || []) lootGoneFx(F, g, t, lights);
+      for (const it of vm.loot) { if (it.air) spillFly(F, it, t, lights); else lootOnFloor(F, it, t, lights); } for (const g of vm.gone || []) lootGoneFx(F, g, t, lights);
       for (const v of vm.vfx || []) liveVfx(v, t, lights);
       if (bs) bsOver(F, bs, t, lights);   // Backstab (#228): the mark, the vanish, him behind the target, never under the front layer
       if (vm.juice) { for (const j of vm.juice.impacts) impactFx(j, lights); for (const c of vm.juice.casts) castFx(c, lights); }   // #192
@@ -579,7 +597,7 @@ function liveBattleArea(ctx, vm, t) {
   // the party: press on a hero (or his portrait) and drag onto another to swap (grid doc §5d)
   vm.party.forEach((m, i) => { if (!m.hide) liveHit(m.x - 12, 150, 24, 48, 'hero', i, ''); });
   lootOverlay(vm, t);   // after the heroes: a click on a drop's pillar takes it, even with a hero standing in it (#189)
-  if (vm.goblin) liveHit(vm.goblin.x - 20, CHAR_Y - 46, 44, 52, 'goblin', '', 'Loot goblin\nClick him before he runs off: his sack holds rare loot.');   // the goblin and his sack (#177), over the loot
+  if (vm.goblin && vm.goblin.caught == null) liveHit(vm.goblin.x - 20, LANE.back - 50, 44, 52, 'goblin', '', 'Loot goblin\nClick him before he runs off: his sack holds rare loot.');   // the goblin and his sack (#177), over the loot
   if (vm.drag) for (const rx of vm.drag.rings) floorRing(rx, t);
   // the skill bar: groups in marching order, keys with the hero; auras on the pilasters, x0.7 when out of position
   const bar = vm.bar;
@@ -614,7 +632,7 @@ function lootOverlay(vm, t) {
   goldOverlay(vm);   // #219: the piles' click areas first, so a drop's pillar over a pile wins
   // the click areas (#190: generous, it's about clicking, not precision): each drop's reaches vm.grab px each side, split
   // at the midpoint with a neighbour, from its pillar's top to the skill bar; added after the heroes, so they win
-  const byX = vm.loot.map((it) => it).sort((a, b) => a.x - b.x), G = vm.grab || 18;
+  const byX = vm.loot.filter((it) => !it.air).sort((a, b) => a.x - b.x), G = vm.grab || 18;
   byX.forEach((it, k) => {
     const [ph] = LOOT_PILLAR[it.r] || LOOT_PILLAR.common, x = it.x;
     const x0 = Math.round(Math.max(x - G, k > 0 ? (byX[k - 1].x + x) / 2 : -1e9)), x1 = Math.round(Math.min(x + G, k < byX.length - 1 ? (byX[k + 1].x + x) / 2 : 1e9));
@@ -622,6 +640,7 @@ function lootOverlay(vm, t) {
     liveHit(x0, y0, Math.max(1, x1 - x0), BAR_Y - y0, 'lootTake', it.id, '');
   });
   for (const it of vm.loot) {
+    if (it.air) continue;
     const IX = Math.round(it.x), IY = it.y, [ph] = LOOT_PILLAR[it.r] || LOOT_PILLAR.common, col = P[(FLIGHT_COL[it.r === 'map' ? 'rare' : it.r] || FLIGHT_COL.common)[0]];
     if (it.hold) {
       const bw = 24, bx = clamp(IX - bw / 2, 1, W - bw - 1), by = IY + 5, fill = Math.round((bw - 2) * it.hold.k), late = it.hold.left < it.hold.brk;

@@ -539,8 +539,34 @@ scene, and the losses are in the save). Times in `T.FALLEN`, seconds from the fa
 - `python3 test/fallen.py` checks the losses in the save at the fall, the first-wipe block, every beat's sound, the skip and the
   card, and takes a still of every beat.
 
-**Loot goblin.** `GOBLIN_CHANCE` after a fight; runs across the battle area for 6 s; click it for 3 drops, one
-rare or better. **Who he is** (#176, #177; [aoj-world.md](aoj-world.md) §4): a crypt goblin, a thief the Gaoler
+**Loot goblin.** `GOBLIN_CHANCE` after a fight; click him for 3 drops, one rare or better. **How he runs** (#245): a
+straight line across the battle area, x 320 to x -10 (`GOBLIN_RUN_PX`), at `GOBLIN_SPEED` (55 px/s on floor 1) times
+`min(GOBLIN_SPEED_MAX, 1 + GOBLIN_SPEED_PER_FLOOR x (floor - 1))`: on screen 6.0 s on floor 1, 5.0 on 5, 4.1 on 10 and
+3.75 from floor 13 on (the cap: a deep goblin can still be caught after hearing his sound in Excel, alt-tabbing back
+and clicking; never design under ~3.5 s). The state is `n.goblin = { t, dur, caught, x }`: `t` counts up to `dur`, fixed
+at spawn from the floor (`systems/goblin.ts`: one spawn helper for a won battle, the Goblin Den and the debug button).
+Steady speed, no zigzag. **Where he runs**: the back lane (y 190), drawn in the `behind` hook after the corpses and the
+curio, so the party and the front layer draw over him where they overlap; dimmed like a back-lane enemy (V x 0.9, the
+glow x 0.8), but his gold, eyes, the halo's spark and his candle are emissive and stay bright: you spot him by the glint
+of gold. His hit box (44 x 52) sits on the new foot line and stays on top of the heroes and the loot (a press on a hero
+that overlaps him catches him; a front pillar hiding him does not block the click): the goblin is the most time-critical
+click. **The catch** (`GOBLIN_CATCH_SEC`, 2.9 s, matched to the 3.19 s `goblincatch` cue): the logic is instant, the
+drops are rolled at the click (a floor's end, the portal or the night's end mid-animation nulls him and the drops lying
+on the floor go through `leaveFloorLoot`, "Left behind"; nothing is lost silently). `n.goblin.caught` counts up from 0:
+the escape timer stops, the hit box goes away (a second click does nothing), and his `x` scrolls with the floor like a
+drop's. The drops spill from his sack: at his x + 6, 22, 38 (the Den uses two), clamped to 24..300, each with a delay
+(`GOBLIN_SPILL_AT` 0.30, 0.55, 0.80) at which it leaves the tear in a `GOBLIN_SPILL_FLY` (0.35 s) arc in its rarity
+colour; its pillar and click area appear when it lands (no click, Space or Light Fingers on a drop in the air; a rare+
+drop's hold may start up to 1.15 s before its pillar shows). Beats (poses are parameters on the one rig, see aoj-world.md):
+grabbed 0 to 0.2, the sack rips 0.2 to 1.2, the last coin 1.2 to 1.7, "awww..." 1.7 to 2.4, off he goes 2.4 to 2.9 (at
+`GOBLIN_FLEE_MULT` x his run speed, dithering out over the last 0.3 s). Toast and sound as before ("Goblin caught!", the
+Den's "(it squeals)", +Noise in the Den). **Rejected** (#245): a random speed per goblin or dodging and zigzag
+(unreadable, and catching is about clicking, not precision, #190); a shorter window at the same speed (speed is what the
+player can read); a pixel-mask hit box or the front layer blocking the click (a hidden goblin must still be
+catchable); a death or explosion on the catch (he is a critter you rob, not an enemy you kill); rolling the drops at
+the spill beats instead of at the click (a floor's end mid-animation would lose loot silently). The bots never catch
+goblins, so `sim.ts` and `balance.py` do not move; `npx tsx test/goblin.ts` checks the rules, `python3
+test/scripts/goblin.py` shoots the run and the beats. **Who he is** (#176, #177; [aoj-world.md](aoj-world.md) §4): a crypt goblin, a thief the Gaoler
 couldn't keep, who robs the Church's tithe and strips the gilding off the fallen angels; he takes more than he can carry
 and carries it anyway. **His look** (`lootGoblin` in `render/page/foes.js`, drawn in code like the roster and outlined
 as an actor): bent double under a tithe sack bigger than he is, its weight sinking him on every step, his head thrust
