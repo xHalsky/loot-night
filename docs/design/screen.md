@@ -32,8 +32,29 @@ numbers), the phone's caller and app titles and the Home app's device names, the
 dead phone's 0%, the boss's sum, the microsleep's "zzz" (Paweł, 2026-11-27). Rejected: Silkscreen bold for the
 headings (0.88.1: 1x but small caps and small), Pixelify Sans (off the grid: uneven strokes at any size). **The title screen's 16 px text is DotGothic16** (#198;
 Fontsource, SIL OFL 1.1, `src/assets/fonts/dotgothic16-OFL.txt`): PRESS ANY BUTTON and HALSKY LABS, drawn at 16 px with
-its dots set 0.375 px right (where it renders crispest) and thresholded, one font pixel a grid pixel ([night.md](night.md),
-the title screen).
+its dots set 0.375 px right (where it renders crispest) and thresholded ([night.md](night.md), the title screen). Its
+dots aren't square at any size, so the cut (alpha above half) decides about a fifth of its edges: whole grid pixels,
+but not the face's own.
+
+**Text styles** (#237). Each is a face at its own size: **Tiny5 8 px** for body text; **Silkscreen Bold 8 px** for
+headers and labels (the taskbar's tooltip titles too); **Micro 5 11 px** where a narrow face is needed; **Jacquarda
+Bastarda 9 at 13 px** for map titles and floor numerals; **Jersey 10 at 1400/75 px** for big headings; Tiny5 at 16
+(`tinyL`, an exact double, where kept above); DotGothic16 16 px on the title. Each `@font-face` is registered under
+its own name at the weight its file is (Silkscreen 700, the rest 400) and the engine asks for exactly that
+(`700 8px "Silkscreen"`), so no draw asks a face for a bold or a slant it doesn't have, and `font-synthesis: none` on
+the root stops the browser faking one in the DOM. Every face loads (`document.fonts.load`, the logos' faces too) before
+the text engine's canvas exists, so no glyph is ever cached from a fallback font. A face whose dots sit off the pen
+gets a nudge (`dx`); Jersey 10, whose advances run 0.06 % short, is set a glyph at a time on whole pixels (no heading
+today is long enough to show it). **A bold is a bold face, never a face drawn twice**: the taskbar tooltips' titles
+were Tiny5 drawn twice a pixel apart and read as a smear (0.160). In dev, or with localStorage `lootnight.fontcheck`
+set to 1, a draw that asks for a face, weight or slant the page hasn't loaded warns in the console once;
+`test/fonts.py` checks every style is loaded and lands on whole pixels, and that the DOM's visible text asks only for
+loaded weights. The logos' faces (Cinzel, Cinzel Decorative, Syncopate, New Rocker, Grenze; the death screen's carved
+title) are art drawn at their art's sizes, not text styles. The DOM's last words (the old tooltip box, the drag
+ghost's hero name, Skip intro, F1's debug panel) are Pixelify Sans and Inter from Google Fonts at the weights
+`index.html` loads; their bold is 600, the loaded one. Rejected: the browser's bold of Tiny5 (it has none: a faked
+bold smears like the overstrike did); an alias with no weight on Silkscreen's 700 file (it looked right, but a later
+"bold" on it would be faked on top).
 
 | Zone | Where | Shows |
 |---|---|---|

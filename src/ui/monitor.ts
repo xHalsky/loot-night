@@ -7,15 +7,6 @@ import { GAME_W, GAME_H, BATTLE_W } from './layout';
 
 /** The canvas is the whole game screen (#49); the side panel is DOM over its right part. */
 export const MON_W = GAME_W, MON_H = GAME_H;
-const FONT = '"Pixelify Sans", monospace';
-
-
-export function text(c: CanvasRenderingContext2D, s: string, x: number, y: number, size: number, color: string, align: CanvasTextAlign = 'left', weight = 400) {
-  c.font = `${weight} ${size}px ${FONT}`;
-  c.fillStyle = color; c.textAlign = align; c.textBaseline = 'alphabetic';
-  c.fillText(s, x, y);
-}
-
 export function bar(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, pct: number, color: string) {
   c.fillStyle = '#0d0a12'; c.fillRect(x, y, w, h);
   c.strokeStyle = '#4a3a5c'; c.lineWidth = 2; c.strokeRect(x + 1, y + 1, w - 2, h - 2);
@@ -96,30 +87,10 @@ function tear(c: CanvasRenderingContext2D, img: HTMLCanvasElement, amount: numbe
     y += h;
   }
 }
+/** Windows between the two screens (#237): the renderer's desktop (the launch's), its labels in the grid's Tiny5. */
 function desktop(c: CanvasRenderingContext2D) {
-  c.fillStyle = '#008080'; c.fillRect(0, 0, MON_W, MON_H);
-  const icons = ['My Computer', 'Recycle Bin', 'Age of Judgment', 'Q3_report.xls'];
-  icons.forEach((name, i) => {
-    const y = 14 + i * 58;
-    if (i === 2 && PK.ready()) { c.imageSmoothingEnabled = false; c.drawImage(PK.aojIcon(), 18, y - 6, 36, 36); }   // the broken halo (#127)
-    else { c.fillStyle = i === 3 ? '#1f7a3a' : '#c0c0c0'; c.fillRect(22, y, 28, 24); c.fillStyle = '#000'; c.fillRect(22, y + 24, 28, 2); }
-    c.font = '10px "MS Sans Serif", Tahoma, Arial, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(name, 36, y + 38);
-  });
-  // taskbar
-  c.fillStyle = '#c0c0c0'; c.fillRect(0, MON_H - 22, MON_W, 22);
-  c.fillStyle = '#fff'; c.fillRect(0, MON_H - 22, MON_W, 1);
-  c.fillStyle = '#c0c0c0'; c.fillRect(3, MON_H - 19, 54, 16);
-  c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(3.5, MON_H - 3.5); c.lineTo(3.5, MON_H - 18.5); c.lineTo(56.5, MON_H - 18.5); c.stroke();
-  c.strokeStyle = '#404040'; c.beginPath(); c.moveTo(56.5, MON_H - 18.5); c.lineTo(56.5, MON_H - 3.5); c.lineTo(3.5, MON_H - 3.5); c.stroke();
-  c.fillStyle = '#000'; c.font = 'bold 11px Tahoma, Arial, sans-serif'; c.textAlign = 'left'; c.fillText('Start', 22, MON_H - 7);
-  c.fillStyle = '#e04a2a'; c.fillRect(8, MON_H - 15, 5, 4); c.fillStyle = '#3aa83a'; c.fillRect(13, MON_H - 15, 5, 4); c.fillStyle = '#2a5ae0'; c.fillRect(8, MON_H - 11, 5, 4); c.fillStyle = '#e0c02a'; c.fillRect(13, MON_H - 11, 5, 4);
-  ['Age of Judgment', 'Q3_report.xls'].forEach((name, i) => {
-    const x = 62 + i * 140;
-    c.fillStyle = '#c0c0c0'; c.fillRect(x, MON_H - 19, 134, 16);
-    c.strokeStyle = '#fff'; c.strokeRect(x + 0.5, MON_H - 18.5, 133, 15);
-    c.fillStyle = '#000'; c.font = '11px Tahoma, Arial, sans-serif'; c.fillText(name, x + 6, MON_H - 7);
-  });
-  c.fillStyle = '#000'; c.textAlign = 'right'; c.fillText(new Date().toTimeString().slice(0, 5), MON_W - 8, MON_H - 7);
+  if (!PK.ready()) { c.fillStyle = '#008080'; c.fillRect(0, 0, MON_W, MON_H); return; }
+  c.imageSmoothingEnabled = false; c.drawImage(PK.switchDesk(), 0, 0, 474, 232, 0, 0, MON_W, MON_H);
 }
 function drawTarget(c: CanvasRenderingContext2D, to: string) {
   c.clearRect(0, 0, MON_W, MON_H);
@@ -160,7 +131,7 @@ function drawSwitching(c: CanvasRenderingContext2D, sw: { to: string; t: number;
     const steps = 5, stepK = (1 + Math.floor(k * steps)) / (steps + 1);   // stutter: a few distinct sizes, desktop visible from the start
     const sm = swSmear!.getContext('2d')!;
     const w = MON_W * (1 - stepK * 0.82), h = MON_H * (1 - stepK * 0.9);
-    const x = (62 + 0) * stepK, y = (MON_H - 22 - h) * stepK;
+    const x = 62 * stepK, y = (MON_H - h) * stepK;   // toward the bottom left, where the taskbar's button is (under the monitor)
     sm.drawImage(snap, x, y, w, h);                                   // never cleared: stale copies stay behind
     desktop(c);
     c.drawImage(swSmear!, 0, 0);
@@ -171,12 +142,7 @@ function drawSwitching(c: CanvasRenderingContext2D, sw: { to: string; t: number;
     c.fillStyle = '#000'; c.fillRect(0, 0, MON_W, MON_H);
     const k = (p - 0.55) / 0.2;
     if (k < 0.12) { c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(0, MON_H / 2 - 1, MON_W, 2); }
-    if (k > 0.3) {
-      c.fillStyle = '#1a3a1a'; c.fillRect(MON_W - 150, 14, 136, 34);
-      c.font = '11px monospace'; c.textAlign = 'left'; c.fillStyle = '#4fe04f';
-      c.fillText(sw.to === 'excel' ? '1024 x 768  60Hz' : '800 x 600  75Hz', MON_W - 142, 28);
-      c.fillText('Analog', MON_W - 142, 42);
-    }
+    if (k > 0.3 && PK.ready()) { c.imageSmoothingEnabled = false; c.drawImage(PK.switchOsd(sw.to), 0, 0, 474, 232, 0, 0, MON_W, MON_H); }   // the monitor's mode box, in Tiny5 (#237)
   } else {
     // 4. the new screen arrives blocky and sharpens, a few tears on the way
     const k = (p - 0.75) / 0.25;

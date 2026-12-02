@@ -29,6 +29,7 @@ function maskDist(M) {
 function typeMask(str, font, o = {}) {
   const ls = o.ls || 0, arch = o.arch || 0, sy = o.sy || 1, key = font + '|' + ls + '|' + arch + '|' + sy + '|' + str;
   let M = LGCACHE.get(key); if (M) return M;
+  fontCheck(font);   // the logos' own faces, at the sizes their art wants (#237: checked like the text styles)
   const g = lgCtx(); g.font = font; g.letterSpacing = ls + 'px'; g.textBaseline = 'alphabetic';
   const mt = g.measureText(str), pad = 6, asc = Math.ceil(mt.actualBoundingBoxAscent * sy), desc = Math.ceil(mt.actualBoundingBoxDescent * sy);
   const left = Math.floor(-mt.actualBoundingBoxLeft), tw = Math.ceil(mt.actualBoundingBoxRight) - left;

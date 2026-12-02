@@ -662,13 +662,13 @@ function drawTipLive(tip, px, py) {
   TIP_KEY = key;
   const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 640, 360);
   const lines = tip.lines || [], st = tip.style;
-  if (st === 'pc') {   // Windows' own: pale yellow, a black line, black Tiny5; a title (#222) underlined, a gap after it
-    const paras = lines.map(([, s2]) => wrapTiny(s2, 170)), ws = paras.flat(), tw = tip.title ? measure(tip.title, 'tiny') : 0, th = tip.title ? 10 : 0;
+  if (st === 'pc') {   // Windows' own: pale yellow, a black line, black Tiny5; a title (#222) in Silkscreen Bold (#237), underlined, a gap after it
+    const paras = lines.map(([, s2]) => wrapTiny(s2, 170)), ws = paras.flat(), tw = tip.title ? measure(tip.title, 'silkb') : 0, th = tip.title ? 10 : 0;
     const w = Math.max(tw, ...ws.map((l) => measure(l, 'tiny'))) + 8, h = th + ws.length * 8 + (paras.length - 1) * 2 + 5;   // 2 px between paragraphs
     const x = Math.max(2, Math.min(638 - w, px + 2)), y = py + 16 + h > 358 ? py - h - 4 : py + 16;
     const L = smLayer(640, 360, () => {
       rectI(x, y, w, h, P.pale); frameI(x, y, w, h, P.void);
-      if (tip.title) { text(tip.title, x + 4, y + 3, 'tiny', P.void); text(tip.title, x + 5, y + 3, 'tiny', P.void); rectI(x + 4, y + 10, tw + 1, 1, P.u4); }   // bold: drawn twice, a px apart
+      if (tip.title) { text(tip.title, x + 4, y + 3, 'silkb', P.void); rectI(x + 4, y + 10, tw, 1, P.u4); }   // the face's own bold, drawn once (it was Tiny5 twice, a px apart: the smear)
       let yy = y + 3 + th; for (const para of paras) { for (const l of para) { text(l, x + 4, yy, 'tiny', P.void); yy += 8; } yy += 2; }
     });
     ctx.drawImage(L, 0, 0);

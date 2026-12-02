@@ -3,6 +3,38 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.160.0 (2026-12-02)
+
+- **The taskbar tooltips' titles are crisp** (#237; Paweł: Age of Judgment, Excel and Sleep smeared and doubled,
+  windowed and fullscreen, their body text crisp). The cause wasn't the browser's synthetic bold: the Windows tooltip
+  drew its title in Tiny5 twice, a pixel apart, as a hand-made bold. The title is now Silkscreen Bold 8 px, drawn once
+  (the grid spec's headers), underlined as before. Every taskbar tooltip (the clock, music, money too) has it.
+- **Every face is registered under its own name at the weight its file is** (Silkscreen 700; Tiny5, Micro 5,
+  Jacquarda Bastarda 9, Jersey 10, DotGothic16 400; the logos' Cinzel 900, Syncopate 700) and the text engine asks for
+  exactly that (`700 8px "Silkscreen"`). All of them load before the first frame that draws text (the engine's canvas
+  only exists after). `font-synthesis: none` on the root: the browser never fakes a bold, slant or small caps.
+- **A dev font check:** in dev (or with localStorage `lootnight.fontcheck` = 1) a draw that asks for a face, weight or
+  slant the page hasn't loaded warns in the console, once per font.
+- **The audit** (every canvas and DOM text style):
+  - Fixed: the overstruck tooltip title (above); `silk`, a style for a face never registered (Silkscreen 400, no
+    file; unused) removed; Silkscreen's 700 file was registered as a regular face (it looked right; a later "bold"
+    would have been faked on top); the logos' files registered without their weights.
+  - Fixed: the alt-tab's Windows was the last text off the grid on the RPG's screen: system fonts (Tahoma bold, MS
+    Sans Serif, monospace) drawn on the monitor canvas at its own resolution, with a grey taskbar of its own. It is now
+    the renderer's: the launch's desktop with its Tiny5 labels (no pointer) and the monitor's mode box in Tiny5.
+  - Fixed: Jersey 10 (the big headings) sat 1/16 px off the pen and its advances run 0.06 % short; it is nudged and
+    set a glyph at a time on whole pixels. No heading today changes a pixel (checked); long ones would have.
+  - Fixed: DOM weights that aren't loaded: `<b>` (700) is now 600, the loaded bold of Pixelify Sans and Inter; two
+    unused rules at 700 and the close button's Inter 900 now ask for loaded weights.
+  - Checked, no change: Tiny5 8 and 16, Silkscreen 8, Micro 5 11, Jacquarda Bastarda 9 13 land on whole pixels; no
+    canvas text asks for a weight or slant; no italics anywhere; Patrick Hand's bolds were already 400.
+  - Left as they are (calls in #237): DotGothic16 on the title (its dots aren't square at any size); her and the
+    desk's glass tooltip titles stay Tiny5; the webcam picture's "zzz", "plan" and her emote marks (Patrick Hand,
+    Inter, drawn into the picture the panel dithers); the DOM's last words load from Google Fonts at run time.
+- Tests: `test/fonts.py` (before/after stills of the taskbar tooltips; every style loaded and on whole pixels; the DOM's
+  visible text on loaded weights; no warnings from the dev check). Sims identical; the launch, the other tooltips and
+  No Signal identical to the pixel.
+
 ## 0.159.0 (2026-12-02)
 
 - **Ravenhold's crowd walks the whole square and both streets** (#236; Paweł marked the area on a screenshot: nobody

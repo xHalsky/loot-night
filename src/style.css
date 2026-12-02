@@ -1,18 +1,22 @@
-/* The redesign's pixel fonts (V1, #66; grid doc §1), Fontsource, OFL. Family names as the renderer uses them. */
-@font-face{ font-family: silkb; src: url(./assets/fonts/silkscreen-700.woff2) format('woff2'); }
-@font-face { font-family: tiny5; src: url(./assets/fonts/tiny5-400.woff2) format('woff2'); }
-@font-face { font-family: dot16; src: url(./assets/fonts/dotgothic16-400.woff2) format('woff2'); }   /* the title's 16 px (#198): DotGothic16, Fontsource, OFL */
-@font-face { font-family: m5; src: url(./assets/fonts/micro5-400.woff2) format('woff2'); }
-@font-face { font-family: jb9; src: url(./assets/fonts/jacquarda-bastarda-9-400.woff2) format('woff2'); }
-@font-face { font-family: j10; src: url(./assets/fonts/jersey10-400.woff2) format('woff2'); }   /* the headings at their own size (#106): Jersey 10, 10 px capitals drawn 1:1 */
+/* The redesign's pixel fonts (V1, #66; grid doc §1), Fontsource, OFL. Each under its own name and at the weight its
+   file is (#237), so a face is never asked for a bold or a slant it doesn't have (font-synthesis below stops the browser
+   faking one anyway). The renderer (engine.js FONTS) asks for exactly these. */
+@font-face { font-family: 'Silkscreen'; font-weight: 700; src: url(./assets/fonts/silkscreen-700.woff2) format('woff2'); }   /* headers and labels: Silkscreen Bold, 8 px */
+@font-face { font-family: 'Tiny5'; font-weight: 400; src: url(./assets/fonts/tiny5-400.woff2) format('woff2'); }
+@font-face { font-family: 'DotGothic16'; font-weight: 400; src: url(./assets/fonts/dotgothic16-400.woff2) format('woff2'); }   /* the title's 16 px (#198): DotGothic16, Fontsource, OFL */
+@font-face { font-family: 'Micro 5'; font-weight: 400; src: url(./assets/fonts/micro5-400.woff2) format('woff2'); }
+@font-face { font-family: 'Jacquarda Bastarda 9'; font-weight: 400; src: url(./assets/fonts/jacquarda-bastarda-9-400.woff2) format('woff2'); }
+@font-face { font-family: 'Jersey 10'; font-weight: 400; src: url(./assets/fonts/jersey10-400.woff2) format('woff2'); }   /* the headings at their own size (#106): Jersey 10, 10 px capitals drawn 1:1 */
 /* the launch's logos (#127, the v2 redesign; SIL OFL 1.1, the licences beside them): Age of Judgment's JUDGMENT and AGE OF,
    Halsky Labs' word, Procrastination Studios' word */
-@font-face { font-family: czd; src: url(./assets/fonts/cinzel-decorative-900.woff2) format('woff2'); }
-@font-face { font-family: cz; src: url(./assets/fonts/cinzel-900.woff2) format('woff2'); }
-@font-face { font-family: sync; src: url(./assets/fonts/syncopate-700.woff2) format('woff2'); }   /* Halsky Labs (#133; Apache 2.0) */
-@font-face { font-family: rock; src: url(./assets/fonts/new-rocker-400.woff2) format('woff2'); }   /* Procrastination Studios' scene logo (#133; OFL) */
-@font-face { font-family: gren; src: url(./assets/fonts/grenze-400.woff2) format('woff2'); }   /* its tagline, Grenze Regular (#171, #172; OFL) */
+@font-face { font-family: czd; font-weight: 900; src: url(./assets/fonts/cinzel-decorative-900.woff2) format('woff2'); }
+@font-face { font-family: cz; font-weight: 900; src: url(./assets/fonts/cinzel-900.woff2) format('woff2'); }
+@font-face { font-family: sync; font-weight: 700; src: url(./assets/fonts/syncopate-700.woff2) format('woff2'); }   /* Halsky Labs (#133; Apache 2.0) */
+@font-face { font-family: rock; font-weight: 400; src: url(./assets/fonts/new-rocker-400.woff2) format('woff2'); }   /* Procrastination Studios' scene logo (#133; OFL) */
+@font-face { font-family: gren; font-weight: 400; src: url(./assets/fonts/grenze-400.woff2) format('woff2'); }   /* its tagline, Grenze Regular (#171, #172; OFL) */
 *{ box-sizing: border-box; }
+html{ font-synthesis: none; }   /* #237: never a faked bold, slant or small caps; a face shows as it was made */
+b, strong{ font-weight: 600; }   /* the DOM's bold is the 600 we load (Pixelify Sans, Inter: index.html); Patrick Hand has none (400 where it's used) */
 html, body{ margin: 0; height: 100%; background: #050407; overflow: hidden; }
 body{ display: flex; align-items: center; justify-content: center; font-family: 'Pixelify Sans', monospace; color: #f2e9d8; user-select: none; -webkit-user-select: none; }
 #viewport{ position: fixed; overflow: hidden; width: calc(640 * var(--px, 2px)); height: calc(360 * var(--px, 2px)); }
@@ -188,7 +192,7 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; font-family
 
 /* ---------- Mom call: color-coded endings ---------- */
 
-.mark{ position: absolute; right: 6px; top: 50%; transform: translateY(-50%); min-width: 28px; text-align: center; font-weight: 700; font-size: 16px; border-radius: 8px; padding: 2px 4px; color: #fff; }
+.mark{ position: absolute; right: 6px; top: 50%; transform: translateY(-50%); min-width: 28px; text-align: center; font-weight: 600; font-size: 16px; border-radius: 8px; padding: 2px 4px; color: #fff; }
 .mark.m0, .btn.chip.c0{ background: #7a7590; }
 .mark.m1, .btn.chip.c1{ background: #2f6fed; }
 .mark.m2, .btn.chip.c2{ background: #d9901a; }
@@ -236,7 +240,7 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; font-family
 @keyframes pulse2 { to { border-color: transparent; } }
 .fc{ position: absolute; bottom: 72px; }
 .gulp{ position: absolute; left: 340px; bottom: 34px; width: 28px; height: 130px; border: 2px solid #1d2330; border-radius: 6px; background: #fff; overflow: hidden; }
-.gulp span{ position: absolute; left: 0; right: 0; top: -2px; text-align: center; font-size: 8px; font-weight: 700; }
+.gulp span{ position: absolute; left: 0; right: 0; top: -2px; text-align: center; font-size: 8px; font-weight: 600; }
 .pile{ position: absolute; left: 380px; bottom: 26px; width: 60px; height: 40px; }
 .pile i{ position: absolute; bottom: 0; width: 12px; height: 26px; border-radius: 3px; background: #3a3d42; box-shadow: inset 0 -3px 0 #8f98a5; }
 .pile span{ position: absolute; left: -10px; bottom: -18px; width: 80px; text-align: center; font-size: 10px; color: #f2e9d8; } @keyframes hl { 50% { transform: translateX(-26px); } } @keyframes hr { 50% { transform: translateX(26px); } } @keyframes hu { 50% { transform: translateY(-18px); } } @keyframes ht { to { transform: scale(1.15); } }

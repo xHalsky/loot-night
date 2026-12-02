@@ -549,12 +549,10 @@ function aojIconCanvas() {
   const c = document.createElement('canvas'); c.width = 18; c.height = 18; const g = c.getContext('2d'), img = g.createImageData(18, 18); compose(F, img, [], [1, 1, 1], 0.02, 0); g.putImageData(img, 0, 0);
   return (AOJ_ICON = c);
 }
-// ---- 1. Windows 98: the desktop, the Age of Judgment icon double-clicked, the hourglass, then black
-function launchDesktop(u) {
-  const F = launchBuf();
+// the desktop and its icons (the launch's first beat, and the alt-tab's Windows, #237); sel: Age of Judgment selected
+function desktop98(sel) {
   rectI(0, 0, W, H, P.g3);
   const icons = [['Age of Judgment', 'aoj'], ['My Computer', 'pc'], ['Recycle Bin', 'bin'], ['Q3_report.xls', 'xls']];
-  const sel = u > 1.25;
   icons.forEach(([lab, k], n) => {
     const x = 22, y = 10 + n * 40, on = sel && k === 'aoj';
     if (k === 'pc') { rectI(x + 3, y, 16, 12, P.u5); rectI(x + 5, y + 2, 12, 8, on ? P.s2 : P.s3); rectI(x + 6, y + 3, 4, 2, P.s5); rectI(x + 7, y + 13, 8, 2, P.u4); rectI(x + 2, y + 15, 18, 3, P.u5); }
@@ -565,6 +563,11 @@ function launchDesktop(u) {
     if (on) { rectI(lx - 2, y + 21, tw + 4, 9, P.s2); frameI(lx - 2, y + 21, tw + 4, 9, P.moon); }
     text(lab, x + 11, y + 23, 'tiny', P.moon, { align: 'c', shadow: on ? null : P.void });
   });
+}
+// ---- 1. Windows 98: the desktop, the Age of Judgment icon double-clicked, the hourglass, then black
+function launchDesktop(u) {
+  const F = launchBuf();
+  desktop98(u > 1.25);
   // the pointer: in from the right, onto the icon, two clicks, then the hourglass while it starts
   const k = clamp(u / 1.1), ease = 1 - (1 - k) ** 3, px0 = 300, py0 = 150, px1 = 33, py1 = 17;
   const px = lerp(px0, px1, ease), py = lerp(py0, py1, ease), clickA = u > 1.25 && u < 1.33, clickB = u > 1.45 && u < 1.53;
@@ -575,6 +578,21 @@ function launchDesktop(u) {
   if (u > 2.85) { const g = c.getContext('2d'); g.fillStyle = PAL[P.void]; g.fillRect(0, 0, W, H); if (u < 3.0) { g.fillStyle = PAL[P.moon]; g.fillRect(0, H / 2 - 1, W, 2); } }
   return c;
 }
+// ---- the alt-tab (#237): Windows between the two screens, drawn here so its text is the grid's Tiny5 (it was system
+// fonts at the monitor canvas's own resolution): the desktop, still and without a pointer; the monitor's mode box on black
+const SWITCH_C = {};
+function switchCanvas(key, draw) {
+  if (SWITCH_C[key]) return SWITCH_C[key];
+  const F = launchBuf(); draw(); const L = launchOut(F, [], [1, 1, 1], false);
+  const c = document.createElement('canvas'); c.width = L.width; c.height = L.height; c.getContext('2d').drawImage(L, 0, 0);
+  return (SWITCH_C[key] = c);
+}
+const switchDesk = () => switchCanvas('desk', () => desktop98(false));
+const switchOsd = (to) => switchCanvas('osd:' + to, () => {
+  rectI(0, 0, W, H, P.void);
+  const l1 = to === 'excel' ? '1024 x 768  60Hz' : '800 x 600  75Hz', bw = Math.max(measure(l1, 'tiny'), measure('Analog', 'tiny')) + 10, x = W - bw - 7, y = 7;
+  rectI(x, y, bw, 23, P.g1); text(l1, x + 5, y + 4, 'tiny', P.g5); text('Analog', x + 5, y + 13, 'tiny', P.g5);
+});
 // ---- 2. the engine booting: black, lines of text a little at a time
 const ENGINE_LINES = [['AGE OF JUDGMENT  v2.4.1', ''], ['Iron Engine 3 · Procrastination Studios', ''], ['Video: 640 x 480, 16-bit colour', 'OK'], ['Sound: 44 kHz stereo', 'OK'], ['Input: keyboard, mouse', 'OK'], ['Loading ravenhold.pak', 'OK'], ['Patch server: up to date', 'OK']];
 function launchEngine(u) {

@@ -5,6 +5,13 @@ declare module 'virtual:pagekit' {
     heroNames(t: Record<string, { name: string; cls: string }>): void;
     classHex(cls: string): string;
     ready(): boolean;
+    /** The alt-tab's Windows (#237): the desktop, and the monitor's mode box for the screen it goes to (474 x 232). */
+    switchDesk(): HTMLCanvasElement;
+    switchOsd(to: string): HTMLCanvasElement;
+    /** Dev (#237): console warnings for text drawn with a face, weight or slant that isn't loaded. */
+    fontCheck(on: boolean): void;
+    /** For the tests (#237): each text style's font, loaded as asked, and its share of partial pixels. */
+    fontAudit(): { key: string; font: string; loaded: boolean; partial: number; fragile: number; exempt: boolean }[];
     launch(t: number): HTMLCanvasElement | null;
     ditherBlack(c: HTMLCanvasElement, a: number): void;
     aojIcon(): HTMLCanvasElement;
