@@ -81,7 +81,7 @@ import { leanTo, leanNotch, leanFocus, leanView } from './systems/lean';
 import { cuddlePointer, endCuddle } from './systems/cuddle';
 import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
-import { load, save, wipeSave, hasSave, savedDay } from './systems/save';
+import { load, save, wipeSave, hasSave, savedDay, autosave } from './systems/save';
 import { VERSION } from './config/version';
 import { addMood } from './systems/meters';
 import { queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked } from './systems/tutorial';
@@ -1590,3 +1590,6 @@ function render() {
 }
 
 startLoop(render);
+// #244: leaving the page (a reload, a closed tab, a switch away) writes the town's changes at once, not at the next second
+addEventListener('pagehide', () => { autosave(); });
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') autosave(); });

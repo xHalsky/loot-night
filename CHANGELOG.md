@@ -3,6 +3,24 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.163.0 (2026-12-02)
+
+**A general town autosave** (#244; follows #243). A reload in town still lost what the visit had done since the last full
+save: selling and identifying, equipping, the skill trees, the bag's switches (the Forge, the Merchant's gamble and building
+already saved). Now they are saved as they happen.
+
+- **How:** `autosave()` in `systems/save.ts`, ticked once a second of real time from the frame and run at once on
+  `pagehide` and when the page goes hidden. Only in town between runs with the night on. It compares the town's fields
+  (`TOWN_FIELDS`: heroes' gear, bag, bag size, gold, Souls, buildings, trees, autocast, pending listings, pity, uid,
+  auto-salvage, seen, tips) with what the save holds and writes just those into it when they differ. A new game with no
+  save gets a whole one on its first change.
+- **What it does not save:** the night's own gains (Goodwill, sleep debt, Q4's pay, the shop), so a reload can't be used
+  to keep a night's gains; and anything in the dungeon, so a run's Souls and loot stay at risk until the portal banks them.
+- **New test `test/autosave.ts`:** a sale, a bag switch and an equip survive a reload; the night's gains and a run's
+  Souls do not; no change writes nothing; the second's tick; a new game's first change. Seeded bot nights (seed 7, good and
+  idle) are identical to 0.162.0; no tuning value changed.
+- Docs: `night.md` (with the rejected alternatives), `tech.md`, `screen.md`.
+
 ## 0.162.0 (2026-12-02)
 
 **Bug: a run banked at the town portal was lost on a reload** (#243). Reported as "banked gold shows 100 again after a

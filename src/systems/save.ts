@@ -22,7 +22,49 @@ export function save() {
     PERSIST.forEach(k => { data[k] = g[k]; });
     data.heroes = S.g.heroes.map(h => ({ ...h, dfx: undefined }));   // his group's death on the bar is the view's (#235)
     localStorage.setItem(KEY, JSON.stringify(data));
+    onDisk = townSnap();
   } catch { /* storage unavailable: play on without saving */ }
+}
+
+// ---- the town's autosave (#244) ----
+// What a visit to town changes (selling, identifying, the Forge, the Merchant, building, gear, the skill trees, the bag's
+// switches) is saved as it happens, so a reload in town loses none of it. Only these fields: the night's own (Goodwill,
+// sleep debt, Q4's pay, the shop) stay as the last full save left them, so a reload can't be used to keep a night's gains.
+const TOWN_FIELDS: (keyof GameState)[] = ['heroes', 'bag', 'bagSize', 'gold', 'mats', 'furniture', 'trees', 'autocast', 'pendingListings', 'pity', 'uid', 'autoSalvage', 'seen', 'tipsSeen'];
+/** The town's fields as one string, for telling a change from none (a hero by his gear: his hp and cooldowns move all night). */
+function townSnap(): string {
+  const g = S.g as unknown as Record<string, unknown>;
+  return JSON.stringify(TOWN_FIELDS.map(k => k === 'heroes' ? S.g.heroes.map(h => [h.id, h.gear]) : g[k]));
+}
+let onDisk: string | null = null;   // the town's fields as last saved or loaded; null: not known yet this game
+let sinceAuto = 0;
+/** A new game's night starts here: what the town holds now is the baseline (a load already set it). */
+export function autosaveBaseline() { if (onDisk === null) onDisk = townSnap(); }
+/** In town, between runs, with the night on: the only time the town's fields change by hand. */
+function inTownNow(): boolean {
+  const n = S.g.night;
+  return S.g.screen === 'night' && !!n && n.location === 'town' && !n.run && n.phase !== 'fallen';
+}
+/** Write the town's fields into the save if they changed since it was written. Returns true when it wrote. */
+export function autosave(): boolean {
+  if (!inTownNow()) return false;
+  try {
+    const snap = townSnap();
+    if (onDisk === null) { onDisk = snap; return false; }   // the night's first look: this is the baseline
+    if (snap === onDisk) return false;
+    const raw = localStorage.getItem(KEY);
+    if (!raw) { save(); return true; }   // no save yet: a whole one
+    const data = JSON.parse(raw), g = S.g as unknown as Record<string, unknown>;
+    TOWN_FIELDS.forEach(k => { data[k] = k === 'heroes' ? S.g.heroes.map(h => ({ ...h, dfx: undefined })) : g[k]; });
+    localStorage.setItem(KEY, JSON.stringify(data));
+    onDisk = snap;
+    return true;
+  } catch { return false; }
+}
+/** Once a second of real time, from the game's frame; and straight away when the page is leaving (pagehide, hidden). */
+export function updateAutosave(real: number) {
+  sinceAuto += real;
+  if (sinceAuto >= 1) { sinceAuto = 0; autosave(); }
 }
 
 /** The saved day (the week, #56) without loading the save: what the title's Continue says. */
@@ -54,6 +96,7 @@ export function load(): boolean {
     const items = [...S.g.bag.flatMap(e => e.kind === 'item' ? [e.item] : []), ...S.g.heroes.flatMap(h => Object.values(h.gear))];
     items.forEach(it => { if (it && !nameIsCurrent(it)) it.name = itemName(it.slot, it.rarity, it.special, it.cls); });
     applyCity();
+    onDisk = townSnap();
     return true;
   } catch { return false; }
 }
@@ -80,4 +123,4 @@ export function classGear() {
   }
 }
 
-export function wipeSave() { try { localStorage.removeItem(KEY); } catch { /* ignore */ } }
+export function wipeSave() { onDisk = null; try { localStorage.removeItem(KEY); } catch { /* ignore */ } }

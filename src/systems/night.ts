@@ -14,7 +14,7 @@ import { newQ4Night, q4NightStart } from './q4';
 import { newHomeNight } from './home';
 import { startTired } from './tired';
 import { planPhone } from './interrupts';
-import { save } from './save';
+import { save, autosaveBaseline } from './save';
 import { toastAs } from '../core/fx';
 const toast = toastAs('GAME');   // feed tag (#49)
 import { sfx, setHeadset, stopAmbience } from '../ui/audio';
@@ -64,6 +64,7 @@ export function startNight() {
   S.g.voice = voiceNote();
   S.g.howto = !!S.g.voice;   // the boys' chat holds the night until Let's go (the cards are gone, #195)
   toast(`[Night] ${dayName()}, 20:00.`, '#8fb3ff');   // the night's name: the room's clock, not the realm's (#145)
+  autosaveBaseline();   // #244: the town's autosave compares against this
 }
 
 /** Checks the three ways a night ends (docs/design/night.md). */

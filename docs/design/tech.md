@@ -46,7 +46,7 @@ listener; microsleeps swallow the first input.
 
 **Save.** `localStorage` key `lootnight.save.v3` (since 0.80; the game removes the v1 and v2 keys when it loads):
 progress only (heroes, bag, gold, scraps, dollars (`cash`; a save from before 0.161 has `zl`, loaded as `cash`), buildings, sleep debt, cans, stars, record, pending listings,
-auto-salvage). Saved at night end, morning, on building, at a wipe, at the Merchant's and the Forge's sinks and at the town portal (#243: the run it banks is kept for good). A night in progress is not saved. **During the friends'
+auto-salvage). Saved at night end, morning, at a wipe, at the Merchant's and the Forge's sinks and at the town portal (#243: the run it banks is kept for good). **The town autosaves** (#244, `autosave` in `systems/save.ts`): about once a second of real time (`updateAutosave`, from the frame) and on `pagehide` and `visibilitychange`, only in town between runs, it writes the town's fields (`TOWN_FIELDS`: heroes' gear, bag, bag size, gold, Souls, buildings, trees, autocast, pending listings, pity, uid, auto-salvage, seen, tips) into the save when they differ from what the save holds; the night's own fields are left as the last full save wrote them. A night in progress is not saved. **During the friends'
 playtest the key and the URL stay as they are** (#100): a new key, a save-format change that needs a new key, or a
 new address resets every friend's progress, so none of them happens without telling Paweł first. `localStorage`
 belongs to the origin, `https://xhalsky.github.io`, which every Pages site of the account shares: the key's

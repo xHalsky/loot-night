@@ -661,6 +661,10 @@ happening.
 ## Planned
 
 - Week two and the endgame: TBD (Paweł).
-- Save between nights exists for progress only (party, bag, city, debt); a night in progress is not saved. The one save inside a
-  night is the town portal (#243): what it banks (gold, Souls, the run's items) is permanent, so a reload mid-night comes back to
-  the start of that night with those kept. A run that has not banked is never in a save.
+- Save between nights exists for progress only (party, bag, city, debt); a night in progress is not saved. Two saves happen inside a
+  night. The town portal (#243): what it banks (gold, Souls, the run's items) is permanent. The town's autosave (#244): what a
+  visit to town changes (selling, identifying, gear, the trees, buildings, the bag's switches) is written about once a second
+  and when the page leaves, in town only. A reload mid-night comes back to the start of that night with all of that kept. The
+  night's own gains (Goodwill, sleep debt, Q4's pay, the shop) and a run that has not banked are never in a save. Rejected:
+  saving everything in town (a reload would keep a night's Goodwill and Excel pay); saving inside the dungeon (a run's loot
+  would stop being at risk).

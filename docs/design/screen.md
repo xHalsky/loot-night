@@ -348,7 +348,7 @@ listening, so her sounds are the most important ones in the game.
 
 **Title screen** shows `PLAYTEST BUILD v<version>` from `src/config/version.ts` and the night you are on, a two-line
 pitch and "turn the sound on", and Continue with that night ("Continue · Tuesday", from the save) or, with no save,
-Start Monday night. **Saves** (`systems/save.ts`) keep progress only, never a night in progress (the town portal saves what it banks, #243), under
+Start Monday night. **Saves** (`systems/save.ts`) keep progress only, never a night in progress (the town portal saves what it banks, #243; the town autosaves its own changes, #244), under
 `lootnight.save.v3`; the older keys are removed when the game loads. **Debug** is off by default: F1 opens the panel
 (speed, a button per night, Real life off, the sound board), and Real life off lives only there and is never saved. How to hide opens before the
 first Monday and any night with a new tile ([night.md](night.md), Onboarding).
