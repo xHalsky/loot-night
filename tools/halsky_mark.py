@@ -1,7 +1,7 @@
 # Halsky Labs mark: Paweł's logo (a black-and-white stipple sticker, RGBA PNG) to the launch's palette mark.
 # python3 tools/halsky_mark.py [source.png] [height]  ->  rewrites HALSKY_MARK in src/render/page/logos.js (#127)
 #   (--js: writes halsky_mark.js beside you instead, as the design chat's version did)
-# The source is design/v2/assets/halsky-labs-logo-source.png unless you name one.
+# The source is docs/ref/halsky-labs-logo-source.png unless you name one.
 #   '.' outside the sticker   'r' the white sticker rim (moon)   '0' inside, dark (void)
 #   '1'..'9' inside, lit (moon); the digit is how bright the face is there, so the face can develop brightest first
 # Two tones only (void and moon), Atkinson-dithered so it keeps the source's stipple. Needs numpy, scipy, Pillow.
@@ -14,7 +14,7 @@ from scipy import ndimage as ndi
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
-SRC = ARGS[0] if len(ARGS) > 0 else os.path.join(ROOT, 'design', 'v2', 'assets', 'halsky-labs-logo-source.png')
+SRC = ARGS[0] if len(ARGS) > 0 else os.path.join(ROOT, 'docs', 'ref', 'halsky-labs-logo-source.png')
 HT = int(ARGS[1]) if len(ARGS) > 1 else 88
 GAMMA, LO, HI, BLUR = 1.2, 3, 97, 0.55
 
@@ -85,7 +85,7 @@ def build(src=SRC, h=HT):
 
 if __name__ == '__main__':
     rows = build()
-    js = ('// Halsky Labs mark (tools: halsky_mark.py from Paweł\'s logo, design/v2/assets/halsky-labs-logo-source.png).\n'
+    js = ('// Halsky Labs mark (tools: halsky_mark.py from Paweł\'s logo, docs/ref/halsky-labs-logo-source.png).\n'
           f'// {len(rows[0])} x {len(rows)}: . outside, r rim (moon), 0 dark (void), 1-9 lit (moon), the digit its brightness.\n'
           'const HALSKY_MARK = [\n' + ',\n'.join(f"  '{r}'" for r in rows) + '];\n')
     if '--js' in sys.argv:

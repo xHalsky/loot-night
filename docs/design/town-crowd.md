@@ -5,7 +5,7 @@ townsfolk) not taken. **It waits for the town redesign that is in progress** (Pa
 now so this will need to be adjusted for that redesign"): the mockups sit on the samples page's town, not the build's,
 so every position, route and spot comes from the redesigned town's own data (section 3), never from the mockup's numbers.
 Canvas: https://claude.ai/artifact/UfHyLhu6ZBmcZbwRGiYvRw (B and B close up are the reference; Now, A and C for the
-record). Package: `loot-night-crowd-handoff-2026-12-01.zip` → `design/crowd/` (`crowd.js` reference code, stills,
+record). Package: `loot-night-crowd-handoff-2026-12-01.zip` → `design-archive-0.158:design/crowd/` (`crowd.js` reference code, stills,
 loops). Precedence: `claude/loot-night-decisions.md` > `claude/loot-night-aoj-world.md` > this doc > the grid doc.
 
 (A copy of the project's `claude/loot-night-town-crowd.md`; built in 0.154.0, #231, on the isometric town of 0.153.0,
@@ -89,7 +89,7 @@ The crowd is a layer on top of whatever town the redesign lands; it reads the to
 ## 4. The handoff prompt (for the build chat, once the town redesign is merged)
 
 > Build Ravenhold's crowd, **direction B** (Paweł's pick), from `claude/loot-night-town-crowd.md` (project) and the
-> package `loot-night-crowd-handoff-2026-12-01.zip` (unzip to `design/crowd/`, commit it; copy the doc to
+> package `loot-night-crowd-handoff-2026-12-01.zip` (unzip to `design-archive-0.158:design/crowd/`, commit it; copy the doc to
 > `docs/design/town-crowd.md`). Canvas: https://claude.ai/artifact/UfHyLhu6ZBmcZbwRGiYvRw (B and B close up).
 > **Start only once the town redesign in progress is merged**; build on that town, not the mockup's. File one Issue
 > and build it as one version.
@@ -100,12 +100,12 @@ The crowd is a layer on top of whatever town the redesign lands; it reads the to
 >   density not a fixed count, people scaled to the doors, the town's foreground still in front of them, signs and
 >   tooltips never covered. If the redesign doesn't expose a mask, streets or spots, add them to its data, not to the
 >   crowd's code.
-> - `design/crowd/crowd.js` is reference code on the v2 page engine: port `npcB`, `playerFig` ('big'), `nameTag` with
+> - `design-archive-0.158:design/crowd/crowd.js` is reference code on the v2 page engine: port `npcB`, `playerFig` ('big'), `nameTag` with
 >   the declutter, `chatBubble` (style B), `MMO_LINES`, `RAR`, `PLAYERS` and the frame order in `townCrowd` into
 >   `src/render/page/`; its positions and routes are the old town's, don't port them.
 > - Nothing else changes: buildings, hover halo, tooltips, side panel, clicks as before; bots and `test/` give the same
 >   numbers; the town's frame time in F1 within 1 ms of before.
-> - Done when the people read at a glance in rain at x2 the way `design/crowd/stills/town-B-t07.png`, `-t17.png` and
+> - Done when the people read at a glance in rain at x2 the way `design-archive-0.158:design/crowd/stills/town-B-t07.png`, `-t17.png` and
 >   `close-B.png` do (the look, not the positions), no one stands on a roof or wall, no two bubbles ever show at once,
 >   the same player never speaks twice in a row. Post stills of the town and a close-up of the gate and the square.
 > - Add to the top of the decisions log: "2026-12-01 (redesign chat, Ravenhold's crowd): direction B (Paweł): 9 px

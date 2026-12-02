@@ -1,5 +1,5 @@
 // The redesign's frame as the mockup page draws it (V1, #66), shown over the game from the debug panel (F1). It is
-// the check that the renderer runs in the build: the same 640 x 360 frame as design/redesign/stills, crisp at the
+// the check that the renderer runs in the build: the same 640 x 360 frame as design-archive-0.158:design/redesign/stills, crisp at the
 // stage's whole-number scale. It goes once the parts are wired to the game (V2 onward).
 import { PK } from 'virtual:pagekit';
 

@@ -1,4 +1,4 @@
-// Ravenhold as an isometric diorama (#230): the approved mockup's mockC.js (design/town-redesign/), its layout, kit,
+// Ravenhold as an isometric diorama (#230): the approved mockup's mockC.js (design-archive-0.158:design/town-redesign/), its layout, kit,
 // ground, cathedral, homes, saint, plan sheet and the static layer's build. The eight buildings are isobuild.js.
 // ===========================================================================
 // C · THE RELIQUARY: isometric diorama (2:1). Ravenhold is a solid block of stone set in the night (#232: no cut, no

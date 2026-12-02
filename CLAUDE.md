@@ -16,8 +16,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
 | Content tables (enemies, items, lines) | `src/data/*.ts` |
 | Sounds | files `src/assets/sfx/` (baked by `tools/sfx/make.py`; your own in `own/` win), mix `src/data/sounds.ts` |
 | Design bible (one file per system) | `docs/design/` (start at `README.md`) |
-| Old design mockups | `design/mockups/` |
-| The visual redesign's handoff (page code, art, palettes, stills, specs snapshot) | `design/redesign/` |
+| Reference pictures still in use (the title's stills for `test/title.py`, the Halsky Labs logo source) | `docs/ref/` |
+| How the title's picture is made (the bake and its outputs) | `tools/title/` |
+| Old design handoffs (mockups, the redesign's and v2's page code, stills, palettes, Q4's reference) | archived in the git tag `design-archive-0.158`, not in the tree: `git show design-archive-0.158:design/q4/page/q4r.js`. Comments cite them as `design-archive-0.158:design/...` |
 | Tests | `test/` (see below) |
 
 ## Commands

@@ -1,5 +1,5 @@
 // ===========================================================================
-// Q4: the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md; the approved reference is design/q4/page/q4r.js,
+// Q4: the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md; the approved reference is design-archive-0.158:design/q4/page/q4r.js,
 // whose drawing this is, as it is). One Excel 97 sheet laid out as tables in cells, each in its own space: left, the
 // report and YOUR JOB (the three steps in order, how to do each, what each pays); right, Q4 TONIGHT (the money, what
 // just paid and why, the next title) and MACROS (all six, always). The toys sit on the toolbar with their names.

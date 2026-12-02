@@ -22,7 +22,7 @@ The bot sims (good + idle) still run every round, but these four criteria come f
 **Art track, in parallel from the start:** #26 style sheet + one test sprite of her.
 
 1. **The redesign handoff, steps 1 to 7, in this order, each with its visuals** (spec: `docs/design/handoff-redesign.md`;
-   the look: `design/redesign/`, Issues V1 to V13, #66 to #78, filed 2026-11-24). Steps 1 and 2 (#52, #53) and V1, V2
+   the look: `design-archive-0.158:design/redesign/`, Issues V1 to V13, #66 to #78, filed 2026-11-24). Steps 1 and 2 (#52, #53) and V1, V2
    (#66, #67) are done (0.50 to 0.62). The real-life areas V3 to V11 (#68 to #76) go in with the steps that bring
    their systems back; V12 (#77) and V13 (#78) go with #59 and #56.
    3. #54 Real life back on: done in 0.63 and 0.64 (gameplay); in the new look the phone in hand 0.65 (V8, #73) and
@@ -44,7 +44,7 @@ The bot sims (good + idle) still run every round, but these four criteria come f
    the rest of his notes; his 15-minute
    RPG session (real life off, F1) and the real-life-on night.
 3. **The v2 redesign, Age of Judgment** (Paweł approved 2026-11-27, to be built before the playtests; spec
-   [`docs/design/aoj-world.md`](docs/design/aoj-world.md), package `design/v2/`): done (0.95 to 0.99.2). The launch on
+   [`docs/design/aoj-world.md`](docs/design/aoj-world.md), package `design-archive-0.158:design/v2/`): done (0.95 to 0.99.2). The launch on
    the first Monday with its sound and music (W1, #127), Ravenhold in the rain (W2, #128), the crypt's iron angel (W3,
    #129), the roster (W4, #130), the curios (W5, #131), the check (W6, #132: stills against the references, frame times,
    the seeded bot nights and `test/` identical to before W1). #127 waits on Paweł's ear (the launch audio) and #131 on

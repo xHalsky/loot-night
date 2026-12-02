@@ -1,5 +1,6 @@
 # V1 check: the renderer in the build draws the mockup's default frame; compare with still 00-default at 1x.
-import asyncio, sys
+import asyncio, os, sys
+if not os.path.exists('design/redesign/stills/00-default__dungeon-calm-chat.png'): sys.exit('design/redesign/stills: archived in the git tag design-archive-0.158 (git worktree add /tmp/arch design-archive-0.158, then run from there)')
 from playwright.async_api import async_playwright
 from PIL import Image, ImageChops
 async def main():

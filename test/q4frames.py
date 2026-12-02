@@ -4,6 +4,8 @@
 import asyncio, os
 from playwright.async_api import async_playwright
 from PIL import Image
+import sys
+if not os.path.isdir('design/q4/stills/x1'): sys.exit('design/q4/stills/x1: archived in the git tag design-archive-0.158 (git worktree add /tmp/arch design-archive-0.158, then run from there)')
 CLIPS = open('test/q4stills.py').read().split("CLIPS = r'''")[1].split("'''")[0]
 SHOTS = [('25_full_frame_open', 'open', 0.3), ('26_full_frame_first_hire', 'macros', 9.55), ('27_full_frame_promotion_mail', 'promo', 2.8)]
 JS = '''([id, T]) => {''' + CLIPS + '''

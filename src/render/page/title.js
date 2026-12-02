@@ -1,5 +1,5 @@
 // ===========================================================================
-// The title screen (#198, #199; design/title, claude/loot-night-title-handoff.md §2). It replaces the title's stand-in
+// The title screen (#198, #199; design-archive-0.158:design/title, claude/loot-night-title-handoff.md §2). It replaces the title's stand-in
 // (#195). The baked picture (title_img.js: the room, her, him, the lockup, the badge, 640 x 360, palette-exact), what
 // moves drawn over it each frame (makeTitleAnim: the reference's runtime/title_overlay.js, ported as it is: the same
 // numbers, timings and dithering into the 16), then the text (DotGothic16 at 16 px for the prompt and HALSKY LABS,

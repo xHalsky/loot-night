@@ -1,6 +1,6 @@
 // ===========================================================================
 // Ravenhold's crowd (#231; docs/design/town-crowd.md, direction B): the figures, the name tags and the chat bubble,
-// ported from the reference code (design/crowd/crowd.js): npcB (9 px townsfolk), playerFig 'big' (11 px Age of
+// ported from the reference code (design-archive-0.158:design/crowd/crowd.js): npcB (9 px townsfolk), playerFig 'big' (11 px Age of
 // Judgment players in rarity-coloured gear), playerLight, nameTag, chatBubble (style B), MMO_LINES, RAR, PLAYERS. Where
 // they stand and walk comes from the town (isotown.js: the walkable mask, the streets, the spots); the frame order,
 // the declutter and the chat's runtime scheduler are townCrowd in isoframe.js.

@@ -1,11 +1,12 @@
 # W6 of the v2 redesign (#132): stills from the build at the reference's beats, side by side with design/v2/stills/1x
 # (the reference on the left, the build on the right, both at the native 474 x 232), and the F1 render times.
 # Writes design/v2/review/w6-*.png and prints the frame times. Run after `npm run build`.
-import asyncio, json, os, re
+import asyncio, sys, json, os, re
 from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw, ImageFont
 
 REF = 'design/v2/stills/1x'
+if not os.path.isdir(REF): sys.exit(REF + ': archived in the git tag design-archive-0.158 (git worktree add /tmp/arch design-archive-0.158, then run from there)')
 OUT = '/tmp/w6'; os.makedirs(OUT, exist_ok=True); os.makedirs('design/v2/review', exist_ok=True)
 GO = "a=>{const e=document.createElement('button'); e.dataset.act=a; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"

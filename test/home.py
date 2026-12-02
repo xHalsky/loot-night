@@ -5,6 +5,7 @@
 # phone's crimson block), dead at 0% (black in your hand, only Charge it; the desk shows the empty battery);
 # Charge: 15 s away (the empty chair), +40%. Screens test/shots/home_*.png, sheet test/shots/home_sheet.png next to
 # stills 103, 113 to 120, 133, 134.
+# (the redesign's reference stills are archived in the git tag design-archive-0.158: missing here, the sheet shows the build alone)
 import asyncio, os
 from playwright.async_api import async_playwright
 from PIL import Image
@@ -92,7 +93,7 @@ async def main():
     sheet = Image.new('RGB', (1280 * 2 + 8, len(rows) * 728), (20, 16, 26))
     for i, (n, im) in enumerate(rows):
         sheet.paste(im.resize((1280, 720)) if im.size != (1280, 720) else im, (0, i * 728))
-        if n in pair: sheet.paste(Image.open(f'design/redesign/stills/{pair[n]}.png').convert('RGB').resize((1280, 720), Image.NEAREST), (1288, i * 728))
+        if n in pair and os.path.exists(f'design/redesign/stills/{pair[n]}.png'): sheet.paste(Image.open(f'design/redesign/stills/{pair[n]}.png').convert('RGB').resize((1280, 720), Image.NEAREST), (1288, i * 728))
     sheet.save('test/shots/home_sheet.png'); print('sheet', sheet.size, [n for n, _ in rows])
     print('PASS' if not fails else f'FAILED {len(fails)}')
 asyncio.run(main())

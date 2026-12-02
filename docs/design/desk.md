@@ -171,7 +171,7 @@ one-demand rule). `npx tsx test/phone.ts` checks the script, the spacing, each e
 ### Excel and alt-tab
 
 **Excel is the cover, and your job: Q4** (redesigned 2026-11-29, #182 to #186; the spec
-`design/q4/spec/loot-night-q4-handoff.md`, the approved reference `design/q4/page/q4r.js`; `systems/q4.ts`,
+`design-archive-0.158:design/q4/spec/loot-night-q4-handoff.md`, the approved reference `design-archive-0.158:design/q4/page/q4r.js`; `systems/q4.ts`,
 `render/q4View.ts`, `render/page/q4.js`). Alt-tab (Tab or the taskbar buttons) flips the monitor between the game and a
 maximised Windows 98 Excel over the whole game screen. Being on Excel is what passes her check; working in it pays
 dollars into the wallet the Auction House and the Shop use. The RPG fights on behind it, recklessly
@@ -436,7 +436,7 @@ Flow, Zone and Tired are not here (#49): they have their own place (the corner, 
   first Q4 (0.75) was a dashboard of toys: a big Σ, a fill flick, a pivot spinner, a Macros pane, a BALANCED stamp 10%
   of the time. Paweł's redesign makes it a job you can read: one sheet, three steps in order that each pay more, the
   money's cause and effect carried by particles, a stamp ladder in the RPG's rarity colours, and a promotion that is
-  mail from HR (not a system dialog). Built as a port of the approved reference (design/q4/page/q4r.js): its drawing as
+  mail from HR (not a system dialog). Built as a port of the approved reference (design-archive-0.158:design/q4/page/q4r.js): its drawing as
   it is (render/page/q4.js) over the game's own stateful rules, so the build draws all 24 game-screen stills pixel for
   pixel (test/q4stills.py). The big number is tonight's Q4 earnings (Paweł, after playing 0.120.0; 0.120.0 showed the
   wallet). My calls: the AutoSum macro waits `Q4_AUTOSUM_SEC` after a Total or Save turns gold (the spec gives no

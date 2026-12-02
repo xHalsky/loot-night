@@ -422,8 +422,8 @@ fast, and keep earning on its own while you're back in the RPG.
 
 ### 4.1 to 4.4: replaced by the Q4 redesign (2026-11-29)
 Q4 was redesigned and approved on 2026-11-29: the spec and its Issues (#182 to #186) are
-`design/q4/spec/loot-night-q4-handoff.md` (the project doc `claude/loot-night-q4-handoff.md`), the design record
-`design/q4/spec/loot-night-q4-juice.md`, and the approved reference page, stills, videos and sounds `design/q4/`. It
+`design-archive-0.158:design/q4/spec/loot-night-q4-handoff.md` (the project doc `claude/loot-night-q4-handoff.md`), the design record
+`design-archive-0.158:design/q4/spec/loot-night-q4-juice.md`, and the approved reference page, stills, videos and sounds `design-archive-0.158:design/q4/`. It
 replaces this step's screen (4.1), toys (4.2), automation (4.3) and promotions (4.4), and grid doc 7i's Q4: one sheet
 where you type the sales, Sum each month (each Sum rolls a stamp) and Save the report; toys on the toolbar; six macros;
 golden cells; each promotion a mail from HR. The game as it is: [desk.md](desk.md), Excel and alt-tab. 4.5 holds, with

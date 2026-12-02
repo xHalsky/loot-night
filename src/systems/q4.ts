@@ -6,10 +6,10 @@ import { toastAs, fmtClock } from '../core/fx';
 import { dayName } from './week';
 const toast = toastAs('EXCEL');
 
-// Q4, the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md, design/q4; docs/design/desk.md, Excel and Q4).
+// Q4, the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md, design-archive-0.158:design/q4; docs/design/desk.md, Excel and Q4).
 // One sheet: type the sales, Sum each month (a stamp rolls), Save the report; each pays more than the last, in dollars
 // into the wallet. Golden cells, toys on the toolbar, six macros that run all night, titles by lifetime dollars, each
-// promotion a mail from HR. A port of the reference's run (design/q4/page/q4r.js, q4rRun), stateful: every action
+// promotion a mail from HR. A port of the reference's run (design-archive-0.158:design/q4/page/q4r.js, q4rRun), stateful: every action
 // happens at Q4's clock (n.q4.t) and leaves times on what it made (cells, stamps, payments, particles), which
 // render/page/q4.js draws. Hustle, Noise and looking busy are the build's (handoff 2.9). Numbers in tuning.ts.
 

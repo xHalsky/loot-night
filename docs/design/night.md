@@ -84,7 +84,7 @@ earlier nights stays on. What is not in yet does not happen and is not shown: no
   it sets the mood. One clock for the monitor, the chat and the sound: T starts when the chat comes up and stops while
   paused; the night's clock waits all through it. The beats: Windows 98 and the Age of Judgment icon (the broken halo)
   double-clicked (0 to 3.2 s); the engine's start-up lines (to 6.2); **Halsky Labs**, the publisher, its mark Paweł's
-  logo as a two-tone pixel mark (`HALSKY_MARK`, `tools/halsky_mark.py` from `design/v2/assets/`; to 10.6);
+  logo as a two-tone pixel mark (`HALSKY_MARK`, `tools/halsky_mark.py` from `docs/ref/`; to 10.6);
   **Procrastination Studios**, the developer, its sine scroller snaking under it (to 17; 2 s longer since #151 and #153 so the
   scroller can be read; both logos redrawn for #133: each holds once it is in and the next screen fades in over it,
   dithered, `LAUNCH_XFADE` in `aoj.js`); the title, rain and lightning over the fallen angel, the halo forged, JUDGMENT
@@ -236,7 +236,7 @@ Goblin Fuel lowers Tiredness and blocks microsleeps while the boost lasts (see [
 **Onboarding (the first night, #28).** No tutorial level and no walls of text; the first night teaches by
 happening.
 - **The title screen** (#198 to #201, 0.132.0 and 0.133.0; spec `claude/loot-night-title-handoff.md`, the package
-  `design/title/`; it replaced the stand-in of #195): the real game's title, full frame 640 × 360, outside the fiction
+  `design-archive-0.158:design/title/`; it replaced the stand-in of #195): the real game's title, full frame 640 × 360, outside the fiction
   (no desk, no webcam panel), shown only when the game opens. A PC-98 title screen in 16 Moonwell colours: the room
   over his right shoulder (the chair, the Zone headset lit cyan, the monitor, the window, the shelf, Goblin Fuel cans,
   her text on his phone), her leaning on the doorframe backlit by the hallway with the hall mirror behind her, the
@@ -599,7 +599,7 @@ happening.
   duvet, her covered and comfy, only her feet out, suggestive only). My calls, for Paweł's review: green on her side
   facing you with a little smile (face down hid her); yellow with the blinds shut so her phone is the light; red with
   a pout (she went to sleep annoyed); her soles turned toward you (a 2D cheat; from the side they would be edge on).
-  Rejected: the 3D ray-marched pipeline (`design/redesign/page/tools/morning/`; it read as faux 3D, and a face from it
+  Rejected: the 3D ray-marched pipeline (`design-archive-0.158:design/redesign/page/tools/morning/`; it read as faux 3D, and a face from it
   would not have been hers); a close up of her face on the pillow (it lost the feet and the bed); her hair fanned round
   her head on the pillow (it read as a spiky halo; it falls to the side she lies on).
 - **She reads as an adult woman in the mornings** (0.138.1, #209; Paweł on 0.138.0: she looked chibi, like a child).

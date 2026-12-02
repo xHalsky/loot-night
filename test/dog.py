@@ -2,6 +2,7 @@
 # (slowly; on his favourite spot for the lucky sock), a too-fast stroke makes him flinch, an ignored dog is offended,
 # then he slams the desk: NO SIGNAL, and the cable fix behind the monitor, every plug dragged to its socket (one wrong
 # try first). Screenshots test/shots/dog_*.png and a sheet test/shots/dog_sheet.png next to stills 082 to 091.
+# (the redesign's reference stills are archived in the git tag design-archive-0.158: missing here, the sheet shows the build alone)
 import asyncio, os, glob
 from playwright.async_api import async_playwright
 from PIL import Image

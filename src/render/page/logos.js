@@ -146,7 +146,7 @@ function aojLogo(cx, cy, s, t, o = {}) {
   return { by, capTop: by - WM.cap, wordW: WM.tw, ringR: rc };
 }
 
-// Halsky Labs mark (tools: halsky_mark.py from Paweł's logo, design/v2/assets/halsky-labs-logo-source.png).
+// Halsky Labs mark (tools: halsky_mark.py from Paweł's logo, docs/ref/halsky-labs-logo-source.png).
 // 75 x 88: . outside, r rim (moon), 0 dark (void), 1-9 lit (moon), the digit its brightness.
 const HALSKY_MARK = [
   '......................................rrrr.................................',

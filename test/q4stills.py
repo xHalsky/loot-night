@@ -8,6 +8,7 @@ import asyncio, base64, io, os, sys
 from playwright.async_api import async_playwright
 from PIL import Image, ImageChops, ImageDraw
 REF = 'design/q4/stills/x1'
+if not os.path.isdir(REF): sys.exit(REF + ': archived in the git tag design-archive-0.158 (git worktree add /tmp/arch design-archive-0.158, then run from there)')
 OUT = 'test/shots/q4'
 STILLS = [  # name, clip, T (clip time, s): design/q4/tools/export_q4r.py
   ('01_open', 'open', 0.3), ('02_typing_coin', 'typing', 1.3), ('03_month_full', 'full', 2.25), ('04_sum_stamp_lands', 'sum', 2.9),

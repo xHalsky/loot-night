@@ -1,6 +1,6 @@
 // Q4's pace (#186, #188): a player who works in Excel nonstop at n keys a second (Space for what is gold, Ctrl+S for a
 // gold Save, Ctrl+D when it is ready, Interns (four at most) and a VLOOKUP as soon as they can, else a key a digit),
-// six seeds: when the first Intern is hired, Junior Analyst, Analyst. The reference's sim (design/q4/tools/sim_q4r.py)
+// six seeds: when the first Intern is hired, Junior Analyst, Analyst. The reference's sim (design-archive-0.158:design/q4/tools/sim_q4r.py)
 // on the build's rules. Run: npx tsx test/q4pace.ts [rates=3,4,6]
 const store: Record<string, string> = {};
 (globalThis as any).localStorage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; }, removeItem: (k: string) => { delete store[k]; } };

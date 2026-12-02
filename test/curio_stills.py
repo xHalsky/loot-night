@@ -1,6 +1,6 @@
 # Stills of every v2 curio (#131): waiting, the choice's moment and after it, from the build, for Paweł's review.
 # Writes test/curio_stills/<id>_<state>.png (the corridor round the curio, 4x) and two contact sheets
-# design/v2/review/curios-w5-a.png and -b.png. Usage: python3 test/curio_stills.py [id ...]
+# test/shots/curios/curios-w5-a.png and -b.png. Usage: python3 test/curio_stills.py [id ...]
 import asyncio, sys, os
 from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw, ImageFont
@@ -72,7 +72,7 @@ async def main():
         W, H, pad, lab = 520, 416, 8, 22
         try: font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 15)
         except Exception: font = None
-        os.makedirs('design/v2/review', exist_ok=True)
+        os.makedirs('test/shots/curios', exist_ok=True)
         for half, part in (('a', rows[:6]), ('b', rows[6:])):
             cols = max(len(r) for _, r in part)
             sheet = Image.new('RGB', (pad + cols * (W + pad), pad + len(part) * (H + lab + pad)), (16, 14, 20))
@@ -82,7 +82,7 @@ async def main():
                     x, y = pad + c * (W + pad), pad + r * (H + lab + pad)
                     d.text((x, y + 2), f'{NAMES.get(cid, cid)} · {l}', fill=(220, 214, 200), font=font)
                     sheet.paste(im, (x, y + lab))
-            sheet.save(f'design/v2/review/curios-w5-{half}.png')
+            sheet.save(f'test/shots/curios/curios-w5-{half}.png')
             print('sheet', half, sheet.size)
 
 asyncio.run(main())

@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------------------------------------------
 // The facade (appended to the page modules by the pagekit Vite plugin, so it shares their one module scope).
 // The game talks to the redesign's renderer only through PK. Everything above this line is the mockup page's code
-// (design/redesign/page), kept as close to it as possible; game state goes in through PK's arguments.
+// (design-archive-0.158:design/redesign/page), kept as close to it as possible; game state goes in through PK's arguments.
 // ---------------------------------------------------------------------------------------------------------------
 let PK_READY = null;
 /** The logos' faces (logos.js, fallen.js), loaded with the rest; they are drawn at their art's sizes, not on the text grid. */
@@ -153,7 +153,7 @@ export const PK = {
   lap: (t, o) => { const c = smCanvas('lap', 640, 360), g = c.getContext('2d'); g.clearRect(0, 0, 640, 360); lapOver(g, t, o || {}); return c; },
   inspect: (bg, o, t) => drawInspectLive(bg, o, t),
   /** A coach mark over the whole frame, transparent (V11): id, { title, text }; hits: the close box, then the callout. */
-  /** Q4, the Excel clicker (#182; design/q4): the game screen, 474 x 232, from the game's view (render/q4View.ts). */
+  /** Q4, the Excel clicker (#182; design-archive-0.158:design/q4): the game screen, 474 x 232, from the game's view (render/q4View.ts). */
   q4: (st, t) => drawQ4Live(st, t),
   /** What a click at (x, y) on Excel means (q4rHit): { a, c, id, tip }. */
   q4Hit: (x, y, st) => q4Hit(x, y, st),

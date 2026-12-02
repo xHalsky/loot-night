@@ -1,5 +1,5 @@
 // ===========================================================================
-// AGE OF JUDGMENT, the v2 redesign (design/v2/, docs/design/aoj-world.md; #127 to #131), ported from its samples page.
+// AGE OF JUDGMENT, the v2 redesign (design-archive-0.158:design/v2/, docs/design/aoj-world.md; #127 to #131), ported from its samples page.
 // Built on the Game Frame's renderer (engine.js), its crypt, heroes and HUD.
 // The premise: when the sky passed judgment, iron angels came down burning and died where they fell. The world was
 // rebuilt on their bodies. Ravenhold stands in the ribcage of one; under the crypts, something grows in its body.

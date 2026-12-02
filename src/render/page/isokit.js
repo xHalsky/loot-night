@@ -1,6 +1,6 @@
 // ===========================================================================
 // Ravenhold as an isometric diorama (#230; docs/design/town-iso.md): the town's small helpers, ported from the
-// approved mockup's common.js (design/town-redesign/). The layer's tags, the plan sheet's parchment, the hover halo,
+// approved mockup's common.js (design-archive-0.158:design/town-redesign/). The layer's tags, the plan sheet's parchment, the hover halo,
 // name plaques, the tooltip card, rain, windows and lanterns.
 // ===========================================================================
 // everything fn changes is tagged k in L.BT (the hover halo finds a building by it)

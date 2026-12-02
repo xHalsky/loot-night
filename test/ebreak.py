@@ -1,6 +1,7 @@
 # The energy break (V5, #70; grid doc 7c), played with the real mouse through the renderer's window: pull the drawer,
 # drag a can to its spot, pull the tab, pick the can up and pour with Space held at his mouth, then one throw.
 # Screenshots per step (test/shots/eb_*.png) and a contact sheet (test/shots/eb_sheet.png) next to stills 077 to 081.
+# (the redesign's reference stills are archived in the git tag design-archive-0.158: missing here, the sheet shows the build alone)
 import asyncio, os
 from playwright.async_api import async_playwright
 from PIL import Image
@@ -83,6 +84,6 @@ async def main():
     sheet = Image.new('RGB', (2 * 498, len(shots) * 366), (20, 14, 24))
     for i, s in enumerate(shots):
         sheet.paste(Image.open(s).convert('RGB').resize((492, 360), Image.NEAREST), (0, i * 366))
-        sheet.paste(Image.open('design/redesign/stills/' + names[i]).convert('RGB').crop((148, 0, 640, 360)), (498, i * 366))
+        if os.path.exists('design/redesign/stills/' + names[i]): sheet.paste(Image.open('design/redesign/stills/' + names[i]).convert('RGB').crop((148, 0, 640, 360)), (498, i * 366))   # archived: tag design-archive-0.158
     sheet.save('test/shots/eb_sheet.png'); print('sheet', sheet.size)
 asyncio.run(main())

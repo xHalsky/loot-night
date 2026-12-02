@@ -608,7 +608,7 @@ export const T = {
   FACE_UNLOCK_SEC: 1.2,           // hold the phone to your face
   SLIDE_DIST: 150, DOOR_DIST: 70, TAKE_DIST: 170, PULL_DIST: 60, TOSS_DIST: 130,
 
-  // --- Q4, the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md 2.10, design/q4): *start* values, to be
+  // --- Q4, the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md 2.10, design-archive-0.158:design/q4): *start* values, to be
   // tuned in the playtests. Type the sales, Sum each month, Save the report; each pays, times the title, Crunch time,
   // Sort and Hustle (what you do) or Power Query (what the macros do). Dollars, in the wallet (S.g.zl).
   Q4_CELL: 0.05,                  // $ a typed cell

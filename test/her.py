@@ -1,6 +1,7 @@
 # Her panel (V4, #69; grid doc 7b): the webcam dithered onto the grid and her PC-98 UI, in the game's states, next to
 # the redesign's stills where there is one (028 kettle, 029 footsteps, 030 shower). Real clicks on her buttons and
 # answers. Writes test/shots/her_*.png and the sheet test/shots/her_sheet.png.
+# (the redesign's reference stills are archived in the git tag design-archive-0.158: missing here, the sheet shows the build alone)
 import asyncio, os
 from playwright.async_api import async_playwright
 from PIL import Image
@@ -63,7 +64,7 @@ async def main():
     tiles = []
     for name, path in shots:
         tiles.append(Image.open(path).convert('RGB'))
-        if name in stills: tiles.append(Image.open('design/redesign/stills/' + stills[name]).convert('RGB').crop((0, 0, 148, 360)).resize((296, 720), Image.NEAREST))
+        if name in stills and os.path.exists('design/redesign/stills/' + stills[name]): tiles.append(Image.open('design/redesign/stills/' + stills[name]).convert('RGB').crop((0, 0, 148, 360)).resize((296, 720), Image.NEAREST))
     cols = 6; sheet = Image.new('RGB', (cols * 300, ((len(tiles) + cols - 1) // cols) * 724), (20, 14, 24))
     for i, im in enumerate(tiles): sheet.paste(im, ((i % cols) * 300, (i // cols) * 724))
     sheet.save('test/shots/her_sheet.png'); print('sheet', sheet.size, [n for n, _ in shots])

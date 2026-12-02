@@ -1,5 +1,5 @@
 // Q4 (#182 to #186; claude/loot-night-q4-handoff.md): what render/page/q4.js draws, shaped like the reference's run
-// state (design/q4/page/q4r.js, q4rRun's S) so its drawing ports as it is; and the mouse on it (the hover, a click's
+// state (design-archive-0.158:design/q4/page/q4r.js, q4rRun's S) so its drawing ports as it is; and the mouse on it (the hover, a click's
 // meaning from the page's q4rHit). The rules are systems/q4.ts.
 import { S, N } from '../core/state';
 import { T } from '../config/tuning';

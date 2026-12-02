@@ -14,7 +14,7 @@ self-contained `dist/index.html` that runs from any static host or as a claude.a
   per-frame tweaks.
 - Numbers in `src/config/tuning.ts`, content in `src/data/`.
 - `src/render/`: the redesign's renderer (V1, #66). The mockup page's modules (`src/render/page/`, copied from
-  `design/redesign/page/` and edited from here on) share one scope as they did on the page: the `pagekit` plugin in
+  `design-archive-0.158:design/redesign/page/` and edited from here on) share one scope as they did on the page: the `pagekit` plugin in
   `vite.config.ts` concatenates them in the order of `page/ORDER` with `facade.js` at the end into one module,
   `virtual:pagekit`. The game reaches it only through `PK` (types in `pagekit.d.ts`). It draws into palette-index
   buffers on the CPU (Moonwell 32, Graphite, PC-98; Bayer 8 × 8 dither; UI palette-exact) and hands back canvases
@@ -98,7 +98,7 @@ and "Redesign frame": the mockup's frame (Dungeon, Battle, Map, Town, Q4) drawn 
 - Playwright scripts reach game state through `window.__lootnight.S` (a test hook in `main.ts`).
 - `python3 test/*.py`: Playwright screenshot scripts (Chrome at `/usr/bin/google-chrome`).
 - `node test/pkcheck/build.mjs && python3 test/pkcheck/check.py`: builds the renderer alone and compares its default
-  frame with `design/redesign/stills/00-default`; prints ms per frame. `node test/pkcheck/dups.mjs`: names declared
+  frame with `design-archive-0.158:design/redesign/stills/00-default`; prints ms per frame. `node test/pkcheck/dups.mjs`: names declared
   twice at the top level of the page modules (a module can't redeclare them; the page's later one won).
 - `python3 test/her_native.py`, `test/her_redesign.py`: her art at game pixels, and the scenes being redrawn.
 

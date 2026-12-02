@@ -1,4 +1,4 @@
-// Q4, the Excel clicker (#182 to #186; design/q4, claude/loot-night-q4-handoff.md): the job titles, the macros' names
+// Q4, the Excel clicker (#182 to #186; design-archive-0.158:design/q4, claude/loot-night-q4-handoff.md): the job titles, the macros' names
 // and what each does, the stamps, and the sheet's layout (the same numbers as render/page/q4.js, which draws it; the
 // particles start from these boxes). The money numbers are in tuning.ts.
 

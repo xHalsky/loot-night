@@ -267,7 +267,7 @@ outlined) and never over the party in front.
 The floor map's feature icons follow these looks (`render/page/pathicons.js`): the feather's niche, the halo staff,
 the cart, the breastplate altar, the sunk helm, the serpent circle, the tithe chest's halo lock; the Elite Pack is a
 Hollow's helm with two embers; the Goblin Den is as before. `python3 test/curio_stills.py` shoots every curio
-waiting, at the choice's moment and after (`design/v2/review/curios-w5-a.png`, `-b.png`).
+waiting, at the choice's moment and after (`design-archive-0.158:design/v2/review/curios-w5-a.png`, `-b.png`).
 
 | Curio | Choice A | Choice B |
 |---|---|---|

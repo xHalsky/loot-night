@@ -4,6 +4,7 @@
 # morning: her CG, the caption, the summary with the night's numbers and the stars' rewards. The pink button, Enter
 # and Esc start the next night.
 # Screenshots test/shots/morning_*.png and a sheet test/shots/morning_sheet.png next to stills 040 to 043.
+# (the redesign's reference stills are archived in the git tag design-archive-0.158: missing here, the sheet shows the build alone)
 import asyncio, os
 from playwright.async_api import async_playwright
 from PIL import Image
@@ -80,7 +81,8 @@ async def main():
     rows = [(n, Image.open(pth).convert('RGB')) for n, pth in shots if n in stills]
     sheet = Image.new('RGB', (1280 * 2 + 8, len(rows) * 728), (20, 16, 26))
     for i, (n, im) in enumerate(rows):
-        sheet.paste(im, (0, i * 728)); sheet.paste(Image.open(f'design/redesign/stills/{stills[n]}.png').convert('RGB').resize((1280, 720), Image.NEAREST), (1288, i * 728))
+        sheet.paste(im, (0, i * 728))
+        if os.path.exists(f'design/redesign/stills/{stills[n]}.png'): sheet.paste(Image.open(f'design/redesign/stills/{stills[n]}.png').convert('RGB').resize((1280, 720), Image.NEAREST), (1288, i * 728))
     sheet.save('test/shots/morning_sheet.png'); print('sheet', sheet.size, [n for n, _ in rows])
     print('PASS' if not fails else f'FAILED {len(fails)}')
 asyncio.run(main())

@@ -1,4 +1,4 @@
-// Q4's sounds (#187): the Excel Clicker chat's own, made the way its reference page made them (design/q4/page/q4r.js:
+// Q4's sounds (#187): the Excel Clicker chat's own, made the way its reference page made them (design-archive-0.158:design/q4/page/q4r.js:
 // q4rBlip, q4rSynMail, q4rSynCrunch, q4rSounds), at the page's levels: Paweł heard them there and called them excellent.
 // Generated tones like the RPG's own blips, not files; a file of yours in src/assets/sfx/own/ named after a cue
 // (q4_cell, q4_sum, q4_stamp_checked, q4_mail, q4_bin...) replaces that cue. Excel's sound: only with Excel in front.
