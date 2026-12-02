@@ -235,25 +235,6 @@ function cableWindowCanvas(t) {
   ctx.putImageData(img, 0, 0);
   return EBWIN.canvas;
 }
-function drawCableFix(ctx, t) {
-  EB_SCREEN = ctx.getImageData(9, 8, 474, 232);
-  if (!EBF.buf) { EBF.buf = ebBuf(); EBF.canvas = document.createElement('canvas'); EBF.canvas.width = EBW; EBF.canvas.height = EBH; }
-  setRes(EBW, EBH); CLIP = null;
-  const C = cableScene(t); EBF.cam = C;
-  if (EB_GUIDES) cableGuides(C);
-  ebCompose(EBF.buf, EBF.canvas.getContext('2d'), [1, 1, 1]);
-  ebDim(ctx);
-  ctx.drawImage(cableWindowCanvas(t), EB_WIN[0], EB_WIN[1]);
-  ctx.drawImage(EBF.canvas, EB_SC[0], EB_SC[1]);
-}
-// Show grid: the camera's vanishing points, its horizon, and a grid on the monitor's back and on the desk
-function cableGuides(C) {
-  for (let x = -30; x <= 30; x += 5) ebSeg(C, [x, 7, CB.back], [x, 43, CB.back], P.crimson, 2);
-  for (let y = 10; y <= 40; y += 5) ebSeg(C, [-31, y, CB.back], [31, y, CB.back], P.crimson, 2);
-  for (let x = -40; x <= 30; x += 5) ebSeg(C, [x, 0, -16], [x, 0, 14], P.s6, 3);
-  for (let z = -15; z <= 14; z += 5) ebSeg(C, [-40, 0, z], [30, 0, z], P.s6, 3);
-  const vp = camVP(C, [0, 0, -1]); if (vp) ebLabel('depth VP ' + Math.round(vp[0]) + ', ' + Math.round(vp[1]), 6, EBH - 12, P.s6);
-}
 
 // live play on the page: drag a plug (pointer in scene px); it follows on a plane just in front of the strip
 function cableUnproject(C, sx, sy, z0) {

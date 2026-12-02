@@ -64,7 +64,7 @@ The claude.ai artifact stays the in-session preview.
 
 **Debug overlay** (F1): live state, time scale, Real life on/off (#52: nobody home, no Tiredness, Noise, Mood or night
 clock), live pacing numbers (`systems/pacing.ts`), spawn buttons for visits, interrupts and drops, meter setters,
-and "Redesign frame": the mockup's frame (Dungeon, Battle, Map, Town, Q4) drawn by the renderer over the game.
+the scale and Show grid, and the sound board.
 
 **Tests.**
 - `npx tsx test/sim.ts good` / `idle`: a headless bot plays one night and prints a JSON summary
@@ -97,9 +97,8 @@ and "Redesign frame": the mockup's frame (Dungeon, Battle, Map, Town, Q4) drawn 
   hold, a legendary lost in Excel, Light Fingers), shots `test/pickup_*.png`.
 - Playwright scripts reach game state through `window.__lootnight.S` (a test hook in `main.ts`).
 - `python3 test/*.py`: Playwright screenshot scripts (Chrome at `/usr/bin/google-chrome`).
-- `node test/pkcheck/build.mjs && python3 test/pkcheck/check.py`: builds the renderer alone and compares its default
-  frame with `design-archive-0.158:design/redesign/stills/00-default`; prints ms per frame. `node test/pkcheck/dups.mjs`: names declared
-  twice at the top level of the page modules (a module can't redeclare them; the page's later one won).
+- `node test/pkcheck/dups.mjs`: names declared twice at the top level of the page modules (a module can't redeclare
+  them; the page's later one won).
 - `python3 test/her_native.py`, `test/her_redesign.py`: her art at game pixels, and the scenes being redrawn.
 
 ## Decisions

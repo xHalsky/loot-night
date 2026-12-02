@@ -58,11 +58,8 @@ const NPC = {
   trader_arms: { hd: [M_UMBER, 0.3], bd: [M_UMBER, 0.36], lg: [M_UMBER, 0.22], apron: true, bare: true },
   trader_cloth: { hd: [M_MOSS, 0.5], bd: [M_DUSK, 0.66], lg: [M_DUSK, 0.3], hat: true },
 };
-// the build's kinds, as townsfolk: adventurer kinds become players or townsfolk (an NPC never looks like a player)
-const NPC_OF = { folkA: 'folkA', folkB: 'folkB', folkC: 'folkC', guard: 'guard', kid: 'kid', bard: 'bard', smith: 'smith', cleric: 'priest', archer: 'folkD', mage: 'folkB', rogue: 'folkA', knight: 'trainer' };
 
 const SKIN = [M_UMBER, 0.62];
-let VK = 1;   // a value multiplier for the figure being drawn (the reference's C drew townsfolk brighter)
 function npcB(x, y, K, t, walk, face, o) {
   const sm = K.small, h = sm ? 7 : 9, step = walk ? (Math.floor(t * 6 + walk * 7) & 1) : 0, H0 = y - h + 1;
   const sh = (i, v) => clamp(v * (i <= -1 ? 1.22 : i >= 2 ? 0.72 : i === 1 ? 0.9 : 1.08));

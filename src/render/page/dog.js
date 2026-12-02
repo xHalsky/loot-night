@@ -355,22 +355,6 @@ function finishView(V, t) {
   return V;
 }
 
-// the page reports mouse moves in right-screen coords: strokes over his head fill him up; too fast makes him flinch;
-// his favourite spot (left ear, right ear or chin, a new one each time) counts three times
-const DOG_SPOTS = [[-22, -24], [22, -24], [0, 22]];
-function dogStroke(x, y, dx, dt, t) {
-  if (DOG_IN.done != null || !DOG_IN.vis) return false;
-  const hx = DOG_IN.hx, hy = DOG_IN.hy;
-  if (Math.abs(x - hx) > 40 || y < hy - 52 || y > hy + 30) return false;
-  const v = Math.abs(dx) / Math.max(0.008, dt), sp = DOG_SPOTS[DOG_IN.sweet], onSweet = Math.hypot(x - hx - sp[0], y - hy - sp[1]) < 13;
-  DOG_IN.hx2 = x; DOG_IN.onSweet = onSweet;
-  if (v > 760) { DOG_IN.flinch = t; DOG_IN.pet = Math.max(0, DOG_IN.pet - 0.04); DOG_IN.last = t; return true; }
-  const add = Math.abs(dx) * 0.0032 * (onSweet ? 3 : 1);
-  DOG_IN.pet = Math.min(1, DOG_IN.pet + add); if (onSweet) DOG_IN.sweetPet += add;
-  DOG_IN.last = t;
-  if (DOG_IN.pet >= 1) { DOG_IN.done = t; DOG_IN.good = DOG_IN.sweetPet / DOG_IN.pet >= 0.5; }
-  return true;
-}
 
 // draw him (and his hearts, sounds, the sock) into the desk buffer; returns the view for the card
 function drawDog(st, t, set, o = {}, V = null) {

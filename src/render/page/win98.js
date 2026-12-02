@@ -3,7 +3,6 @@
 // The desk's Graphite palette, palette-exact: face u6 (Platinum greige), light moon, shadow u5, dark u1; the
 // title bar's blues are three UI-only slots (34 to 36) that only ever sit on the monitor's glass. Text: Tiny5 only.
 // ===========================================================================
-const W98 = { face: () => P.u6, light: () => P.moon, shadow: () => P.u5, dark: () => P.u1, text: () => P.u1 };
 // raised: light top-left outside, dark bottom-right outside, shadow bottom-right inside (a button, a window)
 function w98Raised(x, y, w, h, face = P.u6) {
   rectI(x, y, w, h, face);
@@ -59,14 +58,6 @@ function w98Window(x, y, w, h, title, o = {}) {
   rectI(x + 1, y + 1, w - 3, 1, P.u6); rectI(x + 1, y + 1, 1, h - 3, P.u6);
   w98Title(x + 3, y + 3, w - 6, title, o);
   return [x + 3, y + 15, w - 6, h - 18];
-}
-// a push button; the default one gets the extra dark ring and the dotted focus
-function w98Button(x, y, w, h, label, o = {}) {
-  if (o.pressed) w98Sunken(x, y, w, h, P.u6); else w98Raised(x, y, w, h);
-  if (o.def) { frameI(x - 1, y - 1, w + 2, h + 2, P.u1); for (let i = x + 3; i < x + w - 3; i += 2) { putI(i, y + 3, P.u1); putI(i, y + h - 4, P.u1); } for (let j = y + 3; j < y + h - 3; j += 2) { putI(x + 3, j, P.u1); putI(x + w - 4, j, P.u1); } }
-  const off = o.pressed ? 1 : 0;
-  if (o.disabled) { text(label, x + w / 2 + 1 + off, y + (h - 5) / 2 + 1 + off, 'tiny', P.moon, { align: 'c' }); text(label, x + w / 2 + off, y + (h - 5) / 2 + off, 'tiny', P.u5, { align: 'c' }); }
-  else text(label, x + w / 2 + off, y + Math.floor((h - 5) / 2) + off, 'tiny', o.color ?? P.u1, { align: 'c' });
 }
 // the Windows flag, 9 x 8: four panes with a wave, crimson, moss, steel and gold
 function w98Flag(x, y) {

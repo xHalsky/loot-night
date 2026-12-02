@@ -779,17 +779,6 @@ function liveTreePanel(st, t) {
   panelHit(X0 + 4, ry, PW - 8, 13, 'treeRespec', st.hero, 'Respec\nUnlearn every skill in this tree and get all its Souls back, to choose again. Free.');
   footerMoney(X0, PW, { gold: st.gold, souls: st.souls, record: st.record }, true);
 }
-// the side panel (V2, #53): for now the Skill Tree tab; the other tabs are still the DOM panel
-function livePanel(ctx, st, t) {
-  LIVE_PANEL_HITS = [];
-  setRes(SP_W, GS_H);
-  const S = buf('lsp', SP_W, GS_H); clearFrame(S); bind(S); CLIP = null;
-  if (st.tab === 'tree') liveTreePanel(st, t);
-  tabStrip(st.tab);
-  let x = 4; for (const [id, , w] of TABS) { panelHit(x, 0, w, 11, 'townTab', id, ''); x += w; }
-  composeInto(ctx, S, { lights: [], ambient: [0.1, 0.1, 0.2], tint: 0, vig: 0 }, 0);
-  return LIVE_PANEL_HITS;
-}
 
 // ---- the whole side panel from the game (V2 with #53; grid doc §5, §6b): party, gear, stats, bag; in town the tabs
 // an item cell from the game: rarity, power, lock, NEW, plus the unbanked dashes, the upgrade arrow and the selection

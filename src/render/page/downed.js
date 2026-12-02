@@ -21,8 +21,6 @@ function grOf(idx, k = 0.88) {
   for (const g of GREYS) { const d = Math.abs(PAL_LAB[g][0] - L); if (d < bd) { bd = d; best = g; } }
   return best;
 }
-// the same for the crimson flash: the art as a silhouette in the crimson ramp
-const FLASH_RAMP = [P.void, P.wine, P.crimson, P.d6];
 function flashOf(idx) { const L = PAL_LAB[idx][0]; return L < 0.08 ? P.void : L < 0.36 ? P.wine : L < 0.64 ? P.crimson : P.d6; }
 
 // his portrait, dead. age: seconds into his death (Infinity at rest); tomb: Paweł's call (b)

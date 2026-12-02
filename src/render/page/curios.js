@@ -495,8 +495,6 @@ function curioTroll(cx, fy, t, s, L) {
   L({ x: cx - 18, y: fy - 50, r: 20, i: 0.5, c: WARM });   // his reliquary candle
 }
 
-// the key light on each (the corridor's torchlight, or its own): [dx, dy, r, i, colour] from its feet
-const GREEN = [0.75, 1.3, 0.9];
 const CURIO_KEY = { strongbox: [-8, -30, 80, 0.9, WARM], mailbox: [-14, -40, 80, 0.7, WARM], shrine: [-16, -60, 90, 0.55, COLD], pilgrim: [-16, -36, 74, 0.6, WARM],
   supply: [-16, -30, 86, 0.6, WARM], altar: [-14, -26, 76, 0.7, WARM], moonwell: [-10, -26, 80, 0.6, COLD], ritual: [-12, -20, 80, 0.55, WARM], bank: [-18, -34, 90, 0.75, WARM] };
 const CURIO_DRAW = { strongbox: curioChest, mailbox: curioCoffin, shrine: curioShrine, pilgrim: curioPilgrim, supply: curioSupply, altar: curioAltar, moonwell: curioMoonwell, ritual: curioRitual, bank: curioBank, vending: curioPotionCart, troll: curioTroll };

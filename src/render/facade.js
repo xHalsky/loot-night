@@ -57,8 +57,6 @@ export const PK = {
    *  from LAUNCH_END on; ditherBlack(canvas, a) is its palette-exact fade to black (the town fading in); its cue sheet. */
   launch: pkLaunch,
   ditherBlack: (c, a) => ditherBlack(c, a),
-  /** Age of Judgment's desktop icon, the broken halo, 18 x 18 (the monitor's own desktop, ui/monitor.ts). */
-  aojIcon: () => { const c = aojIconCanvas(); setRes(BA_W, GS_H); return c; },
   /** The alt-tab's Windows (#237, aoj.js), 474 x 232: the desktop, and the monitor's mode box for the screen it goes to. */
   switchDesk: () => { const c = switchDesk(); setRes(BA_W, GS_H); return c; },
   switchOsd: (to) => { const c = switchOsd(to); setRes(BA_W, GS_H); return c; },
@@ -117,11 +115,9 @@ export const PK = {
   results: (data, t, hover) => drawResultsLive(data, t, hover),
   /** Her questions when she leans in (#207): her PC-98 window over the frame, see-through elsewhere. */
   herAsk: (v, t) => drawHerAsk(v, t),
-  /** The small pieces (V11, #76; grid doc 7k). Full frame, 640 x 360: pause; How to hide over the frame dimmed
-   *  (frame or null to keep; black when paused); the microsleep's lids (lid 0..1) over the frame. Right screen,
-   *  492 x 360: away from the PC (st { what, left, total } or { ask, yes, no }); the Goblin Fuel inspect window. */
+  /** The small pieces (V11, #76; grid doc 7k). Full frame, 640 x 360: pause; the microsleep's lids (lid 0..1) over the
+   *  frame. Right screen, 492 x 360: away from the PC (st { what, left, total } or { ask, yes, no }); the Goblin Fuel inspect window. */
   pause: (t) => drawPauseLive(t),
-  howto: (frame, o, t, black) => drawHowtoLive(frame, o, t, black),
   micro: (frame, lid, t) => drawMicroLive(frame, lid, t),
   away: (bg, st, t) => drawAwayLive(bg, st, t),
   /** The lap sit (fan-service 10, #86; grid doc 7m): the back of her head and her shoulder over the battle's left third,
@@ -188,7 +184,6 @@ export const PK = {
     }
     return out;
   },
-  coach: (id, o, t) => drawCoachLive(id, o, t),
   /** The tutorial's callout (#194), over the whole frame: { form, title, lines, rect, side, first, noClose, foot }. */
   tut: (o, t) => drawTutLive(o, t),
   /** The frame rectangle a built coach mark pointed at (lean in's door, slit and eye: they move with the lean). */
@@ -217,8 +212,5 @@ export const PK = {
    *  total, chip for the scroller. */
   feed: (rows, youOn, off, drag) => drawFeedLive(rows, youOn, off, drag),
   init: pkInit,
-  /** The whole 640 x 360 frame as the mockup draws it (V1's check against still 00-default). */
-  drawFrame: (scene, tScreen, t, moment, her, o) => drawFrame(scene, tScreen, t, moment, her, o || {}),
-  drawScreen: (scene, t, o) => drawScreen(scene, t, o || {}),
   palettes: () => ({ moonwell: PAL_BASE.PAL, pc98: PC98, desk: deskSet(DESK_VARIANT).PAL }),
 };

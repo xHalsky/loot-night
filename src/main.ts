@@ -55,7 +55,6 @@ import { caughtTick, caughtT, caughtEnd, caughtShot } from './render/caughtView'
 import { dogStroked, DOG_SPOTS } from './render/dogView';
 import { GRID_W, GRID_H, STAGE_K, gridScale } from './render/grid';
 import { presentInit, presentFit, present, presentMs, canvasXY, frameXY, pxPicture, presentLayers, presentScale, toggleGrid } from './ui/present';
-import { drawPreview, setPreview, previewScene, type PreviewScene } from './render/preview';
 import { maxHp } from './systems/stats';
 import { swapHeroes, ensureParty, hookLine, shoveLine } from './systems/positions';
 import { toggleAutocast, buyNode, respec } from './systems/tree';
@@ -152,7 +151,6 @@ stage.innerHTML = `
   <canvas id="titleArea" width="640" height="360"></canvas>
   <canvas id="coachArea" width="640" height="360"></canvas>
   <canvas id="tipArea" width="640" height="360"></canvas>
-  <canvas id="pkFrame" width="${GRID_W}" height="${GRID_H}"></canvas>
   <canvas id="caughtArea" width="640" height="360"></canvas>
   <canvas id="microArea" width="640" height="360"></canvas>`;
 // #229: the one picture on screen (ui/present.ts) over the stage, and over it the few things that are plain DOM (the
@@ -420,7 +418,6 @@ const actions: Record<string, (arg: string) => void> = {
   dbgDog: () => triggerDog(),
   dbgUnplug: () => triggerUnplug(),
   dbgLap: () => startLap(),
-  dbgFrame: a => setPreview(!a || previewScene() === a ? null : a as PreviewScene),
   autoSalvage: () => { S.g.autoSalvage = !S.g.autoSalvage; sfx.uiToggle(S.g.autoSalvage); },
   lock: a => toggleLock(a),
   dbgDebt: () => { N().tired = Math.min(100, N().tired + 20); },
@@ -1587,7 +1584,6 @@ function render() {
   drawPlanScreen();   // V9 (#74): the plan off the wall, drawn by the renderer
   drawCoachScreen();   // V11 (#76): the coach mark, the renderer's; never over the caught screen
   setHtml('debug', debugHtml());
-  drawPreview(el('pkFrame') as HTMLCanvasElement);
   drawCaughtScreen();   // V7 (#72)
   drawSmallPieces();   // V11 (#76): pause, How to hide, the microsleep, away from the PC, the Goblin Fuel inspect
   drawTips();   // V11 (#76): the tooltip in the look of where the pointer is; the DOM one for items

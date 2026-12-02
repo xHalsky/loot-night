@@ -1228,6 +1228,3 @@ function livePhone(v, t) {
 return { PH, HAND, DT, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, deskScreen, CALLERS, avatarAt, glyphAt, fitT, photoWindow, selfie, SELFIE_W, SELFIE_H, vPaint, arcCut, livePhone };
 })();
 const { PH, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, livePhone } = PHONEOS;
-// where the phone in your hand sits on the right screen (its body's top-left): over the heroes' side of the battle
-// area, its bottom running off the frame
-const PHONE_AT = [12, 112];

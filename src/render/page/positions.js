@@ -3,12 +3,7 @@
 // the Hook that breaks the line, and the tooltips. Position 1 is the front (right in the picture,
 // left in the skill bar). Keys belong to the hero, not to the position.
 // ===========================================================================
-let BATTLE_STATE = 'fight';
-const POS_X = [126, 87, 56, 21];
-const HOME = { knight: [1, 2], rogue: [1, 3], mage: [3, 4], priest: [2, 4] };
 const HNAME = { knight: 'Dutch', rogue: 'Hixx', mage: 'Hudzor', priest: 'Arkbishop' };
-const HIDX = { knight: 0, rogue: 1, mage: 2, priest: 3 };
-const outOfPosition = (id, r) => r < HOME[id][0] || r > HOME[id][1];
 // auras: a 5x5 glyph in the giver's class colour, sitting between giver and receiver in the skill bar
 const AURA = {
   knight: { back: true, g: ['55555', '56M65', '56665', '.565.', '..5..'], line: 'takes 25% less damage' },
@@ -53,7 +48,6 @@ function ghostPortrait(id, x, y) {
   frameI(x, y, 22, 24, P[CLASS_COL[id]]);
   for (let j = 0; j < 20; j++) for (let i = 0; i < 18; i++) if ((i + j) & 1) putI(x + 2 + i, y + 2 + j, L[j * 18 + i]);
 }
-function wrapTiny_shadowed(str, maxW) { const out = []; let cur = ''; for (const w of str.split(' ')) { const n = cur ? cur + ' ' + w : w; if (measure(n, 'tiny') > maxW && cur) { out.push(cur); cur = w; } else cur = n; } if (cur) out.push(cur); return out; }
 // a tooltip card: the path cards' bronze and leather; lines [kind, text]: 'h' head, '+' you get, '-' it costs, 'n' note,
 // 'b' a plain line, 'c' a hero's class. A colour after a colon (#206): 'h:epic' (a rarity's text colour), 'b:g6',
 // 'n:crimson'; 'k:crimson' a kicker in capitals. Heads wrap like the rest.
@@ -83,74 +77,8 @@ function tipCard(x, y, w, lines, o = {}) {
   }
   return h;
 }
-// a run-blessing chip for the buffs row; the curio it came from is its icon
-const BLESS = {
-  potion: { picon: 'potion', name: 'Potion cart', bless: '+30% healing', cost: 'Noise +15 (paid when you shook it)' },
-  altar: { picon: 'altar', name: 'Blood Altar', bless: '+30% crit', cost: 'Heroes lose 1% HP per second outside fights' },
-  moonwell: { picon: 'moonwell', name: 'Moonwell', bless: 'Ultimates charge 40% faster', cost: 'Flow dropped to x1 (paid when you drank)' },
-};
 
 // ---------------------------------------------------------------- per-state staging of the battle screen
-// returns the party's x by hero, the bar's order and marks, and a draw() for the overlays
-function positionStage(t) {
-  const S = { order: [0, 1, 2, 3], x: { knight: 126, rogue: 87, mage: 56, priest: 21 }, outpos: [], stopped: [], dropOn: -1, hideTags: false, noSummon: false, draw: null, buffs: null };
-  const setPositions = (ids) => { ids.forEach((id, r) => (S.x[id] = POS_X[r])); S.order = ids.map((id) => HIDX[id]); S.outpos = ids.filter((id, r) => outOfPosition(id, r + 1)); };
-  if (BATTLE_STATE === 'bless') {
-    const q = t % 8, hovering = q > 1.2;
-    S.buffs = [{ picon: 'altar', label: 'run', run: true }, { picon: 'moonwell', label: 'run', run: true }, { icon: 'can', label: '61s' }, { icon: 'ward', label: '4s', sweep: 0.75 }];
-    S.draw = () => {
-      const bx = W - 4 - 13 - 16;   // the Moonwell chip
-      if (hovering) {
-        const B0 = BLESS.moonwell;
-        tipCard(W - 4 - 132, 30, 132, [['h', B0.name, (x, y) => { rectI(x, y - 1, 15, 7, P.g2); frameI(x, y - 1, 15, 7, P.g5); text('run', x + 2, y, 'tiny', P.g6); }], ['+', B0.bless + '.'], ['-', B0.cost + '.'], ['n', 'Lasts until the run ends (banked or wiped). Blessings stack.']]);
-      }
-      cursorAt(bx + 7 + (hovering ? 0 : (1.2 - q) * 30), 10 + (hovering ? 0 : (1.2 - q) * 20));
-    };
-  } else if (BATTLE_STATE === 'swap') {
-    const q = t % 7, gx = [6, 88, 170, 252];
-    if (q < 1.6) {
-      // pick Hixx's portrait up, drag it onto Hudzor's
-      const k = clamp((q - 0.4) / 1.2), cx = q < 0.4 ? lerp(140, gx[1] + 12, q / 0.4) : lerp(gx[1] + 12, gx[2] + 12, k * k * (3 - 2 * k)), cy = BAR_Y + 12 - (q < 0.4 ? (0.4 - q) * 60 : 0);
-      if (q >= 0.4) S.dropOn = 2;
-      S.draw = () => { if (q >= 0.4) ghostPortrait('rogue', Math.round(cx - 11), BAR_Y + 1 - 6); cursorAt(cx, cy); floorRing(S.x.rogue, t); if (q >= 0.4) floorRing(S.x.mage, t); };
-    } else {
-      // the drop: they pass each other, both stop acting for 1 s; Hudzor lands in position 2, out of his home positions
-      const k = clamp((q - 1.6) / 1.0), e = k * k * (3 - 2 * k);
-      setPositions(['knight', 'mage', 'rogue', 'priest']);
-      S.x.rogue = Math.round(lerp(87, 56, e)); S.x.mage = Math.round(lerp(56, 87, e));
-      if (q < 2.6) S.stopped = ['rogue', 'mage'];
-      S.draw = () => {
-        if (q < 2.6) floater('swap', Math.round((S.x.rogue + S.x.mage) / 2), 104, P.u6);
-        if (q > 2.7 && q < 4.2) floater('out of position', S.x.mage, Math.round(108 - (q - 2.7) * 6), P.crimson);
-        cursorAt(gx[1] + 12 + (q - 1.6) * 4, BAR_Y + 12 + (q - 1.6) * 3);
-      };
-    }
-  } else if (BATTLE_STATE === 'hook') {
-    const q = t % 8, HK = FOE.z1, hx = HK.x - 8, hy = 178;
-    S.hideTags = true; S.noSummon = true;
-    if (q < 1.6) {
-      S.draw = () => {
-        windup(HK.x - 2, 104, 'Hook · position 4', clamp(q / 1.2));
-        if (q > 1.2) chain(hx, hy, lerp(hx, 21 + 6, (q - 1.2) / 0.4), 178);
-      };
-    } else {
-      const k = clamp((q - 1.6) / 0.8), e = k * k;
-      setPositions(['priest', 'knight', 'rogue', 'mage']);
-      for (const [id, a] of [['priest', 21], ['knight', 126], ['rogue', 87], ['mage', 56]]) S.x[id] = Math.round(lerp(a, S.x[id], id === 'priest' ? e : k * (2 - k)));
-      const tip = q > 3.2;
-      S.draw = () => {
-        if (q < 2.4) chain(hx, hy, S.x.priest + 6, 178);
-        if (q > 2.3 && q < 3.6) floater('out of position', S.x.priest, Math.round(108 - (q - 2.3) * 6), P.crimson);
-        if (tip) {
-          // hovering the hero himself: the card opens above his head
-          tipCard(S.x.priest - 70, 34, 150, [['h', 'Arkbishop', null], ['c', 'Priest', null], ['-', 'Out of position: heals at 70%. His positions are 2 to 4.'], ['+', 'Dutch (Knight), behind him, regenerates 1% HP per second.'], ['n', 'Position 1. Drag him back. Away, the line stays broken.']]);
-          cursorAt(S.x.priest + 2, 150);
-        }
-      };
-    }
-  }
-  return S;
-}
 // a dashed gold ring on the floor under a hero picked for a swap
 function floorRing(cx, t) {
   const on = Math.floor(t * 6) & 1;

@@ -8,7 +8,7 @@
 // as the cursor. Over the right screen, which dims behind it like the energy break.
 // ===========================================================================
 const CUD = { x: 112, y: 20, w: 268, h: 204 };            // the window, right-screen px
-const CUD_SEC = 12, CUD_R = 17, CUD_PASS = 0.6, CUD_JERK = 450;
+const CUD_SEC = 12, CUD_R = 17, CUD_PASS = 0.6;
 const CUD_FIELD = { x: 6, y: 25, w: 256, h: 152 };        // the heart's field inside the window
 // the heart in window px, p 0..1 (the build's curve, halved to the grid)
 function cudDot(p) {
@@ -180,23 +180,6 @@ function dimRS(ctx, x, y, w, h) {
     D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2];
   }
   ctx.putImageData(img, 0, 0);
-}
-// onto the right screen's canvas
-function drawCuddle(ctx, st, t) {
-  dimRS(ctx, CUD.x, CUD.y, CUD.w, CUD.h + 9);
-  ctx.drawImage(cuddleWindow(st, t), CUD.x, CUD.y - 9);
-}
-// the rules (the build's), for the page: step the state by dt with the cursor at mx, my (window px)
-function cuddleStep(st, dt, mx, my) {
-  st.time = (st.time || 0) + dt; st.p = clamp(st.time / CUD_SEC);
-  const sp = st.lmx == null || mx == null ? 0 : Math.hypot(mx - st.lmx, my - st.lmy) / Math.max(dt, 1e-3);
-  st.lmx = mx; st.lmy = my; st.mx = mx; st.my = my;
-  st.jerk = sp > CUD_JERK ? 0.4 : Math.max(0, (st.jerk || 0) - dt);
-  const [dx, dy] = cudDot(st.p);
-  st.near = mx != null && Math.hypot(mx - dx, my - dy) < CUD_R;
-  st.warmth = clamp((st.warmth ?? 0.3) + (st.jerk > 0 ? -0.5 : st.near ? 0.16 : -0.1) * dt);
-  st.done = st.p >= 1;
-  return st;
 }
 
 // ---------------------------------------------------------------- live (V9, #74): the game's cuddle
