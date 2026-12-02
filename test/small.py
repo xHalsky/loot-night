@@ -3,6 +3,7 @@
 # a click wakes you), away from the PC (charging the phone; the close box comes back early)
 # and the Goblin Fuel inspect window (once, when you first get tired; G drinks; never again; the tutorial's `fuel`, #196). Screenshots
 # test/shots/small_*.png and a sheet test/shots/small_sheet.png next to stills 062 to 065, 075 and 076.
+# (the redesign's reference stills are archived in the git tag design-archive-0.158: missing here, the sheet shows the build alone)
 import asyncio, os, re, json
 from playwright.async_api import async_playwright
 from PIL import Image
@@ -91,7 +92,7 @@ async def main():
     sheet = Image.new('RGB', (1280 * 2 + 8, len(rows) * 728), (20, 16, 26))
     for i, (n, im) in enumerate(rows):
         sheet.paste(im, (0, i * 728))
-        if n in pair: sheet.paste(Image.open(f'design/redesign/stills/{pair[n]}.png').convert('RGB').resize((1280, 720), Image.NEAREST), (1288, i * 728))
+        if n in pair and os.path.exists(f'design/redesign/stills/{pair[n]}.png'): sheet.paste(Image.open(f'design/redesign/stills/{pair[n]}.png').convert('RGB').resize((1280, 720), Image.NEAREST), (1288, i * 728))
     sheet.save('test/shots/small_sheet.png'); print('sheet', sheet.size, [n for n, _ in rows])
     print('PASS' if not fails else f'FAILED {len(fails)}')
 asyncio.run(main())

@@ -48,10 +48,6 @@ function preTip(id: PreId): string {
 /** A class's colour on the RPG's palette (knight steel, rogue ember, mage violet, priest gold) for the class lines. */
 const clsHex = (id: HeroId) => PK.ready() ? PK.classHex(id === 'healer' ? 'priest' : id) : HERO_COLORS[id];
 
-const PHONE_NOTE: Record<string, [string, string]> = {
-  mom: ['MOM', 'calling...'], boss: ['BOSS', '"you there?"'], text: ['BABE', 'coming to bed?'], courier: ['COURIER', 'calling...'], friends: ['THE BOYS', 'group call'],
-};
-void PHONE_NOTE;
 
 // ---------------- UI panel ----------------
 export function entryIcon(e: BagEntry, size: number): string {
@@ -191,8 +187,6 @@ export function debugHtml(): string {
     <div class="row">${btn('dbgMood', 'Mood-20', '', 'sm')}${btn('dbgClock', '+1h', '', 'sm')}${btn('dbgDebt', 'Tired+20', '', 'sm')}${btn('dbgFloor', 'End floor', '', 'sm')}</div><div class="row">${btn('dbgRogue', HERO_NAME.rogue, '', 'sm')}${btn('dbgHook', 'Hook', '', 'sm')}${btn('dbgShove', 'Shove', '', 'sm')}</div><div class="row">${btn('dbgDog', 'Dog', '', 'sm')}${btn('dbgUnplug', 'Unplug', '', 'sm')}${btn('dbgLap', 'Lap', '', 'sm')}${launchT() >= 0 && launchT() < T.LAUNCH_SEC ? btn('dbgSkipLaunch', 'Skip the launch', '', 'sm gold') : ''}</div>
     ${n ? `<div class="dim">tutorial${tutCur() ? ` · up: ${tutCur()!.id} (${tutCur()!.def.form}) ${tutCur()!.t.toFixed(1)} s` : ''} · ${tutLog.slice(-6).map(l => `${l.clock} ${l.id} ${l.form[0]} ${l.secs}s ${l.how}`).join(' · ') || 'none yet'}</div>` : ''}
     <div class="dim">${scaleLine()} ${btn('dbgGrid', showGrid() ? 'Hide grid' : 'Show grid', '', 'sm')}</div>
-    <div class="dim">Redesign frame (V1): the mockup's renderer in the build</div>
-    <div class="row">${(['dungeon', 'battle', 'map', 'town', 'excel'] as const).map(k => btn('dbgFrame', k === 'excel' ? 'Q4' : k[0].toUpperCase() + k.slice(1), k, 'sm')).join('')}${btn('dbgFrame', 'Off', '', 'sm')}</div>
     <div class="dim">Sounds (${soundStatus().loaded}/${soundStatus().files} loaded${soundStatus().failed ? `, ${soundStatus().failed} failed` : ''}; loops toggle)</div>
     <div class="row sfx-board">${soundCues().map(c => btn('dbgSfx', c, c, 'sm')).join('')}</div>
   </div>`;

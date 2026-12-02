@@ -84,7 +84,7 @@ earlier nights stays on. What is not in yet does not happen and is not shown: no
   it sets the mood. One clock for the monitor, the chat and the sound: T starts when the chat comes up and stops while
   paused; the night's clock waits all through it. The beats: Windows 98 and the Age of Judgment icon (the broken halo)
   double-clicked (0 to 3.2 s); the engine's start-up lines (to 6.2); **Halsky Labs**, the publisher, its mark Paweł's
-  logo as a two-tone pixel mark (`HALSKY_MARK`, `tools/halsky_mark.py` from `design/v2/assets/`; to 10.6);
+  logo as a two-tone pixel mark (`HALSKY_MARK`, `tools/halsky_mark.py` from `docs/ref/`; to 10.6);
   **Procrastination Studios**, the developer, its sine scroller snaking under it (to 17; 2 s longer since #151 and #153 so the
   scroller can be read; both logos redrawn for #133: each holds once it is in and the next screen fades in over it,
   dithered, `LAUNCH_XFADE` in `aoj.js`); the title, rain and lightning over the fallen angel, the halo forged, JUDGMENT
@@ -98,7 +98,7 @@ earlier nights stays on. What is not in yet does not happen and is not shown: no
   sound (only the cues from 27 on; the theme from its offset there and the rain, both faded in over 1.5 s,
   `LAUNCH_LOGIN_SOUND_FADE_SEC`, and out over the fast part). F1's "Skip
   the launch" goes straight to its end and stops its sound; the bot sims and `test/` skip it. **Skip intro** (#191,
-  testing only, `TEST_SKIP_INTRO`, false for release): a small dashed button in the game chat while the launch and the
+  testing only, `TEST_SKIP_INTRO`: on in the playtest build, off in the release build, `npm run build:release`): a small dashed button in the game chat while the launch and the
   boys' chat hold the night; a click ends the launch (its sound stopped) and puts the chat down (it stays in The Boys'
   thread): the town, the night running. `python3 test/skipintro.py`. Its sound and music: [screen.md](screen.md), Audio.
 - **The boys' chat between the calls** (#109; `data/boys.ts`, `systems/boys.ts`): moments of the night post a line (or
@@ -236,7 +236,7 @@ Goblin Fuel lowers Tiredness and blocks microsleeps while the boost lasts (see [
 **Onboarding (the first night, #28).** No tutorial level and no walls of text; the first night teaches by
 happening.
 - **The title screen** (#198 to #201, 0.132.0 and 0.133.0; spec `claude/loot-night-title-handoff.md`, the package
-  `design/title/`; it replaced the stand-in of #195): the real game's title, full frame 640 × 360, outside the fiction
+  `design-archive-0.158:design/title/`; it replaced the stand-in of #195): the real game's title, full frame 640 × 360, outside the fiction
   (no desk, no webcam panel), shown only when the game opens. A PC-98 title screen in 16 Moonwell colours: the room
   over his right shoulder (the chair, the Zone headset lit cyan, the monitor, the window, the shelf, Goblin Fuel cans,
   her text on his phone), her leaning on the doorframe backlit by the hallway with the hall mirror behind her, the
@@ -286,7 +286,7 @@ happening.
   - Tests: `python3 test/title.py` (the picture and what moves against the stills 01 to 07 pixel for pixel outside the
     text, the text by place, a frame's cost; the intro: void at its start, the picture exactly at its end, its frames'
     cost; fresh tabs: a press during the intro, blocked sound, sound running, music off, a key's repeat, a new and a
-    saved profile; the theme's seam), `python3 test/titleaudio.py` (both presses recorded, for the ear).
+    saved profile; the theme's seam), `python3 test/scripts/titleaudio.py` (both presses recorded, for the ear).
 - **The first Monday, taught by playing** (#195; the cards it replaces: #124's four, Your party, How to hide, Your job,
   Tonight). After Let's go one **Heads-up**, "Raid night": "The boys are online. She thinks you're working." / "Loot
   deep. Don't get caught playing." / "Three stars: floor N, stay unseen, keep her happy." (tonight's floor: the Deep
@@ -511,7 +511,8 @@ happening.
   login), so it is read before the town comes in. The phone went down
   by itself at 38 s in 0.101.1; Paweł reversed it: the night starts when the player clicks the gold Let's go, which
   appears only then (no loading pill with a percentage before it: the monitor already shows the loading). Mike's Tab
-  tip was dropped from the first Monday's chat: the How-to cards teach it. Rejected: the phone going down by itself
+  tip was dropped from the first Monday's chat: the game teaches it (the How-to cards then; since 0.129 the tutorial's
+  Lessons, Pointers and Heads-ups, #194). Rejected: the phone going down by itself
   (the player should choose the moment), a dim pill before it's time (a button that does nothing).
 
 - **The developer's logo holds 2 s longer; its scroller snakes** (0.105.0, #151; 0.105.1, #153; Paweł, 2026-11-28):
@@ -570,8 +571,8 @@ happening.
 - **No tutorial in the chats** (0.102.0, #141; Paweł, 2026-11-27): the game chat is the game's log and the boys' chat
   is the boys. The first-time tips that spoke in the guild's voice from the feed went (they read as the game teaching
   through a friend's mouth), the boys' 20:00 lines stopped naming tonight's new mechanic, and feed lines lost their
-  instructions. Teaching lives where it says it is teaching: the How-to cards (with tonight's new tile) and the coach
-  marks. Her opening line stays, as something she says. Rejected: keeping the tips under a TIP tag (still a tutorial
+  instructions. Teaching lives where it says it is teaching: the tutorial's callouts (since 0.129 its Lessons, Pointers and
+  Heads-ups, #194; the How-to cards and the old coach marks before them). Her opening line stays, as something she says. Rejected: keeping the tips under a TIP tag (still a tutorial
   in the chat), rewording the boys' hints as jokes that still carry the rule.
 
 - **The morning in the redesign's look** (0.72, V10 #75): the page's morning draws from the game's numbers and lines
@@ -599,7 +600,7 @@ happening.
   duvet, her covered and comfy, only her feet out, suggestive only). My calls, for Paweł's review: green on her side
   facing you with a little smile (face down hid her); yellow with the blinds shut so her phone is the light; red with
   a pout (she went to sleep annoyed); her soles turned toward you (a 2D cheat; from the side they would be edge on).
-  Rejected: the 3D ray-marched pipeline (`design/redesign/page/tools/morning/`; it read as faux 3D, and a face from it
+  Rejected: the 3D ray-marched pipeline (`design-archive-0.158:design/redesign/page/tools/morning/`; it read as faux 3D, and a face from it
   would not have been hers); a close up of her face on the pillow (it lost the feet and the bed); her hair fanned round
   her head on the pillow (it read as a spiky halo; it falls to the side she lies on).
 - **She reads as an adult woman in the mornings** (0.138.1, #209; Paweł on 0.138.0: she looked chibi, like a child).

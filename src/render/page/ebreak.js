@@ -33,11 +33,6 @@ function camP(C, X, Y, Z) {
   const dx = X - C.E[0], dy = Y - C.E[1], dz = Z - C.E[2], z = dx * C.F[0] + dy * C.F[1] + dz * C.F[2];
   return [C.cx + (C.f * (dx * C.R[0] + dy * C.R[1] + dz * C.R[2])) / z, C.cy - (C.f * (dx * C.U[0] + dy * C.U[1] + dz * C.U[2])) / z, z];
 }
-// vanishing point of a world direction (null if it runs parallel to the picture)
-function camVP(C, d) {
-  const z = d[0] * C.F[0] + d[1] * C.F[1] + d[2] * C.F[2]; if (Math.abs(z) < 1e-6) return null;
-  return [C.cx + (C.f * (d[0] * C.R[0] + d[1] * C.R[1] + d[2] * C.R[2])) / z, C.cy - (C.f * (d[0] * C.U[0] + d[1] * C.U[1] + d[2] * C.U[2])) / z];
-}
 
 // ---------------------------------------------------------------- ray caster
 // prims: boxes (axis-aligned), capped cylinders (any axis, top optionally open), ellipsoids, discs. Each has a
@@ -47,7 +42,7 @@ const HT = { t: 0, P: [0, 0, 0], N: [0, 0, 0], face: 0, h: 0, su: 0, cu: 0, inne
 const box = (a, b, sh, o = {}) => ({ k: 0, a, b, sh, sw: o.shadow !== false, ...o });
 const rCyl = (o_, ax, L, r, sh, o = {}) => { const n = Math.hypot(...ax); return { k: 1, o: o_, A: ax.map((v) => v / n), L, r, sh, sw: o.shadow !== false, ...o }; };
 const ell = (c, r, sh, o = {}) => ({ k: 2, c, r, sh, sw: o.shadow !== false, ...o });
-let RT_T = 0, RT_F = 0, RT_H = 0, RT_SU = 0, RT_CU = 0, RT_IN = false, RT_NX = 0, RT_NY = 0, RT_NZ = 0;
+let RT_T = 0, RT_F = 0, RT_H = 0, RT_IN = false, RT_NX = 0, RT_NY = 0, RT_NZ = 0;
 function hitPrim(q, ox, oy, oz, dx, dy, dz, tmax) {
   if (q.k === 0) {
     let t0 = 1e-3, t1 = tmax, f = -1;
@@ -355,12 +350,6 @@ function mugPrims() {
   Q.push({ k: 4, c: [hx, hy, z], R, r: 0.66, sh: glazeSh, sw: true });   // a ring; its inner half is inside the mug's wall
   return Q;
 }
-function bagSh(h) {   // a crumpled crisp bag: silver foil, hard crinkles
-  const [X, , Z] = h.P, l = lit(h), c = vnoise(X * 1.3, Z * 1.3, 71), c2 = vnoise(X * 3.1, Z * 2.7, 72);
-  let v = 0.46 + 0.32 * (c > 0.6 ? 1 : c < 0.32 ? -0.55 : 0) + 0.12 * (c2 - 0.5);
-  const lab = rrect(X, Z, 34, -25, 9, 4.6, -0.25); if (lab) { v = lab[0] > 0.12 && lab[0] < 0.88 && Math.abs(lab[1] - 0.5) < 0.16 ? 0.8 : 0.42 + 0.2 * (c - 0.5); OUT.m = lab[0] > 0.12 && lab[0] < 0.88 && Math.abs(lab[1] - 0.5) < 0.16 ? M_STONE : M_DANGER; OUT.v = v * l; return; }
-  OUT.v = v * l; OUT.m = M_STONE;
-}
 const pedSh = (h) => { OUT.m = M_UMBER; OUT.v = (h.face === 5 ? 0.3 : h.face === 3 ? 0.34 : 0.18) * lit(h); };
 // a drawer front: lacquered greige, a lit top lip, slightly darker toward its foot
 const frontSh = (y0, y1) => (h) => { OUT.m = M_UMBER; const q = (h.P[1] - y0) / (y1 - y0); OUT.v = (h.face === 5 ? (q > 0.97 ? 0.44 : 0.27 + 0.06 * q) : h.face === 3 ? 0.42 : 0.2) * lit(h); };
@@ -436,7 +425,6 @@ function ebBake(key, C, prims, lights, amb = 0.16) {
 const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 const EBF = { buf: null, canvas: null };
-let EB_GUIDES = false;
 function ebLabel(s, x, y, idx = P.gold, align) { text(s, Math.round(x), Math.round(y), 'tiny', idx, { shadow: P.void, align }); }
 function ebArrow(x, y, dir, idx = P.gold) { const rows = dir === 'down' ? ['.x.', '.x.', 'xxx', '.x.'] : ['.x.', 'xxx', '.x.', '.x.']; spr(Math.round(x) - 1, Math.round(y), rows.map((r) => r), { x: idx }); }
 
@@ -477,14 +465,6 @@ function ebGrab(t) {
   return C;
 }
 const EB_SCENES = { 1: ebDrawer, 2: ebGrab };
-function drawEbScene(step, t) {
-  if (!EBF.buf) { EBF.buf = ebBuf(); EBF.canvas = document.createElement('canvas'); EBF.canvas.width = EBW; EBF.canvas.height = EBH; }
-  setRes(EBW, EBH); CLIP = null;
-  const C = (EB_SCENES[step] || ebDrawer)(t);
-  EBF.cam = C; if (EB_GUIDES) ebGuides(step);
-  ebCompose(EBF.buf, EBF.canvas.getContext('2d'), ebTint());
-  return EBF.canvas;
-}
 
 // ---------------------------------------------------------------- the window over the right screen (palette-exact UI)
 const EBWIN = { buf: null, canvas: null };
@@ -531,12 +511,6 @@ function ebDim(ctx) {
     D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2];
   }
   ctx.putImageData(img, 0, 0);
-}
-function drawEnergyBreak(ctx, step, t) {
-  EB_SCREEN = ctx.getImageData(9, 8, 474, 232);
-  ebDim(ctx);
-  ctx.drawImage(ebWindowCanvas(step, t), EB_WIN[0], EB_WIN[1]);
-  ctx.drawImage(drawEbScene(step, t), EB_SC[0], EB_SC[1]);
 }
 
 // ---------------------------------------------------------------- 3 Open: the whole can on its spot, seen from the
@@ -937,38 +911,6 @@ function ebToss(t) {
 EB_SCENES[5] = ebToss;
 
 // ---------------------------------------------------------------- perspective check (Show grid): the scene's own camera
-// draws its vanishing points, the horizon and a grid on the main plane; every edge in the picture should run along it
-function ebSeg(C, a, b, idx, dash = 0) {
-  const z0 = C.F[0] * (a[0] - C.E[0]) + C.F[1] * (a[1] - C.E[1]) + C.F[2] * (a[2] - C.E[2]), z1 = C.F[0] * (b[0] - C.E[0]) + C.F[1] * (b[1] - C.E[1]) + C.F[2] * (b[2] - C.E[2]);
-  if (z0 < 1 && z1 < 1) return;
-  if (z0 < 1 || z1 < 1) { const u = (1 - z0) / (z1 - z0), c = lerp3(a, b, u); if (z0 < 1) a = c; else b = c; }
-  const p = camP(C, ...a), q = camP(C, ...b), n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]));
-  for (let k = 0; k <= n; k++) { if (dash && Math.floor(k / dash) % 2) continue; const u = k / Math.max(1, n); putI(Math.floor(lerp(p[0], q[0], u)), Math.floor(lerp(p[1], q[1], u)), idx); }
-}
-function ebVPMark(C, d, idx, lab) {
-  const v = camVP(C, d); if (!v) return;
-  const x = clamp(v[0], 2, EBW - 3), y = clamp(v[1], 2, EBH - 3), inside = x === v[0] && y === v[1];
-  for (let k = -3; k <= 3; k++) { putI(Math.round(x) + k, Math.round(y), idx); putI(Math.round(x), Math.round(y) + k, idx); }
-  text(lab + (inside ? '' : ' (off frame)'), Math.round(x) + 5, Math.round(clamp(y, 2, EBH - 9)), 'tiny', idx, { shadow: P.void });
-}
-function ebGuides(step) {
-  const C = EBF.cam; if (!C) return;
-  const hz = camVP(C, [C.F[0], 0, C.F[2]]); if (hz && hz[1] > 0 && hz[1] < EBH) for (let x = 0; x < EBW; x += 2) putI(x, Math.round(hz[1]), P.gold);
-  if (step <= 3) {   // the desk top's grid (Y 75): depth lines to the vanishing point, cross lines level
-    for (let x = -96; x <= 64; x += 8) ebSeg(C, [x, 75, -82], [x, 75, 0], P.crimson, 2);
-    for (let z = -80; z <= 0; z += 8) ebSeg(C, [-96, 75, z], [64, 75, z], P.s6, 2);
-    if (step <= 2) for (const x of [4.4, 45.6]) for (const y of [0, 54, 72]) ebSeg(C, [x, y, -60], [x, y, 40], P.crimson, 2);
-  } else if (step === 4) {
-    for (let y = 60; y <= 200; y += 20) ebSeg(C, [-200, y, -70], [-200, y, 60], P.crimson, 2), ebSeg(C, [200, y, -70], [200, y, 60], P.crimson, 2);
-    for (const y of [85.5, 89, 149, 152]) ebSeg(C, [-200, y, -70], [200, y, -70], P.s6, 2);
-  } else {
-    for (let x = -120; x <= 92; x += 16) ebSeg(C, [x, 0, -150], [x, 0, 100], P.crimson, 2);
-    for (let z = -150; z <= 40; z += 16) ebSeg(C, [-200, 0, z], [92, 0, z], P.s6, 2);
-    for (const x of [-110, -50, 92]) ebSeg(C, [x, 0, -150], [x, 200, -150], P.s6, 2);
-  }
-  ebVPMark(C, [0, 0, -1], P.crimson, 'depth');
-  if (Math.abs(C.F[1]) > 0.05) ebVPMark(C, [0, -1, 0], P.s6, 'verticals');
-}
 
 // ================================================================ the game's energy break (V5, #70; grid doc 7c)
 // The game drives the five scenes: its rules (systems/monster.ts) and both physics (systems/fuelPhysics.ts: the drink's

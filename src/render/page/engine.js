@@ -172,7 +172,6 @@ function mulEllipse(cx, cy, rx, ry, f) {
   }
 }
 const grad = (x0, y0, x1, y1, v0, v1) => { const dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy || 1; return (x, y) => lerp(v0, v1, clamp(((x - x0) * dx + (y - y0) * dy) / L)); };
-const cyl = (x0, w, lo = 0.35, hi = 0.85) => (x) => lo + (hi - lo) * Math.sin(clamp((x - x0 + 0.5) / w) * Math.PI) * (1 - 0.35 * clamp((x - x0) / w));
 
 // ---------- layers ----------
 // copy a (horizontally periodic) layer into the frame with integer offset ox
@@ -240,12 +239,6 @@ function putI(x, y, idx) {
 }
 function rectI(x, y, w, h, idx) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) putI(i, j, idx); }
 function frameI(x, y, w, h, idx) { rectI(x, y, w, 1, idx); rectI(x, y + h - 1, w, 1, idx); rectI(x, y, 1, h, idx); rectI(x + w - 1, y, 1, h, idx); }
-function dimRect(x, y, w, h, g) {
-  for (let j = Math.max(0, y); j < Math.min(H, y + h); j++) for (let i = Math.max(0, x); i < Math.min(W, x + w); i++) {
-    if (CLIP && (i < CLIP[0] || j < CLIP[1] || i >= CLIP[2] || j >= CLIP[3])) continue;
-    B.G[j * W + i] = g;
-  }
-}
 function spr(x, y, rows, map) { rows.forEach((r, j) => [...r].forEach((c, i) => { if (map[c] != null) putI(x + i, y + j, map[c]); })); }
 
 // ---------- text (cached glyph masks, crisp at native size) ----------

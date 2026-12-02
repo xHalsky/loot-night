@@ -1,12 +1,12 @@
-# Screenshots: the three bosses mid-move and two packs of the roster (test/*.png). The floor map is test/dmap.py's;
-# the bosses beat by beat beside the references, test/v2_stills.py. Run after `npm run build`.
+# Screenshots: the three bosses mid-move and two packs of the roster (test/*.png). The floor map is test/scripts/dmap.py's.
+# Run after `npm run build`.
 import asyncio, sys
 from playwright.async_api import async_playwright
 async def act(pg, sel):
     await pg.evaluate("s=>{const e=document.querySelector(s); const m=/^\\[data-act=\\x22?(\\w+)\\x22?\\](?:\\[data-arg=\\x22?([^\\x22\\]]*)\\x22?\\])?$/.exec(s); if(!e && m){const b=document.createElement('button'); b.dataset.act=m[1]; if(m[2]!=null) b.dataset.arg=m[2]; document.getElementById('stage').appendChild(b); b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); b.remove(); return;} e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}))}", sel); await pg.wait_for_timeout(120)
 CLIP={'x':314,'y':16,'width':948,'height':464}   # the game screen (#49)
 async def boss_shot(pg, floor, name, defId, extra):
-    # the boss staged mid-move on its floor (the floor flow itself is test/routes.ts's and test/dmap.py's)
+    # the boss staged mid-move on its floor (the floor flow itself is test/routes.ts's and test/scripts/dmap.py's)
     await pg.evaluate("""([f,id,x])=>{const S=window.__lootnight.S; const n=S.g.night; n.floor=f; n.phase='battle'; n.reserve=[]; S.g.timeScale=0;
       n.enemies=[Object.assign({uid:990, defId:id, name:id, hp:1500, maxHp:1700, atk:28, armor:5, speed:8, atb:0, aliveSec:5, stunned:0, boss:true, flash:0, slot:5}, x)]}""", [floor, defId, extra])
     await pg.wait_for_timeout(400)

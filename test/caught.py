@@ -2,6 +2,7 @@
 # (flash, interlaced punch-in, shake) and holds her screen with the text window: the rung's face and what the catch
 # cost. A click during the scare does nothing (and never reaches the game); a click after it, a key, or the hold running
 # out puts it away. Screenshots test/shots/caught_*.png and a sheet test/shots/caught_sheet.png next to stills 031 to 033.
+# (the redesign's reference stills are archived in the git tag design-archive-0.158: missing here, the sheet shows the build alone)
 import asyncio, os
 from playwright.async_api import async_playwright
 from PIL import Image
@@ -76,7 +77,7 @@ async def main():
     W = 1280 * 2 + 8; sheet = Image.new('RGB', (W, len(rows) * 728), (20, 16, 26))
     for i, (n, im) in enumerate(rows):
         sheet.paste(im, (0, i * 728))
-        if n in pair: sheet.paste(Image.open(f'design/redesign/stills/{pair[n]}.png').convert('RGB').resize((1280, 720), Image.NEAREST), (1288, i * 728))
+        if n in pair and os.path.exists(f'design/redesign/stills/{pair[n]}.png'): sheet.paste(Image.open(f'design/redesign/stills/{pair[n]}.png').convert('RGB').resize((1280, 720), Image.NEAREST), (1288, i * 728))
     sheet.save('test/shots/caught_sheet.png'); print('sheet', sheet.size, [n for n, _ in rows])
     print('PASS' if not fails else f'FAILED {len(fails)}')
 asyncio.run(main())

@@ -7,7 +7,7 @@ always drops a rare; a boss drops `BOSS_DROPS` (3, the first a rare or better). 
 feather. The first legendary of a save drops within its first `LEGENDARY_FIRST_BY` (50) drops (`S.g.drops`), so on night 1. An item's main stats grow with its item level (= the floor) as fast as
 the enemies do (`STAT_BASE` in `src/data/items.ts`: attack +2, HP +9, armor +1.2 per level), while levels add only
 +4% (`HERO_LEVEL_SCALE`). So the party keeps up only by equipping what drops: about one upgrade a battle.
-Measured with the bots (`python3 test/balance.py 24 good 1500 gear` against the same without `gear`): a bot that
+Measured with the bots (`python3 test/scripts/balance.py 24 good 1500 gear` against the same without `gear`): a bot that
 never equips during the night wipes at the first boss in two nights of three and reaches floor 5.4; one that
 equips upgrades as they come reaches floor 9.3 with gear giving 62% of its attack and half its HP. Maps (`MAP_DROP_CHANCE`) and Phoenix Feathers
 (`FEATHER_DROP_CHANCE`) also drop.

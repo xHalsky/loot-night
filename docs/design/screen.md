@@ -51,8 +51,9 @@ set to 1, a draw that asks for a face, weight or slant the page hasn't loaded wa
 `test/fonts.py` checks every style is loaded and lands on whole pixels, and that the DOM's visible text asks only for
 loaded weights. The logos' faces (Cinzel, Cinzel Decorative, Syncopate, New Rocker, Grenze; the death screen's carved
 title) are art drawn at their art's sizes, not text styles. The DOM's last words (the old tooltip box, the drag
-ghost's hero name, Skip intro, F1's debug panel) are Pixelify Sans and Inter from Google Fonts at the weights
-`index.html` loads; their bold is 600, the loaded one. Rejected: the browser's bold of Tiny5 (it has none: a faked
+ghost's hero name, Skip intro, F1's debug panel) are Pixelify Sans, Inter and Patrick Hand, bundled like the rest
+(`src/assets/fonts/`, Fontsource's latin files; they came from Google Fonts until 0.161, which an offline Steam build
+can't reach) at the weights `style.css` registers; their bold is 600, the loaded one. Rejected: the browser's bold of Tiny5 (it has none: a faked
 bold smears like the overstrike did); an alias with no weight on Silkscreen's 700 file (it looked right, but a later
 "bold" on it would be faked on top).
 
@@ -100,9 +101,8 @@ panel's canvas, until the redesign draws them. Details: name, rarity, slot,
 item level and power, the affixes in two columns, and one Equip button per hero with the power change (▲ +4).
 They slow nothing: the fight and the clock keep going while you look (#49).
 
-**Loot pickup.** When the front hero walks over a drop, its name flies up from where it lay, in its rarity colour on
-a dark outline (`LOOT_FLY_SEC`; legendaries `LOOT_FLY_LEGENDARY_SEC`); a batch is spaced `LOOT_FLY_STAGGER_SEC`
-apart and fanned sideways. Its bag slot shines with a NEW badge for `BAG_NEW_SEC`, and a LOOT line goes to the feed.
+**Loot pickup** is by hand (#189; [loot.md](loot.md), You pick it up by hand): a drop clicked flies into the bag with
+its rarity's particles. Its bag slot gets a yellow outline for `BAG_NEW_SEC`, and a LOOT line goes to the feed.
 
 **The desk is drawn by the renderer** (V3, #68; grid doc §7): the whole right screen (492 × 360 on the grid) is one
 picture, `drawDeskLive` in `src/render/page/desk.js` from the view in `src/render/deskView.ts`, under the monitor's
@@ -398,7 +398,7 @@ front, below her: both read at once.
   | Headset worn | On his head, a cyan strip on each cup (the Zone's colour) | Gear |
 
   Art: one head pose; the emotes and the glasses as layers on the silhouette; gear as separate layers, so a
-  real-life upgrade (#4) is one more layer. `python3 test/him.py` shoots every row. Under Excel his lenses are
+  real-life upgrade (#4) is one more layer. `python3 test/scripts/him.py` shoots every row. Under Excel his lenses are
   grey-green (the desk's g6).
 - **His gaming chair** (V4, #69; grid doc 7k; Paweł's reference, no logos): one tall back with a broad arched top and
   no separate headrest, bolsters whose piping runs from the top corners down and in, outer piping down the lower

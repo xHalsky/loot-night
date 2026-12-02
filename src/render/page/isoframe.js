@@ -314,7 +314,7 @@ function isoFrame(F, t, lights, L, o) {
   for (let k = 0; k < CHIMS.length; k++) if (k % 2 === 0 || C_SPARK.some((c) => c[0] === CHIMS[k][0])) smoke(CHIMS[k][0], CHIMS[k][1], t, k, 12);
   for (const [sx, sy] of C_SPARK) for (let k = 0; k < 7; k++) { const q = (t * 0.7 + k / 7) % 1, x = sx + Math.round(Math.sin(k * 3 + t * 4) * 2 + q * 4), y = sy - Math.round(q * 20); put(x, y, 1 - q * 0.4, M_LOOT, 1); }
   const gate = o.live?.gate;
-  if (gate != null) isoDoors(Math.min(1, gate / 0.95) ** 0.8, t, lights);
+  if (gate != null) isoDoors(Math.min(1, gate / o.live.gateOpen) ** 0.8, t, lights);   // gateOpen: T.GATE_OPEN_SEC
   let heads = [];
   if (!o.noLife) {
     rainFx(F, t, 140, (x, y) => { const [i, j] = isoInv(x, y); return cZone(i, j) >= 1 && cZone(i, j) <= 3; });

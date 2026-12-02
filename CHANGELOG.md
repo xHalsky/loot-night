@@ -3,6 +3,37 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.161.0 (2026-12-02)
+
+**Cleanup pass, no gameplay changes** (#238; the code audit of 0.158.0, the Project doc `claude/loot-night-audit.md`,
+worked through on the `cleanup` branch, one commit per step). Seeded bot nights (good and idle, seeds 1 to 5 and 7, a
+4-night campaign) come out identical to 0.160.0's; the monkey test shows 0 page errors, 0 console errors and 0 bad state
+before and after.
+
+- **Tests run on every release.** `npm test` runs every `test/*.ts` and fails on any FAIL; the Pages workflow runs it
+  before the build. Fixed two stale tests: `launch.ts` still expected the How-to cards (gone since 0.129), and `asks.ts`
+  failed about one run in five (her ignored-towel peek could roll a lean in the doorway, which has no check). New:
+  `test/monkey.py` (the audit's random player through two weeks in the build) and `test/savecash.ts`.
+- **`design/` archived** (64 MB, 591 files: old handoff packages and diverged copies of the renderer) in the git tag
+  `design-archive-0.158`. Kept: the title's stills and the Halsky Labs logo source in `docs/ref/`, the title's bake in
+  `tools/title/`.
+- **About 2,400 lines of the renderer nothing reached** went: the fallbacks that kept Excel with Tetris, the Mac OS
+  taskbar and the old town panel in the build, the F1 "Redesign frame" and the mockup's scenes, the pre-iso town, the
+  How-to cards, the old coach marks and tooltips. Dead TypeScript exports, unused locals and 11 unused tuning keys went
+  too, and so did `deliverPackage` (the courier's parcel, an RPG item from real life). `GATE_OPEN_SEC` stays: the
+  cathedral doors' 0.95 s was written into the renderer, now it comes from tuning.
+- **The money is `cash` in the code** (it said `zl`, from when it was złoty): `S.g.cash`, `SHOP_PRICE`, `BOSS_CASH`,
+  `START_CASH`, `CASH_PER_VALUE`. The save key is unchanged; an older save's `zl` loads as cash.
+- **`test/` holds checks that can fail;** the 33 scripts without one (review stills, videos, balance reports) moved to
+  `test/scripts/`, 18 one-off or broken ones were deleted.
+- **Docs:** the README, ROADMAP and the bible no longer contradict the game (Custom Nights, the How-to cards, the
+  birthday gift); the superseded plans are in `docs/design/archive/`.
+- **Release items:** `npm run build:release` turns Skip intro off (the playtest build keeps it); the tab reads "Baby,
+  wait. I'm trying to loot!"; Pixelify Sans, Inter and Patrick Hand are bundled (they came from Google Fonts), so the
+  build needs no network.
+- Found on the way, not fixed here (Issues): #239 (herwin.py's cuddle check), #240 (Resume during the Goblin Fuel
+  break, from the monkey), #241 (browser checks that fail on main as well; none fails because of the cleanup).
+
 ## 0.160.0 (2026-12-02)
 
 - **The taskbar tooltips' titles are crisp** (#237; Paweł: Age of Judgment, Excel and Sleep smeared and doubled,

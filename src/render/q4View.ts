@@ -1,5 +1,5 @@
 // Q4 (#182 to #186; claude/loot-night-q4-handoff.md): what render/page/q4.js draws, shaped like the reference's run
-// state (design/q4/page/q4r.js, q4rRun's S) so its drawing ports as it is; and the mouse on it (the hover, a click's
+// state (design-archive-0.158:design/q4/page/q4r.js, q4rRun's S) so its drawing ports as it is; and the mouse on it (the hover, a click's
 // meaning from the page's q4rHit). The rules are systems/q4.ts.
 import { S, N } from '../core/state';
 import { T } from '../config/tuning';
@@ -17,7 +17,7 @@ export function q4View() {
     C: { cell: T.Q4_CELL, sum: T.Q4_SUM, save: T.Q4_SAVE, fillCd: T.Q4_FILL_REST_SEC, goldLife: T.Q4_GOLD_LIFE_SEC, roll: T.Q4_ROLL_SEC, digit: T.Q4_DIGIT_SEC },
     at: T.Q4_TITLE_AT, toyAt: T.Q4_TOY_AT, titles: Q4_TITLES,
     sheet: q.sheet, cells: q.cells, sums: q.sums, saves: q.saves, prev: n.prev, clearT: n.clearT, saveT: n.saveT,
-    life: q.life, title: q.title, tShown: q4Shown(), wallet: g.zl, shownWallet: shownWallet(), shownTonight: shownTonight(), pay: n.pay,
+    life: q.life, title: q.title, tShown: q4Shown(), wallet: g.cash, shownWallet: shownWallet(), shownTonight: shownTonight(), pay: n.pay,
     hustleTip: `Fresh at the desk: pay x${T.Q4_HUSTLE_MAX}, fading over ${T.HUSTLE_DECAY_SEC} s.`,   // its status-bar tip (#196)
     mult: q4Mult(t), hustleX: q4Hustle(), cellNow: T.Q4_CELL * (1 + T.Q4_VLOOKUP * own('vlookup')) * q4Mult(t) * q4Hustle(), rate: q4Rate(t),
     full, canType: q4CanType(), ready: q4Ready(), saveGold: q4SaveGold(), goldNow: q4GoldNow(), promoOn: q4PromoOn(), fillOk: q4FillOk(),
@@ -31,7 +31,6 @@ export function q4View() {
     mac: MACROS.map(m => ({ id: m.id, name: m.name, fx: m.fx, at: T.Q4_MACRO_AT[m.id], cost: macroCost(m.id), own: own(m.id) })),
   };
 }
-export type Q4ViewT = ReturnType<typeof q4View>;
 
 /** A click on Excel at (x, y) in the game screen's px: what it means (page/q4.js's q4rHit), done. */
 export function q4Click(x: number, y: number) {

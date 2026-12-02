@@ -78,7 +78,7 @@ ok(!launchHolds() && n.log.some(l => l.text.startsWith('Welcome to Age of Judgme
 ok(!!S.g.voice && !launchHolds(), 'and the phone stays up: Let\'s go is there now, the player clicks it (#142)');
 run(3); ok(!!S.g.voice, 'it waits for the player');
 chatDown();
-ok(!S.g.voice && S.g.howto === true && S.g.boysThread?.length === FIRST_CHAT.length + 1 && S.g.boysThread[1].text === "Billy: yo. realm's up", "Let's go: the chat in The Boys', the How-to cards next");
+ok(!S.g.voice && S.g.howto === false && S.g.boysThread?.length === FIRST_CHAT.length + 1 && S.g.boysThread[1].text === "Billy: yo. realm's up", "Let's go: the chat in The Boys', the night runs (no How-to cards since 0.129)");
 // the skip (F1)
 S.g = initialState(); S.g.day = 0; startNight(); run(5);
 skipLaunch();
@@ -113,7 +113,7 @@ ok(Math.abs(real - want) < 0.05 && want < 8, `the town in ${real.toFixed(2)} rea
 ok(N().clock === lc0, 'the night\'s clock waits all through it');
 run(0.2);
 ok(!launchHolds() && N().log.some(l => l.text.startsWith('Welcome to Age of Judgment')) && !!S.g.voice, 'at 40 s: the welcome, Let\'s go up');
-chatDown(); ok(!S.g.voice && S.g.howto === true, 'Let\'s go: How to hide next (Tuesday\'s new tile)');
+chatDown(); ok(!S.g.voice && S.g.howto === false, 'Let\'s go: the night runs (no How-to cards since 0.129)');
 // its sound: nothing before T 25 fires (the stepper starts at the login's T); the fast part's frames are not jumps
 fired = []; for (t = 25; t < 41;) { const r = launchRate(t, 25), d = (rnd() < 0.03 ? 0.1 : 1 / 60) * r; stepLaunchSheet(sorted, t, t + d, (at, cue) => fired.push([at, cue]), r); t += d; }
 ok(fired.length > 0 && fired.every(([at2]) => at2 > 25) && fired.length === sheet.sound.filter(([at2]) => at2 > 25).length, `from the login: the ${fired.length} cues after 25 s fire at the fast pace, none before`);

@@ -1,4 +1,4 @@
-import { S, N, type ChatLine } from '../core/state';
+import { S, type ChatLine } from '../core/state';
 
 // The phone's chats (V8, #73; grid doc 7f, decided 2026-11-20): her thread is kept for good across the nights; The
 // Boys' chat shows the last call's exchange until the next one. A grey separator (the day, or the time after a gap)

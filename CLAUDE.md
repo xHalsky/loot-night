@@ -16,8 +16,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
 | Content tables (enemies, items, lines) | `src/data/*.ts` |
 | Sounds | files `src/assets/sfx/` (baked by `tools/sfx/make.py`; your own in `own/` win), mix `src/data/sounds.ts` |
 | Design bible (one file per system) | `docs/design/` (start at `README.md`) |
-| Old design mockups | `design/mockups/` |
-| The visual redesign's handoff (page code, art, palettes, stills, specs snapshot) | `design/redesign/` |
+| Reference pictures still in use (the title's stills for `test/title.py`, the Halsky Labs logo source) | `docs/ref/` |
+| How the title's picture is made (the bake and its outputs) | `tools/title/` |
+| Old design handoffs (mockups, the redesign's and v2's page code, stills, palettes, Q4's reference) | archived in the git tag `design-archive-0.158`, not in the tree: `git show design-archive-0.158:design/q4/page/q4r.js`. Comments cite them as `design-archive-0.158:design/...` |
 | Tests | `test/` (see below) |
 
 ## Commands
@@ -25,7 +26,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npm install
     npm run dev                      # play locally
     npm run build                    # single-file dist/index.html
+    npm run build:release            # the release build: the testers' tools (Skip intro) off
     npx tsc                          # type check (must be clean)
+    npm test                         # every rule test (test/*.ts); CI runs it before each playtest build
     npx tsx test/sim.ts good         # headless bot plays one night, prints a JSON summary
     npx tsx test/sim.ts idle         # bot that never hides (should get caught)
     npx tsx test/alttab.ts           # alt-tab timing acceptance test
@@ -33,16 +36,18 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/noise.ts            # Noise by distance and masking
     npx tsx test/pour.ts             # Goblin Fuel drink: careless vs careful pours against the 60%/85% marks
     npx tsx test/routes.ts           # route choice: every feature and condition, the away pick (never a map)
-    npx tsx test/ranks.ts            # marching order and Garrote: auras, swaps, Hook and Shove, EXECUTE by rank
+    npx tsx test/positions.ts        # marching order and Hixx: auras, swaps, Hook and Shove, EXECUTE by position
     npx tsx test/runend.ts           # a night's end mid-run: Sleep banks, dawn and unplugged lose it, the warnings
     npx tsx test/loot.ts             # loot rules: affix lines, legendaries and sets (every rule)
     npx tsx test/tree.ts             # skill trees: costs, pairs, the ultimate's 6, respec, autocast, rules and stats
     npx tsx test/phone.ts            # the phone: night script, one demand at a time, speaker, Do Not Disturb, payouts
     npx tsx test/stars.ts            # stars: Deep, Unseen, Sweet, and the morning reward for each
     npx tsx test/toss.ts             # Goblin Fuel throw: hits and misses, missed cans stay and pile up
-    python3 test/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building
-    python3 test/campaign.py 8 4     # NIGHTS=4 bot campaigns: city builds per night (sim.ts NIGHTS=n)
-    python3 test/<name>.py           # Playwright screenshot scripts (Chrome at /usr/bin/google-chrome)
+    python3 test/scripts/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building
+    python3 test/scripts/campaign.py 8 4     # NIGHTS=4 bot campaigns: city builds per night (sim.ts NIGHTS=n)
+    python3 test/<name>.py           # Playwright checks in the browser (Chrome at /usr/bin/google-chrome)
+    python3 test/monkey.py           # after a build: a random player through two weeks; 0 errors, 0 bad state
+    python3 test/scripts/<name>.py   # stills, review videos and reports, no pass/fail (output in test/shots/)
     python3 test/sound.py            # after a build: every sound decodes in Chrome, her loops behave
     python3 tools/sfx/make.py [cue]  # re-bake sound files (Kenney CC0 + synthesis), needs ffmpeg
 
@@ -61,7 +66,9 @@ Debug overlay in game: F1.
    - The design bible (`docs/design/`) describes the game *as it is now*: edit the affected file in place, never append
      "round N" notes to it. Record the decision and rejected alternatives in that section.
 5. **Commit** with the issue numbers (`Fixes #12`), tag the version (`git tag v0.15.0`), push.
-6. **Publish** the build: claude.ai artifact slug `3ca28f2d-6c48-46ca-993c-0e84527c24de` (Loot Night – Night 1 prototype).
+6. **Publish** the build: push `main` to `playtest` (GitHub Pages deploys it: docs/playtest.md) and publish
+   `dist/index.html` to the claude.ai artifact slug `3ca28f2d-6c48-46ca-993c-0e84527c24de` ("Baby, wait. I'm looting!
+   Playtest Build").
 
 Only one session edits the design bible at a time; other sessions open Issues instead of editing it.
 
@@ -72,10 +79,14 @@ Tag pushes are refused by the proxy (#11): create version tags/releases from a l
 ## Conventions
 
 - Player-facing text: plain, short, funny where it fits. No em dashes.
-- The RPG plays it straight: plain fantasy names (WoW, D&D), one or two words, no real-life jokes in items,
-  enemies, skills or places. The jokes live in the real-life half and the friends' chat (#44).
-- Characters (her, the guy, the dog) go through `src/ui/pixel.ts` (vector shapes → hard edges → 1px outline).
-  They are placeholders for hand-made pixel sprites.
-- Three UI flavours: RPG (Pixelify Sans, stone/parchment), real life (Inter, iOS phone, modern OS),
-  her (Patrick Hand, warm, blueprint map).
-- Every minigame window needs the grey/red close button (`.mg-close`); every interrupt must be escapable.
+- The RPG plays it straight, in Age of Judgment's own world (`docs/design/aoj-world.md`): names of one or two words,
+  no real-life jokes in items, enemies, skills or places. The heroes are the friends' characters (Dutch, Hixx, Hudzor,
+  Arkbishop). The jokes live in the real-life half and the friends' chat (#44).
+- One 640 × 360 grid for everything, whole-number scales only; each font at its own size (`docs/design/screen.md`,
+  Text styles). Three palettes: the RPG's Moonwell 32, the desk's Graphite (real life: Windows 98 on the PC, the
+  phone's night-mode OS), her PC-98 16. Crimson is the angels' and danger's, gold is loot and the next action.
+- Characters are code-drawn placeholders for hand-made pixel sprites: the renderer's (`src/render/page/`) and the
+  webcam's her and him (`src/ui/her.ts`, `him.ts`, through `src/ui/pixel.ts`). Draw order follows depth in every pose;
+  she reads as an adult woman in every picture (#209).
+- Every minigame window has its close box (the grey disc with the red cross, `PK.closeBox`); every interrupt must be
+  escapable.

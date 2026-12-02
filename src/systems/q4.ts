@@ -6,15 +6,15 @@ import { toastAs, fmtClock } from '../core/fx';
 import { dayName } from './week';
 const toast = toastAs('EXCEL');
 
-// Q4, the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md, design/q4; docs/design/desk.md, Excel and Q4).
+// Q4, the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md, design-archive-0.158:design/q4; docs/design/desk.md, Excel and Q4).
 // One sheet: type the sales, Sum each month (a stamp rolls), Save the report; each pays more than the last, in dollars
 // into the wallet. Golden cells, toys on the toolbar, six macros that run all night, titles by lifetime dollars, each
-// promotion a mail from HR. A port of the reference's run (design/q4/page/q4r.js, q4rRun), stateful: every action
+// promotion a mail from HR. A port of the reference's run (design-archive-0.158:design/q4/page/q4r.js, q4rRun), stateful: every action
 // happens at Q4's clock (n.q4.t) and leaves times on what it made (cells, stamps, payments, particles), which
 // render/page/q4.js draws. Hustle, Noise and looking busy are the build's (handoff 2.9). Numbers in tuning.ts.
 
 const PENTA = [0, 2, 4, 7, 9];
-/** The cues Q4 played, newest last: [at, cue, rate, volume] (tests and the videos: test/q4video.py). */
+/** The cues Q4 played, newest last: [at, cue, rate, volume] (tests and the videos: test/scripts/q4video.py). */
 export const q4Heard: [number, string, number, number][] = [];
 
 export function newQ4Night(): Q4Night {
@@ -62,7 +62,6 @@ export const q4CanType = () => openCell() >= 0;
 const nq = () => N().q4;
 export const own = (id: MacroId | string) => sv().own[id] ?? 0;
 export const macroCost = (id: MacroId | string) => Math.round(T.Q4_MACRO_BASE[id] * T.Q4_MACRO_GROWTH ** own(id));
-export const q4Title = () => sv().title;
 /** The title the player has been told about (HR's mail opened): what is unlocked on screen. */
 export const q4Shown = () => sv().mailed;
 export const q4Up = () => { const n = N(); return n.monitor === 'excel' && !n.switching && n.monitorOff <= 0; };
@@ -115,7 +114,7 @@ export function shownWallet(): number {
   const n = nq(), T0 = n.t;
   let pend = 0;
   for (const [t, v] of n.pay) if (t > T0) pend += t - 0.3 < T0 ? v * ((t - T0) / 0.3) : v;
-  return S.g.zl - pend;
+  return S.g.cash - pend;
 }
 /** The full sheet stops the Intern until you collect (the taskbar's Excel button flashes; until AutoSum is owned). */
 export const q4SheetFull = () => own('intern') > 0 && !own('autosum') && sv().cells.every(cellDone);
@@ -149,7 +148,7 @@ const semi = (t: number) => (crunchOn(t) ? 7 : 0);   // Crunch time: the notes u
 // ---------------------------------------------------------------- paying, and the promotions
 function earn(t: number, amt: number, land: number) {
   const n = nq(), q = sv();
-  S.g.zl += amt; q.life += amt; n.tonight += amt; n.pay.push([land, amt]);
+  S.g.cash += amt; q.life += amt; n.tonight += amt; n.pay.push([land, amt]);
   checkPromo(land);
 }
 /** A title earned: one at a time (the next waits for this one's mail to close). Its mail opens 0.3 s after the
@@ -249,8 +248,8 @@ function doSave(t: number, by: 'you' | 'macro') {
 function doBuy(t: number, id: string) {
   const q = sv(), n = nq(), k = MACROS.findIndex(m => m.id === id), m = MACROS[k];
   if (!m || q4Shown() < T.Q4_MACRO_AT[id]) return;
-  const c = macroCost(id); if (S.g.zl < c) return;
-  S.g.zl -= c; q.own[id] = own(id) + 1;
+  const c = macroCost(id); if (S.g.cash < c) return;
+  S.g.cash -= c; q.own[id] = own(id) + 1;
   if (id === 'intern') n.internNext = t + T.Q4_INTERN_SEC / own('intern');
   if (id === 'pivotm') n.pivotNext = t + 1 / (T.Q4_PIVOTM_TURNS * own('pivotm'));
   if (id === 'autosum') n.autoAt = Infinity;
@@ -284,7 +283,7 @@ export function q4Do(e: Q4Act) {
       cue(t, 'q4_goldgrab');
       if (g.out === 'bonus') { const amt = Math.max(T.Q4_BONUS_PAY * cellPay(t, 'you'), T.Q4_BONUS_MACRO_SEC * q4Rate(t)); earn(t, amt, fly(t + 0.05, gx + gw / 2, gy + 3, 8, 'coin', 0.5, 0.04) + 0.15); log(t, 'Golden cell: Bonus, 20 cells\' pay', amt); }
       else if (g.out === 'crunch') { n.crunchFrom = t; n.crunchUntil = t + T.Q4_CRUNCH_SEC; log(t, 'Golden cell: Crunch time, x5 for 8 s', 0); }
-      else { let k = 0; const w0 = S.g.zl; for (let i = 0; i < 15; i++) if (!cellDone(q.cells[i])) typeAt(t + 0.05 + T.Q4_FILL_TICK_SEC * k++, 'you', i, true); log(t, 'Golden cell: Copy-paste, ' + k + ' cells', S.g.zl - w0); }
+      else { let k = 0; const w0 = S.g.cash; for (let i = 0; i < 15; i++) if (!cellDone(q.cells[i])) typeAt(t + 0.05 + T.Q4_FILL_TICK_SEC * k++, 'you', i, true); log(t, 'Golden cell: Copy-paste, ' + k + ' cells', S.g.cash - w0); }
       break;
     }
     case 'sort': {
@@ -299,10 +298,10 @@ export function q4Do(e: Q4Act) {
     case 'fill': {
       if (q4Shown() < T.Q4_TOY_AT.fill || t < n.fillReady) break;
       const i0 = q.cells.findIndex(c => !cellDone(c)); if (i0 < 0) break;
-      const c = Math.floor(i0 / 5); let k = 0; const w0 = S.g.zl;
+      const c = Math.floor(i0 / 5); let k = 0; const w0 = S.g.cash;
       for (let r = 0; r < 5; r++) if (!cellDone(q.cells[c * 5 + r])) typeAt(t + T.Q4_FILL_TICK_SEC * k++, 'you', c * 5 + r, true);
       burst(t, 208, 31, 10, 'spark', ['wnavy', 'gold', 'copper'], 60, 0.4, 60);
-      n.fillReady = t + T.Q4_FILL_REST_SEC; n.fillT = t; pressed('fill'); log(t + 0.2, 'Filled down ' + Q4_MON[c] + ', ' + k + ' cells', S.g.zl - w0);
+      n.fillReady = t + T.Q4_FILL_REST_SEC; n.fillT = t; pressed('fill'); log(t + 0.2, 'Filled down ' + Q4_MON[c] + ', ' + k + ' cells', S.g.cash - w0);
       cue(t, 'q4_fill');
       break;
     }
@@ -330,7 +329,7 @@ export function q4Key(k: string, ctl: boolean, alt: boolean): boolean {
   if (['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'g', 'G', 'h', 'H'].includes(k) || /^F\d+$/.test(k)) return false;
   if (ctl && !/^[sSdD]$/.test(k)) return false;
   if (alt && !/^[mM]$/.test(k)) return false;
-  const n = nq(), q = sv(), lab = k === ' ' ? 'Space' : ctl ? 'Ctrl+' + k.toUpperCase() : alt ? 'Alt+M' : k.length === 1 ? k.toUpperCase() : k.replace('Arrow', '');
+  const n = nq(), lab = k === ' ' ? 'Space' : ctl ? 'Ctrl+' + k.toUpperCase() : alt ? 'Alt+M' : k.length === 1 ? k.toUpperCase() : k.replace('Arrow', '');
   const typeOr = (): Q4Act => (q4CanType() ? { a: 'type' } : { a: 'ding', tip: q4Ready() ? 'Report done. Save it: Ctrl+S.' : 'Month full. Sum it: Space.' });
   const locked = (at: number) => ({ a: 'ding', tip: 'Unlocks at ' + Q4_TITLES[at] + '.' });
   let ev: Q4Act | null = null;
@@ -340,7 +339,7 @@ export function q4Key(k: string, ctl: boolean, alt: boolean): boolean {
   else if (alt) ev = { a: 'focus' };
   else if (n.focus && k === 'Escape') ev = { a: 'focus', close: true };
   else if (n.focus && (k === 'ArrowUp' || k === 'ArrowDown')) ev = { a: 'focus', d: k === 'ArrowUp' ? -1 : 1 };
-  else if (n.focus && k === 'Enter') { const m = MACROS[n.focusK], at = T.Q4_MACRO_AT[m.id]; ev = q4Shown() < at ? locked(at) : S.g.zl >= macroCost(m.id) ? { a: 'buy', id: m.id } : { a: 'ding', tip: 'Not enough money yet: ' + money(macroCost(m.id)) + '.' }; }
+  else if (n.focus && k === 'Enter') { const m = MACROS[n.focusK], at = T.Q4_MACRO_AT[m.id]; ev = q4Shown() < at ? locked(at) : S.g.cash >= macroCost(m.id) ? { a: 'buy', id: m.id } : { a: 'ding', tip: 'Not enough money yet: ' + money(macroCost(m.id)) + '.' }; }
   else if (k === 'Escape') return false;   // nothing picked: the build's Esc (pause)
   else if (k === ' ') ev = q4GoldPick() || { a: 'ding', tip: q4Ready() ? 'Report done. Save it: Ctrl+S.' : 'Space presses what is gold. Type with the other keys.' };
   else ev = typeOr();
@@ -413,7 +412,7 @@ export function q4Scene(o: { cells?: number[]; sums?: (Q4StampName | null)[]; wa
   (o.cells ?? []).forEach((v, i) => { if (v) q.cells[i] = { v, t: -50, by: 'you' }; });
   (o.sums ?? []).forEach((st, c) => { if (st) { const total = [0, 1, 2, 3, 4].reduce((a, r) => a + (q.cells[c * 5 + r]?.v ?? 0), 0); q.sums[c] = { t: -49, total, st, land: -48, amt: 0, c }; } });
   q.firstSum = o.firstSum ?? !q.sums.some(Boolean);
-  S.g.q4 = q; S.g.zl = o.wallet ?? 0;
+  S.g.q4 = q; S.g.cash = o.wallet ?? 0;
   const n = N().q4 = newQ4Night(); n.tonight = o.wallet ?? 0;   // the reference's money: what came in tonight before the scene
   n.hustle = 1; n.tin = o.tin ?? 0; n.charge = 0;
   n.lastIn = o.lastIn ?? (o.cells ? -50 : null);

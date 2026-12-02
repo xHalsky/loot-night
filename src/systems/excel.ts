@@ -7,7 +7,7 @@ import { toastAs } from '../core/fx';
 import { q4Enter } from './q4';
 const toast = toastAs('EXCEL');   // feed tag (#49)
 
-// Excel, the cover screen. Since #55 it is Q4, the clicker that pays zl (systems/q4.ts); this file is the alt-tab.
+// Excel, the cover screen. Since #55 it is Q4, the clicker that pays dollars (systems/q4.ts); this file is the alt-tab.
 
 /** Alt-tab is not instant: the screen goes through an old-Windows mode switch for a random 1.0-2.5 s.
  *  Until it finishes you are still on the screen you switched FROM (that is what she sees), and input is blocked. */

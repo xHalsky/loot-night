@@ -8,7 +8,7 @@ import { sfx } from '../ui/audio';
 import { toastAs } from '../core/fx';
 const toast = toastAs('SHOP');
 
-// The Shop app (step 4.6, #55; docs/design/desk.md, the Shop): real-life upgrades for zl. Buying is instant; the
+// The Shop app (step 4.6, #55; docs/design/desk.md, the Shop): real-life upgrades for dollars. Buying is instant; the
 // phone is in your hand (hands busy) while you shop. What lasts is saved in S.g.owned; one-use things once a night.
 
 export type ShopState = 'buy' | 'dear' | 'owned' | 'tonight' | 'soon' | 'full' | 'inhome';
@@ -21,12 +21,12 @@ export function shopState(id: ShopId): ShopState {
   if (it.kind === 'own' && owns(id)) return 'owned';
   if (it.kind === 'night' && n.shopTonight.includes(id)) return 'tonight';
   if (id === 'fuel' && S.g.monsters >= T.MONSTER_DRAWER) return 'full';
-  return S.g.zl >= T.SHOP_ZL[id] ? 'buy' : 'dear';
+  return S.g.cash >= T.SHOP_PRICE[id] ? 'buy' : 'dear';
 }
 export function shopBuy(id: ShopId): boolean {
   if (shopState(id) !== 'buy') return false;
   const n = N(), it = SHOP_ITEMS.find(i => i.id === id)!;
-  S.g.zl -= T.SHOP_ZL[id];
+  S.g.cash -= T.SHOP_PRICE[id];
   if (it.kind === 'own') S.g.owned.push(id);
   if (it.kind === 'night') n.shopTonight.push(id);
   if (id === 'fuel') { const got = Math.min(T.SHOP_FUEL_CANS, T.MONSTER_DRAWER - S.g.monsters); S.g.monsters += got; toast(`Goblin Fuel: +${got} cans in the drawer.`, '#9fe08a'); }

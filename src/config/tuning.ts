@@ -1,3 +1,4 @@
+import { RELEASE } from './build';
 // Every tunable number lives here (docs/design/README.md, rules for builders).
 // Times: night clock in minutes after midnight of the evening (20:00 = 1200, 01:00 = 1500).
 
@@ -5,7 +6,7 @@
 export interface NightPlan { day: string; adds: string[]; visits: number; bed: number; end: number; dog: [number, number, number] | null; friends: number; first?: string; teases?: [number, number] }
 
 export const T = {
-  TEST_SKIP_INTRO: true,         // testing only (#191): a small "Skip intro" button while the launch, the boys' chat and the How-to cards hold the night; false for release
+  TEST_SKIP_INTRO: !RELEASE,     // testing only (#191): a small "Skip intro" button while the launch and the boys' chat hold the night; off in the release build (config/build.ts, #238)
   // --- Night clock ---
   NIGHT_START: 20 * 60,
   BEDTIME: 25 * 60,
@@ -343,7 +344,6 @@ export const T = {
   TRASH_GHOST_SCALE: 0.6,         // the item in hand shrinks to this over the trash can, so the bin and its glow show round it (#148)
   TRASH_DROP_W: 90,               // the trash takes a dragged item anywhere this wide along the panel's footer, from its right edge (#227; the bin is 17)
   TRASH_CLAP_SEC: 0.35,           // the bag's trash can (#148): its lid claps shut over this long after an item goes in
-  LOOT_FLY_SEC: 1.6, LOOT_FLY_LEGENDARY_SEC: 2.6, LOOT_FLY_STAGGER_SEC: 0.3,   // picked-up loot: its name flies up from the floor (#49)
   POWER_PER_ILVL: 10,             // item power = 10 x item level x rarity multiplier; hero Power = average of 6 slots
   POWER_BEHIND: 0.85,             // a hero under this share of the party's best Power gets a 'needs gear' tag
   DROP_WAIT_SEC: 8,
@@ -450,12 +450,10 @@ export const T = {
   NOISE_CRIT: 3, NOISE_ABILITY: 3.5, NOISE_BOSS_KILL: 20, NOISE_VAULT: 30, NOISE_LEVEL: 6,
 
   // --- Visits (night 1: Peek only) ---
-  VISIT_INTERVAL_SEC: [60, 90] as [number, number],
   VISIT_FIRST_DELAY_SEC: 35,
   TELEGRAPH_SEC: { far: 5, hall: 3, handle: 0.9 },   // handle stage < the shortest alt-tab lag: too late to switch
   VISIT_IN_SEC: 2.5,
   FAKEOUT_CHANCE: 0.2,
-  VISIT_RED_SPEEDUP: 0.7,
   PEEK_PASS_MOOD: -5,
   // Visit types (Monday set). Weights when she comes to your door; Cuddle only while she is happy (green).
   // The type depends on what she was doing (VISIT_BIAS, docs/design/her.md); VISIT_RANDOM of the time it ignores that
@@ -601,16 +599,15 @@ export const T = {
   // rude twice: Discord rings at full volume. Declined: chat spam.
   FRIENDS_TIMER: 8, FRIENDS_TALK_SEC: 8, FRIENDS_RUDE_NOISE: 8, FRIENDS_MAX_MISSES: 2,
   FRIENDS_FAIL_NOISE: 30, FRIENDS_DECLINE_NOISE: 15, FRIENDS_BUFF_DMG: 0.2, FRIENDS_BUFF_SPD: 0.1,
-  MOM_TIMER: 8, MOM_FAIL_MOOD: 10, MOM_BEATS: 2, MOM_MAX_MISSES: 3, MOM_SWEEP_SEC: 2.4, MOM_ZONE: 0.3, MOM_READ_SEC: 1.6,   // she talks first (marker waits), then you reply
+  MOM_TIMER: 8, MOM_FAIL_MOOD: 10, MOM_BEATS: 2, MOM_MAX_MISSES: 3, MOM_SWEEP_SEC: 2.4, MOM_ZONE: 0.3,   // she talks first (marker waits), then you reply
   BOSS_WINDOW_SEC: 10, BOSS_ROWS: 1,
-  BOSS_ZL: 50,                    // answering the boss: overtime pay in dollars (not gold: money rule). Ignoring him costs nothing
+  BOSS_CASH: 50,                    // answering the boss: overtime pay in dollars (not gold: money rule). Ignoring him costs nothing
   TEXT_CHAT_SEC: 8,
   FACE_UNLOCK_SEC: 1.2,           // hold the phone to your face
-  SLIDE_DIST: 150, DOOR_DIST: 70, TAKE_DIST: 170, PULL_DIST: 60, TOSS_DIST: 130,
 
-  // --- Q4, the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md 2.10, design/q4): *start* values, to be
+  // --- Q4, the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md 2.10, design-archive-0.158:design/q4): *start* values, to be
   // tuned in the playtests. Type the sales, Sum each month, Save the report; each pays, times the title, Crunch time,
-  // Sort and Hustle (what you do) or Power Query (what the macros do). Dollars, in the wallet (S.g.zl).
+  // Sort and Hustle (what you do) or Power Query (what the macros do). Dollars, in the wallet (S.g.cash).
   Q4_CELL: 0.05,                  // $ a typed cell
   Q4_SUM: 0.60,                   // $ a Sum, times its stamp
   Q4_SAVE: 1.20,                  // $ a Save, plus each stamp's extra (x - 1) times Q4_SUM again
@@ -660,21 +657,22 @@ export const T = {
   Q4_MAIL_VOL: 0.32, Q4_BIN_VOL: 0.09,   // HR's mail chime, and the bin's crunch about 8 dB (RMS) under it (the page's)
 
   // --- The Shop app (step 4.6, #55; prices from grid doc 7i, to be tuned in playtests) ---
-  SHOP_ZL: { fuel: 29, chew: 29, keys: 249, fridge: 599, chair: 899, phone: 2999, flowers: 49, fluffy: 79, knee: 99, fury: 129, pjset: 149, cathoodie: 199, mirror: 199, vacuum: 899, speaker: 199, tv: 149, seal: 39, tea: 25 } as Record<string, number>,
+  SHOP_PRICE: { fuel: 29, chew: 29, keys: 249, fridge: 599, chair: 899, phone: 2999, flowers: 49, fluffy: 79, knee: 99, fury: 129, pjset: 149, cathoodie: 199, mirror: 199, vacuum: 899, speaker: 199, tv: 149, seal: 39, tea: 25 } as Record<string, number>,
   SHOP_FUEL_CANS: 4,              // Goblin Fuel: a pack of four for the drawer (MONSTER_DRAWER holds 8)
   SHOP_CHEW_SEC: 120,             // the dog chew: his next visit comes this much later
   SHOP_CHAIR_TIRED: 0.85,         // the ergo chair: Tiredness builds at this rate
   SHOP_FLOWERS_GOODWILL: 20,      // flowers for her: Goodwill at once
 
-  // --- Economy --- (real money: the names say ZL and the save field is `zl`, from when it was złoty; it shows in dollars, the same numbers, #105)
-  START_GOLD: 100, START_ZL: 50,
+  // --- Economy --- (real money is dollars: S.g.cash and the *_CASH / SHOP_PRICE keys; until 0.161 they were zl, from
+  // when it was złoty, #105, and an old save's `zl` loads as cash: systems/save.ts)
+  START_GOLD: 100, START_CASH: 50,
   FLOOR_GOLD_BASE: 5, FLOOR_GOLD_PER: 3,   // a cleared floor pays BASE + PER x floor: steady income besides selling drops (#2)
   // Alt-tab lag: every switch between the game and Excel blacks out the screen like a fullscreen game
   ALT_TAB_LAG_SEC: [1.0, 2.5] as [number, number],
   IDENTIFY_COST: { epic: 40, legendary: 100 },
   UNIDENTIFIED_VENDOR_MULT: 0.5,
   SALVAGE_YIELD: [1, 2, 4, 8, 16],
-  ZL_PER_VALUE: 1 / 6,
+  CASH_PER_VALUE: 1 / 6,
   MARKET_RANGE: [0.8, 1.3] as [number, number],
   // Gold sinks after the city (#221; docs/design/city.md): they never run out.
   // The Merchant gambles (Diablo 2's way): gold for an item of a slot you pick, at your record depth, rarity unknown

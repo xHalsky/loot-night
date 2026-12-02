@@ -69,7 +69,7 @@ export function deviceBlocked(id: DeviceId | 'tea'): string {
   if (phoneDead()) return 'The phone is dead';
   if (id === 'tea') {
     if ((h.uses.tea ?? 0) >= T.TEA_MAX) return `${T.TEA_MAX} of ${T.TEA_MAX} tonight`;
-    if (S.g.zl < T.SHOP_ZL.tea) return `Needs $${T.SHOP_ZL.tea}`;
+    if (S.g.cash < T.SHOP_PRICE.tea) return `Needs $${T.SHOP_PRICE.tea}`;
   } else {
     if (!owns(id)) return 'Not installed';
     if (id === 'vacuum' && h.vac) return 'Running';
@@ -117,7 +117,7 @@ export function useDevice(id: DeviceId, room: Room = 'living'): boolean {
 export function orderTea(): boolean {
   if (deviceBlocked('tea')) { sfx.bad(); return false; }
   const h = H();
-  S.g.zl -= T.SHOP_ZL.tea; drain(T.HOME_BATT.tea);
+  S.g.cash -= T.SHOP_PRICE.tea; drain(T.HOME_BATT.tea);
   h.uses.tea = (h.uses.tea ?? 0) + 1; h.bells.push(N().threat + T.TEA_DELAY_SEC);
   sfx.coin(); toast('Bubble tea ordered. The doorbell in 2 min.', '#9fe08a');
   return true;

@@ -30,11 +30,6 @@ function inPointed(x, y, ax, springY, hs, rf = 1.35) {
   const R = hs * rf, off = R - hs, dy = y + 0.5 - springY, a = x + 0.5 - (ax + off), b = x + 0.5 - (ax - off);
   return a * a + dy * dy <= R * R && b * b + dy * dy <= R * R;
 }
-function skull_shadowed(x, y, v, mat = M_UMBER) {
-  ['.###.', '#####', '#o#o#', '##.##', '.#.#.'].forEach((r, j) => [...r].forEach((c, i) => {
-    if (c === '#') put(x + i, y + j, v * (i < 2 ? 1.08 : i > 3 ? 0.78 : 0.95), mat); else if (c === 'o') put(x + i, y + j, 0.03, M_STONE);
-  }));
-}
 function bones(x, y, v) { line(x, y, x + 7, y - 1, v, M_UMBER); put(x - 1, y, v, M_UMBER); put(x - 1, y + 1, v, M_UMBER); put(x + 8, y - 2, v, M_UMBER); put(x + 8, y - 1, v, M_UMBER); }
 // Solomonic (twisted) column with undulating silhouette
 function solomonic(cx, y0, y1, w, d = 1, mat = M_STONE) {
@@ -254,12 +249,6 @@ function potionCart(cx, fy, t, o = {}) {   // o.fell: the third bottle has falle
 
 // ---------------------------------------------------------------- per-frame bits
 const MOTES = Array.from({ length: 46 }, (_, k) => ({ x: hash(k, 1, 7) * 640, y: 20 + hash(k, 2, 7) * 180, s: 0.45 + hash(k, 3, 7) * 1.1, ph: hash(k, 4, 7) * 6.28 }));
-function flame_shadowed(x, y, t, seed, big) {
-  const f = hash(Math.floor(t * 14), seed, 3), h = (big ? 3 : 2) + (f > 0.6 ? 1 : 0), lean = f < 0.2 ? -1 : f > 0.85 ? 1 : 0;
-  for (let k = 0; k < h; k++) put(Math.round(x + (k === h - 1 ? lean : 0)), y - 1 - k, k === 0 ? 1 : 0.92 - k * 0.08, M_UMBER, 1);
-  if (big) put(Math.round(x) - 1, y - 2, 0.75, M_UMBER, 1);
-  return f;
-}
 function drawMist(F, cam, t, ms) {
   const dens = ms ? ms.a : 1, mm = ms ? ms.mat : M_DUSK;
   for (let y = 158; y < H; y++) {

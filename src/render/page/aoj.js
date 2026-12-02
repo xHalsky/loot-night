@@ -1,5 +1,5 @@
 // ===========================================================================
-// AGE OF JUDGMENT, the v2 redesign (design/v2/, docs/design/aoj-world.md; #127 to #131), ported from its samples page.
+// AGE OF JUDGMENT, the v2 redesign (design-archive-0.158:design/v2/, docs/design/aoj-world.md; #127 to #131), ported from its samples page.
 // Built on the Game Frame's renderer (engine.js), its crypt, heroes and HUD.
 // The premise: when the sky passed judgment, iron angels came down burning and died where they fell. The world was
 // rebuilt on their bodies. Ravenhold stands in the ribcage of one; under the crypts, something grows in its body.
@@ -304,65 +304,6 @@ function cryptTells() {
 }
 
 // ---------------------------------------------------------------- Ravenhold, AoJ: rain, wet streets, the iron gate, the halo (W2, #128)
-// In the build: town.js screenTown runs ravenholdIron on its layer once, when it is built (and rebuilt for a building's
-// new level), and townRain every frame after the town's life, under its UI (signs and outlines are the UI layer).
-// The approved 16-bit town, plus: it rains, the streets shine with puddles and lantern reflections, the portal is
-// framed by two pairs of colossal iron ribs rising out of the court (the town sits in the angel's chest, a crimson
-// heart-light where they meet). The plaza's iron saint is the town's (townlore.js, #224; it replaced the fountain).
-const STREETS = () => [...TW.ew.map(([y, h]) => [0, y, W, h]), ...TW.ns.map(([x, w]) => [x, 10, w, H]), [TW.ave[0], 131, TW.ave[1], H], TW.plaza, TW.court];
-function ravenholdIron(L) {
-  bind(L); MAT = M_STONE; EMI = 0; TAG = 0; CLIP = null;
-  // puddles on the streets: dark mirrors with a pale rim on their far edge
-  const SR = STREETS();
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (!SR.some(([rx, ry, rw, rh]) => x >= rx && x < rx + rw && y >= ry && y < ry + rh)) continue;
-    const i = y * W + x; if (L.BT && L.BT[i]) continue;
-    const n = vnoise(x / 9, y / 4, 811) * 0.7 + vnoise(x / 3, y / 2, 812) * 0.3; if (n < 0.6) continue;
-    const up = vnoise(x / 9, (y - 1) / 4, 811) * 0.7 + vnoise(x / 3, (y - 1) / 2, 812) * 0.3;
-    L.V[i] = up < 0.6 ? 0.62 : 0.2 + 0.08 * vnoise(x / 5, y, 813); L.M[i] = M_STONE; L.E[i] = 0; L.DX[i] = 0;
-  }
-  // the iron ribs: two pairs rising out of the court, arching in over the portal
-  DXV = 6;
-  const rib = (side, x0, y0, x1, y1, bend, w) => {
-    const n = 160; let prev = null;
-    for (let s = 0; s <= n; s++) {
-      const q = s / n, x = x0 + (x1 - x0) * q ** 2.2, y = y0 + (y1 - y0) * Math.sin(q * Math.PI / 2) - bend * Math.sin(q * Math.PI) * 0;
-      if (prev) { const dx = x - prev[0], dy = y - prev[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
-        for (let o = -w / 2; o <= w / 2; o += 0.5) {
-          const u = (o + w / 2) / w, lu = side < 0 ? u : 1 - u;   // lu: 0 at the lit (outer) edge
-          let v = lu < 0.14 ? 0.62 : lu < 0.3 ? 0.34 : lu > 0.86 ? 0.04 : 0.16 + 0.06 * Math.sin(lu * Math.PI);
-          if (s % 9 === 0 && lu > 0.3 && lu < 0.75) v = 0.78;
-          if (s % 9 === 1 && lu > 0.3 && lu < 0.75) v = 0.06;
-          put(Math.round(x + nx * o), Math.round(y + ny * o), v, M_STONE, 0);
-        } }
-      prev = [x, y];
-    }
-  };
-  rib(-1, 133, 58, 165, 3, 6, 5); rib(1, 201, 58, 169, 3, 6, 5);
-  rib(-1, 121, 66, 165, -4, 12, 8); rib(1, 213, 66, 169, -4, 12, 8);
-  for (const [x, y] of [[124, 64], [210, 64], [133, 58], [201, 58]]) { ellipse(x + 0.5, y + 1.5, 4, 2, 0.08, M_STONE, 0); }
-  ellipse(167.5, 2.5, 4, 3.5, 0.2, M_STONE, 0); eyeLight(167, 2, 0, 1, true);
-  DXV = 0;
-}
-function townRain(F, t, lights) {
-  // lantern and brazier reflections on the wet stones: shimmering streaks below each light
-  const refl = (lx, ly, len, v) => { for (let j = 2; j < len; j++) { const y = ly + j, x = lx + Math.round(Math.sin(t * 3 + j * 0.9 + lx) * 0.7), i = y * W + x; if (y >= H || F.T[i]) continue; if (BAYER8[((y & 7) << 3) | (x & 7)] < (1 - j / len) * 0.8) put(x, y, v - j * 0.03, M_UMBER, 1); } };
-  for (const [lx, ly] of LANTERNS) refl(lx, ly - 6, 13, 0.82);
-  for (const [bx, by] of [[121, 84], [212, 84], [121, 125], [212, 125]]) { refl(bx, by + 1, 11, 0.86); refl(bx - 1, by + 1, 8, 0.7); refl(bx + 1, by + 1, 8, 0.7); }
-  // the heart-light where the ribs meet
-  lights.push({ x: 167, y: 4, r: 30, i: 0.5 + 0.2 * Math.sin(t * 2.2), c: [1.7, 0.45, 0.55] });
-  // rain: slanted streaks over everything, splashes on the ground
-  for (let k = 0; k < 340; k++) {
-    const sp = 150 + hash(k, 2, 801) * 90, y0 = ((t * sp + hash(k, 3, 801) * 900) % (H + 24)) - 12, x0 = hash(k, 1, 801) * (W + 60) - 30 + y0 * 0.22, len = 3 + (k % 3);
-    for (let s = 0; s < len; s++) { const x = Math.round(x0 + s * 0.22), y = Math.round(y0 + s); if (x < 0 || y < 0 || x >= W || y >= H) continue; const i = y * W + x; F.V[i] = Math.max(F.V[i] * 0.6, 0.5 + 0.2 * (s / len)); F.M[i] = M_STONE; F.E[i] = 1; }
-  }
-  for (let k = 0; k < 70; k++) {
-    const ph = (t * 5 + hash(k, 4, 802) * 7), cyc = Math.floor(ph), f = ph - cyc; if (f > 0.35) continue;
-    const x = Math.floor(hash(k, cyc, 803) * W), y = Math.floor(hash(k, cyc, 804) * H), r = f < 0.15 ? 0 : 1;
-    if (y >= H - 1 || F.T[y * W + x]) continue;
-    put(x, y, 0.8, M_STONE, 1); if (r) { put(x - 1, y - 1, 0.6, M_STONE, 1); put(x + 1, y - 1, 0.6, M_STONE, 1); }
-  }
-}
 
 // ---------------------------------------------------------------- the boot screen: Age of Judgment launching on the PC
 // Rain over Ravenhold at night. Behind the town, the fallen angel: its ribs rise out of the hills and arch over the
@@ -469,9 +410,6 @@ function screenBoot(t, o = {}) {
 const LAUNCH = [['desktop', 0, 3.2], ['engine', 3.2, 6.2], ['publisher', 6.2, 10.6], ['developer', 10.6, 17], ['title', 17, 25], ['login', 25, 33], ['enter', 33, 40], ['game', 40, 1e9]];
 const LAUNCH_END = 40;
 const launchPhase = (T) => { for (const [k, a, b] of LAUNCH) if (T >= a && T < b) return [k, T - a, b - a]; return ['game', T - LAUNCH_END, 1e9]; };
-// the boys' first chat (data/voice.ts FIRST_CHAT), each bubble's arrival in launch seconds; typing dots before each
-const FIRST_CHAT_AT = [['Billy', "yo. realm's up", 2.6], ['Mike', "launching. still can't skip the intro", 5.0], ['Lance', "good. it's the best part", 8.4], ['Billy', 'patch notes are forty pages, i read zero', 10.2], ['Billy', 'this intro looks like an old crack intro lol', 12.8], ['Lance', 'i read all forty. healers got nerfed. obviously.', 23.4], ['Lance', 'in. arkbishop ready to be ignored again', 29.6], ['Billy', '11 sharp. and careful with her tonight, they mostly come at night', 37.0]];
-const TYPING_SEC = 1.6;
 // THE LAUNCH'S SOUND (aoj-world §7b): the cue sheet in launch seconds, fired once as T passes each time; one music cue
 // from 6.2 s to the town; the rain under the title, the login and the loading. Times follow the code above exactly.
 // [T, cue, what]. 'pc': the real PC (clean); every other cue is the game's own and goes through the PS1 chain.
@@ -527,7 +465,6 @@ function launchOut(F, lights = [], amb = [0.5, 0.5, 0.6], dither = true) {
   const img = ctx.createImageData(W, H); compose(F, img, lights, amb, 0.2, 0); ctx.putImageData(img, 0, 0); VIEW.strength = ds; return c;
 }
 const fadeIdx = (a, ramp) => ramp[Math.max(0, Math.min(ramp.length - 1, Math.round(a * (ramp.length - 1))))];
-const fadeAt = (u, len, inT = 0.8, outT = 0.7) => clamp(Math.min(u / inT, (len - u) / outT));
 // a palette-exact dithered fade to black over an already drawn canvas (no off-palette blends)
 function ditherBlack(c, a) {
   if (a <= 0) return; const g = c.getContext('2d'), img = g.getImageData(0, 0, c.width, c.height), D = img.data, v = PAL_RGB[P.void];
@@ -542,13 +479,6 @@ function pointer(x, y, kind = 'arrow') { spr(Math.round(x), Math.round(y), kind 
 // Age of Judgment's desktop icon, 18 x 18: the broken halo on a dark tile, its spark crimson (#127; the taskbar's is
 // lnIcon8 in win98.js). The monitor's own desktop (ui/monitor.ts) shows it too.
 function aojIcon18(x, y) { rectI(x, y, 18, 18, P.void); for (let a = 0; a < 40; a++) { const an = a / 40 * 6.283 - Math.PI; let d = an + Math.PI / 4; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < 0.5) continue; putI(Math.round(x + 9 + Math.cos(an) * 6), Math.round(y + 9 + Math.sin(an) * 6), Math.cos(an + 2.4) > 0 ? P.u6 : P.u4); } putI(x + 13, y + 5, P.crimson); }
-let AOJ_ICON = null;
-function aojIconCanvas() {
-  if (AOJ_ICON) return AOJ_ICON;
-  setRes(18, 18); const F = buf('aojicon', 18, 18); clearFrame(F); bind(F); CLIP = null; aojIcon18(0, 0);
-  const c = document.createElement('canvas'); c.width = 18; c.height = 18; const g = c.getContext('2d'), img = g.createImageData(18, 18); compose(F, img, [], [1, 1, 1], 0.02, 0); g.putImageData(img, 0, 0);
-  return (AOJ_ICON = c);
-}
 // the desktop and its icons (the launch's first beat, and the alt-tab's Windows, #237); sel: Age of Judgment selected
 function desktop98(sel) {
   rectI(0, 0, W, H, P.g3);

@@ -14,7 +14,7 @@ self-contained `dist/index.html` that runs from any static host or as a claude.a
   per-frame tweaks.
 - Numbers in `src/config/tuning.ts`, content in `src/data/`.
 - `src/render/`: the redesign's renderer (V1, #66). The mockup page's modules (`src/render/page/`, copied from
-  `design/redesign/page/` and edited from here on) share one scope as they did on the page: the `pagekit` plugin in
+  `design-archive-0.158:design/redesign/page/` and edited from here on) share one scope as they did on the page: the `pagekit` plugin in
   `vite.config.ts` concatenates them in the order of `page/ORDER` with `facade.js` at the end into one module,
   `virtual:pagekit`. The game reaches it only through `PK` (types in `pagekit.d.ts`). It draws into palette-index
   buffers on the CPU (Moonwell 32, Graphite, PC-98; Bayer 8 × 8 dither; UI palette-exact) and hands back canvases
@@ -45,7 +45,7 @@ self-contained `dist/index.html` that runs from any static host or as a claude.a
 listener; microsleeps swallow the first input.
 
 **Save.** `localStorage` key `lootnight.save.v3` (since 0.80; the game removes the v1 and v2 keys when it loads):
-progress only (heroes, bag, gold, scraps, dollars (the save field is still `zl`), buildings, sleep debt, cans, stars, record, pending listings,
+progress only (heroes, bag, gold, scraps, dollars (`cash`; a save from before 0.161 has `zl`, loaded as `cash`), buildings, sleep debt, cans, stars, record, pending listings,
 auto-salvage). Saved at night end, morning and on building. A night in progress is not saved. **During the friends'
 playtest the key and the URL stay as they are** (#100): a new key, a save-format change that needs a new key, or a
 new address resets every friend's progress, so none of them happens without telling Paweł first. `localStorage`
@@ -58,15 +58,26 @@ Node 22, `npm ci`, `npx tsc`, `npm run build`, then it uploads `dist/` and deplo
 release a build**, fast-forward `playtest` to main and push it (`git push origin main:playtest`, which refuses
 anything that is not a fast-forward). The repo's Pages setting must be Source = **GitHub Actions**: "Deploy from a
 branch" publishes the raw repo root instead (the dev `index.html`, which does not run) on every push to that branch.
+
+**The release build** (#238): `npm run build:release` (`vite build --mode release`) defines `__RELEASE__`, and
+`src/config/build.ts`'s `RELEASE` turns the testers' tools off (today `TEST_SKIP_INTRO`, the Skip intro button). Every
+other build (`npm run build`, the dev server, the playtest build on Pages) is a playtest build; the tests and sims
+(tsx) run as one. Every font is bundled (`src/assets/fonts/`): the build needs no network.
 The `github-pages` environment (Settings, Environments) must let `playtest` deploy: GitHub creates it allowing
 only main, and a deploy from `playtest` is then refused.
 The claude.ai artifact stays the in-session preview.
 
 **Debug overlay** (F1): live state, time scale, Real life on/off (#52: nobody home, no Tiredness, Noise, Mood or night
 clock), live pacing numbers (`systems/pacing.ts`), spawn buttons for visits, interrupts and drops, meter setters,
-and "Redesign frame": the mockup's frame (Dungeon, Battle, Map, Town, Q4) drawn by the renderer over the game.
+the scale and Show grid, and the sound board.
 
-**Tests.**
+**Tests.** `test/` holds checks that can fail; `test/scripts/` the screenshot, video and report scripts with no
+pass/fail (stills for review, balance reports). Screenshots and videos go to `test/shots/` (not in git).
+- `npm test`: every `test/*.ts` (the rules, no browser), a few at a time (`test/run.mjs`); it fails on a nonzero exit or
+  any FAIL line, and CI runs it before every playtest build (`.github/workflows/pages.yml`). `npm test -- loot`
+  runs the matching ones.
+- `python3 test/monkey.py` (after a build): a random player through every night of two weeks in Chrome, every debug
+  event fired; fails on a page error, a console error or broken state (NaN, negative money, a bag over size).
 - `npx tsx test/sim.ts good` / `idle`: a headless bot plays one night and prints a JSON summary
   (depth, stars, catches, wakes). Run both on every balance change and note before/after in the changelog.
 - `SEED=3 npx tsx --import ./test/seed.mjs test/sim.ts good` (any test): seeds `Math.random`, so a night or a test
@@ -77,30 +88,30 @@ and "Redesign frame": the mockup's frame (Dungeon, Battle, Map, Town, Q4) drawn 
 - `npx tsx test/autopilot.ts [trials]`: three players at the same fight (smart: answers the boss wind-up;
   spam: skills on cooldown; away: 40 s on Excel). Reports wipes, the lowest party HP during the fight, close
   calls (survived under 25%) and fight length.
-- `python3 test/boss.py`: screenshot of the boss cast bar.
+- `python3 test/scripts/boss.py`: screenshot of the boss cast bar.
 - `python3 test/skipintro.py`: the testers' Skip intro (#191) on the first Monday and a later night.
 - `npx tsx test/tutorial.ts`: the tutorial (#194): every callout's word limits, and the scheduler's rules with a
   stepped clock; `python3 test/tutorial.py`: a Lesson in the browser, the bank across a reload and a new game, the
   record. Under automation the tutorial is off unless a test sets `window.__lnTutorials` (the bots play without).
 - `python3 test/juice.py`: the hit feel (#192) and the skills' effects (#193), frames at 40, 150, 320 and 650 ms after
   every skill pressed (the game at a tenth of its speed so each frame lands at the cast's own age); `python3
-  test/juicevideo.py`: a review video with the game's sound (a fight, every skill clicked, the ultimates, the realm's
-  clicks); `python3 test/skillfxvideo.py`: the battle area cropped and scaled up, every skill and ultimate at full
+  test/scripts/juicevideo.py`: a review video with the game's sound (a fight, every skill clicked, the ultimates, the realm's
+  clicks); `python3 test/scripts/skillfxvideo.py`: the battle area cropped and scaled up, every skill and ultimate at full
   speed, then at a quarter speed.
 - Loot by hand (#189): the bots take each drop after a 0.6 to 1.5 s reaction while they watch (`BOT_PICK_SEC`, their
   own RNG so the game's stream stays the game's), nothing while away; at a full bag a rare+ worth more than the bag's
   cheapest unlocked item takes its place. `NOPICK=1` never takes anything, `NOSKILL=1` never presses a skill,
-  `LF=one|first` saves Souls for Light Fingers. `python3 test/loot48.py [nights] [day]`: 48 seeded nights, the loot
-  numbers (`SIMDIR=` runs another checkout's sim, for a before); `python3 test/early.py [curios|skills|lf]`: the
+  `LF=one|first` saves Souls for Light Fingers. `python3 test/scripts/loot48.py [nights] [day]`: 48 seeded nights, the loot
+  numbers (`SIMDIR=` runs another checkout's sim, for a before); `python3 test/scripts/early.py [curios|skills|lf]`: the
   early-night report (curio choices per run by curio rate, Monday's floors 1 to 5 with and without skills, the night
   Light Fingers is bought); `python3 test/pickup.py`: the pickup in the browser (click, Space, full bag, the edge, a
   hold, a legendary lost in Excel, Light Fingers), shots `test/pickup_*.png`.
 - Playwright scripts reach game state through `window.__lootnight.S` (a test hook in `main.ts`).
-- `python3 test/*.py`: Playwright screenshot scripts (Chrome at `/usr/bin/google-chrome`).
-- `node test/pkcheck/build.mjs && python3 test/pkcheck/check.py`: builds the renderer alone and compares its default
-  frame with `design/redesign/stills/00-default`; prints ms per frame. `node test/pkcheck/dups.mjs`: names declared
-  twice at the top level of the page modules (a module can't redeclare them; the page's later one won).
-- `python3 test/her_native.py`, `test/her_redesign.py`: her art at game pixels, and the scenes being redrawn.
+- `python3 test/*.py`: Playwright checks in the browser (Chrome at `/usr/bin/google-chrome`); `test/scripts/*.py`
+  the scripts without checks.
+- `node test/pkcheck/dups.mjs`: names declared twice at the top level of the page modules (a module can't redeclare
+  them; the page's later one won).
+- `python3 test/scripts/her_native.py`, `test/scripts/her_redesign.py`: her art at game pixels, and the scenes being redrawn.
 
 ## Decisions
 
@@ -122,8 +133,6 @@ and "Redesign frame": the mockup's frame (Dungeon, Battle, Map, Town, Q4) drawn 
 
 - Some content still lives outside `src/data/` (cable colours and count in `systems/pets.ts`); move to
   `src/data/` and `tuning.ts` when touched.
-- The RPG's old drawing (DOM side panel, town windows, canvas town, sprites) went in 0.62.3. Unused exports left
-  in rules and real-life code (`healParty`, `anyBoss`, `moodLabel`, a few layout constants) go when touched.
 - Tag pushes blocked from Claude sessions: #11.
 - The renderer draws on the CPU: in headless Chrome (2 cores) the full frame takes 50 to 70 ms and the RPG screen
   about 22 ms. Before it drives the game every frame (V2), static parts need caching or a lower redraw rate.

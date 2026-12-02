@@ -19,13 +19,8 @@ function lineI(x0, y0, x1, y1, idx) {
   for (;;) { putI(x0, y0, idx); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
 }
 function discI(cx, cy, r, idx) { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r) putI(x, y, idx); }
-function ringI(cx, cy, r, idx) { for (let a = 0; a < 64; a++) putI(Math.round(cx + Math.cos(a / 64 * 6.283) * r - 0.5), Math.round(cy + Math.sin(a / 64 * 6.283) * r - 0.5), idx); }
 
 // ---------------------------------------------------------------- colours with meaning
-const UIC = {
-  bg: () => P.u1, inset: () => P.void, hi: () => P.u5, mid: () => P.u3, lo: () => P.u2, rivet: () => P.u6,
-  text: () => P.u6, textHi: () => P.moon, dim: () => P.u4, gold: () => P.gold,
-};
 const RARITY = { common: 'u5', uncommon: 'g5', rare: 's5', epic: 'arcane', legendary: 'copper' };
 const RARITY_TEXT = { common: 'u6', uncommon: 'g6', rare: 's6', epic: 'arcane', legendary: 'copper' };
 
@@ -37,7 +32,6 @@ function putU(x, y, v, mat = M_UMBER) {
   if (CLIP && (x < CLIP[0] || y < CLIP[1] || x >= CLIP[2] || y >= CLIP[3])) return;
   const i = y * W + x; B.V[i] = v; B.M[i] = mat; B.E[i] = 2; B.A[i] = 1; B.T[i] = 0; B.DX[i] = 0; B.X[i] = 0; B.G[i] = 1; B.I[i] = -1;
 }
-function fillU(x, y, w, h, v, mat = M_UMBER) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) putU(i, j, sv(v, i, j), mat); }
 // soft cast shadow: darkens whatever is underneath (scene or UI surface), the dither does the falloff
 function shadowU(x, y, w, h, o = {}) {
   const k = o.k ?? 0.6, r = o.r ?? 4, dx = o.dx ?? 2, dy = o.dy ?? 3, X0 = x + dx, Y0 = y + dy;
@@ -131,12 +125,6 @@ function parchU(x, y, w, h, o = {}) {
 
 // ---------------------------------------------------------------- frames (kit API, now with depth)
 function bevel(x, y, w, h) { plateU(x, y, w, h); }
-function inset(x, y, w, h) { wellU(x, y, w, h); }
-function windowFrame(x, y, w, h, o = {}) {
-  shadowU(x, y, w, h, { k: 0.65, r: 5, dx: 3, dy: 4 });
-  leatherU(x + 3, y + 3, w - 6, h - 6, { v: o.v ?? 0.16 });
-  mouldU(x, y, w, h);
-}
 // engraved bronze header strip with a label (Silkscreen) and optional right-hand text
 function headerBar(x, y, w, label, right, o = {}) {
   for (let j = 0; j < 10; j++) for (let i = x; i < x + w; i++) {
@@ -146,13 +134,6 @@ function headerBar(x, y, w, label, right, o = {}) {
   for (const cx of [x + 2, x + w - 3]) { putU(cx, y + 4, 0.9); putU(cx, y + 5, 0.55); putU(cx - 1, y + 5, 0.08); putU(cx + 1, y + 5, 0.08); }
   text(label, x + 6, y + 3, 'silkb', o.color ?? P.u6, { shadow: P.void });
   if (right) text(right, x + w - 6, y + 3, 'tiny', o.rightColor ?? P.u5, { align: 'r', shadow: P.void });
-}
-function button(x, y, w, h, lines, o = {}) {
-  const on = !o.off;
-  if (!o.flat) shadowU(x, y, w, h, { k: 0.55, r: 3, dx: 1, dy: 2 });
-  const mat = o.mat ?? M_UMBER;
-  plateU(x, y, w, h, o.mat === M_MAGIC ? { mat, top: 0.4, bot: 0.3, hi: 0.86, hiMat: M_DUSK, lo: 0.2, grain: 0.03 } : { mat, top: on ? 0.48 : 0.3, bot: on ? 0.24 : 0.16, hi: on ? 0.78 : 0.42, lo: 0.1 });
-  lines.forEach(([s, f, idx], k) => text(s, x + (w >> 1), y + (o.top ?? 3) + k * (o.lead ?? 7), f, on ? idx : P.u4, { align: 'c', shadow: P.void }));
 }
 function closeX(x, y) {
   for (let j = y; j < y + 9; j++) for (let i = x; i < x + 9; i++) {

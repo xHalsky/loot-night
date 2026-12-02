@@ -16,8 +16,6 @@ let T = 0, running = false, of: unknown = null, skipped = false, frozen = false,
 export const launchFrom = () => from;
 /** The launch's seconds, or -1 when no launch is running tonight. */
 export const launchT = () => (running ? T : -1);
-/** Tonight's chat is up with its launch (the voice flag), whether or not it has finished. */
-export const launchNight = () => !!S.g.voice?.launch;
 /** True while the launch still holds the night (no Let's go yet; Esc, Enter, the home bar and the close box do
  *  nothing). At its end the gold Let's go comes up and the player starts the night (#142: not by itself, Paweł). */
 export const launchHolds = () => running && T < TU.LAUNCH_SEC;

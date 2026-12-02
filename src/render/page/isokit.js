@@ -1,24 +1,12 @@
 // ===========================================================================
 // Ravenhold as an isometric diorama (#230; docs/design/town-iso.md): the town's small helpers, ported from the
-// approved mockup's common.js (design/town-redesign/). The layer's tags, the plan sheet's parchment, the hover halo,
+// approved mockup's common.js (design-archive-0.158:design/town-redesign/). The layer's tags, the plan sheet's parchment, the hover halo,
 // name plaques, the tooltip card, rain, windows and lanterns.
 // ===========================================================================
 // everything fn changes is tagged k in L.BT (the hover halo finds a building by it)
 function tagged(L, k, fn) {
   const V0 = L.V.slice(), M0 = L.M.slice(), E0 = L.E.slice(); fn();
   for (let i = 0; i < L.V.length; i++) if (L.V[i] !== V0[i] || L.M[i] !== M0[i] || L.E[i] !== E0[i]) L.BT[i] = k;
-}
-// an unbuilt plot: its building drawn as a plan on parchment (decided 2026-12-01), no light of its own
-function planify(L, fn) {
-  const n = L.w * L.h, V0 = L.V.slice(), M0 = L.M.slice(), E0 = L.E.slice(), t0 = TLIGHTS.length, c0 = CHIMS.length;
-  fn(); TLIGHTS.length = t0; CHIMS.length = c0;
-  const ch = new Uint8Array(n); for (let i = 0; i < n; i++) ch[i] = L.V[i] !== V0[i] || L.M[i] !== M0[i] || L.E[i] !== E0[i] ? 1 : 0;
-  for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
-    const i = y * L.w + x; if (!ch[i]) continue;
-    const edge = !(x > 0 && ch[i - 1]) || !(x < L.w - 1 && ch[i + 1]) || !(y > 0 && ch[i - L.w]) || !(y < L.h - 1 && ch[i + L.w]);
-    const v = L.V[i], g = Math.max(Math.abs(v - (x > 0 ? L.V[i - 1] : v)), Math.abs(v - (y > 0 ? L.V[i - L.w] : v)));
-    L.V[i] = edge ? 0.4 : g > 0.16 ? 0.5 : 0.62 + 0.22 * v + 0.04 * (hash(x, y, 3) - 0.5); L.M[i] = M_UMBER; L.E[i] = 1; L.DX[i] = 0;
-  }
 }
 // the hover halo: a breathing glow round the building's own pixels (as in the game)
 function halo(L, k, t, mat = M_LOOT, R = 4) {
@@ -74,22 +62,7 @@ function rainFx(F, t, n = 300, ground = null) {
 }
 // small parts
 const glowR = (x, y, w, h, v = 0.86, mat = M_LOOT) => rect(x, y, w, h, (i, j) => v - 0.12 * ((j - y) / Math.max(1, h)) + (hash(i, j, 41) < 0.12 ? -0.1 : 0), mat, 1);
-function frameWin(x, y, w, h, on, o = {}) {   // a window: dark frame, warm glass (or dark), a mullion; lights it
-  rect(x - 1, y - 1, w + 2, h + 2, 0.06, M_DUSK, 0);
-  if (on) { glowR(x, y, w, h, o.v ?? 0.84, o.mat ?? M_LOOT); if (o.light !== false) tl(x + w / 2, y + h / 2, o.r ?? 14, o.i ?? 0.35, o.c ?? WARMC); }
-  else rect(x, y, w, h, (i, j) => 0.1 + 0.05 * hash(i, j, 9), M_STONE, 0);
-  if (w >= 3 && o.mull !== false) rect(x + Math.floor(w / 2), y, 1, h, 0.08, M_DUSK, 0);
-  if (h >= 5 && o.mull !== false) rect(x, y + Math.floor(h / 2), w, 1, 0.08, M_DUSK, 0);
-}
-function rivetRow(x0, y, x1, step = 3, v = 0.8) { for (let x = x0; x <= x1; x += step) { put(x, y, v, M_STONE); put(x + 1, y + 1, 0.15, M_STONE); } }
 function iron(v) { return (x, y) => v + 0.05 * (hash(x, y, 7) - 0.5) + (hash(x >> 2, y >> 2, 8) < 0.1 ? 0.06 : 0); }
-function hangLantern(x, y, o = {}) {   // a bracket and a lantern; its light, and its reflection on the wet stones below
-  put(x, y, 0.3, M_STONE); put(x + (o.dir || 1), y, 0.3, M_STONE); put(x + (o.dir || 1), y + 1, 0.3, M_STONE);
-  const lx = x + (o.dir || 1);
-  rect(lx - 1, y + 2, 3, 1, 0.25, M_STONE, 0); glowR(lx - 1, y + 3, 3, 3, 0.95); put(lx, y + 3, 1, M_LOOT, 1); rect(lx - 1, y + 6, 3, 1, 0.25, M_STONE, 0);
-  tl(lx, y + 4, o.r ?? 22, o.i ?? 0.55, WARMC);
-  return [lx, y + 4];
-}
 const LOREC = { crimson: [1.7, 0.45, 0.55] };
 // the saint's candles (from the 0.147 town's townlore.js, which the diorama replaces)
 function loreCandle(x, y, h = 2) { for (let j = 0; j < h; j++) put(x, y - j, 0.86 - j * 0.05, M_UMBER, 0); put(x, y - h, 0.95, M_LOOT, 1); }

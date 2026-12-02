@@ -25,7 +25,7 @@ const MORNING_CAPTION = {
 };
 // a sample morning for the page; the game fills these from the night's results
 const MORNING_DEMO = {
-  sold: 0, paid: 0, zl: 80, gold: 100, debt: 0, best: 2, q4: 35, night: 'Monday',
+  sold: 0, paid: 0, cash: 80, gold: 100, debt: 0, best: 2, q4: 35, night: 'Monday',
   stars: [{ name: 'Deep', got: true, reward: 'a chest: 1 item, floor 4' }, { name: 'Unseen', got: false, reward: 'Trust: Goodwill +20' }, { name: 'Sweet', got: true, reward: 'Breakfast: sleep debt -1' }],
 };
 function zl9(str, x, y, font, col, o = {}) {   // text with every "N zl" written as dollars, "+$N" (#105; it drew zł)
@@ -84,7 +84,7 @@ function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
   const NOTE = data.note || (data.replay ? `Tonight is ${data.night} again. Party, gear, gold, Souls and city carry over.` : (data.debt > 0 ? `Sleep debt ${data.debt}: tonight starts at Tiredness ${10 + data.debt * 3}.` : 'No sleep debt: tonight starts fresh.') + ' Party, gear, gold and city carry over.');
   const noteL = wrap9(NOTE, iw), repL = data.replay ? wrap9('She pulled the plug. No stars, and the cheaper half of your bag is gone.', iw) : [];
   const starL = data.stars.map((s) => (s.got ? wrap9(s.reward, iw - 18).slice(0, 2) : ['missed']));
-  const rows = [['Wallet', '$' + data.zl, C9.moss], ['Gold', String(data.gold), C9.brown], ['Sold overnight', data.sold ? `${data.sold} item${data.sold > 1 ? 's' : ''}, +$${data.paid}` : 'nothing', data.sold ? C9.moss : C9.tan]];
+  const rows = [['Wallet', '$' + data.cash, C9.moss], ['Gold', String(data.gold), C9.brown], ['Sold overnight', data.sold ? `${data.sold} item${data.sold > 1 ? 's' : ''}, +$${data.paid}` : 'nothing', data.sold ? C9.moss : C9.tan]];
   if (data.q4) rows.push(['Excel pay', '+$' + data.q4, C9.moss]);
   rows.push(['Sleep debt', String(data.debt), data.debt ? C9.crimson : C9.plum], ['Best stars', data.best + ' / 3', C9.plum]);
   const sh = 8 + 18 + 6 + (repL.length ? 11 + repL.length * 9 + 4 : 0) + 11 + starL.reduce((a, l) => a + 8 + l.length * 8 + 4, 0) + 3 + 11 + rows.length * 11 + 4 + noteL.length * 9 + 6 + 18 + 8;

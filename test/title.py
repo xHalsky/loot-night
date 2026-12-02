@@ -1,4 +1,4 @@
-# The title screen (#198 to #201; claude/loot-night-title-handoff.md, design/title/): the picture and what moves
+# The title screen (#198 to #201; claude/loot-night-title-handoff.md, docs/ref/title/): the picture and what moves
 # against the handoff's stills (01 to 07, the moving parts pixel for pixel, the text by place), its frame cost, the
 # intro (it builds itself from void and lands exactly on the picture; a press during it only skips it), and the
 # press in fresh tabs: where the browser blocks sound (no autoplay flag) the first press brings in the theme and the
@@ -55,7 +55,7 @@ async def main():
         cx, pg, errs = await fresh(auto)
         ev = lambda js: pg.evaluate(EV, js)
         check(await until(pg, "!!L.titleFrame({ t: 1, twist: true, fade: 0, prompt: true, next: '', ver: '' })"), 'the title draws')
-        still = lambda name: 'data:image/png;base64,' + base64.b64encode(open(f'design/title/stills/{name}.png', 'rb').read()).decode()
+        still = lambda name: 'data:image/png;base64,' + base64.b64encode(open(f'docs/ref/title/{name}.png', 'rb').read()).decode()
         best = {}
         for name, ts, fade in (('01-title', [1.0], 0), ('02-title-returning', [1.0], 0), ('03-title-prompt-off', [1.0], 0),
                                ('04-glint-and-sparkles', [k / 60 for k in range(0, 360)], 0),
@@ -79,7 +79,7 @@ async def main():
         for still_name, nxt in (('01-title', ''), ('02-title-returning', 'TUESDAY · NIGHT 2')):
             url = await pg.evaluate("(nx)=>window.__lootnight.titleFrame({ t: 1, twist: true, fade: 0, prompt: true, next: nx, ver: '0.130.2' }).toDataURL()", nxt)
             ours = np.array(Image.open(io.BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB').resize((1280, 720), Image.NEAREST)).astype(int)
-            ref = np.array(Image.open(f'design/title/stills/{still_name}.png').convert('RGB')).astype(int)
+            ref = np.array(Image.open(f'docs/ref/title/{still_name}.png').convert('RGB')).astype(int)
             parts = [('PRESS ANY BUTTON', (430, 612, 850, 652), (241, 169, 52)), ('HALSKY LABS', (1030, 668, 1270, 704), (199, 177, 140)),
                      ('the version', (10, 682, 240, 704), (57, 113, 157)), ('the sound line', (440, 682, 840, 704), (129, 193, 200))]
             if nxt: parts.append(('the next night', (500, 660, 780, 682), (199, 177, 140)))

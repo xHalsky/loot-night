@@ -10,7 +10,7 @@ const RSZ = { bezel: [4, 3, 484, 260], game: [9, 8, 474, 232], task: [9, 241, 47
 // ---------------------------------------------------------------- the desk's own palette (three variants + backup)
 // Three worlds, one core. Every world palette keeps the same eight anchors in the same slots: the ink (void), the
 // paper (moon), and the six meaning colours: gold (money, the next action), crimson (danger), arcane (Tired, magic),
-// dusk pink (her), pale cyan (Zone, the headset), moss (HP, zl, success). The other 24 slots are the world's own,
+// dusk pink (her), pale cyan (Zone, the headset), moss (HP, money, success). The other 24 slots are the world's own,
 // so the desk code (which names slots, not colours) draws in any of them.
 const CORE8 = { void: '#0a0814', moon: '#f2efdc', gold: '#f1a934', crimson: '#d23c5a', arcane: '#8b5ad6', d6: '#d9a69c', s6: '#81c1c8', g5: '#749970' };
 // slot 32, 'steel', is the knight's class colour (Moonwell's s5): with violet and gold it makes the three class
@@ -81,19 +81,6 @@ const GL = {
   mutex: ['x.x', '.x.', 'x.x'],
 };
 const glyph = (g, x, y, idx) => GL[g].forEach((r, j) => [...r].forEach((c, i) => { if (c === 'x') putI(x + i, y + j, idx); }));
-// handwriting: Tiny5 sheared into a slant, each word on its own slightly wandering baseline, plus a tilt
-function scrawl(str, x, y, idx, o = {}) {
-  const tilt = o.tilt ?? 20, sd = o.sd ?? 1; let cx = x;
-  for (const [k, word] of str.split(' ').entries()) {
-    if (word) {
-      const g = glyphs(word, 'tiny'), dy = (hash(k, y, sd) < 0.3 ? 1 : 0) - Math.floor((cx - (o.x0 ?? x)) / tilt);
-      for (let n = 0; n < g.pts.length; n += 2) { const px = g.pts[n], py = g.pts[n + 1]; putI(cx + px + Math.floor((6 - py) / 4), y + py + dy, idx); }
-      cx += g.w;
-    }
-    cx += 3;
-  }
-  return cx - x - 3;
-}
 
 // ---------------------------------------------------------------- the static layer: room, bezel, desk, mat, keyboard
 let DESK_LAYER = null;
@@ -204,62 +191,8 @@ function buildDeskLayer() {
 let DESK_HITS = null;
 const dhit = (x, y, w, h, act, arg = '', tip = '') => { if (DESK_HITS) DESK_HITS.push({ x, y, w, h, act, arg: String(arg), tip }); };
 const FEED_TAG = { YOU: 'u6', HER: 'd6', PHONE: 'moon', GAME: 'gold', LOOT: 's6', EXCEL: 'g6', DOG: 'copper', NIGHT: 's5', PARTY: 'u5', GUILD: 'u5', HUDZOR: 'arcane', ARKBISHOP: 'g5' };   // the heroes' tags: facade heroNames keeps them on the game's names
-const DESK_MOMENTS = {
-  calm: { clock: '20:40', zl: 50, tired: 10, zone: 0, cans: 3, note: ['y', 'y', 'y'], feed: [
-    ['20:40', 'GAME', 'Floor 2 cleared. +8 gold.'], ['20:39', 'LOOT', 'Grave Ring', 's6'], ['20:36', 'HUDZOR', 'pick the next floor. hover a node to see what is there'],
-    ['20:31', 'HER', 'I\'m watching my show, babe. Don\'t play all night, okay?'], ['20:25', 'PHONE', 'Missed delivery. The parcel goes back to the depot.'], ['20:20', 'ARKBISHOP', 'her thing just ended, she\'s getting up'] ] },
-  ring: { clock: '20:52', zl: 50, tired: 14, zone: 0, cans: 3, phone: 'call', note: ['y', 'y', 'y'], feed: [
-    ['20:52', 'PHONE', 'Mom is calling.'], ['20:50', 'LOOT', 'Fine Signet', 'g6'], ['20:47', 'GAME', 'Floor 3. The crypt goes deeper.'],
-    ['20:44', 'HER', 'Warning: Flow reset.'], ['20:41', 'HUDZOR', 'answer your mum man, she calls twice'], ['20:40', 'GAME', 'Floor 2 cleared. +8 gold.'] ] },
-  tired: { clock: '22:18', zl: 74, tired: 36, zone: 0, cans: 2, note: ['y', 'y', '!'], feed: [
-    ['22:18', 'YOU', 'Yawn. Your eyes sting.'], ['22:16', 'NIGHT', 'Tired 30. Yawning starts. A can would help.'], ['22:12', 'LOOT', 'Ember Blade', 'copper'],
-    ['22:10', 'ARKBISHOP', 'u ok? u missed two heals'], ['22:02', 'HER', 'Coming to bed soon?'], ['21:58', 'GAME', 'Floor 4 cleared. +14 gold.'] ] },
-  headset: { clock: '21:26', zl: 50, tired: 18, zone: 19, cans: 3, headset: true, note: ['y', 'y', 'y'], feed: [
-    ['21:26', 'YOU', 'Headset on. You hear nothing.'], ['21:25', 'GAME', 'Flow x2.2'], ['21:24', 'LOOT', 'Bone Charm', 's6'],
-    ['21:21', 'HUDZOR', 'zone mode. dont talk to him'], ['21:18', 'HER', 'In the shower, back in 20.'], ['21:15', 'DOG', 'The dog sighs at the door.'] ] },
-  dog: { clock: '21:05', zl: 50, tired: 12, zone: 0, cans: 3, dog: true, note: ['y', 'y', 'y'], feed: [
-    ['21:05', 'DOG', 'The dog jumps up at the desk. Pet him!'], ['21:04', 'HUDZOR', 'the dog wants pets. ignore him and he goes for the cable'], ['21:02', 'GAME', 'The party walks past.'],
-    ['20:58', 'LOOT', 'Bone Charm', 's6'], ['20:55', 'HER', 'I\'m watching my show, babe.'], ['20:50', 'GAME', 'Floor 2 cleared. +8 gold.'] ] },
-  witching: { clock: '01:12', zl: 132, tired: 52, zone: 6, cans: 0, witching: true, note: ['y', 'x', 'y'], feed: [
-    ['01:12', 'LOOT', 'Grave Crown', 'copper'], ['01:00', 'NIGHT', 'Witching hour. Drops can shift up a rarity.'], ['00:52', 'HER', 'zzz'],
-    ['00:47', 'EXCEL', 'Saved. Nobody saw.'], ['00:31', 'GUILD', 'raid tomorrow? same time?'], ['00:20', 'GAME', 'Floor 6 cleared. +31 gold.'] ] },
-};
 
 // ---------------------------------------------------------------- per-frame pieces
-function taskbar(st, t, screen) {
-  const [x0, y0, w] = RSZ.task, x1 = x0 + w - 1;
-  rectI(x0, y0, w, 1, P.u2); rectI(x0, y0 + 1, w, 1, P.moon); rectI(x0, y0 + 2, w, 12, P.u6); rectI(x0, y0 + 14, w, 1, P.u4);
-  // desktop glyph
-  rectI(x0 + 4, y0 + 4, 9, 8, P.u3); rectI(x0 + 5, y0 + 5, 3, 2, P.s4); rectI(x0 + 9, y0 + 5, 3, 2, P.s4); rectI(x0 + 5, y0 + 8, 3, 2, P.s4); rectI(x0 + 9, y0 + 8, 3, 2, P.s4);
-  rectI(x0 + 16, y0 + 3, 1, 10, P.u4); rectI(x0 + 17, y0 + 3, 1, 10, P.moon);
-  // application switcher tabs (Mac OS 8.5): the front app's tab is raised and pale
-  const tab = (x, label, ic, front, flash) => {
-    const tw = measure(label, 'tiny') + 20, face = flash ? P.copper : front ? P.moon : P.u6;
-    rectI(x + 1, y0 + 2, tw - 2, 12, face); rectI(x, y0 + 3, 1, 11, P.u3); rectI(x + tw - 1, y0 + 3, 1, 11, P.u3); rectI(x + 1, y0 + 2, tw - 2, 1, P.u3);
-    if (front) { rectI(x + 1, y0 + 3, tw - 2, 1, P.moon); rectI(x + 1, y0 + 13, tw - 2, 1, P.moon); rectI(x + tw - 2, y0 + 3, 1, 10, P.u5); }
-    else rectI(x + 1, y0 + 13, tw - 2, 1, P.u4);
-    ic(x + 4, y0 + 4);
-    text(label, x + 15, y0 + 5, 'tiny', flash ? P.moon : front ? P.u1 : P.u3);
-    return tw;
-  };
-  const lnIcon = (x, y) => lnIcon8(x, y);   // the broken halo (#127)
-  const xlIcon = (x, y) => { rectI(x, y, 8, 8, P.g3); rectI(x + 1, y + 2, 6, 5, P.moon); rectI(x + 3, y + 2, 1, 5, P.g4); rectI(x + 1, y + 4, 6, 1, P.g4); rectI(x, y, 8, 1, P.g4); };
-  const flash = (st.flash && Math.floor(t * 2.5) % 2 === 0) || !!st.blink;
-  let x = x0 + 21;
-  x += tab(x, 'Age of Judgment', lnIcon, screen !== 'excel', flash) + 2;
-  x += tab(x, 'Excel', xlIcon, screen === 'excel', false) + 6;
-  text('Tab = switch', x, y0 + 5, 'tiny', P.u4);
-  // right: Sleep (power), clock, wallet
-  const sl = 'Sleep (23:00+)', sw = measure(sl, 'tiny') + 17, sx = x1 - sw - 2, on = st.clock < '20' && st.clock >= '00' ? true : st.clock >= '23';
-  rectI(sx, y0 + 2, sw, 12, P.u3); rectI(sx + 1, y0 + 3, sw - 2, 10, on ? P.moon : P.u6); rectI(sx + 1, y0 + 3, sw - 2, 1, P.moon); rectI(sx + 1, y0 + 12, sw - 2, 1, P.u5); rectI(sx + sw - 2, y0 + 3, 1, 10, P.u5);
-  glyph('power', sx + 4, y0 + 5, on ? P.u1 : P.u4); text(on ? 'Sleep' : sl, sx + 12, y0 + 5, 'tiny', on ? P.u1 : P.u4);
-  let cx = sx - 6;
-  if (st.witching) { const ww = measure('witching hour', 'tiny'); text('witching hour', cx, y0 + 5, 'tiny', P.wine, { align: 'r' }); cx -= ww + 4; }
-  const cw = text(st.clock, cx, y0 + 5, 'tiny', st.witching ? P.crimson : P.u1, { align: 'r' }); cx -= cw + 7;
-  // the wallet in dollars (#105)
-  const zs = '$' + st.zl, zw = measure(zs, 'tiny'); text(zs, cx + 1, y0 + 5, 'tiny', P.g3, { align: 'r' });
-  rectI(cx + 1 - zw - 6, y0 + 3, 1, 10, P.u4); rectI(cx + 1 - zw - 5, y0 + 3, 1, 10, P.moon);
-}
 // flat glass cards (iOS widgets): a solid fill, a lit top edge, rounded corners, a soft shadow on the desk
 function glassCard(x, y, w, h) {
   shadowU(x, y, w, h, { k: 0.7, r: 5, dx: 2, dy: 4 });
@@ -602,53 +535,7 @@ function screenLights(src, lights, st, v) {
 // the dog lives in dog.js (drawn over the desk, before the cards)
 
 // ---------------------------------------------------------------- frame
-let RS_CANVAS = null, SHAKE_C = null;
-function drawDesk(screen, tScreen, t, moment = 'calm', o = {}) {
-  const st = { ...DESK_MOMENTS[moment] }; if (screen === 'excel') st.flash = true;
-  if (o.phone) Object.assign(st, o.phone);   // the phone's state from the page (phone.js): { phone, caller, banners }
-  if (o.deskSt) Object.assign(st, o.deskSt);
-  const v = o.variant || DESK_VARIANT, D = DESK_VARIANTS[v], set = deskSet(v);
-  const DV = (st.dog || o.dog) ? dogView(st, t, o) : null;   // the dog (dog.js): decided first, since a slam cuts the signal
-  const src0 = screen === 'excel' ? (typeof drawQ4 === 'function' ? drawQ4(tScreen, v) : drawExcel(tScreen, v)) : drawScreen(screen, tScreen, o);
-  const src = DV && DV.noSignal ? drawNoSignal(t, v, DV.noSignal) : src0;   // NO SIGNAL: the room goes dark with the screen
-  if (!RS_CANVAS) { RS_CANVAS = document.createElement('canvas'); RS_CANVAS.width = RS_W; RS_CANVAS.height = RS_H; }
-  const ctx = RS_CANVAS.getContext('2d', { willReadFrequently: true });
-  setRes(RS_W, RS_H);
-  const L = DESK_LAYER || buildDeskLayer();
-  const F = buf('desk', RS_W, RS_H); bind(F); CLIP = null;
-  F.V.set(L.V); F.M.set(L.M); F.E.set(L.E); F.A.set(L.A); F.I.set(L.I); F.T.fill(0); F.DX.fill(0); F.G.fill(1); F.X.fill(0);
-  MAT = M_STONE; EMI = 0; TAG = 0;
-  const lights = [];
-  F.LM = screenLights(src, lights, st, v);
-  for (let y = 8; y < 240; y++) F.I.fill(P.void, y * W + 9, y * W + 483);      // the game screen goes here
-  bezel(st, t);
-  (typeof taskbar98 === 'function' ? taskbar98 : taskbar)(st, t, screen);
-  keyLights(lights, st, false, v);
-  phone(st, t, lights);
-  zoneAura(st, t, lights);
-  if (D.led) ledWash(t);
-  const DGV = DV ? drawDog(st, t, set, o, DV) : null;
-  youCard(st, t);
-  feedCard(st);
-  if (DGV) dogCard(DGV, t);
-  const ds = VIEW.strength; VIEW.strength = 0.09;
-  usePal(set);
-  composeInto(ctx, F, { lights, ambient: D.amb, tint: 0.5, vig: 0 }, 0);
-  usePal(PAL_BASE);
-  VIEW.strength = ds;
-  canIconOverlay(ctx);
-  ctx.drawImage(src, 0, 0, 474, 232, 9, 8, 474, 232);
-  if (DV && DV.shake > 0) {   // the slam: the whole desk jolts
-    if (!SHAKE_C) { SHAKE_C = document.createElement('canvas'); SHAKE_C.width = RS_W; SHAKE_C.height = RS_H; }
-    const g = SHAKE_C.getContext('2d'); g.drawImage(RS_CANVAS, 0, 0);
-    const a = DV.shake * 3, dx = Math.round(Math.sin(t * 61) * a), dy = Math.round(Math.cos(t * 47) * a * 0.7);
-    ctx.fillStyle = '#0a0814'; ctx.fillRect(0, 0, RS_W, RS_H); ctx.drawImage(SHAKE_C, dx, dy);
-  }
-  if (DV) { setRes(RS_W, RS_H); dogOverlay(ctx, DV, t, set); }
-  if (o.eb) drawEnergyBreak(ctx, o.eb, o.ebT ?? t);
-  if (DV && DV.kind === 'cables' && typeof drawCableFix === 'function') drawCableFix(ctx, o.dogT ?? t);
-  return RS_CANVAS;
-}
+let RS_CANVAS = null;
 
 // ---------------------------------------------------------------- the live desk (V3, #68): the game's own right screen
 // drawDesk above shows the page's fixed moments; this draws the same right screen from the game's state (st, from
@@ -672,7 +559,7 @@ function drawDeskLive(src, st, t, phase = 0) {
   F.LM = screenLights(src, lights, st, v);
   for (let y = 8; y < 240; y++) F.I.fill(P.void, y * W + 9, y * W + 483);      // the game screen goes here
   bezel(st, t);
-  (typeof taskbar98 === 'function' ? taskbar98 : taskbar)(st, t, st.screen);
+  taskbar98(st, t, st.screen);
   keyLights(lights, st, false, v);
   phone(st, t, lights);
   zoneAura(st, t, lights);
@@ -708,76 +595,4 @@ function dogOverlayCanvas(V, t, set) {
 }
 
 // ---------------------------------------------------------------- Excel (Tab): a Mac OS 8 spreadsheet window with Tetris in it
-let XL_CANVAS = null;
 const XL_COLS = (() => { const c = [[14, '']]; c.push([54, 'A']); for (let k = 0; k < 10; k++) c.push([16, 'BCDEFGHIJK'[k]]); c.push([44, 'L'], [44, 'M'], [44, 'N'], [44, 'O'], [60, 'P']); return c; })();
-const XL_DATA = { 1: ['Q3 budget', '', 'FINAL'], 2: ['Rent'], 3: ['Power'], 4: ['Food'], 5: ['Internet'], 6: ['Phone'], 7: ['Server'], 8: ['Misc'], 10: ['Total'], 12: ['Notes'], 13: ['check w/ Tom'] };
-const XL_NUMS = { 2: [2400, 2400, 2400], 3: [312, 288, 341], 4: [1150, 980, 1210], 5: [89, 89, 89], 6: [120, 95, 140], 7: [45, 45, 60], 8: [230, 410, 175], 10: [4346, 4307, 4415] };
-const XL_STACK = [ // the Tetris board, bottom up: colour letter per column (B..K), '.' empty
-  'gg.ssoocc.', 'gggsoo.ccr', '.gs.sso.rr', '..s..o...r',
-];
-const XL_FILL = { g: 'g5', s: 's5', o: 'gold', c: 'copper', r: 'd5', x: 'arcane' };
-function drawExcel(t, v = DESK_VARIANT) {
-  if (!XL_CANVAS) { XL_CANVAS = document.createElement('canvas'); XL_CANVAS.width = GS_W; XL_CANVAS.height = GS_H; }
-  setRes(GS_W, GS_H);
-  const F = buf('xl', GS_W, GS_H); clearFrame(F); bind(F); CLIP = null;
-  rectI(0, 0, W, H, P.moon);
-  // title bar: Platinum racing stripes, close box, title, zoom and collapse boxes
-  rectI(0, 0, W, 12, P.u6); rectI(0, 0, W, 1, P.moon); rectI(0, 11, W, 1, P.u3);
-  for (let y = 2; y <= 9; y += 2) { rectI(4, y, W - 8, 1, P.u4); rectI(4, y + 1, W - 8, 1, P.moon); }
-  const title = 'Q3_budget_FINAL_v7.xls', tw = measure(title, 'tiny') + 12; rectI(W / 2 - tw / 2, 1, tw, 10, P.u6); text(title, W / 2, 3, 'tiny', P.u1, { align: 'c' });
-  for (const bx of [6, W - 28, W - 16]) { rectI(bx, 2, 9, 8, P.u3); rectI(bx + 1, 3, 7, 6, P.u6); rectI(bx + 1, 3, 7, 1, P.moon); }
-  rectI(W - 26, 4, 5, 4, P.u3); rectI(W - 14, 5, 5, 2, P.u3);
-  // the app's green toolbar
-  rectI(0, 12, W, 14, P.g3); rectI(0, 12, W, 1, P.g4); rectI(0, 25, W, 1, P.g1);
-  const tools = ['new', 'open', 'save', '|', 'cut', 'copy', 'paste', '|', 'sum', 'sort', 'chart', '|', 'pct', 'cur', 'bold'];
-  let x = 6;
-  for (const k of tools) {
-    if (k === '|') { rectI(x + 1, 15, 1, 8, P.g2); rectI(x + 2, 15, 1, 8, P.g4); x += 6; continue; }
-    rectI(x, 14, 11, 10, P.g4); rectI(x, 14, 11, 1, P.g5); rectI(x, 23, 11, 1, P.g2);
-    const ic = { new: () => { rectI(x + 3, 16, 5, 7, P.moon); putI(x + 7, 16, P.g4); }, open: () => { rectI(x + 2, 17, 7, 5, P.gold); rectI(x + 2, 16, 3, 1, P.gold); }, save: () => { rectI(x + 2, 16, 7, 7, P.s3); rectI(x + 4, 16, 3, 2, P.moon); rectI(x + 3, 20, 5, 3, P.moon); },
-      cut: () => { lineI(x + 3, 16, x + 7, 22, P.moon); lineI(x + 7, 16, x + 3, 22, P.moon); }, copy: () => { rectI(x + 2, 16, 4, 5, P.moon); rectI(x + 5, 18, 4, 5, P.pale); }, paste: () => { rectI(x + 3, 17, 5, 6, P.u5); rectI(x + 4, 16, 3, 1, P.u3); rectI(x + 4, 18, 3, 4, P.moon); },
-      sum: () => glyph('sigma', x + 4, 16, P.moon), sort: () => { text('A', x + 2, 16, 'tiny', P.moon); putI(x + 8, 17, P.pale); putI(x + 8, 19, P.pale); putI(x + 8, 21, P.pale); }, chart: () => { rectI(x + 2, 19, 2, 4, P.gold); rectI(x + 5, 17, 2, 6, P.s5); rectI(x + 8, 20, 1, 3, P.crimson); },
-      pct: () => text('%', x + 3, 16, 'tiny', P.moon), cur: () => text('$', x + 3, 16, 'tiny', P.moon), bold: () => text('B', x + 3, 16, 'tiny', P.moon) };
-    ic[k](); x += 13;
-  }
-  text('Arial', x + 8, 17, 'tiny', P.g6); rectI(x + 5, 14, 40, 10, P.g2); text('Arial', x + 8, 17, 'tiny', P.g6); text('10', x + 50, 17, 'tiny', P.g6);
-  // formula bar
-  rectI(0, 26, W, 11, P.u6); rectI(0, 36, W, 1, P.u3);
-  rectI(3, 27, 26, 9, P.moon); frameI(3, 27, 26, 9, P.u4); text('B7', 6, 29, 'tiny', P.u1);
-  text('fx', 34, 29, 'tiny', P.g3); rectI(44, 27, W - 48, 9, P.moon); frameI(44, 27, W - 48, 9, P.u4); text('=SUM(B2:B8)*1.23', 47, 29, 'tiny', P.u1);
-  // the sheet: header row, row numbers, grid, the budget, and the Tetris in columns B to K
-  const top = 37, rh = 10, rows = Math.floor((H - top - 22) / rh) - 1;
-  let cx = 0; const colX = XL_COLS.map(([w]) => { const a = cx; cx += w; return a; });
-  rectI(0, top, W, rh, P.u6);
-  XL_COLS.forEach(([w, l], k) => { const a = colX[k]; rectI(a + w - 1, top, 1, rh, P.u4); if (l) text(l, a + w / 2, top + 3, 'tiny', P.u2, { align: 'c' }); });
-  rectI(0, top + rh - 1, W, 1, P.u4);
-  const fall = Math.floor(t * 2.2) % 12, piece = [[0, 0], [1, 0], [2, 0], [1, 1]], pcol = 4 + Math.floor(t * 0.7) % 3;
-  for (let r = 1; r <= rows; r++) {
-    const y = top + r * rh;
-    rectI(0, y, 14, rh, P.u6); text(String(r), 7, y + 3, 'tiny', P.u2, { align: 'c' }); rectI(13, y, 1, rh, P.u4);
-    for (let k = 1; k < XL_COLS.length; k++) { rectI(colX[k] + XL_COLS[k][0] - 1, y, 1, rh, P.u6); }
-    rectI(14, y + rh - 1, W - 14, 1, P.u6);
-    const lab = XL_DATA[r]; if (lab) text(lab[0], colX[1] + 2, y + 3, 'tiny', r === 1 || r === 10 ? P.g3 : P.u2);
-    if (r === 1 && lab) text('FINAL', colX[13] + 2, y + 3, 'tiny', P.crimson);
-    const nums = XL_NUMS[r]; if (nums) nums.forEach((n, j) => text(n.toLocaleString('en-US'), colX[12 + j] + XL_COLS[12 + j][0] - 3, y + 3, 'tiny', r === 10 ? P.u1 : P.u3, { align: 'r' }));
-    // the board: rows from the bottom
-    const br = rows - r; // 0 = bottom row
-    for (let c = 0; c < 10; c++) {
-      let ch = XL_STACK[br] ? XL_STACK[br][c] : '.';
-      const pr = rows - 1 - fall; for (const [dx, dy] of piece) if (br === pr - dy && c === pcol + dx) ch = 'x';
-      if (ch === '.') continue;
-      const a = colX[2 + c], cw = XL_COLS[2 + c][0], col = P[XL_FILL[ch]];
-      rectI(a, y, cw - 1, rh - 1, col); rectI(a, y, cw - 1, 1, P.moon); rectI(a, y + rh - 2, cw - 1, 1, ch === 'x' ? P.d2 : P.u3);
-    }
-  }
-  // the selected cell
-  frameI(colX[2] - 1, top + 7 * rh - 1, XL_COLS[2][0] + 1, rh + 1, P.g3);
-  // sheet tabs and status bar
-  const sy = H - 22; rectI(0, sy, W, 11, P.u6); rectI(0, sy, W, 1, P.u4);
-  for (const [k, n] of ['Sheet1', 'Sheet2', 'Sheet3'].entries()) { const tx = 6 + k * 40; rectI(tx, sy + 1, 38, 9, k ? P.u6 : P.moon); frameI(tx, sy, 38, 10, P.u4); text(n, tx + 19, sy + 3, 'tiny', P.u2, { align: 'c' }); }
-  rectI(0, H - 11, W, 11, P.u6); rectI(0, H - 11, W, 1, P.moon); text('Ready', 6, H - 8, 'tiny', P.u2); text('Sum: 4,346', W - 6, H - 8, 'tiny', P.u2, { align: 'r' });
-  usePal(deskSet(v));
-  composeInto(XL_CANVAS.getContext('2d'), F, { lights: [], ambient: [1, 1, 1], tint: 0, vig: 0 }, 0);
-  usePal(PAL_BASE);
-  return XL_CANVAS;
-}

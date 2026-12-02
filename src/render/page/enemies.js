@@ -3,7 +3,6 @@
 // necromancy = magic (arcane), eyes = danger (crimson embers).
 // ===========================================================================
 const EFX = {};
-function boneLine(x0, y0, x1, y1, v = 0.86) { line(x0, y0, x1, y1, v, M_UMBER); line(x0 + 1, y0, x1 + 1, y1, v * 0.68, M_UMBER); }
 function emberEye(x, y, t, seed) { put(x, y, 0.85 + 0.15 * Math.sin(t * 6 + seed), M_DANGER, 1); }
 
 // tapered, shaded ivory bone with knobbed ends (lit from the upper left, facing the party)

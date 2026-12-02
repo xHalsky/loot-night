@@ -40,7 +40,6 @@ function rimPoly(pts, grow = 1.3, v = 0.01, mat = M_DUSK) {
   const cx0 = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy0 = pts.reduce((a, p) => a + p[1], 0) / pts.length;
   poly(pts.map(([x, y]) => { const dx = x - cx0, dy = y - cy0, L = Math.hypot(dx, dy) || 1; return [x + dx / L * grow, y + dy / L * grow]; }), v, mat);
 }
-function frameLine2(x, y, w, h, hi, lo, mat) { for (let i = x; i < x + w; i++) { put(i, y, hi, mat); put(i, y + h - 1, lo, mat); } for (let j = y; j < y + h; j++) { put(x, j, hi, mat); put(x + w - 1, j, lo, mat); } }
 function chainLinks(pts, d = 1) {   // iron links along a path, alternating face-on and edge-on
   let k = 0;
   for (let s = 1; s < pts.length; s++) {
@@ -254,17 +253,6 @@ function gravedigger(cx, fy, t, o = {}) {
 }
 
 // ---------------------------------------------------------------- attack timelines (shared)
-// Every big attack reads in three phases: anticipation (a slow, readable wind-up under the cast bar), the attack itself
-// (fast: a cut or a slam that accelerates into the hit), and recovery. u is seconds since the cast began.
-function strikeTimeline(u, wind, hold = 0.25, strike = 0.15, after = 0.5, recover = 0.7) {
-  if (u < 0) return {};
-  if (u < wind) return { wind: u / wind };
-  u -= wind; if (u < hold) return { wind: 1 };
-  u -= hold; if (u < strike) return { strike: Math.max(0.001, u / strike) };
-  u -= strike; if (u < after) return { strike: 1, after: u / after };
-  u -= after; if (u < recover) return { recover: u / recover };
-  return {};
-}
 const smoothQ = (k) => k * k * (3 - 2 * k);
 const angLerp = (a, b, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * k; };
 function rotAbout(px, py, th) { const c = Math.cos(th), s = Math.sin(th); return (x, y) => [px + (x - px) * c - (y - py) * s, py + (x - px) * s + (y - py) * c]; }
@@ -392,7 +380,6 @@ function gaoler(cx, fy, t, o = {}) {
   if (!behind) { drawChain(); drawBall(); }
   EFX.gaoler = [hx, hy]; EFX.ball = ball;
 }
-const smashAt = (u, wind = 2.9) => strikeTimeline(u, wind, 0, 0.3, 0.5, 0.8);
 
 // ---------------------------------------------------------------- the Bellringer (replaces the Warlock, boss)
 // A tall, stooped bell-priest under a wooden yoke from which an iron bell hangs over his head, a candle on each post.

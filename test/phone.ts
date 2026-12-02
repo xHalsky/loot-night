@@ -45,8 +45,8 @@ n = fresh(); spawnInterrupt('boss', true); ok(n.interrupts[0].max === T.TEXT_DEA
 // --- each event ---
 n = fresh(); spawnInterrupt('boss', true); openPhone(); n.game!.stage = 'chat';
 ok(n.game!.rows.length === T.BOSS_ROWS, `the boss asks ${T.BOSS_ROWS} row of sums`);
-const zl = S.g.zl, gold = S.g.gold, r = n.game!.rows[0]; bossPick(r.a + r.b);
-ok(S.g.zl === zl + T.BOSS_ZL && S.g.gold === gold, `the boss answered: +${T.BOSS_ZL} zł, no gold`);
+const cash0 = S.g.cash, gold = S.g.gold, r = n.game!.rows[0]; bossPick(r.a + r.b);
+ok(S.g.cash === cash0 + T.BOSS_CASH && S.g.gold === gold, `the boss answered: +$${T.BOSS_CASH}, no gold`);
 n = fresh(); const mood = n.mood; spawnInterrupt('boss', true); tick(T.TEXT_DEADLINE_SEC + 0.1); ok(n.mood === mood && !n.interrupts.length, 'the boss ignored: nothing happens');
 n = fresh(); S.g.heroes[1].downed = true; S.g.heroes[1].hp = 0; S.g.heroes[0].hp = 1; spawnInterrupt('mom', true); openPhone(); answerSlide(1);
 for (let b = 0; b < T.MOM_BEATS; b++) { const g = n.game; if (!g) break; g.read = 0; g.sweep = g.zone + 0.01; momReply(g.need); }

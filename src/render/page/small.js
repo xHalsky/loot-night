@@ -4,7 +4,6 @@
 // Real life is the desk's glass and Tiny5; the PC is Windows 98; hers are her PC-98 windows; the RPG keeps its own
 // tooltip card (section 5c). Everything is palette-exact UI; only the chair and the eyelids are shaded (dithered).
 // ===========================================================================
-let SMALL = 'off', SMALL_T = 0;
 const SM = { buf: null, canvas: null, w: 0, h: 0 };
 // draw into a transparent buffer in the desk's palette (EB_PAL: the desk's 34 slots, the acid ramp, the can's print)
 function smLayer(w, h, draw, pal = EB_RGB) {
@@ -106,8 +105,8 @@ function inspectWindow(t, o = INSPECT_PAGE) {
     y += 40;
     text(o.cans + ' of ' + o.max + ' in the drawer.', x, y, 'tiny', P.u6);
     if (o.shop) {
-      const sh = typeof o.shop === 'object' ? o.shop : { zl: 29, cans: 'four' };
-      text('More in the Shop: $' + sh.zl + ' for ' + sh.cans + '.', x, y + 9, 'tiny', P.s5);   // dollars (#105)
+      const sh = typeof o.shop === 'object' ? o.shop : { price: 29, cans: 'four' };
+      text('More in the Shop: $' + sh.price + ' for ' + sh.cans + '.', x, y + 9, 'tiny', P.s5);   // dollars (#105)
     } else if (o.more) text(o.more, x, y + 9, 'tiny', P.s5);
     // what to do
     smBtn(x, h - 22, 104, 'Drink', { gold: true, key: 'G' });
@@ -226,37 +225,6 @@ function howtoArt(id, x, y, t, o = {}) {   // 64 x 40 pictures in the desk's col
     for (let k = 0; k < 8; k++) putI(x + 18 + k, y + 36 + (k >> 2), P.s4);
   }
 }
-// Tuesday (week one): the listening tiles, then the two that came in tonight, the headset and lean in
-const HOWTO_IDS = ['listen', 'tab', 'answer', 'headset', 'lean'], HOWTO_NEW = ['headset', 'lean'];
-const HOWTO_PAGE = { ids: HOWTO_IDS, isNew: HOWTO_NEW, tiles: HOWTO_TILES, head: 'Tuesday, 20:00',
-  foot: 'Her hearts are her patience. It wears thin as the night goes on; every visit you get through wins some back, and every catch costs a lot and weakens the party for a while. When it runs out, she pulls the plug and the night starts over.' };
-const HOWTO_TH = (tw, o = HOWTO_PAGE) => 70 + Math.max(...o.ids.map((id) => wrapTiny(o.tiles[id][1], tw - 12).length)) * 8 + 4;
-const howtoTW = (o) => Math.floor((452 - 24 - 4 * (o.ids.length - 1)) / o.ids.length);   // 104 for four, 82 for five; three (Monday) fill the card
-function howtoH(o = HOWTO_PAGE) { const tw = howtoTW(o); return 42 + HOWTO_TH(tw, o) + 8 + wrapTiny(o.foot, 452 - 24).length * 8 + 6 + 24; }
-function howtoCard(t, o = HOWTO_PAGE) {
-  const w = 452, h = howtoH(o);
-  return smLayer(w, h, () => {
-    smGlass(0, 0, w, h);
-    text(o.head, 12, 9, 'tiny', P.s5); text(o.kicker || 'How to hide', 12 + measure(o.head, 'tiny') + 8, 9, 'tiny', P.gold);
-    if (o.page) text(o.page[0] + ' of ' + o.page[1], w - 12, 9, 'tiny', P.s4, { align: 'r' });   // the first Monday's four cards (#124)
-    text(o.title || 'Hide the game before she sees it.', 12, 22, 'head', P.moon);   // Jersey 10 at its own size (the one-resolution rule, #106)
-    const ids = o.ids, tw = howtoTW(o), th = HOWTO_TH(tw, o);
-    ids.forEach((id, k) => {
-      const x = 12 + k * (tw + 4), y = 42, isNew = o.isNew.includes(id);
-      rectI(x, y, tw, th, P.s2); rectI(x, y, tw, 1, P.s3);
-      if (isNew) frameI(x - 1, y - 1, tw + 2, th + 2, P.gold);
-      howtoArt(id, x + Math.round((tw - 64) / 2), y + 8, t, o);
-      const [ti, body] = o.tiles[id];
-      rectI(x + 6, y + 55, 9, 9, isNew ? P.gold : P.s4); text(String(k + 1), x + 10, y + 57, 'tiny', P.void, { align: 'c' });
-      text(ti, x + 19, y + 57, 'tiny', P.moon);
-      wrapTiny(body, tw - 12).forEach((l, n) => text(l, x + 6, y + 70 + n * 8, 'tiny', P.u6));
-      if (isNew) { const s = 'new tonight', sw = measure(s, 'tiny') + 6; rectI(x + tw - sw - 4, y + 4, sw, 9, P.gold); text(s, x + tw - sw / 2 - 4, y + 6, 'tiny', P.void, { align: 'c' }); }
-    });
-    const foot = wrapTiny(o.foot, w - 24);
-    foot.forEach((l, n) => text(l, 12, 42 + th + 8 + n * 8, 'tiny', P.s5));
-    smBtn(w / 2 - 50, h - 24, 100, o.next ? 'Next' : 'Got it', { gold: true });
-  });
-}
 
 // ---------------------------------------------------------------- coach marks
 // The core loop's first moments (#42): a marching gold ring round the thing itself and a glass callout beside it,
@@ -290,70 +258,10 @@ function coachTarget(id) {   // the frame rectangle each one points at
   const x0 = Math.min(...c.map((p) => p[0])), x1 = Math.max(...c.map((p) => p[0])), y0 = Math.min(...c.map((p) => p[1]));
   return [Math.floor(x0) - 2, Math.floor(y0) - 2, Math.ceil(x1 - x0) + 4, 360 - Math.floor(y0) + 2];
 }
-function drawCoach(ctx, id, t) {
-  const C = COACHES[id], [tx, ty, tw, th] = coachTarget(id), w = 150;
-  const lines = wrapTiny(C.text, w - 16), h = 22 + lines.length * 8 + 14;
-  let x, y;
-  if (C.side === 'over') { x = tx + Math.round(tw / 2 - w / 2); y = ty + 30; }
-  else if (C.side === 'right') { x = C.x ? Math.max(tx + tw + 10, C.x()) : tx + tw + 10; y = Math.min(360 - h - 4, ty + Math.round(th / 2 - h / 2)); }
-  else if (C.side === 'left') { x = tx - w - 10; y = ty + Math.round(th / 2 - h / 2); }
-  else if (C.side === 'below') { x = tx + Math.round(tw / 2 - w / 2); y = ty + th + 10; }
-  else { x = tx + Math.round(tw / 2 - w / 2); y = ty - h - 10; }
-  x = Math.max(4, Math.min(636 - w, x)); y = Math.max(4, y);
-  const L = smLayer(640, 360, () => {
-    smMarch(tx - 2, ty - 2, tw + 4, th + 4, t); smMarch(tx - 3, ty - 3, tw + 6, th + 6, t + 0.25, P.copper);
-    // the pointer: a small gold wedge from the callout toward the target
-    const mx = Math.max(tx + 6, Math.min(tx + tw - 6, x + w / 2)), my = Math.max(ty + 6, Math.min(ty + th - 6, y + h / 2));
-    const wy = Math.max(y + 7, Math.min(y + h - 7, ty + Math.round(th / 2)));   // the wedge points at the target's middle
-    if (C.side === 'right') { for (let k = 0; k < 6; k++) rectI(x - 1 - k, wy - (5 - k), 1, (5 - k) * 2 + 1, P.gold); if (x - 6 > tx + tw + 3) rectI(tx + tw + 3, wy, x - 6 - (tx + tw + 3), 1, P.gold); }
-    else if (C.side === 'left') for (let k = 0; k < 6; k++) rectI(x + w + k, y + Math.round(h / 2) - (5 - k), 1, (5 - k) * 2 + 1, P.gold);
-    else if (C.side === 'above') for (let k = 0; k < 6; k++) rectI(Math.round(mx) - (5 - k), y + h + k, (5 - k) * 2 + 1, 1, P.gold);
-    else if (C.side === 'below') for (let k = 0; k < 6; k++) rectI(Math.round(mx) - (5 - k), y - 1 - k, (5 - k) * 2 + 1, 1, P.gold);
-    shadowFlatSm(x + 2, y + 3, w, h);
-    smGlass(x, y, w, h, { top: P.gold, edge: P.copper });
-    text(C.title, x + 8, y + 6, 'tiny', P.gold);
-    lines.forEach((l, k) => text(l, x + 8, y + 17 + k * 8, 'tiny', P.moon));
-    text(C.foot ?? 'The game crawls until you do it.', x + 8, y + h - 11, 'tiny', P.s5);
-    if (!C.noClose) smClose(x + w - 14, y + 4);
-  });
-  ctx.drawImage(L, 0, 0);
-  return [x, y, w, h];
-}
 function smPtr(x, y, ink = P.void, fill = P.moon) { PTR_ARROW.forEach((r, j) => [...r].forEach((c, i) => { if (c === 'v') putI(x + i, y + j, ink); else if (c === 'M') putI(x + i, y + j, fill); })); }
 function shadowFlatSm(x, y, w, h) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if ((i + j) & 1) putI(i, j, P.void); }
 
 // ---------------------------------------------------------------- tooltips: 2 to 6 lines next to the pointer
-// Desk glass on the desk, the Windows 98 yellow on the PC, her paper on her panel. The RPG's is section 5c's card.
-function drawTip(ctx, id, t) {
-  if (id === 'her') {   // her panel: the plan's corner. Her PC-98 paper and her colours
-    const x = 30, y = 112, w = 112, h = 34;
-    const L = smLayer(640, 360, () => {
-      win9(x, y, w, h);
-      text('The plan', x + 6, y + 5, 'tiny', C9.plum);
-      text('Who hears you, what the crack', x + 6, y + 14, 'tiny', C9.brown);
-      text('shows. Click it to open it.', x + 6, y + 22, 'tiny', C9.brown);
-      smPtr(18, 104, C9.void, C9.moon);
-    }, PC98_RGB);
-    ctx.drawImage(L, 0, 0); return;
-  }
-  const L = smLayer(640, 360, () => {
-    if (id === 'desk') {   // the Drink button on the YOU card
-      const bx = 148 + 446, by = 276, w = 156, h = 58, x = 640 - w - 4, y = 267 - h - 4;
-      shadowFlatSm(x + 2, y + 3, w, h);
-      smGlass(x, y, w, h);
-      text('Goblin Fuel', x + 6, y + 5, 'tiny', P.moon); text('Drink (G)', x + w - 6, y + 5, 'tiny', P.s5, { align: 'r' });
-      const ny = smBullets(x + 6, y + 16, w - 10, [['+', 'Party 30% faster for 60 s, Tiredness -35.'], ['-', 'Then a crash: 15% slower for 20 s.']]);
-      text('3 of 8 in the drawer.', x + 6, ny + 1, 'tiny', P.s5);
-      smPtr(bx + 6, by + 6);
-    } else if (id === 'task') {   // the taskbar's Sleep button: the Windows 98 tooltip, pale yellow with a black line
-      const s1 = 'Go to bed: ends the night.', s2 = 'Greyed until 23:00.', w = Math.max(measure(s1, 'tiny'), measure(s2, 'tiny')) + 8, x = 157 + 340 - w + 40, y = 223;
-      rectI(x, y, w, 21, P.pale); frameI(x, y, w, 21, P.void);
-      text(s1, x + 4, y + 3, 'tiny', P.void); text(s2, x + 4, y + 11, 'tiny', P.void);
-      smPtr(157 + 395, 244);
-    }
-  });
-  ctx.drawImage(L, 0, 0);
-}
 
 // ---------------------------------------------------------------- pause: blacked out so it can't be used to peek
 function drawPause(ctx, t) {
@@ -394,23 +302,6 @@ function awayChair() {
       putI(x, y, c);
     }
 }
-function awayCard(t, o = {}) {
-    // the card
-    const w = 176, h = 52, x = 160, y = 96;
-    smGlass(x, y, w, h);
-    text('Away from the PC', x + 8, y + 6, 'tiny', P.moon); smClose(x + w - 14, y + 4);
-    const T = o.total || 15, left = T - (t % T);
-    text((o.what || 'Charging your phone') + ' · ' + Math.ceil(left) + ' s', x + 8, y + 17, 'tiny', P.u6);
-    text('The party is on autopilot.', x + 8, y + 26, 'tiny', P.s5);
-    const bw = w - 16, n = Math.round(bw * (1 - left / T));
-    rectI(x + 8, y + 38, bw, 5, P.void); rectI(x + 9, y + 39, n, 3, P.g5); rectI(x + 9, y + 39, n, 1, P.g6);
-    text('close: back early', x + w - 8, y + h + 3, 'tiny', P.s4, { align: 'r' });
-}
-function drawAway(ctx, t, o = {}) {
-  smDim(ctx, [148, 0, 492, 360], 0.42);
-  const L = smLayer(492, 360, () => { awayChair(); awayCard(t, o); });
-  ctx.drawImage(L, 148, 0);
-}
 
 // ---------------------------------------------------------------- the microsleep: your eyelids
 // From Tired 50: they drift shut over 1.6 s (the build's MICROSLEEP_CLOSE_SEC) from top and bottom, an almond
@@ -445,18 +336,6 @@ function drawMicro(ctx, t, hold = null) {
 }
 
 // ---------------------------------------------------------------- one entry for the page
-function drawSmall(ctx, kind, t) {
-  if (kind === 'inspect') { smDim(ctx, [148, 0, 492, 360], 0.42, [148 + INSPECT[0], INSPECT[1], INSPECT[2], INSPECT[3]]); ctx.drawImage(inspectWindow(t), 148 + INSPECT[0], INSPECT[1]); }
-  else if (kind === 'howto') { const h = howtoH(), y = Math.round((360 - h) / 2); smDim(ctx, null, 0.42, [94, y, 452, h]); ctx.drawImage(howtoCard(t), 94, y); }
-  else if (kind.startsWith('coach-')) drawCoach(ctx, kind.slice(6), t);
-  else if (kind.startsWith('tip-')) drawTip(ctx, kind.slice(4), t);
-  else if (kind === 'pause') drawPause(ctx, t);
-  else if (kind === 'away') drawAway(ctx, t);
-  else if (kind === 'micro') drawMicro(ctx, t);
-  else if (kind === 'microshut') drawMicro(ctx, t, 1);
-  else if (kind === 'microhalf') drawMicro(ctx, t, 0.6);
-  usePal(PAL_BASE);
-}
 
 // ---------------------------------------------------------------- live (V11, #76): the game's small pieces
 // Full-frame pieces (pause, How to hide, the microsleep) draw over a 640 x 360 picture of the frame the game composes
@@ -470,17 +349,6 @@ function drawPauseLive(t) {
   drawPause(ctx, t); usePal(PAL_BASE);
   const w = 232, h = 92, x = 320 - w / 2, y = 180 - h / 2;
   return { canvas: c, hits: [{ x: x + 12, y: y + h - 26, w: 100, h: 14, act: 'resume', arg: '', tip: '' }, { x: x + 120, y: y + h - 26, w: 100, h: 14, act: 'howtoOpen', arg: '', tip: '' }] };
-}
-// How to hide over the frame dimmed behind it (frame: the picture behind, or null to keep the last; black: paused)
-function drawHowtoLive(frame, o, t, black) {
-  const c = smCanvas('full', 640, 360), ctx = c.getContext('2d', { willReadFrequently: true }), h = howtoH(o), y = Math.round((360 - h) / 2);
-  if (frame || black) {
-    const b = smCanvas('bg', 640, 360), bx = b.getContext('2d', { willReadFrequently: true });
-    if (black) { bx.fillStyle = '#0a0814'; bx.fillRect(0, 0, 640, 360); } else { bx.drawImage(frame, 0, 0); smDim(bx, null, 0.42, [94, y, 452, h]); }
-  }
-  ctx.drawImage(SML.bg || smCanvas('bg', 640, 360), 0, 0);
-  ctx.drawImage(howtoCard(t, o), 94, y); usePal(PAL_BASE);
-  return { canvas: c, hits: [{ x: 94 + 452 / 2 - 50, y: y + h - 24, w: 100, h: 14, act: o.next ? 'howtoNext' : 'howtoClose', arg: '', tip: '' }] };   // How to hide, then tonight's stars (#101)
 }
 // the microsleep: lid 0..1 (1 shut) over the frame
 // shut, the picture only changes with the zzz (twice a second): it is drawn again only then
@@ -532,15 +400,6 @@ function drawInspectLive(bg, o, t) {
   return { canvas: c, hits: [{ x: ix + iw - 15, y: iy + 4, w: 10, h: 10, act: 'inspectClose', arg: '', tip: '' }, { x: ix + 104, y: iy + ih - 22, w: 104, h: 14, act: 'inspectDrink', arg: '', tip: '' }, { x: ix + 214, y: iy + ih - 22, w: 70, h: 14, act: 'inspectClose', arg: '', tip: '' }] };
 }
 
-// a coach mark over the frame (transparent), with the game's words (o: { title, text }); the callout's rectangle and its
-// close box come back as hits (the rest lets the pointer through to the thing it points at)
-function drawCoachLive(id, o, t) {
-  const c = smCanvas('coach', 640, 360), ctx = c.getContext('2d'); ctx.clearRect(0, 0, 640, 360);
-  const page = COACHES[id]; COACHES[id] = { ...page, title: o.title, text: o.text, rect: o.rect ?? page.rect };
-  const [x, y, w, h] = drawCoach(ctx, id, t); COACHES[id] = page; usePal(PAL_BASE);
-  if (page.noClose) return { canvas: c, hits: [] };   // nothing to close: it goes when you do it
-  return { canvas: c, hits: [{ x: x + w - 14, y: y + 4, w: 10, h: 10, act: 'coachClose', arg: '', tip: '' }, { x, y, w, h, act: '', arg: '', tip: '' }] };
-}
 // ---------------------------------------------------------------- the tutorial (#194)
 // One look for every teaching moment: the coach mark's glass callout with the gold top row, the tutorial mark (an open
 // book, void on gold) at its left end before the title, and one chime (the game plays it). Three forms:

@@ -2,7 +2,7 @@
 
     python3 tools/sfx/make.py title_theme press_start
 
-The music is the handoff's own script, tools/sfx/title_sfx.py (design/title/audio/, unchanged): PC-98 dating-sim FM
+The music is the handoff's own script, tools/sfx/title_sfx.py (design-archive-0.158:design/title/audio/, unchanged): PC-98 dating-sim FM
 over King's Field's somber ground, D minor, 70 bpm, 20 bars, synthesised and seeded. Here it is levelled and written
 in the build's formats: the theme as a seamless loop (68.571 s, the hall's tail folded onto its start by the script,
 LOOP_PAD of wrap-around on both sides as every baked loop; src/data/sounds.ts LOOP_SEC), the press as a stereo

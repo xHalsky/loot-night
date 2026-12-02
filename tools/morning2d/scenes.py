@@ -1,4 +1,4 @@
-"""The four mornings, drawn flat (#208): python3 tools/morning2d/scenes.py [name...] writes design/morning2d/<name>.png
+"""The four mornings, drawn flat (#208): python3 tools/morning2d/scenes.py [name...] writes test/shots/morning2d/<name>.png
 (640 x 360, her 16 colours) and, with --bake, src/render/page/morning_img.js. Keep what matters left of x 430 and above
 y 320: the summary and the caption cover the rest (grid doc 7h)."""
 import base64
@@ -15,7 +15,7 @@ from scipy import ndimage
 from her2d import head, head_back, back_strands, face_lines, clip_flower, spread_pts, DRAPE_STRANDS
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-OUT = os.path.join(ROOT, 'design', 'morning2d')
+OUT = os.path.join(ROOT, 'test', 'shots', 'morning2d')   # previews (the build takes morning_img.js)
 D = math.radians
 
 

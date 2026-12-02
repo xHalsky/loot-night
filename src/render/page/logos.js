@@ -5,11 +5,9 @@
 // palette: a chiselled bevel lit from the upper left, a metal gradient on the face, outlines and a drop shadow.
 // Everything here writes palette indices to the UI layer (putI), so it is exact; glows go into the lit scene.
 // ===========================================================================
-const LG_FONTS = { czd: 'cinzel-decorative-latin-900-normal', cz: 'cinzel-latin-900-normal', sync: 'syncopate-latin-700-normal', rock: 'new-rocker-latin-400-normal', gren: 'grenze-latin-400-normal' };
 let LGC = null, LGX = null; const LGCACHE = new Map();
 function lgCtx() { if (!LGC) { LGC = document.createElement('canvas'); LGC.width = 1024; LGC.height = 360; LGX = LGC.getContext('2d', { willReadFrequently: true }); } return LGX; }
 const eIO = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
-const eBack = (k, s = 1.7) => 1 + (s + 1) * (k - 1) ** 3 + s * (k - 1) ** 2;
 const lgBay = (x, y) => BAYER8[((y & 7) << 3) | (x & 7)];
 // a value 0..1 to a ramp of palette indices, ordered-dithered between neighbours
 function rampI(ramp, v, x, y, k = 1) { const n = ramp.length - 1, p = clamp(v) * n, lo = Math.floor(p); let f = p - lo; if (k !== 1) f = clamp((f - 0.5) * k + 0.5); return ramp[Math.min(n, lo + (f > lgBay(x, y) ? 1 : 0))]; }
@@ -146,7 +144,7 @@ function aojLogo(cx, cy, s, t, o = {}) {
   return { by, capTop: by - WM.cap, wordW: WM.tw, ringR: rc };
 }
 
-// Halsky Labs mark (tools: halsky_mark.py from Paweł's logo, design/v2/assets/halsky-labs-logo-source.png).
+// Halsky Labs mark (tools: halsky_mark.py from Paweł's logo, docs/ref/halsky-labs-logo-source.png).
 // 75 x 88: . outside, r rim (moon), 0 dark (void), 1-9 lit (moon), the digit its brightness.
 const HALSKY_MARK = [
   '......................................rrrr.................................',

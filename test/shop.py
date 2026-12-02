@@ -3,6 +3,7 @@
 # lasting things (owned), Goblin Fuel up to the drawer's 8 (then "full"), the dog chew (his next visit later), the new
 # phone listed as "soon"; the mini fridge starts the energy break at the can; Back goes home. Screenshots
 # test/shots/shop_*.png and a sheet test/shots/shop_sheet.png next to stills 103, 111 and 112.
+# (the redesign's reference stills are archived in the git tag design-archive-0.158: missing here, the sheet shows the build alone)
 import asyncio, os
 from playwright.async_api import async_playwright
 from PIL import Image
@@ -36,14 +37,14 @@ async def main():
         await shot('1_home')
         check(await tap('phApp', 'shop'), 'the home screen has the Shop')
         check(await ev("n.phApp") == 'shop', 'the Shop opens'); await shot('2_for_you')
-        # For her: Flowers (the 50 zl you start with)
+        # For her: Flowers (the $50 you start with)
         await tap('shopTab', 'her'); gw = await ev("g.goodwill")
         check(await tap('shopBuy', 'flowers'), 'Flowers can be bought')
         check(await ev("g.goodwill") >= gw + 19 and await ev("n.shopTonight.includes('flowers')"), f'Flowers: Goodwill +{await ev("g.goodwill") - gw}, then "tonight"')
         await shot('3_for_her', 100)
         check(not await tap('shopBuy', 'flowers'), 'once a night')
         # For you: money in the wallet, the lasting things
-        await ev("g.zl = 2000; 0"); await tap('shopTab', 'you')
+        await ev("g.cash = 2000; 0"); await tap('shopTab', 'you')
         for it in ['keys', 'chair', 'fridge']: check(await tap('shopBuy', it), f'{it} bought')
         check(await ev("['keys','chair','fridge'].every(k => g.owned.includes(k))"), 'they are yours (saved)')
         cans = await ev("g.monsters")
@@ -66,7 +67,7 @@ async def main():
     sheet = Image.new('RGB', (1280 * 2 + 8, len(rows) * 728), (20, 16, 26))
     for i, (n, im) in enumerate(rows):
         sheet.paste(im, (0, i * 728))
-        if n in pair: sheet.paste(Image.open(f'design/redesign/stills/{pair[n]}.png').convert('RGB').resize((1280, 720), Image.NEAREST), (1288, i * 728))
+        if n in pair and os.path.exists(f'design/redesign/stills/{pair[n]}.png'): sheet.paste(Image.open(f'design/redesign/stills/{pair[n]}.png').convert('RGB').resize((1280, 720), Image.NEAREST), (1288, i * 728))
     sheet.save('test/shots/shop_sheet.png'); print('sheet', sheet.size, [n for n, _ in rows])
     print('PASS' if not fails else f'FAILED {len(fails)}')
 asyncio.run(main())

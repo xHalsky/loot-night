@@ -1,5 +1,5 @@
 // ===========================================================================
-// Q4: the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md; the approved reference is design/q4/page/q4r.js,
+// Q4: the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md; the approved reference is design-archive-0.158:design/q4/page/q4r.js,
 // whose drawing this is, as it is). One Excel 97 sheet laid out as tables in cells, each in its own space: left, the
 // report and YOUR JOB (the three steps in order, how to do each, what each pays); right, Q4 TONIGHT (the money, what
 // just paid and why, the next title) and MACROS (all six, always). The toys sit on the toolbar with their names.
@@ -34,7 +34,6 @@ const Q4R_ST = {
   BALANCED: { x: 10, col: () => P.arcane, cn: 'arcane', thick: true },
   'AUDIT-PROOF': { x: 50, col: () => P.ember, cn: 'ember', thick: true, seal: true },
 };
-const Q4R_ORDER = ['none', 'CHECKED', 'TIDY', 'BALANCED', 'AUDIT-PROOF'];
 const Q4R_REG = ['North', 'South', 'East', 'West', 'Online'], Q4R_MON = ['Oct', 'Nov', 'Dec'];
 // the sheet: 12 rows of 12 px from y 64; columns as below (row headers 0 to 14). Gridlines are off: the tables carry borders.
 const Q4R_SHEET = [['A', 14, 46], ['B', 60, 52], ['C', 112, 52], ['D', 164, 52], ['E', 216, 6], ['F', 222, 88], ['G', 310, 78], ['H', 388, 18], ['I', 406, 66]];
@@ -48,8 +47,6 @@ const q4rBuy = (k) => [407, q4rY(7 + k) + 1, 64, 10];
 let Q4R_HUSTLE = null;   // the Hustle chip's rect, this frame (its status-bar tip)
 const Q4R_TABLE = [14, q4rY(1), 202, 96], Q4R_JOB = [14, q4rY(9), 202, 48], Q4R_MONEY = [222, q4rY(1), 250, 60], Q4R_MACS = [222, q4rY(6), 250, 84];
 const q4rMoney = (v) => '$' + (v >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
-const q4rVal = (sheet, i) => 180 + Math.floor(hash(i + 1, sheet + 3, 77) * 2300);
-const q4rHustle = (t, tin) => Math.max(1, 3 - (2 * Math.max(0, t - tin)) / Q4R_C.hustle);
 const q4rEase = (k) => 1 - (1 - clamp(k)) ** 3;
 const inR = (x, y, [rx, ry, rw, rh]) => x >= rx && x < rx + rw && y >= ry && y < ry + rh;
 const q4rAddr = (i) => 'BCD'[Math.floor(i / 5)] + (2 + (i % 5));
@@ -83,7 +80,6 @@ function q4rBigText(s, x, y, idx, shade) {
     cx += g[0].length + 2; }
   return cx - x - 2;
 }
-const q4rBigW = (s) => [...s].reduce((a, ch) => a + (Q4R_BIG[ch] ? Q4R_BIG[ch][0].length + 2 : 4), 0) - 2;
 // the toolbar's icons that do nothing (#203): their ink and gold soften toward the face
 const Q4R_SOFT = (c) => (c === P.u1 ? P.u4 : c === P.gold ? P.pale : c);
 function q4rTool(id, x, y, c, rot = 0) {
@@ -173,7 +169,6 @@ function q4rFx(S, T, top) {
     }
   }
 }
-function q4rCheck(x, y, w, h, a, b) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) putI(i, j, (i + j) & 1 ? a : b); }
 // a trophy (original clip art) for the promotion
 function q4rTrophy(x, y) {
   const R = ['.GGGGGGGG.', 'GPGGGGGGCG', 'G.GPGGGC.G', 'G.GPGGGC.G', '.GGPGGGCG.', '..GGGGCG..', '...GGCG...', '....GC....', '....GC....', '...CCCC...', '..UUUUUU..', '..UUUUUU..'];
@@ -429,7 +424,7 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
   if (S.promoOn) q4rPromo(T - S.promoT, S.promoTitle, hov, S.promoSent);
   else if (S.promoT != null && T >= S.promoEnd && T < S.promoEnd + 0.5) q4rPromoGone(T - S.promoEnd);
   if (S.promoT != null && T < S.promoEnd + 4) q4rFx(S, T, true);
-  // the reference's scripted pointer, for the stills only (test/q4stills.py); the game uses CSS cursors (q4Cursor)
+  // the reference's scripted pointer, for the review videos only (test/scripts/q4video.py); the game uses CSS cursors (q4Cursor)
   if (S.ptr) { const pa = S.ptr, overCell = inR(pa.x, pa.y, [14, gy, 202, 96]) && !S.promoOn, d = pa.down ? 1 : 0; if (overCell) ptr(PTR_CELL, pa.x - 4 + d, pa.y - 4 + d); else ptr(PTR_ARROW, pa.x + d, pa.y + d); }
   usePal(deskSet(v));
   composeInto(Q4R_CANVAS.getContext('2d'), F, { lights: [], ambient: [1, 1, 1], tint: 0, vig: 0 }, 0);
@@ -489,13 +484,3 @@ function q4Hit(x, y, S) {
 }
 
 // ---------------------------------------------------------------- a still Q4 for the page's own desk mockup (drawDesk)
-const Q4_DEMO = (t) => ({ T: 5, hover: null, C: { cell: 0.05, sum: 0.6, save: 1.2, fillCd: 6, goldLife: 4, roll: 0.4 }, at: [0, 75, 600, 3000, 12000, 50000, 200000],
-  toyAt: { sum: 0, sort: 1, fill: 1, pivot: 2 }, sheet: 0, cells: [1204, 980, 1415, 760, 2210, 610, 0, 0, 0, 0, 0, 0, 0, 0, 0].map((v) => (v ? { v, t: -50, by: 'you' } : null)),
-  sums: [{ c: 0, t: -49, land: -48, total: 6569, st: 'CHECKED', amt: 0 }, null, null], saves: 0, prev: null, clearT: -99, saveT: -99, life: 4.2, title: 0, tShown: 0,
-  wallet: 4.2, shownWallet: 4.2, pay: [], mult: 1, hustleX: 1.8, cellNow: 0.09, rate: 0, full: -1, ready: false, saveGold: false, goldNow: null, promoOn: false,
-  fillOk: false, gold: null, promoT: null, promoEnd: null, promoTitle: 0, promoSent: '', log: [{ t: 4, s: 'C2 typed', amt: 0.09 }], status: [], keys: [], press: [], fx: [],
-  crunchFrom: -99, crunchUntil: -99, x2From: -99, x2Until: -99, sortCharge: 0, sortT: -99, fillReady: -99, fillT: -99, pivotT: [], unlockT: -99, buyT: -99, buyK: -1,
-  focus: false, focusK: 0, lastIn: 4, internLast: -99, internCell: -1, intern: 0,
-  mac: [['intern', 'Intern', 'Types a cell every 2 s', 0, 15], ['vlookup', 'VLOOKUP', 'Cells pay +25%', 2, 300], ['autosum', 'AutoSum', 'Sums and saves', 3, 1500],
-    ['condfmt', 'Conditional Formatting', 'Better stamps', 3, 2000], ['pivotm', 'Pivot macro', 'Spins the Pivot', 3, 4000], ['pq', 'Power Query', 'Macros earn x2', 5, 20000]].map(([id, name, fx, at, cost]) => ({ id, name, fx, at, cost, own: 0 })) });
-function drawQ4(t, v = DESK_VARIANT) { return drawQ4Live(Q4_DEMO(t), t, v); }

@@ -5,6 +5,7 @@
 # phone's crimson block), dead at 0% (black in your hand, only Charge it; the desk shows the empty battery);
 # Charge: 15 s away (the empty chair), +40%. Screens test/shots/home_*.png, sheet test/shots/home_sheet.png next to
 # stills 103, 113 to 120, 133, 134.
+# (the redesign's reference stills are archived in the git tag design-archive-0.158: missing here, the sheet shows the build alone)
 import asyncio, os
 from playwright.async_api import async_playwright
 from PIL import Image
@@ -38,7 +39,7 @@ async def main():
         await ev(QUIET); await go('portal'); await pg.wait_for_timeout(800)
 
         # --- Thursday: the battery widget, the Shop's Home tab ---
-        await ev("g.zl = 5000; 0")
+        await ev("g.cash = 5000; 0")
         await pick_up()
         check(await ev("n.phApp") == 'home' and any(h['act'] == 'charge' for h in await hits()) is False, 'the home screen: Charge dim at 100%')
         check(any(h['act'] == 'phApp' and h['arg'] == 'homeapp' for h in await hits()), 'the Home app on the home screen')
@@ -46,7 +47,7 @@ async def main():
         await tap('phApp', 'shop'); await tap('shopTab', 'home'); await shot('2_shop_home')
         for it in ['vacuum', 'speaker', 'tv', 'seal']: check(await tap('shopBuy', it), f'{it} bought')
         check(not any(h['act'] == 'shopBuy' and h['arg'] == 'tea' for h in await hits()), 'bubble tea: ordered in the Home app')
-        await tap('shopTab', 'you'); check(await tap('shopBuy', 'phone'), 'the New phone sells'); await ev("g.owned = g.owned.filter(x => x !== 'phone'); g.zl = 5000; 0")
+        await tap('shopTab', 'you'); check(await tap('shopBuy', 'phone'), 'the New phone sells'); await ev("g.owned = g.owned.filter(x => x !== 'phone'); g.cash = 5000; 0")
         await tap('phApp', 'home')
 
         # --- the Home app ---
@@ -60,7 +61,7 @@ async def main():
         check(await tap('homePick', 'tv'), 'the TV cast\'s sheet'); await shot('5_tv_sheet')
         await tap('homePick', ''); check(await tap('homePick', 'seal'), 'the door seal\'s sheet'); await shot('6_seal_sheet')
         await tap('homeUse'); check(await ev("n.seal") and await ev("n.home.batt") == b0 - 24, 'sealed: -4%')
-        check(await tap('homeTea'), 'bubble tea ordered'); check(await ev("n.home.bells.length") == 1 and await ev("g.zl") == 4975, 'the doorbell is coming; 25 zł')
+        check(await tap('homeTea'), 'bubble tea ordered'); check(await ev("n.home.bells.length") == 1 and await ev("g.cash") == 4975, 'the doorbell is coming; 25 zł')
         await tap('homePick', 'speaker:kitchen'); await tap('homeUse'); await tap('homePick', '')
         await shot('7_busy')
         await tap('homePick', 'vacuum'); check(any(h['act'] == 'homeUse' for h in await hits()) is False, 'the vacuum rests: no Start'); await tap('homePick', '')
@@ -92,7 +93,7 @@ async def main():
     sheet = Image.new('RGB', (1280 * 2 + 8, len(rows) * 728), (20, 16, 26))
     for i, (n, im) in enumerate(rows):
         sheet.paste(im.resize((1280, 720)) if im.size != (1280, 720) else im, (0, i * 728))
-        if n in pair: sheet.paste(Image.open(f'design/redesign/stills/{pair[n]}.png').convert('RGB').resize((1280, 720), Image.NEAREST), (1288, i * 728))
+        if n in pair and os.path.exists(f'design/redesign/stills/{pair[n]}.png'): sheet.paste(Image.open(f'design/redesign/stills/{pair[n]}.png').convert('RGB').resize((1280, 720), Image.NEAREST), (1288, i * 728))
     sheet.save('test/shots/home_sheet.png'); print('sheet', sheet.size, [n for n, _ in rows])
     print('PASS' if not fails else f'FAILED {len(fails)}')
 asyncio.run(main())

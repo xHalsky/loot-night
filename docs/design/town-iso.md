@@ -1,7 +1,7 @@
 # Loot Night: Ravenhold redesigned as an isometric diorama (2026-12-01)
 
 **Status: approved by Paweł (v4, 2026-12-01: "all approved"), handed off.** Package:
-`loot-night-town-iso-handoff-2026-12-01.zip` → `design/town-redesign/` (mockup code, stills, README). The handoff
+`loot-night-town-iso-handoff-2026-12-01.zip` → `design-archive-0.158:design/town-redesign/` (mockup code, stills, README). The handoff
 prompt for the build chat is section 6. Precedence: `claude/loot-night-decisions.md` > `claude/loot-night-aoj-world.md`
 > this doc > the grid doc. It replaces the town's layout and look in the decisions log (0.147 to 0.150: the walled
 city, buildings in the homes, services top row / plots bottom row) and in grid doc section 6. The lore stays:
@@ -117,8 +117,8 @@ What this town gives it, replacing that doc's section 3 assumptions:
 ## 6. The handoff prompt (for the build chat)
 
 > Build Ravenhold as an isometric diorama from `claude/loot-night-town-iso.md` (project) and the package
-> `loot-night-town-iso-handoff-2026-12-01.zip` (unzip to `design/town-redesign/` and commit it; copy the doc to
-> `docs/design/town-iso.md`). Approved by Paweł (v4). Stills: `design/town-redesign/out/town_C.png` (the game's state),
+> `loot-night-town-iso-handoff-2026-12-01.zip` (unzip to `design-archive-0.158:design/town-redesign/` and commit it; copy the doc to
+> `docs/design/town-iso.md`). Approved by Paweł (v4). Stills: `design-archive-0.158:design/town-redesign/out/town_C.png` (the game's state),
 > `town_Cforge.png`, `town_Cbuilt.png`, `close_left_row.png`, `close_right_row.png`. File one Issue and build it as one
 > version. (The full prompt's list: replace the town map; hit-testing by the building's own pixels; plots; UI; the
 > cathedral's doors; the crowd not part of it; nothing else changes; done when the town matches the stills.)

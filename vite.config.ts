@@ -27,4 +27,6 @@ function pagekit(): Plugin {
   };
 }
 
-export default defineConfig({ plugins: [pagekit(), viteSingleFile()], build: { target: 'es2020' } });
+// `vite build --mode release` (npm run build:release) is the release build: config/build.ts's RELEASE turns the testers'
+// tools off (#238). Every other mode is the playtest build.
+export default defineConfig(({ mode }) => ({ plugins: [pagekit(), viteSingleFile()], build: { target: 'es2020' }, define: { __RELEASE__: JSON.stringify(mode === 'release') } }));

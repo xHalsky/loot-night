@@ -361,7 +361,7 @@ export interface GameState {
   heroes: Hero[];
   bag: BagEntry[]; bagSize: number;
   autoSalvage: boolean;          // common + uncommon pickups turn straight into scraps
-  gold: number; mats: number; zl: number;
+  gold: number; mats: number; cash: number;   // real money, in dollars (the save's old `zl`: systems/save.ts)
   furniture: Record<'training' | 'inn' | 'library' | 'treasury', number>;   // city building levels
   sleepDebt: number;
   monsters: number;
@@ -378,7 +378,7 @@ export interface GameState {
   curiosSeen: string[];          // the last few curios, so they don't repeat back to back
   goodwill: number;              // her Goodwill bank, 0-100 (systems/goodwill.ts); half carries over
   floorCans: CanPose[];          // missed throws: they stay on the floor for good (#61)
-  pendingListings: { name: string; zl: number }[];
+  pendingListings: { name: string; cash: number }[];
   pity: number; uid: number;
   checkpoints: number[];         // floors a run can start at: 1 and each 5n+1 whose boss you beat (#52, 1.4)
   startFloor: number;            // the floor the town's picker is on
@@ -408,7 +408,7 @@ export function initialState(): GameState {
     heroes: [newHero('knight', HERO_NAME.knight, HERO_CLASS.knight, 130), newHero('rogue', HERO_NAME.rogue, HERO_CLASS.rogue, 85), newHero('mage', HERO_NAME.mage, HERO_CLASS.mage, 75), newHero('healer', HERO_NAME.healer, HERO_CLASS.healer, 90)],   // the marching order (#52, 1.6); the rogue from night 1 (#96)
     orderSet: true,
     bag: [], bagSize: T.BAG_SIZE, autoSalvage: false,
-    gold: T.START_GOLD, mats: 0, zl: T.START_ZL,
+    gold: T.START_GOLD, mats: 0, cash: T.START_CASH,
     furniture: { training: 0, inn: 0, library: 0, treasury: 0 },
     sleepDebt: 0, monsters: 0, q4: newQ4Save(), owned: [], bestStars: 0, record: 0, nightsPlayed: 0, day: 0, mapPath: [], tipsSeen: [], howto: false, seen: [], curiosSeen: [], goodwill: 0, floorCans: [],
     pendingListings: [], pity: 0, uid: 1, checkpoints: [1], startFloor: 1, drops: 0, legendaryFound: false,

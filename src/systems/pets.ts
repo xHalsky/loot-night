@@ -12,8 +12,8 @@ import { realLifeFree } from './reallife';
 // and he lies back down at your feet for a while. Ignore him 1-3 times (random) and he bumps the desk:
 // the monitor cables come out and you have to plug them back in (another on-desk minigame).
 
-export const PLUGS = ['HDMI', 'DisplayPort', 'Power', 'USB-A', 'USB-C', 'DVI', 'VGA', 'Ethernet', 'Audio'];
-export const CABLE_COLORS = ['#e0524a', '#2f6fed', '#3fbf6a', '#f2c94c', '#9b5de5', '#ff8c42', '#f2f2f2', '#2a2a30', '#ff7ab8'];
+const PLUGS = ['HDMI', 'DisplayPort', 'Power', 'USB-A', 'USB-C', 'DVI', 'VGA', 'Ethernet', 'Audio'];
+const CABLE_COLORS = ['#e0524a', '#2f6fed', '#3fbf6a', '#f2c94c', '#9b5de5', '#ff8c42', '#f2f2f2', '#2a2a30', '#ff7ab8'];
 export const CABLE_COUNT = 4;
 
 export function updateDog(dt: number) {

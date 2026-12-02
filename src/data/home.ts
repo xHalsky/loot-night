@@ -1,6 +1,6 @@
 // The smart home (step 6, #57; grid doc 7j; docs/design/desk.md, the Home app): the devices you buy in the Shop's Home
 // tab and use in the phone's Home app, and the bubble tea you order there. Numbers are tuning.ts's (HOME_BATT, the
-// rests, the calms); prices SHOP_ZL. What a device does is said with its condition, never whether it is met (the
+// rests, the calms); prices SHOP_PRICE. What a device does is said with its condition, never whether it is met (the
 // pre-emptive rule): the Home app knows its devices, not where she is.
 import type { Room } from '../core/state';
 import { T } from '../config/tuning';
@@ -17,8 +17,6 @@ export const DEVICE_BY_ID = Object.fromEntries(DEVICES.map(d => [d.id, d])) as R
 
 /** The rooms the vacuum can run in, as the Home app names them. */
 export const HOME_ROOMS: [Room, string][] = [['living', 'Living'], ['kitchen', 'Kitchen'], ['bathroom', 'Bath'], ['bedroom', 'Bedroom'], ['hallway', 'Hallway']];
-/** The speaker pair: one in each of these rooms. */
-export const SPEAKER_ROOMS: Room[] = ['kitchen', 'bathroom'];
 /** Next door on the build's plan (ui/plan.ts): rooms that share a wall or an opening. The vacuum reaches her here. */
 export const ROOM_NEXT: Record<Room, Room[]> = {
   bedroom: ['bathroom', 'hallway', 'living'],

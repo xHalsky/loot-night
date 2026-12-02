@@ -2,7 +2,7 @@
 // HUD on the 640x360 grid. Battle area 334x232 (band 64 · picture 142 · bar 26)
 // and side panel 140x232. Data in, palette indices out.
 // ===========================================================================
-const BAND = 64, PIC_Y = 64, BAR_Y = 206, BAR_H = 26;
+const BAND = 64, BAR_Y = 206, BAR_H = 26;
 // names and classes: the game's table (data/heroes.ts) overwrites these at start (facade heroNames; cast of 2026-11-27)
 const HEROES = [
   { id: 'knight', name: 'Dutch', short: 'Dutch', cls: 'Knight', lv: 5, pow: 44, keys: ['1', '2', '3', '4'], skills: ['taunt', 'cleave', 'shield'] },
@@ -226,11 +226,6 @@ function ultSlot(x, y, sk, key, st, t) {
   rectI(x + 1, y + 12, 7, 6, fc); rectI(x + 1, y + 12, 7, 1, sc); text(key, x + 2, y + 13, 'tiny', tc);
   if (locked) { sprite(x + 5, y + 4, LOCK, LOCK_INK); text(String(u.need), x + w - 2, y + 12, 'tiny', P.ash5, { align: 'r', outline: P.void }); }
 }
-function lockedSlot(x, y, key) {
-  wellU(x, y, 11, 14, { v: 0.08 });
-  sprite(x + 2, y + 2, ['..333..', '.3...3.', '.3...3.', '2222222', '2333332', '233v332', '2222222']);
-  text(key, x + 3, y + 9, 'tiny', P.u3);
-}
 // carved pilaster between hero groups
 function pilasterU(x, y0, y1) {
   for (let j = y0; j <= y1; j++) { putU(x - 1, j, 0.08); putU(x, j, 0.7 + 0.08 * (GR(x, j) - 0.5)); putU(x + 1, j, 0.32); putU(x + 2, j, 0.04); }
@@ -334,63 +329,4 @@ function itemCell(x, y, it, o = {}) {
   if (it.pow != null) text(String(it.pow), x + s - 2, y + s - 7, 'tiny', P[RARITY_TEXT[it.r]], { align: 'r', outline: P.void });
   if (it.lock) sprite(x + 2, y + s - 7, ['.3.', '3.3', '222', '222']);
   if (o.isNew) { frameI(x - 1, y - 1, s + 2, s + 2, P.pale); frameI(x, y, s, s, P.gold); }   // fresh item: the outline only, no NEW label (#116)
-}
-function partyCard(x, y, n, o) {
-  const hero = HEROES[n], w = 33, h = 40, sel = o.selected === n;
-  shadowU(x, y, w, h, { k: 0.55, r: 3, dx: 1, dy: 2 });
-  plateU(x, y, w, h, sel ? { top: 0.4, bot: 0.2, hi: 0.9, lo: 0.08 } : { top: 0.26, bot: 0.13, hi: 0.56, lo: 0.05 });
-  if (sel) frameI(x, y, w, h, P.gold);
-  portrait(hero.id, x + 5, y + 3, { selected: false });
-  { const xp = [0.62, 0.48, 0.35, 0.8][n]; rectI(x + 5, y + 27, 22, 1, P.void); rectI(x + 5, y + 27, Math.round(22 * xp), 1, P.pale); }
-  text(hero.short, x + 1 + (w >> 1), y + 28, 'tiny', sel ? P.moon : P.u6, { align: 'c', shadow: P.void });
-  text('Lv' + hero.lv, x + 2, y + 34, 'tiny', P.u5, { shadow: P.void });
-  power(x + w - 2, y + 34, hero.pow, P.u6, 'r');
-  if (o.alert === n) {
-    for (let j = -2; j <= 7; j++) for (let i = -2; i <= 7; i++) { const dx = (i - 2.5) / 4.6, dy = (j - 2.5) / 4.6, d = dx * dx + dy * dy; if (d <= 1) putU(x + w - 6 + i, y - 2 + j, d > 0.66 ? 0 : clamp(1 - 0.4 * (dx + dy)), M_DANGER); }
-    rectI(x + w - 4, y, 1, 4, P.moon); putI(x + w - 4, y + 5, P.moon);
-  }
-}
-function sidePanel(st, t) {
-  leatherU(0, 0, W, H, { v: 0.16, vig: 0.45 });
-  for (let j = 0; j < H; j++) { putU(0, j, 0.02); putU(1, j, 0.78 + 0.06 * (GR(1, j) - 0.5)); putU(2, j, 0.3); putU(3, j, 0.05); }
-  const X0 = 4, PW = W - 4;
-  headerBar(X0, 0, PW, 'PARTY', '');
-  for (let n = 0; n < HEROES.length; n++) partyCard(X0 + n * 34, 12, n, st);
-  const hero = HEROES[st.selected];
-  // hero header: darker engraved strip
-  for (let j = 0; j < 10; j++) for (let i = X0; i < X0 + PW; i++) putU(i, 54 + j, j === 0 ? 0.56 : j === 9 ? 0 : lerp(0.3, 0.14, j / 8) + 0.05 * (GR(i, 54 + j) - 0.5));
-  const nw = text(hero.name.toUpperCase(), X0 + 4, 57, 'silkb', P.u6, { shadow: P.void });
-  text(hero.cls, X0 + 8 + nw, 57, 'tiny', P.u4, { shadow: P.void });
-  power(X0 + PW - 4, 57, hero.pow, P.moon, 'r');
-  // gear 3x2
-  const gear = st.gear;
-  ['weapon', 'helm', 'armor', 'boots', 'ring', 'trinket'].forEach((slot, k) => {
-    const gx = X0 + 2 + (k % 3) * 22, gy = 67 + Math.floor(k / 3) * 22;
-    itemCell(gx, gy, gear[slot], { ghost: { weapon: 'sword', helm: 'helm', armor: 'armor', boots: 'boots', ring: 'ring', trinket: 'amulet' }[slot] });
-  });
-  // stats
-  const sx = X0 + 71;
-  wellU(sx - 2, 66, PW - 71, 44, { v: 0.1 });
-  st.stats.forEach(([k, v, d], i) => {
-    const y = 69 + i * 7;
-    text(k, sx + 1, y, 'tiny', P.u4);
-    text(String(v), sx + 42, y, 'tiny', P.moon, { align: 'r' });
-    if (d) text(d, sx + 44, y, 'tiny', d[0] === '+' ? P.g6 : P.crimson);
-  });
-  // bag
-  headerBar(X0, 113, PW, 'BAG', '');
-  const cnt = st.bag.filter(Boolean).length + '/18';
-  text(cnt, X0 + 34, 116, 'tiny', cnt.startsWith('18') ? P.crimson : P.u6, { shadow: P.void });
-  // auto-salvage toggle
-  const ax = X0 + PW - 34;
-  wellU(ax, 114, 31, 8, { v: 0.08 });
-  if (st.autoSalvage) for (let j = 115; j < 121; j++) for (let i = ax + 1; i < ax + 30; i++) putU(i, j, lerp(0.42, 0.2, (j - 115) / 5), M_MOSS);
-  sprite(ax + 2, 116, ['.qqq.', 'qssss', '.qq..', '.q.q.']);
-  text(st.autoSalvage ? 'AUTO' : 'off', ax + 9, 116, 'tiny', st.autoSalvage ? P.g6 : P.u4, { shadow: P.void });
-  for (let k = 0; k < 18; k++) itemCell(X0 + 2 + (k % 6) * 22, 126 + Math.floor(k / 6) * 22, st.bag[k], { isNew: st.newSlot === k });
-  for (let k = 0; k < 6; k++) itemCell(X0 + 2 + k * 22, 194, null, { locked: true });
-  // footer plate
-  for (let j = H - 11; j < H; j++) for (let i = X0; i < X0 + PW; i++) putU(i, j, j === H - 11 ? 0.02 : j === H - 10 ? 0.62 : lerp(0.34, 0.18, (j - H + 9) / 8) + 0.05 * (GR(i, j) - 0.5));
-  footerMoney(X0, PW, st);
-  text('record ' + st.record, X0 + PW - 4, H - 7, 'tiny', P.u5, { align: 'r', shadow: P.void });
 }

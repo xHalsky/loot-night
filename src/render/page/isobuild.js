@@ -1,4 +1,4 @@
-// Ravenhold as an isometric diorama (#230): the approved mockup's mockCb.js (design/town-redesign/), the eight buildings
+// Ravenhold as an isometric diorama (#230): the approved mockup's mockCb.js (design-archive-0.158:design/town-redesign/), the eight buildings
 // in each row's own frame, their props. The frame (life, UI, the docked tooltip) is isoframe.js.
 // ===========================================================================
 // C, v3: the eight buildings redrawn to read as their trade by their own look, with their work spilling onto the

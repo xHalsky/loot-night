@@ -168,18 +168,6 @@ function dimNearest(r, g, b) {
   if (q < 0) { let best = 1e9; DIM_PAL.forEach((c, i) => { const d = (c[0] - r) ** 2 * 0.3 + (c[1] - g) ** 2 * 0.59 + (c[2] - b) ** 2 * 0.11; if (d < best) { best = d; q = i; } }); DIM_LUT[key] = q; }
   return DIM_PAL[q];
 }
-function drawPlan(ctx, t) {
-  const sh = planSheet(t), X = PLAN_AT.x, Y = PLAN_AT.y - 4, SW = sh.width, SH = sh.height;
-  const img = ctx.getImageData(0, 0, 640, 360), D = img.data;
-  for (let j = 0; j < 360; j++) for (let i = 0; i < 640; i++) {
-    const ex = Math.max(X + 2 - i - 0.5, i + 0.5 - (X + SW + 2), 0), ey = Math.max(Y + 4 - j - 0.5, j + 0.5 - (Y + SH + 4), 0), d = Math.hypot(ex, ey);
-    const k = 0.42 * (d < 8 ? 0.55 + 0.45 * (d / 8) : 1), o = (j * 640 + i) * 4, th = (BAYER8[((j & 7) << 3) | (i & 7)] - 0.5) * 16;
-    const c = dimNearest(Math.max(0, Math.min(255, Math.round(D[o] * k + th))), Math.max(0, Math.min(255, Math.round(D[o + 1] * k + th))), Math.max(0, Math.min(255, Math.round(D[o + 2] * k + th))));
-    D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2];
-  }
-  ctx.putImageData(img, 0, 0);
-  ctx.drawImage(sh, X, Y);
-}
 
 // ---------------------------------------------------------------- live (V9, #74): the game's plan
 // The game passes its apartment as data (ui/plan.ts): walls, windows, furniture as simple shapes in sheet units, door

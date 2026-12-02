@@ -11,7 +11,7 @@ EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}
 DOMSCAN = """() => {
   const out = {}, loaded = {};
   for (const f of document.fonts) if (f.status === 'loaded') (loaded[f.family.replace(/["']/g, '')] ??= []).push(String(f.weight));
-  // the DOM's faces come from Google Fonts at run time (index.html asks for these weights); offline (as here) they don't load
+  // the DOM's faces (style.css registers these weights; a face loads when text first uses it)
   for (const [fam, ws] of Object.entries({ 'Pixelify Sans': ['400', '600'], Inter: ['400', '600', '700'], 'Patrick Hand': ['400'] })) loaded[fam] ??= ws;
   for (const e of document.querySelectorAll('body *')) {
     if (!['SCRIPT', 'STYLE', 'CANVAS'].includes(e.tagName) && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) {

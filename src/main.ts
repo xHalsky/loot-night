@@ -55,7 +55,6 @@ import { caughtTick, caughtT, caughtEnd, caughtShot } from './render/caughtView'
 import { dogStroked, DOG_SPOTS } from './render/dogView';
 import { GRID_W, GRID_H, STAGE_K, gridScale } from './render/grid';
 import { presentInit, presentFit, present, presentMs, canvasXY, frameXY, pxPicture, presentLayers, presentScale, toggleGrid } from './ui/present';
-import { drawPreview, setPreview, previewScene, type PreviewScene } from './render/preview';
 import { maxHp } from './systems/stats';
 import { swapHeroes, ensureParty, hookLine, shoveLine } from './systems/positions';
 import { toggleAutocast, buyNode, respec } from './systems/tree';
@@ -99,7 +98,7 @@ PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const)
 (window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown) => PK.morning(sc, d, false).canvas, resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn }, herView: () => herView(), q4: q4Hook, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
-// Q4's test hook (#182, test/q4.py and test/q4stills.py): a scene of the reference's clips, its actions played at their
+// Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
 // times on Q4's clock, and the screen drawn at 474 x 232 (with the reference's scripted pointer, ptr, for the stills).
 const q4Done = new Set<string>();
 function q4Hook() {
@@ -114,7 +113,7 @@ function q4Hook() {
       if (to > q.t) updateQ4(to - q.t);
     },
     heard: () => q4Heard.slice(),
-    /** The cues heard, rendered offline at the game's level: a WAV's samples, 44.1 kHz mono (test/q4video.py). */
+    /** The cues heard, rendered offline at the game's level: a WAV's samples, 44.1 kHz mono (test/scripts/q4video.py). */
     sound: async (from: number, dur: number) => Array.from(await q4RenderCues(q4Heard.slice(), from, dur)),
     draw: (tc: number, ptr?: unknown) => (PK.q4({ ...q4View(), ptr }, tc) as HTMLCanvasElement).toDataURL('image/png'),
     view: () => q4View(), click: (x: number, y: number) => q4Click(x, y), key: (k: string, c = false, a = false) => q4Key(k, c, a),
@@ -152,7 +151,6 @@ stage.innerHTML = `
   <canvas id="titleArea" width="640" height="360"></canvas>
   <canvas id="coachArea" width="640" height="360"></canvas>
   <canvas id="tipArea" width="640" height="360"></canvas>
-  <canvas id="pkFrame" width="${GRID_W}" height="${GRID_H}"></canvas>
   <canvas id="caughtArea" width="640" height="360"></canvas>
   <canvas id="microArea" width="640" height="360"></canvas>`;
 // #229: the one picture on screen (ui/present.ts) over the stage, and over it the few things that are plain DOM (the
@@ -420,7 +418,6 @@ const actions: Record<string, (arg: string) => void> = {
   dbgDog: () => triggerDog(),
   dbgUnplug: () => triggerUnplug(),
   dbgLap: () => startLap(),
-  dbgFrame: a => setPreview(!a || previewScene() === a ? null : a as PreviewScene),
   autoSalvage: () => { S.g.autoSalvage = !S.g.autoSalvage; sfx.uiToggle(S.g.autoSalvage); },
   lock: a => toggleLock(a),
   dbgDebt: () => { N().tired = Math.min(100, N().tired + 20); },
@@ -434,7 +431,6 @@ for (const k of Object.keys(actions)) {
   actions[k] = a => { if (nightHeld()) { heldRefused(); return; } f(a); };
 }
 function heldRefused() { nudgeLetsGo(); sfx.nope(); }
-void rollBattleDrops;
 function dbgDrop(e: ReturnType<typeof itemEntry>) { const n = N(); if (n.location === 'dungeon' && n.phase !== 'mapChoice') n.floorLoot.push({ entry: e, x: 330 + n.floorLoot.length * 30, t: 0 }); else n.dropQueue.push(e); }
 
 // ---------- Tactile input: drag (slide, lift, pull) and hold (face unlock, drink) ----------
@@ -1087,7 +1083,7 @@ function inspectView() {
     bullets: [['+', `Party ${pct(T.MONSTER_SPEED)}% faster for ${T.MONSTER_BOOST_SEC} s.`], ['+', `Tiredness ${T.MONSTER_TIRED}.`],
       ['-', `Then a sugar crash: ${pct(T.MONSTER_CRASH_SPEED)}% slower for ${T.MONSTER_CRASH_SEC} s, Tiredness +${T.MONSTER_CRASH_TIRED}.`]],
     pour: `Pour it well: ${pct(T.MONSTER_DRINK_FULL)}% down for the full boost, ${pct(T.MONSTER_DRINK_HALF)}% for half.`,
-    shop: { zl: T.SHOP_ZL.fuel, cans: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][T.SHOP_FUEL_CANS] ?? String(T.SHOP_FUEL_CANS) }, tag: rules().isNew.includes('fuel') ? 'New tonight' : '',
+    shop: { price: T.SHOP_PRICE.fuel, cans: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][T.SHOP_FUEL_CANS] ?? String(T.SHOP_FUEL_CANS) }, tag: rules().isNew.includes('fuel') ? 'New tonight' : '',
   };
 }
 function drawSmallPieces() {
@@ -1587,7 +1583,6 @@ function render() {
   drawPlanScreen();   // V9 (#74): the plan off the wall, drawn by the renderer
   drawCoachScreen();   // V11 (#76): the coach mark, the renderer's; never over the caught screen
   setHtml('debug', debugHtml());
-  drawPreview(el('pkFrame') as HTMLCanvasElement);
   drawCaughtScreen();   // V7 (#72)
   drawSmallPieces();   // V11 (#76): pause, How to hide, the microsleep, away from the PC, the Goblin Fuel inspect
   drawTips();   // V11 (#76): the tooltip in the look of where the pointer is; the DOM one for items

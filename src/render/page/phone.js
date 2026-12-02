@@ -421,8 +421,8 @@ const avatarAt = (kind, cx, cy, r) => { const o = [OX, OY]; OX = OY = 0; avatar(
 const glyphAt = (k, x, y, idx) => spr(x, y, PG[k], { x: idx });
 // ---------------------------------------------------------------- the home screen and the Shop (handoff 4.6, #55)
 // Tapping the idle phone opens the home screen: Messages (the contacts), Shop, Home (step 6); more apps later. The Shop sells
-// real-life things only, in zl: For you (with Goblin Fuel) and For her (her gifts, #59). Buying is instant.
-const zlP = (s, x, y, idx, al = 'l') => { const str = '$' + s, w = measure(str, 'tiny'), x0 = al === 'c' ? Math.round(x - w / 2) : al === 'r' ? x - w : x; tx(str, x0, y, idx); return w; };   // a price in dollars (#105)
+// real-life things only, in dollars: For you (with Goblin Fuel) and For her (her gifts, #59). Buying is instant.
+const priceP = (s, x, y, idx, al = 'l') => { const str = '$' + s, w = measure(str, 'tiny'), x0 = al === 'c' ? Math.round(x - w / 2) : al === 'r' ? x - w : x; tx(str, x0, y, idx); return w; };   // a price in dollars (#105)
 const APP_G = {   // 12 x 12 app glyphs
   messages: ['............', '.xxxxxxxxxx.', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', '.xxxxxxxxxx.', '..xx........', '.xx.........', 'x...........', '............'],
   shop: ['....xxxx....', '...x....x...', '...x....x...', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', 'xxx.xxxx.xxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', '.xxxxxxxxxx.', '............'],
@@ -504,35 +504,35 @@ const ITEM_G = {
 };
 const SHOP = {
   you: [
-    { g: 'can', c: [P.g4, P.moon], name: 'Goblin Fuel', zl: 29, fx: 'Four cans for the drawer (it holds 8).' },
-    { g: 'chew', c: [P.u4, P.moon], name: 'Dog chew', zl: 29, fx: 'His next visit comes 2 min later. One use.' },
-    { g: 'keys', c: [P.s3, P.moon], name: 'Silent keys', zl: 249, fx: 'Excel makes half the Noise.' },
-    { g: 'fridge', c: [P.s4, P.moon], name: 'Mini fridge', zl: 599, fx: 'A cold can already waits on the desk.' },
-    { g: 'chair', c: [P.u3, P.moon], name: 'Ergo chair', zl: 899, fx: 'Tiredness builds 15% slower.' },
-    { g: 'phone', c: [P.s3, P.moon], name: 'New phone', zl: 2999, fx: 'The battery drains 40% slower.' },
+    { g: 'can', c: [P.g4, P.moon], name: 'Goblin Fuel', price: 29, fx: 'Four cans for the drawer (it holds 8).' },
+    { g: 'chew', c: [P.u4, P.moon], name: 'Dog chew', price: 29, fx: 'His next visit comes 2 min later. One use.' },
+    { g: 'keys', c: [P.s3, P.moon], name: 'Silent keys', price: 249, fx: 'Excel makes half the Noise.' },
+    { g: 'fridge', c: [P.s4, P.moon], name: 'Mini fridge', price: 599, fx: 'A cold can already waits on the desk.' },
+    { g: 'chair', c: [P.u3, P.moon], name: 'Ergo chair', price: 899, fx: 'Tiredness builds 15% slower.' },
+    { g: 'phone', c: [P.s3, P.moon], name: 'New phone', price: 2999, fx: 'The battery drains 40% slower.' },
   ],
   home: [
-    { g: 'vac', c: [P.steel, P.moon], name: 'Robot vacuum', zl: 899, fx: 'Sends her to stop it. Next visit +45 s.' },
-    { g: 'spk', c: [P.steel, P.moon], name: 'Speakers', zl: 199, fx: 'A pair: kitchen and bath. A timer, +30 s.', state: 'owned' },
-    { g: 'tv', c: [P.steel, P.moon], name: 'TV cast', zl: 149, fx: 'At the credits: one more episode.' },
-    { g: 'door', c: [P.steel, P.moon], name: 'Door seal', zl: 39, fx: 'Like a towel: quieter, no light under it.', state: 'owned' },
-    { g: 'cup', c: [P.u3, P.pale], name: 'Bubble tea', zl: 25, fx: 'An order, in the Home app. Twice a night.', state: 'inhome' },
-    { g: 'mirror', c: [P.s3, P.s6], name: 'Hall mirror', zl: 199, fx: 'Lean past 3: round the corner. She sees you too.' },
+    { g: 'vac', c: [P.steel, P.moon], name: 'Robot vacuum', price: 899, fx: 'Sends her to stop it. Next visit +45 s.' },
+    { g: 'spk', c: [P.steel, P.moon], name: 'Speakers', price: 199, fx: 'A pair: kitchen and bath. A timer, +30 s.', state: 'owned' },
+    { g: 'tv', c: [P.steel, P.moon], name: 'TV cast', price: 149, fx: 'At the credits: one more episode.' },
+    { g: 'door', c: [P.steel, P.moon], name: 'Door seal', price: 39, fx: 'Like a towel: quieter, no light under it.', state: 'owned' },
+    { g: 'cup', c: [P.u3, P.pale], name: 'Bubble tea', price: 25, fx: 'An order, in the Home app. Twice a night.', state: 'inhome' },
+    { g: 'mirror', c: [P.s3, P.s6], name: 'Hall mirror', price: 199, fx: 'Lean past 3: round the corner. She sees you too.' },
   ],
   her: [
-    { g: 'flowers', c: [P.d4, P.d6], name: 'Flowers', zl: 49, fx: '+20 Goodwill at once. One use.', state: 'tonight' },
-    { g: 'socks', c: [P.d3, P.moon], name: 'Fluffy socks', zl: 79, fx: 'She loves them. Her steps go silent.', state: 'owned' },
-    { g: 'knee', c: [P.d3, P.moon], name: 'Knee socks', zl: 99, fx: '+20 Goodwill the first time she wears them.' },
-    { g: 'tee', c: [P.g3, P.moon], name: 'Fury tee', zl: 129, fx: 'Goblin Fury merch. +20 Goodwill the first time.' },
-    { g: 'pjs', c: [P.d4, P.moon], name: 'Pajama set', zl: 149, fx: '+20 Goodwill the first time she wears it.' },
-    { g: 'hoodie', c: [P.s3, P.moon], name: 'Cat hoodie', zl: 199, fx: 'Cat ears. +20 Goodwill the first time.' },
+    { g: 'flowers', c: [P.d4, P.d6], name: 'Flowers', price: 49, fx: '+20 Goodwill at once. One use.', state: 'tonight' },
+    { g: 'socks', c: [P.d3, P.moon], name: 'Fluffy socks', price: 79, fx: 'She loves them. Her steps go silent.', state: 'owned' },
+    { g: 'knee', c: [P.d3, P.moon], name: 'Knee socks', price: 99, fx: '+20 Goodwill the first time she wears them.' },
+    { g: 'tee', c: [P.g3, P.moon], name: 'Fury tee', price: 129, fx: 'Goblin Fury merch. +20 Goodwill the first time.' },
+    { g: 'pjs', c: [P.d4, P.moon], name: 'Pajama set', price: 149, fx: '+20 Goodwill the first time she wears it.' },
+    { g: 'hoodie', c: [P.s3, P.moon], name: 'Cat hoodie', price: 199, fx: 'Cat ears. +20 Goodwill the first time.' },
   ],
 };
 function shopScreen(t, tab, wallet) {
   flatBg(46);
   statusBar();
   gl(PG.back, 7, 18, P.gold); tx('Shop', 14, 15, P.moon, { f: 'head' });
-  zlP(String(wallet), PH.sw - 6, 19, P.g5, 'r');
+  priceP(String(wallet), PH.sw - 6, 19, P.g5, 'r');
   // For you | For her
   rrI(6, 33, PH.sw - 12, 11, 5, P.s2);
   const TABS = [['you', 'For you', P.s4], ['her', 'For her', P.d4], ['home', 'Home', P.steel]], hw = (PH.sw - 14) / 3;
@@ -546,10 +546,10 @@ function shopScreen(t, tab, wallet) {
     tx(it.name, 26, y + 2, it.soon ? P.s4 : tab === 'her' ? P.d6 : P.moon);
     const lines = wrapT(it.fx, PH.sw - 30).slice(0, 2); lines.forEach((ln, j) => tx(ln, 26, y + 11 + j * 8, P.s5));
     // the price: a gold pill if you can buy it now; grey if it costs more than you have; or what you already have
-    const state = justBought ? 'tonight' : it.state || (it.soon ? 'soon' : it.zl <= wallet ? 'buy' : 'dear');
+    const state = justBought ? 'tonight' : it.state || (it.soon ? 'soon' : it.price <= wallet ? 'buy' : 'dear');
     const pw = 30, pxx = PH.sw - pw - 4, py = y + 1;
-    if (state === 'buy') { rrI(pxx, py + 1, pw, 9, 4, P.copper); rrI(pxx, py, pw, 9, 4, pressed ? P.copper : P.gold); zlP(String(it.zl), pxx + pw / 2, py + 2, P.void, 'c'); }
-    else if (state === 'dear') { rrI(pxx, py, pw, 9, 4, P.s2); zlP(String(it.zl), pxx + pw / 2, py + 2, P.s4, 'c'); }
+    if (state === 'buy') { rrI(pxx, py + 1, pw, 9, 4, P.copper); rrI(pxx, py, pw, 9, 4, pressed ? P.copper : P.gold); priceP(String(it.price), pxx + pw / 2, py + 2, P.void, 'c'); }
+    else if (state === 'dear') { rrI(pxx, py, pw, 9, 4, P.s2); priceP(String(it.price), pxx + pw / 2, py + 2, P.s4, 'c'); }
     else if (state === 'soon') { rrI(pxx, py, pw, 9, 4, P.s1); tx('soon', pxx + pw / 2, py + 2, P.s4, { align: 'c' }); }
     else if (state === 'inhome') { rrI(pxx, py, pw, 9, 4, P.s2); tx('Home', pxx + pw / 2, py + 2, P.s5, { align: 'c' }); }
     else { const s = state === 'owned' ? 'owned' : 'tonight', w2 = measure(s, 'tiny') + 6; rrI(PH.sw - w2 - 4, py, w2, 9, 4, P.g3); tx(s, PH.sw - 4 - w2 / 2, py + 2, P.g6, { align: 'c' }); }
@@ -638,14 +638,14 @@ function homeHead(b, sub) {
   battG(PH.sw - 22, 18, 15, 7, b); tx(b + '%', PH.sw - 25, 18, b <= 20 ? P.crimson : P.s5, { align: 'r' });
   tx(sub, 8, 33, P.s5);
 }
-// bubble tea: an order, not a device (25 zl and battery), twice a night; then the doorbell's countdown
+// bubble tea: an order, not a device ($25 and battery), twice a night; then the doorbell's countdown
 function teaCard(t, st) {
   const y = 160;
   rrI(6, y, 100, 24, 6, P.s1); rrI(10, y, 92, 1, 0, P.s3);
   rrI(10, y + 4, 15, 15, 4, P.u3); gl(DEV_G.tea, 14, y + 8, P.pale);
   tx('Bubble tea', 29, y + 4, P.moon);
   if (st.tea) { tx(st.teaOf || '1 of 2', 101, y + 4, P.s4, { align: 'r' }); tx('Doorbell in ' + st.tea, 29, y + 13, P.g5); return; }
-  const w = zlP(String(st.teaZl ?? 25), 29, y + 13, P.s5); tx('· ' + (st.teaCost ?? HOME_COST.tea) + '%', 29 + w + 2, y + 13, P.s5);
+  const w = priceP(String(st.teaPrice ?? 25), 29, y + 13, P.s5); tx('· ' + (st.teaCost ?? HOME_COST.tea) + '%', 29 + w + 2, y + 13, P.s5);
   if (st.teaWhy) { rrI(66, y + 7, 36, 10, 5, P.s2); tx(fitT(st.teaWhy, 34), 84, y + 9, P.s5, { align: 'c' }); return; }
   rrI(78, y + 8, 24, 10, 5, P.copper); rrI(78, y + 7, 24, 10, 5, P.gold); tx('Order', 90, y + 9, P.void, { align: 'c' });
 }
@@ -1100,11 +1100,11 @@ const LIVE = {
     homeBar(P.s5); homeHit('preMenu');
   },
   // the Shop (step 4.6, #55): For you and For her, the wallet, a price pill to tap (gold when you can buy it now), or
-  // what you already have; the row flashes moss when bought. v: { tab, wallet, items [{ id, g, name, zl, fx, state }], flash }
+  // what you already have; the row flashes moss when bought. v: { tab, wallet, items [{ id, g, name, price, fx, state }], flash }
   shop(t, v) {
     flatBg(46); statusBar({ time: v.time });
     gl(PG.back, 7, 18, P.gold); tx('Shop', 14, 15, P.moon, { f: 'head' }); backHit('phApp', 'home');
-    zlP(String(v.wallet), PH.sw - 6, 19, P.g5, 'r');
+    priceP(String(v.wallet), PH.sw - 6, 19, P.g5, 'r');
     rrI(6, 33, PH.sw - 12, 11, 5, P.s2);
     const TABS = [['you', 'For you', P.s4], ['her', 'For her', P.d4], ['home', 'Home', P.steel]].filter(([id]) => (v.tabs || ['you', 'her']).includes(id)), hw = (PH.sw - 14) / TABS.length;   // Home from step 6 (#57)
     TABS.forEach(([id, lab, fill], k) => { const on = id === v.tab; if (on) rrI(Math.round(7 + k * hw), 34, Math.round(hw), 9, 4, fill); tx(lab, Math.round(7 + hw * (k + 0.5)), 36, on ? P.moon : P.s5, { align: 'c' }); hit(Math.round(7 + k * hw), 32, Math.round(hw), 13, 'shopTab', id); });
@@ -1117,8 +1117,8 @@ const LIVE = {
       tx(it.name, 26, y + 2, it.state === 'soon' ? P.s4 : v.tab === 'her' ? P.d6 : P.moon);
       wrapT(it.fx, PH.sw - 30).slice(0, 2).forEach((ln, j) => tx(ln, 26, y + 11 + j * 8, P.s5));
       const pw = 30, pxx = PH.sw - pw - 4, py = y + 1, st = it.state;
-      if (st === 'buy') { rrI(pxx, py + 1, pw, 9, 4, P.copper); rrI(pxx, py, pw, 9, 4, P.gold); zlP(String(it.zl), pxx + pw / 2, py + 2, P.void, 'c'); hit(pxx - 2, py - 2, pw + 4, 13, 'shopBuy', it.id); }
-      else if (st === 'dear') { rrI(pxx, py, pw, 9, 4, P.s2); zlP(String(it.zl), pxx + pw / 2, py + 2, P.s4, 'c'); }
+      if (st === 'buy') { rrI(pxx, py + 1, pw, 9, 4, P.copper); rrI(pxx, py, pw, 9, 4, P.gold); priceP(String(it.price), pxx + pw / 2, py + 2, P.void, 'c'); hit(pxx - 2, py - 2, pw + 4, 13, 'shopBuy', it.id); }
+      else if (st === 'dear') { rrI(pxx, py, pw, 9, 4, P.s2); priceP(String(it.price), pxx + pw / 2, py + 2, P.s4, 'c'); }
       else if (st === 'soon') { rrI(pxx, py, pw, 9, 4, P.s1); tx('soon', pxx + pw / 2, py + 2, P.s4, { align: 'c' }); }
       else if (st === 'inhome') { rrI(pxx, py, pw, 9, 4, P.s2); tx('Home', pxx + pw / 2, py + 2, P.s5, { align: 'c' }); }
       else { const s2 = st === 'owned' ? 'owned' : st === 'full' ? 'full' : 'tonight', w2 = measure(s2, 'tiny') + 6; rrI(PH.sw - w2 - 4, py, w2, 9, 4, st === 'full' ? P.s2 : P.g3); tx(s2, PH.sw - 4 - w2 / 2, py + 2, st === 'full' ? P.s5 : P.g6, { align: 'c' }); }
@@ -1156,7 +1156,7 @@ const LIVE = {
   homeapp(t, v) {
     HL = HL_APPROVED;   // the plan change went in with lean in (V12, #77)
     homeApp(t, { batt: v.batt, owned: v.owned, dev: v.dev, coolText: v.coolText, runRoom: v.runRoom, pick: v.sheet ? v.sheet.kind : null, pickAt: v.sheet ? v.sheet.at : null,
-      tea: v.tea, teaOf: v.teaOf, teaWhy: v.teaWhy, teaZl: v.teaZl, teaCost: v.teaCost, sub: v.sub, foot: v.foot });
+      tea: v.tea, teaOf: v.teaOf, teaWhy: v.teaWhy, teaPrice: v.teaPrice, teaCost: v.teaCost, sub: v.sub, foot: v.foot });
     backHit('phApp', 'home');
     if (!v.sheet) {
       const at = (k) => [hux(HL.dev[k][0]), huy(HL.dev[k][1])], spot = (k, act, arg) => { const [cx, cy] = at(k); hit(cx - 8, cy - 8, 16, 16, act, arg); };
@@ -1228,6 +1228,3 @@ function livePhone(v, t) {
 return { PH, HAND, DT, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, deskScreen, CALLERS, avatarAt, glyphAt, fitT, photoWindow, selfie, SELFIE_W, SELFIE_H, vPaint, arcCut, livePhone };
 })();
 const { PH, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, livePhone } = PHONEOS;
-// where the phone in your hand sits on the right screen (its body's top-left): over the heroes' side of the battle
-// area, its bottom running off the frame
-const PHONE_AT = [12, 112];

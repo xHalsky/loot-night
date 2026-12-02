@@ -14,7 +14,6 @@ declare module 'virtual:pagekit' {
     fontAudit(): { key: string; font: string; loaded: boolean; partial: number; fragile: number; exempt: boolean }[];
     launch(t: number): HTMLCanvasElement | null;
     ditherBlack(c: HTMLCanvasElement, a: number): void;
-    aojIcon(): HTMLCanvasElement;
     launchSheet(): { sound: [number, string, string][]; loops: [string, number, number, number, number][]; music: { cue: string; at: number; end: number; parts: [number, number, string][] }; end: number };
     battleArea(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string; mask?: (x: number, y: number) => boolean }[] };
     panel(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
@@ -26,7 +25,6 @@ declare module 'virtual:pagekit' {
     cuddle(bg: HTMLCanvasElement | null, st: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     pause(t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     closeBox(hot: boolean): HTMLCanvasElement;
-    howto(frame: HTMLCanvasElement | null, o: unknown, t: number, black: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     micro(frame: HTMLCanvasElement | null, lid: number, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     away(bg: HTMLCanvasElement | null, st: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     lap(t: number, o: { say?: string; mouse?: boolean }): HTMLCanvasElement;
@@ -35,7 +33,6 @@ declare module 'virtual:pagekit' {
     q4(st: unknown, t: number): HTMLCanvasElement;
     q4Hit(x: number, y: number, st: unknown): { a: string; c?: number; id?: string; tip?: string } | null;
     q4Cursor(kind: string): string;
-    coach(id: string, o: { title: string; text: string; rect?: [number, number, number, number] }, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     tut(o: { form: string; title: string; lines: string[]; rect: [number, number, number, number] | null; side?: string; first?: boolean; noClose?: boolean; foot?: string }, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     coachRect(id: string): [number, number, number, number];
     record(o: { groups: { group: string; name: string; items: { title: string; line: string }[] }[]; tab: number; tiles: string[]; tonight: string; off: boolean }, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
@@ -71,8 +68,6 @@ declare module 'virtual:pagekit' {
     /** The game chat (#138): its own layer; how far it scrolls (#140). */
     feed(rows: [string, string, string, string?][], youOn: boolean, off: number, drag: boolean): { canvas: HTMLCanvasElement; rect: number[]; max: number; stops: number[]; total: number; chip: number[] | null; off: number };
     phone(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string }[]; scroll: { y0: number; y1: number; max: number; stops: number[]; total: number; off: number } | null };
-    drawFrame(scene: string, tScreen: number, t: number, moment: string, her: string, o?: Record<string, unknown>): HTMLCanvasElement;
-    drawScreen(scene: string, t: number, o?: Record<string, unknown>): HTMLCanvasElement;
     palettes(): { moonwell: string[]; pc98: string[]; desk: string[] };
   };
 }

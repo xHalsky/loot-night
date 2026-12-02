@@ -10,9 +10,9 @@ import { sfx } from '../ui/audio';
 import { tut, tutDid } from './tutorial';
 import { noteDrop, rareWhy, setRareWhy, PACE } from './pacing';
 import { blessPow } from './run';
-import { ENEMY_SLOTS, FLOOR_Y } from '../core/arena';
+import { ENEMY_SLOTS } from '../core/arena';
 import { owns } from './tree';
-import { holdCue, lootWatching } from './lootcues';
+import { holdCue } from './lootcues';
 import { LEGENDS, SETS, SET_SLOTS } from '../data/legendaries';
 import { legendOn } from './gear';
 import { boysSay, isUpgradeForSomeone } from './boys';
@@ -222,13 +222,6 @@ export function rollBattleDrops(floor: number, opts: { boss?: boolean; elite?: b
   if (out.length) sfx.dropFloor(out.some(e => e.kind === 'item' && RARITIES.indexOf(e.item.rarity) >= 2));   // it lands on the stone; a rare glints (#155)
 }
 
-/** The courier's parcel (#23): one rare-or-better item at your current depth, straight to the bag queue. */
-export function deliverPackage(): BagEntry {
-  const n = N();
-  const e = itemEntry(genItem(Math.max(n.floor, n.checkpoint), 2));
-  n.dropQueue.push(e);
-  return e;
-}
 
 /** Leaving the floor with drops still on it (the town portal, the night's end): they stay behind (#189: a drop only
  *  reaches the bag through a click or Light Fingers). */

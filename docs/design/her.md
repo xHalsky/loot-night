@@ -109,7 +109,7 @@ tells you what she is doing even where the crack can't see her ([screen.md](scre
 If she is in the hallway or living room she can notice (`PEEK_SEEN` rates, times how open the door is, so
 seeing the far end costs more risk); a red bar fills, and if it fills she rushes straight over: Mood
 +`PEEK_CAUGHT_MOOD`, Flow reset. From the hallway she notices in about 2.5 s; with the TV on, the living room
-comes into view at 6.4 s and she notices at 8.7 s (`npx tsx test/peekcrack.ts`). `python3 test/peek.py`
+comes into view at 6.4 s and she notices at 8.7 s (`npx tsx test/peekcrack.ts`). `python3 test/scripts/peek.py`
 screenshots every row (`test/peek_sheet.png`).
 
 **Lean in** (fan-service steps 7 and 12, V12 #77; grid doc 7l; `src/systems/lean.ts`, the page's `lean.js`). From
@@ -449,6 +449,6 @@ visits and when she leans in. A small reaction bubble (?, !, heart, ...) over he
   hair dryer → silence), a quiet run while she sleeps (snoring stops 3 s before she wakes), her phone
   call with pacing and eavesdropping, laundry.
 
-- Per-night behaviour modes (Cleaning, Bored, Suspicious walking silently): [campaign.md](campaign.md), #3.
+- Per-night behaviour modes (Cleaning, Bored, Suspicious walking silently): [archive/campaign.md](archive/campaign.md), #3.
 - Goodwill bank and Raid pass: [synergy.md](synergy.md).
 - Outfit unlocks: #6. Hand-made sprites: #5.

@@ -1,7 +1,7 @@
 import { S, N, RARITIES } from '../core/state';
 import { nodeCost } from './tree';
 
-// Live pacing numbers for the debug overlay (#52, 1.1; targets in docs/design/handoff-redesign.md 1.9): how long an
+// Live pacing numbers for the debug overlay (#52, 1.1; targets in docs/design/archive/handoff-redesign.md 1.9): how long an
 // encounter and a floor take, and how much drops per minute of combat. Reset at the start of each night.
 export const PACE = { combat: 0, encounters: 0, encounterSum: 0, lastEncounter: 0, floors: 0, floorSum: 0, lastFloor: 0, items: 0, rarePlus: 0, rareWhy: {} as Record<string, number>,
   // loot by hand (#189): drops lost (commons and uncommons; rare and up), holds and the seconds they held the walk, legendaries lost and found, drops taken, runs

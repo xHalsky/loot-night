@@ -72,20 +72,20 @@ export function salvage() {
 export function listValue(id: string): number {
   const e = S.g.bag.find(x => x.id === id);
   if (!e || e.kind !== 'item') return 0;
-  return Math.max(1, Math.round(e.item.value * T.ZL_PER_VALUE * N().market));
+  return Math.max(1, Math.round(e.item.value * T.CASH_PER_VALUE * N().market));
 }
 export function list() {
   const n = N();
   if (!inTown() || !n.selected) return;
   if (isLocked(n.selected)) { toast('Locked. Unlock it first (L).', '#f2c46b'); sfx.refuse(); return; }
-  const zl = listValue(n.selected);
-  if (!zl) return;
+  const cash = listValue(n.selected);
+  if (!cash) return;
   const e = removeEntry(n.selected);
   if (!e) return;
-  S.g.pendingListings.push({ name: entryName(e), zl });
+  S.g.pendingListings.push({ name: entryName(e), cash });
   if (e.kind === 'item' && (e.item.rarity === 'common' || e.item.rarity === 'uncommon')) boysSay('cheap');   // the boys' chat (#109)
   n.clock += T.COST_LIST_MIN;
-  toast(`Listed ${entryName(e)} for ~$${zl}. Pays tomorrow morning.`, '#6fcf7f'); sfx.aoj('list');
+  toast(`Listed ${entryName(e)} for ~$${cash}. Pays tomorrow morning.`, '#6fcf7f'); sfx.aoj('list');
 }
 
 export function buildCity(id: CityId) {
