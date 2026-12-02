@@ -426,7 +426,7 @@ Q4 was redesigned and approved on 2026-11-29: the spec and its Issues (#182 to #
 `design-archive-0.158:design/q4/spec/loot-night-q4-juice.md`, and the approved reference page, stills, videos and sounds `design-archive-0.158:design/q4/`. It
 replaces this step's screen (4.1), toys (4.2), automation (4.3) and promotions (4.4), and grid doc 7i's Q4: one sheet
 where you type the sales, Sum each month (each Sum rolls a stamp) and Save the report; toys on the toolbar; six macros;
-golden cells; each promotion a mail from HR. The game as it is: [desk.md](desk.md), Excel and alt-tab. 4.5 holds, with
+golden cells; each promotion a mail from HR. The game as it is: [desk.md](../desk.md), Excel and alt-tab. 4.5 holds, with
 2.9 of the new spec (every Q4 action makes `Q4_NOISE`); 4.6 (the Shop) is untouched.
 
 ### 4.5 How it connects to the rest

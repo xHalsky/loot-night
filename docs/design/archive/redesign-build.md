@@ -1,7 +1,7 @@
 # The redesign build: how the handoff comes into the game
 
 Working notes for the builder while the redesign handoff (#52 to #58, V1 to V13) goes in. The specs are elsewhere:
-`design-archive-0.158:design/redesign/grid-doc.md` (§), `design-archive-0.158:design/redesign/decisions.md` (wins), `docs/design/handoff-redesign.md` (the
+`design-archive-0.158:design/redesign/grid-doc.md` (§), `design-archive-0.158:design/redesign/decisions.md` (wins), `docs/design/archive/handoff-redesign.md` (the
 gameplay steps). This file says how the build gets there and where it stands. It goes once the handoff is in.
 
 ## Now

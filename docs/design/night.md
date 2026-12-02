@@ -511,7 +511,8 @@ happening.
   login), so it is read before the town comes in. The phone went down
   by itself at 38 s in 0.101.1; Paweł reversed it: the night starts when the player clicks the gold Let's go, which
   appears only then (no loading pill with a percentage before it: the monitor already shows the loading). Mike's Tab
-  tip was dropped from the first Monday's chat: the How-to cards teach it. Rejected: the phone going down by itself
+  tip was dropped from the first Monday's chat: the game teaches it (the How-to cards then; since 0.129 the tutorial's
+  Lessons, Pointers and Heads-ups, #194). Rejected: the phone going down by itself
   (the player should choose the moment), a dim pill before it's time (a button that does nothing).
 
 - **The developer's logo holds 2 s longer; its scroller snakes** (0.105.0, #151; 0.105.1, #153; Paweł, 2026-11-28):
@@ -570,8 +571,8 @@ happening.
 - **No tutorial in the chats** (0.102.0, #141; Paweł, 2026-11-27): the game chat is the game's log and the boys' chat
   is the boys. The first-time tips that spoke in the guild's voice from the feed went (they read as the game teaching
   through a friend's mouth), the boys' 20:00 lines stopped naming tonight's new mechanic, and feed lines lost their
-  instructions. Teaching lives where it says it is teaching: the How-to cards (with tonight's new tile) and the coach
-  marks. Her opening line stays, as something she says. Rejected: keeping the tips under a TIP tag (still a tutorial
+  instructions. Teaching lives where it says it is teaching: the tutorial's callouts (since 0.129 its Lessons, Pointers and
+  Heads-ups, #194; the How-to cards and the old coach marks before them). Her opening line stays, as something she says. Rejected: keeping the tips under a TIP tag (still a tutorial
   in the chat), rewording the boys' hints as jokes that still carry the rule.
 
 - **The morning in the redesign's look** (0.72, V10 #75): the page's morning draws from the game's numbers and lines

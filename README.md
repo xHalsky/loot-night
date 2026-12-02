@@ -1,11 +1,13 @@
 # Loot Night
 
-A short, funny browser game (birthday gift): grind a loot-obsessed idle RPG all night while hiding it from your
-girlfriend, your mom, your boss, the dog and your own tiredness.
+*Baby, wait. I'm trying to loot!* A funny pixel-art game heading for Steam (it started as a birthday gift): grind a
+loot-obsessed idle RPG all night while hiding it from your girlfriend, your mom, your boss, the dog and your own
+tiredness. Loot Night is the working name.
 
     npm install
     npm run dev      # play locally
     npm run build    # single-file dist/index.html (send this file to play)
+    npm test         # the rule tests (test/*.ts)
 
 Play the playtest build: https://xhalsky.github.io/loot-night/ (deployed from the `playtest` branch; send the
 version number from the title screen with every bug report).

@@ -140,7 +140,7 @@ dangerous); Taunted reflects 50% with Ward, not 20% (20% was too small to see).
 
 Audio-first cues → interrupt payouts and echoes → Goodwill → overtime zł → Witching Hour →
 ability marks → combo floors → affixes and sets → bag tools → unfolding city → banter → bounties →
-upgrade-per-night tuning → the ending ([campaign.md](campaign.md)).
+upgrade-per-night tuning → the ending ([archive/campaign.md](archive/campaign.md)).
 
 ## Open question
 

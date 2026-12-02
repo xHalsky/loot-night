@@ -449,6 +449,6 @@ visits and when she leans in. A small reaction bubble (?, !, heart, ...) over he
   hair dryer → silence), a quiet run while she sleeps (snoring stops 3 s before she wakes), her phone
   call with pacing and eavesdropping, laundry.
 
-- Per-night behaviour modes (Cleaning, Bored, Suspicious walking silently): [campaign.md](campaign.md), #3.
+- Per-night behaviour modes (Cleaning, Bored, Suspicious walking silently): [archive/campaign.md](archive/campaign.md), #3.
 - Goodwill bank and Raid pass: [synergy.md](synergy.md).
 - Outfit unlocks: #6. Hand-made sprites: #5.
