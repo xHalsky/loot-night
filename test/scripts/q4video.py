@@ -3,12 +3,49 @@
 #   promotion   the reference's promotion clip: a Sum crosses $75, HR's mail opens, a click closes it, Save, two keys
 #   typing      six keys at once, then a key every 0.15 s, a digit a key (three a cell), Space on each gold Total,
 #               Ctrl+S once the report is done: the cells one by one, each figure climbing to its note
-# Writes test/shots/q4/NAME_build.mp4 (x3). Run after npm run build: python3 test/q4video.py [promotion|bashing]
+# Writes test/shots/q4/NAME_build.mp4 (x3). Run after npm run build: python3 test/scripts/q4video.py [promotion|bashing]
 import asyncio, base64, os, re, subprocess, shutil, sys
 import numpy as np
 from playwright.async_api import async_playwright
 from scipy.io import wavfile
-CLIPS = open('test/q4stills.py').read().split("CLIPS = r'''")[1].split("'''")[0]
+# the Q4 reference's clips, as it has them (they lived in test/q4stills.py until 0.161, #238)
+CLIPS = r'''
+const hash = (x, y, s = 0) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1442695041); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+const q4rVal = (sheet, i) => 180 + Math.floor(hash(i + 1, sheet + 3, 77) * 2300);
+const DEMO = (() => {
+  const E = [], at = (t, a, o = {}) => E.push({ t, a, ...o });
+  for (const t of [0.7, 0.98, 1.26, 1.54, 1.82]) at(t, 'type', { x: 96, y: 104 });
+  at(2.4, 'sum', { x: 86, y: 142 });
+  [3.6, 3.82, 4.04, 4.26, 4.48].forEach((t, k) => at(t, 'type', { k: 'JKLJK'[k] }));
+  at(5.0, 'sum', { k: 'Space', stamp: 'none' });
+  [5.5, 5.72, 5.94, 6.16, 6.38].forEach((t, k) => at(t, 'type', { k: 'LKJLK'[k] }));
+  at(6.9, 'sum', { k: 'Space', stamp: 'TIDY' });
+  at(7.85, 'save', { k: 'Ctrl+S' });
+  at(8.6, 'type', { k: 'J' }); at(8.85, 'type', { k: 'K' });
+  at(9.4, 'buy', { id: 'intern', x: 438, y: 142 });
+  [10.0, 10.22, 10.44].forEach((t, k) => at(t, 'type', { k: 'LJK'[k] }));
+  return E;
+})();
+const FULL = (cols) => { const a = Array(15).fill(0); for (let i = 0; i < cols * 5; i++) a[i] = q4rVal(0, i); return a; };
+const CL = {
+  open: { ev: () => DEMO, from: 0, to: 0.6, hold: 0.6 }, typing: { ev: () => DEMO, from: 0.55, to: 2.0, hold: 0.5 }, full: { ev: () => DEMO, from: 1.95, to: 2.3, hold: 1.4 }, sum: { ev: () => DEMO, from: 2.2, to: 3.4, hold: 0.8 },
+  save: { ev: () => DEMO, from: 6.7, to: 8.9, hold: 0.8 }, macros: { ev: () => DEMO, from: 8.4, to: 12.4, hold: 0.8 },
+  golden: { ev: () => { const E = [{ t: 1.6, a: 'gold', x: 138, y: 82 }]; [2.3, 2.5, 2.7, 2.9, 3.1, 3.3, 3.5].forEach((t, k) => E.push({ t, a: 'type', k: 'JKLJKLJ'[k] })); return E; },
+    sc: { init: { cells: [1204, 980, 1415, 760, 2210, 1532, 0, 0, 0, 0, 0, 0, 0, 0, 0], sums: ['CHECKED'], wallet: 14.2, life: 14.2, lastIn: -1, own: { intern: 0 } }, gold: [{ t: 0.2, i: 5, out: 'crunch' }], tin: -4 }, from: 0, to: 4.8, hold: 0.8 },
+  promo: { ev: () => [{ t: 0.6, a: 'sum', stamp: 'TIDY', x: 190, y: 142 }, { t: 6.4, a: 'closePromo', x: 270, y: 79 }, { t: 7.3, a: 'save', k: 'Ctrl+S' }, { t: 8.1, a: 'type', k: 'J' }, { t: 8.35, a: 'type', k: 'K' }],
+    sc: { init: { cells: FULL(3), sums: ['CHECKED', 'none'], wallet: 41.6, life: 70.4, lastIn: -1, own: { intern: 1 }, saves: 1, sheet: 1 }, tin: -3, firstSum: false }, from: 0, to: 9.6, hold: 1 },
+  later: { ev: () => [{ t: 0.5, a: 'type', k: 'J' }, { t: 0.75, a: 'type', k: 'K' }, { t: 1.4, a: 'fill', k: 'Ctrl+D' }, { t: 2.0, a: 'sum', k: 'Space', stamp: 'none' }, { t: 2.9, a: 'sort', x: 165, y: 31 }, { t: 3.5, a: 'pivot', x: 258, y: 31 }, { t: 3.8, a: 'pivot', x: 258, y: 31 }],
+    sc: { init: { title: 2, own: { intern: 3, vlookup: 1 }, internNext: 3.2, cells: [1204, 980, 1415, 760, 2210, 610, 0, 0, 0, 0, 0, 0, 0, 0, 0], sums: ['TIDY'], wallet: 212.4, life: 688, lastIn: -1, saves: 14, sheet: 14, sortCharge: 0.8 }, tin: -2, noPromo: true, gold: [{ t: 4.2, i: 3, out: 'bonus' }], firstSum: false }, from: 0, to: 5.6, hold: 1 },
+};
+const STAMP = (st) => ({ ev: () => [{ t: 0.6, a: 'sum', stamp: st, x: 190, y: 142 }], sc: { init: { cells: FULL(3), sums: ['CHECKED', 'none'], wallet: 26, life: 31, own: { intern: 1 }, internNext: 99, lastIn: -1 }, tin: -6, noPromo: true, firstSum: false }, from: 0, to: st === 'AUDIT-PROOF' ? 3.4 : 2.9, hold: 0.6 });
+const clip = (id) => CL[id] || STAMP(id);
+const ptrAt = (evs, T) => {   // the reference's q4rPtr: the scripted pointer glides to each click 0.35 s ahead of it
+  const ms = evs.filter((e) => e.x != null).sort((a, b) => a.t - b.t); if (!ms.length) return null;
+  let p = [300, 150];
+  for (const e of ms) { if (e.t <= T) { p = [e.x, e.y]; continue; } if (T >= e.t - 0.35) { const k = Math.min(1, Math.max(0, (T - (e.t - 0.35)) / 0.3)), s = k * k * (3 - 2 * k); p = [p[0] + (e.x - p[0]) * s, p[1] + (e.y - p[1]) * s]; } break; }
+  return { x: p[0], y: p[1], down: ms.some((e) => T >= e.t - 0.02 && T < e.t + 0.08) };
+};
+'''
 OUT = 'test/shots/q4'; SR = 44100
 BASH = r'''{ ev: () => [{ t: 0.5, key: 'asdfjk' }], bot: { from: 1.2, every: 0.15 }, sc: { init: { wallet: 0, life: 0 }, tin: 0, gold: [] }, from: 0 }'''
 VIDEOS = {'promotion': ("clip('promo')", 9.6), 'typing': (BASH, 13.0)}

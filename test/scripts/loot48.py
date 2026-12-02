@@ -1,6 +1,6 @@
 # Loot by hand (#189): 48 seeded bot nights (SEED=1..48, good), the numbers the pickup changes: depth, gold, rare+ per
 # minute of combat (dropped, and taken into the bag), drops lost (commons and uncommons, rare and up), holds, seconds
-# held, legendaries lost, drops skipped at a full bag. Run: python3 test/loot48.py [nights=48] [day=0]
+# held, legendaries lost, drops skipped at a full bag. Run: python3 test/scripts/loot48.py [nights=48] [day=0]
 # (DAY=n plays that night of the week; SIMDIR=/path runs another tree's sim, e.g. a worktree of the build before;
 # extra env passes through)
 import json, os, subprocess, sys

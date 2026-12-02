@@ -3,7 +3,7 @@
 # left edge, a rare hold taken in time, a legendary hold lost while in Excel (the taskbar's bar, the PC's ticks), and
 # Light Fingers I. A drawn pointer shows where the clicks go; a caption names each part. The sound is 12 dB up (the
 # game's master is at 0.35; the mix between sounds is the game's).
-# Run after `npm run build`: python3 test/pickupvideo.py   Writes test/shots/pickup_review.mp4
+# Run after `npm run build`: python3 test/scripts/pickupvideo.py   Writes test/shots/pickup_review.mp4
 import asyncio, base64, os, shutil, subprocess, time
 from playwright.async_api import async_playwright
 GO = "a=>{const [act, arg] = a.split('|'); const e=document.createElement('button'); e.dataset.act=act; if (arg != null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"

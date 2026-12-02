@@ -98,7 +98,7 @@ PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const)
 (window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown) => PK.morning(sc, d, false).canvas, resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn }, herView: () => herView(), q4: q4Hook, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
-// Q4's test hook (#182, test/q4.py and test/q4stills.py): a scene of the reference's clips, its actions played at their
+// Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
 // times on Q4's clock, and the screen drawn at 474 x 232 (with the reference's scripted pointer, ptr, for the stills).
 const q4Done = new Set<string>();
 function q4Hook() {
@@ -113,7 +113,7 @@ function q4Hook() {
       if (to > q.t) updateQ4(to - q.t);
     },
     heard: () => q4Heard.slice(),
-    /** The cues heard, rendered offline at the game's level: a WAV's samples, 44.1 kHz mono (test/q4video.py). */
+    /** The cues heard, rendered offline at the game's level: a WAV's samples, 44.1 kHz mono (test/scripts/q4video.py). */
     sound: async (from: number, dur: number) => Array.from(await q4RenderCues(q4Heard.slice(), from, dur)),
     draw: (tc: number, ptr?: unknown) => (PK.q4({ ...q4View(), ptr }, tc) as HTMLCanvasElement).toDataURL('image/png'),
     view: () => q4View(), click: (x: number, y: number) => q4Click(x, y), key: (k: string, c = false, a = false) => q4Key(k, c, a),
@@ -431,7 +431,6 @@ for (const k of Object.keys(actions)) {
   actions[k] = a => { if (nightHeld()) { heldRefused(); return; } f(a); };
 }
 function heldRefused() { nudgeLetsGo(); sfx.nope(); }
-void rollBattleDrops;
 function dbgDrop(e: ReturnType<typeof itemEntry>) { const n = N(); if (n.location === 'dungeon' && n.phase !== 'mapChoice') n.floorLoot.push({ entry: e, x: 330 + n.floorLoot.length * 30, t: 0 }); else n.dropQueue.push(e); }
 
 // ---------- Tactile input: drag (slide, lift, pull) and hold (face unlock, drink) ----------

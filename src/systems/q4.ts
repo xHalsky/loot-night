@@ -14,7 +14,7 @@ const toast = toastAs('EXCEL');
 // render/page/q4.js draws. Hustle, Noise and looking busy are the build's (handoff 2.9). Numbers in tuning.ts.
 
 const PENTA = [0, 2, 4, 7, 9];
-/** The cues Q4 played, newest last: [at, cue, rate, volume] (tests and the videos: test/q4video.py). */
+/** The cues Q4 played, newest last: [at, cue, rate, volume] (tests and the videos: test/scripts/q4video.py). */
 export const q4Heard: [number, string, number, number][] = [];
 
 export function newQ4Night(): Q4Night {

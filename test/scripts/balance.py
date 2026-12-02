@@ -1,5 +1,5 @@
 # Balance report (#2): runs many bot nights in parallel and summarises what the slice criteria and the economy
-# need. Run: python3 test/balance.py [nights=16] [mode=good]
+# need. Run: python3 test/scripts/balance.py [nights=16] [mode=good]
 #   - visits per night and how many different visit types (peek/snack/chat/cuddle) two nights show
 #   - catches, wipes, wakes, Noise, stars, depth, end clock
 #   - income: gold, scraps in hand + what the bag would salvage, vs the cheapest city building

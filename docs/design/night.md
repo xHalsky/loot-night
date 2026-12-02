@@ -286,7 +286,7 @@ happening.
   - Tests: `python3 test/title.py` (the picture and what moves against the stills 01 to 07 pixel for pixel outside the
     text, the text by place, a frame's cost; the intro: void at its start, the picture exactly at its end, its frames'
     cost; fresh tabs: a press during the intro, blocked sound, sound running, music off, a key's repeat, a new and a
-    saved profile; the theme's seam), `python3 test/titleaudio.py` (both presses recorded, for the ear).
+    saved profile; the theme's seam), `python3 test/scripts/titleaudio.py` (both presses recorded, for the ear).
 - **The first Monday, taught by playing** (#195; the cards it replaces: #124's four, Your party, How to hide, Your job,
   Tonight). After Let's go one **Heads-up**, "Raid night": "The boys are online. She thinks you're working." / "Loot
   deep. Don't get caught playing." / "Three stars: floor N, stay unseen, keep her happy." (tonight's floor: the Deep

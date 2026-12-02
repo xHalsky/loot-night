@@ -1,6 +1,6 @@
 # Backstab's balance check (#228): seeded bot nights (SEED 1..N), with skills and without (NOSKILL=1); prints Monday
 # depth, wipes on the boss floor (5), Hixx's share of the party's damage, Backstab's casts, kills and executes per
-# fight, and the biggest single hit by source. Run: python3 test/backstab_balance.py [N=48] [extra env as K=V ...]
+# fight, and the biggest single hit by source. Run: python3 test/scripts/backstab_balance.py [N=48] [extra env as K=V ...]
 import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 48

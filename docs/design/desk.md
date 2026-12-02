@@ -438,8 +438,8 @@ Flow, Zone and Tired are not here (#49): they have their own place (the corner, 
   of the time. Paweł's redesign makes it a job you can read: one sheet, three steps in order that each pay more, the
   money's cause and effect carried by particles, a stamp ladder in the RPG's rarity colours, and a promotion that is
   mail from HR (not a system dialog). Built as a port of the approved reference (design-archive-0.158:design/q4/page/q4r.js): its drawing as
-  it is (render/page/q4.js) over the game's own stateful rules, so the build draws all 24 game-screen stills pixel for
-  pixel (test/q4stills.py). The big number is tonight's Q4 earnings (Paweł, after playing 0.120.0; 0.120.0 showed the
+  it is (render/page/q4.js) over the game's own stateful rules, so the build drew all 24 game-screen stills pixel for
+  pixel (checked at the port, 0.120.0; the stills are in the tag design-archive-0.158). The big number is tonight's Q4 earnings (Paweł, after playing 0.120.0; 0.120.0 showed the
   wallet). My calls: the AutoSum macro waits `Q4_AUTOSUM_SEC` after a Total or Save turns gold (the spec gives no
   rate); Conditional Formatting bumps a share of the rolls a rung (the spec: "2% of the stamp odds move up the
   ladder"); the first Sum of each sheet is CHECKED (the spec; the reference only forced the first of a run); one

@@ -93,7 +93,7 @@ async function loadCue(c: AudioContext, cue: string, e: { urls: string[]; own: b
   if (list.length) { buffers[cue] = list; loopAt[cue] = findLoop(cue, list[0], e.own); }
 }
 
-/** Test hook (#189, test/pickupvideo.py): everything the game plays, as a stream to record. */
+/** Test hook (#189, test/scripts/pickupvideo.py): everything the game plays, as a stream to record. */
 export function audioTap(): MediaStream | null {
   if (!ctx || !master) return null;
   const d = ctx.createMediaStreamDestination(); master.connect(d); return d.stream;

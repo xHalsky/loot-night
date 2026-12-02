@@ -103,7 +103,7 @@ there he goes for the next by the same rule; with nobody left he comes back and 
 fight isn't won until he's back. Cooldown 10 s. Autocast uses the same rules; between fights it stays dimmed (it needs
 an enemy). Its name shows over where he appears, with no icon. Its sounds (vanish, appear, two stabs, the second
 heavier, the execute) go through the AOJ chain 3 to 5 dB over the blows. `python3 test/backstab.py` (stills and the
-rules in the page), `python3 test/backstabvideo.py` (a review video with sound).
+rules in the page), `python3 test/scripts/backstabvideo.py` (a review video with sound).
 
 **Bosses** rotate per checkpoint floor: floor 5 the Gaoler, 10 the Bellringer, 15 the Inquisitor, then around
 again with floor scaling. Each has its own telegraphed move: a cast bar at the top centre and the skills
@@ -212,7 +212,7 @@ after that the order is the player's and carries over from night to night.
   his position ("Position 1. Drag him back. Away, the line stays broken."). The side panel's hero tooltip (a portrait) says the
   same: name, class, role, position and home positions.
 - `npx tsx test/positions.ts` checks the default order, an old save getting the rogue, home positions, the auras, swaps, Hook and Shove,
-  EXECUTE by position, Smoke Bomb, Heist, Backstab and when the breakers come; `python3 test/positions.py` shoots it.
+  EXECUTE by position, Smoke Bomb, Heist, Backstab and when the breakers come; `python3 test/scripts/positions.py` shoots it.
 
 **Curios in the corridor** (#30, the RPG's third verb; content `src/data/curios.ts`, rules
 `src/systems/curios.ts`, numbers `CURIO_*`). **Where they stand** (#170): a battle floor has one curio at most, on
@@ -266,7 +266,7 @@ outlined) and never over the party in front.
 
 The floor map's feature icons follow these looks (`render/page/pathicons.js`): the feather's niche, the halo staff,
 the cart, the breastplate altar, the sunk helm, the serpent circle, the tithe chest's halo lock; the Elite Pack is a
-Hollow's helm with two embers; the Goblin Den is as before. `python3 test/curio_stills.py` shoots every curio
+Hollow's helm with two embers; the Goblin Den is as before. `python3 test/scripts/curio_stills.py` shoots every curio
 waiting, at the choice's moment and after (`design-archive-0.158:design/v2/review/curios-w5-a.png`, `-b.png`).
 
 | Curio | Choice A | Choice B |
@@ -435,7 +435,7 @@ not black; #146, the lighter brown was barely readable on the lit vellum). Click
   you glance back; the footer counts it down. The clock keeps running at its slow map pace meanwhile.
 - The card and margin texts are built in `routes.ts` from the tuning numbers (the renderer's own texts are only
   the mockup's). `npx tsx test/routes.ts` checks every feature and condition and the away rule;
-  `python3 test/dmap.py` shoots the map (three paths with a map card, a condition, away, the boss floor).
+  `python3 test/scripts/dmap.py` shoots the map (three paths with a map card, a condition, away, the boss floor).
 
 Maps (dropped as loot, 8% per drop):
 
@@ -656,7 +656,7 @@ the picture still for an instant (`HITSTOP_SEC`: the battle area's clock stops).
 once:** the slot flashes white, pops and throws a ring, the hero flares in his class colour with a ring opening on
 the floor and sparks rising, and the skill's name punches in over him ("BASH!") and rises; an ultimate adds its own
 effect (above). Autocasts show the same, without the press's sound. `python3 test/juice.py` shoots every skill (at a
-tenth of the speed, each frame at the cast's own age); `python3 test/skillfxvideo.py` records them for review. **Melee hits swing the weapon** (#97, `SWING_SEC`): the Knight's Slash and Bash take
+tenth of the speed, each frame at the cast's own age); `python3 test/scripts/skillfxvideo.py` records them for review. **Melee hits swing the weapon** (#97, `SWING_SEC`): the Knight's Slash and Bash take
 the sword off his shoulder, up behind the helm, over the top and down at the enemy, drawn over his shield; Hixx's
 Stab uses both daggers (0.87.1, Paweł; Backstab has its own poses since #228: a thrust from the hip and a reverse
 slash from shoulder height, the near dagger only, mirrored behind the target): the near hand cocks low and cuts up and forward, and a beat later

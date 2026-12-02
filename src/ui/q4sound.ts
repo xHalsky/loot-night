@@ -7,7 +7,7 @@ import { q4Out, hasOwn, play } from './audio';
 
 type BlipOpts = { at?: number; vol?: number; type?: OscillatorType; to?: number; noise?: boolean; lp?: number };
 type Out = { ctx: BaseAudioContext; dest: AudioNode; t0?: number };
-/** Where the cues go: the game's output now, or (test/q4video.py) an offline context at a time. */
+/** Where the cues go: the game's output now, or (test/scripts/q4video.py) an offline context at a time. */
 let OUT: Out | null = null;
 const out = (): Out | null => OUT ?? q4Out();
 
@@ -102,7 +102,7 @@ const CUES: Record<string, (rate: number, vol: number) => void> = {
   q4_bin: () => playSyn('crunch', T.Q4_BIN_VOL),
 };
 /** The cues Q4 played ([at, cue, rate, vol], Q4's clock), rendered offline at the game's level (master included):
- *  the videos' sound (test/q4video.py). Your own files are not in it. */
+ *  the videos' sound (test/scripts/q4video.py). Your own files are not in it. */
 export async function q4RenderCues(cues: [number, string, number, number][], from: number, dur: number, sr = 44100): Promise<Float32Array> {
   const ctx = new OfflineAudioContext(1, Math.ceil(dur * sr), sr), g = ctx.createGain();
   g.gain.value = T.Q4_SFX_GAIN * T.MASTER_GAIN; g.connect(ctx.destination);

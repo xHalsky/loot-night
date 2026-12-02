@@ -3,7 +3,7 @@
 # the skill bar (the slot answers, the hero flares, his skill's name, its effect and sound), a crit, the ultimates;
 # then the realm's clicks: the floor cards (hover, the seal), the town's tabs, the tree, the bag, the switch, the dial.
 # A drawn pointer shows the clicks, a caption names each part. The sound is 12 dB up (the game's master is at 0.35).
-# Run after `npm run build`: python3 test/juicevideo.py   Writes test/shots/juice_review.mp4
+# Run after `npm run build`: python3 test/scripts/juicevideo.py   Writes test/shots/juice_review.mp4
 import asyncio, base64, os, shutil, subprocess, time
 from playwright.async_api import async_playwright
 GO = "a=>{const [act, arg] = a.split('|'); const e=document.createElement('button'); e.dataset.act=act; if (arg != null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"

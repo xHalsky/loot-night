@@ -49,7 +49,7 @@ its pair. Both are drawn by the redesign's renderer (`liveTree`, `liveTreePanel`
 Town and Inventory tabs are still the DOM panel until the side panel moves to the renderer (V2).
 
 `npx tsx test/tree.ts` checks costs, pairs, the ultimate's 6, respec, skill gating, autocast and a sample of rules and
-stats; `python3 test/tree.py` shoots the tab and the tree.
+stats; `python3 test/scripts/tree.py` shoots the tab and the tree.
 
 **Measured** (good bot, night 1, 4 runs; it gears up on the walks, keeps auto-salvage off, buys skill 2 first, then
 the way to the ultimate): 3 to 4 nodes a night (target 1 to 2 a run); fights 9 to 13 s; runs end on floors 5 to 7,
@@ -60,7 +60,7 @@ mostly banked with a full bag, 3.5 to 4.5 minutes; a rare or better every 16 to 
 - **Light Fingers on Hixx's tree** (0.123.0, #189; Paweł approved it in two stages, 2026-11-29). Loot is picked up by
   hand now ([loot.md](loot.md)); auto-pickup comes back as a Rogue node when her systems start taking your attention.
   Target: I around Tuesday or Wednesday, II around Thursday or Friday. Measured (week-long bot campaigns from Monday,
-  16 seeds; `python3 test/early.py lf`; the bot earns 55 to 80 Souls a night and spends some on the city): a player who
+  16 seeds; `python3 test/scripts/early.py lf`; the bot earns 55 to 80 Souls a night and spends some on the city): a player who
   saves for Nimble and Light Fingers I gets I on night 2.2 (Tuesday, Monday to Thursday); one who goes on saving for
   II gets it on night 5.0 (Friday) at 90 Souls; at the spec's 120 it was night 5.9 (Saturday), so II costs 90. A
   player who spreads his Souls over the four trees (the bots' usual plan) gets neither in the first week (I once in 16

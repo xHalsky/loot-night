@@ -41,8 +41,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/phone.ts            # the phone: night script, one demand at a time, speaker, Do Not Disturb, payouts
     npx tsx test/stars.ts            # stars: Deep, Unseen, Sweet, and the morning reward for each
     npx tsx test/toss.ts             # Goblin Fuel throw: hits and misses, missed cans stay and pile up
-    python3 test/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building
-    python3 test/campaign.py 8 4     # NIGHTS=4 bot campaigns: city builds per night (sim.ts NIGHTS=n)
+    python3 test/scripts/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building
+    python3 test/scripts/campaign.py 8 4     # NIGHTS=4 bot campaigns: city builds per night (sim.ts NIGHTS=n)
     python3 test/<name>.py           # Playwright screenshot scripts (Chrome at /usr/bin/google-chrome)
     python3 test/sound.py            # after a build: every sound decodes in Chrome, her loops behave
     python3 tools/sfx/make.py [cue]  # re-bake sound files (Kenney CC0 + synthesis), needs ffmpeg

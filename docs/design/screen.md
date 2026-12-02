@@ -397,7 +397,7 @@ front, below her: both read at once.
   | Headset worn | On his head, a cyan strip on each cup (the Zone's colour) | Gear |
 
   Art: one head pose; the emotes and the glasses as layers on the silhouette; gear as separate layers, so a
-  real-life upgrade (#4) is one more layer. `python3 test/him.py` shoots every row. Under Excel his lenses are
+  real-life upgrade (#4) is one more layer. `python3 test/scripts/him.py` shoots every row. Under Excel his lenses are
   grey-green (the desk's g6).
 - **His gaming chair** (V4, #69; grid doc 7k; Paweł's reference, no logos): one tall back with a broad arched top and
   no separate headrest, bolsters whose piping runs from the top corners down and in, outer piping down the lower

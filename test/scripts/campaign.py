@@ -1,6 +1,6 @@
 # Several nights in a row (#2): does the city give an upgrade every night? Runs bots with NIGHTS=n in parallel.
 # The week (#56): night 1 is Monday; NIGHTS=7 plays week one.
-# Run: python3 test/campaign.py [runs=8] [nights=4] [1500 gear]   (extra args go to sim.ts: 'gear' equips upgrades during the night)
+# Run: python3 test/scripts/campaign.py [runs=8] [nights=4] [1500 gear]   (extra args go to sim.ts: 'gear' equips upgrades during the night)
 import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 RUNS = int(sys.argv[1]) if len(sys.argv) > 1 else 8

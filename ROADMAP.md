@@ -50,7 +50,7 @@ The bot sims (good + idle) still run every round, but these four criteria come f
    the seeded bot nights and `test/` identical to before W1). #127 waits on Paweł's ear (the launch audio) and #131 on
    his eye (the curio stills) before they close.
 4. **#2 balance pass** + outside playtests against the criteria above. Round 1 done (0.40: the city pays out every
-   night, tools in `test/balance.py` and `test/campaign.py`). Next: playtests with `docs/playtest.md`, then tune
+   night, tools in `test/scripts/balance.py` and `test/scripts/campaign.py`). Next: playtests with `docs/playtest.md`, then tune
    from what they show. Repeat until three testers in a row pass.
     If panic-switching on fake-outs is still free, revisit the parked crash (#16).
 

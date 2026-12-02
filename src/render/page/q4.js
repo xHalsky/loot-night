@@ -424,7 +424,7 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
   if (S.promoOn) q4rPromo(T - S.promoT, S.promoTitle, hov, S.promoSent);
   else if (S.promoT != null && T >= S.promoEnd && T < S.promoEnd + 0.5) q4rPromoGone(T - S.promoEnd);
   if (S.promoT != null && T < S.promoEnd + 4) q4rFx(S, T, true);
-  // the reference's scripted pointer, for the stills only (test/q4stills.py); the game uses CSS cursors (q4Cursor)
+  // the reference's scripted pointer, for the review videos only (test/scripts/q4video.py); the game uses CSS cursors (q4Cursor)
   if (S.ptr) { const pa = S.ptr, overCell = inR(pa.x, pa.y, [14, gy, 202, 96]) && !S.promoOn, d = pa.down ? 1 : 0; if (overCell) ptr(PTR_CELL, pa.x - 4 + d, pa.y - 4 + d); else ptr(PTR_ARROW, pa.x + d, pa.y + d); }
   usePal(deskSet(v));
   composeInto(Q4R_CANVAS.getContext('2d'), F, { lights: [], ambient: [1, 1, 1], tint: 0, vig: 0 }, 0);

@@ -1,6 +1,6 @@
 # Stills of every v2 curio (#131): waiting, the choice's moment and after it, from the build, for Paweł's review.
 # Writes test/curio_stills/<id>_<state>.png (the corridor round the curio, 4x) and two contact sheets
-# test/shots/curios/curios-w5-a.png and -b.png. Usage: python3 test/curio_stills.py [id ...]
+# test/shots/curios/curios-w5-a.png and -b.png. Usage: python3 test/scripts/curio_stills.py [id ...]
 import asyncio, sys, os
 from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw, ImageFont

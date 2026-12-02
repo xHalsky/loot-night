@@ -48,10 +48,6 @@ function preTip(id: PreId): string {
 /** A class's colour on the RPG's palette (knight steel, rogue ember, mage violet, priest gold) for the class lines. */
 const clsHex = (id: HeroId) => PK.ready() ? PK.classHex(id === 'healer' ? 'priest' : id) : HERO_COLORS[id];
 
-const PHONE_NOTE: Record<string, [string, string]> = {
-  mom: ['MOM', 'calling...'], boss: ['BOSS', '"you there?"'], text: ['BABE', 'coming to bed?'], courier: ['COURIER', 'calling...'], friends: ['THE BOYS', 'group call'],
-};
-void PHONE_NOTE;
 
 // ---------------- UI panel ----------------
 export function entryIcon(e: BagEntry, size: number): string {

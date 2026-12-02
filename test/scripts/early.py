@@ -3,7 +3,7 @@
 #   skills   Monday's floors 1 to 5 with and without manual skills (NOSKILL=1: the bot never presses one): wipes,
 #            depth, seconds per floor
 #   lf       the night (and the clock) Light Fingers I and II get bought, in week-long campaigns from Monday
-# Run: python3 test/early.py [curios|skills|lf|all] [seeds=24]
+# Run: python3 test/scripts/early.py [curios|skills|lf|all] [seeds=24]
 import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 WHAT = sys.argv[1] if len(sys.argv) > 1 else 'all'

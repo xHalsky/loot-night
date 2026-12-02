@@ -1,5 +1,5 @@
 # Screenshots: a curio card (ask), the Abbot's sneak in progress, the shrine; then the card's close box closes it
-# (every interrupt is escapable). Run after `npm run build`. The curios' looks: test/curio_stills.py.
+# (every interrupt is escapable). Run after `npm run build`. The curios' looks: test/scripts/curio_stills.py.
 import asyncio, sys
 from playwright.async_api import async_playwright
 async def act(pg, sel):

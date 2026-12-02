@@ -75,7 +75,7 @@ function reach(boss: boolean, minFloor: number): string | null {
   S.g = initialState();
   // a party some nights in (#53): skill 2 and the ultimate bought in every tree
   S.g.trees = Object.fromEntries(S.g.heroes.map(h => [h.id, ['g1', 'g2', 's2', 'm1', 'm2', 'm3', 'ult']]));
-  startNight(); S.g.howto = false; /* the bot reads the how-to card (#28) */ travelToDungeon();
+  startNight(); S.g.howto = false; travelToDungeon();   // nothing holds the bot's night
   for (let i = 0; i < 60 * 60 * 40; i++) {
     calm();
     const n = N();
@@ -112,8 +112,8 @@ function play(snap: string, mode: 'smart' | 'spam' | 'away'): { wiped: boolean; 
   return { wiped, hpPct: Math.round(minHp * 100), won, secs };
 }
 const TRIALS = Number(process.argv[2] ?? 30);
-const ONLY = process.argv[3];   // e.g. "15" runs only that floor
-for (const [label, boss, floor] of ([['boss floor 5', true, 5], ['boss floor 10', true, 10], ['boss floor 15', true, 15], ['normal floor 3', false, 3], ['normal floor 8', false, 8]] as const).filter(x => !ONLY || String(x[2]) === ONLY)) {
+const ONLY = process.argv[3];   // e.g. "8" runs only that floor (the bot reaches 5 to 9; deeper floors were never reached, #238)
+for (const [label, boss, floor] of ([['boss floor 5', true, 5], ['normal floor 3', false, 3], ['normal floor 8', false, 8]] as const).filter(x => !ONLY || String(x[2]) === ONLY)) {
   const res = { smart: { wipe: 0, hp: 0, n: 0, low: 0, s: 0 }, spam: { wipe: 0, hp: 0, n: 0, low: 0, s: 0 }, away: { wipe: 0, hp: 0, n: 0, low: 0, s: 0 } };
   for (let k = 0; k < TRIALS; k++) {
     const snap = reach(boss, floor);
