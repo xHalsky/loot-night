@@ -50,6 +50,13 @@ const NPC = {
   bard: { hd: [M_DUSK, 0.5], bd: [M_DUSK, 0.7], lg: [M_DUSK, 0.3], lute: true },
   smith: { hd: [M_UMBER, 0.4], bd: [M_UMBER, 0.32], lg: [M_UMBER, 0.22], apron: true },
   trainer: { hd: [M_STONE, 0.75], bd: [M_STONE, 0.6], lg: [M_STONE, 0.35], helm: true },
+  // the town's fixed people (#236): a guard of the Church at his post (a steel helm, the wine tabard, a shield on his far
+  // arm, a halberd), and a trader behind each stall (his hat or hood, his apron), seen from the chest up over the counter
+  warden: { hd: [M_STONE, 0.8], bd: [M_LOOT, 0.34], lg: [M_STONE, 0.42], helm: true, halberd: true, shield: true, tabard: true },
+  trader_potions: { hd: [M_MAGIC, 0.4], bd: [M_DUSK, 0.56], lg: [M_UMBER, 0.28], apron: true },
+  trader_fish: { hd: [M_UMBER, 0.56], bd: [M_STONE, 0.5], lg: [M_UMBER, 0.28], apron: true, hat: true },
+  trader_arms: { hd: [M_UMBER, 0.3], bd: [M_UMBER, 0.36], lg: [M_UMBER, 0.22], apron: true, bare: true },
+  trader_cloth: { hd: [M_MOSS, 0.5], bd: [M_DUSK, 0.66], lg: [M_DUSK, 0.3], hat: true },
 };
 // the build's kinds, as townsfolk: adventurer kinds become players or townsfolk (an NPC never looks like a player)
 const NPC_OF = { folkA: 'folkA', folkB: 'folkB', folkC: 'folkC', guard: 'guard', kid: 'kid', bard: 'bard', smith: 'smith', cleric: 'priest', archer: 'folkD', mage: 'folkB', rogue: 'folkA', knight: 'trainer' };
@@ -62,6 +69,8 @@ function npcB(x, y, K, t, walk, face, o) {
   const fx = face > 0 ? x + 1 : x, bx = face > 0 ? x : x + 1;
   // head: the hood's crown, then the face turned the way he walks with the hood behind it, then the chin in shadow
   put(x, H0, sh(0, K.hd[1]), K.helm ? M_STONE : K.hd[0]); put(x + 1, H0, sh(1, K.hd[1]), K.helm ? M_STONE : K.hd[0]);
+  if (K.hat) { put(x - 1, H0, sh(-1, K.hd[1] * 0.9), K.hd[0]); put(x + 2, H0, sh(2, K.hd[1] * 0.9), K.hd[0]); put(x, H0 - 1, sh(0, K.hd[1] * 1.1), K.hd[0]); put(x + 1, H0 - 1, sh(1, K.hd[1]), K.hd[0]); }   // a brimmed hat
+  if (K.bare) { put(x, H0, SKIN[1] * 1.05, SKIN[0]); put(x + 1, H0, SKIN[1] * 0.8, SKIN[0]); }   // bare-headed
   if (K.helm) { put(x, H0, 0.92, M_STONE); put(x + 1, H0, 0.75, M_STONE); put(x - 1, H0 + 1, 0.6, M_STONE); put(x + 2, H0 + 1, 0.45, M_STONE); }
   put(fx, H0 + 1, SKIN[1], SKIN[0]); put(bx, H0 + 1, sh(bx - x, K.hd[1] * (K.helm ? 1 : 0.92)), K.helm ? M_STONE : K.hd[0]);
   let r = 2;
@@ -73,7 +82,9 @@ function npcB(x, y, K, t, walk, face, o) {
     for (let i = w0; i <= w1; i++) put(x + i, H0 + r + j, sh(i, K.bd[1] * (hem ? 0.84 : j === 0 ? 1.08 : 1)), K.bd[0]);
   }
   if (K.apron) for (let j = 1; j < bodyRows; j++) put(fx, H0 + r + j, 0.5, M_UMBER);
-  if (!K.helm && !sm) put(fx + (face > 0 ? 2 : -2), H0 + r + 2, SKIN[1] * 0.9, SKIN[0]);   // a hand
+  if (K.tabard) { put(fx, H0 + r + 1, 0.42, M_LOOT); put(fx, H0 + r + 2, 0.38, M_LOOT); put(fx, H0 + r + 1, 0.92, M_LOOT, 0); put(fx, H0 + r, 0.78, M_STONE); }   // the Church's tabard, a gilt halo on it; a gorget
+  if (!K.helm && !sm && !o.call) put(fx + (face > 0 ? 2 : -2), H0 + r + 2, SKIN[1] * 0.9, SKIN[0]);   // a hand
+  if (o.call) { const ax = face > 0 ? x + 2 : x - 1; put(ax, H0 + 1, SKIN[1], SKIN[0]); put(ax, H0 + 2, K.bd[1], K.bd[0]); put(ax, H0 + 3, K.bd[1] * 0.9, K.bd[0]); }   // a hand up: calling his wares
   // legs
   for (let j = H0 + r + bodyRows; j <= y; j++) {
     const a = j === y && step ? -1 : 0, b = j === y && step ? 1 : 0;
@@ -86,6 +97,11 @@ function npcB(x, y, K, t, walk, face, o) {
 function props(x, y, H0, K, face, o, spearH, bodyMid) {
   const hx = face > 0 ? x + 2 + (DIR === 'B' ? 1 : 0) : x - 1 - (DIR === 'B' ? 1 : 0);
   if (K.spear) { for (let j = 0; j < spearH; j++) put(hx, y - 1 - j, 0.42, M_UMBER); put(hx, y - spearH - 1, 0.9, M_STONE); }
+  if (K.halberd) {   // the haft taller than him, an axe blade on the side away from him, a spike on top
+    for (let j = 0; j < 13; j++) put(hx, y - j, 0.3, M_UMBER);
+    const bx = hx + (face > 0 ? 1 : -1); put(bx, y - 12, 0.9, M_STONE); put(bx, y - 11, 0.82, M_STONE); put(bx, y - 10, 0.66, M_STONE); put(hx, y - 13, 0.95, M_STONE); put(hx, y - 14, 0.8, M_STONE);
+  }
+  if (K.shield) { const sx = face > 0 ? x - 2 : x + 3; for (let j = 0; j < 4; j++) put(sx, H0 + 3 + j, j === 0 ? 0.5 : 0.36, M_STONE); put(sx, H0 + 4, 0.8, M_LOOT, 0); }   // on his far arm, the halo's boss
   if (K.lute) { put(hx, H0 + bodyMid, 0.7, M_UMBER); put(hx + face, H0 + bodyMid - 1, 0.55, M_UMBER); }
   if (o.lantern) { put(hx, H0 + bodyMid, 1, M_LOOT, 1); put(hx, H0 + bodyMid - 1, 0.35, M_STONE); o.lights && o.lights.push({ x: hx, y: H0 + bodyMid, r: DIR === 'C' ? 18 : 14, i: DIR === 'C' ? 0.6 : 0.45, c: WARMC }); }
   if (o.crate) rect(hx - (face > 0 ? 0 : 1), H0 + bodyMid - 1, 2, 2, 0.5, M_UMBER);

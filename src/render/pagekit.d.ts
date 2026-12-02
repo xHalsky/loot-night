@@ -40,6 +40,8 @@ declare module 'virtual:pagekit' {
     titleFs(): { x: number; y: number; w: number; h: number } | null;
     townPoint(id: string): [number, number] | null;
     benchTown(n: number): number | null;
+    crowdShow(v: string | null): void;
+    crowdQuarters(split: number): number[];
     townMaps(x0: number, y0: number, w: number, h: number): { bt: number[][]; dep: number[][] };
     crowdInfo(): { area: number; people: number; players: number; lines: number; chat: { p: string; line: string; s: number; e: number; cut: boolean } | null; log: { p: string; line: string; s: number; e: number; cut: boolean }[] };
     crowdRun(seed: number, secs: number, every: number, levels?: Record<string, number>): { t: number; inside: number; acts: string[]; people: { n: string; i: number; j: number; x: number; y: number; act: string; walk: boolean; onSteps: boolean; door: boolean; steps: boolean; fade: number; bt: number; bt2: number; dep: number }[] }[];

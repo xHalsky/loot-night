@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.159.0 (2026-12-02)
+
+- **Ravenhold's crowd walks the whole square and both streets** (#236; Paweł marked the area on a screenshot: nobody
+  walked the blue streets, and the square's front was empty). The walkable ground now runs to the square's front edge,
+  where the front rim's homes hide whoever passes behind them, and along both streets to the diorama's edge. Walkers
+  pick a spot along a street a quarter of the time; each quarter of the ground now holds 0.8 to 1.2 times its share.
+- **Fewer townsfolk:** 18 (was one per 120 px² of ground, 57). They are the background; the players are the city.
+- **Traders and guards, a third kind of town NPC that never leaves its spot.** Four traders behind stalls on the
+  streets (potions, fish, arms, cloth): a counter with their wares, a cloth over its front, a striped awning on poles,
+  a lantern; the trader faces his counter and now and then raises a hand, calling his wares. Six guards of the Church
+  (helm, wine tabard, shield, halberd) at the foot of the great door's steps, on each street and where each street
+  leaves the town, turning slowly from side to side. Walkers go round them. The smith and the bard posts are gone.
+- Tests: `test/crowd.py` checks the posts never move, townsfolk on the streets and at the square's front (some behind
+  the front homes), and the spread against each quarter's share of the ground. Town frame cost unchanged (about 6 ms).
+
 ## 0.158.0 (2026-12-01)
 
 - **A downed hero is unmistakable on the skill bar** (#235; Paweł's playtests: a downed group read as a skill on

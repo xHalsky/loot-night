@@ -45,7 +45,7 @@ const isoTag = (id) => C_SPOTS.findIndex((s) => s.id === id) + 1;
 // going into a building (a fade at its door) and coming out of one later. Players also run and hop, and go into the
 // cathedral up its steps and come back out of it. Drawn after the rain, sorted by i + j, hidden where the depth map says
 // something nearer stands, then the actor pass; then the UI.
-const CROWD_PX = 120;   // walkable ground (px) a townsperson (the spec's start)
+const CROWD_FOLK = 18;  // townsfolk (#236, Paweł: background noise, not many; was one per 120 px of ground, 57)
 const CROWD_SPD = { folk: [1.1, 1.7], walk: [1.6, 2], run: [3.8, 4.6], door: 0.7, steps: 1 };   // world units a second; door: the fade at a door (s)
 function crowdRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 let CROWD_AREA = 0;
@@ -54,8 +54,9 @@ function crowdArea() {
   return CROWD_AREA;
 }
 // a way from a to b on the walkable ground: straight, or round the saint's plinth and the top fire bowl by waypoints
-const CROWD_WAY = [...Array.from({ length: 8 }, (_, k) => [69 + 13.5 * Math.cos(k * Math.PI / 4), 69 + 13.5 * Math.sin(k * Math.PI / 4)]), [46.5, 39.5], [39.5, 46.5], [47, 47]];
-function crowdClear(a, b) { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 5); for (let k = 1; k < n; k++) if (!isoWalkable(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)) return false; return true; }
+const CROWD_WAY = [...Array.from({ length: 8 }, (_, k) => [69 + 13.5 * Math.cos(k * Math.PI / 4), 69 + 13.5 * Math.sin(k * Math.PI / 4)]), [46.5, 39.5], [39.5, 46.5], [47, 47],
+  ...ISO_POSTS.filter((p) => p.kind === 'trader').flatMap((p) => [-4.8, 4.8].map((w) => stallW(p, 5.4, w)))];   // round each stall on its square side (#236)
+function crowdClear(a, b) { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 8); for (let k = 1; k < n; k++) { const i = a[0] + (b[0] - a[0]) * k / n, j = a[1] + (b[1] - a[1]) * k / n; if (!isoWalkable(i, j) || isoPostAt(i, j, 0.3)) return false; } return true; }
 function crowdPath(a, b) {
   if (crowdClear(a, b)) return [b];
   const len = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]); let best = null, bl = 1e9;
@@ -68,16 +69,16 @@ function crowdPath(a, b) {
 function crowdDoors(levels) { return C_SPOTS.filter((sp) => sp.lot && (sp.kind !== 'plot' || (levels ? levels[sp.id] | 0 : sp.lv) > 0) && isoWalkable(...ISO_PLACES.doors[sp.id])).map((sp) => sp.id); }
 const crowdInside = (id) => { const [i, j] = ISO_PLACES.doors[id]; return C_SPOTS.find((sp) => sp.id === id).lot[0] === 8 ? [i - 1.6, j] : [i, j - 1.6]; };   // a step into the building
 const CROWD_KINDS = ['folkA', 'folkB', 'folkC', 'folkD', 'folkA', 'folkB', 'priest', 'folkC', 'kid', 'folkD'];
-/** A crowd: the townsfolk by density, a few at their posts, the players; each starts in a random state. */
+/** A crowd: the traders and guards at their posts, a few townsfolk, the players; each starts in a random state. */
 function crowdSim(seed, levels) {
   const R = crowdRng(seed), S = { R, now: 0, agents: [], doors: crowdDoors(levels), speaker: null };
-  const n = Math.round(crowdArea() / CROWD_PX), sq = ISO_PLACES.square[0], fd = ISO_PLACES.doors.forge;
-  const anchors = [[...ISO_PLACES.guards[0], 'guard'], [...ISO_PLACES.guards[1], 'guard'], [fd[0] + 1.5, fd[1] + 1.5, 'smith'], [sq[0], sq[1], 'bard']];
-  for (const [i, j, kind] of anchors) S.agents.push({ role: 'anchor', K: NPC[kind], home: [i, j], i, j });
-  for (let k = 0; k < n - anchors.length; k++) S.agents.push({ role: 'folk', K: NPC[CROWD_KINDS[k % CROWD_KINDS.length]], lantern: k % 6 === 2, crate: k % 9 === 4 });
+  const sq = ISO_PLACES.square[0];
+  for (const post of ISO_POSTS) S.agents.push({ role: 'post', post, K: NPC[post.kind === 'guard' ? 'warden' : 'trader_' + post.ware], home: [post.i, post.j], i: post.i, j: post.j });
+  for (let k = 0; k < CROWD_FOLK; k++) S.agents.push({ role: 'folk', K: NPC[CROWD_KINDS[k % CROWD_KINDS.length]], lantern: k % 6 === 2, crate: k % 9 === 4 });
   for (const p of [...PLAYERS, PORTAL_RUNNER]) S.agents.push(p.gate != null ? { role: 'gate', p, home: ISO_PLACES.gate[p.gate] } : p.dance ? { role: 'dance', p, home: [sq[0] + 1.5, sq[1] - 1.5] } : { role: 'runner', p });
   for (const a of S.agents) {
     Object.assign(a, { z: 0, f: R() < 0.5 ? 1 : -1, a: 1, q: [], act: 'stand', inside: false, steps: false, ph: R() * 7, hopAt: R() * 5, last: '' });
+    if (a.post) { a.f = a.post.f ?? (a.post.face === 'i' ? 1 : -1); a.q.push({ stand: R() * 8 }); continue; }   // facing their counter, or out
     if (a.home) { [a.i, a.j] = a.home; a.q.push({ stand: R() * 8 }); continue; }
     const r = R();
     if (r < 0.15 && S.doors.length) { a.inside = true; a.a = 0; a.q.push({ hide: R() * 20 }); crowdOut(S, a); continue; }
@@ -90,7 +91,7 @@ function crowdSim(seed, levels) {
  *  the saint. (Walking from anywhere to anywhere crowds the middle; standing where they stopped spreads them out.) */
 function crowdSpot(S, a, far) {
   const R = S.R;
-  if (!far && a.i != null && R() < 0.75) {   // one try: off the ground means stay (retrying would thin out the edges)
+  if (!far && a.i != null && R() < 0.6) {   // one try: off the ground means stay (retrying would thin out the edges)
     const an = R() * 6.283, rr = 4 + R() * 8, p = [a.i + Math.cos(an) * rr, a.j + Math.sin(an) * rr];
     return isoWalkable(p[0], p[1]) && !isoOnSteps(p[0], p[1]) ? p : null;
   }
@@ -98,7 +99,8 @@ function crowdSpot(S, a, far) {
     let p;
     {
       const r = R();
-      if (r < 0.8) p = [33 + R() * 55, 33 + R() * 55];
+      if (r < 0.62) { p = [33 + R() * 73, 33 + R() * 73]; if (p[0] < 62 && p[1] < 62 && R() < 0.4) continue; }   // the whole ground, the square's front and the streets' far ends too (#236); the back, where the doors bring them anyway, a little less
+      else if (r < 0.8) { const a2 = 34 + R() * 5.5, b2 = 42 + R() * 64; p = R() < 0.5 ? [a2, b2] : [b2, a2]; }   // along a street (#236: they never walked them)
       else if (r < 0.9) { if (!S.doors.length) continue; const d = ISO_PLACES.doors[S.doors[Math.floor(R() * S.doors.length)]], al = (R() - 0.5) * 7, out = 0.5 + R() * 3; p = d[0] === 33 ? [d[0] + out, d[1] + al] : [d[0] + al, d[1] + out]; }
       else { const an = R() * 6.283, rr = 11.5 + R() * 4; p = [69 + Math.cos(an) * rr, 69 + Math.sin(an) * rr]; }
     }
@@ -139,7 +141,11 @@ function crowdPick(R, w) { let s = 0; for (const k in w) s += w[k]; let r = R() 
 /** What a person does next, by role and by what they just did. */
 function crowdDecide(S, a) {
   const R = S.R, last = a.last, talking = a.p && S.speaker === a.p;   // the one speaking doesn't walk off into a door
-  if (a.role === 'anchor') { a.last = 'stand'; return crowdStandFacing(S, a, crowdRange(R, [6, 14])); }
+  if (a.role === 'post') {   // a trader faces his counter, looking aside now and then; a guard faces out, turning slowly from side to side
+    const f0 = a.post.f ?? (a.post.face === 'i' ? 1 : -1), away = a.post.kind === 'trader' ? R() < 0.25 : a.last === 'out' ? false : R() < 0.5;
+    a.last = away ? 'out' : 'stand';
+    return a.q.push({ stand: crowdRange(R, away ? [2, 5] : a.post.kind === 'trader' ? [6, 14] : [8, 20]), face: away ? -f0 : f0 });
+  }
   if (a.role === 'dance') { a.last = last === 'dance' ? 'stand' : 'dance'; return a.q.push(a.last === 'dance' ? { stand: crowdRange(R, [15, 30]), dance: true } : { stand: crowdRange(R, [4, 8]) }); }
   if (a.role === 'gate') {
     if (!talking && R() < 0.07 && crowdCathedral(S, a, CROWD_SPD.walk[0], false)) { a.last = 'cath'; return; }
@@ -203,11 +209,13 @@ function crowdPeople(S) {
     if (a.act === 'run') { const q = now - a.hopAt; if (q >= 0 && q < 0.3) dy = -Math.round(Math.sin(q / 0.3 * Math.PI) * 4); }
     if (a.act === 'stand' && a.hop) { const q = (now * a.hop + a.ph) % 1; if (q < 0.16) dy = -Math.round(Math.sin(q / 0.16 * Math.PI) * 3); }
     if (a.act === 'dance') { f = Math.floor(now * 2.5) % 2 ? 1 : -1; dy = Math.floor(now * 5) % 2 ? -1 : 0; }
-    out.push({ i: a.i, j: a.j, z: a.z, f, dy, walk: a.act === 'walk' || a.act === 'run' ? 1 + a.ph : 0, K: a.K, player: a.p, o: { lantern: a.lantern, crate: a.crate }, fade: a.a, steps: a.steps || a.z > 0, door: a.door, until: a.p ? crowdUntil(a) : 1e9, act: a.act });
+    const call = !!(a.post && a.post.kind === 'trader' && ((now * 0.11 + a.ph) % 1) < 0.07);   // a trader calling his wares now and then
+    out.push({ i: a.i, j: a.j, z: a.z, f, dy, walk: a.act === 'walk' || a.act === 'run' ? 1 + a.ph : 0, K: a.K, player: a.p, o: { lantern: a.lantern, crate: a.crate, call }, post: a.post ? a.post.kind : null, fade: a.a, steps: a.steps || a.z > 0, door: a.door, until: a.p ? crowdUntil(a) : 1e9, act: a.act });
   }
   return out.sort((p, q) => p.i + p.j - (q.i + q.j));
 }
 let CROWD_LIVE = null, CROWD_T = null;
+let CROWD_SHOW = null;   // review stills (#236): 'posts' shows only the traders and guards, no chat
 // the chat (§2): one bubble at most, a random player (never the same twice in a row), a random line (none again until
 // the list is used up), 2.2 s + 0.08 s a character (2.6 to 4.4), then 1.2 to 3.4 s of nothing; on real time
 const CHAT = { cur: null, next: 1.5, last: null, used: new Set(), log: [] };   // log: the last lines said (the tests read it)
@@ -235,11 +243,12 @@ function townCrowd(F, t, lights, L, levels) {
   crowdStep(S, dt);
   const heads = [];
   for (const pe of crowdPeople(S)) {
+    if (CROWD_SHOW === 'posts' && !pe.post) continue;
     const [x0, y0] = isoP(pe.i, pe.j, pe.z || 0), x = Math.round(x0), y = Math.round(y0), d = pe.i + pe.j;
     if (x < 2 || y < 14 || x >= W - 4 || y >= H) continue;
     const vis = !(L.DEP[(y - 6) * W + x] > d + 2);   // the body's middle shows (a lantern hidden behind a house lights nothing)
     PUT_DEP = L.DEP; PUT_D = d + 2; PUT_FADE = pe.fade;   // hidden where something nearer stands; dissolving at a door
-    if (!pe.steps && pe.fade > 0.5) mulEllipse(x + 0.5, y + 0.8, pe.player ? 4 : 3, 1.3, pe.player ? 0.7 : 0.55);
+    if (!pe.steps && pe.fade > 0.5 && pe.post !== 'trader') mulEllipse(x + 0.5, y + 0.8, pe.player ? 4 : 3, 1.3, pe.player ? 0.7 : 0.55);   // a trader's feet are behind his counter
     TAG = pe.player ? 50 : 40;
     if (pe.player) playerFig(x, y + (pe.dy || 0), pe.player, t, pe.walk, pe.f, 'big'); else npcB(x, y, pe.K, t, pe.walk, pe.f, vis ? { ...pe.o, lights } : pe.o);
     TAG = 0; PUT_DEP = null; PUT_FADE = 1;

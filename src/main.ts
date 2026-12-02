@@ -1350,6 +1350,8 @@ function drawTips() {
 (window as unknown as Record<string, unknown>).__lnCrowd = () => (PK.ready() ? PK.crowdInfo() : null);   // the crowd and its chat (#231)
 (window as unknown as Record<string, unknown>).__lnCrowdRun = (seed: number, secs: number, every: number, levels?: Record<string, number>) => (PK.ready() ? PK.crowdRun(seed, secs, every, levels) : null);   // a fresh crowd run (#233)
 (window as unknown as Record<string, unknown>).__lnTownMaps = (x: number, y: number, w: number, h: number) => (PK.ready() ? PK.townMaps(x, y, w, h) : null);   // the town's tag and depth maps (#231)
+(window as unknown as Record<string, unknown>).__lnCrowdShow = (v: string | null) => PK.crowdShow(v);   // review stills: only the traders and guards (#236)
+(window as unknown as Record<string, unknown>).__lnCrowdQuarters = (split: number) => PK.crowdQuarters(split);   // the crowd test's spread (#236)
 (window as unknown as Record<string, unknown>).__lnBenchTown = (n: number) => (PK.ready() ? PK.benchTown(n) : null);   // the town's frame cost (#231)
 (window as unknown as Record<string, unknown>).__lnPresent = present;   // for the tests: its cost (#229)   // for the tests (#229): where each visible canvas went, grid px
 (window as unknown as Record<string, unknown>).__lnScale = () => ({ ...presentScale(), ms: presentMs(), fits: fits.n, mqFits: fits.mq, frameFits: fits.frame, frameXY: (x: number, y: number) => frameXY({ clientX: x, clientY: y }), backing: () => (document.getElementById('pixels') as HTMLCanvasElement).toDataURL() });

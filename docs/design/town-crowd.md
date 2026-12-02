@@ -113,27 +113,53 @@ The crowd is a layer on top of whatever town the redesign lands; it reads the to
 >   name tags; one MMO chat bubble at a time from a list of stereotypical lines; placed from the redesigned town's
 >   streets and spots. Spec: `claude/loot-night-town-crowd.md`."
 
-## 5. As built (0.154.0, #231; the crowd's life and the plaque reworked in 0.156.0, #233)
+## 5. As built (0.154.0, #231; the crowd's life and the plaque reworked in 0.156.0, #233; the whole ground, fewer townsfolk, traders and guards in 0.159.0, #236)
 
 - **Code:** `src/render/page/crowd.js` (the port: `npcB`, `playerFig`, `playerLight`, `nameTag`, `chatBubble` B,
   `MMO_LINES`, `RAR`, `NPC`, the cast in `PLAYERS` and `PORTAL_RUNNER`); the crowd's life and frame in `isoframe.js`
   (`crowdSim`, `crowdDecide`, `crowdTick`, `crowdPeople`, `townCrowd`, `chatPick`, `crowdUI`). The town's own data in
-  `isotown.js`: `isoWalkable(i, j)` (the mask), `isoOnSteps`, and `ISO_PLACES` (the gate, the guards' posts, the great
-  door's steps, the square, each building's door). The crowd's code carries no positions.
-- **Walkable ground** (town-iso §5): the square (not the saint's plinth or the four fire bowls), the forecourt below and
-  beside the great door's steps, the lane in front of each row. The square stops at 88 and the lanes at 88: past
-  that the front rim's roofs cut a figure off at the knees. 6,882 px; at the spec's one per 120 px² that is 57
-  townsfolk (two guards, the smith and the bard at their posts), plus 13 players.
+  `isotown.js`: `isoWalkable(i, j)` (the mask), `isoOnSteps`, `ISO_POSTS` (the traders' stalls and the guards' posts,
+  `isoPostAt`), and `ISO_PLACES` (the gate, the great door's steps, the square, each building's door). The crowd's code
+  carries no positions.
+- **Walkable ground** (0.159.0, #236; Paweł marked it on a screenshot: the whole square and the blue streets, "they
+  are not on the blue sidewalk at all"): the square to its front edge (i, j 40 to 97; not the saint's plinth or the
+  four fire bowls), where the front rim's homes hide whoever passes behind them by the depth map; the forecourt below
+  and beside the great door's steps; the street along each row (i or j 33 to 40) to the diorama's edge; never a
+  stall or a guard's post. 9,316 px. (It was the square and the lanes to 88, kept clear of the front rim's roofs: that
+  left the streets' far ends and the square's front empty.)
+- **Who (0.159.0, #236; Paweł: the townsfolk are background noise, "we don't need many"; the goal is an MMO city
+  diorama):** 18 townsfolk (a fixed count; it was one per 120 px² of ground, 57), 13 players, and the town's fixed
+  people: **4 traders and 6 guards** who never leave their spot.
+  - **Traders** stand behind a stall on the streets, two a street, between the doors (Paweł: "look like you can buy
+    something from them"): a counter with a cloth in the stall's colour hung over its front and their wares on top
+    (potions glowing in three colours, fish, blades and shields, bolts of cloth), a striped awning on four poles sloping
+    toward the square with a scalloped hem, a lantern on a front pole (the stall's own warm light). The stall is part
+    of the town (`cStall`, baked with the depth map); the trader is one of the crowd, seen from the chest up over his
+    counter (the counter is nearer in the depth map), in his own look (an alchemist's hood, a fishmonger's hat, the
+    armourer bare-headed in a leather apron, the draper's hat). He faces his counter, looks aside now and then, and
+    now and then raises a hand, calling his wares.
+  - **Guards** of the Church at six posts: either side of the foot of the great door's steps, on each street by its
+    first building, and where each street leaves the town. A steel helm, the wine tabard with a gilt halo, a gorget, a
+    shield on the far arm, a halberd taller than he is. He faces out and turns slowly from side to side.
+  - Walkers go round a stall (waypoints on its square side) and a guard; nobody stands in them. Paths keep a
+    0.3-unit margin more than the mask, so no walk cuts a stall's corner.
+  - My calls, for Paweł's review: two stalls a street (none in the square, where the walkers cross and the front rim
+    hides the front); no floating marker over a trader (a stall reads as a shop on its own; gold over his head would
+    say "click me", and he does nothing); no lines for them in the chat (the bubbles stay the players'); the smith at
+    the forge door and the bard in the square are gone (the posts are traders and guards only); the old two guards
+    keep their spots on the streets.
 - **Their life (0.156.0, #233, replacing 0.154's routes along a street graph; Paweł: "not a bunch of bees"):** each
   person runs a queue of things to do and picks the next at random by role and by what they just did. Townsfolk stand
   12 to 40 s (facing whoever stands close by, so twos and threes read as talking), stroll 4 to 12 units to a spot
-  nearby (75%) or cross to anywhere on the walkable ground, and now and then walk to a door (the nearer likelier), fade
+  nearby (60%; 75% before #236) or cross to anywhere on the walkable ground (a spot along a street a quarter of the
+  time, the back of the square a little less often: the doors bring them there anyway), and now and then walk to a door (the nearer likelier), fade
   out into the building, stay 15 to 45 s and fade out of a door. Players stand 6 to 20 s, walk, run (hopping now and
   then), go into a building or up the steps into the great door (25 to 50 s in the dungeon) and back out of it; the
   gate's four stand in the forecourt either side of the steps, sometimes one goes in and comes back; Lulu dances and
-  rests. Unbuilt plots (plans) and the doors behind the front rim have no traffic. Measured over four minutes: about
-  60% standing, 30% walking, 10% inside; the four quarters of the ground hold 16 to 32% of the townsfolk (the back,
-  by the shops, busiest). A stroll is one try: off the ground means stay as long as any stand (retrying, or walking
+  rests. Unbuilt plots (plans) and the doors behind the front rim have no traffic. Measured over four minutes (0.159.0):
+  about 65% standing, 25% walking, 9% inside; each quarter of the ground holds 0.8 to 1.2 times its share of the
+  walkable ground in townsfolk; a quarter of them are on the streets and a quarter at the square's front (most of those
+  with their feet behind a front home). A stroll is one try: off the ground means stay as long as any stand (retrying, or walking
   from anywhere to anywhere, crowds the middle and thins the edges). Ways go straight, or round the saint's plinth and
   the top fire bowl by waypoints.
 - **The gate:** the cathedral's red plaque shows only while it's hovered (0.156.0), so the gate's four stand in the
@@ -154,7 +180,9 @@ The crowd is a layer on top of whatever town the redesign lands; it reads the to
 - **Cost:** the player lights made the compositor sum round lights a row at a time over their own spans; the town's
   frame costs about 0.6 ms more than 0.153.0 (0.156.0 no more than 0.155.0).
 - **Tests:** `test/crowd.py` (four minutes of a seeded crowd every 0.1 s: nobody off the walkable ground or standing on
-  a building's pixels but at a door or on the steps; at least 40% standing, at most 45% walking, someone inside; no
-  quarter of the ground under 12% of the townsfolk; a chat log on real time: gaps, durations, never the same player
-  twice in a row, no line again before the list is used up). Hooks `__lnCrowd()`, `__lnCrowdRun(seed, secs, every)`,
+  a building's pixels but at a door or on the steps; at least 40% standing, at most 45% walking, someone inside; the
+  ten posts always on their spots, standing; townsfolk on the streets and at the square's front, some behind the front
+  rim's homes; each quarter of the ground at least half its share of the walkable ground in townsfolk; a chat log on real time: gaps, durations, never the same player
+  twice in a row, no line again before the list is used up). Hooks `__lnCrowd()`, `__lnCrowdRun(seed, secs, every)`, `__lnCrowdQuarters(split)`, `__lnCrowdShow('posts')` (only the
+  traders and guards, for stills),
   `__lnTownMaps`, `__lnBenchTown(n)`.

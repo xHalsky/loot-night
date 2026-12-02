@@ -105,7 +105,9 @@ The crowd chat's direction B (`claude/loot-night-town-crowd.md`) was placed on t
 reference code (copied as `crowd_ref.js`) to check it fits: it does. It stays its own task, built after this one.
 What this town gives it, replacing that doc's section 3 assumptions:
 - **Walkable ground:** the square, the forecourt and the lane in front of each row (i or j 33 to 40, clear of the
-  props). Routes: up and down each row's lane, round and across the square; never on lots, props, homes or the block's faces.
+  props). Routes: up and down each row's lane, round and across the square; never on lots, props, homes or the block's
+  faces. As built (0.159.0, #236): the whole square to its front edge and both streets to the diorama's edge, with the
+  traders' stalls and the guards' posts on the streets ([town-crowd.md](town-crowd.md) §5).
 - **Spots:** `gate` = the cathedral's steps and forecourt (around (34, 34)); `square` = round the saint (69, 69);
   each building's front at (lot edge + 5) in front of its middle.
 - **Order:** people are sorted by i + j and hidden where the depth map says a building is nearer (the mockup's

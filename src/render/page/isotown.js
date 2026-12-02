@@ -223,24 +223,83 @@ function cHome(h) {
 }
 
 // ---------------------------------------------------------------- the eight buildings, each on its 20 x 20 lot
+// ---- the town's fixed people (#236; Paweł: an MMO city diorama): traders at their stalls on the two streets and guards
+// at their posts. They never leave their spot. A trader stands at [i, j] behind his counter, which faces the square
+// ('i': toward +i, the left street; 'j': toward +j, the right street); his stall is part of the town (cStall), he is
+// one of the crowd (isoframe.js). Kept clear of the doors (a lot's door is at its middle, lot + 9).
+const ISO_POSTS = [
+  { kind: 'trader', i: 35.6, j: 72, face: 'i', ware: 'potions' }, { kind: 'trader', i: 35.6, j: 91, face: 'i', ware: 'fish' },
+  { kind: 'trader', i: 72, j: 35.6, face: 'j', ware: 'arms' }, { kind: 'trader', i: 91, j: 35.6, face: 'j', ware: 'cloth' },
+  { kind: 'guard', i: 40.5, j: 31.5, f: 1 }, { kind: 'guard', i: 31.5, j: 40.5, f: -1 },       // the foot of the great door's steps
+  { kind: 'guard', i: 36.5, j: 57, f: 1 }, { kind: 'guard', i: 57, j: 36.5, f: -1 },           // the streets, by the first buildings
+  { kind: 'guard', i: 37, j: 104, f: 1 }, { kind: 'guard', i: 104, j: 37, f: -1 },             // where the streets leave the town
+];
+// a stall in its own frame: f out from the trader toward his counter, w across it (left to right on screen)
+const stallW = (p, f, w) => (p.face === 'i' ? [p.i + f, p.j - w] : [p.i + w, p.j + f]);
+/** Whether [i, j] is taken by a post (a stall with a margin round it, or a guard). */
+function isoPostAt(i, j, m = 0) {   // m: a margin more (the walkers' paths keep it, so a corner is never cut)
+  for (const p of ISO_POSTS) {
+    if (p.kind === 'guard') { if (Math.hypot(i - p.i, j - p.j) < 1.4 + m) return p; continue; }
+    const f = p.face === 'i' ? i - p.i : j - p.j, w = p.face === 'i' ? p.j - j : i - p.i;
+    if (f > -1.6 - m && f < 3.6 + m && Math.abs(w) < 3.8 + m) return p;
+  }
+  return null;
+}
+const STALL = {   // the awning's two stripes, the counter's wares
+  potions: { a: [M_MAGIC, 0.46], b: [M_UMBER, 0.8] }, fish: { a: [M_LOOT, 0.34], b: [M_UMBER, 0.8] },
+  arms: { a: [M_DUSK, 0.42], b: [M_UMBER, 0.76] }, cloth: { a: [M_MOSS, 0.46], b: [M_UMBER, 0.8] },
+};
+function cStall(p) {
+  const S = STALL[p.ware], d = p.i + p.j, P = (f, w, z) => isoP(...stallW(p, f, w), z);
+  const pole = (f, w, z1, v) => { const [x, y] = P(f, w, 0), t = P(f, w, z1)[1]; rect(Math.round(x), Math.round(t), 1, Math.round(y - t) + 1, v, M_UMBER, 0); };
+  // behind him: the back poles
+  CUR_DEP = d - 1; pole(-0.8, -3, 9.8, 0.3); pole(-0.8, 3, 9.8, 0.26);
+  // the counter: a cloth in the awning's colour hung over its front, a top lit by the lantern
+  CUR_DEP = d + 3;
+  const [ai, aj] = stallW(p, 0.9, -2.8), [bi, bj] = stallW(p, 2.5, 2.8);
+  const cloth = (sd, k) => (a, z) => [S.a[1] * k + (z > 2.4 ? 0.12 : 0) - (Math.floor(a * 1.3) % 3 === 0 ? 0.06 : 0) + 0.03 * (hash(Math.floor(a), Math.floor(z), sd) - 0.5), S.a[0]];
+  const front = p.face === 'i' ? { fi: cloth(41, 0.9), fj: plankF(0.42, 42) } : { fj: cloth(41, 1.05), fi: plankF(0.34, 42) };
+  isoBox(Math.min(ai, bi), Math.min(aj, bj), Math.abs(bi - ai), Math.abs(bj - aj), 3, { m: M_UMBER, ...front, ft: (a, b) => [0.72 + 0.04 * hash(Math.floor(a), Math.floor(b), 43), M_UMBER] });
+  // its wares, on top
+  for (let k = 0; k < 9; k++) {
+    const [x, y] = P(1.7, -2.3 + k * 0.58, 3).map(Math.round);
+    if (p.ware === 'potions') { const m = [M_MAGIC, M_DANGER, M_MOSS][k % 3]; put(x, y - 1, 0.95, m, 1); put(x, y - 2, 0.75, m, 1); put(x, y - 3, 0.62, M_UMBER, 0); }
+    else if (p.ware === 'fish') { if (k % 2) { put(x, y - 1, 0.9, M_STONE, 0); put(x + 1, y - 1, 0.78, M_STONE, 0); put(x - 1, y - 1, 0.6, M_STONE, 0); put(x - 1, y - 2, 0.6, M_STONE, 0); } else put(x, y - 1, 0.5, M_UMBER, 0); }
+    else if (p.ware === 'arms') { if (k % 3 === 1) { for (let q = 1; q <= 5; q++) put(x, y - q, q === 5 ? 1 : 0.84, M_STONE, 0); put(x - 1, y - 2, 0.7, M_LOOT, 0); put(x + 1, y - 2, 0.7, M_LOOT, 0); } else if (k % 3 === 2) { rect(x - 1, y - 3, 3, 3, 0.48, M_STONE, 0); put(x, y - 2, 0.9, M_LOOT, 0); } }
+    else { const m = [M_DUSK, M_MOSS, M_STONE, M_UMBER][k % 4]; put(x, y - 1, 0.7, m, 0); put(x + 1, y - 1, 0.56, m, 0); put(x, y - 2, 0.84, m, 0); put(x + 1, y - 2, 0.66, m, 0); }
+  }
+  // the front poles and the striped awning over it all, sloping down toward the square, a scalloped hem
+  pole(2.7, -3, 8.4, 0.42); pole(2.7, 3, 8.4, 0.36);
+  polyM([P(-1, -3.4, 9.8), P(-1, 3.4, 9.8), P(2.9, 3.4, 8.4), P(2.9, -3.4, 8.4)], (x, y) => {
+    const [i, j] = isoInv(x + 0.5, y + 0.5, 9.1), w = p.face === 'i' ? p.j - j : i - p.i, st = Math.floor((w + 3.4) / 1.13) % 2 ? S.a : S.b;
+    return [st[1] + 0.04 * (hash(x, y >> 1, 23) - 0.5), st[0]];
+  });
+  for (let k = 0; k < 7; k++) { const [x, y] = P(2.9, -3 + k, 8.4).map(Math.round); put(x, y + 1, (k % 2 ? S.a : S.b)[1] * 0.85, (k % 2 ? S.a : S.b)[0], 0); }
+  // a lantern on the right front pole: the stall's own warm light
+  const [lx, ly] = P(2.7, 3, 7).map(Math.round);
+  rect(lx - 1, ly - 3, 3, 1, 0.3, M_STONE, 0); glowR(lx - 1, ly - 2, 3, 3, 0.95, M_LOOT); tl(lx, ly - 1, 24, 0.6, WARMC);
+}
+
 // ---- where people go (#231; town-iso.md §5): the crowd reads these and carries no positions of its own
-/** Walkable ground: the square (round the saint's plinth and the fire bowls), the forecourt at the great door, the
- *  lane in front of each row (i or j 33 to 40, clear of the props). Never lots, props, homes or the cut. */
+/** Walkable ground (#236: the whole square and both streets, Paweł's green): the square (round the saint's plinth and
+ *  the fire bowls) to its front edge, where the front rim's homes hide whoever passes behind them (the depth map); the
+ *  forecourt at the great door; the street along each row (i or j 33 to 40, clear of the props) to the diorama's edge.
+ *  Never lots, props, stalls, a guard's post, homes or the cut. */
 function isoWalkable(i, j) {
   for (const [a, b] of [[43, 43], [95, 43], [43, 95], [95, 95]]) if (Math.abs(i - a) < 2 && Math.abs(j - b) < 2) return false;   // the fire bowls
-  if (i >= 40 && i < 98 && j >= 40 && j < 98) return i < 88 && j < 88 && Math.hypot(i - 69, j - 69) > 10;   // the square, not the saint's plinth, nor so near the front rim's homes that their roofs cut a figure off at the knees
+  if (isoPostAt(i, j)) return false;
+  if (i >= 40 && i < 97 && j >= 40 && j < 97) return Math.hypot(i - 69, j - 69) > 10;   // the square, not the saint's plinth
   if (i >= 28 && i < 40 && j >= 28 && j < 40) return i + j > 71.5 || (i + j > 64 && Math.abs(i - j) > 10);   // the forecourt, below the steps (the steps are the gate's: isoOnSteps)
-  if (i >= 33 && i < 40 && j >= 33 && j < 88) return true;   // the left row's lane (its far end runs behind the front rim's homes)
-  if (j >= 33 && j < 40 && i >= 33 && i < 88) return true;   // the right row's lane
+  if (i >= 33 && i < 40.5 && j >= 33 && j < 106) return true;   // the left row's street, to the edge (past the square it runs between the plot and the front rim's homes); a half unit into the square, so the corner round its end is walkable
+  if (j >= 33 && j < 40.5 && i >= 33 && i < 106) return true;   // the right row's street
   return false;
 }
 /** The great door's three steps (the gate's players wait on them, the portal runner climbs them). */
 const isoOnSteps = (i, j) => i >= 28 && j >= 28 && i + j > 64 && i + j <= 71.5 && Math.abs(i - j) <= 10;
-/** Named spots: the gate (the players waiting in the forecourt either side of the steps' foot), the guards' posts, the
+/** Named spots: the gate (the players waiting in the forecourt either side of the steps' foot), the
  *  great door's steps (their foot, the door on the top step and its height: the way into the cathedral), the square
  *  (round the saint) and each building's door (its lot's edge + 5, in front of its middle). */
 const ISO_PLACES = {
-  guards: [[36, 57], [57, 36]],   // on the lanes by the first two buildings
   gate: [[40, 35], [35, 40], [41.5, 37], [37, 41.5]],   // the forecourt, two each side of the way up the steps
   steps: { foot: [36.5, 36.5], door: [34, 34], z: 2 },
   square: [[80, 82], [58, 81], [82, 58], [60, 56], [77, 53]],
@@ -287,6 +346,7 @@ function buildC(L) {
   for (const h of C_HOMES) items.push({ d: h.i + h.j + (h.di + h.dj) / 2, f: () => cHome(h) });
   items.push({ d: 30, f: () => tagged(L, 9, cCathedral) });
   for (const sp of C_SPOTS) if (sp.lot) items.push({ d: sp.lot[0] + sp.lot[1] + 20, f: () => { const fn = () => { sp.top = C_DRAW[sp.id](sp.lot); }; tagged(L, C_SPOTS.indexOf(sp) + 1, sp.kind === 'plot' && !sp.lv && !C_ALL_BUILT ? () => cPlanSheet(sp) : fn); } });
+  for (const p of ISO_POSTS) if (p.kind === 'trader') items.push({ d: p.i + p.j + 3, f: () => cStall(p) });   // the traders' stalls (#236)
   items.push({ d: 140, f: () => { const V0 = L.V.slice(); cSaint(); for (let k = 0; k < V0.length; k++) if (L.V[k] !== V0[k] && CDEP[k] < 140) CDEP[k] = 140; } });
   items.sort((a, b) => a.d - b.d);
   for (const it of items) it.f();

@@ -143,6 +143,9 @@ export const PK = {
   townPoint: (id) => isoTownPoint(id),
   /** The crowd (#231): the walkable ground (px), how many walk and stand, who is speaking (for the tests). */
   /** The town's frame cost: n frames of the live town on its last view model (ms each; tests, #231). */
+  crowdShow: (v) => { CROWD_SHOW = v || null; },
+  /** The walkable ground's share in each quarter (split at i, j = split), for the crowd test's spread (#236). */
+  crowdQuarters: (split) => { const q = [0, 0, 0, 0]; for (let i = 0; i < 108; i += 0.5) for (let j = 0; j < 108; j += 0.5) if (isoWalkable(i, j) && !isoOnSteps(i, j)) q[(i >= split ? 1 : 0) + (j >= split ? 2 : 0)]++; const T = q.reduce((a, b) => a + b); return q.map((v) => v / T); },
   benchTown: (n) => { if (!BENCH_VM || !BENCH_VM.town) return null; const c = LIVE_CANVAS.getContext('2d'), t0 = performance.now(); for (let k = 0; k < n; k++) liveTown(c, BENCH_VM.town, 100 + k / 60); return (performance.now() - t0) / n; },
   /** The town's tag and depth maps over a rectangle (tests). */
   townMaps: (x0, y0, w, h) => { const L = ISO_LAYER, bt = [], dep = []; if (L) for (let y = y0; y < y0 + h; y++) { const a = [], b = []; for (let x = x0; x < x0 + w; x++) { a.push(L.BT[y * BA_W + x]); b.push(Math.round(L.DEP[y * BA_W + x])); } bt.push(a); dep.push(b); } return { bt, dep }; },
@@ -154,7 +157,7 @@ export const PK = {
       if (k) crowdStep(S, dt);
       if (S.now + 1e-9 < next) continue;
       next += every;
-      out.push({ t: S.now, inside: S.agents.filter((a) => a.inside).length, acts: S.agents.map((a) => a.act), people: crowdPeople(S).map((pe) => { const [x, y] = isoP(pe.i, pe.j, pe.z).map(Math.round), k2 = y * BA_W + x; return { n: pe.player ? pe.player.name : 'folk', i: pe.i, j: pe.j, x, y, act: pe.act, walk: isoWalkable(pe.i, pe.j), onSteps: isoOnSteps(pe.i, pe.j), door: !!pe.door, steps: !!pe.steps, fade: pe.fade, bt: L ? L.BT[k2] : -1, bt2: L ? L.BT[k2 + 2 * BA_W] : -1, dep: L ? L.DEP[k2] : -1 }; }) });
+      out.push({ t: S.now, inside: S.agents.filter((a) => a.inside).length, acts: S.agents.map((a) => a.act), people: crowdPeople(S).map((pe) => { const [x, y] = isoP(pe.i, pe.j, pe.z).map(Math.round), k2 = y * BA_W + x; return { n: pe.player ? pe.player.name : pe.post || 'folk', post: pe.post, i: pe.i, j: pe.j, x, y, act: pe.act, walk: isoWalkable(pe.i, pe.j), onSteps: isoOnSteps(pe.i, pe.j), door: !!pe.door, steps: !!pe.steps, fade: pe.fade, bt: L ? L.BT[k2] : -1, bt2: L ? L.BT[k2 + 2 * BA_W] : -1, dep: L ? L.DEP[k2] : -1 }; }) });
     }
     return out;
   },
