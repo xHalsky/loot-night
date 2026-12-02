@@ -36,26 +36,39 @@ its dots set 0.375 px right (where it renders crispest) and thresholded ([night.
 dots aren't square at any size, so the cut (alpha above half) decides about a fifth of its edges: whole grid pixels,
 but not the face's own.
 
-**Text styles** (#237). Each is a face at its own size: **Tiny5 8 px** for body text; **Silkscreen Bold 8 px** for
-headers and labels (the taskbar's tooltip titles too); **Micro 5 11 px** where a narrow face is needed; **Jacquarda
-Bastarda 9 at 13 px** for map titles and floor numerals; **Jersey 10 at 1400/75 px** for big headings; Tiny5 at 16
-(`tinyL`, an exact double, where kept above); DotGothic16 16 px on the title. Each `@font-face` is registered under
-its own name at the weight its file is (Silkscreen 700, the rest 400) and the engine asks for exactly that
-(`700 8px "Silkscreen"`), so no draw asks a face for a bold or a slant it doesn't have, and `font-synthesis: none` on
-the root stops the browser faking one in the DOM. Every face loads (`document.fonts.load`, the logos' faces too) before
-the text engine's canvas exists, so no glyph is ever cached from a fallback font. A face whose dots sit off the pen
-gets a nudge (`dx`); Jersey 10, whose advances run 0.06 % short, is set a glyph at a time on whole pixels (no heading
-today is long enough to show it). **A bold is a bold face, never a face drawn twice**: the taskbar tooltips' titles
-were Tiny5 drawn twice a pixel apart and read as a smear (0.160). In dev, or with localStorage `lootnight.fontcheck`
-set to 1, a draw that asks for a face, weight or slant the page hasn't loaded warns in the console once;
-`test/fonts.py` checks every style is loaded and lands on whole pixels, and that the DOM's visible text asks only for
-loaded weights. The logos' faces (Cinzel, Cinzel Decorative, Syncopate, New Rocker, Grenze; the death screen's carved
-title) are art drawn at their art's sizes, not text styles. The DOM's last words (the old tooltip box, the drag
-ghost's hero name, Skip intro, F1's debug panel) are Pixelify Sans, Inter and Patrick Hand, bundled like the rest
-(`src/assets/fonts/`, Fontsource's latin files; they came from Google Fonts until 0.161, which an offline Steam build
-can't reach) at the weights `style.css` registers; their bold is 600, the loaded one. Rejected: the browser's bold of Tiny5 (it has none: a faked
-bold smears like the overstrike did); an alias with no weight on Silkscreen's 700 file (it looked right, but a later
-"bold" on it would be faked on top).
+**Text** (#247, which replaced #237's registered fonts). The browser draws no text. Every word on screen is cut from a
+1-bit bitmap atlas baked from the font files (`tools/fonts/bake.py`: FreeType in mono mode, no anti-aliasing, no hinting,
+at the face's own size, one `src/assets/glyphs/<face>.png` and `.json` each, committed; the game draws from the same bits
+in `src/text/glyphs.gen.ts`), at whole grid pixels, tinted in the grid's palette. A playtester's Opera 141 on Windows at
+devicePixelRatio 1.25 passed every whole-pixel test and still showed jumbled text: runtime font rasterizing (hinting at
+8 px, a faked bold, a fallback font, load timing) is not the same in every browser, so the browser has no part in it.
+Each face is at its own size: **Tiny5 8 px** (`tiny`, body text); **Silkscreen Bold 8 px** (`silkb`, headers, labels and
+the taskbar tooltips' titles; its own atlas, a bold is never made); **Micro 5 11 px** (`micro`, where a narrow face is
+needed); **Jacquarda Bastarda 9 at 13 px** (`black`, map titles and floor numerals, with its GPOS kerning baked as pairs);
+**Jersey 10 at 1400/75 px** (`head`, big headings, set a glyph at a time on whole pixels as before); **Tiny5 16 px**
+(`tinyL`); **DotGothic16 16 px** (`dot16`, the title). A face whose dots sit off the pen has a nudge (`dx`, baked in).
+The layout is what the browser's text had: each glyph's advance from the font, the pen kept in fractions, the string's
+width rounded once (`round(sum) - letter spacing`), the ink from the top of the capitals. A string's width is the same
+as the browser measured with the real font (tests: "Hello" and "Age of Judgment" in six faces); every glyph of `tiny`,
+`micro`, `tinyL`, `black` and `head` is bit for bit what Chrome drew at devicePixelRatio 1 (`tools/fonts/compare.py`);
+`silkb` differs in three accent marks, `dot16` in a few pixels of each round dot (the cut was the browser's call there,
+and is the baker's now). The logos' faces (Cinzel, Cinzel Decorative, Syncopate, New Rocker, Grenze, the death screen's
+carved title) and the webcam panel's marks (Patrick Hand z and "plan", Inter's ? ! ... marks) are baked the same way at
+the sizes the art uses (`DISPLAY_FACES`: whole-pixel glyphs, baked kerning, a bounding box from the outline), and drawn
+as masks or blits. The few DOM words (F1's panel, Skip intro, the drag ghost's name, the old tooltip box) become one
+canvas per word (`src/ui/domtext.ts`) shown on a second frame above their DOM boxes, so they land on the grid too.
+**Missing characters** draw a hollow box (every build, plus a once-only console warning in dev or with localStorage
+`lootnight.textcheck` set to 1), never another font's glyph. No face has: Polish ą ć ę ł ń ś ź ż and their capitals
+(ó is there), arrows → ← (and ↑ ↓ in `silkb`, `micro`, `black`, `head`), ▲ ▼ ◆ ♥ ♫ ✕ ≈; `micro`, `black` and `head` also lack ±
+and ². The game asks for two: 👀 in the guild chat's "who is that??" (`systems/lap.ts`) and a ♥ in the middle of a
+string in `data/preemptive.ts` (the phone draws a ♥ itself only at the end of a line). F1 shows `text: atlas` and the
+version on its last line. Tests: `test/atlas.ts` (PNG = JSON = the game's bits, the layout rules, the browser's widths),
+`test/fonts.py` (Chrome at devicePixelRatio 1, 1.25, 1.5 and 2: the taskbar's six tooltips, F1 and Skip intro are the
+same pixels at every scale, each grid pixel one k x k block, no DOM text node, `document.fonts` empty; it prints a hash to
+compare in any other browser). Rejected: loading the PNG back with `getImageData` (a browser that perturbs canvas readback
+would perturb the text: the game keeps the bits as a string and writes them itself); a fallback font for missing
+characters (it is the thing being removed); drawing the DOM words as a second layer under their boxes (the box's
+background covered them).
 
 | Zone | Where | Shows |
 |---|---|---|

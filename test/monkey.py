@@ -105,10 +105,11 @@ async def main():
             report['nights'].append(info)
             await pg.screenshot(path=f'{OUT}/day{day:02d}.png')
             print(json.dumps(info), flush=True)
+        report['missing_glyphs'] = await pg.evaluate("()=>window.__lnText ? window.__lnText.missing() : null")   # (face, character) the atlas was asked for and lacks (#247)
         await b.close()
     json.dump(report, open(f'{OUT}/report.json', 'w'), indent=1)
     print('PAGE ERRORS', len(report['page_errors']), '| CONSOLE ERRORS', len(report['console_errors']),
-          '| BAD STATE', len(report['bad_state']), '| STUCK', len(report['stuck']))
+          '| BAD STATE', len(report['bad_state']), '| STUCK', len(report['stuck']), '| MISSING GLYPHS', report.get('missing_glyphs'))
     for k in ('page_errors', 'console_errors', 'bad_state'):
         for msg, e in report[k].items(): print(f'  {k}: {msg} {e}')
     sys.exit(1 if report['page_errors'] or report['console_errors'] or report['bad_state'] else 0)

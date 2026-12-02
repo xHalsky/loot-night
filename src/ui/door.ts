@@ -9,6 +9,7 @@ import { T } from '../config/tuning';
 import { on } from '../systems/week';
 import { ACT_BY_ID } from '../data/apartment';
 import { PLAN_WALLS, PLAN_YOU } from './plan';
+import { drawDisplay } from '../text/atlas';   // #247: the panel's little texts are baked bitmaps, not the browser's fonts
 
 // The webcam view (#36, #40): what the camera on top of his monitor sees. A dark grey room; him centred at the
 // bottom, a silhouette whose glasses catch the screen; your door behind him; the plan taped on the wall (#35). Hold the door to peek: it opens a crack onto the hallway (drawHallway).
@@ -186,7 +187,7 @@ function room(c: CanvasRenderingContext2D, t: number) {
       drawHer(c, lx, top, s, { outfit: look.outfit, item: 'none', face, pose: 'stand', blink: (t % 4.3) < 0.12 });
     }
   }
-  if (!away && me.face === 'asleep') { c.fillStyle = '#c8cad8'; c.font = '16px "Patrick Hand", sans-serif'; c.textAlign = 'left'; c.fillText('z', HIM_X + 38, HIM_Y + 6 - (t * 8 % 12)); c.fillText('z', HIM_X + 48, HIM_Y - 8 - (t * 8 % 12)); }
+  if (!away && me.face === 'asleep') { drawDisplay(c, 'ph16', 16, 'z', HIM_X + 38, HIM_Y + 6 - (t * 8 % 12), '#c8cad8'); drawDisplay(c, 'ph16', 16, 'z', HIM_X + 48, HIM_Y - 8 - (t * 8 % 12), '#c8cad8'); }
   // monitor light on his face from the front, a webcam's soft vignette
   const v = c.createRadialGradient(VW / 2, DOOR_H * 0.45, DOOR_H * 0.35, VW / 2, DOOR_H * 0.45, DOOR_H * 0.75);
   v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.6)');
@@ -209,7 +210,7 @@ function planSheet(c: CanvasRenderingContext2D) {
   c.strokeStyle = '#eaf3ff'; c.lineWidth = 1.2;
   for (const [x1, y1, x2, y2] of PLAN_WALLS) L([[x1, y1], [x2, y2]]);   // the same layout as the big sheet (ui/plan.ts)
   c.fillStyle = '#ffd27a'; c.fillRect(ox + PLAN_YOU[0] * k - 2, oy + PLAN_YOU[1] * k - 2, 4, 4);   // YOU
-  c.fillStyle = '#cfe2ff'; c.font = '9px "Patrick Hand", sans-serif'; c.textAlign = 'right'; c.fillText('plan', w - 4, h - 4);
+  drawDisplay(c, 'ph9', 9, 'plan', w - 4, h - 4, '#cfe2ff', { align: 'r' });
   c.fillStyle = 'rgba(240,230,200,.75)'; c.fillRect(w - 12, -3, 14, 6); c.fillRect(w - 12, h - 3, 14, 6);   // tape on the corners you can see
   c.restore();
 }
@@ -378,5 +379,5 @@ function emote(c: CanvasRenderingContext2D, x: number, y: number, f: Face, t: nu
   c.fillStyle = '#fff'; c.beginPath(); c.roundRect(x - 13, y - 13 + bob, 26, 22, 8); c.fill();
   c.beginPath(); c.moveTo(x - 6, y + 8 + bob); c.lineTo(x - 12, y + 15 + bob); c.lineTo(x + 1, y + 8 + bob); c.fill();
   c.strokeStyle = '#3a1d24'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(x - 13, y - 13 + bob, 26, 22, 8); c.stroke();
-  c.fillStyle = e[1]; c.font = '700 15px Inter, sans-serif'; c.textAlign = 'center'; c.fillText(e[0], x, y + 4 + bob);
+  drawDisplay(c, 'int15', 15, e[0], x, y + 4 + bob, e[1], { align: 'c' });
 }

@@ -3,6 +3,45 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.166.0 (2026-12-02)
+
+**Text: the browser draws none** (#247). A playtester's Opera 141 on Windows at devicePixelRatio 1.25 passed every
+whole-pixel test and still showed jumbled text, and the taskbar's tooltip titles smeared on Paweł's own machine:
+runtime font rasterizing (hinting at 8 px, a faked bold, fallback, load timing) differs from browser to browser. Every
+word is now cut from a 1-bit atlas baked from the font files.
+
+- **The bake** (`tools/fonts/bake.py`, `tools/fonts/README.md`): FreeType in mono mode, no anti-aliasing, no hinting, at each
+  face's own size, from the woff2 files in `src/assets/fonts/`. 15 faces, one PNG and one JSON each in `src/assets/glyphs/`
+  (committed), and the same bits as a string in `src/text/glyphs.gen.ts` (the game never reads a PNG back: no
+  `getImageData`, so a browser that perturbs canvas readback cannot perturb text). Pixel faces: `tiny`, `silkb` (Silkscreen
+  Bold, its own atlas), `micro`, `tinyL`, `black` (kerning baked), `head`, `dot16`. Display faces at the sizes the art uses:
+  the logos' five and the webcam panel's three.
+- **The drawing** (`src/text/atlas.ts`): `layout` (the engine's `glyphs()` now calls it) and `drawText`/`drawDisplay`/
+  `textCanvas`, whole pixels only, tinted. The layout is the browser's: advances from the font, the pen in fractions, the
+  width rounded once, `snap` faces a glyph at a time.
+- **Nothing else draws text:** `fillText`, `document.fonts`, `FontFace`, every `@font-face` and `font-family` are gone from
+  the source and the build (the woff2 files are only the baker's input now; the build is 0.17 MB smaller). The logos' masks
+  (`typeMask`) and the webcam panel's `z`, `plan` and marks come from the display atlases. F1's panel, Skip intro and the
+  drag ghost's name are one atlas canvas per word (`ui/domtext.ts`), shown on a second frame above their DOM boxes; the
+  `?` of an unidentified item is pixels, not SVG text.
+- **Widths:** unchanged. "Hello" and "Age of Judgment" measure the same as Chrome measured with the real fonts, in six
+  faces (`test/atlas.ts`); the six taskbar tooltip layers are byte for byte the old build's. Glyph by glyph, `tiny`, `micro`,
+  `tinyL`, `black` and `head` are bit-identical to Chrome's at ratio 1; `silkb` differs in three accent marks; `dot16`
+  in about 4 to 8 pixels of each round dot (the cut was the browser's call, and is the baker's now). The logos' masks can
+  move by up to 1 px (whole-pixel glyph placement, baked kerning).
+- **Missing characters** draw a hollow box in every build and warn once in the console in dev (or with localStorage
+  `lootnight.textcheck` = 1). No face has Polish ą ć ę ł ń ś ź ż (and capitals), → ←, ▲ ▼ ◆ ♥ ♫ ✕ ≈ (list in
+  `docs/design/screen.md`). The game asks for two, and they show as boxes until decided: 👀 in the guild chat
+  (`systems/lap.ts`), and a ♥ in the middle of a line in `data/preemptive.ts`.
+- **F1** shows `text: atlas · v0.166.0` on its last line (the panel is wider, its words are the atlas's).
+- **Checks:** new `test/atlas.ts` (PNG = JSON = the game's bits for 1,508 glyphs, the layout rules, the browser's widths);
+  `test/fonts.py` rewritten: Chrome at devicePixelRatio 1, 1.25, 1.5 and 2 (grid scale 2, 2, 3, 4), the six tooltips, F1 and
+  Skip intro are the same pixels at every scale, each grid pixel one k x k block, no DOM text node, `document.fonts` empty,
+  and a hash to compare in another browser. `test/scale.py` leaves a 3 px margin round F1 (its box is the browser's).
+  The monkey reports the missing characters it ran into (only 👀). Firefox could not be installed in this session, so it
+  and Opera still need the one-line run in `tools/fonts/README.md`.
+- **Also:** `present()` rounds a box on a half grid pixel the same way at every scale (+ 1e-3).
+
 ## 0.165.0 (2026-12-02)
 
 **The boss floor's music: the Vault** (#246). The boss floor had the Crypt, then Judgment. Now it has its own slow, heavy

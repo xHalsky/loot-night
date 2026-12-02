@@ -4,18 +4,15 @@
 // (design-archive-0.158:design/redesign/page), kept as close to it as possible; game state goes in through PK's arguments.
 // ---------------------------------------------------------------------------------------------------------------
 let PK_READY = null;
-/** The logos' faces (logos.js, fallen.js), loaded with the rest; they are drawn at their art's sizes, not on the text grid. */
-const LOGO_FONTS = ['900 60px czd', '900 16px cz', '700 30px sync', '40px rock', '16px gren'];
+let PK_UP = false;
 function pkInit() {
   if (PK_READY) return PK_READY;
   PK_READY = (async () => {
-    // every face, at the weight it is registered with (#237), before the first frame that draws text: the text
-    // engine's canvas (TX) exists only after this, so no glyph can be cached from a fallback font
-    const faces = [...new Set([...Object.values(FONTS).map(fontOf), ...LOGO_FONTS])];
-    await Promise.all([...faces.map((f) => document.fonts.load(f)), TITLE_READY, HER_READY, CAUGHT_READY, MORNING_READY]);
-    for (const f of faces) if (!document.fonts.check(f)) console.error(`[font] ${f} did not load`);
-    TC = document.createElement('canvas'); TC.width = 600; TC.height = 64; TX = TC.getContext('2d', { willReadFrequently: true });
+    // no font to load (#247): text is cut from the baked atlas (src/text/atlas.ts), so the first frame that draws text can
+    // come as soon as the pictures are in
+    await Promise.all([TITLE_READY, HER_READY, CAUGHT_READY, MORNING_READY]);
     setRes(334, 232); buildDungeon(); cryptTells();   // the crypt's tells (#129): the ribs, the iron angel, the halo banner
+    PK_UP = true;
   })();
   return PK_READY;
 }
@@ -61,25 +58,12 @@ export const PK = {
   switchDesk: () => { const c = switchDesk(); setRes(BA_W, GS_H); return c; },
   switchOsd: (to) => { const c = switchOsd(to); setRes(BA_W, GS_H); return c; },
   launchSheet: () => ({ sound: LAUNCH_SOUND, loops: LAUNCH_LOOPS, music: LAUNCH_MUSIC, end: LAUNCH_END }),
-  ready: () => !!PK_READY && TC !== null,
-  /** Dev (#237): warn in the console when a text draw asks for a face, weight or slant that isn't loaded. */
-  fontCheck: (on) => { FONT_CHECK = !!on; FONT_SEEN.clear(); },
-  /** For the tests (#237): each text style's font, whether that face is loaded as asked, and the share of its inked
-   *  pixels that come out partial (0 at the face's own size: every font pixel lands on a grid pixel), and the share
-   *  near half cover (fragile: where the engine's alpha > 127 cut is a guess at the glyph's shape). */
-  fontAudit: () => {
-    const c = document.createElement('canvas'); c.width = 1100; c.height = 60; const g = c.getContext('2d', { willReadFrequently: true });
-    const SAMPLE = 'The quick brown fox jumps over 13 lazy dogs: AGE OF JUDGMENT. Hide the game before she sees it.';
-    const one = (key, font, F = null, exempt = false) => {
-      const m = /^(?:(\d{3}) )?[\d.]+px "?([^"]+)"?$/.exec(font);
-      g.clearRect(0, 0, 1100, 60);
-      if (F) rasterText(g, SAMPLE, F); else { g.font = font; g.letterSpacing = '0px'; g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.fillText(SAMPLE, 4, 40); }   // a style as the engine sets it
-      const d = g.getImageData(0, 0, 1100, 60).data; let ink = 0, part = 0, frag = 0;
-      for (let i = 3; i < d.length; i += 4) if (d[i]) { ink++; if (d[i] > 24 && d[i] < 232) part++; if (d[i] > 63 && d[i] < 192) frag++; }
-      return { key, font, loaded: fontLoaded(m[2], m[1] ? +m[1] : 400), partial: ink ? part / ink : 1, fragile: ink ? frag / ink : 1, exempt };
-    };
-    return [...Object.entries(FONTS).map(([k, F]) => one(k, fontOf(F), F)), ...LOGO_FONTS.map((f) => one('logo', f, null, true))];
-  },
+  ready: () => !!PK_READY && PK_UP,
+  /** Dev (#247): warn in the console, once, for a character a face lacks (a hollow box is drawn) or a size not baked. */
+  textDev: (on) => setTextDev(!!on),
+  /** For the tests (#247): a string as the atlas lays it out (its width and ink points), the characters asked for and missing. */
+  layout: (str, face, ls = 0) => glyphs(str, face, ls),
+  missingGlyphs: () => [...missingGlyphs],
   /** The party's names and classes (see pkHeroNames), once at start. */
   heroNames: pkHeroNames,
   /** A class's colour on the RPG's palette (knight steel, rogue ember, mage violet, priest gold), as #rrggbb, for the DOM. */

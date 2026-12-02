@@ -14,6 +14,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
 | Drawing + DOM | `src/ui/*.ts`, `src/style.css`, `src/ios.css` |
 | The redesign's renderer (the mockup page's code, 640 × 360 grid) | `src/render/` (game talks to it through `PK` in `facade.js`) |
 | Content tables (enemies, items, lines) | `src/data/*.ts` |
+| Text (no browser text: baked 1-bit atlases, `drawText`) | `src/text/atlas.ts`, baked by `tools/fonts/bake.py` into `src/assets/glyphs/` and `src/text/glyphs.gen.ts` |
 | Sounds | files `src/assets/sfx/` (baked by `tools/sfx/make.py`; your own in `own/` win), mix `src/data/sounds.ts` |
 | Design bible (one file per system) | `docs/design/` (start at `README.md`) |
 | Reference pictures still in use (the title's stills for `test/title.py`, the Halsky Labs logo source) | `docs/ref/` |
@@ -32,6 +33,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/sim.ts good         # headless bot plays one night, prints a JSON summary
     npx tsx test/sim.ts idle         # bot that never hides (should get caught)
     npx tsx test/alttab.ts           # alt-tab timing acceptance test
+    npx tsx test/atlas.ts            # text atlas: PNG = JSON = the game's bits, layout rules, the browser's widths (#247)
     npx tsx test/autopilot.ts        # reckless autopilot: present vs 40 s away (wipes, party HP)
     npx tsx test/noise.ts            # Noise by distance and masking
     npx tsx test/pour.ts             # Goblin Fuel drink: careless vs careful pours against the 60%/85% marks
@@ -46,6 +48,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building
     python3 test/scripts/campaign.py 8 4     # NIGHTS=4 bot campaigns: city builds per night (sim.ts NIGHTS=n)
     python3 test/<name>.py           # Playwright checks in the browser (Chrome at /usr/bin/google-chrome)
+    python3 test/fonts.py            # text at devicePixelRatio 1, 1.25, 1.5, 2: the same pixels at every scale (#247)
     python3 test/monkey.py           # after a build: a random player through two weeks; 0 errors, 0 bad state
     python3 test/scripts/<name>.py   # stills, review videos and reports, no pass/fail (output in test/shots/)
     python3 test/sound.py            # after a build: every sound decodes in Chrome, her loops behave

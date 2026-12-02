@@ -8,6 +8,7 @@
 import { GRID_W, GRID_H } from '../render/grid';
 
 let screenCv: HTMLCanvasElement | null = null, sx: CanvasRenderingContext2D | null = null;
+let topCv: HTMLCanvasElement | null = null, tx: CanvasRenderingContext2D | null = null;   // the second frame, over the DOM that sits above the first (#247)
 let roots: HTMLElement[] = [];
 let K = 2, DPR = 1, OX = 0, OY = 0;   // grid scale, device pixel ratio, the frame's offset in the window (device px)
 let grid = false;   // F1's Show grid
@@ -18,8 +19,9 @@ const pictures = new Map<HTMLElement, () => CanvasImageSource | null>();
 export function pxPicture(e: HTMLElement, pic: () => CanvasImageSource | null) { pictures.set(e, pic); }
 
 /** Set up: the frame canvas (pointer-events none, over the stage) and the containers whose canvases it shows. */
-export function presentInit(cv: HTMLCanvasElement, containers: HTMLElement[]) {
+export function presentInit(cv: HTMLCanvasElement, containers: HTMLElement[], top?: HTMLCanvasElement) {
   screenCv = cv; sx = cv.getContext('2d')!; roots = containers;
+  if (top) { topCv = top; tx = top.getContext('2d')!; }
   if (typeof ResizeObserver !== 'undefined') {
     try {
       new ResizeObserver(e => { const b = e[0].devicePixelContentBoxSize?.[0]; devBox = b ? [b.inlineSize, b.blockSize] : null; })
@@ -33,6 +35,7 @@ export function presentFit(k: number, dpr: number, ox: number, oy: number) {
   if (!screenCv) return;
   if (screenCv.width !== GRID_W * k) screenCv.width = GRID_W * k;
   if (screenCv.height !== GRID_H * k) screenCv.height = GRID_H * k;
+  if (topCv) { if (topCv.width !== GRID_W * k) topCv.width = GRID_W * k; if (topCv.height !== GRID_H * k) topCv.height = GRID_H * k; }
 }
 export const presentScale = () => ({ k: K, dpr: DPR, ox: OX, oy: OY, dev: devBox });
 export const showGrid = () => grid;
@@ -83,10 +86,11 @@ export function present() {
 function presentFrame() {
   if (!screenCv || !sx) return;
   const vp = screenCv.getBoundingClientRect(), u = K / DPR;   // CSS px per grid px
-  const g = sx;
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
-  g.clearRect(0, 0, screenCv.width, screenCv.height);
-  g.imageSmoothingEnabled = false;
+  // root 0 (the stage) is drawn into the frame; root 1 (stageTop: F1, the drag ghost, Skip intro, whose boxes are DOM) into a second
+  // frame above that DOM, so their words, the atlas's canvases, are never under a browser-drawn background (#247)
+  const gs = [sx, tx ?? sx];
+  for (const c of new Set(gs)) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.filter = 'none'; c.clearRect(0, 0, screenCv.width, screenCv.height); c.imageSmoothingEnabled = false; }
+  let g = sx;
   const layers: { e: HTMLElement; root: number; path: Node[]; r: DOMRect; pic: CanvasImageSource }[] = [];
   roots.forEach((root, ri) => {
     const list: HTMLElement[] = [...root.getElementsByTagName('canvas')];
@@ -102,9 +106,11 @@ function presentFrame() {
   });
   layers.sort((a, b) => a.root - b.root || before(a.path, b.path));
   for (const L of layers) {
+    g = gs[Math.min(L.root, gs.length - 1)];
     // where it is, in whole grid px (a canvas between grid pixels would be the old bug again: it snaps)
-    const gx = Math.round((L.r.left - vp.left) / u), gy = Math.round((L.r.top - vp.top) / u);
-    const gw = Math.round(L.r.width / u), gh = Math.round(L.r.height / u);
+    // (+ a hair: a box on a half grid pixel rounds the same way at every scale, whatever the float error of that scale (#247))
+    const gx = Math.round((L.r.left - vp.left) / u + 1e-3), gy = Math.round((L.r.top - vp.top) / u + 1e-3);
+    const gw = Math.round(L.r.width / u + 1e-3), gh = Math.round(L.r.height / u + 1e-3);
     if (gw <= 0 || gh <= 0) continue;
     const d = { x: gx * K, y: gy * K, w: gw * K, h: gh * K };
     drawn.set(L.e, d);
@@ -130,7 +136,7 @@ function presentFrame() {
     g.drawImage(L.pic, 0, 0, sw, sh, d.x, d.y, d.w, d.h);
     g.restore();
   }
-  if (grid) drawGrid(g);
+  if (grid) drawGrid(sx);
 }
 
 /** Show grid (F1): a line between grid pixels every 8, brighter every 32, one device pixel wide on the boundary. If the

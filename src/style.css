@@ -1,44 +1,22 @@
-/* The redesign's pixel fonts (V1, #66; grid doc §1), Fontsource, OFL. Each under its own name and at the weight its
-   file is (#237), so a face is never asked for a bold or a slant it doesn't have (font-synthesis below stops the browser
-   faking one anyway). The renderer (engine.js FONTS) asks for exactly these. */
-@font-face { font-family: 'Silkscreen'; font-weight: 700; src: url(./assets/fonts/silkscreen-700.woff2) format('woff2'); }   /* headers and labels: Silkscreen Bold, 8 px */
-@font-face { font-family: 'Tiny5'; font-weight: 400; src: url(./assets/fonts/tiny5-400.woff2) format('woff2'); }
-@font-face { font-family: 'DotGothic16'; font-weight: 400; src: url(./assets/fonts/dotgothic16-400.woff2) format('woff2'); }   /* the title's 16 px (#198): DotGothic16, Fontsource, OFL */
-@font-face { font-family: 'Micro 5'; font-weight: 400; src: url(./assets/fonts/micro5-400.woff2) format('woff2'); }
-@font-face { font-family: 'Jacquarda Bastarda 9'; font-weight: 400; src: url(./assets/fonts/jacquarda-bastarda-9-400.woff2) format('woff2'); }
-@font-face { font-family: 'Jersey 10'; font-weight: 400; src: url(./assets/fonts/jersey10-400.woff2) format('woff2'); }   /* the headings at their own size (#106): Jersey 10, 10 px capitals drawn 1:1 */
-/* the launch's logos (#127, the v2 redesign; SIL OFL 1.1, the licences beside them): Age of Judgment's JUDGMENT and AGE OF,
-   Halsky Labs' word, Procrastination Studios' word */
-@font-face { font-family: czd; font-weight: 900; src: url(./assets/fonts/cinzel-decorative-900.woff2) format('woff2'); }
-@font-face { font-family: cz; font-weight: 900; src: url(./assets/fonts/cinzel-900.woff2) format('woff2'); }
-@font-face { font-family: sync; font-weight: 700; src: url(./assets/fonts/syncopate-700.woff2) format('woff2'); }   /* Halsky Labs (#133; Apache 2.0) */
-@font-face { font-family: rock; font-weight: 400; src: url(./assets/fonts/new-rocker-400.woff2) format('woff2'); }   /* Procrastination Studios' scene logo (#133; OFL) */
-@font-face { font-family: gren; font-weight: 400; src: url(./assets/fonts/grenze-400.woff2) format('woff2'); }   /* its tagline, Grenze Regular (#171, #172; OFL) */
-/* The DOM's own faces (the old tooltip box, the drag ghost, Skip intro, F1, the close discs), bundled so they work
-   offline, on Steam too (#238; they came from Google Fonts): Fontsource's latin files, SIL OFL 1.1, the licences
-   beside them. Only the weights the CSS asks for. */
-@font-face { font-family: 'Pixelify Sans'; font-weight: 400; font-display: swap; src: url(./assets/fonts/pixelify-sans-400.woff2) format('woff2'); }
-@font-face { font-family: 'Pixelify Sans'; font-weight: 600; font-display: swap; src: url(./assets/fonts/pixelify-sans-600.woff2) format('woff2'); }
-@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url(./assets/fonts/inter-400.woff2) format('woff2'); }
-@font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url(./assets/fonts/inter-600.woff2) format('woff2'); }
-@font-face { font-family: 'Inter'; font-weight: 700; font-display: swap; src: url(./assets/fonts/inter-700.woff2) format('woff2'); }
-@font-face { font-family: 'Patrick Hand'; font-weight: 400; font-display: swap; src: url(./assets/fonts/patrick-hand-400.woff2) format('woff2'); }
+/* No fonts here (#247): all text is drawn from baked bitmaps (src/text/atlas.ts; the fonts are only the baker's input, tools/fonts).
+   The few DOM words left (F1, Skip intro, the drag ghost's label) become atlas canvases (src/ui/domtext.ts). */
 *{ box-sizing: border-box; }
-html{ font-synthesis: none; }   /* #237: never a faked bold, slant or small caps; a face shows as it was made */
-b, strong{ font-weight: 600; }   /* the DOM's bold is the 600 we load (Pixelify Sans, Inter: index.html); Patrick Hand has none (400 where it's used) */
+b, strong{ font-weight: 600; }   /* what domtext.ts reads to pick the bold atlas (Silkscreen Bold); nothing is drawn from it */
 html, body{ margin: 0; height: 100%; background: #050407; overflow: hidden; }
-body{ display: flex; align-items: center; justify-content: center; font-family: 'Pixelify Sans', monospace; color: #f2e9d8; user-select: none; -webkit-user-select: none; }
+body{ display: flex; align-items: center; justify-content: center; color: #f2e9d8; user-select: none; -webkit-user-select: none; }
 #viewport{ position: fixed; overflow: hidden; width: calc(640 * var(--px, 2px)); height: calc(360 * var(--px, 2px)); }
 /* #229: the one picture on screen (ui/present.ts): its backing store is the frame in device pixels, its CSS box the
    viewport, so the browser draws it 1:1. The game's canvases stay where they are for the pointer, unseen. */
-#pixels{ position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+#pixels, #pixelsTop{ position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+#pixelsTop{ z-index: 3; }   /* above #stageTop (2): the words of its DOM boxes (ui/domtext.ts) */
 #stage canvas, #stageTop canvas, #phClose{ opacity: 0; }
 #stageTop{ position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; z-index: 2; pointer-events: none; }
 #stageTop > #debug, #stageTop > #skipIntro{ pointer-events: auto; }
 #stage{ position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; display: flex; background: #0d0a12; overflow: hidden; }
 canvas{ image-rendering: pixelated; display: block; }
-button{ font-family: inherit; color: inherit; cursor: pointer; }
-kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; font-family: inherit; }
+canvas.pxt{ display: inline-block; vertical-align: -4px; margin-top: -2px; margin-bottom: -2px; }   /* a word of atlas text (ui/domtext.ts, #247) */
+button{ color: inherit; cursor: pointer; }
+kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; }
 .dim{ color: #a999bd; }
 .kicker{ font-size: 11px; letter-spacing: 1px; color: #a999bd; }
 
@@ -155,7 +133,8 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; font-family
 .near{ border: 2px solid #3a2f47; background: #241b2e; padding: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 .sil{ display: inline-block; margin: 0 3px; padding: 2px 6px; background: #34244f; border: 2px solid #b98cff; color: #b98cff; }
 #debug{ position: absolute; left: 6px; bottom: 6px; z-index: 30; }
-.debug{ width: 268px; background: rgba(0,0,0,.9); border: 2px solid #6fe0ff; padding: 6px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
+.debug{ width: 500px; background: rgba(0,0,0,.9); border: 2px solid #6fe0ff; padding: 6px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
+.debug .row{ flex-wrap: wrap; }
 .debug .row .btn{ flex: 1; }
 .debug .sfx-board{ flex-wrap: wrap; max-height: 132px; overflow-y: auto; gap: 2px; }
 .debug .sfx-board .btn{ flex: 0 0 auto; padding: 1px 4px; font-size: 10px; }
@@ -165,7 +144,7 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; font-family
 
 /* ---------- Phone (one device for calls and messages) ---------- */
 
-.btn.chip{ flex: 1; border-radius: 16px; background: #2f6fed; border: none; color: #fff; font-family: Arial, sans-serif; font-size: 13px; min-height: 34px; }
+.btn.chip{ flex: 1; border-radius: 16px; background: #2f6fed; border: none; color: #fff; font-size: 13px; min-height: 34px; }
 .btn.chip small{ display: inline; color: #cfe0ff; }
 
 /* ---------- Desk: Monster and empty cans ---------- */
@@ -256,16 +235,15 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; font-family
 /* door hinges on the left now; handle on the right edge, pulled toward the open desk */
 
 /* ---------- Girlfriend: her world (warm, handwritten, hearts) ---------- */
-#door{ background: #0e0e11 radial-gradient(ellipse at top, #18181d, #0b0b0e 75%);   /* his dark room (#40) */
-   font-family: 'Patrick Hand', 'Inter', sans-serif; color: #fbe9ee; }
-.her-btn{ font-family: 'Patrick Hand', sans-serif; font-size: 15px; line-height: 1; padding: 3px 7px; border-radius: 8px; border: 1.5px solid #c9708a; background: #fff; color: #5a2d3c; cursor: pointer; }
+#door{ background: #0e0e11 radial-gradient(ellipse at top, #18181d, #0b0b0e 75%);   /* his dark room (#40) */ color: #fbe9ee; }
+.her-btn{ font-size: 15px; line-height: 1; padding: 3px 7px; border-radius: 8px; border: 1.5px solid #c9708a; background: #fff; color: #5a2d3c; cursor: pointer; }
 .her-btn:hover{ background: #ffe1ea; }
 .her-btn.big{ background: #e8657f; color: #fff; border-color: #b84562; }
 @keyframes hidePulse { 50% { filter: drop-shadow(0 0 6px #ffb07a); } }
 @keyframes herAlarm { to { transform: rotate(.8deg) scale(1.02); box-shadow: 0 0 0 3px #e75480; } }
 
 /* ===== MMO city + node map overlay on the monitor (RPG flavor) ===== */
-#monUi{ position: absolute; left: 32px; top: 26px; width: 616px; height: 352px; z-index: 5; pointer-events: none; font-family: 'Pixelify Sans', monospace; overflow: hidden; }
+#monUi{ position: absolute; left: 32px; top: 26px; width: 616px; height: 352px; z-index: 5; pointer-events: none; overflow: hidden; }
 #monUi > *{ pointer-events: auto; }
 /* Curios in the corridor (#30): a parchment card above the party */
 #monUi .curio{ position: absolute; left: 50%; top: 50px; transform: translateX(-50%); width: 400px; padding: 9px 12px 10px; background: linear-gradient(#efe1c0, #d9c49a); color: #2a1a10; border: 2px solid #6a4a28; border-radius: 3px; box-shadow: 0 3px 0 #1a1008, 0 0 0 1px #000, 0 8px 20px rgba(0,0,0,.6); }
@@ -344,7 +322,7 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; font-family
 /* the idle phone's menu: iOS sheet next to the phone */
 
 /* busy: a small card; away: the desk dims to an empty chair */
-#preUi{ position: absolute; inset: 0; z-index: 9; pointer-events: none; font-family: 'Patrick Hand', 'Inter', sans-serif; }
+#preUi{ position: absolute; inset: 0; z-index: 9; pointer-events: none; }
 #preUi .busy-wrap{ position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); pointer-events: auto; }
 .pre-card{ position: relative; width: 300px; background: #fff4f2; color: #5a2d3c; border-radius: 12px; padding: 8px 12px 10px; box-shadow: 0 6px 18px rgba(0,0,0,.5); text-align: center; }
 .pre-card small{ display: block; font-size: 13px; color: #b0305a; }
@@ -432,7 +410,7 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; font-family
 #ui .sp-pop .pop-aff{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; font-size: 11px; }
 #ui .sp-pop .tt-special{ font-size: 10px; }
 #ui .sp-pop .pop-eq{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 2px; }
-#ui .sp-pop .pop-eq-btn{ display: flex; flex-direction: column; align-items: flex-start; padding: 3px 4px; font-family: inherit; text-align: left; background: linear-gradient(#5a4128, #3a2a19); border: 1.5px solid #8a6a3a; border-radius: 2px; color: #f2e9d8; }
+#ui .sp-pop .pop-eq-btn{ display: flex; flex-direction: column; align-items: flex-start; padding: 3px 4px; text-align: left; background: linear-gradient(#5a4128, #3a2a19); border: 1.5px solid #8a6a3a; border-radius: 2px; color: #f2e9d8; }
 #ui .sp-pop .pop-eq-btn:hover{ border-color: #ffd98a; }
 #ui .sp-pop .pop-eq-btn b{ font-weight: 400; font-size: 10px; white-space: nowrap; letter-spacing: -.2px; }
 #ui .sp-pop .pop-eq-btn i{ font-style: normal; font-size: 9px; }   /* the class under the name (cast of 2026-11-27) */
@@ -464,7 +442,7 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; font-family
 #spBag{ position: absolute; left: 676px; top: 248px; width: 268px; height: 136px; pointer-events: none; }   /* where the bag is on the panel's canvas: coach marks point at it */
 /* a party card picked up in the side panel (drag onto another card to swap positions) */
 #ghost .ghost-hero small{ font-size: 11px; opacity: .85; }
-#ghost .ghost-hero{ display: inline-block; padding: 3px 7px; font: 14px 'Pixelify Sans', sans-serif; color: #f4e4c1; background: #1d1424; border: 2px solid; white-space: nowrap; }
+#ghost .ghost-hero{ display: inline-block; padding: 3px 7px;  font-size: 14px; color: #f4e4c1; background: #1d1424; border: 2px solid; white-space: nowrap; }
 #ghost.hero{ width: auto; height: auto; border: 0; background: none; }
 /* the three named stars (#54, 3.1): lit when met, each with what it asked */
 .stars { display: flex; justify-content: center; gap: 28px; letter-spacing: 0; }
@@ -503,7 +481,7 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; font-family
 #feedArea { position: absolute; left: 676px; top: 592px; width: 302px; height: 122px; z-index: 7; image-rendering: pixelated; display: none; touch-action: none; cursor: grab; }   /* the game chat (#138): over the desk and the dog's overlay */
 
 /* Skip intro (#191): testing only, TEST_SKIP_INTRO. Small, in the game chat (under the YOU card from Tuesday) while the night waits */
-#skipIntro{ display: none; position: absolute; right: 22px; top: 604px; z-index: 60; font: 600 12px Inter, system-ui, sans-serif; color: #e8e0f0;
+#skipIntro{ display: none; position: absolute; right: 22px; top: 604px; z-index: 60;  font-weight: 600; font-size: 12px; color: #e8e0f0;
   background: rgba(20, 16, 28, 0.88); border: 1px dashed #a999bd; border-radius: 4px; padding: 4px 10px; letter-spacing: 0.2px; }
 #skipIntro:hover{ background: rgba(46, 36, 62, 0.95); border-color: #f2c46b; color: #fff; }
 

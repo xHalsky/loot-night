@@ -15,7 +15,11 @@ export function icon(kind: string, color = '#e8e4d4', size = 26, unknown = false
   const rows = ART[kind] ?? ART.trinket;
   let rects = '';
   rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === '#') rects += `<rect x="${x}" y="${y}" width="1" height="1"/>`; });
-  const q = unknown ? `<text x="5" y="8.6" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" stroke="#000" stroke-width="0.6" paint-order="stroke">?</text>` : '';
+  // the "?" of an unidentified item, in pixels like the art (#247: no SVG text, no font): a 3 x 5 question mark, black edge, white fill
+  const Q = ['##.', '..#', '.#.', '...', '.#.'];
+  let qr = '', qe = '';
+  Q.forEach((r, y) => { for (let x = 0; x < 3; x++) if (r[x] === '#') { qr += `<rect x="${3.5 + x}" y="${2.5 + y}" width="1" height="1"/>`; qe += `<rect x="${3 + x}" y="${2 + y}" width="2" height="2"/>`; } });
+  const q = unknown ? `<g fill="#000">${qe}</g><g fill="#fff">${qr}</g>` : '';
   return `<svg class="ico" viewBox="0 0 10 10" width="${size}" height="${size}" shape-rendering="crispEdges" aria-hidden="true"><g fill="${color}">${rects}</g>${q}</svg>`;
 }
 

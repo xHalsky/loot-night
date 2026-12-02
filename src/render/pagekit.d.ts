@@ -8,10 +8,11 @@ declare module 'virtual:pagekit' {
     /** The alt-tab's Windows (#237): the desktop, and the monitor's mode box for the screen it goes to (474 x 232). */
     switchDesk(): HTMLCanvasElement;
     switchOsd(to: string): HTMLCanvasElement;
-    /** Dev (#237): console warnings for text drawn with a face, weight or slant that isn't loaded. */
-    fontCheck(on: boolean): void;
-    /** For the tests (#237): each text style's font, loaded as asked, and its share of partial pixels. */
-    fontAudit(): { key: string; font: string; loaded: boolean; partial: number; fragile: number; exempt: boolean }[];
+    /** Dev (#247): console warnings, once each, for a character a face lacks (a box is drawn) or a display size not baked. */
+    textDev(on: boolean): void;
+    /** For the tests (#247): a string as the atlas lays it out, and the (face, character) pairs asked for and missing. */
+    layout(str: string, face: string, ls?: number): { w: number; pts: number[] };
+    missingGlyphs(): [string, number][];
     launch(t: number): HTMLCanvasElement | null;
     ditherBlack(c: HTMLCanvasElement, a: number): void;
     launchSheet(): { sound: [number, string, string][]; loops: [string, number, number, number, number][]; music: { cue: string; at: number; end: number; parts: [number, number, string][] }; end: number };

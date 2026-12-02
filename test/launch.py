@@ -40,7 +40,7 @@ async def main():
         ms = {}
         for name, T in (('title', 21.6), ('login', 28.0), ('halsky', 8.5)):
             await ev(f"L.launch.seek({T}); 0"); await pg.wait_for_timeout(1200)
-            txt = await pg.evaluate("()=>document.querySelector('.debug').innerText")
+            txt = await pg.evaluate("()=>[...document.querySelectorAll('.debug canvas.pxt')].map(c=>c.getAttribute('aria-label')).join(' ')")
             import re
             m = re.search(r'render ([0-9.]+) ms', txt); ms[name] = float(m.group(1)) if m else -1
             await pg.screenshot(path=f'test/shots/launch_{name}.png')

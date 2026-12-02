@@ -1,3 +1,4 @@
+import { layoutText, displayInk, setTextDev, missing as missingGlyphs } from '/src/text/atlas.ts';
 // ===========================================================================
 // LOOT NIGHT — Moonwell 32 renderer (browser Canvas 2D, no WebGL)
 // Pipeline per frame:
@@ -241,49 +242,18 @@ function rectI(x, y, w, h, idx) { for (let j = y; j < y + h; j++) for (let i = x
 function frameI(x, y, w, h, idx) { rectI(x, y, w, 1, idx); rectI(x, y + h - 1, w, 1, idx); rectI(x, y, 1, h, idx); rectI(x + w - 1, y, 1, h, idx); }
 function spr(x, y, rows, map) { rows.forEach((r, j) => [...r].forEach((c, i) => { if (map[c] != null) putI(x + i, y + j, map[c]); })); }
 
-// ---------- text (cached glyph masks, crisp at native size) ----------
+// ---------- text (cached glyph masks cut from the baked atlas, #247) ----------
 // Each style is a face at its own size (#237): Tiny5 8, Silkscreen Bold 8, Micro 5 11, Jacquarda Bastarda 9 at 13, Jersey 10
-// at 1400/75 (a font pixel = a grid pixel), DotGothic16 16, or an exact multiple (tinyL, Tiny5 doubled). A face is asked
-// for only at the weight it was registered with (style.css), so the browser never fakes a bold or a slant.
-const FONTS = { silkb: { fam: 'Silkscreen', w: 700, size: 8, cap: 5 }, tiny: { fam: 'Tiny5', size: 8, cap: 5 }, micro: { fam: 'Micro 5', size: 11, cap: 5 }, tinyL: { fam: 'Tiny5', size: 16, cap: 10 }, black: { fam: 'Jacquarda Bastarda 9', size: 13, cap: 9 }, head: { fam: 'Jersey 10', size: 1400 / 75, cap: 10, dx: 0.0625, snap: true }, dot16: { fam: 'DotGothic16', size: 16, cap: 11, dx: 0.375 } };   // head: the big heading (#106), its dots 1/16 px right of the pen and its advances a hair short (dx, snap: it lands exactly, #237); dot16: the title's 16 px (#198)
-const fontOf = (F) => `${F.w ? F.w + ' ' : ''}${F.size}px "${F.fam}"`;
-// ---------- the font check (#237): a draw that asks for a face (or a weight, or a slant) the page hasn't loaded falls
-// back to another font or gets one faked by the browser. Dev only (PK.fontCheck): warns once per font string.
-let FONT_CHECK = false; const FONT_SEEN = new Set();
-function fontLoaded(fam, w = 400, italic = false) {
-  for (const f of document.fonts) {
-    if (f.status !== 'loaded' || f.family.replace(/["']/g, '') !== fam) continue;
-    const [lo, hi = lo] = String(f.weight).replace('normal', '400').replace('bold', '700').split(' ').map(Number);
-    if (w >= 600 && hi < 600) continue;   // a bold asked of a regular face: faked by smearing it
-    if (italic && f.style === 'normal') continue;   // a slant asked of an upright face: faked by shearing it
-    if (lo <= w || w < 600) return true;
-  }
-  return false;
-}
-function fontCheck(font) {
-  if (!FONT_CHECK || FONT_SEEN.has(font)) return; FONT_SEEN.add(font);
-  const m = /^(?:(italic|oblique) )?(?:(\d{3}|bold|normal) )?[\d.]+px "?([^",]+)"?/.exec(font);
-  const w = !m || !m[2] || m[2] === 'normal' ? 400 : m[2] === 'bold' ? 700 : +m[2];
-  if (!m || !fontLoaded(m[3], w, !!m[1])) console.warn(`[font] "${font}" asks for a face the page hasn't loaded (${m ? m[3] + ' ' + w + (m[1] ? ' italic' : '') : 'unparsed'}): it falls back or is faked`);
-}
-let TC = null, TX = null; const TCACHE = new Map();
-// A string as the browser draws it, before the cut: white on clear, its pen at (4, 40); returns its advance. A face
-// whose advances drift off its own pixels (Jersey 10's are 0.06 % short, so a long heading slides between grid pixels)
-// is set a glyph at a time on whole pixels (snap); the others in one go, their kerning kept (#237).
-function rasterText(g, str, F, ls = 0) {
-  g.font = fontOf(F); g.letterSpacing = ls + 'px'; g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
-  if (!F.snap) { g.fillText(str, 4 + (F.dx || 0), 40); return Math.round(g.measureText(str).width) - ls; }
-  let pen = 0; for (const ch of str) { g.fillText(ch, 4 + pen + (F.dx || 0), 40); pen += Math.round(g.measureText(ch).width); }
-  return pen - ls;
-}
+// at 1400/75 (a font pixel = a grid pixel), DotGothic16 16, or an exact multiple (tinyL, Tiny5 doubled). The browser never
+// rasterizes any of it: tools/fonts/bake.py cuts every glyph from its font file (FreeType, mono, no hinting) into
+// src/text/glyphs.gen.ts, and src/text/atlas.ts lays a string out from those bitmaps, so the same string is the same pixels
+// in every browser and at every devicePixelRatio. Bold is its own face (silkb, Silkscreen 700); nothing is synthesised.
+const TCACHE = new Map();
+// A string as the atlas lays it out: its advance and its ink as [x, y, ...] points, x from the pen, y from the top of the
+// capitals. A character a face lacks is a hollow box (and a dev warning), never another font's glyph.
 function glyphs(str, f, ls = 0) {
   const key = f + '|' + ls + '|' + str; let g = TCACHE.get(key); if (g) return g;
-  const F = FONTS[f]; fontCheck(fontOf(F));
-  TX.clearRect(0, 0, TC.width, TC.height);
-  const w = rasterText(TX, str, F, ls);   // dx: a font whose dots sit off the pixel grid (DotGothic16 at 16 px: 0.375 is its crispest)
-  const d = TX.getImageData(0, 0, TC.width, TC.height).data, pts = [];
-  for (let j = 0; j < TC.height; j++) for (let i = 0; i < TC.width; i++) if (d[(j * TC.width + i) * 4 + 3] > 127) pts.push(i - 4, j - 40 + F.cap);
-  g = { w, pts }; TCACHE.set(key, g); return g;
+  g = layoutText(f, str, ls); TCACHE.set(key, g); return g;
 }
 const measure = (s, f, ls = 0) => glyphs(s, f, ls).w;
 function text(str, x, y, f, idx, o = {}) {

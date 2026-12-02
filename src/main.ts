@@ -57,6 +57,7 @@ import { PLAN, PLAN_MIRROR } from './ui/plan';
 import { caughtTick, caughtT, caughtEnd, caughtShot } from './render/caughtView';
 import { dogStroked, DOG_SPOTS } from './render/dogView';
 import { GRID_W, GRID_H, STAGE_K, gridScale } from './render/grid';
+import { atlasize } from './ui/domtext';
 import { presentInit, presentFit, present, presentMs, canvasXY, frameXY, pxPicture, presentLayers, presentScale, toggleGrid } from './ui/present';
 import { maxHp } from './systems/stats';
 import { swapHeroes, ensureParty, hookLine, shoveLine } from './systems/positions';
@@ -160,12 +161,13 @@ stage.innerHTML = `
 // F1 debug, the old tooltip box, the drag ghost's frame, the testers' Skip intro), laid out like the stage
 const viewport = document.getElementById('viewport')!;
 viewport.insertAdjacentHTML('beforeend', `<canvas id="pixels"></canvas><div id="stageTop">
-  <button id="skipIntro" data-act="skipIntro" title="Testing only: straight to the town, no boot, no chat">Skip intro ›</button>
+  <button id="skipIntro" data-act="skipIntro" aria-label="Skip intro (testing only: straight to the town, no boot, no chat)">Skip intro ›</button>
   <div id="debug"></div>
   <div id="tooltipLayer"></div>
-  <div id="ghost"></div></div>`);
+  <div id="ghost"></div></div><canvas id="pixelsTop"></canvas>`);
 const stageTop = document.getElementById('stageTop')!;
-presentInit(document.getElementById('pixels') as HTMLCanvasElement, [stage, stageTop]);
+atlasize(document.getElementById('skipIntro')!, 'silkb');   // #247: its words are the atlas's, like all text
+presentInit(document.getElementById('pixels') as HTMLCanvasElement, [stage, stageTop], document.getElementById('pixelsTop') as HTMLCanvasElement);
 
 const el = (id: string) => document.getElementById(id)!;
 const doorCtx = (el('doorCanvas') as HTMLCanvasElement).getContext('2d', { willReadFrequently: true })!;   // on the CPU: her panel reads it back every frame (V4)
@@ -176,6 +178,7 @@ function setHtml(id: string, html: string) {
   if (cache.get(id) === html) return;
   cache.set(id, html);
   el(id).innerHTML = html;
+  atlasize(el(id), id === 'debug' ? 'micro' : 'tiny');   // #247: the browser draws no text; each word is a canvas cut from the atlas
 }
 
 // ---------- Scale the 1280x720 stage to the window ----------
@@ -517,6 +520,7 @@ document.addEventListener('pointermove', ev => {
       const entry = kind === 'bag' ? S.g.bag.find(e => e.id === a) : kind === 'gear' ? (() => { const it = S.g.heroes[Number(a)]?.gear[b as 'weapon']; return it ? { kind: 'item' as const, id: it.id, item: it } : undefined; })() : undefined;
       const h = kind === 'hero' ? S.g.heroes[Number(a)] : null;
       ghost().innerHTML = entry && inv.shot ? '' : entry ? entryIcon(entry, 34) : h ? `<span class="ghost-hero" style="border-color:${HERO_COLORS[h.id]}">${HERO_NAME[h.id]} <small>${HERO_CLASS[h.id]}</small></span>` : '';
+      if (h && !entry) atlasize(ghost());
       if (entry && inv.shot) { inv.bad = dragBad(inv.key, ''); inv.ring = ghostCell(inv.shot, inv.bad); ghost().appendChild(inv.ring); }   // the item's own cell, at the grid's pixel (x2 on the stage)
       ghost().classList.toggle('hero', !!h); ghost().classList.toggle('cell', !!(entry && inv.shot)); ghost().style.display = 'block';
       if (entry && inv.shot) setPanelPtr({ lift: kind === 'bag' ? `bag:${a}` : `gear:${b}`, hover: null });   // in your hand: its square is empty
@@ -1339,11 +1343,11 @@ function drawTips() {
 
 // #235: Paweł's two calls on a dead hero (the tombstone look, the cry through Excel), switched for the review stills and tests
 (window as unknown as Record<string, unknown>).__lnDown = { look: DOWN_LOOK, set: (o: { tomb?: boolean; excel?: boolean }) => Object.assign(DOWN_LOOK, o), blinkOnceAge, fell: (i: number) => { const h = S.g.heroes[i]; h.hp = 0; h.downed = true; heroFell(h); }, palettes: () => PK.palettes() };
-// The font check (#237): in dev (or with localStorage "lootnight.fontcheck" = "1", for the tests on the build), a text
-// draw that asks for a face, weight or slant the page hasn't loaded warns in the console, once per font.
-const fontCheckOn = (() => { try { return import.meta.env.DEV || localStorage.getItem('lootnight.fontcheck') === '1'; } catch { return import.meta.env.DEV; } })();
-PK.fontCheck(fontCheckOn);
-(window as unknown as Record<string, unknown>).__lnFonts = () => PK.fontAudit();   // for the tests (#237)
+// The text check (#247): in dev (or with localStorage "lootnight.textcheck" = "1", for the tests on the build), a character a
+// face lacks (a hollow box is drawn) or a display size that was not baked warns in the console, once each.
+const textCheckOn = (() => { try { return import.meta.env.DEV || localStorage.getItem('lootnight.textcheck') === '1'; } catch { return import.meta.env.DEV; } })();
+PK.textDev(textCheckOn);
+(window as unknown as Record<string, unknown>).__lnText = { layout: (s: string, f: string, ls = 0) => PK.layout(s, f, ls), missing: () => PK.missingGlyphs() };   // for the tests (#247)
 (window as unknown as Record<string, unknown>).__lnTips = { hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits }), now: () => ({ real: realTip(), rpg: lastRpgTip, key: hover.key }) };   // for the tests (#222): where the tooltips are, and the one showing
 (window as unknown as Record<string, unknown>).__lnPhone = () => { const r = phCanvas.getBoundingClientRect(); return phHits.map(h => ({ act: h.act, arg: h.arg, x: r.left + (h.x + h.w / 2) * r.width / phCanvas.width, y: r.top + (h.y + h.h / 2) * r.height / phCanvas.height })); };   // for the tests
 (window as unknown as Record<string, unknown>).__lnCoach = () => coachHits;   // for the tests: the close box, then the callout

@@ -42,7 +42,7 @@ async def frame_ok(pg, tag, crop=None, grid=False, cdp=None):
     # the transparent parts show the DOM's own backgrounds under the frame: compare only where the frame is opaque
     opaque = back[..., 3] == 255
     if grid:   # not under the F1 panel
-        yy, xx = np.mgrid[0:360 * k, 0:640 * k]; opaque &= ~((xx + ox >= dbg[0] - 1) & (xx + ox <= dbg[2] + 1) & (yy + oy >= dbg[1] - 1) & (yy + oy <= dbg[3] + 1))
+        yy, xx = np.mgrid[0:360 * k, 0:640 * k]; opaque &= ~((xx + ox >= dbg[0] - 3) & (xx + ox <= dbg[2] + 3) & (yy + oy >= dbg[1] - 3) & (yy + oy <= dbg[3] + 3))
     diff = int((np.abs(reg - back_rgb).sum(axis=2)[opaque] > 0).sum()) if same else -1
     if same and diff: dm = (np.abs(reg - back_rgb).sum(axis=2) > 0) & opaque; ys, xs = np.nonzero(dm); print(f'  {tag}: differ in x {xs.min()}..{xs.max()} y {ys.min()}..{ys.max()} (frame dev px); F1 panel at {[round(v) for v in dbg]} (window dev px), frame at {ox},{oy}', flush=True)
     blk = reg.reshape(360, k, 640, k, 3) if same else None

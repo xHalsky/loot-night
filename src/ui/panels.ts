@@ -28,6 +28,8 @@ import { entryName, cap } from '../systems/loot';
 import { icon } from './icons';
 import { fmtClock } from '../core/fx';
 import { presentScale, presentMs, showGrid } from './present';
+import { TEXT_BACKEND } from '../text/atlas';
+import { VERSION } from '../config/version';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const btn = (act: string, label: string, arg = '', cls = '') => `<button class="btn ${cls}" data-act="${act}" data-arg="${esc(arg)}">${label}</button>`;
@@ -189,6 +191,7 @@ export function debugHtml(): string {
     <div class="dim">${scaleLine()} ${btn('dbgGrid', showGrid() ? 'Hide grid' : 'Show grid', '', 'sm')}</div>
     <div class="dim">Sounds (${soundStatus().loaded}/${soundStatus().files} loaded${soundStatus().failed ? `, ${soundStatus().failed} failed` : ''}; loops toggle)</div>
     <div class="row sfx-board">${soundCues().map(c => btn('dbgSfx', c, c, 'sm')).join('')}</div>
+    <div class="dim">text: ${TEXT_BACKEND} · v${VERSION}</div>
   </div>`;
 }
 

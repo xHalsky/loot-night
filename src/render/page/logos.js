@@ -5,8 +5,7 @@
 // palette: a chiselled bevel lit from the upper left, a metal gradient on the face, outlines and a drop shadow.
 // Everything here writes palette indices to the UI layer (putI), so it is exact; glows go into the lit scene.
 // ===========================================================================
-let LGC = null, LGX = null; const LGCACHE = new Map();
-function lgCtx() { if (!LGC) { LGC = document.createElement('canvas'); LGC.width = 1024; LGC.height = 360; LGX = LGC.getContext('2d', { willReadFrequently: true }); } return LGX; }
+const LGCACHE = new Map();
 const eIO = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
 const lgBay = (x, y) => BAYER8[((y & 7) << 3) | (x & 7)];
 // a value 0..1 to a ramp of palette indices, ordered-dithered between neighbours
@@ -27,17 +26,19 @@ function maskDist(M) {
 function typeMask(str, font, o = {}) {
   const ls = o.ls || 0, arch = o.arch || 0, sy = o.sy || 1, key = font + '|' + ls + '|' + arch + '|' + sy + '|' + str;
   let M = LGCACHE.get(key); if (M) return M;
-  fontCheck(font);   // the logos' own faces, at the sizes their art wants (#237: checked like the text styles)
-  const g = lgCtx(); g.font = font; g.letterSpacing = ls + 'px'; g.textBaseline = 'alphabetic';
-  const mt = g.measureText(str), pad = 6, asc = Math.ceil(mt.actualBoundingBoxAscent * sy), desc = Math.ceil(mt.actualBoundingBoxDescent * sy);
-  const left = Math.floor(-mt.actualBoundingBoxLeft), tw = Math.ceil(mt.actualBoundingBoxRight) - left;
-  const w = tw + pad * 2, h0 = asc + desc + pad * 2, h = h0 + arch;
-  g.clearRect(0, 0, LGC.width, LGC.height); g.fillStyle = '#fff';
-  if (sy !== 1) { g.setTransform(1, 0, 0, sy, 0, pad + asc); g.fillText(str, pad - left, 0); g.setTransform(1, 0, 0, 1, 0, 0); } else g.fillText(str, pad - left, pad + asc);
-  const d = g.getImageData(0, 0, w, h0).data, m = new Uint8Array(w * h);
-  for (let x = 0; x < w; x++) { const q = (x - pad) / Math.max(1, tw) * 2 - 1, sh = arch - Math.round(arch * (1 - q * q)); for (let y = 0; y < h0; y++) if (d[(y * w + x) * 4 + 3] > 120) m[(y + sh) * w + x] = 1; }
-  g.font = font; const cap = Math.ceil(g.measureText('H').actualBoundingBoxAscent * sy);
-  M = maskDist({ w, h, m, ox: left - pad, oy: -(pad + asc), cap, tw, pad, arch, adv: mt.width - ls });
+  // the string from the baked atlas (#247: the logos' own faces at the sizes their art wants, tools/fonts/bake.py), laid out
+  // and measured the way the browser's canvas did: its ink box from the outline (ascent, descent, the pen's left and right)
+  const fm = /^([\d.]+)px (\w+)$/.exec(font), I = displayInk(fm[2], +fm[1], str, ls);
+  const pad = 6, asc = Math.ceil(I.asc), desc = Math.ceil(I.desc);
+  const left = Math.floor(I.left), tw = Math.ceil(I.right) - left;
+  const w = tw + pad * 2, h0 = asc + desc + pad * 2, h = h0 + arch, m = new Uint8Array(w * h);
+  for (let k = 0; k < I.pts.length; k += 2) {
+    const x = I.pts[k] + pad - left, y = I.pts[k + 1] + pad + asc;
+    if (x < 0 || x >= w || y < 0 || y >= h0) continue;
+    const q = (x - pad) / Math.max(1, tw) * 2 - 1, sh = arch - Math.round(arch * (1 - q * q)); m[(y + sh) * w + x] = 1;
+  }
+  const cap = Math.ceil(I.capH);
+  M = maskDist({ w, h, m, ox: left - pad, oy: -(pad + asc), cap, tw, pad, arch, adv: I.adv });
   LGCACHE.set(key, M); return M;
 }
 // a mask from a function over a w x h box (cached by key)
