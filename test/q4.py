@@ -54,7 +54,7 @@ async def main():
             check(await ev("v.mac[0].own") == 0, 'no Intern before Junior Analyst')
             # the Intern with the keys alone: Alt+M, Enter buys the focused row (the Intern), Esc
             await pg.wait_for_timeout(300)
-            if await ev("g.zl >= v.mac[0].cost"): await pg.keyboard.press('Alt+m'); await pg.keyboard.press('Enter'); await pg.keyboard.press('Escape'); hired += 1
+            if await ev("g.cash >= v.mac[0].cost"): await pg.keyboard.press('Alt+m'); await pg.keyboard.press('Enter'); await pg.keyboard.press('Escape'); hired += 1
             secs = await ev("n.q4.t") - t0
             check(mail == 1 and await ev("q.title >= 1 && v.tShown >= 1 && v.mac[0].own === 1"), f'keys only: Junior Analyst in {secs:.0f} s of Q4\'s clock, then the Intern by Alt+M (Interns: {await ev("v.mac[0].own")})')
             check(await ev("!g.paused"), 'Esc after Alt+M leaves the macros, it does not pause')
@@ -96,7 +96,7 @@ async def main():
         if 'clicks' in which:
             DIG = "q.cells.reduce((a, c) => a + (c && c.by === 'you' ? (c.d ?? 3) : 0), 0) + q.saves * 45"
             await night(pg, ev)
-            await ev("g.zl = 60; q.life = 74; 0")
+            await ev("g.cash = 60; q.life = 74; 0")
             silent = []
             for y in range(1, 231, 7):
                 for x in range(1, 473, 9):

@@ -115,7 +115,7 @@ Upgrades apply instantly.
 | Scraps | Salvage, auto-salvage | Buildings |
 | $ | Auction house only, paid in the morning | Nothing yet (see #4) |
 
-Start: `START_GOLD` 100, `START_ZL` 50.
+Start: `START_GOLD` 100, `START_CASH` 50.
 
 **The pace of the city** (measured with `NIGHTS=4` bot campaigns, `python3 test/campaign.py`; the bot
 salvages the cheapest items for the Souls it needs and sells the rest at 20:00, then builds what it can):

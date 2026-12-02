@@ -28,7 +28,7 @@ for (const rate of rates) {
       if (q4GoldPick()) { q4Key(' ', false, false); continue; }
       if (q4SaveGold()) { q4Key('s', true, false); continue; }
       if (q4FillOk() && !q4Ready() && q4Full() < 0) { q4Key('d', true, false); continue; }
-      const m = ['intern', 'vlookup'].find(id => q4Shown() >= T.Q4_MACRO_AT[id] && S.g.zl >= macroCost(id) && (id !== 'intern' || own('intern') < 4));
+      const m = ['intern', 'vlookup'].find(id => q4Shown() >= T.Q4_MACRO_AT[id] && S.g.cash >= macroCost(id) && (id !== 'intern' || own('intern') < 4));
       if (m) { q4Do({ a: 'buy', id: m }); continue; }
       q4Key('j', false, false);
     }

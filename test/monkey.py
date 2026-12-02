@@ -33,7 +33,7 @@ CHECK = """() => { const g = window.__lootnight.S.g, bad = [];
     if (o instanceof HTMLElement || o instanceof HTMLCanvasElement) return;
     for (const k in o) walk(o[k], p + '.' + k, d + 1) };
   walk(g, 'g', 0);
-  if (g.gold < 0) bad.push('gold<0: ' + g.gold); if (g.zl < 0) bad.push('zl<0: ' + g.zl); if (g.mats < 0) bad.push('mats<0');
+  if (g.gold < 0) bad.push('gold<0: ' + g.gold); if (g.cash < 0) bad.push('cash<0: ' + g.cash); if (g.mats < 0) bad.push('mats<0');
   if (g.bag && g.bagSize && g.bag.length > g.bagSize + 2) bad.push('bag ' + g.bag.length + '>' + g.bagSize);
   return bad.slice(0, 8) }"""
 KEYS = ['Tab', 'Escape', 'Enter', ' ', '1', '2', '3', 'q', 'w', 'e', 'a', 's', 'd', 'b', 'i', 'm', 't', 'Tab', 'Tab']
@@ -100,7 +100,7 @@ async def main():
                         flags = await ev("JSON.stringify({voice: !!g.voice, howto: g.howto, paused: g.paused, held: g.screen==='night' && !!g.night && (!!g.voice || !!g.howto), monitor: n && n.monitor, game: n && n.game && n.game.kind, pre: n && n.pre && n.pre.id, visit: n && n.visit && n.visit.stage, scare: n && n.scare, location: n && n.location})")
                         await go('resume'); after = await ev('g.paused')
                         report['stuck'].append({'at': cur['where'], 'state': sig, 'flags': flags, 'paused_after_resume': after}); same = 0
-            info = await ev("({day: g.day, screen: g.screen, clock: n && Math.round(n.clock), floor: n && n.floor, phase: n && n.phase, gold: g.gold, zl: g.zl, levels: g.heroes.map(h => h.level), paused: g.paused})")
+            info = await ev("({day: g.day, screen: g.screen, clock: n && Math.round(n.clock), floor: n && n.floor, phase: n && n.phase, gold: g.gold, cash: g.cash, levels: g.heroes.map(h => h.level), paused: g.paused})")
             info['screens'] = sorted(seen_screens); info['ended'] = ended
             report['nights'].append(info)
             await pg.screenshot(path=f'{OUT}/day{day:02d}.png')

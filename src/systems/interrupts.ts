@@ -252,8 +252,8 @@ function succeed(kind: InterruptKind) {
     S.g.heroes.forEach(h => { h.downed = false; h.hp = maxHp(h); });
     toast('Mom: "Love you, eat something!" Party fully healed, the fallen get up.', '#6fcf7f'); sfx.heal();
   } else if (kind === 'boss') {   // money rule: real life pays in dollars
-    S.g.zl += T.BOSS_ZL;
-    toast(`Report fixed. Overtime pay +$${T.BOSS_ZL}.`, '#6fcf7f'); sfx.good();
+    S.g.cash += T.BOSS_CASH;
+    toast(`Report fixed. Overtime pay +$${T.BOSS_CASH}.`, '#6fcf7f'); sfx.good();
   } else if (kind === 'courier') {
     addBuff({ name: 'Gaming mouse', dmg: 0, speed: 0, cd: T.COURIER_MOUSE_CD, t: 1, max: 1, icon: 'mouse', night: true });
     toast(`"Okay, flat 12." Your new gaming mouse: skill cooldowns -${Math.round(T.COURIER_MOUSE_CD * 100)}% until dawn.`, '#6fcf7f'); sfx.good();

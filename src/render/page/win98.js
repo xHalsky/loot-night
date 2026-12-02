@@ -74,7 +74,7 @@ function lnIcon8(x, y) { rectI(x, y, 8, 8, P.void); HALO8.forEach((r, j) => [...
 // ---------------------------------------------------------------- the taskbar (474 x 15 at the screen's foot)
 // Start, the two task buttons (the front one pressed; Age of Judgment flashes navy while the party is in trouble and
 // blinks a few times when it chose for you, #165), "Tab = switch",
-// then Sleep and the tray (the speaker that turns the music on and off, #167; the wallet in zl, the clock; the clock
+// then Sleep and the tray (the speaker that turns the music on and off, #167; the wallet in dollars, the clock; the clock
 // turns crimson after 01:00).
 function taskbar98(st, t, screen) {
   const [x0, y0, w] = RSZ.task, x1 = x0 + w - 1;
@@ -108,7 +108,7 @@ function taskbar98(st, t, screen) {
   x += rw + 3;
   x += task(x, xl, xlIcon8, screen === 'excel', false, xw, full && Math.floor(t * 2.5) % 2 === 0) + 6;
   // tray: the wallet and the clock in a sunken well
-  const zs = '$' + st.zl, zw = measure(zs, 'tiny') + 4, cs = st.clock, cw = measure(cs, 'tiny');   // the wallet in dollars (#105)
+  const zs = '$' + st.cash, zw = measure(zs, 'tiny') + 4, cs = st.clock, cw = measure(cs, 'tiny');   // the wallet in dollars (#105)
   const sk = 15, tw = sk + zw + cw + 16, tx = x1 - tw - 2;
   w98Sunken(tx, y0 + 3, tw, 11, P.u6);
   // the speaker: click to turn the music off and on (#167)

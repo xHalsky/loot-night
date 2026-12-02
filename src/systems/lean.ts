@@ -39,7 +39,7 @@ export function leanStage(): number {
 }
 /** She can glance at your door from where she is (she's in a room the lean reaches, doing her thing). */
 const canLook = () => ['yoga', 'couch', 'kitchen', 'bath', 'mask'].includes(leanAct());
-/** The lean's view of the hall mirror (199 zl, the Shop's Home tab): past the third stop. */
+/** The lean's view of the hall mirror ($199, the Shop's Home tab): past the third stop. */
 export function leanMirror(): 'off' | 'clear' | 'fog' {
   const l = N().lean;
   if (!l || !owns('mirror') || l.u < 0.74) return 'off';

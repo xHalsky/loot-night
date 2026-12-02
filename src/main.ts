@@ -1084,7 +1084,7 @@ function inspectView() {
     bullets: [['+', `Party ${pct(T.MONSTER_SPEED)}% faster for ${T.MONSTER_BOOST_SEC} s.`], ['+', `Tiredness ${T.MONSTER_TIRED}.`],
       ['-', `Then a sugar crash: ${pct(T.MONSTER_CRASH_SPEED)}% slower for ${T.MONSTER_CRASH_SEC} s, Tiredness +${T.MONSTER_CRASH_TIRED}.`]],
     pour: `Pour it well: ${pct(T.MONSTER_DRINK_FULL)}% down for the full boost, ${pct(T.MONSTER_DRINK_HALF)}% for half.`,
-    shop: { zl: T.SHOP_ZL.fuel, cans: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][T.SHOP_FUEL_CANS] ?? String(T.SHOP_FUEL_CANS) }, tag: rules().isNew.includes('fuel') ? 'New tonight' : '',
+    shop: { price: T.SHOP_PRICE.fuel, cans: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][T.SHOP_FUEL_CANS] ?? String(T.SHOP_FUEL_CANS) }, tag: rules().isNew.includes('fuel') ? 'New tonight' : '',
   };
 }
 function drawSmallPieces() {

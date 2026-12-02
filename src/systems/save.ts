@@ -13,7 +13,7 @@ import { q4Migrate } from './q4';
 const KEY = 'lootnight.save.v3';
 const OLD_KEYS = ['lootnight.save.v1', 'lootnight.save.v2'];
 try { OLD_KEYS.forEach(k => localStorage.removeItem(k)); } catch { /* no storage: nothing to clear */ }
-const PERSIST: (keyof GameState)[] = ['heroes', 'bag', 'bagSize', 'gold', 'mats', 'zl', 'furniture', 'sleepDebt', 'monsters', 'q4', 'owned', 'bestStars', 'record', 'nightsPlayed', 'day', 'mapPath', 'tipsSeen', 'pendingListings', 'pity', 'uid', 'autoSalvage', 'seen', 'curiosSeen', 'goodwill', 'floorCans', 'checkpoints', 'startFloor', 'drops', 'legendaryFound', 'orderSet', 'trees', 'autocast', 'carry', 'herThread', 'boysThread', 'herSeen', 'giftNew', 'giftWorn'];
+const PERSIST: (keyof GameState)[] = ['heroes', 'bag', 'bagSize', 'gold', 'mats', 'cash', 'furniture', 'sleepDebt', 'monsters', 'q4', 'owned', 'bestStars', 'record', 'nightsPlayed', 'day', 'mapPath', 'tipsSeen', 'pendingListings', 'pity', 'uid', 'autoSalvage', 'seen', 'curiosSeen', 'goodwill', 'floorCans', 'checkpoints', 'startFloor', 'drops', 'legendaryFound', 'orderSet', 'trees', 'autocast', 'carry', 'herThread', 'boysThread', 'herSeen', 'giftNew', 'giftWorn'];
 
 export function save() {
   try {
@@ -43,6 +43,9 @@ export function load(): boolean {
     const fresh = initialState() as unknown as Record<string, unknown>;
     PERSIST.forEach(k => { if (k in data) fresh[k] = data[k]; });
     if (!('day' in data)) fresh.day = data.nightsPlayed ?? 0;   // a save from before the week (#56): one night a day
+    // the money was `zl` until 0.161 (#238): an older save's wallet, and its listings waiting to pay, load as cash
+    if (!('cash' in data) && typeof data.zl === 'number') fresh.cash = data.zl;
+    if (Array.isArray(fresh.pendingListings)) for (const l of fresh.pendingListings as { cash?: number; zl?: number }[]) if (l.cash == null && typeof l.zl === 'number') { l.cash = l.zl; delete l.zl; }
     S.g = fresh as unknown as GameState;
     S.g.q4 = q4Migrate(S.g.q4);   // a Q4 from before the redesign (#183): the title and the macros kept, an empty report
     S.g.heroes.forEach(h => { h.downed = false; h.queued = null; h.strike = undefined; h.dfx = undefined; h.cd = [0, 0, 0, 0]; h.ult = 0; h.name = HERO_NAME[h.id] ?? h.name; h.role = HERO_CLASS[h.id] ?? h.role; });   // old saves get the current names and classes (#44)

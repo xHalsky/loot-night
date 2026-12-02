@@ -126,8 +126,8 @@ export function phoneView() {
   if (app === 'homeapp') return { ...base, ...homeAppView() };
   if (app === 'shop') {   // the Shop app (step 4.6, #55)
     const tab = n.shopTab ?? 'you';
-    return { ...base, screen: 'shop', tab, tabs: on('home') ? ['you', 'her', 'home'] : ['you', 'her'], wallet: Math.floor(g.zl), flash: shopFlash && performance.now() - shopFlash.at < 900 ? shopFlash.id : '',
-      items: SHOP_ITEMS.filter(i => i.tab === tab && (!i.needs || on(i.needs))).map(i => ({ id: i.id, g: i.g, name: i.name, zl: T.SHOP_ZL[i.id], fx: i.fx, state: shopState(i.id) })) };
+    return { ...base, screen: 'shop', tab, tabs: on('home') ? ['you', 'her', 'home'] : ['you', 'her'], wallet: Math.floor(g.cash), flash: shopFlash && performance.now() - shopFlash.at < 900 ? shopFlash.id : '',
+      items: SHOP_ITEMS.filter(i => i.tab === tab && (!i.needs || on(i.needs))).map(i => ({ id: i.id, g: i.g, name: i.name, price: T.SHOP_PRICE[i.id], fx: i.fx, state: shopState(i.id) })) };
   }
   if (battOn()) {   // from Thursday (#57): the battery widget and the Home app
     const why = preBlocked('charge'), owned = DEVICES.filter(d => owns(d.id)).length;
@@ -155,6 +155,6 @@ function homeAppView() {
       y0: h.pick === 'vacuum' ? 84 : h.pick === 'seal' ? 102 : 108 };
   }
   return { screen: 'homeapp', owned, dev, coolText, runRoom: h.vac ? ({ living: 'living', kitchen: 'kitchen', bathroom: 'bath', bedroom: 'bedroom', hallway: 'hallway' } as Record<string, string>)[h.vac.room] : undefined,
-    tea: due ? mmss(due) : null, teaOf: `${teaUses} of ${T.TEA_MAX}`, teaWhy, teaZl: T.SHOP_ZL.tea, teaCost: battCost(T.HOME_BATT.tea),
+    tea: due ? mmss(due) : null, teaOf: `${teaUses} of ${T.TEA_MAX}`, teaWhy, teaPrice: T.SHOP_PRICE.tea, teaCost: battCost(T.HOME_BATT.tea),
     sub: owned.length ? 'Tap a device to use it.' : 'Nothing installed yet: the Shop, Home.', foot: n.seal ? 'Sealed: quieter, no light under it.' : 'Gold ring: ready to use.', sheet };
 }

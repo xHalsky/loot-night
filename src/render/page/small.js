@@ -105,8 +105,8 @@ function inspectWindow(t, o = INSPECT_PAGE) {
     y += 40;
     text(o.cans + ' of ' + o.max + ' in the drawer.', x, y, 'tiny', P.u6);
     if (o.shop) {
-      const sh = typeof o.shop === 'object' ? o.shop : { zl: 29, cans: 'four' };
-      text('More in the Shop: $' + sh.zl + ' for ' + sh.cans + '.', x, y + 9, 'tiny', P.s5);   // dollars (#105)
+      const sh = typeof o.shop === 'object' ? o.shop : { price: 29, cans: 'four' };
+      text('More in the Shop: $' + sh.price + ' for ' + sh.cans + '.', x, y + 9, 'tiny', P.s5);   // dollars (#105)
     } else if (o.more) text(o.more, x, y + 9, 'tiny', P.s5);
     // what to do
     smBtn(x, h - 22, 104, 'Drink', { gold: true, key: 'G' });

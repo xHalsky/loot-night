@@ -30,7 +30,7 @@ let W = { first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, bat
 const hearts = (n: Night) => Math.ceil((100 - n.mood) / 20);
 
 /** The cheapest Shop item on tonight's shelves (the Shop opens Monday: For you and For her). */
-const cheapest = () => Math.min(T.SHOP_ZL.flowers, T.SHOP_ZL.fluffy, T.SHOP_ZL.keys);
+const cheapest = () => Math.min(T.SHOP_PRICE.flowers, T.SHOP_PRICE.fluffy, T.SHOP_PRICE.keys);
 /** A plot you can build now: its id. */
 const plotNow = () => CITY.find(c => { const lv = S.g.furniture[c.id] ?? 0; return lv < 3 && S.g.gold >= c.gold[lv] && S.g.mats >= c.mats[lv]; })?.id ?? '';
 /** A tree node you can buy now. */
@@ -73,7 +73,7 @@ export function tutWatch(dt: number) {
   const n = N(), g = S.g, r = rules();
   if (night !== n) {   // a new night: fresh edges
     night = n;
-    W = { first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, homeOk: false, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, oop: false, wallet: g.zl, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0 };
+    W = { first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, homeOk: false, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, oop: false, wallet: g.cash, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0 };
   }
   if (g.voice || g.howto) return;   // the night hasn't started: Let's go first
   W.rt += dt;
@@ -123,7 +123,7 @@ export function tutWatch(dt: number) {
   if (n.apt.activity !== W.activity && banked('listen')) tut('peek');
   if (n.visit.kind === 'snack' && n.visit.stage === 'in' && n.visit.result === 'offer') tut('snack');
   if (hearts(n) < W.hearts) tut('mood');
-  if (g.zl >= cheapest() && g.zl > W.wallet && n.visit.stage === 'idle' && on('shop')) tut('shop');   // Excel just paid, and it covers something
+  if (g.cash >= cheapest() && g.cash > W.wallet && n.visit.stage === 'idle' && on('shop')) tut('shop');   // Excel just paid, and it covers something
 
   // ---- her, later nights (#196): each at its first use; the Lessons wait while their moment lasts
   if (n.visit.kind === 'chat' && ['hall', 'handle', 'in'].includes(n.visit.stage) && !['caught', 'deaf'].includes(n.visit.result) && on('chat')) tut('chat');
@@ -156,6 +156,6 @@ export function tutWatch(dt: number) {
   if (n.clock >= T.BEDTIME && W.clock < T.BEDTIME && on('tired') && !rules().end) tut('late');   // 01:00, bedtime: the night goes on
   if (n.clock >= T.WITCHING_FROM && W.clock < T.WITCHING_FROM && on('witching')) tut('witching');
 
-  W.yawn = n.yawn; W.goodwill = g.goodwill; W.batt = batt; W.asleep = n.apt.asleep; W.phase = n.phase; W.loc = n.location; W.clock = n.clock; W.hearts = hearts(n); W.flowStep = fs; W.heardAt = n.apt.heardAt; W.activity = n.apt.activity; W.floor = n.floor; W.wallet = g.zl; W.visit = n.visit.stage; W.souls = g.mats;
+  W.yawn = n.yawn; W.goodwill = g.goodwill; W.batt = batt; W.asleep = n.apt.asleep; W.phase = n.phase; W.loc = n.location; W.clock = n.clock; W.hearts = hearts(n); W.flowStep = fs; W.heardAt = n.apt.heardAt; W.activity = n.apt.activity; W.floor = n.floor; W.wallet = g.cash; W.visit = n.visit.stage; W.souls = g.mats;
 }
 setTutWatch(tutWatch);

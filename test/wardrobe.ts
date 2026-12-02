@@ -45,7 +45,7 @@ ok(slip.feet === 'slippers' && Math.abs(slip.t0 - bare.t0 - T.SLIPPERS_EARLY_SEC
 ok(sock.feet === 'socks' && sock.heard[0] === 'hall', 'socks: heard only from the hallway (2 s later)');
 
 // --- her gifts (#91) ---
-n = night(0); S.g.zl = 5000;
+n = night(0); S.g.cash = 5000;
 ok(shopState('fluffy') === 'buy' && shopBuy('fluffy') && S.g.owned.includes('fluffy') && !wearing('fluffy'), 'Fluffy socks bought: not tonight...');
 const g0 = S.g.goodwill;
 n = night(1, true);

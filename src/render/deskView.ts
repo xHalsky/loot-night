@@ -70,7 +70,7 @@ export function deskView(phoneHover = false) {
   const ph = deskPhone();
   return {
     screen: n.monitor === 'excel' ? 'excel' : 'rpg',
-    clock: fmtClock(n.clock), zl: Math.floor(g.zl), witching: isWitching(), sleepOk: n.clock >= T.EARLIEST_SLEEP, flash, blink: blinkLit(), music: musicOn(), xlFull: q4SheetFull(), lootHold: lootHoldView(),
+    clock: fmtClock(n.clock), cash: Math.floor(g.cash), witching: isWitching(), sleepOk: n.clock >= T.EARLIEST_SLEEP, flash, blink: blinkLit(), music: musicOn(), xlFull: q4SheetFull(), lootHold: lootHoldView(),
     you: { tired: on('tired'), zone: on('headset'), fuel },   // the YOU card shows what is in tonight (#56)
     tired: Math.round(n.tired), yawn: T.TIRED_YAWN, zone: n.headset ? Math.round(n.zone * 30) : 0, headset: n.headset,
     cans: g.monsters, hideCans, cansHidden: cansHidden && !hideCans, drinkAct: hideCans ? 'hideCans' : canDrink && !cansHidden ? 'openMonster' : '',
@@ -107,7 +107,7 @@ export function deskTip(key: string): string {
     case 'clock': return tip(`The night's clock: ${fmtClock(n.clock)}`, 'It only runs while your party is in the dungeon. Town errands cost a few minutes each.',
       `At ${fmtClock(T.DAWN)} it's dawn and the night ends: an unbanked run is lost.`,
       on('witching') && `From ${fmtClock(T.WITCHING_FROM)}, the Witching Hour: better drops, but a worse morning.`);   // the word before its Pointer (#196: the boys say it at 20:00)
-    case 'wallet': return tip(`Your money: $${Math.floor(S.g.zl)}`, 'Real-life money, earned in Excel and at the Auction House.', 'Spend it in the Shop app on your phone.');
+    case 'wallet': return tip(`Your money: $${Math.floor(S.g.cash)}`, 'Real-life money, earned in Excel and at the Auction House.', 'Spend it in the Shop app on your phone.');
     case 'music': return musicOn() ? tip('Music: on', 'Click to turn the music off. Sound effects stay on.') : tip('Music: off', 'Click to turn the music back on.');
     default: return '';
   }

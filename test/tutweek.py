@@ -66,7 +66,7 @@ async def main():
                     ('raid', [('js', "g.goodwill = 45")], None),
                     ('text', [('go', 'showExcel'), ('wait', 300), ('until', "!n.switching"), ('wait', 200), ('visit', 'peek'), ('type', "n.visit.stage === 'idle'", 40)], None)],
                 3: [('dog', [('go', 'dbgDog'), ('until', "n.dog.stage === 'up'")], "g.night.dog.pet = 0.3"),
-                    ('home', [('js', "g.zl = Math.max(g.zl, 200)")], None),
+                    ('home', [('js', "g.cash = Math.max(g.cash, 200)")], None),
                     ('call', [('go', 'dbgCall|friends'), ('wait', 300), ('go', 'openPhone'), ('wait', 300), ('go', 'speaker'), ('wait', 300)], 'go:talk'),
                     ('battery', [('js', "n.home.batt = 100"), ('wait', 200), ('js', "n.home.batt = 96")], None),
                     ('cans', [('js', "n.game = null; n.interrupts = []; g.monsters = 3; n.cansHidden = false"), ('go', 'showExcel'), ('wait', 300), ('until', "!n.switching"), ('wait', 200), ('go', 'dbgVisit|snack')], None)],

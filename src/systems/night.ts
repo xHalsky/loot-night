@@ -149,9 +149,9 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
 }
 
 export function toMorning() {
-  const paid = S.g.pendingListings.reduce((s, l) => s + l.zl, 0);
+  const paid = S.g.pendingListings.reduce((s, l) => s + l.cash, 0);
   const listings = S.g.pendingListings.length;
-  S.g.zl += paid;
+  S.g.cash += paid;
   S.g.pendingListings = [];
   // A reward per star (#54, 3.1). Loot only comes from the game, so only Deep pays in loot: a chest with one item
   // from the normal drop table at tonight's deepest floor. Unseen: Trust, Goodwill for the next night. Sweet:

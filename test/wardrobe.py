@@ -35,7 +35,7 @@ async def main():
         path = 'test/shots/wardrobe_gap.png'; await pg.screenshot(path=path, clip=CAM); shots.append(('gap', path))
         await ev("n.visit.stage = 'idle'; 0")
         # the Shop's For her tab
-        await ev("g.zl = 300; g.owned.push('fluffy'); 0")
+        await ev("g.cash = 300; g.owned.push('fluffy'); 0")
         ph = await pg.evaluate("()=>{const h=(window.__lootnight.deskHits||[]).find(h=>h.act==='phone'); return h ? [296 + (h.x + h.w / 2) * 2, (h.y + h.h / 2) * 2] : null}")
         await pg.mouse.move(*ph); await pg.mouse.down(); await pg.mouse.up(); await pg.wait_for_timeout(500)
         await go('phApp', 'shop'); await pg.wait_for_timeout(200); await go('shopTab', 'her'); await pg.wait_for_timeout(500)

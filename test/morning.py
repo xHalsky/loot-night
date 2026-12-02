@@ -16,7 +16,7 @@ def check(ok, what):
     if not ok: fails.append(what)
 # how each night ends: [name, the JS that ends it, how the next night is started]
 ENDS = [
-    ('green', "n.mood=12; n.clock=23*60+30; g.pendingListings=[{name:'Grave Ring',zl:45},{name:'Bone Charm',zl:20}]; 0", 'sleep', 'button'),
+    ('green', "n.mood=12; n.clock=23*60+30; g.pendingListings=[{name:'Grave Ring',cash:45},{name:'Bone Charm',cash:20}]; 0", 'sleep', 'button'),
     ('yellow', "n.mood=55; n.clock=30*60; 0", None, 'Enter'),
     ('red', "n.mood=88; n.clock=30*60; 0", None, 'Escape'),
     ('unplugged', "n.mood=100; 0", None, 'button'),

@@ -10,7 +10,7 @@ const RSZ = { bezel: [4, 3, 484, 260], game: [9, 8, 474, 232], task: [9, 241, 47
 // ---------------------------------------------------------------- the desk's own palette (three variants + backup)
 // Three worlds, one core. Every world palette keeps the same eight anchors in the same slots: the ink (void), the
 // paper (moon), and the six meaning colours: gold (money, the next action), crimson (danger), arcane (Tired, magic),
-// dusk pink (her), pale cyan (Zone, the headset), moss (HP, zl, success). The other 24 slots are the world's own,
+// dusk pink (her), pale cyan (Zone, the headset), moss (HP, money, success). The other 24 slots are the world's own,
 // so the desk code (which names slots, not colours) draws in any of them.
 const CORE8 = { void: '#0a0814', moon: '#f2efdc', gold: '#f1a934', crimson: '#d23c5a', arcane: '#8b5ad6', d6: '#d9a69c', s6: '#81c1c8', g5: '#749970' };
 // slot 32, 'steel', is the knight's class colour (Moonwell's s5): with violet and gold it makes the three class

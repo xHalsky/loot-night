@@ -1,4 +1,4 @@
-// The Shop app (step 4.6, #55; grid doc 7i): real-life things only, paid in zl. Prices and effects' numbers are in
+// The Shop app (step 4.6, #55; grid doc 7i): real-life things only, paid in dollars. Prices and effects' numbers are in
 // tuning.ts. kind: 'repeat' (buy any time, as long as there is room), 'night' (one use: once a night), 'own' (lasts,
 // saved), 'soon' (listed, not sold yet). Her gifts beyond the flowers come with the fan-service pass (#59); the Home
 // tab (devices for the Home app) with the smart home (step 6, #57). needs: the week's thing it belongs to (#56): it is listed from that night.

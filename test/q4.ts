@@ -22,14 +22,14 @@ const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
 // --- the first open, the loop and what it pays (Hustle x3 at the tab-in, falling to x1 over 15 s)
 {
   const n = night(); q4Enter(); n.q4.plan = []; n.q4.goldNext = Infinity;   // no golden cells here
-  ok(S.g.zl === T.START_ZL && S.g.q4.cells.every(c => c === null) && q4Shown() === 0, `a new save: an empty report, $${S.g.zl} in the wallet`);
+  ok(S.g.cash === T.START_CASH && S.g.q4.cells.every(c => c === null) && q4Shown() === 0, `a new save: an empty report, $${S.g.cash} in the wallet`);
   ok(near(q4Hustle(), 3), `Hustle x${q4Hustle()} at the tab-in`);
   // a key a digit: three keys a cell, each digit in as you press it; the cell pays on its last digit
-  const z0 = S.g.zl; q4Key('j', false, false);
+  const z0 = S.g.cash; q4Key('j', false, false);
   const b2 = S.g.q4.cells[0]!;
-  ok(b2.d === 1 && b2.v >= 100 && b2.v <= 999 && S.g.zl === z0, `a key types B2's first digit (of ${b2.v}): no pay yet`);
+  ok(b2.d === 1 && b2.v >= 100 && b2.v <= 999 && S.g.cash === z0, `a key types B2's first digit (of ${b2.v}): no pay yet`);
   q4Key('k', false, false); q4Key('l', false, false);
-  ok(b2.d === 3 && near(S.g.zl - z0, T.Q4_CELL * 3), `the third key completes it: $${(S.g.zl - z0).toFixed(2)} (a cell, Hustle x3)`);
+  ok(b2.d === 3 && near(S.g.cash - z0, T.Q4_CELL * 3), `the third key completes it: $${(S.g.cash - z0).toFixed(2)} (a cell, Hustle x3)`);
   // bashing: six keys at once are six digits, two cells, one after the other; never two cells at once
   for (let k = 0; k < 6; k++) q4Key('asdfjk'[k], false, false);
   ok(S.g.q4.cells.filter(Boolean).length === 3 && S.g.q4.cells.slice(0, 3).every(c => c!.d === 3), 'six keys at once: two more cells, a digit a key');
@@ -43,9 +43,9 @@ const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
   ok(q4Full() === 0 && q4Full(true) < 0, 'Oct is full; its Total turns gold only 0.2 s after its last cell');
   run(0.25);
   ok(q4GoldPick()?.a === 'sum', 'then Space presses its Total');
-  const z1 = S.g.zl; q4Key(' ', false, false);
+  const z1 = S.g.cash; q4Key(' ', false, false);
   const s0 = S.g.q4.sums[0]!;
-  ok(s0.st === 'CHECKED' && near(S.g.zl - z1, T.Q4_SUM * 2 * q4Hustle()), `the first Sum of a sheet is CHECKED: x2, $${(S.g.zl - z1).toFixed(2)}`);
+  ok(s0.st === 'CHECKED' && near(S.g.cash - z1, T.Q4_SUM * 2 * q4Hustle()), `the first Sum of a sheet is CHECKED: x2, $${(S.g.cash - z1).toFixed(2)}`);
   ok(n.q4.lastIn !== null && n.noise > 0, `each action makes Noise (${n.noise.toFixed(1)})`);
   keys(10);
   run(0.25); q4Key(' ', false, false); run(0.25); q4Key(' ', false, false);
@@ -54,11 +54,11 @@ const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
   ok(q4SaveGold() && q4GoldPick() === null, 'then Save is gold, and Space does not press it');
   const st2 = n.q4.status.length; q4Key(' ', false, false);
   ok(S.g.q4.saves === 0 && n.q4.status.at(-1)![1] === 'Report done. Save it: Ctrl+S.' && n.q4.status.length === st2 + 1, 'Space: "Report done. Save it: Ctrl+S."');
-  const z2 = S.g.zl, ver = S.g.q4.saves; q4Key('s', true, false);
-  ok(S.g.zl > z2 && S.g.q4.saves === ver + 1 && S.g.q4.cells.every(c => c === null) && S.g.q4.sheet === 1, `Ctrl+S saves: +$${(S.g.zl - z2).toFixed(2)}, FINAL_v${4 + ver}, the report clears`);
+  const z2 = S.g.cash, ver = S.g.q4.saves; q4Key('s', true, false);
+  ok(S.g.cash > z2 && S.g.q4.saves === ver + 1 && S.g.q4.cells.every(c => c === null) && S.g.q4.sheet === 1, `Ctrl+S saves: +$${(S.g.cash - z2).toFixed(2)}, FINAL_v${4 + ver}, the report clears`);
   keys(5); run(0.3); q4Key(' ', false, false);
   ok(S.g.q4.sums[0]?.st === 'CHECKED', 'the next sheet\'s first Sum is CHECKED again');
-  ok(MACRO_AT_INTERN === 1 && q4GoldPick() === null && S.g.zl >= 15, 'the Intern waits for Junior Analyst (Space does not hire him yet)');
+  ok(MACRO_AT_INTERN === 1 && q4GoldPick() === null && S.g.cash >= 15, 'the Intern waits for Junior Analyst (Space does not hire him yet)');
   // keys that are the build's, and not yet
   ok(!q4Key('Tab', false, false) && !q4Key('g', false, false) && !q4Key('F3', false, false) && !q4Key('c', true, false), 'Tab, G, the F-keys and Ctrl+C are not Q4\'s');
   const st0 = n.q4.status.length; q4Key('d', true, false);
@@ -85,12 +85,12 @@ const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
   run(0.6);
   const g = N().q4.gold;
   ok(g?.i === 2 && q4GoldPick()?.a === 'gold', `a golden cell lands on the nearest filled cell (${g?.i}); Space takes it first`);
-  const z = S.g.zl; q4Key(' ', false, false);
-  ok(S.g.zl - z > 20 * T.Q4_CELL, `Bonus: 20 cells' pay ($${(S.g.zl - z).toFixed(2)})`);
+  const z = S.g.cash; q4Key(' ', false, false);
+  ok(S.g.cash - z > 20 * T.Q4_CELL, `Bonus: 20 cells' pay ($${(S.g.cash - z).toFixed(2)})`);
   run(5.6); q4Do({ a: 'gold' });
   ok(N().q4.crunchUntil > N().q4.t + 7, 'Crunch time: x5 for 8 s');
-  const z2 = S.g.zl; for (let k = 0; k < 3; k++) q4Do({ a: 'type' });
-  ok(S.g.zl - z2 > T.Q4_CELL * 5 * 0.99, `a cell in Crunch time pays x5 ($${(S.g.zl - z2).toFixed(2)})`);
+  const z2 = S.g.cash; for (let k = 0; k < 3; k++) q4Do({ a: 'type' });
+  ok(S.g.cash - z2 > T.Q4_CELL * 5 * 0.99, `a cell in Crunch time pays x5 ($${(S.g.cash - z2).toFixed(2)})`);
   run(14); const empty = S.g.q4.cells.filter(c => !c).length; q4Do({ a: 'gold' });
   ok(empty > 0 && S.g.q4.cells.every(Boolean), `Copy-paste types every empty cell (${empty})`);
   run(5);
@@ -104,8 +104,8 @@ const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
   for (let k = 0; k < 27; k++) { q4Do({ a: 'type' }); run(0.1); }
   ok(near(S.g.q4.sortCharge, 0.9), `Sort charges 10% a cell (${S.g.q4.sortCharge.toFixed(1)})`);
   for (let k = 0; k < 3; k++) q4Do({ a: 'type' }); run(0.25);
-  const z = S.g.zl; q4Do({ a: 'sort' });
-  ok(S.g.zl > z && N().q4.x2Until > N().q4.t + 5, 'Sort pays 10 cells, then x2 for 5 s from the flaps\' end');
+  const z = S.g.cash; q4Do({ a: 'sort' });
+  ok(S.g.cash > z && N().q4.x2Until > N().q4.t + 5, 'Sort pays 10 cells, then x2 for 5 s from the flaps\' end');
   run(0.3);
   // a fresh month: Fill Down
   q4Do({ a: 'sum' }); q4Do({ a: 'sum' }); const i0 = S.g.q4.cells.indexOf(null);
@@ -113,8 +113,8 @@ const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
   ok(S.g.q4.cells.slice(i0, 15).filter(Boolean).length >= 5 - (i0 % 5), 'Fill Down types the rest of the month');
   const n0 = S.g.q4.cells.filter(Boolean).length; q4Do({ a: 'fill' });
   ok(S.g.q4.cells.filter(Boolean).length === n0, 'then it rests');
-  const z3 = S.g.zl; q4Do({ a: 'pivot' });
-  ok(near(S.g.zl - z3, 2 * T.Q4_CELL * T.Q4_TITLE_MULT ** 2 * 2, 1e-6) || S.g.zl > z3, `PivotTable pays 2 cells ($${(S.g.zl - z3).toFixed(2)})`);
+  const z3 = S.g.cash; q4Do({ a: 'pivot' });
+  ok(near(S.g.cash - z3, 2 * T.Q4_CELL * T.Q4_TITLE_MULT ** 2 * 2, 1e-6) || S.g.cash > z3, `PivotTable pays 2 cells ($${(S.g.cash - z3).toFixed(2)})`);
 }
 
 // --- the macros: the Intern types every 2 s, all night, and stops at a full sheet (the taskbar flashes); AutoSum
@@ -123,19 +123,19 @@ const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
   night();
   q4Scene({ wallet: 100, life: 80, title: 1, tin: -100 });
   q4Do({ a: 'buy', id: 'intern' });
-  ok(own('intern') === 1 && near(S.g.zl, 85) && near(macroCost('intern'), 23), `hired an Intern: -$15, the next costs $${macroCost('intern')}`);
+  ok(own('intern') === 1 && near(S.g.cash, 85) && near(macroCost('intern'), 23), `hired an Intern: -$15, the next costs $${macroCost('intern')}`);
   N().monitor = 'rpg';   // he types in the RPG too
   run(10.05);
   ok(S.g.q4.cells.filter(c => c?.by === 'intern').length === 5, `the Intern types a cell every 2 s, in the RPG too (${S.g.q4.cells.filter(Boolean).length} in 10 s)`);
   run(25);
   ok(S.g.q4.cells.every(Boolean) && q4SheetFull(), 'a full sheet: he stops, the taskbar\'s Excel flashes "Sheet full"');
-  S.g.q4.title = S.g.q4.mailed = 3; S.g.zl = 5000; N().monitor = 'excel'; q4Do({ a: 'buy', id: 'autosum' });
+  S.g.q4.title = S.g.q4.mailed = 3; S.g.cash = 5000; N().monitor = 'excel'; q4Do({ a: 'buy', id: 'autosum' });
   ok(!q4SheetFull(), 'AutoSum lifts the cap');
   run(7);
   ok(S.g.q4.sheet >= 1, `AutoSum sums the months and saves the report by itself (sheet ${S.g.q4.sheet})`);
-  const z = S.g.zl; S.g.q4.own.pivotm = 1; N().q4.pivotNext = N().q4.t + 0.01; N().q4.internNext = Infinity; S.g.q4.own.autosum = 0;
+  const z = S.g.cash; S.g.q4.own.pivotm = 1; N().q4.pivotNext = N().q4.t + 0.01; N().q4.internNext = Infinity; S.g.q4.own.autosum = 0;
   run(3.4);
-  ok(N().q4.pivotT.length >= 1 && S.g.zl > z, 'the Pivot macro turns PivotTable 0.3 times a second, and it pays');
+  ok(N().q4.pivotT.length >= 1 && S.g.cash > z, 'the Pivot macro turns PivotTable 0.3 times a second, and it pays');
 }
 
 // --- HR's mail: at $75 lifetime, 0.3 s after the payment lands; earned in the RPG it waits for the next tab-in
@@ -146,8 +146,8 @@ const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
   ok(S.g.q4.title === 1 && q4Shown() === 0 && !q4PromoOn(), 'the title is earned at once; the mail is on its way');
   run(1.6);
   ok(q4PromoOn() && q4Shown() === 1, 'HR\'s mail opens: Junior Analyst');
-  const z = S.g.zl; q4Key('j', false, false);
-  ok(!q4PromoOn() && S.g.zl === z, 'any key closes it (and types nothing)');
+  const z = S.g.cash; q4Key('j', false, false);
+  ok(!q4PromoOn() && S.g.cash === z, 'any key closes it (and types nothing)');
   // earned in the RPG
   night();
   q4Scene({ wallet: 600, life: 599.95, title: 1, own: { intern: 3 }, tin: -100 });

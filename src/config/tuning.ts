@@ -600,13 +600,13 @@ export const T = {
   FRIENDS_FAIL_NOISE: 30, FRIENDS_DECLINE_NOISE: 15, FRIENDS_BUFF_DMG: 0.2, FRIENDS_BUFF_SPD: 0.1,
   MOM_TIMER: 8, MOM_FAIL_MOOD: 10, MOM_BEATS: 2, MOM_MAX_MISSES: 3, MOM_SWEEP_SEC: 2.4, MOM_ZONE: 0.3,   // she talks first (marker waits), then you reply
   BOSS_WINDOW_SEC: 10, BOSS_ROWS: 1,
-  BOSS_ZL: 50,                    // answering the boss: overtime pay in dollars (not gold: money rule). Ignoring him costs nothing
+  BOSS_CASH: 50,                    // answering the boss: overtime pay in dollars (not gold: money rule). Ignoring him costs nothing
   TEXT_CHAT_SEC: 8,
   FACE_UNLOCK_SEC: 1.2,           // hold the phone to your face
 
   // --- Q4, the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md 2.10, design-archive-0.158:design/q4): *start* values, to be
   // tuned in the playtests. Type the sales, Sum each month, Save the report; each pays, times the title, Crunch time,
-  // Sort and Hustle (what you do) or Power Query (what the macros do). Dollars, in the wallet (S.g.zl).
+  // Sort and Hustle (what you do) or Power Query (what the macros do). Dollars, in the wallet (S.g.cash).
   Q4_CELL: 0.05,                  // $ a typed cell
   Q4_SUM: 0.60,                   // $ a Sum, times its stamp
   Q4_SAVE: 1.20,                  // $ a Save, plus each stamp's extra (x - 1) times Q4_SUM again
@@ -656,21 +656,22 @@ export const T = {
   Q4_MAIL_VOL: 0.32, Q4_BIN_VOL: 0.09,   // HR's mail chime, and the bin's crunch about 8 dB (RMS) under it (the page's)
 
   // --- The Shop app (step 4.6, #55; prices from grid doc 7i, to be tuned in playtests) ---
-  SHOP_ZL: { fuel: 29, chew: 29, keys: 249, fridge: 599, chair: 899, phone: 2999, flowers: 49, fluffy: 79, knee: 99, fury: 129, pjset: 149, cathoodie: 199, mirror: 199, vacuum: 899, speaker: 199, tv: 149, seal: 39, tea: 25 } as Record<string, number>,
+  SHOP_PRICE: { fuel: 29, chew: 29, keys: 249, fridge: 599, chair: 899, phone: 2999, flowers: 49, fluffy: 79, knee: 99, fury: 129, pjset: 149, cathoodie: 199, mirror: 199, vacuum: 899, speaker: 199, tv: 149, seal: 39, tea: 25 } as Record<string, number>,
   SHOP_FUEL_CANS: 4,              // Goblin Fuel: a pack of four for the drawer (MONSTER_DRAWER holds 8)
   SHOP_CHEW_SEC: 120,             // the dog chew: his next visit comes this much later
   SHOP_CHAIR_TIRED: 0.85,         // the ergo chair: Tiredness builds at this rate
   SHOP_FLOWERS_GOODWILL: 20,      // flowers for her: Goodwill at once
 
-  // --- Economy --- (real money: the names say ZL and the save field is `zl`, from when it was złoty; it shows in dollars, the same numbers, #105)
-  START_GOLD: 100, START_ZL: 50,
+  // --- Economy --- (real money is dollars: S.g.cash and the *_CASH / SHOP_PRICE keys; until 0.161 they were zl, from
+  // when it was złoty, #105, and an old save's `zl` loads as cash: systems/save.ts)
+  START_GOLD: 100, START_CASH: 50,
   FLOOR_GOLD_BASE: 5, FLOOR_GOLD_PER: 3,   // a cleared floor pays BASE + PER x floor: steady income besides selling drops (#2)
   // Alt-tab lag: every switch between the game and Excel blacks out the screen like a fullscreen game
   ALT_TAB_LAG_SEC: [1.0, 2.5] as [number, number],
   IDENTIFY_COST: { epic: 40, legendary: 100 },
   UNIDENTIFIED_VENDOR_MULT: 0.5,
   SALVAGE_YIELD: [1, 2, 4, 8, 16],
-  ZL_PER_VALUE: 1 / 6,
+  CASH_PER_VALUE: 1 / 6,
   MARKET_RANGE: [0.8, 1.3] as [number, number],
   // Gold sinks after the city (#221; docs/design/city.md): they never run out.
   // The Merchant gambles (Diablo 2's way): gold for an item of a slot you pick, at your record depth, rarity unknown

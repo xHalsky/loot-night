@@ -59,10 +59,10 @@ async def main():
         st = await ev("n.game&&n.game.stage"); assert st == 'chat', f'Face ID: {st}'
         await shot('boss', 200)
         r0 = await ev("[n.game.rows[0].a+n.game.rows[0].b, n.game.rows[0].options.indexOf(n.game.rows[0].a+n.game.rows[0].b)]")
-        zl0 = await ev("g.zl")
+        zl0 = await ev("g.cash")
         bx, by = at(8 + r0[1] * 33 + 15, 187)
         await pg.mouse.click(bx, by); await pg.wait_for_timeout(300)
-        zl1 = await ev("g.zl"); assert zl1 == zl0 + 50, f'boss paid {zl1 - zl0}'
+        zl1 = await ev("g.cash"); assert zl1 == zl0 + 50, f'boss paid {zl1 - zl0}'
         await ev("n.interrupts=[]; n.game=null; n.action='none'; 0")
         await ev("const it={kind:'text',t:60,max:60,msgs:['are you coming to bed?','babe'],pend:[],pingAt:0}; n.interrupts.push(it); 0")
         await go('openPhone'); await ev("n.game.stage='chat'; n.game.t=8; n.game.max=8; 0"); await shot('her', 300)

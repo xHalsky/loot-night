@@ -31,7 +31,7 @@ has 4 to 6 of them before 01:00, each done in about 5 s with 1 or 2 taps.
 |---|---|---|---|---|
 | 20:30 to 21:30, once | Courier (call) | Two steps of his line and three replies, get the parcel left with a neighbour; one wrong reply and he leaves (`COURIER_TALK_SEC`). **Your new gaming mouse: skill cooldowns -`COURIER_MOUSE_CD` (10%) until dawn** | No parcel | No parcel ("he leaves a note") |
 | about 21:00, once (+1 callback) | Mom (call) | `MOM_BEATS` (2) lines; her line's ending (… ? !) tells the reply (mhm / really?! / wow), tapped while a marker sweeps through a zone; `MOM_MAX_MISSES` (3). **Party fully healed, the fallen get up** | Mood +`MOM_FAIL_MOOD` and she calls your girlfriend (next visit soon) | Mood +`MOM_DECLINE_MOOD`, she calls back once in 40 to 60 s |
-| about 22:00, once | Boss (texts, with an optional follow-up) | One row of sums (`BOSS_ROWS`), `BOSS_WINDOW_SEC`; wrong total -2 s. **Overtime pay +$50 (`BOSS_ZL`)** | Nothing ("The boss gave up. No overtime tonight.") | (texts can't be declined) |
+| about 22:00, once | Boss (texts, with an optional follow-up) | One row of sums (`BOSS_ROWS`), `BOSS_WINDOW_SEC`; wrong total -2 s. **Overtime pay +$50 (`BOSS_CASH`)** | Nothing ("The boss gave up. No overtime tonight.") | (texts can't be declined) |
 | from Thursday, once a night (`NIGHT_SCHEDULE` friends), on the floor before a boss floor | The Boys (group call) | Billy calls (one of four openers), then Mike or Lance (#109): two steps of declining politely; a rude reply = Noise +8 on speaker and a miss, `FRIENDS_MAX_MISSES` misses = fail. **Raid buff: +20% damage, +10% speed until that boss fight ends** | Discord on the PC rings at full volume: Noise +`FRIENDS_FAIL_NOISE` (30); headset on: in your ears, no Noise | Group chat spam: Noise +`FRIENDS_DECLINE_NOISE` (15); headset: none |
 | when she wakes (from Friday, in bed) | Her (text) | Tap "Five more minutes, love": waking `TEXT_REPLY_WAKE` | Waking +`TEXT_IGNORE_WAKE`, Mood +`TEXT_IGNORE_MOOD` | (texts can't be declined) |
 
@@ -118,7 +118,7 @@ phone itself (she is awake and wondering; holding it back would let her walk in 
   pay, dim when you can't) or its state: *owned*, *tonight* (one use, bought tonight), *full*, *soon*. Buying is
   instant, with a coin and a line in the feed; the phone is in your hand (hands busy) the whole time.
 
-  | Item | $ (`SHOP_ZL`) | Does |
+  | Item | $ (`SHOP_PRICE`) | Does |
   |---|---|---|
   | Goblin Fuel | 29 | `SHOP_FUEL_CANS` (4) cans into the drawer, up to its 8; *full* when it is |
   | Dog chew | 29 | His next visit comes `SHOP_CHEW_SEC` (2 min) later (bought while he is in: the one after); once a night |
@@ -379,9 +379,10 @@ Flow, Zone and Tired are not here (#49): they have their own place (the corner, 
 
 ## Decisions
 
-- **Real money is dollars** (0.88, #105; Paweł after the first playtest). The same numbers relabelled (`SHOP_ZL`,
-  `BOSS_ZL`, Q4's pay, the Auction House's `ZL_PER_VALUE`; the names and the save's `zl` field stay so saves carry
-  over): balance and friends' saves are untouched. Some prices read high in dollars (knee socks $99, the cat hoodie
+- **Real money is dollars** (0.88, #105; Paweł after the first playtest). The same numbers relabelled (`SHOP_PRICE`,
+  `BOSS_CASH`, Q4's pay, the Auction House's `CASH_PER_VALUE`): balance and friends' saves are untouched. The code kept
+  the złoty names (`zl`) until 0.161, when they became `cash` (#238; an older save's `zl` loads as `cash`, so saves
+  still carry over). Some prices read high in dollars (knee socks $99, the cat hoodie
   $199); they are tuned with the economy, not here. Rejected: converting at about 4 to 1 (a one-time conversion of
   every saved wallet).
 - **A click outside puts the phone down** (0.88, #104): the phone covers the battle area and the desk, so reaching

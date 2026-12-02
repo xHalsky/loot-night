@@ -77,15 +77,15 @@ n = night(3, 'tv'); useDevice('seal'); n.visit.stage = 'handle'; n.visit.t = 0.0
 ok((n.say ?? []).some(l => l.text.includes('Why is your door sealed')) && n.mood === ms + T.SEAL_SEEN_MOOD + T.PEEK_PASS_MOOD, 'she asks about it on every visit (Mood +5, then the pass)');
 
 // --- bubble tea ---
-n = night(3, 'tv'); const z0 = S.g.zl = 100;
-ok(orderTea() && S.g.zl === z0 - T.SHOP_ZL.tea && n.home.batt === 94 && n.home.bells.length === 1, 'ordered: 25 zł, -6%, the doorbell coming');
+n = night(3, 'tv'); const z0 = S.g.cash = 100;
+ok(orderTea() && S.g.cash === z0 - T.SHOP_PRICE.tea && n.home.batt === 94 && n.home.bells.length === 1, 'ordered: 25 zł, -6%, the doorbell coming');
 n.lastDemand = -99; home(T.TEA_DELAY_SEC - 1); ok(n.home.bells.length === 1, 'not yet');
 home(2); ok(!n.home.bells.length && n.apt.calm >= T.TEA_CALM - 1 && n.apt.room === 'living', 'the doorbell: she takes it to the couch, no visits for 120 s');
 orderTea(); ok(!orderTea() && deviceBlocked('tea') === `${T.TEA_MAX} of ${T.TEA_MAX} tonight`, 'twice a night');
-n = night(3, 'tv'); S.g.zl = 100; orderTea(); n.interrupts.push({ kind: 'courier', t: 99, max: 99, msgs: [], pend: [], pingAt: -9 }); home(T.TEA_DELAY_SEC + 5);
+n = night(3, 'tv'); S.g.cash = 100; orderTea(); n.interrupts.push({ kind: 'courier', t: 99, max: 99, msgs: [], pend: [], pingAt: -9 }); home(T.TEA_DELAY_SEC + 5);
 ok(n.home.bells.length === 1, 'the collision rule: it slides later while the phone rings');
 n.interrupts = []; n.lastDemand = -99; home(1); ok(!n.home.bells.length, '...and rings once it is free');
-n = night(3, 'phone'); S.g.zl = 100; orderTea(); n.apt.asleep = true; n.lastDemand = -99; home(T.TEA_DELAY_SEC + 1);
+n = night(3, 'phone'); S.g.cash = 100; orderTea(); n.apt.asleep = true; n.lastDemand = -99; home(T.TEA_DELAY_SEC + 1);
 ok(n.apt.wake >= T.TEA_WAKE && n.apt.calm === 0, 'asleep: the doorbell wakes her a bit');
 
 // --- not installed, the real loop ---

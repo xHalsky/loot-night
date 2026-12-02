@@ -1,6 +1,6 @@
 // The smart home (step 6, #57; grid doc 7j; docs/design/desk.md, the Home app): the devices you buy in the Shop's Home
 // tab and use in the phone's Home app, and the bubble tea you order there. Numbers are tuning.ts's (HOME_BATT, the
-// rests, the calms); prices SHOP_ZL. What a device does is said with its condition, never whether it is met (the
+// rests, the calms); prices SHOP_PRICE. What a device does is said with its condition, never whether it is met (the
 // pre-emptive rule): the Home app knows its devices, not where she is.
 import type { Room } from '../core/state';
 import { T } from '../config/tuning';
