@@ -1,5 +1,6 @@
 // The RPG's music in play (#159; docs/design/screen.md, Audio): Ravenhold in town, the Crypt in the dungeon, Judgment
-// while a boss (or the Abbot) stands, from the moment its pack waits in the corridor. Ravenhold starts as the town comes
+// while a boss (or the Abbot) stands, from the moment its pack waits in the corridor; on a boss floor the Vault (#246) plays
+// before him, three stems that come in as the fights are cleared, then a drop, then Judgment. Ravenhold starts as the town comes
 // in at the launch's end, under the chat and the How-to cards (#166). Nothing during the launch (it has its own theme)
 // or off the night. Paused, it holds its place silently. The tracks: tools/sfx/aoj_music.py.
 // Excel in front (#164): Age of Judgment's sound is shut (it plays on silently) and Excel's mall wave (#168) plays
@@ -10,6 +11,8 @@ import { music, deskMusic, setAojSound } from './audio';
 import { launchHolds } from '../systems/launch';
 import { musicOn } from './prefs';
 import { T } from '../config/tuning';
+import { vaultWant } from '../systems/vaultmusic';
+import { updateVault, vaultAdjust } from './vault';
 
 /** The track that fits the night right now (null: none). */
 export function musicFor(): string | null {
@@ -19,7 +22,8 @@ export function musicFor(): string | null {
   if (f && (f.skip != null ? f.t < f.skip + T.FALLEN.skipSec / 2 : f.t < T.FALLEN.town)) return null;
   if (n.location === 'town') return 'mus_town';
   if (n.location !== 'dungeon') return null;
-  return n.enemies.some(e => e.hp > 0 && (e.boss || e.defId === 'troll')) ? 'mus_boss' : 'mus_dungeon';
+  if (n.enemies.some(e => e.hp > 0 && (e.boss || e.defId === 'troll'))) return 'mus_boss';
+  return vaultWant().kind === 'on' ? 'aoj_vault' : 'mus_dungeon';   // the boss floor's Vault (#246): the map before it, the stairs, the floor up to the boss's pack
 }
 
 let muted = false;
@@ -43,7 +47,14 @@ export function updateMusic() {
   const g = S.g;
   const on = musicOn();
   const fight = g.night?.location === 'dungeon' && g.night.phase === 'battle' ? T.MUSIC_FIGHT_LEVEL : 1;   // #192: the blows read over it
-  music(musicFor(), g.paused || muted || !on ? 0 : fight);
+  const level = g.paused || muted || !on ? 0 : fight;
+  // the Vault (#246): its own player, three stems on one clock; the Crypt fades out under it, and Judgment follows the drop
+  const w = vaultAdjust(vaultWant()), judgment = updateVault(w, level);
+  let cue = musicFor();
+  if (cue === 'aoj_vault' && w.kind !== 'on') cue = 'mus_dungeon';   // not playing yet (a single file waits for the stairs; the stems are still decoding)
+  if (cue === 'aoj_vault') music(null, level, { fadeOut: T.VAULT_IN_SEC });
+  else if (cue === 'mus_boss' && judgment >= 0) music(cue, level, { when: judgment, fadeIn: T.VAULT_JUDGMENT_FADE_SEC });   // 1.5 s after the drop
+  else music(cue, level);
   deskMusic(deskMusicFor(), g.paused || !on ? 0 : 1);
   setAojSound(aojHidden() ? 0 : 1);
 }

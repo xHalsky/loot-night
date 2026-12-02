@@ -235,7 +235,7 @@ def level(x2):
     return x2 * min(10 ** (-18 / 20) / st, 10 ** (-1 / 20) / (np.max(np.abs(x2)) + 1e-9))
 
 
-def write_loop(out_dir, name, x2, pad):
+def write_loop(out_dir, name, x2, pad, br='48k'):
     """A stereo loop at the console's rate, LOOP_PAD of wrap-around on both sides (as make.py's loops)."""
     p = int(round(pad * PSR))
     x2 = np.concatenate([x2[-p:], x2, x2[:p]])
@@ -243,7 +243,7 @@ def write_loop(out_dir, name, x2, pad):
         wavfile.write(f.name, PSR, (np.clip(x2, -1, 1) * 32767).astype(np.int16))
         tmp = f.name
     dst = os.path.join(out_dir, name + '.mp3')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-ac', '2', '-ar', str(PSR), '-b:a', '48k',
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-ac', '2', '-ar', str(PSR), '-b:a', br,
                     '-map_metadata', '-1', '-write_xing', '1', dst], check=True)
     os.unlink(tmp)
 
@@ -460,7 +460,48 @@ def timp_hit(note, d=1.4, vel=0.9, seed=3200):
 
 
 
+# ---------------------------------------------------------------- the Vault: the boss floor's build-up (#246)
+# tools/sfx/vault_music.py (the design chat's generator, seed 1305, vendored byte for byte): three stems that loop
+# together and a one-shot. 60 BPM, 16 bars, exactly 64.000 s. Baked to MP3 like the other tracks, so the encoder pads:
+# each stem is written with LOOP_PAD of wrap-around on both sides, the same encoder gives the three the same delay, and
+# ui/audio.ts starts all three at one loop point (the earliest of the three), so they stay sample-aligned and the
+# loop is exactly VAULT_SEC. The stems are baked at 44,100 Hz -> 22,050 Hz (the generator's own rate; its master rolls
+# off at 6.2 kHz) from a tripled periodic copy, so the resampler's edges never touch the seam.
+VAULT_SEC = 64.0
+VAULT_BR = '64k'
+
+
+def _to_console(x2, periodic):
+    """(2, n) at 44,100 Hz -> (n, 2) at the console's 22,050 Hz."""
+    if periodic:
+        n = x2.shape[-1]
+        y = signal.resample_poly(np.concatenate([x2, x2, x2], axis=-1), 1, 2, axis=-1)
+        y = y[:, y.shape[-1] // 3: 2 * y.shape[-1] // 3]
+        assert y.shape[-1] == n // 2, (y.shape, n)
+    else:
+        y = signal.resample_poly(x2, 1, 2, axis=-1)
+    return y.T
+
+
+def bake_vault(out_dir, pad, br=VAULT_BR):
+    import vault_music as V
+    outs, rep = V.render()
+    for k in 'abc':
+        y = _to_console(outs[k], True)
+        assert abs(len(y) / PSR - VAULT_SEC) < 1e-9, (k, len(y))
+        write_loop(out_dir, 'aoj_vault_' + k, y, pad, br)
+    y = _to_console(outs['drop'], False)
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f:
+        wavfile.write(f.name, PSR, (np.clip(y, -1, 1) * 32767).astype(np.int16))
+        tmp = f.name
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-ac', '2', '-ar', str(PSR), '-b:a', br,
+                    '-map_metadata', '-1', '-write_xing', '1', os.path.join(out_dir, 'aoj_vault_drop.mp3')], check=True)
+    os.unlink(tmp)
+    return rep
+
+
 def register(cue, out_dir, pad):
+    cue('aoj_vault')(lambda: bake_vault(out_dir, pad))
     for name, fn in (('mus_town', town), ('mus_dungeon', dungeon), ('mus_boss', boss)):
         def bake(fn=fn, name=name):
             y, L = fn()

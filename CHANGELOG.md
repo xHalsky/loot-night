@@ -3,6 +3,36 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.165.0 (2026-12-02)
+
+**The boss floor's music: the Vault** (#246). The boss floor had the Crypt, then Judgment. Now it has its own slow, heavy
+build-up (composed and rendered in the design chat) that says something big is coming; Judgment is unchanged.
+
+- **What plays when:** the map with "the boss waits below": the Crypt fades out over 2 s and three stems start together
+  (A at -6 dB, B and C at gain 0). The stairs bring A to full over one bar, from the next bar line; the first cleared fight
+  brings B in the same way, the second C. When the boss's pack waits in the corridor (Judgment's trigger, unchanged) the
+  stems fade out over 0.12 s on the Vault's next beat, the drop plays, and Judgment starts 1.5 s after it (coming in over
+  0.08 s). The Abbot on a boss floor gets Judgment as now and the Vault resumes at its stems; a load starts at the stems
+  earned; a portal from the map gives Ravenhold.
+- **One clock:** `systems/vaultmusic.ts` has the rules (which stems are earned) and a director that returns timed
+  commands on the audio clock (beat and bar lines counted from the Vault's own loop position); `ui/vault.ts` plays them.
+  The three stems start from one time and loop together; a stem that is not playing sits at gain 0 and keeps running.
+  Pause holds it, the tray speaker and Excel in front silence it, the drop included. Own files in `own/` replace it
+  (`aoj_vault_a/b/c` layer, one `aoj_vault` plays whole from the stairs, `aoj_vault_drop`).
+- **The encoder pads (MP3), and that can break a 64 s loop:** each stem is baked with 0.25 s of wrap-around on both sides
+  (as every loop here), the loader starts and loops all three from one point (the earliest of the three found) so they
+  stay aligned and the loop is exactly 64.000 s, and the drop's own encoder silence is skipped so it lands on the beat.
+- **Level:** one gain on all three stems and the drop, `MIX.aoj_vault` 0.24, sets the full stack (-16.4 LUFS as baked) as
+  loud as the Crypt as played; the stems are not rebalanced, so A alone is 6 dB under the Crypt and the map's A 12 dB.
+- **Build:** `python3 tools/sfx/make.py aoj_vault` (the generator is vendored as `tools/sfx/vault_music.py`, seed 1305; its
+  output is byte-identical to the package's WAVs). 22,050 Hz stereo at 64 kbps: +1.6 MB (the build is 11.5 MB).
+- **Checks:** new `test/vault.ts` (the stems earned, a seeded boss floor on the real systems, the Abbot, a load, a portal,
+  the beat and bar math) and `test/vault.py` (in Chrome: three stems decode to one length and loop 64.000 s with no click
+  at the seam, the stems come in on bar lines, the drop on a beat with Judgment 1.5 s later, pause, the speaker, Excel).
+  `test/music.py`'s portal check waited a flat 400 ms and failed before this change too: it now waits for the dungeon.
+  No rule changed; the seeded bot nights are unaffected.
+- Docs: `screen.md` (Audio: the Vault, with the decisions and the rejected alternatives), `dungeon.md`, the READMEs.
+
 ## 0.164.0 (2026-12-02)
 
 **Loot goblin: speed by depth, the back lane, a catch animation** (#245). He used to run 55 px/s on every floor in front

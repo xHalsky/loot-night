@@ -4,6 +4,8 @@ import { TRASH_TIP } from './data/items';
 import { launchHolds, skipLaunch, launchT, launchSeek } from './systems/launch';
 import { stopLaunchSound, updateLaunchSound, launchFired } from './ui/launchSound';
 import { updateMusic, musicFor, muteMusic } from './ui/music';
+import { vaultNow, vaultLog, vaultPos } from './ui/vault';
+import { vaultWant } from './systems/vaultmusic';
 import { fmtClock } from './core/fx';
 import { on, rules, dayName, chatDown } from './systems/week';
 import './ios.css';
@@ -15,7 +17,7 @@ import { drawDoor, doorHit, doorRect, DOOR_W, DOOR_H } from './ui/door';
 import { hover, tooltipHtml, entryIcon, debugHtml } from './ui/panels';
 import { itemTipLines, popView } from './render/itemCard';
 import { toggleHeadset } from './systems/apartment';
-import { initAudio, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
+import { bufferInfo, loopSeamStep, initAudio, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
 import { blinkLit, blinkAge, blinkOnceAge } from './ui/attention';
 import { DOWN_LOOK, heroFell } from './systems/downfx';
 import { musicOn, toggleMusic } from './ui/prefs';
@@ -96,7 +98,7 @@ import { autoSalvageTip } from './render/tips';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown) => PK.morning(sc, d, false).canvas, resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn }, herView: () => herView(), q4: q4Hook, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
+(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown) => PK.morning(sc, d, false).canvas, resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their

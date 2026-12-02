@@ -43,7 +43,11 @@ async def main():
         now = await ev("L.audio.musicNow()")
         check(now and now['cue'] == 'mus_town' and now['level'] == 0, f'paused: it holds, silent {now}')
         await ev("g.paused = false; 0"); await pg.wait_for_timeout(200)
-        await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(400)
+        await pg.evaluate(GO, 'portal')
+        for _ in range(100):   # the portal's travel takes a moment (#246: waited a flat 400 ms, which it no longer always was)
+            if await ev("n.location === 'dungeon'"): break
+            await pg.wait_for_timeout(100)
+        await pg.wait_for_timeout(300)
         now = await ev("L.audio.musicNow()")
         check(now and now['cue'] == 'mus_dungeon', f'down the portal: the Crypt {now}')
         for _ in range(200):

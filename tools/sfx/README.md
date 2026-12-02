@@ -14,5 +14,11 @@
   `src/data/sounds.ts`. The RPG's cues (`aoj_sfx.py`, through the console chain) export at 22,050 Hz / 40 kbps, the
   loot goblin's at 64 kbps (`gamehq`). Loops (`tv`, `kettle`, `shower`) are cyclic and carry 0.25 s of wrap-around on each side.
 
+`aoj_vault` (the boss floor's music, #246) bakes four files from `vault_music.py` (seed 1305, vendored from the design
+chat's package: it writes the same samples as the package's WAVs, byte for byte): `aoj_vault_a/b/c.mp3` (64 s loops, each
+with `LOOP_PAD` of wrap-around, the same length) and `aoj_vault_drop.mp3`. It needs numpy, scipy and pyloudnorm
+(`pip install pyloudnorm`; numba is optional, the run takes about 30 s without it). `python3 vault_music.py outdir` alone
+writes the WAVs and `vault_report.json`.
+
 Your own recordings never go through here: put them in `src/assets/sfx/own/` (see the README there).
 Design notes: `docs/design/screen.md`, Audio.

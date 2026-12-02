@@ -534,6 +534,15 @@ export const T = {
   DOOR_SOUND_SEC: 0.06,           // how fast it follows the door (a time constant)
   AMB_FADE_SEC: 0.6,              // her TV, kettle and shower fade in and out this fast
   MUSIC_FADE_SEC: 1.6,            // the RPG's music (#159): one track crossfades into the next this fast
+  // the boss floor's music, the Vault (#246; tools/sfx/vault_music.py): three stems that loop together, 60 BPM, 16 bars
+  VAULT_BEAT_SEC: 1, VAULT_BAR_SEC: 4, VAULT_LOOP_SEC: 64,   // the grid, counted from the loop's own start
+  VAULT_MAP_A: 0.5,               // stem A at the "boss waits below" map: -6 dB; the stairs bring it to full
+  VAULT_IN_SEC: 2,                // the Crypt (or the Abbot's Judgment) fades out and the Vault fades in over this
+  VAULT_STEM_SEC: 4,              // a stem fades in over one bar, from the next bar line
+  VAULT_CUT_SEC: 0.12,            // the boss's pack waits: on the next beat the stems fade out this fast, the drop plays...
+  VAULT_JUDGMENT_AFTER_SEC: 1.5,  // ...and Judgment starts this long after the drop...
+  VAULT_JUDGMENT_FADE_SEC: 0.08,  // ...coming in this fast (the drop's swell peaks as it starts, so no slow crossfade)
+  VAULT_LEAD_SEC: 0.02,           // a start is scheduled this far ahead of the frame that asks for it
   // Age of Judgment as one machine playing (#161): its music and its effects through one output (the console's top end,
   // a gentle glue compressor); the effects trimmed under the music
   AOJ_SFX_GAIN: 0.7,              // about -3 dB (#192: was 0.45, the blows 15 dB under the music, no hit feel); the mix per cue in data/sounds.ts

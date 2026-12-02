@@ -277,7 +277,8 @@ listening, so her sounds are the most important ones in the game.
   |---|---|---|
   | Ravenhold (`mus_town`, 80 s) | The town | Cozy, sad and still hoping, a JRPG town after something bad happened (#162): D major with its borrowed minor iv (the bittersweet turn), 72 BPM; a music box alone by the fire, then the flute sings over a harp and warm strings and a round bass; the middle falls to B minor under a humming choir and lifts on C major; a soft brushed beat, a bell far off, rain on the roofs |
   | The Crypt (`mus_dungeon`, 80 s) | The dungeon | On the move, a battle theme that does not tire (it is heard the most; #162): D minor with a Dorian lift, 96 BPM; a driving bass and a low string ostinato in eighths, a lofi breakbeat, the organ and the choir in the dark; the flute carries the theme with the strings an octave under, the choir and the strings answer, a harp sparkles in the third part; a bell and the timpani mark the sections; no crashes, no brass stabs (those are Judgment's) |
-  | Judgment (`mus_boss`, 60 s) | A boss or the Abbot stands (from his pack waiting in the corridor) | D minor and its Phrygian dominant, 96 BPM; a driving ostinato in the low strings and the bass, the choir stabbing on every change, the organ, dark horns carrying the theme, timpani, a bell every eight bars, a harder beat |
+  | Judgment (`mus_boss`, 60 s) | A boss or the Abbot stands (from his pack waiting in the corridor; on a boss floor 1.5 s after the Vault's drop, #246) | D minor and its Phrygian dominant, 96 BPM; a driving ostinato in the low strings and the bass, the choir stabbing on every change, the organ, dark horns carrying the theme, timpani, a bell every eight bars, a harder beat |
+  | The Vault (`aoj_vault_a`, `_b`, `_c`, 64 s; `aoj_vault_drop`, 9 s) | A boss floor, before the boss (#246) | The boss's heart waking: slow, heavy, menacing, saying something big will happen. 60 BPM, 16 bars (a bar is 4 s), D Phrygian over an organ pedal on D (Dm Dm E♭ Dm B♭ Gm A♭ A, two bars each), no tune. Three stems that loop together: **A asleep** (organ pedal with a slow tremulant, a low male choir on "oo", a deep bell every 8 s, a muffled heartbeat on 1 and 3, the vinyl crackle); **B stirring** (cellos and basses crawling in eighths around the root and its half step, a half-time beat with an iron snare, a dragged chain); **C waking** (string tremolo, the choir opens to "ah", timpani swelling into each change, the heart on 2 and 4). The drop is the heart's last beat, the last deep bell and the organ swelling for 1.5 s. It leaves out everything Judgment has (brass, crashes, a tune, speed), so the boss's arrival is the release |
 
   - Each is an exact loop (rendered twice, the second pass kept, so the notes and the reverb over its end ring into
     its start; the tape's wow runs whole cycles per loop), at 22,050 Hz stereo, `LOOP_SEC` in `data/sounds.ts`.
@@ -293,6 +294,51 @@ listening, so her sounds are the most important ones in the game.
     (1.6 s); paused, the music holds its place silently; none while the launch runs (it has its own theme) or off the
     night. Ravenhold starts as the town comes in at the launch's end (#166), under the boys' chat
     (0.109 held it until the last card closed). `test/music.py` checks it.
+- **The Vault, the boss floor's music** (#246; `tools/sfx/vault_music.py`, played by `ui/vault.ts`; the rules in
+  `systems/vaultmusic.ts`). Judgment is unchanged and still plays while the boss stands; the Vault is the build-up to it.
+  A boss floor is a walk, a fight, a walk, a fight, a walk, then the boss.
+
+  | Moment | Music |
+  |---|---|
+  | The map with "the boss waits below" | The Crypt fades out over 2 s (`VAULT_IN_SEC`). All three stems start together at loop position 0, A at -6 dB (`VAULT_MAP_A`), B and C at gain 0 |
+  | The stairs to the boss floor | A rises to full over one bar (`VAULT_STEM_SEC`), from the next bar line |
+  | First fight cleared | B fades in over one bar from the next bar line |
+  | Second fight cleared | C, the same |
+  | The boss's pack waits in the corridor (Judgment's trigger, unchanged) | On the Vault's next beat the stems fade out over 0.12 s (`VAULT_CUT_SEC`) and the drop plays. Judgment starts 1.5 s after the drop (`VAULT_JUDGMENT_AFTER_SEC`), coming in over 0.08 s, the drop ringing under it |
+  | Boss slain, a wipe, a town portal | As before: the Crypt (after a fanfare), the dirge, Ravenhold. A portal from the map fades the Vault out over `MUSIC_FADE_SEC` |
+
+  - **One clock, sample-aligned.** The three stems start from one audio time and loop together; a stem that is not
+    playing sits at gain 0 and keeps running, so nothing drifts and a fade-in lands on the bar. Beats and bars are
+    counted from the Vault's own loop position (a beat every 1 s, a bar every 4 s), not from the game's clock.
+  - **The Abbot on a boss floor** gets Judgment as now (no drop); the Vault fades out under it, runs on silently and
+    resumes at its current stems when he is down. **A load or a map item that puts the party on a boss floor** starts
+    the Vault at the stems that floor has earned (A after nothing, A+B after the first fight, all three after the
+    second). **A boss already standing on load** gets Judgment with no drop (the Vault was never playing).
+  - **Excel in front** shuts it with the rest of Age of Judgment's sound and it runs on; **pause** and **the tray's
+    speaker** hold it silent, the drop included (the drop goes through the Vault's one output).
+  - **Level:** the files are printed with the full stack (A+B+C) at -16 LUFS (A alone -22, A+B -18.5, the drop -21). One
+    gain, `MIX.aoj_vault` (0.24), on all three stems and the drop sets the full stack as loud as the Crypt as played
+    (-22.8 LUFS x 0.5): the stems are not rebalanced. So A alone plays 6 dB under the Crypt and the map's A 12 dB.
+  - **Your own files** (`src/assets/sfx/own/`): `aoj_vault_a/b/c.mp3` replace the stems and layer as above (keep them the
+    same length: they loop on their own length); one `aoj_vault.mp3` plays whole from the stairs (not the map), no
+    layering, with the same drop; `aoj_vault_drop.mp3` replaces the drop.
+  - **Files and the encoder.** MP3 pads and trims, which can break a 64.000 s loop and put three stems out of step. Each
+    stem is baked with `LOOP_PAD` of wrap-around on both sides (like her loops), the same encoder gives the three the same
+    delay, and `ui/audio.ts` starts and loops all three from one point (the earliest of the three found), so the loop is
+    exactly `LOOP_SEC` (64) and they stay aligned; the drop's own encoder silence is skipped so it lands on the beat.
+    22,050 Hz stereo at 64 kbps (the generator's master rolls off at 6.2 kHz; 64 over 48 because three stems are summed: 2 to 3 dB more signal-to-noise), 0.5 MB a stem, 1.6 MB with the drop.
+    `test/vault.py` decodes them in Chrome: equal length, 64.000 s, no click at the seam.
+  - **Checks:** `test/vault.ts` (which stems the party has earned, a seeded boss floor played by the real systems: stems
+    on bar lines, the drop on a beat, Judgment 1.5 s after it, the Abbot, a load, a portal) and `test/vault.py` (the
+    real sound in Chrome: the files, the seam, the stems in time, the pause, the speaker, Excel, the drop).
+  - **Decided, with the alternatives:** the Vault is the build-up and not the fight (Judgment keeps the boss). Stem A
+    starts at the map, a floor before the boss, so the walk down has a sound. C waits for the second fight's clear
+    (moving it to the start of the second fight if the last walk is too short to feel it is a one-line change in
+    `vaultGains`). 60 BPM under two fights is the main risk (the Crypt was rejected for being too sedated): if it
+    drags in play, `BPM` in the generator goes to 66. Judgment comes in over 0.08 s, not the 1.6 s crossfade the other
+    tracks use: the drop's swell peaks as it starts, so a slow blend would smear the release. Rejected: replacing
+    Judgment's own start (it is unchanged); a game-clock beat grid (it drifts from the audio's); one MIX gain per stem
+    (the stems' balance was set in the mix).
 - **Excel in front: the RPG is silent, Excel's corporate music plays** (#164, #168, #204, #216; `tools/sfx/excel_music.py`, played by
   `ui/music.ts`). From the moment you press Tab toward Excel, Age of Judgment's window sound shuts (`AOJ_MUTE_SEC`,
   0.25 s), its music and its effects alike; the game plays on behind Excel and its music runs on silently, so you come
@@ -605,8 +651,8 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
 - **Size:** the build grows to 928 KB, still one file that loads instantly. Lower bitrates were not worth it:
   through-wall sounds are already 32 kbps. With the RPG's own sounds (#155, 95 cues) and the launch's music it is about
   4.7 MB; the RPG's files are 22,050 Hz at 40 kbps (their console holds nothing above 11 kHz). The three music loops
-  (#159, #162) add 1.3 MB (22,050 Hz stereo at 48 kbps), Excel's (#164, #168) 0.5 MB (32,000 Hz stereo at 48 kbps):
-  about 7.0 MB.
+  (#159, #162) add 1.3 MB (22,050 Hz stereo at 48 kbps), Excel's (#164, #168) 0.5 MB (32,000 Hz stereo at 48 kbps), the
+  Vault's three stems and its drop (#246) 1.6 MB (22,050 Hz stereo at 64 kbps): about 8.6 MB.
 - **Her sound goes by the door, not the room** (0.109.0, #158; Paweł): with every room at its own volume and dullness,
   you could tell where she was by how loud she was, which made listening too easy; and next door she overpowered
   everything. Now the shut door muffles all of her alike and a peek opens it up: listening tells you what she is

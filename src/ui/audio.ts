@@ -84,13 +84,33 @@ async function loadBank(c: AudioContext) {
   const all = Object.entries(BANK), first = all.filter(([cue]) => FIRST.has(cue));
   await Promise.all(first.map(([cue, e]) => loadCue(c, cue, e)));
   await Promise.all(all.filter(([cue]) => !FIRST.has(cue)).map(([cue, e]) => loadCue(c, cue, e)));
+  alignVault();
 }
 async function loadCue(c: AudioContext, cue: string, e: { urls: string[]; own: boolean }) {
   const list: AudioBuffer[] = [];
   for (const u of e.urls) {
     try { list.push(await decode(c, dataToBuffer(u))); loaded++; } catch { failed++; }
   }
-  if (list.length) { buffers[cue] = list; loopAt[cue] = findLoop(cue, list[0], e.own); }
+  if (list.length) { buffers[cue] = list; loopAt[cue] = findLoop(cue, list[0], e.own); if (ONSET.has(cue)) onsetAt[cue] = findOnset(list[0]); }
+}
+
+/** One-shots that must land on a beat (the Vault's drop, #246): the encoder's silence in front of the sound, in seconds,
+ *  so a start can skip it. */
+const ONSET = new Set(['aoj_vault_drop']);
+const onsetAt: Record<string, number> = {};
+function findOnset(b: AudioBuffer): number {
+  const d = b.getChannelData(0); let i = 0;
+  while (i < d.length && Math.abs(d[i]) < 0.002) i++;
+  return i / b.sampleRate;
+}
+/** The Vault's three stems (#246) are one piece: they decode apart, so the encoder's silence and our wrap-around pad could
+ *  be found a few samples apart. They start and loop together at one point, the earliest of the three. Your own stems in
+ *  own/ loop their whole files, so those are left as they are. */
+const VAULT_STEMS = ['aoj_vault_a', 'aoj_vault_b', 'aoj_vault_c'];
+function alignVault() {
+  if (VAULT_STEMS.some(c => !loopAt[c] || BANK[c]?.own)) return;
+  const ls = Math.min(...VAULT_STEMS.map(c => loopAt[c][0]));
+  for (const c of VAULT_STEMS) loopAt[c] = [ls, Math.min(buffers[c][0].duration, ls + LOOP_SEC[c])];
 }
 
 /** Test hook (#189, test/scripts/pickupvideo.py): everything the game plays, as a stream to record. */
@@ -270,7 +290,7 @@ function slotPos(m: Slot, now: number) { return m.ls + ((m.off0 - m.ls + (now - 
 
 /** One music slot: keep `cue` playing at `level` (0 keeps its place silently), crossfade to another, or fade out.
  *  `resume`: a track that comes back picks up where it was left, not at its loop's start. */
-function playSlot(cur: Slot | null, cue: string | null, level: number, dest: AudioNode, fadeIn: number, fadeOut: number, resume: boolean): Slot | null {
+function playSlot(cur: Slot | null, cue: string | null, level: number, dest: AudioNode, fadeIn: number, fadeOut: number, resume: boolean, when = 0): Slot | null {
   if (!ctx) return cur;
   const now = ctx.currentTime;
   if (cur && cur.cue === cue) {
@@ -290,20 +310,29 @@ function playSlot(cur: Slot | null, cue: string | null, level: number, dest: Aud
   const src = ctx.createBufferSource();
   src.buffer = b; src.loop = true; src.loopStart = ls; src.loopEnd = le;
   const g = ctx.createGain();
+  const at = Math.max(now, when);   // a start in the future (Judgment, 1.5 s after the Vault's drop, #246) sits at gain 0 until then
   g.gain.setValueAtTime(0, now);
-  g.gain.linearRampToValueAtTime((MIX[cue] ?? 0.3) * level, now + fadeIn);
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime((MIX[cue] ?? 0.3) * level, at + fadeIn);
   src.connect(g); g.connect(dest);
   const off = resume && resumeAt[cue] != null ? resumeAt[cue] : ls;
-  src.start(now, off);
-  return { cue, level, src, gain: g, t0: now, off0: off, ls, le };
+  src.start(at, off);
+  return { cue, level, src, gain: g, t0: at, off0: off, ls, le };
 }
 
 /** Keeps the RPG's music going: call every frame with the track that fits (null: none). level 0..1: 0 while paused
  *  (it keeps its place). A new track crossfades in from its loop's start. */
-export function music(cue: string | null, level = 1) {
+export function music(cue: string | null, level = 1, o: { fadeIn?: number; fadeOut?: number; when?: number } = {}) {
   if (!ctx || !gameBus) return;
-  mus = playSlot(mus, cue, level, musDuck ?? aojIn ?? gameBus, T.MUSIC_FADE_SEC, T.MUSIC_FADE_SEC, false);   // the game's own output (#161)
+  mus = playSlot(mus, cue, level, musDuck ?? aojIn ?? gameBus, o.fadeIn ?? T.MUSIC_FADE_SEC, o.fadeOut ?? T.MUSIC_FADE_SEC, false, o.when);   // the game's own output (#161)
 }
+/** For the Vault (ui/vault.ts, #246): the audio clock, the music's output, a decoded cue and where its loop sits. */
+export const audioKit = () => (ctx && gameBus ? { ctx, dest: (musDuck ?? aojIn ?? gameBus) as AudioNode } : null);
+export const cueBuffer = (cue: string): AudioBuffer | null => buffers[cue]?.[0] ?? null;
+export const cueLoopAt = (cue: string): [number, number] | null => loopAt[cue] ?? null;
+export const cueOnset = (cue: string): number => onsetAt[cue] ?? 0;
+/** For the tests (#246): a decoded cue's length in samples and its loop, as the browser decoded it. */
+export const bufferInfo = (cue: string) => { const b = buffers[cue]?.[0]; return b ? { length: b.length, rate: b.sampleRate, channels: b.numberOfChannels, loop: loopAt[cue], onset: onsetAt[cue] ?? 0 } : null; };
 /** The music dips under a big moment (#192: a skill, a crit, an ultimate) and comes back: the hit gets the room. */
 function duck(kind: string) {
   if (!ctx || !musDuck) return;
@@ -336,6 +365,19 @@ export function loopSeam(cue: string): [number, number] | null {
   steps.sort((x, y) => x - y);
   return [seam, steps[Math.floor(steps.length * 0.999)]];
 }
+/** For the tests (#246): the step exactly across a loop's seam (its last sample to its first, the biggest over the channels)
+ *  and the loop's own 99.9th percentile step. A seam in the right place steps no more than the loop does anywhere. */
+export function loopSeamStep(cue: string): [number, number] | null {
+  const b = buffers[cue]?.[0], lp = loopAt[cue]; if (!b || !lp) return null;
+  let seam = 0; const steps: number[] = [];
+  for (let c = 0; c < b.numberOfChannels; c++) {
+    const d = b.getChannelData(c), a = Math.round(lp[0] * b.sampleRate), e = Math.round(lp[1] * b.sampleRate);
+    seam = Math.max(seam, Math.abs(d[a] - d[e - 1]));
+    for (let i = a; i < e - 1; i += 3) steps.push(Math.abs(d[i + 1] - d[i]));
+  }
+  steps.sort((x, y) => x - y);
+  return [seam, steps[Math.floor(steps.length * 0.999)]];
+}
 /** Whether a cue has decoded (the title's press falls back to the click until its own has). */
 export const cueReady = (cue: string) => !!buffers[cue]?.length;
 /** The PC's own music (#164): Excel's mall wave while Excel is in front, picking up where it was left. */
@@ -360,7 +402,7 @@ export function outputLevel(): number {
   return 10 * Math.log10(e / d.length + 1e-12);
 }
 /** For tests: the track playing and its level. */
-export const musicNow = () => (mus ? { cue: mus.cue, level: mus.level } : null);
+export const musicNow = () => (mus ? { cue: mus.cue, level: mus.level, t0: mus.t0 } : null);   // t0: the audio time it starts (Judgment after the Vault's drop, #246)
 export const deskMusicNow = () => (desk ? { cue: desk.cue, level: desk.level } : null);
 export const aojSoundNow = () => aojOpen;
 export const stopAmbience = () => ambience(null);

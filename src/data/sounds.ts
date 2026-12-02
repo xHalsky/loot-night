@@ -54,6 +54,7 @@ export const MIX: Record<string, number> = {
   // the RPG's music in play (#159): each as loud as 0.110.0's by LUFS (the files differ; #163 moved the melody into
   // the band); 0.109.0's 0.22 to 0.26 left it unheard (#160); the effects sit under it (AOJ_SFX_GAIN, #161)
   mus_town: 0.58, mus_dungeon: 0.5, mus_boss: 0.68,
+  aoj_vault: 0.24,   // the boss floor's Vault (#246): ONE gain on all three stems and the drop. The full stack (A+B+C, -16.4 LUFS as baked) as loud as the Crypt as played (-22.8 LUFS x 0.5 = -28.8): 0.241. A alone plays 6 dB under that, the map's A 12 dB.
   // Excel's music, the corporate job (#164, #168, #204, #216): quietly in the back, about 9 dB under the RPG's music
   // (LUFS, as played; #204's file is 0.7 LU louder than the mall wave's, so 0.14 -> 0.13 plays it at the same level)
   mus_excel: 0.14,   // #216: the corporate lounge is 0.8 LU quieter in its file than the hold music was; as loud as played
@@ -65,6 +66,7 @@ export const MIX: Record<string, number> = {
 /** Seamless loops: their loop length in seconds (the baked files carry LOOP_PAD of wrap-around on both sides). */
 export const LOOP_SEC: Record<string, number> = { tv: 9, kettle: 4, shower: 4, bath: 8, rain: 6,
   mus_town: 80, mus_dungeon: 80, mus_boss: 60,   // the music (#159): tools/sfx/aoj_music.py's LENGTHS
+  aoj_vault_a: 64, aoj_vault_b: 64, aoj_vault_c: 64,   // the Vault's stems (#246): 16 bars at 60 BPM, the same length each
   mus_excel: 24 * 4 * 60 / 84,
   title_theme: 20 * 4 * 60 / 70 };   // the title's theme (#200): tools/sfx/title_music.py, 20 bars at 70 BPM (68.571 s)   // Excel's (#164, #168, #204, #216): tools/sfx/excel_music.py's LENGTH (24 bars at 84 BPM, 68.571 s)
 export const LOOP_PAD = 0.25;

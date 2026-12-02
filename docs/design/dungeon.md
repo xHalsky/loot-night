@@ -23,7 +23,8 @@ Stats: HP, attack, armor, speed, crit, luck; level and XP; six gear slots (weapo
 ring, trinket). Old saves are renamed on load.
 
 **Floors** (#52, 1.3). Endless. A floor is walk, encounter, walk, encounter, walk, encounter, then the floor end
-(`BATTLES_PER_FLOOR`, 3). Every `CHECKPOINT_EVERY` (5th) floor is a boss floor: two encounters, then the boss.
+(`BATTLES_PER_FLOOR`, 3). Every `CHECKPOINT_EVERY` (5th) floor is a boss floor: two encounters, then the boss. Its music is the Vault (#246, [screen.md](screen.md), Audio): it starts at the "boss waits below" map, a stem joins as each
+fight is cleared, and the boss's pack waiting in the corridor brings the drop, then Judgment.
 **An encounter is a pack:** `PACK_MIN` + floor / 2 enemies (5 on floor 1, at most `PACK_MAX` 12), six on screen
 (`src/core/arena.ts`): fodder in two close lanes (front x 186, 226, 266; back x 205, 245, darker), a boss or a caster
 (the Confessor) behind them on the party's lane. **The party walks up to it** (#118; `systems/dungeon.ts`, `PACK_*`): once
