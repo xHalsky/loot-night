@@ -3,6 +3,32 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.168.0 (2026-12-03)
+
+**The party's voices, part 2: the bubbles** (#249; docs/design/party-voices.md sections 3 and 6). Billy, Mike and Lance
+now talk in the dungeon, in bubbles over their heroes, and wait on the cathedral's steps in Ravenhold.
+- The bubble: the town's look, bigger (up to 3 lines of 28, the name in the class colour, pops open in 0.1 s), over the
+  speaker, clamped to the battle area, one at a time. It is never over an enemy's cast bar, a curio's window, the floor
+  map or a pending Backstab; it waits (up to `PARTY_HOLD_SEC`, 4 s) and is said when the spot is free, or dropped. In a
+  fight only one-line lines; a long line is cut when a fight begins. Dutch never speaks, a downed hero still does.
+- Pace: ambient lines `PARTY_AMBIENT_SEC` 25 to 45 s (they keep their own pace, apart from the 240 s same-moment gap),
+  moments at most one per `PARTY_BUBBLE_GAP_SEC` 8 s, about one turn in four a thread. The dungeon's moments moved from
+  the phone to the bubbles and gained the pull, a floor's start, a curio, the door, gold, the goblin, a hero down or
+  revived, loot left and a banked run (in Ravenhold, as a town bubble). Nothing goes into the game's chat any more for
+  them; the 20:00 chat, the call and the plug stay on the phone.
+- Name tags over Hudzor, Hixx and Arkbishop between fights (hidden in fights and while one speaks). Cosmetic idling,
+  drawn only: Hudzor hops and runs a step ahead and back, Hixx crouches over the fallen, Arkbishop sits at a stop, all
+  three hop when a boss goes down.
+- Ravenhold: the three stand on the great door's steps with their tags (outside the crowd's thirty names) and speak the
+  TOWN lines in the town's bubble (cap 26); the crowd's own chat waits while one of them speaks.
+- Found and fixed on the way: the 15 min no-repeat rule compared a line's template, not what was said, so a "{time}" line
+  could come twice; it now compares the filled text.
+- Balance: unchanged. The seeded sims (`good` and `idle`, seeds 1 to 3, and the 3-night run) are byte-identical to
+  0.167.0. The live area's frame cost with the bubble and tags on or off is the same within noise (13.8 ms each, headless
+  software rendering; `PK.benchLive`).
+- Tests: `test/bubbles.ts` (new: where a bubble may not be, one at a time, fight one-liners, the 8 s gap, a seeded 20 min
+  soak that checks every frame, Ravenhold); `test/party.ts` and `test/boys.ts` follow.
+
 ## 0.167.0 (2026-12-02)
 
 **The party's voices, part 1: the lines as data** (#248; docs/design/party-voices.md, party-lines.md). Billy (the charger),

@@ -78,6 +78,10 @@ earlier nights stays on. What is not in yet does not happen and is not shown: no
   40 s; then Let's go (#142; `chatDown`), and the night starts (its New tonight Heads-up first, #196). The message stays in The Boys' chat
   until the next call. Week two has no chat (nothing new): the phone comes up empty while the login plays, Let's go
   at 40 s.
+- **What the boys say in the dungeon** is not in the phone any more (#248, #249; [party-voices.md](party-voices.md)):
+  Billy, Mike and Lance talk in bubbles over their heroes in the dungeon and on the cathedral's steps in Ravenhold, from
+  the pool in [party-lines.md](party-lines.md). The phone's Boys' chat keeps the real-life lines (the raid invite, your
+  missed call, Raid night, her on her way, a clean tab-out); `BOYS_MOVED` in `data/boys.ts` lists the moments that moved.
 - **The launch** (#127, the v2 redesign; [aoj-world.md](aoj-world.md) §6 to §7b; `systems/launch.ts`,
   the screens `render/page/aoj.js` and `logos.js`, the sound `ui/launchSound.ts`): before the first night the PC
   launches Age of Judgment on the monitor for 40 s (`LAUNCH_SEC`) while the boys' first chat comes in. Not interactive:

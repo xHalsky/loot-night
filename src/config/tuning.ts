@@ -179,7 +179,10 @@ export const T = {
   BOYS_RANDOM_SEC: [150, 240] as [number, number],   // a line with no moment of its own, now and then in the dungeon
   BOYS_THREAD_MAX: 30,            // The Boys' chat keeps this many lines
   // the party's voices (#248; docs/design/party-voices.md): text pacing only, no effect on play
-  PARTY_TEXT_GAP_SEC: 40,         // the Boys' chat, until the bubbles take the dungeon's lines (#249): between two posts
+  PARTY_BUBBLE_GAP_SEC: 8,        // the bubbles (#249): at most one triggered line this often
+  PARTY_AMBIENT_SEC: [25, 45] as [number, number],   // ...and a line with no moment of its own, now and then in the dungeon
+  PARTY_HOLD_SEC: 4,              // a moment that can't be shown yet (a cast bar, a curio's window) waits this long, then it's gone
+  PARTY_TEXT_GAP_SEC: 40,         // the Boys' chat (the real-life lines only since #249): between two posts
   PARTY_SAME_GAP_SEC: 240,        // two lines for the same moment
   PARTY_REPEAT_SEC: 900,          // a line is not said again within 15 min (night seconds, counted across the nights)
   PARTY_THREAD_ONE_IN: 4,         // about one turn in four is a thread (a 2 to 4 line exchange)

@@ -27,8 +27,8 @@ export const BOYS_LINES: Partial<Record<BoysTrigger, Say[][]>> = {
 /** The in-dungeon moments now said by the party's voices: the old trigger and the doc's. */
 export const BOYS_MOVED: Partial<Record<BoysTrigger, string>> = {
   wipe: 'WIPE', wipeTrash: 'WIPE', oneShot: 'CRIT', combo: 'CRIT', mageBoss: 'MAGE_KILLS_BOSS', bossStart: 'BOSS_START',
-  bossKill: 'BOSS_DOWN', partyLow: 'LOW', backstab: 'BACKSTAB', cleanRun: 'BANKED', legendary: 'LEGEND', upgrade: 'UPGRADE',
-  dmgBuff: 'BUFF', random: 'AMBIENT',
+  bossKill: 'BOSS_DOWN', partyLow: 'LOW', backstab: 'BACKSTAB', legendary: 'LEGEND', upgrade: 'UPGRADE',
+  dmgBuff: 'BUFF',   // 'random' (the odd line) is the party's own ambient timer now
 };
 /** Cut in section G (film quotes that fit no lens): the moment still happens, nobody says anything. */
 export const BOYS_CUT: BoysTrigger[] = ['badDrop', 'tired', 'build', 'cheap', 'slow', 'trashStart'];

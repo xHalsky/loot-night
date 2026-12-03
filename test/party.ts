@@ -55,7 +55,8 @@ ok(!partySay('FIGHT'), 'one voice at a time: nothing while a line is up');
 tick(first.sec + 0.1);
 ok(!partySay('PULL'), `the same moment waits ${T.PARTY_SAME_GAP_SEC} s`);
 tick(T.PARTY_SAME_GAP_SEC);
-ok(partySay('PULL'), '...then speaks again');
+let again = partySay('PULL'); for (let i = 0; i < 40 && !again; i++) { tick(0.5); again = partySay('PULL'); }   // (the ambient line may be up, or a thread running)
+ok(again, '...then speaks again');
 n = night('walk');
 ok(!partySay('PULL') && !partySay('CRIT'), 'a fight line never in a walk');
 n.phase = 'battle';
@@ -82,6 +83,7 @@ for (let s = 0; s < 20 * 60 * 30; s++) {
 ok(shown.length > 40, `the soak said ${shown.length} lines in 20 min`);
 const last: Record<string, number> = {}; let twice = 0;
 for (const { u, at } of shown) { const k = u.who + '|' + u.text; if (k in last && at - last[k] < T.PARTY_REPEAT_SEC) twice++; last[k] = at; }
+if (twice) { const seen2: Record<string, number> = {}; for (const { u, at } of shown) { const k = u.who + '|' + u.text; if (k in seen2 && at - seen2[k] < T.PARTY_REPEAT_SEC) console.log('DUP', k, u.trigger, u.thread, (at - seen2[k]).toFixed(1)); seen2[k] = at; } }
 ok(twice === 0, `no line twice in 15 min (${twice})`);
 let overlap = 0; for (let i = 1; i < shown.length; i++) if (shown[i].at < shown[i - 1].at + shown[i - 1].sec - 1e-6) overlap++;
 ok(overlap === 0, `one voice at a time (${overlap} overlaps)`);

@@ -45,6 +45,7 @@ declare module 'virtual:pagekit' {
     titleFs(): { x: number; y: number; w: number; h: number } | null;
     townPoint(id: string): [number, number] | null;
     benchTown(n: number): number | null;
+    benchLive(n: number, bare?: boolean): number | null;
     crowdShow(v: string | null): void;
     crowdQuarters(split: number): number[];
     townMaps(x0: number, y0: number, w: number, h: number): { bt: number[][]; dep: number[][] };

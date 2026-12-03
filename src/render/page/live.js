@@ -491,7 +491,7 @@ function liveBattleArea(ctx, vm, t) {
   LIVE_SEE.k += ((vm.see ? 1 : 0) - LIVE_SEE.k) * Math.min(1, dt * SEE_RATE);
   // the party in marching order, from the front (right)
   PARTY.length = 0;
-  for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, walk: m.walk, dy: m.dy, hide: m.hide });
+  for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, walk: m.walk, dy: m.dy, dx: m.dx, b: m.b, hide: m.hide });
   const bs = (vm.party.find((m) => m.strike) || {}).strike || null;   // Backstab under way (#228)
   const battle = vm.mode === 'battle';
   const r = drawDungeon(F, t, {
@@ -567,6 +567,7 @@ function liveBattleArea(ctx, vm, t) {
   });
   bind(F); CLIP = null;
   // over the scene: HP bars, marks, casts, numbers
+  (vm.tags || []).forEach(friendTag);   // between fights, who is who (#249)
   vm.party.forEach((m) => { if (!m.fade) hpBar(m.x, 120, m.down ? 0 : m.hp); });   // gone through the door: no bar (#178)
   vm.enemies.forEach((e) => {
     if (e.dead) return;
@@ -580,6 +581,7 @@ function liveBattleArea(ctx, vm, t) {
   for (const f of vm.floaters) floater(f.text, Math.round(f.x), Math.round(f.y), P[LIVE_IDX[f.idx] || 'moon'], f.big);
   if (vm.juice) for (const c of vm.juice.casts) castCallout(c);   // the skill's name over the caster (#192), a buff's or a heal's icon over it (#193)
   for (const f of vm.flies) text(f.text, Math.round(f.x), Math.round(f.y), 'tiny', P[LIVE_IDX[f.idx] || 'moon'], { align: 'c', outline: P.void });
+  if (vm.bubble) partyBubble(vm.bubble);   // what the party says (#249): over the speaker, under the HUD
   // the corner, the portal, the buffs
   cornerOverlay(vm.corner, t, true);
   if (!vm.fallen) {   // the party has fallen (#234): the portal goes
@@ -990,7 +992,7 @@ function livePanelAll(ctx, st, t) {
 function liveTown(ctx, st, t) {
   LIVE_HITS = [];
   for (const [id, b] of Object.entries(st.build)) BUILD[id] = { ...BUILD[id], fx: (l) => b.fx[l] ?? '', cost: b.cost };
-  screenTown(ctx, t, { live: { levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, gate: st.gate, gateOpen: st.gateOpen, glint: st.glint }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null, runCard: st.runCard });
+  screenTown(ctx, t, { live: { levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, gate: st.gate, gateOpen: st.gateOpen, glint: st.glint, party: st.party }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null, runCard: st.runCard });
   // #230: each building by its own pixels (the layer's tag map, props included; the cathedral its whole mass), then
   // the trade signs and the cathedral's plaque over them
   const L = ISO_LAYER;

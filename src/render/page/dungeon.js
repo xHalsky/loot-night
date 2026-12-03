@@ -341,7 +341,7 @@ function drawDungeon(F, t, o = {}) {
     TAG = n + 1;
     // out of battle the rogue carries his daggers reverse-gripped; walking, he runs his own gait (phase quantized to 8 frames)
     const wp = wk ? Math.floor((((t / ROGUE_WALK.T) + m.ph * 0.2) % 1) * ROGUE_WALK.frames) / ROGUE_WALK.frames : null;
-    PARTY_DRAW[m.id](m.x + (m.lunge || 0), y0, s, b, t, !o.battle, wp, wk ? null : m.swing);
+    PARTY_DRAW[m.id](m.x + (m.lunge || 0) + (m.dx || 0), y0, s, m.b != null ? m.b : b, t, !o.battle, wp, wk ? null : m.swing);   // (dx, b: the idling, #249)
     TAG = 0; MAT = M_STONE;
   });
   lights.push({ x: CX, y: 292, r: 190, i: 0.42, c: COLD, sy: 1.6 });

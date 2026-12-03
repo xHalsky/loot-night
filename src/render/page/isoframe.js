@@ -214,14 +214,14 @@ function crowdPeople(S) {
   }
   return out.sort((p, q) => p.i + p.j - (q.i + q.j));
 }
-let CROWD_LIVE = null, CROWD_T = null;
+let CROWD_LIVE = null, CROWD_T = null, TRIO_HEADS = [], TRIO_SAY = null;
 let CROWD_SHOW = null;   // review stills (#236): 'posts' shows only the traders and guards, no chat
 // the chat (§2): one bubble at most, a random player (never the same twice in a row), a random line (none again until
 // the list is used up), 2.2 s + 0.08 s a character (2.6 to 4.4), then 1.2 to 3.4 s of nothing; on real time
 const CHAT = { cur: null, next: 1.5, last: null, used: new Set(), log: [] };   // log: the last lines said (the tests read it)
 function chatPick(t, heads, taken) {
   if (CHAT.cur && t >= CHAT.cur.e) { CHAT.cur = null; CHAT.next = t + 1.2 + Math.random() * 2.2; }
-  if (CHAT.cur || t < CHAT.next) return;
+  if (CHAT.cur || t < CHAT.next || TRIO_SAY) return;   // (and none while one of the party is speaking, #249)
   if (CHAT.used.size >= MMO_LINES.length) CHAT.used.clear();
   const free = MMO_LINES.filter((l) => !CHAT.used.has(l)), line = free[Math.floor(Math.random() * free.length)];
   const dur = Math.max(2.6, Math.min(4.4, 2.2 + 0.08 * line.length));
@@ -235,6 +235,27 @@ function chatPick(t, heads, taken) {
   CHAT.log.push(CHAT.cur); if (CHAT.log.length > 200) CHAT.log.shift();
 }
 const overlap = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+// the three on the great door's steps (#249): Hudzor, Hixx and Arkbishop wait for Dutch, outside the crowd's thirty names.
+// Their tags are in their class colours; the one speaking has none and says his line in the town's bubble (style B).
+const TRIO = [   // tx, ty: where the tag sits against the head (the three tags must not stand on each other)
+  { hero: 'mage', p: { name: 'Hudzor', cls: 'mage', rar: 'epic' }, i: 31.0, j: 39.0, z: 0.7, f: 1, hop: 0.9, tx: -4, ty: 0 },
+  { hero: 'rogue', p: { name: 'Hixx', cls: 'rogue', rar: 'legendary' }, i: 33.5, j: 33.5, z: 1.4, f: 1, tx: 0, ty: -9 },
+  { hero: 'healer', p: { name: 'Arkbishop', cls: 'cleric', rar: 'uncommon' }, i: 39.0, j: 31.0, z: 0.7, f: -1, tx: 4, ty: 0 },
+];
+function townTrio(F, t, lights, L) {
+  const heads = [];
+  for (const m of TRIO) {
+    const [x0, y0] = isoP(m.i, m.j, m.z), x = Math.round(x0), y = Math.round(y0), d = m.i + m.j;
+    let dy = 0; if (m.hop) { const q = (t * m.hop) % 1; if (q < 0.16) dy = -Math.round(Math.sin(q / 0.16 * Math.PI) * 3); }
+    const vis = !(L.DEP[(y - 6) * W + x] > d + 2);
+    PUT_DEP = L.DEP; PUT_D = d + 2; PUT_FADE = 1;
+    mulEllipse(x + 0.5, y + 0.8, 4, 1.3, 0.7);
+    TAG = 50; playerFig(x, y + dy, m.p, t, 0, m.f, 'big'); TAG = 0; PUT_DEP = null;
+    lights.push(playerLight(x, y, m.p, true, 0.5));
+    heads.push({ hero: m.hero, p: m.p, x: x + 1, y: y - 11 + dy, tx: m.tx, ty: m.ty, vis });
+  }
+  return heads;
+}
 /** The people, after the rain and before the actor pass: returns the players' heads for the names and the bubble. */
 function townCrowd(F, t, lights, L, levels) {
   if (!CROWD_LIVE) CROWD_LIVE = crowdSim((Math.random() * 4294967296) >>> 0, levels);
@@ -272,6 +293,9 @@ function crowdUI(t, heads0, taken, ui) {
   let bub = null;
   if (spk) { const r = bubbleRect(spk.x, spk.y - 6, c.line, spk.p); if (!taken.some((q) => overlap(r, q))) bub = r; }
   const used = taken.slice(); if (bub) used.push(bub);
+  // the party on the steps (#249): their tags first, in class colours (none for the one speaking): the crowd's names yield to them
+  const ps = TRIO_SAY, sp = ps ? TRIO_HEADS.find((h) => h.hero === ps.hero) : null;
+  TRIO_HEADS.forEach((h) => { if (h === sp || !h.vis) return; const w = (h.p.tagW ??= measure(h.p.name, 'tiny') + 2), r = [h.x + h.tx - w / 2, h.y + h.ty - 7, w, 8]; if (!taken.some((q) => overlap(r, q))) { used.push(r); nameTag(h.x + h.tx, h.y + h.ty, h.p); } });
   // the names: nearest the viewer first; one that would overlap a name, a sign, the hovered building, the tooltip or
   // the bubble waits; none for a hidden body or for the one speaking
   heads.filter((h) => h.vis && !(spk && h === spk)).sort((a, b) => b.foot - a.foot).forEach((h) => {
@@ -280,6 +304,7 @@ function crowdUI(t, heads0, taken, ui) {
     used.push(r); nameTag(h.x, h.y, h.p);
   });
   if (bub) chatBubble(spk.x, spk.y - 6, c.line, 'B', spk.p, t - c.s);
+  if (sp) { const r = bubbleRect(sp.x, sp.y - 6, ps.line, sp.p); if (!taken.some((q) => overlap(r, q)) && !(bub && overlap(r, bub))) chatBubble(sp.x, sp.y - 6, ps.line, 'B', sp.p, ps.age); }
 }
 
 // the tooltip's lines: the game's own words (#222), as the 0.150 town gave them (town.js SPOTS and BUILD)
@@ -319,6 +344,8 @@ function isoFrame(F, t, lights, L, o) {
   if (!o.noLife) {
     rainFx(F, t, 140, (x, y) => { const [i, j] = isoInv(x, y); return cZone(i, j) >= 1 && cZone(i, j) <= 3; });
     heads = townCrowd(F, t, lights, L, o.live && o.live.levels);   // the people after the rain (#231, #233)
+    TRIO_SAY = o.live && o.live.party ? o.live.party.say : null;
+    if (o.live && o.live.party) TRIO_HEADS = townTrio(F, t, lights, L); else TRIO_HEADS = [];   // the party on the steps (#249)
   }
   outline(F);   // the actor pass: the people's outline, rim and lift
   const gl = o.live && o.live.glint;   // the party is back (#234): the saint's spark glints once

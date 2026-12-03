@@ -4,8 +4,7 @@ import { S, type Night, type Item } from '../core/state';
 import { pick, rand } from '../core/rng';
 import { maxHp, heroPower } from './stats';
 import { BOYS_LINES, BOYS_MOVED, BOYS_ONCE, type BoysTrigger } from '../data/boys';
-import { partyNote, partySay, partyUpdate, setPartySink } from './party';
-import { WHO } from '../data/party';
+import { partyNote, partySay, partyUpdate } from './party';
 import { on } from './week';
 
 // The boys' chat between the calls (#109; data/boys.ts): a game moment posts one of its lines in The Boys' chat, quiet
@@ -22,19 +21,23 @@ function P(): Pace | null {
 }
 const clockNow = () => S.g.night?.threat ?? 0;
 
-// Until the bubbles over the party take the dungeon's lines (#249), the party's voices are posted here, in The Boys' chat.
+// The in-dungeon moments are the party's voices (#248; systems/party.ts, shown as bubbles over the party, #249): they
+// pace themselves (8 s between triggered lines, 25 to 45 s between ambient ones). The old gate below still runs, and
+// still burns the old draw per post, so the seeded nights play exactly as before; it paces only the real-life lines
+// that stay in The Boys' chat on the phone.
 function post(lines: [string, string][]) {
   const n = S.g.night; if (!n) return;
   const th = (S.g.boysThread ??= []), now = { night: S.g.nightsPlayed, day: S.g.day ?? S.g.nightsPlayed, clock: Math.floor(n.clock) };
   for (const [who, text] of lines) th.push({ s: 'l', text: `${who}: ${text}`, ...now });
   if (th.length > T.BOYS_THREAD_MAX) th.splice(0, th.length - T.BOYS_THREAD_MAX);
 }
-setPartySink({ gapSec: T.PARTY_TEXT_GAP_SEC, show: u => post([[WHO[u.who].name, u.text]]) });
 
 /** A moment in the night: maybe a line (or an exchange) in The Boys' chat. */
 export function boysSay(trigger: BoysTrigger): boolean {
   const p = P(), n = S.g.night;
   if (!p || !n || S.g.screen !== 'night') return false;
+  const moved = BOYS_MOVED[trigger];
+  if (moved) partySay(moved);   // the party's own pacing (#249)
   const t = clockNow();
   if (t - p.last < T.BOYS_GAP_SEC) return false;
   if (BOYS_ONCE.includes(trigger) ? p.once.has(trigger) : t - (p.byTrigger[trigger] ?? -1e9) < T.BOYS_SAME_GAP_SEC) return false;
@@ -42,8 +45,6 @@ export function boysSay(trigger: BoysTrigger): boolean {
   const pool = BOYS_LINES[trigger];
   if (!pool) {
     Math.random();   // the old pick's draw, burned: the seeded nights play exactly as before (#248)
-    const moved = BOYS_MOVED[trigger];
-    if (moved) partySay(moved);
     return true;
   }
   let lines = pool;
@@ -54,9 +55,9 @@ export function boysSay(trigger: BoysTrigger): boolean {
 /** An item that would raise someone's power (the bag's upgrade arrow). */
 export function isUpgradeForSomeone(it: Item): boolean { return it.identified && S.g.heroes.some(h => canWear(h, it) && heroPower(h, { [it.slot]: it }) > heroPower(h)); }
 /** A hero went down this run: a banked run is not a clean one. */
-export function boysNoteDown() { const p = P(); if (p) p.downRun = S.g.night?.run ?? null; partyNote('revive'); }   // ...and one more revive owed: Lance's count (#248)
+export function boysNoteDown() { const p = P(); if (p) p.downRun = S.g.night?.run ?? null; partyNote('revive'); partySay('DOWN'); }   // ...and one more revive owed: Lance's count (#248)
 /** The run is banked: a clean one (nobody went down) gets Lance's line. */
-export function boysRunBanked() { const p = P(), r = S.g.night?.run; if (p && r && p.downRun !== r) boysSay('cleanRun'); }
+export function boysRunBanked() { const p = P(), r = S.g.night?.run; partySay('BANKED'); if (p && r && p.downRun !== r) boysSay('cleanRun'); }
 
 /** Each frame: the moments that are states (the party low, Raid night? open) and the odd line in the dungeon. */
 export function updateBoys(dt: number) {

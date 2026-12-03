@@ -29,7 +29,7 @@ import { positionMult, auraTaken, auraCrit, auraCd, heroById, hookLine, shoveLin
 import { legendOn, setOn } from './gear';
 import { skillOwned, rule, heroFx, autocastOn } from './tree';
 import { boysSay, boysNoteDown } from './boys';
-import { partyNote } from './party';
+import { partyNote, partySay } from './party';
 
 let enemyUid = 1;
 /** Who dealt what, for the balance check (#228; test/sim.ts prints it with STATS=1). Counting only: no effect on play. */
@@ -92,6 +92,7 @@ export function spawnBattle(floor: number, boss: boolean, elite: boolean) {
   const n = N();
   boysSay(boss ? 'bossStart' : 'trashStart');   // the boys' chat (#109)
   partyNote('pull');   // Billy's count of pulls tonight (#248)
+  if (!boss) partySay('PULL');
   const pool = ENEMIES.filter(d => (d.from ?? 1) <= floor && !d.breaker);
   const size = Math.round(Math.min(T.PACK_MAX, T.PACK_MIN + Math.floor(floor / 2)) * (n.cond === 'swarm' ? 1 + T.COND_SWARM_PACK : 1));
   const defs: EnemyDef[] = boss ? [bossFor(floor, T.CHECKPOINT_EVERY)] : [];
@@ -304,6 +305,7 @@ function castUlt(h: Hero, st: ReturnType<typeof heroStats>, mult: number, me: { 
   }
   if (h.id === 'healer') {
     sfx.skill('miracle'); toast(`${heroLabel(h.id)}: MIRACLE!`, '#f2b84b');
+    if (S.g.heroes.some(x => x.downed)) partySay('REVIVE');
     S.g.heroes.forEach(x => { if (x.downed) reviveHero(x, 1); x.hp = maxHp(x); vfx('heal', heroCenter(S.g.heroes.indexOf(x)), undefined, T.VFX_SEC.heal); juice('heal', heroCenter(S.g.heroes.indexOf(x)), 0, { hero: S.g.heroes.indexOf(x) }); });
     if (legendOn('vigil')) { n.ward = Math.max(n.ward, T.LEGEND_VIGIL_WARD_SEC); vfx('ward', heroCenter(1), undefined, 0.8); }   // Vigil Censer
   }
@@ -739,7 +741,7 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
       layFallen(e);   // #154: it crumbles where it stood and leaves its pile of iron bones
       if (n.cond === 'haunted') n.noise = Math.min(100, n.noise + T.COND_HAUNTED_NOISE);
       if (e.boss) {
-        n.noise += T.NOISE_BOSS_KILL; toast(`${e.name} defeated!`, '#f2b84b'); boysSay('bossKill');
+        n.noise += T.NOISE_BOSS_KILL; toast(`${e.name} defeated!`, '#f2b84b'); boysSay('bossKill'); partyNote('boss');
         n.enemies.forEach(x => { if (x !== e && x.hp > 0) { x.hp = 0; x.maxHp = 0; } });   // without the boss the rest run
         n.reserve = [];
         if (N().run) N().run!.oath = false;   // the Pilgrim's oath is kept: the portal opens again

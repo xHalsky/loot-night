@@ -27,6 +27,8 @@ import { CURIO_BY_ID } from '../data/curios';
 import { goblinPos } from '../ui/monitor';
 import { goblinMult } from '../systems/goblin';
 import { POS_X, ENEMY_SLOTS, FLOOR_Y, MID_SLOT } from '../core/arena';
+import { bubbleNow } from '../ui/partyBubbles';
+import { emote } from '../systems/party';
 import { floorName, tilesetOf, placeOf, CRYPT_NAME } from '../data/floorNames';
 import { unbanked } from '../systems/run';
 import { isLocked, entryName, lootHolding, landed } from '../systems/loot';
@@ -475,6 +477,11 @@ export function heroX(i: number): number {
 }
 
 // ---- the town (V2, #53; grid doc §6): Ravenhold, the hovered building's halo and card; a service holds its halo
+/** The three on the cathedral's steps (#249): what one of them says now, in the town's bubble, or nothing. */
+function townParty() {
+  const pb = bubbleNow();
+  return { say: pb ? { hero: pb.hero, name: pb.name, line: pb.lines.join(' '), age: pb.age } : null };
+}
 function townView(hov: string | null) {
   const g = S.g, n = N(), build: Record<string, { fx: string[]; says: string[]; cost: number[][] }> = {}, levels: Record<string, number> = {};
   for (const c of CITY) { build[c.id] = { fx: ['', ...c.effect], says: ['', 1, 2, 3].map(l => (l ? buildSays(c, l as number) : '')), cost: c.gold.map((gg, k) => [gg, c.mats[k]]) }; levels[c.id] = g.furniture[c.id] ?? 0; }
@@ -485,7 +492,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   const g = S.g, n = N();
   const fl = fallenNow(), fallen = fl ? { t: fl.t, B: T.FALLEN, first: fl.first, skip: fl.skip, town: fl.town, floor: fl.floor, items: fl.items, gold: fl.gold, souls: fl.souls } : null;   // the party has fallen (#234)
   if (n.location === 'town' && n.townTab === 'tree' && !fl) return { tree: treeView(treeHov ?? n.treeSel ?? null) };
-  if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), gateOpen: T.GATE_OPEN_SEC, ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: fl ? fl.t - T.FALLEN.town : null }, fade: gateFade(), fallen };   // the cathedral's doors opening, the town fading to black (#210)
+  if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), gateOpen: T.GATE_OPEN_SEC, ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: fl ? fl.t - T.FALLEN.town : null, party: townParty() }, fade: gateFade(), fallen };   // the cathedral's doors opening, the town fading to black (#210)
   // a path taken (#181): the map stays, the taken card lit, and fades to black while the party goes down the stair
   if (n.phase === 'descend' && n.paths) return { paths: pathsView(n.descend?.k ?? -1, 0), fade: Math.min(1, n.phaseT / T.DESCEND_FADE_SEC) };
   if (n.phase === 'mapChoice' && n.paths) return { paths: pathsView(hov, hovT) };
@@ -498,7 +505,9 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
     const ex = n.phase === 'exit' ? exitPose(position) : null;
     const en = n.phase === 'enter' ? enterPose(position) : null;   // the way in (#211): out of the doorway's dark, down off its sill
     const sv = h.strike ? strikeView(h, position) : null;   // Backstab (#228): out of the line
+    const ip = idlePose(h.id, position, n.phase === 'walk' && !holding, holding || n.phase === 'loot', !!(n.corpses && n.corpses.length), h.downed || !!h.strike || !!ex || !!en);
     return { id, x: heroX(position), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / T.SWING_SEC : null,
+      ...(ip ? ip : {}),
       ...(sv ? { strike: sv, hide: sv.mode !== 'tell', dy: sv.mode === 'tell' ? 1 : 0 } : {}),
       ...(ex ? { walk: ex.k < 1, fade: ex.k, dy: -Math.round(ex.k * 5), hide: ex.k >= 1 } : {}),
       ...(en ? { walk: en.walking, fade: en.k, dy: -Math.round(en.k * 5), hide: en.k >= 1 } : {}) };
@@ -579,12 +588,34 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
     open: e.shut >= 0 ? Math.max(0, 1 - e.shut / (e.big ? T.ENTRY_SHUT_SEC : T.ENTRY_SHUT_SMALL_SEC)) : e.big ? 1 : Math.min(1, n.phase === 'enter' ? n.phaseT / T.ENTRY_OPEN_SEC : 1) } : null;
   // the front layer goes see-through (#214): in a fight, and while the party stands for loot or a curio
   const see = n.phase === 'battle' || n.phase === 'loot' || n.phase === 'curio' || holding;
-  return { fallen, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle' && !fl, bank: bankLabel(u), portalTip: portalTip(n.phase === 'battle'), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  const pb = bubbleNow();   // what the party says (#249): over the speaker, one at a time
+  const bubble = pb ? { x: heroX(pb.index), name: pb.name, idx: HERO_IDX[pb.hero] ?? 'moon', lines: pb.lines, age: pb.age, left: pb.sec - pb.age, down: pb.down } : null;
+  // the name tags (#249): over Hudzor, Hixx and Arkbishop while the party walks or stops, not in a fight, not over the one speaking
+  const tags = n.phase === 'walk' || n.phase === 'loot' ? order.map(({ h }, position) => ({ h, position })).filter(({ h, position }) => h.id !== 'knight' && !h.strike && !(pb && pb.hero === h.id) && !(n.phase === 'walk' && n.pack && n.pack.spot >= 0 && n.pack.spot < T.PACK_ALERT_SEC) && position >= 0)
+    .map(({ h, position }) => ({ x: heroX(position), name: HERO_NAME[h.id], idx: HERO_IDX[h.id] ?? 'moon', down: h.downed })) : [];
+  return { fallen, bubble, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle' && !fl, bank: bankLabel(u), portalTip: portalTip(n.phase === 'battle'), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null };
 }
 
 // ---- the hit feel (#192): the moments the rules logged (systems/battle.ts juice()), for the page; the shake and the
 // hit-stop for the renderer
+/** The party's idling (#249), drawn only: Hudzor hops at a stop and now and then runs a step ahead and back, Hixx crouches
+ *  over the fallen while the party stands, Arkbishop sits at a stop longer than two seconds, and when a boss goes down they
+ *  all hop. Nothing here moves the formation or touches the rules: an offset on the picture, from the clock. */
+function idlePose(id: string, position: number, walking: boolean, stopped: boolean, corpses: boolean, off: boolean): { dx?: number; dy?: number; b?: number } | null {
+  if (off || (S.g.night?.phase !== 'walk' && S.g.night?.phase !== 'loot')) return null;
+  const now = performance.now() / 1000, hop = (k: number) => k >= 0 && k <= 1 ? -Math.round(Math.sin(k * Math.PI) * 3) : 0;
+  const bk = now - emote.bossAt / 1000;
+  if (bk >= 0 && bk < 1.6) return { dy: hop((bk + position * 0.12) % 0.8 / 0.5) };   // boss down: all three hop
+  const ph = position * 3.7;
+  if (id === 'mage') {
+    if (walking) { const k = ((now + ph) % 23) / 2.4; return k <= 1 ? { dx: Math.round(Math.sin(k * Math.PI) * 9) } : null; }   // runs a step ahead and back
+    const q = (now + ph) % 11; return { dy: hop(q / 0.5) + hop((q - 0.6) / 0.5) };   // two hops at a stop
+  }
+  if (id === 'rogue' && stopped && corpses && ((now + ph) % 14) < 6) return { b: 3 };   // crouched over the fallen
+  if (id === 'healer' && stopped && ((now + ph) % 30) > 2 && ((now + ph) % 30) < 14) return { b: 5 };   // sits once the stop is a while
+  return null;
+}
 const HERO_IDX: Record<string, string> = { knight: 's6', rogue: 'copper', mage: 'arcane', healer: 'g6' };
 function juiceView() {
   const n = N(), all = n.juice ?? [];

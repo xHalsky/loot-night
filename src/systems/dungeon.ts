@@ -24,6 +24,7 @@ import { planCurios, approachCurio, walkCurio, updateCurio, curioFloorEnd, battl
 import { FEATURES, CONDITIONS, type PathCard, type FeatureId, type ConditionId } from '../data/routes';
 import { triggerDog } from './pets';
 import { boysSay } from './boys';
+import { partySay } from './party';
 
 export const isBossBattle = () => { const n = N(); return !n.curioFight && n.floor % T.CHECKPOINT_EVERY === 0 && n.battleIdx === T.BATTLES_PER_FLOOR - 1; };
 
@@ -45,6 +46,7 @@ function startFloor(map: MapKind | 'plain', card?: PathCard, big = false) {
   n.deepest = Math.max(n.deepest, n.floor);
   S.g.mapPath[n.floor] = map === 'plain' ? (n.floor % T.CHECKPOINT_EVERY === 0 ? 'boss' : 'plain') : map;   // the dungeon map (#48)
   if (n.run) n.run.deepest = Math.max(n.run.deepest, n.floor);
+  partySay('FLOOR_START');
   if (map === 'shrine') {
     S.g.heroes.forEach(h => { reviveHero(h, 1); h.hp = maxHp(h); });
     toast('Shrine: party healed and revived', '#6fcf7f'); sfx.revive();
@@ -162,7 +164,7 @@ export function updateDungeon(realDt: number) {
   if (n.goblin) {   // #245: running, he counts up to his time on this floor; caught, the escape timer stops and his catch animation plays
     const g = n.goblin;
     if (g.caught !== null) { g.caught += dt; if (g.caught >= T.GOBLIN_CATCH_SEC) n.goblin = null; }
-    else { g.t += dt; if (g.t >= g.dur) { n.goblin = null; toast('The loot goblin escaped.', '#a999bd'); sfx.goblinLost(); } }
+    else { g.t += dt; if (g.t >= g.dur) { n.goblin = null; partySay('GOBLIN_ESCAPED'); toast('The loot goblin escaped.', '#a999bd'); sfx.goblinLost(); } }
   }
   // the Blood pact (#52, 1.5b): heroes bleed outside fights, never below 1 HP
   const pact = blessCount('altar');
@@ -192,7 +194,7 @@ export function updateDungeon(realDt: number) {
         if (n.door.x <= T.DOOR_X) {
           n.door.x = T.DOOR_X;
           if (holdAtDoor()) return;   // #189: the floor has stopped short of the edge; a rare+ still lying there holds the march out
-          n.phase = 'exit'; n.phaseT = 0; sfx.aoj('door');
+          n.phase = 'exit'; n.phaseT = 0; sfx.aoj('door'); partySay('DOOR');
         }
       } else if (n.phaseT >= T.DOOR_PLANT_SEC && doorFits()) plantDoor();
       return;
@@ -219,7 +221,7 @@ export function updateDungeon(realDt: number) {
         gainSouls(T.SOULS_PER_BOSS);
         toast(`Checkpoint: runs can start at floor ${n.checkpoint}. +${T.SOULS_PER_BOSS} Souls.`, '#8fb3ff');
       }
-      if (!n.goblin && (n.floorMap === 'goblin' || chance(T.GOBLIN_CHANCE * (n.goodDog > 0 ? T.GOOD_BOY_GOBLIN : 1)))) { spawnGoblin(); toast('A LOOT GOBLIN!', '#f2b84b'); sfx.goblin(); }
+      if (!n.goblin && (n.floorMap === 'goblin' || chance(T.GOBLIN_CHANCE * (n.goodDog > 0 ? T.GOOD_BOY_GOBLIN : 1)))) { spawnGoblin(); partySay('GOBLIN'); toast('A LOOT GOBLIN!', '#f2b84b'); sfx.goblin(); }
       n.battleIdx++;
       n.phase = 'walk'; n.phaseT = 0; n.linger = T.LOOT_LINGER_SEC;   // the party stays while the loot lies there (#190)
     } else if (r === 'wipe') wipe();
@@ -302,7 +304,7 @@ export function catchGoblin() {
   const n = N();
   const g = n.goblin;
   if (!g || g.caught !== null) return;   // a second click while he is being caught does nothing (#245)
-  g.x = goblinX(g); g.caught = 0;   // he stays for his animation; the drops are rolled now, so a floor's end mid-animation loses nothing silently
+  partySay('GOBLIN_CAUGHT'); g.x = goblinX(g); g.caught = 0;   // he stays for his animation; the drops are rolled now, so a floor's end mid-animation loses nothing silently
   const den = n.floorMap === 'goblin', count = den ? T.GOBLIN_DEN_DROPS : T.GOBLIN_DROPS;
   const [lo, hi] = T.GOBLIN_SPILL_CLAMP;
   rollBattleDrops(n.floor, { count, minRare: true, at: T.GOBLIN_SPILL_DX.slice(0, count).map(dx => Math.max(lo, Math.min(hi, g.x + dx))), spill: T.GOBLIN_SPILL_AT, clamp: [lo, hi] });   // they spill from his sack, toward the party
@@ -315,7 +317,7 @@ export function useFeather(id: string) {
   const downed = S.g.heroes.find(h => h.downed);
   if (!downed) { toast('Nobody is down.', '#a999bd'); return; }
   removeEntry(id);
-  reviveHero(downed, T.FEATHER_REVIVE_PCT);
+  reviveHero(downed, T.FEATHER_REVIVE_PCT); partySay('REVIVE');
   toast(`${heroLabel(downed.id)} revived!`, '#ff7ab8'); sfx.revive();
 }
 

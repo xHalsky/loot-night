@@ -116,6 +116,31 @@ function curioWindow(st, t) {
   return by0;
 }
 
+
+// The party's bubble (#249; party-voices.md section 3): the town bubble's plate (a dark s1 fill, an s3 edge with cut corners,
+// a 1 px tail, a soft drop shadow, popping open from its middle row in 0.1 s), bigger: the speaker's name in his class colour,
+// then up to three lines of Tiny5 in moon. Over the speaker's HP bar, inside the battle area; never under the skill bar.
+const PB_BOTTOM = 112;
+function partyBubble(b) {
+  let tw = measure(b.name, 'tiny'); for (const l of b.lines) tw = Math.max(tw, measure(l, 'tiny'));
+  const w = tw + 9, h = 18 + 7 * (b.lines.length - 1) + 1;
+  let x = Math.round(b.x - w / 2), y = PB_BOTTOM - h;
+  x = Math.max(2, Math.min(BA_W - w - 2, x)); y = Math.max(BAND + 2, y);
+  const open = Math.max(0, Math.min(1, b.age / 0.1)), hh = Math.max(3, Math.round(h * open)), y0 = y + Math.round((h - hh) / 2);
+  shadowU(x, y0, w, hh, { k: 0.55, r: 2, dx: 1, dy: 2 });
+  rectI(x + 1, y0, w - 2, hh, P.s3); rectI(x, y0 + 1, w, hh - 2, P.s3);
+  rectI(x + 1, y0 + 1, w - 2, hh - 2, P.s1);
+  if (open < 1) return;
+  const tx = Math.max(x + 3, Math.min(x + w - 4, Math.round(b.x)));   // the tail points down at the speaker
+  rectI(tx - 1, y + h - 1, 3, 1, P.s1); putI(tx - 2, y + h - 1, P.s3); putI(tx + 2, y + h - 1, P.s3);
+  putI(tx - 1, y + h, P.s3); putI(tx, y + h, P.s1); putI(tx + 1, y + h, P.s3); putI(tx, y + h + 1, P.s3);
+  text(b.name, x + 4, y + 3, 'tiny', P[LIVE_IDX[b.idx] || b.idx] ?? P.moon);
+  b.lines.forEach((l, k) => text(l, x + 4, y + 11 + k * 7, 'tiny', P.moon));
+}
+
+/** The name over a friend's hero between fights (#249): small, in his class colour, over his HP bar. */
+function friendTag(t) { const w = measure(t.name, 'tiny'); text(t.name, Math.round(t.x - w / 2), 111, 'tiny', t.down ? P.s4 : P[LIVE_IDX[t.idx] || t.idx] ?? P.moon, { shadow: P.void }); }
+
 // ---------------------------------------------------------------- unit tags over the battle
 function hpBar(cx, y, f, foe) {
   const crit = foe || f < 0.35;

@@ -41,7 +41,7 @@ n.threat += T.BOYS_SAME_GAP_SEC + 1; boysSay('cleanTab'); ok(len() <= T.BOYS_THR
 // the odd line in the dungeon
 S.g.boysThread = []; n.location = 'dungeon'; n.phase = 'walk';
 for (let i = 0; i < T.BOYS_RANDOM_SEC[1] * 30 + 30; i++) { n.threat += 1 / 30; updateBoys(1 / 30); }
-ok(len() > 0, `a line now and then in the dungeon (${len()} in ${T.BOYS_RANDOM_SEC[1]} s)`);
+ok(len() === 0, `the odd line in the dungeon is the party's bubble now, not a text (${len()} texts in ${T.BOYS_RANDOM_SEC[1]} s)`);   // moved in 0.168.0 (#249)
 // the clock: "it's 20:15" only while it is about 20:15
 let late = false; for (let i = 0; i < 40; i++) { S.g = initialState(); S.g.day = 2; startNight(); S.g.screen = 'night'; S.g.night!.clock = 22 * 60; S.g.boysThread = []; boysSay('invite'); if (S.g.boysThread.some(l => l.text.includes("it's 20:15"))) late = true; }
 ok(!late, 'at 22:00 nobody says it is 20:15');

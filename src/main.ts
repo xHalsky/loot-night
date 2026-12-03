@@ -1,3 +1,6 @@
+import { partySay } from './systems/party';
+import { bubbleNow } from './ui/partyBubbles';
+import { partyBank } from './ui/prefs';
 import { skipFallen } from './systems/fallen';
 import './style.css';
 import { TRASH_TIP } from './data/items';
@@ -1517,7 +1520,7 @@ function drawPhone() {
 // the phone's chats scroll back (#140): drag the thread (a tap on a photo still opens it), or the wheel over it
 const phScroll = new Scroller();
 let phScrollRect: number[] | null = null, phScreenKey = '', phPending: { act: string; arg: string } | null = null;
-Object.assign((window as unknown as { __lootnight: object }).__lootnight, { feedScroll, phScroll, hold });   // for the tests
+Object.assign((window as unknown as { __lootnight: object }).__lootnight, { feedScroll, phScroll, hold, party: { say: partySay, bubble: bubbleNow, bank: partyBank } });   // for the tests
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tut: { T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
 const phXY = (ev: PointerEvent | WheelEvent) => canvasXY(phCanvas, ev);

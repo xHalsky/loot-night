@@ -17,6 +17,7 @@ import { LEGENDS, SETS, SET_SLOTS } from '../data/legendaries';
 import { legendOn } from './gear';
 import { boysSay, isUpgradeForSomeone } from './boys';
 import { takeGold, leftmostGold } from './gold';
+import { partySay } from './party';
 
 function round1(v: number) { return Math.round(v * 10) / 10; }
 /** A stat's base roll at this item level. Attack, HP and armor compound (ITEM_POWER_GROWTH a level, #52 1.2) to keep pace
@@ -203,6 +204,7 @@ export function rollBattleExtras() {
   if (chance(T.MAP_DROP_CHANCE)) out.push(mapEntry(pick(Object.keys(MAP_INFO) as MapKind[])));
   if (chance(T.FEATHER_DROP_CHANCE)) out.push(featherEntry());
   out.forEach(en => n.floorLoot.push({ entry: en, x: ENEMY_SLOTS[0].x + (Math.random() - 0.5) * 20, t: 0 }));
+  if (out.some(e => e.kind === 'item' && RARITIES.indexOf(e.item.rarity) >= 2)) partySay('DROP_RARE');
   if (out.length) sfx.dropFloor(false);
 }
 
@@ -288,6 +290,7 @@ function loseDrop(l: Night['floorLoot'][number], kind: 'gutter' | 'sink') {
   const n = N();
   n.floorLoot = n.floorLoot.filter(x => x !== l);
   n.lootGone.push({ x: l.x, r: l.entry.kind === 'item' ? l.entry.item.rarity : 'map', t: 0, kind });
+  if (kind === 'sink' || (l.entry.kind === 'item' && RARITIES.indexOf(l.entry.item.rarity) >= 2)) partySay('LOOT_LEFT');   // rare and up left behind
   if (kind === 'gutter') { PACE.lostLow++; return; }
   PACE.lostHigh++; if (isLeg(l.entry)) PACE.lostLeg++;
   if (l.hold) PACE.heldSec += l.hold.max;

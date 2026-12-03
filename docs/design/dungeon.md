@@ -11,6 +11,9 @@ feed's welcome and the boys' chat. The game itself keeps its own title on the ti
 Lance. A save from before the rogue was in from night 1 gets him at the next night, second in line, at the party's
 lowest level, with a feed line. Nobody picks up the loot: you do, by hand (#189; see Loot on the floor in
 [loot.md](loot.md)), and Hixx learns to (Light Fingers, [trees.md](trees.md)).
+**They talk** (#248, #249; [party-voices.md](party-voices.md)): the three friends say lines in bubbles over their heroes,
+one at a time (Dutch never), with name tags over them between fights, and idle like players at a stop (cosmetic: Hudzor
+hops, Hixx crouches over the fallen, Arkbishop sits, all hop after a boss).
 Party and guild chat use the character names, as an MMO would; the friends' phone calls use their real names. The rogue's colour is ember (`#c16229`); Q, W and E light up ember on the desk keyboard.
 **Every place that names a hero shows his class** (Knight, Rogue, Mage, Priest), from the one table in `heroes.ts`
 that the renderer reads too (`PK.heroNames`): on a card or tooltip the name is line 1 and the class line 2 in the class

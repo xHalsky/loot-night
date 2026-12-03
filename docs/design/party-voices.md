@@ -1,7 +1,7 @@
 # Loot Night: the party comes alive (the boys' voices, party bubbles, texts over the phone)
 
 **Status: voices approved by Paweł (2026-12-02); the line pool is written** in `docs/design/party-lines.md` (for his
-cuts and additions). The systems (sections 3 to 6) stay for his review. Decided so far: the buzz costs Noise (5c).
+cuts and additions). The systems (sections 3 to 6) stay for his review. **Built so far:** the data (0.167.0, #248) and the dungeon's bubbles, the name tags, the idling and Ravenhold's steps (0.168.0, #249); the phone's text bubbles and the Noise buzz (0.169.0) and the away texts (0.170.0) are next. Decided so far: the buzz costs Noise (5c).
 Precedence: the decisions log (`claude/loot-night-decisions.md`) > this doc > `docs/design/town-crowd.md` (for the bubble's
 look) > the grid doc. (Built in 0.167.0 to 0.170.0, Issues #248 to #251; section 9 and the handoff prompt of the design chat's
 copy are not repeated here.)
@@ -93,6 +93,12 @@ The samples that checked the voices are the opening rows of each group in the li
 - **Triggers:** the current in-dungeon pool's triggers (boss, wipe, crit, legendary, party low, Backstab...) **move from
   the phone to the bubbles**. New ones: the pull, a floor's start, a curio, the door, gold piles, the goblin, a hero down
   or revived, loot left on the floor, a run banked.
+- **As built (0.168.0, `ui/partyBubbles.ts`, `systems/party.ts`):** a moment that cannot be shown (a cast bar up, a
+  curio's window, the floor map, Excel or the phone in front) is **held up to `PARTY_HOLD_SEC` (4 s) and tried again**,
+  then dropped; a thread waits the same way and stops at its limit; a long line still up when a fight begins is cut. The
+  ambient lines (FIGHT, WALK, AMBIENT, TOWN) keep their own 25 to 45 s pace and are not held back by the 240 s
+  same-moment gap, which is for the moments with an event of their own. A hero out on a Backstab does not speak.
+  The no-repeat rule compares the line as said (slots filled), so "it's {time}" cannot come twice in a minute's time.
 - **Nothing goes into the game chat.** The phone's Boys' chat keeps the real-life talk: 20:00, the call, the plug, and
   the away texts.
 
@@ -172,6 +178,16 @@ The samples that checked the voices are the opening rows of each group in the li
 - **In Ravenhold:** the three wait together on the cathedral's steps with their tags (outside the 30-name crowd), talking
   in the town's bubbles ("ready?", "dutch inv", where's the tank, Mike eyeing the Auction House). They go in with you.
 - The draw-order rule holds in every pose.
+- **As built (0.168.0), drawn only, from the clock, no rule touched** (`idlePose` in `render/rpgView.ts`): Billy hops
+  twice at a stop and now and then runs a step ahead and back on the walk; Mike crouches while the party stands over the
+  fallen; Lance sits at a stop once it has gone on a while; after a boss all three hop. The formation and every position
+  the rules read are unchanged. Real poses (a proper crouch, a sitting sprite, a dance) wait for the hand-made sprites:
+  the crouch and the sit lower the body, the dance is not drawn yet. The name tags are small class-coloured text over the
+  HP bar (none over Dutch, none in a fight, none over the one speaking).
+- **Ravenhold, as built:** the three stand on and below the great door's steps (their own figures, not part of the crowd),
+  tags in class colours, their line in the town's bubble (style B, one line, TOWN lines cap 26; a run banked says its
+  longer line the same way). The crowd's own chat does not start while one of them speaks, and their tags are drawn
+  before the crowd's names (the crowd's yield).
 
 ## 7. The pool (written: `docs/design/party-lines.md`)
 

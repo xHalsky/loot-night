@@ -18,6 +18,7 @@ import { addBlessing, blessCount } from './run';
 import { maxHp } from './stats';
 import { BLESSINGS, type BlessingId } from '../data/blessings';
 import { boysSay } from './boys';
+import { partySay } from './party';
 
 // Curios in the corridor (docs/design/dungeon.md, #30). The party stops at one during a walk; you choose,
 // and every choice costs something from real life: Noise, time standing still, a real can, Mood-adjacent trouble.
@@ -174,7 +175,7 @@ function alarmFight() {
 
 /** What was chosen at the curio standing in the corridor, for its look after the choice (#131): opened, emptied, used,
  *  gone dark. Visual only. */
-function markDone(choice: string, out?: string) { const a = N().curioAt; if (a) { a.done = choice; if (out) a.out = out; } }
+function markDone(choice: string, out?: string) { const a = N().curioAt; if (a) { a.done = choice; if (out) a.out = out; } partySay('CURIO'); }
 /** Walk on: the curio stays where it stands and the party walks past it (#99). */
 export function endCurio() {
   const n = N();

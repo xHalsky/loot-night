@@ -153,6 +153,8 @@ export const PK = {
   crowdShow: (v) => { CROWD_SHOW = v || null; },
   /** The walkable ground's share in each quarter (split at i, j = split), for the crowd test's spread (#236). */
   crowdQuarters: (split) => { const q = [0, 0, 0, 0]; for (let i = 0; i < 108; i += 0.5) for (let j = 0; j < 108; j += 0.5) if (isoWalkable(i, j) && !isoOnSteps(i, j)) q[(i >= split ? 1 : 0) + (j >= split ? 2 : 0)]++; const T = q.reduce((a, b) => a + b); return q.map((v) => v / T); },
+  /** The live battle area's frame cost: n frames on its last view model, with and without the party's bubble and tags (ms each; tests, #249). */
+  benchLive: (n, bare) => { const o = BENCH_VM; if (!o || o.town) return null; const vm = bare ? { ...o, bubble: null, tags: [] } : o, t0 = performance.now(); for (let k = 0; k < n; k++) pkBattleArea(vm, 100 + k / 60); const ms = (performance.now() - t0) / n; BENCH_VM = o; return ms; },
   benchTown: (n) => { if (!BENCH_VM || !BENCH_VM.town) return null; const c = LIVE_CANVAS.getContext('2d'), t0 = performance.now(); for (let k = 0; k < n; k++) liveTown(c, BENCH_VM.town, 100 + k / 60); return (performance.now() - t0) / n; },
   /** The town's tag and depth maps over a rectangle (tests). */
   townMaps: (x0, y0, w, h) => { const L = ISO_LAYER, bt = [], dep = []; if (L) for (let y = y0; y < y0 + h; y++) { const a = [], b = []; for (let x = x0; x < x0 + w; x++) { a.push(L.BT[y * BA_W + x]); b.push(Math.round(L.DEP[y * BA_W + x])); } bt.push(a); dep.push(b); } return { bt, dep }; },
