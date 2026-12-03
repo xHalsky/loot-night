@@ -3,6 +3,34 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.172.0 (2026-12-03)
+
+**The title screen on Paweł's painting** (#253; docs/design/night.md, the title screen). The title's background is now
+his painting (the room over his shoulder, her lit in the hall doorway); the lockup, the Goblin Fuel badge, the text, the
+intro and the press fade are what they were, and everything that moved before moves now.
+- The picture: the painting cropped to its centre 16:9, scaled to 640 x 360 and put into the title's 16 colours with the
+  overlay's own 8 x 8 Bayer dither (`tools/title/photo/bake.py`; the source is kept in `tools/title/photo/source/`). The
+  logo parts, their shadows and the badge do not depend on the room behind them, so the parts atlas is unchanged
+  (checked: the old room plus the atlas rebuilds the old picture with 0 pixels different).
+- What moves, re-aimed: the Shadow Crypt fight on his monitor's lit glass (89 x 44 px, cut by his shoulder); the window's
+  city and rain on the painting's own skyline (four blocks of flats, the TV mast and its beacon); dust warm in the hall
+  door's light and cool above the monitor and by his head, none in front of her, each speck dark on a lit wall and light
+  in the dark; her blink (the whites of her eyes painted with skin, 0.18 s every 4.7 s). The moving parts never paint
+  over the lockup or the badge.
+- `title.js` reads those places from the meta (mast, sky, city, dust zones, blink and twist pixels) in place of the old
+  picture's numbers. The cool dust no longer leaves its zone after 3.7 to 9 minutes on the title (the old formula went
+  negative).
+- **The twist hint is off**: it was her reflection in the hall mirror and the painting has no mirror (`twist: []`;
+  `TITLE_TWIST` stays, and draws nothing). A call for Paweł on #253.
+- **The adult-woman rule (#209), flagged for Paweł on #253:** she is lit now, where the old title had her as a backlit
+  silhouette. Her proportions measure as an adult's, but the hoodie, the bare legs and the round face lean young at
+  this size; the fix would be in the painting.
+- Tests: `test/title.py` compares the live frames to stills that are now the build's own
+  (`python3 test/scripts/title_stills.py --ref`; the twist still became a blink still), all pass; a title frame costs
+  2.2 ms (0.171.0: 2.6 ms, same browser, steady state); `npx tsc` clean; 55 of 55 rule tests; monkey 0 errors, 0 bad
+  state; the bot sims (good, idle) still run; no rule code changed (the diff is the title's drawing, a comment
+  in `tuning.ts` and the version), so no balance numbers moved.
+
 ## 0.171.0 (2026-12-03)
 
 **Ravenhold's chat: a variety pass** (#252; docs/design/town-chat.md). The players in town said the same 51 lines in any

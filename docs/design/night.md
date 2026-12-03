@@ -240,18 +240,25 @@ Goblin Fuel lowers Tiredness and blocks microsleeps while the boost lasts (see [
 
 **Onboarding (the first night, #28).** No tutorial level and no walls of text; the first night teaches by
 happening.
-- **The title screen** (#198 to #201, 0.132.0 and 0.133.0; spec `claude/loot-night-title-handoff.md`, the package
-  `design-archive-0.158:design/title/`; it replaced the stand-in of #195): the real game's title, full frame 640 × 360, outside the fiction
-  (no desk, no webcam panel), shown only when the game opens. A PC-98 title screen in 16 Moonwell colours: the room
-  over his right shoulder (the chair, the Zone headset lit cyan, the monitor, the window, the shelf, Goblin Fuel cans,
-  her text on his phone), her leaning on the doorframe backlit by the hallway with the hall mirror behind her, the
-  lockup ("Baby, wait" in crimson brush with three hearts, "I'M TRYING TO" on a cloth banner, LOOT in carved gold over a
+- **The title screen** (#198 to #201, 0.132.0 and 0.133.0; its picture is Paweł's painting since #253, 0.172.0; spec
+  `claude/loot-night-title-handoff.md`, the package `design-archive-0.158:design/title/`; it replaced the stand-in of
+  #195): the real game's title, full frame 640 × 360, outside the fiction
+  (no desk, no webcam panel), shown only when the game opens. A PC-98 title screen in 16 Moonwell colours: **Paweł's
+  painting** of the room over his right shoulder (the chair, the headphones, the monitor and the big window behind it
+  with its blinds, the shelf, the posters, two cans; the sunburst on the ceiling), her lit in the hall doorway in a lilac
+  hoodie, scowling at her phone, the lockup ("Baby, wait" in crimson brush with three hearts, "I'M TRYING TO" on a cloth banner, LOOT in carved gold over a
   heap of treasure) and the sponsor badge (SPONSORED BY THE GOBLIN FUEL, the can's own acid colours). One baked picture
   (`title_base.png` in `page/title_img.js`, written by `tools/title/make_img.py`) with what moves drawn over it each
-  frame (`page/title.js`, the handoff's `title_overlay.js` ported as it is): his monitor's fight in the Shadow Crypt,
-  the city and the rain in the window, a glint across LOOT every 6 s and six sparkles, dust in the two lights, her
-  blink every 4.7 s, and **the twist hint** (`TITLE_TWIST`, on: Paweł's switch, not the player's): every 17 s, for
-  0.22 s, her reflection in the hall mirror looks back with crimson eyes. The text, palette-exact with a 1 px void
+  frame (`page/title.js`, the handoff's `title_overlay.js` ported, its places read from the meta): his monitor's fight
+  in the Shadow Crypt on the lit glass (89 × 44 px: its left edge is where his headphones start, his shoulder cuts the
+  lower left), the city and the rain in the window (the painting's own four blocks of flats and its TV mast with the
+  blinking beacon, lit windows, rain streaks, drops on the glass), a glint across LOOT every 6 s and six sparkles, dust
+  in the two lights (warm in the hall door's light, never in front of her; cool above the monitor and on the wall by his
+  head; a speck is dark on a lit wall and light in the dark), and her blink every 4.7 s (the whites of her eyes painted
+  with skin for 0.18 s). What moves never paints over the lockup, its shadows or the badge. **The twist hint is off**:
+  it was her reflection in the hall mirror (every 17 s, for 0.22 s, crimson eyes), and the painting has no mirror
+  (`twist: []` in the meta; `TITLE_TWIST` stays Paweł's switch and the code stays for a picture that has a place for it;
+  the framed picture behind her in the hall would be one). The text, palette-exact with a 1 px void
   outline: **PRESS ANY BUTTON** in gold (DotGothic16 16 px, centred at y 309), blinking 0.77 s on, 0.43 s off; for a
   returning player the night that comes next under it ("TUESDAY · NIGHT 2", Tiny5); the bottom row: "PLAYTEST BUILD
   v…" left (for bug reports), "Play with sound: her footsteps are your warning." centred, HALSKY LABS right (DotGothic16,
@@ -269,9 +276,14 @@ happening.
     glint's first sweep and the prompt's blink. Every part keeps its drop shadow as it moves. The last frame is the
     picture pixel for pixel, and from there the title draws as before. **A press during the intro skips it to its
     end** and does nothing more (where the browser blocks sound it also brings in the theme); the next press enters.
-    The parts come from the bake: `final6.mjs` writes the room without the lockup (`title_bg.png`) and each part of the
-    lockup and the badge with its shadow (`title_parts.png` and `.json`, 23 parts and their shadows), and checks they
-    stack back to `title_base.png` exactly. An intro frame costs at most about 6 ms.
+    The parts come from the bake: `final6.mjs` writes each part of the lockup and the badge with its shadow
+    (`title_parts.png` and `.json`, 23 parts and their 22 shadows; they do not depend on the room behind them), and
+    `tools/title/photo/bake.py` writes the room (`title_bg.png`: Paweł's painting, `tools/title/photo/source/`, cropped
+    to its centre 16:9, scaled to the grid, into the 16 colours with the overlay's own 8 × 8 Bayer dither), stacks the
+    parts on it into `title_base.png`, and marks what moves (`title_meta.json`) by hand-read positions that are named
+    constants at the top of the script. The intro's last frame equals the picture exactly (`test/title.py`). An intro
+    frame costs about 4 ms and at most about 14 ms once the page is warm (the first frames of a cold page take longer
+    with any picture; measured the same on 0.171.0 and 0.172.0), against the test's 16 ms.
   - **The press** (any key, mouse button or pad button; a key's repeat does nothing): `press_start` sounds, the prompt
     flashes at 0.14 s, from 0.5 s an 8 × 8 Bayer fade to void over 0.7 s while the theme fades out over 1.4 s, and at
     1.35 s **no save** → the first Monday's whole launch from the Windows desktop, **a save** → the login of the night
@@ -288,8 +300,15 @@ happening.
   - **The press is the page's first user gesture**, so the launch's sound plays. The intro window the stand-in replaced
     ("Loot Night · Raid night. Your guild needs you...", Start Monday night) stays gone: its premise is the launch, the
     boys' chat and the `tonight` Heads-up; "the RPG plays itself" is the `skills` Lesson; Esc is in the pause record.
+  - **The painting's decisions** (#253): the picture is Paweł's, in the 16 colours (not Moonwell's 32: the lockup, the
+    overlay and the title's rule are the 16, and the 32 would keep the ceiling's orange rays but make the room and
+    the lockup two palettes); the window's city and the monitor stay code drawn over it (a still of them would not
+    rain); she is lit in the doorway where the old picture had her backlit, so the adult-woman rule (#209) is checked
+    on the painting, not on code: by measure she is within an adult's proportions, but her outfit and round face lean
+    young at this size, flagged to Paweł on #253 (the fix is in the painting, not the bake).
   - Tests: `python3 test/title.py` (the picture and what moves against the stills 01 to 07 pixel for pixel outside the
-    text, the text by place, a frame's cost; the intro: void at its start, the picture exactly at its end, its frames'
+    text (the build's own frames since #253: `python3 test/scripts/title_stills.py --ref` remakes them, 05 is her
+    blink), the text by place, a frame's cost; the intro: void at its start, the picture exactly at its end, its frames'
     cost; fresh tabs: a press during the intro, blocked sound, sound running, music off, a key's repeat, a new and a
     saved profile; the theme's seam), `python3 test/scripts/titleaudio.py` (both presses recorded, for the ear).
 - **The first Monday, taught by playing** (#195; the cards it replaces: #124's four, Your party, How to hide, Your job,

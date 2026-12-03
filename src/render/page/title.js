@@ -56,22 +56,25 @@ function makeTitleAnim(META) {
   }
 
   // ---- the night outside his window: blocks of flats, lit windows, a TV mast, rain ----
-  var SKY = ['#0a0814', '#1e1a3e', '#263160', '#2d4e80'];
-  var bld = []; for (var b = 0, xx = -4; xx < 134; b++) { var w = 9 + hash(b, 1) * 16; bld.push([xx, xx + w, 18 + hash(b, 2) * 26 + (hash(b, 4) < 0.2 ? 14 : 0), hash(b, 3)]); xx += w + 1 + hash(b, 5) * 3; }
+  // (the city is 130 x 71 units behind the glass: where the glass is, the mast's column and the sky's colours come with the picture, #253)
+  var SKY = META.sky.ramp, SK0 = META.sky.k0, SK1 = META.sky.k1, MAST = META.mast;
+  var bld = META.city;
   function windowPx(u, v, x, y, t) {
     var gu = u * 130, gv = v * 100;
-    if (Math.abs(gu - 104) < 0.6 && gv < 72 && gv > 30) return '#1e1a3e';
-    if (Math.abs(gu - 104) < 1 && Math.abs(gv - 72) < 1) return (t % 1.6 < 0.8) ? '#d23c5a' : '#452c3d';
+    if (Math.abs(gu - MAST) < 0.9 && gv < 66 && gv > 30) return '#39719d';
+    if (Math.abs(gu - MAST) < 1 && Math.abs(gv - 66) < 1) return (t % 1.6 < 0.8) ? '#d23c5a' : '#452c3d';
     for (var k = 0; k < bld.length; k++) { var B = bld[k]; if (gu >= B[0] && gu < B[1] && gv < B[2]) {
       var wx = Math.floor((gu - B[0]) / 2.6), wy = Math.floor(gv / 3.4), inW = ((gu - B[0]) % 2.6) < 1.3 && (gv % 3.4) < 1.6 && gu - B[0] > 1 && B[1] - gu > 1 && gv < B[2] - 2;
       if (inW) { var hh = hash(wx * 31 + k, wy); if (hh < 0.24) { var tw = hash(wx + k * 7, wy + Math.floor(t / 4)) < 0.05; return tw ? '#2d4e80' : hh < 0.07 ? '#81c1c8' : hh < 0.16 ? '#c7b18c' : '#aa8667'; } }
       return B[3] < 0.5 ? '#0a0814' : '#1e1a3e'; } }
-    return ramp(SKY, 0.62 - gv * 0.006 + (gv < 22 ? 0.15 : 0), x, y);
+    return ramp(SKY, SK0 + SK1 * (1 - gv / 70), x, y);
   }
   var drops = []; for (var d = 0; d < 26; d++) drops.push([hash(d, 11), hash(d, 12), 0.03 + hash(d, 13) * 0.05]);
 
   // ---- light in the air: dust in the hallway's light and the monitor's ----
-  var motes = []; for (var m = 0; m < 34; m++) motes.push([hash(m, 21), hash(m, 22), hash(m, 23), m < 20 ? 0 : 1]);
+  // (the zones come with the picture: the warm ones where the hall door's light falls, the cool ones above the monitor; no dust where she stands)
+  var DU = META.dust, motes = [];
+  ['warm', 'cool'].forEach(function (kind) { DU[kind].forEach(function (z) { for (var q = 0; q < z.n; q++) { var m = motes.length; motes.push([hash(m, 21), hash(m, 22), hash(m, 23), kind === 'cool' ? 1 : 0, z.r]); } }); });
   var FB = META.faceBox, sparks = [[0.02, 0.04, 0], [0.99, 0.3, 1.7], [0.46, 0.27, 3.1], [0.8, 0.98, 4.4], [0.2, 0.99, 2.2], [0.64, 0.25, 5.2]].map(function (s) { return [FB[0] + s[0] * (FB[2] - FB[0]), FB[1] + s[1] * (FB[3] - FB[1]), s[2]]; });
 
   var P16 = META.p16.map(HX), N2 = {};
@@ -102,12 +105,19 @@ function makeTitleAnim(META) {
       if (o.gold !== false && gp < 380) runs(META.mFace, function (x, y) { var q = (x - L[0]) - (y - L[1]) * 0.7 - gp; if (q > -3 && q < 3) put(x, y, Math.abs(q) < 1.2 ? '#f2efdc' : '#fae299'); });
       if (o.gold !== false) sparks.forEach(function (s) { var a = Math.sin(t * 2.1 + s[2]); if (a < 0.35) return; var r = a > 0.9 ? 3 : a > 0.7 ? 2 : 1, x = Math.round(s[0]), y = Math.round(s[1]);
         for (var k = -r; k <= r; k++) { put(x + k, y, Math.abs(k) === r ? '#f1a934' : '#fae299'); put(x, y + k, Math.abs(k) === r ? '#f1a934' : '#fae299'); } put(x, y, '#f2efdc'); });
-      motes.forEach(function (mo, k) { var x, y;
-        if (mo[3] === 0) { x = 70 + mo[0] * 190 + Math.sin(t * 0.4 + k) * 6; y = 150 + ((mo[1] * 200 + t * (3 + mo[2] * 5)) % 190); if (y > 330 - (x - 70) * 0.2) return; putA(Math.round(x), Math.round(y), mo[2] < 0.4 ? '#aa8667' : '#8a614d'); }
-        else { x = 300 + mo[0] * 170 + Math.sin(t * 0.3 + k) * 8; y = 150 + ((mo[1] * 110 - t * (2 + mo[2] * 3) + 1100) % 110); putA(Math.round(x), Math.round(y), mo[2] < 0.5 ? '#2d4e80' : '#39719d'); } });
-      // she blinks; now and then her reflection looks back at you
-      var bl = t % 4.7; if (bl > 4.52) { putA(META.herEye[0], META.herEye[1] - 1, META.lid); putA(META.herEye[0] - 1, META.herEye[1] - 1, META.lid); putA(META.herEye[0] + 1, META.herEye[1] - 1, META.lid); putA(META.herEye[0], META.herEye[1], META.lid); putA(META.herEye[0] - 1, META.herEye[1], META.lid); }
-      if (o.twist && t % 17 > 16.78) META.mirrorEyes.forEach(function (p) { putA(p[0], p[1], '#d23c5a'); });
+      motes.forEach(function (mo, k) { var r = mo[4], zw = r[2] - r[0], zh = r[3] - r[1], x, y;
+        if (mo[3] === 0) { x = r[0] + mo[0] * zw + Math.sin(t * 0.4 + k) * 6; y = r[1] + (((mo[1] * zh + t * (3 + mo[2] * 5)) % zh) + zh) % zh; }
+        else { x = r[0] + mo[0] * zw + Math.sin(t * 0.3 + k) * 8; y = r[1] + (((mo[1] * zh - t * (2 + mo[2] * 3)) % zh) + zh) % zh; }
+        x = Math.round(x); y = Math.round(y);
+        if (x < 0 || y < 0 || x >= W || y >= H) return;
+        for (var q = 0; q < DU.skip.length; q++) { var sk = DU.skip[q]; if (x >= sk[0] && y >= sk[1] && x <= sk[2] && y <= sk[3]) return; }
+        // a speck shows against what is behind it: dark on the lit wall, light in the dark
+        var i = (y * W + x) * 4, lit = D[i] * 0.3 + D[i + 1] * 0.55 + D[i + 2] * 0.15;
+        if (mo[3] === 0) putA(x, y, lit > 110 ? (mo[2] < 0.4 ? '#8a614d' : '#925673') : (mo[2] < 0.4 ? '#aa8667' : '#c7b18c'));
+        else putA(x, y, lit > 90 ? '#263160' : (mo[2] < 0.5 ? '#2d4e80' : '#39719d')); });
+      // she blinks (her eyes' whites painted with skin); and where a mirror is, her reflection looks back at you (none in this picture: META.twist is empty)
+      var bl = t % 4.7; if (bl > 4.52) META.blink.forEach(function (p) { putA(p[0], p[1], p[2]); });
+      if (o.twist && t % 17 > 16.78) META.twist.forEach(function (p) { putA(p[0], p[1], '#d23c5a'); });
       if (o.fade > 0) for (var y2 = 0; y2 < H; y2++) for (var x2 = 0; x2 < W; x2++) if (bay(x2, y2) < o.fade) { var i2 = (y2 * W + x2) * 4; D[i2] = 10; D[i2 + 1] = 8; D[i2 + 2] = 20; D[i2 + 3] = 255; }
     }
   };
