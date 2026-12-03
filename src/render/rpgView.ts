@@ -1,6 +1,7 @@
 // The battle area's view model (V2, #67): the game's state, read once a frame and handed to the renderer
 // (src/render/page/live.js). Rules never live here; this file only reads S.g / N() and lays things out on the grid.
 import { fallenNow } from '../systems/fallen';
+import { townChat } from '../systems/townchat';
 import { T } from '../config/tuning';
 import { S, N, RARITIES, type Enemy, type Hero, type HeroId, type Item, type BagEntry, type Stat, type ServiceSpot, type Slot } from '../core/state';
 import { ENEMY_BY_ID, bossFor } from '../data/enemies';
@@ -492,7 +493,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   const g = S.g, n = N();
   const fl = fallenNow(), fallen = fl ? { t: fl.t, B: T.FALLEN, first: fl.first, skip: fl.skip, town: fl.town, floor: fl.floor, items: fl.items, gold: fl.gold, souls: fl.souls } : null;   // the party has fallen (#234)
   if (n.location === 'town' && n.townTab === 'tree' && !fl) return { tree: treeView(treeHov ?? n.treeSel ?? null) };
-  if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), gateOpen: T.GATE_OPEN_SEC, ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: fl ? fl.t - T.FALLEN.town : null, party: townParty() }, fade: gateFade(), fallen };   // the cathedral's doors opening, the town fading to black (#210)
+  if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), gateOpen: T.GATE_OPEN_SEC, ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: fl ? fl.t - T.FALLEN.town : null, party: townParty(), chat: townChat }, fade: gateFade(), fallen };   // the cathedral's doors opening, the town fading to black (#210)
   // a path taken (#181): the map stays, the taken card lit, and fades to black while the party goes down the stair
   if (n.phase === 'descend' && n.paths) return { paths: pathsView(n.descend?.k ?? -1, 0), fade: Math.min(1, n.phaseT / T.DESCEND_FADE_SEC) };
   if (n.phase === 'mapChoice' && n.paths) return { paths: pathsView(hov, hovT) };

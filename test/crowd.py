@@ -1,11 +1,11 @@
 # Ravenhold's crowd (#231): nobody on a roof, a wall or a lot; one chat bubble at a time; never the same player twice
-# in a row; no line again until the list is used up; bubble times in range. Prints the crowd's numbers.
+# in a row; no line again within the run (the pool is persisted, #252); no category twice in a row; every speaker is in the
+# night's cast and speaks from his persona; bubble times in range. Prints the crowd's numbers.
 #   npm run build && python3 test/crowd.py
 import asyncio, os, sys
 from playwright.async_api import async_playwright
 GO = "([a,arg])=>{const e=document.createElement('button'); e.dataset.act=a; if(arg!=null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
-GATE = {'Vex', 'Bubbles', 'Grimm', 'Lootalot'}
 SECS = float(os.environ.get('SECS', '40'))
 
 async def main():
@@ -68,9 +68,9 @@ async def main():
         info = await pg.evaluate("()=>window.__lnCrowd()")
         log, n = info['log'], info['lines']
         print(f"chat: {len(log)} lines in {SECS:.0f} s")
-        for c in log[:6]: print(f"    {c['s']:7.2f}-{c['e']:7.2f}  {c['p']}: {c['line']}")
+        for c in log[:8]: print(f"    {c['s']:7.2f}-{c['e']:7.2f}  {c['p']} ({c['persona']}): {c['line']}")
         for a, c in zip(log, log[1:]):
-            if c['s'] < a['e'] + 1.2 - 1e-6: fails.append(f"two bubbles too close: {a} {c}")
+            if c['s'] < a['e'] + (0.5 if c['turn'] == a['turn'] else 1.2) - 1e-6: fails.append(f"two bubbles too close: {a} {c}")
             if c['p'] == a['p']: fails.append(f"same player twice in a row: {a['p']}")
         cut = [c for c in log if c['cut']]
         if cut: print(f"    {len(cut)} cut short (the speaker left the screen)")
@@ -79,9 +79,19 @@ async def main():
             if c['cut']: continue
             dur = c['e'] - c['s']
             if not (2.6 - 1e-6 <= dur <= 4.4 + 1e-6): fails.append(f"bubble time {dur:.2f}")
-        for k in range(0, len(log), n):
-            blk = [c['line'] for c in log[k:k + n]]
-            if len(set(blk)) != len(blk): fails.append('a line again before the list was used up')
+        cast = {c['name']: c for c in info['cast']}
+        print(f"cast: {len(info['cast'])} ({sum(1 for c in cast.values() if c['gate'] is not None)} at the gate, {sum(1 for c in cast.values() if c['dance'])} dancing): " + ', '.join(f"{n} ({c['persona']})" for n, c in cast.items()))
+        if len(cast) != 13 or info['players'] != 13: fails.append(f"the cast is {len(cast)} names, {info['players']} players on the ground (13)")
+        if sum(1 for c in cast.values() if c['gate'] is not None) != 4 or sum(1 for c in cast.values() if c['dance']) != 1: fails.append('the role mix of the cast')
+        for c in log:
+            if c['p'] not in cast: fails.append(f"a speaker outside the cast: {c['p']}")
+            elif c['persona'] != cast[c['p']]['persona']: fails.append(f"a speaker's persona changed: {c['p']}")
+        tpls = [c['tpl'] for c in log if c['idx'] in (None, 0)]
+        if len(set(tpls)) != len(tpls): fails.append('a line again within the run')
+        for a, c in zip(log, log[1:]):
+            if c['turn'] != a['turn'] and c['cat'] == a['cat']: fails.append(f"the same category twice in a row: {a['cat']}")
+        ths = [c for c in log if c['th'] is not None]
+        if ths: print(f"    {len(ths)} lines of threads, e.g. " + ' / '.join(f"{c['p']}: {c['line']}" for c in ths[:3]))
         if len(log) < SECS / 8: fails.append(f"too few lines ({len(log)})")
         if errs: fails.append(f"page errors {errs[:2]}")
         await b.close()

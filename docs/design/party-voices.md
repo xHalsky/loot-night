@@ -65,8 +65,11 @@ impatient charger who plays the mage, Mike a loot goblin.
 - **The archetype, not the meme:** Billy is the reckless-charger type. Never the famous name or its shout (the town
   chat's no-memes rule). Mike's lines never call him a goblin: the Loot Goblin is the critter's name.
 - Style rules unchanged: lowercase (shouts in capitals), short, no em dashes, no real people. They know she exists and
-  that you hide from her, never where she is or what she's doing. **They never teach.** Nagging you to come back isn't
-  teaching.
+  that you hide from her, and they may talk about your life and your girl (decided in #251: "good luck, be on the lookout
+  for your girl" is fine, they know what your relationship is like). **They never teach.** A line that tells you what to
+  do about her, or what the game will do ("she'll visit from time to time, so switch to Excel when you hear steps"), is
+  teaching and stays out. A line that only says how things are ("he's not afk. she's home.") is fine. Nagging you to
+  come back isn't teaching. To be tuned after the playtests.
 
 The samples that checked the voices are the opening rows of each group in the lines doc.
 

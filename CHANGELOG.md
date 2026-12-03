@@ -3,6 +3,41 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.171.0 (2026-12-03)
+
+**Ravenhold's chat: a variety pass** (#252; docs/design/town-chat.md). The players in town said the same 51 lines in any
+order. Now 256 sincere lines in nine categories, ten personas fixed per name, two-turn threads that never resolve, decks
+saved across visits and reloads, and a pool of 33 names of which a third of the street's cast changes each night.
+- The lines: 163 singles and 42 two-turn threads (93 turns), each with a category (party, trade, chore, prep, newbie,
+  opinion, flex, guild, greet) and a place (the gate, the square, a building's door, any). The voice is the test: sincere,
+  no memes, no real game or film, no em dash, 26 characters at most after the slots are filled, nothing about her, the
+  room or the night, advice that never teaches. Slots read the live game: `{floor}`, `{role}`, `{building}`, `{n}`,
+  `{price}`, `{rarity}`, `{name}`.
+- Ten personas (recruiter, waiter, prepper, know-it-all, trader, newbie, flexer, guilder, excuser, social), each with
+  category weights and a few lines of their own. A name has one persona for good: Vex asks for a tank on any night.
+- The cast: 33 names, 3 or more a persona. Each night's town shows 13 figures as before (4 at the gate, 7 runners, 1
+  dancer, Sir Pwnsalot at the portal), rolled the first time that night's town is drawn; `TOWNCHAT_ROTATE` 4 seats change
+  from the night before, and a regular who left can come back.
+- Picking: speaker, then category by his persona (a door pulls chore and trade up), then a card from that category's
+  deck. Decks are drawn without replacement and kept in the prefs bank (`prefs.town`, apart from the save), with a
+  15-minute no-repeat by template. About one turn in four starts a thread (`TOWNCHAT_THREAD_P`); the second line comes
+  0.5 to 1.0 s after the first from the nearest on-screen player of the right persona; still one bubble at a time.
+- The deck did not reset on a town load before (the used-set lived for the page session); it was lost on every reload,
+  and 51 lines lasted about 5 minutes. `PLAYERS` held 12 fixed names plus the portal runner.
+- Same as before: the bubble's look and timings (2.2 s + 0.08 s a character, 2.6 to 4.4 s, a 1.2 to 3.4 s gap), one
+  bubble at a time, buildings, hover, tooltips, panel, clicks. A 20-minute seeded run says 10.2 bubbles a minute against
+  the old town's 10.6. The widest bubble is 152 px (the old one's was 147).
+- Rules and balance unchanged: the engine uses its own seeded dice (0 draws from `Math.random`) and no rule reads it.
+  Seeded sims (`good` and `idle`, seeds 1 to 3, Monday, Thursday and Friday, and a 3-night run) print byte for byte the
+  same summary as 0.170.0; 16-night unseeded runs of each, before and after, agree within their noise. The town's frame
+  time: 5.09 ms against 5.33 ms (`test/scripts/townperf.py`).
+- Threads are 16 to 18% of the turns, not a quarter: the 15-minute no-repeat spends a limited thread pool faster than it
+  refills. 42 threads were written (the brief said about 30) to hold it there. For Paweł to cut or add to: the table in #252.
+- Docs: `docs/design/town-chat.md` (the spec, with "As built"), `town-crowd.md` §2's line list is now a pointer to the pool,
+  `party-voices.md` allows talk about the player's life and girl as long as it never teaches (#251's reply).
+- New: `src/data/townchat.ts`, `src/systems/townchat.ts`, `tools/townchat-check/check.ts`, `test/townchat.ts`,
+  `test/scripts/townperf.py`; `test/crowd.py` checks the cast, the personas and the threads.
+
 ## 0.170.0 (2026-12-03)
 
 **The party's voices, part 4: away texts and coming back** (#251; docs/design/party-voices.md section 5b). While the RPG is

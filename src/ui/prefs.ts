@@ -8,7 +8,12 @@ export type TutBank = { seen: Record<string, number>; shows: Record<string, numb
  *  signature of the pool so an edited pool starts a fresh deck), when each was last said (party seconds), and the
  *  party's own random generator. Kept here, not in the save: a reload, a new night and a new game never repeat a line. */
 export type PartyBank = { clock: number; rng: number; decks: Record<string, { sig: number; left: number[] }>; said: Record<string, number> };
-type Prefs = { music: boolean; tutorial?: TutBank; party?: PartyBank };
+/** Ravenhold's chat (#252): the players' lines (decks of what is still unsaid in each category, kept as the pool's indices with a
+ *  signature of the pool, when each was last said in town seconds), the chat's own random generator, and the cast (the
+ *  twelve names by seat, the night they were rolled for). Kept here, not in the save: a reload, a night and a new game never
+ *  restart the shuffle. */
+export type TownBank = { clock: number; rng: number; decks: Record<string, { sig: number; left: number[] }>; said: Record<string, number>; cast: { night: number; names: string[] } | null };
+type Prefs = { music: boolean; tutorial?: TutBank; party?: PartyBank; town?: TownBank };
 let prefs: Prefs = { music: true };
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { /* no storage: the defaults */ }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch { /* play on unsaved */ } };
@@ -39,3 +44,11 @@ export function partyBank(): PartyBank {
 export const partyKeep = () => keep();
 /** For the tests: an empty bank with this seed. */
 export function partyReset(seed = 0x9e3779b9) { prefs.party = { clock: 0, rng: seed >>> 0, decks: {}, said: {} }; return prefs.party; }
+
+/** Ravenhold's chat bank (#252): the generator starts from the clock where storage works, from a fixed number where it does not (the tests). */
+export function townBank(): TownBank {
+  return prefs.town ??= { clock: 0, rng: canStore ? (Date.now() ^ 0x5bd1e995) >>> 0 : 0x5bd1e995, decks: {}, said: {}, cast: null };
+}
+export const townKeep = () => keep();
+/** For the tests: an empty bank with this seed. */
+export function townReset(seed = 0x5bd1e995) { prefs.town = { clock: 0, rng: seed >>> 0, decks: {}, said: {}, cast: null }; return prefs.town; }

@@ -992,7 +992,7 @@ function livePanelAll(ctx, st, t) {
 function liveTown(ctx, st, t) {
   LIVE_HITS = [];
   for (const [id, b] of Object.entries(st.build)) BUILD[id] = { ...BUILD[id], fx: (l) => b.fx[l] ?? '', cost: b.cost };
-  screenTown(ctx, t, { live: { levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, gate: st.gate, gateOpen: st.gateOpen, glint: st.glint, party: st.party }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null, runCard: st.runCard });
+  screenTown(ctx, t, { live: { levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, gate: st.gate, gateOpen: st.gateOpen, glint: st.glint, party: st.party, chat: st.chat }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null, runCard: st.runCard });
   // #230: each building by its own pixels (the layer's tag map, props included; the cathedral its whole mass), then
   // the trade signs and the cathedral's plaque over them
   const L = ISO_LAYER;

@@ -200,6 +200,18 @@ export const T = {
   AWAY_EVENT_MAX: 2,              // events during the grace wait for it (the newest two)
   AWAY_BACK_MIN_SEC: 12,          // the welcome back, after an absence this long...
   AWAY_BACK_WITHIN_SEC: 1,        // ...within this long of the game coming back to the front
+  // Ravenhold's chat (#252; docs/design/town-chat.md): the bubbles' own timings are the 0.154.0 town's (a bubble 2.2 s + 0.08 s a
+  // character, clamped 2.6 to 4.4; then 1.2 to 3.4 s of nothing); the new numbers are the threads, the repeat floor and the cast.
+  TOWNCHAT_FIRST_SEC: 1.5,        // the first bubble, this long after the town is first drawn
+  TOWNCHAT_SHOW_SEC: [2.6, 4.4], TOWNCHAT_SHOW_BASE_SEC: 2.2, TOWNCHAT_SHOW_PER_CHAR: 0.08,
+  TOWNCHAT_GAP_SEC: [1.2, 3.4],   // between two turns (a turn is a single line or a whole thread)
+  TOWNCHAT_REPEAT_SEC: 900,       // a line (a thread is one line) is not said again within 15 min of town time, counted across visits and nights
+  TOWNCHAT_THREAD_P: 0.25,        // about 1 turn in 4 is a thread
+  TOWNCHAT_REPLY_SEC: [0.5, 1.0], // the answer comes this long after the bubble before it ends
+  TOWNCHAT_REPLY_PX: 220,         // ...from the nearest player in sight within this many px of the one who spoke; none, the thread just stops
+  TOWNCHAT_THREAD_WAIT_SEC: 2.5,  // an answer that cannot be shown yet (no room, nobody ready) is waited for this long
+  TOWNCHAT_THREAD_REST_SEC: 0.8,  // a thread's extra lines rest the chat this long after it (so threads do not make the bubbles busier)
+  TOWNCHAT_ROTATE: 4,             // a third of the twelve seats gets a new name each night
   CHAT_FIRST_SEC: 0.4, CHAT_TYPE_SEC: 0.25, CHAT_TYPE_PER_CHAR: 0.012, CHAT_TYPE_MAX: 0.8, CHAT_GAP_SEC: 0.2,   // the other 20:00 chats (#102): typing dots, then the bubble
   // The launch on the first Monday (#127, the v2 redesign; aoj-world §7): Age of Judgment launches on the PC for 40 s while
   // the boys' first chat comes in, its bubbles arriving at these launch seconds, each after the typing dots. Nothing

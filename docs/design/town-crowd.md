@@ -40,30 +40,24 @@ streaks drawn over them (a streak is the size of a figure), and no actor pass in
 - **Name tags** over every player in the rarity colour with a void outline (Tiny5), nearest the viewer first; a name
   that would overlap one already drawn, or a building's name sign, waits (MMO declutter); hidden while that player
   speaks (the bubble carries it).
-- **What they do** (`PLAYERS`, names *start*): about 7 run the streets at ~3x the townsfolk's pace and bunny-hop now
+- **What they do** (the cast in `town-chat.md` §3 and §7): about 7 run the streets at ~3x the townsfolk's pace and bunny-hop now
   and then; about 4 wait at the dungeon's gate (two hop in place); 1 dances in the square; **one walks into the portal
   every 7 s** (replacing the build's knight there).
 
 ## 2. The chat
 
-- **One bubble on screen at most.** A random player (never the same twice in a row) says a random line (no repeat until
-  the list is used up) for 2.6 to 4.4 s (2.2 s + 0.08 s a character), then 1.2 to 3.4 s of nothing, then the next.
-  Runtime `Math.random` (the reference is seeded only so the mockups repeat).
+- **One bubble on screen at most.** A player of the night's cast (never the same twice in a row) says a line from his own persona
+  (`town-chat.md` §4) for 2.6 to 4.4 s (2.2 s + 0.08 s a character), then 1.2 to 3.4 s of nothing, then the next.
+  The chat has its own seeded dice (`townchat.ts`), not `Math.random`.
 - **The bubble (B):** a dark plate, s1 fill, s3 edge with cut corners, **the speaker's name in the rarity colour, then
   the line in moon** (Tiny5), a 1 px tail to the head, a soft drop shadow; it pops open from its middle row in 0.1 s
   and follows its speaker. Palette-exact UI over everything (rain, signs, names), clamped inside the town.
 - Only players on screen and not on the portal's steps can be picked. Town map only: never over the side panel, a
   tooltip or a service page. The town's clock is stopped, so the chat runs on real time while the town is shown.
-- **The lines** (`MMO_LINES`, 51, *start*; Paweł can add): WTS +7 sword, PM me · WTB mana potions · LFG crypt, need
-  heals · LF1M tank then go · lol · afk 5 min · brb · gg · inv pls · anyone selling Souls? · free buffs at fountain ·
-  can someone res me · where is the merchant? · lag!!! · is the server lagging? · who wants to duel · u noob · trade? ·
-  need 3 more for Judgment · Judgment at 11, be on time · omg epic drop!!! · ninja looter!! · rolling need on that ·
-  ty for party · o/ · \o/ · k · stop spamming · price check: rare helm? · follow me · whisper me · /dance · server
-  restart when? · nerf rogues · learn to heal · omw · wife aggro, brb · gf says bed. 5 more min · mom says dinner ·
-  selling acc cheap · plz donate 1g · guild recruiting, lvl 20+ · anyone got a spare key? · my pet is stuck · how do
-  i open bag · first!! · back · dont trust that guy · bot at the portal · dance party at the inn. No real game or film
-  named, no em dashes, 26 characters at most (the bubble stays under ~110 px). Lines that name a place the
-  redesigned town no longer has ("free buffs at fountain", "dance party at the inn") follow its names.
+- **The lines and the cast** are `town-chat.md`'s (0.171.0, #252): about 250 lines in nine categories, ten personas fixed
+  per name, two-turn threads, a pool of 33 names of which 13 are on the street each night. The data is
+  `src/data/townchat.ts`, the engine `src/systems/townchat.ts`. This doc keeps the bubble, its look and the places.
+  Lines that name a place follow the redesigned town's building names.
 
 ## 3. Fitting it to the redesigned town
 
@@ -101,7 +95,7 @@ The crowd is a layer on top of whatever town the redesign lands; it reads the to
 >   tooltips never covered. If the redesign doesn't expose a mask, streets or spots, add them to its data, not to the
 >   crowd's code.
 > - `design-archive-0.158:design/crowd/crowd.js` is reference code on the v2 page engine: port `npcB`, `playerFig` ('big'), `nameTag` with
->   the declutter, `chatBubble` (style B), `MMO_LINES`, `RAR`, `PLAYERS` and the frame order in `townCrowd` into
+>   the declutter, `chatBubble` (style B), `RAR` and the frame order in `townCrowd` into
 >   `src/render/page/`; its positions and routes are the old town's, don't port them.
 > - Nothing else changes: buildings, hover halo, tooltips, side panel, clicks as before; bots and `test/` give the same
 >   numbers; the town's frame time in F1 within 1 ms of before.
@@ -116,7 +110,7 @@ The crowd is a layer on top of whatever town the redesign lands; it reads the to
 ## 5. As built (0.154.0, #231; the crowd's life and the plaque reworked in 0.156.0, #233; the whole ground, fewer townsfolk, traders and guards in 0.159.0, #236)
 
 - **Code:** `src/render/page/crowd.js` (the port: `npcB`, `playerFig`, `playerLight`, `nameTag`, `chatBubble` B,
-  `MMO_LINES`, `RAR`, `NPC`, the cast in `PLAYERS` and `PORTAL_RUNNER`); the crowd's life and frame in `isoframe.js`
+  `RAR`, `NPC`; the lines and the cast are `src/data/townchat.ts` since 0.171.0, #252); the crowd's life and frame in `isoframe.js`
   (`crowdSim`, `crowdDecide`, `crowdTick`, `crowdPeople`, `townCrowd`, `chatPick`, `crowdUI`). The town's own data in
   `isotown.js`: `isoWalkable(i, j)` (the mask), `isoOnSteps`, `ISO_POSTS` (the traders' stalls and the guards' posts,
   `isoPostAt`), and `ISO_PLACES` (the gate, the great door's steps, the square, each building's door). The crowd's code

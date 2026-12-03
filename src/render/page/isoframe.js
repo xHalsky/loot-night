@@ -70,12 +70,12 @@ function crowdDoors(levels) { return C_SPOTS.filter((sp) => sp.lot && (sp.kind !
 const crowdInside = (id) => { const [i, j] = ISO_PLACES.doors[id]; return C_SPOTS.find((sp) => sp.id === id).lot[0] === 8 ? [i - 1.6, j] : [i, j - 1.6]; };   // a step into the building
 const CROWD_KINDS = ['folkA', 'folkB', 'folkC', 'folkD', 'folkA', 'folkB', 'priest', 'folkC', 'kid', 'folkD'];
 /** A crowd: the traders and guards at their posts, a few townsfolk, the players; each starts in a random state. */
-function crowdSim(seed, levels) {
+function crowdSim(seed, levels, members) {
   const R = crowdRng(seed), S = { R, now: 0, agents: [], doors: crowdDoors(levels), speaker: null };
   const sq = ISO_PLACES.square[0];
   for (const post of ISO_POSTS) S.agents.push({ role: 'post', post, K: NPC[post.kind === 'guard' ? 'warden' : 'trader_' + post.ware], home: [post.i, post.j], i: post.i, j: post.j });
   for (let k = 0; k < CROWD_FOLK; k++) S.agents.push({ role: 'folk', K: NPC[CROWD_KINDS[k % CROWD_KINDS.length]], lantern: k % 6 === 2, crate: k % 9 === 4 });
-  for (const p of [...PLAYERS, PORTAL_RUNNER]) S.agents.push(p.gate != null ? { role: 'gate', p, home: ISO_PLACES.gate[p.gate] } : p.dance ? { role: 'dance', p, home: [sq[0] + 1.5, sq[1] - 1.5] } : { role: 'runner', p });
+  for (const p of members) S.agents.push(p.gate != null ? { role: 'gate', p, home: ISO_PLACES.gate[p.gate] } : p.dance ? { role: 'dance', p, home: [sq[0] + 1.5, sq[1] - 1.5] } : { role: 'runner', p });
   for (const a of S.agents) {
     Object.assign(a, { z: 0, f: R() < 0.5 ? 1 : -1, a: 1, q: [], act: 'stand', inside: false, steps: false, ph: R() * 7, hopAt: R() * 5, last: '' });
     if (a.post) { a.f = a.post.f ?? (a.post.face === 'i' ? 1 : -1); a.q.push({ stand: R() * 8 }); continue; }   // facing their counter, or out
@@ -214,25 +214,23 @@ function crowdPeople(S) {
   }
   return out.sort((p, q) => p.i + p.j - (q.i + q.j));
 }
-let CROWD_LIVE = null, CROWD_T = null, TRIO_HEADS = [], TRIO_SAY = null;
+let CROWD_LIVE = null, CROWD_CAST = null, CROWD_T = null, TRIO_HEADS = [], TRIO_SAY = null;
 let CROWD_SHOW = null;   // review stills (#236): 'posts' shows only the traders and guards, no chat
-// the chat (§2): one bubble at most, a random player (never the same twice in a row), a random line (none again until
-// the list is used up), 2.2 s + 0.08 s a character (2.6 to 4.4), then 1.2 to 3.4 s of nothing; on real time
-const CHAT = { cur: null, next: 1.5, last: null, used: new Set(), log: [] };   // log: the last lines said (the tests read it)
+// the chat (§2): one bubble at most, a player (never the same twice in a row), 2.2 s + 0.08 s a character (2.6 to 4.4), then 1.2 to 3.4 s
+// of nothing; on real time. Which player, which line and when are src/systems/townchat.ts (#252: personas, decks that are kept across
+// visits, threads); this side says who is in sight, where each stands and whether a bubble fits over his head.
+let TC = null;   // the chat engine, handed in with the town's view model (liveTown)
+/** Where a player stands, for what he may say here: the gate's forecourt, a building's door, the square, else a street. */
+function crowdPlace(S, i, j) {
+  if (Math.hypot(i - 38, j - 38) <= 8) return 'gate';
+  for (const id of S.doors) { const d = ISO_PLACES.doors[id]; if (Math.hypot(d[0] - i, d[1] - j) <= 6.5) return 'door:' + id; }
+  return Math.hypot(i - 69, j - 69) <= 20 ? 'square' : 'street';
+}
 function chatPick(t, heads, taken) {
-  if (CHAT.cur && t >= CHAT.cur.e) { CHAT.cur = null; CHAT.next = t + 1.2 + Math.random() * 2.2; }
-  if (CHAT.cur || t < CHAT.next || TRIO_SAY) return;   // (and none while one of the party is speaking, #249)
-  if (CHAT.used.size >= MMO_LINES.length) CHAT.used.clear();
-  const free = MMO_LINES.filter((l) => !CHAT.used.has(l)), line = free[Math.floor(Math.random() * free.length)];
-  const dur = Math.max(2.6, Math.min(4.4, 2.2 + 0.08 * line.length));
-  // who can say it: a player on screen, his body showing, not on the portal steps, not the last to speak, with room
-  // for the bubble clear of the signs, the plaque, the hovered building and the tooltip
-  const can = heads.filter((h) => h.vis && !h.steps && h.until >= dur && h.p !== CHAT.last && !taken.some((q) => overlap(bubbleRect(h.x, h.y - 6, line, h.p), q)));
-  if (!can.length) return;   // nobody can now: try again next frame
-  const h = can[Math.floor(Math.random() * can.length)];
-  CHAT.used.add(line);
-  CHAT.cur = { p: h.p, line, s: t, e: t + dur }; CHAT.last = h.p;
-  CHAT.log.push(CHAT.cur); if (CHAT.log.length > 200) CHAT.log.shift();
+  const names = {}; for (const id of CROWD_LIVE.doors) names[id] = SPOTS.find((s) => s.id === id).name;   // {building}: the town's own names
+  // who can say it: a player on screen, his body showing, not on the portal's steps, with room for the bubble clear of the
+  // signs, the plaque, the hovered building and the tooltip; none while one of the party is speaking (#249)
+  TC.tick(t, heads, (h, line) => !taken.some((q) => overlap(bubbleRect(h.x, h.y - 6, line, h.p), q)), !!TRIO_SAY, { names });
 }
 const overlap = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
 // the three on the great door's steps (#249): Hudzor, Hixx and Arkbishop wait for Dutch, outside the crowd's thirty names.
@@ -257,9 +255,11 @@ function townTrio(F, t, lights, L) {
   return heads;
 }
 /** The people, after the rain and before the actor pass: returns the players' heads for the names and the bubble. */
-function townCrowd(F, t, lights, L, levels) {
-  if (!CROWD_LIVE) CROWD_LIVE = crowdSim((Math.random() * 4294967296) >>> 0, levels);
-  const S = CROWD_LIVE; S.doors = crowdDoors(levels); S.speaker = CHAT.cur ? CHAT.cur.p : null;
+function townCrowd(F, t, lights, L, levels, chat) {
+  TC = chat || TC; if (!TC) return [];   // (no chat engine, no people: a still of the town without the game)
+  const cast = TC.cast();
+  if (!CROWD_LIVE || CROWD_CAST !== cast.id) { CROWD_LIVE = crowdSim((Math.random() * 4294967296) >>> 0, levels, cast.members); CROWD_CAST = cast.id; }   // a new night's cast: a new crowd
+  const S = CROWD_LIVE; S.doors = crowdDoors(levels); S.speaker = TC.state.cur ? TC.state.cur.p : null;
   const dt = CROWD_T == null || t < CROWD_T ? 0 : Math.min(0.1, t - CROWD_T); CROWD_T = t;   // its own clock: the town's frames
   crowdStep(S, dt);
   const heads = [];
@@ -274,7 +274,7 @@ function townCrowd(F, t, lights, L, levels) {
     if (pe.player) playerFig(x, y + (pe.dy || 0), pe.player, t, pe.walk, pe.f, 'big'); else npcB(x, y, pe.K, t, pe.walk, pe.f, vis ? { ...pe.o, lights } : pe.o);
     TAG = 0; PUT_DEP = null; PUT_FADE = 1;
     if (pe.player && pe.fade > 0.5) {
-      heads.push({ p: pe.player, x: x + 1, y: y - 11 + (pe.dy || 0), foot: y, vis, steps: pe.steps || pe.door, until: pe.until });
+      heads.push({ p: pe.player, x: x + 1, y: y - 11 + (pe.dy || 0), foot: y, vis, steps: pe.steps || pe.door, until: pe.until, place: crowdPlace(S, pe.i, pe.j) });
       if (vis) lights.push(playerLight(x, y, pe.player, true, 0.5));
     }
   }
@@ -288,7 +288,7 @@ function crowdUI(t, heads0, taken, ui) {
   chatPick(t, heads, taken);
   // the bubble stays with its speaker while he is on screen (over a house he walks behind, as in the game it mocks);
   // it only hides while it would cover a sign, the plaque, the hovered building or the tooltip
-  const c = CHAT.cur, spk = c ? heads.find((h) => h.p === c.p) : null;
+  const c = TC.state.cur, spk = c ? heads.find((h) => h.p === c.p) : null;
   if (c && !spk) { c.e = Math.min(c.e, t); c.cut = true; }   // he left the screen (the portal runner, into the door)
   let bub = null;
   if (spk) { const r = bubbleRect(spk.x, spk.y - 6, c.line, spk.p); if (!taken.some((q) => overlap(r, q))) bub = r; }
@@ -343,7 +343,7 @@ function isoFrame(F, t, lights, L, o) {
   let heads = [];
   if (!o.noLife) {
     rainFx(F, t, 140, (x, y) => { const [i, j] = isoInv(x, y); return cZone(i, j) >= 1 && cZone(i, j) <= 3; });
-    heads = townCrowd(F, t, lights, L, o.live && o.live.levels);   // the people after the rain (#231, #233)
+    heads = townCrowd(F, t, lights, L, o.live && o.live.levels, o.live && o.live.chat);   // the people after the rain (#231, #233)
     TRIO_SAY = o.live && o.live.party ? o.live.party.say : null;
     if (o.live && o.live.party) TRIO_HEADS = townTrio(F, t, lights, L); else TRIO_HEADS = [];   // the party on the steps (#249)
   }
@@ -376,7 +376,7 @@ function isoFrame(F, t, lights, L, o) {
     tip = [!!hs.lot && hs.lot[0] !== 8 ? W - tw0 - 4 : 4, H - th0 - 4, tw0, th0];
   }
   // the crowd's names and its one bubble: never over a sign, the cathedral's plaque, the hovered building or the tooltip
-  if (!o.noLife) { const ui = [...ISO_SIGNS.map((q) => q.slice(1)), ...(tip ? [tip] : [])]; crowdUI(t, heads, [...ui, ...(hk && L.box[hk] ? [[L.box[hk][0], L.box[hk][1], L.box[hk][2] - L.box[hk][0] + 1, L.box[hk][3] - L.box[hk][1] + 1]] : [])], ui); }
+  if (!o.noLife && TC) { const ui = [...ISO_SIGNS.map((q) => q.slice(1)), ...(tip ? [tip] : [])]; crowdUI(t, heads, [...ui, ...(hk && L.box[hk] ? [[L.box[hk][0], L.box[hk][1], L.box[hk][2] - L.box[hk][0] + 1, L.box[hk][3] - L.box[hk][1] + 1]] : [])], ui); }
   if (hs && !o.noTip) {
     // docked in the bottom corner on its side (the left row and the cathedral left, the right row right): never by
     // the building or the pointer, over the night outside the town (Paweł, 2026-12-01)

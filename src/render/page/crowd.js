@@ -1,20 +1,11 @@
 // ===========================================================================
 // Ravenhold's crowd (#231; docs/design/town-crowd.md, direction B): the figures, the name tags and the chat bubble,
 // ported from the reference code (design-archive-0.158:design/crowd/crowd.js): npcB (9 px townsfolk), playerFig 'big' (11 px Age of
-// Judgment players in rarity-coloured gear), playerLight, nameTag, chatBubble (style B), MMO_LINES, RAR, PLAYERS. Where
+// Judgment players in rarity-coloured gear), playerLight, nameTag, chatBubble (style B), RAR. Where
 // they stand and walk comes from the town (isotown.js: the walkable mask, the streets, the spots); the frame order,
 // the declutter and the chat's runtime scheduler are townCrowd in isoframe.js.
 // ===========================================================================
-const MMO_LINES = [
-  'WTS +7 sword, PM me', 'WTB mana potions', 'LFG crypt, need heals', 'LF1M tank then go', 'lol', 'afk 5 min', 'brb',
-  'gg', 'inv pls', 'anyone selling Souls?', 'free buffs at the saint', 'can someone res me', 'where is the merchant?',
-  'lag!!!', 'is the server lagging?', 'who wants to duel', 'u noob', 'trade?', 'need 3 more for Judgment',
-  'Judgment at 11, be on time', 'omg epic drop!!!', 'ninja looter!!', 'rolling need on that', 'ty for party', 'o/', '\\o/',
-  'k', 'stop spamming', 'price check: rare helm?', 'follow me', 'whisper me', '/dance', 'server restart when?',
-  'nerf rogues', 'learn to heal', 'omw', 'wife aggro, brb', 'gf says bed. 5 more min', 'mom says dinner',
-  'selling acc cheap', 'plz donate 1g', 'guild recruiting, lvl 20+', 'anyone got a spare key?', 'my pet is stuck',
-  'how do i open bag', 'first!!', 'back', 'dont trust that guy', 'bot at the portal', 'dance party at the inn',
-];
+// (the chat's lines, names and cast are src/data/townchat.ts and src/systems/townchat.ts, #252; the town asks them through `TC`)
 
 // ---- rarity: the build's rarity colours (gear frames), here worn. Emissive values land on the exact palette slot.
 const RAR = {
@@ -25,18 +16,9 @@ const RAR = {
 };
 
 
-// ---- the players (names *start*): the first seven run the streets, the next four wait at the gate (two hop), the last
-// dances in the square; one more walks up into the great door every 7 s. Where they go is the town's (isotown.js).
-const PLAYERS = [
-  { name: 'Stabby', cls: 'rogue', rar: 'epic' }, { name: 'Healzilla', cls: 'cleric', rar: 'rare' },
-  { name: 'Tankenstein', cls: 'warrior', rar: 'legendary' }, { name: 'xXReaperXx', cls: 'warrior', rar: 'epic' },
-  { name: 'Arrowz', cls: 'archer', rar: 'uncommon' }, { name: 'Pyromancer', cls: 'mage', rar: 'legendary' },
-  { name: 'Smite', cls: 'paladin', rar: 'rare' },
-  { name: 'Vex', cls: 'mage', rar: 'epic', gate: 0 }, { name: 'Bubbles', cls: 'cleric', rar: 'legendary', gate: 1, hop: 1.1 },
-  { name: 'Grimm', cls: 'warrior', rar: 'rare', gate: 2 }, { name: 'Lootalot', cls: 'paladin', rar: 'epic', gate: 3, hop: 0.8 },
-  { name: 'Lulu', cls: 'rogue', rar: 'rare', dance: true },
-];
-const PORTAL_RUNNER = { name: 'Sir Pwnsalot', cls: 'warrior', rar: 'legendary' };
+// ---- the players: the cast (systems/townchat.ts townCast) gives the twelve and the portal runner; the first four wait at the gate (the
+// second and the fourth hop), the seven others run the streets, one dances in the square; one walks up into the great door now and
+// then. Where they go is the town's (isotown.js).
 
 // colours: hood/hair, clothes, legs as [material, value]. Rain: most wear hoods and cloaks.
 const NPC = {

@@ -27,6 +27,7 @@ section in place; never append "round N" notes.
 | [aoj-world.md](aoj-world.md) | The v2 redesign, Age of Judgment: the world, its lore and look, the roster, the curios, Ravenhold, the launch and its sound (the spec as approved; the build follows it, see dungeon.md, city.md, night.md) |
 | [party-voices.md](party-voices.md) | The party's voices: Billy, Mike and Lance, bubbles, threads, texts over the phone, away texts, coming back (built 0.167 to 0.170, #248 to #251) |
 | [party-lines.md](party-lines.md) | The party's line pool as data: slots, caps, threads, the check (`tools/party-lines-check`; data built by `tools/party-lines/gen.py`) |
+| [town-chat.md](town-chat.md) | Ravenhold's chat: the players' lines, ten personas, threads, decks, the name pool and the nightly cast (built 0.171, #252; the crowd itself is `town-crowd.md`) |
 | [synergy.md](synergy.md) | Planned: the synergy pass, audit of what feeds what, slice vs. arc split |
 | [tech.md](tech.md) | Stack, architecture, save, tests |
 

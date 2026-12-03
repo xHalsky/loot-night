@@ -1,5 +1,7 @@
 // Types for the redesign's renderer (the mockup page's modules, see vite.config.ts and src/render/facade.js).
 declare module 'virtual:pagekit' {
+  /** One bubble the town's chat showed (#252): who, his persona, the category and template, the thread and the turn in it, the words, when. */
+  export interface CrowdSay { p: string; persona: string; cat: string; tpl: string; th?: number; idx?: number; turn: number; line: string; s: number; e: number; cut: boolean }
   export const PK: {
     init(): Promise<void>;
     heroNames(t: Record<string, { name: string; cls: string }>): void;
@@ -49,7 +51,7 @@ declare module 'virtual:pagekit' {
     crowdShow(v: string | null): void;
     crowdQuarters(split: number): number[];
     townMaps(x0: number, y0: number, w: number, h: number): { bt: number[][]; dep: number[][] };
-    crowdInfo(): { area: number; people: number; players: number; lines: number; chat: { p: string; line: string; s: number; e: number; cut: boolean } | null; log: { p: string; line: string; s: number; e: number; cut: boolean }[] };
+    crowdInfo(): { area: number; people: number; players: number; lines: number; chat: CrowdSay | null; log: CrowdSay[]; cast: { name: string; persona: string; gate: number | null; dance: boolean }[] };
     crowdRun(seed: number, secs: number, every: number, levels?: Record<string, number>): { t: number; inside: number; acts: string[]; people: { n: string; i: number; j: number; x: number; y: number; act: string; walk: boolean; onSteps: boolean; door: boolean; steps: boolean; fade: number; bt: number; bt2: number; dep: number }[] }[];
     herAsk(v: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     results(data: unknown, t: number, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; lands: boolean[] };
