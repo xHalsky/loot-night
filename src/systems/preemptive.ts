@@ -9,6 +9,7 @@ import { toastAs } from '../core/fx';
 const toast = toastAs('HER');   // feed tag (#49)
 import { sfx } from '../ui/audio';
 import { addMood, moodTxt } from './meters';
+import { textIn } from './texts';
 import { herSay, boysLog } from './messages';
 import { phoneDead, battery, charged } from './home';
 import { boysSay } from './boys';
@@ -62,7 +63,7 @@ export function startPre(id: PreId) {
 export function updatePre(dt: number) {
   const n = N();
   if (n.herReply) {
-    if (n.herReply.wait > 0) { n.herReply.wait -= dt; if (n.herReply.wait <= 0) { sfx.ping(); herSay('l', n.herReply.msg); } }   // into her chat
+    if (n.herReply.wait > 0) { n.herReply.wait -= dt; if (n.herReply.wait <= 0) { sfx.ping(); herSay('l', n.herReply.msg); textIn('Babe', 'babe', n.herReply.msg); } }   // into her chat
     else if ((n.herReply.t -= dt) <= 0) n.herReply = null;
   }
   const p = n.pre;

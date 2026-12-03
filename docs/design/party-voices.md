@@ -112,7 +112,7 @@ The samples that checked the voices are the opening rows of each group in the li
 
 ## 5. Texts over the phone
 
-### 5a. Notification bubbles (every incoming text: hers, the boys', the boss's)
+### 5a. Notification bubbles (every incoming text: hers, the boys', the boss's) (built, 0.169.0, #250)
 
 - **A flat 2D bubble over the lying phone**, readable and not in perspective: the phone's own chat bubble (incoming
   grey, the contact's name in his or her colour, white Tiny5). The phone's screen still lights as now.
@@ -125,7 +125,21 @@ The samples that checked the voices are the opening rows of each group in the li
 - **A click on a bubble** picks the phone up at that chat.
 - **Face down:** no bubbles (that is what face down is for); the glow flares as now. **Phone in hand:** none (you're
   reading). **During a call:** they wait.
-- **A text that waits for an answer** (hers) carries a small gold timer chip and stays until answered or timed out.
+- **A text that waits for an answer** (hers) carries a small gold timer chip, on the newest of her bubbles, with the
+  seconds left. It goes with the bubble: the lock screen's banners go on showing her text until it is answered or times
+  out.
+- **As built** (`systems/texts.ts`, `desk.js` `textBubbles`):
+  - Where: right of the phone, up from its lower half, each older bubble 5 px further right; x stops at 334 and y at 265,
+    so they sit on the desk and the keyboard, under the monitor and left of the YOU card (the Tonight note and her panel
+    are further away still).
+  - Who sends: her interrupt texts and her replies (Babe), the boss's texts (Boss), and every line the boys post in
+    their chat (Billy, Mike, Lance, in their colours). Courier, Mom and the boys' calls are calls: they ring, no bubble.
+  - A click on a bubble opens the phone at its chat (her chat or The Boys); a click on the phone while one is up opens the
+    newest one's. A pending interrupt wins, as before: the click answers it. Picking the phone up clears the bubbles.
+  - A text that arrives face down, in hand or in a call is only in the chat: it does not float up when the phone is turned
+    back.
+  - Rejected: bubbles over the lying phone's own screen (in perspective, as the banners are: unreadable at the grid),
+    and bubbles that wait out a face-down spell (a stale text a minute late).
 - Everything stays in the chat's history; unread counts show in Messages.
 - **Sound:** the text buzz on a burst's first bubble only (*start*).
 
@@ -145,7 +159,7 @@ The samples that checked the voices are the opening rows of each group in the li
   - Absences tonight: the third in five minutes opens on "again?" lines, and Lance's cover stories run out.
   - Running counts are true: Billy's pulls, Lance's revives, Mike's tally.
 
-### 5c. The buzz costs Noise (Paweł, 2026-12-02)
+### 5c. The buzz costs Noise (Paweł, 2026-12-02) (built, 0.169.0, #250)
 
 - **A face-up phone's buzz is Noise**, so the face-down flip is a real choice: silent, but no bubbles, and you miss her
   texts as they come.
@@ -154,7 +168,7 @@ The samples that checked the voices are the opening rows of each group in the li
 - **It goes through the existing hearing model.** It is one more Noise event at the desk, so how much she hears follows
   her room (`HEAR_DISTANCE`, the shower covering everything), and asleep it feeds the waking meter like any Noise. No new
   "nearby" rule.
-- **Its size (*start*, tune in the playtests):** about the Noise of 2 s of typing, small next to a shouted reply on the
+- **Its size (*start*, tune in the playtests):** `PHONE_BUZZ_NOISE` 4, about the Noise of 2 s of typing, small next to a shouted reply on the
   call. The Silent keys and the headset don't touch it.
 - **Face down:** no buzz, no Noise (as the phone's label already says, "Face-down: silent").
 - **The boys' away texts are the main source**, so stepping away from the game costs a little more while she's near. The

@@ -1,5 +1,6 @@
 import { canWear } from './gear';
 import { T } from '../config/tuning';
+import { textIn } from './texts';
 import { S, type Night, type Item } from '../core/state';
 import { pick, rand } from '../core/rng';
 import { maxHp, heroPower } from './stats';
@@ -28,7 +29,7 @@ const clockNow = () => S.g.night?.threat ?? 0;
 function post(lines: [string, string][]) {
   const n = S.g.night; if (!n) return;
   const th = (S.g.boysThread ??= []), now = { night: S.g.nightsPlayed, day: S.g.day ?? S.g.nightsPlayed, clock: Math.floor(n.clock) };
-  for (const [who, text] of lines) th.push({ s: 'l', text: `${who}: ${text}`, ...now });
+  for (const [who, text] of lines) { th.push({ s: 'l', text: `${who}: ${text}`, ...now }); textIn(who, 'boys', text); }   // over the phone too (#250)
   if (th.length > T.BOYS_THREAD_MAX) th.splice(0, th.length - T.BOYS_THREAD_MAX);
 }
 

@@ -1,4 +1,5 @@
 import { partySay } from './systems/party';
+import { textIn, textsView, phoneUp } from './systems/texts';
 import { bubbleNow } from './ui/partyBubbles';
 import { partyBank } from './ui/prefs';
 import { skipFallen } from './systems/fallen';
@@ -580,11 +581,11 @@ document.addEventListener('pointerup', ev => {
   setDrag(0);
 });
 // Desk phone: grab it and swipe left or right to flip it over; a tap (no swipe) answers.
-let pswipe: { x0: number; dx: number; moved: boolean } | null = null;
+let pswipe: { x0: number; dx: number; moved: boolean; chat?: string } | null = null;
 document.addEventListener('pointerdown', ev => {
   const t = ev.target as HTMLElement;
   if (!S.g.night || S.g.paused) return;
-  if (t.id === 'rsArea' && deskHitAt(ev)?.act === 'phone') { ev.preventDefault(); ev.stopImmediatePropagation(); pswipe = { x0: ev.clientX, dx: 0, moved: false }; sfx.click(); }   // the phone lying on the desk (V3)
+  if (t.id === 'rsArea' && deskHitAt(ev)?.act === 'phone') { ev.preventDefault(); ev.stopImmediatePropagation(); pswipe = { x0: ev.clientX, dx: 0, moved: false, chat: deskHitAt(ev)?.arg }; sfx.click(); }   // the phone lying on the desk (V3)
 }, true);
 document.addEventListener('pointermove', ev => {
   if (S.g.night?.game?.kind === 'cuddle') {   // V9 (#74): her heart follows the mouse anywhere, the hand only over her window
@@ -598,9 +599,9 @@ document.addEventListener('pointermove', ev => {
 });
 document.addEventListener('pointerup', () => {
   if (!pswipe) return;
-  const { dx, moved } = pswipe; pswipe = null;
+  const { dx, moved, chat } = pswipe; pswipe = null;
   if (Math.abs(dx) >= 45) togglePhoneDown();
-  else if (!moved) openPhone();
+  else if (!moved) openPhone(chat === 'babe' || chat === 'boys' ? chat : undefined);
   hover.key = '';   // the desk's tip goes with it (the phone is in your hand, or face down)
 });
 // The webcam view: hold the door to peek; click the plan on the wall to open it (#35).
@@ -1520,7 +1521,7 @@ function drawPhone() {
 // the phone's chats scroll back (#140): drag the thread (a tap on a photo still opens it), or the wheel over it
 const phScroll = new Scroller();
 let phScrollRect: number[] | null = null, phScreenKey = '', phPending: { act: string; arg: string } | null = null;
-Object.assign((window as unknown as { __lootnight: object }).__lootnight, { feedScroll, phScroll, hold, party: { say: partySay, bubble: bubbleNow, bank: partyBank } });   // for the tests
+Object.assign((window as unknown as { __lootnight: object }).__lootnight, { feedScroll, phScroll, hold, party: { say: partySay, bubble: bubbleNow, bank: partyBank }, texts: { in: textIn, view: textsView, up: phoneUp } });   // for the tests
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tut: { T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
 const phXY = (ev: PointerEvent | WheelEvent) => canvasXY(phCanvas, ev);

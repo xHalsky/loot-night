@@ -71,6 +71,7 @@ export const TUT: Record<string, TutDef> = {
   late: { form: 'pointer', rev: 1, group: 'you', title: 'Past bedtime', body: 'Every hour up makes tomorrow start tired. Dawn is 06:00.', target: 'clock', side: 'above', excel: true },
   new_wed: { form: 'headsup', rev: 1, group: 'you', title: 'New tonight', body: 'Your phone rings now. Answering can pay. / Messages: a text can buy you time with her.' },
   ring: { form: 'lesson', rev: 1, group: 'phone', title: 'Your phone', body: 'Someone wants you. Click the phone to answer.', target: 'phone', side: 'right', urgent: true, excel: true, record: 'The phone rings: click it to answer. Some calls pay.' },
+  buzz: { form: 'pointer', rev: 1, group: 'phone', title: 'Your phone', body: 'Phone buzzed. Face down: silent.', target: 'phone', side: 'right', excel: true },
   text: { form: 'pointer', rev: 1, group: 'phone', title: 'Text her', body: 'Her next visit waits longer, and her reply says where she is.', target: 'phone', side: 'right', excel: true },
   goodwill: { form: 'pointer', rev: 1, group: 'hiding', title: 'Goodwill', body: `At ${T.GOODWILL_FORGIVE} it forgives one catch.`, target: 'goodwill', side: 'right', excel: true },
   raid: { form: 'pointer', rev: 1, group: 'phone', title: 'Raid night?', body: `${T.GOODWILL_RAID} Goodwill buys a quiet stretch: no visits for ${Math.round(T.RAID_CALM_SEC / 6) / 10} minutes.`, target: 'phone', side: 'right', excel: true },

@@ -68,8 +68,12 @@ after the last thing did, and never while she is in the shower, during a boss wi
 (tea, the Raid pass, Text her). Scripted events slide later; they never drop. Her bedtime text only waits for the
 phone itself (she is awake and wondering; holding it back would let her walk in unannounced).
 
-- **Only calls buzz.** A call rattles every 1.4 s. Texts arrive silently: they only light the lock screen with
-  banners, and wait `TEXT_DEADLINE_SEC` (60 s). You notice them by looking at the desk.
+- **Calls rattle; a text buzzes once.** A call rattles every 1.4 s. A text (hers, the boss's, the boys') lights the
+  lock screen with banners, floats over the phone as a bubble (party-voices.md section 5a), and waits
+  `TEXT_DEADLINE_SEC` (60 s). **The first text of a burst makes a short buzz** (`vibMsg`) that adds `PHONE_BUZZ_NOISE`
+  (4: about 2 s of typing) to the Noise meter, once per burst (texts less than `PHONE_BURST_GAP_SEC`, 3 s, apart are
+  one burst; the boss's follow-up half way through is a new one). The rest of a burst is silent. Face down, in your hand
+  or in a call: no buzz and no Noise. The first buzz rings the Pointer `buzz` ("Phone buzzed. Face down: silent.").
 - **Speaker or pick up, on every call.** On the incoming-call screen in your hand: **Speaker** answers with the
   phone back on the desk; your hands stay free (keep playing, skills still cast, the headset key works) but the
   call adds Noise +`SPEAKER_NOISE`/s while it lasts (none with the headset on: it plays in your ears). **Pick up**

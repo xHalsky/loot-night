@@ -3,6 +3,30 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.169.0 (2026-12-03)
+
+**The party's voices, part 3: texts over the phone, and the buzz** (#250; docs/design/party-voices.md section 5a and 5c).
+Every incoming text now floats over the lying phone, and the first of a burst makes Noise.
+- The bubble: a flat grey chat bubble in the desk's own pixels, the sender's name in his or her colour (Babe, Boss,
+  Billy, Mike, Lance), Tiny5. Up to 3 (`TEXTBUB_MAX`), each up for `TEXTBUB_SEC` 3.5 s + `TEXTBUB_PER_CHAR` 0.06 s a
+  character, then a `TEXTBUB_FADE` 0.3 s close. Stacked up and to the right of the phone, newest nearest it; a run from
+  one sender shares one header. It stays on the desk and the keyboard: under the monitor, right of her panel and the
+  phone, left of the YOU card.
+- Who sends: her texts and replies, the boss's, and every line the boys post in their chat. A text that arrives face down,
+  with the phone in hand or in a call is only in the chat. Her text waiting for an answer carries a gold timer chip (the
+  seconds left) on its newest bubble.
+- A click on a bubble picks the phone up at that chat (her chat, or The Boys); a click on the phone while one is up opens
+  the newest one's.
+- The buzz: the first text of a burst (texts less than `PHONE_BURST_GAP_SEC` 3 s apart are one burst) buzzes once and adds
+  `PHONE_BUZZ_NOISE` 4 Noise, through the one Noise meter, so the hearing model decides what she hears. Face down: no
+  buzz, no Noise. The first one rings a tutorial Pointer, "Phone buzzed. Face down: silent." (`buzz`).
+- Balance: Monday to Thursday seeded sims (good and idle, seeds 1 to 3, and the 3-night campaign) are byte for byte the
+  same. From Friday (`DAY=4`, the phone and the boys are on) the buzz applies: idle seed 1 average Noise 5 to 6, idle seed
+  2 11 to 12, good seed 1 ends 4 s later (`gwEnd` 31 to 51 from one shifted event), good seed 2 unchanged.
+- New: `src/systems/texts.ts`, `test/textbubbles.ts` (21 checks) and `test/textbubbles.py` (frame time with bubbles within
+  1 ms of without: 16.3 vs 15.6 ms; click; face down). The old "only calls buzz" rule in desk.md is now "a text buzzes
+  once".
+
 ## 0.168.0 (2026-12-03)
 
 **The party's voices, part 2: the bubbles** (#249; docs/design/party-voices.md sections 3 and 6). Billy, Mike and Lance

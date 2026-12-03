@@ -1,4 +1,5 @@
 // The right screen around the monitor (V3, #68; grid doc §7) as a view model for the renderer's live desk
+import { textsView } from '../systems/texts';
 import { on } from '../systems/week';
 import { launchHolds, WELCOME } from '../systems/launch';
 import { battOn, battery } from '../systems/home';
@@ -75,6 +76,7 @@ export function deskView(phoneHover = false) {
     tired: Math.round(n.tired), yawn: T.TIRED_YAWN, zone: n.headset ? Math.round(n.zone * 30) : 0, headset: n.headset,
     cans: g.monsters, hideCans, cansHidden: cansHidden && !hideCans, drinkAct: hideCans ? 'hideCans' : canDrink && !cansHidden ? 'openMonster' : '',
     dog: dogDesk(),   // V6 (#71): the dog on the desk (render/dogView.ts)
+    texts: textsView(),   // the incoming texts over the phone (#250)
     ...ph, hover: phoneHover && ph.phone === 'off' ? true : undefined,
   };
 }

@@ -26,6 +26,7 @@ import { updateTutorial, tutScale, tutHolds } from '../systems/tutorial';
 import { updatePacing } from '../systems/pacing';
 import { updateBoys } from '../systems/boys';
 import { updateBubbles } from '../ui/partyBubbles';
+import { updateTexts } from '../systems/texts';
 import { updateLaunch } from '../systems/launch';
 import { updateAutosave } from '../systems/save';
 
@@ -41,6 +42,7 @@ export function step(dt: number) {
   updateCurioTimers(dt);   // party buffs, the mage's sulk
   updateBoys(dt);   // the boys' chat between the calls (#109)
   updateBubbles(dt);   // the party's bubbles in the dungeon (#249)
+  updateTexts(dt);     // the texts over the lying phone (#250)
   if (life) { updateVisits(dt); updatePeek(dt); updateLean(dt); }   // lean in (#77)
   updateHim(dt);
   updateTips(dt);

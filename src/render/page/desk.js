@@ -345,6 +345,47 @@ function phoneSDF(u, v) {   // signed distance to the body's outline in metres, 
   const qx = Math.abs(u * PHONE.w / 2) - (PHONE.w / 2 - PH_R), qz = Math.abs((v - 0.5) * PHONE.l) - (PHONE.l / 2 - PH_R);
   return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - PH_R;
 }
+let PHONE_BOX = [150, 214, 285];
+// The incoming texts (#250): flat grey bubbles over the lying phone, stacking up and to the right, newest nearest the
+// phone. The first of a run from one sender carries the name in its colour; her texts waiting for an answer carry the
+// gold timer chip. They stay on the desk's free ground: right of the phone, under the monitor, left of the YOU card.
+const TB_X1 = 334, TB_TOP = 265;
+function textBubbles(st) {
+  const L = st.texts; if (!L || !L.length) return;
+  const items = L.map(b => {
+    const lines = tbWrap(b.text, 96), nm = b.head ? b.who : '';
+    let tw = nm ? measure(nm, 'tiny') : 0; for (const l of lines) tw = Math.max(tw, measure(l, 'tiny'));
+    return { b, lines, nm, w: tw + 9, h: (nm ? 11 : 3) + 7 * lines.length + (nm ? 0 : 1) };
+  });
+  let ay = Math.min(RS_H - 6, PHONE_BOX[2] + 44), k = 0;
+  for (let i = items.length - 1; i >= 0; i--, k++) {   // newest first, from the phone up
+    const { b, lines, nm, w, h } = items[i];
+    const x = Math.min(TB_X1 - w, Math.round(PHONE_BOX[1]) + 6 + k * 5), yTop = Math.max(TB_TOP, ay - h);
+    const open = Math.max(0, Math.min(1, b.age / 0.1)) * b.a, hh = Math.max(3, Math.round(h * open)), y0 = yTop + Math.round((h - hh) / 2);
+    shadowU(x, y0, w, hh, { k: 0.55, r: 2, dx: 1, dy: 2 });
+    rectI(x + 1, y0, w - 2, hh, P.s3); rectI(x, y0 + 1, w, hh - 2, P.s3);
+    rectI(x + 1, y0 + 1, w - 2, hh - 2, P.s2);
+    if (open >= 1) {
+      if (i === items.length - 1) { putI(x - 1, yTop + h - 3, P.s3); putI(x - 2, yTop + h - 2, P.s3); putI(x, yTop + h - 2, P.s2); putI(x, yTop + h - 3, P.s2); }   // the tail, towards the phone
+      if (nm) text(nm, x + 4, yTop + 3, 'tiny', PHONEOS.whoCol(nm));
+      lines.forEach((l, j) => text(l, x + 4, yTop + (nm ? 11 : 3) + j * 7, 'tiny', P.moon));
+      if (b.chip) {   // her text waits for an answer: the gold timer chip on the corner
+        const lab = b.chip + ' s', lw = measure(lab, 'tiny') + 6, cx = x + w - lw + 3, cy = yTop - 4;
+        rectI(cx, cy, lw, 9, P.gold); for (const [a, c] of [[0, 0], [lw - 1, 0], [0, 8], [lw - 1, 8]]) putI(cx + a, cy + c, -1);
+        text(lab, cx + 3, cy + 2, 'tiny', P.void);
+      }
+    }
+    dhit(x, yTop, w, h, 'phone', b.chat, 'phone');   // a click picks the phone up at that chat
+    ay = yTop - 2;
+  }
+}
+// word-wrap to a pixel width in the tiny font (at most three lines)
+function tbWrap(s, maxW) {
+  const out = []; let cur = '';
+  for (const w of s.split(' ')) { const t = cur ? cur + ' ' + w : w; if (cur && measure(t, 'tiny') > maxW) { out.push(cur); cur = w; } else cur = t; }
+  if (cur) out.push(cur);
+  return out.slice(0, 3);
+}
 function phone(st, t, lights) {
   // what the phone shows (phone.js holds the OS; this is the same OS seen lying on the desk)
   //   off: dark glass with the monitor in it · call: someone is calling (st.caller) · lock: notification banners (st.banners)
@@ -355,6 +396,7 @@ function phone(st, t, lights) {
   const jx = ring && Math.floor(t * 18) % 4 < 2 && t % 1.2 < 0.7 ? 1 : 0;
   const corners = [phoneLocal(-1, 0), phoneLocal(1, 0), phoneLocal(1, 1), phoneLocal(-1, 1), phoneLocal(1, 0, 0), phoneLocal(1, 1, 0)];
   let x0 = 1e9, x1 = -1e9, y0 = 1e9; for (const [x, y] of corners) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); }
+  PHONE_BOX = [x0, x1, y0];   // where the texts float (textBubbles)
   // the lit screen is a texture laid on the glass through the camera (phone.js deskScreen): text, avatar and buttons
   // all in perspective; the wallpaper is material, dithered here in screen space
   const TX = lit ? PHONEOS.deskScreen(st, t) : null, DT = PHONEOS.DT;
@@ -567,6 +609,7 @@ function drawDeskLive(src, st, t, phase = 0) {
   // the dog (V6, #71): drawn into the desk, under the cards; his hearts, marks and sounds float over the monitor
   const DV = st.dog ? dogView(st, t, { dog: 'game', g: st.dog }) : null, DGV = DV ? drawDog(st, t, set, {}, DV) : null;
   youCard(st, t);
+  textBubbles(st);
   feedCard(st, true);   // the game's feed is its own layer (#138): here only its shadow
   if (DGV) dogCard(DGV, t);
   if (DV && st.dog.kind === 'live' && DV.rise > 0.9) dhit(DV.hx - 40, DV.hy - 52, 80, 82, 'dogHead', DV.hx + ',' + DV.hy, '');

@@ -1225,6 +1225,6 @@ function livePhone(v, t) {
   const c = drawPhoneHand('live', t, { v });
   return { canvas: c, hits: PH_HITS, scroll: PH_SCROLL };   // scroll: the thread on screen, for the scroller (#140), or null
 }
-return { PH, HAND, DT, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, deskScreen, CALLERS, avatarAt, glyphAt, fitT, photoWindow, selfie, SELFIE_W, SELFIE_H, vPaint, arcCut, livePhone };
+return { whoCol, PH, HAND, DT, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, deskScreen, CALLERS, avatarAt, glyphAt, fitT, photoWindow, selfie, SELFIE_W, SELFIE_H, vPaint, arcCut, livePhone };
 })();
 const { PH, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, livePhone } = PHONEOS;

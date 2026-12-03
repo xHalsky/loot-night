@@ -17,6 +17,7 @@ import { realLifeFree } from './reallife';
 import { herSay, boysLog, herRead } from './messages';
 import { phoneDead, drain } from './home';
 import { boysSay } from './boys';
+import { textIn, textsClear, textChat } from './texts';
 
 export const BOSS_MSGS = ['you there?', 'quick question', 'need the Q4 totals for the deck', 'asap pls', 'hello??'];
 export const HER_MSGS = ['are you coming to bed?', 'babe', 'its really late', 'hello??'];
@@ -88,7 +89,8 @@ export function updateInterrupts(dt: number) {
     while (i.pend.length && e >= i.pend[0]) {
       i.pend.shift(); i.pingAt = e;
       const pool = i.kind === 'boss' ? BOSS_MSGS : HER_MSGS;
-      i.msgs.push(pool[Math.min(i.msgs.length, pool.length - 1)]);   // silent: texts only light the lock screen
+      const msg = pool[Math.min(i.msgs.length, pool.length - 1)]; i.msgs.push(msg);   // on the lock screen, and over the phone (#250): the first of a burst buzzes
+      textIn(i.kind === 'boss' ? 'Boss' : 'Babe', i.kind === 'boss' ? 'work' : 'babe', msg, i.kind === 'text');
     }
   }
 
@@ -114,14 +116,15 @@ function nextMomBeat(g: PhoneGame, advance: boolean) {
   g.line = line.text; g.need = line.need; g.sweep = 0; g.zone = rand(0.3, 0.65); g.read = 0;   // the marker starts right away
 }
 
-export function openPhone() {
+export function openPhone(chat?: 'babe' | 'boys') {
   const n = N();
   if (n.game || n.phoneDown > 0) return;
   if (!n.interrupts.length) {   // the idle phone: up into your hand at the home screen (V8: Messages, later the Shop and Home)
-    n.preMenu = n.preMenu === 'phone' ? null : 'phone'; n.phApp = 'home'; n.phUp = performance.now(); sfx.click(); return;
+    const at = n.preMenu === 'phone' ? null : chat ?? textChat(); n.preMenu = n.preMenu === 'phone' ? null : 'phone'; n.phApp = at ?? 'home'; if (at === 'babe') herRead(); textsClear(); n.phUp = performance.now(); sfx.click(); return;
   }
   const it = n.interrupts.shift();
   if (!it) return;
+  textsClear();
   drain(T.BATTERY_ANSWER);   // every call or text you answer (#57)
   n.action = 'miniGame';   // picked up: hands busy (speaker gives them back)
   n.phUp = performance.now();
