@@ -22,19 +22,27 @@ export interface Utter { who: Who; text: string; trigger: string; kind: Kind; th
  *  is a line still up (one voice at a time). */
 export interface PartySink { gapSec: number; show(u: Utter, sec: number): void; ready?(u: Utter): boolean; busy?(): boolean }
 let sink: PartySink = { gapSec: 0, show() { /* nothing is listening */ } };
-export function setPartySink(s: PartySink) { sink = s; }
+let sinkAway: PartySink | null = null;
+/** The bubbles' sink (#249), or with `away` the phone's (#251): the away texts and the events go to the phone, not over the party. */
+export function setPartySink(s: PartySink, away = false) { if (away) sinkAway = s; else sink = s; }
+/** The away texts' own hooks (#251; systems/away.ts): is an absence on (so a text thread may go on), what the moment is
+ *  while he is away (an event goes out as a text, a bubble's moment is dropped), and the absence's clock. */
+export interface AwayHooks { on(): boolean; route(trigger: string, ctx: Ctx): { trigger: string; ctx: Ctx } | 'drop' | null; tick(dt: number): void }
+let away: AwayHooks | null = null;
+export function setAway(h: AwayHooks) { away = h; }
 
 /** What the moment adds to the slots ({secs}, {gold}, {deaths}, {n}) and who it is about. */
 export interface Ctx { slots?: SlotValues; who?: Who; only?: Who[] }
+const sinkOf = (kind: string): PartySink => (kind === 'away' && sinkAway ? sinkAway : sink);
 
 type Pending = { th: PartyThread; i: number; at: number; ctx: Ctx; gave: number };
 type Held = { trigger: string; ctx: Ctx; until: number };
-type Run = { night: Night; last: number; busyUntil: number; byTrigger: Record<string, number>; pulls: number; revives: number; thread: Pending | null; held: Held | null; nextAmbient: number; retry: number };
+type Run = { night: Night; last: number; textAt: number; busyUntil: number; byTrigger: Record<string, number>; pulls: number; revives: number; thread: Pending | null; held: Held | null; nextAmbient: number; retry: number };
 let run: Run | null = null;
 function R(): Run | null {
   const n = S.g.night;
   if (!n || S.g.screen !== 'night') return null;
-  if (run?.night !== n) run = { night: n, last: -1e9, busyUntil: 0, byTrigger: {}, pulls: 0, revives: 0, thread: null, held: null, nextAmbient: clockNow() + ambientGap(), retry: 0 };
+  if (run?.night !== n) run = { night: n, last: -1e9, textAt: -1e9, busyUntil: 0, byTrigger: {}, pulls: 0, revives: 0, thread: null, held: null, nextAmbient: clockNow() + ambientGap(), retry: 0 };
   return run;
 }
 const clockNow = () => partyBank().clock;
@@ -43,13 +51,20 @@ const ambientGap = () => T.PARTY_AMBIENT_SEC[0] + rnd() * (T.PARTY_AMBIENT_SEC[1
 /** Count what the lines quote ("pull 12", "that's 3 revives"): a pack was pulled, a hero was brought back. */
 /** When a boss last went down (performance.now ms): the party's cosmetic hop and cheer, which is drawn, not said. */
 export const emote = { bossAt: -1e9 };
-export function partyNote(what: 'pull' | 'revive' | 'boss') {
+let wipeGold = 0;
+/** The gold the last wipe cost (the unbanked run's), for the away texts' and the welcome back's {gold} (#251). */
+export const partyWipeGold = () => wipeGold;
+export function partyNote(what: 'pull' | 'revive' | 'boss' | 'wipe', n = 0) {
   if (what === 'boss') { emote.bossAt = performance.now(); return; }
+  if (what === 'wipe') { wipeGold = n; return; }
   const r = R(); if (!r) return; if (what === 'pull') r.pulls++; else r.revives++;
 }
+/** He is back: an away text exchange still going stops (#251). */
+export function partyEndAwayThread() { if (run?.thread && kindOf(run.thread.th.trigger) === 'away') run.thread = null; }
 export const partyCounts = () => { const r = R(); return { pulls: r?.pulls ?? 0, revives: r?.revives ?? 0 }; };
 
 // the party's own random: mulberry32 over the bank's state
+export function partyRand(): number { return rnd(); }
 function rnd(): number {
   const b = partyBank();
   b.rng = (b.rng + 0x6D2B79F5) >>> 0;
@@ -88,6 +103,7 @@ export function momentOk(trigger: string, n: Night = S.g.night!): boolean {
   if (!n || S.g.screen !== 'night') return false;
   const kind = kindOf(trigger);
   if (kind === 'town') return n.location === 'town';
+  if (kind === 'away') return !!away?.on();   // a text goes on only while he is still away
   if (trigger === 'WALK' || trigger === 'AMBIENT') return n.location === 'dungeon' && n.phase !== 'battle';
   if (kind === 'fight') return n.location === 'dungeon' && (n.phase === 'battle' || (n.phase === 'walk' && !!n.pack));   // a pack in the corridor ahead is a pull too
   return true;
@@ -95,8 +111,9 @@ export function momentOk(trigger: string, n: Night = S.g.night!): boolean {
 
 function emit(r: Run, u: Utter, first: boolean) {
   const sec = readSec(u.text), now = clockNow();
-  sink.show(u, sec);
-  r.last = now; r.busyUntil = now + sec;
+  sinkOf(u.kind).show(u, sec);
+  if (u.kind === 'away') r.textAt = now;   // a text is no voice over the party: it does not hold the bubbles' one-at-a-time or their gap
+  else { r.last = now; r.busyUntil = now + sec; }
   if (first) r.byTrigger[u.trigger] = now;
   const said = partyBank().said;
   said[u.who + '|' + u.text] = now;
@@ -107,12 +124,14 @@ function emit(r: Run, u: Utter, first: boolean) {
 /** A moment in the night: maybe a line (or the start of a thread). True if something was said. A moment that cannot be
  *  shown yet (the sink is not ready) is held for PARTY_HOLD_SEC and tried again each frame: it waits, it is not lost. */
 export function partySay(trigger: string, ctx: Ctx = {}): boolean {
+  if (away) { const rt = away.route(trigger, ctx); if (rt === 'drop') return false; if (rt) { trigger = rt.trigger; ctx = rt.ctx; } }   // away: an event goes out as a text, a bubble's moment is dropped (#251)
   const r = R(), kind = kindOf(trigger);
   if (!r || !kind || !momentOk(trigger, r.night)) return false;
-  const now = clockNow();
-  if (now < r.busyUntil || r.thread || sink.busy?.()) return false;   // one voice at a time
-  if (now - r.last < sink.gapSec) return false;
-  if (!AMBIENT_TRIGGERS.includes(trigger) && now - (r.byTrigger[trigger] ?? -1e9) < T.PARTY_SAME_GAP_SEC) return false;   // (the ambient lines keep their own pace)
+  const now = clockNow(), sink = sinkOf(kind);
+  if (r.thread || sink.busy?.()) return false;   // one voice at a time
+  if (kind !== 'away' && now < r.busyUntil) return false;   // (a text is not a voice over the party)
+  if (kind !== 'away' && now - r.last < sink.gapSec) return false;
+  if (!OWN_PACE(trigger) && now - (r.byTrigger[trigger] ?? -1e9) < T.PARTY_SAME_GAP_SEC) return false;   // (the ambient lines and the away texts keep their own pace)
   const v = slotValues(r, ctx);
   let shownNot = false;
   const ths = THREADS[trigger];
@@ -121,7 +140,7 @@ export function partySay(trigger: string, ctx: Ctx = {}): boolean {
     if (i >= 0) {
       const th = ths[i], [who, text] = th.turns[0], u: Utter = { who, text: fill(text, v)!, trigger, kind, thread: th.id, turn: 0 };
       if (sink.ready && !sink.ready(u)) shownNot = true;
-      else { emit(r, u, true); r.thread = { th, i: 1, at: r.busyUntil + T.PARTY_FOLLOW_SEC, ctx, gave: 0 }; r.held = null; return true; }
+      else { emit(r, u, true); r.thread = { th, i: 1, at: kind === 'away' ? now + T.AWAY_THREAD_TURN_SEC : r.busyUntil + T.PARTY_FOLLOW_SEC, ctx, gave: 0 }; r.held = null; return true; }
     }
   }
   const pool = SINGLES[trigger];
@@ -142,6 +161,8 @@ export function partySay(trigger: string, ctx: Ctx = {}): boolean {
 
 /** The moments with no event of their own: the ambient scheduler's, paced by PARTY_AMBIENT_SEC and not by the same-moment gap. */
 const AMBIENT_TRIGGERS = ['FIGHT', 'WALK', 'AMBIENT', 'TOWN'];
+/** The triggers with a pace of their own: the ambient ones, the away texts (their own clock) and the welcome back (once a return). */
+const OWN_PACE = (t: string) => AMBIENT_TRIGGERS.includes(t) || t.startsWith('AWAY_') || t.startsWith('BACK');
 
 /** The moment the dungeon is in, for the ambient line: a fight's one-liner, the walk's, or a stop's. */
 function ambientTrigger(n: Night): string {
@@ -157,19 +178,21 @@ export function partyUpdate(dt: number) {
   const g = S.g;
   if (g.screen !== 'night' || g.paused) return;
   partyBank().clock += dt;
+  away?.tick(dt);   // the absence's clock: the away texts and the welcome back (#251)
   const r = R(); if (!r) return;
   const now = clockNow();
   if (r.thread) {
     if (now < r.thread.at) return;
     const p = r.thread, th = p.th, trig = th.trigger, kind = kindOf(trig)!;
     if (!momentOk(trig, r.night) || now > p.at + T.PARTY_HOLD_SEC) { r.thread = null; return; }   // the moment has passed: the exchange just stops
+    const sink = sinkOf(kind);
     if (sink.busy?.()) return;
     const [who, text] = th.turns[p.i], line = fill(text, slotValues(r, p.ctx));
     if (line === null || recent(who, line)) { r.thread = null; return; }
     const u: Utter = { who, text: line, trigger: trig, kind, thread: th.id, turn: p.i };
     if (sink.ready && !sink.ready(u)) return;   // over a cast bar or a curio's window: it waits
     emit(r, u, false);
-    if (++p.i >= th.turns.length) r.thread = null; else p.at = r.busyUntil + T.PARTY_FOLLOW_SEC;
+    if (++p.i >= th.turns.length) r.thread = null; else p.at = kind === 'away' ? now + T.AWAY_THREAD_TURN_SEC : r.busyUntil + T.PARTY_FOLLOW_SEC;
     return;
   }
   if (r.held) {

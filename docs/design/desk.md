@@ -73,7 +73,7 @@ phone itself (she is awake and wondering; holding it back would let her walk in 
   `TEXT_DEADLINE_SEC` (60 s). **The first text of a burst makes a short buzz** (`vibMsg`) that adds `PHONE_BUZZ_NOISE`
   (4: about 2 s of typing) to the Noise meter, once per burst (texts less than `PHONE_BURST_GAP_SEC`, 3 s, apart are
   one burst; the boss's follow-up half way through is a new one). The rest of a burst is silent. Face down, in your hand
-  or in a call: no buzz and no Noise. The first buzz rings the Pointer `buzz` ("Phone buzzed. Face down: silent.").
+  or in a call: no buzz and no Noise. The first buzz rings the Pointer `buzz` ("Phone buzzed. Face down: silent."). The boys' away texts (dungeon.md, "The boys text while you're away") are the main source: every 7 to 12 s while the RPG is out of front, at most 10 an absence.
 - **Speaker or pick up, on every call.** On the incoming-call screen in your hand: **Speaker** answers with the
   phone back on the desk; your hands stay free (keep playing, skills still cast, the headset key works) but the
   call adds Noise +`SPEAKER_NOISE`/s while it lasts (none with the headset on: it plays in your ears). **Pick up**

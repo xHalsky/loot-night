@@ -143,7 +143,7 @@ The samples that checked the voices are the opening rows of each group in the li
 - Everything stays in the chat's history; unread counts show in Messages.
 - **Sound:** the text buzz on a burst's first bubble only (*start*).
 
-### 5b. When the boys text
+### 5b. When the boys text (built, 0.170.0, #251)
 
 - **Away** means the RPG isn't in front: Excel, mid alt-tab, the monitor off, away from the PC, the lean-in view. A peek at
   the door doesn't count (as the curio rule).
@@ -158,6 +158,31 @@ The samples that checked the voices are the opening rows of each group in the li
 - **Memory:**
   - Absences tonight: the third in five minutes opens on "again?" lines, and Lance's cover stories run out.
   - Running counts are true: Billy's pulls, Lance's revives, Mike's tally.
+- **As built** (`systems/away.ts`, hooked into the engine in `systems/party.ts`):
+  - **What is away:** the RPG is not in front in the dungeon or on the steps in Ravenhold: Excel, mid alt-tab, the monitor
+    off (hers or the cables'), a minigame or a pre-emptive action, her on your lap, the lean-in view. The phone in your
+    hand, her interrupt, and a peek at the door are not (none of them changes the monitor).
+  - **The clock** is `AWAY_GRACE_SEC` 12 s; only then is it an absence (and counted for "again?"). Back before that, it
+    never happened: no text, no welcome back. The first text goes out at 12 s, then one every `AWAY_TEXT_SEC` 7 to 12 s
+    on the party's own dice. A thread counts as one text and its turns follow `AWAY_THREAD_TURN_SEC` 2.5 s apart.
+  - **Tiers:** `AWAY_NOTICE` until `AWAY_NAG_SEC` 30 s, `AWAY_NAG` until `AWAY_MUTINY_SEC` 70 s, then `AWAY_MUTINY`.
+    About one text in four (`AWAY_DOING_CHANCE`) says what the party is doing instead (`AWAY_FIGHT`, `AWAY_WALK`),
+    and with a rare holding on the floor half of them (`AWAY_HOLD_CHANCE`) are `AWAY_HOLD` with the hold's real seconds
+    left. {secs} is always the true number (seconds away, or the hold's timer).
+  - **The cap:** `AWAY_MAX_TEXTS` 10 an absence, events included in the count, and events still go out after it.
+  - **Events:** the wipe, a boss pulled (`BOSS_START`), a legendary, the party low and the goblin are rerouted to
+    `EV_*`; a rare held (the hold's start, `loot.ts`) says `EV_RARE` with the real timer. A wipe's {gold} is the run's
+    unbanked gold. An event in the grace waits for it (the newest `AWAY_EVENT_MAX` 2). The other bubble moments are
+    dropped while away (not held for your return).
+  - **The third absence in five minutes** (`AWAY_AGAIN_COUNT` 3 in `AWAY_AGAIN_WINDOW_SEC` 300 s, counted tonight) opens
+    on `AWAY_AGAIN` with the real count.
+  - **Coming back:** after `AWAY_BACK_MIN_SEC` 12 s or more, within `AWAY_BACK_WITHIN_SEC` 1 s of the RPG coming to the
+    front, one bubble: `BACK_WIPE` (deaths and gold lost, real), else `BACK_BOSS` (the boss went down), else `BACK_EPIC`
+    (a rare or better dropped), else `BACK_AGAIN`, else `BACK`. A text thread still going stops.
+  - **Texts are not a voice over the party:** they have their own sink (the phone), do not hold the bubbles' one at a time
+    nor their 8 s gap, and the buzz is 5c's (once per burst).
+  - Rejected: holding a bubble's moment for his return (a stale line, and the welcome back says what happened);
+    counting every wipe or text of an absence separately in the recap (one bubble, one line).
 
 ### 5c. The buzz costs Noise (Paweł, 2026-12-02) (built, 0.169.0, #250)
 
@@ -228,4 +253,5 @@ The samples that checked the voices are the opening rows of each group in the li
 - The bubble's size (3 lines of 28), the pace numbers, the away tiers.
 - The notification stack's place, face down shows no bubbles, the gold timer chip on her texts.
 - The welcome back as a party bubble, not a text.
+- The 12 s grace, the "about one in four" doing-text rate, and the recap's order (wipe, boss, epic, again).
 - The buzz's size, her texts buzzing too, the buzz's Pointer (5c).

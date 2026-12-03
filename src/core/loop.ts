@@ -26,6 +26,7 @@ import { updateTutorial, tutScale, tutHolds } from '../systems/tutorial';
 import { updatePacing } from '../systems/pacing';
 import { updateBoys } from '../systems/boys';
 import { updateBubbles } from '../ui/partyBubbles';
+import '../systems/away';   // the away texts hook themselves into the party engine (#251)
 import { updateTexts } from '../systems/texts';
 import { updateLaunch } from '../systems/launch';
 import { updateAutosave } from '../systems/save';

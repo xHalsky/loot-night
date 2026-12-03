@@ -24,7 +24,7 @@ import { planCurios, approachCurio, walkCurio, updateCurio, curioFloorEnd, battl
 import { FEATURES, CONDITIONS, type PathCard, type FeatureId, type ConditionId } from '../data/routes';
 import { triggerDog } from './pets';
 import { boysSay } from './boys';
-import { partySay } from './party';
+import { partySay, partyNote } from './party';
 
 export const isBossBattle = () => { const n = N(); return !n.curioFight && n.floor % T.CHECKPOINT_EVERY === 0 && n.battleIdx === T.BATTLES_PER_FLOOR - 1; };
 
@@ -295,6 +295,7 @@ function wipe() {
   n.lootFlights = []; n.goldFlights = []; n.lootSpace = null; n.linger = 0; n.dropQueue = []; n.goblin = null;   // nothing more comes in (the floor's drops stay to be seen, out of reach)
   const u = unbanked();
   loseRun();
+  partyNote('wipe', u.gold);   // what it cost, for the away texts (#251)
   boysSay(trash ? 'wipeTrash' : 'wipe');   // the boys' chat (#109)
   n.clock += T.COST_TRAVEL_MIN;
   fallenStart({ bag, gear, floor, items: u.items, gold: u.gold, souls });

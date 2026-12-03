@@ -708,6 +708,13 @@ get. Measured by `test/autopilot.ts` with packs (0.53; 40 s on Excel,
 30 runs): the boss on floor 10 wipes 30/30, floor 15 18/19 (watching, it is still 12/19: the Black Knight is the
 wall); normal floors 3 and 8 wipe 0/30 and end at 71% and 64% party HP.
 
+**The boys text while you're away** (`src/systems/away.ts`, #251; party-voices.md 5b). A longer "RPG not in front" than the
+autopilot's (Excel, mid alt-tab, the monitor off, a minigame or the cables, her on your lap, the lean-in view, in the
+dungeon or on the steps in Ravenhold; a peek at the door is none of them) starts a clock. It is text only: no rule of the
+fight or the walk reads it. Over `AWAY_GRACE_SEC` 12 s it is an absence and the party texts (The Boys' chat, over the
+phone), and the moments that would have been bubbles are dropped or go out as event texts (a wipe, a boss pulled, a rare
+held on the floor, a legendary, the party low, the goblin). Coming back, one bubble answers.
+
 **Town portal.** The plate at the top left of the battle area, under the corner overlay (between fights): back to
 the city, 15 min, banking the run.
 

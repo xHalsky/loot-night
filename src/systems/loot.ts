@@ -312,7 +312,7 @@ export function moveFloorLoot(dx: number) {
     if (!isHigh(l.entry)) { if (l.x <= T.LOOT_EDGE_X) loseDrop(l, 'gutter'); continue; }
     if (l.x > T.LOOT_HOLD_X) continue;
     const max = holdSec(l.entry); l.hold = { left: max, max, tick: 1 };
-    PACE.holds++; holdCue('start');
+    PACE.holds++; holdCue('start'); partySay('EV_RARE', { slots: { secs: Math.round(max) } });   // (a text while he is away, #251)
   }
 }
 /** Something on the floor you could take now: a free bag slot for it (or auto-salvage takes it). After a fight the
@@ -327,7 +327,7 @@ export function lootToTake(): boolean {
  *  hold where it lies, and the march out waits for it (taken or lost). Commons and uncommons stay behind with the floor. */
 export function holdAtDoor(): boolean {
   const n = N();
-  for (const l of n.floorLoot) if (isHigh(l.entry) && !l.hold) { const max = holdSec(l.entry); l.hold = { left: max, max, tick: 1 }; PACE.holds++; holdCue('start'); }
+  for (const l of n.floorLoot) if (isHigh(l.entry) && !l.hold) { const max = holdSec(l.entry); l.hold = { left: max, max, tick: 1 }; PACE.holds++; holdCue('start'); partySay('EV_RARE', { slots: { secs: Math.round(max) } }); }
   return lootHolding();
 }
 

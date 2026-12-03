@@ -188,6 +188,18 @@ export const T = {
   PARTY_THREAD_ONE_IN: 4,         // about one turn in four is a thread (a 2 to 4 line exchange)
   PARTY_SHOW_BASE_SEC: 2.2, PARTY_SHOW_PER_CHAR: 0.08, PARTY_SHOW_MAX_SEC: 6,   // how long a line is on show: its reading time
   PARTY_FOLLOW_SEC: 0.3,          // a thread's next turn is picked this long after the line before it ends
+  // away texts and coming back (#251; party-voices 5b): text pacing only, no effect on play
+  AWAY_GRACE_SEC: 12,             // out of the RPG's front this long before the first text (and before it counts as an absence)
+  AWAY_TEXT_SEC: [7, 12] as [number, number],   // ...then a text this often (a thread counts as one)
+  AWAY_NAG_SEC: 30, AWAY_MUTINY_SEC: 70,        // the tiers: they notice from the grace, nag from here, give up from here
+  AWAY_MAX_TEXTS: 10,             // an absence's texts; after these only the events
+  AWAY_THREAD_TURN_SEC: 2.5,      // the next turn of a thread over the phone
+  AWAY_DOING_CHANCE: 0.25,        // a text about what the party is doing without him (a fight, a walk) instead of the tier's
+  AWAY_HOLD_CHANCE: 0.5,          // ...and, with a rare on the floor holding, one with its real timer
+  AWAY_AGAIN_COUNT: 3, AWAY_AGAIN_WINDOW_SEC: 300,   // the third absence in five minutes opens on the "again?" lines
+  AWAY_EVENT_MAX: 2,              // events during the grace wait for it (the newest two)
+  AWAY_BACK_MIN_SEC: 12,          // the welcome back, after an absence this long...
+  AWAY_BACK_WITHIN_SEC: 1,        // ...within this long of the game coming back to the front
   CHAT_FIRST_SEC: 0.4, CHAT_TYPE_SEC: 0.25, CHAT_TYPE_PER_CHAR: 0.012, CHAT_TYPE_MAX: 0.8, CHAT_GAP_SEC: 0.2,   // the other 20:00 chats (#102): typing dots, then the bubble
   // The launch on the first Monday (#127, the v2 redesign; aoj-world §7): Age of Judgment launches on the PC for 40 s while
   // the boys' first chat comes in, its bubbles arriving at these launch seconds, each after the typing dots. Nothing

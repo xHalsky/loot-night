@@ -3,6 +3,31 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.170.0 (2026-12-03)
+
+**The party's voices, part 4: away texts and coming back** (#251; docs/design/party-voices.md section 5b). While the RPG is
+not in front the boys text you; when it is back one of them answers.
+- Away is Excel, mid alt-tab, the monitor off, a minigame or the cables, her on your lap, the lean-in view (in the
+  dungeon or on the steps in Ravenhold); a peek at the door is not. After `AWAY_GRACE_SEC` 12 s it is an absence: a text
+  every `AWAY_TEXT_SEC` 7 to 12 s over the phone and in The Boys' chat, noticing until 30 s, nagging until 70 s, then
+  giving up or mutinying. About one in four says what the party is doing, and with a rare holding on the floor Mike
+  counts its real timer. At most `AWAY_MAX_TEXTS` 10 an absence (a thread counts as one), then only events.
+- Events while away go out as texts: a wipe (with the gold it cost), a boss pulled, a rare held on the floor, a legendary,
+  the party low, the goblin. The other bubble moments are dropped while you are away. The third absence in five minutes
+  opens on "again?" lines with the real count.
+- Coming back after 12 s or more, within a second one of them answers in a party bubble: a recap if something happened
+  (wipes with the real deaths and gold, the boss down, an epic), "again", or a plain welcome back.
+- The buzz is 0.169.0's: each burst of texts buzzes once and adds `PHONE_BUZZ_NOISE` 4, so stepping away costs a little
+  Noise while she is near. Texts are no voice over the party: they use the phone's own sink, so the bubbles' one at a time
+  and 8 s gap are untouched.
+- Text and Noise only. The party draws from its own dice (the seeded nights are untouched). Seeded sims (good and idle,
+  seeds 1 to 3, Monday to Thursday, and Friday seeds 1 and 2) print byte for byte the same summary as 0.169.0, though the
+  texts do fire in the Friday ones (the good bot has 2 absences, the idle 1). A seeded 150 s
+  absence (`test/away.ts`): first text at 12 s, 10 texts, all three tiers, one welcome back 0.03 s after returning. Frame
+  time with a text up within 1 ms (`test/away.py`: 16.1 vs 17.3 ms).
+- New: `src/systems/away.ts`, `test/away.ts` (rules) and `test/away.py` (Chrome); `party.ts` got a second sink and the
+  absence's hooks; `loot.ts` says `EV_RARE` when a hold starts; `dungeon.ts` notes a wipe's gold.
+
 ## 0.169.0 (2026-12-03)
 
 **The party's voices, part 3: texts over the phone, and the buzz** (#250; docs/design/party-voices.md section 5a and 5c).
