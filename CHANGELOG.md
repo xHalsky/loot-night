@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.177.1 (2026-12-04)
+
+**No red veil when dragging an item over the fight** (#257; docs/design/loot.md). Paweł: the player is taught that the fight
+is a discard zone, so the screen need not turn red. The crimson dither, the border and the "Release to discard" plate are
+gone (`DISCARD_TINT`, `DISCARD_TINT_HOT` removed); the zone, its rules and the bin's glow are unchanged. `test/discard.py`
+now checks there is no veil.
+
 ## 0.177.0 (2026-12-04)
 
 **A downed hero kneels; a wiped party lies down** (D1 #262; docs/design/dungeon.md "A downed hero kneels; a wiped party lies down"). Art only.

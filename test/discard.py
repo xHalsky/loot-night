@@ -6,7 +6,7 @@ import asyncio, os
 from playwright.async_api import async_playwright
 GO = "a=>{const e=document.createElement('button'); e.dataset.act=a; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
-# crimson-ish pixels on the battle canvas (the veil), sampled on a grid
+# crimson-ish pixels on the battle canvas, sampled on a grid: there must be no veil while dragging (Paweł, 0.177.1)
 VEIL = "()=>{const c=document.getElementById('rpgArea'), d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let n=0; for(let i=0;i<d.length;i+=4*7){ if(d[i]>d[i+1]+45&&d[i]>d[i+2]+20) n++; } return n}"
 fails = []
 def check(ok, msg): print(('ok   ' if ok else 'FAIL ') + msg); (None if ok else fails.append(msg))
@@ -48,12 +48,11 @@ async def main():
         await pg.wait_for_timeout(300)
         quiet = await pg.evaluate(VEIL); n0 = await bagn(); fl0 = await ev("n.floorLoot.length")
         veil = await drag('c1', field, 'test/shots/discard_zone.png')
-        check(veil > quiet + 20, f'the crimson veil shows while dragging ({quiet} -> {veil} sampled pixels)')
+        check(veil <= quiet + 500, f'no crimson veil while dragging (a veil is thousands; a party bubble a few dozen) ({quiet} -> {veil} sampled pixels)')
         check(await bagn() == n0 - 1 and not await ev("g.bag.some(e=>e.id==='c1')"), 'a common dragged to the fight is destroyed (the bag count drops)')
         f = await feed()
         check(any(l.startswith('Discarded: Plain Band.|#') for l in f), f'one feed line, in its colour: {f}')
         check(await ev("n.floorLoot.length") == fl0 and await ev("n.floorLoot.every(l=>!l.hold)"), 'it never lands on the floor and never starts a hold')
-        after = await pg.evaluate(VEIL); check(after < veil / 5, f'the veil is gone when the drag ends ({after} against {veil})')
         # ---- an epic opens the confirm and does nothing until Discard
         n1 = await bagn()
         await drag('e1', field)
@@ -69,9 +68,8 @@ async def main():
         n2 = await bagn(); await drag('u1', field)
         check(await ev("n.discardAsk==='u1'") and await bagn() == n2, 'an unidentified item asks too')
         await ev("n.discardAsk=null; 0")
-        # ---- locked: refused, no tint, it returns
-        n3 = await bagn(); veil_l = await drag('lk', field, hold=True)
-        check(veil_l < veil / 5, f'a locked item shows no zone ({veil_l} against {veil})')
+        # ---- locked: refused, it returns
+        n3 = await bagn(); await drag('lk', field, hold=True)
         await pg.mouse.up(); await pg.wait_for_timeout(450)
         check(await bagn() == n3 and await ev("n.discardAsk")==None and await ev("g.bag.some(e=>e.id==='lk')"), 'a locked item is refused and returns')
         # ---- a map goes at once
@@ -84,7 +82,7 @@ async def main():
         # ---- no zone over the floor map or a curio's window
         n6 = await bagn(); await ev("n.paths=[]; 0"); await pg.wait_for_timeout(200)
         v = await drag('c2', field, hold=True); await pg.mouse.up(); await pg.wait_for_timeout(450)
-        check(await bagn() == n6 and v < veil / 5, f'no zone on the floor-choice map: it returns ({v} against {veil})')
+        check(await bagn() == n6, 'no zone on the floor-choice map: it returns')
         await ev("n.paths=null; n.phase='curio'; 0"); await pg.wait_for_timeout(200)
         await drag('c2', field)
         check(await bagn() == n6, 'no zone at a curio: it returns')
