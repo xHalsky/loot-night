@@ -16,6 +16,10 @@ let ups: Up[] = [];
 let since = 1e9;   // seconds since the last text came in: texts closer than PHONE_BURST_GAP_SEC are one burst
 let last: Chat | null = null;   // where a click on the bubbles picks the phone up
 let seen: object | null = null;
+// The lying phone's screen wakes with every text (the Banners state): what it shows, newest first, and how long it stays lit
+// once the last bubble is gone. The bubbles are in addition to it, never instead of it (2026-12-04).
+let ban: { who: string; chat: Chat; text: string }[] = [];
+let lit = 0;
 
 const N = () => S.g.night;
 const CALLS = new Set(['mom', 'courier', 'friends']);
@@ -46,20 +50,36 @@ export function textIn(who: string, chat: Chat, text: string, ask = false) {
   }
   ups.push({ who, chat, text, age: 0, sec: T.TEXTBUB_SEC + T.TEXTBUB_PER_CHAR * text.length, ask });
   if (ups.length > T.TEXTBUB_MAX) ups.shift();
+  ban.push({ who, chat, text }); if (ban.length > T.TEXTBUB_MAX) ban.shift();
+  lit = T.TEXTBUB_LIT_AFTER_SEC;   // lit from this very frame: deskView reads it before the next update
   last = chat;
 }
 
 export function updateTexts(dt: number) {
   const n = N();
-  if (n !== seen) { seen = n; ups = []; since = 1e9; last = null; }
+  if (n !== seen) { seen = n; ups = []; since = 1e9; last = null; ban = []; lit = 0; }
   since += dt;
   for (const u of ups) u.age += dt;
   ups = ups.filter(u => u.age < u.sec + T.TEXTBUB_FADE);
+  if (!phoneUp()) { ban = []; lit = 0; }   // face down, in your hand or in a call: its own states take over
+  else if (ups.length) lit = T.TEXTBUB_LIT_AFTER_SEC;   // while any bubble is visible, plus this long after
+  else if ((lit -= dt) <= 0) { lit = 0; ban = []; }
 }
 /** The phone was picked up: what floated over it is read. */
-export function textsClear() { ups = []; }
+export function textsClear() { ups = []; ban = []; lit = 0; }
 /** Which chat a click on the phone opens: the newest text still up, or none (the home screen). */
 export const textChat = (): 'babe' | 'boys' | null => (ups.length && last && last !== 'work' ? last : null);
+
+/** The lock screen the lying phone shows while a text is fresh (the Banners state), newest first, or null: while any bubble is up
+ *  and TEXTBUB_LIT_AFTER_SEC after. tint: whose colour the desk light takes (the newest text's sender). */
+export function textsWake(): { banners: { app: 'msg' | 'work'; who: string; what: string }[]; tint: Chat } | null {
+  if (!ban.length || !phoneUp() || (!ups.length && lit <= 0)) return null;
+  const b = ban.slice().reverse();
+  return {
+    banners: b.map(x => x.chat === 'work' ? { app: 'work' as const, who: 'Boss', what: x.text } : x.chat === 'boys' ? { app: 'msg' as const, who: 'The Boys', what: `${x.who}: ${x.text}` } : { app: 'msg' as const, who: 'Babe', what: x.text }),
+    tint: b[0].chat,
+  };
+}
 
 /** What floats over the phone now: oldest first, at most TEXTBUB_MAX. head: the bubble that carries the name (the first
  *  of a run from one sender); a: 1 solid, down to 0 as it fades; chip: seconds left on her text's answer. */

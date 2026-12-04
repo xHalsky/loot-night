@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.175.1 (2026-12-04)
+
+**Phone text bubbles fixed: position, look, and the screen lights** (#261; docs/design/party-voices.md 5a; spec: the project doc `claude/loot-night-phone-bubbles-fix.md`).
+- **The screen did not light because** the lying phone showed the Banners state only for an item in `n.interrupts` (her and the
+  boss's waiting texts). `textIn` never made one, so the boys' chat, her answers and the away texts floated bubbles and left the
+  screen off. `textsWake` (systems/texts.ts) now feeds the same state from the bubbles' clock: every face-up text lights the lock
+  screen from that frame, in the sender's colour (the desk light takes her pink, the boss's moss, The Boys' violet), while a
+  bubble is up plus `TEXTBUB_LIT_AFTER_SEC` (1.5 s). Face down, in hand and in a call are unchanged.
+- **Look:** the bubbles are the in-hand thread's own bubble (`phone.js` `bubble`), flat at 1:1: dark grey with moon text, hers in her
+  mauve, 4 px corners, a tail pixel pointing down at the phone, and a header (7 px avatar and the name in the contact's colour)
+  per run of one sender. At most 96 px wide, two lines then an ellipsis. They slide up 3 px and fade in over 0.15 s (a new
+  palette-exact dither fade, `FADE_I` in the engine) and fade out over 0.3 s. The gold timer chip and click-to-open stay.
+- **Position:** the stack hangs from the phone's projected top edge, centred on it, older bubbles straight up. The phone's top edge
+  is only ~20 px under the taskbar, less than one headed bubble, so (Paweł's call) the stack starts lower, over the phone, with its
+  top just under the taskbar. It shifts left, never right, to clear the keyboard's projected quad and the cards, and drops the
+  oldest if it cannot. All rects come from the camera and `RSZ` (`PK.deskGeom()`); none typed in.
+- Tests: `test/textbubbles.ts` (the Banners state for every sender, the lit-time, the other phone states), `test/textbubbles.py`
+  (rects against the keyboard, game screen, taskbar and cards; the lit screen on real pixels; a native-resolution comparison with a
+  thread bubble: identical but for the 12 outside-corner pixels). No balance change.
+
 ## 0.175.0 (2026-12-04)
 
 **Discard by dragging onto the fight, and the T key** (#257; docs/design/loot.md; spec: the project doc `claude/loot-night-discard-drag.md`).

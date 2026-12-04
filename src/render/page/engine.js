@@ -233,9 +233,11 @@ function outline(F, rim = 0.3) {
 
 // ---------- UI (palette-index) writes ----------
 let CLIP = null;
+let FADE_I = 1;   // below 1, palette writes thin out by the ordered dither (a UI piece fading in or out, palette-exact)
 function putI(x, y, idx) {
   x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return;
   if (CLIP && (x < CLIP[0] || y < CLIP[1] || x >= CLIP[2] || y >= CLIP[3])) return;
+  if (FADE_I < 1 && FADE_I <= BAYER8[((y & 7) << 3) | (x & 7)]) return;
   B.I[y * W + x] = idx;
 }
 function rectI(x, y, w, h, idx) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) putI(i, j, idx); }

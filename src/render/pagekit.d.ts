@@ -72,6 +72,8 @@ declare module 'virtual:pagekit' {
     /** The game chat (#138): its own layer; how far it scrolls (#140). */
     feed(rows: [string, string, string, string?][], youOn: boolean, off: number, drag: boolean): { canvas: HTMLCanvasElement; rect: number[]; max: number; stops: number[]; total: number; chip: number[] | null; off: number };
     phone(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string }[]; scroll: { y0: number; y1: number; max: number; stops: number[]; total: number; off: number } | null };
+    /** Where things sit on the desk, desk grid px [x0, y0, x1, y1]; stack: what the incoming texts placed last frame. */
+    deskGeom(): { phone: number[]; keys: number[]; keysQuad: number[][]; game: number[]; task: number[]; you: number[]; feed: number[]; bezel: number[]; stack: { blocks: number[][]; box: number[] | null; shifted: number; dropped: number } | null };
     palettes(): { moonwell: string[]; pc98: string[]; desk: string[] };
   };
 }

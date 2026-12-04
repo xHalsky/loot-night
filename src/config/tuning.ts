@@ -664,7 +664,7 @@ export const T = {
   TEXT_DEADLINE_SEC: 60,          // texts arrive silently on the lock screen and wait this long (only calls buzz)
   PHONE_BUZZ_NOISE: 4,            // a text's buzz on the desk, face up (#250): about 2 s of typing. Once per burst, face down: none
   PHONE_BURST_GAP_SEC: 3,         // texts less than this apart are one burst: one buzz
-  TEXTBUB_MAX: 3, TEXTBUB_SEC: 3.5, TEXTBUB_PER_CHAR: 0.06, TEXTBUB_FADE: 0.3,   // the bubbles over the lying phone (#250): how many, how long (+ per character), the fade
+  TEXTBUB_MAX: 3, TEXTBUB_SEC: 3.5, TEXTBUB_PER_CHAR: 0.06, TEXTBUB_FADE: 0.3, TEXTBUB_LIT_AFTER_SEC: 1.5,   // the bubbles over the lying phone (#250): how many, how long (+ per character), the fade, and how long its screen stays lit after the last one
   SPEAKER_NOISE: 4,               // per second on speaker, headset off: your hands stay free, she may hear
   // Courier (#23): pick the right reply twice; your new gaming mouse: skill cooldowns down until dawn.
   COURIER_TIMER: 8, COURIER_TALK_SEC: 8, COURIER_MOUSE_CD: 0.1,

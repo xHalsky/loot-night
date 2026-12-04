@@ -122,12 +122,37 @@ function avatarBody(kind, cx, cy, r) {
 }
 // a chat bubble; returns its height
 function bubble(str, side, y, o = {}) {
-  const maxW = o.maxW ?? BUB_W, lines = wrapT(str, maxW - 8), w = Math.max(...lines.map((l) => mw(l))) + 9, h = lines.length * 8 + 5;
-  const x = side === 'r' ? PH.sw - 7 - w : 7, fill = o.fill ?? (side === 'r' ? P.pale : P.s2), ink = o.ink ?? (side === 'r' ? P.s1 : P.moon);
+  const maxW = o.maxW ?? BUB_W, lines = o.lines ?? wrapT(str, maxW - 8), w = Math.max(...lines.map((l) => mw(l))) + 9, h = lines.length * 8 + 5;
+  const x = o.x ?? (side === 'r' ? PH.sw - 7 - w : 7), fill = o.fill ?? (side === 'r' ? P.pale : P.s2), ink = o.ink ?? (side === 'r' ? P.s1 : P.moon);
   rrI(x, y, w, h, 4, fill);
   if (o.tail !== false) { if (side === 'r') { px(x + w - 1, y + h - 1, fill); px(x + w, y + h - 1, fill); } else { px(x - 1, y + h - 1, fill); px(x, y + h - 1, fill); } }
   lines.forEach((l, k) => (k ? tx : txWho)(l, x + 5, y + 3 + k * 8, ink, { heart: o.heart ?? (side === 'r' ? P.crimson : P.d6), lead: true }));   // a group chat line's name in its colour (#119)
   return h;
+}
+// ---- an incoming text over the lying phone (#250, fixed 2026-12-04): the thread's own bubble, drawn flat at 1:1 on the
+// desk grid (no camera), 96 px at most, two lines then an ellipsis. Her bubbles in her mauve (HER), the rest dark grey
+// with moon text; a header (a 7 px avatar disc and the name in the contact's colour) opens each run from one sender.
+const DESK_BUB_W = 96, DESK_AV = { Babe: 'babe', Boss: 'boss' };
+function deskBubbleSize(str, who) {
+  let lines = wrapT(str, DESK_BUB_W - 8);
+  if (lines.length > 2) lines = [lines[0], fitT(lines.slice(1).join(' '), DESK_BUB_W - 8)];
+  const w = Math.max(...lines.map((l) => mw(l))) + 9, nm = who === 'Babe' ? 'Babe ♥' : who;
+  return { lines, w, h: lines.length * 8 + 5, head: { w: 9 + mw(nm), h: 8, nm } };
+}
+function deskBubble(x, y, str, who, size) {
+  const o = [OX, OY]; OX = OY = 0;
+  bubble(str, 'l', y, { x, lines: size.lines, tail: false, ...(who === 'Babe' ? HER : {}) });
+  [OX, OY] = o;
+}
+function deskTail(x, y, who) {   // the tail pixel under a bubble, pointing down at the phone: 2 px, then 1
+  const fill = who === 'Babe' ? HER.fill : P.s2;
+  putI(x, y, fill); putI(x + 1, y, fill); putI(x, y + 1, fill);
+}
+function deskHead(x, y, who, size) {   // the avatar disc and the name
+  const o = [OX, OY]; OX = OY = 0;
+  avatar(DESK_AV[who] ?? 'boys', x + 3.5, y + 3.5, 3.5);
+  tx(size.head.nm, x + 9, y - 1, whoCol(who), { outline: P.void });   // the one touch beyond the thread's kit: an ink edge, since the name can land on the phone's own lit screen
+  [OX, OY] = o;
 }
 function fitT(s, w) { if (measure(s, 'tiny') <= w) return s; while (s.length && measure(s + '...', 'tiny') > w) s = s.slice(0, -1); return s.trimEnd() + '...'; }
 function wrapT(str, maxW) { const words = str.split(' '), out = []; let cur = ''; for (const w of words) { const n = cur ? cur + ' ' + w : w; if (mw(n) > maxW && cur && w !== '♥') { out.push(cur); cur = w; } else cur = n; } if (cur) out.push(cur); return out; }
@@ -1225,6 +1250,6 @@ function livePhone(v, t) {
   const c = drawPhoneHand('live', t, { v });
   return { canvas: c, hits: PH_HITS, scroll: PH_SCROLL };   // scroll: the thread on screen, for the scroller (#140), or null
 }
-return { whoCol, PH, HAND, DT, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, deskScreen, CALLERS, avatarAt, glyphAt, fitT, photoWindow, selfie, SELFIE_W, SELFIE_H, vPaint, arcCut, livePhone };
+return { whoCol, deskBubbleSize, deskBubble, deskTail, deskHead, PH, HAND, DT, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, deskScreen, CALLERS, avatarAt, glyphAt, fitT, photoWindow, selfie, SELFIE_W, SELFIE_H, vPaint, arcCut, livePhone };
 })();
 const { PH, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, livePhone } = PHONEOS;

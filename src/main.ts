@@ -1556,7 +1556,7 @@ function drawPhone() {
 // the phone's chats scroll back (#140): drag the thread (a tap on a photo still opens it), or the wheel over it
 const phScroll = new Scroller();
 let phScrollRect: number[] | null = null, phScreenKey = '', phPending: { act: string; arg: string } | null = null;
-Object.assign((window as unknown as { __lootnight: object }).__lootnight, { feedScroll, phScroll, hold, party: { say: partySay, bubble: bubbleNow, bank: partyBank }, texts: { in: textIn, view: textsView, up: phoneUp }, away: { state: awayState, texts: awayTexts } });   // for the tests
+Object.assign((window as unknown as { __lootnight: object }).__lootnight, { feedScroll, phScroll, hold, party: { say: partySay, bubble: bubbleNow, bank: partyBank }, texts: { in: textIn, view: textsView, up: phoneUp }, desk: { view: () => deskView() }, away: { state: awayState, texts: awayTexts } });   // for the tests
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tut: { T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
 const phXY = (ev: PointerEvent | WheelEvent) => canvasXY(phCanvas, ev);

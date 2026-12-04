@@ -69,7 +69,7 @@ after the last thing did, and never while she is in the shower, during a boss wi
 phone itself (she is awake and wondering; holding it back would let her walk in unannounced).
 
 - **Calls rattle; a text buzzes once.** A call rattles every 1.4 s. A text (hers, the boss's, the boys') lights the
-  lock screen with banners, floats over the phone as a bubble (party-voices.md section 5a), and waits
+  lock screen with banners (every face-up text, even the boys' chat: it stays lit while a bubble is up and 1.5 s after), floats over the phone as a bubble (party-voices.md section 5a), and waits
   `TEXT_DEADLINE_SEC` (60 s). **The first text of a burst makes a short buzz** (`vibMsg`) that adds `PHONE_BUZZ_NOISE`
   (4: about 2 s of typing) to the Noise meter, once per burst (texts less than `PHONE_BURST_GAP_SEC`, 3 s, apart are
   one burst; the boss's follow-up half way through is a new one). The rest of a burst is silent. Face down, in your hand

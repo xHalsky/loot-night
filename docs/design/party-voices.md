@@ -116,34 +116,50 @@ The samples that checked the voices are the opening rows of each group in the li
 
 ## 5. Texts over the phone
 
-### 5a. Notification bubbles (every incoming text: hers, the boys', the boss's) (built, 0.169.0, #250)
+### 5a. Notification bubbles (every incoming text: hers, the boys', the boss's) (built, 0.169.0, #250; fixed 0.175.1)
 
-- **A flat 2D bubble over the lying phone**, readable and not in perspective: the phone's own chat bubble (incoming
-  grey, the contact's name in his or her colour, white Tiny5). The phone's screen still lights as now.
+- **A flat 2D bubble over the lying phone**, readable and not in perspective, drawn with the in-hand phone's own thread
+  kit (`phone.js` `bubble`, at 1:1, no camera): incoming dark grey with moon Tiny5 text, hers in her warmer mauve, 4 px
+  corners, and a tail pixel pointing down at the phone. Not the town or party plate.
+- **The screen lights as well.** Every text with the phone face up wakes the lying phone's screen as the Banners state
+  (`deskScreen`: the lock screen with the sender-coloured banner block; the desk light takes the sender's tint: her pink,
+  the boss's moss, The Boys' violet), from the frame the text arrives. The bubbles are in addition to it. It stays lit
+  while any bubble is up plus `TEXTBUB_LIT_AFTER_SEC` (1.5 s), then goes back to off, unless a call or a waiting text
+  holds it. Face down, in hand or in a call: unchanged.
 - **The stack:**
-  - Stacks up and to the right from the phone, newest nearest the phone; at most 3 (a 4th pushes the oldest out).
-  - Each shows 3.5 s + 0.06 s a character, then fades in 0.3 s.
-  - A run of texts from one chat shares one header.
-- **Never over** the game screen, her panel, the Tonight note or the YOU card. The stack stays over the desk, the keyboard
-  and the taskbar's empty middle (builder: check the room against `layout.ts`).
+  - Rises straight up from the phone's projected top edge, centred on it: the newest bubble's tail 3 px above the edge
+    (a 2 px gap), older bubbles above it 2 px apart. At most 3 (a 4th pushes the oldest out).
+  - Each bubble is at most 96 px wide, two lines then an ellipsis (the whole text is in the chat). Each shows 3.5 s + 0.06 s
+    a character; it slides up 3 px and fades in over 0.15 s, and fades out over 0.3 s.
+  - A run of texts from one sender shares one header: a 7 px avatar disc and the name in the contact's colour (her pink with
+    the heart, Billy arcane, Mike ember, Lance gold, the boss moss: the one colour per contact of #119), with an ink edge
+    because the name can land on the phone's lit screen.
+- **Never over** the game screen, the taskbar, the YOU card, the game chat or the keyboard (her panel is left of the
+  desk). Every rect comes from the camera and `RSZ` in `desk.js`, none typed in (`PK.deskGeom()`).
+  - **It may cover the phone.** The phone's top edge is only about 20 px under the taskbar, less than one headed bubble, so
+    the stack starts lower, over the phone, as far down as the screen above needs (its top just under the taskbar), and the
+    newest tail points down at the phone from there.
+  - Where the stack would cross the keyboard (a slanted quad: the keyboard's left edge leans away from the phone) or a
+    card, it shifts left, never right; if it cannot clear them, the oldest bubble goes.
 - **A click on a bubble** picks the phone up at that chat.
 - **Face down:** no bubbles (that is what face down is for); the glow flares as now. **Phone in hand:** none (you're
   reading). **During a call:** they wait.
 - **A text that waits for an answer** (hers) carries a small gold timer chip, on the newest of her bubbles, with the
   seconds left. It goes with the bubble: the lock screen's banners go on showing her text until it is answered or times
   out.
-- **As built** (`systems/texts.ts`, `desk.js` `textBubbles`):
-  - Where: right of the phone, up from its lower half, each older bubble 5 px further right; x stops at 334 and y at 265,
-    so they sit on the desk and the keyboard, under the monitor and left of the YOU card (the Tonight note and her panel
-    are further away still).
+- **As built** (`systems/texts.ts`, `render/deskView.ts`, `desk.js` `textBubbles`/`tbPlace`, `phone.js` `deskBubble`):
   - Who sends: her interrupt texts and her replies (Babe), the boss's texts (Boss), and every line the boys post in
     their chat (Billy, Mike, Lance, in their colours). Courier, Mom and the boys' calls are calls: they ring, no bubble.
   - A click on a bubble opens the phone at its chat (her chat or The Boys); a click on the phone while one is up opens the
     newest one's. A pending interrupt wins, as before: the click answers it. Picking the phone up clears the bubbles.
   - A text that arrives face down, in hand or in a call is only in the chat: it does not float up when the phone is turned
     back.
-  - Rejected: bubbles over the lying phone's own screen (in perspective, as the banners are: unreadable at the grid),
-    and bubbles that wait out a face-down spell (a stale text a minute late).
+  - Why the screen did not light (found 2026-12-04): the desk phone showed the Banners state only for an item in
+    `n.interrupts` (her and the boss's waiting texts). `textIn` never made one, so the boys' chat, her answers and the
+    away texts showed bubbles and left the screen off. Now `textsWake` feeds the same state from the bubbles' own clock.
+  - Rejected: bubbles right of the phone, up and to the right (they landed on the keyboard); bubbles that wait out a
+    face-down spell (a stale text a minute late); a header-less stack to fit the taskbar's gap (the header is the sender);
+    the town and party plate (it does not read as the phone's).
 - Everything stays in the chat's history; unread counts show in Messages.
 - **Sound:** the text buzz on a burst's first bubble only (*start*).
 

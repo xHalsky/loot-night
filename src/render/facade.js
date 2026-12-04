@@ -193,6 +193,8 @@ export const PK = {
   /** The right screen around the game screen (V3, #68): desk, bezel, taskbar, keyboard, phone, cards; 492 x 360.
    *  phase 1 builds the frame and returns null, phase 2 lights it and returns it (two frames' work); 0 does both. */
   desk: (src, st, t, phase = 0) => drawDeskLive(src, st, t, phase),
+  /** Where things sit on the desk, in desk grid px [x0, y0, x1, y1] (for the tests and the layout): the phone, the keyboard, the game screen, the taskbar, the YOU card, the game chat. */
+  deskGeom: () => deskGeom(),
   /** The game chat (#138), its own layer over the desk: rows (oldest first), whether the YOU card is above it, how far
    *  back it is scrolled (px) and whether a drag is on (#140). Its canvas, rect (right-screen px), and max, stops,
    *  total, chip for the scroller. */

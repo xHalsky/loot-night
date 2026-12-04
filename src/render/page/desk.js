@@ -345,46 +345,90 @@ function phoneSDF(u, v) {   // signed distance to the body's outline in metres, 
   const qx = Math.abs(u * PHONE.w / 2) - (PHONE.w / 2 - PH_R), qz = Math.abs((v - 0.5) * PHONE.l) - (PHONE.l / 2 - PH_R);
   return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - PH_R;
 }
-let PHONE_BOX = [150, 214, 285];
-// The incoming texts (#250): flat grey bubbles over the lying phone, stacking up and to the right, newest nearest the
-// phone. The first of a run from one sender carries the name in its colour; her texts waiting for an answer carry the
-// gold timer chip. They stay on the desk's free ground: right of the phone, under the monitor, left of the YOU card.
-const TB_X1 = 334, TB_TOP = 265;
-function textBubbles(st) {
-  const L = st.texts; if (!L || !L.length) return;
-  const items = L.map(b => {
-    const lines = tbWrap(b.text, 96), nm = b.head ? b.who : '';
-    let tw = nm ? measure(nm, 'tiny') : 0; for (const l of lines) tw = Math.max(tw, measure(l, 'tiny'));
-    return { b, lines, nm, w: tw + 9, h: (nm ? 11 : 3) + 7 * lines.length + (nm ? 0 : 1) };
-  });
-  let ay = Math.min(RS_H - 6, PHONE_BOX[2] + 44), k = 0;
-  for (let i = items.length - 1; i >= 0; i--, k++) {   // newest first, from the phone up
-    const { b, lines, nm, w, h } = items[i];
-    const x = Math.min(TB_X1 - w, Math.round(PHONE_BOX[1]) + 6 + k * 5), yTop = Math.max(TB_TOP, ay - h);
-    const open = Math.max(0, Math.min(1, b.age / 0.1)) * b.a, hh = Math.max(3, Math.round(h * open)), y0 = yTop + Math.round((h - hh) / 2);
-    shadowU(x, y0, w, hh, { k: 0.55, r: 2, dx: 1, dy: 2 });
-    rectI(x + 1, y0, w - 2, hh, P.s3); rectI(x, y0 + 1, w, hh - 2, P.s3);
-    rectI(x + 1, y0 + 1, w - 2, hh - 2, P.s2);
-    if (open >= 1) {
-      if (i === items.length - 1) { putI(x - 1, yTop + h - 3, P.s3); putI(x - 2, yTop + h - 2, P.s3); putI(x, yTop + h - 2, P.s2); putI(x, yTop + h - 3, P.s2); }   // the tail, towards the phone
-      if (nm) text(nm, x + 4, yTop + 3, 'tiny', PHONEOS.whoCol(nm));
-      lines.forEach((l, j) => text(l, x + 4, yTop + (nm ? 11 : 3) + j * 7, 'tiny', P.moon));
-      if (b.chip) {   // her text waits for an answer: the gold timer chip on the corner
-        const lab = b.chip + ' s', lw = measure(lab, 'tiny') + 6, cx = x + w - lw + 3, cy = yTop - 4;
-        rectI(cx, cy, lw, 9, P.gold); for (const [a, c] of [[0, 0], [lw - 1, 0], [0, 8], [lw - 1, 8]]) putI(cx + a, cy + c, -1);
-        text(lab, cx + 3, cy + 2, 'tiny', P.void);
-      }
-    }
-    dhit(x, yTop, w, h, 'phone', b.chat, 'phone');   // a click picks the phone up at that chat
-    ay = yTop - 2;
-  }
+// the lying phone's projected box and the keyboard's, in desk grid px, from the camera (never typed in): where the
+// incoming texts anchor (textBubbles) and what they may not cover
+function phoneBox() {
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const [u, v, Y] of [[-1, 0], [1, 0], [1, 1], [-1, 1], [-1, 0, 0], [1, 0, 0], [1, 1, 0], [-1, 1, 0]]) { const [x, y] = phoneLocal(u, v, Y); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  return [x0, y0, x1, y1];
 }
-// word-wrap to a pixel width in the tiny font (at most three lines)
-function tbWrap(s, maxW) {
-  const out = []; let cur = '';
-  for (const w of s.split(' ')) { const t = cur ? cur + ' ' + w : w; if (cur && measure(t, 'tiny') > maxW) { out.push(cur); cur = w; } else cur = t; }
-  if (cur) out.push(cur);
-  return out.slice(0, 3);
+function kbQuad() { return [proj(KB.x0, KB.zf, plateY(KB.zf)), proj(KB.x1, KB.zf, plateY(KB.zf)), proj(KB.x1, KB.zn, plateY(KB.zn)), proj(KB.x0, KB.zn, plateY(KB.zn))]; }   // the keyboard case, projected
+function polyHitsRect(poly, r) {   // a convex polygon and a rectangle [x0, y0, x1, y1]: do they overlap (separating axes)
+  const R = [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]], axes = [[1, 0], [0, 1]];
+  for (let i = 0; i < poly.length; i++) { const [x1, y1] = poly[i], [x2, y2] = poly[(i + 1) % poly.length]; axes.push([y1 - y2, x2 - x1]); }
+  for (const [ax, ay] of axes) {
+    let p0 = 1e18, p1 = -1e18, r0 = 1e18, r1 = -1e18;
+    for (const [x, y] of poly) { const v = x * ax + y * ay; p0 = Math.min(p0, v); p1 = Math.max(p1, v); }
+    for (const [x, y] of R) { const v = x * ax + y * ay; r0 = Math.min(r0, v); r1 = Math.max(r1, v); }
+    if (p1 <= r0 || r1 <= p0) return false;
+  }
+  return true;
+}
+function kbBox() {   // the keyboard case's bounding box: the far lip, the near edge and the left wall's foot
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const [x, y] of [proj(KB.x0, KB.zf, plateY(KB.zf)), proj(KB.x1, KB.zf, plateY(KB.zf)), proj(KB.x1, KB.zn, plateY(KB.zn)), proj(KB.x0, KB.zn, plateY(KB.zn)), proj(KB.x0, KB.zn, 0)]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  return [x0, y0, x1, y1];
+}
+// The incoming texts (#250; fixed 2026-12-04, claude/loot-night-phone-bubbles-fix.md): the phone's own thread bubbles,
+// flat at 1:1, stacked straight up from the lying phone's projected top edge: the newest one's tail 2 px above it,
+// centred on the phone, older ones above, 2 px apart. At most 3 (TEXTBUB_MAX), 96 px wide, two lines. The first of a
+// run from one sender carries the avatar and name in its colour; her texts waiting for an answer carry the gold timer
+// chip. The stack never covers the game screen, the taskbar, the YOU card, the game chat or the keyboard: where it
+// would, it shifts left (never right), and if it still would, the oldest bubble goes. Every rect comes from the camera
+// and RSZ, none typed in.
+const TB_GAP = 2, TB_HEAD = 8, TB_IN = 0.15;
+let TB_LAST = null;   // what the last frame placed: { blocks: [[x, y, w, h]], box, shifted, dropped } (for the tests)
+// The stack rises from the phone's top edge: the newest bubble's tail tip 3 px above it, centred on the phone. Where it
+// would run into the game screen or the taskbar it starts lower instead, over the phone (Paweł, 2026-12-04: it may cover
+// the phone). Then, shifting left only, it clears the keyboard and the cards; if it cannot, the oldest bubble goes.
+function tbPlace(sub, pcx, py0) {
+  const kq = kbQuad(), top = [rz(RSZ.game), rz(RSZ.task)], side = [rz(RSZ.you), rz(RSZ.feed)];
+  let yb = Math.round(py0) - 4, W = 0;   // yb: just under the newest bubble; its tail takes yb and yb + 1
+  const blocks = [];
+  for (let k = sub.length - 1; k >= 0; k--) {
+    const it = sub[k], bt = yb - it.z.h - (it.head ? TB_HEAD : 0);
+    blocks.unshift({ it, y: bt + (it.head ? TB_HEAD : 0), top: bt, bot: yb, x: 0, w: Math.max(it.z.w, it.head ? it.z.head.w : 0) });
+    W = Math.max(W, blocks[0].w); yb = bt - TB_GAP;
+  }
+  const x00 = Math.round(pcx - W / 2);
+  let dy = 0; for (const [a, , c, d] of top) if (a < x00 + W && c > x00) dy = Math.max(dy, d + 1 - blocks[0].top);   // clear of the screen above
+  for (const b of blocks) { b.top += dy; b.y += dy; b.bot += dy; }
+  const last = blocks[blocks.length - 1];
+  if (last.bot + 2 > RS_H - 1) return null;
+  const rect = (b, x, k) => [x, b.top, x + b.w, b.bot + (k === blocks.length - 1 ? 2 : 0)];
+  const clear = (x) => blocks.every((b, k) => { const r = rect(b, x, k), g = [r[0] - 1, r[1] - 1, r[2] + 1, r[3] + 1]; return !polyHitsRect(kq, g) && side.every(([a, bb, c, d]) => !(r[0] < c && r[2] > a && r[1] < d && r[3] > bb)); });
+  let x0 = x00; while (x0 >= 2 && !clear(x0)) x0--;   // left only
+  if (x0 < 2) return null;
+  for (const b of blocks) b.x = x0;
+  return { blocks, box: [x0, blocks[0].top, x0 + W, last.bot + 2], shifted: x00 - x0, rect };
+}
+function textBubbles(st) {
+  const L = st.texts; if (!L || !L.length) { TB_LAST = null; return; }
+  const all = L.map((b) => ({ b, z: PHONEOS.deskBubbleSize(b.text, b.who), head: false }));
+  const py0 = phoneBox()[1], pcx = phoneLocal(0, 0)[0];   // centred on the phone's top edge
+  let put = null, n = all.length;
+  for (; n >= 1 && !put; n--) {
+    const sub = all.slice(all.length - n).map((it, k, a) => ({ ...it, head: k === 0 || a[k - 1].b.who !== it.b.who }));
+    put = tbPlace(sub, pcx, py0);
+  }
+  if (!put) { TB_LAST = { blocks: [], box: null, shifted: 0, dropped: all.length }; return; }
+  TB_LAST = { blocks: put.blocks.map((q, k) => { const r = put.rect(q, q.x, k); return [r[0], r[1], r[2] - r[0], r[3] - r[1]]; }), box: put.box, shifted: put.shifted, dropped: all.length - put.blocks.length };
+  put.blocks.forEach((q, k) => {
+    const { b, z } = q.it, newest = k === put.blocks.length - 1;
+    const rise = Math.min(1, b.age / TB_IN), a = rise * b.a, dy = Math.round(3 * (1 - rise));   // slides up 3 px and fades in over 0.15 s; out over 0.3 s
+    if (a <= 0) return;
+    FADE_I = a;
+    if (q.it.head) PHONEOS.deskHead(q.x, q.top + dy, b.who, z);
+    PHONEOS.deskBubble(q.x, q.y + dy, b.text, b.who, z);
+    if (newest) PHONEOS.deskTail(Math.max(q.x + 5, Math.min(q.x + z.w - 7, Math.round(pcx))), q.bot + dy, b.who);
+    if (b.chip) {   // her text waits for an answer: the gold timer chip on the bubble's top right corner
+      const lab = b.chip + ' s', lw = measure(lab, 'tiny') + 6, cx = q.x + z.w - lw + 3, cy = q.y + dy - 4;
+      rectI(cx, cy, lw, 9, P.gold); for (const [aa, c] of [[0, 0], [lw - 1, 0], [0, 8], [lw - 1, 8]]) putI(cx + aa, cy + c, -1);
+      text(lab, cx + 3, cy + 2, 'tiny', P.void);
+    }
+    FADE_I = 1;
+    dhit(q.x, q.top, q.w, q.bot - q.top, 'phone', b.chat, 'phone');   // a click picks the phone up at that chat
+  });
 }
 function phone(st, t, lights) {
   // what the phone shows (phone.js holds the OS; this is the same OS seen lying on the desk)
@@ -396,7 +440,6 @@ function phone(st, t, lights) {
   const jx = ring && Math.floor(t * 18) % 4 < 2 && t % 1.2 < 0.7 ? 1 : 0;
   const corners = [phoneLocal(-1, 0), phoneLocal(1, 0), phoneLocal(1, 1), phoneLocal(-1, 1), phoneLocal(1, 0, 0), phoneLocal(1, 1, 0)];
   let x0 = 1e9, x1 = -1e9, y0 = 1e9; for (const [x, y] of corners) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); }
-  PHONE_BOX = [x0, x1, y0];   // where the texts float (textBubbles)
   // the lit screen is a texture laid on the glass through the camera (phone.js deskScreen): text, avatar and buttons
   // all in perspective; the wallpaper is material, dithered here in screen space
   const TX = lit ? PHONEOS.deskScreen(st, t) : null, DT = PHONEOS.DT;
@@ -461,7 +504,9 @@ function phone(st, t, lights) {
       rectI(cx - (lw >> 1) + 1, cy + 5, lw - 2, 1, P.wine); text(lab, cx, cy - 2, 'tiny', P.void, { align: 'c' });
       const q = at(0.15, 0.55); smPtr(q[0], q[1]);
     }
-    lights.push({ x: c[0], y: c[1], r: 60, i: 0.35, c: bn.some((b) => b.who === 'Babe') ? [1.15, 0.85, 0.9] : [0.9, 0.95, 1.1] });
+    // the desk light takes the sender's tint: her pink, the boss's moss, The Boys' violet
+    const tint = { babe: [1.15, 0.85, 0.9], work: [0.85, 1.15, 0.9], boss: [0.85, 1.15, 0.9], boys: [1.0, 0.85, 1.3] }[st.tint] || (bn.some((b) => b.who === 'Babe') ? [1.15, 0.85, 0.9] : [0.9, 0.95, 1.1]);
+    lights.push({ x: c[0], y: c[1], r: 60, i: 0.35, c: tint });
   }
 }
 function keyLights(lights, st, lightsOnly, v = DESK_VARIANT) {
@@ -585,6 +630,8 @@ let RS_CANVAS = null;
 // returns the hit regions of what you can click or hover. The dog and the energy break stay the game's own for now.
 // The game's desk (V3): the same pipeline in two halves the game can put on different frames (phase 1 builds the
 // frame: geometry, lights, cards, hits; phase 2 lights it and pastes the screen in). Phase 0 does both at once.
+const rz = (r) => [r[0], r[1], r[0] + r[2], r[1] + r[3]];
+function deskGeom() { return { phone: phoneBox(), keys: kbBox(), keysQuad: kbQuad(), game: rz(RSZ.game), task: rz(RSZ.task), you: rz(RSZ.you), feed: rz(RSZ.feed), bezel: rz(RSZ.bezel), stack: TB_LAST }; }
 let DESK_PENDING = null;
 function drawDeskLive(src, st, t, phase = 0) {
   const v = DESK_VARIANT, D = DESK_VARIANTS[v], set = deskSet(v);
