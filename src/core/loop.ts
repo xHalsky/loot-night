@@ -1,4 +1,5 @@
 import { updateDownFx } from '../systems/downfx';
+import { updateStills } from '../systems/stills';
 import { updateFallen } from '../systems/fallen';
 import { updatePeek } from '../systems/peek';
 import { updateLean } from '../systems/lean';
@@ -57,7 +58,8 @@ export function step(dt: number) {
   updateQ4(dt);        // Q4: the toys' animations, Hustle, the macros all night (#55)
   updateGate(dt);       // the cathedral's doors opening in town (#210)
   updateDungeon(dt);     // walking, battle, loot
-  updateFallen(dt);     // the party has fallen (#234): the hold, the death screen, the town
+  updateFallen(dt);     // a wipe (#234, #256): the hold, then back to town or the Gaoler's scene
+  updateStills(dt);     // a still (#256, 6.6), the Gaoler's last words
   updateDownFx(dt);     // a hero's death and return on the skill bar, his cry (#235)
   updateDrops(dt);
   updateGold(dt);   // #219

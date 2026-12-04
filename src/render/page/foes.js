@@ -164,8 +164,11 @@ function vigil(cx, cy, t, n = 0, d = 1) {
 // face-plate cut from a coffin lid, one slit, two embers. An iron collar with a padlocked chain; a heavy pauldron on
 // the near shoulder; iron bracers; a pick slung across his back; an iron cage lantern at his hip. He leans on a
 // great iron grave-spade, its edge ground sharp; Shove drives it at you flat and hard.
+// o.hands (a turnkey in the Gaoler's scene, #256): no spade; he bends (o.bend 0 to 1) and his two hands reach down to these points
+// (the ankles of the fallen he drags), the far arm first, the near one over the coat.
 function gravedigger(cx, fy, t, o = {}) {
-  const Y = fy + (Math.sin(t * 1.6) > 0.85 ? 1 : 0), sw = o.swing ? 1 : 0, lean = sw ? -3 : 0;
+  const hd = o.hands, bd = hd ? (o.bend ?? 0) : 0;
+  const Y = fy + (Math.sin(t * 1.6) > 0.85 ? 1 : 0) + Math.round(bd * 6), sw = o.swing ? 1 : 0, lean = sw ? -3 : -Math.round(bd * 5);
   // the pick slung across his back: the haft from his far hip up past his far shoulder, the head over it
   { const a = [cx + 13, Y - 22], b = [cx + 11 + lean, Y - 68]; ironBar([a, b], 2, 0.7);
     const P = [[b[0] - 10, b[1] + 5], [b[0] - 2, b[1] - 1], [b[0] + 3, b[1] - 2], [b[0] + 13, b[1] - 6], [b[0] + 3, b[1] + 1], [b[0] - 2, b[1] + 2]];
@@ -178,12 +181,16 @@ function gravedigger(cx, fy, t, o = {}) {
     plate([[ax - 8, fy - 4], [ax - 4, fy - 5], [ax - 3, fy], [ax - 8, fy]], 0.3 * d, 0.92 * d, M_STONE);
   }
   // the spade's grip and hands, then the far arm (behind the body unless it comes forward to the grip)
+  if (hd) {   // the far arm reaching down to the second ankle, behind the coat
+    const fsh = [cx + 8 + lean, Y - 50], el = ik2(fsh[0], fsh[1], hd[1][0], hd[1][1], 16, 16, 1);
+    limb(fsh[0], fsh[1], el[0], el[1], 8, 7, 0.06, 0.22, M_DUSK); limb(el[0], el[1], hd[1][0], hd[1][1], 7, 6, 0.06, 0.22, M_DUSK);
+  }
   const grip = sw ? [cx + 7, Y - 33] : [cx - 21, Y - 47];
   const end = sw ? [cx - 26, Y - 37] : [cx - 22, fy - 11];
   const fhand = sw ? [grip[0] - 1, grip[1] + 1] : [grip[0] + 1, grip[1] + 5], fsh = [cx + 8 + lean, Y - 50];
   const fel = ik2(fsh[0], fsh[1], fhand[0], fhand[1], 13, 13, sw ? -1 : 1);
-  limb(fsh[0], fsh[1], fel[0], fel[1], 8, 7, 0.06, 0.22, M_DUSK);
-  if (!sw) limb(fel[0], fel[1], fhand[0], fhand[1], 7, 6, 0.06, 0.22, M_DUSK);
+  if (!hd) limb(fsh[0], fsh[1], fel[0], fel[1], 8, 7, 0.06, 0.22, M_DUSK);
+  if (!sw && !hd) limb(fel[0], fel[1], fhand[0], fhand[1], 7, 6, 0.06, 0.22, M_DUSK);
   // the coat: a hunched black oilskin, the hump of his back, the skirt to the shins, a ragged hem
   const CT = [[cx - 11 + lean, Y - 50], [cx - 2 + lean, Y - 56], [cx + 8 + lean, Y - 57], [cx + 15, Y - 49], [cx + 17, Y - 32], [cx + 18, fy - 10], [cx + 6, fy - 8], [cx - 4, fy - 10], [cx - 13, fy - 9], [cx - 14, Y - 30], [cx - 13 + lean, Y - 42]];
   poly(CT, (x, y) => { const lx = clamp((cx + 18 - x) / 32), top = clamp((Y - 30 - y) / 26); return 0.06 + 0.16 * lx ** 1.4 + 0.08 * top * lx - (((x - cx + 60) % 6 === 0 && y > Y - 30) ? 0.03 : 0) + (vnoise(x / 3, y / 5, 1221) > 0.78 ? 0.05 : 0); }, M_DUSK);
@@ -211,6 +218,7 @@ function gravedigger(cx, fy, t, o = {}) {
   chainLinks(sag(nx - 1, ny + 3, nx - 2, Y - 37, 1, 6));
   rect(nx - 4, Y - 37, 5, 5, (x, y) => (x === nx - 4 || y === Y - 37 ? 0.92 : 0.46), M_STONE); put(nx - 2, Y - 35, 0.04, M_DUSK); put(nx - 2, Y - 34, 0.04, M_DUSK);
   rustPatch(nx - 4, Y - 35, 5, 4, 1223, 0.55);
+  if (!hd) {
   // the spade: an iron shaft, a D-grip, a broad blade with a ground edge, earth caked on it, rivets at the socket
   const ux = end[0] - grip[0], uy = end[1] - grip[1], uL = Math.hypot(ux, uy), dx = ux / uL, dy = uy / uL, pnx = -dy, pny = dx;
   for (let s2 = 2; s2 <= uL; s2 += 0.5) for (let w = -1; w <= 1; w += 0.5) put(Math.round(grip[0] + dx * s2 + pnx * w), Math.round(grip[1] + dy * s2 + pny * w), w <= -0.5 ? 0.86 : w >= 0.5 ? 0.18 : 0.5, M_STONE);
@@ -223,9 +231,15 @@ function gravedigger(cx, fy, t, o = {}) {
   for (const v of [-2.5, 2.5]) { const [x, y] = BB(0, v); put(Math.round(x), Math.round(y), 0.98, M_STONE); }
   for (let k = 0; k < 9; k++) { const [x, y] = BB(1 + hash(k, 1, 1224) * 8, (hash(k, 2, 1224) - 0.5) * 8); put(Math.round(x), Math.round(y), 0.14 + 0.1 * hash(k, 3, 1224), k % 3 ? M_UMBER : M_MOSS); }
   rustPatch(Math.round(Math.min(BB(2, -4)[0], BB(8, 4)[0])), Math.round(Math.min(BB(2, -4)[1], BB(8, 4)[1])), 6, 6, 1225, 0.6);
+  }
   // the far hand on the grip (for Shove the far forearm comes forward over the coat to the grip)
   if (sw) limb(fel[0], fel[1], fhand[0], fhand[1], 7, 6, 0.1, 0.34, M_DUSK);
-  ellipse(fhand[0] + 0.5, fhand[1] + 0.5, 3, 2.8, (x) => 0.12 + 0.24 * clamp((fhand[0] + 2 - x) / 5), M_UMBER);
+  if (!hd) ellipse(fhand[0] + 0.5, fhand[1] + 0.5, 3, 2.8, (x) => 0.12 + 0.24 * clamp((fhand[0] + 2 - x) / 5), M_UMBER);
+  else {   // the near arm down over the coat to the first ankle; both fists closed on them
+    const nsh = [cx - 10 + lean, Y - 48], el = ik2(nsh[0], nsh[1], hd[0][0], hd[0][1], 16, 16, -1);
+    limb(nsh[0], nsh[1], el[0], el[1], 8, 7, 0.08, 0.3, M_DUSK); limb(el[0], el[1], hd[0][0], hd[0][1], 7, 6, 0.1, 0.34, M_DUSK);
+    for (const [hx2, hy2] of hd) ellipse(hx2 + 0.5, hy2 + 0.5, 2.6, 2.4, (x) => 0.12 + 0.24 * clamp((hx2 + 2 - x) / 5), M_UMBER);
+  }
   // the head, low and forward: the hood, the coffin-lid face-plate, the slit and its embers
   const hx = cx - 8 + lean, hy = Y - 57;
   const HD = [[hx - 7, hy + 7], [hx - 8, hy - 1], [hx - 4, hy - 7], [hx + 3, hy - 9], [hx + 9, hy - 5], [hx + 11, hy + 3], [hx + 8, hy + 8]];

@@ -226,23 +226,12 @@ The approved 16-bit town (grid doc 6), plus:
   ([city.md](city.md) has the layout).
   Rejected: A, the Church's town (chapels and a tithe hall), C, the penitent town (a crooked tarred folk-horror town).
 
-## 5b. The Spark and the Sextons (the party falling, #234)
+## 5b. Wipes (retired: the Spark and the Sextons)
 
-Why a wipe costs what it costs, and what the death screen shows (Paweł, 2026-12-01; dungeon.md, "The death screen").
-
-- **The Spark.** Every hero who goes down into the angel is sworn at the cathedral door, touched with a sliver of the
-  angel's heart-ember (the crimson spark of the broken halo). While the heart under Ravenhold beats, the sworn can't stay
-  dead. **Souls are carried in the spark, not the bag,** which is why a wipe keeps them; what the hands held, the crypt
-  keeps (the run's unbanked items and gold).
-- **The Sextons.** The Church's iron constructs, built of angel iron to carry the crypt's dead up to the high altar to be
-  relit. Blind; they find the dead by the spark. Since the defilement the altar is below and their rite ends at the
-  door: they carry the sworn up and cast them out onto the cathedral's steps, toward the iron saint in the plaza, whose
-  spark relights them. Nobody has told them to stop. Played straight, as the RPG always is.
-- **Their look:** about 1.5 heroes tall, hunched, arms reaching the knees; a riveted angel-iron body (the stone family,
-  rust in umber) under a black sexton's hood and a tattered black habit; a smooth iron mask with no eyes, the broken
-  halo engraved round it in umber's highs; a chest grille with a low, dim ember (their only light); a small iron bell
-  on a chain at the hip that clinks as they walk; heavy iron feet. Not enemies: no HP bar, never on the battle lanes.
-- Not "Gravediggers": that is the Brute's reskin, an enemy (§4).
+Retired by #256 (Paweł): Age of Judgment is a mock MMO, and a wipe sends the party back to town like any MMO, with no lore
+reason. The Spark (why the Souls stay) and the Sextons (who carried the dead out) are cut with the death screen. Until the
+Gaoler's first kill, it is he who throws the fallen out: his turnkeys are the Gravediggers (§4), and the still shows the
+party on the cathedral steps (dungeon.md, "Wipes").
 
 ## 6. The title art and the logo
 

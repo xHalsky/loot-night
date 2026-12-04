@@ -4,6 +4,7 @@ import { awayState, awayTexts } from './systems/away';
 import { bubbleNow } from './ui/partyBubbles';
 import { partyBank } from './ui/prefs';
 import { skipFallen } from './systems/fallen';
+import { skipStill } from './systems/stills';
 import './style.css';
 import { TRASH_TIP } from './data/items';
 import { launchHolds, skipLaunch, launchT, launchSeek } from './systems/launch';
@@ -329,7 +330,8 @@ const actions: Record<string, (arg: string) => void> = {
   treeRespec: a => respec(a as HeroId),
   // the town map (V2): the portal goes down, a service opens in the panel's Town tab, a plot lights its build row
   runCardOk: () => { const n = N(); if (n) n.runCard = null; sfx.click(); },   // the run end card's OK (#225)
-  fallenSkip: () => { skipFallen(); },   // a click on the death screen (#234)
+  fallenSkip: () => { skipFallen(); },   // a click on the wipe's screen, when it may (#234, #256)
+  stillSkip: () => { skipStill(); },     // a click on a still, from its skipAt (#256)
   townSpot: a => {
     const n = N();
     if (a === 'portal') { openCathedral(); return; }   // the cathedral (#210): its doors open, then the run
@@ -495,12 +497,12 @@ function dropAt(ev: PointerEvent): string {
   return under?.id === 'spArea' ? panelDrop(ev) : dropEl?.dataset.drop ?? '';
 }
 /** The battle area takes a dragged item as a discard (#257) only in the dungeon with nothing over it: not in town, on the
- *  floor-choice map, at a curio's window, over the phone, the Energy break or the Cuddle, the death screen, a pause or
+ *  floor-choice map, at a curio's window, over the phone, the Energy break or the Cuddle, a wipe's screen, a pause or
  *  a window of the game's own. (In Excel or mid alt-tab the canvas is hidden and cannot be hit at all.) */
 function fieldZoneOn(): boolean {
   const g = S.g, n = g.night;
   if (!n || g.paused || g.howto || inspectOpen || tutHolds() || n.photo || caughtT(performance.now()) >= 0) return false;
-  return n.location === 'dungeon' && n.monitor === 'rpg' && n.monitorOff <= 0 && !n.switching && !n.game && !n.fallen
+  return n.location === 'dungeon' && n.monitor === 'rpg' && n.monitorOff <= 0 && !n.switching && !n.game && !n.fallen && !n.still   // no zone under a still (#256)
     && n.phase !== 'mapChoice' && n.phase !== 'curio' && n.phase !== 'fallen' && !n.paths;
 }
 /** A bag item whose drop target can't wear it (class gear, #113): a party card under it, else the selected hero. Over
@@ -901,7 +903,8 @@ window.addEventListener('keydown', ev => {
   }
   if (ev.key === ' ' || ev.code === 'Space') {   // Space takes the oldest drop on the floor; held, one every 0.15 s (#189)
     ev.preventDefault();
-    if (n.fallen) { if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0) skipFallen(); return; }   // the party has fallen (#234): Space skips the death screen, when it may
+    if (n.fallen) { if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0) skipFallen(); return; }   // a wipe (#234, #256): Space skips it, when it may
+    if (n.still) { if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0) skipStill(); return; }   // a still (#256): Space skips it from its skipAt
     if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0 && n.location === 'dungeon') lootSpace(true);
     return;
   }

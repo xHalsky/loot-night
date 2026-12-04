@@ -23,8 +23,9 @@ function pkBattleArea(vm, t) {
   BENCH_VM = vm;
   if (!LIVE_CANVAS) { LIVE_CANVAS = document.createElement('canvas'); LIVE_CANVAS.width = BA_W; LIVE_CANVAS.height = GS_H; }
   if (vm.curio && vm.curio.card) for (const c of vm.curio.card.choices) { c.label = c.label.map(([s, k]) => [s, P[k]]); c.cost = c.cost.map(([s, k]) => [s, P[k]]); }
-  const c2 = LIVE_CANVAS.getContext('2d'), fl = vm.fallen;   // the party has fallen (#234): the hold, the death screen, the town fading in
-  if (fl && fallenCovers(fl)) return { canvas: LIVE_CANVAS, hits: screenFallen(c2, fl, t) };
+  const c2 = LIVE_CANVAS.getContext('2d'), fl = vm.fallen;   // a wipe (#234, #256): the hold, the respawn or the Gaoler's still, the town fading in
+  if (fl && fallenCovers(fl)) return { canvas: LIVE_CANVAS, hits: fallenScreen(c2, fl) };   // the respawn, or the Gaoler's still (#256)
+  if (vm.still) { if (vm.still.cardH) STILL_CARD_H_PAGE = vm.still.cardH; return { canvas: LIVE_CANVAS, hits: stillPlay(c2, vm.still) }; }   // a still over everything (#256, 6.6)
   let hits = vm.town ? liveTown(c2, vm.town, t) : vm.tree ? liveTree(c2, vm.tree, t) : vm.paths ? livePaths(c2, vm.paths, t) : liveBattleArea(c2, vm, t);
   if (fl && fl.town) fallenTownVeil(c2, fl);
   if (fl && !fl.town) hits = [];   // the hold: nothing on the fight answers

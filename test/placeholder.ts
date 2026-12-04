@@ -2,7 +2,7 @@
 // and passes once it has one; a playtest build always builds and says "placeholder art" on the title's version line.
 // The builds are real (vite, to a temp folder); LN_ART_ROOT points the own/ check at a temp tree, so nothing in the repo moves.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, copyFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, copyFileSync, rmSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PLACEHOLDER_ART, missingOwnArt, versionLine } from '../src/config/placeholders';
@@ -30,5 +30,11 @@ try {
   ok(r2.status === 0, 'the release build goes through once every own/ file exists' + (r2.status === 0 ? '' : '\n' + (r2.stdout + r2.stderr).split('\n').slice(-8).join('\n')));
   const r3 = build(null, bare);
   ok(r3.status === 0, 'a playtest build still builds with the placeholders in');
+  // what the builds carry: a run of each placeholder's own bytes (base64, as the single-file build inlines it)
+  const html = (dir: string) => { const d = join(tmp, dir); return readdirSync(d).filter(f => f.endsWith('.html')).map(f => readFileSync(join(d, f), 'utf8')).join(''); };
+  const mark = (a: { placeholder: string }) => readFileSync(a.placeholder).toString('base64').slice(400, 480);
+  const rel = html('out-release-' + root.length), play = html('out-play-' + bare.length);
+  ok(PLACEHOLDER_ART.every(a => !rel.includes(mark(a))), 'the release build carries none of the placeholders\' bytes');
+  ok(PLACEHOLDER_ART.every(a => play.includes(mark(a))), 'the playtest build carries them');
 } finally { rmSync(tmp, { recursive: true, force: true }); }
 if (fails) { console.log(`FAIL ${fails} check(s)`); process.exit(1); }

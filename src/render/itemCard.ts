@@ -110,9 +110,10 @@ export function runCardView() {
   const n = S.g.night, c = n?.runCard;
   if (!n || !c || n.location !== 'town') return null;
   const lines: Line[] = [
-    [c.banked ? 'h:g6' : 'h:crimson', c.banked ? 'Run banked' : 'Party wipe'],
+    [c.banked ? 'h:g6' : 'h:crimson', c.banked ? 'Run banked' : c.thrown ? 'Thrown out' : 'Party wipe'],
     ['b', `Deepest floor ${c.deepest}`],
     [c.banked ? '+' : '-', `${c.banked ? 'Banked' : 'Lost'} ${c.items} item${c.items === 1 ? '' : 's'} and ${c.gold} gold`],
+    ...(c.thrown ? [['+', 'Kept what they wear']] as Line[] : []),   // the Gaoler's mercy (#256)
     ['+', `${c.banked ? '' : 'Kept '}${c.souls} Souls`],
   ];
   if (!c.banked && c.bossLines?.length) for (const l of c.bossLines) lines.push(['n', l]);   // the lesson of a boss wipe (#255, 4.4)

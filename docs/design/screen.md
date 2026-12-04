@@ -52,7 +52,7 @@ width rounded once (`round(sum) - letter spacing`), the ink from the top of the 
 as the browser measured with the real font (tests: "Hello" and "Age of Judgment" in six faces); every glyph of `tiny`,
 `micro`, `tinyL`, `black` and `head` is bit for bit what Chrome drew at devicePixelRatio 1 (`tools/fonts/compare.py`);
 `silkb` differs in three accent marks, `dot16` in a few pixels of each round dot (the cut was the browser's call there,
-and is the baker's now). The logos' faces (Cinzel, Cinzel Decorative, Syncopate, New Rocker, Grenze, the death screen's
+and is the baker's now). The logos' faces (Cinzel, Cinzel Decorative, Syncopate, New Rocker, Grenze, a still card's
 carved title) and the webcam panel's marks (Patrick Hand z and "plan", Inter's ? ! ... marks) are baked the same way at
 the sizes the art uses (`DISPLAY_FACES`: whole-pixel glyphs, baked kerning, a bounding box from the outline), and drawn
 as masks or blits. The few DOM words (F1's panel, Skip intro, the drag ghost's name, the old tooltip box) become one

@@ -3,6 +3,35 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.179.0 (2026-12-04)
+
+**Wipes: back to town, and the Gaoler throws you out until his first kill** (#256 B; docs/design/dungeon.md "Wipes"; the handoff
+`claude/loot-night-gaoler-gate.md` 5 and 6).
+- **The Sextons' death screen is cut** (Paweł: Age of Judgment is a mock MMO; a wipe sends you back to town like any MMO). Kept:
+  the losses at the fall, the 2 s hold, the skip from 2.7 s (never the save's first wipe), the unseen rule, the death cries.
+  After the hold: black, a short loading screen ("Ravenhold", "Returning to town", the bar, 1.5 s), the town with the run end
+  card. Their sprites, scene, title and four sounds (bell, grind, heave, breath) are gone; the world doc's §5b is retired.
+- **Until the Gaoler's first kill a wipe keeps what the party wears** (`gaolerMercy`, saved as `gaolerDown`). Worn items
+  found this run stay on and are banked; the bag's run items and the gold still go. Checked first (6.1): a wipe did take
+  worn gear found in the run. His scene plays instead of the loading screen: the hold, his three bubbles (over him on floor 5,
+  at the right edge with his voice far off elsewhere), the enemies stepping back, two turnkeys (the Gravediggers) walking in,
+  bending and taking the fallen by the ankles, the drag; in the dark the doors and the bodies in the water; the still on the
+  cathedral steps with its card (THROWN OUT); the town and the run end card ("Thrown out", "Kept what they wear"). The first
+  scene's script is fixed and can't be skipped until one has been watched to its end on screen; later ones draw from pools,
+  no line twice in a row. New sounds: his voice (a growl through the muzzle), his keys, the drag, far thunder.
+- **His first kill:** his last words, the feed line once per save, his mercy off, and **the first-kill still** (THE GAOLER
+  FALLS) after his loot, before the floor map (which waits under it).
+- **One still component** (`data/stills.ts`): black, the picture, the three-line card in the bottom 16%, a fade; skippable from
+  2.0 s; held while the RPG is away; seen once per save. A new still is a data entry and a picture. Cinzel is baked with every
+  capital now, so a new card title needs no re-bake.
+- **Placeholder art:** `gaoler_dead`'s stand-in made by the fake pass from Paweł's test image (contact sheet in `tools/art/out/`).
+  The release guard now also loads every placeholder file as nothing in a release build, so none of its bytes ship even
+  with the `own/` files in (they did before: `test/placeholder.ts` checks it).
+- **Retry check** (section 7): the `equipRate` 0.5 bot that wipes at the Gaoler keeps its worn gear, runs floors 1 to 4 again
+  equipping everything, and wins its second attempt 96% of the time (142 of 200 came back; the prepared bot's first attempt 94%).
+- Tests: `test/thrown.ts` (new), `test/fallen.py` (rewritten), `test/placeholder.ts`, `RETRY=1 npx tsx test/gaoler.ts`; GIFs
+  `python3 test/scripts/gaoler_gifs.py`. Balance: the fight is unchanged; only what a wipe before his kill costs (worn gear).
+
 ## 0.178.0 (2026-12-04)
 
 **The town portal only on the floor map; skill tooltips off the fight and short; no tooltip on the Equip buttons** (#258, #259, #263, #260;

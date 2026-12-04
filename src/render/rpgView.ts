@@ -1,6 +1,8 @@
 // The battle area's view model (V2, #67): the game's state, read once a frame and handed to the renderer
 // (src/render/page/live.js). Rules never live here; this file only reads S.g / N() and lays things out on the grid.
-import { fallenNow } from '../systems/fallen';
+import { fallenNow, beatsOf, fallenSkippable, thrownSay } from '../systems/fallen';
+import { stillImage } from './stillArt';
+import { STILLS } from '../data/stills';
 import { townChat } from '../systems/townchat';
 import { T } from '../config/tuning';
 import { S, N, RARITIES, type Enemy, type Hero, type HeroId, type Item, type BagEntry, type Stat, type ServiceSpot, type Slot } from '../core/state';
@@ -184,11 +186,11 @@ function bagView(ring = false) {
 /** The party has fallen and the view still holds on the fight (#234): what crumbles. */
 function holdNow() { const f = fallenNow(); return f && !f.town ? f : null; }
 /** An unbanked item's crumbling (0 to 1): the r-th from FALLEN.bag, FALLEN.bagGap apart, 0.3 s each. */
-const crumbleAt = (f: { t: number }, r: number) => Math.max(0, Math.min(1, (f.t - T.FALLEN.bag - r * T.FALLEN.bagGap) / 0.3));
+const crumbleAt = (f: { t: number; kind: 'plain' | 'thrown' }, r: number) => { const B = beatsOf(f.kind); return Math.max(0, Math.min(1, (f.t - B.bag - r * B.bagGap) / 0.3)); };
 /** The footer's money (#219): in a run the gold counter counts the run's gold too (unbanked: marked, as the bag's
  *  items are), so a pile taken shows at once; it swells as one lands. */
 const foot = () => {
-  const n = N(), fl = holdNow(), run = fl ? Math.round(fl.gold * (1 - Math.max(0, Math.min(1, (fl.t - T.FALLEN.bag) / T.FALLEN.goldSec)))) : n.location === 'dungeon' && n.run ? n.run.gold : 0;   // fallen (#234): the run's gold counts down
+  const n = N(), fl = holdNow(), run = fl ? Math.round(fl.gold * (1 - Math.max(0, Math.min(1, (fl.t - beatsOf(fl.kind).bag) / beatsOf(fl.kind).goldSec)))) : n.location === 'dungeon' && n.run ? n.run.gold : 0;   // fallen (#234): the run's gold counts down
   return { gold: S.g.gold + run, goldRun: run, goldBump: n.goldBump > 0 ? n.goldBump / T.GOLD_BUMP_SEC : 0, souls: S.g.mats, record: Math.max(S.g.record, n.deepest), goldTip: goldTip(), soulsTip: soulsTip(), recordTip: recordTip() };
 };
 /** Gold flying into the counter (#219): both canvases draw it; the page finds the counter from its text. */
@@ -498,17 +500,27 @@ function townView(hov: string | null) {
   return { build, levels, mins: { build: T.COST_FURNITURE_MIN, travel: T.COST_TRAVEL_MIN }, gold: g.gold, souls: g.mats, hover: hov ?? n.svc ?? n.plotHot ?? null, noTip: !hov, runCard: runCardView() };
 }
 
+/** The battle area's view, with a still over it when one plays (#256, 6.6): the facade draws the still instead. */
 export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag: null, hover: -1 }, treeHov: string | null = null, townHov: string | null = null) {
+  const vm = battleView(nowMs, hov, hovT, pp, treeHov, townHov) as Record<string, unknown>, st = N().still;
+  if (st) vm.still = { id: st.id, t: st.t, skip: st.skip, B: T.STILL, img: stillImage(st.id), card: STILLS[st.id]?.card, canSkip: st.skip == null && st.t >= T.STILL.skipAt, cardH: T.STILL_CARD_H };
+  return vm;
+}
+/** The Gaoler on the floor (his slot's x), when he stands there. */
+const gaolerX = () => { const e = N().enemies.find(q => q.defId === 'bailiff' && q.hp > 0); return e ? (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[MID_SLOT]).x : null; };
+function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag: null, hover: -1 }, treeHov: string | null = null, townHov: string | null = null) {
   const g = S.g, n = N();
-  const fl = fallenNow(), fallen = fl ? { t: fl.t, B: T.FALLEN, first: fl.first, skip: fl.skip, town: fl.town, floor: fl.floor, items: fl.items, gold: fl.gold, souls: fl.souls } : null;   // the party has fallen (#234)
+  const fl = fallenNow(), fallen = fl ? { kind: fl.kind, t: fl.t, B: beatsOf(fl.kind), first: fl.first, skip: fl.skip, town: fl.town, floor: fl.floor, items: fl.items, gold: fl.gold, souls: fl.souls, canSkip: fallenSkippable(),   // a wipe (#234, #256)
+    ...(fl.kind === 'thrown' ? { say: thrownSay(fl), boss: fl.boss ? gaolerX() : null, still: stillImage('gaoler_thrown_out'), card: STILLS.gaoler_thrown_out.card } : {}) } : null;
   if (n.location === 'town' && n.townTab === 'tree' && !fl) return { tree: treeView(treeHov ?? n.treeSel ?? null) };
-  if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), gateOpen: T.GATE_OPEN_SEC, ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: fl ? fl.t - T.FALLEN.town : null, party: townParty(), chat: townChat }, fade: gateFade(), fallen };   // the cathedral's doors opening, the town fading to black (#210)
+  if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), gateOpen: T.GATE_OPEN_SEC, ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: null, party: townParty(), chat: townChat }, fade: gateFade(), fallen };   // the cathedral's doors opening, the town fading to black (#210)
   // a path taken (#181): the map stays, the taken card lit, and fades to black while the party goes down the stair
   if (n.phase === 'descend' && n.paths) return { paths: pathsView(n.descend?.k ?? -1, 0), fade: Math.min(1, n.phaseT / T.DESCEND_FADE_SEC) };
   if (n.phase === 'mapChoice' && n.paths) return { paths: pathsView(hov, hovT) };
   // the party in marching order, front first (#52, 1.6): position 1 is S.g.heroes[0]
   const order = g.heroes.map((h, i) => ({ h, i }));
   const holding = n.phase === 'walk' && (lootHolding() || n.linger > 0);   // the party stays after a fight, or for a rare+ in front of it (#189, #190)
+  const dragDx = fl?.kind === 'thrown' && fl.t >= T.THROWN.grab ? Math.round(T.THROWN.dragPx * Math.min(1, (fl.t - T.THROWN.grab) / T.THROWN.dragSec)) : 0;
   const party = order.map(({ h }, position) => {
     const id = PAGE_ID[h.id];
     // the march out (#178): each hero walks on the stopped floor; at the door he steps up onto its sill and into the dark
@@ -520,6 +532,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
     return { id, x: heroX(position), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / T.SWING_SEC : null,
       ...(ip ? ip : {}),
       ...(dpose ? { pose: dpose } : {}),   // a downed hero kneels, a wiped party lies down (D1): where he is in it, or getting up
+      ...(dragDx ? { dx: ((ip as { dx?: number } | null)?.dx ?? 0) - dragDx } : {}),   // the Gaoler's turnkeys drag the fallen off (#256)
       ...(sv ? { strike: sv, hide: sv.mode !== 'tell', dy: sv.mode === 'tell' ? 1 : 0 } : {}),
       ...(ex ? { walk: ex.k < 1, fade: ex.k, dy: -Math.round(ex.k * 5), hide: ex.k >= 1 } : {}),
       ...(en ? { walk: en.walking, fade: en.k, dy: -Math.round(en.k * 5), hide: en.k >= 1 } : {}) };
@@ -531,6 +544,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   const enemies = (n.phase === 'walk' && !pack ? [] : n.enemies).map((e: Enemy) => {
     const d = ENEMY_BY_ID[e.defId], sl = ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0];
     const boss = e.boss, lane = sl.lane; let x = sl.x + Math.round(pack?.at ?? 0) + Math.round((e.enter ?? 0) / T.STEP_IN_SEC * Math.max(50, T.PACK_ENTER_X - sl.x));
+    if (fl?.kind === 'thrown' && e.defId !== 'bailiff') { const B = T.THROWN, q = Math.max(0, Math.min(1, (fl.t - B.retreat) / B.retreatSec)); x += Math.round(B.retreatPx * q * q * (3 - 2 * q)); }   // the Gaoler's scene (#256): they step back for the turnkeys
     const fp = foePose(e, nowMs), look = fp?.look as string | undefined;
     const rig = !boss && !look ? RIG[e.defId] : undefined;
     const s = boss ? 4 : 3;
@@ -606,7 +620,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   // the name tags (#249): over Hudzor, Hixx and Arkbishop while the party walks or stops, not in a fight, not over the one speaking
   const tags = n.phase === 'walk' || n.phase === 'loot' ? order.map(({ h }, position) => ({ h, position })).filter(({ h, position }) => h.id !== 'knight' && !h.strike && !(pb && pb.hero === h.id) && !(n.phase === 'walk' && n.pack && n.pack.spot >= 0 && n.pack.spot < T.PACK_ALERT_SEC) && position >= 0)
     .map(({ h, position }) => ({ x: heroX(position), name: HERO_NAME[h.id], idx: HERO_IDX[h.id] ?? 'moon', down: h.downed })) : [];
-  return { fallen, bubble, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  return { fallen, bubble, bossSay: n.bossSay ? { x: n.bossSay.x, text: n.bossSay.text, age: n.bossSay.t } : null, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null, discard: fieldPtr.zone && panelPtr.lift ? { hot: fieldPtr.hot } : null };   // no veil over the fight (Paweł: the tutorial teaches it); the field only goes quiet
 }
 

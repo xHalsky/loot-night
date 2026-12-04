@@ -30,11 +30,11 @@ export function rpgInFront(): boolean {
   return n.monitor === 'rpg' && !n.switching && n.monitorOff <= 0 && n.action === 'none' && !n.unplugged && !n.lap && !n.game && !n.lean && !n.herAsk && !phoneShown() && !(S.g.voice && S.g.howto);
 }
 
-/** Where a bubble may not be: over a cast bar (an enemy winding up), a curio's window, the floor map, the death screen,
+/** Where a bubble may not be: over a cast bar (an enemy winding up), a curio's window, the floor map, a wipe's screen,
  *  the party hidden in a door or out on a Backstab. In a fight only a one-line line fits between the casts. */
 export function blocked(u?: { lines: string[] } | null): boolean {
   const n = S.g.night;
-  if (n && n.location === 'town') return !rpgInFront() || n.townTab === 'tree';   // on the cathedral's steps: not under the skill tree or the death screen
+  if (n && n.location === 'town') return !rpgInFront() || n.townTab === 'tree';   // on the cathedral's steps: not under the skill tree or a wipe's screen
   if (!n || n.location !== 'dungeon' || !rpgInFront()) return true;
   if (n.fallen || n.paths || n.phase === 'mapChoice' || n.phase === 'descend' || n.phase === 'fallen') return true;
   if (n.curio) return true;   // the choice's window (ask, pick, sneak) is over the picture

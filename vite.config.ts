@@ -35,10 +35,13 @@ const artRoot = () => process.env.LN_ART_ROOT || '.';
 function placeholderGuard(mode: string): Plugin {
   return {
     name: 'placeholder-guard',
+    enforce: 'pre',   // before vite's asset loader, so a placeholder's bytes never reach a release build
     buildStart() {
       const miss = missingOwnArt(existsSync, artRoot());
       if (mode === 'release' && miss.length) this.error(`Release build refused: placeholder art without its own file:\n${miss.map((a) => `  ${a.id}: ${a.what}\n    needs ${a.own} (the final art, native size); the stand-in is ${a.placeholder}`).join('\n')}`);
     },
+    // and with every own/ file in, a release still carries no placeholder's bytes: each one loads as nothing (#256, 6.3c)
+    load(id) { if (mode === 'release' && /[\\/]assets[\\/].*[\\/]placeholder[\\/]/.test(id.split('?')[0])) return 'export default ""'; return null; },
   };
 }
 

@@ -43,7 +43,7 @@ PIXEL = [
 def rng(a, b): return list(range(a, b + 1))
 DISPLAY = [
     dict(id='czd', file='cinzel-decorative-900.woff2', sizes=rng(14, 64), sy=1, chars='JudGMent', cap='H'),          # the title's JUDGMENT, 60 px shrinking with the logo
-    dict(id='cz', file='cinzel-900.woff2', sizes=rng(8, 20), sy=1, chars='AGE OF' + 'THE PARTY HAS FALLEN', cap='H'),   # AGE OF (11 to 16) and the death screen's title (17)
+    dict(id='cz', file='cinzel-900.woff2', sizes=rng(8, 20), sy=1, chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ .,!?\'-', cap='H'),   # AGE OF (11 to 16) and a still card's title (17, #256): every capital, so a new still needs no re-bake
     dict(id='sync', file='syncopate-700.woff2', sizes=[30, 36], sy=1, chars='HALSKY', cap='H'),                        # Halsky Labs
     dict(id='rock', file='new-rocker-400.woff2', sizes=[40], sy=1.45, chars='PROCRASTINATION', cap='H'),               # Procrastination Studios
     dict(id='gren', file='grenze-400.woff2', sizes=[16], sy=1, chars='Established: Eventually...', cap='H'),           # its tagline

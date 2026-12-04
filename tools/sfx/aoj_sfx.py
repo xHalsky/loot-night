@@ -1858,31 +1858,8 @@ def register(cue, write, kenney):
         play(m, 'bell', 'D2', 1.2, 1.1, 0.6)
         out('wipe', m, drive=1.6, wet=0.3, decay=1.6)
 
-    # ================================================ the party has fallen (#234): the death screen
-    @cue('rpg_fallen_bell')
-    def _fallen_bell():
-        """One deep cathedral bell, the bell that calls the Sextons: a low strike, its long hum in the nave."""
-        D.seed(23400)
-        m = Mix()
-        play(m, 'bell', 'G1', 0.0, 4.5, 1.0)
-        play(m, 'bell', 'G2', 0.0, 3.0, 0.3)
-        m.add(thunk(48, 0.4, 0.16), 0.0, 0.5)
-        m.add(boom(1.6, 160, 0.5), 0.0, 0.35)
-        out('rpg_fallen_bell', m, drive=0.8, wet=0.5, decay=4.2)
-
-    @cue('rpg_fallen_grind')
-    def _fallen_grind():
-        """The great doors grinding open (1 s): the town's door, heavier and pitched down: the hinges' groan, the
-        leaves dragging over the stone sill, a low rumble."""
-        D.seed(23401)
-        m = Mix()
-        m.add(D.lp(K('creak_3', -16), 2200), 0.0, 0.9)
-        m.add(D.lp(K('creak_1', -14), 2400), 0.35, 0.6)
-        m.add(grit(1.0, 0.6, 140, 1100, 380), 0.02, 0.55)                      # the leaves dragging on the sill
-        m.add(drone(46, 1.1, D.env_exp(1.1, 0.7), voices=3, lp=300), 0.0, 0.35)  # the rumble
-        m.add(thunk(70, 0.3, 0.12), 0.96, 0.6)                                 # open: they stop
-        out('rpg_fallen_grind', m, drive=0.9, wet=0.44, decay=3.0)
-
+    # ================================================ a wipe (#234, #256): the Gaoler's scene (the turnkeys' boots, the bodies in the water,
+    # the doors, the rain) and his voice; the Sextons' bell, doors, heave and breath went with their scene (#256)
     @cue('rpg_fallen_step')
     def _fallen_step():
         """A Sexton's foot: iron coming down on wet stone, the splash under it, the iron bell at its hip clinking."""
@@ -1898,18 +1875,6 @@ def register(cue, write, kenney):
             m.add(tink(2500 + 180 * k, 0.3, 0.09), 0.07, 0.22)                     # the hip bell
             m.add(tink(3600 + 140 * k, 0.2, 0.06), 0.11, 0.12)
             out(f'rpg_fallen_step_{k}', m, drive=1.2, wet=0.32, decay=2.0)
-
-    @cue('rpg_fallen_heave')
-    def _fallen_heave():
-        """The heave: the iron bodies groaning as they swing the dead off their shoulders, cloth and armour going up."""
-        D.seed(23420)
-        m = Mix()
-        m.add(D.lp(K('creak_2', -20), 1800), 0.0, 0.7)                          # iron joints groaning
-        m.add(rasp(0.35, 160, 30), 0.0, 0.25)
-        m.add(whoosh(0.4, [(0, 250), (1, 1200)], at=0.7, q=0.8), 0.12, 0.5)    # up and away
-        m.add(D.hp(K('cloth_2', -4), 400), 0.15, 0.4)
-        m.add(D.lp(mail(0.25, 0.06), 6000), 0.2, 0.25)
-        out('rpg_fallen_heave', m, drive=1.0, wet=0.34, decay=2.2)
 
     @cue('rpg_fallen_body')
     def _fallen_body():
@@ -1947,15 +1912,57 @@ def register(cue, write, kenney):
         m.add(thunk(120, 0.2, 0.06), 0.64, 0.45)
         out('rpg_fallen_shut', m, drive=0.9, wet=0.48, decay=3.4)
 
-    @cue('rpg_fallen_breath')
-    def _fallen_breath():
-        """The spark in the saint's halo: a single soft choir breath, a high bell under it."""
-        D.seed(23450)
+    @cue('rpg_gaoler_say')
+    def _gaoler_say():
+        """The Gaoler speaking (#256): no words, a big man's growl through the iron muzzle (the goblin's throat, a large tract,
+        low and slow, rough), muffled by the iron. 0 the call (a bark, "TURN-KEYS!"), 1 why (a long grumble), 2 the gear
+        (a dismissive growl)."""
+        plans = [
+            ([T.seg(0.05, 'uh', 0.5, 0.3), T.seg(0.22, 'uh', 1.0, 0.2, diplo=0.55, oq=0.4), T.gap(0.06, 0, 'i'), T.seg(0.3, 'i', 1.0, 0.2, diplo=0.6, oq=0.38), T.seg(0.12, 'i', 0.4, 0.5), T.gap(0.06)],
+             [(0, 120), (0.1, 150), (0.3, 140), (0.4, 165), (0.7, 120), (0.8, 100)]),
+            ([T.seg(0.06, 'm', 0.4, 0.3), T.seg(0.35, 'uh', 0.9, 0.25, diplo=0.5), T.seg(0.25, 'o', 0.8, 0.25, diplo=0.5), T.gap(0.05, 0, 'e'), T.seg(0.3, 'e', 0.85, 0.25, diplo=0.55), T.seg(0.35, 'oh', 0.7, 0.35, diplo=0.6), T.seg(0.15, 'n', 0.3, 0.4), T.gap(0.06)],
+             [(0, 82), (0.2, 92), (0.45, 86), (0.75, 95), (1.1, 80), (1.45, 70)]),
+            ([T.seg(0.08, 'uh', 0.6, 0.4, diplo=0.6), T.seg(0.3, 'a', 0.9, 0.25, diplo=0.55, oq=0.45), T.gap(0.08, 0.2, 'uh'), T.seg(0.4, 'uh', 0.8, 0.3, diplo=0.6), T.seg(0.18, 'uh', 0.35, 0.55), T.gap(0.06)],
+             [(0, 96), (0.15, 104), (0.4, 92), (0.55, 88), (0.9, 74), (1.1, 66)]),
+        ]
+        for k, (plan, pts) in enumerate(plans):
+            D.seed(25600 + k)
+            v = T.say(plan, pts, size=0.8, jitter=0.03, shimmer=0.14, diplo=0.35, flutter=0.1, tilt=0.45, seed=25600 + k, air=0.03)
+            v = D.lp(v, 950) * 1.6 + D.bp(v, 180, 600) * 0.6   # the iron muzzle: the top gone, the chest in it
+            m = Mix()
+            m.add(v / (np.max(np.abs(v)) + 1e-9), 0.0, 1.0)
+            m.add(D.lp(mail(0.25, 0.05), 5000), 0.02, 0.12)   # his collar's chain moving with him
+            out(f'rpg_gaoler_say_{k}', m, drive=1.3, wet=0.36, decay=2.4)
+
+    @cue('rpg_gaoler_keys')
+    def _gaoler_keys():
+        """His keys (#256): a great iron ring of them shaken, the keys knocking each other and the ring."""
+        D.seed(25610)
         m = Mix()
-        for n_, v in (('A3', 0.35), ('E4', 0.25), ('A4', 0.18)):
-            play(m, 'choir_a', n_, 0.0, 1.3, v, adsr=(0.35, 0.5, 0.7, 0.7))
-        play(m, 'bell', 'A5', 0.12, 1.4, 0.12)
-        out('rpg_fallen_breath', m, drive=0.5, wet=0.5, decay=3.0)
+        m.add(rattle(0.7, 16, 1800, 4800, 0.45, tau=0.05, decay=0.7), 0.0, 0.8)
+        m.add(chain(0.6, rate=22, lo=2200, hi=6000), 0.04, 0.5)
+        m.add(thunk(160, 0.1, 0.03), 0.0, 0.25)
+        out('rpg_gaoler_keys', m, drive=1.0, wet=0.34, decay=2.0)
+
+    @cue('rpg_turnkey_drag')
+    def _turnkey_drag():
+        """The turnkeys dragging the fallen by the ankles (#256): armour and boots scraping over the flags, chains clinking."""
+        D.seed(25620)
+        m = Mix()
+        m.add(grit(0.8, 0.5, 300, 3000, 500), 0.0, 0.7)
+        m.add(D.lp(mail(0.6, 0.12), 6000), 0.05, 0.35)
+        m.add(chain(0.7, rate=12, lo=2400, hi=6200), 0.08, 0.35)
+        m.add(D.lp(K('creak_2', -22), 1500), 0.1, 0.3)
+        out('rpg_turnkey_drag', m, drive=1.0, wet=0.32, decay=2.0)
+
+    @cue('rpg_thrown_thunder')
+    def _thrown_thunder():
+        """Far thunder over the cathedral square (#256): a long low roll, no crack."""
+        D.seed(25630)
+        m = Mix()
+        m.add(boom(3.2, 120, 1.1, attack=0.25), 0.0, 0.9)
+        m.add(drone(38, 3.2, D.env_exp(3.2, 1.2), voices=4, lp=200), 0.1, 0.4)
+        out('rpg_thrown_thunder', m, drive=0.6, wet=0.5, decay=3.0)
 
     @cue('rpg_fallen_rain')
     def _fallen_rain():

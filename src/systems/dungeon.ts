@@ -1,5 +1,7 @@
 import { bossWipeLines } from '../data/bosses';
 import { fallenStart } from './fallen';
+import { gaolerFirstKill, startQueuedStill, stillOn } from './stills';
+import { bossFor } from '../data/enemies';
 import { save } from './save';
 import { T } from '../config/tuning';
 import { updateCorpses, walkCorpses, clearCorpses } from './corpses';
@@ -9,7 +11,7 @@ import { spawnGoblin, goblinX } from './goblin';
 import { rollBattleDrops, rollBattleExtras, removeEntry, entryName, moveFloorLoot, leaveFloorLoot, lootHolding, holdAtDoor, lootToTake } from './loot';
 import { moveFloorGold, leaveFloorGold } from './gold';
 import { ENEMY_SLOTS, MID_SLOT, POS_X } from '../core/arena';
-import { gainGold, gainSouls, startRun, bankRun, loseRun, blessCount, unbanked } from './run';
+import { gainGold, gainSouls, startRun, bankRun, loseRun, blessCount, unbanked, gaolerMercy } from './run';
 import { maxHp } from './stats';
 import { toastAs } from '../core/fx';
 import { heroLabel } from '../data/heroes';
@@ -97,6 +99,7 @@ function floorEnd() {
   toast(`Floor ${n.floor} cleared: +${pay} gold, +${souls} Souls.`, '#f2b84b'); sfx.aoj('floor');
   n.phase = 'mapChoice'; n.phaseT = 0; n.enemies = []; n.pack = null; n.door = null;
   makePaths();
+  startQueuedStill();   // a still waiting for the floor's end (#256: the Gaoler's first kill), before the map
 }
 
 /** The route choice (#52, 1.5): 2 or 3 path cards for the next floor (one before a boss), each with at most one
@@ -126,6 +129,7 @@ export function debugEndFloor() { const n = N(); if (n.location === 'dungeon' &&
 export function updateMapAway(dt: number) {
   const n = N();
   if (n.phase !== 'mapChoice' || !n.paths) return;
+  if (stillOn()) return;   // a still is over the map (or held until the RPG is back): nothing is picked under it (#256)
   if (!isAway()) return;   // the same 'away' as the autopilot's: Excel, mid alt-tab, at the door, on the phone
   n.mapAway += dt;
   // every boss door waits for the player (#255, 4.3): the safest path is never taken for you onto a boss floor. The party waits at
@@ -140,7 +144,7 @@ export function updateMapAway(dt: number) {
 /** Takes path card k down to the next floor (a map card uses up its map). */
 export function choosePath(k: number) {
   const n = N();
-  if (n.phase !== 'mapChoice' || !n.paths?.[k]) return;
+  if (n.phase !== 'mapChoice' || !n.paths?.[k] || stillOn()) return;
   const card = n.paths[k];
   let kind: MapKind | 'plain' = 'plain';
   if (card.map) { const e = removeEntry(card.map); if (e && e.kind === 'map') kind = e.map; }
@@ -223,6 +227,7 @@ export function updateDungeon(realDt: number) {
       rollBattleExtras();
       if (boss) {   // a checkpoint for good: runs can start at the next floor (#52, 1.4)
         sfx.victory();
+        if (bossFor(n.floor, T.CHECKPOINT_EVERY).id === 'bailiff' && !S.g.gaolerDown) gaolerFirstKill();   // the Gaoler's first kill (#256, 6.5): his mercy ends
         n.checkpoint = n.floor + 1;
         if (!S.g.checkpoints.includes(n.checkpoint)) S.g.checkpoints.push(n.checkpoint);
         gainSouls(T.SOULS_PER_BOSS);
@@ -290,7 +295,7 @@ function walkPack(dx: number, dt: number) {
 
 /** PARTY WIPE (#52, 1.4): the run is lost (its unbanked items and gold), its Souls stay; the party wakes in town at
  *  full HP after the portal's travel time. He still slams the desk. All of it here, at the moment the last hero falls,
- *  and saved (#234); then the party has fallen: the hold, the death screen, the town (fallen.ts). */
+ *  and saved (#234); then the wipe plays: the hold, then back to town or the Gaoler's scene (fallen.ts, #256). */
 function wipe() {
   const n = N();
   const bag = S.g.bag.slice(), gear = S.g.heroes.map(h => ({ ...h.gear })), floor = n.floor, souls = n.run?.souls ?? 0;   // for the hold: what crumbles
@@ -301,13 +306,14 @@ function wipe() {
   const trash = !n.enemies.some(e => e.boss);
   const fought = n.enemies.find(e => e.boss && e.hp > 0), bossLines = fought ? bossWipeLines(fought.defId, fought.hp / (fought.maxHp || 1)) : null;   // what the boss wipe teaches (#255, 4.4)
   n.lootFlights = []; n.goldFlights = []; n.lootSpace = null; n.linger = 0; n.dropQueue = []; n.goblin = null;   // nothing more comes in (the floor's drops stay to be seen, out of reach)
-  const u = unbanked();
-  loseRun();
+  const u = unbanked(), thrown = gaolerMercy();   // until the Gaoler's first kill he throws the fallen out, kit and all (#256, 6.1)
+  const worn = thrown ? S.g.heroes.reduce((a, h) => a + Object.values(h.gear).filter(it => it?.run).length, 0) : 0;
+  loseRun({ keepWorn: thrown });
   if (bossLines && n.runCard) n.runCard.bossLines = bossLines;
   partyNote('wipe', u.gold);   // what it cost, for the away texts (#251)
   boysSay(trash ? 'wipeTrash' : 'wipe');   // the boys' chat (#109)
   n.clock += T.COST_TRAVEL_MIN;
-  fallenStart({ bag, gear, floor, items: u.items, gold: u.gold, souls });
+  fallenStart({ kind: thrown ? 'thrown' : 'plain', bag, gear, floor, items: u.items - worn, gold: u.gold, souls });
 }
 
 export function catchGoblin() {
@@ -332,7 +338,7 @@ export function useFeather(id: string) {
 }
 
 /** The town portal opens only on the floor map, between floors (#258): every floor end is the "one more floor" call. */
-export function canLeaveDungeon() { const n = N(); return n.location === 'dungeon' && n.phase === 'mapChoice' && !n.run?.oath; }
+export function canLeaveDungeon() { const n = N(); return n.location === 'dungeon' && n.phase === 'mapChoice' && !n.run?.oath && !stillOn(); }
 
 /** The town portal: the run is banked (#52, 1.4). */
 export function returnToTown() {

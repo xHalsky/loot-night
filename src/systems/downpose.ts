@@ -5,7 +5,7 @@
 //   sink   : reeling, then onto his knees, drawn by the standing figure with its body shifted (b, dx)
 //   kneel  : on his knees, dark (he can still be revived, so he stays up); on the walk he limps along (the page's limp)
 //   fall   : a wipe: the spine going over, drawn by the prone figure (k 0 to 1)
-//   lie    : a wipe: on the ground (k 1), through the hold, until the death screen
+//   lie    : a wipe: on the ground (k 1), through the hold, until the wipe's screen
 //   rise   : revived: knees to feet under the relight sweep
 import { T } from '../config/tuning';
 

@@ -13,7 +13,7 @@ import { q4Migrate } from './q4';
 const KEY = 'lootnight.save.v3';
 const OLD_KEYS = ['lootnight.save.v1', 'lootnight.save.v2'];
 try { OLD_KEYS.forEach(k => localStorage.removeItem(k)); } catch { /* no storage: nothing to clear */ }
-const PERSIST: (keyof GameState)[] = ['heroes', 'bag', 'bagSize', 'gold', 'mats', 'cash', 'furniture', 'sleepDebt', 'monsters', 'q4', 'owned', 'bestStars', 'record', 'nightsPlayed', 'day', 'mapPath', 'tipsSeen', 'pendingListings', 'pity', 'uid', 'autoSalvage', 'seen', 'curiosSeen', 'goodwill', 'floorCans', 'checkpoints', 'startFloor', 'drops', 'legendaryFound', 'orderSet', 'trees', 'autocast', 'carry', 'herThread', 'boysThread', 'herSeen', 'giftNew', 'giftWorn'];
+const PERSIST: (keyof GameState)[] = ['heroes', 'bag', 'bagSize', 'gold', 'mats', 'cash', 'furniture', 'sleepDebt', 'monsters', 'q4', 'owned', 'bestStars', 'record', 'nightsPlayed', 'day', 'mapPath', 'tipsSeen', 'pendingListings', 'pity', 'uid', 'autoSalvage', 'seen', 'curiosSeen', 'goodwill', 'floorCans', 'checkpoints', 'gaolerDown', 'thrownLast', 'startFloor', 'drops', 'legendaryFound', 'orderSet', 'trees', 'autocast', 'carry', 'herThread', 'boysThread', 'herSeen', 'giftNew', 'giftWorn'];
 
 export function save() {
   try {
@@ -30,7 +30,7 @@ export function save() {
 // What a visit to town changes (selling, identifying, the Forge, the Merchant, building, gear, the skill trees, the bag's
 // switches) is saved as it happens, so a reload in town loses none of it. Only these fields: the night's own (Goodwill,
 // sleep debt, Q4's pay, the shop) stay as the last full save left them, so a reload can't be used to keep a night's gains.
-const TOWN_FIELDS: (keyof GameState)[] = ['heroes', 'bag', 'bagSize', 'gold', 'mats', 'furniture', 'trees', 'autocast', 'pendingListings', 'pity', 'uid', 'autoSalvage', 'seen', 'tipsSeen'];
+const TOWN_FIELDS: (keyof GameState)[] = ['gaolerDown', 'checkpoints', 'heroes', 'bag', 'bagSize', 'gold', 'mats', 'furniture', 'trees', 'autocast', 'pendingListings', 'pity', 'uid', 'autoSalvage', 'seen', 'tipsSeen'];
 /** The town's fields as one string, for telling a change from none (a hero by his gear: his hp and cooldowns move all night). */
 function townSnap(): string {
   const g = S.g as unknown as Record<string, unknown>;

@@ -457,7 +457,7 @@ function lootTone(r: number) {
   if (r >= 3) { tone(base / 2, 0.3, 'triangle', 0.12); noise(0.25, 0.06, 6000, 0.05, 'game', 'highpass'); }
 }
 
-let fallenRainH: { src: AudioBufferSourceNode; g: GainNode } | null = null;   // the death screen's rain (#234)
+let fallenRainH: { src: AudioBufferSourceNode; g: GainNode } | null = null;   // the rain under a still (#234, #256)
 let downAt = -1;
 
 // ---------- the RPG's helpers (#155) ----------
@@ -661,8 +661,15 @@ export const sfx = {
   enrage(k = 0) { play('enrage', { bus: 'loud', variant: k, pan: PAN_FOE }) || tone(80, 0.8, 'sawtooth', 0.2, 0, 60, 'loud'); },
   /** The party has fallen (#234): the wipe's dirge from FALLEN.dirge, and on its last chord he slams the desk (the Noise echo:
    *  real life, the desk slam). */
-  fallen() { for (const k of [...winds.keys()]) windStop(k, 0.1); if (!play('wipe', { when: T.FALLEN.dirge })) [233, 220, 208, 196].forEach((f, i) => tone(f, 0.3, 'sawtooth', 0.12, T.FALLEN.dirge + i * 0.3)); play('slam', { bus: 'loud', when: T.FALLEN.slam, vol: 0.8 }); },
-  /** The death screen's rain (#234): on as the screen goes dark, faded out when the town is back. */
+  fallen(B: { dirge: number; slam: number } = T.FALLEN) { for (const k of [...winds.keys()]) windStop(k, 0.1); if (!play('wipe', { when: B.dirge })) [233, 220, 208, 196].forEach((f, i) => tone(f, 0.3, 'sawtooth', 0.12, B.dirge + i * 0.3)); play('slam', { bus: 'loud', when: B.slam, vol: 0.8 }); },
+  /** The Gaoler throws you out (#256): his voice (a growl through his muzzle; far off when he isn't on the floor), his keys,
+   *  the turnkeys' boots and the drag, far thunder over the still. */
+  gaolerSay(k: number, near: boolean) { play('rpg_gaoler_say', { variant: k, vol: near ? 1 : 0.5, lowpass: near ? undefined : 1400 }) || tone(70, 0.6, 'sawtooth', 0.12, 0, 55); },
+  gaolerKeys(near: boolean) { play('rpg_gaoler_keys', { vol: near ? 1 : 0.45, lowpass: near ? undefined : 2200 }); },
+  turnkeyStep(k: number) { play('rpg_fallen_step', { variant: k % 3, vol: 0.8 }); },
+  turnkeyDrag() { play('rpg_turnkey_drag', {}); },
+  thrownThunder() { play('rpg_thrown_thunder', { when: 0.6 }); },
+  /** The rain under the Gaoler's still and a rainy still (#256): on with the still, faded out after. */
   fallenRain(on: boolean) {
     if (on && !fallenRainH) fallenRainH = start('rpg_fallen_rain', {});
     else if (!on && fallenRainH && ctx) { const { src, g } = fallenRainH, t = ctx.currentTime; fallenRainH = null; try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 1.2); src.stop(t + 1.3); } catch { /* done */ } }

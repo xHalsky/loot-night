@@ -215,7 +215,7 @@ ways to throw an item away, next to the bin, the Drop button and locking, which 
   and is not drawn on the fight (Paweł, 0.177.1: the tutorial teaches it; the crimson veil, border and "Release to discard"
   plate of 0.175.0 are gone); the bin's lid is up and it glows. While dragging, the field
   ignores pillar hover, the goblin and the skill bar. A drag does not pause the game. **No zone** in town, on the floor-choice
-  map, at a curio's window, over the phone, the Energy break or the Cuddle, on the death screen, over a pause or a window of
+  map, at a curio's window, over the phone, the Energy break or the Cuddle, on a wipe's screen or a still, over a pause or a window of
   the game's own, or in Excel (the canvas is hidden); the bin and T work there. Let go anywhere else: the drag cancels and
   the item flies back.
 - **A discard is not a floor drop.** The item never becomes a pillar and never starts a hold timer; it crumples with the bin's

@@ -543,7 +543,7 @@ function liveBattleArea(ctx, vm, t) {
         if (e.back) for (let i = 0; i < W * H; i++) if (F.T[i] === 11 + n) { F.G[i] *= 0.62; if (F.E[i] === 0) F.V[i] *= 0.9; }
         if (!e.look && e.rig === 'necro' && EFX.necro) lights.push({ x: EFX.necro[0], y: EFX.necro[1], r: 70, i: 0.55, c: [1.0, 0.8, 1.6] });
       });
-      // downed heroes: dark, out of the light
+      if (vm.fallen && vm.fallen.kind === 'thrown') thrownTurnkeys(vm.fallen, t, lights);   // the Gaoler's turnkeys (#256)
       // downed heroes: dark, out of the light. D1: over his fall (the light going as he goes over), and climbing him from his feet as he is
       // relit on getting up (his own sweep: the bar's clock)
       vm.party.forEach((m, n) => {
@@ -588,6 +588,7 @@ function liveBattleArea(ctx, vm, t) {
   if (vm.juice) for (const c of vm.juice.casts) castCallout(c);   // the skill's name over the caster (#192), a buff's or a heal's icon over it (#193)
   for (const f of vm.flies) text(f.text, Math.round(f.x), Math.round(f.y), 'tiny', P[LIVE_IDX[f.idx] || 'moon'], { align: 'c', outline: P.void });
   if (vm.bubble) partyBubble(vm.bubble);   // what the party says (#249): over the speaker, under the HUD
+  if (vm.bossSay) partyBubble({ x: vm.bossSay.x, name: 'The Gaoler', idx: 'crimson', lines: wrapWords(vm.bossSay.text, 112), age: vm.bossSay.age });   // his last words (#256, 6.5)
   // the corner and the buffs (#258: no town portal down here: it is on the floor map, between floors)
   cornerOverlay(vm.corner, t, true);
   buffs(vm.buffs, t);
@@ -627,6 +628,7 @@ function liveBattleArea(ctx, vm, t) {
   if (vm.drag) ghostPortrait(vm.drag.id, Math.round(vm.drag.x - 11), Math.round(vm.drag.y - 12));
   if (vm.discard) LIVE_HITS = [];   // while dragging the field ignores everything else: no pillar names, no goblin, no skill tips
   if (vm.fallen) fallenHold(F, r, vm.fallen);   // the party has fallen (#234): the HUD out, the light dimming, the vignette closing in
+  if (vm.fallen && vm.fallen.kind === 'thrown') thrownBubble(vm.fallen);   // the Gaoler throws you out (#256): his voice, over the dark
   composeInto(ctx, F, r, 0);
   return LIVE_HITS;
 }

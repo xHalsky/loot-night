@@ -54,21 +54,30 @@ export function bankRun() {
   boysRunBanked();   // the boys' chat (#109): a clean run
   endRun(n.run, true, u.items);
 }
-/** A wipe: the unbanked items and gold are lost (locked ones too); the Souls stay. */
-export function loseRun() {
+/** The Gaoler's mercy (#256, 6.1): until he has been killed on this save, a wipe keeps what the party wears. (A save from
+ *  before the flag existed that has his checkpoint, floor 6, has killed him.) */
+export const gaolerMercy = () => !S.g.gaolerDown && !S.g.checkpoints.includes(6);
+
+/** A wipe: the unbanked items and gold are lost (locked ones too); the Souls stay. keepWorn (the Gaoler's mercy): what the
+ *  heroes wear stays, and is theirs from now on (banked), so a later wipe cannot take it. */
+export function loseRun(o: { keepWorn?: boolean } = {}) {
   const n = N();
   if (!n.run) return;
   const u = unbanked();
+  let kept = 0;
   S.g.bag = S.g.bag.filter(e => !e.run);
-  for (const h of S.g.heroes) for (const [k, it] of Object.entries(h.gear)) if (it?.run) delete h.gear[k as keyof typeof h.gear];
+  for (const h of S.g.heroes) for (const [k, it] of Object.entries(h.gear)) {
+    if (!it?.run) continue;
+    if (o.keepWorn) { delete it.run; kept++; } else delete h.gear[k as keyof typeof h.gear];
+  }
   if (n.selected && !S.g.bag.some(e => e.id === n.selected)) n.selected = null;
-  endRun(n.run, false, u.items);
+  endRun(n.run, false, u.items - kept, !!o.keepWorn);
 }
-function endRun(r: RunState, banked: boolean, items: number) {
+function endRun(r: RunState, banked: boolean, items: number, thrown = false) {
   const n = N();
-  n.runCard = { ...r, items, banked };   // stays over the town until clicked away (#225)
+  n.runCard = { ...r, items, banked, thrown };   // stays over the town until clicked away (#225)
   toast(banked
     ? `Run banked: floor ${r.deepest}, ${items} items, ${r.gold} gold, ${r.souls} Souls.`
-    : `The party has fallen on floor ${n.floor}. The Sextons carried them out to the saint.`, banked ? '#f2b84b' : '#ff8a80');   // #234: the numbers are on the death screen and the run end card
+    : thrown ? `The party fell on floor ${n.floor}. The Gaoler threw them out. They keep what they wear.` : `Party wipe on floor ${n.floor}. Back to town.`, banked ? '#f2b84b' : '#ff8a80');   // the numbers are on the run end card
   n.run = null;
 }

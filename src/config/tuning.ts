@@ -757,36 +757,51 @@ export const T = {
   REROLL_PER_ILVL: 0.12,                              // x (1 + this x item level): a floor-10 rare costs 110 g
   REROLL_STEP: 1.5,                                   // each reroll of the same item costs this much more than the last
   REROLL_MIN: 5,                                      // minutes of the night a reroll takes
-  // the party has fallen (#234; docs/design/dungeon.md): the wipe's sequence, seconds from the last hero's fall
+  // A wipe (#256, docs/design/dungeon.md "Wipes"): seconds from the last hero's fall. Every wipe opens on the hold; a plain one
+  // then goes back to town the way an MMO does (a short loading screen); while the Gaoler lives it is his scene (THROWN).
   FALLEN: {
     hold: 2.0,        // the view holds (never skipped): enemies idle, the music fades, the light dims, the HUD goes out
     dim: 0.35,        // the light dims this much over the hold, a dithered vignette closing in
+    vig: 0.75,        // ... the vignette's reach at the hold's end (0 none)
     bag: 0.4,         // the bag's unbanked items crumble from here, one every bagGap (the gold's dashed part counts down)
     bagGap: 0.12,
     goldSec: 1.2,     // the gold counting down
     dirge: 0.3,       // the wipe's dirge starts (it ends by 2.6; the desk slam on its last chord)
     slam: 1.5,
-    bell: 2.2,        // one deep bell: it calls the Sextons
-    black: 2.7,       // dithered to black from hold: the party is moved to town here (the losses were in at 0)
-    screen: 3.3,      // the death screen faded in by here
-    doors: 3.4,       // the great doors grind open (doorsSec)
-    doorsSec: 1.0,
-    out: 4.0,         // two Sextons step out onto the top step, two heroes over each one's shoulders
-    heave: 4.9,       // they heave: the four bodies tumble down the steps, bodyGap apart, landing after flySec
-    bodyGap: 0.15,
-    flySec: 0.38,
-    back: 5.7,        // they turn and walk back in
-    shut: 6.5,        // the doors boom shut, then the bolt
-    title: 6.7,       // THE PARTY HAS FALLEN fades in (titleSec); the lines under it
-    titleSec: 0.5,
-    lines: 7.1,
-    spark: 8.2,       // the saint's spark: a glint to the heap, Dutch's gauntlet closes, a choir breath
-    dark: 8.8,        // to black
-    town: 9.4,        // the town fades in (to end), Ravenhold's music with it
-    end: 10.0,
+    blackFrom: 2.0,   // dithering to black from here ...
+    black: 2.7,       // ... to here: the party is moved to town (the losses were in at 0)
+    load: 2.7,        // the respawn: the loading screen (Ravenhold, Returning to town, the bar) from here ...
+    loadSec: 1.5,     // ... this long
+    town: 4.2,        // the town fades in (to end)
+    end: 4.8,
     skipAt: 2.7,      // a click or Space skips from here (never on a save's first wipe), fading to town over skipSec
     skipSec: 0.4,
   },
+  // The Gaoler throws you out (#256, 6.2): until his first kill a wipe on any floor keeps worn gear, and this plays instead of
+  // the respawn. The first one of a save can't be skipped until one has been watched to its end (in front, start to finish).
+  THROWN: {
+    hold: 1.0, dim: 0.3, vig: 0.3,   // the hold, shorter and with the vignette held back (the turnkeys come in from the edge)
+    bag: 0.3, bagGap: 0.1, goldSec: 0.6,   // worn gear does not crumble; the bag's run items and the gold go
+    dirge: 0.3, slam: 1.5,
+    say: [1.0, 2.6, 4.6],             // his three bubbles
+    sayFor: 1.5,                      // ... each up this long
+    retreat: 1.0, retreatSec: 1.0, retreatPx: 36,   // the enemies still standing step back toward the right edge
+    walk: 3.0, walkSec: 1.2,          // the two turnkeys walk in from the right
+    grab: 4.2, dragSec: 0.8, dragPx: 8,   // each grabs two by the ankles; the drag starts, a few px left
+    blackFrom: 5.0, black: 5.5,       // dithered to black; the party is moved to town in the dark
+    doors: 5.15, splash: 5.3, splashGap: 0.1,   // in the dark: the cathedral doors' boom, then the bodies in the water
+    still: 5.6, stillIn: 0.4,         // the still fades in over the battle area
+    card: 7.6, cardSec: 0.4,          // the Thrown out card rises into its bottom band
+    out: 9.6, outSec: 0.4,            // a dithered fade out ...
+    town: 10.0, end: 10.6,            // ... and the town fades in
+    skipAt: 2.7, skipSec: 0.4,
+  },
+  // A still (#256, 6.6; data/stills.ts): a hand-drawn picture with a three-line card, for a promise, a point of no return or a
+  // reveal, once per save. Seconds from its start; held while the RPG is not on screen, then played from the top.
+  STILL: { black: 0.5, in: 0.4, card: 2.0, cardSec: 0.4, out: 4.6, outSec: 0.4, end: 5.0, skipAt: 2.0, skipSec: 0.3 },
+  STILL_CARD_H: 37,
+  BOSS_SAY_SEC: 3.0,  // a boss's bubble (the Gaoler's last words) stays up this long   // the card's band: the bottom 16% of the battle area (232 px), which every still keeps empty
+
   // A hero down (#235, docs/design/dungeon.md, "Downed and wipe"): his group on the skill bar dies with him (seconds).
   DOWN_FX: {
     fall: 1.2,        // the death: the portrait's crimson flash, the icons crumbling, the group going dark

@@ -518,9 +518,8 @@ minutes before dawn, and when her Mood reaches red. The results say what the run
 stays over the city until its gold OK is clicked (#225, Paweł: at 2.5 s it went too fast to read; a click anywhere on
 it closes it, the next run clears it) (#206, the RPG's card in the middle of Ravenhold): "Run banked" in moss with a
 moss moulding or "Party wipe" in crimson with a crimson one, the deepest floor, what was banked or lost as a bullet,
-the Souls (kept), the run's blessings. **After a wipe the card shows only if the death screen didn't** (#234): a
-death screen watched to its end has said all of it, so the town comes in clean; a skipped one, or one that played
-while the game wasn't in front, leaves the card.
+the Souls (kept), the run's blessings. **After a wipe the card always shows** (#256): "Party wipe", or "Thrown out" with
+"Kept what they wear" while the Gaoler lives; after a boss wipe, the boss's two lines (4.4 of the handoff).
 `npx tsx test/runend.ts` checks the three endings and the warnings.
 
 **Downed and wipe.** At 0 HP a hero is downed and stops attacking. Downed heroes return at 30% when the floor ends,
@@ -555,10 +554,9 @@ every hero fell to one toll, muted in Excel). Times in `T.DOWN_FX`; `systems/dow
   dull knock (`rpg_down_tick`, no blow in it), and by a key his card over the group ("Hixx · down", "Skills return on
   revive.") for 1.6 s; hovered, his skills' tooltip says the same. A held key answers once.
 - **A revive** (the floor's end, a feather, Miracle, the shrine, Mom's call): a relight sweeps across his group from
-  the left (0.6 s), a small chime (`rpg_relight`), and the group is as it was. All down = **PARTY WIPE**: the run's unbanked items (worn
-ones and locked ones too) and gold are lost, its Souls stay, and the party wakes in the city at full HP after the
-portal's 15 minutes. He still slams the desk (Noise, the dog comes to see). Why the Souls stay: they ride in the
-Spark ([aoj-world.md](aoj-world.md) §5b).
+  the left (0.6 s), a small chime (`rpg_relight`), and the group is as it was. All down = **a wipe** (below): the run's unbanked items (locked
+ones too, and worn ones once the Gaoler is dead) and gold are lost, its Souls stay, and the party wakes in the city at full
+HP after the portal's 15 minutes. He still slams the desk (Noise, the dog comes to see).
 
 **A downed hero kneels; a wiped party lies down** (D1, 0.176.0 and 0.177.0; Paweł: the darkened standing figure read as a
 hero still standing, and a hero down can still be revived, so he does not lie down until the party is lost; spec: the
@@ -585,42 +583,78 @@ tones in `T.DOWN_POSE`.
 - **The hold shows them** (`render/page/fallen.js`): its vignette closes in on the party rather than the screen's centre, a
   cold light comes up on the bodies as the rest dims, and their tone rises from 0.55 to `wipeTone` (0.85) over the 2 s.
   Without these the bodies, low against the floor at the screen's left edge, were gone into the dark by about 1.5 s.
-- **Unchanged:** portrait, skill bar, auras, cry, toll, DOWN text, and the death screen's own scene (after its cut through
-  black it draws the heroes from the standing sprites, so the Sextons' lift does not start from the prone pose).
+- **Unchanged:** portrait, skill bar, auras, cry, toll, DOWN text. The bodies lie through the wipe's hold; the Gaoler's
+  turnkeys drag them from where they lie (below).
 - **Rejected:** lying down at every death (a downed hero can be revived; Paweł); the body hauled along on the walk (Paweł:
   limp); all four falling back (Paweł: Dutch forward onto his shield); a rotated standing frame; contact at the spec's 0.5 s
   (the cries thump at 1.0 to 1.7 s); exempting the bodies from the hold's dim (they would glow in a dark scene); an
   invulnerable window while he rises (a rule change). The Spark glint waits for Paweł.
 
-**The death screen** (#234, Paweł's spec, 0.157.0). A wipe plays out as a short scene instead of a cut to the city.
-The rules don't change: **every loss is applied and saved at the fall** (0 s; a reload never comes back into the
-scene, and the losses are in the save). Times in `T.FALLEN`, seconds from the fall:
+**Wipes** (#256, Paweł; the handoff `claude/loot-night-gaoler-gate.md` 5 and 6; replaces the Sextons' death screen of
+0.157.0). **Every loss is applied and saved at the fall** (0 s: the run's bag items and gold, Souls kept; a reload never
+comes back into it). Times in `T.FALLEN` (plain) and `T.THROWN` (the Gaoler's), seconds from the fall; `systems/fallen.ts`
+runs the clock, `render/page/fallen.js` draws it.
+- **The hold** opens both: the enemies stand (casts cancelled), the music fades, the dirge (0.3 s) and the desk slam (1.5 s),
+  the light dims with a dithered vignette that closes in **on the party** (the bodies stay lit, D1), the HUD goes out, the
+  run's items grey and crumble out of the bag one by one, the gold counts down. Never skippable.
+- **A plain wipe: back to town** (Paweł: Age of Judgment is a mock MMO, and a wipe sends you back to town like any MMO; no
+  lore). After the 2 s hold, a dither to black (2.7 s), then Age of Judgment's loading screen, short: "Ravenhold" in
+  blackletter, "Returning to town", the bar (1.5 s); the town fades in at 4.2 s with the run end card. The feed: "Party
+  wipe on floor N. Back to town."
+- **Until the Gaoler's first kill, he throws you out** (`gaolerMercy` in `systems/run.ts`: `S.g.gaolerDown` unset, saved;
+  a save with his checkpoint, floor 6, has killed him). Any wipe then **keeps what the party wears**: worn items found this
+  run stay on and are banked; the bag's run items and the gold still go. He says why, and it plays instead of the loading
+  screen:
 
 | s | What happens |
 |---|---|
-| 0 to 2.0 | **The hold, never skippable.** The enemies stand (casts cancelled), the music fades out (1.5 s), the dirge (0.3 to about 2.6), the desk slam (1.5). The light dims about 35% with a dithered vignette; the HUD goes out (the skill bar grey, the portal hidden); the drops on the floor fade; in the bag and on the heroes **the run's unbanked items grey and dither out one by one** from 0.4 s, 0.12 s apart, and the run's gold counts down. |
-| 2.0 to 2.7 | A dither to black; a single deep bell at 2.2. |
-| 2.7 to 3.3 | The death screen fades in: the cathedral's doors at the top of five wet steps, the rainy plaza, the iron saint far off; rain. |
-| 3.4 | The doors grind open (1.0 s). |
-| 4.0 | **Two Sextons** step out (§5b of the world doc), each carrying two heroes draped over its shoulders (A: Dutch and Hixx, B: Hudzor and Arkbishop). |
-| 4.9 | **The heave:** they cast them down the steps, one body every 0.15 s, tumbling (three frames) into a heap in the puddle. |
-| 5.7 | The Sextons walk back in; at 6.5 the doors boom shut and the bolt drops. |
-| 6.7 | THE PARTY HAS FALLEN (Cinzel Black, bone white on the stone ramp, a void outline and a drop shadow) fades in over 0.5 s. |
-| 7.1 | The lines (Tiny5): "Fell on floor N", "Unbanked lost: N items · N g", "Souls kept: N" with the soul wisp. |
-| 8.2 | The saint's spark flares, a glint runs down to the heap, Dutch's gauntlet closes; a choir's breath. |
-| 8.8 to 9.4 | A fade to black, then the city fades in with Ravenhold's music; the saint's spark glints once on the map. |
+| 0 to 1.0 | The hold, shorter, its vignette held back; worn gear does not crumble. |
+| 1.0, 2.6, 4.6 | **His three bubbles** (the party bubble, his name in crimson): on floor 5 over him (his keys near), elsewhere hung at the battle area's right edge (he isn't there: his voice and keys far off, quieter and duller). |
+| 1.0 to 2.0 | The enemies still standing step back 36 px toward the right edge. |
+| 3.0 | **Two turnkeys walk in from the right** (the Gravediggers, not enemies here: no HP bars, lanterns lit, a lantern light each), boots on the stone. |
+| 4.2 | Each bends and takes two of the fallen by the ankles; the drag starts (0.8 s, 8 px left, the scrape and chains). |
+| 5.0 to 5.5 | Dithered to black; in the dark the cathedral doors boom shut, then four bodies land in water. |
+| 5.6 | **The still** (`gaoler_thrown_out`, below) fades in over 0.4 s; rain and far thunder under it. |
+| 7.6 | **The card** rises into the still's bottom band: THROWN OUT / "You keep what you wear. The run's loot stayed below." / "The Gaoler throws out the fallen. Until he falls." (crimson). |
+| 9.6 to 10.6 | A dithered fade; the town fades in, with the run end card ("Thrown out", "Kept what they wear", the boss lines after his own fight). |
 
-- **Skip:** from 2.7, a click or Space fades to the city (0.4 s). **Never on the save's first wipe** (it plays whole
-  once). The hold is never skippable.
-- **The GAME chat** gets "The party has fallen on floor N. The Sextons carried them out to the saint."
-- **Sound** goes through the AOJ chain (`rpg_fallen_*`, the dirge retimed to the hold), muted in Excel like the rest.
-- **Not in front:** it plays out unseen (the taskbar blinks) and the run card waits in the city. **Real life never
-  pauses** for it; Esc pauses it like the rest of the RPG; the night ending aborts it; a reload never returns to it.
-  Curio fights and bosses fall the same way.
-- **Bots** skip at 2.7. 16 seeded nights before and after: depth 6.0 to 5.94, gold 398 to 397, wipes 4 and 4 (the
-  phone and her timings move a little with the extra seconds).
-- `python3 test/fallen.py` checks the losses in the save at the fall, the first-wipe block, every beat's sound, the skip and the
-  card, and takes a still of every beat.
+- **His lines** (`data/gaoler.ts`): a fixed script (TURNKEYS! / While I hold the keys, nobody rots in my crypt. / Throw them
+  out. Rags and all.) until one scene has been **watched to its end on screen**; then three pools, never the same line twice
+  in a row (`S.g.thrownLast`). His voice is a growl through the iron muzzle, no words (`rpg_gaoler_say`, the goblin's throat,
+  a big tract, low and slow).
+- **Skip:** a click or Space from 2.7 s, never on the save's first wipe, and the Gaoler's scene **not until one has been
+  watched through** (in front from start to end: one that left the screen for Excel, the monitor off or an alt-tab doesn't
+  count, and the next plays the script again, unskippable). Bots skip at 2.7.
+- **Not in front:** it plays out unseen (the taskbar blinks). Real life never pauses; Esc pauses it; the night ending
+  aborts it; a reload never returns to it. Curio fights and bosses fall the same way. A night's forced end (dawn,
+  unplugged) is not a wipe: it still loses the run, worn run gear included.
+- **His first kill** (`systems/stills.ts` `gaolerFirstKill`): his last words over him ("Who... throws you out... now?"),
+  his mercy off for good, the feed line once per save ("The Gaoler is dead. Nobody throws you out now. A wipe takes what
+  you wear."), and the first-kill still waits for the floor's end: after his loot, before the floor map, which waits under
+  it (no away pick). From then every wipe is plain.
+- **Stills** (`data/stills.ts`, `render/page/stills.js`, `render/stillArt.ts`): a hand-drawn picture over the whole battle
+  area with a three-line card in its bottom 16% (37 px: leather, a bronze moulding, the title in Cinzel 14 px, a line in
+  moon, a line in crimson). Paweł's rule: **a still is for a promise the game made, a point of no return or a reveal, never
+  routine** (not an ordinary wipe, a boss intro, loot or a curio), once per save, about six in the whole game, each drawn by
+  him. One component plays them all: black (0.5 s), the still fades in (0.4 s), the card rises at 2.0 s, a fade out at
+  4.6 s; skippable from 2.0 s; **held while the RPG is away** and played from the top when it is back; seen is saved
+  (`tipsSeen` `still:<id>`). A new still is a data entry and its picture, no code (`test/thrown.ts` plays a dummy one).
+  Built: `gaoler_thrown_out` (inside his scene, every time until his kill) and `gaoler_dead` (once, after his first kill:
+  THE GAOLER FALLS / Nobody throws you out now. / A wipe takes what you wear.).
+- **Their pictures:** `src/assets/scenes/own/<id>.png` (Paweł's final art, at 334 x 232, in the palette) wins over
+  `placeholder/<id>.png`, made by `tools/art/fakepass.py` from his AI test images (crop, grade, box-filter, Moonwell 32 with
+  the renderer's Bayer dither, the crimson guard), each with a contact sheet in `tools/art/out/`. **Placeholder art never
+  ships publicly** (Paweł: AI art on Steam invites bad reviews): every placeholder is listed in `config/placeholders.ts`;
+  `npm run build:release` fails naming each one without its `own/` file, and a release build loads every placeholder file as
+  nothing, so none of its bytes ship even when an `own/` file is in; a playtest build's version line says "placeholder art".
+  Never on the Steam page, in screenshots, a trailer, a demo or a festival build.
+- **Rejected:** the Sextons' scene for every wipe (lore for something an MMO does without any); a still for every wipe (stills
+  are for promises, reveals and points of no return); the first-kill still in place of the boss-down beat (it comes after the
+  loot); the thrown scene skippable from the first time (it carries the rule the player must learn).
+- `python3 test/fallen.py` checks both kinds in the real game (what is kept and lost, the script, the skip rules, the sounds,
+  the run end card) and takes a still of every beat; `npx tsx test/thrown.ts` the rules (floors 3 and 5, his first kill, the
+  still component, held when away); `npx tsx test/placeholder.ts` the release guard; `RETRY=1 npx tsx test/gaoler.ts` the
+  retry check; `python3 test/scripts/gaoler_gifs.py` the review GIFs.
 
 **Loot goblin.** `GOBLIN_CHANCE` after a fight; click him for 3 drops, one rare or better. **How he runs** (#245): a
 straight line across the battle area, x 320 to x -10 (`GOBLIN_RUN_PX`), at `GOBLIN_SPEED` (55 px/s on floor 1) times
@@ -819,16 +853,12 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
   cry for all four (they must read as four people). The keys stay as built (0.142.0: Hixx Q W E, his ultimate E);
   the grid doc's C and the handoff's V are older.
 
-- **A wipe plays the death screen, the Sextons** (0.157.0, #234, Paweł's spec): pacing, art, sound and text, the rules
-  unchanged (losses applied and saved at the fall). Paweł's: the Spark and the Sextons as the reason the Souls stay;
-  the sequence and its times (a 2 s hold that can't be skipped, 9.4 s to the city); the skip from 2.7, never on the
-  first wipe; the bag's items crumbling during the hold; the title's wording; Dutch's hand stirring instead of a full
-  resurrection; the saint's glint on the town map; bots skip at 2.7. My calls: the carried heroes are draped across
-  the Sextons' shoulders (folded over an arm didn't read at this size); the Sextons' hoods drawn last, over the body
-  on the shoulder; the music fades out over 1.5 s and the dirge is retimed to end inside the hold; a screen watched to
-  its end clears the run card (it said the same thing), a skipped or unseen one leaves it. Rejected: a full
-  resurrection on screen (too long for something that happens a few times a week), the Brute's Gravediggers carrying
-  them (an enemy doing a rite's work), a skippable hold (the losses need a moment to land).
+- **Wipes: back to town, and the Gaoler throws you out until his first kill** (#256, Paweł, replacing 0.157.0's Sextons):
+  see Wipes above. Paweł's: worn gear survives a wipe until the Gaoler's first kill and he says so; the scene half in game
+  and half a still; the still a dev-only placeholder he redraws; every other wipe a plain return to town; the still rule.
+  My calls: the turnkeys are Gravediggers; his voice off-screen on floors 1 to 4; the respawn as a short loading screen; the
+  boss lines on the run end card after his wipe; the first-kill still after the loot and before the map; a still held while
+  the RPG is away; worn gear a wipe keeps is banked (a later wipe can't take it); a forced night end still takes worn run gear.
 - **Backstab goes behind them** (0.152.0, #228, Paweł's spec): out of the line to the most wounded enemy, two crits, an
   execute under 25% for normal enemies, half the cooldown back on a kill. It was a 3x hit on the front enemy, the same
   job as Bash's. My calls: one refund a cast (two kills with Widow's Kiss don't give the whole cooldown back); the

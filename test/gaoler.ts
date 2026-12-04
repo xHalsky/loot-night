@@ -14,6 +14,7 @@ import { S, N, initialState } from '../src/core/state';
 import { step } from '../src/core/loop';
 import { startNight } from '../src/systems/night';
 import { travelToDungeon, choosePath } from '../src/systems/dungeon';
+import { skipFallen } from '../src/systems/fallen';
 import { queueAbility, abilityUnlocked, betweenFights, moveOf } from '../src/systems/battle';
 import { canWear } from '../src/systems/gear';
 import { heroStats, maxHp } from '../src/systems/stats';
@@ -47,11 +48,12 @@ function buyTrees() {
   }
 }
 
-export interface Opts { equipRate: number; answers: boolean; party: 3 | 4; souls?: number }
+export interface Opts { equipRate: number; answers: boolean; party: 3 | 4; souls?: number; retry?: boolean }   // retry (#256): wiped at him, run floors 1 to 4 again equipping everything (equipRate 1) and fight him again
 export interface Run {
   seed: number; reached: boolean; win: boolean; preWipeFloor: number; killSec: number; slamsLanded: number; slamsStopped: number;
   downed: number; removed: number; potential: number; bossFracAtEnd: number; slots: number[]; found: number; equipped: number; elapsed: number;
   chain: number; line: string; casts: number[]; bossMax: number; dps: number; heroHp: Record<string, number>; firstSmashLethal: boolean;
+  first?: { win: boolean; slots: number[] }; wornKept?: number;   // retry: the first attempt, and how many worn items it kept
 }
 
 export function runOnce(seed: number, o: Opts): Run {
@@ -66,7 +68,7 @@ export function runOnce(seed: number, o: Opts): Run {
   const dt = 1 / 60;
   const r: Run = { seed, reached: false, win: false, preWipeFloor: 0, killSec: 0, slamsLanded: 0, slamsStopped: 0, downed: 0, removed: 0, potential: 0, bossFracAtEnd: 1, slots: [], found: 0, equipped: 0, elapsed: 0, chain: 0, line: '', casts: [], bossMax: 0, dps: 0, heroHp: {}, firstSmashLethal: false };
   const decided = new Map<string, boolean>(); const seenAt = new Map<string, number>();
-  let t = 0, bossT0 = 0, bossMax = 0, prevWind = false; let prevHp: number[] = [];
+  let t = 0, bossT0 = 0, bossMax = 0, prevWind = false; let prevHp: number[] = []; let eq = o.equipRate, attempt = 1;
   const answerSlots = (h: { id: string }, s: number) => (h.id === 'knight' && (s === 1 || s === 2)) || (h.id === 'healer' && s === 2);   // Taunt, Bash, Ward
   while (S.g.screen === 'night' && t < 3000) {
     const n = N();
@@ -87,7 +89,7 @@ export function runOnce(seed: number, o: Opts): Run {
         let best = -1, gain = 0;
         S.g.heroes.forEach((h, i) => { if (!canWear(h, e.item)) return; const d = score(heroStats(h, { [e.item.slot]: e.item })) - score(heroStats(h)); if (d > gain) { gain = d; best = i; } });
         if (best < 0) continue;
-        if (!decided.has(e.id)) { decided.set(e.id, bot() < o.equipRate); r.found++; }
+        if (!decided.has(e.id)) { decided.set(e.id, bot() < eq); r.found++; }
         if (decided.get(e.id)) { n.selected = e.id; equipOn(best); r.equipped++; }
       }
     }
@@ -129,6 +131,13 @@ export function runOnce(seed: number, o: Opts): Run {
     if (bb && r.reached) { r.chain = bb.smashN ?? 0; r.dps = (bossMax - Math.max(0, bb.hp)) / Math.max(0.1, t - bossT0); }
     if (r.reached && bb && bb.hp <= 0) { r.win = true; r.killSec = t - bossT0; r.downed = S.g.heroes.filter(h => h.downed).length; r.bossFracAtEnd = 0; break; }
     if (m.phase === 'fallen' || m.fallen || S.g.heroes.every(h => h.downed)) {
+      if (r.reached && o.retry && attempt === 1) {   // the retry (#256): his mercy keeps what they wear; back down, everything found worn this time
+        r.first = { win: false, slots: r.slots };
+        while (N().fallen && t < 3000) { skipFallen(true); step(dt); t += dt; }
+        r.wornKept = S.g.heroes.reduce((a, h) => a + Object.values(h.gear).filter(Boolean).length, 0);
+        attempt = 2; eq = 1; r.reached = false; prevWind = false; decided.clear(); seenAt.clear();
+        S.g.startFloor = 1; travelToDungeon(); continue;
+      }
       if (r.reached) { r.killSec = t - bossT0; r.downed = S.g.heroes.length; r.bossFracAtEnd = bb ? Math.max(0, bb.hp) / bb.maxHp : 1; r.line = m.runCard?.bossLines?.[0] ?? ''; } else r.preWipeFloor = m.floor;
       break;
     }
@@ -196,6 +205,14 @@ if (process.argv[1]?.endsWith('gaoler.ts')) {
     console.log(`MEASURE ${party} heroes, ${runs} runs, ${reached.length} reached him`);
     console.log(`  GAOLER_REF_PARTY_DPS ${med(reached.map(r => r.dps)).toFixed(1)}  (median kill ${med(reached.filter(r => r.win).map(r => r.killSec)).toFixed(1)} s)`);
     console.log(`  GAOLER_REF_HERO_HP ${JSON.stringify(Object.fromEntries(['knight', 'rogue', 'mage', 'healer'].filter(id => reached.some(r => id in r.heroHp)).map(id => [id, Math.round(med(reached.map(r => r.heroHp[id]).filter(x => x != null)))])))}`);
+    process.exit(0);
+  }
+  if (process.env.RETRY) {   // the retry check (#256, section 7): the 0.5 bot that wipes at him keeps its worn gear, runs 1 to 4 again at equipRate 1, fights him again
+    const rs: Run[] = []; for (let i = 1; i <= runs; i++) rs.push(runOnce(i, { equipRate: 0.5, answers: true, party, souls, retry: true }));
+    const again = rs.filter(r => r.first), won = again.filter(r => r.win), firstWins = rs.filter(r => !r.first && r.win);
+    const prep = cell({ equipRate: 1, answers: true, party, souls }, runs);
+    console.log(`RETRY ${party} heroes, ${runs} runs of the 0.5 bot: ${firstWins.length} won the first time, ${again.length} wiped at him and came back`);
+    console.log(`  second attempt: ${pct(won.length, again.length)} won (the prepared bot's first attempt: ${(100 * prep.winRate).toFixed(0)}%), worn items kept ${med(again.map(r => r.wornKept ?? 0))} (median of ${S.g.heroes.length * 6} slots), slots at the second fight ${med(again.filter(r => r.reached).map(r => r.slots.reduce((a, b) => a + b, 0)))}`);
     process.exit(0);
   }
   const want = process.env.ROWS?.split(',') ?? (quick ? ['1:on'] : undefined);
