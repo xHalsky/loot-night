@@ -47,16 +47,21 @@ export const flowTip = () => tip('Flow',
   `It climbs while you watch the fight: at x${T.FLOW_MAX} the party hits ${T.FLOW_MAX} times as hard and attacks faster.`,
   'Look away (Excel, the phone, the door) and it drains twice as fast.');
 
-/** The town portal, down in the dungeon. inBattle: the plate is dimmed. */
-export function portalTip(inBattle: boolean): string {
+/** The town portal, on the floor map: the only way out of a run (#258). */
+export function portalTip(): string {
   const n = N(), c = unbankedWords(), bless = n.run?.blessings.length ?? 0;
-  if (inBattle) return tip('Town portal', 'Not during a fight. Win it first, then you can go back to town.');
   if (n.run?.oath) return tip('Town portal', "Closed: you swore the Pilgrim's oath. It opens again once the next boss is dead.");
   return tip('Town portal',
     `Go back to town. Takes ${min(T.COST_TRAVEL_MIN)}.`,
     c ? `Unbanked now (lost if the party dies): ${c}. The portal banks them: yours for good.` : 'Nothing to bank yet.',
     'Ends the run: the next one starts at floor 1, or the floor after a boss you have beaten.' + (bless ? " The run's blessings end." : ''),
-    (n.floorGold.length > 0 || n.floorLoot.length > 0) && 'Coins and items still on the floor stay behind.');
+    'It only opens here, between floors. Take a path and you are in for one more floor.');
+}
+/** The corner's stake line down in the dungeon (#258): what a wipe would lose. */
+export function stakeTip(): string {
+  const c = unbankedWords();
+  return tip('Unbanked', `This run: ${c}. Lost if the party dies.`,
+    'The town portal on the floor map banks it, between floors. So does Sleep.');
 }
 /** The town panel's way down. */
 export const descendTip = (floor: number) => tip(`${placeOf(floor)}, floor ${floor}`,

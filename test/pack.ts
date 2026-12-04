@@ -117,10 +117,14 @@ ok(takeDrop('dr'), '...taken');
 for (let k = 0; k < 30; k++) { updateDungeon(DT); updateDrops(DT); }
 ok(n.phase === 'exit', '...and the party marches out; the common stays behind');
 
-// leaving for town mid-approach clears it
+// no town portal mid-floor (#258): it opens only on the floor map, between floors
 n = fresh(); t = 0; while (!n.pack && t < 5) { updateDungeon(DT); t += DT; }
-const { returnToTown } = await import('../src/systems/dungeon');
-returnToTown(); ok(!N().pack && N().enemies.length === 0, 'the portal home clears the pack');
+const { returnToTown, canLeaveDungeon } = await import('../src/systems/dungeon');
+const pk = N().pack;
+returnToTown(); ok(N().location === 'dungeon' && N().pack === pk && !!pk && !canLeaveDungeon(), 'mid-floor the portal is refused: still in the dungeon, the pack still coming');
+N().phase = 'mapChoice'; ok(canLeaveDungeon(), 'on the floor map it opens');
+N().run!.oath = true; ok(!canLeaveDungeon(), "but not under the Pilgrim's oath"); N().run!.oath = false;
+returnToTown(); ok(N().location === 'town' && !N().pack && N().enemies.length === 0, 'the portal home clears the floor');
 
 console.log(fail ? `${fail} FAILED` : 'PASS');
 process.exit(fail ? 1 : 0);

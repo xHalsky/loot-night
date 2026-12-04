@@ -41,7 +41,7 @@ updateCorpses(T.CORPSE_FADE_SEC + 0.01);
 ok(n.corpses!.length === 0, 'gone after its fade');
 // the town clears them (the corridor is somewhere else)
 n.corpses = [{ uid: 1, defId: 'skeleton', slot: 0, boss: false, dx: 0, t: 0 }];
-n.phase = 'walk'; n.enemies = []; n.reserve = []; returnToTown();
+n.phase = 'mapChoice'; n.enemies = []; n.reserve = []; returnToTown();   // the portal is on the floor map (#258)
 ok(!(n.corpses ?? []).length, 'back to town: no corpses');
 console.log(fail ? `${fail} failed` : 'all passed');
 process.exit(fail ? 1 : 0);

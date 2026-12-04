@@ -209,8 +209,7 @@ function castAbility(h: Hero, slot: number) {
   if (!(h.id === 'rogue' && slot === 1)) juice(slot === ULT_SLOT ? 'ult' : 'cast', heroCenter(hi), slot === ULT_SLOT ? 3 : 1.5, { hero: hi, slot, label: ABILITIES[h.id][slot].name.toUpperCase() + '!', color: HERO_COLORS[h.id] });   // Backstab's name shows where he appears (#228)
   if (MELEE_SKILL[h.id] === slot) h.swing = T.SWING_SEC;   // Bash, Backstab: the weapon swings (#97)
   if (slot === ULT_SLOT) return castUlt(h, st, mult, me);
-  const extraCd = (h.id === 'mage' && slot === 1 && rule('mage', 'inferno') ? T.RULE_INFERNO_CD : 0);
-  h.cd[slot] = (ABILITIES[h.id][slot].cd + extraCd) * (1 - heroFx(h, 'cd')) * (h.id === 'rogue' && slot === 1 && rule('rogue', 'shiv') ? 1 - T.RULE_SHIV : 1) * auraCd(h) * (1 - CD_PCT[S.g.furniture.library ?? 0]) * (1 - T.BLESS_PILGRIM_CD) ** blessCount('pilgrim') * (n.cond === 'flooded' ? 1 + T.COND_FLOODED_CD : 1) * partyCdMult();
+  h.cd[slot] = cooldownOf(h, slot);
   if (n.cond !== 'silent') n.noise = Math.min(100, n.noise + T.NOISE_ABILITY);   // Silent Halls: skills make no Noise
   const snd = SKILL_SOUND[h.id]?.[slot];
   if (snd) sfx.skill(snd); else sfx.duck('skill');   // #192: the ones heard in their blows dip the music too
@@ -715,6 +714,11 @@ function dots(dt: number) {
 }
 /** Advances the battle. Returns 'victory', 'wipe' or null while it is ongoing. */
 /** Skill cooldowns run down: in fights, and between them since party skills can be cast there (#122). */
+/** A skill's cooldown for this hero right now, every reduction in (the cast sets it; the skill's tooltip shows it, #263). */
+export function cooldownOf(h: Hero, slot: number): number {
+  const n = N(), extraCd = (h.id === 'mage' && slot === 1 && rule('mage', 'inferno') ? T.RULE_INFERNO_CD : 0);
+  return (ABILITIES[h.id][slot].cd + extraCd) * (1 - heroFx(h, 'cd')) * (h.id === 'rogue' && slot === 1 && rule('rogue', 'shiv') ? 1 - T.RULE_SHIV : 1) * auraCd(h) * (1 - CD_PCT[S.g.furniture.library ?? 0]) * (1 - T.BLESS_PILGRIM_CD) ** blessCount('pilgrim') * (n.cond === 'flooded' ? 1 + T.COND_FLOODED_CD : 1) * partyCdMult();
+}
 export function tickCooldowns(dt: number) { for (const h of S.g.heroes) h.cd = h.cd.map(c => Math.max(0, c - dt)); }
 export function updateBattle(dt: number): 'victory' | 'wipe' | null {
   const n = N();

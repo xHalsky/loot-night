@@ -4,7 +4,7 @@
 const { S, N, initialState } = await import('../src/core/state');
 const { T } = await import('../src/config/tuning');
 const { startNight } = await import('../src/systems/night');
-const { travelToDungeon, updateDungeon, catchGoblin, returnToTown } = await import('../src/systems/dungeon');
+const { travelToDungeon, updateDungeon, catchGoblin, debugEndFloor } = await import('../src/systems/dungeon');
 const { updateDrops, landed, takeDrop } = await import('../src/systems/loot');
 const { spawnGoblin, goblinMult, goblinDur, goblinX } = await import('../src/systems/goblin');
 
@@ -76,11 +76,12 @@ for (const [label, at] of [['x 10', 310 / T.GOBLIN_RUN_PX], ['x 315', 5 / T.GOBL
   for (let t = 0; t < 0.5 && n.goblin && n.phase === 'walk'; t += DT) { updateDungeon(DT); }
   ok(n.goblin !== null && n.goblin.x < x0 - 3, `a caught goblin scrolls with the floor (x ${x0.toFixed(0)} to ${n.goblin?.x.toFixed(0)})`); }
 
-// leaving the floor mid-animation: the drops are Left behind (nothing is lost silently), he is gone
+// the floor ending mid-animation: the drops are Left behind (nothing is lost silently), he is gone (the town portal is
+// only on the floor map since #258, so the floor's end is the way off it)
 { const n = fresh(3); spawnGoblin(); n.goblin!.t = 1; catchGoblin(); run(0.4);
   const rare = n.floorLoot.length;
-  returnToTown();
-  ok(N().goblin === null && N().floorLoot.length === 0 && rare === T.GOBLIN_DROPS, 'the portal mid-animation: he is gone, the floor is cleared');
+  debugEndFloor();
+  ok(N().goblin === null && N().floorLoot.length === 0 && rare === T.GOBLIN_DROPS, 'the floor ends mid-animation: he is gone, the floor is cleared');
   ok(toasted('Left behind'), 'and the drops that mattered say "Left behind"'); }
 { const n = fresh(3); spawnGoblin(); n.goblin!.t = 1; catchGoblin();
   ok(n.floorLoot.length === T.GOBLIN_DROPS && n.floorLoot.every(l => !landed(l)), 'the drops are rolled at the click (all of them already on the floor), not at the spill beats'); }

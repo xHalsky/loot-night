@@ -588,12 +588,8 @@ function liveBattleArea(ctx, vm, t) {
   if (vm.juice) for (const c of vm.juice.casts) castCallout(c);   // the skill's name over the caster (#192), a buff's or a heal's icon over it (#193)
   for (const f of vm.flies) text(f.text, Math.round(f.x), Math.round(f.y), 'tiny', P[LIVE_IDX[f.idx] || 'moon'], { align: 'c', outline: P.void });
   if (vm.bubble) partyBubble(vm.bubble);   // what the party says (#249): over the speaker, under the HUD
-  // the corner, the portal, the buffs
+  // the corner and the buffs (#258: no town portal down here: it is on the floor map, between floors)
   cornerOverlay(vm.corner, t, true);
-  if (!vm.fallen) {   // the party has fallen (#234): the portal goes
-    const [px, pw] = portalButton({ inBattle: !vm.portalOk, label: vm.bank });
-    liveHit(px, 28, pw, PORTAL_H, vm.portalOk ? 'toTown' : '', '', vm.portalTip || '');   // its tooltip says why it's shut in a fight (#222)
-  }
   buffs(vm.buffs, t);
   vm.buffs.forEach((b, k) => liveHit(W - 4 - 13 - k * 16, 3, 13, 13, '', '', b.tip));
   // the curio card in the band
@@ -1199,7 +1195,7 @@ function livePop(pop, top, bagY, t) {
     const d = b.delta || 0, ds = d ? String(Math.abs(d)) : '=', dw = measure(ds, 'tiny');
     text(ds, bx + bw - 4, yy + 3, 'tiny', d > 0 ? P.g6 : d < 0 ? P.crimson : P.u4, { align: 'r', shadow: P.void });
     if (d) sprite(bx + bw - 10 - dw, yy + 4, d > 0 ? UP5 : DOWN5, { x: d > 0 ? 'g6' : 'crimson' });
-    panelHit(bx, yy, bw, 11, b.act, b.arg, `text:Equip on ${b.label}\nPuts it on ${b.label}. What he wore goes back into the bag.\nThe number: how much his power goes up (green) or down (red).`);
+    panelHit(bx, yy, bw, 11, b.act, b.arg, '');   // no tooltip (#260): "Dutch +4" says it all
   });
   if (grid.length) by += Math.ceil(grid.length / 2) * 12;
   if (pop.timer != null) {   // a new drop waits on the floor: its time runs out of a groove
@@ -1222,10 +1218,13 @@ function livePop(pop, top, bagY, t) {
 }
 
 // the RPG's tooltip card next to the pointer (V11, #76; grid doc 5c, 7k): tip { x, y, w, lines [kind, text] }, kinds
-// h (the head), c (a hero's class, under his name), + and - (bullets), b (a plain line), n (a note); below the pointer, or above it near the bottom
+// h (the head), c (a hero's class, under his name), + and - (bullets), b (a plain line), n (a note); below the pointer, or above it near the bottom.
+// dock 'band' (a skill's tip, #259): at the top of the battle area, over the band, centred on the hovered skill's column, so it
+// never covers the fight (going below the bar would leave the monitor: screen.md, everything RPG is on the monitor)
 function liveTip(tip) {
   const w = Math.min(tip.w || 132, W - 4);
   let h = 8; for (const [k, s] of tip.lines) h += tipLineH(k, s, w);
+  if (tip.dock === 'band') { tipCard(clamp(Math.round(tip.x - w / 2), 2, W - w - 2), 2, w, tip.lines.map(([k, s]) => [k, s, null])); return; }
   const x = clamp(Math.round(tip.x + 8), 2, W - w - 2), y = tip.y + 14 + h > H - 2 ? Math.max(2, Math.round(tip.y - h - 6)) : Math.round(tip.y + 14);
   tipCard(x, y, w, tip.lines.map(([k, s]) => [k, s, null]));
 }

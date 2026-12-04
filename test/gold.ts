@@ -49,6 +49,7 @@ ok(takeGold(901), 'a click takes a pile even with the bag full (gold needs no sl
 ok(S.g.gold === gold0 && unbanked().gold === 0, 'in the air: not counted yet');
 updateGold(T.GOLD_LIFT_SEC + T.GOLD_FLIGHT_SEC + 0.01);
 ok(unbanked().gold === 17 && S.g.gold === gold0 && n.goldBump > 0, `landed: the run's gold, unbanked (${unbanked().gold}), the counter swells`);
+n.phase = 'mapChoice';   // the portal is on the floor map (#258)
 returnToTown();
 ok(S.g.gold === gold0 + 17, `the town portal banks it (+${S.g.gold - gold0})`);
 

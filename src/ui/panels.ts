@@ -9,7 +9,7 @@ import { T } from '../config/tuning';
 import { soundCues, soundStatus } from './audio';
 import {  S, type BagEntry, type Item, type Hero, type HeroId } from '../core/state';
 import { PK } from 'virtual:pagekit';
-import { ABILITIES, HOTKEYS, HERO_COLORS, heroRole, HOME_POSITIONS, AURAS, HERO_NAME, HERO_CLASS, heroLabel, ULT_SLOT } from '../data/heroes';
+import { ABILITIES, HOTKEYS, HERO_COLORS, heroRole, HOME_POSITIONS, AURAS, HERO_NAME, HERO_CLASS, heroLabel } from '../data/heroes';
 import { autocastBought, autocastOn } from '../systems/tree';
 import { positionOf, outOfPosition, aurasOn } from '../systems/positions';
 import { LEGEND_BY_ID, SET_BY_ID } from '../data/legendaries';
@@ -23,7 +23,7 @@ import { cityOutlook } from '../systems/town';
 import {  PRE_BY_ID, type PreId } from '../data/preemptive';
 import { RARITY_COLOR, STAT_LABEL, MAP_INFO, FEATHER } from '../data/items';
 import { heroStats, itemPower, heroPower } from '../systems/stats';
-import {  abilityUnlocked } from '../systems/battle';
+import {  abilityUnlocked, cooldownOf } from '../systems/battle';
 import { entryName, cap } from '../systems/loot';
 import { icon } from './icons';
 import { fmtClock } from '../core/fx';
@@ -117,11 +117,13 @@ export function tooltipHtml(): string {
       const desc = markText((a.tip ?? a.desc).replace('{dmg}', `<b>${Math.round(st.atk * (a.power ?? 1))}</b> damage`).replace('{heal}', `<b>${Math.round(st.atk * (a.power ?? 0) + (a.flat ?? 0))}</b> HP`)
         .replace(/\{pct\}/g, String(Math.round((a.power ?? 0) * 100))).replace('{dur}', String(a.dur ?? 0)).replace('{hits}', String(a.hits ?? 1))
         .replace('{stagger}', String(T.MARK_STAGGER_FIRE)).replace('{backstab}', String(T.MARK_STAGGER_BACKSTAB)).replace('{exec}', String(Math.round(T.BS_EXEC * 100))).replace('{shatter}', String(T.MARK_CHILL_BASH)).replace('{reflect}', String(Math.round(T.MARK_TAUNT_REFLECT * 100))));
-      body = `<div class="tt-name" style="color:${HERO_COLORS[h.id]}">${a.name} <span class="dim">· ${HOTKEYS[h.id][si].toUpperCase()}</span></div>
+      // #263 (Paweł): the head says name, key and cooldown (an ultimate: its charge); one short line for a mark it leaves (a skill that cashes a mark in says so itself); no cooldown
+      // explainer, no "Locked: buy it in town" (the tutorial teaches the tree; the slot shows its lock)
+      const meta = a.ult ? `${Math.floor(h.ult * 100)}% charged` : a.cd ? `${+cooldownOf(h, si).toFixed(1)} s cooldown` : '';   // what it really is now (the Library, the tree, auras, the floor)
+      body = `<div class="tt-name" style="color:${HERO_COLORS[h.id]}">${a.name} <span class="dim">· ${HOTKEYS[h.id][si].toUpperCase()}${meta ? ` · ${meta}` : ''}</span></div>
         <div>${desc}</div>
-        ${marksIn(a.tip ?? a.desc).map(m => `<div class="tt-sub">${MARKS[m].says}</div>`).join('')}
-        ${a.ult ? `<div class="tt-sub">Ultimate: his strongest skill. It charges up while the party fights (${Math.floor(h.ult * 100)}% now, full after ${T.ULT_CHARGE_SEC} s of fighting).</div>` : a.cd ? `<div class="tt-sub">Cooldown ${a.cd} s: after you use it, it needs ${a.cd} s before it's ready again.</div>` : ''}
-        ${!unlocked ? `<div class="tt-hint" style="color:#f2c46b">${si === ULT_SLOT ? `Locked. Buy it in town, in the skill tree of ${heroLabel(h.id)}, once ${T.TREE_ULT_NEEDS} of his other skills there are bought.` : `Locked. Buy it in town, in the skill tree of ${heroLabel(h.id)}.`}</div>` : autocastBought(h.id, si) ? `<div class="tt-hint" style="color:#9fe08a">Autocast ${autocastOn(h.id, si) ? 'on: he uses it by himself when it is ready' : 'off: only when you press it'}. Right-click to switch.</div>` : ''}`;
+        ${marksIn(a.tip ?? a.desc).filter(m => MARKS[m].by.startsWith(a.name)).map(m => `<div class="tt-sub">${MARKS[m].says}</div>`).join('')}
+        ${unlocked && autocastBought(h.id, si) ? `<div class="tt-hint" style="color:#9fe08a">Autocast ${autocastOn(h.id, si) ? 'on' : 'off'}. Right-click to switch.</div>` : ''}`;
     }
     const left = Math.min(hover.x + 16, 1280 - 270), top = Math.max(8, Math.min(hover.y - 150, 720 - 200));
     return `<div class="tooltip" style="left:${left}px;top:${top}px">${body}</div>`;

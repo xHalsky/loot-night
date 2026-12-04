@@ -95,8 +95,8 @@ export function tutWatch(dt: number) {
   W.hold = !!held;
   if (n.phase === 'walk' && W.phase === 'battle') { const id = wearable(); if (id) tut('gear', id); }
   if (n.phase === 'mapChoice') tut('path');
-  if (n.floor > W.floor && n.floor >= 3) tut('bank');   // floor 2 cleared
-  if (n.phase === 'walk' && W.phase === 'battle' && S.g.heroes.some(h => !h.downed && h.hp < maxHp(h) * 0.4)) tut('bank');   // a hero under 40% after a fight
+  // the portal is only on the floor map (#258): the pointer comes with the map, from floor 2 cleared or with a hero under 40%
+  if (n.phase === 'mapChoice' && W.phase !== 'mapChoice' && (n.floor >= 2 || S.g.heroes.some(h => h.hp < maxHp(h) * 0.4))) tut('bank');
   if (n.location === 'town' && W.loc === 'dungeon') { const p = plotNow(); if (p) tut('town', p); if (nodeNow()) tut('souls'); }
   if (n.location === 'town' && g.mats > W.souls && nodeNow()) tut('souls');
   const fs = Math.floor(n.flow / T.FLOW_GLOW_STEP);

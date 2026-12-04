@@ -75,7 +75,7 @@ H('knight').hp = 5; cast('healer', 1);
 ok(n.phase === 'curio' && H('knight').hp > 5, 'at a curio: Mend works');
 
 // town and the floor map: nothing
-n = fresh(); returnToTown(); H('knight').hp = 5;
+n = fresh(); n.phase = 'mapChoice'; returnToTown(); H('knight').hp = 5;
 cast('healer', 1); ok(H('knight').hp === 5, 'in town: no skills');
 n = fresh(); n.phase = 'mapChoice'; H('knight').hp = 5;
 cast('healer', 1); ok(H('knight').hp === 5, 'on the floor map: no skills');

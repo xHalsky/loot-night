@@ -148,7 +148,7 @@ on. When the bar runs out its light dies, it sinks into the stone (`LOOT_SINK_SE
 after another as they come up. During a hold no pack comes up and nothing moves on the floor; the cooldowns run, as
 between fights; the clock and real life go on. **The floor's door** comes up after the last fight's walk as normal;
 where it stops the floor, a rare+ still lying there gets its hold where it lies and the march out waits for it. What
-is still on the floor when you leave it (the door, the town portal, the night's end) stays behind; a rare+ left that way
+is still on the floor when you leave it (the door, the night's end; the town portal is only on the floor map, #258) stays behind; a rare+ left that way
 gets a feed line ("Left behind: ..."). Flights already in the air land.
 
 **The click area is generous** (#190, Paweł: clicking moving loot was no fun; it's about clicking, not precision): each
@@ -180,7 +180,7 @@ item), Light Fingers. Gold needs no bag slot. Taken, it sounds like Diablo's (a 
 quick, one ringing on top), its coins jump off the stone and stream into the gold counter, spinning, sparks of light
 among them (more coins the bigger the pile), and the counter swells and shines as they land. The party stays after a
 fight while gold lies there, as for loot; a pile left drifts with the floor to the left edge and is gone (no hold: it
-is never a rare). Leaving the floor (its end, the town portal, the night's end) lands what is in the air; the piles
+is never a rare). Leaving the floor (its end, the night's end) lands what is in the air; the piles
 stay behind.
 
 **The gold counter** (the footer, #220): in a run it counts the run's gold too, so a pile taken shows at once; its run

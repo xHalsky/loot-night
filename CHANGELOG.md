@@ -3,6 +3,35 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.178.0 (2026-12-04)
+
+**The town portal only on the floor map; skill tooltips off the fight and short; no tooltip on the Equip buttons** (#258, #259, #263, #260;
+docs/design/dungeon.md Runs, screen.md). Built in another session as 0.177.0, applied over 0.177.1 as 0.178.0.
+- **Extraction only between floors** (#258, Paweł: a "one more floor" gamble). The Town portal plate is gone from the dungeon
+  floor; it is only on the floor map. The rule says so too (`canLeaveDungeon`: the map's phase, not under the Pilgrim's
+  oath), so no other path leaves mid-floor. Down on the floor the corner gets a third line while the run holds something,
+  "unbanked 3 items · 120 g" (hovered: lost if the party dies, banked by the portal on the floor map), so the stake stays in
+  sight. The plate's label drops a zero part ("bank 120 g", was "bank 0 · 120 g"). The portal's tooltip loses the fight
+  and floor-loot lines and says it opens only here. The tutorial's `bank` pointer (rev 2) comes when the map opens after
+  floor 2 or with a hero under 40%: "A wipe loses this run's loot. The portal keeps it. It opens only here."
+  The map's away pick never banks (look away at the map: one more floor), as before.
+- **Skill tooltips dock at the top of the battle area** (#259), over the band, centred on the hovered skill's column, not
+  next to the pointer above the bar where they covered the fight. Rejected: below the bar (off the monitor, over the
+  taskbar and the phone). Other tooltips unchanged.
+- **Skill tooltips cut to the point** (#263, Paweł). The head: "Ward · X · 14 s cooldown" (the real cooldown, every reduction
+  in: `cooldownOf` in battle.ts, which the cast now uses too); an ultimate shows "40% charged". The dark lines: one short
+  line only on the skill that leaves a mark ("Taunted enemy targets the caster.", was "Taunted: it attacks only the knight.
+  With Ward up..."; Staggered, Chilled and Judged rewritten the same way); skills that cash a mark in (Backstab, Fire,
+  Ward) say it in their bright line already. Removed: the cooldown explainer and "Locked. Buy it in town..." (the
+  tutorial will teach the skill tree). Frost's bright line drops ": Bash shatters it" (its mark line says it, with the
+  number). Autocast's line shortened to "Autocast on. Right-click to switch."
+- **The Item details Equip buttons have no tooltip** (#260): "Dutch +4" says it all. The other buttons keep theirs.
+- Tests: the rule tests that left mid-floor now end the floor first; `pack.ts` checks the portal is refused mid-floor, opens
+  on the map and stays shut under the oath; `plaintips.py` hovers the stake line and the map's portal; `runcard.py` and
+  `scripts/juicevideo.py` end the floor before the portal. No balance change in the sims: the good bot already banked only
+  at the map (good: 3 runs, 4 floors before and after). Players who used the mid-floor portal as an emergency exit lose it:
+  watch wipes in the playtests.
+
 ## 0.177.1 (2026-12-04)
 
 **No red veil when dragging an item over the fight** (#257; docs/design/loot.md). Paweł: the player is taught that the fight

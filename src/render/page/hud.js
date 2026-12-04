@@ -15,7 +15,7 @@ const SKILL_NAME = { taunt: 'Taunt', cleave: 'Bash', shield: 'Last Stand', backs
 
 // ---------------------------------------------------------------- corner overlay + portal + buffs
 function cornerOverlay(st, t, hit) {
-  smokeU(0, 0, 104, 36, 0.66);
+  smokeU(0, 0, 104, st.stake ? 44 : 36, 0.66);
   const [a, ...rest] = st.where.split(' · ');
   text(a, 4, 4, 'tiny', P.u6, { shadow: P.void });
   text(rest.join(' · '), 4, 11, 'tiny', P.u5, { shadow: P.void });
@@ -24,6 +24,10 @@ function cornerOverlay(st, t, hit) {
   const w = text('Flow x' + st.flow, 4, 19, glow ? 'silkb' : 'tiny', glow ? P.moon : P.flow, glow ? { outline: P.flow } : { shadow: P.void });
   flowBar(4 + w + 4, 20, 30, 4, st.flowBar, glow);
   if (hit) liveHit(2, 17, w + 40, 9, '', '', st.flowTip || '');   // the live game: Flow's tooltip (#196)
+  if (st.stake) {   // what a wipe would lose (#258): the portal is only on the floor map now
+    const sw = text(st.stake, 4, 27, 'tiny', P.u5, { shadow: P.void });
+    if (hit) liveHit(2, 25, sw + 4, 9, '', '', st.stakeTip || '');
+  }
 }
 // the Flow bar: an engraved groove filled with flat yellow (palette-exact, no dither), a pale top row
 function flowBar(x, y, w, h, f, glow) {
@@ -61,10 +65,6 @@ function portalPlate(x, y, label, on, o = {}) {
   text('Town portal', cx, y + 3, 'tiny', on ? P.moon : P.u4, { align: 'c', shadow: on ? P.void : undefined });
   text(label, cx, y + 13, 'tiny', on ? P.d6 : P.u4, { align: 'c' });
   return [X, w];
-}
-function portalButton(st) {
-  const on = !st.inBattle;
-  return portalPlate(4, 28, on ? (st.label || '15 min') : 'after battle', on);   // st.label: what it banks (the game, #52 1.4)
 }
 function buffs(list, t) {
   smokeU(W, 0, 30 + list.length * 16, 34, 0.6);

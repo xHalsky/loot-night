@@ -84,7 +84,8 @@ side panel included. Real life stays: her panel, the desk, the YOU card and the 
 **The corner, not a top bar.** The game has no top bar: "Shadow Crypt · floor 4 · battle 1/3" (plus the floor's
 map and "boss floor") and "Flow x1.4" with a small bar sit in the battle's top-left corner, 10 px at about 70%,
 on no plate. Each time Flow passes a step of `FLOW_GLOW_STEP` (0.5) the Flow text brightens, grows and glows gold
-for `FLOW_GLOW_SEC`. The town portal button sits under it. The city's bottom-left corner reads "Ravenhold · town".
+for `FLOW_GLOW_SEC`. Under it, while the run holds something, "unbanked 3 items · 420 g" (#258: the town portal is on
+the floor map now, so the stake stays in sight down here). The city's bottom-left corner reads "Ravenhold · town".
 
 **The side panel** (140 × 232 on the grid, drawn by the redesign's renderer since 0.61: `livePanelAll` in
 `src/render/page/live.js` from the view in `src/render/rpgView.ts`; grid doc §5, §6b). In the dungeon: four party cards
@@ -111,7 +112,8 @@ a circlet, a robe). HP shows only on the battle sprites and the skill-bar portra
 **Item windows** (details of a clicked item, the bag-full popup) open over the side panel's top block (the party and
 gear, or the city menu), so the bag below stays clickable and the battle stays in view. They are still DOM, over the
 panel's canvas, until the redesign draws them. Details: name, rarity, slot,
-item level and power, the affixes in two columns, and one Equip button per hero with the power change (▲ +4).
+item level and power, the affixes in two columns, and one Equip button per hero with the power change (▲ +4). The
+Equip buttons have no tooltip (#260, Paweł: "Dutch +4" says what it does; the tooltip only made the screen busy).
 They slow nothing: the fight and the clock keep going while you look (#49).
 
 **Loot pickup** is by hand (#189; [loot.md](loot.md), You pick it up by hand): a drop clicked flies into the bag with
@@ -506,7 +508,15 @@ Each takes the look of where the pointer is (grid doc 7k; `drawTips` in `main.ts
 on the desk (Goblin Fuel's with its key, + and - lines and the count in the drawer), Windows 98's pale yellow on the
 PC's taskbar (the tabs, Sleep, the Witching Hour), her PC-98 paper on her panel and her windows (a name in plum when
 the line has one, the line in brown), and the RPG's leather card in the game screen, drawn by the battle area or the
-panel themselves (skills, heroes, plain lines). Every look draws the title apart (Windows' in bold, underlined) and
+panel themselves (skills, heroes, plain lines). **A skill's tooltip docks at the top of the battle area** (#259),
+over the band, centred on the hovered skill's column: next to the pointer it covered the fight (the bar is at the
+bottom, so it opened above it). Rejected: below the bar (it would leave the monitor, over the taskbar and the phone,
+and everything RPG is on the monitor). **A skill's tooltip is short** (#263, Paweł: the dark lines repeated the bright
+one): the head is "Ward · X · 14 s cooldown" (the real cooldown now, every reduction in: `cooldownOf`; an ultimate
+shows "40% charged" instead), then the bright line, then one short dark line only on the skill that leaves a mark
+("Taunted enemy targets the caster.", `MARKS[].says`), and the autocast state once bought. Gone: the cooldown
+explainer, the mark line on skills that cash a mark in (their bright line says it), and "Locked. Buy it in town"
+(the slot shows its lock; the tutorial teaches the skill tree). Every look draws the title apart (Windows' in bold, underlined) and
 leaves 2 px between lines, so a tooltip of four lines reads as four things. Items keep their DOM card: it compares stats and goes with the side
 panel's item details. His head (the headset's button, from Tuesday) takes her panel's look like the rest of the
 webcam (#103): "Headset" and what it does; there is no ring or label of its own. No element carries a browser

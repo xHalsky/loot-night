@@ -17,7 +17,7 @@ let started = false, ready = false, lastDraw = 0, shown = false;
 let hits: Hit[] = [];
 let msAvg = 0;
 /** The RPG's tooltip card (V11): main.ts sets it from the hover each frame; the battle area or the panel draws it. */
-export type RpgTip = { area: 'ba' | 'sp'; x: number; y: number; w?: number; lines: [string, string][] };
+export type RpgTip = { area: 'ba' | 'sp'; x: number; y: number; w?: number; dock?: 'band'; lines: [string, string][] };   // dock 'band': a skill's tip, docked at the top of the battle area (#259)
 let rpgTip: RpgTip | null = null, rpgTipDrawn = false;
 export function setRpgTip(t: RpgTip | null) { rpgTip = t; }
 /** Whether the last frames drew the card (else the DOM tooltip shows it: the town, the tree and the path cards). */

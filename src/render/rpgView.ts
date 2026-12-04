@@ -41,7 +41,7 @@ import { gamblePrice, gambleBlocked, gambleFor, gambleLevel, rerollCost } from '
 import { tip } from '../ui/tipText';
 import { DOWN_LOOK } from '../systems/downfx';
 import { downPose } from '../systems/downpose';
-import { goldTip, soulsTip, recordTip, flowTip, portalTip, descendTip, floorPickTip, buildTip, buildSays, serviceTip, blessingTip, blessChoiceTip } from './tips';
+import { goldTip, soulsTip, recordTip, flowTip, portalTip, stakeTip, descendTip, floorPickTip, buildTip, buildSays, serviceTip, blessingTip, blessChoiceTip } from './tips';
 
 /** The live battle area replaces the old one whenever the party is in the dungeon (the floor map too), and in town
  *  while the Skill Tree tab is open (the tree covers the town, #53). */
@@ -237,7 +237,10 @@ function townPanelView() {
 }
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 /** The Town portal plate's second line: what it banks, or the way back's time when the run holds nothing yet. */
-const bankLabel = (u = unbanked()) => (u.items || u.gold ? `bank ${u.items} · ${u.gold} g` : '15 min');
+/** The corner's third line in the dungeon (#258): what the run holds, or '' while it holds nothing. */
+const runParts = (u = unbanked()) => [u.items && `${u.items} item${u.items === 1 ? '' : 's'}`, u.gold && `${u.gold} g`].filter(Boolean).join(' · ');
+const stakeLabel = (u = unbanked()) => { const p = runParts(u); return p ? `unbanked ${p}` : ''; };
+const bankLabel = (u = unbanked()) => { const p = runParts(u); return p ? `bank ${p}` : '15 min'; };
 const SVC: Record<ServiceSpot, { name: string; mark: string; line: string }> = {
   forge: { name: 'SALVAGE FORGE', mark: 'anvil', line: 'Melt gear into Souls.' },
   merchant: { name: 'MERCHANT', mark: 'scales', line: 'Buys loot for gold.' },
@@ -441,7 +444,7 @@ function pathsView(hov: number, hovT: number) {
   return { title: CRYPT_NAME, sub: `Floor ${n.floor} cleared · ${next % T.CHECKPOINT_EVERY === 0 ? 'the boss waits below' : 'choose the way down'}`, floor: next, hist, cards, mapInfo,
     safest: n.safest, away: n.mapAway, hov, hovT, flow: n.flow.toFixed(1), flowBar: (n.flow - T.FLOW_MIN) / (T.FLOW_MAX - T.FLOW_MIN),
     bossName: next % T.CHECKPOINT_EVERY === 0 ? bossFor(next, T.CHECKPOINT_EVERY).name : '',
-    portalOk, portalLabel: portalOk ? bankLabel() : 'oath', portalTip: portalTip(false), flowTip: flowTip(), texts: { feat: FEATURE_TEXT, cond: CONDITION_TEXT } };
+    portalOk, portalLabel: portalOk ? bankLabel() : 'oath', portalTip: portalTip(), flowTip: flowTip(), texts: { feat: FEATURE_TEXT, cond: CONDITION_TEXT } };
 }
 
 /** The pointer's business with the party (marching order, #52 1.6): a hero being dragged, the one under the pointer. */
@@ -577,8 +580,8 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   const corner = {
     where: `${placeOf(n.floor)} · floor ${n.floor} · battle ${Math.min(n.battleIdx + 1, T.BATTLES_PER_FLOOR)}/${T.BATTLES_PER_FLOOR}${map}${boss}`,
     flow: n.flow.toFixed(1), flowBar: (n.flow - T.FLOW_MIN) / (T.FLOW_MAX - T.FLOW_MIN), flowGlow: nowMs < flowGlowUntil, flowTip: flowTip(),
+    stake: fl ? '' : stakeLabel(), stakeTip: fl ? '' : stakeTip(),   // #258: the portal plate is gone from the floor; what a wipe would lose stays in sight
   };
-    const u = unbanked();
   const bar = barView(order.map(o => o.h));
   // a drag: the portrait lifts under the pointer, rings under both heroes, the target's portrait gets the gold frame
   const drag = pp.drag ? { id: PAGE_ID[g.heroes[pp.drag.from]?.id ?? 'knight'], x: pp.drag.x, y: pp.drag.y, rings: [heroX(pp.drag.from), ...(pp.drag.over >= 0 && pp.drag.over !== pp.drag.from ? [heroX(pp.drag.over)] : [])] } : null;
@@ -603,7 +606,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   // the name tags (#249): over Hudzor, Hixx and Arkbishop while the party walks or stops, not in a fight, not over the one speaking
   const tags = n.phase === 'walk' || n.phase === 'loot' ? order.map(({ h }, position) => ({ h, position })).filter(({ h, position }) => h.id !== 'knight' && !h.strike && !(pb && pb.hero === h.id) && !(n.phase === 'walk' && n.pack && n.pack.spot >= 0 && n.pack.spot < T.PACK_ALERT_SEC) && position >= 0)
     .map(({ h, position }) => ({ x: heroX(position), name: HERO_NAME[h.id], idx: HERO_IDX[h.id] ?? 'moon', down: h.downed })) : [];
-  return { fallen, bubble, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, portalOk: n.phase !== 'battle' && !fl, bank: bankLabel(u), portalTip: portalTip(n.phase === 'battle'), buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  return { fallen, bubble, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null, discard: fieldPtr.zone && panelPtr.lift ? { hot: fieldPtr.hot } : null };   // no veil over the fight (Paweł: the tutorial teaches it); the field only goes quiet
 }
 

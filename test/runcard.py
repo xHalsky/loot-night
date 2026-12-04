@@ -17,7 +17,8 @@ async def main():
         for _ in range(60):
             if await pg.evaluate("()=>window.__lootnight.S.g.night.location==='dungeon'"): break
             await pg.wait_for_timeout(250)
-        await pg.evaluate("()=>{const n=window.__lootnight.S.g.night; n.enemies=[]; n.reserve=[]; n.phase='walk'}")
+        await pg.evaluate("()=>{const n=window.__lootnight.S.g.night; n.enemies=[]; n.reserve=[]; n.pack=null}")
+        await pg.evaluate(GO, 'dbgFloor'); await pg.wait_for_timeout(300)   # the portal is on the floor map (#258)
         await pg.evaluate(GO, 'toTown'); await pg.wait_for_timeout(4500)
         ok(await pg.evaluate("()=>!!window.__lootnight.S.g.night.runCard"), 'the card is still up 4.5 s after the portal')
         r = await pg.evaluate("()=>{const r=document.getElementById('rpgArea').getBoundingClientRect(); return [r.left,r.top,r.width/334]}")

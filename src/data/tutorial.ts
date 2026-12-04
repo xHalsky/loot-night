@@ -51,7 +51,7 @@ export const TUT: Record<string, TutDef> = {
   peek: { form: 'lesson', rev: 1, group: 'hiding', title: 'Your door', body: "Hold it for a quick look at what she's doing.", target: 'door', side: 'right' },
   windup: { form: 'lesson', rev: 1, group: 'party', title: 'Big attack incoming', body: '{windup}', target: 'windupSkill', side: 'above', urgent: true, record: 'A boss winds up a big blow: Bash stops it, Taunt draws it to Dutch, Ward softens it.' },
   hold: { form: 'lesson', rev: 1, group: 'party', title: "It won't wait", body: 'Click it before the bar runs out.', target: 'drop', side: 'right', urgent: true, record: 'Rare loot holds the walk: click it before its bar runs out.' },
-  bank: { form: 'pointer', rev: 1, group: 'party', title: 'Bank it', body: "A wipe loses this run's loot. The town portal keeps it.", target: 'toTown', side: 'below' },
+  bank: { form: 'pointer', rev: 2, group: 'party', title: 'Bank it', body: "A wipe loses this run's loot. The portal keeps it. It opens only here.", target: 'toTown', side: 'below' },
   town: { form: 'pointer', rev: 1, group: 'party', title: 'Ravenhold', body: 'Gold and Souls build the town. Click a plot.', target: 'plot', side: 'below' },
   souls: { form: 'pointer', rev: 1, group: 'party', title: 'Souls', body: 'Souls buy skills. You can afford one.', target: 'treeTab', side: 'left', record: 'Souls buy skills on the Skill Tree tab, and buildings in town.' },
   shop: { form: 'pointer', rev: 1, group: 'phone', title: 'Your phone', body: 'Excel money buys real things. Pick it up: Shop.', target: 'phone', side: 'right', excel: true },

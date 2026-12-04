@@ -341,8 +341,8 @@ happening.
   - **When it first matters** (any night): `listen` (her first sound 20 s after `clear`, the last-heard line),
     `peek` (her next activity, the door in the webcam: "Hold it for a quick look at what she's doing."), `windup` (the
     first SMASH: the best answer bought, with its key: Bash 2, Taunt 1, Ward S), `hold` (the first rare-or-better
-    hold), `bank` (floor 2 cleared or a hero under 40% after a fight: "A wipe loses this run's loot. The town portal
-    keeps it."), `town` (back in town with a plot affordable: "Gold and Souls build the town. Click a plot."), `souls`
+    hold), `bank` (rev 2, #258: the floor map opening after floor 2, or with a hero under 40%, pointing at its portal:
+    "A wipe loses this run's loot. The portal keeps it. It opens only here."), `town` (back in town with a plot affordable: "Gold and Souls build the town. Click a plot."), `souls`
     (a tree node affordable, the Skill Tree tab), `shop` (Excel just paid and covers a Shop item: "Excel money buys real
     things. Pick it up: Shop."), `snack` (the first snack run's plate), `mood` (her first heart lost: "Her patience:
     When the last heart goes, she pulls the plug."), `flow` (Flow's first step up), `outpos` (a hero first out of

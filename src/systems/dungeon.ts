@@ -331,15 +331,14 @@ export function useFeather(id: string) {
   toast(`${heroLabel(downed.id)} revived!`, '#ff7ab8'); sfx.revive();
 }
 
-export function canLeaveDungeon() { const n = N(); return n.location === 'dungeon' && n.phase !== 'battle' && n.phase !== 'fallen' && !n.run?.oath; }
+/** The town portal opens only on the floor map, between floors (#258): every floor end is the "one more floor" call. */
+export function canLeaveDungeon() { const n = N(); return n.location === 'dungeon' && n.phase === 'mapChoice' && !n.run?.oath; }
 
 /** The town portal: the run is banked (#52, 1.4). */
 export function returnToTown() {
   const n = N();
-  if (!canLeaveDungeon()) { toast(n.run?.oath ? "The Pilgrim's oath: no portal until the next boss is dead." : 'Finish the battle first.', '#a999bd'); return; }
-  n.clock += T.COST_TRAVEL_MIN;
-  leaveFloorLoot();   // what lies on the floor stays behind (#189)
-  leaveFloorGold();   // #219: gold in the air lands first, so the portal banks it
+  if (!canLeaveDungeon()) { toast(n.run?.oath ? "The Pilgrim's oath: no portal until the next boss is dead." : 'The portal opens between floors.', '#a999bd'); return; }
+  n.clock += T.COST_TRAVEL_MIN;   // the floor's end already left its drops and landed its gold (floorEnd)
   bankRun();
   save();   // #243: banked is permanent: the gold, Souls and items the portal banked survive a reload (the night itself is not saved)
   clearCorpses(); n.location = 'town'; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.entry = null; n.descend = null; n.paths = null; n.goblin = null; n.curio = null; n.curioAt = null; n.phase = 'walk';

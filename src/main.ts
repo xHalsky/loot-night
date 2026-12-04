@@ -1369,7 +1369,8 @@ function rpgTipNow(): RpgTip | null {
   if (!k || hover.src !== 'rpg' || !/^(text|skill|hero):|^(autosalvage|trash)$/.test(k)) return null;
   const text = k.startsWith('text:') ? k.slice(5) : k === 'autosalvage' ? autoSalvageTip() : k === 'trash' ? TRASH_TIP : '';
   const lines: [string, string][] = text ? cardLines(text) : htmlLines(tooltipHtml());
-  return lines.length ? { area: hover.area as 'ba' | 'sp', x: hover.ax, y: hover.ay, w: hover.area === 'sp' ? 132 : 150, lines } : null;
+  const dock = hover.area === 'ba' && k.startsWith('skill:') ? 'band' as const : undefined;   // #259: a skill's tip stays off the fight
+  return lines.length ? { area: hover.area as 'ba' | 'sp', x: hover.ax, y: hover.ay, w: hover.area === 'sp' ? 132 : 150, dock, lines } : null;
 }
 function drawTips() {
   const g = S.g, quiet = !g.night || inv?.moved || g.screen !== 'night' || g.paused || g.howto;

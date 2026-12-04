@@ -23,7 +23,7 @@ save();   // the morning's save: where this night starts from
 const g0 = S.g.gold, m0 = S.g.mats, b0 = S.g.bag.length;
 
 // a run: 150 gold, 30 Souls and an item, banked at the portal
-travelToDungeon(); N().phase = 'walk';
+travelToDungeon(); N().phase = 'mapChoice';   // the portal is on the floor map (#258)
 S.g.bag.push(unbankedItem()); gainGold(150); gainSouls(30);
 returnToTown();
 ok(S.g.gold === g0 + 150 && S.g.mats === m0 + 30 && S.g.bag.length === b0 + 1, `banked in town: gold ${S.g.gold}, Souls ${S.g.mats}, bag ${S.g.bag.length}`);

@@ -429,8 +429,7 @@ going away with the corridor; the front layer's pillars are eased off the way in
 is the cathedral's great door instead (`ENTRY_BIG_X`): taller and wider, a second order of voussoirs, the rainy night
 of Ravenhold behind it (roofs with a lit window or two, the rain falling past, the wet steps shining), its cold
 light spilling in; it is open already (the town opened it) and booms shut behind them (`rpg_greatshut`). A run from a
-checkpoint comes in by the interior door. Between fights the whole way in: party skills work, the cooldowns run, the
-town portal is there. Shrine floors still end at once (no corridor).
+checkpoint comes in by the interior door. Between fights the whole way in: party skills work, the cooldowns run. Shrine floors still end at once (no corridor).
 
 **Choosing the way down: the route choice** (#52, 1.5; grid doc §5b; `src/data/routes.ts`). When a floor ends,
 the battle area shows the floor map on vellum: the run so far down the left (the last four floors as gilded roundels,
@@ -496,11 +495,18 @@ Maps (dropped as loot, 8% per drop):
 **Runs** (#52, 1.4; `src/systems/run.ts`). A run starts at the cathedral in the city (#210), at floor 1 or any
 checkpoint you unlocked (the side panel's ◀ floor N ▶ by Enter the dungeon). Beating the boss of floor 5n unlocks
 starting at 5n+1, for good (`S.g.checkpoints`), and gives `SOULS_PER_BOSS` (20) Souls. The run goes floor after
-floor until the town portal (the run is banked) or a wipe (it is lost). Items and gold picked up in a run are
-**unbanked**: a dashed mark on their bag cell, and the town portal plate says what it banks ("bank 7 · 420 g"),
-in the battle corner and on the floor map; with nothing to bank it says "15 min". Its tooltip says what that means
-(#222): 15 minutes of tonight, what is unbanked now ("lost if the party dies") and that the portal banks it, where the
-next run starts, the blessings ending, what stays on the floor; in a fight, why it's shut. The gold counter's tooltip
+floor until the town portal (the run is banked) or a wipe (it is lost). **The town portal opens only on the floor
+map, between floors** (#258, Paweł: every floor end is a "one more floor" gamble): there is no way out in the middle of
+a floor, in a fight or between fights (`canLeaveDungeon`: the map's phase, and not under the Pilgrim's oath). Items and
+gold picked up in a run are **unbanked**: a dashed mark on their bag cell; down on the floor the corner's third line
+says what a wipe would lose ("unbanked 3 items · 420 g", hovered: that the portal on the floor map banks it), and the
+portal plate on the map says what it banks ("bank 3 items · 420 g"); with nothing to bank it says "15 min". Its tooltip
+says what that means (#222): 15 minutes of tonight, what is unbanked now ("lost if the party dies") and that the portal
+banks it, where the next run starts, the blessings ending, and that it opens only there. The map's away pick never
+banks: look away at the map and the party takes the safest path down (one more floor), except before a boss, where
+it waits. Rejected (#258): keeping the portal between fights (no gamble: you could always leave the moment a floor
+turned bad); an emergency portal scroll (not before playtests show wipes feeling unfair). The bots banked only at the
+map already, so the sims don't measure this; the cost is that Feathers and Revive are the only outs mid-floor. The gold counter's tooltip
 splits banked from unbanked the same way ("Unbanked: 45 (lost if the party dies)"). The plate is as wide as that
 line and drawn in two flat bands (the name on arcane, the line on deep dusk), so neither sits on a dither.
 Floor bounty and the other RPG gold go to the run first. Each floor cleared gives `SOULS_PER_FLOOR_BASE` + floor
@@ -788,8 +794,8 @@ fight or the walk reads it. Over `AWAY_GRACE_SEC` 12 s it is an absence and the 
 phone), and the moments that would have been bubbles are dropped or go out as event texts (a wipe, a boss pulled, a rare
 held on the floor, a legendary, the party low, the goblin). Coming back, one bubble answers.
 
-**Town portal.** The plate at the top left of the battle area, under the corner overlay (between fights): back to
-the city, 15 min, banking the run.
+**Town portal.** The plate at the top right of the floor map, and only there (#258): back to the city, 15 min,
+banking the run.
 
 **Floor bounty** (0.40): clearing a floor pays `FLOOR_GOLD_BASE` + `FLOOR_GOLD_PER` × floor gold (floor 1: 8,
 floor 10: 35; about 180 a normal night), shown in the feed. Steady income besides selling drops

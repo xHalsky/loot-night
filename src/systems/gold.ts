@@ -79,7 +79,7 @@ function landGold(amount: number) {
   N().goldBump = T.GOLD_BUMP_SEC;
 }
 
-/** Leaving the floor (its end, the town portal, the night's end): what is in the air lands; the piles stay behind. */
+/** Leaving the floor (its end, the night's end): what is in the air lands; the piles stay behind. */
 export function leaveFloorGold() {
   const n = N();
   for (const f of n.goldFlights) landGold(f.amount);

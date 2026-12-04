@@ -73,6 +73,7 @@ async def main():
         await pg.wait_for_timeout(2500)
         # 5. the town: tabs, the tree, the bag, the switch, the dial
         await cap('5. The town: tabs, a hero, a node, an item, the auto-salvage switch, the floor dial')
+        await pg.evaluate(GO, 'dbgFloor'); await pg.wait_for_timeout(300)   # the portal is on the floor map (#258)
         await pg.evaluate(GO, 'toTown'); await pg.wait_for_timeout(3500)
         await ev("g.checkpoints = [1, 6, 11]; 0")
         sp = await pg.evaluate("()=>{const r=document.getElementById('spArea').getBoundingClientRect(); return [r.left,r.top,r.width/140]}")
