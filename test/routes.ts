@@ -7,6 +7,7 @@ import { step } from '../src/core/loop';
 import { startNight } from '../src/systems/night';
 import { travelToDungeon, choosePath, debugEndFloor } from '../src/systems/dungeon';
 import { skipDrop } from '../src/systems/loot';
+import { clockRate } from '../src/systems/meters';
 import { FEATURES, CONDITIONS, type FeatureId, type ConditionId, type PathCard } from '../src/data/routes';
 
 function fresh() { S.g = initialState(); S.g.realLifeOff = true; startNight(); S.g.howto = false; travelToDungeon(); }
@@ -61,5 +62,18 @@ for (let i = 0; i < 200; i++) {
 }
 ok(mapSafest === 0, `the safest card is never a map (${mapSafest}/200)`);
 ok(bossOk === 200, `card counts: one before a boss, 2 or 3 otherwise (${bossOk}/200)`);
+// every boss door waits for the player (#255, 4.3): the Gaoler's (floor 4 to 5) and the Bellringer's (9 to 10), away for minutes,
+// with a bare party and with a fully geared one: the map stays, nothing is picked, the party says so once, the clock runs on
+for (const [fl, who] of [[4, 'the Gaoler'], [9, 'the Bellringer'], [14, 'the Inquisitor']] as const) for (const geared of [false, true]) {
+  fresh(); N().floor = fl; toMap();
+  if (geared) for (const h of S.g.heroes) for (const sl of ['weapon', 'helm', 'armor', 'boots', 'ring', 'trinket'] as const) (h.gear as any)[sl] = { id: 'g' + h.id + sl, name: 'x', slot: sl, rarity: 'rare', ilvl: 4, affixes: [], value: 1, identified: true, ...(['weapon', 'helm', 'armor'].includes(sl) ? { cls: h.id } : {}) };
+  const m = N(); m.monitor = 'excel';
+  for (let t = 0; t < 240; t += 1 / 30) step(1 / 30);
+  ok(N().phase === 'mapChoice' && !!N().paths?.[0]?.boss, `${who}'s door (${geared ? 'full gear' : 'no gear'}): 4 minutes away, the map still waits`);
+  ok(!!N().bossWait, `${who}'s door: the party said it waits`);
+  ok(clockRate() > 0, `${who}'s door: the night's clock keeps running while the party waits (${clockRate().toFixed(3)} game min a second; this test has the real-life half off)`);
+  N().monitor = 'rpg'; choosePath(0); down();
+  ok(N().phase !== 'mapChoice', `${who}'s door: one click goes in`);
+}
 console.log(fail ? `${fail} failed` : 'all passed');
 process.exit(fail ? 1 : 0);

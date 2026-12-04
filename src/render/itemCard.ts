@@ -101,6 +101,7 @@ export function runCardView() {
     [c.banked ? '+' : '-', `${c.banked ? 'Banked' : 'Lost'} ${c.items} item${c.items === 1 ? '' : 's'} and ${c.gold} gold`],
     ['+', `${c.banked ? '' : 'Kept '}${c.souls} Souls`],
   ];
+  if (!c.banked && c.bossLines?.length) for (const l of c.bossLines) lines.push(['n', l]);   // the lesson of a boss wipe (#255, 4.4)
   if (c.blessings.length) lines.push(['n', `Blessings: ${[...new Set(c.blessings)].map(id => BLESSINGS[id as BlessingId].name).join(', ')}`]);
   return { lines, banked: c.banked };
 }

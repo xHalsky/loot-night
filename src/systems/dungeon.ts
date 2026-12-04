@@ -1,3 +1,4 @@
+import { bossWipeLines } from '../data/bosses';
 import { fallenStart } from './fallen';
 import { save } from './save';
 import { T } from '../config/tuning';
@@ -116,7 +117,7 @@ function makePaths() {
   }
   const danger = (c: PathCard) => (c.cond ? 10 + CONDITIONS[c.cond].danger : 0) + Math.random() * 0.5;
   const pool = cards.map((c, i) => ({ c, i })).filter(q => !q.c.map);
-  n.paths = cards; n.mapAway = 0;
+  n.paths = cards; n.mapAway = 0; n.bossWait = false;
   n.safest = pool.sort((a, b) => danger(a.c) - danger(b.c))[0]?.i ?? 0;
 }
 /** Debug (F1, End floor): the floor ends now, with its route choice. */
@@ -127,6 +128,12 @@ export function updateMapAway(dt: number) {
   if (n.phase !== 'mapChoice' || !n.paths) return;
   if (!isAway()) return;   // the same 'away' as the autopilot's: Excel, mid alt-tab, at the door, on the phone
   n.mapAway += dt;
+  // every boss door waits for the player (#255, 4.3): the safest path is never taken for you onto a boss floor. The party waits at
+  // the stair, the taskbar blinks as for the other "decided without you" events, the night's clock runs on.
+  if (n.paths.some(c => c.boss)) {
+    if (n.mapAway >= T.MAP_AWAY_SEC && !n.bossWait) { n.bossWait = true; toast('[Party] The boss is below. We wait for you at the stair.', '#a999bd'); askAttention(); }
+    return;
+  }
   if (n.mapAway >= T.MAP_AWAY_SEC) { toast('[Party] Nobody picked a path. We took the safest way down.', '#a999bd'); choosePath(n.safest); askAttention(); }
 }
 
@@ -194,7 +201,7 @@ export function updateDungeon(realDt: number) {
         if (n.door.x <= T.DOOR_X) {
           n.door.x = T.DOOR_X;
           if (holdAtDoor()) return;   // #189: the floor has stopped short of the edge; a rare+ still lying there holds the march out
-          n.phase = 'exit'; n.phaseT = 0; sfx.aoj('door'); partySay('DOOR');
+          n.phase = 'exit'; n.phaseT = 0; sfx.aoj('door'); if ((n.floor + 1) % T.CHECKPOINT_EVERY === 0) partySay('BOSS_NEXT', { thread: true }); else partySay('DOOR');   // the door onto a boss floor: the boys say a boss is next (#255, 4.2)
         }
       } else if (n.phaseT >= T.DOOR_PLANT_SEC && doorFits()) plantDoor();
       return;
@@ -292,9 +299,11 @@ function wipe() {
   if (n.dog.stage === 'away' && !n.unplugged) triggerDog();
   toast(`[You] You slam the desk. Noise +${T.ECHO_SLAM_NOISE}.`, '#ff8a80');
   const trash = !n.enemies.some(e => e.boss);
+  const fought = n.enemies.find(e => e.boss && e.hp > 0), bossLines = fought ? bossWipeLines(fought.defId, fought.hp / (fought.maxHp || 1)) : null;   // what the boss wipe teaches (#255, 4.4)
   n.lootFlights = []; n.goldFlights = []; n.lootSpace = null; n.linger = 0; n.dropQueue = []; n.goblin = null;   // nothing more comes in (the floor's drops stay to be seen, out of reach)
   const u = unbanked();
   loseRun();
+  if (bossLines && n.runCard) n.runCard.bossLines = bossLines;
   partyNote('wipe', u.gold);   // what it cost, for the away texts (#251)
   boysSay(trash ? 'wipeTrash' : 'wipe');   // the boys' chat (#109)
   n.clock += T.COST_TRAVEL_MIN;

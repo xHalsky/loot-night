@@ -24,7 +24,7 @@ const KIND_OF: Record<string, Kind> = {};
 const add = (kind: Kind, ...ts: string[]) => ts.forEach(t => { KIND_OF[t] = kind; });
 add('fight', 'PULL', 'FIGHT', 'CRIT', 'LOW', 'DOWN', 'REVIVE', 'BOSS_START');
 add('bubble', 'WALK', 'WIPE', 'BOSS_DOWN', 'LEGEND', 'DROP_RARE', 'GOLD', 'GOBLIN', 'GOBLIN_CAUGHT', 'GOBLIN_ESCAPED', 'CURIO',
-  'FLOOR_START', 'DOOR', 'LOOT_LEFT', 'BANKED', 'BUFF', 'MAGE_KILLS_BOSS', 'BACKSTAB', 'AMBIENT', 'UPGRADE');
+  'FLOOR_START', 'DOOR', 'BOSS_NEXT', 'LOOT_LEFT', 'BANKED', 'BUFF', 'MAGE_KILLS_BOSS', 'BACKSTAB', 'AMBIENT', 'UPGRADE');
 add('away', 'AWAY_NOTICE', 'AWAY_NAG', 'AWAY_MUTINY', 'AWAY_AGAIN', 'AWAY_FIGHT', 'AWAY_WALK', 'AWAY_HOLD',
   'EV_WIPE', 'EV_BOSS', 'EV_RARE', 'EV_LEGEND', 'EV_LOW', 'EV_GOBLIN');
 add('back', 'BACK', 'BACK_WIPE', 'BACK_EPIC', 'BACK_BOSS', 'BACK_AGAIN');

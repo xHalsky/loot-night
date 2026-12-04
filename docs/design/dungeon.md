@@ -115,19 +115,55 @@ that answer it pulsing red. The floor map names the boss in the margin note of t
 
 | Boss (HP / attack at floor 1 scale) | Move | Answer |
 |---|---|---|
-| The Gaoler (1700 / 28) | SMASH, every 2nd action: everyone loses 60% | Bash interrupts (then he braces), Ward halves, Taunt pulls it onto the knight |
+| The Gaoler (fixed: HP = `GAOLER_REF_PARTY_DPS` x `GAOLER_KILL_SEC`, see SMASH below) | SMASH on a clock: first at `SMASH_FIRST_SEC` (8 s), then every `SMASH_GAP_SEC` (9 s); each costs every hero `SMASH_PCT` of a prepared hero's max HP, and from the third each is `CHAIN_STEP` heavier than the last | Bash interrupts (then he braces), Ward halves, Taunt pulls it onto the knight |
 | The Bellringer (1700 / 28) | Every `LOAN_EVERY` (3rd) action, a 2 s SUMMON: a friend (a Confessor or Cherubs) joins; a friend still standing is EMPOWERed instead: full HP, x`LOAN_REFI` (1.3) attack | Kill the friend before the next summon: Fire, Cataclysm, Frost on the Confessor |
 | The Inquisitor (1600 / 26) | Starts behind a shield. Every `EVICT_EVERY` (3rd) action, a 3 s EXECUTE on the position of the most hurt hero ("Execute · position 4"): whoever stands in that position when it lands loses `EVICT_PCT` (90%) of max HP. Afterwards the shield comes back | Taunt (the knight takes 55% instead), Ward halves, swap a sturdier hero into that position, Last Stand or Miracle after; Bash the shield off again |
 
-**Boss big attack: SMASH** (the Gaoler). Every `BOSS_SLAM_EVERY` (2nd) boss action is a wind-up instead of a hit:
-a boss cast bar at the top centre of the screen (MMO raid style, outside the camera) fills over
-`BOSS_WINDUP_SEC` (3 s) with a low rising sound you can hear from Excel. Then every hero loses
-`BOSS_SLAM_PCT` (60%) of max HP. Three answers, one per hero:
-- **Bash** (knight) interrupts it, but then the boss is **braced**: his next SMASH cannot be interrupted;
-- **Ward** (healer) halves it (`BOSS_SLAM_WARD_MULT`);
-- **Taunt** (knight) pulls it onto the knight alone (`BOSS_SLAM_TAUNT_PCT` of his max HP).
-So a boss fight is a rotation: Bash, then Ward or Taunt, then Bash again. On Excel during a wind-up,
-nobody answers.
+**Boss big attack: SMASH** (the Gaoler, a real first boss, #255). He is not the floor formula's enemy. His HP is fixed:
+`GAOLER_REF_PARTY_DPS` (332, the sustained damage on him of the prepared bot, measured by `test/gaoler.ts MEASURE=1`) x
+`GAOLER_KILL_SEC` (42), so a prepared party kills him in about 42 s, and a party with worse gear takes longer and meets
+more Smashes. His Smash runs on a **clock**, not on his actions: the first cast `SMASH_FIRST_SEC` (8 s) into the fight, then
+one every `SMASH_GAP_SEC` (9 s), cast to cast. Each is a boss cast bar at the top centre (MMO raid style, outside the camera)
+that fills over `BOSS_WINDUP_SEC` (3 s) with a low rising sound you can hear from Excel, then every hero loses
+`SMASH_PCT` (10%) of a *prepared* hero's max HP (`GAOLER_REF_HERO_HP`, one number per class, so a thin party takes a bigger
+share of what it has). Smash never used armor and still does not. Smash #1 and #2 never kill a full-HP hero. From the third
+Smash on, each one is `CHAIN_STEP` (0.35) heavier than the one before (x1, x1, x1.35, x1.7 ...), and the chain **never resets** in
+the fight, answered or not: a long fight ends in a chain nobody survives. The boss shows a **CHAIN** tag and "Smash x3" on
+its cast bar from the third on, so the player sees it growing. Three answers, one per hero:
+- **Bash** (knight, skill slot 2) interrupts it, but then the boss is **braced**: his next SMASH cannot be interrupted;
+- **Ward** (healer, skill slot 2) halves it (`BOSS_SLAM_WARD_MULT`);
+- **Taunt** (knight, skill slot 1) pulls it onto the knight alone (`BOSS_SLAM_TAUNT_PCT` of his max HP).
+So a boss fight is a rotation: Bash, then Ward or Taunt, then Bash again. On Excel during a wind-up, nobody answers. Slot 2
+skills need the `s2` tree node (about 95 Souls), so a fresh save answers with Taunt alone on its first try.
+The old rule (every 2nd boss action, 60% of max HP to all) stays for the Bellringer's and the Inquisitor's fights, which
+are not rebuilt here (`BOSS_SLAM_EVERY`, `BOSS_SLAM_PCT` are theirs now). Tuned against the table in `test/gaoler.ts` (the
+bot's win rate by how much of its gear is worn and whether it answers): decision and the rejected values are under
+*Gaoler tuning* below.
+
+**Gaoler tuning (#255).** `test/gaoler.ts` plays seeded nights with a bot that wears `equipRate` of the upgrades it finds
+and either answers Smash or never does, and compares the share of runs that kill him with the target table (prepared 85 to
+92%, three quarters of the gear 60 to 75%, half 30 to 45%, a quarter 8 to 15%, none at most 3%, prepared but never answering
+40 to 55%, half the gear and never answering at most 10%). The old Gaoler (60% to all every 2nd action) won 99 / 91 / 80 / 50 / 24% across the five gear rows, 27% answers-off and 1% half gear
+answers-off: a wall of gear changed almost nothing, and bare parties still won a quarter of the time. Chosen: `KILL_SEC` 42,
+`SMASH_PCT` 0.10, `CHAIN_STEP` 0.35, first Smash at 8 s, which gives (200 runs a row, four heroes, a fresh save with no Souls)
+93 / 73 / 28 / 3 / 0% and 36% / 1% answers-off. Rows still outside the table: prepared (93, table 85 to 92), half gear (28, table 30 to 45),
+a quarter (3, table 8 to 15) and answers-off (36, table 40 to 55); each is within sampling noise (about 3 points) or 5 points of
+the band, and the cause is shared: with no Souls only Taunt answers, and raising the answers-off row means making him easier
+for the rows that are already at their top. With 95 Souls (slot-2 skills) the same fight gives 91 / 71 / 38 / 4 / 1%.
+A party of three (no Hixx) wins 25 / 8 / 3 / 0 / 0%: the Gaoler is tuned for four heroes, see the CHANGELOG.
+Rejected: `KILL_SEC` 40 with chain 0.40 and the first Smash at 7 s (prepared 94 to 95%, over the table), `KILL_SEC` 38 with 0.11
+(away 39% and half gear 41%, but prepared 94% and three quarters 80%), `SMASH_PCT` 0.22 (the handoff's first number, with the same chain and clock: 88 / 67 / 15% and 7% answers-off at 60 runs; the top
+rows fit, but half gear and answers-off fall far under their bands).
+
+**Gear supply (#255, 3).** Auto-salvage never eats an upgrade: with it on, a common or uncommon that is an upgrade for
+someone in the party (the green ▲ rule) stays on the floor to pick up. On floors 1 to `EMPTY_SLOT_BIAS_UNTIL` (4) a drop
+picks its slot with an empty slot in the party weighted `EMPTY_SLOT_BIAS` (30) against 1.0, so the first four floors fill
+the gaps. Nothing equips for the player. Measured: see the CHANGELOG.
+
+**Before the door.** The party **waits at a boss's door for the player**: the away map's timer (below) never chooses the
+stair onto a boss floor; it says "The boss is below. We wait for you at the stair." once and waits. The boys say a
+BOSS_NEXT line there ([party-voices.md](party-voices.md)). A boss wipe puts one line by the fight's state on the run
+card (the boss above half his HP when the party fell, or at half and below) and then the answer. Never a readiness number.
 
 **Fury (Monday's mechanic, the red FURY +x% tag).** An enemy alive more than `FURY_AFTER_SEC` (10 s) deals
 +`FURY_PER_SEC` (3%) per extra second. Rewards burst.
@@ -437,6 +473,7 @@ not black; #146, the lighter brown was barely readable on the lit vellum). Click
   equals, never a map). Off the game (`isAway()`: Excel, mid alt-tab, at the door, a minigame) for
   `MAP_AWAY_SEC` (5 s) in all, the party takes it and says so in the Feed. The time adds up and does not reset when
   you glance back; the footer counts it down. The clock keeps running at its slow map pace meanwhile.
+  The one exception is the stair onto a **boss floor**: the party never picks that for you. It says it waits and waits (#255).
 - The card and margin texts are built in `routes.ts` from the tuning numbers (the renderer's own texts are only
   the mockup's). `npx tsx test/routes.ts` checks every feature and condition and the away rule;
   `python3 test/scripts/dmap.py` shoots the map (three paths with a map card, a condition, away, the boss floor).

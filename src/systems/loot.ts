@@ -62,6 +62,18 @@ function rollSpecial(rarity: Rarity): SpecialAffix | null {
   return null;
 }
 
+/** The slot (and for class gear the hero) of a plain drop on the first floors: every slot is as likely as before, an empty one in
+ *  the party EMPTY_SLOT_BIAS times as likely. A class slot counts per hero; a shared slot (boots, ring, trinket) counts when
+ *  anyone in the party has it empty. */
+function emptySlotPick(): { slot: Slot; cls?: HeroId } {
+  const hs = S.g.heroes, opts: { slot: Slot; cls?: HeroId }[] = [], w: number[] = [];
+  for (const slot of SLOTS) {
+    if (isClassSlot(slot)) for (const h of hs) { opts.push({ slot, cls: h.id }); w.push((1 / hs.length) * (h.gear[slot] ? 1 : T.EMPTY_SLOT_BIAS)); }
+    else { opts.push({ slot }); w.push(hs.some(h => !h.gear[slot]) ? T.EMPTY_SLOT_BIAS : 1); }
+  }
+  return opts[weighted(w)];
+}
+
 /** What a gamble asks of a new item (#221): its rarity, its slot, and for a weapon, helm or armor whose it is. */
 export interface GenOpts { rarity?: Rarity; slot?: Slot; cls?: HeroId }
 /** A new item. up: shift the rolled rarity up (Gilded Hand). Loot rules (#52, 1.8): a main stat line, then at most
@@ -83,9 +95,12 @@ export function genItem(ilvl: number, minRarity = 0, up = 0, o: GenOpts = {}): I
   const legend = rarity === 'legendary' ? pick(legends) : undefined;
   const sets = SETS.filter(s => inParty(s.hero) && (!o.slot || (SET_SLOTS as Slot[]).includes(o.slot)) && fits(o.slot ?? 'weapon', s.hero));
   const set = rarity === 'epic' && sets.length && chance(T.SET_CHANCE) ? pick(sets) : undefined;
-  const slot = legend?.slot ?? o.slot ?? (set ? pick(SET_SLOTS) : pick(SLOTS));
+  // floors 1 to 4 (#255, 3): an empty gear slot in the party weighs EMPTY_SLOT_BIAS against 1.0 when a plain drop picks its slot
+  // (and, for class gear, its hero), so the first descent fills the party's slots; invisible, and nothing equips for the player
+  const biased = !o.slot && !o.cls && !legend && !set && ilvl <= T.EMPTY_SLOT_BIAS_UNTIL && T.EMPTY_SLOT_BIAS !== 1 && S.g.heroes.length > 0 ? emptySlotPick() : undefined;
+  const slot = legend?.slot ?? o.slot ?? biased?.slot ?? (set ? pick(SET_SLOTS) : pick(SLOTS));
   // class gear (#113): a weapon, helm or armor is for one hero in the party (a legendary's or a set's own hero)
-  const cls: HeroId | undefined = isClassSlot(slot) ? legend?.hero ?? set?.hero ?? o.cls ?? pick(S.g.heroes.map(h => h.id)) ?? 'knight' : undefined;
+  const cls: HeroId | undefined = isClassSlot(slot) ? legend?.hero ?? set?.hero ?? o.cls ?? biased?.cls ?? pick(S.g.heroes.map(h => h.id)) ?? 'knight' : undefined;
   const mult = RARITY_MULT[rarity];
   const pool = [...SLOT_STATS[slot]];
   const affixes: { stat: Stat; amount: number }[] = [];
@@ -257,6 +272,11 @@ const toBag = () => N().lootFlights.filter(f => f.slot >= 0).length;
 /** A drop spilling out of a goblin's sack is in the air until its arc ends: no pillar, no click, no Light Fingers (#245). */
 export const landed = (l: { t: number; spill?: number }) => l.spill === undefined || l.t >= l.spill + T.GOBLIN_SPILL_FLY;
 
+/** Auto-salvage takes a common or uncommon, never an upgrade (#255, 3): an item with the green arrow for anyone in the party stays
+ *  in the bag, so the early upgrades that fill a hero's gear slots are never eaten (the arrow's own test, boys.ts). */
+export function autoSalvages(e: BagEntry): boolean {
+  return !!S.g.autoSalvage && e.kind === 'item' && RARITIES.indexOf(e.item.rarity) < 2 && !isUpgradeForSomeone(e.item);
+}
 /** Take a drop (a click on its pillar, Space for the oldest, Light Fingers): it lifts off the stone and flies into the
  *  bag's next empty slot, or to the Souls counter with auto-salvage on. A full bag: the "nuh-uh", it stays. */
 export function takeDrop(id: string | null, auto = false): boolean {
@@ -265,7 +285,7 @@ export function takeDrop(id: string | null, auto = false): boolean {
   const l = id ? n.floorLoot.find(x => x.entry.id === id && landed(x)) : [...n.floorLoot].filter(landed).sort((a, b) => a.x - b.x)[0];   // Space: the oldest is the leftmost
   if (!id) { const g = leftmostGold(); if (g && (!l || g.x <= l.x)) return takeGold(g.id, auto); }   // ...a pile of gold too (#219)
   if (!l) return false;
-  const salvage = S.g.autoSalvage && l.entry.kind === 'item' && RARITIES.indexOf(l.entry.item.rarity) < 2;
+  const salvage = autoSalvages(l.entry);
   if (!salvage && S.g.bag.length + toBag() >= S.g.bagSize) {
     if (!auto) { sfx.bagFull(); n.bagNope = T.LOOT_NOPE_SEC; }
     return false;
@@ -320,7 +340,7 @@ export function moveFloorLoot(dx: number) {
 export function lootToTake(): boolean {
   const n = N(), room = S.g.bag.length + toBag() < S.g.bagSize;
   if (n.floorGold.length) return true;   // gold always fits (#219)
-  return n.floorLoot.some(l => room || (S.g.autoSalvage && l.entry.kind === 'item' && RARITIES.indexOf(l.entry.item.rarity) < 2));
+  return n.floorLoot.some(l => room || autoSalvages(l.entry));
 }
 
 /** The door has come up and the floor stopped (#189): a rare+ still on it never reaches the left edge, so it gets its
@@ -360,7 +380,7 @@ export function updateDrops(dt: number) {
   const e = n.dropQueue.shift();
   if (!e) return;
   if (n.monitorOff > 0) { toast(`Monitor off. Missed: ${entryName(e)}`, '#ff8a80'); return; }
-  if (S.g.autoSalvage && e.kind === 'item' && RARITIES.indexOf(e.item.rarity) < 2) {
+  if (autoSalvages(e) && e.kind === 'item') {
     const y = T.SALVAGE_YIELD[RARITIES.indexOf(e.item.rarity)];
     S.g.mats += y; toast(`Auto-salvaged ${entryName(e)}: +${y} Souls`, '#9a8a6a'); sfx.aoj('souls');
     return;

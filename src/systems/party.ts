@@ -32,7 +32,7 @@ let away: AwayHooks | null = null;
 export function setAway(h: AwayHooks) { away = h; }
 
 /** What the moment adds to the slots ({secs}, {gold}, {deaths}, {n}) and who it is about. */
-export interface Ctx { slots?: SlotValues; who?: Who; only?: Who[] }
+export interface Ctx { slots?: SlotValues; who?: Who; only?: Who[]; thread?: boolean }   // thread: always a thread if one fits (the boys' three lines at a boss's door, #255)
 const sinkOf = (kind: string): PartySink => (kind === 'away' && sinkAway ? sinkAway : sink);
 
 type Pending = { th: PartyThread; i: number; at: number; ctx: Ctx; gave: number };
@@ -135,7 +135,7 @@ export function partySay(trigger: string, ctx: Ctx = {}): boolean {
   const v = slotValues(r, ctx);
   let shownNot = false;
   const ths = THREADS[trigger];
-  if (ths?.length && rnd() * T.PARTY_THREAD_ONE_IN < 1) {
+  if (ths?.length && (ctx.thread || rnd() * T.PARTY_THREAD_ONE_IN < 1)) {
     const i = draw('T|' + trigger, ths.map(t => t.id), k => ths[k].turns.every(([w, x]) => { const f = fill(x, v); return f !== null && !recent(w, f); }), true);
     if (i >= 0) {
       const th = ths[i], [who, text] = th.turns[0], u: Utter = { who, text: fill(text, v)!, trigger, kind, thread: th.id, turn: 0 };

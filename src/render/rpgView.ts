@@ -21,6 +21,7 @@ import { LEGEND_BY_ID, SET_BY_ID } from '../data/legendaries';
 import { STAT_LABEL } from '../data/items';
 import { maxHp } from '../systems/stats';
 import { abilitiesLocked, abilityUnlocked, bodies, moveOf, betweenFights, partySkill, wardTaken } from '../systems/battle';
+import { bossFight } from '../data/bosses';
 import { curioDef, curioBlocked, curioText } from '../systems/curios';
 import { exitPose, enterPose } from '../systems/dungeon';
 import { gateNow, gateFade } from '../systems/gate';
@@ -529,6 +530,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
     if (look) barY = LOOK_BAR[look] ?? (fly ? sl.y - fly - (look === 'cherub' ? 16 : 27) : sl.bar);
     else if (!rig && d) { const h = Math.max(...d.sprite.map(r => r[1] + r[3])) * s; barY = Math.max(66, sl.y - h - (e.defId === 'bat' ? 26 : 8)); }
     const tags: [string, string][] = [];
+    if (chainOn(e)) tags.push([`CHAIN ${e.smashN}`, 'crimson']);   // the Gaoler's chain (#255): the number of his Smash, from the third on, first of the two tags
     if (e.shield) tags.push(['SHIELD', 'stone']);
     if (e.enraged) tags.push(['ENRAGED', 'crimson']);
     for (const k of Object.keys(e.marks ?? {})) if ((e.marks as Record<string, number>)[k] > 0 && MARK_TAG[k]) tags.push(MARK_TAG[k]);
@@ -653,9 +655,12 @@ function heroCard(i: number) {
 }
 const PLURAL: Record<string, string> = { takes: 'take', gets: 'get', regenerates: 'regenerate' };   // AURAS' gives, for two heroes ("get back 1%")
 
+/** The Gaoler's chain shows from his CHAIN_FROM-th Smash (#255). */
+const chainOn = (e: Enemy) => { const f = bossFight(e.defId); return !!f && (e.smashN ?? 0) >= f.smash.chainFrom; };
 function windLabel(e: Enemy): string {
   const m = moveOf(e) ?? '';
   const base = MOVE_LABEL[m] ?? 'Wind-up';
+  if (m === 'slam' && chainOn(e)) return `${base} x${e.smashN}`;   // "Smash x3" (#255)
   if (m === 'evict' && e.evict != null) return `${base} · position ${e.evict + 1}`;   // EXECUTE names a position (#52, 1.6)
   if (m === 'hook') return `${base} · position ${S.g.heroes.length}`;
   if (m === 'shove') return `${base} · position 1`;

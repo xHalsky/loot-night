@@ -4,6 +4,7 @@ import { lapMouse } from './lapsit';
 import { eyesBusy } from './eyes';
 import { S, N, type Enemy, type Hero, type HeroId, type VfxKind, type MarkId, type Juice } from '../core/state';
 import { ENEMIES, BOSSES, ENEMY_BY_ID, bossFor, type EnemyDef } from '../data/enemies';
+import { bossFight, chainMult } from '../data/bosses';
 import { TROLL } from '../data/curios';
 import { ABILITIES, ULT_SLOT, heroLabel, HERO_NAME, HERO_COLORS } from '../data/heroes';
 import { pick, rand, chance } from '../core/rng';
@@ -60,8 +61,10 @@ function makeEnemy(def: EnemyDef, floor: number, elite: boolean, slot = 0, pack 
   const packM = pack && !def.boss ? 1 : 0;   // a pack member is weaker than a lone enemy (#52, 1.3)
   const hpM = T.ENEMY_HP_GROWTH ** (floor - 1) * (elite ? T.ELITE_MULT : 1) * (packM ? T.PACK_HP_MULT : 1) * blessPow('ritual', T.BLESS_RITUAL_HP);   // compounding (#52, 1.2); the chant
   const atkM = T.ENEMY_ATK_GROWTH ** (floor - 1) * (elite ? T.ELITE_MULT : 1) * (packM ? T.PACK_ATK_MULT : 1);
-  const hp = Math.round(def.hp * hpM);
+  const fight = bossFight(def.id);   // the Gaoler's fight is fixed (#255): HP from the prepared party's damage, not from the floor
+  const hp = fight ? Math.round(T.GAOLER_REF_PARTY_DPS * fight.hpFromKillSec * blessPow('ritual', T.BLESS_RITUAL_HP)) : Math.round(def.hp * hpM);
   const e: Enemy = { uid: enemyUid++, defId: def.id, name: def.name, hp, maxHp: hp, atk: def.atk * atkM, armor: def.armor * (1 + 0.1 * floor), speed: def.speed, atb: rand(0, 40), aliveSec: 0, stunned: 0, boss: !!def.boss, flash: 0, slot };
+  if (fight) { e.smashNext = fight.smash.firstSec; e.smashN = 0; }
   if (def.role === 'shield') e.shield = true;
   if (def.role === 'swarm') e.per = hp / def.stacks!;
   if (def.id === 'bat') { e.look = batLook(e.uid); e.name = e.look === 'vigil' ? 'Vigil' : 'Ironwing'; }   // the v2 roster (#130)
@@ -557,7 +560,7 @@ function bossMove(e: Enemy): boolean {
   const n = N();
   e.acts = (e.acts ?? 0) + 1;
   const move = moveOf(e);
-  if (move === 'slam' && e.acts % T.BOSS_SLAM_EVERY === 0) {
+  if (move === 'slam' && !bossFight(e.defId) && e.acts % T.BOSS_SLAM_EVERY === 0) {
     e.wind = e.windMax = T.BOSS_WINDUP_SEC;
     toast(`${e.name} winds up SMASH!`, '#ff8a80'); sfx.windup('smash', e.uid); tut('windup');
     return true;
@@ -660,6 +663,15 @@ function reflect(e: Enemy, dmg: number) {
   const c = enemyCenter(e); floatText(c.x, enemyNumY(e) - 6, `-${fmtNum(back)} bounced`, MARKS.taunted.color);
 }
 
+/** The Gaoler's Smash starts on his clock (#255): the next one is SMASH_GAP_SEC after this one began, whether this one lands, is
+ *  stopped by a Bash or is waited out under a stun. From CHAIN_FROM on the cast says its number (the chain). */
+function startSmash(e: Enemy) {
+  const f = bossFight(e.defId); if (!f) return;
+  e.smashN = (e.smashN ?? 0) + 1; e.smashNext = (e.smashNext ?? 0) + f.smash.gapSec;
+  e.wind = e.windMax = T.BOSS_WINDUP_SEC;
+  toast(e.smashN >= f.smash.chainFrom ? `${e.name} winds up SMASH x${e.smashN}!` : `${e.name} winds up SMASH!`, '#ff8a80'); sfx.windup('smash', e.uid); tut('windup');
+}
+
 /** The boss's telegraphed big attack lands. */
 function bossSlam(e: Enemy) {
   const n = N();
@@ -669,9 +681,12 @@ function bossSlam(e: Enemy) {
   const ward = n.ward > 0 ? T.BOSS_SLAM_WARD_MULT : 1;
   const knight = heroById('knight')!;
   const targets = n.taunt > 0 && !knight.downed ? [knight] : aliveHeroes().filter(h => !h.strike);   // Backstab: out of reach (#228)
-  const pct = targets.length === 1 && targets[0] === knight && n.taunt > 0 ? T.BOSS_SLAM_TAUNT_PCT : T.BOSS_SLAM_PCT;
+  const fight = bossFight(e.defId);
+  const taunted = targets.length === 1 && targets[0] === knight && n.taunt > 0;
+  // the Gaoler: a share of a PREPARED hero's max HP, heavier with each Smash from the chain on; a hero with less gear loses more of himself (#255)
+  const pct = fight ? fight.smash.pctOfRefHeroHp * chainMult(fight, e.smashN ?? 1) * (taunted ? T.BOSS_SLAM_TAUNT_PCT / T.BOSS_SLAM_PCT : 1) : taunted ? T.BOSS_SLAM_TAUNT_PCT : T.BOSS_SLAM_PCT;
   for (const h of targets) {
-    const dmg = Math.max(1, Math.round(maxHp(h) * pct * ward));
+    const dmg = Math.max(1, Math.round((fight ? (T.GAOLER_REF_HERO_HP[h.id] ?? maxHp(h)) : maxHp(h)) * pct * ward));
     const i = S.g.heroes.indexOf(h);
     vfx('claw', heroCenter(i), undefined, 0.5);
     floatText(heroCenter(i).x, heroNumY - 4, `-${fmtNum(dmg)}!`, '#ff5a5a');
@@ -724,6 +739,7 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
   for (const e of n.enemies) {
     if (e.hp <= 0) continue;
     e.aliveSec += dt;
+    if (e.smashNext != null && (e.wind ?? 0) <= 0 && e.stunned <= 0 && (e.enter ?? 0) <= 0 && e.aliveSec >= e.smashNext) startSmash(e);   // the Gaoler's clock (#255)
     if ((e.wind ?? 0) > 0) { e.wind! -= dt; if (e.wind! <= 0) { e.wind = 0; landMove(e); } continue; }   // winding up: no normal attacks
     if (e.stunned > 0) { e.stunned = Math.max(0, e.stunned - dt); continue; }
     if ((e.enter ?? 0) > 0) { e.enter = Math.max(0, e.enter! - dt); continue; }   // still stepping into its position

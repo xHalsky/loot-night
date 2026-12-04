@@ -68,6 +68,7 @@ export interface Enemy {
   slot: number; elite?: boolean; enter?: number;   // where it stands (core/arena.ts); seconds left stepping into its position
   marks?: Partial<Record<MarkId, number>>;          // seconds left per ability mark (docs/design/dungeon.md)
   shield?: boolean;                                  // takes SHIELD_TAKEN damage until a Bash breaks it
+  smashNext?: number; smashN?: number;               // the Gaoler's clock (#255): aliveSec of his next Smash cast, how many he has cast (the chain)
   burn?: number; burnDps?: number;                   // Wildfire (a tree rule, #53): seconds left burning, damage a second
   per?: number;                                      // swarm: HP of one body (stacks = ceil(hp / per))
   bodiesSeen?: number;                               // swarm: bodies last frame (each one lost leaves its own wreck, #154)
@@ -263,9 +264,9 @@ export interface Night {
   dropPopup: { entry: BagEntry; t: number } | null;
   reserve: { defId: string; elite: boolean }[];   // the pack waiting off screen (#52, 1.3)
   run: RunState | null;                           // the run since the town portal (#52, 1.4)
-  paths: PathCard[] | null; safest: number; mapAway: number;   // the route choice at a floor's end (#52, 1.5)
+  paths: PathCard[] | null; safest: number; mapAway: number; bossWait?: boolean;   // the route choice at a floor's end (#52, 1.5); bossWait: the party has said it waits at a boss's door (#255)
   feature: FeatureId | null; cond: ConditionId | null; featureMet?: boolean;   // this floor's feature and condition; the feature's curio has stood
-  runCard: (RunState & { banked: boolean }) | null;   // the run end card, over the town until clicked away (#225)
+  runCard: (RunState & { banked: boolean; bossLines?: string[] }) | null;   // the run end card, over the town until clicked away (#225)
   fallen: FallenState | null;   // the party has fallen (#234): the wipe's sequence, the hold then the death screen
   firstSafe?: string;   // the week (#56): tonight's first visit of this type is early and safe
   looking: boolean;     // the pointer is over the webcam view (the UI sets it): during a tease, you look at her (#85)

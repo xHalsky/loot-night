@@ -352,6 +352,18 @@ export const T = {
   BOSS_SLAM_PCT: 0.6,            // unanswered: every hero loses this share of max HP
   BOSS_SLAM_TAUNT_PCT: 0.55,      // taunted: only the knight is hit, for this share of his max HP
   BOSS_SLAM_WARD_MULT: 0.5,
+  // The Gaoler as a real first boss (#255; docs/design/dungeon.md, Bosses). Start values, tuned with test/gaoler.ts.
+  // His HP is not the floor formula's: HP = GAOLER_REF_PARTY_DPS x GAOLER_KILL_SEC, a fixed fight a prepared party wins in
+  // about GAOLER_KILL_SEC. His Smash runs on a clock (first cast at SMASH_FIRST_SEC, then every SMASH_GAP_SEC, cast to cast),
+  // hits for SMASH_PCT of a PREPARED hero's max HP (GAOLER_REF_HERO_HP, before armor, which Smash never used), and from the
+  // CHAIN_FROM-th Smash each one is CHAIN_STEP heavier than the last (never resets in the fight).
+  GAOLER_KILL_SEC: 42,
+  GAOLER_REF_PARTY_DPS: 332,       // sustained damage on him (armor applied) of the prepared bot, median of the seeded runs (test/gaoler.ts MEASURE=1)
+  GAOLER_REF_HERO_HP: { knight: 189, rogue: 128, mage: 118, healer: 132 } as Record<string, number>,   // the prepared party's max HP at his door, median (MEASURE=1)
+  SMASH_FIRST_SEC: 8, SMASH_GAP_SEC: 9, SMASH_PCT: 0.10,
+  CHAIN_FROM: 3, CHAIN_STEP: 0.35,
+  EMPTY_SLOT_BIAS: 30,           // floors 1 to 4: an empty gear slot in the party weighs this against 1.0 when a drop picks its slot (#255, 3)
+  EMPTY_SLOT_BIAS_UNTIL: 4,
   // The Warlock (floor 10): every LOAN_EVERY-th action SUMMONs a friend (Shaman or Imps); a friend still
   // standing is EMPOWERed instead: full HP and x LOAN_REFI attack. Kill friends before the next summon.
   LOAN_EVERY: 3, LOAN_WINDUP_SEC: 2, LOAN_REFI: 1.3,

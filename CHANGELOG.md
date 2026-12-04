@@ -3,6 +3,53 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.174.0 (2026-12-04)
+
+**The Gaoler is a real first boss** (#255 A; the wipes are #256 B; docs/design/dungeon.md, Bosses). Until now he was the floor's
+enemy with a big move every second action: a prepared party won 99% of the time and a bare one 24%. Now his fight is a fixed
+one, and the gear in the bag decides it.
+- **Fixed HP and a clock.** HP is `GAOLER_REF_PARTY_DPS` (332, measured) x `GAOLER_KILL_SEC` (42), so a prepared party needs
+  about 42 s. Smash comes on a clock (8 s, then every 9 s), costs every hero 10% of a prepared hero's max HP (not armor,
+  as before), and from the third Smash each is 0.35 heavier than the last (x1, x1, x1.35, x1.7 ...). The chain never resets.
+  Smash #1 and #2 cannot kill a full-HP hero, however bare (checked). The boss shows a CHAIN tag and "Smash x3" from the third.
+  Bellringer and Inquisitor are unchanged (their rules still use `BOSS_SLAM_*`).
+- **Gear supply.** Auto-salvage never eats an upgrade for someone in the party. On floors 1 to 4 a drop weights an empty gear
+  slot of the party `EMPTY_SLOT_BIAS` (30) against 1.0. Nothing equips for the player.
+- **Boys and the door.** The party never takes the stair onto a boss floor by itself while you are away: it says it waits.
+  A BOSS_NEXT trigger (9 singles, 3 threads) says "check the bag". A boss wipe puts a line on the run card by the fight's
+  state (boss above half HP: the fight was too long, else so close), then the answer. Never a readiness number.
+- **The harness.** `test/gaoler.ts` plays seeded nights with a bot that wears `equipRate` of the upgrades it finds and
+  answers Smash or never does. `npm test` runs its 10 rule checks and a 5-run quick pass; `STRICT=1` fails on a table miss and is
+  not in `npm test` yet (below).
+
+Before (the old Gaoler, four heroes, no Souls) and after, wins per 200 runs (80 for the old):
+
+| Gear worn | all | 75% | 50% | 25% | none | all, never answers | 50%, never answers |
+|---|---|---|---|---|---|---|---|
+| Table | 85-92 | 60-75 | 30-45 | 8-15 | 0-3 | 40-55 | 0-10 |
+| Old | 99 | 91 | 80 | 50 | 24 | 27 | 1 |
+| 0.174.0 | 93 | 73 | 28 | 3 | 0 | 36 | 1 |
+| 0.174.0, 95 Souls (100 runs) | 91 | 71 | 38 | 4 | 1 | | |
+
+- **Four rows are outside the table:** 93 (prepared, band to 92), 28 (half gear, band from 30), 3 (quarter gear, band from 8) and
+  36 (all gear, never answering, band from 40). The first two are inside the sampling noise (about 3 points at 200 runs); the other
+  two are 5 and 4 points short. More than twenty short sweeps (40 to 80 runs) did not find a setting that fits all rows: making the away row
+  higher lifts the prepared row over its band. With 95 Souls (slot-2 skills) everything but the quarter-gear row fits.
+  `STRICT` stays out of `npm test` (CI blocks releases on it) until Paweł picks a setting or loosens a row.
+- **A party of three** (no Hixx) wins 25 / 8 / 3 / 0 / 0 / 5 / 0%: the numbers above are for four heroes. Which party is the
+  first attempt's? Open question on #255.
+- **Gear supply:** the bot has 5 of 6 slots per hero in 63% of runs with all gear worn (the target was 90% of runs; 4 heroes
+  = 24 slots, and the drops on four floors, about 27 items, are the limit, not the bias: 72% at bias 200 against 63% at 30, in 80-run sweeps).
+  Needs more early drops or a pity rule, or a relaxed target. Open question on #255.
+- **Pace unchanged** (16 seeded nights each, bias on vs off): good bot depth 6.1 vs 6.0, end clock 1:03 vs 1:05, Noise 74 vs 76,
+  wipes 0.06 vs 0.06; idle bot depth 4.8 vs 4.9, caught 2.31 vs 2.31, wipes 1.12 vs 1.12. Slots filled 22.4 vs 19.0 of 18+.
+- **Other:** `LN_TEST=1` in `npm test` runs a quick pass of the new harness; the Souls row shows that a fresh save answers with
+  Taunt alone (slot 2 needs the s2 node, about 95 Souls). The Bellringer's and the Inquisitor's wipe lines are mine and are
+  placeholders. The Gaoler's HP is fixed: if the boss rotation repeats him at floor 20 he is not scaled.
+- Also in this build, from the same issue's setup (committed earlier, Refs #256): the Gaoler's "thrown out" still as a
+  dev-only placeholder with its fake pass (`tools/art/fakepass.py`) and a release-build guard that refuses placeholder art
+  (`src/config/placeholders.ts`, `vite.config.ts`, `test/placeholder.ts`).
+
 ## 0.173.0 (2026-12-04)
 
 **The twist hint returns, in a mirror where the vinyl poster was** (#254; docs/design/night.md, the title screen).

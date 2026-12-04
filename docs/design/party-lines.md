@@ -115,6 +115,9 @@ L | DOOR | last chance to heal anyone. | ok. next floor. i'll heal on the stairs
 B | LOOT_LEFT | dude pick it up | why didn't you pick it up
 M | LOOT_LEFT | that was a good one. we left it. | my heart. it was a good one
 L | LOOT_LEFT | it's on the floor. it's a shame.
+B | BOSS_NEXT | boss next. who has the good stuff | boss. i'm warm. are we warm | boss floor. nobody die before it
+M | BOSS_NEXT | check the bag. i mean it | boss next. equip what you found | anything in the bag you haven't put on
+L | BOSS_NEXT | i hear there's a ball | there's a boss. i'll be at the back | it's a boss. i'll heal. do your part
 B | BANKED | banked banked BANKED
 M | BANKED | banked. i'll count it. | split it three ways. mine, mine, mine
 L | BANKED | support main. nobody thanks the support main. | nobody died. you're welcome.
@@ -185,6 +188,9 @@ T37 | BANKED | M: split it three ways / B: yes / M: my share, my share, and a bo
 T38 | DOOR | B: next floor next floor / L: i need a minute. / B: you have 3 seconds
 T39 | LOW | M: lance. billy first. / L: why. / M: he's closer to the chest.
 T40 | CURIO | M: i'll open it. / B: i'll open it / L: nobody opens it. / M: too late.
+T47 | BOSS_NEXT | B: boss next. who has the good stuff / M: check the bag. i mean it / L: i hear there's a ball
+T48 | BOSS_NEXT | M: boss is next. equip what you found / B: i found nothing / M: then look in the bag
+T49 | BOSS_NEXT | L: there's a boss on the stairs. / B: let it come / M: bag first. then the boss
 
 ## C. Away texts (the phone; cap 60)
 
@@ -324,19 +330,19 @@ T46 | TOWN | B: pull / L: we're in town. / B: pull
 - **Cut:** "dead or alive you're coming to the raid" (a call line the phone keeps, not the bubbles), "nuke it from orbit"
   (a film quote that fits no lens), "ain't got time to sleep" (Mike would not say it; Lance's {time} lines took its place).
 
-## H. Totals (counted by the check, 2026-12-02: 0 failures)
+## H. Totals (counted by the check, 2026-12-04: 0 failures)
 
 | Part | Single lines | Threads (turns) |
 |---|---|---|
-| A. Dungeon singles | 281 | |
-| B. Dungeon threads | | 40 (126) |
+| A. Dungeon singles | 290 | |
+| B. Dungeon threads | | 43 (135) |
 | C. Away texts | 180 | 10 (36) |
 | D. Events while away | 31 | |
 | E. Coming back | 37 | |
 | F. Ravenhold | 19 | 6 (19) |
-| **Total** | **548** | **56 (181)** |
+| **Total** | **557** | **59 (190)** |
 
-About 600 lines (548 singles, 56 threads) against the 550 planned. The dungeon is over its 160 because the pool is spread over 22 triggers. Away texts are
+About 600 lines (557 singles, 59 threads) against the 550 planned. The dungeon is over its 160 because the pool is spread over 22 triggers. Away texts are
 180 singles and 10 threads, short of the 220 planned: that is the part to extend first once Paweł has read these, since
 the player is off the game most.
 (The check lives in the build as `tools/party-lines-check`: it counts, and fails on any cap, em dash, banned term or Lance

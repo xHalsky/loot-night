@@ -95,7 +95,8 @@ The samples that checked the voices are the opening rows of each group in the li
   - About one turn in four is a thread.
 - **Triggers:** the current in-dungeon pool's triggers (boss, wipe, crit, legendary, party low, Backstab...) **move from
   the phone to the bubbles**. New ones: the pull, a floor's start, a curio, the door, gold piles, the goblin, a hero down
-  or revived, loot left on the floor, a run banked.
+  or revived, loot left on the floor, a run banked, and the stair onto a boss floor (BOSS_NEXT, #255: "check the bag", the party
+  waits there for the player and does not take the stair itself).
 - **As built (0.168.0, `ui/partyBubbles.ts`, `systems/party.ts`):** a moment that cannot be shown (a cast bar up, a
   curio's window, the floor map, Excel or the phone in front) is **held up to `PARTY_HOLD_SEC` (4 s) and tried again**,
   then dropped; a thread waits the same way and stops at its limit; a long line still up when a fight begins is cut. The
