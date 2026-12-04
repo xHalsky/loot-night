@@ -32,15 +32,20 @@ function crumbleCell(x, y, k, under) {
 }
 
 // ---- the hold (over the fight's own frame, before it is composed)
+const FALLEN_BODY_LIGHT = 1.2;   // its strength at the hold's end (a look, not a rule)
 function fallenHold(F, r, f) {
   const B0 = f.B, k = clamp(f.t / B0.hold), dk = 1 - B0.dim * k;
   r.ambient = r.ambient.map((v) => v * dk);
   for (const l of r.lights) l.i *= dk;
   // the HUD goes out: the skill bar in its greys (its own "can't use" look is the game's: every slot off)
   // a dithered vignette closes in from the edges; after the hold, all of it to black
+  // D1: centred on the party, so the bodies (head to the slots' far ends) stay in the light while the rest goes dark
   const black = clamp((f.t - B0.hold) / (B0.black - B0.hold)), reach = 0.15 + 0.6 * k;
+  const xs = PARTY.map((m) => m.x), cx = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : W / 2, cy = xs.length ? CHAR_Y - 6 : H * 0.55;
+  const rx = xs.length ? (Math.max(...xs) - Math.min(...xs) + 56) / 0.6 : W / 2 / Math.sqrt(0.7), ry = xs.length ? 26 / 0.3 : H / 2 / Math.sqrt(0.8);
+  if (xs.length) r.lights.push({ x: cx, y: cy - 4, r: 110, i: FALLEN_BODY_LIGHT * k * (1 - black), c: [0.78, 0.84, 1.2], sy: 1.8 });   // a cold light comes up on the bodies as the rest goes dark
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x, nx = (x - W / 2) / (W / 2), ny = (y - H * 0.55) / (H / 2), d = Math.sqrt(nx * nx * 0.7 + ny * ny * 0.8);
+    const i = y * W + x, nx = (x - cx) / rx, ny = (y - cy) / ry, d = Math.sqrt(nx * nx + ny * ny);
     const v = clamp((d - (1.05 - reach)) * 2.2) * 0.9 + black * 1.1;
     if (v > BAYER8[((y & 7) << 3) | (x & 7)]) F.I[i] = P.void;
   }

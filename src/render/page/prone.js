@@ -1,27 +1,28 @@
 // ===========================================================================
-// A HERO DOWN LIES DOWN (D1; claude/loot-night-down-pose.md, docs/design/dungeon.md "Downed and wipe"). Paweł: the dead
-// hero was the standing figure darkened, which read as a hero still up and only dimmed. Now each hero has his own prone
-// body, and the fall into it and the get-up out of it. Art only: nothing here is read by a rule.
+// A WIPED PARTY LIES DOWN (D1; claude/loot-night-down-pose.md, docs/design/dungeon.md "Downed and wipe"). A hero down
+// while the party lives only kneels, dark (he can be revived; dungeon.js draws that with the standing figure); when the
+// last one dies, every body goes over and lies here through the wipe's hold. Art only: nothing here is read by a rule.
 //
 // Not a standing frame turned over: each body is its own drawing, from a spine that goes over (k 0 to 1: 0 kneeling,
 // 1 lying), the shapes laid out in the spine's own frame (u up the spine from the hip, v toward his front) and
 // rasterised on the grid every frame, so every pixel is a palette pixel and nothing is scaled or rotated as a bitmap.
-// Head left, feet right (he fell back, away from the enemy), at his slot on the lane's ground line (fy), at most about
-// 36 px wide and 16 tall (the slots are 31 to 39 px apart). Legs bent, an arm folded.
-//   Dutch (knight)     on his back, knees bent, the helm tipped, the near arm across his chest, the sword fallen at his
-//                      side, the kite shield half under him
-//   Hixx (rogue)       curled, the hood over his face, the cloak spread under and behind him, one dagger still in his
-//                      hand, the other skidded off
-//   Hudzor (mage)      face down, one arm out, the mantle and the robe spread, his grimoire (what he carries: the
-//                      standing figure has no staff) open on the ground ahead of him on its slack chain
-//   Arkbishop (healer) on his back, the mitre askew, the robe in a fan, the icon pole along him, the censer rolled off
+// At his slot on the lane's ground line (fy), about 40 px wide and 16 tall (the slots are 31 to 39 px apart).
+//   Dutch (knight)     forward onto his shield, head right toward the enemy (Paweł), the helm on its cheek, the sword
+//                      arm flung out ahead, the sword beside him, the cape over his back
+//   Hixx (rogue)       back, curled, the hood over his face, the cloak spread under and behind him, one dagger still in
+//                      his hand, the other skidded off
+//   Hudzor (mage)      face down, head left, one arm out, the mantle and the robe spread, his grimoire (the standing
+//                      figure has no staff) open on the ground ahead of him on its slack chain
+//   Arkbishop (healer) on his back, head left, the mitre askew, the robe in a fan, the icon pole along him, the censer
+//                      rolled off
 // The pose's own light is the living tones; the dead tone is the caller's (live.js darkens his pixels over the fall).
 // Draw order inside each body: far limbs first, worn and held things after what they sit on (the 2026-11-19 rule),
 // checked in every frame of the fall.
 // ===========================================================================
 const DP_E = (q) => q * q * (3 - 2 * q);
 
-// the spine's frame: hip (hx, hy), the spine leaning back by a (0 upright, PI/2 lying, head left); flip -1 lies face down
+// the spine's frame: hip (hx, hy), the spine leaning back by a (0 upright, PI/2 lying head left, -PI/2 head right); flip
+// -1 turns his front the other way
 function dpFrame(hx, hy, a, flip = 1) {
   const ux = -Math.sin(a), uy = -Math.cos(a), vx = Math.cos(a) * flip, vy = -Math.sin(a) * flip;
   return { to: (u, v) => [hx + ux * u + vx * v, hy + uy * u + vy * v], un: (x, y) => [(x - hx) * ux + (y - hy) * uy, (x - hx) * vx + (y - hy) * vy] };
@@ -33,9 +34,8 @@ function dpPoly(F, pts, v, mat, emi) {
 function dpLine(F, a, b, v, mat, emi) { const A = F.to(a[0], a[1]), B = F.to(b[0], b[1]); line(A[0], A[1], B[0], B[1], v, mat, emi); }
 function dpLimb(A, B, w0, w1, lo, hi, mat) { limb(A[0], A[1], B[0], B[1], w0, w1, lo, hi, mat); }
 const dpMix = (A, B, e) => A.map((v, i) => lerp(v, B[i], e));
-// gear: in his hand while he falls, then it clatters to where it lies (a hop and a slide); getting up it comes back
+// gear: in his hand while he falls, then it clatters to where it lies (a hop and a slide)
 function dpGear(P, held, rest) {
-  if (P.mode === 'rise') return dpMix(rest, held(P.k), clamp((1 - P.k) * 2));
   if (P.k < 1) return held(P.k);
   const q = clamp(P.since / P.clatter), h = held(1), hop = -3 * Math.sin(Math.PI * q), e = DP_E(q);
   return h.map((v, i) => lerp(v, rest[i], e) + (i % 2 ? hop : 0));
@@ -60,58 +60,55 @@ function dpDust(P, cx, fy) {
     ellipse(x, y, r, r * 0.7, 0.6 - 0.3 * q, M_STONE, 1);
   }
 }
-// hauled along the walk: a little dust at the heels (t: the page's clock)
-function dpHeels(cx, fy, t) {
-  for (let n = 0; n < 3; n++) {
-    const q = ((t * 3.2 + n / 3) % 1), x = cx + 17 - q * 9, y = fy - 1 - q * 3;
-    if (q < 0.85 && BAYER8[((Math.round(y) & 7) << 3) | (Math.round(x) & 7)] < 1 - q) put(x, y, 0.55 - 0.25 * q, M_STONE, 1);
-  }
-}
-
 // ------------------------------------------------------------------ Dutch
+// Forward onto his shield (Paweł: the front man falls toward the enemy): from his knees he pitches forward, the shield
+// arm going down under him, and lies face down on the kite shield, head right, its rim showing under his chest; the helm
+// tipped on its cheek, the sword arm flung out ahead, the sword fallen beside him; the cape over his back.
 function dpKnight(cx, fy, P) {
-  const k = P.k, e = DP_E(k), a = e * 1.5708, H = [cx + 1 + 1 * e, fy - 16 + 11 * e], F = dpFrame(H[0], H[1], a), fl = 1 - e;
-  const nK = [lerp(cx + 7, cx + 10, e), lerp(fy - 13, fy - 12, e)], nA = [lerp(cx + 8, cx + 16, e), lerp(fy - 3, fy - 2, e)];
-  const fK = [lerp(cx - 5, cx + 7, e), lerp(fy - 13, fy - 8, e)], fA = [lerp(cx - 8, cx + 13, e), lerp(fy - 3, fy - 1, e)];
+  const k = P.k, e = DP_E(k), a = -e * 1.5708, H = [lerp(cx + 1, cx - 6, e), lerp(fy - 16, fy - 9, e)], F = dpFrame(H[0], H[1], a), fl = 1 - e;
+  const nK = [lerp(cx + 7, cx - 12, e), lerp(fy - 13, fy - 4, e)], nA = [lerp(cx + 8, cx - 19, e), lerp(fy - 3, fy - 3, e)];
+  const fK = [lerp(cx - 5, cx - 11, e), lerp(fy - 13, fy - 7, e)], fA = [lerp(cx - 8, cx - 20, e), lerp(fy - 3, fy - 6, e)];
   const leg = (K, A, d, hxo) => {
-    limb(H[0] + hxo, H[1], K[0], K[1], 6, 4.6, 0.22 * d, 0.62 * d); limb(K[0], K[1] + 1, A[0], A[1] - 1, 5.2, 4, 0.24 * d, 0.72 * d);
+    limb(H[0] + hxo, H[1], K[0], K[1], 6, 4.6, 0.22 * d, 0.62 * d); limb(K[0], K[1], A[0], A[1], 5.2, 4, 0.24 * d, 0.72 * d);
     ellipse(K[0] + 0.3, K[1] + 0.5, 2.8, 2.1, (x, y) => (0.35 + 0.6 * clamp(1 - Math.hypot(x - K[0] - 1, y - K[1]) / 2.5)) * d, M_STONE);
-    poly([[A[0] - 2, A[1] - 1], [A[0] + 2, A[1] - 1], [A[0] + 6, fy - 1], [A[0] + 6, fy], [A[0] - 2, fy]], (x) => (0.28 + 0.36 * clamp((x - A[0] + 2) / 9)) * d, M_STONE);
+    // the sabaton: toes forward while he kneels, toes down (sole up, heel to the sky) once he lies
+    const tx = lerp(6, -1, e), ty = lerp(0, 2, e);
+    poly([[A[0] - 2, A[1] - 1], [A[0] + 2, A[1] - 1], [A[0] + 1 + tx, A[1] + 2 + ty], [A[0] - 3 + tx * 0.3, A[1] + 3 + ty]], (x) => (0.28 + 0.36 * clamp((x - A[0] + 2) / 9)) * d, M_STONE);
   };
-  // the kite shield: on the forearm while he is up, sliding off and lying half under him
-  const sc = [lerp(cx + 17, cx + 3, e), lerp(fy - 17, fy - 3, e)], sw = lerp(24, 21, e), sh = lerp(32, 7, e);
+  // the kite shield: on the forearm while he is up, going down under him, lying flat with its rim showing under his chest
+  const sc = [lerp(cx + 17, cx + 7, e), lerp(fy - 17, fy - 1, e)], sw = lerp(24, 26, e), sh = lerp(32, 5, e);
   const shield = () => {
     const x0 = sc[0] - sw / 2, x1 = sc[0] + sw / 2, y0 = sc[1] - sh / 2, tip = sc[1] + sh / 2, y1 = sc[1] + sh * 0.18, mid = sc[0];
     const heater = (o) => [[x0 + o, y0 + 2 * sh / 32 + o * 0.5], [mid, y0 + o * 0.5], [x1 - o, y0 + 2 * sh / 32 + o * 0.5], [x1 - o, y1], [mid + 0.5, tip - o * 0.8], [x0 + o, y1]];
     poly(heater(0), (x) => 0.5 + 0.45 * clamp((x - x0) / (x1 - x0)), M_UMBER);
-    poly(heater(Math.max(1, 2 * e + 1.5 * fl)), (x, y) => 0.18 + 0.32 * Math.sin(clamp((x - x0) / (x1 - x0)) * Math.PI * 0.85 + 0.2) - (hash(x, y, 9) > 0.93 ? 0.08 : 0), M_DUSK);
-    ellipse(mid + 0.5, sc[1] - sh * 0.05, 3.1, Math.max(1.2, 3.1 * sh / 32), 0.95, M_UMBER);
+    if (sh > 7) poly(heater(1.5 * fl + 1), (x, y) => 0.18 + 0.32 * Math.sin(clamp((x - x0) / (x1 - x0)) * Math.PI * 0.85 + 0.2) - (hash(x, y, 9) > 0.93 ? 0.08 : 0), M_DUSK);
+    else line(x0 + 1, sc[1], x1 - 1, sc[1], 0.28, M_DUSK);
   };
+  shield();   // under him from the moment it leaves the front: he falls onto it
   leg(fK, fA, 0.8, -1);
-  if (e >= 0.5) shield();
-  // the cape: behind his back, spread under him on the ground
-  dpPoly(F, [[7, -3], [17, -3], [20, -8], [15, -10], [11, -8], [8, -11], [3, -8]], (u, v) => 0.1 + 0.12 * clamp((u + 2) / 18), M_DUSK);
-  // the torso: breastplate, tassets, the belt
-  dpPoly(F, [[-1, -3], [-1, 5], [4, 5], [8, 7], [14, 7], [17, 5], [17, -2], [11, -3.5], [4, -3]], (u, v) => (0.28 + 0.62 * clamp((v + 3) / 10)) * (1 - 0.22 * clamp(u / 17)), M_STONE);
-  dpPoly(F, [[-3, 0], [-3, 5.5], [3.5, 6], [3.5, 0]], (u, v) => 0.3 + 0.4 * clamp(v / 6), M_STONE);
-  dpPoly(F, [[3.5, -3], [3.5, 5.5], [5, 5.5], [5, -3]], 0.26, M_UMBER); dpLine(F, [4, 2], [4, 5.5], 0.88, M_UMBER);
-  dpLine(F, [9, -2], [9, 6.5], 0.1, M_STONE);
-  dpPoly(F, [[16, -2], [16, 4.5], [19, 4], [19, -1.5]], (u, v) => 0.22 + 0.3 * clamp((v + 2) / 6), M_STONE);   // the gorget
+  // the torso, front toward the ground: breastplate (its lit side now his back), tassets, the belt
+  dpPoly(F, [[-1, -3], [-1, 5], [4, 5], [8, 7], [14, 7], [17, 5], [17, -2], [11, -3.5], [4, -3]], (u, v) => (0.3 + 0.6 * clamp((3 - v) / 10)) * (1 - 0.2 * clamp(u / 17)), M_STONE);
+  dpPoly(F, [[-3, -0.5], [-3, 5.5], [3.5, 6], [3.5, -0.5]], (u, v) => 0.3 + 0.4 * clamp((5 - v) / 6), M_STONE);
+  dpPoly(F, [[3.5, -3], [3.5, 5.5], [5, 5.5], [5, -3]], 0.26, M_UMBER); dpLine(F, [4, -3], [4, 0], 0.88, M_UMBER);
+  dpLine(F, [9, -3], [9, 6.5], 0.1, M_STONE);
+  dpPoly(F, [[16, -2], [16, 4.5], [19, 4], [19, -1.5]], (u, v) => 0.22 + 0.3 * clamp((4 - v) / 6), M_STONE);   // the gorget
   leg(nK, nA, 1, 1);
-  if (e < 0.5) shield();
-  // the near arm: across his chest once he is down; flung out as he goes
-  const S = F.to(14.5, 5), El = F.to(lerp(8, 8, e), lerp(8.5, 9 + 6 * fl, 1)), W = F.to(lerp(13.5, 13 + 5 * fl, 1), 8.5 + 8 * fl);
+  // the cape: over his back, slid down his side to the ground behind him
+  dpPoly(F, [[2, -3], [16, -3.5], [18, -5], [12, -6.5], [6, -5.5], [1, -6], [-4, lerp(-4, 2, e)], [-6, lerp(-2, 6, e)]], (u, v) => 0.1 + 0.14 * clamp((u + 6) / 22) - (((u + v) | 0) % 4 === 0 ? 0.03 : 0), M_DUSK);
+  // the helm: on its cheek on the ground ahead, tipped, the plume flopped back over his shoulders
+  const Hc = F.to(22, lerp(1, 3, e)), hf = dpFrame(Hc[0], Hc[1], a - 0.35 * e);
+  dpPoly(hf, [[-5, -4], [-7, -7], [-2, -10], [4, -9], [6, -6]], (u, v) => 0.16 + 0.3 * clamp((u + 6) / 12), M_DUSK);
+  dpPoly(hf, [[-5, -4], [-5, 4], [0, 5.5], [5, 5], [7, 3], [7, -3], [3, -4.5]], (u, v) => (0.3 + 0.6 * clamp((4 - v) / 9)) * (1 - 0.3 * clamp((5 - u) / 10)), M_STONE);
+  dpLine(hf, [2, 0], [2, 5.5], 0.02, M_STONE); dpLine(hf, [6, -2], [6, 1], 0.92, M_UMBER);
+  // the sword arm, flung out ahead along the ground; the pauldron on top
+  const S = F.to(15, -1), El = F.to(lerp(14, 20, e), lerp(-9, 4, e)), W = F.to(lerp(10, 26, e), lerp(-14, 6.5, e));
   dpLimb(S, El, 4.2, 3.6, 0.26, 0.68, M_STONE); dpLimb(El, W, 3.6, 3.2, 0.3, 0.74, M_STONE);
   ellipse(W[0] + 0.5, W[1] + 0.5, 2.1, 2.1, (x) => 0.42 + 0.3 * clamp((x - W[0] + 2) / 4), M_STONE);
-  const pa = F.to(15.5, 6); ellipse(pa[0], pa[1], 4.2, 3.4, (x, y) => 0.55 + 0.4 * clamp((x - pa[0] + 3) / 6) - (((x + y) & 3) === 0 ? 0.08 : 0), M_STONE); put(pa[0] + 1, pa[1] - 1, 0.98, M_STONE);   // the pauldron
-  // the helm: tipped to one side, its plume streaming back along the ground
-  const Hc = F.to(22.5, 1 + 2.5 * e), hf = dpFrame(Hc[0], Hc[1], a + 0.55 * e);
-  dpPoly(hf, [[5, -3], [8, -5], [6, -10], [0, -12], [-4, -10], [-6, -6]], (u, v) => 0.16 + 0.3 * clamp((u + 6) / 14), M_DUSK);
-  dpPoly(hf, [[-5, -4], [-5, 4], [0, 5.5], [5, 5], [7, 3], [7, -3], [3, -4.5]], (u, v) => (0.26 + 0.64 * clamp((v + 4) / 9)) * (1 - 0.35 * clamp((5 - u) / 10)), M_STONE);
-  dpLine(hf, [2, -1], [2, 5.5], 0.02, M_STONE); dpLine(hf, [3, 3], [-1, 3], 0.02, M_STONE); dpLine(hf, [6, 0], [6, 3], 0.92, M_UMBER);
-  // the sword: in the far hand while he falls, then fallen at his side
-  const held = (kk) => { const e2 = DP_E(kk), f2 = dpFrame(H[0], H[1], e2 * 1.5708), g = f2.to(13 + 5 * (1 - e2), 8.5 + 8 * (1 - e2)); return [g[0], g[1], g[0] + (f2.to(0.85, -0.5)[0] - f2.to(0, 0)[0]) * 24, g[1] + (f2.to(0.85, -0.5)[1] - f2.to(0, 0)[1]) * 24]; };
-  dpSword(dpGear(P, held, [cx - 12, fy + 2, cx + 12, fy + 1]));
+  const pa = F.to(15.5, -2); ellipse(pa[0], pa[1], 4.2, 3.4, (x, y) => 0.55 + 0.4 * clamp((pa[1] + 3 - y) / 6) - (((x + y) & 3) === 0 ? 0.08 : 0), M_STONE); put(pa[0] - 1, pa[1] - 2, 0.98, M_STONE);
+  // the sword: out of his hand as it hits the ground, lying beside him
+  const held = (kk) => { const e2 = DP_E(kk), f2 = dpFrame(lerp(cx + 1, cx - 6, e2), lerp(fy - 16, fy - 9, e2), -e2 * 1.5708), g = f2.to(lerp(10, 26, e2), lerp(-14, 6.5, e2)); return [g[0], g[1], g[0] + lerp(6, 22, e2), g[1] + lerp(-20, -1, e2)]; };
+  dpSword(dpGear(P, held, [cx - 6, fy + 2, cx + 18, fy + 1]));
+  FX.sun = null;
 }
 
 // ------------------------------------------------------------------ Hixx
@@ -240,9 +237,8 @@ function dpPriest(cx, fy, P) {
 
 const PRONE_DRAW = { knight: dpKnight, rogue: dpRogue, mage: dpMage, priest: dpPriest };
 // one downed hero: P is the view's pose (systems/downpose.ts); cx his slot, fy the lane's ground line
-function proneHero(id, cx, fy, P, t, walking) {
+function proneHero(id, cx, fy, P, t) {
   mulEllipse(cx - 1, fy, 21, 3, 0.3);
   PRONE_DRAW[id](cx, fy, P);
-  if (P.mode === 'lie' && walking) { const g = TAG; TAG = 0; dpHeels(cx, fy, t); TAG = g; }
   const g = TAG; TAG = 0; dpDust(P, cx, fy); TAG = g;
 }

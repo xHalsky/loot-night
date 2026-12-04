@@ -512,11 +512,11 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
     const ex = n.phase === 'exit' ? exitPose(position) : null;
     const en = n.phase === 'enter' ? enterPose(position) : null;   // the way in (#211): out of the doorway's dark, down off its sill
     const sv = h.strike ? strikeView(h, position) : null;   // Backstab (#228): out of the line
-    const dpose = downPose(h.id, h.downed, h.dfx?.fell ?? (h.downed ? 99 : null), h.dfx?.rise ?? null);
+    const dpose = downPose(h.id, h.downed, h.dfx?.fell ?? (h.downed ? 99 : null), h.dfx?.rise ?? null, n.fallen ? n.fallen.t : null, position);
     const ip = idlePose(h.id, position, n.phase === 'walk' && !holding, holding || n.phase === 'loot', !!(n.corpses && n.corpses.length), h.downed || !!h.strike || !!ex || !!en);
     return { id, x: heroX(position), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / T.SWING_SEC : null,
       ...(ip ? ip : {}),
-      ...(dpose ? { pose: dpose } : {}),   // a downed hero lies down (D1): where he is in the fall, or getting up
+      ...(dpose ? { pose: dpose } : {}),   // a downed hero kneels, a wiped party lies down (D1): where he is in it, or getting up
       ...(sv ? { strike: sv, hide: sv.mode !== 'tell', dy: sv.mode === 'tell' ? 1 : 0 } : {}),
       ...(ex ? { walk: ex.k < 1, fade: ex.k, dy: -Math.round(ex.k * 5), hide: ex.k >= 1 } : {}),
       ...(en ? { walk: en.walking, fade: en.k, dy: -Math.round(en.k * 5), hide: en.k >= 1 } : {}) };

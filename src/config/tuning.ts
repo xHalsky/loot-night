@@ -802,20 +802,26 @@ export const T = {
     rise: 0.6,        // a revive: the relight sweeps across the group this long
     riseGap: 0.12,    // revives together: their chimes this far apart
   },
-  // A downed hero lies down (D1, claude/loot-night-down-pose.md; art only, nothing here is read by a rule). The fall is timed
-  // to the death cry's body-fall thump (measured in the baked takes: knight 1.42 to 1.46 s, rogue 0.99 to 1.06, mage
-  // 1.55 to 1.64, priest 1.61 to 1.68), so the topple lands with it; before that he reels and sinks to his knees as he
-  // cries out. The get-up is the fall played back under the relight sweep (DOWN_FX.rise).
+  // A downed hero kneels, a wiped party lies down (D1, claude/loot-night-down-pose.md; art only, nothing here is read by a
+  // rule). Down while the party lives, he reels and sinks to his knees, dark, and limps along on the walk (he can still
+  // be revived). When the last one dies the bodies come out: his fall is timed to his cry's body-fall thump (measured in
+  // the baked takes: knight 1.42 to 1.46 s, rogue 0.99 to 1.06, mage 1.55 to 1.64, priest 1.61 to 1.68), and the ones
+  // already kneeling go over in turn. A revive gets him up off his knees under the relight sweep (DOWN_FX.rise).
   DOWN_POSE: {
-    contact: { knight: 1.45, rogue: 1.03, mage: 1.58, priest: 1.65 } as Record<string, number>,   // seconds from his death to the ground (the cry's thump)
-    topple: 0.22,     // the last of that: the spine going over (the spec's 0.45 to 0.5 s beat)
+    contact: { knight: 1.45, rogue: 1.03, mage: 1.58, priest: 1.65 } as Record<string, number>,   // the wipe's last death: seconds from it to the ground (the cry's thump)
+    topple: 0.22,     // the spine going over, onto the ground (only in a wipe)
     reel: 0.12,       // a hit-recoil shift (the spec's stagger)
     kneel: 0.4,       // sunk onto his knees by here (from the reel)
-    sink: 9,          // ... this many px down (the standing drawing's own body shift)
+    darkSec: 0.6,     // his light gone by here (kneeling, before the wipe)
+    sink: 9,          // kneeling: this many px down (the standing drawing's own body shift)
     recoil: 3,        // ... and this many px back
+    limp: 5,          // limping on the walk: hunched this many px, plus the bad leg's dip
+    limpDip: 2,       // ... the dip
+    wipeAt: 0.5,      // a wipe: those already kneeling go over from this long after it, the front first ...
+    wipeStagger: 0.15,   // ... each this much after the one in front
     dust: 0.35,       // the puff at contact lasts this long
     clatter: 0.2,     // dropped gear flies to where it lies in this long
-    standUp: 0.25,    // the get-up's last part: knees to feet (the first part, DOWN_FX.rise - this, is the topple played back)
+    wipeTone: 0.85,   // in a wipe the bodies come up to this tone over the hold, under the light on them (else lost against the floor)
     dark: 0.55,       // the dead tone: the figure's light times this (today's 0.3 lifted: a body this low against the floor was lost at 0.3; 0.45 still murky, Paweł: 0.55)
   },
   // Paweł's two calls on #235, off until he says so: the dead hero's portrait greyscale with a tombstone (b), and his

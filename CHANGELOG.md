@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.177.0 (2026-12-04)
+
+**A downed hero kneels; a wiped party lies down** (D1 #262; docs/design/dungeon.md "A downed hero kneels; a wiped party lies down"). Art only.
+- Paweł on 0.176.0: a downed hero can still be revived, so he no longer lies down. He reels and sinks to his knees, dark (0.55),
+  and on the walk **limps** along with the party, hunched, the bad leg's step short and dipping. A revive gets him up off his
+  knees under the relight sweep.
+- **The prone bodies are the wipe's:** when the last hero dies he falls all the way, landing on his cry's thump, and the ones
+  kneeling go over in turn (from 0.5 s, front first, 0.15 s apart).
+- **Dutch falls forward onto his shield** (Paweł), head toward the enemy, sword arm flung out ahead; the others as in 0.176.0.
+- **The hold shows the bodies:** its vignette closes in on the party, not the screen's centre, a cold light comes up on them,
+  and their tone rises to 0.85 over the 2 s (`DOWN_POSE.wipeTone`). Before, the party at the screen's left edge was gone into
+  the dark by about 1.5 s.
+- Tests: `npm test` 58 of 58, `test/downed.py` and `test/fallen.py` pass. Stills: `test/scripts/down_pose_stills.py`. Balance: none.
+
 ## 0.176.0 (2026-12-04)
 
 **A downed hero lies down** (D1 #262; docs/design/dungeon.md "A downed hero lies down"; spec: the project doc `claude/loot-night-down-pose.md`). Art only.
