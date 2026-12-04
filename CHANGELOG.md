@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.175.0 (2026-12-04)
+
+**Discard by dragging onto the fight, and the T key** (#257; docs/design/loot.md; spec: the project doc `claude/loot-night-discard-drag.md`).
+- Drag a bag item, a worn piece, a map or a feather onto the dungeon battle area and release: it is destroyed, nothing back.
+  While you drag, the picture gets a crimson veil and the plate "Release to discard", the bin glows, and the field ignores
+  pillar hover, the goblin and the skill bar. No zone in town, on the floor map, at a curio, over the phone, Energy break or
+  Cuddle, on the death screen or in Excel. Released elsewhere: it flies back. Equip is still the party cards and gear slots.
+- Protection: a locked item is refused ("nuh-uh", no veil). Common, uncommon, rare, maps and feathers go at once with the feed
+  line "Discarded: <name>." in their colour. Epic, legendary and unidentified ones open a confirm card in the Item details spot
+  (Discard / Keep, the grey cross and Esc are Keep, T again is Discard); the item stays until you choose.
+- T on a hovered item (bag, gear, map, feather) follows the same rules, in town and in the dungeon.
+- A discard is never a floor drop: no pillar, no hold timer. With the BAG FULL card open, the drag or T swaps the item for the new
+  drop, as clicking it does; with a floor drop waiting, discarding frees the slot and the hold keeps running.
+- First time the bag is full, the tutorial pointer (`bagfull`, rev 2) says "Drag an item onto the fight, or hover it and press T,
+  to throw it away." The spec asked for a pinned feed tip, which stopped existing with #141; the pointer is the same slot today.
+- The trash can, Drop, auto-salvage, locking and Light Fingers are unchanged. Tests: `test/discard.ts` (rules, in `npm test`),
+  `test/discard.py` (the drag, the card and T in the browser). No balance change.
+- For Paweł's review (his calls): the field discards even over hero sprites; no zone in town; T again confirms; the tip; the
+  feed line.
+
 ## 0.174.2 (2026-12-04)
 
 **Elites drop more on floors 1 to 4** (#255, 3; docs/design/dungeon.md, Gear supply). Paweł's pick after 0.174.1: more early

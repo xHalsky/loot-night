@@ -30,7 +30,7 @@ import { nightHeld, nudgeLetsGo, nudgeAge, letsGoHint } from './ui/hold';
 import * as hold from './ui/hold';
 import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS } from './data/heroes';
 import { queueAbility, abilityUnlocked } from './systems/battle';
-import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem } from './systems/bag';
+import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem, discardItem, discardYes, discardKeep } from './systems/bag';
 import { skipDrop, rollBattleDrops, genItem, itemEntry, mapEntry, toggleLock, isLocked, takeDrop, lootSpace } from './systems/loot';
 import { takeGold } from './systems/gold';
 import { spawnGoblin } from './systems/goblin';
@@ -70,7 +70,7 @@ import { toggleAutocast, buyNode, respec } from './systems/tree';
 import type { NodeId } from './data/trees';
 import type { HeroId, Slot } from './core/state';
 import { setRpgTip, rpgTipShown, type RpgTip } from './render/liveRpg';
-import { setPanelPtr, shakeDx } from './render/rpgView';
+import { setPanelPtr, setFieldPtr, shakeDx } from './render/rpgView';
 import { canWear } from './systems/gear';
 import { drawLiveRpg, liveHitAt, liveShown, livePointer, liveDragStart, liveDragEnd, liveDragging, drawLivePanel, panelHitAt, livePanelShown, liveDrewAt, liveHitsNow, panelHitsNow } from './render/liveRpg';
 import { PK } from 'virtual:pagekit';
@@ -315,6 +315,8 @@ const actions: Record<string, (arg: string) => void> = {
   ability: a => { const [h, s] = a.split(',').map(Number); queueAbility(h, s); },
   bag: id => clickBagSlot(id),
   closeSel: () => closeSelection(),
+  discardYes: () => { discardYes(); setPanelPtr({ binAt: performance.now() }); },   // the confirm card (#257)
+  discardKeep: () => discardKeep(),
   equip: a => equipOn(Number(a)),
   dropSel: () => dropSelected(),
   useSel: () => useSelected(),
@@ -489,13 +491,23 @@ function pickUp(key: string) { window.setTimeout(() => { if (inv?.key === key &&
 function dropAt(ev: PointerEvent): string {
   const under = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null;
   const dropEl = under?.closest('[data-drop]') as HTMLElement | null;
+  if (under?.id === 'rpgArea' && fieldZoneOn()) return 'field';   // the fight takes a discard (#257)
   return under?.id === 'spArea' ? panelDrop(ev) : dropEl?.dataset.drop ?? '';
+}
+/** The battle area takes a dragged item as a discard (#257) only in the dungeon with nothing over it: not in town, on the
+ *  floor-choice map, at a curio's window, over the phone, the Energy break or the Cuddle, the death screen, a pause or
+ *  a window of the game's own. (In Excel or mid alt-tab the canvas is hidden and cannot be hit at all.) */
+function fieldZoneOn(): boolean {
+  const g = S.g, n = g.night;
+  if (!n || g.paused || g.howto || inspectOpen || tutHolds() || n.photo || caughtT(performance.now()) >= 0) return false;
+  return n.location === 'dungeon' && n.monitor === 'rpg' && n.monitorOff <= 0 && !n.switching && !n.game && !n.fallen
+    && n.phase !== 'mapChoice' && n.phase !== 'curio' && n.phase !== 'fallen' && !n.paths;
 }
 /** A bag item whose drop target can't wear it (class gear, #113): a party card under it, else the selected hero. Over
  *  the trash can: a locked item (#148). */
 function dragBad(key: string, over: string): boolean {
   const [kind, a, b] = key.split(':');
-  if (over === 'trash') return !!(kind === 'bag' ? isLocked(a) : kind === 'gear' && S.g.heroes[Number(a)]?.gear[b as 'weapon']?.locked);   // the trash can keeps a locked item out (#148)
+  if (over === 'trash' || over === 'field') return !!(kind === 'bag' ? isLocked(a) : kind === 'gear' && S.g.heroes[Number(a)]?.gear[b as 'weapon']?.locked);   // the trash can keeps a locked item out (#148)
   const e = kind === 'bag' ? S.g.bag.find(x => x.id === a) : undefined;
   if (!e || e.kind !== 'item') return false;
   const [dk, dv] = over.split(':'), h = S.g.heroes[dk === 'hero' ? Number(dv) : N().heroTab];
@@ -532,14 +544,16 @@ document.addEventListener('pointermove', ev => {
       if (entry && inv.shot) setPanelPtr({ lift: kind === 'bag' ? `bag:${a}` : `gear:${b}`, hover: null });   // in your hand: its square is empty
     }
     if (inv.moved) {
+      const zoneItem = (inv.key.startsWith('bag:') || inv.key.startsWith('gear:')) && fieldZoneOn() && !dragBad(inv.key, 'field');
+      setFieldPtr({ zone: zoneItem, hot: zoneItem && (document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null)?.id === 'rpgArea' });
       const half = inv.ring ? inv.ring.width : 20; ghost().style.left = `${p.x - half}px`; ghost().style.top = `${p.y - half}px`; hover.key = '';
       if (inv.ring && inv.shot) {
         const over = dropAt(ev), bad = dragBad(inv.key, over);
         if (bad !== inv.bad) { inv.bad = bad; ghostCell(inv.shot, bad, inv.ring); }
         if (over !== inv.over) {
-          inv.over = over; setPanelPtr({ trash: over === 'trash' });
+          inv.over = over; setPanelPtr({ trash: over === 'trash' || over === 'field' });   // over the fight the bin glows too: it is a discard (#257)
           ghostShakeAt = 0; ghost().style.transition = 'transform 0.08s'; ghost().style.transform = over === 'trash' && !bad ? `scale(${T.TRASH_GHOST_SCALE})` : '';   // over the trash can it shrinks, going in (#148)
-          if (bad && /^(slot|hero|trash)/.test(over)) { ghost().style.transition = ''; shakeGhost(); }   // onto a slot or a card it can't go on (or a locked item onto the trash)
+          if (bad && /^(slot|hero|trash|field)/.test(over)) { ghost().style.transition = ''; shakeGhost(); }   // onto a slot or a card it can't go on (or a locked item onto the trash)
         }
       }
     }
@@ -564,12 +578,17 @@ document.addEventListener('pointerup', ev => {
       else if (kind === 'bag' && dk === 'hero') went = equipItemOn(a, Number(dv));
       else if (kind === 'gear' && dk === 'bag') went = unequip(Number(a), b);
       else if (kind === 'hero' && dk === 'hero' && dv !== a) actions.swap(`${a},${dv}`);
+      else if (dk === 'field' && (kind === 'bag' || kind === 'gear')) {   // dropped on the fight (#257): a discard, not a floor drop
+        const id = kind === 'bag' ? a : S.g.heroes[Number(a)]?.gear[b as 'weapon']?.id;
+        if (kind === 'bag' && N().dropPopup) { clickBagSlot(a); went = !S.g.bag.some(e => e.id === a); }   // Bag full: what clicking that bag item does (swap it for the new drop)
+        else if (id) { went = discardItem(id) === 'gone'; if (went) setPanelPtr({ binAt: performance.now() }); }
+      }
       else if (dk === 'trash' && (kind === 'bag' || kind === 'gear')) {   // into the trash can, gone (#148): no question asked
         went = trashItem(kind === 'bag' ? { bag: a } : { hero: Number(a), slot: b });
         if (went) setPanelPtr({ binAt: performance.now() });
       }
     }
-    setPanelPtr({ trash: false });
+    setPanelPtr({ trash: false }); setFieldPtr({ zone: false, hot: false });
     // an item that didn't go anywhere goes back to its square (#113); anything else, the ghost just goes
     if (moved && ring && rect && !went) ghostHome(rect, kind === 'bag' ? `bag:${a}` : `gear:${b}`, kind === 'bag' ? a : '');
     else ghostDone();
@@ -675,6 +694,7 @@ el('rpgArea').addEventListener('pointerup', () => {
   else if (d.to >= 0 && d.to !== d.from) actions.swap(`${d.from},${d.to}`);
 });
 el('rpgArea').addEventListener('pointermove', ev => {
+  if (inv?.moved) { livePointer(null); (el('rpgArea') as HTMLElement).style.cursor = 'default'; return; }   // a dragged item is over the fight (#257): no pillar names, no goblin, no skill tips
   const [x, y] = rpgXY(ev), h = liveHitAt(x, y), p = toStage(ev);
   livePointer([x, y]);
   (el('rpgArea') as HTMLElement).style.cursor = liveDragging() ? 'grabbing' : h?.act === 'hero' || h?.act === 'heroTab' ? 'grab' : h?.act ? 'pointer' : 'default';
@@ -843,6 +863,7 @@ window.addEventListener('keydown', ev => {
   if (g.howto) { if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); if (g.voice) voiceOk(); else actions.howtoClose(''); } return; }   // the boys' chat: Let's go (Enter, Space or Esc); the night waits
   if (ev.key === 'Escape' && !g.paused && n.monitor === 'excel' && !n.switching && !n.game && (n.q4.focus || q4PromoOn())) { ev.preventDefault(); q4Key('Escape', false, false); return; }   // Q4: Esc leaves the macros (or closes HR's mail)
   if (ev.key === 'Escape' && g.paused && recordOpen) { recordOpen = false; return; }   // the record: back to pause (#194)
+  if (ev.key === 'Escape' && n.discardAsk && !g.paused && n.monitor !== 'excel') { ev.preventDefault(); discardKeep(); return; }   // Esc on the discard card is Keep (#257)
   if (ev.key === 'Escape') { if (planOpen) { planOpen = false; return; } if (g.night?.photo) { closePhoto(); return; } g.paused = !g.paused; return; }   // her photo (#92): Esc closes it
   if (g.paused) return;
   if (n.switching) { ev.preventDefault(); return; }
@@ -854,6 +875,18 @@ window.addEventListener('keydown', ev => {
   if (k === 'h' && handsFree && on('headset')) { toggleHeadset(); return; }
   if (k === 'g' && !n.game) { monsterKey(); return; }   // Goblin Fuel: the Drink button on the YOU card, its G keycap (V3)
   if (k === 'l' && hover.key && n.monitor !== 'excel') { const [kind, a, b] = hover.key.split(':'); const id = kind === 'bag' ? a : S.g.heroes[Number(a)]?.gear[b as 'weapon']?.id; if (id) toggleLock(id); return; }
+  if (k === 't' && n.monitor !== 'excel' && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {   // T: discard the hovered item (#257); on the confirm card, T again discards
+    if (n.discardAsk) { ev.preventDefault(); actions.discardYes(''); return; }
+    if (hover.key) {
+      const [kind, a, b] = hover.key.split(':'), id = kind === 'bag' ? a : kind === 'gear' ? S.g.heroes[Number(a)]?.gear[b as 'weapon']?.id : null;
+      if (id) {
+        ev.preventDefault();
+        if (kind === 'bag' && n.dropPopup) { clickBagSlot(id); return; }   // Bag full: as clicking it (swap it for the new drop)
+        if (discardItem(id) === 'gone') setPanelPtr({ binAt: performance.now() });
+        return;
+      }
+    }
+  }
   // The phone is touch only (#54, 3.2): no keys answer it. A call on speaker leaves your hands free, so the skill
   // keys and the rest still work while it lasts.
   if (n.game && !(n.game.kind === 'phone' && n.game.speaker)) {

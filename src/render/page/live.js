@@ -481,6 +481,17 @@ function spottedMark(cx, by, k) { sprite(Math.round(cx) - 3, by - SPOTTED.length
 const LIVE_HERO = { knight: 0, rogue: 1, mage: 2, priest: 3 };
 const LIVE_SEE = { k: 0, t: null }, SEE_RATE = 7;   // the front layer's see-through, 0 to 1, eased at SEE_RATE per second (#213)
 const LIVE_IDX = { crimson: 'crimson', gold: 'gold', moon: 'moon', moss: 'g6', heal: 'g6', bone: 'u6', pale: 'pale', arcane: 'arcane', stone: 's6', dusk: 'd5' };
+// The fight while an item is dragged (#257): a crimson dither over the whole picture (the share of its pixels in d.k, denser
+// with the pointer over it), a crimson border, and on a flat plate (not on the texture) the words "Release to discard".
+function discardVeil(d, t) {
+  for (let y = 0; y < GS_H; y++) for (let x = 0; x < BA_W; x++) if (d.k > BAYER8[((y & 7) << 3) | (x & 7)]) putI(x, y, ((x + y) & 3) === 0 ? P.crimson : P.wine);
+  const pulse = d.hot || Math.sin(t * 7) > -0.2;
+  for (let i = 0; i < BA_W; i++) for (const yy of [0, 1, GS_H - 2, GS_H - 1]) if (pulse || (i & 2)) putI(i, yy, yy === 0 || yy === GS_H - 1 ? P.crimson : P.wine);
+  for (let j = 0; j < GS_H; j++) for (const xx of [0, 1, BA_W - 2, BA_W - 1]) if (pulse || (j & 2)) putI(xx, j, xx === 0 || xx === BA_W - 1 ? P.crimson : P.wine);
+  const s = 'Release to discard', tw = measure(s, 'micro'), pw = tw + 14, ph = 17, px = Math.round((BA_W - pw) / 2), py = 64;
+  rectI(px, py, pw, ph, P.crimson); rectI(px + 1, py + 1, pw - 2, ph - 2, P.void);
+  text(s, Math.round(BA_W / 2), py + 4, 'micro', d.hot ? P.moon : P.pale, { align: 'c' });
+}
 function liveBattleArea(ctx, vm, t) {
   LIVE_HITS = []; LIVE_VM = vm;
   setRes(BA_W, GS_H, BAR_Y); CX = 167;
@@ -623,6 +634,8 @@ function liveBattleArea(ctx, vm, t) {
   if (vm.heroCard) tipCard(clamp(Math.round(vm.heroCard.x - 75), 2, W - 152), 34, 150, vm.heroCard.lines.map(([k, s]) => [k, s, null]));
   if (vm.tip) liveTip(vm.tip);
   if (vm.drag) ghostPortrait(vm.drag.id, Math.round(vm.drag.x - 11), Math.round(vm.drag.y - 12));
+  if (vm.discard) discardVeil(vm.discard, t);   // an item in your hand over the fight: a discard (#257)
+  if (vm.discard) LIVE_HITS = [];   // while dragging the field ignores everything else: no pillar names, no goblin, no skill tips
   if (vm.fallen) fallenHold(F, r, vm.fallen);   // the party has fallen (#234): the HUD out, the light dimming, the vignette closing in
   composeInto(ctx, F, r, 0);
   return LIVE_HITS;

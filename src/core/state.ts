@@ -262,6 +262,7 @@ export interface Night {
   fresh: { id: string; t: number }[];                       // bag slots that just received loot (blink)
   reject: { id: string; t: number; glow?: number } | null;  // a bag item that wouldn't go on (#113): it shakes in its square for t s; its class's portrait glows for glow s (#121)
   dropPopup: { entry: BagEntry; t: number } | null;
+  discardAsk?: string | null;      // the confirm card for an epic, a legendary or an unidentified item dragged to the fight or hit with T (#257): its id, in the bag or worn; it stays until Discard or Keep
   reserve: { defId: string; elite: boolean }[];   // the pack waiting off screen (#52, 1.3)
   run: RunState | null;                           // the run since the town portal (#52, 1.4)
   paths: PathCard[] | null; safest: number; mapAway: number; bossWait?: boolean;   // the route choice at a floor's end (#52, 1.5); bossWait: the party has said it waits at a boss's door (#255)

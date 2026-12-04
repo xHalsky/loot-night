@@ -207,6 +207,37 @@ it and the lid jumps higher; let go, the lid claps shut (`TRASH_CLAP_SEC` 0.35 s
 the item in hand gets the crimson ring and shakes, flies back, and the feed says "Locked. Unlock it first (L)."
 Hovered, the bin's tooltip: "Trash. Drag an item here to destroy it. No way back." `python3 test/trash.py` plays it.
 
+**Discard by dragging onto the fight, and the T key** (#257, Paweł; spec: the project doc `claude/loot-night-discard-drag.md`). Two faster
+ways to throw an item away, next to the bin, the Drop button and locking, which stay.
+- **The fight is a discard zone while you drag.** Release a bag item, a worn piece, a map or a feather over the dungeon battle
+  area (the whole canvas: the picture, the band, the hero sprites) and it is destroyed, nothing back. Equip stays on the side
+  panel's party cards and gear slots: the field means discard, the panel means equip. The zone exists only during a drag:
+  a crimson dither over the picture (`DISCARD_TINT`, `DISCARD_TINT_HOT` with the pointer over it), a crimson border, and on a
+  flat plate "Release to discard" (Micro 5, 11 px); the bin's lid is already up and it glows too. While dragging, the field
+  ignores pillar hover, the goblin and the skill bar. A drag does not pause the game. **No zone** in town, on the floor-choice
+  map, at a curio's window, over the phone, the Energy break or the Cuddle, on the death screen, over a pause or a window of
+  the game's own, or in Excel (the canvas is hidden); the bin and T work there. Let go anywhere else: the drag cancels and
+  the item flies back.
+- **A discard is not a floor drop.** The item never becomes a pillar and never starts a hold timer; it crumples with the bin's
+  sound and clap. One feed line in its colour: "Discarded: <name>." (the bin keeps its own "Destroyed <name>.").
+- **Protection** (the field sits beside the hero cards, so an overshoot must not silently destroy a good item). Locked: refused
+  with the "nuh-uh", the item returns, no tint. Common, uncommon, rare, maps and feathers: gone at once. Epic, legendary and
+  anything unidentified (?) (`DISCARD_CONFIRM_FROM` 3): the Item details card is replaced by a confirm in the same spot
+  ("Discard?", the item, "Discard <name>? It is gone for good, for nothing.", **Discard** crimson and **Keep** moss; the
+  frame is the danger frame of Bag full). The grey cross and Esc are Keep (Esc does not pause while the card is open);
+  T again is Discard. The item stays where it is while the card is open, and nothing slows. (Bag full: new drop outranks
+  the card until it resolves.)
+- **T** on a hovered bag item, worn piece, map or feather does the same, with the same rules; it works wherever the bin works
+  (town and dungeon), not in Excel, and not with the keys held by a window (the inspect window, the how-to, her screen).
+  Not X: character skills have it.
+- **Bag full.** With a floor drop waiting (manual pickup), discarding frees a slot and the floor item is clicked as usual;
+  its hold timer keeps running. With the BAG FULL card open, dragging to the field (or T) does what clicking that bag item
+  does: it swaps the item for the new drop.
+- **First time the bag is full** the tutorial pointer on the bin says "Drag an item onto the fight, or hover it and press T,
+  to throw it away." (`bagfull`, rev 2, `data/tutorial.ts`). The spec asked for a pinned feed tip; there are none since #141, so
+  the existing first-time pointer carries the line.
+`python3 test/discard.py` plays the field, the card and T in the browser; `npx tsx test/discard.ts` checks the rules.
+
 **Power** (Destiny's Light level). Every item has a power: `POWER_PER_ILVL` (10) × item level × the rarity
 multiplier, the same scale that sets its stats (unidentified items count as 0 until identified). A hero's
 Power is the average of their 6 slots, an empty slot counting as 0, so filling an empty slot matters as much
@@ -356,6 +387,13 @@ into Souls as they land.
   compare at a glance. The average-of-slots rule (Destiny) rewards filling empty slots, and the "!" points
   at who is falling behind. Rejected: summing stats into a score (hides what the item is good for).
 
+- **Discard by dragging onto the fight, and T** (0.175.0, #257; Paweł, 2026-12-04): throwing an item away mid-dungeon meant the small bin
+  or Item details then Drop. The whole battle area takes a dragged item, hero sprites included (Paweł's call for review: field =
+  discard, panel = equip), but only while dragging; epic and up and unidentified ask first because the zone sits beside the
+  hero cards. T on a hovered item does the same; T again confirms (for review). Rejected: a floor drop (it would be a pillar
+  again, and rare and up would start a hold), X for the key (skills), a zone in town (the map's buildings are service
+  targets), a confirm for every rarity (a drag should be fast), the first-time tip as a pinned feed line (no tips in the feed
+  since #141: the tutorial pointer carries it).
 - **A trash can, with no confirmation** (0.104.0, #148; Paweł, 2026-11-28): there was no way to throw an item away
   outside town (Salvage and the Merchant are town services), so a full bag in the dungeon meant skipping drops. The
   bin sits where the eye ends on the bag, one tan tin (its crimson lid of 0.104.0 went in 0.105.0: Paweł wanted it

@@ -12,6 +12,7 @@ import { legendOn, setPieces, canWear } from '../systems/gear';
 import { specialText } from '../systems/affixes';
 import { itemPower, heroPower } from '../systems/stats';
 import { entryName, cap } from '../systems/loot';
+import { discardLookup } from '../systems/bag';
 import { BLESSINGS, type BlessingId } from '../data/blessings';
 
 export type Line = [string, string];
@@ -73,6 +74,19 @@ export function popView(): PopView | null {
   if (n.dropPopup) {
     const p = n.dropPopup, e = p.entry;
     return { full: true, cell: e, lines: [['k:crimson', 'Bag full: new drop'], ...entryBody(e).slice(0, 6), ['b', 'Click a bag item below to swap it for this one.']], buttons: [{ label: `Leave it (${Math.ceil(p.t)} s)`, act: 'skipDrop', arg: '', kind: 'plain', tip: 'Leave it\nYour bag is full, so the new drop stays behind. When the timer runs out, it is left behind anyway.' }], close: false, timer: Math.max(0, Math.min(1, p.t / T.DROP_WAIT_SEC)) };
+  }
+  if (n.discardAsk) {   // an epic, a legendary or an unidentified item dragged to the fight or hit with T (#257): ask first
+    const d = discardLookup(n.discardAsk);
+    if (!d) n.discardAsk = null;
+    else {
+      const it = d.entry ? (d.entry.kind === 'item' ? d.entry.item : null) : null;
+      const body: Line[] = d.entry ? entryBody(d.entry).slice(0, 4) : [['h:' + (it?.rarity ?? 'common'), d.name]];
+      const lines: Line[] = [['k:crimson', 'Discard?'], ...body, ['b', `Discard ${d.name}? It is gone for good, for nothing.`]];
+      return { full: true, cell: d.entry ?? null, lines, buttons: [
+        { label: 'Discard', sub: 'T', act: 'discardYes', arg: '', kind: 'drop', tip: 'Discard\nGone for good, for nothing. T again does the same.' },
+        { label: 'Keep', act: 'discardKeep', arg: '', kind: 'use', tip: 'Keep\nIt stays where it is. Esc does the same.' },
+      ], close: true };
+    }
   }
   if (!n.selected) return null;
   const e = S.g.bag.find(x => x.id === n.selected);

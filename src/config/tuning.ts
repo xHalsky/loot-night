@@ -391,6 +391,8 @@ export const T = {
   GHOST_RETURN_SEC: 0.16,         // an item let go where it can't go flies back to its square in this long
   TRASH_GHOST_SCALE: 0.6,         // the item in hand shrinks to this over the trash can, so the bin and its glow show round it (#148)
   TRASH_DROP_W: 90,               // the trash takes a dragged item anywhere this wide along the panel's footer, from its right edge (#227; the bin is 17)
+  DISCARD_CONFIRM_FROM: 3,        // discard by drag or T (#257): an item of this rarity index (RARITIES: 3 = epic) or above, or an unidentified one, asks first; the rest go at once
+  DISCARD_TINT: 0.25, DISCARD_TINT_HOT: 0.5,   // the battle area's crimson veil while an item is dragged: the share of its pixels, and with the pointer over it
   TRASH_CLAP_SEC: 0.35,           // the bag's trash can (#148): its lid claps shut over this long after an item goes in
   POWER_PER_ILVL: 10,             // item power = 10 x item level x rarity multiplier; hero Power = average of 6 slots
   POWER_BEHIND: 0.85,             // a hero under this share of the party's best Power gets a 'needs gear' tag

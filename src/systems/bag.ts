@@ -1,5 +1,5 @@
-import { S, N, type Item } from '../core/state';
-import { removeEntry, entryName, swapDrop , isLocked } from './loot';
+import { S, N, RARITIES, type Item, type BagEntry } from '../core/state';
+import { removeEntry, entryName, entryColor, swapDrop, isLocked, cap } from './loot';
 import { useFeather } from './dungeon';
 import { maxHp } from './stats';
 import { toastAs } from '../core/fx';
@@ -17,7 +17,8 @@ export function clickBagSlot(id: string) {
   sfx.ui();
 }
 
-export function closeSelection() { N().selected = null; }
+/** The window's close box: the discard card's grey cross is Keep (#257), else it closes the item window. */
+export function closeSelection() { const n = N(); if (n.discardAsk) { n.discardAsk = null; return; } n.selected = null; }
 
 export function equipOn(heroIdx: number) { const n = N(); if (n.selected) equipItemOn(n.selected, heroIdx); }
 
@@ -80,14 +81,14 @@ export function unequip(heroIdx: number, slot: string): boolean {
 /** The trash can (#148, loot.md): an item dragged onto it is gone for good, no question asked and nothing back (Salvage
  *  is the paid way out). A bag entry, or a piece a hero wears (his HP keeps its share, as unequip). A locked item stays:
  *  the lock is the player's own "keep this". True when it went. */
-export function trashItem(from: { bag: string } | { hero: number; slot: string }): boolean {
+export function trashItem(from: { bag: string } | { hero: number; slot: string }, say = true): boolean {
   if ('bag' in from) {
     const e = S.g.bag.find(x => x.id === from.bag);
     if (!e) return false;
     if (e.kind === 'item' && e.item.locked) { toast('Locked. Unlock it first (L).', '#f2c46b'); sfx.refuse(); return false; }
     removeEntry(e.id);
     const n = N(); n.fresh = n.fresh.filter(f => f.id !== e.id);
-    toast(`Destroyed ${entryName(e)}.`, '#c9a46a');
+    if (say) toast(`Destroyed ${entryName(e)}.`, '#c9a46a');
   } else {
     const h = S.g.heroes[from.hero], it = h?.gear[from.slot as Item['slot']];
     if (!it) return false;
@@ -95,8 +96,55 @@ export function trashItem(from: { bag: string } | { hero: number; slot: string }
     const ratio = h.hp / maxHp(h);
     delete h.gear[from.slot as Item['slot']];
     if (!h.downed) h.hp = Math.max(1, Math.min(maxHp(h), Math.round(maxHp(h) * ratio)));
-    toast(`Destroyed ${it.identified ? it.name : 'an unidentified item'}.`, '#c9a46a');
+    if (say) toast(`Destroyed ${it.identified ? it.name : 'an unidentified item'}.`, '#c9a46a');
   }
   sfx.trash();
+  return true;
+}
+
+// ---- Discard by dragging onto the fight, and the T key (#257, docs/design/loot.md) ----
+
+export type DiscardRef = { bag: string } | { hero: number; slot: string };
+/** An item (bag entry, map, feather or worn piece) by its id, with what the discard rules need: its name and colour for
+ *  the feed, whether it is locked, whether it asks first (epic and up, or unidentified: T.DISCARD_CONFIRM_FROM; maps and
+ *  feathers have no rarity here and never ask). */
+export function discardLookup(id: string): { ref: DiscardRef; name: string; color: string; locked: boolean; asks: boolean; entry?: BagEntry } | null {
+  const e = S.g.bag.find(x => x.id === id);
+  if (e) {
+    const it = e.kind === 'item' ? e.item : null;
+    return { ref: { bag: id }, name: entryName(e), color: entryColor(e), locked: !!it?.locked, asks: !!it && (!it.identified || RARITIES.indexOf(it.rarity) >= T.DISCARD_CONFIRM_FROM), entry: e };
+  }
+  for (let i = 0; i < S.g.heroes.length; i++) {
+    for (const slot of Object.keys(S.g.heroes[i].gear)) {
+      const it = S.g.heroes[i].gear[slot as Item['slot']];
+      if (it && it.id === id) return { ref: { hero: i, slot }, name: it.identified ? it.name : `??? Unidentified ${cap(it.rarity)}`, color: entryColor({ kind: 'item', id, item: it }), locked: !!it.locked, asks: !it.identified || RARITIES.indexOf(it.rarity) >= T.DISCARD_CONFIRM_FROM };
+    }
+  }
+  return null;
+}
+/** Throw an item away by dragging it onto the fight or hitting T on it (#257). 'locked': refused, nothing happens
+ *  (the same "nuh-uh" as the trash can); 'ask': epic and up or unidentified, the confirm card is open and the item stays
+ *  where it is; 'gone': destroyed, nothing back, one feed line in its colour. Never a floor drop: no pillar, no hold timer. */
+export function discardItem(id: string): 'gone' | 'ask' | 'locked' | 'none' {
+  const d = discardLookup(id);
+  if (!d) return 'none';
+  if (d.locked) { toast('Locked. Unlock it first (L).', '#f2c46b'); sfx.refuse(); return 'locked'; }
+  if (d.asks) { N().discardAsk = id; sfx.ui(); return 'ask'; }
+  return destroyDiscarded(d) ? 'gone' : 'none';
+}
+/** Discard on the confirm card (the button, or T again). */
+export function discardYes() {
+  const n = N(), id = n.discardAsk; n.discardAsk = null;
+  const d = id ? discardLookup(id) : null;
+  if (!d) return;
+  if (d.locked) { toast('Locked. Unlock it first (L).', '#f2c46b'); sfx.refuse(); return; }   // locked while the card was open
+  destroyDiscarded(d);
+}
+export function discardKeep() { N().discardAsk = null; sfx.ui(); }
+function destroyDiscarded(d: NonNullable<ReturnType<typeof discardLookup>>): boolean {
+  const n = N();
+  if (!trashItem(d.ref, false)) return false;
+  if (n.discardAsk) n.discardAsk = null;
+  toast(`Discarded: ${d.name}.`, d.color);
   return true;
 }

@@ -59,7 +59,7 @@ export const TUT: Record<string, TutDef> = {
   mood: { form: 'pointer', rev: 1, group: 'hiding', title: 'Her mood', body: 'When the last heart goes, she pulls the plug.', target: 'hearts', side: 'right', excel: true },
   flow: { form: 'pointer', rev: 1, group: 'party', title: 'Flow', body: 'Watch the fight and the party hits harder. Look away and it falls.', target: 'flow', side: 'below' },
   outpos: { form: 'lesson', rev: 1, group: 'party', title: 'Out of position', body: `He fights at ${pct(T.OUT_OF_POSITION_MULT)}%. Drag him onto a hero to swap back.`, target: 'outHero', side: 'above' },
-  bagfull: { form: 'pointer', rev: 1, group: 'party', title: 'Bag full', body: 'Salvage, sell in town, or drag it to the trash.', target: 'trash', side: 'left' },
+  bagfull: { form: 'pointer', rev: 2, group: 'party', title: 'Bag full', body: 'Drag an item onto the fight, or hover it and press T, to throw it away.', target: 'trash', side: 'left' },   // rev 2 (#257): the new ways out first (it was: salvage, sell in town, or drag it to the trash)
   // ---- later nights: New tonight at 20:00, then each thing at its first chance
   new_tue: { form: 'headsup', rev: 1, group: 'you', title: 'New tonight', body: 'You get tired now. Sleep from 23:00, or push on to dawn. / Your headset is in (H), and your door shows more. / She may come in to talk now. Keep Excel up.' },
   lean1: { form: 'lesson', rev: 1, group: 'hiding', title: 'Lean in', body: "She's busy. Hold your door open to lean in and watch.", target: 'leanDoor', side: 'right', record: 'Hold your door open to lean in and watch. The wheel opens it wider; the right button looks closer.' },
