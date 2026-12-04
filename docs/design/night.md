@@ -255,11 +255,14 @@ happening.
   blinking beacon, lit windows, rain streaks, drops on the glass), a glint across LOOT every 6 s and six sparkles, dust
   in the two lights (warm in the hall door's light, never in front of her; cool above the monitor and on the wall by his
   head; a speck is dark on a lit wall and light in the dark), and her blink every 4.7 s (the whites of her eyes painted
-  with skin for 0.18 s). What moves never paints over the lockup, its shadows or the badge. **The twist hint is off**:
-  it was her reflection in the hall mirror (every 17 s, for 0.22 s, crimson eyes), and the painting has no mirror
-  (`twist: []` in the meta; `TITLE_TWIST` stays Paweł's switch and the code stays for a picture that has a place for it;
-  the framed picture behind her in the hall would be one). The text, palette-exact with a 1 px void
-  outline: **PRESS ANY BUTTON** in gold (DotGothic16 16 px, centred at y 309), blinking 0.77 s on, 0.43 s off; for a
+  with skin for 0.18 s). What moves never paints over the lockup, its shadows or the badge.
+  **The twist hint** (#198, back on the painting in #254): the painting's framed vinyl poster is a framed mirror in the
+  picture, and every 17 s, for 0.22 s, the two eyes of her reflection in it go crimson
+  (2 × 2 px, easy to miss on purpose; `TITLE_TWIST` stays Paweł's switch). The mirror is baked into the picture (a 2 px
+  frame, dark blue glass with a faint warm sheen from the hall door); her reflection is her own head and shoulders cut
+  from the painting at its own resolution, flipped, at 0.7, darker and cooler, faded into the glass (`MIRROR`,
+  `REFLECTION`, `mirror()` in `bake.py`; the meta's `twist` is the eyes' pixels, found from hers). Nothing outside the
+  frame differs from the painting. The text, palette-exact with a 1 px void outline: **PRESS ANY BUTTON** in gold (DotGothic16 16 px, centred at y 309), blinking 0.77 s on, 0.43 s off; for a
   returning player the night that comes next under it ("TUESDAY · NIGHT 2", Tiny5); the bottom row: "PLAYTEST BUILD
   v…" left (for bug reports), "Play with sound: her footsteps are your warning." centred, HALSKY LABS right (DotGothic16,
   2 px spacing). A frame costs about 2 ms.
@@ -305,10 +308,17 @@ happening.
     the lockup two palettes); the window's city and the monitor stay code drawn over it (a still of them would not
     rain); she is lit in the doorway where the old picture had her backlit, so the adult-woman rule (#209) is checked
     on the painting, not on code: by measure she is within an adult's proportions, but her outfit and round face lean
-    young at this size, flagged to Paweł on #253 (the fix is in the painting, not the bake).
-  - Tests: `python3 test/title.py` (the picture and what moves against the stills 01 to 07 pixel for pixel outside the
+    young at this size, flagged to Paweł on #253. His call: she is clearly an adult in the reference character he gave
+    the generator, and this painting is a placeholder until he redraws the art by hand and makes her look older; nothing
+    to change in the bake (re-run it after the redraw and move `REFLECTION`'s crop and eyes if she moves).
+  - **The twist's place** (#254): the hall picture behind her would reflect her back, so it was no place for it (and
+    the vinyl poster beside her was first rejected as showing nothing like a reflection). Paweł: the poster hangs where her
+    face would show in a mirror, so it is one now. Rejected: a flash-only twist on the unchanged poster (it never reads
+    as a mirror, so the flash is a face from nowhere, not a reflection looking back); a hand-drawn reflection (hers cut
+    from the painting matches the art and follows it when he redraws her).
+  - Tests: `python3 test/title.py` (the picture and what moves against the stills 01 to 08 pixel for pixel outside the
     text (the build's own frames since #253: `python3 test/scripts/title_stills.py --ref` remakes them, 05 is her
-    blink), the text by place, a frame's cost; the intro: void at its start, the picture exactly at its end, its frames'
+    blink, 08 the twist), the text by place, a frame's cost; the intro: void at its start, the picture exactly at its end, its frames'
     cost; fresh tabs: a press during the intro, blocked sound, sound running, music off, a key's repeat, a new and a
     saved profile; the theme's seam), `python3 test/scripts/titleaudio.py` (both presses recorded, for the ear).
 - **The first Monday, taught by playing** (#195; the cards it replaces: #124's four, Your party, How to hide, Your job,

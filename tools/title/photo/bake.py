@@ -19,7 +19,11 @@ picture, x and y in grid pixels):
     drawn there is one 130 x 71 unit picture (1 unit = 1.2 px across, 1 px up); MAST is the TV mast in the painting.
   - her blink: the four pixels of her eyes' whites, painted with skin.
   - the dust: ZONES, where the light of the hall door (warm) and of the monitor (cool) falls; SKIP is where she stands.
-There is no mirror in this painting, so the title's twist (her reflection looking back, #198) has no place: TWIST = [].
+  - the twist hint (#198, every 17 s for 0.22 s, two crimson pixels in her reflection's eyes): the painting's framed vinyl
+    poster is a framed mirror in the picture (#254, Paweł: it hangs where her face would show in it). MIRROR is its frame
+    and glass; her reflection is cut out of the painting itself (REFLECTION: her head and shoulders, flipped, smaller,
+    darker, cooler, faded into the glass), so the picture is the painting everywhere but in that frame. TWIST is the two
+    reflected eyes, found from her own (REFLECTION['eyes']).
 """
 import json, os, sys
 import numpy as np
@@ -36,11 +40,16 @@ BM = np.array([[0, 32, 8, 40, 2, 34, 10, 42], [48, 16, 56, 24, 50, 18, 58, 26], 
 rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
 
 
-def painting():
+def source():
+    """The painting cropped to its centre 16:9, at its own size."""
     im = Image.open(SRC).convert('RGB')
     w, h = im.size
     cw = int(round(h * 16 / 9)); x0 = (w - cw) // 2
-    return np.asarray(im.crop((x0, 0, x0 + cw, h)).resize((W, H), Image.LANCZOS)).astype(float)
+    return im.crop((x0, 0, x0 + cw, h))
+
+
+def painting():
+    return np.asarray(source().resize((W, H), Image.LANCZOS)).astype(float)
 
 
 def to16(img):
@@ -112,12 +121,73 @@ CITY = [  # the blocks of flats behind the glass: x0, x1, top y in the painting 
     (335, 355, 250, 1), (356, 376, 224, 0), (377, 390, 246, 1), (391, 409, 238, 1), (410, 439, 223, 0), (441, 473, 247, 0), (475, 491, 257, 1)]
 SKY = dict(ramp=['#1e1a3e', '#263160', '#2d4e80'], k0=0.10, k1=0.35)  # the sky: the painting's own dark blues, a little lighter at the horizon
 BLINK = [[121, 214, '#8a614d'], [122, 214, '#925673'], [134, 214, '#925673'], [135, 214, '#8a614d']]   # her eyes' whites, painted with skin
-TWIST = []                                                            # no mirror in this painting
+MIRROR = dict(x0=190, x1=234, y0=191, y1=272)                         # the framed mirror (the poster's place): the frame's outer edge, inclusive; the frame is 2 px
+REFLECTION = dict(crop=(101, 196, 157, 290), s=0.7, at=(193, 201),   # her head and shoulders (grid px, edges), their scale in the glass, and where the flipped crop's top left lands
+                  eyes=[(122.0, 214.5), (135.0, 214.5)], eye_w=2)     # her eyes' centres (grid px, edges): the reflection's are these, flipped; each is eye_w px wide, 1 tall
+TWIST = []                                                            # the two reflected eyes (x, y), made by mirror()
 DUST = dict(
     warm=[dict(r=[70, 140, 147, 345], n=14), dict(r=[160, 192, 187, 290], n=6)],   # the hall door's light, and what spills on the wall by it
     cool=[dict(r=[335, 196, 470, 234], n=8), dict(r=[250, 200, 328, 300], n=6)],   # the monitor's light: above it (rising), and on the wall by his head
     skip=[[97, 186, 153, 362]],                                                    # where she stands: no dust in front of her
 )
+
+
+def smooth(a):
+    a = np.clip(a, 0, 1)
+    return a * a * (3 - 2 * a)
+
+
+def mirror(img):
+    """Paint the framed mirror into the float painting (in place) and return the reflected eyes' pixels.
+    The frame is flat palette colours (lit wood on the hall's side, shade on the other); the glass is a dark blue
+    gradient with a faint warm sheen from the hall door at its top left; her reflection is her own head and shoulders cut
+    from the painting at its own resolution, flipped, scaled, darkened and cooled, and faded into the glass at its edges."""
+    m = MIRROR; R = REFLECTION
+    x0, x1, y0, y1 = m['x0'], m['x1'], m['y0'], m['y1']
+    gx0, gx1, gy0, gy1 = x0 + 2, x1 - 2, y0 + 2, y1 - 2
+    gw, gh = gx1 - gx0 + 1, gy1 - gy0 + 1
+    # the glass
+    yy, xx = np.mgrid[gy0:gy1 + 1, gx0:gx1 + 1]
+    top, bot = np.array(rgb('#263160'), float), np.array(rgb('#1e1a3e'), float)
+    k = ((yy - gy0) / (gh - 1))[:, :, None]
+    glass = top * (1 - k) + bot * k
+    # her reflection
+    cx0, cy0, cx1, cy1 = R['crop']; s = R['s']
+    sx = source(); f = sx.size[0] / W
+    crop = sx.crop((int(round(cx0 * f)), int(round(cy0 * f)), int(round(cx1 * f)), int(round(cy1 * f)))).transpose(Image.FLIP_LEFT_RIGHT)
+    rw, rh = int(round((cx1 - cx0) * s)), int(round((cy1 - cy0) * s))
+    refl = np.asarray(crop.resize((rw, rh), Image.LANCZOS)).astype(float)
+    refl = refl * 0.68 + np.array(rgb('#263160'), float) * 0.3                # darker and cooler than she is
+    px, py = R['at']
+    ry, rx = np.mgrid[0:rh, 0:rw]
+    feather = np.minimum(np.minimum(rx, rw - 1 - rx) / 6.0, np.minimum(ry / 5.0, (rh - 1 - ry) / 16.0))   # soft at the sides and top, long at the bottom
+    alpha = smooth(feather) * 0.92
+    for j in range(rh):
+        for i in range(rw):
+            gx, gy = px + i, py + j
+            if gx0 <= gx <= gx1 and gy0 <= gy <= gy1:
+                a = alpha[j, i]; g = glass[gy - gy0, gx - gx0]
+                glass[gy - gy0, gx - gx0] = g * (1 - a) + refl[j, i] * a
+    # the sheen: the hall door's light on the glass, from the top left
+    d = (xx - gx0) + (yy - gy0) * 0.6
+    sheen = np.clip((24 - d) / 24, 0, 1) * 0.20 + np.clip(1 - np.abs(d - 34) / 2.5, 0, 1) * 0.07
+    glass = glass * (1 - sheen[:, :, None]) + np.array(rgb('#d9a69c'), float) * sheen[:, :, None]
+    img[gy0:gy1 + 1, gx0:gx1 + 1] = glass
+    # the frame, 2 px: an outer line all round, then lit wood top and left, shade bottom and right
+    out = np.array(rgb('#452c3d'), float); lit = np.array(rgb('#8a614d'), float); sh = np.array(rgb('#452750'), float)
+    img[y0:y1 + 1, x0:x1 + 1][0:2, :] = out; img[y0:y1 + 1, x0:x1 + 1][-2:, :] = out
+    img[y0:y1 + 1, x0:x1 + 1][:, 0:2] = out; img[y0:y1 + 1, x0:x1 + 1][:, -2:] = out
+    img[y0 + 1, x0 + 1:x1] = lit; img[y0 + 1:y1, x0 + 1] = lit
+    img[y1 - 1, x0 + 1:x1] = sh; img[y0 + 1:y1, x1 - 1] = sh
+    img[y0, x0:x1 + 1] = np.array(rgb('#8a614d'), float); img[y0:y1 + 1, x0] = np.array(rgb('#8a614d'), float)   # the lit edge
+    img[y1, x0:x1 + 1] = np.array(rgb('#1e1a3e'), float); img[y0:y1 + 1, x1] = np.array(rgb('#1e1a3e'), float)
+    # her eyes in the glass: hers, flipped through the crop and scaled
+    eyes = []
+    for ex, ey in R['eyes']:
+        cxm = px + (cx1 - ex) * s; cym = py + (ey - cy0) * s
+        w = R['eye_w']; xa = int(round(cxm - w / 2.0))
+        for q in range(w): eyes.append([xa + q, int(np.floor(cym))])
+    return eyes
 
 
 def city():
@@ -130,7 +200,9 @@ def main():
     parts = json.load(open(os.path.join(RUN, 'title_parts.json')))
     atlas = np.asarray(Image.open(os.path.join(RUN, 'title_parts.png')).convert('RGBA'))
     old = json.load(open(os.path.join(RUN, 'title_meta.json')))
-    idx, pal = to16(painting())
+    img = painting()
+    TWIST[:] = mirror(img)
+    idx, pal = to16(img)
     bg = pal[idx]
     base = compose(bg, parts, atlas)
     Image.fromarray(bg).save(os.path.join(RUN, 'title_bg.png'))
@@ -165,6 +237,7 @@ def main():
     for (y, x0, x1) in screen: chk[y, x0:x1 + 1] = (chk[y, x0:x1 + 1] * 0.5 + np.array([255, 0, 0]) * 0.5).astype(np.uint8)
     for (y, x0, x1) in window: chk[y, x0:x1 + 1] = (chk[y, x0:x1 + 1] * 0.5 + np.array([0, 120, 255]) * 0.5).astype(np.uint8)
     for x, y, _ in BLINK: chk[y, x] = (0, 255, 0)
+    for x, y in TWIST: chk[y, x] = (255, 0, 255)
     Image.fromarray(chk).resize((W * 2, H * 2), Image.NEAREST).save('/tmp/title_marks.png')
 
 

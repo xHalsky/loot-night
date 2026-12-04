@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.173.0 (2026-12-04)
+
+**The twist hint returns, in a mirror where the vinyl poster was** (#254; docs/design/night.md, the title screen).
+Paweł's answer to the two calls left on #253: the hall picture behind her would reflect her back, but the framed vinyl
+poster beside her hangs exactly where her face would show in a mirror.
+- The poster is a framed mirror in the picture now: a 2 px frame, dark blue glass with a faint warm sheen from the hall
+  door, and her reflection in it, cut from the painting itself (her head and shoulders at the painting's own resolution,
+  flipped, at 0.7, darker and cooler, faded into the glass), so it matches the art and follows it when he redraws her.
+  `tools/title/photo/bake.py`: `MIRROR`, `REFLECTION`, `mirror()`. Outside the frame (x 190 to 234, y 191 to 272) the
+  picture is bit-identical to 0.172.0 (checked: 0 pixels differ).
+- The twist is back as designed in #198: every 17 s, for 0.22 s, the reflection's two eyes go crimson (2 x 2 px each,
+  easy to miss on purpose). Checked in the build: the frame differs from the same frame without the twist in exactly
+  those 4 pixels at t 16.9 and 33.9, and in none at 16.7, 33.7 or 0.9. `TITLE_TWIST` stays Paweł's switch.
+- The title's reference stills are remade for the mirror, and `08-twist` is added (`test/scripts/title_stills.py`,
+  `test/title.py`).
+- #209: Paweł's call, nothing to change. She reads as an adult in the reference character he gave the generator, and
+  the painting is a placeholder until he redraws the art by hand and makes her look older.
+- No rule or balance change: the good and idle sims are as in 0.172.0. A title frame costs 1.3 ms (intro frames at most
+  8.7 ms) on this machine today.
+
 ## 0.172.0 (2026-12-03)
 
 **The title screen on Paweł's painting** (#253; docs/design/night.md, the title screen). The title's background is now
@@ -21,7 +41,7 @@ intro and the press fade are what they were, and everything that moved before mo
   picture's numbers. The cool dust no longer leaves its zone after 3.7 to 9 minutes on the title (the old formula went
   negative).
 - **The twist hint is off**: it was her reflection in the hall mirror and the painting has no mirror (`twist: []`;
-  `TITLE_TWIST` stays, and draws nothing). A call for Paweł on #253.
+  `TITLE_TWIST` stays, and draws nothing). A call for Paweł on #253 (answered in 0.173.0, #254: the poster is the mirror).
 - **The adult-woman rule (#209), flagged for Paweł on #253:** she is lit now, where the old title had her as a backlit
   silhouette. Her proportions measure as an adult's, but the hoodie, the bare legs and the round face lean young at
   this size; the fix would be in the painting.

@@ -1,5 +1,5 @@
 # The title screen (#198 to #201, #253; claude/loot-night-title-handoff.md, docs/ref/title/): the picture and what moves
-# against the stills (01 to 07, the moving parts pixel for pixel, the text by place; the stills are the build's own frames
+# against the stills (01 to 08, the moving parts pixel for pixel, the text by place; the stills are the build's own frames
 # since Paweł's painting (#253): test/scripts/title_stills.py --ref makes them), its frame cost, the
 # intro (it builds itself from void and lands exactly on the picture; a press during it only skips it), and the
 # press in fresh tabs: where the browser blocks sound (no autoplay flag) the first press brings in the theme and the
@@ -61,7 +61,8 @@ async def main():
         for name, ts, fade in (('01-title', [1.0], 0), ('02-title-returning', [1.0], 0), ('03-title-prompt-off', [1.0], 0),
                                ('04-glint-and-sparkles', [k / 60 for k in range(0, 360)], 0),
                                ('05-blink', [4.6], 0),
-                               ('06-press-fade-half', [1.0], 0.5), ('07-press-fade-full', [1.0], 1.0)):
+                               ('06-press-fade-half', [1.0], 0.5), ('07-press-fade-full', [1.0], 1.0),
+                               ('08-twist', [16.9], 0)):
             src = still(name); top = (-1, 0)
             for t in ts:
                 m = await pg.evaluate(COMPARE, [src, t, True, fade, TEXT_BOXES])

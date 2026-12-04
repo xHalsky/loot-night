@@ -115,7 +115,7 @@ function makeTitleAnim(META) {
         var i = (y * W + x) * 4, lit = D[i] * 0.3 + D[i + 1] * 0.55 + D[i + 2] * 0.15;
         if (mo[3] === 0) putA(x, y, lit > 110 ? (mo[2] < 0.4 ? '#8a614d' : '#925673') : (mo[2] < 0.4 ? '#aa8667' : '#c7b18c'));
         else putA(x, y, lit > 90 ? '#263160' : (mo[2] < 0.5 ? '#2d4e80' : '#39719d')); });
-      // she blinks (her eyes' whites painted with skin); and where a mirror is, her reflection looks back at you (none in this picture: META.twist is empty)
+      // she blinks (her eyes' whites painted with skin); and in the framed mirror (the painting's poster, #254) her reflection looks back at you: its eyes go crimson for 0.22 s every 17 s
       var bl = t % 4.7; if (bl > 4.52) META.blink.forEach(function (p) { putA(p[0], p[1], p[2]); });
       if (o.twist && t % 17 > 16.78) META.twist.forEach(function (p) { putA(p[0], p[1], '#d23c5a'); });
       if (o.fade > 0) for (var y2 = 0; y2 < H; y2++) for (var x2 = 0; x2 < W; x2++) if (bay(x2, y2) < o.fade) { var i2 = (y2 * W + x2) * 4; D[i2] = 10; D[i2 + 1] = 8; D[i2 + 2] = 20; D[i2 + 3] = 255; }
