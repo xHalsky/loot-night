@@ -162,8 +162,7 @@ the gaps. Nothing equips for the player. Measured (four heroes, the prepared bot
 the 90% target, because about 27 items drop on those floors for 24 slots, so supply is the limit and no bias fixes it (72% at a
 bias of 200). `EARLY_DROP_MULT` (x`DROP_CHANCE` on floors 1 to `EARLY_DROP_UNTIL`) is the knob for more early drops and is **off (1)**:
 at 2 the target is met (97% of runs, 31 items) but each drop costs pickup time and the good bot reaches floor 3.7 in a night
-instead of 6.1 (1.5: 4.9, 5 of 6 slots well short of 90%), which moves the whole first night. Waiting on Paweł's call: faster
-pickups for early drops, or elites and the boss dropping more instead.
+instead of 6.1 (1.5: 4.9, 5 of 6 slots well short of 90%), which moves the whole first night. Paweł's call (#255): elites and the boss drop more instead. So on floors 1 to `EARLY_DROP_UNTIL` an elite pack's lieutenant drops `EARLY_ELITE_DROPS` (3) items, the first a rare or better (the Gaoler's own `BOSS_DROPS` come after the gate and are unchanged). Measured: 5 of 6 slots in 70% of runs (64% before), 28 items found against 27, because the bot meets few elites (an elite is a route card the player chooses; the away pick never takes one). The target is not reached by this alone; a guaranteed elite on the way to the Gaoler would, and is a design call. Good-bot depth in a night 5.7 against 6.1 (16 nights, within the noise of that measure plus the pickup time).
 
 **Before the door.** The party **waits at a boss's door for the player**: the away map's timer (below) never chooses the
 stair onto a boss floor; it says "The boss is below. We wait for you at the stair." once and waits. The boys say a

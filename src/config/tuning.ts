@@ -364,6 +364,7 @@ export const T = {
   CHAIN_FROM: 3, CHAIN_STEP: 0.35,
   EMPTY_SLOT_BIAS: 30,           // floors 1 to 4: an empty gear slot in the party weighs this against 1.0 when a drop picks its slot (#255, 3)
   EMPTY_SLOT_BIAS_UNTIL: 4,
+  EARLY_ELITE_DROPS: 3,          // floors 1 to EARLY_DROP_UNTIL: an elite pack's lieutenant drops this many (the first a rare or better); 1 = as before (#255, 3; Paweł: elites and the boss drop more)
   EARLY_DROP_MULT: 1, EARLY_DROP_UNTIL: 4,   // floors 1 to 4: DROP_CHANCE x this. 1 = off: 2 fills the slots (97% of runs have 5 of 6) but the good bot reaches floor 3.7 instead of 6.1 (#255, 3)
   // The Warlock (floor 10): every LOAN_EVERY-th action SUMMONs a friend (Shaman or Imps); a friend still
   // standing is EMPOWERed instead: full HP and x LOAN_REFI attack. Kill friends before the next summon.

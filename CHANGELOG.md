@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.174.2 (2026-12-04)
+
+**Elites drop more on floors 1 to 4** (#255, 3; docs/design/dungeon.md, Gear supply). Paweł's pick after 0.174.1: more early
+supply from elites and the boss, not from every kill.
+- `EARLY_ELITE_DROPS` (3): on floors 1 to 4 an elite pack's lieutenant drops three items, the first a rare or better (was
+  one). `EARLY_DROP_MULT` stays 1 (off). The Gaoler's own drops come after the fight and are unchanged.
+- **It helps less than hoped.** 5 of 6 slots in 70% of runs (64% before; target 90%), 28 items found against 27: the bot meets
+  few elites, since an elite is a route card and the away pick never takes one. Six drops per elite gives 69%, so the count
+  is not the limit; how often an elite appears is.
+- The Gaoler table is unchanged within noise (80 runs a row, 4 heroes): 93 / 76 / 31 / 5 / 0% and 33% never answering. The
+  rows that missed in 0.174.0 still miss (28 to 31 at half gear, 5 at a quarter, 33 never answering).
+- Pace: good bot depth 5.7 against 6.1 (16 seeded nights), wipes 0.19 against 0.06 (3 of 16 nights on the Gaoler's floor).
+- Needs Paweł's call: a guaranteed elite route card before the Gaoler (floor 3 or 4) would raise the supply on every run.
+- `test/echoes.ts` flaked about 1 run in 8 since 0.174.0 (the boss-enrage check): its fixture left the boss's reserve in, and a Shaman
+  joining healed the now much bigger boss back over the 25% line. The fixture clears the reserve; 30 runs in a row pass.
+
 ## 0.174.1 (2026-12-04)
 
 **Gear supply: the early-drops knob, off** (#255, 3; docs/design/dungeon.md, Gear supply). Paweł's answers: the party is
