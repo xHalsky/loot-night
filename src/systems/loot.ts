@@ -209,7 +209,7 @@ export function dropFromKill(e: Enemy) {
   if (e.boss) rollBattleDrops(n.floor, { count: T.BOSS_DROPS, minRare: true, at: [x - 20, x, x + 20] });
   else if (e.elite) rollBattleDrops(n.floor, { count: 1, minRare: true, at: [x] });
   else if (n.heist > 0) rollBattleDrops(n.floor, { count: 1, at: [x], up: legendOn('gilded') ? 1 : 0 });   // the rogue's Heist: every kill drops (Gilded Hand: a rarity up)
-  else if (chance(T.DROP_CHANCE * blessPow('supply', T.BLESS_SUPPLY_DROPS) * condDrops())) rollBattleDrops(n.floor, { count: 1, at: [x] });
+  else if (chance(T.DROP_CHANCE * (n.floor <= T.EARLY_DROP_UNTIL ? T.EARLY_DROP_MULT : 1) * blessPow('supply', T.BLESS_SUPPLY_DROPS) * condDrops())) rollBattleDrops(n.floor, { count: 1, at: [x] });
 }
 /** The floor's condition on drops (#52, 1.5): Silent Halls fewer, Flooded more. */
 function condDrops(): number { const c = N().cond; return c === 'silent' ? 1 - T.COND_SILENT_DROPS : c === 'flooded' ? 1 + T.COND_FLOODED_DROPS : 1; }

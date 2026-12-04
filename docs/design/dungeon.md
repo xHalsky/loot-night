@@ -150,7 +150,7 @@ answers-off: a wall of gear changed almost nothing, and bare parties still won a
 a quarter (3, table 8 to 15) and answers-off (36, table 40 to 55); each is within sampling noise (about 3 points) or 5 points of
 the band, and the cause is shared: with no Souls only Taunt answers, and raising the answers-off row means making him easier
 for the rows that are already at their top. With 95 Souls (slot-2 skills) the same fight gives 91 / 71 / 38 / 4 / 1%.
-A party of three (no Hixx) wins 25 / 8 / 3 / 0 / 0%: the Gaoler is tuned for four heroes, see the CHANGELOG.
+The party is always four heroes (Paweł, #255); the Gaoler is tuned for four.
 Rejected: `KILL_SEC` 40 with chain 0.40 and the first Smash at 7 s (prepared 94 to 95%, over the table), `KILL_SEC` 38 with 0.11
 (away 39% and half gear 41%, but prepared 94% and three quarters 80%), `SMASH_PCT` 0.22 (the handoff's first number, with the same chain and clock: 88 / 67 / 15% and 7% answers-off at 60 runs; the top
 rows fit, but half gear and answers-off fall far under their bands).
@@ -158,7 +158,12 @@ rows fit, but half gear and answers-off fall far under their bands).
 **Gear supply (#255, 3).** Auto-salvage never eats an upgrade: with it on, a common or uncommon that is an upgrade for
 someone in the party (the green ▲ rule) stays on the floor to pick up. On floors 1 to `EMPTY_SLOT_BIAS_UNTIL` (4) a drop
 picks its slot with an empty slot in the party weighted `EMPTY_SLOT_BIAS` (30) against 1.0, so the first four floors fill
-the gaps. Nothing equips for the player. Measured: see the CHANGELOG.
+the gaps. Nothing equips for the player. Measured (four heroes, the prepared bot): 5 of 6 slots per hero in 63% of runs, short of
+the 90% target, because about 27 items drop on those floors for 24 slots, so supply is the limit and no bias fixes it (72% at a
+bias of 200). `EARLY_DROP_MULT` (x`DROP_CHANCE` on floors 1 to `EARLY_DROP_UNTIL`) is the knob for more early drops and is **off (1)**:
+at 2 the target is met (97% of runs, 31 items) but each drop costs pickup time and the good bot reaches floor 3.7 in a night
+instead of 6.1 (1.5: 4.9, 5 of 6 slots well short of 90%), which moves the whole first night. Waiting on Paweł's call: faster
+pickups for early drops, or elites and the boss dropping more instead.
 
 **Before the door.** The party **waits at a boss's door for the player**: the away map's timer (below) never chooses the
 stair onto a boss floor; it says "The boss is below. We wait for you at the stair." once and waits. The boys say a

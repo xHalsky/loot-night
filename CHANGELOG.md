@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.174.1 (2026-12-04)
+
+**Gear supply: the early-drops knob, off** (#255, 3; docs/design/dungeon.md, Gear supply). Paweł's answers: the party is
+always four heroes (the three-hero numbers in 0.174.0 are dropped), and the gear supply gets more early drops.
+- `EARLY_DROP_MULT` (x`DROP_CHANCE` on floors 1 to `EARLY_DROP_UNTIL`, 4). At 2 the 5-of-6-slots target is met (97% of runs
+  against 63%; 31 items found against 27) and the Gaoler table after retuning (KILL 40) is 91 / 76 / 33 / 7 / 0% with 24% never
+  answering and 1% half gear never answering (200 runs a row, four heroes): five rows inside the table, two a point out
+  (76 and 7), the never-answering row 16 points short.
+- **But it moves the first night.** 16 seeded good-bot nights: depth 6.1 at 1 (as shipped), 4.9 at 1.5, 3.7 at 2, with
+  visits 4.6 / 4.4 / 3.3. Each extra drop costs pickup time, so the night's clock runs out before floor 5. That breaks "floors
+  1 to 4 and pacing unchanged", so the knob ships at **1 (off)**: 0.174.1 plays as 0.174.0.
+- Needs Paweł's call: cheaper pickups for the early drops (so the extra items do not cost the time), or the early elites and the
+  boss dropping more instead of every kill, then the table is re-run.
+
 ## 0.174.0 (2026-12-04)
 
 **The Gaoler is a real first boss** (#255 A; the wipes are #256 B; docs/design/dungeon.md, Bosses). Until now he was the floor's
