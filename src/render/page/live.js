@@ -502,7 +502,7 @@ function liveBattleArea(ctx, vm, t) {
   LIVE_SEE.k += ((vm.see ? 1 : 0) - LIVE_SEE.k) * Math.min(1, dt * SEE_RATE);
   // the party in marching order, from the front (right)
   PARTY.length = 0;
-  for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, walk: m.walk, dy: m.dy, dx: m.dx, b: m.b, hide: m.hide });
+  for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, walk: m.walk, dy: m.dy, dx: m.dx, b: m.b, hide: m.hide, pose: m.pose, down: m.down });
   const bs = (vm.party.find((m) => m.strike) || {}).strike || null;   // Backstab under way (#228)
   const battle = vm.mode === 'battle';
   const r = drawDungeon(F, t, {
@@ -555,7 +555,13 @@ function liveBattleArea(ctx, vm, t) {
         if (!e.look && e.rig === 'necro' && EFX.necro) lights.push({ x: EFX.necro[0], y: EFX.necro[1], r: 70, i: 0.55, c: [1.0, 0.8, 1.6] });
       });
       // downed heroes: dark, out of the light
-      vm.party.forEach((m, n) => { if (m.down) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.V[i] *= 0.3; F.G[i] *= 0.7; } });
+      // downed heroes: dark, out of the light. D1: over his fall (the light going as he goes over), and climbing him from his feet as he is
+      // relit on getting up (his own sweep: the bar's clock)
+      vm.party.forEach((m, n) => {
+        const P = m.pose, dk = P ? P.dark : m.down ? 1 : 0; if (dk <= 0) return;
+        const tone = P ? P.tone : 0.3, top = CHAR_Y - 66 * (P ? P.relit : 0), kk = 1 - (1 - tone) * dk;
+        for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { const f = P && P.relit > 0 && ((i / W) | 0) >= top ? 1 : kk; F.V[i] *= f; F.G[i] *= 1 - (1 - 0.7) * dk * (f < 1 ? 1 : 0); }
+      });
       vm.party.forEach((m, n) => { if (m.fade > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.V[i] *= 1 - m.fade; F.G[i] *= 1 - 0.6 * m.fade; } });   // stepping into the door's dark (#178)
       vm.party.forEach((m, n) => {   // #192: hit, he flashes crimson; casting, he flares
         if (m.hurt > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1 && !F.E[i]) { if (m.hurt > 0.75) { F.M[i] = M_DANGER; F.V[i] = Math.max(F.V[i], 0.75); } else F.V[i] = Math.min(1, F.V[i] + 0.3 * m.hurt); }

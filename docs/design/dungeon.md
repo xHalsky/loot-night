@@ -554,6 +554,36 @@ ones and locked ones too) and gold are lost, its Souls stay, and the party wakes
 portal's 15 minutes. He still slams the desk (Noise, the dog comes to see). Why the Souls stay: they ride in the
 Spark ([aoj-world.md](aoj-world.md) §5b).
 
+**A downed hero lies down** (D1, 0.176.0; Paweł: the darkened standing figure read as a hero still standing; spec: the project doc
+`claude/loot-night-down-pose.md`). Art only: no rule reads any of it. `render/page/prone.js` (the four bodies),
+`systems/downpose.ts` (the view's pose from the death clocks), times and the tone in `T.DOWN_POSE`.
+- **Each hero has his own prone body**, drawn as its own function from a spine that goes over (k 0 kneeling to 1 lying), its
+  shapes laid out in the spine's frame and rasterised on the grid every frame: never a rotated bitmap, never the standing
+  frame turned over. Head left, feet right (he fell back, away from the enemy), at his slot on the ground line, about
+  36 px wide and under 16 tall (the slots are 31 to 39 px apart, so neighbours can overlap a few px). Dutch on his back,
+  knees bent, helm tipped with its plume along the ground, the near arm across his chest, the sword fallen at his side, the
+  kite shield half under him. Hixx curled, the hood over his face, the cloak spread under and behind him, one dagger in his
+  fist, the other skidded off. Hudzor face down, one arm out ahead, the mantle and robe spread, his grimoire open on the
+  ground on its slack chain (the standing figure carries a grimoire, not a staff). Arkbishop on his back, the mitre askew,
+  the robe in a fan, the icon pole along him, the censer rolled off with slack chain. Draw order inside each body: far
+  limbs first, worn and held things after what they sit on.
+- **The fall lands on the death cry's body-fall thump** (`DOWN_POSE.contact`: Dutch 1.45 s, Hixx 1.03, Hudzor 1.58, Arkbishop
+  1.65 after his death; measured from the baked cries). Before that a reel (a 3 px recoil) and a sink onto the knees using the standing drawing's own body shift;
+  the last 0.22 s (`topple`) is the spine going over. Contact: 3 to 4 px of dust (untagged, so the dead tone leaves it)
+  and the gear clatters to where it lies (0.2 s). Nothing idles: a lying body is still.
+- **The dead tone** is the figure's light times `DOWN_POSE.dark` (0.55; today's old 0.3 lost a body this low against the floor,
+  0.45 was still murky, Paweł chose 0.55), reached as the body lands. No checker, no dither.
+- **A get-up** is the fall played back (0.6 s with `DOWN_FX.rise`) under the relight sweep, which now climbs the body from
+  its feet, then the last 0.25 s knees to feet. A down hero with no death we saw (a reload, a test) lies at rest, never mid-fall.
+- **On the walk** the body is drawn lying and slides with the party, a little dust at its heels (never lying still while the
+  ground scrolls). In a wipe the party lies through the hold.
+- **Unchanged:** portrait, skill bar, auras, cry, toll, DOWN text, the death screen's own scene (it draws the heroes from the
+  standing sprites after a cut through black, so the Sextons' lift starts from there, not from the prone pose).
+- **Rejected:** a rotated standing frame (it smears pixels and the gear lands wrong); contact at the spec's 0.5 s (the
+  cries thump at 1.0 to 1.7 s, so the body would land long before its sound); an invulnerable window while he rises (a rule
+  change); the Spark glint at his sternum, not built until Paweł says yes. Open: all four fall back (the front hero
+  forward onto his shield instead?); the walk hauled along rather than rising and limping.
+
 **The death screen** (#234, Paweł's spec, 0.157.0). A wipe plays out as a short scene instead of a cut to the city.
 The rules don't change: **every loss is applied and saved at the fall** (0 s; a reload never comes back into the
 scene, and the losses are in the save). Times in `T.FALLEN`, seconds from the fall:

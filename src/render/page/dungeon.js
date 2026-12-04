@@ -332,7 +332,13 @@ function drawDungeon(F, t, o = {}) {
   T0 = tick('props', T0);
   if (o.behind) o.behind(F, t, lights);   // the game's curio (#99): on the cart row, behind the party as they walk past
   // party
+  // a downed hero lies down (D1, prone.js): the bodies first, so a living neighbour always stands in front of one
   PARTY.forEach((m, n) => {
+    const P = m.pose; if (m.hide || !P || !(P.mode === 'fall' || P.mode === 'lie' || P.mode === 'rise')) return;
+    TAG = n + 1; proneHero(m.id, m.x + (m.dx || 0), CHAR_Y + (m.dy || 0), P, t, m.walk ?? walking); TAG = 0; MAT = M_STONE;
+  });
+  PARTY.forEach((m, n) => {
+    if (m.pose && (m.pose.mode === 'fall' || m.pose.mode === 'lie' || m.pose.mode === 'rise')) return;   // lying: drawn above
     if (m.hide) { if (m.id === 'rogue') FX.eyes = null; return; }   // gone through the floor's door (#178), or out on a Backstab (#228)
     const wk = m.walk ?? walking, y0 = CHAR_Y + (m.dy || 0);   // the game's march out (#178): each hero walks on a stopped floor
     const f = wk ? Math.floor(t * 8 + m.ph * 1.3) % 4 : 0;
@@ -341,7 +347,8 @@ function drawDungeon(F, t, o = {}) {
     TAG = n + 1;
     // out of battle the rogue carries his daggers reverse-gripped; walking, he runs his own gait (phase quantized to 8 frames)
     const wp = wk ? Math.floor((((t / ROGUE_WALK.T) + m.ph * 0.2) % 1) * ROGUE_WALK.frames) / ROGUE_WALK.frames : null;
-    PARTY_DRAW[m.id](m.x + (m.lunge || 0) + (m.dx || 0), y0, s, m.b != null ? m.b : b, t, !o.battle, wp, wk ? null : m.swing);   // (dx, b: the idling, #249)
+    const sk = m.pose && m.pose.mode === 'sink' ? m.pose : null;   // reeling, then on his knees (or getting up): the standing figure sunk
+    PARTY_DRAW[m.id](m.x + (m.lunge || 0) + (m.dx || 0) + (sk ? sk.dx : 0), y0, sk ? 0 : s, sk ? sk.b : m.b != null ? m.b : b, t, !o.battle, sk ? null : wp, sk || wk ? null : m.swing);   // (dx, b: the idling, #249)
     TAG = 0; MAT = M_STONE;
   });
   lights.push({ x: CX, y: 292, r: 190, i: 0.42, c: COLD, sy: 1.6 });

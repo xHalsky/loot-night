@@ -4,6 +4,7 @@ hud.js
 downed.js
 dungeon.js
 chars.js
+prone.js
 enemies.js
 screens.js
 pathicons.js

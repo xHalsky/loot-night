@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.176.0 (2026-12-04)
+
+**A downed hero lies down** (D1 #262; docs/design/dungeon.md "A downed hero lies down"; spec: the project doc `claude/loot-night-down-pose.md`). Art only.
+- Paweł: the dead hero was the standing figure darkened, which read as a hero still up. Each hero now has his own prone body
+  (`render/page/prone.js`: Dutch on his back with the shield half under him, Hixx curled under his hood, Hudzor face down by
+  his grimoire, Arkbishop on his back with the pole along him), head left, drawn from a spine that goes over, never a rotated
+  frame. The fall lands on each cry's body-fall thump (measured: 1.03 to 1.65 s, not the spec's 0.5 s) with dust and the gear
+  clattering; the get-up is the fall played back under the relight sweep, which climbs the body from the feet. On the walk the
+  body lies and slides with the party. A down hero with no death seen (reload) lies at rest, never mid-fall.
+- The dead tone is lifted from 0.3 to **0.55** (`DOWN_POSE.dark`): a body this low was lost against the floor (Paweł's call).
+- New: `systems/downpose.ts` (the view's pose from the death clocks), `T.DOWN_POSE`, `test/scripts/down_pose_stills.py`.
+  Not built: the Sextons' lift from the prone pose (the death screen draws from standing sprites), the Spark glint (Paweł to say).
+- Balance: none. Nothing in the rules reads the pose; `npm test` 58 of 58, `test/downed.py` clean.
+
 ## 0.175.1 (2026-12-04)
 
 **Phone text bubbles fixed: position, look, and the screen lights** (#261; docs/design/party-voices.md 5a; spec: the project doc `claude/loot-night-phone-bubbles-fix.md`).

@@ -10,6 +10,7 @@ import { sfx } from '../ui/audio';
 import { blinkOnce } from '../ui/attention';
 
 const F = () => T.DOWN_FX;
+const REST = 99;   // a death's age that is long past: the fall done, the body lying (D1)
 /** Paweł's two calls (#235), off until he says so: the tombstone look (b) and the cry through Excel (a). The tests
  *  and the review stills turn them on through __lnDown. */
 export const DOWN_LOOK = { tomb: T.DOWN_TOMB_LOOK, excel: T.DOWN_CRY_IN_EXCEL };
@@ -45,7 +46,7 @@ export function updateDownFx(dt: number) {
       if (!h.downed) { d.fell = null; d.begun = false; d.rise = 0; d.deny = null; sfx.relight(lit++); continue; }   // back on his feet: the group lights again
       d.fell += dt;
       if (!d.begun && d.fell >= 0) { if (S.g.night?.fallen) d.begun = true; else begin(h); }   // a wipe: the dirge takes over from the cries still waiting
-    } else if (h.downed) { d.fell = F().fall; d.begun = true; }   // down without a death we saw (a reload, a test): at rest
+    } else if (h.downed) { d.fell = REST; d.begun = true; }   // down without a death we saw (a reload, a test): at rest (lying: past every fall)
     if (d.rise != null) { d.rise += dt; if (d.rise >= F().rise) d.rise = null; }
   }
 }
