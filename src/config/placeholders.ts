@@ -1,0 +1,18 @@
+// Placeholder art never ships publicly (#256, 6.3c). A placeholder is a stand-in made by the fake pass (tools/art/fakepass.py)
+// from an AI image Paweł used to test a direction. Each lives under src/assets/**/placeholder/ and is listed here with the
+// file the final, hand-made art goes to (the same name under own/, at native size, already in the palette). The game draws
+// the own/ file when it exists and the placeholder when it does not.
+//   - a playtest build may carry placeholders; the title's version line then says "placeholder art"
+//   - `npm run build:release` FAILS while a listed asset has no own/ file, and names each one (vite.config.ts, placeholderGuard)
+//   - a placeholder never appears on the Steam page, in screenshots, a trailer, a demo or a festival build
+export interface PlaceholderArt { id: string; what: string; placeholder: string; own: string }
+export const PLACEHOLDER_ART: PlaceholderArt[] = [
+  { id: 'gaoler_thrown_out', what: "the Gaoler's thrown-out still (6.3)", placeholder: 'src/assets/scenes/placeholder/gaoler_thrown_out.png', own: 'src/assets/scenes/own/gaoler_thrown_out.png' },
+];
+/** The listed assets whose own/ file is missing under `root` (the repo's root; the test points it elsewhere). */
+export function missingOwnArt(exists: (path: string) => boolean, root = '.'): PlaceholderArt[] { return PLACEHOLDER_ART.filter(a => !exists(`${root}/${a.own}`)); }
+declare const __PLACEHOLDER_ART__: string[] | undefined;
+/** The ids of the placeholders this build carries (the build defines it; under tsx nothing does, so none). */
+export const PLACEHOLDERS_IN_BUILD: string[] = typeof __PLACEHOLDER_ART__ !== 'undefined' ? __PLACEHOLDER_ART__ : [];
+/** The title's version line: the version, and "placeholder art" while the build carries any. */
+export const versionLine = (version: string, inBuild: string[] = PLACEHOLDERS_IN_BUILD) => (inBuild.length ? `${version} · placeholder art` : version);

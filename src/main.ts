@@ -92,6 +92,7 @@ import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
 import { load, save, wipeSave, hasSave, savedDay, autosave } from './systems/save';
 import { VERSION } from './config/version';
+import { versionLine } from './config/placeholders';
 import { addMood } from './systems/meters';
 import { queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked } from './systems/tutorial';
 import { TUT, RECORD_TILES } from './data/tutorial';
@@ -285,7 +286,7 @@ function drawTitleScreen() {
     t: now - TT.open, intro: it, glintT: done, twist: T.TITLE_TWIST,   // the glint's first sweep as the intro lands
     fade: e < 0 ? 0 : Math.min(1, Math.max(0, (e - T.TITLE_FADE_AT) / T.TITLE_FADE_SEC)),
     prompt: e >= 0 ? Math.floor(e / T.TITLE_FLASH_SEC) % 2 === 0 : (now - Math.max(TT.blink0, TT.intro0 + introEnd())) % cyc < T.TITLE_BLINK_ON,
-    next: hasSave() ? `${dayName(savedDay()).toUpperCase()} · NIGHT ${savedDay() + 1}` : '', ver: VERSION,
+    next: hasSave() ? `${dayName(savedDay()).toUpperCase()} · NIGHT ${savedDay() + 1}` : '', ver: versionLine(VERSION),
     fs: canFullscreen() && TT.press < 0 ? { label: `${document.fullscreenElement ? 'WINDOWED' : 'FULLSCREEN'} F11`, hot: TT.fsHot } : null,   // #229
   });
   if (c) titleCtx.drawImage(c, 0, 0);

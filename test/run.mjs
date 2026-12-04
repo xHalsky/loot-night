@@ -13,7 +13,7 @@ const results = [];
 
 function run(f) {
   return new Promise((done) => {
-    const t0 = Date.now(), p = spawn(tsx, ['test/' + f], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const t0 = Date.now(), p = spawn(tsx, ['test/' + f], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, LN_TEST: '1' } });
     let out = '';
     p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (out += d));
     p.on('close', (code) => {

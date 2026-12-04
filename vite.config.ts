@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { missingOwnArt } from './src/config/placeholders.ts';
 
 /** The redesign's renderer: the mockup page's modules (src/render/page, in the order of its ORDER file) share one
  *  scope, as they did on the page, so they are concatenated into one module with src/render/facade.js at the end.
@@ -27,6 +28,20 @@ function pagekit(): Plugin {
   };
 }
 
+/** Placeholder art never ships publicly (#256, 6.3c): the release build stops while a listed placeholder has no own/ file,
+ *  and names it. Every other build carries them and says so (the define below, the title's version line).
+ *  LN_ART_ROOT points the check at another tree (test/placeholder.ts). */
+const artRoot = () => process.env.LN_ART_ROOT || '.';
+function placeholderGuard(mode: string): Plugin {
+  return {
+    name: 'placeholder-guard',
+    buildStart() {
+      const miss = missingOwnArt(existsSync, artRoot());
+      if (mode === 'release' && miss.length) this.error(`Release build refused: placeholder art without its own file:\n${miss.map((a) => `  ${a.id}: ${a.what}\n    needs ${a.own} (the final art, native size); the stand-in is ${a.placeholder}`).join('\n')}`);
+    },
+  };
+}
+
 // `vite build --mode release` (npm run build:release) is the release build: config/build.ts's RELEASE turns the testers'
 // tools off (#238). Every other mode is the playtest build.
-export default defineConfig(({ mode }) => ({ plugins: [pagekit(), viteSingleFile()], build: { target: 'es2020' }, define: { __RELEASE__: JSON.stringify(mode === 'release') } }));
+export default defineConfig(({ mode }) => ({ plugins: [pagekit(), placeholderGuard(mode), viteSingleFile()], build: { target: 'es2020' }, define: { __RELEASE__: JSON.stringify(mode === 'release'), __PLACEHOLDER_ART__: JSON.stringify(missingOwnArt(existsSync, artRoot()).map((a) => a.id)) } }));
