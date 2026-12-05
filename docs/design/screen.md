@@ -411,7 +411,7 @@ listening, so her sounds are the most important ones in the game.
 pitch and "turn the sound on", and Continue with that night ("Continue · Tuesday", from the save) or, with no save,
 Start Monday night. **Saves** (`systems/save.ts`) keep progress only, never a night in progress (the town portal saves what it banks, #243; the town autosaves its own changes, #244), under
 `lootnight.save.v3`; the older keys are removed when the game loads. **Debug** is off by default: F1 opens the panel
-(speed, a button per night, Real life off, the sound board), and Real life off lives only there and is never saved. How to hide opens before the
+(speed, a button per night, Real life off, the sound board), and Real life off lives only there and is never saved. The panel is four boxes (the live lines at the top, the buttons, the live lines under them, the sound board) read `DEBUG_LIVE_SEC` (0.25 s) apart, and a box is rebuilt only when its words changed; the frame reads the panel's CSS once per word canvas, not every frame. Rebuilding all of it every frame, because the timers on it move every frame, cost a few hundred word canvases a frame and made the whole game stutter and flicker with F1 open (0.180.1). Rejected: one box refreshed less often (each refresh still rebuilt the whole sound board, a stall several times a second). How to hide opens before the
 first Monday and any night with a new tile ([night.md](night.md), Onboarding).
 
 **Her panel is drawn by the renderer** (V4, #69; grid doc 7b): `drawHerLive` in `src/render/page/her.js`, from the

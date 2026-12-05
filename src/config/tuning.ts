@@ -844,4 +844,5 @@ export const T = {
   DOWN_CRY_IN_EXCEL: false,
   DOWN_CRY_EXCEL_VOL: 0.35,       // the cry through Excel: this loud, and dull (a lowpass), as from the window behind
   DOWN_CRY_EXCEL_LOWPASS: 2400,
+  DEBUG_LIVE_SEC: 0.25,           // F1's live lines (timers, frame ms) refresh this often, not every frame: a rebuild each frame flickered
 };

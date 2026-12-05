@@ -20,7 +20,7 @@ import {  S, N, initialState } from './core/state';
 import { startLoop, step } from './core/loop';
 import { drawMonitor, MON_W, MON_H } from './ui/monitor';
 import { drawDoor, doorHit, doorRect, DOOR_W, DOOR_H } from './ui/door';
-import { hover, tooltipHtml, entryIcon, debugHtml } from './ui/panels';
+import { hover, tooltipHtml, entryIcon, debugParts } from './ui/panels';
 import { itemTipLines, popView } from './render/itemCard';
 import { toggleHeadset } from './systems/apartment';
 import { bufferInfo, loopSeamStep, initAudio, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
@@ -64,7 +64,7 @@ import { caughtTick, caughtT, caughtEnd, caughtShot } from './render/caughtView'
 import { dogStroked, DOG_SPOTS } from './render/dogView';
 import { GRID_W, GRID_H, STAGE_K, gridScale } from './render/grid';
 import { atlasize } from './ui/domtext';
-import { presentInit, presentFit, present, presentMs, canvasXY, frameXY, pxPicture, presentLayers, presentScale, toggleGrid } from './ui/present';
+import { presentInit, presentFit, present, presentStill, presentMs, canvasXY, frameXY, pxPicture, presentLayers, presentScale, toggleGrid } from './ui/present';
 import { maxHp } from './systems/stats';
 import { swapHeroes, ensureParty, hookLine, shoveLine } from './systems/positions';
 import { toggleAutocast, buyNode, respec } from './systems/tree';
@@ -169,12 +169,13 @@ stage.innerHTML = `
 const viewport = document.getElementById('viewport')!;
 viewport.insertAdjacentHTML('beforeend', `<canvas id="pixels"></canvas><div id="stageTop">
   <button id="skipIntro" data-act="skipIntro" aria-label="Skip intro (testing only: straight to the town, no boot, no chat)">Skip intro ›</button>
-  <div id="debug"></div>
+  <div id="debug"><div class="debug"><div id="dbgTop" class="dbgPart"></div><div id="dbgBtns" class="dbgPart"></div><div id="dbgBot" class="dbgPart"></div><div id="dbgBoard" class="dbgPart"></div></div></div>
   <div id="tooltipLayer"></div>
   <div id="ghost"></div></div><canvas id="pixelsTop"></canvas>`);
 const stageTop = document.getElementById('stageTop')!;
 atlasize(document.getElementById('skipIntro')!, 'silkb');   // #247: its words are the atlas's, like all text
 presentInit(document.getElementById('pixels') as HTMLCanvasElement, [stage, stageTop], document.getElementById('pixelsTop') as HTMLCanvasElement);
+presentStill(document.getElementById('debug')!);   // F1's CSS never changes while it is up: read once per word canvas
 
 const el = (id: string) => document.getElementById(id)!;
 const doorCtx = (el('doorCanvas') as HTMLCanvasElement).getContext('2d', { willReadFrequently: true })!;   // on the CPU: her panel reads it back every frame (V4)
@@ -185,7 +186,7 @@ function setHtml(id: string, html: string) {
   if (cache.get(id) === html) return;
   cache.set(id, html);
   el(id).innerHTML = html;
-  atlasize(el(id), id === 'debug' ? 'micro' : 'tiny');   // #247: the browser draws no text; each word is a canvas cut from the atlas
+  atlasize(el(id), id.startsWith('dbg') ? 'micro' : 'tiny');   // #247: the browser draws no text; each word is a canvas cut from the atlas
 }
 
 // ---------- Scale the 1280x720 stage to the window ----------
@@ -1638,11 +1639,26 @@ function render() {
   if (!g.night || g.screen !== 'night') planOpen = false;
   drawPlanScreen();   // V9 (#74): the plan off the wall, drawn by the renderer
   drawCoachScreen();   // V11 (#76): the coach mark, the renderer's; never over the caught screen
-  setHtml('debug', debugHtml());
+  drawDebug(performance.now());
   drawCaughtScreen();   // V7 (#72)
   drawSmallPieces();   // V11 (#76): pause, How to hide, the microsleep, away from the PC, the Goblin Fuel inspect
   drawTips();   // V11 (#76): the tooltip in the look of where the pointer is; the DOM one for items
   present();   // #229: everything above, into the one picture on screen
+}
+
+/** F1 (the flicker fix): the panel is shown only while on, and read DEBUG_LIVE_SEC apart, not every frame. Its four
+ *  parts are four boxes and setHtml rebuilds a box only when its text changed: the live lines a few times a second,
+ *  the buttons and the sound board almost never (a number that moved every frame used to rebuild all of it). */
+let dbgLiveAt = -1e9;
+function drawDebug(now: number) {
+  const on = !!S.g.debug;
+  const disp = on ? '' : 'none', box = el('debug');
+  if (box.style.display !== disp) box.style.display = disp;   // only on a change: a style write each frame would dirty its layout
+  if (!on) { dbgLiveAt = -1e9; return; }
+  if (now - dbgLiveAt < T.DEBUG_LIVE_SEC * 1000) return;
+  dbgLiveAt = now;
+  const p = debugParts();
+  for (const [id, html] of [['dbgTop', p.top], ['dbgBtns', p.btns], ['dbgBot', p.bot], ['dbgBoard', p.board]]) setHtml(id, html);
 }
 
 startLoop(render);

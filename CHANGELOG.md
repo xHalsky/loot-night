@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.180.1 (2026-12-05)
+
+**F1 no longer makes the game flicker** (#267; docs/design/screen.md, Debug).
+- The panel's live numbers (frame ms, the threat timer, the visit clock) change every frame, so the whole panel, sound board
+  included, was rebuilt every frame: some 300 to 400 new word canvases a frame, each then style-read by the frame.
+- Now the panel is four boxes (the live lines, the buttons, the live lines under them, the sound board), read every
+  `DEBUG_LIVE_SEC` (0.25 s), and a box is rebuilt only when its words changed. The frame reads the panel's CSS once per word
+  canvas instead of every frame.
+- Measured headless (software rendering), F1 open against closed: title 60 fps against 60 (was 15); dungeon about 21 against 32
+  (was 8.5, with stalls up to 430 ms; now none past 150 ms). The rest of the dungeon's cost is the browser compositing the
+  panel, not the game's code (the JS per frame is the same open or closed).
+- `test/fonts.py` reads F1's last line from its new box (`#dbgBoard`). No rule changed; no balance numbers.
+
 ## 0.180.0 (2026-12-05)
 
 **Two stills: the Gaoler falls, and the Judgment** (#266; the stills handoff `claude/loot-night-stills-handoff.md`; docs/design/dungeon.md

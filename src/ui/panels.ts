@@ -176,25 +176,25 @@ function scaleLine(): string {
   const p = presentScale(), want = `${640 * p.k}x${360 * p.k}`, got = p.dev ? `${p.dev[0]}x${p.dev[1]}` : '?';
   return `scale x${p.k} · dpr ${+p.dpr.toFixed(3)} · frame ${got} device px${p.dev && got !== want ? ` (should be ${want}!)` : ''} at ${p.ox},${p.oy} · present ${presentMs().toFixed(2)} ms`;
 }
-export function debugHtml(): string {
-  const g = S.g;
-  if (!g.debug) return '';
-  const n = g.night;
-  return `<div class="debug">
-    <div><b>DEBUG</b> · speed x${g.timeScale} · ${btn('dbgLife', g.realLifeOff ? 'Real life: OFF' : 'Real life: on', '', 'sm')}</div>
+/** F1's panel in four parts (the fix for F1's flicker): the live lines (top, bottom) change every frame, the buttons and the
+ *  sound board almost never. Each part is its own box, so a changed number rebuilds only its line's few word canvases,
+ *  and main.ts refreshes the live lines DEBUG_LIVE_SEC apart, not every frame. */
+export function debugParts(): { top: string; btns: string; bot: string; board: string } {
+  const g = S.g, n = g.night;
+  const top = `<div><b>DEBUG</b> · speed x${g.timeScale} · ${btn('dbgLife', g.realLifeOff ? 'Real life: OFF' : 'Real life: on', '', 'sm')}</div>
     ${n ? `<div class="dim">${pacingLine()}${liveMs() ? ` · render ${liveMs().toFixed(1)} ms` : ''}</div>` : ''}
     ${n ? (() => { const c = cityOutlook(); return `<div class="dim">income tonight ${S.g.gold - n.goldStart >= 0 ? '+' : ''}${S.g.gold - n.goldStart} g · bag ${c.bagGold} g / ${c.bagScraps} scraps · next ${c.next ? `${c.next.name} ${c.next.gold} g + ${c.next.mats}` : 'none'} ${c.now ? '(now)' : c.withBag ? '(with the bag)' : '(short)'}</div>`; })() : ''}
-    ${n ? `<div class="dim">threat ${n.threat.toFixed(1)}s · visit ${n.visit.stage} ${n.visit.t.toFixed(1)} · phone ${n.phoneScript.filter(x => !x.done).map(x => x.kind + ' ' + fmtClock(x.at)).join(', ') || 'done'}${n.friendsLeft ? ` · boys ${n.friendsLeft}` : ''} · gap ${Math.max(0, T.REAL_LIFE_GAP_SEC - (n.threat - n.lastDemand)).toFixed(0)}s · phase ${n.phase}</div>` : ''}
-    <div class="row">${[1, 4, 10].map(s => btn('dbgSpeed', `x${s}`, String(s), 'sm')).join('')} · night: ${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d, i) => btn('dbgDay', d, String(i), (g.day ?? 0) % 7 === i ? 'sm gold' : 'sm')).join('')}</div>
+    ${n ? `<div class="dim">threat ${n.threat.toFixed(1)}s · visit ${n.visit.stage} ${n.visit.t.toFixed(1)} · phone ${n.phoneScript.filter(x => !x.done).map(x => x.kind + ' ' + fmtClock(x.at)).join(', ') || 'done'}${n.friendsLeft ? ` · boys ${n.friendsLeft}` : ''} · gap ${Math.max(0, T.REAL_LIFE_GAP_SEC - (n.threat - n.lastDemand)).toFixed(0)}s · phase ${n.phase}</div>` : ''}`;
+  const btns = `<div class="row">${[1, 4, 10].map(s => btn('dbgSpeed', `x${s}`, String(s), 'sm')).join('')} · night: ${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d, i) => btn('dbgDay', d, String(i), (g.day ?? 0) % 7 === i ? 'sm gold' : 'sm')).join('')}</div>
     <div class="row">${btn('dbgVisit', 'Visit', '', 'sm')}${btn('dbgVisit', 'Snack', 'snack', 'sm')}${btn('dbgVisit', 'Chat', 'chat', 'sm')}${btn('dbgVisit', 'Cuddle', 'cuddle', 'sm')}${btn('dbgVisit', 'Tease', 'tease', 'sm')}${btn('dbgBedTease', 'Come to bed', '', 'sm')}${btn('dbgLapSit', 'Lap sit', '', 'sm')}${btn('dbgSelfie', 'Selfie', '', 'sm')}${btn('dbgBath', 'Bath', '', 'sm')}${btn('dbgAsk', 'Towel!', 'towel', 'sm')}${btn('dbgAsk', 'Wine?', 'wine', 'sm')}${btn('dbgMom', 'Mom', '', 'sm')}${btn('dbgBoss', 'Boss', '', 'sm')}${btn('dbgCall', 'Courier', 'courier', 'sm')}${btn('dbgCall', 'Boys', 'friends', 'sm')}${btn('dbgGoblin', 'Goblin', '', 'sm')}${btn('dbgCalm', 'Calm +30s', '', 'sm')}</div>
     <div class="row">${btn('dbgEpic', 'Epic', '', 'sm')}${btn('dbgLeg', 'Legend', '', 'sm')}${btn('dbgMap', 'Map', '', 'sm')}${btn('dbgGold', '+1k g', '', 'sm')}</div>
-    <div class="row">${btn('dbgMood', 'Mood-20', '', 'sm')}${btn('dbgClock', '+1h', '', 'sm')}${btn('dbgDebt', 'Tired+20', '', 'sm')}${btn('dbgFloor', 'End floor', '', 'sm')}</div><div class="row">${btn('dbgRogue', HERO_NAME.rogue, '', 'sm')}${btn('dbgHook', 'Hook', '', 'sm')}${btn('dbgShove', 'Shove', '', 'sm')}</div><div class="row">${btn('dbgDog', 'Dog', '', 'sm')}${btn('dbgUnplug', 'Unplug', '', 'sm')}${btn('dbgLap', 'Lap', '', 'sm')}</div><div class="row">${btn('dbgGaoler', 'Gaoler dies', '', 'sm')}${btn('dbgFall', 'The Fall', '', 'sm')}${launchT() >= 0 && launchT() < T.LAUNCH_SEC ? btn('dbgSkipLaunch', 'Skip the launch', '', 'sm gold') : ''}</div>
-    ${n ? `<div class="dim">tutorial${tutCur() ? ` · up: ${tutCur()!.id} (${tutCur()!.def.form}) ${tutCur()!.t.toFixed(1)} s` : ''} · ${tutLog.slice(-6).map(l => `${l.clock} ${l.id} ${l.form[0]} ${l.secs}s ${l.how}`).join(' · ') || 'none yet'}</div>` : ''}
+    <div class="row">${btn('dbgMood', 'Mood-20', '', 'sm')}${btn('dbgClock', '+1h', '', 'sm')}${btn('dbgDebt', 'Tired+20', '', 'sm')}${btn('dbgFloor', 'End floor', '', 'sm')}</div><div class="row">${btn('dbgRogue', HERO_NAME.rogue, '', 'sm')}${btn('dbgHook', 'Hook', '', 'sm')}${btn('dbgShove', 'Shove', '', 'sm')}</div><div class="row">${btn('dbgDog', 'Dog', '', 'sm')}${btn('dbgUnplug', 'Unplug', '', 'sm')}${btn('dbgLap', 'Lap', '', 'sm')}</div><div class="row">${btn('dbgGaoler', 'Gaoler dies', '', 'sm')}${btn('dbgFall', 'The Fall', '', 'sm')}${launchT() >= 0 && launchT() < T.LAUNCH_SEC ? btn('dbgSkipLaunch', 'Skip the launch', '', 'sm gold') : ''}</div>`;
+  const bot = `${n ? `<div class="dim">tutorial${tutCur() ? ` · up: ${tutCur()!.id} (${tutCur()!.def.form}) ${tutCur()!.t.toFixed(1)} s` : ''} · ${tutLog.slice(-6).map(l => `${l.clock} ${l.id} ${l.form[0]} ${l.secs}s ${l.how}`).join(' · ') || 'none yet'}</div>` : ''}
     <div class="dim">${scaleLine()} ${btn('dbgGrid', showGrid() ? 'Hide grid' : 'Show grid', '', 'sm')}</div>
-    <div class="dim">Sounds (${soundStatus().loaded}/${soundStatus().files} loaded${soundStatus().failed ? `, ${soundStatus().failed} failed` : ''}; loops toggle)</div>
-    <div class="row sfx-board">${soundCues().map(c => btn('dbgSfx', c, c, 'sm')).join('')}</div>
-    <div class="dim">text: ${TEXT_BACKEND} · v${VERSION}</div>
-  </div>`;
+    <div class="dim">Sounds (${soundStatus().loaded}/${soundStatus().files} loaded${soundStatus().failed ? `, ${soundStatus().failed} failed` : ''}; loops toggle)</div>`;
+  const board = `<div class="row sfx-board">${soundCues().map(c => btn('dbgSfx', c, c, 'sm')).join('')}</div>
+    <div class="dim">text: ${TEXT_BACKEND} · v${VERSION}</div>`;
+  return { top, btns, bot, board };
 }
 
 /** Tonight (#42): a sticky note on his desk with the three stars, live. What a good night looks like, while you

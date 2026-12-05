@@ -79,8 +79,8 @@ async def run(p, dpr, shots):
         await grab(name, bb, tip=True)
         await pg.mouse.move(5, 5); await pg.wait_for_timeout(250)
     await ev("(g.debug = true, 0)"); await pg.wait_for_timeout(700)   # F1 last: its panel sits over the taskbar's left tabs
-    words['f1row'] = await pg.evaluate(PXT, '#debug .debug > div:last-child')   # "text: atlas · v0.166.0", F1's last line (the panel is taller than the frame; its first rows are off the top)
-    f1 = await pg.evaluate("()=>[...document.querySelectorAll('#debug .debug > div:last-child canvas.pxt')].map(c=>c.getAttribute('aria-label')).join(' ')")
+    words['f1row'] = await pg.evaluate(PXT, '#dbgBoard > div:last-child')   # "text: atlas · v0.166.0", F1's last line (the panel is taller than the frame; its first rows are off the top)
+    f1 = await pg.evaluate("()=>[...document.querySelectorAll('#dbgBoard > div:last-child canvas.pxt')].map(c=>c.getAttribute('aria-label')).join(' ')")
     check(f1.startswith('text: atlas') or f1.startswith('text:') and 'atlas' in f1 and 'v0.' in f1, f'dpr {dpr}: F1 says "{f1}"')
     dom = await pg.evaluate(DOMTEXT)
     nff = await pg.evaluate("()=>document.fonts.size")

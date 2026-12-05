@@ -74,6 +74,30 @@ const Node_FOLLOWING = 4;   // Node.DOCUMENT_POSITION_FOLLOWING
 type Drawn = { x: number; y: number; w: number; h: number };   // device px in the frame
 const drawn = new WeakMap<Element, Drawn>();
 
+// F1's panel (the flicker fix): hundreds of word canvases whose CSS never changes while it is shown. Their paint order,
+// visibility, opacity, blur, clipping boxes and background are read once per canvas (a rebuilt line is new canvases, so
+// read again) instead of every frame; only where they are is measured each frame. Nothing else is cached: the stage's
+// boxes fade and slide by CSS.
+const stills: Element[] = [];
+export function presentStill(e: Element) { stills.push(e); }
+type Style = { path: Node[]; vis: boolean; alpha: number; blur: number; clipEls: Element[]; bg: string };
+const styles = new WeakMap<Element, Style>();
+function styleOf(e: HTMLElement, root: HTMLElement): Style {
+  const keep = stills.some(s => s.contains(e));
+  const was = keep ? styles.get(e) : undefined; if (was) return was;
+  let alpha = 1, blur = 0; const clipEls: Element[] = [];
+  for (const a of ancestors(e, root)) {
+    const cs = getComputedStyle(a);
+    alpha *= Number(cs.opacity);
+    const m = /blur\(([\d.]+)px\)/.exec(cs.filter); if (m) blur += Number(m[1]);
+    if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') clipEls.push(a);
+  }
+  const own = getComputedStyle(e);
+  const st: Style = { path: zPath(e, root), vis: own.visibility === 'visible', alpha, blur, clipEls, bg: own.backgroundColor };
+  if (keep) styles.set(e, st);
+  return st;
+}
+
 let msAvg = 0;
 export const presentMs = () => msAvg;
 /** Every frame, last: the visible canvases into the frame canvas. */
@@ -91,20 +115,22 @@ function presentFrame() {
   const gs = [sx, tx ?? sx];
   for (const c of new Set(gs)) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.filter = 'none'; c.clearRect(0, 0, screenCv.width, screenCv.height); c.imageSmoothingEnabled = false; }
   let g = sx;
-  const layers: { e: HTMLElement; root: number; path: Node[]; r: DOMRect; pic: CanvasImageSource }[] = [];
+  const layers: { e: HTMLElement; root: number; st: Style; r: DOMRect; pic: CanvasImageSource }[] = [];
   roots.forEach((root, ri) => {
     const list: HTMLElement[] = [...root.getElementsByTagName('canvas')];
     for (const p of pictures.keys()) if (root.contains(p)) list.push(p);
     for (const e of list) {
       const r = e.getBoundingClientRect();
       if (r.width < 0.5 || r.height < 0.5) continue;   // display: none, here or above
-      if (getComputedStyle(e).visibility !== 'visible') continue;
+      const st = styleOf(e, root);
+      if (!st.vis) continue;
       const pic = e instanceof HTMLCanvasElement ? (e.width && e.height ? e : null) : pictures.get(e)!();
       if (!pic) continue;
-      layers.push({ e, root: ri, path: zPath(e, root), r, pic });
+      layers.push({ e, root: ri, st, r, pic });
     }
   });
-  layers.sort((a, b) => a.root - b.root || before(a.path, b.path));
+  layers.sort((a, b) => a.root - b.root || before(a.st.path, b.st.path));
+  const boxes = new Map<Element, DOMRect>();   // the clipping boxes, measured once a frame
   for (const L of layers) {
     g = gs[Math.min(L.root, gs.length - 1)];
     // where it is, in whole grid px (a canvas between grid pixels would be the old bug again: it snaps)
@@ -115,22 +141,16 @@ function presentFrame() {
     const d = { x: gx * K, y: gy * K, w: gw * K, h: gh * K };
     drawn.set(L.e, d);
     // what the browser did with CSS: the ancestors' opacity, blur and clipping, the canvas's own background
-    let alpha = 1, blur = 0; const clips: Drawn[] = [];
-    for (const a of ancestors(L.e, roots[L.root])) {
-      const cs = getComputedStyle(a);
-      alpha *= Number(cs.opacity);
-      const m = /blur\(([\d.]+)px\)/.exec(cs.filter); if (m) blur += Number(m[1]);
-      if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
-        const b = a.getBoundingClientRect();
-        clips.push({ x: Math.round((b.left - vp.left) / u) * K, y: Math.round((b.top - vp.top) / u) * K, w: Math.round(b.width / u) * K, h: Math.round(b.height / u) * K });
-      }
-    }
+    const { alpha, blur, bg } = L.st;
+    const clips: Drawn[] = L.st.clipEls.map(a => {
+      let b = boxes.get(a); if (!b) { b = a.getBoundingClientRect(); boxes.set(a, b); }
+      return { x: Math.round((b.left - vp.left) / u) * K, y: Math.round((b.top - vp.top) / u) * K, w: Math.round(b.width / u) * K, h: Math.round(b.height / u) * K };
+    });
     if (alpha <= 0) continue;
     g.save();
     if (clips.length) { g.beginPath(); for (const c of clips) { g.rect(c.x, c.y, c.w, c.h); g.clip(); g.beginPath(); } }
     g.globalAlpha = alpha;
     if (blur > 0) g.filter = `blur(${blur * K / 2}px)`;   // CSS px on the x2 stage: K / 2 device px each
-    const bg = getComputedStyle(L.e).backgroundColor;
     if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') { g.fillStyle = bg; g.fillRect(d.x, d.y, d.w, d.h); }
     const sw = (L.pic as HTMLCanvasElement).width, sh = (L.pic as HTMLCanvasElement).height;
     g.drawImage(L.pic, 0, 0, sw, sh, d.x, d.y, d.w, d.h);
