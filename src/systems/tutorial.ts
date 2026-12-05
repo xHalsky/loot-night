@@ -53,8 +53,12 @@ let block: (id: string, d: TutDef) => boolean = () => false;
 /** main.ts: what only the page knows blocks a callout (the inspect window, the plan on the wall, the phone in hand). */
 export const setTutBlock = (f: (id: string, d: TutDef) => boolean) => { block = f; };
 
+/** Where the arrow went for the callout up now (T4, #268), for F1: its side, and whether it flipped off the one asked for. */
+let arrowNow = '';
+export const setTutArrow = (s: string) => { arrowNow = s; };
+export const tutArrow = () => arrowNow;
 /** The overlay's log (F1): each callout, its form, the clock when it showed, seconds on screen, how it ended. */
-export const tutLog: { id: string; form: string; clock: string; secs: number; how: string; at?: number; end?: number; town?: boolean; ptrClock?: boolean }[] = [];
+export const tutLog: { id: string; form: string; clock: string; secs: number; how: string; at?: number; end?: number; town?: boolean; ptrClock?: boolean; arrow?: string }[] = [];
 
 /** A callout's trigger came (rule 8). arg: what it rings when that's a thing (a drop's id, a hero's index). */
 export function tut(id: string, arg: string | number = '') {
@@ -165,15 +169,23 @@ function end(how: string) {
   else if (how === 'closed' || how === 'passed') { b.shows[c.id] = (b.shows[c.id] ?? 0) + 1; if (b.shows[c.id] >= T.TUT_SHOWS_MAX) put(c.id); else tutKeep(); }
   if (!c.town && !d.urgent) lastEnd = rt;   // the chains skip the spacing in spacingOk; the last of one starts it again
   if (c.id === 'clear' || !GUIDED.includes(c.id)) guided = false;
-  tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how, at: Math.round((c.t0 ?? rt) * 10) / 10, end: Math.round(rt * 10) / 10, town: c.town });
+  tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how, at: Math.round((c.t0 ?? rt) * 10) / 10, end: Math.round(rt * 10) / 10, town: c.town, arrow: arrowNow || undefined });
+  arrowNow = '';
   if (tutLog.length > 60) tutLog.shift();
 }
 
+/** Tests and the stills (T4, #268): put a callout up now and keep it up, past every rule, until unpinned. */
+let pinned = false;
+export function tutPin(id: string | null, arg = '') {
+  if (!id) { pinned = false; cur = null; return; }
+  pinned = true; cur = { id, t: 0, arg, mark: 0, town: false, clock: N().clock, first: false, t0: rt };
+}
 /** The frame loop (real seconds): runs the one up, or picks the next. */
 export function updateTutorial(dt: number) {
   const g = S.g;
   if (!live || !g.night || g.screen !== 'night') { if (cur) end('passed'); queue.length = 0; return; }
   if (g.paused) return;
+  if (pinned) { if (cur) cur.t += dt; return; }
   rt += dt; if (!g.howto && !g.voice && clockRuns()) ct += dt;
   if (bank().off) { if (cur) end('passed'); queue.length = 0; return; }
   watch?.(dt);

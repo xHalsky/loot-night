@@ -559,6 +559,9 @@ export const T = {
   TITLE_THEME_START_SEC: 1.0,      // where sound runs, the theme from the first frame, fading in with the room (#201)
   TITLE_DOUBLE_SEC: 0.25,          // a second press this soon after the first is ignored (one tap can't do both)
   TITLE_TWIST: true,               // the twist hint (her reflection's eyes in the framed mirror, crimson for 0.22 s every 17 s; #198, #254): Paweł's switch, not the player's
+  TUT_ARROW_GAP: 3,               // the tutorial's arrow (T4, #268): its tip this many px from the target at the bob's nearest
+  TUT_ARROW_AMP: 3,               // ...and it bobs this many px toward the target and back...
+  TUT_ARROW_BOB_SEC: 1.2,         // ...once in this many seconds, in whole pixels
   TUT_GAP_SEC: 20,                // between two that aren't urgent (callouts in town don't count)
   TUT_POINTER_GAP_SEC: 60,        // Pointers at most one a minute while the night's clock runs
   TUT_POINTER_WAIT_SEC: 10,       // a Pointer that can't show this soon after its trigger is dropped (it waits for the next time)

@@ -24,7 +24,10 @@ export interface TutDef {
   visit?: boolean;        // the visit's own Lesson: may show over that visit
   excel?: boolean;        // about Excel: may show with Excel in front
   game?: boolean;         // may show over its own minigame or window (the phone in your hand, her on your lap)
-  side?: 'right' | 'left' | 'above' | 'below' | 'over';
+  side?: 'right' | 'left' | 'above' | 'below' | 'over';   // where the callout and the arrow sit (T4, #268): the arrow points back at the target
+  dir?: 'up' | 'down' | 'left' | 'right';   // the arrow's direction, when it isn't the one `side` gives (it then sets the side)
+  anchor?: { x?: number; y?: number };       // where on the target's facing edge the arrow points (px from its top-left, negative
+                                             // from the right or bottom; only the cross coordinate is used); default its middle
   noBank?: boolean;       // never banked (Let's go: a gate every night, not a lesson)
   now?: boolean;          // its moment is seconds long (the first fight on floor 1): it skips the spacing, not the queue
   record?: string;        // the pause record's line, when the callout's own line reads only in its moment
@@ -39,7 +42,7 @@ export const TUT: Record<string, TutDef> = {
   tonight: { form: 'headsup', rev: 1, group: 'you', title: 'Raid night', body: "The boys are online. She thinks you're working. / Loot deep. Don't get caught playing. / Three stars: floor {floor}, stay unseen, keep her happy.", record: 'Three stars: go deep, stay unseen, keep her happy.' },
   portal: { form: 'lesson', rev: 1, group: 'party', title: 'The dungeon', body: "Click the cathedral. The night's clock only runs down there.", target: 'portal', side: 'below' },
   skills: { form: 'lesson', rev: 1, group: 'party', title: 'Skills', body: 'They fight on their own. Skills are yours: press 1, or click.', target: 'skill1', side: 'above', now: true },
-  loot: { form: 'lesson', rev: 2, group: 'party', title: 'Loot', body: 'Click it, or press Space. Leave it and the party walks past.', target: 'drop', side: 'right' },   // rev 2: manual pickup (0.123.0)
+  loot: { form: 'lesson', rev: 2, group: 'party', title: 'Loot', body: 'Click it, or press Space. Leave it and the party walks past.', target: 'drop', side: 'right', anchor: { y: 6 } },   // rev 2: manual pickup (0.123.0)
   gear: { form: 'lesson', rev: 1, group: 'party', title: 'Gear', body: 'Right-click to wear it. Each class wears its own.', target: 'bagItem', side: 'left' },
   path: { form: 'lesson', rev: 1, group: 'party', title: 'Next floor', body: 'Pick a path. Skulls mean danger.', target: 'paths', side: 'above' },
   steps: { form: 'lesson', rev: 1, group: 'hiding', title: 'Footsteps', body: "She's coming. Press Tab: Excel hides the game.", target: 'taskExcel', side: 'above', urgent: true },
@@ -50,7 +53,7 @@ export const TUT: Record<string, TutDef> = {
   listen: { form: 'pointer', rev: 1, group: 'hiding', title: 'Listen', body: 'You hear her through the door. Each sound is a room.', target: 'heard', side: 'right', excel: true },
   peek: { form: 'lesson', rev: 1, group: 'hiding', title: 'Your door', body: "Hold it for a quick look at what she's doing.", target: 'door', side: 'right' },
   windup: { form: 'lesson', rev: 1, group: 'party', title: 'Big attack incoming', body: '{windup}', target: 'windupSkill', side: 'above', urgent: true, record: 'A boss winds up a big blow: Bash stops it, Taunt draws it to Dutch, Ward softens it.' },
-  hold: { form: 'lesson', rev: 1, group: 'party', title: "It won't wait", body: 'Click it before the bar runs out.', target: 'drop', side: 'right', urgent: true, record: 'Rare loot holds the walk: click it before its bar runs out.' },
+  hold: { form: 'lesson', rev: 1, group: 'party', title: "It won't wait", body: 'Click it before the bar runs out.', target: 'drop', side: 'right', anchor: { y: 6 }, urgent: true, record: 'Rare loot holds the walk: click it before its bar runs out.' },
   bank: { form: 'pointer', rev: 2, group: 'party', title: 'Bank it', body: "A wipe loses this run's loot. The portal keeps it. It opens only here.", target: 'toTown', side: 'below' },
   town: { form: 'pointer', rev: 1, group: 'party', title: 'Ravenhold', body: 'Gold and Souls build the town. Click a plot.', target: 'plot', side: 'below' },
   souls: { form: 'pointer', rev: 1, group: 'party', title: 'Souls', body: 'Souls buy skills. You can afford one.', target: 'treeTab', side: 'left', record: 'Souls buy skills on the Skill Tree tab, and buildings in town.' },

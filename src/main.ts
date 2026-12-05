@@ -95,7 +95,7 @@ import { load, save, wipeSave, hasSave, savedDay, autosave } from './systems/sav
 import { VERSION } from './config/version';
 import { versionLine } from './config/placeholders';
 import { addMood } from './systems/meters';
-import { queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked } from './systems/tutorial';
+import { queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, setTutArrow, tutArrow, tutPin } from './systems/tutorial';
 import { TUT, RECORD_TILES } from './data/tutorial';
 import './systems/tutwatch';   // the tutorial's triggers (#195, #196)
 import { pcSound } from './ui/pcsound';
@@ -1275,6 +1275,9 @@ function windupLine(): string {
   if (has('healer', 2)) return 'The boss winds up. Press S: Ward softens it.';
   return 'The boss winds up a big blow. Brace for it.';
 }
+let lastTut: { id: string; rect: number[]; arrow: unknown; target: number[] | null } | null = null;   // for the tests: the callout, its arrow and its target
+const ARROW_O = { gap: T.TUT_ARROW_GAP, amp: T.TUT_ARROW_AMP, bobSec: T.TUT_ARROW_BOB_SEC };   // the tutorial's arrow (T4, #268)
+const DIR_SIDE = { up: 'below', down: 'above', left: 'right', right: 'left' } as const;   // an arrow pointing up sits below its target
 function drawCoachScreen() {
   const g = S.g, c = tutCur(), now = performance.now();
   const want = letsGoHint() === 2 && PK.ready() && phWas;   // Let's go asks for you (#173): its ring and callout, no close box, clicks go through
@@ -1284,15 +1287,18 @@ function drawCoachScreen() {
   const on = !!go || (on0 && !!c);
   coachCanvas.style.display = on ? 'block' : 'none';
   if (!on) { coachHits = []; tutRectNow = null; return; }
-  if (now - coachAt < 66) return; coachAt = now;   // the ring marches at 15 fps
+  if (now - coachAt < 66) return; coachAt = now;   // drawn at 15 fps: the arrow's bob is a whole pixel a step (T4, #268)
   let r;
-  if (go) { const d = TUT.letsgo; r = PK.tut({ form: 'lesson', title: d.title, lines: [d.body], rect: go, side: 'right', noClose: true, foot: 'Nothing else answers until you do.' }, now / 1000); tutRectNow = null; }
+  if (go) { const d = TUT.letsgo; r = PK.tut({ form: 'lesson', title: d.title, lines: [d.body], rect: go, side: d.side ?? 'right', anchor: d.anchor, noClose: true, foot: 'Nothing else answers until you do.', ...ARROW_O }, now / 1000); tutRectNow = null; }
   else {
     const d = c!.def, rect = d.target ? tutRect(d.target, c!.arg) : null;
     tutRectNow = rect;
-    r = PK.tut({ form: d.form, title: d.title, lines: tutLines(c!.id), rect, side: d.side, first: c!.first }, now / 1000);
+    r = PK.tut({ form: d.form, title: d.title, lines: tutLines(c!.id), rect, side: d.dir ? DIR_SIDE[d.dir] : d.side, anchor: d.anchor, first: c!.first, bt: c!.t, ...ARROW_O }, now / 1000);
   }
   coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0); coachHits = go ? [] : r.hits;
+  lastTut = { id: go ? 'letsgo' : c!.id, rect: r.rect, arrow: r.arrow, target: go ?? tutRectNow };
+  const a = r.arrow;   // F1: where the arrow went, and whether it had to flip off the side asked for
+  setTutArrow(a ? `${a.side}${a.flipped ? ' (flipped)' : ''}${a.fits ? '' : ' (no room!)'}` : 'none');
 }
 // a Pointer goes when its target is hovered: it has done its job
 window.addEventListener('pointermove', ev => {
@@ -1568,7 +1574,7 @@ function drawPhone() {
 const phScroll = new Scroller();
 let phScrollRect: number[] | null = null, phScreenKey = '', phPending: { act: string; arg: string } | null = null;
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { feedScroll, phScroll, hold, party: { say: partySay, bubble: bubbleNow, bank: partyBank }, texts: { in: textIn, view: textsView, up: phoneUp }, desk: { view: () => deskView() }, away: { state: awayState, texts: awayTexts } });   // for the tests
-Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tut: { T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
+Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tut: { pin: tutPin, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
 const phXY = (ev: PointerEvent | WheelEvent) => canvasXY(phCanvas, ev);
 const phHitAt = (x: number, y: number) => { for (let i = phHits.length - 1; i >= 0; i--) { const h = phHits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; } return null; };

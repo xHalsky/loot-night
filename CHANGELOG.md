@@ -3,6 +3,27 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.181.0 (2026-12-05)
+
+**The tutorial points with an arrow, not a dashed ring** (T4, #268; spec `claude/loot-night-tutorial-arrow.md`, approved by
+Paweł 2026-12-04; docs/design/night.md, the tutorial).
+- The marching gold ring, the copper ring and the callout's wedge are gone from every coach mark, in all three forms.
+- A hand-pixelled 9 x 10 gold arrow with a void outline, shaded by rule from its mask (pale top and left, copper bottom
+  and right) so the light stays upper left in all four directions. It bobs 3 px toward its target and back every 1.2 s in
+  whole pixels (`TUT_ARROW_GAP`, `TUT_ARROW_AMP`, `TUT_ARROW_BOB_SEC`); nothing else moves.
+- The callout sits behind the arrow (about 10 px farther from its target than with the wedge), centred on the arrow's
+  axis. With no room on its side the arrow tries the opposite side, then the other two.
+- A Heads-up that points (`asleep`) leaves its target undimmed, with no outline.
+- Every target checked in the game (`test/scripts/tut_arrow_stills.py`, 46 stills): each arrow and callout inside the
+  frame, no arrow over its target, no callout over its target. One anchor added: `loot` and `hold` point at the top of the
+  drop's click area. The only flips: those two on a drop right by the bag panel go to its left.
+- F1's tutorial line and log say which side each arrow took and whether it flipped.
+- A test hook pins a callout up past every rule (for the stills). `test/lean.py` now waits a moment for its first coach
+  mark (it checked the frame after the trigger, before the callout came up).
+- No rule changed: seeded nights (`--import ./test/seed.mjs`, good and idle seeds 1 to 3, a 3-night run) are byte for
+  byte the same as 0.180.1. `test/tutorial.py`'s six failures are the same before and after (since 0.169.0 a text buzz
+  beats its phone ring).
+
 ## 0.180.1 (2026-12-05)
 
 **F1 no longer makes the game flicker** (#267; docs/design/screen.md, Debug).

@@ -60,7 +60,7 @@ earlier nights stays on. What is not in yet does not happen and is not shown: no
   can't walk into a dungeon that isn't running yet. **Let's go asks for you:** while it waits it breathes (gold to pale);
   after a refused click (for `LETSGO_NUDGE_SEC`, 4 s) or once it has waited `LETSGO_HINT_SEC` (6 s), it blinks faster
   with "press to start the night" in gold under it, the phone gives a little shake on the refused click, and the
-  tutorial's gold ring marches round it with its callout beside it ("Press Let's go on your phone to start the night.
+  tutorial's arrow points at it with its callout behind it ("Press Let's go on your phone to start the night.
   Nothing else answers until you do."; no close box, the clicks go through; not banked, #194). `python3 test/hold.py` checks and shoots
   it.
   **The boys always text, never send voice notes**
@@ -381,15 +381,36 @@ happening.
   the coach mark's glass callout with the gold top row, the **tutorial mark** (an open book, void on gold) at its left
   end before the title, and **one chime** (`pcSound.tutorial`: two soft notes a fourth apart, clean, not the console
   chain, not a Windows bell).
-  - **Lesson:** do it now. The marching gold ring round the target, the callout beside it with a wedge toward it, a
-    close box; the game crawls (`COACH_SLOW`) until you do it, its moment passes, `COACH_MAX_SEC` real seconds, or ✕.
+  - **The arrow** (T4, #268; spec `claude/loot-night-tutorial-arrow.md`; Paweł: no dashed lines round tutorial
+    targets): every form points with one gold block arrow, 9 x 10 hand-pixelled pointing down (up, left and right are
+    the same mask flipped or transposed, never rotated or scaled), a void outline, and shading by rule from the mask so
+    the light stays upper left in every direction (a body pixel with its upper or left neighbour outside is pale
+    `#fae299`; else one with its lower or right neighbour outside is copper `#c16229`; else gold `#f1a934`). It **bobs**
+    `TUT_ARROW_AMP` (3) px toward the target and back every `TUT_ARROW_BOB_SEC` (1.2) s, whole pixels, from rest (the
+    farthest) to `TUT_ARROW_GAP` (3) px from the target's edge; nothing else moves. It comes with the chime, goes with
+    the callout, and follows its target every frame. **The callout sits behind it:** the callout's edge is the arrow's
+    tail at rest plus 1 (its outline) plus 3 px, centred on the arrow's axis and slid along that edge to stay inside the
+    frame. **Where:** the registry's `side` is where the arrow and callout sit (`dir` names the arrow's direction
+    instead, when that reads better); the arrow points at the middle of the target's nearest edge, or along it at
+    `anchor` (the loot Lessons, `loot` and `hold`, at the top of the drop's click area). With no room on that side it
+    tries the opposite side, then the other two, and takes the first where arrow and callout both fit inside the 640 x
+    360 frame and the callout clears the target (a drop by the bag panel puts it on the drop's left). F1 logs the side
+    each callout took and whether it flipped. The arrow is the tutorial's alone: gold is the next action. Rejected,
+    with it: the marching gold ring, the copper ring 1 px out and the callout's gold wedge (they are gone from every
+    form). Not touched: the dashed rings that aren't tutorial highlights (the swap's drop frame and floor rings, the
+    curio's run chip, the skill tree's ring, Excel's next cell) and the tooltip's bronze pointer.
+    `python3 test/scripts/tut_arrow_stills.py` pins each callout on its real target and checks the frame and the
+    target; its crops are what was reviewed.
+  - **Lesson:** do it now. The arrow at the target, the callout behind it, a close box; the game crawls (`COACH_SLOW`) until you do it, its moment passes, `COACH_MAX_SEC` real seconds, or ✕.
     The very first Lesson a player sees writes out "The game crawls until you do it."; after that a 5 x 5 hourglass
     at the top row's right end says it.
-  - **Pointer:** a meter or a word shows up for the first time. The same ring and callout, no crawl; it goes after
+  - **Pointer:** a meter or a word shows up for the first time. The same arrow and callout, no crawl; it goes after
     long enough to read it (#197: `TUT_POINTER_BASE_SEC` 5 s plus `TUT_POINTER_PER_CHAR` 0.12 s a character of its
     title and body, 9 to 13.5 s), on a click, or when its target is hovered.
   - **Heads-up:** something is about to change. The callout centred, 220 wide, the frame dimmed (a checker), the
-    game waiting; one gold **Got it** (click, Enter or Space).
+    game waiting; one gold **Got it** (click, Enter or Space). One that points at something (`asleep`, her waking
+    meter) leaves that thing undimmed, 1 px round it, with no outline, and its arrow floats over the dim beside it on
+    the side with room; the callout does not move.
   - **The words:** a title of at most 3 words, a body of at most 90 characters (a Heads-up: 3 lines of 60), line one
     what to do with its key, line two why; one thing per callout; plain, second person, the game's own voice
     (`npx tsx test/tutorial.ts` checks every limit).

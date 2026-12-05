@@ -227,7 +227,8 @@ function howtoArt(id, x, y, t, o = {}) {   // 64 x 40 pictures in the desk's col
 }
 
 // ---------------------------------------------------------------- coach marks
-// The core loop's first moments (#42): a marching gold ring round the thing itself and a glass callout beside it,
+// The core loop's first moments (#42), the V11 coach marks: only their target rectangles are still used (coachTarget,
+// the tutorial's arrow points at them); their callouts are the tutorial's (drawTut). Was: a marching ring and a callout,
 // while the game crawls until you do it. One look everywhere: they are the game talking, not one of its worlds.
 const COACHES = {
   steps: { title: 'Footsteps!', text: 'She is coming. Press Tab now: Excel has to be up before she opens the door.', side: 'over' },
@@ -403,45 +404,104 @@ function drawInspectLive(bg, o, t) {
 // ---------------------------------------------------------------- the tutorial (#194)
 // One look for every teaching moment: the coach mark's glass callout with the gold top row, the tutorial mark (an open
 // book, void on gold) at its left end before the title, and one chime (the game plays it). Three forms:
-//  lesson  - the ring round the target, the callout beside it; the game crawls. The very first one writes it out
+//  lesson  - a gold arrow bobbing at the target, the callout behind it; the game crawls. The very first one writes it out
 //            ("The game crawls until you do it."); after that a 5 x 5 hourglass at the top row's right end says it.
-//  pointer - the same ring and callout, no crawl (goes after 6 s, on a click, or when its target is hovered).
-//  headsup - the same callout, centred, 220 wide, the frame dimmed behind it, one gold Got it; it may ring one thing.
+//  pointer - the same arrow and callout, no crawl (goes after 6 s, on a click, or when its target is hovered).
+//  headsup - the same callout, centred, 220 wide, the frame dimmed behind it, one gold Got it; it may point at one
+//            thing, left undimmed, the arrow floating over the dim beside it.
 const TUT_BOOK = ['.vv.vv.', 'v..v..v', 'v..v..v', 'v..v..v', 'v..v..v', 'vvvvvvv', '...v...'];
 const TUT_GLASS = ['vvvvv', '.vMv.', '..v..', '.vMv.', 'vvvvv'];
 function tutMark(x, y) { rectI(x, y, 9, 9, P.gold); TUT_BOOK.forEach((r, j) => [...r].forEach((c, i) => { if (c === 'v') putI(x + 1 + i, y + 1 + j, P.void); })); }
 function tutGlass(x, y) { TUT_GLASS.forEach((r, j) => [...r].forEach((c, i) => { if (c === 'v') putI(x + i, y + j, P.s5); else if (c === 'M') putI(x + i, y + j, P.gold); })); }
-// o: { form, title, lines: [strings], rect: [x, y, w, h] | null, side, first, noClose, foot }; returns the callout's rectangle
+// The arrow (T4, #268; `claude/loot-night-tutorial-arrow.md`): it replaces the marching ring, the copper ring and the
+// callout's wedge. Hand-pixelled 9 x 10 pointing down; up, left and right are the same mask flipped or transposed, never
+// rotated or scaled at run time. Shading is from the mask, not the art, so the light stays upper left in every
+// direction: a body pixel with its upper or left neighbour outside is pale, else one with its lower or right neighbour
+// outside is copper, else gold. A void outline on every empty pixel next to the body (8 neighbours). Only the tutorial
+// draws it: gold is the next action.
+const TUT_ARROW = ['...###...', '...###...', '...###...', '...###...', '...###...', '#########', '.#######.', '..#####..', '...###...', '....#....'];
+const TUT_ARROWS = {};
+const TUT_DIR = { right: 'left', left: 'right', above: 'down', below: 'up' };   // the callout's side: the way the arrow points
+const TUT_OPP = { right: 'left', left: 'right', above: 'below', below: 'above' };
+const TUT_NEXT = { right: ['left', 'below', 'above'], left: ['right', 'below', 'above'], above: ['below', 'right', 'left'], below: ['above', 'right', 'left'] };
+function tutArrowSpr(dir) {
+  if (TUT_ARROWS[dir]) return TUT_ARROWS[dir];
+  const A = TUT_ARROW, n = A.length - 1, at = (r, c) => A[r] !== undefined && A[r][c] === '#';
+  const horiz = dir === 'left' || dir === 'right', w = horiz ? 10 : 9, h = horiz ? 9 : 10;
+  const m = (i, j) => i >= 0 && j >= 0 && i < w && j < h && (dir === 'down' ? at(j, i) : dir === 'up' ? at(n - j, i) : dir === 'right' ? at(i, j) : at(n - i, j));
+  const px = [];   // [x, y, palette index] from the body's origin; the outline at -1 and w / h
+  for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) {
+    if (m(i, j)) px.push([i, j, !m(i, j - 1) || !m(i - 1, j) ? P.pale : !m(i, j + 1) || !m(i + 1, j) ? P.copper : P.gold]);
+    else { let near = false; for (let dj = -1; dj <= 1 && !near; dj++) for (let di = -1; di <= 1; di++) if (m(i + di, j + dj)) { near = true; break; } if (near) px.push([i, j, P.void]); }
+  }
+  const tip = { down: [4, 9], up: [4, 0], right: [9, 4], left: [0, 4] }[dir];
+  return (TUT_ARROWS[dir] = { w, h, px, tip });
+}
+function tutArrow(bx, by, dir) { for (const [i, j, c] of tutArrowSpr(dir).px) putI(bx + i, by + j, c); }
+/** Where the arrow's body goes for a target rect r on a side, b px of its bob toward the target (0 = rest, farthest).
+ *  The anchor: the target's nearest edge, at its middle or at `anchor`'s cross coordinate (px from the rect's top-left,
+ *  negative from the right or bottom), so it stays right when the side flips. */
+function tutArrowAt(r, side, b, o) {
+  const [tx, ty, tw, th] = r, dir = TUT_DIR[side], S = tutArrowSpr(dir), gap = o.gap ?? 3, amp = o.amp ?? 3, far = gap + amp - b;
+  const an = o.anchor || {}, cx = an.x == null ? Math.floor(tw / 2) : an.x < 0 ? tw + an.x : an.x, cy = an.y == null ? Math.floor(th / 2) : an.y < 0 ? th + an.y : an.y;
+  const ax = tx + Math.max(0, Math.min(tw - 1, cx)), ay = ty + Math.max(0, Math.min(th - 1, cy));
+  if (dir === 'down') return { dir, x: ax - S.tip[0], y: ty - 1 - far - S.tip[1] };
+  if (dir === 'up') return { dir, x: ax - S.tip[0], y: ty + th + far };
+  if (dir === 'right') return { dir, x: tx - 1 - far - S.tip[0], y: ay - S.tip[1] };
+  return { dir, x: tx + tw + far, y: ay - S.tip[1] };
+}
+const tutOverlap = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+/** The arrow at rest and the callout behind it on one side: { side, arrow, x, y } if both fit in the frame (and the
+ *  callout clears the target), else null. Callout edge = the arrow's tail at rest + 1 (outline) + 3 px; centred on the
+ *  arrow's axis, slid along that edge to stay inside. */
+function tutPlaceSide(r, side, w, h, o) {
+  const A = tutArrowAt(r, side, 0, o), S = tutArrowSpr(A.dir), amp = o.amp ?? 3;
+  const box = [A.x - 1, A.y - 1, S.w + 2, S.h + 2];   // with the outline; the bob moves it amp px toward the target
+  const sweep = A.dir === 'down' ? [box[0], box[1], box[2], box[3] + amp] : A.dir === 'up' ? [box[0], box[1] - amp, box[2], box[3] + amp] : A.dir === 'right' ? [box[0], box[1], box[2] + amp, box[3]] : [box[0] - amp, box[1], box[2] + amp, box[3]];
+  if (sweep[0] < 0 || sweep[1] < 0 || sweep[0] + sweep[2] > 640 || sweep[1] + sweep[3] > 360) return null;
+  const midX = A.x + Math.floor(S.w / 2), midY = A.y + Math.floor(S.h / 2), clampX = (v) => Math.max(4, Math.min(636 - w, v)), clampY = (v) => Math.max(4, Math.min(356 - h, v));
+  let x, y;
+  if (A.dir === 'down') { y = A.y - 1 - 3 - h; x = clampX(midX - Math.floor(w / 2)); }
+  else if (A.dir === 'up') { y = A.y + S.h + 1 + 3; x = clampX(midX - Math.floor(w / 2)); }
+  else if (A.dir === 'right') { x = A.x - 1 - 3 - w; y = clampY(midY - Math.floor(h / 2)); }
+  else { x = A.x + S.w + 1 + 3; y = clampY(midY - Math.floor(h / 2)); }
+  if (x < 4 || y < 4 || x + w > 636 || y + h > 356) return null;
+  if (tutOverlap([x, y, w, h], r)) return null;
+  return { side, arrow: A, x, y };
+}
+/** The side asked for, then its opposite, then the other two: the first where arrow and callout both fit. None fits:
+ *  the side asked for, the callout clamped into the frame (the old behaviour, and the debug log says so). */
+function tutPlace(r, want, w, h, o) {
+  const side = TUT_DIR[want] ? want : 'below';   // 'over' (the old coach marks' inside placement) reads as below
+  for (const s of [side, ...TUT_NEXT[side]]) { const p = tutPlaceSide(r, s, w, h, o); if (p) return { ...p, flipped: s !== side, fits: true }; }
+  const A = tutArrowAt(r, side, 0, o);
+  return { side, arrow: A, x: Math.max(4, Math.min(636 - w, A.x - w / 2)), y: Math.max(4, Math.min(356 - h, A.y - h - 4)), flipped: false, fits: false };
+}
+/** The bob: 3 px toward the target and back every 1.2 s, whole pixels; b = 0 is rest (the farthest). */
+const tutBob = (t, o) => Math.round((o.amp ?? 3) * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / (o.bobSec ?? 1.2))));
+const tutShift = (A, b) => ({ x: A.x + (A.dir === 'right' ? b : A.dir === 'left' ? -b : 0), y: A.y + (A.dir === 'down' ? b : A.dir === 'up' ? -b : 0) });
+// o: { form, title, lines: [strings], rect: [x, y, w, h] | null, side, anchor, first, noClose, foot, bt (seconds since
+// it showed: the bob's clock), gap, amp, bobSec }; returns the callout's rectangle and where the arrow went
 function drawTut(ctx, o, t) {
   const hu = o.form === 'headsup';
   const w = hu ? 220 : 150;
   const body = hu ? o.lines.flatMap((l) => wrapTiny(l, w - 20)) : wrapTiny(o.lines.join(' '), w - 16);
   const foot = o.foot ?? (o.form === 'lesson' && o.first ? 'The game crawls until you do it.' : '');
   const h = hu ? 24 + body.length * 9 + 26 : 22 + body.length * 8 + (foot ? 14 : 6);
-  const r = o.rect;
-  let x, y;
-  if (hu || !r) { x = 320 - w / 2; y = Math.round(180 - h / 2); }
-  else {
-    const [tx, ty, tw, th] = r, side = o.side || 'right';
-    if (side === 'over') { x = tx + Math.round(tw / 2 - w / 2); y = ty + 30; }
-    else if (side === 'right') { x = tx + tw + 10; y = ty + Math.round(th / 2 - h / 2); if (x + w > 636) { x = tx - w - 10; o = { ...o, side: 'left' }; } }
-    else if (side === 'left') { x = tx - w - 10; y = ty + Math.round(th / 2 - h / 2); if (x < 4) { x = tx + tw + 10; o = { ...o, side: 'right' }; } }
-    else if (side === 'below') { x = tx + Math.round(tw / 2 - w / 2); y = ty + th + 10; if (y + h > 356) { y = ty - h - 10; o = { ...o, side: 'above' }; } }
-    else { x = tx + Math.round(tw / 2 - w / 2); y = ty - h - 10; if (y < 4) { y = ty + th + 10; o = { ...o, side: 'below' }; } }
-    x = Math.max(4, Math.min(636 - w, x)); y = Math.max(4, Math.min(356 - h, y));
+  const r = o.rect, b = tutBob(o.bt ?? t, o);
+  let x = 320 - w / 2, y = Math.round(180 - h / 2), place = null;
+  if (r && !hu) { place = tutPlace(r, o.side || 'right', w, h, o); x = place.x; y = place.y; }
+  if (r && hu) {   // a Heads-up's arrow floats over the dim beside its target; the centred callout does not move
+    const want = TUT_DIR[o.side] ? o.side : 'right', cr = [x, y, w, h];
+    for (const s of [want, ...TUT_NEXT[want]]) {
+      const A = tutArrowAt(r, s, 0, o), S = tutArrowSpr(A.dir), box = [A.x - 1 - 3, A.y - 1 - 3, S.w + 8, S.h + 8];
+      if (box[0] >= 0 && box[1] >= 0 && box[0] + box[2] <= 640 && box[1] + box[3] <= 360 && !tutOverlap(box, cr)) { place = { side: s, arrow: A, flipped: s !== want, fits: true }; break; }
+    }
   }
   const L = smLayer(640, 360, () => {
-    if (hu) for (let j = 0; j < 360; j++) for (let i = (j & 1); i < 640; i += 2) putI(i, j, P.void);   // the frame dimmed: the game waits
-    if (r) {
-      const [tx, ty, tw, th] = r;
-      smMarch(tx - 2, ty - 2, tw + 4, th + 4, t); smMarch(tx - 3, ty - 3, tw + 6, th + 6, t + 0.25, P.copper);
-      if (!hu) {   // the wedge: from the callout toward the target's middle
-        const side = o.side || 'right', mx = Math.max(tx + 6, Math.min(tx + tw - 6, x + w / 2)), wy = Math.max(y + 7, Math.min(y + h - 7, ty + Math.round(th / 2)));
-        if (side === 'right') for (let k = 0; k < 6; k++) rectI(x - 1 - k, wy - (5 - k), 1, (5 - k) * 2 + 1, P.gold);
-        else if (side === 'left') for (let k = 0; k < 6; k++) rectI(x + w + k, wy - (5 - k), 1, (5 - k) * 2 + 1, P.gold);
-        else if (side === 'above') for (let k = 0; k < 6; k++) rectI(Math.round(mx) - (5 - k), y + h + k, (5 - k) * 2 + 1, 1, P.gold);
-        else if (side === 'below') for (let k = 0; k < 6; k++) rectI(Math.round(mx) - (5 - k), y - 1 - k, (5 - k) * 2 + 1, 1, P.gold);
-      }
+    if (hu) {   // the frame dimmed: the game waits; the target (and 1 px round it) is left clear, with no outline
+      const c = r ? [r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2] : null;
+      for (let j = 0; j < 360; j++) for (let i = (j & 1); i < 640; i += 2) if (!c || i < c[0] || j < c[1] || i >= c[0] + c[2] || j >= c[1] + c[3]) putI(i, j, P.void);
     }
     shadowFlatSm(x + 2, y + 3, w, h);
     smGlass(x, y, w, h, { top: P.gold, edge: P.copper });
@@ -453,16 +513,17 @@ function drawTut(ctx, o, t) {
     else body.forEach((l, k) => text(l, x + 8, y + 17 + k * 8, 'tiny', P.moon));
     if (foot) text(foot, x + 8, y + h - 11, 'tiny', P.s5);
     if (hu) smBtn(x + w / 2 - 40, y + h - 20, 80, 'Got it', { gold: true });
+    if (place) { const at = tutShift(place.arrow, b); tutArrow(at.x, at.y, place.arrow.dir); }   // last: over the callout's shadow and the dim
   });
   ctx.drawImage(L, 0, 0);
-  return [x, y, w, h];
+  return { rect: [x, y, w, h], arrow: place ? { side: place.side, dir: place.arrow.dir, flipped: place.flipped, fits: place.fits, x: place.arrow.x, y: place.arrow.y, b } : null };
 }
 function drawTutLive(o, t) {
   const c = smCanvas('coach', 640, 360), ctx = c.getContext('2d'); ctx.clearRect(0, 0, 640, 360);
-  const [x, y, w, h] = drawTut(ctx, o, t); usePal(PAL_BASE);
-  if (o.form === 'headsup') return { canvas: c, hits: [{ x: x + w / 2 - 40, y: y + h - 20, w: 80, h: 14, act: 'tutGot', arg: '', tip: '' }, { x: 0, y: 0, w: 640, h: 360, act: '', arg: '', tip: '' }] };   // everything else waits
-  if (o.noClose) return { canvas: c, hits: [] };
-  return { canvas: c, hits: [{ x: x + w - 14, y: y + 4, w: 10, h: 10, act: 'tutClose', arg: '', tip: '' }, { x, y, w, h, act: o.form === 'pointer' ? 'tutClose' : '', arg: '', tip: '' }] };
+  const d = drawTut(ctx, o, t), [x, y, w, h] = d.rect; usePal(PAL_BASE);
+  if (o.form === 'headsup') return { canvas: c, arrow: d.arrow, rect: d.rect, hits: [{ x: x + w / 2 - 40, y: y + h - 20, w: 80, h: 14, act: 'tutGot', arg: '', tip: '' }, { x: 0, y: 0, w: 640, h: 360, act: '', arg: '', tip: '' }] };   // everything else waits
+  if (o.noClose) return { canvas: c, arrow: d.arrow, rect: d.rect, hits: [] };
+  return { canvas: c, arrow: d.arrow, rect: d.rect, hits: [{ x: x + w - 14, y: y + 4, w: 10, h: 10, act: 'tutClose', arg: '', tip: '' }, { x, y, w, h, act: o.form === 'pointer' ? 'tutClose' : '', arg: '', tip: '' }] };
 }
 
 // ---------------------------------------------------------------- the record: pause, How to play (#194)

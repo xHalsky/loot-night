@@ -28,6 +28,9 @@ async def main():
         await ev("L.launch.skip(); 0"); await pg.wait_for_timeout(300); await go('voiceOk'); await pg.wait_for_timeout(300)
         await ev(QUIET); await go('portal'); await pg.wait_for_timeout(1500)
         check(await ev("n.apt.activity") == 'yoga', 'her yoga first')
+        for _ in range(30):   # it is queued as her yoga starts and shows a frame or two later
+            if await ev("(L.tut.cur() || {}).id") == 'lean1': break
+            await pg.wait_for_timeout(100)
         check(await ev("(L.tut.cur() || {}).id") == 'lean1', 'coach mark 1 on the door')
         await shot('1_coach')
         # hold the door: find it in the webcam (cursor 'grab')
