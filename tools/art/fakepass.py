@@ -1,118 +1,100 @@
 #!/usr/bin/env python3
-"""The fake pass (#256, 6.3b): turns a source picture (an AI image or a photo) into a stand-in for hand-made game art.
-   python3 tools/art/fakepass.py tools/art/src/gaoler_thrown_out_src.png src/assets/scenes/placeholder/gaoler_thrown_out.png
-Run once per placeholder, its output committed; it is not run on the final art (src/assets/scenes/own/ wins).
-  1. crop to the battle area's aspect (334 x 232 on the grid), centred, --offset nudges it (px, + moves the window down);
-     the crop is a few pixels at most and the guard stops it eating more than 3% of the height
-  2. grade: --gamma 0.9, --contrast 1.15
-  3. box-filter downscale to the battle area's native size (--size 334x232)
-  4. quantize to Moonwell 32 (the renderer's RPG palette, src/render/page/engine.js) the way the renderer does it: its 8x8
-     Bayer matrix, strength 0.2, added to each channel, then the nearest of the 32 colours in OKLab (lightness x1.3), no error
-     diffusion
-  5. crimson guard: #d23c5a (index 30) is the angels' and danger's colour; it is used only where the source is strongly
-     saturated red (the halo's spark, a turnkey's eyes) and nowhere else
-  6. write the picture at native size (drawn 1:1, no smoothing) and a contact sheet (--sheet)
+"""The fake pass (#256, gate doc 6.3b; the stills handoff, claude/loot-night-stills-handoff.md 1): turns a source picture (an
+AI test image Paweł generated and retouched) into a stand-in for his hand-made still. Run once per placeholder, its output
+committed; never on the final art (src/assets/scenes/own/ wins with no code change). Paweł's reference method:
+  1. crop to the battle area's aspect (334 x 232). --offset is the share of the cut-away height taken from the TOP (0.5 the
+     centre; 0.15 keeps the sky and takes most of the cut from the bottom). A source wider than the aspect is cut at the sides,
+     centred. The cut is reported; it never takes the bottom band or the heroes if the source was made for it.
+  2. grade: x ** --gamma, then contrast --contrast about mid grey
+  3. box-filter downscale to 334 x 232 (snapping the source's uneven pixel grid onto the game's)
+  4. quantize to Moonwell 32 without crimson (the renderer's palette, read from src/render/page/engine.js): the renderer's 4 x 4
+     Bayer (src/render/page/dog.js BAYER4, value/16 - 0.5) times --spread (on 0 to 255) added to each channel, then the nearest
+     colour in RGB. No error diffusion.
+  5. crimson guard: #d23c5a, the angels' and danger's colour, only where the source is strongly crimson: red over 170, green
+     under 90, blue between 75 and 150 and over green, red minus the larger of green and blue > 80, on at least --red-share (12%) of a game
+     pixel's source area. The blue test is what keeps orange fire from turning crimson.
+  6. write the picture at native size (drawn 1:1, no smoothing) and a contact sheet, tools/art/out/<id>_sheet.png
+     (the source cropped, graded, the picture at x1 and x3)
+The placeholders and their parameters (every one gamma 0.9, contrast 1.15, spread 38, red share 0.12):
+  gaoler_dead   tools/art/src/gaoler_dead_src.png (2464 x 1728, retouched: its right third lifted)  --offset 0.5
+  the_fall      tools/art/src/the_fall_src.png (2400 x 1792)                                       --offset 0.15
+  gaoler_thrown_out was made in 0.174.0 by this script's earlier version (OKLab, the 8 x 8 Bayer at 0.2, a centred crop):
+                re-running it here gives a slightly different picture, so its committed PNG is kept as it is.
+   python3 tools/art/fakepass.py tools/art/src/the_fall_src.png src/assets/scenes/placeholder/the_fall.png --offset 0.15
 """
-import argparse, sys
+import argparse, os, re
 import numpy as np
 from PIL import Image, ImageDraw
 
-PAL = ["#0a0814", "#1e1a3e", "#263160", "#2d4e80", "#39719d", "#5398b5", "#81c1c8", "#092334", "#113c44", "#135a54", "#3f7960", "#749970", "#aebb89", "#241939", "#452750", "#6b3b62", "#925673", "#b87a83", "#d9a69c", "#241c2e", "#452c3d", "#6a4240", "#8a614d", "#aa8667", "#c7b18c", "#f2efdc", "#852e30", "#c16229", "#f1a934", "#fae299", "#d23c5a", "#8b5ad6"]  # engine.js, the RPG's Moonwell 32
-CRIMSON = 30
-BAYER_M = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
-           3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21]
-BAYER8 = ((np.array(BAYER_M, dtype=np.float64) + 0.5) / 64).reshape(8, 8)
-STRENGTH = 0.2
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+W, H = 334, 232
+CRIMSON_HEX = '#d23c5a'
 
-def s2l(c): return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
-def oklab(rgb):  # rgb 0..1 sRGB, shape (..., 3)
-    r, g, b = (s2l(rgb[..., i]) for i in range(3))
-    l = np.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
-    m = np.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
-    s = np.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
-    return np.stack([0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-                     1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-                     0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s], axis=-1)
+def renderer_palette():
+    """Moonwell 32, as the renderer has it (engine.js PAL), crimson apart."""
+    src = open(os.path.join(ROOT, 'src/render/page/engine.js'), encoding='utf8').read()
+    hexes = re.findall(r'#[0-9a-fA-F]{6}', re.search(r'let PAL = \[(.*?)\];', src, re.S).group(1))
+    rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+    assert len(hexes) == 32 and CRIMSON_HEX in hexes, 'engine.js PAL is not Moonwell 32'
+    return np.array([rgb(h) for h in hexes if h.lower() != CRIMSON_HEX], float), np.array(rgb(CRIMSON_HEX), float)
 
-PAL_RGB = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in PAL], dtype=np.float64)
-PAL_LAB = oklab(PAL_RGB / 255)
+def renderer_bayer4():
+    """The renderer's 4 x 4 ordered-dither matrix (dog.js BAYER4), centred on 0."""
+    src = open(os.path.join(ROOT, 'src/render/page/dog.js'), encoding='utf8').read()
+    vals = [int(v) for v in re.search(r'const BAYER4 = \[(.*?)\];', src).group(1).split(',')]
+    return np.array(vals, float).reshape(4, 4) / 16.0 - 0.5
 
-def build_lut(exclude_crimson):
-    """The renderer's 64^3 sRGB -> nearest-colour table (lightness weighted 1.3)."""
-    g = np.arange(64) / 63
-    r, gg, b = np.meshgrid(g, g, g, indexing='ij')
-    lab = oklab(np.stack([r, gg, b], axis=-1)).reshape(-1, 3)
-    best = np.zeros(len(lab), dtype=np.int64); bd = np.full(len(lab), 1e9)
-    for k in range(32):
-        if exclude_crimson and k == CRIMSON: continue
-        q = PAL_LAB[k]; d = ((lab[:, 0] - q[0]) * 1.3) ** 2 + (lab[:, 1] - q[1]) ** 2 + (lab[:, 2] - q[2]) ** 2
-        m = d < bd; best[m] = k; bd[m] = d[m]
-    return best.reshape(64, 64, 64)
+def crimson_source(big):
+    r, g, b = big[..., 0], big[..., 1], big[..., 2]
+    return (r > 170) & (g < 90) & (b > 75) & (b > g) & (b < 150) & (r - np.maximum(g, b) > 80)
 
-def red_mask(rgb):
-    """Strongly saturated red in the source, 0..255 float array in, boolean out."""
-    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    return (r > 170) & (r - np.maximum(g, b) > 100) & (g < 110) & (b < 130)
+def nearest(px, pal):
+    d = ((px[:, None, :] - pal[None, :, :]) ** 2).sum(-1)
+    return pal[d.argmin(1)]
 
-def main():
+def run(src, dst, offset=0.5, gamma=0.9, contrast=1.15, spread=38.0, red_share=0.12, sheet=None):
+    pal, crimson = renderer_palette()
+    bayer = renderer_bayer4()
+    im = Image.open(src).convert('RGB'); sw, sh = im.size
+    ch = int(round(sw * H / W))
+    if ch <= sh:   # 1. crop: taller than the aspect, cut top and bottom
+        y0 = int(round((sh - ch) * offset)); crop = im.crop((0, y0, sw, y0 + ch)); cut = f'{sh - ch} px off the height ({y0} from the top)'
+    else:          # wider: cut the sides, centred
+        cw = int(round(sh * W / H)); x0 = (sw - cw) // 2; crop = im.crop((x0, 0, x0 + cw, sh)); cut = f'{sw - cw} px off the width, centred'
+    a = np.asarray(crop, float) / 255   # 2. grade
+    a = np.clip(a, 0, 1) ** gamma
+    a = np.clip((a - 0.5) * contrast + 0.5, 0, 1)
+    big = a * 255
+    mask = np.asarray(Image.fromarray(crimson_source(big).astype(np.uint8) * 255).resize((W, H), Image.BOX), float) / 255 > red_share   # 5's mask
+    small = np.asarray(Image.fromarray(big.astype(np.uint8)).resize((W, H), Image.BOX), float)   # 3. downscale
+    t = np.tile(bayer, (H // 4 + 1, W // 4 + 1))[:H, :W][..., None] * spread   # 4. quantize
+    out = nearest((small + t).reshape(-1, 3), pal).reshape(H, W, 3)
+    if mask.any(): out[mask] = crimson   # 5. the guard
+    out = out.astype(np.uint8)
+    Image.fromarray(out).save(dst)   # 6. write
+    used = len({tuple(p) for p in out.reshape(-1, 3)})
+    print(f'{dst}: crop {sw}x{sh}, {cut}; {used} colours, crimson on {int(mask.sum())} px')
+    if sheet:
+        pad, lab = 12, 18
+        S = Image.new('RGB', (pad * 3 + W * 2 * 2, pad * 3 + lab * 2 + H * 2 + H * 3), (24, 24, 30)); d = ImageDraw.Draw(S)
+        def put(img, x, y, label): d.text((x, y), label, fill=(220, 220, 220)); S.paste(img, (x, y + lab))
+        put(crop.resize((W * 2, H * 2), Image.LANCZOS), pad, pad, f'source, cropped ({sw}x{sh}, offset {offset})')
+        put(Image.fromarray(small.astype(np.uint8)).resize((W * 2, H * 2), Image.NEAREST), pad * 2 + W * 2, pad, f'graded (gamma {gamma}, contrast {contrast}), box-filtered to {W}x{H}, x2')
+        y2 = pad * 2 + lab + H * 2
+        put(Image.fromarray(out), pad, y2, f'Moonwell 32, 4x4 Bayer spread {spread}: native (x1)')
+        put(Image.fromarray(out).resize((W * 3, H * 3), Image.NEAREST), pad * 2 + W, y2, 'x3')
+        S.save(sheet, optimize=True)
+        print(f'{sheet}: the contact sheet')
+    return out
+
+if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('src'); ap.add_argument('dst')
-    ap.add_argument('--size', default='334x232'); ap.add_argument('--offset', type=int, default=0)
+    ap.add_argument('--offset', type=float, default=0.5, help='share of the cut-away height taken from the top (0.5 the centre)')
     ap.add_argument('--gamma', type=float, default=0.9); ap.add_argument('--contrast', type=float, default=1.15)
-    ap.add_argument('--sheet', default='tools/art/out/gaoler_thrown_out_sheet.png')
-    ap.add_argument('--red-share', type=float, default=0.2, help='share of a cell\'s source pixels that must be strong red for crimson')
+    ap.add_argument('--spread', type=float, default=38.0, help='the dither spread on 0 to 255')
+    ap.add_argument('--red-share', type=float, default=0.12, help="share of a game pixel's source area that must be crimson")
+    ap.add_argument('--sheet', help='the contact sheet (default tools/art/out/<id>_sheet.png)')
     a = ap.parse_args()
-    tw, th = (int(x) for x in a.size.split('x'))
-    src = Image.open(a.src).convert('RGB'); sw, sh = src.size
-    # 1. crop
-    aspect = tw / th
-    if sw / sh > aspect: cw, ch = round(sh * aspect), sh
-    else: cw, ch = sw, round(sw / aspect)
-    x0 = (sw - cw) // 2; y0 = (sh - ch) // 2 + a.offset
-    y0 = max(0, min(sh - ch, y0)); x0 = max(0, min(sw - cw, x0))
-    if (sh - ch) > 0.03 * sh or (sw - cw) > 0.03 * sw:
-        sys.exit(f'FAIL the crop would cut {sw - cw} x {sh - ch} px off a {sw} x {sh} picture (more than 3%): the source is the wrong shape for {a.size}')
-    crop = src.crop((x0, y0, x0 + cw, y0 + ch))
-    print(f'crop {sw}x{sh} -> {cw}x{ch} at ({x0},{y0}): {sw - cw} px off the width, {sh - ch} off the height')
-    # 2. grade
-    arr = np.asarray(crop, dtype=np.float64) / 255
-    arr = np.clip(arr, 0, 1) ** a.gamma
-    arr = np.clip((arr - 0.5) * a.contrast + 0.5, 0, 1)
-    graded_full = Image.fromarray((arr * 255 + 0.5).astype(np.uint8))
-    # the red mask, in source pixels, then as a share per game pixel
-    mask_full = red_mask(np.asarray(crop, dtype=np.float64))
-    share = np.asarray(Image.fromarray((mask_full * 255).astype(np.uint8)).resize((tw, th), Image.BOX), dtype=np.float64) / 255
-    crimson_ok = share >= a.red_share
-    # 3. box-filter downscale
-    small = np.asarray(graded_full.resize((tw, th), Image.BOX), dtype=np.float64) / 255
-    # 4. quantize like the renderer
-    t = (np.tile(BAYER8, (th // 8 + 1, tw // 8 + 1))[:th, :tw] - 0.5) * STRENGTH
-    q = np.clip(small + t[..., None], 0, 1)
-    idx = (q * 63 + 0.5).astype(np.int64)
-    lut_all, lut_no = build_lut(False), build_lut(True)
-    out_idx = lut_no[idx[..., 0], idx[..., 1], idx[..., 2]]
-    # 5. crimson guard: only where the source is strongly red, and then only if the renderer's own pick is crimson
-    full = lut_all[idx[..., 0], idx[..., 1], idx[..., 2]]
-    out_idx = np.where(crimson_ok & (full == CRIMSON), CRIMSON, out_idx)
-    out = PAL_RGB[out_idx].astype(np.uint8)
-    n_crim = int((out_idx == CRIMSON).sum())
-    used = sorted(set(int(v) for v in np.unique(out_idx)))
-    # 6. write
-    Image.fromarray(out).save(a.dst, optimize=True)
-    print(f'wrote {a.dst} {tw}x{th}: {len(used)} of 32 colours, crimson on {n_crim} px ({100 * n_crim / (tw * th):.2f}%)')
-    # the contact sheet: source, graded; the picture at x1 and x3
-    pad, lab_h = 12, 18
-    W1 = tw * 2
-    sheet = Image.new('RGB', (W1 * 2 + pad * 3, lab_h + th * 2 + pad + lab_h + th * 3 + pad), (24, 24, 30))
-    d = ImageDraw.Draw(sheet)
-    def put(im, x, y, label): d.text((x, y), label, fill=(220, 220, 220)); sheet.paste(im, (x, y + lab_h))
-    put(crop.resize((W1, th * 2), Image.LANCZOS), pad, pad, f'source, cropped ({sw}x{sh})')
-    put(Image.fromarray((small * 255 + 0.5).astype(np.uint8)).resize((W1, th * 2), Image.NEAREST), W1 + pad * 2, pad, f'graded (gamma {a.gamma}, contrast {a.contrast}), box-filtered to {tw}x{th}, x2')
-    y2 = pad + lab_h + th * 2 + pad
-    put(Image.fromarray(out), pad, y2, f'Moonwell 32, 8x8 Bayer {STRENGTH}: native {tw}x{th} (x1)')
-    put(Image.fromarray(out).resize((tw * 3, th * 3), Image.NEAREST), pad * 2 + tw + 0, y2, 'x3')
-    sheet = sheet.crop((0, 0, max(sheet.width, pad * 3 + tw + tw * 3), y2 + lab_h + th * 3 + pad)) if sheet.width < pad * 3 + tw + tw * 3 else sheet.crop((0, 0, sheet.width, y2 + lab_h + th * 3 + pad))
-    sheet.save(a.sheet, optimize=True)
-    print(f'wrote {a.sheet} {sheet.width}x{sheet.height}')
-
-if __name__ == '__main__': main()
+    sid = os.path.basename(a.dst).rsplit('.', 1)[0]
+    run(a.src, a.dst, a.offset, a.gamma, a.contrast, a.spread, a.red_share, a.sheet or os.path.join(ROOT, 'tools/art/out', f'{sid}_sheet.png'))

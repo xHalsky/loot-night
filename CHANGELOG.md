@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.180.0 (2026-12-05)
+
+**Two stills: the Gaoler falls, and the Judgment** (#266; the stills handoff `claude/loot-night-stills-handoff.md`; docs/design/dungeon.md
+"Wipes", Stills).
+- **`gaoler_dead`** now uses Paweł's retouched source and his placeholder (the JPEG stand-in of 0.179.0 is replaced); his keys
+  rattle once under it.
+- **`the_fall`, new:** THE JUDGMENT / Iron angels fell burning and died where they landed. / Ravenhold was built on one of them.
+  The first time a save's party goes through the cathedral doors to a run at floor 1, after the doors open, before floor 1
+  loads; the launch's far thunder under it, low and pitched down. The party waits at the doors until it has played on screen
+  (held while the RPG is away); never twice on a save; a new game plays it again. My call on where, for Paweł.
+- **No tutorial callout overlaps a still**: nothing starts under one, and one up steps aside and comes back after.
+- **Fixed:** in town the doors' fade to black was drawn over a still, so `the_fall` played black; and a click to skip a still or a
+  wipe's screen that landed over a hero started a party drag instead (in town the party stands mid-screen).
+- **The fake pass is Paweł's method now** (`tools/art/fakepass.py`): the palette and the 4 x 4 Bayer read from the renderer,
+  `--offset` (share from the top), `--gamma`, `--contrast`, `--spread`, a contact sheet per still in `tools/art/out/`. It
+  reproduces both of his PNGs from his sources pixel for pixel.
+- Both ids are in `PLACEHOLDER_ART`: the release build fails until Paweł's `own/` art replaces them.
+- F1: "Gaoler dies" and "The Fall". Tests: `test/stills.ts` (new), `test/stillsplay.py` (new, both stills in the game),
+  `test/placeholder.ts`. GIFs: `docs/review/stills/`.
+
 ## 0.179.0 (2026-12-04)
 
 **Wipes: back to town, and the Gaoler throws you out until his first kill** (#256 B; docs/design/dungeon.md "Wipes"; the handoff

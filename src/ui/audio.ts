@@ -669,6 +669,8 @@ export const sfx = {
   turnkeyStep(k: number) { play('rpg_fallen_step', { variant: k % 3, vol: 0.8 }); },
   turnkeyDrag() { play('rpg_turnkey_drag', {}); },
   thrownThunder() { play('rpg_thrown_thunder', { when: 0.6 }); },
+  /** the_fall's thunder (the stills handoff 2): the launch's far thunder, low and pitched down, under the still. */
+  stillThunder() { play('thunder_far', { rate: 0.72, lowpass: 900, vol: 0.9 }); },
   /** The rain under the Gaoler's still and a rainy still (#256): on with the still, faded out after. */
   fallenRain(on: boolean) {
     if (on && !fallenRainH) fallenRainH = start('rpg_fallen_rain', {});

@@ -33,6 +33,16 @@ export function startQueuedStill(): boolean {
 }
 /** A still is on (or held, waiting for the RPG): what is under it waits too (the floor map's away pick, its clicks). */
 export const stillOn = () => !!S.g.night?.still;
+/** No tutorial callout shows (or waits on screen) while a still plays, or while the cathedral's doors open onto the_fall. */
+export const stillHolds = () => stillOn() || (S.g.night?.gate != null && fallDue());
+/** the_fall (the stills handoff 3): due on a save that hasn't seen it, at a run that starts at floor 1. */
+export const fallDue = () => !S.g.tipsSeen.includes(seenKey('the_fall')) && (S.g.startFloor ?? 1) === 1;
+/** The cathedral's doors have opened and the town is dark (gate.ts): play the_fall if it is due. True while it holds the run. */
+export function fallAtDoors(): boolean {
+  if (!fallDue()) return false;
+  const n = N(); if (!n.still) n.still = { id: 'the_fall', t: 0, skip: null };
+  return true;
+}
 
 export function skipStill(): boolean {
   const s = S.g.night?.still;
@@ -48,13 +58,19 @@ export function updateStills(dt: number) {
   if (!front() && s.skip == null) { s.t = 0; return; }   // away: held at its start; it plays from the top when the RPG is back
   const was = s.t;
   s.t += dt;
-  if (was < T.STILL.black && s.t >= T.STILL.black && STILLS[s.id]?.sound === 'rain') sfx.fallenRain(true);
+  if (was < T.STILL.black && s.t >= T.STILL.black) stillSound(STILLS[s.id]?.sound);
   const end = s.skip != null ? s.skip + T.STILL.skipSec : T.STILL.end;
   if (s.t >= end) {
     if (!S.g.tipsSeen.includes(seenKey(s.id))) S.g.tipsSeen.push(seenKey(s.id));   // played on screen: seen (a skip counts: it was shown)
     if (STILLS[s.id]?.sound === 'rain') sfx.fallenRain(false);
     n.still = null;
   }
+}
+
+function stillSound(cue: string | undefined) {
+  if (cue === 'rain') sfx.fallenRain(true);
+  else if (cue === 'gaoler_keys') sfx.gaolerKeys(true);
+  else if (cue === 'thunder_far') sfx.stillThunder();
 }
 
 /** The Gaoler dies for the first time (#256, 6.5): his last words, his mercy ends (saved with the town), the feed line once per

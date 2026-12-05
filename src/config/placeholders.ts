@@ -9,6 +9,7 @@ export interface PlaceholderArt { id: string; what: string; placeholder: string;
 export const PLACEHOLDER_ART: PlaceholderArt[] = [
   { id: 'gaoler_thrown_out', what: "the Gaoler's thrown-out still (6.3)", placeholder: 'src/assets/scenes/placeholder/gaoler_thrown_out.png', own: 'src/assets/scenes/own/gaoler_thrown_out.png' },
   { id: 'gaoler_dead', what: "the Gaoler's first-kill still (6.5)", placeholder: 'src/assets/scenes/placeholder/gaoler_dead.png', own: 'src/assets/scenes/own/gaoler_dead.png' },
+  { id: 'the_fall', what: 'the premise still, the first descent (the stills handoff)', placeholder: 'src/assets/scenes/placeholder/the_fall.png', own: 'src/assets/scenes/own/the_fall.png' },
 ];
 /** The listed assets whose own/ file is missing under `root` (the repo's root; the test points it elsewhere). */
 export function missingOwnArt(exists: (path: string) => boolean, root = '.'): PlaceholderArt[] { return PLACEHOLDER_ART.filter(a => !exists(`${root}/${a.own}`)); }

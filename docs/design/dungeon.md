@@ -639,11 +639,27 @@ runs the clock, `render/page/fallen.js` draws it.
   him. One component plays them all: black (0.5 s), the still fades in (0.4 s), the card rises at 2.0 s, a fade out at
   4.6 s; skippable from 2.0 s; **held while the RPG is away** and played from the top when it is back; seen is saved
   (`tipsSeen` `still:<id>`). A new still is a data entry and its picture, no code (`test/thrown.ts` plays a dummy one).
-  Built: `gaoler_thrown_out` (inside his scene, every time until his kill) and `gaoler_dead` (once, after his first kill:
-  THE GAOLER FALLS / Nobody throws you out now. / A wipe takes what you wear.).
+  Built (the stills handoff, `claude/loot-night-stills-handoff.md`, wins over the gate doc for the table):
+  - `gaoler_thrown_out`: inside his scene, every time until his kill; the rain under it.
+  - `gaoler_dead`: once, after his first kill (THE GAOLER FALLS / Nobody throws you out now. / A wipe takes what you wear.);
+    his keys rattle once and stop.
+  - `the_fall`, the premise: once, the first time a save's party goes through the cathedral doors to a run at floor 1, after
+    the doors open and the town has gone dark, before floor 1 loads (THE JUDGMENT / Iron angels fell burning and died where
+    they landed. / Ravenhold was built on one of them.); the launch's far thunder under it, low and pitched down. The party
+    waits at the doors until it has played on screen (away, it is held); a run from a checkpoint is not the first descent;
+    a new game plays it again, a replay of the same save does not. My call, for Paweł: not in the prologue, the launch or
+    the title (the first minute is long already); it is one trigger line to move (`systems/gate.ts`).
+  - **No tutorial callout overlaps a still:** while one plays (or the doors open onto `the_fall`) nothing starts, and one up
+    steps aside (a Pointer read past half its time counts as shown) and comes back after. "Show tutorials again" never
+    replays a still (stills are a story beat, saved in the save, not in the tutorial's bank).
+  - F1's "Gaoler dies" forces his first kill (his still before the map); "The Fall" plays the premise again.
 - **Their pictures:** `src/assets/scenes/own/<id>.png` (Paweł's final art, at 334 x 232, in the palette) wins over
-  `placeholder/<id>.png`, made by `tools/art/fakepass.py` from his AI test images (crop, grade, box-filter, Moonwell 32 with
-  the renderer's Bayer dither, the crimson guard), each with a contact sheet in `tools/art/out/`. **Placeholder art never
+  `placeholder/<id>.png`, made by `tools/art/fakepass.py` from his retouched AI test images in `tools/art/src/`: crop by a
+  share from the top (`--offset`), grade (`--gamma` 0.9, `--contrast` 1.15), box-filter to 334 x 232, Moonwell 32 read from
+  the renderer's `engine.js` with its 4 x 4 Bayer (`dog.js`, spread 38, no error diffusion), and the crimson guard (#d23c5a
+  only where the source is strongly crimson, never on orange fire); a contact sheet per still in `tools/art/out/`. Paweł's
+  method: it reproduces his `gaoler_dead` and `the_fall` pixel for pixel. `gaoler_thrown_out` was made by its earlier version
+  (OKLab, the 8 x 8 Bayer) and is kept as committed. **Placeholder art never
   ships publicly** (Paweł: AI art on Steam invites bad reviews): every placeholder is listed in `config/placeholders.ts`;
   `npm run build:release` fails naming each one without its `own/` file, and a release build loads every placeholder file as
   nothing, so none of its bytes ship even when an `own/` file is in; a playtest build's version line says "placeholder art".

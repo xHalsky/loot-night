@@ -1,4 +1,5 @@
 import { T } from '../config/tuning';
+import { stillHolds } from './stills';
 import { S, N } from '../core/state';
 import { TUT, TUT_GROUPS, type TutDef, type TutGroup } from '../data/tutorial';
 import { tutBank, tutKeep } from '../ui/prefs';
@@ -176,6 +177,14 @@ export function updateTutorial(dt: number) {
   rt += dt; if (!g.howto && !g.voice && clockRuns()) ct += dt;
   if (bank().off) { if (cur) end('passed'); queue.length = 0; return; }
   watch?.(dt);
+  if (stillHolds()) {   // a still (#256, the stills handoff 3) or the doors opening onto one: nothing overlaps it; what was up waits
+    if (cur) {
+      const c = cur, d = TUT[c.id];
+      if (d.form === 'pointer' && c.t >= ptrSec(c.id) / 2) end('shown');   // read enough: banked
+      else { cur = null; queue.unshift({ id: c.id, at: rt, arg: c.arg }); tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how: 'waits' }); }
+    }
+    return;
+  }
   if (cur) {
     const d = TUT[cur.id], te = TESTS[cur.id];
     cur.t += dt;

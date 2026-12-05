@@ -1,0 +1,88 @@
+# The two stills in the real game (#256 6.6; claude/loot-night-stills-handoff.md 5): the_fall at a save's first descent (the
+# cathedral's doors) and gaoler_dead after the Gaoler's first kill (the F1 panel's "Gaoler dies"). Each: the picture over the
+# battle area, the card rising with its crimson last line, its sound, no skip before 2 s, a click skips after, seen saved, and
+# what comes next (floor 1; the floor map). Run after `npm run build`. Stills in test/shots/stillsplay_*.png
+import asyncio, os, io, base64
+import numpy as np
+from playwright.async_api import async_playwright
+from PIL import Image
+GO = "a=>{const [act, arg] = a.split('|'); const e=document.createElement('button'); e.dataset.act=act; if (arg != null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
+EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
+QUIET = "g.realLifeOff = true; g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map'); 0"
+CRIMSON = np.array([0xd2, 0x3c, 0x5a]); MOON = np.array([0xf2, 0xef, 0xdc])
+fails = []
+def check(ok, what):
+    print(('ok   ' if ok else 'FAIL ') + what)
+    if not ok: fails.append(what)
+
+async def grid(pg):
+    s = await pg.evaluate("()=>{const s=__lnScale(); return {k:s.k, png:s.backing()}}")
+    k = s['k']; back = np.asarray(Image.open(io.BytesIO(base64.b64decode(s['png'].split(',')[1]))).convert('RGB'))
+    return back.reshape(360, k, 640, k, 3)[:, 0, :, 0, :][8:8 + 232, 157:157 + 334]
+
+def count(a, c): return int((np.abs(a.astype(int) - c).sum(2) == 0).sum())
+
+async def at(pg, ev, t):
+    await ev(f"n.still.t = {t}; 0"); await pg.wait_for_timeout(120); return await grid(pg)
+
+async def play(pg, ev, sid, sound, name):
+    await ev("g.timeScale = 0; 0")
+    check(await ev("n.still && n.still.id") == sid, f'{sid}: it plays')
+    black = await at(pg, ev, 0.2); pic = await at(pg, ev, 1.5); card = await at(pg, ev, 3.0)
+    Image.fromarray(pic).resize((668, 464), Image.NEAREST).save(f'test/shots/stillsplay_{name}_picture.png')
+    Image.fromarray(card).resize((668, 464), Image.NEAREST).save(f'test/shots/stillsplay_{name}_card.png')
+    check((np.abs(black.astype(int) - [0x0a, 0x08, 0x14]).sum(2) == 0).mean() > 0.99, f'{sid}: from black (the void)')
+    ref = np.asarray(Image.open(f'src/assets/scenes/placeholder/{sid}.png').convert('RGB'))
+    same = (np.abs(pic.astype(int) - ref).sum(2) == 0).mean()
+    check(same > 0.98, f'{sid}: its picture drawn 1:1 ({100 * same:.1f}% of pixels as the PNG)')
+    band = card[232 - 37:]
+    check(count(band, CRIMSON) > 40 and count(band, MOON) > 40, f'{sid}: the card in the bottom band, a moon line and a crimson line ({count(band, MOON)}, {count(band, CRIMSON)} px)')
+    check(count(pic[232 - 37:], CRIMSON) < count(band, CRIMSON), f'{sid}: the card rises at 2 s (not there at 1.5 s)')
+    await ev("n.still.t = 0.3; g.timeScale = 1; 0"); await pg.wait_for_timeout(600); await ev("g.timeScale = 0; 0")   # through its sound's beat (0.5 s), in real time
+    heard = await pg.evaluate("()=>window.__lootnight.audio.soundLog()")
+    check(sound in heard, f'{sid}: its sound ({sound})')
+    await ev("n.still.t = 1.5; 0"); await pg.wait_for_timeout(80)
+    r = await pg.evaluate("()=>{const r=document.getElementById('rpgArea').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 3]}")
+    await pg.mouse.click(*r); await pg.wait_for_timeout(80)
+    check(await ev("n.still && n.still.skip == null"), f'{sid}: a click before 2 s does nothing')
+    await ev("n.still.t = 2.2; 0"); await pg.wait_for_timeout(300)   # a frame drawn with its skip target
+    await pg.mouse.click(*r); await pg.wait_for_timeout(80)
+    check(await ev("n.still && n.still.skip != null"), f'{sid}: a click after 2 s skips it')
+    await ev("g.timeScale = 1; 0"); await pg.wait_for_timeout(700)
+    check(await ev(f"!n.still && g.tipsSeen.includes('still:{sid}')"), f'{sid}: over, seen')
+
+async def main():
+    os.makedirs('test/shots', exist_ok=True)
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+        pg = await (await b.new_context(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)).new_page()
+        errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
+        ev = lambda js: pg.evaluate(EV, js)
+        await pg.add_init_script('window.__lnDay = 3'); await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(600)
+        await pg.evaluate(GO, 'newGame'); await pg.wait_for_timeout(300); await pg.evaluate(GO, 'skipIntro'); await pg.wait_for_timeout(300)
+        await pg.evaluate("()=>window.__lootnight.audio.init()"); await pg.wait_for_timeout(1500)
+        await ev(QUIET)
+        await ev("g.tipsSeen = g.tipsSeen.filter(k => k !== 'still:the_fall'); 0")   # this save's first descent (the test hook marks it seen)
+        # ---- the_fall: the doors open, the town goes dark, the still; the party waits at the doors
+        await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(1700)
+        check(await ev("n.location") == 'town', 'the_fall: the party waits at the doors (still in town)')
+        await play(pg, ev, 'the_fall', 'thunder_far', 'the_fall')
+        for _ in range(40):
+            if await ev("n.location === 'dungeon'"): break
+            await pg.wait_for_timeout(100)
+        check(await ev("n.location === 'dungeon' && n.floor === 1"), 'the_fall: then floor 1')
+        await ev("n.location = 'town'; n.gate = null; 0"); await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(1800)
+        check(await ev("!n.still && n.location === 'dungeon'"), 'the_fall: never twice on a save')
+        # ---- gaoler_dead: the F1 panel's Gaoler dies: his first kill, the still before the floor map
+        for _ in range(80):
+            if await ev("n.phase") in ('battle', 'walk'): break
+            await pg.wait_for_timeout(100)
+        await pg.evaluate(GO, 'dbgGaoler'); await pg.wait_for_timeout(200)
+        check(await ev("g.gaolerDown && n.phase === 'mapChoice'"), 'gaoler_dead: his mercy off, the floor ended')
+        await play(pg, ev, 'gaoler_dead', 'rpg_gaoler_keys', 'gaoler_dead')
+        check(await ev("n.phase === 'mapChoice'") and await pg.evaluate("()=>window.__lnTips.hits().live.some(h=>h.act==='toTown')"), 'gaoler_dead: then the floor map')
+        check(not errs, f'no page errors {errs[:2]}')
+        await b.close()
+    print('FAILS' if fails else 'PASS', fails)
+    raise SystemExit(1 if fails else 0)
+asyncio.run(main())

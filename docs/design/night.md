@@ -410,6 +410,9 @@ happening.
   - **Pause, How to play** is the record: every callout banked so far, title and line, in five tabs (Your party,
     Hiding, Excel, Phone and home, You), newest first; How to hide's pictures at the top of Hiding (only those met);
     tonight's three stars in its corner; **Show tutorials again** (clears the bank) and **Tutorials: on / off**.
+  - **A still holds every callout** (dungeon.md, Wipes, Stills): while one plays, or the cathedral's doors open onto the
+    first descent's `the_fall`, no callout starts, and one up steps aside and comes back after. Show tutorials again never
+    replays a still.
   - **Bots and sims run with tutorials off:** the headless sims never turn it on, and under automation
     (`navigator.webdriver`, the Playwright bots) it stays off unless a test asks (`window.__lnTutorials`). Seeded
     outputs don't move.

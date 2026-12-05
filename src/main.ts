@@ -4,7 +4,7 @@ import { awayState, awayTexts } from './systems/away';
 import { bubbleNow } from './ui/partyBubbles';
 import { partyBank } from './ui/prefs';
 import { skipFallen } from './systems/fallen';
-import { skipStill } from './systems/stills';
+import { skipStill, gaolerFirstKill } from './systems/stills';
 import './style.css';
 import { TRASH_TIP } from './data/items';
 import { launchHolds, skipLaunch, launchT, launchSeek } from './systems/launch';
@@ -294,7 +294,11 @@ function drawTitleScreen() {
 }
 // ---------- Actions ----------
 const actions: Record<string, (arg: string) => void> = {
-  newGame: () => { wipeSave(); S.g = initialState(); S.g.day = (window as unknown as { __lnDay?: number }).__lnDay ?? 0; startNight(); },   // __lnDay: the tests start on a later night (test only)
+  newGame: () => {
+    wipeSave(); S.g = initialState(); const day = (window as unknown as { __lnDay?: number }).__lnDay;
+    S.g.day = day ?? 0; if (day != null) S.g.tipsSeen.push('still:the_fall');   // __lnDay: the tests start on a later night (test only), past the first descent
+    startNight();
+  },
   continue: () => { load(); startNight(); },
   startNight: () => startNight(),
   morning: () => toMorning(),
@@ -409,6 +413,8 @@ const actions: Record<string, (arg: string) => void> = {
   chatAnswer: a => chatAnswer(Number(a)),
   cuddle: a => cuddleAnswer(a === '1'),
   cuddleQuit: () => endCuddle(null),
+  dbgGaoler: () => { const n = N(); if (n.location !== 'dungeon' || n.fallen) return; S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:gaoler_dead' && k !== 'gaoler:dead'); S.g.gaolerDown = false; gaolerFirstKill(); n.enemies = []; n.reserve = []; n.pack = null; debugEndFloor(); },   // his first kill, forced: the still before the map (#256)
+  dbgFall: () => { const n = N(); S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:the_fall'); n.still = { id: 'the_fall', t: 0, skip: null }; },   // the premise still, again (the stills handoff)
   dbgMom: () => spawnInterrupt('mom', true),
   dbgBoss: () => spawnInterrupt('boss', true),
   dbgCall: a => spawnInterrupt(a as 'courier', true),
@@ -637,7 +643,7 @@ el('rpgArea').addEventListener('pointerdown', ev => {
   const [x, y] = rpgXY(ev), h = liveHitAt(x, y);
   if (!h || !h.act) return;
   ev.preventDefault(); ev.stopPropagation(); hover.key = '';
-  if (liveDragStart(x, y)) { (el('rpgArea') as HTMLElement).setPointerCapture(ev.pointerId); return; }   // a portrait or a hero: maybe a swap
+  if (h.act !== 'stillSkip' && h.act !== 'fallenSkip' && liveDragStart(x, y)) { (el('rpgArea') as HTMLElement).setPointerCapture(ev.pointerId); return; }   // a portrait or a hero: maybe a swap (never under a still or a wipe's screen, #256: the click skips)
   actions[h.act]?.(h.arg);
 });
 // the side panel's canvas (#53): its hit regions are in panel px (140 x 232)
