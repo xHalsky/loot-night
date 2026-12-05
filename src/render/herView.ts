@@ -1,5 +1,6 @@
 // Her panel's view (V4, #69; grid doc 7b): what the renderer's her.js drawHerLive needs, read from the game. No rules
 // here, only reading; the texts are the ones her DOM panel had (docs/design/her.md, screen.md).
+import { turnBare } from '../systems/turn';
 import { eyesBusy } from '../systems/eyes';
 import { askAwaySec } from '../systems/asks';
 import { lapSitQ } from '../systems/lapsit';
@@ -48,6 +49,7 @@ function middle(hover: string) {
   if (v.stage === 'idle' && firstNight() && n.apt.cued && !n.headset && END_HINT[n.apt.activity]) { label = 'listen'; body = END_HINT[n.apt.activity]; tone = 'warn'; }   // first night: name the tell
   if (n.leanSpotted && v.stage === 'idle') return { win: { label: 'HER', pink: true, line: n.leanSpotted.good ? '"Enjoying the view?" She blushes and turns back.' : '"Enjoying the view, creep?"' } };   // she saw you leaning in (#77)
   if (v.kind === 'tease') return teaseWin();   // she wants you (#85, #89)
+  if (n.turn?.stage === 'ask') return turnWin();   // the first Monday's turn (#272): "You said one hour."
   if (v.stage === 'idle' && n.herAsk) return askWin();       // "Babe, towel!", "Babe, bring my wine?" (#93, #88)
   if (v.stage === 'idle' && n.herThanks && !n.pre) return thanksWin();
   if (v.stage === 'far' && !n.headset) { label = 'footsteps'; body = 'Footsteps... is she coming?'; tone = 'warn'; }
@@ -101,6 +103,15 @@ function askWin() {
     pills: [{ name: towel ? 'Bring her a towel' : 'Bring it to her', cost: `${askAwaySec(k.kind)} s away`, act: 'herAsk', arg: '1', tip: 'ask' }] as Pill[],
   } };
 }
+/** The turn's question (#272), in her window like her other asks: both answers are the lie, neither costs anything. */
+function turnWin() {
+  const t = N().turn!;
+  return { win: {
+    label: 'BABE?', pink: true, right: `${Math.max(0, Math.ceil(t.t))} s`, bar: Math.max(0, t.t / t.max), barCol: 'rose' as Col,
+    line: '"It\'s nine. You said one hour."',
+    pills: [{ name: 'Done! Just work stuff now.', act: 'turnAnswer', arg: '0', tip: 'turn' }, { name: "Can't. The Q4 report's due.", act: 'turnAnswer', arg: '1', tip: 'turn' }] as Pill[],
+  } };
+}
 function thanksWin() {
   const k = N().herThanks!;
   return { win: { label: 'HER', pink: true, look: 3, line: k.kind === 'towel' ? 'She opens the door in her towel, steam behind her. "My hero."' : 'Foam to her shoulders, she takes the glass. "Mmm. Thank you."' } };
@@ -126,6 +137,7 @@ export function herView(hover = '') {
   const mid = middle(hover), said = n.say?.[0]?.text, shown = (mid as { win?: { line?: string } }).win?.line ?? '';
   return {
     say: said && !shown.includes(said.slice(0, 14)) ? { text: said, open: v.stage === 'in' } : undefined,   // what she says (#139): from behind the door, or above her in the open doorway; not when her window already shows it
+    bare: turnBare() || undefined,   // the first Monday's allowance and turn: only the door and her TV (#272)
     gwTag: tease && (v.gw ?? 0) >= 1 ? `+${Math.floor(v.gw ?? 0)}${v.bed && eyesBusy() ? ' x2' : ''}` : undefined,   // looking at her: Goodwill rises on its bar
     mood: n.leanSpotted?.good || (tease && v.result === 'kissed') ? 'flustered' : tease && v.bed ? 'sleepy' : n.apt.asleep ? 'asleep' : zone === 'green' ? 'happy' : zone === 'yellow' ? 'annoyed' : 'furious',
     heard: heard(),
@@ -156,6 +168,7 @@ export function herTip(key: string): string {
       n.apt.asleep ? `She is asleep: above ${T.WAKE_NOISE_FLOOR} Noise she starts waking up.` : 'How much reaches her depends on where she is.');
     case 'wake': return tip(`Waking up: ${Math.round(n.apt.wake)}`, `She is stirring. At ${T.WAKE_TEXT} she texts you; when it's full, she gets up.`);
     case 'plate': return tip('The plate', 'Take it and say thanks: the party heals.');
+    case 'turn': return tip('She asks about work', "You said one hour. Either answer buys you the night: she believes you're working.");
     case 'ask': return tip('She needs something', "Go and bring it. You're away from the PC for a few seconds; the party fights on without you.", 'Ignore her and she gets it herself, by way of your door, and her mood sours.');
     case 'coming': return tip('Come to bed', 'Go to bed with her. The night ends here like Sleep (the run is banked), and the morning is the best one.', 'No Witching Hour tonight.');
     case 'cuddleYes': return tip('Go to her', 'A cuddle. Done well, her mood gets better, you earn Goodwill, and the party hits harder in the next fight.', 'The party fights on without you meanwhile.');

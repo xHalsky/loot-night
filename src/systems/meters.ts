@@ -5,6 +5,8 @@ import { T } from '../config/tuning';
 import { S, N } from '../core/state';
 import { clamp } from '../core/rng';
 import { updateTired } from './tired';
+import { turnHolds, allowanceOn } from './turn';
+import { stillOn } from './stills';
 import { toastAs } from '../core/fx';
 const toast = toastAs('NIGHT');   // feed tag (#49)
 
@@ -12,6 +14,7 @@ const toast = toastAs('NIGHT');   // feed tag (#49)
 export function clockRate(): number {
   const n = N();
   if (n.location === 'town') return 0;
+  if (allowanceOn() && (stillOn() || n.gate != null)) return 0;   // a still in the allowance: its hour is held (#272)
   const choosing = n.phase === 'mapChoice';   // the party waits at the stairs; item windows do not slow anything (#49)
   return (60 / T.SEC_PER_GAME_HOUR) * (choosing ? T.MENU_CLOCK_SPEED : 1);
 }
@@ -50,7 +53,7 @@ export function updateMeters(dt: number) {
     n.witchingSaid = true;
     toast('01:00. The Witching Hour: drops can shift up a rarity.', '#c77dff');
   }
-  n.moodDrift += off ? 0 : dt;
+  n.moodDrift += off || turnHolds() ? 0 : dt;   // the first Monday's allowance: no Mood changes (#272)
   if (n.moodDrift >= T.MOOD_DRIFT_EVERY_SEC) { n.moodDrift = 0; addMood(1); }
   n.noise = off ? 0 : clamp(n.noise - T.NOISE_DECAY_PER_SEC * dt, 0, 100);
   if (off) { n.tired = 0; n.mood = 0; }

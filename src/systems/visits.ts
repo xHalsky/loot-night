@@ -20,6 +20,7 @@ import { sfx, ambience } from '../ui/audio';
 import { PEEK_PASS, PEEK_CAUGHT, FAKEOUT_LINES, CHAT_QS } from '../data/content';
 import { maybeLap } from './lap';
 import { maxHp } from './stats';
+import { turnHolds } from './turn';
 import { updateApartment, afterVisit, sendHerSoon, hearsApartment, hearsHallway, initApartment, aptAmbience } from './apartment';
 import { hasLife } from './affixes';
 import { startCuddle } from './cuddle';
@@ -130,6 +131,8 @@ export function updateVisits(dt: number) {
   if (n.lap) return;                 // she is leaning in: the apartment waits
   updateAsks(dt);                    // her requests from the bathroom (#93, #88)
   updateSelfies(dt);                 // her photos: 60 s to open one (#92)
+  if (n.turn?.guide && v.stage === 'idle') n.turn.guide = false;   // the guided first visit is over
+  if (turnHolds()) return;           // the first Monday's allowance and turn (#272): her TV, nothing else of hers until her routine starts
   if (v.stage === 'idle') {
     const tz = teaseDue(dt);   // her tease, or come to bed (#85, #89): one demand at a time, like the rest of her
     if (tz) { startVisit(false, 'tease'); if (tz === 'bed') { v.bed = true; v.from = 'night'; n.apt.asleep = false; n.apt.wake = 0; n.apt.heardWhat = 'BABE?'; } return; }
@@ -141,8 +144,8 @@ export function updateVisits(dt: number) {
   if (v.stage === 'far' || v.stage === 'hall' || v.stage === 'passing') telegraphSounds(dt);
   if (v.stage === 'in' && n.game?.kind === 'cuddle') return;     // you are cuddling: the visit waits for it
   // looking busy (#55, 4.5): she watches you work in Excel; busy, she leaves sooner; idle, she waits and asks
-  const look = v.stage === 'in' && v.checked && v.result === 'pass' && q4Up() ? q4Look() : 1;
-  if (look !== 1 || v.stage !== 'in') n.q4.asked = look === 0;
+  const look = v.stage === 'in' && v.checked && v.result === 'pass' && q4Up() ? (n.turn?.guide ? Math.max(1, q4Look()) : q4Look()) : 1;   // the first Monday's guided visit never waits for him to look busy (#272)
+  if (look !== 1 || v.stage !== 'in') n.q4.asked = look === 0 && !n.turn?.guide;
   v.t -= dt * look;
   if (v.stage === 'in') { updateIn(dt); if (v.t > 0) return; }
   if (v.t > 0) return;
@@ -290,7 +293,9 @@ function check() {
   }
   v.result = 'pass'; boysSay('cleanTab');   // the boys' chat (#109)
   addMood(T.PEEK_PASS_MOOD);
-  toast(`Peek passed. ${pick(PEEK_PASS)}`, '#6fcf7f'); sfx.good();
+  const line = pick(PEEK_PASS), first = n.turn && !n.turn.peeked;   // the first Monday's first visit (#272): she checks on the lie
+  if (first) { n.turn!.peeked = true; n.turn!.guide = true; }
+  toast(`Peek passed. ${first ? '"Working hard? Cute."' : line}`, '#6fcf7f'); sfx.good();
 }
 
 // ---------- Snack run ----------

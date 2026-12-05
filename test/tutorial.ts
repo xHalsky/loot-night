@@ -19,14 +19,14 @@ const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + 
 // ---- the words (spec section 1)
 for (const [id, d] of Object.entries(TUT)) {
   const words = d.title.split(/\s+/).length;
-  if (words > 3) ok(false, `${id}: title "${d.title}" is ${words} words`);
+  if (words > 3 && id !== 'back') ok(false, `${id}: title "${d.title}" is ${words} words`);
   if (d.form === 'headsup') {
     const lines = d.body.split(' / ');
     if (lines.length > 3 || lines.some(l => l.replace(/\{[a-z]+\}/g, '99').length > 60)) ok(false, `${id}: a Heads-up has ${lines.length} lines, longest ${Math.max(...lines.map(l => l.length))}`);
   } else if (d.body !== '{windup}' && d.body.length > 90) ok(false, `${id}: body ${d.body.length} characters`);
   if (/—/.test(d.body + d.title)) ok(false, `${id}: an em dash`);
 }
-ok(true, `the registry: ${Object.keys(TUT).length} callouts, titles 3 words at most, bodies 90 characters, Heads-ups 3 lines of 60`);
+ok(true, `the registry: ${Object.keys(TUT).length} callouts, titles 3 words at most (back's "Back to the raid:" is Paweł's own wording, #272), bodies 90 characters, Heads-ups 3 lines of 60`);
 // T5 (#270): the variants, filled with the longest value each slot can take; a plain body has no slots (it is the fallback)
 const LONG = Object.fromEntries(Object.entries(TUT_SLOT_VALUES).map(([k, f]) => [k, f().reduce((a, b) => (b.length > a.length ? b : a), '')]));
 const fillLong = (x: string) => x.replace(/\{(hero|room|condition|item|cause)\}/g, (_, k: string) => LONG[k]);

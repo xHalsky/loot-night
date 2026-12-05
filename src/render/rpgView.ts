@@ -1,5 +1,6 @@
 // The battle area's view model (V2, #67): the game's state, read once a frame and handed to the renderer
 // (src/render/page/live.js). Rules never live here; this file only reads S.g / N() and lays things out on the grid.
+import { townLocked } from '../systems/turn';
 import { fallenNow, beatsOf, fallenSkippable, thrownSay } from '../systems/fallen';
 import { stillImage } from './stillArt';
 import { STILLS } from '../data/stills';
@@ -497,7 +498,7 @@ function townParty() {
 function townView(hov: string | null) {
   const g = S.g, n = N(), build: Record<string, { fx: string[]; says: string[]; cost: number[][] }> = {}, levels: Record<string, number> = {};
   for (const c of CITY) { build[c.id] = { fx: ['', ...c.effect], says: ['', 1, 2, 3].map(l => (l ? buildSays(c, l as number) : '')), cost: c.gold.map((gg, k) => [gg, c.mats[k]]) }; levels[c.id] = g.furniture[c.id] ?? 0; }
-  return { build, levels, mins: { build: T.COST_FURNITURE_MIN, travel: T.COST_TRAVEL_MIN }, gold: g.gold, souls: g.mats, hover: hov ?? n.svc ?? n.plotHot ?? null, noTip: !hov, runCard: runCardView() };
+  return { locked: townLocked() || undefined, build, levels, mins: { build: T.COST_FURNITURE_MIN, travel: T.COST_TRAVEL_MIN }, gold: g.gold, souls: g.mats, hover: hov ?? n.svc ?? n.plotHot ?? null, noTip: !hov, runCard: runCardView() };
 }
 
 /** The battle area's view, with a still over it when one plays (#256, 6.6): the facade draws the still instead. */

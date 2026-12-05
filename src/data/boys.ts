@@ -5,7 +5,7 @@
 export type BoysTrigger =
   | 'invite' | 'wipe' | 'wipeTrash' | 'oneShot' | 'mageBoss' | 'late' | 'badDrop' | 'bossStart' | 'tired' | 'build'
   | 'cheap' | 'bossKill' | 'cleanTab' | 'raidLate' | 'upgrade' | 'legendary' | 'raidUnlock' | 'herVisit' | 'partyLow'
-  | 'cleanRun' | 'combo' | 'dmgBuff' | 'slow' | 'backstab' | 'trashStart' | 'random';
+  | 'cleanRun' | 'combo' | 'dmgBuff' | 'slow' | 'backstab' | 'trashStart' | 'random' | 'nudge';
 type Say = [string, string];
 
 /** What stays in The Boys' chat on the phone: real-life talk (the raid invite, you missing their call, Raid night?,
@@ -23,6 +23,7 @@ export const BOYS_LINES: Partial<Record<BoysTrigger, Say[][]>> = {
   raidLate: [[['Lance', "i'm too old for this"]]],   // Raid night? from 23:00
   raidUnlock: [[['Mike', "siege on saturday. bring pots. don't be late"]]],   // Raid night? is open (Goodwill)
   herVisit: [[['Billy', 'afk 5 min. real life aggro.']]],   // she's on her way to your door
+  nudge: [[['Mike', 'hello?? cathedral.']]],   // the first Monday (#272): the party is still in town, 15 s after it came in
 };
 /** The in-dungeon moments now said by the party's voices: the old trigger and the doc's. */
 export const BOYS_MOVED: Partial<Record<BoysTrigger, string>> = {
@@ -33,4 +34,4 @@ export const BOYS_MOVED: Partial<Record<BoysTrigger, string>> = {
 /** Cut in section G (film quotes that fit no lens): the moment still happens, nobody says anything. */
 export const BOYS_CUT: BoysTrigger[] = ['badDrop', 'tired', 'build', 'cheap', 'slow', 'trashStart'];
 /** Once a night at most (the rest have their own spacing, BOYS_SAME_GAP_SEC). */
-export const BOYS_ONCE: BoysTrigger[] = ['invite', 'tired', 'raidUnlock', 'raidLate'];
+export const BOYS_ONCE: BoysTrigger[] = ['invite', 'tired', 'raidUnlock', 'raidLate', 'nudge'];

@@ -39,6 +39,14 @@ export function afterVisit() {
   pickActivity();
 }
 
+/** The first Monday's allowance is over (#272): her routine starts. She picks her first activity, and her first visit is
+ *  due T.TURN_FIRST_VISIT_SEC from now (the tutorial moves it: the guided visit, tutwatch). */
+export function startRoutine() {
+  const a = N().apt, vm = rules().visits;
+  a.lastVisitEnd = N().threat - (T.DOOR_MAX_GAP_SEC / vm - T.TURN_FIRST_VISIT_SEC);
+  pickActivity();
+}
+
 export const hearsApartment = () => !N().headset;
 /** Hallway steps: also heard through the headset with Earplugs of Peace. */
 export const hearsHallway = () => hearsApartment() || hasLife('earplugs');

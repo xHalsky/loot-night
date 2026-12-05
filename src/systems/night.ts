@@ -23,6 +23,7 @@ import { rules, on, dayName, voiceNote } from './week';
 
 export function newNight(): Night {
   return {
+    turn: rules().week === 1 && rules().day % 7 === 0 ? { stage: 'allow', t: 0, max: T.TURN_ASK_SEC, excelOn: false, seenExcel: false, townT: 0, nudged: false } : undefined,   // the first week's Monday: the allowance (#272)
     clock: T.NIGHT_START, threat: 0, location: 'town', phase: 'walk', phaseT: 0,
     floor: 1, battleIdx: 0, floorMap: 'plain', checkpoint: Math.max(1, ...S.g.checkpoints), deepest: 0, deepTarget: Math.max(T.STAR_DEEP_MIN, S.g.record + T.STAR_DEEP_OFFSET),
     enemies: [], mood: T.MOOD_START, noise: 0, catches: 0, phoneScript: [], friendsLeft: 0, friendsFloor: 0, lastDemand: 0, flow: T.FLOW_MIN,

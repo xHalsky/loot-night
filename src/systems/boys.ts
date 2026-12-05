@@ -50,7 +50,9 @@ export function boysSay(trigger: BoysTrigger): boolean {
   }
   let lines = pool;
   if (trigger === 'invite' && n.clock > 20 * 60 + 20) lines = pool.map(x => x).filter(x => !x.some(([, s]) => s === "it's 20:15"));   // only while it is about 20:15
-  post(pick(lines));
+  const line = pick(lines);
+  if (trigger === 'invite' && n.turn) return true;   // the first Monday (#272): they are at the cathedral already; "raid at 11" would say otherwise (the draw above is kept)
+  post(line);
   return true;
 }
 /** An item that would raise someone's power (the bag's upgrade arrow). */

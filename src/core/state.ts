@@ -94,6 +94,22 @@ export interface Juice { noIcon?: boolean; kind: 'hit' | 'crit' | 'hurt' | 'cast
 export type VisitStage = 'idle' | 'far' | 'hall' | 'handle' | 'in' | 'passing';
 /** What she comes for (docs/design/her.md, visit types). Each asks for a different answer. */
 export type VisitKind = 'peek' | 'snack' | 'chat' | 'cuddle' | 'night' | 'tease';   // night: the hoodie walk-by on her way to bed; tease: she wants you (#85)
+/** The first Monday's prologue after the opener (#272): `allow` (her TV, no visits until 21:00), `ask` (her question, the two
+ *  lies), `reply` (her "Mhm."), `excel` (Excel opened by itself, her routine still held), `done` (her routine runs). */
+export interface TurnState {
+  stage: 'allow' | 'ask' | 'reply' | 'excel' | 'done';
+  t: number;                 // the stage's seconds: ask and reply count down, excel counts the seconds in Excel
+  max: number;               // ask's full seconds (the bar)
+  pick?: number;             // the pill chosen (0, 1)
+  excelOn: boolean;          // Excel's taskbar button and Tab work (from the lie)
+  seenExcel: boolean;        // he has been in Excel since it opened
+  townT: number;             // seconds in town before the first run (the boys' nudge)
+  nudged: boolean;
+  ran?: boolean;             // the party has been down once (the town's other buildings open)
+  doneAt?: number;           // n.threat when the allowance ended (her routine starts)
+  peeked?: boolean;          // her first visit's line has been said
+  guide?: boolean;           // that visit is on: she doesn't wait for him to look busy (it can't catch him and she goes back to her show)
+}
 export interface ChatState { order: number[]; asked: number; good: number; bad: number; t: number; line: string; last: number; mouse?: boolean }   // mouse: the lap sit's "My turn!" (#86)   // last: his last answer (0 good, 1 meh, 2 rude, -1 none)
 export interface VisitState {
   stage: VisitStage; t: number; nextAt: number; fake: boolean; checked: boolean; result: string; from?: string; lean?: boolean;
@@ -276,6 +292,7 @@ export interface Night {
   paths: PathCard[] | null; safest: number; mapAway: number; bossWait?: boolean;   // the route choice at a floor's end (#52, 1.5); bossWait: the party has said it waits at a boss's door (#255)
   feature: FeatureId | null; cond: ConditionId | null; featureMet?: boolean;   // this floor's feature and condition; the feature's curio has stood
   runCard: (RunState & { banked: boolean; bossLines?: string[]; thrown?: boolean }) | null;   // the run end card, over the town until clicked away (#225)
+  turn?: TurnState;           // the first Monday's allowance and turn (#272): none on any other night
   still?: StillPlay | null;   // a still playing (#256, 6.6)
   stillQueue?: string[];      // stills waiting for their moment (the first-kill one waits for the floor's end)
   bossSay?: BossSay | null;   // the Gaoler's last words (#256, 6.5)

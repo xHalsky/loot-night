@@ -3,6 +3,41 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.183.0 (2026-12-05)
+
+**The first Monday's allowance and turn** (P2, #272; spec `claude/loot-night-prologue.md` sections 3 and 4, approved 2026-12-02 with
+Paweł's corrections of 2026-12-03; docs/design/night.md, Onboarding). The first Monday in story order: she gives you an
+hour, then asks, and you lie.
+- **The allowance, 20:00 to 21:00 (`TURN_AT`):** her TV on the couch, her routine, visits, requests and Mood held, no Excel
+  yet (its taskbar button and Tab are not there), her panel only the door and her TV. A still holds the allowance's clock. The
+  town before the first run has only the cathedral lit; the other eight buildings are dimmed, unclickable, "Later. The boys
+  are waiting." The boys' chat has two new last bubbles (Billy's "and careful with her tonight..." without "11 sharp", then
+  Mike's "we're at the cathedral. get in"); Mike nudges once, "hello?? cathedral.", 15 s after Let's go if the party is
+  still in town (a text bubble over the phone). `portal` (rev 2): "Click the cathedral to join the raid.", 6 s after Let's go.
+- **The turn:** at the first calm moment past 21:00 (a walk or the floor map, no callout up for 20 s, no still, no visit)
+  her voice from behind the door and her window with two pills, both the lie ("Done! Just work stuff now." / "Can't. The
+  Q4 report's due."); the game crawls while it is up; unanswered it answers for him, at no cost. Her "Mhm. Don't stay up too
+  late.", then Excel opens by itself, her routine starts (her panel's readouts come in) and the guided visit follows 30 s
+  later: `steps`, her "Working hard? Cute.", `clear`. In that visit she does not wait for him to look busy.
+- **Tutorial:** `tonight` rev 2 (the allowance), new `lie` (the old `tonight` lines, now true), new `back` ("Back to the
+  raid:" / "Excel is your cover. Press Tab to go back to the raid."), `cover` moves to the turn and the guided visit is
+  `steps` and `clear`. Copy marked *start* in the spec is placeholder.
+- **Balance** (seeded Monday sims, seeds 1 to 4, before > after): good bot visits 4.75 > 2.75, depth 6.0 > 5.75, gold 374 >
+  380, stars 3 > 3, no catches either way; idle bot catches 2.75 > 1.25, visits 4.0 > 2.5, stars 1.0 > 2.0, Mood 78 > 44.
+  Monday is easier by the first hour's visits, as the spec expects.
+- My calls, for Paweł's review: the allowance is week one's Monday only ("Monday, again" keeps it); `portal` counts from
+  Let's go (the last bubble lands 3 s before it, #135); the question waits for a quiet moment instead of firing at 21:00;
+  Excel stays up to `TURN_EXCEL_MAX_SEC` (45 s) so she can't be avoided; the town's buildings open once the party has been
+  down; `back`'s title is four words, the lint has one exception for it. Details on #272.
+
+**The desk fills in** (P3, #273; spec section 5; docs/design/night.md, the desk table):
+- The game chat isn't on the desk until Ravenhold's welcome line; the Excel button comes with the turn; her panel is the
+  shut door until her routine starts.
+- The phone in your hand during the first launch moves right and down, off her panel, so the door shows (it was centred
+  over her panel, #152).
+- The town before the first run is dimmed with a dithered shade (three of four pixels) and the cathedral breathes gold.
+- Her moment window stacks two pills that do not fit side by side.
+
 ## 0.182.0 (2026-12-05)
 
 **Callouts that read the moment** (T5, #270; spec `claude/loot-night-tutorial-moment.md`, approved by Paweł 2026-12-04, which

@@ -13,9 +13,9 @@ export function herWords(text: string): { said: string; rest: string } {
   return { said: said.join(' '), rest: /^[.,!?\s]*$/.test(rest) ? '' : rest };
 }
 /** She says it: a speech bubble from behind the door on her panel (#139), one at a time, each long enough to read. */
-export function say(text: string) {
+export function say(text: string, hold?: number) {
   const n = S.g.night; if (!n) return;
-  const q = (n.say ??= []), sec = Math.max(2.6, Math.min(6, 1.6 + text.length * 0.055));
+  const q = (n.say ??= []), sec = hold ?? Math.max(2.6, Math.min(6, 1.6 + text.length * 0.055));
   if (q.length && q[q.length - 1].text === text) return;
   q.push({ text, t: sec, max: sec });
   if (q.length > 3) q.splice(1, q.length - 3);   // a pile-up: the one showing, then the two newest

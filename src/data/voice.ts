@@ -13,7 +13,8 @@ export const FIRST_CHAT: [string, string][] = [   // paced to the launch (CHAT_L
   ['Billy', 'this intro looks like an old crack intro lol'],
   ['Lance', 'i read all forty. healers got nerfed. obviously.'],   // to Billy's patch notes; the support main (#156)
   ['Lance', 'in. arkbishop ready to be ignored again'],   // his own login, not your screen (#141)
-  ['Billy', '11 sharp. and careful with her tonight, they mostly come at night'],
+  ['Billy', 'and careful with her tonight, they mostly come at night'],   // #272: the raid is now, so no "11 sharp"
+  ['Mike', "we're at the cathedral. get in"],   // the last bubble, as Ravenhold comes in: the boys point the way (#272)
 ];
 /** Their chat at 20:00, week one from Tuesday: one bubble each, the three of them in turn. Banter about her and the
  *  raid, never how to play (#141, Paweł): the How-to cards teach tonight's new things. */

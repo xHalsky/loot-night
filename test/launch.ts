@@ -57,18 +57,18 @@ ok(Math.abs(launchT() - 0.5) < 0.02, 'pause stops it');
 // teach it), each after 1.6 s of the typing dots, none over the developer's scroller and the title's heavy sounds (15 to 23 s), the last 3 s
 // before the town comes in (#135)
 const at = T.CHAT_LAUNCH_AT;
-ok(at.length === FIRST_CHAT.length && at.join() === '2.6,5,8.4,10.2,12.8,23.4,29.6,37' && T.CHAT_LAUNCH_TYPING === 1.6, 'one arrival time per bubble');
+ok(at.length === FIRST_CHAT.length && at.join() === '2.6,5,8.4,10.2,12.8,23.4,29.6,33.4,37' && T.CHAT_LAUNCH_TYPING === 1.6, 'one arrival time per bubble');
 ok(at.every((a2, k) => k === 0 || a2 - T.CHAT_LAUNCH_TYPING >= at[k - 1]), 'each one types after the one before has landed');
 ok(!at.some(a2 => a2 > 15 && a2 - T.CHAT_LAUNCH_TYPING < 23.4 - T.CHAT_LAUNCH_TYPING), 'nothing lands on the developer\'s scroller or the title (15 to 23 s)');
 const loginReal = (t: number) => t <= T.LAUNCH_FAST_FROM ? t - T.LAUNCH_LOGIN_AT : T.LAUNCH_FAST_FROM - T.LAUNCH_LOGIN_AT + (Math.min(t, T.LAUNCH_SEC) - T.LAUNCH_FAST_FROM) / launchRate(T.LAUNCH_FAST_FROM, T.LAUNCH_LOGIN_AT);   // a login night's T in real seconds (#149)
 ok(Math.abs(T.LAUNCH_SEC - at[at.length - 1] - 3) < 1e-9 && Math.abs(loginReal(T.LAUNCH_SEC) - loginReal(T.CHAT_LOGIN_TO) - 3) < 1e-9, 'the chat ends 3 real s before the town comes in (the first Monday and the login nights)');
-ok(!FIRST_CHAT.some(c => /tab to excel/i.test(c[1])) && FIRST_CHAT[FIRST_CHAT.length - 1][1].startsWith('11 sharp'), 'no Tab tip (the How-to cards have it); Billy\'s 11 sharp is the last');
+ok(!FIRST_CHAT.some(c => /tab to excel/i.test(c[1])) && FIRST_CHAT[FIRST_CHAT.length - 1][1].startsWith("we're at the cathedral"), 'no Tab tip (the How-to cards have it); Mike\'s "we\'re at the cathedral" is the last (#272)');
 const shownAt = (s: number) => launchChatAt(FIRST_CHAT, s);
 ok(shownAt(0.9).shown === 0 && shownAt(0.9).typing === null && shownAt(1.1).typing === 'Billy' && shownAt(2.61).shown === 1, 'Billy types from 1.0 s, his bubble lands at 2.6');
 ok(shownAt(4.0).typing === 'Mike' && shownAt(12.81).shown === 5, 'four lines to read while it boots, all in by 12.8 s');
 ok(shownAt(22).shown === 5 && shownAt(22).typing === 'Lance' && shownAt(23.41).shown === 6, 'Lance\'s at 23.4, clear of the title\'s sounds');
 ok(shownAt(28.5).typing === 'Lance' && shownAt(29.61).shown === 7, 'Lance types while the nine stars go in (27.9 to 28.9 s), lands at 29.6');
-ok(shownAt(36.99).shown === 7 && shownAt(37.01).shown === 8 && shownAt(38).typing === null, 'Billy\'s lands at 37.0, the last');
+ok(shownAt(33.39).shown === 7 && shownAt(33.41).shown === 8 && shownAt(36.99).shown === 8 && shownAt(37.01).shown === 9 && shownAt(38).typing === null, 'Billy\'s "careful with her" lands at 33.4, Mike\'s "we\'re at the cathedral" at 37.0, the last');
 run(39.4);
 ok(launchT() > 39.85 && launchT() < 40 && launchHolds() && !!S.g.voice, 'just before 40 s: still loading, the chat still up');
 ok(n.clock === clock0, 'the night\'s clock waits all through it');

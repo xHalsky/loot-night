@@ -1,4 +1,5 @@
 // The right screen around the monitor (V3, #68; grid doc §7) as a view model for the renderer's live desk
+import { excelLocked } from '../systems/turn';
 import { textsView, textsWake } from '../systems/texts';
 import { on } from '../systems/week';
 import { launchHolds, WELCOME } from '../systems/launch';
@@ -35,6 +36,8 @@ function lootHoldView() {
   const r = l.entry.kind === 'item' ? l.entry.item.rarity : l.entry.kind === 'feather' ? 'epic' : 'rare';
   return { r, k: l.hold.left / l.hold.max, late: l.hold.left < T.LOOT_HOLD_BREAK_SEC };
 }
+/** The first Monday's whole launch (#273): the game chat isn't on the desk until Ravenhold comes in with its welcome line. */
+export const feedHidden = () => S.g.voice?.launch === 'full' && launchHolds();
 export function feedView(): { rows: [string, string, string, string?][]; you: boolean } {
   const n = N(), you = on('tired') || on('headset') || on('fuel');   // the YOU card above it from Tuesday (#56)
   if (launchHolds()) return { rows: [], you };
@@ -72,7 +75,7 @@ export function deskView(phoneHover = false) {
   const canDrink = fuel && g.monsters > 0 && !n.game && !n.pre;
   const ph = deskPhone();
   return {
-    screen: n.monitor === 'excel' ? 'excel' : 'rpg',
+    screen: n.monitor === 'excel' ? 'excel' : 'rpg', noExcel: excelLocked(), feedOff: feedHidden() || undefined,   // the first Monday's allowance: Excel's button isn't on the taskbar yet (#272)
     clock: fmtClock(n.clock), cash: Math.floor(g.cash), witching: isWitching(), sleepOk: n.clock >= T.EARLIEST_SLEEP, flash, blink: blinkLit(), music: musicOn(), xlFull: q4SheetFull(), lootHold: lootHoldView(),
     you: { tired: on('tired'), zone: on('headset'), fuel },   // the YOU card shows what is in tonight (#56)
     tired: Math.round(n.tired), yawn: T.TIRED_YAWN, zone: n.headset ? Math.round(n.zone * 30) : 0, headset: n.headset,

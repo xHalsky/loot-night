@@ -38,15 +38,17 @@ earlier nights stays on. What is not in yet does not happen and is not shown: no
   (the RPG's name in the fiction, #102) "aoj". Their lines riff on 80s and 90s action films and old MMOs and arena
   shooters (an inside joke for Paweł's friends) and read as plain gamer talk without them: no film, character or game is
   named, and a quote is kept exact only up to five words. **The first Monday** is their chat, live (`FIRST_CHAT`), paced
-  to **the launch** (#127, below): eight bubbles, one at a time, each after the name and three hopping dots, arriving at
-  2.6, 5.0, 8.4, 10.2, 12.8, 23.4, 29.6 and 37.0 s (`CHAT_LAUNCH_AT`, 1.6 s of dots each, `CHAT_LAUNCH_TYPING`; a
+  to **the launch** (#127, below): nine bubbles (the last two since #272: Billy's "and careful with her tonight, they
+  mostly come at night", Mike's "we're at the cathedral. get in"), one at a time, each after the name and three hopping
+  dots, arriving at 2.6, 5.0, 8.4, 10.2, 12.8, 23.4, 29.6, 33.4 and 37.0 s (`CHAT_LAUNCH_AT`, 1.6 s of dots each, `CHAT_LAUNCH_TYPING`; a
   soft tick as each lands; none over the developer's scroller and the title's heavy sounds; the last 3 s before the town
   comes in, #135):
   Billy's realm is up; then four lines to read while it boots, setting the mood (#133, Paweł): Mike can't skip the
   intro, Lance "good. it's the best part", Billy's patch notes he didn't read and "this intro looks like an old crack
   intro lol"; Lance answering the patch notes, "i read all forty. healers got nerfed. obviously." (the support main,
   #156); Lance's own login, "in. arkbishop ready to be ignored again",
-  as the password is typed (#141: he can't see your screen); last, Billy's 11 sharp, "careful with her tonight". **On
+  as the password is typed (#141: he can't see your screen); then Billy's "and careful with her tonight, they mostly come at
+  night" (no "11 sharp": the raid is now, #272) and last Mike's "we're at the cathedral. get in". **On
   this first boot the phone sits over her panel** (#152, Paweł): centred on the left panel, so the launch shows whole on
   the monitor and the phone covers you on the webcam; no phone on the desk meanwhile; after Let's go it goes, and every
   later time it comes up in its usual spot. Until
@@ -322,10 +324,11 @@ happening.
     cost; fresh tabs: a press during the intro, blocked sound, sound running, music off, a key's repeat, a new and a
     saved profile; the theme's seam), `python3 test/scripts/titleaudio.py` (both presses recorded, for the ear).
 - **The first Monday, taught by playing** (#195; the cards it replaces: #124's four, Your party, How to hide, Your job,
-  Tonight). After Let's go one **Heads-up**, "Raid night": "The boys are online. She thinks you're working." / "Loot
-  deep. Don't get caught playing." / "Three stars: floor N, stay unseen, keep her happy." (tonight's floor: the Deep
+  Tonight). After Let's go one **Heads-up**, "Raid night" (rev 2, #272): "The boys are online. She gave you an hour." / "Loot
+  deep before it's up." / "Three stars: floor N, stay unseen, keep her happy." (tonight's floor: the Deep
   star's target had no other place since the Tonight card). Then each thing at the first time it happens:
-  - **The core:** `portal` (the cathedral, #210: "Click the cathedral. The night's clock only runs down there."),
+  - **The core:** `portal` (rev 2, #272: the cathedral, #210, `PORTAL_AFTER_SEC` 6 s after Let's go: "Click the cathedral
+    to join the raid."; it fires once, from the first-Monday allowance's town, and no longer when the party comes back),
     `skills` (1.5 s into the first fight, Dutch's first well: "They fight on their own. Skills are yours: press 1, or
     click."; its moment is seconds long, so it skips the spacing), `loot` (rev 2, the first drop's pillar: "Click it,
     or press Space. Leave it and the party walks past."; right after `skills`), `gear` (the next walk with something
@@ -335,12 +338,17 @@ happening.
     `skulls` is banked with it), `skulls` (a Pointer on the first later map with skulls, on the skulls of the card with
     the most: "{condition} on this floor. More skulls, the harder it gets."; the map is never seeded for it), `sleep` (a Pointer at 23:00 on Sleep: "Ends the night.
     Tonight it ends by itself at 01:00.").
-  - **The guided first visit:** while `steps` isn't banked, her first visit waits until the party has been down
-    `TUT_GUIDED_AFTER_SEC` (40 s, at most `TUT_GUIDED_MAX_SEC` 120 s after Let's go), then comes as a peek that can't
-    catch him (the night's safe first chance). `steps` (urgent, the footsteps, the Excel task button: "She's coming.
-    Press Tab: Excel hides the game."), `cover` (her at the door with Excel up, the report: "The Q4 sales report. Type
-    anything: it pays real money.", three cells typed) and `clear` (she has left, the Age of Judgment task button:
-    "Press Tab to get back to the raid.") run back to back.
+  - **The turn** (#272, below): `lie` (a Heads-up, the night's one more: "You said you were working." / "Don't get caught
+    playing." / "Stay unseen and keep her happy."), `cover` (Excel opened by itself, the report: "The Q4 sales report. Type
+    anything: it pays real money.", three cells typed) and `back` ("Back to the raid:" / "Excel is your cover. Press Tab to
+    go back to the raid."; its title is Paweł's wording and four words, the one exception to the three-word lint) follow
+    one another, no spacing inside.
+  - **The guided first visit:** while `steps` isn't banked, her first visit waits until the turn is done and then
+    `TURN_FIRST_VISIT_SEC` (30 s; a night with no turn: the party down `TUT_GUIDED_AFTER_SEC`, 40 s, at most
+    `TUT_GUIDED_MAX_SEC` 120 s after Let's go), then comes as a peek that can't catch him (the night's safe first chance).
+    `steps` (urgent, the footsteps, the Excel task button: "She's coming. Press Tab: Excel hides the game.") and `clear`
+    (she has left, the Age of Judgment task button: "Press Tab to get back to the raid.") run back to back; her peek
+    line is "Working hard? Cute." the first time.
   - **When it first matters** (any night): `listen` (her first sound 20 s after `clear`, the last-heard line: "That's
     her in the {room}. Each sound tells you where she is."),
     `peek` (her next activity, the door in the webcam: "Hold it for a quick look at what she's doing."), `windup` (the
@@ -357,6 +365,49 @@ happening.
     plan, the Auction House, auras: each says what it is where it is.
   - **The triggers** are `src/systems/tutwatch.ts`: what happened to this player, watched each frame (the systems
     stay as they are; the sims never run it).
+- **The first Monday's allowance and turn** (#272; spec `claude/loot-night-prologue.md`, approved 2026-12-02, with Paweł's
+  corrections of 2026-12-03; `src/systems/turn.ts`, `Night.turn`). The first Monday in story order: she lets you play for an hour,
+  then asks, and you lie. **The allowance** is 20:00 to `TURN_AT` (21:00): her TV on the couch, her routine, her visits,
+  her requests and her Mood held (`turnHolds`), Excel not there yet (no taskbar button, Tab does nothing), her panel only
+  the door and her TV (`bare`: no name, mood, heard line, note or stats). The game's clock runs only in the dungeon, so
+  the hour is about 96 s of it; a still holds it. The town is lit at the cathedral only: the other eight buildings are dimmed,
+  unclickable, "Later. The boys are waiting." (`townLocked`, until the party has been down once). If the party is still in
+  town `NUDGE_SEC` (15 s) after Let's go, Mike says "hello?? cathedral." (the text bubble over the phone, once).
+  **The turn** comes at the first calm moment after 21:00 (the party on a walk or the floor map; never in a fight, a hold,
+  a still, a curio, a visit or a minigame): her voice from behind the door in her panel's speech bubble, "Babe? It's nine.
+  You said one hour.", and her window with two pink pills, both the lie ("Almost done!", "Can't, it's work"; nothing is lost
+  either way); the game crawls (`TURN_CRAWL`) for `TURN_ASK_SEC` game seconds, then answers for him. Her "Mhm. Don't stay up
+  too late." (`TURN_REPLY_SEC`), then **Excel opens by itself** (it is now the cover: `lie`, `cover`, `back`), her routine
+  starts with her panel's readouts, and her first visit comes `TURN_FIRST_VISIT_SEC` after he is back at the game (or
+  after `TURN_EXCEL_MAX_SEC` in Excel, so she cannot be avoided). Bots skip the opener and the callouts and play the allowance
+  (the sim answers the first pill). "Monday, again" keeps the allowance hour; the opener and the callouts do not repeat
+  (Paweł's open question: to ask again if the sims or the playtest make that look wrong).
+  Rejected: the whole turn as a window over the monitor (her words stay in her panel); a scripted lie the player cannot
+  fail (the pill is his); a 21:00 timer that fires over a fight (the question waits for a calm moment); new art for the town
+  (the existing town, dimmed).
+
+- **What the desk shows on the first Monday, and when** (#273; spec `claude/loot-night-prologue.md` section 5). Nothing is
+  there before it is needed; each element comes in the first time the night uses it.
+  | Element | First shows |
+  |---|---|
+  | The monitor (Age of Judgment's launch, 40 s) | 20:00, the first frame |
+  | The boys' chat on the phone | 20:00, the phone in your hand low on the right of the desk (`main.ts`, off her panel, off the launch's middle); its nine bubbles land 2.6 s to 37 s (`CHAT_LAUNCH_AT`); the phone goes at Let's go |
+  | Her panel: the shut door, your webcam | 20:00; nothing else (no name, Mood, readouts, note) |
+  | Her TV, her voice, her speech bubble | the allowance (her TV on the couch behind the door); her bubble and moment window at the turn |
+  | Her panel's name, Mood, Caught, Goodwill, Noise, her note | the turn's `done`: her routine starts |
+  | The game chat (the feed, the desk's log) | Ravenhold's welcome line, after the launch (`feedHidden`) |
+  | The taskbar: Start, Age of Judgment, the tray (Sleep 23:00+, sound, cash, clock) | 20:00 |
+  | The taskbar's Excel button, Tab | the turn's `excel` stage (`excelLocked` until then), with `lie` |
+  | The keyboard and its key lights | 20:00 (the lights are the skills' keys; they light when the party uses them) |
+  | The town's eight other buildings | lit and clickable once the party has been down (before: dimmed, "Later. The boys are waiting.") |
+  | The YOU card above the game chat (tired, headset, fuel) | Tuesday (`on('tired')` and the rest) |
+  | The phone ringing and lighting on the desk | Wednesday |
+  | The Drink button, cans, the dog, the Home app | Thursday |
+  | Her bedtime, the Sleep button's wake bar | Friday |
+  The phone's move (it sat centred over her panel since #152) is the one change to an existing element: the door stays
+  visible through the launch. Rejected: hiding the taskbar's Age of Judgment button until the launch ends (it is the
+  launch's own window); the keyboard's lights lit before the first run (they are the skills' keys, there are none yet).
+
 - **Later nights** (#196, T3): one Heads-up at 20:00, **New tonight**, one line per new thing (`NEW_TONIGHT`), then
   each thing's Lesson or Pointer at its first use. Sunday has none. The How to hide and Tonight cards don't open.
   | Night | New tonight | Then, at first use |

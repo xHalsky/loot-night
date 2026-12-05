@@ -30,6 +30,7 @@ import { updateBubbles } from '../ui/partyBubbles';
 import '../systems/away';   // the away texts hook themselves into the party engine (#251)
 import { updateTexts } from '../systems/texts';
 import { updateLaunch } from '../systems/launch';
+import { updateTurn, turnScale } from '../systems/turn';
 import { updateAutosave } from '../systems/save';
 
 const STEP = 1 / 60;
@@ -60,6 +61,7 @@ export function step(dt: number) {
   updateDungeon(dt);     // walking, battle, loot
   updateFallen(dt);     // a wipe (#234, #256): the hold, then back to town or the Gaoler's scene
   updateStills(dt);     // a still (#256, 6.6), the Gaoler's last words
+  updateTurn(dt);       // the first Monday's allowance and turn (#272)
   updateDownFx(dt);     // a hero's death and return on the skill bar, his cry (#235)
   updateDrops(dt);
   updateGold(dt);   // #219
@@ -75,7 +77,7 @@ export function startLoop(render: () => void) {
     updateTutorial(real);   // the tutorial (#194): real seconds
     updateLaunch(real);   // the first Monday's launch (#127): its own clock, real seconds
     updateAutosave(real);   // the town's changes, saved as they happen (#244)
-    acc += real * S.g.timeScale * tutScale();   // a Lesson makes the game crawl (#194)
+    acc += real * S.g.timeScale * Math.min(tutScale(), turnScale());   // a Lesson makes the game crawl (#194)
     last = now;
     while (acc >= STEP) { step(STEP); acc -= STEP; }
     render();

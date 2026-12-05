@@ -76,7 +76,7 @@ import { canWear } from './systems/gear';
 import { drawLiveRpg, liveHitAt, liveShown, livePointer, liveDragStart, liveDragEnd, liveDragging, drawLivePanel, panelHitAt, livePanelShown, liveDrewAt, liveHitsNow, panelHitsNow } from './render/liveRpg';
 import { PK } from 'virtual:pagekit';
 import { phoneShown, phoneView, shopFlashed, voiceUp } from './render/phoneView';
-import { deskView, deskTip, feedView } from './render/deskView';
+import { deskView, deskTip, feedView, feedHidden } from './render/deskView';
 import { Scroller } from './ui/scroller';
 import { herView, herTip } from './render/herView';
 import { herRead } from './systems/messages';
@@ -85,6 +85,7 @@ import { triggerDog, triggerUnplug, petStroke, plugIn } from './systems/pets';
 import { wakeUp } from './systems/tired';
 import { triggerVisitNow, takePlate, chatAnswer, cuddleAnswer, hideCans, comingBabe } from './systems/visits';
 import { takeAsk, startAsk } from './systems/asks';
+import { turnAnswer, townLocked } from './systems/turn';
 import { lapSitAnswer, onLap } from './systems/lapsit';
 import { openPhoto, closePhoto, sendSelfie } from './systems/selfies';
 import { leanTo, leanNotch, leanFocus, leanView } from './systems/lean';
@@ -341,6 +342,7 @@ const actions: Record<string, (arg: string) => void> = {
   townSpot: a => {
     const n = N();
     if (a === 'portal') { openCathedral(); return; }   // the cathedral (#210): its doors open, then the run
+    if (townLocked()) return;   // the first Monday before the first run: the boys are waiting (#272)
     if (a === 'forge' || a === 'merchant' || a === 'appraiser' || a === 'auction') { openService(a); return; }
     n.townTab = 'town'; n.svc = null; n.plotHot = a; sfx.ui();
   },
@@ -413,6 +415,7 @@ const actions: Record<string, (arg: string) => void> = {
   hideCans: () => { hideCans(); },
   takePlate: () => takePlate(),
   chatAnswer: a => chatAnswer(Number(a)),
+  turnAnswer: a => turnAnswer(Number(a)),   // the first Monday's turn (#272)
   cuddle: a => cuddleAnswer(a === '1'),
   cuddleQuit: () => endCuddle(null),
   dbgGaoler: () => { const n = N(); if (n.location !== 'dungeon' || n.fallen) return; S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:gaoler_dead' && k !== 'gaoler:dead'); S.g.gaolerDown = false; gaolerFirstKill(); n.enemies = []; n.reserve = []; n.pack = null; debugEndFloor(); },   // his first kill, forced: the still before the map (#256)
@@ -1469,7 +1472,7 @@ function drawDesk() {
 const feedCanvas = el('feedArea') as HTMLCanvasElement, feedCtx = feedCanvas.getContext('2d')!, feedScroll = new Scroller();
 let feedAt: number[] | null = null, feedKey = '', feedLast = 0, feedChip: number[] | null = null;
 function drawFeed() {
-  const n = S.g.night, on = !!n && PK.ready() && S.g.screen === 'night';
+  const n = S.g.night, on = !!n && PK.ready() && S.g.screen === 'night' && !feedHidden();   // the first launch has no game chat (#273)
   feedCanvas.style.display = on ? 'block' : 'none';
   if (!on) { feedAt = null; feedScroll.reset(); return; }
   const now = performance.now();
@@ -1551,14 +1554,16 @@ function drawPhone() {
   }
   if (on !== phWas) { phWas = on; phCanvas.style.display = on ? 'block' : 'none'; el('phClose').style.display = on ? 'block' : 'none'; if (!on) phHits = []; }
   if (!on) return;
-  // the first boot (#152, Paweł): the phone in your hand sits over her panel, centred, so the whole launch shows on the
-  // monitor unobscured and the phone covers you on the webcam; after Let's go it goes, and every later time it comes
-  // up in its usual spot (the desk shows no phone either way: it is in your hand)
+  // the first boot (#152, Paweł; #273 moved it): the phone in your hand sits low on the right of the desk, off her panel
+  // (her panel is only the shut door until the turn) and off the launch's middle, so the whole launch shows on the
+  // monitor; after Let's go it goes, and every later time it comes up in its usual spot (the desk shows no phone either
+  // way: it is in your hand)
   const first = S.g.voice?.launch === 'full';
   if (first !== phFirstWas) {
     phFirstWas = first;
-    const dw = el('door').offsetWidth, left = Math.round((dw - phCanvas.offsetWidth) / 2) - dw;   // the desk starts where her panel ends
-    phCanvas.style.left = first ? `${left}px` : ''; el('phClose').style.left = first ? `${left + phCanvas.offsetWidth - 4}px` : '';
+    const left = 984 - phCanvas.offsetWidth - 12, top = 300;   // the desk is 984 wide; its right edge, 300 down
+    phCanvas.style.left = first ? `${left}px` : ''; phCanvas.style.top = first ? `${top}px` : '';
+    el('phClose').style.left = first ? `${left + phCanvas.offsetWidth - 4}px` : ''; el('phClose').style.top = first ? `${top - 12}px` : '';
   }
   const now = performance.now(), k = Math.min(1, (now - (n!.phUp ?? 0)) / PH_RISE_MS), dy = Math.round((1 - (1 - (1 - k) ** 3)) * 540);
   const na = nudgeAge(), shake = na < 0.4 ? Math.round(Math.sin(na * 55) * 6 * (1 - na / 0.4)) : 0;   // a refused click: the phone shakes (#173)

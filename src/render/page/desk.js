@@ -306,6 +306,7 @@ function feedDraw(lay, ox, oy, w, h, off, drag) {
 // the page's moments (drawDesk): the card into the desk, as before; the game (drawDeskLive): only its shadow, the card
 // is the feed's own layer
 function feedCard(st, live = false) {
+  if (st.feedOff) return;   // the first launch (#273): no game chat until Ravenhold
   const youOn = !!(st.you ? st.you.tired || st.you.zone || st.you.fuel : true), [x, y, w, h] = feedRect(youOn);
   shadowU(x, y, w, h, { k: 0.7, r: 5, dx: 2, dy: 4 });
   if (live) return;

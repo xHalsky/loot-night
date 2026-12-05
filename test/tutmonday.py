@@ -44,6 +44,7 @@ async def main():
         while time.time() < t_end:
             c = await ev("L.tut.cur()")
             ph = await ev("[n.phase, n.location, n.monitor, n.visit.stage, n.clock]")
+            if ph[3] != globals().get('_vs'): print('  visit', ph[3], await ev("[n.visit.kind, n.visit.result, n.turn && n.turn.stage, n.monitor]"), round(ph[4])); globals()['_vs'] = ph[3]
             if first_fight is None and ph[0] == 'battle': first_fight = len(await ev("L.tut.log"))
             if c:
                 cid, form = c['id'], c['def']['form']
@@ -60,7 +61,7 @@ async def main():
                         pt = await pg.evaluate("r=>{const b=document.getElementById('coachArea').getBoundingClientRect(); return [b.left+(r[0]+r[2]/2)/640*b.width, b.top+(r[1]+r[3]/2)/360*b.height]}", r)
                         await pg.mouse.click(*pt, button='right')
                 elif cid == 'path': await ring_click(0.5)
-                elif cid in ('steps', 'clear'): await pg.keyboard.press('Tab')
+                elif cid in ('steps', 'clear', 'back'): await pg.keyboard.press('Tab')
                 elif cid == 'cover':
                     for k in 'abcd': await pg.keyboard.press(k); await pg.wait_for_timeout(250)
                 elif cid == 'peek':
@@ -74,11 +75,12 @@ async def main():
                 await pg.wait_for_timeout(300)
                 continue
             # between callouts he plays: back to the game after a visit, takes loot, picks a path, answers her
+            if await ev("n.turn && n.turn.stage === 'ask'"): await pg.evaluate(GO, 'turnAnswer|0')   # her question at 21:00 (#272): the first lie
             if ph[2] == 'excel' and ph[3] == 'idle': await pg.keyboard.press('Tab')
             if ph[3] in ('far', 'hall') and ph[2] == 'rpg': await pg.keyboard.press('Tab')
             if await ev("n.floorLoot.length > 0 && n.monitor === 'rpg' && L.tut.banked('loot')"): await pg.keyboard.press('Space')   # he knows how, once taught
             if ph[0] == 'mapChoice': await pg.evaluate(GO, 'path|0')
-            if ph[1] == 'town' and await ev("!L.tut.cur()"): await pg.evaluate(GO, 'portal')
+            if ph[1] == 'town' and await ev("!L.tut.cur() && L.tut.banked('portal')"): await pg.evaluate(GO, 'portal')   # #272: he waits for the Lesson (6 s after Let's go) that says which building
             if await ev("n.visit.result === 'offer'"): await pg.evaluate(GO, 'takePlate|0')
             if await ev("g.screen") != 'night': break
             await pg.wait_for_timeout(400)
@@ -88,12 +90,12 @@ async def main():
         print('\n'.join('  ' + line(l) for l in log))
         shown = [l for l in log if l['how'] not in ('dropped', 'passed by', 'waits')]
         check(reads_before_fight[:2] == ['tonight', 'portal'] and len(reads_before_fight) == 2, f'Let\'s go to the first fight: one Heads-up and one Lesson ({reads_before_fight})')
-        check(sum(1 for l in shown if l['form'] == 'headsup') <= 1, 'one Heads-up at 20:00')
+        check(sum(1 for l in shown if l['form'] == 'headsup' and l['id'] != 'lie') <= 1, 'one Heads-up at 20:00 (and the turn\'s `lie`)')
         ids = [l['id'] for l in shown]
-        check(all(i in ids for i in ('steps', 'cover', 'clear')) and ids.index('steps') < ids.index('cover') < ids.index('clear'), f'the guided first visit: steps, cover, clear in order ({ids})')
-        check(all(l['how'] == 'done' for l in shown if l['id'] in ('steps', 'cover', 'clear')), 'each done by doing it')
+        check(all(i in ids for i in ('lie', 'cover', 'back', 'steps', 'clear')) and ids.index('lie') < ids.index('cover') < ids.index('back') < ids.index('steps') < ids.index('clear'), f'the turn (lie, cover, back), then the guided first visit (steps, clear) ({ids})')
+        check(all(l['how'] == 'done' for l in shown if l['id'] in ('cover', 'back', 'steps', 'clear')), 'each done by doing it')
         # the spacing (rule 2): two that aren't urgent at least 20 s apart, outside the chains and town; Pointers a minute
-        URGENT = {'steps', 'windup', 'hold', 'snack', 'lean3', 'ring', 'cans', 'chat', 'chatTab', 'chatHs'}; CHAIN = {'cover', 'clear', 'loot', 'skills', 'lean2', 'lean3'}
+        URGENT = {'steps', 'windup', 'hold', 'snack', 'lean3', 'ring', 'cans', 'chat', 'chatTab', 'chatHs'}; CHAIN = {'cover', 'back', 'clear', 'loot', 'skills', 'lean2', 'lean3'}
         prev = None; bad = []
         for l in shown:
             if l['id'] in URGENT or l.get('town'): continue

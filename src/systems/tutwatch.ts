@@ -54,6 +54,7 @@ tutTests({
   path: { done: () => N().phase !== 'mapChoice' },
   cover: { mark: () => q4YouCells(), done: c => { const k = q4YouCells(); return k >= c.mark + 3 || k < c.mark; }, valid: () => N().monitor === 'excel' },
   clear: { done: () => N().monitor === 'rpg' && !N().switching, valid: () => true },
+  back: { done: () => N().monitor === 'rpg' && !N().switching, valid: () => true },   // #272: the turn's way back, the same test as `clear`
   peek: { done: () => N().peeking || !!N().lean },
   snack: { done: () => N().visit.result !== 'offer', valid: () => N().visit.stage === 'in' && N().visit.kind === 'snack' },
   outpos: { done: () => !S.g.heroes.some(h => outOfPosition(h)), valid: () => N().location === 'dungeon' },
@@ -131,9 +132,13 @@ export function tutWatch(dt: number) {
   const started = W.first; W.first = false;   // the night's first frame after Let's go
 
   // ---- 20:00: the night's Heads-up (Monday: tonight; later nights: New tonight, T3)
-  if (started && r.week === 1 && r.day % 7 === 0) { tut('tonight'); tut('portal'); }
+  if (started && r.week === 1 && r.day % 7 === 0) tut('tonight');   // Monday (#272): the portal Lesson follows once the boys have spoken; `lie`, `cover`, `back` come with the turn
   if (started && r.week === 1 && NEW_TONIGHT[r.day % 7]) tut(NEW_TONIGHT[r.day % 7]);   // New tonight (#196)
-  if (n.location === 'town' && W.loc !== 'dungeon' && !banked('portal')) tut('portal');
+  if (n.location === 'town' && n.turn && !banked('portal') && W.rt >= T.PORTAL_AFTER_SEC && n.gate == null) tut('portal');   // #272: the first Monday, PORTAL_AFTER_SEC after Let's go (the boys' last bubble, "we're at the cathedral", came with the launch)
+  if (n.turn?.stage === 'excel' && n.monitor === 'excel' && !n.switching) {   // the turn (#272): the lie opened Excel: the job, then the way back
+    tut('cover');
+    if (banked('cover') || n.turn.t >= 25) tut('back');
+  }
 
   // ---- the party
   if (n.location === 'dungeon') W.dungeonSec += dt;
@@ -164,14 +169,16 @@ export function tutWatch(dt: number) {
 
   // ---- her: the guided first visit (steps, cover, clear): scripted within 2 minutes, it can't catch him
   if (tutPending('steps') && on('her') && !n.visit.safe) {
-    const a = n.apt, ready = n.location === 'dungeon' && W.dungeonSec >= T.TUT_GUIDED_AFTER_SEC;
+    const a = n.apt, tn = n.turn;
+    // the first Monday (#272): she comes TURN_FIRST_VISIT_SEC after the turn is done; otherwise once the party has been down a while
+    const ready = tn ? tn.stage === 'done' && n.threat - (tn.doneAt ?? n.threat) >= T.TURN_FIRST_VISIT_SEC : n.location === 'dungeon' && W.dungeonSec >= T.TUT_GUIDED_AFTER_SEC;
     if (n.visit.stage === 'idle' && !W.guided) {
-      if (!ready && W.rt < T.TUT_GUIDED_MAX_SEC) a.lastVisitEnd = n.threat;   // she waits: the party is just getting going
+      if (!ready && (tn || W.rt < T.TUT_GUIDED_MAX_SEC)) a.lastVisitEnd = n.threat;   // she waits: the party is just getting going
       else { W.guided = true; a.forceKind = 'peek'; n.firstSafe = 'peek'; sendHerSoon(); }
     }
   }
   const inVisit = ['hall', 'handle', 'in'].includes(n.visit.stage);
-  if (inVisit && n.monitor === 'excel') tut('cover');
+  if (inVisit && n.monitor === 'excel' && !n.turn) tut('cover');
   if (n.visit.stage === 'idle' && W.visit === 'in' && n.monitor === 'excel' && (banked('cover') || tutRan('cover'))) { tut('clear'); W.clearAt = W.rt; }
   if (n.apt.heardAt !== W.heardAt && banked('clear') && W.rt - W.clearAt >= 20) tut('listen');
   if (n.apt.activity !== W.activity && banked('listen')) tut('peek');

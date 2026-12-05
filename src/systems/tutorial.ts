@@ -65,10 +65,10 @@ export function tutWords(id: string, arg = ''): { title: string; body: string; v
 let cur: Cur | null = null;
 export const queue: { id: string; at: number; arg: string }[] = [];
 let rt = 0, ct = 0, lastEnd = -1e9, lastPtr = -1e9;
-const GUIDED = ['steps', 'cover', 'clear'];   // the first visit, back to back (no spacing inside)
+const GUIDED = ['steps', 'clear'];   // the first visit, back to back (no spacing inside)
 let guided = false;
 /** A chain: the next one comes right after the one before it (the first visit; lean in's three), no spacing inside. */
-const PREV: Record<string, string> = { cover: 'steps', clear: 'cover', lean2: 'lean1', lean3: 'lean2', loot: 'skills' };   // loot: the first drop comes right after the first fight's skills
+const PREV: Record<string, string> = { cover: 'lie', back: 'cover', clear: 'steps', lean2: 'lean1', lean3: 'lean2', loot: 'skills' };   // loot: the first drop comes right after the first fight's skills
 const CHAIN_SEC: Record<string, number> = { loot: 90 };
 const endedAt: Record<string, number> = {};
 let block: (id: string, d: TutDef) => boolean = () => false;
@@ -112,6 +112,8 @@ function put(id: string) {
 export function tutFlag(key: string) { if (!live) return; const b = bank(); if (b.seen[key]) return; b.seen[key] = 1; tutKeep(); }
 export const tutFlagged = (key: string) => !!bank().seen[key];
 /** The callout up now, for main.ts to draw: its id, form, arg, seconds up, and whether to write out the crawl line. */
+/** No callout is up and none ended within `sec` (the turn's question waits for a quiet moment, #272). Tutorials off: always. */
+export const tutQuiet = (sec: number) => !cur && rt - lastEnd >= sec;
 export function tutCur() { return cur ? { id: cur.id, def: TUT[cur.id], arg: cur.arg, t: cur.t, first: cur.first, title: cur.title ?? TUT[cur.id].title, body: cur.body ?? TUT[cur.id].body, variant: cur.variant ?? -1, slots: cur.slots ?? {} } : null; }
 /** The game crawls under a Lesson. */
 export const tutScale = () => (cur && TUT[cur.id].form === 'lesson' ? T.COACH_SLOW : 1);

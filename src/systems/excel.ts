@@ -14,6 +14,7 @@ const toast = toastAs('EXCEL');   // feed tag (#49)
 export function altTab() {
   const n = N();
   if (n.switching) return;
+  if (n.turn && !n.turn.excelOn && n.monitor === 'rpg') return;   // the first Monday's allowance: Excel isn't there until the lie opens it (#272)
   const lag = rand(...T.ALT_TAB_LAG_SEC) * (hasLife('quick') ? 1 - T.AFFIX_QUICK : 1);   // of Quick Fingers
   n.switching = { to: n.monitor === 'rpg' ? 'excel' : 'rpg', t: lag, max: lag };
   sfx.monClick();

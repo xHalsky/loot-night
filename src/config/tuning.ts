@@ -218,7 +218,7 @@ export const T = {
   // starts the night before the launch ends; then the town fades in from black, dithered. Since #151 the developer's
   // logo holds 2 s longer (10.6 to 17; #153), so everything from the title on is 2 s later than it was (38 then).
   LAUNCH_SEC: 40, LAUNCH_FADE_SEC: 0.9, LAUNCH_SOUND_END: 42,
-  CHAT_LAUNCH_AT: [2.6, 5.0, 8.4, 10.2, 12.8, 23.4, 29.6, 37.0], CHAT_LAUNCH_TYPING: 1.6,   // four to read while it boots (#133); none from 15 to 23 (the developer's scroller, the title's sounds); the last 3 s before the town (#135)
+  CHAT_LAUNCH_AT: [2.6, 5.0, 8.4, 10.2, 12.8, 23.4, 29.6, 33.4, 37.0], CHAT_LAUNCH_TYPING: 1.6,   // four to read while it boots (#133); none from 15 to 23 (the developer's scroller, the title's sounds); the last 3 s before the town (#135)
   // Every night after the first Monday starts from the login (#127, Paweł 2026-11-27): T starts at 25, a dithered fade in
   // from black over it, the sound from T 25 (the theme at its offset and the rain faded in)
   LAUNCH_LOGIN_AT: 25, LAUNCH_LOGIN_FADE_SEC: 0.6, LAUNCH_LOGIN_SOUND_FADE_SEC: 1.5,
@@ -572,7 +572,16 @@ export const T = {
   TUT_POINTER_FILL_CHARS: 45,     // a {placeholder} counts as this many characters (filled in when it shows)
   TUT_SHOWS_MAX: 2,               // closed without doing it: shown once more, then banked
   TUT_GUIDED_AFTER_SEC: 40,       // the guided first visit (#195): she comes once the party has been down this long...
-  TUT_GUIDED_MAX_SEC: 120,        // ...or this long after Let's go, whichever is first (within 2 minutes, safe)
+  TUT_GUIDED_MAX_SEC: 120,        // ...or this long after Let's go, whichever is first (within 2 minutes, safe). The first Monday has the turn instead: TURN_FIRST_VISIT_SEC after it (#272)
+  // --- The prologue: the allowance and the turn (#272; claude/loot-night-prologue.md) ---
+  TURN_AT: 21 * 60,               // the first Monday: until this she lets you play (her TV, no visits, requests or Mood changes); then the turn
+  TURN_ASK_SEC: 14,               // the turn's question waits this long in game seconds (it crawls, so about four times that in real ones); unanswered it answers "done" for you: it can't cost anything
+  TURN_CRAWL: 0.25,               // the game's speed while her question is up (a Lesson's)
+  TURN_REPLY_SEC: 3.6,            // her "Mhm." stays up this long before Excel opens by itself
+  TURN_EXCEL_MAX_SEC: 45,         // Excel up and the player still in it this long after the turn: the night goes on (her routine starts) with or without his Tab back
+  TURN_FIRST_VISIT_SEC: 30,       // the first visit comes this long after the allowance ends, when no tutorial scripts it (the sims)
+  NUDGE_SEC: 15,                  // the boys' nudge ("hello?? cathedral."): this long after the town is in with the party still in it
+  PORTAL_AFTER_SEC: 6,            // the `portal` Lesson: this long after Let's go if the cathedral hasn't been clicked
   TUT_DOG_SEC: 1,                 // the dog Lesson waits this long after he jumps up (#196: his jump, then the ring round his head)
   // His face in the webcam view (#37, #38): reactions and status, no gameplay effect (yet: #39 poker face)
   HIS_GRIN_RARITY: 3,             // an epic or better drop makes him grin...
