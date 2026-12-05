@@ -573,6 +573,12 @@ export const T = {
   TUT_SHOWS_MAX: 2,               // closed without doing it: shown once more, then banked
   TUT_GUIDED_AFTER_SEC: 40,       // the guided first visit (#195): she comes once the party has been down this long...
   TUT_GUIDED_MAX_SEC: 120,        // ...or this long after Let's go, whichever is first (within 2 minutes, safe). The first Monday has the turn instead: TURN_FIRST_VISIT_SEC after it (#272)
+  // --- The opener (#271; claude/loot-night-prologue.md section 1) ---
+  PROLOGUE_CPS: 30,               // her line types in at this many characters a second; a click, Space or Enter finishes it
+  PROLOGUE_GUARD_SEC: 0.35,       // a press this soon after a line is done does nothing (a held key or a double click doesn't skip the next line)
+  PROLOGUE_FADE_SEC: 0.7,         // after the last line the picture fades to void (8 x 8 Bayer), then the launch starts
+  PROLOGUE_BLINK_EVERY: 4.3, PROLOGUE_BLINK_SEC: 0.16,   // her blink, every few seconds
+  PROLOGUE_PAD_IN_SEC: 2.5, PROLOGUE_PAD_OUT_SEC: 1.2,   // the FM pad under it fades in at the start and out into the launch
   // --- The prologue: the allowance and the turn (#272; claude/loot-night-prologue.md) ---
   TURN_AT: 21 * 60,               // the first Monday: until this she lets you play (her TV, no visits, requests or Mood changes); then the turn
   TURN_ASK_SEC: 14,               // the turn's question waits this long in game seconds (it crawls, so about four times that in real ones); unanswered it answers "done" for you: it can't cost anything

@@ -62,6 +62,8 @@ export const MIX: Record<string, number> = {
   // the title screen (#200; tools/sfx/title_music.py): its theme a little under the launch's (aoj_theme), the press as
   // a UI confirm (ui_verified's level); both made at the same loudness as every cue
   title_theme: 0.5, press_start: 0.5,
+  // the opener's pad (#271; tools/sfx/prologue_music.py): soft, under her TV (tv: 0.3), a little under the title's theme
+  prologue_pad: 0.34,
 };
 
 /** Seamless loops: their loop length in seconds (the baked files carry LOOP_PAD of wrap-around on both sides). */
@@ -69,7 +71,9 @@ export const LOOP_SEC: Record<string, number> = { tv: 9, kettle: 4, shower: 4, b
   mus_town: 80, mus_dungeon: 80, mus_boss: 60,   // the music (#159): tools/sfx/aoj_music.py's LENGTHS
   aoj_vault_a: 64, aoj_vault_b: 64, aoj_vault_c: 64,   // the Vault's stems (#246): 16 bars at 60 BPM, the same length each
   mus_excel: 24 * 4 * 60 / 84,
-  title_theme: 20 * 4 * 60 / 70 };   // the title's theme (#200): tools/sfx/title_music.py, 20 bars at 70 BPM (68.571 s)   // Excel's (#164, #168, #204, #216): tools/sfx/excel_music.py's LENGTH (24 bars at 84 BPM, 68.571 s)
+  title_theme: 20 * 4 * 60 / 70,
+  prologue_pad: 16 * 4 * 60 / 60,   // the opener's pad (#271): tools/sfx/prologue_music.py, 16 bars at 60 BPM (64 s)
+};   // the title's theme (#200): tools/sfx/title_music.py, 20 bars at 70 BPM (68.571 s)   // Excel's (#164, #168, #204, #216): tools/sfx/excel_music.py's LENGTH (24 bars at 84 BPM, 68.571 s)
 export const LOOP_PAD = 0.25;
 
 /** Her activity -> its continuous sound while she is at it. */

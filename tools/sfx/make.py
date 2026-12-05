@@ -688,6 +688,9 @@ _xl.register(cue, OUT, LOOP_PAD)
 # the title screen's theme and its press (#200): tools/sfx/title_music.py (the handoff's title_sfx.py)
 import title_music as _title  # noqa: E402
 _title.register(cue, OUT, LOOP_PAD)
+# the opener's pad (#271): tools/sfx/prologue_music.py
+import prologue_music as _pro  # noqa: E402
+_pro.register(cue, OUT, LOOP_PAD)
 
 
 if __name__ == '__main__':

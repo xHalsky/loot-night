@@ -10,7 +10,7 @@ function pkInit() {
   PK_READY = (async () => {
     // no font to load (#247): text is cut from the baked atlas (src/text/atlas.ts), so the first frame that draws text can
     // come as soon as the pictures are in
-    await Promise.all([TITLE_READY, HER_READY, CAUGHT_READY, MORNING_READY]);
+    await Promise.all([TITLE_READY, HER_READY, CAUGHT_READY, MORNING_READY, PROLOGUE_READY]);
     setRes(334, 232); buildDungeon(); cryptTells();   // the crypt's tells (#129): the ribs, the iron angel, the halo banner
     PK_UP = true;
   })();
@@ -96,6 +96,8 @@ export const PK = {
   /** The morning (V10, #75; grid doc 7h): her CG by how the night ended, the summary, the caption; 640 x 360 and the
    *  pink button's hit. scene: green, yellow, red or unplugged. */
   morning: (scene, data, hover) => drawMorningLive(scene, data, hover),
+  /** The opener (#271): her on the couch and her paper window; 640 x 360, the pills' hits (render/prologueView.ts). */
+  prologue: (v) => drawPrologueLive(v),
   /** The night's results (#205), her plum window over a night sky; t: seconds since it came up (the medallions land). */
   results: (data, t, hover) => drawResultsLive(data, t, hover),
   /** Her questions when she leans in (#207): her PC-98 window over the frame, see-through elsewhere. */

@@ -365,6 +365,26 @@ happening.
     plan, the Auction House, auras: each says what it is where it is.
   - **The triggers** are `src/systems/tutwatch.ts`: what happened to this player, watched each frame (the systems
     stay as they are; the sims never run it).
+- **The opener** (#271; spec `claude/loot-night-prologue.md` section 1; `systems/prologue.ts`, `render/page/prologue.js`,
+  `data/prologue.ts`). The first thing a new player sees after the title's press, and only once: a visual novel, full frame
+  640 x 360, outside the desk. He is standing in the living room and she is on the couch under a blanket, her TV's cool light
+  flickering on her, looking up at him with a small smile. One sentence carries the game: *you told her you're working, and
+  you're raiding with the boys*; the opener is the first half of it, her giving you one hour. **The picture** is flat 2D in her
+  16 colours as the mornings (`tools/morning2d/prologue.py`, a stand-in until Paweł draws it): she smiles, or raises an
+  eyebrow ("Liar."), each open-eyed or mid-blink; the TV's flicker is drawn by the page. The adult rule holds (head 69 px,
+  shoulders 1.6 heads, an oval face with a chin, the eyes at mid-head); `prologue.py --check` measures it. **Her paper
+  window** across the bottom: her name on the pink tab, "Monday, 19:58", the line typed in (`PROLOGUE_CPS`), the choice as
+  her two pink pills, a pink triangle that blinks when a line is done. A click, Space or Enter finishes a line and the next
+  press goes on (a press within `PROLOGUE_GUARD_SEC` of a finished line does nothing). Six lines (her words are in
+  `data/prologue.ts`, marked *start* in the spec: placeholder until the playtests); the choice changes only line 4
+  ("Of course it is." / "Liar. Billy's been texting you all evening.") and nothing is kept from it. After line 6 the
+  whole picture fades to void (8 x 8 Bayer, `PROLOGUE_FADE_SEC`) and the launch starts on the desk. **Sound:** her TV, clear,
+  and a soft FM pad (`prologue_pad`), no title theme, no voice. **Banked** as `prologue` (rev 1) in `lootnight.prefs` with the
+  tutorials; Show tutorials again brings it back; a player has no skip on any view, the testers' Skip intro skips it; the
+  bots and the Playwright tests (no tutorials) never play it. Rejected: an action opener (Paweł picked the visual novel); a skip
+  button for players (it is 30 s and the one thing the rest rests on, each line can be hurried); keeping the choice (it could
+  colour her first text later); her voice (none yet).
+
 - **The first Monday's allowance and turn** (#272; spec `claude/loot-night-prologue.md`, approved 2026-12-02, with Paweł's
   corrections of 2026-12-03; `src/systems/turn.ts`, `Night.turn`). The first Monday in story order: she lets you play for an hour,
   then asks, and you lie. **The allowance** is 20:00 to `TURN_AT` (21:00): her TV on the couch, her routine, her visits,

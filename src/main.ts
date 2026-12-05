@@ -23,7 +23,7 @@ import { drawDoor, doorHit, doorRect, DOOR_W, DOOR_H } from './ui/door';
 import { hover, tooltipHtml, entryIcon, debugParts } from './ui/panels';
 import { itemTipLines, popView } from './render/itemCard';
 import { toggleHeadset } from './systems/apartment';
-import { bufferInfo, loopSeamStep, initAudio, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
+import { bufferInfo, loopSeamStep, initAudio, ambience, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
 import { blinkLit, blinkAge, blinkOnceAge } from './ui/attention';
 import { DOWN_LOOK, heroFell } from './systems/downfx';
 import { musicOn, toggleMusic } from './ui/prefs';
@@ -92,11 +92,13 @@ import { leanTo, leanNotch, leanFocus, leanView } from './systems/lean';
 import { cuddlePointer, endCuddle } from './systems/cuddle';
 import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
+import { proOn, proStart, proUpdate, proAdvance, proChoose, proSkip, proLineDone, proStep } from './systems/prologue';
+import { prologueView } from './render/prologueView';
 import { load, save, wipeSave, hasSave, savedDay, autosave } from './systems/save';
 import { VERSION } from './config/version';
 import { versionLine } from './config/placeholders';
 import { addMood } from './systems/meters';
-import { queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, setTutArrow, tutArrow, tutPin, tutTargetSeen } from './systems/tutorial';
+import { queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, tutLive, tutFlagged, setTutArrow, tutArrow, tutPin, tutTargetSeen } from './systems/tutorial';
 import { CONDITIONS } from './data/routes';
 import { TUT, RECORD_TILES } from './data/tutorial';
 import './systems/tutwatch';   // the tutorial's triggers (#195, #196)
@@ -108,7 +110,7 @@ import { autoSalvageTip } from './render/tips';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown) => PK.morning(sc, d, false).canvas, resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
+(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown) => PK.morning(sc, d, false).canvas, resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, prologue: { on: proOn, step: proStep, view: () => prologueView(-1), hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
@@ -162,6 +164,7 @@ stage.innerHTML = `
   <canvas id="planArea" width="640" height="360"></canvas>
   <canvas id="morningArea" width="640" height="360"></canvas>
   <canvas id="titleArea" width="640" height="360"></canvas>
+  <canvas id="prologueArea" width="640" height="360"></canvas>
   <canvas id="coachArea" width="640" height="360"></canvas>
   <canvas id="tipArea" width="640" height="360"></canvas>
   <canvas id="caughtArea" width="640" height="360"></canvas>
@@ -268,7 +271,7 @@ function titleFsAt(ev: PointerEvent): boolean {
 document.addEventListener('pointermove', ev => { if (S.g.screen !== 'title') return; TT.fsHot = titleFsAt(ev); titleCanvas.style.cursor = TT.fsHot ? 'pointer' : ''; });
 /** Every frame: the title while it's up (its sound, a pad's buttons, the picture). */
 function drawTitleScreen() {
-  const on = S.g.screen === 'title';
+  const on = S.g.screen === 'title' && !proOn();
   titleCanvas.style.display = on ? 'block' : 'none';
   if (!on) {
     if (TT.open >= 0) { if (titleMusicNow()) titleMusic(null, 0, T.TITLE_THEME_OUT_SEC); Object.assign(TT, { open: -1, ran: false, first: -1, press: -1, last: -1 }); }
@@ -295,11 +298,49 @@ function drawTitleScreen() {
   });
   if (c) titleCtx.drawImage(c, 0, 0);
 }
+
+// ---------- The opener (#271; claude/loot-night-prologue.md section 1) ----------
+// A visual novel before the desk: her on the couch, her paper window, her TV and a soft FM pad. It plays on a new game the
+// first time (banked as `prologue` in the tutorial bank, so Show tutorials again brings it back); the title's press fades
+// into it, it fades to void into the launch. Under automation (the bots) and for the testers' Skip intro it does not play.
+const prologueCanvas = el('prologueArea') as HTMLCanvasElement, prologueCtx = prologueCanvas.getContext('2d')!;
+let proHot = -1, proHits: { x: number; y: number; w: number; h: number; act: string; arg: string }[] = [], proLast = 0;
+function prologueBegin() {
+  proStart(); proLast = performance.now(); proHot = -1;
+  if (musicOn()) titleMusic('prologue_pad', T.PROLOGUE_PAD_IN_SEC, T.PROLOGUE_PAD_OUT_SEC);
+}
+function prologueEnd() {
+  tutFlag('prologue'); titleMusic(null, 0, T.PROLOGUE_PAD_OUT_SEC); stopAmbience();
+  startNight();
+}
+/** Every frame: the opener while it is up (her TV and the pad under it, the picture, the typing). */
+function drawPrologueScreen() {
+  const on = proOn();
+  prologueCanvas.style.display = on ? 'block' : 'none';
+  if (!on) return;
+  const now = performance.now(), dt = Math.min(0.1, (now - proLast) / 1000); proLast = now;
+  if (proUpdate(dt)) { prologueEnd(); return; }
+  ambience('tv', 'living', 1);   // her TV, clear: you are in the room with her
+  if (musicOn()) { if (!titleMusicNow()) titleMusic('prologue_pad', T.PROLOGUE_PAD_IN_SEC, T.PROLOGUE_PAD_OUT_SEC); }
+  if (!PK.ready()) return;
+  const r = PK.prologue(prologueView(proHot));
+  prologueCtx.drawImage(r.canvas, 0, 0); proHits = r.hits;
+}
+const proHitAt = (ev: PointerEvent) => { const [x, y] = canvasXY(prologueCanvas, ev); return proHits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) ?? null; };
+prologueCanvas.addEventListener('pointerdown', ev => {
+  initAudio(); ev.preventDefault();
+  const h = proHitAt(ev); if (h) { sfx.click(); proChoose(Number(h.arg)); return; }
+  if (ev.button === 0) { const wasDone = proLineDone(), step = proStep(); proAdvance(); if (wasDone && proStep() !== step) sfx.click(); }
+});
+prologueCanvas.addEventListener('pointermove', ev => { const h = proHitAt(ev); proHot = h ? Number(h.arg) : -1; prologueCanvas.style.cursor = h ? 'pointer' : 'default'; });
+prologueCanvas.addEventListener('pointerleave', () => { proHot = -1; });
+
 // ---------- Actions ----------
 const actions: Record<string, (arg: string) => void> = {
   newGame: () => {
     wipeSave(); S.g = initialState(); const day = (window as unknown as { __lnDay?: number }).__lnDay;
     S.g.day = day ?? 0; if (day != null) S.g.tipsSeen.push('still:the_fall');   // __lnDay: the tests start on a later night (test only), past the first descent
+    if (day == null && tutLive() && !tutFlagged('prologue')) { prologueBegin(); return; }   // the opener (#271): the first time, before the launch
     startNight();
   },
   continue: () => { load(); startNight(); },
@@ -436,7 +477,7 @@ const actions: Record<string, (arg: string) => void> = {
   dbgSkipLaunch: () => { skipLaunch(); stopLaunchSound(); },   // the launch (#127): straight to its end, its sound stopped
   // Skip intro (#191, testing only, TEST_SKIP_INTRO): the launch to its end, the boys' chat down (it still goes into The
   // Boys' thread), the How-to cards closed: the town, the night on
-  skipIntro: () => { if (!T.TEST_SKIP_INTRO || !S.g.night) return; skipLaunch(); stopLaunchSound(); chatDown(); S.g.howto = false; S.g.voice = null; sfx.click(); },
+  skipIntro: () => { if (!T.TEST_SKIP_INTRO) return; if (proOn()) { proSkip(); return; } if (!S.g.night) return; skipLaunch(); stopLaunchSound(); chatDown(); S.g.howto = false; S.g.voice = null; sfx.click(); },
   dbgDay: a => { S.g.day = Number(a); startNight(); S.g.voice = null; S.g.howto = false; },   // the week (#56): play this night (0 = Monday) from 20:00, straight in (no chat, no cards: #173)
   dbgRogue: () => { if (!S.g.heroes.some(h => h.id === 'rogue')) { S.g.day = Math.max(1, S.g.day); ensureParty(); S.g.heroes.forEach(h => { h.hp = maxHp(h); }); } },   // #52, 1.7
   dbgHook: () => hookLine(),
@@ -786,7 +827,8 @@ document.addEventListener('pointercancel', () => { drag = null; setDrag(0); setH
 
 document.addEventListener('pointerdown', ev => {
   initAudio();
-  if (S.g.screen === 'title' && !(ev.target as HTMLElement).closest('[data-act], #debug')) {   // any mouse button (#195)
+  if (proOn() && !(ev.target as HTMLElement).closest('[data-act], #debug, #prologueArea')) { ev.preventDefault(); return; }   // the opener (#271) takes its own clicks
+  if (S.g.screen === 'title' && !proOn() && !(ev.target as HTMLElement).closest('[data-act], #debug')) {   // any mouse button (#195)
     ev.preventDefault();
     if (titleFsAt(ev)) { if (ev.button === 0) toggleFullscreen(); return; }   // the Fullscreen button (#229) is not a press
     titlePress(); return;
@@ -805,7 +847,7 @@ document.addEventListener('pointerdown', ev => {
   const t = target.closest('[data-act]') as HTMLElement | null;
   if (!t) return;
   const act = t.dataset.act!;
-  if (!S.g.night && !['newGame', 'continue', 'startNight', 'morning'].includes(act)) return;
+  if (!S.g.night && !['newGame', 'continue', 'startNight', 'morning', 'skipIntro'].includes(act)) return;
   ev.preventDefault();
   if (t.dataset.tip) hover.key = '';   // the button you just used: its tooltip goes (it may be gone, e.g. a chat in the phone)
   actions[act]?.(t.dataset.arg ?? '');
@@ -861,6 +903,7 @@ window.addEventListener('keydown', ev => {
   const g = S.g;
   if (ev.key === 'F1') { ev.preventDefault(); g.debug = !g.debug; return; }
   if (ev.key === 'F11' && canFullscreen()) { ev.preventDefault(); if (!ev.repeat) toggleFullscreen(); return; }   // #229: the page's own fullscreen (the browser's F11 isn't the Fullscreen API)
+  if (proOn()) { if (!ev.repeat && (ev.key === ' ' || ev.key === 'Enter')) { ev.preventDefault(); const was = proLineDone(), st = proStep(); proAdvance(); if (was && proStep() !== st) sfx.click(); } return; }   // the opener (#271): Space or Enter finishes the line, then goes on
   if (g.screen === 'title') { if (!ev.repeat && !['Shift', 'Control', 'Alt', 'Meta', 'F11'].includes(ev.key)) { ev.preventDefault(); titlePress(); } return; }   // any key (#195)
   if (g.screen === 'morning' && (ev.key === 'Escape' || ev.key === 'Enter')) { ev.preventDefault(); actions.startNight(''); return; }   // her pink button (V10)
   if (g.screen === 'results' && (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) {   // her pink button (#205); not in the first moment, so a key held as the night ended doesn't skip it
@@ -1617,7 +1660,7 @@ function render() {
   checkDpr();   // #229
   const g = S.g;
   const n = g.night;
-  skipIntroBtn.style.display = T.TEST_SKIP_INTRO && g.screen === 'night' && !!n && nightHeld() ? 'block' : 'none';   // testing only (#191)
+  skipIntroBtn.style.display = T.TEST_SKIP_INTRO && ((g.screen === 'night' && !!n && nightHeld()) || proOn()) ? 'block' : 'none';   // testing only (#191)
   // the webcam and her panel (V4, #69): 15 fps, a webcam's own rate (reading the webcam back and dithering it costs a
   // few ms), on the frames the battle area and the panel skip; a click or a hover on the panel shows at once
   const tNow = performance.now(), covered = PK.ready() && caughtT(tNow) >= 0;   // her caught screen covers the whole frame (V7): nothing under it draws
@@ -1650,10 +1693,11 @@ function render() {
     el('desk').classList.toggle('yawn', n.yawn > 0);
     el('ui').classList.toggle('off', n.monitor === 'excel' || n.monitorOff > 0 || !!n.switching);   // the side panel is on the screen: it goes with it
   }
-  if (g.screen !== 'night' || g.paused || g.howto) stopAmbience();   // her TV does not follow you to the title or the morning
+  if ((g.screen !== 'night' || g.paused || g.howto) && !proOn()) stopAmbience();   // her TV does not follow you to the title or the morning
   if (g.screen === 'results' || g.screen === 'morning') tutFlag('night1');   // the first night played to its end: her note's first-night cues are done (#195)
   drawMorningScreen();   // V10 (#75): the morning, drawn by the renderer
   drawTitleScreen();   // the title screen (#198): the renderer's, its sound and its press
+  drawPrologueScreen();   // the opener (#271)
   if (!g.night || g.screen !== 'night') planOpen = false;
   drawPlanScreen();   // V9 (#74): the plan off the wall, drawn by the renderer
   drawCoachScreen();   // V11 (#76): the coach mark, the renderer's; never over the caught screen

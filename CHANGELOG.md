@@ -3,6 +3,31 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.184.0 (2026-12-05)
+
+**The opener** (P1, #271; spec `claude/loot-night-prologue.md` section 1; docs/design/night.md, Onboarding). A new game's first time
+goes title, opener, launch: a short visual novel, full frame, before the desk. She is on the couch under a blanket, her TV's
+light flickering on her, and gives you one hour.
+- **The picture:** flat 2D in her 16 colours (`tools/morning2d/prologue.py`, a stand-in until Paweł draws it): she smiles, or
+  raises an eyebrow on the "Liar." line, open-eyed or mid-blink (four baked pictures; the TV's flicker is the page's). The
+  adult rule is checked by the script (`--check`): head 69 px, shoulders 1.6 heads, the figure 2.4 heads from crown to the
+  blanket's fold, an oval face with a chin, the eyes at mid-head, long lashes; cosy clothes, no age cues.
+- **Her paper window** (the morning's) across the bottom: her name on the pink tab, the caption (Monday, 19:58), the line
+  typed in at 30 characters a second, her two pink pills for the choice ("Raid night. A big one." / "Nope. Tonight's all
+  yours."; only line 4 changes, nothing is kept), a pink triangle that blinks when a line is done. A click, Space or Enter
+  finishes a line, the next press goes on; a press within 0.35 s of a finished line does nothing. Six lines, about 30 s.
+- **Sound:** her TV, clear (the living-room loop), and a soft FM pad (`prologue_pad`, `tools/sfx/prologue_music.py`: four
+  chords, a glassy bell now and then, 64 s loop), a stand-in for Paweł's music. No title theme (it faded at the press), no voice.
+- **Banked** as `prologue` (rev 1) in `lootnight.prefs` with the tutorials: a second new game goes title, launch; Show
+  tutorials again brings it back. The testers' Skip intro skips it (its button is up during it); a player has no skip. The
+  bots and the Playwright tests do not play it (they have no tutorials; `__lnTutorials` turns it on).
+- **Tests:** `test/prologue.py` (the flow, the choice and its picture, the typing and the presses, the sound, the bank, the
+  second new game, Skip intro, automation); `test/scripts/prologue_video.py` (stills of both states and a video with sound).
+  `test/monkey.py` plays the opener like a player (it has tutorials on, and the opener needs a click).
+- My calls: the opener plays when tutorials are live and `prologue` isn't banked, even with the tutorials switched off in the
+  pause record (it is the premise, not a tip); the window's top row carries the caption on the right; the pad is four 16 s
+  chords in D, nothing like the title's theme.
+
 ## 0.183.0 (2026-12-05)
 
 **The first Monday's allowance and turn** (P2, #272; spec `claude/loot-night-prologue.md` sections 3 and 4, approved 2026-12-02 with

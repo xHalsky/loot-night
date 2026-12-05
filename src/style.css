@@ -475,6 +475,7 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; }
 #microArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 36; image-rendering: pixelated; display: none; pointer-events: none; }
 #rsSmall { position: absolute; left: 0; top: 0; width: 984px; height: 720px; z-index: 21; image-rendering: pixelated; display: none; touch-action: none; }
 #morningArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 35; image-rendering: pixelated; display: none; }
+#prologueArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 37; image-rendering: pixelated; display: none; background: #0a0814; }   /* the opener (#271): over the title */
 #titleArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 36; image-rendering: pixelated; display: none; background: #0a0814; }   /* the title (#198): full frame, over everything the night leaves */
 #planArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 30; image-rendering: pixelated; display: none; }
 #caughtArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 40; image-rendering: pixelated; display: none; cursor: pointer; }

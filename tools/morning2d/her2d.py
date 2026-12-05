@@ -147,3 +147,58 @@ def clip_flower(p, ox, oy, r=3.6):
         a = -math.pi / 2 + k * 2 * math.pi / 5
         p.shape(catmull(ellipse(ox + math.cos(a) * r * 0.75, oy + math.sin(a) * r * 0.75, r * 0.62, r * 0.62, n=12)), C['rose'], C['crimson'])
     p.shape(catmull(ellipse(ox, oy, r * 0.42, r * 0.42, n=10)), C['skin'], None)
+
+
+# ---------------------------------------------------------------- awake (the opener, #271)
+def face_awake(p, ids, state='smile', blink=False, s=1.0):
+    """Her face awake and looking up at you: open eyes (a pale almond, a denim iris with a highlight, long upper lashes)
+    or, in a blink, the closed arc; the brows, nose and lips. state 'smile': a small warm smile, the brows soft;
+    'brow': her left brow (the right in the picture) raised high, the mouth pulled up on that side, the lids a little
+    low (the \"Liar.\" look)."""
+    T = ids['T']
+    w = 2 if s >= 2 else 1
+    for sgn in (-1, 1):
+        raised = state == 'brow' and sgn == 1
+        lid = 0.9 if state == 'brow' else 0.0   # the knowing look: the upper lid a touch lower
+        if blink:
+            eye = [(sgn * 3.5, -1.6), (sgn * 6.5, -0.2), (sgn * 10, 0.0), (sgn * 12.8, -1.2)]
+            p.line(catmull(T(eye), closed=False, n=8), C['void'], width=w)
+            p.line(T([(sgn * 12.8, -1.2), (sgn * 15, -2.8)]), C['void'], width=w)
+            p.line(T([(sgn * 12.2, -0.4), (sgn * 14.6, 0.8)]), C['void'], width=w)
+        else:
+            top = [(sgn * 3.4, -1.0), (sgn * 6.4, -3.4 + lid), (sgn * 10.0, -3.9 + lid), (sgn * 13.0, -1.8)]
+            bot = [(sgn * 13.0, -1.8), (sgn * 10.6, 1.4), (sgn * 7.0, 1.9), (sgn * 4.0, 0.8)]
+            white = p.shape(catmull(T(top + bot), n=6), C['moon'], None)
+            m = p.mask(white)
+            ix, iy = sgn * 8.4, -0.9
+            iris = p.shape(catmull(T(ellipse(ix, iy, 3.0, 3.1, n=20)), n=2), C['denim'], None, clip=m)
+            p.shape(catmull(T(ellipse(ix, iy + 0.5, 1.5, 1.6, n=14)), n=2), C['void'], None, clip=m)
+            p.tone(iris, catmull(T(ellipse(ix, iy + 1.8, 2.4, 1.2, n=12)), n=2), C['cyan'], band=0)   # the lower iris catches the light
+            hx, hy = T([(ix - sgn * 1.1, iy - 1.3)])[0]
+            p.dot(hx, hy, C['moon'])
+            p.line(catmull(T(top), closed=False, n=8), C['void'], width=w)            # the upper lid's lash line
+            p.line(T([(sgn * 13.0, -1.8), (sgn * 15.4, -3.2)]), C['void'], width=w)   # its flick
+            p.line(T([(sgn * 12.4, -2.4), (sgn * 14.6, -4.4)]), C['void'], width=w)
+            p.line(catmull(T(bot[1:]), closed=False, n=5), C['pink'])                  # the lower lid, soft
+            p.line(catmull(T([(sgn * 4.5, -5.0), (sgn * 8.5, -5.4 + lid), (sgn * 12, -4.4)]), closed=False, n=6), C['pink'])   # the lid's crease
+        if raised:
+            brow = [(sgn * 3.6, -10.2), (sgn * 8.8, -14.4), (sgn * 14.6, -12.0)]
+        elif state == 'brow':
+            brow = [(sgn * 4, -8.2), (sgn * 9, -9.2), (sgn * 14, -8.0)]
+        else:
+            brow = [(sgn * 4, -9.0), (sgn * 9, -10.4), (sgn * 14, -9.4)]
+        if raised:   # the bangs part over the lifted brow: a patch of forehead, the brow arched across it
+            p.shape(catmull(T([(2.6, -8.6), (3.4, -13.6), (8.6, -17.2), (15.4, -14.6), (15.8, -9.6), (9.6, -11.0)]), n=4), C['skin'], None)
+        p.line(catmull(T(brow), closed=False, n=5), C['brown'], width=2 if raised else w)   # lifted over the bangs: lighter, so it shows on the hair
+        cx, cy = sgn * 10.5, 6
+        for k in range(3):
+            p.line(T([(cx - 3 + k * 2.6, cy + 1.6), (cx - 1.6 + k * 2.6, cy - 1.6)]), C['rose'])   # the blush
+    p.line(T([(0.6, 2.9), (1.6, 7.4)]), C['pink'], width=w)
+    p.line(T([(-0.8, 8.6), (1.8, 8.6)]), C['pink'], width=w)
+    if state == 'brow':   # the smirk: pulled up on the raised side
+        p.line(catmull(T([(-4.2, 13.2), (-1.5, 13.8), (1.5, 13.6), (4.0, 12.6), (5.4, 11.2)]), closed=False, n=5), C['brown'], width=w)
+        p.line(T([(-1.2, 15.6), (2.4, 15.4)]), C['rose'], width=w)
+    else:   # a small warm smile: the corners up, the lower lip rose
+        p.line(catmull(T([(-5.0, 12.2), (-3.0, 14.0), (0, 14.8), (3.0, 14.0), (5.0, 12.2)]), closed=False, n=5), C['brown'], width=w)
+        p.line(T([(-2.2, 16.0), (2.2, 16.0)]), C['rose'], width=w)
+        p.dot(*T([(-5.6, 11.6)])[0], C['pink']); p.dot(*T([(5.6, 11.6)])[0], C['pink'])   # the dimples

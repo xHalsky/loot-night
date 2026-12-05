@@ -68,6 +68,10 @@ async def main():
             for i in range(steps):
                 r = random.random()
                 try:
+                    if await pg.evaluate('window.__lootnight.prologue.on()'):   # the opener (#271): a click chooses, like a player
+                        cur['where'] = f'day {day}, the opener'
+                        await pg.evaluate('([k]) => { const P = window.__lootnight.prologue; if (P.choose(k) === undefined) P.advance() }', [random.randint(0, 1)])
+                        await pg.wait_for_timeout(150); continue
                     if r < 0.55:
                         hits = await pg.evaluate(HITS)
                         if hits: a, g = random.choice(hits); cur['where'] = f'day {day}, clicked {a}:{g}'; await go(a, g)

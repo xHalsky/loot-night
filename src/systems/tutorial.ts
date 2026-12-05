@@ -30,6 +30,8 @@ import { fmtClock } from '../core/fx';
 let live = false;
 /** main.ts turns it on in the browser game (not under automation: the bots in the Playwright tests play without). */
 export const setTutLive = (on: boolean) => { live = on; };
+/** The tutorials (and the opener, #271) are live: the browser game, not the bots in the Playwright tests. */
+export const tutLive = () => live;
 const bank = () => tutBank(S.g?.tipsSeen ?? []);
 /** Tutorials are on: live and not switched off in the pause record. */
 export const tutOn = () => live && !bank().off;

@@ -12,7 +12,7 @@ from PIL import Image
 
 from ink import Pic, C, catmull, ellipse, xf, stripes, mask_of, LIGHTER, DARKER, W, H
 from scipy import ndimage
-from her2d import head, head_back, back_strands, face_lines, clip_flower, spread_pts, DRAPE_STRANDS
+from her2d import head, head_back, back_strands, face_lines, face_awake, clip_flower, spread_pts, DRAPE_STRANDS
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'test', 'shots', 'morning2d')   # previews (the build takes morning_img.js)
