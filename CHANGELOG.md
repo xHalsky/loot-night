@@ -3,6 +3,34 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.182.0 (2026-12-05)
+
+**Callouts that read the moment** (T5, #270; spec `claude/loot-night-tutorial-moment.md`, approved by Paweł 2026-12-04, which
+calls it T4; docs/design/night.md, the tutorial; her.md, the snack run).
+- **The moment test** beside the length rule: what a callout names is on screen, no contrast with something untaught, the
+  scene shows the reason and the callout names it.
+- **Variants and slots** in the registry: `{hero}`, `{room}`, `{condition}`, `{item}`, `{cause}` filled when a callout
+  shows; a slot with no value fails its variant and the next is tried, down to a plain line with no slots. The registry
+  test fills each slot with its longest value. F1 logs the variant, the slots and whether the target was on screen.
+  Mood rises now carry a cause key, Goodwill gains already had their reason; neither draws dice.
+- **The snack run shows why she doesn't look:** her phone in her other hand, lit, eyes down on it, and her note says
+  "Made you a plate. Hang on, Mom's texting." (stand-in until Paweł's pose). From Thursday she looks up at the desk as she
+  comes in (`SNACK_GLANCE_SEC` 1.4 s). The mechanic is unchanged. `snack` and `cans` say so; Thursday's New tonight
+  says "On snack runs she now checks your desk for cans." (its Home app line goes: the Home app has its own Pointer).
+- **The floor map:** `path` names skulls only when a card has them, else "Hover a path to read it."; the new `skulls`
+  Pointer comes on the first later map with skulls, on the worst card's skulls, naming its condition. The map is never
+  seeded for it.
+- **The other lines:** `listen` names the room, `bank` comes when a hero is under 40% with this run's loot in the bag
+  (not on floor 2) and names him, `gear`, `outpos` name the hero, `shop` the item it covers, `mood`, `goodwill`, `flow`
+  what moved them; talking to her is `chatTab`, `chatHs`, `chat`, only the steps needed, each banked on its own;
+  Tuesday's New tonight says what the door and the headset do; `text` and `battery` rewritten to the test.
+- Wording-only changes keep their `rev`; the new steps are new callouts.
+- Checks: `npx tsx test/tutorial.ts` (the lint and the resolver), `python3 test/skulls.py` (seeded: a first map without
+  skulls shows the hover line and `skulls` fires on the first with them; a first map with skulls banks it),
+  `test/tutmonday.py` and `test/tutweek.py` assert every callout up half a second had its target on screen.
+  Seeded nights (good and idle seeds 1 to 3, a 3-night run) are byte for byte the same as 0.181.0.
+  `tutmonday.py` now also fails on a `buzz` before the first fight; 0.181.0 does the same (#269).
+
 ## 0.181.0 (2026-12-05)
 
 **The tutorial points with an arrow, not a dashed ring** (T4, #268; spec `claude/loot-night-tutorial-arrow.md`, approved by

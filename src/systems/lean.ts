@@ -89,7 +89,7 @@ function spotted() {
   const n = N(), good = S.g.goodwill >= T.LEAN_SPOT_GOODWILL;
   n.leanSpotted = { t: 3.5, good };
   if (good) { addGoodwill(T.LEAN_SPOT_GW, 'she caught you looking'); toast('"Enjoying the view?" She blushes and turns back.', '#ff9ab8'); sfx.kiss(); }
-  else { addMood(T.LEAN_SPOT_MOOD); toast(`"Enjoying the view, creep?" ${moodTxt(T.LEAN_SPOT_MOOD)}.`, '#ffb07a'); sfx.bad(); }
+  else { addMood(T.LEAN_SPOT_MOOD, 'staring'); toast(`"Enjoying the view, creep?" ${moodTxt(T.LEAN_SPOT_MOOD)}.`, '#ffb07a'); sfx.bad(); }
   n.peeking = false; stopLean();   // you let go of the door, red-faced
 }
 

@@ -272,6 +272,7 @@ export interface Night {
   discardAsk?: string | null;      // the confirm card for an epic, a legendary or an unidentified item dragged to the fight or hit with T (#257): its id, in the bag or worn; it stays until Discard or Keep
   reserve: { defId: string; elite: boolean }[];   // the pack waiting off screen (#52, 1.3)
   run: RunState | null;                           // the run since the town portal (#52, 1.4)
+  moodWhy?: string; moodWhyAt?: number; gwWhy?: string; gwWhyAt?: number;   // what last annoyed or pleased her, and when (T5: the tutorial's {cause})
   paths: PathCard[] | null; safest: number; mapAway: number; bossWait?: boolean;   // the route choice at a floor's end (#52, 1.5); bossWait: the party has said it waits at a boss's door (#255)
   feature: FeatureId | null; cond: ConditionId | null; featureMet?: boolean;   // this floor's feature and condition; the feature's curio has stood
   runCard: (RunState & { banked: boolean; bossLines?: string[]; thrown?: boolean }) | null;   // the run end card, over the town until clicked away (#225)

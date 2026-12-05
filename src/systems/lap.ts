@@ -75,7 +75,7 @@ export function answer(kind: number, timeout = false) {
   l.stage = 'react'; l.t = 1.6;
   if (kind === 0) { l.sweet++; l.face = l.sweet >= 2 ? 'wink' : 'blush'; l.line = ['"Hehe. Good answer."', '"You are sweet."', '"Mwah."'][l.asked % 3]; sfx.kiss(); }
   else if (kind === 1) { l.face = 'pout'; l.line = timeout ? '"...Hello? Earth to you?"' : '"Hmm. Okay."'; sfx.click(); }
-  else { l.rude++; l.face = 'pout'; l.line = '"Wow. Rude."'; addMood(T.LAP_RUDE_MOOD); sfx.bad(); }
+  else { l.rude++; l.face = 'pout'; l.line = '"Wow. Rude."'; addMood(T.LAP_RUDE_MOOD, 'rude'); sfx.bad(); }
   if (l.rude >= 2) { l.asked = T.LAP_QUESTIONS; }
 }
 
@@ -88,7 +88,7 @@ function leave() {
     toast(`She kisses your cheek and leaves happy. Patience +${-T.LAP_HAPPY_MOOD}. She will leave you alone for a while.`, '#ff9ab8'); sfx.kiss();
     addGoodwill(T.GOODWILL_LAP, 'sweet answers');
   } else if (l.rude >= 2) {
-    addMood(T.LAP_SULK_MOOD); l.face = 'pout'; l.line = '"Fine. Enjoy your elf."';
+    addMood(T.LAP_SULK_MOOD, 'answers'); l.face = 'pout'; l.line = '"Fine. Enjoy your elf."';
     toast(`She sulks off. Patience -${T.LAP_SULK_MOOD}.`, '#ff8a80');
   } else { l.face = 'neutral'; l.line = '"Okay, nerd. Have fun."'; toast('She leaves you to it.', '#ffb3c7'); }
 }

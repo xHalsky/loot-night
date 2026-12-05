@@ -81,7 +81,7 @@ function land(id: PreId) {
   const a = n.apt;
   if (id === 'charge') { finishPre(); charged(); return; }
   if (p.mult === 0 && !PRE_BY_ID[id].toggle && !PRE_BY_ID[id].goodwill) {   // the 3rd time: she gets suspicious
-    finishPre(); a.forceKind = 'peek'; addMood(T.PRE_SUSPICIOUS_MOOD);
+    finishPre(); a.forceKind = 'peek'; addMood(T.PRE_SUSPICIOUS_MOOD, 'suspicious');
     toast(`${pick(SUSPICIOUS_LINES)} Her next visit is a check. ${moodTxt(T.PRE_SUSPICIOUS_MOOD)}.`, '#ff8a80'); sfx.bad();
     return;
   }

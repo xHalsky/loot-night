@@ -12,6 +12,7 @@ export function addGoodwill(v: number, why: string) {
   const before = S.g.goodwill;
   S.g.goodwill = clamp(S.g.goodwill + v, 0, T.GOODWILL_MAX);
   const d = Math.round(S.g.goodwill - before);
+  if (v > 0 && S.g.night) { S.g.night.gwWhy = why; S.g.night.gwWhyAt = S.g.night.threat; }   // what pleased her (T5: the `goodwill` Pointer's {cause})
   if (d > 0) toast(`Goodwill +${d} (${why})`, '#ff9ab8');
   else if (d < 0) toast(`Goodwill ${d} (${why})`, '#ffb07a');
 }

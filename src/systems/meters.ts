@@ -24,7 +24,8 @@ export function moodZone(m: number): 'green' | 'yellow' | 'red' {
 export const moodTxt = (d: number): string => `Mood ${d > 0 ? '-' : '+'}${Math.abs(Math.round(d))}`;
 /** Her Mood as the player reads it, 0 to 100: 100 is happy, 0 pulls the plug. */
 export const moodShown = (mood: number) => Math.max(0, Math.round(T.MOOD_MAX - mood));
-export function addMood(d: number) { const n = N(); n.mood = clamp(n.mood + d, 0, T.MOOD_MAX); }
+/** Her Mood moves (up is worse). why: a key of data/tutorial.ts MOOD_CAUSE, what annoyed her, for the `mood` Pointer (T5). */
+export function addMood(d: number, why?: string) { const n = N(); n.mood = clamp(n.mood + d, 0, T.MOOD_MAX); if (d > 0 && why) { n.moodWhy = why; n.moodWhyAt = n.threat; } }
 
 export function updateMeters(dt: number) {
   const n = N();

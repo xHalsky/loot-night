@@ -172,6 +172,12 @@ function powerCompare(h: Hero, item: Item): string {
 
 /** #229: the scale the frame is shown at, for a playtester's report: x k, the device pixel ratio, the frame in device
  *  pixels as the browser reports it (it must be 640k x 360k) and its letterbox. */
+/** T5 (#270): which words a callout used: its variant (v0, v1...; none: the plain line) and the slots' values. */
+function tutWhich(v: number | undefined, slots: Record<string, string> | undefined): string {
+  if (v == null || v < 0) return '';
+  const sl = Object.entries(slots ?? {}).map(([k, x]) => `${k}=${x}`).join(',');
+  return ` v${v}${sl ? `[${sl}]` : ''}`;
+}
 function scaleLine(): string {
   const p = presentScale(), want = `${640 * p.k}x${360 * p.k}`, got = p.dev ? `${p.dev[0]}x${p.dev[1]}` : '?';
   return `scale x${p.k} · dpr ${+p.dpr.toFixed(3)} · frame ${got} device px${p.dev && got !== want ? ` (should be ${want}!)` : ''} at ${p.ox},${p.oy} · present ${presentMs().toFixed(2)} ms`;
@@ -189,7 +195,7 @@ export function debugParts(): { top: string; btns: string; bot: string; board: s
     <div class="row">${btn('dbgVisit', 'Visit', '', 'sm')}${btn('dbgVisit', 'Snack', 'snack', 'sm')}${btn('dbgVisit', 'Chat', 'chat', 'sm')}${btn('dbgVisit', 'Cuddle', 'cuddle', 'sm')}${btn('dbgVisit', 'Tease', 'tease', 'sm')}${btn('dbgBedTease', 'Come to bed', '', 'sm')}${btn('dbgLapSit', 'Lap sit', '', 'sm')}${btn('dbgSelfie', 'Selfie', '', 'sm')}${btn('dbgBath', 'Bath', '', 'sm')}${btn('dbgAsk', 'Towel!', 'towel', 'sm')}${btn('dbgAsk', 'Wine?', 'wine', 'sm')}${btn('dbgMom', 'Mom', '', 'sm')}${btn('dbgBoss', 'Boss', '', 'sm')}${btn('dbgCall', 'Courier', 'courier', 'sm')}${btn('dbgCall', 'Boys', 'friends', 'sm')}${btn('dbgGoblin', 'Goblin', '', 'sm')}${btn('dbgCalm', 'Calm +30s', '', 'sm')}</div>
     <div class="row">${btn('dbgEpic', 'Epic', '', 'sm')}${btn('dbgLeg', 'Legend', '', 'sm')}${btn('dbgMap', 'Map', '', 'sm')}${btn('dbgGold', '+1k g', '', 'sm')}</div>
     <div class="row">${btn('dbgMood', 'Mood-20', '', 'sm')}${btn('dbgClock', '+1h', '', 'sm')}${btn('dbgDebt', 'Tired+20', '', 'sm')}${btn('dbgFloor', 'End floor', '', 'sm')}</div><div class="row">${btn('dbgRogue', HERO_NAME.rogue, '', 'sm')}${btn('dbgHook', 'Hook', '', 'sm')}${btn('dbgShove', 'Shove', '', 'sm')}</div><div class="row">${btn('dbgDog', 'Dog', '', 'sm')}${btn('dbgUnplug', 'Unplug', '', 'sm')}${btn('dbgLap', 'Lap', '', 'sm')}</div><div class="row">${btn('dbgGaoler', 'Gaoler dies', '', 'sm')}${btn('dbgFall', 'The Fall', '', 'sm')}${launchT() >= 0 && launchT() < T.LAUNCH_SEC ? btn('dbgSkipLaunch', 'Skip the launch', '', 'sm gold') : ''}</div>`;
-  const bot = `${n ? `<div class="dim">tutorial${tutCur() ? ` · up: ${tutCur()!.id} (${tutCur()!.def.form}) ${tutCur()!.t.toFixed(1)} s · arrow ${tutArrow() || "none"}` : ''} · ${tutLog.slice(-6).map(l => `${l.clock} ${l.id} ${l.form[0]} ${l.secs}s ${l.how}${l.arrow ? ` (arrow ${l.arrow})` : ''}`).join(' · ') || 'none yet'}</div>` : ''}
+  const bot = `${n ? `<div class="dim">tutorial${tutCur() ? ` · up: ${tutCur()!.id}${tutWhich(tutCur()!.variant, tutCur()!.slots)} (${tutCur()!.def.form}) ${tutCur()!.t.toFixed(1)} s · arrow ${tutArrow() || "none"}` : ''} · ${tutLog.slice(-6).map(l => `${l.clock} ${l.id}${tutWhich(l.variant, l.slots)} ${l.form[0]} ${l.secs}s ${l.how}${l.arrow ? ` (arrow ${l.arrow})` : ''}`).join(' · ') || 'none yet'}</div>` : ''}
     <div class="dim">${scaleLine()} ${btn('dbgGrid', showGrid() ? 'Hide grid' : 'Show grid', '', 'sm')}</div>
     <div class="dim">Sounds (${soundStatus().loaded}/${soundStatus().files} loaded${soundStatus().failed ? `, ${soundStatus().failed} failed` : ''}; loops toggle)</div>`;
   const board = `<div class="row sfx-board">${soundCues().map(c => btn('dbgSfx', c, c, 'sm')).join('')}</div>

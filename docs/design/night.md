@@ -329,8 +329,11 @@ happening.
     `skills` (1.5 s into the first fight, Dutch's first well: "They fight on their own. Skills are yours: press 1, or
     click."; its moment is seconds long, so it skips the spacing), `loot` (rev 2, the first drop's pillar: "Click it,
     or press Space. Leave it and the party walks past."; right after `skills`), `gear` (the next walk with something
-    wearable, the item in the bag, his own first: "Right-click to wear it. Each class wears its own."), `path` (the
-    first floor map: "Pick a path. Skulls mean danger."), `sleep` (a Pointer at 23:00 on Sleep: "Ends the night.
+    wearable, the item in the bag, his own first: "{hero} can wear this. Right-click it to put it on.", or "Drag it onto
+    {hero}." when the hero picked in the panel isn't the one), `path` (the first floor map: "Pick where the party goes.
+    Hover a path to read it."; when a card has skulls, "Pick where the party goes. Skulls mark a dangerous floor.", and
+    `skulls` is banked with it), `skulls` (a Pointer on the first later map with skulls, on the skulls of the card with
+    the most: "{condition} on this floor. More skulls, the harder it gets."; the map is never seeded for it), `sleep` (a Pointer at 23:00 on Sleep: "Ends the night.
     Tonight it ends by itself at 01:00.").
   - **The guided first visit:** while `steps` isn't banked, her first visit waits until the party has been down
     `TUT_GUIDED_AFTER_SEC` (40 s, at most `TUT_GUIDED_MAX_SEC` 120 s after Let's go), then comes as a peek that can't
@@ -338,15 +341,18 @@ happening.
     Press Tab: Excel hides the game."), `cover` (her at the door with Excel up, the report: "The Q4 sales report. Type
     anything: it pays real money.", three cells typed) and `clear` (she has left, the Age of Judgment task button:
     "Press Tab to get back to the raid.") run back to back.
-  - **When it first matters** (any night): `listen` (her first sound 20 s after `clear`, the last-heard line),
+  - **When it first matters** (any night): `listen` (her first sound 20 s after `clear`, the last-heard line: "That's
+    her in the {room}. Each sound tells you where she is."),
     `peek` (her next activity, the door in the webcam: "Hold it for a quick look at what she's doing."), `windup` (the
     first SMASH: the best answer bought, with its key: Bash 2, Taunt 1, Ward S), `hold` (the first rare-or-better
-    hold), `bank` (rev 2, #258: the floor map opening after floor 2, or with a hero under 40%, pointing at its portal:
-    "A wipe loses this run's loot. The portal keeps it. It opens only here."), `town` (back in town with a plot affordable: "Gold and Souls build the town. Click a plot."), `souls`
-    (a tree node affordable, the Skill Tree tab), `shop` (Excel just paid and covers a Shop item: "Excel money buys real
-    things. Pick it up: Shop."), `snack` (the first snack run's plate), `mood` (her first heart lost: "Her patience:
-    When the last heart goes, she pulls the plug."), `flow` (Flow's first step up), `outpos` (a hero first out of
-    position), `bagfull`.
+    hold), `bank` (rev 2, #258: the floor map opening with a hero under 40% and this run's loot in the bag, pointing at its
+    portal: "{hero} is hurt. A wipe loses this run's loot. The town portal keeps it."; T5: floor 2 alone put nothing at
+    risk), `town` (back in town with a plot affordable: "Gold and Souls build the town. Click a plot."), `souls`
+    (a tree node affordable, the Skill Tree tab), `shop` (Excel just paid and covers a Shop item: "Your Excel pay covers {item}.
+    Pick up your phone: Shop."), `snack` (the first snack run's plate: "She's texting, not looking at your screen. Take
+    the plate."), `mood` (her first heart lost: "{cause} annoyed her. When the last heart goes, she pulls the plug."),
+    `flow` (Flow's first step up: "{cause} built Flow. Look away and it falls."), `outpos` (a hero first out of
+    position: "{hero} fights at 70%. Drag him onto a hero to swap back."), `bagfull`.
   - **No callout, on purpose:** curios, getting caught, the morning, Excel past its first three cells, enemies, the
     plan, the Auction House, auras: each says what it is where it is.
   - **The triggers** are `src/systems/tutwatch.ts`: what happened to this player, watched each frame (the systems
@@ -355,9 +361,9 @@ happening.
   each thing's Lesson or Pointer at its first use. Sunday has none. The How to hide and Tonight cards don't open.
   | Night | New tonight | Then, at first use |
   |---|---|---|
-  | Tue | "You get tired now. Sleep from 23:00, or push on to dawn." / "Your headset is in (H), and your door shows more." / "She may come in to talk now. Keep Excel up." | lean in's three (`lean1` her yoga at the door, `lean2` leaning in, `lean3` her tell); `headset` (after her first visit that passes, unless you found it); `chat` (her footsteps on a chat visit: the ring goes to Excel, then your head while the headset is on, then her answers; done at your first answer); `tired` (the first yawn, the Tired meter); `late` (01:00, the clock) |
-  | Wed | "Your phone rings now. Answering can pay." / "Messages: a text can buy you time with her." | `ring` (urgent); `text` (her visit just ended, Text her usable: "Her next visit waits longer, and her reply says where she is."); `buzz` (the first text's buzz at a face-up phone: "Phone buzzed. Face down: silent."); `goodwill` (its first gain); `raid` (Raid night? first usable, 40 Goodwill) |
-  | Thu | "The dog wants you too." / "Goblin Fuel fights tiredness. She looks for the cans." / "The Home app: gadgets that keep her busy." | `dog` (1 s after he jumps up, `TUT_DOG_SEC`: his head ringed; the card says only "gently!" now); the Goblin Fuel window (`fuel`: opens by itself the first time you're tired with cans, or at the first reach for the drink; banked); `cans` (urgent, a snack run's footsteps with cans in sight, the Drink button: "A snack run finds them. Press G."); `home` (the Home app first usable); `battery` (its first spend); `call` (the boys' call at its first line: "Say no, nicely. A rude reply and they get louder.") |
+  | Tue | "You get tired now. Sleep from 23:00, or push on to dawn." / "When she's busy, hold your door open to watch her." / "Headset on: Zone for the party, but you can't hear her." | lean in's three (`lean1` her yoga at the door, `lean2` leaning in, `lean3` her tell); `headset` (after her first visit that passes, unless you found it); talking to her (T5: only the steps this player needs right now, back to back, each banked on its own: `chatTab` while she comes with the game in front, "She's coming to talk. Press Tab: Excel first."; `chatHs` with Excel up and the headset on, "She wants to talk. Press H to take your headset off." (she checks both as she opens the door); `chat` at her answers, "Pick a reply. How you answer moves her mood.", done at your first answer); `tired` (the first yawn, the Tired meter); `late` (01:00, the clock) |
+  | Wed | "Your phone rings now. Answering can pay." / "Messages: a text can buy you time with her." | `ring` (urgent); `text` (her visit just ended, Text her usable: "Text her now. Her next visit waits longer, and her reply says where she is."); `buzz` (the first text's buzz at a face-up phone: "Phone buzzed. Face down: silent."); `goodwill` (its first gain: "{cause} pleased her. At 60 it forgives one catch."); `raid` (Raid night? first usable, 40 Goodwill) |
+  | Thu | "The dog wants you too." / "Goblin Fuel fights tiredness." / "On snack runs she now checks your desk for cans." (the Home app has its own Pointer) | `dog` (1 s after he jumps up, `TUT_DOG_SEC`: his head ringed; the card says only "gently!" now); the Goblin Fuel window (`fuel`: opens by itself the first time you're tired with cans, or at the first reach for the drink; banked); `cans` (urgent, a snack run's footsteps with cans in sight, the Drink button: "She's looking at the desk now. Hide the cans: press G."); `home` (the Home app first usable); `battery` (its first spend: "Calls and gadgets drain your phone. Charge it on its home screen."); `call` (the boys' call at its first line: "Say no, nicely. A rude reply and they get louder.") |
   | Fri | "She goes to bed at midnight. Then your Noise can wake her." | `asleep` (a Heads-up when she goes to bed, the night's one more: "Keep your Noise under the mark.", the waking bar); `comebed` (her "come to bed" at the door: Coming, babe); `witching` (01:00, the clock) |
   | Sat | "The weekend. She's off, and she wants your attention." | `tease` (she wants a look, the webcam); `lap` (on your lap, her answers); `towel` (her ask, Bring it) |
   Cut: `hixx` (Hixx is in the party from Monday), `cuddle` (its window says it all). Lean in's wheel and right button
@@ -414,6 +420,23 @@ happening.
   - **The words:** a title of at most 3 words, a body of at most 90 characters (a Heads-up: 3 lines of 60), line one
     what to do with its key, line two why; one thing per callout; plain, second person, the game's own voice
     (`npx tsx test/tutorial.ts` checks every limit).
+  - **The moment test** (T5, #270; spec `claude/loot-night-tutorial-moment.md`; Paweł: lines were true but had no root
+    in the moment they appeared). Every callout passes three checks before it ships: (1) **what it names is on screen
+    when it fires** (skulls, a room, a hero: if it might not be, the callout picks another variant or waits); (2) **no
+    contrast with something not yet taught** ("only", "unlike", "instead", "more" need the other half already shown to
+    this player; otherwise the line says what is happening); (3) **the scene shows the reason, the callout names it**
+    (her pose, her note, the last-heard line, the webcam carry the why; a reason the scene can't show is spelled out).
+    Heads-ups may name what isn't on screen yet (that is their job), but still pass check 2 and say something concrete
+    (no "does more", no "new things"). Rejected: seeding the first map to always have skulls (a scripted lie, and it
+    breaks when the player picks a map from the bag).
+  - **Variants and slots** (`data/tutorial.ts`): `variants: [{ when, body }]` are tried in order when a callout shows;
+    the first whose `when` holds (a test in `systems/tutwatch.ts`) and whose slots all have values picks the words,
+    else the plain `body`, which has no slots. Slots are filled from the live state: `{hero}`, `{room}`, `{condition}`,
+    `{item}`, `{cause}` (what last annoyed her, from the key each Mood rise passes to `addMood`; what last pleased her,
+    from `addGoodwill`'s reason; what built Flow; a cause older than 15 s names nothing). A slot with no value never
+    shows as a gap: its variant fails. The registry test fills every slot with its longest value (`TUT_SLOT_VALUES`)
+    against the length rule. F1's log shows the variant picked, the slots' values, and whether what it points at was on
+    screen while it was up. A wording-only change keeps its `rev`.
   - **The rules** (`TUT_*` in `tuning.ts`): one at a time, the rest queued (urgent first: the footsteps, her at your
     door, her tell, a wind-up, a loot hold, the phone; then Lessons, then Pointers); 20 s between two that aren't
     urgent, Pointers at most one a minute while the night's clock runs, neither counting in town; a Pointer that

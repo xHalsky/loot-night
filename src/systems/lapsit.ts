@@ -67,8 +67,8 @@ export function lapSitEnd() {
   v.chat = null; v.t = 1.6; n.lapMouse = 0; n.lapSay = null;
   const good = c?.good ?? 0, bad = c?.bad ?? 0;
   if (good >= 2) { v.result = 'lapGood'; addMood(T.CHAT_PASS_MOOD); addGoodwill(T.GOODWILL_CHAT, 'on your lap'); toast(`She kisses your cheek and hops off. "Go get them, knight." ${moodTxt(T.CHAT_PASS_MOOD)}.`, '#6fcf7f'); }
-  else if (bad >= 2) { v.result = 'lapBad'; addMood(T.CHAT_BAD_MOOD); toast(`"Fine. Enjoy your elf." She gets up. ${moodTxt(T.CHAT_BAD_MOOD)}.`, '#ff8a80'); }
-  else { v.result = 'lapMeh'; addMood(T.CHAT_MEH_MOOD); toast('"Okay, nerd. I\'ll let you play."', '#ffb07a'); }
+  else if (bad >= 2) { v.result = 'lapBad'; addMood(T.CHAT_BAD_MOOD, 'answers'); toast(`"Fine. Enjoy your elf." She gets up. ${moodTxt(T.CHAT_BAD_MOOD)}.`, '#ff8a80'); }
+  else { v.result = 'lapMeh'; addMood(T.CHAT_MEH_MOOD, 'answers'); toast('"Okay, nerd. I\'ll let you play."', '#ffb07a'); }
 }
 
 // "ooh, shiny": new rare or better items on the floor while she sits with you

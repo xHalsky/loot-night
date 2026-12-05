@@ -272,7 +272,7 @@ function fail(kind: InterruptKind, how: string) {
   if (kind === 'boss') { toast('The boss gave up. No overtime tonight.', '#a999bd'); return; }   // costs nothing (#54, 3.2)
   if (kind === 'courier') { toast(how === 'declined' ? 'Declined. The courier leaves a note. No parcel tonight.' : 'Missed delivery. The parcel goes back to the depot.', '#ffb07a'); return; }
   if (kind === 'friends') { friendsBlast(how); return; }
-  addMood(T.MOM_FAIL_MOOD); visitSooner();
+  addMood(T.MOM_FAIL_MOOD, 'mom'); visitSooner();
   toast(`Mom call ${how}. She called your girlfriend. ${moodTxt(T.MOM_FAIL_MOOD)}.`, '#ff8a80');
   sfx.bad();
 }
@@ -316,7 +316,7 @@ function declined(kind: InterruptKind) {
   const n = N();
   sfx.click();
   if (kind === 'courier' || kind === 'friends') { fail(kind, 'declined'); return; }
-  addMood(T.MOM_DECLINE_MOOD);
+  addMood(T.MOM_DECLINE_MOOD, 'momHangUp');
   n.momCallback = n.threat + rand(...T.MOM_CALLBACK_SEC);
   toast(`Declined. Mom texts: "CALL ME BACK!!" She will try again. ${moodTxt(T.MOM_DECLINE_MOOD)}.`, '#ffb07a');
 }

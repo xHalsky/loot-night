@@ -531,6 +531,7 @@ export const T = {
     mask:   { peek: 1, cuddle: 1 },
   } as Record<string, Record<string, number>>,
   END_CUE_SEC: 3.5,               // her activity ends with a sound this long before she moves
+  SNACK_GLANCE_SEC: 1.4,          // T5: from Thursday she looks up at your desk this long as she comes in on a snack run (the cans check)
   SNACK_TAKE_SEC: 3, SNACK_HEAL: 0.2, SNACK_PASS_MOOD: -5, SNACK_IGNORE_MOOD: 3, SNACK_FAIL_MOOD: 8,   // fail = cans in sight: she takes one
   CHAT_QUESTIONS: 3, CHAT_ASK_SEC: 5, CHAT_PASS_MOOD: -8, CHAT_MEH_MOOD: -2, CHAT_BAD_MOOD: 10, CHAT_HEADSET_MOOD: 10,
   CUDDLE_ASK_SEC: 6, CUDDLE_SEC: 12, CUDDLE_PASS: 0.6, CUDDLE_RADIUS: 34, CUDDLE_JERK: 900,   // px/s of mouse speed that counts as rushing

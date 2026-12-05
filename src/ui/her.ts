@@ -9,8 +9,8 @@ export type Outfit = 'lounge' | 'towel' | 'hoodie' | 'bighoodie' | 'pajama' | 't
 /** What's on her feet (#90): it changes her footsteps. */
 export type Feet = 'bare' | 'slippers' | 'socks' | 'fluffy' | 'knee';
 export type Face = 'smile' | 'neutral' | 'angry' | 'pout' | 'blush' | 'sleepy' | 'suspicious' | 'wink' | 'surprised' | 'furious';
-export type Item = 'none' | 'mug' | 'phone' | 'remote' | 'plate';
-export interface HerOpts { outfit: Outfit; face: Face; pose?: 'stand' | 'lean'; item?: Item; blink?: boolean; feet?: Feet }
+export type Item = 'none' | 'mug' | 'phone' | 'remote' | 'plate' | 'platephone';   // platephone: a snack run (T5): the plate, and her phone held up in the other hand
+export interface HerOpts { outfit: Outfit; face: Face; pose?: 'stand' | 'lean'; item?: Item; blink?: boolean; feet?: Feet; gaze?: 'down' }   // gaze down: on her phone (T5)
 
 const C = {
   skin: '#f9d8c2', skinS: '#e9ad96', skinD: '#c9846f', skinH: '#fff1e6', sole: '#f7c4b2',
@@ -37,7 +37,7 @@ const BACK_HAIR: Pt[] = [[-16, 8], [-23, 30], [-26, 60], [-27, 92], [-23, 110], 
 const BANGS: Pt[] = [[-17.5, 26], [-19, 9], [-12, -1.5], [0, -4], [12, -1.5], [19, 9], [17.5, 26], [14.5, 15], [11.5, 24, 1], [8.5, 13], [4.5, 22, 1], [1.5, 12], [-2.5, 23, 1], [-6, 12], [-10, 23, 1], [-13.5, 14]];
 const LOCK_L: Pt[] = [[-16, 11], [-19.5, 30], [-21.5, 54], [-22.5, 76], [-19, 90, 1], [-16.5, 72], [-14.5, 48], [-13.5, 27]];
 
-function eye(c: CanvasRenderingContext2D, side: number, f: Face, blink: boolean) {
+function eye(c: CanvasRenderingContext2D, side: number, f: Face, blink: boolean, down = false) {
   c.save(); c.scale(side, 1);
   if (f === 'wink' && side < 0) {   // happy closed eye ^
     c.strokeStyle = C.lash; c.lineWidth = 1.5; c.lineCap = 'round';
@@ -52,23 +52,25 @@ function eye(c: CanvasRenderingContext2D, side: number, f: Face, blink: boolean)
   const white = smooth([[-5, 0.4], [-2.2, -3.2], [2.8, -3.5], [5.2, -1], [3.6, 2.8], [-1.8, 3.1]]);
   c.fillStyle = '#fffaf6'; c.fill(white);
   c.save(); c.clip(white);
+  if (down) c.translate(0, 1.4);   // on her phone: the iris drops, the lid comes down over it (below)
   c.fillStyle = C.iris; c.beginPath(); c.ellipse(0.3, 0.4, 2.9, 3.7, 0, 0, Math.PI * 2); c.fill();
   c.fillStyle = C.irisD; c.fillRect(-3, -4, 6.6, 3.2);
   c.fillStyle = '#0e1d1c'; c.beginPath(); c.ellipse(0.3, 0.6, 1.1, 1.7, 0, 0, Math.PI * 2); c.fill();
   c.fillStyle = '#ffffff'; c.beginPath(); c.arc(1.4, -1.2, 1.15, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(-1, 1.9, 0.55, 0, Math.PI * 2); c.fill();
   c.fillStyle = 'rgba(58,29,36,.35)'; c.fillRect(-6, -4, 12, 1.6);           // lid shadow
+  if (down) { c.translate(0, -1.4); c.fillStyle = C.skin; c.fillRect(-6, -5, 12, 3.6); }   // eyes down: a heavy lid
   if (f === 'suspicious' || f === 'angry' || f === 'furious') { c.fillStyle = C.skin; c.fillRect(-6, -5, 12, f === 'suspicious' ? 3.4 : 2.4); }   // narrowed lids
   c.restore();
   if (f === 'surprised') { c.fillStyle = '#fff'; c.beginPath(); c.arc(0.3, 0.4, 1, 0, Math.PI * 2); c.fill(); }
   // lashes: heavy upper line with a wing, thin lower line
   c.strokeStyle = C.lash; c.lineCap = 'round';
-  const lid = f === 'suspicious' ? 1.6 : f === 'angry' || f === 'furious' ? 1 : f === 'surprised' ? -0.8 : 0;
+  const lid = down ? 2.2 : f === 'suspicious' ? 1.6 : f === 'angry' || f === 'furious' ? 1 : f === 'surprised' ? -0.8 : 0;
   c.lineWidth = 1.6; c.beginPath(); c.moveTo(-5.3, 0.6 + lid * 0.5); c.quadraticCurveTo(-1, -4.3 + lid, 5.4, -1.6 + lid * 0.6); c.lineTo(6.9, -3.2 + lid * 0.4); c.stroke();
   c.lineWidth = 0.7; c.strokeStyle = '#9a5a62'; c.beginPath(); c.moveTo(-2.6, 3.2); c.quadraticCurveTo(1, 3.6, 3.8, 2.6); c.stroke();
   c.restore();
 }
 
-function head(c: CanvasRenderingContext2D, o: { outfit: Outfit; face: Face; blink?: boolean }, front: boolean) {
+function head(c: CanvasRenderingContext2D, o: { outfit: Outfit; face: Face; blink?: boolean; gaze?: 'down' }, front: boolean) {
   const towel = o.outfit === 'towel';
   if (!front) {   // back layer: long hair behind the body
     if (!towel) cel(c, smooth(BACK_HAIR), C.hair, C.hairS, 1);
@@ -78,8 +80,8 @@ function head(c: CanvasRenderingContext2D, o: { outfit: Outfit; face: Face; blin
   cel(c, face, C.skin, C.skinS, 0.9);
   c.save(); c.clip(face); c.fillStyle = C.skinS; c.beginPath(); c.ellipse(0, 15, 17, 6, 0, 0, Math.PI * 2); c.fill(); c.restore();   // shadow under bangs
   // eyes
-  c.save(); c.translate(-7.4, 27.4); eye(c, -1, o.face, !!o.blink); c.restore();
-  c.save(); c.translate(7.4, 27.4); eye(c, 1, o.face, !!o.blink); c.restore();
+  c.save(); c.translate(-7.4, 27.4); eye(c, -1, o.face, !!o.blink, o.gaze === 'down'); c.restore();
+  c.save(); c.translate(7.4, 27.4); eye(c, 1, o.face, !!o.blink, o.gaze === 'down'); c.restore();
   // nose, mouth
   c.fillStyle = C.skinD; c.fillRect(0.4, 33.4, 1.2, 0.9);
   c.strokeStyle = C.lip; c.lineCap = 'round'; c.lineWidth = 1;
@@ -335,7 +337,14 @@ function figure(c: CanvasRenderingContext2D, g: Geo, o: HerOpts & { outfit: Outf
     const [x, y] = g.hand;
     if (item === 'mug') { c.fillStyle = '#e8657f'; c.fillRect(x - 4, y - 7, 8, 9); c.strokeStyle = C.line; c.lineWidth = LW; c.strokeRect(x - 4, y - 7, 8, 9); c.fillStyle = '#fff'; c.fillRect(x - 2, y - 4, 3, 2); }
     if (item === 'phone') { c.fillStyle = '#1d2230'; c.fillRect(x - 2.5, y - 9, 5, 10); c.fillStyle = '#8fc0ff'; c.fillRect(x - 1.6, y - 8, 3.2, 7); }
-    if (item === 'plate') { c.fillStyle = '#f4f1ea'; c.beginPath(); c.ellipse(x, y - 4, 13, 4, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = C.line; c.lineWidth = LW; c.stroke(); c.fillStyle = '#d9a35a'; c.fillRect(x - 7, y - 10, 14, 5); c.fillStyle = '#7cc46a'; c.fillRect(x - 7, y - 11, 14, 1.6); c.fillStyle = '#e8d2a6'; c.fillRect(x - 7, y - 13, 14, 2.4); }
+    if (item === 'platephone') {   // T5 stand-in until Paweł's pose: the plate in her hand, her phone up in the other, its screen lit
+      const [px, py] = [-x, y + 1];   // in her other hand, its screen turned up to her face
+      c.fillStyle = 'rgba(143,192,255,.25)'; c.beginPath(); c.ellipse(px, py - 4, 9, 9, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#1d2230'; c.fillRect(px - 3.5, py - 11, 7, 13); c.strokeStyle = C.line; c.lineWidth = LW; c.strokeRect(px - 3.5, py - 11, 7, 13);
+      c.fillStyle = '#bfe0ff'; c.fillRect(px - 2.5, py - 10, 5, 10);
+      c.fillStyle = C.skin; c.fillRect(px - 4.5, py - 2, 9, 4);   // her fingers round it
+    }
+    if (item === 'plate' || item === 'platephone') { c.fillStyle = '#f4f1ea'; c.beginPath(); c.ellipse(x, y - 4, 13, 4, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = C.line; c.lineWidth = LW; c.stroke(); c.fillStyle = '#d9a35a'; c.fillRect(x - 7, y - 10, 14, 5); c.fillStyle = '#7cc46a'; c.fillRect(x - 7, y - 11, 14, 1.6); c.fillStyle = '#e8d2a6'; c.fillRect(x - 7, y - 13, 14, 2.4); }
     if (item === 'remote') { c.fillStyle = '#2c2c34'; c.fillRect(x - 1.8, y - 10, 3.6, 13); c.fillStyle = '#e0524a'; c.fillRect(x - 0.8, y - 8.6, 1.6, 1.4); }
   }
   headAt(); head(c, o, true); locks(c, o.outfit, false); c.restore();
@@ -349,7 +358,7 @@ export function drawHer(c: CanvasRenderingContext2D, x: number, y: number, s: nu
   const ls = s / px;
   const w = Math.ceil(S_W * ls) + 4, h = Math.ceil(S_H * ls) + 4;
   const ox = (S_W / 2) * ls + 2, oy = S_TOP * ls + 2;
-  const key = `her:${o.pose ?? 'stand'}:${o.outfit}:${o.face}:${o.item ?? 'none'}:${o.blink ? 1 : 0}:${o.feet ?? 'bare'}:${ls.toFixed(3)}`;
+  const key = `her:${o.pose ?? 'stand'}:${o.outfit}:${o.face}:${o.item ?? 'none'}:${o.blink ? 1 : 0}:${o.feet ?? 'bare'}:${o.gaze ?? ''}:${ls.toFixed(3)}`;
   const sp = pixelSprite(key, w, h, cc => { LW = 0.9 / ls; cc.translate(ox, oy); cc.scale(ls, ls); figure(cc, standGeo(o.pose === 'lean'), { ...o, outfit: o.outfit }); });
   blit(c, sp, x - ox * px, y - oy * px, px);
 }

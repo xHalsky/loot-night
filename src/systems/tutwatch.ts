@@ -1,6 +1,6 @@
 import { T } from '../config/tuning';
 import { S, N, type Night } from '../core/state';
-import { tut, tutPending, banked, tutTests, tutRan, setTutWatch } from './tutorial';
+import { tut, tutPending, banked, tutTests, tutRan, setTutWatch, setTutResolve } from './tutorial';
 import { rules, on } from './week';
 import { canWear } from './gear';
 import { bagFree } from './loot';
@@ -15,7 +15,11 @@ import { deviceBlocked, battOn } from './home';
 import { cansInSight } from './visits';
 import { onLap } from './lapsit';
 import { DEVICES } from '../data/home';
-import { NEW_TONIGHT } from '../data/tutorial';
+import { NEW_TONIGHT, MOOD_CAUSE, GOODWILL_CAUSE, FLOW_CAUSE } from '../data/tutorial';
+import { HERO_NAME } from '../data/heroes';
+import { ROOM_NAME } from '../data/apartment';
+import { CONDITIONS, CONDITION_TEXT } from '../data/routes';
+import { SHOP_ITEMS } from '../data/shop';
 import { maxHp } from './stats';
 import type { HeroId } from '../core/state';
 import type { NodeId } from '../data/trees';
@@ -55,6 +59,10 @@ tutTests({
   outpos: { done: () => !S.g.heroes.some(h => outOfPosition(h)), valid: () => N().location === 'dungeon' },
   // later nights (#196)
   chat: { done: () => (N().visit.chat?.asked ?? 0) > 0 && N().visit.result === 'chat', valid: () => N().visit.kind === 'chat' && N().visit.stage !== 'idle' && !['caught', 'deaf'].includes(N().visit.result ?? '') },
+  // T5 (3.3): the steps before her answers, each only while she's on her way (she checks the screen and the headset at the door)
+  chatTab: { done: () => N().monitor === 'excel' || N().switching?.to === 'excel', valid: () => N().visit.kind === 'chat' && ['hall', 'handle'].includes(N().visit.stage) },
+  chatHs: { done: () => !N().headset, valid: () => N().visit.kind === 'chat' && ['hall', 'handle'].includes(N().visit.stage) },
+  skulls: { done: () => N().phase !== 'mapChoice' },
   text: { done: () => N().pre?.id === 'text' },
   raid: { done: () => N().pre?.id === 'raid' },
   dog: { done: () => N().dog.pet > 0.001, valid: () => N().dog.stage === 'up' },
@@ -64,6 +72,49 @@ tutTests({
   comebed: { valid: () => { const v = N().visit; return v.kind === 'tease' && !!v.bed && v.stage === 'in' && !v.result; } },
   lap: { done: () => (N().visit.chat?.asked ?? 0) > 0, valid: () => onLap() },
   towel: { done: () => N().pre?.id === 'towel', valid: () => N().herAsk?.kind === 'towel' || N().pre?.id === 'towel' },
+});
+/** T5 (3.2): a card on the floor map has skulls (a condition). */
+const skullsOnMap = () => (N().paths ?? []).some(c => !!c.cond);
+/** T5 (3.3): the hero most hurt, under 40% (bank's {hero}). */
+const hurtHero = () => S.g.heroes.filter(h => h.hp < maxHp(h) * 0.4).sort((a, b) => a.hp / maxHp(a) - b.hp / maxHp(b))[0];
+/** The hero an item goes on: the one picked in the panel if he can wear it, else the first who can. */
+function wearer(itemId: string) {
+  const e = S.g.bag.find(x => x.id === itemId);
+  if (!e || e.kind !== 'item') return undefined;
+  const sel = S.g.heroes[N().heroTab];
+  return sel && canWear(sel, e.item) ? sel : S.g.heroes.find(h => canWear(h, e.item));
+}
+const CAUSE_SEC = 15;   // a cause older than this is not what just moved her (her mood also drifts up over the night)
+// T5 (section 2): the variants' tests and the slots' values, from the live state when a callout shows
+setTutResolve({
+  when: (name, id, arg) => {
+    if (name === 'skulls') return skullsOnMap();
+    if (name === 'selWears') { const e = S.g.bag.find(x => x.id === arg), sel = S.g.heroes[N().heroTab]; return !!sel && !!e && e.kind === 'item' && canWear(sel, e.item); }
+    return false;
+  },
+  slot: (slot, id, arg) => {
+    const n = N();
+    if (slot === 'hero') {
+      if (id === 'bank') { const h = hurtHero(); return h ? HERO_NAME[h.id as HeroId] : ''; }
+      if (id === 'gear') { const h = wearer(arg); return h ? HERO_NAME[h.id as HeroId] : ''; }
+      if (id === 'outpos') { const h = S.g.heroes[Number(arg)]; return h ? HERO_NAME[h.id as HeroId] : ''; }
+    }
+    if (slot === 'room' && id === 'listen' && n.apt.heard) return ROOM_NAME[n.apt.heard].toLowerCase();
+    if (slot === 'condition' && id === 'skulls') {
+      const c = [...(n.paths ?? [])].filter(x => x.cond).sort((a, b) => CONDITIONS[b.cond!].danger - CONDITIONS[a.cond!].danger)[0];
+      return c?.cond ? CONDITION_TEXT[c.cond].name : '';
+    }
+    if (slot === 'item' && id === 'shop') {
+      const it = SHOP_ITEMS.filter(i => ['flowers', 'fluffy', 'keys'].includes(i.id) && T.SHOP_PRICE[i.id as 'flowers'] <= S.g.cash).sort((a, b) => T.SHOP_PRICE[a.id as 'flowers'] - T.SHOP_PRICE[b.id as 'flowers'])[0];
+      return it ? 'the ' + it.name.toLowerCase() : '';
+    }
+    if (slot === 'cause') {
+      if (id === 'mood') return n.moodWhy && n.threat - (n.moodWhyAt ?? -1e9) <= CAUSE_SEC ? MOOD_CAUSE[n.moodWhy] ?? '' : '';
+      if (id === 'goodwill') return n.gwWhy && n.threat - (n.gwWhyAt ?? -1e9) <= CAUSE_SEC ? GOODWILL_CAUSE[n.gwWhy] ?? '' : '';
+      if (id === 'flow') return n.zone >= 1 ? FLOW_CAUSE.zone : n.phase === 'battle' && n.enemies.some(e => e.enraged && e.hp > 0) ? FLOW_CAUSE.boss : FLOW_CAUSE.watch;
+    }
+    return '';
+  },
 });
 /** Something on the Home app you can use now: tea (your money) or a gadget you own (its battery). */
 const homeNow = () => deviceBlocked('tea') === '' || DEVICES.some(d => deviceBlocked(d.id) === '');
@@ -95,8 +146,11 @@ export function tutWatch(dt: number) {
   W.hold = !!held;
   if (n.phase === 'walk' && W.phase === 'battle') { const id = wearable(); if (id) tut('gear', id); }
   if (n.phase === 'mapChoice') tut('path');
-  // the portal is only on the floor map (#258): the pointer comes with the map, from floor 2 cleared or with a hero under 40%
-  if (n.phase === 'mapChoice' && W.phase !== 'mapChoice' && (n.floor >= 2 || S.g.heroes.some(h => h.hp < maxHp(h) * 0.4))) tut('bank');
+  // T5 (3.2): the first map with skulls, once path has shown (if path named them, skulls is banked with it)
+  if (n.phase === 'mapChoice' && W.phase !== 'mapChoice' && (banked('path') || tutRan('path')) && skullsOnMap()) tut('skulls');
+  // T5 (3.3): the town portal is only on the floor map (#258): the pointer comes with the map, when a hero came out of the
+  // fights under 40% and this run's loot is in the bag (floor 2 cleared alone is no longer a reason: nothing was at risk)
+  if (n.phase === 'mapChoice' && W.phase !== 'mapChoice' && hurtHero() && g.bag.some(e => e.run)) tut('bank');
   if (n.location === 'town' && W.loc === 'dungeon') { const p = plotNow(); if (p) tut('town', p); if (nodeNow()) tut('souls'); }
   if (n.location === 'town' && g.mats > W.souls && nodeNow()) tut('souls');
   const fs = Math.floor(n.flow / T.FLOW_GLOW_STEP);
@@ -126,7 +180,12 @@ export function tutWatch(dt: number) {
   if (g.cash >= cheapest() && g.cash > W.wallet && n.visit.stage === 'idle' && on('shop')) tut('shop');   // Excel just paid, and it covers something
 
   // ---- her, later nights (#196): each at its first use; the Lessons wait while their moment lasts
-  if (n.visit.kind === 'chat' && ['hall', 'handle', 'in'].includes(n.visit.stage) && !['caught', 'deaf'].includes(n.visit.result) && on('chat')) tut('chat');
+  // talking to her (T5, 3.3): only the steps this player needs right now, back to back
+  if (n.visit.kind === 'chat' && on('chat') && ['hall', 'handle'].includes(n.visit.stage)) {
+    if (n.monitor !== 'excel' && n.switching?.to !== 'excel') tut('chatTab');
+    else if (n.headset) tut('chatHs');
+  }
+  if (n.visit.kind === 'chat' && n.visit.result === 'chat' && !!n.visit.chat && on('chat')) tut('chat');
   if (n.visit.kind === 'snack' && ['hall', 'handle'].includes(n.visit.stage) && cansInSight()) tut('cans');
   if (n.visit.kind === 'tease' && n.visit.stage === 'in' && !n.visit.result) { tut('tease'); if (n.visit.bed && !W.bedAsk) tut('comebed'); }
   W.bedAsk = n.visit.kind === 'tease' && !!n.visit.bed && n.visit.stage === 'in' && !n.visit.result;

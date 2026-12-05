@@ -54,7 +54,7 @@ export function askLanded(kind: AskKind) {
 export function askIgnored(kind: AskKind) {
   const n = N(), a = n.apt;
   n.herAsk = null;
-  addMood(T.ASK_IGNORE_MOOD);
+  addMood(T.ASK_IGNORE_MOOD, 'ignored');
   toast(`"Fine. I'll get it myself." ${moodTxt(T.ASK_IGNORE_MOOD)}.`, '#ffb07a');
   a.t = 0; a.cued = true; a.wineAt = -1; a.towelAsk = false;   // she's out of the water
   startVisit(false, 'peek');

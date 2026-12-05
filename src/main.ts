@@ -95,7 +95,8 @@ import { load, save, wipeSave, hasSave, savedDay, autosave } from './systems/sav
 import { VERSION } from './config/version';
 import { versionLine } from './config/placeholders';
 import { addMood } from './systems/meters';
-import { queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, setTutArrow, tutArrow, tutPin } from './systems/tutorial';
+import { queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, setTutArrow, tutArrow, tutPin, tutTargetSeen } from './systems/tutorial';
+import { CONDITIONS } from './data/routes';
 import { TUT, RECORD_TILES } from './data/tutorial';
 import './systems/tutwatch';   // the tutorial's triggers (#195, #196)
 import { pcSound } from './ui/pcsound';
@@ -1222,6 +1223,12 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'drop': return live(h => h.act === 'lootTake' && h.arg === arg);
     case 'bagItem': return panel(h => h.act === 'bagCell' && h.arg === arg);
     case 'paths': return live(h => h.act === 'path');
+    case 'skulls': {   // T5 (3.2): the skulls on the card with the most (live.js pathCard2: 3 pips 6 px apart in its top right)
+      const ps = N().paths ?? [], d = (i: number) => { const c = ps[i]?.cond; return c ? CONDITIONS[c].danger : 0; };
+      const k = ps.map((_, i) => i).sort((a, b) => d(b) - d(a))[0];
+      const h = k == null || !d(k) ? null : liveHitsNow().find(x => x.act === 'path' && String(x.arg) === String(k));
+      return h ? frameOf('rpgArea', 334, 232, [h.x + h.w - 23, h.y + 2 + 5, 6 * (d(k!) - 1) + 5, 5]) : null;
+    }
     case 'toTown': return live(h => h.act === 'toTown');
     case 'plot': return live(h => h.act === 'townSpot' && h.arg === arg);
     case 'treeTab': return panel(h => h.act === 'townTab' && h.arg === 'tree');
@@ -1261,11 +1268,11 @@ function tutRect(key: string, arg: string): R4 | null {
     default: return null;
   }
 }
-/** A callout's lines, filled in for now. */
+/** A callout's lines, filled in for now: its words as picked when it showed (T5: a variant, its slots), then the old fills. */
 function tutLines(id: string): string[] {
-  const n = N(), d = TUT[id];
+  const n = N(), c = tutCur(), body = c && c.id === id ? c.body : TUT[id].body;
   const fill = (s: string) => s.replace('{floor}', String(n.deepTarget)).replace('{windup}', windupLine()).replace('{sleep}', rules().end ? `Ends the night. Tonight it ends by itself at ${fmtClock(rules().end)}.` : 'Ends the night and banks the run.');
-  return fill(d.body).split(' / ');
+  return fill(body).split(' / ');
 }
 /** The wind-up's line names the best answer bought, with its key (#194 audit: on Monday only Taunt is ready). */
 function windupLine(): string {
@@ -1292,8 +1299,8 @@ function drawCoachScreen() {
   if (go) { const d = TUT.letsgo; r = PK.tut({ form: 'lesson', title: d.title, lines: [d.body], rect: go, side: d.side ?? 'right', anchor: d.anchor, noClose: true, foot: 'Nothing else answers until you do.', ...ARROW_O }, now / 1000); tutRectNow = null; }
   else {
     const d = c!.def, rect = d.target ? tutRect(d.target, c!.arg) : null;
-    tutRectNow = rect;
-    r = PK.tut({ form: d.form, title: d.title, lines: tutLines(c!.id), rect, side: d.dir ? DIR_SIDE[d.dir] : d.side, anchor: d.anchor, first: c!.first, bt: c!.t, ...ARROW_O }, now / 1000);
+    tutRectNow = rect; tutTargetSeen(!!rect);
+    r = PK.tut({ form: d.form, title: c!.title, lines: tutLines(c!.id), rect, side: d.dir ? DIR_SIDE[d.dir] : d.side, anchor: d.anchor, first: c!.first, bt: c!.t, ...ARROW_O }, now / 1000);
   }
   coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0); coachHits = go ? [] : r.hits;
   lastTut = { id: go ? 'letsgo' : c!.id, rect: r.rect, arrow: r.arrow, target: go ?? tutRectNow };

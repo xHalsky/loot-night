@@ -47,7 +47,7 @@ function spotted() {
   const n = N();
   const v = n.visit;
   n.peekSus = 0; n.peeking = false;
-  addMood(T.PEEK_CAUGHT_MOOD);
+  addMood(T.PEEK_CAUGHT_MOOD, 'peekSeen');
   n.flow = T.FLOW_MIN;
   toast(`She saw you peeking. "What are you doing?!" ${moodTxt(T.PEEK_CAUGHT_MOOD)}, Flow reset. She is coming.`, '#ff8a80');
   sfx.sting();

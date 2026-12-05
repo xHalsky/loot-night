@@ -182,7 +182,7 @@ export function replyText(ok: boolean) {
     toast('[Phone] You: "Five more minutes, love." She dozes off.', '#6fcf7f'); sfx.good();
     addGoodwill(T.GOODWILL_TEXT, 'answered her text');
   } else {
-    a.wake = clamp(a.wake + T.TEXT_IGNORE_WAKE, 0, T.WAKE_UP); addMood(T.TEXT_IGNORE_MOOD);
+    a.wake = clamp(a.wake + T.TEXT_IGNORE_WAKE, 0, T.WAKE_UP); addMood(T.TEXT_IGNORE_MOOD, 'textIgnored');
     a.textSent = false;
     toast('You left her on read. She is wide awake now.', '#ff8a80'); sfx.bad();
   }

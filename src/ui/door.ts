@@ -9,7 +9,8 @@ import { T } from '../config/tuning';
 import { on } from '../systems/week';
 import { ACT_BY_ID } from '../data/apartment';
 import { PLAN_WALLS, PLAN_YOU } from './plan';
-import { drawDisplay } from '../text/atlas';   // #247: the panel's little texts are baked bitmaps, not the browser's fonts
+import { drawDisplay } from '../text/atlas';
+let snackIn = -1;   // when her snack run's doorway pose began (the panel's clock): the Thursday glance at the desk   // #247: the panel's little texts are baked bitmaps, not the browser's fonts
 
 // The webcam view (#36, #40): what the camera on top of his monitor sees. A dark grey room; him centred at the
 // bottom, a silhouette whose glasses catch the screen; your door behind him; the plan taped on the wall (#35). Hold the door to peek: it opens a crack onto the hallway (drawHallway).
@@ -67,8 +68,14 @@ export function drawDoor(c: CanvasRenderingContext2D) {
     const cx = X0 + DW / 2 + (lean ? -12 : 4);
     c.save(); c.beginPath(); c.rect(X0, TOP, DW, H); c.clip();
     c.fillStyle = 'rgba(60,30,10,.35)'; c.beginPath(); c.ellipse(cx, feet, 30, 6, 0, 0, Math.PI * 2); c.fill();     // contact shadow
-    const item = lean ? 'none' : v.kind === 'snack' && v.result !== 'snackOk' ? 'plate' : look.item;
-    drawHer(c, cx, top, s, { outfit: look.outfit, item, face, pose: lean ? 'lean' : 'stand', blink: face !== 'wink' && (t % 3.7) < 0.12, feet: look.feet });
+    // a snack run (T5, 3.1): the plate and her phone, eyes down on it: she isn't looking at your screen. From Thursday
+    // (the cans) she looks up at the desk as she comes in, for SNACK_GLANCE_SEC, then back to the phone
+    const snack = !lean && v.kind === 'snack' && v.result !== 'snackOk';
+    if (snack && snackIn < 0) snackIn = t;
+    if (!snack) snackIn = -1;
+    const glance = snack && on('fuel') && t - snackIn < T.SNACK_GLANCE_SEC;
+    const item = lean ? 'none' : snack ? 'platephone' : look.item;
+    drawHer(c, cx, top, s, { outfit: look.outfit, item, face, pose: lean ? 'lean' : 'stand', blink: face !== 'wink' && (t % 3.7) < 0.12, feet: look.feet, gaze: snack && !glance ? 'down' : undefined });
     c.restore();
     emote(c, cx + 34, top - 6, face, t);
     }

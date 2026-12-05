@@ -163,7 +163,7 @@ function updateIn(dt: number) {
   const v = n.visit;
   if (!v.checked) {
     v.checked = true;
-    if (n.seal) { addMood(T.SEAL_SEEN_MOOD); toast(`"Why is your door sealed? What are you doing in there?" ${moodTxt(T.SEAL_SEEN_MOOD)}.`, '#ffb07a'); }
+    if (n.seal) { addMood(T.SEAL_SEEN_MOOD, 'seal'); toast(`"Why is your door sealed? What are you doing in there?" ${moodTxt(T.SEAL_SEEN_MOOD)}.`, '#ffb07a'); }
     if (n.pre?.away) { emptyChair(); return; }
     if (v.lean) lookOnly();
     else if (v.kind === 'snack') snackArrive();
@@ -188,7 +188,7 @@ function updateIn(dt: number) {
 function leave() {
   const n = N();
   const v = n.visit;
-  if (v.result === 'offer') { addMood(T.SNACK_IGNORE_MOOD); toast('"Fine. More for me." She takes the plate back.', '#ffb07a'); }
+  if (v.result === 'offer') { addMood(T.SNACK_IGNORE_MOOD, 'plate'); toast('"Fine. More for me." She takes the plate back.', '#ffb07a'); }
   if (v.result === 'ask') { cuddleAnswer(false); return; }
   if (v.result === 'lap') { lapSitEnd(); return; }   // LAP_SIT_SEC: she gets up
   if ((v.result === 'pass' || v.result === 'chatGood') && maybeLap()) { afterVisit(); v.stage = 'idle'; v.checked = false; n.cansHidden = false; return; }
@@ -219,7 +219,7 @@ function updateTease(dt: number) {
   if (v.result) { if (v.t <= 0) endTease(); return; }   // kissed or pouting: she goes
   if (eyesBusy()) {
     const gw = T.TEASE_GOODWILL_PER_SEC * dt * (v.bed ? T.BED_TEASE_GOODWILL_MULT : 1) * (wearing('cathoodie') ? T.GIFT_CAT_GOODWILL : 1);
-    S.g.goodwill = Math.min(T.GOODWILL_MAX, S.g.goodwill + gw); v.gw = (v.gw ?? 0) + gw;
+    S.g.goodwill = Math.min(T.GOODWILL_MAX, S.g.goodwill + gw); v.gw = (v.gw ?? 0) + gw; n.gwWhy = 'look'; n.gwWhyAt = n.threat;
     v.looked = (v.looked ?? 0) + dt;
     if (v.looked >= T.TEASE_LOOK_SEC) {
       v.result = 'kissed'; v.t = 1.8; sfx.kiss();
@@ -230,7 +230,7 @@ function updateTease(dt: number) {
   if (v.t > 0) return;
   if (!v.esc) { v.esc = true; v.t = T.TEASE_ESCALATE_SEC; sfx.hum(); toast(v.bed ? '"Babe... come to bed."' : '"Baaabe."', '#ff9ab8'); return; }
   const m = Math.round(T.TEASE_IGNORE_MOOD * (v.bed ? T.BED_TEASE_MOOD_MULT : 1));
-  addMood(m); v.result = 'pout'; v.t = 1.5;
+  addMood(m, 'teaseIgnored'); v.result = 'pout'; v.t = 1.5;
   toast(`${v.bed ? '"Fine. Goodnight."' : '"Fine. Enjoy your elves."'} ${moodTxt(m)}.`, '#ffb07a');
 }
 function endTease() {
@@ -279,7 +279,7 @@ function check() {
   if (!screenPasses()) { v.result = 'caught'; caught(); return; }
   if (v.kind === 'chat') {
     if (n.headset) {
-      v.result = 'deaf'; addMood(T.CHAT_HEADSET_MOOD);
+      v.result = 'deaf'; addMood(T.CHAT_HEADSET_MOOD, 'headset');
       toast(`"Babe? BABE. Are you even listening?" Headset on. ${moodTxt(T.CHAT_HEADSET_MOOD)}.`, '#ff8a80'); sfx.bad();
       return;
     }
@@ -304,13 +304,13 @@ function snackArrive() {
     toast('"Are those cans? Again?" She lets it go. Once.', '#ff9ab8');
   } else if (cansInSight()) {
     v.result = 'snackFail';
-    addMood(T.SNACK_FAIL_MOOD);
+    addMood(T.SNACK_FAIL_MOOD, 'cans');
     if (S.g.monsters > 0) S.g.monsters--;
     toast(`"Another one?! I am taking this." She confiscates a can. ${moodTxt(T.SNACK_FAIL_MOOD)}.`, '#ff8a80'); sfx.bad();
     return;
   }
   v.result = 'offer'; v.t = T.SNACK_TAKE_SEC;
-  toast('"Made you a plate. Eat something, babe."', '#ff9ab8');
+  toast('"Made you a plate. Hang on, Mom\'s texting."', '#ff9ab8');   // T5 (3.1): the phone in her hand is why she isn't looking at your screen
 }
 
 export function takePlate() {
@@ -346,8 +346,8 @@ export function chatAnswer(kind: number, timeout = false) {
   if (c.asked >= T.CHAT_QUESTIONS || c.bad >= 2) {
     v.chat = null; v.t = 1.6;
     if (c.good >= 2) { v.result = 'chatGood'; addMood(T.CHAT_PASS_MOOD); toast(`Nice talk. "Okay, back to your spreadsheets, cutie." ${moodTxt(T.CHAT_PASS_MOOD)}.`, '#6fcf7f'); addGoodwill(T.GOODWILL_CHAT, 'good chat'); }
-    else if (c.bad >= 2) { v.result = 'chatBad'; addMood(T.CHAT_BAD_MOOD); toast(`"Wow. Okay." She leaves. ${moodTxt(T.CHAT_BAD_MOOD)}.`, '#ff8a80'); }
-    else { v.result = 'chatMeh'; addMood(T.CHAT_MEH_MOOD); toast('"Mhm. Talk later."', '#ffb07a'); }
+    else if (c.bad >= 2) { v.result = 'chatBad'; addMood(T.CHAT_BAD_MOOD, 'answers'); toast(`"Wow. Okay." She leaves. ${moodTxt(T.CHAT_BAD_MOOD)}.`, '#ff8a80'); }
+    else { v.result = 'chatMeh'; addMood(T.CHAT_MEH_MOOD, 'answers'); toast('"Mhm. Talk later."', '#ffb07a'); }
     return;
   }
   c.t = T.CHAT_ASK_SEC; c.line = `"${CHAT_QS[c.order[c.asked]].q}"`;
@@ -361,7 +361,7 @@ export function cuddleAnswer(yes: boolean) {
   if (v.stage !== 'in' || v.result !== 'ask') return;
   if (yes) { v.result = 'cuddling'; startCuddle(); return; }
   v.result = 'refused'; v.t = 1.6;
-  addMood(T.CUDDLE_REFUSE_MOOD);
+  addMood(T.CUDDLE_REFUSE_MOOD, 'pulledAway');
   toast(`"One sec, babe." She sighs and leaves. ${moodTxt(T.CUDDLE_REFUSE_MOOD)}.`, '#ff8a80'); sfx.bad();
 }
 /** Called by the cuddle minigame when it ends. */
@@ -369,14 +369,14 @@ export function cuddleDone(score: number | null) {
   const v = N().visit;
   if (v.stage !== 'in') return;
   v.t = 1.6;
-  if (score === null) { v.result = 'refused'; addMood(T.CUDDLE_REFUSE_MOOD); toast(`You pulled away for the game. ${moodTxt(T.CUDDLE_REFUSE_MOOD)}.`, '#ff8a80'); return; }
+  if (score === null) { v.result = 'refused'; addMood(T.CUDDLE_REFUSE_MOOD, 'pulledAway'); toast(`You pulled away for the game. ${moodTxt(T.CUDDLE_REFUSE_MOOD)}.`, '#ff8a80'); return; }
   if (score >= T.CUDDLE_PASS) {
     v.result = 'cuddleGood'; addMood(T.CUDDLE_PASS_MOOD); toast(`Warm. "Okay, go play, I love you." ${moodTxt(T.CUDDLE_PASS_MOOD)}.`, '#ff9ab8'); sfx.kiss();
     addGoodwill(T.GOODWILL_CUDDLE, 'cuddle');
     addBuff({ name: 'Loved', dmg: T.ECHO_LOVED_DMG, speed: 0, crit: T.ECHO_LOVED_CRIT, t: 1, max: 1, icon: 'loved', fights: 1 });   // echo: life feeds the RPG
     toast(`Loved: party +${Math.round(T.ECHO_LOVED_DMG * 100)}% damage, +${T.ECHO_LOVED_CRIT}% crit for the next fight.`, '#ff9ab8');
   }
-  else { v.result = 'cuddleMeh'; addMood(T.CUDDLE_FAIL_MOOD); toast(`"You are so restless." ${moodTxt(T.CUDDLE_FAIL_MOOD)}.`, '#ffb07a'); }
+  else { v.result = 'cuddleMeh'; addMood(T.CUDDLE_FAIL_MOOD, 'restless'); toast(`"You are so restless." ${moodTxt(T.CUDDLE_FAIL_MOOD)}.`, '#ffb07a'); }
 }
 
 function caught() {
@@ -388,7 +388,7 @@ function caught() {
   }
   if (hasLife('excuses') && !n.excused) {   // of Infinite Excuses: once a night she buys it
     n.excused = true; n.visit.result = 'pass';
-    addMood(T.AFFIX_EXCUSE_MOOD);
+    addMood(T.AFFIX_EXCUSE_MOOD, 'excuse');
     toast(`You: "It's a team-building exercise, for work." She squints. She buys it. Once. ${moodTxt(T.AFFIX_EXCUSE_MOOD)}.`, '#ff7ab8'); sfx.good();
     return;
   }
@@ -404,7 +404,7 @@ function caught() {
   sfx.sting();
   const step = Math.min(n.catches, 3);
   toast(`CAUGHT! ${pick(PEEK_CAUGHT)}`, '#ff8a80');
-  addMood(Math.round(T.CATCH_MOOD[step - 1] * (wearing('fury') ? T.GIFT_FURY_CATCH_MOOD : 1)));   // in the Goblin Fury tee she gets it (#91)
+  addMood(Math.round(T.CATCH_MOOD[step - 1] * (wearing('fury') ? T.GIFT_FURY_CATCH_MOOD : 1)), 'caught');   // in the Goblin Fury tee she gets it (#91)
   n.guilt = T.GUILT_SEC; toast(`Guilt: party -${Math.round(T.GUILT_DMG * 100)}% damage for ${T.GUILT_SEC} s.`, '#ff8a80');   // every rung (echo)
   if (step === 1) { n.flow = T.FLOW_MIN; toast('Warning: Flow reset.', '#ff8a80'); }
   if (step === 3) { n.monitorOff = T.MONITOR_OFF_SEC; n.flow = T.FLOW_MIN; toast('She turned the monitor off!', '#ff8a80'); }

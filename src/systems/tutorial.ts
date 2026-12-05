@@ -1,7 +1,7 @@
 import { T } from '../config/tuning';
 import { stillHolds } from './stills';
 import { S, N } from '../core/state';
-import { TUT, TUT_GROUPS, type TutDef, type TutGroup } from '../data/tutorial';
+import { TUT, TUT_GROUPS, type TutDef, type TutGroup, type TutSlot } from '../data/tutorial';
 import { tutBank, tutKeep } from '../ui/prefs';
 import { clockRate } from './meters';
 import { launchHolds } from './launch';
@@ -39,7 +39,29 @@ export const tutPending = (id: string) => tutOn() && !banked(id);
 /** How long a Pointer stays up (#197): long enough to read its words, a base plus a little per character. */
 export const ptrSec = (id: string) => { const d = TUT[id]; return T.TUT_POINTER_BASE_SEC + T.TUT_POINTER_PER_CHAR * (d.title.length + d.body.replace(/\{\w+\}/g, 'x'.repeat(T.TUT_POINTER_FILL_CHARS)).length); };
 
-interface Cur { id: string; t: number; arg: string; mark: number; town: boolean; clock: number; first: boolean; t0?: number }
+interface Cur { id: string; t: number; arg: string; mark: number; town: boolean; clock: number; first: boolean; t0?: number; title?: string; body?: string; variant?: number; slots?: Record<string, string>; seen?: boolean; drawn?: boolean }
+
+// ---- the moment's words (T5, #270; `claude/loot-night-tutorial-moment.md` section 2): picked when it shows
+type Resolve = { when: (name: string, id: string, arg: string) => boolean; slot: (slot: TutSlot, id: string, arg: string) => string };
+let resolve: Resolve = { when: () => false, slot: () => '' };
+/** systems/tutwatch.ts: the variants' tests and the slots' values, from the live state. */
+export const setTutResolve = (r: Resolve) => { resolve = r; };
+const SLOT_RE = /\{(hero|room|condition|item|cause)\}/g;
+/** A callout's words now: the first variant whose test holds and whose slots all have values, else its plain body. */
+export function tutWords(id: string, arg = ''): { title: string; body: string; variant: number; slots: Record<string, string> } {
+  const d = TUT[id], vs = d.variants ?? [];
+  for (let i = 0; i < vs.length; i++) {
+    const v = vs[i];
+    if (v.when && !resolve.when(v.when, id, arg)) continue;
+    const slots: Record<string, string> = {};
+    let ok = true;
+    for (const m of ((v.title ?? '') + ' ' + v.body).matchAll(SLOT_RE)) { const val = resolve.slot(m[1] as TutSlot, id, arg); if (!val) { ok = false; break; } slots[m[1]] = val; }
+    if (!ok) continue;
+    const fill = (x: string) => x.replace(SLOT_RE, (_, k: string) => slots[k]);
+    return { title: fill(v.title ?? d.title), body: fill(v.body), variant: i, slots };
+  }
+  return { title: d.title, body: d.body, variant: -1, slots: {} };
+}
 let cur: Cur | null = null;
 export const queue: { id: string; at: number; arg: string }[] = [];
 let rt = 0, ct = 0, lastEnd = -1e9, lastPtr = -1e9;
@@ -55,10 +77,12 @@ export const setTutBlock = (f: (id: string, d: TutDef) => boolean) => { block = 
 
 /** Where the arrow went for the callout up now (T4, #268), for F1: its side, and whether it flipped off the one asked for. */
 let arrowNow = '';
+/** main.ts, each time it draws the callout up: whether its target was found on screen (T5's check: what it names is there). */
+export const tutTargetSeen = (on: boolean) => { if (cur) { cur.drawn = true; cur.seen = !!cur.seen || on; } };
 export const setTutArrow = (s: string) => { arrowNow = s; };
 export const tutArrow = () => arrowNow;
 /** The overlay's log (F1): each callout, its form, the clock when it showed, seconds on screen, how it ended. */
-export const tutLog: { id: string; form: string; clock: string; secs: number; how: string; at?: number; end?: number; town?: boolean; ptrClock?: boolean; arrow?: string }[] = [];
+export const tutLog: { id: string; form: string; clock: string; secs: number; how: string; at?: number; end?: number; town?: boolean; ptrClock?: boolean; arrow?: string; variant?: number; slots?: Record<string, string>; body?: string; seen?: boolean | null }[] = [];
 
 /** A callout's trigger came (rule 8). arg: what it rings when that's a thing (a drop's id, a hero's index). */
 export function tut(id: string, arg: string | number = '') {
@@ -88,7 +112,7 @@ function put(id: string) {
 export function tutFlag(key: string) { if (!live) return; const b = bank(); if (b.seen[key]) return; b.seen[key] = 1; tutKeep(); }
 export const tutFlagged = (key: string) => !!bank().seen[key];
 /** The callout up now, for main.ts to draw: its id, form, arg, seconds up, and whether to write out the crawl line. */
-export function tutCur() { return cur ? { id: cur.id, def: TUT[cur.id], arg: cur.arg, t: cur.t, first: cur.first } : null; }
+export function tutCur() { return cur ? { id: cur.id, def: TUT[cur.id], arg: cur.arg, t: cur.t, first: cur.first, title: cur.title ?? TUT[cur.id].title, body: cur.body ?? TUT[cur.id].body, variant: cur.variant ?? -1, slots: cur.slots ?? {} } : null; }
 /** The game crawls under a Lesson. */
 export const tutScale = () => (cur && TUT[cur.id].form === 'lesson' ? T.COACH_SLOW : 1);
 /** A Heads-up holds the night (the game waits for Got it). */
@@ -144,7 +168,9 @@ function show(q: { id: string; arg: string }) {
   const d = TUT[q.id], b = bank() as { crawlSaid?: boolean }, n = N();
   const first = d.form === 'lesson' && !b.crawlSaid;
   if (first) { b.crawlSaid = true; tutKeep(); }
-  cur = { id: q.id, t: 0, arg: q.arg, mark: TESTS[q.id]?.mark?.() ?? 0, town: inTown(), clock: n.clock, first, t0: rt };
+  const w = tutWords(q.id, q.arg);
+  cur = { id: q.id, t: 0, arg: q.arg, mark: TESTS[q.id]?.mark?.() ?? 0, town: inTown(), clock: n.clock, first, t0: rt, ...w };
+  for (const id of (w.variant >= 0 ? d.variants![w.variant].banks : undefined) ?? []) if (!banked(id)) { const i = queue.findIndex(x => x.id === id); if (i >= 0) queue.splice(i, 1); put(id); }
   if (d.form === 'pointer' && clockRuns()) lastPtr = ct;
   if (d.form === 'headsup') { const h = (n.tutHu ??= { at20: 0, during: 0 }); if (HU_AT20.has(q.id)) h.at20++; else h.during++; }
   if (GUIDED.includes(q.id)) guided = true;
@@ -169,7 +195,7 @@ function end(how: string) {
   else if (how === 'closed' || how === 'passed') { b.shows[c.id] = (b.shows[c.id] ?? 0) + 1; if (b.shows[c.id] >= T.TUT_SHOWS_MAX) put(c.id); else tutKeep(); }
   if (!c.town && !d.urgent) lastEnd = rt;   // the chains skip the spacing in spacingOk; the last of one starts it again
   if (c.id === 'clear' || !GUIDED.includes(c.id)) guided = false;
-  tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how, at: Math.round((c.t0 ?? rt) * 10) / 10, end: Math.round(rt * 10) / 10, town: c.town, arrow: arrowNow || undefined });
+  tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how, at: Math.round((c.t0 ?? rt) * 10) / 10, end: Math.round(rt * 10) / 10, town: c.town, arrow: arrowNow || undefined, variant: c.variant, slots: c.slots, body: c.body, seen: d.target && c.drawn ? !!c.seen : null });
   arrowNow = '';
   if (tutLog.length > 60) tutLog.shift();
 }
@@ -178,7 +204,7 @@ function end(how: string) {
 let pinned = false;
 export function tutPin(id: string | null, arg = '') {
   if (!id) { pinned = false; cur = null; return; }
-  pinned = true; cur = { id, t: 0, arg, mark: 0, town: false, clock: N().clock, first: false, t0: rt };
+  pinned = true; cur = { id, t: 0, arg, mark: 0, town: false, clock: N().clock, first: false, t0: rt, ...tutWords(id, arg) };
 }
 /** The frame loop (real seconds): runs the one up, or picks the next. */
 export function updateTutorial(dt: number) {

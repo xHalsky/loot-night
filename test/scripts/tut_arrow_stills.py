@@ -110,7 +110,7 @@ async def main():
         await ev("n.visit.stage = 'idle'; n.visit.result = null; 0"); await pg.wait_for_timeout(300)
         await go('dbgVisit|tease'); await until("n.visit.stage === 'in'", 20); await pg.wait_for_timeout(300); await shot('tease')
         await ev("n.visit.stage = 'idle'; n.visit.result = null; 0"); await pg.wait_for_timeout(500)
-        await go('dbgVisit|chat'); await until("n.visit.stage !== 'idle'", 20); await shot('chat')   # her steps: its first step is Excel
+        await go('dbgVisit|chat'); await until("n.visit.stage !== 'idle'", 20); await shot('chatTab')   # her steps: the first of talking to her is Excel (T5)
         await ev("n.visit.stage = 'idle'; n.visit.result = null; n.scare = 0; 0"); await pg.wait_for_timeout(800)
         await go('dbgAsk|towel'); await until("L.tut.hits().her.some(h => h.tip === 'ask')", 15); await pg.wait_for_timeout(300); await shot('towel'); await ev("n.herAsk = null; 0")
         await go('dbgLapSit'); await until("!!n.lap || n.visit.result === 'lap'", 30); await pg.wait_for_timeout(600); await shot('lap')

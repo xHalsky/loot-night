@@ -83,8 +83,9 @@ async def main():
             if await ev("g.screen") != 'night': break
             await pg.wait_for_timeout(400)
         log = await ev("L.tut.log")
-        open('test/shots/tutmonday.log', 'w').write('\n'.join(f"{l['clock']}  {l['id']:<9} {l['form']:<8} {l['secs']:>5} s  {l['how']}" for l in log) + '\n')
-        print('\n'.join(f"  {l['clock']}  {l['id']:<9} {l['form']:<8} {l['secs']:>5} s  {l['how']}" for l in log))
+        line = lambda l: f"{l['clock']}  {l['id']:<9} {l['form']:<8} {l['secs']:>5} s  {l['how']:<8} {'' if l.get('seen') is None else ('on screen' if l['seen'] else 'NOT ON SCREEN')}  {('v%d %s' % (l['variant'], l.get('slots') or '')) if (l.get('variant') or -1) >= 0 else ''} {l.get('body') or ''}"
+        open('test/shots/tutmonday.log', 'w').write('\n'.join(line(l) for l in log) + '\n')
+        print('\n'.join('  ' + line(l) for l in log))
         shown = [l for l in log if l['how'] not in ('dropped', 'passed by', 'waits')]
         check(reads_before_fight[:2] == ['tonight', 'portal'] and len(reads_before_fight) == 2, f'Let\'s go to the first fight: one Heads-up and one Lesson ({reads_before_fight})')
         check(sum(1 for l in shown if l['form'] == 'headsup') <= 1, 'one Heads-up at 20:00')
@@ -92,7 +93,7 @@ async def main():
         check(all(i in ids for i in ('steps', 'cover', 'clear')) and ids.index('steps') < ids.index('cover') < ids.index('clear'), f'the guided first visit: steps, cover, clear in order ({ids})')
         check(all(l['how'] == 'done' for l in shown if l['id'] in ('steps', 'cover', 'clear')), 'each done by doing it')
         # the spacing (rule 2): two that aren't urgent at least 20 s apart, outside the chains and town; Pointers a minute
-        URGENT = {'steps', 'windup', 'hold', 'snack', 'lean3', 'ring', 'cans', 'chat'}; CHAIN = {'cover', 'clear', 'loot', 'skills', 'lean2', 'lean3'}
+        URGENT = {'steps', 'windup', 'hold', 'snack', 'lean3', 'ring', 'cans', 'chat', 'chatTab', 'chatHs'}; CHAIN = {'cover', 'clear', 'loot', 'skills', 'lean2', 'lean3'}
         prev = None; bad = []
         for l in shown:
             if l['id'] in URGENT or l.get('town'): continue
@@ -102,6 +103,9 @@ async def main():
         ptr = [l for l in shown if l['form'] == 'pointer']
         close = [f"{a['id']}->{b['id']}" for a, b in zip(ptr, ptr[1:]) if b['at'] - a['at'] < 59.5]
         check(not close, f'Pointers at most one a minute ({close})')
+        # T5 (#270): what each callout names is on screen when it shows (its target found while it was up)
+        off = [l['id'] for l in shown if l.get('seen') is False and l['secs'] >= 0.5]   # one done within its first frames (the bot clicks at once) is never judged
+        check(not off, f'every callout that points at something had it on screen ({off or "all"})')
         check(not errs, 'no page errors ' + ' / '.join(errs[:2]))
         await b.close()
     print('PASS' if not fails else f'{len(fails)} FAILED')

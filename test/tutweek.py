@@ -10,7 +10,7 @@ GO = "a=>{const [act, arg] = a.split('|'); const e=document.createElement('butto
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
 IDS = re.findall(r"^  (\w+): \{ form:", open('src/data/tutorial.ts').read(), re.M)
 NIGHT = {
-    1: ['new_tue', 'headset', 'chat', 'tired', 'late'],   # lean in's three: test/lean.py
+    1: ['new_tue', 'headset', 'chatTab', 'chatHs', 'chat', 'tired', 'late'],   # T5: talking to her is three steps, only those needed   # lean in's three: test/lean.py
     2: ['new_wed', 'ring', 'text', 'goodwill', 'raid'],
     3: ['new_thu', 'dog', 'fuel', 'cans', 'home', 'battery', 'call'],
     4: ['new_fri', 'asleep', 'comebed', 'witching'],
@@ -59,7 +59,7 @@ async def main():
             STEPS = {
                 1: [('tired', [('js', "n.tired = 40; n.nextYawn = 0")], None),
                     ('headset', [('go', 'showExcel'), ('wait', 300), ('until', "!n.switching"), ('wait', 200), ('visit', 'peek'), ('type', "n.visit.stage === 'idle'", 40), ('go', 'showRpg'), ('wait', 300), ('until', "!n.switching")], None),
-                    ('chat', [('js', "n.headset = true"), ('go', 'dbgVisit|chat')], 'chat'),
+                    ('chatTab', [('js', "n.headset = true"), ('go', 'dbgVisit|chat')], 'chat'),
                     ('late', [('js', "n.visit.stage = 'idle'; n.visit.kind = 'peek'; n.clock = 24 * 60 + 59.8")], None)],
                 2: [('ring', [('go', 'dbgCall|courier')], "g.night.interrupts = []"),
                     ('goodwill', [('js', "g.goodwill = Math.min(100, g.goodwill + 5)")], None),
@@ -103,19 +103,19 @@ async def main():
                     await pg.wait_for_timeout(100); r = await ev("L.tut.rect()")
                 check(c is not None, f'{i}: shows at its first use ({c and c["def"]["form"]}, "{c and c["def"]["title"]}": {c and c["def"]["body"]})')
                 if c and c['def'].get('target'): check(r is not None, f'...its target ringed {r}')
-                if act == 'chat':   # its ring follows what to do next: Excel, then the headset, then her answers
-                    r1 = await ev("L.tut.rect()"); await pg.evaluate(GO, 'showExcel'); await pg.wait_for_timeout(300)
+                if act == 'chat':   # T5: the steps she needs, one at a time: Tab to Excel, the headset off, then her answers
+                    await pg.evaluate(GO, 'showExcel'); await pg.wait_for_timeout(300)
                     for _ in range(100):
                         if not await ev("n.switching"): break
                         await pg.wait_for_timeout(100)
-                    r2 = await ev("L.tut.rect()"); await pg.keyboard.press('h'); await pg.wait_for_timeout(300)
-                    for _ in range(150):
-                        if await ev("n.visit.result === 'chat' && !!n.visit.chat"): break
-                        await pg.wait_for_timeout(100)
-                    await pg.wait_for_timeout(500); r3 = await ev("L.tut.rect()"); await pg.screenshot(path=f'test/shots/tutweek_{day}_chat_answers.png')
-                    check(r1 and r2 and r3 and r1 != r2 and r2 != r3 and r3[0] < 296, f'chat: the ring goes Excel {r1}, the headset {r2}, her answers {r3}')
+                    c2, r2 = await wait_for('chatHs', 8)
+                    check(c2 is not None and r2 is not None, f'chatHs: next, its arrow on your head {r2} ("{c2 and c2["body"]}")')
+                    await pg.keyboard.press('h'); await pg.wait_for_timeout(300)
+                    c3, r3 = await wait_for('chat', 15)
+                    check(c3 is not None and r3 is not None and r3[0] < 296, f'chat: then her answers {r3} ("{c3 and c3["body"]}")')
+                    await pg.screenshot(path=f'test/shots/tutweek_{day}_chat_answers.png')
                     await pg.evaluate(GO, 'chatAnswer|0'); await pg.wait_for_timeout(400)
-                    check(await ev("L.tut.banked('chat')"), 'chat: answered, banked')
+                    check(await ev("L.tut.banked('chatTab') && L.tut.banked('chatHs') && L.tut.banked('chat')"), 'chat: each step banked on its own')
                 elif act == 'headsup': await pg.keyboard.press('Enter')
                 elif act == 'go:talk': await pg.evaluate(GO, 'talk|' + str(await ev("n.game.need")))
                 elif act: await ev(act + '; 0')
@@ -124,9 +124,10 @@ async def main():
                 if not await ev("L.tut.cur()"): break
                 await pg.wait_for_timeout(100)
             log.append(f'--- {["", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][day]}')
-            for e in await ev("L.tut.log.map(e => [e.clock, e.id, e.form, e.secs, e.how])"):
-                log.append('  %s  %-9s %-8s %5s s  %s' % tuple(e))
+            for e in await ev("L.tut.log.map(e => [e.clock, e.id, e.form, e.secs, e.how, e.seen, e.variant ?? -1, JSON.stringify(e.slots || {}), e.body || ''])"):
+                log.append('  %s  %-9s %-8s %5s s  %-8s %s %s %s' % (e[0], e[1], e[2], e[3], e[4], '' if e[5] is None else ('on screen' if e[5] else 'NOT ON SCREEN'), ('v%d %s' % (e[6], e[7])) if e[6] >= 0 else '', e[8]))
                 check(e[1] in ids, f'{e[1]}: only tonight\'s new things in the log')
+                if e[4] not in ('dropped', 'passed by', 'waits') and e[3] >= 0.5: check(e[5] is not False, f'{e[1]}: what it names was on screen (T5)')
             check(not errs, f'no page errors {errs[:2]}')
             await cx.close()
         # the Goblin Fuel window: banked as fuel (Thursday, tired, cans in the drawer)
