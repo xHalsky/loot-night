@@ -52,7 +52,7 @@ this file.)
   straight bottom edge, the top edge and the near corner lit (0.155.0, #232, Paweł: a solid block, no cut-off look;
   the mockup's earth strata and the crypt's vaulted passage along both faces were removed). **The homes:** stacked iso rooms of mixed stone, brick,
   plaster and planks behind the two rows (2 to 5 high, gable or flat roofs, chimneys, few lit windows) and one storey
-  along the front rim. **The sky:** rain, the moon, the angel's ribs arching over the cathedral to a crimson
+  along the front rim. **The sky:** rain, the moon, the angel's ribs, three big pairs arching across the whole sky behind the town (the back layer, #274), with a crimson
   heart-light. Four fire bowls at the square's corners.
 - **The cathedral:** a nave block under a steep slate roof with crimson lancets, two towers with slate spires behind
   the front's shoulders, the front square to you at the head of the square (rose window, archivolts, the leaves ajar

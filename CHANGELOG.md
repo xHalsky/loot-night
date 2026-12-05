@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.185.0 (2026-12-05)
+
+**The angel's ribs go to the back layer, and get bigger** (#274, Paweł). The ribs had a front pass, drawn after everything,
+so they crossed the cathedral and the buildings. They are now one pass before the ground and every building (`cAngelRibs()`
+in `isotown.js`): three pairs spanning 92, 138 and 184 px either side of the middle (they were 66, 96, 126), thicker, in a
+paler stone so they read behind the block. The crimson heart-light at their crown is behind the cathedral too and shows only
+where it leaves a gap. `docs/design/city.md` follows. `test/towniso.py` passes (every building's own pixels still hover it).
+
 ## 0.184.0 (2026-12-05)
 
 **The opener** (P1, #271; spec `claude/loot-night-prologue.md` section 1; docs/design/night.md, Onboarding). A new game's first time

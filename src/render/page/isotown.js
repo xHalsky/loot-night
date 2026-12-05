@@ -175,17 +175,17 @@ function cCathedral() {
   // defiled: claw marks down the stone
   for (const [sx, sy] of [[x1 - 5, top + 12], [x0 + 2, top + 20]]) for (let k = 0; k < 6; k++) put(sx + (k >> 1), sy + k, 0.12, M_STONE, 0);
 }
-// the angel's ribs: three pairs rising from behind the block and arching over the cathedral
-function cAngelRibs(front) {
-  const ribs = [[66, 2, 6], [96, 10, 5], [126, 24, 4]];
+// the angel's ribs: three pairs rising from behind the block and arching over the cathedral. All of it is the back layer, drawn
+// before the ground and everything that stands, so nothing is ever crossed by a rib (Paweł, 2026-12-05); big, to fill the sky
+function cAngelRibs() {
+  const ribs = [[92, -4, 9], [138, 8, 8], [184, 22, 7]], base = 120;   // [half-span, crown, thickness]
   for (const [rx, top, w] of ribs) {
-    for (let k = 0; k <= 200; k++) {
-      const q = k / 200 * Math.PI, x = IS.ox - Math.cos(q) * rx, y = 84 - Math.sin(q) * (84 - top);
-      if (front ? (q > 0.6 && q < 2.54) : (q <= 0.6 || q >= 2.54)) continue;
-      for (let s = -w; s <= w; s++) { const nx = -Math.cos(q), ny = -Math.sin(q) * 0.7; put(Math.round(x + nx * s), Math.round(y + ny * s), (s < -w * 0.3 ? 0.4 : 0.26) + 0.03 * hash(k, s, 5), M_STONE, 0); }
+    for (let k = 0; k <= 260; k++) {
+      const q = k / 260 * Math.PI, x = IS.ox - Math.cos(q) * rx, y = base - Math.sin(q) * (base - top);
+      for (let s = -w; s <= w; s++) { const nx = -Math.cos(q), ny = -Math.sin(q) * 0.7; put(Math.round(x + nx * s), Math.round(y + ny * s), (s < -w * 0.3 ? 0.58 : 0.4) + 0.03 * hash(k, s, 5), M_STONE, 0); }
     }
   }
-  if (front) { ellipse(IS.ox, 4, 3, 2, 0.95, M_DANGER, 1); tl(IS.ox, 6, 40, 0.6, LOREC.crimson); }
+  ellipse(IS.ox, 4, 3, 2, 0.95, M_DANGER, 1); tl(IS.ox, 6, 40, 0.6, LOREC.crimson);   // the heart-light at the crown
 }
 // the homes: stacks of mismatched iso rooms, 1 to 5 high, set back and jutting, crammed into every free cell
 const C_HOMES = [];
@@ -338,7 +338,7 @@ function cPlanSheet(sp) {
 function buildC(L) {
   C_SPARK.length = 0;
   CDEP = new Float32Array(W * H).fill(-1); L.noShadow = true; L.amb = [0.76, 0.78, 0.98];
-  cSky(); cAngelRibs(false); cCut(); cGround();
+  cSky(); cAngelRibs(); cCut(); cGround();
   // everything that stands, back to front
   cPlanHomes();
   const items = [];
@@ -349,7 +349,6 @@ function buildC(L) {
   items.push({ d: 140, f: () => { const V0 = L.V.slice(); cSaint(); for (let k = 0; k < V0.length; k++) if (L.V[k] !== V0[k] && CDEP[k] < 140) CDEP[k] = 140; } });
   items.sort((a, b) => a.d - b.d);
   for (const it of items) it.f();
-  cAngelRibs(true);
   L.DEP = CDEP; CDEP = null;
   return C_SPOTS;
 }

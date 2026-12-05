@@ -6,7 +6,7 @@
 [town-iso.md](town-iso.md), Paweł's v4). A 108 x 108 block of the town in the angel's chest, filling the battle area
 (334 x 232 on the grid), seen from a 2:1 iso camera, standing as a solid block of stone in the night. The
 Defiled Cathedral stands at the head of a big square, its great door to you (rose window, archivolts, the leaves ajar
-on crimson, steps down into a forecourt), the angel's ribs arching over it to a crimson heart-light; the eight
+on crimson, steps down into a forecourt), the angel's ribs behind it, three big pairs arching across the whole sky (the back layer: nothing is ever drawn behind a building's front, #274; the crimson heart-light at their crown shows only where the cathedral leaves a gap); the eight
 buildings stand in two rows of four along the back edges, facing the square: left (from the cathedral out) Merchant,
 Appraiser, Training Grounds, Library; right Auction House, Salvage Forge, Inn, Treasury. Each reads as its trade by
 its own look with its work on the pavement in front (town-iso.md §3); an unbuilt plot is a parchment plan pinned flat
