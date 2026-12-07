@@ -33,16 +33,8 @@ export function startQueuedStill(): boolean {
 }
 /** A still is on (or held, waiting for the RPG): what is under it waits too (the floor map's away pick, its clicks). */
 export const stillOn = () => !!S.g.night?.still;
-/** No tutorial callout shows (or waits on screen) while a still plays, or while the cathedral's doors open onto the_fall. */
-export const stillHolds = () => stillOn() || (S.g.night?.gate != null && fallDue());
-/** the_fall (the stills handoff 3): due on a save that hasn't seen it, at a run that starts at floor 1. */
-export const fallDue = () => !S.g.tipsSeen.includes(seenKey('the_fall')) && (S.g.startFloor ?? 1) === 1;
-/** The cathedral's doors have opened and the town is dark (gate.ts): play the_fall if it is due. True while it holds the run. */
-export function fallAtDoors(): boolean {
-  if (!fallDue()) return false;
-  const n = N(); if (!n.still) n.still = { id: 'the_fall', t: 0, skip: null };
-  return true;
-}
+/** No tutorial callout shows (or waits on screen) while a still plays. */
+export const stillHolds = () => stillOn();
 
 export function skipStill(): boolean {
   const s = S.g.night?.still;

@@ -111,7 +111,7 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   sound (only the cues from 27 on; the theme from its offset there and the rain, both faded in over 1.5 s,
   `LAUNCH_LOGIN_SOUND_FADE_SEC`, and out over the fast part). F1's "Skip
   the launch" goes straight to its end and stops its sound; the bot sims and `test/` skip it. **Skip intro** (#191,
-  testing only, `TEST_SKIP_INTRO`: on in the playtest build, off in the release build, `npm run build:release`): a small dashed button in the game chat while the launch and the
+  testing only, `TEST_SKIP_INTRO`: on in the playtest build, off in the release build, `npm run build:release`): a small dashed button in the lower left of the screen (the phone sits on the right for the intro; above the opener's text box, above the night view's room label) while the opener, the launch and the
   boys' chat hold the night; a click ends the launch (its sound stopped) and puts the chat down (it stays in The Boys'
   thread): the town, the night running. `python3 test/skipintro.py`. Its sound and music: [screen.md](screen.md), Audio.
 - **The boys' chat between the calls** (#109, #248; `data/boys.ts`, `systems/boys.ts`): the real-life moments post a line
@@ -555,8 +555,7 @@ happening.
   - **Pause, How to play** is the record: every callout banked so far, title and line, in five tabs (Your party,
     Hiding, Excel, Phone and home, You), newest first; How to hide's pictures at the top of Hiding (only those met);
     tonight's three stars in its corner; **Show tutorials again** (clears the bank) and **Tutorials: on / off**.
-  - **A still holds every callout** (dungeon.md, Wipes, Stills): while one plays, or the cathedral's doors open onto the
-    first descent's `the_fall`, no callout starts, and one up steps aside and comes back after. Show tutorials again never
+  - **A still holds every callout** (dungeon.md, Wipes, Stills): while one plays, no callout starts, and one up steps aside and comes back after. Show tutorials again never
     replays a still.
   - **Bots and sims run with tutorials off:** the headless sims never turn it on, and under automation
     (`navigator.webdriver`, the Playwright bots) it stays off unless a test asks (`window.__lnTutorials`). Seeded

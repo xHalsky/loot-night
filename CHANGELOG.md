@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.195.0 (2026-12-07)
+
+**"The Judgment" still is out of the game for now; Skip intro moves to the lower left** (#266, W7; `claude/loot-night-judgment-still-issue.md`).
+- `the_fall` no longer plays between the cathedral doors and floor 1: the first run goes straight down, as before 0.180.0. Gone with it: the party holding at the doors for the still (the 5 s hold), the `stillHolds` clause for the doors,
+  `fallAtDoors` / `fallDue`, and the `__lnDay` hook's seen-flag push. Tutorial callouts start as with no still. A save that already has `the_fall` seen keeps the flag. It comes back at the first descent to floor 6, together with the Ossuary (W7); the trigger is not built.
+- Kept: the `STILLS.the_fall` entry (with a comment pointing to W7), its placeholder picture, its source in `tools/art/src/`, the fake pass parameters, F1's "The Fall". `gaoler_dead`, `gaoler_thrown_out` and the still component's rules are untouched.
+- Release build: `PLACEHOLDER_ART` entries take a `parked` flag; a parked one is exempt from the missing-`own/` check and from the title's "placeholder art" line, so `npm run build:release` no longer fails for `own/the_fall.png`. Its stand-in bytes are still blanked in release builds.
+- Seeded sims (good and idle, seeds 1 to 3, and a 3-night run): byte for byte identical to 0.194.0 (the bots go through `travelToDungeon`, never the gate).
+- Tests: `test/stills.ts` (the doors cases became "disabled" cases), `test/placeholder.ts` (parked), `test/stillsplay.py` (F1 hook plays it in town; the first click goes straight to floor 1; `gaoler_dead` as before), `test/pickup.py` (no seen flag). `npm test` 63 of 63, `npx tsc` clean.
+- **Skip intro** (testers' button) moved from the game chat on the right to the lower left of the screen, since the phone sits on the right for the intro: above the opener's text box and above the night view's room label.
+
 ## 0.194.0 (2026-12-07)
 
 **The turn: one window at a time, no bar, readouts from the boot** (#283, P4; spec `claude/loot-night-turn-fixes.md`, Paweł's playtest of 2026-12-07).

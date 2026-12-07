@@ -340,7 +340,7 @@ prologueCanvas.addEventListener('pointerleave', () => { proHot = -1; });
 const actions: Record<string, (arg: string) => void> = {
   newGame: () => {
     wipeSave(); S.g = initialState(); plog('newgame', {}); const day = (window as unknown as { __lnDay?: number }).__lnDay;
-    S.g.day = day ?? 0; if (day != null) S.g.tipsSeen.push('still:the_fall');   // __lnDay: the tests start on a later night (test only), past the first descent
+    S.g.day = day ?? 0;   // __lnDay: the tests start on a later night (test only)
     if (day == null && tutLive() && !tutFlagged('prologue')) { prologueBegin(); return; }   // the opener (#271): the first time, before the launch
     startNight();
   },
@@ -464,7 +464,7 @@ const actions: Record<string, (arg: string) => void> = {
   cuddle: a => cuddleAnswer(a === '1'),
   cuddleQuit: () => endCuddle(null),
   dbgGaoler: () => { const n = N(); if (n.location !== 'dungeon' || n.fallen) return; S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:gaoler_dead' && k !== 'gaoler:dead'); S.g.gaolerDown = false; gaolerFirstKill(); n.enemies = []; n.reserve = []; n.pack = null; debugEndFloor(); },   // his first kill, forced: the still before the map (#256)
-  dbgFall: () => { const n = N(); S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:the_fall'); n.still = { id: 'the_fall', t: 0, skip: null }; },   // the premise still, again (the stills handoff)
+  dbgFall: () => { const n = N(); S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:the_fall'); n.still = { id: 'the_fall', t: 0, skip: null }; },   // the premise still, again (a dev hook: the_fall is disabled in play, parked as W7)
   dbgMom: () => spawnInterrupt('mom', true),
   dbgBoss: () => spawnInterrupt('boss', true),
   dbgCall: a => spawnInterrupt(a as 'courier', true),

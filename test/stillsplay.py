@@ -1,5 +1,5 @@
-# The two stills in the real game (#256 6.6; claude/loot-night-stills-handoff.md 5): the_fall at a save's first descent (the
-# cathedral's doors) and gaoler_dead after the Gaoler's first kill (the F1 panel's "Gaoler dies"). Each: the picture over the
+# The two stills in the real game (#256 6.6; claude/loot-night-stills-handoff.md 5): the_fall (disabled in play, parked as W7: the
+# first cathedral click goes straight down; the F1 hook still plays it) and gaoler_dead after the Gaoler's first kill (the F1 panel's "Gaoler dies"). Each: the picture over the
 # battle area, the card rising with its crimson last line, its sound, no skip before 2 s, a click skips after, seen saved, and
 # what comes next (floor 1; the floor map). Run after `npm run build`. Stills in test/shots/stillsplay_*.png
 import asyncio, os, io, base64
@@ -62,17 +62,18 @@ async def main():
         await pg.evaluate(GO, 'newGame'); await pg.wait_for_timeout(300); await pg.evaluate(GO, 'skipIntro'); await pg.wait_for_timeout(300)
         await pg.evaluate("()=>window.__lootnight.audio.init()"); await pg.wait_for_timeout(1500)
         await ev(QUIET)
-        await ev("g.tipsSeen = g.tipsSeen.filter(k => k !== 'still:the_fall'); 0")   # this save's first descent (the test hook marks it seen)
-        # ---- the_fall: the doors open, the town goes dark, the still; the party waits at the doors
-        await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(1700)
-        check(await ev("n.location") == 'town', 'the_fall: the party waits at the doors (still in town)')
+        # ---- the_fall's picture and card still play from the dev hook (F1), for W7: the same component, its placeholder (in town, as it first did)
+        await pg.evaluate(GO, 'dbgFall'); await pg.wait_for_timeout(200)
         await play(pg, ev, 'the_fall', 'thunder_far', 'the_fall')
-        for _ in range(40):
+        await ev("g.tipsSeen = g.tipsSeen.filter(k => k !== 'still:the_fall'); 0")
+        # ---- and it is out of the game (parked as W7): the first cathedral click goes doors, then floor 1, no still and no hold
+        await pg.evaluate(GO, 'portal'); seen_still = False
+        for _ in range(60):
+            if await ev("!!n.still"): seen_still = True
             if await ev("n.location === 'dungeon'"): break
             await pg.wait_for_timeout(100)
-        check(await ev("n.location === 'dungeon' && n.floor === 1"), 'the_fall: then floor 1')
-        await ev("n.location = 'town'; n.gate = null; 0"); await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(1800)
-        check(await ev("!n.still && n.location === 'dungeon'"), 'the_fall: never twice on a save')
+        check(await ev("n.location === 'dungeon' && n.floor === 1") and not seen_still, 'the first cathedral click: the doors, then floor 1, no still and no hold at the doors')
+        check(await ev("!g.tipsSeen.includes('still:the_fall')"), 'the_fall is not marked seen by it')
         # ---- gaoler_dead: the F1 panel's Gaoler dies: his first kill, the still before the floor map
         for _ in range(80):
             if await ev("n.phase") in ('battle', 'walk'): break

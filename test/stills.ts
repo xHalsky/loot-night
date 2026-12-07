@@ -1,8 +1,8 @@
-// The stills (#256 6.6; the stills handoff, claude/loot-night-stills-handoff.md): the two entries and the_fall's rules.
+// The stills (#256 6.6; the stills handoff, claude/loot-night-stills-handoff.md): the two entries, the component's rules, and that
+// the_fall is out of the game (parked as W7).
 //   - both entries: the card's three lines, their sound, 'once'; their pictures exist (placeholder) and are listed for the guard
-//   - the_fall: the first time a save's party goes through the cathedral doors to a run at floor 1, after the doors open and
-//     before the floor loads; the party waits at the doors until it has played on screen; held while the RPG is away; skippable
-//     from 2 s; never twice on a save; not at a checkpoint run; a new game plays it again
+//   - the_fall is disabled (2026-12-07, parked as W7 for floor 6): the first cathedral click, a checkpoint run and a save that has it
+//     seen all go straight down; its flag is kept; the component's rules still hold on its data (away holds it, skip from 2 s, seen saved)
 //   - no tutorial callout overlaps a still: one up steps aside and comes back after; none starts under it
 // Run: npx tsx test/stills.ts
 import { existsSync } from 'node:fs';
@@ -32,31 +32,29 @@ for (const [id, card, sound] of [['gaoler_dead', ['THE GAOLER FALLS', 'Nobody th
   ok(!d.card.some(l => /—/.test(l)), `${id}: no em dash in its card`);
 }
 
-// ---- the_fall at the cathedral's doors
-{ const n = fresh(); setTutLive(true);
+// ---- the_fall is disabled (Paweł, 2026-12-07; parked as W7 for floor 6): the first cathedral click goes straight down
+{ const n = fresh(); setTutLive(true); ok(!S.g.tipsSeen.includes('still:the_fall'), 'a fresh save has not seen it');
   openCathedral(); step(T.GATE_SEC - 0.1);
-  ok(n.location === 'town' && !n.still, 'the doors open: no still yet');
+  ok(n.location === 'town' && !n.still && !stillHolds(), 'the doors open: no still, nothing held for one');
   step(0.2);
-  ok(n.location === 'town' && n.still?.id === 'the_fall', 'the town gone dark: the_fall plays, before the floor loads');
+  ok(n.location === 'dungeon' && n.floor === 1 && !n.still && n.gate == null, 'the doors, then floor 1 at GATE_SEC: no still, no hold at the doors');
+  ok(!S.g.tipsSeen.includes('still:the_fall'), '...and it is not marked seen by a run that never played it'); }
+{ const n = fresh(); S.g.checkpoints = [1, 6]; S.g.startFloor = 6;
+  openCathedral(); step(T.GATE_SEC + 0.2);
+  ok(!n.still && n.location === 'dungeon', 'a run from a checkpoint (floor 6): straight down too (W7 is not built)'); }
+{ const n = fresh(); S.g.tipsSeen.push('still:the_fall');
+  openCathedral(); step(T.GATE_SEC + 0.2);
+  ok(S.g.tipsSeen.includes('still:the_fall') && !n.still && n.location === 'dungeon', 'a save that has it marked seen keeps the flag (W7 will reuse it)'); }
+
+// ---- the still component's rules, on the_fall's data (a dev hook starts it; nothing in play does): away holds it, skip from 2 s, seen saved
+{ const n = fresh(); n.location = 'dungeon'; n.phase = 'walk'; n.still = { id: 'the_fall', t: 0, skip: null };
   n.monitor = 'excel'; step(3);
-  ok(n.still?.t === 0 && n.location === 'town' && n.gate != null, 'away (Excel): held at its start, the party waiting at the doors');
+  ok(n.still?.t === 0, 'away (Excel): held at its start');
   n.monitor = 'rpg'; step(T.STILL.skipAt - 0.2);
   ok(!skipStill(), 'no skip before 2 s');
   step(0.3); ok(skipStill(), 'skippable from 2 s');
   step(T.STILL.skipSec + 0.1);
-  ok(!n.still && S.g.tipsSeen.includes('still:the_fall'), 'played (skipped after 2 s on screen): seen, saved with the save');
-  step(0.1); ok(n.location === 'dungeon' && n.floor === 1, 'then the run starts at floor 1');
-  // the next run, the same save: never again
-  n.location = 'town'; n.gate = null; openCathedral(); step(T.GATE_SEC + 0.2);
-  ok(!n.still && n.location === 'dungeon', 'the next run on the same save: no still, straight down'); }
-
-{ const n = fresh(); S.g.checkpoints = [1, 6]; S.g.startFloor = 6;
-  openCathedral(); step(T.GATE_SEC + 0.2);
-  ok(!n.still && n.location === 'dungeon', 'a run from a checkpoint (floor 6) on a save that never saw it: not the first descent, no still'); }
-
-{ const n = fresh(); ok(!S.g.tipsSeen.includes('still:the_fall'), 'a new game forgets it');
-  openCathedral(); step(T.GATE_SEC + 0.2); ok(n.still?.id === 'the_fall', '...and plays it again at its first descent');
-  step(T.STILL.end + 0.1); ok(!n.still && n.location === 'dungeon', 'to its end: then floor 1'); }
+  ok(!n.still && S.g.tipsSeen.includes('still:the_fall'), 'played (skipped after 2 s on screen): seen, saved with the save'); }
 
 // ---- no tutorial callout over a still
 { const n = fresh(); setTutLive(true); n.location = 'dungeon'; n.phase = 'walk';
@@ -69,7 +67,7 @@ for (const [id, card, sound] of [['gaoler_dead', ['THE GAOLER FALLS', 'Nobody th
   step(0.5); ok(tutCur()?.id === 'steps', 'the Lesson comes back after it'); }
 
 { const n = fresh(); setTutLive(true); tut('flow');
-  openCathedral(); step(T.GATE_SEC * 0.5); ok(stillHolds(), "the doors opening onto the_fall already hold the tutorial (nothing starts that the still would cut)"); n; }
+  openCathedral(); step(T.GATE_SEC * 0.5); ok(!stillHolds(), "the doors opening hold nothing: no still is waiting for them"); n; }
 
 console.log(fails ? `${fails} FAIL` : 'all ok');
 process.exit(fails ? 1 : 0);

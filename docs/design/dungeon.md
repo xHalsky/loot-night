@@ -646,16 +646,20 @@ runs the clock, `render/page/fallen.js` draws it.
   - `gaoler_thrown_out`: inside his scene, every time until his kill; the rain under it.
   - `gaoler_dead`: once, after his first kill (THE GAOLER FALLS / Nobody throws you out now. / A wipe takes what you wear.);
     his keys rattle once and stop.
-  - `the_fall`, the premise: once, the first time a save's party goes through the cathedral doors to a run at floor 1, after
-    the doors open and the town has gone dark, before floor 1 loads (THE JUDGMENT / Iron angels fell burning and died where
-    they landed. / Ravenhold was built on one of them.); the launch's far thunder under it, low and pitched down. The party
-    waits at the doors until it has played on screen (away, it is held); a run from a checkpoint is not the first descent;
-    a new game plays it again, a replay of the same save does not. My call, for Paweł: not in the prologue, the launch or
-    the title (the first minute is long already); it is one trigger line to move (`systems/gate.ts`).
-  - **No tutorial callout overlaps a still:** while one plays (or the doors open onto `the_fall`) nothing starts, and one up
+  - `the_fall`, the premise (THE JUDGMENT / Iron angels fell burning and died where they landed. / Ravenhold was built on one of them.;
+    the launch's far thunder under it, low and pitched down): **disabled, parked as W7** (Paweł, 2026-12-07). On the first
+    cathedral click it was a lore card landing on the player's first real action, after an already front-loaded start, so the
+    first run goes doors, then floor 1, as before 0.180.0: no still, no hold at the doors. It comes back at the first descent to
+    floor 6, past the Gaoler, built together with the Ossuary (`claude/loot-night-judgment-still-issue.md`; that trigger is not
+    built). Rejected: the first click (above), the prologue, the launch and the title (the first minute is long already). What
+    stays: its data entry (`data/stills.ts`), its placeholder picture, its source in `tools/art/src/` and the fake pass
+    parameters, F1's "The Fall"; a save that already has it seen keeps the flag. Un-parking is one `queueStill('the_fall')` at
+    the new trigger plus `parked` off in `config/placeholders.ts` (a parked placeholder is exempt from the release build's
+    missing-art check and from the title's "placeholder art" line; its bytes still never ship).
+  - **No tutorial callout overlaps a still:** while one plays nothing starts, and one up
     steps aside (a Pointer read past half its time counts as shown) and comes back after. "Show tutorials again" never
     replays a still (stills are a story beat, saved in the save, not in the tutorial's bank).
-  - F1's "Gaoler dies" forces his first kill (his still before the map); "The Fall" plays the premise again.
+  - F1's "Gaoler dies" forces his first kill (his still before the map); "The Fall" plays the premise (a dev hook while it is parked).
 - **Their pictures:** `src/assets/scenes/own/<id>.png` (Paweł's final art, at 334 x 232, in the palette) wins over
   `placeholder/<id>.png`, made by `tools/art/fakepass.py` from his retouched AI test images in `tools/art/src/`: crop by a
   share from the top (`--offset`), grade (`--gamma` 0.9, `--contrast` 1.15), box-filter to 334 x 232, Moonwell 32 read from

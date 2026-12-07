@@ -20,7 +20,7 @@ async def main():
         ev = lambda js: pg.evaluate(EV, js)
         await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(600)
         await pg.evaluate(GO, 'newGame'); await pg.wait_for_timeout(300); await pg.evaluate(GO, 'howtoClose')
-        await ev("g.realLifeOff = true; g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map','still:the_fall'); 0")   # the_fall seen: this test is about loot
+        await ev("g.realLifeOff = true; g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map'); 0")
         await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(2500)
         r = await pg.evaluate("()=>{const r=document.getElementById('rpgArea').getBoundingClientRect(); return [r.left,r.top,r.width/334]}")
         X = lambda gx: r[0] + gx * r[2]; Y = lambda gy: r[1] + gy * r[2]
