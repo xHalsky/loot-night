@@ -40,9 +40,9 @@ function smGlass(x, y, w, h, o = {}) {
 const smClose = (x, y) => { rectI(x, y, 10, 10, P.s2); frameI(x, y, 10, 10, P.s3); glyph('cross', x + 3, y + 3, P.u5); };
 // a gold button (the next action) and a plain one; a key cap after the label when given
 function smBtn(x, y, w, label, o = {}) {
-  const gold = o.gold, h = 13;
+  const gold = o.gold, h = 13, face = gold ? (o.hot ? P.pale : P.gold) : P.s2;   // hot (P4): one step lighter under the pointer
   rectI(x + 1, y + 1, w - 2, h, gold ? P.copper : P.void);
-  rectI(x + 1, y, w - 2, h, gold ? P.gold : P.s2); rectI(x, y + 1, w, h - 2, gold ? P.gold : P.s2);
+  rectI(x + 1, y, w - 2, h, face); rectI(x, y + 1, w, h - 2, face);
   if (!gold) { rectI(x + 1, y, w - 2, 1, P.s3); }
   const cw = o.key ? measure(o.key, 'tiny') + 6 : 0, lw = measure(label, 'tiny'), tx0 = Math.round(x + w / 2 - (lw + (cw ? cw + 4 : 0)) / 2);
   text(label, tx0, y + 4, 'tiny', gold ? P.void : P.moon);
@@ -513,7 +513,7 @@ function drawTut(ctx, o, t) {
     if (hu) body.forEach((l, k) => text(l, x + 10, y + 19 + k * 9, 'tiny', P.moon));
     else body.forEach((l, k) => text(l, x + 8, y + 17 + k * 8, 'tiny', P.moon));
     if (foot) text(foot, x + 8, y + h - 11, 'tiny', P.s5);
-    if (hu) smBtn(x + w / 2 - 40, y + h - 20, 80, 'Got it', { gold: true });
+    if (hu) smBtn(x + w / 2 - 40, y + h - 20, 80, 'Got it', { gold: true, hot: o.hot });
     if (place) { const at = tutShift(place.arrow, b); tutArrow(at.x, at.y, place.arrow.dir); }   // last: over the callout's shadow and the dim
   });
   ctx.drawImage(L, 0, 0);

@@ -269,10 +269,9 @@ function sayBubble(str, open = false) {
   lines.forEach((l, k) => text(l, Math.round(cx), Math.round(cy - lines.length * 4) + 1 + k * 8, 'tiny', C9.plum, { align: 'c' }));
 }
 function herUILive(st, t) {
-  // the first Monday's allowance and turn (#272): her panel is only the door and her TV; her window (the turn's question)
-  // and her voice come, the readouts (her name and mood, the heard line, her note, the stats) with her routine
-  const bare = !!st.bare;
-  if (!bare) {   // header over the dark wall: a rose heart and her name; her mood in a pill
+  // P4 (#283): the whole band is drawn from the first frame, the first Monday's allowance and turn included (the old
+  // `bare` panel skipped it, and the reused ImageData kept the last window's pixels there: a frozen question)
+  {   // header over the dark wall: a rose heart and her name; her mood in a pill
     heart9(4, 4, true);
     text('Babe', 14, 2, 'head', C9.pink, { shadow: C9.void });
     const [mc, mw] = MOOD9[st.mood] || MOOD9.happy, pw = measure(mw, 'tiny') + 8;
@@ -281,12 +280,12 @@ function herUILive(st, t) {
     hhit(HP_W - 4 - pw, 3, pw, 10, '', '', 'mood');
   }
   // the UI band
-  if (!bare || st.win || st.chat) {
+  {
     rectI(0, 266, HP_W, HP_H - 266, C9.plum);
     for (let x = 0; x < HP_W; x++) { putI(x, 266, C9.purple); putI(x, 267, chk(x, 267) ? C9.purple : C9.plum); }
   }
   const hk = st.hover || '';
-  if (st.heard && !st.chat && !bare) {   // ♫ KETTLE · kitchen · now; ? Nothing yet. Listen.; the headset: you hear nothing
+  if (st.heard && !st.chat) {   // ♫ KETTLE · kitchen · now; ? Nothing yet. Listen.; the headset: you hear nothing
     const H0 = st.heard;
     if (H0.glyph === '?') text('?', 5, 270, 'tiny', C9.lilac); else g9(H0.glyph === 'hs' ? 'hs' : 'note', 4, 270, C9N(H0.glyphCol, C9.lilac));
     runs9(H0.parts.map(([s, c]) => [s, C9N(c, C9.lilac)]), 13, 270);
@@ -311,7 +310,7 @@ function herUILive(st, t) {
   } else if (st.win) {   // a window of hers: a label, the seconds at the right, her line, a bar, her answers as pills
     const A = st.win, lines = A.line ? wrap9(A.line, 128).slice(0, 2) : [], bh = A.bar != null ? 9 + (A.barLabels ? 7 : 0) : 0;
     const pw = (A.pills || []).map((q) => Math.max(measure(q.name, 'tiny'), measure(q.cost || '', 'tiny')) + 9), stack = pw.reduce((a, b) => a + b + 4, 3) > 141;   // two pills that don't fit side by side stack (#272)
-    const ph = A.pills ? (stack ? A.pills.length * 19 + 2 : 21) : 0;
+    const pitch = A.slim ? 13 : 19, ph = A.pills ? (stack ? A.pills.length * pitch + 2 : A.slim ? 14 : 21) : 0;   // slim (P4, #283): the turn's question, name-only pills, so the window ends above the stats
     const y = A.top ?? 279, h = 13 + lines.length * 8 + bh + ph + 2;
     win9(3, y, 141, h, A.warm ? { fill: C9.beige, edge: C9.brown } : {});
     if (A.line2 === 'alarm') { const on = Math.floor(t * 4) & 1; for (let i = 5; i < 142; i++) putI(i, y + 2, (chk(i, 0) ^ on) ? C9.crimson : C9.moon); }
@@ -332,11 +331,12 @@ function herUILive(st, t) {
       let px = 7;
       A.pills.forEach((q, k) => {
         const w = pw[k];
-        pill9(px, yy, w, 18, q.name, q.cost, { hover: hk === q.act + ':' + q.arg });
-        hhit(px, yy, w, 18, q.act, q.arg, q.tip || ''); if (stack) yy += 19; else px += w + 4;
+        const ph1 = A.slim ? 12 : 18;
+        pill9(px, yy, w, ph1, q.name, q.cost, { hover: hk === q.act + ':' + q.arg });
+        hhit(px, yy, w, ph1, q.act, q.arg, q.tip || ''); if (stack) yy += pitch; else px += w + 4;
       });
     }
-  } else if (st.note && !bare) {   // her note: what she is up to as far as you can tell
+  } else if (st.note) {   // her note: what she is up to as far as you can tell
     const N0 = st.note, y = 279, warn = N0.tone === 'warn', alarm = N0.tone === 'alarm';
     win9(3, y, 141, 29, warn || alarm ? { fill: C9.beige, edge: C9.brown } : {});
     if (warn) for (let i = 5; i < 142; i++) putI(i, y + 2, chk(i, 0) ? C9.gold : C9.moon);
@@ -352,7 +352,6 @@ function herUILive(st, t) {
     });
   }
   if (st.say) sayBubble(st.say.text, st.say.open);   // what she says, from behind the door (#139)
-  if (bare) return;
   // stats: fixed slots at the bottom
   const HS = st.stats, sy = 331;
   text('Mood', 4, sy, 'tiny', C9.beige);   // her Mood as hearts: they drain as she gets upset (#223; was Patience)
@@ -371,7 +370,7 @@ function drawHerLive(src, st, t) {
   if (!HER_CANVAS) { HER_CANVAS = document.createElement('canvas'); HER_CANVAS.width = HP_W; HER_CANVAS.height = HP_H; }
   // the UI is drawn again only when what it shows changes (its blinking lines tick at 4 Hz)
   const blink = st.note?.tone === 'alarm' || st.win?.line2 === 'alarm' ? Math.floor(t * 4) & 1 : 0;
-  const key = JSON.stringify([st.mood, st.heard, st.note, st.win, st.chat, st.buttons, st.stats, st.hover, st.gwTag, st.say, st.bare, blink, st.win && (st.win.pink || st.win.line2) ? Math.floor(t * 8) : 0]);   // a blinking top line redraws
+  const key = JSON.stringify([st.mood, st.heard, st.note, st.win, st.chat, st.buttons, st.stats, st.hover, st.gwTag, st.say, blink, st.win && (st.win.pink || st.win.line2) ? Math.floor(t * 8) : 0]);   // a blinking top line redraws
   if (!HER_UI || HER_UI.key !== key) {
     setRes(HP_W, HP_H); CLIP = null;
     const G = buf('herPC', HP_W, HP_H); G.I.fill(-1); bind(G);

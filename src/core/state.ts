@@ -103,6 +103,9 @@ export interface TurnState {
   pick?: number;             // the pill chosen (0, 1)
   excelOn: boolean;          // Excel's taskbar button and Tab work (from the lie)
   seenExcel: boolean;        // he has been in Excel since it opened
+  re?: number;               // P4 (#283): seconds since the answer (the reply types, holds, her window closes at `shut`)
+  shut?: number;             // ...when her window closes (its typing and hold; a hurry brings it forward)
+  lie?: boolean;             // the `lie` Heads-up has been asked for: only once Excel is up and nothing else is modal
   townT: number;             // seconds in town before the first run (the boys' nudge)
   nudged: boolean;
   ran?: boolean;             // the party has been down once (the town's other buildings open)

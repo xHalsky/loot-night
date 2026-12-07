@@ -1,6 +1,6 @@
 import { T } from '../config/tuning';
 import { S, N } from '../core/state';
-import { say } from '../core/fx';
+import { say, fmtClock } from '../core/fx';
 import { sfx } from '../ui/audio';
 import { altTab } from './excel';
 import { startRoutine } from './apartment';
@@ -19,8 +19,29 @@ export const turnStage = () => N()?.turn?.stage;
 export const allowanceOn = () => N()?.turn?.stage === 'allow';
 /** Her routine, her visits and her Mood's drift are held (until the lie has opened Excel and its Tab back, or a while). */
 export const turnHolds = () => { const t = N()?.turn; return !!t && t.stage !== 'done'; };
-/** Her panel shows only the door and her TV; the readouts come in when her routine does. */
-export const turnBare = turnHolds;
+/** P4 (#283): the overlay's log of the turn, each step with the clock (F1). */
+export const turnLog: { clock: string; step: string }[] = [];
+const logStep = (step: string) => { turnLog.push({ clock: fmtClock(N().clock), step }); if (turnLog.length > 30) turnLog.shift(); };
+const REPLY_LINE = "Mhm. Don't stay up too late.";
+/** Her reply as far as it is typed (the window shows it; the typing is T.TURN_TYPE_CPS). */
+export const turnReply = () => REPLY_LINE.slice(0, Math.floor((N()?.turn?.re ?? 0) * T.TURN_TYPE_CPS));
+export const turnReplyDone = () => turnReply().length >= REPLY_LINE.length;
+const typeEnd = () => REPLY_LINE.length / T.TURN_TYPE_CPS;
+/** Her window is up: the question (no bar, no seconds: it can't cost anything), then her reply until it has typed and held. */
+export const turnWindowUp = () => { const t = N()?.turn; return !!t && (t.stage === 'ask' || (t.stage === 'reply' && (t.re ?? 0) < (t.shut ?? 0))); };
+/** Seconds the question (or the reply) has been up: a press right after it came up does nothing. */
+let askedFor = 0;
+/** A click, Enter or Space on her window: at the question, the first answer (both are the lie); on her reply, hurry it (finish
+ *  the typing; on a finished line close the window). Not within TURN_GUARD_SEC of it coming up. */
+export function turnPress() {
+  const n = N(), t = n?.turn;
+  if (!t || !turnWindowUp() || askedFor < T.TURN_GUARD_SEC) return false;
+  if (t.stage === 'ask') { turnAnswer(0); return true; }
+  const re = t.re ?? 0;
+  if (re < typeEnd()) { t.re = typeEnd() + 1e-6; askedFor = 0; return true; }
+  t.shut = re; t.t = Math.min(t.t, T.TURN_SHUT_SEC); logStep('hurried');
+  return true;
+}
 /** Excel isn't there yet (no taskbar button, Tab does nothing). */
 export const excelLocked = () => { const t = N()?.turn; return !!t && !t.excelOn; };
 /** The game crawls while her question is up. */
@@ -41,9 +62,9 @@ function ready(): boolean {
 export function turnAnswer(k: number) {
   const n = N(), t = n.turn;
   if (!t || t.stage !== 'ask') return;
-  t.pick = k === 1 ? 1 : 0; t.stage = 'reply'; t.t = T.TURN_REPLY_SEC;
-  n.say = []; say("Mhm. Don't stay up too late.");
-  sfx.babe(1, 'hallway');
+  t.pick = k === 1 ? 1 : 0; t.stage = 'reply'; t.t = T.TURN_REPLY_SEC; t.re = 0; t.shut = typeEnd() + T.TURN_REPLY_HOLD; askedFor = 0;
+  n.say = [];   // her question's bubble goes; her reply types in her window (P4), no bubble over it
+  sfx.babe(1, 'hallway'); logStep(`answer ${t.pick}: pills gone`);
 }
 
 export function updateTurn(dt: number) {
@@ -57,22 +78,29 @@ export function updateTurn(dt: number) {
       if (t.townT >= T.NUDGE_SEC) { t.nudged = true; boysSay('nudge'); }
     }
     if (ready()) {
-      t.stage = 'ask'; t.t = t.max = T.TURN_ASK_SEC;
+      t.stage = 'ask'; t.t = t.max = T.TURN_ASK_SEC; askedFor = 0; turnLog.length = 0;
       n.say = []; say("Babe? It's nine. You said one hour.", T.TURN_ASK_SEC);
-      sfx.babe(0, 'hallway');
+      sfx.babe(0, 'hallway'); logStep('question up');
     }
     return;
   }
-  if (t.stage === 'ask') { t.t -= dt; if (t.t <= 0) turnAnswer(0); return; }   // unanswered it answers for him: it can't cost anything
+  if (t.stage === 'ask') { askedFor += dt / T.TURN_CRAWL; t.t -= dt;   // (the guard is in real seconds: the game crawls here)
+    if (t.t <= 0) turnAnswer(0); return; }   // unanswered it answers for him: it can't cost anything
   if (t.stage === 'reply') {
-    t.t -= dt;
+    askedFor += dt; t.t -= dt;
+    const was = t.re ?? 0; t.re = was + dt;
+    if (was < typeEnd() && t.re >= typeEnd()) logStep('reply typed');
+    if (was < (t.shut ?? 0) && t.re >= (t.shut ?? 0)) logStep('window closed');
     if (t.t <= 0) {   // Excel opens by itself: he said he was working
-      t.stage = 'excel'; t.t = 0; t.excelOn = true;
+      if ((t.re ?? 0) < (t.shut ?? 0)) { t.shut = t.re; logStep('window closed'); }   // (a reply cut short by the clock: it has closed)
+      t.stage = 'excel'; t.t = 0; t.excelOn = true; logStep('excel opening');
       if (n.monitor === 'rpg') altTab();
-      tut('lie');
     }
     return;
   }
+  // `lie` (the Heads-up) comes only once Excel is up and nothing else is modal: a Heads-up holds the night, and a switch started
+  // under one never finished (the alt-tab blackout swallowed the click on Got it: #283)
+  if (!t.lie && n.monitor === 'excel' && !n.switching) { t.lie = true; logStep('excel up'); tut('lie'); logStep('lie asked'); }
   // excel: her routine stays held until he is back at the game (after his time in Excel), or this long in it
   if (n.monitor === 'excel') { t.seenExcel = true; t.t += dt; }
   if ((t.seenExcel && n.monitor === 'rpg' && !n.switching) || t.t >= T.TURN_EXCEL_MAX_SEC) {

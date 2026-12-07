@@ -593,7 +593,11 @@ export const T = {
   TURN_AT: 21 * 60,               // the first Monday: until this she lets you play (her TV, no visits, requests or Mood changes); then the turn
   TURN_ASK_SEC: 14,               // the turn's question waits this long in game seconds (it crawls, so about four times that in real ones); unanswered it answers "done" for you: it can't cost anything
   TURN_CRAWL: 0.25,               // the game's speed while her question is up (a Lesson's)
-  TURN_REPLY_SEC: 3.6,            // her "Mhm." stays up this long before Excel opens by itself
+  TURN_REPLY_SEC: 3.6,            // from the answer to Excel opening by itself (it was her "Mhm." window; P4 keeps the total, so the seeded sims' Monday doesn't move). Her window closes inside it, after TURN_TYPE + TURN_REPLY_HOLD
+  TURN_TYPE_CPS: 30,              // P4 (#283, 1.2): her reply types into her window at this many characters a second, like the opener's lines
+  TURN_REPLY_HOLD: 1.6,           // ...and stays this long after it has finished typing (*start*); a click, Enter or Space hurries it
+  TURN_SHUT_SEC: 0.5,             // a hurried reply: her window is gone this long (the readouts show) before Excel opens
+  TURN_GUARD_SEC: 0.35,           // a key or click this soon after her question (or her reply) came up does nothing: a held Space or a double click doesn't answer for him
   TURN_EXCEL_MAX_SEC: 45,         // Excel up and the player still in it this long after the turn: the night goes on (her routine starts) with or without his Tab back
   TURN_FIRST_VISIT_SEC: 30,       // the first visit comes this long after the allowance ends, when no tutorial scripts it (the sims)
   NUDGE_SEC: 15,                  // the boys' nudge ("hello?? cathedral."): this long after the town is in with the party still in it

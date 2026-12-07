@@ -397,20 +397,42 @@ happening.
 - **The first Monday's allowance and turn** (#272; spec `claude/loot-night-prologue.md`, approved 2026-12-02, with Paweł's
   corrections of 2026-12-03; `src/systems/turn.ts`, `Night.turn`). The first Monday in story order: she lets you play for an hour,
   then asks, and you lie. **The allowance** is 20:00 to `TURN_AT` (21:00): her TV on the couch, her routine, her visits,
-  her requests and her Mood held (`turnHolds`), Excel not there yet (no taskbar button, Tab does nothing), her panel only
-  the door and her TV (`bare`: no name, mood, heard line, note or stats). The game's clock runs only in the dungeon, so
+  her requests and her Mood held (`turnHolds`), Excel not there yet (no taskbar button, Tab does nothing), her panel whole
+  from the first frame (P4, #283: Babe and a happy Mood pill, "TV · living room · now", her note "On the couch with her show.",
+  Patience and Caught full, Goodwill 0, Noise 0; her stats rest still until 21:00). The game's clock runs only in the dungeon, so
   the hour is about 128 s of it; a still holds it. The town is lit at the cathedral only: the other eight buildings are dimmed,
   unclickable, "Later. The boys are waiting." (`townLocked`, until the party has been down once). If the party is still in
   town `NUDGE_SEC` (15 s) after Let's go, Mike says "hello?? cathedral." (the text bubble over the phone, once).
   **The turn** comes at the first calm moment after 21:00 (the party on a walk or the floor map; never in a fight, a hold,
   a still, a curio, a visit or a minigame): her voice from behind the door in her panel's speech bubble, "Babe? It's nine.
-  You said one hour.", and her window with two pink pills, both the lie ("Almost done!", "Can't, it's work"; nothing is lost
-  either way); the game crawls (`TURN_CRAWL`) for `TURN_ASK_SEC` game seconds, then answers for him. Her "Mhm. Don't stay up
-  too late." (`TURN_REPLY_SEC`), then **Excel opens by itself** (it is now the cover: `lie`, `cover`, `back`), her routine
-  starts with her panel's readouts, and her first visit comes `TURN_FIRST_VISIT_SEC` after he is back at the game (or
+  You said one hour.", and her window with two pink pills, both the lie ("Done! Just work stuff now.", "Can't. The Q4
+  report's due."; nothing is lost either way). **The window has no time bar and no seconds** (P4: the question can't cost
+  anything, so it shows no deadline; the bar first appears on Tuesday); the game crawls (`TURN_CRAWL`) while she waits, and
+  `TURN_ASK_SEC` game seconds of silence answer for him, unseen. **After the answer, in this order, one window at a time**
+  (`turnLog` in the F1 overlay stamps each step with the clock): the pills go on the frame of the click; her reply types in
+  her window ("Mhm. Don't stay up too late.", `TURN_TYPE_CPS`) and holds `TURN_REPLY_HOLD` after it has typed; the window
+  closes and the readouts show; **Excel opens by itself** at `TURN_REPLY_SEC` after the answer (3.6 s: the same total the
+  sims always had, so their seeded Monday doesn't move; a hurried window closes `TURN_SHUT_SEC` before Excel instead); only
+  once Excel is up and no switch is running does `lie` come, then `cover` and `back`. A click on her window, Enter or Space
+  answers the question with the first pill (both are the lie) and hurries her reply (finish the line, then close the
+  window); `TURN_GUARD_SEC` after a window comes up they do nothing, so a held key or a double click doesn't answer for him.
+  Her routine starts, and her first visit comes `TURN_FIRST_VISIT_SEC` after he is back at the game (or
   after `TURN_EXCEL_MAX_SEC` in Excel, so she cannot be avoided). Bots skip the opener and the callouts and play the allowance
   (the sim answers the first pill). "Monday, again" keeps the allowance hour; the opener and the callouts do not repeat
   (Paweł's open question: to ask again if the sims or the playtest make that look wrong).
+  **Why the Heads-up once ignored a click** (#283; root cause, not the guessed one): the turn started the alt-tab to Excel
+  and raised `lie` in the same frame; a Heads-up holds the night, so the switch's timer never ran down, and the blackout
+  that swallows pointer input during a switch swallowed the click on Got it for good (Space is a key, which it doesn't
+  block). Fixed twice: `lie` waits for Excel to be up and not switching, a Heads-up never shows during a switch
+  (`tutorial.ts`), and the blackout lets pointer input through while a Heads-up is up. Her frozen window was a different
+  bug: the old `bare` mode skipped her whole UI band, and the reused pixel buffer kept the last window's pixels (the same
+  skip was the black band under her webcam); `bare` is gone and the band is drawn every frame.
+  **Modals** (`modalsNow()`, `__lootnight.modals`): at most one window of the night's own takes input on a frame (the
+  opener, the caught window, a Heads-up, the how-to, the inspect card, her turn window, a minigame); Got it lightens under
+  the pointer and the cursor is a hand. Click, Enter and Space take the Heads-up, her turn window and the morning;
+  `test/turn.ts` and `test/turnflow.py` (the scripted turn: click, Enter and Space, one window per frame) hold it. Not
+  covered, on purpose: the phone's replies are touch only (decision 54), a Lesson's close box takes a click only (Space is
+  loot there, and a Lesson doesn't hold the game), and her other panel windows (snack run, cuddle) aren't modal.
   Rejected: the whole turn as a window over the monitor (her words stay in her panel); a scripted lie the player cannot
   fail (the pill is his); a 21:00 timer that fires over a fight (the question waits for a calm moment); new art for the town
   (the existing town, dimmed).
@@ -421,10 +443,9 @@ happening.
   |---|---|
   | The monitor (Age of Judgment's launch, 40 s) | 20:00, the first frame |
   | The boys' chat on the phone | 20:00, the phone in your hand low on the right of the desk (`main.ts`, off her panel, off the launch's middle); its nine bubbles land 2.6 s to 37 s (`CHAT_LAUNCH_AT`); the phone goes at Let's go |
-  | Her panel: the shut door, your webcam | 20:00; nothing else (no name, Mood, readouts, note) |
-  | Her TV, her voice, her speech bubble | the allowance (her TV on the couch behind the door); her bubble and moment window at the turn |
-  | Her panel's name, Mood, Caught, Goodwill, Noise, her note | the turn's `done`: her routine starts |
-  | The game chat (the feed, the desk's log) | Ravenhold's welcome line, after the launch (`feedHidden`) |
+  | Her panel: the shut door, your webcam, her name, Mood, Caught, Goodwill, Noise, her TV line and note | 20:00 (P4: the whole band from the first frame, so no black area; the values rest until 21:00) |
+  | Her TV, her voice, her speech bubble | the allowance (her TV on the couch behind the door); her bubble and question window at the turn |
+    | The game chat (the feed, the desk's log) | Ravenhold's welcome line, after the launch (`feedHidden`) |
   | The taskbar: Start, Age of Judgment, the tray (Sleep 23:00+, sound, cash, clock) | 20:00 |
   | The taskbar's Excel button, Tab | the turn's `excel` stage (`excelLocked` until then), with `lie` |
   | The keyboard and its key lights | 20:00 (the lights are the skills' keys; they light when the party uses them) |

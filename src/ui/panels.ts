@@ -19,6 +19,7 @@ import { liveMs } from '../render/liveRpg';
 import { markText, marksIn, MARKS } from '../data/marks';
 import { specialText } from '../systems/affixes';
 import { tutLog, tutCur, tutArrow } from '../systems/tutorial';
+import { turnLog } from '../systems/turn';
 import { cityOutlook } from '../systems/town';
 import {  PRE_BY_ID, type PreId } from '../data/preemptive';
 import { RARITY_COLOR, STAT_LABEL, MAP_INFO, FEATHER } from '../data/items';
@@ -196,6 +197,7 @@ export function debugParts(): { top: string; btns: string; bot: string; board: s
     <div class="row">${btn('dbgEpic', 'Epic', '', 'sm')}${btn('dbgLeg', 'Legend', '', 'sm')}${btn('dbgMap', 'Map', '', 'sm')}${btn('dbgGold', '+1k g', '', 'sm')}</div>
     <div class="row">${btn('dbgMood', 'Mood-20', '', 'sm')}${btn('dbgClock', '+1h', '', 'sm')}${btn('dbgDebt', 'Tired+20', '', 'sm')}${btn('dbgFloor', 'End floor', '', 'sm')}</div><div class="row">${btn('dbgRogue', HERO_NAME.rogue, '', 'sm')}${btn('dbgHook', 'Hook', '', 'sm')}${btn('dbgShove', 'Shove', '', 'sm')}</div><div class="row">${btn('dbgDog', 'Dog', '', 'sm')}${btn('dbgUnplug', 'Unplug', '', 'sm')}${btn('dbgLap', 'Lap', '', 'sm')}</div><div class="row">${btn('dbgGaoler', 'Gaoler dies', '', 'sm')}${btn('dbgFall', 'The Fall', '', 'sm')}${launchT() >= 0 && launchT() < T.LAUNCH_SEC ? btn('dbgSkipLaunch', 'Skip the launch', '', 'sm gold') : ''}</div>`;
   const bot = `${n ? `<div class="dim">tutorial${tutCur() ? ` · up: ${tutCur()!.id}${tutWhich(tutCur()!.variant, tutCur()!.slots)} (${tutCur()!.def.form}) ${tutCur()!.t.toFixed(1)} s · arrow ${tutArrow() || "none"}` : ''} · ${tutLog.slice(-6).map(l => `${l.clock} ${l.id}${tutWhich(l.variant, l.slots)} ${l.form[0]} ${l.secs}s ${l.how}${l.arrow ? ` (arrow ${l.arrow})` : ''}`).join(' · ') || 'none yet'}</div>` : ''}
+    ${n?.turn && turnLog.length ? `<div class="dim">turn · ${turnLog.slice(-8).map(l => `${l.clock} ${l.step}`).join(' · ')}</div>` : ''}
     <div class="dim">${scaleLine()} ${btn('dbgGrid', showGrid() ? 'Hide grid' : 'Show grid', '', 'sm')}</div>
     <div class="dim">Sounds (${soundStatus().loaded}/${soundStatus().files} loaded${soundStatus().failed ? `, ${soundStatus().failed} failed` : ''}; loops toggle)</div>`;
   const board = `<div class="row sfx-board">${soundCues().map(c => btn('dbgSfx', c, c, 'sm')).join('')}</div>

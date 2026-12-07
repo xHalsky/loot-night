@@ -1,6 +1,6 @@
 // Her panel's view (V4, #69; grid doc 7b): what the renderer's her.js drawHerLive needs, read from the game. No rules
 // here, only reading; the texts are the ones her DOM panel had (docs/design/her.md, screen.md).
-import { turnBare } from '../systems/turn';
+import { turnHolds, turnReply, turnReplyDone } from '../systems/turn';
 import { eyesBusy } from '../systems/eyes';
 import { askAwaySec } from '../systems/asks';
 import { lapSitQ } from '../systems/lapsit';
@@ -24,9 +24,12 @@ const up = (s: string) => s.toUpperCase();
  *  a new game from Monday doesn't repeat them; the bank keeps 'night1'). */
 const firstNight = () => S.g.day === 0 && !tutFlagged('night1');
 
+/** P4 (#283): the first Monday's allowance and turn: her TV in the living room, as fresh as it ever is (the readouts show from the boot). */
+const TV_HEARD = { glyph: 'note' as const, parts: [['TV', 'rose'], [' · living room · now', 'lilac']] as [string, Col][] };
 function heard(): { glyph: 'note' | '?' | 'hs'; glyphCol?: Col; parts: [string, Col][] } | null {
   const n = N(), a = n.apt;
   if (n.visit.stage === 'in') return null;   // she is in the doorway: you see her, the last sound does not matter
+  if (turnHolds() && !n.headset) return TV_HEARD;
   const ago = n.threat - a.heardAt;
   const earplugs = n.headset && a.heardWhat === 'STEPS' && ago < 3 && hasLife('earplugs');
   if (n.headset && !earplugs) return { glyph: 'hs', glyphCol: 'cyan', parts: [['Headset on. You hear nothing.', 'cyan']] };
@@ -41,7 +44,7 @@ function heard(): { glyph: 'note' | '?' | 'hs'; glyphCol?: Col; parts: [string, 
 /** Her note, or a window of hers with answers, or her question with your three answers. */
 function middle(hover: string) {
   const n = N(), v = n.visit;
-  let label = 'her', body = n.headset ? 'In the zone. She could be anywhere.' : 'She is busy with her own thing.', tone: 'calm' | 'warn' | 'alarm' = 'calm';
+  let label = 'her', body = n.headset ? 'In the zone. She could be anywhere.' : turnHolds() ? 'On the couch with her show.' : 'She is busy with her own thing.', tone: 'calm' | 'warn' | 'alarm' = 'calm';
   if (v.stage === 'idle' && n.apt.asleep) {   // asleep: the waking meter in her window
     return { win: { label: 'ASLEEP', labelCol: 'purple' as Col, right: n.apt.wake >= T.WAKE_TEXT ? 'stirring' : 'shh', bar: Math.min(1, n.apt.wake / 100), barCol: 'lilac' as Col,
       marks: [T.WAKE_TEXT / 100], barLabels: [[T.WAKE_TEXT / 100, 'texts you'], [1, 'gets up']] as [number, string][], barTip: 'wake' } };
@@ -49,7 +52,7 @@ function middle(hover: string) {
   if (v.stage === 'idle' && firstNight() && n.apt.cued && !n.headset && END_HINT[n.apt.activity]) { label = 'listen'; body = END_HINT[n.apt.activity]; tone = 'warn'; }   // first night: name the tell
   if (n.leanSpotted && v.stage === 'idle') return { win: { label: 'HER', pink: true, line: n.leanSpotted.good ? '"Enjoying the view?" She blushes and turns back.' : '"Enjoying the view, creep?"' } };   // she saw you leaning in (#77)
   if (v.kind === 'tease') return teaseWin();   // she wants you (#85, #89)
-  if (n.turn?.stage === 'ask') return turnWin();   // the first Monday's turn (#272): "You said one hour."
+  if (n.turn?.stage === 'ask' || n.turn?.stage === 'reply') return turnWin();   // the first Monday's turn (#272): "You said one hour.", then her reply in the same window (P4)
   if (v.stage === 'idle' && n.herAsk) return askWin();       // "Babe, towel!", "Babe, bring my wine?" (#93, #88)
   if (v.stage === 'idle' && n.herThanks && !n.pre) return thanksWin();
   if (v.stage === 'far' && !n.headset) { label = 'footsteps'; body = 'Footsteps... is she coming?'; tone = 'warn'; }
@@ -106,8 +109,9 @@ function askWin() {
 /** The turn's question (#272), in her window like her other asks: both answers are the lie, neither costs anything. */
 function turnWin() {
   const t = N().turn!;
-  return { win: {
-    label: 'BABE?', pink: true, right: `${Math.max(0, Math.ceil(t.t))} s`, bar: Math.max(0, t.t / t.max), barCol: 'rose' as Col,
+  if (t.stage === 'reply') { const r = turnReply(); return { win: { label: 'BABE?', pink: true, line: `"${r}${turnReplyDone() ? '"' : ''}` } }; }   // pills gone on the click's frame; her reply types in (P4, 1.2)
+  return { win: {   // no bar and no seconds: the question can't cost anything (P4, 1.1)
+    label: 'BABE?', pink: true, slim: true,
     line: '"It\'s nine. You said one hour."',
     pills: [{ name: 'Done! Just work stuff now.', act: 'turnAnswer', arg: '0', tip: 'turn' }, { name: "Can't. The Q4 report's due.", act: 'turnAnswer', arg: '1', tip: 'turn' }] as Pill[],
   } };
@@ -137,9 +141,8 @@ export function herView(hover = '') {
   const mid = middle(hover), said = n.say?.[0]?.text, shown = (mid as { win?: { line?: string } }).win?.line ?? '';
   return {
     say: said && !shown.includes(said.slice(0, 14)) ? { text: said, open: v.stage === 'in' } : undefined,   // what she says (#139): from behind the door, or above her in the open doorway; not when her window already shows it
-    bare: turnBare() || undefined,   // the first Monday's allowance and turn: only the door and her TV (#272)
     gwTag: tease && (v.gw ?? 0) >= 1 ? `+${Math.floor(v.gw ?? 0)}${v.bed && eyesBusy() ? ' x2' : ''}` : undefined,   // looking at her: Goodwill rises on its bar
-    mood: n.leanSpotted?.good || (tease && v.result === 'kissed') ? 'flustered' : tease && v.bed ? 'sleepy' : n.apt.asleep ? 'asleep' : zone === 'green' ? 'happy' : zone === 'yellow' ? 'annoyed' : 'furious',
+    mood: turnHolds() ? 'happy' : n.leanSpotted?.good || (tease && v.result === 'kissed') ? 'flustered' : tease && v.bed ? 'sleepy' : n.apt.asleep ? 'asleep' : zone === 'green' ? 'happy' : zone === 'yellow' ? 'annoyed' : 'furious',
     heard: heard(),
     ...mid,
     buttons: null,   // Make her tea and the towel went with step 6 (#57): bubble tea and the door seal are in the Home app

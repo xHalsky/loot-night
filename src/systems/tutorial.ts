@@ -152,6 +152,7 @@ function blocked(id: string, d: TutDef): boolean {
   if (visit && !d.visit && !d.urgent) return true;
   if (n.game && !d.game) return true;
   if ((n.monitor === 'excel' || n.switching) && !d.excel) return true;
+  if (d.form === 'headsup' && n.switching) return true;   // P4 (#283): a Heads-up holds the night, so a switch under it never ends (and the blackout takes the click)
   if (n.lean && id !== 'lean2' && id !== 'lean3') return true;
   return block(id, d);
 }

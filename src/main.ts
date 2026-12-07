@@ -86,7 +86,7 @@ import { triggerDog, triggerUnplug, petStroke, plugIn } from './systems/pets';
 import { wakeUp } from './systems/tired';
 import { triggerVisitNow, takePlate, chatAnswer, cuddleAnswer, hideCans, comingBabe } from './systems/visits';
 import { takeAsk, startAsk } from './systems/asks';
-import { turnAnswer, townLocked } from './systems/turn';
+import { turnAnswer, townLocked, turnWindowUp, turnPress } from './systems/turn';
 import { lapSitAnswer, onLap } from './systems/lapsit';
 import { openPhoto, closePhoto, sendSelfie } from './systems/selfies';
 import { leanTo, leanNotch, leanFocus, leanView } from './systems/lean';
@@ -784,6 +784,7 @@ herCanvas.addEventListener('pointerdown', ev => {
   if (!S.g.night || S.g.paused || ev.button !== 0) return;
   const h = herHitAt(ev);
   if (h) { if (h.act) { ev.preventDefault(); actions[h.act]?.(h.arg); herDirty = true; } return; }
+  if (S.g.night?.turn?.stage === 'reply' && turnWindowUp()) { ev.preventDefault(); if (turnPress()) { sfx.click(); herDirty = true; } return; }   // P4: a click hurries her reply
   const hit = camXY(ev)[1] < DOOR_H ? doorHit(...camXY(ev)) : null;
   if (hit && nightHeld()) { ev.preventDefault(); heldRefused(); return; }   // the door and the plan wait for Let's go too (#173)
   if (hit === 'plan') { ev.preventDefault(); planOpen = true; sfx.click(); }
@@ -899,7 +900,7 @@ window.addEventListener('pointerdown', ev => {
 }, true);
 // Alt-tab blackout: no input reaches anything until the switch finishes (window capture runs before every other listener).
 window.addEventListener('pointerdown', ev => {
-  if (S.g.night?.switching && !(ev.target as HTMLElement).closest('#debug')) { ev.preventDefault(); ev.stopImmediatePropagation(); }
+  if (S.g.night?.switching && !tutHolds() && !(ev.target as HTMLElement).closest('#debug')) { ev.preventDefault(); ev.stopImmediatePropagation(); }   // P4 (#283): not over a Heads-up: it holds the night, so the switch would never end and the click on Got it would never land
 }, true);
 
 window.addEventListener('keydown', ev => {
@@ -909,11 +910,12 @@ window.addEventListener('keydown', ev => {
   if (ev.key === 'F11' && canFullscreen()) { ev.preventDefault(); if (!ev.repeat) toggleFullscreen(); return; }   // #229: the page's own fullscreen (the browser's F11 isn't the Fullscreen API)
   if (proOn()) { if (!ev.repeat && (ev.key === ' ' || ev.key === 'Enter')) { ev.preventDefault(); const was = proLineDone(), st = proStep(); proAdvance(); if (was && proStep() !== st) sfx.click(); } return; }   // the opener (#271): Space or Enter finishes the line, then goes on
   if (g.screen === 'title') { if (!ev.repeat && !['Shift', 'Control', 'Alt', 'Meta', 'F11'].includes(ev.key)) { ev.preventDefault(); titlePress(); } return; }   // any key (#195)
-  if (g.screen === 'morning' && (ev.key === 'Escape' || ev.key === 'Enter')) { ev.preventDefault(); actions.startNight(''); return; }   // her pink button (V10)
+  if (g.screen === 'morning' && (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) { ev.preventDefault(); actions.startNight(''); return; }   // P4: click, Enter and Space   // her pink button (V10)
   if (g.screen === 'results' && (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) {   // her pink button (#205); not in the first moment, so a key held as the night ended doesn't skip it
     ev.preventDefault(); if (resultsAt >= 0 && performance.now() / 1000 - resultsAt >= T.RESULTS_KEY_GUARD_SEC) { sfx.click(); actions.morning(''); } return; }
   if (g.screen !== 'night' || !g.night) return;
   const n = g.night;
+  if (!g.paused && !tutHolds() && turnWindowUp() && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); if (!ev.repeat && turnPress()) sfx.click(); return; }   // P4 (#283): her question answers to Enter and Space (the first pill: both are the lie), her reply is hurried by them
   if (tutHolds() && !g.paused) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tutGot(); } else if (ev.key !== 'Escape') ev.preventDefault(); if (ev.key !== 'Escape') return; }   // a Heads-up: Got it (#194)
   if (inspectOpen) {   // the inspect window: G drinks, Esc or Enter closes it (V11)
     if (ev.key.toLowerCase() === 'g') { ev.preventDefault(); actions.inspectDrink(''); return; }
@@ -1246,7 +1248,7 @@ for (const [c, hits] of [[modalCanvas, () => modalHits], [rsSmallCanvas, () => r
 // The pointer goes through to what it points at, except on the callout (its close box closes it); a Heads-up takes
 // every click (Got it). Let's go's ask (#173) has the same look; it is a gate, not banked.
 const coachCanvas = el('coachArea') as HTMLCanvasElement, coachCtx = coachCanvas.getContext('2d')!;
-let coachHits: SmHit[] = [], coachAt = 0, tutRectNow: [number, number, number, number] | null = null;
+let coachHits: SmHit[] = [], coachAt = 0, gotHot = false, tutRectNow: [number, number, number, number] | null = null;
 type R4 = [number, number, number, number];
 /** A rectangle in a canvas's own pixels, in frame pixels (the coach canvas's 640 x 360). */
 function frameOf(id: string, cw: number, ch: number, r: R4): R4 | null {
@@ -1350,13 +1352,18 @@ function drawCoachScreen() {
   else {
     const d = c!.def, rect = d.target ? tutRect(d.target, c!.arg) : null;
     tutRectNow = rect; tutTargetSeen(!!rect);
-    r = PK.tut({ form: d.form, title: c!.title, lines: tutLines(c!.id), rect, side: d.dir ? DIR_SIDE[d.dir] : d.side, anchor: d.anchor, first: c!.first, bt: c!.t, ...ARROW_O }, now / 1000);
+    r = PK.tut({ form: d.form, title: c!.title, lines: tutLines(c!.id), rect, side: d.dir ? DIR_SIDE[d.dir] : d.side, anchor: d.anchor, first: c!.first, bt: c!.t, hot: gotHot && d.form === 'headsup', ...ARROW_O }, now / 1000);
   }
   coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0); coachHits = go ? [] : r.hits;
   lastTut = { id: go ? 'letsgo' : c!.id, rect: r.rect, arrow: r.arrow, target: go ?? tutRectNow };
   const a = r.arrow;   // F1: where the arrow went, and whether it had to flip off the side asked for
   setTutArrow(a ? `${a.side}${a.flipped ? ' (flipped)' : ''}${a.fits ? '' : ' (no room!)'}` : 'none');
 }
+// Got it lightens a step under the pointer and the cursor is a hand, so a click visibly lands (P4, #283)
+window.addEventListener('pointermove', ev => {
+  const hot = coachHits.length > 0 && coachCanvas.style.display === 'block' && smHitAt(coachHits, ...smXY(coachCanvas, ev))?.act === 'tutGot';
+  if (hot !== gotHot) { gotHot = hot; coachAt = 0; el('stage').style.cursor = hot ? 'pointer' : ''; }
+});
 // a Pointer goes when its target is hovered: it has done its job
 window.addEventListener('pointermove', ev => {
   if (!tutRectNow || coachCanvas.style.display !== 'block') return;
@@ -1633,6 +1640,20 @@ function drawPhone() {
 const phScroll = new Scroller();
 let phScrollRect: number[] | null = null, phScreenKey = '', phPending: { act: string; arg: string } | null = null;
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { feedScroll, phScroll, hold, party: { say: partySay, bubble: bubbleNow, bank: partyBank }, texts: { in: textIn, view: textsView, up: phoneUp }, desk: { view: () => deskView() }, away: { state: awayState, texts: awayTexts } });   // for the tests
+/** P4 (#283): the windows that take the input now, topmost first. At most one of the night's own is open on any frame (the window test and the turn test read this). */
+function modalsNow(): string[] {
+  const g = S.g, n = g.night, out: string[] = [];
+  if (proOn()) out.push('opener');
+  if (g.screen !== 'night' || !n) return out;
+  if (caughtT(performance.now()) >= 0) out.push('caught');
+  if (tutHolds() && !g.paused) out.push('headsup');
+  if (g.howto) out.push('howto');
+  if (inspectOpen) out.push('inspect');
+  if (turnWindowUp()) out.push('turn');
+  if (n.game) out.push(`game:${n.game.kind}`);
+  return out;
+}
+(window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.modals = modalsNow;
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tut: { pin: tutPin, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
 const phXY = (ev: PointerEvent | WheelEvent) => canvasXY(phCanvas, ev);

@@ -11,7 +11,7 @@ import { step } from '../src/core/loop';
 import { startNight } from '../src/systems/night';
 import { travelToDungeon } from '../src/systems/dungeon';
 import { altTab } from '../src/systems/excel';
-import { turnAnswer, allowanceOn, townLocked, turnScale, excelLocked, updateTurn } from '../src/systems/turn';
+import { turnAnswer, allowanceOn, townLocked, turnScale, excelLocked, updateTurn, turnWindowUp, turnPress, turnReply, turnReplyDone, turnLog } from '../src/systems/turn';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
@@ -38,9 +38,13 @@ run(60, () => n.turn?.stage === 'ask');
 ok(n.turn?.stage === 'ask' && n.clock >= T.TURN_AT, `her question is up at ${Math.floor(n.clock / 60)}:${String(Math.floor(n.clock % 60)).padStart(2, '0')}`);
 ok(turnScale() === T.TURN_CRAWL, 'the game crawls while it is up');
 ok(n.say?.some(s => /one hour/.test(s.text)), 'her voice, from behind the door: "You said one hour."');
+ok(turnWindowUp() && n.turn!.max === T.TURN_ASK_SEC, 'her window is up with the question (P4: it carries no bar and no seconds: see test/modals.py)');
+run(T.TURN_GUARD_SEC * T.TURN_CRAWL / 2); ok(!turnPress(), 'a key right after the question came up does nothing (the guard)');
 turnAnswer(1);
-ok(n.turn!.stage === 'reply' && n.turn!.pick === 1 && n.say?.some(s => /Mhm/.test(s.text)), 'a pill: her "Mhm." (both are the lie, nothing is lost)');
+ok(n.turn!.stage === 'reply' && n.turn!.pick === 1 && turnWindowUp() && turnReply() === '' && !n.say?.length, 'a pill: the pills are gone at once, her reply is about to type in her window (no bubble over it)');
+run(0.5); ok(turnReply().length > 5 && !turnReplyDone(), 'her reply types in');
 run(T.TURN_REPLY_SEC + 1.5, () => n.turn?.stage === 'excel');
+ok(!turnWindowUp() && turnReplyDone(), 'her window had closed by then');
 ok(n.turn!.stage === 'excel' && n.turn!.excelOn && !excelLocked() && (n.monitor === 'excel' || !!n.switching), 'Excel opens by itself; its button and Tab are there now');
 ok(n.turn!.stage === 'excel', 'her routine is still held until he is back at the game');
 run(10, () => n.monitor === 'excel' && !n.switching); altTab(); run(10, () => n.turn?.stage === 'done');
@@ -64,6 +68,23 @@ n = fresh(); travelToDungeon(); n.clock = T.TURN_AT + 5; n.phase = 'walk'; n.sti
 ok(n.turn!.stage === 'allow', 'during a still: no question');
 n.still = null; n.visit.stage = 'idle'; updateTurn(1 / 30);
 ok(n.turn!.stage === 'ask', '...it comes when the still is over');
+
+// ---- P4 (#283): the order after the answer, each step logged, a hurry brings it forward
+n = fresh(); travelToDungeon(); run(400, () => n.turn?.stage === 'ask'); run(T.TURN_GUARD_SEC + 0.1);
+ok(turnPress() && n.turn!.stage === 'reply' && n.turn!.pick === 0, 'Enter or Space at the question: the first pill (both are the lie)');
+run(T.TURN_GUARD_SEC + 0.1); ok(turnPress() && turnReplyDone(), 'a press on her typing reply finishes the line');
+run(T.TURN_GUARD_SEC + 0.1); ok(turnPress() && !turnWindowUp() && n.turn!.stage === 'reply', 'a press on the finished line closes her window (the readouts show), Excel not yet');
+run(T.TURN_SHUT_SEC + 0.2, () => n.turn?.stage === 'excel');
+ok(n.turn!.stage === 'excel' && n.turn!.t <= T.TURN_EXCEL_MAX_SEC, `Excel opens ${T.TURN_SHUT_SEC} s after a hurried window shut`);
+run(10, () => n.monitor === 'excel' && !n.switching && n.turn!.lie === true);
+const steps = turnLog.map(l => l.step);
+const at = (k: string) => steps.findIndex(x => x.startsWith(k));
+ok(at('question up') === 0 && at('answer') > 0 && at('hurried') > at('answer') && at('window closed') !== -1 || at('hurried') > 0, `the log has the order: ${steps.join(' > ')}`);
+ok(at('excel opening') > at('hurried') && at('excel up') > at('excel opening') && at('lie asked') === at('excel up') + 1, '...window closed, then Excel opening, then Excel up, then lie (never while it switches)');
+n = fresh(); travelToDungeon(); run(400, () => n.turn?.stage === 'ask'); turnAnswer(0);
+run(T.TURN_REPLY_SEC + 0.01, () => n.turn?.stage === 'excel');
+const s2 = turnLog.map(l => l.step).join(' > ');
+ok(/answer 0.*reply typed.*window closed.*excel opening/.test(s2), `unhurried: typed, held ${T.TURN_REPLY_HOLD} s, closed, then Excel: ${s2}`);
 
 // ---- the boys' nudge
 n = fresh(); for (let t = 0; t < T.NUDGE_SEC + 2; t += 1 / 30) updateTurn(1 / 30);

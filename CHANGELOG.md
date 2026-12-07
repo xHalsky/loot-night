@@ -3,6 +3,24 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.194.0 (2026-12-07)
+
+**The turn: one window at a time, no bar, readouts from the boot** (#283, P4; spec `claude/loot-night-turn-fixes.md`, Paweł's playtest of 2026-12-07).
+- **Root causes** (reproduced on a fresh Monday first; clips on the Issue). Got it ignoring a click: not her window keeping the mouse. The turn started the alt-tab to Excel and raised `lie` in the same
+  frame; a Heads-up holds the night, so the switch never ended, and the alt-tab blackout (a capture listener that swallows pointer input while `n.switching`) ate the click on Got it for good. Space is
+  a key, which the blackout never touched. Her frozen window: the old `bare` mode skipped her UI band, so the reused pixel buffer kept the last window's pixels (and her pills had no hits). The same skip is the black band.
+- **Fixed**: `lie` is raised only once Excel is up and not switching; a Heads-up is blocked during a switch (`tutorial.ts`); the blackout lets pointer input through while a Heads-up is up. `bare` is gone: her
+  band is drawn every frame, from the boot (Babe, happy, "TV · living room · now", "On the couch with her show.", full Patience and Caught, Goodwill 0, Noise 0).
+- **No time bar** on the turn's question. After the answer, in order: pills gone, her reply types in her window (`TURN_TYPE_CPS` 30) and holds `TURN_REPLY_HOLD` 1.6 s, the window closes, Excel opens, then `lie`.
+  Excel still opens `TURN_REPLY_SEC` 3.6 s after the answer, so the seeded sims' Monday is byte for byte what it was (good and idle, seeds 1 to 3, and a 3-night run: identical). Her reply no longer rides
+  in the speech bubble. The F1 overlay logs each step with the clock (`turnLog`).
+- **Input**: click, Enter and Space answer her question (the first pill: both are the lie) and hurry her reply; `TURN_GUARD_SEC` 0.35 s (real seconds, the game crawls) after a window appears they do nothing.
+  Space also takes the morning. Got it lightens under the pointer and the cursor becomes a hand. `modalsNow()` (`__lootnight.modals`) lists the windows that take input.
+- Her question window is slimmer (name-only pills) so it ends above her stats.
+- Tests: `test/turn.ts` extended (the guard, the order, the hurry, the log); new `python3 test/turnflow.py` plays the turn in the browser three times (answer and Got it by click, by Enter, by Space), asserting one
+  window per frame, her window gone before Excel, `lie` never during a switch. `npm test` 63 of 63, `npx tsc` clean. `test/tutmonday.py` already failed on the previous build (its title step; unchanged by this).
+- Not done as the doc asked: phone replies take no keys (decision 54, the phone is touch only); a Lesson's close box takes a click only (Space is loot); her other panel windows (snack run, cuddle) aren't modal.
+
 ## 0.193.0 (2026-12-07)
 
 **Balance pass report** (#282; balance pass step 8). No rule or number changes.
