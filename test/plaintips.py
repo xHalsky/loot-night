@@ -53,7 +53,7 @@ async def main():
         await ev("(g.realLifeOff = true, n.curioPlan = [], g.tutOff = true, g.gold = 180, g.mats = 9, g.checkpoints = [1, 6], g.record = 7, 0)")
         await pg.wait_for_timeout(300)
         # ---- town
-        await hover('descend', 'panel', "h=>h.act==='portal'", ['15 minutes', 'unbanked (lost if the party dies)'])
+        await hover('descend', 'panel', "h=>h.act==='portal'", ['4 minutes', 'unbanked (lost if the party dies)'])
         await hover('startfloor', 'panel', "h=>h.act==='pickFloor'", ['boss'])
         await hover('build', 'panel', "h=>h.act==='build'", ['Costs', 'gold', 'Souls'])
         await hover('goldtown', 'panel', "h=>/^Gold/.test(h.tip)", ['Merchant'])
@@ -72,7 +72,7 @@ async def main():
         check(not await pg.evaluate("()=>window.__lnTips.hits().live.some(h=>h.act==='toTown')"), 'no town portal on the floor (#258)')
         await hover('skill', 'live', "h=>/^skill:\\d+:2$/.test(h.tip)")
         await pg.evaluate(GO, 'dbgFloor'); await pg.wait_for_timeout(600)   # the portal is on the floor map (#258)
-        await hover('portal', 'live', "h=>h.act==='toTown'", ['15 minutes', 'Unbanked now (lost if the party dies)', 'banks them', 'floor 1', 'blessings', 'between floors'])
+        await hover('portal', 'live', "h=>h.act==='toTown'", ['4 minutes', 'Unbanked now (lost if the party dies)', 'banks them', 'floor 1', 'blessings', 'between floors'])
         await hover('item', 'panel', "h=>/^bag:/.test(h.tip) && window.__lootnight.S.g.bag.find(e=>'bag:'+e.id===h.tip)?.kind==='item'", ['Unbanked', 'power'])
         await hover('map', 'panel', "h=>/^bag:/.test(h.tip) && window.__lootnight.S.g.bag.find(e=>'bag:'+e.id===h.tip)?.kind==='map'", ['adds this path'])
         await hover('autosalvage', 'panel', "h=>h.tip==='autosalvage'", ['Souls'])

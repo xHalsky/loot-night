@@ -1,5 +1,5 @@
 # The Town portal plate (0.62.1): what it banks on the plate, wide enough for it, in the battle corner and on the
-# floor map; empty run ("15 min") and a big one ("bank 12 · 1240 g"). Writes test/shots/portal_*.png.
+# floor map; empty run ("4 min") and a big one ("bank 12 · 1240 g"). Writes test/shots/portal_*.png.
 import asyncio, os
 from playwright.async_api import async_playwright
 GO = "a=>{const e=document.createElement('button'); e.dataset.act=a; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"

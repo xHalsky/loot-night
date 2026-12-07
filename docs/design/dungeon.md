@@ -500,8 +500,8 @@ map, between floors** (#258, Paweł: every floor end is a "one more floor" gambl
 a floor, in a fight or between fights (`canLeaveDungeon`: the map's phase, and not under the Pilgrim's oath). Items and
 gold picked up in a run are **unbanked**: a dashed mark on their bag cell; down on the floor the corner's third line
 says what a wipe would lose ("unbanked 3 items · 420 g", hovered: that the portal on the floor map banks it), and the
-portal plate on the map says what it banks ("bank 3 items · 420 g"); with nothing to bank it says "15 min". Its tooltip
-says what that means (#222): 15 minutes of tonight, what is unbanked now ("lost if the party dies") and that the portal
+portal plate on the map says what it banks ("bank 3 items · 420 g"); with nothing to bank it says "4 min". Its tooltip
+says what that means (#222): 4 minutes of tonight, what is unbanked now ("lost if the party dies") and that the portal
 banks it, where the next run starts, the blessings ending, and that it opens only there. The map's away pick never
 banks: look away at the map and the party takes the safest path down (one more floor), except before a boss, where
 it waits. Rejected (#258): keeping the portal between fights (no gamble: you could always leave the moment a floor
@@ -556,7 +556,7 @@ every hero fell to one toll, muted in Excel). Times in `T.DOWN_FX`; `systems/dow
 - **A revive** (the floor's end, a feather, Miracle, the shrine, Mom's call): a relight sweeps across his group from
   the left (0.6 s), a small chime (`rpg_relight`), and the group is as it was. All down = **a wipe** (below): the run's unbanked items (locked
 ones too, and worn ones once the Gaoler is dead) and gold are lost, its Souls stay, and the party wakes in the city at full
-HP after the portal's 15 minutes. He still slams the desk (Noise, the dog comes to see).
+HP after the portal's 4 minutes. He still slams the desk (Noise, the dog comes to see).
 
 **A downed hero kneels; a wiped party lies down** (D1, 0.176.0 and 0.177.0; Paweł: the darkened standing figure read as a
 hero still standing, and a hero down can still be revived, so he does not lie down until the party is lost; spec: the
@@ -844,7 +844,7 @@ fight or the walk reads it. Over `AWAY_GRACE_SEC` 12 s it is an absence and the 
 phone), and the moments that would have been bubbles are dropped or go out as event texts (a wipe, a boss pulled, a rare
 held on the floor, a legendary, the party low, the goblin). Coming back, one bubble answers.
 
-**Town portal.** The plate at the top right of the floor map, and only there (#258): back to the city, 15 min,
+**Town portal.** The plate at the top right of the floor map, and only there (#258): back to the city, 4 min,
 banking the run.
 
 **Floor bounty** (0.40): clearing a floor pays `FLOOR_GOLD_BASE` + `FLOOR_GOLD_PER` × floor gold (floor 1: 8,

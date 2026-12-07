@@ -48,7 +48,7 @@ panel's Town tab, never in a window over the town:
 | Auction House | top row, right of the cathedral | **The wing hall:** a riveted iron hall under a fallen wing (its feathers fanned over the roof, the joint with a crimson eye-light), lots on two pedestals, chain posts; the auctioneer on the steps, bidders raising paddles | list for dollars, paid next morning, price × the night's market factor (`MARKET_RANGE`) | 5 min each |
 | Merchant | top row, left of the cathedral | **The helm:** a shop in a fallen helm, its visor slit glowing crimson, a counter of wares in the opening | sell for gold (unidentified items at `UNIDENTIFIED_VENDOR_MULT`); **gamble** gold for an item of a slot you pick (#221) | free; a gamble `GAMBLE_MIN` (5 min) |
 | Salvage Forge | top row, far right | **The smelter:** a breached breastplate leaning back, molten iron glowing in the breach, a chimney of bone, a crane made of a finger, a slag heap; the smith hammering, sparks | break into Souls (`SALVAGE_YIELD` 1/2/4/8/16 by rarity); **reroll** one stat of an item for gold (#221) | free; a reroll `REROLL_MIN` (5 min) |
-| Defiled Cathedral | top centre | See above | goes in by its nave, down into its crypt: enter the dungeon at the checkpoint | 15 min |
+| Defiled Cathedral | top centre | See above | goes in by its nave, down into its crypt: enter the dungeon at the checkpoint | 4 min |
 
 **A service is a page of the Town tab** (`servicePanelView` / `liveServicePanel`): a header with its name, mark and
 one line ("◂" goes back to the build list), then the bag. Each item it takes shows what it pays in its corner

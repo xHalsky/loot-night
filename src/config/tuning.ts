@@ -13,12 +13,12 @@ export const T = {
   EARLIEST_SLEEP: 23 * 60,          // can't log off before 23:00 (closes the 'sleep at 20:00 for 3 stars' exploit)
   DAWN: 30 * 60,
   RUN_WARN_DAWN_MIN: 15,            // a run still going this close to dawn gets a warning: dawn loses it (#52, 1.4)
-  SEC_PER_GAME_HOUR: 96,          // dungeon: 1 in-game hour per 96 s real time (bedtime ~8 min, dawn ~16 min)
+  SEC_PER_GAME_HOUR: 128,         // A1 (#277): the dungeon clock a third slower (was 96): 20:00 to 01:00 in about 8 real minutes. Everything on the game clock moves with it
   MENU_CLOCK_SPEED: 0.25,         // the night clock while you choose the next floor on the map (item windows do not slow anything, #49)
   COST_IDENTIFY_MIN: 10,
   COST_FURNITURE_MIN: 15,
   COST_LIST_MIN: 5,
-  COST_TRAVEL_MIN: 15,
+  COST_TRAVEL_MIN: 4,               // A1, A2 (#277): was 15 (8 reached Monday only). A run pays it twice (there and back); the bot's five to nine runs a night ate more than half the clock. 4 puts a night at about 7.6 real minutes. Re-check after the loot is slower (#279): fewer trips will lengthen nights
 
   // --- The week (#56; docs/design/night.md, the week; claude/loot-night-week-one.md, approved for now 2026-11-24) ---
   // One entry a night, Monday first. adds: what comes in that night; everything from earlier nights stays on. The

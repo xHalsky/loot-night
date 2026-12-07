@@ -151,7 +151,7 @@ Tests: `npx tsx test/week.ts`, `python3 test/week.py` (screens `test/shots/week_
 
 | Clock | Runs | Stops | Drives |
 |---|---|---|---|
-| Night clock | In the dungeon: 1 in-game hour per `SEC_PER_GAME_HOUR` (96 s), so bedtime comes after about 8 min and dawn after about 16. At `MENU_CLOCK_SPEED` (25%) while the floor map is open (the party waits at the stairs). | In the city; city actions cost fixed minutes instead (`COST_*_MIN`). | Bedtime, dawn, sleep debt, Tiredness. |
+| Night clock | In the dungeon: 1 in-game hour per `SEC_PER_GAME_HOUR` (128 s since 0.188.0, A1 of `balance-targets.md`; it was 96), and a trip to or from the dungeon costs `COST_TRAVEL_MIN` (4 min, was 15), so a night to bedtime is about 8 real minutes of play and the stay to dawn about 18 (the clock's other minutes go to trips and builds). Her routine, the phone script, Tiredness, Sleep, bedtime and dawn run on this clock and moved with it; the pressure (the gaps between her visits, the dog, the phone) is in real seconds and did not. At `MENU_CLOCK_SPEED` (25%) while the floor map is open (the party waits at the stairs). | In the city; city actions cost fixed minutes instead (`COST_*_MIN`). | Bedtime, dawn, sleep debt, Tiredness. |
 | Threat time | Always while a night runs, on every screen. | Only the pause menu. | Her, interrupts, the dog, Mood drift, buff timers. |
 
 An item window or the full-bag popup slows nothing (#49): gearing is part of the juggle, done with the fight in
@@ -392,7 +392,7 @@ happening.
   then asks, and you lie. **The allowance** is 20:00 to `TURN_AT` (21:00): her TV on the couch, her routine, her visits,
   her requests and her Mood held (`turnHolds`), Excel not there yet (no taskbar button, Tab does nothing), her panel only
   the door and her TV (`bare`: no name, mood, heard line, note or stats). The game's clock runs only in the dungeon, so
-  the hour is about 96 s of it; a still holds it. The town is lit at the cathedral only: the other eight buildings are dimmed,
+  the hour is about 128 s of it; a still holds it. The town is lit at the cathedral only: the other eight buildings are dimmed,
   unclickable, "Later. The boys are waiting." (`townLocked`, until the party has been down once). If the party is still in
   town `NUDGE_SEC` (15 s) after Let's go, Mike says "hello?? cathedral." (the text bubble over the phone, once).
   **The turn** comes at the first calm moment after 21:00 (the party on a walk or the floor map; never in a fight, a hold,

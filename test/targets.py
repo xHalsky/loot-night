@@ -8,6 +8,7 @@ with its value, the target and PASS / FAIL. The numbers serve the targets: tune,
     python3 test/targets.py --save test/baselines/targets-0.187.0.json     # keep the result
     python3 test/targets.py --vs test/baselines/targets-0.187.0.json       # print "was" next to each row
     python3 test/targets.py --only B,C         # only the sections / ids named (still runs every bot)
+    python3 test/targets.py --kinds good,dawn --only A   # run only those bots (a quick look at one section)
 
 The bots (test/sim.ts): `good` is the careful expert, `distracted` the same player tabbed out to Excel about 30% of the time
 (DISTRACT=0.4 asks for a third of the time, bouts of 8 to 20 s), `greedy` never banks by choice, `idle` never hides, `dawn` stays to 06:00 on Tuesday, and
@@ -53,6 +54,7 @@ def run_job(j):
 t0 = time.time()
 os.makedirs(OUT, exist_ok=True)
 J = jobs()
+if opt('--kinds'): J = [j for j in J if j[0] in opt('--kinds').split(',')]   # run only these bots (rows that need the others read n/a or FAIL: use with --only)
 if '--reuse' not in A:
     for f in os.listdir(OUT): os.remove(f'{OUT}/{f}')
 print(f'running {len(J)} bots ({N_GOOD} good, {N_DIS} distracted, {N_GREEDY} greedy, {N_IDLE} idle, {N_DAWN} dawn, {N_PROBE} probe, {N_Q4} q4bot) on {os.cpu_count()} cores...', file=sys.stderr)

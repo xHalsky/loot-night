@@ -3,6 +3,25 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.188.0 (2026-12-07)
+
+**The longer night** (#277; balance pass step 3; targets A1 to A5 of `docs/design/balance-targets.md`; `docs/design/night.md`). Two numbers move.
+- `SEC_PER_GAME_HOUR` 96 to 128 (**decided**: the dungeon clock a third slower; A1). Her routine, the phone script, Tiredness, Sleep,
+  bedtime and dawn run on the game clock and move with it. The pressure (the gaps between visits, the dog, the phone) is in real
+  seconds and did not: nights hold more demands. Monday's allowance is still one game hour, now about 128 s of play (the turn comes at
+  about 114 s of play, was 72: inside the first two minutes, so the tutorial's first chance holds).
+- `COST_TRAVEL_MIN` 15 to 4 (A1, A2; **a call for review**). The clock alone does not make the night longer: a run pays the travel
+  cost twice, the bot makes 5 to 9 runs a night, and that is 150 to 270 of the night's 300 clock minutes spent in the town portal, so
+  at 128 s an hour a night was only 5.9 min (8 min of travel: Monday 8.1, later nights 5.6). At 4 a night is 7.2 min and the stay to
+  dawn 17 min. The trip's tooltips and plate read the number (4 minutes). Re-check when loot is slower (#279): fewer runs will lengthen
+  nights, and travel can go back up.
+- **The bot's two stalls are fixed** (`test/sim.ts`, no game change): after equipping, the selection stayed set and the bot never chose its
+  path at the stairs; and a refused portal (the Pilgrim's oath) left it there for good. Both showed up as 100 to 300 s with no reward (A5)
+  and had inflated every earlier night's length. The 0.187.0 baseline was re-taken with the fixed bot (`test/baselines/targets-0.187.0.json`).
+- **Scoreboard, 0.187.0 numbers to 0.188.0** (26 bots): A1 4.3 min to 7.2 (PASS), A2 9.5 to 17 min (PASS), A4 6.5 s (PASS, was and is),
+  A5 worst 46 s to 35 s (PASS); A3 is a playtest number. E2 and the rest moved by noise. Greedy bot wipes went from 0.5 to 4.9 a night
+  (it never banks and the night is longer): C5, for #279. `test/plaintips.py` now expects "4 minutes".
+
 ## 0.187.0 (2026-12-07)
 
 **The balance scoreboard** (#276; balance pass step 2; `docs/design/tech.md`). No game number moves. New `test/targets.py` runs the bots

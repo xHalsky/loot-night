@@ -112,7 +112,7 @@ function tryEquip() {
     if (e.kind !== 'item' || !e.item.identified) continue;
     let best = -1, gain = 0;
     S.g.heroes.forEach((h, i) => { if (!canWear(h, e.item)) return; const d = score(heroStats(h, { [e.item.slot]: e.item })) - score(heroStats(h)); if (d > gain) { gain = d; best = i; } });   // class gear (#113): its own class only
-    if (best >= 0) { N().selected = e.id; equipOn(best); equips++; }
+    if (best >= 0) { N().selected = e.id; equipOn(best); N().selected = null; equips++; }   // #277: the selection used to stay set, and a bot with a selection never picked its path at the stairs (stalls of 100 to 300 s)
   }
 }
 
@@ -282,7 +282,7 @@ while (S.g.screen === 'night' && t < 2000) {
       // bank the run when the party is hurt or the bag is nearly full (a careful player), else go on
       const hp = S.g.heroes.reduce((a, h) => a + h.hp / maxHp(h), 0) / S.g.heroes.length;
       if (mode === 'good' && !GREEDY && !probeSpec && (hp < 0.45 || S.g.bag.length >= S.g.bagSize - 2)) returnToTown();
-      else { const k = n.paths?.findIndex(c => c.map) ?? -1; choosePath(k >= 0 ? k : 0); }   // a map card if it has one, else the first path
+      if (N().location === 'dungeon' && N().phase === 'mapChoice') { const k = n.paths?.findIndex(c => c.map) ?? -1; choosePath(k >= 0 ? k : 0); }   // #277: a refused portal (the Pilgrim's oath) used to leave the bot at the stairs for good   // a map card if it has one, else the first path
     }
     if (n.dropPopup) {
       // the gear bot keeps its bag useful: a full bag swaps its least valuable item for a better new drop

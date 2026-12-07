@@ -139,7 +139,7 @@ with no YOU card, the chat takes the whole column, from under the monitor to the
 gradient over its bottom), each message wrapped in full (never cut with "..."), the night's last 60 lines. Each line
 has its time and a tag for whose it is: YOU, LOOT (in the rarity colour), HER, PHONE, GAME, EXCEL, DOG, NIGHT,
 PARTY, GUILD. **GAME is Age of Judgment talking** (#145, Paweł): it knows the realm and nothing of the room it runs in,
-so no GAME line mentions her, Noise, Flow, Sleep or the night's clock ("(15 min)"); those lines are the room's and
+so no GAME line mentions her, Noise, Flow, Sleep or the night's clock ("(4 min)"); those lines are the room's and
 carry its tags (NIGHT for the bedtime, dawn and the night's name, HER for the plug warning, YOU for the desk slam, the
 Sleep button and your "LET'S GOOOO!"). Its welcome: "Welcome to Age of Judgment. The sky has judged. Ravenhold
 endures." (it was "Have fun, don't get caught.", which read as the game knowing about her). **Its own layer** (`#feedArea`, `PK.feed`, desk.js `drawFeedLive`): drawn at 30 fps above the desk,
@@ -493,7 +493,7 @@ front, below her: both read at once.
 **Tooltips** are written for a player who has never played an RPG (#222): a title (the thing's name), then what
 clicking it does, what it costs (time on the night's clock, gold, Souls, Noise) and what that means, one short line
 each, 2 to 5 lines. The game's own words stay (a **run**, **banked**, **unbanked**, Flow, Souls) and are explained
-where they are used: "Unbanked: 45 (lost if the party dies)", "the portal banks them: yours for good", "15 minutes of
+where they are used: "Unbanked: 45 (lost if the party dies)", "the portal banks them: yours for good", "4 minutes of
 tonight" rather than "15 min", "skills are ready again 8% sooner" rather than "Cooldowns -8%"; a mark (Staggered,
 Chilled, Judged, Taunted), Flow, Zone, Souls, Noise and Goodwill are explained in the tooltip that is about them. A
 key goes in brackets when it is the way to do the thing, (Tab), (H), (G). No formulas and no "use it when" advice.
