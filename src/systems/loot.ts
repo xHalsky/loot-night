@@ -29,7 +29,13 @@ export function statBase(stat: Stat, ilvl: number): number {
   return GROWS.includes(stat) ? (a + b) * T.ITEM_POWER_GROWTH ** (ilvl - 1) : a + b * ilvl;
 }
 
-export function rollRarity(floor: number, minIdx = 0): Rarity {
+/** D3 (#279): the first legendary is an event on night 2, never on night 1. Odds are 0 on the first night from every source (a drop,
+ *  a boss, the Deep chest, a gamble, a rarity shift); from night 2 one comes at a random drop between LEGEND_FIRST_DROPS[0] and
+ *  [1] of that night. A replayed night draws a new drop, and the guarantee stays until it pays; a legendary that drops earlier
+ *  (a roll, a gamble, a shift) spends it. After it, nothing: the plain odds and no pity. */
+const legendNight = new WeakMap<object, { drops: number; at: number }>();
+const legendBarred = () => !!S.g.night && S.g.day === 0;
+export function rollRarity(floor: number, minIdx = 0, noLegend = false): Rarity {
   const n = S.g.night;
   const w = T.RARITY_WEIGHTS.map((b, i) => b + T.RARITY_SHIFT_PER_FLOOR[i] * (floor - 1));
   let luck = 1;
@@ -44,13 +50,16 @@ export function rollRarity(floor: number, minIdx = 0): Rarity {
   luck += partyLuck * 0.01;
   for (let i = 1; i < w.length; i++) w[i] *= luck;
   for (let i = 0; i < minIdx; i++) w[i] = 0;
+  if (noLegend || legendBarred()) w[4] = 0;
   let idx = weighted(w);
   setRareWhy(minIdx >= 2 ? 'sure' : 'roll');
   if (S.g.pity >= T.PITY_EPIC && idx < 3) { idx = 3; setRareWhy('pity'); }
-  // the first legendary of a save comes within LEGENDARY_FIRST_BY drops (#52, 1.3)
   S.g.drops++;
-  if (!S.g.legendaryFound && S.g.drops >= T.LEGENDARY_FIRST_BY) { idx = 4; setRareWhy('first'); }
-  if (idx === 4) S.g.legendaryFound = true;
+  if (n && !noLegend && !S.g.legendaryFound && S.g.day >= 1) {   // the first legendary: a random drop of night 2 (D3)
+    let st = legendNight.get(n);
+    if (!st) { const [lo, hi] = T.LEGEND_FIRST_DROPS; st = { drops: 0, at: lo + Math.floor(Math.random() * (hi - lo + 1)) }; legendNight.set(n, st); }
+    if (++st.drops === st.at) { idx = 4; setRareWhy('first'); }
+  }
   if (idx >= 3) S.g.pity = 0; else S.g.pity++;
   return RARITIES[idx];
 }
@@ -76,24 +85,26 @@ function emptySlotPick(): { slot: Slot; cls?: HeroId } {
 }
 
 /** What a gamble asks of a new item (#221): its rarity, its slot, and for a weapon, helm or armor whose it is. */
-export interface GenOpts { rarity?: Rarity; slot?: Slot; cls?: HeroId }
+export interface GenOpts { rarity?: Rarity; slot?: Slot; cls?: HeroId; noLegend?: boolean }
 /** A new item. up: shift the rolled rarity up (Gilded Hand). Loot rules (#52, 1.8): a main stat line, then at most
  *  AFFIX_LINES by rarity (common 0 to epic and legendary 3); the downside (rare up) and a special affix each count as
  *  one. Every legendary is a named one with a rule for a hero in the party; an epic may be a set piece. */
 export function genItem(ilvl: number, minRarity = 0, up = 0, o: GenOpts = {}): Item {
-  let rarity = o.rarity ?? rollRarity(ilvl, minRarity);
+  let rarity = o.rarity ?? rollRarity(ilvl, minRarity, o.noLegend);
   let witched = false;
   if (!o.rarity) {   // a drop; a gamble (o.rarity) has its own odds and nothing shifts it (#221)
     if (up) rarity = RARITIES[Math.min(RARITIES.length - 1, RARITIES.indexOf(rarity) + up)];
     if (S.g.night?.floorMap === 'cursed' && S.g.night.location === 'dungeon') { if (RARITIES.indexOf(rarity) === 1) setRareWhy('cursed'); rarity = RARITIES[Math.min(RARITIES.length - 1, RARITIES.indexOf(rarity) + 1)]; }
     if (isWitching() && rarity !== 'legendary' && chance(T.WITCHING_UPGRADE)) { rarity = RARITIES[RARITIES.indexOf(rarity) + 1]; witched = true; }   // the Witching Hour shifts it up
   }
+  if (rarity === 'legendary' && (o.noLegend || legendBarred())) rarity = 'epic';   // night 1: a gamble, a shift or a cursed map never makes one (D3)
   const inParty = (id: string) => S.g.heroes.some(h => h.id === id);
   // a slot asked for (a gamble): a legendary or a set piece only where one fits that slot (and that class); else epic
   const fits = (slot: Slot, hero: HeroId) => (!o.slot || slot === o.slot) && (!o.cls || !isClassSlot(slot) || hero === o.cls);
   const legends = LEGENDS.filter(l => inParty(l.hero) && fits(l.slot, l.hero));
   if (rarity === 'legendary' && !legends.length) rarity = 'epic';
   const legend = rarity === 'legendary' ? pick(legends) : undefined;
+  if (rarity === 'legendary') S.g.legendaryFound = true;   // whatever made it: the night-2 guarantee is spent (D3)
   const sets = SETS.filter(s => inParty(s.hero) && (!o.slot || (SET_SLOTS as Slot[]).includes(o.slot)) && fits(o.slot ?? 'weapon', s.hero));
   const set = rarity === 'epic' && sets.length && chance(T.SET_CHANCE) ? pick(sets) : undefined;
   // floors 1 to 4 (#255, 3): an empty gear slot in the party weighs EMPTY_SLOT_BIAS against 1.0 when a plain drop picks its slot

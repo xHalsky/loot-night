@@ -419,7 +419,7 @@ export interface GameState {
   drops: number; legendaryFound: boolean;
   orderSet?: boolean;   // the marching order has been set once (#52, 1.6): from then on it is the player's
   trees?: Partial<Record<HeroId, string[]>>;   // skill tree nodes bought, per hero (#53)
-  autocast?: Record<string, boolean>;          // autocast switches, 'hero:slot' (#53)   // the first legendary of a save comes within LEGENDARY_FIRST_BY drops
+  autocast?: Record<string, boolean>;          // autocast switches, 'hero:slot' (#53)   // the first legendary: night 2 (T.LEGEND_FIRST_DROPS), D3 #279
   night: Night | null;
   screen: Screen; paused: boolean; debug: boolean; timeScale: number;
   realLifeOff: boolean;   // debug (#52, 1.1): nobody is home; the RPG runs alone (not saved)

@@ -14,7 +14,7 @@ function fresh() { S.g = initialState(); S.g.realLifeOff = true; startNight(); S
 function toMap() { debugEndFloor(); }
 /** A path taken goes down the stair first (#181): the next floor starts at the bottom. */
 function down() { for (let t = 0; t < 5 && N().phase === 'descend'; t += 1 / 30) step(1 / 30); }
-function runFloor(card: PathCard, sec = 90) {
+function runFloor(card: PathCard, sec = 240) {
   const n = N(); n.paths = [card]; n.safest = 0; choosePath(0);
   const seen: string[] = [];
   for (let t = 0; t < sec; t += 1 / 30) {
@@ -31,9 +31,10 @@ const ok = (cond: boolean, what: string) => { console.log((cond ? 'ok   ' : 'FAI
 
 // features
 for (const f of Object.keys(FEATURES) as FeatureId[]) {
-  fresh(); for (const h of S.g.heroes) h.level = 12; toMap();
+  fresh(); for (const h of S.g.heroes) h.level = 30; toMap();
   const want = FEATURES[f];
-  const seen = runFloor({ feat: f });
+  let seen = runFloor({ feat: f });
+  for (let tryN = 0; tryN < 3 && want.curio && !seen.includes(want.curio); tryN++) { fresh(); for (const h of S.g.heroes) h.level = 30; toMap(); seen = runFloor({ feat: f }); }   // a pack fight can wipe or outlast the walk now (#279): the curio is on the floor most of the time, three tries
   if (want.curio) ok(seen.includes(want.curio), `feature ${f}: the ${want.curio} curio stood on the floor (saw ${seen.join(', ') || 'none'})`);
   else { fresh(); toMap(); N().paths = [{ feat: f }]; choosePath(0); down(); ok(N().floorMap === want.map, `feature ${f}: floor map ${N().floorMap}`); }
 }

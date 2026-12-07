@@ -159,6 +159,12 @@ function cityRound(): string[] {
   }
   return built;
 }
+// SELLBAG=1: a bank in the middle of the night: a player sells what the bag holds before going back down (C3, #279: without it the bag stayed full and every floor ended in a bank)
+function sellBag() {
+  tryEquip();
+  const loose = () => S.g.bag.filter((e: any) => e.kind === 'item' && !e.item.locked);
+  for (let k = 0; k < 40 && loose().length; k++) { N().selected = loose()[0].id; vendor(); }
+}
 void salvageYield;
 S.g = initialState();
 if (process.env.HOME === '1') S.g.owned.push('vacuum', 'speaker', 'tv', 'seal');   // HOME=1 (#57): every device installed
@@ -197,6 +203,7 @@ if (probeSpec) {
 travelToDungeon();
 probeT0 = 0;
 const dt = 1 / 60;
+let phaseKey = '';
 const hpAt: number[] = []; let hpLast = 1, wasBattle = false;   // C11: the party's HP (a fraction) when each floor's last fight ends
 distractUntil = 0; distractNext = 0; distractSec = 0;
 let q4Acc = 0, q4Acts = 0, lastTitle = S.g.q4.title; const promoAt: string[] = []; let firstKill = 0;
@@ -353,9 +360,10 @@ while (S.g.screen === 'night' && t < 2000) {
   }
   if (S.g.night && N().fallen) skipFallen(true);   // the party has fallen (#234): the bot skips the death screen the moment it may
   // back in town after a wipe or a bank: the next run starts at the deepest checkpoint (#52, 1.4)
-  if (S.g.night && N().location === 'town' && !N().fallen && S.g.screen === 'night' && !process.env.STAY) { if (!process.env.NOTREE) buyTrees(); S.g.startFloor = probeSpec ? probeFloor : Math.max(...S.g.checkpoints); travelToDungeon(); runs++; }
+  if (S.g.night && N().location === 'town' && !N().fallen && S.g.screen === 'night' && !process.env.STAY) { if (mode === 'good' && !GREEDY && !probeSpec && process.env.SELLBAG) sellBag(); if (!process.env.NOTREE) buyTrees(); S.g.startFloor = probeSpec ? probeFloor : Math.max(...S.g.checkpoints); travelToDungeon(); runs++; }
   if (S.g.mats > soulsLast) soulsIn += S.g.mats - soulsLast; soulsLast = S.g.mats;
   if (S.g.night && S.g.heroes[0].level > lvlAt.length + 1) lvlAt.push(Math.round(t));
+  if (process.env.PHASES && S.g.night) { const m = N(), key = m.location + ':' + m.phase + ':' + m.floor; if (key !== phaseKey) { console.error(t.toFixed(1), key); phaseKey = key; } }   // PHASES=1: every phase change with its time (C2: where a floor's seconds go, #279)
   if (S.g.night) { const m = N(), f = m.location === 'dungeon' ? m.floor : 0; if (f !== curF) { if (curF && f === curF + 1) { (floorSecs[curF] ??= []).push(Math.round(t - curF0)); hpAt.push(hpLast); } curF = f; curF0 = t; } }   // a floor's time, start to the next floor (#189)
   if (S.g.night) { lastTired = N().tired; lastFloor = N().floor; const a = N().apt; maxWake = Math.max(maxWake, a.wake); noiseSum += N().noise; noiseN++; for (const tt of N().toasts) { if (tt.t > 3.99 && (tt.text.startsWith('Text from') || tt.text.startsWith('Babe: "are you coming'))) texts++; if (tt.t > 3.99 && tt.text.startsWith('You woke')) wakes++; } }
 }

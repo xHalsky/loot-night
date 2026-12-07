@@ -26,6 +26,7 @@ def opt(name, default=None):
     return A[A.index(name) + 1] if name in A else default
 QUICK = '--quick' in A
 N_GOOD, N_DIS, N_IDLE, N_GREEDY, N_DAWN, N_PROBE, N_Q4 = (2, 2, 2, 2, 1, 2, 1) if QUICK else (6, 6, 3, 4, 3, 4, 3)
+N_GOOD = int(os.environ.get('N_GOOD', N_GOOD))   # N_GOOD=16: a steadier read of C1, C8, D1, D2 (six bots swing 20% between runs)
 N_Q4 = int(os.environ.get('N_Q4', N_Q4))   # N_Q4=8: more q4bots when tuning B8 to B10 (one lucky golden cell moves a night's pay)
 NIGHTS = 4 if QUICK else 7
 PROBE_LIST = 'alone:0,alone:3,alone:5,alone:boss,dmg:M,dmg:N,dmg:A,dmg:A,dmg:N,dmg:M'
@@ -222,8 +223,9 @@ row('C3', 'Floors a night', '10 to 12; the best checkpoint up about 3 a night', 
     all(within(v, 10, 12) for v in fv.values()) and within(mean(ckd), 2, 4), ['floors visited by night: ' + daytab(fv), 'best checkpoint: ' + daytab(ck)])
 ends1 = [l['end'] for n in flat('good') if n['k'] == 0 for l in ev(n, 'run_end')]
 row('C4', 'Night 1 runs end', 'around floors 3 to 5', f'mean floor {fmt(mean(ends1))} (runs: {sorted(ends1)})', within(mean(ends1), 3, 5))
-wp_good = mean([len(ev(n, 'wipe')) for n in flat('good')]); wp_greedy = mean([len(ev(n, 'wipe')) for n in flat('greedy')])
-row('C5', 'Wipes, a good player', 'careful: none; greedy at the frontier: about one a night (0.5 to 1.5)', f'careful {fmt(wp_good, 2)} a night; greedy {fmt(wp_greedy, 2)} a night',
+BOSS_IDS = {'bailiff', 'shark', 'landlord'}   # a wipe in a boss fight is C7's (the first kill takes 2 or 3 attempts); C5's careful player has none outside them (#279)
+wp_good = mean([len([l for l in ev(n, 'wipe') if l.get('cause') not in BOSS_IDS]) for n in flat('good')]); wp_greedy = mean([len(ev(n, 'wipe')) for n in flat('greedy')])
+row('C5', 'Wipes, a good player', 'careful: none; greedy at the frontier: about one a night (0.5 to 1.5)', f'careful {fmt(wp_good, 2)} a night (boss wipes not counted: C7); greedy {fmt(wp_greedy, 2)} a night',
     wp_good is not None and wp_good <= 0.1 and within(wp_greedy, 0.5, 1.5))
 wipes = [l for k in ('good', 'distracted', 'greedy') for n in flat(k) for l in ev(n, 'wipe')]
 nocause = [l for l in wipes if not l.get('cause')]

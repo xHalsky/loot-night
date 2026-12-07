@@ -146,7 +146,7 @@ export const T = {
   // --- Dungeon ---
   BATTLES_PER_FLOOR: 3,
   CHECKPOINT_EVERY: 5,
-  WALK_SEC: 4,                    // after a curio's fight the walk goes on as if half of this had passed (the pack plants at PACK_PLANT_SEC)
+  WALK_SEC: 2,                    // C2 (#279): was 4, the walk to a fight is now this long; after a curio's fight the walk goes on as if half of this had passed (the pack plants at PACK_PLANT_SEC)
   // the floor's door (#178; systems/dungeon.ts): after the last fight (and any curio behind) the walk goes on DOOR_PLANT_SEC,
   // then the door is placed in the corridor just off the right edge (or beyond the loot still lying ahead: he picks it all
   // up on the way) and comes up at DOOR_PACE. At DOOR_X the scroll stops; the doors swing open over DOOR_OPEN_SEC and the
@@ -233,21 +233,21 @@ export const T = {
   WALK_PACE: 40, WALK_HURRY_PACE: 75,   // the walk's pace (render/rpgView.ts cam units/s; the grid moves at 0.7 of it): hurry while loot lies ahead or a curio is behind
   // Packs (#52, 1.3): an encounter is a pack; six on screen, the rest wait off screen and step in as the front ones die
   PACK_MIN: 5, PACK_MAX: 12,      // pack size = min(PACK_MAX, PACK_MIN + floor(floor / 2))
-  PACK_HP_MULT: 1.25,              // a pack member's HP and attack against a lone enemy's (*start*, tuned to 8 to 12 s fights)
-  PACK_ATK_MULT: 0.7,
+  PACK_HP_MULT: 3.4,                 // a pack member's HP and attack against a lone enemy's (*start*, tuned to 8 to 12 s fights). C1 (#279): was 1.25 (encounters 4.4 s against 8 to 12); 2.5 gave 9 s then 7.4 s (Tuesday to Sunday 6 to 7); 3 next
+  PACK_ATK_MULT: 1.0,             // C11, C5 (#279): was 0.7 (the party ended every floor at 100% HP; target 50 to 80%); 1.4 gave 99% and careful 0.4 wipes a night, 2.8 careful 2.4: the party is untouched or dead
   STEP_IN_SEC: 0.6,               // a waiting enemy takes this long to step into a free position (it doesn't attack meanwhile); it comes in from off the right edge
   // the pack stands in the corridor and the party walks up to it (#118; systems/dungeon.ts): it is placed off the right
   // edge once the walk has gone PACK_PLANT_SEC (and any loot is behind it), comes in at PACK_PACE, and the fight starts
   // when it is in position. Its front enemy in view (x at most PACK_SPOT_X): a red "!" pops over every head for
   // PACK_ALERT_SEC and is gone (#120).
-  PACK_PLANT_SEC: 1, PACK_PACE: 75,
+  PACK_PLANT_SEC: 0.5, PACK_PACE: 150,   // C2 (#279): were 1 and 75, the walk to a fight took 4.1 s and a floor has three
   PACK_ENTER_X: 350, PACK_SPOT_X: 326,   // grid px (core/arena.ts): the front enemy starts here, just off the 334 px area; spotted here
   PACK_ALERT_SEC: 0.5,            // the "!" when the pack sees the party: it hops up, then is gone (#120; was until the fight)
   // Drops per kill (#52, 1.3): they fall where the enemy died
   // loot by hand (#189; claude/loot-night-manual-pickup.md): a click on a drop's pillar or Space takes it; *start* values
   LOOT_EDGE_X: 24,                // grid px: at the battle area's left edge a common or uncommon is lost
   LOOT_HOLD_X: 162,               // grid px: a rare+ stops here, just in front of the front hero (POS_X[0] 126; his shield reaches 150) and holds the walk (#190; was the left edge)
-  LOOT_LINGER_SEC: 4,             // after a fight the party stays this long while loot lies on the floor (#190)...
+  LOOT_LINGER_SEC: 2,             // after a fight the party stays this long while loot lies on the floor (#190; C2 #279: was 4, floors took 59 s against 40)...
   LOOT_LINGER_EMPTY_SEC: 0.5,     // ...and goes on this long after the floor is clear (no loot, all taken, or nothing that fits in the bag)
   LOOT_GRAB_HALF: 18,             // grid px: a drop's click area reaches this far each side (to the midpoint with a neighbour), its pillar's top to the skill bar
   LOOT_HOLD_SEC: { rare: 8, epic: 12, legendary: 20 } as Record<string, number>,   // how long a rare+ holds the walk (a map or a feather: as a rare)
@@ -258,7 +258,7 @@ export const T = {
   LOOT_NOPE_SEC: 0.5,             // a full bag's "nuh-uh" on the bag count
   LOOT_LF_DELAY_SEC: 0.35,        // Light Fingers takes a drop this long after it lands (you see it land first)
   BOT_PICK_SEC: [0.6, 1.5],       // the bots take a drop after a reaction this long while watching (test/sim.ts)
-  DROP_CHANCE: 0.35,              // each kill drops an item; elites always; bosses BOSS_DROPS
+  DROP_CHANCE: 0.26,              // each kill drops an item; elites always; bosses BOSS_DROPS. D1, D2 (#279): was 0.35 (an item every 1.3 s of combat; target every 3 to 5 s); 0.175 with encounters at 9 s gave every 4.2 s, with 10.7 s every 6.1 s
   // Gold on the floor (#219; Paweł: Diablo 1's gold): kills leave piles of coins, taken by hand like loot (a click,
   // Space, Light Fingers); they fly into the gold counter. A pile left drifts to the edge and is gone.
   GOLD_DROP_CHANCE: 0.4,          // a kill leaves gold this often; an elite or a boss always
@@ -269,9 +269,9 @@ export const T = {
   GOLD_PILE_MID: 5, GOLD_PILE_BIG: 18,  // the pile's look: a few coins under MID, a heap from MID, a hoard from BIG
   GOLD_LIFT_SEC: 0.1, GOLD_FLIGHT_SEC: 0.5,   // taken: the coins jump off the stone, then fly into the gold counter
   GOLD_BUMP_SEC: 0.35,            // the counter swells and shines this long as a pile lands in it
-  LEGENDARY_FIRST_BY: 40,         // the first legendary of a save drops within its first 40 drops (night 1 has 45 to 75)
+  LEGEND_FIRST_DROPS: [6, 12] as [number, number],   // D3 (#279, decided): the first legendary is one random drop between the 6th and the 12th of night 2 (a night's drops run 12 to 43 with an item every 4 s of combat (D1), and a 10 to 30 window missed night 2 for one of six bots); odds 0 on night 1 from every source; replaces LEGENDARY_FIRST_BY (40)
   // Runs (#52, 1.4): from the town portal until the town portal (banked) or a wipe (lost)
-  SOULS_PER_FLOOR_BASE: 15,       // each floor cleared gives 15 + floor Souls. B1 (#278): was 3 (83 to 167 a night); 24 gave 385, 17 gave 296 with Sunday at 372; 15 gave 294 with 1,946 by Sunday, 16 gave Fri 352 and Sun 353 (over); 15 stays, aims at 200 to 350 every night, about 2,050 by Sunday
+  SOULS_PER_FLOOR_BASE: 18,       // each floor cleared gives 18 + floor Souls (#279: 15 gave 238 a night once fights ran 8 to 12 s and boss fights 40 s). B1 (#278): was 3 (83 to 167 a night); 24 gave 385, 17 gave 296 with Sunday at 372; 15 gave 294 with 1,946 by Sunday, 16 gave Fri 352 and Sun 353 (over); 15 stays, aims at 200 to 350 every night, about 2,050 by Sunday
   SOULS_PER_BOSS: 20,
   // The route choice (#52, 1.5): path cards on the floor map
   PATHS_EARLY: 2, PATHS_LATE: 3, PATHS_LATE_FROM: 6,   // cards for the next floor: 2 up to floor 5, 3 after (a map item adds one)
@@ -303,7 +303,7 @@ export const T = {
   XP_PER_KILL: 5, XP_PER_BOSS: 40, XP_PER_LEVEL: 40, XP_LEVEL_EXP: 1.7,
   // Skill trees (#53; grid doc §6c): skills come only from the tree. Costs set 2026-11-20 against the Souls income
   TREE_COST: { stat: 10, unlock: 30, rule: 30, auto: 70, ult: 30 } as Record<string, number>,   // B3/B4 (#278): x0.75 (was 20/40/40/60/120) gave 13.6 nights but the first ultimate on night 5; ult 90 to 45 gave 3 of 6 bots all four but still night 5; stat 15 to 10 (the first nodes) pulls the first to nights 3 to 4 but the trees fell to 10.5 nights; autocast 45 to 70 (bought after the ultimate) lifts them back to about 12; ult 45 to 30 so the slowest bot has all four by Sunday
-  CITY_GOLD_MULT: 3.5,              // B7 (#278): x the base gold of every city building (250/600/1300 ...); aims at one build a night through Thursday; x1 gave 3.3 builds on Tuesday, x2 2.7, x4 0.7 on Tuesday and 1.8 on Wednesday; x3 1.2, 1.8, 1.3, 1.3 (Tue to Fri: Wednesday over); x3.5 next
+  CITY_GOLD_MULT: 2.5,              // #279: was 3.5, fewer floors banked a night after the fight pass left 0.4 to 1 builds Tuesday to Friday; B7 (#278): x the base gold of every city building (250/600/1300 ...); aims at one build a night through Thursday; x1 gave 3.3 builds on Tuesday, x2 2.7, x4 0.7 on Tuesday and 1.8 on Wednesday; x3 1.2, 1.8, 1.3, 1.3 (Tue to Fri: Wednesday over); x3.5 next
   TREE_COST_STEP: 0.15,           // each node x (1 + this x nodes already bought in that tree)
   TREE_COST_NODE: { lf1: 45, lf2: 68 } as Record<string, number>,   // Light Fingers I and II (#189; target: I around Tuesday or Wednesday, II around Thursday or Friday; II was 120 in the spec: Saturday)
   TREE_ULT_NEEDS: 6,              // the ultimate needs this many nodes bought in his tree
@@ -358,6 +358,7 @@ export const T = {
   // about GAOLER_KILL_SEC. His Smash runs on a clock (first cast at SMASH_FIRST_SEC, then every SMASH_GAP_SEC, cast to cast),
   // hits for SMASH_PCT of a PREPARED hero's max HP (GAOLER_REF_HERO_HP, before armor, which Smash never used), and from the
   // CHAIN_FROM-th Smash each one is CHAIN_STEP heavier than the last (never resets in the fight).
+  BOSS_HP_MULT: 14,                // C8 (#279): the HP of every boss but the Gaoler (his is GAOLER_KILL_SEC): the Warlock and the Black Knight fell in 8 to 26 s against 40 to 70; x2 gave 10 to 16 s at floor 10 (the party's damage grows with its gear), x6 median 37 s, x7 next
   GAOLER_KILL_SEC: 42,
   GAOLER_REF_PARTY_DPS: 332,       // sustained damage on him (armor applied) of the prepared bot, median of the seeded runs (test/gaoler.ts MEASURE=1)
   GAOLER_REF_HERO_HP: { knight: 189, rogue: 128, mage: 118, healer: 132 } as Record<string, number>,   // the prepared party's max HP at his door, median (MEASURE=1)
@@ -398,8 +399,8 @@ export const T = {
   POWER_BEHIND: 0.85,             // a hero under this share of the party's best Power gets a 'needs gear' tag
   DROP_WAIT_SEC: 8,
   BOSS_DROPS: 3, VAULT_DROPS: 5,
-  RARITY_WEIGHTS: [68, 28, 3.3, 0.55, 0.15],   // 1.9: a rare or better about every 30 s of combat (was 60/25/10/4/1: every 12 to 16 s)
-  RARITY_SHIFT_PER_FLOOR: [-0.6, 0.4, 0.13, 0.05, 0.02],
+  RARITY_WEIGHTS: [68, 28, 3.3, 0.55, 0.018],   // 1.9: a rare or better about every 30 s of combat (was 60/25/10/4/1: every 12 to 16 s). D5 (#279): legendary 0.15 to 0.04 (about 3 a week by chance; 1 or 2 with the night-2 one)
+  RARITY_SHIFT_PER_FLOOR: [-0.6, 0.4, 0.13, 0.05, 0.005],   // D5: legendary 0.02 to 0.005
   PITY_EPIC: 40,
   GOBLIN_CHANCE: 0.03, GOBLIN_DROPS: 3,
   // the loot goblin (#245): his speed grows with the floor, so a deep one is on screen for less time (never under ~3.5 s)

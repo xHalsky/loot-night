@@ -40,8 +40,8 @@ outline) pops over every head with a short rising chirp, hops up 3 px and settle
 (0.5 s; #120). No HP bars while it comes up, and nothing
 can be hit ("No enemies in reach"). In position, the fight starts. A walk with no loot lasts about 4.1 s (after the 0.5 s stop), as the old
 `WALK_SEC` (4 s) one did. The rest of the pack waits off screen and steps into a free position as the front ones die
-(`STEP_IN_SEC`, 0.6 s, running in from off the right edge). A pack member has `PACK_HP_MULT` (1.25) of a lone enemy's HP and
-`PACK_ATK_MULT` (0.7) of its attack (tuned in 0.59, #52 1.9: the good bot's fights take 9 to 12 s against the 8 to 12 s
+(`STEP_IN_SEC`, 0.6 s, running in from off the right edge). A pack member has `PACK_HP_MULT` (3.4) of a lone enemy's HP and
+`PACK_ATK_MULT` (1.0) of its attack (tuned in 0.59, #52 1.9: the good bot's fights take 9 to 12 s against the 8 to 12 s
 target, and its night-1 runs end on floors 5 to 10, the floor-5 boss now a real wall).
 Enemies compound per floor (1.2); levels add `HERO_LEVEL_SCALE` (+4%) and the gear has to keep up
 ([loot.md](loot.md), #49). **Who they hit:** Taunt takes everything (everything hits the Knight, wherever he
@@ -118,6 +118,8 @@ that answer it pulsing red. The floor map names the boss in the margin note of t
 | The Gaoler (fixed: HP = `GAOLER_REF_PARTY_DPS` x `GAOLER_KILL_SEC`, see SMASH below) | SMASH on a clock: first at `SMASH_FIRST_SEC` (8 s), then every `SMASH_GAP_SEC` (9 s); each costs every hero `SMASH_PCT` of a prepared hero's max HP, and from the third each is `CHAIN_STEP` heavier than the last | Bash interrupts (then he braces), Ward halves, Taunt pulls it onto the knight |
 | The Bellringer (1700 / 28) | Every `LOAN_EVERY` (3rd) action, a 2 s SUMMON: a friend (a Confessor or Cherubs) joins; a friend still standing is EMPOWERed instead: full HP, x`LOAN_REFI` (1.3) attack | Kill the friend before the next summon: Fire, Cataclysm, Frost on the Confessor |
 | The Inquisitor (1600 / 26) | Starts behind a shield. Every `EVICT_EVERY` (3rd) action, a 3 s EXECUTE on the position of the most hurt hero ("Execute · position 4"): whoever stands in that position when it lands loses `EVICT_PCT` (90%) of max HP. Afterwards the shield comes back | Taunt (the knight takes 55% instead), Ward halves, swap a sturdier hero into that position, Last Stand or Miracle after; Bash the shield off again |
+
+Every boss but the Gaoler has `BOSS_HP_MULT` (14) times the floor formula's HP (C8, #279: a boss fight takes 40 to 70 s; the Gaoler's is fixed below). The pack's walk to a fight is `PACK_PLANT_SEC` 0.5 s plus the entry at `PACK_PACE` 150 (C2). A fight an encounter takes 8 to 12 s (C1); the edge is narrow: `PACK_HP_MULT` 3.7 sent the good bot into a wall of wipes at floor 6, 3.4 gives 7 to 8 s.
 
 **Boss big attack: SMASH** (the Gaoler, a real first boss, #255). He is not the floor formula's enemy. His HP is fixed:
 `GAOLER_REF_PARTY_DPS` (332, the sustained damage on him of the prepared bot, measured by `test/gaoler.ts MEASURE=1`) x

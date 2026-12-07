@@ -170,7 +170,7 @@ export function toMorning() {
   let chest: Item | null = null, chestWaits = false;
   const carry = { goodwill: 0, drops: [] as BagEntry[] };
   if (goals?.deep) {
-    chest = genItem(Math.max(1, depth));
+    chest = genItem(Math.max(1, depth), 0, 0, { noLegend: S.g.results?.day === 0 });   // night 1's chest never holds a legendary (D3)
     if (S.g.bag.length < S.g.bagSize) S.g.bag.push(itemEntry(chest)); else { carry.drops.push(itemEntry(chest)); chestWaits = true; }   // a full bag: it waits as tonight's first drop
   }
   if (goals?.unseen) carry.goodwill = T.STAR_UNSEEN_GOODWILL;

@@ -2,9 +2,9 @@
 
 ## Now
 
-**Loot drives progress** (#49, #52 1.3). Each kill drops an item with `DROP_CHANCE` (35%); an Elite Pack's lieutenant
+**Loot drives progress** (#49, #52 1.3). Each kill drops an item with `DROP_CHANCE` (26%; an item on the ground every 3 to 5 s of combat, D1); an Elite Pack's lieutenant
 always drops a rare; a boss drops `BOSS_DROPS` (3, the first a rare or better). A fight won can add a map or a
-feather. The first legendary of a save drops within its first `LEGENDARY_FIRST_BY` (50) drops (`S.g.drops`), so on night 1. An item's main stats grow with its item level (= the floor) as fast as
+feather. The first legendary of a save comes on **night 2, never night 1** (D3, #279, decided): on night 1 every source rolls none (the random drop, boss drops, the Deep chest, a gamble, a rarity shift; nothing in the guided first loot or the Appraiser promises one), and night 2 guarantees one at a random drop between the `LEGEND_FIRST_DROPS` (6th and 12th) of that night. A legendary that drops earlier spends the guarantee; a night 2 that ends before it keeps it until it pays. After the first there is no pity: the odds are the plain rolls (1 to 2 of the 8 by Sunday, D5). Rejected: odds that merely start low on night 1 (the first one then fell on night 1 for six of six bots). An item's main stats grow with its item level (= the floor) as fast as
 the enemies do (`STAT_BASE` in `src/data/items.ts`: attack +2, HP +9, armor +1.2 per level), while levels add only
 +4% (`HERO_LEVEL_SCALE`). So the party keeps up only by equipping what drops: about one upgrade a battle.
 Measured with the bots (`python3 test/scripts/balance.py 24 good 1500 gear` against the same without `gear`): a bot that
@@ -12,7 +12,7 @@ never equips during the night wipes at the first boss in two nights of three and
 equips upgrades as they come reaches floor 9.3 with gear giving 62% of its attack and half its HP. Maps (`MAP_DROP_CHANCE`) and Phoenix Feathers
 (`FEATHER_DROP_CHANCE`) also drop.
 
-**Rarity.** Common, uncommon, rare, epic, legendary. Floor 1 weights `RARITY_WEIGHTS` (68/28/3.3/0.55/0.15, 0.59),
+**Rarity.** Common, uncommon, rare, epic, legendary. Floor 1 weights `RARITY_WEIGHTS` (68/28/3.3/0.55/0.018),
 shifted up each floor by `RARITY_SHIFT_PER_FLOOR`. Luck from Flow (`FLOW_LUCK`), green Mood
 (`GREEN_MOOD_LUCK`) and full Zone (`ZONE_LUCK`) pushes it further. A pity counter guarantees an epic
 after `PITY_EPIC` drops without one.
@@ -130,7 +130,7 @@ to the Souls counter instead. **A full bag:** the click gets the "nuh-uh" (the b
 and the drop stays on the floor; make room and click it again. Everything taken in a run is unbanked (a dashed mark on
 its bag cell) until the town portal banks it; a wipe loses it ([dungeon.md](dungeon.md), runs).
 
-**After a fight the party stays** (#190, Paweł: let the player collect the loot): `LOOT_LINGER_SEC` (4 s) standing
+**After a fight the party stays** (#190, Paweł: let the player collect the loot): `LOOT_LINGER_SEC` (2 s) standing
 where the fight ended while loot lies on the floor; once the floor is clear (all taken, none dropped, or nothing on it
 fits in the bag and auto-salvage takes none of it) only `LOOT_LINGER_EMPTY_SEC` (0.5 s). A Treasure Vault's drops and a
 curio's fight get the same stop.

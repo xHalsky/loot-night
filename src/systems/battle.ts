@@ -64,7 +64,7 @@ function makeEnemy(def: EnemyDef, floor: number, elite: boolean, slot = 0, pack 
   const hpM = T.ENEMY_HP_GROWTH ** (floor - 1) * (elite ? T.ELITE_MULT : 1) * (packM ? T.PACK_HP_MULT : 1) * blessPow('ritual', T.BLESS_RITUAL_HP);   // compounding (#52, 1.2); the chant
   const atkM = T.ENEMY_ATK_GROWTH ** (floor - 1) * (elite ? T.ELITE_MULT : 1) * (packM ? T.PACK_ATK_MULT : 1);
   const fight = bossFight(def.id);   // the Gaoler's fight is fixed (#255): HP from the prepared party's damage, not from the floor
-  const hp = fight ? Math.round(T.GAOLER_REF_PARTY_DPS * fight.hpFromKillSec * blessPow('ritual', T.BLESS_RITUAL_HP)) : Math.round(def.hp * hpM);
+  const hp = fight ? Math.round(T.GAOLER_REF_PARTY_DPS * fight.hpFromKillSec * blessPow('ritual', T.BLESS_RITUAL_HP)) : Math.round(def.hp * hpM * (def.boss ? T.BOSS_HP_MULT : 1));
   const e: Enemy = { uid: enemyUid++, defId: def.id, name: def.name, hp, maxHp: hp, atk: def.atk * atkM, armor: def.armor * (1 + 0.1 * floor), speed: def.speed, atb: rand(0, 40), aliveSec: 0, stunned: 0, boss: !!def.boss, flash: 0, slot };
   if (fight) { e.smashNext = fight.smash.firstSec; e.smashN = 0; }
   if (def.role === 'shield') e.shield = true;

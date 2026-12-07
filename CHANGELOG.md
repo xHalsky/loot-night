@@ -3,6 +3,32 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.190.0 (2026-12-07)
+
+**The fights and the loot** (#279; balance pass step 5; targets C1 to C8, C11, D1 to D7 of `docs/design/balance-targets.md`). Numbers only, plus the
+night-2 legendary rule. Every value is in `tuning.ts` with its target id. The board (`python3 test/targets.py`, 0.189.0 to 0.190.0, 12 good bots):
+- **Encounters (C1, C11)**: `PACK_HP_MULT` 1.25 to 3.4, `PACK_ATK_MULT` 0.7 to 1.0. An encounter 4.8 s to 8.6 s (8 to 12). It is a narrow edge: 3.7 sent the
+  good bot into a wall of wipes at floor 6 (careful 0.7 a night) and 3.4 gives 7 to 9 s run to run. **C11 stays failing**: the party is at 100% HP after a floor
+  (median) at every setting tried; attack alone makes the party untouched or dead, never at 50 to 80%. It needs the enemies to hit in the middle of a fight (a design call).
+- **Bosses (C7, C8)**: new `BOSS_HP_MULT` 14 on every boss but the Gaoler (fixed since #255). A boss fight 12 s to 44 s (40 to 70). The Gaoler falls on attempt 2 (median), the other bosses on 1 to 2.
+- **Loot (D1, D2, D5)**: `DROP_CHANCE` 0.35 to 0.26 (an item every 1.3 s to 3.6 s; 3 to 5), `RARITY_WEIGHTS` legendary 0.15 to 0.018, shifts `[-0.6, 0.4, 0.13, 0.05, 0.005]`.
+  A rare or better every 11 s to 33 s (24 to 36). Legendaries by Sunday 1 to 3 a bot (target 1 to 2; the median is 2).
+- **The first legendary (D3, decided)**: night 2, never night 1. Odds 0 on night 1 from every source (random drops, bosses, the Deep chest, a gamble, a shift); night 2
+  guarantees one at a random drop between `LEGEND_FIRST_DROPS` (6 and 12) of the night; an earlier legendary spends it; a night 2 that ends early keeps it; no pity after.
+  `LEGENDARY_FIRST_BY` is gone. 12 of 12 bots on night 2 (0 of 6 before). New `test/legend.ts`. A 10 to 30 window missed night 2 for one bot in sixteen (12 drops that night).
+  Checked: nothing in night 1 (the guided first loot, the Gaoler's drops, the Deep chest, the Appraiser) promises or shows a legendary.
+- **Floor and night length (C2, C3, C4)**: `LOOT_LINGER_SEC` 4 to 2, `PACK_PLANT_SEC` 1 to 0.5, `PACK_PACE` 75 to 150, `WALK_SEC` 4 to 2 (the pack's walk 4.1 s to 2.1 s). Night 1 runs end at floor 4 (3 to 5, C4 passes).
+  **C2 and C3 stay failing** (a floor 52 to 62 s, mean, against 40; best checkpoint +1.2 a night against 3). Two causes that numbers don't reach: the boss floor every 5th takes
+  40 s of boss plus two fights, and the good bot banks after nearly every floor because its bag (18) fills in one floor at an item every 3.6 s and it only sells at 20:00
+  (357 of 369 runs end in a portal). `SELLBAG=1 npx tsx test/sim.ts good` sells the bag on a bank: a floor 39 s (C2 passes), the best checkpoint +1.7 a night (C3 still short), but the economy of 0.189.0 then
+  needs a new pass, so the scoreboard's bots keep their bags. Tried and **dropped**: `BATTLES_PER_FLOOR` 3 to 2 (floor 45 s) because it ripples through the Vault music stems, the routes and the curios (design).
+- **Economy re-tuned for the new fights (#278's rows)**: `SOULS_PER_FLOOR_BASE` 15 to 18 (238 to 274 a night), `CITY_GOLD_MULT` 3.5 to 2.5 (builds Tuesday to Friday 0.4/1/1/0.5 to 0.5/1.6/0.8/1.1).
+  **B2 (3 nodes a run on night 1) and B7 (Tuesday 0.5) still miss**; both count per bank, and the bot banks more often (above).
+- **Not reachable by numbers (reported)**: D4 (about 16 up arrows a night against 2 to 3: a drop every 3.6 s with item power rising 12% a level; it needs fewer, longer-lasting upgrades), D6 (no 2-piece set bonus reached by anyone),
+  C5 careful 0.14 a night (target none, close), C9 and C10 (arrive with #280). D7 is a rule (`test/stars.ts`, passes).
+- Tests: `test/echoes.ts` asks for its legendary on a later day; `test/routes.ts` plays the party at level 30 with three tries; `test/goblin.ts` keeps the party alive for the goblin's walk;
+  `test/sim.ts` gets `PHASES=1` and `SELLBAG=1`; `test/targets.py` gets `N_GOOD`. `npm test` 62 of 62, `npx tsc` clean.
+
 ## 0.189.0 (2026-12-07)
 
 **The economy** (#278; balance pass step 4; targets B1 to B13 of `docs/design/balance-targets.md`). Numbers only, every one in `tuning.ts`
