@@ -121,7 +121,23 @@ const sleepAt = Number(process.argv[3] ?? T.BEDTIME);
 // NIGHTS=n plays n nights in a row (the save carries over). Before each later night the bot does what a player does
 // at 20:00 in the city: equip upgrades, salvage the cheapest items for the cheapest building's scraps, sell the rest,
 // then build every building it can afford, cheapest first (docs/design/city.md, #2).
-const NIGHTS = Number(process.env.NIGHTS ?? 1);
+// The scoreboard's bots and probes (#276, test/targets.py): DISTRACT=0.3 is a player who tabs out to Excel about 30% of the time,
+// in bouts of 8 to 20 s (DISTRACT_BOUT=6: fixed 6 s bouts, her visits' length: the Q4 handoff's model of a night); GREEDY=1 never banks by choice (C5); PROBES='alone:0,alone:3,alone:boss,dmg:M,dmg:N,dmg:A' plays one probe
+// per night from night PROBE_FROM (default 4), life off, the party's state carried from the nights before: alone:k = no hands, the
+// run starts k floors below the record (C10: seconds to the wipe; boss = at the boss floor); dmg:M|N|A = 60 s of combat of party damage with
+// manual skills (M), nothing (N), autocasts only (A) (C9).
+const DISTRACT = Number(process.env.DISTRACT ?? 0), BOUT = Number(process.env.DISTRACT_BOUT ?? 0), GREEDY = !!process.env.GREEDY;
+const PROBES = (process.env.PROBES ?? '').split(',').filter(Boolean), PROBE_FROM = Number(process.env.PROBE_FROM ?? 4);
+const NIGHTS = PROBES.length ? PROBE_FROM - 1 + PROBES.length : Number(process.env.NIGHTS ?? 1);
+const nextTwo = () => CITY.filter(c => (S.g.furniture[c.id] ?? 0) < 3).map(c => c.gold[S.g.furniture[c.id] ?? 0]).sort((a, b) => a - b).slice(0, 2);
+let distractUntil = 0, distractNext = 0, distractSec = 0;
+function distracted(now: number, free: boolean) {   // a bout of Excel, then a gap, so the share of time away comes out near DISTRACT
+  if (!DISTRACT) return false;
+  if (!distractNext) distractNext = now + 10 + botRand() * 20;
+  if (now < distractUntil) return true;
+  if (free && now >= distractNext) { const bout = BOUT || 8 + botRand() * 12; distractUntil = now + bout; distractNext = distractUntil + bout * (1 - DISTRACT) / DISTRACT * (0.5 + botRand()); return true; }
+  return false;
+}
 const cheapestNext = () => CITY.filter(c => (S.g.furniture[c.id] ?? 0) < 3).map(c => ({ c, lvl: S.g.furniture[c.id] ?? 0 }))
   .map(x => ({ ...x, gold: x.c.gold[x.lvl], mats: x.c.mats[x.lvl] })).sort((a, b) => a.gold - b.gold)[0];
 let bagValue = 0;
@@ -158,9 +174,32 @@ const goldAfterCity = S.g.gold;
 const next = cheapestNext();
 S.g.startFloor = Math.max(...S.g.checkpoints);   // runs start at the deepest checkpoint (#52, 1.4)
 if (mode === 'good' && process.env.AUTOSALVAGE) S.g.autoSalvage = true;   // off by default since 0.60: with rares every 30 s the commons and uncommons are the early upgrades
+const probeSpec = PROBES[night - PROBE_FROM] as string | undefined;
+const [pKind, pArg] = probeSpec ? probeSpec.split(':') : ['', ''];
+let probeFloor = 0, probeT0 = 0, probeOut: Record<string, unknown> | null = null;
+if (probeSpec) {
+  S.g.realLifeOff = true;
+  const rec = Math.max(1, S.g.record);
+  probeFloor = pKind === 'alone' && pArg === 'boss' ? Math.max(5, Math.floor(rec / 5) * 5) : Math.max(1, rec - (pKind === 'alone' ? Number(pArg) : 3));
+  if (!S.g.checkpoints.includes(probeFloor)) S.g.checkpoints.push(probeFloor);
+  S.g.startFloor = probeFloor;
+  if (pKind === 'dmg') {
+    process.env.NOSKILL = pArg === 'M' ? '' : '1';
+    for (const h of S.g.heroes) {
+      const own = (S.g.trees[h.id] ??= [] as any[]) as string[];   // every config has the second skill; only A has the autocasts
+      for (const id of pArg === 'A' ? ['s2', 'a1', 'a2'] : ['s2']) if (!own.includes(id)) own.push(id);
+      for (const sl of [1, 2]) (S.g.autocast ??= {})[`${h.id}:${sl}`] = pArg === 'A';
+    }
+    BATTLE_STATS.split = { manual: 0, autocast: 0, basic: 0 };
+    for (const k of Object.keys(BATTLE_STATS.dmg)) BATTLE_STATS.dmg[k] = 0;
+  }
+}
 travelToDungeon();
+probeT0 = 0;
 const dt = 1 / 60;
-let q4Acc = 0;
+const hpAt: number[] = []; let hpLast = 1, wasBattle = false;   // C11: the party's HP (a fraction) when each floor's last fight ends
+distractUntil = 0; distractNext = 0; distractSec = 0;
+let q4Acc = 0, q4Acts = 0, lastTitle = S.g.q4.title; const promoAt: string[] = []; let firstKill = 0;
 // Q4 (#186): a player who presses once a second (Q4RATE=n for n a second): what is gold first, Fill Down when it is
 // ready, Interns (four at most, from Junior Analyst) and a VLOOKUP while the wallet keeps the Shop's Flowers, else a
 // digit, or Ctrl+S once the report is done
@@ -171,7 +210,7 @@ function q4Bot() {
   if (!e && q4FillOk() && !q4Ready() && q4Full() < 0) e = { a: 'fill' };
   if (!e) { const id = ['intern', 'vlookup'].find(m => q4Shown() >= T.Q4_MACRO_AT[m] && S.g.cash - macroCost(m) >= T.SHOP_PRICE.flowers && (m !== 'intern' || own('intern') < 4)); if (id) e = { a: 'buy', id }; }
   if (!e) e = q4CanType() ? { a: 'type' } : q4Ready() ? { a: 'save' } : { a: 'type' };   // a key a digit; Ctrl+S once it's done
-  q4Do(e);
+  q4Do(e); q4Acts++;
 }
 let runs = 1, banked = 0;
 // each run's end (1.9 pacing): deepest floor, banked or wiped, real seconds; the first legendary's drop count
@@ -193,7 +232,7 @@ while (S.g.screen === 'night' && t < 2000) {
   const n = N();
   if (n.turn?.stage === 'ask') turnAnswer(0);   // the first Monday's turn (#272): both answers are the lie; the bot gives the first
   if (mode === 'idle' && n.monitor === 'excel' && !n.switching && !n.visit.fake) altTab();   // the idle bot never stays in Excel, the turn's cover included
-  if (mode === 'good') {
+  if (mode === 'good' && !(probeSpec && pKind === 'alone')) {
     // Visits: go to Excel during the telegraph, back after she leaves.
     const v = n.visit.stage;
     const k = n.visit.kind;   // a perfect listener knows the visit type from the hallway cue
@@ -201,7 +240,9 @@ while (S.g.screen === 'night' && t < 2000) {
     const a0 = n.apt;
     // HOME=1 (#57): before charging (15 s away) the bot puts Excel up, as before any time away
     const goCharge = process.env.HOME === '1' && battOn() && v === 'idle' && battery() <= 25 && !n.pre && !n.game && !preBlocked('charge');
-    const wantExcel = (coming && (k === 'peek' || k === 'chat')) || goCharge || !!n.pre?.away;
+    const away = distracted(t, v === 'idle' && !n.game && !n.pre && !n.switching && n.monitor === 'rpg');
+    if (away && n.monitor === 'excel') distractSec += dt;
+    const wantExcel = (coming && (k === 'peek' || k === 'chat')) || goCharge || !!n.pre?.away || away;
     if (coming && k === 'snack' && !n.game) hideCans();
     if (v === 'in' && n.visit.result === 'offer') takePlate();
     if (v === 'in' && n.visit.result === 'chat') chatAnswer(0);
@@ -240,7 +281,7 @@ while (S.g.screen === 'night' && t < 2000) {
     if (n.phase === 'mapChoice' && !n.selected) {
       // bank the run when the party is hurt or the bag is nearly full (a careful player), else go on
       const hp = S.g.heroes.reduce((a, h) => a + h.hp / maxHp(h), 0) / S.g.heroes.length;
-      if (mode === 'good' && (hp < 0.45 || S.g.bag.length >= S.g.bagSize - 2)) returnToTown();
+      if (mode === 'good' && !GREEDY && !probeSpec && (hp < 0.45 || S.g.bag.length >= S.g.bagSize - 2)) returnToTown();
       else { const k = n.paths?.findIndex(c => c.map) ?? -1; choosePath(k >= 0 ? k : 0); }   // a map card if it has one, else the first path
     }
     if (n.dropPopup) {
@@ -249,8 +290,8 @@ while (S.g.screen === 'night' && t < 2000) {
       const worst = gearBot ? S.g.bag.filter((e: any) => !(e.kind === 'item' && e.item.locked)).sort((a, b) => nv(a) - nv(b))[0] : undefined;
       if (worst && nv(n.dropPopup.entry) > nv(worst)) { clickBagSlot(worst.id); swapped++; } else { skipDrop(); skipped++; }
     }
-    if (!process.env.NOPICK) pickBot(t);   // NOPICK=1: a bot that never takes anything by hand
-    if ((gearBot || mode === 'good') && n.phase === 'walk' && Math.floor(t * 2) !== Math.floor((t - dt) * 2)) tryEquip();   // the good bot gears up on the walk (#49): twice a second
+    if (!process.env.NOPICK && !probeSpec) pickBot(t);   // NOPICK=1: a bot that never takes anything by hand
+    if ((gearBot || mode === 'good') && !probeSpec && n.phase === 'walk' && Math.floor(t * 2) !== Math.floor((t - dt) * 2)) tryEquip();   // the good bot gears up on the walk (#49): twice a second
     // Abilities when ready.
     // PRE=1: a bot that texts her while she is busy, twice a night (an upper bound: it knows where she is)
     if (process.env.PRE && v === 'idle' && !n.pre && !n.switching && n.apt.calm <= 0) {
@@ -300,12 +341,22 @@ while (S.g.screen === 'night' && t < 2000) {
   if (S.g.night && N().visit.stage === 'in' && N().visit.t < 0.02 && N().visit.result) outcomes[N().visit.result] = 1 + (outcomes[N().visit.result] ?? 0);
   if (S.g.night && N().runCard && N().runCard !== lastCard) { lastCard = N().runCard; runEnds.push(`${N().runCard!.deepest}${N().runCard!.banked ? 'b' : 'w'}${Math.round(t - runT0)}s`); runT0 = t; if (N().runCard!.banked) banked++; else { wipes++; wipeAt.push(lastFloor); } }
   if (!firstLegend && S.g.legendaryFound) firstLegend = S.g.drops;
+  if (S.g.night) { const b = N().phase === 'battle'; if (wasBattle && !b) hpLast = +(S.g.heroes.reduce((x, h) => x + (h.downed ? 0 : h.hp / maxHp(h)), 0) / S.g.heroes.length).toFixed(2); wasBattle = b; }
+  if (!firstKill && S.g.night && N().location === 'dungeon' && N().enemies.some(e => e.hp <= 0)) firstKill = +t.toFixed(1);   // A4: real seconds from Let's go to the first enemy down
+  if (S.g.q4.title > lastTitle) { lastTitle = S.g.q4.title; promoAt.push(`${nightNo}:${q4Acts}`); }   // B8: the bot's Q4 actions (about a second each) when each title came
+  if (probeSpec && S.g.night) {
+    const el = t - probeT0, rc = N().runCard;
+    const done = (more: Record<string, unknown>) => { probeOut = { kind: pKind, arg: pArg, floor: probeFloor, record: S.g.record, ...more }; endNight('sleep'); };
+    if (pKind === 'alone' && rc && !rc.banked) { done({ secs: +el.toFixed(1), wiped: true, deepest: rc.deepest }); break; }
+    if (pKind === 'alone' && el >= 180) { done({ secs: 180, wiped: false, deepest: N().floor }); break; }
+    if (pKind === 'dmg' && (PACE.combat >= 60 || el >= 300)) { const d = Object.values(BATTLE_STATS.dmg).reduce((a, b) => a + b, 0); done({ combat: +PACE.combat.toFixed(1), dmg: Math.round(d), dps: +(d / Math.max(1, PACE.combat)).toFixed(2), split: { ...BATTLE_STATS.split }, wipes }); break; }
+  }
   if (S.g.night && N().fallen) skipFallen(true);   // the party has fallen (#234): the bot skips the death screen the moment it may
   // back in town after a wipe or a bank: the next run starts at the deepest checkpoint (#52, 1.4)
-  if (S.g.night && N().location === 'town' && !N().fallen && S.g.screen === 'night' && !process.env.STAY) { if (!process.env.NOTREE) buyTrees(); S.g.startFloor = Math.max(...S.g.checkpoints); travelToDungeon(); runs++; }
+  if (S.g.night && N().location === 'town' && !N().fallen && S.g.screen === 'night' && !process.env.STAY) { if (!process.env.NOTREE) buyTrees(); S.g.startFloor = probeSpec ? probeFloor : Math.max(...S.g.checkpoints); travelToDungeon(); runs++; }
   if (S.g.mats > soulsLast) soulsIn += S.g.mats - soulsLast; soulsLast = S.g.mats;
   if (S.g.night && S.g.heroes[0].level > lvlAt.length + 1) lvlAt.push(Math.round(t));
-  if (S.g.night) { const m = N(), f = m.location === 'dungeon' ? m.floor : 0; if (f !== curF) { if (curF && f === curF + 1) (floorSecs[curF] ??= []).push(Math.round(t - curF0)); curF = f; curF0 = t; } }   // a floor's time, start to the next floor (#189)
+  if (S.g.night) { const m = N(), f = m.location === 'dungeon' ? m.floor : 0; if (f !== curF) { if (curF && f === curF + 1) { (floorSecs[curF] ??= []).push(Math.round(t - curF0)); hpAt.push(hpLast); } curF = f; curF0 = t; } }   // a floor's time, start to the next floor (#189)
   if (S.g.night) { lastTired = N().tired; lastFloor = N().floor; const a = N().apt; maxWake = Math.max(maxWake, a.wake); noiseSum += N().noise; noiseN++; for (const tt of N().toasts) { if (tt.t > 3.99 && (tt.text.startsWith('Text from') || tt.text.startsWith('Babe: "are you coming'))) texts++; if (tt.t > 3.99 && tt.text.startsWith('You woke')) wakes++; } }
 }
 const r = S.g.results!; const N0tired = lastTired;
@@ -313,6 +364,6 @@ const gear = S.g.heroes.map(h => { const st = heroStats(h), b = heroBaseStats(h)
 const gearStats = { equips, skipped, swapped, gearAtk: +(gear.reduce((a, x) => a + x.atk, 0) / gear.length).toFixed(2), gearHp: +(gear.reduce((a, x) => a + x.hp, 0) / gear.length).toFixed(2),
   slots: gear.reduce((a, x) => a + x.slots, 0), gearIlvl: +(gear.reduce((a, x) => a + x.ilvl, 0) / Math.max(1, gear.reduce((a, x) => a + x.slots, 0))).toFixed(1), wipeAt };
 if (process.env.STATS) console.log('STATS ' + JSON.stringify(BATTLE_STATS));   // the balance check (#228)
-console.log(JSON.stringify({ mode, night, day: dayName(r.day), turn: turnAt, home: homeUsed, battEnd: battOn() ? battery() : null, demands, teases, asks, baths, laps, gwEnd: Math.round(S.g.goodwill), secApart: demands ? Math.round(t01 / demands) : null, q4: S.g.results?.q4 ?? 0, cash: Math.floor(S.g.cash), q4title: S.g.q4.title, q4own: { ...S.g.q4.own }, ...gearStats, built, bagValue, city: { ...S.g.furniture }, goldAfterCity, nextCost: next ? [next.gold, next.mats] : null, realSec: Math.round(t), ending: r.ending, stars: r.stars, depth: r.depth, endClock: r.endClock, mood: r.mood, visits, kinds, caught, wipes, texts, wakes, maxWake: Math.round(maxWake), monsters, tired: Math.round(N0tired), avgNoise: Math.round(noiseSum / noiseN), debt: r.debtAfter, gold: S.g.gold, mats: S.g.mats, sell: S.g.bag.map(e => e.kind === 'item' ? Math.round(e.item.value * (e.item.identified ? 1 : T.UNIDENTIFIED_VENDOR_MULT)) : 15), bagRar: S.g.bag.map(e => e.kind === 'item' ? ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity) : -1), salvage: S.g.bag.reduce((a, e) => a + (e.kind === 'item' ? T.SALVAGE_YIELD[['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity)] : 0), 0), bag: S.g.bag.length, levels: S.g.heroes.map(h => h.level), party: S.g.heroes.map(h => h.id).join(','), lineFixes, nodesBought, trees: S.g.heroes.map(h => (S.g.trees?.[h.id] ?? []).length).join(','), runEnds, firstLegend, lvlAt, curioPicks, preUsed, calls, epicFound, betweenCasts, rarePlus: S.g.bag.filter(e => e.kind === 'item' && ['rare', 'epic', 'legendary'].includes(e.item.rarity)).length, witched: S.g.bag.filter(e => e.kind === 'item' && e.item.witched).length, near: r.nearMisses, runs, banked, loot: { lostLow: PACE.lostLow, lostHigh: PACE.lostHigh, holds: PACE.holds, heldSec: Math.round(PACE.heldSec), lostLeg: PACE.lostLeg, legs: PACE.legs, picked: PACE.picked, pickedHigh: PACE.pickedHigh, pickedRare: PACE.pickedRare, runs: PACE.runs, trashedFor }, lfAt, floorSecs, soulsIn, pace: { ...PACE, combat: Math.round(PACE.combat), encounter: +(PACE.encounterSum / Math.max(1, PACE.encounters)).toFixed(1), floor: +(PACE.floorSum / Math.max(1, PACE.floors)).toFixed(1) } }));
+console.log(JSON.stringify({ mode, night, day: dayName(r.day), turn: turnAt, home: homeUsed, battEnd: battOn() ? battery() : null, demands, teases, asks, baths, laps, gwEnd: Math.round(S.g.goodwill), secApart: demands ? Math.round(t01 / demands) : null, q4: S.g.results?.q4 ?? 0, cash: Math.floor(S.g.cash), q4title: S.g.q4.title, q4own: { ...S.g.q4.own }, ...gearStats, built, bagValue, city: { ...S.g.furniture }, goldAfterCity, nextCost: next ? [next.gold, next.mats] : null, realSec: Math.round(t), ending: r.ending, stars: r.stars, depth: r.depth, endClock: r.endClock, mood: r.mood, visits, kinds, caught, wipes, texts, wakes, maxWake: Math.round(maxWake), monsters, tired: Math.round(N0tired), avgNoise: Math.round(noiseSum / noiseN), debt: r.debtAfter, gold: S.g.gold, mats: S.g.mats, sell: S.g.bag.map(e => e.kind === 'item' ? Math.round(e.item.value * (e.item.identified ? 1 : T.UNIDENTIFIED_VENDOR_MULT)) : 15), bagRar: S.g.bag.map(e => e.kind === 'item' ? ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity) : -1), salvage: S.g.bag.reduce((a, e) => a + (e.kind === 'item' ? T.SALVAGE_YIELD[['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity)] : 0), 0), bag: S.g.bag.length, levels: S.g.heroes.map(h => h.level), party: S.g.heroes.map(h => h.id).join(','), lineFixes, nodesBought, trees: S.g.heroes.map(h => (S.g.trees?.[h.id] ?? []).length).join(','), runEnds, firstLegend, lvlAt, curioPicks, preUsed, calls, epicFound, betweenCasts, rarePlus: S.g.bag.filter(e => e.kind === 'item' && ['rare', 'epic', 'legendary'].includes(e.item.rarity)).length, witched: S.g.bag.filter(e => e.kind === 'item' && e.item.witched).length, near: r.nearMisses, runs, banked, loot: { lostLow: PACE.lostLow, lostHigh: PACE.lostHigh, holds: PACE.holds, heldSec: Math.round(PACE.heldSec), lostLeg: PACE.lostLeg, legs: PACE.legs, picked: PACE.picked, pickedHigh: PACE.pickedHigh, pickedRare: PACE.pickedRare, runs: PACE.runs, trashedFor }, lfAt, floorSecs, soulsIn, ckpt: Math.max(...S.g.checkpoints), hpAt, next2: nextTwo(), firstKill, distractSec: Math.round(distractSec), q4Acts, promoAt, probe: probeOut, split: { ...BATTLE_STATS.split }, pace: { ...PACE, combat: Math.round(PACE.combat), encounter: +(PACE.encounterSum / Math.max(1, PACE.encounters)).toFixed(1), floor: +(PACE.floorSum / Math.max(1, PACE.floors)).toFixed(1) } }));
 }
 if (process.env.PLOG_OUT) writeFileSync(process.env.PLOG_OUT, plogText());   // the playtest log (#275): the same events the game logs, one JSON line each

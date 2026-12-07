@@ -35,7 +35,8 @@ import { partyNote, partySay } from './party';
 
 let enemyUid = 1;
 /** Who dealt what, for the balance check (#228; test/sim.ts prints it with STATS=1). Counting only: no effect on play. */
-export const BATTLE_STATS = { dmg: { knight: 0, rogue: 0, mage: 0, healer: 0 } as Record<string, number>, fights: 0, bsCasts: 0, bsExecs: 0, bsKills: 0, bsTop: 0, top: {} as Record<string, number> };
+export const BATTLE_STATS = { dmg: { knight: 0, rogue: 0, mage: 0, healer: 0 } as Record<string, number>, fights: 0, bsCasts: 0, bsExecs: 0, bsKills: 0, bsTop: 0, top: {} as Record<string, number>, split: { manual: 0, autocast: 0, basic: 0 } };   // split (#276, C9): party damage by manual casts, autocasts and the weapon's blows
+let castMan = false;   // the cast in hand is the player's (queueAbility), not an autocast (the balance sim's C9 split)
 let statSrc = '';   // the source of the next hits: 'rogue:backstab', 'knight:auto'...
 // A multi-hit skill (Fire, Cataclysm) is one noisy moment: its crits add Noise once.
 let loudOnce = false, critHeard = false;
@@ -189,14 +190,14 @@ export function queueAbility(heroIdx: number, slot: number, byKey = false) {
   h.lunge = 0.3;
   sfx.press();   // #192: the press answers at once, under the skill's own sound
   tutDid('skills');   // the player's own cast (#195)
-  castAbility(h, slot);
+  castAbility(h, slot, true);
 }
 
 /** A skill's own sound when it is cast (#155); Bash, Backstab, Fire and Frost sound in their blows. */
 const SKILL_SOUND: Partial<Record<HeroId, string[]>> = { knight: ['', 'taunt'], rogue: ['', '', 'smoke'], healer: ['', 'mend', 'ward'] };
 /** The skill slot that is a melee hit with the weapon (#97): the Knight's Bash, the Rogue's Backstab. */
 const MELEE_SKILL: Partial<Record<HeroId, number>> = { knight: 2 };   // Backstab is his own (#228): he goes behind them
-function castAbility(h: Hero, slot: number) {
+function castAbility(h: Hero, slot: number, manual = false) {
   const n = N();
   const me = heroCenter(S.g.heroes.indexOf(h));
   const st = heroStats(h);
@@ -205,7 +206,7 @@ function castAbility(h: Hero, slot: number) {
   st.crit += auraCrit(h) + (h.nextCrit ? 1000 : 0);   // the rogue's keen eye (marching order); Nightglass's next crit
   h.nextCrit = false;
   h.queued = null;
-  attacker = h; statSrc = `${h.id}:${ABILITIES[h.id][slot].name}`;
+  attacker = h; statSrc = `${h.id}:${ABILITIES[h.id][slot].name}`; castMan = manual;
   const hi = S.g.heroes.indexOf(h);   // #192: the cast shows (the slot, his flare, the skill's name over him), autocast or not
   if (!(h.id === 'rogue' && slot === 1)) juice(slot === ULT_SLOT ? 'ult' : 'cast', heroCenter(hi), slot === ULT_SLOT ? 3 : 1.5, { hero: hi, slot, label: ABILITIES[h.id][slot].name.toUpperCase() + '!', color: HERO_COLORS[h.id] });   // Backstab's name shows where he appears (#228)
   if (MELEE_SKILL[h.id] === slot) h.swing = T.SWING_SEC;   // Bash, Backstab: the weapon swings (#97)
@@ -372,7 +373,7 @@ function hitEnemy(e: Enemy, raw: number, crit: number, kind: VfxKind = 'slash', 
   }
   const full = e.hp >= e.maxHp;
   e.hp -= dmg; e.flash = 0.15;
-  if (attacker) { const dealt = Math.min(dmg, Math.max(0, e.hp + dmg)); BATTLE_STATS.dmg[attacker.id] += dealt; const k = statSrc || `${attacker.id}:${skill ? 'skill' : 'auto'}`; BATTLE_STATS.top[k] = Math.max(BATTLE_STATS.top[k] ?? 0, dmg); }
+  if (attacker) { const dealt = Math.min(dmg, Math.max(0, e.hp + dmg)); BATTLE_STATS.dmg[attacker.id] += dealt; BATTLE_STATS.split[statSrc.endsWith(':auto') || !statSrc ? 'basic' : castMan ? 'manual' : 'autocast'] += dealt; const k = statSrc || `${attacker.id}:${skill ? 'skill' : 'auto'}`; BATTLE_STATS.top[k] = Math.max(BATTLE_STATS.top[k] ?? 0, dmg); }
   juice(isCrit ? 'crit' : 'hit', enemyCenter(e), isCrit ? 2 : skill ? 1.6 : 1, { fx: hitAs === 'backstab' ? 'backstab' : kind });   // #192: it lands: flash, knock, sparks
   if (isCrit && e.hp <= 0 && !e.per) boysSay(attacker?.id === 'mage' && e.boss ? 'mageBoss' : full ? 'oneShot' : 'combo');   // the boys' chat (#109): a crit kill
   if (e.boss && !e.enraged && e.hp > 0 && e.hp < e.maxHp * T.ECHO_ENRAGE_HP) {   // enrage: the fight of the night, don't look away

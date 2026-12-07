@@ -3,6 +3,25 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.187.0 (2026-12-07)
+
+**The balance scoreboard** (#276; balance pass step 2; `docs/design/tech.md`). No game number moves. New `test/targets.py` runs the bots
+and prints every measurable target of `docs/design/balance-targets.md` section 2 with its value, the target and PASS or FAIL, `--save`
+and `--vs` for before and after (the baseline: `test/baselines/targets-0.187.0.json`). New in `test/sim.ts`: a **distracted** bot
+(`DISTRACT=0.4`: tabbed out to Excel about 30% of the time, in bouts of 8 to 20 s), a **greedy** bot (`GREEDY=1`, C5), a Q4 bot
+(`DISTRACT_BOUT=6`, B8 to B10), and **probe nights** (`PROBES=alone:k,dmg:M|N|A`) for C10 (seconds a party survives alone, k floors
+below the record, at the frontier and at a boss floor) and C9 (manual, autocast and weapon damage, from a new `BATTLE_STATS.split` in
+`battle.ts`, measurement only). The sim's summary gains `firstKill`, `ckpt`, `next2`, `hpAt`, `promoAt`, `q4Acts` and `probe`.
+`test/scripts/targets_consts.ts` prints the constants and the trees' total cost the board needs.
+**The baseline, 0.187.0 (26 bots, about 6 min):** 12 pass, 26 fail, 3 info, 8 measured by the playtest. Passing: A2, A4, B5, B6, C2, C4,
+C5, C6, C8, E3, E5, E6. The long gaps: a night is 4 min (not 8) from Tuesday on, because town trips and builds spend game minutes with
+no real time; Souls are 54 a night (200 to 350); no ultimate in week one; Q4 gives no promotion in a week of 80 s a night; fights are 3.6 s
+(8 to 12); items drop every 1.3 s (3 to 5); the party is at 99% HP after a floor; a party alone never wipes (180 s cap) at any depth;
+manual skills are 56% of party damage (40%) and autocasts alone match them (about half wanted); the first legendary comes on night 1,
+the first boss falls on attempt 1, the best checkpoint barely moves (6 for the week). Two things look like bugs and not tuning: a bot stuck on a peek visit
+for 100 to 300 s (A5), and the distracted and good bots are never caught (E4 to E6 are tested by the idle bot's catches only).
+The board is noisy by a few percent between runs (the game's RNG is not seeded); a value near its line can flip.
+
 ## 0.186.0 (2026-12-07)
 
 **The playtest log** (#275; balance pass step 1, `docs/design/balance-targets.md` section 3; `docs/design/tech.md`). No balance number

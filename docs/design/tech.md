@@ -83,6 +83,14 @@ log** in the pause card downloads `loot-night-log-<date>.jsonl`. The events: `ne
 The sims write the same events with the same names (`PLOG_OUT=file npx tsx test/sim.ts good`). `test/plog.py` checks the log, the
 export and the taps in Chrome.
 
+**The balance scoreboard** (#276; `test/targets.py`; the targets are `docs/design/balance-targets.md` section 2). `python3 test/targets.py`
+runs the headless bots (`test/sim.ts`: the careful `good` bot, a `distracted` one tabbed out to Excel about 30% of the time
+(`DISTRACT`), a `greedy` one that never banks (`GREEDY`), the `idle` one, a Tuesday stay to dawn, a Q4 bot with 80 s of Excel a night,
+and the probe nights `PROBES=alone:k,dmg:M|N|A` for C9 and C10), reads their sim summaries and playtest logs, and prints each
+target with its value, the target and PASS / FAIL (about 11 min on two cores; `--quick` for a rough one in a few minutes). `--save`
+keeps the result as JSON (`test/baselines/`), `--vs` prints the earlier value under each row. A target the bots can't measure is
+marked n/a with the reason (the playtest log or a person does). Rules of the pass: tune one value, run, read what moved.
+
 **Tests.** `test/` holds checks that can fail; `test/scripts/` the screenshot, video and report scripts with no
 pass/fail (stills for review, balance reports). Screenshots and videos go to `test/shots/` (not in git).
 - `npm test`: every `test/*.ts` (the rules, no browser), a few at a time (`test/run.mjs`); it fails on a nonzero exit or
