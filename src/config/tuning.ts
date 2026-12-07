@@ -271,7 +271,7 @@ export const T = {
   GOLD_BUMP_SEC: 0.35,            // the counter swells and shines this long as a pile lands in it
   LEGENDARY_FIRST_BY: 40,         // the first legendary of a save drops within its first 40 drops (night 1 has 45 to 75)
   // Runs (#52, 1.4): from the town portal until the town portal (banked) or a wipe (lost)
-  SOULS_PER_FLOOR_BASE: 3,        // each floor cleared gives 3 + floor Souls
+  SOULS_PER_FLOOR_BASE: 15,       // each floor cleared gives 15 + floor Souls. B1 (#278): was 3 (83 to 167 a night); 24 gave 385, 17 gave 296 with Sunday at 372; 15 gave 294 with 1,946 by Sunday, 16 gave Fri 352 and Sun 353 (over); 15 stays, aims at 200 to 350 every night, about 2,050 by Sunday
   SOULS_PER_BOSS: 20,
   // The route choice (#52, 1.5): path cards on the floor map
   PATHS_EARLY: 2, PATHS_LATE: 3, PATHS_LATE_FROM: 6,   // cards for the next floor: 2 up to floor 5, 3 after (a map item adds one)
@@ -302,9 +302,10 @@ export const T = {
   HERO_LEVEL_SCALE: 0.04,         // levels unlock skills; strength comes from gear (#49)
   XP_PER_KILL: 5, XP_PER_BOSS: 40, XP_PER_LEVEL: 40, XP_LEVEL_EXP: 1.7,
   // Skill trees (#53; grid doc §6c): skills come only from the tree. Costs set 2026-11-20 against the Souls income
-  TREE_COST: { stat: 20, unlock: 40, rule: 40, auto: 60, ult: 120 } as Record<string, number>,
+  TREE_COST: { stat: 10, unlock: 30, rule: 30, auto: 70, ult: 30 } as Record<string, number>,   // B3/B4 (#278): x0.75 (was 20/40/40/60/120) gave 13.6 nights but the first ultimate on night 5; ult 90 to 45 gave 3 of 6 bots all four but still night 5; stat 15 to 10 (the first nodes) pulls the first to nights 3 to 4 but the trees fell to 10.5 nights; autocast 45 to 70 (bought after the ultimate) lifts them back to about 12; ult 45 to 30 so the slowest bot has all four by Sunday
+  CITY_GOLD_MULT: 3.5,              // B7 (#278): x the base gold of every city building (250/600/1300 ...); aims at one build a night through Thursday; x1 gave 3.3 builds on Tuesday, x2 2.7, x4 0.7 on Tuesday and 1.8 on Wednesday; x3 1.2, 1.8, 1.3, 1.3 (Tue to Fri: Wednesday over); x3.5 next
   TREE_COST_STEP: 0.15,           // each node x (1 + this x nodes already bought in that tree)
-  TREE_COST_NODE: { lf1: 60, lf2: 90 } as Record<string, number>,   // Light Fingers I and II (#189; target: I around Tuesday or Wednesday, II around Thursday or Friday; II was 120 in the spec: Saturday)
+  TREE_COST_NODE: { lf1: 45, lf2: 68 } as Record<string, number>,   // Light Fingers I and II (#189; target: I around Tuesday or Wednesday, II around Thursday or Friday; II was 120 in the spec: Saturday)
   TREE_ULT_NEEDS: 6,              // the ultimate needs this many nodes bought in his tree
   RULE_HOLD_ARMOR: 0.3, RULE_THORNS: 0.3, RULE_CONCUSSION: 2,
   RULE_SHIV: 0.3, RULE_CHOKE_DPS: 0.25,
@@ -479,8 +480,8 @@ export const T = {
   CABLE_FAST_SEC: 6,                            // cables back in this fast: Flow comes back too
   CABLE_SHOW_SEC: 1.3,                          // the dog's slam plays before the cables show; the fast fix counts from then (V6)
   // Goodwill (docs/design/synergy.md, #29): earned from good moments with her, spent on the Raid pass and Forgiveness.
-  GOODWILL_MAX: 100, GOODWILL_CARRY: 0.5,
-  GOODWILL_CUDDLE: 20, GOODWILL_LAP: 20, GOODWILL_CHAT: 8, GOODWILL_TEXT: 5, GOODWILL_LEAN: 3, GOODWILL_CATCH: -15,
+  GOODWILL_MAX: 100, GOODWILL_CARRY: 0.5,   // B12 (#278): GOODWILL_CHAT 8 to 10 (the chats are Tuesday's and Wednesday's Goodwill; the peak by Wednesday ran 36 to 64 against the forgiveness's 60)
+  GOODWILL_CUDDLE: 20, GOODWILL_LAP: 20, GOODWILL_CHAT: 10, GOODWILL_TEXT: 5, GOODWILL_LEAN: 3, GOODWILL_CATCH: -15,
   GOODWILL_FORGIVE: 60,           // automatic, once a night: the next catch does not count (spends this much)
   GOODWILL_RAID: 40, RAID_CALM_SEC: 150,   // the Raid pass: no visits for 2.5 real minutes, even if you get loud
   // Witching Hour (docs/design/synergy.md, #29): from WITCHING_FROM to dawn, staying up pays.
@@ -699,12 +700,12 @@ export const T = {
   // --- Q4, the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md 2.10, design-archive-0.158:design/q4): *start* values, to be
   // tuned in the playtests. Type the sales, Sum each month, Save the report; each pays, times the title, Crunch time,
   // Sort and Hustle (what you do) or Power Query (what the macros do). Dollars, in the wallet (S.g.cash).
-  Q4_CELL: 0.05,                  // $ a typed cell
-  Q4_SUM: 0.60,                   // $ a Sum, times its stamp
-  Q4_SAVE: 1.20,                  // $ a Save, plus each stamp's extra (x - 1) times Q4_SUM again
+  Q4_CELL: 0.1,                   // $ a typed cell. B8 to B10 (#278): Sum and Save x2.5 (was 0.05 / 0.60 / 1.20), the cell x2; x2 all round left Monday at $22 to $59 (Flowers costs $49), x3 and x4 snowballed (Tuesday +$1,000 to +$1,500), the lever the Q4 handoff names (tune Q4's pay, not the Shop)
+  Q4_SUM: 1.5,                    // $ a Sum, times its stamp
+  Q4_SAVE: 3.0,                   // $ a Save, plus each stamp's extra (x - 1) times Q4_SUM again
   Q4_SORT_PAY: 10, Q4_PIVOT_PAY: 2, Q4_BONUS_PAY: 20,   // in cells' pay: Sort, a PivotTable click, a golden cell's Bonus
   Q4_BONUS_MACRO_SEC: 30,         // ...or this many seconds of the macros' pay, if more
-  Q4_TITLE_AT: [0, 75, 600, 3000, 12000, 50000, 200000],   // lifetime $ for each title (data/q4.ts names them)
+  Q4_TITLE_AT: [0, 8, 500, 1500, 3000, 4000, 4800],   // lifetime $ for each title (data/q4.ts names them). B8/B9 (#278): was 75/600/3000/12000/50000/200000; the first after about 30 s of clicking (the cells alone: 30 x $0.1 with Hustle; 5 gave 19 actions), then about one a night (6 in the week; 20/150/600/1300/2000/3000 made them all by Thursday; 5/500/1500/3500/6000/7800 gave 0.68 a night)
   Q4_TITLE_MULT: 1.25,            // each title: all of Q4 x1.25 (stacking)
   Q4_CRUNCH_MULT: 5, Q4_CRUNCH_SEC: 8,   // a golden cell's Crunch time: everything x5 for 8 s
   Q4_SORT_MULT: 2, Q4_SORT_SEC: 5,       // Sort: everything x2 for 5 s, from the flaps' end...
@@ -727,7 +728,7 @@ export const T = {
   // the stamps a Sum rolls: odds, pay, the freeze before it lands
   Q4_STAMPS: { none: { p: 0.70, x: 1, hit: 0.04 }, CHECKED: { p: 0.20, x: 2, hit: 0.06 }, TIDY: { p: 0.07, x: 4, hit: 0.07 },
     BALANCED: { p: 0.027, x: 10, hit: 0.09 }, 'AUDIT-PROOF': { p: 0.003, x: 50, hit: 0.14 } } as Record<string, { p: number; x: number; hit: number }>,
-  Q4_MACRO_GROWTH: 1.5,           // a macro costs base x 1.5 per one owned
+  Q4_MACRO_GROWTH: 1.2,           // a macro costs base x 1.2 per one owned. B13 (#278, decided): was 1.5
   // the macros: base cost, the title that unlocks them (index), what each does
   Q4_MACRO_BASE: { intern: 15, vlookup: 300, autosum: 1500, condfmt: 2000, pivotm: 4000, pq: 20000 } as Record<string, number>,
   Q4_MACRO_AT: { intern: 1, vlookup: 2, autosum: 3, condfmt: 3, pivotm: 3, pq: 5 } as Record<string, number>,

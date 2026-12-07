@@ -20,6 +20,8 @@ const run = (sec: number, dt = 1 / 60) => { for (let t = 0; t < sec - 1e-9; t +=
 const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
 
 // --- the first open, the loop and what it pays (Hustle x3 at the tab-in, falling to x1 over 15 s)
+// the first promotion (T.Q4_TITLE_AT[1], $8 since #278) is out of this block's way: the loop's flow isn't about HR's mail
+const FIRST_TITLE = T.Q4_TITLE_AT[1]; T.Q4_TITLE_AT[1] = 1e9;
 {
   const n = night(); q4Enter(); n.q4.plan = []; n.q4.goldNext = Infinity;   // no golden cells here
   ok(S.g.cash === T.START_CASH && S.g.q4.cells.every(c => c === null) && q4Shown() === 0, `a new save: an empty report, $${S.g.cash} in the wallet`);
@@ -117,13 +119,15 @@ const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
   ok(near(S.g.cash - z3, 2 * T.Q4_CELL * T.Q4_TITLE_MULT ** 2 * 2, 1e-6) || S.g.cash > z3, `PivotTable pays 2 cells ($${(S.g.cash - z3).toFixed(2)})`);
 }
 
+T.Q4_TITLE_AT[1] = FIRST_TITLE;
+
 // --- the macros: the Intern types every 2 s, all night, and stops at a full sheet (the taskbar flashes); AutoSum
 //     sums and saves by itself; the Pivot macro; Power Query
 {
   night();
   q4Scene({ wallet: 100, life: 80, title: 1, tin: -100 });
   q4Do({ a: 'buy', id: 'intern' });
-  ok(own('intern') === 1 && near(S.g.cash, 85) && near(macroCost('intern'), 23), `hired an Intern: -$15, the next costs $${macroCost('intern')}`);
+  ok(own('intern') === 1 && near(S.g.cash, 85) && near(macroCost('intern'), T.Q4_MACRO_BASE.intern * T.Q4_MACRO_GROWTH), `hired an Intern: -$15, the next costs $${macroCost('intern')} (x${T.Q4_MACRO_GROWTH})`);
   N().monitor = 'rpg';   // he types in the RPG too
   run(10.05);
   ok(S.g.q4.cells.filter(c => c?.by === 'intern').length === 5, `the Intern types a cell every 2 s, in the RPG too (${S.g.q4.cells.filter(Boolean).length} in 10 s)`);
@@ -138,10 +142,10 @@ const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
   ok(N().q4.pivotT.length >= 1 && S.g.cash > z, 'the Pivot macro turns PivotTable 0.3 times a second, and it pays');
 }
 
-// --- HR's mail: at $75 lifetime, 0.3 s after the payment lands; earned in the RPG it waits for the next tab-in
+// --- HR's mail: at the first title's lifetime $ (T.Q4_TITLE_AT[1]), 0.3 s after the payment lands; earned in the RPG it waits for the next tab-in
 {
   night();
-  q4Scene({ wallet: 70, life: 74.9, tin: 0, cells: [1, 1, 1, 1, 1] });
+  q4Scene({ wallet: 70, life: FIRST_TITLE - 0.1, tin: 0, cells: [1, 1, 1, 1, 1] });
   run(0.3); q4Do({ a: 'sum' });
   ok(S.g.q4.title === 1 && q4Shown() === 0 && !q4PromoOn(), 'the title is earned at once; the mail is on its way');
   run(1.6);
@@ -150,7 +154,7 @@ const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
   ok(!q4PromoOn() && S.g.cash === z, 'any key closes it (and types nothing)');
   // earned in the RPG
   night();
-  q4Scene({ wallet: 600, life: 599.95, title: 1, own: { intern: 3 }, tin: -100 });
+  q4Scene({ wallet: 600, life: T.Q4_TITLE_AT[2] - 0.05, title: 1, own: { intern: 3 }, tin: -100 });
   N().monitor = 'rpg'; run(3);
   ok(S.g.q4.title === 2 && q4Shown() === 1 && !N().q4.promo, 'earned in the RPG: no mail yet');
   N().monitor = 'excel'; q4Enter(); run(0.4);

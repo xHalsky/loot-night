@@ -32,9 +32,16 @@ crit); Hudzor Focus, Arcane Mind, Pyromancy, Spellpower, Elementalist (Burning a
 (ultimate +20% faster), Warded, Mentor (aura 15%); Arkbishop Devotion, Faith, Grace, Mercy, Bastion (Ward soaks 20%
 more), Zeal, Shepherd (the party's max HP +5%), Vigil, Halo (aura 1.5% a second).
 
-**Costs** `TREE_COST`: stat 20, unlock 40, rule 40, autocast 60, ultimate 120 Souls; Light Fingers I 60 and II 120
+**Costs** `TREE_COST`: stat 10, unlock 30, rule 30, autocast 70, ultimate 30 Souls; Light Fingers I 45 and II 68
 (`TREE_COST_NODE`); each × (1 + `TREE_COST_STEP` 0.15 × nodes already bought in that tree). Souls are one pool for the four trees and the buildings. **Respec** is free
 while testing: every Soul spent in that tree comes back. Buying is in town only.
+
+**Cost tuning** (B1 to B4, #278): the careful bot earns about 290 Souls a night (`SOULS_PER_FLOOR_BASE` 15; 3 gave 142, 24
+gave 385), so the four trees (62 nodes, about 3,300 Souls) take 11.6 nights and the first ultimate is bought on night 3.5,
+all four by Sunday for 6 of 6 bots. The step stays +15% a buy (decided). Tried: every cost ×0.75 (13.6 nights, but the first
+ultimate on night 5 and 0 of 6 bots with all four); the ultimate at 90 and then 45 (3 of 6 bots); the stat nodes (the
+first ones the bot buys) at 15 then 10, and the autocasts (bought after the ultimate) up to 70 to keep the trees from
+falling under 10.5 nights; the ultimate at 30 last. Light Fingers scales with them (45 and 68).
 
 **Autocast** (2.3): a bought autocast puts a loop mark on its skill well, on by default; right-click the well to switch
 it. It casts the moment the skill is ready, on the default target, ignores marks, combos and wind-ups, never casts an

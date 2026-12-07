@@ -509,8 +509,8 @@ turned bad); an emergency portal scroll (not before playtests show wipes feeling
 map already, so the sims don't measure this; the cost is that Feathers and Revive are the only outs mid-floor. The gold counter's tooltip
 splits banked from unbanked the same way ("Unbanked: 45 (lost if the party dies)"). The plate is as wide as that
 line and drawn in two flat bands (the name on arcane, the line on deep dusk), so neither sits on a dither.
-Floor bounty and the other RPG gold go to the run first. Each floor cleared gives `SOULS_PER_FLOOR_BASE` + floor
-Souls; Souls go straight to the pool and are never lost. **When the night ends mid-run,** your choice banks and a
+Floor bounty and the other RPG gold go to the run first. Each floor cleared gives `SOULS_PER_FLOOR_BASE` (15) + floor
+Souls (B1: the careful bot earns about 290 a night, 2,000 by Sunday; the first value, 3, gave 142); Souls go straight to the pool and are never lost. **When the night ends mid-run,** your choice banks and a
 forced end loses: Sleep (and "Coming, babe" when it lands, and Monday's 01:00 bedtime in the week, #56: both end
 the night like Sleep) banks the run, what lies on the floor included; dawn, unplugged and any other forced end lose it
 like a wipe, Souls kept, floor loot gone. The feed warns once of each while a run is going: `RUN_WARN_DAWN_MIN` (15) game

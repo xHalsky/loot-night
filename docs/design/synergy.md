@@ -53,7 +53,7 @@ per-night charge. One system for "act before she comes", not two.
 A 0 to 100 bank on the door panel under Patience and Caught (a bar with marks at 40 and 60); no decay in a
 night; half carries over to the next. A toast names every gain and loss.
 
-- **Earned:** a good cuddle +20, two sweet answers when she leans in +20, a good chat +8, her
+- **Earned:** a good cuddle +20, two sweet answers when she leans in +20, a good chat +10, her
   bedtime text answered +5, a lean visit +3. Later: Hug +15, Help me +15 (#12).
 - **Lost:** every catch -15.
 - **Raid pass** (40): a phone action, "Raid night?" (3 s). No visits for `RAID_CALM_SEC` (150 s), and Noise

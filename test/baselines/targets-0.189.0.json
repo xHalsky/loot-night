@@ -1,0 +1,436 @@
+{
+ "version": "0.188.0",
+ "date": "2026-12-07 17:11",
+ "bots": {
+  "good": 6,
+  "distracted": 6,
+  "greedy": 4,
+  "idle": 3,
+  "dawn": 3,
+  "probe": 4,
+  "q4bot": 3
+ },
+ "quick": false,
+ "rows": [
+  {
+   "id": "A1",
+   "name": "A night to 01:00 (real time)",
+   "target": "about 8 min (408 to 552 s)",
+   "value": "median 450 s (7.5 min)",
+   "status": "PASS",
+   "detail": [
+    "by night: Mon 516 Tue 440 Wed 442 Thu 473 Fri 456 Sat 418 Sun 438"
+   ]
+  },
+  {
+   "id": "A2",
+   "name": "Stay to dawn, from Tuesday",
+   "target": "about 18 min (16.2 to 19.8)",
+   "value": "median 16.8 min (ends: dawn, dawn, sleep)",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "A3",
+   "name": "Week one for a new player",
+   "target": "60 to 90 min",
+   "value": "playtest log (night_end seconds summed per player)",
+   "status": "n/a",
+   "detail": []
+  },
+  {
+   "id": "A4",
+   "name": "First kill after Let's go",
+   "target": "10 s or less",
+   "value": "median 7.8 s, worst 18 s",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "A5",
+   "name": "Longest stretch with no reward and no demand",
+   "target": "45 s or less",
+   "value": "median 15.8 s, worst 33.6 s (in a run; the phone and the dog are not in the log)",
+   "status": "PASS",
+   "detail": [
+    "nights over 45 s: 0 of 42 (a stall of 200 s or more is a bot stuck on a visit, see the report)"
+   ]
+  },
+  {
+   "id": "B1",
+   "name": "Souls a night",
+   "target": "200 to 350 a night; about 2,050 by Sunday",
+   "value": "median per night 290; by Sunday 2093",
+   "status": "PASS",
+   "detail": [
+    "by night: Mon 258 Tue 254 Wed 269 Thu 290 Fri 327 Sat 322 Sun 342"
+   ]
+  },
+  {
+   "id": "B2",
+   "name": "Tree nodes on night 1",
+   "target": "1 to 2 per run",
+   "value": "median 1.75 per run",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "B3",
+   "name": "Ultimates",
+   "target": "the first on night 3 or 4; all four by Sunday",
+   "value": "first on night 3 (median of 6 bots that bought one); four by Sunday: 6 of 6 bots",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "B4",
+   "name": "All four trees bought out",
+   "target": "about two weeks (10.5 to 17.5 nights)",
+   "value": "3329 Souls in 62 nodes = 11.5 nights at the measured Souls a night",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "B5",
+   "name": "Gold: the next useful buy",
+   "target": "within one night; never more than 1.5 nights of saving",
+   "value": "longest run of nights with no build: 1 (per bot: [0, 1, 0, 0, 0, 0])",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "B6",
+   "name": "Gold left unspent at a night's end",
+   "target": "less than the next two buys",
+   "value": "under the next two buys on 42 of 42 nights",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "B7",
+   "name": "Buildings",
+   "target": "one build or upgrade a night through Thursday",
+   "value": "builds a night, nights 2 to 5: Tue 1.5 Wed 1.3 Thu 1 Fri 1.2; at least one on 23 of 24 nights",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "B8",
+   "name": "Q4: the first promotion",
+   "target": "after about 30 s of clicking (24 to 36)",
+   "value": "median 32 actions (a second each) in the q4bot's Monday (3 of 3 bots got one)",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "B9",
+   "name": "Q4: promotions",
+   "target": "about one a night (0.7 to 1.3)",
+   "value": "0.86 a night",
+   "status": "PASS",
+   "detail": [
+    "by night: Mon 1 Tue 1 Wed 0.7 Thu 0.3 Fri 1 Sat 1 Sun 1",
+    "the careful bot hides in Excel only during visits: 0.31 promotions a night"
+   ]
+  },
+  {
+   "id": "B10",
+   "name": "The Shop (the q4bot's income; it buys nothing in the Shop)",
+   "target": "Flowers night 1; fridge and chair 2 to 3 nights; something to buy every night to Thursday",
+   "value": "Flowers by night 1, fridge $599 by night 2, chair $899 by night 3; cheapest-first buys a night: [2, 4, 2, 1, 1]",
+   "status": "PASS",
+   "detail": [
+    "the q4bot's cumulative gross Q4 and auction income: Mon 141 Tue 833 Wed 1640 Thu 2473 Fri 3393 Sat 4962 Sun 6990"
+   ]
+  },
+  {
+   "id": "B11",
+   "name": "Dollars from Friday on",
+   "target": "a known gap, left as it is and logged (decided)",
+   "value": "gross income by the last night $6990 against $2650 of durable Shop items",
+   "status": "info",
+   "detail": []
+  },
+  {
+   "id": "B12",
+   "name": "Goodwill",
+   "target": "one forgiveness (60) by Wednesday; a Raid night (40) by Thursday",
+   "value": "the night's peak: Wed 65, Thu 89",
+   "status": "PASS",
+   "detail": [
+    "peak by night: Mon 4 Tue 58 Wed 65 Thu 89 Fri 84 Sat 88 Sun 88"
+   ]
+  },
+  {
+   "id": "B13",
+   "name": "Cost growth",
+   "target": "tree +15% a buy; Q4 macros x1.2 per one owned (decided)",
+   "value": "tree +15% a buy; macros x1.2",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "C1",
+   "name": "An encounter",
+   "target": "8 to 12 s",
+   "value": "mean 4.8 s",
+   "status": "FAIL",
+   "detail": [
+    "by night: Mon 5.7 Tue 4.7 Wed 4.6 Thu 4.8 Fri 4.9 Sat 4.9 Sun 4.2"
+   ]
+  },
+  {
+   "id": "C2",
+   "name": "A floor with its walks",
+   "target": "about 40 s (34 to 46)",
+   "value": "mean 53.9 s over 138 floors",
+   "status": "FAIL",
+   "detail": []
+  },
+  {
+   "id": "C3",
+   "name": "Floors a night",
+   "target": "10 to 12; the best checkpoint up about 3 a night",
+   "value": "floors visited median 12; best checkpoint up 1.7 a night",
+   "status": "FAIL",
+   "detail": [
+    "floors visited by night: Mon 12 Tue 12 Wed 12 Thu 12 Fri 12 Sat 11 Sun 12",
+    "best checkpoint: Mon 6 Tue 6 Wed 11 Thu 11 Fri 14 Sat 14 Sun 16"
+   ]
+  },
+  {
+   "id": "C4",
+   "name": "Night 1 runs end",
+   "target": "around floors 3 to 5",
+   "value": "mean floor 6.2 (runs: [5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 9, 10, 11])",
+   "status": "FAIL",
+   "detail": []
+  },
+  {
+   "id": "C5",
+   "name": "Wipes, a good player",
+   "target": "careful: none; greedy at the frontier: about one a night (0.5 to 1.5)",
+   "value": "careful 0.05 a night; greedy 5.14 a night",
+   "status": "FAIL",
+   "detail": []
+  },
+  {
+   "id": "C6",
+   "name": "Every wipe has one cause he can name",
+   "target": "a boss move, being away, a missed heal; never \"I don't know\"",
+   "value": "155 of 155 wipes name a cause (the log's cause, move, away, heroes down)",
+   "status": "PASS",
+   "detail": [
+    "the player-facing wording is checked in the playtest interviews"
+   ]
+  },
+  {
+   "id": "C7",
+   "name": "A boss, the first kill",
+   "target": "attempt 2 or 3 for a good player; never more than 4",
+   "value": "the Gaoler on attempt 1 (median); all bosses: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2]",
+   "status": "FAIL",
+   "detail": []
+  },
+  {
+   "id": "C8",
+   "name": "A boss fight",
+   "target": "40 to 70 s",
+   "value": "median 12.3 s over 20 fights",
+   "status": "FAIL",
+   "detail": []
+  },
+  {
+   "id": "C9",
+   "name": "Manual skills' share of party damage",
+   "target": "about 40% (34 to 46%) without autocast; autocast gets back about half (0.4 to 0.6)",
+   "value": "manual 60% of party damage (M); autocasts alone deal 0.84 of the manual damage per combat second",
+   "status": "FAIL",
+   "detail": [
+    "party damage per combat second: manual skills 1219, nothing 476, autocasts only 1061 (8 probes each, drift between probe nights)"
+   ]
+  },
+  {
+   "id": "C10",
+   "name": "How long a party survives alone",
+   "target": "about 60 s (45 to 75) on floors 3 or more below the record; 15 to 20 s (12 to 24) at the frontier; a boss wind-up while away can wipe",
+   "value": "frontier 180 s (0 of 4 wiped); 3 below 180 s (0 of 4 wiped); 5 below 180 s (0 of 4 wiped); at a boss floor 180 s (0 of 4 wiped) (180 = survived the cap)",
+   "status": "FAIL",
+   "detail": [
+    "probe starts: record 7, frontier floor 7, 3 below floor 4, boss floor 5 (the party's state of night 4; no skills, no loot, no hiding, life off)"
+   ]
+  },
+  {
+   "id": "C11",
+   "name": "Party HP after a floor",
+   "target": "50 to 80%",
+   "value": "median 100% (mean 98%) over 138 floors",
+   "status": "FAIL",
+   "detail": []
+  },
+  {
+   "id": "D1",
+   "name": "An item on the ground",
+   "target": "every 3 to 5 s of combat",
+   "value": "every 1.3 s",
+   "status": "FAIL",
+   "detail": []
+  },
+  {
+   "id": "D2",
+   "name": "A rare or better",
+   "target": "about every 30 s (24 to 36)",
+   "value": "every 11.1 s",
+   "status": "FAIL",
+   "detail": []
+  },
+  {
+   "id": "D3",
+   "name": "The first legendary",
+   "target": "on night 2, never night 1",
+   "value": "first on night [1, 1, 1, 1, 1, 1] (0 of 6 bots on night 2)",
+   "status": "FAIL",
+   "detail": []
+  },
+  {
+   "id": "D4",
+   "name": "An upgrade (up arrow) for one of the heroes",
+   "target": "2 to 3 a night; at least 1 every night through Sunday",
+   "value": "median 19 a night, mean 21.8; nights with none: 0 of 42",
+   "status": "FAIL",
+   "detail": [
+    "by night: Mon 41.8 Tue 18.5 Wed 16.7 Thu 19.2 Fri 19.2 Sat 18 Sun 19.5"
+   ]
+  },
+  {
+   "id": "D5",
+   "name": "Legendaries found by Sunday",
+   "target": "1 or 2 of the 8; no pity after the first",
+   "value": "per bot: [3, 7, 5, 6, 4, 5]",
+   "status": "FAIL",
+   "detail": []
+  },
+  {
+   "id": "D6",
+   "name": "The first set bonus (2 pieces)",
+   "target": "Thursday or Friday",
+   "value": "first on ['none', 'none', 'none', 'none', 'none', 'none']",
+   "status": "FAIL",
+   "detail": []
+  },
+  {
+   "id": "D7",
+   "name": "The Deep star's chest",
+   "target": "one item from tonight's deepest floor",
+   "value": "a rule, not a number (checked by test/stars.ts)",
+   "status": "n/a",
+   "detail": []
+  },
+  {
+   "id": "E1",
+   "name": "Time between demands",
+   "target": "week one's row (97, 81, 48, 34, 38, 27, 24 s) within 20%",
+   "value": "seconds between demands: Mon 121 Tue 86 Wed 54 Thu 36 Fri 27 Sat 36 Sun 30",
+   "status": "FAIL",
+   "detail": [
+    "demands a night: Mon 4.2 Tue 5.2 Wed 8.3 Thu 12.7 Fri 16.8 Sat 12 Sun 14.5"
+   ]
+  },
+  {
+   "id": "E2",
+   "name": "Good bot's stars, Mon to Sun",
+   "target": "3, 3, 3, 2.5, 2.5, 2, 2 (within 0.5)",
+   "value": "Mon 3 Tue 2.8 Wed 2.8 Thu 3 Fri 2.8 Sat 2.8 Sun 2.8",
+   "status": "FAIL",
+   "detail": []
+  },
+  {
+   "id": "E3",
+   "name": "Idle bot",
+   "target": "unplugged by Tuesday (never plays Wednesday)",
+   "value": "furthest night reached per bot: ['Tue', 'Tue', 'Tue']; endings [['sle', 'unp', 'unp', 'unp'], ['sle', 'unp', 'unp', 'unp'], ['sle', 'unp', 'unp', 'unp']]",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "E4",
+   "name": "A new player on Monday",
+   "target": "caught once, and he calls it his own fault",
+   "value": "distracted bot caught on Monday 0 times (info only; the rest is the playtest)",
+   "status": "info",
+   "detail": []
+  },
+  {
+   "id": "E5",
+   "name": "Unplugged, an average player (the distracted bot)",
+   "target": "once at most in week one",
+   "value": "unplugs per bot: [0, 0, 0, 0, 0, 0]",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "E6",
+   "name": "Caught with no warning",
+   "target": "never: each catch follows a tell",
+   "value": "44 of 44 catches followed a cue (the footstep, the hall)",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "--",
+   "name": "The distracted bot's share of time in Excel (a check of the bot)",
+   "target": "about 30%",
+   "value": "29% of the night",
+   "status": "info",
+   "detail": []
+  },
+  {
+   "id": "F1",
+   "name": "The worst a failure costs",
+   "target": "a wipe: one run's unbanked loot and gold; unplugged: the night replayed; never the build",
+   "value": "a rule (test/runend.ts); the grace period arrives with #281",
+   "status": "n/a",
+   "detail": []
+  },
+  {
+   "id": "F2",
+   "name": "A night failed twice in a row",
+   "target": "the replays ease it quietly",
+   "value": "arrives with #281 (the log's `ease` events)",
+   "status": "n/a",
+   "detail": []
+  },
+  {
+   "id": "F3",
+   "name": "Items on a wipe",
+   "target": "everything unbanked is lost, except in the grace period",
+   "value": "arrives with #281 (the run card and the log)",
+   "status": "n/a",
+   "detail": []
+  },
+  {
+   "id": "G1",
+   "name": "\"How hard was that?\"",
+   "target": "median 2 to 3 Monday to Wednesday, 3 to 4 on the weekend",
+   "value": "playtest: the results' tap, logged as `tap hard`",
+   "status": "n/a",
+   "detail": []
+  },
+  {
+   "id": "G2",
+   "name": "\"Play the next night?\"",
+   "target": "yes 80% or more",
+   "value": "playtest: logged as `tap next`",
+   "status": "n/a",
+   "detail": []
+  },
+  {
+   "id": "G3",
+   "name": "Quit points",
+   "target": "no single spot where more than 20% stop",
+   "value": "playtest log (the last `screen` before a session ends)",
+   "status": "n/a",
+   "detail": []
+  }
+ ]
+}

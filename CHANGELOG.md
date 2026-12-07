@@ -3,6 +3,29 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.189.0 (2026-12-07)
+
+**The economy** (#278; balance pass step 4; targets B1 to B13 of `docs/design/balance-targets.md`). Numbers only, every one in `tuning.ts`
+(or the city's table in `data/city.ts`) with its target id in a comment. The board (`python3 test/targets.py`, 0.188.0 to 0.189.0): B1 to B13
+all pass (11 of 13 failed before; B11 is the known gap and stays `info`).
+- **Souls (B1)**: `SOULS_PER_FLOOR_BASE` 3 to 15. 142 a night became 290 (200 to 350 every night; 2,093 by Sunday). Tried 24 (385) and 17 (296, Sunday 372).
+- **Tree costs (B2, B3, B4)**: `TREE_COST` stat 20 to 10, unlock 40 to 30, rule 40 to 30, autocast 60 to 70, ultimate 120 to 30; Light Fingers 60/90 to 45/68.
+  Nodes on night 1: 0.4 to 1.75 a run; the first ultimate on night 3 and all four by Sunday for 6 of 6 bots (0 of 6 before); the four trees take
+  11.5 nights. The step stays +15% (**decided**). Rejected: everything ×0.75 (first ultimate on night 5), the ultimate at 90 and 45 (3 of 6 bots all four).
+- **Buildings (B5, B6, B7)**: new `CITY_GOLD_MULT` 3.5 on every gold price; Library I 350 to 500, Treasury I 400 to 600, every level 2 up (850 / 1000 / 1100).
+  Builds a night Tuesday to Friday: 2.7 / 1.8 / 2.2 / 1.7 to 1.5 / 1.3 / 1.0 / 1.2. Scraps at ×2 changed nothing and were dropped.
+- **Q4 (B8, B9, B10, B13)**: macros ×1.5 to ×1.2 per one owned (**decided**). `Q4_CELL` 0.05 to 0.1, `Q4_SUM` 0.60 to 1.5, `Q4_SAVE` 1.20 to 3.0;
+  `Q4_TITLE_AT` 75/600/3,000/12,000/50,000/200,000 to 8/500/1,500/3,000/4,000/4,800. The first promotion after 32 actions (was never on Monday), 0.86 a night
+  (six by Saturday); Flowers on night 1, the fridge on night 2, the chair on night 3. The macros' base costs did not need retuning: pay in cells steers the snowball
+  (×4 on all three gave Tuesday +$1,500). Dollars pass the whole durable Shop ($2,650) on Thursday: **B11's gap comes one night before Friday**, logged, not tuned
+  (the decision is to leave it).
+- **Goodwill (B12)**: `GOODWILL_CHAT` 8 to 10. The peak by Wednesday 36 to 64 (run to run) became 65; Thursday 89.
+- **Tests**: `test/q4.ts` reads the first title, the Intern's price and the macro growth from `tuning.ts` instead of $75 and ×1.5 (its first block holds the
+  first title out of the way, the loop is not about HR's mail). `test/targets.py`: `N_Q4=8` env for more q4bots when tuning B8 to B10 (one golden cell moves a night).
+- **Buy and equip rates** (`python3 test/scripts/usage.py [logs] [--out file.md]`, `test/baselines/usage-0.189.0.md`): every node, Shop item and legendary, flagged
+  `never` and `ALWAYS`; it reads the testers' exported logs as well. On the good bot: 48 of 70 nodes always bought, 18 never (the b side of both rule pairs, the autocasts' a1 and a2 for three heroes, q2 for three): the bot's fixed plan, so a finding about the bot and a question for the playtests. The bot buys nothing in the Shop
+  (the Shop's rates come from the testers' logs), and **the log has no `equip_legend` event in 6 runs although 5 legendaries drop a run** (D3, D5 and #279: to check whether the bot never equips them or the event is not reached).
+
 ## 0.188.0 (2026-12-07)
 
 **The longer night** (#277; balance pass step 3; targets A1 to A5 of `docs/design/balance-targets.md`; `docs/design/night.md`). Two numbers move.

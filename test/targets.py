@@ -26,6 +26,7 @@ def opt(name, default=None):
     return A[A.index(name) + 1] if name in A else default
 QUICK = '--quick' in A
 N_GOOD, N_DIS, N_IDLE, N_GREEDY, N_DAWN, N_PROBE, N_Q4 = (2, 2, 2, 2, 1, 2, 1) if QUICK else (6, 6, 3, 4, 3, 4, 3)
+N_Q4 = int(os.environ.get('N_Q4', N_Q4))   # N_Q4=8: more q4bots when tuning B8 to B10 (one lucky golden cell moves a night's pay)
 NIGHTS = 4 if QUICK else 7
 PROBE_LIST = 'alone:0,alone:3,alone:5,alone:boss,dmg:M,dmg:N,dmg:A,dmg:A,dmg:N,dmg:M'
 

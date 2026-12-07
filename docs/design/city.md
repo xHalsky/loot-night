@@ -100,10 +100,17 @@ same on its card. The run end card ("Run banked" / "Party wipe") stays over the 
 
 | Building | Lv 1 / 2 / 3 | Gold | Scraps |
 |---|---|---|---|
-| Training Grounds | Attack +10 / 18 / 25% | 250 / 600 / 1300 | 6 / 14 / 26 |
-| Inn | Max HP +10 / 18 / 25% | 250 / 600 / 1300 | 6 / 14 / 26 |
-| Library | Cooldowns −8 / 15 / 22% | 350 / 800 / 1600 | 8 / 18 / 32 |
-| Treasury | Backpack +2 / 4 / 6 slots | 400 / 900 / 1800 | 10 / 20 / 36 |
+| Training Grounds | Attack +10 / 18 / 25% | 875 / 2,975 / 4,550 | 6 / 14 / 26 |
+| Inn | Max HP +10 / 18 / 25% | 875 / 2,975 / 4,550 | 6 / 14 / 26 |
+| Library | Cooldowns −8 / 15 / 22% | 1,750 / 3,500 / 5,600 | 8 / 18 / 32 |
+| Treasury | Backpack +2 / 4 / 6 slots | 2,100 / 3,850 / 6,300 | 10 / 20 / 36 |
+
+The gold is the base in `data/city.ts` (250 / 850 / 1300, 500 / 1000 / 1600, 600 / 1100 / 1800) times
+`CITY_GOLD_MULT` (3.5). Target B7 (balance-targets): one build or upgrade a night through Thursday; the careful bot builds 1.2,
+1.3, 1.0 and 1.2 on Tuesday to Friday. Tried: the old prices (3.3 builds on Tuesday: the gold was never the choice); a
+flat ×2 (2.7) and ×4 (0.7 on Tuesday, 1.8 on Wednesday); ×3.5 alone left Wednesday at two level 1s, so Library I and
+Treasury I cost more and every level 2 costs more. Scraps were tried at ×2 and changed nothing (the bot salvages what it
+needs).
 
 Upgrades apply instantly.
 

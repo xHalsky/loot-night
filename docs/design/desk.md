@@ -230,7 +230,7 @@ dollars into the wallet the Auction House and the Shop use. The RPG fights on be
   run all night, in the RPG and the town too (not while paused); Hustle doesn't touch them. The first Intern is saved
   up for from Q4's own pay: his Buy fills as Q4 earns and Space hires him once it is gold, so the wallet's starting
   dollars stay for the Shop.
-- **Titles** by lifetime dollars (`Q4_TITLE_AT`: 75, 600, 3,000, 12,000, 50,000, 200,000): Intern, Junior Analyst,
+- **Titles** by lifetime dollars (`Q4_TITLE_AT`: 8, 500, 1,500, 3,000, 4,000, 4,800): Intern, Junior Analyst,
   Analyst, Senior Analyst, Team Lead, Manager, Director; each x`Q4_TITLE_MULT` on all of Q4. **A promotion is mail from
   HR**: a 90s office mail client's read note (High importance, the body with what is new, clip art, HR's APPROVED stamp)
   zooming open from the tray `Q4_PROMO_DELAY_SEC` after the payment that earned it lands, with a new-mail chime and a
@@ -456,10 +456,14 @@ Flow, Zone and Tired are not here (#49): they have their own place (the corner, 
   0.121.0): a key typed a whole four-digit cell, bashing typed several at once (0.121.0 queued them one at a time;
   Paweł wanted it tactile instead), Space typed and saved, and the Intern came at $15 from the start (in about one
   sheet, with the tab-in's Hustle). The pace (`test/q4pace.ts`, nonstop): Junior Analyst at 37 s to 1:52 with 4 keys a
-  second (1:20 typical; 0.121.0: 18 to 47 s), Analyst at 2 to 4:50. In the night (`sim.ts`, a key a second, only while
-  she is in) Q4 pays about $2 a night (0.121.0: $8; 0.119.0's numbers: $16); the wallet never drops under the starting
-  $50 on Monday, so Flowers stay a Monday buy; $120 after four nights (0.121.0: $166). If Q4 should pay more in the
-  night, `Q4_CELL`, `Q4_SUM` and `Q4_SAVE` together are the knob; the titles set the promotions' pace.
+  second (1:20 typical; 0.121.0: 18 to 47 s), Analyst at 2 to 4:50. In the night (the `q4bot` of `test/targets.py`: about 80 s of
+  Excel in 6 s visits, a click a second) Q4 pays about $200 on Monday and $850 by Tuesday, $1,640 by Wednesday, $2,880 by Thursday
+  (B10, #278: Flowers on night 1, the fridge on night 2, the chair on night 3, the whole durable Shop by Thursday; the surplus
+  from then on is B11's known gap). Pay is `Q4_CELL` 0.1 (x2 on 0.05), `Q4_SUM` 1.5 and `Q4_SAVE` 3.0 (x2.5 on 0.60 and 1.20): the
+  Intern and VLOOKUP pay in cells, so a cell's pay alone steers the macros' snowball (x4 on everything gave Tuesday +$1,500
+  and $20,000 by Sunday). The first title, $8, comes after about 30 actions (B8: 32); the others (B9) are set against that
+  curve so the promotions come about one a night, six by Saturday. Macros cost base x `Q4_MACRO_GROWTH` 1.2 (decided; was 1.5).
+  If Q4 should pay more or less, `Q4_CELL`, `Q4_SUM` and `Q4_SAVE` together are the knob; the titles set the promotions' pace.
   Rejected: the reference's own replay of every action each frame (a night's log grows without end); the pointer drawn
   in the frame (a CSS cursor never lags behind a 30 fps screen).
 - **Excel's dead parts softened** (0.134.0, #203; Paweł: grey out a tiny bit what looks clickable but isn't, so the focus

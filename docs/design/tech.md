@@ -83,6 +83,8 @@ log** in the pause card downloads `loot-night-log-<date>.jsonl`. The events: `ne
 The sims write the same events with the same names (`PLOG_OUT=file npx tsx test/sim.ts good`). `test/plog.py` checks the log, the
 export and the taps in Chrome.
 
+**Buy and equip rates** (#278; `python3 test/scripts/usage.py [logs]`): from the playtest log's `spend`, `equip_legend` and `legend` events, for every skill-tree node, Shop item and legendary, the runs that bought or equipped it and the median first night, with `never` and `ALWAYS` flagged (balance-targets rule 3: each should be a choice someone makes). It reads the scoreboard's good bots by default and the testers' exported logs the same way; the last sim table is `test/baselines/usage-0.189.0.md`.
+
 **The balance scoreboard** (#276; `test/targets.py`; the targets are `docs/design/balance-targets.md` section 2). `python3 test/targets.py`
 runs the headless bots (`test/sim.ts`: the careful `good` bot, a `distracted` one tabbed out to Excel about 30% of the time
 (`DISTRACT`), a `greedy` one that never banks (`GREEDY`), the `idle` one, a Tuesday stay to dawn, a Q4 bot with 80 s of Excel a night,

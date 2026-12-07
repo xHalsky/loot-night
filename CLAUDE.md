@@ -54,6 +54,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/<name>.py           # Playwright checks in the browser (Chrome at /usr/bin/google-chrome)
     python3 test/fonts.py            # text at devicePixelRatio 1, 1.25, 1.5, 2: the same pixels at every scale (#247)
     python3 test/targets.py          # the balance scoreboard: every measurable target of docs/design/balance-targets.md, PASS/FAIL (#276; --quick, --save, --vs)
+    python3 test/scripts/usage.py    # buy and equip rates of every node, Shop item and legendary, flags never/ALWAYS; reads sim or tester logs (#278; --out file.md)
     python3 test/plog.py             # the playtest log: events, Export log in pause, the results' two taps (#275)
     PLOG_OUT=/tmp/log.jsonl npx tsx test/sim.ts good   # the sim writes the same log events to the file
     python3 test/monkey.py           # after a build: a random player through two weeks; 0 errors, 0 bad state
