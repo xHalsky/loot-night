@@ -3,6 +3,7 @@ import { T } from '../config/tuning';
 import { lapMouse } from './lapsit';
 import { eyesBusy } from './eyes';
 import { S, N, type Enemy, type Hero, type HeroId, type VfxKind, type MarkId, type Juice } from '../core/state';
+import { ctx, plog } from './plog';
 import { ENEMIES, BOSSES, ENEMY_BY_ID, bossFor, type EnemyDef } from '../data/enemies';
 import { bossFight, chainMult } from '../data/bosses';
 import { TROLL } from '../data/curios';
@@ -515,6 +516,7 @@ function enemyAct(e: Enemy) {
  *  or the next; casters hit positions 3 and 4; fliers hit anyone (#52, 1.6: positions are the marching order). */
 function attackHero(e: Enemy, atk: number) {
   const n = N();
+  ctx.lastBy = e.defId; ctx.lastMove = e.boss ? 'attack' : 'hit';   // the log's wipe cause (#275)
   const alive = aliveHeroes().filter(h => !h.strike);   // Backstab: out of the line, out of reach (#228)
   if (!alive.length) return;
   let target: Hero;
@@ -551,7 +553,7 @@ function attackHero(e: Enemy, atk: number) {
 function hurtHero(h: Hero, dmg: number) {
   h.hp -= dmg;
   if (h.hp <= 0 && N().lastStand > 0) { h.hp = 1; return; }
-  if (h.hp <= 0) { h.hp = 0; h.downed = true; h.queued = null; toast(`${heroLabel(h.id)} is down!`, '#ff8a80'); heroFell(h); boysNoteDown(); }   // his own cry, his group dying on the bar (#235)
+  if (h.hp <= 0) { ctx.down.push(h.id); plog('down', { hero: h.id, k: ctx.down.length, by: ctx.lastBy, move: ctx.lastMove }); h.hp = 0; h.downed = true; h.queued = null; toast(`${heroLabel(h.id)} is down!`, '#ff8a80'); heroFell(h); boysNoteDown(); }   // his own cry, his group dying on the bar (#235)
 }
 
 /** A boss's telegraphed move starts instead of a normal action. Returns true when it did. */
@@ -631,6 +633,7 @@ function eviction(e: Enemy) {
     vfx('claw', heroCenter(i), undefined, 0.5);
     floatText(heroCenter(i).x, heroNumY - 4, `-${fmtNum(dmg)}!`, '#ff5a5a');
     reflect(e, dmg);
+    ctx.lastBy = e.defId; ctx.lastMove = 'execute';
     toast(taunted ? `${heroLabel(knight.id)} takes the EXECUTE for ${HERO_NAME[v.id]}.` : `EXECUTE! ${heroLabel(h.id)} takes a brutal hit.`, '#ff8a80');
     hurtHero(h, dmg);
   }
@@ -684,6 +687,7 @@ function bossSlam(e: Enemy) {
   const taunted = targets.length === 1 && targets[0] === knight && n.taunt > 0;
   // the Gaoler: a share of a PREPARED hero's max HP, heavier with each Smash from the chain on; a hero with less gear loses more of himself (#255)
   const pct = fight ? fight.smash.pctOfRefHeroHp * chainMult(fight, e.smashN ?? 1) * (taunted ? T.BOSS_SLAM_TAUNT_PCT / T.BOSS_SLAM_PCT : 1) : taunted ? T.BOSS_SLAM_TAUNT_PCT : T.BOSS_SLAM_PCT;
+  ctx.lastBy = e.defId; ctx.lastMove = 'smash';
   for (const h of targets) {
     const dmg = Math.max(1, Math.round((fight ? (T.GAOLER_REF_HERO_HP[h.id] ?? maxHp(h)) : maxHp(h)) * pct * ward));
     const i = S.g.heroes.indexOf(h);

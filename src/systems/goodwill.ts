@@ -1,4 +1,5 @@
 import { T } from '../config/tuning';
+import { eco } from './plog';
 import { S, N } from '../core/state';
 import { clamp } from '../core/rng';
 import { toastAs } from '../core/fx';
@@ -12,6 +13,7 @@ export function addGoodwill(v: number, why: string) {
   const before = S.g.goodwill;
   S.g.goodwill = clamp(S.g.goodwill + v, 0, T.GOODWILL_MAX);
   const d = Math.round(S.g.goodwill - before);
+  eco('goodwill', d, why);
   if (v > 0 && S.g.night) { S.g.night.gwWhy = why; S.g.night.gwWhyAt = S.g.night.threat; }   // what pleased her (T5: the `goodwill` Pointer's {cause})
   if (d > 0) toast(`Goodwill +${d} (${why})`, '#ff9ab8');
   else if (d < 0) toast(`Goodwill ${d} (${why})`, '#ffb07a');
@@ -22,7 +24,7 @@ export function tryForgive(): boolean {
   const n = N();
   if (n.forgiven || S.g.goodwill < T.GOODWILL_FORGIVE) return false;
   n.forgiven = true;
-  S.g.goodwill -= T.GOODWILL_FORGIVE;
+  S.g.goodwill -= T.GOODWILL_FORGIVE; eco('goodwill', -T.GOODWILL_FORGIVE, 'forgave a catch');
   return true;
 }
 

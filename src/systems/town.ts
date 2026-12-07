@@ -1,4 +1,5 @@
 import type { ServiceSpot, BagEntry } from '../core/state';
+import { eco } from './plog';
 import { canReroll, rerollKeep } from './sinks';
 import { T } from '../config/tuning';
 import { S, N, RARITIES } from '../core/state';
@@ -25,7 +26,7 @@ export function identify() {
   if (!inTown() || !e || e.kind !== 'item' || e.item.identified) return;
   const cost = e.item.rarity === 'legendary' ? T.IDENTIFY_COST.legendary : T.IDENTIFY_COST.epic;
   if (S.g.gold < cost) { toast(`Identify costs ${cost} gold.`, '#ff8a80'); sfx.refuse(); return; }
-  S.g.gold -= cost;
+  S.g.gold -= cost; eco('gold', -cost, 'identify');
   n.clock += T.COST_IDENTIFY_MIN;
   e.item.identified = true;
   n.reveal = { name: e.item.name, t: 2.5 };
@@ -48,7 +49,7 @@ export function vendor() {
   const v = vendorValue(n.selected);
   const e = removeEntry(n.selected);
   if (!e) return;
-  S.g.gold += v;
+  S.g.gold += v; eco('gold', v, 'vendor');
   toast(`Sold ${entryName(e)} for ${v} gold`, '#f2b84b'); sfx.aoj('sell');
 }
 
@@ -65,7 +66,7 @@ export function salvage() {
   if (!y) return;
   const e = removeEntry(n.selected);
   if (!e) return;
-  S.g.mats += y;
+  S.g.mats += y; eco('souls', y, 'salvage');
   toast(`Salvaged ${entryName(e)}: +${y} Souls`, '#c9a46a'); sfx.aoj('souls');
 }
 
@@ -97,7 +98,7 @@ export function buildCity(id: CityId) {
   const gold = f.gold[lvl], mats = f.mats[lvl];
   if (S.g.gold < gold || S.g.mats < mats) { toast(`Need ${gold} gold and ${mats} Souls.`, '#ff8a80'); sfx.refuse(); return; }
   const hpRatios = S.g.heroes.map(h => h.hp / maxHp(h));
-  S.g.gold -= gold; S.g.mats -= mats;
+  S.g.gold -= gold; S.g.mats -= mats; eco('gold', -gold, 'build:' + id); eco('souls', -mats, 'build:' + id);
   S.g.furniture[id] = lvl + 1;
   applyCity();
   S.g.heroes.forEach((h, i) => { if (!h.downed) h.hp = Math.round(maxHp(h) * hpRatios[i]); });

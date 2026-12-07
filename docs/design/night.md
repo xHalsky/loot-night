@@ -195,7 +195,9 @@ Deepest floor and Record ("4, new!" in gold), She ended (her mood's word in its 
 furious), Sleep debt before > after (from Tuesday, crimson when it grew); SO CLOSE with the near misses ("Deep: N
 floors short of tonight's target", Sweet's Mood short, Unseen's catches, the run the night ended, the cheapest city
 building with the gold and Souls still missing); AT THE APPRAISER with the unknown items as ? chips; the sleep-debt
-rule when the debt grew. Her pink "Next morning" button; Enter, Space or Esc too, after `RESULTS_KEY_GUARD_SEC`
+rule when the debt grew. **Two one-tap questions for the playtest** (#275, G1 and G2 of `balance-targets.md`): "How hard was
+that?" (5 chips, 1 easy to 5 hard) and "Play the next night?" (Yes, No), in the window's own look; a tap picks the chip, a second
+tap changes it, neither is needed to go on, both go to the playtest log (`tap`; docs/design/tech.md). Her pink "Next morning" button; Enter, Space or Esc too, after `RESULTS_KEY_GUARD_SEC`
 (0.8 s), so a key held as the night ended doesn't skip it.
 
 **Morning screen** (grid doc 7h). A PC-98 dating-sim CG of her asleep over the whole frame, in her panel's 16 colours,

@@ -1,5 +1,6 @@
 // Skill trees (#53; docs/design/heroes.md, grid doc §6c): buying nodes with Souls, respec, what a hero owns, and the
 // autocast switches. Rules only; the effects are read where they act (battle, stats, positions, run).
+import { eco } from './plog';
 import { T } from '../config/tuning';
 import { S, type Hero, type HeroId } from '../core/state';
 import { NODES, TREES, inTree, type NodeId, type RuleId, type StatFx } from '../data/trees';
@@ -29,7 +30,7 @@ export function nodeState(hero: HeroId, node: NodeId): NodeState {
 export function buyNode(hero: HeroId, node: NodeId): boolean {
   const st = nodeState(hero, node);
   if (st !== 'buy' || S.g.night?.location === 'dungeon') { sfx.refuse(); return false; }
-  S.g.mats -= nodeCost(hero, node);
+  S.g.mats -= nodeCost(hero, node); eco('souls', -nodeCost(hero, node), 'node:' + hero + ':' + node);
   bought(hero).push(node);
   if (NODES[node].kind === 'auto' && (node === 'a1' || node === 'a2')) (S.g.autocast ??= {})[`${hero}:${node === 'a1' ? 1 : 2}`] = true;
   sfx.aoj('tree'); boysSay('build');   // the boys' chat (#109)

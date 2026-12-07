@@ -1,3 +1,5 @@
+import { plog } from './plog';
+import { awayNow, cueAge } from './plogwatch';
 import { q4Look, q4Up } from './q4';
 import { herLook, stepsFor, wearing } from './wardrobe';
 import type { Feet } from '../ui/her';
@@ -404,6 +406,7 @@ function caught() {
   }
   n.everCaught = true;
   n.catches++;
+  { const w = awayNow(); plog('catch', { kind: n.visit.kind, warn: Math.round(cueAge() * 10) / 10, hid: n.monitor === 'excel', stage: n.visit.stage, on: w.where }); }
   addGoodwill(T.GOODWILL_CATCH, 'caught');
   n.scare = T.SCARE_SEC;
   sfx.sting();

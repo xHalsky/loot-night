@@ -1,4 +1,5 @@
 import { T } from '../config/tuning';
+import { eco } from './plog';
 import { S, N, type CurioState, type PartyBuff } from '../core/state';
 import { CURIOS, CURIO_BY_ID, CURIO_LINES, TROLL, type CurioDef } from '../data/curios';
 import { heroLabel } from '../data/heroes';
@@ -109,7 +110,7 @@ export function chooseCurio(choice: string) {
     case 'open': {
       noise(T.CURIO_GROAN_NOISE); sfx.aoj('groan');
       const r = Math.random(), [g, rare] = T.CURIO_MAIL_ODDS;
-      if (r < g) { const gold = T.CURIO_MAIL_GOLD * n.floor; S.g.gold += gold; toast(`Old coins! +${gold} gold.`, '#f2b84b'); sfx.gold(0.6); markDone('open', 'gold'); }
+      if (r < g) { const gold = T.CURIO_MAIL_GOLD * n.floor; S.g.gold += gold; eco('gold', gold, 'curio'); toast(`Old coins! +${gold} gold.`, '#f2b84b'); sfx.gold(0.6); markDone('open', 'gold'); }
       else if (r < g + rare) { toast('A relic lies inside.', '#f2b84b'); rollBattleDrops(n.floor, { count: 1, minRare: true }); markDone('open', 'rare'); }
       else { markDone('open', 'curse'); sfx.aoj('curse'); addBuff({ name: 'Curse', dmg: -T.CURIO_FEE_DMG, speed: 0, t: 1, max: 1, icon: 'curse', floor: true }); toast(CURIO_LINES.curse.replace('{fee}', String(Math.round(T.CURIO_FEE_DMG * 100))), '#ff8a80'); }
       break;

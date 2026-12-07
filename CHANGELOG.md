@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.186.0 (2026-12-07)
+
+**The playtest log** (#275; balance pass step 1, `docs/design/balance-targets.md` section 3; `docs/design/tech.md`). No balance number
+moves. The game now writes one line per event, local only, kept in `lootnight.log` across sessions: the night, the clock, the
+floor, the real seconds into the night, and the event (runs and how they ended, boss attempts, wipes with the cause and whether
+he was away, every switch away and the casts missed in it, each earn and spend, drops, equips (up or not), legendaries and sets,
+visits and their tells, unplugs, the screens). **Export log** is a new button in the pause card (the card is a little taller)
+and downloads it as `.jsonl`. The night results gain the two playtest questions, "How hard was that?" (1 to 5) and "Play the next
+night?" (Yes, No), one tap each, in the results' own PC-98 look; they never block going on. The sims write the same events with
+the same names (`PLOG_OUT=file`). New `test/plog.py` (Chrome). `npx tsc` clean, `npm test` 61 of 61. `test/launch.py`,
+`discard.py`, `herwin.py` and `rl_screens.py` already fail on 0.185.0 the same way (sound decode, a 30 fps frame, the drag swap,
+herwin's warmth, DOM cards the redesign removed); unchanged by this.
+
 ## 0.185.0 (2026-12-05)
 
 **The angel's ribs go to the back layer, and get bigger** (#274, Paweł). The ribs had a front pass, drawn after everything,

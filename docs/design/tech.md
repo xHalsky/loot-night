@@ -71,6 +71,18 @@ The claude.ai artifact stays the in-session preview.
 clock), live pacing numbers (`systems/pacing.ts`), spawn buttons for visits, interrupts and drops, meter setters,
 the scale and Show grid, and the sound board.
 
+**The playtest log** (#275; `systems/plog.ts`, `systems/plogwatch.ts`; the events are `docs/design/balance-targets.md` section 3). Local
+only, nothing is sent: `localStorage` key `lootnight.log`, one JSON object per line, each with `n` (the night), `c` (the
+night clock, minutes), `f` (the dungeon floor, 0 elsewhere), `s` (real seconds into the night) and `e` (the event). Kept across
+sessions (flushed every few real seconds, the oldest lines go first when it grows) until the tester sends it back: **Export
+log** in the pause card downloads `loot-night-log-<date>.jsonl`. The events: `newgame`, `night`, `night_end`, `bal` (the balances),
+`unplug`, `run`, `run_end` (banked or wiped, items and gold lost or kept), `boss`, `boss_end` (attempt number, win or wipe, length),
+`wipe` (cause, the last move, heroes down in order, away or not and how long), `down`, `away` (Excel, phone, door; its length),
+`visit`, `visit_end`, `catch` (the tell before it), `drop`, `equip` (up or not), `set`, `legend`, `equip_legend`, `earn` and
+`spend` (Souls, gold, dollars, Goodwill; what, how much), `screen`, and `tap` (the results' two questions: `hard` 1 to 5, `next` yes or no).
+The sims write the same events with the same names (`PLOG_OUT=file npx tsx test/sim.ts good`). `test/plog.py` checks the log, the
+export and the taps in Chrome.
+
 **Tests.** `test/` holds checks that can fail; `test/scripts/` the screenshot, video and report scripts with no
 pass/fail (stills for review, balance reports). Screenshots and videos go to `test/shots/` (not in git).
 - `npm test`: every `test/*.ts` (the rules, no browser), a few at a time (`test/run.mjs`); it fails on a nonzero exit or

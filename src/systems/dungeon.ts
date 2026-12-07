@@ -1,3 +1,5 @@
+import { plog, plogSecs as plogSecsHint, ctx as logCtx } from './plog';
+import { attention, awayNow } from './plogwatch';
 import { bossWipeLines } from '../data/bosses';
 import { fallenStart } from './fallen';
 import { gaolerFirstKill, startQueuedStill, stillOn } from './stills';
@@ -226,6 +228,7 @@ export function updateDungeon(realDt: number) {
       const boss = isBossBattle();
       rollBattleExtras();
       if (boss) {   // a checkpoint for good: runs can start at the next floor (#52, 1.4)
+        logBossEnd('win');
         sfx.victory();
         if (bossFor(n.floor, T.CHECKPOINT_EVERY).id === 'bailiff' && !S.g.gaolerDown) gaolerFirstKill();   // the Gaoler's first kill (#256, 6.5): his mercy ends
         n.checkpoint = n.floor + 1;
@@ -269,11 +272,23 @@ export function exitPose(p: number): { x: number; k: number } {
   return s < d ? { x: POS_X[p] + s, k: 0 } : { x: T.DOOR_X, k: Math.min(1, (s - d) / (T.EXIT_PACE * T.EXIT_FADE_SEC)) };
 }
 
+// the playtest log's boss events (#275): attempts per boss floor (C7), the length of each fight (C8)
+let bossT0 = 0;
+function logBossStart() {
+  const n = N(), tries = (S.g.bossTries ??= {});
+  tries[n.floor] = (tries[n.floor] ?? 0) + 1; bossT0 = plogSecsHint();
+  plog('boss', { id: bossFor(n.floor, T.CHECKPOINT_EVERY).id, floor: n.floor, try: tries[n.floor] });
+}
+function logBossEnd(res: 'win' | 'wipe') {
+  const n = N();
+  plog('boss_end', { id: bossFor(n.floor, T.CHECKPOINT_EVERY).id, floor: n.floor, try: S.g.bossTries?.[n.floor] ?? 1, res, sec: Math.round((plogSecsHint() - bossT0) * 10) / 10 });
+}
 /** The next pack is placed in the corridor (#118): just off the right edge. It stands still; the walk brings it in
  *  (#189: the loot still on the floor drifts on to the left edge; it can be taken mid-fight too). */
 function plantPack() {
   const n = N();
   spawnBattle(n.floor, isBossBattle(), n.floorMap === 'elite');
+  if (isBossBattle()) logBossStart();
   const front = Math.min(...n.enemies.map(e => ENEMY_SLOTS[e.slot]?.x ?? ENEMY_SLOTS[0].x));
   n.pack = { at: T.PACK_ENTER_X - front, front, spot: -1 };
 }
@@ -304,6 +319,8 @@ function wipe() {
   if (n.dog.stage === 'away' && !n.unplugged) triggerDog();
   toast(`[You] You slam the desk. Noise +${T.ECHO_SLAM_NOISE}.`, '#ff8a80');
   const trash = !n.enemies.some(e => e.boss);
+  if (!trash) logBossEnd('wipe');
+  { const aw = awayNow(); plog('wipe', { cause: logCtx.lastBy, move: logCtx.lastMove, down: logCtx.down.join('>'), away: attention(), awaySec: attention() === 'rpg' ? 0 : aw.sec, boss: !trash }); }
   const fought = n.enemies.find(e => e.boss && e.hp > 0), bossLines = fought ? bossWipeLines(fought.defId, fought.hp / (fought.maxHp || 1)) : null;   // what the boss wipe teaches (#255, 4.4)
   n.lootFlights = []; n.goldFlights = []; n.lootSpace = null; n.linger = 0; n.dropQueue = []; n.goblin = null;   // nothing more comes in (the floor's drops stay to be seen, out of reach)
   const u = unbanked(), thrown = gaolerMercy();   // until the Gaoler's first kill he throws the fallen out, kit and all (#256, 6.1)

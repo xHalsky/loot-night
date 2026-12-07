@@ -267,13 +267,14 @@ function shadowFlatSm(x, y, w, h) { for (let j = y; j < y + h; j++) for (let i =
 // ---------------------------------------------------------------- pause: blacked out so it can't be used to peek
 function drawPause(ctx, t) {
   ctx.fillStyle = '#0a0814'; ctx.fillRect(0, 0, 640, 360);
-  const w = 232, h = 92;
+  const w = 232, h = 114;
   const L = smLayer(w, h, () => {
     smGlass(0, 0, w, h);
     text('Paused', 12, 10, 'head', P.moon);
     wrapTiny('The screen is blacked out so pausing can\'t be used to peek.', w - 24).forEach((l, n) => text(l, 12, 28 + n * 8, 'tiny', P.s5));
-    smBtn(12, h - 26, 100, 'Resume', { gold: true, key: 'Esc' });
-    smBtn(120, h - 26, 100, 'How to play');   // all four cards (#124)
+    smBtn(12, h - 48, 100, 'Resume', { gold: true, key: 'Esc' });
+    smBtn(120, h - 48, 100, 'How to play');   // all four cards (#124)
+    smBtn(12, h - 26, 100, 'Export log');   // the playtest log, as a file to send back (#275)
   });
   ctx.drawImage(L, 320 - w / 2, 180 - h / 2);
 }
@@ -348,8 +349,8 @@ const smCanvas = (k, w, h) => { if (!SML[k]) { SML[k] = document.createElement('
 function drawPauseLive(t) {
   const c = smCanvas('full', 640, 360), ctx = c.getContext('2d', { willReadFrequently: true });
   drawPause(ctx, t); usePal(PAL_BASE);
-  const w = 232, h = 92, x = 320 - w / 2, y = 180 - h / 2;
-  return { canvas: c, hits: [{ x: x + 12, y: y + h - 26, w: 100, h: 14, act: 'resume', arg: '', tip: '' }, { x: x + 120, y: y + h - 26, w: 100, h: 14, act: 'howtoOpen', arg: '', tip: '' }] };
+  const w = 232, h = 114, x = 320 - w / 2, y = 180 - h / 2;
+  return { canvas: c, hits: [{ x: x + 12, y: y + h - 48, w: 100, h: 14, act: 'resume', arg: '', tip: '' }, { x: x + 120, y: y + h - 48, w: 100, h: 14, act: 'howtoOpen', arg: '', tip: '' }, { x: x + 12, y: y + h - 26, w: 100, h: 14, act: 'exportLog', arg: '', tip: '' }] };
 }
 // the microsleep: lid 0..1 (1 shut) over the frame
 // shut, the picture only changes with the zzz (twice a second): it is drawn again only then

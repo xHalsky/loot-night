@@ -2,6 +2,7 @@ import { ensureParty } from './positions';
 import { chooseWear, giftFirstNote, wearing } from './wardrobe';
 import { bankRun, loseRun, unbanked } from './run';
 import { resetPacing } from './pacing';
+import { plog, eco, plogNightStart, plogSecs, ctx as logCtx } from './plog';
 import { T } from '../config/tuning';
 import { carryGoodwill, addGoodwill } from './goodwill';
 import { S, N, type Night, type Results, type Item, type BagEntry } from '../core/state';
@@ -44,6 +45,7 @@ export function newNight(): Night {
 
 export function startNight() {
   resetPacing();
+  plogNightStart();
   carryGoodwill();
   S.g.night = newNight();
   ensureParty();   // an old save gets the rogue and the marching order (#52, 1.6; #96)
@@ -61,6 +63,7 @@ export function startNight() {
   q4NightStart();   // Q4's sheet from the save, its times in the past (#183)
   S.g.screen = 'night';
   S.g.paused = false;
+  plog('night', { gw: Math.round(S.g.goodwill), souls: S.g.mats, gold: S.g.gold, cash: S.g.cash, debt: S.g.sleepDebt, record: S.g.record, target: S.g.night.deepTarget });
   // before the night (#28, #56): the boys' chat on the phone, then How to hide on the first Monday and a night with a new tile
   S.g.voice = voiceNote();
   S.g.howto = !!S.g.voice;   // the boys' chat holds the night until Let's go (the cards are gone, #195)
@@ -96,6 +99,7 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
   // A run still going: Sleep (your choice) banks it; a forced end (dawn, unplugged) loses it like a wipe, Souls
   // kept (#52, 1.4; decided 2026-11-24: going deeper always carries a risk). What lies on the floor goes with it.
   const bank = ending === 'sleep';
+  logCtx.runWhy = ending;   // the log: why the run ended (the playtest log, #275)
   // What lies on the floor stays behind (#189: only a click or Light Fingers takes it); what was in the air lands.
   leaveFloorLoot('Left on the floor'); leaveFloorGold();   // #219: gold in the air lands (the run's), the piles stay
   n.dropQueue.push(...n.lootFlights.filter(f => f.slot >= 0).map(f => f.entry)); n.lootFlights = [];
@@ -145,6 +149,9 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
   const day = S.g.day ?? 0;
   if (ending !== 'unplugged') S.g.day = day + 1;   // the week (#56): unplugged, you play the same night again
   S.g.results = { ending, bedtime: bedtime || undefined, coming: coming || undefined, day, endClock, stars, depth, prevRecord, debtBefore, debtAfter: S.g.sleepDebt, mood: Math.round(n.mood), caught: n.everCaught, unidentified, nearMisses: near, goals, q4: Math.round(n.q4.tonight) };
+  plog('bal', { n: day, souls: Math.round(S.g.mats), gold: Math.round(S.g.gold), cash: Math.round(S.g.cash), gw: Math.round(S.g.goodwill) });
+  plog('night_end', { n: day, secs: Math.round(plogSecs()), ending, stars, depth, deep: goals.deep, unseen: goals.unseen, sweet: goals.sweet, mood: Math.round(n.mood), catches: n.catches, debt: S.g.sleepDebt });
+  if (ending === 'unplugged') plog('unplug', { n: day, mood: Math.round(n.mood) });
   S.g.screen = 'results';
   sfx.level();
   save();
@@ -154,6 +161,7 @@ export function toMorning() {
   const paid = S.g.pendingListings.reduce((s, l) => s + l.cash, 0);
   const listings = S.g.pendingListings.length;
   S.g.cash += paid;
+  eco('cash', paid, 'auction house');
   S.g.pendingListings = [];
   // A reward per star (#54, 3.1). Loot only comes from the game, so only Deep pays in loot: a chest with one item
   // from the normal drop table at tonight's deepest floor. Unseen: Trust, Goodwill for the next night. Sweet:

@@ -1,4 +1,5 @@
 import { T } from '../config/tuning';
+import { eco } from './plog';
 import { wet } from '../data/apartment';
 import { S, N, type Room } from '../core/state';
 import { rand, clamp } from '../core/rng';
@@ -117,7 +118,7 @@ export function useDevice(id: DeviceId, room: Room = 'living'): boolean {
 export function orderTea(): boolean {
   if (deviceBlocked('tea')) { sfx.bad(); return false; }
   const h = H();
-  S.g.cash -= T.SHOP_PRICE.tea; drain(T.HOME_BATT.tea);
+  S.g.cash -= T.SHOP_PRICE.tea; eco('cash', -T.SHOP_PRICE.tea, 'tea'); drain(T.HOME_BATT.tea);
   h.uses.tea = (h.uses.tea ?? 0) + 1; h.bells.push(N().threat + T.TEA_DELAY_SEC);
   sfx.coin(); toast('Bubble tea ordered. The doorbell in 2 min.', '#9fe08a');
   return true;

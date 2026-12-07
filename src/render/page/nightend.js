@@ -98,7 +98,7 @@ function btn9(x, y, w, label, hover) {
 // ---------------------------------------------------------------- the night's results
 // data (render/resultsView.ts): { night ('Monday'), clock ('01:00'), ending ('bedtime' | 'sleep' | 'coming' | 'dawn' |
 // 'unplugged'), line, sub, stars: [{ name, cond, pay, got }], depth, record, newRecord, mood: { word, key }, debt:
-// [before, after] | null, debtNote, near: [lines], unknown, next }
+// [before, after] | null, debtNote, near: [lines], unknown, next, taps?: { hard: 0 | 1..5, next: '' | 'yes' | 'no' } (#275) }
 const RESULTS_DEMO = {
   night: 'Monday', clock: '01:00', ending: 'bedtime', line: '01:00. Bedtime, you log off.', sub: 'Monday night: 2 of 3 stars.',
   stars: [{ name: 'Deep', cond: 'reach floor 3', pay: 'a chest', got: false }, { name: 'Unseen', cond: 'never caught', pay: 'her trust', got: true }, { name: 'Sweet', cond: 'she ends happy', pay: 'breakfast', got: true }],
@@ -106,7 +106,7 @@ const RESULTS_DEMO = {
   near: ['Deep: 2 floors short of tonight\'s target (floor 3).', 'Training Grounds: 180 gold and 6 Souls short, even selling your bag.'], unknown: 2, next: 'Next morning',
 };
 const RESULTS_POP = [0.35, 0.3, 0.32];   // the first medallion lands at, between them, each landing
-let RESULTS_CANVAS = null, RESULTS_BTN = null, RESULTS_STARS = [];
+let RESULTS_CANVAS = null, RESULTS_BTN = null, RESULTS_STARS = [], RESULTS_TAPS = [];
 /** The night sky behind her window: void into plum toward the bottom (bands with checkers between), still stars,
  *  a few that twinkle, a crescent moon. */
 function nightSky9(F, t) {
@@ -138,7 +138,7 @@ function drawResults(data = RESULTS_DEMO, T = 9, o = {}) {
   const unplugged = data.ending === 'unplugged';
   const near = data.near.flatMap((l) => wrap9(l, iw - 6)).slice(0, 5);
   const debtLines = data.debtNote ? wrap9(data.debtNote, iw).length : 0;
-  const wh = 12 + 16 + 14 + 72 + 8 + 26 + (near.length ? 12 + near.length * 9 + 4 : 0) + (data.unknown ? 24 : 0) + (debtLines ? debtLines * 9 + 4 : 0) + 6 + 18 + 12;
+  const wh = 12 + 16 + 14 + 72 + 8 + 26 + (near.length ? 12 + near.length * 9 + 4 : 0) + (data.unknown ? 24 : 0) + (debtLines ? debtLines * 9 + 4 : 0) + 6 + 18 + 12 + (data.taps ? 38 : 0);
   const wy = Math.max(22, Math.round((360 - wh) / 2) + 6);
   win9(wx, wy, ww, wh, { fill: C9.plum, hi: C9.purple, lo: C9.void, edge: C9.lilac });
   tab9(wx + 10, wy - 9, data.night + ' night');
@@ -183,6 +183,21 @@ function drawResults(data = RESULTS_DEMO, T = 9, o = {}) {
     y += 24;
   }
   if (debtLines) { wrap9(data.debtNote, iw).forEach((l) => { text(l, wx + pad, y, 'tiny', C9.lilac); y += 9; }); y += 4; }
+  // the playtest's two taps (#275; targets G1, G2): one tap each, in this window's own look
+  RESULTS_TAPS = [];
+  if (data.taps) {
+    rule9(wx + pad, y - 1, iw, C9.purple, C9.plum); y += 4;
+    const chip = (x, yy, w, label, on, act, arg) => { win9(x, yy, w, 13, { fill: on ? C9.rose : C9.purple, hi: on ? C9.pink : C9.lilac, lo: on ? C9.plum : C9.void, edge: C9.void, shadow: false }); text(label, x + w / 2, yy + 3, 'tiny', on ? C9.plum : C9.beige, { align: 'c' }); RESULTS_TAPS.push({ x, y: yy, w, h: 13, act, arg }); };
+    text('How hard was that?', wx + pad, y + 3, 'tiny', C9.lilac);
+    text('easy', wx + pad + 104, y + 3, 'tiny', C9.purple);
+    for (let k = 1; k <= 5; k++) chip(wx + pad + 130 + (k - 1) * 17, y, 15, String(k), data.taps.hard === k, 'tapHard', String(k));
+    text('hard', wx + pad + 130 + 5 * 17 + 2, y + 3, 'tiny', C9.purple);
+    y += 17;
+    text('Play the next night?', wx + pad, y + 3, 'tiny', C9.lilac);
+    chip(wx + pad + 130, y, 32, 'Yes', data.taps.next === 'yes', 'tapNext', 'yes');
+    chip(wx + pad + 130 + 36, y, 32, 'No', data.taps.next === 'no', 'tapNext', 'no');
+    y += 17;
+  }
   // the next morning: her pink button; the key under the pointer's reach
   y += 6;
   RESULTS_BTN = btn9(wx + ww - pad - 132, y, 132, data.next || 'Next morning', !!o.hover);
@@ -200,5 +215,5 @@ function drawResultsLive(data, T, hover) {
   if (key !== RESULTS_KEY || !RESULTS_CANVAS) { RESULTS_KEY = key; drawResults(data, T, { hover }); }
   const [x, y, w, h] = RESULTS_BTN;
   const lands = data.stars.map((s, k) => T >= RESULTS_POP[0] + k * RESULTS_POP[1] + RESULTS_POP[2] * 0.6);
-  return { canvas: RESULTS_CANVAS, hits: [{ x, y, w, h, act: 'morning', arg: '', tip: '' }], lands };
+  return { canvas: RESULTS_CANVAS, hits: [{ x, y, w, h, act: 'morning', arg: '', tip: '' }, ...RESULTS_TAPS.map((q) => ({ ...q, tip: '' }))], lands };
 }

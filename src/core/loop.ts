@@ -25,6 +25,8 @@ import { updateHim } from '../systems/him';
 import { updateTips } from '../systems/tips';
 import { updateTutorial, tutScale, tutHolds } from '../systems/tutorial';
 import { updatePacing } from '../systems/pacing';
+import { updateLogWatch } from '../systems/plogwatch';
+import { plogTick } from '../systems/plog';
 import { updateBoys } from '../systems/boys';
 import { updateBubbles } from '../ui/partyBubbles';
 import '../systems/away';   // the away texts hook themselves into the party engine (#251)
@@ -66,6 +68,7 @@ export function step(dt: number) {
   updateDrops(dt);
   updateGold(dt);   // #219
   updatePacing(dt);
+  updateLogWatch(dt);   // the playtest log (#275)
   checkNightEnd();
 }
 
@@ -76,7 +79,7 @@ export function startLoop(render: () => void) {
     const real = Math.min(0.25, (now - last) / 1000);
     updateTutorial(real);   // the tutorial (#194): real seconds
     updateLaunch(real);   // the first Monday's launch (#127): its own clock, real seconds
-    updateAutosave(real);   // the town's changes, saved as they happen (#244)
+    updateAutosave(real); plogTick(real);   // the town's changes, saved as they happen (#244)
     acc += real * S.g.timeScale * Math.min(tutScale(), turnScale());   // a Lesson makes the game crawl (#194)
     last = now;
     while (acc >= STEP) { step(STEP); acc -= STEP; }

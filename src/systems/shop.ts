@@ -1,4 +1,5 @@
 import { T } from '../config/tuning';
+import { eco } from './plog';
 import { on } from './week';
 import { S, N } from '../core/state';
 import { SHOP_ITEMS, type ShopId } from '../data/shop';
@@ -26,7 +27,7 @@ export function shopState(id: ShopId): ShopState {
 export function shopBuy(id: ShopId): boolean {
   if (shopState(id) !== 'buy') return false;
   const n = N(), it = SHOP_ITEMS.find(i => i.id === id)!;
-  S.g.cash -= T.SHOP_PRICE[id];
+  S.g.cash -= T.SHOP_PRICE[id]; eco('cash', -T.SHOP_PRICE[id], 'shop:' + id);
   if (it.kind === 'own') S.g.owned.push(id);
   if (it.kind === 'night') n.shopTonight.push(id);
   if (id === 'fuel') { const got = Math.min(T.SHOP_FUEL_CANS, T.MONSTER_DRAWER - S.g.monsters); S.g.monsters += got; toast(`Goblin Fuel: +${got} cans in the drawer.`, '#9fe08a'); }

@@ -1,4 +1,5 @@
 import { partySay } from './systems/party';
+import { plog, plogExport, plogLoad, plogText, LOG } from './systems/plog';
 import { textIn, textsView, phoneUp } from './systems/texts';
 import { awayState, awayTexts } from './systems/away';
 import { bubbleNow } from './ui/partyBubbles';
@@ -110,7 +111,7 @@ import { autoSalvageTip } from './render/tips';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown) => PK.morning(sc, d, false).canvas, resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, prologue: { on: proOn, step: proStep, view: () => prologueView(-1), hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
+(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown) => PK.morning(sc, d, false).canvas, resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, prologue: { on: proOn, step: proStep, view: () => prologueView(-1), hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
@@ -338,7 +339,7 @@ prologueCanvas.addEventListener('pointerleave', () => { proHot = -1; });
 // ---------- Actions ----------
 const actions: Record<string, (arg: string) => void> = {
   newGame: () => {
-    wipeSave(); S.g = initialState(); const day = (window as unknown as { __lnDay?: number }).__lnDay;
+    wipeSave(); S.g = initialState(); plog('newgame', {}); const day = (window as unknown as { __lnDay?: number }).__lnDay;
     S.g.day = day ?? 0; if (day != null) S.g.tipsSeen.push('still:the_fall');   // __lnDay: the tests start on a later night (test only), past the first descent
     if (day == null && tutLive() && !tutFlagged('prologue')) { prologueBegin(); return; }   // the opener (#271): the first time, before the launch
     startNight();
@@ -346,6 +347,9 @@ const actions: Record<string, (arg: string) => void> = {
   continue: () => { load(); startNight(); },
   startNight: () => startNight(),
   morning: () => toMorning(),
+  tapHard: a => { const r = S.g.results; if (r) { r.hard = Number(a); plog('tap', { q: 'hard', v: r.hard }); } },   // the results' two taps (#275)
+  tapNext: a => { const r = S.g.results; if (r) { r.again = a === 'no' ? 'no' : 'yes'; plog('tap', { q: 'next', v: r.again }); } },
+  exportLog: () => plogExport(),   // pause: the playtest log as a file (#275)
   resume: () => { S.g.paused = false; },
   howtoOpen: () => { recordOpen = true; recordTab = 0; },   // the pause menu's How to play: the record of what was taught (#194)
   recordTab: a => { recordTab = Number(a); },
@@ -1133,7 +1137,7 @@ stage.addEventListener('pointermove', ev => { const h = askHitAt(ev); askHover =
 // The morning (V10, #75): her CG by how the night ended, the summary and the caption, all the renderer's. Still, so it
 // is drawn again only when something changes (the renderer keeps the last picture).
 const morningCanvas = el('morningArea') as HTMLCanvasElement, morningCtx = morningCanvas.getContext('2d')!;
-let morningHits: { x: number; y: number; w: number; h: number; act: string }[] = [], morningHover = false;
+let morningHits: { x: number; y: number; w: number; h: number; act: string; arg?: string }[] = [], morningHover = false;
 let resultsAt = -1, resultsLanded = 0;   // the night's results (#205): when they came up; how many medallions have landed
 function drawMorningScreen() {
   const res = S.g.screen === 'results' && !!S.g.results;
@@ -1151,7 +1155,7 @@ function drawMorningScreen() {
   morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits;
 }
 const morningHitAt = (ev: PointerEvent) => { const [x, y] = canvasXY(morningCanvas, ev); return morningHits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) ?? null; };
-morningCanvas.addEventListener('pointerdown', ev => { initAudio(); const h = morningHitAt(ev); if (h) { ev.preventDefault(); sfx.click(); actions[h.act]?.(''); } });
+morningCanvas.addEventListener('pointerdown', ev => { initAudio(); const h = morningHitAt(ev); if (h) { ev.preventDefault(); sfx.click(); actions[h.act]?.((h as { arg?: string }).arg ?? ''); } });
 morningCanvas.addEventListener('pointermove', ev => { morningHover = !!morningHitAt(ev); morningCanvas.style.cursor = morningHover ? 'pointer' : 'default'; });
 morningCanvas.addEventListener('pointerleave', () => { morningHover = false; });
 
@@ -1656,10 +1660,18 @@ phCanvas.addEventListener('wheel', ev => { if (!inThread(...phXY(ev))) return; e
 
 // ---------- Render ----------
 const skipIntroBtn = el('skipIntro');
+let logScreen = '';
+/** The playtest log's `screen` event (#275): where he is, logged when it changes, so the last line before a quit says where he stopped. */
+function noteScreen(g: typeof S.g) {
+  const n = g.night;
+  const name = g.screen !== 'night' ? (g.screen === 'title' && proOn() ? 'opener' : g.screen) : !n ? 'night' : g.paused ? (recordOpen ? 'record' : 'pause') : g.howto ? 'chat' : n.game ? 'game:' + n.game.kind : n.monitor === 'excel' ? 'excel' : n.location === 'town' ? 'town' : n.phase === 'mapChoice' ? 'map' : 'dungeon';
+  if (name !== logScreen) { logScreen = name; plog('screen', { name }); }
+}
 function render() {
   checkDpr();   // #229
   const g = S.g;
   const n = g.night;
+  noteScreen(g);
   skipIntroBtn.style.display = T.TEST_SKIP_INTRO && ((g.screen === 'night' && !!n && nightHeld()) || proOn()) ? 'block' : 'none';   // testing only (#191)
   // the webcam and her panel (V4, #69): 15 fps, a webcam's own rate (reading the webcam back and dithering it costs a
   // few ms), on the frames the battle area and the panel skip; a click or a hover on the panel shows at once
@@ -1723,6 +1735,7 @@ function drawDebug(now: number) {
   for (const [id, html] of [['dbgTop', p.top], ['dbgBtns', p.btns], ['dbgBot', p.bot], ['dbgBoard', p.board]]) setHtml(id, html);
 }
 
+plogLoad();   // the playtest log of earlier sessions (#275)
 startLoop(render);
 // #244: leaving the page (a reload, a closed tab, a switch away) writes the town's changes at once, not at the next second
 addEventListener('pagehide', () => { autosave(); });

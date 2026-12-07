@@ -53,6 +53,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/prologue.py         # the opener: title, opener, launch; the choice, the typing, the bank, the sound (#271)
     python3 test/<name>.py           # Playwright checks in the browser (Chrome at /usr/bin/google-chrome)
     python3 test/fonts.py            # text at devicePixelRatio 1, 1.25, 1.5, 2: the same pixels at every scale (#247)
+    python3 test/plog.py             # the playtest log: events, Export log in pause, the results' two taps (#275)
+    PLOG_OUT=/tmp/log.jsonl npx tsx test/sim.ts good   # the sim writes the same log events to the file
     python3 test/monkey.py           # after a build: a random player through two weeks; 0 errors, 0 bad state
     python3 test/scripts/<name>.py   # stills, review videos and reports, no pass/fail (output in test/shots/)
     python3 test/sound.py            # after a build: every sound decodes in Chrome, her loops behave

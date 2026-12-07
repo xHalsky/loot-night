@@ -383,6 +383,7 @@ export interface Results {
   q4?: number;                     // $ Q4 paid that night (#55)
   unidentified: number; nearMisses: string[];
   goals: { deep: boolean; unseen: boolean; sweet: boolean; target: number };   // the three stars (#54, 3.1)
+  hard?: number; again?: 'yes' | 'no';   // the playtest's two taps (#275; G1 and G2)
 }
 
 export type Screen = 'title' | 'night' | 'results' | 'morning';
@@ -411,6 +412,7 @@ export interface GameState {
   pendingListings: { name: string; cash: number }[];
   pity: number; uid: number;
   checkpoints: number[];         // floors a run can start at: 1 and each 5n+1 whose boss you beat (#52, 1.4)
+  bossTries?: Record<number, number>;   // how many times each boss floor has been fought (the playtest log, C7: attempts to the first kill)
   gaolerDown?: boolean;          // the Gaoler has been killed on this save (#256): from now on a wipe takes what the run found, worn or not
   thrownLast?: number[];         // the Gaoler's pool lines said last, one per bubble, so none comes twice in a row (#256, 6.4)
   startFloor: number;            // the floor the town's picker is on
@@ -443,7 +445,7 @@ export function initialState(): GameState {
     gold: T.START_GOLD, mats: 0, cash: T.START_CASH,
     furniture: { training: 0, inn: 0, library: 0, treasury: 0 },
     sleepDebt: 0, monsters: 0, q4: newQ4Save(), owned: [], bestStars: 0, record: 0, nightsPlayed: 0, day: 0, mapPath: [], tipsSeen: [], howto: false, seen: [], curiosSeen: [], goodwill: 0, floorCans: [],
-    pendingListings: [], pity: 0, uid: 1, checkpoints: [1], startFloor: 1, drops: 0, legendaryFound: false,
+    pendingListings: [], pity: 0, uid: 1, checkpoints: [1], startFloor: 1, drops: 0, legendaryFound: false, bossTries: {},
     night: null, screen: 'title', paused: false, debug: false, timeScale: 1, realLifeOff: false,
     results: null, morning: null,
   };

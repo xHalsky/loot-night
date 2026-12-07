@@ -1,10 +1,12 @@
 import { S, N, RARITIES, type Item, type BagEntry } from '../core/state';
+import { plog } from './plog';
+import { isUpgradeForSomeone } from './boys';
 import { removeEntry, entryName, entryColor, swapDrop, isLocked, cap } from './loot';
 import { useFeather } from './dungeon';
 import { maxHp } from './stats';
 import { toastAs } from '../core/fx';
 import { heroLabel, HERO_CLASS } from '../data/heroes';
-import { canWear } from './gear';
+import { canWear, setPieces } from './gear';
 import { T } from '../config/tuning';
 const toast = toastAs('LOOT');   // feed tag (#49)
 import { sfx } from '../ui/audio';
@@ -37,6 +39,7 @@ export function equipItemOn(itemId: string, heroIdx: number, wantSlot?: string):
   if (wantSlot && e.item.slot !== wantSlot) { toast(`That goes in the ${e.item.slot} slot.`, '#a999bd'); sfx.refuse(); return false; }
   if (!e.item.identified) { toast('Identify it at the Appraiser in town first.', '#b98cff'); sfx.refuse(); return false; }
   const ratio = h.hp / maxHp(h);
+  plog('equip', { slot: e.item.slot, rar: e.item.rarity, up: isUpgradeForSomeone(e.item), ilvl: e.item.ilvl, hero: h.id });
   const old: Item | undefined = h.gear[e.item.slot];
   h.gear[e.item.slot] = e.item;
   if (old) S.g.bag[i] = { kind: 'item', id: old.id, item: old };
@@ -44,6 +47,8 @@ export function equipItemOn(itemId: string, heroIdx: number, wantSlot?: string):
   if (!h.downed) h.hp = Math.max(1, Math.round(maxHp(h) * ratio));
   n.selected = null;
   n.heroTab = heroIdx;
+  if (e.item.set) plog('set', { set: e.item.set, pieces: setPieces(h, e.item.set), hero: h.id });
+  if (e.item.legend) plog('equip_legend', { legend: e.item.legend, hero: h.id });
   toast(`${heroLabel(h.id)} equipped ${e.item.name}`, '#f2e9d8'); sfx.aoj('equip');
   return true;
 }

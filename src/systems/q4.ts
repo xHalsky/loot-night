@@ -1,4 +1,5 @@
 import { T } from '../config/tuning';
+import { eco } from './plog';
 import { S, N, newQ4Save, type Q4Night, type Q4Save, type Q4Cell, type Q4Sum, type Q4StampName, type Q4Fx } from '../core/state';
 import { Q4_TITLES, MACROS, Q4_LADDER, Q4_MON, q4Y, q4CellBox, q4TotBox, q4RevBox, q4BuyBox, Q4_MAIL_BOX, q4Addr, q4Val, type MacroId } from '../data/q4';
 import { q4Sound } from '../ui/q4sound';
@@ -148,7 +149,7 @@ const semi = (t: number) => (crunchOn(t) ? 7 : 0);   // Crunch time: the notes u
 // ---------------------------------------------------------------- paying, and the promotions
 function earn(t: number, amt: number, land: number) {
   const n = nq(), q = sv();
-  S.g.cash += amt; q.life += amt; n.tonight += amt; n.pay.push([land, amt]);
+  S.g.cash += amt; eco('cash', amt, 'q4'); q.life += amt; n.tonight += amt; n.pay.push([land, amt]);
   checkPromo(land);
 }
 /** A title earned: one at a time (the next waits for this one's mail to close). Its mail opens 0.3 s after the
@@ -249,7 +250,7 @@ function doBuy(t: number, id: string) {
   const q = sv(), n = nq(), k = MACROS.findIndex(m => m.id === id), m = MACROS[k];
   if (!m || q4Shown() < T.Q4_MACRO_AT[id]) return;
   const c = macroCost(id); if (S.g.cash < c) return;
-  S.g.cash -= c; q.own[id] = own(id) + 1;
+  S.g.cash -= c; eco('cash', -c, 'q4:' + id); q.own[id] = own(id) + 1;
   if (id === 'intern') n.internNext = t + T.Q4_INTERN_SEC / own('intern');
   if (id === 'pivotm') n.pivotNext = t + 1 / (T.Q4_PIVOTM_TURNS * own('pivotm'));
   if (id === 'autosum') n.autoAt = Infinity;

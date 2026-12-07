@@ -2,6 +2,7 @@
 // (12 levels) and identifying were the only things gold bought, so from week two gold meant nothing. These two never
 // run out, and each pays back in the loop: a gamble can be the upgrade the floors haven't dropped, a reroll fixes the
 // one bad line on an item you like.
+import { eco } from './plog';
 import { T } from '../config/tuning';
 import { S, N, RARITIES, type Affix, type HeroId, type Item, type Rarity, type Slot } from '../core/state';
 import { genItem, itemEntry, rollAffixLine } from './loot';
@@ -32,7 +33,7 @@ export function gamble(slot: Slot): Item | null {
   const n = N(), why = gambleBlocked();
   if (why) { toast(why, '#f2c46b'); sfx.refuse(); return null; }
   const price = gamblePrice();
-  S.g.gold -= price;
+  S.g.gold -= price; eco('gold', -price, 'gamble');
   const rarity: Rarity = RARITIES[weighted([...T.GAMBLE_ODDS])];
   const it = genItem(gambleLevel(), 0, 0, { rarity, slot, cls: isClassSlot(slot) ? gambleFor() : undefined });
   S.g.bag.push(itemEntry(it));
@@ -57,7 +58,7 @@ export function rerollLine(id: string, line: number) {
   if (n.reroll || !e || e.kind !== 'item' || !canReroll(e.item) || !e.item.affixes[line]) { sfx.refuse(); return; }
   const it = e.item, cost = rerollCost(it);
   if (S.g.gold < cost) { toast(`Needs ${cost} gold.`, '#f2c46b'); sfx.refuse(); return; }
-  S.g.gold -= cost;
+  S.g.gold -= cost; eco('gold', -cost, 'reroll');
   it.rerolls = (it.rerolls ?? 0) + 1;
   n.clock += T.REROLL_MIN;
   const old = { ...it.affixes[line] }, same = (a: Affix, b: Affix) => a.stat === b.stat && a.amount === b.amount;

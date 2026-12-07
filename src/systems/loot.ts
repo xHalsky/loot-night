@@ -1,4 +1,5 @@
 import { T } from '../config/tuning';
+import { eco, plog } from './plog';
 import { S, N, uid, RARITIES, SLOTS, type Night, type BagEntry, type Item, type Rarity, type Stat, type MapKind, type Slot, type Enemy, type HeroId, type Affix } from '../core/state';
 import { pick, weighted, chance, rand } from '../core/rng';
 import { ADJECTIVES, SLOT_STATS, nounsFor, isClassSlot, SOFT_NOUNS, METAL_ADJECTIVES, STAT_BASE, RARITY_MULT, HAS_DOWNSIDE, MAP_INFO, FEATHER, RARITY_COLOR } from '../data/items';
@@ -382,7 +383,7 @@ export function updateDrops(dt: number) {
   if (n.monitorOff > 0) { toast(`Monitor off. Missed: ${entryName(e)}`, '#ff8a80'); return; }
   if (autoSalvages(e) && e.kind === 'item') {
     const y = T.SALVAGE_YIELD[RARITIES.indexOf(e.item.rarity)];
-    S.g.mats += y; toast(`Auto-salvaged ${entryName(e)}: +${y} Souls`, '#9a8a6a'); sfx.aoj('souls');
+    S.g.mats += y; eco('souls', y, 'auto-salvage'); toast(`Auto-salvaged ${entryName(e)}: +${y} Souls`, '#9a8a6a'); sfx.aoj('souls');
     return;
   }
   announce(e);
@@ -395,7 +396,7 @@ function landDrop(f: Night['lootFlights'][number]) {
   const n = N(), e = f.entry;
   if (f.slot < 0 && e.kind === 'item') {
     const y = T.SALVAGE_YIELD[RARITIES.indexOf(e.item.rarity)];
-    S.g.mats += y; toast(`Auto-salvaged ${entryName(e)}: +${y} Souls`, '#9a8a6a'); sfx.aoj('souls');
+    S.g.mats += y; eco('souls', y, 'auto-salvage'); toast(`Auto-salvaged ${entryName(e)}: +${y} Souls`, '#9a8a6a'); sfx.aoj('souls');
     return;
   }
   announce(e);
@@ -416,6 +417,8 @@ function announce(e: BagEntry) {
   const color = entryColor(e);
   if (e.kind === 'item') {
     const ri = RARITIES.indexOf(e.item.rarity);
+    plog('drop', { rar: e.item.rarity, up: isUpgradeForSomeone(e.item), ilvl: e.item.ilvl, why: rareWhy });
+    if (e.item.rarity === 'legendary') plog('legend', { drops: S.g.drops, why: rareWhy });
     sfx.loot(ri);
     if (!e.item.identified) n.unidentifiedFound++;
     if (e.item.rarity === 'legendary') legendaryYell();

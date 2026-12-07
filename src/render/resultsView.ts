@@ -24,5 +24,6 @@ export function resultsView() {
     debt: tired || r.debtBefore || r.debtAfter ? [r.debtBefore, r.debtAfter] : null,
     debtNote: tired && r.debtAfter > r.debtBefore ? `Each ${T.SLEEP_DEBT_STEP_MIN} min up past ${fmtClock(T.BEDTIME)} adds 1 sleep debt; every point starts the next night ${T.TIRED_PER_DEBT} Tiredness higher.` : '',
     near: r.nearMisses, unknown: r.unidentified, next: 'Next morning',
+    taps: { hard: r.hard ?? 0, next: r.again ?? '' },   // the playtest's two taps (#275)
   };
 }
