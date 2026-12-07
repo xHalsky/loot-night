@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.191.0 (2026-12-07)
+
+**The coupling** (#280; balance pass step 6; targets C9, C10, E1 to E6). Numbers only.
+- **Demand rhythm (E1)**: her visit rate in `NIGHT_SCHEDULE`, Tue/Thu/Fri/Sat/Sun x1.2/1.2/1.2/1.4/1.6 to x1.65/1.3/0.85/1.9/2.3. Seconds between demands Mon to Sun
+  103/112/50/41/26/34/32 became about 100/80/50/36/32/32/29 (week one's row 97/81/48/34/38/27/24, within 20%; Monday swings 100 to 116 run to run). The good bot's stars
+  Mon to Sun 3/3/2.7/2.7/2.8/2.5/2.7 became 3/2.6/2.6/2.5/2.7/2.5/2.5 (row 3/3/3/2.5/2.5/2/2, within 0.5), so E2 passes. E3 (the idle bot is unplugged by Tuesday), E5 (never unplugged,
+  a distracted player) and E6 (every catch followed a cue) pass; E4 is the playtest. `test/week.ts` reads the visit rates from tuning.
+- **C10, how long a party survives alone** (measured, **not met**): 107 s at the frontier, 114 s three floors below, 111 s at a boss floor (targets 15 to 20 s, about 60 s, a wind-up can wipe).
+  `PACK_ATK_MULT` 1.0 to 2.0 brought the frontier to 16.7 s and the boss floor to 23 s, but three floors below still survived 180 s (1 of 4 wiped), a good player wiped 1.1 a night and a greedy one 5.9
+  (C5 wants 0.5 to 1.5), so it went back to 1.0. What it would take: the enemy attack curve per floor (`ENEMY_ATK_GROWTH` 1.15) is too flat for "15 s at the frontier, 60 s three floors below"
+  (a ratio of 4 over 3 floors needs about 1.5 a floor), which also moves C3, C4 and C5: a design call on how steep the floors get.
+- **C9, manual skills' share** (measured, **not met**): manual 55% of party damage (target 34 to 46%); autocasts alone deal 1.05 of the manual damage (0.4 to 0.6). The bot casts manual skills and autocasts on the same
+  cooldown logic, so the ratio can only be about 1 from numbers: the difference between a hand and an autocast is the timing against a boss wind-up, and a bot does not play that. It needs a rule (an autocast with a
+  cost, such as a power factor), or the playtest log's cast timing instead of the probe.
+
 ## 0.190.0 (2026-12-07)
 
 **The fights and the loot** (#279; balance pass step 5; targets C1 to C8, C11, D1 to D7 of `docs/design/balance-targets.md`). Numbers only, plus the

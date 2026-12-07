@@ -34,7 +34,7 @@ ok(['dog', 'cuddle', 'friends', 'fuel', 'home'].every(f => has(3, f) && !has(2, 
 ok(['bed', 'witching'].every(f => has(4, f) && !has(3, f)), 'Friday: she goes to bed, the Witching Hour');
 ok([1, 2, 3, 4, 5, 6].every(d => rulesFor(d - 1).on.every(f => has(d, f))), 'what came in stays on');
 const vis = [0, 1, 2, 3, 4, 5, 6].map(d => rulesFor(d).visits).join(' ');
-ok(vis === '1 1.2 1.2 1.2 1.2 1.4 1.6', `visits by night: ${vis}`);
+ok(vis === '1 1.65 1.2 1.3 0.85 1.9 2.3', `visits by night: ${vis}`);
 const beds = [0, 1, 2, 3, 4, 5, 6].map(d => rulesFor(d).bed).join(' ');
 ok(beds === `0 0 0 0 ${24 * 60} ${25 * 60} ${25 * 60}`, 'she goes to bed: from Friday at 00:00, the weekend at 01:00');
 ok(rulesFor(0).end === 25 * 60 && [1, 2, 3, 4, 5, 6].every(d => !rulesFor(d).end), 'only Monday ends at 01:00');
@@ -44,7 +44,7 @@ ok(rulesFor(3).friends === 1 && rulesFor(2).friends === 0, 'the boys from Thursd
 const w2 = rulesFor(7), w2s = rulesFor(12);
 ok(w2.name === 'Monday' && w2.week === 2 && rulesFor(6).on.every(f => w2.on.includes(f)) && !w2.isNew.length && w2.bed === T.WEEK_TWO_BED && !w2.end && w2.visits === 1,
   'week two, Monday: everything on, nothing new, bed at 00:00, no 01:00 end, its own visits');
-ok(w2s.name === 'Saturday' && w2s.bed === 25 * 60 && w2s.visits === 1.4, 'week two, Saturday: the weekend\'s bed and visits');
+ok(w2s.name === 'Saturday' && w2s.bed === 25 * 60 && w2s.visits === T.NIGHT_SCHEDULE[5].visits, 'week two, Saturday: the weekend\'s bed and visits');
 
 // --- Monday: what is off is off ---
 let n = night(0);
@@ -87,7 +87,7 @@ n.clock = 25 * 60 + 1; n.apt.t = 0; n.apt.moving = 0; n.apt.towelAsk = false; n.
 const gapAt = (day: number) => { n = night(day); n.mood = 60; n.noise = 0; n.apt.lastVisitEnd = n.threat; const r = Math.random; Math.random = () => 0.99; let t = 0;
   for (; t < 300; t += 1 / 30) { n.threat += 1 / 30; n.apt.t = 0; n.apt.moving = 0; if (updateApartment(1 / 30) === 'door') break; } Math.random = r; return t; };
 const g0 = gapAt(0), g6 = gapAt(6);
-ok(Math.abs(g0 - T.DOOR_MAX_GAP_SEC) < 0.5 && Math.abs(g6 - T.DOOR_MAX_GAP_SEC / 1.6) < 0.5, `the longest gap: ${g0.toFixed(1)} s Monday, ${g6.toFixed(1)} s Sunday`);
+ok(Math.abs(g0 - T.DOOR_MAX_GAP_SEC) < 0.5 && Math.abs(g6 - T.DOOR_MAX_GAP_SEC / T.NIGHT_SCHEDULE[6].visits) < 0.5, `the longest gap: ${g0.toFixed(1)} s Monday, ${g6.toFixed(1)} s Sunday`);
 
 // --- How to hide: no cards before the night any more (#195); the boys' chat alone holds it ---
 ok([0, 1, 2, 3, 7].every(d => { S.g = initialState(); S.g.day = d; startNight(); const held = S.g.howto && !!S.g.voice; chatDown(); return held && !S.g.howto; }), 'every night: the chat holds it, Let\'s go starts it (no How-to card after it)');

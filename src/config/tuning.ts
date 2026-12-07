@@ -29,14 +29,15 @@ export const T = {
   // two is TBD: systems/week.ts). Ids not built yet sit in the list so they come in on their night once they are:
   // lean, mirror (#77, #59), mask, comeToBed, selfies, tease, lapSit, towelReq, bath, wine (#59). home: the Home app, the
   // devices and the battery (step 6, #57).
+  // E1 (#280): visits Tue/Thu/Fri/Sat/Sun were 1.2/1.2/1.2/1.4/1.6: the seconds between demands were 112/41/26/34/32 against 81/34/38/27/24 (week one's row, within 20%)
   NIGHT_SCHEDULE: [
     { day: 'Monday', adds: ['her', 'peek', 'snack', 'q4', 'shop'], visits: 1, bed: 0, end: 25 * 60, dog: null, friends: 0 },
-    { day: 'Tuesday', adds: ['chat', 'headset', 'onDesk', 'tired', 'lean', 'mirror'], visits: 1.2, bed: 0, end: 0, dog: null, friends: 0, first: 'chat' },
+    { day: 'Tuesday', adds: ['chat', 'headset', 'onDesk', 'tired', 'lean', 'mirror'], visits: 1.65, bed: 0, end: 0, dog: null, friends: 0, first: 'chat' },
     { day: 'Wednesday', adds: ['phone', 'messages'], visits: 1.2, bed: 0, end: 0, dog: null, friends: 0 },
-    { day: 'Thursday', adds: ['dog', 'cuddle', 'friends', 'fuel', 'home'], visits: 1.2, bed: 0, end: 0, dog: [90, 120, 180], friends: 1, first: 'snack' },
-    { day: 'Friday', adds: ['bed', 'witching', 'mask', 'comeToBed', 'selfies'], visits: 1.2, bed: 24 * 60, end: 0, dog: [90, 120, 180], friends: 1 },
-    { day: 'Saturday', adds: ['tease', 'lapSit', 'towelReq', 'bath', 'wine'], visits: 1.4, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, teases: [1, 2] },
-    { day: 'Sunday', adds: [], visits: 1.6, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, teases: [2, 3] },
+    { day: 'Thursday', adds: ['dog', 'cuddle', 'friends', 'fuel', 'home'], visits: 1.3, bed: 0, end: 0, dog: [90, 120, 180], friends: 1, first: 'snack' },
+    { day: 'Friday', adds: ['bed', 'witching', 'mask', 'comeToBed', 'selfies'], visits: 0.85, bed: 24 * 60, end: 0, dog: [90, 120, 180], friends: 1 },
+    { day: 'Saturday', adds: ['tease', 'lapSit', 'towelReq', 'bath', 'wine'], visits: 1.9, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, teases: [1, 2] },
+    { day: 'Sunday', adds: [], visits: 2.3, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, teases: [2, 3] },
   ] as NightPlan[],
   WEEK_TWO_BED: 24 * 60,          // after the first week she goes to bed every night: this on weeknights, the weekend's own on Sat and Sun
   BEDTIME_WARN_MIN: 15,           // a night that ends at a set time (Monday) warns this long before
