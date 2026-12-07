@@ -323,14 +323,13 @@ function wipe() {
   { const aw = awayNow(); plog('wipe', { cause: logCtx.lastBy, move: logCtx.lastMove, down: logCtx.down.join('>'), away: attention(), awaySec: attention() === 'rpg' ? 0 : aw.sec, boss: !trash }); }
   const fought = n.enemies.find(e => e.boss && e.hp > 0), bossLines = fought ? bossWipeLines(fought.defId, fought.hp / (fought.maxHp || 1)) : null;   // what the boss wipe teaches (#255, 4.4)
   n.lootFlights = []; n.goldFlights = []; n.lootSpace = null; n.linger = 0; n.dropQueue = []; n.goblin = null;   // nothing more comes in (the floor's drops stay to be seen, out of reach)
-  const u = unbanked(), thrown = gaolerMercy();   // until the Gaoler's first kill he throws the fallen out, kit and all (#256, 6.1)
-  const worn = thrown ? S.g.heroes.reduce((a, h) => a + Object.values(h.gear).filter(it => it?.run).length, 0) : 0;
-  loseRun({ keepWorn: thrown });
+  const u = unbanked(), thrown = gaolerMercy();   // until the Gaoler's first kill he throws the fallen out and nothing is lost (F3, #281)
+  loseRun({ keepAll: thrown });
   if (bossLines && n.runCard) n.runCard.bossLines = bossLines;
-  partyNote('wipe', u.gold);   // what it cost, for the away texts (#251)
+  partyNote('wipe', thrown ? 0 : u.gold);   // what it cost, for the away texts (#251)
   boysSay(trash ? 'wipeTrash' : 'wipe');   // the boys' chat (#109)
   n.clock += T.COST_TRAVEL_MIN;
-  fallenStart({ kind: thrown ? 'thrown' : 'plain', bag, gear, floor, items: u.items - worn, gold: u.gold, souls });
+  fallenStart({ kind: thrown ? 'thrown' : 'plain', bag: thrown ? [] : bag, gear: thrown ? S.g.heroes.map(() => ({})) : gear, floor, items: thrown ? 0 : u.items, gold: thrown ? 0 : u.gold, souls });   // in the grace nothing crumbles
 }
 
 export function catchGoblin() {

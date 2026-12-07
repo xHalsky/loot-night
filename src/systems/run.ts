@@ -5,6 +5,7 @@ import type { BlessingId } from '../data/blessings';
 import { toastAs } from '../core/fx';
 import { boysSay, boysRunBanked } from './boys';
 import { plog, eco, ctx as logCtx } from './plog';
+import { GRACE_LINE } from '../data/gaoler';
 const toast = toastAs('GAME');
 
 // Runs (#52, 1.4; docs/design/dungeon.md): a run goes from the town portal until the town portal (banked) or a wipe
@@ -59,32 +60,38 @@ export function bankRun() {
   boysRunBanked();   // the boys' chat (#109): a clean run
   endRun(n.run, true, u.items);
 }
-/** The Gaoler's mercy (#256, 6.1): until he has been killed on this save, a wipe keeps what the party wears. (A save from
+/** The grace period (F3, #281; was the Gaoler's mercy, #256): until he has been killed on this save, a wipe loses nothing. (A save from
  *  before the flag existed that has his checkpoint, floor 6, has killed him.) */
 export const gaolerMercy = () => !S.g.gaolerDown && !S.g.checkpoints.includes(6);
 
-/** A wipe: the unbanked items and gold are lost (locked ones too); the Souls stay. keepWorn (the Gaoler's mercy): what the
- *  heroes wear stays, and is theirs from now on (banked), so a later wipe cannot take it. */
-export function loseRun(o: { keepWorn?: boolean } = {}) {
+/** A wipe: the unbanked items and gold are lost (locked ones too); the Souls stay. keepAll (the grace period, F3 #281: until
+ *  the Gaoler's first kill): nothing is lost, the run's items and gold are banked as on a portal, and the card says so. */
+export function loseRun(o: { keepAll?: boolean } = {}) {
   const n = N();
   if (!n.run) return;
+  if (o.keepAll) {
+    S.g.gold += n.run.gold;
+    for (const e of S.g.bag) { delete e.run; if (e.kind === 'item') delete e.item.run; }
+    for (const h of S.g.heroes) for (const it of Object.values(h.gear)) if (it) delete it.run;
+    endRun(n.run, false, 0, true);
+    return;
+  }
   const u = unbanked();
-  let kept = 0;
   S.g.bag = S.g.bag.filter(e => !e.run);
   for (const h of S.g.heroes) for (const [k, it] of Object.entries(h.gear)) {
     if (!it?.run) continue;
-    if (o.keepWorn) { delete it.run; kept++; } else delete h.gear[k as keyof typeof h.gear];
+    delete h.gear[k as keyof typeof h.gear];
   }
   if (n.selected && !S.g.bag.some(e => e.id === n.selected)) n.selected = null;
-  endRun(n.run, false, u.items - kept, !!o.keepWorn);
+  endRun(n.run, false, u.items);
 }
 function endRun(r: RunState, banked: boolean, items: number, thrown = false) {
   const n = N();
-  plog('run_end', { start: r.startFloor, end: r.deepest, res: banked ? 'banked' : 'wiped', why: banked ? 'portal' : logCtx.runWhy || 'wipe', items, gold: r.gold, souls: r.souls, kept: thrown });
+  plog('run_end', { start: r.startFloor, end: r.deepest, res: banked ? 'banked' : 'wiped', why: banked ? 'portal' : logCtx.runWhy || 'wipe', items, gold: r.gold, souls: r.souls, kept: thrown, ...(thrown ? { grace: GRACE_LINE } : {}) });   // grace: the card's line, logged (F3, #281)
   logCtx.runWhy = '';
   n.runCard = { ...r, items, banked, thrown };   // stays over the town until clicked away (#225)
   toast(banked
     ? `Run banked: floor ${r.deepest}, ${items} items, ${r.gold} gold, ${r.souls} Souls.`
-    : thrown ? `The party fell on floor ${n.floor}. The Gaoler threw them out. They keep what they wear.` : `Party wipe on floor ${n.floor}. Back to town.`, banked ? '#f2b84b' : '#ff8a80');   // the numbers are on the run end card
+    : thrown ? `The party fell on floor ${n.floor}. The Gaoler threw them out. Nothing lost.` : `Party wipe on floor ${n.floor}. Back to town.`, banked ? '#f2b84b' : '#ff8a80');   // the numbers are on the run end card
   n.run = null;
 }

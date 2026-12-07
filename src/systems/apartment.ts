@@ -1,3 +1,4 @@
+import { easeVisitTimer } from './ease';
 import { tutDid } from './tutorial';
 import { T } from '../config/tuning';
 import { maybeSelfie } from './selfies';
@@ -135,7 +136,7 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
 
   // High Noise makes her wrap up whatever she is doing (except the shower).
   // the door seal: she gets up less often; the week's visits (#56): she gets through her things faster (not the shower)
-  a.t -= dt * (heardNoise() > T.NOISE_HURRY ? 2 : 1) * sealPace() * (wet(a.activity) ? 1 : rules().visits);
+  a.t -= dt * (heardNoise() > T.NOISE_HURRY ? 2 : 1) * sealPace() * (wet(a.activity) ? 1 : rules().visits / easeVisitTimer());
   // from the bathroom: "Babe, bring my wine?" partway into her bath, "Babe, towel!" as she gets out (#88, #93)
   if (a.activity === 'bath' && (a.wineAt ?? -1) >= 0 && a.t <= a.wineAt! && askFree()) { a.wineAt = -1; startAsk('wine'); return null; }
   if (wet(a.activity) && a.towelAsk && a.t <= T.END_CUE_SEC) { a.towelAsk = false; if (askFree()) { startAsk('towel'); return null; } }
@@ -143,7 +144,7 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
     a.cued = true; sfx.endCue(act.id, a.room); hear(act.room, act.end);
   }
   // how often she comes is the week's (#56): x1 Monday to x1.6 Sunday; the gaps shrink and her odds grow with it
-  const gap = n.threat - a.lastVisitEnd, vm = rules().visits, minGap = T.DOOR_MIN_GAP_SEC / vm, maxGap = T.DOOR_MAX_GAP_SEC / vm;
+  const gap = n.threat - a.lastVisitEnd, vm = rules().visits / easeVisitTimer(), minGap = T.DOOR_MIN_GAP_SEC / vm, maxGap = T.DOOR_MAX_GAP_SEC / vm;
   if (a.t > 0 && !(a.forceDoor && gap >= minGap)) return null;
   if (n.clock >= bedAt()) {
     if (!n.walkby && moodZone(n.mood) === 'green') { n.walkby = true; a.forceKind = 'night'; a.room = 'hallway'; return 'door'; }   // good night, in your hoodie

@@ -413,6 +413,7 @@ export interface GameState {
   pity: number; uid: number;
   checkpoints: number[];         // floors a run can start at: 1 and each 5n+1 whose boss you beat (#52, 1.4)
   bossTries?: Record<number, number>;   // how many times each boss floor has been fought (the playtest log, C7: attempts to the first kill)
+  failedNights?: number;         // F2 (#281): unplugged endings in a row on the same night; 0 once a night is passed. Drives the quiet easing (systems/ease.ts)
   gaolerDown?: boolean;          // the Gaoler has been killed on this save (#256): from now on a wipe takes what the run found, worn or not
   thrownLast?: number[];         // the Gaoler's pool lines said last, one per bubble, so none comes twice in a row (#256, 6.4)
   startFloor: number;            // the floor the town's picker is on

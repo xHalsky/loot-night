@@ -3,6 +3,8 @@
 // Paweł. One component plays them all (systems/stills.ts, render/page/stills.js): adding one is an entry here and its picture,
 // no code. The picture: src/assets/scenes/own/<id>.png (Paweł's, wins) or placeholder/<id>.png (the fake pass's, never ships:
 // config/placeholders.ts), at the battle area's native size, in the palette, its bottom 16% (the card's band) kept empty.
+import { GRACE_LINE } from './gaoler';
+
 export interface StillDef {
   id: string;
   card: [string, string, string];   // the title, a line, a line in crimson (the card has room for three lines and no more)
@@ -11,7 +13,7 @@ export interface StillDef {
 }
 export const STILLS: Record<string, StillDef> = {
   // the Gaoler's thrown-out scene (6.2): played inside that scene, on its own clock, at every wipe until his first kill
-  gaoler_thrown_out: { id: 'gaoler_thrown_out', card: ['THROWN OUT', "You keep what you wear. The run's loot stayed below.", 'The Gaoler throws out the fallen. Until he falls.'], sound: 'rain', plays: 'untilGaolerKill' },
+  gaoler_thrown_out: { id: 'gaoler_thrown_out', card: ['THROWN OUT', GRACE_LINE, 'The Gaoler throws out the fallen. Until he falls.'], sound: 'rain', plays: 'untilGaolerKill' },
   // his first kill (6.5): after his loot is picked up, before the floor map opens; his keys rattle once and stop
   gaoler_dead: { id: 'gaoler_dead', card: ['THE GAOLER FALLS', 'Nobody throws you out now.', 'A wipe takes what you wear.'], sound: 'gaoler_keys', plays: 'once' },
   // the premise (the stills handoff 3, my call, for Paweł): the first time a save's party goes through the cathedral doors to

@@ -3,6 +3,7 @@
 // tooltip card (live.js tipCard): 'h:<rarity|colour>' the head, 'n' a note (dim), 'b' a plain line, 'b:<colour>' a
 // line in a colour (affixes moss or crimson, a real-life special her pink, a legend's rule copper, a set arcane),
 // '+' and '-' bullets (moss, crimson), 'k:<colour>' a kicker in capitals.
+import { GRACE_LINE } from '../data/gaoler';
 import { S, type BagEntry, type Hero, type Item } from '../core/state';
 import { T } from '../config/tuning';
 import { STAT_LABEL, MAP_INFO, FEATHER } from '../data/items';
@@ -112,8 +113,7 @@ export function runCardView() {
   const lines: Line[] = [
     [c.banked ? 'h:g6' : 'h:crimson', c.banked ? 'Run banked' : c.thrown ? 'Thrown out' : 'Party wipe'],
     ['b', `Deepest floor ${c.deepest}`],
-    [c.banked ? '+' : '-', `${c.banked ? 'Banked' : 'Lost'} ${c.items} item${c.items === 1 ? '' : 's'} and ${c.gold} gold`],
-    ...(c.thrown ? [['+', 'Kept what they wear']] as Line[] : []),   // the Gaoler's mercy (#256)
+    ...(c.thrown ? [['+', GRACE_LINE]] as Line[] : [[c.banked ? '+' : '-', `${c.banked ? 'Banked' : 'Lost'} ${c.items} item${c.items === 1 ? '' : 's'} and ${c.gold} gold`]] as Line[]),   // the grace period: nothing lost (F3, #281)
     ['+', `${c.banked ? '' : 'Kept '}${c.souls} Souls`],
   ];
   if (!c.banked && c.bossLines?.length) for (const l of c.bossLines) lines.push(['n', l]);   // the lesson of a boss wipe (#255, 4.4)

@@ -1,3 +1,4 @@
+import { easeNightEnded, easeNightStarted } from './ease';
 import { ensureParty } from './positions';
 import { chooseWear, giftFirstNote, wearing } from './wardrobe';
 import { bankRun, loseRun, unbanked } from './run';
@@ -46,6 +47,7 @@ export function newNight(): Night {
 export function startNight() {
   resetPacing();
   plogNightStart();
+  easeNightStarted(S.g.day ?? 0);   // F2 (#281): a replayed night is logged with its easing step
   carryGoodwill();
   S.g.night = newNight();
   ensureParty();   // an old save gets the rogue and the marching order (#52, 1.6; #96)
@@ -147,6 +149,7 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
   S.g.bestStars = Math.max(S.g.bestStars, stars);
   S.g.nightsPlayed++;
   const day = S.g.day ?? 0;
+  easeNightEnded(ending, day);   // F2 (#281): failures in a row on this night, for the quiet easing
   if (ending !== 'unplugged') S.g.day = day + 1;   // the week (#56): unplugged, you play the same night again
   S.g.results = { ending, bedtime: bedtime || undefined, coming: coming || undefined, day, endClock, stars, depth, prevRecord, debtBefore, debtAfter: S.g.sleepDebt, mood: Math.round(n.mood), caught: n.everCaught, unidentified, nearMisses: near, goals, q4: Math.round(n.q4.tonight) };
   plog('bal', { n: day, souls: Math.round(S.g.mats), gold: Math.round(S.g.gold), cash: Math.round(S.g.cash), gw: Math.round(S.g.goodwill) });

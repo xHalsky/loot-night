@@ -5,6 +5,7 @@
 // how long you're safe. It costs Eyes busy and the game screen, and she can see you: now and then she glances at your
 // door (her tell first: let go), and while she looks the red bar fills, faster the wider the slit. Full: "Enjoying the
 // view?" Never a catch (she sees you, not the game): flustered at Goodwill 40+ (+10), teasing below (Mood +5).
+import { easeTellSec } from './ease';
 import { T } from '../config/tuning';
 import { S, N, type LeanState } from '../core/state';
 import { on } from './week';
@@ -71,7 +72,7 @@ export function updateLean(dt: number) {
   if (!canLook()) { l.look = 'busy'; l.lookT = Math.max(l.lookT, 1); }
   else {
     l.lookT -= dt;
-    if (l.look === 'busy' && l.lookT <= 0 && l.safe <= 0) { l.look = 'tell'; l.lookT = T.SPOT_TELL_SEC; tut('lean3'); }
+    if (l.look === 'busy' && l.lookT <= 0 && l.safe <= 0) { l.look = 'tell'; l.lookT = T.SPOT_TELL_SEC + easeTellSec(); tut('lean3'); }
     else if (l.look === 'tell' && l.lookT <= 0 && tutCur()?.id !== 'lean3') { l.look = 'sees'; l.lookT = T.LEAN_LOOK_SEC; }   // her first tell crawls until you let go
     else if (l.look === 'sees' && l.lookT <= 0) { l.look = 'busy'; l.lookT = rand(...T.LEAN_LOOK_GAP); }
   }

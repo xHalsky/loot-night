@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.192.0 (2026-12-07)
+
+**Failure and recovery** (#281; balance pass step 7; targets F2, F3). Rules and numbers; no art or flow changes beyond the card's line.
+- **Grace period (F3, decided)**: until the party first beats the Gaoler, a wipe loses nothing. The run's items and gold are banked as on a portal, nothing crumbles in the hold, and the run end
+  card says `GRACE_LINE` (`data/gaoler.ts`, placeholder "Nothing lost. You're still learning.", **TBD: Paweł writes it**); the line is logged on `run_end` (`grace`). It replaces the Gaoler's mercy
+  (a wipe kept only what the party wears). The thrown-out still's middle line reads the same constant (it said "You keep what you wear. The run's loot stayed below.", now untrue; one place to edit). After his
+  first kill a wipe costs the run as before. Scoreboard F3: 5 grace wipes lost 0 items, 21 later wipes lost 98.
+- **Quiet easing (F2, decided)**: `systems/ease.ts`, `EASE_*` in `tuning.ts`. A night unplugged twice in a row is eased from the third attempt, one step an attempt, at most two, gone when the night is passed.
+  Levers: enemies' max HP -10% a step (the Gaoler's too), her visit timer x1.1 a step, her tell before a catch +0.3 s a step. The log records each step (`ease`, night, step). The idle bot, unplugged by Tuesday,
+  gets steps 1 and 2 on its third and fourth attempts. **Enemy damage is not eased** (the spec's -5%): the check found that damage shows as a number on every hit (the hero's floating "-34"), and the
+  spec says to ease what the screen doesn't show. No tooltip or panel shows an enemy's max HP; bars are fractions. New `test/ease.ts`; `test/thrown.ts` checks the grace; scoreboard rows F1 to F3 read the log.
+- `npm test` 63 of 63, `npx tsc` clean.
+
 ## 0.191.0 (2026-12-07)
 
 **The coupling** (#280; balance pass step 6; targets C9, C10, E1 to E6). Numbers only.

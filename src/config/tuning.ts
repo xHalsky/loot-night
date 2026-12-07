@@ -39,6 +39,13 @@ export const T = {
     { day: 'Saturday', adds: ['tease', 'lapSit', 'towelReq', 'bath', 'wine'], visits: 1.9, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, teases: [1, 2] },
     { day: 'Sunday', adds: [], visits: 2.3, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, teases: [2, 3] },
   ] as NightPlan[],
+  // --- The quiet easing (F2, #281; docs/design/balance-targets.md F2): a night unplugged twice in a row is eased from the third attempt, one step per attempt, at most EASE_STEPS_MAX,
+  // gone when the night is passed; never visible. Enemy damage is NOT eased: it shows as a number on every hit (the hero's floating "-34"). ---
+  EASE_FROM_FAILED: 2,            // the third attempt: after this many failed in a row
+  EASE_STEPS_MAX: 2,              // the third and the fourth attempt
+  EASE_ENEMY_HP: 0.1,             // per step: enemies' max HP x (1 - this); bars are proportional, a fight ends a little sooner
+  EASE_VISIT_TIMER: 1.1,          // per step: her visit timer x this (fewer visits)
+  EASE_TELL_SEC: 0.3,             // per step: her tell before a catch lasts this much longer
   WEEK_TWO_BED: 24 * 60,          // after the first week she goes to bed every night: this on weeknights, the weekend's own on Sat and Sun
   BEDTIME_WARN_MIN: 15,           // a night that ends at a set time (Monday) warns this long before
 

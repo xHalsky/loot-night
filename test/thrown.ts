@@ -39,15 +39,16 @@ function wipeOn(f: number) {
 }
 const play = (secs: number) => { for (let t = 0; t < secs; t += 1 / 30) { updateFallen(1 / 30); updateStills(1 / 30); } };
 
-// ---- before his first kill: floor 3 and floor 5 keep worn run gear
+// ---- before his first kill (the grace period, F3 #281): a wipe on floor 3 or 5 loses nothing
 for (const f of [3, 5]) {
   fresh(); ok(gaolerMercy(), `fresh save: his mercy is on (floor ${f})`);
   const { n } = wipeOn(f);
   ok(n.fallen?.kind === 'thrown', `floor ${f}: the wipe is his scene`);
   const ring = S.g.heroes[0].gear.ring;
   ok(!!ring && ring.name === 'Run Ring' && !ring.run, `floor ${f}: the ring found this run and worn is kept, and banked`);
-  ok(!S.g.bag.some(e => e.run), `floor ${f}: the bag's run items are lost`);
-  ok(n.runCard?.thrown === true && n.runCard.items === 2 && n.runCard.gold === 150, `floor ${f}: the run end card: thrown out, 2 items and 150 gold lost (${n.runCard?.items}, ${n.runCard?.gold})`);
+  ok(S.g.bag.length >= 2 && !S.g.bag.some(e => e.run), `floor ${f}: the bag's run items stay, banked (${S.g.bag.length})`);
+  ok(n.runCard?.thrown === true && n.runCard.items === 0, `floor ${f}: the run end card: thrown out, nothing lost, the line says so`);
+  ok(n.fallen?.items === 0 && n.fallen?.gold === 0 && n.fallen.bag.length === 0, `floor ${f}: nothing crumbles in the hold`);
   ok(f !== 5 || n.fallen?.boss === true, 'floor 5: the Gaoler himself is there (his bubbles over him)');
   ok(f !== 3 || n.fallen?.boss === false, 'floor 3: he is not there (his voice far off)');
 }

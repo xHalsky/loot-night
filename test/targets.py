@@ -313,9 +313,17 @@ dis = mean([n['s'].get('distractSec', 0) / n['s']['realSec'] for n in dm if n['s
 row('--', 'The distracted bot\'s share of time in Excel (a check of the bot)', 'about 30%', f'{fmt((dis or 0) * 100, 0)}% of the night', 'info')
 
 # ---------------------------------------------------------------- F, G
-na('F1', 'The worst a failure costs', 'a wipe: one run\'s unbanked loot and gold; unplugged: the night replayed; never the build', 'a rule (test/runend.ts); the grace period arrives with #281')
-na('F2', 'A night failed twice in a row', 'the replays ease it quietly', 'arrives with #281 (the log\'s `ease` events)')
-na('F3', 'Items on a wipe', 'everything unbanked is lost, except in the grace period', 'arrives with #281 (the run card and the log)')
+na('F1', 'The worst a failure costs', 'a wipe: one run\'s unbanked loot and gold; unplugged: the night replayed; never the build', 'a rule (test/runend.ts, test/thrown.ts)')
+eases = [(n['k'], l) for n in flat('idle') for l in ev(n, 'ease')]
+unp = [l for n in flat('idle') for l in ev(n, 'unplug')]
+row('F2', 'A night failed twice in a row', 'the replays ease it quietly: from the third attempt, steps 1 and 2 only, logged `ease`',
+    f'{len(eases)} ease events over {len(unp)} unplugs of the idle bots; steps seen: {sorted(set(l["step"] for _, l in eases))}',
+    bool(eases) and all(l['step'] in (1, 2) for _, l in eases))
+gr = [l for n in flat('good') for l in ev(n, 'run_end') if l.get('res') == 'wiped' and l.get('kept')]
+nongr = [l for n in flat('good') for l in ev(n, 'run_end') if l.get('res') == 'wiped' and not l.get('kept')]
+row('F3', 'Items on a wipe', 'nothing lost in the grace period (until the Gaoler\'s first kill), everything unbanked lost after',
+    f'{len(gr)} grace wipes (items lost: {sum(l["items"] for l in gr)}, card line logged: {sum(1 for l in gr if l.get("grace"))}); {len(nongr)} later wipes lost {sum(l["items"] for l in nongr)} items',
+    all(l['items'] == 0 and l.get('grace') for l in gr))
 na('G1', '"How hard was that?"', 'median 2 to 3 Monday to Wednesday, 3 to 4 on the weekend', 'playtest: the results\' tap, logged as `tap hard`')
 na('G2', '"Play the next night?"', 'yes 80% or more', 'playtest: logged as `tap next`')
 na('G3', 'Quit points', 'no single spot where more than 20% stop', 'playtest log (the last `screen` before a session ends)')

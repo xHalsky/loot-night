@@ -25,7 +25,14 @@ earlier nights stays on. What is not in yet does not happen and is not shown: no
   (`DOOR_MIN_GAP_SEC`, `DOOR_MAX_GAP_SEC` divided by it) and how fast she gets through her things (not the shower).
 - **Monday's 01:00** ends the night as a Sleep (the run banked, no sleep debt), mid-battle too; the feed warns
   `BEDTIME_WARN_MIN` (15) before. Sleep still opens at 23:00.
-- **After Sunday** (week two is TBD, Paweł): the week starts again with everything on and nothing new tonight; each
+- **The quiet easing** (F2, #281; `systems/ease.ts`, `T.EASE_*`; `test/ease.ts`). A night unplugged twice in a row is eased from the third attempt, one step
+per attempt, at most two (the third and fourth), and it is gone the moment the night is passed; it never carries over. The levers are the ones he cannot
+see: the enemies' max HP -10% a step (bars are proportional; the Gaoler's fixed HP too), her visit timer x1.1 a step (fewer visits), her tell before a catch
+(the lean visit's look) +0.3 s a step. Never his party, the items, prices, drops, the stars' targets, the Deep floor, or **enemy damage**: it shows as a
+number on every hit, so easing it would be a number he can see (the first plan, -5% a step, was dropped for that). The log records each step (`ease`,
+the night, the step); the player is told nothing. Checked first: no tooltip or panel shows an enemy's max HP.
+
+**After Sunday** (week two is TBD, Paweł): the week starts again with everything on and nothing new tonight; each
   weekday keeps its own visits, dog and boys; she goes to bed every night (`WEEK_TWO_BED` 00:00 on weeknights, 01:00 on
   the weekend); Monday runs to dawn.
 - **The night's name** is everywhere: the feed's 20:00 line, the phone's date and her chat's separators,
