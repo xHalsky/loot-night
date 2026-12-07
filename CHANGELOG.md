@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.193.0 (2026-12-07)
+
+**Balance pass report** (#282; balance pass step 8). No rule or number changes.
+- The report for Paweł is `docs/review/balance-pass-report.md`: the scoreboard before (0.186.0) and after (0.192.0), what moved and why, every missed target and what it would take, and the calls for review. Final board: 25 pass, 15 fail, 3 info.
+- The dated entry is in `claude/loot-night-decisions.md` (2026-12-07).
+- `test/baselines/targets-0.192.0.json` is the saved scoreboard to compare the first playtest logs against.
+
 ## 0.192.0 (2026-12-07)
 
 **Failure and recovery** (#281; balance pass step 7; targets F2, F3). Rules and numbers; no art or flow changes beyond the card's line.
