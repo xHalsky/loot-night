@@ -1684,14 +1684,14 @@ function drawPhone() {
   }
   if (on !== phWas) { phWas = on; phCanvas.style.display = on ? 'block' : 'none'; el('phClose').style.display = on ? 'block' : 'none'; if (!on) phHits = []; }
   if (!on) return;
-  // the first boot (#152, Paweł; #273 moved it): the phone in your hand sits low on the right of the desk, off her panel
+  // the first boot (#152, Paweł; #273 moved it): the phone in your hand sits on the right of the desk, off her panel
   // (her panel is only the shut door until the turn) and off the launch's middle, so the whole launch shows on the
   // monitor; after Let's go it goes, and every later time it comes up in its usual spot (the desk shows no phone either
   // way: it is in your hand)
   const first = S.g.voice?.launch === 'full';
   if (first !== phFirstWas) {
     phFirstWas = first;
-    const left = 984 - phCanvas.offsetWidth - 12, top = 300;   // the desk is 984 wide; its right edge, 300 down
+    const left = 984 - phCanvas.offsetWidth - 12, top = 224;   // the desk is 984 wide; its right edge, at the usual height (0.199.0: 300 pushed its bottom 84 px off the frame and hid the Let's go button)
     phCanvas.style.left = first ? `${left}px` : ''; phCanvas.style.top = first ? `${top}px` : '';
     el('phClose').style.left = first ? `${left + phCanvas.offsetWidth - 4}px` : ''; el('phClose').style.top = first ? `${top - 12}px` : '';
   }

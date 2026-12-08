@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.199.0 (2026-12-08)
+
+The first boot's phone sits higher, so Let's go shows (Fixes #287, Paweł's report with screenshots).
+
+- **The cause:** in the launch the phone in your hand sat at the desk's right edge, 300 px down (#273). At 2x it is 504 px
+  tall, so its bottom ran 84 px past the 720 px frame (126 px at 1920 x 1080) and the Let's go button was off the screen.
+- **The fix:** the first-boot phone keeps its place at the right edge but takes the usual height (top 224), the same as every
+  later time it comes up. Checked at 1280 x 720: the whole button and "the night starts" show, and the Let's go callout sits
+  to the left of the phone pointing at the button. Non-gameplay: the seeded sims are byte for byte the same.
+
 ## 0.198.0 (2026-12-08)
 
 The dev panel's key is the backtick, not F1 (#286, Paweł's call). On his keyboard the F keys are media keys, so F1 meant

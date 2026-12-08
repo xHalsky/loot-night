@@ -442,7 +442,7 @@ happening.
   | Element | First shows |
   |---|---|
   | The monitor (Age of Judgment's launch, 40 s) | 20:00, the first frame |
-  | The boys' chat on the phone | 20:00, the phone in your hand low on the right of the desk (`main.ts`, off her panel, off the launch's middle); its nine bubbles land 2.6 s to 37 s (`CHAT_LAUNCH_AT`); the phone goes at Let's go |
+  | The boys' chat on the phone | 20:00, the phone in your hand on the right of the desk at its usual height, so Let's go shows (`main.ts`, off her panel, off the launch's middle; 0.199.0: it sat 300 px down and its bottom ran off the frame); its nine bubbles land 2.6 s to 37 s (`CHAT_LAUNCH_AT`); the phone goes at Let's go |
   | Her panel: the shut door, your webcam, her name, Mood, Caught, Goodwill, Noise, her TV line and note | 20:00 (P4: the whole band from the first frame, so no black area; the values rest until 21:00) |
   | Her TV, her voice, her speech bubble | the allowance (her TV on the couch behind the door); her bubble and question window at the turn |
     | The game chat (the feed, the desk's log) | Ravenhold's welcome line, after the launch (`feedHidden`) |
