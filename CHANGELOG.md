@@ -3,6 +3,30 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.201.0 (2026-12-08)
+
+Her palette follows the art, and her card loses Patience (#290; Paweł's answers to the 0.200.0 flags).
+
+**Paweł decided:** bring the palette to the art; drop Patience and make the card look right without it; the default picture is
+right as built; the week strip's empty stars stay for now (TBD).
+
+- **The palette** (`render/page/her.js`, `PC98`): thirteen of her 16 colours are now the opener pictures' own hexes (void
+  #09080b, plum #2f131e, purple #4d2f59, lilac #a280c2, denim #466e9e, pink #d89b92, skin #ffd7c6, beige #edd7b5, tan #b68d6e,
+  brown #6f3b2e, moon #f1ecd8, crimson #d5354f, cyan #6dbac0), so the cards, the frame and the picture are one set. Every
+  window of hers (her panel, the results, the morning, the caught screens) moves with it, by a few levels a channel. The
+  baked pictures (morning CGs, caught stills) are matched to indices by their old hexes (`PC98_BAKED`) and shown through the
+  new palette: not one pixel moved, nothing to re-bake. Colours keep their meaning.
+- **Her card has no Patience.** Mood (hearts) and Goodwill (the bar) are spaced on a 22 px pitch and centred between the two
+  rules, so the card reads whole. `patience` is gone from the view model and the hide keys. Her panel in the night already
+  says Mood (#223), so nothing else changed.
+- **Tests:** `test/sceneframe.py` follows the card; every other test unchanged and green (`npm test` 63 of 63). Non-gameplay:
+  the seeded sims are byte for byte the same.
+- **Flag, my call, for Paweł (the one that needs you):** the pictures use 15 colours and her palette has 16 slots, but three
+  slots are not the art's: her rose #ee6688 (hearts, rails, her name), gold (the stars, the Noise bar, "a bit annoyed") and
+  moss ("happy", money). The art has two greys that fit no slot (#8f7ea0, the wall; #53495f), so they stay inside the art,
+  which is drawn as it is. To give them slots, two of rose, gold or moss would have to go (or the palette grow to 18, against
+  "her PC-98 16"). Left as it is; say if you want one of those.
+
 ## 0.200.0 (2026-12-08)
 
 The scene frame: the opener on a reusable 90s dating-sim frame, with the two placeholder pictures (#288, the design chat's

@@ -11,7 +11,7 @@ const MORNING_READY = typeof MORNING_SRC === 'undefined' ? Promise.resolve() : P
   const im = new Image();
   im.onload = () => {
     const c = document.createElement('canvas'); c.width = 640; c.height = 360; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
-    const d = g.getImageData(0, 0, 640, 360).data, a = new Uint8Array(640 * 360), key = new Map(PC98_RGB.map((q, i) => [(q[0] << 16) | (q[1] << 8) | q[2], i]));
+    const d = g.getImageData(0, 0, 640, 360).data, a = new Uint8Array(640 * 360), key = new Map(PC98_BAKED_RGB.map((q, i) => [(q[0] << 16) | (q[1] << 8) | q[2], i]));
     for (let i = 0; i < a.length; i++) a[i] = key.get((d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2]) ?? 0;
     MORNING_IDX[k] = a; res();
   };

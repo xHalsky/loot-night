@@ -402,20 +402,28 @@ happening.
   stitched pink rail along the top and bottom; a 6 x 6 pink stud in each corner): **the picture** (12, 10, 420 x 252, the art
   inside is 410 x 242, drawn 1:1; a heart crest on its top edge, a location plate at the art's top left); **the when card**
   (440, 10: WEEK, the day, the time large, the week strip M to S with three stars under each letter, empty until graded);
-  **her card** (440, 114: the portrait, BABE, her mood word, Activity, Mood as five hearts, Goodwill with its marks, Patience,
-  and a map pin with where she is); **the dialogue window** (12, 270, with the name on a pink tab; lined paper, two dotted
+  **her card** (440, 114: the portrait, BABE, her mood word, Activity, Mood as five hearts and Goodwill with its marks
+  on a 22 px pitch, and a map pin with where she is); **the dialogue window** (12, 270, with the name on a pink tab; lined paper, two dotted
   rules); and over the picture, when a scene asks, **the menu** (300 x 82, a hard drop shadow, rows 284 x 28). A scene gives
   the frame a view model (`PK.sceneFrame`) and can leave out any field of the cards (`hide`: week, day, time, stars on the when
-  card; portrait, mood, activity, hearts, goodwill, patience, where on her card), so a cutscene shows only what fits; the rows
+  card; portrait, mood, activity, hearts, goodwill, where on her card), so a cutscene shows only what fits; the rows
   of her card close up when one is hidden. No tooltips: it is a scene, not the desk. The cards read the live state where there is
-  one (the day, her Mood, Goodwill and Patience as her panel shows them, her activity and the room she was last heard in) and
+  one (the day, her Mood and Goodwill as her panel shows them, her activity and the room she was last heard in) and
   a scene can override what it knows better (the opener's clock is 19:58, two minutes before the night's 20:00; with no night
-  yet, Mood and Patience are full). **Text** is the baked atlas only, at 1x: Jersey 10 (`head`, cap 10) for the line, the answers,
+  yet, Mood is full). **Text** is the baked atlas only, at 1x: Jersey 10 (`head`, cap 10) for the line, the answers,
   the name and the day; Jersey 15 (`headL`, cap 15, baked for this) for the clock; Tiny5 (`tiny`) for the small labels. The
-  heart, the ▶, the moon and the pin are 1-bit sprites. **The art** is drawn as it is, in its own colours: the two placeholders
-  are 15 colours that are not the game's PC-98 hexes, so the frame does not match them to the palette. The frame's own pieces
-  are PC-98. Rejected: DotGothic16 for the line (its thin i and l read as one stroke at 16 px: "Llar"); doubling Jersey 10 for
-  the clock (a scaled font); matching the pictures to the game's palette (it recolours them). The AI placeholders never ship: they
+  heart, the ▶, the moon and the pin are 1-bit sprites. **The art** is drawn as it is, in its own colours (never recoloured, re-dithered or scaled). **Her palette follows the art**
+  (0.201.0, Paweł decided): thirteen of her 16 colours are now the pictures' own hexes (void #09080b, plum #2f131e, purple
+  #4d2f59, lilac #a280c2, denim #466e9e, pink #d89b92, skin #ffd7c6, beige #edd7b5, tan #b68d6e, brown #6f3b2e, moon #f1ecd8,
+  crimson #d5354f, cyan #6dbac0), so the cards, the frame and the picture are one set; her rose #ee6688, gold and moss keep the
+  core's, since hearts, rails, the amber and the green of her mood, the Noise bar and the stars hang on them. The pictures' two
+  greys (#8f7ea0, #53495f) have no slot (16 are all spoken for), so they live only inside the art. The baked pictures (the
+  morning CGs, the caught stills) are matched once to indices by their old hexes (`PC98_BAKED`) and shown through the new
+  palette: not one pixel moved. **Her card has no Patience** (0.201.0, Paweł decided): it was a second reading of the same
+  Mood meter, invented to fill the card; the two rows left are spaced to fill it. Rejected: an 18-colour palette (breaks "her
+  16"), trading rose, gold or moss for the greys (it breaks the amber and green of her mood and the stars), snapping the art
+  to the old palette (it recolours the art, and Paweł's own art comes later), DotGothic16 for the line (its thin i and l read as
+  one stroke at 16 px: "Llar"), doubling Jersey 10 for the clock (a scaled font). The AI placeholders never ship: they
   are listed in `config/placeholders.ts` and `npm run build:release` refuses to build while either has no own/ file and while
   either one's bytes are in the finished bundle (`vite.config.ts`, `test/placeholder.ts`).
 - **The first Monday's allowance and turn** (#272; spec `claude/loot-night-prologue.md`, approved 2026-12-02, with Paweł's

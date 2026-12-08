@@ -12,6 +12,8 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 W, H, SS = 640, 360, 4
+# The colours the baked CGs were painted in. The game's PC-98 palette moved to the opener's art in 0.201.0 (her.js PC98); the page
+# matches these CGs by these hexes (PC98_BAKED) and shows them through the new ones, so a re-bake stays in this set.
 PAL = ['#0a0814', '#331122', '#553366', '#aa88cc', '#5577aa', '#ee6688', '#d9a69c', '#ffddcc', '#eeddbb', '#bb9977',
        '#774433', '#f1a934', '#f2efdc', '#d23c5a', '#81c1c8', '#749970']
 C = dict(void=0, plum=1, purple=2, lilac=3, denim=4, rose=5, pink=6, skin=7, beige=8, tan=9, brown=10, gold=11, moon=12,

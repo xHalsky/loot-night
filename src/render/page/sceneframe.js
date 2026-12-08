@@ -6,12 +6,12 @@
 // and every field of the cards can be left out (`hide`) so a cutscene shows only what fits.
 //   v = { img, imgFrom, k (0..1 dissolve from imgFrom to img, the 8 x 8 Bayer), plate ('LIVING ROOM' or ''),
 //         when: { week, day, time, today (0..6), stars: [0..3 x 7], hide: {...} } | null,
-//         her:  { portrait: {img, sx, sy}, mood (key of MOOD9), activity, hearts (0..5), goodwill (0..1), gwMarks, patience (0..1),
+//         her:  { portrait: {img, sx, sy}, mood (key of MOOD9), activity, hearts (0..5), goodwill (0..1), gwMarks,
 //                 where, hide: {...} } | null,
 //         say:  { who, line, n (characters typed), done, t (seconds, the ▶ blinks), sub (a brown line under it) } | null,
 //         menu: { title, rows: [text], sel } | null,
 //         fade (0..1 to void) }
-// hide keys: when card: week, day, time, stars; her card: portrait, mood, activity, hearts, goodwill, patience, where.
+// hide keys: when card: week, day, time, stars; her card: portrait, mood, activity, hearts, goodwill, where.
 // Text is the baked atlas only, at 1x: head (Jersey 10, cap 10) for the line and the answers, headL (Jersey 15, cap 15) for the
 // clock, tiny (Tiny5, cap 5) for the labels. The heart, the ▶, the moon and the pin are sprites below.
 // ===========================================================================
@@ -128,14 +128,15 @@ function drawSceneFrame(v) {
     let y = R.y + 40;
     if (!hd.activity) { text('Activity', nx, y + 1, 'tiny', C9.brown); text(H.activity, nx, y + 11, 'head', C9.plum); }
     y = R.y + 61; rule9(R.x + 9, y, R.w - 18, C9.tan, C9.beige);
-    y += 8; const lx = R.x + 10, bx = R.x + 62, bww = R.w - 62 - 10;
+    // two rows (Mood, Goodwill) on a 22 px pitch, centred between this rule and the footer's: 61 and 119 below the card's top
+    const rows = (hd.hearts ? 0 : 1) + (hd.goodwill ? 0 : 1), PITCH = 22, top = R.y + 61 + Math.round((58 - (rows - 1) * PITCH - 9) / 2);
+    y = top; const lx = R.x + 10, bx = R.x + 62, bww = R.w - 62 - 10;
     if (!hd.hearts) {
-      text('Mood', lx, y, 'tiny', C9.brown);
+      text('Mood', lx, y + 1, 'tiny', C9.brown);
       for (let i = 0; i < 5; i++) sfHeart(bx + i * 10, y - 1, i < H.hearts ? C9.rose : C9.purple, i < H.hearts ? C9.plum : C9.lilac);
-      y += 15;
+      y += PITCH;
     }
-    if (!hd.goodwill) { text('Goodwill', lx, y, 'tiny', C9.brown); bar9(bx, y, bww, H.goodwill, C9.gold, H.gwMarks || []); y += 15; }
-    if (!hd.patience) { text('Patience', lx, y, 'tiny', C9.brown); bar9(bx, y, bww, H.patience, C9.rose); y += 15; }
+    if (!hd.goodwill) { text('Goodwill', lx, y + 1, 'tiny', C9.brown); bar9(bx, y, bww, H.goodwill, C9.gold, H.gwMarks || []); y += PITCH; }
     y = R.y + R.h - 29; rule9(R.x + 9, y, R.w - 18, C9.tan, C9.beige);
     if (!hd.where) {
       spr(R.x + 11, y + 9, SF_PIN, { x: C9.crimson, w: C9.moon });

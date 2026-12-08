@@ -7,12 +7,18 @@
 //    drawn palette-exact with 2x2 ordered dither, the way a PC-98 dating sim was painted.
 // ===========================================================================
 const HP_W = 148, HP_H = 360;
-// PC-98: the shared core eight + eight of her own in 12-bit values (#312 plum, #536 purple, #a8c lilac, #e68 rose,
-// #fdc skin, #edb beige, #b97 tan, #743 brown) and her denim #57a: beige paper, pink and purple, warm wood
-// (her world has no use for the core's arcane violet, so that slot is her denim blue #57a)
-const PC98 = [CORE8.void, '#331122', '#553366', '#aa88cc', '#5577aa', '#ee6688', CORE8.d6, '#ffddcc', '#eeddbb', '#bb9977', '#774433', CORE8.gold, CORE8.moon, CORE8.crimson, CORE8.s6, CORE8.g5];
+// PC-98 (0.201.0: the palette follows the art). Her 16: thirteen are the opener pictures' colours exactly (void #09080b, plum
+// #2f131e, purple #4d2f59, lilac #a280c2, denim #466e9e, pink #d89b92, skin #ffd7c6, beige #edd7b5, tan #b68d6e, brown #6f3b2e,
+// moon #f1ecd8, crimson #d5354f, cyan #6dbac0), so the frame's cards and the picture are one set of colours. The other three keep
+// the core's own: her rose #ee6688 (hearts, rails, her name), gold and moss (the mood's amber and green, the Noise bar, the stars).
+// The pictures' two greys (#8f7ea0, #53495f) have no slot: they exist only inside the art, which is drawn raw (sceneframe.js).
+const PC98 = ['#09080b', '#2f131e', '#4d2f59', '#a280c2', '#466e9e', '#ee6688', '#d89b92', '#ffd7c6', '#edd7b5', '#b68d6e', '#6f3b2e', CORE8.gold, '#f1ecd8', '#d5354f', '#6dbac0', CORE8.g5];
+// What the baked pictures were painted in (the morning CGs, the caught stills): they are matched by colour once, to indices, and
+// shown through PC98 above, so they changed colour with the palette and not one pixel moved.
+const PC98_BAKED = [CORE8.void, '#331122', '#553366', '#aa88cc', '#5577aa', '#ee6688', CORE8.d6, '#ffddcc', '#eeddbb', '#bb9977', '#774433', CORE8.gold, CORE8.moon, CORE8.crimson, CORE8.s6, CORE8.g5];
 const C9 = { void: 0, plum: 1, purple: 2, lilac: 3, denim: 4, rose: 5, pink: 6, skin: 7, beige: 8, tan: 9, brown: 10, gold: 11, moon: 12, crimson: 13, cyan: 14, moss: 15 };
-const PC98_RGB = PC98.map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+const hexRGB = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const PC98_RGB = PC98.map(hexRGB), PC98_BAKED_RGB = PC98_BAKED.map(hexRGB);
 const chk = (x, y) => (x + y) & 1;
 // a tone ramp (dark to light) and a light level 0..1 -> a palette index, 2x2-dithered between neighbouring tones
 // flat tones with a 50% checker between them (what PC-98 painters mostly used), not a full ordered ramp
