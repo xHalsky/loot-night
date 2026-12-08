@@ -96,6 +96,7 @@ import { startNight, endNight, toMorning } from './systems/night';
 import { proOn, proStart, proUpdate, proAdvance, proChoose, proSkip, proLineDone, proStep, proChoosing, proMoveSel, proSetSel, proConfirm, proSel } from './systems/prologue';
 import { stillImage } from './render/stillArt';
 import { prologueView } from './render/prologueView';
+import { talkTick, talkReset } from './ui/talk';
 import { load, save, wipeSave, freezeSaves, hasSave, savedDay, autosave } from './systems/save';
 import { VERSION } from './config/version';
 import { versionLine } from './config/placeholders';
@@ -310,7 +311,7 @@ function drawTitleScreen() {
 const prologueCanvas = el('prologueArea') as HTMLCanvasElement, prologueCtx = prologueCanvas.getContext('2d')!;
 let proHits: { x: number; y: number; w: number; h: number; act: string; arg: string }[] = [], proLast = 0;
 function prologueBegin() {
-  proStart(); proLast = performance.now();
+  proStart(); talkReset(); proLast = performance.now();
   if (musicOn()) titleMusic('prologue_pad', T.PROLOGUE_PAD_IN_SEC, T.PROLOGUE_PAD_OUT_SEC);
 }
 function prologueEnd() {
@@ -327,7 +328,8 @@ function drawPrologueScreen() {
   ambience('tv', 'living', 1);   // her TV, clear: you are in the room with her
   if (musicOn()) { if (!titleMusicNow()) titleMusic('prologue_pad', T.PROLOGUE_PAD_IN_SEC, T.PROLOGUE_PAD_OUT_SEC); }
   if (!PK.ready()) return;
-  const r = PK.sceneFrame(prologueView());
+  const pv = prologueView(); talkTick(pv.say.line, pv.say.n);   // her line's typing blips
+  const r = PK.sceneFrame(pv);
   prologueCtx.drawImage(r.canvas, 0, 0); proHits = r.hits;
 }
 const proHitAt = (ev: PointerEvent) => { const [x, y] = canvasXY(prologueCanvas, ev); return proHits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) ?? null; };

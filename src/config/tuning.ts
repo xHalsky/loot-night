@@ -595,6 +595,9 @@ export const T = {
   PROLOGUE_GUARD_SEC: 0.35,       // a press this soon after a line is done does nothing (a held key or a double click doesn't skip the next line)
   PROLOGUE_FADE_SEC: 0.7,         // after the last line the picture fades to void (8 x 8 Bayer), then the launch starts
   PROLOGUE_DISSOLVE_SEC: 0.3,     // the swap between the two pictures (the smirk on line 4b and back): the 8 x 8 Bayer dissolve, this long (0.200.0)
+  DIALOG_BLIP_GAP_SEC: 0.03,      // the typing blip (0.202.0): at least this long between two (a slow frame never stacks them)
+  DIALOG_BLIP_DETUNE: 0.04,       // each blip's pitch is off by up to this much (a fraction), so no two are alike
+  DIALOG_BLIP_JUMP_CHARS: 3,      // more than this many characters in one frame is a press finishing the line: no blips
   PROLOGUE_PAD_IN_SEC: 2.5, PROLOGUE_PAD_OUT_SEC: 1.2,   // the FM pad under it fades in at the start and out into the launch
   // --- The prologue: the allowance and the turn (#272; claude/loot-night-prologue.md) ---
   TURN_AT: 21 * 60,               // the first Monday: until this she lets you play (her TV, no visits, requests or Mood changes); then the turn

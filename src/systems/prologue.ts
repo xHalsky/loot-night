@@ -49,8 +49,9 @@ export function proUpdate(dt: number): boolean {
 }
 function next() {
   if (P.step >= 5) { P.fade = 0; return; }
-  const was = proPic();
-  P.step++; P.lineT = 0;
+  const was = proPic(), line = proLine();
+  P.step++;
+  if (proLine() !== line) P.lineT = 0;   // her guess stays typed, whole, while the answers come up (0.202.0)
   if (proPic() !== was) { P.from = was; P.picT = 0; }   // the other picture dissolves in
 }
 /** A click, Space or Enter: finishes the line being typed; on a finished line goes on (the choice waits for a pill). */

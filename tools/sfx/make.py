@@ -691,6 +691,9 @@ _title.register(cue, OUT, LOOP_PAD)
 # the opener's pad (#271): tools/sfx/prologue_music.py
 import prologue_music as _pro  # noqa: E402
 _pro.register(cue, OUT, LOOP_PAD)
+# the dialogue's typing blip (0.202.0): tools/sfx/dialog_blip.py
+import dialog_blip as _blip  # noqa: E402
+_blip.register(cue, write)
 
 
 if __name__ == '__main__':

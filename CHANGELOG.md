@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.202.0 (2026-12-08)
+
+The opener: her question stays up under the answers, and her lines type with a soft blip (#291, Paweł's two requests).
+
+- **The question stays.** The press after "Let me guess. The boys are online." brought the menu up but started the same line
+  typing from the first letter again. Going on to a step that shows the same line now keeps it as it is, whole
+  (`systems/prologue.ts`, `next()`); the menu and "What do you say?" come up under it.
+- **A typing blip** (`dlg_blip_0..3`, mix 0.3): a soft ~30 ms pip per letter, four pitches a step or two apart (E6 to B6), each
+  detuned up to 4%, in the spirit of a 90s dating sim or a tactics RPG's dialogue (original synthesis, nothing sampled:
+  `tools/sfx/dialog_blip.py`; yours in `own/` win as for every cue). Spaces and punctuation are silent; a press that finishes
+  the line is silent (more than 3 characters in a frame); never more than one blip a frame or closer than 30 ms. It is
+  `ui/talk.ts` (`talkTick(line, typed, voice)`), the one call every scene frame's dialogue makes, so any character can use it
+  later (`voice` is a pitch multiplier; today only her, 1). Numbers in `tuning.ts` (`DIALOG_BLIP_*`).
+- **Tests:** `test/prologue.py` checks the blips while a line types, silence when a click finishes it, that her question is
+  whole the moment the answers come, and that nothing types while the menu waits; `test/sound.py` decodes the new files.
+  Non-gameplay: the seeded sims are byte for byte the same.
+- **Flag, my call, for Paweł's ears (unverified: I cannot listen here):** the blip's pitch, length and loudness are a first
+  guess. If it is too sharp, too busy at 30 letters a second, or not "that" sound, say what to change (lower, rounder, every
+  second letter) or send a reference; the tuning is `DIALOG_BLIP_*` and the pitches `FREQS` in the tool.
+
 ## 0.201.0 (2026-12-08)
 
 Her palette follows the art, and her card loses Patience (#290; Paweł's answers to the 0.200.0 flags).

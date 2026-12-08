@@ -382,14 +382,15 @@ happening.
   frame (below): a memory of a 90s dating sim. **The pictures** are two (410 x 242, 1:1): the default for every line and the
   liar (the smirk) for line 4b only; the swap is the 8 x 8 Bayer dissolve (`PROLOGUE_DISSOLVE_SEC`), and line 5 goes back to the
   default the same way. No blink, no flicker, no TV light drawn over the picture. They are AI placeholders (see the frame's
-  art). **The dialogue window** at the bottom: her name on the pink tab, the line typed in (`PROLOGUE_CPS`), a pink ▶ that
-  blinks when a line is done. **The choice** is a menu over the picture (two rows under a plum YOU tab, her question stays in
-  the window with "What do you say?" under it). A click, Space or Enter finishes a line and the next press goes on (a press
+  art). **The dialogue window** at the bottom: her name on the pink tab, the line typed in (`PROLOGUE_CPS`) with a soft blip for
+  each letter (see Sound below), a pink ▶ that blinks when a line is done. **The choice** is a menu over the picture (two rows under a plum YOU tab, her question stays in
+  the window, whole, with "What do you say?" under it: the press after her question brings the menu up and the line is
+  not typed in again, 0.202.0). A click, Space or Enter finishes a line and the next press goes on (a press
   within `PROLOGUE_GUARD_SEC` of a finished line does nothing). In the menu hovering a row, or the up and down arrows, move the
   heart; a click, Enter or Space picks the heart's answer; 1 and 2 pick directly. Six lines (her words are in
   `data/prologue.ts`, marked *start* in the spec: placeholder until the playtests); the choice changes only line 4
   ("Of course it is." / "Liar. Billy's been texting you all evening.") and nothing is kept from it. After line 6 the
-  whole frame fades to void (8 x 8 Bayer, `PROLOGUE_FADE_SEC`) and the launch starts on the desk. **Sound:** her TV, clear,
+  whole frame fades to void (8 x 8 Bayer, `PROLOGUE_FADE_SEC`) and the launch starts on the desk. **Sound:** the dialogue's typing blip (`dlg_blip`, four ~30 ms pips a step or two apart around 1.5 kHz, each detuned a few percent: `DIALOG_BLIP_*`; spaces and punctuation are silent, a press that finishes the line is silent too; Paweł asked for the soft per-letter sound of a 90s dating sim; original synthesis, `tools/sfx/dialog_blip.py`; `ui/talk.ts` plays it for any scene frame's character, with a `voice` pitch multiplier for others later); her TV, clear,
   and a soft FM pad (`prologue_pad`), no title theme, no voice. **Banked** as `prologue` (rev 1) in `lootnight.prefs` with the
   tutorials; Show tutorials again brings it back; a player has no skip on any view, the testers' Skip intro skips it; the
   bots and the Playwright tests (no tutorials) never play it. Rejected: an action opener (Paweł picked the visual novel); a skip
