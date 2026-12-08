@@ -13,7 +13,7 @@ export type PartyBank = { clock: number; rng: number; decks: Record<string, { si
  *  twelve names by seat, the night they were rolled for). Kept here, not in the save: a reload, a night and a new game never
  *  restart the shuffle. */
 export type TownBank = { clock: number; rng: number; decks: Record<string, { sig: number; left: number[] }>; said: Record<string, number>; cast: { night: number; names: string[] } | null };
-type Prefs = { music: boolean; tutorial?: TutBank; party?: PartyBank; town?: TownBank };
+type Prefs = { music: boolean; pointer?: 'game' | 'system'; tutorial?: TutBank; party?: PartyBank; town?: TownBank };
 let prefs: Prefs = { music: true };
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { /* no storage: the defaults */ }
 let frozen = false;
@@ -24,6 +24,11 @@ const keep = () => { if (frozen) return; try { localStorage.setItem(KEY, JSON.st
 /** The music (Age of Judgment's and Excel's) is on; off, the game plays its sounds only. */
 export const musicOn = () => prefs.music;
 export function toggleMusic() { prefs.music = !prefs.music; keep(); }
+
+/** The pointer (P1, Paweł's test): 'game' draws the game's own pointers everywhere in the frame (the default); 'system' is the
+ *  pointers from before P1, exactly (the browser's, and the CSS cursors Excel, the energy break and the webcam had). */
+export const pointerPref = (): 'game' | 'system' => (prefs.pointer === 'system' ? 'system' : 'game');
+export function togglePointerPref() { prefs.pointer = pointerPref() === 'game' ? 'system' : 'game'; keep(); }
 
 /** The tutorial bank. A first call with an old save's coach marks (`tipsSeen` 'coach:...') banks their callouts. */
 export function tutBank(legacy: string[] = []): TutBank {

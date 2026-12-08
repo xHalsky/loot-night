@@ -105,7 +105,7 @@ let treeHov: string | null = null, panelShown = false, panelHits: Hit[] = [], la
 export const livePanelShown = () => panelShown;
 export function drawLivePanel(cv: HTMLCanvasElement) {
   const on = ready && panelActive() && !S.g.night!.switching && S.g.night!.monitor === 'rpg' && S.g.night!.monitorOff <= 0;
-  if (on !== panelShown) { panelShown = on; cv.style.display = on ? 'block' : 'none'; if (!on) panelHits = []; }
+  if (on !== panelShown) { panelShown = on; cv.style.display = on ? 'block' : 'none'; if (!on) { panelHits = []; panelNope = []; } }
   if (!on) return;
   const now = performance.now();
   if (now - lastPanel < FRAME_MS - 1) return;
@@ -115,9 +115,12 @@ export function drawLivePanel(cv: HTMLCanvasElement) {
   if (rpgTip?.area === 'sp') { pv.tip = rpgTip; rpgTipDrawn = true; }
   const r = PK.panel(pv, now / 1000);
   cv.getContext('2d')!.drawImage(r.canvas, 0, 0);
-  panelHits = r.hits;
+  panelHits = r.hits; panelNope = r.nope ?? [];
   const fk = launchFadeK(); if (fk > 0) { PK.ditherBlack(cv, fk); panelHits = []; }
 }
+/** P1: the panel's dim buttons that refuse a click now (the tree's Buy you can't afford, Locked): for the pointer's "not now". */
+let panelNope: { x: number; y: number; w: number; h: number }[] = [];
+export const panelNopeAt = (x: number, y: number) => panelNope.some(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h);
 export function panelHitAt(x: number, y: number): Hit | null {
   for (let i = panelHits.length - 1; i >= 0; i--) { const h = panelHits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; }
   return null;

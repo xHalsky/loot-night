@@ -36,7 +36,7 @@ let PANEL_CANVAS = null;
 function pkPanel(vm, t) {
   if (!PANEL_CANVAS) { PANEL_CANVAS = document.createElement('canvas'); PANEL_CANVAS.width = SP_W; PANEL_CANVAS.height = GS_H; }
   const hits = livePanelAll(PANEL_CANVAS.getContext('2d'), vm, t);
-  return { canvas: PANEL_CANVAS, hits };
+  return { canvas: PANEL_CANVAS, hits, nope: LIVE_PANEL_NOPE };
 }
 /** The party's names and classes from the game (data/heroes.ts, the one table; cast of 2026-11-27), keyed by the page's
  *  ids (knight, rogue, mage, priest): the page's own tables (HEROES, HNAME, the feed's hero tags) take them. */
@@ -104,7 +104,7 @@ export const PK = {
   herAsk: (v, t) => drawHerAsk(v, t),
   /** The small pieces (V11, #76; grid doc 7k). Full frame, 640 x 360: pause; the microsleep's lids (lid 0..1) over the
    *  frame. Right screen, 492 x 360: away from the PC (st { what, left, total } or { ask, yes, no }); the Goblin Fuel inspect window. */
-  pause: (t) => drawPauseLive(t),
+  pause: (t, ptr) => drawPauseLive(t, ptr),
   micro: (frame, lid, t) => drawMicroLive(frame, lid, t),
   away: (bg, st, t) => drawAwayLive(bg, st, t),
   /** The lap sit (fan-service 10, #86; grid doc 7m): the back of her head and her shoulder over the battle's left third,

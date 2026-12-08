@@ -1018,7 +1018,7 @@ function photoWindow(ctx, key, t, o = {}) {
 // ---------------------------------------------------------------- the live phone (V8, #73): the game's screens
 // The page's screens above are fixed demos; these read a view model from the game (src/render/phoneView.ts) and
 // leave hit regions (in the phone canvas's pixels) for the game's clicks. Same kit, same rules (#45: no bubble cut).
-let PH_HITS = [];
+let PH_HITS = [], PH_NOPE = [];   // NOPE (P1): the Shop's grey price pills (too dear now), for the pointer's "not now" only
 const hit = (x, y, w, h, act, arg = '') => PH_HITS.push({ x: PHX(x), y: PHY(y), w, h, act, arg: String(arg) });
 const tapRing = (x, y, w, h, t) => { const on = Math.floor(t * 6) & 1; for (let k = 0; k < w; k++) if (((k >> 1) + on) & 1) { px(x + k, y, P.gold); px(x + k, y + h - 1, P.gold); } for (let k = 0; k < h; k++) if (((k >> 1) + on) & 1) { px(x, y + k, P.gold); px(x + w - 1, y + k, P.gold); } };
 const backHit = (act, arg = '') => hit(0, 16, 18, 16, act, arg);
@@ -1143,7 +1143,7 @@ const LIVE = {
       wrapT(it.fx, PH.sw - 30).slice(0, 2).forEach((ln, j) => tx(ln, 26, y + 11 + j * 8, P.s5));
       const pw = 30, pxx = PH.sw - pw - 4, py = y + 1, st = it.state;
       if (st === 'buy') { rrI(pxx, py + 1, pw, 9, 4, P.copper); rrI(pxx, py, pw, 9, 4, P.gold); priceP(String(it.price), pxx + pw / 2, py + 2, P.void, 'c'); hit(pxx - 2, py - 2, pw + 4, 13, 'shopBuy', it.id); }
-      else if (st === 'dear') { rrI(pxx, py, pw, 9, 4, P.s2); priceP(String(it.price), pxx + pw / 2, py + 2, P.s4, 'c'); }
+      else if (st === 'dear') { rrI(pxx, py, pw, 9, 4, P.s2); priceP(String(it.price), pxx + pw / 2, py + 2, P.s4, 'c'); PH_NOPE.push({ x: PHX(pxx - 2), y: PHY(py - 2), w: pw + 4, h: 13 }); }
       else if (st === 'soon') { rrI(pxx, py, pw, 9, 4, P.s1); tx('soon', pxx + pw / 2, py + 2, P.s4, { align: 'c' }); }
       else if (st === 'inhome') { rrI(pxx, py, pw, 9, 4, P.s2); tx('Home', pxx + pw / 2, py + 2, P.s5, { align: 'c' }); }
       else { const s2 = st === 'owned' ? 'owned' : st === 'full' ? 'full' : 'tonight', w2 = measure(s2, 'tiny') + 6; rrI(PH.sw - w2 - 4, py, w2, 9, 4, st === 'full' ? P.s2 : P.g3); tx(s2, PH.sw - 4 - w2 / 2, py + 2, st === 'full' ? P.s5 : P.g6, { align: 'c' }); }
@@ -1246,9 +1246,9 @@ const LIVE = {
 PHONE_SCREENS.live = (t, o) => { PH_BATT = o.v.batt ?? 100; return (LIVE[o.v.screen] || LIVE.home)(t, o.v); };   // the status bar's battery is the game's (#57)
 /** The phone in your hand from the game's view model: its canvas (126 x 252) and the hit regions in its pixels. */
 function livePhone(v, t) {
-  PH_HITS = []; PH_SCROLL = null;
+  PH_HITS = []; PH_NOPE = []; PH_SCROLL = null;
   const c = drawPhoneHand('live', t, { v });
-  return { canvas: c, hits: PH_HITS, scroll: PH_SCROLL };   // scroll: the thread on screen, for the scroller (#140), or null
+  return { canvas: c, hits: PH_HITS, scroll: PH_SCROLL, nope: PH_NOPE };   // scroll: the thread on screen, for the scroller (#140), or null
 }
 return { whoCol, deskBubbleSize, deskBubble, deskTail, deskHead, PH, HAND, DT, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, deskScreen, CALLERS, avatarAt, glyphAt, fitT, photoWindow, selfie, SELFIE_W, SELFIE_H, vPaint, arcCut, livePhone };
 })();

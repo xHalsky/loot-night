@@ -30,6 +30,7 @@ import { entryName, cap } from '../systems/loot';
 import { icon } from './icons';
 import { fmtClock } from '../core/fx';
 import { presentScale, presentMs, showGrid } from './present';
+import { ptrInfo } from './pointer';
 import { VERSION } from '../config/version';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -229,12 +230,13 @@ export function debugParts(): { tabs: string; live: string; body: string } {
   } else {
     const p = presentScale();
     live = `${dl('Frame', `x${p.k} · dpr ${+p.dpr.toFixed(3)} · ${p.dev ? `${p.dev[0]} x ${p.dev[1]}` : '?'} device px${p.dev && `${p.dev[0]}x${p.dev[1]}` !== `${640 * p.k}x${360 * p.k}` ? ` (should be ${640 * p.k} x ${360 * p.k}!)` : ''} at ${p.ox}, ${p.oy}`)}
+      ${(() => { const q = ptrInfo(); return dl('Pointer', q.mode === 'system' ? 'system (the browser\'s)' : `game · ${q.world === 'native' ? 'Windows 98 / eye (CSS)' : q.world === 'hide' ? 'hidden' : q.world === 'aoj' ? 'sword' : 'arrow'} · ${q.state}${q.offPalette.length ? ` · <b class="bad">off palette: ${q.offPalette.join(' ')}</b>` : ''}`); })()}
       ${dl('Timing', `present ${presentMs().toFixed(2)} ms${liveMs() ? ` · render ${liveMs().toFixed(1)} ms` : ''}`)}
       ${n ? dl('Tutorial', tutCur() ? `up: ${tutCur()!.id}${tutWhich(tutCur()!.variant, tutCur()!.slots)} (${tutCur()!.def.form}) ${tutCur()!.t.toFixed(1)} s · arrow ${tutArrow() || 'none'}` : 'nothing up') : ''}
       ${n ? `<div class="log">${tutLog.slice(-6).map(l => `<div>${l.clock} ${l.id}${tutWhich(l.variant, l.slots)} ${l.form[0]} ${l.secs}s ${l.how}${l.arrow ? ` (arrow ${l.arrow})` : ''}${l.dead?.length ? ` [dead: ${l.dead.join(', ')}]` : ''}</div>`).join('') || '<div class="dim">no callouts yet</div>'}</div>` : ''}
       ${n && (tutDeadLog().length || escLog.length) ? `${tutDeadLog().length ? dl('Dead inputs', tutDeadLog().join(', ')) : ''}${escLog.length ? dl('Esc', escLog.slice(-6).map(e => `${e.id} ${e.did}${e.did === 'end' || e.did === 'guard' ? ` @${e.age}s` : ''}`).join(' · ')) : ''}` : ''}
       ${n?.turn && turnLog.length ? `${dl('Turn', '')}<div class="log">${turnLog.slice(-8).map(l => `<div>${l.clock} ${l.step}</div>`).join('')}</div>` : ''}`;
-    body = sec('Display', btn('dbgGrid', showGrid() ? 'Hide grid' : 'Show grid'));
+    body = sec('Display', btn('dbgGrid', showGrid() ? 'Hide grid' : 'Show grid') + btn('ptrToggle', `Pointer: ${ptrInfo().mode}`));
   }
   return { tabs, live, body };
 }

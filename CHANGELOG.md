@@ -3,6 +3,45 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.204.0 (2026-12-08)
+
+The in-game pointer (P1, #293; claude/loot-night-pointer-handoff.md, approved by Paweł to build now for his test).
+
+**Paweł decided:** the OS cursor goes; one game pointer in real life; inside the monitor's picture the PC decides (Age of
+Judgment: a gilded sword, picked over a gauntlet; Windows 98: the pointers built for Excel); a pointer: game / system setting
+for his test.
+
+- **What it is** (`ui/pointer.ts`; where things are: `ptrZone` in `main.ts`): the sprites as the handoff drew them, every colour
+  a palette slot. The game's pointer (arrow, open hand, fist) everywhere in real life, even where a real-life window sits over
+  the monitor; the sword (and the gauntlet fist while dragging) on the game screen; Windows 98's CSS cursors over Excel, the
+  taskbar, the first boot's desktop and the studios' logos. States in the handoff's priority: holding, wait (hourglass), not now
+  (no-entry, and 0.6 s after a refused click), pressed, can grab, can click, point. The webcam's eye, the lean and the cuddle's
+  hand are kept as built.
+- **The way back:** "Pointer: game" on the pause card and in the dev panel's Info tab (`lootnight.prefs`: pointer). System is the
+  pointers from before P1, exactly: nothing a canvas says with its CSS cursor changed. The dev panel shows the pointer and state.
+- **Tests:** new `test/pointer.py` (each zone at k 2 and 3 with the real mouse, no OS cursor in the frame, the hotspot on its
+  pixel, real device scales 1.25, 1.5 and 2, game and system; it writes the contact sheet and the edge GIF, kept in
+  `docs/review/pointer/`). `test/scale.py` hides the sprite for its screen-against-backing-store comparison (it isn't part of
+  the picture). `npm test` 63 of 63; the seeded sims byte for byte the same; the monkey 0 errors, 0 bad state, 0 stuck.
+- **My calls, for Paweł's review:**
+  1. **DOM sprite, not CSS cursors** (not tested first, reasoned): Chromium swaps a custom cursor image over 32 CSS px for the
+     system arrow wherever it would cross the window's edge, and ours is 36 x 48 (the arrow) and 54 x 54 (the sword) from x3, so
+     the game's pointer would turn into the OS one along the frame's edges; a CSS cursor's hotspot is also a whole CSS px, which
+     at 1.25 or 1.5 isn't a grid pixel. Headless Chrome doesn't put the OS cursor in a screenshot, so I couldn't watch the
+     fallback happen. The cost of the sprite: it follows the mouse a frame behind the hardware cursor. If that feels laggy,
+     say so: the CSS route stays possible at x2 only.
+  2. **The shade** is Graphite's `d5` #8e858d (the neutral grey nearest #9b9b9b). **Pale gold #fae299** (the game's pointer's
+     "can click") is Moonwell's, not Graphite's (Graphite has no gold of its own); kept, not a new colour.
+  3. **Zones with no clear owner:** the studios' logos in the launch (3.2 to 17 s) keep Windows' arrow, since the handoff starts
+     the sword at the Age of Judgment logo; the alt-tab's blackout shows the sword with the hourglass over the monitor (the game
+     changing display modes) and the arrow with it elsewhere; the dev panel and Skip intro use the game's pointer.
+  4. **"Can click" that was hard to know:** a locked tree node still answers a click (it selects the node and says why), so it
+     shows can click; its dim Buy button shows not now. A skill on cooldown or an ultimate not charged shows can click (they
+     refuse with a sound, so a click on one gives the 0.6 s not now).
+  5. **Not what the handoff said / the build:** Excel's pointers stay at x2 whatever k is (as built in 0.120.0), so at x3 they
+     are smaller than the game's.
+- **Found on the way:** `test/q4.py`'s "the first open" check fails on 0.203.0 too: #294.
+
 ## 0.203.0 (2026-12-08)
 
 The typing sound is lower and rounder (#292, Paweł: he likes the pitch changes and the cadence, but the sound itself was annoying

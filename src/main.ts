@@ -4,11 +4,11 @@ import { textIn, textsView, phoneUp } from './systems/texts';
 import { awayState, awayTexts } from './systems/away';
 import { bubbleNow } from './ui/partyBubbles';
 import { partyBank } from './ui/prefs';
-import { skipFallen } from './systems/fallen';
+import { skipFallen, fallenNow, fallenSkippable } from './systems/fallen';
 import { skipStill, gaolerFirstKill } from './systems/stills';
 import './style.css';
 import { TRASH_TIP } from './data/items';
-import { launchHolds, skipLaunch, launchT, launchSeek } from './systems/launch';
+import { launchHolds, skipLaunch, launchT, launchSeek, launchRate } from './systems/launch';
 import { stopLaunchSound, updateLaunchSound, launchFired } from './ui/launchSound';
 import { updateMusic, musicFor, muteMusic } from './ui/music';
 import { vaultNow, vaultLog, vaultPos } from './ui/vault';
@@ -27,11 +27,12 @@ import { toggleHeadset } from './systems/apartment';
 import { bufferInfo, loopSeamStep, initAudio, ambience, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
 import { blinkLit, blinkAge, blinkOnceAge } from './ui/attention';
 import { DOWN_LOOK, heroFell } from './systems/downfx';
-import { musicOn, toggleMusic, wipePrefs } from './ui/prefs';
+import { musicOn, toggleMusic, wipePrefs, pointerPref, togglePointerPref } from './ui/prefs';
 import { nightHeld, nudgeLetsGo, nudgeAge, letsGoHint } from './ui/hold';
 import * as hold from './ui/hold';
 import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS } from './data/heroes';
-import { queueAbility, abilityUnlocked } from './systems/battle';
+import { queueAbility, abilityUnlocked, abilitiesLocked } from './systems/battle';
+import { ptrInit, ptrTick, ptrRefused, ptrInfo, ptrModeChanged, ptrSheet, type PtrZone, type PtrBase } from './ui/pointer';
 import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem, discardItem, discardYes, discardKeep } from './systems/bag';
 import { skipDrop, rollBattleDrops, genItem, itemEntry, mapEntry, toggleLock, isLocked, takeDrop, lootSpace } from './systems/loot';
 import { takeGold } from './systems/gold';
@@ -74,7 +75,7 @@ import type { HeroId, Slot } from './core/state';
 import { setRpgTip, rpgTipShown, type RpgTip } from './render/liveRpg';
 import { setPanelPtr, setFieldPtr, shakeDx } from './render/rpgView';
 import { canWear } from './systems/gear';
-import { drawLiveRpg, liveHitAt, liveShown, livePointer, liveDragStart, liveDragEnd, liveDragging, drawLivePanel, panelHitAt, livePanelShown, liveDrewAt, liveHitsNow, panelHitsNow } from './render/liveRpg';
+import { drawLiveRpg, liveHitAt, liveShown, livePointer, liveDragStart, liveDragEnd, liveDragging, drawLivePanel, panelHitAt, panelNopeAt, livePanelShown, liveDrewAt, liveHitsNow, panelHitsNow } from './render/liveRpg';
 import { PK } from 'virtual:pagekit';
 import { phoneShown, phoneView, shopFlashed, voiceUp } from './render/phoneView';
 import { deskView, deskTip, feedView, feedHidden } from './render/deskView';
@@ -353,7 +354,8 @@ const actions: Record<string, (arg: string) => void> = {
   morning: () => toMorning(),
   tapHard: a => { const r = S.g.results; if (r) { r.hard = Number(a); plog('tap', { q: 'hard', v: r.hard }); } },   // the results' two taps (#275)
   tapNext: a => { const r = S.g.results; if (r) { r.again = a === 'no' ? 'no' : 'yes'; plog('tap', { q: 'next', v: r.again }); } },
-  exportLog: () => plogExport(),   // pause: the playtest log as a file (#275)
+  exportLog: () => plogExport(),
+  ptrToggle: () => { togglePointerPref(); ptrModeChanged(); dbgNow(); },   // P1: the game's pointer or the system's (pause, the dev panel)   // pause: the playtest log as a file (#275)
   resume: () => { S.g.paused = false; },
   howtoOpen: () => { recordOpen = true; recordTab = 0; },   // the pause menu's How to play: the record of what was taught (#194)
   recordTab: a => { recordTab = Number(a); },
@@ -511,7 +513,7 @@ const actions: Record<string, (arg: string) => void> = {
 };
 // The night waits for Let's go and the How-to cards after it (#173, ui/hold.ts): every action but those (and the debug
 // ones) is refused until then, from wherever it came (the game, the desk, her panel, the phone), and points at Let's go.
-const HELD_OK = new Set(['voiceOk', 'howtoClose', 'skipIntro']);
+const HELD_OK = new Set(['voiceOk', 'howtoClose', 'skipIntro', 'ptrToggle']);
 for (const k of Object.keys(actions)) {
   if (HELD_OK.has(k) || k.startsWith('dbg')) continue;
   const f = actions[k];
@@ -1238,7 +1240,7 @@ function drawSmallPieces() {
   if (modal && now - modalAt >= 66) {
     modalAt = now;
     if (modal === 'photo') modalCtx.clearRect(0, 0, modalCanvas.width, modalCanvas.height);
-    const r = modal === 'pause' ? PK.pause(t) : modal.startsWith('record') ? PK.record(recordView(), t) : PK.photo(n!.photo!.key, n!.photo!.t, { first: n!.photo!.first, time: fmtClock(n!.photo!.clock) });
+    const r = modal === 'pause' ? PK.pause(t, pointerPref()) : modal.startsWith('record') ? PK.record(recordView(), t) : PK.photo(n!.photo!.key, n!.photo!.t, { first: n!.photo!.first, time: fmtClock(n!.photo!.clock) });
     modalCtx.drawImage(r.canvas, 0, 0); modalHits = r.hits;
   }
   // the microsleep: the lids close over the frame; shut, zzz
@@ -1684,6 +1686,7 @@ rsCanvas.addEventListener('pointerleave', () => { deskPhoneHover = false; stroke
 // ---------- The phone in your hand (V8, #73; grid doc 7f): the renderer's phone over the battle area and the desk ----------
 const phCanvas = el('phHand') as HTMLCanvasElement, phCtx = phCanvas.getContext('2d')!;
 let phHits: { x: number; y: number; w: number; h: number; act: string; arg: string }[] = [], phLast = 0, phWas = false;
+let phNope: { x: number; y: number; w: number; h: number }[] = [];   // P1: the Shop's grey prices (too dear now)
 const PH_RISE_MS = 320;
 let phCloseArt = false, phFirstWas = false;
 function drawPhone() {
@@ -1719,7 +1722,7 @@ function drawPhone() {
   vm.scroll = phScroll.off; vm.drag = !!phScroll.drag;   // scrolled back (#140)
   const r = PK.phone(vm, now / 1000);
   phCtx.clearRect(0, 0, phCanvas.width, phCanvas.height); phCtx.drawImage(r.canvas, 0, 0);
-  phHits = r.hits;
+  phHits = r.hits; phNope = r.nope ?? [];
   if (r.scroll) { phScroll.meta(r.scroll); phScrollRect = [6, r.scroll.y0 + 6, 112, r.scroll.y1 - r.scroll.y0]; } else phScrollRect = null;
 }
 // the phone's chats scroll back (#140): drag the thread (a tap on a photo still opens it), or the wheel over it
@@ -1826,6 +1829,7 @@ function render() {
   layersSync(performance.now());   // T6 (#285): which windows are up now, and since when (the Esc guard)
   drawTips();   // V11 (#76): the tooltip in the look of where the pointer is; the DOM one for items
   present();   // #229: everything above, into the one picture on screen
+  ptrTick();   // P1: what is under a still pointer can change
 }
 
 /** The dev panel (the flicker fix): the panel is shown only while on, and read DEBUG_LIVE_SEC apart, not every frame. Its four
@@ -1858,6 +1862,102 @@ let sfxFilter = '';
 document.addEventListener('input', ev => { const t = ev.target as HTMLElement; if (t.id === 'dbgSfxFilter') { sfxFilter = (t as HTMLInputElement).value; filterSfx(); } });
 /** Force the next drawDebug to rebuild (a click on a tab or a switch shows at once, not DEBUG_LIVE_SEC later). */
 const dbgNow = () => { dbgLiveAt = -1e9; };
+
+// ---------- The in-game pointer (P1; claude/loot-night-pointer-handoff.md, ui/pointer.ts) ----------
+// What is under the hotspot, in the handoff's words: the topmost thing decides. The monitor's picture (the game screen and the
+// taskbar) belongs to the PC where nothing from real life is on top of it: Age of Judgment's sword, or Windows 98's own CSS
+// cursors; everything else is real life, the game's pointer. The base state comes from what each canvas already says with
+// its CSS cursor (pointer, grab, grabbing, none: what "system" shows), sharpened where the game knows more.
+const PTR_PIC = { x: 157, y: 8, w: 474, h: 249, task: 241 };   // frame grid px: the right screen's game area and taskbar (desk.js RSZ, + her panel's 148)
+const PTR_REAL = new Set(['herArea', 'doorCanvas', 'headHit', 'ebArea', 'rsSmall', 'phHand', 'phClose', 'feedArea', 'modalArea', 'planArea', 'morningArea', 'titleArea', 'prologueArea', 'caughtArea', 'skipIntro']);
+const PTR_CSS: [string, string][] = [['button', 'pointer'], ['#doorCanvas', 'pointer'], ['#headHit', 'pointer'], ['#phClose', 'pointer'], ['#caughtArea', 'pointer'], ['#feedArea', 'grab'], ['.her-btn', 'pointer'], ['input', 'text']];
+let ptrEbHand = '', ptrEbGrab = '';
+/** The CSS cursor the browser would show here without P1: the nearest inline one up the tree, else the stylesheet's. */
+function ptrCss(e: Element | null): string {
+  for (let a = e; a && a !== document.documentElement; a = a.parentElement) {
+    const v = (a as HTMLElement).style?.cursor; if (v) return v;
+    for (const [sel, c] of PTR_CSS) if (a.matches(sel)) return c;
+  }
+  return 'default';
+}
+function ptrBase(css: string): { base: PtrBase; native?: string; hide?: boolean } {
+  if (!ptrEbHand && PK.ready()) { ptrEbHand = PK.ebCursor('hand'); ptrEbGrab = PK.ebCursor('grab'); }
+  if (css === 'none') return { base: 'point', hide: true };
+  if (css === 'pointer' || css === 'zoom-in') return { base: 'click' };
+  if (css === 'grab') return { base: 'grab' };
+  if (css === 'grabbing') return { base: 'hold' };
+  if (css === ptrEbHand) return { base: 'grab' };   // the energy break's and the dog's pixel hand: the game's hand now
+  if (css === ptrEbGrab) return { base: 'hold' };
+  if (css.startsWith('url(')) return { base: 'point', native: css };   // Excel's pointers, the webcam's eye: as built
+  return { base: 'point' };
+}
+/** A real-life layer that doesn't take the pointer but is drawn over the monitor (a Lesson's callout, her lap questions,
+ *  her head on your lap): opaque under the hotspot. */
+function ptrOpaque(c: HTMLCanvasElement, ev: { clientX: number; clientY: number }): boolean {
+  if (c.style.display !== 'block') return false;
+  const [x, y] = canvasXY(c, ev); if (x < 0 || y < 0 || x >= c.width || y >= c.height) return false;
+  try { return c.getContext('2d')!.getImageData(Math.floor(x), Math.floor(y), 1, 1).data[3] >= 200; } catch { return false; }
+}
+function ptrZone(e: Element | null, cx: number, cy: number): PtrZone {
+  const ev = { clientX: cx, clientY: cy }, g = S.g, n = g.night;
+  if (!e) return { world: 'game', base: 'point' };
+  if (e.closest('#debug')) return { world: 'game', base: ptrBase(ptrCss(e)).base };   // the dev panel: a tool, in the game's pointer
+  // a callout (Lesson, Pointer, Heads-up) over anything: real life; its controls answer
+  if (coachCanvas.style.display === 'block' && !e.closest('#modalArea, #morningArea, #titleArea, #prologueArea, #caughtArea') && ptrOpaque(coachCanvas, ev)) {
+    const h = coachHits.length ? smHitAt(coachHits, ...smXY(coachCanvas, ev as PointerEvent)) : null;
+    return { world: 'game', base: h ? 'click' : 'point' };
+  }
+  if (askCanvas.style.display === 'block' && askHitAt(ev as PointerEvent)) return { world: 'game', base: 'click' };   // her lap questions' pills (they take clicks through the stage, over whatever is under them)
+  const css = ptrCss(e), b = ptrBase(css);
+  if (b.hide) return { world: 'hide', base: 'point' };   // the lean, the cuddle's hand: kept as built
+  if (b.native && !(e.id === 'monitor')) return { world: 'native', base: 'point', native: b.native };   // the webcam's eye
+  const id = (e as HTMLElement).id;
+  const inScreen = !!e.closest('#screen'), [fx, fy] = frameXY(ev);
+  const onPic = fx >= PTR_PIC.x && fx < PTR_PIC.x + PTR_PIC.w && fy >= PTR_PIC.y && fy < PTR_PIC.y + PTR_PIC.h;
+  const monitorWorld = !PTR_REAL.has(id) && !e.closest('#preUi, #stageTop') && (inScreen || (id === 'rsArea' && onPic));
+  // real life drawn over the monitor without taking the pointer: her lap questions and her head on your lap, the microsleep
+  const overReal = microCanvas.style.display === 'block' || (monitorWorld && (ptrOpaque(askCanvas, ev) || ptrOpaque(el('lapFx') as HTMLCanvasElement, ev)));
+  if (!monitorWorld || overReal || !n || g.screen !== 'night') {
+    let base = b.base;
+    if (overReal && askCanvas.style.display === 'block' && askHitAt(ev as PointerEvent)) base = 'click';
+    else if (overReal) base = 'point';
+    if (id === 'phHand' && n) { const [px, py] = phXY(ev as PointerEvent); if (phNope.some(h => px >= h.x && px < h.x + h.w && py >= h.y && py < h.y + h.h)) base = 'nope'; }
+    if (nightHeld() && (base === 'click' || base === 'grab') && !e.closest('#phHand, #phClose, #debug, #skipIntro')) base = 'nope';   // before Let's go: nothing else answers
+    return { world: 'game', base };
+  }
+  // the monitor's picture: the PC decides
+  if (n.monitorOff > 0) return { world: 'game', base: 'point' };   // a dark monitor (off, NO SIGNAL): its message box isn't the PC
+  const lt = launchT();
+  if (lt >= 0 && lt < T.LAUNCH_SEC && lt < PTR_AOJ_LOGO) return { world: 'native', base: 'point', native: PK.q4Cursor('arrow') };   // the first boot's desktop and the studios' logos: still Windows
+  if (n.switching) return { world: 'aoj', base: 'point', wait: true };   // the alt-tab's blackout: the game changing display modes
+  if (fy >= PTR_PIC.task) return { world: 'native', base: 'point', native: PK.q4Cursor('arrow') };   // the taskbar: Windows 98
+  if (n.monitor === 'excel') return { world: 'native', base: 'point', native: css.startsWith('url(') ? css : PK.q4Cursor('arrow') };
+  // Age of Judgment
+  let base = b.base;
+  if (id === 'spArea') {
+    const [x, y] = canvasXY(e as HTMLCanvasElement, ev), h = panelHitAt(x, y);
+    if (h?.act === 'bagCell' || h?.act === 'heroTab' || (h?.act === 'gearCell' && S.g.heroes[n.heroTab]?.gear[h.arg as 'weapon'])) base = 'grab';
+    else if (panelNopeAt(x, y)) base = 'nope';
+  } else if (id === 'rpgArea' && base === 'click') {
+    const [x, y] = canvasXY(e as HTMLCanvasElement, ev), h = liveHitAt(x, y);
+    if (h?.act === 'ability') {
+      const [hi, si] = h.arg.split(',').map(Number), hero = S.g.heroes[hi];
+      if (!hero || hero.hp <= 0 || abilitiesLocked() || !abilityUnlocked(hero, si)) base = 'nope';   // Hands busy, Eyes busy, She has the mouse, a dead hero's, not bought
+    }
+  }
+  if (nightHeld() && (base === 'click' || base === 'grab')) base = 'nope';
+  const still = n.still, fl = fallenNow();
+  const wait = n.phase === 'descend' || (!!still && still.skip == null && still.t < T.STILL.skipAt) || (!!fl && !fl.town && !fallenSkippable());   // the floor fade's dark beat, a still's or a wipe's part you can't skip
+  return { world: 'aoj', base, wait };
+}
+const PTR_AOJ_LOGO = 17;   // the launch's title (aoj.js LAUNCH: 'title' from 17 s): from the Age of Judgment logo on, the sword
+ptrInit({
+  zone: ptrZone,
+  wait: () => { const n = S.g.night; return !!n && (!!n.switching || (launchT() >= 0 && launchRate() > 1)); },   // input ignored everywhere: the alt-tab's blackout, the fast boot
+  scale: () => { const p = presentScale(); return { k: p.k, dpr: p.dpr }; },
+});
+(window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.pointer = { info: ptrInfo, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, ask: askHits, coach: coachHits }), sheet: (k: number) => ptrSheet(k).map(q => ({ name: q.name, url: q.c.toDataURL(), w: q.c.width, h: q.c.height, hot: q.hot })) };   // for the tests and the contact sheet
+{ const nope = sfx.nope, refuse = sfx.refuse; sfx.nope = () => { ptrRefused(); nope(); }; sfx.refuse = () => { ptrRefused(); refuse(); }; }   // a refused click: "not now" for 0.6 s
 
 plogLoad();   // the playtest log of earlier sessions (#275)
 startLoop(render);

@@ -170,6 +170,31 @@ bottom, flashing in the last 3 s; the bar stays under the blinks and the trouble
 | Real life | Desk, phone, Excel, taskbar, YOU card, feed | The desk's Graphite, lit by the screen, in Tiny5; the phone's night-mode pixel OS; Windows 98 on the PC. Pop-up windows not yet redrawn keep Inter and flat panels |
 | RPG | The game screen: battle, overlays, side panel | Pixelify Sans, gold-trimmed headers, stone, parchment and leather |
 
+**The pointer** (P1, #293; `src/ui/pointer.ts`, spec `claude/loot-night-pointer-handoff.md`). The OS cursor goes inside the
+frame (and over the dev panel); the game draws its own, so you hold one pointer all night and it changes only where it crosses
+into the monitor's picture. **Real life** (the desk, her panel, the phone, the YOU card, the game chat, the dog and the cable
+fix, and every real-life window even where it sits over the monitor: her windows and pills, her lap questions and her head on
+your lap, the cuddle, the plan, the energy break, the away card, pause, the results and the morning, the opener, Lessons and
+Pointers; the title screen; a dark monitor, off or NO SIGNAL) shows **the game's pointer**: an arrowhead with no stem, moon and
+void with a Graphite shade (`d5` #8e858d, the palette's neutral grey nearest the handoff's stand-in), an open hand over what
+you can drag and a fist while you drag. **The monitor's picture** (the game screen and the taskbar), where nothing from real
+life is on top, is the PC's: **Age of Judgment's gilded sword** (Moonwell 32, a crimson gem in the pommel; a gilded gauntlet
+fist while dragging there, since a sword can't hold anything), from the launch's Age of Judgment logo on; **Windows 98's own
+pointers** (the CSS cursors built for Excel, 0.120.0) over Excel, the taskbar, the first boot's desktop and the studios'
+logos. **States**, in priority: holding (the fist), wait (an hourglass badge: the alt-tab's blackout and the fast boot
+everywhere; the floor fade's dark beat and the part of a still or a wipe's screen you can't skip, on the game screen), not now
+(a no-entry badge: anything clickable before Let's go, a skill well while Hands busy, Eyes busy or She has the mouse, a dead
+hero's or one not bought, the tree's dim Buy, the Shop's grey price; and for 0.6 s after any click the game refused), pressed
+(the lit edge goes to the shade; the sword's ridge to pale steel), can grab (the hand; the sword's can-click look), can click
+(the lit edge pale gold; the sword's ridge pale gold and its gem gold), point. Kept as built: the webcam's eye during a tease,
+the lean hiding the pointer, the cuddle's hand. **On screen** it is one canvas over everything, moved on pointermove at input
+rate, the hotspot on the pointer's own device pixel and each sprite pixel k × k device px (checked at devicePixelRatio 1, 1.25,
+1.5 and 2). Rejected: a CSS cursor per sprite (Chromium shows the system arrow in place of a cursor image over 32 CSS px where
+it would cross the window's edge, and ours is 36 × 48 from ×3; a CSS cursor's hotspot is a whole CSS px, not a grid pixel at
+1.25 or 1.5). The cost: it follows the mouse a frame behind the OS's own. **The way back, for Paweł's test:** `pointer: game /
+system` in the player's prefs (pause, "Pointer: game"; the dev panel's Info tab, which also shows the pointer and state); system
+is the pointers from before P1, exactly.
+
 **Art direction.** Placeholder art drawn in code, aiming at pixel anime (references: ZATO). Characters
 (her, the guy, the dog) go through one pipeline in `src/ui/pixel.ts`: vector shapes rendered small, alpha
 snapped to hard edges, a 1px dark outline (`#2e161c`), nearest-neighbour upscale; cel shading by a shadow
@@ -423,7 +448,7 @@ Five tabs, each with live lines on top (refreshed `DEBUG_LIVE_SEC`, 0.25 s, apar
   Come to bed, Lap sit, Lean in), her asks (Towel, Wine, Selfie), the phone (Mom, Boss, Courier, Boys), the dog.
 - **Loot:** wallet and floor; Epic item, Legendary, Vault map, Loot goblin, +1000 g and 30 mats.
 - **Sound:** files loaded or failed; every cue grouped by its prefix, with a filter box (loops toggle).
-- **Info:** the frame's scale (x k, dpr, device px, letterbox), present and render ms, the tutorial's and the turn's logs; Show grid.
+- **Info:** the frame's scale (x k, dpr, device px, letterbox), the pointer (game or system, which one is up and its state, P1), present and render ms, the tutorial's and the turn's logs; Show grid; Pointer: game / system.
 
 **New player (wipe save)** takes two clicks within 4 s; it removes `lootnight.save.v3` and `lootnight.prefs` (the tutorial
 bank, the party's and the town chat's decks, the music switch), stops both from writing again, and reloads to the title:

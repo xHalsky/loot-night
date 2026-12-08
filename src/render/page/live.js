@@ -761,7 +761,7 @@ function livePartyCard(x, y, c, sel) {
   text('Lv' + c.lv, x + 2, y + 34, 'tiny', P.u5, { shadow: P.void });
   power(x + w - 2, y + 34, c.pow, P.u6, 'r');
 }
-let LIVE_PANEL_HITS = [];
+let LIVE_PANEL_HITS = [], LIVE_PANEL_NOPE = [];   // NOPE (P1): buttons drawn dim that refuse a click now, for the pointer's "not now" only (no hit, no action)
 function panelHit(x, y, w, h, act, arg, tip) { LIVE_PANEL_HITS.push({ x, y, w, h, act, arg: String(arg ?? ''), tip: tip || '' }); }
 function liveTreePanel(st, t) {
   const T = liveTreeSetup(st), X0 = 4, PW = W - 4;
@@ -796,6 +796,7 @@ function liveTreePanel(st, t) {
     const s = N0.state, lbl = s === 'buy' || s === 'poor' ? 'Buy · ' + N0.cost : s === 'shut' ? 'Shut by its pair' : N0.isUlt ? 'Needs 6 nodes' : 'Locked';
     flatButton(X0 + 4, by, PW - 8, lbl, s === 'buy', s === 'buy' || s === 'poor');
     if (s === 'buy') panelHit(X0 + 4, by, PW - 8, 15, 'treeBuy', N0.id, '');
+    else LIVE_PANEL_NOPE.push({ x: X0 + 4, y: by, w: PW - 8, h: 15 });   // dim: Buy you can't afford, Locked, Shut, Needs 6 (P1)
   }
   if (N0.state === 'poor') text('Not enough Souls: ' + st.souls + ' of ' + N0.cost + '.', X0 + 4, by + 18, 'tiny', P.crimson, { shadow: P.void });
   else text('Each buy in this tree costs +15%.', X0 + 4, by + 18, 'tiny', P.u4, { shadow: P.void });
@@ -977,7 +978,7 @@ function liveTownPanel(st, t) {
 }
 // the panel's dispatcher (replaces the Skill-Tree-only one above)
 function livePanelAll(ctx, st, t) {
-  LIVE_PANEL_HITS = [];
+  LIVE_PANEL_HITS = []; LIVE_PANEL_NOPE = [];
   setRes(SP_W, GS_H);
   const S = buf('lsp', SP_W, GS_H); clearFrame(S); bind(S); CLIP = null;
   if (st.tab === 'tree') liveTreePanel(st, t);

@@ -17,6 +17,8 @@ GO = "([a,arg])=>{const e=document.createElement('button'); e.dataset.act=a; if(
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
 FREEZE = "()=>{ if (window.__frz) return; window.__raf = window.requestAnimationFrame.bind(window); window.__q = []; window.requestAnimationFrame = f => { window.__q.push(f); return 0; }; window.__frz = true; }"
 THAW = "()=>{ window.requestAnimationFrame = window.__raf; const q = window.__q; window.__frz = false; q.forEach(f => window.__raf(f)); }"
+# P1: the game's pointer is a DOM sprite over the frame, not part of the picture's backing store: hidden for the comparison
+HIDE_PTR = "addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '#ptrSprite{visibility:hidden!important}'; document.head.appendChild(s); })"
 HEAD = 87   # headless Chrome's window is this much taller than its page
 fails, rows = [], []
 def check(ok, what):
@@ -75,6 +77,7 @@ async def run(dpr, vw, vh, mode):
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', f'--force-device-scale-factor={dpr}', f'--window-size={vw},{vh + HEAD}'])
         pg = await (await b.new_context(no_viewport=True)).new_page()
+        await pg.add_init_script(HIDE_PTR)
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
         go = lambda a, arg=None: pg.evaluate(GO, [a, arg]); ev = lambda js: pg.evaluate(EV, js)
         await pg.goto(URL); await pg.wait_for_timeout(9000)

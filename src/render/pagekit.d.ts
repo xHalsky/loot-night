@@ -19,14 +19,14 @@ declare module 'virtual:pagekit' {
     ditherBlack(c: HTMLCanvasElement, a: number): void;
     launchSheet(): { sound: [number, string, string][]; loops: [string, number, number, number, number][]; music: { cue: string; at: number; end: number; parts: [number, number, string][] }; end: number };
     battleArea(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string; mask?: (x: number, y: number) => boolean }[] };
-    panel(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
+    panel(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; nope?: { x: number; y: number; w: number; h: number }[] };
     ebreak(bg: HTMLCanvasElement | null, st: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     ebWarm(n: number, ms: number): boolean;
     monitorOff(t: number, secs: number): HTMLCanvasElement;
     noSignal(t: number): HTMLCanvasElement;
     caught(rung: number, T: number, cost: string): HTMLCanvasElement;
     cuddle(bg: HTMLCanvasElement | null, st: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
-    pause(t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
+    pause(t: number, ptr?: string): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     closeBox(hot: boolean): HTMLCanvasElement;
     micro(frame: HTMLCanvasElement | null, lid: number, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     away(bg: HTMLCanvasElement | null, st: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
@@ -73,7 +73,7 @@ declare module 'virtual:pagekit' {
     desk(src: HTMLCanvasElement, st: unknown, t: number, phase?: 0 | 1 | 2): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; overlay: HTMLCanvasElement | null; shake: number } | null;
     /** The game chat (#138): its own layer; how far it scrolls (#140). */
     feed(rows: [string, string, string, string?][], youOn: boolean, off: number, drag: boolean): { canvas: HTMLCanvasElement; rect: number[]; max: number; stops: number[]; total: number; chip: number[] | null; off: number };
-    phone(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string }[]; scroll: { y0: number; y1: number; max: number; stops: number[]; total: number; off: number } | null };
+    phone(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string }[]; scroll: { y0: number; y1: number; max: number; stops: number[]; total: number; off: number } | null; nope?: { x: number; y: number; w: number; h: number }[] };
     /** Where things sit on the desk, desk grid px [x0, y0, x1, y1]; stack: what the incoming texts placed last frame. */
     deskGeom(): { phone: number[]; keys: number[]; keysQuad: number[][]; game: number[]; task: number[]; you: number[]; feed: number[]; bezel: number[]; stack: { blocks: number[][]; box: number[] | null; shifted: number; dropped: number } | null };
     palettes(): { moonwell: string[]; pc98: string[]; desk: string[] };

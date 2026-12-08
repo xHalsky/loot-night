@@ -8,6 +8,9 @@ body{ display: flex; align-items: center; justify-content: center; color: #f2e9d
 #viewport{ position: fixed; overflow: hidden; width: calc(640 * var(--px, 2px)); height: calc(360 * var(--px, 2px)); }
 /* #229: the one picture on screen (ui/present.ts): its backing store is the frame in device pixels, its CSS box the
    viewport, so the browser draws it 1:1. The game's canvases stay where they are for the pointer, unseen. */
+/* P1: the in-game pointer. In "game" mode the OS cursor goes inside the frame and over the dev panel; the game draws its own
+   (ui/pointer.ts, a canvas over everything). --ptr-native: a CSS cursor shown as built (Windows 98's, the webcam's eye), else none. */
+html.ptr-game #viewport, html.ptr-game #viewport *, html.ptr-game #debug, html.ptr-game #debug *{ cursor: var(--ptr-native, none) !important; }
 #pixels, #pixelsTop{ position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 #pixelsTop{ z-index: 3; }   /* above #stageTop (2): the words of its DOM boxes (ui/domtext.ts) */
 #stage canvas, #stageTop canvas, #phClose{ opacity: 0; }
