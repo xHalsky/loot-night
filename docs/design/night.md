@@ -580,7 +580,13 @@ happening.
     next fight (my call: the first drop holds the party, so the next fight only comes once `loot` is done). A hint starts,
     and its text then comes, outside the 20 s spacing. **The first drop waits** while `loot` isn't banked and its Lesson
     hasn't been closed or timed out: the party stands after the fight with no timer (`tutFirstDropWaits`), the existing
-    "first chance is safe" rule. **The map waits** under `path`'s hint (no away pick). The overlay's log has a line per
+    "first chance is safe" rule. **The map waits** under `path`'s hint (no away pick). **The ghost hand** (#304, `gear`
+    only: dragging onto a hero is the one input a non-gamer can't guess): at `GHOST_AT_SEC` 6 s into the hint, the open
+    gauntlet (the pointer's own sprite) carries a 50% checkered copy of the item (the panel's own pixels of its cell) to
+    the right hero's slot (his gear slot when he is the hero picked, else his party card) over 1.2 s, holds 0.3 s and
+    thins out (a sparser checker, then gone) over 0.3 s; once per showing, drawn on the callouts' layer at whole grid
+    pixels, no text. A press on the side panel stops it: the pointer is the player's. Done after it played, the hint
+    ends **at ghost**. The overlay's log has a line per
     hint, ended **at hint**, **at ghost** or **at text**: how many found it alone. Only these four; later nights' and
     real-life Lessons are unchanged. `python3 test/hintfirst.py` plays a doer and a waiter through a fresh Monday.
     Rejected: a 2 s hint for `skills` (Paweł: the first dungeon visit is busy); dimming the side panel on the first run

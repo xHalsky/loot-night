@@ -3,6 +3,24 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.212.0 (2026-12-09)
+
+The ghost hand: gear's hint shows the drag once (#304, H3 of `claude/loot-night-hint-first.md`).
+
+- **Paweł decided** (the spec, approved): dragging onto a hero is the one input a non-gamer can't guess, so at 6 s into
+  `gear`'s hint the open gauntlet carries a 50% checkered copy of the item to the right hero's slot over 1.2 s, holds
+  0.3 s and fades. Once per Lesson showing; it stops if the player touches the panel. No text.
+- **The layer** (spec: the pointer canvas or the panel's renderer, verify which): neither. The pointer canvas holds one
+  sprite and follows the real mouse; the panel's renderer covers only the panel. It draws on the callouts' own 640 x 360
+  layer (pointer-events none), the gauntlet from the pointer's own sprite data, the item from the panel's own pixels.
+- **Tests:** new `test/ghosthand.py` (hands off: the ghost at 6 s, once, the text at 12 s; a press on the panel stops it
+  and it doesn't come back). GIFs in `docs/review/hint-first/`. Tutorials only: seeded sims byte for byte the same.
+- **My calls, for Paweł's review:**
+  - The target: his gear slot when he is the hero picked, else his party card (a drop there equips him too).
+  - The fade: a sparser checker (every fourth pixel) for its last half, the hand gone; no alpha.
+  - "Touches the panel" = a press on it (pointerdown); moving over it doesn't stop it.
+  - Drawn at the callouts' 15 fps, so the drag moves in whole-pixel steps.
+
 ## 0.211.0 (2026-12-09)
 
 Hint first, text second: four first-run Lessons open with a gold blink on the thing itself (#302, H1 of

@@ -32,7 +32,7 @@ import { nightHeld, nudgeLetsGo, nudgeAge, letsGoHint } from './ui/hold';
 import * as hold from './ui/hold';
 import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS } from './data/heroes';
 import { queueAbility, abilityUnlocked, abilitiesLocked } from './systems/battle';
-import { ptrInit, ptrTick, ptrRefused, ptrInfo, ptrModeChanged, ptrSheet, type PtrZone, type PtrBase } from './ui/pointer';
+import { ptrInit, ptrTick, ptrRefused, ptrInfo, ptrModeChanged, ptrSheet, ptrSprite, type PtrZone, type PtrBase } from './ui/pointer';
 import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem, discardItem, discardYes, discardKeep } from './systems/bag';
 import { skipDrop, rollBattleDrops, genItem, itemEntry, mapEntry, toggleLock, isLocked, takeDrop, lootSpace } from './systems/loot';
 import { takeGold } from './systems/gold';
@@ -720,6 +720,7 @@ el('rpgArea').addEventListener('pointerdown', ev => {
   if (h.act !== 'stillSkip' && h.act !== 'fallenSkip' && liveDragStart(x, y)) { (el('rpgArea') as HTMLElement).setPointerCapture(ev.pointerId); return; }   // a portrait or a hero: maybe a swap (never under a still or a wipe's screen, #256: the click skips)
   actions[h.act]?.(h.arg);
 });
+el('spArea').addEventListener('pointerdown', () => tutGhostStop(), true);   // gear's ghost hand (#304): a press on the panel stops it, the pointer is his
 // the side panel's canvas (#53): its hit regions are in panel px (140 x 232)
 const spXY = (ev: PointerEvent) => canvasXY(el('spArea') as HTMLCanvasElement, ev);
 el('spArea').addEventListener('pointerdown', ev => {
@@ -1402,12 +1403,47 @@ function hintRects(id: string, arg: string): R4[] {
 function drawHint(hn: NonNullable<ReturnType<typeof tutHint>>) {
   coachCtx.clearRect(0, 0, 640, 360);
   if (!hintGold) hintGold = PK.palettes().moonwell[28];
-  if (!hn.on) return;
+  if (hn.ghost == null) ghostCopy = null;
+  if (hn.on) outlineHint(hn);
+  drawGhost(hn);   // gear's ghost hand (#304)
+}
+function outlineHint(hn: NonNullable<ReturnType<typeof tutHint>>) {
   coachCtx.fillStyle = hintGold;
   for (const [x, y, w, h] of hintRects(hn.id, hn.arg)) {
     coachCtx.fillRect(x - 1, y - 1, w + 2, 1); coachCtx.fillRect(x - 1, y + h, w + 2, 1);
     coachCtx.fillRect(x - 1, y, 1, h); coachCtx.fillRect(x + w, y, 1, h);
   }
+}
+/** The ghost hand (#304, §2): at GHOST_AT_SEC into gear's hint the open gauntlet carries a 50% checkered copy of the item (the
+ *  panel's own pixels of its cell) to the right hero's slot (his gear slot if he is the hero picked, else his party card:
+ *  a drop there equips him too) over GHOST_DRAG_SEC, holds, and thins out (a sparser checker) over GHOST_FADE_SEC. Once
+ *  per showing; a press on the panel stops it (the pointer is the player's). Whole grid pixels, nothing scaled. */
+let ghostCopy: { id: string; c: HTMLCanvasElement; sparse: HTMLCanvasElement } | null = null;
+function ghostTarget(itemId: string): R4 | null {
+  const e = S.g.bag.find(x => x.id === itemId); if (!e || e.kind !== 'item') return null;
+  const n = N(), sel = S.g.heroes[n.heroTab], ph = panelHitsNow();
+  const panelR = (h: Hit4 | undefined) => (h ? frameOf('spArea', 140, 232, [h.x, h.y, h.w, h.h]) : null);
+  if (sel && canWear(sel, e.item)) return panelR(ph.find(h => h.act === 'gearCell' && h.arg === e.item.slot));
+  const who = S.g.heroes.findIndex(h => canWear(h, e.item));
+  return who < 0 ? null : panelR(ph.find(h => h.act === 'heroTab' && h.arg === String(who)));
+}
+function drawGhost(hn: NonNullable<ReturnType<typeof tutHint>>) {
+  const k = hn.ghost; if (k == null) return;
+  const src = tutRect('bagItem', hn.arg), dst = ghostTarget(hn.arg), cell = panelHitsNow().find(h => h.act === 'bagCell' && h.arg === hn.arg);
+  if (!src || !dst || !cell) return;
+  if (ghostCopy?.id !== hn.arg) {   // the item's own pixels, checkered: every other one (50%), and every fourth for the fade
+    const sp = (el('spArea') as HTMLCanvasElement).getContext('2d')!, img = sp.getImageData(cell.x, cell.y, cell.w, cell.h);
+    const make = (keep: (i: number, j: number) => boolean) => {
+      const c = document.createElement('canvas'); c.width = cell.w; c.height = cell.h; const g = c.getContext('2d')!, o = g.createImageData(cell.w, cell.h);
+      for (let j = 0; j < cell.h; j++) for (let i = 0; i < cell.w; i++) if (keep(i, j)) { const q = (j * cell.w + i) * 4; o.data.set(img.data.subarray(q, q + 4), q); }
+      g.putImageData(o, 0, 0); return c;
+    };
+    ghostCopy = { id: hn.arg, c: make((i, j) => (i + j) % 2 === 0), sparse: make((i, j) => i % 2 === 0 && j % 2 === 0) };
+  }
+  const u = Math.min(1, k / T.GHOST_DRAG_SEC), e = u * u * (3 - 2 * u), fade = (k - T.GHOST_DRAG_SEC - T.GHOST_HOLD_SEC) / T.GHOST_FADE_SEC;
+  const cx = Math.round(src[0] + src[2] / 2 + (dst[0] + dst[2] / 2 - src[0] - src[2] / 2) * e), cy = Math.round(src[1] + src[3] / 2 + (dst[1] + dst[3] / 2 - src[1] - src[3] / 2) * e);
+  coachCtx.drawImage(fade >= 0.5 ? ghostCopy.sparse : ghostCopy.c, cx - (cell.w >> 1), cy - (cell.h >> 1));
+  if (fade < 0.5) { const hand = ptrSprite('gauntletOpen'); coachCtx.drawImage(hand.c, cx - hand.hot[0], cy - hand.hot[1]); }
 }
 function drawCoachScreen() {
   const g = S.g, now = performance.now(), live = tutCur(), ghost = live ? null : tutGhost(), c = live ?? ghost;   // the ghost: the keycap's 0.15 s flash after the action landed

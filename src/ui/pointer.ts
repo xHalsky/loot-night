@@ -126,6 +126,8 @@ function bake(spr: string, vari: string, badge: string, k: number) {
   if (at && B) paint(B.rows, BADGE_KEY, at[0], at[1]);
   b = { c, hot: S0.hot }; baked.set(id, b); return b;
 }
+/** A sprite as the pointer draws it, at k (the ghost hand, #304, draws the open gauntlet on the callouts' grid at 1). */
+export const ptrSprite = (spr: string, k = 1) => bake(spr, '', '', k);
 /** For the contact sheet (test/scripts/pointer_sheet.py): every sprite and state at this k. */
 export function ptrSheet(k: number) {
   checkPalettes();
