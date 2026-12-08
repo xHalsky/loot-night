@@ -206,7 +206,7 @@ async def fractional(p, dpr):
     await pg.mouse.move(641.3, 300.7); await pg.wait_for_timeout(120)
     q = await pg.evaluate("()=>({...window.__lootnight.pointer.info(), dpr: devicePixelRatio, k: Math.round(document.getElementById('viewport').getBoundingClientRect().width * devicePixelRatio / 640), cw: document.getElementById('ptrSprite').width})")
     bx, by, bw = q['box']['x'] * q['dpr'], q['box']['y'] * q['dpr'], q['box']['width'] * q['dpr']
-    check(q['dpr'] == dpr and abs(bx - round(bx)) < 0.02 and abs(by - round(by)) < 0.02 and abs(bw - q['cw']) < 0.02 and q['cw'] == 12 * q['k'], f'dpr {dpr} (reported {q["dpr"]}, k {q["k"]}): the arrow on whole device px at ({bx:.2f}, {by:.2f}), {bw:.1f} device px wide = 12 x k')
+    check(q['dpr'] == dpr and abs(bx - round(bx)) < 0.02 and abs(by - round(by)) < 0.02 and abs(bw - q['cw']) < 0.02 and q['cw'] == 8 * q['k'], f'dpr {dpr} (reported {q["dpr"]}, k {q["k"]}): the arrow on whole device px at ({bx:.2f}, {by:.2f}), {bw:.1f} device px wide = 8 x k')
     await b.close()
 
 async def main():

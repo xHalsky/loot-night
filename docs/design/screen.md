@@ -189,7 +189,10 @@ everywhere; the floor fade's dark beat and the part of a still or a wipe's scree
 hero's or one not bought, the tree's dim Buy, the Shop's grey price; and for 0.6 s after any click the game refused), pressed
 (the lit edge goes to the shade; the sword's ridge to pale steel), can grab (the hand; the sword's can-click look), can click
 (the lit edge pale gold; the sword's ridge pale gold and its gem gold), point; Windows keeps its own behaviour (no hand, no
-no-entry; the hourglass only while input waits). Kept as built: the webcam's eye during a tease,
+no-entry; the hourglass only while input waits). **Size** (0.206.0, Paweł: too big, 2/3 the size): every
+pointer is redrawn on the grid at about 2/3 of the handoff's pixels (the arrow 8 x 11, the sword 12 x 12, the hands 10 x 10,
+the gauntlets 12 wide, Windows' arrow 9 x 12 before its shadow, the badges 5 and 7); never drawn with smaller pixels than the
+grid's (rejected: scaling the old sprites by 2/3, which mixes pixel sizes). Kept as built: the webcam's eye during a tease,
 the lean hiding the pointer, the cuddle's hand. **On screen** it is one canvas over everything, moved on pointermove at input
 rate, the hotspot on the pointer's own device pixel and each sprite pixel k × k device px (checked at devicePixelRatio 1, 1.25,
 1.5 and 2). Rejected: Windows 98's CSS cursors at x2 (read as the system pointer, and smaller than the game's from x3); a CSS cursor per sprite (Chromium shows the system arrow in place of a cursor image over 32 CSS px where

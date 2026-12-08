@@ -13,38 +13,29 @@
 import { PK } from 'virtual:pagekit';
 import { pointerPref } from './prefs';
 
-// ---------------------------------------------------------------- the sprites (the handoff's final pixels; '.' is clear)
+// ---------------------------------------------------------------- the sprites ('.' is clear)
+// 0.206.0 (Paweł: too big, 2/3 the size): every sprite redrawn by hand on the grid at about 2/3 of the handoff's pixels (the arrow
+// 12 x 16 to 8 x 11, the sword 18 to 12, the hands 15 x 14 to 10 x 10, the badges 7 and 9 to 5 and 7); never drawn at a smaller
+// pixel than the grid's. Same palettes, keys, states and hotspot places.
 type Spr = { rows: string[]; hot: [number, number] };
 const SPR: Record<string, Spr> = {
-  arrow: { hot: [1, 1], rows: [
-    'OOO.........', 'OLOO........', 'OLFOO.......', 'OLFFOO......', 'OLFFFOO.....', 'OLFFFFOO....', 'OLFFFFFOO...', 'OLFFFFFFOO..',
-    'OLFFFFFFFOO.', 'OLFFFFFSSSO.', 'OLFFFSSOOOO.', 'OLFFSOOO....', 'OLFSOO......', 'OLSOO.......', 'OSOO........', 'OOO.........'] },
-  hand: { hot: [6, 6], rows: [
-    '....OOOOOOO....', '....OLOLOLOOO..', '..OOOLOLOLOLO..', '..OLOLOLOLOLO..', '..OLOLOLOLOLO..', '..OLOLOLOLOLO..', 'OOOLFFFFFFFFO..',
-    'OLOLFFFFFFFFO..', 'OSFFFFFFFFFFO..', 'OOSFFFFFFFFFO..', '.OOSFFFFFFFSO..', '..OOLFFFFFFOO..', '...OSSSSSSSO...', '...OOOOOOOOO...'] },
-  fist: { hot: [6, 7], rows: [
-    '...............', '...............', '...............', '..OOOOOOOOOO...', '..OLLOLLOLLOO..', '..OLFOLFOLFFO..', '.OOLFFFFFFFFO..',
-    'OOLFFFFFFFFFO..', 'OSFFFFFFFFFFO..', 'OOSFFFFFFFFFO..', '.OOSFFFFFFFSO..', '..OOLFFFFFFOO..', '...OSSSSSSSO...', '...OOOOOOOOO...'] },
-  sword: { hot: [1, 1], rows: [
-    '0000..............', '013000............', '0413500...........', '00413500..........', '.00413500.........', '..00413500........',
-    '...00413500.......', '....00413500......', '.....00413500000..', '......0041300670..', '.......004106700..', '........0006700...',
-    '........00879a00..', '........087009a00.', '........0000008800', '.............08bc0', '.............00770', '..............0000'] },
-  gauntlet: { hot: [9, 6], rows: [
-    '.........000......', '......000010000...', '.....00101880100..', '....0018a18a18800.', '....0aaaaa8a18a100', '...001188aaa18a110',
-    '...018666a1aaaa180', '...00aaaa18688aa00', '....0118866661680.', '....00aaaaaaaaa00.', '...00333333333300.', '...05ddddbbdddde0.',
-    '...05ddddccdddde0.', '...005eeeeeeeee00.', '....000000000000..'] },
+  arrow: { hot: [1, 1], rows: ['OO......', 'OLO.....', 'OLFO....', 'OLFFO...', 'OLFFFO..', 'OLFFFFO.', 'OLFFFSSO', 'OLFSOOO.', 'OLSO....', 'OSO.....', 'OO......'] },
+  hand: { hot: [4, 5], rows: ['.OOOOOOO..', '.OLOLOLO..', '.OLOLOLOO.', '.OLOLOLOLO', 'OOLFFFFFLO', 'OLFFFFFFFO', 'OSFFFFFFSO', '.OSFFFFSO.', '..OSSSSO..', '..OOOOOO..'] },
+  fist: { hot: [4, 6], rows: ['..........', '..........', '..........', '.OOOOOOO..', '.OLOLOLOO.', 'OOFFFFFFLO', 'OLFFFFFFFO', 'OSFFFFFFSO', '.OSSSSSSO.', '..OOOOOO..'] },
+  sword: { hot: [1, 1], rows: ['.00.........', '0130........', '04130.......', '.04130......', '..04130..0..', '...04130080.', '....0413860.', '.....00860..', '.....087970.', '....077009c0', '.....00..0b0', '..........0.'] },
+  gauntlet: { hot: [6, 4], rows: ['....0000....', '..00181800..', '.018a8a8a10.', '.0a8a8a8a10.', '.0866666680.', '..0aaaaaa0..', '.0333333330.', '.05ddbbdde0.', '.05ddccdde0.', '.0000000000.'] },
   // the open gauntlet (Paweł, 0.205.0): Age of Judgment's "can grab", in the gauntlet fist's own colours (key below)
-  gauntletOpen: { hot: [9, 11], rows: ['......0000........', '......0160000.....', '...0000860160.....', '...0160aa0860000..', '...0860860aa0160..', '...0aa0860860860..', '...0860aa0860aa0..', '0000860860aa0860..', '0160aa0860860860..', '0860860aa0860aa0..', '0860111888886660..', '0860888888886660..', '0860888888886660..', '0000777777777770..', '...0333333333330..', '...05dddbbdddde0..', '...05dddccdddde0..', '...0000000000000..'] },
+  gauntletOpen: { hot: [6, 7], rows: ['....00000...', '..000101000.', '..010808010.', '..080808080.', '..080808080.', '00088888860.', '01688888860.', '08688888860.', '00077777770.', '.0333333330.', '.05ddbbdde0.', '.05ddccdde0.', '.0000000000.'] },
   // Windows 98's own pointers (0.205.0, Paweł: the old ones looked like the system's): stylised, as big as the game's, the
   // Win98 button grey body with a moon bevel and a darker grey edge, a void outline and a hard drop shadow (0.205.1: not blue, Paweł) (key WIN_KEY)
-  w_arrow: { hot: [0, 0], rows: ['O...........', 'OO..........', 'OLO.........', 'OLFO........', 'OLFFO.......', 'OLFFFO......', 'OLFFFFO.....', 'OLFFFFFO....', 'OLFFFFFFO...', 'OLFFFFFFSO..', 'OLFFFSOOOOO.', 'OLSOLSODDDDD', 'OSODOLSO....', 'OODDOLSOD...', 'ODD..OLSO...', '.D...OLSOD..', '......OODD..', '.......DD...'] },
-  w_cell: { hot: [5, 5], rows: ['....OOOO.....', '....OLSOD....', '....OLSOD....', '....OLSOD....', 'OOOOFFFFOOOO.', 'OLLLFFFFLLSOD', 'OLSSFFFFSSSOD', 'OOOOFFFFOOOOD', '.DDDOLSODDDDD', '....OLSOD....', '....OLSOD....', '....OOOOD....', '.....DDDD....'] },
-  w_fill: { hot: [5, 5], rows: ['....LOL....', '....LOL....', '....LOL....', '....LOL....', 'LLLLLOLLLLL', 'OOOOOOOOOOO', 'LLLLLOLLLLL', '....LOL....', '....LOL....', '....LOL....', '....LOL....'] },
-  hourglass: { hot: [0, 0], rows: ['OOOOOOO', 'OMMMMMO', 'OOMGMOO', '.OOGOO.', 'OOMOMOO', 'OMGGGMO', 'OOOOOOO'] },
-  noentry: { hot: [0, 0], rows: ['..OOOOO..', '.OOCCCOO.', 'OOCCOOCOO', 'OCOCCOOCO', 'OCOOCCOCO', 'OCOOOCCCO', 'OOCOOOCOO', '.OOCCCOO.', '..OOOOO..'] },
+  w_arrow: { hot: [0, 0], rows: ['O.........', 'OO........', 'OLO.......', 'OLFO......', 'OLFFO.....', 'OLFFFO....', 'OLFFFFO...', 'OLFFSOOO..', 'OLSOLSODD.', 'OODOLSOD..', 'ODDOOLSO..', '.D..OOOOD.', '.....DDDD.'] },
+  w_cell: { hot: [4, 4], rows: ['...OOO....', '...OLOD...', '...OSOD...', 'OOOOFOOOO.', 'OLSFFFLSOD', 'OOOOFOOOOD', '.DDOLODDDD', '...OSOD...', '...OOOD...', '....DDD...'] },
+  w_fill: { hot: [3, 3], rows: ['..LOL..', '..LOL..', 'LLLOLLL', 'OOOOOOO', 'LLLOLLL', '..LOL..', '..LOL..'] },
+  hourglass: { hot: [0, 0], rows: ['OOOOO', 'OMGMO', '.OGO.', 'OMGMO', 'OOOOO'] },
+  noentry: { hot: [0, 0], rows: ['.OOOOO.', 'OOCCCOO', 'OCCCOCO', 'OCOCCCO', 'OCOOCCO', 'OOCCCOO', '.OOOOO.'] },
 };
 /** Where a badge sits (its top left, in the pointer's pixels). */
-const BADGE_AT: Record<string, Record<string, [number, number]>> = { arrow: { hourglass: [7, 10], noentry: [6, 9] }, sword: { hourglass: [11, 11], noentry: [9, 9] }, w_arrow: { hourglass: [7, 11] } };
+const BADGE_AT: Record<string, Record<string, [number, number]>> = { arrow: { hourglass: [5, 7], noentry: [4, 6] }, sword: { hourglass: [7, 7], noentry: [6, 6] }, w_arrow: { hourglass: [5, 7] } };
 
 // ---------------------------------------------------------------- the colours: palette slots, never new hexes
 // The game's pointer: void and moon (the shared core) and the shade, Graphite's neutral grey nearest the handoff's stand-in

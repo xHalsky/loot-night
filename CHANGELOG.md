@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.206.0 (2026-12-08)
+
+Every pointer at 2/3 of its size (#296, Paweł: the pointers are too big).
+
+- **Redrawn, not scaled:** each sprite is drawn again by hand on the grid at about 2/3 of its pixels: the game's arrow 12 x 16
+  to 8 x 11, the hand and fist 15 x 14 to 10 x 10, the sword 18 x 18 to 12 x 12, the gauntlet fist 18 x 15 to 12 x 10, the open
+  gauntlet 12 x 13, Windows' arrow 12 x 17 to 9 x 12 (plus its shadow), the cell cross 12 to 9, the fill cross 11 to 7, the
+  hourglass 7 to 5 and the no-entry 9 to 7. Same colours, states and hotspot places; the badges' places scaled with them.
+  Shrinking the old sprites by 2/3 would have drawn them with pixels smaller than the grid's (the one-pixel-size rule).
+- **Tests:** `test/pointer.py` (every zone at k 2 and 3, real device scales) passes; non-gameplay: seeded sims byte for byte the
+  same; `npm test` 63 of 63.
+- **My calls, for Paweł's review:** the small sprites' pixels (they are placeholders either way); at this size the sword's
+  hilt is a 2-pixel crossguard and a 1-pixel pommel gem, and the no-entry's slash is 2 pixels wide so it doesn't read as a target.
+
 ## 0.205.1 (2026-12-08)
 
 Windows 98's pointers are grey, not blue (#295, Paweł: grey or white like a system pointer, but not blue and not the real
