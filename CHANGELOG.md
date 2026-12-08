@@ -3,6 +3,24 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.203.0 (2026-12-08)
+
+The typing sound is lower and rounder (#292, Paweł: he likes the pitch changes and the cadence, but the sound itself was annoying
+and too high; "lower frequency, pleasing pops").
+
+**Paweł decided:** keep the pitch steps and the timing; change the sound to lower, pleasing pops.
+
+- **The sound** (`tools/sfx/dialog_blip.py`, re-baked `dlg_blip_0..3`): was a narrow pulse over a triangle at 1.3 to 2 kHz; now a
+  plain sine that starts a minor third sharp and settles onto its pitch in ~12 ms (the pop), a faint octave over it for the first
+  few ms, a soft attack, a quick fall, low-passed at 2.2 kHz, ~55 ms. The four pitches keep their steps (a major pentatonic, now
+  G4, A4, C5, D5 instead of E6, F#6, A6, B6). Measured: the spectral centroid fell from about 2,380 Hz to 420 to 610 Hz.
+- **Unchanged:** the cadence, the detune, the silences, `ui/talk.ts` and every number in `tuning.ts`. The mix is 0.35 (was 0.3),
+  since low tones sound quieter at the same level.
+- **Tests:** `test/sound.py` decodes the new files; `test/prologue.py` unchanged and green. Non-gameplay: seeded sims byte for byte
+  the same.
+- **Flag, my call (unverified by ear):** the pitch register (G4 to D5) is my read of "lower". If it should go lower still (a
+  third octave down: `FREQS`) or be softer or rounder, say so; the level is `MIX.dlg_blip`.
+
 ## 0.202.0 (2026-12-08)
 
 The opener: her question stays up under the answers, and her lines type with a soft blip (#291, Paweł's two requests).
