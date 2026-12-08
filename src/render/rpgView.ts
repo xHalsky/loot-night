@@ -3,6 +3,7 @@
 import { townLocked } from '../systems/turn';
 import { fallenNow, beatsOf, fallenSkippable, thrownSay, thrownWaits } from '../systems/fallen';
 import { readView } from '../systems/readwait';
+import { equipFxOf } from './equipFx';
 import { stillImage } from './stillArt';
 import { STILLS } from '../data/stills';
 import { townChat } from '../systems/townchat';
@@ -205,7 +206,14 @@ export function goldFlightsView() {
 function partyCards(glowFor: HeroId | null = null) {
   const powers = S.g.heroes.map(h => heroPower(h)), best = Math.max(...powers);
   return S.g.heroes.map((h, i) => ({ hero: h.id, id: PAGE_ID[h.id], short: HERO_NAME[h.id], lv: h.level, pow: powers[i], xp: h.xp / xpNeeded(h), down: h.downed, tomb: DOWN_LOOK.tomb, alert: !h.downed && best > 0 && powers[i] < best * T.POWER_BEHIND,   // down: no "!" (#235)
-    glow: h.id === glowFor }));   // the hero this wrong-class item is for (#121)
+    glow: h.id === glowFor,   // the hero this wrong-class item is for (#121)
+    ...payoffCard(i, powers[i]) }));
+}
+/** The equip payoff on a card (#303): the ◆ counting up with its ▲, the portrait's gold frame in town, the first "+N" in town. */
+function payoffCard(i: number, pow: number) {
+  const f = equipFxOf(i); if (!f) return {};
+  const town = N().location !== 'dungeon';
+  return { pow: f.pow ?? pow, powUp: f.up, flash: town && f.card, plus: town ? f.plus : null };
 }
 function partyPanelView() {
   const n = N(), h = S.g.heroes[n.heroTab] ?? S.g.heroes[0], st = heroStats(h), base = heroBaseStats(h);
@@ -218,7 +226,7 @@ function partyPanelView() {
     const c = gearCell(worn[sl], sl) as Record<string, unknown> | null;
     if (fl && c && worn[sl]?.run) { const q = crumbleAt(fl, r++); gear[sl] = q >= 1 ? null : { ...c, crumble: q }; } else gear[sl] = c;
   }
-  return { party: partyCards(rightClassOf(h)), sel: S.g.heroes.indexOf(h), hero: { name: h.name, cls: HERO_CLASS[h.id], pow: heroPower(h) }, gear, ghosts: CLASS_ICON[h.id], aim: aimOf(h),
+  return { party: partyCards(rightClassOf(h)), sel: S.g.heroes.indexOf(h), hero: { name: h.name, cls: HERO_CLASS[h.id], pow: equipFxOf(S.g.heroes.indexOf(h))?.pow ?? heroPower(h), powUp: !!equipFxOf(S.g.heroes.indexOf(h))?.up }, gear, ghosts: CLASS_ICON[h.id], aim: aimOf(h),
     stats: [row('hp', 'HP', r0), row('atk', 'ATK', r1), row('armor', 'ARM', r1), row('speed', 'SPD', r1), row('crit', 'CRIT', r1), row('luck', 'LUCK', r1)], ...bagView(true), ...foot(),
     flights: lootFlightsView(), goldFlights: goldFlightsView(), nope: n.bagNope > 0 ? n.bagNope / T.LOOT_NOPE_SEC : 0 };
 }
@@ -538,7 +546,8 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     const sv = h.strike ? strikeView(h, position) : null;   // Backstab (#228): out of the line
     const dpose = downPose(h.id, h.downed, h.dfx?.fell ?? (h.downed ? 99 : null), h.dfx?.rise ?? null, n.fallen ? n.fallen.t : null, position);
     const ip = idlePose(h.id, position, n.phase === 'walk' && !holding, holding || n.phase === 'loot', !!(n.corpses && n.corpses.length), h.downed || !!h.strike || !!ex || !!en);
-    return { id, x: heroX(position), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / T.SWING_SEC : null,
+    const pf = equipFxOf(g.heroes.indexOf(h));   // the equip payoff (#303): a gold flash, the save's first "+N" over him
+    return { id, x: heroX(position), ...(pf ? { eqFlash: pf.flash, plus: pf.plus } : {}), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / T.SWING_SEC : null,
       ...(ip ? ip : {}),
       ...(dpose ? { pose: dpose } : {}),   // a downed hero kneels, a wiped party lies down (D1): where he is in it, or getting up
       ...(dragDx ? { dx: ((ip as { dx?: number } | null)?.dx ?? 0) - dragDx } : {}),   // the Gaoler's turnkeys drag the fallen off (#256)

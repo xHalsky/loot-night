@@ -3,6 +3,25 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.210.0 (2026-12-08)
+
+The equip payoff: an upgrade put on shows itself (#303, H2 of `claude/loot-night-hint-first.md`).
+
+- **Paweł decided:** equipping an upgrade visibly makes the hero stronger (a non-gamer learns the ▲ by seeing it).
+- **An upgrade** (his power goes up): his sprite in the fight flashes gold for 2 frames; his ◆ on the party card and the
+  hero strip counts up from the old power to the new over 0.5 s with a green ▲ beside it; the save's first upgrade only,
+  a green "+N" rises 12 px over him and fades over 1 s. **A downgrade or a side step:** the number just changes.
+- **Checked first:** equipping had no visual before (the `rpg_equip` sound and a LOOT feed line), so nothing to fold into.
+- **Tests:** new `test/equipfx.py` (the flash, the count, the "+N" once, nothing on a downgrade, town). Stills and GIFs in
+  `docs/review/hint-first/`. Effects only: seeded sims byte for byte the same; `npm test` 63 of 63.
+- **My calls, for Paweł's review:**
+  - In town (no sprite) his card's portrait gets a 1 px gold frame for 0.2 s instead of 2 frames: 2 frames of a thin frame
+    don't read.
+  - The first "+N" in town rises over his card.
+  - The spec's "moss ▲" is the bag's existing green ▲ (Moonwell g6), not a new colour.
+  - On the 33 px party card, his "Lv" steps aside while the ◆ counts (the ▲ didn't fit beside both).
+  - The "+N" fades by stepping down the green ramp (palette-exact), not by alpha.
+
 ## 0.209.0 (2026-12-08)
 
 Age of Judgment's read panels wait for a click (#300; spec `claude/loot-night-read-panels.md`).

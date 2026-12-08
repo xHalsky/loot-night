@@ -96,6 +96,8 @@ import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
 import { proOn, proStart, proUpdate, proAdvance, proChoose, proSkip, proLineDone, proStep, proChoosing, proMoveSel, proSetSel, proConfirm, proSel } from './systems/prologue';
 import { stillImage } from './render/stillArt';
+import { setEquipFx } from './systems/bag';
+import { equipFxNote, equipFxs, setEquipFxClock } from './render/equipFx';
 import { MORNING_ART, CAUGHT_ART } from './data/sceneArt';
 /** A morning's picture, if it has one loaded (own/ or the playtests' placeholder); null: the code-drawn CG. */
 const morningPic = (scene: string) => { const a = MORNING_ART[scene], img = a ? stillImage(a.id) : null; return img && a ? { img, side: a.summary } : null; };
@@ -1573,6 +1575,13 @@ PK.textDev(textCheckOn);
 (window as unknown as Record<string, unknown>).__lnLayers = presentLayers;
 (window as unknown as Record<string, unknown>).__lnTitleFs = () => (PK.ready() ? PK.titleFs() : null);
 (window as unknown as Record<string, unknown>).__lnTown = (id: string) => (PK.ready() ? PK.townPoint(id) : null);   // a point on a building's own pixels (#230)
+// The equip payoff (#303): the browser's hook on every equip (the sims never set it). The save's first upgrade adds its "+N".
+setEquipFx((hero, from, to) => {
+  const first = to > from && !S.g.tipsSeen.includes('fx:firstUp');
+  if (first) S.g.tipsSeen.push('fx:firstUp');
+  equipFxNote(hero, from, to, first);
+});
+(window as unknown as Record<string, unknown>).__lnEquipFx = { list: equipFxs, clock: (t: number | null) => setEquipFxClock(t == null ? null : () => t) };   // tests: hold its clock at t s
 (window as unknown as Record<string, unknown>).__lnStillStep = (t: number) => { const n = S.g.night; let guard = 0; while (n?.still && n.still.t < t - 1e-9 && guard++ < 2000) step(Math.min(1 / 60, t - n.still.t)); return n?.still ? n.still.t : null; };   // a still at a moment, its card's wait counting (#300, review GIFs)
 (window as unknown as Record<string, unknown>).__lnFallenSeek = (t: number) => { const n = S.g.night; let guard = 0; while (n?.fallen && n.fallen.t < t - 1e-9 && guard++ < 2000) step(Math.min(1 / 60, t - n.fallen.t)); return n?.fallen ? n.fallen.t : null; };   // the death screen at a moment (#234, tests)
 (window as unknown as Record<string, unknown>).__lnCrowd = () => (PK.ready() ? PK.crowdInfo() : null);   // the crowd and its chat (#231)

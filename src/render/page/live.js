@@ -552,6 +552,7 @@ function liveBattleArea(ctx, vm, t) {
         for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { const f = P && P.relit > 0 && ((i / W) | 0) >= top ? 1 : kk; F.V[i] *= f; F.G[i] *= 1 - (1 - 0.7) * dk * (f < 1 ? 1 : 0); }
       });
       vm.party.forEach((m, n) => { if (m.fade > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.V[i] *= 1 - m.fade; F.G[i] *= 1 - 0.6 * m.fade; } });   // stepping into the door's dark (#178)
+      vm.party.forEach((m, n) => { if (m.eqFlash) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.M[i] = M_LOOT; F.V[i] = Math.max(F.V[i], 0.85); } });   // an upgrade put on (#303): 2 frames of gold
       vm.party.forEach((m, n) => {   // #192: hit, he flashes crimson; casting, he flares
         if (m.hurt > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1 && !F.E[i]) { if (m.hurt > 0.75) { F.M[i] = M_DANGER; F.V[i] = Math.max(F.V[i], 0.75); } else F.V[i] = Math.min(1, F.V[i] + 0.3 * m.hurt); }
         if (m.heal > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { if (m.heal > 0.55) { F.M[i] = M_MOSS; F.V[i] = Math.max(F.V[i], 0.92); F.G[i] = Math.min(1, F.G[i] + 0.6); } else F.V[i] = Math.min(1, F.V[i] + 0.4 * m.heal); }   // healed: a flash of green-white (#193)
@@ -575,6 +576,7 @@ function liveBattleArea(ctx, vm, t) {
   // over the scene: HP bars, marks, casts, numbers
   (vm.tags || []).forEach(friendTag);   // between fights, who is who (#249)
   vm.party.forEach((m) => { if (!m.fade) hpBar(m.x, 120, m.down ? 0 : m.hp); });   // gone through the door: no bar (#178)
+  vm.party.forEach((m) => plusRise(m.x, 112, m.plus));   // the save's first upgrade (#303): "+N" over him
   vm.enemies.forEach((e) => {
     if (e.dead) return;
     const by = e.barY;
@@ -749,6 +751,16 @@ function liveTree(ctx, st, t) {
   for (const id of Object.keys(TN)) { const n = TN[id]; if (n.kind === 'fork' || !inTreeP(id)) continue; const r = TREE_HIT_R[n.kind]; liveHit(n.x - r, n.y - r, 2 * r, 2 * r, 'treeNode', id, ''); }
   return LIVE_HITS;
 }
+// The equip payoff (#303): the ◆ counting up with the bag's green ▲ to its left; "+N" rising and going dark down the green ramp
+function powerUp(x, y, v, idx, up) {
+  const w = power(x, y, v, idx, 'r');
+  if (up) sprite(x - w - 6, y + 1, ['..g..', '.ggg.', 'ggggg'], { g: 'g6' });
+}
+const PLUS_RAMP = ['g6', 'g6', 'g5', 'g4'];
+function plusRise(x, y, p) {
+  if (!p) return;
+  text('+' + p.n, x, Math.round(y - p.rise * p.k), 'tiny', P[PLUS_RAMP[Math.min(3, Math.floor(p.k * 4))]], { align: 'c', outline: P.void });
+}
 // a party card from the game (hud.js partyCard reads the page's own heroes)
 function livePartyCard(x, y, c, sel) {
   const w = 33, h = 40;
@@ -758,8 +770,10 @@ function livePartyCard(x, y, c, sel) {
   if (c.down) portraitDown(c.id, x + 5, y + 3, Infinity, c.tomb); else portrait(c.id, x + 5, y + 3, { selected: false });   // down (#235): Paweł's call (b), greyscale and a tombstone
   rectI(x + 5, y + 27, 22, 1, P.void); rectI(x + 5, y + 27, Math.round(22 * clamp(c.xp)), 1, P.pale);
   text(c.short, x + 1 + (w >> 1), y + 28, 'tiny', sel ? P.moon : P.u6, { align: 'c', shadow: P.void });
-  text('Lv' + c.lv, x + 2, y + 34, 'tiny', P.u5, { shadow: P.void });
-  power(x + w - 2, y + 34, c.pow, P.u6, 'r');
+  if (!c.powUp) text('Lv' + c.lv, x + 2, y + 34, 'tiny', P.u5, { shadow: P.void });   // the ◆ counting (#303): his level steps aside for the ▲ (a 33 px card has no room for both)
+  powerUp(x + w - 2, y + 34, c.pow, P.u6, c.powUp);
+  if (c.flash) frameI(x + 4, y + 2, 24, 26, P.gold);   // the payoff in town (#303): no sprite, his portrait framed gold
+  plusRise(x + (w >> 1), y - 2, c.plus);
 }
 let LIVE_PANEL_HITS = [], LIVE_PANEL_NOPE = [];   // NOPE (P1): buttons drawn dim that refuse a click now, for the pointer's "not now" only (no hit, no action)
 function panelHit(x, y, w, h, act, arg, tip) { LIVE_PANEL_HITS.push({ x, y, w, h, act, arg: String(arg ?? ''), tip: tip || '' }); }
@@ -916,7 +930,7 @@ function livePartyPanel(st, t) {
   for (let j = 0; j < 10; j++) for (let i = X0; i < X0 + PW; i++) putU(i, 54 + j, j === 0 ? 0.56 : j === 9 ? 0 : lerp(0.3, 0.14, j / 8) + 0.05 * (GR(i, 54 + j) - 0.5));
   const nw = text(st.hero.name.toUpperCase(), X0 + 4, 57, 'silkb', P.u6, { shadow: P.void });
   text(st.hero.cls, X0 + 8 + nw, 57, 'tiny', P.u4, { shadow: P.void });
-  power(X0 + PW - 4, 57, st.hero.pow, P.moon, 'r');
+  powerUp(X0 + PW - 4, 57, st.hero.pow, P.moon, st.hero.powUp);
   ['weapon', 'helm', 'armor', 'boots', 'ring', 'trinket'].forEach((slot, k) => {
     const gx = X0 + 2 + (k % 3) * 22, gy = 67 + Math.floor(k / 3) * 22, c = st.gear[slot];
     liveCell(gx, gy, c, { ghost: (st.ghosts && st.ghosts[slot]) || { weapon: 'sword', helm: 'helm', armor: 'armor', boots: 'boots', ring: 'ring', trinket: 'amulet' }[slot] });   // an empty slot shows his class's own shape (#113)

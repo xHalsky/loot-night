@@ -846,6 +846,12 @@ export const T = {
   // sims) proceeds, which is where the old timer ended; a player proceeds by clicking or by READ_WAIT_SEC on screen, and
   // the fade out (outSec) starts there. skipAt: presses before it do nothing (it is the card's time).
   STILL: { black: 0.5, in: 0.4, card: 2.0, cardSec: 0.4, out: 4.6, outSec: 0.4, end: 5.0, skipAt: 2.0 },
+  // The equip payoff (#303, claude/loot-night-hint-first.md §3): an upgrade put on shows itself. Effects only (*start*).
+  EQUIP_FLASH_SEC: 2 / 30,        // his sprite in the fight flashes gold this long: 2 frames of the battle area's 30
+  EQUIP_CARD_FLASH_SEC: 0.2,      // in town (no sprite): his card's portrait gets a gold frame this long
+  EQUIP_COUNT_SEC: 0.5,           // his ◆ (the party card, the hero strip) counts up from the old power to the new, a green ▲ beside it
+  EQUIP_PLUS_SEC: 1.0,            // the save's first upgrade: "+N" rises over him and fades, this long
+  EQUIP_PLUS_RISE: 12,            // ... this many grid px
   // A read panel in Age of Judgment (#300): a story or lore card waits for a click, shown by a blinking gold down triangle
   // in its lower right. Press 1 finishes the card's rise, press 2 (once the triangle shows) goes on.
   READ_ARROW_DELAY_SEC: 0.5,      // the triangle shows this long after the card has fully risen

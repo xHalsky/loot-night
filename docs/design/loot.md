@@ -249,7 +249,16 @@ their party card: they deserve the next good item.
 **Gear** (the side panel, #49). Four party cards (level, power, a thin XP line; no HP); click one to show its gear:
 a 3 × 2 grid (weapon, helm, armor / boots, ring, trinket; an empty slot shows a faint icon, his class's own shape for
 the weapon, helm and armor). Drag from the bag onto a slot or a party card to equip; drag off to unequip; right-click
-to equip on the selected hero. **Class gear on the wrong hero** (#113): hovered with a hero selected who can't wear
+to equip on the selected hero. **The equip payoff** (#303, `claude/loot-night-hint-first.md` §3; `render/equipFx.ts`): an
+upgrade put on (his power goes up) shows itself, so a player who has never played learns the ▲ made him stronger. In the
+fight his sprite flashes gold for 2 frames (`EQUIP_FLASH_SEC`); in town, with no sprite, his card's portrait gets a gold
+frame for 0.2 s (`EQUIP_CARD_FLASH_SEC`: 2 frames of a 1 px frame don't read). His ◆ on the party card and on the hero
+strip counts up from the old power to the new over 0.5 s (`EQUIP_COUNT_SEC`) with the bag's green ▲ beside it (on the
+narrow card his level steps aside while it counts). The save's first upgrade only: a green "+N" rises 12 px over him
+(over his card in town) and goes dark down the green ramp over 1 s (`EQUIP_PLUS_SEC`; `tipsSeen` `fx:firstUp`). A
+downgrade or a side step: the number just changes. `rpg_equip` stays the sound, the LOOT feed line as before. Effects
+only: the browser sets the hook (`setEquipFx` in `systems/bag.ts`), the sims never do. Before it, an equip had the
+sound and the feed line and nothing on the hero. **Class gear on the wrong hero** (#113): hovered with a hero selected who can't wear
 it, the item's square gets a crimson ring; picked up, the item in your hand wears the ring (gone over the card of a
 hero who can wear it), and its square stays empty while it is in hand. **Picked up** (the button held on it for
 `PICKUP_HOLD_SEC` 0.12 s, or dragged; #114), its slot in the selected hero's gear lights with a thin ring, corners

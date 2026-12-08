@@ -3,7 +3,7 @@ import { plog } from './plog';
 import { isUpgradeForSomeone } from './boys';
 import { removeEntry, entryName, entryColor, swapDrop, isLocked, cap } from './loot';
 import { useFeather } from './dungeon';
-import { maxHp } from './stats';
+import { maxHp, heroPower } from './stats';
 import { toastAs } from '../core/fx';
 import { heroLabel, HERO_CLASS } from '../data/heroes';
 import { canWear, setPieces } from './gear';
@@ -22,6 +22,11 @@ export function clickBagSlot(id: string) {
 /** The window's close box: the discard card's grey cross is Keep (#257), else it closes the item window. */
 export function closeSelection() { const n = N(); if (n.discardAsk) { n.discardAsk = null; return; } n.selected = null; }
 
+/** The equip payoff (#303): main.ts sets it in the browser (hero, power before, power after). Effects only: the sims never
+ *  set it, so nothing here is computed for them. */
+let equipFx: ((hero: number, from: number, to: number) => void) | null = null;
+export const setEquipFx = (f: typeof equipFx) => { equipFx = f; };
+
 export function equipOn(heroIdx: number) { const n = N(); if (n.selected) equipItemOn(n.selected, heroIdx); }
 
 /** Equip a bag item on a hero (drag and drop, right-click, or the Equip buttons). False when it didn't go on: the
@@ -38,7 +43,7 @@ export function equipItemOn(itemId: string, heroIdx: number, wantSlot?: string):
   }
   if (wantSlot && e.item.slot !== wantSlot) { toast(`That goes in the ${e.item.slot} slot.`, '#a999bd'); sfx.refuse(); return false; }
   if (!e.item.identified) { toast('Identify it at the Appraiser in town first.', '#b98cff'); sfx.refuse(); return false; }
-  const ratio = h.hp / maxHp(h);
+  const ratio = h.hp / maxHp(h), p0 = equipFx ? heroPower(h) : 0;
   plog('equip', { slot: e.item.slot, rar: e.item.rarity, up: isUpgradeForSomeone(e.item), ilvl: e.item.ilvl, hero: h.id });
   const old: Item | undefined = h.gear[e.item.slot];
   h.gear[e.item.slot] = e.item;
@@ -50,6 +55,7 @@ export function equipItemOn(itemId: string, heroIdx: number, wantSlot?: string):
   if (e.item.set) plog('set', { set: e.item.set, pieces: setPieces(h, e.item.set), hero: h.id });
   if (e.item.legend) plog('equip_legend', { legend: e.item.legend, hero: h.id });
   toast(`${heroLabel(h.id)} equipped ${e.item.name}`, '#f2e9d8'); sfx.aoj('equip');
+  equipFx?.(heroIdx, p0, heroPower(h));
   return true;
 }
 
