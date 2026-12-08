@@ -86,7 +86,7 @@ async def main():
         await pg.screenshot(path='test/shots/textbubbles_burst.png')
         # a click on the newest bubble opens the phone at that chat (grid 640 x 360 on a 1280 x 720 page: x2; the desk sits at x 148)
         nx, ny, nw, nh = stk['blocks'][-1]
-        await pg.mouse.click(2 * (148 + nx + nw // 2), 2 * (ny + 12))
+        await pg.mouse.click(2 * (148 + nx + nw // 2), 2 * (ny + nh // 2))
         await pg.wait_for_timeout(300)
         app = await ev("[n.preMenu, n.phApp]")
         check(app == ['phone', 'boys'], f'a click on a bubble picks the phone up at The Boys chat {app}')
@@ -115,10 +115,37 @@ async def main():
         dark = lum(await pg.screenshot(), *box)
         await ev("L.texts.in('Billy','boys','raid at 11?'); 0"); await pg.wait_for_timeout(300)
         lit = lum(await pg.screenshot(), *box)
-        check(lit > dark * 1.25, f'the phone screen visibly lights with a text ({dark:.1f} -> {lit:.1f})')
-        await pg.wait_for_timeout(int((3.5 + 0.06 * 12 + 0.3 + 1.5 + 0.6) * 1000))
+        # §D (0.208.0): while bubbles are up the screen is only a hint, darker than every bubble, the sender's colour still in it
+        check(await ev("L.desk.view().dim") is True, 'a bubble is up: the dim flag is on')
+        shot = await pg.screenshot(); stk = (await ev("L.pk.deskGeom()"))['stack']
+        bub = min(lum(shot, x + 1, y + 1, x + w - 1, y + h - 3) for x, y, w, h in stk['blocks'])
+        check(lit < bub * 0.5, f'the dimmed screen is clearly darker than every bubble (screen {lit:.1f}, darkest bubble {bub:.1f})')
+        def screen_px(png, blocks):   # the phone's projected rect on the real pixels, less every bubble (with its outline)
+            a = np.array(Image.open(io.BytesIO(png)).convert('RGB')); ph = [int(round(v)) for v in geom['phone']]
+            m = np.zeros(a.shape[:2], bool); m[2 * ph[1]:2 * ph[3], 2 * (148 + ph[0]):2 * (148 + ph[2])] = True
+            for x, y, w, h in blocks: m[2 * y:2 * (y + h), 2 * (148 + x):2 * (148 + x + w)] = False
+            return a[m]
+        BOYS = np.array((139, 90, 214))   # The Boys' violet (arcane), the banner's colour on the desk (DESK_WHO)
+        nb = int((screen_px(shot, stk['blocks']) == BOYS).all(axis=1).sum())
+        check(nb > 0, f'and the sender\'s colour still shows on the screen, faintly ({nb // 4} grid px of violet)')
+        # a call during a burst: full strength, as before
+        await ev("L.texts.in('Mike','boys','im in'); n.interrupts.push({kind: 'mom', t: 9, max: 9, msgs: [], pend: [], pingAt: -9}); 0"); await pg.wait_for_timeout(300)
+        callv = await ev("[L.desk.view().phone, L.desk.view().dim]"); call = lum(await pg.screenshot(), *box)
+        check(callv[0] == 'call' and not callv[1], f'a call during a burst: no dim ({callv})')
+        check(call > dark * 1.25 and call > lit * 2, f'and the screen lights at full strength ({dark:.1f} dark, {lit:.1f} dimmed, {call:.1f} call)')
+        await ev("n.interrupts = []; 0")
+        # her waiting text: dimmed while her bubble is up, full once it fades (the screen is the reminder then)
+        await ev("n.interrupts.push({kind: 'text', t: 90, max: 90, msgs: ['are you coming to bed?'], pend: [], pingAt: -9}); L.texts.in('Babe', 'babe', 'are you coming to bed?', true); 0"); await pg.wait_for_timeout(300)
+        check(await ev("L.desk.view().dim") is True, 'her waiting text with its bubble up: dimmed')
+        her_dim = lum(await pg.screenshot(), *box)
+        await pg.wait_for_timeout(int((3.5 + 0.06 * 22 + 0.3 + 0.6) * 1000))
+        hv = await ev("[L.texts.view().length, L.desk.view().phone, L.desk.view().dim]"); her_full = lum(await pg.screenshot(), *box)
+        check(hv[0] == 0 and hv[1] == 'lock' and not hv[2], f'her bubble gone, her text still waiting: Banners, not dimmed ({hv})')
+        check(her_full > her_dim * 1.5, f'and back to full brightness ({her_dim:.1f} -> {her_full:.1f})')
+        await ev("n.interrupts = []; 0")
+        await pg.wait_for_timeout(int((1.5 + 0.6) * 1000))
         off = lum(await pg.screenshot(), *box)
-        check(await ev("L.desk.view().phone") == 'off' and off < lit * 0.9, f'and goes dark again after the bubbles and the hold ({lit:.1f} -> {off:.1f})')
+        check(await ev("L.desk.view().phone") == 'off', f'and goes dark again after the bubbles and the hold ({off:.1f})')
         check(not errs, f'no page errors {errs}')
         await b.close()
 
@@ -140,15 +167,21 @@ async def main():
             png = await pp.screenshot(); await bb.close()
             return np.array(Image.open(io.BytesIO(png)).convert('RGB')).astype(int), blk
         ad, blk = await native('desk'); ah, _ = await native('hand')
-        HER = np.array((66, 61, 67)); bw = blk[2]; bh = 13
-        bx, by = 148 + blk[0], blk[1] + 8          # the desk bubble: the block's header is 8 rows
+        HER = np.array((66, 61, 67)); bw = blk[2] - 2; bh = 13
+        bx, by = 148 + blk[0] + 1, blk[1] + 1 + 9   # the desk bubble's text rows: inside the outline, under its 9-row header
+        INK = np.array((10, 8, 20))
+        check((ad[by, bx - 1] == INK).all() and (ad[by, bx + bw] == INK).all(), 'a 1 px outline in the darkest ink on both sides of the bubble')
+        hd = ad[blk[1] + 1:by, bx:bx + bw]; PINK = np.array((217, 166, 156))
+        check(int((hd == PINK).all(axis=2).sum()) > 10, 'her name is inside her bubble, in her pink, on her fill')
+        ring = np.concatenate([ad[blk[1] - 2, bx - 3:bx + bw + 3], ad[blk[1] + 1:by + bh, bx - 3]])
+        check(not (ring == PINK).all(axis=1).any(), 'nothing of the name outside the bubble')
         # in the thread: the one bubble's rows are the ones with the long run of her fill
         rows = [y for y in range(280, 360) if int((ah[y, 160:290] == HER).all(axis=1).sum()) > 60]
         hy = rows[0]; hx = min(x for x in range(160, 290) if (ah[hy + 3, x] == HER).all())
         cd = ad[by:by + bh, bx:bx + bw]; ch = ah[hy:hy + bh, hx:hx + bw]
         diff = (cd != ch).any(axis=2); corners = {(0, 0), (1, 0), (0, 1), (bw - 1, 0), (bw - 2, 0), (bw - 1, 1), (0, bh - 1), (1, bh - 1), (0, bh - 2), (bw - 1, bh - 1), (bw - 2, bh - 1), (bw - 1, bh - 2)}
         ys, xs = np.where(diff); stray = [(int(x), int(y)) for x, y in zip(xs, ys) if (int(x), int(y)) not in corners]
-        check(not stray, f'a desk bubble is pixel-identical to the in-hand thread\'s, but for the 12 outside-corner pixels ({int(diff.sum())} differ, stray {stray[:5]})')
+        check(not stray, f'a desk bubble\'s text rows are pixel-identical to the in-hand thread\'s, but for the 12 corner pixels ({int(diff.sum())} differ, stray {stray[:5]})')
         side = np.concatenate([cd, np.full((bh, 3, 3), 255), ch], axis=1).astype('uint8')
         Image.fromarray(side).resize((side.shape[1] * 8, bh * 8), Image.NEAREST).save('test/shots/textbubbles_vs_thread.png')
     print('all passed' if not fails else f'{len(fails)} FAILED'); sys.exit(1 if fails else 0)

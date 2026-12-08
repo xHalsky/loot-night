@@ -65,6 +65,8 @@ export function updateTexts(dt: number) {
   else if (ups.length) lit = T.TEXTBUB_LIT_AFTER_SEC;   // while any bubble is visible, plus this long after
   else if ((lit -= dt) <= 0) { lit = 0; ban = []; }
 }
+/** A bubble is over the lying phone now (fading ones too): its screen shows only a hint (phone-bubbles-fix §D). */
+export const textsUp = () => ups.length > 0 && phoneUp();
 /** The phone was picked up: what floated over it is read. */
 export function textsClear() { ups = []; ban = []; lit = 0; }
 /** Which chat a click on the phone opens: the newest text still up, or none (the home screen). */

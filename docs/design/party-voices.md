@@ -116,24 +116,34 @@ The samples that checked the voices are the opening rows of each group in the li
 
 ## 5. Texts over the phone
 
-### 5a. Notification bubbles (every incoming text: hers, the boys', the boss's) (built, 0.169.0, #250; fixed 0.175.1)
+### 5a. Notification bubbles (every incoming text: hers, the boys', the boss's) (built, 0.169.0, #250; fixed 0.175.1; readability 0.208.0, #299)
 
 - **A flat 2D bubble over the lying phone**, readable and not in perspective, drawn with the in-hand phone's own thread
   kit (`phone.js` `bubble`, at 1:1, no camera): incoming dark grey with moon Tiny5 text, hers in her warmer mauve, 4 px
-  corners, and a tail pixel pointing down at the phone. Not the town or party plate.
-- **The screen lights as well.** Every text with the phone face up wakes the lying phone's screen as the Banners state
-  (`deskScreen`: the lock screen with the sender-coloured banner block; the desk light takes the sender's tint: her pink,
-  the boss's moss, The Boys' violet), from the frame the text arrives. The bubbles are in addition to it. It stays lit
-  while any bubble is up plus `TEXTBUB_LIT_AFTER_SEC` (1.5 s), then goes back to off, unless a call or a waiting text
-  holds it. Face down, in hand or in a call: unchanged.
+  corners, and a tail pixel pointing down at the phone. Not the town or party plate. Round the whole bubble, tail
+  included, a 1 px outline in the desk's darkest ink (void): the one addition to the kit, so each bubble reads over the
+  desk and over the phone's own screen. Not a drop shadow, not the plate.
+- **The screen wakes as well, dimmed.** Every text with the phone face up wakes the lying phone's screen as the Banners
+  state (`deskScreen`: the lock screen with the sender-coloured banner block), from the frame the text arrives. The
+  bubbles are what you read; the screen is cosmetic. So while any bubble is up (fading ones too) and for
+  `TEXTBUB_LIT_AFTER_SEC` (1.5 s) after, the screen is a fixed 8 x 8 ordered dither of black over 90% of it (`TB_DIM`,
+  palette-exact, no flicker, no alpha): a hint of the sender's colour, far darker than every bubble. The desk light takes
+  the sender's tint (her pink, the boss's moss, The Boys' violet) at 10% of its strength (`TB_DIM_LIGHT`). The state's
+  `dim` flag (`deskView`) carries it.
+  - Full strength, unchanged: calls (ringing, also during a burst), low battery, the dead battery, pointed at (the idle
+    phone) and the face-down glow. Her or the boss's waiting text holds the screen lit: dimmed while a bubble is up, and
+    back at full strength the moment the last bubble goes (by then the screen is the reminder).
+  - Then off, unless something holds it. Face down, in hand or in a call: unchanged.
 - **The stack:**
   - Rises straight up from the phone's projected top edge, centred on it: the newest bubble's tail 3 px above the edge
     (a 2 px gap), older bubbles above it 2 px apart. At most 3 (a 4th pushes the oldest out).
   - Each bubble is at most 96 px wide, two lines then an ellipsis (the whole text is in the chat). Each shows 3.5 s + 0.06 s
     a character; it slides up 3 px and fades in over 0.15 s, and fades out over 0.3 s.
-  - A run of texts from one sender shares one header: a 7 px avatar disc and the name in the contact's colour (her pink with
-    the heart, Billy arcane, Mike ember, Lance gold, the boss moss: the one colour per contact of #119), with an ink edge
-    because the name can land on the phone's lit screen.
+  - A run of texts from one sender shares one header, the top row INSIDE the run's first bubble, on its own fill: a 7 px
+    avatar disc and the name in the contact's colour (her pink with the heart, Billy arcane, Mike ember, Lance gold, the
+    boss moss: the one colour per contact of #119), the text under it. A sender change starts a new header in that
+    bubble. Nothing is drawn as loose text over the desk or the screen. Her pink on her mauve measures 4.99:1 at native
+    res and reads, so it needs no grey strip behind it (Billy's violet on the grey is the weakest, 3.23:1).
 - **Never over** the game screen, the taskbar, the YOU card, the game chat or the keyboard (her panel is left of the
   desk). Every rect comes from the camera and `RSZ` in `desk.js`, none typed in (`PK.deskGeom()`).
   - **It may cover the phone.** The phone's top edge is only about 20 px under the taskbar, less than one headed bubble, so
@@ -159,7 +169,11 @@ The samples that checked the voices are the opening rows of each group in the li
     away texts showed bubbles and left the screen off. Now `textsWake` feeds the same state from the bubbles' own clock.
   - Rejected: bubbles right of the phone, up and to the right (they landed on the keyboard); bubbles that wait out a
     face-down spell (a stale text a minute late); a header-less stack to fit the taskbar's gap (the header is the sender);
-    the town and party plate (it does not read as the phone's).
+    the town and party plate (it does not read as the phone's); names as loose text over the desk, with a 1 px ink edge
+    (0.169.0: they didn't read over the lit screen, Paweł 2026-12-08); a full-bright screen under the bubbles (it pulled
+    the eye from the bubbles); a drop shadow, a plate or cut corners for the edge; alpha for the dim (not palette-exact).
+  - The stack's rects include the outline (and the newest tail), so it keeps the same rules: its top one row lower to
+    clear the taskbar with its outline, and the side and keyboard checks count the outline.
 - Everything stays in the chat's history; unread counts show in Messages.
 - **Sound:** the text buzz on a burst's first bubble only (*start*).
 

@@ -1,6 +1,6 @@
 // The right screen around the monitor (V3, #68; grid doc §7) as a view model for the renderer's live desk
 import { excelLocked } from '../systems/turn';
-import { textsView, textsWake } from '../systems/texts';
+import { textsUp, textsView, textsWake } from '../systems/texts';
 import { on } from '../systems/week';
 import { launchHolds, WELCOME } from '../systems/launch';
 import { battOn, battery } from '../systems/home';
@@ -57,9 +57,11 @@ function deskPhone0(n: ReturnType<typeof N>, it: ReturnType<typeof N>['interrupt
   if ((S.g.voice && S.g.howto) || n.game?.kind === 'phone' || n.preMenu === 'phone' || (n.pre && (n.pre.id === 'text' || n.pre.id === 'raid'))) return { phone: 'hand' };   // Billy's voice note too (#56)
   if (n.phoneDown > 0) return it ? { phone: 'downGlow', glowKind: CALLS.has(it.kind) ? 'call' : 'msg' } : { phone: 'down' };
   if (it && CALLS.has(it.kind)) return { phone: 'call', caller: CALLER[it.kind], ringLeft: it.t };
-  if (it) return { phone: 'lock', tint: it.kind === 'boss' ? 'work' : 'babe', banners: it.msgs.map(m => ({ app: it.kind === 'boss' ? 'work' : 'msg', who: it.kind === 'boss' ? 'Boss' : 'Babe', what: m })) };
+  // dim: while a bubble is up the screen is only a hint of the sender's colour (§D, 0.208.0); her waiting text holds it lit
+  // after the bubbles go, at full strength (by then the screen is the reminder)
+  if (it) return { phone: 'lock', tint: it.kind === 'boss' ? 'work' : 'babe', banners: it.msgs.map(m => ({ app: it.kind === 'boss' ? 'work' : 'msg', who: it.kind === 'boss' ? 'Boss' : 'Babe', what: m })), dim: textsUp() || undefined };
   const wake = textsWake();   // a text came in with nothing else holding the screen (The Boys' chat, her answers, away texts): the Banners state all the same
-  if (wake) return { phone: 'lock', tint: wake.tint, banners: wake.banners };
+  if (wake) return { phone: 'lock', tint: wake.tint, banners: wake.banners, dim: true };   // the bubbles, then their 1.5 s tail: dimmed throughout
   return { phone: 'off' };
 }
 

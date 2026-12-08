@@ -3,6 +3,30 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.208.0 (2026-12-08)
+
+The phone's text bubbles, readability (#299; spec `claude/loot-night-phone-bubbles-fix.md` §D).
+
+- **Paweł decided:** the names over the bubbles were plain text with no background and didn't read over the desk and the
+  lit screen; while bubbles are up the phone's screen lights only slightly, a hint of the sender's colour, much darker
+  than the bubbles; calls and notifications without bubbles keep their full light.
+- **Names inside the bubble:** the header row (the 7 px avatar disc and the name in the contact's colour) is the top row
+  inside the run's first bubble, on its fill, the text under it. 0.169.0's ink edge on names is gone; nothing is drawn as
+  loose text outside a bubble.
+- **An outline:** 1 px of the desk's darkest ink round every bubble, tail included. The text rows stay pixel-identical to
+  the in-hand thread's bubble.
+- **The screen dimmed:** while any bubble is up, plus the 1.5 s tail, the lying phone's screen is the Banners render under
+  a fixed ordered dither of black over 90% of it (palette-exact, no flicker) and the desk light is at 10%. Her waiting
+  text after the bubbles go, calls (also during a burst), low battery, pointed at and the face-down glow: full strength.
+- **Her name:** her pink on her mauve measures 4.99:1 at native res and reads, so no grey strip behind it.
+- **Stack rules unchanged:** the same anchor, left-only clamp, max 3, 96 px, timings, buzz, Noise, click and gold chip.
+  The rects now include the outline, so the stack's top sits one row lower to clear the taskbar with it.
+- **Tests:** `test/textbubbles.py` adds the outline, the name inside the bubble, the dim flag on with a bubble and off for
+  a call, the screen darker than every bubble with the sender's violet still in it, a call at full strength, and her
+  waiting text back at full once its bubble goes. The frame time with bubbles matches without (16.9 ms against 16.9 ms
+  over 3 runs). New `test/scripts/textbubbles_stills.py` (before and after at native res). Visual only: seeded sims byte
+  for byte the same; `npm test` 63 of 63.
+
 ## 0.207.0 (2026-12-08)
 
 AI placeholder pictures for the four mornings and caught, playtests only (#297, Paweł's handoff).

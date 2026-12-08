@@ -129,30 +129,49 @@ function bubble(str, side, y, o = {}) {
   lines.forEach((l, k) => (k ? tx : txWho)(l, x + 5, y + 3 + k * 8, ink, { heart: o.heart ?? (side === 'r' ? P.crimson : P.d6), lead: true }));   // a group chat line's name in its colour (#119)
   return h;
 }
-// ---- an incoming text over the lying phone (#250, fixed 2026-12-04): the thread's own bubble, drawn flat at 1:1 on the
-// desk grid (no camera), 96 px at most, two lines then an ellipsis. Her bubbles in her mauve (HER), the rest dark grey
-// with moon text; a header (a 7 px avatar disc and the name in the contact's colour) opens each run from one sender.
-const DESK_BUB_W = 96, DESK_AV = { Babe: 'babe', Boss: 'boss' };
+// ---- an incoming text over the lying phone (#250, fixed 2026-12-04; readability 0.208.0, phone-bubbles-fix §D): the
+// thread's own bubble, drawn flat at 1:1 on the desk grid (no camera), 96 px at most, two lines then an ellipsis. Her
+// bubbles in her mauve (HER), the rest dark grey with moon text. The first bubble of a run from one sender opens with a
+// header row INSIDE it, on its own fill: a 7 px avatar disc and the name in the contact's colour (as the in-hand Boys'
+// chat puts the name inside the bubble). Round the whole bubble, tail included, a 1 px outline in the desk's darkest ink:
+// the one touch beyond the thread's kit, so a bubble reads over the desk and over the phone's own screen.
+const DESK_BUB_W = 96, DESK_AV = { Babe: 'babe', Boss: 'boss' }, DESK_HEAD = 9;
 function deskBubbleSize(str, who) {
   let lines = wrapT(str, DESK_BUB_W - 8);
   if (lines.length > 2) lines = [lines[0], fitT(lines.slice(1).join(' '), DESK_BUB_W - 8)];
   const w = Math.max(...lines.map((l) => mw(l))) + 9, nm = who === 'Babe' ? 'Babe ♥' : who;
-  return { lines, w, h: lines.length * 8 + 5, head: { w: 9 + mw(nm), h: 8, nm } };
+  return { lines, w, h: lines.length * 8 + 5, head: { w: 18 + mw(nm), h: DESK_HEAD, nm } };
 }
-function deskBubble(x, y, str, who, size) {
-  const o = [OX, OY]; OX = OY = 0;
-  bubble(str, 'l', y, { x, lines: size.lines, tail: false, ...(who === 'Babe' ? HER : {}) });
-  [OX, OY] = o;
+const inRR = (i, j, w, h, r) => {   // rrI's own shape test: is (i, j) inside a w x h rounded rectangle of radius r
+  if (i < 0 || j < 0 || i >= w || j >= h) return false;
+  const cx = i < r ? r - i - 0.5 : i >= w - r ? i - (w - r) + 0.5 : 0, cy = j < r ? r - j - 0.5 : j >= h - r ? j - (h - r) + 0.5 : 0;
+  return !(cx && cy && cx * cx + cy * cy > r * r);
+};
+// a whole desk bubble at (x, y), w x h (the header row inside it when head), its tail under it at tail (x) when given
+const DESK_EDGE = new Map();   // the outline's pixels by shape (w, h, the tail's x): worked out once, not every frame
+function deskEdge(w, h, t) {
+  const key = w + ',' + h + ',' + t; let e = DESK_EDGE.get(key); if (e) return e;
+  const tl = t != null ? [[t, h], [t + 1, h], [t, h + 1]] : [];
+  const body = (i, j) => inRR(i, j, w, h, 4) || tl.some(([a, b]) => a === i && b === j);
+  e = [];
+  for (let j = -1; j <= h + 2; j++) for (let i = -1; i <= w; i++)   // every pixel beside the body, not in it
+    if (!body(i, j) && (body(i - 1, j) || body(i + 1, j) || body(i, j - 1) || body(i, j + 1))) e.push(i, j);
+  DESK_EDGE.set(key, e); return e;
 }
-function deskTail(x, y, who) {   // the tail pixel under a bubble, pointing down at the phone: 2 px, then 1
-  const fill = who === 'Babe' ? HER.fill : P.s2;
-  putI(x, y, fill); putI(x + 1, y, fill); putI(x, y + 1, fill);
-}
-function deskHead(x, y, who, size) {   // the avatar disc and the name
-  const o = [OX, OY]; OX = OY = 0;
-  avatar(DESK_AV[who] ?? 'boys', x + 3.5, y + 3.5, 3.5);
-  tx(size.head.nm, x + 9, y - 1, whoCol(who), { outline: P.void });   // the one touch beyond the thread's kit: an ink edge, since the name can land on the phone's own lit screen
-  [OX, OY] = o;
+function deskBubble(x, y, str, who, size, o = {}) {
+  const save = [OX, OY]; OX = OY = 0;
+  const w = o.w ?? size.w, head = !!o.head, h = size.h + (head ? DESK_HEAD : 0), fill = who === 'Babe' ? HER.fill : P.s2;
+  const t = o.tail != null ? o.tail - x : null, e = deskEdge(w, h, t);
+  for (let k = 0; k < e.length; k += 2) px(x + e[k], y + e[k + 1], P.void);
+  rrI(x, y, w, h, 4, fill);
+  if (t != null) { px(x + t, y + h, fill); px(x + t + 1, y + h, fill); px(x + t, y + h + 1, fill); }
+  if (head) {   // the avatar's rows y + 2 .. y + 8, the name beside it; the text starts under them as in a thread bubble
+    avatar(DESK_AV[who] ?? 'boys', x + 8.5, y + 5.5, 3.5);
+    tx(size.head.nm, x + 14, y + 1, whoCol(who));
+  }
+  const ty = y + (head ? DESK_HEAD : 0);
+  size.lines.forEach((l, k) => (k ? tx : txWho)(l, x + 5, ty + 3 + k * 8, P.moon, { heart: P.d6, lead: true }));   // as bubble() draws a thread line
+  [OX, OY] = save;
 }
 function fitT(s, w) { if (measure(s, 'tiny') <= w) return s; while (s.length && measure(s + '...', 'tiny') > w) s = s.slice(0, -1); return s.trimEnd() + '...'; }
 function wrapT(str, maxW) { const words = str.split(' '), out = []; let cur = ''; for (const w of words) { const n = cur ? cur + ' ' + w : w; if (mw(n) > maxW && cur && w !== '♥') { out.push(cur); cur = w; } else cur = n; } if (cur) out.push(cur); return out; }
@@ -1250,6 +1269,6 @@ function livePhone(v, t) {
   const c = drawPhoneHand('live', t, { v });
   return { canvas: c, hits: PH_HITS, scroll: PH_SCROLL, nope: PH_NOPE };   // scroll: the thread on screen, for the scroller (#140), or null
 }
-return { whoCol, deskBubbleSize, deskBubble, deskTail, deskHead, PH, HAND, DT, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, deskScreen, CALLERS, avatarAt, glyphAt, fitT, photoWindow, selfie, SELFIE_W, SELFIE_H, vPaint, arcCut, livePhone };
+return { whoCol, deskBubbleSize, deskBubble, PH, HAND, DT, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, deskScreen, CALLERS, avatarAt, glyphAt, fitT, photoWindow, selfie, SELFIE_W, SELFIE_H, vPaint, arcCut, livePhone };
 })();
 const { PH, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, livePhone } = PHONEOS;

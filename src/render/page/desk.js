@@ -377,7 +377,9 @@ function kbBox() {   // the keyboard case's bounding box: the far lip, the near 
 // chip. The stack never covers the game screen, the taskbar, the YOU card, the game chat or the keyboard: where it
 // would, it shifts left (never right), and if it still would, the oldest bubble goes. Every rect comes from the camera
 // and RSZ, none typed in.
-const TB_GAP = 2, TB_HEAD = 8, TB_IN = 0.15;
+const TB_GAP = 2, TB_HEAD = 9, TB_IN = 0.15;   // TB_HEAD: the header row inside a bubble (phone.js DESK_HEAD)
+const TB_DIM = 0.9;   // while bubbles are up the lying phone's screen is this much ordered-dither black (§D: a hint, the bubbles are what you read)
+const TB_DIM_LIGHT = 0.1;   // and its light on the desk at this share of its strength
 let TB_LAST = null;   // what the last frame placed: { blocks: [[x, y, w, h]], box, shifted, dropped } (for the tests)
 // The stack rises from the phone's top edge: the newest bubble's tail tip 3 px above it, centred on the phone. Where it
 // would run into the game screen or the taskbar it starts lower instead, over the phone (Paweł, 2026-12-04: it may cover
@@ -395,13 +397,13 @@ function tbPlace(sub, pcx, py0) {
   let dy = 0; for (const [a, , c, d] of top) if (a < x00 + W && c > x00) dy = Math.max(dy, d + 1 - blocks[0].top);   // clear of the screen above
   for (const b of blocks) { b.top += dy; b.y += dy; b.bot += dy; }
   const last = blocks[blocks.length - 1];
-  if (last.bot + 2 > RS_H - 1) return null;
-  const rect = (b, x, k) => [x, b.top, x + b.w, b.bot + (k === blocks.length - 1 ? 2 : 0)];
+  if (last.bot + 3 > RS_H - 1) return null;
+  const rect = (b, x, k) => [x - 1, b.top - 1, x + b.w + 1, b.bot + (k === blocks.length - 1 ? 2 : 0) + 1];   // the bubble with its outline (and the newest one's tail)
   const clear = (x) => blocks.every((b, k) => { const r = rect(b, x, k), g = [r[0] - 1, r[1] - 1, r[2] + 1, r[3] + 1]; return !polyHitsRect(kq, g) && side.every(([a, bb, c, d]) => !(r[0] < c && r[2] > a && r[1] < d && r[3] > bb)); });
-  let x0 = x00; while (x0 >= 2 && !clear(x0)) x0--;   // left only
-  if (x0 < 2) return null;
+  let x0 = x00; while (x0 >= 3 && !clear(x0)) x0--;   // left only
+  if (x0 < 3) return null;
   for (const b of blocks) b.x = x0;
-  return { blocks, box: [x0, blocks[0].top, x0 + W, last.bot + 2], shifted: x00 - x0, rect };
+  return { blocks, box: [x0 - 1, blocks[0].top - 1, x0 + W + 1, last.bot + 3], shifted: x00 - x0, rect };
 }
 function textBubbles(st) {
   const L = st.texts; if (!L || !L.length) { TB_LAST = null; return; }
@@ -419,11 +421,9 @@ function textBubbles(st) {
     const rise = Math.min(1, b.age / TB_IN), a = rise * b.a, dy = Math.round(3 * (1 - rise));   // slides up 3 px and fades in over 0.15 s; out over 0.3 s
     if (a <= 0) return;
     FADE_I = a;
-    if (q.it.head) PHONEOS.deskHead(q.x, q.top + dy, b.who, z);
-    PHONEOS.deskBubble(q.x, q.y + dy, b.text, b.who, z);
-    if (newest) PHONEOS.deskTail(Math.max(q.x + 5, Math.min(q.x + z.w - 7, Math.round(pcx))), q.bot + dy, b.who);
+    PHONEOS.deskBubble(q.x, q.top + dy, b.text, b.who, z, { w: q.w, head: q.it.head, tail: newest ? Math.max(q.x + 5, Math.min(q.x + q.w - 7, Math.round(pcx))) : null });
     if (b.chip) {   // her text waits for an answer: the gold timer chip on the bubble's top right corner
-      const lab = b.chip + ' s', lw = measure(lab, 'tiny') + 6, cx = q.x + z.w - lw + 3, cy = q.y + dy - 4;
+      const lab = b.chip + ' s', lw = measure(lab, 'tiny') + 6, cx = q.x + q.w - lw + 3, cy = q.top + dy - 4;
       rectI(cx, cy, lw, 9, P.gold); for (const [aa, c] of [[0, 0], [lw - 1, 0], [0, 8], [lw - 1, 8]]) putI(cx + aa, cy + c, -1);
       text(lab, cx + 3, cy + 2, 'tiny', P.void);
     }
@@ -464,6 +464,7 @@ function phone(st, t, lights) {
       else if (rail) val = 0.07;
       else if (TX) {
         const k = Math.min(DT.h - 1, Math.max(0, Math.floor(v * DT.h))) * DT.w + Math.min(DT.w - 1, Math.max(0, Math.floor((u + 1) * 0.5 * DT.w)));
+        if (st.dim && BAYER8[((y & 7) << 3) | (x & 7)] < TB_DIM) { putI(x, y, P.void); continue; }   // bubbles up: only a hint of the screen (§D)
         if (TX.I[k] >= 0) { putI(x, y, TX.I[k]); continue; }
         if (TX.A[k]) { putW(x, y, TX.V[k], TX.M[k], 1); continue; }
         val = 0.03; m = M_DUSK; e = 1;
@@ -507,7 +508,7 @@ function phone(st, t, lights) {
     }
     // the desk light takes the sender's tint: her pink, the boss's moss, The Boys' violet
     const tint = { babe: [1.15, 0.85, 0.9], work: [0.85, 1.15, 0.9], boss: [0.85, 1.15, 0.9], boys: [1.0, 0.85, 1.3] }[st.tint] || (bn.some((b) => b.who === 'Babe') ? [1.15, 0.85, 0.9] : [0.9, 0.95, 1.1]);
-    lights.push({ x: c[0], y: c[1], r: 60, i: 0.35, c: tint });
+    lights.push({ x: c[0], y: c[1], r: 60, i: 0.35 * (st.dim ? TB_DIM_LIGHT : 1), c: tint });
   }
 }
 function keyLights(lights, st, lightsOnly, v = DESK_VARIANT) {
