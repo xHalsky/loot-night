@@ -659,7 +659,7 @@ runs the clock, `render/page/fallen.js` draws it.
   - **No tutorial callout overlaps a still:** while one plays nothing starts, and one up
     steps aside (a Pointer read past half its time counts as shown) and comes back after. "Show tutorials again" never
     replays a still (stills are a story beat, saved in the save, not in the tutorial's bank).
-  - F1's "Gaoler dies" forces his first kill (his still before the map); "The Fall" plays the premise (a dev hook while it is parked).
+  - F1's Night tab, Stills: "Gaoler dies" forces his first kill (his still before the map); "The Fall" plays the premise (a dev hook while it is parked).
 - **Their pictures:** `src/assets/scenes/own/<id>.png` (Paweł's final art, at 334 x 232, in the palette) wins over
   `placeholder/<id>.png`, made by `tools/art/fakepass.py` from his retouched AI test images in `tools/art/src/`: crop by a
   share from the top (`--offset`), grade (`--gamma` 0.9, `--contrast` 1.15), box-filter to 334 x 232, Moonwell 32 read from

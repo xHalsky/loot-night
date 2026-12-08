@@ -11,9 +11,8 @@ is exactly that, so the browser shows it 1:1 and never scales the pixel art. Eve
 at grid size by the redesign's renderer, `src/render/`, tech.md) are copied into it in the DOM's paint order, each grid
 pixel a k × k square. The DOM stage under it (laid out at ×2, 1280 × 720, sizes in `src/ui/layout.ts`, all even) is only
 where the pointer goes: its canvases are there unseen, and the pointer is mapped back through the frame's own k,
-devicePixelRatio and letterbox. Over the frame stay the few plain DOM pieces: the F1 debug (with the scale it runs at
-and **Show grid**, a line between grid pixels every 8), the old tooltip box, the drag ghost's frame, the testers' Skip
-intro. **Fullscreen:** the title's button (top right, FULLSCREEN F11) and F11 anywhere, through the Fullscreen API;
+devicePixelRatio and letterbox. Over the frame stay the few plain DOM pieces: the old tooltip box, the drag ghost's frame, the testers' Skip
+intro. F1's dev panel sits over all of it, fixed to the window and outside the frame (see Debug below). **Fullscreen:** the title's button (top right, FULLSCREEN F11) and F11 anywhere, through the Fullscreen API;
 where the page may not go fullscreen (an iframe without the permission) the button isn't there and F11 is the
 browser's own.
 
@@ -55,16 +54,16 @@ as the browser measured with the real font (tests: "Hello" and "Age of Judgment"
 and is the baker's now). The logos' faces (Cinzel, Cinzel Decorative, Syncopate, New Rocker, Grenze, a still card's
 carved title) and the webcam panel's marks (Patrick Hand z and "plan", Inter's ? ! ... marks) are baked the same way at
 the sizes the art uses (`DISPLAY_FACES`: whole-pixel glyphs, baked kerning, a bounding box from the outline), and drawn
-as masks or blits. The few DOM words (F1's panel, Skip intro, the drag ghost's name, the old tooltip box) become one
+as masks or blits. The few DOM words (Skip intro, the drag ghost's name, the old tooltip box) become one
 canvas per word (`src/ui/domtext.ts`) shown on a second frame above their DOM boxes, so they land on the grid too.
 **Missing characters** draw a hollow box (every build, plus a once-only console warning in dev or with localStorage
 `lootnight.textcheck` set to 1), never another font's glyph. No face has: Polish ą ć ę ł ń ś ź ż and their capitals
 (ó is there), arrows → ← (and ↑ ↓ in `silkb`, `micro`, `black`, `head`), ▲ ▼ ◆ ♥ ♫ ✕ ≈; `micro`, `black` and `head` also lack ±
 and ². The game asks for two: 👀 in the guild chat's "who is that??" (`systems/lap.ts`) and a ♥ in the middle of a
-string in `data/preemptive.ts` (the phone draws a ♥ itself only at the end of a line). F1 shows `text: atlas` and the
-version on its last line. Tests: `test/atlas.ts` (PNG = JSON = the game's bits, the layout rules, the browser's widths),
-`test/fonts.py` (Chrome at devicePixelRatio 1, 1.25, 1.5 and 2: the taskbar's six tooltips, F1 and Skip intro are the
-same pixels at every scale, each grid pixel one k x k block, no DOM text node, `document.fonts` empty; it prints a hash to
+string in `data/preemptive.ts` (the phone draws a ♥ itself only at the end of a line). The one exception is F1's dev
+panel: a tool, not the game's look, so it is plain DOM text in the system font (Debug below). Tests: `test/atlas.ts` (PNG = JSON = the game's bits, the layout rules, the browser's widths),
+`test/fonts.py` (Chrome at devicePixelRatio 1, 1.25, 1.5 and 2: the taskbar's six tooltips and Skip intro are the
+same pixels at every scale, each grid pixel one k x k block, no DOM text node outside F1's panel, `document.fonts` empty; it prints a hash to
 compare in any other browser). Rejected: loading the PNG back with `getImageData` (a browser that perturbs canvas readback
 would perturb the text: the game keeps the bits as a string and writes them itself); a fallback font for missing
 characters (it is the thing being removed); drawing the DOM words as a second layer under their boxes (the box's
@@ -411,8 +410,31 @@ listening, so her sounds are the most important ones in the game.
 **Title screen** shows `PLAYTEST BUILD v<version>` from `src/config/version.ts` and the night you are on, a two-line
 pitch and "turn the sound on", and Continue with that night ("Continue · Tuesday", from the save) or, with no save,
 Start Monday night. **Saves** (`systems/save.ts`) keep progress only, never a night in progress (the town portal saves what it banks, #243; the town autosaves its own changes, #244), under
-`lootnight.save.v3`; the older keys are removed when the game loads. **Debug** is off by default: F1 opens the panel
-(speed, a button per night, Real life off, the sound board), and Real life off lives only there and is never saved. The panel is four boxes (the live lines at the top, the buttons, the live lines under them, the sound board) read `DEBUG_LIVE_SEC` (0.25 s) apart, and a box is rebuilt only when its words changed; the frame reads the panel's CSS once per word canvas, not every frame. Rebuilding all of it every frame, because the timers on it move every frame, cost a few hundred word canvases a frame and made the whole game stutter and flicker with F1 open (0.180.1). Rejected: one box refreshed less often (each refresh still rebuilt the whole sound board, a stall several times a second). How to hide opens before the
+`lootnight.save.v3`; the older keys are removed when the game loads. **Debug** is off by default: F1 opens the dev panel and closes it; it stays open through a new game.
+
+**The dev panel** (`debugParts` in `ui/panels.ts`, styles `#debug` in `style.css`) is a tool for Paweł and the testers, not
+part of the game's look: plain DOM in the system font (12 px), fixed to the window's top left (the ⇥ button moves it to the
+right), outside the viewport and the pixel picture, so it can hold far more than the atlas's pixel faces could on one screen.
+Five tabs, each with live lines on top (refreshed `DEBUG_LIVE_SEC`, 0.25 s, apart) and its buttons under them:
+- **Night:** clock, phase, pacing, tonight's income; speed x1 x2 x4 x10; play any night Mon to Sun from 20:00; Clock +1 h,
+  Tired +20, Her mood +20, End floor, Skip the launch (while it plays); the stills (Gaoler dies, The Fall); **New player**.
+- **Real life:** her visit and the phone's script; Real life on/off (never saved); her visits (Snack, Chat, Cuddle, Tease,
+  Come to bed, Lap sit, Lean in), her asks (Towel, Wine, Selfie), the phone (Mom, Boss, Courier, Boys), the dog.
+- **Loot:** wallet and floor; Epic item, Legendary, Vault map, Loot goblin, +1000 g and 30 mats.
+- **Sound:** files loaded or failed; every cue grouped by its prefix, with a filter box (loops toggle).
+- **Info:** the frame's scale (x k, dpr, device px, letterbox), present and render ms, the tutorial's and the turn's logs; Show grid.
+
+**New player (wipe save)** takes two clicks within 4 s; it removes `lootnight.save.v3` and `lootnight.prefs` (the tutorial
+bank, the party's and the town chat's decks, the music switch), stops both from writing again, and reloads to the title:
+the game as a first-time player meets it. The playtest log (`lootnight.log`) stays.
+
+Each tab is three boxes (head, live lines, buttons); a box is rebuilt only when its HTML changed, so the buttons are not
+replaced under the pointer and a click always lands. Rejected (2026-12-08, Paweł): the panel drawn in the atlas's pixel
+faces inside the frame (0.180.1 to 0.195.0): hard to read, and too many buttons to fit on one screen. Cut from it then as
+unneeded: a random Visit (the kinds cover it), Bath (Wine starts one), Calm +30 s (Real life off covers it), Hook and Shove
+(enemies do them; `test/positions.ts`), Hixx's joining (every night starts with him now), Unplug, and the `text: atlas`
+line. Their actions stay in `main.ts` for the tests (`test/monkey.py`). Rebuilding the whole panel every frame (before
+0.180.1) made the game stutter; it still refreshes only DEBUG_LIVE_SEC apart. How to hide opens before the
 first Monday and any night with a new tile ([night.md](night.md), Onboarding).
 
 **Her panel is drawn by the renderer** (V4, #69; grid doc 7b): `drawHerLive` in `src/render/page/her.js`, from the

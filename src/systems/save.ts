@@ -15,7 +15,12 @@ const OLD_KEYS = ['lootnight.save.v1', 'lootnight.save.v2'];
 try { OLD_KEYS.forEach(k => localStorage.removeItem(k)); } catch { /* no storage: nothing to clear */ }
 const PERSIST: (keyof GameState)[] = ['failedNights', 'heroes', 'bag', 'bagSize', 'gold', 'mats', 'cash', 'furniture', 'sleepDebt', 'monsters', 'q4', 'owned', 'bestStars', 'record', 'nightsPlayed', 'day', 'mapPath', 'tipsSeen', 'pendingListings', 'pity', 'uid', 'autoSalvage', 'seen', 'curiosSeen', 'goodwill', 'floorCans', 'checkpoints', 'gaolerDown', 'bossTries', 'thrownLast', 'startFloor', 'drops', 'legendaryFound', 'orderSet', 'trees', 'autocast', 'carry', 'herThread', 'boysThread', 'herSeen', 'giftNew', 'giftWorn'];
 
+/** F1's New player: no more writes this page (the reload's pagehide would otherwise put the save back). */
+let frozen = false;
+export function freezeSaves() { frozen = true; }
+
 export function save() {
+  if (frozen) return;
   try {
     const g = S.g as unknown as Record<string, unknown>;
     const data: Record<string, unknown> = { v: 1 };
@@ -47,7 +52,7 @@ function inTownNow(): boolean {
 }
 /** Write the town's fields into the save if they changed since it was written. Returns true when it wrote. */
 export function autosave(): boolean {
-  if (!inTownNow()) return false;
+  if (frozen || !inTownNow()) return false;
   try {
     const snap = townSnap();
     if (onDisk === null) { onDisk = snap; return false; }   // the night's first look: this is the baseline

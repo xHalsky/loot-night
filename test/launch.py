@@ -36,11 +36,12 @@ async def main():
         t0 = await ev("L.launch.t()"); await ev("g.paused = true; 0"); await pg.wait_for_timeout(700); t1 = await ev("L.launch.t()"); await ev("g.paused = false; 0")
         check(abs(t1 - t0) < 0.05, f'pause holds it ({t0:.2f} -> {t1:.2f})')
         # the render time of the title and the login (the frames the desk waits on)
-        await ev("g.debug = true; 0")
+        await ev("g.debug = true; 0"); await pg.wait_for_timeout(400)
+        await pg.evaluate("()=>document.querySelector('#debug nav button[data-arg=info]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}))")   # F1's Info tab: the render time
         ms = {}
         for name, T in (('title', 21.6), ('login', 28.0), ('halsky', 8.5)):
             await ev(f"L.launch.seek({T}); 0"); await pg.wait_for_timeout(1200)
-            txt = await pg.evaluate("()=>[...document.querySelectorAll('.debug canvas.pxt')].map(c=>c.getAttribute('aria-label')).join(' ')")
+            txt = await pg.evaluate("()=>document.getElementById('dbgLive').innerText")
             import re
             m = re.search(r'render ([0-9.]+) ms', txt); ms[name] = float(m.group(1)) if m else -1
             await pg.screenshot(path=f'test/shots/launch_{name}.png')
@@ -59,6 +60,7 @@ async def main():
         check(names[:3] == ['mouse', 'mouse', 'crt'] and 'hdd' not in names and 'hl_hit' in names and 'ps_mod' in names, 'the PC, then Halsky Labs, then Procrastination Studios')
         # the skip: straight to the end, nothing after
         await pg.keyboard.press('F1'); await pg.wait_for_timeout(200)
+        await pg.evaluate("()=>document.querySelector('#debug nav button[data-arg=night]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}))"); await pg.wait_for_timeout(100)   # F1's Night tab: Skip the launch
         await pg.evaluate("()=>{const b=[...document.querySelectorAll('[data-act=dbgSkipLaunch]')][0]; b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}))}")
         await pg.wait_for_timeout(300)
         n_after_skip = await ev("L.launch.fired.length")

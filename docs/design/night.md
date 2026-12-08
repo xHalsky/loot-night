@@ -523,7 +523,7 @@ happening.
     undone by its own trigger:** a Lesson closed with ✕ stays closed until its trigger lets go (`back` asserts its
     trigger every frame, which used to bring it straight back), then it shows once more, then is banked. The guided
     visit (`steps`) never waits forever: `TUT_STEPS_WAIT_SEC` 12 s, then it closes unbanked and shows once more next
-    visit. The pause record shows each banked Lesson's keycap. The F1 overlay logs a click or key that landed on
+    visit. The pause record shows each banked Lesson's keycap. F1's Info tab logs a click or key that landed on
     nothing (`[dead: ...]`).
   - **Pointer:** a meter or a word shows up for the first time. The same arrow and callout, no crawl, **no controls**; it goes after
     long enough to read it (#197: `TUT_POINTER_BASE_SEC` 5 s plus `TUT_POINTER_PER_CHAR` 0.12 s a character of its
@@ -575,7 +575,7 @@ happening.
   - **Bots and sims run with tutorials off:** the headless sims never turn it on, and under automation
     (`navigator.webdriver`, the Playwright bots) it stays off unless a test asks (`window.__lnTutorials`). Seeded
     outputs don't move.
-  - The F1 overlay logs each callout: id, form, the clock, seconds on screen, how it ended (done, shown, got, closed,
+  - F1's Info tab logs each callout: id, form, the clock, seconds on screen, how it ended (done, shown, got, closed,
     passed, dropped, waits), and any dead input (`[dead: ...]`).
   - **Esc closes the top window first, then pauses** (T6, #285; spec `claude/loot-night-esc-closes-first.md`; Paweł). One layer
     stack (`src/ui/layers.ts`), one Esc handler (`escKey` in `main.ts`). A window is anything over the game that takes
@@ -589,7 +589,7 @@ happening.
     Ambient things (Pointers, tooltips, the feed, the hourglass, the away chair) are not windows. **Key repeat is
     ignored** (a held Esc closes one window). **The guard:** a window less than `ESC_GUARD_SEC` 0.35 s old is skipped, so a
     panic press to pause never declines a call. Every X's tooltip reads "Close (Esc)", a Lesson's "Skip this tip (Esc)", the
-    discard card's "Keep (Esc)"; How to play lists "Esc: close the top window, or pause." The F1 overlay logs the last
+    discard card's "Keep (Esc)"; How to play lists "Esc: close the top window, or pause." F1's Info tab logs the last
     Esc presses (window, its age, what happened). Open call (Paweł's): Esc on a ringing call is Decline, the same as its X;
     revisit after the first playtests (the alternative: make it `pass`). Rejected: a hidden exception for the windows
     that cost something (a rule with exceptions is worse than a consistent one with a guard).

@@ -3,6 +3,28 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.197.0 (2026-12-08)
+
+F1's dev panel: tabs, the system font, fewer buttons, New player (#286; spec `claude/loot-night-dev-panel.md`). Built from
+Paweł's reference patches (made against 0.195.0), with the Info tab's dead-input and Esc lines from 0.196.0 carried over.
+
+- **Plain DOM in the system font (12 px), fixed to the window's top left, outside the frame** (a button moves it to the
+  right). It was drawn in the atlas's pixel faces inside the frame: hard to read and too many buttons for one screen. The one
+  exception to "text from the baked atlas only", scoped to F1's panel (Paweł's decision).
+- **Five tabs:** Night, Real life, Loot, Sound, Info. Sound cues are grouped by name prefix with a filter box (typing in it
+  fires no game key). Speed x2 added. Cut: random Visit, Bath, Calm +30 s, Hixx, Hook, Shove, Unplug, `text: atlas`. Their
+  actions stay in `main.ts` for `test/monkey.py`. Kept: Gaoler dies, The Fall.
+- **New player (wipe save):** two clicks within 4 s; removes `lootnight.save.v3` and `lootnight.prefs` (tutorial bank, party
+  and town chat decks, music switch), stops both from writing again (the reload's pagehide would put the save back), reloads
+  to the title. The playtest log stays. F1 stays open through a new game.
+- **Open for Paweł:** F1 is still on in the release build, so a player could wipe their own save in two clicks. Recommended:
+  gate New player behind the same flag as Skip intro. Not done.
+- No rule, number or tuning change. Seeded sims (good and idle, seeds 1 to 3, the 3-night run) byte for byte the same as
+  0.196.0. `npx tsc` clean, `npm test` 63/63; `test/fonts.py`, `sound.py`, `scale.py` pass; `test/launch.py` still fails
+  "every sound decoded" as on 0.195.0; `test/monkey.py` 0 errors, STUCK 1 (as on 0.195.0).
+- Not verified: the system-font look in Firefox, Safari and on a Windows display; the wipe through the real pagehide path
+  there.
+
 ## 0.196.0 (2026-12-08)
 
 **No dead controls in the tutorial; Esc closes the top window first** (#284 T5, #285 T6; specs `claude/loot-night-tutorial-dead-buttons.md` and `claude/loot-night-esc-closes-first.md`, Paweł's brief of 2026-12-08).

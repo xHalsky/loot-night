@@ -53,6 +53,7 @@ async def main():
         now = await pg.evaluate("()=>window.__lootnight.audio.ambienceNow()")
         print('visit ->', now, 'ok' if now is None else 'FAIL'); ok &= now is None
         await pg.keyboard.press('F1'); await pg.wait_for_timeout(300)
+        await pg.evaluate("()=>document.querySelector('#debug nav button[data-arg=sound]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}))"); await pg.wait_for_timeout(300)   # F1's Sound tab
         r = await pg.evaluate("()=>{const e=document.querySelector('.debug').getBoundingClientRect(); return [e.left,e.top,e.width,e.height]}")
         await pg.screenshot(path='test/sound_board.png', clip={'x': r[0], 'y': r[1], 'width': r[2], 'height': r[3]})
         print('ERRORS', errs); ok &= not errs

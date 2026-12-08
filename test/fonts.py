@@ -43,7 +43,7 @@ PXT = """sel => {
   }
   return { at: [x0, y0], out, bad, n };
 }"""
-DOMTEXT = """() => { const out = []; for (const e of document.querySelectorAll('body *')) if (!['SCRIPT','STYLE','TITLE'].includes(e.tagName)) for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent.trim()) out.push((e.id || e.className || e.tagName) + ': ' + n.textContent.trim().slice(0, 30)); return out; }"""
+DOMTEXT = """() => { const out = []; for (const e of document.querySelectorAll('body *')) if (!['SCRIPT','STYLE','TITLE'].includes(e.tagName) && !e.closest('#debug')) for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent.trim()) out.push((e.id || e.className || e.tagName) + ': ' + n.textContent.trim().slice(0, 30)); return out; }"""
 fails = []
 def check(ok, msg): print(('ok   ' if ok else 'FAIL ') + msg); (None if ok else fails.append(msg))
 
@@ -78,10 +78,9 @@ async def run(p, dpr, shots):
         if not bb: check(False, f'dpr {dpr} {name}: nothing on the tooltip layer'); continue
         await grab(name, bb, tip=True)
         await pg.mouse.move(5, 5); await pg.wait_for_timeout(250)
-    await ev("(g.debug = true, 0)"); await pg.wait_for_timeout(700)   # F1 last: its panel sits over the taskbar's left tabs
-    words['f1row'] = await pg.evaluate(PXT, '#dbgBoard > div:last-child')   # "text: atlas · v0.166.0", F1's last line (the panel is taller than the frame; its first rows are off the top)
-    f1 = await pg.evaluate("()=>[...document.querySelectorAll('#dbgBoard > div:last-child canvas.pxt')].map(c=>c.getAttribute('aria-label')).join(' ')")
-    check(f1.startswith('text: atlas') or f1.startswith('text:') and 'atlas' in f1 and 'v0.' in f1, f'dpr {dpr}: F1 says "{f1}"')
+    await ev("(g.debug = true, 0)"); await pg.wait_for_timeout(700)   # F1's dev panel: plain DOM in the system font, outside the frame (exempt from the atlas)
+    f1 = await pg.evaluate("()=>{const d=document.getElementById('debug'); return {txt: d.innerText, atlas: d.querySelectorAll('canvas.pxt').length, inView: !!d.closest('#viewport')}}")
+    check(f1['txt'].startswith('Dev tools') and f1['atlas'] == 0 and not f1['inView'], f'dpr {dpr}: F1 is the dev panel in the system font, outside the frame ({f1["txt"][:30]!r}, {f1["atlas"]} atlas words)')
     dom = await pg.evaluate(DOMTEXT)
     nff = await pg.evaluate("()=>document.fonts.size")
     miss = await pg.evaluate("()=>window.__lnText ? window.__lnText.missing() : null")
@@ -101,7 +100,7 @@ async def main():
     for dpr, (got, dom, nff, miss, errs, warns, words) in res.items():
         ks = {s['k'] for s in got.values()}
         print(f'-- dpr {dpr}: k={sorted(ks)}, {len(got)} text crops')
-        check(len(got) == 6 and all(words.values()), f'dpr {dpr}: six tooltips, F1 and Skip intro were all captured ({sorted(got)}, {sorted(words)})')
+        check(len(got) == 6 and all(words.values()), f'dpr {dpr}: six tooltips and Skip intro were all captured ({sorted(got)}, {sorted(words)})')
         for name, s in got.items(): check(s['bad'] == 0, f'dpr {dpr} {name}: every grid pixel is one k x k block ({s["bad"]} stray device pixels)')
         check(not dom, f'dpr {dpr}: no DOM text node left {dom[:3]}')
         check(nff == 0, f'dpr {dpr}: document.fonts is empty ({nff})')

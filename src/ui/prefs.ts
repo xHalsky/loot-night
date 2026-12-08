@@ -16,7 +16,10 @@ export type TownBank = { clock: number; rng: number; decks: Record<string, { sig
 type Prefs = { music: boolean; tutorial?: TutBank; party?: PartyBank; town?: TownBank };
 let prefs: Prefs = { music: true };
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { /* no storage: the defaults */ }
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch { /* play on unsaved */ } };
+let frozen = false;
+/** F1's New player: the banks (tutorial, party lines, town chat) and the music switch go, as on a first visit; no more writes this page. */
+export function wipePrefs() { frozen = true; try { localStorage.removeItem(KEY); } catch { /* no storage */ } }
+const keep = () => { if (frozen) return; try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch { /* play on unsaved */ } };
 
 /** The music (Age of Judgment's and Excel's) is on; off, the game plays its sounds only. */
 export const musicOn = () => prefs.music;

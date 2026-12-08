@@ -1,5 +1,6 @@
 /* No fonts here (#247): all text is drawn from baked bitmaps (src/text/atlas.ts; the fonts are only the baker's input, tools/fonts).
-   The few DOM words left (F1, Skip intro, the drag ghost's label) become atlas canvases (src/ui/domtext.ts). */
+   The few DOM words left (Skip intro, the drag ghost's label) become atlas canvases (src/ui/domtext.ts). The one exception
+   is F1's dev panel, a tool in the system font (below). */
 *{ box-sizing: border-box; }
 b, strong{ font-weight: 600; }   /* what domtext.ts reads to pick the bold atlas (Silkscreen Bold); nothing is drawn from it */
 html, body{ margin: 0; height: 100%; background: #050407; overflow: hidden; }
@@ -11,7 +12,7 @@ body{ display: flex; align-items: center; justify-content: center; color: #f2e9d
 #pixelsTop{ z-index: 3; }   /* above #stageTop (2): the words of its DOM boxes (ui/domtext.ts) */
 #stage canvas, #stageTop canvas, #phClose{ opacity: 0; }
 #stageTop{ position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; z-index: 2; pointer-events: none; }
-#stageTop > #debug, #stageTop > #skipIntro{ pointer-events: auto; }
+#stageTop > #skipIntro{ pointer-events: auto; }
 #stage{ position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; display: flex; background: #0d0a12; overflow: hidden; }
 canvas{ image-rendering: pixelated; display: block; }
 canvas.pxt{ display: inline-block; vertical-align: -4px; margin-top: -2px; margin-bottom: -2px; }   /* a word of atlas text (ui/domtext.ts, #247) */
@@ -132,13 +133,41 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; }
 .grid2 b{ font-size: 20px; }
 .near{ border: 2px solid #3a2f47; background: #241b2e; padding: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 .sil{ display: inline-block; margin: 0 3px; padding: 2px 6px; background: #34244f; border: 2px solid #b98cff; color: #b98cff; }
-#debug{ position: absolute; left: 6px; bottom: 6px; z-index: 30; }
-.debug{ width: 500px; background: rgba(0,0,0,.9); border: 2px solid #6fe0ff; padding: 6px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
-.debug .dbgPart{ display: contents; }
-.debug .row{ flex-wrap: wrap; }
-.debug .row .btn{ flex: 1; }
-.debug .sfx-board{ flex-wrap: wrap; max-height: 132px; overflow-y: auto; gap: 2px; }
-.debug .sfx-board .btn{ flex: 0 0 auto; padding: 1px 4px; font-size: 10px; }
+/* F1's dev panel: a tool, not the game's look. Plain DOM in the system font, fixed to the window (not the 640 x 360 grid),
+   outside the pixel picture: the only browser text in the game, on purpose (#247 keeps the game's own text atlas-only). */
+#debug{ position: fixed; left: 8px; top: 8px; z-index: 50; width: 440px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); display: flex; pointer-events: auto; }
+#debug.right{ left: auto; right: 8px; }
+#debug .debug{ display: flex; flex-direction: column; width: 100%; min-height: 0; background: rgba(16, 14, 22, .96); border: 1px solid #3d3850; border-radius: 8px;
+  font: 12px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e6e2ee; user-select: text; -webkit-user-select: text; }
+#debug .dbgHead{ display: flex; align-items: center; gap: 8px; padding: 8px 10px 4px; }
+#debug .dbgHead b{ font-size: 13px; font-weight: 600; }
+#debug .dbgHead .dim{ flex: 1; }
+#debug nav{ display: flex; gap: 2px; padding: 0 8px; border-bottom: 1px solid #3d3850; }
+#debug nav .btn{ background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 10px; color: #a9a3b8; font-weight: 500; }
+#debug nav .btn:hover{ color: #fff; }
+#debug nav .btn.on{ color: #fff; border-bottom-color: #f2b84b; }
+#debug .live{ padding: 8px 10px; background: rgba(255,255,255,.03); border-bottom: 1px solid #2c2838; font-variant-numeric: tabular-nums; }
+#debug .live:empty{ display: none; }
+#debug .kv{ display: grid; grid-template-columns: 72px 1fr; gap: 8px; }
+#debug .kv > span:first-child{ color: #8e88a0; }
+#debug .log{ margin: 2px 0 4px 80px; font: 11px/1.35 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #b9b3c8; }
+#debug .body{ padding: 6px 10px 10px; overflow-y: auto; min-height: 0; }
+#debug section{ margin-top: 8px; }
+#debug h4{ margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #8e88a0; }
+#debug .row{ display: flex; flex-wrap: wrap; gap: 4px; }
+#debug .btn{ min-height: 0; font: inherit; padding: 4px 9px; background: #262233; border: 1px solid #3d3850; border-radius: 5px; color: #e6e2ee; line-height: 1.3; }
+#debug .btn:hover{ border-color: #f2b84b; }
+#debug .btn.on{ background: #3a2f52; border-color: #f2b84b; }
+#debug .btn.gold{ border-color: #f2b84b; color: #f2b84b; }
+#debug .btn.danger{ background: #3a1a22; border-color: #b04050; color: #ffb3bd; }
+#debug .btn.danger:hover{ border-color: #ff6b7d; }
+#debug .btn.icon{ padding: 2px 8px; }
+#debug .btn.sfx{ padding: 2px 7px; font-size: 11px; }
+#debug p{ margin: 6px 0 0; }
+#debug .dim{ color: #8e88a0; }
+#debug .bad{ color: #ff8a80; }
+#debug input{ width: 100%; margin-top: 6px; padding: 5px 8px; font: inherit; color: #e6e2ee; background: #0d0b12; border: 1px solid #3d3850; border-radius: 5px; outline: none; }
+#debug input:focus{ border-color: #f2b84b; }
 
 /* Apartment map */
 

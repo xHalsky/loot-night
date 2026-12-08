@@ -21,13 +21,13 @@ import {  S, N, initialState, isCall } from './core/state';
 import { startLoop, step } from './core/loop';
 import { drawMonitor, MON_W, MON_H } from './ui/monitor';
 import { drawDoor, doorHit, doorRect, DOOR_W, DOOR_H } from './ui/door';
-import { hover, tooltipHtml, entryIcon, debugParts } from './ui/panels';
+import { hover, tooltipHtml, entryIcon, debugParts, dbg, type DbgTab } from './ui/panels';
 import { itemTipLines, popView } from './render/itemCard';
 import { toggleHeadset } from './systems/apartment';
 import { bufferInfo, loopSeamStep, initAudio, ambience, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
 import { blinkLit, blinkAge, blinkOnceAge } from './ui/attention';
 import { DOWN_LOOK, heroFell } from './systems/downfx';
-import { musicOn, toggleMusic } from './ui/prefs';
+import { musicOn, toggleMusic, wipePrefs } from './ui/prefs';
 import { nightHeld, nudgeLetsGo, nudgeAge, letsGoHint } from './ui/hold';
 import * as hold from './ui/hold';
 import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS } from './data/heroes';
@@ -65,7 +65,7 @@ import { caughtTick, caughtT, caughtEnd, caughtShot } from './render/caughtView'
 import { dogStroked, DOG_SPOTS } from './render/dogView';
 import { GRID_W, GRID_H, STAGE_K, gridScale } from './render/grid';
 import { atlasize } from './ui/domtext';
-import { presentInit, presentFit, present, presentStill, presentMs, canvasXY, frameXY, pxPicture, presentLayers, presentScale, toggleGrid } from './ui/present';
+import { presentInit, presentFit, present, presentMs, canvasXY, frameXY, pxPicture, presentLayers, presentScale, toggleGrid } from './ui/present';
 import { maxHp } from './systems/stats';
 import { swapHeroes, ensureParty, hookLine, shoveLine } from './systems/positions';
 import { toggleAutocast, buyNode, respec } from './systems/tree';
@@ -95,7 +95,7 @@ import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
 import { proOn, proStart, proUpdate, proAdvance, proChoose, proSkip, proLineDone, proStep } from './systems/prologue';
 import { prologueView } from './render/prologueView';
-import { load, save, wipeSave, hasSave, savedDay, autosave } from './systems/save';
+import { load, save, wipeSave, freezeSaves, hasSave, savedDay, autosave } from './systems/save';
 import { VERSION } from './config/version';
 import { versionLine } from './config/placeholders';
 import { addMood } from './systems/meters';
@@ -176,13 +176,13 @@ stage.innerHTML = `
 const viewport = document.getElementById('viewport')!;
 viewport.insertAdjacentHTML('beforeend', `<canvas id="pixels"></canvas><div id="stageTop">
   <button id="skipIntro" data-act="skipIntro" aria-label="Skip intro (testing only: straight to the town, no boot, no chat)">Skip intro ›</button>
-  <div id="debug"><div class="debug"><div id="dbgTop" class="dbgPart"></div><div id="dbgBtns" class="dbgPart"></div><div id="dbgBot" class="dbgPart"></div><div id="dbgBoard" class="dbgPart"></div></div></div>
   <div id="tooltipLayer"></div>
   <div id="ghost"></div></div><canvas id="pixelsTop"></canvas>`);
 const stageTop = document.getElementById('stageTop')!;
 atlasize(document.getElementById('skipIntro')!, 'silkb');   // #247: its words are the atlas's, like all text
 presentInit(document.getElementById('pixels') as HTMLCanvasElement, [stage, stageTop], document.getElementById('pixelsTop') as HTMLCanvasElement);
-presentStill(document.getElementById('debug')!);   // F1's CSS never changes while it is up: read once per word canvas
+// F1's dev panel: plain DOM in the system font, outside the viewport and the pixel picture (a tool, not the game's look)
+document.body.insertAdjacentHTML('beforeend', `<div id="debug" style="display:none"><div class="debug"><div id="dbgTabs"></div><div id="dbgLive" class="live"></div><div id="dbgBody" class="body"></div></div></div>`);
 
 const el = (id: string) => document.getElementById(id)!;
 const doorCtx = (el('doorCanvas') as HTMLCanvasElement).getContext('2d', { willReadFrequently: true })!;   // on the CPU: her panel reads it back every frame (V4)
@@ -193,7 +193,8 @@ function setHtml(id: string, html: string) {
   if (cache.get(id) === html) return;
   cache.set(id, html);
   el(id).innerHTML = html;
-  atlasize(el(id), id.startsWith('dbg') ? 'micro' : 'tiny');   // #247: the browser draws no text; each word is a canvas cut from the atlas
+  if (id.startsWith('dbg')) { if (id === 'dbgBody') filterSfx(); return; }   // F1's dev panel is plain text in the system font
+  atlasize(el(id), 'tiny');   // #247: the browser draws no text; each word is a canvas cut from the atlas
 }
 
 // ---------- Scale the 1280x720 stage to the window ----------
@@ -340,7 +341,7 @@ prologueCanvas.addEventListener('pointerleave', () => { proHot = -1; });
 // ---------- Actions ----------
 const actions: Record<string, (arg: string) => void> = {
   newGame: () => {
-    wipeSave(); S.g = initialState(); plog('newgame', {}); const day = (window as unknown as { __lnDay?: number }).__lnDay;
+    const dev = S.g.debug; wipeSave(); S.g = initialState(); S.g.debug = dev; plog('newgame', {}); const day = (window as unknown as { __lnDay?: number }).__lnDay;   // F1 stays open through a new game
     S.g.day = day ?? 0;   // __lnDay: the tests start on a later night (test only)
     if (day == null && tutLive() && !tutFlagged('prologue')) { prologueBegin(); return; }   // the opener (#271): the first time, before the launch
     startNight();
@@ -450,9 +451,18 @@ const actions: Record<string, (arg: string) => void> = {
   shopBuy: a => { if (shopBuy(a as ShopId)) shopFlashed(a); else sfx.bad(); },
   phScroll: a => { if (a === 'end') phScroll.reset(); else phScroll.wheel(Number(a)); },   // the chip back to the newest (#140)
   // Debug (F1)
-  dbgSpeed: a => { S.g.timeScale = Number(a); },
-  dbgLife: () => { S.g.realLifeOff = !S.g.realLifeOff; },
-  dbgGrid: () => toggleGrid(),   // #229: Show grid, a line between grid pixels every 8
+  dbgTab: a => { dbg.tab = a as DbgTab; dbgNow(); },
+  dbgSide: () => { dbg.right = !dbg.right; dbgNow(); },
+  // New player: the progress save and the prefs' banks (tutorial, party lines, town chat, music) go, then a reload to the
+  // title. A second click within 4 s does it; nothing is written after (save.ts and prefs.ts stop writing). The playtest log stays.
+  dbgWipe: () => {
+    const now = performance.now();
+    if (dbg.wipeArmed < now) { dbg.wipeArmed = now + 4000; dbgNow(); setTimeout(dbgNow, 4050); return; }
+    freezeSaves(); wipeSave(); wipePrefs(); location.reload();
+  },
+  dbgSpeed: a => { S.g.timeScale = Number(a); dbgNow(); },
+  dbgLife: () => { S.g.realLifeOff = !S.g.realLifeOff; dbgNow(); },
+  dbgGrid: () => { toggleGrid(); dbgNow(); },   // #229: Show grid, a line between grid pixels every 8
   fullscreen: () => toggleFullscreen(),   // #52, 1.1: nobody is home
   dbgVisit: a => triggerVisitNow((a || undefined) as VisitKind | undefined),
   dbgAsk: a => { const n = N(), ap = n.apt; if (n.visit.stage !== 'idle') return; ap.activity = a === 'wine' ? 'bath' : 'shower'; ap.room = 'bathroom'; ap.moving = 0; ap.asleep = false; ap.t = 60; ap.cued = false; startAsk(a as 'towel' | 'wine'); },
@@ -855,7 +865,7 @@ document.addEventListener('pointerdown', ev => {
   const t = target.closest('[data-act]') as HTMLElement | null;
   if (!t) return;
   const act = t.dataset.act!;
-  if (!S.g.night && !['newGame', 'continue', 'startNight', 'morning', 'skipIntro'].includes(act)) return;
+  if (!S.g.night && !['newGame', 'continue', 'startNight', 'morning', 'skipIntro', 'dbgTab', 'dbgSide', 'dbgWipe', 'dbgSfx', 'dbgGrid'].includes(act)) return;
   ev.preventDefault();
   if (t.dataset.tip) hover.key = '';   // the button you just used: its tooltip goes (it may be gone, e.g. a chat in the phone)
   actions[act]?.(t.dataset.arg ?? '');
@@ -915,6 +925,7 @@ window.addEventListener('keydown', ev => {
   initAudio();
   const g = S.g;
   if (ev.key === 'F1') { ev.preventDefault(); g.debug = !g.debug; return; }
+  if ((ev.target as HTMLElement).closest?.('#debug input')) return;   // typing in the dev panel's filter is not the game's keys
   if (ev.key === 'F11' && canFullscreen()) { ev.preventDefault(); if (!ev.repeat) toggleFullscreen(); return; }   // #229: the page's own fullscreen (the browser's F11 isn't the Fullscreen API)
   if (proOn()) { if (!ev.repeat && (ev.key === ' ' || ev.key === 'Enter')) { ev.preventDefault(); const was = proLineDone(), st = proStep(); proAdvance(); if (was && proStep() !== st) sfx.click(); } return; }   // the opener (#271): Space or Enter finishes the line, then goes on
   if (g.screen === 'title') { if (!ev.repeat && !['Shift', 'Control', 'Alt', 'Meta', 'F11'].includes(ev.key)) { ev.preventDefault(); titlePress(); } return; }   // any key (#195)
@@ -1819,8 +1830,24 @@ function drawDebug(now: number) {
   if (now - dbgLiveAt < T.DEBUG_LIVE_SEC * 1000) return;
   dbgLiveAt = now;
   const p = debugParts();
-  for (const [id, html] of [['dbgTop', p.top], ['dbgBtns', p.btns], ['dbgBot', p.bot], ['dbgBoard', p.board]]) setHtml(id, html);
+  box.classList.toggle('right', dbg.right);
+  for (const [id, html] of [['dbgTabs', p.tabs], ['dbgLive', p.live], ['dbgBody', p.body]]) setHtml(id, html);
 }
+/** The Sound tab's filter: hides the cues (and empty groups) that don't contain the typed text. */
+function filterSfx() {
+  const f = document.getElementById('dbgSfxFilter') as HTMLInputElement | null; if (!f) return;
+  f.value = sfxFilter;
+  const q = sfxFilter.trim().toLowerCase();
+  for (const s of el('dbgBody').querySelectorAll('section')) {
+    let any = false;
+    for (const b of s.querySelectorAll<HTMLElement>('button[data-act="dbgSfx"]')) { const hit = !q || (b.dataset.arg ?? '').toLowerCase().includes(q); b.style.display = hit ? '' : 'none'; any ||= hit; }
+    (s as HTMLElement).style.display = any ? '' : 'none';
+  }
+}
+let sfxFilter = '';
+document.addEventListener('input', ev => { const t = ev.target as HTMLElement; if (t.id === 'dbgSfxFilter') { sfxFilter = (t as HTMLInputElement).value; filterSfx(); } });
+/** Force the next drawDebug to rebuild (a click on a tab or a switch shows at once, not DEBUG_LIVE_SEC later). */
+const dbgNow = () => { dbgLiveAt = -1e9; };
 
 plogLoad();   // the playtest log of earlier sessions (#275)
 startLoop(render);
