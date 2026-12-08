@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { readFileSync, existsSync } from 'node:fs';
-import { missingOwnArt } from './src/config/placeholders.ts';
+import { missingOwnArt, PLACEHOLDER_ART, AI_PLACEHOLDERS, carriesBytes } from './src/config/placeholders.ts';
 
 /** The redesign's renderer: the mockup page's modules (src/render/page, in the order of its ORDER file) share one
  *  scope, as they did on the page, so they are concatenated into one module with src/render/facade.js at the end.
@@ -41,7 +41,15 @@ function placeholderGuard(mode: string): Plugin {
       if (mode === 'release' && miss.length) this.error(`Release build refused: placeholder art without its own file:\n${miss.map((a) => `  ${a.id}: ${a.what}\n    needs ${a.own} (the final art, native size); the stand-in is ${a.placeholder}`).join('\n')}`);
     },
     // and with every own/ file in, a release still carries no placeholder's bytes: each one loads as nothing (#256, 6.3c)
-    load(id) { if (mode === 'release' && /[\\/]assets[\\/].*[\\/]placeholder[\\/]/.test(id.split('?')[0])) return 'export default ""'; return null; },
+    // the last line of defence: AI art never ships. Whatever the rest of this guard let through, a release whose finished bundle
+    // carries an AI placeholder's bytes is refused (LN_ART_NOBLANK=1 turns the blanking off, so the test can prove this check trips)
+    generateBundle(_o, bundle) {
+      if (mode !== 'release') return;
+      const built = Object.values(bundle).map((c) => (c.type === 'chunk' ? c.code : typeof c.source === 'string' ? c.source : Buffer.from(c.source).toString('latin1'))).join('');
+      const leaked = PLACEHOLDER_ART.filter((a) => AI_PLACEHOLDERS.includes(a.id) && existsSync(a.placeholder) && carriesBytes(built, readFileSync(a.placeholder).toString('base64')));
+      if (leaked.length) this.error(`Release build refused: AI placeholder art is in the bundle:\n${leaked.map((a) => `  ${a.id}: ${a.placeholder}`).join('\n')}\nAI art never ships. Put the final art in ${leaked.map((a) => a.own).join(', ')}.`);
+    },
+    load(id) { if (mode === 'release' && process.env.LN_ART_NOBLANK !== '1' && /[\\/]assets[\\/].*[\\/]placeholder[\\/]/.test(id.split('?')[0])) return 'export default ""'; return null; },
   };
 }
 

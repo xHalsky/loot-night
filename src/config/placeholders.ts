@@ -12,8 +12,15 @@ export interface PlaceholderArt { id: string; what: string; placeholder: string;
 export const PLACEHOLDER_ART: PlaceholderArt[] = [
   { id: 'gaoler_thrown_out', what: "the Gaoler's thrown-out still (6.3)", placeholder: 'src/assets/scenes/placeholder/gaoler_thrown_out.png', own: 'src/assets/scenes/own/gaoler_thrown_out.png' },
   { id: 'gaoler_dead', what: "the Gaoler's first-kill still (6.5)", placeholder: 'src/assets/scenes/placeholder/gaoler_dead.png', own: 'src/assets/scenes/own/gaoler_dead.png' },
+  { id: 'intro_scene_default', what: "AI PLACEHOLDER: the opener's picture of her, default (0.200.0; an AI direction test processed to her 16 colours, 410 x 242)", placeholder: 'src/assets/scenes/placeholder/intro_scene_default.png', own: 'src/assets/scenes/own/intro_scene_default.png' },
+  { id: 'intro_scene_liar', what: "AI PLACEHOLDER: the opener's picture of her, the smirk for line 4b only (0.200.0; same)", placeholder: 'src/assets/scenes/placeholder/intro_scene_liar.png', own: 'src/assets/scenes/own/intro_scene_liar.png' },
   { id: 'the_fall', what: 'the premise still (parked: out of the game until W7, the first descent to floor 6)', parked: 'W7', placeholder: 'src/assets/scenes/placeholder/the_fall.png', own: 'src/assets/scenes/own/the_fall.png' },
 ];
+/** AI art never ships (0.200.0): the listed placeholders that ARE AI images, by id. A release build is refused if the finished bundle
+ *  carries the bytes of any of them (vite.config.ts, placeholderGuard's generateBundle), whatever else lets it through. */
+export const AI_PLACEHOLDERS = ['intro_scene_default', 'intro_scene_liar'];
+/** Does the built text carry this file's bytes? (a run of its base64 from the middle of the file, as the single-file build inlines it) */
+export const carriesBytes = (built: string, base64: string) => built.includes(base64.slice(400, 480));
 /** The listed assets whose own/ file is missing under `root` (the repo's root; the test points it elsewhere). A parked one is
  *  not asked for: nothing in the game plays it. */
 export function missingOwnArt(exists: (path: string) => boolean, root = '.'): PlaceholderArt[] { return PLACEHOLDER_ART.filter(a => !a.parked && !exists(`${root}/${a.own}`)); }

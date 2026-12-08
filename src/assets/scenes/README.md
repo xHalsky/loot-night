@@ -7,3 +7,11 @@ Full-picture stills, drawn 1:1 on the battle area (334 x 232 on the grid), alrea
   `src/config/placeholders.ts` (`PLACEHOLDER_ART`). **Placeholders never ship publicly:** `npm run build:release` refuses to build
   while a listed asset has no `own/` file, and playtest builds say "placeholder art" on the title's version line.
 - The fake pass is not run on final art.
+
+## The opener's two pictures (0.200.0)
+
+`placeholder/intro_scene_default.png` and `placeholder/intro_scene_liar.png` are **AI placeholders** (AI direction tests processed to a
+16-colour look; Paweł replaces them with his own art). They are 410 x 242, the scene frame's art area, drawn 1:1 in their own colours
+(never recoloured, re-dithered or scaled). Default is every line; liar is line 4b only. They are listed in `config/placeholders.ts`
+and `AI_PLACEHOLDERS` there: the release build is refused while either has no `own/` file, and again if either one's bytes are in
+the finished bundle. Playtest builds carry them.

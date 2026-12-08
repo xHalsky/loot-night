@@ -2,10 +2,10 @@
 // and passes once it has one; a playtest build always builds and says "placeholder art" on the title's version line.
 // The builds are real (vite, to a temp folder); LN_ART_ROOT points the own/ check at a temp tree, so nothing in the repo moves.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, copyFileSync, rmSync, existsSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PLACEHOLDER_ART, missingOwnArt, versionLine } from '../src/config/placeholders';
+import { PLACEHOLDER_ART, AI_PLACEHOLDERS, carriesBytes, missingOwnArt, versionLine } from '../src/config/placeholders';
 
 let fails = 0;
 const ok = (c: boolean, m: string) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}`); if (!c) fails++; };
@@ -27,7 +27,10 @@ try {
   const r1 = build('release', bare), out1 = r1.stdout + r1.stderr;
   ok(r1.status !== 0, 'the release build is refused while a placeholder has no own/ file');
   ok(LIVE.every(a => out1.includes(a.id) && out1.includes(a.own)) && PLACEHOLDER_ART.filter(a => a.parked).every(a => !out1.includes(a.own)), 'and names each missing asset and the file it needs (not a parked one)');
-  for (const a of LIVE) { const f = join(root, a.own); mkdirSync(join(f, '..'), { recursive: true }); copyFileSync(a.placeholder, f); }
+  // a stand-in own/ file for each; an AI placeholder's own file is NOT a copy of it (that would be the AI art shipping): a 1 x 1 PNG
+  const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+  const own = (a: { id: string; own: string; placeholder: string }, ai: boolean) => { const f = join(root, a.own); mkdirSync(join(f, '..'), { recursive: true }); if (ai) writeFileSync(f, PIXEL); else copyFileSync(a.placeholder, f); };
+  for (const a of LIVE) own(a, AI_PLACEHOLDERS.includes(a.id));
   const r2 = build('release', root);
   ok(r2.status === 0, 'the release build goes through once every own/ file it asks for exists (a parked one needs none)' + (r2.status === 0 ? '' : '\n' + (r2.stdout + r2.stderr).split('\n').slice(-8).join('\n')));
   const r3 = build(null, bare);
@@ -38,5 +41,15 @@ try {
   const rel = html('out-release-' + root.length), play = html('out-play-' + bare.length);
   ok(PLACEHOLDER_ART.every(a => !rel.includes(mark(a))), 'the release build carries none of the placeholders\' bytes (a parked one too)');
   ok(PLACEHOLDER_ART.every(a => play.includes(mark(a))), 'the playtest build carries them');
+  // AI art never ships (0.200.0): the two opener pictures are AI placeholders. With everything else in order a release is built
+  // and carries neither; and when one DOES get in (the blanking turned off, as if that guard were gone),
+  // the release is refused and names it.
+  ok(AI_PLACEHOLDERS.length === 2 && AI_PLACEHOLDERS.every(id => PLACEHOLDER_ART.some(a => a.id === id && !a.parked)), 'both opener pictures are listed as AI placeholders, not parked');
+  ok(AI_PLACEHOLDERS.every(id => !carriesBytes(rel, readFileSync(PLACEHOLDER_ART.find(a => a.id === id)!.placeholder).toString('base64'))), 'clean case: the release carries neither AI placeholder');
+  const leakRoot = join(tmp, 'leak');
+  for (const a of LIVE) { const f = join(leakRoot, a.own); mkdirSync(join(f, '..'), { recursive: true }); copyFileSync(a.placeholder, f); }   // every own/ file exists, so the missing-own check passes
+  const r4 = spawnSync(vite, ['build', '--mode', 'release', '--outDir', join(tmp, 'out-leak'), '--emptyOutDir'], { encoding: 'utf8', env: { ...process.env, LN_ART_ROOT: leakRoot, LN_ART_NOBLANK: '1', VITE_CONFIG_NATIVE_IGNORE_WARNING: 'true' } });   // NOBLANK: the placeholders' bytes are let into the bundle, as if the guard that blanks them were gone
+  const out4 = r4.stdout + r4.stderr;
+  ok(r4.status !== 0 && /AI placeholder art is in the bundle/.test(out4) && AI_PLACEHOLDERS.every(id => out4.includes(id)), 'leak case: the release is refused when an AI placeholder is in the bundle, and names both' + (r4.status === 0 ? ' (it built!)' : ''));
 } finally { rmSync(tmp, { recursive: true, force: true }); }
 if (fails) { console.log(`FAIL ${fails} check(s)`); process.exit(1); }

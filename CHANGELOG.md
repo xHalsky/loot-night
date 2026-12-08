@@ -3,6 +3,53 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.200.0 (2026-12-08)
+
+The scene frame: the opener on a reusable 90s dating-sim frame, with the two placeholder pictures (#288, the design chat's
+handoff, `claude/loot-night-scene-frame.md`). The lines, the choice, the sound, the banking and the skip rules are unchanged.
+
+- **The frame** (`render/page/sceneframe.js`, `PK.sceneFrame`): 640 x 360, her 16 PC-98 colours. The picture in a framed window
+  (art 410 x 242, 1:1), the when card (WEEK 1, the day, the time large, the week strip with three stars a day), her card
+  (portrait, BABE, her mood word, Activity, Mood hearts, Goodwill with its marks, Patience, a map pin and where she is), the
+  dialogue window (her name on a pink tab, lined paper, a blinking ▶), and the answers as a menu over the picture. Every field
+  of both cards can be hidden per scene (`hide`), and her card's rows close up. `render/sceneFrameView.ts` reads the cards from
+  the live state; the opener overrides only its clock (19:58) and has no night yet (Mood and Patience full).
+- **Fonts, checked first:** the atlas had Jersey 10 (`head`, cap 10, 18.67 px) and 16 px faces, but no heart, ▶, moon or pin in
+  any pixel face and nothing large enough for the clock. Baked **Jersey 15** as `headL` (27 px, cap 15, a font pixel = a grid
+  pixel, OFL, `src/assets/fonts/jersey15-*`); the dialogue and answers use Jersey 10 (DotGothic16's thin i and l read as one
+  stroke: "Llar"). The heart, ▶, moon, pin and stars are 1-bit sprites. Stills at 1x and 3x: `test/shots/scene_font_*.png`.
+- **The pictures:** `src/assets/scenes/placeholder/intro_scene_default.png` (every line) and `intro_scene_liar.png` (line 4b
+  only), 410 x 242, drawn as they are: the frame does not recolour, re-dither or scale them. Swap between them is the 8 x 8
+  Bayer dissolve, `PROLOGUE_DISSOLVE_SEC` 0.3 s (line 5 goes back the same way). No blink, no flicker, no TV light over the
+  picture: `PROLOGUE_BLINK_*`, `render/page/prologue.js` and `prologue_img.js` (the old code-drawn pictures) are gone.
+- **Input:** a click, Space or Enter finishes a line and the next press goes on (the guard is unchanged). In the menu hovering a
+  row or the up and down arrows move the heart (it stays where it is when the pointer leaves), a click, Enter or Space picks
+  the heart's answer, 1 and 2 pick directly. The opener still takes its own input only (the topmost modal), the testers' Skip
+  intro still skips it, bots and sims never play it.
+- **AI art never ships:** both pictures are AI placeholders, listed in `config/placeholders.ts` (`AI_PLACEHOLDERS`). The release
+  build was already refused while a listed placeholder has no `own/` file and loaded each as nothing; now it is also refused,
+  naming the file, if either one's bytes are in the finished bundle (`vite.config.ts`, `generateBundle`). `test/placeholder.ts`
+  shows both: the release without them builds, and with the blanking switched off (`LN_ART_NOBLANK=1`) it is refused.
+  Playtest builds carry them and say "placeholder art".
+- **Tests:** `test/prologue.py` follows the new frame (menu hover and click, the dissolve, the picture on screen in its own
+  colours, all five ways to pick); new `test/sceneframe.py` shows the frame with four card fields hidden and the rest
+  unchanged; `test/scripts/sceneframe_stills.py` makes the stills. Non-gameplay: the seeded sims (good and idle, seeds 1 to 3,
+  and a 3-night run) are byte for byte the same as before.
+- **Flags for Paweł / the design chat (not silent wins):**
+  1. `intro-scene-default-410.png` was not attached; `intro-scene-snaptest-410.png` came in its place. Built with it as the
+     default (the open-eyed neutral; the other file is the half-lidded smirk). Say if that is wrong.
+  2. The pictures' 15 colours are not the game's PC-98 hexes (e.g. #d5354f, #2f131e, #a280c2 against #d23c5a, #331122,
+     #aa88cc). Matching them would recolour them, so they are drawn raw. Decide: re-snap the art to the game's palette, or
+     bring the palette to the art.
+  3. The save keeps only the best star grade, not one per night, so the week strip's stars are all empty (what the opener
+     needs); the frame already draws filled ones when a per-night record exists.
+  4. Her panel has hearts and a Goodwill bar but no "Patience bar": Mood (five hearts) and Patience (a smooth bar) both read her
+     one mood meter (hearts = ceil((100 - mood) / 20), the bar = (100 - mood) / 100). Tell me if Patience should be something else.
+  5. The spec's "pink" is the mockups' hot pink, the palette's `rose`; the palette's `pink` is a dusty tone. Built to the mockups.
+  6. Her portrait is a 40 x 40 crop of the default picture's face (no separate portrait art yet).
+  7. Found on the way, not fixed: the monkey run reports a missing glyph, U+1F440 (an eyes emoji) in the guild chat line in
+     `systems/lap.ts`, drawn as a hollow box. Pre-existing; its own Issue.
+
 ## 0.199.0 (2026-12-08)
 
 The first boot's phone sits higher, so Let's go shows (Fixes #287, Paweł's report with screenshots).

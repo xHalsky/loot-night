@@ -1,8 +1,8 @@
-# The opener (#271; claude/loot-night-prologue.md section 1): a new game's first time goes title, opener, launch; it types
-# her lines in, a click or Space finishes one and the next press goes on, the choice's two pills change only line 4 (the
-# raised eyebrow), no skip on its first view for a player (the tester's button skips), her TV and the pad play, it fades to
+# The opener (#271; claude/loot-night-prologue.md section 1; the scene frame's look from 0.200.0): a new game's first time goes
+# title, opener, launch; it types her lines in, a click or Space finishes one and the next press goes on, the choice is a menu
+# over the picture (mouse, arrows + Enter, Space, 1 and 2) and changes only line 4b (the smirk picture), no skip on its first view for a player (the tester's button skips), her TV and the pad play, it fades to
 # void into the launch, and it is banked: a second new game goes title, launch. Under automation it doesn't play unless
-# the tests turn the tutorials on (window.__lnTutorials). Stills: test/shots/prologue_*.png (both states). Run after
+# the tests turn the tutorials on (window.__lnTutorials). Stills: test/shots/prologue_*.png. Run after
 # `npm run build`.
 import asyncio, os, json
 from playwright.async_api import async_playwright
@@ -30,6 +30,11 @@ async def until(pg, js, secs=8):
 async def enter(pg):
     await pg.keyboard.press('Enter')
 
+# a pixel where the two pictures differ (so the page's canvas shows which one is up)
+from PIL import Image as _I
+_a = _I.open('src/assets/scenes/placeholder/intro_scene_default.png').convert('RGB'); _b = _I.open('src/assets/scenes/placeholder/intro_scene_liar.png').convert('RGB')
+DIFF = next((x, y, ','.join(map(str, _a.getpixel((x, y)))), ','.join(map(str, _b.getpixel((x, y))))) for y in range(100, 242) for x in range(150, 300) if _a.getpixel((x, y)) != _b.getpixel((x, y)))
+
 async def main():
     os.makedirs('test/shots', exist_ok=True)
     async with async_playwright() as p:
@@ -48,8 +53,8 @@ async def main():
             check(seam is not None and seam[0] < seam[1] * 1.5 and loop is not None and abs(loop[1] - loop[0] - 64) < 0.01, f'the pad loops without a click ({seam and [round(x, 4) for x in seam]}), 64 s ({loop})')
             await pg.wait_for_timeout(300)
             check(await ev("L.prologue.step()") == 0, 'line 1 is up')
-            v = await ev("L.prologue.view()")
-            check(v['line'] == 'Hey, you. Long day?' and v['pic'] == 'smile' and not v['done'], f"her first line, typing ({v['n']} characters in)")
+            v = await ev("L.prologue.view().say")
+            check(v['line'] == 'Hey, you. Long day?' and v['n'] < len(v['line']) and not v['done'] and await ev("L.prologue.view().imgFrom === null && !!L.prologue.view().img"), f"her first line, typing ({v['n']} characters in), the default picture up")
             await pg.mouse.click(640, 200); await pg.wait_for_timeout(60)
             check(await ev("L.prologue.done()") and await ev("L.prologue.step()") == 0, 'a click finishes the line being typed')
             await pg.screenshot(path=f'test/shots/prologue_line1.png')
@@ -62,18 +67,26 @@ async def main():
                 await pg.wait_for_timeout(500); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1700)
             check(await ev("L.prologue.step()") == 2, 'line 3 is the choice')
             await pg.wait_for_timeout(1700)
-            check(len(await ev("L.prologue.hits()")) == 2, 'two pink pills')
-            await pg.keyboard.press('Space'); await pg.wait_for_timeout(100)
-            check(await ev("L.prologue.step()") == 2, 'Space does not choose for you')
+            check(len(await ev("L.prologue.hits()")) == 2 and await ev("L.prologue.choosing()"), 'the menu is up: two rows over the picture')
+            check(await ev("L.prologue.view().menu.sel") == 0 and await ev("L.prologue.view().say.sub") == 'What do you say?', 'the heart starts on the first answer; her question stays with "What do you say?" under it')
             await pg.screenshot(path='test/shots/prologue_choice.png')
             h = (await ev("L.prologue.hits()"))[choice]
-            await pg.mouse.click((h['x'] + h['w'] / 2) * 2, (h['y'] + h['h'] / 2) * 2); await pg.wait_for_timeout(300)
-            check(await ev("L.prologue.step()") == 3, f'pill {choice + 1} chosen')
-            v = await ev("L.prologue.view()")
-            check((v['pic'] == 'brow') == (choice == 1), f"only the \"all yours\" answer raises the eyebrow ({v['pic']})")
-            await pg.wait_for_timeout(200)
-            px = await ev("Array.from(document.getElementById('prologueArea').getContext('2d').getImageData(340, 62, 1, 1).data).slice(0, 3).join(',')")
-            check((px == '255,221,204') == (choice == 1), f"the raised brow is in the picture itself: forehead through the bangs {px}")
+            await pg.mouse.move((h['x'] + h['w'] / 2) * 2, (h['y'] + h['h'] / 2) * 2); await pg.wait_for_timeout(80)
+            check(await ev("L.prologue.sel()") == choice, f'hovering row {choice + 1} puts the heart on it')
+            await pg.mouse.move(2, 2); await pg.wait_for_timeout(60)
+            check(await ev("L.prologue.sel()") == choice, 'and it stays there when the pointer leaves')
+            await pg.mouse.click((h['x'] + h['w'] / 2) * 2, (h['y'] + h['h'] / 2) * 2); await pg.wait_for_timeout(60)
+            check(await ev("L.prologue.step()") == 3, f'a click on row {choice + 1} picks it')
+            check((choice == 1) == (await ev("L.prologue.view().imgFrom !== null")), 'only the "all yours" answer swaps the picture (the dissolve starts)')
+            v = await ev("L.prologue.view().say")
+            await pg.wait_for_timeout(120)
+            mid = await ev("L.prologue.view().k")
+            check(0 < mid < 1 or choice == 0, f'the 8 x 8 Bayer dissolve is under way, k = {mid:.2f}' if choice == 1 else 'no dissolve for the default answer')
+            await pg.wait_for_timeout(600)
+            check(await ev("L.prologue.view().imgFrom") is None, 'the dissolve is done')
+            await pg.wait_for_timeout(100)
+            px = await ev("Array.from(document.getElementById('prologueArea').getContext('2d').getImageData(%d, %d, 1, 1).data).slice(0, 3).join(',')" % (17 + DIFF[0], 15 + DIFF[1]))
+            check(px == (DIFF[3] if choice == 1 else DIFF[2]), f"the liar picture is on screen for 4b only, 1:1, in its own colours ({px})")
             check(v['line'].startswith('Liar.') == (choice == 1) and v['line'].startswith('Of course') == (choice == 0), f"her line: {v['line']}")
             await pg.wait_for_timeout(2400); await pg.screenshot(path=f'test/shots/prologue_answer{choice}.png')
             await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1900)
@@ -95,6 +108,21 @@ async def main():
                 check(await until(pg, "L.title().introDone"), 'the title again')
                 await enter(pg)
                 check(await until(pg, "g.screen === 'night' && L.launch.t() >= 0", 4) and not await ev("L.prologue.on()"), 'a second new game: title, launch (the opener is banked)')
+            await cx.close()
+        # the menu's input: the arrows + Enter, Space (the heart's answer), 1 and 2 pick directly; the mouse is above
+        async def to_menu():
+            cx, pg, errs = await fresh(b); ev = lambda js: pg.evaluate(EV, js)
+            await until(pg, "L.title().introDone"); await enter(pg); await until(pg, "L.prologue.on()", 4)
+            await pg.wait_for_timeout(1200)
+            for _ in range(2):
+                await until(pg, "L.prologue.done()", 4); await pg.wait_for_timeout(450); await pg.keyboard.press('Space'); await pg.wait_for_timeout(100)
+            await until(pg, "L.prologue.choosing()", 6)
+            return cx, pg, ev
+        for name, keys, want in (('ArrowDown then Enter', ['ArrowDown', 'Enter'], 1), ('ArrowDown, ArrowUp, Enter', ['ArrowDown', 'ArrowUp', 'Enter'], 0), ('Space on the first answer', ['Space'], 0), ('the 1 key', ['Digit1'], 0), ('the 2 key', ['Digit2'], 1), ('ArrowUp at the top stays, then Space', ['ArrowUp', 'Space'], 0)):
+            cx, pg, ev = await to_menu()
+            for k in keys:
+                await pg.keyboard.press(k); await pg.wait_for_timeout(60)
+            check(await ev("L.prologue.step()") == 3 and (await ev("L.prologue.view().say.line")).startswith('Liar.') == (want == 1), f'{name}: picks answer {want + 1}')
             await cx.close()
         # Skip intro (the testers') skips it; automation (no __lnTutorials) never plays it
         cx, pg, errs = await fresh(b)

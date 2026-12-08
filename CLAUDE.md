@@ -13,6 +13,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
 | Rules (no drawing) | `src/systems/*.ts` |
 | Drawing + DOM | `src/ui/*.ts`, `src/style.css`, `src/ios.css` |
 | The redesign's renderer (the mockup page's code, 640 × 360 grid) | `src/render/` (game talks to it through `PK` in `facade.js`) |
+| The scene frame (the opener's look; every cutscene reuses it: picture, when card, her card, dialogue, menu) | `src/render/page/sceneframe.js`, its data `src/render/sceneFrameView.ts`, the opener's view `src/render/prologueView.ts` |
 | Content tables (enemies, items, lines) | `src/data/*.ts` (the party's lines: `docs/design/party-lines.md` is the source, `src/data/party.gen.ts` is generated from it) |
 | Text (no browser text: baked 1-bit atlases, `drawText`) | `src/text/atlas.ts`, baked by `tools/fonts/bake.py` into `src/assets/glyphs/` and `src/text/glyphs.gen.ts` |
 | Sounds | files `src/assets/sfx/` (baked by `tools/sfx/make.py`; your own in `own/` win), mix `src/data/sounds.ts` |
@@ -50,7 +51,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/toss.ts             # Goblin Fuel throw: hits and misses, missed cans stay and pile up
     python3 test/scripts/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building
     python3 test/scripts/campaign.py 8 4     # NIGHTS=4 bot campaigns: city builds per night (sim.ts NIGHTS=n)
-    python3 test/prologue.py         # the opener: title, opener, launch; the choice, the typing, the bank, the sound (#271)
+    python3 test/prologue.py         # the opener: title, opener, launch; the menu (mouse, arrows, Space, 1 and 2), the typing, the bank, the sound (#271)
+    python3 test/sceneframe.py       # the scene frame as a reusable piece: card fields hidden, the art 1:1 in its own colours (0.200.0)
+    python3 test/scripts/sceneframe_stills.py  # the opener's stills at 1x and 3x: typing, the ▶, the menu, line 4b
     python3 test/<name>.py           # Playwright checks in the browser (Chrome at /usr/bin/google-chrome)
     python3 test/fonts.py            # text at devicePixelRatio 1, 1.25, 1.5, 2: the same pixels at every scale (#247)
     python3 test/targets.py          # the balance scoreboard: every measurable target of docs/design/balance-targets.md, PASS/FAIL (#276; --quick, --save, --vs)

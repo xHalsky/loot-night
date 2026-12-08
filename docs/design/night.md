@@ -374,26 +374,50 @@ happening.
     plan, the Auction House, auras: each says what it is where it is.
   - **The triggers** are `src/systems/tutwatch.ts`: what happened to this player, watched each frame (the systems
     stay as they are; the sims never run it).
-- **The opener** (#271; spec `claude/loot-night-prologue.md` section 1; `systems/prologue.ts`, `render/page/prologue.js`,
-  `data/prologue.ts`). The first thing a new player sees after the title's press, and only once: a visual novel, full frame
-  640 x 360, outside the desk. He is standing in the living room and she is on the couch under a blanket, her TV's cool light
-  flickering on her, looking up at him with a small smile. One sentence carries the game: *you told her you're working, and
-  you're raiding with the boys*; the opener is the first half of it, her giving you one hour. **The picture** is flat 2D in her
-  16 colours as the mornings (`tools/morning2d/prologue.py`, a stand-in until Paweł draws it): she smiles, or raises an
-  eyebrow ("Liar."), each open-eyed or mid-blink; the TV's flicker is drawn by the page. The adult rule holds (head 69 px,
-  shoulders 1.6 heads, an oval face with a chin, the eyes at mid-head); `prologue.py --check` measures it. **Her paper
-  window** across the bottom: her name on the pink tab, "Monday, 19:58", the line typed in (`PROLOGUE_CPS`), the choice as
-  her two pink pills, a pink triangle that blinks when a line is done. A click, Space or Enter finishes a line and the next
-  press goes on (a press within `PROLOGUE_GUARD_SEC` of a finished line does nothing). Six lines (her words are in
+- **The opener** (#271, redrawn on the scene frame in 0.200.0; spec `claude/loot-night-prologue.md` section 1, the look from
+  `claude/loot-night-scene-frame.md`; `systems/prologue.ts`, `render/prologueView.ts`, `data/prologue.ts`). The first thing a
+  new player sees after the title's press, and only once: a visual novel, full frame 640 x 360, outside the desk. She is on
+  the couch under a blanket in the living room with her TV on. One sentence carries the game: *you told her you're working,
+  and you're raiding with the boys*; the opener is the first half of it, her giving you one hour. **The look** is the scene
+  frame (below): a memory of a 90s dating sim. **The pictures** are two (410 x 242, 1:1): the default for every line and the
+  liar (the smirk) for line 4b only; the swap is the 8 x 8 Bayer dissolve (`PROLOGUE_DISSOLVE_SEC`), and line 5 goes back to the
+  default the same way. No blink, no flicker, no TV light drawn over the picture. They are AI placeholders (see the frame's
+  art). **The dialogue window** at the bottom: her name on the pink tab, the line typed in (`PROLOGUE_CPS`), a pink ▶ that
+  blinks when a line is done. **The choice** is a menu over the picture (two rows under a plum YOU tab, her question stays in
+  the window with "What do you say?" under it). A click, Space or Enter finishes a line and the next press goes on (a press
+  within `PROLOGUE_GUARD_SEC` of a finished line does nothing). In the menu hovering a row, or the up and down arrows, move the
+  heart; a click, Enter or Space picks the heart's answer; 1 and 2 pick directly. Six lines (her words are in
   `data/prologue.ts`, marked *start* in the spec: placeholder until the playtests); the choice changes only line 4
   ("Of course it is." / "Liar. Billy's been texting you all evening.") and nothing is kept from it. After line 6 the
-  whole picture fades to void (8 x 8 Bayer, `PROLOGUE_FADE_SEC`) and the launch starts on the desk. **Sound:** her TV, clear,
+  whole frame fades to void (8 x 8 Bayer, `PROLOGUE_FADE_SEC`) and the launch starts on the desk. **Sound:** her TV, clear,
   and a soft FM pad (`prologue_pad`), no title theme, no voice. **Banked** as `prologue` (rev 1) in `lootnight.prefs` with the
   tutorials; Show tutorials again brings it back; a player has no skip on any view, the testers' Skip intro skips it; the
   bots and the Playwright tests (no tutorials) never play it. Rejected: an action opener (Paweł picked the visual novel); a skip
   button for players (it is 30 s and the one thing the rest rests on, each line can be hurried); keeping the choice (it could
-  colour her first text later); her voice (none yet).
-
+  colour her first text later); her voice (none yet); the full-frame picture with the paper window over it (replaced by the
+  frame); a blink and the TV's flicker (Paweł: none, 0.200.0).
+- **The scene frame** (0.200.0; `render/page/sceneframe.js`, its data `render/sceneFrameView.ts`; spec
+  `claude/loot-night-scene-frame.md`). The opener's look, built to be reused by every cutscene: 640 x 360 in her 16 PC-98 colours
+  on a plum backdrop with a sparse purple dot lattice. Four windows, each in the same frame (ink, tan, cream, brown, ink; a
+  stitched pink rail along the top and bottom; a 6 x 6 pink stud in each corner): **the picture** (12, 10, 420 x 252, the art
+  inside is 410 x 242, drawn 1:1; a heart crest on its top edge, a location plate at the art's top left); **the when card**
+  (440, 10: WEEK, the day, the time large, the week strip M to S with three stars under each letter, empty until graded);
+  **her card** (440, 114: the portrait, BABE, her mood word, Activity, Mood as five hearts, Goodwill with its marks, Patience,
+  and a map pin with where she is); **the dialogue window** (12, 270, with the name on a pink tab; lined paper, two dotted
+  rules); and over the picture, when a scene asks, **the menu** (300 x 82, a hard drop shadow, rows 284 x 28). A scene gives
+  the frame a view model (`PK.sceneFrame`) and can leave out any field of the cards (`hide`: week, day, time, stars on the when
+  card; portrait, mood, activity, hearts, goodwill, patience, where on her card), so a cutscene shows only what fits; the rows
+  of her card close up when one is hidden. No tooltips: it is a scene, not the desk. The cards read the live state where there is
+  one (the day, her Mood, Goodwill and Patience as her panel shows them, her activity and the room she was last heard in) and
+  a scene can override what it knows better (the opener's clock is 19:58, two minutes before the night's 20:00; with no night
+  yet, Mood and Patience are full). **Text** is the baked atlas only, at 1x: Jersey 10 (`head`, cap 10) for the line, the answers,
+  the name and the day; Jersey 15 (`headL`, cap 15, baked for this) for the clock; Tiny5 (`tiny`) for the small labels. The
+  heart, the ▶, the moon and the pin are 1-bit sprites. **The art** is drawn as it is, in its own colours: the two placeholders
+  are 15 colours that are not the game's PC-98 hexes, so the frame does not match them to the palette. The frame's own pieces
+  are PC-98. Rejected: DotGothic16 for the line (its thin i and l read as one stroke at 16 px: "Llar"); doubling Jersey 10 for
+  the clock (a scaled font); matching the pictures to the game's palette (it recolours them). The AI placeholders never ship: they
+  are listed in `config/placeholders.ts` and `npm run build:release` refuses to build while either has no own/ file and while
+  either one's bytes are in the finished bundle (`vite.config.ts`, `test/placeholder.ts`).
 - **The first Monday's allowance and turn** (#272; spec `claude/loot-night-prologue.md`, approved 2026-12-02, with Paweł's
   corrections of 2026-12-03; `src/systems/turn.ts`, `Night.turn`). The first Monday in story order: she lets you play for an hour,
   then asks, and you lie. **The allowance** is 20:00 to `TURN_AT` (21:00): her TV on the couch, her routine, her visits,

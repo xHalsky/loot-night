@@ -36,6 +36,7 @@ PIXEL = [
     dict(id='tinyL', file='tiny5-400.woff2', size=16, cap=10),
     dict(id='black', file='jacquarda-bastarda-9-400.woff2', size=13, cap=9),
     dict(id='head', file='jersey10-400.woff2', size=1400 / 75, cap=10, dx=0.0625, snap=True),
+    dict(id='headL', file='jersey15-400.woff2', size=27, cap=15, dx=0.0625, snap=True),   # the scene frame's clock (0.200.0): Jersey 15's own pixel is 1/27 em, so a font pixel = a grid pixel and the digits are 15 tall (Jersey 10 doubled would be a scaled font)
     dict(id='dot16', file='dotgothic16-400.woff2', size=16, cap=11, dx=0.40625),   # 13/32: mono samples its round dots as crisply as Chrome's 0.375 did (checked by eye, tools/fonts/compare.py)
 ]
 # ---- display faces (outline faces drawn big by the logos, and the webcam panel's marks): a set of sizes, a vertical

@@ -1,7 +1,12 @@
 // The opener's words (#271; claude/loot-night-prologue.md section 1). Copy marked *start* in the spec is placeholder until
 // the playtests tune it. Her lines are plain and short; no em dashes.
-export interface ProLine { who: string; line: string; pic?: 'smile' | 'brow' }
-export const PRO_CAPTION = 'Monday, 19:58';
+/** The two pictures (0.200.0): the default for every line, the liar (the smirk) for line 4b only. */
+export type ProPic = 'default' | 'liar';
+export interface ProLine { who: string; line: string; pic?: ProPic }
+/** The opener's clock on the when card (the night itself starts at 20:00). */
+export const PRO_TIME = '19:58';
+/** Under her question while the menu is up. */
+export const PRO_ASK = 'What do you say?';
 /** The script in order: her lines, then the choice (after line 2), then her answer to it, then the rest. */
 export const PRO_HEY: ProLine = { who: 'Babe', line: 'Hey, you. Long day?' };
 export const PRO_GUESS: ProLine = { who: 'Babe', line: 'Let me guess. The boys are online.' };
@@ -9,7 +14,7 @@ export const PRO_GUESS: ProLine = { who: 'Babe', line: 'Let me guess. The boys a
 export const PRO_CHOICES = ['Raid night. A big one.', "Nope. Tonight's all yours."];
 export const PRO_ANSWER: ProLine[] = [
   { who: 'Babe', line: 'Of course it is.' },
-  { who: 'Babe', line: "Liar. Billy's been texting you all evening.", pic: 'brow' },
+  { who: 'Babe', line: "Liar. Billy's been texting you all evening.", pic: 'liar' },
 ];
 export const PRO_AFTER: ProLine[] = [
   { who: 'Babe', line: "Fine. One hour. Then you're mine." },
