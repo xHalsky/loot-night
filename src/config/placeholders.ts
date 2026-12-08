@@ -7,23 +7,34 @@
 //     an asset marked `parked` belongs to a still no trigger plays now, so the release does not wait for its own/ file (and the
 //     title's version line does not count it); the release still loads its stand-in as nothing. Un-parking it (delete `parked`)
 //     is part of building the trigger.
+//   - an asset with a `fallback` has code-drawn art the game shows without it (0.207.0: the mornings and caught): the release does
+//     not wait for its own/ file, loads its stand-in as nothing and shows the code-drawn art; the AI check below still refuses it
+//     if its bytes get in. A playtest build carries it and counts it on the title's version line.
 //   - a placeholder never appears on the Steam page, in screenshots, a trailer, a demo or a festival build
-export interface PlaceholderArt { id: string; what: string; placeholder: string; own: string; parked?: string }
+export interface PlaceholderArt { id: string; what: string; placeholder: string; own: string; parked?: string; fallback?: string }
 export const PLACEHOLDER_ART: PlaceholderArt[] = [
   { id: 'gaoler_thrown_out', what: "the Gaoler's thrown-out still (6.3)", placeholder: 'src/assets/scenes/placeholder/gaoler_thrown_out.png', own: 'src/assets/scenes/own/gaoler_thrown_out.png' },
   { id: 'gaoler_dead', what: "the Gaoler's first-kill still (6.5)", placeholder: 'src/assets/scenes/placeholder/gaoler_dead.png', own: 'src/assets/scenes/own/gaoler_dead.png' },
   { id: 'intro_scene_default', what: "AI PLACEHOLDER: the opener's picture of her, default (0.200.0; an AI direction test processed to her 16 colours, 410 x 242)", placeholder: 'src/assets/scenes/placeholder/intro_scene_default.png', own: 'src/assets/scenes/own/intro_scene_default.png' },
   { id: 'intro_scene_liar', what: "AI PLACEHOLDER: the opener's picture of her, the smirk for line 4b only (0.200.0; same)", placeholder: 'src/assets/scenes/placeholder/intro_scene_liar.png', own: 'src/assets/scenes/own/intro_scene_liar.png' },
+  { id: 'morning_green', what: 'AI PLACEHOLDER: the green morning (0.207.0; an AI direction test processed to her 16 colours, 640 x 360)', fallback: 'the code-drawn morning (tools/morning2d)', placeholder: 'src/assets/scenes/placeholder/morning_green.png', own: 'src/assets/scenes/own/morning_green.png' },
+  { id: 'morning_yellow', what: 'AI PLACEHOLDER: the yellow morning (0.207.0; same)', fallback: 'the code-drawn morning (tools/morning2d)', placeholder: 'src/assets/scenes/placeholder/morning_yellow.png', own: 'src/assets/scenes/own/morning_yellow.png' },
+  { id: 'morning_red', what: "AI PLACEHOLDER: the red morning, the intro's living room (0.207.0; same)", fallback: 'the code-drawn morning (tools/morning2d)', placeholder: 'src/assets/scenes/placeholder/morning_red.png', own: 'src/assets/scenes/own/morning_red.png' },
+  { id: 'morning_unplugged', what: 'AI PLACEHOLDER: the unplugged morning, the empty bed (0.207.0; same)', fallback: 'the code-drawn morning (tools/morning2d)', placeholder: 'src/assets/scenes/placeholder/morning_unplugged.png', own: 'src/assets/scenes/own/morning_unplugged.png' },
+  { id: 'caught', what: 'AI PLACEHOLDER: her caught portrait, every rung (0.207.0; same)', fallback: 'the baked caught portraits (caught_img.js)', placeholder: 'src/assets/scenes/placeholder/caught.png', own: 'src/assets/scenes/own/caught.png' },
   { id: 'the_fall', what: 'the premise still (parked: out of the game until W7, the first descent to floor 6)', parked: 'W7', placeholder: 'src/assets/scenes/placeholder/the_fall.png', own: 'src/assets/scenes/own/the_fall.png' },
 ];
 /** AI art never ships (0.200.0): the listed placeholders that ARE AI images, by id. A release build is refused if the finished bundle
  *  carries the bytes of any of them (vite.config.ts, placeholderGuard's generateBundle), whatever else lets it through. */
-export const AI_PLACEHOLDERS = ['intro_scene_default', 'intro_scene_liar'];
+export const AI_PLACEHOLDERS = ['intro_scene_default', 'intro_scene_liar', 'morning_green', 'morning_yellow', 'morning_red', 'morning_unplugged', 'caught'];
 /** Does the built text carry this file's bytes? (a run of its base64 from the middle of the file, as the single-file build inlines it) */
 export const carriesBytes = (built: string, base64: string) => built.includes(base64.slice(400, 480));
 /** The listed assets whose own/ file is missing under `root` (the repo's root; the test points it elsewhere). A parked one is
  *  not asked for: nothing in the game plays it. */
-export function missingOwnArt(exists: (path: string) => boolean, root = '.'): PlaceholderArt[] { return PLACEHOLDER_ART.filter(a => !a.parked && !exists(`${root}/${a.own}`)); }
+export function missingOwnArt(exists: (path: string) => boolean, root = '.'): PlaceholderArt[] { return PLACEHOLDER_ART.filter(a => !a.parked && !a.fallback && !exists(`${root}/${a.own}`)); }
+/** The placeholders a build of this mode carries (for the title's version line): every listed asset without its own/ file but a
+ *  parked one; a release carries none of the fallback ones (it shows the code-drawn art). */
+export function placeholdersInBuild(exists: (path: string) => boolean, root = '.', release = false): PlaceholderArt[] { return PLACEHOLDER_ART.filter(a => !a.parked && !(release && a.fallback) && !exists(`${root}/${a.own}`)); }
 declare const __PLACEHOLDER_ART__: string[] | undefined;
 /** The ids of the placeholders this build carries (the build defines it; under tsx nothing does, so none). */
 export const PLACEHOLDERS_IN_BUILD: string[] = typeof __PLACEHOLDER_ART__ !== 'undefined' ? __PLACEHOLDER_ART__ : [];

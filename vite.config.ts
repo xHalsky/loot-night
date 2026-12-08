@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { readFileSync, existsSync } from 'node:fs';
-import { missingOwnArt, PLACEHOLDER_ART, AI_PLACEHOLDERS, carriesBytes } from './src/config/placeholders.ts';
+import { missingOwnArt, placeholdersInBuild, PLACEHOLDER_ART, AI_PLACEHOLDERS, carriesBytes } from './src/config/placeholders.ts';
 
 /** The redesign's renderer: the mockup page's modules (src/render/page, in the order of its ORDER file) share one
  *  scope, as they did on the page, so they are concatenated into one module with src/render/facade.js at the end.
@@ -55,4 +55,4 @@ function placeholderGuard(mode: string): Plugin {
 
 // `vite build --mode release` (npm run build:release) is the release build: config/build.ts's RELEASE turns the testers'
 // tools off (#238). Every other mode is the playtest build.
-export default defineConfig(({ mode }) => ({ plugins: [pagekit(), placeholderGuard(mode), viteSingleFile()], build: { target: 'es2020' }, define: { __RELEASE__: JSON.stringify(mode === 'release'), __PLACEHOLDER_ART__: JSON.stringify(missingOwnArt(existsSync, artRoot()).map((a) => a.id)) } }));
+export default defineConfig(({ mode }) => ({ plugins: [pagekit(), placeholderGuard(mode), viteSingleFile()], build: { target: 'es2020' }, define: { __RELEASE__: JSON.stringify(mode === 'release'), __PLACEHOLDER_ART__: JSON.stringify(placeholdersInBuild(existsSync, artRoot(), mode === 'release').map((a) => a.id)) } }));

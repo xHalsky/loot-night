@@ -95,7 +95,7 @@ export const PK = {
   plan: (frame, layout, t) => drawPlanLive(frame, layout, t),
   /** The morning (V10, #75; grid doc 7h): her CG by how the night ended, the summary, the caption; 640 x 360 and the
    *  pink button's hit. scene: green, yellow, red or unplugged. */
-  morning: (scene, data, hover) => drawMorningLive(scene, data, hover),
+  morning: (scene, data, hover, pic) => drawMorningLive(scene, data, hover, pic),
   /** The scene frame (0.200.0): a picture in its window, the when card, her card, the dialogue window and the answers' menu; 640 x 360, the menu rows' hits (render/prologueView.ts is the opener's view). */
   sceneFrame: (v) => drawSceneFrame(v),
   /** The night's results (#205), her plum window over a night sky; t: seconds since it came up (the medallions land). */
@@ -182,7 +182,7 @@ export const PK = {
   /** A tooltip over the whole frame, transparent (V11): { style: desk | pc | her, title, key, lines, note } at the pointer. */
   tip: (tip, x, y) => drawTipLive(tip, x, y),
   /** Caught (V7, #72; grid doc 7e): the full-frame scare, 640 x 360. rung 1 to 3, T seconds since the catch, cost the line. */
-  caught: (rung, T, cost) => drawCaughtLive(rung, T, cost),
+  caught: (rung, T, cost, pic) => drawCaughtLive(rung, T, cost, pic),
   /** The cable fix (V6): start it on the game's deal and rule; the pointer in scene px; draw it over the right screen. */
   cableStart: (deal, plug, elapsed) => { cableGame(deal, plug, elapsed); },
   cableDown: (x, y) => !!(CABLE.live && CABLE.live.down(x, y)),

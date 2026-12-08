@@ -3,6 +3,28 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.207.0 (2026-12-08)
+
+AI placeholder pictures for the four mornings and caught, playtests only (#297, Paweł's handoff).
+
+- **Paweł decided:** five 640 x 360 AI placeholder pictures (`morning_green`, `morning_yellow`, `morning_red`,
+  `morning_unplugged`, `caught`) replace the morning CGs and the caught portrait in playtest builds, drawn 1:1 in their own
+  colours (no scaling, recolouring, re-dithering, flipping or cleanup). The red morning keeps the intro's room as drawn, not
+  mirrored.
+- **The red morning's summary sits on the left** (x 8 instead of 440), so her face on the couch stays clear. It is a field of
+  each morning's entry in `src/data/sceneArt.ts` (`MORNING_ART`), not a special case in code.
+- **Caught:** one picture on every rung. The text window, cost lines, the 0.8 s scare and timing are unchanged; where the
+  shake shows the frame's edge it repeats the picture's edge column, as the scare does today.
+- **Release builds** don't carry them: with no `own/` file they fall back to the code-drawn art (the `tools/morning2d/`
+  CGs, the red one's summary back on the right, and the baked caught faces; the generators stay). The guard refuses the
+  release if any of the five pictures' bytes are in the bundle: `test/placeholder.ts` shows it refused with one included and
+  passing without. Paweł's `own/` files win with no code change.
+- **Tests:** the shown pictures match the files pixel for pixel; `test/morning.py` and `test/caught.py` pass; non-gameplay:
+  seeded sims byte for byte the same; `npm test` 63 of 63. `test/week.py` has one stale check, from before this change (#298).
+- **My calls, for Paweł's review:** one caught picture for all rungs; the red morning's summary on the left; the release
+  falls back to code-drawn art instead of refusing to build. The pictures' two greys (`#53495f`, `#8f7ea0`) have no slot in
+  her palette; they show as drawn, since the files are placeholders.
+
 ## 0.206.0 (2026-12-08)
 
 Every pointer at 2/3 of its size (#296, Paweł: the pointers are too big).

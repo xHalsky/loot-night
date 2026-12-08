@@ -96,6 +96,11 @@ import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
 import { proOn, proStart, proUpdate, proAdvance, proChoose, proSkip, proLineDone, proStep, proChoosing, proMoveSel, proSetSel, proConfirm, proSel } from './systems/prologue';
 import { stillImage } from './render/stillArt';
+import { MORNING_ART, CAUGHT_ART } from './data/sceneArt';
+/** A morning's picture, if it has one loaded (own/ or the playtests' placeholder); null: the code-drawn CG. */
+const morningPic = (scene: string) => { const a = MORNING_ART[scene], img = a ? stillImage(a.id) : null; return img && a ? { img, side: a.summary } : null; };
+// the night's end pictures start loading at boot
+for (const a of Object.values(MORNING_ART)) stillImage(a.id); stillImage(CAUGHT_ART);
 import { prologueView } from './render/prologueView';
 import { talkTick, talkReset } from './ui/talk';
 import { load, save, wipeSave, freezeSaves, hasSave, savedDay, autosave } from './systems/save';
@@ -115,7 +120,7 @@ import { autoSalvageTip } from './render/tips';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown) => PK.morning(sc, d, false).canvas, resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, prologue: { on: proOn, step: proStep, view: () => prologueView(), hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
+(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? stillImage(CAUGHT_ART) : null), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, prologue: { on: proOn, step: proStep, view: () => prologueView(), hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
@@ -1117,7 +1122,7 @@ function drawCaughtScreen() {
   if (t < 0) return;
   hover.key = '';
   const c = caughtShot();
-  caughtCtx.drawImage(PK.caught(c.rung, t, c.line), 0, 0);
+  caughtCtx.drawImage(PK.caught(c.rung, t, c.line, stillImage(CAUGHT_ART)), 0, 0);
 }
 window.addEventListener('pointerdown', ev => {
   const now = performance.now();
@@ -1186,7 +1191,7 @@ function drawMorningScreen() {
     r.lands.forEach((l, k) => { if (l && k >= resultsLanded) { resultsLanded = k + 1; if (v.stars[k].got) sfx.star(k); } });
     morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits; return;
   }
-  const r = PK.morning(morningScene(), morningView(), morningHover);
+  const r = PK.morning(morningScene(), morningView(), morningHover, morningPic(morningScene()));
   morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits;
 }
 const morningHitAt = (ev: PointerEvent) => { const [x, y] = canvasXY(morningCanvas, ev); return morningHits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) ?? null; };

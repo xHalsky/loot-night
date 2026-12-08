@@ -70,8 +70,11 @@ function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
   if (!MORNING_CANVAS) { MORNING_CANVAS = document.createElement('canvas'); MORNING_CANVAS.width = 640; MORNING_CANVAS.height = 360; }
   setRes(640, 360); CLIP = null;
   const F = buf('morning', 640, 360); F.I.fill(-1); bind(F);
+  // a picture from the game (0.207.0: an own/ file, or the playtests' AI placeholder) is drawn as it is, 1:1 in its own colours
+  // (sentinel 100, replaced at the compose); without one, the code-drawn CG (tools/morning2d)
+  const pic = o.pic && sfRGB(o.pic.img), left = !!pic && o.pic.side === 'left';
   const src = MORNING_IDX[scene] || MORNING_IDX.green;
-  if (src) F.I.set(src);
+  if (pic) F.I.fill(100); else if (src) F.I.set(src);
   // the caption: narration in the caught window's night plum
   const cx = 8, cy = 322, cw = 424, ch = 30;
   win9(cx, cy, cw, ch, { fill: C9.plum, hi: C9.purple, lo: C9.void, edge: C9.lilac });
@@ -80,7 +83,7 @@ function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
   // the summary (#205): her beige paper window, the morning half of the night's end pair (nightend.js): the pink tab
   // with the day, the head line, last night's stars as medallions with what each paid, the morning's numbers as status
   // rows, the note, her pink button
-  const sx = 440, sw = 192, pad = 8, iw = sw - pad * 2;
+  const sx = left ? 8 : 440, sw = 192, pad = 8, iw = sw - pad * 2;   // the summary's side is the picture's (its entry's `side`; the red morning's is left: her face is on the right)
   const NOTE = data.note || (data.replay ? `Tonight is ${data.night} again. Party, gear, gold, Souls and city carry over.` : (data.debt > 0 ? `Sleep debt ${data.debt}: tonight starts at Tiredness ${10 + data.debt * 3}.` : 'No sleep debt: tonight starts fresh.') + ' Party, gear, gold and city carry over.');
   const noteL = wrap9(NOTE, iw), repL = data.replay ? wrap9('She pulled the plug. No stars, and the cheaper half of your bag is gone.', iw) : [];
   const starL = data.stars.map((s) => (s.got ? wrap9(s.reward, iw - 18).slice(0, 2) : ['missed']));
@@ -115,7 +118,11 @@ function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
   // the Sweet star's Breakfast (fan-service 9, #94): its picture, a photo under the summary
   if (!data.replay && data.stars.some((s) => s.name === 'Sweet' && s.got) && by + 24 + 86 <= 358) breakfast9(F, sx + sw / 2 - 56, by + 24);
   const ctx = MORNING_CANVAS.getContext('2d'), img = ctx.createImageData(640, 360), D = img.data;
-  for (let i = 0; i < 640 * 360; i++) { const q = PC98_RGB[F.I[i] < 0 ? 0 : F.I[i]], p = i * 4; D[p] = q[0]; D[p + 1] = q[1]; D[p + 2] = q[2]; D[p + 3] = 255; }
+  for (let i = 0; i < 640 * 360; i++) {
+    const c = F.I[i], p = i * 4;
+    if (c === 100 && pic) { const s = ((i / 640 | 0) * pic.w + (i % 640)) * 4; D[p] = pic.D[s]; D[p + 1] = pic.D[s + 1]; D[p + 2] = pic.D[s + 2]; D[p + 3] = 255; continue; }
+    const q = PC98_RGB[c < 0 || c >= PC98_RGB.length ? 0 : c]; D[p] = q[0]; D[p + 1] = q[1]; D[p + 2] = q[2]; D[p + 3] = 255;
+  }
   ctx.putImageData(img, 0, 0);
   return MORNING_CANVAS;
 }
@@ -124,9 +131,9 @@ function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
 // data as MORNING_DEMO, from the game (render/morningView.ts), plus note, when and next (its own lines). Drawn only when
 // something changes (the button's hover): the picture is still.
 let MORNING_KEY = '';
-function drawMorningLive(scene, data, hover) {
-  const key = scene + '|' + JSON.stringify(data) + '|' + (hover ? 1 : 0);
-  if (key !== MORNING_KEY || !MORNING_CANVAS) { MORNING_KEY = key; drawMorning(scene, 0, data, { hover }); }
+function drawMorningLive(scene, data, hover, pic) {
+  const key = scene + '|' + JSON.stringify(data) + '|' + (hover ? 1 : 0) + '|' + (pic ? pic.side + (pic.img.src || '').length : '');
+  if (key !== MORNING_KEY || !MORNING_CANVAS) { MORNING_KEY = key; drawMorning(scene, 0, data, { hover, pic }); }
   const [x, y, w, h] = MORNING_BTN;
   return { canvas: MORNING_CANVAS, hits: [{ x, y, w, h, act: 'startNight', arg: '', tip: '' }] };
 }

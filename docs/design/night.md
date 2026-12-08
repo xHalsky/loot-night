@@ -223,8 +223,15 @@ the pink tab with the day ("Tuesday morning"; a replay "Tuesday, again"), the he
 morning", "Morning", "Rough morning"; "Unplugged" in crimson) and the time, LAST NIGHT's three stars as small
 medallions with the reward each paid or "missed", THIS MORNING's status rows (Wallet, Gold, Sold overnight, Excel pay
 ([desk.md](desk.md)), Sleep debt, Best stars), the sleep-debt line, and her pink button for the next night (Enter and
-Esc too). The CGs are baked placeholders until
-Paweł's stills. Auction listings pay out here in dollars. **One reward per star** (`toMorning`): loot only comes from the game, so only
+Esc too). **Playtest builds show AI placeholder pictures** (0.207.0): `morning_green`, `morning_yellow`, `morning_red` and
+`morning_unplugged` in `src/assets/scenes/placeholder/`, 640 x 360, drawn 1:1 in their own colours, wired in
+`src/data/sceneArt.ts` (`MORNING_ART`: which picture each ending shows and which side its summary sits on). The red one's
+couch fills the right, so its summary sits on the LEFT (x 8, a field of its entry, not a special case in code); the other
+three keep it on the right. Paweł's `own/` files win with no code change. A release build never carries them: without an
+`own/` file it falls back to the code-drawn CGs above (the red one's summary back on the right), and the release is refused
+if any AI picture's bytes reach the bundle. Decision (Paweł): the red morning keeps the intro's room as drawn, not mirrored;
+rejected: mirroring it to free the right side, and refusing the release until the own/ files exist (my call: fall back).
+Paweł's stills replace them all. Auction listings pay out here in dollars. **One reward per star** (`toMorning`): loot only comes from the game, so only
 the RPG star pays in loot.
 - **Deep: a chest:** one item from the normal drop table at tonight's deepest floor, into the bag; a full bag keeps
   it as the next night's first drop (the bag-full window takes it from there).

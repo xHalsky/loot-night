@@ -11,7 +11,9 @@ let fails = 0;
 const ok = (c: boolean, m: string) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}`); if (!c) fails++; };
 
 ok(PLACEHOLDER_ART.length > 0, `${PLACEHOLDER_ART.length} placeholder asset(s) listed`);
-const LIVE = PLACEHOLDER_ART.filter(a => !a.parked);   // a parked one (the_fall, W7) is not asked for: nothing plays it
+const LIVE = PLACEHOLDER_ART.filter(a => !a.parked && !a.fallback);   // a parked one (the_fall, W7) is not asked for: nothing plays it; a fallback one (the mornings, caught) has code-drawn art
+const FALL = PLACEHOLDER_ART.filter(a => a.fallback);
+ok(FALL.length === 5 && FALL.every(a => AI_PLACEHOLDERS.includes(a.id)), 'the four mornings and caught: AI placeholders with a code-drawn fallback (0.207.0)');
 ok(PLACEHOLDER_ART.some(a => a.parked) && LIVE.length < PLACEHOLDER_ART.length, 'the_fall is parked (W7): listed, its stand-in kept, not asked for')
 for (const a of PLACEHOLDER_ART) ok(existsSync(a.placeholder), `${a.id}: the stand-in exists (${a.placeholder})`);
 ok(missingOwnArt(() => false).length === LIVE.length, 'with no own/ files every listed asset is missing');
@@ -26,7 +28,7 @@ try {
   const bare = join(tmp, 'bare'); mkdirSync(bare);
   const r1 = build('release', bare), out1 = r1.stdout + r1.stderr;
   ok(r1.status !== 0, 'the release build is refused while a placeholder has no own/ file');
-  ok(LIVE.every(a => out1.includes(a.id) && out1.includes(a.own)) && PLACEHOLDER_ART.filter(a => a.parked).every(a => !out1.includes(a.own)), 'and names each missing asset and the file it needs (not a parked one)');
+  ok(FALL.every(a => !out1.includes(a.own)) && LIVE.every(a => out1.includes(a.id) && out1.includes(a.own)) && PLACEHOLDER_ART.filter(a => a.parked).every(a => !out1.includes(a.own)), 'and names each missing asset and the file it needs (not a parked one)');
   // a stand-in own/ file for each; an AI placeholder's own file is NOT a copy of it (that would be the AI art shipping): a 1 x 1 PNG
   const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
   const own = (a: { id: string; own: string; placeholder: string }, ai: boolean) => { const f = join(root, a.own); mkdirSync(join(f, '..'), { recursive: true }); if (ai) writeFileSync(f, PIXEL); else copyFileSync(a.placeholder, f); };
@@ -44,8 +46,8 @@ try {
   // AI art never ships (0.200.0): the two opener pictures are AI placeholders. With everything else in order a release is built
   // and carries neither; and when one DOES get in (the blanking turned off, as if that guard were gone),
   // the release is refused and names it.
-  ok(AI_PLACEHOLDERS.length === 2 && AI_PLACEHOLDERS.every(id => PLACEHOLDER_ART.some(a => a.id === id && !a.parked)), 'both opener pictures are listed as AI placeholders, not parked');
-  ok(AI_PLACEHOLDERS.every(id => !carriesBytes(rel, readFileSync(PLACEHOLDER_ART.find(a => a.id === id)!.placeholder).toString('base64'))), 'clean case: the release carries neither AI placeholder');
+  ok(AI_PLACEHOLDERS.length === 7 && AI_PLACEHOLDERS.every(id => PLACEHOLDER_ART.some(a => a.id === id && !a.parked)), 'the opener\'s two pictures, the four mornings and caught are listed as AI placeholders, not parked');
+  ok(AI_PLACEHOLDERS.every(id => !carriesBytes(rel, readFileSync(PLACEHOLDER_ART.find(a => a.id === id)!.placeholder).toString('base64'))), 'clean case: the release carries no AI placeholder (the mornings and caught fall back to the code-drawn art)');
   const leakRoot = join(tmp, 'leak');
   for (const a of LIVE) { const f = join(leakRoot, a.own); mkdirSync(join(f, '..'), { recursive: true }); copyFileSync(a.placeholder, f); }   // every own/ file exists, so the missing-own check passes
   const r4 = spawnSync(vite, ['build', '--mode', 'release', '--outDir', join(tmp, 'out-leak'), '--emptyOutDir'], { encoding: 'utf8', env: { ...process.env, LN_ART_ROOT: leakRoot, LN_ART_NOBLANK: '1', VITE_CONFIG_NATIVE_IGNORE_WARNING: 'true' } });   // NOBLANK: the placeholders' bytes are let into the bundle, as if the guard that blanks them were gone

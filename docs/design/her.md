@@ -256,6 +256,11 @@ party deals 10% less for 30 s"; from the 4th on, "Caught 4 · ..."). The scare i
 interlaced punch-in, a shake that settles); then the screen holds for `CAUGHT_HOLD_SEC` so the line can be read, with
 a blinking ▼. A click or a key after the scare puts it away; clicks and keys while it is up never reach the game.
 The night runs on under it, as it does while the monitor is off.
+**Playtest builds** (0.207.0) show one AI placeholder picture, `caught` (640 x 360, 1:1 in its own colours: her in the
+doorway, arms crossed), on every rung instead of the three faces; the text window, cost lines, scare and timing are the same,
+and where the shake shows the frame's edge it repeats the picture's edge column, as the scare does today. Release builds
+fall back to the baked three faces above; Paweł's `own/caught.png` wins with no code change. Rejected (my call, for
+Paweł's review): one AI picture per rung (only one was made, and three pictures of her angry is his art to draw).
 
 **Lean visit.** `LEAN_CHANCE` (25%) of non-fake visits while Mood is green: no check. She leans on the
 door frame, barefoot, one foot rubbing against her other calf, smiling. Mood `LEAN_MOOD`.
