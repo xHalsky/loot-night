@@ -15,9 +15,10 @@ const { startNight } = await import('../src/systems/night');
 const { genItem } = await import('../src/systems/loot');
 const { travelToDungeon, updateDungeon, updateMapAway, debugEndFloor } = await import('../src/systems/dungeon');
 const { spawnBattle } = await import('../src/systems/battle');
-const { updateFallen, skipFallen, fallenSkippable } = await import('../src/systems/fallen');
+const { updateFallen, skipFallen, fallenSkippable, beatsOf, thrownBeats, pressFallen, thrownWaits } = await import('../src/systems/fallen');
+const { setReadBot } = await import('../src/systems/readwait');
 const { gaolerMercy } = await import('../src/systems/run');
-const { updateStills, queueStill, startQueuedStill, gaolerFirstKill, skipStill } = await import('../src/systems/stills');
+const { updateStills, queueStill, startQueuedStill, gaolerFirstKill, skipStill, stillWaits } = await import('../src/systems/stills');
 const { STILLS } = await import('../src/data/stills');
 const { THROWN_FIRST, THROWN_POOLS, GAOLER_DEAD_FEED } = await import('../src/data/gaoler');
 const { save, load } = await import('../src/systems/save');
@@ -60,11 +61,11 @@ for (const f of [3, 5]) {
   play(T.THROWN.skipAt + 0.3);
   ok(!fallenSkippable() && !skipFallen(), 'the first one: no skip past skipAt (not watched through yet)');
   n.monitor = 'excel'; play(0.1); n.monitor = 'rpg';
-  play(T.THROWN.end);
+  play(beatsOf(n.fallen!).end);
   ok(!S.g.tipsSeen.includes('thrown:seen'), 'it left the screen while it played: not counted as watched');
   const n2 = N(); wipeOn(2);
   ok(JSON.stringify(n2.fallen!.lines) === JSON.stringify(THROWN_FIRST), '...so the next one is the fixed script again, unskippable');
-  play(T.THROWN.end + 0.1);
+  play(beatsOf(n2.fallen!).end + 0.1);
   ok(S.g.tipsSeen.includes('thrown:seen'), 'watched to its end on screen: counted');
   let prev: string[] = [], repeat = 0, pooled = true, skips = 0;
   for (let k = 0; k < 12; k++) {
@@ -106,6 +107,51 @@ for (const f of [3, 5]) {
   queueStill('dummy'); ok(startQueuedStill() && n.still?.id === 'dummy', 'a dummy entry queues and starts');
   updateStills(T.STILL.end + 0.1); ok(!n.still && S.g.tipsSeen.includes('still:dummy'), 'and plays to its end with no code of its own');
   delete (STILLS as any).dummy; }
+
+// ---- the Gaoler's bubbles hold long enough to read (#300): base + per character, one after the other, nothing overlapping
+for (const lines of [THROWN_FIRST, ...THROWN_POOLS[0].map((_, i) => [THROWN_POOLS[0][i], THROWN_POOLS[1][i % THROWN_POOLS[1].length], THROWN_POOLS[2][i % THROWN_POOLS[2].length]])]) {
+  const B = thrownBeats(lines), want = lines.map(l => T.BUBBLE_READ_BASE_SEC + T.BUBBLE_READ_PER_CHAR_SEC * l.length);
+  ok(B.sayFor.every((d, k) => Math.abs(d - want[k]) < 1e-9), `each bubble holds base + per character (${B.sayFor.map(d => d.toFixed(2)).join(', ')} s)`);
+  ok(B.say[1] >= B.say[0] + B.sayFor[0] && B.say[2] >= B.say[1] + B.sayFor[1], 'the bubbles never overlap');
+  ok(B.walk >= B.retreat + B.retreatSec && B.grab === B.walk + B.walkSec && B.grab + B.dragSec <= B.blackFrom, 'the turnkeys walk in after the step back, grab, drag, all before the dark');
+  ok(B.blackFrom >= B.say[2] + B.sayFor[2] - 1e-9, 'the dark comes once the third bubble has been read');
+  ok(B.black > B.blackFrom && B.still > B.black && B.card > B.still && B.out > B.card + B.cardSec, 'then the still and its card, in order');
+}
+{ const B = thrownBeats(THROWN_FIRST); console.log(`  the first scene: bubbles at ${B.say.map(v => v.toFixed(2)).join(', ')} s for ${B.sayFor.map(v => v.toFixed(2)).join(', ')} s; turnkeys ${B.walk.toFixed(2)}; dark ${B.blackFrom.toFixed(2)}; card ${B.card.toFixed(2)} (was 7.60)`); }
+
+// ---- his Thrown out card waits to be read (#300): a player, not a bot
+setReadBot(false);
+{ const n = fresh(); const before = S.g.tipsSeen.length; wipeOn(2);   // the save's first wipe: unskippable, and the fixed script
+  const B = beatsOf(n.fallen!) as ReturnType<typeof thrownBeats>, up = B.card + B.cardSec;
+  play(B.skipAt + 0.3); ok(!pressFallen() && n.fallen!.skip == null, 'the first scene: a press before the card does nothing');
+  play(B.card + 0.15 - n.fallen!.t); ok(pressFallen() && Math.abs(n.fallen!.t - up) < 1e-9 && n.fallen!.go == null, 'a press while the card rises finishes it, and does not read it');
+  ok(!pressFallen(), 'a second press at once does nothing (the guard, the ▼ not up yet)');
+  play(T.READ_ARROW_DELAY_SEC + 0.05); ok(thrownWaits() && n.fallen!.go == null, 'the ▼ is up: the card waits');
+  play(T.READ_HINT_SEC + 0.1); ok(n.fallen!.rd!.hint && S.g.tipsSeen.includes('read:hint'), "the save's first waiting card: the hint after 4 s");
+  play(10); ok(!!n.fallen && n.fallen.go == null && n.fallen.t > B.out, 'it waits past where the old timer ended');
+  ok(pressFallen() && n.fallen!.go != null, 'a press reads it');
+  ok(S.g.tipsSeen.includes('thrown:seen'), 'read on screen: the save counts it watched (the next may be skipped)');
+  play(B.end - B.out + 0.05); ok(!n.fallen && n.location === 'town', 'the fade to town ran from the press, and the scene ended');
+  void before; }
+{ const n = fresh(); S.g.tipsSeen.push('fallen', 'thrown:seen', 'read:hint'); wipeOn(2);
+  const B = beatsOf(n.fallen!) as ReturnType<typeof thrownBeats>;
+  play(B.card + B.cardSec + T.READ_ARROW_DELAY_SEC + 0.1 - n.fallen!.t); ok(thrownWaits(), 'a later scene: its card waits too');
+  play(T.READ_HINT_SEC + 1); ok(!n.fallen!.rd!.hint, 'no hint: it was spent on the first card');
+  n.monitor = 'excel'; const w0 = n.fallen!.rd!.w; play(60);
+  ok(!!n.fallen && n.fallen.go == null && n.fallen.rd!.w === w0, 'Excel up: the 20 s does not count; the card is still there');
+  n.monitor = 'rpg'; play(T.READ_WAIT_SEC - w0 - 0.5); ok(!!n.fallen && n.fallen.go == null, 'back on screen: it counts again, not yet');
+  play(1); ok(n.fallen?.go != null, `20 s on screen with no press: it goes on by itself`); }
+
+// ---- a still's card waits too, the dummy included, with no code of its own (#300)
+{ const n = fresh(); travelToDungeon();
+  (STILLS as any).dummy2 = { id: 'dummy2', card: ['A TEST', 'One line.', 'A crimson line.'], sound: 'none', plays: 'once' };
+  queueStill('dummy2'); startQueuedStill();
+  updateStills(T.STILL.card + T.STILL.cardSec + T.READ_ARROW_DELAY_SEC + 0.1); ok(stillWaits() && n.still?.skip == null, 'a dummy still: its card waits with the ▼');
+  for (let k = 0; k < 30 * 10; k++) updateStills(1 / 30); ok(!!n.still && n.still.skip == null, '...past where the old timer ended');
+  ok(skipStill() && n.still?.skip != null && S.g.tipsSeen.includes('still:dummy2'), 'a press reads it: seen');
+  updateStills(T.STILL.outSec + 0.05); ok(!n.still, 'and it fades out');
+  delete (STILLS as any).dummy2; }
+setReadBot(true);
 
 console.log(fails ? `${fails} FAIL` : 'all ok');
 process.exit(fails ? 1 : 0);

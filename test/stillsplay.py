@@ -1,6 +1,7 @@
 # The two stills in the real game (#256 6.6; claude/loot-night-stills-handoff.md 5): the_fall (disabled in play, parked as W7: the
 # first cathedral click goes straight down; the dev panel hook still plays it) and gaoler_dead after the Gaoler's first kill (the dev panel's "Gaoler dies"). Each: the picture over the
-# battle area, the card rising with its crimson last line, its sound, no skip before 2 s, a click skips after, seen saved, and
+# battle area, the card rising with its crimson last line, its sound, nothing before 2 s; its card waits with a blinking gold ▼
+# (#300: a click mid-rise finishes it, a click once the ▼ shows reads it), seen saved, and
 # what comes next (floor 1; the floor map). Run after `npm run build`. Stills in test/shots/stillsplay_*.png
 import asyncio, os, io, base64
 import numpy as np
@@ -45,9 +46,22 @@ async def play(pg, ev, sid, sound, name):
     r = await pg.evaluate("()=>{const r=document.getElementById('rpgArea').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 3]}")
     await pg.mouse.click(*r); await pg.wait_for_timeout(80)
     check(await ev("n.still && n.still.skip == null"), f'{sid}: a click before 2 s does nothing')
-    await ev("n.still.t = 2.2; 0"); await pg.wait_for_timeout(300)   # a frame drawn with its skip target
+    # #300: the card waits. A click while it rises finishes it (no dismiss); the ▼ (gold, its lower right) blinks; a click reads it
+    await ev("n.still.t = 2.2; 0"); await pg.wait_for_timeout(300)
+    for _ in range(20):   # a frame drawn with the card's hit (the click goes where the last drawn frame says)
+        if await pg.evaluate("()=>window.__lnTips.hits().live.some(h=>h.act==='stillSkip')"): break
+        await pg.wait_for_timeout(50)
     await pg.mouse.click(*r); await pg.wait_for_timeout(80)
-    check(await ev("n.still && n.still.skip != null"), f'{sid}: a click after 2 s skips it')
+    check(await ev("n.still && n.still.skip == null && Math.abs(n.still.t - 2.4) < 1e-6"), f'{sid}: a click while the card rises finishes it, and does not dismiss it')
+    on = await at(pg, ev, 3.0); off = await at(pg, ev, 3.5)
+    box = lambda a: a[232 - 8:232 - 4, 334 - 11:334 - 4].astype(int)
+    gold = sum(1 for row in box(on) for c in row if c[0] > 200 and c[1] > 140 and c[2] < 110)
+    check(gold == 16 and (box(on) != box(off)).any(), f'{sid}: the gold ▼ in its lower right, blinking ({gold} of 16 px gold)')
+    Image.fromarray(on).resize((668, 464), Image.NEAREST).save(f'test/shots/stillsplay_{name}_waits.png')
+    await ev("n.still.t = 30; 0"); await pg.wait_for_timeout(120)
+    check(await ev("n.still && n.still.skip == null"), f'{sid}: it waits past where the old timer ended')
+    await pg.mouse.click(*r); await pg.wait_for_timeout(80)
+    check(await ev("n.still && n.still.skip != null"), f'{sid}: a click on the ▼ reads it')
     await ev("g.timeScale = 1; 0"); await pg.wait_for_timeout(700)
     check(await ev(f"!n.still && g.tipsSeen.includes('still:{sid}')"), f'{sid}: over, seen')
 

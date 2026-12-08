@@ -125,7 +125,7 @@ function thrownScreen(ctx, f) {
   const k = clamp((ts - B0.still) / B0.stillIn), card = clamp((ts - B0.card) / B0.cardSec);
   let veil = 1 - k + clamp((ts - B0.out) / B0.outSec);
   if (f.skip != null) veil = Math.max(veil, clamp((ts - f.skip) / (B0.skipSec / 2)));
-  return stillScreen(ctx, 'gaoler_thrown_out', f.still, f.card, clamp(veil), card, fallenSkippableHit(f));
+  return stillScreen(ctx, 'gaoler_thrown_out', f.still, f.card, clamp(veil), card, fallenSkippableHit(f), f.rd);   // his card waits to be read (#300; B0.out: when it was)
 }
 
 // the title: carved capitals (Cinzel Black, crisp at its size), bone white shaded down the stone ramp, a void outline

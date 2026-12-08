@@ -612,22 +612,36 @@ runs the clock, `render/page/fallen.js` draws it.
 | s | What happens |
 |---|---|
 | 0 to 1.0 | The hold, shorter, its vignette held back; worn gear does not crumble. |
-| 1.0, 2.6, 4.6 | **His three bubbles** (the party bubble, his name in crimson): on floor 5 over him (his keys near), elsewhere hung at the battle area's right edge (he isn't there: his voice and keys far off, quieter and duller). |
+| 1.0, then one after another | **His three bubbles** (the party bubble, his name in crimson): on floor 5 over him (his keys near), elsewhere hung at the battle area's right edge (he isn't there: his voice and keys far off, quieter and duller). Each holds `BUBBLE_READ_BASE_SEC` 2.5 s + `BUBBLE_READ_PER_CHAR_SEC` 0.06 s a character, 0.1 s apart (#300), so the beats below move with his lines (`thrownBeats`). The first script: 1.0, 4.14, 9.56 s. |
 | 1.0 to 2.0 | The enemies still standing step back 36 px toward the right edge. |
-| 3.0 | **Two turnkeys walk in from the right** (the Gravediggers, not enemies here: no HP bars, lanterns lit, a lantern light each), boots on the stone. |
-| 4.2 | Each bends and takes two of the fallen by the ankles; the drag starts (0.8 s, 8 px left, the scrape and chains). |
-| 5.0 to 5.5 | Dithered to black; in the dark the cathedral doors boom shut, then four bodies land in water. |
-| 5.6 | **The still** (`gaoler_thrown_out`, below) fades in over 0.4 s; rain and far thunder under it. |
-| 7.6 | **The card** rises into the still's bottom band: THROWN OUT / the grace line / "The Gaoler throws out the fallen. Until he falls." (crimson). |
-| 9.6 to 10.6 | A dithered fade; the town fades in, with the run end card ("Thrown out", the grace line, the boss lines after his own fight). |
+| 0.4 s before the third bubble, less 1.2 s | **Two turnkeys walk in from the right** (the Gravediggers, not enemies here: no HP bars, lanterns lit, a lantern light each), boots on the stone. |
+| 0.4 s before the third bubble | Each bends and takes two of the fallen by the ankles; the drag starts (0.8 s, 8 px left, the scrape and chains). |
+| the third bubble read: "the dark", over 0.5 s | Dithered to black; in the dark the cathedral doors boom shut, then four bodies land in water. |
+| + 0.6 s from the dark | **The still** (`gaoler_thrown_out`, below) fades in over 0.4 s; rain and far thunder under it. |
+| + 2.6 s from the dark (16.4 s on the first script; 15.1 to 16.9 s on the pools) | **The card** rises into the still's bottom band: THROWN OUT / the grace line / "The Gaoler throws out the fallen. Until he falls." (crimson). **It waits to be read** (#300, below): the blinking gold ▼. |
+| on a press, or 20 s on screen | A dithered fade (0.4 s); the town fades in, with the run end card ("Thrown out", the grace line, the boss lines after his own fight). |
 
 - **His lines** (`data/gaoler.ts`): a fixed script (TURNKEYS! / While I hold the keys, nobody rots in my crypt. / Throw them
   out. Rags and all.) until one scene has been **watched to its end on screen**; then three pools, never the same line twice
   in a row (`S.g.thrownLast`). His voice is a growl through the iron muzzle, no words (`rpg_gaoler_say`, the goblin's throat,
   a big tract, low and slow).
-- **Skip:** a click or Space from 2.7 s, never on the save's first wipe, and the Gaoler's scene **not until one has been
-  watched through** (in front from start to end: one that left the screen for Excel, the monitor off or an alt-tab doesn't
-  count, and the next plays the script again, unskippable). Bots skip at 2.7.
+- **Skip:** a click or Space from 2.7 s until his card comes up, never on the save's first wipe, and the Gaoler's scene
+  **not until one has been watched through** (read on screen, and in front from its start to its card: one that left the
+  screen for Excel, the monitor off or an alt-tab before the card doesn't count, and the next plays the script again,
+  unskippable). Once the card is up a press reads it (below), it doesn't skip. Bots skip at 2.7.
+- **Read panels wait** (#300, Paweł 2026-12-08; `systems/readwait.ts`, `claude/loot-night-read-panels.md`): a story or lore
+  card in Age of Judgment (a still's, his Thrown out) waits for the player once it has risen. A **gold ▼** (7 x 4, 1-bit,
+  gold = what you can tap now) 4 px in from the card's bottom right shows `READ_ARROW_DELAY_SEC` 0.5 s after the card is up
+  and blinks 0.5 s on, 0.5 s off. **Press 1 finishes, press 2 goes on** (the opener's rule): a press while the card rises
+  completes it; once the ▼ shows, the next one (click, Space, Enter) reads it; 0.35 s between presses (`READ_GUARD_SEC`).
+  Esc passes to the pause (the layer stack's `read-card`, 'pass'), leaving the card up. Nobody presses: `READ_WAIT_SEC` 20 s
+  after the ▼, counted only while the RPG is on screen, it goes on by itself; no countdown shows. With Excel up the card
+  stays and its clock stops. The save's first waiting card shows a dim "click" left of the ▼ after 4 s with no press, once
+  per save (`tipsSeen` `read:hint`). Seen is saved when it is read. Real life never pauses, and the night's end still cuts
+  a waiting card off. Bots (every headless run: the sims, the rule tests) read it where the old timer ended (`setReadBot`),
+  so the seeded sims don't move. Rejected: a visible countdown; a waiting bubble (the turnkeys would freeze mid-walk: his
+  bubbles stay timed, held long enough to read); her scene frame's pink ▶ (that one is hers). The rest of Age of Judgment's
+  panels were swept into read, status and choice on #300 for Paweł to approve; only the stills and his card wait so far.
 - **Not in front:** it plays out unseen (the taskbar blinks). Real life never pauses; Esc pauses it; the night ending
   aborts it; a reload never returns to it. Curio fights and bosses fall the same way. A night's forced end (dawn,
   unplugged) is not a wipe: it still loses the run, worn run gear included.
@@ -639,8 +653,9 @@ runs the clock, `render/page/fallen.js` draws it.
   area with a three-line card in its bottom 16% (37 px: leather, a bronze moulding, the title in Cinzel 14 px, a line in
   moon, a line in crimson). Paweł's rule: **a still is for a promise the game made, a point of no return or a reveal, never
   routine** (not an ordinary wipe, a boss intro, loot or a curio), once per save, about six in the whole game, each drawn by
-  him. One component plays them all: black (0.5 s), the still fades in (0.4 s), the card rises at 2.0 s, a fade out at
-  4.6 s; skippable from 2.0 s; **held while the RPG is away** and played from the top when it is back; seen is saved
+  him. One component plays them all: black (0.5 s), the still fades in (0.4 s), the card rises at 2.0 s and **waits to be
+  read** (the ▼, above), a fade out (0.4 s) from the press; presses before 2.0 s do nothing; **held while the RPG is away**
+  and played from the top when it is back (once its card is up, held there); seen is saved when it is read
   (`tipsSeen` `still:<id>`). A new still is a data entry and its picture, no code (`test/thrown.ts` plays a dummy one).
   Built (the stills handoff, `claude/loot-night-stills-handoff.md`, wins over the gate doc for the table):
   - `gaoler_thrown_out`: inside his scene, every time until his kill; the rain under it.

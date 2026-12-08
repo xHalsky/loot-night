@@ -2,6 +2,7 @@ import type { LegendId, SetId } from '../data/legendaries';
 import { T } from '../config/tuning';
 import { HERO_NAME, HERO_CLASS } from '../data/heroes';
 import type { PathCard, FeatureId, ConditionId } from '../data/routes';
+import type { ReadWait } from '../systems/readwait';
 
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
 export const RARITIES: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
@@ -243,9 +244,14 @@ export interface FallenState {
   unseen?: boolean;       // thrown: the RPG left the screen while it played (it doesn't count as watched through)
   lines?: [string, string, string];   // thrown: his three bubbles
   boss?: boolean;         // thrown: the Gaoler himself stands there (floor 5): the bubbles are over him, the keys near
+  B?: ThrownBeats;        // thrown: this scene's beats (T.THROWN, his bubbles held long enough to read and the rest shifted: #300)
+  go?: number | null;     // thrown: the Thrown out card was read (clicked or timed out) at this t: the fade to town starts there (#300)
+  rd?: ReadWait;          // thrown: the card's wait (#300)
 }
+/** The Gaoler's scene's beats for one scene (T.THROWN, with say and sayFor per bubble from his lines: #300). */
+export type ThrownBeats = Omit<typeof T.THROWN, 'say' | 'sayFor'> & { say: number[]; sayFor: number[] };
 /** A still playing (#256, 6.6; data/stills.ts): t from its start; held while the RPG is away (t stays 0). */
-export interface StillPlay { id: string; t: number; skip: number | null }
+export interface StillPlay { id: string; t: number; skip: number | null; rd?: ReadWait }   // skip: proceeded (the card read) at this t, the fade out from there (#300)
 /** A boss speaking (#256: the Gaoler's last words): a bubble over him for a while, as the party's are. */
 export interface BossSay { text: string; x: number; t: number }
 export type DungeonPhase = 'walk' | 'battle' | 'loot' | 'mapChoice' | 'curio' | 'exit' | 'descend' | 'enter' | 'fallen';   // fallen: the wipe's hold (#234)   // exit: the scroll stopped, the party marches out through the floor's door (#178); descend: a path taken, the screen dark, down the stair (#181); enter: the floor stands still while the party comes in by its door on the left (#210, #211)

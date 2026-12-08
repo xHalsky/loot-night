@@ -3,6 +3,29 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.209.0 (2026-12-08)
+
+Age of Judgment's read panels wait for a click (#300; spec `claude/loot-night-read-panels.md`).
+
+- **Paweł decided:** the Gaoler's death and the thrown-out scene faded too fast after the text showed. Every AOJ panel meant
+  to be read waits for a click, shown by a blinking down triangle in its lower right, as old console RPGs did; a 20 s
+  timeout moves it on.
+- **The ▼:** gold, 7 x 4, 4 px in from the card's bottom right, 0.5 s after the card has risen, blinking 0.5 s. Press 1
+  finishes the rise, press 2 reads it (click, Space, Enter); 0.35 s between presses. Esc opens the pause and leaves the card
+  up (layer `read-card`, 'pass'). No sound on read (a skip played none).
+- **The wait:** 20 s after the ▼, counted only while the RPG is on screen; with Excel up the card stays and its clock stops.
+  Seen is saved when it is read. The save's first waiting card shows a dim "click" left of the ▼ after 4 s, once per save.
+- **Where:** the still component (gaoler_dead and any later still: a dummy entry waits with no code, tested) and the
+  Thrown out card. The fade out starts on the read. The first scene keeps its rule: nothing skips it before the card.
+- **His bubbles** in the scene stay timed but hold 2.5 s + 0.06 s a character, one after another; the turnkeys, the dark,
+  the still and the card move with them (`thrownBeats`). The cost: the first scene's card now comes at 16.4 s (was 7.6);
+  the pooled lines put it at 15.1 to 16.9 s. Later scenes still skip from 2.7 s.
+- **The sweep** of every AOJ text panel (read, status, choice) is on #300 for Paweł to approve; nothing else changes yet.
+- **Bots** (every headless run) read a card where the old timer ended: seeded sims byte for byte the same; `npm test` 63 of
+  63 (`test/thrown.ts` and `test/stills.ts` test the wait as a player). `test/fallen.py` passes with the wait, Excel, Esc
+  and Enter. `test/stillsplay.py`: the wait's checks pass; its click checks are flaky from before (#301). GIFs:
+  `docs/review/read-panels/` (`test/scripts/read_panels_gifs.py`).
+
 ## 0.208.0 (2026-12-08)
 
 The phone's text bubbles, readability (#299; spec `claude/loot-night-phone-bubbles-fix.md` §D).

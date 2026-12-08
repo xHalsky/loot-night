@@ -36,24 +36,34 @@ function stillCard(card, k) {
   text(card[2], W / 2, y + 28, 'tiny', P.crimson, { align: 'c', shadow: P.void });
 }
 let STILL_CARD_H_PAGE = 37;   // the game sets it (T.STILL_CARD_H)
+// A read panel's ▼ (#300, claude/loot-night-read-panels.md): the card waits for a click. 7 x 4, gold (what you can tap now),
+// 4 px in from the card's bottom right; it blinks (rd.arrow: the game times it). rd.hint: the save's first card, a dim
+// "click" to its left.
+const READ_ARROW = ['xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
+function readArrow(rd, right, bottom) {
+  if (!rd) return;
+  const x = right - 4 - 7, y = bottom - 4 - 4;
+  if (rd.arrow) spr(x, y, READ_ARROW, { x: P.gold });
+  if (rd.hint) text('click', x - 4, y - 2, 'tiny', P.s4, { align: 'r' });
+}
 
 /** The still over the whole battle area: the picture (or a dark stand-in), its card, black over both (veil 0 to 1).
  *  hits: what a click does (a skip, when it may). */
-function stillScreen(ctx, id, img, card, veil, cardK, hits) {
+function stillScreen(ctx, id, img, card, veil, cardK, hits, rd = null) {
   setRes(BA_W, GS_H); CX = 167;
   const F = buf('still', BA_W, GS_H); clearFrame(F); bind(F); MAT = M_STONE; EMI = 0; TAG = 0; DXV = 0; CLIP = null;
   const idx = stillIdx(img);
   if (idx) F.I.set(idx); else for (let i = 0; i < W * H; i++) F.I[i] = ((i % W) + ((i / W) | 0)) % 9 ? P.void : P.s1;   // not loaded yet
   stillCard(card, cardK);
+  if (cardK >= 1) readArrow(rd, W, H);   // the card is up and waits for a click
   if (veil > 0) for (let i = 0; i < W * H; i++) { const x = i % W, y = (i / W) | 0; if (veil * 1.02 > BAYER8[((y & 7) << 3) | (x & 7)]) F.I[i] = P.void; }
   composeInto(ctx, F, { lights: [], ambient: [1, 1, 1], tint: 0, vig: 0 }, 0);
   return hits;
 }
-/** A still on its own clock (systems/stills.ts): st { id, t, skip, B (T.STILL), img, card, canSkip }. */
+/** A still on its own clock (systems/stills.ts): st { id, t, skip, B (T.STILL, out: when its card was read), img, card, canSkip, rd }. */
 function stillPlay(ctx, st) {
   const B0 = st.B, ts = st.t;
   const k = clamp((ts - B0.black) / B0.in), card = clamp((ts - B0.card) / B0.cardSec);
-  let veil = 1 - k + clamp((ts - B0.out) / B0.outSec);
-  if (st.skip != null) veil = Math.max(veil, clamp((ts - st.skip) / B0.skipSec));
-  return stillScreen(ctx, st.id, st.img, st.card, clamp(veil), card, st.canSkip ? [{ x: 0, y: 0, w: W, h: H, act: 'stillSkip', arg: '', tip: '' }] : []);
+  const veil = 1 - k + clamp((ts - B0.out) / B0.outSec);   // B0.out: when the card was read (the game sets it)
+  return stillScreen(ctx, st.id, st.img, st.card, clamp(veil), card, st.canSkip ? [{ x: 0, y: 0, w: W, h: H, act: 'stillSkip', arg: '', tip: '' }] : [], st.rd);
 }

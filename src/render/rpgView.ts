@@ -1,12 +1,13 @@
 // The battle area's view model (V2, #67): the game's state, read once a frame and handed to the renderer
 // (src/render/page/live.js). Rules never live here; this file only reads S.g / N() and lays things out on the grid.
 import { townLocked } from '../systems/turn';
-import { fallenNow, beatsOf, fallenSkippable, thrownSay } from '../systems/fallen';
+import { fallenNow, beatsOf, fallenSkippable, thrownSay, thrownWaits } from '../systems/fallen';
+import { readView } from '../systems/readwait';
 import { stillImage } from './stillArt';
 import { STILLS } from '../data/stills';
 import { townChat } from '../systems/townchat';
 import { T } from '../config/tuning';
-import { S, N, RARITIES, type Enemy, type Hero, type HeroId, type Item, type BagEntry, type Stat, type ServiceSpot, type Slot } from '../core/state';
+import { S, N, RARITIES, type Enemy, type Hero, type HeroId, type Item, type BagEntry, type Stat, type ServiceSpot, type Slot, type FallenState, type ThrownBeats } from '../core/state';
 import { ENEMY_BY_ID, bossFor } from '../data/enemies';
 import { MAP_INFO, CLASS_ICON, isClassSlot } from '../data/items';
 import { canWear } from '../systems/gear';
@@ -187,11 +188,11 @@ function bagView(ring = false) {
 /** The party has fallen and the view still holds on the fight (#234): what crumbles. */
 function holdNow() { const f = fallenNow(); return f && !f.town ? f : null; }
 /** An unbanked item's crumbling (0 to 1): the r-th from FALLEN.bag, FALLEN.bagGap apart, 0.3 s each. */
-const crumbleAt = (f: { t: number; kind: 'plain' | 'thrown' }, r: number) => { const B = beatsOf(f.kind); return Math.max(0, Math.min(1, (f.t - B.bag - r * B.bagGap) / 0.3)); };
+const crumbleAt = (f: { t: number; kind: 'plain' | 'thrown'; B?: FallenState['B']; lines?: FallenState['lines'] }, r: number) => { const B = beatsOf(f); return Math.max(0, Math.min(1, (f.t - B.bag - r * B.bagGap) / 0.3)); };
 /** The footer's money (#219): in a run the gold counter counts the run's gold too (unbanked: marked, as the bag's
  *  items are), so a pile taken shows at once; it swells as one lands. */
 const foot = () => {
-  const n = N(), fl = holdNow(), run = fl ? Math.round(fl.gold * (1 - Math.max(0, Math.min(1, (fl.t - beatsOf(fl.kind).bag) / beatsOf(fl.kind).goldSec)))) : n.location === 'dungeon' && n.run ? n.run.gold : 0;   // fallen (#234): the run's gold counts down
+  const n = N(), fl = holdNow(), run = fl ? Math.round(fl.gold * (1 - Math.max(0, Math.min(1, (fl.t - beatsOf(fl).bag) / beatsOf(fl).goldSec)))) : n.location === 'dungeon' && n.run ? n.run.gold : 0;   // fallen (#234): the run's gold counts down
   return { gold: S.g.gold + run, goldRun: run, goldBump: n.goldBump > 0 ? n.goldBump / T.GOLD_BUMP_SEC : 0, souls: S.g.mats, record: Math.max(S.g.record, n.deepest), goldTip: goldTip(), soulsTip: soulsTip(), recordTip: recordTip() };
 };
 /** Gold flying into the counter (#219): both canvases draw it; the page finds the counter from its text. */
@@ -504,15 +505,22 @@ function townView(hov: string | null) {
 /** The battle area's view, with a still over it when one plays (#256, 6.6): the facade draws the still instead. */
 export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag: null, hover: -1 }, treeHov: string | null = null, townHov: string | null = null) {
   const vm = battleView(nowMs, hov, hovT, pp, treeHov, townHov) as Record<string, unknown>, st = N().still;
-  if (st) vm.still = { id: st.id, t: st.t, skip: st.skip, B: T.STILL, img: stillImage(st.id), card: STILLS[st.id]?.card, canSkip: st.skip == null && st.t >= T.STILL.skipAt, cardH: T.STILL_CARD_H };
+  // a still (#256), its card waiting to be read (#300): rd is the ▼ (blinking) and the first card's hint; canSkip: a press does something
+  if (st) vm.still = { id: st.id, t: st.t, skip: st.skip, B: { ...T.STILL, out: st.skip ?? 1e9 },   // out: the card read (the fade out from there)
+    img: stillImage(st.id), card: STILLS[st.id]?.card, canSkip: st.skip == null && st.t >= T.STILL.skipAt, cardH: T.STILL_CARD_H,
+    rd: readView(st.rd, st.t, T.STILL.card + T.STILL.cardSec, st.skip != null) };
   return vm;
 }
+/** The Gaoler's beats as the page draws them (#300): the fade out, the town and the end move to when his card was read
+ *  (not read yet: never). */
+const readBeats = (B: ThrownBeats, go: number | null) => go == null ? { ...B, out: 1e9, town: 1e9, end: 1e9 } : { ...B, out: go, town: go + (B.town - B.out), end: go + (B.end - B.out) };
 /** The Gaoler on the floor (his slot's x), when he stands there. */
 const gaolerX = () => { const e = N().enemies.find(q => q.defId === 'bailiff' && q.hp > 0); return e ? (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[MID_SLOT]).x : null; };
 function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag: null, hover: -1 }, treeHov: string | null = null, townHov: string | null = null) {
   const g = S.g, n = N();
-  const fl = fallenNow(), fallen = fl ? { kind: fl.kind, t: fl.t, B: beatsOf(fl.kind), first: fl.first, skip: fl.skip, town: fl.town, floor: fl.floor, items: fl.items, gold: fl.gold, souls: fl.souls, canSkip: fallenSkippable(),   // a wipe (#234, #256)
-    ...(fl.kind === 'thrown' ? { say: thrownSay(fl), boss: fl.boss ? gaolerX() : null, still: stillImage('gaoler_thrown_out'), card: STILLS.gaoler_thrown_out.card } : {}) } : null;
+  const fl = fallenNow(), fB = fl ? beatsOf(fl) : null, fallen = fl ? { kind: fl.kind, t: fl.t, B: fl.kind === 'thrown' ? readBeats(fB as ThrownBeats, fl.go ?? null) : fB, first: fl.first, skip: fl.skip, town: fl.town, floor: fl.floor, items: fl.items, gold: fl.gold, souls: fl.souls, canSkip: fallenSkippable() || thrownWaits() || (fl.kind === 'thrown' && fl.go == null && fl.skip == null && fl.t >= (fB as ThrownBeats).card),   // a wipe (#234, #256); his card, rising or waiting (#300)
+    ...(fl.kind === 'thrown' ? { say: thrownSay(fl), boss: fl.boss ? gaolerX() : null, still: stillImage('gaoler_thrown_out'), card: STILLS.gaoler_thrown_out.card, go: fl.go ?? null,
+      rd: readView(fl.rd, fl.t, (fB as ThrownBeats).card + (fB as ThrownBeats).cardSec, fl.go != null || fl.skip != null) } : {}) } : null;
   if (n.location === 'town' && n.townTab === 'tree' && !fl) return { tree: treeView(treeHov ?? n.treeSel ?? null) };
   if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), gateOpen: T.GATE_OPEN_SEC, ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: null, party: townParty(), chat: townChat }, fade: gateFade(), fallen };   // the cathedral's doors opening, the town fading to black (#210)
   // a path taken (#181): the map stays, the taken card lit, and fades to black while the party goes down the stair
@@ -521,7 +529,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   // the party in marching order, front first (#52, 1.6): position 1 is S.g.heroes[0]
   const order = g.heroes.map((h, i) => ({ h, i }));
   const holding = n.phase === 'walk' && (lootHolding() || n.linger > 0);   // the party stays after a fight, or for a rare+ in front of it (#189, #190)
-  const dragDx = fl?.kind === 'thrown' && fl.t >= T.THROWN.grab ? Math.round(T.THROWN.dragPx * Math.min(1, (fl.t - T.THROWN.grab) / T.THROWN.dragSec)) : 0;
+  const dragDx = fl?.kind === 'thrown' && fl.t >= (fB as ThrownBeats).grab ? Math.round(T.THROWN.dragPx * Math.min(1, (fl.t - (fB as ThrownBeats).grab) / T.THROWN.dragSec)) : 0;
   const party = order.map(({ h }, position) => {
     const id = PAGE_ID[h.id];
     // the march out (#178): each hero walks on the stopped floor; at the door he steps up onto its sill and into the dark
@@ -545,7 +553,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   const enemies = (n.phase === 'walk' && !pack ? [] : n.enemies).map((e: Enemy) => {
     const d = ENEMY_BY_ID[e.defId], sl = ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0];
     const boss = e.boss, lane = sl.lane; let x = sl.x + Math.round(pack?.at ?? 0) + Math.round((e.enter ?? 0) / T.STEP_IN_SEC * Math.max(50, T.PACK_ENTER_X - sl.x));
-    if (fl?.kind === 'thrown' && e.defId !== 'bailiff') { const B = T.THROWN, q = Math.max(0, Math.min(1, (fl.t - B.retreat) / B.retreatSec)); x += Math.round(B.retreatPx * q * q * (3 - 2 * q)); }   // the Gaoler's scene (#256): they step back for the turnkeys
+    if (fl?.kind === 'thrown' && e.defId !== 'bailiff') { const B = fB as ThrownBeats, q = Math.max(0, Math.min(1, (fl.t - B.retreat) / B.retreatSec)); x += Math.round(B.retreatPx * q * q * (3 - 2 * q)); }   // the Gaoler's scene (#256): they step back for the turnkeys
     const fp = foePose(e, nowMs), look = fp?.look as string | undefined;
     const rig = !boss && !look ? RIG[e.defId] : undefined;
     const s = boss ? 4 : 3;

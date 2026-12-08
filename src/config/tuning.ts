@@ -826,8 +826,9 @@ export const T = {
     hold: 1.0, dim: 0.3, vig: 0.3,   // the hold, shorter and with the vignette held back (the turnkeys come in from the edge)
     bag: 0.3, bagGap: 0.1, goldSec: 0.6,   // worn gear does not crumble; the bag's run items and the gold go
     dirge: 0.3, slam: 1.5,
-    say: [1.0, 2.6, 4.6],             // his three bubbles
-    sayFor: 1.5,                      // ... each up this long
+    say: [1.0, 2.6, 4.6],             // his three bubbles (as drawn up; since 0.209.0 the scene's real beats come from his lines:
+    sayFor: 1.5,                      // ... thrownBeats in systems/fallen.ts holds each BUBBLE_READ_* long and shifts the rest)
+    sayGap: 0.1,                      // between one bubble and the next
     retreat: 1.0, retreatSec: 1.0, retreatPx: 36,   // the enemies still standing step back toward the right edge
     walk: 3.0, walkSec: 1.2,          // the two turnkeys walk in from the right
     grab: 4.2, dragSec: 0.8, dragPx: 8,   // each grabs two by the ankles; the drag starts, a few px left
@@ -841,7 +842,20 @@ export const T = {
   },
   // A still (#256, 6.6; data/stills.ts): a hand-drawn picture with a three-line card, for a promise, a point of no return or a
   // reveal, once per save. Seconds from its start; held while the RPG is not on screen, then played from the top.
-  STILL: { black: 0.5, in: 0.4, card: 2.0, cardSec: 0.4, out: 4.6, outSec: 0.4, end: 5.0, skipAt: 2.0, skipSec: 0.3 },
+  // Since 0.209.0 (#300, claude/loot-night-read-panels.md) its card waits for the player: out and end are where a bot (the
+  // sims) proceeds, which is where the old timer ended; a player proceeds by clicking or by READ_WAIT_SEC on screen, and
+  // the fade out (outSec) starts there. skipAt: presses before it do nothing (it is the card's time).
+  STILL: { black: 0.5, in: 0.4, card: 2.0, cardSec: 0.4, out: 4.6, outSec: 0.4, end: 5.0, skipAt: 2.0 },
+  // A read panel in Age of Judgment (#300): a story or lore card waits for a click, shown by a blinking gold down triangle
+  // in its lower right. Press 1 finishes the card's rise, press 2 (once the triangle shows) goes on.
+  READ_ARROW_DELAY_SEC: 0.5,      // the triangle shows this long after the card has fully risen
+  READ_BLINK_SEC: 0.5,            // ... blinking this long on, this long off
+  READ_GUARD_SEC: 0.35,           // a press this soon after the last one does nothing (the opener's guard: a double click doesn't read for you)
+  READ_WAIT_SEC: 20,              // nobody clicks: it goes on by itself this long after the triangle shows, counted only while the RPG is on screen
+  READ_HINT_SEC: 4,               // the save's first waiting card: a dim "click" left of the triangle after this long with no press (once per save)
+  // The Gaoler's bubbles in his scene stay timed, but each is up long enough to read: base + this much a character.
+  BUBBLE_READ_BASE_SEC: 2.5,
+  BUBBLE_READ_PER_CHAR_SEC: 0.06,
   STILL_CARD_H: 37,
   BOSS_SAY_SEC: 3.0,  // a boss's bubble (the Gaoler's last words) stays up this long   // the card's band: the bottom 16% of the battle area (232 px), which every still keeps empty
 

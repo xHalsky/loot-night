@@ -4,8 +4,8 @@ import { textIn, textsView, phoneUp } from './systems/texts';
 import { awayState, awayTexts } from './systems/away';
 import { bubbleNow } from './ui/partyBubbles';
 import { partyBank } from './ui/prefs';
-import { skipFallen, fallenNow, fallenSkippable } from './systems/fallen';
-import { skipStill, gaolerFirstKill } from './systems/stills';
+import { fallenNow, fallenSkippable, pressFallen, thrownWaits } from './systems/fallen';
+import { skipStill, gaolerFirstKill, stillWaits } from './systems/stills';
 import './style.css';
 import { TRASH_TIP } from './data/items';
 import { launchHolds, skipLaunch, launchT, launchSeek, launchRate } from './systems/launch';
@@ -395,8 +395,8 @@ const actions: Record<string, (arg: string) => void> = {
   treeRespec: a => respec(a as HeroId),
   // the town map (V2): the portal goes down, a service opens in the panel's Town tab, a plot lights its build row
   runCardOk: () => { const n = N(); if (n) n.runCard = null; sfx.click(); },   // the run end card's OK (#225)
-  fallenSkip: () => { skipFallen(); },   // a click on the wipe's screen, when it may (#234, #256)
-  stillSkip: () => { skipStill(); },     // a click on a still, from its skipAt (#256)
+  fallenSkip: () => { pressFallen(); },  // a click on the wipe's screen: a skip when it may (#234, #256); on the Gaoler's card, it finishes rising or is read (#300)
+  stillSkip: () => { skipStill(); },     // a click on a still, from its card: it finishes rising, or it is read (#256, #300)
   townSpot: a => {
     const n = N();
     if (a === 'portal') { openCathedral(); return; }   // the cathedral (#210): its doors open, then the run
@@ -994,10 +994,15 @@ window.addEventListener('keydown', ev => {
     if (q4Key(ev.key, ev.ctrlKey || ev.metaKey, ev.altKey)) ev.preventDefault();
     return;
   }
+  if (ev.key === 'Enter' && (n.fallen || n.still) && n.monitor === 'rpg' && n.monitorOff <= 0) {   // a read panel (#300): Enter as Space and a click
+    ev.preventDefault();
+    if (!ev.repeat) { if (n.fallen) pressFallen(); else skipStill(); }
+    return;
+  }
   if (ev.key === ' ' || ev.code === 'Space') {   // Space takes the oldest drop on the floor; held, one every 0.15 s (#189)
     ev.preventDefault();
-    if (n.fallen) { if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0) skipFallen(); return; }   // a wipe (#234, #256): Space skips it, when it may
-    if (n.still) { if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0) skipStill(); return; }   // a still (#256): Space skips it from its skipAt
+    if (n.fallen) { if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0) pressFallen(); return; }   // a wipe (#234, #256): Space skips it, when it may; on his card it reads it (#300)
+    if (n.still) { if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0) skipStill(); return; }   // a still (#256): from its card, Space finishes it or reads it (#300)
     if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0 && n.location === 'dungeon') lootSpace(true);
     return;
   }
@@ -1435,6 +1440,7 @@ layerDefs([
   { id: 'plan', esc: 'close', what: 'the apartment plan on the wall', up: () => !!nightNow() && planOpen && PK.ready(), end: () => { planOpen = false; sfx.click(); } },
   { id: 'service', esc: 'close', what: 'a town service: Forge, Merchant, Appraiser, Auction', up: () => { const n = nightNow(); return sidePanelUp() && !!n!.svc && n!.location === 'town'; }, end: escEnd('svcClose') },
   { id: 'item-details', esc: 'close', what: 'the item clicked in the bag', up: () => { const n = nightNow(); return sidePanelUp() && !!n!.selected && !n!.discardAsk && !n!.dropPopup && S.g.bag.some(e => e.id === n!.selected); }, end: escEnd('closeSel') },
+  { id: 'read-card', esc: 'pass', what: "a read panel in Age of Judgment: a still's card or the Gaoler's Thrown out card, waiting for a click (#300)", up: () => !!nightNow() && (stillWaits() || thrownWaits()), end: () => {} },
   { id: 'bag-full', esc: 'pass', what: 'Bag full: new drop (both answers lose something)', up: () => sidePanelUp() && !!nightNow()!.dropPopup, end: () => {} },
   { id: 'discard', esc: 'safe', what: 'the discard card: Esc is Keep', up: () => sidePanelUp() && !nightNow()!.dropPopup && !!nightNow()!.discardAsk, end: () => discardKeep() },
   { id: 'curio', esc: 'close', what: 'the curio card in the corridor: Esc walks past', up: () => { const n = nightNow(); return sidePanelUp() && !!n && n.phase === 'curio' && n.curio?.stage === 'ask'; }, end: escEnd('curioLeave') },
@@ -1567,6 +1573,7 @@ PK.textDev(textCheckOn);
 (window as unknown as Record<string, unknown>).__lnLayers = presentLayers;
 (window as unknown as Record<string, unknown>).__lnTitleFs = () => (PK.ready() ? PK.titleFs() : null);
 (window as unknown as Record<string, unknown>).__lnTown = (id: string) => (PK.ready() ? PK.townPoint(id) : null);   // a point on a building's own pixels (#230)
+(window as unknown as Record<string, unknown>).__lnStillStep = (t: number) => { const n = S.g.night; let guard = 0; while (n?.still && n.still.t < t - 1e-9 && guard++ < 2000) step(Math.min(1 / 60, t - n.still.t)); return n?.still ? n.still.t : null; };   // a still at a moment, its card's wait counting (#300, review GIFs)
 (window as unknown as Record<string, unknown>).__lnFallenSeek = (t: number) => { const n = S.g.night; let guard = 0; while (n?.fallen && n.fallen.t < t - 1e-9 && guard++ < 2000) step(Math.min(1 / 60, t - n.fallen.t)); return n?.fallen ? n.fallen.t : null; };   // the death screen at a moment (#234, tests)
 (window as unknown as Record<string, unknown>).__lnCrowd = () => (PK.ready() ? PK.crowdInfo() : null);   // the crowd and its chat (#231)
 (window as unknown as Record<string, unknown>).__lnCrowdRun = (seed: number, secs: number, every: number, levels?: Record<string, number>) => (PK.ready() ? PK.crowdRun(seed, secs, every, levels) : null);   // a fresh crowd run (#233)

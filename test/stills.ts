@@ -14,6 +14,7 @@ const { S, N, initialState } = await import('../src/core/state');
 const { startNight } = await import('../src/systems/night');
 const { openCathedral, updateGate } = await import('../src/systems/gate');
 const { updateStills, skipStill, stillHolds } = await import('../src/systems/stills');
+const { setReadBot } = await import('../src/systems/readwait');
 const { STILLS } = await import('../src/data/stills');
 const { PLACEHOLDER_ART } = await import('../src/config/placeholders');
 const { setTutLive, tut, tutCur, updateTutorial } = await import('../src/systems/tutorial');
@@ -46,15 +47,23 @@ for (const [id, card, sound] of [['gaoler_dead', ['THE GAOLER FALLS', 'Nobody th
   openCathedral(); step(T.GATE_SEC + 0.2);
   ok(S.g.tipsSeen.includes('still:the_fall') && !n.still && n.location === 'dungeon', 'a save that has it marked seen keeps the flag (W7 will reuse it)'); }
 
-// ---- the still component's rules, on the_fall's data (a dev hook starts it; nothing in play does): away holds it, skip from 2 s, seen saved
-{ const n = fresh(); n.location = 'dungeon'; n.phase = 'walk'; n.still = { id: 'the_fall', t: 0, skip: null };
+// ---- the still component's rules, on the_fall's data (a dev hook starts it; nothing in play does): away holds it, the card
+// from 2 s, press 1 finishes its rise, press 2 (the ▼ up) reads it, seen saved; away with the card up holds it there (#300)
+{ setReadBot(false);
+  const n = fresh(); n.location = 'dungeon'; n.phase = 'walk'; n.still = { id: 'the_fall', t: 0, skip: null };
   n.monitor = 'excel'; step(3);
   ok(n.still?.t === 0, 'away (Excel): held at its start');
   n.monitor = 'rpg'; step(T.STILL.skipAt - 0.2);
-  ok(!skipStill(), 'no skip before 2 s');
-  step(0.3); ok(skipStill(), 'skippable from 2 s');
-  step(T.STILL.skipSec + 0.1);
-  ok(!n.still && S.g.tipsSeen.includes('still:the_fall'), 'played (skipped after 2 s on screen): seen, saved with the save'); }
+  ok(!skipStill(), 'a press before its card (2 s) does nothing');
+  step(0.3); ok(skipStill() && n.still?.t === T.STILL.card + T.STILL.cardSec && n.still.skip == null, 'from 2 s a press finishes the card, and does not dismiss it');
+  ok(!skipStill(), 'a press at once does nothing (the ▼ is not up yet)');
+  step(T.READ_ARROW_DELAY_SEC + 0.1);
+  n.monitor = 'excel'; const t0 = n.still!.t; step(5); ok(!!n.still && n.still.t === t0 && n.still.skip == null, 'away with the card up: held there, still waiting');
+  n.monitor = 'rpg'; step(0.1);
+  ok(skipStill() && n.still?.skip != null, 'the ▼ up: a press reads it');
+  step(T.STILL.outSec + 0.1);
+  ok(!n.still && S.g.tipsSeen.includes('still:the_fall'), 'it fades out: seen, saved with the save');
+  setReadBot(true); }
 
 // ---- no tutorial callout over a still
 { const n = fresh(); setTutLive(true); n.location = 'dungeon'; n.phase = 'walk';
