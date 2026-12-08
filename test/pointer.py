@@ -28,7 +28,7 @@ async def run(b, W, H, k, sheet=False):
         css = await pg.evaluate(f"()=>{{const e=document.elementFromPoint({x},{y}); return e ? getComputedStyle(e).cursor : ''}}")
         return q, css, (x, y)
     def os_free(q, css, label):   # no OS cursor: our sprite (computed none) or a CSS cursor kept as built (native)
-        ok = (q['world'] in ('game', 'aoj') and css == 'none' and q['shown']) or (q['world'] == 'native' and css.startswith('url(')) or (q['world'] == 'hide' and css == 'none')
+        ok = (q['world'] in ('game', 'aoj', 'win') and css == 'none' and q['shown']) or (q['world'] == 'native' and css.startswith('url(')) or (q['world'] == 'hide' and css == 'none')
         check(ok, f'k{k} {label}: no OS cursor ({q["world"]}, cursor {css[:24]})')
     def hot(q, xy, hx, hy, label):
         bx = q['box']['x'] + hx * k; by = q['box']['y'] + hy * k
@@ -74,7 +74,7 @@ async def run(b, W, H, k, sheet=False):
     check(hero is not None, f'k{k} a hero on the battle area')
     if hero:
         q, css, xy = await at(157 + hero['x'] + hero['w'] / 2, 8 + hero['y'] + hero['h'] / 2)
-        check(q['world'] == 'aoj' and q['sprite'] == 'sword click', f'k{k} over a hero: the sword\'s "can click" ({q["sprite"]}, {q["state"]})')
+        check(q['world'] == 'aoj' and q['sprite'] == 'gauntletOpen', f'k{k} over a hero: the open gauntlet, "can grab" ({q["sprite"]}, {q["state"]})')
         await pg.mouse.down(); await pg.mouse.move(xy[0] + 6 * k, xy[1]); await pg.wait_for_timeout(90)
         q = await ev("L.pointer.info()")
         check(q['world'] == 'aoj' and q['sprite'] == 'gauntlet', f'k{k} dragging a hero: the gauntlet fist ({q["sprite"]})')
@@ -88,13 +88,22 @@ async def run(b, W, H, k, sheet=False):
         check(q['state'] == 'nope' and 'noentry' in q['sprite'], f'k{k} a skill while Hands busy: sword + no-entry ({q["sprite"]})')
         await ev("n.action='none'; 0")
 
+    # loot on the floor: the open gauntlet (you pick it up)
+    await ev("g.timeScale = 1; 0"); await go('dbgEpic'); await pg.wait_for_timeout(600); await ev("g.timeScale = 0; 0"); await pg.wait_for_timeout(200)
+    drop = await ev("L.pointer.hits().live.find(h=>h.act==='lootTake') || null")
+    check(drop is not None, f'k{k} a drop on the floor')
+    if drop:
+        q, css, xy = await at(157 + drop['x'] + drop['w'] / 2, 8 + drop['y'] + drop['h'] - 4)
+        check(q['world'] == 'aoj' and q['sprite'] == 'gauntletOpen', f'k{k} over loot on the floor: the open gauntlet ({q["sprite"]})')
+    await ev("g.timeScale = 0.05; 0")
+
     # the side panel: a bag item, and dragging it
     await ev("(()=>{const it=L.genItem(5); S.g.bag.push({kind:'item', id: it.id, item: it})})(), 0"); await pg.wait_for_timeout(300)
     cell = await ev("L.pointer.hits().panel.find(h=>h.act==='bagCell') || null")
     check(cell is not None, f'k{k} a bag item in the panel')
     if cell:
         q, css, xy = await at(157 + 334 + cell['x'] + cell['w'] / 2, 8 + cell['y'] + cell['h'] / 2)
-        check(q['world'] == 'aoj' and q['sprite'] == 'sword click', f'k{k} over a bag item: the sword\'s "can click" ({q["sprite"]})'); os_free(q, css, 'bag')
+        check(q['world'] == 'aoj' and q['sprite'] == 'gauntletOpen', f'k{k} over a bag item: the open gauntlet ({q["sprite"]})'); os_free(q, css, 'bag')
         await pg.mouse.down(); await pg.mouse.move(xy[0] - 40 * k, xy[1], steps=4); await pg.wait_for_timeout(120)
         q = await ev("L.pointer.info()")
         check(q['sprite'] == 'gauntlet', f'k{k} a bag item during a drag: the gauntlet fist ({q["sprite"]})')
@@ -104,7 +113,7 @@ async def run(b, W, H, k, sheet=False):
 
     # the taskbar: Windows 98's arrow (a CSS cursor, as built)
     q, css, xy = await at(157 + 200, 248)
-    check(q['world'] == 'native' and css.startswith('url('), f'k{k} the taskbar: Windows 98\'s arrow ({q["world"]})')
+    check(q['world'] == 'win' and q['sprite'] == 'w_arrow' and q['shown'], f'k{k} the taskbar: Windows 98\'s own arrow ({q["sprite"]})'); os_free(q, css, 'taskbar')
 
     # a floor fade's dark beat: the sword with the hourglass
     await ev("g.timeScale = 0; n._ph = n.phase; n.phase = 'descend'; 0")
@@ -123,7 +132,7 @@ async def run(b, W, H, k, sheet=False):
         await pg.wait_for_timeout(50)
     await ev("g.timeScale = 0.05; 0")
     q, css, xy = await at(157 + 120, 8 + 120)
-    check(q['world'] == 'native' and css.startswith('url('), f'k{k} Excel\'s report: Windows 98\'s pointer, the CSS cursor built for Excel ({q["world"]})')
+    check(q['world'] == 'win' and q['sprite'] == 'w_cell', f'k{k} Excel\'s report: Windows 98\'s cell cross ({q["sprite"]})'); os_free(q, css, 'Excel')
     q, css, xy = await at(148 + 250, 330)
     check(q['world'] == 'game', f'k{k} back on the desk from Excel: the game\'s arrow ({q["world"]})')
     await go('showRpg'); await ev("g.timeScale = 1; 0")
@@ -179,13 +188,13 @@ async def run(b, W, H, k, sheet=False):
     if sheet:
         data = await ev("L.pointer.sheet(3)")
         cw, ch = 130, 100
-        out = Image.new('RGB', (cw * 7, ch * 2 + 20), (40, 40, 52)); d = ImageDraw.Draw(out)
+        out = Image.new('RGB', (cw * 7, ch * 3 + 20), (40, 40, 52)); d = ImageDraw.Draw(out)
         for i, s in enumerate(data):
             im = Image.open(io.BytesIO(base64.b64decode(s['url'].split(',')[1]))).convert('RGBA')
             x, y = (i % 7) * cw, (i // 7) * ch + 16
-            bg = Image.new('RGBA', (cw - 8, ch - 18), (70, 70, 84, 255) if i < 7 else (40, 52, 70, 255)); bg.alpha_composite(im, (10, 6)); out.paste(bg, (x + 4, y))
+            bg = Image.new('RGBA', (cw - 8, ch - 18), (70, 70, 84, 255) if i < 7 else (40, 52, 70, 255) if i < 14 else (200, 200, 196, 255)); bg.alpha_composite(im, (10, 6)); out.paste(bg, (x + 4, y))
             d.text((x + 6, y + ch - 30), s['name'], fill=(230, 230, 230))
-        d.text((6, 2), 'P1 pointers at x3: top row the game\'s pointer (real life), bottom row Age of Judgment', fill=(240, 220, 150))
+        d.text((6, 2), 'P1 pointers at x3: rows: the game\'s pointer (real life), Age of Judgment, Windows 98 (on Excel\'s grey)', fill=(240, 220, 150))
         out.save('test/shots/pointer_sheet_x3.png')
     await pg.close()
 

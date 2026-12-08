@@ -33,11 +33,18 @@ const SPR: Record<string, Spr> = {
     '.........000......', '......000010000...', '.....00101880100..', '....0018a18a18800.', '....0aaaaa8a18a100', '...001188aaa18a110',
     '...018666a1aaaa180', '...00aaaa18688aa00', '....0118866661680.', '....00aaaaaaaaa00.', '...00333333333300.', '...05ddddbbdddde0.',
     '...05ddddccdddde0.', '...005eeeeeeeee00.', '....000000000000..'] },
+  // the open gauntlet (Paweł, 0.205.0): Age of Judgment's "can grab", in the gauntlet fist's own colours (key below)
+  gauntletOpen: { hot: [9, 11], rows: ['......0000........', '......0160000.....', '...0000860160.....', '...0160aa0860000..', '...0860860aa0160..', '...0aa0860860860..', '...0860aa0860aa0..', '0000860860aa0860..', '0160aa0860860860..', '0860860aa0860aa0..', '0860111888886660..', '0860888888886660..', '0860888888886660..', '0000777777777770..', '...0333333333330..', '...05dddbbdddde0..', '...05dddccdddde0..', '...0000000000000..'] },
+  // Windows 98's own pointers (0.205.0, Paweł: the old ones looked like the system's): stylised, as big as the game's, the
+  // Win98 title bar's blue body with a moon bevel, a void outline and a hard drop shadow (key WIN_KEY)
+  w_arrow: { hot: [0, 0], rows: ['O...........', 'OO..........', 'OLO.........', 'OLFO........', 'OLFFO.......', 'OLFFFO......', 'OLFFFFO.....', 'OLFFFFFO....', 'OLFFFFFFO...', 'OLFFFFFFSO..', 'OLFFFSOOOOO.', 'OLSOLSODDDDD', 'OSODOLSO....', 'OODDOLSOD...', 'ODD..OLSO...', '.D...OLSOD..', '......OODD..', '.......DD...'] },
+  w_cell: { hot: [5, 5], rows: ['....OOOO.....', '....OLSOD....', '....OLSOD....', '....OLSOD....', 'OOOOFFFFOOOO.', 'OLLLFFFFLLSOD', 'OLSSFFFFSSSOD', 'OOOOFFFFOOOOD', '.DDDOLSODDDDD', '....OLSOD....', '....OLSOD....', '....OOOOD....', '.....DDDD....'] },
+  w_fill: { hot: [5, 5], rows: ['....LOL....', '....LOL....', '....LOL....', '....LOL....', 'LLLLLOLLLLL', 'OOOOOOOOOOO', 'LLLLLOLLLLL', '....LOL....', '....LOL....', '....LOL....', '....LOL....'] },
   hourglass: { hot: [0, 0], rows: ['OOOOOOO', 'OMMMMMO', 'OOMGMOO', '.OOGOO.', 'OOMOMOO', 'OMGGGMO', 'OOOOOOO'] },
   noentry: { hot: [0, 0], rows: ['..OOOOO..', '.OOCCCOO.', 'OOCCOOCOO', 'OCOCCOOCO', 'OCOOCCOCO', 'OCOOOCCCO', 'OOCOOOCOO', '.OOCCCOO.', '..OOOOO..'] },
 };
 /** Where a badge sits (its top left, in the pointer's pixels). */
-const BADGE_AT: Record<string, Record<string, [number, number]>> = { arrow: { hourglass: [7, 10], noentry: [6, 9] }, sword: { hourglass: [11, 11], noentry: [9, 9] } };
+const BADGE_AT: Record<string, Record<string, [number, number]>> = { arrow: { hourglass: [7, 10], noentry: [6, 9] }, sword: { hourglass: [11, 11], noentry: [9, 9] }, w_arrow: { hourglass: [7, 11] } };
 
 // ---------------------------------------------------------------- the colours: palette slots, never new hexes
 // The game's pointer: void and moon (the shared core) and the shade, Graphite's neutral grey nearest the handoff's stand-in
@@ -45,6 +52,8 @@ const BADGE_AT: Record<string, Record<string, [number, number]>> = { arrow: { ho
 // palette when the sprites are first baked; one that isn't there is listed in ptrInfo().offPalette (and drawn anyway, so it shows).
 const GAME_KEY = { O: '#0a0814', L: '#f2efdc', F: '#f2efdc', S: '' };   // S: filled from the Graphite palette
 const AOJ_KEY: Record<string, string> = { 0: '#0a0814', 1: '#f2efdc', 4: '#81c1c8', 3: '#5398b5', 5: '#39719d', 8: '#c7b18c', 6: '#aa8667', 7: '#8a614d', 9: '#6a4240', a: '#452c3d', b: '#d23c5a', c: '#852e30', d: '#263160', e: '#1e1a3e' };
+const WIN_KEY: Record<string, string> = { O: '#0a0814', L: '#f2efdc', F: '#1f4a9c', S: '#0b1d5a', D: '#625a51' };   // void, moon, Win98 blue, navy, Graphite u4 (the shadow)
+const WIN_FILL_KEY: Record<string, string> = { O: '#0a0814', L: '#f2efdc' };
 const BADGE_KEY: Record<string, string> = { O: '#0a0814', M: '#f2efdc', G: '#f1a934', C: '#d23c5a' };
 const PALE_GOLD = '#fae299', GOLD = '#f1a934', COPPER = '#c16229', PALE_STEEL = '#81c1c8';
 let shade = '', offPalette: string[] = [], checked = false;
@@ -58,7 +67,7 @@ function checkPalettes() {
     .sort((a, b) => dist(hexRGB(a), want) - dist(hexRGB(b), want))[0] ?? '#8e858d';
   GAME_KEY.S = shade;
   const need: [string, string[]][] = [
-    ...[GAME_KEY.O, GAME_KEY.L].map(h => [h, desk] as [string, string[]]),
+    ...[GAME_KEY.O, GAME_KEY.L, ...Object.values(WIN_KEY)].map(h => [h, desk] as [string, string[]]),
     [PALE_GOLD, [...desk, ...moon]],   // the game's pointer's "can click": Moonwell's pale gold (Graphite has no gold of its own past the core's; flagged in the notes)
     ...[...Object.values(AOJ_KEY), PALE_GOLD, GOLD, COPPER, PALE_STEEL, ...Object.values(BADGE_KEY)].map(h => [h, moon] as [string, string[]]),
   ];
@@ -68,20 +77,23 @@ function checkPalettes() {
 const dist = (a: number[], b: number[]) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
 
 // ---------------------------------------------------------------- states
-export type PtrWorld = 'game' | 'aoj' | 'native' | 'hide';
+export type PtrWorld = 'game' | 'aoj' | 'win' | 'native' | 'hide';
+export type PtrWin = 'arrow' | 'cell' | 'fill';
 export type PtrBase = 'point' | 'click' | 'grab' | 'hold' | 'nope';
 /** What main.ts says is under the hotspot. native: a CSS cursor to show as it was built (Windows 98's, the webcam's eye). */
-export type PtrZone = { world: PtrWorld; base: PtrBase; native?: string; wait?: boolean };
+export type PtrZone = { world: PtrWorld; base: PtrBase; native?: string; wait?: boolean; win?: PtrWin };
 export type PtrState = 'point' | 'click' | 'pressed' | 'grab' | 'hold' | 'nope' | 'wait';
 
 /** Which sprite, colours and badge a world and a state draw. */
-function look(world: 'game' | 'aoj', st: PtrState): { spr: string; vari: string; badge: string } {
+function look(world: 'game' | 'aoj' | 'win', st: PtrState, win: PtrWin = 'arrow'): { spr: string; vari: string; badge: string } {
+  if (world === 'win') return st === 'wait' ? { spr: 'w_arrow', vari: '', badge: 'hourglass' } : { spr: 'w_' + win, vari: '', badge: '' };   // Windows keeps its own behaviour: no hand, no no-entry
   if (world === 'aoj') {
     if (st === 'hold') return { spr: 'gauntlet', vari: '', badge: '' };
     if (st === 'wait') return { spr: 'sword', vari: '', badge: 'hourglass' };
     if (st === 'nope') return { spr: 'sword', vari: '', badge: 'noentry' };
     if (st === 'pressed') return { spr: 'sword', vari: 'pressed', badge: '' };
-    if (st === 'click' || st === 'grab') return { spr: 'sword', vari: 'click', badge: '' };   // the sword can't grab: draggable reads "can click"
+    if (st === 'grab') return { spr: 'gauntletOpen', vari: '', badge: '' };   // an open gauntlet (Paweł, 0.205.0: the sword's "can click" didn't read as grab)
+    if (st === 'click') return { spr: 'sword', vari: 'click', badge: '' };
     return { spr: 'sword', vari: '', badge: '' };
   }
   if (st === 'hold') return { spr: 'fist', vari: '', badge: '' };
@@ -93,7 +105,9 @@ function look(world: 'game' | 'aoj', st: PtrState): { spr: string; vari: string;
   return { spr: 'arrow', vari: '', badge: '' };
 }
 function keyFor(spr: string, vari: string): Record<string, string> {
-  if (spr === 'sword' || spr === 'gauntlet') {
+  if (spr === 'w_fill') return WIN_FILL_KEY;
+  if (spr.startsWith('w_')) return WIN_KEY;
+  if (spr === 'sword' || spr === 'gauntlet' || spr === 'gauntletOpen') {
     const k = { ...AOJ_KEY };
     if (vari === 'click') { k[1] = PALE_GOLD; k.b = GOLD; k.c = COPPER; }
     if (vari === 'pressed') k[1] = PALE_STEEL;
@@ -128,6 +142,9 @@ export function ptrSheet(k: number) {
   for (const world of ['game', 'aoj'] as const) for (const st of ['point', 'click', 'pressed', 'grab', 'hold', 'nope', 'wait'] as PtrState[]) {
     const L = look(world, st), b = bake(L.spr, L.vari, L.badge, k); out.push({ name: `${world}:${st}`, c: b.c, hot: b.hot });
   }
+  for (const [name, w, st] of [['win:arrow', 'arrow', 'point'], ['win:cell', 'cell', 'point'], ['win:fill', 'fill', 'point'], ['win:wait', 'arrow', 'wait']] as [string, PtrWin, PtrState][]) {
+    const L = look('win', st, w), b = bake(L.spr, L.vari, L.badge, k); out.push({ name, c: b.c, hot: b.hot });
+  }
   return out;
 }
 
@@ -135,7 +152,7 @@ export function ptrSheet(k: number) {
 let cv: HTMLCanvasElement | null = null, zoneOf: ((e: Element | null, cx: number, cy: number) => PtrZone) | null = null;
 let globalWait: () => boolean = () => false, scaleOf: () => { k: number; dpr: number } = () => ({ k: 2, dpr: 1 });
 let last: { x: number; y: number; buttons: number } | null = null, inside = false;
-let holding: { world: 'game' | 'aoj' } | null = null, downAt = -1e9, refusedUntil = 0;
+let holding: { world: 'game' | 'aoj' | 'win' } | null = null, downAt = -1e9, refusedUntil = 0;
 let now = { world: 'hide' as PtrWorld, state: 'point' as PtrState, spr: '', native: '' };
 let nativeSet = '', modeSet = '';
 
@@ -206,7 +223,7 @@ function update() {
   else if ((last.buttons & 1) && z.base === 'click') st = 'pressed';
   else st = z.base === 'grab' ? 'grab' : z.base === 'click' ? 'click' : 'point';
   const world = st === 'hold' && holding ? holding.world : z.world;
-  const L = look(world, st), { k, dpr } = scaleOf(), b = bake(L.spr, L.vari, L.badge, k);
+  const L = look(world as 'game' | 'aoj' | 'win', st, z.win), { k, dpr } = scaleOf(), b = bake(L.spr, L.vari, L.badge, k);
   if (cv.width !== b.c.width || cv.height !== b.c.height) { cv.width = b.c.width; cv.height = b.c.height; }
   const sid = `${L.spr}|${L.vari}|${L.badge}|${k}`;
   if (sid !== now.spr) { const g = cv.getContext('2d')!; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(b.c, 0, 0); }

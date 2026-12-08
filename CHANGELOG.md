@@ -3,6 +3,28 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.205.0 (2026-12-08)
+
+The pointer, after Paweł's first look at 0.204.0 (#295).
+
+**Paweł decided:** the PC's (Excel's) pointer looked too much like the system pointer, so a player takes it for his own: make
+it stylised and as big as the Age of Judgment and game pointers; hovering loot or gold shows grab; Age of Judgment's grab is an
+open gauntlet hand, not the sword (not distinctive enough).
+
+- **Windows 98's pointers are drawn by the game now,** at k like the others (no more CSS cursors at x2): the arrow with its
+  stem, the fat cell cross over Excel's report, the thin fill cross. Stylised as Win98's title-bar blue (`wblue`, `wnavy`) with
+  a moon bevel, a void outline and a hard Graphite `u4` drop shadow; every colour a palette slot. Windows still has no hand or
+  no-entry; the hourglass shows on its arrow while input waits.
+- **The open gauntlet:** an open gilded gauntlet (the fist's own colours and cuff) over everything you can grab in Age of
+  Judgment: heroes, bag and gear items, and now loot and gold on the floor. The fist while dragging, the sword for the rest.
+- **Loot and gold on the floor** show grab in real life's sense too: the open gauntlet over a drop's or a pile's click area.
+- **Tests:** `test/pointer.py` checks the open gauntlet over a hero, a bag item and a floor drop, and Windows' own arrow and
+  cell cross; the contact sheet has a Windows row. Non-gameplay: seeded sims byte for byte the same; `npm test` 63 of 63.
+- **My calls, for Paweł's review:** the blue-and-bevel look for Windows (picked so it can't pass for any OS cursor and still
+  says Win98); the open gauntlet's pixels (a placeholder in the fist's key, palm hotspot); the loot goblin stays "can click"
+  (a catch, not a pickup); the open gauntlet is a little taller than the fist, so the drag start moves the picture by a few
+  pixels (the hotspot stays put).
+
 ## 0.204.0 (2026-12-08)
 
 The in-game pointer (P1, #293; claude/loot-night-pointer-handoff.md, approved by Paweł to build now for his test).

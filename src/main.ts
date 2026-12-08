@@ -1928,10 +1928,10 @@ function ptrZone(e: Element | null, cx: number, cy: number): PtrZone {
   // the monitor's picture: the PC decides
   if (n.monitorOff > 0) return { world: 'game', base: 'point' };   // a dark monitor (off, NO SIGNAL): its message box isn't the PC
   const lt = launchT();
-  if (lt >= 0 && lt < T.LAUNCH_SEC && lt < PTR_AOJ_LOGO) return { world: 'native', base: 'point', native: PK.q4Cursor('arrow') };   // the first boot's desktop and the studios' logos: still Windows
+  if (lt >= 0 && lt < T.LAUNCH_SEC && lt < PTR_AOJ_LOGO) return { world: 'win', base: 'point', win: 'arrow' };   // the first boot's desktop and the studios' logos: still Windows
   if (n.switching) return { world: 'aoj', base: 'point', wait: true };   // the alt-tab's blackout: the game changing display modes
-  if (fy >= PTR_PIC.task) return { world: 'native', base: 'point', native: PK.q4Cursor('arrow') };   // the taskbar: Windows 98
-  if (n.monitor === 'excel') return { world: 'native', base: 'point', native: css.startsWith('url(') ? css : PK.q4Cursor('arrow') };
+  if (fy >= PTR_PIC.task) return { world: 'win', base: 'point', win: 'arrow' };   // the taskbar: Windows 98
+  if (n.monitor === 'excel') return { world: 'win', base: 'point', win: q4On() && e.id === 'monitor' ? q4CursorKind(...q4XY(ev as PointerEvent)) : 'arrow' };   // Excel: Windows 98's own (the cell cross over the report)
   // Age of Judgment
   let base = b.base;
   if (id === 'spArea') {
@@ -1940,7 +1940,8 @@ function ptrZone(e: Element | null, cx: number, cy: number): PtrZone {
     else if (panelNopeAt(x, y)) base = 'nope';
   } else if (id === 'rpgArea' && base === 'click') {
     const [x, y] = canvasXY(e as HTMLCanvasElement, ev), h = liveHitAt(x, y);
-    if (h?.act === 'ability') {
+    if (h?.act === 'lootTake' || h?.act === 'goldTake') base = 'grab';   // loot and gold on the floor: you pick them up (Paweł, 0.205.0)
+    else if (h?.act === 'ability') {
       const [hi, si] = h.arg.split(',').map(Number), hero = S.g.heroes[hi];
       if (!hero || hero.hp <= 0 || abilitiesLocked() || !abilityUnlocked(hero, si)) base = 'nope';   // Hands busy, Eyes busy, She has the mouse, a dead hero's, not bought
     }
