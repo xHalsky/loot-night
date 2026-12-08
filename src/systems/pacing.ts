@@ -37,7 +37,7 @@ export function updatePacing(dt: number) {
   }
   if (n.phase !== 'mapChoice') floorT += dt;
 }
-/** One line for the F1 overlay (#52 1.1): encounter, floor and run length, drops per minute of combat, Souls this
+/** One line for the dev panel (#52 1.1): encounter, floor and run length, drops per minute of combat, Souls this
  * run, and what each hero's next tree node costs (a stat node; unlocks and rules cost 2x, autocasts 3x). Q4's
  * income joins it in step 4. */
 export function pacingLine(): string {

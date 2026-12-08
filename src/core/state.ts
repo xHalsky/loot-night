@@ -355,7 +355,7 @@ export interface Night {
   taunt: number; ward: number; lastStand: number; guilt: number; monitorOff: number; yawn: number; nextYawn: number;
   grin: number;   // seconds left of his grin after a big drop (the webcam view, #37)
   say?: { text: string; t: number; max: number }[];   // what she says, waiting for the door's speech bubble (#139): the head shows, t counts down
-  goldStart: number;   // gold when the night began: the F1 line shows tonight's income (#2)
+  goldStart: number;   // gold when the night began: the dev panel line shows tonight's income (#2)
   moodDrift: number;
   selected: string | null; heroTab: number;
   townTab?: 'town' | 'inventory' | 'tree'; treeHero?: HeroId; treeSel?: string;   // the town side panel's tab; the skill tree shown (#53)

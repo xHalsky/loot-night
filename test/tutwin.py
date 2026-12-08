@@ -161,7 +161,7 @@ async def part_b(b):
 
 # ---- Part C: Esc. Every window of the layer stack, in its trigger state: one Esc dismisses it and never also pauses; a second
 # Esc (nothing else open) pauses. 'pass' windows (Bag full, her question) pause at once and stay up. Then the stacked cases,
-# the 0.35 s guard, key repeat, Excel's own Esc and the F1 overlay.
+# the 0.35 s guard, key repeat, Excel's own Esc and the dev panel.
 QUIET = "L.tut.ids().forEach(i => L.tut.did(i)); n.visit.nextAt=1e9; n.dog.next=1e9; n.phoneScript=[]; n.friendsLeft=0; n.apt.lastVisitEnd=1e9; n.pre=null; n.game=null; n.switching=null; n.monitor='rpg'; n.photo=null; n.preMenu=null; n.svc=null; n.discardAsk=null; n.dropPopup=null; n.selected=null; g.howto=false; g.paused=false; window.__lnEsc.set.plan(false); window.__lnEsc.set.inspect(false); 0"
 MONSTER = "n.game = { kind: 'monster', stage: 'drawer', opened: false, feedback: '', drunk: 0, result: null }; n.action = 'miniGame'; 0"
 CUDDLE = "n.game = { kind: 'cuddle', t: 30, max: 30, warmth: 0.3, mx: 100, my: 100, lastMx: 100, lastMy: 100, jerk: 0 }; n.action = 'miniGame'; 0"
@@ -297,7 +297,7 @@ async def part_c(b):
     st = await stack(ev); check(st == ['plan'] and not await ev("g.paused"), f'a held Esc (4 repeats) closes the top window only ({st}, paused {await ev("g.paused")})')
     await ev(QUIET)
 
-    # --- the F1 overlay shows what Esc did, and no dead inputs
+    # --- the dev panel shows what Esc did, and no dead inputs
     await ev(QUIET); await ev("window.__lnEsc.set.plan(true); 0"); await pg.wait_for_timeout(700); await press(pg)
     lg = await ev("JSON.stringify(window.__lnEsc.log.slice(-1))")
     check('plan' in lg and 'end' in lg, f'the Esc log records the dismissal ({lg})')

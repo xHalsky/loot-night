@@ -46,7 +46,7 @@ Home app).
   **Decision (#63): everything on the phone happens inside the phone.** Rejected: an iOS card floating next to
   the phone with the two actions, and a "Typing..." busy card on the desk (it was outside the phone, and the raid's
   card even read "Making her tea...").
-- **Debug:** F1 → Real life tab → Real life off holds her (the old "Calm +30s" is gone, 0.196.0).
+- **Debug:** Dev panel → Real life tab → Real life off holds her (the old "Calm +30s" is gone, 0.196.0).
 
 | Action | Cost | Works when she is | Effect | Backfire |
 |---|---|---|---|---|

@@ -93,7 +93,7 @@ const SING: Record<Cat, number[]> = Object.fromEntries(CATS.map(c => [c, SINGLES
 const THR: Record<Cat, number[]> = Object.fromEntries(CATS.map(c => [c, THREADS.map((t, i) => (t.cat === c ? i : -1)).filter(i => i >= 0)])) as Record<Cat, number[]>;
 const SIG_S = Object.fromEntries(CATS.map(c => [c, sigOf(SING[c].map(i => SINGLES[i].text))])) as Record<Cat, number>;
 const SIG_T = Object.fromEntries(CATS.map(c => [c, sigOf(THR[c].map(i => THREADS[i].lines.map(l => l.text).join('/')))])) as Record<Cat, number>;
-/** How many lines the pool holds (a thread's turns count), for the tests and F1. */
+/** How many lines the pool holds (a thread's turns count), for the tests and the dev panel. */
 export const POOL_SIZE = SINGLES.length + THREADS.reduce((n, t) => n + t.lines.length, 0);
 
 const weight = (p: Persona, c: Cat) => WEIGHTS[p][c] ?? 0;

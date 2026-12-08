@@ -1,6 +1,6 @@
 /* No fonts here (#247): all text is drawn from baked bitmaps (src/text/atlas.ts; the fonts are only the baker's input, tools/fonts).
    The few DOM words left (Skip intro, the drag ghost's label) become atlas canvases (src/ui/domtext.ts). The one exception
-   is F1's dev panel, a tool in the system font (below). */
+   is the dev panel, a tool in the system font (below). */
 *{ box-sizing: border-box; }
 b, strong{ font-weight: 600; }   /* what domtext.ts reads to pick the bold atlas (Silkscreen Bold); nothing is drawn from it */
 html, body{ margin: 0; height: 100%; background: #050407; overflow: hidden; }
@@ -133,7 +133,7 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; }
 .grid2 b{ font-size: 20px; }
 .near{ border: 2px solid #3a2f47; background: #241b2e; padding: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 .sil{ display: inline-block; margin: 0 3px; padding: 2px 6px; background: #34244f; border: 2px solid #b98cff; color: #b98cff; }
-/* F1's dev panel: a tool, not the game's look. Plain DOM in the system font, fixed to the window (not the 640 x 360 grid),
+/* The dev panel: a tool, not the game's look. Plain DOM in the system font, fixed to the window (not the 640 x 360 grid),
    outside the pixel picture: the only browser text in the game, on purpose (#247 keeps the game's own text atlas-only). */
 #debug{ position: fixed; left: 8px; top: 8px; z-index: 50; width: 440px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); display: flex; pointer-events: auto; }
 #debug.right{ left: auto; right: 8px; }

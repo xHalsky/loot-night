@@ -1,7 +1,7 @@
 # Text (#247, was #237): every word on screen is cut from the baked atlas (src/text/atlas.ts), so the browser, its OS and
 # the window's scale have no say in it. This drives the build at devicePixelRatio 1, 1.25, 1.5 and 2 (the grid scale k is
 # then 2, 2, 3, 4) and checks that the text is the same, pixel for pixel, at every one:
-#   - the taskbar's six tooltips (the three Paweł named: Age of Judgment, Excel, Sleep; then clock, music, wallet), F1's first
+#   - the taskbar's six tooltips (the three Paweł named: Age of Judgment, Excel, Sleep; then clock, music, wallet), the dev panel's first
 #     row and the Skip intro button: each cropped from the *frame* (the one canvas on screen, ui/present.ts), sampled one pixel
 #     per grid pixel, and every k x k block of it must be one colour; the samples must be equal across the four scales;
 #   - no DOM text left (every text node is an atlas canvas), no FontFace, document.fonts empty;
@@ -78,9 +78,9 @@ async def run(p, dpr, shots):
         if not bb: check(False, f'dpr {dpr} {name}: nothing on the tooltip layer'); continue
         await grab(name, bb, tip=True)
         await pg.mouse.move(5, 5); await pg.wait_for_timeout(250)
-    await ev("(g.debug = true, 0)"); await pg.wait_for_timeout(700)   # F1's dev panel: plain DOM in the system font, outside the frame (exempt from the atlas)
+    await ev("(g.debug = true, 0)"); await pg.wait_for_timeout(700)   # the dev panel: plain DOM in the system font, outside the frame (exempt from the atlas)
     f1 = await pg.evaluate("()=>{const d=document.getElementById('debug'); return {txt: d.innerText, atlas: d.querySelectorAll('canvas.pxt').length, inView: !!d.closest('#viewport')}}")
-    check(f1['txt'].startswith('Dev tools') and f1['atlas'] == 0 and not f1['inView'], f'dpr {dpr}: F1 is the dev panel in the system font, outside the frame ({f1["txt"][:30]!r}, {f1["atlas"]} atlas words)')
+    check(f1['txt'].startswith('Dev tools') and f1['atlas'] == 0 and not f1['inView'], f'dpr {dpr}: the dev panel is in the system font, outside the frame ({f1["txt"][:30]!r}, {f1["atlas"]} atlas words)')
     dom = await pg.evaluate(DOMTEXT)
     nff = await pg.evaluate("()=>document.fonts.size")
     miss = await pg.evaluate("()=>window.__lnText ? window.__lnText.missing() : null")

@@ -12,7 +12,7 @@ at grid size by the redesign's renderer, `src/render/`, tech.md) are copied into
 pixel a k × k square. The DOM stage under it (laid out at ×2, 1280 × 720, sizes in `src/ui/layout.ts`, all even) is only
 where the pointer goes: its canvases are there unseen, and the pointer is mapped back through the frame's own k,
 devicePixelRatio and letterbox. Over the frame stay the few plain DOM pieces: the old tooltip box, the drag ghost's frame, the testers' Skip
-intro. F1's dev panel sits over all of it, fixed to the window and outside the frame (see Debug below). **Fullscreen:** the title's button (top right, FULLSCREEN F11) and F11 anywhere, through the Fullscreen API;
+intro. The dev panel sits over all of it, fixed to the window and outside the frame (see Debug below). **Fullscreen:** the title's button (top right, FULLSCREEN F11) and F11 anywhere, through the Fullscreen API;
 where the page may not go fullscreen (an iframe without the permission) the button isn't there and F11 is the
 browser's own.
 
@@ -60,10 +60,10 @@ canvas per word (`src/ui/domtext.ts`) shown on a second frame above their DOM bo
 `lootnight.textcheck` set to 1), never another font's glyph. No face has: Polish ą ć ę ł ń ś ź ż and their capitals
 (ó is there), arrows → ← (and ↑ ↓ in `silkb`, `micro`, `black`, `head`), ▲ ▼ ◆ ♥ ♫ ✕ ≈; `micro`, `black` and `head` also lack ±
 and ². The game asks for two: 👀 in the guild chat's "who is that??" (`systems/lap.ts`) and a ♥ in the middle of a
-string in `data/preemptive.ts` (the phone draws a ♥ itself only at the end of a line). The one exception is F1's dev
+string in `data/preemptive.ts` (the phone draws a ♥ itself only at the end of a line). The one exception is the dev panel's dev
 panel: a tool, not the game's look, so it is plain DOM text in the system font (Debug below). Tests: `test/atlas.ts` (PNG = JSON = the game's bits, the layout rules, the browser's widths),
 `test/fonts.py` (Chrome at devicePixelRatio 1, 1.25, 1.5 and 2: the taskbar's six tooltips and Skip intro are the
-same pixels at every scale, each grid pixel one k x k block, no DOM text node outside F1's panel, `document.fonts` empty; it prints a hash to
+same pixels at every scale, each grid pixel one k x k block, no DOM text node outside the dev panel, `document.fonts` empty; it prints a hash to
 compare in any other browser). Rejected: loading the PNG back with `getImageData` (a browser that perturbs canvas readback
 would perturb the text: the game keeps the bits as a string and writes them itself); a fallback font for missing
 characters (it is the thing being removed); drawing the DOM words as a second layer under their boxes (the box's
@@ -404,13 +404,13 @@ listening, so her sounds are the most important ones in the game.
   / 32 kbps, the rest 32 kHz / 48 kbps. 72 files inlined into the build (about 560 KB of the 928 KB file).
   Loops carry 0.25 s of wrap-around on each side, so MP3 padding never makes a gap.
 - **Your own recordings:** a file in `src/assets/sfx/own/` named after a cue (`step.mp3`, or `step_0.mp3`,
-  `step_1.mp3` for variants) replaces that cue. The F1 debug panel has a sound board with every cue.
+  `step_1.mp3` for variants) replaces that cue. The dev panel has a sound board with every cue.
 - `python3 test/sound.py` (Chrome): every file decodes, loop points, loops following her, the headset.
 
 **Title screen** shows `PLAYTEST BUILD v<version>` from `src/config/version.ts` and the night you are on, a two-line
 pitch and "turn the sound on", and Continue with that night ("Continue · Tuesday", from the save) or, with no save,
 Start Monday night. **Saves** (`systems/save.ts`) keep progress only, never a night in progress (the town portal saves what it banks, #243; the town autosaves its own changes, #244), under
-`lootnight.save.v3`; the older keys are removed when the game loads. **Debug** is off by default: F1 opens the dev panel and closes it; it stays open through a new game.
+`lootnight.save.v3`; the older keys are removed when the game loads. **Debug** is off by default: the backtick key (`) opens the dev panel and closes it; it stays open through a new game.
 
 **The dev panel** (`debugParts` in `ui/panels.ts`, styles `#debug` in `style.css`) is a tool for Paweł and the testers, not
 part of the game's look: plain DOM in the system font (12 px), fixed to the window's top left (the ⇥ button moves it to the

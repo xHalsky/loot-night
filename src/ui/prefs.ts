@@ -17,7 +17,7 @@ type Prefs = { music: boolean; tutorial?: TutBank; party?: PartyBank; town?: Tow
 let prefs: Prefs = { music: true };
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { /* no storage: the defaults */ }
 let frozen = false;
-/** F1's New player: the banks (tutorial, party lines, town chat) and the music switch go, as on a first visit; no more writes this page. */
+/** The dev panel's New player: the banks (tutorial, party lines, town chat) and the music switch go, as on a first visit; no more writes this page. */
 export function wipePrefs() { frozen = true; try { localStorage.removeItem(KEY); } catch { /* no storage */ } }
 const keep = () => { if (frozen) return; try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch { /* play on unsaved */ } };
 

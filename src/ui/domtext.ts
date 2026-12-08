@@ -1,6 +1,6 @@
 import { layout, textCanvas, faceInfo } from '../text/atlas';
 
-// The few things on screen that are DOM, not the renderer's canvases (F1's panel, the old tooltip box, the drag ghost's
+// The few things on screen that are DOM, not the renderer's canvases (the dev panel, the old tooltip box, the drag ghost's
 // label, the testers' Skip intro), have their words drawn by the atlas too (#247): every text node becomes one little
 // canvas per word, cut from the baked faces, so no browser font and no browser text rasterizing is left anywhere.
 // A canvas inside #stageTop is shown by present() on whole grid pixels, like the renderer's own (ui/present.ts), and

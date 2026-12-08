@@ -67,7 +67,7 @@ The `github-pages` environment (Settings, Environments) must let `playtest` depl
 only main, and a deploy from `playtest` is then refused.
 The claude.ai artifact stays the in-session preview.
 
-**Debug overlay** (F1): live state, time scale, Real life on/off (#52: nobody home, no Tiredness, Noise, Mood or night
+**Debug overlay** (the backtick key): live state, time scale, Real life on/off (#52: nobody home, no Tiredness, Noise, Mood or night
 clock), live pacing numbers (`systems/pacing.ts`), spawn buttons for visits, interrupts and drops, meter setters,
 the scale and Show grid, and the sound board.
 

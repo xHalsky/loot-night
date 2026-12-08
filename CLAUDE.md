@@ -62,7 +62,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/sound.py            # after a build: every sound decodes in Chrome, her loops behave
     python3 tools/sfx/make.py [cue]  # re-bake sound files (Kenney CC0 + synthesis), needs ffmpeg
 
-Debug overlay in game: F1.
+Dev panel in game: the backtick key (`).
 
 ## How a change goes in (every round)
 

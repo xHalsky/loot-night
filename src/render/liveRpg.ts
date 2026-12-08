@@ -42,7 +42,7 @@ export function liveDragEnd(): { from: number; to: number; moved: boolean } | nu
   return { from: d.from, to: d.moved ? heroAt(d.x, d.y) : -1, moved: d.moved };
 }
 export const liveDragging = () => !!drag?.moved;
-/** The renderer's cost per drawn frame (ms, smoothed), for the F1 overlay. */
+/** The renderer's cost per drawn frame (ms, smoothed), for the dev panel. */
 export function liveMs(): number { return shown ? msAvg : 0; }
 const FRAME_MS = 1000 / 30;
 

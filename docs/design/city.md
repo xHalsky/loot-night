@@ -129,7 +129,7 @@ salvages the cheapest items for the Souls it needs and sells the rest at 20:00, 
 a normal night (bed at 01:00, floor about 10) always pays for at least one building. Before night 2 every
 run built the first one, 7 in 12 built two; before night 3, 1.7 on average. So the city grows one or two
 buildings a night and a 7-night campaign does not finish it (all three levels cost about 10,000 gold).
-`python3 test/scripts/balance.py` reports one night's income; F1 shows "income tonight" and the next build. The
+`python3 test/scripts/balance.py` reports one night's income; the dev panel shows "income tonight" and the next build. The
 results screen counts your bag too: "Sell and salvage your bag in the city: it pays for the Inn."
 
 ## Decisions

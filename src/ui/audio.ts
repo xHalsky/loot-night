@@ -693,7 +693,7 @@ export const sfx = {
   sting() { [233, 247, 370, 392].forEach(f => tone(f, 0.6, 'sawtooth', 0.22, 0, undefined, 'loud')); noise(0.5, 0.5, 4000, 0, 'loud'); },
 };
 
-/** Debug board (F1): play any cue as it would sound next door. */
+/** Debug board (dev panel): play any cue as it would sound next door. */
 export function audition(cue: string) {
   initAudio();
   if (cue === 'mus_excel') { deskMusic(desk?.cue === cue ? null : cue); return; }   // the PC's track (#164)

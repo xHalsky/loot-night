@@ -11,7 +11,7 @@ let screenCv: HTMLCanvasElement | null = null, sx: CanvasRenderingContext2D | nu
 let topCv: HTMLCanvasElement | null = null, tx: CanvasRenderingContext2D | null = null;   // the second frame, over the DOM that sits above the first (#247)
 let roots: HTMLElement[] = [];
 let K = 2, DPR = 1, OX = 0, OY = 0;   // grid scale, device pixel ratio, the frame's offset in the window (device px)
-let grid = false;   // F1's Show grid
+let grid = false;   // The dev panel's Show grid
 let devBox: [number, number] | null = null;   // the frame canvas's size on the screen in device px, as the browser reports it
 
 /** An element that isn't a canvas but shows a picture of the renderer's (the phone's close box): drawn like a canvas. */
@@ -74,7 +74,7 @@ const Node_FOLLOWING = 4;   // Node.DOCUMENT_POSITION_FOLLOWING
 type Drawn = { x: number; y: number; w: number; h: number };   // device px in the frame
 const drawn = new WeakMap<Element, Drawn>();
 
-// F1's panel (the flicker fix): hundreds of word canvases whose CSS never changes while it is shown. Their paint order,
+// The dev panel (the flicker fix): hundreds of word canvases whose CSS never changes while it is shown. Their paint order,
 // visibility, opacity, blur, clipping boxes and background are read once per canvas (a rebuilt line is new canvases, so
 // read again) instead of every frame; only where they are is measured each frame. Nothing else is cached: the stage's
 // boxes fade and slide by CSS.
@@ -110,7 +110,7 @@ export function present() {
 function presentFrame() {
   if (!screenCv || !sx) return;
   const vp = screenCv.getBoundingClientRect(), u = K / DPR;   // CSS px per grid px
-  // root 0 (the stage) is drawn into the frame; root 1 (stageTop: F1, the drag ghost, Skip intro, whose boxes are DOM) into a second
+  // root 0 (the stage) is drawn into the frame; root 1 (stageTop: the dev panel, the drag ghost, Skip intro, whose boxes are DOM) into a second
   // frame above that DOM, so their words, the atlas's canvases, are never under a browser-drawn background (#247)
   const gs = [sx, tx ?? sx];
   for (const c of new Set(gs)) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.filter = 'none'; c.clearRect(0, 0, screenCv.width, screenCv.height); c.imageSmoothingEnabled = false; }
@@ -159,7 +159,7 @@ function presentFrame() {
   if (grid) drawGrid(sx);
 }
 
-/** Show grid (F1): a line between grid pixels every 8, brighter every 32, one device pixel wide on the boundary. If the
+/** Show grid (dev panel): a line between grid pixels every 8, brighter every 32, one device pixel wide on the boundary. If the
  *  art lines up with it at every scale, every grid pixel is a whole k x k square. */
 function drawGrid(g: CanvasRenderingContext2D) {
   for (let x = 0; x <= GRID_W; x += 8) { g.fillStyle = x % 32 ? 'rgba(80,220,255,.35)' : 'rgba(80,220,255,.7)'; g.fillRect(Math.min(x * K, GRID_W * K - 1), 0, 1, GRID_H * K); }

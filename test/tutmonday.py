@@ -1,5 +1,5 @@
 # A fresh first Monday with the tutorial on (#195): a player who does what each callout asks, a beat later, with the
-# real keyboard and mouse where the callout rings something. It logs every callout from the F1 overlay's log (id,
+# real keyboard and mouse where the callout rings something. It logs every callout from the dev panel's log (id,
 # form, the clock, seconds on screen, how it ended), checks the spacing rules on it (no two that aren't urgent within
 # 20 s outside the guided visit and lean in's chain; Pointers at most one a minute while the clock runs; one Heads-up
 # at 20:00), and that from Let's go to the first fight the player reads one Heads-up and one Lesson.

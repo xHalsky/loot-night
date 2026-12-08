@@ -34,7 +34,7 @@ export function updateLaunch(real: number) {
   const g = S.g, v = g.voice;
   if (v?.launch && v !== of) { of = v; from = v.launch === 'login' ? TU.LAUNCH_LOGIN_AT : 0; T = from; running = true; skipped = false; }   // a new night's launch: from the start, or from the login
   if (!running) return;
-  if (!v && T < TU.LAUNCH_SEC) { running = false; return; }   // the chat closed before it loaded (the tests' and F1's shortcuts): no launch tonight
+  if (!v && T < TU.LAUNCH_SEC) { running = false; return; }   // the chat closed before it loaded (the tests' and the dev panel's shortcuts): no launch tonight
   if (g.paused || g.screen !== 'night') return;
   if (v?.launch && !(g.howto)) return;   // up but not shown (debug)
   const was = T;
@@ -44,7 +44,7 @@ export function updateLaunch(real: number) {
 }
 /** For the tests and the stills: put the clock at t (a jump: the sound fires nothing it passes). */
 export function launchSeek(t: number, freeze = false) { if (running) { T = t; frozen = freeze; } }
-/** F1's "Skip the launch" (and the tests): straight to the end; the sound stops and fires nothing it jumped over. */
+/** The dev panel's "Skip the launch" (and the tests): straight to the end; the sound stops and fires nothing it jumped over. */
 export function skipLaunch() { if (!running) return; if (T < TU.LAUNCH_SEC) toast(WELCOME, '#f2e9d8', 'GAME'); T = Math.max(T, TU.LAUNCH_SEC); skipped = true; }
 /** When the k-th of n bubbles lands: the first Monday's at CHAT_LAUNCH_AT; from the login, spread evenly from
  *  CHAT_LOGIN_FROM to CHAT_LOGIN_TO. */

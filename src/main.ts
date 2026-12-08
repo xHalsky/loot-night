@@ -172,7 +172,7 @@ stage.innerHTML = `
   <canvas id="caughtArea" width="640" height="360"></canvas>
   <canvas id="microArea" width="640" height="360"></canvas>`;
 // #229: the one picture on screen (ui/present.ts) over the stage, and over it the few things that are plain DOM (the
-// F1 debug, the old tooltip box, the drag ghost's frame, the testers' Skip intro), laid out like the stage
+// The dev panel, the old tooltip box, the drag ghost's frame, the testers' Skip intro), laid out like the stage
 const viewport = document.getElementById('viewport')!;
 viewport.insertAdjacentHTML('beforeend', `<canvas id="pixels"></canvas><div id="stageTop">
   <button id="skipIntro" data-act="skipIntro" aria-label="Skip intro (testing only: straight to the town, no boot, no chat)">Skip intro ›</button>
@@ -181,7 +181,7 @@ viewport.insertAdjacentHTML('beforeend', `<canvas id="pixels"></canvas><div id="
 const stageTop = document.getElementById('stageTop')!;
 atlasize(document.getElementById('skipIntro')!, 'silkb');   // #247: its words are the atlas's, like all text
 presentInit(document.getElementById('pixels') as HTMLCanvasElement, [stage, stageTop], document.getElementById('pixelsTop') as HTMLCanvasElement);
-// F1's dev panel: plain DOM in the system font, outside the viewport and the pixel picture (a tool, not the game's look)
+// The dev panel: plain DOM in the system font, outside the viewport and the pixel picture (a tool, not the game's look)
 document.body.insertAdjacentHTML('beforeend', `<div id="debug" style="display:none"><div class="debug"><div id="dbgTabs"></div><div id="dbgLive" class="live"></div><div id="dbgBody" class="body"></div></div></div>`);
 
 const el = (id: string) => document.getElementById(id)!;
@@ -193,7 +193,7 @@ function setHtml(id: string, html: string) {
   if (cache.get(id) === html) return;
   cache.set(id, html);
   el(id).innerHTML = html;
-  if (id.startsWith('dbg')) { if (id === 'dbgBody') filterSfx(); return; }   // F1's dev panel is plain text in the system font
+  if (id.startsWith('dbg')) { if (id === 'dbgBody') filterSfx(); return; }   // The dev panel is plain text in the system font
   atlasize(el(id), 'tiny');   // #247: the browser draws no text; each word is a canvas cut from the atlas
 }
 
@@ -202,7 +202,7 @@ function setHtml(id: string, html: string) {
 // pixels. k is counted in device pixels: devicePixelRatio is 1.25 or 1.5 on most Windows laptops (125 % / 150 %
 // display scaling), so x2 there is 1280 x 720 *device* px, not CSS px. The picture is one canvas with a backing store
 // of 640k x 360k device px (ui/present.ts), so the browser never scales the pixel art. The DOM stage under it is only
-// where the pointer goes (and the F1 debug): it is laid out at x2 (1280 x 720) and scaled by k / dpr / 2 to line up.
+// where the pointer goes (and the dev panel): it is laid out at x2 (1280 x 720) and scaled by k / dpr / 2 to line up.
 let stageScale = 1, fitDpr = 0, fits = { n: 0, mq: 0, frame: 0 };   // how many times it fitted, and from what (for the tests)
 function fit() {
   fits.n++;
@@ -341,7 +341,7 @@ prologueCanvas.addEventListener('pointerleave', () => { proHot = -1; });
 // ---------- Actions ----------
 const actions: Record<string, (arg: string) => void> = {
   newGame: () => {
-    const dev = S.g.debug; wipeSave(); S.g = initialState(); S.g.debug = dev; plog('newgame', {}); const day = (window as unknown as { __lnDay?: number }).__lnDay;   // F1 stays open through a new game
+    const dev = S.g.debug; wipeSave(); S.g = initialState(); S.g.debug = dev; plog('newgame', {}); const day = (window as unknown as { __lnDay?: number }).__lnDay;   // The dev panel stays open through a new game
     S.g.day = day ?? 0;   // __lnDay: the tests start on a later night (test only)
     if (day == null && tutLive() && !tutFlagged('prologue')) { prologueBegin(); return; }   // the opener (#271): the first time, before the launch
     startNight();
@@ -450,7 +450,7 @@ const actions: Record<string, (arg: string) => void> = {
   shopTab: a => { N().shopTab = a as 'you'; sfx.click(); },
   shopBuy: a => { if (shopBuy(a as ShopId)) shopFlashed(a); else sfx.bad(); },
   phScroll: a => { if (a === 'end') phScroll.reset(); else phScroll.wheel(Number(a)); },   // the chip back to the newest (#140)
-  // Debug (F1)
+  // Debug (dev panel)
   dbgTab: a => { dbg.tab = a as DbgTab; dbgNow(); },
   dbgSide: () => { dbg.right = !dbg.right; dbgNow(); },
   // New player: the progress save and the prefs' banks (tutorial, party lines, town chat, music) go, then a reload to the
@@ -924,7 +924,7 @@ function coachHitAt(ev: PointerEvent): boolean {
 window.addEventListener('keydown', ev => {
   initAudio();
   const g = S.g;
-  if (ev.key === 'F1') { ev.preventDefault(); g.debug = !g.debug; return; }
+  if (ev.code === 'Backquote' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); if (!ev.repeat) g.debug = !g.debug; return; }   // the dev panel's key: the backtick, by its place on the keyboard (not F1: many keyboards make the F keys media keys)
   if ((ev.target as HTMLElement).closest?.('#debug input')) return;   // typing in the dev panel's filter is not the game's keys
   if (ev.key === 'F11' && canFullscreen()) { ev.preventDefault(); if (!ev.repeat) toggleFullscreen(); return; }   // #229: the page's own fullscreen (the browser's F11 isn't the Fullscreen API)
   if (proOn()) { if (!ev.repeat && (ev.key === ' ' || ev.key === 'Enter')) { ev.preventDefault(); const was = proLineDone(), st = proStep(); proAdvance(); if (was && proStep() !== st) sfx.click(); } return; }   // the opener (#271): Space or Enter finishes the line, then goes on
@@ -1387,7 +1387,7 @@ function drawCoachScreen() {
   }
   coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0); coachHits = go ? [] : r.hits;
   lastTut = { id: go ? 'letsgo' : c!.id, rect: r.rect, arrow: r.arrow, target: go ?? tutRectNow };
-  const a = r.arrow;   // F1: where the arrow went, and whether it had to flip off the side asked for
+  const a = r.arrow;   // dev panel: where the arrow went, and whether it had to flip off the side asked for
   setTutArrow(a ? `${a.side}${a.flipped ? ' (flipped)' : ''}${a.fits ? '' : ' (no room!)'}` : 'none');
 }
 // Got it lightens a step under the pointer and the cursor is a hand, so a click visibly lands (P4, #283)
@@ -1818,7 +1818,7 @@ function render() {
   present();   // #229: everything above, into the one picture on screen
 }
 
-/** F1 (the flicker fix): the panel is shown only while on, and read DEBUG_LIVE_SEC apart, not every frame. Its four
+/** The dev panel (the flicker fix): the panel is shown only while on, and read DEBUG_LIVE_SEC apart, not every frame. Its four
  *  parts are four boxes and setHtml rebuilds a box only when its text changed: the live lines a few times a second,
  *  the buttons and the sound board almost never (a number that moved every frame used to rebuild all of it). */
 let dbgLiveAt = -1e9;

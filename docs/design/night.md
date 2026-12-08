@@ -109,7 +109,7 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   (dithered, 0.6 s, `LAUNCH_LOGIN_FADE_SEC`), the typing and the Log in press play at their pace, then the rest runs
   fast (#149; `launchRate`: T 30.4 to 40 in 2 s, `LAUNCH_FAST_FROM`, `LAUNCH_FAST_SEC`), the town in 7.4 s, with their
   sound (only the cues from 27 on; the theme from its offset there and the rain, both faded in over 1.5 s,
-  `LAUNCH_LOGIN_SOUND_FADE_SEC`, and out over the fast part). F1's "Skip
+  `LAUNCH_LOGIN_SOUND_FADE_SEC`, and out over the fast part). The dev panel's "Skip
   the launch" goes straight to its end and stops its sound; the bot sims and `test/` skip it. **Skip intro** (#191,
   testing only, `TEST_SKIP_INTRO`: on in the playtest build, off in the release build, `npm run build:release`): a small dashed button in the lower left of the screen (the phone sits on the right for the intro; above the opener's text box, above the night view's room label) while the opener, the launch and the
   boys' chat hold the night; a click ends the launch (its sound stopped) and puts the chat down (it stays in The Boys'
@@ -131,7 +131,7 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   night? Fine. Just this once.": no catch, no Mood, no Goodwill spent). Thursday a snack run: cans in sight, she points
   at them and takes none, and the plate is still yours. The tutorial's Lessons meet these chances (the footsteps and
   the guided first visit, `chat`, `cans`; the phone's `ring`, the `headset`; lean in's three come with lean in).
-- **F1** has a button per night (it restarts the night at 20:00 with that night's rules).
+- **The dev panel** has a button per night (it restarts the night at 20:00 with that night's rules).
 
 **Measured** (`DAY=n npx tsx test/sim.ts good`, 16 seeds a night; demands = the visits she came in on, phone events and
 the dog before 01:00, as the week doc's model counts them):
@@ -409,7 +409,7 @@ happening.
   report's due."; nothing is lost either way). **The window has no time bar and no seconds** (P4: the question can't cost
   anything, so it shows no deadline; the bar first appears on Tuesday); the game crawls (`TURN_CRAWL`) while she waits, and
   `TURN_ASK_SEC` game seconds of silence answer for him, unseen. **After the answer, in this order, one window at a time**
-  (`turnLog` in the F1 overlay stamps each step with the clock): the pills go on the frame of the click; her reply types in
+  (`turnLog` in the dev panel stamps each step with the clock): the pills go on the frame of the click; her reply types in
   her window ("Mhm. Don't stay up too late.", `TURN_TYPE_CPS`) and holds `TURN_REPLY_HOLD` after it has typed; the window
   closes and the readouts show; **Excel opens by itself** at `TURN_REPLY_SEC` after the answer (3.6 s: the same total the
   sims always had, so their seeded Monday doesn't move; a hurried window closes `TURN_SHUT_SEC` before Excel instead); only
@@ -501,7 +501,7 @@ happening.
     instead, when that reads better); the arrow points at the middle of the target's nearest edge, or along it at
     `anchor` (the loot Lessons, `loot` and `hold`, at the top of the drop's click area). With no room on that side it
     tries the opposite side, then the other two, and takes the first where arrow and callout both fit inside the 640 x
-    360 frame and the callout clears the target (a drop by the bag panel puts it on the drop's left). F1 logs the side
+    360 frame and the callout clears the target (a drop by the bag panel puts it on the drop's left). The dev panel logs the side
     each callout took and whether it flipped. The arrow is the tutorial's alone: gold is the next action. Rejected,
     with it: the marching gold ring, the copper ring 1 px out and the callout's gold wedge (they are gone from every
     form). Not touched: the dashed rings that aren't tutorial highlights (the swap's drop frame and floor rings, the
@@ -523,7 +523,7 @@ happening.
     undone by its own trigger:** a Lesson closed with ✕ stays closed until its trigger lets go (`back` asserts its
     trigger every frame, which used to bring it straight back), then it shows once more, then is banked. The guided
     visit (`steps`) never waits forever: `TUT_STEPS_WAIT_SEC` 12 s, then it closes unbanked and shows once more next
-    visit. The pause record shows each banked Lesson's keycap. F1's Info tab logs a click or key that landed on
+    visit. The pause record shows each banked Lesson's keycap. The dev panel's Info tab logs a click or key that landed on
     nothing (`[dead: ...]`).
   - **Pointer:** a meter or a word shows up for the first time. The same arrow and callout, no crawl, **no controls**; it goes after
     long enough to read it (#197: `TUT_POINTER_BASE_SEC` 5 s plus `TUT_POINTER_PER_CHAR` 0.12 s a character of its
@@ -551,7 +551,7 @@ happening.
     `{item}`, `{cause}` (what last annoyed her, from the key each Mood rise passes to `addMood`; what last pleased her,
     from `addGoodwill`'s reason; what built Flow; a cause older than 15 s names nothing). A slot with no value never
     shows as a gap: its variant fails. The registry test fills every slot with its longest value (`TUT_SLOT_VALUES`)
-    against the length rule. F1's log shows the variant picked, the slots' values, and whether what it points at was on
+    against the length rule. The dev panel's log shows the variant picked, the slots' values, and whether what it points at was on
     screen while it was up. A wording-only change keeps its `rev`.
   - **The rules** (`TUT_*` in `tuning.ts`): one at a time, the rest queued (urgent first: the footsteps, her at your
     door, her tell, a wind-up, a loot hold, the phone; then Lessons, then Pointers); 20 s between two that aren't
@@ -575,7 +575,7 @@ happening.
   - **Bots and sims run with tutorials off:** the headless sims never turn it on, and under automation
     (`navigator.webdriver`, the Playwright bots) it stays off unless a test asks (`window.__lnTutorials`). Seeded
     outputs don't move.
-  - F1's Info tab logs each callout: id, form, the clock, seconds on screen, how it ended (done, shown, got, closed,
+  - The dev panel's Info tab logs each callout: id, form, the clock, seconds on screen, how it ended (done, shown, got, closed,
     passed, dropped, waits), and any dead input (`[dead: ...]`).
   - **Esc closes the top window first, then pauses** (T6, #285; spec `claude/loot-night-esc-closes-first.md`; Paweł). One layer
     stack (`src/ui/layers.ts`), one Esc handler (`escKey` in `main.ts`). A window is anything over the game that takes
@@ -589,7 +589,7 @@ happening.
     Ambient things (Pointers, tooltips, the feed, the hourglass, the away chair) are not windows. **Key repeat is
     ignored** (a held Esc closes one window). **The guard:** a window less than `ESC_GUARD_SEC` 0.35 s old is skipped, so a
     panic press to pause never declines a call. Every X's tooltip reads "Close (Esc)", a Lesson's "Skip this tip (Esc)", the
-    discard card's "Keep (Esc)"; How to play lists "Esc: close the top window, or pause." F1's Info tab logs the last
+    discard card's "Keep (Esc)"; How to play lists "Esc: close the top window, or pause." the dev panel's Info tab logs the last
     Esc presses (window, its age, what happened). Open call (Paweł's): Esc on a ringing call is Decline, the same as its X;
     revisit after the first playtests (the alternative: make it `pass`). Rejected: a hidden exception for the windows
     that cost something (a rule with exceptions is worse than a consistent one with a guard).
@@ -747,7 +747,7 @@ happening.
   and the close box is hidden: the 40 s are the waiting the night already did while the chat was up, and the launch is
   there to set the mood; at its end the gold Let's go appears (#142). Rejected: letting a button cut it short (the
   boys' last line and the theme's downbeat would be skipped by most players); drawing it as a video (it is the renderer's code, palette-exact, and stays editable). The
-  sims never run it; F1 skips it.
+  sims never run it; the dev panel skips it.
 - **From the login every night after the first Monday, loading fast** (0.99.1, #127; 0.104.0, #149; Paweł, 2026-11-27
   and 11-28): the whole launch every night would wear thin, and none at all would lose the ritual of logging in to the
   boys' chat. The login carries it: the same clock from T 25, the chat over the typing, the theme picked up at its

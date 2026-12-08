@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.198.0 (2026-12-08)
+
+The dev panel's key is the backtick, not F1 (#286, Paweł's call). On his keyboard the F keys are media keys, so F1 meant
+holding a modifier every time.
+
+- **The key:** `` ` `` (tilde with Shift), read by its place on the keyboard (`event.code === 'Backquote'`), so it is the same key
+  on any layout. No modifier needed; with Ctrl, Cmd or Alt held it is left to the browser. A held key toggles once, not
+  every repeat. F1 no longer does anything. The key's header in the panel says "` to close".
+- **Nothing else changes.** The game uses Space, Enter, Esc, Tab, H, G, L and T; none is the backtick, and the toggle runs
+  before Excel's typing sees a key. The panel is still dev only: how and whether it is hidden in the release build is TBD
+  (Paweł), so it is still on in `build:release` and New player is not gated yet.
+- **Where F1 was named:** the tests that open the panel (`launch.py`, `scale.py`, `sound.py`, `scripts/tooltips.py`) press
+  `Backquote`; comments, `CLAUDE.md`, `docs/playtest.md` and the design bible say "the dev panel" or "the backtick key".
+  Non-gameplay: the seeded sims are byte for byte the same.
+
 ## 0.197.0 (2026-12-08)
 
 F1's dev panel: tabs, the system font, fewer buttons, New player (#286; spec `claude/loot-night-dev-panel.md`). Built from

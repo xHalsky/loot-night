@@ -79,7 +79,7 @@ ok(!!S.g.voice && !launchHolds(), 'and the phone stays up: Let\'s go is there no
 run(3); ok(!!S.g.voice, 'it waits for the player');
 chatDown();
 ok(!S.g.voice && S.g.howto === false && S.g.boysThread?.length === FIRST_CHAT.length + 1 && S.g.boysThread[1].text === "Billy: yo. realm's up", "Let's go: the chat in The Boys', the night runs (no How-to cards since 0.129)");
-// the skip (F1)
+// the skip (dev panel)
 S.g = initialState(); S.g.day = 0; startNight(); run(5);
 skipLaunch();
 run(1 / 60);

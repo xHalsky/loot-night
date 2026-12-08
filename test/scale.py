@@ -1,7 +1,7 @@
 # The frame at a real device pixel ratio (#229): Chrome started with --force-device-scale-factor, which is what Windows
 # display scaling does (DevTools' device emulation lays fractional ratios out differently and is no test of this).
 # For devicePixelRatio 1, 1.25, 1.5, 2, 2.25 and 3, windowed and at a 1920 x 1080 screen's full size, in the title,
-# the town, the dungeon and the phone (and the F1 Show grid):
+# the town, the dungeon and the phone (and the dev panel Show grid):
 #   - the screen shows the frame canvas's backing store 1:1 (no browser scaling anywhere), and every grid pixel in it is
 #     a whole k x k square of device pixels (the pixel fonts, Tiny5 and Silkscreen, included: crops in test/shots);
 #   - k is the largest whole number that fits in device pixels, and the letterbox is on whole device pixels;
@@ -25,7 +25,7 @@ def check(ok, what):
 
 async def frame_ok(pg, tag, crop=None, grid=False, cdp=None):
     """Freeze, then: the screen equals the backing store; every grid pixel of the backing is a k x k square. With the
-    grid on: the F1 panel (plain DOM, over the frame) is left out, and the grid pixels the lines cross are the only
+    grid on: the dev panel (plain DOM, over the frame) is left out, and the grid pixels the lines cross are the only
     ones that aren't whole squares: each line is on the first device pixel of its grid pixel, on the boundary."""
     await pg.evaluate(FREEZE); await pg.wait_for_timeout(150)
     dbg = await pg.evaluate("()=>{let a=[1e9,1e9,-1e9,-1e9]; for (const e of document.querySelectorAll('#debug, #debug *')) { const r=e.getBoundingClientRect(); if (!r.width) continue; a=[Math.min(a[0],r.left),Math.min(a[1],r.top),Math.max(a[2],r.right),Math.max(a[3],r.bottom)]; } return a.map(v=>v*devicePixelRatio)}")
@@ -41,10 +41,10 @@ async def frame_ok(pg, tag, crop=None, grid=False, cdp=None):
     same = reg.shape == back_rgb.shape
     # the transparent parts show the DOM's own backgrounds under the frame: compare only where the frame is opaque
     opaque = back[..., 3] == 255
-    if grid:   # not under the F1 panel
+    if grid:   # not under the dev panel
         yy, xx = np.mgrid[0:360 * k, 0:640 * k]; opaque &= ~((xx + ox >= dbg[0] - 3) & (xx + ox <= dbg[2] + 3) & (yy + oy >= dbg[1] - 3) & (yy + oy <= dbg[3] + 3))
     diff = int((np.abs(reg - back_rgb).sum(axis=2)[opaque] > 0).sum()) if same else -1
-    if same and diff: dm = (np.abs(reg - back_rgb).sum(axis=2) > 0) & opaque; ys, xs = np.nonzero(dm); print(f'  {tag}: differ in x {xs.min()}..{xs.max()} y {ys.min()}..{ys.max()} (frame dev px); F1 panel at {[round(v) for v in dbg]} (window dev px), frame at {ox},{oy}', flush=True)
+    if same and diff: dm = (np.abs(reg - back_rgb).sum(axis=2) > 0) & opaque; ys, xs = np.nonzero(dm); print(f'  {tag}: differ in x {xs.min()}..{xs.max()} y {ys.min()}..{ys.max()} (frame dev px); the dev panel at {[round(v) for v in dbg]} (window dev px), frame at {ox},{oy}', flush=True)
     blk = reg.reshape(360, k, 640, k, 3) if same else None
     nu = (np.abs(blk - blk[:, :1, :, :1, :]).sum(axis=(1, 3, 4)) > 0) if same else None
     if grid and same:
@@ -103,9 +103,9 @@ async def run(dpr, vw, vh, mode):
         out['town'] = (await frame_ok(pg, f'{tag}_town_labels', crop=(155, 0, 170, 20)))[4:]
         out['corners'] = await corners(pg, k, vp[2], ox, oy, vp)
         check(not out['corners'], f'{tag}: corner pointer {out["corners"][:3]}')
-        await pg.keyboard.press('F1'); await go('dbgGrid'); await pg.wait_for_timeout(300)
+        await pg.keyboard.press('Backquote'); await go('dbgGrid'); await pg.wait_for_timeout(300)
         out['grid'] = (await frame_ok(pg, f'{tag}_grid', crop=(300, 100, 40, 24), grid=True))[4:]
-        await go('dbgGrid'); await pg.keyboard.press('F1')
+        await go('dbgGrid'); await pg.keyboard.press('Backquote')
         await go('portal'); await pg.wait_for_timeout(5000)
         out['dungeon'] = (await frame_ok(pg, f'{tag}_panel_text', crop=(486, 120, 140, 40)))[4:]
         await go('openPhone'); await pg.wait_for_timeout(900)

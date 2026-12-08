@@ -1,7 +1,7 @@
 # The launch on the first Monday in Chrome (#127): it plays on a fresh save while the boys' chat comes in; nothing starts
 # the night before 38 s (Let's go, Esc, Enter, the close box); the cue sheet fires each cue once, in order, on the
 # launch's clock; pause holds it; the skip stops it and nothing fires after; then Let's go and the town fades in. Also
-# the render time of the title and the login (F1). Stills: test/shots/launch_*.png. Run after `npm run build`.
+# the render time of the title and the login (dev panel). Stills: test/shots/launch_*.png. Run after `npm run build`.
 import asyncio, os
 from playwright.async_api import async_playwright
 GO = "a=>{const e=document.createElement('button'); e.dataset.act=a; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
@@ -37,7 +37,7 @@ async def main():
         check(abs(t1 - t0) < 0.05, f'pause holds it ({t0:.2f} -> {t1:.2f})')
         # the render time of the title and the login (the frames the desk waits on)
         await ev("g.debug = true; 0"); await pg.wait_for_timeout(400)
-        await pg.evaluate("()=>document.querySelector('#debug nav button[data-arg=info]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}))")   # F1's Info tab: the render time
+        await pg.evaluate("()=>document.querySelector('#debug nav button[data-arg=info]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}))")   # the dev panel's Info tab: the render time
         ms = {}
         for name, T in (('title', 21.6), ('login', 28.0), ('halsky', 8.5)):
             await ev(f"L.launch.seek({T}); 0"); await pg.wait_for_timeout(1200)
@@ -59,14 +59,14 @@ async def main():
         names = [f.split(':')[1] for f in fired]
         check(names[:3] == ['mouse', 'mouse', 'crt'] and 'hdd' not in names and 'hl_hit' in names and 'ps_mod' in names, 'the PC, then Halsky Labs, then Procrastination Studios')
         # the skip: straight to the end, nothing after
-        await pg.keyboard.press('F1'); await pg.wait_for_timeout(200)
-        await pg.evaluate("()=>document.querySelector('#debug nav button[data-arg=night]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}))"); await pg.wait_for_timeout(100)   # F1's Night tab: Skip the launch
+        await pg.keyboard.press('Backquote'); await pg.wait_for_timeout(200)
+        await pg.evaluate("()=>document.querySelector('#debug nav button[data-arg=night]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}))"); await pg.wait_for_timeout(100)   # the dev panel's Night tab: Skip the launch
         await pg.evaluate("()=>{const b=[...document.querySelectorAll('[data-act=dbgSkipLaunch]')][0]; b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}))}")
         await pg.wait_for_timeout(300)
         n_after_skip = await ev("L.launch.fired.length")
         await pg.wait_for_timeout(1500)
         check(await ev("L.launch.fired.length") == n_after_skip and await ev("L.launch.t()") >= 40, 'Skip the launch: at its end, nothing fires after it')
-        await pg.keyboard.press('F1')
+        await pg.keyboard.press('Backquote')
         await pg.wait_for_timeout(500)
         await pg.screenshot(path='test/shots/launch_after_skip.png')
         check(await ev("!!g.voice"), "after it: the phone stays up, Let's go is there (#142)")

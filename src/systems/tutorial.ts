@@ -77,13 +77,13 @@ let block: (id: string, d: TutDef) => boolean = () => false;
 /** main.ts: what only the page knows blocks a callout (the inspect window, the plan on the wall, the phone in hand). */
 export const setTutBlock = (f: (id: string, d: TutDef) => boolean) => { block = f; };
 
-/** Where the arrow went for the callout up now (T4, #268), for F1: its side, and whether it flipped off the one asked for. */
+/** Where the arrow went for the callout up now (T4, #268), for the dev panel: its side, and whether it flipped off the one asked for. */
 let arrowNow = '';
 /** main.ts, each time it draws the callout up: whether its target was found on screen (T5's check: what it names is there). */
 export const tutTargetSeen = (on: boolean) => { if (cur) { cur.drawn = true; cur.seen = !!cur.seen || on; } };
 export const setTutArrow = (s: string) => { arrowNow = s; };
 export const tutArrow = () => arrowNow;
-/** The overlay's log (F1): each callout, its form, the clock when it showed, seconds on screen, how it ended. */
+/** The overlay's log (dev panel): each callout, its form, the clock when it showed, seconds on screen, how it ended. */
 export const tutLog: { id: string; form: string; clock: string; secs: number; how: string; at?: number; end?: number; town?: boolean; ptrClock?: boolean; arrow?: string; variant?: number; slots?: Record<string, string>; body?: string; seen?: boolean | null; dead?: string[] }[] = [];
 
 // ---- T5 (#284, `claude/loot-night-tutorial-dead-buttons.md`): the X closes for good, wrong inputs get an answer

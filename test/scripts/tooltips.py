@@ -16,10 +16,10 @@ async def main():
         await pg.evaluate("()=>{const g=window.__lootnight.S.g, n=g.night; n.phoneScript=[]; n.friendsLeft=0; n.dog.next=1e9; n.apt.lastVisitEnd=1e9; g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup');}")
         await act(pg, '[data-act=portal]'); await pg.wait_for_timeout(300)
         # an identified item in the bag, a map, gear on Pawel
-        await pg.keyboard.press('F1'); await pg.wait_for_timeout(100)
+        await pg.keyboard.press('Backquote'); await pg.wait_for_timeout(100)
         await pg.evaluate("()=>{window.__lootnight.S.g.night.phase='mapChoice'}")
         for a in ('dbgEpic', 'dbgMap'): await act(pg, f'[data-act={a}]')
-        await pg.keyboard.press('F1'); await pg.wait_for_timeout(500)
+        await pg.keyboard.press('Backquote'); await pg.wait_for_timeout(500)
         await pg.evaluate("()=>{const g=window.__lootnight.S.g; g.bag.forEach(e=>{if(e.kind==='item') e.item.identified=true}); g.timeScale=0;}")
         async def hover(name, sel, idx=0):
             els = await pg.query_selector_all(sel)

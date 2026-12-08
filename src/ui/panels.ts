@@ -177,7 +177,7 @@ function tutWhich(v: number | undefined, slots: Record<string, string> | undefin
   const sl = Object.entries(slots ?? {}).map(([k, x]) => `${k}=${x}`).join(',');
   return ` v${v}${sl ? `[${sl}]` : ''}`;
 }
-/** F1's dev panel (#dev-tools): plain DOM in the system font, outside the pixel picture (it is a tool, not part of the
+/** The dev panel (#dev-tools): plain DOM in the system font, outside the pixel picture (it is a tool, not part of the
  *  game's look, so it is exempt from #247's atlas text). Tabs keep it short; the live lines refresh DEBUG_LIVE_SEC apart
  *  and each part is rebuilt only when its HTML changed (main.ts setHtml), so a click never lands on a replaced button. */
 export type DbgTab = 'night' | 'life' | 'loot' | 'sound' | 'info';
@@ -198,7 +198,7 @@ function soundGroups(): string {
 
 export function debugParts(): { tabs: string; live: string; body: string } {
   const g = S.g, n = g.night, t = dbg.tab;
-  const tabs = `<div class="dbgHead"><b>Dev tools</b><span class="dim">v${VERSION} · F1 to close</span>${btn('dbgSide', dbg.right ? '⇤' : '⇥', '', 'icon')}</div>
+  const tabs = `<div class="dbgHead"><b>Dev tools</b><span class="dim">v${VERSION} · &#96; to close</span>${btn('dbgSide', dbg.right ? '⇤' : '⇥', '', 'icon')}</div>
     <nav>${DBG_TABS.map(([id, label]) => btn('dbgTab', label, id, t === id ? 'on' : '')).join('')}</nav>`;
   let live = '', body = '';
   if (t === 'night') {

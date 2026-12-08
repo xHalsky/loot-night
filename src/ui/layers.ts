@@ -30,7 +30,7 @@ export function layerStack(now: number): { id: string; esc: EscMode; age: number
   layersSync(now);
   return defs.filter(d => since.has(d.id)).map(d => ({ id: d.id, esc: d.esc, age: (now - since.get(d.id)!) / 1000, what: d.what }));
 }
-/** The overlay's Esc log (F1): what each press did, so playtests show an accidental decline: window, its age, what happened. */
+/** The overlay's Esc log (dev panel): what each press did, so playtests show an accidental decline: window, its age, what happened. */
 export const escLog: { id: string; age: number; did: 'end' | 'guard' | 'pass' | 'pause' }[] = [];
 const note = (id: string, age: number, did: 'end' | 'guard' | 'pass' | 'pause') => { escLog.push({ id, age: Math.round(age * 100) / 100, did }); if (escLog.length > 12) escLog.shift(); };
 export type EscResult = { did: 'end'; id: string } | { did: 'pause' } | { did: 'none' };

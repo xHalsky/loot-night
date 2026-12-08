@@ -16,7 +16,7 @@ address and the save key stay as they are for the whole playtest (changing eithe
 - A laptop with sound, headphones off (they need to hear her). Open the link above (the title says PLAYTEST
   BUILD and the version), Start Monday night. Saves from older builds are gone, so everyone starts on Monday.
 - Say only: "It's a game I'm making. Play it like you would at home. I can't help you."
-- F1 is the debug panel: don't open it in front of them.
+- The backtick key (`) opens the dev panel: don't open it in front of them.
 
 ## What the two nights hold
 - **Monday:** the boys' chat on the phone (Billy, Mike and Lance, stoked for Age of Judgment), How to hide (three

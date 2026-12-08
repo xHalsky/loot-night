@@ -19,7 +19,7 @@ export const turnStage = () => N()?.turn?.stage;
 export const allowanceOn = () => N()?.turn?.stage === 'allow';
 /** Her routine, her visits and her Mood's drift are held (until the lie has opened Excel and its Tab back, or a while). */
 export const turnHolds = () => { const t = N()?.turn; return !!t && t.stage !== 'done'; };
-/** P4 (#283): the overlay's log of the turn, each step with the clock (F1). */
+/** P4 (#283): the overlay's log of the turn, each step with the clock (dev panel). */
 export const turnLog: { clock: string; step: string }[] = [];
 const logStep = (step: string) => { turnLog.push({ clock: fmtClock(N().clock), step }); if (turnLog.length > 30) turnLog.shift(); };
 const REPLY_LINE = "Mhm. Don't stay up too late.";

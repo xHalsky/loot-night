@@ -165,7 +165,7 @@ export function serviceAction(kind: 'identify' | 'vendor' | 'salvage' | 'list', 
 }
 
 /** The cheapest next city build and whether tonight's bag pays for it: salvage the cheapest items until the
- *  scraps are there, sell the rest (docs/design/city.md; results screen and the F1 line, #2). */
+ *  scraps are there, sell the rest (docs/design/city.md; results screen and the dev panel line, #2). */
 export function cityOutlook() {
   const next = CITY.filter(c => (S.g.furniture[c.id] ?? 0) < 3).map(c => ({ c, lvl: S.g.furniture[c.id] ?? 0 }))
     .map(x => ({ name: x.c.name, upgrade: x.lvl > 0, gold: x.c.gold[x.lvl], mats: x.c.mats[x.lvl] })).sort((a, b) => a.gold - b.gold)[0];

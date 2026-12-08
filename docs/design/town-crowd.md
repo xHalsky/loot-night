@@ -98,7 +98,7 @@ The crowd is a layer on top of whatever town the redesign lands; it reads the to
 >   the declutter, `chatBubble` (style B), `RAR` and the frame order in `townCrowd` into
 >   `src/render/page/`; its positions and routes are the old town's, don't port them.
 > - Nothing else changes: buildings, hover halo, tooltips, side panel, clicks as before; bots and `test/` give the same
->   numbers; the town's frame time in F1 within 1 ms of before.
+>   numbers; the town's frame time in the dev panel within 1 ms of before.
 > - Done when the people read at a glance in rain at x2 the way `design-archive-0.158:design/crowd/stills/town-B-t07.png`, `-t17.png` and
 >   `close-B.png` do (the look, not the positions), no one stands on a roof or wall, no two bubbles ever show at once,
 >   the same player never speaks twice in a row. Post stills of the town and a close-up of the gate and the square.

@@ -653,13 +653,13 @@ runs the clock, `render/page/fallen.js` draws it.
     floor 6, past the Gaoler, built together with the Ossuary (`claude/loot-night-judgment-still-issue.md`; that trigger is not
     built). Rejected: the first click (above), the prologue, the launch and the title (the first minute is long already). What
     stays: its data entry (`data/stills.ts`), its placeholder picture, its source in `tools/art/src/` and the fake pass
-    parameters, F1's "The Fall"; a save that already has it seen keeps the flag. Un-parking is one `queueStill('the_fall')` at
+    parameters, the dev panel's "The Fall"; a save that already has it seen keeps the flag. Un-parking is one `queueStill('the_fall')` at
     the new trigger plus `parked` off in `config/placeholders.ts` (a parked placeholder is exempt from the release build's
     missing-art check and from the title's "placeholder art" line; its bytes still never ship).
   - **No tutorial callout overlaps a still:** while one plays nothing starts, and one up
     steps aside (a Pointer read past half its time counts as shown) and comes back after. "Show tutorials again" never
     replays a still (stills are a story beat, saved in the save, not in the tutorial's bank).
-  - F1's Night tab, Stills: "Gaoler dies" forces his first kill (his still before the map); "The Fall" plays the premise (a dev hook while it is parked).
+  - The dev panel's Night tab, Stills: "Gaoler dies" forces his first kill (his still before the map); "The Fall" plays the premise (a dev hook while it is parked).
 - **Their pictures:** `src/assets/scenes/own/<id>.png` (Paweł's final art, at 334 x 232, in the palette) wins over
   `placeholder/<id>.png`, made by `tools/art/fakepass.py` from his retouched AI test images in `tools/art/src/`: crop by a
   share from the top (`--offset`), grade (`--gamma` 0.9, `--contrast` 1.15), box-filter to 334 x 232, Moonwell 32 read from
@@ -829,7 +829,7 @@ slash from shoulder height, the near dagger only, mirrored behind the target): t
 the far hand comes over the top from behind his hood and cuts down and forward, so the two cuts cross in an X. Each
 cut leaves a bright crescent smear along the edge, Hixx's bigger than his daggers so they read from position 2 over the
 Knight's back. Casts and the ranged heroes
-keep the lunge (`python3 test/swing.py`). It redraws at 30 fps (about 22 ms a frame in headless Chrome, F1 shows it). The floor map is
+keep the lunge (`python3 test/swing.py`). It redraws at 30 fps (about 22 ms a frame in headless Chrome, the dev panel shows it). The floor map is
 drawn by the same renderer; the town is still the old drawing (V2 continues).
 
 **Away from the game** (`src/systems/autopilot.ts`, #52 1.2). When you *chose* to leave the game (Excel up,

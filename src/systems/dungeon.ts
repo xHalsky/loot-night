@@ -125,7 +125,7 @@ function makePaths() {
   n.paths = cards; n.mapAway = 0; n.bossWait = false;
   n.safest = pool.sort((a, b) => danger(a.c) - danger(b.c))[0]?.i ?? 0;
 }
-/** Debug (F1, End floor): the floor ends now, with its route choice. */
+/** Debug (dev panel, End floor): the floor ends now, with its route choice. */
 export function debugEndFloor() { const n = N(); if (n.location === 'dungeon' && n.phase !== 'mapChoice') { n.enemies = []; n.reserve = []; n.pack = null; floorEnd(); } }
 /** Off screen while the map waits: after MAP_AWAY_SEC in all the safest path is taken. */
 export function updateMapAway(dt: number) {

@@ -386,7 +386,7 @@ sound chip did:
   under the title's sounds, the Procrastination cues light. About 0.6 MB more in the build's file.
 - **Bus:** the game bus (the headset doesn't muffle them, as the RPG's sounds now). The launch makes no Noise: the
   night hasn't started.
-- **Sync, one clock (the launch's T):** each cue fires once when T passes its time; a jump (the F1 skip) never fires
+- **Sync, one clock (the launch's T):** each cue fires once when T passes its time; a jump (the dev panel skip) never fires
   the cues it jumps over. The theme starts at T 6.2 at offset T - 6.2; each frame, if it is more than 0.1 s from where
   T says, it restarts at the right offset (after a pause, a hitch, a hidden tab). Pause stops all of it and unpause
   resumes it where T is; "Skip the launch" stops it all.

@@ -25,7 +25,7 @@ Shop and her chat). At 20:00 in week one it comes into your hand for the boys' c
 ([night.md](night.md), the week). **Fewer events, each worth taking** (#54, 3.2; `systems/interrupts.ts`): a night
 has 4 to 6 of them before 01:00, each done in about 5 s with 1 or 2 taps.
 
-**The night script** (`PHONE_SCRIPT`, made at 20:00 by `planPhone`; F1 shows what is left):
+**The night script** (`PHONE_SCRIPT`, made at 20:00 by `planPhone`; the dev panel shows what is left):
 
 | When | Who | Answer | Ignore or fail | Decline |
 |---|---|---|---|---|
@@ -169,7 +169,7 @@ phone itself (she is awake and wondering; holding it back would let her walk in 
   `python3 test/home.py` the screens next to stills 103 and 113 to 120, 133 and 134. The sim's `HOME=1` bot installs
   everything and uses it where it works.
 
-Sluggish (Tired 70+) shortens every call timer to `SLUGGISH_TIMER_MULT`. F1 has a button for each call (it skips the
+Sluggish (Tired 70+) shortens every call timer to `SLUGGISH_TIMER_MULT`. The dev panel has a button for each call (it skips the
 one-demand rule). `npx tsx test/phone.ts` checks the script, the spacing, each event, speaker and Do Not Disturb.
 
 ### Excel and alt-tab
