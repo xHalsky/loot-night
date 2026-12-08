@@ -109,7 +109,7 @@ import { load, save, wipeSave, freezeSaves, hasSave, savedDay, autosave } from '
 import { VERSION } from './config/version';
 import { versionLine } from './config/placeholders';
 import { addMood } from './systems/meters';
-import { queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, tutLive, tutFlagged, setTutArrow, tutArrow, tutPin, tutTargetSeen, tutWrong, tutNudgeY, tutHelp, tutGhost, tutKeycapPressed, tutDead, setTutNudgeSound, tutDeadLog, tut } from './systems/tutorial';
+import { tutHint, tutGhostStop, queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, tutLive, tutFlagged, setTutArrow, tutArrow, tutPin, tutTargetSeen, tutWrong, tutNudgeY, tutHelp, tutGhost, tutKeycapPressed, tutDead, setTutNudgeSound, tutDeadLog, tut } from './systems/tutorial';
 import { CONDITIONS } from './data/routes';
 import { TUT, RECORD_TILES } from './data/tutorial';
 import './systems/tutwatch';   // the tutorial's triggers (#195, #196)
@@ -1391,12 +1391,33 @@ function pressKey(name: string) {
   window.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true }));
   document.dispatchEvent(new KeyboardEvent('keyup', { key, code, bubbles: true, cancelable: true }));   // a tap, not a hold: Space held keeps taking every drop (lootSpace), G held keeps drinking
 }
+/** The hint's gold (#302): Moonwell's own, from the renderer's palette (gold = what you can tap now). */
+let hintGold = '';
+/** What a hint rings, in frame pixels: the Lesson's own target (skill slot 1, the drop, the bag item), each path card. */
+function hintRects(id: string, arg: string): R4[] {
+  if (id === 'path') return liveHitsNow().filter(h => h.act === 'path').map(h => frameOf('rpgArea', 334, 232, [h.x, h.y, h.w, h.h])).filter((r): r is R4 => !!r);
+  const r = tutRect(TUT[id].target!, arg); return r ? [r] : [];
+}
+/** The hint (#302): a 1 px gold outline round each target, on and off every HINT_BLINK_SEC, whole grid pixels. */
+function drawHint(hn: NonNullable<ReturnType<typeof tutHint>>) {
+  coachCtx.clearRect(0, 0, 640, 360);
+  if (!hintGold) hintGold = PK.palettes().moonwell[28];
+  if (!hn.on) return;
+  coachCtx.fillStyle = hintGold;
+  for (const [x, y, w, h] of hintRects(hn.id, hn.arg)) {
+    coachCtx.fillRect(x - 1, y - 1, w + 2, 1); coachCtx.fillRect(x - 1, y + h, w + 2, 1);
+    coachCtx.fillRect(x - 1, y, 1, h); coachCtx.fillRect(x + w, y, 1, h);
+  }
+}
 function drawCoachScreen() {
   const g = S.g, now = performance.now(), live = tutCur(), ghost = live ? null : tutGhost(), c = live ?? ghost;   // the ghost: the keycap's 0.15 s flash after the action landed
   const want = letsGoHint() === 2 && PK.ready() && phWas;   // Let's go asks for you (#173): its ring and callout, no close box, clicks go through
   const on0 = want || (!!c && PK.ready() && g.screen === 'night' && !g.paused && !g.howto && !(g.night?.scare) && caughtT(now) < 0 && !inspectOpen);
   if (on0) coachCanvas.style.display = 'block';   // shown before it is measured (hidden, it has no size)
   const go = want ? letsGoRect() : null;
+  const hn = !c && !go ? tutHint() : null;   // a hint (#302): the thing itself blinks gold, no callout, no arrow; clicks go through (pointer-events: none)
+  const hintOn = !!hn && hn.shown && PK.ready() && g.screen === 'night' && !g.paused && !g.howto && !(g.night?.scare) && caughtT(now) < 0 && !inspectOpen;
+  if (hintOn) { coachCanvas.style.display = 'block'; coachHits = []; tutRectNow = null; if (now - coachAt >= 66) { coachAt = now; drawHint(hn!); } return; }
   const on = !!go || (on0 && !!c);
   coachCanvas.style.display = on ? 'block' : 'none';
   if (!on) { coachHits = []; tutRectNow = null; return; }
@@ -1764,7 +1785,7 @@ function modalsNow(): string[] {
   return out;
 }
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.modals = modalsNow;
-Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tut: { pin: tutPin, lines: tutLines, show: tut, did: tutDid, reset: tutReset, ids: () => Object.keys(TUT), dead: tutDeadLog, close: tutClose, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
+Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tut: { hint: tutHint, ghostStop: tutGhostStop, pin: tutPin, lines: tutLines, show: tut, did: tutDid, reset: tutReset, ids: () => Object.keys(TUT), dead: tutDeadLog, close: tutClose, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
 const phXY = (ev: PointerEvent | WheelEvent) => canvasXY(phCanvas, ev);
 const phHitAt = (x: number, y: number) => { for (let i = phHits.length - 1; i >= 0; i--) { const h = phHits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; } return null; };

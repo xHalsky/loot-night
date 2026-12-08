@@ -65,7 +65,7 @@ export function tutWords(id: string, arg = ''): { title: string; body: string; v
   return { title: d.title, body: d.body, variant: -1, slots: {} };
 }
 let cur: Cur | null = null;
-export const queue: { id: string; at: number; arg: string }[] = [];
+export const queue: { id: string; at: number; arg: string; hinted?: boolean }[] = [];   // hinted: its hint has run (#302), the text comes now
 let rt = 0, ct = 0, lastEnd = -1e9, lastPtr = -1e9;
 const GUIDED = ['steps', 'clear'];   // the first visit, back to back (no spacing inside)
 let guided = false;
@@ -95,6 +95,51 @@ const calls = new Set<string>();
 let wrongAt: number[] = [], nudgeT = -1, helpOn = false;
 /** The keycap's action, and what it must have done: logged as dead if the callout is still up after this long. */
 let kcCheck: { id: string; at: number } | null = null;
+// ---- Hint first, text second (#302, `claude/loot-night-hint-first.md` §1). Before these four first-run Lessons show
+// their text, the thing itself blinks gold (main.ts draws it on the target the Lesson's arrow would find). Done during the
+// blink, the Lesson is banked silently (rule 5) and its text never shows; else, after HINT_SEC, the Lesson comes in as
+// built (arrow, words, crawl). No crawl, chime, mark or arrow during a hint. One at a time, in the queue's place: while a
+// hint runs nothing but an urgent callout shows, and an urgent one pauses it. Its clock stops while it is blocked (rule 4,
+// a still), and for skills outside a fight or off screen: skills' hint carries into the next fight. A hint starts, and its
+// text then comes, without the spacing (it is silent: it never counts toward it). The overlay logs how each ended: at hint,
+// at ghost (gear's demonstration had played) or at text: the playtest's number, how many found it alone.
+const HINTED = new Set(['skills', 'loot', 'gear', 'path']);
+type Hint = { id: string; arg: string; t: number; at: number; mark: number; shown: boolean; ghostAt: number | null; ghostStop: boolean; clock: number };
+let hint: Hint | null = null;
+/** A hint set aside with its time kept (#302): skills' hint when its fight ends before its time and another hint waits (the
+ *  first drop holds the party for `loot`, so the next fight only comes once that is done); it picks up at the next fight. */
+const parked: Record<string, number> = {};
+const hintCur = (h: Hint): Cur => ({ id: h.id, t: h.t, arg: h.arg, mark: h.mark, town: false, clock: 0, first: false });
+function hintCounts(h: Hint): boolean {
+  if (blocked(h.id, TUT[h.id])) return false;
+  const n = N();
+  if (h.id === 'skills') return n.phase === 'battle' && n.monitor === 'rpg' && !n.switching && n.monitorOff <= 0;   // battle time only, on screen
+  return true;
+}
+function endHint(how: 'at hint' | 'at ghost' | 'at text' | 'passed by') {
+  if (!hint) return;
+  const h = hint; hint = null;
+  tutLog.push({ id: h.id, form: 'hint', clock: fmtClock(h.clock), secs: Math.round(h.t * 10) / 10, how, at: Math.round(h.at * 10) / 10, end: Math.round(rt * 10) / 10 });
+  if (tutLog.length > 60) tutLog.shift();
+  if (how === 'at text') queue.unshift({ id: h.id, at: rt, arg: h.arg, hinted: true });
+}
+/** The hint up now (#302), for main.ts to draw: its id, what it rings, the blink (on), how far, and gear's ghost hand (#304:
+ *  k from 0, its start, through the drag, the hold and the fade; null when it isn't playing). shown: not blocked right now. */
+export function tutHint(): { id: string; arg: string; t: number; on: boolean; shown: boolean; ghost: number | null } | null {
+  if (!hint) return null;
+  const h = hint, g = h.ghostAt != null && !h.ghostStop ? rt - h.ghostAt : null, gl = T.GHOST_DRAG_SEC + T.GHOST_HOLD_SEC + T.GHOST_FADE_SEC;
+  return { id: h.id, arg: h.arg, t: h.t, on: Math.floor((rt - h.at) / T.HINT_BLINK_SEC) % 2 === 0, shown: h.shown, ghost: g != null && g < gl ? g : null };
+}
+/** The hint running now, by id (the map waits under `path`'s, #302). */
+export const tutHintId = () => (live ? hint?.id ?? null : null);
+/** The save's first drop waits (#302, §1): while `loot` isn't banked and its Lesson hasn't been closed or timed out, an item
+ *  on the floor keeps the party standing after a fight (the first chance is safe, rule 6). Tutorials only. */
+export function tutFirstDropWaits(): boolean {
+  if (!tutPending('loot') || (bank().shows.loot ?? 0) > 0) return false;
+  return N().floorLoot.some(l => l.entry.kind === 'item');
+}
+/** The player touched the panel while the ghost hand plays (#304): it stops (the pointer is his). */
+export function tutGhostStop() { if (hint?.ghostAt != null) hint.ghostStop = true; }
 /** The keycap flash (0.15 s) between the action landing and the callout going: it is drawn from here, nothing new shows. */
 let ghost: { c: Cur; t: number } | null = null;
 /** Dead inputs of the callout up now (T5 4.4), copied to its log line when it ends. */
@@ -132,7 +177,7 @@ export function tut(id: string, arg: string | number = '') {
   if (!d) return;
   calls.add(id);   // T5 (#284): the trigger is asserted this frame (a per-frame trigger like `back` calls every frame)
   if (!tutOn() || banked(id) || !S.g.night) return;
-  if (cur?.id === id || suppressed.has(id)) return;   // closed with the X: it stays closed until its trigger lets go (else `back` came straight back and the X looked dead)
+  if (cur?.id === id || hint?.id === id || suppressed.has(id)) return;   // its hint is running (#302); closed with the X: it stays closed until its trigger lets go (else `back` came straight back and the X looked dead)
   const q = queue.find(x => x.id === id);
   if (q) { if (d.form === 'pointer') q.at = rt; q.arg = String(arg); return; }   // a Pointer's new trigger: its 10 s start again
   queue.push({ id, at: rt, arg: String(arg) });
@@ -141,6 +186,7 @@ export function tut(id: string, arg: string | number = '') {
 export function tutDid(id: string) {
   if (!live || !TUT[id] || banked(id)) return;
   if (cur?.id === id) { end('done'); return; }
+  if (hint?.id === id) endHint(hint.ghostAt != null ? 'at ghost' : 'at hint');   // done during its hint (#302): its text never shows
   const i = queue.findIndex(x => x.id === id); if (i >= 0) queue.splice(i, 1);
   endedAt[id] = rt; put(id);
 }
@@ -261,15 +307,30 @@ export function tutPin(id: string | null, arg = '') {
 /** The frame loop (real seconds): runs the one up, or picks the next. */
 export function updateTutorial(dt: number) {
   const g = S.g;
-  if (!live || !g.night || g.screen !== 'night') { if (cur) end('passed'); queue.length = 0; suppressed.clear(); calls.clear(); ghost = null; return; }
+  if (!live || !g.night || g.screen !== 'night') { if (cur) end('passed'); queue.length = 0; suppressed.clear(); calls.clear(); ghost = null; hint = null; return; }
   if (g.paused) return;
   if (pinned) { if (cur) cur.t += dt; return; }
   rt += dt; if (!g.howto && !g.voice && clockRuns()) ct += dt;
-  if (bank().off) { if (cur) end('passed'); queue.length = 0; return; }
+  if (bank().off) { if (cur) end('passed'); queue.length = 0; hint = null; return; }
   calls.clear();
   watch?.(dt);
   for (const id of suppressed) if (!calls.has(id)) suppressed.delete(id);   // its trigger let go: it may come again at the next one
   if (ghost) { ghost.t -= dt; if (ghost.t <= 0) ghost = null; return; }   // the keycap's flash: nothing else shows over it
+  if (hint) {   // the hint (#302): done, gone, or on its clock; at its end the text comes
+    const h = hint, te = TESTS[h.id], c = hintCur(h);
+    if (banked(h.id)) endHint(h.ghostAt != null ? 'at ghost' : 'at hint');
+    else if (te?.done?.(c)) { endHint(h.ghostAt != null ? 'at ghost' : 'at hint'); endedAt[h.id] = rt; put(h.id); }
+    else if (h.id !== 'skills' && te?.valid && !te.valid(c)) endHint('passed by');   // its moment passed (skills' carries into the next fight)
+    else if (h.id === 'skills' && N().phase !== 'battle' && queue.some(q => HINTED.has(q.id) && !q.hinted && q.id !== 'skills')) { parked.skills = h.t; hint = null; }   // out of the fight with `loot` waiting: aside, its time kept
+    else {
+      h.shown = !stillHolds() && !cur && hintCounts(h);
+      if (h.shown) {
+        h.t += dt;
+        if (h.id === 'gear' && h.ghostAt == null && h.t >= T.GHOST_AT_SEC) h.ghostAt = rt;   // the ghost hand (#304), once per showing
+        if (h.t >= (T.HINT_SEC[h.id] ?? 0)) endHint('at text');
+      }
+    }
+  }
   if (stillHolds()) {   // a still (#256, the stills handoff 3) or the doors opening onto one: nothing overlaps it; what was up waits
     if (cur) {
       const c = cur, d = TUT[c.id];
@@ -305,7 +366,15 @@ export function updateTutorial(dt: number) {
   const order = [...queue].sort((a, b) => rank(TUT[a.id]) - rank(TUT[b.id]) || a.at - b.at);
   for (const q of order) {
     const d = TUT[q.id];
-    if (blocked(q.id, d) || !spacingOk(q.id, d)) continue;
+    if (hint && !d.urgent) continue;   // a hint holds the queue's place: only an urgent callout comes over it (#302)
+    if (HINTED.has(q.id) && !q.hinted) {   // its hint first: silent, so no spacing; one at a time
+      if (blocked(q.id, d)) continue;
+      queue.splice(queue.indexOf(q), 1);
+      hint = { id: q.id, arg: q.arg, t: parked[q.id] ?? 0, at: rt, mark: TESTS[q.id]?.mark?.() ?? 0, shown: false, ghostAt: null, ghostStop: false, clock: N().clock };
+      delete parked[q.id];
+      return;
+    }
+    if (blocked(q.id, d) || (!q.hinted && !spacingOk(q.id, d))) continue;
     queue.splice(queue.indexOf(q), 1);
     if (d.form === 'headsup' && !spacingOk(q.id, d)) continue;
     show(q);
@@ -325,6 +394,6 @@ export function tutRecord(): { group: TutGroup; name: string; items: { id: strin
   }));
 }
 /** Show tutorials again: the bank cleared (they come back at their next triggers); on / off kept. */
-export function tutReset() { const b = bank(); b.seen = {}; b.shows = {}; (b as { order?: string[]; crawlSaid?: boolean }).order = []; (b as { crawlSaid?: boolean }).crawlSaid = false; tutKeep(); queue.length = 0; if (cur) cur = null; suppressed.clear(); ghost = null; dead = []; wrongAt = []; nudgeT = -1; helpOn = false; kcCheck = null; }
+export function tutReset() { const b = bank(); b.seen = {}; b.shows = {}; (b as { order?: string[]; crawlSaid?: boolean }).order = []; (b as { crawlSaid?: boolean }).crawlSaid = false; tutKeep(); queue.length = 0; if (cur) cur = null; suppressed.clear(); ghost = null; hint = null; for (const k of Object.keys(parked)) delete parked[k]; dead = []; wrongAt = []; nudgeT = -1; helpOn = false; kcCheck = null; }
 export function tutToggle() { const b = bank(); b.off = !b.off; tutKeep(); if (b.off && cur) end('passed'); }
 export const tutIsOff = () => bank().off;

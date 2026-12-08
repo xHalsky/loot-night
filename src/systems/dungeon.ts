@@ -29,6 +29,7 @@ import { planCurios, approachCurio, walkCurio, updateCurio, curioFloorEnd, battl
 import { FEATURES, CONDITIONS, type PathCard, type FeatureId, type ConditionId } from '../data/routes';
 import { triggerDog } from './pets';
 import { boysSay } from './boys';
+import { tutFirstDropWaits, tutHintId } from './tutorial';
 import { partySay, partyNote } from './party';
 
 export const isBossBattle = () => { const n = N(); return !n.curioFight && n.floor % T.CHECKPOINT_EVERY === 0 && n.battleIdx === T.BATTLES_PER_FLOOR - 1; };
@@ -133,6 +134,7 @@ export function updateMapAway(dt: number) {
   if (n.phase !== 'mapChoice' || !n.paths) return;
   if (stillOn()) return;   // a still is over the map (or held until the RPG is back): nothing is picked under it (#256)
   if (!isAway()) return;   // the same 'away' as the autopilot's: Excel, mid alt-tab, at the door, on the phone
+  if (tutHintId() === 'path') return;   // its hint is up (#302): the map waits for the player, as a boss door does
   n.mapAway += dt;
   // every boss door waits for the player (#255, 4.3): the safest path is never taken for you onto a boss floor. The party waits at
   // the stair, the taskbar blinks as for the other "decided without you" events, the night's clock runs on.
@@ -185,6 +187,7 @@ export function updateDungeon(realDt: number) {
   auraRegen(realDt, maxHp);   // the priest's blessing on his neighbours (#52, 1.6)
   if (n.phase === 'walk' || n.phase === 'curio' || n.phase === 'exit' || n.phase === 'enter') tickCooldowns(realDt);   // between fights the cooldowns run too: party skills work there (#122)
   if (n.phase === 'curio') { updateCurio(realDt); return; }   // the party stands at a curio: your time, not the battle's
+  if (n.phase === 'walk' && n.linger > 0 && tutFirstDropWaits()) return;   // the save's first drop waits for its Lesson (#302): tutorials only, the sims never see it
   if (n.phase === 'walk' && n.linger > 0) {   // after a fight the party stays while the loot lies there (#190): shorter once there is nothing left to take
     if (!lootToTake()) n.linger = Math.min(n.linger, T.LOOT_LINGER_EMPTY_SEC);
     n.linger -= dt; return;

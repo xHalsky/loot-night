@@ -565,6 +565,26 @@ happening.
     visit (`steps`) never waits forever: `TUT_STEPS_WAIT_SEC` 12 s, then it closes unbanked and shows once more next
     visit. The pause record shows each banked Lesson's keycap. The dev panel's Info tab logs a click or key that landed on
     nothing (`[dead: ...]`).
+  - **Hint first, text second** (#302, Paweł 2026-12-08; spec `claude/loot-night-hint-first.md`): four first-run Lessons,
+    `skills`, `loot`, `gear` and `path`, open with a hint. People who barely play learn the RPG by noticing and doing, so
+    before the callout the thing itself blinks: a 1 px Moonwell **gold** outline on the Lesson's own target (skill slot 1
+    and the desk keyboard's 1 key; the first drop's pillar; the ▲ item's bag cell, with the right hero's gear slot ringed
+    in gold before the pickup when he is the hero picked, else his portrait glowing as for class gear, #121; each path
+    card), on and off every `HINT_BLINK_SEC` 0.5 s, whole grid pixels, drawn on the callouts' own layer (clicks go
+    through). **Done during the hint, the Lesson is banked silently and its text never shows**; else, after `HINT_SEC`
+    (*start*: `skills` 8 s of battle time, `loot` 5 s, `gear` 12 s with the ghost hand at 6 s, `path` 6 s), the Lesson
+    comes in as built. No crawl, chime, mark or arrow during a hint. One hint at a time, in the queue's place (only an
+    urgent callout comes over one, and pauses it). Its clock stops wherever a callout may not show (rule 4, a still);
+    `skills`' counts only in a fight with the game on screen and carries into the next fight. If a fight ends before its
+    time while `loot` waits, `skills`' hint steps aside with its time kept, `loot`'s runs, and `skills` picks up in the
+    next fight (my call: the first drop holds the party, so the next fight only comes once `loot` is done). A hint starts,
+    and its text then comes, outside the 20 s spacing. **The first drop waits** while `loot` isn't banked and its Lesson
+    hasn't been closed or timed out: the party stands after the fight with no timer (`tutFirstDropWaits`), the existing
+    "first chance is safe" rule. **The map waits** under `path`'s hint (no away pick). The overlay's log has a line per
+    hint, ended **at hint**, **at ghost** or **at text**: how many found it alone. Only these four; later nights' and
+    real-life Lessons are unchanged. `python3 test/hintfirst.py` plays a doer and a waiter through a fresh Monday.
+    Rejected: a 2 s hint for `skills` (Paweł: the first dungeon visit is busy); dimming the side panel on the first run
+    (parked until after the playtests).
   - **Pointer:** a meter or a word shows up for the first time. The same arrow and callout, no crawl, **no controls**; it goes after
     long enough to read it (#197: `TUT_POINTER_BASE_SEC` 5 s plus `TUT_POINTER_PER_CHAR` 0.12 s a character of its
     title and body, 9 to 13.5 s), on a click (anywhere on it or its target), or when its target is hovered.

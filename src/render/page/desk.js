@@ -523,6 +523,11 @@ function keyLights(lights, st, lightsOnly, v = DESK_VARIANT) {
     const { cx, cy } = k;
     if (k.lab === '⌫') { lineI(cx - 2, cy, cx + 2, cy, idx); putI(cx - 3, cy, idx); putI(cx - 2, cy - 1, idx); putI(cx - 2, cy + 1, idx); continue; }
     if (k.lab) text(k.lab, cx, cy - 2, 'tiny', idx, { align: 'c' });
+    if (st.hintKey && k.lab === st.hintKey) {   // skills' hint (#302): the key blinks a gold outline with skill slot 1
+      const x0 = k.sx0 - 1, x1 = k.sx1 + 1, y0 = cy - 4, y1 = cy + 4;
+      for (let x = x0; x <= x1; x++) { putI(x, y0, P.gold); putI(x, y1, P.gold); }
+      for (let y = y0; y <= y1; y++) { putI(x0, y, P.gold); putI(x1, y, P.gold); }
+    }
   }
 }
 // the monitor: thin modern bezel, the webcam module on top, a power light

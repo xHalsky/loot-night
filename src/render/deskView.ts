@@ -1,6 +1,7 @@
 // The right screen around the monitor (V3, #68; grid doc §7) as a view model for the renderer's live desk
 import { excelLocked } from '../systems/turn';
 import { textsUp, textsView, textsWake } from '../systems/texts';
+import { tutHint } from '../systems/tutorial';
 import { on } from '../systems/week';
 import { launchHolds, WELCOME } from '../systems/launch';
 import { battOn, battery } from '../systems/home';
@@ -76,7 +77,8 @@ export function deskView(phoneHover = false) {
   const cansHidden = n.cansHidden && n.visit.stage !== 'idle';
   const canDrink = fuel && g.monsters > 0 && !n.game && !n.pre;
   const ph = deskPhone();
-  return {
+  const hn = tutHint();   // skills' hint (#302): the desk keyboard's 1 blinks with skill slot 1
+  return { hintKey: hn && hn.id === 'skills' && hn.shown && hn.on ? '1' : null,
     screen: n.monitor === 'excel' ? 'excel' : 'rpg', noExcel: excelLocked(), feedOff: feedHidden() || undefined,   // the first Monday's allowance: Excel's button isn't on the taskbar yet (#272)
     clock: fmtClock(n.clock), cash: Math.floor(g.cash), witching: isWitching(), sleepOk: n.clock >= T.EARLIEST_SLEEP, flash, blink: blinkLit(), music: musicOn(), xlFull: q4SheetFull(), lootHold: lootHoldView(),
     you: { tired: on('tired'), zone: on('headset'), fuel },   // the YOU card shows what is in tonight (#56)

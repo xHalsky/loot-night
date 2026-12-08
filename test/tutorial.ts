@@ -143,7 +143,7 @@ tutToggle();
   n.paths = [{ cond: 'silent' }, { cond: 'dark' }];
   w = tutWords('path'); ok(w.variant === 0 && /Skulls mark/.test(w.body), `skulls on the map: "${w.body}"`);
   w = tutWords('skulls'); ok(w.slots.condition === 'Pitch Dark' && w.body.startsWith('Pitch Dark on this floor'), `skulls names the card with the most: "${w.body}"`);
-  run(T.TUT_GAP_SEC + 1); tut('path'); run(0.2); ok(cur() === 'path' && banked('skulls'), 'path shown with its skulls line: skulls banked silently');
+  run(T.TUT_GAP_SEC + 1); tut('path'); run(T.HINT_SEC.path + 0.3); ok(cur() === 'path' && banked('skulls'), 'path shown (after its hint, #302) with its skulls line: skulls banked silently');
   tutClose(); run(0.1);
   n.paths = [{}]; w = tutWords('skulls'); ok(w.variant === -1 && !/\{/.test(w.body), `no condition: the slot fails, the plain line ("${w.body}")`);
   w = tutWords('mood'); ok(w.variant === -1, 'mood with no cause: the plain line');
@@ -187,6 +187,22 @@ tutToggle();
   n.monitor = 'excel'; updateTutorial(0.05);
   ok(cur() === '' && tutGhost()?.id === 'steps', 'T5: done: the callout is gone and its keycap flashes (the ghost)');
   updateTutorial(T.TUT_FLASH_SEC + 0.05); ok(!tutGhost(), `T5: the flash is ${T.TUT_FLASH_SEC} s`);
+}
+
+// ---- #302: hint first, text second (the four first-run Lessons)
+{
+  const { tutHint, tutDid } = await import('../src/systems/tutorial');
+  const n = night(); tutReset(); n.location = 'dungeon'; n.monitor = 'rpg';
+  n.phase = 'battle'; tut('skills'); run(0.2);
+  ok(tutHint()?.id === 'skills' && cur() === '', 'skills: its hint first, no callout');
+  run(3); tutDid('skills'); run(0.2);
+  ok(!tutHint() && banked('skills') && cur() === '' && tutLog.some(l => l.id === 'skills' && l.form === 'hint' && l.how === 'at hint'), 'done during the hint: banked, no text, logged "at hint"');
+  tutReset(); n.phase = 'battle'; tut('skills'); run(3.2); const t3 = tutHint()?.t ?? 0;
+  n.phase = 'walk'; run(5); ok(tutHint()?.id === 'skills' && Math.abs((tutHint()?.t ?? 0) - t3) < 0.06, 'out of the fight: its clock stops (battle time only)');
+  n.phase = 'battle'; tut('skills'); run(T.HINT_SEC.skills - t3 - 0.3); ok(cur() === '', '...back in a fight it runs on, no text yet');
+  run(0.6); ok(cur() === 'skills', `at ${T.HINT_SEC.skills} s of battle time: its text, as built`);
+  tutReset(); n.monitor = 'excel'; n.phase = 'mapChoice'; tut('path'); run(T.HINT_SEC.path + 1);
+  ok(cur() === '' && (tutHint()?.t ?? 0) === 0, 'Excel in front: the hint is blocked and its clock stopped (rule 4)');
 }
 
 console.log(fails ? `${fails} FAILED` : 'PASS');

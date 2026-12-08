@@ -3,6 +3,36 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.211.0 (2026-12-09)
+
+Hint first, text second: four first-run Lessons open with a gold blink on the thing itself (#302, H1 of
+`claude/loot-night-hint-first.md`).
+
+- **Paweł decided:** the RPG is taught by noticing and doing, not by more text. Before `skills`, `loot`, `gear` and
+  `path` show their text, the thing blinks gold; done during the blink, the Lesson is banked silently and its text never
+  shows. The skills hint waits much longer than 2 s: 8 s of battle time, carried into the next fight.
+- **The hint:** a 1 px Moonwell gold outline, 0.5 s on and off, on the Lesson's own target (skill slot 1 and the desk's
+  1 key; the first drop; the ▲ item, with the right hero's slot ringed or his portrait glowing; each path card). No crawl,
+  chime, mark or arrow. After `HINT_SEC` (*start* 8, 5, 12, 6 s) the Lesson comes in as built.
+- **The first drop waits** while `loot` isn't banked (no timer); **the map waits** under `path`'s hint.
+- **The overlay** logs each hint, ended at hint, at ghost or at text.
+- **Tests:** new `test/hintfirst.py`, a fresh Monday played twice: the doer (every one of the four "at hint", no text)
+  and the waiter (first fight cut at 3 s: skills' text at 8 s of battle time in the next fight; the first drop still on
+  the floor 5 s into its hint; gear at 12 s, path at 6 s). `test/tutorial.ts` adds the hint rules. Tutorials only: seeded
+  sims byte for byte the same; `npm test` 63 of 63. GIF and logs in `docs/review/hint-first/`.
+- **Bugs found:** #306 (Space at the `loot` Lesson takes the gold pile and banks it; the item walks off); #307
+  (`test/tutorial.py`, `test/tutmonday.py` stale before this).
+- **My calls, for Paweł's review:**
+  - The spec as written deadlocks for a player who waits: `skills` carries into the next fight, but the first drop holds
+    the party and `loot`'s hint waits for `skills`. So when a fight ends before its 8 s while `loot` waits, `skills`' hint
+    steps aside with its time kept, `loot` runs, and `skills` picks up in the next fight.
+  - The map doesn't wait under the `path` Lesson today (spec mismatch): with the player on screen it never picks for him;
+    it picks only after `MAP_AWAY_SEC` away. I added the wait under the hint only; the Lesson is as built.
+  - A hint starts, and its text then comes, outside the 20 s spacing (a hint is silent). Only an urgent callout comes
+    over a hint, and pauses it.
+  - The outlines draw on the callouts' layer (pointer-events none), on the targets the Lesson's arrow finds.
+  - The right hero's slot ring is steady during `gear`'s hint (the item's cell is what blinks).
+
 ## 0.210.0 (2026-12-08)
 
 The equip payoff: an upgrade put on shows itself (#303, H2 of `claude/loot-night-hint-first.md`).

@@ -4,6 +4,7 @@ import { townLocked } from '../systems/turn';
 import { fallenNow, beatsOf, fallenSkippable, thrownSay, thrownWaits } from '../systems/fallen';
 import { readView } from '../systems/readwait';
 import { equipFxOf } from './equipFx';
+import { tutHint } from '../systems/tutorial';
 import { stillImage } from './stillArt';
 import { STILLS } from '../data/stills';
 import { townChat } from '../systems/townchat';
@@ -113,6 +114,8 @@ function itemIcon(it: Item): string {
 const panelPtr: { hover: string | null; lift: string | null; hold: { id: string; at: number } | null; trash: boolean; binAt: number } = { hover: null, lift: null, hold: null, trash: false, binAt: -1e9 };
 /** The gear slot a picked-up bag item goes in (#114): gold, or crimson when the selected hero can't wear it. */
 function aimOf(h: Hero): { slot: string; bad: boolean } | null {
+  const gh = gearHint();   // gear's hint (#302): his slot's gold ring shows before the pickup, when he is the hero picked
+  if (gh && !panelPtr.hold && canWear(h, gh.item)) return { slot: gh.item.slot, bad: false };
   const hd = panelPtr.hold;
   if (!hd || (panelPtr.lift !== `bag:${hd.id}` && performance.now() - hd.at < T.PICKUP_HOLD_SEC * 1000)) return null;
   const e = S.g.bag.find(x => x.id === hd.id);
@@ -125,7 +128,16 @@ const fieldPtr = { zone: false, hot: false };
 export function setFieldPtr(p: Partial<typeof fieldPtr>) { Object.assign(fieldPtr, p); }
 /** Whose it is (#121): with the wrong hero selected, a class item picked up (held past PICKUP_HOLD_SEC or dragged) or
  *  just refused (right-click, let go on his slot) lights the portrait of the hero who can wear it. */
+/** Gear's hint (#302) up and shown: the item it rings, and the hero who wears it (the one picked first, as the Lesson names). */
+function gearHint(): { item: Item; who: Hero } | null {
+  const hn = tutHint(); if (!hn || hn.id !== 'gear' || !hn.shown) return null;
+  const e = S.g.bag.find(x => x.id === hn.arg); if (!e || e.kind !== 'item') return null;
+  const sel = S.g.heroes[N().heroTab], who = sel && canWear(sel, e.item) ? sel : S.g.heroes.find(x => canWear(x, e.item));
+  return who ? { item: e.item, who } : null;
+}
 function rightClassOf(h: Hero | undefined): HeroId | null {
+  const gh = gearHint();   // gear's hint (#302): the hero picked can't wear it: the one who can glows, as for class gear (#121)
+  if (gh && h && gh.who !== h && !panelPtr.hold) return gh.who.id as HeroId;
   const n = N(), hd = panelPtr.hold;
   let id: string | null = null;
   if (hd && (panelPtr.lift === `bag:${hd.id}` || performance.now() - hd.at >= T.PICKUP_HOLD_SEC * 1000)) id = hd.id;

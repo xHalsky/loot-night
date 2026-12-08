@@ -573,6 +573,17 @@ export const T = {
   TUT_ARROW_GAP: 3,               // the tutorial's arrow (T4, #268): its tip this many px from the target at the bob's nearest
   TUT_ARROW_AMP: 3,               // ...and it bobs this many px toward the target and back...
   TUT_ARROW_BOB_SEC: 1.2,         // ...once in this many seconds, in whole pixels
+  // Hint first, text second (#302, claude/loot-night-hint-first.md §1): before these four first-run Lessons show their text,
+  // the thing itself blinks gold this long (*start*); done during the blink, the Lesson is banked and its text never shows.
+  // skills counts battle time only, with the game on screen, carried into the next fight; the rest count from their trigger.
+  HINT_SEC: { skills: 8, loot: 5, gear: 12, path: 6 } as Record<string, number>,
+  HINT_BLINK_SEC: 0.5,            // the gold outline: this long on, this long off
+  // The ghost hand (#304, §2): at this many seconds into gear's hint, the open gauntlet drags a checkered copy of the item to
+  // the right hero's slot, holds, fades. Once per Lesson showing (*start*).
+  GHOST_AT_SEC: 6,
+  GHOST_DRAG_SEC: 1.2,
+  GHOST_HOLD_SEC: 0.3,
+  GHOST_FADE_SEC: 0.3,
   TUT_GAP_SEC: 20,                // between two that aren't urgent (callouts in town don't count)
   TUT_POINTER_GAP_SEC: 60,        // Pointers at most one a minute while the night's clock runs
   TUT_POINTER_WAIT_SEC: 10,       // a Pointer that can't show this soon after its trigger is dropped (it waits for the next time)
