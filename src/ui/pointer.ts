@@ -36,7 +36,7 @@ const SPR: Record<string, Spr> = {
   // the open gauntlet (Paweł, 0.205.0): Age of Judgment's "can grab", in the gauntlet fist's own colours (key below)
   gauntletOpen: { hot: [9, 11], rows: ['......0000........', '......0160000.....', '...0000860160.....', '...0160aa0860000..', '...0860860aa0160..', '...0aa0860860860..', '...0860aa0860aa0..', '0000860860aa0860..', '0160aa0860860860..', '0860860aa0860aa0..', '0860111888886660..', '0860888888886660..', '0860888888886660..', '0000777777777770..', '...0333333333330..', '...05dddbbdddde0..', '...05dddccdddde0..', '...0000000000000..'] },
   // Windows 98's own pointers (0.205.0, Paweł: the old ones looked like the system's): stylised, as big as the game's, the
-  // Win98 title bar's blue body with a moon bevel, a void outline and a hard drop shadow (key WIN_KEY)
+  // Win98 button grey body with a moon bevel and a darker grey edge, a void outline and a hard drop shadow (0.205.1: not blue, Paweł) (key WIN_KEY)
   w_arrow: { hot: [0, 0], rows: ['O...........', 'OO..........', 'OLO.........', 'OLFO........', 'OLFFO.......', 'OLFFFO......', 'OLFFFFO.....', 'OLFFFFFO....', 'OLFFFFFFO...', 'OLFFFFFFSO..', 'OLFFFSOOOOO.', 'OLSOLSODDDDD', 'OSODOLSO....', 'OODDOLSOD...', 'ODD..OLSO...', '.D...OLSOD..', '......OODD..', '.......DD...'] },
   w_cell: { hot: [5, 5], rows: ['....OOOO.....', '....OLSOD....', '....OLSOD....', '....OLSOD....', 'OOOOFFFFOOOO.', 'OLLLFFFFLLSOD', 'OLSSFFFFSSSOD', 'OOOOFFFFOOOOD', '.DDDOLSODDDDD', '....OLSOD....', '....OLSOD....', '....OOOOD....', '.....DDDD....'] },
   w_fill: { hot: [5, 5], rows: ['....LOL....', '....LOL....', '....LOL....', '....LOL....', 'LLLLLOLLLLL', 'OOOOOOOOOOO', 'LLLLLOLLLLL', '....LOL....', '....LOL....', '....LOL....', '....LOL....'] },
@@ -52,7 +52,7 @@ const BADGE_AT: Record<string, Record<string, [number, number]>> = { arrow: { ho
 // palette when the sprites are first baked; one that isn't there is listed in ptrInfo().offPalette (and drawn anyway, so it shows).
 const GAME_KEY = { O: '#0a0814', L: '#f2efdc', F: '#f2efdc', S: '' };   // S: filled from the Graphite palette
 const AOJ_KEY: Record<string, string> = { 0: '#0a0814', 1: '#f2efdc', 4: '#81c1c8', 3: '#5398b5', 5: '#39719d', 8: '#c7b18c', 6: '#aa8667', 7: '#8a614d', 9: '#6a4240', a: '#452c3d', b: '#d23c5a', c: '#852e30', d: '#263160', e: '#1e1a3e' };
-const WIN_KEY: Record<string, string> = { O: '#0a0814', L: '#f2efdc', F: '#1f4a9c', S: '#0b1d5a', D: '#625a51' };   // void, moon, Win98 blue, navy, Graphite u4 (the shadow)
+const WIN_KEY: Record<string, string> = { O: '#0a0814', L: '#f2efdc', F: '#c9c3b8', S: '#8d8479', D: '#2b2723' };   // void, moon bevel, Graphite u6 body (Win98's button grey), u5 shade, u2 drop shadow
 const WIN_FILL_KEY: Record<string, string> = { O: '#0a0814', L: '#f2efdc' };
 const BADGE_KEY: Record<string, string> = { O: '#0a0814', M: '#f2efdc', G: '#f1a934', C: '#d23c5a' };
 const PALE_GOLD = '#fae299', GOLD = '#f1a934', COPPER = '#c16229', PALE_STEEL = '#81c1c8';

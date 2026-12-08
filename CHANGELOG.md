@@ -3,6 +3,12 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.205.1 (2026-12-08)
+
+Windows 98's pointers are grey, not blue (#295, Paweł: grey or white like a system pointer, but not blue and not the real
+one; he likes the size). The same shapes and size as 0.205.0: Graphite `u6` body (Win98's button grey), a moon bevel, a `u5`
+grey edge, a void outline and a hard `u2` drop shadow. Non-gameplay: seeded sims byte for byte the same.
+
 ## 0.205.0 (2026-12-08)
 
 The pointer, after Paweł's first look at 0.204.0 (#295).

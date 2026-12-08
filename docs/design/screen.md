@@ -183,7 +183,7 @@ grab there, loot and gold included, and the gauntlet fist while dragging, 0.205.
 grab), from the launch's Age of Judgment logo on; **Windows 98's own pointers** over Excel, the taskbar, the first boot's
 desktop and the studios' logos: an arrow with its stem, the fat cell cross over the report and the thin fill cross, drawn by
 the game like the others and as big (0.205.0, Paweł: the CSS cursors built for Excel looked like the player's own system
-pointer), stylised as Win98's title-bar blue with a moon bevel, a void outline and a hard drop shadow. **States**, in priority: holding (the fist), wait (an hourglass badge: the alt-tab's blackout and the fast boot
+pointer), stylised as Win98's button grey with a moon bevel, a darker grey edge, a void outline and a hard drop shadow (0.205.1, Paweł: grey or white like a system pointer, never blue; not the real one). **States**, in priority: holding (the fist), wait (an hourglass badge: the alt-tab's blackout and the fast boot
 everywhere; the floor fade's dark beat and the part of a still or a wipe's screen you can't skip, on the game screen), not now
 (a no-entry badge: anything clickable before Let's go, a skill well while Hands busy, Eyes busy or She has the mouse, a dead
 hero's or one not bought, the tree's dim Buy, the Shop's grey price; and for 0.6 s after any click the game refused), pressed
