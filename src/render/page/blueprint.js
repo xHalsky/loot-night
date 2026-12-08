@@ -222,5 +222,5 @@ function drawPlanLive(frame, G, t) {
     ctx.drawImage(PLAN_LIVE, X, Y);
   }
   // the close box (the sheet's top right), and the sheet itself (a click on it does nothing; anywhere else closes)
-  return { canvas: PLAN_OUT, hits: [{ x: X + PLAN_AT.w - 17, y: Y + 4 + 8, w: 12, h: 12, act: 'planClose', arg: '', tip: '' }, { x: X, y: Y, w: PLAN_AT.w, h: SH - 10 + 4, act: '', arg: '', tip: '' }] };
+  return { canvas: PLAN_OUT, hits: [{ x: X + PLAN_AT.w - 17, y: Y + 4 + 8, w: 12, h: 12, act: 'planClose', arg: '', tip: 'Close (Esc)' }, { x: X, y: Y, w: PLAN_AT.w, h: SH - 10 + 4, act: '', arg: '', tip: '' }] };
 }

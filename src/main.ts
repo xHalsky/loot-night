@@ -17,7 +17,7 @@ import { fmtClock } from './core/fx';
 import { on, rules, dayName, chatDown } from './systems/week';
 import './ios.css';
 import { T } from './config/tuning';
-import {  S, N, initialState } from './core/state';
+import {  S, N, initialState, isCall } from './core/state';
 import { startLoop, step } from './core/loop';
 import { drawMonitor, MON_W, MON_H } from './ui/monitor';
 import { drawDoor, doorHit, doorRect, DOOR_W, DOOR_H } from './ui/door';
@@ -99,11 +99,12 @@ import { load, save, wipeSave, hasSave, savedDay, autosave } from './systems/sav
 import { VERSION } from './config/version';
 import { versionLine } from './config/placeholders';
 import { addMood } from './systems/meters';
-import { queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, tutLive, tutFlagged, setTutArrow, tutArrow, tutPin, tutTargetSeen } from './systems/tutorial';
+import { queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, tutLive, tutFlagged, setTutArrow, tutArrow, tutPin, tutTargetSeen, tutWrong, tutNudgeY, tutHelp, tutGhost, tutKeycapPressed, tutDead, setTutNudgeSound, tutDeadLog, tut } from './systems/tutorial';
 import { CONDITIONS } from './data/routes';
 import { TUT, RECORD_TILES } from './data/tutorial';
 import './systems/tutwatch';   // the tutorial's triggers (#195, #196)
 import { pcSound } from './ui/pcsound';
+import { layerDefs, layersSync, layerStack, layerTable, escPress, escLog } from './ui/layers';
 import { shopBuy, owns } from './systems/shop';
 import type { ShopId } from './data/shop';
 import { tipParts } from './ui/tipText';
@@ -358,6 +359,8 @@ const actions: Record<string, (arg: string) => void> = {
   tutToggle: () => { tutToggle(); },
   tutGot: () => tutGot(),   // a Heads-up's Got it
   tutClose: () => tutClose(),
+  tutKey: key => { tutKeycapPressed(); pressKey(key); },   // T5: the keycap on a Lesson performs the action itself, as the key does
+  tutWrong: what => tutWrong(what),                          // T5: a click on a callout's body (or the dim behind a Heads-up): the keycap nudges
   howtoClose: () => { S.g.howto = false; S.g.voice = null; },
   voiceOk: () => voiceOk(),   // the boys' chat at 20:00: Let's go (the week, #56)
   altTab: () => { if (S.g.night) altTab(); },
@@ -900,9 +903,14 @@ window.addEventListener('pointerdown', ev => {
 }, true);
 // Alt-tab blackout: no input reaches anything until the switch finishes (window capture runs before every other listener).
 window.addEventListener('pointerdown', ev => {
-  if (S.g.night?.switching && !tutHolds() && !(ev.target as HTMLElement).closest('#debug')) { ev.preventDefault(); ev.stopImmediatePropagation(); }   // P4 (#283): not over a Heads-up: it holds the night, so the switch would never end and the click on Got it would never land
+  if (S.g.night?.switching && !tutHolds() && !coachHitAt(ev) && !(ev.target as HTMLElement).closest('#debug')) { ev.preventDefault(); ev.stopImmediatePropagation(); }   // P4 (#283): not over a Heads-up: it holds the night, so the switch would never end and the click on Got it would never land
 }, true);
 
+/** T5 (#284): a callout takes input above every app layer: a pointer down on one of its controls reaches it even in the alt-tab blackout. */
+function coachHitAt(ev: PointerEvent): boolean {
+  if (!coachHits.length || coachCanvas.style.display !== 'block') return false;
+  const [x, y] = smXY(coachCanvas, ev); return !!smHitAt(coachHits, x, y);
+}
 window.addEventListener('keydown', ev => {
   initAudio();
   const g = S.g;
@@ -915,18 +923,15 @@ window.addEventListener('keydown', ev => {
     ev.preventDefault(); if (resultsAt >= 0 && performance.now() / 1000 - resultsAt >= T.RESULTS_KEY_GUARD_SEC) { sfx.click(); actions.morning(''); } return; }
   if (g.screen !== 'night' || !g.night) return;
   const n = g.night;
+  if (ev.key === 'Escape') { ev.preventDefault(); if (!ev.repeat) escKey(n); return; }   // T6 (#285): the one Esc handler (ui/layers.ts); a held key closes one window, not three and the pause
   if (!g.paused && !tutHolds() && turnWindowUp() && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); if (!ev.repeat && turnPress()) sfx.click(); return; }   // P4 (#283): her question answers to Enter and Space (the first pill: both are the lie), her reply is hurried by them
-  if (tutHolds() && !g.paused) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tutGot(); } else if (ev.key !== 'Escape') ev.preventDefault(); if (ev.key !== 'Escape') return; }   // a Heads-up: Got it (#194)
+  if (tutHolds() && !g.paused) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tutGot(); } else ev.preventDefault(); return; }   // a Heads-up: Got it (#194); Esc is Got it too (T6: the stack)
   if (inspectOpen) {   // the inspect window: G drinks, Esc or Enter closes it (V11)
     if (ev.key.toLowerCase() === 'g') { ev.preventDefault(); actions.inspectDrink(''); return; }
-    if (ev.key === 'Escape' || ev.key === 'Enter') { ev.preventDefault(); actions.inspectClose(''); return; }
+    if (ev.key === 'Enter') { ev.preventDefault(); actions.inspectClose(''); return; }   // Esc is Later through the stack (T6)
   }
   if (caughtT(performance.now()) >= 0) { ev.preventDefault(); caughtEnd(performance.now()); return; }   // her screen takes the key (V7)
-  if (g.howto) { if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); if (g.voice) voiceOk(); else actions.howtoClose(''); } return; }   // the boys' chat: Let's go (Enter, Space or Esc); the night waits
-  if (ev.key === 'Escape' && !g.paused && n.monitor === 'excel' && !n.switching && !n.game && (n.q4.focus || q4PromoOn())) { ev.preventDefault(); q4Key('Escape', false, false); return; }   // Q4: Esc leaves the macros (or closes HR's mail)
-  if (ev.key === 'Escape' && g.paused && recordOpen) { recordOpen = false; return; }   // the record: back to pause (#194)
-  if (ev.key === 'Escape' && n.discardAsk && !g.paused && n.monitor !== 'excel') { ev.preventDefault(); discardKeep(); return; }   // Esc on the discard card is Keep (#257)
-  if (ev.key === 'Escape') { if (planOpen) { planOpen = false; return; } if (g.night?.photo) { closePhoto(); return; } g.paused = !g.paused; return; }   // her photo (#92): Esc closes it
+  if (g.howto) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); if (g.voice) voiceOk(); else actions.howtoClose(''); } return; }   // Esc is the same through the stack (T6)   // the boys' chat: Let's go (Enter, Space or Esc); the night waits
   if (g.paused) return;
   if (n.switching) { ev.preventDefault(); return; }
   if (n.pre) { ev.preventDefault(); return; }     // busy with a pre-emptive action: hands full
@@ -1062,7 +1067,7 @@ ebCanvas.addEventListener('pointermove', ev => {
   const [x, y] = ebXY(ev), p = toStage(ev), h = ebHits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
   if (S.g.night?.game?.kind === 'cuddle') {   // your hand is the cursor over her window (drawn by the renderer)
     ebCanvas.style.cursor = h ? 'pointer' : cudMouse ? 'none' : 'default';
-    hover.key = h ? 'text:Pull away\nBack to the game. She will not like it: her mood sours.' : ''; hover.x = p.x; hover.y = p.y; hover.src = 'cud';
+    hover.key = h ? 'text:Close (Esc)\nPull away: back to the game. She will not like it: her mood sours.' : ''; hover.x = p.x; hover.y = p.y; hover.src = 'cud';
     return;
   }
   if (cableShown) {
@@ -1073,7 +1078,7 @@ ebCanvas.addEventListener('pointermove', ev => {
   }
   monsterMove(x - EB_SCENE.x, y - EB_SCENE.y);
   ebCanvas.style.cursor = h ? 'pointer' : inEbScene(x, y) && PK.ready() ? PK.ebCursor(monsterGrabbing() ? 'grab' : 'hand') : 'default';
-  hover.key = h ? 'text:Stop the break\nPuts the can down. Before it is open, nothing is lost.' : ''; hover.x = p.x; hover.y = p.y; hover.src = 'eb';
+  hover.key = h ? 'text:Close (Esc)\nStop the break: puts the can down. Before it is open, nothing is lost.' : ''; hover.x = p.x; hover.y = p.y; hover.src = 'eb';
 });
 document.addEventListener('pointerup', () => { if (cableShown) PK.cableUp(); if (S.g.night?.game?.kind === 'monster') { monsterUp(); ebCanvas.style.cursor = PK.ready() ? PK.ebCursor('hand') : 'default'; } });
 
@@ -1117,10 +1122,15 @@ planCanvas.addEventListener('pointerdown', ev => {   // the ✕ or a click outsi
   const h = planHitAt(ev);
   if (!h || h.act === 'planClose') { planOpen = false; sfx.click(); }
 });
-planCanvas.addEventListener('pointermove', ev => { const h = planHitAt(ev); planCanvas.style.cursor = !h || h.act === 'planClose' ? 'pointer' : 'default'; hover.key = ''; });
+planCanvas.addEventListener('pointermove', ev => { const h = planHitAt(ev), p = toStage(ev); planCanvas.style.cursor = !h || h.act === 'planClose' ? 'pointer' : 'default'; hover.key = h?.act === 'planClose' ? 'text:Close (Esc)' : ''; hover.x = p.x; hover.y = p.y; hover.src = 'eb'; });
 
 // Her questions when she leans in (#207): her PC-98 window, the renderer's. The canvas lets clicks through; the stage
 // answers a click on a pill before anything under it.
+el('phClose').addEventListener('pointermove', ev => {   // T6: the phone's X, "Close (Esc)"; on a ringing call it says what it does
+  const p = toStage(ev), g = S.g.night?.game, call = g?.kind === 'phone' && g.stage === 'ringing' && isCall(g.app);
+  hover.key = call ? 'text:Decline (Esc)\nShe gives up. Mom calls back.' : 'text:Close (Esc)'; hover.x = p.x; hover.y = p.y; hover.src = 'eb';
+});
+el('phClose').addEventListener('pointerleave', () => { hover.key = ''; });
 const askCanvas = el('askArea') as HTMLCanvasElement, askCtx = askCanvas.getContext('2d')!;
 let askHits: { x: number; y: number; w: number; h: number; act: string; arg: string }[] = [], askHover = -1;
 function drawHerAsk() {
@@ -1170,7 +1180,7 @@ function composeFrame() { const f = frameCanvas.getContext('2d')!; f.drawImage(h
 const modalCanvas = el('modalArea') as HTMLCanvasElement, modalCtx = modalCanvas.getContext('2d')!;
 const microCanvas = el('microArea') as HTMLCanvasElement, microCtx = microCanvas.getContext('2d')!;
 const rsSmallCanvas = el('rsSmall') as HTMLCanvasElement, rsSmallCtx = rsSmallCanvas.getContext('2d')!;
-type SmHit = { x: number; y: number; w: number; h: number; act: string; arg: string };
+type SmHit = { x: number; y: number; w: number; h: number; act: string; arg: string; tip?: string };
 let modalHits: SmHit[] = [], rsSmallHits: SmHit[] = [], modalWas = '', modalAt = 0, rsSmallAt = 0, rsSmallBg = 0, microAt = 0, inspectOpen = false;
 let recordOpen = false, recordTab = 0;   // pause, How to play: the tutorial's record (#194)
 /** The record: every callout banked so far by group, How to hide's tiles met so far, tonight's three stars. */
@@ -1240,7 +1250,10 @@ for (const [c, hits] of [[modalCanvas, () => modalHits], [rsSmallCanvas, () => r
     const h = smHitAt(hits(), ...smXY(c, ev));
     if (h) { sfx.click(); actions[h.act]?.(h.arg); modalAt = 0; }
   });
-  c.addEventListener('pointermove', ev => { c.style.cursor = smHitAt(hits(), ...smXY(c, ev)) ? 'pointer' : 'default'; hover.key = ''; });
+  c.addEventListener('pointermove', ev => {
+    const h = smHitAt(hits(), ...smXY(c, ev)), p = toStage(ev); c.style.cursor = h ? 'pointer' : 'default';
+    hover.key = h?.tip ? `text:${h.tip}` : ''; hover.x = p.x; hover.y = p.y; hover.src = 'eb';   // T6: an X reads "Close (Esc)", the inspect window's "Later (Esc)"
+  });
 }
 
 // The tutorial (#194; spec claude/loot-night-tutorial-handoff.md): the callout up now (systems/tutorial.ts), drawn by
@@ -1329,16 +1342,22 @@ function tutLines(id: string): string[] {
 /** The wind-up's line names the best answer bought, with its key (#194 audit: on Monday only Taunt is ready). */
 function windupLine(): string {
   const has = (id: string, slot: number) => { const h = S.g.heroes.find(x => x.id === id); return !!h && !h.downed && abilityUnlocked(h, slot); };
-  if (has('knight', 2)) return 'The boss winds up. Press 2: Bash stops the blow.';
-  if (has('knight', 1)) return 'The boss winds up. Press 1: Taunt draws it to Dutch.';
-  if (has('healer', 2)) return 'The boss winds up. Press S: Ward softens it.';
+  if (has('knight', 2)) return 'The boss winds up. Press [2]: Bash stops the blow.';
+  if (has('knight', 1)) return 'The boss winds up. Press [1]: Taunt draws it to Dutch.';
+  if (has('healer', 2)) return 'The boss winds up. Press [S]: Ward softens it.';
   return 'The boss winds up a big blow. Brace for it.';
 }
 let lastTut: { id: string; rect: number[]; arrow: unknown; target: number[] | null } | null = null;   // for the tests: the callout, its arrow and its target
 const ARROW_O = { gap: T.TUT_ARROW_GAP, amp: T.TUT_ARROW_AMP, bobSec: T.TUT_ARROW_BOB_SEC };   // the tutorial's arrow (T4, #268)
 const DIR_SIDE = { up: 'below', down: 'above', left: 'right', right: 'left' } as const;   // an arrow pointing up sits below its target
+/** T5 (#284): a keycap on a callout performs its key's action itself, the same handler the real key reaches. */
+function pressKey(name: string) {
+  const key = name === 'Space' ? ' ' : name.length === 1 ? name.toLowerCase() : name, code = name === 'Space' ? 'Space' : name === 'Tab' ? 'Tab' : /^\d$/.test(name) ? 'Digit' + name : name.length === 1 ? 'Key' + name.toUpperCase() : name;
+  window.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true }));
+  document.dispatchEvent(new KeyboardEvent('keyup', { key, code, bubbles: true, cancelable: true }));   // a tap, not a hold: Space held keeps taking every drop (lootSpace), G held keeps drinking
+}
 function drawCoachScreen() {
-  const g = S.g, c = tutCur(), now = performance.now();
+  const g = S.g, now = performance.now(), live = tutCur(), ghost = live ? null : tutGhost(), c = live ?? ghost;   // the ghost: the keycap's 0.15 s flash after the action landed
   const want = letsGoHint() === 2 && PK.ready() && phWas;   // Let's go asks for you (#173): its ring and callout, no close box, clicks go through
   const on0 = want || (!!c && PK.ready() && g.screen === 'night' && !g.paused && !g.howto && !(g.night?.scare) && caughtT(now) < 0 && !inspectOpen);
   if (on0) coachCanvas.style.display = 'block';   // shown before it is measured (hidden, it has no size)
@@ -1352,7 +1371,8 @@ function drawCoachScreen() {
   else {
     const d = c!.def, rect = d.target ? tutRect(d.target, c!.arg) : null;
     tutRectNow = rect; tutTargetSeen(!!rect);
-    r = PK.tut({ form: d.form, title: c!.title, lines: tutLines(c!.id), rect, side: d.dir ? DIR_SIDE[d.dir] : d.side, anchor: d.anchor, first: c!.first, bt: c!.t, hot: gotHot && d.form === 'headsup', ...ARROW_O }, now / 1000);
+    const lines = tutLines(c!.id), keyed = d.form === 'lesson' && !!d.key && /\[[^\]]+\]/.test(lines.join(' '));
+    r = PK.tut({ form: d.form, title: c!.title, lines, rect, side: d.dir ? DIR_SIDE[d.dir] : d.side, anchor: d.anchor, first: c!.first, bt: c!.t, hot: gotHot && d.form === 'headsup', keyed, nudge: tutNudgeY(), help: tutHelp(), flash: !!ghost, ...ARROW_O }, now / 1000);
   }
   coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0); coachHits = go ? [] : r.hits;
   lastTut = { id: go ? 'letsgo' : c!.id, rect: r.rect, arrow: r.arrow, target: go ?? tutRectNow };
@@ -1360,9 +1380,12 @@ function drawCoachScreen() {
   setTutArrow(a ? `${a.side}${a.flipped ? ' (flipped)' : ''}${a.fits ? '' : ' (no room!)'}` : 'none');
 }
 // Got it lightens a step under the pointer and the cursor is a hand, so a click visibly lands (P4, #283)
+let coachTipOn = false;
 window.addEventListener('pointermove', ev => {
-  const hot = coachHits.length > 0 && coachCanvas.style.display === 'block' && smHitAt(coachHits, ...smXY(coachCanvas, ev))?.act === 'tutGot';
+  const h = coachHits.length > 0 && coachCanvas.style.display === 'block' ? smHitAt(coachHits, ...smXY(coachCanvas, ev)) : null, hot = h?.act === 'tutGot';
   if (hot !== gotHot) { gotHot = hot; coachAt = 0; el('stage').style.cursor = hot ? 'pointer' : ''; }
+  if (h?.tip) { const p = toStage(ev); hover.key = `text:${h.tip}`; hover.x = p.x; hover.y = p.y; hover.src = 'eb'; coachTipOn = true; }   // T6: a Lesson's X reads "Skip this tip (Esc)"
+  else if (coachTipOn) { coachTipOn = false; hover.key = ''; }
 });
 // a Pointer goes when its target is hovered: it has done its job
 window.addEventListener('pointermove', ev => {
@@ -1370,6 +1393,45 @@ window.addEventListener('pointermove', ev => {
   const [x, y] = smXY(coachCanvas, ev), [rx, ry, rw, rh] = tutRectNow;
   if (x >= rx && x < rx + rw && y >= ry && y < ry + rh) tutTargetHovered();
 });
+
+// ---------- Esc (T6, #285; claude/loot-night-esc-closes-first.md): one stack, one handler ----------
+/** The windows over the game, in draw order (bottom first). Each: is it up, its Esc setting, and its end function, which
+ *  is its X's (or its safe button's) own code path. Ambient things (Pointers, tooltips, the feed, the away chair) are
+ *  not windows. Excel's own Esc (the macros pane, HR's mail) comes after the stack; then the pause. */
+const nightNow = () => (S.g.screen === 'night' && !S.g.paused ? S.g.night : null);
+const sidePanelUp = () => { const n = nightNow(); return !!n && n.monitor !== 'excel' && !n.switching && n.monitorOff <= 0; };
+const HER_PILLS = new Set(['turnAnswer', 'herAsk', 'lapAns', 'lapSitAnswer', 'chatAnswer', 'cuddle', 'takePlate', 'comingBabe']);
+const escEnd = (act: string) => () => { sfx.click(); actions[act]?.(''); };
+layerDefs([
+  { id: 'her-question', esc: 'pass', what: "her question: the turn, a chat, a snack, a cuddle, bed, towel or wine, the lap (the player must answer)", up: () => !!nightNow() && (herHits.some(h => HER_PILLS.has(h.act)) || askCanvas.style.display === 'block'), end: () => {} },
+  { id: 'plan', esc: 'close', what: 'the apartment plan on the wall', up: () => !!nightNow() && planOpen && PK.ready(), end: () => { planOpen = false; sfx.click(); } },
+  { id: 'service', esc: 'close', what: 'a town service: Forge, Merchant, Appraiser, Auction', up: () => { const n = nightNow(); return sidePanelUp() && !!n!.svc && n!.location === 'town'; }, end: escEnd('svcClose') },
+  { id: 'item-details', esc: 'close', what: 'the item clicked in the bag', up: () => { const n = nightNow(); return sidePanelUp() && !!n!.selected && !n!.discardAsk && !n!.dropPopup && S.g.bag.some(e => e.id === n!.selected); }, end: escEnd('closeSel') },
+  { id: 'bag-full', esc: 'pass', what: 'Bag full: new drop (both answers lose something)', up: () => sidePanelUp() && !!nightNow()!.dropPopup, end: () => {} },
+  { id: 'discard', esc: 'safe', what: 'the discard card: Esc is Keep', up: () => sidePanelUp() && !nightNow()!.dropPopup && !!nightNow()!.discardAsk, end: () => discardKeep() },
+  { id: 'curio', esc: 'close', what: 'the curio card in the corridor: Esc walks past', up: () => { const n = nightNow(); return sidePanelUp() && !!n && n.phase === 'curio' && n.curio?.stage === 'ask'; }, end: escEnd('curioLeave') },
+  { id: 'preMenu', esc: 'close', what: "the pre-emptive menu (door or phone)", up: () => !!nightNow()?.preMenu && !nightNow()!.pre, end: escEnd('preMenu') },
+  { id: 'phone', esc: 'close', what: 'the phone in hand (any screen): Esc puts it down, as its X', up: () => phWas && !launchHolds() && !S.g.paused, end: () => { const a = el('phClose').dataset.act; sfx.click(); if (a) actions[a]?.(''); } },
+  { id: 'energy-break', esc: 'close', what: 'the Goblin Fuel scene (drawer, can, toss)', up: () => nightNow()?.game?.kind === 'monster', end: escEnd('cancelMonster') },
+  { id: 'cuddle-break', esc: 'close', what: 'the cuddle break', up: () => nightNow()?.game?.kind === 'cuddle', end: escEnd('cuddleQuit') },
+  { id: 'inspect', esc: 'safe', what: 'the Goblin Fuel inspect window: Esc is Later', up: () => inspectOpen && !S.g.paused, end: escEnd('inspectClose') },
+  { id: 'lesson', esc: 'close', what: 'a Lesson: Esc skips it, as its X', up: () => { const c = tutCur(); return !!c && c.def.form === 'lesson' && coachCanvas.style.display === 'block' && !S.g.paused; }, end: () => { sfx.click(); tutClose(); } },
+  { id: 'headsup', esc: 'safe', what: 'a Heads-up: Esc is Got it', up: () => tutHolds() && !S.g.paused, end: () => { sfx.click(); tutGot(); } },
+  { id: 'photo', esc: 'close', what: 'her photo window', up: () => !!nightNow()?.photo, end: () => closePhoto() },
+  { id: 'lets-go', esc: 'safe', what: "the boys' chat: Let's go", up: () => S.g.screen === 'night' && S.g.howto && !S.g.paused, end: () => { if (S.g.voice) voiceOk(); else actions.howtoClose(''); } },
+]);
+/** Esc on the night: her screen first (as built), the pause's own levels, then the stack, Excel's own Esc, the pause. */
+function escKey(n: NonNullable<typeof S.g.night>) {
+  const g = S.g, now = performance.now();
+  if (caughtT(now) >= 0) { caughtEnd(now); return; }                         // her screen takes the key (V7)
+  if (g.paused) { if (recordOpen) recordOpen = false; else g.paused = false; return; }   // inside the pause: back a level, then resume
+  const r = escPress(now);
+  if (r.did === 'end') { plog('esc', { w: r.id }); return; }               // one press, one thing: it closed something, it never also pauses
+  if (n.monitor === 'excel' && !n.switching && !n.game && (n.q4.focus || q4PromoOn())) { q4Key('Escape', false, false); return; }   // Q4: Esc leaves the macros (or closes HR's mail)
+  g.paused = true;
+}
+(window as unknown as Record<string, unknown>).__lnEsc = { stack: () => layerStack(performance.now()), table: layerTable, log: escLog, sync: () => layersSync(performance.now()), set: { plan: (v: boolean) => { planOpen = v; }, inspect: (v: boolean) => { inspectOpen = v; }, record: (v: boolean) => { recordOpen = v; } }, recordOpen: () => recordOpen };   // for the tests
+
 /** Let's go's pill in frame pixels, while it asks for you (letsGoHint 2); else null. */
 function letsGoRect(): [number, number, number, number] | null {
   const h = phHits.filter(x => x.act === 'voiceOk').sort((a, b) => a.y - b.y)[0];
@@ -1386,8 +1448,11 @@ window.addEventListener('pointerdown', ev => {
   const [x, y] = smXY(coachCanvas, ev), h = smHitAt(coachHits, x, y);
   if (!h) return;
   ev.preventDefault(); ev.stopImmediatePropagation();
-  if (h.act) { sfx.click(); actions[h.act]?.(''); coachAt = 0; }
+  if (!h.act) { tutDead('hit ' + (h.arg || 'frame')); coachAt = 0; return; }
+  if (h.act === 'tutWrong') { tutWrong(h.arg || 'body'); coachAt = 0; return; }   // no click sound: the nudge has its own tick
+  sfx.click(); actions[h.act]?.(h.arg ?? ''); coachAt = 0;
 }, true);
+setTutNudgeSound(() => sfx.tick());
 // the tutorial lives in the browser game only: under automation (the Playwright bots) it stays off unless a test asks
 // for it (window.__lnTutorials); the headless sims never turn it on (#194: bots and sims run with tutorials off)
 setTutLive(!navigator.webdriver || !!(window as unknown as { __lnTutorials?: boolean }).__lnTutorials);
@@ -1654,7 +1719,7 @@ function modalsNow(): string[] {
   return out;
 }
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.modals = modalsNow;
-Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tut: { pin: tutPin, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
+Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tut: { pin: tutPin, lines: tutLines, show: tut, did: tutDid, reset: tutReset, ids: () => Object.keys(TUT), dead: tutDeadLog, close: tutClose, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
 const phXY = (ev: PointerEvent | WheelEvent) => canvasXY(phCanvas, ev);
 const phHitAt = (x: number, y: number) => { for (let i = phHits.length - 1; i >= 0; i--) { const h = phHits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; } return null; };
@@ -1737,6 +1802,7 @@ function render() {
   drawDebug(performance.now());
   drawCaughtScreen();   // V7 (#72)
   drawSmallPieces();   // V11 (#76): pause, How to hide, the microsleep, away from the PC, the Goblin Fuel inspect
+  layersSync(performance.now());   // T6 (#285): which windows are up now, and since when (the Esc guard)
   drawTips();   // V11 (#76): the tooltip in the look of where the pointer is; the DOM one for items
   present();   // #229: everything above, into the one picture on screen
 }

@@ -597,7 +597,7 @@ function liveBattleArea(ctx, vm, t) {
   if (vm.curio && vm.curio.card) {
     const cby = curioWindow(vm.curio.card, t);   // the choices' row moves down when the description takes two lines (#125)
     vm.curio.card.choices.forEach((c, k) => { if (c.act) liveHit(84 + 7 + k * 89, cby, 85, 20, c.act, c.arg, c.tip); });
-    liveHit(84 + 188 - 10, 0, 12, 10, 'curioLeave', '', 'Walk past\nLeave it alone and walk on. Nothing happens.');
+    liveHit(84 + 188 - 10, 0, 12, 10, 'curioLeave', '', 'Close (Esc)\nWalk past: leave it alone and walk on. Nothing happens.');
   }
   // the party: press on a hero (or his portrait) and drag onto another to swap (grid doc §5d)
   vm.party.forEach((m, i) => { if (!m.hide) liveHit(m.x - 12, 150, 24, 48, 'hero', i, ''); });
@@ -1014,7 +1014,7 @@ function liveServicePanel(st, t) {
   const X0 = 4, PW = W - 4, S0 = st.svc;
   panelFrame();
   serviceHead(X0, PW, 14, S0.name, S0.mark, S0.modes ? '' : S0.line);
-  panelHit(X0, 14, 40, 10, 'svcClose', '', 'Back to the list of buildings.');
+  panelHit(X0, 14, 40, 10, 'svcClose', '', 'Close (Esc)\nBack to the list of buildings.');
   if (S0.modes) svcModes(X0, PW, 25, S0.modes);   // Sell | Gamble, Salvage | Reroll (#221)
   if (S0.gamble) { gamblePage(X0, PW, 39, S0.gamble, t); footerMoney(X0, PW, st, true); return; }
   const y0 = S0.modes ? 39 : 36;
@@ -1215,7 +1215,7 @@ function livePop(pop, top, bagY, t) {
     const cx = X0 + PW - 13, cy = y0 + 4;
     plateU(cx, cy, 9, 9, { top: 0.44, bot: 0.24, hi: 0.8 });
     for (let k = 0; k < 5; k++) { putI(cx + 2 + k, cy + 2 + k, P.u6); putI(cx + 6 - k, cy + 2 + k, P.u6); }
-    panelHit(cx - 2, cy - 2, 13, 13, 'closeSel', '', '');
+    panelHit(cx - 2, cy - 2, 13, 13, 'closeSel', '', 'Close (Esc)');
   }
 }
 

@@ -11,7 +11,7 @@ import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { TUT, TUT_SLOT_VALUES } from '../src/data/tutorial';
 import { HERO_NAME } from '../src/data/heroes';
-import { setTutLive, tut, tutDid, tutCur, tutClose, tutGot, updateTutorial, tutScale, tutHolds, banked, tutReset, tutToggle, tutLog, tutRecord, ptrSec } from '../src/systems/tutorial';
+import { setTutLive, tut, tutDid, tutCur, tutClose, tutGot, updateTutorial, tutScale, tutHolds, banked, tutReset, tutToggle, tutLog, tutRecord, ptrSec, tutWrong, tutNudgeY, tutHelp, tutGhost, tutDeadLog } from '../src/systems/tutorial';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
@@ -27,6 +27,29 @@ for (const [id, d] of Object.entries(TUT)) {
   if (/—/.test(d.body + d.title)) ok(false, `${id}: an em dash`);
 }
 ok(true, `the registry: ${Object.keys(TUT).length} callouts, titles 3 words at most (back's "Back to the raid:" is Paweł's own wording, #272), bodies 90 characters, Heads-ups 3 lines of 60`);
+// T5 (#284) lint: one phrasing for keys. A Lesson's line names a key only if its entry has a `key` field (which draws the
+// keycap, clickable); a key in the line is always "[Key]" (the chip), never plain text after "press"/"hit"/"push"; a
+// Heads-up names none (its one control is Got it); the pause record's line keeps the chip.
+{
+  const chips = (x: string) => [...x.matchAll(/\[([^\]]+)\]/g)].map(m => m[1]);
+  const plainKey = /\b(?:[Pp]ress|[Hh]it|[Pp]ush|[Tt]ap)\s+(?!\[|Let's go)(?:[A-Z0-9]\b|Tab\b|Space\b|Enter\b|Esc\b)/;
+  let nk = 0, bad = 0;
+  for (const [id, d] of Object.entries(TUT)) {
+    const texts = [d.body, ...(d.variants ?? []).map(v => v.body), d.record ?? ''];
+    for (const t of texts) {
+      if (plainKey.test(t)) { ok(false, `${id}: a key in plain text ("${t}"): write it as [Key]`); bad++; }
+      if (d.form === 'headsup' && chips(t).length) { ok(false, `${id}: a Heads-up names a key (its one control is Got it)`); bad++; }
+    }
+    if (d.form === 'lesson') {
+      const named = [d.body, ...(d.variants ?? []).map(v => v.body)].some(t => chips(t).length) || (d.body === '{windup}');
+      if (named && !d.key) { ok(false, `${id}: its line names a key but the entry has no \`key\` field (no keycap would be drawn)`); bad++; }
+      if (d.key && !named) { ok(false, `${id}: has a \`key\` field but no line names one`); bad++; }
+      if (d.key && d.key !== '*' && ![d.body, ...(d.variants ?? []).map(v => v.body)].some(t => chips(t)[0]?.toLowerCase() === d.key!.toLowerCase())) { ok(false, `${id}: \`key\` ${d.key} is not the first [key] of its words`); bad++; }
+      if (d.key) nk++;
+    } else if (d.key) { ok(false, `${id}: only a Lesson has a keycap (\`key\` on a ${d.form})`); bad++; }
+  }
+  ok(bad === 0, `T5 lint: ${nk} Lessons name a key, each with a \`key\` field and its [Key] chip; no key in plain text; no Heads-up names one`);
+}
 // T5 (#270): the variants, filled with the longest value each slot can take; a plain body has no slots (it is the fallback)
 const LONG = Object.fromEntries(Object.entries(TUT_SLOT_VALUES).map(([k, f]) => [k, f().reduce((a, b) => (b.length > a.length ? b : a), '')]));
 const fillLong = (x: string) => x.replace(/\{(hero|room|condition|item|cause)\}/g, (_, k: string) => LONG[k]);
@@ -131,6 +154,39 @@ tutToggle();
   w = tutWords('outpos', '1'); ok(w.body.startsWith(HERO_NAME[S.g.heroes[1].id as 'knight'] + ' fights at'), `outpos names him: "${w.body}"`);
   const fl = tutWords('flow'); ok(fl.body.startsWith('Watching the fight built Flow.'), `flow names what built it: "${fl.body}"`);
   ok(tutLog.length > 0, 'the overlay log keeps each callout\'s variant and slots');
+}
+
+// ---- T5 (#284): the X closes for good; a per-frame trigger can't bring it straight back; wrong inputs answer; the guided step can't wait forever
+{
+  tutReset();
+  let n = night(); run(T.TUT_GAP_SEC + 1);
+  // `back` is a state, not an edge: its trigger calls tut('back') every frame while Excel is up after the turn (the reported bug)
+  n.monitor = 'excel'; n.switching = null; n.turn = null as any; S.g.night!.visit.stage = 'idle';
+  const every = (sec: number) => { for (let i = 0; i < Math.round(sec * 20); i++) { tut('back'); updateTutorial(0.05); } };
+  every(0.3); ok(cur() === 'back', 'T5: `back` shows (its trigger calls every frame)');
+  tutClose(); every(0.1);
+  ok(cur() !== 'back', 'T5: the X closes it, and the trigger still calling every frame does not bring it back at once (this was the dead X)');
+  every(5); ok(cur() !== 'back' && !banked('back'), 'T5: it stays closed for as long as the trigger holds, and is not banked (closed once)');
+  run(0.2); every(0); run(T.TUT_GAP_SEC + 1); tut('back'); run(0.2); ok(cur() === 'back', 'T5: once the trigger has let go it comes once more at the next one');
+  tutClose(); run(0.2); ok(banked('back'), 'T5: closed twice: banked');
+  // a Lesson with a keycap: three wrong inputs inside 10 s swap line two
+  tutReset(); n = night(); run(T.TUT_GAP_SEC + 1); n.visit.stage = 'far'; tut('steps'); run(0.2);
+  ok(cur() === 'steps' && !tutHelp(), 'T5: `steps` is up, no help line yet');
+  tutWrong('body'); ok(tutNudgeY() === 2, 'T5: a wrong input moves the keycap 2 px down');
+  run(T.TUT_NUDGE_SEC / 2 + 0.05); ok(tutNudgeY() === 1, 'T5: ...partway back');
+  run(T.TUT_NUDGE_SEC); ok(tutNudgeY() === 0, `T5: ...and back over ${T.TUT_NUDGE_SEC} s`);
+  tutWrong('body'); ok(tutNudgeY() === 0, 'T5: at most one nudge a second (the second wrong input inside it does not move it again)');
+  ok(!tutHelp(), 'T5: two wrong inputs: still no help line');
+  run(1.1); tutWrong('body'); ok(tutHelp(), 'T5: three in 10 s: line two becomes "Or click the key above."');
+  ok(tutDeadLog().length === 3, `T5: the three wrong inputs are in the dead-input log (${tutDeadLog().join(', ')})`);
+  // the guided step never waits forever: 12 s, then it closes unbanked and the visit runs
+  run(T.TUT_STEPS_WAIT_SEC + 1); ok(cur() !== 'steps' && !banked('steps'), `T5: \`steps\` closes itself after ${T.TUT_STEPS_WAIT_SEC} s, unbanked (it shows once more on the next visit)`);
+  ok(tutLog.some(l => l.id === 'steps' && l.how === 'passed' && l.dead?.length === 3), 'T5: its log line carries its dead inputs');
+  // done by any route flashes the keycap once before the callout goes: a ghost for TUT_FLASH_SEC, and nothing else shows over it
+  tutReset(); n = night(); run(T.TUT_GAP_SEC + 1); n.visit.stage = 'far'; n.monitor = 'rpg'; tut('steps'); run(0.2); tut('portal');
+  n.monitor = 'excel'; updateTutorial(0.05);
+  ok(cur() === '' && tutGhost()?.id === 'steps', 'T5: done: the callout is gone and its keycap flashes (the ghost)');
+  updateTutorial(T.TUT_FLASH_SEC + 0.05); ok(!tutGhost(), `T5: the flash is ${T.TUT_FLASH_SEC} s`);
 }
 
 console.log(fails ? `${fails} FAILED` : 'PASS');

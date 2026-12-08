@@ -53,8 +53,10 @@ tutTests({
   hold: { done: c => !N().floorLoot.some(l => l.entry.id === c.arg) && (S.g.bag.some(e => e.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg)), valid: c => N().floorLoot.some(l => l.entry.id === c.arg && !!l.hold) || N().lootFlights.some(f => f.entry.id === c.arg) },
   path: { done: () => N().phase !== 'mapChoice' },
   cover: { mark: () => q4YouCells(), done: c => { const k = q4YouCells(); return k >= c.mark + 3 || k < c.mark; }, valid: () => N().monitor === 'excel' },
-  clear: { done: () => N().monitor === 'rpg' && !N().switching, valid: () => true },
-  back: { done: () => N().monitor === 'rpg' && !N().switching, valid: () => true },   // #272: the turn's way back, the same test as `clear`
+  // T5 (#284): done when the switch back STARTS, like `steps` and `chatTab` (not when it ends): the blackout runs in game time, and under the
+  // Lesson's crawl it lasted four times as long (about 8 s with the callout still up and every input swallowed): the other cause of "only Tab works"
+  clear: { done: () => (N().monitor === 'rpg' && !N().switching) || N().switching?.to === 'rpg', valid: () => true },
+  back: { done: () => (N().monitor === 'rpg' && !N().switching) || N().switching?.to === 'rpg', valid: () => true },   // #272: the turn's way back, the same test as `clear`   // #272: the turn's way back, the same test as `clear`
   peek: { done: () => N().peeking || !!N().lean },
   snack: { done: () => N().visit.result !== 'offer', valid: () => N().visit.stage === 'in' && N().visit.kind === 'snack' },
   outpos: { done: () => !S.g.heroes.some(h => outOfPosition(h)), valid: () => N().location === 'dungeon' },

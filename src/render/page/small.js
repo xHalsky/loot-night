@@ -399,9 +399,44 @@ function drawInspectLive(bg, o, t) {
   if (bg) { const b = smCanvas('rsbg', RS_W, RS_H), bx = b.getContext('2d', { willReadFrequently: true }); bx.drawImage(bg, 0, 0); smDim(bx, [0, 0, RS_W, RS_H], 0.42, [ix, iy, iw, ih]); }
   if (SML.rsbg) ctx.drawImage(SML.rsbg, 0, 0); else { ctx.fillStyle = EB_PAL[P.void]; ctx.fillRect(0, 0, RS_W, RS_H); }
   ctx.drawImage(inspectWindow(t, o), ix, iy); usePal(PAL_BASE);
-  return { canvas: c, hits: [{ x: ix + iw - 15, y: iy + 4, w: 10, h: 10, act: 'inspectClose', arg: '', tip: '' }, { x: ix + 104, y: iy + ih - 22, w: 104, h: 14, act: 'inspectDrink', arg: '', tip: '' }, { x: ix + 214, y: iy + ih - 22, w: 70, h: 14, act: 'inspectClose', arg: '', tip: '' }] };
+  return { canvas: c, hits: [{ x: ix + iw - 15, y: iy + 4, w: 10, h: 10, act: 'inspectClose', arg: '', tip: 'Later (Esc)' }, { x: ix + 104, y: iy + ih - 22, w: 104, h: 14, act: 'inspectDrink', arg: '', tip: '' }, { x: ix + 214, y: iy + ih - 22, w: 70, h: 14, act: 'inspectClose', arg: '', tip: '' }] };
 }
 
+// ---- key chips in words (T5, #284): "Press [Tab] to go back" draws [Tab] as a keycap, one phrasing for every key
+const KEYCHIP = /^\[([^\]]+)\](.*)$/;
+const keyChipW = (k) => measure(k, 'tiny') + 6;
+/** Words wrapped to w px with [Key] chips: lines of tokens { s } (a word) or { key, rest, w } (a chip and what hangs on it, like ':'). */
+function wrapMark(s, w) {
+  const sp = measure('i i', 'tiny') - measure('ii', 'tiny'), out = []; let cur = [], cw = 0;
+  for (const word of s.split(' ')) {
+    const m = KEYCHIP.exec(word), t = m ? { key: m[1], rest: m[2], w: keyChipW(m[1]) + (m[2] ? 1 + measure(m[2], 'tiny') : 0) } : { s: word, w: measure(word, 'tiny') };
+    const nw = cur.length ? cw + sp + t.w : t.w;
+    if (nw > w && cur.length) { out.push(cur); cur = [t]; cw = t.w; } else { cur.push(t); cw = nw; }
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+/** A key chip: a 1 px outline, the key's name inside. gold: the next action (a Lesson's); flash: gold filled (the action landed, 0.15 s); dy: the nudge. */
+function keyChip(x, y, k, o = {}) {
+  const w = keyChipW(k), dy = o.dy ?? 0, fl = !!o.flash, ink = o.muted ? P.s5 : P.gold;
+  rectI(x, y - 2 + dy, w, 9, fl ? P.pale : ink); rectI(x + 1, y - 1 + dy, w - 2, 7, fl ? P.gold : P.s1);
+  text(k, x + w / 2, y + dy, 'tiny', fl ? P.void : o.muted ? P.moon : P.gold, { align: 'c' });
+  return [x, y - 2 + dy, w, 9];
+}
+/** One wrapped line of tokens drawn at (x, y); returns the chips' rects as [x, y, w, h, key] (at rest: no nudge). */
+function drawMarkLine(toks, x, y, o = {}) {
+  const sp = measure('i i', 'tiny') - measure('ii', 'tiny'), chips = []; let cx = x;
+  toks.forEach((t, i) => {
+    if (i) cx += sp;
+    if (t.key !== undefined) {
+      const first = o.nudgeOn && !chips.length && o.keyed;
+      const r = keyChip(cx, y, t.key, { dy: first ? o.dy : 0, flash: o.flash && o.keyed, muted: o.muted });
+      chips.push([cx, y - 2, r[2], 9, t.key]); cx += r[2];
+      if (t.rest) { text(t.rest, cx + 1, y, 'tiny', P.moon); cx += 1 + measure(t.rest, 'tiny'); }
+    } else { text(t.s, cx, y, 'tiny', P.moon); cx += t.w; }
+  });
+  return chips;
+}
 // ---------------------------------------------------------------- the tutorial (#194)
 // One look for every teaching moment: the coach mark's glass callout with the gold top row, the tutorial mark (an open
 // book, void on gold) at its left end before the title, and one chime (the game plays it). Three forms:
@@ -486,9 +521,14 @@ const tutShift = (A, b) => ({ x: A.x + (A.dir === 'right' ? b : A.dir === 'left'
 function drawTut(ctx, o, t) {
   const hu = o.form === 'headsup';
   const w = hu ? 220 : 150;
-  const body = hu ? o.lines.flatMap((l) => wrapTiny(l, w - 20)) : wrapTiny(o.lines.join(' '), w - 16);
+  const body = hu ? o.lines.flatMap((l) => wrapTiny(l, w - 20)) : null;
+  // a Lesson or Pointer: words with [Key] chips (T5). After three wrong inputs, what follows the chip's line reads "Or click the key above."
+  const marked = hu ? null : wrapMark(o.lines.join(' '), w - 16);
+  const keyed = !hu && o.form === 'lesson' && !!o.keyed;
+  const help = keyed && o.help ? (() => { const ci = marked.findIndex((l) => l.some((t) => t.key !== undefined)); return ci < 0 ? marked : [...marked.slice(0, ci + 1), ...wrapMark('Or click the key above.', w - 16)]; })() : marked;
+  const nLines = hu ? body.length : Math.max(marked.length, help.length);
   const foot = o.foot ?? (o.form === 'lesson' && o.first ? 'The game crawls until you do it.' : '');
-  const h = hu ? 24 + body.length * 9 + 26 : 22 + body.length * 8 + (foot ? 14 : 6);
+  const h = hu ? 24 + body.length * 9 + 26 : 22 + nLines * 8 + (foot ? 14 : 6);
   const r = o.rect, b = tutBob(o.bt ?? t, o);
   let x = 320 - w / 2, y = Math.round(180 - h / 2), place = null;
   if (r && !hu) { place = tutPlace(r, o.side || 'right', w, h, o); x = place.x; y = place.y; }
@@ -499,6 +539,7 @@ function drawTut(ctx, o, t) {
       if (box[0] >= 0 && box[1] >= 0 && box[0] + box[2] <= 640 && box[1] + box[3] <= 360 && !tutOverlap(box, cr)) { place = { side: s, arrow: A, flipped: s !== want, fits: true }; break; }
     }
   }
+  let chips = [];
   const L = smLayer(640, 360, () => {
     if (hu) {   // the frame dimmed: the game waits; the target (and 1 px round it) is left clear, with no outline
       const c = r ? [r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2] : null;
@@ -509,22 +550,30 @@ function drawTut(ctx, o, t) {
     tutMark(x + 5, y + 4);
     text(o.title, x + 18, y + 6, 'tiny', P.gold);
     if (o.form === 'lesson' && !o.first && !o.foot) tutGlass(x + w - (o.noClose ? 10 : 22), y + 6);   // the hourglass: the game crawls
-    if (!hu && !o.noClose) smClose(x + w - 14, y + 4);
+    if (o.form === 'lesson' && !o.noClose) smClose(x + w - 14, y + 4);   // T5: a Lesson has its X; a Pointer has no controls, a Heads-up has Got it
     if (hu) body.forEach((l, k) => text(l, x + 10, y + 19 + k * 9, 'tiny', P.moon));
-    else body.forEach((l, k) => text(l, x + 8, y + 17 + k * 8, 'tiny', P.moon));
+    else help.forEach((toks, k) => { const cs = drawMarkLine(toks, x + 8, y + 17 + k * 8, { keyed, flash: o.flash, dy: o.nudge ?? 0, nudgeOn: true, muted: o.form === 'pointer' }); if (k < marked.length) cs.forEach((c) => chips.push(c)); });
     if (foot) text(foot, x + 8, y + h - 11, 'tiny', P.s5);
-    if (hu) smBtn(x + w / 2 - 40, y + h - 20, 80, 'Got it', { gold: true, hot: o.hot });
+    if (hu) smBtn(x + w / 2 - 40, y + h - 20 + (o.nudge ?? 0), 80, 'Got it', { gold: true, hot: o.hot });
     if (place) { const at = tutShift(place.arrow, b); tutArrow(at.x, at.y, place.arrow.dir); }   // last: over the callout's shadow and the dim
   });
   ctx.drawImage(L, 0, 0);
-  return { rect: [x, y, w, h], arrow: place ? { side: place.side, dir: place.arrow.dir, flipped: place.flipped, fits: place.fits, x: place.arrow.x, y: place.arrow.y, b } : null };
+  return { rect: [x, y, w, h], chips, arrow: place ? { side: place.side, dir: place.arrow.dir, flipped: place.flipped, fits: place.fits, x: place.arrow.x, y: place.arrow.y, b } : null };
 }
 function drawTutLive(o, t) {
   const c = smCanvas('coach', 640, 360), ctx = c.getContext('2d'); ctx.clearRect(0, 0, 640, 360);
   const d = drawTut(ctx, o, t), [x, y, w, h] = d.rect; usePal(PAL_BASE);
-  if (o.form === 'headsup') return { canvas: c, arrow: d.arrow, rect: d.rect, hits: [{ x: x + w / 2 - 40, y: y + h - 20, w: 80, h: 14, act: 'tutGot', arg: '', tip: '' }, { x: 0, y: 0, w: 640, h: 360, act: '', arg: '', tip: '' }] };   // everything else waits
-  if (o.noClose) return { canvas: c, arrow: d.arrow, rect: d.rect, hits: [] };
-  return { canvas: c, arrow: d.arrow, rect: d.rect, hits: [{ x: x + w - 14, y: y + 4, w: 10, h: 10, act: 'tutClose', arg: '', tip: '' }, { x, y, w, h, act: o.form === 'pointer' ? 'tutClose' : '', arg: '', tip: '' }] };
+  const out = (hits) => ({ canvas: c, arrow: d.arrow, rect: d.rect, hits });
+  // T5 (#284): the controls come from the form, and each one does something. A click on anything else of a callout is a
+  // wrong input (it answers with the nudge), never silence.
+  if (o.flash) return out([]);   // the keycap's flash: 0.15 s, the click has landed
+  if (o.form === 'headsup') return out([{ x: x + w / 2 - 40, y: y + h - 20, w: 80, h: 14, act: 'tutGot', arg: '', tip: '' }, { x: 0, y: 0, w: 640, h: 360, act: 'tutWrong', arg: 'dim', tip: '' }]);   // Got it only; everything else waits
+  if (o.noClose) return out([]);
+  if (o.form === 'pointer') return out([{ x, y, w, h, act: 'tutClose', arg: '', tip: '' }]);   // no controls: a click anywhere on it dismisses it
+  const hits = [{ x: x + w - 14, y: y + 4, w: 10, h: 10, act: 'tutClose', arg: '', tip: 'Skip this tip (Esc)' }];
+  if (o.keyed) for (const [cx, cy, cw, ch, key] of d.chips.slice(0, 1)) hits.push({ x: cx - 1, y: cy - 1, w: cw + 2, h: ch + 2, act: 'tutKey', arg: key, tip: '' });
+  hits.push({ x, y, w, h, act: 'tutWrong', arg: 'body', tip: '' });
+  return out(hits);
 }
 
 // ---------------------------------------------------------------- the record: pause, How to play (#194)
@@ -556,12 +605,13 @@ function drawRecordLive(o, t) {
     }
     if (!g.items.length) wrapTiny('Nothing here yet. It fills in as you meet things.', w - 24).forEach((l) => { text(l, 12, y, 'tiny', P.s4); y += 8; });
     for (const it of g.items) {
-      const ls = wrapTiny(it.line, w - 24 - 92);
-      if (y + ls.length * 8 > h - 34) { text('...', 12, y, 'tiny', P.s4); break; }
+      const ls = wrapMark(it.line, w - 24 - 92);   // T5 5.5: each banked Lesson shows its keycap, so a skipped one can be found again
+      if (y + ls.length * 8 > h - 44) { text('...', 12, y, 'tiny', P.s4); break; }
       text(it.title, 12, y, 'tiny', P.gold);
-      ls.forEach((l, n) => text(l, 104, y + n * 8, 'tiny', P.moon));
+      ls.forEach((l, n) => drawMarkLine(l, 104, y + n * 8, {}));
       y += ls.length * 8 + 4;
     }
+    text('Esc: close the top window, or pause.', 12, h - 36, 'tiny', P.s5);   // T6 (#285)
     smBtn(12, h - 24, 70, 'Back', { key: 'Esc' });
     smBtn(w - 12 - 120 - 6 - 130, h - 24, 130, 'Show tutorials again');
     smBtn(w - 12 - 120, h - 24, 120, o.off ? 'Tutorials: off' : 'Tutorials: on', { gold: !o.off });

@@ -82,7 +82,7 @@ async def main():
         check(await pg.evaluate("()=>document.getElementById('planArea').style.display") == 'block', 'a click on the sheet keeps it open')
         await pg.mouse.click(2 * (8 + 196 - 11), 2 * (34 + 4 + 8 + 6)); await pg.wait_for_timeout(300)
         check(await pg.evaluate("()=>document.getElementById('planArea').style.display") == 'none', 'the close box closes it')
-        await pg.mouse.click(*spot); await pg.wait_for_timeout(300); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
+        await pg.mouse.click(*spot); await pg.wait_for_timeout(600); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)   # past the 0.35 s Esc guard (T6)
         check(await pg.evaluate("()=>document.getElementById('planArea').style.display") == 'none' and not await ev("g.paused"), 'Esc closes it (and does not pause)')
         await pg.mouse.click(*spot); await pg.wait_for_timeout(300); await pg.mouse.click(900, 300); await pg.wait_for_timeout(300)
         check(await pg.evaluate("()=>document.getElementById('planArea').style.display") == 'none', 'a click outside closes it')

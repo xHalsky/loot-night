@@ -583,6 +583,13 @@ export const T = {
   TUT_SHOWS_MAX: 2,               // closed without doing it: shown once more, then banked
   TUT_GUIDED_AFTER_SEC: 40,       // the guided first visit (#195): she comes once the party has been down this long...
   TUT_GUIDED_MAX_SEC: 120,        // ...or this long after Let's go, whichever is first (within 2 minutes, safe). The first Monday has the turn instead: TURN_FIRST_VISIT_SEC after it (#272)
+  // --- T5 (#284: no dead controls on tutorial windows) and T6 (#285: Esc closes the top window first) ---
+  TUT_STEPS_WAIT_SEC: 12,         // the guided visit never waits forever (T5 5.1, *start*): `steps` is up this many real seconds, then it closes unbanked, her visit runs at full speed, and it shows once more next visit
+  TUT_NUDGE_SEC: 0.2,             // a wrong input moves the keycap 2 px down and back over this long, at most once a second...
+  TUT_NUDGE_MIN_GAP_SEC: 1,
+  TUT_NUDGE_HELP_N: 3, TUT_NUDGE_HELP_SEC: 10,   // ...and three wrong inputs inside this many seconds swap line two to "Or click the key above." until the Lesson ends
+  TUT_FLASH_SEC: 0.15,            // the keycap flashes gold to pale this long when the action lands, then the callout goes
+  ESC_GUARD_SEC: 0.35,            // T6: Esc this soon after a window opened skips that window (the same number as the turn's guard): a panic pause never declines a call
   // --- The opener (#271; claude/loot-night-prologue.md section 1) ---
   PROLOGUE_CPS: 30,               // her line types in at this many characters a second; a click, Space or Enter finishes it
   PROLOGUE_GUARD_SEC: 0.35,       // a press this soon after a line is done does nothing (a held key or a double click doesn't skip the next line)

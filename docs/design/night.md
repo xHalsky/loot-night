@@ -431,7 +431,7 @@ happening.
   opener, the caught window, a Heads-up, the how-to, the inspect card, her turn window, a minigame); Got it lightens under
   the pointer and the cursor is a hand. Click, Enter and Space take the Heads-up, her turn window and the morning;
   `test/turn.ts` and `test/turnflow.py` (the scripted turn: click, Enter and Space, one window per frame) hold it. Not
-  covered, on purpose: the phone's replies are touch only (decision 54), a Lesson's close box takes a click only (Space is
+  covered, on purpose: the phone's replies are touch only (decision 54), a Lesson's close box takes a click (or Esc, T6; Space is
   loot there, and a Lesson doesn't hold the game), and her other panel windows (snack run, cuddle) aren't modal.
   Rejected: the whole turn as a window over the monitor (her words stay in her panel); a scripted lie the player cannot
   fail (the pill is his); a 21:00 timer that fires over a fight (the question waits for a calm moment); new art for the town
@@ -508,14 +508,29 @@ happening.
     curio's run chip, the skill tree's ring, Excel's next cell) and the tooltip's bronze pointer.
     `python3 test/scripts/tut_arrow_stills.py` pins each callout on its real target and checks the frame and the
     target; its crops are what was reviewed.
-  - **Lesson:** do it now. The arrow at the target, the callout behind it, a close box; the game crawls (`COACH_SLOW`) until you do it, its moment passes, `COACH_MAX_SEC` real seconds, or ✕.
+  - **Lesson:** do it now. The arrow at the target, the callout behind it, a close box (✕: "Skip this tip (Esc)"); the game crawls (`COACH_SLOW`) until you do it, its moment passes, `COACH_MAX_SEC` real seconds, or ✕.
     The very first Lesson a player sees writes out "The game crawls until you do it."; after that a 5 x 5 hourglass
-    at the top row's right end says it.
-  - **Pointer:** a meter or a word shows up for the first time. The same arrow and callout, no crawl; it goes after
+    at the top row's right end says it. **A Lesson has no Got it.** **No dead controls** (T5, #284; spec
+    `claude/loot-night-tutorial-dead-buttons.md`): a control is drawn only if it does something, by form. A Lesson that
+    names a key (`key` in the registry; the words write it as `[Tab]`, drawn as a keycap chip, one phrasing everywhere:
+    "Press [Tab]") has a **clickable keycap** that does what the key does, and every route counts for the done test: the
+    key, the keycap, a click on the arrow's target (it stays clickable through the crawl). A Lesson with a click target
+    and no key (`portal`, `gear`, `path`, `snack`) has the ✕ only. Wrong input is never silent: a click on the callout's
+    body or a key that is not its key nudges the keycap (2 px down and back over `TUT_NUDGE_SEC` 0.2 s, a soft tick, at
+    most once a second); 3 wrong inputs in `TUT_NUDGE_HELP_SEC` 10 s turn line two into "Or click the key above." The keycap
+    flashes gold to pale for `TUT_FLASH_SEC` 0.15 s when the action lands. Callouts take input above every app layer
+    (the alt-tab blackout lets their clicks through, and Tab reaches `back` with Excel's cell in edit). **The X is not
+    undone by its own trigger:** a Lesson closed with ✕ stays closed until its trigger lets go (`back` asserts its
+    trigger every frame, which used to bring it straight back), then it shows once more, then is banked. The guided
+    visit (`steps`) never waits forever: `TUT_STEPS_WAIT_SEC` 12 s, then it closes unbanked and shows once more next
+    visit. The pause record shows each banked Lesson's keycap. The F1 overlay logs a click or key that landed on
+    nothing (`[dead: ...]`).
+  - **Pointer:** a meter or a word shows up for the first time. The same arrow and callout, no crawl, **no controls**; it goes after
     long enough to read it (#197: `TUT_POINTER_BASE_SEC` 5 s plus `TUT_POINTER_PER_CHAR` 0.12 s a character of its
-    title and body, 9 to 13.5 s), on a click, or when its target is hovered.
+    title and body, 9 to 13.5 s), on a click (anywhere on it or its target), or when its target is hovered.
   - **Heads-up:** something is about to change. The callout centred, 220 wide, the frame dimmed (a checker), the
-    game waiting; one gold **Got it** (click, Enter or Space). One that points at something (`asleep`, her waking
+    game waiting; one gold **Got it** (click, Enter, Space or Esc), **no ✕**; a click or key elsewhere nudges Got it
+    (the same 2 px). One that points at something (`asleep`, her waking
     meter) leaves that thing undimmed, 1 px round it, with no outline, and its arrow floats over the dim beside it on
     the side with room; the callout does not move.
   - **The words:** a title of at most 3 words, a body of at most 90 characters (a Heads-up: 3 lines of 60), line one
@@ -561,7 +576,23 @@ happening.
     (`navigator.webdriver`, the Playwright bots) it stays off unless a test asks (`window.__lnTutorials`). Seeded
     outputs don't move.
   - The F1 overlay logs each callout: id, form, the clock, seconds on screen, how it ended (done, shown, got, closed,
-    passed, dropped, waits).
+    passed, dropped, waits), and any dead input (`[dead: ...]`).
+  - **Esc closes the top window first, then pauses** (T6, #285; spec `claude/loot-night-esc-closes-first.md`; Paweł). One layer
+    stack (`src/ui/layers.ts`), one Esc handler (`escKey` in `main.ts`). A window is anything over the game that takes
+    focus; each registers with `esc: 'close' | 'safe' | 'pass'`, its own `up()` and the function its X (or safe button) runs.
+    One press dismisses the topmost window that can be dismissed and **never also pauses**; with none, it pauses; inside the
+    pause it goes back a level, then resumes. `close`: the phone (on a ringing call that is Decline, as its X, in a timed
+    chat leaving it), the Goblin Fuel scene, the cuddle break, the curio card, a Lesson (skipped, as its X), item
+    details, the service window, the plan, her photo, the pre-emptive menu. `safe`: a Heads-up (Got it), the Goblin Fuel
+    inspect window (Later), the discard card (Keep), Let's go. `pass` (the player must choose): her question pills,
+    Bag full. Excel keeps its own Esc (the macros pane, HR's mail) and otherwise pauses; there is no edit mode to cancel.
+    Ambient things (Pointers, tooltips, the feed, the hourglass, the away chair) are not windows. **Key repeat is
+    ignored** (a held Esc closes one window). **The guard:** a window less than `ESC_GUARD_SEC` 0.35 s old is skipped, so a
+    panic press to pause never declines a call. Every X's tooltip reads "Close (Esc)", a Lesson's "Skip this tip (Esc)", the
+    discard card's "Keep (Esc)"; How to play lists "Esc: close the top window, or pause." The F1 overlay logs the last
+    Esc presses (window, its age, what happened). Open call (Paweł's): Esc on a ringing call is Decline, the same as its X;
+    revisit after the first playtests (the alternative: make it `pass`). Rejected: a hidden exception for the windows
+    that cost something (a rule with exceptions is worse than a consistent one with a guard).
   - **Let's go's ask** (#173) has the same look with no close box ("Nothing else answers until you do."): a gate every
     night the chat holds it, not banked.
 - **Her opening line** (`TIPS` in `src/data/tips.ts`, `src/systems/tips.ts`): "I'm watching my show, babe. Don't

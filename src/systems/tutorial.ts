@@ -84,13 +84,55 @@ export const tutTargetSeen = (on: boolean) => { if (cur) { cur.drawn = true; cur
 export const setTutArrow = (s: string) => { arrowNow = s; };
 export const tutArrow = () => arrowNow;
 /** The overlay's log (F1): each callout, its form, the clock when it showed, seconds on screen, how it ended. */
-export const tutLog: { id: string; form: string; clock: string; secs: number; how: string; at?: number; end?: number; town?: boolean; ptrClock?: boolean; arrow?: string; variant?: number; slots?: Record<string, string>; body?: string; seen?: boolean | null }[] = [];
+export const tutLog: { id: string; form: string; clock: string; secs: number; how: string; at?: number; end?: number; town?: boolean; ptrClock?: boolean; arrow?: string; variant?: number; slots?: Record<string, string>; body?: string; seen?: boolean | null; dead?: string[] }[] = [];
+
+// ---- T5 (#284, `claude/loot-night-tutorial-dead-buttons.md`): the X closes for good, wrong inputs get an answer
+/** Closed with the X: not shown again until its trigger has not been asserted for a whole frame (a Lesson whose trigger
+ *  is a state, like `back` in Excel, called tut() every frame, and the instant re-show made the X look dead). */
+const suppressed = new Set<string>();
+const calls = new Set<string>();
+/** Wrong inputs (a click on the body, a key it doesn't want): the nudge, and the swap of line two after three in 10 s. */
+let wrongAt: number[] = [], nudgeT = -1, helpOn = false;
+/** The keycap's action, and what it must have done: logged as dead if the callout is still up after this long. */
+let kcCheck: { id: string; at: number } | null = null;
+/** The keycap flash (0.15 s) between the action landing and the callout going: it is drawn from here, nothing new shows. */
+let ghost: { c: Cur; t: number } | null = null;
+/** Dead inputs of the callout up now (T5 4.4), copied to its log line when it ends. */
+let dead: string[] = [];
+export const tutDeadLog = () => dead;
+/** A click or key on a callout that did nothing: noted for the overlay. */
+export function tutDead(what: string) { if (cur) { dead.push(what); if (dead.length > 12) dead.shift(); } }
+/** A wrong input (T5 section 2): the keycap moves 2 px down and back over TUT_NUDGE_SEC, at most once a second; three in
+ *  TUT_NUDGE_HELP_SEC swap line two to "Or click the key above." until this Lesson ends. */
+export function tutWrong(what: string) {
+  if (!cur) return;
+  tutDead(what);
+  const now = rt;
+  if (nudgeT < 0 || now - nudgeT >= T.TUT_NUDGE_MIN_GAP_SEC) { nudgeT = now; tutNudged?.(); }
+  wrongAt = [...wrongAt.filter(t => now - t <= T.TUT_NUDGE_HELP_SEC), now];
+  if (wrongAt.length >= T.TUT_NUDGE_HELP_N && TUT[cur.id].key) helpOn = true;
+}
+let tutNudged: (() => void) | null = null;
+/** main.ts: the soft tick for a nudge. */
+export const setTutNudgeSound = (f: () => void) => { tutNudged = f; };
+/** How far the keycap sits down now: 0, 1 or 2 px (down and back over TUT_NUDGE_SEC). */
+export function tutNudgeY(): number {
+  if (nudgeT < 0) return 0;
+  const k = (rt - nudgeT) / T.TUT_NUDGE_SEC;
+  return k < 0 || k >= 1 ? 0 : k < 0.5 ? 2 : 1;
+}
+/** Line two reads "Or click the key above." (three wrong inputs inside TUT_NUDGE_HELP_SEC). */
+export const tutHelp = () => helpOn;
+/** The keycap was clicked: the callout up must end on its own (the action did it); else the click was dead. */
+export function tutKeycapPressed() { if (cur) kcCheck = { id: cur.id, at: rt }; }
 
 /** A callout's trigger came (rule 8). arg: what it rings when that's a thing (a drop's id, a hero's index). */
 export function tut(id: string, arg: string | number = '') {
   const d = TUT[id];
-  if (!d || !tutOn() || banked(id) || !S.g.night) return;
-  if (cur?.id === id) return;
+  if (!d) return;
+  calls.add(id);   // T5 (#284): the trigger is asserted this frame (a per-frame trigger like `back` calls every frame)
+  if (!tutOn() || banked(id) || !S.g.night) return;
+  if (cur?.id === id || suppressed.has(id)) return;   // closed with the X: it stays closed until its trigger lets go (else `back` came straight back and the X looked dead)
   const q = queue.find(x => x.id === id);
   if (q) { if (d.form === 'pointer') q.at = rt; q.arg = String(arg); return; }   // a Pointer's new trigger: its 10 s start again
   queue.push({ id, at: rt, arg: String(arg) });
@@ -117,6 +159,8 @@ export const tutFlagged = (key: string) => !!bank().seen[key];
 /** No callout is up and none ended within `sec` (the turn's question waits for a quiet moment, #272). Tutorials off: always. */
 export const tutQuiet = (sec: number) => !cur && rt - lastEnd >= sec;
 export function tutCur() { return cur ? { id: cur.id, def: TUT[cur.id], arg: cur.arg, t: cur.t, first: cur.first, title: cur.title ?? TUT[cur.id].title, body: cur.body ?? TUT[cur.id].body, variant: cur.variant ?? -1, slots: cur.slots ?? {} } : null; }
+/** The callout that has just done its job, for the 0.15 s keycap flash (T5 5.3): what tutCur() would have given. */
+export function tutGhost() { return ghost ? { id: ghost.c.id, def: TUT[ghost.c.id], arg: ghost.c.arg, t: ghost.c.t, first: false, title: ghost.c.title ?? TUT[ghost.c.id].title, body: ghost.c.body ?? TUT[ghost.c.id].body } : null; }
 /** The game crawls under a Lesson. */
 export const tutScale = () => (cur && TUT[cur.id].form === 'lesson' ? T.COACH_SLOW : 1);
 /** A Heads-up holds the night (the game waits for Got it). */
@@ -195,12 +239,15 @@ export const setTutChime = (f: () => void) => { chime = f; };
 function end(how: string) {
   if (!cur) return;
   const c = cur, d = TUT[c.id], b = bank();
-  cur = null; endedAt[c.id] = rt;
+  cur = null; endedAt[c.id] = rt; kcCheck = null;
+  if (how === 'closed') suppressed.add(c.id);
+  if (how === 'done' && d.form === 'lesson' && d.key && !pinned) ghost = { c, t: T.TUT_FLASH_SEC };   // the keycap flashes once before the callout goes
+  const deadNow = dead; dead = []; wrongAt = []; nudgeT = -1; helpOn = false;
   if (how === 'done' || how === 'shown' || how === 'got') put(c.id);
   else if (how === 'closed' || how === 'passed') { b.shows[c.id] = (b.shows[c.id] ?? 0) + 1; if (b.shows[c.id] >= T.TUT_SHOWS_MAX) put(c.id); else tutKeep(); }
   if (!c.town && !d.urgent) lastEnd = rt;   // the chains skip the spacing in spacingOk; the last of one starts it again
   if (c.id === 'clear' || !GUIDED.includes(c.id)) guided = false;
-  tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how, at: Math.round((c.t0 ?? rt) * 10) / 10, end: Math.round(rt * 10) / 10, town: c.town, arrow: arrowNow || undefined, variant: c.variant, slots: c.slots, body: c.body, seen: d.target && c.drawn ? !!c.seen : null });
+  tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how, at: Math.round((c.t0 ?? rt) * 10) / 10, end: Math.round(rt * 10) / 10, town: c.town, arrow: arrowNow || undefined, variant: c.variant, slots: c.slots, body: c.body, seen: d.target && c.drawn ? !!c.seen : null, dead: deadNow.length ? deadNow : undefined });
   arrowNow = '';
   if (tutLog.length > 60) tutLog.shift();
 }
@@ -214,12 +261,15 @@ export function tutPin(id: string | null, arg = '') {
 /** The frame loop (real seconds): runs the one up, or picks the next. */
 export function updateTutorial(dt: number) {
   const g = S.g;
-  if (!live || !g.night || g.screen !== 'night') { if (cur) end('passed'); queue.length = 0; return; }
+  if (!live || !g.night || g.screen !== 'night') { if (cur) end('passed'); queue.length = 0; suppressed.clear(); calls.clear(); ghost = null; return; }
   if (g.paused) return;
   if (pinned) { if (cur) cur.t += dt; return; }
   rt += dt; if (!g.howto && !g.voice && clockRuns()) ct += dt;
   if (bank().off) { if (cur) end('passed'); queue.length = 0; return; }
+  calls.clear();
   watch?.(dt);
+  for (const id of suppressed) if (!calls.has(id)) suppressed.delete(id);   // its trigger let go: it may come again at the next one
+  if (ghost) { ghost.t -= dt; if (ghost.t <= 0) ghost = null; return; }   // the keycap's flash: nothing else shows over it
   if (stillHolds()) {   // a still (#256, the stills handoff 3) or the doors opening onto one: nothing overlaps it; what was up waits
     if (cur) {
       const c = cur, d = TUT[c.id];
@@ -232,11 +282,13 @@ export function updateTutorial(dt: number) {
     const d = TUT[cur.id], te = TESTS[cur.id];
     cur.t += dt;
     if (d.form === 'headsup') return;   // only Got it ends it
+    if (kcCheck && kcCheck.id === cur.id && rt - kcCheck.at > 0.6) { tutDead('keycap: nothing happened'); kcCheck = null; }
     if (te?.done?.(cur)) { end('done'); return; }
     if (te?.valid && !te.valid(cur)) { end(d.form === 'pointer' ? 'shown' : 'passed'); return; }
     if (d.form === 'pointer' && cur.t >= ptrSec(cur.id)) { end('shown'); return; }
-    if (d.form === 'lesson' && cur.t >= T.COACH_MAX_SEC && !d.urgent && cur.id !== 'cover') { end('passed'); return; }
-    if (d.form === 'lesson' && d.urgent && cur.t >= T.COACH_MAX_SEC) { end('passed'); return; }
+    const cap = cur.id === 'steps' ? Math.min(T.COACH_MAX_SEC, T.TUT_STEPS_WAIT_SEC) : T.COACH_MAX_SEC;   // T5 5.1: the guided visit never waits forever: she arrives after 12 s whether or not he pressed Tab
+    if (d.form === 'lesson' && cur.t >= cap && !d.urgent && cur.id !== 'cover') { end('passed'); return; }
+    if (d.form === 'lesson' && d.urgent && cur.t >= cap) { end('passed'); return; }
     if (blocked(cur.id, d) && !(d.form === 'lesson' && (d.visit || d.urgent))) {   // something it may not show over came up
       if (d.form === 'pointer') end(cur.t >= ptrSec(cur.id) / 2 ? 'shown' : 'dropped');
       else { const c = cur; cur = null; queue.unshift({ id: c.id, at: rt, arg: c.arg }); tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how: 'waits' }); }
@@ -273,6 +325,6 @@ export function tutRecord(): { group: TutGroup; name: string; items: { id: strin
   }));
 }
 /** Show tutorials again: the bank cleared (they come back at their next triggers); on / off kept. */
-export function tutReset() { const b = bank(); b.seen = {}; b.shows = {}; (b as { order?: string[]; crawlSaid?: boolean }).order = []; (b as { crawlSaid?: boolean }).crawlSaid = false; tutKeep(); queue.length = 0; if (cur) cur = null; }
+export function tutReset() { const b = bank(); b.seen = {}; b.shows = {}; (b as { order?: string[]; crawlSaid?: boolean }).order = []; (b as { crawlSaid?: boolean }).crawlSaid = false; tutKeep(); queue.length = 0; if (cur) cur = null; suppressed.clear(); ghost = null; dead = []; wrongAt = []; nudgeT = -1; helpOn = false; kcCheck = null; }
 export function tutToggle() { const b = bank(); b.off = !b.off; tutKeep(); if (b.off && cur) end('passed'); }
 export const tutIsOff = () => bank().off;

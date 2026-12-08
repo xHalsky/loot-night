@@ -61,7 +61,10 @@ async def main():
         check((await ev("L.tut.cur()") or {}).get('id') != 'ring', 'a reload and a new game: not shown again')
         await pg.evaluate(GO, 'closeGame'); await pg.wait_for_timeout(300)
         # the record
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200); await pg.evaluate(GO, 'howtoOpen'); await pg.wait_for_timeout(300)
+        for _ in range(3):   # T6 (#285): Esc closes the Lesson that is up first; the press that finds nothing open pauses
+            await pg.keyboard.press('Escape'); await pg.wait_for_timeout(250)
+            if await ev("g.paused"): break
+        await pg.evaluate(GO, 'howtoOpen'); await pg.wait_for_timeout(300)
         await pg.evaluate(GO, 'recordTab|3'); await pg.wait_for_timeout(300)
         await pg.screenshot(path='test/shots/tut_record.png')
         check(await ev("L.tut.banked('ring')"), 'the record lists it (Phone and home)')
