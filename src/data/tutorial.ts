@@ -121,7 +121,7 @@ export const MOOD_CAUSE: Record<string, string> = {
   rude: 'A rude answer', timers: 'The timers', tvCast: 'The TV cast', peekSeen: 'Getting caught peeking', seal: 'The sealed door',
   plate: 'Ignoring her plate', cans: 'The cans on your desk', teaseIgnored: 'Ignoring her', headset: 'Your headset',
   pulledAway: 'Pulling away', restless: 'Fidgeting', excuse: 'Your excuse', caught: 'Getting caught', suspicious: 'Your excuses',
-  ignored: 'Ignoring her', textIgnored: 'Ignoring her text',
+  ignored: 'Ignoring her', textIgnored: 'Ignoring her text', promise: 'A broken promise',
 };
 /** {cause} for `goodwill`: what just pleased her, by the reason its system gives addGoodwill (and the tease's look). */
 export const GOODWILL_CAUSE: Record<string, string> = {

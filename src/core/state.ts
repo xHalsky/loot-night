@@ -127,6 +127,7 @@ export interface VisitState {
   chat?: ChatState | null;        // Chat: the questions she asks while you sit on Excel
   quip?: QuipState | null;        // her aside (0.228.0): a question during the visit, answered by the answer table
   quipTried?: string[];           // the aside contexts already rolled this visit (peek, idle, seal)
+  tea?: boolean;                  // a promised tea run (0.229.0): the snack run's shape with a cup
   sealAsk?: boolean;              // the seal's roll hit: she asks it as an aside once she has believed the screen
 }
 /** Her aside (claude/loot-night-her-asides.md §3): the question (HER_ASKS index), when she asked it, the answers' order on screen
@@ -140,7 +141,8 @@ export interface Apartment {
   heard: Room | null; heardWhat: string; heardAt: number;
   showerUsed: boolean; lastVisitEnd: number; forceDoor: boolean;
   asleep: boolean; wake: number; textSent: boolean; cued: boolean;   // cued: the end-of-activity sound has played
-  calm: number; forceKind: VisitKind | null;   // pre-emptive: seconds with no visit roll; the next visit's type
+  calm: number; forceKind: VisitKind | null;
+  promise?: 'later' | 'tea' | null;   // a promise waiting for her next visit (0.229.0): a chat, or a tea run; a new one replaces it   // pre-emptive: seconds with no visit roll; the next visit's type
   calmHard?: boolean;   // the Raid pass: she knows you are raiding, Noise does not end this calm
   ajar?: boolean; wineAt?: number; towelAsk?: boolean; dur?: number; maskUsed?: boolean;   // dur: how long this activity was set to run (her timers' stages, #77)   // the bath (#88): the door ajar for her music; when (her a.t) she asks for her wine; she asks for a towel at the end (#93)
 }
@@ -346,7 +348,8 @@ export interface Night {
   herThanks: { kind: 'towel' | 'wine'; t: number } | null;
   lapMouse: number; lapSay: { text: string; t: number } | null;
   rudeDelay?: number;
-  quips?: number; quipRng?: number; lastVisitKind?: string;   // her asides tonight (the walk-by not counted), their own dice, the last visit's kind (no aside right after a chat)   // a rude answer (0.226.0): her next visit comes this many seconds later (spent where the visit ends)
+  quips?: number; quipRng?: number; lastVisitKind?: string;
+  bedPromise?: { at: number; done: boolean } | null;   // "Ten minutes, promise" (0.229.0): she checks at this clock minute; one a night   // her asides tonight (the walk-by not counted), their own dice, the last visit's kind (no aside right after a chat)   // a rude answer (0.226.0): her next visit comes this many seconds later (spent where the visit ends)
   wear: { top: string | null; feet: string | null }; giftFirst?: string[];
   photo: { key: string; first: boolean; clock: number; t: number } | null;
   lean: LeanState | null; leanHold: number; leanFog: number; leanSpotted: { t: number; good: boolean } | null;   // lean in (#77): his view through the crack; holding the door; the mirror's fog; "Enjoying the view?"   // her photo open beside the phone (#92): hands busy   // her gifts tonight (#91), one per slot; worn for the first time   // the lap sit (#86): seconds she has your mouse; her line by her head          // you brought it: her line for a moment   // pre-emptive actions (#19)
@@ -447,6 +450,7 @@ export interface GameState {
   realLifeOff: boolean;   // debug (#52, 1.1): nobody is home; the RPG runs alone (not saved)
   results: Results | null;
   morning: { paid: number; listings: number; chest: Item | null; chestWaits: boolean; trust: boolean; breakfast: boolean } | null;   // a reward per star (#54)
+  herWeek?: { week: number; rude: number; bedKept: number; bedBroken: number };   // her memory of this week (0.229.0, her-asides §4 and §4b): rude answers, bed promises kept and broken (saved; a new week starts it again). Her evening lines read it (next batch)
   weekOne?: 'due' | 'ended';     // the cliffhanger (#312): 'due' once the first Sunday is passed, 'ended' when its end card is read (saved; the title stops there in a playtest build)
   cliff?: Cliff | null;          // the cliffhanger playing (not saved)
   carry?: { goodwill: number; drops: BagEntry[] };

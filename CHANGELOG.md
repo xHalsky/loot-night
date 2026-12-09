@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.229.0 (2026-12-09)
+
+Her answers, part 4 of 4: promises and her memory of rude answers (#326; `claude/loot-night-her-asides.md` §4 and §4b).
+
+- **Promises** (`systems/promises.ts`): a sweet answer tagged in the pool is a debt she collects. `bed` (her walk-by's "Ten
+  minutes, promise"): she checks `PROMISE_BED_MIN` 10 game minutes later; still up, "Ten minutes, you said." and Mood -8 for the
+  player (`PROMISE_BROKEN_MOOD`); one a night. `later`: her next visit is a chat. `tea`: her next visit is a tea run, the snack
+  run with a mug ("Your tea."), Take the tea for Tiredness -`TEA_TIRED` 3 (my call: one point of sleep debt's worth). One `later`
+  or `tea` waits at a time; a new one replaces it.
+- **Her memory** (§4b, the design chat's call): the save keeps `herWeek`, this week's rude answers (asides, chats, the lap sit,
+  the lean-in; silence is not rude) and bed promises kept (Sleep before she checked) and broken (she checked, or the night
+  ended another way, with no Mood then). A new week starts them again. Nothing reads them yet (her evening lines, the next
+  batch); no numbers change with them.
+- **Seeded sims.** Monday byte for byte the same. Tuesday and Wednesday against 0.228.0: only seed 1 moved (a `later` promise
+  brought an extra chat: Goodwill 56 -> 76 by Wednesday, depth 10 -> 8). Over the four versions against 0.225.0: Mood (code
+  sign, + is worse) summed 582 -> 590, stars 18 -> 17, depth 72 -> 65, catches 23 -> 23; the 3-night run Mood 1 -> 1, stars
+  3 -> 3, depth 10 -> 8. The good bot answered rude 2 times in 65 answers by Wednesday (3%), both during a boss wind-up.
+- **Tests.** `test/answers.ts` covers each promise kept and broken, the tea run, the week's counts in every place, silence not
+  counted, a new week, and the counts in the save. `test/walkby.ts` expects her question at the door.
+
 ## 0.228.0 (2026-12-09)
 
 Her answers, part 3 of 4: her asides (#325; `claude/loot-night-her-asides.md` §3).

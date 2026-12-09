@@ -76,6 +76,7 @@ function middle(hover: string) {
     if (v.result === 'pass' && n.q4.asked) body = '"What are you working on?"';   // looking busy (#55): you sat idle in Excel
     if (v.ask && v.result !== 'caught') body = v.ask === 'towel' ? 'In a towel, dripping: "Found one myself."' : 'In a towel, dripping: "Got my wine myself."';   // ignored her request (#93, #88)
     const secs = `${Math.max(0, Math.ceil(v.t))} s`;
+    if (v.result === 'offer' && v.tea) return { win: { label: 'TEA', right: secs, line: '"Your tea."', warm: true, pills: [{ name: 'Take the tea', cost: `Tiredness -${T.TEA_TIRED}`, act: 'takePlate', arg: '0', tip: 'plate' }] as Pill[] } };   // the promised tea (0.229.0)
     if (v.result === 'offer') return { win: { label: 'SNACK RUN', right: secs, line: '"Made you a plate. Hang on, Mom\'s texting."', warm: true, pills: [{ name: 'Take the plate', cost: `party +${Math.round(T.SNACK_HEAL * 100)}% HP`, act: 'takePlate', arg: '0', tip: 'plate' }] as Pill[] } };
     if (v.result === 'ask') return { win: { label: 'CUDDLE', right: secs, line: '"Come cuddle for a bit?"', pills: [{ name: 'Come here', cost: `${T.CUDDLE_SEC} s with her`, act: 'cuddle', arg: '1', tip: 'cuddleYes' }, { name: 'One sec, babe', cost: 'she sighs', act: 'cuddle', arg: '0', tip: 'cuddleNo' }] as Pill[] } };
     if (v.result === 'lap' && v.chat) {   // on your lap (#86): the chat's window, KEEP PLAYING; her answers with their second lines (0.228.0)

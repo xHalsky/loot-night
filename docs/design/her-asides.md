@@ -190,6 +190,11 @@ Filled in as each part lands (0.226.0 the table; 0.227.0 the pool; 0.228.0 the a
   first; on a hit the feed says only that she frowns at the seal and the question waits for the check (a caught visit drops it).
   The aside dice live in the night's state, seeded by the night (the deck's in the prefs), so a seeded night replays exactly.
   The window grows up from above her stats over the webcam's lower part (three pills with second lines need about 100 px).
+- **0.229.0, the promises and the counts.** As §4 and §4b. My calls: `TEA_TIRED` 3, one point of sleep debt's worth
+  (`TIRED_PER_DEBT`); a bed promise still open when the night ends by dawn or the plug counts as broken, with no Mood (the night
+  is over); the tea run keeps the snack run's other rules (the cans on the desk still cost a can; ignored, "Fine. I'll drink it.");
+  her check of a bed promise comes as a toast, she does not get up for it. The counts sit in the save as `herWeek` (`week`,
+  `rude`, `bedKept`, `bedBroken`).
 - **Lines that don't fit the new trades or the guardrails** (flagged for Paweł, not rewritten):
   - Chat, "Do you still love me when I snore?": the rude pill "You snore?" reads kind (he didn't notice), so a player may
     pick it as sweet and pay Mood -4.

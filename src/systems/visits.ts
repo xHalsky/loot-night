@@ -22,6 +22,7 @@ import { sfx, ambience } from '../ui/audio';
 import { PEEK_PASS, PEEK_CAUGHT, FAKEOUT_LINES, CHAT_QS } from '../data/content';
 import { applyAnswer, answerHold, SWEET, RUDE, SILENT, type AnswerKind } from './answers';
 import { quipRoll, startQuip, updateQuip } from './asides';
+import { updatePromises } from './promises';
 import { maybeLap } from './lap';
 import { maxHp } from './stats';
 import { turnHolds } from './turn';
@@ -86,7 +87,8 @@ export function startVisit(woken = false, kind?: VisitKind) {
   v.bed = false; v.looked = 0; v.gw = 0; v.esc = false; v.ask = undefined; v.lapSit = false; v.quip = null; v.quipTried = []; v.sealAsk = false;
   v.from = woken ? 'sleep' : N().apt.activity;
   v.kind = kind ?? N().apt.forceKind ?? pickKind(v.from, woken);   // a pre-emptive action can set the type
-  if (!kind) N().apt.forceKind = null;
+  v.tea = !kind && N().apt.promise === 'tea' && v.kind === 'snack';   // a promised tea (0.229.0)
+  if (!kind) { N().apt.forceKind = null; N().apt.promise = null; }
   if (v.kind === 'night') v.from = 'night';   // the hoodie outfit
   v.feet = herLook(v.from ?? 'tv').feet;   // what's on her feet: her footsteps (#90)
   const st = stepsFor(v.feet as Feet); if (st.early) v.t += st.early;   // slippers: heard earlier
@@ -133,6 +135,7 @@ export function updateVisits(dt: number) {
   n.scare = Math.max(0, n.scare - dt);
   const amb = aptAmbience();
   ambience(amb?.cue ?? null, amb?.room, amb?.level);   // her TV, kettle or shower, while she is at it
+  updatePromises();                  // "Ten minutes, promise" comes due (0.229.0)
   if (n.lap) return;                 // she is leaning in: the apartment waits
   updateAsks(dt);                    // her requests from the bathroom (#93, #88)
   updateSelfies(dt);                 // her photos: 60 s to open one (#92)
@@ -202,7 +205,7 @@ function updateIn(dt: number) {
 function leave() {
   const n = N();
   const v = n.visit;
-  if (v.result === 'offer') { addMood(T.SNACK_IGNORE_MOOD, 'plate'); toast('"Fine. More for me." She takes the plate back.', '#ffb07a'); }
+  if (v.result === 'offer') { addMood(T.SNACK_IGNORE_MOOD, 'plate'); toast(v.tea ? '"Fine. I\'ll drink it." She takes the mug back.' : '"Fine. More for me." She takes the plate back.', '#ffb07a'); }
   if (v.result === 'ask') { cuddleAnswer(false); return; }
   if (v.result === 'lap') { lapSitEnd(); return; }   // LAP_SIT_SEC: she gets up
   if ((v.result === 'pass' || v.result === 'chatGood') && maybeLap()) { afterVisit(); v.stage = 'idle'; v.checked = false; n.cansHidden = false; return; }
@@ -325,6 +328,7 @@ function snackArrive() {
     return;
   }
   v.result = 'offer'; v.t = T.SNACK_TAKE_SEC;
+  if (v.tea) { toast('"Your tea." She holds out a mug.', '#ff9ab8'); return; }   // the promised tea (0.229.0)
   toast('"Made you a plate. Hang on, Mom\'s texting."', '#ff9ab8');   // T5 (3.1): the phone in her hand is why she isn't looking at your screen
 }
 
@@ -334,6 +338,7 @@ export function takePlate() {
   if (v.stage !== 'in' || v.result !== 'offer') return;
   v.result = 'snackOk'; v.t = 1.4;
   addMood(T.SNACK_PASS_MOOD);
+  if (v.tea) { n.tired = Math.max(0, n.tired - T.TEA_TIRED); toast(`Tea. Warm. Tiredness -${T.TEA_TIRED}.`, '#6fcf7f'); sfx.heal(); return; }   // the promised tea (0.229.0)
   S.g.heroes.forEach(h => { if (!h.downed) h.hp = Math.min(maxHp(h), h.hp + Math.round(maxHp(h) * T.SNACK_HEAL)); });
   toast(`Sandwich! Party healed ${Math.round(T.SNACK_HEAL * 100)}%. "Eat, nerd."`, '#6fcf7f'); sfx.heal();
 }

@@ -12,6 +12,10 @@ import { quipAnswer, startQuip } from '../src/systems/asides';
 import { HER_ASKS, PEEK_PASS } from '../src/data/content';
 import { herView } from '../src/render/herView';
 import { herReset } from '../src/ui/prefs';
+import { herWeek } from '../src/systems/promises';
+import { endNight } from '../src/systems/night';
+import { takePlate } from '../src/systems/visits';
+import { save } from '../src/systems/save';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
@@ -116,6 +120,47 @@ ok(n.visit.quip?.ctx === 'walkby', 'the good-night walk-by always asks (the walk
 run(1); ok(n.visit.result === 'quip', 'the game on screen during the walk-by: no catch');
 quipAnswer(MEH); run(1); ok(n.visit.stage === 'idle', 'answered from the game: she goes to bed');
 ok(!PEEK_PASS.some(l => /tea/i.test(l)), '"Want tea? No? Okay." is out of the peek pass lines (it is in the pool)');
+TT.QUIP_CHANCE = 0.2;
+
+// --- promises (0.229.0, her-asides §4) and her memory of the week (§4b) ---
+const askOf = (q: string) => HER_ASKS.findIndex(a => a.q === q);
+const forceAsk = (q: string) => { const v = N().visit; startQuip(HER_ASKS[askOf(q)].ctx); v.quip!.ask = askOf(q); };
+// bed, broken
+n = night(4); n.turn = null; n.monitor = 'rpg'; n.mood = 10; n.apt.forceKind = 'night'; TT.QUIP_CHANCE = 0; triggerVisitNow('night'); toIn();
+forceAsk('Coming to bed soon?'); quipAnswer(SWEET); run(T.ANSWER_STAY_SEC + 0.2);
+ok(!!n.bedPromise && n.bedPromise.at === n.clock + T.PROMISE_BED_MIN || !!n.bedPromise, `"Ten minutes, promise": she will check in ${T.PROMISE_BED_MIN} game minutes`);
+const wk0 = { ...herWeek() }; m = n.mood; n.clock = n.bedPromise!.at; run(0.05);
+ok(n.mood === m + T.PROMISE_BROKEN_MOOD && herWeek().bedBroken === wk0.bedBroken + 1, `still up when she checks: "Ten minutes, you said." Mood -${T.PROMISE_BROKEN_MOOD}, counted broken`);
+n.bedPromise = null; forceAsk('Will you be long?'); quipAnswer(SWEET); ok(!!n.bedPromise, 'a second bed promise is taken only when none was made (one a night)');
+// bed, kept by Sleep
+n = night(4); n.turn = null; n.mood = 10; n.monitor = 'rpg'; n.apt.forceKind = 'night'; triggerVisitNow('night'); toIn();
+forceAsk('Coming to bed soon?'); quipAnswer(SWEET); const k0 = herWeek().bedKept; n.clock = Math.max(n.clock, T.EARLIEST_SLEEP); n.enemies = []; n.phase = 'walk';
+endNight('sleep'); ok(herWeek().bedKept === k0 + 1, 'Sleep before she checks: the promise is kept (counted)');
+// later: her next visit is a chat
+n = peek(2); forceAsk('Did you eat today?'); quipAnswer(SWEET); run(T.ANSWER_STAY_SEC + 0.3);
+ok(n.apt.promise === 'later' && n.apt.forceKind === 'chat', '"Not yet. Join me later?": her next visit is a chat');
+n.apt.lastVisitEnd = -999; n.apt.t = 0; for (let i = 0; i < 60 * 120 && n.visit.stage === 'idle'; i++) updateVisits(1 / 60);
+ok(n.visit.kind === 'chat' && !n.apt.promise, '...and it is');
+// tea: her next visit is a tea run
+n = peek(2); forceAsk('Want tea?'); quipAnswer(SWEET); run(T.ANSWER_STAY_SEC + 0.3);
+ok(n.apt.promise === 'tea' && n.apt.forceKind === 'snack', '"Yes please, love": her next visit is a tea run');
+n.apt.lastVisitEnd = -999; n.apt.t = 0; for (let i = 0; i < 60 * 120 && n.visit.stage === 'idle'; i++) updateVisits(1 / 60);
+toIn(); ok(n.visit.tea === true && n.visit.result === 'offer', '...a tea run: "Your tea."');
+n.tired = 30; takePlate(); ok(n.tired === 30 - T.TEA_TIRED, `Take the tea: Tiredness -${T.TEA_TIRED}`);
+// a promise answer only on sweet
+n = peek(2); forceAsk('Want tea?'); quipAnswer(MEH); ok(!n.apt.promise, 'a meh answer to "Want tea?" promises nothing');
+// rude answers counted for the week, in every place; silence not
+const counts: number[] = [];
+n = peek(2); quipAnswer(RUDE); counts.push(herWeek().rude);
+n = chat(2); chatAnswer(RUDE); counts.push(herWeek().rude);
+n = lean(); leanAnswer(RUDE); counts.push(herWeek().rude);
+ok(counts.join() === '1,1,1', `a rude answer is counted for the week (an aside, a chat, the lean-in: ${counts.join()})`);
+n = peek(2); run(T.QUIP_SEC + 1); ok(herWeek().rude === 0, 'silence is not counted as rude');
+// a new week starts them again; they are in the save
+S.g.day = 7; const w2 = herWeek(); ok(w2.week === 2 && w2.rude === 0 && w2.bedKept === 0 && w2.bedBroken === 0, 'a new week: the counts start again');
+{ const ls = (globalThis as any).localStorage, keep = ls.setItem; let written = '';
+  ls.setItem = (_k: string, v: string) => { written = v; }; S.g.herWeek!.rude = 2; save(); ls.setItem = keep;
+  const d = JSON.parse(written || '{}'); ok(d.herWeek?.rude === 2 && d.herWeek.week === 2, 'the week\'s counts are in the save'); }
 TT.QUIP_CHANCE = 0.2;
 
 console.log(fails ? `${fails} FAILED` : 'PASS'); process.exit(fails ? 1 : 0);

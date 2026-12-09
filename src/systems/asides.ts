@@ -9,6 +9,7 @@ import { on } from './week';
 import { HER_ASKS, type AskCtx } from '../data/content';
 import { drawAsk, shuffleAnswers } from './herasks';
 import { applyAnswer, answerHold, SWEET, SILENT, type AnswerKind } from './answers';
+import { makePromise } from './promises';
 
 /** The asides' roll: the night's own dice in the night's state, seeded by the night, so a seeded night replays exactly and
  *  nothing touches the game's Math.random. */
@@ -52,12 +53,8 @@ export function quipAnswer(kind: number, timeout = false) {
   if (v.result !== 'quip' || !q || q.react) return;
   const k = (timeout ? SILENT : kind) as AnswerKind, ask = HER_ASKS[q.ask], promise = k === SWEET && !!ask.promise;
   q.react = { line: `"${applyAnswer(k, 'aside', n.quips ?? 0, promise)}"`, t: answerHold(k), k };
-  onQuipAnswered(k, ask.promise);
+  if (promise) makePromise(ask.promise!);   // a debt she comes back to collect (§4, 0.229.0)
 }
-/** A hook for what an answer leaves behind (the promises, the week's counts: 0.229.0). */
-let answered: (k: AnswerKind, promise?: string) => void = () => {};
-export function onQuipAnswer(f: (k: AnswerKind, promise?: string) => void) { answered = f; }
-function onQuipAnswered(k: AnswerKind, promise?: string) { answered(k, promise); }
 
 /** Every frame while she asks. Returns true when she is done (the visit then ends). */
 export function updateQuip(dt: number): boolean {

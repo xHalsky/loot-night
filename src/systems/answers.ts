@@ -12,6 +12,7 @@ import { N } from '../core/state';
 import { addMood, moodTxt } from './meters';
 import { toastAs } from '../core/fx';
 import { sfx } from '../ui/audio';
+import { noteRude } from './promises';
 const toast = toastAs('HER');
 
 export const SWEET = 0, MEH = 1, RUDE = 2, SILENT = 3;
@@ -47,7 +48,7 @@ export function applyAnswer(k: AnswerKind, where: AnswerWhere, n: number, promis
   addMood(d, k === RUDE ? 'rude' : k === SILENT ? 'ignored' : undefined);
   if (k === SWEET) sfx.kiss(); else if (k === RUDE || k === SILENT) sfx.bad(); else sfx.click();
   toast(`"${line}" ${moodTxt(d)}.`, k === SWEET ? '#ff9ab8' : k === MEH ? '#ffb07a' : '#ff8a80');
-  if (k === RUDE) leaveAlone();
+  if (k === RUDE) { leaveAlone(); noteRude(); }   // she remembers it (§4b): the week's count
   void where;
   return line;
 }

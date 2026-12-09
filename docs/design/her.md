@@ -316,6 +316,15 @@ growing up from above her stats; after an answer her reaction; with the headset 
 (taking it off shows the pills with the time left). The questions come from `HER_ASKS`, a deck per context in the
 player's prefs. Teaching: the Pointer `quip` ("She asked") on the pills the first time.
 
+**Promises and her memory** (0.229.0; her-asides §4 and §4b, `systems/promises.ts`). Some sweet answers are a promise (the pill
+says "a promise"), a debt she comes back to collect. `bed` ("Ten minutes, promise", her walk-by): she checks `PROMISE_BED_MIN`
+(10) game minutes later; still up, "Ten minutes, you said." and Mood -8 (`PROMISE_BROKEN_MOOD`); one a night. `later`: her next
+visit is a chat. `tea`: her next visit is a tea run, the snack run with a mug ("Your tea."), Take the tea for Tiredness
+-`TEA_TIRED` (3); ignored, as a plate. One `later` or `tea` waits at a time; a new one replaces it. The save keeps this week's
+count of rude answers (asides, chats, the lap sit, the lean-in; silence is not rude) and of bed promises kept (the night ended
+by Sleep before she checked) and broken (she checked, or the night ended another way), in `herWeek`; a new week starts them
+again. Nothing reads them yet: her evening lines and notes will (the next batch). No numbers change with the counts.
+
 **She leans into your face.** After a passed visit, while she is happy (`LAP_CHANCE` 40%, at most every
 `LAP_MIN_GAP_SEC`), she leans in between you and the screen: in from outside the right edge, over the whole
 frame (the webcam, the monitor, the desk; the rest dims), bent forward with her head tilted, chest up, her body

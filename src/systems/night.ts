@@ -1,3 +1,4 @@
+import { settlePromises } from './promises';
 import { easeNightEnded, easeNightStarted } from './ease';
 import { ensureParty } from './positions';
 import { chooseWear, giftFirstNote, wearing } from './wardrobe';
@@ -96,6 +97,7 @@ function warnRun() {
 export function canSleep() { const n = N(); return n.clock >= T.EARLIEST_SLEEP && (n.location === 'town' || n.phase !== 'battle'); }
 
 export function endNight(ending: Results['ending'], bedtime = false, coming = false) {
+  if (!(ending === 'sleep' && !bedtime && !canSleep())) settlePromises(ending);   // a bed promise still open: Sleep keeps it (0.229.0)
   stopAmbience();
   tpFinish();   // the town portal mid-sequence (#309): banked, portal shut, never replayed
   const n = N();
