@@ -8,7 +8,7 @@ import { startNight } from '../src/systems/night';
 import { travelToDungeon } from '../src/systems/dungeon';
 import { spawnBattle, queueAbility, updateBattle, abilityUnlocked, wardTaken } from '../src/systems/battle';
 import { heroStats, maxHp } from '../src/systems/stats';
-import { ensureParty, heroById, swapHeroes, auraTaken } from '../src/systems/positions';
+import { ensureParty, heroById, swapHeroes, zoneTaken, zoneCrit, zoneCd, zoneDmg, zoneSkill, zoneRegen, martyr } from '../src/systems/positions';
 import { buyNode, nodeState, nodeCost, respec, owns, autocastOn, toggleAutocast } from '../src/systems/tree';
 import type { NodeId } from '../src/data/trees';
 
@@ -43,7 +43,18 @@ toggleAutocast('healer', 1); swapHeroes(S.g.heroes.indexOf(H('healer')), S.g.her
 // rules and stats
 party(); const k0 = heroStats(H('knight')); buy('knight', 'm1', 'm2'); const k1 = heroStats(H('knight'));
 ok(Math.round(k1.armor * 10) === Math.round(k0.armor * 1.15 * 10) && maxHp(H('knight')) > k0.hp, 'Stalwart and Tower Shield: HP and armor');
-buy('knight', 'm3'); ok(Math.abs(auraTaken(H('rogue')) - 0.65) < 1e-9, "Shield Brother: the Knight's aura goes to 35%");
+// #318: the aura node on the way to each ultimate makes both of that hero's zone bonuses 50% stronger (x1.5)
+{ const near = (a: number, b: number) => Math.abs(a - b) < 1e-9, line = (ids: string[]) => { S.g.heroes = ids.map(id => H(id)); };
+  party(); buy('knight', 'm1', 'm2', 'm3'); line(['knight', 'rogue', 'mage', 'healer']); const f = zoneTaken(H('knight'));
+  line(['rogue', 'mage', 'knight', 'healer']); ok(near(f, 1 - T.ZONE_KNIGHT_FRONT_TAKEN * 1.5) && near(zoneTaken(H('healer')), 1 - T.ZONE_KNIGHT_BACK_TAKEN * 1.5), `Shield Brother: Hold the line and Rearguard x1.5 (${f}, ${zoneTaken(H('healer'))})`);
+  party(); buy('rogue', 'm1', 'm2', 'm3'); line(['rogue', 'knight', 'mage', 'healer']); const d = zoneDmg(H('rogue'));
+  line(['knight', 'mage', 'rogue', 'healer']); ok(near(d, 1 + T.ZONE_ROGUE_FRONT_DMG * 1.5) && near(zoneCrit(H('knight')), T.ZONE_ROGUE_BACK_CRIT * 1.5), 'Sly: Cutthroat and Lookout x1.5');
+  party(); buy('mage', 'm1', 'm2', 'm3'); line(['mage', 'knight', 'rogue', 'healer']); const s = zoneSkill(H('mage')), t = zoneTaken(H('mage'));
+  line(['knight', 'rogue', 'mage', 'healer']); ok(near(s, 1 + T.ZONE_MAGE_FRONT_SKILL * 1.5) && near(t, 1 + T.ZONE_MAGE_FRONT_TAKEN) && near(zoneCd(H('knight')), 1 - T.ZONE_MAGE_BACK_CD * 1.5), "Mentor: Point blank's damage and Focus x1.5 (the extra damage he takes stays)");
+  party(); buy('healer', 'm1', 'm2', 'm3'); line(['healer', 'knight', 'rogue', 'mage']); for (const h of S.g.heroes) h.hp = 10;
+  martyr(H('healer'), 90, maxHp); ok(near(H('knight').hp, 10 + 90 * T.ZONE_PRIEST_FRONT_HEAL * 1.5 / 3), 'Halo: Martyr x1.5');
+  line(['knight', 'rogue', 'mage', 'healer']); for (const h of S.g.heroes) h.hp = 10; zoneRegen(1, maxHp);
+  ok(near(H('knight').hp, 10 + maxHp(H('knight')) * T.ZONE_PRIEST_BACK_REGEN * 1.5), 'Halo: Sanctuary x1.5'); }
 party(); buy('rogue', 'p1'); ok(heroStats(H('rogue')).crit === heroStats(H('rogue'), {}).crit && heroStats(H('rogue')).crit >= 22, 'Keen Eye: +10 crit');
 party(); buy('healer', 'g1', 'g2', 's2', 'p2'); ok(Math.abs(wardTaken() - (1 - 0.4 * 1.2)) < 1e-9, 'Bastion: Ward soaks 20% more');
 party(); buy('knight', 'g1', 'g2', 's2', 'p2', 'r2b'); n = fight(); H('knight').cd[2] = 0; queueAbility(S.g.heroes.indexOf(H('knight')), 2);

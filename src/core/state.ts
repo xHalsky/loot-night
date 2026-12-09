@@ -43,6 +43,7 @@ export interface Hero {
   swing?: number;        // a melee attack's weapon swing, seconds left (#97)
   moving?: number;       // seconds left changing position (a swap, a Hook, a Shove): he doesn't act (#52, 1.6)
   from?: number;         // the position he is moving from (0-based), for the walk between positions
+  zflash?: number;       // seconds left of his zone mark's flash on the bar: he just changed zone (#318)
   nextCrit?: boolean;    // Nightglass (3 pieces): Smoke Bomb makes his next hit a crit (#52, 1.8)
   strike?: Strike;       // Backstab (#228): he is out of the line, behind an enemy; untargetable, no auto attacks
   dfx?: DownFx;          // his group on the skill bar dying and coming back (#235); the view's only, never saved

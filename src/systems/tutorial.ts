@@ -48,7 +48,7 @@ type Resolve = { when: (name: string, id: string, arg: string) => boolean; slot:
 let resolve: Resolve = { when: () => false, slot: () => '' };
 /** systems/tutwatch.ts: the variants' tests and the slots' values, from the live state. */
 export const setTutResolve = (r: Resolve) => { resolve = r; };
-const SLOT_RE = /\{(hero|room|condition|item|cause)\}/g;
+const SLOT_RE = /\{(hero|room|condition|item|cause|zone)\}/g;
 /** A callout's words now: the first variant whose test holds and whose slots all have values, else its plain body. */
 export function tutWords(id: string, arg = ''): { title: string; body: string; variant: number; slots: Record<string, string> } {
   const d = TUT[id], vs = d.variants ?? [];

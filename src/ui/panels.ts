@@ -9,9 +9,9 @@ import { T } from '../config/tuning';
 import { soundCues, soundStatus } from './audio';
 import {  S, type BagEntry, type Item, type Hero, type HeroId } from '../core/state';
 import { PK } from 'virtual:pagekit';
-import { ABILITIES, HOTKEYS, HERO_COLORS, heroRole, HOME_POSITIONS, AURAS, HERO_NAME, HERO_CLASS, heroLabel } from '../data/heroes';
+import { ABILITIES, HOTKEYS, HERO_COLORS, heroRole, HERO_NAME, HERO_CLASS, heroLabel } from '../data/heroes';
 import { autocastBought, autocastOn } from '../systems/tree';
-import { positionOf, outOfPosition, aurasOn } from '../systems/positions';
+import { positionOf } from '../systems/positions';
 import { LEGEND_BY_ID, SET_BY_ID } from '../data/legendaries';
 import { legendOn, setPieces, canWear } from '../systems/gear';
 import { pacingLine } from '../systems/pacing';
@@ -106,11 +106,11 @@ export function tooltipHtml(): string {
     if (!h) return '';
     const st = heroStats(h);
     if (parts[0] === 'hero') {
-      const r = heroRole(h.id, S.g.heroes.some(x => x.id === 'rogue')), [a0, b0] = HOME_POSITIONS[h.id], out = outOfPosition(h);
-      const gives = aurasOn(h).map(g => `Next to ${heroLabel(g)}, he ${AURAS[g].gives} (${AURAS[g].name}).`).join(' ');
-      // name on line 1, the class on line 2 in the class colour (cast of 2026-11-27); the position moved to the note
+      const r = heroRole(h.id, S.g.heroes.some(x => x.id === 'rogue'));
+      // name on line 1, the class on line 2 in the class colour (cast of 2026-11-27). The game draws this card from rpgView's zoneLines
+      // (main.ts rpgTipNow, #318); this DOM box is only the fallback before the renderer is up.
       body = `<div class="tt-name" style="color:${HERO_COLORS[h.id]}">${h.name}</div><div class="tt-class" style="color:${clsHex(h.id)}">${HERO_CLASS[h.id]}</div><div>${r.role}</div>
-        <div class="tt-sub" ${out ? 'style="color:#ff8a80"' : ''}>${out ? `Spot ${positionOf(h)} in the marching order: the wrong place for him, so he ${h.id === 'healer' ? 'heals' : 'hits'} at ${Math.round(T.OUT_OF_POSITION_MULT * 100)}%. ` : `Spot ${positionOf(h)} in the marching order. `}He works best in spots ${a0} to ${b0} (1 is the front). Drag a hero onto another to swap them.</div>${gives ? `<div class="tt-sub" style="color:#9fe08a">${gives}</div>` : ''}`;
+        <div class="tt-sub">Spot ${positionOf(h)} of ${S.g.heroes.length}. Drag him onto another hero to swap them.</div>`;
     } else if (h.downed) {   // a dead hero's skill (#235): what it is, not what it would do
       body = `<div class="tt-name" style="color:${HERO_COLORS[h.id]}">${HERO_NAME[h.id]} · down</div><div>Skills return on revive.</div>`;
     } else {

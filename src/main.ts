@@ -30,7 +30,7 @@ import { DOWN_LOOK, heroFell } from './systems/downfx';
 import { musicOn, toggleMusic, wipePrefs, pointerPref, togglePointerPref, launchSeenPref } from './ui/prefs';
 import { nightHeld, nudgeLetsGo, nudgeAge, letsGoHint } from './ui/hold';
 import * as hold from './ui/hold';
-import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS } from './data/heroes';
+import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS, heroRole } from './data/heroes';
 import { queueAbility, abilityUnlocked, abilitiesLocked } from './systems/battle';
 import { ptrInit, ptrTick, ptrRefused, ptrInfo, ptrModeChanged, ptrSheet, ptrSprite, type PtrZone, type PtrBase } from './ui/pointer';
 import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem, discardItem, discardYes, discardKeep } from './systems/bag';
@@ -74,7 +74,7 @@ import { toggleAutocast, buyNode, respec } from './systems/tree';
 import type { NodeId } from './data/trees';
 import type { HeroId, Slot } from './core/state';
 import { setRpgTip, rpgTipShown, type RpgTip } from './render/liveRpg';
-import { setPanelPtr, setFieldPtr, shakeDx } from './render/rpgView';
+import { setPanelPtr, setFieldPtr, shakeDx, zoneLines } from './render/rpgView';
 import { canWear } from './systems/gear';
 import { drawLiveRpg, liveHitAt, liveShown, livePointer, liveDragStart, liveDragEnd, liveDragging, drawLivePanel, panelHitAt, panelNopeAt, livePanelShown, liveDrewAt, liveHitsNow, panelHitsNow } from './render/liveRpg';
 import { PK } from 'virtual:pagekit';
@@ -127,7 +127,7 @@ import { autoSalvageTip } from './render/tips';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? stillImage(CAUGHT_ART) : null), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, prologue: { on: proOn, step: proStep, view: () => prologueView(), hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
+(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? stillImage(CAUGHT_ART) : null), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, prologue: { on: proOn, step: proStep, view: () => prologueView(), hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id) }, zoneLines, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
@@ -1360,7 +1360,7 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'plot': return live(h => h.act === 'townSpot' && h.arg === arg);
     case 'treeTab': return panel(h => h.act === 'townTab' && h.arg === 'tree');
     case 'flow': return frameOf('rpgArea', 334, 232, [3, 17, 72, 9]);
-    case 'outHero': return live(h => h.act === 'hero' && h.arg === arg);
+    case 'zoneMark': { const i = hero(arg), h = liveHitsNow().find(x => x.act === 'heroTab' && String(x.arg) === String(i)); return h ? frameOf('rpgArea', 334, 232, [h.x - 2, h.y - 2, 7, 7]) : null; }   // #318: his mark on the bar (hud.js zoneMark)
     case 'trash': return panel(h => h.act === 'trash');
     case 'taskExcel': return desk(h => h.act === 'showExcel');
     case 'taskRpg': return desk(h => h.act === 'showRpg');
@@ -1632,7 +1632,8 @@ function rpgTipNow(): RpgTip | null {
     const L = itemTipLines(k); return L ? { area: hover.area as 'ba' | 'sp', x: hover.ax, y: hover.ay, w: 132, lines: L } : null; }
   if (!k || hover.src !== 'rpg' || !/^(text|skill|hero):|^(autosalvage|trash)$/.test(k)) return null;
   const text = k.startsWith('text:') ? k.slice(5) : k === 'autosalvage' ? autoSalvageTip() : k === 'trash' ? TRASH_TIP : '';
-  const lines: [string, string][] = text ? cardLines(text) : htmlLines(tooltipHtml());
+  const heroI = k.startsWith('hero:') ? S.g.heroes[Number(k.slice(5))] : undefined;   // a party card (#318): name, class, role, his two bonuses
+  const lines: [string, string][] = text ? cardLines(text) : heroI ? [['h', heroI.name], ['c', HERO_CLASS[heroI.id]], ['b', heroRole(heroI.id).role], ...zoneLines(heroI)] : htmlLines(tooltipHtml());
   const dock = hover.area === 'ba' && k.startsWith('skill:') ? 'band' as const : undefined;   // #259: a skill's tip stays off the fight
   return lines.length ? { area: hover.area as 'ba' | 'sp', x: hover.ax, y: hover.ay, w: hover.area === 'sp' ? 132 : 150, dock, lines } : null;
 }

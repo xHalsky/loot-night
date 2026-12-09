@@ -28,7 +28,7 @@ import { POS_X, ENEMY_SLOTS, MID_SLOT, HEAD_Y } from '../core/arena';
 import { dropFromKill } from './loot';
 import { dropGold } from './gold';
 import { layFallen } from './corpses';
-import { positionMult, auraTaken, auraCrit, auraCd, heroById, hookLine, shoveLine } from './positions';
+import { zoneTaken, zoneCrit, zoneCd, zoneDmg, zoneSkill, martyr, heroById, hookLine, shoveLine } from './positions';
 import { legendOn, setOn } from './gear';
 import { skillOwned, rule, heroFx, autocastOn } from './tree';
 import { boysSay, boysNoteDown } from './boys';
@@ -203,8 +203,8 @@ function castAbility(h: Hero, slot: number, manual = false) {
   const me = heroCenter(S.g.heroes.indexOf(h));
   const st = heroStats(h);
   const mult = heroDamageMult(h) * (h.id === 'mage' && setOn('mage', 'embervow', 2) ? 1 + T.SET_EMBERVOW_SKILL : 1)   // Embervow: skill damage
-    * (1 + heroFx(h, 'skillDmg'));   // Spellpower (tree)
-  st.crit += auraCrit(h) + (h.nextCrit ? 1000 : 0);   // the rogue's keen eye (marching order); Nightglass's next crit
+    * (1 + heroFx(h, 'skillDmg')) * zoneSkill(h);   // Spellpower (tree); Point blank (front, #318)
+  st.crit += zoneCrit(h) + (h.nextCrit ? 1000 : 0);   // Lookout (the rogue at the back, #318); Nightglass's next crit
   h.nextCrit = false;
   h.queued = null;
   attacker = h; statSrc = `${h.id}:${ABILITIES[h.id][slot].name}`; castMan = manual;
@@ -318,8 +318,8 @@ function castUlt(h: Hero, st: ReturnType<typeof heroStats>, mult: number, me: { 
 
 /** Who is acting right now (for crit damage from his tree). */
 let attacker: Hero | null = null;
-/** The priest's healing power: his position, Dawnward, Grace and Mercy. */
-const healPow = (h: Hero) => positionMult(h) * dawnward() * (1 + heroFx(h, 'healOut'));
+/** The priest's healing power: Dawnward, Grace and Mercy. */
+const healPow = (h: Hero) => dawnward() * (1 + heroFx(h, 'healOut'));
 /** How long a Chill lasts: Lingering Chill doubles it, Elementalist adds 25%. */
 const chillSec = () => T.MARK_SEC * (rule('mage', 'lingering') ? T.RULE_LINGER : 1) * (1 + heroFx(heroById('mage'), 'elemDur'));
 /** Damage taken under Ward: Bastion makes it soak more. */
@@ -352,7 +352,7 @@ const mostHurt = () => aliveHeroes().sort((a, b) => a.hp / maxHp(a) - b.hp / max
 
 function heroDamageMult(h?: Hero): number {
   const n = N();
-  return n.flow * (n.guilt > 0 ? 1 - T.GUILT_DMG : 1) * curioDmgMult() * blessPow('shrine', T.BLESS_SHRINE_DMG) * (h ? positionMult(h) : 1) * (1 + heroFx(h, 'dmg'))
+  return n.flow * (n.guilt > 0 ? 1 - T.GUILT_DMG : 1) * curioDmgMult() * blessPow('shrine', T.BLESS_SHRINE_DMG) * (h ? zoneDmg(h) : 1) * (1 + heroFx(h, 'dmg'))
     * (h?.id === 'mage' && n.sulk > 0 ? 1 - T.CURIO_SULK_DMG : 1);   // the mage read the guild bank log
 }
 
@@ -476,7 +476,7 @@ function heroAct(h: Hero, skill = false) {
   const me = heroCenter(S.g.heroes.indexOf(h));
   if (!loudOnce) n.noise = Math.min(100, n.noise + T.NOISE_ACTION);
   const st = heroStats(h);
-  st.crit += auraCrit(h) + (h.nextCrit ? 1000 : 0);
+  st.crit += zoneCrit(h) + (h.nextCrit ? 1000 : 0);
   h.nextCrit = false;
   attacker = h; statSrc = `${h.id}:auto`;
   const mult = heroDamageMult(h);
@@ -537,7 +537,7 @@ function attackHero(e: Enemy, atk: number) {
   const over = e.aliveSec - T.FURY_AFTER_SEC;
   if (over > 0) raw *= 1 + T.FURY_PER_SEC * over;
   if (n.ward > 0) raw *= wardTaken();
-  raw *= auraTaken(target);   // the Knight's shield wall covers the hero behind him
+  raw *= zoneTaken(target);   // front and back (#318): Hold the line, Rearguard, Point blank's cost
   const armor = st.armor * (n.sanctuary! > 0 ? 1 + T.RULE_SANCTUARY_ARMOR : 1) * (target.id === 'knight' && n.taunt > 0 && rule('knight', 'holdTheLine') ? 1 + T.RULE_HOLD_ARMOR : 1);
   const dmg = Math.max(1, Math.round(raw * rand(0.9, 1.1) - armor * 0.5));
   const i = S.g.heroes.indexOf(target);
@@ -545,6 +545,7 @@ function attackHero(e: Enemy, atk: number) {
   juice('hurt', heroCenter(i), 1, { hero: i });   // #192: he takes it: a red flash, knocked back
   sfx.hurt(role === 'healer' ? 'hex' : e.defId === 'bat' || role === 'swarm' ? 'bite' : 'hurt');   // its own blow (#155)
   floatText(heroCenter(i).x + rand(-6, 6), heroNumY, `-${fmtNum(dmg)}`, '#ff8a80');
+  martyr(target, dmg, maxHp);   // Martyr (the priest at the front, #318): his hit heals the others; he was up when it landed
   hurtHero(target, dmg);
   reflect(e, dmg);
   if (target === knight && n.taunt > 0 && e.marks?.taunted! > 0 && legendOn('tithe')) {   // The Tithe
@@ -723,7 +724,7 @@ function dots(dt: number) {
 /** A skill's cooldown for this hero right now, every reduction in (the cast sets it; the skill's tooltip shows it, #263). */
 export function cooldownOf(h: Hero, slot: number): number {
   const n = N(), extraCd = (h.id === 'mage' && slot === 1 && rule('mage', 'inferno') ? T.RULE_INFERNO_CD : 0);
-  return (ABILITIES[h.id][slot].cd + extraCd) * (1 - heroFx(h, 'cd')) * (h.id === 'rogue' && slot === 1 && rule('rogue', 'shiv') ? 1 - T.RULE_SHIV : 1) * auraCd(h) * (1 - CD_PCT[S.g.furniture.library ?? 0]) * (1 - T.BLESS_PILGRIM_CD) ** blessCount('pilgrim') * (n.cond === 'flooded' ? 1 + T.COND_FLOODED_CD : 1) * partyCdMult();
+  return (ABILITIES[h.id][slot].cd + extraCd) * (1 - heroFx(h, 'cd')) * (h.id === 'rogue' && slot === 1 && rule('rogue', 'shiv') ? 1 - T.RULE_SHIV : 1) * zoneCd(h) * (1 - CD_PCT[S.g.furniture.library ?? 0]) * (1 - T.BLESS_PILGRIM_CD) ** blessCount('pilgrim') * (n.cond === 'flooded' ? 1 + T.COND_FLOODED_CD : 1) * partyCdMult();
 }
 export function tickCooldowns(dt: number) { for (const h of S.g.heroes) h.cd = h.cd.map(c => Math.max(0, c - dt)); }
 export function updateBattle(dt: number): 'victory' | 'wipe' | null {

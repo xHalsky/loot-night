@@ -42,7 +42,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/noise.ts            # Noise by distance and masking
     npx tsx test/pour.ts             # Goblin Fuel drink: careless vs careful pours against the 60%/85% marks
     npx tsx test/routes.ts           # route choice: every feature and condition, the away pick (never a map)
-    npx tsx test/positions.ts        # marching order and Hixx: auras, swaps, Hook and Shove, EXECUTE by position
+    npx tsx test/positions.ts        # marching order and Hixx: front and back (#318), swaps, Hook and Shove, EXECUTE by position
+    npx tsx test/scripts/zonebench.ts [n]  # a controlled fight bench for the default order (runs in an older tree too: compare)
     npx tsx test/runend.ts           # a night's end mid-run: Sleep banks, dawn and unplugged lose it, the warnings
     npx tsx test/loot.ts             # loot rules: affix lines, legendaries and sets (every rule)
     npx tsx test/tree.ts             # skill trees: costs, pairs, the ultimate's 6, respec, autocast, rules and stats
@@ -52,6 +53,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building
     python3 test/scripts/campaign.py 8 4     # NIGHTS=4 bot campaigns: city builds per night (sim.ts NIGHTS=n)
     python3 test/photoart.py         # her two selfies and the towel as AI placeholder pictures: crop, window and right screen 1:1; `release` checks the fallback art (0.221.0)
+    python3 test/zones.py            # front and back in Chrome: a drag across zones, the marks, flash, float, the zone Pointer, the cards (ZK=3 for x3)
     python3 test/weekmap.py          # the week-one map picture: 334 x 232, only Moonwell 32, the pass reproduces it byte for byte (#317)
     python3 test/prologue.py         # the opener: title, opener, launch; the menu (mouse, arrows, Space, 1 and 2), the typing, the bank, the sound (#271)
     python3 test/sceneframe.py       # the scene frame as a reusable piece: card fields hidden, the art 1:1 in its own colours (0.200.0)

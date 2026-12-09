@@ -1,4 +1,4 @@
-# Marching order (#52, 1.6) and Hixx (1.7): the four in a fight with auras, a hovered hero's card after a Hook,
+# Marching order (#52, 1.6) and Hixx (1.7): the four in a fight with their zone marks (#318), a hovered hero's card after a Hook,
 # a drag in progress, Shove's wind-up. Writes test/shots/positions_*.png (the battle area at x2).
 import asyncio, os
 from playwright.async_api import async_playwright

@@ -1,5 +1,5 @@
-// Marching order (#52, 1.6) and Hixx (1.7) acceptance test: default orders and Hixx joining on night 2, home
-// positions, the four auras, swaps (1 s without acting), Hook and Shove, EXECUTE by position, Smoke Bomb, Heist, Backstab, and
+// Marching order (#52, 1.6) and Hixx (1.7) acceptance test: default orders and Hixx joining on night 2, front and back (#318:
+// every pair at the front, the three-hero save, the tree node, Martyr), swaps (1 s without acting), Hook and Shove, EXECUTE by position, Smoke Bomb, Heist, Backstab, and
 // when the line breakers come. npx tsx test/positions.ts
 (globalThis as any).localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 import { T } from '../src/config/tuning';
@@ -9,7 +9,8 @@ import { travelToDungeon } from '../src/systems/dungeon';
 import { updateBattle, spawnBattle, queueAbility } from '../src/systems/battle';
 import { updateMeters } from '../src/systems/meters';
 import { maxHp } from '../src/systems/stats';
-import { swapHeroes, hookLine, shoveLine, outOfPosition, positionMult, auraTaken, auraCrit, auraCd, auraRegen, ensureParty, heroById } from '../src/systems/positions';
+import { swapHeroes, hookLine, shoveLine, zoneOf, zoneOn, zoneTaken, zoneDmg, zoneSkill, zoneCrit, zoneCd, zoneRegen, martyr, zoneMove, zoneLines, ensureParty, heroById } from '../src/systems/positions';
+import { HERO_NAME } from '../src/data/heroes';
 
 let fail = 0;
 const ok = (c: boolean, what: string) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fail++; };
@@ -27,21 +28,70 @@ ok(order() === 'knight,rogue,mage,healer' && H('rogue').level === 2, `an old sav
 ok(N().log.some(l => l.text.startsWith('Hixx (Rogue) joined')), 'an old save: a feed line says Hixx joined');
 swapHeroes(2, 3); ensureParty(); ok(order() === 'knight,rogue,healer,mage', `after that the order is the player's: ${order()}`);
 
-// home positions and the 0.7
+// front and back (#318): spots 1 and 2 the front, 3 and 4 the back; each hero's bonus for his zone, none while he is down
 night(2);
-ok(!S.g.heroes.some(outOfPosition), 'the default order is in position');
+const near = (a: number, b: number) => Math.abs(a - b) < 1e-9;
+/** What each hero's bonuses do right now, read through the rule functions (not through zoneOn alone). */
+function effects() {
+  const k = H('knight'), r = H('rogue'), m = H('mage'), back = S.g.heroes.find(h => zoneOf(h) === 'back' && h.id !== 'knight')!;
+  return {
+    holdTheLine: zoneOn('knight', 'front') && near(zoneTaken(k), 1 - T.ZONE_KNIGHT_FRONT_TAKEN),
+    rearguard: near(zoneTaken(back), 1 - T.ZONE_KNIGHT_BACK_TAKEN),
+    cutthroat: near(zoneDmg(r), 1 + T.ZONE_ROGUE_FRONT_DMG),
+    lookout: S.g.heroes.every(h => zoneCrit(h) === T.ZONE_ROGUE_BACK_CRIT),
+    pointBlank: near(zoneSkill(m), 1 + T.ZONE_MAGE_FRONT_SKILL) && zoneTaken(m) > 1,
+    focus: S.g.heroes.every(h => near(zoneCd(h), 1 - T.ZONE_MAGE_BACK_CD)),
+    martyr: zoneOn('healer', 'front'), sanctuary: zoneOn('healer', 'back'),
+  };
+}
+const FRONT: Record<string, string> = { knight: 'holdTheLine', rogue: 'cutthroat', mage: 'pointBlank', healer: 'martyr' };
+const BACK: Record<string, string> = { knight: 'rearguard', rogue: 'lookout', mage: 'focus', healer: 'sanctuary' };
+const ids = ['knight', 'rogue', 'mage', 'healer'];
+for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+  const fr = [ids[i], ids[j]], bk = ids.filter(x => !fr.includes(x));
+  S.g.heroes = [...fr, ...bk].map(id => H(id));
+  const e = effects() as Record<string, boolean>;
+  const want = new Set([...fr.map(x => FRONT[x]), ...bk.map(x => BACK[x])]);
+  const right = Object.keys(e).every(key => e[key] === want.has(key));
+  ok(right, `front ${fr.join(' + ')}: ${[...want].join(', ')} on, the rest off` + (right ? '' : ' ' + JSON.stringify(e)));
+}
+S.g.heroes = ['knight', 'rogue', 'mage', 'healer'].map(id => H(id));
+ok(S.g.heroes.map(zoneOf).join(',') === 'front,front,back,back', 'the default order: knight and rogue at the front, mage and priest at the back');
+// the three-hero save: front spots 1 and 2, back spot 3
+{ const keep = S.g.heroes; S.g.heroes = [H('knight'), H('healer'), H('mage')];
+  ok(zoneOf(H('mage')) === 'back' && zoneOf(H('healer')) === 'front' && zoneOn('mage', 'back') && zoneOn('healer', 'front') && !zoneOn('rogue', 'back') && zoneCrit(H('knight')) === 0, 'three heroes: spots 1 and 2 the front, spot 3 the back; the missing rogue gives nothing');
+  S.g.heroes = keep; }
+// a downed hero gives nothing
+H('rogue').downed = true; ok(!zoneOn('rogue', 'front') && near(zoneDmg(H('rogue')), 1), 'a downed rogue: no Cutthroat'); H('rogue').downed = false;
+S.g.heroes = [H('knight'), H('healer'), H('mage'), H('rogue')];
+H('rogue').downed = true; ok(S.g.heroes.every(h => zoneCrit(h) === 0), 'a downed rogue at the back: no Lookout for anyone'); H('rogue').downed = false;
+H('mage').downed = true; ok(S.g.heroes.every(h => zoneCd(h) === 1), 'a downed mage: no Focus'); H('mage').downed = false;
+// Sanctuary: every living hero regenerates, the downed do not
+S.g.heroes = ['knight', 'rogue', 'mage', 'healer'].map(id => H(id));
+for (const h of S.g.heroes) h.hp = 10; H('rogue').downed = true; H('rogue').hp = 0;
+zoneRegen(1, maxHp);
+ok(near(H('knight').hp, 10 + maxHp(H('knight')) * T.ZONE_PRIEST_BACK_REGEN) && near(H('healer').hp, 10 + maxHp(H('healer')) * T.ZONE_PRIEST_BACK_REGEN) && H('rogue').hp === 0, 'Sanctuary: every living hero regenerates, the downed one does not');
+H('rogue').downed = false;
+// Martyr: the others share 30% of his hit; never him, never the downed
+S.g.heroes = [H('healer'), H('knight'), H('rogue'), H('mage')];
+for (const h of S.g.heroes) h.hp = 10; H('mage').downed = true; H('mage').hp = 0;
+martyr(H('healer'), 100, maxHp);
+ok(near(H('knight').hp, 10 + 15) && near(H('rogue').hp, 10 + 15) && H('healer').hp === 10 && H('mage').hp === 0 && H('mage').downed, `Martyr: 30 HP split between the two living others (15 each), not him, not the downed (${H('knight').hp}, ${H('rogue').hp}, ${H('healer').hp}, ${H('mage').hp})`);
+martyr(H('knight'), 100, maxHp); ok(near(H('rogue').hp, 25), "Martyr: only his own hits count");
+H('mage').downed = false;
+S.g.heroes = ['knight', 'rogue', 'mage', 'healer'].map(id => H(id));
+for (const h of S.g.heroes) h.hp = maxHp(h);
+// the cards: two lines, the active one with the +, never another hero's name
+{ const L = zoneLines(H('knight'));
+  ok(L[0][0] === '+' && L[0][1] === 'At the front: he takes 25% less damage.' && L[1][0] !== '+' && L[1][1] === 'At the back: heroes in spots 3 and 4 take 20% less damage.' && L[2][1] === 'Spot 1 of 4. Drag him onto another hero to swap them.', `the knight's card: ${JSON.stringify(L)}`);
+  const all = S.g.heroes.flatMap(h => zoneLines(h).map(l => l[1])).join(' | ');
+  ok(!Object.values(HERO_NAME).some(nm => all.includes(nm)), 'no card line names a hero');
+  ok(!/—/.test(all) && !/rank|position number/i.test(all), 'no em dash, no "rank"');
+  H('rogue').downed = true; const D = zoneLines(H('rogue')); ok(D.every(l => l[0] !== '+') && D.some(l => l[1] === "Down: no bonus until he's back up."), 'downed: no line active, "Down: no bonus until he\'s back up."'); H('rogue').downed = false; }
 swapHeroes(0, 2);   // in town: free, no walk
 ok(order() === 'mage,rogue,knight,healer' && !S.g.heroes.some(h => h.moving), `a swap in town is free: ${order()}`);
-ok(outOfPosition(H('mage')) && positionMult(H('mage')) === T.OUT_OF_POSITION_MULT && outOfPosition(H('knight')), 'mage at position 1 and knight at position 3 are out of position (x0.7)');
+ok(zoneOn('mage', 'front') && zoneOn('knight', 'back') && H('mage').zflash === T.ZONE_FLASH_SEC && H('knight').zflash === T.ZONE_FLASH_SEC && !H('rogue').zflash, 'a swap across zones: both bonuses flip and both marks flash; the others do not');
 swapHeroes(0, 2);
-
-// auras
-ok(auraTaken(H('rogue')) === 1 - T.AURA_KNIGHT_TAKEN && auraTaken(H('mage')) === 1, "the Knight's wall covers only the hero behind him");
-ok(auraCrit(H('knight')) === T.AURA_ROGUE_CRIT && auraCrit(H('mage')) === 0, "Hixx's crit goes to the hero in front of him");
-ok(auraCd(H('rogue')) === 1 - T.AURA_MAGE_CD && auraCd(H('knight')) === 1, "Hudzor's haste goes to the hero in front of him");
-H('mage').hp = 10; H('knight').hp = 10; auraRegen(10, maxHp);
-ok(H('mage').hp > 10 && H('knight').hp === 10, "Arkbishop's blessing: the mage in front regenerates, the knight two positions up does not");
-H('rogue').downed = true; ok(auraCrit(H('knight')) === 0, 'a downed hero gives no aura'); H('rogue').downed = false;
 
 // a swap in the dungeon: both walk for SWAP_SEC and don't act
 night(2); for (const h of S.g.heroes) h.level = 5; fight();
@@ -54,9 +104,17 @@ tick(0.6); ok(!k.moving && !r.moving, 'after SWAP_SEC they are in place');
 
 // Hook and Shove
 night(2); fight();
+{ const seq = zoneMove.seq;
 hookLine(); ok(order() === 'healer,knight,rogue,mage' && S.g.heroes.every(h => h.moving), `Hook: the last to the front, the others back one: ${order()}`);
+ok(zoneOn('healer', 'front') && !zoneOn('healer', 'back') && zoneOn('rogue', 'back') && !zoneOn('rogue', 'front') && zoneOn('mage', 'back') && zoneOn('knight', 'front') && zoneMove.seq === seq + 2, 'Hook: in the same frame the priest has Martyr and the rogue Lookout (two heroes changed zone)'); }
 night(2); fight();
+{ const seq = zoneMove.seq;
 shoveLine(); ok(order() === 'rogue,knight,mage,healer', `Shove: position 1 and 2 trade places: ${order()}`);
+ok(zoneOn('rogue', 'front') && zoneOn('knight', 'front') && zoneMove.seq === seq, 'Shove: spots 1 and 2 are both the front, no zone changes'); }
+night(2); fight(); swapHeroes(0, 2); swapHeroes(1, 3); for (const h of S.g.heroes) h.moving = undefined;   // mage, healer, knight, rogue
+{ const seq = zoneMove.seq; shoveLine(); ok(order() === 'healer,mage,knight,rogue' && zoneMove.seq === seq && zoneOn('healer', 'front'), 'Shove inside the front: the bonuses stay'); }
+night(2); fight(); S.g.heroes = [H('knight'), H('rogue'), H('mage')];   // a three-hero line (no priest), Hook: the mage to the front
+{ hookLine(); ok(order() === 'mage,knight,rogue' && zoneOn('mage', 'front') && zoneOn('rogue', 'back') && near(zoneSkill(H('mage')), 1 + T.ZONE_MAGE_FRONT_SKILL) && S.g.heroes.every(h => zoneCrit(h) === T.ZONE_ROGUE_BACK_CRIT), 'Hook in a three-hero line: Point blank and Lookout at once'); }
 
 // EXECUTE names a position: whoever stands there takes it
 night(2); for (const h of S.g.heroes) h.level = 8; travelToDungeon(); N().floor = 15; spawnBattle(15, true, false); N().phase = 'battle';

@@ -94,7 +94,7 @@ async def main():
         await shot('loot', drop); await shot('hold', drop)
         await go('lootTake|' + drop); await pg.wait_for_timeout(1200)
         await shot('gear', await ev("(L.tut.hits().panel.find(h => h.act === 'bagCell') || {}).arg || ''")); await shot('bagfull')
-        await shot('outpos', await ev("(L.tut.hits().live.find(h => h.act === 'hero') || {}).arg || ''"))
+        await shot('zone', 'mage')   # #318: the zone Pointer at the mage's mark (it replaced outpos)
         # ---- the floor map
         await go('dbgFloor'); await until("n.phase === 'mapChoice'", 30)
         await pg.wait_for_timeout(600); await shot('path'); await shot('bank')

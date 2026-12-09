@@ -362,12 +362,22 @@ export const T = {
   SMOKE_SEC: 4, SMOKE_MISS: 0.5,  // Smoke Bomb: enemies miss this share of their attacks
   HEIST_SEC: 8,                   // Heist (ultimate): every kill drops an item for this long
   // Marching order (#52, 1.6; docs/design/dungeon.md): position 1 is the front
-  OUT_OF_POSITION_MULT: 0.7,          // damage and healing of a hero outside his home positions
   SWAP_SEC: 1,                    // a swap: both heroes stop acting while they pass each other (Hook and Shove too)
-  AURA_KNIGHT_TAKEN: 0.25,        // Knight: the hero directly behind takes this much less damage
-  AURA_ROGUE_CRIT: 10,            // the rogue: the hero directly in front gets this much crit
-  AURA_MAGE_CD: 0.1,              // the mage: the hero directly in front gets this much shorter cooldowns
-  AURA_PRIEST_REGEN: 0.01,        // the priest: the heroes in front and behind regenerate this share of max HP a second (in the dungeon)
+  // Front and back (#318; claude/loot-night-formation.md): spots 1 and 2 are the front, 3 and 4 the back (a 3-hero party: spot 3).
+  // Each hero has one bonus per zone, the one for his zone on while he is up. A tree node (Shield Brother, Sly, Mentor, Halo) makes
+  // both of his bonuses ZONE_TREE stronger (the upside only: Point blank's extra damage taken stays). Normal enemy hits only, as the
+  // auras were: a boss's Smash and EXECUTE (a share of max HP) are not changed by them.
+  ZONE_KNIGHT_FRONT_TAKEN: 0.25,  // Hold the line: he takes this much less damage
+  ZONE_KNIGHT_BACK_TAKEN: 0.2,    // Rearguard: heroes in spots 3 and 4 take this much less damage (him too)
+  ZONE_ROGUE_FRONT_DMG: 0.25,     // Cutthroat: his hits (autos and skills) deal this much more
+  ZONE_ROGUE_BACK_CRIT: 8,        // Lookout: every hero gets this much crit (points)
+  ZONE_MAGE_FRONT_SKILL: 0.4,     // Point blank: his skills deal this much more
+  ZONE_MAGE_FRONT_TAKEN: 0.25,    //   ...and he takes this much more damage
+  ZONE_MAGE_BACK_CD: 0.1,         // Focus: every hero's cooldowns this much shorter
+  ZONE_PRIEST_FRONT_HEAL: 0.3,    // Martyr: each hit he takes heals the other living heroes for this share of it, split evenly
+  ZONE_PRIEST_BACK_REGEN: 0.005,  // Sanctuary: every hero regenerates this share of max HP a second (in the dungeon)
+  ZONE_TREE: 0.5,                 // the tree node: both of his bonuses this much stronger (x1.5)
+  ZONE_FLASH_SEC: 0.3,            // a hero changed zone: his mark on the bar flashes pale this long
   LINE_BREAK_FROM: 6,             // from this floor an encounter may bring a Ghoul (Hook) or a Brute (Shove)
   LINE_BREAK_CHANCE: 0.35,        // per encounter, not on boss fights
   LINE_BREAK_FIRST: 2, LINE_BREAK_EVERY: 4,   // its first move on its 2nd action, then every 4th

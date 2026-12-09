@@ -1,37 +1,24 @@
 // ===========================================================================
-// Marching order (handoff 1.6, #52) and run blessings (1.5b): positions, home positions, auras, the swap,
+// Marching order (handoff 1.6, #52) and run blessings (1.5b): positions, the zone marks (#318), the swap,
 // the Hook that breaks the line, and the tooltips. Position 1 is the front (right in the picture,
 // left in the skill bar). Keys belong to the hero, not to the position.
 // ===========================================================================
 const HNAME = { knight: 'Dutch', rogue: 'Hixx', mage: 'Hudzor', priest: 'Arkbishop' };
-// auras: a 5x5 glyph in the giver's class colour, sitting between giver and receiver in the skill bar
-const AURA = {
-  knight: { back: true, g: ['55555', '56M65', '56665', '.565.', '..5..'], line: 'takes 25% less damage' },
-  rogue: { front: true, g: ['..C..', '..C..', 'CCYCC', '..C..', '..C..'], line: 'gets +10% crit' },
-  mage: { front: true, g: ['.XXX.', 'XvMvX', 'XvMMX', 'XvvvX', '.XXX.'], line: 'gets 10% shorter cooldowns' },
-  priest: { front: true, back: true, g: ['..O..', '..O..', 'OOYOO', '..O..', '..O..'], line: 'regenerates 1% HP per second' },
-};
-function auraGlyphs(ids, hps, gx, y0) {
-  for (let n = 0; n < ids.length - 1; n++) {
-    const a = ids[n], b = ids[n + 1], gl = [];
-    // a downed hero's aura is off (#235): its glyph stays, grey (it was gone; now you see what you lost)
-    if (AURA[a].back) gl.push([AURA[a].g, hps[n] <= 0]);       // the one in front gives to the one behind
-    if (AURA[b].front) gl.push([AURA[b].g, hps[n + 1] <= 0]);  // the one behind gives to the one in front
-    const x = gx[n] + 76, ys = gl.length === 2 ? [y0 + 8, y0 + 16] : [y0 + 12];
-    gl.forEach(([g, off], k) => {
-      const y = ys[k];
-      rectI(x - 1, y - 1, 7, 7, P.void); putI(x - 1, y - 1, P.u2); putI(x + 5, y - 1, P.u2); putI(x - 1, y + 5, P.u2); putI(x + 5, y + 5, P.u2);
-      g.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.') putI(x + i, y + j, off ? ashAt(PAL_LAB[P[PX[c]]][0] * 0.75, 0, 0, false) : P[PX[c]]); }));
-    });
-  }
+// front and back (#318; claude/loot-night-formation.md): a zone mark in his portrait's top-left corner, a 7x7 void plate with a 5x5 bone
+// chevron pointing right (toward the enemies) at the front, left at the back; grey when he is down, pale for a moment when he
+// changed zone. A placeholder look, for Pawel's approval.
+const ZONE_CHEV = ['XX...', '.XX..', '..XX.', '.XX..', 'XX...'];
+function zoneMark(x, y0, id, st) {
+  const z = st.zones && st.zones[id];
+  if (!z) return;
+  const px = x - 2, py = y0 + 1, down = !!(st.zdown && st.zdown.includes(id)), flash = st.zflash && st.zflash.includes(id);
+  rectI(px, py, 7, 7, flash && !down ? P.pale : P.void);   // the flash: the plate goes pale, the chevron dark, for ZONE_FLASH_SEC
+  const col = down ? ashAt(PAL_LAB[P.u6][0] * 0.6, 0, 0, false) : flash ? P.void : P.u6;
+  const left = z === 'back';
+  ZONE_CHEV.forEach((r, j) => [...r].forEach((c, i) => { if (c === 'X') putI(px + 1 + (left ? 4 - i : i), py + 1 + j, col); }));
 }
-// marks on a hero's group: out of position (crimson tab under the portrait), stopped while swapping
+// marks on a hero's group: stopped while swapping
 function positionMarks(x, y0, id, n, st, t) {
-  if (st.outpos && st.outpos.includes(id)) {
-    const tx = x + 3, ty = y0 + 21;
-    rectI(tx, ty, 16, 7, P.crimson); rectI(tx, ty + 6, 16, 1, P.wine);
-    text(st.outLabel || 'x0.7', tx + 8, ty + 1, 'tiny', P.moon, { align: 'c' });
-  }
   if (st.stopped && st.stopped.includes(id)) {
     for (let j = y0 + 6; j < y0 + 24; j++) for (let i = x + 28; i < x + 75; i++) if ((i + j) & 1) putI(i, j, P.void);
     const w = measure('swap', 'tiny') + 6, bx = x + 51 - (w >> 1);

@@ -279,6 +279,7 @@ function skillBar(st, t) {
       downGroup(n, x, x + downShake(dn.deny), y0, hero, dn, st, t);
       if (n < HEROES.length - 1) pilasterU(x + 79, y0 + 7, y0 + 23);
       if (st.dropOn === n && typeof positionMarks === 'function') positionMarks(x, y0, hero.id, n, { dropOn: n }, t);
+      if (typeof zoneMark === 'function') zoneMark(x, y0, hero.id, st);   // grey: no bonus while he is down (#318)
       return;
     }
     portrait(hero.id, x, y0 + 3, { selected: sel, downed: hp <= 0 });
@@ -293,9 +294,9 @@ function skillBar(st, t) {
     hero.skills.forEach((sk, k) => skillSlot(x + 28 + k * 16, y0 + 6, sk, hero.keys[k], st, t, k === 2));
     if (n < HEROES.length - 1) pilasterU(x + 79, y0 + 7, y0 + 23);
     if (typeof positionMarks === 'function') positionMarks(x, y0, hero.id, n, st, t);
+    if (typeof zoneMark === 'function') zoneMark(x, y0, hero.id, st);   // front or back (#318)
     if (st.rise && st.rise[hero.id] != null) riseOver(n, x, x, y0, hero, st.rise[hero.id], st, t);   // back on his feet (#235)
   });
-  if (typeof auraGlyphs === 'function' && st.auras !== false) auraGlyphs(order.map((hi) => HEROES[hi].id), order.map((hi) => st.hp[hi]), gx, y0);
   if (st.blocked) {
     // the whole bar blocked, but never a dead hero's group (#235): its plate sits over the longest run of the living
     const span = (n) => [gx[n] - 3, gx[n] + 79];

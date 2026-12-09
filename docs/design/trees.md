@@ -10,7 +10,7 @@ give stats only (`ABILITY_UNLOCK` is gone).
 **A tree** (the same shape for every hero, node ids in brackets): the auto attack as the root, skill 1 (s1), two stats
 that gate skill 2 (g1, g2), skill 2 (s2), on each skill a stat that leads to its rule pair (p1, p2) and the pair (r1a/r1b,
 r2a/r2b: buying one shuts the other, respec frees it), on each skill a stat that leads to its autocast (q1, q2) and the
-autocast (a1, a2), and three stats up the middle to the ultimate (m1 to m3; the last raises the hero's aura). 17 nodes
+autocast (a1, a2), and three stats up the middle to the ultimate (m1 to m3; the last makes the hero's front and back bonuses 50% stronger, #318). 17 nodes
 to buy, 15 at most. **Hixx's tree has two more** (#189): **Light Fingers** (lf1, needs Nimble, his first stat node; in the
 lower right corner, where skill 3's autocast used to be) and **Light Fingers II** (lf2, needs I), autocasts with no
 skill well: always on. "Light Fingers. Hixx takes what's on the floor." (gold, commons and uncommons fly to you by
@@ -26,11 +26,10 @@ count as nodes bought for the cost rule and the ultimate's six. Other heroes' tr
 | Arkbishop (Priest) | Sanctuary: Mend gives the party +20% armor for 5 s / Greater Mend: Mend heals 30% more | Aegis: Ward lasts 3 s longer / Retribution: any enemy hitting a warded hero takes 25% back |
 
 Stats (the class's own; grid doc §6c has the table): Knight Veteran, Brute, Bulwark, Iron Skin, Crushing (Bash +20%),
-Hardened (healing on him +15%), Stalwart, Tower Shield, Shield Brother (his aura 35%); Hixx Nimble, Shadow (dodge
-10%), Keen Eye, Deadly (crits +25% damage), Quick Blades, Lucky, Cutpurse (+15% gold), Ruthless, Sly (aura +15
-crit); Hudzor Focus, Arcane Mind, Pyromancy, Spellpower, Elementalist (Burning and Chill +25% longer), Glass, Ley Lines
-(ultimate +20% faster), Warded, Mentor (aura 15%); Arkbishop Devotion, Faith, Grace, Mercy, Bastion (Ward soaks 20%
-more), Zeal, Shepherd (the party's max HP +5%), Vigil, Halo (aura 1.5% a second).
+Hardened (healing on him +15%), Stalwart, Tower Shield, Shield Brother (his front and back bonuses x1.5); Hixx Nimble, Shadow (dodge
+10%), Keen Eye, Deadly (crits +25% damage), Quick Blades, Lucky, Cutpurse (+15% gold), Ruthless, Sly (his front and back bonuses x1.5); Hudzor Focus, Arcane Mind, Pyromancy, Spellpower, Elementalist (Burning and Chill +25% longer), Glass, Ley Lines
+(ultimate +20% faster), Warded, Mentor (his front and back bonuses x1.5); Arkbishop Devotion, Faith, Grace, Mercy, Bastion (Ward soaks 20%
+more), Zeal, Shepherd (the party's max HP +5%), Vigil, Halo (his front and back bonuses x1.5).
 
 **Costs** `TREE_COST`: stat 10, unlock 30, rule 30, autocast 70, ultimate 30 Souls; Light Fingers I 45 and II 68
 (`TREE_COST_NODE`); each × (1 + `TREE_COST_STEP` 0.15 × nodes already bought in that tree). Souls are one pool for the four trees and the buildings. **Respec** is free

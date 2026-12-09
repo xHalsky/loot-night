@@ -419,10 +419,10 @@ happening.
     (a tree node affordable, the Skill Tree tab), `shop` (Excel just paid and covers a Shop item: "Your Excel pay covers {item}.
     Pick up your phone: Shop."), `snack` (the first snack run's plate: "She's texting, not looking at your screen. Take
     the plate."), `mood` (her first heart lost: "{cause} annoyed her. When the last heart goes, she pulls the plug."),
-    `flow` (Flow's first step up: "{cause} built Flow. Look away and it falls."), `outpos` (a hero first out of
-    position: "{hero} fights at 70%. Drag him onto a hero to swap back."), `bagfull`.
+    `flow` (Flow's first step up: "{cause} built Flow. Look away and it falls."), `zone` (#318: the first time a hero
+    changes zone, at his mark: "{hero} moved to the {zone}. His bonus changed. Hover him to read it."), `bagfull`.
   - **No callout, on purpose:** curios, getting caught, the morning, Excel past its first three cells, enemies, the
-    plan, the Auction House, auras: each says what it is where it is.
+    plan, the Auction House: each says what it is where it is.
   - **The triggers** are `src/systems/tutwatch.ts`: what happened to this player, watched each frame (the systems
     stay as they are; the sims never run it).
 - **The opener** (#271, redrawn on the scene frame in 0.200.0; spec `claude/loot-night-prologue.md` section 1, the look from

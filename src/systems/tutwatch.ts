@@ -4,7 +4,7 @@ import { tut, tutPending, banked, tutTests, tutRan, setTutWatch, setTutResolve }
 import { rules, on } from './week';
 import { canWear } from './gear';
 import { bagFree } from './loot';
-import { outOfPosition } from './positions';
+import { zoneMove, zoneOf, heroById } from './positions';
 import { CITY } from '../data/city';
 import { nodeState } from './tree';
 import { NODES } from '../data/trees';
@@ -30,7 +30,7 @@ import type { NodeId } from '../data/trees';
 // it changes), so a dropped one waits for the next time its trigger happens (rule 3).
 
 let night: Night | null = null;
-let W = { first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, batt: 100, asleep: false, raidOk: false, homeOk: false, bedAsk: false, phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, oop: false, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0 };
+let W = { first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, batt: 100, asleep: false, raidOk: false, homeOk: false, bedAsk: false, phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, zoneSeq: zoneMove.seq, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0 };
 const hearts = (n: Night) => Math.ceil((100 - n.mood) / 20);
 
 /** The cheapest Shop item on tonight's shelves (the Shop opens Monday: For you and For her). */
@@ -59,7 +59,6 @@ tutTests({
   back: { done: () => (N().monitor === 'rpg' && !N().switching) || N().switching?.to === 'rpg', valid: () => true },   // #272: the turn's way back, the same test as `clear`   // #272: the turn's way back, the same test as `clear`
   peek: { done: () => N().peeking || !!N().lean },
   snack: { done: () => N().visit.result !== 'offer', valid: () => N().visit.stage === 'in' && N().visit.kind === 'snack' },
-  outpos: { done: () => !S.g.heroes.some(h => outOfPosition(h)), valid: () => N().location === 'dungeon' },
   // later nights (#196)
   chat: { done: () => (N().visit.chat?.asked ?? 0) > 0 && N().visit.result === 'chat', valid: () => N().visit.kind === 'chat' && N().visit.stage !== 'idle' && !['caught', 'deaf'].includes(N().visit.result ?? '') },
   // T5 (3.3): the steps before her answers, each only while she's on her way (she checks the screen and the headset at the door)
@@ -100,8 +99,9 @@ setTutResolve({
     if (slot === 'hero') {
       if (id === 'bank') { const h = hurtHero(); return h ? HERO_NAME[h.id as HeroId] : ''; }
       if (id === 'gear') { const h = wearer(arg); return h ? HERO_NAME[h.id as HeroId] : ''; }
-      if (id === 'outpos') { const h = S.g.heroes[Number(arg)]; return h ? HERO_NAME[h.id as HeroId] : ''; }
+      if (id === 'zone') { const h = heroById(arg as HeroId); return h ? HERO_NAME[h.id as HeroId] : ''; }
     }
+    if (slot === 'zone' && id === 'zone') { const h = heroById(arg as HeroId); return h ? zoneOf(h) : ''; }   // #318: 'front' or 'back'
     if (slot === 'room' && id === 'listen' && n.apt.heard) return ROOM_NAME[n.apt.heard].toLowerCase();
     if (slot === 'condition' && id === 'skulls') {
       const c = [...(n.paths ?? [])].filter(x => x.cond).sort((a, b) => CONDITIONS[b.cond!].danger - CONDITIONS[a.cond!].danger)[0];
@@ -127,7 +127,7 @@ export function tutWatch(dt: number) {
   const n = N(), g = S.g, r = rules();
   if (night !== n) {   // a new night: fresh edges
     night = n;
-    W = { first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, homeOk: false, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, oop: false, wallet: g.cash, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0 };
+    W = { first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, homeOk: false, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, zoneSeq: zoneMove.seq, wallet: g.cash, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0 };
   }
   if (g.voice || g.howto) return;   // the night hasn't started: Let's go first
   W.rt += dt;
@@ -162,9 +162,7 @@ export function tutWatch(dt: number) {
   if (n.location === 'town' && g.mats > W.souls && nodeNow()) tut('souls');
   const fs = Math.floor(n.flow / T.FLOW_GLOW_STEP);
   if (fs > W.flowStep && n.flow > T.FLOW_MIN + 0.01) tut('flow');
-  const oop = g.heroes.findIndex(h => outOfPosition(h));
-  if (oop >= 0 && !W.oop) tut('outpos', oop);
-  W.oop = oop >= 0;
+  if (zoneMove.seq !== W.zoneSeq) { W.zoneSeq = zoneMove.seq; const h = zoneMove.id ? heroById(zoneMove.id) : undefined; if (h && n.location === 'dungeon') tut('zone', h.id); }   // #318: the first time a hero changes zone, at his mark
   const full = bagFree() <= 0;
   if (full && !W.bagFull) tut('bagfull');
   W.bagFull = full;

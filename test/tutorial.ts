@@ -11,6 +11,7 @@ import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { TUT, TUT_SLOT_VALUES } from '../src/data/tutorial';
 import { HERO_NAME } from '../src/data/heroes';
+import { zoneOf } from '../src/systems/positions';
 import { setTutLive, tut, tutDid, tutCur, tutClose, tutGot, updateTutorial, tutScale, tutHolds, banked, tutReset, tutToggle, tutLog, tutRecord, ptrSec, tutWrong, tutNudgeY, tutHelp, tutGhost, tutDeadLog } from '../src/systems/tutorial';
 
 let fails = 0;
@@ -151,7 +152,7 @@ tutToggle();
   n.threat += 20; w = tutWords('mood'); ok(w.variant === -1, 'a cause older than 15 s: the plain line');
   n.apt.heard = 'kitchen'; w = tutWords('listen'); ok(w.body === "That's her in the kitchen. Each sound tells you where she is.", `listen names the room: "${w.body}"`);
   S.g.heroes[0].hp = 1; w = tutWords('bank'); ok(w.body.startsWith(`${HERO_NAME[S.g.heroes[0].id as 'knight']} is hurt.`), `bank names the hurt hero: "${w.body}"`);
-  w = tutWords('outpos', '1'); ok(w.body.startsWith(HERO_NAME[S.g.heroes[1].id as 'knight'] + ' fights at'), `outpos names him: "${w.body}"`);
+  w = tutWords('zone', 'mage'); ok(w.body === `${HERO_NAME.mage} moved to the ${zoneOf(S.g.heroes.find(h => h.id === 'mage')!)}. His bonus changed. Hover him to read it.`, `zone names him and his zone: "${w.body}"`);
   const fl = tutWords('flow'); ok(fl.body.startsWith('Watching the fight built Flow.'), `flow names what built it: "${fl.body}"`);
   ok(tutLog.length > 0, 'the overlay log keeps each callout\'s variant and slots');
 }

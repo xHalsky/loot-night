@@ -29,10 +29,10 @@ export const LIGHT_FINGERS: Record<'lf1' | 'lf2', { name: string; fx: string }> 
 };
 export const BUYABLE: NodeId[] = (Object.keys(NODES) as NodeId[]).filter(id => id !== 'root' && id !== 's1');
 
-/** What a stat node gives (shares, except crit and luck in points; aura replaces the hero's aura value). */
+/** What a stat node gives (shares, except crit and luck in points; zone: his front and back bonuses this much stronger). */
 export interface StatFx { dmg?: number; skillDmg?: number; hp?: number; armor?: number; crit?: number; critDmg?: number; atkSpeed?: number;
   dodge?: number; luck?: number; gold?: number; cd?: number; healOut?: number; healIn?: number; ultRate?: number; partyHp?: number;
-  aura?: number; bashDmg?: number; fireDmg?: number; elemDur?: number; wardSoak?: number }
+  zone?: number; bashDmg?: number; fireDmg?: number; elemDur?: number; wardSoak?: number }
 export type RuleId = 'holdTheLine' | 'thorns' | 'cleave' | 'concussion' | 'ambush' | 'shiv' | 'choking' | 'vanish'
   | 'wildfire' | 'inferno' | 'lingering' | 'shatterpoint' | 'sanctuary' | 'greaterMend' | 'aegis' | 'retribution';
 export interface TreeDef {
@@ -53,7 +53,7 @@ export const TREES: Record<HeroId, TreeDef> = {
       p1: { name: 'Bulwark', fx: '+10% armor.', give: { armor: 0.1 } }, q1: { name: 'Iron Skin', fx: '+10% HP.', give: { hp: 0.1 } },
       p2: { name: 'Crushing', fx: 'Bash deals +20% damage.', give: { bashDmg: 0.2 } }, q2: { name: 'Hardened', fx: 'Healing on him +15%.', give: { healIn: 0.15 } },
       m1: { name: 'Stalwart', fx: '+15% HP.', give: { hp: 0.15 } }, m2: { name: 'Tower Shield', fx: '+15% armor.', give: { armor: 0.15 } },
-      m3: { name: 'Shield Brother', fx: 'His aura: the hero behind him takes 35% less damage (from 25%).', give: { aura: 0.35 } },
+      m3: { name: 'Shield Brother', fx: `His front and back bonuses are ${Math.round(T.ZONE_TREE * 100)}% stronger.`, give: { zone: T.ZONE_TREE } },
     },
   },
   rogue: {
@@ -68,7 +68,7 @@ export const TREES: Record<HeroId, TreeDef> = {
       p1: { name: 'Keen Eye', fx: '+10% crit.', give: { crit: 10 } }, q1: { name: 'Deadly', fx: 'Crits deal +25% damage.', give: { critDmg: 0.25 } },
       p2: { name: 'Quick Blades', fx: '+8% attack speed.', give: { atkSpeed: 0.08 } }, q2: { name: 'Lucky', fx: '+5 luck: better drops (he does the looting).', give: { luck: 5 } },
       m1: { name: 'Cutpurse', fx: '+15% gold.', give: { gold: 0.15 } }, m2: { name: 'Ruthless', fx: '+8% damage.', give: { dmg: 0.08 } },
-      m3: { name: 'Sly', fx: 'His aura: the hero in front gets +15% crit (from 10%).', give: { aura: 15 } },
+      m3: { name: 'Sly', fx: `His front and back bonuses are ${Math.round(T.ZONE_TREE * 100)}% stronger.`, give: { zone: T.ZONE_TREE } },
     },
   },
   mage: {
@@ -83,7 +83,7 @@ export const TREES: Record<HeroId, TreeDef> = {
       p1: { name: 'Pyromancy', fx: 'Fire deals +15% damage.', give: { fireDmg: 0.15 } }, q1: { name: 'Spellpower', fx: 'Skills deal +12% damage.', give: { skillDmg: 0.12 } },
       p2: { name: 'Elementalist', fx: 'Burning and Chill last 25% longer.', give: { elemDur: 0.25 } }, q2: { name: 'Glass', fx: '+10% crit.', give: { crit: 10 } },
       m1: { name: 'Ley Lines', fx: 'His ultimate charges 20% faster.', give: { ultRate: 0.2 } }, m2: { name: 'Warded', fx: '+10% HP.', give: { hp: 0.1 } },
-      m3: { name: 'Mentor', fx: 'His aura: the hero in front gets 15% shorter cooldowns (from 10%).', give: { aura: 0.15 } },
+      m3: { name: 'Mentor', fx: `His front and back bonuses are ${Math.round(T.ZONE_TREE * 100)}% stronger.`, give: { zone: T.ZONE_TREE } },
     },
   },
   healer: {
@@ -98,7 +98,7 @@ export const TREES: Record<HeroId, TreeDef> = {
       p1: { name: 'Grace', fx: 'Healing +10%.', give: { healOut: 0.1 } }, q1: { name: 'Mercy', fx: 'Healing +15%.', give: { healOut: 0.15 } },
       p2: { name: 'Bastion', fx: 'Ward soaks 20% more.', give: { wardSoak: 0.2 } }, q2: { name: 'Zeal', fx: '+8% damage.', give: { dmg: 0.08 } },
       m1: { name: 'Shepherd', fx: "The whole party's max HP +5%.", give: { partyHp: 0.05 } }, m2: { name: 'Vigil', fx: '+10% armor.', give: { armor: 0.1 } },
-      m3: { name: 'Halo', fx: 'His aura: his neighbours regenerate 1.5% HP a second (from 1%).', give: { aura: 0.015 } },
+      m3: { name: 'Halo', fx: `His front and back bonuses are ${Math.round(T.ZONE_TREE * 100)}% stronger.`, give: { zone: T.ZONE_TREE } },
     },
   },
 };

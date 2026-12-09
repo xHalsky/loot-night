@@ -229,19 +229,29 @@ crit 12, luck 5. Pickpocket is not in the kit: Heist covers its ground (decision
 position 1 at the front (right in the picture, left in the skill bar); a hero's position is his place in the party. Defaults:
 Knight, Rogue, Mage, Priest. An old save gets the default once (`orderSet`; and again when the rogue joins it);
 after that the order is the player's and carries over from night to night.
-- **Home positions** (`HOME_POSITIONS`, data per hero so tree nodes can change them): Knight 1 to 2, Hixx 1 to 3, Mage 3 to
-  4, Healer 2 to 4. Outside them a hero deals and heals `OUT_OF_POSITION_MULT` (x0.7); a crimson "x0.7" tab sits on his
-  portrait, and "out of position" floats over him when he lands there.
-- **Auras** (a neighbour's buff; a downed hero gives none). Shown as glyphs on the skill bar's pilasters in the
-  giver's class colour, and on the hero's card.
+- **Front and back** (#318, 0.223.0; spec `claude/loot-night-formation.md`, which replaced home positions, the x0.7 and the
+  neighbour auras). **Front** is spots 1 and 2, **back** spots 3 and 4 (a three-hero party: spot 3). A hero's zone is read
+  from his spot, live. Each hero has one bonus for each zone; the one for his zone is on while he is up, none while he is
+  down. No spot is wrong. Order inside a zone still matters through the enemies' targeting (melee 70% spot 1, 30% spot 2;
+  archers and casters the back; EXECUTE names a spot) and Hook and Shove, which now move heroes between zones (the bonuses
+  follow in the same frame). Numbers in `tuning.ts` (`ZONE_*`, *start* values); rules `zoneOf`, `zoneTaken`, `zoneDmg`,
+  `zoneSkill`, `zoneCrit`, `zoneCd`, `zoneRegen`, `martyr` in `positions.ts`; words in `ZONE_BONUS` (`data/heroes.ts`).
 
-| Giver | Goes to | Gives |
+| Hero | Front (spots 1 and 2) | Back (spots 3 and 4) |
 |---|---|---|
-| Knight (shield wall) | the hero behind him | takes `AURA_KNIGHT_TAKEN` (25%) less damage |
-| Hixx, Rogue (keen eye) | the hero in front of him | +`AURA_ROGUE_CRIT` (10) crit |
-| Hudzor, Mage (haste) | the hero in front of him | `AURA_MAGE_CD` (10%) shorter cooldowns |
-| Arkbishop, Priest (blessing) | the heroes in front and behind | regenerate `AURA_PRIEST_REGEN` (1%) max HP a second in the dungeon |
+| Dutch, Knight | **Hold the line:** he takes `ZONE_KNIGHT_FRONT_TAKEN` (25%) less damage | **Rearguard:** heroes in spots 3 and 4 take `ZONE_KNIGHT_BACK_TAKEN` (20%) less damage (him too) |
+| Hixx, Rogue | **Cutthroat:** his hits deal `ZONE_ROGUE_FRONT_DMG` (25%) more damage | **Lookout:** every hero +`ZONE_ROGUE_BACK_CRIT` (8) crit |
+| Hudzor, Mage | **Point blank:** his skills deal `ZONE_MAGE_FRONT_SKILL` (40%) more; he takes `ZONE_MAGE_FRONT_TAKEN` (25%) more damage | **Focus:** every hero's cooldowns `ZONE_MAGE_BACK_CD` (10%) shorter |
+| Arkbishop, Priest | **Martyr:** each hit he takes heals the other living heroes for `ZONE_PRIEST_FRONT_HEAL` (30%) of it, split evenly (never him, never the downed) | **Sanctuary:** every living hero regenerates `ZONE_PRIEST_BACK_REGEN` (0.5%) of max HP a second, in the dungeon |
 
+  The damage-taken bonuses and Martyr act on an enemy's normal hit, as the auras did; a boss's Smash and EXECUTE (a share of
+  max HP) are not changed by them. The tree's last stat toward each ultimate (Shield Brother, Sly, Mentor, Halo) makes both
+  of that hero's bonuses `ZONE_TREE` (50%) stronger (Point blank's extra damage taken stays). **The skill bar:** each
+  portrait has a zone mark in its top-left corner, a 7 x 7 void plate with a 5 x 5 bone chevron pointing right (toward the
+  enemies) at the front and left at the back, grey while he is down; when he changes zone the plate flashes pale for
+  `ZONE_FLASH_SEC` (0.3 s) and, in the dungeon, his new bonus's name floats over him in moss ("Lookout"). The mark is a
+  placeholder look, for Pawel's approval. **Rejected** (in the spec): one bonus per spot (four zones), neighbour bonuses of
+  any kind, an auto-reorder while away.
 - **Swap:** press on a hero's portrait or his sprite and drag onto another. The portrait lifts under the pointer,
   the target's portrait gets a marching gold frame, both heroes a gold ring on the floor. On the drop they walk past
   each other for `SWAP_SEC` (1 s) without acting (no attacks, no skills; their wells dither with "swap"). In town
@@ -253,11 +263,12 @@ after that the order is the player's and carries over from night to night.
   front, the others step back one) and **Shove · position 1** (the front hero is knocked back, swapping with position 2).
   Everyone who moved walks for `SWAP_SEC`. Away, the line stays broken: fixing it is a reason to look.
 - **Hovering a hero** opens his card over his head: his name ("Arkbishop"), his class under it in the class colour
-  ("Priest"), a crimson line for what is wrong ("Out of position: heals at 70%. His positions are 2 to 4."), a moss line
-  for what his aura gives and to whom ("Dutch (Knight), behind him, regenerates 1% HP per second."), and a note with
-  his position ("Position 1. Drag him back. Away, the line stays broken."). The side panel's hero tooltip (a portrait) says the
-  same: name, class, role, position and home positions.
-- `npx tsx test/positions.ts` checks the default order, an old save getting the rogue, home positions, the auras, swaps, Hook and Shove,
+  ("Priest"), then his two bonuses with their real values (the tree's included): the active one with the moss + in bone
+  ("+ At the front: each hit he takes heals the other heroes for 30% of it, split evenly."), the other with no bullet in a
+  dimmer bone ("At the back: ..."), then "Spot 2 of 4. Drag him onto another hero to swap them." Downed: "Down: no bonus
+  until he's back up." No line names another hero. The side panel's hero tooltip (a party card) says the same, with his
+  role after the class.
+- `npx tsx test/positions.ts` checks the default order, an old save getting the rogue, front and back (every front pair, the three-hero save, a downed hero, Sanctuary, Martyr, the cards), swaps, Hook and Shove,
   EXECUTE by position, Smoke Bomb, Heist, Backstab and when the breakers come; `python3 test/scripts/positions.py` shoots it.
 
 **Curios in the corridor** (#30, the RPG's third verb; content `src/data/curios.ts`, rules
@@ -525,7 +536,7 @@ the grace line (`GRACE_LINE`, placeholder "Nothing lost. You're still learning."
 `npx tsx test/runend.ts` checks the three endings and the warnings.
 
 **Downed and wipe.** At 0 HP a hero is downed and stops attacking. Downed heroes return at 30% when the floor ends,
-or via a Phoenix Feather from the bag (50%), or Miracle. His aura is off (its glyph on the pilaster goes grey).
+or via a Phoenix Feather from the bag (50%), or Miracle. His zone bonus is off (his zone mark goes grey).
 
 **A downed hero is unmistakable** (#235, 0.158.0; Paweł's playtests: a downed group read as a skill on cooldown or
 blocked, so he pressed dead Hixx's skills; he watches the cooldowns, not the battlefield, so he missed the death; and
@@ -585,7 +596,7 @@ tones in `T.DOWN_POSE`.
 - **The hold shows them** (`render/page/fallen.js`): its vignette closes in on the party rather than the screen's centre, a
   cold light comes up on the bodies as the rest dims, and their tone rises from 0.55 to `wipeTone` (0.85) over the 2 s.
   Without these the bodies, low against the floor at the screen's left edge, were gone into the dark by about 1.5 s.
-- **Unchanged:** portrait, skill bar, auras, cry, toll, DOWN text. The bodies lie through the wipe's hold; the Gaoler's
+- **Unchanged:** portrait, skill bar, zone marks, cry, toll, DOWN text. The bodies lie through the wipe's hold; the Gaoler's
   turnkeys drag them from where they lie (below).
 - **Rejected:** lying down at every death (a downed hero can be revived; Paweł); the body hauled along on the walk (Paweł:
   limp); all four falling back (Paweł: Dutch forward onto his shield); a rotated standing frame; contact at the spec's 0.5 s
@@ -898,7 +909,7 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
 - **A downed hero is unmistakable; each hero has his own death cry** (0.158.0, #235, Paweł's spec). Paweł's: the
   group overrides every state (void wells, DOWN, the ultimate gone black copper, the crimson cap, the rail dark); the
   death's beats (the crimson flash, the icons crumbling, 0.3 s between deaths); a dead press always answers (the
-  shake, a dull tick, the card); the revive's relight and chime; no "!" on a dead hero's card; the aura glyph grey;
+  shake, a dull tick, the card); the revive's relight and chime; no "!" on a dead hero's card; the zone mark grey (it was the aura glyph until #318);
   four cries in the goblin's throat through the console chain, the toll under them; one taskbar blink in every state.
   **Behind switches until he says so:** the greyscale portrait with its tombstone (`DOWN_TOMB_LOOK`) and the cry
   through Excel (`DOWN_CRY_IN_EXCEL`, which would override #164's "the RPG is silent in Excel" for this cue only).

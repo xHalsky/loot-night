@@ -15,8 +15,9 @@ import { ENEMY_BY_ID, bossFor } from '../data/enemies';
 import { MAP_INFO, CLASS_ICON, isClassSlot } from '../data/items';
 import { canWear } from '../systems/gear';
 import { MAP_CARD, FEATURE_TEXT, CONDITION_TEXT } from '../data/routes';
-import { ULT_SLOT, ABILITIES, HOME_POSITIONS, AURAS, HERO_NAME, HERO_CLASS, heroLabel } from '../data/heroes';
-import { outOfPosition } from '../systems/positions';
+import { ULT_SLOT, ABILITIES, HERO_NAME, HERO_CLASS, heroLabel } from '../data/heroes';
+import { zoneLines, zoneOf } from '../systems/positions';
+export { zoneLines };
 import { boughtCount, autocastBought, autocastOn, nodeState, nodeCost } from '../systems/tree';
 import { NODES, TREES, BUYABLE, LIGHT_FINGERS, inTree, type NodeId } from '../data/trees';
 import { heroPower, xpNeeded, heroStats, heroBaseStats, itemPower } from '../systems/stats';
@@ -692,24 +693,12 @@ function juiceView() {
   }
   return { impacts, casts, hurts, heals, shake, stop };
 }
-/** The card over a hovered hero (grid doc §5d): his position, what is wrong, what his aura gives and to whom. */
+/** The card over a hovered hero (grid doc §5d; #318): his name and class, his two bonuses, his spot. */
 function heroCard(i: number) {
   const h = S.g.heroes[i];
   if (!h) return null;
-  const [a, b] = HOME_POSITIONS[h.id];
-  const lines: [string, string][] = [['h', HERO_NAME[h.id]], ['c', HERO_CLASS[h.id]]];   // name, then the class in its colour (cast of 2026-11-27)
-  if (outOfPosition(h)) lines.push(['-', `Wrong spot: he ${h.id === 'healer' ? 'heals' : 'hits'} at ${Math.round(T.OUT_OF_POSITION_MULT * 100)}%. He belongs in spots ${a} to ${b} (1 is the front).`]);
-  const A = AURAS[h.id], to: string[] = [];
-  const front = S.g.heroes[i - 1], back = S.g.heroes[i + 1];
-  if (A.front && front) to.push(`${heroLabel(front.id)}, in front of him,`);
-  if (A.back && back) to.push(`${heroLabel(back.id)}, behind him,`);
-  if (h.downed) lines.push(['-', 'Down: his aura is gone.']);
-  else if (to.length) lines.push(['+', `${to.join(' and ')} ${to.length > 1 ? A.gives.replace(/^\w+/, w => PLURAL[w] ?? w) : A.gives}.`]);
-  else lines.push(['n', 'His aura (a bonus for the heroes next to him) reaches nobody here.']);
-  lines.push(['n', `Spot ${i + 1} in the marching order. ${outOfPosition(h) ? 'Drag him back where he belongs.' : 'Drag him onto another hero to swap them.'}`]);
-  return { x: heroX(i), lines };
+  return { x: heroX(i), lines: [['h', HERO_NAME[h.id]], ['c', HERO_CLASS[h.id]], ...zoneLines(h)] as [string, string][] };   // name, then the class in its colour (cast of 2026-11-27)
 }
-const PLURAL: Record<string, string> = { takes: 'take', gets: 'get', regenerates: 'regenerate' };   // AURAS' gives, for two heroes ("get back 1%")
 
 /** The Gaoler's chain shows from his CHAIN_FROM-th Smash (#255). */
 const chainOn = (e: Enemy) => { const f = bossFight(e.defId); return !!f && (e.smashN ?? 0) >= f.smash.chainFrom; };
@@ -819,7 +808,8 @@ function barView(heroes: Hero[]) {
   if (n.fallen) { for (const h of heroes) for (const key of KEYS[h.id]) { off[key] = 'idle'; delete cooldown[key]; delete ult[key]; } answer = null; combo = null; }   // fallen (#234): the HUD goes out
   return { order: heroes.map(h => PAGE_ID[h.id]), heroIdx: heroes.map((_, i) => i), selected: n.heroTab, hp, cooldown, ult, answer, combo, queued: null, autocast, off, blocked: abilitiesLocked() && n.location === 'dungeon' ? abilitiesLocked() : null,
     down, rise, downTip, tomb: DOWN_LOOK.tomb, fx: T.DOWN_FX,
-    outpos: heroes.filter(outOfPosition).map(h => PAGE_ID[h.id]), stopped: heroes.filter(h => h.moving).map(h => PAGE_ID[h.id]), outLabel: `x${T.OUT_OF_POSITION_MULT}`, dropOn: -1 };
+    zones: Object.fromEntries(heroes.map(h => [PAGE_ID[h.id], zoneOf(h)])), zdown: heroes.filter(h => h.downed).map(h => PAGE_ID[h.id]), zflash: heroes.filter(h => h.zflash).map(h => PAGE_ID[h.id]),   // the zone marks (#318)
+    stopped: heroes.filter(h => h.moving).map(h => PAGE_ID[h.id]), dropOn: -1 };
 }
 /** A dead hero's card (#235): over his group when a key of his is pressed, and as his skills' tooltip. */
 export const downLines = (h: Hero): [string, string][] => [['h', `${HERO_NAME[h.id]} · down`], ['b', 'Skills return on revive.']];

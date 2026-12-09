@@ -15,7 +15,7 @@ import { SHOP_ITEMS } from './shop';
 export type TutForm = 'lesson' | 'pointer' | 'headsup';
 /** A slot in a callout's words (T5, #270; `claude/loot-night-tutorial-moment.md` section 2), filled from the live state
  *  when it shows. A slot with no value never shows as a gap: its variant fails and the next one is tried. */
-export type TutSlot = 'hero' | 'room' | 'condition' | 'item' | 'cause';
+export type TutSlot = 'hero' | 'room' | 'condition' | 'item' | 'cause' | 'zone';
 /** A variant: the first whose `when` holds (a test named in systems/tutwatch.ts; none: always) and whose slots all have
  *  values picks the words. None does: the entry's plain `body` (which has no slots). */
 export interface TutVariant { when?: string; title?: string; body: string; banks?: string[] }   // banks: shown, these are banked silently (path's skulls)
@@ -76,7 +76,7 @@ export const TUT: Record<string, TutDef> = {
   snack: { form: 'lesson', rev: 1, group: 'hiding', title: 'Snack run', body: "She's texting, not looking at your screen. Take the plate.", target: 'plate', side: 'right', visit: true, excel: true, urgent: true },
   mood: { form: 'pointer', rev: 1, group: 'hiding', title: 'Her mood', body: 'When the last heart goes, she pulls the plug.', variants: [{ body: '{cause} annoyed her. When the last heart goes, she pulls the plug.' }], target: 'hearts', side: 'right', excel: true },
   flow: { form: 'pointer', rev: 1, group: 'party', title: 'Flow', body: 'Watch the fight and the party hits harder. Look away and it falls.', variants: [{ body: '{cause} built Flow. Look away and it falls.' }], target: 'flow', side: 'below' },
-  outpos: { form: 'lesson', rev: 1, group: 'party', title: 'Out of position', body: `He fights at ${pct(T.OUT_OF_POSITION_MULT)}%. Drag him onto a hero to swap back.`, variants: [{ body: `{hero} fights at ${pct(T.OUT_OF_POSITION_MULT)}%. Drag him onto a hero to swap back.` }], target: 'outHero', side: 'above' },
+  zone: { form: 'pointer', rev: 1, group: 'party', title: 'Front and back', body: 'A hero changed zone. His bonus changed. Hover him to read it.', variants: [{ body: '{hero} moved to the {zone}. His bonus changed. Hover him to read it.' }], target: 'zoneMark', side: 'above', record: 'Spots 1 and 2 are the front, 3 and 4 the back. Each hero has one bonus for each: hover him to read them.' },   // #318: the first time a hero changes zone (it replaces outpos)
   bagfull: { form: 'pointer', rev: 2, group: 'party', title: 'Bag full', body: 'Drag an item onto the fight, or hover it and press [T], to throw it away.', target: 'trash', side: 'left' },   // rev 2 (#257): the new ways out first (it was: salvage, sell in town, or drag it to the trash)
   // ---- later nights: New tonight at 20:00, then each thing at its first chance
   new_tue: { form: 'headsup', rev: 1, group: 'you', title: 'New tonight', body: "You get tired now. Sleep from 23:00, or push on to dawn. / When she's busy, hold your door open to watch her. / Headset on: Zone for the party, but you can't hear her." },   // T5 (3.3): what each new thing does
@@ -138,6 +138,7 @@ export const TUT_SLOT_VALUES: Record<TutSlot, () => string[]> = {
   condition: () => Object.values(CONDITION_TEXT).map(c => c.name),
   item: () => SHOP_ITEMS.map(i => 'the ' + i.name.toLowerCase()),
   cause: () => [...Object.values(MOOD_CAUSE), ...Object.values(GOODWILL_CAUSE), ...Object.values(FLOW_CAUSE)],
+  zone: () => ['front', 'back'],   // #318
 };
 
 /** The night's New tonight Heads-up (week one), by the day's index (0 = Monday: the `tonight` Heads-up instead). */

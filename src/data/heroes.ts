@@ -18,17 +18,29 @@ export const HERO_ROLE: Record<HeroId, { role: string; auto: string }> = {
   healer: { role: 'Support: heals and protects the party.', auto: 'Heals an ally under 60% HP, otherwise smites the front enemy and Judges it (your skill hits on it heal).' },
 };
 
-/** Home positions (#52, 1.6): outside them a hero deals and heals OUT_OF_POSITION_MULT. Position 1 is the front. Data per hero, so
- *  tree nodes can change them later ("Fire at full power from position 2"). */
-export const HOME_POSITIONS: Record<HeroId, [number, number]> = { knight: [1, 2], rogue: [1, 3], mage: [3, 4], healer: [2, 4] };
 /** The marching order a party starts in (the rogue is in it from night 1, #96; the three-hero one is for a save from before). */
 export const DEFAULT_ORDER: HeroId[][] = [['knight', 'healer', 'mage'], ['knight', 'rogue', 'mage', 'healer']];
-/** Auras (#52, 1.6): what each hero gives his neighbour (back: the one behind him; front: the one in front). */
-export const AURAS: Record<HeroId, { back?: boolean; front?: boolean; name: string; gives: string }> = {
-  knight: { back: true, name: 'Shield wall', gives: `takes ${Math.round(T.AURA_KNIGHT_TAKEN * 100)}% less damage` },
-  rogue: { front: true, name: 'Keen eye', gives: `gets +${T.AURA_ROGUE_CRIT}% chance of critical hits (double damage)` },
-  mage: { front: true, name: 'Haste', gives: `gets his skills back ${Math.round(T.AURA_MAGE_CD * 100)}% sooner` },
-  healer: { front: true, back: true, name: 'Blessing', gives: `gets back ${Math.round(T.AURA_PRIEST_REGEN * 100)}% health every second` },
+/** Front and back (#318; claude/loot-night-formation.md): spots 1 and 2 are the front, the rest the back. Each hero has one bonus per
+ *  zone. text(k, back) is the card's words for it: k the tree's multiplier, back the spots that are the back ("3 and 4", or "3"). */
+export type Zone = 'front' | 'back';
+const pc = (v: number) => String(+(v * 100).toFixed(2));
+export const ZONE_BONUS: Record<HeroId, Record<Zone, { name: string; text: (k: number, back: string) => string }>> = {
+  knight: {
+    front: { name: 'Hold the line', text: k => `he takes ${pc(T.ZONE_KNIGHT_FRONT_TAKEN * k)}% less damage.` },
+    back: { name: 'Rearguard', text: (k, b) => `heroes in ${b.includes('and') ? 'spots' : 'spot'} ${b} take ${pc(T.ZONE_KNIGHT_BACK_TAKEN * k)}% less damage.` },
+  },
+  rogue: {
+    front: { name: 'Cutthroat', text: k => `his hits deal ${pc(T.ZONE_ROGUE_FRONT_DMG * k)}% more damage.` },
+    back: { name: 'Lookout', text: k => `every hero gets +${pc(T.ZONE_ROGUE_BACK_CRIT * k / 100)}% chance of critical hits.` },
+  },
+  mage: {
+    front: { name: 'Point blank', text: k => `his skills deal ${pc(T.ZONE_MAGE_FRONT_SKILL * k)}% more damage, and he takes ${pc(T.ZONE_MAGE_FRONT_TAKEN)}% more damage.` },
+    back: { name: 'Focus', text: k => `every hero's skills come back ${pc(T.ZONE_MAGE_BACK_CD * k)}% sooner.` },
+  },
+  healer: {
+    front: { name: 'Martyr', text: k => `each hit he takes heals the other heroes for ${pc(T.ZONE_PRIEST_FRONT_HEAL * k)}% of it, split evenly.` },
+    back: { name: 'Sanctuary', text: k => `every hero heals ${pc(T.ZONE_PRIEST_BACK_REGEN * k)}% of his health a second in the dungeon.` },
+  },
 };
 
 /** A hero's role line. Whoever walks in front picks up the loot (#95), so no role says so. */

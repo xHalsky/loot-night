@@ -1,9 +1,9 @@
 // Marching order (#52, 1.6; docs/design/dungeon.md): the party walks and fights in one line, position 1 at the front.
 // A hero's position is his place in S.g.heroes (index + 1), so everything that lists the party lists it in order.
-// Home positions, auras, swaps, and the enemies that break the line (Hook, Shove). Rules only; no drawing.
+// Front and back (#318: each hero's bonus by zone), swaps, and the enemies that break the line (Hook, Shove). Rules only; no drawing.
 import { T } from '../config/tuning';
 import { S, N, newHero, type Hero, type HeroId } from '../core/state';
-import { HOME_POSITIONS, AURAS, DEFAULT_ORDER, HERO_NAME, HERO_CLASS, HERO_BASE, heroLabel } from '../data/heroes';
+import { DEFAULT_ORDER, HERO_NAME, HERO_CLASS, HERO_BASE, ZONE_BONUS, heroLabel, type Zone } from '../data/heroes';
 import { toastAs, floatText } from '../core/fx';
 import { POS_X } from '../core/arena';
 import { sfx } from '../ui/audio';
@@ -12,38 +12,64 @@ const toast = toastAs('PARTY');
 
 export const positionOf = (h: Hero) => S.g.heroes.indexOf(h) + 1;
 export const heroById = (id: HeroId) => S.g.heroes.find(h => h.id === id);
-/** Outside his home positions: deals and heals OUT_OF_POSITION_MULT. */
-export function outOfPosition(h: Hero): boolean { const r = positionOf(h), [a, b] = HOME_POSITIONS[h.id]; return r < a || r > b; }
-export const positionMult = (h: Hero) => (outOfPosition(h) ? T.OUT_OF_POSITION_MULT : 1);
-
-/** Who gives this hero an aura: the living neighbour in front (if his aura goes back) and behind (if it goes forward). */
-export function aurasOn(h: Hero): HeroId[] {
-  const i = S.g.heroes.indexOf(h), out: HeroId[] = [];
-  const front = S.g.heroes[i - 1], back = S.g.heroes[i + 1];
-  if (front && !front.downed && AURAS[front.id].back) out.push(front.id);
-  if (back && !back.downed && AURAS[back.id].front) out.push(back.id);
+/** Front or back (#318): spots 1 and 2 are the front, every spot after them the back. Read live from his spot. */
+export const zoneOf = (h: Hero): Zone => (positionOf(h) <= 2 ? 'front' : 'back');
+/** The spots that are the back, for the card's words ("3 and 4", or "3" in a three-hero party). */
+export const backSpots = () => (S.g.heroes.length >= 4 ? '3 and 4' : '3');
+/** His tree node's multiplier on both of his bonuses (Shield Brother, Sly, Mentor, Halo). */
+export const zoneK = (id: HeroId) => 1 + fx(id, 'zone');
+/** Is this hero's bonus for this zone on: he is in the party, up, and in that zone. */
+export function zoneOn(id: HeroId, zone: Zone): boolean { const h = heroById(id); return !!h && !h.downed && zoneOf(h) === zone; }
+/** Damage this hero takes from an enemy's hit, x this: Hold the line, Rearguard, Point blank's cost. */
+export function zoneTaken(h: Hero): number {
+  let m = 1;
+  if (h.id === 'knight' && zoneOn('knight', 'front')) m *= 1 - T.ZONE_KNIGHT_FRONT_TAKEN * zoneK('knight');
+  if (zoneOn('knight', 'back') && zoneOf(h) === 'back') m *= 1 - T.ZONE_KNIGHT_BACK_TAKEN * zoneK('knight');
+  if (h.id === 'mage' && zoneOn('mage', 'front')) m *= 1 + T.ZONE_MAGE_FRONT_TAKEN;
+  return m;
+}
+/** This hero's damage, x this: Cutthroat (all his hits). */
+export const zoneDmg = (h: Hero) => (h.id === 'rogue' && zoneOn('rogue', 'front') ? 1 + T.ZONE_ROGUE_FRONT_DMG * zoneK('rogue') : 1);
+/** This hero's skill damage, x this: Point blank. */
+export const zoneSkill = (h: Hero) => (h.id === 'mage' && zoneOn('mage', 'front') ? 1 + T.ZONE_MAGE_FRONT_SKILL * zoneK('mage') : 1);
+/** Extra crit for every hero: Lookout. */
+export const zoneCrit = (_h: Hero) => (zoneOn('rogue', 'back') ? T.ZONE_ROGUE_BACK_CRIT * zoneK('rogue') : 0);
+/** Every hero's cooldowns, x this: Focus. */
+export const zoneCd = (_h: Hero) => (zoneOn('mage', 'back') ? 1 - T.ZONE_MAGE_BACK_CD * zoneK('mage') : 1);
+/** Sanctuary: every living hero regenerates in the dungeon. */
+export function zoneRegen(dt: number, maxHp: (h: Hero) => number) {
+  if (!zoneOn('healer', 'back')) return;
+  const r = T.ZONE_PRIEST_BACK_REGEN * zoneK('healer');
+  for (const h of S.g.heroes) if (!h.downed) h.hp = Math.min(maxHp(h), h.hp + maxHp(h) * r * dt);
+}
+/** Martyr: the priest takes a hit (while up, at the front) and the other living heroes share a heal of part of it. Never revives. */
+export function martyr(target: Hero, dmg: number, maxHp: (h: Hero) => number) {
+  if (target.id !== 'healer' || !zoneOn('healer', 'front')) return;
+  const others = S.g.heroes.filter(h => h !== target && !h.downed);
+  if (!others.length) return;
+  const each = dmg * T.ZONE_PRIEST_FRONT_HEAL * zoneK('healer') / others.length;
+  for (const h of others) h.hp = Math.min(maxHp(h), h.hp + each);
+}
+/** A hero's front and back bonuses as card lines (#318): the active one with the moss +, the other dim; never another hero's name.
+ *  Then his spot. Downed: no bonus line is active. */
+export function zoneLines(h: Hero): [string, string][] {
+  const z = h.downed ? null : zoneOf(h), k = zoneK(h.id), back = backSpots(), i = S.g.heroes.indexOf(h);
+  const line = (zz: 'front' | 'back'): [string, string] => [z === zz ? '+' : 'x:u5', `At the ${zz}: ${ZONE_BONUS[h.id][zz].text(k, back)}`];
+  const out: [string, string][] = [line('front'), line('back')];
+  if (h.downed) out.push(['-', "Down: no bonus until he's back up."]);
+  out.push(['n', `Spot ${i + 1} of ${S.g.heroes.length}. Drag him onto another hero to swap them.`]);
   return out;
 }
-const has = (h: Hero, giver: HeroId) => aurasOn(h).includes(giver);
-/** A giver's aura value: the tree's last stat on the way to his ultimate raises it (Shield Brother, Sly, Mentor, Halo). */
-const auraVal = (giver: HeroId, base: number) => fx(giver, 'aura') || base;
-/** Damage a hero takes, x this (the Knight's shield wall on the hero behind him). */
-export const auraTaken = (h: Hero) => (has(h, 'knight') ? 1 - auraVal('knight', T.AURA_KNIGHT_TAKEN) : 1);
-/** Extra crit (the rogue's keen eye on the hero in front of him). */
-export const auraCrit = (h: Hero) => (has(h, 'rogue') ? auraVal('rogue', T.AURA_ROGUE_CRIT) : 0);
-/** Cooldowns x this (the mage's haste on the hero in front of him). */
-export const auraCd = (h: Hero) => (has(h, 'mage') ? 1 - auraVal('mage', T.AURA_MAGE_CD) : 1);
-/** The priest's blessing: his neighbours regenerate in the dungeon. */
-export function auraRegen(dt: number, maxHp: (h: Hero) => number) {
-  for (const h of S.g.heroes) if (!h.downed && has(h, 'healer')) h.hp = Math.min(maxHp(h), h.hp + maxHp(h) * auraVal('healer', T.AURA_PRIEST_REGEN) * dt);
-}
+/** A zone change the bar and the tutorial pick up (seq counts them; id the hero). */
+export const zoneMove = { seq: 0, id: '' as HeroId | '' };
 
 /** Moves heroes into a new order. In the dungeon, everyone whose position changed walks there for SWAP_SEC and doesn't act. */
 function reorder(next: Hero[]) {
   const n = S.g.night, inDungeon = n?.location === 'dungeon';
   const tabHero = n ? S.g.heroes[n.heroTab] : undefined;
-  const before = new Map(S.g.heroes.map((h, i) => [h, i]));
+  const before = new Map(S.g.heroes.map((h, i) => [h, i])), zBefore = new Map(S.g.heroes.map(h => [h, zoneOf(h)]));
   S.g.heroes = next;
+  for (const h of next) if (zBefore.get(h) !== zoneOf(h)) zoneChanged(h, inDungeon);
   if (n && tabHero) n.heroTab = Math.max(0, next.indexOf(tabHero));
   if (!inDungeon) return;
   next.forEach((h, i) => { const was = before.get(h)!; if (was !== i) { h.from = was; h.moving = T.SWAP_SEC; } });
@@ -58,14 +84,12 @@ export function swapHeroes(a: number, b: number) {
   sfx.aoj('swap');
   if (S.g.night?.location !== 'dungeon') return;
   floatText(Math.round((POS_X[a] + POS_X[b]) / 2), 104, 'swap', '#e2d6c0');
-  for (const h of [hs[a], hs[b]]) if (outOfPosition(h)) floatOut(h);
 }
 /** Hook: the hero in the last position is dragged to the front; the others step back one. */
 export function hookLine() {
   const hs = [...S.g.heroes], last = hs.pop()!;
   reorder([last, ...hs]);
   toast(`${last.name} is hooked to the front!`, '#ff8a80');
-  if (outOfPosition(last)) floatOut(last);
 }
 /** Shove: position 1 is knocked back, swapping with position 2. */
 export function shoveLine() {
@@ -74,12 +98,20 @@ export function shoveLine() {
   [hs[0], hs[1]] = [hs[1], hs[0]];
   reorder(hs);
   toast(`${hs[1].name} is shoved back!`, '#ff8a80');
-  for (const h of hs.slice(0, 2)) if (outOfPosition(h)) floatOut(h);
 }
-/** "out of position" floats up over a hero who landed outside his home positions. */
-function floatOut(h: Hero) { floatText(POS_X[S.g.heroes.indexOf(h)] ?? POS_X[0], 108, 'out of position', '#ff5a5a'); }
-/** Ticks the walk between positions. */
-export function updatePositions(dt: number) { for (const h of S.g.heroes) if (h.moving) { h.moving = Math.max(0, h.moving - dt); if (!h.moving) { h.moving = undefined; h.from = undefined; } } }
+/** A hero landed in the other zone: his mark flashes, and in the dungeon his new bonus's name floats over him in moss. */
+function zoneChanged(h: Hero, inDungeon: boolean) {
+  h.zflash = T.ZONE_FLASH_SEC;
+  zoneMove.seq++; zoneMove.id = h.id;
+  if (inDungeon && !h.downed) floatText(POS_X[S.g.heroes.indexOf(h)] ?? POS_X[0], 108, ZONE_BONUS[h.id][zoneOf(h)].name, '#749970');
+}
+/** Ticks the walk between positions, and the zone marks' flash. */
+export function updatePositions(dt: number) {
+  for (const h of S.g.heroes) {
+    if (h.moving) { h.moving = Math.max(0, h.moving - dt); if (!h.moving) { h.moving = undefined; h.from = undefined; } }
+    if (h.zflash) { h.zflash = Math.max(0, h.zflash - dt); if (!h.zflash) h.zflash = undefined; }
+  }
+}
 
 /** At the start of a night: a save from before the rogue was in the party from night 1 (#96) gets him, second in line; a
  *  save that never had a marching order gets the default one. */

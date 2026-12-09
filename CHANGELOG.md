@@ -3,6 +3,43 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.223.0 (2026-12-09)
+
+Formation bonuses by zone, front and back (#318; spec `claude/loot-night-formation.md`, which wins over handoff-redesign 1.6
+and grid doc 5d). Any swap used to be a loss: home positions cut a hero to 70% outside a narrow band, and a swap only moved
+the same four neighbour auras to someone else. Now spots 1 and 2 are the front, 3 and 4 the back, and each hero has one bonus
+per zone, so every order does something different.
+
+- **Rules.** Gone: home positions, `OUT_OF_POSITION_MULT`, the four neighbour auras (`AURA_*`, `aurasOn`, `auraTaken`,
+  `auraCrit`, `auraCd`, `auraRegen`). New (`ZONE_*` in tuning, the spec's start values unchanged): Hold the line and Rearguard
+  (Knight), Cutthroat and Lookout (Rogue), Point blank and Focus (Mage), Martyr and Sanctuary (Priest). Hook and Shove flip
+  zones and the bonuses in the same frame. A downed hero gives none. The four aura nodes (Shield Brother, Sly, Mentor, Halo)
+  now make both of that hero's bonuses 50% stronger.
+- **What he sees.** The hero card (battle hover and the party card) shows his two bonuses with their real values, the active
+  one with the moss +, the other dimmer, then "Spot 2 of 4."; no line names another hero. The skill bar loses the aura glyphs
+  and the crimson x0.7 tab; each portrait gets a zone mark (a bone chevron on a void plate, right at the front, left at the
+  back, grey when down) that flashes pale for 0.3 s on a zone change, while the new bonus's name floats over him in moss.
+- **Teaching.** The `outpos` Lesson and its watcher are gone; a Pointer `zone` comes the first time a hero changes zone, at his
+  mark: "{hero} moved to the {zone}. His bonus changed. Hover him to read it."
+- **The sim bot** still puts the line back after a Hook, now when a hero is in the other zone from his default (was: out of
+  his home positions). After a Shove inside the front it leaves the line alone, as before.
+- **Balance, not met: the default order is much stronger than 0.219.0** (the target was within 5%). The old auras were worth
+  almost nothing: a controlled bench (`test/scripts/zonebench.ts`: 60 seeded fights at each of 7 floor and level pairs, the
+  default order, skills on cooldown, enemies scaled to a geared party's fight length) gives 82 wipes of 420 with every aura at
+  zero and 78 with them. With the spec's numbers: clear time x0.91 and 5 wipes (was 78); the lowest party HP 0.87 (was 0.68).
+  One at a time: Hold the line 25% alone takes wipes from 78 to 24, Focus 10% to 53, Cutthroat 25% clears 4% faster and
+  changes no wipes, Sanctuary 0.5% does almost nothing. Even every value at 20% of the spec leaves 57 wipes. Scoreboard
+  (`test/targets.py` against 0.222.0, which had the same combat as 0.219.0): 22 pass before and after; newly failing A2 (stay
+  to dawn 17.3 to 15.5 min), B5 (longest run with no build 1 to 2 nights), B8 (Q4's first promotion 32 to 19 actions), C5
+  (careful wipes 0.07 to 0.12 a night, greedy 1.43 to 2.68: the stronger party goes deeper); newly passing A5, C4 (night 1
+  runs end at floor 3.4, was 2.7), C8 (a boss fight 46 s, was 38.1), E2; C1 (an encounter) 7.2 to 6.0 s. Seeded sims (good and
+  idle, seeds 1 to 3, a 3-night run): wipes 16 to 10, depth reached 25 to 38 summed. **No number was moved**: the values stay the
+  spec's until Pawel picks how to close the gap (in the log).
+- **Tests.** `test/positions.ts` (every front pair and the bonuses that should and should not be on, the three-hero save, Hook and
+  Shove in the same frame, downed, Sanctuary, Martyr never on him or the downed, the cards), `test/tree.ts` (the node x1.5 on
+  both values), `test/tutorial.ts` (the `zone` words), new `test/zones.py` (in Chrome: a real drag across zones, the marks, the
+  flash, the floats, the Pointer once and banked, the cards; stills at x2 and x3 with `ZK=3`).
+
 ## 0.222.0 (2026-12-09)
 
 The week-one cliffhanger's map picture (#317; design chat's brief). Paweł picked a Gemini isometric overland map; it replaces the
