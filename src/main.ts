@@ -96,7 +96,10 @@ import { leanTo, leanNotch, leanFocus, leanView } from './systems/lean';
 import { cuddlePointer, endCuddle } from './systems/cuddle';
 import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
-import { proOn, proStart, proUpdate, proAdvance, proChoose, proSkip, proLineDone, proStep, proChoosing, proMoveSel, proSetSel, proConfirm, proSel } from './systems/prologue';
+import { eveningPlan, eveningScript, eveningLaunch, eveCallback, EvePlan } from './systems/evening';
+import { EVE_ALL, EVE_SENDOFFS } from './data/jessie';
+import { eveningView } from './render/eveningView';
+import { proOn, proStart, proUpdate, proAdvance, proChoose, proSkip, proLineDone, proStep, proChoosing, proMoveSel, proSetSel, proConfirm, proSel, proKind, proPick, proScript } from './systems/prologue';
 import { stillImage } from './render/stillArt';
 import { cliffDue, cliffStart, cliffPress, cliffEnd, weekOneStop } from './systems/cliff';
 import { cliffScreenView } from './render/cliffView';
@@ -133,7 +136,7 @@ import { autoSalvageTip } from './render/tips';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? stillImage(CAUGHT_ART) : null), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, prologue: { on: proOn, step: proStep, view: () => prologueView(), hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id) }, zoneLines, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
+(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? stillImage(CAUGHT_ART) : null), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, prologue: { on: proOn, step: proStep, kind: proKind, view: () => (proKind() === 'evening' ? eveningView() : prologueView()), evening: () => (evePlan ? { id: evePlan.scene.id, slot: evePlan.slot, replay: evePlan.replay, callback: evePlan.callback.line } : null), eveningNow: (i: number) => eveningNow(i), pick: proPick, hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id) }, zoneLines, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
@@ -338,8 +341,34 @@ function prologueBegin() {
   if (musicOn()) titleMusic('prologue_pad', T.PROLOGUE_PAD_IN_SEC, T.PROLOGUE_PAD_OUT_SEC);
 }
 function prologueEnd() {
-  tutFlag('prologue'); titleMusic(null, 0, T.PROLOGUE_PAD_OUT_SEC); stopAmbience();
+  const evening = proKind() === 'evening';
+  if (!evening) tutFlag('prologue');
+  titleMusic(null, 0, T.PROLOGUE_PAD_OUT_SEC); stopAmbience();
+  if (evening) { const p = evePlan; evePlan = null; eveningLaunch(p, proPick()); return; }   // her evening (J3): the answer lands with the night
   startNight();
+}
+// ---------- Her evening (J3, 0.233.0; docs/design/evenings.md §2) ----------
+// Before the night's launch, Tuesday to Sunday: the morning's button or the title's Continue plays it in the opener's frame.
+// Under automation (the bots, the browser tests unless __lnEvenings) it does not play; Monday and an exhausted pool neither.
+let evePlan: EvePlan | null = null;
+const eveLive = () => !navigator.webdriver || !!(window as unknown as { __lnEvenings?: boolean }).__lnEvenings;
+function eveningBegin(p: EvePlan) {
+  evePlan = p; save();   // the save's own dice are kept before the scene: a reload shows the same scene (nothing else changed since the morning's save)
+  proStart(eveningScript(p)); talkReset(); proLast = performance.now();
+  if (musicOn()) titleMusic('prologue_pad', T.PROLOGUE_PAD_IN_SEC, T.PROLOGUE_PAD_OUT_SEC);
+}
+/** The night starts: her evening first when there is one tonight. */
+function beginNight() {
+  const p = eveLive() ? eveningPlan() : null;
+  if (p) eveningBegin(p); else startNight();
+}
+/** The dev panel: a scene by its place in EVE_ALL (-1: tonight's own), played now; the night after it starts fresh. */
+function eveningNow(i: number) {
+  S.g.night = null; S.g.screen = 'title'; S.g.paused = false; S.g.howto = false; S.g.voice = null;
+  const own = eveningPlan(), sc = EVE_ALL[i];
+  const slot = !sc ? 'pool' : sc.id === 'arc_tue' ? 'tue' : sc.id === 'arc_thu' ? 'thu' : sc.id === 'arc_sat' ? 'sat' : sc.id === 'sunday' ? 'sun' : 'pool';
+  const p: EvePlan | null = sc ? { scene: sc, slot, replay: false, callback: eveCallback(false), sendoff: own?.sendoff ?? EVE_SENDOFFS[0] } : own;
+  if (p) eveningBegin(p); else startNight();
 }
 /** Every frame: the opener while it is up (her TV and the pad under it, the picture, the typing). */
 function drawPrologueScreen() {
@@ -351,7 +380,7 @@ function drawPrologueScreen() {
   ambience('tv', 'living', 1);   // her TV, clear: you are in the room with her
   if (musicOn()) { if (!titleMusicNow()) titleMusic('prologue_pad', T.PROLOGUE_PAD_IN_SEC, T.PROLOGUE_PAD_OUT_SEC); }
   if (!PK.ready()) return;
-  const pv = prologueView(); talkTick(pv.say.line, pv.say.n);   // her line's typing blips
+  const pv = proKind() === 'evening' ? eveningView() : prologueView(); talkTick(pv.say.line, pv.say.n);   // her line's typing blips
   const r = PK.sceneFrame(pv);
   prologueCtx.drawImage(r.canvas, 0, 0); proHits = r.hits;
 }
@@ -371,9 +400,9 @@ const actions: Record<string, (arg: string) => void> = {
     if (day == null && tutLive() && !tutFlagged('prologue')) { prologueBegin(); return; }   // the opener (#271): the first time, before the launch
     startNight();
   },
-  continue: () => { load(); if (cliffDue()) { cliffStart(); return; } startNight(); },   // the cliffhanger waits behind a passed first Sunday (#312)
+  continue: () => { load(); if (cliffDue()) { cliffStart(); return; } beginNight(); },   // her evening first (J3)   // the cliffhanger waits behind a passed first Sunday (#312)
   dbgCarryOn: () => { const dev = S.g.debug; load(); S.g.debug = dev; startNight(); },   // dev panel (#312): past the playtest build's stop, into the repeat week
-  startNight: () => { if (cliffDue()) { cliffStart(); return; } startNight(); },   // the first Sunday's morning button plays the cliffhanger first (#312)
+  startNight: () => { if (cliffDue()) { cliffStart(); return; } beginNight(); },   // the first Sunday's morning button plays the cliffhanger first (#312)
   cliffPress: () => { cliffPress(); },
   cliffEnd: () => { cliffEnd(); },
   morning: () => toMorning(),
@@ -528,6 +557,7 @@ const actions: Record<string, (arg: string) => void> = {
   // Skip intro (#191, testing only, TEST_SKIP_INTRO): the launch to its end, the boys' chat down (it still goes into The
   // Boys' thread), the How-to cards closed: the town, the night on
   skipIntro: () => { if (!T.TEST_SKIP_INTRO) return; if (proOn()) { proSkip(); return; } if (!S.g.night) return; skipLaunch(); stopLaunchSound(); chatDown(); S.g.howto = false; S.g.voice = null; sfx.click(); },
+  dbgEvening: a => eveningNow(Number(a)),   // J3: Evening now (-1, tonight's) or a scene from the picker
   dbgDay: a => { S.g.day = Number(a); startNight(); S.g.voice = null; S.g.howto = false; },   // the week (#56): play this night (0 = Monday) from 20:00, straight in (no chat, no cards: #173)
   dbgRogue: () => { if (!S.g.heroes.some(h => h.id === 'rogue')) { S.g.day = Math.max(1, S.g.day); ensureParty(); S.g.heroes.forEach(h => { h.hp = maxHp(h); }); } },   // #52, 1.7
   dbgHook: () => hookLine(),
@@ -900,7 +930,7 @@ document.addEventListener('pointerdown', ev => {
   const t = target.closest('[data-act]') as HTMLElement | null;
   if (!t) return;
   const act = t.dataset.act!;
-  if (!S.g.night && !['newGame', 'continue', 'startNight', 'morning', 'cliffPress', 'cliffEnd', 'dbgCarryOn', 'skipIntro', 'dbgTab', 'dbgSide', 'dbgWipe', 'dbgSfx', 'dbgGrid'].includes(act)) return;
+  if (!S.g.night && !['newGame', 'continue', 'startNight', 'morning', 'cliffPress', 'cliffEnd', 'dbgCarryOn', 'dbgEvening', 'skipIntro', 'dbgTab', 'dbgSide', 'dbgWipe', 'dbgSfx', 'dbgGrid'].includes(act)) return;
   ev.preventDefault();
   if (t.dataset.tip) hover.key = '';   // the button you just used: its tooltip goes (it may be gone, e.g. a chat in the phone)
   actions[act]?.(t.dataset.arg ?? '');
@@ -973,7 +1003,7 @@ window.addEventListener('keydown', ev => {
     if (proChoosing()) {
       if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { ev.preventDefault(); proMoveSel(ev.key === 'ArrowUp' ? -1 : 1); }
       else if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); sfx.click(); proConfirm(); }
-      else if (ev.code === 'Digit1' || ev.code === 'Digit2' || ev.code === 'Numpad1' || ev.code === 'Numpad2') { ev.preventDefault(); sfx.click(); proChoose(Number(ev.code.slice(-1)) - 1); }
+      else if (/^(Digit|Numpad)[1-9]$/.test(ev.code) && Number(ev.code.slice(-1)) <= proScript().choices.length) { ev.preventDefault(); sfx.click(); proChoose(Number(ev.code.slice(-1)) - 1); }   // 1 and 2 (the opener), 1 to 3 (an evening)
     } else if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); const was = proLineDone(), st = proStep(); proAdvance(); if (was && proStep() !== st) sfx.click(); }
     return;
   }

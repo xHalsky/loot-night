@@ -349,7 +349,7 @@ export interface Night {
   lapMouse: number; lapSay: { text: string; t: number } | null;
   rudeDelay?: number;
   quips?: number; quipRng?: number; lastVisitKind?: string;
-  bedPromise?: { at: number; done: boolean } | null;   // "Ten minutes, promise" (0.229.0): she checks at this clock minute; one a night   // her asides tonight (the walk-by not counted), their own dice, the last visit's kind (no aside right after a chat)   // a rude answer (0.226.0): her next visit comes this many seconds later (spent where the visit ends)
+  bedPromise?: { at: number; done: boolean; kept?: boolean } | null;   // "Ten minutes, promise" (0.229.0): she checks at this clock minute; one a night   // her asides tonight (the walk-by not counted), their own dice, the last visit's kind (no aside right after a chat)   // a rude answer (0.226.0): her next visit comes this many seconds later (spent where the visit ends)
   wear: { top: string | null; feet: string | null }; giftFirst?: string[];
   photo: { key: string; first: boolean; clock: number; t: number } | null;
   lean: LeanState | null; leanHold: number; leanFog: number; leanSpotted: { t: number; good: boolean } | null;   // lean in (#77): his view through the crack; holding the door; the mirror's fog; "Enjoying the view?"   // her photo open beside the phone (#92): hands busy   // her gifts tonight (#91), one per slot; worn for the first time   // the lap sit (#86): seconds she has your mouse; her line by her head          // you brought it: her line for a moment   // pre-emptive actions (#19)
@@ -450,7 +450,9 @@ export interface GameState {
   realLifeOff: boolean;   // debug (#52, 1.1): nobody is home; the RPG runs alone (not saved)
   results: Results | null;
   morning: { paid: number; listings: number; chest: Item | null; chestWaits: boolean; trust: boolean; breakfast: boolean } | null;   // a reward per star (#54)
-  herWeek?: { week: number; rude: number; bedKept: number; bedBroken: number };   // her memory of this week (0.229.0, her-asides §4 and §4b): rude answers, bed promises kept and broken (saved; a new week starts it again). Her evening lines read it (next batch)
+  herWeek?: { week: number; rude: number; bedKept: number; bedBroken: number; work?: number; catches?: number; dawns?: number; dawnRun?: number; unplugs?: number;
+    last?: { day: number; end: string; caught: number; kept: boolean; broken: boolean } | null };   // her memory of this week (0.229.0, her-asides §4 and §4b): rude answers, bed promises kept and broken (saved; a new week starts it again). Her evening lines read it (next batch)
+  evening?: { used: string[]; arc: Partial<Record<'tue' | 'thu' | 'sat', 'warm' | 'quick' | 'rude'>>; seed: number; n: number };   // her evenings (J3, 0.233.0; evenings.md §2): the scenes shown (never again in this save), the arc's answers, the save's own dice, evenings played (saved)
   weekOne?: 'due' | 'ended';     // the cliffhanger (#312): 'due' once the first Sunday is passed, 'ended' when its end card is read (saved; the title stops there in a playtest build)
   cliff?: Cliff | null;          // the cliffhanger playing (not saved)
   carry?: { goodwill: number; drops: BagEntry[] };

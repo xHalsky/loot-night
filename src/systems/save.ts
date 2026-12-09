@@ -13,7 +13,7 @@ import { q4Migrate } from './q4';
 const KEY = 'lootnight.save.v3';
 const OLD_KEYS = ['lootnight.save.v1', 'lootnight.save.v2'];
 try { OLD_KEYS.forEach(k => localStorage.removeItem(k)); } catch { /* no storage: nothing to clear */ }
-const PERSIST: (keyof GameState)[] = ['failedNights', 'heroes', 'bag', 'bagSize', 'gold', 'mats', 'cash', 'furniture', 'sleepDebt', 'monsters', 'q4', 'owned', 'bestStars', 'record', 'nightsPlayed', 'day', 'mapPath', 'tipsSeen', 'pendingListings', 'pity', 'uid', 'autoSalvage', 'seen', 'curiosSeen', 'goodwill', 'floorCans', 'checkpoints', 'gaolerDown', 'bossTries', 'thrownLast', 'startFloor', 'drops', 'legendaryFound', 'orderSet', 'trees', 'autocast', 'carry', 'herThread', 'boysThread', 'herSeen', 'giftNew', 'giftWorn', 'weekOne', 'herWeek'];
+const PERSIST: (keyof GameState)[] = ['failedNights', 'heroes', 'bag', 'bagSize', 'gold', 'mats', 'cash', 'furniture', 'sleepDebt', 'monsters', 'q4', 'owned', 'bestStars', 'record', 'nightsPlayed', 'day', 'mapPath', 'tipsSeen', 'pendingListings', 'pity', 'uid', 'autoSalvage', 'seen', 'curiosSeen', 'goodwill', 'floorCans', 'checkpoints', 'gaolerDown', 'bossTries', 'thrownLast', 'startFloor', 'drops', 'legendaryFound', 'orderSet', 'trees', 'autocast', 'carry', 'herThread', 'boysThread', 'herSeen', 'giftNew', 'giftWorn', 'weekOne', 'herWeek', 'evening'];
 
 /** The dev panel's New player: no more writes this page (the reload's pagehide would otherwise put the save back). */
 let frozen = false;

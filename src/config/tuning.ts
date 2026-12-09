@@ -590,6 +590,10 @@ export const T = {
   // Promises (§4, 0.229.0, *start*): some sweet answers are a debt she comes back to collect
   PROMISE_BED_MIN: 10,            // "Ten minutes, promise": she checks this many game minutes later
   PROMISE_BROKEN_MOOD: 8,         // ...and you're still up: Mood -8 for the player
+  // Her evening before the night (J3, 0.233.0; evenings.md §2, *start*): warm costs time and pleases her, quick is nothing,
+  // rude is a rude answer (ANSWER_RUDE_MOOD, counted in her memory)
+  EVENING_WARM_GOODWILL: 5,       // half of GOODWILL_CHAT
+  EVENING_WARM_DELAY_MIN: 15,     // the night's clock starts this many game minutes after 20:00 (her routine keeps its own times)
   TEA_TIRED: 3,                   // a promised tea, taken: Tiredness down this much (one point of sleep debt's worth, TIRED_PER_DEBT)             // rude: her next visit comes this much later (the knob if rude becomes the default in fights)
   CUDDLE_ASK_SEC: 6, CUDDLE_SEC: 12, CUDDLE_PASS: 0.6, CUDDLE_RADIUS: 34, CUDDLE_JERK: 900,   // px/s of mouse speed that counts as rushing
   CUDDLE_FACE_HOLD_SEC: 0.3, CUDDLE_OUTRO_SEC: 1.6,   // the picture (0.225.0, view only): each face held at least this long; after the end, how long the last face stays (her visit's own 1.6 s)

@@ -82,6 +82,8 @@ import { PACE } from '../src/systems/pacing';
 import { maxHp } from '../src/systems/stats';
 import { dayName } from '../src/systems/week';
 import { startNight } from '../src/systems/night';
+import { eveningPlan, eveningLaunch } from '../src/systems/evening';
+import { ANS, Ans } from '../src/data/jessie';
 import { skipFallen } from '../src/systems/fallen';
 import { travelToDungeon, choosePath, returnToTown } from '../src/systems/dungeon';
 import { altTab } from '../src/systems/excel';
@@ -186,7 +188,9 @@ S.g.day = Number(process.env.DAY ?? 0);   // the week (#56): DAY=n starts on tha
 for (let night = 1; night <= NIGHTS; night++) {
 nightNo = night;
 let built: string[] = [];
-startNight(); S.g.howto = false; /* the bot reads the how-to card (#28) */
+// EVE=warm|quick|rude (J3): the bot plays her evening before each night with that answer (default: none, like the bots always did)
+if (process.env.EVE) { const p = eveningPlan(); eveningLaunch(p, p ? ANS.indexOf(process.env.EVE as Ans) : -1); } else startNight();
+S.g.howto = false; /* the bot reads the how-to card (#28) */
 if (process.env.LIFE === 'off') S.g.realLifeOff = true;   // #52, 1.1: the RPG alone
 if (night > 1) built = cityRound();
 if (!process.env.NOTREE) buyTrees();   // #53: Souls into the trees before the night's first run

@@ -2,8 +2,9 @@
 
 ## Now
 
-**Flow of a night.** Title → 20:00 in the city (`startNight`) → dungeon floors, trips back to the city
-any time between battles → the night ends → results screen → morning screen → next night.
+**Flow of a night.** Title → her evening, Tuesday to Sunday (`evenings.md` §2; a warm answer starts the clock at 20:15) →
+20:00 in the city (`startNight`) → dungeon floors, trips back to the city any time between battles → the night ends → results
+screen → morning screen → next night (her evening first, again).
 
 **The week** (#56; `T.NIGHT_SCHEDULE`, `systems/week.ts`; spec `claude/loot-night-week-one.md`, approved for now
 2026-11-24, numbers to tune after the playtests). Nights are weekdays. `S.g.day` is the night you are on (0 = the first

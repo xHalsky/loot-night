@@ -1,4 +1,4 @@
-import { settlePromises } from './promises';
+import { settlePromises, noteNightEnd } from './promises';
 import { easeNightEnded, easeNightStarted } from './ease';
 import { ensureParty } from './positions';
 import { chooseWear, giftFirstNote, wearing } from './wardrobe';
@@ -18,7 +18,7 @@ import { newHomeNight } from './home';
 import { startTired } from './tired';
 import { planPhone } from './interrupts';
 import { save, autosaveBaseline } from './save';
-import { toastAs } from '../core/fx';
+import { toastAs, fmtClock } from '../core/fx';
 const toast = toastAs('GAME');   // feed tag (#49)
 import { sfx, setHeadset, stopAmbience } from '../ui/audio';
 import { cityOutlook } from './town';
@@ -46,12 +46,14 @@ export function newNight(): Night {
   };
 }
 
-export function startNight() {
+/** lateMin: a warm evening's answer (J3) starts the night's clock this many game minutes after 20:00. */
+export function startNight(lateMin = 0) {
   resetPacing();
   plogNightStart();
   easeNightStarted(S.g.day ?? 0);   // F2 (#281): a replayed night is logged with its easing step
   carryGoodwill();
   S.g.night = newNight();
+  S.g.night.clock += lateMin;
   ensureParty();   // an old save gets the rogue and the marching order (#52, 1.6; #96)
   S.g.heroes.forEach(h => { h.moving = undefined; h.from = undefined; h.strike = undefined; });
   S.g.heroes.forEach(h => { h.downed = false; h.dfx = undefined; h.hp = maxHp(h); h.queued = null; h.cd = [0, 0, 0, 0]; h.ult = 0; h.atb = Math.random() * 50; });
@@ -71,7 +73,7 @@ export function startNight() {
   // before the night (#28, #56): the boys' chat on the phone, then How to hide on the first Monday and a night with a new tile
   S.g.voice = voiceNote();
   S.g.howto = !!S.g.voice;   // the boys' chat holds the night until Let's go (the cards are gone, #195)
-  toast(`[Night] ${dayName()}, 20:00.`, '#8fb3ff');   // the night's name: the room's clock, not the realm's (#145)
+  toast(`[Night] ${dayName()}, ${fmtClock(S.g.night.clock)}.`, '#8fb3ff');   // the night's name: the room's clock, not the realm's (#145)
   autosaveBaseline();   // #244: the town's autosave compares against this
 }
 
@@ -151,6 +153,7 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
 
   S.g.record = Math.max(S.g.record, depth);
   S.g.bestStars = Math.max(S.g.bestStars, stars);
+  noteNightEnd(ending);   // her memory (J3, evenings.md §5), before the day moves on
   S.g.nightsPlayed++;
   const day = S.g.day ?? 0;
   easeNightEnded(ending, day);   // F2 (#281): failures in a row on this night, for the quiet easing

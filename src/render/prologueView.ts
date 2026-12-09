@@ -1,6 +1,6 @@
 // The opener as the scene frame's view model (#271, 0.200.0): which of the two pictures, the line and how much of it is typed,
 // the menu, and the cards. The frame itself is render/page/sceneframe.js; the cards' data is render/sceneFrameView.ts.
-import { PRO_TIME, PRO_ASK, PRO_CHOICES } from '../data/prologue';
+import { PRO_TIME, PRO_ASK, PRO_CHOICES, ProPic } from '../data/prologue';
 import { proLine, proTyped, proLineDone, proChoosing, proFade, proT, proPic, proPicFrom, proDissolve, proSel } from '../systems/prologue';
 import { stillImage } from './stillArt';
 import { whenCard, herCard } from './sceneFrameView';
@@ -15,7 +15,7 @@ const FACE = { sx: 188, sy: 66 };
 export function prologueView() {
   const L = proLine(), from = proPicFrom(), choosing = proChoosing();
   return {
-    img: stillImage(ID[proPic()]), imgFrom: from ? stillImage(ID[from]) : null, k: proDissolve(), plate: 'Living room',
+    img: stillImage(ID[proPic() as ProPic]), imgFrom: from ? stillImage(ID[from as ProPic]) : null, k: proDissolve(), plate: 'Living room',
     when: whenCard({ time: PRO_TIME }),
     her: herCard({ portrait: { img: stillImage(ID.default), ...FACE } }),
     say: { who: L.who, line: L.line, n: proTyped(), done: proLineDone(), t: proT(), sub: choosing ? PRO_ASK : '' },

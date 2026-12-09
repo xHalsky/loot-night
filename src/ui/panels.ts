@@ -1,3 +1,4 @@
+import { EVE_ALL } from '../data/jessie';
 import { TRASH_TIP } from '../data/items';
 import { tipParts } from './tipText';
 import { moodTxt } from '../systems/meters';
@@ -208,6 +209,7 @@ export function debugParts(): { tabs: string; live: string; body: string } {
     body = (n ? sec('Speed', [1, 2, 4, 10].map(s => btn('dbgSpeed', `x${s}`, String(s), g.timeScale === s ? 'on' : '')).join(''))
       + sec('Play night (from 20:00)', ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, i) => btn('dbgDay', d, String(i), (g.day ?? 0) % 7 === i ? 'on' : '')).join(''))
       + sec('Time and meters', `${btn('dbgClock', 'Clock +1 h')}${btn('dbgDebt', 'Tired +20')}${btn('dbgMood', 'Her mood +20')}${btn('dbgFloor', 'End floor')}${launchT() >= 0 && launchT() < T.LAUNCH_SEC ? btn('dbgSkipLaunch', 'Skip the launch', '', 'gold') : ''}`)
+      + sec('Evening (J3)', `${btn('dbgEvening', 'Evening now', '-1', 'gold')}${EVE_ALL.map((sc, i) => btn('dbgEvening', sc.id === 'arc_sat' ? (i === 2 ? 'sat first' : 'sat Mia') : sc.id.replace(/^arc_/, ''), String(i))).join('')}`)
       + sec('Stills', `${btn('dbgGaoler', 'Gaoler dies')}${btn('dbgBellringer', 'Bellringer dies')}${btn('dbgInquisitor', 'Inquisitor dies')}${btn('dbgFall', 'The Fall')}${btn('dbgCliff', 'Week-one map')}`) : '')
       + sec('Save', `${g.weekOne === 'ended' ? btn('dbgCarryOn', 'Carry on past the week-one stop') : ''}${btn('dbgWipe', dbg.wipeArmed > performance.now() ? 'Sure? Click again to wipe' : 'New player (wipe save)', '', 'danger')}`)
       + '<p class="dim">Wipes the progress save and the tutorial / chat banks, then reloads to the title, as a first-time player sees it. The playtest log is kept.</p>';

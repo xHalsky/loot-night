@@ -2,7 +2,8 @@
 // the playtests tune it. Her lines are plain and short; no em dashes.
 /** The two pictures (0.200.0): the default for every line, the liar (the smirk) for line 4b only. */
 export type ProPic = 'default' | 'liar';
-export interface ProLine { who: string; line: string; pic?: ProPic }
+/** pic: the opener's ProPic, or an evening's face (data/jessie.ts Face; the view maps it to a picture, J3). */
+export interface ProLine { who: string; line: string; pic?: string }
 /** The opener's clock on the when card (the night itself starts at 20:00). */
 export const PRO_TIME = '19:58';
 /** Under her question while the menu is up. */

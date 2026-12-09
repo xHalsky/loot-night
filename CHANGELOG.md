@@ -3,6 +3,60 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.233.0 (2026-12-09)
+
+J3, her evening before the night (#331; `claude/loot-night-evenings.md` §2 and §5, the lines `claude/loot-night-jessie-lines.md`
+§2 to §5, now `src/data/jessie.ts`). Pawel decided: a short evening scene with her before every night from Tuesday (the arc on
+Tuesday, Thursday and Saturday, a pool on Wednesday and Friday, Sunday fixed, no repeats in a save); she remembers.
+
+- **Where:** the morning's button and the title's Continue play it before the night starts, in the opener's frame (picture, when
+  card at 19:55, her card, her lines typed with the blip, the menu). Then the fade, then the boys' 20:00 chat as always.
+- **Its shape:** her callback (her memory, first match wins), the scene's two or three lines, three answers with their trade
+  under each, her reaction, her send-off (a deck).
+- **The trade** at the launch: warm "she's happier · starts 15 min late" (Goodwill `EVENING_WARM_GOODWILL` 5, the night's clock
+  starts `EVENING_WARM_DELAY_MIN` 15 game minutes late); quick "on time" (nothing); rude "on time · she's hurt" (`ANSWER_RUDE_MOOD`,
+  a rude answer she remembers). Her card ticks to the night's numbers on the answer.
+- **Slots:** Tuesday, Thursday, Saturday her presentation (Saturday "told first" after a warm Tuesday or Thursday, else "told Mia
+  first"); Wednesday, Friday the pool, dealt from the save's own dice; Sunday fixed; a replayed night a pool scene and the
+  déjà-vu callback; Monday and "Monday, again" none. Every scene once in a save; out of scenes, no evening.
+- **She remembers** (saved, this week): nights of work, catches, dawns (and in a row), unplugs, rude answers (the evening's too),
+  bed promises kept and broken, and last night. Numbers she says are true.
+- **Her routine and a later start** (reported before building): the game clock runs in the dungeon only; her routine keeps its
+  times (shower 21:30, phone windows, bedtimes, tiredness from 22:00), so a 20:15 start makes the night 15 game minutes (about
+  32 s of dungeon) shorter and those things come 32 s sooner after Let's go. Real-second things (visits, the phone's first 45 s,
+  the dog, the boys, asides) don't move. The night's toast says the real start.
+- **The runner:** the opener's, made to take a script (the opener plays step for step as before; `test/prologue.py` passes). The
+  menu takes three rows with a second line each; two rows draw as before.
+- **Pictures:** 8 face slots (`evening_<face>`), all falling back to the opener's two placeholders (smirk and teasing the smirk,
+  the rest the default). No new AI pictures.
+- **Dev panel**, Night tab: Evening now, and every scene by name.
+
+Checks: `npx tsc` clean; `npm test` 71 of 71 (new `test/evening.ts`); new `test/evening.py` passes; `test/prologue.py` and
+`test/sceneframe.py` pass; the monkey 0 errors, 0 bad state (its one stuck spot, a paused town on day 13, is in earlier runs too;
+evenings don't run under automation). Stills: `test/shots/evening_typing.png`, `evening_menu_x2.png`, `evening_menu_x3.png`,
+`evening_reaction.png`.
+
+**Sims:** the bots skip the evening: good and idle seeds 1 to 3 and the 3-night run byte for byte the same as 0.232.0.
+**The always-warm bot** (`EVE=warm`, Tuesday and Wednesday, good and idle, seeds 1 to 3; before -> after):
+
+| | Mood (sum) | Stars | Depth | Catches |
+|---|---|---|---|---|
+| 12 runs | 590 -> 588 | 17 -> 17 | 65 -> 60 | 23 -> 23 |
+
+Goodwill at the night's end, good bots: up in 4 of 6 runs (41 -> 69, 43 -> 92, 76 -> 85, 63 -> 64), down in 2 (73 -> 61, 67 -> 39:
+a different night once the clock shifts). 3-night good seed 1: depth 8 -> 9, stars 3 -> 3, Goodwill 76 -> 85, cash 329 -> 209.
+Read: warm costs a little depth (the shorter night), stars don't move, Goodwill mostly up. Small, as intended.
+
+**Flags for Pawel:**
+- "Unplugged last night" (lines doc §2) never fires: every unplugged night is replayed, and the replay row comes first.
+- Rude's Mood 4 doesn't show on her card: a heart is 20 Mood, so she stays five hearts and "happy". The spec says the effect is
+  shown, not told.
+- Three answers say "Raid at eight" / "Raid's at eight"; the boys say the raid is at 11 (the night itself starts at eight).
+- Week two: the arc and Sunday never repeat, so its evenings are pool scenes, and the pool's eight run out about a week and a
+  half in (then no evening). Past the gate; not designed further.
+- My calls: the dawn streak and last night carry over a new week; "Night {n}" counts tonight; a beat never shown counts as not
+  warm for Saturday; Skip intro uses nothing up; a reload after the launch, before the night saves, shows the evening again.
+
 ## 0.232.0 (2026-12-09)
 
 J2, "Q4" leaves everything the player reads (#330; `claude/loot-night-evenings.md` §8, `claude/loot-night-jessie-lines.md` §9).

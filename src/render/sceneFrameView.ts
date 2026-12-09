@@ -21,14 +21,14 @@ export function whenCard(o: { time: string; hide?: Partial<Record<WhenField, boo
 
 /** Her card: the numbers her panel shows (herView.ts), or a night that has not started (full Mood, her show on the
  *  couch). `portrait` is the scene's picture of her; the rest can be overridden. */
-export function herCard(o: { portrait: { img: HTMLImageElement | null; sx: number; sy: number }; activity?: string; where?: string; hide?: Partial<Record<HerField, boolean>> }) {
-  const n = S.g.night ? N() : null, mood = n?.mood ?? 0;
+export function herCard(o: { portrait: { img: HTMLImageElement | null; sx: number; sy: number }; activity?: string; where?: string; hide?: Partial<Record<HerField, boolean>>; mood?: number; goodwill?: number }) {
+  const n = S.g.night ? N() : null, mood = o.mood ?? n?.mood ?? 0;   // mood, goodwill: a scene before the night shows the night's numbers (J3)
   const zone = moodZone(mood);
   const act = n ? ACT_BY_ID[n.apt.activity]?.label.toLowerCase() : undefined;
   const where = n?.apt.heard ? ROOM_NAME[n.apt.heard] : undefined;
   return {
-    portrait: o.portrait, mood: n?.apt.asleep ? 'asleep' : zone === 'green' ? 'happy' : zone === 'yellow' ? 'annoyed' : 'furious',
-    activity: o.activity ?? act ?? 'her show', hearts: Math.ceil((100 - mood) / 20), goodwill: Math.min(1, S.g.goodwill / 100),
+    portrait: o.portrait, mood: o.mood == null && n?.apt.asleep ? 'asleep' : zone === 'green' ? 'happy' : zone === 'yellow' ? 'annoyed' : 'furious',
+    activity: o.activity ?? act ?? 'her show', hearts: Math.ceil((100 - mood) / 20), goodwill: Math.min(1, (o.goodwill ?? S.g.goodwill) / 100),
     gwMarks: [T.GOODWILL_RAID / 100, T.GOODWILL_FORGIVE / 100], where: o.where ?? where ?? 'Her TV, living room', hide: o.hide ?? {},
   };
 }

@@ -1,0 +1,115 @@
+// Jessie's lines (J3 on; docs/design/jessie-lines.md is the source, docs/design/evenings.md the rules). Her voice: dry, warm,
+// quick, short sentences, no em dashes. Each line carries her face, one of the 8 expression slots (evenings.md §2, The frame).
+// The design chat's first pool, for Paweł's cuts and edits: change the words here and in the doc together.
+
+export type Face = 'neutral' | 'smile' | 'smirk' | 'tired' | 'upset' | 'laughing' | 'teasing' | 'sleepy';
+export const FACES: Face[] = ['neutral', 'smile', 'smirk', 'tired', 'upset', 'laughing', 'teasing', 'sleepy'];
+export interface JLine { face: Face; line: string }
+/** The three answers, in the menu's order. */
+export type Ans = 'warm' | 'quick' | 'rude';
+export const ANS: Ans[] = ['warm', 'quick', 'rude'];
+/** An evening's scene: her two or three lines, then his three answers, each with her reaction. */
+export interface EveScene { id: string; lines: JLine[]; answers: Record<Ans, { say: string; react: JLine }> }
+
+const L = (face: Face, line: string): JLine => ({ face, line });
+const A = (say: string, face: Face, line: string) => ({ say, react: L(face, line) });
+
+/** The evening's clock on the when card (the night starts at 20:00, or later after a warm answer). */
+export const EVE_TIME = '19:55';
+
+/** Her callback, the evening's first line (lines doc §2; first match wins). {n} a true count, {day} today's name. */
+export const EVE_CALLBACK = {
+  replay: L('smirk', "Didn't we do {day} already? Weird. Anyway."),
+  brokePromise: L('teasing', 'Ten minutes, you said. I timed it. It was not ten minutes.'),
+  keptPromise: L('smile', "You kept your ten minutes. I'm framing it."),
+  unplugged: L('neutral', "I'd unplug it again. Just so you know. Hi."),
+  rude: L('smirk', "{n} rude answers this week. I'm counting those too."),
+  caughtWeek: L('smirk', "{n} catches this week. I'm keeping score too."),
+  caughtLast: L('smirk', 'So. Spreadsheets have dragons now?'),
+  dawnTwice: L('teasing', "Two sunrises in a row. You're turning into a vampire."),
+  work: L('teasing', 'Night {n} of spreadsheets. Your boss must love you.'),
+  otherwise: [L('smile', 'Hey, you.'), L('smile', 'There you are.'), L('tired', 'Hi. Long day?')],
+};
+/** The thresholds of the callbacks above (lines doc §2). */
+export const EVE_CALLBACK_MIN = { rude: 3, caughtWeek: 3, dawnRun: 2, work: 3 };
+
+/** Her week's arc, the presentation (lines doc §3). The result is hers either way; his answers decide whether she tells him
+ *  first on Saturday. */
+export const EVE_ARC: Record<'tue' | 'thu' | 'satFirst' | 'satMia', EveScene> = {
+  tue: {
+    id: 'arc_tue',
+    lines: [L('smile', "Guess who's pitching to the biggest client we've ever had."), L('teasing', 'Friday. Me. In a blazer.'), L('tired', "I'm excited. And a little bit dying.")],
+    answers: {
+      warm: A("You'll crush it. Tell me.", 'laughing', 'Okay. Short version. Then go.'),
+      quick: A('Blazer Jessie. Love it.', 'smile', "Blazer Jessie. I'm stealing that."),
+      rude: A('Cool. Big raid tonight.', 'upset', 'Right. The raid. Of course.'),
+    },
+  },
+  thu: {
+    id: 'arc_thu',
+    lines: [L('tired', "Don't laugh. I practised my slides on the dog."), L('laughing', 'He fell asleep on slide three.')],
+    answers: {
+      warm: A("Show me. I'm the audience.", 'laughing', "You're a terrible audience. Thank you."),
+      quick: A('The dog has no taste.', 'smile', "He really doesn't."),
+      rude: A("It's fine. Raid at eight.", 'upset', "Sure. It's fine."),
+    },
+  },
+  satFirst: {
+    id: 'arc_sat',
+    lines: [L('laughing', 'We got it. The whole account.'), L('smile', "I wanted to tell you first. So. You're first.")],
+    answers: {
+      warm: A("I'm so proud of you.", 'smile', 'Say it again. Slower.'),
+      quick: A('Told you. Blazer power.', 'laughing', 'Blazer power.'),
+      rude: A('Nice. Can I go?', 'upset', 'Wow. Okay. Go.'),
+    },
+  },
+  satMia: {
+    id: 'arc_sat',
+    lines: [L('neutral', 'We got it, by the way. The client.'), L('tired', 'I told Mia first. You were busy.')],
+    answers: {
+      warm: A("I'm sorry. Tell me now.", 'smile', 'Okay. From the blazer.'),
+      quick: A("That's amazing. Really.", 'neutral', 'Thanks. It is.'),
+      rude: A("Cool. Raid's starting.", 'upset', 'Yeah. I know.'),
+    },
+  },
+};
+
+/** The pool (lines doc §4): Wednesday, Friday, replays, and an arc or Sunday slot whose scene was already shown. Each plays
+ *  once in a save, in an order dealt from the save's own dice. */
+export const EVE_POOL: EveScene[] = [
+  { id: 'p1_sword', lines: [L('laughing', "Mia's dating a guy who owns a sword. A real one."), L('teasing', "Don't get ideas.")],
+    answers: { warm: A('Tell me about sword guy.', 'laughing', 'Okay, so. He named it.'), quick: A('Respect to sword guy.', 'smirk', "Of course you'd say that."), rude: A('Is this gonna take long?', 'upset', 'Not anymore.') } },
+  { id: 'p2_badday', lines: [L('tired', 'My manager took credit for my slide. In front of everyone.'), L('upset', "I smiled. I'm still smiling. Look.")],
+    answers: { warm: A('Come here. Tell me all of it.', 'smile', 'Hug first. Then rant.'), quick: A("He's a clown. You're not.", 'smile', 'I know. Still.'), rude: A('Happens. Raid at eight.', 'upset', 'Right. Happens.') } },
+  { id: 'p3_show', lines: [L('laughing', 'My show just killed off the only smart character.'), L('teasing', "Now it's all pretty idiots. Like your elves.")],
+    answers: { warm: A('Recap it. Every bit.', 'laughing', "You'll regret this. Okay."), quick: A('Justice for the smart one.', 'smile', 'Thank you.'), rude: A('Elves are cooler.', 'smirk', "Elves can't read.") } },
+  { id: 'p4_headstand', lines: [L('smile', 'I held a headstand for a whole minute today.'), L('teasing', "You couldn't. I checked.")],
+    answers: { warm: A('Teach me. Seriously.', 'laughing', 'Your neck says no. Tomorrow.'), quick: A('Show-off. Respect.', 'smirk', 'Both true.'), rude: A('Cool. Anyway.', 'neutral', 'Anyway.') } },
+  { id: 'p5_yourgame', lines: [L('teasing', 'I tried your game while you were out.'), L('smirk', "I'm level six. The priest likes me.")],
+    answers: { warm: A('Wait. Show me your build.', 'laughing', "It's all healing. Obviously."), quick: A('Everyone likes the priest.', 'smile', "He's polite. Unlike some."), rude: A("Don't touch my save.", 'smirk', 'Relax. I made my own.') } },
+  { id: 'p6_soup', lines: [L('neutral', "I made soup. It's either great or a crime."), L('smile', "You're tasting it. That's love.")],
+    answers: { warm: A('Spoon. Brave mode.', 'laughing', 'Well? Honest. Okay, lie.'), quick: A('It smells great.', 'smile', "It does, doesn't it."), rude: A('I already ate.', 'upset', 'Fine. More for me.') } },
+  { id: 'p7_wedding', lines: [L('smile', "Ola's getting married. We're invited."), L('teasing', "You'd have to wear real shoes.")],
+    answers: { warm: A("I'm in. Real shoes too.", 'laughing', "I'll believe it when I see it."), quick: A("I'll dance badly. Count me in.", 'smile', 'Counting.'), rude: A('Is there wifi?', 'smirk', "There's a dress code.") } },
+  { id: 'p8_rain', lines: [L('sleepy', "It's raining. Perfect blanket weather."), L('smile', 'Five minutes on the couch. Then you can go.')],
+    answers: { warm: A('Make it ten.', 'sleepy', 'Mm. Ten.'), quick: A("Five. I'm timing you.", 'smile', 'Deal.'), rude: A("Can't. They're waiting.", 'upset', 'Of course they are.') } },
+];
+
+/** Sunday (lines doc §5), fixed. */
+export const EVE_SUNDAY: EveScene = {
+  id: 'sunday',
+  lines: [L('sleepy', 'Sundays should be illegal to end.'), L('smile', 'This week was a lot. You did okay. Mostly.')],
+  answers: { warm: A('Couch with you first.', 'smile', 'Good answer.'), quick: A("Best week. Raid's at eight.", 'smirk', 'Mostly best.'), rude: A('Can we skip the speech?', 'upset', 'Speech skipped.') },
+};
+
+/** Her send-off after every reaction, dealt from a deck (lines doc §5). */
+export const EVE_SENDOFFS: JLine[] = [
+  L('smile', 'Go. Work hard. Or whatever it is you do.'),
+  L('teasing', "Go on. Don't stay up too late."),
+  L('smile', "Go play. I'll be here."),
+  L('smirk', 'Go. Save the spreadsheets.'),
+  L('sleepy', 'Go. Come to bed at some point.'),
+];
+
+/** Every scene, for the dev panel's picker and the tests. */
+export const EVE_ALL: EveScene[] = [EVE_ARC.tue, EVE_ARC.thu, EVE_ARC.satFirst, EVE_ARC.satMia, ...EVE_POOL, EVE_SUNDAY];

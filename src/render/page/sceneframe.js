@@ -9,7 +9,7 @@
 //         her:  { portrait: {img, sx, sy}, mood (key of MOOD9), activity, hearts (0..5), goodwill (0..1), gwMarks,
 //                 where, hide: {...} } | null,
 //         say:  { who, line, n (characters typed), done, t (seconds, the ▶ blinks), sub (a brown line under it) } | null,
-//         menu: { title, rows: [text], sel } | null,
+//         menu: { title, rows: [text | {text, sub}], sel } | null   (a row's sub: a second line, as her asides' pills; J3),
 //         fade (0..1 to void) }
 // hide keys: when card: week, day, time, stars; her card: portrait, mood, activity, hearts, goodwill, where.
 // Text is the baked atlas only, at 1x: head (Jersey 10, cap 10) for the line and the answers, headL (Jersey 15, cap 15) for the
@@ -164,16 +164,17 @@ function drawSceneFrame(v) {
 
   // ---- the answers, a menu over the picture
   if (v.menu) {
-    const M = v.menu, mx = SF_ART.x + Math.round((SF_ART.w - SF_MENU.w) / 2), my = SF_ART.y + SF_ART.h - 24 - SF_MENU.h;
-    rectI(mx + 4, my + 4, SF_MENU.w, SF_MENU.h, C9.void);   // the hard ink drop shadow
-    sfFrame(mx, my, SF_MENU.w, SF_MENU.h, C9.beige);
+    const M = v.menu, mh = 18 + M.rows.length * 32, mx = SF_ART.x + Math.round((SF_ART.w - SF_MENU.w) / 2), my = SF_ART.y + SF_ART.h - 24 - mh;   // two rows: SF_MENU.h
+    rectI(mx + 4, my + 4, SF_MENU.w, mh, C9.void);   // the hard ink drop shadow
+    sfFrame(mx, my, SF_MENU.w, mh, C9.beige);
     rectI(mx + 12, my - 14, 54, 15, C9.plum); frameI(mx + 12, my - 14, 54, 15, C9.void); rectI(mx + 13, my, 52, 1, C9.plum);
     text(M.title || 'YOU', mx + 39, my - 11, 'head', C9.skin, { align: 'c' });
     M.rows.forEach((r, i) => {
       const x = mx + 8, y = my + 11 + i * 32, sel = i === M.sel;
       rectI(x, y, 284, 28, sel ? C9.rose : C9.moon); frameI(x, y, 284, 28, sel ? C9.void : C9.tan);
       if (sel) sfHeart(x + 9, y + 11, C9.void, null); else text(String(i + 1), x + 10, y + 9, 'head', C9.brown);
-      text(r, x + 30, y + 9, 'head', C9.plum);
+      if (typeof r === 'string') text(r, x + 30, y + 9, 'head', C9.plum);
+      else { text(r.text, x + 30, y + 5, 'head', C9.plum); if (r.sub) text(r.sub, x + 30, y + 19, 'tiny', C9.purple); }   // the answer and its trade (J3)
       hits.push({ x, y, w: 284, h: 28, act: 'prologueChoice', arg: String(i), tip: '' });
     });
   }

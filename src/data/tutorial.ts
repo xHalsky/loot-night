@@ -127,7 +127,7 @@ export const MOOD_CAUSE: Record<string, string> = {
 export const GOODWILL_CAUSE: Record<string, string> = {
   'answered her text': 'Answering her text', 'her towel': 'Bringing her towel', 'her wine': 'Bringing her wine',
   'her photo': 'Opening her photo', flowers: 'The flowers', cuddle: 'The cuddle', 'good chat': 'A good chat',
-  'on your lap': 'Your answers', 'sweet answers': 'Your sweet answers', 'she loves it': 'Your gift',
+  'on your lap': 'Your answers', 'the evening': 'Your evening with her', 'sweet answers': 'Your sweet answers', 'she loves it': 'Your gift',
   'she caught you looking': 'Getting caught looking', 'she just wanted to look at you': 'Letting her look at you', look: 'Looking at her',
 };
 /** {cause} for `flow`: what built it (systems/meters.ts: watching the fight, faster in the Zone and against an enraged boss). */

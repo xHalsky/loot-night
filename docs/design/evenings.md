@@ -132,3 +132,52 @@ when a new week starts.
 ## As built
 
 Filled in as J1 to J6 land.
+
+### The evening (J3, 0.233.0)
+- **Where it plays.** The morning's button and the title's Continue (`main.ts` `beginNight`) play it before `startNight`, so the
+  boys' 20:00 chat and the launch come after it. Under automation (the bots, the browser tests) it plays only with
+  `window.__lnEvenings`. A new game goes straight in (it starts on Monday). Skip intro jumps to the night: no effect, nothing
+  used up.
+- **The runner.** The opener's (`systems/prologue.ts`), made to take a script: her lines before the choice, the menu, her lines
+  after each answer. The opener's script is step for step what it was (`test/prologue.py` unchanged). The evening's script
+  (`systems/evening.ts` `eveningScript`): her callback, the scene's two or three lines, the choice (the last line stays up,
+  "What do you say?" under it), her reaction, her send-off, the fade.
+- **The menu** takes three rows; a row can carry a second line (Tiny5, her purple, as her asides' pills): the trade. The two-row
+  opener menu draws the same pixels as before. Keys 1 to 3, the arrows and Enter, a click.
+- **Her card** shows the start of the night, not the night before: her show, her TV, Mood at `MOOD_START`, Goodwill as it carries
+  (`GOODWILL_CARRY`). On the answer it moves to the night's value: warm's Goodwill shows on the bar. **Rude's Mood 4 does not
+  show:** a heart is 20 Mood, and 15 to 19 stays five hearts and "happy" (flag for Paweł).
+- **Picks** are a function of the save, on its own dice (`evening.seed`, from the browser's crypto, saved when the scene starts;
+  never `Math.random`): the pool's order, the plain hello, the send-off deck. Nothing is used up until the launch, so a reload
+  shows the same scene. After the launch, a reload before the night saves again shows it again (the night restarts at 20:00
+  too); once the night saves (the city's autosave, its end) it is done.
+- **Every scene plays once in a save**: the arc's three beats, Sunday's, the pool's eight. An arc or Sunday slot whose scene was
+  shown (a replay, week two) takes the pool; out of scenes, no evening. Week two's evenings are pool scenes until the pool runs
+  out, about a week and a half in (the gate: not designed further).
+- **Saturday's beat** is "told first" when Tuesday's or Thursday's answer was warm, "told Mia first" otherwise (a beat never
+  shown counts as not warm).
+- **Her memory** (`herWeek`, saved; `promises.ts` `noteNightEnd`, at every night's end): nights of work (every night; the
+  Monday turn always comes before a night can end), catches (what she saw, the forgiven one included), dawns and dawns in a
+  row, unplugs, rude answers (asides, chats, the lap sit, the lean-in, the evening), bed promises kept and broken, and last
+  night (its ending, its catches, its bed promise). A new week starts the counts again; the dawn streak and last night carry
+  over (Sunday's dawn and Monday's make "two sunrises in a row" on Tuesday).
+- **Callbacks** as the lines doc's table, first match wins. "Night {n} of spreadsheets" counts tonight: after three nights,
+  "Night 4". **"Unplugged last night" never fires as the rows stand:** every unplugged night is replayed, and the replay row
+  comes first (flag for Paweł).
+- **The trade** lands at the launch: warm `startNight(EVENING_WARM_DELAY_MIN)` and Goodwill `EVENING_WARM_GOODWILL` ("Your
+  evening with her"); rude `ANSWER_RUDE_MOOD` (cause "A rude answer") and a rude answer in her memory; quick nothing. The night's
+  toast says the real start ("Tuesday, 20:15.").
+- **What 20:15 does.** The game clock runs in the dungeon only, 128 s a game hour: the night loses 15 game minutes, about 32 s
+  of dungeon time. Her routine keeps its own times (shower 21:30, blouse till 21:00, pajamas from 23:30, tiredness from 22:00,
+  the phone's windows, Friday and the weekend's bedtimes, the mask, the Witching Hour, earliest sleep, dawn), so they come
+  32 s sooner after Let's go; what runs on real seconds (her visits, the phone's first 45 s, the dog, the boys, her asides)
+  does not move. The courier's earliest slot (20:30) waits for the phone's first 45 s, as every scripted event already does.
+- **Pictures:** 8 face slots, `evening_<face>` in `src/assets/scenes/own/` (or `placeholder/`). Until they exist, smirk and
+  teasing show the opener's smirk picture, the rest its default (`render/eveningView.ts` `faceStill`). No new AI pictures.
+- **Dev panel**, Night tab, Evening (J3): Evening now (tonight's own), and every scene by name (tue, thu, sat first, sat Mia,
+  the eight pool scenes, sunday); the night after it starts fresh.
+- **Bots:** they skip it (the seeded sims byte for byte the same). `EVE=warm|quick|rude npx tsx test/sim.ts` plays it with that
+  answer before each night.
+- **Tests:** `test/evening.ts` (slots, the deck, the dice, the trade, the memory, the callbacks, the script, the widths),
+  `test/evening.py` (the frame in Chrome: the morning's button, the title's Continue, a reload, keys and a click, warm, rude,
+  Skip intro, Monday again, the picker). Stills: `test/shots/evening_*.png`.
