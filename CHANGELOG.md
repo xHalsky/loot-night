@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.216.0 (2026-12-09)
+
+Week-one depth report (#310). Test only: no gameplay, no tuning.
+
+- `test/sim.ts` prints one `DEPTH` line a night with `DEPTH=1` (deepest floor, best checkpoint, and the night and attempt each
+  boss was first met and first killed, read from the playtest log's boss events). The default output is unchanged.
+- New `test/scripts/depth.py [nights] [seeds] [--out file]`: both bots (good, and the scoreboard's distracted one), seeds 1 to 3,
+  seven nights. The table is on the Issue.
+- Seeded sims (good and idle, seeds 1 to 3, a 3-night run) byte for byte the same.
+
 ## 0.215.1 (2026-12-09)
 
 The town portal's sounds retuned (#309): more pleasant and pronounced. All six cues are now in D minor: a rising two-voice
