@@ -20,6 +20,7 @@ import { toastAs } from '../core/fx';
 const toast = toastAs('HER');   // feed tag (#49)
 import { sfx, ambience } from '../ui/audio';
 import { PEEK_PASS, PEEK_CAUGHT, FAKEOUT_LINES, CHAT_QS } from '../data/content';
+import { applyAnswer, answerHold, SWEET, RUDE, SILENT, type AnswerKind } from './answers';
 import { maybeLap } from './lap';
 import { maxHp } from './stats';
 import { turnHolds } from './turn';
@@ -183,9 +184,9 @@ function updateIn(dt: number) {
   if (v.result === 'lap') { updateLapSit(dt); return; }
   if (v.result === 'chat' && v.chat) {
     const c = v.chat;
-    c.t -= dt;
-    if (c.t <= 0) chatAnswer(1, true);          // silence counts as "meh"
-    v.t = Math.max(v.t, 1);
+    v.t = Math.max(v.t, 1);   // she stays in the doorway while she talks (chatNext sets when she goes)
+    if (c.react) { c.react.t -= dt; if (c.react.t <= 0) chatNext(); }   // her reaction to his answer, held per the table
+    else { c.t -= dt; if (c.t <= 0) chatAnswer(SILENT, true); }          // her bar ran out: silence (0.226.0; was meh)
   }
 }
 
@@ -282,12 +283,7 @@ function check() {
   const n = N();
   const v = n.visit;
   if (!screenPasses()) { v.result = 'caught'; caught(); return; }
-  if (v.kind === 'chat') {
-    if (n.headset) {
-      v.result = 'deaf'; addMood(T.CHAT_HEADSET_MOOD, 'headset');
-      toast(`"Babe? BABE. Are you even listening?" Headset on. ${moodTxt(T.CHAT_HEADSET_MOOD)}.`, '#ff8a80'); sfx.bad();
-      return;
-    }
+  if (v.kind === 'chat') {   // the headset no longer ends it (0.226.0): she is muffled, each question left unanswered is silence
     const order = CHAT_QS.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, T.CHAT_QUESTIONS);
     v.chat = { order, asked: 0, good: 0, bad: 0, t: T.CHAT_ASK_SEC, line: `"${CHAT_QS[order[0]].q}"`, last: -1 };
     v.result = 'chat'; v.t = T.CHAT_ASK_SEC + 1;
@@ -339,26 +335,29 @@ export function hideCans() {
 }
 
 // ---------- Chat ----------
-/** kind: 0 good, 1 meh, 2 bad. */
+/** kind: 0 sweet, 1 meh, 2 rude, 3 silence (her bar ran out). Each answer is the table's (systems/answers.ts), applied now:
+ *  sweet, she stays a bit before the next question; meh, the next after a beat; rude ends the chat (no more questions, so
+ *  no silence cost); silence, the next follows. Goodwill for the whole talk: 2 or more sweet. */
 export function chatAnswer(kind: number, timeout = false) {
   const n = N();
   const v = n.visit;
   const c = v.chat;
-  if (!c || v.result !== 'chat') return;
-  c.last = kind;
-  if (kind === 0) { c.good++; sfx.good(); }
-  else if (kind === 2) { c.bad++; sfx.bad(); }
-  else if (!timeout) sfx.click();
+  if (!c || v.result !== 'chat' || c.react) return;
+  const k = (timeout ? SILENT : kind) as AnswerKind;
+  c.last = k;
+  if (k === SWEET) c.good++; else if (k === RUDE) c.bad++;
+  const line = applyAnswer(k, 'chat', c.asked);
   c.asked++;
-  if (c.asked >= T.CHAT_QUESTIONS || c.bad >= 2) {
-    v.chat = null; v.t = 1.6;
-    if (c.good >= 2) { v.result = 'chatGood'; addMood(T.CHAT_PASS_MOOD); toast(`Nice talk. "Okay, back to your spreadsheets, cutie." ${moodTxt(T.CHAT_PASS_MOOD)}.`, '#6fcf7f'); addGoodwill(T.GOODWILL_CHAT, 'good chat'); }
-    else if (c.bad >= 2) { v.result = 'chatBad'; addMood(T.CHAT_BAD_MOOD, 'answers'); toast(`"Wow. Okay." She leaves. ${moodTxt(T.CHAT_BAD_MOOD)}.`, '#ff8a80'); }
-    else { v.result = 'chatMeh'; addMood(T.CHAT_MEH_MOOD, 'answers'); toast('"Mhm. Talk later."', '#ffb07a'); }
-    return;
-  }
-  c.t = T.CHAT_ASK_SEC; c.line = `"${CHAT_QS[c.order[c.asked]].q}"`;
-  v.t = T.CHAT_ASK_SEC + 1;
+  c.react = { line: `"${line}"`, t: answerHold(k), end: k === RUDE || c.asked >= T.CHAT_QUESTIONS };
+}
+/** Her reaction is over: the next question, or she goes. */
+function chatNext() {
+  const n = N(), v = n.visit, c = v.chat!;
+  const end = c.react!.end; c.react = null;
+  if (!end) { c.t = T.CHAT_ASK_SEC; c.line = `"${CHAT_QS[c.order[c.asked]].q}"`; v.t = T.CHAT_ASK_SEC + 1; return; }
+  v.chat = null; v.t = 0.01;
+  v.result = c.bad ? 'chatBad' : c.good >= 2 ? 'chatGood' : 'chatMeh';
+  if (c.good >= 2) { addGoodwill(T.GOODWILL_CHAT, 'good chat'); toast('Nice talk. "Okay, back to your spreadsheets, cutie."', '#6fcf7f'); }
 }
 
 // ---------- Cuddle ----------

@@ -115,7 +115,7 @@ export interface TurnState {
   peeked?: boolean;          // her first visit's line has been said
   guide?: boolean;           // that visit is on: she doesn't wait for him to look busy (it can't catch him and she goes back to her show)
 }
-export interface ChatState { order: number[]; asked: number; good: number; bad: number; t: number; line: string; last: number; mouse?: boolean }   // mouse: the lap sit's "My turn!" (#86)   // last: his last answer (0 good, 1 meh, 2 rude, -1 none)
+export interface ChatState { order: number[]; asked: number; good: number; bad: number; t: number; line: string; last: number; mouse?: boolean; react?: { line: string; t: number; end: boolean } | null }   // react (0.226.0): her reaction to his last answer, held per the answer table; end: then she goes   // mouse: the lap sit's "My turn!" (#86)   // last: his last answer (0 good, 1 meh, 2 rude, -1 none)
 export interface VisitState {
   stage: VisitStage; t: number; nextAt: number; fake: boolean; checked: boolean; result: string; from?: string; lean?: boolean;
   safe?: boolean;   // the night's first chance (the week, #56): a catch on it is let go
@@ -339,6 +339,7 @@ export interface Night {
   herAsk: { kind: 'towel' | 'wine'; t: number; max: number } | null;   // "Babe, towel!" (#93), "Babe, bring my wine?" (#88): her window, waiting for you
   herThanks: { kind: 'towel' | 'wine'; t: number } | null;
   lapMouse: number; lapSay: { text: string; t: number } | null;
+  rudeDelay?: number;   // a rude answer (0.226.0): her next visit comes this many seconds later (spent where the visit ends)
   wear: { top: string | null; feet: string | null }; giftFirst?: string[];
   photo: { key: string; first: boolean; clock: number; t: number } | null;
   lean: LeanState | null; leanHold: number; leanFog: number; leanSpotted: { t: number; good: boolean } | null;   // lean in (#77): his view through the crack; holding the door; the mirror's fog; "Enjoying the view?"   // her photo open beside the phone (#92): hands busy   // her gifts tonight (#91), one per slot; worn for the first time   // the lap sit (#86): seconds she has your mouse; her line by her head          // you brought it: her line for a moment   // pre-emptive actions (#19)

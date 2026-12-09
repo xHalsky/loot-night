@@ -35,6 +35,17 @@ function buyTrees() {
 // bag: a rare+ worth more than the bag's least valuable unlocked item takes its place (that one goes in the bin); a
 // common or uncommon is left to the edge.
 let botR = ((Number(process.env.SEED) || 1) * 2654435761) >>> 0;
+// the answer bot's own dice (0.226.0, her-asides §6): never Math.random, never the other bot dice
+let ansR = ((Number(process.env.SEED) || 1) * 2246822519 + 7) >>> 0;
+const ansRand = () => { ansR = (ansR + 0x6D2B79F5) >>> 0; let x = ansR; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+const answersGiven = { sweet: 0, rude: 0 }; let ansKey = '', ansAt = Infinity;
+/** The good bot answers her after 0.6 to 1.5 s: rude when a boss winds up or a legendary holds on the floor, sweet otherwise. */
+function botAnswer(key: string, now: number, give: (k: number) => void) {
+  if (key !== ansKey) { ansKey = key; ansAt = now + 0.6 + ansRand() * 0.9; return; }
+  if (now < ansAt) return;
+  const n = N(), hot = n.enemies.some(e => (e.wind ?? 0) > 0 && e.hp > 0) || n.floorLoot.some(l => l.entry.kind === 'item' && l.entry.item.rarity === 'legendary');
+  answersGiven[hot ? 'rude' : 'sweet']++; ansAt = Infinity; give(hot ? 2 : 0);
+}
 const botRand = () => { botR = (botR + 0x6D2B79F5) >>> 0; let x = botR; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
 const seenAt = new Map<string, number>(); let trashedFor = 0;
 function pickBot(now: number) {
@@ -254,8 +265,9 @@ while (S.g.screen === 'night' && t < 2000) {
     const wantExcel = (coming && (k === 'peek' || k === 'chat')) || goCharge || !!n.pre?.away || away;
     if (coming && k === 'snack' && !n.game) hideCans();
     if (v === 'in' && n.visit.result === 'offer') takePlate();
-    if (v === 'in' && n.visit.result === 'chat') chatAnswer(0);
-    if (v === 'in' && n.visit.result === 'lap') { if (!lapSeen) laps++; lapSeen = true; lapSitAnswer(0); } else if (v !== 'in') lapSeen = false;   // on your lap (#86): sweet
+    const vc = n.visit.chat;
+    if (v === 'in' && n.visit.result === 'chat' && vc && !vc.react && !n.headset) botAnswer(`${visits}:chat:${vc.asked}`, t, k => chatAnswer(k));
+    if (v === 'in' && n.visit.result === 'lap') { if (!lapSeen) laps++; lapSeen = true; if (vc && !vc.react) botAnswer(`${visits}:lap:${vc.asked}:${vc.mouse ? 1 : 0}`, t, k => lapSitAnswer(k)); } else if (v !== 'in') lapSeen = false;   // on your lap (#86)
     if (v === 'in' && n.visit.result === 'ask') cuddleAnswer(true);
     if (n.herAsk && !n.game && !n.pre) { takeAsk(); asks[n.pre?.id ?? '?'] = (asks[n.pre?.id ?? '?'] ?? 0) + 1; }   // her towel, her wine (#93, #88): a good player brings it
     n.looking = v === 'in' && k === 'tease';   // her tease (#85): a good player looks at her (Eyes busy) till she blows the kiss
@@ -279,7 +291,7 @@ while (S.g.screen === 'night' && t < 2000) {
     }
     if (n.dog.stage === 'up' && mode === 'good') petStroke(20, 200, false);
     if (n.unplugged) n.unplugged.sockets.forEach((k, slot) => plugIn(k, slot));
-    if (n.lap?.stage === 'ask') lapAnswer(0);
+    if (n.lap?.stage === 'ask') botAnswer(`${visits}:lean:${n.lap.asked}`, t, k => lapAnswer(k));
     if (g?.kind === 'monster') {
       if (g.stage === 'drawer') monsterDrawerOpen();
       else if (g.stage === 'grab') monsterPlaced();
@@ -374,7 +386,7 @@ const gear = S.g.heroes.map(h => { const st = heroStats(h), b = heroBaseStats(h)
 const gearStats = { equips, skipped, swapped, gearAtk: +(gear.reduce((a, x) => a + x.atk, 0) / gear.length).toFixed(2), gearHp: +(gear.reduce((a, x) => a + x.hp, 0) / gear.length).toFixed(2),
   slots: gear.reduce((a, x) => a + x.slots, 0), gearIlvl: +(gear.reduce((a, x) => a + x.ilvl, 0) / Math.max(1, gear.reduce((a, x) => a + x.slots, 0))).toFixed(1), wipeAt };
 if (process.env.STATS) console.log('STATS ' + JSON.stringify(BATTLE_STATS));   // the balance check (#228)
-console.log(JSON.stringify({ mode, night, day: dayName(r.day), turn: turnAt, home: homeUsed, battEnd: battOn() ? battery() : null, demands, teases, asks, baths, laps, gwEnd: Math.round(S.g.goodwill), secApart: demands ? Math.round(t01 / demands) : null, q4: S.g.results?.q4 ?? 0, cash: Math.floor(S.g.cash), q4title: S.g.q4.title, q4own: { ...S.g.q4.own }, ...gearStats, built, bagValue, city: { ...S.g.furniture }, goldAfterCity, nextCost: next ? [next.gold, next.mats] : null, realSec: Math.round(t), ending: r.ending, stars: r.stars, depth: r.depth, endClock: r.endClock, mood: r.mood, visits, kinds, caught, wipes, texts, wakes, maxWake: Math.round(maxWake), monsters, tired: Math.round(N0tired), avgNoise: Math.round(noiseSum / noiseN), debt: r.debtAfter, gold: S.g.gold, mats: S.g.mats, sell: S.g.bag.map(e => e.kind === 'item' ? Math.round(e.item.value * (e.item.identified ? 1 : T.UNIDENTIFIED_VENDOR_MULT)) : 15), bagRar: S.g.bag.map(e => e.kind === 'item' ? ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity) : -1), salvage: S.g.bag.reduce((a, e) => a + (e.kind === 'item' ? T.SALVAGE_YIELD[['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity)] : 0), 0), bag: S.g.bag.length, levels: S.g.heroes.map(h => h.level), party: S.g.heroes.map(h => h.id).join(','), lineFixes, nodesBought, trees: S.g.heroes.map(h => (S.g.trees?.[h.id] ?? []).length).join(','), runEnds, firstLegend, lvlAt, curioPicks, preUsed, calls, epicFound, betweenCasts, rarePlus: S.g.bag.filter(e => e.kind === 'item' && ['rare', 'epic', 'legendary'].includes(e.item.rarity)).length, witched: S.g.bag.filter(e => e.kind === 'item' && e.item.witched).length, near: r.nearMisses, runs, banked, loot: { lostLow: PACE.lostLow, lostHigh: PACE.lostHigh, holds: PACE.holds, heldSec: Math.round(PACE.heldSec), lostLeg: PACE.lostLeg, legs: PACE.legs, picked: PACE.picked, pickedHigh: PACE.pickedHigh, pickedRare: PACE.pickedRare, runs: PACE.runs, trashedFor }, lfAt, floorSecs, soulsIn, ckpt: Math.max(...S.g.checkpoints), hpAt, next2: nextTwo(), firstKill, distractSec: Math.round(distractSec), q4Acts, promoAt, probe: probeOut, split: { ...BATTLE_STATS.split }, pace: { ...PACE, combat: Math.round(PACE.combat), encounter: +(PACE.encounterSum / Math.max(1, PACE.encounters)).toFixed(1), floor: +(PACE.floorSum / Math.max(1, PACE.floors)).toFixed(1) } }));
+console.log(JSON.stringify({ mode, night, day: dayName(r.day), turn: turnAt, home: homeUsed, battEnd: battOn() ? battery() : null, demands, teases, asks, baths, laps, ...(answersGiven.sweet + answersGiven.rude ? { answers: { ...answersGiven } } : {}), gwEnd: Math.round(S.g.goodwill), secApart: demands ? Math.round(t01 / demands) : null, q4: S.g.results?.q4 ?? 0, cash: Math.floor(S.g.cash), q4title: S.g.q4.title, q4own: { ...S.g.q4.own }, ...gearStats, built, bagValue, city: { ...S.g.furniture }, goldAfterCity, nextCost: next ? [next.gold, next.mats] : null, realSec: Math.round(t), ending: r.ending, stars: r.stars, depth: r.depth, endClock: r.endClock, mood: r.mood, visits, kinds, caught, wipes, texts, wakes, maxWake: Math.round(maxWake), monsters, tired: Math.round(N0tired), avgNoise: Math.round(noiseSum / noiseN), debt: r.debtAfter, gold: S.g.gold, mats: S.g.mats, sell: S.g.bag.map(e => e.kind === 'item' ? Math.round(e.item.value * (e.item.identified ? 1 : T.UNIDENTIFIED_VENDOR_MULT)) : 15), bagRar: S.g.bag.map(e => e.kind === 'item' ? ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity) : -1), salvage: S.g.bag.reduce((a, e) => a + (e.kind === 'item' ? T.SALVAGE_YIELD[['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity)] : 0), 0), bag: S.g.bag.length, levels: S.g.heroes.map(h => h.level), party: S.g.heroes.map(h => h.id).join(','), lineFixes, nodesBought, trees: S.g.heroes.map(h => (S.g.trees?.[h.id] ?? []).length).join(','), runEnds, firstLegend, lvlAt, curioPicks, preUsed, calls, epicFound, betweenCasts, rarePlus: S.g.bag.filter(e => e.kind === 'item' && ['rare', 'epic', 'legendary'].includes(e.item.rarity)).length, witched: S.g.bag.filter(e => e.kind === 'item' && e.item.witched).length, near: r.nearMisses, runs, banked, loot: { lostLow: PACE.lostLow, lostHigh: PACE.lostHigh, holds: PACE.holds, heldSec: Math.round(PACE.heldSec), lostLeg: PACE.lostLeg, legs: PACE.legs, picked: PACE.picked, pickedHigh: PACE.pickedHigh, pickedRare: PACE.pickedRare, runs: PACE.runs, trashedFor }, lfAt, floorSecs, soulsIn, ckpt: Math.max(...S.g.checkpoints), hpAt, next2: nextTwo(), firstKill, distractSec: Math.round(distractSec), q4Acts, promoAt, probe: probeOut, split: { ...BATTLE_STATS.split }, pace: { ...PACE, combat: Math.round(PACE.combat), encounter: +(PACE.encounterSum / Math.max(1, PACE.encounters)).toFixed(1), floor: +(PACE.floorSum / Math.max(1, PACE.floors)).toFixed(1) } }));
 if (process.env.DEPTH) {   // DEPTH=1 (#310): one extra line a night for test/scripts/depth.py: how deep, and when each boss was first met and first killed (read from the playtest log's boss events)
   const bosses: Record<number, { met?: [number, number]; killed?: [number, number]; tries: number }> = {};
   for (const l of LOG) if ((l.e === 'boss' || l.e === 'boss_end') && l.n <= (S.g.day ?? 0)) { const b = (bosses[l.f as number] ??= { tries: 0 }); if (l.e === 'boss' && !b.met) b.met = [l.n + 1, l.try as number]; if (l.e === 'boss_end' && l.res === 'win' && !b.killed) b.killed = [l.n + 1, l.try as number]; if (l.e === 'boss') b.tries = Math.max(b.tries, l.try as number); }

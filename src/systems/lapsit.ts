@@ -4,13 +4,13 @@
 // left third and you play around her. She asks three things about the game (sweet / meh / rude, as the chat); a
 // question ignored for LAP_SIT_ASK_SEC and she takes your mouse ("You stopped talking to me. My turn!"): skills blocked
 // LAP_MOUSE_SEC, or till you answer her. "ooh, shiny" on rare or better drops. She gets up after the three, or after
-// LAP_SIT_SEC. The chat's Mood and Goodwill.
+// LAP_SIT_SEC. Each answer is the answer table's (systems/answers.ts); Goodwill for 2 or more sweet, as the chat.
 import { T } from '../config/tuning';
 import { N } from '../core/state';
 import { toastAs } from '../core/fx';
 const toast = toastAs('HER');
 import { sfx } from '../ui/audio';
-import { addMood, moodTxt } from './meters';
+import { applyAnswer, answerHold, SWEET, RUDE, SILENT, type AnswerKind } from './answers';
 import { addGoodwill } from './goodwill';
 
 export interface LapSitQ { q: string; a: [string, string, string] }   // [sweet, meh, rude]
@@ -43,32 +43,43 @@ export function sitDown() {
   n.lapSay = { text: 'keep playing, i wanna watch', t: 2.5 };   // on your lap her words are by her head, not at the door (#139)
 }
 
-/** kind: 0 sweet, 1 meh, 2 rude. Answering her "My turn!" gets your mouse back. */
+/** kind: 0 sweet, 1 meh, 2 rude, 3 silence. Each answer is the table's (systems/answers.ts, 0.226.0), applied now; a rude
+ *  one ends the lap sit (she gets off). A question ignored is silence and she takes your mouse ("My turn!"); answering that
+ *  gets it back, ignoring it too is silence again. Goodwill for the whole talk: 2 or more sweet. */
 export function lapSitAnswer(kind: number, timeout = false) {
   const n = N(), v = n.visit, c = v.chat;
-  if (v.result !== 'lap' || !c) return;
-  const wasMouse = !!c.mouse;
-  if (kind === 0) { c.good++; sfx.kiss(); } else if (kind === 2) { c.bad++; sfx.bad(); } else if (!timeout) sfx.click();
-  c.last = kind; c.asked++; c.mouse = false;
-  if (wasMouse) n.lapMouse = 0;
-  if (c.asked >= T.CHAT_QUESTIONS || c.bad >= 2) { lapSitEnd(); return; }
+  if (v.result !== 'lap' || !c || c.react) return;
+  const wasMouse = !!c.mouse, k = (timeout ? SILENT : kind) as AnswerKind;
+  if (k === SWEET) c.good++; else if (k === RUDE) c.bad++;
+  c.last = k;
+  const line = applyAnswer(k, 'lapsit', c.asked + (wasMouse ? 1 : 0));
+  n.lapSay = { text: line.toLowerCase(), t: Math.max(answerHold(k), 1.2) };   // on your lap her words are by her head (#139)
   if (timeout && !wasMouse) {   // ignored: she takes your mouse
     c.mouse = true; c.t = T.LAP_MOUSE_SEC; n.lapMouse = T.LAP_MOUSE_SEC; c.line = `"${LAP_MOUSE_Q.q}"`;
     n.lapSay = { text: 'my turn!', t: T.LAP_MOUSE_SEC };
     return;
   }
+  c.asked++; c.mouse = false;
+  if (wasMouse) n.lapMouse = 0;
+  c.react = { line: `"${line}"`, t: answerHold(k), end: k === RUDE || c.asked >= T.CHAT_QUESTIONS };
+}
+/** Her reaction is over: the next question, or she gets up. */
+function lapSitNext() {
+  const c = N().visit.chat!, end = c.react!.end;
+  c.react = null;
+  if (end) { lapSitEnd(); return; }
   c.t = T.LAP_SIT_ASK_SEC; c.line = `"${LAP_SIT_QS[c.order[c.asked]].q}"`;
 }
 
-/** She gets up: the chat's outcome. */
+/** She gets up: Goodwill for a good talk (the Mood was paid per answer). */
 export function lapSitEnd() {
   const n = N(), v = n.visit, c = v.chat;
   if (v.result !== 'lap') return;
   v.chat = null; v.t = 1.6; n.lapMouse = 0; n.lapSay = null;
   const good = c?.good ?? 0, bad = c?.bad ?? 0;
-  if (good >= 2) { v.result = 'lapGood'; addMood(T.CHAT_PASS_MOOD); addGoodwill(T.GOODWILL_CHAT, 'on your lap'); toast(`She kisses your cheek and hops off. "Go get them, knight." ${moodTxt(T.CHAT_PASS_MOOD)}.`, '#6fcf7f'); }
-  else if (bad >= 2) { v.result = 'lapBad'; addMood(T.CHAT_BAD_MOOD, 'answers'); toast(`"Fine. Enjoy your elf." She gets up. ${moodTxt(T.CHAT_BAD_MOOD)}.`, '#ff8a80'); }
-  else { v.result = 'lapMeh'; addMood(T.CHAT_MEH_MOOD, 'answers'); toast('"Okay, nerd. I\'ll let you play."', '#ffb07a'); }
+  if (good >= 2) { v.result = 'lapGood'; addGoodwill(T.GOODWILL_CHAT, 'on your lap'); toast('She kisses your cheek and hops off. "Go get them, knight."', '#6fcf7f'); }
+  else if (bad) { v.result = 'lapBad'; toast('"Fine. Enjoy your elf." She gets up.', '#ff8a80'); }
+  else { v.result = 'lapMeh'; toast('"Okay, nerd. I\'ll let you play."', '#ffb07a'); }
 }
 
 // "ooh, shiny": new rare or better items on the floor while she sits with you
@@ -83,8 +94,9 @@ export function updateLapSit(dt: number) {
   if (n.lapSay && (n.lapSay.t -= dt) <= 0) n.lapSay = null;
   for (const l of n.floorLoot) if (!seen.has(l)) { seen.add(l); if (shiny(l as never)) { n.lapSay = { text: (l as never as { entry: { item: { rarity: string } } }).entry.item.rarity === 'legendary' ? 'OOH. shiny!!' : 'ooh, shiny', t: T.LAP_SAY_SEC }; sfx.kiss(); } }
   if (!c) return;
+  if (c.react) { c.react.t -= dt; if (c.react.t <= 0) lapSitNext(); return; }
   c.t -= dt;
-  if (c.t <= 0) lapSitAnswer(1, true);   // silence: meh (and the first time, she takes the mouse)
+  if (c.t <= 0) lapSitAnswer(SILENT, true);   // silence (and the first time, she takes the mouse)
 }
 
 /** The skills are blocked while she has your mouse. */

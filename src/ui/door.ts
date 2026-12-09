@@ -368,7 +368,7 @@ function drawHallway(c: CanvasRenderingContext2D, x: number, y: number, w: numbe
 function herFace(v: { checked: boolean; result: string; from?: string; kind?: string; bed?: boolean; esc?: boolean }, catches: number, mood: number, t: number): Face {
   if (v.kind === 'tease') return v.result === 'kissed' ? 'wink' : v.result === 'pout' || v.esc ? 'pout' : v.bed ? 'sleepy' : eyesBusy() ? 'blush' : Math.floor(t / 1.6) % 3 === 2 ? 'wink' : 'smile';   // #85
   if (v.result === 'caught') return catches >= 2 ? 'furious' : 'angry';
-  const byResult: Record<string, Face> = { night: 'sleepy', forgiven: 'pout', offer: 'smile', snackOk: 'wink', snackFail: 'angry', deaf: 'angry', chat: 'neutral', chatGood: 'smile', chatBad: 'pout', chatMeh: 'neutral', ask: 'blush', cuddling: 'blush', cuddleGood: 'wink', cuddleMeh: 'pout', refused: 'pout' };
+  const byResult: Record<string, Face> = { night: 'sleepy', forgiven: 'pout', offer: 'smile', snackOk: 'wink', snackFail: 'angry', chat: 'neutral', chatGood: 'smile', chatBad: 'pout', chatMeh: 'neutral', ask: 'blush', cuddling: 'blush', cuddleGood: 'wink', cuddleMeh: 'pout', refused: 'pout' };
   if (byResult[v.result]) return byResult[v.result];
   if (!v.checked && v.kind === 'cuddle') return 'blush';
   if (!v.checked && v.kind === 'snack') return 'smile';

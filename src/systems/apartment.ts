@@ -1,3 +1,4 @@
+import { spendRudeDelay } from './answers';
 import { easeVisitTimer } from './ease';
 import { tutDid } from './tutorial';
 import { T } from '../config/tuning';
@@ -35,7 +36,7 @@ export function initApartment() {
 /** Called by visits.ts when she leaves your door or walks past it. */
 export function afterVisit() {
   const a = N().apt;
-  a.lastVisitEnd = N().threat;
+  a.lastVisitEnd = spendRudeDelay(N().threat);   // a rude answer: she leaves you alone a while longer (0.226.0)
   if (N().clock >= bedAt()) { goToBed(T.WAKE_AFTER_VISIT); return; }
   pickActivity();
 }

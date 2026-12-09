@@ -1,0 +1,184 @@
+# Her asides, and one rule for every answer to her
+
+Copied from the project doc `claude/loot-night-her-asides.md` (approved by Paweł on 2026-12-07; updated 2026-12-09 for Jessie)
+in 0.226.0. Built in 0.226.0 to 0.229.0; what the build did differently, and why, is in **As built** at the end. Values
+marked *start* are in `T` (tuning.ts) and get tuned after the playtests. `claude/loot-night-decisions.md` wins over this.
+
+## 0. Why
+
+- She already asks questions you can't answer: "Still working, babe?", "What are you working on?" (idle in Excel,
+  `herView.ts`), "Want tea? No? Okay." (`PEEK_PASS`), "Why is your door sealed? What are you doing in there?" (the
+  seal). Paweł: when she asks, you should be able to answer.
+- **One person, one rule** (Paweł): answering her in an aside and answering her in a chat visit must have the same
+  consequences, so players learn one rule. So the chat's whole-visit scoring (2 of 3 sweet) goes; **every answer has
+  its own effect, applied the moment it is given, from one table.** A chat is three asides in a row.
+- **No free answer** (Paweł: what stops the player from always picking sweet?): each answer is a trade between her
+  Mood and your time at the screen. The right answer depends on what the battle behind Excel is doing.
+- **Guardrails** (Paweł, 2026-12-09): every line passes `claude/loot-night-her.md` §3. Rude answers make him the jerk,
+  never her the joke; her reaction keeps her dignity.
+
+## 1. Mood signs (read this first)
+
+Mood in the code is how upset she is (`addMood(+x)` makes her angrier; `MOOD_RED` 75, 100 pulls the plug). The player
+reads it the other way (her hearts go down when she's upset; decision 2026-12-01). Every number below gives both.
+Toasts use `moodTxt()`.
+
+## 2. The answer table (asides, chat visits, the lap sit, the lean-in)
+
+| Answer | Player sees | `addMood` | And then | Pill's second line |
+|---|---|---|---|---|
+| Sweet | Mood +3 | `ANSWER_SWEET_MOOD` −3 | **She stays:** her reaction line holds `ANSWER_STAY_SEC` (*start* 3) before she goes (or before the next question). You stay in Excel meanwhile; the party fights on | "she stays a bit" (a promise: "a promise", §4) |
+| Meh | Mood +1 | `ANSWER_MEH_MOOD` −1 | She leaves now (in a run of questions: the next after `ANSWER_NEXT_SEC` 0.6 s; after the last, she leaves) | "she leaves" |
+| Rude | Mood −4 | `ANSWER_RUDE_MOOD` +4 | She leaves now **and leaves you alone:** her next visit comes `RUDE_DELAY_SEC` (*start* 30) later. In a run, one rude answer ends it (no more questions, so no silence cost). **She remembers it** (§4b) | "leaves you alone" |
+| Silence (her bar runs out) | Mood −4 | `ANSWER_SILENT_MOOD` +4 | Nothing gained: she waited her whole bar. In a run, the next question follows | (none) |
+
+- The three pills are shuffled per question. The player never sees a Mood number on a pill.
+- **Goodwill stays a whole-conversation reward:** a chat or a lap sit that ends with 2 or more sweet answers gives
+  `GOODWILL_CHAT`; a lean-in with 2 or more gives `GOODWILL_LAP` (Paweł, 2026-12-09). A separate meter, so the Mood rule
+  stays one rule.
+- **Removed:** `CHAT_PASS_MOOD`, `CHAT_MEH_MOOD`, `CHAT_BAD_MOOD`, `CHAT_HEADSET_MOOD`, the lean-in's `LAP_HAPPY_MOOD`,
+  `LAP_RUDE_MOOD`, `LAP_SULK_MOOD`, and the 2-bad early end (replaced by one rude = end). Silence no longer counts as meh.
+- **The lap sit** (`lapsit.ts`) uses the same table per answer; a rude answer ends it (she gets off). The mouse grab stays:
+  a question ignored is silence and she takes your mouse; ignoring her "My turn!" too is silence again.
+- **The lean-in** (`lap.ts`, Paweł 2026-12-09: the table too): the same table; a rude answer ends it; its `LAP_CALM_SEC`
+  after it stays (a rude one adds `RUDE_DELAY_SEC`).
+- What the chat sums to now (player's view): 3 sweet +9 (was +8), 3 meh +3 (was +2), one rude −4 and free, 2 sweet
+  and a rude +2 (was +8: the rude answer was forgiven), **ignored entirely −12 (was +2)**. That last one is intended.
+
+## 3. Asides
+
+### When she asks
+- **Peek, after she checked and believed the screen** (result `pass`): `QUIP_CHANCE` (*start* 0.2).
+- **Idle in Excel:** when the report's "asked" flag (`q4.asked` in code) turns true during a pass and this visit has no
+  aside yet, roll `QUIP_CHANCE` then, from the idle pool. Without an aside, "What are you working on?" shows as now.
+- **The sealed door:** when the seal line fires, roll `QUIP_CHANCE`; on a hit the seal question is an aside from the
+  seal pool (the `SEAL_SEEN_MOOD` hit stays).
+- **Good night walk-by:** always asks (once a night), from the walk-by pool. It has no screen check, so you can answer
+  from the RPG.
+- **Caps:** at most `QUIP_MAX_PER_NIGHT` (*start* 2) a night, the walk-by not counted. Never on the visit right after
+  a chat visit. Never on: chat, lap sit, snack run, cuddle, tease, come to bed, a caught visit, a lean (`lookOnly`),
+  a fakeout.
+- **The week:** a new `NIGHT_SCHEDULE` key `quip`, on from **Tuesday** (with chat visits). Monday has none.
+
+### While she asks
+- A visit result `quip` with its own timer `QUIP_SEC` (*start* 4). While it is up she stays in the doorway: **switching
+  to the RPG is a catch**, as for `pass` and `chat` (not on the walk-by).
+- `q4Look()` doesn't hurry her during an aside: she waits for an answer.
+- Answer → the table (§2). Silence when `QUIP_SEC` runs out → the table's silence row, then she leaves.
+- "Want tea? No? Okay." is out of `PEEK_PASS` (it is in the pool now).
+
+### The headset (asides and chat visits alike)
+- With the headset on she is muffled: her line shows as `"...?"`, no pills, a grey line "Headset on. (H)". Taking it off
+  (H or his head) shows the line and the pills with the time left on her bar. Each question left unanswered counts as
+  silence.
+- This **replaces the chat's instant `deaf` result** (`CHAT_HEADSET_MOOD` +10, "Are you even listening?"). The worst
+  case of a chat with the headset left on is now 3 silences: Mood −12 for the player.
+
+### How it looks
+- Her window (the chat's window on her panel, PC-98): label **she asks** at the left (rose), the seconds at the right,
+  her line in plum, her bar (130 × 5, pink), three pink pills, each with the answer and its second line (§2), 18 tall,
+  as her other pills. Mouse only: in Excel every key types a digit into the report.
+- After an answer: her reaction line (§5) in the window for its time; him: grin (sweet), flat (meh), smirk (rude).
+- The chat's window gets the same second lines on its pills.
+
+### Teaching
+- A Pointer `quip`, the first time an aside shows, on the pills: title "She asked", body "Answer her. Under each reply:
+  what it costs you." Its record goes in How to play.
+- The chat's existing callouts: reword any line that says silence is safe or that the chat is scored as a whole.
+
+## 4. Promises (some sweet answers)
+
+Tagged in the pools (§5). A promise is a debt she comes back to collect. The pill's second line reads "a promise".
+
+| Tag | What she collects | Kept | Broken |
+|---|---|---|---|
+| `bed` | She checks `PROMISE_BED_MIN` (*start* 10) game minutes later | The night ended by Sleep before then: nothing more | Not: a toast "\"Ten minutes, you said.\"", Mood −8 for the player (`PROMISE_BROKEN_MOOD` +8). One `bed` promise a night |
+| `later` | Her next visit is a chat visit (through `apt.forceKind`, as the pre-emptive actions set it) | The chat's own rules | The chat's own rules |
+| `tea` | Her next visit is a tea run: the snack run's shape with a cup ("Your tea."), the pill Take the tea (Tiredness −`TEA_TIRED`) | Taken | Not taken: the snack run's ignore rule |
+
+- A promise visit still checks the screen as usual: more of her in your night.
+- At most one pending `later` or `tea` at a time; a new one replaces it.
+- **Kept and broken `bed` promises are counted in the save** for the week (her memory, `claude/loot-night-evenings.md`
+  §5): her evening lines and sticky notes read them.
+
+## 4b. She remembers rude answers (the design chat's call, 2026-12-09, for Paweł's review)
+
+- The save counts **rude answers this week** (asides, chat visits, the lap sit, the lean-in; silence doesn't count).
+- Her evening callback reads it (`claude/loot-night-jessie-lines.md` §2). Rude still works in the moment; it costs you
+  with her later. No numbers change.
+- Why: a rude answer buys 30 s of peace. If rude becomes the best play in fights, the game would teach players to be a
+  jerk to her for loot. Her memory makes it a choice with a person on the other end.
+
+## 5. The pools (`data/content.ts`, `HER_ASKS`)
+
+Each entry: the question, its context (`peek`, `idle`, `seal`, `walkby`), three answers `[sweet, meh, rude]`, and an
+optional promise tag on the sweet one. Every answer 26 characters or fewer. Drawn from a deck kept in the player's prefs
+(as the party lines and town chat do), no repeat until a context's deck is spent, on the asides' own dice (never
+`Math.random`, never the game's stream).
+
+**peek**
+| Question | Sweet | Meh | Rude |
+|---|---|---|---|
+| "Want tea?" | Yes please, love (`tea`) | I'm good, thanks | Do I look thirsty? |
+| "Did you eat today?" | Not yet. Join me later? (`later`) | Yeah, something | I'll eat when I'm dead |
+| "Is it cold in here, or is it me?" | Come here, I'll warm you | Bit cold, yeah | It's you |
+| "Can I steal your hoodie?" | It's yours now | Sure | Get your own |
+| "Does this top look okay?" | You look amazing in it | Yeah, fine | It's a top |
+| "Want to hear about my day?" | Always. Tell me later (`later`) | Sure, in a bit | Is it short? |
+| "Can we watch something tomorrow?" | Your pick, I'm in | Maybe | If there's no raid |
+| "Did you lock the front door?" | Checked it for you | Think so | Probably not |
+| "Guess who texted me?" | Tell me everything | Who? | Don't care |
+| "I beat my 5k time today!" | Look at you. Proud | Nice, nice | Cool. Can I work? |
+| "Want anything from the kitchen?" | Just you. And tea? (`tea`) | No, thanks | Just quiet, please |
+| "Bet I'd beat you at your game." | Probably. Tomorrow? (`later`) | Sure you would | You'd rage-quit |
+
+**idle** (you sat idle in Excel)
+| Question | Sweet | Meh | Rude |
+|---|---|---|---|
+| "What are you working on?" | Boring stuff. Missing you | Sales numbers | Work. Obviously |
+| "Why is the cursor just sitting there?" | I was thinking of you | Loading, I think | It's thinking. Like me |
+| "Is your boss keeping you late?" | Almost done. Then you | Yeah, report stuff | Someone pays the rent |
+
+**seal**
+| Question | Sweet | Meh | Rude |
+|---|---|---|---|
+| "Why is your door sealed?" | Keeping it cozy for you | Drafts. It's cold | Privacy. Look it up |
+| "What are you doing in there?" | Planning a surprise | Work, babe | Nothing. Go |
+
+**walkby**
+| Question | Sweet | Meh | Rude |
+|---|---|---|---|
+| "Coming to bed soon?" | Ten minutes, promise (`bed`) | Soon-ish | Don't wait up |
+| "Will you be long?" | Ten minutes, I swear (`bed`) | Not too long | As long as it takes |
+| "Kiss me goodnight?" | Come here, Jessie | Night, babe | Busy, sorry |
+
+**Her reactions** (picked per answer):
+- Sweet: "Hehe. Okay." / "You're sweet." / "Mm. Good answer."
+- Promise: "Holding you to that." / "I'm counting."
+- Meh: "Mhm." / "Okay."
+- Rude: "Wow. Okay." / "Fine. I'll leave you alone."
+- Silence: "...Okay then." / "Hello? Wow."
+
+## 6. Bots and checks
+
+- **The good bot** answers after 0.6 to 1.5 s: rude when a boss winds up or a legendary holds on the floor, sweet
+  otherwise. The idle bot never answers. Their dice are their own (`test/sim.ts`, `ansRand`).
+- **Seeded nights:** Monday byte for byte the same. From Tuesday: the diffs (Mood, stars, depth) and how often the good
+  bot answers rude, in the CHANGELOG.
+- **Rules tests:** `test/answers.ts` (each row in a chat, an aside and the lean-in; one rude ends a chat with no silence
+  cost; `RUDE_DELAY_SEC`; the headset; the walk-by from the RPG; the catch during an aside; the caps; each promise kept
+  and broken; the week's counts), `test/lapsit.ts`. Browser: `test/herasides.py`.
+
+## 7. Open (Paweł's, after the playtests)
+
+- If 30 s of peace makes rude the default in fights: `RUDE_DELAY_SEC` is the knob.
+- Whether the snack run gets an aside (left out).
+- The pools' wording.
+
+## As built
+
+Filled in as each part lands (0.226.0 the table; 0.227.0 the pool; 0.228.0 the asides; 0.229.0 the promises and the counts).
+
+- **0.226.0, the table.** Every answer goes through `systems/answers.ts`. The reaction holds the visit: switching to the
+  game during her sweet stay in a chat is a catch (she is still in the doorway). The lap sit's mouse grab and the lean-in
+  are on the table as described above.

@@ -3,7 +3,8 @@ import { on, bedAt } from './week';
 import { addGoodwill } from './goodwill';
 import { N } from '../core/state';
 import { chance } from '../core/rng';
-import { addMood, moodZone } from './meters';
+import { moodZone } from './meters';
+import { applyAnswer, answerHold, spendRudeDelay, SWEET, RUDE, SILENT, type AnswerKind } from './answers';
 import { toastAs } from '../core/fx';
 const toast = toastAs('HER');   // feed tag (#49)
 import { sfx } from '../ui/audio';
@@ -11,8 +12,8 @@ import { sfx } from '../ui/audio';
 // She leans into your face (docs/design/her.md, #65). Not a punishment: it happens when a visit goes well and she
 // is in a good mood. She leans in from the right over the whole screen (hotkeys still work). No other interrupts
 // meanwhile.
-// To get your screen back you have to be sweet: she asks three things; sweet answers make her leave happy,
-// rude ones make her sulk off.
+// She asks three things; each answer is the answer table's (systems/answers.ts, 0.226.0): sweet, she stays a bit;
+// rude, she gets up. Two sweet: Goodwill, and she leaves you alone a while (LAP_CALM_SEC).
 
 export interface LapQ { q: string; a: [string, string, string] }   // [sweet, meh, rude]
 export const LAP_QS: LapQ[] = [
@@ -62,33 +63,34 @@ export function updateLap(dt: number) {
     l.q = qs[l.asked]; l.order = [0, 1, 2].sort(() => Math.random() - 0.5);
     if (Math.random() < 0.6) guild();
     l.stage = 'ask'; l.t = T.LAP_ASK_SEC; l.face = l.sweet >= 2 ? 'wink' : 'smile'; l.line = `"${LAP_QS[l.q].q}"`;
-  } else if (l.stage === 'ask') answer(1, true);          // silence counts as "meh"
-  else if (l.stage === 'leave') { n.lap = null; n.apt.lastVisitEnd = n.threat + T.LAP_CALM_SEC; }
+  } else if (l.stage === 'ask') answer(SILENT, true);     // her bar ran out: silence (0.226.0; was meh)
+  else if (l.stage === 'leave') { n.lap = null; n.apt.lastVisitEnd = spendRudeDelay(n.threat + T.LAP_CALM_SEC); }
 }
 
-/** kind: 0 sweet, 1 meh, 2 rude. */
+/** kind: 0 sweet, 1 meh, 2 rude, 3 silence. Each answer is the table's (systems/answers.ts, 0.226.0), applied now: sweet,
+ *  she stays leaning a bit; a rude answer ends it (she gets up, and leaves you alone longer). */
 export function answer(kind: number, timeout = false) {
   const n = N();
   const l = n.lap;
   if (!l || l.stage !== 'ask') return;
+  const k = (timeout ? SILENT : kind) as AnswerKind;
+  l.line = `"${applyAnswer(k, 'lean', l.asked)}"`;
   l.asked++;
-  l.stage = 'react'; l.t = 1.6;
-  if (kind === 0) { l.sweet++; l.face = l.sweet >= 2 ? 'wink' : 'blush'; l.line = ['"Hehe. Good answer."', '"You are sweet."', '"Mwah."'][l.asked % 3]; sfx.kiss(); }
-  else if (kind === 1) { l.face = 'pout'; l.line = timeout ? '"...Hello? Earth to you?"' : '"Hmm. Okay."'; sfx.click(); }
-  else { l.rude++; l.face = 'pout'; l.line = '"Wow. Rude."'; addMood(T.LAP_RUDE_MOOD, 'rude'); sfx.bad(); }
-  if (l.rude >= 2) { l.asked = T.LAP_QUESTIONS; }
+  l.stage = 'react'; l.t = answerHold(k);
+  if (k === SWEET) { l.sweet++; l.face = l.sweet >= 2 ? 'wink' : 'blush'; }
+  else { l.face = 'pout'; if (k === RUDE) { l.rude++; l.asked = T.LAP_QUESTIONS; } }
 }
 
 function leave() {
   const n = N();
   const l = n.lap!;
   l.stage = 'leave'; l.t = 1.4;
-  if (l.sweet >= 2) {
-    addMood(T.LAP_HAPPY_MOOD); l.face = 'blush'; l.line = '"Okay, I will let you play. Love you!" *kiss*';
-    toast(`She kisses your cheek and leaves happy. Patience +${-T.LAP_HAPPY_MOOD}. She will leave you alone for a while.`, '#ff9ab8'); sfx.kiss();
+  if (l.sweet >= 2) {   // the Mood was paid per answer (0.226.0); a good talk still pays Goodwill and buys the calm after
+    l.face = 'blush'; l.line = '"Okay, I will let you play. Love you!" *kiss*';
+    toast('She kisses your cheek and leaves happy. She will leave you alone for a while.', '#ff9ab8'); sfx.kiss();
     addGoodwill(T.GOODWILL_LAP, 'sweet answers');
-  } else if (l.rude >= 2) {
-    addMood(T.LAP_SULK_MOOD, 'answers'); l.face = 'pout'; l.line = '"Fine. Enjoy your elf."';
-    toast(`She sulks off. Patience -${T.LAP_SULK_MOOD}.`, '#ff8a80');
+  } else if (l.rude) {
+    l.face = 'pout'; l.line = '"Fine. Enjoy your elf."';
+    toast('She gets up and leaves you to it.', '#ff8a80');
   } else { l.face = 'neutral'; l.line = '"Okay, nerd. Have fun."'; toast('She leaves you to it.', '#ffb3c7'); }
 }

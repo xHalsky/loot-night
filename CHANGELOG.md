@@ -3,6 +3,38 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.226.0 (2026-12-09)
+
+Her answers, part 1 of 4: one answer table for every answer to her (#323; spec `claude/loot-night-her-asides.md` §2, copied to
+`docs/design/her-asides.md`).
+
+Pawel decided (2026-12-07): when she asks, you can answer; one answer table for asides, chat visits and the lap sit; no free
+answer. (2026-12-09): the lean-in (`lap.ts`, which the doc did not name) uses the table too, keeping its Goodwill for 2 or more
+sweet answers and its calm after.
+
+- **The table** (`systems/answers.ts`, numbers in `tuning.ts`, *start*): sweet Mood +3 for the player (`ANSWER_SWEET_MOOD` -3) and
+  her reaction holds `ANSWER_STAY_SEC` 3 s before she goes or asks again; meh Mood +1 and the next after `ANSWER_NEXT_SEC` 0.6 s;
+  rude Mood -4, a run of questions ends, her next visit comes `RUDE_DELAY_SEC` 30 s later; silence Mood -4 and nothing gained.
+  Each answer's reaction ("Hehe. Okay.", "Mhm.", "Wow. Okay.", "...Okay then.") shows in her window and the feed with its Mood.
+- **The chat**: no more whole-visit scoring or 2-rude end; one rude ends it; Goodwill `GOODWILL_CHAT` for 2 or more sweet. The
+  headset no longer ends it on the spot ("Are you even listening?", Mood -10, gone): she is muffled ("...?", no pills, "Headset
+  on. (H)") and each question left unanswered is silence. Her sweet stay keeps her in the doorway, so the game on screen then
+  is a catch. Removed: `CHAT_PASS_MOOD`, `CHAT_MEH_MOOD`, `CHAT_BAD_MOOD`, `CHAT_HEADSET_MOOD`.
+- **The lap sit**: the same table; a rude answer gets her up; the mouse grab stays (an ignored question is silence and she takes
+  your mouse; ignoring "My turn!" too is silence again); Goodwill as the chat.
+- **The lean-in**: the same table; a rude answer ends it and adds `RUDE_DELAY_SEC` to its `LAP_CALM_SEC`; Goodwill `GOODWILL_LAP`
+  for 2 or more sweet. Removed: `LAP_HAPPY_MOOD`, `LAP_RUDE_MOOD`, `LAP_SULK_MOOD`. Its two toasts no longer say "Patience" (#327).
+- **The good bot** (`test/sim.ts`) answers after 0.6 to 1.5 s on its own dice: rude when a boss winds up or a legendary holds on
+  the floor, sweet otherwise. The idle bot never answers. The sim's summary gains `answers` (only when there were any).
+- **Seeded sims.** Monday (good and idle, seeds 1 to 3) byte for byte the same. Tuesday and Wednesday (good and idle, seeds 1
+  to 3; before -> after): Mood (code sign) summed 582 -> 591, stars 18 -> 17, depth 72 -> 65, catches 23 -> 23. The idle bot is
+  unchanged (it never answers and ignores no chat it is in). The good bot answered rude 2 times in 58 answers by Wednesday (3%),
+  both on seed 2 during a boss wind-up, each ending a chat with no Goodwill; with fewer, longer visits it ended Wednesday with
+  Goodwill 59, 43, 63 (was 93, 85, 62). Seed 3's Tuesday depth 6 -> 2 is the careful bot banking at floor 1 ten times in a row
+  after the run diverged (its bag-nearly-full rule), not the table.
+- **Tests.** New `test/answers.ts` (each row in a chat and the lean-in, one rude ending a chat with no silence cost, the delay,
+  the headset's three silences, the catch during her stay). `test/lapsit.ts` follows the table.
+
 ## 0.225.0 (2026-12-09)
 
 The cuddle break redesigned: the window in the scene frame's look, a new board, and the picture of the two of them on the couch

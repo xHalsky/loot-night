@@ -35,7 +35,7 @@ function visitFace(): HisFace | null {
   if (v.result === 'chat' && v.chat) return v.chat.last === 0 ? 'grin' : v.chat.last === 1 ? 'meh' : v.chat.last === 2 ? 'rude' : 'guilty';
   const by: Record<string, HisFace> = {
     caught: 'panic', pass: 'relief', look: 'blush', ask: 'blush', cuddling: 'blush', cuddleGood: 'blush', night: 'blush',
-    chatGood: 'grin', chatMeh: 'meh', chatBad: 'rude', offer: 'grin', snackOk: 'grin', snackFail: 'guilty', deaf: 'guilty',
+    chatGood: 'grin', chatMeh: 'meh', chatBad: 'rude', offer: 'grin', snackOk: 'grin', snackFail: 'guilty',
     cuddleMeh: 'guilty', refused: 'guilty', forgiven: 'relief',
   };
   return by[v.result] ?? 'guilty';   // she just came in: he freezes, guilty smile

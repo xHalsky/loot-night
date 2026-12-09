@@ -69,11 +69,14 @@ function middle(hover: string) {
     if (v.result === 'lap' && v.chat) {   // on your lap (#86): the chat's window, KEEP PLAYING
       const q = lapSitQ()!, c = v.chat;
       const order = [0, 1, 2].sort((a, b) => ((c.order[0] * 7 + a * 5 + c.asked) % 3) - ((c.order[0] * 7 + b * 5 + c.asked) % 3));
+      if (c.react) return { chat: { label: `ON YOUR LAP ${Math.min(T.CHAT_QUESTIONS, c.asked)}/${T.CHAT_QUESTIONS}`, right: 'KEEP PLAYING', q: c.react.line, a: [], hover } };   // her reaction (0.226.0)
       return { chat: { label: `ON YOUR LAP ${Math.min(T.CHAT_QUESTIONS, c.asked + 1)}/${T.CHAT_QUESTIONS}`, right: 'KEEP PLAYING', q: c.line, a: order.map(k => ({ text: q.a[k], act: 'lapSitAnswer', arg: String(k) })), hover } };
     }
     if (v.result === 'lapGood') { label = 'on your lap'; body = 'She kisses your cheek and hops off. "Go get them, knight."'; tone = 'calm'; }
     if (v.result === 'lapMeh') { label = 'on your lap'; body = '"Okay, nerd. I\'ll let you play."'; tone = 'warn'; }
     if (v.result === 'lapBad') { label = 'on your lap'; body = '"Fine. Enjoy your elf."'; tone = 'alarm'; }
+    if (v.result === 'chat' && v.chat?.react) return { chat: { label: `CHAT ${v.chat.asked}/${T.CHAT_QUESTIONS}`, right: 'KEEP EXCEL UP', q: v.chat.react.line, a: [], hover } };   // her reaction (0.226.0)
+    if (v.result === 'chat' && v.chat && n.headset) return { chat: { label: `CHAT ${v.chat.asked + 1}/${T.CHAT_QUESTIONS}`, right: 'Headset on. (H)', q: '"...?"', a: [], hover } };   // muffled: no pills (0.226.0)
     if (v.result === 'chat' && v.chat) {
       const q = CHAT_QS[v.chat.order[v.chat.asked]];
       const order = [0, 1, 2].sort((a, b) => ((v.chat!.order[0] * 7 + a * 5 + v.chat!.asked) % 3) - ((v.chat!.order[0] * 7 + b * 5 + v.chat!.asked) % 3));
@@ -81,7 +84,6 @@ function middle(hover: string) {
     }
     if (v.result === 'snackFail') { label = 'snack'; body = '"Another one?!" She takes a can.'; tone = 'alarm'; }
     if (v.result === 'snackOk') { label = 'snack'; body = 'Sandwich. She ruffles your hair.'; tone = 'calm'; }
-    if (v.result === 'deaf') { label = 'chat'; body = '"Are you even listening?" (headset)'; tone = 'alarm'; }
     if (v.result === 'chatGood') { label = 'chat'; body = '"Okay, back to your spreadsheets, cutie."'; tone = 'calm'; }
     if (v.result === 'chatBad') { label = 'chat'; body = '"Wow. Okay."'; tone = 'alarm'; }
     if (v.result === 'chatMeh') { label = 'chat'; body = '"Mhm. Talk later."'; tone = 'warn'; }

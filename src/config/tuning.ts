@@ -145,7 +145,7 @@ export const T = {
   LAP_SIT_ASK_SEC: 10,            // each question waits this long; ignored, she takes your mouse...
   LAP_MOUSE_SEC: 3,               // ...for this long (skills blocked: SHE HAS THE MOUSE), unless you answer her
   LAP_SAY_SEC: 2,                 // "ooh, shiny" by her head on a rare or better drop
-  LAP_CHANCE: 0.4, LAP_MIN_GAP_SEC: 180, LAP_ASK_SEC: 7, LAP_QUESTIONS: 3, LAP_HAPPY_MOOD: -15, LAP_RUDE_MOOD: 6, LAP_SULK_MOOD: 10, LAP_CALM_SEC: 60,
+  LAP_CHANCE: 0.4, LAP_MIN_GAP_SEC: 180, LAP_ASK_SEC: 7, LAP_QUESTIONS: 3, LAP_CALM_SEC: 60,
 
   // --- Flow ---
   FLOW_MIN: 1, FLOW_MAX: 3, FLOW_BUILD_SEC: 60, FLOW_DECAY_MULT: 2,
@@ -578,7 +578,13 @@ export const T = {
   END_CUE_SEC: 3.5,               // her activity ends with a sound this long before she moves
   SNACK_GLANCE_SEC: 1.4,          // T5: from Thursday she looks up at your desk this long as she comes in on a snack run (the cans check)
   SNACK_TAKE_SEC: 3, SNACK_HEAL: 0.2, SNACK_PASS_MOOD: -5, SNACK_IGNORE_MOOD: 3, SNACK_FAIL_MOOD: 8,   // fail = cans in sight: she takes one
-  CHAT_QUESTIONS: 3, CHAT_ASK_SEC: 5, CHAT_PASS_MOOD: -8, CHAT_MEH_MOOD: -2, CHAT_BAD_MOOD: 10, CHAT_HEADSET_MOOD: 10,
+  CHAT_QUESTIONS: 3, CHAT_ASK_SEC: 5,
+  // One rule for every answer to her (claude/loot-night-her-asides.md §2, 0.226.0): asides, chat visits, the lap sit and the lean-in.
+  // Code sign (+ is worse; the player reads it the other way). *start* values: tuned after the playtests.
+  ANSWER_SWEET_MOOD: -3, ANSWER_MEH_MOOD: -1, ANSWER_RUDE_MOOD: 4, ANSWER_SILENT_MOOD: 4,
+  ANSWER_STAY_SEC: 3,             // sweet: she stays a bit, her reaction holds this long before she goes or asks the next thing
+  ANSWER_NEXT_SEC: 0.6,           // meh, rude, silence: her reaction this long, then the next question (or she goes)
+  RUDE_DELAY_SEC: 30,             // rude: her next visit comes this much later (the knob if rude becomes the default in fights)
   CUDDLE_ASK_SEC: 6, CUDDLE_SEC: 12, CUDDLE_PASS: 0.6, CUDDLE_RADIUS: 34, CUDDLE_JERK: 900,   // px/s of mouse speed that counts as rushing
   CUDDLE_FACE_HOLD_SEC: 0.3, CUDDLE_OUTRO_SEC: 1.6,   // the picture (0.225.0, view only): each face held at least this long; after the end, how long the last face stays (her visit's own 1.6 s)
   CUDDLE_PASS_MOOD: -20, CUDDLE_FAIL_MOOD: 5, CUDDLE_REFUSE_MOOD: 12,

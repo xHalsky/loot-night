@@ -1,6 +1,7 @@
 // The lap sit (fan-service step 10, #86): from Saturday at Goodwill 70+, a chat visit becomes her on your lap. No check
 // (the game on screen is fine), three questions about the game, ignored she takes your mouse (She has the mouse, skills
-// blocked 3 s, or till you answer her), "ooh, shiny" on rare drops, up after the three or 20 s; the chat's outcomes.
+// blocked 3 s, or till you answer her), "ooh, shiny" on rare drops, up after the three or 20 s; each answer the answer table's
+// (0.226.0): a rude one gets her up, Goodwill for 2 or more sweet.
 // Run: npx tsx test/lapsit.ts
 (globalThis as any).localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 (globalThis as any).performance ??= { now: () => Date.now() };
@@ -34,8 +35,9 @@ ok(!!lapSitQ() && n.visit.chat!.t === T.LAP_SIT_ASK_SEC, `her first question, ${
 ok(!abilitiesLocked(), 'you keep playing: the skills work');
 // sweet answers: the chat's outcome
 const m0 = n.mood, g0 = S.g.goodwill;
-lapSitAnswer(0); lapSitAnswer(0); lapSitAnswer(1);
-ok(n.visit.result === 'lapGood' && n.mood === Math.max(0, m0 + T.CHAT_PASS_MOOD) && S.g.goodwill > g0, 'two sweet: a kiss on the cheek, Mood and Goodwill as a good chat');
+lapSitAnswer(0); ok(!!n.visit.chat?.react, 'sweet: her reaction holds (she stays a bit)'); run(T.ANSWER_STAY_SEC + 0.05);
+lapSitAnswer(0); run(T.ANSWER_STAY_SEC + 0.05); lapSitAnswer(1); run(T.ANSWER_NEXT_SEC + 0.05);
+ok(n.visit.result === 'lapGood' && n.mood === Math.max(0, m0 + 2 * T.ANSWER_SWEET_MOOD + T.ANSWER_MEH_MOOD) && S.g.goodwill > g0, 'two sweet and a meh: the table per answer, Goodwill for the talk');
 run(2); ok(n.visit.stage === 'idle', 'and she gets up');
 
 // --- ignored: she takes the mouse ---
@@ -45,7 +47,7 @@ ok(n.visit.chat?.mouse === true && lapMouse() && abilitiesLocked() === 'She has 
 ok(n.lapSay?.text === 'my turn!', '"my turn!" by her head');
 lapSitAnswer(0); ok(!lapMouse() && !abilitiesLocked(), 'answer her: the mouse is yours again');
 // ...or 3 s
-run(T.LAP_SIT_ASK_SEC + 0.05); ok(lapMouse() || n.visit.result !== 'lap', 'ignored again');
+run(T.ANSWER_STAY_SEC + T.LAP_SIT_ASK_SEC + 0.1); ok(lapMouse() || n.visit.result !== 'lap', 'ignored again');
 // 20 s in total
 n = night(5); triggerVisitNow('chat'); toIn(); run(T.LAP_SIT_ASK_SEC + 0.05); run(T.LAP_MOUSE_SEC + 0.05);
 ok(!lapMouse(), `the mouse back after ${T.LAP_MOUSE_SEC} s`);
@@ -57,6 +59,6 @@ n.lapSay = null; n.floorLoot.push({ entry: { kind: 'item', item: { rarity: 'comm
 n.floorLoot.push({ entry: { kind: 'item', item: { rarity: 'rare' } } } as never); run(0.1); ok(n.lapSay?.text === 'ooh, shiny', 'a rare drop: "ooh, shiny"');
 run(T.LAP_SAY_SEC + 0.1); ok(!n.lapSay, '...for a moment');
 // rude: the chat's outcome
-n = night(5); triggerVisitNow('chat'); toIn(); const m1 = n.mood; lapSitAnswer(2); lapSitAnswer(2);
-ok(n.visit.result === 'lapBad' && n.mood === m1 + T.CHAT_BAD_MOOD, '"Fine. Enjoy your elf."');
+n = night(5); triggerVisitNow('chat'); toIn(); const m1 = n.mood; lapSitAnswer(2); run(T.ANSWER_NEXT_SEC + 0.05);
+ok(n.visit.result === 'lapBad' && n.mood === m1 + T.ANSWER_RUDE_MOOD, 'one rude answer: she gets up, "Fine. Enjoy your elf."');
 console.log(fails ? `${fails} FAILED` : 'PASS');

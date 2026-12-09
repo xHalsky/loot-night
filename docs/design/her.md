@@ -186,7 +186,7 @@ The activity's loop stops when its cue starts. Sounds and files: [screen.md](scr
 |---|---|---|---|---|
 | Peek | Quick light steps | The screen | Excel on screen | Pass: Mood `PEEK_PASS_MOOD`. Fail: caught |
 | Snack run | Plates clinking | The desk, never the screen: she comes with the plate and her phone, eyes on it ("Made you a plate. Hang on, Mom's texting.": the phone is the tell, T5); from Thursday she looks up at the desk as she comes in (`SNACK_GLANCE_SEC`), then back to the phone | During the footsteps the Goblin Fuel button reads "Hide cans": click it (or G) to shove them under the desk; you can keep playing. Then "Take the plate" within `SNACK_TAKE_SEC` | Plate: party +20% HP, Mood `SNACK_PASS_MOOD`. Plate ignored: Mood +3. Cans in sight (or mid-Goblin Fuel): she confiscates one, Mood +`SNACK_FAIL_MOOD` (not a catch) |
-| Chat | Humming | The screen, then your ears | Excel on screen and headset off, then answer 3 questions (`CHAT_ASK_SEC` each, good / meh / rude, shuffled; silence = meh) while staying on Excel | 2 good: Mood `CHAT_PASS_MOOD`. 2 rude: Mood +`CHAT_BAD_MOOD`. Headset on: "are you even listening?" Mood +`CHAT_HEADSET_MOOD`. Back to the game mid-chat: caught |
+| Chat | Humming | The screen, then your ears | Excel on screen, then answer 3 questions (`CHAT_ASK_SEC` each, sweet / meh / rude, shuffled) while staying on Excel. Headset on: she is muffled ("...?", no pills, "Headset on. (H)") and each question left unanswered is silence | Each answer is the answer table's, applied at once (**One rule for every answer**, below): sweet she stays a bit, meh the next question, one rude ends it, silence costs as rude. 2 or more sweet: Goodwill `GOODWILL_CHAT`. Back to the game mid-chat (her sweet stay included): caught |
 | Cuddle (green only) | Slow, soft slipper steps | Nothing | "Come here" or "One sec, babe" (`CUDDLE_ASK_SEC`; no answer = one sec) | Cuddle minigame below. One sec: Mood +`CUDDLE_REFUSE_MOOD` |
 | Good night (green at bedtime, once) | Soft, sleepy steps | Nothing | Nothing to do | She stops at the door in your gaming hoodie, sleeves over her hands: "Night, babe." Mood `WALKBY_MOOD`, then she goes to bed ([eye-candy.md](eye-candy.md)) |
 | Tease (Saturday and Sunday) | No steps: her soft "babe?" (`TEASE_CALL_SEC`) | Nothing: she knows you're gaming | Look at her: the pointer on the webcam view with the game on screen (`TEASE_LOOK_SEC` in total) | Looking: Goodwill `TEASE_GOODWILL_PER_SEC` a second, Eyes busy, then a blown kiss. Ignored (`TEASE_SEC`): "Baaabe." once more (`TEASE_ESCALATE_SEC`), then she leaves pouting, Mood +`TEASE_IGNORE_MOOD`. Never a catch |
@@ -287,6 +287,23 @@ Mom stops calling (the boss still pings). Noise above `WAKE_NOISE_FLOOR` raises 
 `WAKE_TEXT` she texts "are you coming to bed?" ([desk.md](desk.md)); a reply lowers Waking, ignoring
 raises it. At `WAKE_UP` she gets up and comes to your door (never a fake-out), then goes back to bed.
 
+**One rule for every answer** (0.226.0; `claude/loot-night-her-asides.md` §2, `docs/design/her-asides.md`; Paweł
+2026-12-07: when she asks, you can answer; one table for every answer, no free answer). A chat visit, the lap sit, the
+lean-in and her asides all use one table (`systems/answers.ts`), applied the moment the answer is given:
+
+| Answer | Player sees | `addMood` | And then |
+|---|---|---|---|
+| Sweet | Mood +3 | `ANSWER_SWEET_MOOD` −3 | She stays a bit: her reaction holds `ANSWER_STAY_SEC` (3) before she goes or asks the next thing. You stay put meanwhile |
+| Meh | Mood +1 | `ANSWER_MEH_MOOD` −1 | She leaves now (in a run of questions: the next after `ANSWER_NEXT_SEC`) |
+| Rude | Mood −4 | `ANSWER_RUDE_MOOD` +4 | She leaves now and leaves you alone: her next visit `RUDE_DELAY_SEC` (30) later. A run of questions ends |
+| Silence | Mood −4 | `ANSWER_SILENT_MOOD` +4 | Nothing gained. In a run, the next question follows |
+
+Each answer is a trade between her Mood and your time at the screen, so the right one depends on the fight. Goodwill stays
+a whole-conversation reward (2 or more sweet), so the Mood rule stays one rule. Her reaction to each answer shows in her
+window ("Hehe. Okay.", "Mhm.", "Wow. Okay.", "...Okay then."). Rejected: the chat's whole-visit scoring (2 of 3
+sweet; silence as meh; two rude to end it) and the instant headset penalty ("Are you even listening?"): a player had to
+learn three different rules for one person.
+
 **She leans into your face.** After a passed visit, while she is happy (`LAP_CHANCE` 40%, at most every
 `LAP_MIN_GAP_SEC`), she leans in between you and the screen: in from outside the right edge, over the whole
 frame (the webcam, the monitor, the desk; the rest dims), bent forward with her head tilted, chest up, her body
@@ -294,9 +311,11 @@ running off the bottom right (`drawHerPeek` in `src/ui/her.ts`, `drawLapFx` in `
 the prototype's until Paweł's art). Her line and your answers are in her PC-98 window on the left (#207;
 `render/page/herask.js`, grid doc 7m): her name on a pink tab, SHE LEANS IN 1/3 in rose with her seconds, her line in
 beige, her time in a pink bar, your three answers as pink pills (rose under the pointer). Hotkeys still work (#9). No visits or phone meanwhile. She asks
-`LAP_QUESTIONS` (3) questions, `LAP_ASK_SEC` each, with a sweet, a meh and a rude answer, shuffled;
-silence is meh. Two sweet: she kisses your cheek and leaves happy (Mood `LAP_HAPPY_MOOD`, no visits for
-`LAP_CALM_SEC`). Two rude: she sulks off ("Fine. Enjoy your elf."). Poses change with each sweet answer
+`LAP_QUESTIONS` (3) questions, `LAP_ASK_SEC` each, with a sweet, a meh and a rude answer, shuffled. Each answer is the
+answer table's (below; Paweł 2026-12-09: the lean-in too): sweet, she stays leaning a bit longer; one rude, she gets
+up ("Fine. Enjoy your elf.") and her next visit comes `RUDE_DELAY_SEC` later; silence costs as rude. Two or more
+sweet: she kisses your cheek and leaves happy (Goodwill `GOODWILL_LAP`). After any lean-in, no visits for
+`LAP_CALM_SEC`. Poses change with each sweet answer
 (a finger on her lips, twirling her hair, her chin on her fist). Guild chat reacts ("who is that??").
 
 **On your lap** (fan-service step 10, #86; grid doc 7m), a step up from leaning in. From Saturday, at Goodwill
@@ -305,8 +324,8 @@ sits on your lap facing the monitor to watch you play. No check, so the game on 
 her window is the chat's with ON YOUR LAP 1/3 and KEEP PLAYING. The back of her head and her shoulder, backlit by
 the screen, cover the battle's left third and run off the frame's bottom (the renderer's `lapOver`); you play
 around her, the side panel stays clear. In the webcam she sits on his lap, him behind her (a stand-in for Paweł's
-art). She asks three things about the game (`LAP_SIT_ASK_SEC` 10 each; sweet / meh / rude as the chat, with the
-chat's Mood and Goodwill). A question ignored and she takes your mouse: "You stopped talking to me. My turn!",
+art). She asks three things about the game (`LAP_SIT_ASK_SEC` 10 each; sweet / meh / rude, each the answer table's;
+one rude answer gets her up; 2 or more sweet, the chat's Goodwill). A question ignored is silence and she takes your mouse: "You stopped talking to me. My turn!",
 "my turn!" by her head, the skill bar's plate SHE HAS THE MOUSE (skills blocked) for `LAP_MOUSE_SEC` (3) or till you
 answer her ("Okay, I'm here.", "Give it back!", "The boss!"); it counts as one of her three. On a rare or better drop
 "ooh, shiny" by her head. She gets up after the three or `LAP_SIT_SEC` (20) at most.
