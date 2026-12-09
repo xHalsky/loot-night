@@ -1,0 +1,54 @@
+// Her placeholder sprites (0.238.0, #338; docs/design/her-sprites.md). AI direction tests Paweł generated from one character
+// sheet, for the playtests only: he redraws every one (src/assets/her/own/<id>.png wins with no code change). They are drawn RAW
+// in their own shared 24 colours (HER_SPRITE_PAL), never through her panel's dither to her 16, and never in a release build:
+// each is in config/placeholders.ts (PLACEHOLDER_ART, AI_PLACEHOLDERS) with the code-drawn her as its fallback.
+
+/** The 24 colours every one of her sprites is painted in (taken from the sprites themselves; the polaroid precedent). */
+export const HER_SPRITE_PAL = ['#101012', '#18171c', '#1f1f23', '#26272a', '#40312b', '#343438', '#46484b', '#61453b', '#815b4e', '#707074',
+  '#a16d5d', '#ab8671', '#909298', '#c5826f', '#cf937b', '#e59f84', '#e1a78c', '#b0b6be', '#d6b58f', '#f1b192', '#f5b899', '#f5bd9e', '#d1d4da', '#f1f2f6'];
+
+/** The doorway poses (batch 1). `leaving` and `leaving_2` failed (front views) and are not in the build: she leaves as before. */
+export const DOOR_POSES = ['stand_neutral', 'stand_smile', 'stand_pout', 'plate', 'tease_lean', 'tease_stretch', 'blown_kiss', 'come_to_bed',
+  'towel', 'peek_around', 'ask', 'suspicious', 'tea', 'hurt'] as const;
+export type DoorPose = typeof DOOR_POSES[number];
+export const doorSpriteId = (p: DoorPose) => `her_${p}`;
+
+/** Every doorway sprite shares one 106 x 159 canvas; her feet are on row 154, centred on column 53. */
+export const DOOR_SPRITE = { w: 106, h: 159, feetRow: 154, feetCol: 53 };
+/** Where a pose's canvas sits in her panel (grid px), when not at her usual spot (feet centred where the code-drawn her's are).
+ *  peek_around: its cut edge (column 65, the removed door frame) on the doorway's right edge, grid x 120, so the frame covers it.
+ *  tease_lean: its cut edge (column 29, her shoulder against the frame) on the doorway's left edge, grid x 28. */
+export const DOOR_POSE_X: Partial<Record<DoorPose, number>> = { peek_around: 55, tease_lean: -2 };
+/** Her head's top row and centre column in each pose's canvas: where her emote goes. */
+export const DOOR_HEAD: Record<DoorPose, [number, number]> = {
+  stand_neutral: [52, 7], stand_smile: [52, 7], stand_pout: [52, 7], plate: [52, 7], tease_lean: [47, 9], tease_stretch: [53, 6], blown_kiss: [52, 8],
+  come_to_bed: [53, 7], towel: [52, 8], peek_around: [48, 15], ask: [52, 7], suspicious: [52, 7], tea: [52, 7], hurt: [52, 7],
+};
+
+/** What a doorway visit shows (view only: no rule reads it). The visit's own fields, and how long she has stood in the doorway. */
+export interface PoseVisit {
+  kind: string; result: string; bed?: boolean; esc?: boolean; tea?: boolean; ask?: string; outfit?: string;
+  quip?: { ctx: string; react: { k: number } | null } | null;
+  chat?: { react?: unknown; last: number } | null;
+}
+const BY_ANSWER: DoorPose[] = ['stand_smile', 'stand_neutral', 'hurt', 'stand_pout'];   // sweet, meh, rude, silence (systems/answers.ts)
+export function doorPose(v: PoseVisit, inFor: number, peekSec: number): DoorPose {
+  if (v.outfit === 'bighoodie' || v.kind === 'night' || (v.kind === 'tease' && v.bed)) return 'come_to_bed';   // his hoodie: come to bed, the walk-by
+  if (v.ask || v.outfit === 'towel') return 'towel';                                                          // towel or wine ignored; out of the water
+  if (v.kind === 'tease') return v.result === 'kissed' ? 'blown_kiss' : v.result === 'pout' ? 'stand_pout' : v.esc ? 'tease_stretch' : 'tease_lean';
+  if (v.result === 'look') return 'tease_lean';   // she just leans on the frame and looks at you
+  if (v.kind === 'snack') return v.result === 'snackOk' ? 'stand_smile' : v.tea ? 'tea' : 'plate';
+  if (v.result === 'quip' && v.quip) return v.quip.react ? BY_ANSWER[v.quip.react.k] ?? 'stand_neutral' : v.quip.ctx === 'idle' || v.quip.ctx === 'seal' ? 'suspicious' : 'ask';
+  if (v.result === 'chat' && v.chat) return v.chat.react ? BY_ANSWER[v.chat.last] ?? 'stand_neutral' : 'ask';
+  const byResult: Record<string, DoorPose> = { chatGood: 'stand_smile', chatMeh: 'stand_neutral', chatBad: 'hurt', ask: 'ask', refused: 'stand_pout',
+    cuddling: 'stand_smile', cuddleGood: 'stand_smile', cuddleMeh: 'stand_pout', forgiven: 'stand_pout', caught: 'suspicious' };
+  if (byResult[v.result]) return byResult[v.result];
+  if (v.kind === 'peek' && (v.result === 'pass' || v.result === '') && inFor < peekSec) return 'peek_around';   // while she checks
+  return 'stand_neutral';
+}
+
+/** The lean view's activities with a full set (batch 1): 3 stages, spotted, focus. The kitchen, the sheet mask and the bath keep the rig. */
+export const LEAN_SETS = ['yoga', 'couch'] as const;
+export type LeanSet = typeof LEAN_SETS[number];
+export const LEAN_FRAMES = ['1', '2', '3', 'spotted', 'focus'] as const;
+export const leanSpriteId = (a: LeanSet, f: typeof LEAN_FRAMES[number]) => `her_lean_${a}_${f}`;

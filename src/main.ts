@@ -20,7 +20,7 @@ import { T } from './config/tuning';
 import {  S, N, initialState, isCall } from './core/state';
 import { startLoop, step } from './core/loop';
 import { drawMonitor, MON_W, MON_H } from './ui/monitor';
-import { drawDoor, doorHit, doorRect, DOOR_W, DOOR_H } from './ui/door';
+import { drawDoor, doorHit, doorRect, doorSpriteNow, setDoorSpriteArt, DOOR_W, DOOR_H } from './ui/door';
 import { hover, tooltipHtml, entryIcon, debugParts, dbg, type DbgTab } from './ui/panels';
 import { itemTipLines, popView } from './render/itemCard';
 import { toggleHeadset } from './systems/apartment';
@@ -101,11 +101,12 @@ import { eveningPlan, eveningScript, eveningLaunch, eveCallback, EvePlan } from 
 import { EVE_ALL, EVE_SENDOFFS } from './data/jessie';
 import { eveningView } from './render/eveningView';
 import { proOn, proStart, proUpdate, proAdvance, proChoose, proSkip, proLineDone, proStep, proChoosing, proMoveSel, proSetSel, proConfirm, proSel, proKind, proPick, proScript } from './systems/prologue';
-import { stillImage } from './render/stillArt';
+import { stillImage, allLoaded } from './render/stillArt';
 import { cliffDue, cliffStart, cliffPress, cliffEnd, weekOneStop } from './systems/cliff';
 import { cliffScreenView } from './render/cliffView';
 import { setEquipFx } from './systems/bag';
 import { equipFxNote, equipFxs, setEquipFxClock } from './render/equipFx';
+import { HER_SPRITE_IDS } from './config/placeholders';
 import { MORNING_ART, CAUGHT_ART, SELFIE_ART, TOWEL_ART, STAR_ART, CUDDLE_ART, type CuddleFace } from './data/sceneArt';
 /** A morning's picture, if it has one loaded (own/ or the playtests' placeholder); null: the code-drawn CG. */
 const morningPic = (scene: string) => { const a = MORNING_ART[scene], img = a ? stillImage(a.id) : null; return img && a ? { img, side: a.summary } : null; };
@@ -116,7 +117,8 @@ starPics();
 for (const id of Object.values(CUDDLE_ART)) stillImage(id);   // the cuddle picture's four faces (0.225.0)
 /** The cuddle picture for a face, only when all four are in (a release build has none: the window shows over the dimmed battle). */
 const cuddlePic = (f: CuddleFace) => (Object.values(CUDDLE_ART).every(id => stillImage(id)) ? stillImage(CUDDLE_ART[f]) : null);
-for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART);   // her two selfies and the towel (0.221.0)
+for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART);
+for (const id of HER_SPRITE_IDS) stillImage(id); setDoorSpriteArt({ ready: allLoaded, img: stillImage });   // her sprites (0.238.0): loaded up front, so her first visit already has them   // her two selfies and the towel (0.221.0)
 PK.setPhotoArt(key => { const a = SELFIE_ART[key.split(':')[0]], img = a ? stillImage(a.id) : null; return a && img ? { img, crop: a.crop } : null; });   // a photo key ('jersey:fury') -> its picture and bubble crop, or the code-drawn selfie
 import { prologueView } from './render/prologueView';
 import { talkTick, talkReset } from './ui/talk';
@@ -1929,6 +1931,7 @@ function modalsNow(): string[] {
   return out;
 }
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.modals = modalsNow;
+(window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.doorSprite = doorSpriteNow;   // her doorway sprite this frame (0.238.0), for the tests
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tp: { start: tpStart, finish: tpFinish, step: updateTownPortal, view: tpView, locked: tpLocked }, tut: { hint: tutHint, ghostStop: tutGhostStop, pin: tutPin, lines: tutLines, show: tut, did: tutDid, reset: tutReset, ids: () => Object.keys(TUT), dead: tutDeadLog, close: tutClose, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
 const phXY = (ev: PointerEvent | WheelEvent) => canvasXY(phCanvas, ev);

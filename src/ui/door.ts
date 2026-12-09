@@ -10,6 +10,17 @@ import { on } from '../systems/week';
 import { ACT_BY_ID } from '../data/apartment';
 import { PLAN_WALLS, PLAN_YOU } from './plan';
 import { drawDisplay } from '../text/atlas';
+import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_HEAD, doorPose, doorSpriteId, type DoorPose } from '../data/herSprites';
+const DOOR_IDS = DOOR_POSES.map(doorSpriteId);
+/** The sprites' pictures (render/stillArt), handed in by main.ts: none under node, so the tests and sims never meet them. */
+let spriteArt: { ready: (ids: readonly string[]) => boolean; img: (id: string) => HTMLImageElement | null } | null = null;
+export const setDoorSpriteArt = (a: typeof spriteArt) => { spriteArt = a; };
+let inSince = -1;   // when she came into the doorway (the panel's clock): the peek pose while she checks (view only)
+/** Her sprite in the doorway this frame (0.238.0, #338): which pose, where its canvas sits and what clips it, in her panel's grid px.
+ *  The panel draws it raw over its dither (render/page/her.js); null while the code-drawn her shows (no sprites: a release build). */
+export interface DoorSprite { id: string; img: HTMLImageElement; pose: DoorPose; x: number; y: number; clip: [number, number, number, number]; hole: [number, number, number, number] | null }
+let doorSprite: DoorSprite | null = null;
+export const doorSpriteNow = () => doorSprite;
 let snackIn = -1;   // when her snack run's doorway pose began (the panel's clock): the Thursday glance at the desk   // #247: the panel's little texts are baked bitmaps, not the browser's fonts
 
 // The webcam view (#36, #40): what the camera on top of his monitor sees. A dark grey room; him centred at the
@@ -38,6 +49,7 @@ export function doorHit(x: number, y: number): 'door' | 'plan' | null {
 export function drawDoor(c: CanvasRenderingContext2D) {
   const n = S.g.night;
   const t = performance.now() / 1000;
+  doorSprite = null;
   c.imageSmoothingEnabled = false;
   c.fillStyle = '#0c0c0f'; c.fillRect(0, 0, DOOR_W, DOOR_H);
   const fg0 = c.createLinearGradient(0, BOT + 6, 0, DOOR_H); fg0.addColorStop(0, '#19191e'); fg0.addColorStop(1, '#09090b');
@@ -66,6 +78,21 @@ export function drawDoor(c: CanvasRenderingContext2D) {
     const s = 1.24, feet = BOT - 6;
     const top = feet - 239.5 * s;
     const cx = X0 + DW / 2 + (lean ? -12 : 4);
+    if (inSince < 0) inSince = t;
+    if (spriteArt?.ready(DOOR_IDS)) {   // her sprite (0.238.0): the canvas's feet where the code-drawn her's are; the panel draws it raw
+      const pose = doorPose({ ...v, outfit: look.outfit }, t - inSince, T.HER_PEEK_POSE_SEC);
+      const gx = DOOR_POSE_X[pose] ?? Math.round((X0 + DW / 2 + 4 + OFF) / 2) - DOOR_SPRITE.feetCol, gy = Math.round(feet / 2) - DOOR_SPRITE.feetRow;
+      const [hx, hy] = DOOR_HEAD[pose], ex = (gx + hx) * 2 - OFF + 34, ey = (gy + hy) * 2 - 6;   // the emote over her head, as before
+      if (pose !== 'peek_around') {   // her contact shadow (peeking round the frame, her feet are out of sight)
+        c.save(); c.beginPath(); c.rect(X0, TOP, DW, H); c.clip();
+        c.fillStyle = 'rgba(60,30,10,.35)'; c.beginPath(); c.ellipse((gx + DOOR_SPRITE.feetCol) * 2 - OFF, feet, 30, 6, 0, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+      emote(c, ex, ey, face, t);
+      const shown = !!face && ['suspicious', 'angry', 'furious', 'smile', 'blush', 'wink', 'pout', 'sleepy'].includes(face);
+      doorSprite = { id: doorSpriteId(pose), img: spriteArt.img(doorSpriteId(pose))!, pose, x: gx, y: gy, clip: [(X0 + OFF) / 2, (X0 + DW + OFF) / 2, TOP / 2, BOT / 2],
+        hole: shown ? [Math.floor((ex - 14 + OFF) / 2), Math.floor((ey - 16) / 2), 15, 18] : null };   // the emote stays on top of her
+    } else {
     c.save(); c.beginPath(); c.rect(X0, TOP, DW, H); c.clip();
     c.fillStyle = 'rgba(60,30,10,.35)'; c.beginPath(); c.ellipse(cx, feet, 30, 6, 0, 0, Math.PI * 2); c.fill();     // contact shadow
     // a snack run (T5, 3.1): the plate and her phone, eyes down on it: she isn't looking at your screen. From Thursday
@@ -79,7 +106,9 @@ export function drawDoor(c: CanvasRenderingContext2D) {
     c.restore();
     emote(c, cx + 34, top - 6, face, t);
     }
+    }
   } else {
+    inSince = -1;
     const p = n?.peek ?? 0;                       // 0 shut .. 1 = PEEK_CRACK_MAX of the door's width
     const ln = n?.lean, gap = ln ? 3 + 9 * (ln.slit - T.LEAN_SLIT[0]) / (T.LEAN_SLIT[1] - T.LEAN_SLIT[0]) : p * DW * T.PEEK_CRACK_MAX;   // leaning in (#77): a slit as the lean's
     if (gap > 0.5) drawHallway(c, X0 + DW - gap, TOP, gap, H, t);

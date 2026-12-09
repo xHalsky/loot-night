@@ -36,10 +36,16 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   { id: 'the_fall', what: 'the premise still (plays at the first descent to floor 6, W7)', placeholder: 'src/assets/scenes/placeholder/the_fall.png', own: 'src/assets/scenes/own/the_fall.png' },
   { id: 'bellringer_dead', what: "AI PLACEHOLDER: the Bellringer's first-kill still (D; 0.237.0, #336; a Gemini picture through tools/art/fakepass.py, 334 x 195 and 37 rows of void under it)", placeholder: 'src/assets/scenes/placeholder/bellringer_dead.png', own: 'src/assets/scenes/own/bellringer_dead.png' },
   { id: 'inquisitor_dead', what: "AI PLACEHOLDER: the Inquisitor's first-kill still (E; 0.237.0, #336; a Gemini picture through tools/art/fakepass.py, 334 x 232)", placeholder: 'src/assets/scenes/placeholder/inquisitor_dead.png', own: 'src/assets/scenes/own/inquisitor_dead.png' },
+  // her doorway sprites (0.238.0, #338): AI direction tests from one character sheet, 106 x 159 each, drawn raw in their shared 24 colours
+  ...(['stand_neutral', 'stand_smile', 'stand_pout', 'plate', 'tease_lean', 'tease_stretch', 'blown_kiss', 'come_to_bed', 'towel', 'peek_around', 'ask', 'suspicious', 'tea', 'hurt'] as const).map(p => ({
+    id: `her_${p}`, what: `AI PLACEHOLDER: her doorway sprite, ${p.replace(/_/g, ' ')} (0.238.0; 106 x 159, her shared 24 colours)`, fallback: 'the code-drawn her (ui/her.ts)',
+    placeholder: `src/assets/her/placeholder/her_${p}.png`, own: `src/assets/her/own/her_${p}.png` })),
 ];
+/** Her sprites (0.238.0 on): every one is an AI placeholder. */
+export const HER_SPRITE_IDS = PLACEHOLDER_ART.filter(a => a.id.startsWith('her_')).map(a => a.id);
 /** AI art never ships (0.200.0): the listed placeholders that ARE AI images, by id. A release build is refused if the finished bundle
  *  carries the bytes of any of them (vite.config.ts, placeholderGuard's generateBundle), whatever else lets it through. */
-export const AI_PLACEHOLDERS = ['intro_scene_default', 'intro_scene_liar', 'morning_green', 'morning_yellow', 'morning_red', 'morning_unplugged', 'caught', 'selfie_hoodie', 'selfie_bed', 'towel', 'week_one_map', 'bellringer_dead', 'inquisitor_dead', 'star_breakfast', 'star_trust', 'star_chest', 'cuddle_smile', 'cuddle_eyes_closed', 'cuddle_annoyed', 'cuddle_sleepy'];
+export const AI_PLACEHOLDERS = ['intro_scene_default', 'intro_scene_liar', 'morning_green', 'morning_yellow', 'morning_red', 'morning_unplugged', 'caught', 'selfie_hoodie', 'selfie_bed', 'towel', 'week_one_map', 'bellringer_dead', 'inquisitor_dead', 'star_breakfast', 'star_trust', 'star_chest', 'cuddle_smile', 'cuddle_eyes_closed', 'cuddle_annoyed', 'cuddle_sleepy', ...HER_SPRITE_IDS];
 /** Does the built text carry this file's bytes? (a run of its base64 from the middle of the file, as the single-file build inlines it) */
 export const carriesBytes = (built: string, base64: string) => built.includes(base64.slice(400, 480));
 /** The listed assets whose own/ file is missing under `root` (the repo's root; the test points it elsewhere). A parked one is

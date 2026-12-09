@@ -15,7 +15,7 @@ import { tutFlagged } from '../systems/tutorial';
 import { CHAT_QS, VISIT_CUE, HER_ASKS } from '../data/content';
 import { answerSub } from '../systems/answers';
 import { ROOM_NAME } from '../data/apartment';
-import { webcamSide } from '../ui/door';
+import { webcamSide, doorSpriteNow } from '../ui/door';
 
 type Col = 'rose' | 'lilac' | 'cyan' | 'purple' | 'pink' | 'brown' | 'crimson' | 'moss' | 'gold';
 interface Pill { name: string; cost?: string; act: string; arg: string; tip?: string }
@@ -169,6 +169,7 @@ export function herView(hover = '') {
       gwMarks: [T.GOODWILL_RAID / 100, T.GOODWILL_FORGIVE / 100], noiseMarks: n.apt.asleep ? [T.WAKE_NOISE_FLOOR / 100] : [],
     },
     side: webcamSide(),
+    sprite: doorSpriteNow(),   // her sprite, drawn raw (0.238.0)
   };
 }
 

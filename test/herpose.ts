@@ -1,0 +1,29 @@
+// Her doorway sprites' pose table (0.238.0, #338; docs/design/her-sprites.md §3): which pose a visit shows. View only: no rule reads it.
+import { doorPose, DOOR_POSES, DOOR_HEAD, HER_SPRITE_PAL } from '../src/data/herSprites';
+import { PLACEHOLDER_ART, AI_PLACEHOLDERS, HER_SPRITE_IDS } from '../src/config/placeholders';
+import { existsSync, readFileSync } from 'node:fs';
+let fails = 0;
+const ok = (c: boolean, m: string) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}`); if (!c) fails++; };
+const V = (o: Record<string, unknown>) => ({ kind: 'peek', result: 'pass', ...o }) as Parameters<typeof doorPose>[0];
+const q = (ctx: string, k: number | null = null) => ({ result: 'quip', quip: { ctx, react: k === null ? null : { k } } });
+const CASES: [string, Record<string, unknown>, number, string][] = [
+  ['a peek while she checks', {}, 0.5, 'peek_around'], ['a peek, believed', {}, 1.5, 'stand_neutral'],
+  ['an aside', q('peek'), 0, 'ask'], ['idle in Excel', q('idle'), 0, 'suspicious'], ['the seal', q('seal'), 0, 'suspicious'],
+  ['sweet', q('peek', 0), 0, 'stand_smile'], ['meh', q('peek', 1), 0, 'stand_neutral'], ['rude', q('peek', 2), 0, 'hurt'], ['silence', q('peek', 3), 0, 'stand_pout'],
+  ['a chat question', { kind: 'chat', result: 'chat', chat: { last: -1, react: null } }, 0, 'ask'], ['a chat answered rude', { kind: 'chat', result: 'chat', chat: { last: 2, react: {} } }, 0, 'hurt'],
+  ['the chat ends sweet', { kind: 'chat', result: 'chatGood' }, 0, 'stand_smile'], ['the chat ends rude', { kind: 'chat', result: 'chatBad' }, 0, 'hurt'],
+  ['a snack run', { kind: 'snack', result: 'offer' }, 0, 'plate'], ['its Thursday glance', { kind: 'snack', result: '' }, 0, 'plate'], ['the tea run', { kind: 'snack', tea: true, result: 'offer' }, 0, 'tea'],
+  ['the tease', { kind: 'tease', result: '' }, 0, 'tease_lean'], ['its escalation', { kind: 'tease', result: '', esc: true }, 0, 'tease_stretch'],
+  ['happy', { kind: 'tease', result: 'kissed' }, 0, 'blown_kiss'], ['ignored', { kind: 'tease', result: 'pout' }, 0, 'stand_pout'],
+  ['come to bed', { kind: 'tease', bed: true, result: '' }, 0, 'come_to_bed'], ['the walk-by in his hoodie', { kind: 'night', result: 'night' }, 0, 'come_to_bed'],
+  ['towel ignored', { ask: 'towel' }, 0, 'towel'], ['wine ignored', { ask: 'wine' }, 0, 'towel'],
+  ['anything not listed (a cuddle ask)', { kind: 'cuddle', result: 'ask' }, 0, 'ask'], ['anything not listed', { kind: 'peek', result: 'none' }, 2, 'stand_neutral'],
+];
+for (const [what, o, t, want] of CASES) { const got = doorPose(V(o), t, 1); ok(got === want, `${what}: ${want} (${got})`); }
+ok(DOOR_POSES.length === 14 && !DOOR_POSES.includes('leaving' as never) && !DOOR_POSES.includes('leaving_2' as never), '14 poses; leaving and leaving_2 (failed, front views) are not in the build');
+ok(DOOR_POSES.every(p => DOOR_HEAD[p]), 'every pose has its head anchor (the emote)');
+ok(HER_SPRITE_PAL.length === 24 && JSON.stringify(HER_SPRITE_PAL) === JSON.stringify(JSON.parse(readFileSync('docs/design/her-sprites-palette.json', 'utf8'))), 'her 24 colours: the same set as the pass wrote');
+ok(DOOR_POSES.every(p => HER_SPRITE_IDS.includes(`her_${p}`) && AI_PLACEHOLDERS.includes(`her_${p}`)), 'every doorway sprite is an AI placeholder');
+ok(PLACEHOLDER_ART.filter(a => a.id.startsWith('her_')).every(a => !!a.fallback && existsSync(a.placeholder)), 'every sprite has its stand-in and a fallback (the code-drawn her): the release does not wait for its own/ file');
+if (fails) { console.log(`${fails} FAILED`); process.exit(1); }
+console.log('all ok');

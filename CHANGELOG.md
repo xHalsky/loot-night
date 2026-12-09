@@ -3,6 +3,27 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.238.0 (2026-12-09)
+
+Her doorway sprites (#338; `docs/design/her-sprites.md`). Pawel decided: generated placeholder sprites of her, one outfit for the alpha,
+one shared set of 24 colours (they break her 16 as the polaroids do); he redraws every one, no AI art ships.
+
+- **14 poses** in the webcam's doorway in place of the code-drawn her (`src/assets/her/placeholder/her_<pose>.png`, the batch's files as
+  they are; `leaving` and `leaving_2` failed and are not in: she leaves as before). One 106 x 159 canvas, its feet where hers were.
+- **Drawn raw** in their 24 colours: her panel dithers the webcam as before, then draws the sprite's own pixels clipped to the doorway
+  (her emote stays on top), then her UI. No structural change was needed.
+- **Which pose** (`data/herSprites.ts` doorPose, view only): the table in her-sprites.md §3 and her.md, How she looks. A peek shows
+  `peek_around` for her first second in the doorway (`HER_PEEK_POSE_SEC`), its cut edge under the right frame.
+- **Placeholders:** each sprite in `PLACEHOLDER_ART` (with the code-drawn her as fallback) and `AI_PLACEHOLDERS` (34 now). The set shows
+  only whole; a release build shows the code-drawn her and is refused if a sprite's bytes are in it.
+- **Not changed:** rules, timings, lines, UI colours, the toes under the door, the caught screen, the lap sit; outfits and her gifts no
+  longer show on her in the doorway (accepted for the alpha).
+
+Checks: `npx tsc` clean; `npm test` 75 of 75 (new `test/herpose.ts`); new `test/doorsprites.py` (every case of the table: its pose, 1:1
+against its PNG, 0 px outside her 24, at x2 and x3 every grid pixel a flat block, peek_around's edge; `release`: the code-drawn her);
+`test/her.py`, `wardrobe.py`, `tease.py`, `herasides.py` pass; `test/herwin.py` fails its Esc check now and then on 0.237.0 too (timing);
+seeded sims byte for byte the same as 0.237.0.
+
 ## 0.237.0 (2026-12-09)
 
 The Bellringer's and the Inquisitor's stills, two Gemini placeholders in place of the code-drawn ones (#336;

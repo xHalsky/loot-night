@@ -1,0 +1,98 @@
+# Her doorway sprites (0.238.0, #338; docs/design/her-sprites.md) in the browser: the pose table walked visit by visit and answer by
+# answer, each pose drawn 1:1 against its PNG in her panel (raw, never through the panel's dither), no pixel of her outside her 24
+# colours, the emote on top of her, peek_around's cut edge under the doorway's frame; at x2 and x3 the same through the stage.
+# `python3 test/doorsprites.py release` builds a release (every own/ file faked) and checks the code-drawn her shows, no sprite.
+# Stills: test/shots/doorsprites_*.png and the sheets test/shots/doorsprites_sheet_x2.png, _x3.png.
+import asyncio, os, io, sys, json, base64, subprocess, tempfile, re
+import numpy as np
+from playwright.async_api import async_playwright
+from PIL import Image
+REL = len(sys.argv) > 1 and sys.argv[1] == 'release'
+GO = "([a,arg])=>{const e=document.createElement('button'); e.dataset.act=a; if(arg!=null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
+EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
+QUIET = "g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map','phone','dog','inspect:fuel'); n.phoneScript=[]; n.friendsLeft=0; n.apt.lastVisitEnd=1e9; n.dog.next=1e9; n.tease.left=0; n.tease.bedAt=1e9; g.timeScale=0.001; 0"
+BASE = "Object.assign(n.visit, {stage:'in', checked:true, t:99, lean:false, from:'tv', kind:'peek', result:'pass', quip:null, chat:null, ask:undefined, tea:false, bed:false, esc:false, lapSit:false}); n.monitor='excel'; n.apt.activity='tv'; "
+Q = lambda ctx, k=None: f"n.visit.result='quip'; n.visit.quip={{ask:0, ctx:'{ctx}', order:[0,1,2], t:5, react:{'null' if k is None else '{line:\"Ok.\", t:9, k:%d}' % k}}}; "
+CASES = [   # name, the visit, the pose the table gives
+    ('peek_checks', '', 'peek_around'), ('peek_believed', '', 'stand_neutral'),
+    ('aside', Q('peek'), 'ask'), ('idle_excel', Q('idle'), 'suspicious'), ('seal', Q('seal'), 'suspicious'),
+    ('sweet', Q('peek', 0), 'stand_smile'), ('meh', Q('peek', 1), 'stand_neutral'), ('rude', Q('peek', 2), 'hurt'), ('silence', Q('peek', 3), 'stand_pout'),
+    ('chat_question', "n.visit.kind='chat'; n.visit.result='chat'; n.visit.chat={order:[0,1,2], asked:0, good:0, bad:0, t:8, line:'\"Hm?\"', last:-1, react:null}; ", 'ask'),
+    ('chat_rude', "n.visit.kind='chat'; n.visit.result='chatBad'; ", 'hurt'),
+    ('snack', "n.visit.kind='snack'; n.visit.result='offer'; ", 'plate'), ('tea', "n.visit.kind='snack'; n.visit.tea=true; n.visit.result='offer'; ", 'tea'),
+    ('tease', "n.visit.kind='tease'; n.visit.result=''; ", 'tease_lean'), ('tease_escalated', "n.visit.kind='tease'; n.visit.result=''; n.visit.esc=true; ", 'tease_stretch'),
+    ('tease_happy', "n.visit.kind='tease'; n.visit.result='kissed'; ", 'blown_kiss'), ('tease_ignored', "n.visit.kind='tease'; n.visit.result='pout'; ", 'stand_pout'),
+    ('come_to_bed', "n.visit.kind='tease'; n.visit.bed=true; n.visit.result=''; n.visit.from='night'; ", 'come_to_bed'),
+    ('towel_ignored', "n.visit.ask='towel'; ", 'towel'), ('wine_ignored', "n.visit.ask='wine'; ", 'towel'),
+    ('lean_look', "n.visit.result='look'; ", 'tease_lean'),
+]
+PAL = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in json.load(open('docs/design/her-sprites-palette.json'))}
+fails = []
+def check(ok, what):
+    print(('ok   ' if ok else 'FAIL ') + what)
+    if not ok: fails.append(what)
+def png(u): return np.asarray(Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGB'))
+async def main():
+    os.makedirs('test/shots', exist_ok=True)
+    url = 'file:///home/claude/loot-night/dist/index.html'
+    if REL:
+        tmp = tempfile.mkdtemp(); root = os.path.join(tmp, 'root'); PIX = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==')
+        for m in re.finditer(r"own: '([^']+)'", open('src/config/placeholders.ts').read()):
+            f = os.path.join(root, m.group(1)); os.makedirs(os.path.dirname(f), exist_ok=True); open(f, 'wb').write(PIX)
+        r = subprocess.run(['node_modules/.bin/vite', 'build', '--mode', 'release', '--outDir', os.path.join(tmp, 'out'), '--emptyOutDir'], capture_output=True, text=True, env={**os.environ, 'LN_ART_ROOT': root})
+        check(r.returncode == 0, 'the release build goes through' + ('' if r.returncode == 0 else '\n' + (r.stdout + r.stderr)[-600:]))
+        url = 'file://' + os.path.join(tmp, 'out', 'index.html')
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+        for vw, vh in ([(1280, 720)] if REL else [(1280, 720), (1920, 1080)]):
+            pg = await (await b.new_context(viewport={'width': vw, 'height': vh}, device_scale_factor=1)).new_page()
+            errs = []; pg.on('pageerror', lambda e: errs.append((e.stack or str(e))[:400]))
+            go = lambda a, arg=None: pg.evaluate(GO, [a, arg]); ev = lambda js: pg.evaluate(EV, js)
+            await pg.add_init_script('window.__lnDay = 3'); await pg.goto(url); await pg.wait_for_timeout(600)
+            await go('newGame'); await pg.wait_for_timeout(200); await go('skipIntro'); await pg.wait_for_timeout(500)
+            await ev(QUIET); await pg.wait_for_timeout(300); await pg.mouse.move(900, 300)
+            k = (await pg.evaluate("()=>__lnScale().k")); sheet = []
+            for name, js, want in CASES:
+                if name != 'peek_believed':
+                    await ev("n.visit.stage='idle'; 0"); await pg.wait_for_timeout(150)
+                await ev(BASE + js + "0"); await pg.wait_for_timeout(300 if name != 'peek_believed' else 1100)
+                d = await pg.evaluate("()=>{const d=window.__lootnight.doorSprite(); return d && {id:d.id, pose:d.pose, x:d.x, y:d.y, clip:d.clip, hole:d.hole}}")
+                if REL:
+                    check(d is None, f'{name}: release: no sprite, the code-drawn her'); continue
+                check(d is not None and d['pose'] == want, f'{name}: the pose is {want} ({d and d["pose"]})')
+                if not d: continue
+                panel = png(await pg.evaluate("()=>document.getElementById('herArea').toDataURL()"))
+                back = None
+                if k > 1:   # through the stage at x2 / x3 (read a frame later: compared on her pixels only, the emote bobs)
+                    back = png(await pg.evaluate("()=>__lnScale().backing()")); blk = back.reshape(360, k, 640, k, 3)
+                    check((blk == blk[:, :1, :, :1, :]).all(), f'{name} x{k}: every grid pixel a flat {k}x{k} block (no smoothing)')
+                    sheet.append((name, Image.fromarray(back[:185 * k, :148 * k])))
+                spr = np.asarray(Image.open(f'src/assets/her/placeholder/{d["id"]}.png').convert('RGBA'))
+                x0, x1, y0, y1 = d['clip']; hole = d['hole']; tot = same = off = bsame = 0
+                for j in range(spr.shape[0]):
+                    for i in range(spr.shape[1]):
+                        x, y = d['x'] + i, d['y'] + j
+                        if spr[j, i, 3] < 128 or not (x0 <= x < x1 and y0 <= y < y1): continue
+                        if hole and hole[0] <= x < hole[0] + hole[2] and hole[1] <= y < hole[1] + hole[3]: continue
+                        tot += 1; px = tuple(panel[y, x]); same += px == tuple(spr[j, i, :3]); off += px not in PAL
+                        if back is not None: bsame += tuple(back[y * k, x * k]) == tuple(spr[j, i, :3])
+                if back is not None: check(bsame / max(tot, 1) >= 0.97, f'{name} x{k}: drawn 1:1 through the stage ({bsame}/{tot} px)')
+                check(tot > 400 and same / tot >= 0.97, f'{name}: drawn 1:1 against {d["id"]}.png ({same}/{tot} px; the rest under her UI)')
+                check(off / max(tot, 1) <= 0.03, f'{name}: inside her bounds, {off} px outside her 24 (her UI over her only)')
+                if k == 1: Image.fromarray(panel[:200]).resize((148 * 3, 200 * 3), Image.NEAREST).save(f'test/shots/doorsprites_{name}.png')
+                if want == 'peek_around':   # its cut edge (column 65) on the doorway's right edge: hidden by the frame, nothing past it
+                    edge = d['x'] + 65
+                    check(edge >= x1 and d['x'] + 64 < x1 + 1, f'peek_around: the cut edge at grid x {edge}, under the frame (the doorway ends at {x1})')
+                    cols = panel[d['y'] + 20:d['y'] + 80, x1:x1 + 3]
+                    check(not any(tuple(c) in PAL and tuple(c) != (16, 16, 18) for c in cols.reshape(-1, 3)), 'peek_around: the frame past the edge is frame, not her')
+                if name == 'sweet':
+                    check(hole is not None, 'an emote over her head is left on top of her (its box is not overdrawn)')
+            if sheet:
+                W = 148 * k; S = Image.new('RGB', (W * 7 + 6 * 4, (185 * k + 4) * ((len(sheet) + 6) // 7)), (20, 18, 24))
+                for i, (nm, im) in enumerate(sheet): S.paste(im, ((i % 7) * (W + 4), (i // 7) * (185 * k + 4)))
+                S.save(f'test/shots/doorsprites_sheet_x{k}.png')
+            check(not errs, f'no page errors {errs}')
+        await b.close()
+    print('PASS' if not fails else f'FAIL {len(fails)}')
+    sys.exit(1 if fails else 0)
+asyncio.run(main())

@@ -361,6 +361,21 @@ and a dark skirt, socks (not in the water); getting ready for bed, on her phone 
 set is there for Tuesday's yoga (lean in, #77). Contact shadow on the hallway floor, painted toenails when barefoot.
 The colours sit on her panel's PC-98 sixteen, so the dither keeps the cloth solid.
 
+**Her doorway sprites** (0.238.0, #338; `docs/design/her-sprites.md`). In playtest builds the code-drawn her in the doorway is
+replaced by Paweł's placeholder sprites (AI direction tests from one character sheet: a black wavy shag with bangs, a white oversized
+tee, grey shorts, barefoot; one outfit for the alpha, so the outfits above and her gifts do not show on her in the doorway). 14
+poses, 106 x 159 each on one feet line (`src/assets/her/placeholder/her_<pose>.png`, `data/herSprites.ts`), drawn RAW in their
+shared 24 colours over her panel's dither and under its UI (`render/page/her.js` herSprite), clipped to the doorway, her emote left
+on top. Which pose (`doorPose`, view only; no rule reads it): a peek while she checks (her first `HER_PEEK_POSE_SEC` 1 s in the
+doorway) `peek_around`, its cut edge under the doorway's right frame; believed `stand_neutral`; an aside or a chat question `ask`;
+idle in Excel or the seal `suspicious`; after an answer sweet `stand_smile`, meh `stand_neutral`, rude `hurt`, silence `stand_pout`;
+the snack run and its Thursday glance `plate` (`stand_smile` once taken); the tea run `tea`; the tease `tease_lean` (on the left
+frame), escalated `tease_stretch`, happy `blown_kiss`, ignored `stand_pout`; come to bed and the walk-by (his hoodie) `come_to_bed`;
+the towel or the wine ignored, or out of the water, `towel`; the lean visit (she just looks) `tease_lean`; caught `suspicious`; a
+cuddle ask `ask`, refused or meh `stand_pout`; anything else `stand_neutral`. She leaves as before (her `leaving` sprites failed,
+batch 2). No blink. The toes and socks under the door stay code-drawn. The set shows only whole: a release build (no placeholder)
+shows the code-drawn her; every sprite is in `AI_PLACEHOLDERS`, so the release is refused if one's bytes are in it.
+
 **Her feet change her footsteps** (#90): barefoot as always; slippers louder (x`SLIPPERS_STEP_VOL`) and heard
 `SLIPPERS_EARLY_SEC` (2) earlier (her walk starts that much sooner); socks quieter (x`SOCKS_STEP_VOL`) and only from
 the hallway (the first 2 s of her walk are silent, cues included); the fluffy socks (a gift) not at all, only the

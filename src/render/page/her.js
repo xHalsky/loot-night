@@ -372,6 +372,25 @@ function herUILive(st, t) {
   text('Noise', 4, sy + 20, 'tiny', C9.beige); bar9(42, sy + 20, 92, HS.noise / 100, C9.gold, HS.noiseMarks || []); text(String(HS.noise), 144, sy + 20, 'tiny', C9.beige, { align: 'r' });
   hhit(0, sy + 19, HP_W, 9, '', '', 'noise');
 }
+// Her sprite in the doorway (0.238.0, #338): drawn RAW in its own 24 colours (docs/design/her-sprites.md), after the webcam's dither and
+// under the UI, the way the scene frame draws its pictures; clipped to the doorway, the emote's box left to the webcam (it is on top).
+const HER_SPRITE_PIX = new Map();   // img -> its RGBA, decoded once
+function herSpritePix(img) {
+  let d = HER_SPRITE_PIX.get(img);
+  if (!d) { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0); d = { w: c.width, h: c.height, px: g.getImageData(0, 0, c.width, c.height).data }; HER_SPRITE_PIX.set(img, d); }
+  return d;
+}
+function herSprite(D, sp) {
+  const { w, h, px } = herSpritePix(sp.img), [cx0, cx1, cy0, cy1] = sp.clip, hole = sp.hole;
+  for (let j = 0; j < h; j++) {
+    const y = sp.y + j; if (y < cy0 || y >= cy1 || y >= VIEW_H) continue;
+    for (let i = 0; i < w; i++) {
+      const x = sp.x + i, p = (j * w + i) * 4; if (x < cx0 || x >= cx1 || px[p + 3] < 128) continue;
+      if (hole && x >= hole[0] && x < hole[0] + hole[2] && y >= hole[1] && y < hole[1] + hole[3]) continue;
+      const q = (y * HP_W + x) * 4; D[q] = px[p]; D[q + 1] = px[p + 1]; D[q + 2] = px[p + 2];
+    }
+  }
+}
 let HER_IMG = null, HER_UI = null;   // HER_UI: the last UI layer (palette indexes, -1 clear), its hits and its key
 function drawHerLive(src, st, t) {
   if (!HER_CANVAS) { HER_CANVAS = document.createElement('canvas'); HER_CANVAS.width = HP_W; HER_CANVAS.height = HP_H; }
@@ -386,6 +405,7 @@ function drawHerLive(src, st, t) {
   }
   const ctx = HER_CANVAS.getContext('2d'), img = HER_IMG || (HER_IMG = ctx.createImageData(HP_W, HP_H)), D = img.data, UI = HER_UI.I;
   herWebcam(D, src, st.side || {});
+  if (st.sprite) herSprite(D, st.sprite);
   for (let i = 0, p = 0; i < HP_W * HP_H; i++, p += 4) { D[p + 3] = 255; const c = UI[i]; if (c < 0) continue; const q = PC98_RGB[c]; D[p] = q[0]; D[p + 1] = q[1]; D[p + 2] = q[2]; }
   ctx.putImageData(img, 0, 0);
   return { canvas: HER_CANVAS, hits: HER_UI.hits };

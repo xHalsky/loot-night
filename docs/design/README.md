@@ -21,6 +21,7 @@ section in place; never append "round N" notes.
 | [trees.md](trees.md) | Skill trees, Souls and autocast (#53) |
 | [city.md](city.md) | The city hub, services, buildings, currencies |
 | [her.md](her.md) | The girlfriend: apartment, visits, the door, peeking, bed phase, the desk visit |
+| [her-sprites.md](her-sprites.md) | Her placeholder sprites (doorway, lean view): the sets, the shared 24 colours, which pose shows when |
 | [desk.md](desk.md) | The phone and interrupts, Excel and alt-tab, Goblin Fuel, the dog and cables, buffs |
 | [screen.md](screen.md) | Screen layout, the three UI flavours, art direction, audio |
 | [preemptive.md](preemptive.md) | Actions before a visit: the framework, Text her, the Raid pass, Charge; the rest planned (the smart home is desk.md's) |
