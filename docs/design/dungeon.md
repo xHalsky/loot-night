@@ -686,12 +686,19 @@ runs the clock, `render/page/fallen.js` draws it.
     are never held (`botSkips`): a bot-played still would add game time, so the seeded sims stay byte for byte (a build decision, flagged
     for Paweł). Its placeholder is listed in `config/placeholders.ts` and asked for by the release build like any other.
   - `bellringer_dead`: once, after the Bellringer's first kill, before the floor map (THE BELL FALLS SILENT / Under the bones, iron. /
-    Something inside it is awake.; no sound). The picture: the bell split on the bone floor, and under it the bones give way to
-    riveted iron, the angel's hull (umber family only). `inquisitor_dead`: once, after the Inquisitor's first kill (JUDGMENT PASSED /
-    He kept the way down. / Other angels fell. Not all are dead.; no sound). The picture: he kneels on his broken shield, the great
-    eye gone dark, and through the tear in the hull, past the walls, other ribs on the horizon (stone darks and crimson; the moon is
-    the one pale thing). Both queued at the kill (`bossFirstKill`), started at the floor's end like the Gaoler's; no still on entering
-    act 3. Placeholders code-drawn by `tools/stills/boss_stills.py` (Moonwell 32, the bottom 16% empty), replaced by Paweł's own.
+    Something inside it is awake.; no sound). The pictures (Gemini placeholders Paweł chose, 0.237.0, #336;
+    direction only, he redraws both): the Bellringer's is the Ossuary's boss vault, the bell fallen on its side over him, the bone
+    floor caved in on the angel's riveted iron with one crimson seam, his choir of cherubs smashed about it, the four heroes small at
+    the left from behind; its picture is 334 x 195 with 37 rows of void under it (the source has no empty bottom band, so the
+    ceiling is cut, not the floor). The Inquisitor's is the angel's inside, the great eye on the back wall (still lit, a dull crimson,
+    where the brief had it dark: flagged, Paweł chose it), the moon and the other ribs through the tear, him kneeling under spread
+    wings with the sword planted and the shield broken, the party small at the left; 334 x 232 with the bottom 37 rows void. Both
+    through `tools/art/fakepass.py` (the parameters per still in its header; `--band`, `--void-band` and the guard's own floors are
+    new), both AI placeholders in `AI_PLACEHOLDERS`. The code-drawn pictures (`tools/stills/boss_stills.py`) are retired. Size order,
+    kept in every redraw: the Gaoler's still, the Bellringer's bigger, the Inquisitor's bigger again.
+  - `inquisitor_dead`: once, after the Inquisitor's first kill (JUDGMENT PASSED / He kept the way down. / Other angels fell. Not all
+    are dead.; no sound). Both queued at the kill (`bossFirstKill`), started at the floor's end like the Gaoler's; no still on
+    entering act 3. Placeholders replaced by Paweł's own.
   - **No tutorial callout overlaps a still:** while one plays nothing starts, and one up
     steps aside (a Pointer read past half its time counts as shown) and comes back after. "Show tutorials again" never
     replays a still (stills are a story beat, saved in the save, not in the tutorial's bank).

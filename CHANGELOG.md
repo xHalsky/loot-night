@@ -3,6 +3,37 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.237.0 (2026-12-09)
+
+The Bellringer's and the Inquisitor's stills, two Gemini placeholders in place of the code-drawn ones (#336;
+`claude/loot-night-boss-stills.md`). Pawel decided: `The_Bellringer_2.jpeg` and `The_Inquisitor_3.jpeg` are the placeholders for
+`bellringer_dead` and `inquisitor_dead`; direction only, he redraws both. He chose them over the design chat's notes on them.
+
+- **Only the pictures change.** When the stills play, their cards, timing, click wait, hold-while-away, sound (none) and once-per-save
+  are as they were. Bots still skip both; the seeded sims (good and idle, seeds 1 to 3, the 3-night run) are byte for byte the same
+  as 0.236.0.
+- **The pass** (`tools/art/fakepass.py`, parameters per still in its header; sources `tools/art/src/bellringer_dead_src.jpg` and
+  `inquisitor_dead_src.jpg`): gamma 0.80 and contrast 1.12 (darker sources), spread 38, the renderer's 4 x 4 Bayer, 334 x 232, Moonwell
+  32 only, drawn 1:1. New in the script: `--band N` (a picture of 232 - N rows with N rows of void under it), `--void-band N` (force the
+  bottom N rows void) and the crimson guard's floors as flags (defaults are the Gaoler's, so `gaoler_dead` and `the_fall` still
+  reproduce byte for byte; checked).
+- **The Bellringer** has no empty bottom band, so its picture is the source cut at the top (the dark vault ceiling) to 334 x 195, with 37
+  rows of void under it; nothing real is under the card, and the picture is not stretched. **The Inquisitor** is cropped as the
+  Gaoler's (centre) with its bottom 37 rows forced to void (the source's own band is dark, not empty, and the dither put dots in it).
+- **The crimson guard** needed its floors lowered: the Gemini crimson is duller than the Gaoler's, and the Gaoler's guard caught 0
+  px on the Bellringer's seam and 1 on the Inquisitor's eye ring. Bellringer 150 / 100 / 70: the seam (32 px), none of Hixx's hood.
+  Inquisitor 140 / 80 / 100: the eye ring (47 px, 7 of them on Hixx's hood). Candle flames and the copper bell stay orange (the guard's
+  blue-over-green test; counted, 0 crimson px there). The Inquisitor's ember and halo sparks are orange-red in the source and a few
+  pixels: they are not crimson (flagged).
+- **Release guard:** both ids join `AI_PLACEHOLDERS` (20 now); `npm run build:release` is refused and names both until
+  `own/bellringer_dead.png` and `own/inquisitor_dead.png` exist; a bundle carrying their bytes is refused (`test/placeholder.ts`).
+- **Retired:** `tools/stills/boss_stills.py` (it wrote both files, so running it would have overwritten the new pictures).
+
+Checks: `npx tsc` clean; `npm test` 74 of 74; `test/stillsplay.py` passes for both (1:1, the card, the click wait, once, then the map);
+a x2 and a x3 run: every game pixel a flat 2 x 2 or 3 x 3 block, the picture as the PNG; both PNGs 334 x 232, 0 pixels outside Moonwell
+32, the bottom 37 rows void; re-running the pass reproduces both byte for byte. Contact sheets `tools/art/out/<id>_sheet.png`, GIFs
+`docs/review/stills/<id>.gif`. Found on the way, not fixed: her sticky note draws over a playing still (#337).
+
 ## 0.236.0 (2026-12-09)
 
 J6, her morning line (#335; `claude/loot-night-evenings.md` §6, the lines `claude/loot-night-jessie-lines.md` §8). Pawel decided: one

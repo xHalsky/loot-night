@@ -31,6 +31,14 @@ fake pass plus a "coming soon" veil; source `tools/art/src/week_one_map_src.jpg`
 <sheet.png>` reproduces the committed PNG byte for byte; needs numpy, scipy and Pillow). It is listed in `config/placeholders.ts` and
 `AI_PLACEHOLDERS`, with no fallback: the release build is refused until `own/week_one_map.png` exists.
 
+## The Bellringer's and the Inquisitor's stills (0.237.0)
+
+`placeholder/bellringer_dead.png` and `placeholder/inquisitor_dead.png` (334 x 232) are **AI placeholders**: Gemini pictures put through
+`tools/art/fakepass.py` (sources `tools/art/src/bellringer_dead_src.jpg` and `inquisitor_dead_src.jpg`; the parameters of each are in the
+script's header, and re-running it reproduces the committed PNG byte for byte). The Bellringer's picture is 334 x 195 with 37 rows of
+void under it, the Inquisitor's has its bottom 37 rows void; the card goes there. Listed in `config/placeholders.ts` and
+`AI_PLACEHOLDERS`, no fallback: the release build is refused until `own/<id>.png` exists for each.
+
 ## Her two selfies and the towel (0.221.0)
 
 `placeholder/selfie_hoodie.png` and `selfie_bed.png` (180 x 240, her photos) and `placeholder/towel.png` (492 x 360, the right screen)
