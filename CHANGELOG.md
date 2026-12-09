@@ -16,6 +16,8 @@ mornings and caught.
   card on top, moved to the left of the screen (x 8, was 160) so she is fully visible (Paweł); the wine's away keeps the dimmed screen
   and the card where it was. The right screen's chair is not drawn over the picture (it would sit
   on her hand); the webcam's empty chair is unchanged. Decoration only: no timer, Goodwill or Mood change.
+- **The away card's "back early" hint** moved inside the card (a hairline, then "Close box: back early" in the card's grey, the card 10 px taller)
+  so it reads over any picture; every away card has it, wine and charge included (Paweł: redesign it, in the game's style).
 - **Placeholder rules.** Listed in `PLACEHOLDER_ART` with a `fallback` and in `AI_PLACEHOLDERS`: a playtest build carries them (the title
   says "placeholder art"); the release does not wait for their `own/` files, shows the code-drawn selfies and the dimmed screen, and is
   refused if their bytes are in it (`test/placeholder.ts` now 10 AI placeholders, 8 with a fallback). Paweł's `own/` files win.

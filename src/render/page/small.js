@@ -380,7 +380,7 @@ function drawAwayLive(bg, st, t) {
   return awayCard(ctx, c, st);
 }
 function awayCard(ctx, c, st, pos = AWAY_CARD) {
-  const { x, y, w } = pos, h = st.ask ? 66 : 52, hits = [{ x: x + w - 14, y: y + 4, w: 10, h: 10, act: 'preCancel', arg: '', tip: '' }];
+  const { x, y, w } = pos, h = st.ask ? 66 : 62, hits = [{ x: x + w - 14, y: y + 4, w: 10, h: 10, act: 'preCancel', arg: '', tip: '' }];
   const L = smLayer(w, h + 12, () => {
     smGlass(0, 0, w, h);
     text('Away from the PC', 8, 6, 'tiny', P.moon); smClose(w - 14, 4);
@@ -393,7 +393,7 @@ function awayCard(ctx, c, st, pos = AWAY_CARD) {
       text('The party is on autopilot.', 8, 26, 'tiny', P.s5);
       const bw = w - 16, n = Math.round(bw * Math.max(0, Math.min(1, 1 - st.left / st.total)));
       rectI(8, 38, bw, 5, P.void); rectI(9, 39, n, 3, P.g5); rectI(9, 39, n, 1, P.g6);
-      text('close: back early', w - 8, h + 3, 'tiny', P.s4, { align: 'r' });
+      rectI(8, 48, bw, 1, P.s2); text('Close box: back early', 8, 52, 'tiny', P.s5);
     }
   });
   ctx.drawImage(L, x, y); usePal(PAL_BASE);
