@@ -21,6 +21,7 @@ const toast = toastAs('HER');   // feed tag (#49)
 import { sfx, ambience } from '../ui/audio';
 import { PEEK_PASS, PEEK_CAUGHT, FAKEOUT_LINES, CHAT_QS } from '../data/content';
 import { applyAnswer, answerHold, SWEET, RUDE, SILENT, type AnswerKind } from './answers';
+import { quipRoll, startQuip, updateQuip } from './asides';
 import { maybeLap } from './lap';
 import { maxHp } from './stats';
 import { turnHolds } from './turn';
@@ -58,7 +59,8 @@ function endVisit() {
   const n = N();
   const v = n.visit;
   if (v.stage === 'in') sfx.doorClose();      // she pulls the door shut behind her
-  v.stage = 'idle'; v.checked = false; v.chat = null;
+  if (v.stage === 'in' && !v.fake) n.lastVisitKind = v.kind;   // no aside on the visit right after a chat visit (0.228.0)
+  v.stage = 'idle'; v.checked = false; v.chat = null; v.quip = null;
   n.cansHidden = false;                       // you pull the cans back out
   afterVisit();
 }
@@ -81,7 +83,7 @@ export function startVisit(woken = false, kind?: VisitKind) {
   tut('steps');
   v.stage = 'far'; v.t = FAR; v.fake = !woken && !kind && !N().apt.forceKind && chance(T.FAKEOUT_CHANCE); v.checked = false; v.result = ''; v.chat = null;
   if (!v.fake) boysSay('herVisit');   // the boys' chat (#109)
-  v.bed = false; v.looked = 0; v.gw = 0; v.esc = false; v.ask = undefined; v.lapSit = false;
+  v.bed = false; v.looked = 0; v.gw = 0; v.esc = false; v.ask = undefined; v.lapSit = false; v.quip = null; v.quipTried = []; v.sealAsk = false;
   v.from = woken ? 'sleep' : N().apt.activity;
   v.kind = kind ?? N().apt.forceKind ?? pickKind(v.from, woken);   // a pre-emptive action can set the type
   if (!kind) N().apt.forceKind = null;
@@ -149,6 +151,7 @@ export function updateVisits(dt: number) {
   // looking busy (#55, 4.5): she watches you work in Excel; busy, she leaves sooner; idle, she waits and asks
   const look = v.stage === 'in' && v.checked && v.result === 'pass' && q4Up() ? (n.turn?.guide ? Math.max(1, q4Look()) : q4Look()) : 1;   // the first Monday's guided visit never waits for him to look busy (#272)
   if (look !== 1 || v.stage !== 'in') n.q4.asked = look === 0 && !n.turn?.guide;
+  if (v.result === 'pass' && n.q4.asked && quipRoll('idle')) startQuip('idle');   // you sat idle in Excel: she asks about it (0.228.0)
   v.t -= dt * look;
   if (v.stage === 'in') { updateIn(dt); if (v.t > 0) return; }
   if (v.t > 0) return;
@@ -169,7 +172,11 @@ function updateIn(dt: number) {
   const v = n.visit;
   if (!v.checked) {
     v.checked = true;
-    if (n.seal) { addMood(T.SEAL_SEEN_MOOD, 'seal'); toast(`"Why is your door sealed? What are you doing in there?" ${moodTxt(T.SEAL_SEEN_MOOD)}.`, '#ffb07a'); }
+    if (n.seal) {   // the seal's hit stays; on a roll she asks about it as an aside once she has believed the screen (0.228.0)
+      addMood(T.SEAL_SEEN_MOOD, 'seal');
+      if (quipRoll('seal')) { v.sealAsk = true; toast(`She frowns at the seal on your door. ${moodTxt(T.SEAL_SEEN_MOOD)}.`, '#ffb07a'); }
+      else toast(`"Why is your door sealed? What are you doing in there?" ${moodTxt(T.SEAL_SEEN_MOOD)}.`, '#ffb07a');
+    }
     if (n.pre?.away) { emptyChair(); return; }
     if (v.lean) lookOnly();
     else if (v.kind === 'snack') snackArrive();
@@ -180,7 +187,8 @@ function updateIn(dt: number) {
     return;
   }
   // Switching back to the game while she still watches (Peek, Chat) gets you caught.
-  if ((v.result === 'pass' || v.result === 'chat') && n.monitor === 'rpg' && n.monitorOff <= 0) { v.result = 'caught'; v.chat = null; v.t = T.VISIT_IN_SEC; caught(); return; }
+  if ((v.result === 'pass' || v.result === 'chat' || (v.result === 'quip' && v.quip?.ctx !== 'walkby')) && n.monitor === 'rpg' && n.monitorOff <= 0) { v.result = 'caught'; v.chat = null; v.quip = null; v.t = T.VISIT_IN_SEC; caught(); return; }
+  if (v.result === 'quip') { updateQuip(dt); return; }   // her aside: she waits for an answer, then goes (0.228.0)
   if (v.result === 'lap') { updateLapSit(dt); return; }
   if (v.result === 'chat' && v.chat) {
     const c = v.chat;
@@ -264,7 +272,9 @@ function walkBy() {
   const v = N().visit;
   v.result = 'night'; v.t = T.WALKBY_SEC;
   addMood(T.WALKBY_MOOD);
-  toast('"Night, babe." She is wearing your gaming hoodie, sleeves past her hands. "Don\'t stay up too late."', '#ff9ab8'); sfx.kiss();
+  sfx.kiss();
+  if (on('quip')) { toast('She stops at your door in your gaming hoodie, sleeves past her hands.', '#ff9ab8'); startQuip('walkby'); return; }   // she always asks (0.228.0): answer from the game, no check
+  toast('"Night, babe." She is wearing your gaming hoodie, sleeves past her hands. "Don\'t stay up too late."', '#ff9ab8');
 }
 
 /** She just leans on the door frame and looks at you: no check, a little warmth. */
@@ -293,7 +303,9 @@ function check() {
   addMood(T.PEEK_PASS_MOOD);
   const line = pick(PEEK_PASS), first = n.turn && !n.turn.peeked;   // the first Monday's first visit (#272): she checks on the lie
   if (first) { n.turn!.peeked = true; n.turn!.guide = true; }
-  toast(`Peek passed. ${first ? '"Working hard? Cute."' : line}`, '#6fcf7f'); sfx.good();
+  const ask = v.sealAsk ? 'seal' : quipRoll('peek') ? 'peek' : null;   // an aside (0.228.0): the seal's, or a peek's on its own roll
+  toast(`Peek passed.${ask ? '' : ' ' + (first ? '"Working hard? Cute."' : line)}`, '#6fcf7f'); sfx.good();
+  if (ask) startQuip(ask);
 }
 
 // ---------- Snack run ----------

@@ -109,6 +109,7 @@ export const TUT: Record<string, TutDef> = {
   witching: { form: 'pointer', rev: 1, group: 'you', title: 'Witching Hour', body: 'Drops can roll a rarity higher. Sleep debt grows faster.', target: 'clock', side: 'above', excel: true },
   new_sat: { form: 'headsup', rev: 1, group: 'you', title: 'New tonight', body: "The weekend. She's off, and she wants your attention." },
   tease: { form: 'lesson', rev: 1, group: 'hiding', title: 'Look at her', body: `Point at her for ${T.TEASE_LOOK_SEC} s. It's never a catch.`, target: 'webcam', side: 'right', visit: true },
+  quip: { form: 'pointer', rev: 1, group: 'hiding', title: 'She asked', body: 'Answer her. Under each reply: what it costs you.', target: 'herChat', side: 'right', visit: true, excel: true, record: 'When she asks, you can answer. Under each reply: what it costs you.' },   // her asides (0.228.0, her-asides §3): the first time one shows its pills
   lap: { form: 'lesson', rev: 1, group: 'hiding', title: 'On your lap', body: 'Keep playing and answer her, or she takes your mouse.', target: 'herChat', side: 'right', visit: true },
   towel: { form: 'lesson', rev: 1, group: 'hiding', title: 'Bring it', body: `You leave the desk for ${T.TOWEL_AWAY_SEC} s. The party fights alone.`, target: 'ask', side: 'right', excel: true },
 };

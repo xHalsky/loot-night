@@ -20,7 +20,7 @@ const night = (mood: number) => {
 };
 let { n, kinds } = night(20);
 ok(kinds[0] === 'night', `green at bedtime: she comes by to say good night (${kinds.join(',') || 'none'})`);
-ok(n.catches === 0 && n.mood === 20 + T.WALKBY_MOOD, `game on screen, no catch; Mood ${n.mood}`);
+ok(n.catches === 0 && n.mood === 20 + T.WALKBY_MOOD + T.ANSWER_SILENT_MOOD, `game on screen, no catch; she asks (0.228.0) and nobody answers: code Mood -5 for the good night, +4 for the silence (${n.mood})`);
 ok(n.apt.asleep, '...then she goes to bed');
 ok(kinds.filter(k => k === 'night').length === 1, 'once a night');
 ({ n, kinds } = night(T.MOOD_GREEN + 10));

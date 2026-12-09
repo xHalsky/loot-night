@@ -304,6 +304,18 @@ window ("Hehe. Okay.", "Mhm.", "Wow. Okay.", "...Okay then."). Rejected: the cha
 sweet; silence as meh; two rude to end it) and the instant headset penalty ("Are you even listening?"): a player had to
 learn three different rules for one person.
 
+**Her asides** (0.228.0; `docs/design/her-asides.md` §3, `systems/asides.ts`). From Tuesday (the week's `quip` key) she can ask
+a question during a visit, answered by the table above: after she believed the screen on a peek, when you sat idle in Excel
+during it, at the sealed door (each `QUIP_CHANCE` 20%, on the asides' own dice), and always on her good-night walk-by (from the
+walk-by pool, answered from the game: it has no check). At most `QUIP_MAX_PER_NIGHT` (2) a night, the walk-by not counted;
+never on the visit right after a chat visit, never on a chat, lap sit, snack run, cuddle, tease, come to bed, a lean, a fakeout
+or a caught visit. While she asks (`QUIP_SEC` 4) she stays in the doorway: the game on screen is a catch, except on the
+walk-by. Her window (and the chat's and the lap sit's): SHE ASKS (rose), the seconds, her line, her bar, three pills stacked
+full width with what each answer costs you under it ("she stays a bit", "a promise", "she leaves", "leaves you alone"),
+growing up from above her stats; after an answer her reaction; with the headset on "...?", no pills and "Headset on. (H)"
+(taking it off shows the pills with the time left). The questions come from `HER_ASKS`, a deck per context in the
+player's prefs. Teaching: the Pointer `quip` ("She asked") on the pills the first time.
+
 **She leans into your face.** After a passed visit, while she is happy (`LAP_CHANCE` 40%, at most every
 `LAP_MIN_GAP_SEC`), she leans in between you and the screen: in from outside the right edge, over the whole
 frame (the webcam, the monitor, the desk; the rest dims), bent forward with her head tilted, chest up, her body

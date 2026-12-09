@@ -185,6 +185,11 @@ Filled in as each part lands (0.226.0 the table; 0.227.0 the pool; 0.228.0 the a
 - **0.227.0, the pool.** `HER_ASKS` in `data/content.ts` exactly as §5; a deck per context in the prefs (`herBank`, its own
   generator; headless it starts from a fixed number, so a seeded night replays exactly: which question she asks decides its
   promise). The answers' order on screen is shuffled on the same dice.
+- **0.228.0, the asides.** As §3. The window says **SHE ASKS** in capitals like her other windows' labels. The idle roll and the
+  peek roll are separate (one aside a visit): a peek whose roll missed can still ask when you sit idle. The seal's roll comes
+  first; on a hit the feed says only that she frowns at the seal and the question waits for the check (a caught visit drops it).
+  The aside dice live in the night's state, seeded by the night (the deck's in the prefs), so a seeded night replays exactly.
+  The window grows up from above her stats over the webcam's lower part (three pills with second lines need about 100 px).
 - **Lines that don't fit the new trades or the guardrails** (flagged for Paweł, not rewritten):
   - Chat, "Do you still love me when I snore?": the rude pill "You snore?" reads kind (he didn't notice), so a player may
     pick it as sweet and pay Mood -4.

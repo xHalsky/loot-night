@@ -32,7 +32,7 @@ export const T = {
   // E1 (#280): visits Tue/Thu/Fri/Sat/Sun were 1.2/1.2/1.2/1.4/1.6: the seconds between demands were 112/41/26/34/32 against 81/34/38/27/24 (week one's row, within 20%)
   NIGHT_SCHEDULE: [
     { day: 'Monday', adds: ['her', 'peek', 'snack', 'q4', 'shop'], visits: 1, bed: 0, end: 25 * 60, dog: null, friends: 0 },
-    { day: 'Tuesday', adds: ['chat', 'headset', 'onDesk', 'tired', 'lean', 'mirror'], visits: 1.65, bed: 0, end: 0, dog: null, friends: 0, first: 'chat' },
+    { day: 'Tuesday', adds: ['chat', 'quip', 'headset', 'onDesk', 'tired', 'lean', 'mirror'], visits: 1.65, bed: 0, end: 0, dog: null, friends: 0, first: 'chat' },
     { day: 'Wednesday', adds: ['phone', 'messages'], visits: 1.2, bed: 0, end: 0, dog: null, friends: 0 },
     { day: 'Thursday', adds: ['dog', 'cuddle', 'friends', 'fuel', 'home'], visits: 1.3, bed: 0, end: 0, dog: [90, 120, 180], friends: 1, first: 'snack' },
     { day: 'Friday', adds: ['bed', 'witching', 'mask', 'comeToBed', 'selfies'], visits: 0.85, bed: 24 * 60, end: 0, dog: [90, 120, 180], friends: 1 },
@@ -584,7 +584,9 @@ export const T = {
   ANSWER_SWEET_MOOD: -3, ANSWER_MEH_MOOD: -1, ANSWER_RUDE_MOOD: 4, ANSWER_SILENT_MOOD: 4,
   ANSWER_STAY_SEC: 3,             // sweet: she stays a bit, her reaction holds this long before she goes or asks the next thing
   ANSWER_NEXT_SEC: 0.6,           // meh, rude, silence: her reaction this long, then the next question (or she goes)
-  RUDE_DELAY_SEC: 30,             // rude: her next visit comes this much later (the knob if rude becomes the default in fights)
+  RUDE_DELAY_SEC: 30,
+  // Her asides (§3, 0.228.0, *start*): after a believed peek, idle in Excel, at the sealed door (each a roll), and always on her good night
+  QUIP_CHANCE: 0.2, QUIP_MAX_PER_NIGHT: 2, QUIP_SEC: 4,             // rude: her next visit comes this much later (the knob if rude becomes the default in fights)
   CUDDLE_ASK_SEC: 6, CUDDLE_SEC: 12, CUDDLE_PASS: 0.6, CUDDLE_RADIUS: 34, CUDDLE_JERK: 900,   // px/s of mouse speed that counts as rushing
   CUDDLE_FACE_HOLD_SEC: 0.3, CUDDLE_OUTRO_SEC: 1.6,   // the picture (0.225.0, view only): each face held at least this long; after the end, how long the last face stays (her visit's own 1.6 s)
   CUDDLE_PASS_MOOD: -20, CUDDLE_FAIL_MOOD: 5, CUDDLE_REFUSE_MOOD: 12,

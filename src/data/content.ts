@@ -60,7 +60,7 @@ export const VISIT_CUE: Record<string, string> = {
 };
 export const MOM_REPLIES = ['mhm', 'really?!', 'wow'];
 
-export const PEEK_PASS = ['"Okay. Don\'t stay up too late."', '"Mhm. Spreadsheets. Sure."', '"Wow, so productive."', '"Want tea? No? Okay."'];
+export const PEEK_PASS = ['"Okay. Don\'t stay up too late."', '"Mhm. Spreadsheets. Sure."', '"Wow, so productive."'];   // "Want tea? No? Okay." is her aside now (HER_ASKS, 0.228.0)
 export const PEEK_CAUGHT = ['"Is that... a dragon?"', '"Work, huh?"', '"Seriously? Again?"'];
 export const FAKEOUT_LINES = ['Steps go past. She went to the kitchen.', 'Bathroom. False alarm.'];
 

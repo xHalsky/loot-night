@@ -3,6 +3,32 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.228.0 (2026-12-09)
+
+Her answers, part 3 of 4: her asides (#325; `claude/loot-night-her-asides.md` §3).
+
+- **When she asks** (`systems/asides.ts`): from Tuesday (the week's new `quip` key), after she believed the screen on a peek,
+  when you sit idle in Excel during it, and at the sealed door, each a `QUIP_CHANCE` 0.2 roll; always on her good-night walk-by.
+  At most `QUIP_MAX_PER_NIGHT` 2 a night (the walk-by not counted), never right after a chat visit, never on a chat, lap sit,
+  snack run, cuddle, tease, come to bed, a lean, a fakeout or a caught visit. Monday has none.
+- **While she asks** (`QUIP_SEC` 4): she stays in the doorway, so the game on screen is a catch (not on the walk-by, answered
+  from the game); being busy in Excel doesn't hurry her. An answer is the table's; her bar running out is silence, then she goes.
+  The walk-by's old toast question ("Don't stay up too late.") is the aside now; "Want tea? No? Okay." left the peek's lines
+  (it is in the pool).
+- **Her window** for the aside, the chat and the lap sit: the label, the seconds or the instruction, her line, her bar, three
+  pills stacked full width with what each costs you under it ("she stays a bit", "a promise", "she leaves", "leaves you alone";
+  no Mood number), growing up from above her stats; her reaction after an answer. The headset: "...?", no pills, "Headset on. (H)".
+  His face: grin, flat, smirk.
+- **Teaching:** the Pointer `quip` ("She asked" / "Answer her. Under each reply: what it costs you.") on the pills the first time;
+  its record in How to play. The chat's Lesson already said only "How you answer moves her mood".
+- **Seeded sims.** Monday byte for byte the same. Tuesday and Wednesday against 0.226.0: only seed 1 had asides (the rolls missed
+  on seeds 2 and 3 in two nights); its Wednesday Mood (code sign) 0 -> 3, depth 8 -> 10, one rude answer (a boss wind-up). The
+  idle bot unchanged (never in Excel when she checks, so no believed peeks). Against 0.225.0 over 0.226.0 to 0.228.0: Mood summed
+  582 -> 594, stars 18 -> 17, depth 72 -> 67, catches 23 -> 23; the good bot answered rude 3 times in 61 answers (5%).
+- **Tests.** `test/answers.ts` covers the asides (each row, the catch, the headset view, the caps, the idle and seal contexts, the
+  walk-by from the game, Monday none). New browser check `test/herasides.py` (a real click on a pill; the headset and H; the chat's
+  second lines; stills `test/shots/herasides_*`). `test/lib/headless.ts`: stubs for a rule test that imports a view.
+
 ## 0.227.0 (2026-12-09)
 
 Her answers, part 2 of 4: her asides' pool (#324; `claude/loot-night-her-asides.md` §5).

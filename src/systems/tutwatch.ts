@@ -60,7 +60,7 @@ tutTests({
   peek: { done: () => N().peeking || !!N().lean },
   snack: { done: () => N().visit.result !== 'offer', valid: () => N().visit.stage === 'in' && N().visit.kind === 'snack' },
   // later nights (#196)
-  chat: { done: () => (N().visit.chat?.asked ?? 0) > 0 && N().visit.result === 'chat', valid: () => N().visit.kind === 'chat' && N().visit.stage !== 'idle' && !['caught', 'deaf'].includes(N().visit.result ?? '') },
+  chat: { done: () => (N().visit.chat?.asked ?? 0) > 0 && N().visit.result === 'chat', valid: () => N().visit.kind === 'chat' && N().visit.stage !== 'idle' && N().visit.result !== 'caught' },
   // T5 (3.3): the steps before her answers, each only while she's on her way (she checks the screen and the headset at the door)
   chatTab: { done: () => N().monitor === 'excel' || N().switching?.to === 'excel', valid: () => N().visit.kind === 'chat' && ['hall', 'handle'].includes(N().visit.stage) },
   chatHs: { done: () => !N().headset, valid: () => N().visit.kind === 'chat' && ['hall', 'handle'].includes(N().visit.stage) },
@@ -162,6 +162,7 @@ export function tutWatch(dt: number) {
   if (n.location === 'town' && g.mats > W.souls && nodeNow()) tut('souls');
   const fs = Math.floor(n.flow / T.FLOW_GLOW_STEP);
   if (fs > W.flowStep && n.flow > T.FLOW_MIN + 0.01) tut('flow');
+  if (n.visit.result === 'quip' && n.visit.quip && !n.visit.quip.react && !n.headset) tut('quip');   // her first aside's pills (0.228.0)
   if (zoneMove.seq !== W.zoneSeq) { W.zoneSeq = zoneMove.seq; const h = zoneMove.id ? heroById(zoneMove.id) : undefined; if (h && n.location === 'dungeon') tut('zone', h.id); }   // #318: the first time a hero changes zone, at his mark
   const full = bagFree() <= 0;
   if (full && !W.bagFull) tut('bagfull');

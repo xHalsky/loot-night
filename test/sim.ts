@@ -107,6 +107,7 @@ import { CURIO_BY_ID } from '../src/data/curios';
 import { T } from '../src/config/tuning';
 if (process.env.TOVR) Object.assign(T, JSON.parse(process.env.TOVR));   // try other numbers without editing tuning.ts (targets.py passes the env through)
 import { lapSitAnswer } from '../src/systems/lapsit';
+import { quipAnswer } from '../src/systems/asides';
 import { takeAsk } from '../src/systems/asks';
 import { endNight } from '../src/systems/night';
 import { heroStats, heroBaseStats } from '../src/systems/stats';
@@ -291,6 +292,7 @@ while (S.g.screen === 'night' && t < 2000) {
     }
     if (n.dog.stage === 'up' && mode === 'good') petStroke(20, 200, false);
     if (n.unplugged) n.unplugged.sockets.forEach((k, slot) => plugIn(k, slot));
+    const vq = n.visit.quip; if (v === 'in' && n.visit.result === 'quip' && vq && !vq.react && !n.headset) botAnswer(`${visits}:quip`, t, k => quipAnswer(k));   // her asides (0.228.0)
     if (n.lap?.stage === 'ask') botAnswer(`${visits}:lean:${n.lap.asked}`, t, k => lapAnswer(k));
     if (g?.kind === 'monster') {
       if (g.stage === 'drawer') monsterDrawerOpen();

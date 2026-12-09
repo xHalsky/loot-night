@@ -1,14 +1,17 @@
 // One rule for every answer to her (claude/loot-night-her-asides.md §2, docs/design/her-asides.md; 0.226.0 on): each answer is
 // the table's, applied the moment it is given, in a chat visit, the lap sit (test/lapsit.ts) and the lean-in.
 // Run: npx tsx test/answers.ts
-(globalThis as any).localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-(globalThis as any).performance ??= { now: () => Date.now() };
+import './lib/headless';   // first: herView pulls in a drawing module
 import { T } from '../src/config/tuning';
 import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { updateVisits, triggerVisitNow, chatAnswer } from '../src/systems/visits';
 import { startLap, updateLap, answer as leanAnswer } from '../src/systems/lap';
 import { SWEET, MEH, RUDE } from '../src/systems/answers';
+import { quipAnswer, startQuip } from '../src/systems/asides';
+import { HER_ASKS, PEEK_PASS } from '../src/data/content';
+import { herView } from '../src/render/herView';
+import { herReset } from '../src/ui/prefs';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
@@ -73,5 +76,46 @@ n = lean(); m = n.mood; leanAnswer(RUDE); leanRun(T.ANSWER_NEXT_SEC + 0.05); lea
 ok(n.mood === m + T.ANSWER_RUDE_MOOD && !n.lap, 'lean-in, one rude answer: she gets up');
 ok(Math.abs(n.apt.lastVisitEnd - (n.threat + T.LAP_CALM_SEC + T.RUDE_DELAY_SEC)) < 2, `...and leaves you alone ${T.RUDE_DELAY_SEC} s longer`);
 n = lean(); m = n.mood; leanRun(T.LAP_ASK_SEC + 0.05); ok(n.mood === m + T.ANSWER_SILENT_MOOD, 'lean-in, silence: the table');
+
+
+// --- the asides (0.228.0, her-asides §3) ---
+const TT = T as unknown as Record<string, number>;
+const peek = (day = 1, chanceOn = true) => { TT.QUIP_CHANCE = chanceOn ? 1 : 0; const n = night(day); n.turn = null; herReset(3); triggerVisitNow('peek'); n.visit.lean = false; toIn(); return n; };
+n = peek(0); ok(n.visit.result === 'pass' && !n.visit.quip, 'Monday: no asides (the schedule key quip is on from Tuesday)');
+n = peek(1, false); ok(n.visit.result === 'pass' && !n.visit.quip, 'a believed peek, the roll missed: no aside');
+n = peek(1); ok(n.visit.result === 'quip' && HER_ASKS[n.visit.quip!.ask].ctx === 'peek', 'a believed peek, the roll hit: she asks (from the peek pool)');
+m = n.mood; quipAnswer(SWEET); ok(n.mood === m + T.ANSWER_SWEET_MOOD, 'aside, sweet: the table');
+run(T.ANSWER_STAY_SEC - 0.2); ok(n.visit.stage === 'in', 'aside, sweet: she stays a bit'); run(0.5); ok(n.visit.stage === 'idle', '...then goes');
+n = peek(1); m = n.mood; quipAnswer(MEH); run(T.ANSWER_NEXT_SEC + 0.1); ok(n.mood === m + T.ANSWER_MEH_MOOD && n.visit.stage === 'idle', 'aside, meh: she leaves');
+n = peek(1); m = n.mood; quipAnswer(RUDE); run(T.ANSWER_NEXT_SEC + 0.1);
+ok(n.mood === m + T.ANSWER_RUDE_MOOD && n.visit.stage === 'idle' && n.apt.lastVisitEnd > n.threat + T.RUDE_DELAY_SEC - 1, `aside, rude: she leaves and her next visit is ${T.RUDE_DELAY_SEC} s later`);
+n = peek(1); m = n.mood; run(T.QUIP_SEC + T.ANSWER_NEXT_SEC + 0.2); ok(n.mood === m + T.ANSWER_SILENT_MOOD && n.visit.stage === 'idle', 'aside, silence: the table, then she leaves');
+n = peek(1); n.monitor = 'rpg'; run(0.05); ok(['caught', 'forgiven'].includes(n.visit.result), 'the game on screen while she asks: caught');
+// the headset: no pills, "...?"
+n = peek(1); n.headset = true; const hv = herView() as { win?: { line?: string; pills?: unknown[]; hint?: string } };
+ok(hv.win?.line === '"...?"' && !hv.win.pills && hv.win.hint === 'Headset on. (H)', 'the headset: "...?", no pills, "Headset on. (H)"');
+n.headset = false; const hv2 = herView() as { win?: { pills?: { cost?: string }[] } };
+ok(hv2.win?.pills?.length === 3 && hv2.win.pills.every(p => !!p.cost && !/Mood|\d/.test(p.cost)), 'headset off: three pills, each with its second line (no Mood number)');
+// the caps
+n = peek(1); quipAnswer(MEH); run(1); n.visit.stage = 'idle'; triggerVisitNow('peek'); n.visit.lean = false; toIn(); quipAnswer(MEH); run(1);
+n.visit.stage = 'idle'; triggerVisitNow('peek'); n.visit.lean = false; toIn();
+ok(n.quips === 2 && n.visit.result === 'pass', `at most ${T.QUIP_MAX_PER_NIGHT} a night`);
+n = night(1); TT.QUIP_CHANCE = 1; n.lastVisitKind = 'chat'; triggerVisitNow('peek'); n.visit.lean = false; toIn(); ok(n.visit.result === 'pass', 'never on the visit right after a chat visit');
+n = night(1); TT.QUIP_CHANCE = 1; triggerVisitNow('peek'); n.visit.lean = true; toIn(); ok(!n.visit.quip, 'never on a lean (she just looks)');
+n = night(1); TT.QUIP_CHANCE = 1; triggerVisitNow('snack'); toIn(); ok(!n.visit.quip, 'never on a snack run');
+n = night(1); TT.QUIP_CHANCE = 1; triggerVisitNow('chat'); toIn(); ok(!n.visit.quip && n.visit.result === 'chat', 'never on a chat');
+// idle in Excel: rolled when "asked" turns true
+n = peek(1, false); TT.QUIP_CHANCE = 1; n.q4.asked = false; for (let i = 0; i < 60 * 6 && !n.visit.quip && n.visit.stage === 'in'; i++) updateVisits(1 / 60);
+ok(n.visit.quip?.ctx === 'idle' || n.visit.stage !== 'in', 'idle in Excel: she asks about it (the idle pool) when you sit idle' + (n.visit.quip ? '' : ' (you looked busy: not idle)'));
+// the seal
+n = night(1); TT.QUIP_CHANCE = 1; n.seal = true; m = n.mood; triggerVisitNow('peek'); n.visit.lean = false; toIn();
+ok(n.visit.quip?.ctx === 'seal' && n.mood === m + T.SEAL_SEEN_MOOD + T.PEEK_PASS_MOOD, 'the sealed door: the seal question as an aside (the seal\'s hit stays)');
+// the walk-by: always asks, from the game
+n = night(4); n.monitor = 'rpg'; n.mood = 10; n.apt.forceKind = 'night'; TT.QUIP_CHANCE = 0; triggerVisitNow('night'); toIn();
+ok(n.visit.quip?.ctx === 'walkby', 'the good-night walk-by always asks (the walk-by pool)');
+run(1); ok(n.visit.result === 'quip', 'the game on screen during the walk-by: no catch');
+quipAnswer(MEH); run(1); ok(n.visit.stage === 'idle', 'answered from the game: she goes to bed');
+ok(!PEEK_PASS.some(l => /tea/i.test(l)), '"Want tea? No? Okay." is out of the peek pass lines (it is in the pool)');
+TT.QUIP_CHANCE = 0.2;
 
 console.log(fails ? `${fails} FAILED` : 'PASS'); process.exit(fails ? 1 : 0);

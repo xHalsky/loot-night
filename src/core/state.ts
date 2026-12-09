@@ -125,7 +125,13 @@ export interface VisitState {
   lapSit?: boolean;         // this chat visit is a lap sit (#86): Saturday on, Goodwill 70+
   kind: VisitKind;
   chat?: ChatState | null;        // Chat: the questions she asks while you sit on Excel
+  quip?: QuipState | null;        // her aside (0.228.0): a question during the visit, answered by the answer table
+  quipTried?: string[];           // the aside contexts already rolled this visit (peek, idle, seal)
+  sealAsk?: boolean;              // the seal's roll hit: she asks it as an aside once she has believed the screen
 }
+/** Her aside (claude/loot-night-her-asides.md §3): the question (HER_ASKS index), when she asked it, the answers' order on screen
+ *  [kind at slot 0..2], her bar, and her reaction once he answered (k: the answer kind, 3 silence). */
+export interface QuipState { ask: number; ctx: 'peek' | 'idle' | 'seal' | 'walkby'; order: number[]; t: number; react: { line: string; t: number; k: number } | null }
 
 export type Room = 'living' | 'kitchen' | 'bathroom' | 'bedroom' | 'hallway';
 export type ActivityId = 'tv' | 'tea' | 'toilet' | 'shower' | 'bath' | 'phone' | 'sleep' | 'yoga' | 'mask';   // bath: the weekend's shower (#88); yoga (Tuesday on) and the sheet mask before bed (Friday on): her timers for lean in (#77)
@@ -339,7 +345,8 @@ export interface Night {
   herAsk: { kind: 'towel' | 'wine'; t: number; max: number } | null;   // "Babe, towel!" (#93), "Babe, bring my wine?" (#88): her window, waiting for you
   herThanks: { kind: 'towel' | 'wine'; t: number } | null;
   lapMouse: number; lapSay: { text: string; t: number } | null;
-  rudeDelay?: number;   // a rude answer (0.226.0): her next visit comes this many seconds later (spent where the visit ends)
+  rudeDelay?: number;
+  quips?: number; quipRng?: number; lastVisitKind?: string;   // her asides tonight (the walk-by not counted), their own dice, the last visit's kind (no aside right after a chat)   // a rude answer (0.226.0): her next visit comes this many seconds later (spent where the visit ends)
   wear: { top: string | null; feet: string | null }; giftFirst?: string[];
   photo: { key: string; first: boolean; clock: number; t: number } | null;
   lean: LeanState | null; leanHold: number; leanFog: number; leanSpotted: { t: number; good: boolean } | null;   // lean in (#77): his view through the crack; holding the door; the mirror's fog; "Enjoying the view?"   // her photo open beside the phone (#92): hands busy   // her gifts tonight (#91), one per slot; worn for the first time   // the lap sit (#86): seconds she has your mouse; her line by her head          // you brought it: her line for a moment   // pre-emptive actions (#19)

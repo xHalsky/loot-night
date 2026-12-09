@@ -90,6 +90,7 @@ import { triggerVisitNow, takePlate, chatAnswer, cuddleAnswer, hideCans, comingB
 import { takeAsk, startAsk } from './systems/asks';
 import { turnAnswer, townLocked, turnWindowUp, turnPress } from './systems/turn';
 import { lapSitAnswer, onLap } from './systems/lapsit';
+import { quipAnswer, startQuip } from './systems/asides';
 import { openPhoto, closePhoto, sendSelfie } from './systems/selfies';
 import { leanTo, leanNotch, leanFocus, leanView } from './systems/lean';
 import { cuddlePointer, endCuddle } from './systems/cuddle';
@@ -132,7 +133,7 @@ import { autoSalvageTip } from './render/tips';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? stillImage(CAUGHT_ART) : null), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, prologue: { on: proOn, step: proStep, view: () => prologueView(), hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id) }, zoneLines, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
+(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? stillImage(CAUGHT_ART) : null), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, prologue: { on: proOn, step: proStep, view: () => prologueView(), hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id) }, zoneLines, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
@@ -501,6 +502,7 @@ const actions: Record<string, (arg: string) => void> = {
   hideCans: () => { hideCans(); },
   takePlate: () => takePlate(),
   chatAnswer: a => chatAnswer(Number(a)),
+  quipAnswer: a => quipAnswer(Number(a)),   // her aside (0.228.0)
   turnAnswer: a => turnAnswer(Number(a)),   // the first Monday's turn (#272)
   cuddle: a => cuddleAnswer(a === '1'),
   cuddleQuit: () => endCuddle(null),
@@ -1397,7 +1399,7 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'plate': return her(h => h.act === 'takePlate');
     case 'coming': return her(h => h.tip === 'coming');
     case 'ask': return her(h => h.tip === 'ask');
-    case 'herChat': return her(h => h.act === 'chatAnswer' || h.act === 'lapSitAnswer');
+    case 'herChat': return her(h => h.act === 'chatAnswer' || h.act === 'lapSitAnswer' || h.act === 'quipAnswer');
     case 'chatPrep': {   // the chat Lesson (#196) rings the next step: Excel, then the headset, then her answers
       const n = N();
       if (n.monitor !== 'excel' && !n.switching) return desk(h => h.act === 'showExcel');
@@ -1536,7 +1538,7 @@ window.addEventListener('pointermove', ev => {
  *  not windows. Excel's own Esc (the macros pane, HR's mail) comes after the stack; then the pause. */
 const nightNow = () => (S.g.screen === 'night' && !S.g.paused ? S.g.night : null);
 const sidePanelUp = () => { const n = nightNow(); return !!n && n.monitor !== 'excel' && !n.switching && n.monitorOff <= 0; };
-const HER_PILLS = new Set(['turnAnswer', 'herAsk', 'lapAns', 'lapSitAnswer', 'chatAnswer', 'cuddle', 'takePlate', 'comingBabe']);
+const HER_PILLS = new Set(['turnAnswer', 'herAsk', 'lapAns', 'lapSitAnswer', 'chatAnswer', 'quipAnswer', 'cuddle', 'takePlate', 'comingBabe']);
 const escEnd = (act: string) => () => { sfx.click(); actions[act]?.(''); };
 layerDefs([
   { id: 'her-question', esc: 'pass', what: "her question: the turn, a chat, a snack, a cuddle, bed, towel or wine, the lap (the player must answer)", up: () => !!nightNow() && (herHits.some(h => HER_PILLS.has(h.act)) || askCanvas.style.display === 'block'), end: () => {} },
