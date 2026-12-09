@@ -107,6 +107,7 @@ import { cliffScreenView } from './render/cliffView';
 import { setEquipFx } from './systems/bag';
 import { equipFxNote, equipFxs, setEquipFxClock } from './render/equipFx';
 import { HER_SPRITE_IDS } from './config/placeholders';
+import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, leanSpriteId, type LeanSet } from './data/herSprites';
 import { MORNING_ART, CAUGHT_ART, SELFIE_ART, TOWEL_ART, STAR_ART, CUDDLE_ART, type CuddleFace } from './data/sceneArt';
 /** A morning's picture, if it has one loaded (own/ or the playtests' placeholder); null: the code-drawn CG. */
 const morningPic = (scene: string) => { const a = MORNING_ART[scene], img = a ? stillImage(a.id) : null; return img && a ? { img, side: a.summary } : null; };
@@ -851,6 +852,12 @@ function herHitAt(ev: PointerEvent) {
   for (let i = herHits.length - 1; i >= 0; i--) { const h = herHits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; }
   return null;
 }
+/** Her lean sprites for an activity (0.239.0): the whole set of five or null (the rig: a release build, or an activity not done yet). */
+function leanArt(act: string) {
+  const set = (LEAN_SETS as readonly string[]).includes(act) ? LEAN_FRAMES.map(f => leanSpriteId(act as LeanSet, f)) : null;
+  if (!set || !allLoaded(set)) return null;
+  return Object.fromEntries(LEAN_FRAMES.map((f, i) => { const [ax, ay, mode] = LEAN_ANCHOR[set[i]]; return [f, { img: stillImage(set[i]), ax, ay, mode }]; }));
+}
 function drawHerPanel() {
   const on = !!S.g.night && PK.ready();
   herCanvas.style.display = on ? 'block' : 'none';
@@ -1378,7 +1385,7 @@ function drawSmallPieces() {
   if (rs === 'lean') rsSmallCanvas.style.cursor = 'none'; else if (rsSmallCanvas.style.cursor === 'none') rsSmallCanvas.style.cursor = '';   // leaning, the pointer is his head (only then: the hover's pointer stays)
   if (!rs) { rsSmallHits = []; return; }
   if (now - rsSmallAt < 33) return; rsSmallAt = now;
-  if (rs === 'lean') { rsSmallCtx.drawImage(PK.lean(leanView(t)), 0, 0); rsSmallHits = []; return; }
+  if (rs === 'lean') { const lv = leanView(t); rsSmallCtx.drawImage(PK.lean({ ...lv, art: leanArt(lv.act) }), 0, 0); rsSmallHits = []; return; }
   const bg = now - rsSmallBg > 250 ? rsCanvas : null; if (bg) rsSmallBg = now;
   const what = p?.id === 'charge' ? 'Charging your phone' : p?.id === 'towel' ? 'Bringing her a towel' : p?.id === 'wine' ? 'Bringing her wine' : 'Away from the PC';   // the away card says why (V13)
   const r = rs === 'away'
@@ -1931,7 +1938,8 @@ function modalsNow(): string[] {
   return out;
 }
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.modals = modalsNow;
-(window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.doorSprite = doorSpriteNow;   // her doorway sprite this frame (0.238.0), for the tests
+(window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.doorSprite = doorSpriteNow;
+(window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.leanHer = () => PK.leanHer();   // her lean sprite in the last frame (0.239.0)   // her doorway sprite this frame (0.238.0), for the tests
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tp: { start: tpStart, finish: tpFinish, step: updateTownPortal, view: tpView, locked: tpLocked }, tut: { hint: tutHint, ghostStop: tutGhostStop, pin: tutPin, lines: tutLines, show: tut, did: tutDid, reset: tutReset, ids: () => Object.keys(TUT), dead: tutDeadLog, close: tutClose, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
 const phXY = (ev: PointerEvent | WheelEvent) => canvasXY(phCanvas, ev);

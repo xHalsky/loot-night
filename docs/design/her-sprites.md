@@ -64,3 +64,14 @@ structural change was needed (the panel already builds its picture in its own gr
 column 53) sits where the code-drawn her's feet were (grid 76, 182). `peek_around` sits with its cut column 65 on grid x 120, the
 doorway's right edge; `tease_lean` with its cut column 29 on the left edge. Each sprite is an AI placeholder with the code-drawn her as
 its fallback; the set shows only when all 14 load. The palette: `docs/design/her-sprites-palette.json`.
+
+**0.239.0, the lean view (#339).** Yoga and the couch, five frames each (`her_lean_<act>_<frame>.png`), made from the batch's full-res
+cutouts by `tools/art/her_lean_pass.py` (run3.py's snap, ported; the shared 24 read from the palette file, not recomputed; at the
+batch's own factors it reproduces the batch's `couch_1` and `yoga_2` byte for byte). The sizes were set against the lean camera at the
+third stop (her full 30 u at the yoga mat and the couch is 158 to 160 px): the batch's estimates held for the camera, but not between
+the cutouts (at one factor `yoga_spotted` stood 17% taller than `yoga_1`, and the couch heads ran 17 to 28 px), so each cutout is sized
+by its own measure: standing head to sole 158 px; sitting and lying her full height 158 px from her leg length; the couch her hair mass
+22 px wide; each focus picture 2.4 x its stage (the lens). Anchors in `data/herSprites.ts` (LEAN_ANCHOR): feet or seat on the floor
+point, the couch's bottom row on the couch back's top edge, the yoga focus centred on the framing. The lean renderer draws them into a
+raw layer, z-tested like the rig; a nearer prop clears it. In focus she shows the focus picture even while she looks at you (a spotted
+picture at the focus size does not exist); the eye in the corner still says she sees you.

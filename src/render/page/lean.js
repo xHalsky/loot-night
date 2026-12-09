@@ -7,7 +7,7 @@
 // What shows through the slit: her 16 PC-98 colours plus the desk's darks and greiges (as the webcam bake). The door's
 // leaf and frame: the desk's Graphite. Nothing is scaled: every picture is drawn at its size for this camera.
 
-const LEAN_LAST = { xl: 200, xr: 296 };   // the slit's edges in the last frame drawn (the coach marks point at them)
+const LEAN_LAST = { xl: 200, xr: 296, her: null };   // her: the sprite drawn in the last frame (src, x, y, w, h), for the tests   // the slit's edges in the last frame drawn (the coach marks point at them)
 const LEAN = { f: 650, cx: 246, hy: 226, eyeZ: 21, d: 3, slit: [140, 88.4], W: 492, H: 360 };   // the gap's middle (the jamb at y 88)
 // the lean's stops (the eye's y; x stays 143): 1 the kitchen, 2 the bathroom straight down the hallway, 3 the living
 // room through the far opening and the arch, then the mirror at the far end of the lean
@@ -449,12 +449,31 @@ POSES.bathLeg = { view: 'front', head: null, tr: [0.05, 0.05, 0.05], fit: 'bath'
 // what the closer framing aims at (focus): plan x, y, z
 const FOCUS_AIM = { yoga: [[22, 114, 20], [17, 116, 7], [22, 112, 2.5]], couch: [30.5, 134.5, 15], bath: [40, 93, 11], kitchen: [114.5, 66, 27], mask: [48, 91.5, 19], mirror: [15, 64.5, 23] };
 
-const LEANBUF = { idx: null, depth: null, fx: null, fy: null };
+const LEANBUF = { idx: null, depth: null, fx: null, fy: null, raw: null };
+// Her sprites (0.239.0, #339; docs/design/her-sprites.md): for an activity with its whole set (o.art: frame -> {img, ax, ay, mode}), she
+// is a picture at its own size for this camera instead of the rig, drawn RAW in her shared 24 colours into LEANBUF.raw (packed RGB,
+// -1 none), z-tested like the rig (whatever is nearer hides her; a prop drawn over her clears it). The frame: the focus framing's
+// picture when cut closer, spotted while she looks (her tell, and seeing you), else the stage's. Its anchor: 'floor' (row ay, column
+// ax on what she stands or sits on), 'couch' (its bottom row on the couch back's top edge: the cast couch hides the cut), 'aim' (the
+// focus framing's centre, on her).
+function leanSprite(a, C, at, xl, xr) {
+  if (!a || !a.img) return;
+  const { w, h, px } = herSpritePix(a.img), pr = camProj(C, at[0], at[1], at[2]); if (pr.d <= 1) return;
+  let x0, y0;
+  if (a.mode === 'aim') { x0 = Math.round(C.cx - w / 2); y0 = Math.round(180 - h / 2); }
+  else if (a.mode === 'couch') { const pc = camProj(C, 35, at[1], 16); x0 = Math.round(pr.sx - a.ax); y0 = Math.round(pc.sy) + 1 - a.ay; }
+  else { x0 = Math.round(pr.sx - a.ax); y0 = Math.round(pr.sy) - a.ay; }
+  const W = LEAN.W, { depth, raw } = LEANBUF, d = pr.d;
+  LEAN_LAST.her = { src: a.img.src, x: x0, y: y0, w, h };
+  for (let j = 0; j < h; j++) { const y = y0 + j; if (y < 0 || y >= LEAN.H) continue;
+    for (let i = 0; i < w; i++) { const x = x0 + i, p = (j * w + i) * 4; if (x < xl || x >= xr || px[p + 3] < 128) continue;
+      const q = y * W + x, dz = depth[q]; if (dz > 0 && d < dz + 0.5) raw[q] = (px[p] << 16) | (px[p + 1] << 8) | px[p + 2]; } }
+}
 let LEAN_CANVAS = null;
 // o: { act, stage, u (the lean, 0..1), slit (px), focus, mirror: 'off' | 'clear' | 'fog', look, t, grid }
 function drawLean(o) {
   const W = LEAN.W, H = LEAN.H;
-  if (!LEAN_CANVAS) { LEAN_CANVAS = document.createElement('canvas'); LEAN_CANVAS.width = W; LEAN_CANVAS.height = H; LEANBUF.idx = new Int16Array(W * H); LEANBUF.depth = new Float32Array(W * H); LEANBUF.her = new Uint8Array(W * H); }
+  if (!LEAN_CANVAS) { LEAN_CANVAS = document.createElement('canvas'); LEAN_CANVAS.width = W; LEAN_CANVAS.height = H; LEANBUF.idx = new Int16Array(W * H); LEANBUF.depth = new Float32Array(W * H); LEANBUF.her = new Uint8Array(W * H); LEANBUF.raw = new Int32Array(W * H); }
   const S = leanScene(o.act, o.stage), mirror = o.mirror || 'off';
   if (mirror !== 'off') { S.lights.push({ p: [36, 70, 46], c: 0.9, r: 34 }); S.boxes = S.boxes.filter((b) => b.m !== 'door'); }
   const extra = { walls: LWALLS.concat(S.doors.map(doorSeg)), boxes: LBOX.concat(S.boxes), mirror: mirror !== 'off', t: o.t };
@@ -466,7 +485,8 @@ function drawLean(o) {
     C = leanCam(eyeY, LEAN.f * 2.4, [ax, ay]); const d = Math.hypot(ax - C.E[0], ay - C.E[1]); C.hy = 180 + C.f * (aim[2] - C.z) / d; herK = 2.4;
   }
   const w = Math.max(24, Math.min(160, Math.round(o.slit || 64))), xl = Math.round(LEAN.cx - w / 2), xr = xl + w;
-  const { idx, depth } = LEANBUF; idx.fill(-1); depth.fill(1e9); LEANBUF.her.fill(0);
+  LEAN_LAST.her = null;
+  const { idx, depth, raw } = LEANBUF; idx.fill(-1); depth.fill(1e9); LEANBUF.her.fill(0); raw.fill(-1);
   const col = { idx: new Int16Array(H), depth: new Float32Array(H), mir: new Uint8Array(H), sx: 0 };
   const floorHit = o.grid ? new Float32Array(W * H * 2).fill(NaN) : null;
   for (let sx = xl; sx < xr; sx++) {
@@ -474,9 +494,10 @@ function drawLean(o) {
     for (let y = 0; y < H; y++) { idx[y * W + sx] = col.idx[y]; depth[y * W + sx] = col.depth[y] + (col.mir[y] ? 0 : 0); if (col.mir[y]) depth[y * W + sx] = -col.depth[y]; }
   }
   // her, and the small things drawn as pictures: z-tested against the scene (mirror pixels hold their depth negated)
-  const place = herPlace(o.act, o.stage, mirror);
+  const place = herPlace(o.act, o.stage, mirror), art = o.art && mirror === 'off' ? o.art : null;
   for (const h of place) {
     if (h.leg) { bathLeg(C, xl, xr); continue; }
+    if (art) { leanSprite(art[o.focus ? 'focus' : o.look === 'tell' || o.look === 'sees' ? 'spotted' : String(o.stage + 1)], C, h.at, xl, xr); continue; }
     let [px, py, pz] = h.at; const refl = !!h.refl; if (refl) py = 2 * MIRROR.y - py;
     const pr = camProj(C, px, py, pz); if (pr.d <= 1) continue;
     const Hpx = C.f * 30 / pr.d;
@@ -494,7 +515,7 @@ function drawLean(o) {
   const edgeL = Math.round(3 + 3 * (0.5 - (o.u ?? 0.5))), jamb = 12;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const p = (y * W + x) * 4; let c;
-    if (x >= xl && x < xr) { const k = idx[y * W + x]; c = LEAN_RGB[k < 0 ? 0 : k]; }
+    if (x >= xl && x < xr) { const k = idx[y * W + x], r = raw[y * W + x]; c = r >= 0 ? [r >> 16, (r >> 8) & 255, r & 255] : LEAN_RGB[k < 0 ? 0 : k]; }
     else if (x < xl) {   // the leaf: its edge lit by the hallway, its face dark, a little of the gap's light on it
       const dx = xl - x;
       if (dx <= edgeL) c = dx === edgeL ? gp.s1 : (y + x) & 1 && dx > edgeL - 2 ? gp.u4 : gp.u5;
@@ -532,7 +553,7 @@ function blitFig(F, x0, y0, d, xl, xr, refl) {
 function propAt(C, x, y, z) { const p = camProj(C, x, y, z); return p.d > 1 ? p : null; }
 function propPut(x, y, d, c, xl, xr) {
   x = Math.round(x); y = Math.round(y); if (x < xl || x >= xr || y < 0 || y >= LEAN.H) return;
-  const q = y * LEAN.W + x, dz = LEANBUF.depth[q]; if (dz > 0 && d < dz + 0.4) LEANBUF.idx[q] = c;
+  const q = y * LEAN.W + x, dz = LEANBUF.depth[q]; if (dz > 0 && d < dz + 0.4) { LEANBUF.idx[q] = c; LEANBUF.raw[q] = -1; }
 }
 function propSprites(S, C, xl, xr, o) {
   const t = o.t || 0;

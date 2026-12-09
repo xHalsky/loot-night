@@ -40,6 +40,10 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   ...(['stand_neutral', 'stand_smile', 'stand_pout', 'plate', 'tease_lean', 'tease_stretch', 'blown_kiss', 'come_to_bed', 'towel', 'peek_around', 'ask', 'suspicious', 'tea', 'hurt'] as const).map(p => ({
     id: `her_${p}`, what: `AI PLACEHOLDER: her doorway sprite, ${p.replace(/_/g, ' ')} (0.238.0; 106 x 159, her shared 24 colours)`, fallback: 'the code-drawn her (ui/her.ts)',
     placeholder: `src/assets/her/placeholder/her_${p}.png`, own: `src/assets/her/own/her_${p}.png` })),
+  // her lean view (0.239.0, #339): yoga and the couch, 3 stages, spotted and focus each, at their size for the lean camera, her 24 colours
+  ...(['yoga', 'couch'] as const).flatMap(a => (['1', '2', '3', 'spotted', 'focus'] as const).map(f => ({
+    id: `her_lean_${a}_${f}`, what: `AI PLACEHOLDER: her lean view, ${a} ${/\d/.test(f) ? 'stage ' + f : f} (0.239.0; tools/art/her_lean_pass.py, her shared 24 colours)`, fallback: 'the lean rig (render/page/lean.js)',
+    placeholder: `src/assets/her/placeholder/her_lean_${a}_${f}.png`, own: `src/assets/her/own/her_lean_${a}_${f}.png` }))),
 ];
 /** Her sprites (0.238.0 on): every one is an AI placeholder. */
 export const HER_SPRITE_IDS = PLACEHOLDER_ART.filter(a => a.id.startsWith('her_')).map(a => a.id);

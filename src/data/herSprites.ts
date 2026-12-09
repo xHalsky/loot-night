@@ -52,3 +52,12 @@ export const LEAN_SETS = ['yoga', 'couch'] as const;
 export type LeanSet = typeof LEAN_SETS[number];
 export const LEAN_FRAMES = ['1', '2', '3', 'spotted', 'focus'] as const;
 export const leanSpriteId = (a: LeanSet, f: typeof LEAN_FRAMES[number]) => `her_lean_${a}_${f}`;
+/** Each lean sprite's anchor (render/page/lean.js leanSprite): [column, row, how]. 'floor': that pixel on the point she stands or sits on
+ *  (her feet's centre standing; her seat sitting and lying); 'couch': that column on her, its bottom row on the couch back's top edge;
+ *  'aim': the picture centred on the focus framing. Rows count from the top; the sizes are tools/art/her_lean_pass.py's. */
+export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'aim']> = {
+  her_lean_yoga_1: [12, 188, 'floor'], her_lean_yoga_spotted: [33, 163, 'floor'], her_lean_yoga_2: [82, 70, 'floor'], her_lean_yoga_3: [73, 32, 'floor'],
+  her_lean_yoga_focus: [0, 0, 'aim'],
+  her_lean_couch_1: [18, 36, 'couch'], her_lean_couch_2: [13, 15, 'couch'], her_lean_couch_3: [33, 69, 'couch'], her_lean_couch_spotted: [15, 32, 'couch'],
+  her_lean_couch_focus: [32, 41, 'couch'],
+};

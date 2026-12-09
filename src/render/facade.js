@@ -139,6 +139,8 @@ export const PK = {
   /** Lean in (V12, #77; grid doc 7l): his view through the crack, 492 x 360 over the right screen. o { act, stage, u,
    *  slit, focus, mirror: 'off' | 'clear' | 'fog', look: 'busy' | 'tell' | 'sees', bar, t }. */
   lean: (o) => drawLean(o),
+  /** Her lean sprite in the last frame drawn (0.239.0), for the tests: { src, x, y, w, h } or null. */
+  leanHer: () => LEAN_LAST.her,
   lap: (t, o) => { const c = smCanvas('lap', 640, 360), g = c.getContext('2d'); g.clearRect(0, 0, 640, 360); lapOver(g, t, o || {}); return c; },
   inspect: (bg, o, t) => drawInspectLive(bg, o, t),
   /** A coach mark over the whole frame, transparent (V11): id, { title, text }; hits: the close box, then the callout. */

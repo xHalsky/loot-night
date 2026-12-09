@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.239.0 (2026-12-09)
+
+Her lean view: yoga and the couch as placeholder sprites (#339; `docs/design/her-sprites.md`). Pawel decided: as 0.238.0, her placeholder
+sprites, one shared set of 24 colours; a lean activity ships only when its five pictures exist.
+
+- **Yoga and the couch** show the batch's sprites instead of the rig (3 stages, spotted for her tell and when she sees you, focus for the
+  closer framing). The kitchen, the sheet mask and the bath keep the rig until batch 2.
+- **Sized against the lean camera** (`tools/art/her_lean_pass.py`, new; run3.py's snap ported, the shared 24 not recomputed): her standing
+  158 px, her head on the couch about 24 px (the rig's own sizes at the third stop), each focus picture 2.4 x its stage (the lens). The
+  batch's estimates held for the camera, but the cutouts were not at one scale: each is sized by its own measure (her-sprites.md §7).
+- **Drawn raw** in her 24 into a layer of the lean renderer, z-tested like the rig: the couch back hides her below its top edge; a nearer
+  prop clears her pixels. The snack bowl stays code-drawn.
+- **Placeholders:** 10 more in `PLACEHOLDER_ART` (the rig as fallback) and `AI_PLACEHOLDERS` (44 now); a release build shows the rig.
+- **Not changed:** the lean's rules, the red bar, the timers, her tell's timing.
+
+Checks: `npx tsc` clean; `npm test` 75 of 75; new `test/leansprites.py` (every frame of both sets drawn 1:1, no pixel of her 24 out of
+place, at x2 and x3 every grid pixel a flat block; the kitchen keeps the rig; `release`: the rig everywhere); `test/doorsprites.py` and
+its `release` pass (the release check now starts a real night and checks the code-drawn her shows); seeded sims byte for byte the same
+as 0.237.0.
+
 ## 0.238.0 (2026-12-09)
 
 Her doorway sprites (#338; `docs/design/her-sprites.md`). Pawel decided: generated placeholder sprites of her, one outfit for the alpha,

@@ -49,16 +49,21 @@ async def main():
             errs = []; pg.on('pageerror', lambda e: errs.append((e.stack or str(e))[:400]))
             go = lambda a, arg=None: pg.evaluate(GO, [a, arg]); ev = lambda js: pg.evaluate(EV, js)
             await pg.add_init_script('window.__lnDay = 3'); await pg.goto(url); await pg.wait_for_timeout(600)
-            await go('newGame'); await pg.wait_for_timeout(200); await go('skipIntro'); await pg.wait_for_timeout(500)
-            await ev(QUIET); await pg.wait_for_timeout(300); await pg.mouse.move(900, 300)
+            await go('newGame'); await pg.wait_for_timeout(200); await go('howtoClose')
+            await ev(QUIET); await go('portal'); await pg.wait_for_timeout(900)
+            check(await ev("g.screen === 'night' && !!n"), f'x{(await pg.evaluate("()=>__lnScale().k"))}: in a night'); await pg.mouse.move(900, 300)
             k = (await pg.evaluate("()=>__lnScale().k")); sheet = []
             for name, js, want in CASES:
                 if name != 'peek_believed':
                     await ev("n.visit.stage='idle'; 0"); await pg.wait_for_timeout(150)
                 await ev(BASE + js + "0"); await pg.wait_for_timeout(300 if name != 'peek_believed' else 1100)
                 d = await pg.evaluate("()=>{const d=window.__lootnight.doorSprite(); return d && {id:d.id, pose:d.pose, x:d.x, y:d.y, clip:d.clip, hole:d.hole}}")
-                if REL:
-                    check(d is None, f'{name}: release: no sprite, the code-drawn her'); continue
+                if REL:   # no sprite; the code-drawn her stands in the doorway (her pixels, not the hallway's, in its middle)
+                    panel = png(await pg.evaluate("()=>document.getElementById('herArea').toDataURL()"))
+                    mid = panel[60:170, 55:95].reshape(-1, 3); herpx = sum(1 for c in mid if tuple(c) not in PAL and (c[0] > 200 and c[1] > 200 and c[2] > 180 or c[0] < 70))
+                    check(d is None and herpx > 200, f'{name}: release: no sprite, the code-drawn her ({herpx} px of her)')
+                    if name in ('peek_believed', 'tease_happy'): Image.fromarray(panel[:200]).resize((444, 600), Image.NEAREST).save(f'test/shots/doorsprites_release_{name}.png')
+                    continue
                 check(d is not None and d['pose'] == want, f'{name}: the pose is {want} ({d and d["pose"]})')
                 if not d: continue
                 panel = png(await pg.evaluate("()=>document.getElementById('herArea').toDataURL()"))

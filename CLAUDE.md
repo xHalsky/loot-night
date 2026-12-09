@@ -61,6 +61,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/morningline.ts      # her morning line (J6): the eight cases, first match wins, every line fits her window
     npx tsx test/herpose.ts          # her doorway sprites' pose table, the placeholders (0.238.0)
     python3 test/doorsprites.py      # her doorway sprites in Chrome: each pose 1:1 raw in her 24, at x2 and x3, peek_around's edge; `release` checks the code-drawn her (0.238.0)
+    python3 test/leansprites.py      # her lean sprites in Chrome: yoga and couch, each stage, spotted and focus, 1:1 raw, x2 and x3; the kitchen keeps the rig; `release` checks the rig (0.239.0)
+    python3 tools/art/her_lean_pass.py <cutouts folder>  # her lean sprites from Pawel's full-res cutouts, sized for the lean camera, snapped to her 24
     npx tsx test/stars.ts            # stars: Deep, Unseen, Sweet, and the morning reward for each
     npx tsx test/toss.ts             # Goblin Fuel throw: hits and misses, missed cans stay and pile up
     python3 test/scripts/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building
