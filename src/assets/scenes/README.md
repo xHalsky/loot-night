@@ -30,4 +30,4 @@ bytes are in the bundle. Which ending shows which picture, and on which side the
 are **AI placeholders** too, drawn 1:1 in their own colours, each with a code-drawn **fallback** (`config/placeholders.ts`): the
 code-drawn selfies in phone.js, and the dimmed right screen with the empty chair. The release does not wait for their `own/` files and
 is refused if their bytes are in the bundle. The selfies' bubble crops and which photo key shows which picture: `SELFIE_ART` in
-`src/data/sceneArt.ts`. The towel shows while you bring her one (`TOWEL_ART`), under the away card, which is unchanged.
+`src/data/sceneArt.ts`. The towel shows while you bring her one (`TOWEL_ART`), under the away card, which moves to the left (x 8) over it so she is fully visible; its contents are unchanged.

@@ -86,7 +86,7 @@ async def main():
         rs = await pg.evaluate(CANVAS, "c.id==='rsSmall' && c.style.display==='block'")
         if rs:
             A = arr(rs); P = PIC('towel')
-            outside = np.ones((360, 492), bool); outside[88:170, 150:345] = False   # the away card's box stays free
+            outside = np.ones((360, 492), bool); outside[88:170, 0:195] = False   # the away card's box (on the left over the picture) stays free
             same = (A == P)[outside].all()
             check(same if not REL else not same, 'the right screen shows the towel picture 1:1 (the card on top)' if not REL else 'the right screen shows the dimmed screen and the chair (release)')
         else: check(False, 'the right screen\'s away canvas is up')

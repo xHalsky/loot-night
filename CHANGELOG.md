@@ -13,7 +13,8 @@ mornings and caught.
   (`SELFIE_ART`, `data/sceneArt.ts`). Unchanged: the 60 s, "Babe unsent a photo.", Goodwill +5, the window, the close box. Every jersey
   variant (`jersey:fury`, `:cathoodie`, `:pjset`) shows the hoodie picture, so her gifts do not show in it while the picture is in.
 - **The towel.** While you bring her a towel the right screen shows `towel.png` 1:1 (492 x 360) in place of the dimmed screen, the away
-  card on top and unchanged; the wine's away keeps the dimmed screen. The right screen's chair is not drawn over the picture (it would sit
+  card on top, moved to the left of the screen (x 8, was 160) so she is fully visible (Paweł); the wine's away keeps the dimmed screen
+  and the card where it was. The right screen's chair is not drawn over the picture (it would sit
   on her hand); the webcam's empty chair is unchanged. Decoration only: no timer, Goodwill or Mood change.
 - **Placeholder rules.** Listed in `PLACEHOLDER_ART` with a `fallback` and in `AI_PLACEHOLDERS`: a playtest build carries them (the title
   says "placeholder art"); the release does not wait for their `own/` files, shows the code-drawn selfies and the dimmed screen, and is
