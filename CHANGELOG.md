@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.214.0 (2026-12-09)
+
+A click on a still could do nothing, about one in four times (#301).
+
+- **The bug:** a still's click area was built with the renderer's current width and height, read before the still sets
+  the battle area's size. Whichever frame drew last decided it: after the side panel drew, the area was the panel's
+  140 x 232, so a click on the right 194 px of the battle area (the middle of the screen, where players click) hit
+  nothing. The next frame might be right, so the next click worked. Same in the Gaoler's thrown-out still
+  (`fallenSkippableHit`). Both now use the battle area's own 334 x 232.
+- **Found by:** a 24-click loop on `the_fall` (dev hook): 7 lost before, 0 after. It also explains the three
+  `stillsplay.py` failures of #301 (the_fall's click, seen, the cathedral click), which now pass.
+- **Test:** `test/stillsplay.py` asserts the area is 334 x 232 in every frame.
+- **Drawing only:** seeded sims byte for byte the same.
+
 ## 0.213.0 (2026-12-09)
 
 Taking gold no longer closes the `loot` Lesson (#306), the party card's level steps aside for a 3-digit power (#305),

@@ -51,6 +51,11 @@ async def play(pg, ev, sid, sound, name):
     for _ in range(20):   # a frame drawn with the card's hit (the click goes where the last drawn frame says)
         if await pg.evaluate("()=>window.__lnTips.hits().live.some(h=>h.act==='stillSkip')"): break
         await pg.wait_for_timeout(50)
+    for _ in range(12):   # #301: its click area is the whole battle area (334 x 232) in every frame, whichever of the panel or the battle area drew last
+        hw = await pg.evaluate("()=>window.__lnTips.hits().live.filter(h=>h.act==='stillSkip').map(h=>[h.w,h.h])")
+        if hw != [[334, 232]]: break
+        await pg.wait_for_timeout(37)
+    check(hw == [[334, 232]], f'{sid}: its click area is the whole battle area, every frame ({hw})')
     await pg.mouse.click(*r); await pg.wait_for_timeout(80)
     check(await ev("n.still && n.still.skip == null && Math.abs(n.still.t - 2.4) < 1e-6"), f'{sid}: a click while the card rises finishes it, and does not dismiss it')
     on = await at(pg, ev, 3.0); off = await at(pg, ev, 3.5)

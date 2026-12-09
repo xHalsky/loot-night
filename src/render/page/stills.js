@@ -65,5 +65,5 @@ function stillPlay(ctx, st) {
   const B0 = st.B, ts = st.t;
   const k = clamp((ts - B0.black) / B0.in), card = clamp((ts - B0.card) / B0.cardSec);
   const veil = 1 - k + clamp((ts - B0.out) / B0.outSec);   // B0.out: when the card was read (the game sets it)
-  return stillScreen(ctx, st.id, st.img, st.card, clamp(veil), card, st.canSkip ? [{ x: 0, y: 0, w: W, h: H, act: 'stillSkip', arg: '', tip: '' }] : [], st.rd);
+  return stillScreen(ctx, st.id, st.img, st.card, clamp(veil), card, st.canSkip ? [{ x: 0, y: 0, w: BA_W, h: GS_H, act: 'stillSkip', arg: '', tip: '' }]   /* #301: the battle area's own size, not W and H (the last frame drawn sets those: the panel's 140 x 232 left a hit that missed the right 194 px) */ : [], st.rd);
 }

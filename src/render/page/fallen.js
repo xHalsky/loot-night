@@ -82,7 +82,7 @@ function respawnScreen(ctx, f) {
   return fallenSkippableHit(f);
 }
 // a click skips, when the game says it may (f.canSkip)
-function fallenSkippableHit(f) { return f.canSkip ? [{ x: 0, y: 0, w: W, h: H, act: 'fallenSkip', arg: '', tip: '' }] : []; }
+function fallenSkippableHit(f) { return f.canSkip ? [{ x: 0, y: 0, w: BA_W, h: GS_H, act: 'fallenSkip', arg: '', tip: '' }] : []; }   // #301: the battle area's size, not W and H (set by whichever frame drew last)
 
 // ---- thrown, in game (#256, 6.2): the Gaoler's voice, his turnkeys
 // his bubble: over him on floor 5, else hung at the battle area's right edge with his name (he isn't there; his voice is far off)
