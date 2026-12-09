@@ -161,7 +161,7 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
   easeNightEnded(ending, day);   // F2 (#281): failures in a row on this night, for the quiet easing
   if (ending !== 'unplugged') S.g.day = day + 1;   // the week (#56): unplugged, you play the same night again
   if (ending !== 'unplugged' && day % 7 === 6 && !S.g.weekOne) S.g.weekOne = 'due';   // the first Sunday passed, whatever the stars or the floor (#312): the cliffhanger waits behind this morning; an unplugged Sunday does not count, its passed replay does
-  S.g.results = { ending, bedtime: bedtime || undefined, coming: coming || undefined, day, endClock, stars, depth, prevRecord, debtBefore, debtAfter: S.g.sleepDebt, mood: Math.round(n.mood), caught: n.everCaught, unidentified, nearMisses: near, goals, q4: Math.round(n.q4.tonight) };
+  S.g.results = { ending, bedtime: bedtime || undefined, coming: coming || undefined, day, endClock, stars, depth, prevRecord, debtBefore, debtAfter: S.g.sleepDebt, mood: Math.round(n.mood), caught: n.everCaught, catches: n.catches, unidentified, nearMisses: near, goals, q4: Math.round(n.q4.tonight) };
   plog('bal', { n: day, souls: Math.round(S.g.mats), gold: Math.round(S.g.gold), cash: Math.round(S.g.cash), gw: Math.round(S.g.goodwill) });
   plog('night_end', { n: day, secs: Math.round(plogSecs()), ending, stars, depth, deep: goals.deep, unseen: goals.unseen, sweet: goals.sweet, mood: Math.round(n.mood), catches: n.catches, debt: S.g.sleepDebt });
   if (ending === 'unplugged') plog('unplug', { n: day, mood: Math.round(n.mood) });

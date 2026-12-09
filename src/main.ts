@@ -1286,12 +1286,14 @@ stage.addEventListener('pointermove', ev => { const h = askHitAt(ev); askHover =
 const morningCanvas = el('morningArea') as HTMLCanvasElement, morningCtx = morningCanvas.getContext('2d')!;
 let morningHits: { x: number; y: number; w: number; h: number; act: string; arg?: string }[] = [], morningHover = false;
 let resultsAt = -1, resultsLanded = 0;   // the night's results (#205): when they came up; how many medallions have landed
+let morningAt = -1, morningFor = '';   // when her morning line began typing, and for which morning
 function drawMorningScreen() {
   const res = S.g.screen === 'results' && !!S.g.results;
   const cl = S.g.screen === 'cliff' && !!S.g.cliff;
   const on = (res || cl || (S.g.screen === 'morning' && !!S.g.morning)) && PK.ready();
   morningCanvas.style.display = on ? 'block' : 'none';
   if (!res) { resultsAt = -1; resultsLanded = 0; }
+  if (S.g.screen !== 'morning') morningAt = -1;
   if (!on) return;
   if (res) {   // her plum window over the night sky; each earned star chimes as its medallion lands
     const now = performance.now() / 1000; if (resultsAt < 0) resultsAt = now;
@@ -1300,7 +1302,10 @@ function drawMorningScreen() {
     morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits; return;
   }
   if (cl) { const r = PK.cliff(cliffScreenView(), morningHover); morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits; return; }   // the week-one cliffhanger (#312)
-  const r = PK.morning(morningScene(), morningView(), morningHover, morningPic(morningScene()), starPics());
+  const mv = morningView(), nowS2 = performance.now() / 1000;   // her morning line types in (J6), with the blip
+  if (morningAt < 0 || morningFor !== mv.her.line + mv.when) { morningAt = nowS2; morningFor = mv.her.line + mv.when; talkReset(); }
+  mv.her.n = Math.floor((nowS2 - morningAt) * T.PROLOGUE_CPS); talkTick(mv.her.line, mv.her.n);
+  const r = PK.morning(morningScene(), mv, morningHover, morningPic(morningScene()), starPics());
   morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits;
 }
 const morningHitAt = (ev: PointerEvent) => { const [x, y] = canvasXY(morningCanvas, ev); return morningHits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) ?? null; };

@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.236.0 (2026-12-09)
+
+J6, her morning line (#335; `claude/loot-night-evenings.md` §6, the lines `claude/loot-night-jessie-lines.md` §8). Pawel decided: one
+line of hers on the morning screen.
+
+- **Her line** by how the night ended, first match wins: unplugged ("Coffee's on. The plug stays where I put it."), caught 3 or
+  more, her Mood red, up to dawn, came to bed, caught once or twice, Sweet, otherwise.
+- **On the morning screen:** her beige paper with her name on the pink tab, over the caption's left end (192 x 36; clear of the
+  summary and the photos in every scene), typed in with her blip. The button works at once.
+- **Before building (how the build does it today):** the morning had the narration caption (the plum window) and the summary;
+  nothing of hers in her own voice. The night's results only knew caught yes or no; they now carry the count (not saved).
+
+Checks: `npx tsc` clean; `npm test` 74 of 74 (new `test/morningline.ts`); `test/starpola.py` and `test/cuddlewin.py` pass; sims
+byte for byte the same as 0.235.0; the monkey 0 errors, 0 bad state, 1 stuck: the paused city on day 13 that earlier runs show
+too, now its own Issue (#334). Stills of every case: `test/shots/morningline_sheet.png`.
+
 ## 0.235.0 (2026-12-09)
 
 J5, her life texts (#333; `claude/loot-night-evenings.md` §4, the lines `claude/loot-night-jessie-lines.md` §7). Pawel decided: texts

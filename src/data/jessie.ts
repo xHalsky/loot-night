@@ -139,5 +139,18 @@ export const LIFE_TEXTS: LifeText[] = [
   { act: 'any', line: "Found your hoodie. It's mine now." },
 ];
 
+/** Her morning line (lines doc §8): how the night ended, first match wins. */
+export const MORNING_LINES = {
+  unplugged: L('neutral', "Coffee's on. The plug stays where I put it."),
+  caught3: L('neutral', "We'll talk. After coffee."),
+  red: L('upset', "I'm still annoyed. Pass the milk."),
+  dawn: L('tired', 'You smell like energy drink. Romantic.'),
+  bed: L('smile', 'You came to bed. Who are you?'),
+  caught: L('smirk', 'Morning, Mister Spreadsheet.'),
+  sweet: L('smile', 'Last night was nice. More of that.'),
+  otherwise: L('sleepy', "Morning. Coffee. Don't talk yet."),
+};
+export type MorningCase = keyof typeof MORNING_LINES;
+
 /** Every scene, for the dev panel's picker and the tests. */
 export const EVE_ALL: EveScene[] = [EVE_ARC.tue, EVE_ARC.thu, EVE_ARC.satFirst, EVE_ARC.satMia, ...EVE_POOL, EVE_SUNDAY];

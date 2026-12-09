@@ -73,7 +73,8 @@ function polaroidFrame9(F, x, y, l, r, px, pic) {
   text(r, x + W + 6, y + H + 8, 'tiny', C.brown, { align: 'r' });
 }
 const STAR_POLA = { w: 100, h: 66 };   // the star pictures' size: a picture of another size is not drawn (the code-drawn one, or none)
-let MORNING_OV = [];   // the star pictures of this frame: where each goes, drawn in its own colours over the index frame
+let MORNING_OV = [];
+const MORNING_HER = { x: 8, y: 280, w: 192, h: 36 };   // x 8 to 200: clear of the red morning's first photo (x 205)   // her morning line's window (J6)   // the star pictures of this frame: where each goes, drawn in its own colours over the index frame
 let MORNING_CANVAS = null, MORNING_BTN = null;   // the next-night button's rectangle, for the page's pointer
 function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
   if (!MORNING_CANVAS) { MORNING_CANVAS = document.createElement('canvas'); MORNING_CANVAS.width = 640; MORNING_CANVAS.height = 360; }
@@ -89,6 +90,19 @@ function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
   win9(cx, cy, cw, ch, { fill: C9.plum, hi: C9.purple, lo: C9.void, edge: C9.lilac });
   heart9(cx + 7, cy + 12, true);
   wrap9(MORNING_CAPTION[scene] || '', cw - 30).slice(0, 2).forEach((l, k, a) => text(l, cx + 19, cy + (a.length > 1 ? 8 : 12) + k * 9, 'tiny', C9.beige));
+  // her morning line (J6, 0.236.0; evenings.md §6): her beige paper with her name on the pink tab, over the caption's left end
+  // (free in every scene: the summary and the photos keep to the right or above), her words in the dialogue face, typed in
+  // (data.her.n characters). No lined rules: at this pitch they would cross the descenders
+  if (data.her && data.her.line) {
+    const hx = MORNING_HER.x, hy = MORNING_HER.y, hw = MORNING_HER.w, hh = MORNING_HER.h, lines = sfWrap(data.her.line, hw - 20).slice(0, 2);
+    win9(hx, hy, hw, hh);
+    tab9(hx + 8, hy - 9, 'Jessie');
+    let left = data.her.n ?? 1e9;
+    lines.forEach((l, k) => {
+      const t = left >= l.length + 1 ? l : l.slice(0, Math.max(0, left)); left -= l.length + 1;
+      if (t) text(t, hx + 10, hy + 7 + k * 13, 'head', C9.plum);
+    });
+  }
   // the summary (#205): her beige paper window, the morning half of the night's end pair (nightend.js): the pink tab
   // with the day, the head line, last night's stars as medallions with what each paid, the morning's numbers as status
   // rows, the note, her pink button

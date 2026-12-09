@@ -405,7 +405,7 @@ export interface Results {
   bedtime?: boolean;               // the night ended at its set time (Monday, 01:00), as a Sleep
   day: number;                     // the day just played (#56); unplugged: it is played again
   endClock: number; stars: number; depth: number; prevRecord: number;
-  debtBefore: number; debtAfter: number; mood: number; caught: boolean;
+  debtBefore: number; debtAfter: number; mood: number; caught: boolean; catches?: number;   // catches: how many times she caught you (J6, her morning line)
   q4?: number;                     // $ Q4 paid that night (#55)
   unidentified: number; nearMisses: string[];
   goals: { deep: boolean; unseen: boolean; sweet: boolean; target: number };   // the three stars (#54, 3.1)

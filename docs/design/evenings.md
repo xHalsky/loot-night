@@ -219,3 +219,16 @@ Filled in as J1 to J6 land.
   both come back: the buzz is the only thing that moves.
 - **Tests:** `test/lifetexts.ts`. Stills: `test/shots/lifetext_x2.png` and x3 (`test/scripts/lifetext_stills.py`).
 
+### Her morning line (J6, 0.236.0)
+- **Which** (`systems/morningline.ts`; lines `data/jessie.ts` `MORNING_LINES`): unplugged, caught 3 or more times, her Mood red
+  (`MOOD_RED`), up to dawn, came to bed ("Coming, babe"), caught once or twice, the Sweet star, otherwise. The night's results now
+  carry the catches' count (`results.catches`).
+- **Where:** her beige paper window (the summary's), 192 x 36 at (8, 280), her name on the pink tab, over the caption's left end:
+  free in every scene (the summary and the photos keep to the right or above; the red morning's first photo starts at x 205).
+  Her words in the dialogue face (Jersey 10, plum), two lines at most in 172 px. No lined rules (at this pitch they cross the
+  descenders).
+- **Typed in** at `PROLOGUE_CPS` with her blip (`talkTick`) from the moment the morning shows; the button works at once.
+- **Tests:** `test/morningline.ts`. Stills of all eight cases: `test/shots/morningline_<case>_x2.png`, the sheet
+  `morningline_sheet.png`, the typing `morningline_typing.png`, x3 `morningline_unplugged_x3.png`
+  (`test/scripts/morningline_stills.py`).
+

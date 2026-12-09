@@ -58,6 +58,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/note.ts             # her sticky note (J4): which one, read once, gone, nothing else moves, every note fits
     python3 test/note.py             # her sticky note in Chrome at x2 and x3: a real click, the stepped zoom, the closing click, Esc (0.234.0)
     npx tsx test/lifetexts.ts        # her life texts (J5): 1 or 2 a night, her activity, never asleep or in a visit, 3 game minutes apart, own dice, the buzz
+    npx tsx test/morningline.ts      # her morning line (J6): the eight cases, first match wins, every line fits her window
     npx tsx test/stars.ts            # stars: Deep, Unseen, Sweet, and the morning reward for each
     npx tsx test/toss.ts             # Goblin Fuel throw: hits and misses, missed cans stay and pile up
     python3 test/scripts/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building
