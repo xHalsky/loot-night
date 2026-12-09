@@ -21,6 +21,35 @@ export const CHAT_QS: { q: string; a: [string, string, string] }[] = [
   { q: 'Do you still love me when I snore?', a: ['Especially then', 'Define snore', 'You snore?'] },
   { q: 'Should we get a plant for the balcony?', a: ['Two plants. Let us go wild', 'Sure', 'They always die'] },
 ];
+// Her asides (claude/loot-night-her-asides.md §5, docs/design/her-asides.md; 0.227.0): a question she asks during a visit, and
+// three answers [sweet, meh, rude], each the answer table's (systems/answers.ts). ctx: when she asks it (peek: after she believed
+// the screen; idle: you sat idle in Excel; seal: the sealed door; walkby: her good night). promise: the sweet answer is a debt
+// she comes back to collect (§4). Every answer 26 characters or fewer. Built exactly as the design chat wrote it (2026-12-09).
+export type AskCtx = 'peek' | 'idle' | 'seal' | 'walkby';
+export type AskPromise = 'bed' | 'later' | 'tea';
+export interface HerAsk { ctx: AskCtx; q: string; a: [string, string, string]; promise?: AskPromise }
+export const HER_ASKS: HerAsk[] = [
+  { ctx: 'peek', q: 'Want tea?', a: ['Yes please, love', "I'm good, thanks", 'Do I look thirsty?'], promise: 'tea' },
+  { ctx: 'peek', q: 'Did you eat today?', a: ['Not yet. Join me later?', 'Yeah, something', "I'll eat when I'm dead"], promise: 'later' },
+  { ctx: 'peek', q: 'Is it cold in here, or is it me?', a: ["Come here, I'll warm you", 'Bit cold, yeah', "It's you"] },
+  { ctx: 'peek', q: 'Can I steal your hoodie?', a: ["It's yours now", 'Sure', 'Get your own'] },
+  { ctx: 'peek', q: 'Does this top look okay?', a: ['You look amazing in it', 'Yeah, fine', "It's a top"] },
+  { ctx: 'peek', q: 'Want to hear about my day?', a: ['Always. Tell me later', 'Sure, in a bit', 'Is it short?'], promise: 'later' },
+  { ctx: 'peek', q: 'Can we watch something tomorrow?', a: ["Your pick, I'm in", 'Maybe', "If there's no raid"] },
+  { ctx: 'peek', q: 'Did you lock the front door?', a: ['Checked it for you', 'Think so', 'Probably not'] },
+  { ctx: 'peek', q: 'Guess who texted me?', a: ['Tell me everything', 'Who?', "Don't care"] },
+  { ctx: 'peek', q: 'I beat my 5k time today!', a: ['Look at you. Proud', 'Nice, nice', 'Cool. Can I work?'] },
+  { ctx: 'peek', q: 'Want anything from the kitchen?', a: ['Just you. And tea?', 'No, thanks', 'Just quiet, please'], promise: 'tea' },
+  { ctx: 'peek', q: "Bet I'd beat you at your game.", a: ['Probably. Tomorrow?', 'Sure you would', "You'd rage-quit"], promise: 'later' },
+  { ctx: 'idle', q: 'What are you working on?', a: ['Boring stuff. Missing you', 'Sales numbers', 'Work. Obviously'] },
+  { ctx: 'idle', q: 'Why is the cursor just sitting there?', a: ['I was thinking of you', 'Loading, I think', "It's thinking. Like me"] },
+  { ctx: 'idle', q: 'Is your boss keeping you late?', a: ['Almost done. Then you', 'Yeah, report stuff', 'Someone pays the rent'] },
+  { ctx: 'seal', q: 'Why is your door sealed?', a: ['Keeping it cozy for you', "Drafts. It's cold", 'Privacy. Look it up'] },
+  { ctx: 'seal', q: 'What are you doing in there?', a: ['Planning a surprise', 'Work, babe', 'Nothing. Go'] },
+  { ctx: 'walkby', q: 'Coming to bed soon?', a: ['Ten minutes, promise', 'Soon-ish', "Don't wait up"], promise: 'bed' },
+  { ctx: 'walkby', q: 'Will you be long?', a: ['Ten minutes, I swear', 'Not too long', 'As long as it takes'], promise: 'bed' },
+  { ctx: 'walkby', q: 'Kiss me goodnight?', a: ['Come here, Jessie', 'Night, babe', 'Busy, sorry'] },
+];
 // The hallway cue for each visit type (shown as a label on the first night; later nights rely on sound).
 export const VISIT_CUE: Record<string, string> = {
   peek: 'Quick light steps. She is checking on you: Excel!',

@@ -182,3 +182,20 @@ Filled in as each part lands (0.226.0 the table; 0.227.0 the pool; 0.228.0 the a
 - **0.226.0, the table.** Every answer goes through `systems/answers.ts`. The reaction holds the visit: switching to the
   game during her sweet stay in a chat is a catch (she is still in the doorway). The lap sit's mouse grab and the lean-in
   are on the table as described above.
+- **0.227.0, the pool.** `HER_ASKS` in `data/content.ts` exactly as §5; a deck per context in the prefs (`herBank`, its own
+  generator; headless it starts from a fixed number, so a seeded night replays exactly: which question she asks decides its
+  promise). The answers' order on screen is shuffled on the same dice.
+- **Lines that don't fit the new trades or the guardrails** (flagged for Paweł, not rewritten):
+  - Chat, "Do you still love me when I snore?": the rude pill "You snore?" reads kind (he didn't notice), so a player may
+    pick it as sweet and pay Mood -4.
+  - Chat, "Should we get a plant for the balcony?": the rude pill "They always die" can read as the joke on her (her plants).
+  - Chat, "What should we eat tomorrow?": the meh pill "Pizza again?" reads as a jab at her choice.
+  - Lean-in, "Do I look cute in this?": the rude pill "Is that my shirt?" reads cute, not rude.
+  - Lean-in, "Did you miss me?": the meh pill "You were gone?" reads ruder than the rude "I was busy."
+  - Lean-in, "Are you coming to bed soon?": the sweet pill "Five more minutes, I promise." sounds like the walk-by's `bed`
+    promise but is not one (the lean-in is not in the pool), so she never collects it.
+  - Lap sit, "Is that gold? Are we rich?": the rude pill "It is pretend gold, babe." talks down to her (guardrail 1: never her
+    intelligence).
+  - The guild chat in the lean-in (`lap.ts`): "selling: girlfriend patience potions, 5g" (nag coding, guardrail 3) and "bro is
+    AFK, his girl is in the way" (her as the obstacle).
+  - Not in this pool, for the Jessie batch: the turn's pill "Can't. The Q4 report's due." shows "Q4" to the player.

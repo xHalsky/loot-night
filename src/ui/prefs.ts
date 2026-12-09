@@ -13,7 +13,9 @@ export type PartyBank = { clock: number; rng: number; decks: Record<string, { si
  *  twelve names by seat, the night they were rolled for). Kept here, not in the save: a reload, a night and a new game never
  *  restart the shuffle. */
 export type TownBank = { clock: number; rng: number; decks: Record<string, { sig: number; left: number[] }>; said: Record<string, number>; cast: { night: number; names: string[] } | null };
-type Prefs = { music: boolean; launch?: number; pointer?: 'game' | 'system'; tutorial?: TutBank; party?: PartyBank; town?: TownBank };
+/** Her asides (0.227.0, her-asides §5): a deck per context (the pool's indices, with its signature) and the asides' own generator. */
+export type HerBank = { rng: number; decks: Record<string, { sig: number; left: number[] }> };
+type Prefs = { music: boolean; launch?: number; pointer?: 'game' | 'system'; tutorial?: TutBank; party?: PartyBank; town?: TownBank; her?: HerBank };
 let prefs: Prefs = { music: true };
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { /* no storage: the defaults */ }
 let frozen = false;
@@ -64,3 +66,12 @@ export function townBank(): TownBank {
 export const townKeep = () => keep();
 /** For the tests: an empty bank with this seed. */
 export function townReset(seed = 0x5bd1e995) { prefs.town = { clock: 0, rng: seed >>> 0, decks: {}, said: {}, cast: null }; return prefs.town; }
+
+/** Her asides' bank (0.227.0). In the browser its generator starts from the clock; headless (the sims and the tests) from a fixed
+ *  number, so a seeded night replays exactly (which question she asks decides its promise). Never the game's Math.random. */
+export function herBank(): HerBank {
+  return prefs.her ??= { rng: typeof window !== 'undefined' && canStore ? (Date.now() ^ 0x27d4eb2f) >>> 0 : 0x27d4eb2f, decks: {} };
+}
+export const herKeep = () => keep();
+/** For the tests: an empty bank with this seed. */
+export function herReset(seed = 0x27d4eb2f) { prefs.her = { rng: seed >>> 0, decks: {} }; return prefs.her; }

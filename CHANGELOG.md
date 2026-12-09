@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.227.0 (2026-12-09)
+
+Her answers, part 2 of 4: her asides' pool (#324; `claude/loot-night-her-asides.md` §5).
+
+- **`HER_ASKS`** (`data/content.ts`): the pool exactly as written for Jessie (12 peek, 3 idle, 2 seal, 3 walk-by), each answer
+  26 characters or fewer, the promise tags on the sweet answers (`tea`, `later`, `bed`). Nothing shows it yet: the asides come in
+  0.228.0.
+- **The decks** (`systems/herasks.ts`, `herBank` in `ui/prefs.ts`): one per context, kept in the player's prefs, so no question
+  repeats until its context's deck is spent, across nights and new games. Their own generator: never `Math.random` (the seeded
+  nights) and never the party's or the town's. In the browser it starts from the clock; headless, from a fixed number, so a
+  seeded night replays exactly (the question decides its promise).
+- **Line checks** (Pawel's to decide, nothing rewritten): the chat's, the lean-in's, the lap sit's and the guild chat's lines
+  against the new trades and the guardrails; the list is in `docs/design/her-asides.md`, As built.
+- New `test/herasks.ts`. Sims byte for byte the same as 0.226.0 (nothing reads the pool yet).
+
 ## 0.226.0 (2026-12-09)
 
 Her answers, part 1 of 4: one answer table for every answer to her (#323; spec `claude/loot-night-her-asides.md` §2, copied to
