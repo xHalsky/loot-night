@@ -129,7 +129,7 @@ function cuddleWindow(st, t) {
   text((st.secs != null ? st.secs : Math.max(1, Math.ceil(CUD_SEC * (1 - st.p)))) + 's', w - 10, fy + 9, 'tiny', C9.beige, { align: 'r' });
   // her name on a pink tab over the top edge: ink edge, an ink heart, "Babe" in ink
   rectI(14, 0, 64, 16, C9.rose); frameI(14, 0, 64, 16, C9.void);
-  sfHeart(19, 5, C9.void, null); text('Babe', 30, 3, 'head', C9.void);
+  sfHeart(19, 5, C9.void, null); text('Jessie', 30, 3, 'head', C9.void);
   // out
   const ctx = CUD_CANVAS.getContext('2d'), img = ctx.createImageData(CUD_BW, CUD_BH), D = img.data;
   for (let k = 0; k < CUD_BW * CUD_BH; k++) { const q = F.I[k]; if (q < 0) continue; const c = PC98_RGB[q]; D[k * 4] = c[0]; D[k * 4 + 1] = c[1]; D[k * 4 + 2] = c[2]; D[k * 4 + 3] = 255; }

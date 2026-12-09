@@ -2,7 +2,7 @@
 
 ## Now
 
-**Her stats** (left panel, "Babe" box): her **Mood** as five hearts with a mood word (happy, a bit annoyed,
+**Her stats** (left panel, "Jessie" box): her **Mood** as five hearts with a mood word (happy, a bit annoyed,
 furious, asleep), catches as broken hearts, and after midnight a "waking up" meter.
 Internally `n.mood` counts her anger 0 to 100: green below `MOOD_GREEN` (+10% loot luck), red from `MOOD_RED`
 (visits likelier). 100 ends the night. **The player reads it the other way round** (#223): the hearts are 100 minus
@@ -200,8 +200,8 @@ has you):
 
 | Request | When | Her window | Bring it | Ignore it (`ASK_SEC` 15) |
 |---|---|---|---|---|
-| "Babe, towel!" (`TOWEL_CHANCE` 0.5 of showers and baths, from Saturday) | As she gets out, in place of the hair dryer or the drain | BABE, TOWEL! "I forgot my towel. Bring me one?" | Bring her a towel: `TOWEL_AWAY_SEC` 10 away from the PC (the away card: Bringing her a towel; in playtest builds the right screen shows `towel.png`, an AI placeholder at 492 x 360, 1:1, in place of the dimmed screen and the chair, the card on top and moved to the left, x 8, so she is fully visible, 0.221.0). She opens the door in her towel, steam behind her: "My hero." Goodwill +`ASK_GOODWILL` 15; then the hair dryer or the drain | Mood +`ASK_IGNORE_MOOD` 10, "Fine. I'll get it myself.", and she comes to your door in her towel, dripping: a Peek, catch rules apply |
-| "Babe, bring my wine?" (`WINE_CHANCE` 0.5 of baths) | `WINE_AT_SEC` 25 to 60 s into her bath | BABE, WINE? "Bring my wine? It's on the counter." | Bring it to her: `WINE_AWAY_SEC` 12 away. "Mmm. Thank you." Goodwill +15; her bath goes on | As the towel: she gets out for it, by way of your door |
+| "Babe, towel!" (`TOWEL_CHANCE` 0.5 of showers and baths, from Saturday) | As she gets out, in place of the hair dryer or the drain | TOWEL! "I forgot my towel. Bring me one?" | Bring her a towel: `TOWEL_AWAY_SEC` 10 away from the PC (the away card: Bringing her a towel; in playtest builds the right screen shows `towel.png`, an AI placeholder at 492 x 360, 1:1, in place of the dimmed screen and the chair, the card on top and moved to the left, x 8, so she is fully visible, 0.221.0). She opens the door in her towel, steam behind her: "My hero." Goodwill +`ASK_GOODWILL` 15; then the hair dryer or the drain | Mood +`ASK_IGNORE_MOOD` 10, "Fine. I'll get it myself.", and she comes to your door in her towel, dripping: a Peek, catch rules apply |
+| "Babe, bring my wine?" (`WINE_CHANCE` 0.5 of baths) | `WINE_AT_SEC` 25 to 60 s into her bath | WINE? "Bring my wine? It's on the counter." | Bring it to her: `WINE_AWAY_SEC` 12 away. "Mmm. Thank you." Goodwill +15; her bath goes on | As the towel: she gets out for it, by way of your door |
 
 Her routine waits while she asks and while you bring it. Back early from the away card (its close box) counts as
 ignoring her. Her voice is a sound of its own (`babe`: the tease's "babe?", "baaabe.", "babe, towel!", "babe, wine?").
@@ -210,7 +210,7 @@ ignoring her. Her voice is a sound of its own (`babe`: the tease's "babe?", "baa
 waking meter's "are you coming to bed?") carries a photo: a mirror selfie in your jersey, or under the duvet ("its
 cold"); with a top gift on tonight, the mirror one is in it. It sits in her chat as a crop with a gold ring and its
 `SELFIE_SEC` (60) s; tap it and the whole photo opens in a window beside the phone (hands busy; its close box, Esc or
-a click outside closes it), Goodwill +`SELFIE_GOODWILL` (5) the first time. Not opened in 60 s: "Babe unsent a
+a click outside closes it), Goodwill +`SELFIE_GOODWILL` (5) the first time. Not opened in 60 s: "Jessie unsent a
 photo." Face-down or a dead phone, you miss it. No Gallery (2026-11-20): her chat keeps the ones you opened.
 **Playtest builds show AI placeholder pictures for the two selfies** (0.221.0): `selfie_hoodie` (the mirror one; she wears his
 hoodie now) and `selfie_bed` (under the duvet), each the whole photo at 180 x 240 in `src/assets/scenes/placeholder/`, shown 1:1

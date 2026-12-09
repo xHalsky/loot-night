@@ -31,14 +31,14 @@ const tx = (s, x, y, idx, o = {}) => {
   text(t0, PHX(Math.round(x0)), PHY(y), o.f || 'tiny', idx, { ...o, align: 'l' }); spr(PHX(Math.round(x0) + w - 5), PHY(y + 1), PG.heart, { x: o.heart ?? idx }); return w;
 };
 const mw = (s) => s.endsWith(' ♥') ? measure(s.slice(0, -2), 'tiny') + 7 : measure(s, 'tiny');
-// Every contact's name is in their own colour, the same everywhere on the phone and the desk (#119, Paweł): Babe her
+// Every contact's name is in their own colour, the same everywhere on the phone and the desk (#119, Paweł): Jessie her
 // pink; the boys their characters' class colours (Billy plays Hudzor, the Mage: arcane; Mike Hixx, the Rogue: ember,
 // the rogue's copper; Lance Arkbishop, the Priest: gold); Mom copper, the courier steel, the boss moss (he pays). The
 // phone is drawn in the desk's palette, where only the meaning colours, steel and ember stay saturated in every world
 // (desk.js), so these are picked from them. A new contact gets a line here; one
 // without falls back to a spare colour picked by its name where a name is drawn on its own (a header, a banner, the
 // typing dots), so no contact is ever plain white; group chat lines colour only the names listed here.
-const CONTACT_COL = { Babe: 'd6', Billy: 'arcane', Mike: 'ember', Lance: 'gold', Mom: 'copper', Courier: 'steel', Boss: 'g5' };
+const CONTACT_COL = { Jessie: 'd6', Billy: 'arcane', Mike: 'ember', Lance: 'gold', Mom: 'copper', Courier: 'steel', Boss: 'g5' };
 const SPARE_COL = ['pale', 'u6', 'd5'];
 function whoCol(name) {
   const c = CONTACT_COL[name]; if (c) return P[c];
@@ -135,11 +135,11 @@ function bubble(str, side, y, o = {}) {
 // header row INSIDE it, on its own fill: a 7 px avatar disc and the name in the contact's colour (as the in-hand Boys'
 // chat puts the name inside the bubble). Round the whole bubble, tail included, a 1 px outline in the desk's darkest ink:
 // the one touch beyond the thread's kit, so a bubble reads over the desk and over the phone's own screen.
-const DESK_BUB_W = 96, DESK_AV = { Babe: 'babe', Boss: 'boss' }, DESK_HEAD = 9;
+const DESK_BUB_W = 96, DESK_AV = { Jessie: 'babe', Boss: 'boss' }, DESK_HEAD = 9;
 function deskBubbleSize(str, who) {
   let lines = wrapT(str, DESK_BUB_W - 8);
   if (lines.length > 2) lines = [lines[0], fitT(lines.slice(1).join(' '), DESK_BUB_W - 8)];
-  const w = Math.max(...lines.map((l) => mw(l))) + 9, nm = who === 'Babe' ? 'Babe ♥' : who;
+  const w = Math.max(...lines.map((l) => mw(l))) + 9, nm = who === 'Jessie' ? 'Jessie ♥' : who;
   return { lines, w, h: lines.length * 8 + 5, head: { w: 18 + mw(nm), h: DESK_HEAD, nm } };
 }
 const inRR = (i, j, w, h, r) => {   // rrI's own shape test: is (i, j) inside a w x h rounded rectangle of radius r
@@ -160,7 +160,7 @@ function deskEdge(w, h, t) {
 }
 function deskBubble(x, y, str, who, size, o = {}) {
   const save = [OX, OY]; OX = OY = 0;
-  const w = o.w ?? size.w, head = !!o.head, h = size.h + (head ? DESK_HEAD : 0), fill = who === 'Babe' ? HER.fill : P.s2;
+  const w = o.w ?? size.w, head = !!o.head, h = size.h + (head ? DESK_HEAD : 0), fill = who === 'Jessie' ? HER.fill : P.s2;
   const t = o.tail != null ? o.tail - x : null, e = deskEdge(w, h, t);
   for (let k = 0; k < e.length; k += 2) px(x + e[k], y + e[k + 1], P.void);
   rrI(x, y, w, h, 4, fill);
@@ -251,7 +251,7 @@ function banner(b, y) {
   rrI(6, y, PH.sw - 12, h, 6, P.s1); rrI(6, y, PH.sw - 12, 1, 0, P.s3);
   const ic = b.app === 'msg' ? P.g5 : P.s4;
   rrI(10, y + 4, 11, 11, 3, ic); gl(b.app === 'msg' ? PG.bubble : PG.brief, 13, y + 7, P.moon);
-  tx(b.who, 25, y + 4, whoCol(b.who)); if (b.who === 'Babe') gl(PG.heart, 25 + measure(b.who, 'tiny') + 2, y + 5, whoCol('Babe'));
+  tx(b.who, 25, y + 4, whoCol(b.who)); if (b.who === 'Jessie') gl(PG.heart, 25 + measure(b.who, 'tiny') + 2, y + 5, whoCol('Jessie'));
   tx(b.app === 'msg' ? 'Messages' : 'Work', PH.sw - 10, y + 4, P.s4, { align: 'r' });
   lines.forEach((l, k) => tx(l, 25, y + 12 + k * 8, P.u6));
   return h;
@@ -262,7 +262,7 @@ function chatHead(who, av, left, total, sub, time) {
   flatBg(54);
   statusBar({ time });
   gl(PG.back, 6, 22, P.moon); avatar(av, 56, 25, 9);
-  if (who === 'Babe') tx('Babe ♥', 56, 37, whoCol('Babe'), { align: 'c' }); else txWho(who, 56, 37, P.moon, { align: 'c' });
+  if (who === 'Jessie') tx('Jessie ♥', 56, 37, whoCol('Jessie'), { align: 'c' }); else txWho(who, 56, 37, P.moon, { align: 'c' });
   if (sub) txWho(sub, 56, 45, P.s5, { align: 'c' });   // The Boys' members, each in his colour
   if (left != null) { timerBar(61, left, total); return 68; }
   return 56;
@@ -289,7 +289,7 @@ PHONE_SCREENS.boss = (t, o) => {
 };
 PHONE_SCREENS.her = (t, o) => {
   const total = 8, left = total - (t % total);
-  const y0 = chatHead('Babe', 'babe', left, total, 'Messages');
+  const y0 = chatHead('Jessie', 'babe', left, total, 'Messages');
   thread([['l', 'dinner was nice ♥', HER], ['r', 'it was ♥'], ['l', 'are you coming to bed?', HER], ['l', 'babe', HER], ['l', 'its really late', HER], ['l', 'hello??', HER]], y0, 190);
   pill('Five more minutes, love ♥', 196);
   homeBar();
@@ -340,7 +340,7 @@ PHONE_SCREENS.boys = (t, o) => {
 const KB_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 PHONE_SCREENS.texting = (t, o) => {
   const msg = 'what are you watching? save me a spot', T = t % 6, n = Math.min(msg.length, Math.floor(T * 11)), sent = T > 4;
-  const y0 = chatHead('Babe', 'babe', null, null, 'Messages');
+  const y0 = chatHead('Jessie', 'babe', null, null, 'Messages');
   const th = [['l', 'are you coming to bed?', HER], ['r', 'Five more minutes, love ♥'], ['l', 'ok but 10 min', HER]];
   if (sent) th.push(['r', msg]);
   thread(th, y0, sent ? 136 : 144);
@@ -433,14 +433,14 @@ function deskScreen(st, t) {
     for (let k = 0; k < 12; k++) { const x = (k * 23 + 5) % 56 + 4, y = (k * 37 + 11) % 60 + 12; if (y > 24) px(x, y, k % 4 ? P.d5 : P.moon); }
     mini();
     tx(st.clockShort || '20:15', 32, 12, P.moon, { align: 'c', f: 'tinyL' });
-    const bn = st.banners || [{ app: 'msg', who: 'Babe', what: 'are you coming to bed?' }];
+    const bn = st.banners || [{ app: 'msg', who: 'Jessie', what: 'are you coming to bed?' }];
     let y = 27;
     for (const b of bn.slice(0, 2)) {
-      const who = b.app === 'work' ? 'boss' : b.who === 'Babe' ? 'babe' : /Boys/.test(b.who) ? 'boys' : null;
+      const who = b.app === 'work' ? 'boss' : b.who === 'Jessie' ? 'babe' : /Boys/.test(b.who) ? 'boys' : null;
       const [fill, ink] = who ? DESK_WHO[who] : [P.s1, P.moon];
       rrI(4, y, 56, 18, 4, fill);
       if (who === 'babe') gl(PG.heart, 7, y + 3, P.moon); else if (who === 'boss') gl(PG.brief, 7, y + 3, P.s2); else if (who === 'boys') { disc(8, y + 5, 1.5, P.moon); disc(11, y + 4, 1.5, P.moon); disc(14, y + 5, 1.5, P.moon); } else rrI(7, y + 3, 5, 5, 1, P.s4);
-      tx(who === 'babe' ? 'Babe' : b.who, 16, y + 2, ink);
+      tx(who === 'babe' ? 'Jessie' : b.who, 16, y + 2, ink);
       tx(fitT(b.what, 50), 7, y + 10, ink);
       y += 21;
     }
@@ -521,7 +521,7 @@ PHONE_SCREENS.dead = (t, o) => {
   // the cable, waiting
   rrI(54, 100, 3, 10, 0, P.s3); rrI(52, 110, 7, 6, 1, P.s4); rrI(55, 116, 1, 16, 0, P.s3);
   tx('0%', 56, 140, P.crimson, { align: 'c', f: 'tinyL' });
-  ['Dead. No calls, no texts,', 'no Home app.', 'If Mom calls, she gets', 'Babe instead.'].forEach((l, k) => tx(l, 56, 158 + k * 8 + (k > 1 ? 4 : 0), k > 1 ? P.s4 : P.s5, { align: 'c' }));
+  ['Dead. No calls, no texts,', 'no Home app.', 'If Mom calls, she gets', 'Jessie instead.'].forEach((l, k) => tx(l, 56, 158 + k * 8 + (k > 1 ? 4 : 0), k > 1 ? P.s4 : P.s5, { align: 'c' }));
   rrI(10, 209, PH.sw - 20, 12, 6, P.copper); rrI(10, 208, PH.sw - 20, 12, 6, P.gold); tx('Charge it · 15 s away', 56, 211, P.void, { align: 'c' });
   tx('+40%', 56, 224, P.s4, { align: 'c' });
 };
@@ -898,7 +898,7 @@ let PH_PHOTOS = [];   // the crops the screen asked for, painted after the phone
 
 // her thread, kept for good: Sunday's and tonight's (the page's demo)
 const HER_THREAD = [
-  ['date', 'Sunday'], ['photo', 'duvet'], ['l', 'its cold'], ['l', 'come warm me up'], ['r', '5 min ♥'], ['sys', 'Babe unsent a photo.'], ['l', 'ok goodnight then'],
+  ['date', 'Sunday'], ['photo', 'duvet'], ['l', 'its cold'], ['l', 'come warm me up'], ['r', '5 min ♥'], ['sys', 'Jessie unsent a photo.'], ['l', 'ok goodnight then'],
   ['date', 'Today 23:12'], ['l', 'going to bed'], ['l', 'dont stay up too late'], ['r', 'one more floor ♥'],
   ['date', '00:41'], ['photo', 'jersey'], ['l', 'stole your jersey'],
 ];
@@ -957,7 +957,7 @@ function newestChip(y1) {
   hit(PH.sw - 26, y1 - 14, 19, 14, 'phScroll', 'end');
 }
 function herChat(t, o = {}) {
-  const y0 = chatHead('Babe', 'babe', null, null, 'Messages', '00:44');
+  const y0 = chatHead('Jessie', 'babe', null, null, 'Messages', '00:44');
   const items = o.items || HER_THREAD, end = o.end ?? items.length - 1;
   herThread(items, y0 + 2, 198, end, t);
   if (end < items.length - 1) newestChip(198);   // scrolled back: the way down to the newest
@@ -974,7 +974,7 @@ PHONE_SCREENS.photo = (t, o) => herChat(t, { items: [...HER_THREAD.slice(0, -2),
 // straight away (her text, The Boys' text); the back chevron in a chat comes here. Her chat is kept for good; The
 // Boys' chat shows the last minigame's exchange, with Raid night? at the bottom.
 const MSG_ROWS = [
-  { who: 'Babe', av: 'babe', last: 'stole your jersey', time: '00:41', unread: 1, her: true },
+  { who: 'Jessie', av: 'babe', last: 'stole your jersey', time: '00:41', unread: 1, her: true },
   { who: 'The Boys (3)', av: 'boys', last: "Mike: fine, raid's on without you", time: '23:06' },
 ];
 function msgList(t, o = {}) {
@@ -984,7 +984,7 @@ function msgList(t, o = {}) {
     const y = 46 + k * 34;
     if (o.tap === k && (t % 2) > 0.9) rrI(3, y - 2, PH.sw - 6, 32, 6, P.s1);
     avatar(r.av, 18, y + 13, 10);
-    if (r.her) tx('Babe ♥', 33, y + 4, whoCol('Babe')); else txWho(r.who, 33, y + 4, P.moon);
+    if (r.her) tx('Jessie ♥', 33, y + 4, whoCol('Jessie')); else txWho(r.who, 33, y + 4, P.moon);
     tx(r.time, PH.sw - 7, y + 4, r.unread ? P.d6 : P.s4, { align: 'r' });
     txWho(fitT(r.last, PH.sw - 52), 33, y + 14, r.unread ? P.moon : P.s5, { lead: true });
     if (r.unread) { disc(PH.sw - 12, y + 18, 4.5, P.d6); tx(String(r.unread), PH.sw - 12, y + 16, P.void, { align: 'c' }); }
@@ -1031,8 +1031,8 @@ function photoWindow(ctx, key, t, o = {}) {
   let L = smLayer(640, 360, () => {
     shadowFlatSm(x + 2, y + 3, w, h);
     smGlass(x, y, w, h);
-    text('Babe', x + 6, y + 4, 'tiny', P.d6);
-    const hx = x + 6 + measure('Babe', 'tiny') + 3; for (const [a, b] of [[0, 1], [1, 0], [2, 1], [3, 0], [4, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [1, 3], [2, 3], [3, 3], [2, 4]]) putI(hx + a, y + 4 + b, P.d6);
+    text('Jessie', x + 6, y + 4, 'tiny', P.d6);
+    const hx = x + 6 + measure('Jessie', 'tiny') + 3; for (const [a, b] of [[0, 1], [1, 0], [2, 1], [3, 0], [4, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [1, 3], [2, 3], [3, 3], [2, 4]]) putI(hx + a, y + 4 + b, P.d6);
     text(o.time || '00:41', x + w - 18, y + 4, 'tiny', P.s5, { align: 'r' });
     smClose(x + w - 13, y + 2);
     rectI(x + 5, y + 15, SELFIE_W + 2, SELFIE_H + 2, P.s2);
@@ -1109,7 +1109,7 @@ const LIVE = {
   },
   // her text opens her chat straight away: the thread kept for good, her new ones, the one reply
   her(t, v) {
-    const y0 = chatHead('Babe', 'babe', v.left, v.total, 'Messages', v.time); backHit('closeGame');
+    const y0 = chatHead('Jessie', 'babe', v.left, v.total, 'Messages', v.time); backHit('closeGame');
     if (herThread(v.items, y0 + 2, 192, v.items.length - 1, t, v.scroll || 0, v.drag) > 0.5) newestChip(192);
     const h = pill('Five more minutes, love ♥', 196); hit(8, 196, PH.sw - 16, h - 2, 'textReply');
     homeBar(); homeHit('closeGame');
@@ -1188,7 +1188,7 @@ const LIVE = {
     v.rows.forEach((r, k) => {
       const y = 46 + k * 34;
       avatar(r.av, 18, y + 13, 10);
-      if (r.her) tx('Babe ♥', 33, y + 4, whoCol('Babe')); else txWho(r.who, 33, y + 4, P.moon);
+      if (r.her) tx('Jessie ♥', 33, y + 4, whoCol('Jessie')); else txWho(r.who, 33, y + 4, P.moon);
       tx(r.time, PH.sw - 7, y + 4, r.unread ? P.d6 : P.s4, { align: 'r' });
       txWho(fitT(r.last, PH.sw - 52), 33, y + 14, r.unread ? P.moon : P.s5, { lead: true });
       if (r.unread) { disc(PH.sw - 12, y + 18, 4.5, P.d6); tx(String(r.unread), PH.sw - 12, y + 16, P.void, { align: 'c' }); }
@@ -1245,7 +1245,7 @@ const LIVE = {
   },
   // her chat, kept for good: scroll a bubble at a time (wheel), back to the newest, Text her
   babe(t, v) {
-    const y0 = chatHead('Babe', 'babe', null, null, 'Messages', v.time); backHit('phApp', 'messages');
+    const y0 = chatHead('Jessie', 'babe', null, null, 'Messages', v.time); backHit('phApp', 'messages');
     if (v.items.length) { if (herThread(v.items, y0 + 2, 198, v.items.length - 1, t, v.scroll || 0, v.drag) > 0.5) newestChip(198); } else tx('No messages yet.', 56, 120, P.s4, { align: 'c' });
     action(v.action, 203, t);
     homeBar(); homeHit('preMenu');
@@ -1259,7 +1259,7 @@ const LIVE = {
   },
   // sending: the message types itself (hands busy), then Delivered and the phone goes down
   texting(t, v) {
-    const y0 = chatHead(v.who === 'boys' ? 'The Boys (3)' : 'Babe', v.who === 'boys' ? 'boys' : 'babe', null, null, 'Messages', v.time); backHit('preCancel');
+    const y0 = chatHead(v.who === 'boys' ? 'The Boys (3)' : 'Jessie', v.who === 'boys' ? 'boys' : 'babe', null, null, 'Messages', v.time); backHit('preCancel');
     const n = Math.min(v.msg.length, Math.floor(v.k * 1.3 * v.msg.length)), sent = v.k * 1.3 >= 1;
     const items = sent ? [...v.items, ['r', v.msg]] : v.items;
     if (items.length) herThread(items, y0 + 2, sent ? 136 : 144, items.length - 1, t);

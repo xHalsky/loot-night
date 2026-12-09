@@ -17,7 +17,7 @@ VIEW = """(hide) => {
   const P = L.prologue, img = P.pic('intro_scene_default');
   const when = { week: 'WEEK 1', day: 'Tuesday', time: '23:40', today: 1, stars: [3, 0, 0, 0, 0, 0, 0], hide: hide.when };
   const her = { portrait: { img, sx: 188, sy: 66 }, mood: 'annoyed', activity: 'her tea', hearts: 3, goodwill: 0.5, gwMarks: [0.4, 0.6], where: 'Kitchen', hide: hide.her };
-  const c = P.frame({ img, imgFrom: null, k: 1, plate: 'Kitchen', when, her, say: { who: 'Babe', line: 'Come to bed soon.', n: 99, done: true, t: 0, sub: '' }, menu: null, fade: 0 });
+  const c = P.frame({ img, imgFrom: null, k: 1, plate: 'Kitchen', when, her, say: { who: 'Jessie', line: 'Come to bed soon.', n: 99, done: true, t: 0, sub: '' }, menu: null, fade: 0 });
   return c.toDataURL();
 }"""
 

@@ -78,7 +78,7 @@ export function textsWake(): { banners: { app: 'msg' | 'work'; who: string; what
   if (!ban.length || !phoneUp() || (!ups.length && lit <= 0)) return null;
   const b = ban.slice().reverse();
   return {
-    banners: b.map(x => x.chat === 'work' ? { app: 'work' as const, who: 'Boss', what: x.text } : x.chat === 'boys' ? { app: 'msg' as const, who: 'The Boys', what: `${x.who}: ${x.text}` } : { app: 'msg' as const, who: 'Babe', what: x.text }),
+    banners: b.map(x => x.chat === 'work' ? { app: 'work' as const, who: 'Boss', what: x.text } : x.chat === 'boys' ? { app: 'msg' as const, who: 'The Boys', what: `${x.who}: ${x.text}` } : { app: 'msg' as const, who: 'Jessie', what: x.text }),
     tint: b[0].chat,
   };
 }

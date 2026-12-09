@@ -55,7 +55,7 @@ async def main():
         # a text face up: the screen is Banners from the same frame (the state fed to the renderer), and the burst is placed
         st0 = await pg.evaluate("() => { const L = window.__lootnight; L.texts.in('Billy','boys','raid at 11? need a carry for the tower'); return L.desk.view().phone }")
         check(st0 == 'lock', f'a face-up text: the desk screen is Banners (lock) in the same frame ({st0})')
-        await ev("L.texts.in('Mike','boys','im in'); L.texts.in('Babe','babe','are you coming to bed?', true); 0")
+        await ev("L.texts.in('Mike','boys','im in'); L.texts.in('Jessie','babe','are you coming to bed?', true); 0")
         v = await ev("L.texts.view()")
         check(len(v) == 3 and [x['head'] for x in v] == [True, True, True], 'three bubbles up, a header on each sender')
         with_b = await pg.evaluate(FT)
@@ -79,7 +79,7 @@ async def main():
         check(max(stk['box'][1], 0) >= geom['task'][3], f'the stack starts under the taskbar ({stk["box"][1]} >= {geom["task"][3]})')
         # a fourth text: the oldest goes
         await ev("L.texts.in('Lance','boys','bring the fuel'); 0"); await pg.wait_for_timeout(400)
-        v = await ev("L.texts.view()"); check([x['who'] for x in v] == ['Mike', 'Babe', 'Lance'], f'the 4th text pushes the oldest out {[x["who"] for x in v]}')
+        v = await ev("L.texts.view()"); check([x['who'] for x in v] == ['Mike', 'Jessie', 'Lance'], f'the 4th text pushes the oldest out {[x["who"] for x in v]}')
         stk = (await ev("L.pk.deskGeom()"))['stack']; rects = [[x, y, x + w, y + h] for x, y, w, h in stk['blocks']]
         check(not any(poly_hits_rect(quad, r) for r in rects), 'still clear of the keyboard with the new burst')
         # the screen is lit: the phone's lit lock screen is brighter than its dark glass was
@@ -93,7 +93,7 @@ async def main():
         await ev("n.preMenu = null; 0")
         # her text waiting for an answer: the gold timer chip
         await ev("n.interrupts = []; n.phApp = 'home'; 0")
-        await ev("L.texts.in('Babe','babe','are you coming to bed?', true); 0")
+        await ev("L.texts.in('Jessie','babe','are you coming to bed?', true); 0")
         await pg.wait_for_timeout(200)
         await pg.screenshot(path='test/shots/textbubbles_chip.png')
         await ev("n.phoneDown = 5; 0")
@@ -135,7 +135,7 @@ async def main():
         check(call > dark * 1.25 and call > lit * 2, f'and the screen lights at full strength ({dark:.1f} dark, {lit:.1f} dimmed, {call:.1f} call)')
         await ev("n.interrupts = []; 0")
         # her waiting text: dimmed while her bubble is up, full once it fades (the screen is the reminder then)
-        await ev("n.interrupts.push({kind: 'text', t: 90, max: 90, msgs: ['are you coming to bed?'], pend: [], pingAt: -9}); L.texts.in('Babe', 'babe', 'are you coming to bed?', true); 0"); await pg.wait_for_timeout(300)
+        await ev("n.interrupts.push({kind: 'text', t: 90, max: 90, msgs: ['are you coming to bed?'], pend: [], pingAt: -9}); L.texts.in('Jessie', 'babe', 'are you coming to bed?', true); 0"); await pg.wait_for_timeout(300)
         check(await ev("L.desk.view().dim") is True, 'her waiting text with its bubble up: dimmed')
         her_dim = lum(await pg.screenshot(), *box)
         await pg.wait_for_timeout(int((3.5 + 0.06 * 22 + 0.3 + 0.6) * 1000))
@@ -159,7 +159,7 @@ async def main():
             await pp.evaluate(GO, 'newGame'); await pp.wait_for_timeout(200); await pp.evaluate(GO, 'howtoClose')
             await evv("g.realLifeOff = false; n.phoneDown = 0; n.interrupts = []; n.noise = 0; 0")
             if kind == 'desk':
-                await evv(f"L.texts.in('Babe','babe','{TXT}'); 0"); await pp.wait_for_timeout(500)
+                await evv(f"L.texts.in('Jessie','babe','{TXT}'); 0"); await pp.wait_for_timeout(500)
                 blk = (await evv("L.pk.deskGeom().stack"))['blocks'][-1]
             else:
                 await evv(f"g.herThread = [{{s: 'l', text: '{TXT}', night: g.nightsPlayed, day: g.day ?? g.nightsPlayed, clock: Math.floor(n.clock)}}]; n.preMenu = 'phone'; n.phApp = 'babe'; 0"); await pp.wait_for_timeout(600)

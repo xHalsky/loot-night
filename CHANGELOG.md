@@ -3,6 +3,37 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.231.0 (2026-12-09)
+
+J1, Jessie: her name in every label, and the boys' line swaps (#329; spec `claude/loot-night-her.md`, copied to
+`docs/design/jessie.md`; with it `docs/design/evenings.md` and `docs/design/jessie-lines.md`).
+
+Pawel decided (2026-12-09): her name is Jessie, fixed, in the UI instead of Babe and in his mouth when it matters; he can still say
+babe; the boys never give bad relationship tips; "curfew" goes.
+
+- **Her name** replaces "Babe" as a label, header, contact and speaker: her panel's header; the phone's contact, her chat header,
+  avatar label and lock-screen banners; "Jessie unsent a photo."; the desk's text bubbles ("Jessie" with her heart); the caught,
+  cuddle and lean-in windows' name tabs; the scene frame's card (JESSIE) and dialogue tab; the opener's speaker; the dead phone's
+  "If Mom calls, she gets Jessie instead."; the feed's "[Phone] Jessie: ...". Her window labels lose the word: TOWEL!, WINE?
+  (and the heard line). Kept, as the spec says: her lines that call him babe ("Babe? It's nine.", "Babe... come to bed.",
+  "Baaabe.", the hall's "BABE?", "Babe, towel!" in her voice) and his passing "Coming, babe". Code ids (`'babe'`) stay.
+- **The fit** (the spec's assumption, verified): "Jessie" is 40 px in the head font (Babe 32) and 22 px in Tiny5 (Babe 17); it fits
+  every slot at native size, "JESSIE" on the scene frame's card included, and "Jessie unsent a photo." (76 px). Stills at x2 and x3:
+  `test/scripts/jessie_stills.py` (test/shots/jessie_*).
+- **The boys' swaps** (her.md §5, live data grepped):
+  | Swap | Here |
+  |---|---|
+  | Tuesday 20:00, Billy "no curfew tonight. play till you drop lol" | done: "no early night tonight. play till you drop lol" |
+  | Lance away, "he's gone quiet. she's winning." | done: "he's gone quiet. good for him." (party-lines.md, regenerated) |
+  | Lance away again, "she's persistent. so are you." | done: "she misses you. so do i. a bit." |
+  | Week one's end, Mike "tell her its a work trip" -> Lance "take her out saturday. then we raid." | already done another way (0.217.1, "dutch probably already thinking of new excuses"); Lance's line not added: it would be a fourth bubble (flagged) |
+  | Tuesday 20:00, Mike "hold your door open longer..." (cut) | already gone |
+  | The replay's chat, Mike "tab out BEFORE she opens the door this time" | not found (the replay's Mike line is "she pulled the plug? mid-raid??") |
+- **Guardrail flags** (listed, not rewritten): Billy's "afk 5 min. real life aggro." when she comes to the door (her as an enemy,
+  if only a gamer's word); Lance's Saturday "she's bored. you're the entertainment.".
+- New `test/jessie.ts`: no string literal in `src/` uses "Babe" or "BABE" as her name or label (her own lines to him and his
+  "Coming, babe" allowed). The party-lines check: 0 failures. Sims byte for byte the same. Tests renamed with her.
+
 ## 0.230.0 (2026-12-09)
 
 Her lines that didn't fit the answer table or the guardrails, rewritten, and every answer in the playtest log (#328, #327). Pawel decided: rewrite them with my own

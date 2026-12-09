@@ -1,0 +1,134 @@
+# Time with Jessie (the evenings, her notes, her texts, her mornings)
+
+Copied from the project doc `claude/loot-night-evenings.md` in 0.231.0. Status: **approved by Paweł 2026-12-09 14:49**
+(sections 0 to 7). The lines are in `jessie-lines.md`. Guardrails: `jessie.md` §3 apply to every line. Built after her asides
+(`her-asides.md`): the evening's trade copies their rule, and her memory reads their promises and rude answers.
+`claude/loot-night-decisions.md` wins over this. What the build did differently is in **As built** at the end.
+
+## 0. Paweł decided (2026-12-09)
+
+- **14:38:** her name is **Jessie**.
+- **14:49:**
+  - **The evening is approved** as restructured: a short scene before each night from Tuesday, in the scene frame.
+    It opens with her callback to last night, then her bit of life, one choice with a trade, then she sends you off.
+    Tuesday, Thursday and Saturday carry her week's arc. Wednesday and Friday draw from a pool. Sunday is fixed.
+    No repeats in a save.
+  - **Her sticky note:** one a night on the monitor. **A click zooms it into a bigger, more detailed card to read;
+    another click anywhere closes it and removes the note from the monitor.**
+  - **Texts about her own life** are approved.
+  - **She remembers** (running counts in her lines) is approved. **"Q4" changes globally** in everything the player
+    sees: it doesn't explain itself to people who don't work with quarterly reports.
+  - **One line of hers on the morning screen** is approved.
+  - **The after-playtest and parked ideas are approved** as plans: they go on the parking list (§7).
+- **14:55:** her asides (approved 2026-12-07, not yet built) are built first, refined for Jessie.
+
+## 1. Why (the research, short)
+
+Monster Prom: random for flavour, never for rewards. Dream Daddy: the everyday moments carry the relationship.
+Hatoful Boyfriend: sincere, with seeds for a later reveal. Sucker for Love: one love interest lets us go deep.
+Colonel Sanders: zany without sincerity fails. So the comedy is his; Jessie is played sincere.
+
+## 2. The evening
+
+### When it plays
+- **After the morning's Continue (or the title's Continue into a night), before the night's launch.** Tuesday to
+  Sunday. Monday has the opener instead; "Monday, again" has no evening.
+- **Once per night played:** a reload before the launch shows the same scene again; after the launch it's done.
+- The tester's Skip intro skips it. Bots and sims skip it (they take the quick answer's effect, which is none).
+
+### Its shape
+1. **The caption:** the day and the time ("Thursday, 19:55") in the When card.
+2. **Her callback:** one line from her memory (`jessie-lines.md` §2).
+3. **The scenario:** two or three lines (§3 to §5 of the lines doc).
+4. **One choice:** three pink answers in the menu, each with its second line, as her asides: warm, quick, rude.
+5. **Her reaction** to the answer, then **her send-off** line. Then the frame fades to void and the launch starts.
+
+About 30 to 40 s at reading pace. Every line is hurried by a click, Space or Enter (the opener's rules). No skip
+button. The typing blip as the opener.
+
+### The trade (one table, like her asides)
+| Answer | Pill's second line | Effect |
+|---|---|---|
+| Warm | "she's happier · starts 15 min late" | Goodwill `EVENING_WARM_GOODWILL` (*start*: half of `GOODWILL_CHAT`); the night's clock starts `EVENING_WARM_DELAY_MIN` (*start* 15) game minutes later |
+| Quick | "on time" | nothing |
+| Rude | "on time · she's hurt" | Mood as a rude aside (`ANSWER_RUDE_MOOD`); counts as a rude answer in her memory |
+
+On the choice, her card's hearts or Goodwill bar tick to the new value (the effect is shown, not told).
+
+### Slots and the deck
+- **Tuesday, Thursday, Saturday:** her week's arc, the presentation (lines doc §3). The arc moves on whatever you answer;
+  Saturday's version depends on Tuesday's and Thursday's answers.
+- **Wednesday, Friday:** a scene from the pool (lines doc §4), drawn from a deck kept in the save, never repeated in it,
+  on its own dice (never the game's stream).
+- **Sunday:** fixed (lines doc §5).
+- **A replayed night** ("Tuesday, again") gets a pool scene and the déjà-vu callback. An arc beat already shown never
+  repeats; the arc carries on from where it is.
+- If the pool runs out (a long replay streak), the evening is skipped.
+
+### The frame
+- The scene frame as built (0.200.0 to 0.203.0). Her card shows her real stats at the start of the night.
+- Her name on the card and the dialogue tab is JESSIE / Jessie.
+- **Pictures:** 8 expression slots (neutral, smile, smirk, tired, upset, laughing, teasing, sleepy) on one couch picture,
+  swapped with the existing 0.3 s dissolve. Until Paweł draws them, every slot falls back to the two placeholders
+  (smirk for smirk and teasing, the default for the rest). No new AI pictures.
+- The location plate stays LIVING ROOM. The week strip's stars stay as built (TBD, Paweł).
+
+## 3. Her sticky note
+
+- **One a night, Tuesday to Sunday,** stuck on the monitor's bezel at the night's start (lines doc §6 picks it).
+- **On the bezel:** a small square in her colours (her palette's pink paper, a darker pink edge, a few unreadable scribble
+  lines). Hover: the pointer's "can click".
+- **Click:** it zooms to a card over the middle of the screen, about 160 x 120 (a whole-number size; the builder picks
+  the exact one), her pink paper, her line in the atlas's dialogue font, "J" in the corner, a slight tilt drawn in pixels
+  (no rotation of a bitmap). It grows from the note's spot in about 0.2 s, stepped, no alpha.
+- **Another click anywhere closes it and the note is gone from the monitor** for the night (it peels off). That click
+  does nothing else. Esc closes it too (the layer stack).
+- **Real life doesn't pause:** the night runs under the card. Unread, the note stays on the bezel all night.
+- Logged: shown, read (and when).
+
+## 4. Her life texts
+
+- **1 or 2 a night, Tuesday to Sunday,** through her existing text system and its bubbles over the phone (so a face-up
+  buzz is Noise, as for every text). Lines doc §7, tagged by her activity: sent only while she is doing that thing,
+  never while asleep, never during a visit.
+- **No answer needed and no cost for ignoring.** No timer chip. They stay in her chat's history.
+- Spacing: never within 3 game minutes of another text of hers.
+
+## 5. She remembers
+
+The save keeps a few counts this week: nights of "work" (each night past the Monday turn), catches, promises kept and
+broken (the asides' `bed` promise), rude answers (asides, chat visits, the lap sit, the evening), nights to dawn,
+unplugs. Her evening callbacks and sticky notes read them (lines doc §2, §6). Numbers she says are true. The counts reset
+when a new week starts.
+
+## 6. Her morning line
+
+- **One line of hers on the morning screen**, typed with the blip, in her dialogue style (her name tab, her paper). The
+  builder fits it to the morning screen's layout and posts stills.
+- **Picked by how the night ended** (lines doc §8): the plug, catches, her Mood, dawn, bed, the Sweet star. The evening's
+  callback reads her memory instead, so the two never say the same thing.
+
+## 7. After the playtest, and parked (approved as plans; on the parking list)
+
+- **After the first playtest:** the evening sets the night's conditions from existing knobs (an early meeting, a bad day,
+  her show's finale); a Saturday date-night minigame.
+- **Parked behind the gate:** her contact card filling with facts learned in the evenings; zmora tells planted in the
+  evenings ("Jessica"); arcs over several weeks.
+
+## 8. The "Q4" rename (player-facing only)
+
+- **The player never reads "Q4".** The thing you type into is **the report**; its file is **Sales Report.xls**; in her and
+  the boys' mouths it's "the report" or "spreadsheets".
+- **Code keeps `q4`** as a code name, like `cash` for dollars: renaming identifiers is churn with no player value.
+- Lines doc §9 has the table of known strings; the full list is in the CHANGELOG (J2).
+
+## 9. Bots, sims, checks
+
+- Bots and sims skip the evening and take no effect: the seeded sims (good and idle, seeds 1 to 3, a 3-night run) are byte
+  for byte the same. **A second run** with a bot that always answers warm reports the diffs (Mood, Goodwill, stars, depth)
+  for Paweł.
+- Notes, life texts and the morning line are non-gameplay: sims byte for byte the same.
+
+## As built
+
+Filled in as J1 to J6 land.

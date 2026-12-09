@@ -16,7 +16,7 @@ export const FIRST_CHAT: [string, string][] = [   // by stage (CHAT_LAUNCH_STAGE
 /** Their chat at 20:00, week one from Tuesday: one bubble each, the three of them in turn. Banter about her and the
  *  raid, never how to play (#141, Paweł): the How-to cards teach tonight's new things. */
 export const NIGHT_CHAT: Record<string, [string, string][]> = {
-  Tuesday: [['Billy', 'no curfew tonight. play till you drop lol'], ['Mike', 'is she still doing the yoga thing in the living room?'], ['Lance', 'yoga. on a raid night. bold.']],
+  Tuesday: [['Billy', 'no early night tonight. play till you drop lol'], ['Mike', 'is she still doing the yoga thing in the living room?'], ['Lance', 'yoga. on a raid night. bold.']],
   Wednesday: [['Billy', 'my mom called me four times today. FOUR.'], ['Lance', "we'll call you mid-raid. as is tradition"], ['Mike', 'tell her i said hi. she still mad about last week?']],
   Thursday: [['Mike', 'your dog barked at me through the mic last time. i felt judged'], ['Billy', "goblin fuel restock day. i'm on can three already"], ['Lance', "my phone's at 4%. if i die, it was the phone"]],
   Friday: [['Lance', 'friday. everyone in my flat is asleep but me'], ['Billy', 'friday. dutch is on thin ice. again'], ['Mike', "witching hour at 1. i've seen drops you wouldn't believe"]],

@@ -78,7 +78,7 @@ async def main():
         await pick_up(); check(any(h['act'] == 'charge' for h in await hits()), 'dead in your hand: Charge it'); await shot('11_dead')
         mood = await ev("n.mood"); await ev("n.phoneScript=[{kind:'mom', at: 0, done:false}]; n.threat = 999; 0")
         await go('preMenu'); await pg.wait_for_timeout(400)
-        check(await ev("n.phoneScript[0].done") and await ev("n.mood") > mood and not await ev("n.interrupts.length"), 'dead: Mom\'s call counts as ignored (she calls Babe)')
+        check(await ev("n.phoneScript[0].done") and await ev("n.mood") > mood and not await ev("n.interrupts.length"), 'dead: Mom\'s call counts as ignored (she calls Jessie)')
         await pick_up(); await tap('charge')
         check(await ev("n.pre && n.pre.id") == 'charge' and await ev("n.pre.away"), 'Charge: away from the PC'); await shot('12_charging', 600)
         await ev("n.pre.t = 0.01; 0"); await pg.wait_for_timeout(400)

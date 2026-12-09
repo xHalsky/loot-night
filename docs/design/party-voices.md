@@ -158,7 +158,7 @@ The samples that checked the voices are the opening rows of each group in the li
   seconds left. It goes with the bubble: the lock screen's banners go on showing her text until it is answered or times
   out.
 - **As built** (`systems/texts.ts`, `render/deskView.ts`, `desk.js` `textBubbles`/`tbPlace`, `phone.js` `deskBubble`):
-  - Who sends: her interrupt texts and her replies (Babe), the boss's texts (Boss), and every line the boys post in
+  - Who sends: her interrupt texts and her replies (Jessie), the boss's texts (Boss), and every line the boys post in
     their chat (Billy, Mike, Lance, in their colours). Courier, Mom and the boys' calls are calls: they ring, no bubble.
   - A click on a bubble opens the phone at its chat (her chat or The Boys); a click on the phone while one is up opens the
     newest one's. A pending interrupt wins, as before: the click answers it. Picking the phone up clears the bubbles.

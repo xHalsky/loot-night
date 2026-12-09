@@ -60,7 +60,7 @@ function deskPhone0(n: ReturnType<typeof N>, it: ReturnType<typeof N>['interrupt
   if (it && CALLS.has(it.kind)) return { phone: 'call', caller: CALLER[it.kind], ringLeft: it.t };
   // dim: while a bubble is up the screen is only a hint of the sender's colour (§D, 0.208.0); her waiting text holds it lit
   // after the bubbles go, at full strength (by then the screen is the reminder)
-  if (it) return { phone: 'lock', tint: it.kind === 'boss' ? 'work' : 'babe', banners: it.msgs.map(m => ({ app: it.kind === 'boss' ? 'work' : 'msg', who: it.kind === 'boss' ? 'Boss' : 'Babe', what: m })), dim: textsUp() || undefined };
+  if (it) return { phone: 'lock', tint: it.kind === 'boss' ? 'work' : 'babe', banners: it.msgs.map(m => ({ app: it.kind === 'boss' ? 'work' : 'msg', who: it.kind === 'boss' ? 'Boss' : 'Jessie', what: m })), dim: textsUp() || undefined };
   const wake = textsWake();   // a text came in with nothing else holding the screen (The Boys' chat, her answers, away texts): the Banners state all the same
   if (wake) return { phone: 'lock', tint: wake.tint, banners: wake.banners, dim: true };   // the bubbles, then their 1.5 s tail: dimmed throughout
   return { phone: 'off' };

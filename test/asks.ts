@@ -47,7 +47,7 @@ ok(!realLifeFree(), 'in the bath: real life waits (no phone, no dog, no visits)'
 
 // --- the wine ---
 n = night(5); inBath('bath', 120); n.apt.wineAt = 110;
-run(10.1); ok(n.herAsk?.kind === 'wine' && n.apt.heardWhat === 'BABE, WINE?', '10 s in: "Babe, bring my wine?"');
+run(10.1); ok(n.herAsk?.kind === 'wine' && n.apt.heardWhat === 'WINE?', '10 s in: "Babe, bring my wine?"');
 const t0 = n.apt.t; run(3); ok(n.apt.t === t0, 'her bath waits while she asks');
 const g0 = S.g.goodwill; takeAsk();
 ok(!n.herAsk && n.pre?.id === 'wine' && n.pre.away && n.pre.max === T.WINE_AWAY_SEC, `Bring it to her: ${T.WINE_AWAY_SEC} s away from the PC`);

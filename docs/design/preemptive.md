@@ -38,7 +38,7 @@ Home app).
   `PRE_CALM_BREAK_NOISE` (70) ends it and she comes to check, so a calm does not make loud play free.
 - **Where they live.** In the phone. Charge is on the home screen's battery widget (from Thursday). Text her and
   Raid night? live **in Messages**. Tap the phone while nothing is on it (its label says "tap: text her"): it comes into
-  your hand (the same phone window as calls) at **Messages**, two chats: **Babe** (Text her) and **The Boys (3)**
+  your hand (the same phone window as calls) at **Messages**, two chats: **Jessie** (Text her) and **The Boys (3)**
   (Raid night?), each with its cost or why it's blocked. Tap a chat: the message types itself into that chat
   (`PRE_TEXT_SEC`, hands busy), "Delivered", then the phone goes down; her reply lights the desk phone later. No
   call or text arrives while the phone is in your hand. Only allowed while no visit is under way and your hands

@@ -279,7 +279,7 @@ function herUILive(st, t) {
   // `bare` panel skipped it, and the reused ImageData kept the last window's pixels there: a frozen question)
   {   // header over the dark wall: a rose heart and her name; her mood in a pill
     heart9(4, 4, true);
-    text('Babe', 14, 2, 'head', C9.pink, { shadow: C9.void });
+    text('Jessie', 14, 2, 'head', C9.pink, { shadow: C9.void });
     const [mc, mw] = MOOD9[st.mood] || MOOD9.happy, pw = measure(mw, 'tiny') + 8;
     win9(HP_W - 4 - pw, 3, pw, 10, { fill: C9.plum, hi: C9.purple, lo: C9.plum, edge: C9.purple });
     text(mw, HP_W - 4 - pw + 4, 5, 'tiny', mc);

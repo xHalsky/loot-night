@@ -120,7 +120,7 @@ function drawSceneFrame(v) {
       if (portrait) for (let j = 0; j < 40; j++) for (let i = 0; i < 40; i++) putI(px + i, py + j, SF_FACE_PIX);
       nx = R.x + 59;
     }
-    const bw = text('BABE', nx, R.y + 9, 'head', C9.plum); sfHeart(nx + bw + 7, R.y + 12, C9.rose);
+    const bw = text('JESSIE', nx, R.y + 9, 'head', C9.plum); sfHeart(nx + bw + 7, R.y + 12, C9.rose);
     if (!hd.mood) {
       const pw = measure(mw, 'tiny') + 14, px = R.x + R.w - 9 - pw;
       rectI(px, R.y + 9, pw, 16, C9.plum); frameI(px, R.y + 9, pw, 16, C9.void); text(mw, px + pw / 2 + 1, R.y + 14, 'tiny', mc, { align: 'c' });
@@ -158,7 +158,7 @@ function drawSceneFrame(v) {
     if (S0.sub) text(S0.sub, R.x + 18, R.y + 17 + 21, 'head', C9.brown);
     // her name on the pink tab, overlapping the window's top left
     rectI(30, 258, 92, 18, C9.rose); frameI(30, 258, 92, 18, C9.void); rectI(31, 259, 90, 1, C9.skin);
-    sfHeart(36, 264, C9.void, null); text(S0.who || 'Babe', 48, 262, 'head', C9.plum);
+    sfHeart(36, 264, C9.void, null); text(S0.who || 'Jessie', 48, 262, 'head', C9.plum);
     if (done && !S0.sub && (Math.floor(S0.t * 2) & 1) === 0) spr(R.x + R.w - 28, R.y + R.h - 22, SF_PLAY, { x: C9.rose });
   }
 

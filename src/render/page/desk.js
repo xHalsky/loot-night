@@ -499,7 +499,7 @@ function phone(st, t, lights) {
   } else if (S === 'lowbat') {
     const c = at(0, 0.4); lights.push({ x: c[0], y: c[1], r: 55, i: 0.35, c: [1.25, 0.75, 0.8] });
   } else if (S === 'lock') {
-    const bn = st.banners || [{ who: 'Babe' }], c = at(0, 0.4);
+    const bn = st.banners || [{ who: 'Jessie' }], c = at(0, 0.4);
     if (st.hover) {   // idle, pointed at: it wakes, and a gold chip says what a click does (the ringing chip, no seconds)
       const lab = 'pick up', [cx, cy] = at(0.35, -0.1), lw = measure(lab, 'tiny') + 8;
       rectI(cx - (lw >> 1), cy - 4, lw, 9, P.gold); for (const [a, b] of [[0, -4], [lw - 1, -4], [0, 4], [lw - 1, 4]]) putI(cx - (lw >> 1) + a, cy + b, -1);
@@ -507,7 +507,7 @@ function phone(st, t, lights) {
       const q = at(0.15, 0.55); smPtr(q[0], q[1]);
     }
     // the desk light takes the sender's tint: her pink, the boss's moss, The Boys' violet
-    const tint = { babe: [1.15, 0.85, 0.9], work: [0.85, 1.15, 0.9], boss: [0.85, 1.15, 0.9], boys: [1.0, 0.85, 1.3] }[st.tint] || (bn.some((b) => b.who === 'Babe') ? [1.15, 0.85, 0.9] : [0.9, 0.95, 1.1]);
+    const tint = { babe: [1.15, 0.85, 0.9], work: [0.85, 1.15, 0.9], boss: [0.85, 1.15, 0.9], boys: [1.0, 0.85, 1.3] }[st.tint] || (bn.some((b) => b.who === 'Jessie') ? [1.15, 0.85, 0.9] : [0.9, 0.95, 1.1]);
     lights.push({ x: c[0], y: c[1], r: 60, i: 0.35 * (st.dim ? TB_DIM_LIGHT : 1), c: tint });
   }
 }

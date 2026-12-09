@@ -8,15 +8,15 @@ export const PRO_TIME = '19:58';
 /** Under her question while the menu is up. */
 export const PRO_ASK = 'What do you say?';
 /** The script in order: her lines, then the choice (after line 2), then her answer to it, then the rest. */
-export const PRO_HEY: ProLine = { who: 'Babe', line: 'Hey, you. Long day?' };
-export const PRO_GUESS: ProLine = { who: 'Babe', line: 'Let me guess. The boys are online.' };
+export const PRO_HEY: ProLine = { who: 'Jessie', line: 'Hey, you. Long day?' };
+export const PRO_GUESS: ProLine = { who: 'Jessie', line: 'Let me guess. The boys are online.' };
 /** The choice: the two answers (index = pick). Nothing is kept from it (my call; it only changes line 4). */
 export const PRO_CHOICES = ['Raid night. A big one.', "Nope. Tonight's all yours."];
 export const PRO_ANSWER: ProLine[] = [
-  { who: 'Babe', line: 'Of course it is.' },
-  { who: 'Babe', line: "Liar. Billy's been texting you all evening.", pic: 'liar' },
+  { who: 'Jessie', line: 'Of course it is.' },
+  { who: 'Jessie', line: "Liar. Billy's been texting you all evening.", pic: 'liar' },
 ];
 export const PRO_AFTER: ProLine[] = [
-  { who: 'Babe', line: "Fine. One hour. Then you're mine." },
-  { who: 'Babe', line: "I'll be right here with my show." },
+  { who: 'Jessie', line: "Fine. One hour. Then you're mine." },
+  { who: 'Jessie', line: "I'll be right here with my show." },
 ];

@@ -48,7 +48,7 @@ n.threat += 120; updateSelfies(0.1); ok(photos().length === 1, 'opened: it stays
 
 // --- not opened ---
 n = night(4); sendSelfie('duvet'); n.threat += T.SELFIE_SEC - 1; updateSelfies(0.1); ok(photos().length === 1, '59 s: still there');
-n.threat += 1.5; updateSelfies(0.1); ok(!photos().length && S.g.herThread!.some(l => l.s === 'sys' && l.text === 'Babe unsent a photo.'), '60 s: "Babe unsent a photo."');
+n.threat += 1.5; updateSelfies(0.1); ok(!photos().length && S.g.herThread!.some(l => l.s === 'sys' && l.text === 'Jessie unsent a photo.'), '60 s: "Jessie unsent a photo."');
 
 // --- her gift in it ---
 n = night(4); n.wear.top = 'cathoodie'; sendSelfie('jersey'); ok(photos()[0].text === 'jersey:cathoodie', 'in her cat-ear hoodie (her gift tonight)');

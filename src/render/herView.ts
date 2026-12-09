@@ -118,7 +118,7 @@ function middle(hover: string) {
 function askWin() {
   const k = N().herAsk!, towel = k.kind === 'towel';
   return { win: {
-    label: towel ? 'BABE, TOWEL!' : 'BABE, WINE?', pink: true, right: `${Math.max(0, Math.ceil(k.t))} s`,
+    label: towel ? 'TOWEL!' : 'WINE?', pink: true, right: `${Math.max(0, Math.ceil(k.t))} s`,
     line: towel ? '"I forgot my towel. Bring me one?"' : '"Bring my wine? It\'s on the counter."',
     pills: [{ name: towel ? 'Bring her a towel' : 'Bring it to her', cost: `${askAwaySec(k.kind)} s away`, act: 'herAsk', arg: '1', tip: 'ask' }] as Pill[],
   } };

@@ -26,7 +26,7 @@ export function startAsk(kind: AskKind) {
   const n = N();
   n.herAsk = { kind, t: T.ASK_SEC, max: T.ASK_SEC };
   sfx.babe(kind === 'towel' ? 2 : 3, 'bathroom');
-  n.apt.heard = 'bathroom'; n.apt.heardWhat = kind === 'towel' ? 'BABE, TOWEL!' : 'BABE, WINE?'; n.apt.heardAt = n.threat;
+  n.apt.heard = 'bathroom'; n.apt.heardWhat = kind === 'towel' ? 'TOWEL!' : 'WINE?'; n.apt.heardAt = n.threat;
 }
 
 /** Bring it to her: you leave the desk for a few seconds (the away card says why). */

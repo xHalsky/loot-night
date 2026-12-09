@@ -531,7 +531,7 @@ front, below her: both read at once.
   turns to a magnifier) and it opens large over the panel: the same plan with the dashed line of sight and no
   marker for her, plus a line on which rooms are next to yours. The game keeps running. Close with ✕, Esc or a
   click outside.
-- **Her UI** (PC-98, grid px): "Babe" in Tiny5 16 px over the wall with a rose heart, her mood in a plum pill
+- **Her UI** (PC-98, grid px): "Jessie" in Tiny5 16 px over the wall with a rose heart, her mood in a plum pill
   (happy moss, a bit annoyed gold, furious crimson, asleep lilac). A plum band from y 266 with fixed slots that never
   move (#46): the last-heard line (y 270: a note glyph, the sound in rose, the room and when in lilac; "?" when it is
   stale; cyan "Headset on. You hear nothing."; blank while she stands in the doorway), her note (y 279, a beige paper

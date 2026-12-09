@@ -2,7 +2,7 @@ import { S } from './state';
 
 /** Her words in one of her lines (#139): every quote, unless someone else is named right before it (You: "..."); the
  *  rest is what happened. */
-const OTHER_SPEAKER = /\b(You|Mom|Billy|Mike|Lance|Babe|Boss|Courier):\s*$/;
+const OTHER_SPEAKER = /\b(You|Mom|Billy|Mike|Lance|Jessie|Boss|Courier):\s*$/;
 export function herWords(text: string): { said: string; rest: string } {
   const said: string[] = [], re = /"([^"]+)"/g; let rest = '', last = 0, m: RegExpExecArray | null;
   while ((m = re.exec(text))) {

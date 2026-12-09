@@ -67,7 +67,7 @@ export function spawnInterrupt(k: InterruptKind, force = false) {
 
 export function updateInterrupts(dt: number) {
   const n = N();
-  if (phoneDead()) {   // dead (#57): what was on it and what comes due counts as ignored; the boys call Discord, Mom calls Babe
+  if (phoneDead()) {   // dead (#57): what was on it and what comes due counts as ignored; the boys call Discord, Mom calls Jessie
     for (const i of n.interrupts.splice(0)) fail(i.kind, 'ignored');
     const late = n.threat >= T.PHONE_FIRST_SEC ? n.phoneScript.find(s => !s.done && n.clock >= s.at) : undefined;
     if (late) { late.done = true; fail(late.kind, 'ignored'); }
@@ -91,7 +91,7 @@ export function updateInterrupts(dt: number) {
       i.pend.shift(); i.pingAt = e;
       const pool = i.kind === 'boss' ? BOSS_MSGS : HER_MSGS;
       const msg = pool[Math.min(i.msgs.length, pool.length - 1)]; i.msgs.push(msg);   // on the lock screen, and over the phone (#250): the first of a burst buzzes
-      textIn(i.kind === 'boss' ? 'Boss' : 'Babe', i.kind === 'boss' ? 'work' : 'babe', msg, i.kind === 'text');
+      textIn(i.kind === 'boss' ? 'Boss' : 'Jessie', i.kind === 'boss' ? 'work' : 'babe', msg, i.kind === 'text');
     }
   }
 

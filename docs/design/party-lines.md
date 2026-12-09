@@ -216,7 +216,7 @@ L | AWAY_MUTINY | take your time. we've all been there. | i'll keep healing. nob
 
 B | AWAY_AGAIN | AGAIN | you just left | is this a habit | every five minutes. EVERY | absence number {n}. NUMBER {n}
 M | AWAY_AGAIN | that's the third time. i'm keeping count. | attendance is part of loot rights. | i'm updating the loot list. without you. | absence {n}. i have it on paper.
-L | AWAY_AGAIN | i've run out of reasons. | i'm out of excuses for you. | again. | she's persistent. so are you.
+L | AWAY_AGAIN | i've run out of reasons. | i'm out of excuses for you. | again. | she misses you. so do i. a bit.
 
 ### C5. While the party is doing something without you
 
@@ -234,7 +234,7 @@ L | AWAY_HOLD | it's going to vanish. like my hope.
 
 B | AWAY_NOTICE | you alive | dutch we can see you're not here | the pack is RIGHT THERE | i'll wait. 3 seconds | dutch. i'm bored. come on | afk? AFK? now?? | we need you for ONE second
 M | AWAY_NOTICE | dutch? i'm not touching your stuff. yet. | noting the time. it's {time}. | your gold is safe. mostly. | someone should supervise the loot. me. | i'm watching your share. closely. | no need to hurry. i'm fine.
-L | AWAY_NOTICE | he's gone quiet. she's winning. | tell him i said hi. | i see his status. it says away. | i'll cover for you. again.
+L | AWAY_NOTICE | he's gone quiet. good for him. | tell him i said hi. | i see his status. it says away. | i'll cover for you. again.
 B | AWAY_NAG | DUTCH. {secs} SECONDS | what's the holdup | we can't do this without a tank | FINE. i'm pulling | i'm being so patient | i'm not patient | we've stood here {secs} seconds | pull pull pull pull
 M | AWAY_NAG | a rare doesn't wait for you | dutch. a rare has a timer. just saying. | i'm reading the loot rules. aloud. | i'd like a decision. i'll make it. | i'll keep an eye on your bag. | i'm not stealing. i'm guarding. | split now. discuss later.
 L | AWAY_NAG | i'm doing this for the thank you. | the healing is going to waste. | {secs} seconds. i counted every one. | i'm not mad. i'm tired. | it's {time}. he's still gone. | no one's thanked me for this either.

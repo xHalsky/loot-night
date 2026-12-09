@@ -14,7 +14,7 @@ function drawHerAsk(v, t) {
   const ask = v.stage === 'ask', ww = 236, wx = 18, lines = wrap9(v.line || '', ww - 24).slice(0, 3);
   const wh = 10 + 10 + lines.length * 9 + (ask ? 9 + v.answers.length * 21 : 0) + 8, wy = 158;   // its top stays put as it grows for the answers
   win9(wx, wy, ww, wh, { fill: C9.plum, hi: C9.purple, lo: C9.void, edge: C9.lilac });
-  tab9(wx + 10, wy - 9, 'Babe');
+  tab9(wx + 10, wy - 9, 'Jessie');
   let y = wy + 9;
   text(v.stage === 'leave' ? 'SHE LEAVES' : `SHE LEANS IN ${Math.min(v.of, Math.max(1, v.n))}/${v.of}`, wx + 12, y, 'tiny', C9.rose);
   if (ask) text(Math.ceil(v.secs) + ' s', wx + ww - 12, y, 'tiny', C9.lilac, { align: 'r' });

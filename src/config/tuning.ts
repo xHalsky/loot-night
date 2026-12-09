@@ -133,7 +133,7 @@ export const T = {
   GIFT_GOODWILL: 20,              // the first time she wears one
   // Selfies (fan-service 5, #92): her texts after midnight (the waking meter's) carry a photo this often
   SELFIE_CHANCE: 1 / 3,
-  SELFIE_SEC: 60,                 // not opened in this long: "Babe unsent a photo."
+  SELFIE_SEC: 60,                 // not opened in this long: "Jessie unsent a photo."
   SELFIE_GOODWILL: 5,             // opening one, the first time
   GIFT_FURY_CATCH_MOOD: 0.5,      // the Goblin Fury tee: a catch costs half the Mood...
   GIFT_FURY_PEEK: 2,              // ...but peeks weigh this much more in her visits

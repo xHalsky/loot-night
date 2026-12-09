@@ -48,7 +48,7 @@ function gameView(g: PhoneGame, base: Record<string, unknown>) {
   const n = N(), loud = !!g.speaker && !n.headset;
   if (g.stage === 'ringing') return { ...base, screen: 'ring', who: CALLER[g.app], left: g.t, total: g.max, drag: g.drag };
   if (g.stage === 'locked') {
-    const who = g.app === 'boss' ? 'Boss' : 'Babe', app = g.app === 'boss' ? 'work' : 'msg';
+    const who = g.app === 'boss' ? 'Boss' : 'Jessie', app = g.app === 'boss' ? 'work' : 'msg';
     return { ...base, screen: 'lock', banners: g.msgs.map(m => ({ app, who, what: m })), hold: Math.min(1, g.unlock) };
   }
   if (g.stage === 'chat' && g.app === 'boss') {
@@ -116,7 +116,7 @@ export function phoneView() {
   if (app === 'messages') {
     const her = g.herThread ?? [], boys = g.boysThread ?? [], lh = her[her.length - 1], lb = boys[boys.length - 1];
     return { ...base, screen: 'messages', rows: [
-      { id: 'babe', who: 'Babe', av: 'babe', her: true, last: lh ? (lh.s === 'r' ? 'You: ' : '') + lh.text.replace(' ♥', '') : 'No messages yet', time: lh ? fmtClock(lh.clock) : '', unread: herUnread() },
+      { id: 'babe', who: 'Jessie', av: 'babe', her: true, last: lh ? (lh.s === 'r' ? 'You: ' : '') + lh.text.replace(' ♥', '') : 'No messages yet', time: lh ? fmtClock(lh.clock) : '', unread: herUnread() },
       { id: 'boys', who: 'The Boys (3)', av: 'boys', last: lb ? (lb.s === 'r' ? 'You: ' : '') + lb.text : 'No messages yet', time: lb ? fmtClock(lb.clock) : '', unread: 0 },
     ] };
   }

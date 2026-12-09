@@ -58,7 +58,7 @@ ok(textsView().map(b => b.head).join() === 'true,false,true', 'a run shares one 
 // her text waiting for an answer carries the timer chip
 n = fresh(); n.interrupts = []; spawnInterrupt('text', true);
 updateInterrupts(1); updateInterrupts(1);
-const v = textsView(); ok(v.length > 0 && v.every(b => b.who === 'Babe') && v[v.length - 1].chip > 0 && v.slice(0, -1).every(b => b.chip === 0), `her text carries the timer chip, on the newest bubble (${v[v.length - 1]?.chip} s)`);
+const v = textsView(); ok(v.length > 0 && v.every(b => b.who === 'Jessie') && v[v.length - 1].chip > 0 && v.slice(0, -1).every(b => b.chip === 0), `her text carries the timer chip, on the newest bubble (${v[v.length - 1]?.chip} s)`);
 ok(textChat() === 'babe', 'a click opens her chat');
 n = fresh(); textIn('Billy', 'boys', 'hello'); ok(textChat() === 'boys', 'the boys chat opens The Boys');
 openPhone(); ok(n.phApp === 'boys' && n.preMenu === 'phone', 'a click: the phone comes up at that chat'); ok(textsView().length === 0, 'and what floated over it is read');
@@ -71,7 +71,7 @@ n = fresh(); textIn('Billy', 'boys', 'hello'); togglePhoneDown(); ok(n.phoneDown
 
 // the Banners state: a face-up text lights the desk screen, from the very frame it arrives, whoever it is from
 const screen = () => deskView() as { phone: string; tint?: string; banners?: { who: string; what: string; app: string }[] };
-for (const [who, chat, tint, bw] of [['Billy', 'boys', 'boys', 'The Boys'], ['Babe', 'babe', 'babe', 'Babe'], ['Boss', 'work', 'work', 'Boss']] as const) {
+for (const [who, chat, tint, bw] of [['Billy', 'boys', 'boys', 'The Boys'], ['Jessie', 'babe', 'babe', 'Jessie'], ['Boss', 'work', 'work', 'Boss']] as const) {
   n = fresh(); ok(screen().phone === 'off', `${chat}: before the text, the screen is off`);
   textIn(who, chat, 'raid at 11?');
   const d = screen(); ok(d.phone === 'lock' && d.tint === tint && d.banners?.[0]?.who === bw, `${chat}: face up, the screen is Banners the same frame, in ${tint}'s colour (${d.phone}, ${d.tint}, ${d.banners?.[0]?.who})`);

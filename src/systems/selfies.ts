@@ -1,7 +1,7 @@
 // Selfies (fan-service step 5, #92; decisions 2026-11-20: no Gallery, the photo opens in a window beside the phone).
 // One in three of her texts after midnight (the waking meter's "are you coming to bed?") carries a photo: a mirror
 // selfie in your jersey, or under the duvet. In her chat it's a crop with a gold ring and its 60 s; tap it and the whole
-// photo opens beside the phone (hands busy), Goodwill +5 the first time. Not opened in 60 s: "Babe unsent a photo."
+// photo opens beside the phone (hands busy), Goodwill +5 the first time. Not opened in 60 s: "Jessie unsent a photo."
 // Face-down or a dead phone, you miss it. She wears her top gift in the mirror one.
 import { T } from '../config/tuning';
 import { S, N, type ChatLine } from '../core/state';
@@ -45,6 +45,6 @@ export function updateSelfies(dt: number) {
   for (let i = 0; i < th.length; i++) {
     const l = th[i];
     if (l.s !== 'photo' || l.seen) continue;
-    if (l.night !== S.g.nightsPlayed || n.threat - (l.at ?? 0) >= T.SELFIE_SEC) th[i] = { ...l, s: 'sys', text: 'Babe unsent a photo.' };
+    if (l.night !== S.g.nightsPlayed || n.threat - (l.at ?? 0) >= T.SELFIE_SEC) th[i] = { ...l, s: 'sys', text: 'Jessie unsent a photo.' };
   }
 }

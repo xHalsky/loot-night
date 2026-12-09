@@ -463,7 +463,7 @@ happening.
   stitched pink rail along the top and bottom; a 6 x 6 pink stud in each corner): **the picture** (12, 10, 420 x 252, the art
   inside is 410 x 242, drawn 1:1; a heart crest on its top edge, a location plate at the art's top left); **the when card**
   (440, 10: WEEK, the day, the time large, the week strip M to S with three stars under each letter, empty until graded);
-  **her card** (440, 114: the portrait, BABE, her mood word, Activity, Mood as five hearts and Goodwill with its marks
+  **her card** (440, 114: the portrait, JESSIE, her mood word, Activity, Mood as five hearts and Goodwill with its marks
   on a 22 px pitch, and a map pin with where she is); **the dialogue window** (12, 270, with the name on a pink tab; lined paper, two dotted
   rules); and over the picture, when a scene asks, **the menu** (300 x 82, a hard drop shadow, rows 284 x 28). A scene gives
   the frame a view model (`PK.sceneFrame`) and can leave out any field of the cards (`hide`: week, day, time, stars on the when
@@ -491,7 +491,7 @@ happening.
   corrections of 2026-12-03; `src/systems/turn.ts`, `Night.turn`). The first Monday in story order: she lets you play for an hour,
   then asks, and you lie. **The allowance** is 20:00 to `TURN_AT` (21:00): her TV on the couch, her routine, her visits,
   her requests and her Mood held (`turnHolds`), Excel not there yet (no taskbar button, Tab does nothing), her panel whole
-  from the first frame (P4, #283: Babe and a happy Mood pill, "TV · living room · now", her note "On the couch with her show.",
+  from the first frame (P4, #283: Jessie and a happy Mood pill, "TV · living room · now", her note "On the couch with her show.",
   Patience and Caught full, Goodwill 0, Noise 0; her stats rest still until 21:00). The game's clock runs only in the dungeon, so
   the hour is about 128 s of it; a still holds it. The town is lit at the cathedral only: the other eight buildings are dimmed,
   unclickable, "Later. The boys are waiting." (`townLocked`, until the party has been down once). If the party is still in

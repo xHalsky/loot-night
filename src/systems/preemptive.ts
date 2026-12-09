@@ -63,7 +63,7 @@ export function startPre(id: PreId) {
 export function updatePre(dt: number) {
   const n = N();
   if (n.herReply) {
-    if (n.herReply.wait > 0) { n.herReply.wait -= dt; if (n.herReply.wait <= 0) { sfx.ping(); herSay('l', n.herReply.msg); textIn('Babe', 'babe', n.herReply.msg); } }   // into her chat
+    if (n.herReply.wait > 0) { n.herReply.wait -= dt; if (n.herReply.wait <= 0) { sfx.ping(); herSay('l', n.herReply.msg); textIn('Jessie', 'babe', n.herReply.msg); } }   // into her chat
     else if ((n.herReply.t -= dt) <= 0) n.herReply = null;
   }
   const p = n.pre;
@@ -96,7 +96,7 @@ function land(id: PreId) {
   }
   // the raid pass: paid with Goodwill, the strongest calm, and noise does not end it
   finishPre(); boysLog([['r', 'raid night? need a carry'], ['l', 'Billy: SAY LESS']]);
-  if (S.g.goodwill < T.GOODWILL_RAID || a.asleep) { toast('[Phone] Babe: "Not tonight."', '#ffb07a'); return; }
+  if (S.g.goodwill < T.GOODWILL_RAID || a.asleep) { toast('[Phone] Jessie: "Not tonight."', '#ffb07a'); return; }
   S.g.goodwill -= T.GOODWILL_RAID;
   if (n.clock > 23 * 60) boysSay('raidLate');   // the boys' chat (#109): the raid is at 11
   a.calm = Math.max(a.calm, T.RAID_CALM_SEC); a.calmHard = true;

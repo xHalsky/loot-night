@@ -171,7 +171,7 @@ function updateSleep(dt: number): 'wake' | null {
     if (spawnInterrupt('text')) {
       a.textSent = true;
       const photo = on('selfies') && maybeSelfie();   // her photo with it (#92)
-      toast(photo ? '[Phone] Babe sent a photo. "are you coming to bed?"' : '[Phone] Babe: "are you coming to bed?"', '#b98cff');
+      toast(photo ? '[Phone] Jessie sent a photo. "are you coming to bed?"' : '[Phone] Jessie: "are you coming to bed?"', '#b98cff');
     }
   }
   if (a.wake >= T.WAKE_UP) {
