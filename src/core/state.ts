@@ -353,6 +353,7 @@ export interface Night {
   descend?: { k: number; kind: MapKind | 'plain' } | null;   // the path taken (#181): card k, the floor it leads to, while the party goes down the stair
   fadeIn?: number;               // seconds left of the new floor's fade in from black (#181)
   gate?: number | null;          // seconds since the cathedral's doors began to open in town (#210; systems/gate.ts)
+  tp?: { t: number; banked: boolean; said: Record<string, number> } | null;   // the town portal's teleport home (#309; systems/townportal.ts): seconds from the click, the run banked, the sound cues fired
   entry?: { x: number; x0: number; big: boolean; shut: number; cam0: number } | null;   // the door the party came in by (#210, #211): its centre (grid px), from x0; big: the cathedral's great door (floor 1 from town); shut: seconds since it began to swing shut (-1: not yet); cam0: the walk's scroll when the floor began (the view keeps the foreground's pillar off the door)
   sulk: number; bankNotice: number; bankItem: string;
   goodBoy: number; excused: boolean; goodDog: number; forgiven: boolean; witchingSaid: boolean; walkby: boolean;   // forgiven: tonight's Forgiveness is used   // goodDog: Good Boy (petted on his favourite spot), goblins x2   // goodBoy: seconds the petted dog still counts; excused: tonight's excuse is used

@@ -3,6 +3,23 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.215.0 (2026-12-09)
+
+The town portal is a teleport home (#309; docs/design/town-portal.md).
+
+- **What it does:** the Town portal on the floor map no longer cuts to Ravenhold. A teleport sound, the map dithers to
+  black, a dark beat (the run banks and saves here, 0.7 s), Ravenhold fades in with an upright violet portal in the square
+  in front of the saint, the three friends step out one by one (rank 1 first), the portal closes in a flash, the run card
+  shows, and 2.5 s after the last one is out they walk slowly home to the cathedral's steps.
+- **Rules:** the battle area and side panel answer nothing for the first 1.9 s; Tab, the phone, the desk and her panel always
+  do. The walk blocks nothing: shops and plots open as usual; only the cathedral click ends it. A reload, the night's end or
+  a still mid-sequence keeps the run (banked) and never replays it; the walk is never saved. Banking is unchanged.
+- **How:** `systems/townportal.ts` (the clock in game seconds, so the sound cues stay in step), `TP_*` in `tuning.ts`, the
+  portal and the friends' come-out and walk in `render/page/isoframe.js`, `sfx.tp` in `ui/audio.ts`, the music out and in.
+- **Flags:** three friends come out (Dutch has no figure in town), so the timeline is the spec's with three; the run card
+  stays until clicked (as since #225), not 2 s; bots call the arrival directly, so the sims are byte for byte unchanged.
+- **Tests:** `test/townportal.ts` (rules), `test/townportal.py` (the browser: lock, Tab, the walk, the cathedral, the save).
+
 ## 0.214.0 (2026-12-09)
 
 A click on a still could do nothing, about one in four times (#301).

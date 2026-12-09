@@ -2,6 +2,7 @@ import { T } from '../config/tuning';
 import { N } from '../core/state';
 import { travelToDungeon } from './dungeon';
 import { sfx } from '../ui/audio';
+import { tpFinish, tpLocked } from './townportal';
 
 // The cathedral's doors (#210): a click on the cathedral (or Enter the dungeon) swings its great doors open with a
 // heavy creak, the town fades to black, and the run starts; the first floor then fades in at the great door, the
@@ -11,7 +12,8 @@ import { sfx } from '../ui/audio';
 /** Open the cathedral's doors: the run starts GATE_SEC later. A second click while they open does nothing. */
 export function openCathedral() {
   const n = N();
-  if (!n || n.location !== 'town' || n.gate != null || n.fallen) return;   // not while the party has fallen (#234)
+  if (!n || n.location !== 'town' || n.gate != null || n.fallen || tpLocked()) return;   // not while the party has fallen (#234), nor while the town portal's arrival locks the town (#309)
+  tpFinish();   // clicking the cathedral mid-walk puts the party at its spots (#309); then the doors as ever
   n.gate = 0; sfx.aoj('cathedral', true);
 }
 export function updateGate(dt: number) {

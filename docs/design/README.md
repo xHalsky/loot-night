@@ -16,6 +16,7 @@ section in place; never append "round N" notes.
 |---|---|
 | [night.md](night.md) | The night and the week: Monday to Sunday, clocks, endings, the replay, stars, sleep debt, Tiredness |
 | [dungeon.md](dungeon.md) | Party, battle, skills, floors and maps, death, the cave diorama |
+| [town-portal.md](town-portal.md) | The town portal's teleport home: the sequence, the locks, the walk (#309) |
 | [loot.md](loot.md) | Drops, rarity, items, the bag, lock and auto-salvage |
 | [trees.md](trees.md) | Skill trees, Souls and autocast (#53) |
 | [city.md](city.md) | The city hub, services, buildings, currencies |

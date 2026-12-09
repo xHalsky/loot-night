@@ -31,6 +31,7 @@ import { triggerDog } from './pets';
 import { boysSay } from './boys';
 import { tutFirstDropWaits, tutHintId } from './tutorial';
 import { partySay, partyNote } from './party';
+import { tpFinish } from './townportal';
 
 export const isBossBattle = () => { const n = N(); return !n.curioFight && n.floor % T.CHECKPOINT_EVERY === 0 && n.battleIdx === T.BATTLES_PER_FLOOR - 1; };
 
@@ -148,7 +149,7 @@ export function updateMapAway(dt: number) {
 /** Takes path card k down to the next floor (a map card uses up its map). */
 export function choosePath(k: number) {
   const n = N();
-  if (n.phase !== 'mapChoice' || !n.paths?.[k] || stillOn()) return;
+  if (n.phase !== 'mapChoice' || !n.paths?.[k] || stillOn() || n.tp) return;   // (the town portal is under way, #309: the map just fades)
   const card = n.paths[k];
   let kind: MapKind | 'plain' = 'plain';
   if (card.map) { const e = removeEntry(card.map); if (e && e.kind === 'map') kind = e.map; }
@@ -357,7 +358,7 @@ export function useFeather(id: string) {
 }
 
 /** The town portal opens only on the floor map, between floors (#258): every floor end is the "one more floor" call. */
-export function canLeaveDungeon() { const n = N(); return n.location === 'dungeon' && n.phase === 'mapChoice' && !n.run?.oath && !stillOn(); }
+export function canLeaveDungeon() { const n = N(); return n.location === 'dungeon' && n.phase === 'mapChoice' && !n.run?.oath && !stillOn(); }   // (tpStart, systems/townportal.ts, is the button's: the same rules, then the teleport; returnToTown is the arrival itself)
 
 /** The town portal: the run is banked (#52, 1.4). */
 export function returnToTown() {
@@ -367,13 +368,14 @@ export function returnToTown() {
   bankRun();
   save();   // #243: banked is permanent: the gold, Souls and items the portal banked survive a reload (the night itself is not saved)
   clearCorpses(); n.location = 'town'; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.entry = null; n.descend = null; n.paths = null; n.goblin = null; n.curio = null; n.curioAt = null; n.phase = 'walk';
-  toast('Back in town.', '#8fb3ff'); sfx.portal();
+  toast('Back in town.', '#8fb3ff'); if (!n.tp) sfx.portal();   // (the teleport home has its own sounds, #309)
 }
 
 /** A run starts at the cathedral (#210), at floor 1 or an unlocked checkpoint (the town's floor picker; the portal that
  *  will take runs to the later levels is #212). The town's door animation plays before this (ui, main.ts). */
 export function travelToDungeon(floor = S.g.startFloor) {
   const n = N();
+  tpFinish();   // a run starting while the walk home is still on (a bot, the cathedral): the party is at the steps, no walk
   const start = S.g.checkpoints.includes(floor) ? floor : 1;
   n.clock += T.COST_TRAVEL_MIN;
   startRun(start);

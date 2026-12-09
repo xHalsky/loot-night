@@ -11,6 +11,7 @@ import { music, deskMusic, setAojSound } from './audio';
 import { launchHolds } from '../systems/launch';
 import { musicOn } from './prefs';
 import { T } from '../config/tuning';
+import { tpTimes } from '../systems/townportal';
 import { vaultWant } from '../systems/vaultmusic';
 import { updateVault, vaultAdjust } from './vault';
 
@@ -20,6 +21,7 @@ export function musicFor(): string | null {
   if (g.screen !== 'night' || !n || launchHolds()) return null;
   const f = n.fallen;   // the party has fallen (#234): the music fades out, Ravenhold comes back with the town
   if (f && (f.skip != null ? f.t < f.skip + T.FALLEN.skipSec / 2 : f.t < T.FALLEN.town)) return null;
+  if (n.tp && (n.location === 'dungeon' || n.tp.t < tpTimes().fadeIn0)) return null;   // the town portal (#309): the Crypt fades out under the teleport, Ravenhold comes in with the town
   if (n.location === 'town') return 'mus_town';
   if (n.location !== 'dungeon') return null;
   if (n.enemies.some(e => e.hp > 0 && (e.boss || e.defId === 'troll'))) return 'mus_boss';
@@ -54,6 +56,7 @@ export function updateMusic() {
   if (cue === 'aoj_vault' && w.kind !== 'on') cue = 'mus_dungeon';   // not playing yet (a single file waits for the stairs; the stems are still decoding)
   if (cue === 'aoj_vault') music(null, level, { fadeOut: T.VAULT_IN_SEC });
   else if (cue === 'mus_boss' && judgment >= 0) music(cue, level, { when: judgment, fadeIn: T.VAULT_JUDGMENT_FADE_SEC });   // 1.5 s after the drop
+  else if (cue === null && g.night?.tp) music(null, level, { fadeOut: T.TP_MUSIC_OUT_SEC });   // out by about a second (#309)
   else music(cue, level);
   deskMusic(deskMusicFor(), g.paused || !on ? 0 : 1);
   setAojSound(aojHidden() ? 0 : 1);

@@ -37,8 +37,9 @@ import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHe
 import { skipDrop, rollBattleDrops, genItem, itemEntry, mapEntry, toggleLock, isLocked, takeDrop, lootSpace } from './systems/loot';
 import { takeGold } from './systems/gold';
 import { spawnGoblin } from './systems/goblin';
-import { choosePath, returnToTown, catchGoblin, pickStartFloor, debugEndFloor } from './systems/dungeon';
+import { choosePath, catchGoblin, pickStartFloor, debugEndFloor } from './systems/dungeon';
 import { openCathedral } from './systems/gate';
+import { tpStart, tpLocked, tpFinish, updateTownPortal, tpView } from './systems/townportal';
 import { chooseCurio, endCurio } from './systems/curios';
 import { toast } from './core/fx';
 import { startPre, cancelPre } from './systems/preemptive';
@@ -422,7 +423,7 @@ const actions: Record<string, (arg: string) => void> = {
   preMenu: () => { N().preMenu = null; },
   preCancel: () => cancelPre(),
   curioLeave: () => { toast('The party walks past.', '#a999bd'); sfx.uiClose(); endCurio(); },
-  toTown: () => { sfx.press(); returnToTown(); },   // #192: the button answers before the portal's own sound swells
+  toTown: () => { sfx.press(); tpStart(); },   // #192: the button answers before the portal's own sound swells
   goblin: () => catchGoblin(),   // the live battle area's goblin (V2)
   lootTake: (id) => { takeDrop(id); },   // a click on a drop's pillar takes it (#189)
   goldTake: (id) => { takeGold(Number(id)); },   // a click on a pile of gold (#219)
@@ -713,7 +714,7 @@ const camXY = (ev: PointerEvent) => { const [x, y] = canvasXY(el('herArea') as H
 // The live battle area (V2): its hit regions are in grid px; the tooltip keys are the old ones ('skill:h:s', 'text:...').
 const rpgXY = (ev: PointerEvent) => canvasXY(el('rpgArea') as HTMLCanvasElement, ev);   // #229: through the picture's own k, dpr and letterbox
 el('rpgArea').addEventListener('pointerdown', ev => {
-  if (ev.button !== 0 || !S.g.night || S.g.paused) return;
+  if (ev.button !== 0 || !S.g.night || S.g.paused || tpLocked()) return;   // the town portal's first 1.9 s: nothing in the battle area answers (#309)
   const [x, y] = rpgXY(ev), h = liveHitAt(x, y);
   if (!h || !h.act) return;
   ev.preventDefault(); ev.stopPropagation(); hover.key = '';
@@ -724,7 +725,7 @@ el('spArea').addEventListener('pointerdown', () => tutGhostStop(), true);   // g
 // the side panel's canvas (#53): its hit regions are in panel px (140 x 232)
 const spXY = (ev: PointerEvent) => canvasXY(el('spArea') as HTMLCanvasElement, ev);
 el('spArea').addEventListener('pointerdown', ev => {
-  if (ev.button !== 0 || !S.g.night || S.g.paused) return;
+  if (ev.button !== 0 || !S.g.night || S.g.paused || tpLocked()) return;   // ... nor the side panel (#309)
   const [x, y] = spXY(ev), h = panelHitAt(x, y);
   if (!h || !h.act) return;
   ev.preventDefault(); ev.stopPropagation(); hover.key = '';
@@ -745,7 +746,7 @@ el('spArea').addEventListener('pointermove', ev => {
 });
 el('spArea').addEventListener('contextmenu', ev => {
   ev.preventDefault();
-  if (!S.g.night) return;
+  if (!S.g.night || tpLocked()) return;
   const [x, y] = spXY(ev as PointerEvent), h = panelHitAt(x, y);
   if (h?.act === 'bagCell') equipItemOn(h.arg, N().heroTab);
   else if (h?.act === 'gearCell') unequip(N().heroTab, h.arg);
@@ -767,6 +768,7 @@ el('spArea').addEventListener('pointerleave', () => { hover.key = ''; setPanelPt
 // right-click a skill well: switch its autocast on or off (#53, 2.3)
 el('rpgArea').addEventListener('contextmenu', ev => {
   ev.preventDefault();
+  if (tpLocked()) return;
   const [x, y] = rpgXY(ev as PointerEvent), h = liveHitAt(x, y);
   if (h?.act === 'ability') { const [hi, si] = h.arg.split(',').map(Number); const hero = S.g.heroes[hi]; if (hero) toggleAutocast(hero.id, si); }
 });
@@ -1821,7 +1823,7 @@ function modalsNow(): string[] {
   return out;
 }
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.modals = modalsNow;
-Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tut: { hint: tutHint, ghostStop: tutGhostStop, pin: tutPin, lines: tutLines, show: tut, did: tutDid, reset: tutReset, ids: () => Object.keys(TUT), dead: tutDeadLog, close: tutClose, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
+Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tp: { start: tpStart, finish: tpFinish, step: updateTownPortal, view: tpView, locked: tpLocked }, tut: { hint: tutHint, ghostStop: tutGhostStop, pin: tutPin, lines: tutLines, show: tut, did: tutDid, reset: tutReset, ids: () => Object.keys(TUT), dead: tutDeadLog, close: tutClose, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
 const phXY = (ev: PointerEvent | WheelEvent) => canvasXY(phCanvas, ev);
 const phHitAt = (x: number, y: number) => { for (let i = phHits.length - 1; i >= 0; i--) { const h = phHits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; } return null; };

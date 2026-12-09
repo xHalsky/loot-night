@@ -350,7 +350,7 @@ listening, so her sounds are the most important ones in the game.
   | First fight cleared | B fades in over one bar from the next bar line |
   | Second fight cleared | C, the same |
   | The boss's pack waits in the corridor (Judgment's trigger, unchanged) | On the Vault's next beat the stems fade out over 0.12 s (`VAULT_CUT_SEC`) and the drop plays. Judgment starts 1.5 s after the drop (`VAULT_JUDGMENT_AFTER_SEC`), coming in over 0.08 s, the drop ringing under it |
-  | Boss slain, a wipe, a town portal | As before: the Crypt (after a fanfare), the dirge, Ravenhold. A portal from the map fades the Vault out over `MUSIC_FADE_SEC` |
+  | Boss slain, a wipe, a town portal | As before: the Crypt (after a fanfare), the dirge, Ravenhold. A portal from the map fades the Vault out over `TP_MUSIC_OUT_SEC` (silence through the dark beat; the town's music comes in with the town, #309) |
 
   - **One clock, sample-aligned.** The three stems start from one audio time and loop together; a stem that is not
     playing sits at gain 0 and keeps running, so nothing drifts and a fade-in lands on the bar. Beats and bars are

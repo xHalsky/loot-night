@@ -446,6 +446,26 @@ function noise(dur: number, vol: number, cutoff: number, when = 0, bus: Bus = 'g
   src.start(t0);
 }
 
+
+// ---------- the town portal's synthesised cues (#309; placeholders like the mockup's, the stock SFX plan replaces them) ----------
+let tpNoiseBuf: AudioBuffer | null = null;
+const tpEnv = (g: GainNode, t: number, a: number, peak: number, dur: number) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
+/** Filtered noise: a sweep from f0 to f1 over dur, rising over a to peak, then gone. */
+function tpNoise(when: number, dur: number, f0: number, f1: number, q: number, peak: number, type: BiquadFilterType = 'bandpass', a = dur * 0.3) {
+  const dest = out('game'); if (!ctx || !dest) return;
+  if (!tpNoiseBuf) { tpNoiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = tpNoiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const t = ctx.currentTime + when, s = ctx.createBufferSource(); s.buffer = tpNoiseBuf; s.loop = true;
+  const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const g = ctx.createGain(); tpEnv(g, t, a, peak, dur);
+  s.connect(f); f.connect(g); g.connect(dest); s.start(t); s.stop(t + dur + 0.05);
+}
+/** A tone sliding f0 to f1 over dur, rising over a to peak, then gone. */
+function tpTone(when: number, f0: number, f1: number, dur: number, peak: number, type: OscillatorType = 'sine', a = 0.01) {
+  const dest = out('game'); if (!ctx || !dest) return;
+  const t = ctx.currentTime + when, o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const g = ctx.createGain(); tpEnv(g, t, a, peak, dur); o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+}
+
 /** Bell-ish loot pings: more notes and more shimmer per rarity. Legendary gets its own fanfare. */
 function lootTone(r: number) {
   const base = [330, 392, 494, 587][r];
@@ -634,6 +654,16 @@ export const sfx = {
   spotted() { rpg('rpg_spotted', { pan: PAN_FOE }, 0.3) || (tone(620, 0.07, 'square', 0.09, 0, 1240), tone(1240, 0.06, 'square', 0.07, 0.07)); },   // the next pack sees the party: "!" (#118)
   /** Through the portal (to the crypt, back to town). */
   portal() { rpg('rpg_portal', {}, 0.5) || tone(220, 0.6, 'triangle', 0.08, 0, 660); },
+  /** The town portal's teleport home (#309), each cue as the game's clock passes it: the tear and the iron groan, the dark
+   *  and the rain under it, the portal opening, a hero stepping out (i), the portal closing, a footstep on the way home. */
+  tp(cue: 'teleport' | 'dark' | 'open' | 'out' | 'close' | 'step', i = 0) {
+    if (cue === 'teleport') { tpNoise(0, 0.05, 3000, 2000, 2, 0.3, 'bandpass', 0.002); tpNoise(0, 0.8, 250, 2800, 3, 0.35, 'bandpass', 0.55); tpTone(0, 52, 44, 1.2, 0.25, 'sawtooth', 0.4); tpTone(0, 55, 47, 1.2, 0.2, 'triangle', 0.4); tpNoise(0.5, 0.6, 2200, 300, 1.5, 0.3, 'bandpass', 0.08); }
+    else if (cue === 'dark') { tpNoise(0, 0.9, 300, 600, 0.7, 0.25, 'lowpass', 0.3); tpNoise(0.2, 3, 3000, 3000, 0.5, 0.05, 'highpass', 0.5); }
+    else if (cue === 'open') { tpNoise(0, 2.2, 500, 900, 2, 0.06, 'bandpass', 0.4); tpTone(0, 110, 104, 2.1, 0.06, 'triangle', 0.4); [1760, 2349, 2637, 3136].forEach((f, k) => tpTone(k * 0.05, f, f * 1.01, 0.8, 0.05, 'sine', 0.08)); }
+    else if (cue === 'out') { tpTone(0, 120, 60, 0.09, 0.35, 'sine', 0.003); tpNoise(0, 0.06, 900, 500, 1.5, 0.12, 'bandpass', 0.003); tpTone(0, 2093 + i * 120, 2093 + i * 120, 0.25, 0.03, 'sine', 0.05); }
+    else if (cue === 'close') { tpTone(0, 70, 35, 0.35, 0.4, 'sine', 0.01); tpNoise(0, 0.4, 1200, 300, 1, 0.12, 'bandpass', 0.05); }
+    else tpTone(0, 110, 55, 0.07, 0.08, 'sine', 0.003);
+  },
   /** A boss or the Abbot slain: after his fall. */
   victory() { play('rpg_victory', { when: 1.2 }) || [523, 659, 784].forEach((f, i) => tone(f, 0.2, 'square', 0.1, 1.2 + i * 0.1)); },
   // Audio-first: each of these must be recognisable with Excel covering the screen.

@@ -1,6 +1,7 @@
 // The battle area's view model (V2, #67): the game's state, read once a frame and handed to the renderer
 // (src/render/page/live.js). Rules never live here; this file only reads S.g / N() and lays things out on the grid.
 import { townLocked } from '../systems/turn';
+import { tpView, tpFade, tpCardReady } from '../systems/townportal';
 import { fallenNow, beatsOf, fallenSkippable, thrownSay, thrownWaits } from '../systems/fallen';
 import { readView } from '../systems/readwait';
 import { equipFxOf } from './equipFx';
@@ -519,7 +520,7 @@ function townParty() {
 function townView(hov: string | null) {
   const g = S.g, n = N(), build: Record<string, { fx: string[]; says: string[]; cost: number[][] }> = {}, levels: Record<string, number> = {};
   for (const c of CITY) { build[c.id] = { fx: ['', ...c.effect], says: ['', 1, 2, 3].map(l => (l ? buildSays(c, l as number) : '')), cost: c.gold.map((gg, k) => [gg, c.mats[k]]) }; levels[c.id] = g.furniture[c.id] ?? 0; }
-  return { locked: townLocked() || undefined, build, levels, mins: { build: T.COST_FURNITURE_MIN, travel: T.COST_TRAVEL_MIN }, gold: g.gold, souls: g.mats, hover: hov ?? n.svc ?? n.plotHot ?? null, noTip: !hov, runCard: runCardView() };
+  return { locked: townLocked() || undefined, build, levels, mins: { build: T.COST_FURNITURE_MIN, travel: T.COST_TRAVEL_MIN }, gold: g.gold, souls: g.mats, hover: hov ?? n.svc ?? n.plotHot ?? null, noTip: !hov, runCard: tpCardReady() ? runCardView() : null };   // (the run card waits for the portal to close, #309)
 }
 
 /** The battle area's view, with a still over it when one plays (#256, 6.6): the facade draws the still instead. */
@@ -542,10 +543,10 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     ...(fl.kind === 'thrown' ? { say: thrownSay(fl), boss: fl.boss ? gaolerX() : null, still: stillImage('gaoler_thrown_out'), card: STILLS.gaoler_thrown_out.card, go: fl.go ?? null,
       rd: readView(fl.rd, fl.t, (fB as ThrownBeats).card + (fB as ThrownBeats).cardSec, fl.go != null || fl.skip != null) } : {}) } : null;
   if (n.location === 'town' && n.townTab === 'tree' && !fl) return { tree: treeView(treeHov ?? n.treeSel ?? null) };
-  if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), gateOpen: T.GATE_OPEN_SEC, ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: null, party: townParty(), chat: townChat }, fade: gateFade(), fallen };   // the cathedral's doors opening, the town fading to black (#210)
+  if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), gateOpen: T.GATE_OPEN_SEC, ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: null, party: townParty(), chat: townChat, tp: tpView() }, fade: Math.max(gateFade(), tpFade()), fallen };   // the cathedral's doors opening, the town fading to black (#210)
   // a path taken (#181): the map stays, the taken card lit, and fades to black while the party goes down the stair
   if (n.phase === 'descend' && n.paths) return { paths: pathsView(n.descend?.k ?? -1, 0), fade: Math.min(1, n.phaseT / T.DESCEND_FADE_SEC) };
-  if (n.phase === 'mapChoice' && n.paths) return { paths: pathsView(hov, hovT) };
+  if (n.phase === 'mapChoice' && n.paths) return { paths: pathsView(hov, hovT), fade: tpFade() };   // the town portal (#309): the map fades out on the teleport
   // the party in marching order, front first (#52, 1.6): position 1 is S.g.heroes[0]
   const order = g.heroes.map((h, i) => ({ h, i }));
   const holding = n.phase === 'walk' && (lootHolding() || n.linger > 0);   // the party stays after a fight, or for a rare+ in front of it (#189, #190)

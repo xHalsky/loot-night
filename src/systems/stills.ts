@@ -17,6 +17,7 @@ import { ENEMY_SLOTS, MID_SLOT } from '../core/arena';
 import { sfx } from '../ui/audio';
 import { newReadWait, readBot, readPress, readTick } from './readwait';
 
+import { tpFinish } from './townportal';
 const toast = toastAs('GAME');
 const seenKey = (id: string) => 'still:' + id;
 function front(): boolean { const n = S.g.night; return !!n && n.monitor === 'rpg' && !n.switching && n.monitorOff <= 0; }
@@ -32,6 +33,7 @@ export function startQueuedStill(): boolean {
   const n = N(), id = n.stillQueue?.[0];
   if (!id || n.still) return false;
   n.stillQueue = n.stillQueue!.slice(1);
+  tpFinish();   // a still over the town portal's sequence (#309): it snaps to its end first
   n.still = { id, t: 0, skip: null, rd: newReadWait() };
   return true;
 }

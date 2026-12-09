@@ -22,6 +22,7 @@ const toast = toastAs('GAME');   // feed tag (#49)
 import { sfx, setHeadset, stopAmbience } from '../ui/audio';
 import { cityOutlook } from './town';
 import { rules, on, dayName, voiceNote } from './week';
+import { tpFinish } from './townportal';
 
 export function newNight(): Night {
   return {
@@ -96,6 +97,7 @@ export function canSleep() { const n = N(); return n.clock >= T.EARLIEST_SLEEP &
 
 export function endNight(ending: Results['ending'], bedtime = false, coming = false) {
   stopAmbience();
+  tpFinish();   // the town portal mid-sequence (#309): banked, portal shut, never replayed
   const n = N();
   if (ending === 'sleep' && !bedtime && !canSleep()) { toast(n.clock < T.EARLIEST_SLEEP ? '[You] Too early to sleep. Play until at least 23:00.' : '[You] Finish the battle first.', '#a999bd'); return; }
   // A run still going: Sleep (your choice) banks it; a forced end (dawn, unplugged) loses it like a wipe, Souls

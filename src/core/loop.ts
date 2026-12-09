@@ -18,6 +18,7 @@ import { updateCuddle } from '../systems/cuddle';
 import { updateQ4 } from '../systems/q4';
 import { updateDungeon } from '../systems/dungeon';
 import { updateGate } from '../systems/gate';
+import { updateTownPortal } from '../systems/townportal';
 import { updateDrops } from '../systems/loot';
 import { updateGold } from '../systems/gold';
 import { checkNightEnd } from '../systems/night';
@@ -59,6 +60,7 @@ export function step(dt: number) {
   updateCuddle(dt);
   updateSwitch(dt);
   updateQ4(dt);        // Q4: the toys' animations, Hustle, the macros all night (#55)
+  updateTownPortal(dt); // the town portal's teleport home (#309)
   updateGate(dt);       // the cathedral's doors opening in town (#210)
   updateDungeon(dt);     // walking, battle, loot
   updateFallen(dt);     // a wipe (#234, #256): the hold, then back to town or the Gaoler's scene

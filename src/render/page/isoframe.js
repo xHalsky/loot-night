@@ -240,17 +240,88 @@ const TRIO = [   // tx, ty: where the tag sits against the head (the three tags 
   { hero: 'rogue', p: { name: 'Hixx', cls: 'rogue', rar: 'legendary' }, i: 33.5, j: 33.5, z: 1.4, f: 1, tx: 0, ty: -9 },
   { hero: 'healer', p: { name: 'Arkbishop', cls: 'cleric', rar: 'uncommon' }, i: 39.0, j: 31.0, z: 0.7, f: -1, tx: 4, ty: 0 },
 ];
-function townTrio(F, t, lights, L) {
+// ---- the town portal's teleport home (#309; docs/design/town-portal.md): the portal opens on the square, the party steps
+// out of it one by one (rank 1 first), it closes, and after a wait they walk home to the TRIO's spots. All of it is a
+// function of the clock (o.live.tp.t, game seconds from the click), so a still at any second is the same picture.
+const TP_AT = [87, 81];   // the portal's feet (world i, j): the square's cathedral side of the saint, clear of the plinth (radius 10), the stalls and the walkers
+const TP_RX = 7, TP_RY = 12;   // the oval, a hero's height twice over
+const tpSlot = (r, n) => { const lat = (r - (n - 1) / 2) * 3.6; return [TP_AT[0] + 3.4 + lat, TP_AT[1] + 3.4 - lat]; };   // in front of it, spread across
+const tpPathCache = {};
+function tpPath(r, n, m) {   // the walk home: slot, round the saint's plinth and the stalls by the crowd's own routing, the steps' foot, the spot
+  const key = r + ':' + n + ':' + m.hero; if (tpPathCache[key]) return tpPathCache[key];
+  const a = tpSlot(r, n), foot = ISO_PLACES.steps.foot, pts = [[a[0], a[1], 0]];
+  const way = crowdPath(a, foot) || [foot];
+  for (const q of way) pts.push([q[0], q[1], 0]);
+  pts.push([m.i, m.j, m.z]);
+  const seg = []; let len = 0; for (let k = 1; k < pts.length; k++) { const d = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); seg.push(d); len += d; }
+  return (tpPathCache[key] = { pts, seg, len });
+}
+/** Where a friend is at the clock (r: his rank among the three, n: how many come out): null before he steps out. */
+function tpHero(tp, r, n, m) {
+  const X = tp.X, N = tp.N, t = tp.t, k = t - (X.out0 + r * N.gap);
+  if (k < 0) return null;
+  const mouth = [TP_AT[0] + 0.9, TP_AT[1] + 0.9], slot = tpSlot(r, n);
+  if (k < N.inDur) return { i: mouth[0], j: mouth[1], z: 0, f: 1, walk: 0, fade: k / N.inDur, step: true };   // dithering in at the mouth, in violet
+  const w0 = X.walk0 + r * N.walkGap;
+  if (t < w0) {
+    const u = clamp((k - N.inDur) / (N.outDur - N.inDur)), e = 1 - (1 - u) * (1 - u);   // stepping forward, then standing
+    return { i: lerp(mouth[0], slot[0], e), j: lerp(mouth[1], slot[1], e), z: 0, f: 1, walk: u > 0 && u < 1 ? 1 + r * 0.37 : 0, fade: 1 };
+  }
+  const P = tpPath(r, n, m), u = clamp((t - w0) / N.walkSec);
+  if (u >= 1) return null;   // home: the TRIO's own spot takes over (same place, its own idle)
+  let d = u * P.len, q = 1; while (q < P.seg.length && d > P.seg[q - 1]) { d -= P.seg[q - 1]; q++; }
+  const a = P.pts[q - 1], b = P.pts[q], v = P.seg[q - 1] ? clamp(d / P.seg[q - 1]) : 1;
+  const dx = (b[0] - b[1]) - (a[0] - a[1]);   // the screen's x: i - j
+  return { i: lerp(a[0], b[0], v), j: lerp(a[1], b[1], v), z: lerp(a[2], b[2], v), f: Math.abs(dx) < 0.05 ? (m.f || 1) : dx > 0 ? 1 : -1, walk: 1 + r * 0.37, fade: 1 };
+}
+/** The oval: opens from a slit, swirls (bands by angle and radius), a few motes, a dithered pool; closes to a line, a flash. */
+function tpPortal(tp, t, lights, L) {
+  const X = tp.X, N = tp.N, tt = tp.t;
+  let o = clamp((tt - X.fadeIn0) / N.open); o = 1 - (1 - o) * (1 - o);
+  const c = clamp((tt - X.close0) / N.close); if (tt >= X.close0) o *= 1 - c;
+  const [bx, by0] = isoP(TP_AT[0], TP_AT[1], 0), by = Math.round(by0), x0 = Math.round(bx), d = TP_AT[0] + TP_AT[1];
+  PUT_DEP = L.DEP; PUT_D = d + 40; PUT_FADE = 1;
+  if (tt >= X.close1 && tt < X.close1 + 0.07) { for (let y = -TP_RY; y <= TP_RY; y++) put(x0, by - TP_RY + y, 1, M_MAGIC, 1); put(x0 - 1, by - TP_RY, 0.6, M_MAGIC, 1); put(x0 + 1, by - TP_RY, 0.6, M_MAGIC, 1); PUT_DEP = null; lights.push({ x: x0, y: by - TP_RY, r: 34, i: 0.7, c: [0.9, 0.55, 1.6] }); return; }
+  if (o <= 0.01) { PUT_DEP = null; return; }
+  const w = Math.max(0.5, TP_RX * o), h = 3 + (TP_RY - 3) * o, cy = by - h - 1;
+  // the pool on the stones under it
+  for (let j = -3; j <= 3; j++) for (let i = -11; i <= 11; i++) { const e = (i * i) / 121 + (j * j) / 9; if (e <= 1 && (1 - e) * o > BAYER8[(((by + j) & 7) << 3) | ((x0 + i) & 7)]) put(x0 + i, by + j, 0.28 + 0.2 * (1 - e), M_MAGIC, 0.6); }
+  for (let y = Math.floor(cy - h); y <= Math.ceil(cy + h); y++) for (let x = Math.floor(x0 - w); x <= Math.ceil(x0 + w); x++) {
+    const dx = (x + 0.5 - x0) / w, dy = (y + 0.5 - cy) / h, e = dx * dx + dy * dy; if (e > 1) continue;
+    if (e > 0.78) { put(x, y, e > 0.92 ? 0.02 : 0.18, M_MAGIC, 0.5); continue; }   // the rim: void, then dusk
+    const ang = Math.atan2(dy, dx), r = Math.sqrt(e), band = Math.sin(ang * 3 + r * 7 - t * 3.2) * 0.5 + 0.5, streak = Math.sin(ang * 5 - r * 4 + t * 2.1) * 0.5 + 0.5;
+    put(x, y, clamp(0.3 + 0.45 * band + 0.3 * streak * (1 - r * 0.5)), M_MAGIC, 1);
+  }
+  for (let m = 0; m < 6; m++) { const ph = (t * 0.7 + m * 0.17) % 1; put(Math.round(x0 - w + ((m * 37) % 100) / 100 * w * 2), Math.round(cy + h - ph * h * 2.2), 0.9, M_MAGIC, 1); }
+  PUT_DEP = null;
+  lights.push({ x: x0, y: cy, r: 42 * o + 6, i: 0.55 * o, c: [0.9, 0.55, 1.6] });
+}
+function townTrio(F, t, lights, L, tp) {
   const heads = [];
+  if (tp) tpPortal(tp, t, lights, L);
+  const order = tp ? tp.roster : null;
   for (const m of TRIO) {
-    const [x0, y0] = isoP(m.i, m.j, m.z), x = Math.round(x0), y = Math.round(y0), d = m.i + m.j;
-    let dy = 0; if (m.hop) { const q = (t * m.hop) % 1; if (q < 0.16) dy = -Math.round(Math.sin(q / 0.16 * Math.PI) * 3); }
+    let i = m.i, j = m.j, z = m.z, f = m.f, walk = 0, fade = 1, hop = m.hop, mouth = false;
+    if (tp) {
+      const r = order.indexOf(m.hero), st = tpHero(tp, r, order.length, m);
+      if (tp.t < tp.X.walk0 + r * tp.N.walkGap + tp.N.walkSec) {   // not home yet
+        if (!st) { heads.push({ hero: m.hero, p: m.p, x: 0, y: 0, tx: m.tx, ty: m.ty, vis: false }); continue; }
+        ({ i, j, z, f, walk, fade } = st); mouth = !!st.step; hop = 0;
+      }
+    }
+    const [x0, y0] = isoP(i, j, z), x = Math.round(x0), y = Math.round(y0), d = i + j;
+    let dy = 0; if (hop) { const q = (t * hop) % 1; if (q < 0.16) dy = -Math.round(Math.sin(q / 0.16 * Math.PI) * 3); }
     const vis = !(L.DEP[(y - 6) * W + x] > d + 2);
-    PUT_DEP = L.DEP; PUT_D = d + 2; PUT_FADE = 1;
-    mulEllipse(x + 0.5, y + 0.8, 4, 1.3, 0.7);
-    TAG = 50; playerFig(x, y + dy, m.p, t, 0, m.f, 'big'); TAG = 0; PUT_DEP = null;
-    lights.push(playerLight(x, y, m.p, true, 0.5));
-    heads.push({ hero: m.hero, p: m.p, x: x + 1, y: y - 11 + dy, tx: m.tx, ty: m.ty, vis });
+    PUT_DEP = L.DEP; PUT_D = d + 2; PUT_FADE = fade;
+    if (fade > 0.5) mulEllipse(x + 0.5, y + 0.8, 4, 1.3, 0.7);
+    TAG = 50; playerFig(x, y + dy, m.p, t, walk, f, 'big'); TAG = 0;
+    if (fade < 1) {   // dithering in at the mouth: a violet edge on the ordered threshold, just ahead of the figure
+      PUT_FADE = 1;
+      for (let yy = -11; yy <= 0; yy++) for (let xx = -3; xx <= 3; xx++) { const b = BAYER8[(((y + yy) & 7) << 3) | ((x + xx) & 7)]; if (b >= fade && b < fade + 0.22 && Math.abs(xx) + (yy + 5.5) * (yy + 5.5) / 14 < 3.6) put(x + xx, y + yy, 0.55 + 0.4 * b, M_MAGIC, 1); }
+    }
+    PUT_DEP = null; PUT_FADE = 1;
+    lights.push(playerLight(x, y, m.p, true, 0.5 * (fade > 0.3 ? 1 : 0.5)));
+    heads.push({ hero: m.hero, p: m.p, x: x + 1, y: y - 11 + dy, tx: m.tx, ty: m.ty, vis: vis && fade >= 1 });
   }
   return heads;
 }
@@ -355,7 +426,7 @@ function isoFrame(F, t, lights, L, o) {
     rainFx(F, t, 140, (x, y) => { const [i, j] = isoInv(x, y); return cZone(i, j) >= 1 && cZone(i, j) <= 3; });
     heads = townCrowd(F, t, lights, L, o.live && o.live.levels, o.live && o.live.chat);   // the people after the rain (#231, #233)
     TRIO_SAY = o.live && o.live.party ? o.live.party.say : null;
-    if (o.live && o.live.party) TRIO_HEADS = townTrio(F, t, lights, L); else TRIO_HEADS = [];   // the party on the steps (#249)
+    if (o.live && o.live.party) TRIO_HEADS = townTrio(F, t, lights, L, o.live.tp); else TRIO_HEADS = [];   // the party on the steps (#249)
   }
   outline(F);   // the actor pass: the people's outline, rim and lift
   const gl = o.live && o.live.glint;   // the party is back (#234): the saint's spark glints once

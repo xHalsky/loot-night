@@ -180,6 +180,17 @@ export const T = {
   // GATE_OPEN_SEC with the rpg_cathedral sound, the town fades to black over GATE_FADE_SEC from GATE_FADE_AT, and the
   // run starts at GATE_SEC (the first floor then fades in, FLOOR_FADE_SEC)
   GATE_OPEN_SEC: 0.95, GATE_FADE_AT: 0.75, GATE_FADE_SEC: 0.45, GATE_SEC: 1.45,
+  // The town portal's teleport home (#309; docs/design/town-portal.md): seconds from the click. The map fades out
+  // (TP_FADE_DELAY, then TP_FADE_OUT), a dark beat of TP_DARK in which the run is banked, Ravenhold fades in over TP_FADE_IN
+  // with the portal opening (TP_OPEN); TP_OUT_AT after the fade in starts the party steps out one by one, TP_OUT_GAP apart
+  // (each dithers in at the mouth for TP_OUT_IN, then steps forward; TP_OUT in all), the portal closes TP_CLOSE after
+  // TP_CLOSE_AFTER past the last one, the run card follows TP_CARD_AFTER later, and TP_WAIT after the last one is out they
+  // walk home TP_WALK_GAP apart, each taking TP_WALK_SEC for the way (the pace follows the path's length).
+  // The battle area and the side panel ignore clicks until the fade in ends.
+  TP_FADE_DELAY: 0.2, TP_FADE_OUT: 0.5, TP_DARK: 0.4, TP_FADE_IN: 0.8, TP_OPEN: 0.4,
+  TP_OUT_AT: 0.4, TP_OUT_GAP: 0.3, TP_OUT_IN: 0.35, TP_OUT: 0.8, TP_CLOSE: 0.35, TP_CLOSE_AFTER: 0.05, TP_CARD_AFTER: 0.1,
+  TP_WAIT: 2.5, TP_WALK_GAP: 0.3, TP_WALK_SEC: 8,
+  TP_MUSIC_OUT_SEC: 1,   // the crypt's music fades out over this from the click
   SWING_SEC: 0.42,                // a melee hit's weapon swing (the Knight, the Rogue; #97): wind-up, the cut, back to the guard
   // the boys' chat between the calls (#109; systems/boys.ts): text pacing only, no effect on play
   BOYS_GAP_SEC: 40,               // at least this long (night seconds) between two posts

@@ -867,7 +867,8 @@ phone), and the moments that would have been bubbles are dropped or go out as ev
 held on the floor, a legendary, the party low, the goblin). Coming back, one bubble answers.
 
 **Town portal.** The plate at the top right of the floor map, and only there (#258): back to the city, 4 min,
-banking the run.
+banking the run. It is a teleport (#309, [town-portal.md](town-portal.md)): the map fades, the run banks at the dark beat, the
+town fades in with a portal in the square, the party steps out and later walks home to the steps.
 
 **Floor bounty** (0.40): clearing a floor pays `FLOOR_GOLD_BASE` + `FLOOR_GOLD_PER` × floor gold (floor 1: 8,
 floor 10: 35; about 180 a normal night), shown in the feed. Steady income besides selling drops
