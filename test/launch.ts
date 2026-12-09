@@ -68,7 +68,7 @@ ok(shownAt(0.9).shown === 0 && shownAt(0.9).typing === null && shownAt(1.1).typi
 ok(shownAt(4.0).typing === 'Mike' && shownAt(12.81).shown === 5, 'four lines to read while it boots, all in by 12.8 s');
 ok(shownAt(22).shown === 5 && shownAt(22).typing === 'Lance' && shownAt(23.41).shown === 6, 'Lance\'s at 23.4, clear of the title\'s sounds');
 ok(shownAt(28.5).typing === 'Lance' && shownAt(29.61).shown === 7, 'Lance types while the nine stars go in (27.9 to 28.9 s), lands at 29.6');
-ok(shownAt(33.39).shown === 7 && shownAt(33.41).shown === 8 && shownAt(36.99).shown === 8 && shownAt(37.01).shown === 9 && shownAt(38).typing === null, 'Billy\'s "careful with her" lands at 33.4, Mike\'s "we\'re at the cathedral" at 37.0, the last');
+ok(shownAt(33.39).shown === 7 && shownAt(33.41).shown === 8 && shownAt(36.99).shown === 8 && shownAt(37.01).shown === 9 && shownAt(38).typing === null, 'Billy\'s "night spawns" line lands at 33.4, Mike\'s "we\'re at the cathedral" at 37.0, the last');
 run(39.4);
 ok(launchT() > 39.85 && launchT() < 40 && launchHolds() && !!S.g.voice, 'just before 40 s: still loading, the chat still up');
 ok(n.clock === clock0, 'the night\'s clock waits all through it');

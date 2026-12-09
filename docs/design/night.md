@@ -45,8 +45,8 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   (the RPG's name in the fiction, #102) "aoj". Their lines riff on 80s and 90s action films and old MMOs and arena
   shooters (an inside joke for Paweł's friends) and read as plain gamer talk without them: no film, character or game is
   named, and a quote is kept exact only up to five words. **The first Monday** is their chat, live (`FIRST_CHAT`), paced
-  to **the launch** (#127, below): nine bubbles (the last two since #272: Billy's "and careful with her tonight, they
-  mostly come at night", Mike's "we're at the cathedral. get in"), one at a time, each after the name and three hopping
+  to **the launch** (#127, below): nine bubbles (the last two since #272: Billy's "night spawns are the worst. all of
+  them", Mike's "we're at the cathedral. get in"), one at a time, each after the name and three hopping
   dots, arriving at 2.6, 5.0, 8.4, 10.2, 12.8, 23.4, 29.6, 33.4 and 37.0 s (`CHAT_LAUNCH_AT`, 1.6 s of dots each, `CHAT_LAUNCH_TYPING`; a
   soft tick as each lands; none over the developer's scroller and the title's heavy sounds; the last 3 s before the town
   comes in, #135):
@@ -54,8 +54,8 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   intro, Lance "good. it's the best part", Billy's patch notes he didn't read and "this intro looks like an old crack
   intro lol"; Lance answering the patch notes, "i read all forty. healers got nerfed. obviously." (the support main,
   #156); Lance's own login, "in. arkbishop ready to be ignored again",
-  as the password is typed (#141: he can't see your screen); then Billy's "and careful with her tonight, they mostly come at
-  night" (no "11 sharp": the raid is now, #272) and last Mike's "we're at the cathedral. get in". **On
+  as the password is typed (#141: he can't see your screen); then Billy's "night spawns are the worst. all of them"
+  (no "11 sharp": the raid is now, #272) and last Mike's "we're at the cathedral. get in". **On
   this first boot the phone sits over her panel** (#152, Paweł): centred on the left panel, so the launch shows whole on
   the monitor and the phone covers you on the webcam; no phone on the desk meanwhile; after Let's go it goes, and every
   later time it comes up in its usual spot. Until
