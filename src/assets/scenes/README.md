@@ -38,3 +38,12 @@ are **AI placeholders** too, drawn 1:1 in their own colours, each with a code-dr
 code-drawn selfies in phone.js, and the dimmed right screen with the empty chair. The release does not wait for their `own/` files and
 is refused if their bytes are in the bundle. The selfies' bubble crops and which photo key shows which picture: `SELFIE_ART` in
 `src/data/sceneArt.ts`. The towel shows while you bring her one (`TOWEL_ART`), under the away card, which moves to the left (x 8) over it so she is fully visible; its contents are unchanged.
+
+## The star polaroids (0.224.0)
+
+`placeholder/star_breakfast.png`, `star_trust.png` and `star_chest.png` (100 x 66, the morning's reward photos) are **AI placeholders**
+fitted by `tools/art/fit_polaroids.py` (crop to 3:2, area-average down, then each pixel snapped to the picture's own 24 colours; the
+AI originals stay with Paweł). They are drawn 1:1 in **their own colours** (24 per picture, none in any palette slot), each with a
+**fallback** (`config/placeholders.ts`): Sweet the code-drawn Breakfast photo, Trust and Deep no polaroid. The release does not wait
+for their `own/` files and is refused if their bytes are in the bundle. Which star shows which picture: `STAR_ART` in
+`src/data/sceneArt.ts`. A picture of any other size than 100 x 66 is not drawn.

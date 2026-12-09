@@ -7,7 +7,7 @@
 //     an asset marked `parked` belongs to a still no trigger plays now, so the release does not wait for its own/ file (and the
 //     title's version line does not count it); the release still loads its stand-in as nothing. Un-parking it (delete `parked`)
 //     is part of building the trigger.
-//   - an asset with a `fallback` has code-drawn art the game shows without it (0.207.0: the mornings and caught; 0.221.0: her two selfies and the towel): the release does
+//   - an asset with a `fallback` has code-drawn art the game shows without it (0.207.0: the mornings and caught; 0.221.0: her two selfies and the towel; 0.224.0: the star polaroids): the release does
 //     not wait for its own/ file, loads its stand-in as nothing and shows the code-drawn art; the AI check below still refuses it
 //     if its bytes get in. A playtest build carries it and counts it on the title's version line.
 //   - a placeholder never appears on the Steam page, in screenshots, a trailer, a demo or a festival build
@@ -26,13 +26,16 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   { id: 'selfie_bed', what: 'AI PLACEHOLDER: her selfie under the duvet (0.221.0; same, 180 x 240)', fallback: 'the code-drawn selfie (render/page/phone.js)', placeholder: 'src/assets/scenes/placeholder/selfie_bed.png', own: 'src/assets/scenes/own/selfie_bed.png' },
   { id: 'towel', what: 'AI PLACEHOLDER: her at the bathroom door in a towel, on the right screen while you bring one (0.221.0; same, 492 x 360)', fallback: 'the dimmed right screen and the empty chair', placeholder: 'src/assets/scenes/placeholder/towel.png', own: 'src/assets/scenes/own/towel.png' },
   { id: 'week_one_map', what: "AI PLACEHOLDER: the week-one cliffhanger's map (#312, #317; a Gemini picture through tools/art/week_one_pass.py, the coming-soon veil, 334 x 232)", placeholder: 'src/assets/scenes/placeholder/week_one_map.png', own: 'src/assets/scenes/own/week_one_map.png' },
+  { id: 'star_breakfast', what: "AI PLACEHOLDER: the Sweet star's polaroid, her at the stove (0.224.0; an AI direction test fitted to 100 x 66 by tools/art/fit_polaroids.py, 24 colours of its own)", fallback: 'the code-drawn Breakfast photo (render/page/morning.js)', placeholder: 'src/assets/scenes/placeholder/star_breakfast.png', own: 'src/assets/scenes/own/star_breakfast.png' },
+  { id: 'star_trust', what: "AI PLACEHOLDER: the Unseen star's polaroid, her at the bedroom door with a mug (0.224.0; same, 100 x 66)", fallback: 'no polaroid (the summary still lists the reward)', placeholder: 'src/assets/scenes/placeholder/star_trust.png', own: 'src/assets/scenes/own/star_trust.png' },
+  { id: 'star_chest', what: "AI PLACEHOLDER: the Deep star's polaroid, the glowing chest (0.224.0; same, 100 x 66)", fallback: 'no polaroid (the summary still lists the reward)', placeholder: 'src/assets/scenes/placeholder/star_chest.png', own: 'src/assets/scenes/own/star_chest.png' },
   { id: 'the_fall', what: 'the premise still (plays at the first descent to floor 6, W7)', placeholder: 'src/assets/scenes/placeholder/the_fall.png', own: 'src/assets/scenes/own/the_fall.png' },
   { id: 'bellringer_dead', what: "the Bellringer's first kill (D; code-drawn by tools/stills/boss_stills.py, not an AI image)", placeholder: 'src/assets/scenes/placeholder/bellringer_dead.png', own: 'src/assets/scenes/own/bellringer_dead.png' },
   { id: 'inquisitor_dead', what: "the Inquisitor's first kill (E; code-drawn by tools/stills/boss_stills.py, not an AI image)", placeholder: 'src/assets/scenes/placeholder/inquisitor_dead.png', own: 'src/assets/scenes/own/inquisitor_dead.png' },
 ];
 /** AI art never ships (0.200.0): the listed placeholders that ARE AI images, by id. A release build is refused if the finished bundle
  *  carries the bytes of any of them (vite.config.ts, placeholderGuard's generateBundle), whatever else lets it through. */
-export const AI_PLACEHOLDERS = ['intro_scene_default', 'intro_scene_liar', 'morning_green', 'morning_yellow', 'morning_red', 'morning_unplugged', 'caught', 'selfie_hoodie', 'selfie_bed', 'towel', 'week_one_map'];
+export const AI_PLACEHOLDERS = ['intro_scene_default', 'intro_scene_liar', 'morning_green', 'morning_yellow', 'morning_red', 'morning_unplugged', 'caught', 'selfie_hoodie', 'selfie_bed', 'towel', 'week_one_map', 'star_breakfast', 'star_trust', 'star_chest'];
 /** Does the built text carry this file's bytes? (a run of its base64 from the middle of the file, as the single-file build inlines it) */
 export const carriesBytes = (built: string, base64: string) => built.includes(base64.slice(400, 480));
 /** The listed assets whose own/ file is missing under `root` (the repo's root; the test points it elsewhere). A parked one is

@@ -26,6 +26,13 @@ export function morningView() {
       { name: 'Unseen', got: !!goals?.unseen, reward: `Trust: Goodwill +${T.STAR_UNSEEN_GOODWILL} tonight` },
       { name: 'Sweet', got: !!goals?.sweet, reward: `Breakfast: sleep debt -${T.STAR_SWEET_DEBT}` },
     ],
+    // the star polaroids (0.224.0): one per earned star, its caption stating the effect (left: what, right: what it did). Sweet's
+    // right text is what the Breakfast took off the debt it found (results.debtAfter is before the reward): 0 when there was none.
+    polas: [
+      goals?.sweet && { star: 'sweet', l: 'Breakfast', r: `Sleep debt ${Math.min(T.STAR_SWEET_DEBT, g.results?.debtAfter ?? 0) > 0 ? '-' + Math.min(T.STAR_SWEET_DEBT, g.results?.debtAfter ?? 0) : 0}` },
+      goals?.unseen && { star: 'unseen', l: 'Trust', r: `Goodwill +${T.STAR_UNSEEN_GOODWILL}` },
+      goals?.deep && { star: 'deep', l: 'Chest', r: '1 item' },
+    ].filter(Boolean),
     // the week (#56): unplugged, the same night again (the page's replay summary and "Tuesday, again"); otherwise the next
     replay, night: dayName(g.day), next: g.weekOne === 'due' ? 'Continue' : undefined,   // the first Sunday's morning: its button plays the cliffhanger (#312)
     note: replay ? undefined : (debt > 0 ? `Sleep debt ${debt}: tonight starts at Tiredness ${Math.min(100, T.TIRED_BASE + debt * T.TIRED_PER_DEBT)}.` : 'No sleep debt: tonight starts fresh.') + ' Party, gear, gold and city carry over.',

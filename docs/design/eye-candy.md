@@ -30,7 +30,7 @@ explicit. A Steam game gets streamed and shown around.
 | Shower daydream (0.32, a thought bubble since 0.35): while she showers and you can hear it (headset off, no visit, not peeking), a thought bubble rises from his head in the webcam view: the frosted glass cabin, her blurred silhouette swaying, water streaks, steam, drips. The fog thickens through the shower; at the hair dryer cue the water stops and the glass clears bottom-up; it pops when she moves | Webcam view, over the door's left half | `drawShowerPanel`, `daydream` in door.ts |
 | Hoodie walk-by (0.32): green Mood at bedtime, she stops at your door in your dark gaming hoodie (guild logo, sleeves over her hands), sleepy: "Night, babe. Don't stay up too late." Mood −5, no check, once a night, then bed | Door | [her.md](her.md) visit table |
 
-| The morning's Breakfast (0.86, #94): with the Sweet star, a photo under the summary: her at the stove in your shirt, from behind | Morning screen | `breakfast9` in the page's morning.js |
+| The morning's star polaroids (0.86, #94; one per earned star since 0.224.0): Breakfast (Sweet), her at the stove in an oversized tee; Trust (Unseen), her at the bedroom door with a mug in pyjamas and a cardigan; Chest (Deep), no one. AI placeholders in their own colours; without one Sweet shows the code-drawn photo of her at the stove from behind in your shirt | Morning screen | `polaroidFrame9`, `breakfast9` in the page's morning.js |
 | Her in the cuddle break (0.86, #87): her face on your shoulder in the window's corner, one expression per warmth step (calm, eyes closed, a blush and a smile, asleep) | Cuddle window | `cuddleFace9` in the page's cuddle.js |
 
 ## The content survey (#59)

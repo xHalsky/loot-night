@@ -250,8 +250,17 @@ the RPG star pays in loot.
 - **Unseen: Trust:** the next night starts with Goodwill +`STAR_UNSEEN_GOODWILL` (20), on top of what carries over
   (closer to the Raid pass at 40 and Forgiveness at 60).
 - **Sweet: Breakfast:** she makes breakfast, sleep debt -`STAR_SWEET_DEBT` (1), so the next night starts less tired.
-  The morning shows its picture under the summary (#94): her at the stove in your shirt, a photo with "Breakfast" under
-  it (a code stand-in until Paweł's still).
+- **A polaroid per earned star** (0.224.0): the morning shows each earned star's reward as a photo, 100 x 66 in a moon frame
+  with a caption strip: the reward's name on the left, its effect on the right. Sweet: "Breakfast" and "Sleep debt -1" ("Sleep
+  debt 0" when the night left no debt to take; the polaroid still shows). Unseen: "Trust" and "Goodwill +20". Deep: "Chest" and
+  "1 item". A star not earned shows none. The pictures are AI placeholders for the playtests (`star_breakfast`, `star_trust`,
+  `star_chest`; her at the stove, her at the bedroom door with a mug, the glowing chest), each in **its own 24 colours**, taken from
+  the picture and drawn 1:1: picture colours stay inside the picture, as with the Goblin Fuel can and the sponsor badge. Paweł
+  repaints them; the release does not carry them. Without its picture Sweet shows the code-drawn Breakfast photo, Trust and Deep
+  show no polaroid (the summary still names the reward). Layout: with the summary on the right (every morning but red) the first
+  earned photo sits under the summary, the others beside it toward the picture, above the caption strip, in the order Sweet,
+  Unseen, Deep outward from the summary; on the red morning (summary on the left, and Sweet never pays) they sit in a row beside
+  the summary. Decision: captions state the effect, not a mood line (the old "in your shirt" is gone).
 `S.g.carry` holds Trust and a waiting chest for the next night (saved).
 
 **The end of week one: the cliffhanger** (#312, 0.217.0; spec `claude/loot-night-biomes.md` section 1). Once per save, after the

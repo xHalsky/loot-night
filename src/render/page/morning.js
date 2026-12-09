@@ -27,13 +27,14 @@ const MORNING_CAPTION = {
 const MORNING_DEMO = {
   sold: 0, paid: 0, cash: 80, gold: 100, debt: 0, best: 2, q4: 35, night: 'Monday',
   stars: [{ name: 'Deep', got: true, reward: 'a chest: 1 item, floor 4' }, { name: 'Unseen', got: false, reward: 'Trust: Goodwill +20' }, { name: 'Sweet', got: true, reward: 'Breakfast: sleep debt -1' }],
+  polas: [{ star: 'sweet', l: 'Breakfast', r: 'Sleep debt -1' }],
 };
 function zl9(str, x, y, font, col, o = {}) {   // text with every "N zl" written as dollars, "+$N" (#105; it drew zł)
   return text(str.replace(/([+~-]?)(\d[\d.,]*) ?zl\b/g, '$1$$$2'), x, y, font, col, o);
 }
 // Breakfast: her at the stove in your shirt, from behind, the morning light through the window; a code stand-in in her
 // sixteen colours until Paweł draws it (the art list's Breakfast still). Framed as a photo, "Breakfast" under it.
-function breakfast9(F, x, y) {
+function breakfast9(F, x, y, l, r) {   // the code-drawn Breakfast photo, the Sweet star's stand-in when its picture is missing
   const W = 100, H = 66, C = C9;
   const bg = (i, j) => {
     if (j < 40 && i > 62 && i < 96 && j > 4) return i === 63 || i === 95 || j === 5 || j === 39 || i === 79 ? C.tan : (i + j) % 7 === 0 ? C.beige : C.moon;   // the window, the light
@@ -58,13 +59,21 @@ function breakfast9(F, x, y) {
   for (const [a, b] of [[0, -2], [2, 0], [1, 2], [-1, 2], [-2, 0]]) I[(6 + b) * W + 46 + a] = C.pink;   // the pink clip
   I[6 * W + 46] = C.gold;
   for (let k = 0; k < 7; k++) { const sx2 = 70 + Math.round(Math.sin(k * 1.7) * 3), sy2 = 36 - k * 4; if (sy2 > 0) I[sy2 * W + sx2] = C.moon; }   // steam
-  // the photo: a moon border, a shadow, the picture, a caption strip
+  polaroidFrame9(F, x, y, l, r, (i, j) => I[j * W + i]);
+}
+// The photo: a moon border, a shadow, the picture, a caption strip (left: what, right: what it did). `px(i, j)` is the picture's
+// palette index; a null picture is drawn by the compose (MORNING_OV) in its own colours, 1:1.
+function polaroidFrame9(F, x, y, l, r, px, pic) {
+  const W = 100, H = 66, C = C9;
   for (let j = 0; j < H + 18; j++) for (let i = 0; i < W + 12; i++) { const X = x + i + 2, Y = y + j + 2; if (X < 640 && Y < 360) F.I[Y * 640 + X] = C.void; }
   for (let j = 0; j < H + 18; j++) for (let i = 0; i < W + 12; i++) F.I[(y + j) * 640 + x + i] = C.moon;
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) F.I[(y + 6 + j) * 640 + x + 6 + i] = I[j * W + i];
-  text('Breakfast', x + 6, y + H + 8, 'tiny', C.plum);
-  text('in your shirt', x + W + 6, y + H + 8, 'tiny', C.brown, { align: 'r' });
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) F.I[(y + 6 + j) * 640 + x + 6 + i] = pic ? C.void : px(i, j);
+  if (pic) MORNING_OV.push({ x: x + 6, y: y + 6, pic });
+  text(l, x + 6, y + H + 8, 'tiny', C.plum);
+  text(r, x + W + 6, y + H + 8, 'tiny', C.brown, { align: 'r' });
 }
+const STAR_POLA = { w: 100, h: 66 };   // the star pictures' size: a picture of another size is not drawn (the code-drawn one, or none)
+let MORNING_OV = [];   // the star pictures of this frame: where each goes, drawn in its own colours over the index frame
 let MORNING_CANVAS = null, MORNING_BTN = null;   // the next-night button's rectangle, for the page's pointer
 function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
   if (!MORNING_CANVAS) { MORNING_CANVAS = document.createElement('canvas'); MORNING_CANVAS.width = 640; MORNING_CANVAS.height = 360; }
@@ -115,14 +124,28 @@ function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
   // the next night: her pink button
   const by = y + 6, hov = !!o.hover;
   MORNING_BTN = btn9(sx + pad, by, iw, data.next || (data.replay ? data.night + ', again' : 'Start ' + data.night + ' night'), hov);
-  // the Sweet star's Breakfast (fan-service 9, #94): its picture, a photo under the summary
-  if (!data.replay && data.stars.some((s) => s.name === 'Sweet' && s.got) && by + 24 + 86 <= 358) breakfast9(F, sx + sw / 2 - 56, by + 24);
+  // the star polaroids (0.224.0; the Sweet star's Breakfast was fan-service 9, #94): one photo per earned star, drawn Sweet, Unseen,
+  // Deep outward from the summary. With the summary on the right, the first sits under it (where the Breakfast has always been) and
+  // the others beside it toward the picture, above the caption strip. With the summary on the left (the red morning, where Sweet
+  // never pays) the caption strip runs under it, so all of them sit in a row beside it, above the strip.
+  MORNING_OV = [];
+  if (!data.replay && (left || by + 24 + 86 <= 358)) {
+    const shots = (data.polas || []).map((p) => {
+      const pic = o.polas && o.polas[p.star] && sfRGB(o.polas[p.star]), ok = !!pic && pic.w === STAR_POLA.w && pic.h === STAR_POLA.h;
+      return ok ? { p, pic } : p.star === 'sweet' ? { p, pic: null } : null;
+    }).filter(Boolean), row = Math.min(by + 24, 322 - 88);
+    shots.forEach(({ p, pic }, k) => {
+      const X = left ? sx + sw + 4 + k * 116 : k === 0 ? sx + sw / 2 - 56 : sx - 4 - 112 - (k - 1) * 116, Y = left || k > 0 ? row : by + 24;
+      if (pic) polaroidFrame9(F, X, Y, p.l, p.r, null, pic); else breakfast9(F, X, Y, p.l, p.r);
+    });
+  }
   const ctx = MORNING_CANVAS.getContext('2d'), img = ctx.createImageData(640, 360), D = img.data;
   for (let i = 0; i < 640 * 360; i++) {
     const c = F.I[i], p = i * 4;
     if (c === 100 && pic) { const s = ((i / 640 | 0) * pic.w + (i % 640)) * 4; D[p] = pic.D[s]; D[p + 1] = pic.D[s + 1]; D[p + 2] = pic.D[s + 2]; D[p + 3] = 255; continue; }
     const q = PC98_RGB[c < 0 || c >= PC98_RGB.length ? 0 : c]; D[p] = q[0]; D[p + 1] = q[1]; D[p + 2] = q[2]; D[p + 3] = 255;
   }
+  for (const { x, y, pic } of MORNING_OV) for (let j = 0; j < STAR_POLA.h; j++) for (let i = 0; i < STAR_POLA.w; i++) { const s = (j * pic.w + i) * 4, p = ((y + j) * 640 + x + i) * 4; D[p] = pic.D[s]; D[p + 1] = pic.D[s + 1]; D[p + 2] = pic.D[s + 2]; D[p + 3] = 255; }   // the star pictures: their own colours, 1:1
   ctx.putImageData(img, 0, 0);
   return MORNING_CANVAS;
 }
@@ -131,9 +154,9 @@ function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
 // data as MORNING_DEMO, from the game (render/morningView.ts), plus note, when and next (its own lines). Drawn only when
 // something changes (the button's hover): the picture is still.
 let MORNING_KEY = '';
-function drawMorningLive(scene, data, hover, pic) {
-  const key = scene + '|' + JSON.stringify(data) + '|' + (hover ? 1 : 0) + '|' + (pic ? pic.side + (pic.img.src || '').length : '');
-  if (key !== MORNING_KEY || !MORNING_CANVAS) { MORNING_KEY = key; drawMorning(scene, 0, data, { hover, pic }); }
+function drawMorningLive(scene, data, hover, pic, polas) {
+  const key = scene + '|' + JSON.stringify(data) + '|' + (hover ? 1 : 0) + '|' + (pic ? pic.side + (pic.img.src || '').length : '') + '|' + Object.keys(polas || {}).filter((k) => polas[k]).join();   // a star picture that loads later redraws it
+  if (key !== MORNING_KEY || !MORNING_CANVAS) { MORNING_KEY = key; drawMorning(scene, 0, data, { hover, pic, polas }); }
   const [x, y, w, h] = MORNING_BTN;
   return { canvas: MORNING_CANVAS, hits: [{ x, y, w, h, act: 'startNight', arg: '', tip: '' }] };
 }

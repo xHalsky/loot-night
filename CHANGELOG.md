@@ -3,6 +3,39 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.224.0 (2026-12-09)
+
+The morning's star polaroids: a caption that states the effect, and a picture for each earned star (#321).
+
+Pawel decided:
+- The Breakfast polaroid's caption states the effect: "Breakfast" left, "Sleep debt -1" right, replacing "in your shirt".
+- Three placeholder pictures, one per star reward (Breakfast for Sweet, Trust for Unseen, a chest for Deep), made outside the game
+  as AI direction tests. Playtests only, never shipped, Pawel repaints them (the scene frame's exception, 2026-12-08).
+- The pictures use their own colours, 24 per picture, taken from the picture itself, not her 16 and not Moonwell (approved after
+  comparing four palettes; picture colours stay inside the picture, like the Goblin Fuel can and the sponsor badge).
+
+The design chat's calls, built as written: Unseen "Trust" / "Goodwill +20"; Deep "Chest" / "1 item"; "Sleep debt" (the summary's
+own term); "Sleep debt 0" when the night left no debt to take, and the polaroid still shows.
+
+- **Captions** come from `morningView().polas` (one entry per earned star, from the game's numbers in `tuning.ts`). Sweet's right
+  text reads the debt the night left (`results.debtAfter`, which is before the reward), so it says 0 when there was none.
+- **Pictures:** `star_breakfast`, `star_trust`, `star_chest` (100 x 66, the fitted PNGs as attached, not resampled) in
+  `assets/scenes/placeholder/`, listed in `PLACEHOLDER_ART` with a `fallback` and in `AI_PLACEHOLDERS` (14 now). `tools/art/fit_polaroids.py`
+  (Pawel's script) is kept for refits; the AI originals are not in the repo. The renderer draws them over the index frame in their
+  own colours at compose time, 1:1 (the same way the morning CG is), so no palette slot gained a colour; a picture of another size
+  is not drawn. Without its own picture Sweet shows the code-drawn Breakfast photo (its caption now the new one); Trust and Deep draw
+  no polaroid (the summary still lists the reward). The release build carries none of the three.
+- **Layout** (my call, flagged: the old code only ever drew Breakfast, under the summary). With the summary on the right the first
+  earned photo is under it, where Breakfast always was, and the others sit beside it toward the picture, above the caption strip,
+  Sweet, Unseen, Deep outward. On the red morning (summary on the left; Sweet never pays there) they sit in a row beside the summary.
+  (The old code could not meet this: Sweet needs Mood under red, so it never pays on a red morning. A red morning with Deep and
+  Unseen shows two photos in a row beside the summary, clear of her face.)
+- **Tests.** New `test/starpola.ts` (captions, the debt 0 case, only earned stars, every caption fits the 100 px strip, "+" and "-"
+  are in the atlas) and `test/starpola.py` (each picture has at most 24 colours; a picture only for an earned star, 1:1; nothing
+  outside the picture rectangles gets a new colour; the real morning at x2 is the PNG nearest-neighbour; the x3 contact sheet,
+  `test/shots/starpola_x3.png`). `test/placeholder.ts` counts the three (11 with a fallback, 14 AI placeholders).
+- **Sims:** non-gameplay; the seeded sims (good and idle, seeds 1 to 3, a 3-night run) are byte for byte the same as 0.223.1.
+
 ## 0.223.1 (2026-12-09)
 
 Front and back, closing the balance gap (#318). Pawel decided: keep the bonuses as they are and make enemies hit harder. He also
