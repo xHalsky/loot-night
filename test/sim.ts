@@ -94,6 +94,7 @@ import type { DeviceId } from '../src/data/home';
 import type { Room } from '../src/core/state';
 import { CURIO_BY_ID } from '../src/data/curios';
 import { T } from '../src/config/tuning';
+if (process.env.TOVR) Object.assign(T, JSON.parse(process.env.TOVR));   // try other numbers without editing tuning.ts (targets.py passes the env through)
 import { lapSitAnswer } from '../src/systems/lapsit';
 import { takeAsk } from '../src/systems/asks';
 import { endNight } from '../src/systems/night';

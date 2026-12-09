@@ -24,7 +24,7 @@ const toasted = (s: string) => N().toasts.some(x => x.text.includes(s));
 const table: [number, number][] = [[1, 6.0], [5, 5.0], [10, 4.14], [13, 3.75], [30, 3.75]];
 for (const [floor, want] of table) {
   const n = fresh(floor); spawnGoblin(); const dur = n.goblin!.dur;
-  S.g.heroes.forEach(h => { h.hp = 1e9; });   // the walk to a fight is short now (C2, #279): a floor-30 pack would kill the party before he leaves
+  S.g.heroes.forEach(h => { h.hp = 1e9; }); n.lastStand = 1e9;   // Last Stand as well: Haven (#318) caps HP at max, and enemies hit harder; the walk to a fight is short now (C2, #279): a floor-30 pack would kill the party before he leaves
   let t = 0; while (n.goblin && t < 10) { run(DT); t += DT; }
   ok(near(dur, want, 0.01) && near(t, want, 0.05), `floor ${floor}: on screen ${t.toFixed(2)} s (dur ${dur.toFixed(2)}, want ${want})`);
 }

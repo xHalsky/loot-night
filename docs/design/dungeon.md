@@ -239,11 +239,14 @@ after that the order is the player's and carries over from night to night.
 
 | Hero | Front (spots 1 and 2) | Back (spots 3 and 4) |
 |---|---|---|
-| Dutch, Knight | **Hold the line:** he takes `ZONE_KNIGHT_FRONT_TAKEN` (25%) less damage | **Rearguard:** heroes in spots 3 and 4 take `ZONE_KNIGHT_BACK_TAKEN` (20%) less damage (him too) |
+| Dutch, Knight | **Stand fast:** he takes `ZONE_KNIGHT_FRONT_TAKEN` (25%) less damage | **Rearguard:** heroes in spots 3 and 4 take `ZONE_KNIGHT_BACK_TAKEN` (20%) less damage (him too) |
 | Hixx, Rogue | **Cutthroat:** his hits deal `ZONE_ROGUE_FRONT_DMG` (25%) more damage | **Lookout:** every hero +`ZONE_ROGUE_BACK_CRIT` (8) crit |
-| Hudzor, Mage | **Point blank:** his skills deal `ZONE_MAGE_FRONT_SKILL` (40%) more; he takes `ZONE_MAGE_FRONT_TAKEN` (25%) more damage | **Focus:** every hero's cooldowns `ZONE_MAGE_BACK_CD` (10%) shorter |
-| Arkbishop, Priest | **Martyr:** each hit he takes heals the other living heroes for `ZONE_PRIEST_FRONT_HEAL` (30%) of it, split evenly (never him, never the downed) | **Sanctuary:** every living hero regenerates `ZONE_PRIEST_BACK_REGEN` (0.5%) of max HP a second, in the dungeon |
+| Hudzor, Mage | **Point blank:** his skills deal `ZONE_MAGE_FRONT_SKILL` (40%) more; he takes `ZONE_MAGE_FRONT_TAKEN` (25%) more damage | **Clarity:** every hero's cooldowns `ZONE_MAGE_BACK_CD` (10%) shorter |
+| Arkbishop, Priest | **Martyr:** each hit he takes heals the other living heroes for `ZONE_PRIEST_FRONT_HEAL` (30%) of it, split evenly (never him, never the downed) | **Haven:** every living hero regenerates `ZONE_PRIEST_BACK_REGEN` (0.5%) of max HP a second, in the dungeon |
 
+  The party-wide bonuses made the default order much stronger than the auras did (they were worth almost nothing), so every
+  enemy hits `ENEMY_ATK_MULT` (x1.15) harder and has `ENEMY_HP_MULT` (x1.1) more HP (the Gaoler's HP excepted; Pawel's call
+  was "make enemies hit harder", the HP is the build chat's, for the fights' length).
   The damage-taken bonuses and Martyr act on an enemy's normal hit, as the auras did; a boss's Smash and EXECUTE (a share of
   max HP) are not changed by them. The tree's last stat toward each ultimate (Shield Brother, Sly, Mentor, Halo) makes both
   of that hero's bonuses `ZONE_TREE` (50%) stronger (Point blank's extra damage taken stays). **The skill bar:** each

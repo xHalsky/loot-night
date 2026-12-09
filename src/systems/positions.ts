@@ -20,7 +20,7 @@ export const backSpots = () => (S.g.heroes.length >= 4 ? '3 and 4' : '3');
 export const zoneK = (id: HeroId) => 1 + fx(id, 'zone');
 /** Is this hero's bonus for this zone on: he is in the party, up, and in that zone. */
 export function zoneOn(id: HeroId, zone: Zone): boolean { const h = heroById(id); return !!h && !h.downed && zoneOf(h) === zone; }
-/** Damage this hero takes from an enemy's hit, x this: Hold the line, Rearguard, Point blank's cost. */
+/** Damage this hero takes from an enemy's hit, x this: Stand fast, Rearguard, Point blank's cost. */
 export function zoneTaken(h: Hero): number {
   let m = 1;
   if (h.id === 'knight' && zoneOn('knight', 'front')) m *= 1 - T.ZONE_KNIGHT_FRONT_TAKEN * zoneK('knight');
@@ -36,7 +36,7 @@ export const zoneSkill = (h: Hero) => (h.id === 'mage' && zoneOn('mage', 'front'
 export const zoneCrit = (_h: Hero) => (zoneOn('rogue', 'back') ? T.ZONE_ROGUE_BACK_CRIT * zoneK('rogue') : 0);
 /** Every hero's cooldowns, x this: Focus. */
 export const zoneCd = (_h: Hero) => (zoneOn('mage', 'back') ? 1 - T.ZONE_MAGE_BACK_CD * zoneK('mage') : 1);
-/** Sanctuary: every living hero regenerates in the dungeon. */
+/** Haven: every living hero regenerates in the dungeon. */
 export function zoneRegen(dt: number, maxHp: (h: Hero) => number) {
   if (!zoneOn('healer', 'back')) return;
   const r = T.ZONE_PRIEST_BACK_REGEN * zoneK('healer');

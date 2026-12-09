@@ -26,7 +26,7 @@ export type Zone = 'front' | 'back';
 const pc = (v: number) => String(+(v * 100).toFixed(2));
 export const ZONE_BONUS: Record<HeroId, Record<Zone, { name: string; text: (k: number, back: string) => string }>> = {
   knight: {
-    front: { name: 'Hold the line', text: k => `he takes ${pc(T.ZONE_KNIGHT_FRONT_TAKEN * k)}% less damage.` },
+    front: { name: 'Stand fast', text: k => `he takes ${pc(T.ZONE_KNIGHT_FRONT_TAKEN * k)}% less damage.` },
     back: { name: 'Rearguard', text: (k, b) => `heroes in ${b.includes('and') ? 'spots' : 'spot'} ${b} take ${pc(T.ZONE_KNIGHT_BACK_TAKEN * k)}% less damage.` },
   },
   rogue: {
@@ -35,11 +35,11 @@ export const ZONE_BONUS: Record<HeroId, Record<Zone, { name: string; text: (k: n
   },
   mage: {
     front: { name: 'Point blank', text: k => `his skills deal ${pc(T.ZONE_MAGE_FRONT_SKILL * k)}% more damage, and he takes ${pc(T.ZONE_MAGE_FRONT_TAKEN)}% more damage.` },
-    back: { name: 'Focus', text: k => `every hero's skills come back ${pc(T.ZONE_MAGE_BACK_CD * k)}% sooner.` },
+    back: { name: 'Clarity', text: k => `every hero's skills come back ${pc(T.ZONE_MAGE_BACK_CD * k)}% sooner.` },
   },
   healer: {
     front: { name: 'Martyr', text: k => `each hit he takes heals the other heroes for ${pc(T.ZONE_PRIEST_FRONT_HEAL * k)}% of it, split evenly.` },
-    back: { name: 'Sanctuary', text: k => `every hero heals ${pc(T.ZONE_PRIEST_BACK_REGEN * k)}% of his health a second in the dungeon.` },
+    back: { name: 'Haven', text: k => `every hero heals ${pc(T.ZONE_PRIEST_BACK_REGEN * k)}% of his health a second in the dungeon.` },
   },
 };
 

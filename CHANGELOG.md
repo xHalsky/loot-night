@@ -3,6 +3,31 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.223.1 (2026-12-09)
+
+Front and back, closing the balance gap (#318). Pawel decided: keep the bonuses as they are and make enemies hit harder. He also
+picked new names for the three that clashed with tree names, and kept the rest as built.
+
+- **Enemies.** Two new numbers: `ENEMY_ATK_MULT` 1.15 (every enemy's attack: packs, lone enemies, a boss's normal hits; not a
+  Smash or EXECUTE, which are a share of max HP) and `ENEMY_HP_MULT` 1.1 (every enemy's HP but the Gaoler's, whose HP comes from
+  his kill time). The HP is my call on top of "hit harder": harder hits alone left fights about 20% shorter than 0.222.0.
+- **How they were picked.** The scoreboard is too noisy for a 5% target: two runs of the same 0.222.0 build gave careful-bot wipes
+  of 0.07 and 0.74 a night. Three instruments, against 0.222.0:
+  - the Gaoler harness (`test/gaoler.ts`, floors 1 to 4 then the boss, 100 runs a row): a fully geared bot that answers his Smash
+    wins on its first try 44% (was 40%) and reaches him 87% (85%); a half-geared one 6% (2%) and 65% (62%). This is what decided
+    the numbers: attack x1.3 and HP x1.2 (the first pick) took the half-geared bot's reach to 35%.
+  - the scoreboard's combat rows with 12 good bots: an encounter 9.0 s (8.2), careful wipes 0.15 (0.74), greedy 1.36 (1.21), a
+    boss fight 47.6 s (47); the Gaoler on attempt 1 (2) on this run.
+  - the fight bench (`test/scripts/zonebench.ts`, no gear): clear time x1.00, wipes 23 (78). It has no gear, so it overrates
+    Stand fast; read it for clear time only.
+  - Seeded sims (good and idle, seeds 1 to 3, a 3-night run): wipes 16 to 12, depth reached 25 to 36 summed.
+- **Names** (Pawel): Hold the line is now **Stand fast**, Sanctuary **Haven**, Focus **Clarity** (the tree's Hold the Line,
+  Sanctuary and Focus keep theirs). Kept as built, by his answers: the zone mark (for the playtests), the bonuses on normal hits
+  only, Mentor raising Point blank's upside only.
+- **Tests.** `test/goblin.ts` keeps the party alive with Last Stand as well (Haven caps HP at max, so the old 1e9 HP trick no longer
+  held at floor 30). `test/gaoler.ts`'s quick pass takes the first seed that reaches him and allows for the Ritual's chant in his
+  HP. `test/sim.ts` takes `TOVR` (tuning overrides as JSON), like `test/gaoler.ts`'s `TUNE`.
+
 ## 0.223.0 (2026-12-09)
 
 Formation bonuses by zone, front and back (#318; spec `claude/loot-night-formation.md`, which wins over handoff-redesign 1.6

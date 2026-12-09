@@ -186,7 +186,7 @@ export function updateDungeon(realDt: number) {
   // the Blood pact (#52, 1.5b): heroes bleed outside fights, never below 1 HP
   const pact = blessCount('altar');
   if (pact && n.phase !== 'battle') S.g.heroes.forEach(h => { if (!h.downed) h.hp = Math.max(1, h.hp - maxHp(h) * T.BLESS_ALTAR_DRAIN * pact * realDt); });
-  zoneRegen(realDt, maxHp);   // Sanctuary: the priest at the back (#318)
+  zoneRegen(realDt, maxHp);   // Haven: the priest at the back (#318)
   if (n.phase === 'walk' || n.phase === 'curio' || n.phase === 'exit' || n.phase === 'enter') tickCooldowns(realDt);   // between fights the cooldowns run too: party skills work there (#122)
   if (n.phase === 'curio') { updateCurio(realDt); return; }   // the party stands at a curio: your time, not the battle's
   if (n.phase === 'walk' && n.linger > 0 && tutFirstDropWaits()) return;   // the save's first drop waits for its Lesson (#302): tutorials only, the sims never see it
