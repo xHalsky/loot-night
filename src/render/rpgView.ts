@@ -38,7 +38,7 @@ import { goblinMult } from '../systems/goblin';
 import { POS_X, ENEMY_SLOTS, FLOOR_Y, MID_SLOT } from '../core/arena';
 import { bubbleNow } from '../ui/partyBubbles';
 import { emote } from '../systems/party';
-import { floorName, tilesetOf, placeOf, CRYPT_NAME } from '../data/floorNames';
+import { floorName, tilesetOf, placeOf, actOf } from '../data/floorNames';
 import { unbanked } from '../systems/run';
 import { isLocked, entryName, lootHolding, landed } from '../systems/loot';
 import { pileOf } from '../systems/gold';
@@ -433,7 +433,7 @@ function abbotU(e: Enemy, nowMs: number): number {
   if (h != null && nowMs - h < 1200) return 1.7 + (nowMs - h) / 1000;
   return -1;
 }
-function foePose(e: Enemy, nowMs: number) {
+function foePose(e: Enemy, nowMs: number, deep = false) {   // deep: the Iron Saint's floors (act 3): the Hollows are bare frames
   const look = e.defId === 'bat' ? (e.look ?? 'ironwing') : LOOK[e.defId];
   if (!look) return null;
   const mv = moveOf(e), winding = (e.wind ?? 0) > 0;
@@ -445,6 +445,7 @@ function foePose(e: Enemy, nowMs: number) {
   else if (look === 'gravedigger') o.swing = (winding && mv === 'shove' && (e.wind ?? 0) < 0.5) || (e.lunge ?? 0) > 0;   // Shove: the spade driven at you
   else o.swing = (e.lunge ?? 0) > 0;
   o.shield = !!e.shield;
+  if (deep && (look === 'hollow' || look === 'guardian' || look === 'revenant')) o.bare = true;   // the iron frame, no armour (#314); stats and moves untouched
   return o;
 }
 const MOVE_LABEL: Record<string, string> = { slam: 'Smash', loan: 'Summon', evict: 'Execute', hook: 'Hook', shove: 'Shove' };
@@ -466,7 +467,7 @@ function pathsView(hov: number, hovT: number) {
       ...floorName(next, { feat: c.feat, cond: c.cond, boss: c.boss ? bossId : undefined }, k) };
   });
   const portalOk = !n.run?.oath;
-  return { title: CRYPT_NAME, sub: `Floor ${n.floor} cleared · ${next % T.CHECKPOINT_EVERY === 0 ? 'the boss waits below' : 'choose the way down'}`, floor: next, hist, cards, mapInfo,
+  return { title: placeOf(next), sub: `Floor ${n.floor} cleared · ${next % T.CHECKPOINT_EVERY === 0 ? 'the boss waits below' : 'choose the way down'}`, floor: next, hist, cards, mapInfo,
     safest: n.safest, away: n.mapAway, hov, hovT, flow: n.flow.toFixed(1), flowBar: (n.flow - T.FLOW_MIN) / (T.FLOW_MAX - T.FLOW_MIN),
     bossName: next % T.CHECKPOINT_EVERY === 0 ? bossFor(next, T.CHECKPOINT_EVERY).name : '',
     portalOk, portalLabel: portalOk ? bankLabel() : 'oath', portalTip: portalTip(), flowTip: flowTip(), texts: { feat: FEATURE_TEXT, cond: CONDITION_TEXT } };
@@ -576,7 +577,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     const d = ENEMY_BY_ID[e.defId], sl = ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0];
     const boss = e.boss, lane = sl.lane; let x = sl.x + Math.round(pack?.at ?? 0) + Math.round((e.enter ?? 0) / T.STEP_IN_SEC * Math.max(50, T.PACK_ENTER_X - sl.x));
     if (fl?.kind === 'thrown' && e.defId !== 'bailiff') { const B = fB as ThrownBeats, q = Math.max(0, Math.min(1, (fl.t - B.retreat) / B.retreatSec)); x += Math.round(B.retreatPx * q * q * (3 - 2 * q)); }   // the Gaoler's scene (#256): they step back for the turnkeys
-    const fp = foePose(e, nowMs), look = fp?.look as string | undefined;
+    const fp = foePose(e, nowMs, actOf(n.floor) >= 3), look = fp?.look as string | undefined;
     const rig = !boss && !look ? RIG[e.defId] : undefined;
     const s = boss ? 4 : 3;
     let barY = sl.bar;
@@ -603,7 +604,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     const look = c.defId === 'bat' ? (c.look ?? 'ironwing') : LOOK[c.defId], sl = ENEMY_SLOTS[c.slot] ?? ENEMY_SLOTS[0];
     let x = sl.x + (look && LOOK_DX[look] && c.slot === MID_SLOT ? LOOK_DX[look] : 0) - Math.round(c.dx), fly = look && FLY[look] ? FLY[look][sl.lane] ?? 60 : 0;
     if (c.body != null) { x += (c.body % 2) * 16 - 8 + (c.body >> 1) * 6; fly += (c.body % 2) * 14 - (c.body >> 1) * 10; }   // its place in the swarm (foes.js cherubAt)
-    return { look: look ?? 'hollow', x, lane: sl.lane, back: sl.lane === 'back', boss: c.boss, fly, n: c.uid % 4, seed: c.uid,
+    return { look: actOf(n.floor) >= 3 && (look === 'hollow' || look === 'guardian') ? 'revenant' : look ?? 'hollow', x, lane: sl.lane, back: sl.lane === 'back', boss: c.boss, fly, n: c.uid % 4, seed: c.uid,
       k: Math.min(1, c.t / T.DEATH_SEC), fade: Math.max(0, Math.min(1, (c.t - T.CORPSE_SEC) / T.CORPSE_FADE_SEC)), age: c.t };
   }).filter(c => c.x > -80 && c.x < 420);
   // floating numbers and effects: the systems place them on the grid (core/arena.ts)

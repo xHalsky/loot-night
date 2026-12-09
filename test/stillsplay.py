@@ -1,5 +1,6 @@
-# The two stills in the real game (#256 6.6; claude/loot-night-stills-handoff.md 5): the_fall (disabled in play, parked as W7: the
-# first cathedral click goes straight down; the dev panel hook still plays it) and gaoler_dead after the Gaoler's first kill (the dev panel's "Gaoler dies"). Each: the picture over the
+# The stills in the real game (#256 6.6; claude/loot-night-stills-handoff.md 5): the_fall (W7, 0.218.0: the first cathedral click goes
+# straight down; floor 6 is where it plays; the dev panel hook plays it too), gaoler_dead after the Gaoler's first kill (the dev panel's "Gaoler dies"),
+# bellringer_dead and inquisitor_dead (0.218.0, 0.219.0: the dev panel's "Bellringer dies" and "Inquisitor dies"), and the Judgment held at the floor-6 stair. Each: the picture over the
 # battle area, the card rising with its crimson last line, its sound, nothing before 2 s; its card waits with a blinking gold ▼
 # (#300: a click mid-rise finishes it, a click once the ▼ shows reads it), seen saved, and
 # what comes next (floor 1; the floor map). Run after `npm run build`. Stills in test/shots/stillsplay_*.png
@@ -41,7 +42,7 @@ async def play(pg, ev, sid, sound, name):
     check(count(pic[232 - 37:], CRIMSON) < count(band, CRIMSON), f'{sid}: the card rises at 2 s (not there at 1.5 s)')
     await ev("n.still.t = 0.3; g.timeScale = 1; 0"); await pg.wait_for_timeout(600); await ev("g.timeScale = 0; 0")   # through its sound's beat (0.5 s), in real time
     heard = await pg.evaluate("()=>window.__lootnight.audio.soundLog()")
-    check(sound in heard, f'{sid}: its sound ({sound})')
+    check(sound is None or sound in heard, f'{sid}: its sound ({sound or "none"})')
     await ev("n.still.t = 1.5; 0"); await pg.wait_for_timeout(80)
     r = await pg.evaluate("()=>{const r=document.getElementById('rpgArea').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 3]}")
     await pg.mouse.click(*r); await pg.wait_for_timeout(80)
@@ -101,6 +102,27 @@ async def main():
         check(await ev("g.gaolerDown && n.phase === 'mapChoice'"), 'gaoler_dead: his mercy off, the floor ended')
         await play(pg, ev, 'gaoler_dead', 'rpg_gaoler_keys', 'gaoler_dead')
         check(await ev("n.phase === 'mapChoice'") and await pg.evaluate("()=>window.__lnTips.hits().live.some(h=>h.act==='toTown')"), 'gaoler_dead: then the floor map')
+        # ---- bellringer_dead and inquisitor_dead: their first kills (the dev panel hooks): the still before the floor map, once, the card waits for a click
+        for hook, sid in (('dbgBellringer', 'bellringer_dead'), ('dbgInquisitor', 'inquisitor_dead')):
+            await ev("n.phase = 'walk'; n.paths = null; n.mapAway = 0; 0"); await pg.wait_for_timeout(200)
+            await pg.evaluate(GO, hook); await pg.wait_for_timeout(300)
+            await play(pg, ev, sid, None, sid)
+            check(await ev("n.phase === 'mapChoice'") and await pg.evaluate("()=>window.__lnTips.hits().live.some(h=>h.act==='toTown')"), f'{sid}: then the floor map')
+        # ---- the Judgment held at the floor-6 stair: the first descent 5 -> 6 does not arrive while it plays; once per save
+        await ev("g.tipsSeen = g.tipsSeen.filter(k => k !== 'still:the_fall'); n.floor = 5; n.phase = 'mapChoice'; n.enemies = []; n.reserve = []; n.pack = null; 0")
+        await pg.wait_for_timeout(300)
+        await pg.evaluate("()=>{const e=document.createElement('button'); e.dataset.act='path'; e.dataset.arg='0'; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}")
+        for _ in range(80):
+            if await ev("!!n.still"): break
+            await pg.wait_for_timeout(100)
+        check(await ev("n.still && n.still.id === 'the_fall' && n.floor === 5"), 'floor 6: the Judgment holds the descent at the stair (still on, floor 5 not left)')
+        await ev("n.still.t = 30; 0"); await pg.wait_for_timeout(200)
+        await pg.mouse.click(*await pg.evaluate("()=>{const r=document.getElementById('rpgArea').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 3]}")); await pg.wait_for_timeout(100)
+        await ev("g.timeScale = 1; 0")
+        for _ in range(80):
+            if await ev("n.floor === 6 && n.phase === 'walk'"): break
+            await pg.wait_for_timeout(100)
+        check(await ev("n.floor === 6 && !n.still && g.tipsSeen.includes('still:the_fall')"), 'floor 6: after it, the floor fades in; the Judgment is seen, once per save')
         check(not errs, f'no page errors {errs[:2]}')
         await b.close()
     print('FAILS' if fails else 'PASS', fails)

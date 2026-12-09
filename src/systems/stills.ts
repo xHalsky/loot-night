@@ -26,6 +26,7 @@ function front(): boolean { const n = S.g.night; return !!n && n.monitor === 'rp
 export function queueStill(id: string) {
   const n = N(), def = STILLS[id];
   if (!def || (def.plays === 'once' && S.g.tipsSeen.includes(seenKey(id)))) return;
+  if (def.botSkips && readBot()) return;   // the sims' baseline has no such still: a bot never plays it
   n.stillQueue = [...(n.stillQueue ?? []).filter(q => q !== id), id];
 }
 /** Starts the queued still now (the caller says the moment has come: e.g. the floor's map is opening). */
@@ -102,3 +103,18 @@ export function gaolerFirstKill() {
   if (!S.g.tipsSeen.includes('gaoler:dead')) { S.g.tipsSeen.push('gaoler:dead'); toast(GAOLER_DEAD_FEED, '#ff8a80'); }
   queueStill('gaoler_dead');
 }
+
+/** W7, the Judgment (#313; claude/loot-night-judgment-still-issue.md): the first time a save's party goes down to floor 6 or deeper, in the
+ *  dark beat between the path pick and the floor fading in (the caller holds the descent), or at the start of a run that begins there
+ *  (the caller holds the party at the door). Once per save. True while it holds: the still plays, or waits for the RPG to be back. */
+export function fallAtStair(): boolean {
+  const n = N();
+  if (n.still) return n.still.id === 'the_fall';
+  const def = STILLS.the_fall;
+  if (S.g.tipsSeen.includes(seenKey('the_fall')) || (def.botSkips && readBot())) return false;
+  tpFinish();
+  n.still = { id: 'the_fall', t: 0, skip: null, rd: newReadWait() };
+  return true;
+}
+/** The Bellringer's first kill (#313) and the Inquisitor's (#314): the still waits for the floor's end (after the loot, before the map). */
+export const bossFirstKill = (id: 'bellringer_dead' | 'inquisitor_dead') => queueStill(id);

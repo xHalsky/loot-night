@@ -58,15 +58,23 @@ export function floorName(floor: number, o: { feat?: FeatureId; cond?: Condition
   return { name: `${LORE_WORD[fix(floor, 7 + k, LORE_WORD.length)]} ${depth}`, short: depth };
 }
 
-// The first biome (#215, Paweł): the party goes in by the Defiled Cathedral's great door (something woke under it, and
-// Ravenhold needs it purged), so floor 1 is its nave, above ground; every floor under it is its crypt, the Shadow
-// Crypt; a boss floor is the crypt's boss vault. The look (the renderer's tileset) and the place on the HUD follow.
+// The cathedral in three acts (#215; #313, #314: Paweł, 2026-12-09; claude/loot-night-biomes.md section 2). The party goes in by the
+// Defiled Cathedral's great door (something woke under it, and Ravenhold needs it purged), so floor 1 is its nave, above ground. Under
+// it are three depths, each ending in a boss: the Shadow Crypt (2 to 5, the Gaoler), the Ossuary (6 to 10, the Bellringer) and the
+// Iron Saint (11 to 15, the Inquisitor; floors 16 and deeper keep its look in week one). A boss floor is that depth's own boss vault.
+// The look (the renderer's tileset) and the place on the HUD follow the floor.
 export const CATHEDRAL_NAME = 'Defiled Cathedral';
 export const CRYPT_NAME = 'Shadow Crypt';
-export type Tileset = 'cathedral' | 'basement' | 'boss';
-/** A floor's look: the nave (floor 1), the crypt, or a boss's vault (a boss floor). */
+export const OSSUARY_NAME = 'Ossuary';
+export const IRON_NAME = 'Iron Saint';
+export type Tileset = 'cathedral' | 'basement' | 'boss' | 'ossuary' | 'ossuaryBoss' | 'iron' | 'ironBoss';
+/** The act a floor is in: 1 the crypt (the nave and floors 2 to 5), 2 the Ossuary (6 to 10), 3 the Iron Saint (11 and deeper). */
+export const actOf = (floor: number) => (floor <= T.CHECKPOINT_EVERY ? 1 : floor <= 2 * T.CHECKPOINT_EVERY ? 2 : 3);
+/** A floor's look: the nave (floor 1), the act's rooms, or the act's boss vault (a boss floor). */
 export function tilesetOf(floor: number): Tileset {
-  return floor <= 1 ? 'cathedral' : floor % T.CHECKPOINT_EVERY === 0 ? 'boss' : 'basement';
+  if (floor <= 1) return 'cathedral';
+  const boss = floor % T.CHECKPOINT_EVERY === 0, act = actOf(floor);
+  return act === 1 ? (boss ? 'boss' : 'basement') : act === 2 ? (boss ? 'ossuaryBoss' : 'ossuary') : (boss ? 'ironBoss' : 'iron');
 }
-/** The place a floor is in, for the HUD and the toasts. */
-export const placeOf = (floor: number) => (floor <= 1 ? CATHEDRAL_NAME : CRYPT_NAME);
+/** The place a floor is in, for the HUD and the toasts (no article: "The ..." is the toast's). */
+export const placeOf = (floor: number) => (floor <= 1 ? CATHEDRAL_NAME : ({ 1: CRYPT_NAME, 2: OSSUARY_NAME, 3: IRON_NAME } as const)[actOf(floor)]);

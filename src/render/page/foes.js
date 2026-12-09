@@ -1107,8 +1107,8 @@ function cherubAt(f, k) { return [f.x + (k % 2) * 16 - 8 + (k >> 1) * 6, (f.fly 
 function drawFoe(f, x, fy, tt, t, lights) {
   const k = f.look, p = f.pose || {};
   if (k === 'hollow' || k === 'guardian' || k === 'revenant') {
-    hollow(x, fy, tt, { shield: k === 'guardian' && f.shield, strip: k === 'revenant' || (k === 'guardian' && !f.shield) ? 1 : 0, armBare: k === 'revenant', b: Math.sin(tt * 2) > 0.6 ? -1 : 0, swing: !!f.swing });
-    if (k === 'revenant' || (k === 'guardian' && !f.shield)) lights.push({ x: x - 1, y: fy - 42, r: 14, i: 0.4, c: [1.6, 0.55, 0.6] });   // the heart-lens through the torn plate
+    hollow(x, fy, tt, { shield: k === 'guardian' && f.shield, strip: f.bare ? 2 : k === 'revenant' || (k === 'guardian' && !f.shield) ? 1 : 0, armBare: k === 'revenant', b: Math.sin(tt * 2) > 0.6 ? -1 : 0, swing: !!f.swing });   // f.bare: the Iron Saint's floors (act 3), the bare iron frame (#314)
+    if (f.bare || k === 'revenant' || (k === 'guardian' && !f.shield)) lights.push({ x: x - 1, y: fy - 42, r: 14, i: 0.4, c: [1.6, 0.55, 0.6] });   // the heart-lens through the torn plate
   } else if (k === 'penitent') penitent(x, fy, tt, { ph: f.ph || 0 });
   else if (k === 'confessor') {
     confessor(x, fy, t + (f.ph || 0), {});

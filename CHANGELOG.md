@@ -3,6 +3,37 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.219.0 (2026-12-09)
+
+Act 3, the Iron Saint (Issue E, #314; `claude/loot-night-biomes.md` section 5). Built in one go with 0.218.0 (they share the renderer file and the
+rules plumbing), so both entries ship as this one build.
+
+- **Iron Saint set** for floors 11 to 15 (16 and deeper keep the iron look): hull plates, ribs, organ pipes with crimson vents, tracery,
+  the great eye (the room's light, behind the mob) and a tear in the hull with the moon; stone darks and crimson only. Code-drawn
+  placeholder (`render/page/biomes.js`), own boss vault on floor 15 (the Inquisitor's hall: two eyes, two judgment seats under broken halos;
+  the Gaoler at floor 20 stands in it too).
+- **Hollows on 11 to 15 are bare frames** (stats unchanged); the Guardian keeps his shield; their corpses use the Revenant heap.
+- **`inquisitor_dead`** (JUDGMENT PASSED / He kept the way down. / Other angels fell. Not all are dead.): once per save after his first kill,
+  before the floor map; the card waits for a click. Placeholder picture by `tools/stills/boss_stills.py`, listed in `config/placeholders.ts`
+  (the release build now waits for its own/ picture). No still on entering act 3. Dev panel: "Inquisitor dies".
+- No balance or pacing change; seeded sims (good and idle, seeds 1 to 3, a 3-night run) byte for byte the same, `npm test` 65 of 65,
+  monkey 0 errors. Pacing (C3) is not part of this.
+
+## 0.218.0 (2026-12-09)
+
+Act 2, the Ossuary, and the premise still at floor 6 (Issue D, #313; `claude/loot-night-biomes.md` sections 3 and 4).
+
+- **Ossuary set** for floors 6 to 10 (the HUD says "Ossuary"): umber walls of skulls and long bones, a jewelled saint, a chandelier of bones;
+  front and back parallax like the crypt's; own boss vault on floor 10 (a bronze bell hung over a bone hall). Code-drawn placeholder.
+  `actOf`, `tilesetOf`, `placeOf` in `data/floorNames.ts` (the act is the floor's block of five).
+- **W7, `the_fall` plays at the first descent to floor 6**, in the dark beat between the path pick and the floor fading in (the descent is held
+  at the stair); a run that starts at floor 6 or deeper from the picker holds at the door. Once per save; `parked` is off in
+  `config/placeholders.ts` (the release build now asks for its own/ picture).
+- **`bellringer_dead`** (THE BELL FALLS SILENT / Under the bones, iron. / Something inside it is awake.): once per save after his first kill,
+  before the floor map; the card waits for a click. Dev panel: "Bellringer dies".
+- Bots (the sims) never play the three stills (`botSkips`), so the sims are byte for byte the same (a build decision, flagged). Rules tests in
+  `test/stills.ts`, the browser run in `test/stillsplay.py`, the looks in `test/biomes.py`.
+
 ## 0.217.2 (2026-12-09)
 
 The boys never advise on a girlfriend (#311; Paweł approved the four rewrites). They may tease his schemes; they never tell him how to

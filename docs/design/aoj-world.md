@@ -101,12 +101,12 @@ The checkpoints (every 5 floors) end each depth. The boss table cycles as now.
   femur capitals; arches of femurs, radiating. In one bay **a jewelled catacomb saint** sits on his throne in gilt armour
   (umber highs) with gems (arcane and moss), a crown, candles at his feet. In another **a chandelier of bones** hangs from
   the vault, candles on its three tiers: the main light. Packed earth with bone shards for the floor. Warm and close
-  (ambient about `[0.1, 0.07, 0.12]`).
+  (ambient about `[0.1, 0.07, 0.12]`). **Built (0.218.0):** the boss vault is a bronze bell hung over a bone hall; the Bellringer's first kill is a still ([dungeon.md](dungeon.md), Stills).
 - **The Iron Saint (11–15):** riveted hull plates (36 × 24 with rivet rows and seams) streaked with rust; colossal bowed
   ribs at the bay joints; **organ pipes** with crimson vents; **a gothic tracery plate** with crimson light behind it;
   **the great eye**, an iron socket of rings round a crimson lens, the room's light (a pulsing crimson light,
   `[1.7, 0.45, 0.55]`); **a tear in the hull** lets the moon in (a cold beam). An iron grating for the floor. Dark and
-  cold (ambient about `[0.06, 0.055, 0.13]`). Battles here put the eye behind the mob.
+  cold (ambient about `[0.06, 0.055, 0.13]`). Battles here put the eye behind the mob. **Built (0.219.0):** Hollows here are bare frames; the boss vault is the Inquisitor's hall (two eyes, two judgment seats); his first kill is a still ([dungeon.md](dungeon.md), Stills).
 - **The Brood (16+):** the crypt again, overgrown: **ribbed, glistening resin** over most of the carving (thickest at the
   vault and the floor, gaps where the skull niches and capitals show), **cocoons** hanging from the vault with a pilgrim's
   shape inside and a cold glow, strands and drips, **glowing nodules** (moss, emissive, each a small cold light), resin

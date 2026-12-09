@@ -68,7 +68,7 @@ function hollow(cx, fy, t, o = {}) {
   // far arm and the kite shield: dark wine field, iron rim, the broken halo painted in bone
   if (st >= 2) { IR(cx + 4, Y - 45, cx + 9, Y - 38, 2.2, 0.75); ironJoint(cx + 9, Y - 38, 1.5, 0.75); IR(cx + 9, Y - 38, cx + 11, Y - 30, 2, 0.75); }
   else limb(cx + 4, Y - 45, cx + 10, Y - 37, 4, 3.4, 0.08, 0.26, M_STONE);
-  if (o.shield !== false && st < 2) {
+  if (o.shield !== false && (st < 2 || o.shield === true)) {   // a bare frame carries the kite shield only when it is the Guardian's, up (#314)
     const sx = cx + 6, sy = Y - 48, S = [[sx, sy], [sx + 12, sy + 1], [sx + 13, sy + 14], [sx + 7, sy + 28], [sx, sy + 15]];
     plate(S, 0.2, 0.42, M_DUSK, { grain: true, edge: false });
     litEdges(S, 0.82, 0.12, M_STONE);

@@ -2,7 +2,7 @@ import { plog, plogSecs as plogSecsHint, ctx as logCtx } from './plog';
 import { attention, awayNow } from './plogwatch';
 import { bossWipeLines } from '../data/bosses';
 import { fallenStart } from './fallen';
-import { gaolerFirstKill, startQueuedStill, stillOn } from './stills';
+import { gaolerFirstKill, bossFirstKill, fallAtStair, startQueuedStill, stillOn } from './stills';
 import { bossFor } from '../data/enemies';
 import { save } from './save';
 import { T } from '../config/tuning';
@@ -21,7 +21,7 @@ const toast = toastAs('GAME');   // feed tag (#49)
 import { chance, pick } from '../core/rng';
 import { sfx } from '../ui/audio';
 import { MAP_INFO } from '../data/items';
-import { CATHEDRAL_NAME, CRYPT_NAME } from '../data/floorNames';
+import { CATHEDRAL_NAME, placeOf } from '../data/floorNames';
 import { isAway } from './autopilot';
 import { askAttention } from '../ui/attention';
 import { auraRegen } from './positions';
@@ -173,6 +173,7 @@ export function updateDungeon(realDt: number) {
   const n = N();
   if (n.location !== 'dungeon') return;
   if (n.phase === 'fallen') { updateCorpses(realDt); return; }   // the party has fallen (#234): the view holds, nothing acts
+  if (n.phase === 'enter' && n.floor > T.CHECKPOINT_EVERY && fallAtStair()) return;   // a run that starts at floor 6 or deeper: the Judgment at the door first (W7, #313)
   updateMapAway(realDt);
   updateCorpses(realDt);   // the fallen age, and fade (#154)
   if (n.fadeIn) n.fadeIn = Math.max(0, n.fadeIn - realDt);   // the new floor fading in (#181)
@@ -234,7 +235,10 @@ export function updateDungeon(realDt: number) {
       if (boss) {   // a checkpoint for good: runs can start at the next floor (#52, 1.4)
         logBossEnd('win');
         sfx.victory();
-        if (bossFor(n.floor, T.CHECKPOINT_EVERY).id === 'bailiff' && !S.g.gaolerDown) gaolerFirstKill();   // the Gaoler's first kill (#256, 6.5): his mercy ends
+        const bid = bossFor(n.floor, T.CHECKPOINT_EVERY).id;
+        if (bid === 'bailiff' && !S.g.gaolerDown) gaolerFirstKill();   // the Gaoler's first kill (#256, 6.5): his mercy ends
+        else if (bid === 'shark') bossFirstKill('bellringer_dead');   // the Bellringer's (#313) and the Inquisitor's (#314): a still each, once per save
+        else if (bid === 'landlord') bossFirstKill('inquisitor_dead');
         n.checkpoint = n.floor + 1;
         if (!S.g.checkpoints.includes(n.checkpoint)) S.g.checkpoints.push(n.checkpoint);
         gainSouls(T.SOULS_PER_BOSS);
@@ -251,7 +255,7 @@ export function updateDungeon(realDt: number) {
       if (n.entry) { n.entry.shut = 0; sfx.aoj(n.entry.big ? 'greatshut' : 'doorshut'); }
     }
   } else if (n.phase === 'descend') {   // a path taken: dark while the party goes down the stair (#181)
-    if (n.phaseT >= T.DESCEND_SEC) arrive();
+    if (n.phaseT >= T.DESCEND_SEC && !(n.floor + 1 > T.CHECKPOINT_EVERY && fallAtStair())) arrive();   // the first descent to floor 6: the Judgment first (W7, #313)
   } else if (n.phase === 'exit') {   // the floor stands still: the party marches to the door, and through it (#178)
     if (n.phaseT >= exitSec()) floorEnd();
   }
@@ -380,7 +384,7 @@ export function travelToDungeon(floor = S.g.startFloor) {
   n.clock += T.COST_TRAVEL_MIN;
   startRun(start);
   enterDungeon(start);
-  toast(start === 1 ? `The ${CATHEDRAL_NAME}.` : `The ${CRYPT_NAME}: floor ${start}.`, '#8fb3ff');   // the place (#215)
+  toast(start === 1 ? `The ${CATHEDRAL_NAME}.` : `The ${placeOf(start)}: floor ${start}.`, '#8fb3ff');   // the place (#215)
 }
 /** The town's floor picker: floor 1 and every unlocked checkpoint. */
 export function pickStartFloor(step: number) {

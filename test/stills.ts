@@ -1,8 +1,9 @@
 // The stills (#256 6.6; the stills handoff, claude/loot-night-stills-handoff.md): the two entries, the component's rules, and that
-// the_fall is out of the game (parked as W7).
+// the_fall plays at the first descent to floor 6 (W7, 0.218.0), and the two act bosses' first kills play once.
 //   - both entries: the card's three lines, their sound, 'once'; their pictures exist (placeholder) and are listed for the guard
-//   - the_fall is disabled (2026-12-07, parked as W7 for floor 6): the first cathedral click, a checkpoint run and a save that has it
-//     seen all go straight down; its flag is kept; the component's rules still hold on its data (away holds it, skip from 2 s, seen saved)
+//   - the_fall (W7): the first cathedral click goes straight down; a descent 5 -> 6 holds for it once per save; a run that starts at 6 or
+//     deeper holds at the door; a bot (the sims) never plays it; the component's rules hold (away holds it, skip from 2 s, seen saved)
+//   - bellringer_dead and inquisitor_dead: queued by the boss's first kill, once per save, bots skip them; the three acts' sets and names
 //   - no tutorial callout overlaps a still: one up steps aside and comes back after; none starts under it
 // Run: npx tsx test/stills.ts
 import { existsSync } from 'node:fs';
@@ -13,7 +14,9 @@ const { T } = await import('../src/config/tuning');
 const { S, N, initialState } = await import('../src/core/state');
 const { startNight } = await import('../src/systems/night');
 const { openCathedral, updateGate } = await import('../src/systems/gate');
-const { updateStills, skipStill, stillHolds } = await import('../src/systems/stills');
+const { updateStills, skipStill, stillHolds, bossFirstKill, startQueuedStill } = await import('../src/systems/stills');
+const { updateDungeon } = await import('../src/systems/dungeon');
+const { tilesetOf, placeOf, actOf } = await import('../src/data/floorNames');
 const { setReadBot } = await import('../src/systems/readwait');
 const { STILLS } = await import('../src/data/stills');
 const { PLACEHOLDER_ART } = await import('../src/config/placeholders');
@@ -26,26 +29,50 @@ const step = (sec: number) => { for (let t = 0; t < sec; t += 1 / 30) { updateGa
 
 // ---- the entries
 for (const [id, card, sound] of [['gaoler_dead', ['THE GAOLER FALLS', 'Nobody throws you out now.', 'A wipe takes what you wear.'], 'gaoler_keys'],
-  ['the_fall', ['THE JUDGMENT', 'Iron angels fell burning and died where they landed.', 'Ravenhold was built on one of them.'], 'thunder_far']] as const) {
+  ['the_fall', ['THE JUDGMENT', 'Iron angels fell burning and died where they landed.', 'Ravenhold was built on one of them.'], 'thunder_far'],
+  ['bellringer_dead', ['THE BELL FALLS SILENT', 'Under the bones, iron.', 'Something inside it is awake.'], 'none'],
+  ['inquisitor_dead', ['JUDGMENT PASSED', 'He kept the way down.', 'Other angels fell. Not all are dead.'], 'none']] as const) {
   const d = STILLS[id];
   ok(!!d && JSON.stringify(d.card) === JSON.stringify(card) && d.sound === sound && d.plays === 'once', `${id}: its card, its sound (${d?.sound}), once per save`);
   ok(existsSync(`src/assets/scenes/placeholder/${id}.png`) && PLACEHOLDER_ART.some(a => a.id === id), `${id}: its placeholder picture, listed for the release guard`);
   ok(!d.card.some(l => /—/.test(l)), `${id}: no em dash in its card`);
 }
 
-// ---- the_fall is disabled (Paweł, 2026-12-07; parked as W7 for floor 6): the first cathedral click goes straight down
-{ const n = fresh(); setTutLive(true); ok(!S.g.tipsSeen.includes('still:the_fall'), 'a fresh save has not seen it');
+// ---- the_fall (W7, #313): the first cathedral click still goes straight down (floor 1); floor 6 is where it plays
+{ setReadBot(false); const n = fresh(); setTutLive(true); ok(!S.g.tipsSeen.includes('still:the_fall'), 'a fresh save has not seen it');
   openCathedral(); step(T.GATE_SEC - 0.1);
   ok(n.location === 'town' && !n.still && !stillHolds(), 'the doors open: no still, nothing held for one');
   step(0.2);
   ok(n.location === 'dungeon' && n.floor === 1 && !n.still && n.gate == null, 'the doors, then floor 1 at GATE_SEC: no still, no hold at the doors');
-  ok(!S.g.tipsSeen.includes('still:the_fall'), '...and it is not marked seen by a run that never played it'); }
-{ const n = fresh(); S.g.checkpoints = [1, 6]; S.g.startFloor = 6;
-  openCathedral(); step(T.GATE_SEC + 0.2);
-  ok(!n.still && n.location === 'dungeon', 'a run from a checkpoint (floor 6): straight down too (W7 is not built)'); }
-{ const n = fresh(); S.g.tipsSeen.push('still:the_fall');
-  openCathedral(); step(T.GATE_SEC + 0.2);
-  ok(S.g.tipsSeen.includes('still:the_fall') && !n.still && n.location === 'dungeon', 'a save that has it marked seen keeps the flag (W7 will reuse it)'); }
+  ok(!S.g.tipsSeen.includes('still:the_fall'), '...and it is not marked seen by a run that never played it'); setReadBot(true); }
+{ setReadBot(false); const n = fresh(); S.g.checkpoints = [1, 6]; S.g.startFloor = 6;
+  openCathedral(); step(T.GATE_SEC + 0.2); updateDungeon(1 / 30);
+  ok(n.location === 'dungeon' && n.floor === 6 && n.still?.id === 'the_fall' && n.phase === 'enter', 'a run that starts at floor 6: held at the door for the Judgment');
+  const ph = n.phaseT; for (let i = 0; i < 90; i++) { updateStills(1 / 30); updateDungeon(1 / 30); }
+  ok(n.phase === 'enter' && n.phaseT === ph, '...the party does not walk in while it plays');
+  setReadBot(true); }
+{ setReadBot(true); const n = fresh(); S.g.checkpoints = [1, 6]; S.g.startFloor = 6;
+  openCathedral(); step(T.GATE_SEC + 0.2); updateDungeon(1 / 30);
+  ok(!n.still, 'a bot (the sims) is never held for it (botSkips): the seeded sims stay byte for byte'); }
+{ setReadBot(false); const n = fresh(); n.location = 'dungeon'; n.floor = 5; n.phase = 'descend'; n.phaseT = T.DESCEND_SEC + 1; n.paths = [{} as any]; n.descend = { k: 0, kind: 'plain' } as any;
+  updateDungeon(1 / 30);
+  ok(n.still?.id === 'the_fall' && n.floor === 5, 'the first descent 5 -> 6: the floor does not arrive while the still holds');
+  n.still = null; S.g.tipsSeen.push('still:the_fall'); updateDungeon(1 / 30);
+  ok(n.floor === 6, '...a save that has seen it arrives at 6 with no still (once per save)');
+  const m = fresh(); m.location = 'dungeon'; m.floor = 4; m.phase = 'descend'; m.phaseT = T.DESCEND_SEC + 1; m.paths = [{} as any]; m.descend = { k: 0, kind: 'plain' } as any; updateDungeon(1 / 30);
+  ok(m.floor === 5 && !m.still, 'the descent 4 -> 5 is untouched'); setReadBot(true); }
+
+// ---- the act bosses' first kills (#313, #314): queued once per save, bots skip; the three acts' sets and names
+{ setReadBot(false); const n = fresh(); n.location = 'dungeon'; n.phase = 'walk';
+  bossFirstKill('bellringer_dead'); startQueuedStill();
+  ok(n.still?.id === 'bellringer_dead', 'the Bellringer\'s first kill: his still queued and started at the floor end');
+  n.still = null; S.g.tipsSeen.push('still:bellringer_dead'); bossFirstKill('bellringer_dead'); startQueuedStill(); ok(!n.still, '...once per save');
+  bossFirstKill('inquisitor_dead'); startQueuedStill(); ok(n.still?.id === 'inquisitor_dead', 'the Inquisitor\'s first kill: his still, the same way');
+  n.still = null; setReadBot(true); S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:inquisitor_dead'); bossFirstKill('inquisitor_dead'); startQueuedStill(); ok(!n.still, 'a bot skips both (botSkips)'); }
+{ const sets = [1, 2, 5, 6, 9, 10, 11, 14, 15, 16, 20].map(f => tilesetOf(f).concat('') && tilesetOf(f));
+  ok(JSON.stringify(sets) === JSON.stringify(['cathedral', 'basement', 'boss', 'ossuary', 'ossuary', 'ossuaryBoss', 'iron', 'iron', 'ironBoss', 'iron', 'ironBoss']), 'the sets by floor: cathedral 1, crypt 2-4 (boss 5), ossuary 6-9 (boss 10), iron 11-14 (boss 15), 16+ keep the iron look');
+  ok(placeOf(1) === 'Defiled Cathedral' && placeOf(3) === 'Shadow Crypt' && placeOf(7) === 'Ossuary' && placeOf(12) === 'Iron Saint' && placeOf(30) === 'Iron Saint', 'the place names by act');
+  ok(actOf(5) === 1 && actOf(6) === 2 && actOf(10) === 2 && actOf(11) === 3 && actOf(99) === 3, 'acts: floors 1-5, 6-10, 11+'); }
 
 // ---- the still component's rules, on the_fall's data (a dev hook starts it; nothing in play does): away holds it, the card
 // from 2 s, press 1 finishes its rise, press 2 (the ▼ up) reads it, seen saved; away with the card up holds it there (#300)

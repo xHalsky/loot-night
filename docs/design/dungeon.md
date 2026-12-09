@@ -662,19 +662,26 @@ runs the clock, `render/page/fallen.js` draws it.
   - `gaoler_dead`: once, after his first kill (THE GAOLER FALLS / Nobody throws you out now. / A wipe takes what you wear.);
     his keys rattle once and stop.
   - `the_fall`, the premise (THE JUDGMENT / Iron angels fell burning and died where they landed. / Ravenhold was built on one of them.;
-    the launch's far thunder under it, low and pitched down): **disabled, parked as W7** (Paweł, 2026-12-07). On the first
-    cathedral click it was a lore card landing on the player's first real action, after an already front-loaded start, so the
-    first run goes doors, then floor 1, as before 0.180.0: no still, no hold at the doors. It comes back at the first descent to
-    floor 6, past the Gaoler, built together with the Ossuary (`claude/loot-night-judgment-still-issue.md`; that trigger is not
-    built). Rejected: the first click (above), the prologue, the launch and the title (the first minute is long already). What
-    stays: its data entry (`data/stills.ts`), its placeholder picture, its source in `tools/art/src/` and the fake pass
-    parameters, the dev panel's "The Fall"; a save that already has it seen keeps the flag. Un-parking is one `queueStill('the_fall')` at
-    the new trigger plus `parked` off in `config/placeholders.ts` (a parked placeholder is exempt from the release build's
-    missing-art check and from the title's "placeholder art" line; its bytes still never ship).
+    the launch's far thunder under it, low and pitched down): **W7, plays at the first descent to floor 6** (Issue D, 0.218.0;
+    `claude/loot-night-judgment-still-issue.md`). In the dark beat between the path pick and the floor fading in the descent is
+    held at the foot of the stair until it is read (`fallAtStair`, `systems/stills.ts`, called by the descend and enter phases in
+    `dungeon.ts`); a run that starts at floor 6 or deeper from the start picker holds at the door instead. Once per save (`tipsSeen`
+    `still:the_fall`); held while the RPG is away like every still. It was parked from 2026-12-07 to 0.217.x (on the first cathedral
+    click it was a lore card on the first real action, after an already front-loaded start; the first run still goes doors, then
+    floor 1). Rejected: the first click, the prologue, the launch and the title (the first minute is long already). Bots (the sims)
+    are never held (`botSkips`): a bot-played still would add game time, so the seeded sims stay byte for byte (a build decision, flagged
+    for Paweł). Its placeholder is listed in `config/placeholders.ts` and asked for by the release build like any other.
+  - `bellringer_dead`: once, after the Bellringer's first kill, before the floor map (THE BELL FALLS SILENT / Under the bones, iron. /
+    Something inside it is awake.; no sound). The picture: the bell split on the bone floor, and under it the bones give way to
+    riveted iron, the angel's hull (umber family only). `inquisitor_dead`: once, after the Inquisitor's first kill (JUDGMENT PASSED /
+    He kept the way down. / Other angels fell. Not all are dead.; no sound). The picture: he kneels on his broken shield, the great
+    eye gone dark, and through the tear in the hull, past the walls, other ribs on the horizon (stone darks and crimson; the moon is
+    the one pale thing). Both queued at the kill (`bossFirstKill`), started at the floor's end like the Gaoler's; no still on entering
+    act 3. Placeholders code-drawn by `tools/stills/boss_stills.py` (Moonwell 32, the bottom 16% empty), replaced by Paweł's own.
   - **No tutorial callout overlaps a still:** while one plays nothing starts, and one up
     steps aside (a Pointer read past half its time counts as shown) and comes back after. "Show tutorials again" never
     replays a still (stills are a story beat, saved in the save, not in the tutorial's bank).
-  - The dev panel's Night tab, Stills: "Gaoler dies" forces his first kill (his still before the map); "The Fall" plays the premise (a dev hook while it is parked).
+  - The dev panel's Night tab, Stills: "Gaoler dies", "Bellringer dies" and "Inquisitor dies" force the boss's first kill (his still before the map); "The Fall" plays the premise.
 - **Their pictures:** `src/assets/scenes/own/<id>.png` (Paweł's final art, at 334 x 232, in the palette) wins over
   `placeholder/<id>.png`, made by `tools/art/fakepass.py` from his retouched AI test images in `tools/art/src/`: crop by a
   share from the top (`--offset`), grade (`--gamma` 0.9, `--contrast` 1.15), box-filter to 334 x 232, Moonwell 32 read from
@@ -823,6 +830,18 @@ body, particles, what lingers, its light), seeded per effect and drawn on the pa
 - **The ultimates** add their own at the cast: Last Stand a gold blaze and gold fire at every hero's feet; Heist a
   fountain of spinning coins bouncing on the floor; Cataclysm the sky flashing and comets falling on every enemy;
   Miracle a shaft of light from above behind each hero (each flashes as healed), feathers drifting down.
+
+**Acts 2 and 3 as built** (Issues D and E, 0.218.0 and 0.219.0; `render/page/biomes.js`, after `tilesets.js`; `actOf`, `tilesetOf` and
+`placeOf` in `data/floorNames.ts`). The act is the floor's block of five: floors 1-5 the first biome, **6-10 the Ossuary** (the HUD says
+"Ossuary"), **11+ the Iron Saint** (floors 16 and deeper keep the iron look until the Brood is built). Each act has a normal set and a
+boss vault on its fifth floor (a Gaoler met at floor 20 stands in the iron vault). Both sets are code-drawn placeholders for Paweł's
+own, layered like the crypt's (far 0.3, mid 0.7, fore 1.45; wrap seams; the repeat varies its features). The Ossuary: umber walls of
+skulls and long bones, a jewelled saint, a chandelier; its vault a great bronze bell hanging over a bone hall. The Iron Saint: hull
+plates, ribs, organ pipes with crimson vents, the great eye (the room's light, pulsing crimson) behind the mob, a tear in the hull
+with the moon; its vault, the Inquisitor's hall, two eyes, two judgment seats under broken halos. **Hollows on 11+ are bare frames**
+(no flesh, the heart-lens light; the Guardian keeps his shield; their corpses use the Revenant heap); stats unchanged. Colours:
+umber family for act 2, stone darks and crimson for act 3; no new colours. Nothing here moves the balance: the seeded sims are
+byte for byte the same.
 
 **Who did what** (#193): a buff or a heal (Taunt, Last Stand, Smoke Bomb, Heist, Mend, Ward, Miracle) also shows its
 skill-bar icon over the caster, over the skill's name, rising with it and fading out (dithered). It is the bar's own

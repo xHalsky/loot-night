@@ -11,10 +11,10 @@ let fails = 0;
 const ok = (c: boolean, m: string) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}`); if (!c) fails++; };
 
 ok(PLACEHOLDER_ART.length > 0, `${PLACEHOLDER_ART.length} placeholder asset(s) listed`);
-const LIVE = PLACEHOLDER_ART.filter(a => !a.parked && !a.fallback);   // a parked one (the_fall, W7) is not asked for: nothing plays it; a fallback one (the mornings, caught) has code-drawn art
+const LIVE = PLACEHOLDER_ART.filter(a => !a.parked && !a.fallback);   // a parked one (none now: W7 un-parked the_fall) is not asked for; a fallback one (the mornings, caught) has code-drawn art
 const FALL = PLACEHOLDER_ART.filter(a => a.fallback);
 ok(FALL.length === 5 && FALL.every(a => AI_PLACEHOLDERS.includes(a.id)), 'the four mornings and caught: AI placeholders with a code-drawn fallback (0.207.0)');
-ok(PLACEHOLDER_ART.some(a => a.parked) && LIVE.length < PLACEHOLDER_ART.length, 'the_fall is parked (W7): listed, its stand-in kept, not asked for')
+ok(['the_fall', 'bellringer_dead', 'inquisitor_dead'].every(id => PLACEHOLDER_ART.some(a => a.id === id && !a.parked && !a.fallback)), 'W7, D and E: the_fall, bellringer_dead and inquisitor_dead are listed and asked for (the release waits for their own/ pictures); nothing is parked')
 for (const a of PLACEHOLDER_ART) ok(existsSync(a.placeholder), `${a.id}: the stand-in exists (${a.placeholder})`);
 ok(missingOwnArt(() => false).length === LIVE.length, 'with no own/ files every listed asset is missing');
 ok(missingOwnArt(() => true).length === 0, 'with every own/ file present none is missing');

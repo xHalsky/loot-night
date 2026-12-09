@@ -21,7 +21,7 @@ function buildTileset(id) {
   const keep = {}; for (const k of TS_KEYS) keep[k] = DG[k];
   for (const k of TS_KEYS) DG[k] = undefined;
   DG.forePillars = [];
-  ({ basement: buildBasement, cathedral: buildCathedral, boss: buildBossVault })[id]();
+  ({ basement: buildBasement, cathedral: buildCathedral, boss: buildBossVault, ossuary: buildOssuary, ossuaryBoss: buildOssuaryBoss, iron: buildIron, ironBoss: buildIronBoss })[id]();   // the second and third acts' sets: biomes.js (#313, #314)
   const out = {}; for (const k of TS_KEYS) out[k] = DG[k];
   for (const k of TS_KEYS) DG[k] = keep[k];
   return out;

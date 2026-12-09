@@ -5,7 +5,7 @@ import { awayState, awayTexts } from './systems/away';
 import { bubbleNow } from './ui/partyBubbles';
 import { partyBank } from './ui/prefs';
 import { fallenNow, fallenSkippable, pressFallen, thrownWaits } from './systems/fallen';
-import { skipStill, gaolerFirstKill, stillWaits } from './systems/stills';
+import { skipStill, gaolerFirstKill, bossFirstKill, stillWaits } from './systems/stills';
 import './style.css';
 import { TRASH_TIP } from './data/items';
 import { launchHolds, skipLaunch, launchT, launchSeek, launchRate } from './systems/launch';
@@ -499,7 +499,9 @@ const actions: Record<string, (arg: string) => void> = {
   cuddleQuit: () => endCuddle(null),
   dbgGaoler: () => { const n = N(); if (n.location !== 'dungeon' || n.fallen) return; S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:gaoler_dead' && k !== 'gaoler:dead'); S.g.gaolerDown = false; gaolerFirstKill(); n.enemies = []; n.reserve = []; n.pack = null; debugEndFloor(); },   // his first kill, forced: the still before the map (#256)
   dbgCliff: () => { S.g.weekOne = 'due'; cliffStart(); },   // dev panel: the week-one cliffhanger now (#312)
-  dbgFall: () => { const n = N(); S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:the_fall'); n.still = { id: 'the_fall', t: 0, skip: null }; },   // the premise still, again (a dev hook: the_fall is disabled in play, parked as W7)
+  dbgFall: () => { const n = N(); S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:the_fall'); n.still = { id: 'the_fall', t: 0, skip: null }; },   // the Judgment, again (a dev hook; in play it comes at the first descent to floor 6, W7, #313)
+  dbgBellringer: () => { const n = N(); if (n.location !== 'dungeon' || n.fallen) return; S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:bellringer_dead'); bossFirstKill('bellringer_dead'); n.enemies = []; n.reserve = []; n.pack = null; debugEndFloor(); },   // his first kill, forced: the still before the floor map (#313)
+  dbgInquisitor: () => { const n = N(); if (n.location !== 'dungeon' || n.fallen) return; S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:inquisitor_dead'); bossFirstKill('inquisitor_dead'); n.enemies = []; n.reserve = []; n.pack = null; debugEndFloor(); },   // the same for the Inquisitor (#314)
   dbgMom: () => spawnInterrupt('mom', true),
   dbgBoss: () => spawnInterrupt('boss', true),
   dbgCall: a => spawnInterrupt(a as 'courier', true),
