@@ -22,6 +22,7 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   { id: 'morning_red', what: "AI PLACEHOLDER: the red morning, the intro's living room (0.207.0; same)", fallback: 'the code-drawn morning (tools/morning2d)', placeholder: 'src/assets/scenes/placeholder/morning_red.png', own: 'src/assets/scenes/own/morning_red.png' },
   { id: 'morning_unplugged', what: 'AI PLACEHOLDER: the unplugged morning, the empty bed (0.207.0; same)', fallback: 'the code-drawn morning (tools/morning2d)', placeholder: 'src/assets/scenes/placeholder/morning_unplugged.png', own: 'src/assets/scenes/own/morning_unplugged.png' },
   { id: 'caught', what: 'AI PLACEHOLDER: her caught portrait, every rung (0.207.0; same)', fallback: 'the baked caught portraits (caught_img.js)', placeholder: 'src/assets/scenes/placeholder/caught.png', own: 'src/assets/scenes/own/caught.png' },
+  { id: 'week_one_map', what: "the week-one cliffhanger's map (#312; code-drawn by tools/stills/week_one_map.py, not an AI image)", placeholder: 'src/assets/scenes/placeholder/week_one_map.png', own: 'src/assets/scenes/own/week_one_map.png' },
   { id: 'the_fall', what: 'the premise still (parked: out of the game until W7, the first descent to floor 6)', parked: 'W7', placeholder: 'src/assets/scenes/placeholder/the_fall.png', own: 'src/assets/scenes/own/the_fall.png' },
 ];
 /** AI art never ships (0.200.0): the listed placeholders that ARE AI images, by id. A release build is refused if the finished bundle

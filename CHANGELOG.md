@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.217.0 (2026-12-09)
+
+The week-one cliffhanger (#312; `claude/loot-night-biomes.md` section 1). Once per save, after the first Sunday is passed (whatever
+the stars or the floor), the morning's button, now Continue, plays Age of Judgment's own news instead of starting the repeat week:
+
+- **The map**, a still through the still component (`STILLS.week_one_map`): Ravenhold in the angel's ribs, the cathedral ringed as
+  cleared, three dark sites beyond the walls (a cold glow under snow; smoke and a forge light; a green glow in a marsh). One line,
+  "Beyond Ravenhold. Next week.", waiting for a click. No names, icons, elements or mechanics. A code-drawn placeholder
+  (`tools/stills/week_one_map.py`), registered with the release guard.
+- **The boys**: Mike, Billy, Mike, three bubbles over the morning after their typing dots (`WEEK_ONE_CHAT`; they tease, never advise).
+- **The end card** in the results' look, "End of week one." and Continue, to the title. No question, rating or prompt anywhere.
+- **The stop**: in a playtest build the title then says "Week two is coming." and no press goes on. The dev server carries on; the dev
+  panel has "Carry on past the week-one stop" and a "Week-one map" button.
+- An unplugged Sunday does not show it; its passed replay does; a second passed Sunday never does (`S.g.weekOne`, saved). The playtest
+  log has `cliff` shown and end (night 6, the Sunday's clock).
+- New `systems/cliff.ts`, `render/page/cliff.js`, `render/cliffView.ts`, `T.CLIFF`; the still card can be one centred line; the
+  phone's chat screen can drop its Let's go button. `test/cliff.ts` (rules) and `test/cliff.py` (the flow, stills in `test/shots/cliff_*.png`).
+  `test/morning.py` starts on Thursday so its unplugged step still comes before the first passed Sunday.
+- Gameplay: no night's rules change; the seeded sims (good and idle, seeds 1 to 3, a 3-night run) are byte for byte the same.
+
 ## 0.216.0 (2026-12-09)
 
 Week-one depth report (#310). Test only: no gameplay, no tuning.

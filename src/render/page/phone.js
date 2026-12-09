@@ -1221,12 +1221,12 @@ const LIVE = {
   // the boys at 20:00 (#102; always text, never a voice note, #108): typing at once, a bubble at a time; Let's go (or the
   // home bar, Esc, Enter) works from the start
   intro(t, v) {
-    const y0 = chatHead('The Boys (3)', 'boys', null, null, 'Billy, Mike, Lance', '20:00');
+    const y0 = chatHead('The Boys (3)', 'boys', null, null, 'Billy, Mike, Lance', v.time || '20:00');
     const items = [['date', v.date], ...v.items, ...(v.typing ? [['typing', v.typing]] : [])];
     if (herThread(items, y0 + 2, 198, items.length - 1, t, v.scroll || 0, v.drag) > 0.5) newestChip(198);
     // while Age of Judgment launches on the PC (#127) there is no button at all (#142, Paweł: no loading pill); once
     // the town is in, the gold Let's go, and the player clicks it to start the night
-    if (v.loading != null) { homeBar(); return; }
+    if (v.loading != null || v.bare) { homeBar(); return; }   // v.bare: no button (the week-one cliffhanger's chat over the morning, #312)
     // it breathes while it waits, faster and with a gold line when it asks for you (#173)
     const hz = v.hint === 2 ? 2.5 : 0.8, lit = v.hint > 0 && Math.floor(t * hz * 2) % 2 === 1;
     const gh = pill("Let's go", 203, { fill: lit ? P.pale : P.gold }); tx(v.hint === 2 ? 'press to start the night' : 'the night starts', 56, 223, v.hint === 2 ? P.gold : P.s4, { align: 'c' });

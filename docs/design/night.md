@@ -242,6 +242,33 @@ the RPG star pays in loot.
   it (a code stand-in until Paweł's still).
 `S.g.carry` holds Trust and a waiting chest for the next night (saved).
 
+**The end of week one: the cliffhanger** (#312, 0.217.0; spec `claude/loot-night-biomes.md` section 1). Once per save, after the
+first Sunday is *passed* (an ending other than the plug, whatever the stars or the floor reached; `night.ts` sets `S.g.weekOne` to
+`'due'`): the morning's pink button says Continue and plays it instead of starting the repeat week's Monday. An unplugged Sunday
+does not set it (Sunday again); its passed replay does; a second passed Sunday never does (`'ended'`). Nothing plays Monday to
+Saturday and no night's rules change. It is Age of Judgment's own news, so the player and the man at the desk get the same tease.
+Three steps on the morning's full frame (`systems/cliff.ts`, `render/page/cliff.js`; screen `'cliff'`):
+1. **The map**, a still through the still component (`STILLS.week_one_map`, `stillPlay`: the dither, the picture 1:1 in a frame over
+   the results' night sky, the card, the dither out; the same read-wait as every still, so the card waits for a click). Ravenhold
+   in the angel's ribs, the cathedral ringed as cleared, three dark sites beyond the walls each with one hint (a cold glow under
+   snow; smoke and a forge light; a green glow in a marsh). The card is one line: "Beyond Ravenhold. Next week." **No names, no
+   icons, no elements, no mechanic, no callout over it.** The picture is a code-drawn placeholder (`tools/stills/week_one_map.py`),
+   registered with the release guard (`config/placeholders.ts`) so a release build is refused until Paweł's `own/week_one_map.png`.
+2. **The boys**, on the phone in hand over the morning (the phone's chat screen, no button): three bubbles each after its typing
+   dots (`T.CLIFF`; `data/voice.ts` `WEEK_ONE_CHAT`): Mike "new zones next week", Billy "im taking friday off", Mike "dutch already
+   practicing his q4 face". They tease him; they never advise on a girlfriend or give him an idea (decided 2026-12-09).
+3. **The end card**, in the results' look: her plum window, "End of week one." and Continue (Enter, Esc, a click). No question, no
+   rating, nothing that asks for feedback (the gate's second test stays clean).
+Continue marks the save and goes to the title. In a playtest build the title then stops: "Week two is coming.", no PRESS ANY
+BUTTON, no press goes on (a repeat of week one would muddy the reaction). The dev server's Continue carries on into the repeat week,
+and the dev panel has "Carry on past the week-one stop". A reload before Continue plays it again from the map (`weekOne` is still
+`'due'`; the title's Continue goes to it, not to the night). The playtest log writes `cliff` with `step: shown` and `step: end`
+(night 6, the Sunday's end clock). Decision (Paweł): the cliffhanger exists, three bubbles, no feedback ask, the stop. My calls: it
+plays from the morning's button on its own screen (the still component draws over the battle area, which the morning does not
+have), the map sits in a monitor frame at 1:1 (whole-number scale), and the end card is the results' window made smaller. Rejected:
+playing it over the night's battle area on the monitor (the night is over; its state would run again), and a feedback question on the
+end card.
+
 **Tiredness.** The live form of sleep debt, a 0 to 100 meter on the YOU card (desk, bottom right).
 - Start: `TIRED_BASE` + `TIRED_PER_DEBT` × sleep debt (10 + 3 per point).
 - After 22:00 it rises `TIRED_PER_GAME_MIN` per in-game minute, only while the dungeon clock runs.

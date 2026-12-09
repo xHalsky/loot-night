@@ -96,6 +96,7 @@ export const PK = {
   /** The morning (V10, #75; grid doc 7h): her CG by how the night ended, the summary, the caption; 640 x 360 and the
    *  pink button's hit. scene: green, yellow, red or unplugged. */
   morning: (scene, data, hover, pic) => drawMorningLive(scene, data, hover, pic),
+  cliff: (v, hover) => drawCliff(v, hover),   // the week-one cliffhanger (#312)
   /** The scene frame (0.200.0): a picture in its window, the when card, her card, the dialogue window and the answers' menu; 640 x 360, the menu rows' hits (render/prologueView.ts is the opener's view). */
   sceneFrame: (v) => drawSceneFrame(v),
   /** The night's results (#205), her plum window over a night sky; t: seconds since it came up (the medallions land). */

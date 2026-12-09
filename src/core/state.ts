@@ -396,7 +396,9 @@ export interface Results {
   hard?: number; again?: 'yes' | 'no';   // the playtest's two taps (#275; G1 and G2)
 }
 
-export type Screen = 'title' | 'night' | 'results' | 'morning';
+export type Screen = 'title' | 'night' | 'results' | 'morning' | 'cliff';
+/** The week-one cliffhanger (#312; claude/loot-night-biomes.md 1; systems/cliff.ts): where it is, on its own clock (not saved: a reload starts it again from the map). */
+export interface Cliff { stage: 'map' | 'chat' | 'end'; t: number; skip: number | null; rd: import('../systems/readwait').ReadWait; clock: number }   // t: seconds in this stage; skip: the map's card was read at this t; clock: the night's clock the log writes
 
 export interface GameState {
   heroes: Hero[];
@@ -436,6 +438,8 @@ export interface GameState {
   realLifeOff: boolean;   // debug (#52, 1.1): nobody is home; the RPG runs alone (not saved)
   results: Results | null;
   morning: { paid: number; listings: number; chest: Item | null; chestWaits: boolean; trust: boolean; breakfast: boolean } | null;   // a reward per star (#54)
+  weekOne?: 'due' | 'ended';     // the cliffhanger (#312): 'due' once the first Sunday is passed, 'ended' when its end card is read (saved; the title stops there in a playtest build)
+  cliff?: Cliff | null;          // the cliffhanger playing (not saved)
   carry?: { goodwill: number; drops: BagEntry[] };
   herThread?: ChatLine[]; boysThread?: ChatLine[]; herSeen?: number;   // the phone's chats (V8, #73): hers kept for good, The Boys' last exchange   // the morning's rewards for the next night: Trust's Goodwill, a chest that found the bag full
 }

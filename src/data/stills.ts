@@ -7,7 +7,7 @@ import { GRACE_LINE } from './gaoler';
 
 export interface StillDef {
   id: string;
-  card: [string, string, string];   // the title, a line, a line in crimson (the card has room for three lines and no more)
+  card: [string, string, string];   // the title, a line, a line in crimson (the card has room for three lines and no more); an empty title and an empty last line leave the one line, centred
   sound: 'rain' | 'gaoler_keys' | 'thunder_far' | 'none';   // under it, from the moment the picture comes in: the rain (looped), his keys rattling once, far thunder pitched down
   plays: 'once' | 'untilGaolerKill';
 }
@@ -21,5 +21,9 @@ export const STILLS: Record<string, StillDef> = {
   // (claude/loot-night-judgment-still-issue.md): it comes back at the first descent to floor 6 (past the Gaoler), built with the
   // Ossuary. Un-parking it is one trigger (queueStill('the_fall') there) plus `parked` off in config/placeholders.ts. The data,
   // the stand-in, its source in tools/art/src/ and the fake pass parameters stay; a save that has it seen keeps the flag.
+  // The week-one cliffhanger (#312; claude/loot-night-biomes.md 1): after the first Sunday is passed, Age of Judgment's own news, the realm's
+  // map (Ravenhold in the angel's ribs, the cathedral cleared, three dark sites beyond the walls). One line, no title, no crimson line.
+  // It plays on the morning's canvas (systems/cliff.ts), not over the battle area; the picture and the card are this component's.
+  week_one_map: { id: 'week_one_map', card: ['', 'Beyond Ravenhold. Next week.', ''], sound: 'none', plays: 'once' },
   the_fall: { id: 'the_fall', card: ['THE JUDGMENT', 'Iron angels fell burning and died where they landed.', 'Ravenhold was built on one of them.'], sound: 'thunder_far', plays: 'once' },
 };

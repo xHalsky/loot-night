@@ -885,6 +885,8 @@ export const T = {
   BUBBLE_READ_BASE_SEC: 2.5,
   BUBBLE_READ_PER_CHAR_SEC: 0.06,
   STILL_CARD_H: 37,
+  // The week-one cliffhanger (#312): the map is a still (STILL above); then the boys' three bubbles over the morning, each after its typing dots; then the end card.
+  CLIFF: { chatFirst: 1.8, chatGap: 2.8, chatTyping: 1.4, chatHold: 3.0, endIn: 0.5, time: '07:50', date: 'Today 07:50' },
   BOSS_SAY_SEC: 3.0,  // a boss's bubble (the Gaoler's last words) stays up this long   // the card's band: the bottom 16% of the battle area (232 px), which every still keeps empty
 
   // A hero down (#235, docs/design/dungeon.md, "Downed and wipe"): his group on the skill bar dies with him (seconds).

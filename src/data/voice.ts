@@ -26,5 +26,12 @@ export const NIGHT_CHAT: Record<string, [string, string][]> = {
   Saturday: [['Billy', "weekend. she's off tomorrow and she wants you"], ['Mike', "siege night. does she know it's siege night?"], ['Lance', "she's bored. you're the entertainment."]],
   Sunday: [['Lance', "sunday. she's around all night"], ['Billy', 'last night of the week. no regrets'], ['Mike', 'monday the patch drops. tonight we farm']],
 };
+/** The morning after the first Sunday (#312; claude/loot-night-biomes.md 1): the realm's news is out, and the boys react, three bubbles over the
+ *  morning, after the map. They tease him and the week, never advise on her or on any scheme (decided 2026-12-09), never teach. */
+export const WEEK_ONE_CHAT: [string, string][] = [
+  ['Mike', 'new zones next week'],
+  ['Billy', 'im taking friday off'],
+  ['Mike', 'dutch already practicing his q4 face'],
+];
 /** After the plug: the night again, and the boys react. */
 export const replayChat = (day: string): [string, string][] => [['Billy', 'game over man. GAME OVER.'], ['Billy', `${day.toLowerCase()} again then.`], ['Lance', 'all that loot, gone like tears in rain'], ['Mike', 'she pulled the plug? mid-raid??']];

@@ -27,7 +27,7 @@ export function morningView() {
       { name: 'Sweet', got: !!goals?.sweet, reward: `Breakfast: sleep debt -${T.STAR_SWEET_DEBT}` },
     ],
     // the week (#56): unplugged, the same night again (the page's replay summary and "Tuesday, again"); otherwise the next
-    replay, night: dayName(g.day),
+    replay, night: dayName(g.day), next: g.weekOne === 'due' ? 'Continue' : undefined,   // the first Sunday's morning: its button plays the cliffhanger (#312)
     note: replay ? undefined : (debt > 0 ? `Sleep debt ${debt}: tonight starts at Tiredness ${Math.min(100, T.TIRED_BASE + debt * T.TIRED_PER_DEBT)}.` : 'No sleep debt: tonight starts fresh.') + ' Party, gear, gold and city carry over.',
     when: `${dayName(g.day).slice(0, 3)} 07:40`,   // the morning of the coming night's day (a replay: that day again)
   };

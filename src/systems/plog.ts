@@ -86,4 +86,5 @@ export function plogExport() {
  *   catch {kind, warn (s from the first cue), hid, tell}; unplug {mood}
  *   ease {step, what}; grace {kept_items, kept_gold}
  *   night_end {ending, stars, depth, deep, unseen, sweet, secs, wipes, catches}; tap {q: hard|next, v}
+ *   cliff {step: shown|end} (the week-one cliffhanger, #312: n 6, c the Sunday's end clock)
  */

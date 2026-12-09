@@ -202,6 +202,7 @@ Locally, with an Export log button in pause (no server). One line per event, the
 - **Real life:** each visit, its type, how it ended (hidden, answered, caught); the tell before each catch; unplugs.
 - **The quiet easing:** each step it takes (F2).
 - **The night's end:** the stars, the G1 and G2 taps, and the last screen before he quit.
+- **The cliffhanger (#312):** `cliff` shown and `cliff` end (night 6): who reached the end card, and whether the gate's "asks for more on their own" follows it.
 
 ## 4. The order of the pass
 

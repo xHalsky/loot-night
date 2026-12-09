@@ -1,5 +1,6 @@
 import { updateDownFx } from '../systems/downfx';
 import { updateStills } from '../systems/stills';
+import { updateCliff } from '../systems/cliff';
 import { updateFallen } from '../systems/fallen';
 import { updatePeek } from '../systems/peek';
 import { updateLean } from '../systems/lean';
@@ -41,6 +42,7 @@ const STEP = 1 / 60;
 /** One fixed step of the game, systems see docs/design/tech.md. */
 export function step(dt: number) {
   const g = S.g;
+  if (g.screen === 'cliff') { updateCliff(dt); return; }   // the week-one cliffhanger (#312), on its own clock
   if (g.screen !== 'night' || g.paused || g.howto || !g.night || tutHolds()) return;   // a Heads-up holds the night (#194)
   const life = !g.realLifeOff;   // debug (#52, 1.1): real life off, nobody is home
   updateMeters(dt);      // clocks, flow, mood, noise, busy, buffs

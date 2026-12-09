@@ -97,6 +97,8 @@ import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
 import { proOn, proStart, proUpdate, proAdvance, proChoose, proSkip, proLineDone, proStep, proChoosing, proMoveSel, proSetSel, proConfirm, proSel } from './systems/prologue';
 import { stillImage } from './render/stillArt';
+import { cliffDue, cliffStart, cliffPress, cliffEnd, weekOneStop } from './systems/cliff';
+import { cliffScreenView } from './render/cliffView';
 import { setEquipFx } from './systems/bag';
 import { equipFxNote, equipFxs, setEquipFxClock } from './render/equipFx';
 import { MORNING_ART, CAUGHT_ART } from './data/sceneArt';
@@ -256,6 +258,9 @@ function toggleFullscreen() {
 // music off in the tray one press always enters. The entering press: its sound, the prompt flashing, a Bayer fade to
 // void, the theme fading out, and at TITLE_NEXT_SEC no save -> the first Monday's whole launch, a save -> the login of
 // the night that comes next. The press is the page's first user gesture. ----------
+/** The playtest build stops at the title once the week-one cliffhanger's end card is read (#312): "Week two is coming."; the dev server carries on. */
+const DEV_SERVER = !!(import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV;
+const weekStop = () => weekOneStop(DEV_SERVER && !(window as unknown as { __lnStop?: boolean }).__lnStop);   // __lnStop: the tests ask for the playtest build's stop on the dev server
 const TT = { open: -1, intro0: 0, blink0: 0, ran: false, first: -1, press: -1, last: -1, pad: false, fsHot: false };   // seconds (performance.now)
 const introEnd = () => (PK.ready() ? PK.titleIntroEnd() : 0);
 /** The intro (#201): how far into it the title is (it builds itself from void; a press skips it to its end). */
@@ -271,6 +276,7 @@ function titlePress() {
   if (blocked) TT.first = now;   // blocked sound: this press brings in the theme
   if (introAt(now) < introEnd()) { TT.intro0 = now - introEnd(); TT.blink0 = now; return; }   // the intro (#201): a press skips it to its end, nothing more
   if (blocked) { TT.blink0 = now; return; }
+  if (weekStop()) return;   // nothing past the cliffhanger in a playtest build (#312)
   TT.press = now;
   if (cueReady('press_start')) play('press_start'); else sfx.click();   // its own sound (#200); the click until it has decoded
   titleMusic(null, 0, T.TITLE_THEME_OUT_SEC);
@@ -306,8 +312,8 @@ function drawTitleScreen() {
   const c = PK.title({
     t: now - TT.open, intro: it, glintT: done, twist: T.TITLE_TWIST,   // the glint's first sweep as the intro lands
     fade: e < 0 ? 0 : Math.min(1, Math.max(0, (e - T.TITLE_FADE_AT) / T.TITLE_FADE_SEC)),
-    prompt: e >= 0 ? Math.floor(e / T.TITLE_FLASH_SEC) % 2 === 0 : (now - Math.max(TT.blink0, TT.intro0 + introEnd())) % cyc < T.TITLE_BLINK_ON,
-    next: hasSave() ? `${dayName(savedDay()).toUpperCase()} · NIGHT ${savedDay() + 1}` : '', ver: versionLine(VERSION),
+    prompt: weekStop() ? false : e >= 0 ? Math.floor(e / T.TITLE_FLASH_SEC) % 2 === 0 : (now - Math.max(TT.blink0, TT.intro0 + introEnd())) % cyc < T.TITLE_BLINK_ON,
+    next: weekStop() ? 'Week two is coming.' : hasSave() ? `${dayName(savedDay()).toUpperCase()} · NIGHT ${savedDay() + 1}` : '', ver: versionLine(VERSION),
     fs: canFullscreen() && TT.press < 0 ? { label: `${document.fullscreenElement ? 'WINDOWED' : 'FULLSCREEN'} F11`, hot: TT.fsHot } : null,   // #229
   });
   if (c) titleCtx.drawImage(c, 0, 0);
@@ -357,8 +363,11 @@ const actions: Record<string, (arg: string) => void> = {
     if (day == null && tutLive() && !tutFlagged('prologue')) { prologueBegin(); return; }   // the opener (#271): the first time, before the launch
     startNight();
   },
-  continue: () => { load(); startNight(); },
-  startNight: () => startNight(),
+  continue: () => { load(); if (cliffDue()) { cliffStart(); return; } startNight(); },   // the cliffhanger waits behind a passed first Sunday (#312)
+  dbgCarryOn: () => { const dev = S.g.debug; load(); S.g.debug = dev; startNight(); },   // dev panel (#312): past the playtest build's stop, into the repeat week
+  startNight: () => { if (cliffDue()) { cliffStart(); return; } startNight(); },   // the first Sunday's morning button plays the cliffhanger first (#312)
+  cliffPress: () => { cliffPress(); },
+  cliffEnd: () => { cliffEnd(); },
   morning: () => toMorning(),
   tapHard: a => { const r = S.g.results; if (r) { r.hard = Number(a); plog('tap', { q: 'hard', v: r.hard }); } },   // the results' two taps (#275)
   tapNext: a => { const r = S.g.results; if (r) { r.again = a === 'no' ? 'no' : 'yes'; plog('tap', { q: 'next', v: r.again }); } },
@@ -489,6 +498,7 @@ const actions: Record<string, (arg: string) => void> = {
   cuddle: a => cuddleAnswer(a === '1'),
   cuddleQuit: () => endCuddle(null),
   dbgGaoler: () => { const n = N(); if (n.location !== 'dungeon' || n.fallen) return; S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:gaoler_dead' && k !== 'gaoler:dead'); S.g.gaolerDown = false; gaolerFirstKill(); n.enemies = []; n.reserve = []; n.pack = null; debugEndFloor(); },   // his first kill, forced: the still before the map (#256)
+  dbgCliff: () => { S.g.weekOne = 'due'; cliffStart(); },   // dev panel: the week-one cliffhanger now (#312)
   dbgFall: () => { const n = N(); S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:the_fall'); n.still = { id: 'the_fall', t: 0, skip: null }; },   // the premise still, again (a dev hook: the_fall is disabled in play, parked as W7)
   dbgMom: () => spawnInterrupt('mom', true),
   dbgBoss: () => spawnInterrupt('boss', true),
@@ -879,7 +889,7 @@ document.addEventListener('pointerdown', ev => {
   const t = target.closest('[data-act]') as HTMLElement | null;
   if (!t) return;
   const act = t.dataset.act!;
-  if (!S.g.night && !['newGame', 'continue', 'startNight', 'morning', 'skipIntro', 'dbgTab', 'dbgSide', 'dbgWipe', 'dbgSfx', 'dbgGrid'].includes(act)) return;
+  if (!S.g.night && !['newGame', 'continue', 'startNight', 'morning', 'cliffPress', 'cliffEnd', 'dbgCarryOn', 'skipIntro', 'dbgTab', 'dbgSide', 'dbgWipe', 'dbgSfx', 'dbgGrid'].includes(act)) return;
   ev.preventDefault();
   if (t.dataset.tip) hover.key = '';   // the button you just used: its tooltip goes (it may be gone, e.g. a chat in the phone)
   actions[act]?.(t.dataset.arg ?? '');
@@ -951,6 +961,7 @@ window.addEventListener('keydown', ev => {
     return;
   }
   if (g.screen === 'title') { if (!ev.repeat && !['Shift', 'Control', 'Alt', 'Meta', 'F11'].includes(ev.key)) { ev.preventDefault(); titlePress(); } return; }   // any key (#195)
+  if (g.screen === 'cliff') { if ((ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) { ev.preventDefault(); if (S.g.cliff?.stage === 'end') actions.cliffEnd(''); else cliffPress(); } return; }   // the cliffhanger (#312): a press goes on, as every read panel
   if (g.screen === 'morning' && (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) { ev.preventDefault(); actions.startNight(''); return; }   // P4: click, Enter and Space   // her pink button (V10)
   if (g.screen === 'results' && (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) {   // her pink button (#205); not in the first moment, so a key held as the night ended doesn't skip it
     ev.preventDefault(); if (resultsAt >= 0 && performance.now() / 1000 - resultsAt >= T.RESULTS_KEY_GUARD_SEC) { sfx.click(); actions.morning(''); } return; }
@@ -1191,7 +1202,8 @@ let morningHits: { x: number; y: number; w: number; h: number; act: string; arg?
 let resultsAt = -1, resultsLanded = 0;   // the night's results (#205): when they came up; how many medallions have landed
 function drawMorningScreen() {
   const res = S.g.screen === 'results' && !!S.g.results;
-  const on = (res || (S.g.screen === 'morning' && !!S.g.morning)) && PK.ready();
+  const cl = S.g.screen === 'cliff' && !!S.g.cliff;
+  const on = (res || cl || (S.g.screen === 'morning' && !!S.g.morning)) && PK.ready();
   morningCanvas.style.display = on ? 'block' : 'none';
   if (!res) { resultsAt = -1; resultsLanded = 0; }
   if (!on) return;
@@ -1201,6 +1213,7 @@ function drawMorningScreen() {
     r.lands.forEach((l, k) => { if (l && k >= resultsLanded) { resultsLanded = k + 1; if (v.stars[k].got) sfx.star(k); } });
     morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits; return;
   }
+  if (cl) { const r = PK.cliff(cliffScreenView(), morningHover); morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits; return; }   // the week-one cliffhanger (#312)
   const r = PK.morning(morningScene(), morningView(), morningHover, morningPic(morningScene()));
   morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits;
 }

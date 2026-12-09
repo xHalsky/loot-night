@@ -30,6 +30,7 @@ function stillCard(card, k) {
   const h = STILL_CARD_H_PAGE, rise = Math.round((1 - k * k * (3 - 2 * k)) * (h + 4)), y = H - h + rise;
   plateU(0, y, W, h, { mat: M_UMBER, top: 0.2, bot: 0.1, hi: 0.32, lo: 0.04, square: true });
   for (let i = 0; i < W; i++) { putI(i, y, P.u3); putI(i, y + 1, (i & 1) ? P.u5 : P.u4); putI(i, y + 2, P.u2); }   // the bronze moulding
+  if (!card[0] && !card[2]) { text(card[1], W / 2, y + Math.round(h / 2) - 1, 'tiny', P.moon, { align: 'c', shadow: P.void }); return; }   // one line (the week-one map's): centred in the band
   const M = typeMask(card[0], '14px cz', { ls: 1 });
   flTitle(card[0], W / 2, y + 3 - M.pad, 1, 14);   // the cap height's top at the band's 4th row
   text(card[1], W / 2, y + 20, 'tiny', P.moon, { align: 'c', shadow: P.void });
