@@ -200,7 +200,7 @@ has you):
 
 | Request | When | Her window | Bring it | Ignore it (`ASK_SEC` 15) |
 |---|---|---|---|---|
-| "Babe, towel!" (`TOWEL_CHANCE` 0.5 of showers and baths, from Saturday) | As she gets out, in place of the hair dryer or the drain | BABE, TOWEL! "I forgot my towel. Bring me one?" | Bring her a towel: `TOWEL_AWAY_SEC` 10 away from the PC (the away card: Bringing her a towel). She opens the door in her towel, steam behind her: "My hero." Goodwill +`ASK_GOODWILL` 15; then the hair dryer or the drain | Mood +`ASK_IGNORE_MOOD` 10, "Fine. I'll get it myself.", and she comes to your door in her towel, dripping: a Peek, catch rules apply |
+| "Babe, towel!" (`TOWEL_CHANCE` 0.5 of showers and baths, from Saturday) | As she gets out, in place of the hair dryer or the drain | BABE, TOWEL! "I forgot my towel. Bring me one?" | Bring her a towel: `TOWEL_AWAY_SEC` 10 away from the PC (the away card: Bringing her a towel; in playtest builds the right screen shows `towel.png`, an AI placeholder at 492 x 360, 1:1, in place of the dimmed screen and the chair, the card on top, 0.221.0). She opens the door in her towel, steam behind her: "My hero." Goodwill +`ASK_GOODWILL` 15; then the hair dryer or the drain | Mood +`ASK_IGNORE_MOOD` 10, "Fine. I'll get it myself.", and she comes to your door in her towel, dripping: a Peek, catch rules apply |
 | "Babe, bring my wine?" (`WINE_CHANCE` 0.5 of baths) | `WINE_AT_SEC` 25 to 60 s into her bath | BABE, WINE? "Bring my wine? It's on the counter." | Bring it to her: `WINE_AWAY_SEC` 12 away. "Mmm. Thank you." Goodwill +15; her bath goes on | As the towel: she gets out for it, by way of your door |
 
 Her routine waits while she asks and while you bring it. Back early from the away card (its close box) counts as
@@ -212,6 +212,12 @@ cold"); with a top gift on tonight, the mirror one is in it. It sits in her chat
 `SELFIE_SEC` (60) s; tap it and the whole photo opens in a window beside the phone (hands busy; its close box, Esc or
 a click outside closes it), Goodwill +`SELFIE_GOODWILL` (5) the first time. Not opened in 60 s: "Babe unsent a
 photo." Face-down or a dead phone, you miss it. No Gallery (2026-11-20): her chat keeps the ones you opened.
+**Playtest builds show AI placeholder pictures for the two selfies** (0.221.0): `selfie_hoodie` (the mirror one; she wears his
+hoodie now) and `selfie_bed` (under the duvet), each the whole photo at 180 x 240 in `src/assets/scenes/placeholder/`, shown 1:1
+in the photo window in their own colours. The bubble crop (74 x 54, the photo at its own pixel size) starts at x 53, y 38 for the
+hoodie and x 53, y 68 for the bed (`SELFIE_ART` in `src/data/sceneArt.ts`). Every jersey variant (`jersey:fury`, `jersey:cathoodie`,
+...) shows the hoodie picture: an AI picture cannot wear her gifts. Without a picture (a release build, which never carries them,
+or no file) the code-drawn selfies show with their own crops. Paweł's `own/` files, same names and sizes, win with no code change.
 
 **The tease** (fan-service step 1, #85). On the weekend she comes to your doorway because she wants you, not to check
 on you: Saturday `teases` 1 to 2, Sunday 2 to 3 (the week's plan in `NIGHT_SCHEDULE`). The first is due

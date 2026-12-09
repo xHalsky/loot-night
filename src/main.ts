@@ -101,11 +101,13 @@ import { cliffDue, cliffStart, cliffPress, cliffEnd, weekOneStop } from './syste
 import { cliffScreenView } from './render/cliffView';
 import { setEquipFx } from './systems/bag';
 import { equipFxNote, equipFxs, setEquipFxClock } from './render/equipFx';
-import { MORNING_ART, CAUGHT_ART } from './data/sceneArt';
+import { MORNING_ART, CAUGHT_ART, SELFIE_ART, TOWEL_ART } from './data/sceneArt';
 /** A morning's picture, if it has one loaded (own/ or the playtests' placeholder); null: the code-drawn CG. */
 const morningPic = (scene: string) => { const a = MORNING_ART[scene], img = a ? stillImage(a.id) : null; return img && a ? { img, side: a.summary } : null; };
 // the night's end pictures start loading at boot
 for (const a of Object.values(MORNING_ART)) stillImage(a.id); stillImage(CAUGHT_ART);
+for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART);   // her two selfies and the towel (0.221.0)
+PK.setPhotoArt(key => { const a = SELFIE_ART[key.split(':')[0]], img = a ? stillImage(a.id) : null; return a && img ? { img, crop: a.crop } : null; });   // a photo key ('jersey:fury') -> its picture and bubble crop, or the code-drawn selfie
 import { prologueView } from './render/prologueView';
 import { talkTick, talkReset } from './ui/talk';
 import { load, save, wipeSave, freezeSaves, hasSave, savedDay, autosave } from './systems/save';
@@ -1298,7 +1300,7 @@ function drawSmallPieces() {
   const bg = now - rsSmallBg > 250 ? rsCanvas : null; if (bg) rsSmallBg = now;
   const what = p?.id === 'charge' ? 'Charging your phone' : p?.id === 'towel' ? 'Bringing her a towel' : p?.id === 'wine' ? 'Bringing her wine' : 'Away from the PC';   // the away card says why (V13)
   const r = rs === 'away'
-    ? PK.away(bg, { what, left: p!.t, total: p!.max }, t)
+    ? PK.away(bg, { what, left: p!.t, total: p!.max, pic: p?.id === 'towel' ? stillImage(TOWEL_ART) : null }, t)
     : PK.inspect(bg, inspectView(), t);
   rsSmallCtx.drawImage(r.canvas, 0, 0); rsSmallHits = r.hits;
 }

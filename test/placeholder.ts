@@ -13,7 +13,8 @@ const ok = (c: boolean, m: string) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}
 ok(PLACEHOLDER_ART.length > 0, `${PLACEHOLDER_ART.length} placeholder asset(s) listed`);
 const LIVE = PLACEHOLDER_ART.filter(a => !a.parked && !a.fallback);   // a parked one (none now: W7 un-parked the_fall) is not asked for; a fallback one (the mornings, caught) has code-drawn art
 const FALL = PLACEHOLDER_ART.filter(a => a.fallback);
-ok(FALL.length === 5 && FALL.every(a => AI_PLACEHOLDERS.includes(a.id)), 'the four mornings and caught: AI placeholders with a code-drawn fallback (0.207.0)');
+ok(FALL.length === 8 && FALL.every(a => AI_PLACEHOLDERS.includes(a.id)), 'the four mornings, caught, her two selfies and the towel: AI placeholders with a code-drawn fallback (0.207.0, 0.221.0)');
+ok(['selfie_hoodie', 'selfie_bed', 'towel'].every(id => FALL.some(a => a.id === id)), 'the two selfies and the towel are listed with a fallback: the release does not wait for their own/ files (0.221.0)');
 ok(['the_fall', 'bellringer_dead', 'inquisitor_dead'].every(id => PLACEHOLDER_ART.some(a => a.id === id && !a.parked && !a.fallback)), 'W7, D and E: the_fall, bellringer_dead and inquisitor_dead are listed and asked for (the release waits for their own/ pictures); nothing is parked')
 for (const a of PLACEHOLDER_ART) ok(existsSync(a.placeholder), `${a.id}: the stand-in exists (${a.placeholder})`);
 ok(missingOwnArt(() => false).length === LIVE.length, 'with no own/ files every listed asset is missing');
@@ -46,7 +47,7 @@ try {
   // AI art never ships (0.200.0): the two opener pictures are AI placeholders. With everything else in order a release is built
   // and carries neither; and when one DOES get in (the blanking turned off, as if that guard were gone),
   // the release is refused and names it.
-  ok(AI_PLACEHOLDERS.length === 7 && AI_PLACEHOLDERS.every(id => PLACEHOLDER_ART.some(a => a.id === id && !a.parked)), 'the opener\'s two pictures, the four mornings and caught are listed as AI placeholders, not parked');
+  ok(AI_PLACEHOLDERS.length === 10 && AI_PLACEHOLDERS.every(id => PLACEHOLDER_ART.some(a => a.id === id && !a.parked)), 'the opener\'s two pictures, the four mornings, caught, the two selfies and the towel are listed as AI placeholders, not parked');
   ok(AI_PLACEHOLDERS.every(id => !carriesBytes(rel, readFileSync(PLACEHOLDER_ART.find(a => a.id === id)!.placeholder).toString('base64'))), 'clean case: the release carries no AI placeholder (the mornings and caught fall back to the code-drawn art)');
   const leakRoot = join(tmp, 'leak');
   for (const a of LIVE) { const f = join(leakRoot, a.own); mkdirSync(join(f, '..'), { recursive: true }); copyFileSync(a.placeholder, f); }   // every own/ file exists, so the missing-own check passes

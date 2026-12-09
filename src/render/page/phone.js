@@ -873,7 +873,18 @@ function selfieArt(key) {
   }
   return I;
 }
+// 0.221.0: her two selfies can be pictures (AI placeholders, then Paweł's own): the game gives (key) => { img, crop } or null
+let SELFIE_PIC = null;
+const SELFIE_ART = {};
+const selfiePic = (key) => { const a = SELFIE_PIC && SELFIE_PIC(key); return a && a.img.naturalWidth === SELFIE_W && a.img.naturalHeight === SELFIE_H ? a : null; };
 function selfie(key) {   // { I: C9 indices, rgba: ImageData, canvas }
+  const art = selfiePic(key);
+  if (art) {   // the picture itself, 1:1, in its own colours: never recoloured or re-dithered
+    if (SELFIE_ART[key] && SELFIE_ART[key].src === art.img) return SELFIE_ART[key];
+    const c = document.createElement('canvas'); c.width = SELFIE_W; c.height = SELFIE_H;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(art.img, 0, 0);
+    return (SELFIE_ART[key] = { I: null, img: g.getImageData(0, 0, SELFIE_W, SELFIE_H), canvas: c, src: art.img });
+  }
   if (SELFIE[key]) return SELFIE[key];
   const I = selfieArt(key), c = document.createElement('canvas'); c.width = SELFIE_W; c.height = SELFIE_H;
   const g = c.getContext('2d'), img = g.createImageData(SELFIE_W, SELFIE_H);
@@ -905,7 +916,7 @@ function drawItem(m, y, t) {
   if (m[0] === 'photo') {
     const x = 7, o = m[2] || {};
     rrI(x, y, PB.w, PB.h, 4, P.d3); rrI(x - 1, y + PB.h - 1, 2, 1, 0, P.d3);
-    const [sx, sy] = PHOTO_CROP[m[1].split(':')[0]];
+    const [sx, sy] = (selfiePic(m[1]) || { crop: PHOTO_CROP[m[1].split(':')[0]] }).crop;
     PH_PHOTOS.push({ key: m[1], x: PHX(x + 1), y: PHY(y + 1), w: PB.w - 2, h: PB.h - 2, sx, sy, clip: CLIP && CLIP.slice() });
     if (o.ring) { const on = Math.floor(t * 6) & 1; for (let k = 0; k < PB.w + 4; k++) if (((k >> 1) + on) & 1) { px(x - 2 + k, y - 2, P.gold); px(x - 2 + k, y + PB.h + 1, P.gold); } for (let k = 0; k < PB.h + 4; k++) if (((k >> 1) + on) & 1) { px(x - 2, y - 2 + k, P.gold); px(x + PB.w + 1, y - 2 + k, P.gold); } }
     if (o.tap != null) hit(x, y, PB.w, PB.h, 'photoOpen', o.tap);   // the game: tap it to open it (#92)
@@ -1269,6 +1280,6 @@ function livePhone(v, t) {
   const c = drawPhoneHand('live', t, { v });
   return { canvas: c, hits: PH_HITS, scroll: PH_SCROLL, nope: PH_NOPE };   // scroll: the thread on screen, for the scroller (#140), or null
 }
-return { whoCol, deskBubbleSize, deskBubble, PH, HAND, DT, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, deskScreen, CALLERS, avatarAt, glyphAt, fitT, photoWindow, selfie, SELFIE_W, SELFIE_H, vPaint, arcCut, livePhone };
+return { whoCol, deskBubbleSize, deskBubble, PH, HAND, DT, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, deskScreen, CALLERS, avatarAt, glyphAt, fitT, photoWindow, selfie, setSelfieArt: (f) => { SELFIE_PIC = f; }, SELFIE_W, SELFIE_H, vPaint, arcCut, livePhone };
 })();
 const { PH, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, livePhone } = PHONEOS;

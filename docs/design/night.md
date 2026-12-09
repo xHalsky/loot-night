@@ -235,7 +235,7 @@ the pink tab with the day ("Tuesday morning"; a replay "Tuesday, again"), the he
 morning", "Morning", "Rough morning"; "Unplugged" in crimson) and the time, LAST NIGHT's three stars as small
 medallions with the reward each paid or "missed", THIS MORNING's status rows (Wallet, Gold, Sold overnight, Excel pay
 ([desk.md](desk.md)), Sleep debt, Best stars), the sleep-debt line, and her pink button for the next night (Enter and
-Esc too). **Playtest builds show AI placeholder pictures** (0.207.0): `morning_green`, `morning_yellow`, `morning_red` and
+Esc too). **Playtest builds show AI placeholder pictures** (0.207.0; her two selfies and the towel moment have theirs too: her.md): `morning_green`, `morning_yellow`, `morning_red` and
 `morning_unplugged` in `src/assets/scenes/placeholder/`, 640 x 360, drawn 1:1 in their own colours, wired in
 `src/data/sceneArt.ts` (`MORNING_ART`: which picture each ending shows and which side its summary sits on). The red one's
 couch fills the right, so its summary sits on the LEFT (x 8, a field of its entry, not a special case in code); the other

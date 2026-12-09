@@ -370,10 +370,16 @@ function drawMicroLive(frame, lid, t) {
 const AWAY_CARD = { x: 160, y: 96, w: 176 };
 function drawAwayLive(bg, st, t) {
   const c = smCanvas('rs', RS_W, RS_H), ctx = c.getContext('2d');
+  if (st.pic && st.pic.naturalWidth === RS_W && st.pic.naturalHeight === RS_H) {   // 0.221.0: the towel picture, 1:1 in its own colours, in place of the dimmed screen and the chair (the card stays on top)
+    ctx.drawImage(st.pic, 0, 0); st = { ...st, pic: null }; return awayCard(ctx, c, st);
+  }
   if (bg) { const b = smCanvas('rsbg', RS_W, RS_H), bx = b.getContext('2d', { willReadFrequently: true }); bx.drawImage(bg, 0, 0); smDim(bx, [0, 0, RS_W, RS_H], 0.42); }
   if (!SML.chair) { const L = smLayer(RS_W, RS_H, () => awayChair()); SML.chair = document.createElement('canvas'); SML.chair.width = RS_W; SML.chair.height = RS_H; SML.chair.getContext('2d').drawImage(L, 0, 0); }
   if (SML.rsbg) ctx.drawImage(SML.rsbg, 0, 0); else { ctx.fillStyle = EB_PAL[P.void]; ctx.fillRect(0, 0, RS_W, RS_H); }
   ctx.drawImage(SML.chair, 0, 0);
+  return awayCard(ctx, c, st);
+}
+function awayCard(ctx, c, st) {
   const { x, y, w } = AWAY_CARD, h = st.ask ? 66 : 52, hits = [{ x: x + w - 14, y: y + 4, w: 10, h: 10, act: 'preCancel', arg: '', tip: '' }];
   const L = smLayer(w, h + 12, () => {
     smGlass(0, 0, w, h);

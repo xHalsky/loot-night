@@ -23,3 +23,11 @@ the finished bundle. Playtest builds carry them.
 `config/placeholders.ts`): the release build does not ask for their `own/` files; without one it shows the morning CGs of
 `tools/morning2d/` and the baked caught faces. `AI_PLACEHOLDERS` lists them, so the release is still refused if any one's
 bytes are in the bundle. Which ending shows which picture, and on which side the morning's summary sits: `src/data/sceneArt.ts`.
+
+## Her two selfies and the towel (0.221.0)
+
+`placeholder/selfie_hoodie.png` and `selfie_bed.png` (180 x 240, her photos) and `placeholder/towel.png` (492 x 360, the right screen)
+are **AI placeholders** too, drawn 1:1 in their own colours, each with a code-drawn **fallback** (`config/placeholders.ts`): the
+code-drawn selfies in phone.js, and the dimmed right screen with the empty chair. The release does not wait for their `own/` files and
+is refused if their bytes are in the bundle. The selfies' bubble crops and which photo key shows which picture: `SELFIE_ART` in
+`src/data/sceneArt.ts`. The towel shows while you bring her one (`TOWEL_ART`), under the away card, which is unchanged.

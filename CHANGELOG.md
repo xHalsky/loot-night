@@ -3,6 +3,24 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.221.0 (2026-12-09)
+
+AI placeholder pictures for her two selfies and the towel (#316; the design chat's handoff). Playtest builds only; same rule as the
+mornings and caught.
+
+- **The selfies.** `selfie_hoodie.png` replaces the mirror selfie (she wears his hoodie now), `selfie_bed.png` the one under the duvet,
+  each the whole photo 180 x 240, 1:1 in the photo window. The bubble crop (74 x 54) starts at x 53, y 38 (hoodie) and x 53, y 68 (bed)
+  (`SELFIE_ART`, `data/sceneArt.ts`). Unchanged: the 60 s, "Babe unsent a photo.", Goodwill +5, the window, the close box. Every jersey
+  variant (`jersey:fury`, `:cathoodie`, `:pjset`) shows the hoodie picture, so her gifts do not show in it while the picture is in.
+- **The towel.** While you bring her a towel the right screen shows `towel.png` 1:1 (492 x 360) in place of the dimmed screen, the away
+  card on top and unchanged; the wine's away keeps the dimmed screen. The right screen's chair is not drawn over the picture (it would sit
+  on her hand); the webcam's empty chair is unchanged. Decoration only: no timer, Goodwill or Mood change.
+- **Placeholder rules.** Listed in `PLACEHOLDER_ART` with a `fallback` and in `AI_PLACEHOLDERS`: a playtest build carries them (the title
+  says "placeholder art"); the release does not wait for their `own/` files, shows the code-drawn selfies and the dimmed screen, and is
+  refused if their bytes are in it (`test/placeholder.ts` now 10 AI placeholders, 8 with a fallback). Paweł's `own/` files win.
+- **Tests.** `test/photoart.py` (new): the bubble crop and the window equal the pictures pixel for pixel, the right screen equals the
+  towel outside the card, and `python3 test/photoart.py release` builds a release and checks the fallback art. Sims byte for byte the same.
+
 ## 0.220.0 (2026-12-09)
 
 The launch shorter, with skips (#315; `claude/loot-night-launch-skip.md`, which wins over aoj-world §7 and §7b and the 0.104.0

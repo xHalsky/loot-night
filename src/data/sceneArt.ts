@@ -11,3 +11,12 @@ export const MORNING_ART: Record<string, MorningArt> = {
 };
 /** One caught picture for every rung (1st, 2nd, 3rd and later). */
 export const CAUGHT_ART = 'caught';
+/** Her two starting selfies (0.221.0; fan-service step 5): the photo key's first word -> the still it shows and where its bubble crop
+ *  (74 x 54, the photo at its own pixel size) starts in the 180 x 240 picture. Every jersey variant ('jersey:fury', ...) shows the
+ *  hoodie picture: an AI picture cannot wear her gifts. Without a picture the code-drawn selfie shows, with its own crops. */
+export const SELFIE_ART: Record<string, { id: string; crop: [number, number] }> = {
+  jersey: { id: 'selfie_hoodie', crop: [53, 38] },
+  duvet: { id: 'selfie_bed', crop: [53, 68] },
+};
+/** The towel picture (0.221.0; step 8): 492 x 360, the right screen while you bring her a towel, under the away card. */
+export const TOWEL_ART = 'towel';

@@ -127,6 +127,8 @@ export const PK = {
     }), 0, 0);
     return c;
   },
+  /** Her selfies as pictures (0.221.0): f(key) -> { img, crop: [x, y] } or null (the code-drawn selfie). */
+  setPhotoArt: (f) => PHONEOS.setSelfieArt(f),
   photo: (key, t, o) => {
     const c = smCanvas('photo', 640, 360), g = c.getContext('2d'); g.clearRect(0, 0, 640, 360);
     PHONEOS.photoWindow(g, key, t, o || {});
