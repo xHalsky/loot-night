@@ -594,6 +594,11 @@ export const T = {
   // rude is a rude answer (ANSWER_RUDE_MOOD, counted in her memory)
   EVENING_WARM_GOODWILL: 5,       // half of GOODWILL_CHAT
   EVENING_WARM_DELAY_MIN: 15,
+  // Her life texts (J5, 0.235.0; evenings.md §4, *start*): 1 or 2 a night, Tuesday to Sunday, matched to what she's doing
+  LIFE_TEXT_TWO_CHANCE: 0.5,      // the chance tonight has two
+  LIFE_TEXT_FIRST_SEC: [60, 200] as [number, number],   // the first, this many real seconds into the night (then when she's free)
+  LIFE_TEXT_NEXT_SEC: [120, 260] as [number, number],   // the second, this long after the first
+  LIFE_TEXT_GAP_MIN: 3,           // never within this many game minutes of another text of hers
   NOTE_ZOOM_SEC: 0.2,             // her sticky note (J4): the card grows from the note in this long, in 4 steps     // the night's clock starts this many game minutes after 20:00 (her routine keeps its own times)
   TEA_TIRED: 3,                   // a promised tea, taken: Tiredness down this much (one point of sleep debt's worth, TIRED_PER_DEBT)             // rude: her next visit comes this much later (the knob if rude becomes the default in fights)
   CUDDLE_ASK_SEC: 6, CUDDLE_SEC: 12, CUDDLE_PASS: 0.6, CUDDLE_RADIUS: 34, CUDDLE_JERK: 900,   // px/s of mouse speed that counts as rushing

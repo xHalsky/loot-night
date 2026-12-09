@@ -40,6 +40,7 @@ export function phoneUp(): boolean {
  *  for an answer (it carries the timer chip). Face down, in your hand or in a call: it is in the chat and nothing else. */
 export function textIn(who: string, chat: Chat, text: string, ask = false) {
   const n = N(); if (!n) return;
+  if (chat === 'babe') n.herTextAt = n.clock;   // her last text, whatever it was (J5's spacing)
   const burst = since >= T.PHONE_BURST_GAP_SEC;
   since = 0;
   if (!phoneUp() || phoneDead()) return;

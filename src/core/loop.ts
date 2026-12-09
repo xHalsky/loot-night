@@ -1,3 +1,4 @@
+import { updateLifeTexts } from '../systems/lifetexts';
 import { updateDownFx } from '../systems/downfx';
 import { updateStills } from '../systems/stills';
 import { updateCliff } from '../systems/cliff';
@@ -52,6 +53,7 @@ export function step(dt: number) {
   updateBubbles(dt);   // the party's bubbles in the dungeon (#249)
   updateTexts(dt);     // the texts over the lying phone (#250)
   if (life) { updateVisits(dt); updatePeek(dt); updateLean(dt); }   // lean in (#77)
+  if (life) updateLifeTexts();   // her life texts (J5)
   updateHim(dt);
   updateTips(dt);
   if (life) { updateLap(dt); updateDog(dt); }

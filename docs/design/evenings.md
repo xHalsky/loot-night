@@ -202,3 +202,20 @@ Filled in as J1 to J6 land.
   x3: a real click, the steps, the pointer, the closing click that does nothing else, Esc, Monday). Stills:
   `test/shots/note_bezel_x2.png`, `note_card_x2.png` (and x3).
 
+### Her life texts (J5, 0.235.0)
+- **How:** `systems/lifetexts.ts`, every step of the night with real life on. 1 or 2 a night (`LIFE_TEXT_TWO_CHANCE` 0.5), Tuesday
+  to Sunday: the first not before `LIFE_TEXT_FIRST_SEC` (60 to 200 real seconds in), the second `LIFE_TEXT_NEXT_SEC` (120 to 260 s)
+  after; each waits until she is free and a line fits. Their own dice in the night's state, seeded by the night (`lifeRng`).
+- **Through her texts:** `herSay` (her chat's history) and `textIn` (the bubbles over the lying phone; face up, the first of a
+  burst buzzes, `PHONE_BUZZ_NOISE`, as every text). No answer, no timer chip, no cost for ignoring.
+- **Matched to her activity** (`data/jessie.ts` `LIFE_TEXTS`): her show is `tv`, the kitchen `tea` (her only kitchen activity),
+  yoga, the bath, getting ready for bed (on her phone in the bedroom from `BED_CLOTHES_FROM` 23:30, or her sheet mask). The
+  any-lines go with anything but the shower. The dog line waits for the dog (Thursday). A line goes once a night.
+- **Never** while asleep, during a visit, her lean-in or a cuddle, or within `LIFE_TEXT_GAP_MIN` (3) game minutes of any text of
+  hers (`n.herTextAt`, set by every text of hers in `textIn`). Her other texts are not held back for them.
+- **Logged:** `life_text` (her activity, the line).
+- **Sims:** the good bots byte for byte the same (good and idle seeds 1 to 3 on Monday, the 3-night run). Tuesday and Wednesday,
+  12 runs: the good bots the same; 2 of 6 idle runs one floor apart (5 to 4, 3 to 4), the sums equal. Without the buzz's Noise
+  both come back: the buzz is the only thing that moves.
+- **Tests:** `test/lifetexts.ts`. Stills: `test/shots/lifetext_x2.png` and x3 (`test/scripts/lifetext_stills.py`).
+

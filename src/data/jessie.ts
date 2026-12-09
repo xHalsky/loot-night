@@ -122,5 +122,22 @@ export const EVE_NOTES = {
   day: ['', 'Fed the dog. Feed yourself. J', 'Water. Not just energy drinks. J', '', "Don't forget: you're cute. Annoying, but cute. J", '', 'Last night of the week. Bed by one? J'],
 };
 
+/** Her life texts (lines doc §7): about her own evening, no answer needed. act: what she must be doing (`bed`: on her phone in
+ *  the bedroom after BED_CLOTHES_FROM, or her sheet mask; `any`: anything but the shower); dog: only once the dog lives here. */
+export interface LifeText { act: 'tv' | 'yoga' | 'tea' | 'bath' | 'bed' | 'any'; line: string; dog?: boolean }
+export const LIFE_TEXTS: LifeText[] = [
+  { act: 'tv', line: 'This show is unhinged.' },
+  { act: 'tv', line: 'Who writes this.' },
+  { act: 'tv', line: "The smart one is dead. I'm in mourning." },
+  { act: 'yoga', line: 'Headstand. 40 seconds. Tell no one.' },
+  { act: 'tea', line: "Made too much pasta. It's yours now." },
+  { act: 'bath', line: "The bath bomb was a mistake. I'm purple." },
+  { act: 'bed', line: "Bed's cold. Just saying." },
+  { act: 'any', line: 'Mia says hi. Mia says a lot, actually.' },
+  { act: 'any', line: 'The dog snores like a grown man.', dog: true },
+  { act: 'any', line: "Rate my day: 6 out of 10. You're the plus one." },
+  { act: 'any', line: "Found your hoodie. It's mine now." },
+];
+
 /** Every scene, for the dev panel's picker and the tests. */
 export const EVE_ALL: EveScene[] = [EVE_ARC.tue, EVE_ARC.thu, EVE_ARC.satFirst, EVE_ARC.satMia, ...EVE_POOL, EVE_SUNDAY];

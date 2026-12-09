@@ -80,7 +80,7 @@ log** in the pause card downloads `loot-night-log-<date>.jsonl`. The events: `ne
 `wipe` (cause, the last move, heroes down in order, away or not and how long), `down`, `away` (Excel, phone, door; its length),
 `visit`, `visit_end`, `catch` (the tell before it), `drop`, `equip` (up or not), `set`, `legend`, `equip_legend`, `earn` and
 `spend` (Souls, gold, dollars, Goodwill; what, how much), `screen`, `answer` (her answers: where, which), `evening` (her evening:
-the scene, the answer, a replay or not; J3), `note` and `note_read` (her sticky note shown, and read at which minute; J4), and `tap` (the
+the scene, the answer, a replay or not; J3), `note` and `note_read` (her sticky note shown, and read at which minute; J4), `life_text` (her life text: her activity, the line; J5), and `tap` (the
 results' two questions: `hard` 1 to 5, `next` yes or no).
 The sims write the same events with the same names (`PLOG_OUT=file npx tsx test/sim.ts good`). `test/plog.py` checks the log, the
 export and the taps in Chrome.

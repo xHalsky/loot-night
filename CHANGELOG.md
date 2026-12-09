@@ -3,6 +3,29 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.235.0 (2026-12-09)
+
+J5, her life texts (#333; `claude/loot-night-evenings.md` §4, the lines `claude/loot-night-jessie-lines.md` §7). Pawel decided: texts
+about her own life.
+
+- **1 or 2 a night**, Tuesday to Sunday, about her own evening, through her existing texts: her chat's history and the bubbles over
+  the lying phone. No answer needed, no timer chip, no cost for ignoring.
+- **Matched to what she's doing:** her show (TV), yoga, the kitchen (making tea, her only kitchen activity), the bath, getting
+  ready for bed (on her phone after 23:30, or her sheet mask); the any-lines with anything but the shower; the dog line from
+  Thursday. **Never** asleep, during a visit, her lean-in or a cuddle, or within 3 game minutes of any text of hers.
+- Their own dice, seeded by the night. Numbers in `tuning.ts` (`LIFE_TEXT_*`). Logged: `life_text`.
+- **Before building (how the build does it today):** her texts already go through `textIn` (the bubbles; the first of a burst
+  buzzes for `PHONE_BUZZ_NOISE` 4 when the phone is face up) and `herSay` (her chat). Nothing tracked when she last texted;
+  `textIn` now keeps that for the spacing. Her other texts are not held back by the life texts.
+
+**Sims (the buzz's Noise):** good and idle seeds 1 to 3 (Monday, no texts) and the 3-night run (3 texts on Tuesday and Wednesday)
+byte for byte the same. Tuesday and Wednesday, good and idle, seeds 1 to 3 (12 runs): the good bots unchanged; 2 of the 6 idle runs
+a floor apart (depth 5 -> 4 and 3 -> 4); sums the same (Mood 590, stars 17, depth 65, catches 23). With the buzz's Noise taken out
+those two return to 5 and 3: the buzz is the only thing that moves.
+
+Checks: `npx tsc` clean; `npm test` 73 of 73 (new `test/lifetexts.ts`). Still of the longest line over the phone:
+`test/shots/lifetext_x2.png` and x3.
+
 ## 0.234.0 (2026-12-09)
 
 J4, her sticky note (#332; `claude/loot-night-evenings.md` §3, the lines `claude/loot-night-jessie-lines.md` §6). Pawel decided: a
