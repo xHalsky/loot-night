@@ -20,7 +20,7 @@ import { phoneDead, drain } from './home';
 import { boysSay } from './boys';
 import { textIn, textsClear, textChat } from './texts';
 
-export const BOSS_MSGS = ['you there?', 'quick question', 'need the Q4 totals for the deck', 'asap pls', 'hello??'];
+export const BOSS_MSGS = ['you there?', 'quick question', 'need the report totals for the deck', 'asap pls', 'hello??'];
 export const HER_MSGS = ['are you coming to bed?', 'babe', 'its really late', 'hello??'];
 
 // One phone on the desk (#54, 3.2): fewer events, each worth taking. A night script instead of a random timer: the

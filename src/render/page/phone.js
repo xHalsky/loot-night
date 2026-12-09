@@ -280,7 +280,7 @@ const HER = { fill: P.d3 };
 PHONE_SCREENS.boss = (t, o) => {
   const total = 15, left = total - (t % total);
   const y0 = chatHead('Boss', 'boss', left, total, 'Work · deck due 9:00');
-  thread([['l', 'you there?'], ['l', 'quick question'], ['l', 'need the Q4 totals for the deck'], ['l', 'asap pls']], y0, 144);
+  thread([['l', 'you there?'], ['l', 'quick question'], ['l', 'need the report totals for the deck'], ['l', 'asap pls']], y0, 144);
   rrI(8, 148, PH.sw - 16, 24, 5, P.s1); tx('sum 2 of 2', 14, 152, P.s5); const sum = '9 + 6 = ?'; tx(sum, 56, 161, P.moon, { align: 'c', f: 'tinyL' });
   const wrong = (t % total) > 3 && (t % total) < 5.5;
   const ans = ['12', '15', '19']; ans.forEach((a, k) => { const x = 8 + k * 33; rrI(x, 181, 30, 15, 5, P.wine); rrI(x, 180, 30, 15, 5, wrong && k === 0 ? P.copper : P.gold); tx(a, x + 15, 184, P.void, { align: 'c' }); });

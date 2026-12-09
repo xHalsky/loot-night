@@ -130,7 +130,7 @@ function turnWin() {
   return { win: {   // no bar and no seconds: the question can't cost anything (P4, 1.1)
     label: 'BABE?', pink: true, slim: true,
     line: '"It\'s nine. You said one hour."',
-    pills: [{ name: 'Done! Just work stuff now.', act: 'turnAnswer', arg: '0', tip: 'turn' }, { name: "Can't. The quarterly report's due.", act: 'turnAnswer', arg: '1', tip: 'turn' }] as Pill[],
+    pills: [{ name: 'Done! Just work stuff now.', act: 'turnAnswer', arg: '0', tip: 'turn' }, { name: "Can't. The report's due.", act: 'turnAnswer', arg: '1', tip: 'turn' }] as Pill[],
   } };
 }
 function thanksWin() {

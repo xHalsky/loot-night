@@ -270,7 +270,7 @@ Excel on screen when she looks is a pass. Verified by
 
 **The switch looks like an old Windows mode change**, stretched over the lag: the last frame freezes
 and tears; the desktop shows through (the launch's own: Age of Judgment, My Computer, Recycle Bin and
-Q3_report.xls, labelled in Tiny5) while the window shrinks toward the bottom left, where its taskbar button is, in
+Old Report.xls, labelled in Tiny5) while the window shrinks toward the bottom left, where its taskbar button is, in
 stutters, smearing stale copies; black with the monitor's mode box ("1024 x 768 60Hz / Analog", Tiny5 on dark green);
 the new screen arrives blocky and sharpens. A Win9x hourglass cursor throughout; a relay click at the start, mode
 change and end. The desktop and the mode box are drawn by the renderer (0.160, #237): they were system fonts (Tahoma,

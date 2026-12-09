@@ -51,6 +51,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/answers.ts          # her answers (#323 on): the one answer table in a chat, an aside, the lean-in; rude ends a chat; the delay; the headset; the asides' caps; promises; the week's counts
     npx tsx test/herasks.ts          # her asides' pool: as written, 26 characters or fewer, decks in the prefs on their own dice
     npx tsx test/jessie.ts           # her name: no string in src/ uses Babe as her name or label (J1, 0.231.0)
+    npx tsx test/report.ts           # no player string says Q4: the report, Sales Report.xls (J2, 0.232.0)
     npx tsx test/stars.ts            # stars: Deep, Unseen, Sweet, and the morning reward for each
     npx tsx test/toss.ts             # Goblin Fuel throw: hits and misses, missed cans stay and pile up
     python3 test/scripts/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building
@@ -105,6 +106,8 @@ Tag pushes are refused by the proxy (#11): create version tags/releases from a l
 ## Conventions
 
 - Player-facing text: plain, short, funny where it fits. No em dashes.
+- **Q4 is the code name; the player says "the report"** (its file: Sales Report.xls). Code keeps `q4` (identifiers, save keys,
+  tuning); no player string says "Q4" (`test/report.ts`).
 - The RPG plays it straight, in Age of Judgment's own world (`docs/design/aoj-world.md`): names of one or two words,
   no real-life jokes in items, enemies, skills or places. The heroes are the friends' characters (Dutch, Hixx, Hudzor,
   Arkbishop). The jokes live in the real-life half and the friends' chat (#44).

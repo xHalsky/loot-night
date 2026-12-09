@@ -408,7 +408,7 @@ happening.
     the most: "{condition} on this floor. More skulls, the harder it gets."; the map is never seeded for it), `sleep` (a Pointer at 23:00 on Sleep: "Ends the night.
     Tonight it ends by itself at 01:00.").
   - **The turn** (#272, below): `lie` (a Heads-up, the night's one more: "You said you were working." / "Don't get caught
-    playing." / "Stay unseen and keep her happy."), `cover` (Excel opened by itself, the report: "The Q4 sales report. Type
+    playing." / "Stay unseen and keep her happy."), `cover` (Excel opened by itself, the report: "Your sales report. Type
     anything: it pays real money.", three cells typed) and `back` ("Back to the raid:" / "Excel is your cover. Press Tab to
     go back to the raid."; its title is Paweł's wording and four words, the one exception to the three-word lint) follow
     one another, no spacing inside.
@@ -565,8 +565,11 @@ happening.
   the right button looks closer."); the lean view itself has no tooltip (the pointer is his head there). The
   `headset` and `text` triggers watch her visit's end, the lean into your face after it included.
 - **Words the player hasn't been told** (#196, section 6 of the spec): a made-up word never shows before its callout
-  unless what it names carries a tooltip; design names never reach the player. **Q4** is the report's name only
-  ("Q4_report_FINAL", the Q4 sheet tab, the boss's "Q4 totals"), which `cover` explains on the first Monday: Excel's
+  unless what it names carries a tooltip; design names never reach the player. **Q4** is a code name only (since
+  0.232.0, J2: the player never reads it): the thing you type into is **the report**, its file **Sales Report.xls** (Excel's
+  title, its taskbar button, "Saved as Sales Report.xls.", the sheet tab **Sales**, the boss's "report totals"; the desktop's old
+  file is **Old Report.xls**), which `cover` explains on the first Monday ("Your sales report."). Rejected: renaming the code's
+  `q4` (churn with no player value) and keeping the "FINAL_v3" file name (the spec named the file plainly). Excel's
   money header reads **Tonight's pay** (since 0.121.0 it shows tonight's Excel earnings, not the wallet: "YOUR MONEY"
   would have been wrong), HR's mail "Your pay is up 25%.", the morning "Excel pay: +$N", the Silent keys "Excel makes
   half the Noise.". New tooltips: **Hustle** (its chip; Excel's status bar, Windows 98 style: "Fresh at the desk: pay

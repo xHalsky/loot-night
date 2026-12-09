@@ -482,7 +482,7 @@ function aojIcon18(x, y) { rectI(x, y, 18, 18, P.void); for (let a = 0; a < 40; 
 // the desktop and its icons (the launch's first beat, and the alt-tab's Windows, #237); sel: Age of Judgment selected
 function desktop98(sel) {
   rectI(0, 0, W, H, P.g3);
-  const icons = [['Age of Judgment', 'aoj'], ['My Computer', 'pc'], ['Recycle Bin', 'bin'], ['Q3_report.xls', 'xls']];
+  const icons = [['Age of Judgment', 'aoj'], ['My Computer', 'pc'], ['Recycle Bin', 'bin'], ['Old Report.xls', 'xls']];
   icons.forEach(([lab, k], n) => {
     const x = 22, y = 10 + n * 40, on = sel && k === 'aoj';
     if (k === 'pc') { rectI(x + 3, y, 16, 12, P.u5); rectI(x + 5, y + 2, 12, 8, on ? P.s2 : P.s3); rectI(x + 6, y + 3, 4, 2, P.s5); rectI(x + 7, y + 13, 8, 2, P.u4); rectI(x + 2, y + 15, 18, 3, P.u5); }

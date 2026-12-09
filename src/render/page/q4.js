@@ -241,7 +241,7 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
   // caption buttons, the menus, the toolbar's New, Open, Cut, Copy and Paste, the zoom, the name box and formula bar,
   // the column and row headers, the other sheet tabs and their arrows. Labels go u4, bevels lose their dark outline,
   // fields go to the face colour, and none of them lights up under the pointer. A click on them still answers (busy).
-  w98Title(1, 1, W - 2, 'Microsoft Excel - Q4_report_FINAL_v' + (3 + S.saves - (showPrev ? 1 : 0)) + '.xls', { icon: xlIcon8, soft: true });
+  w98Title(1, 1, W - 2, 'Microsoft Excel - Sales Report.xls', { icon: xlIcon8, soft: true });   // the player never reads "Q4" (J2, 0.232.0)
   const menu = q4rMenu();
   for (const [m, mx] of menu) { text(m, mx, 15, 'tiny', P.u4); putI(mx, 20, P.u4); }
   rectI(0, 22, W, 1, P.u5); rectI(0, 23, W, 1, P.moon);
@@ -400,12 +400,12 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
   if (audit) for (let j = gy; j < gy + gh; j++) for (let i = 14; i < W - 1; i++) if (((i + j) & 1) && B.I[j * W + i] === P.moon) B.I[j * W + i] = P.ember;
   // ---- the sheet tabs, the status bar (what to do now, or why that click didn't work; the last key)
   const sy2 = 209; rectI(0, sy2 - 1, W, 1, P.u5);
-  [['Q4', true], ['Q3_old', false], ['Sheet3', false]].forEach(([n, on], k) => { const x = 30 + k * 44; rectI(x, sy2, 42, 10, on ? P.moon : P.u6); frameI(x, sy2 - (on ? 1 : 0), 42, on ? 11 : 10, on ? P.u1 : P.u5); if (on) rectI(x + 1, sy2 - 1, 40, 1, P.moon); text(n, x + 21, sy2 + 3, 'tiny', on ? P.u1 : P.u4, { align: 'c' }); });
+  [['Sales', true], ['Old', false], ['Sheet3', false]].forEach(([n, on], k) => { const x = 30 + k * 44; rectI(x, sy2, 42, 10, on ? P.moon : P.u6); frameI(x, sy2 - (on ? 1 : 0), 42, on ? 11 : 10, on ? P.u1 : P.u5); if (on) rectI(x + 1, sy2 - 1, 40, 1, P.moon); text(n, x + 21, sy2 + 3, 'tiny', on ? P.u1 : P.u4, { align: 'c' }); });
   for (const k of [0, 1]) w98Soft(4 + k * 11, sy2, 10, 10);
   const stY = H - 11; rectI(0, stY - 1, W, 1, P.moon);
   const lastSt = S.status.filter(([t]) => T - t >= 0 && T - t < 1.6).pop();
   const hovHustle = S.hustleTip && hov && Q4R_HUSTLE && inR(hov.x, hov.y, Q4R_HUSTLE);
-  const status = lastSt ? lastSt[1] : hovHustle ? S.hustleTip : S.promoOn ? 'New mail from HR. Enter, or click to close it.' : T - S.saveT < 1.3 ? 'Saved as Q4_report_FINAL_v' + (3 + S.saves) + '.xls.'
+  const status = lastSt ? lastSt[1] : hovHustle ? S.hustleTip : S.promoOn ? 'New mail from HR. Enter, or click to close it.' : T - S.saveT < 1.3 ? 'Saved as Sales Report.xls.'
     : S.goldNow ? 'A golden cell! Click it, or Space.' : S.full >= 0 ? 'Month full. Click its Total, or Space.' : S.saveGold ? 'Report done. Save it: Ctrl+S, or the floppy.'
     : S.unlockT > 0 && T - S.unlockT < 4 ? (S.tShown === 1 ? 'New: Sort and Fill Down. You can hire an Intern.' : 'New on the toolbar: PivotTable.') : sp === 'buy' ? 'You can hire an Intern: Space, or click Buy.'
     : S.intern && !S.canType ? 'Sheet full. The Intern waits for you.' : S.intern && T - S.internLast < 0.5 ? 'The Intern is typing.' : S.lastIn == null ? 'Type anything.' : editing != null ? 'Enter' : 'Ready';
@@ -438,7 +438,7 @@ function drawQ4Live(S, tc, v = DESK_VARIANT) {
 let Q4R_MENU_C = null;
 const q4rMenu = () => Q4R_MENU_C || (Q4R_MENU_C = (() => { let mx = 6; return ['File', 'Edit', 'View', 'Insert', 'Format', 'Tools', 'Data', 'Window', 'Help'].map((m) => { const r = [m, mx, measure(m, 'tiny')]; mx += r[2] + 9; return r; }); })());
 const Q4R_JOKES = { File: 'File. Busy, busy.', Edit: 'Edited. Very busy.', View: 'Viewed. Nice view.', Insert: 'Inserted nothing.', Format: 'Formatted. Looks pro.', Tools: 'Tools. Very pro.', Data: 'So much data.', Window: 'One window is enough.', Help: 'No help is coming.',
-  new: 'New sheet? Finish this one.', open: 'Q3_old.xls can wait.', cut: 'Cut. Nobody noticed.', copy: 'Copied. Nobody checks.', paste: 'Pasted. Looks busy.', zoom: '100%. Looks busy.', money: 'Counted the money again.', title: 'Read the job title again.' };
+  new: 'New sheet? Finish this one.', open: 'Old Report.xls can wait.', cut: 'Cut. Nobody noticed.', copy: 'Copied. Nobody checks.', paste: 'Pasted. Looks busy.', zoom: '100%. Looks busy.', money: 'Counted the money again.', title: 'Read the job title again.' };
 
 // ---------------------------------------------------------------- what a click means (the mouse); the keys are the game's (systems/q4.ts, q4Key)
 const q4rLockedTip = (at) => 'Unlocks at ' + TITLES[at] + '.';

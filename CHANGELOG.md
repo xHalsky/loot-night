@@ -3,6 +3,40 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.232.0 (2026-12-09)
+
+J2, "Q4" leaves everything the player reads (#330; `claude/loot-night-evenings.md` §8, `claude/loot-night-jessie-lines.md` §9).
+Pawel decided (2026-12-09 14:49): "Q4" changes globally in everything the player sees. The design chat's call: "the report", its
+file "Sales Report.xls". Code keeps `q4` (identifiers, save keys, tuning, file names), like `cash`; CLAUDE.md says so.
+
+Every player string that said Q4 (or Q3), grepped across Lessons, Pointers, Heads-ups, How to play, tooltips, HR mail, her lines,
+the boys' lines, pills, captions and the title (the dev panel excepted):
+
+| Where | Before | After |
+|---|---|---|
+| The `cover` Lesson | The Q4 sales report. Type anything: it pays real money. | Your sales report. Type anything: it pays real money. |
+| The first night's turn, his pill | Can't. The quarterly report's due. (0.230.0; Can't. The Q4 report's due. before) | Can't. The report's due. |
+| Excel's title bar | Microsoft Excel - Q4_report_FINAL_v3.xls (the v counted the saves) | Microsoft Excel - Sales Report.xls |
+| Excel's status bar after Ctrl+S | Saved as Q4_report_FINAL_v4.xls. | Saved as Sales Report.xls. |
+| Excel's sheet tabs | Q4 · Q3_old · Sheet3 | Sales · Old · Sheet3 |
+| Excel's File > Open tip | Q3_old.xls can wait. | Old Report.xls can wait. |
+| The taskbar's Excel button | Excel · Tab / Excel / Excel · Sheet full · Tab | Sales Report.xls · Tab / Sales Report.xls / Sales Report.xls · Sheet full · Tab |
+| The PC desktop's file icon | Q3_report.xls | Old Report.xls |
+| The boss's text (and the phone's sample thread) | need the Q4 totals for the deck | need the report totals for the deck |
+
+Not found anywhere else: no HR mail, Pointer, tooltip, How to play record, boys' line or caption carried "Q4" (Excel's money
+header already said "Tonight's pay", the morning "Excel pay", HR "Your pay is up 25%."). Her asides were already clean.
+
+- **No collision:** "report" is already the word in Excel's own status lines ("Report done. Save it: Ctrl+S.", "Save the report:
+  Ctrl+S") and the boss's "Report fixed."; the run card and the morning summary never say "report".
+- **Widths:** the taskbar's longest label (131 px with its padding) fits before Sleep; the sheet tabs fit their 42 px; the turn's
+  pill is shorter than before. Stills checked at x2.
+- **My calls, for Pawel's review:** the "FINAL_v3, v4..." file-name joke goes with the name (the spec names the file plainly; say if
+  "Sales Report_FINAL_v3.xls" should come back); the Q3 file and sheet became "Old Report.xls" and "Old" (same problem as Q4).
+- **Flag, not changed (hard rule: no real brands):** Excel's title bar says "Microsoft Excel", and the macros are called VLOOKUP,
+  PivotTable and Power Query, real product names.
+- New `test/report.ts`: no player string in `src/` says Q4 or Q3. Sims byte for byte the same; `npm test` 70 of 70.
+
 ## 0.231.0 (2026-12-09)
 
 J1, Jessie: her name in every label, and the boys' line swaps (#329; spec `claude/loot-night-her.md`, copied to
