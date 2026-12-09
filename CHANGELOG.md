@@ -3,6 +3,34 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.225.0 (2026-12-09)
+
+The cuddle break redesigned: the window in the scene frame's look, a new board, and the picture of the two of them on the couch
+with four faces (#322; spec `claude/loot-night-cuddle-window.md`, which replaces grid doc 7g's look).
+
+Pawel decided: the cuddle break shows the two of them on the couch, her head leaning into him, with four faces (AI placeholders,
+playtests only, he repaints them); the window and its board are redesigned in the scene frame's look because the old one was plain.
+
+- **The screen.** The right screen shows the picture at 1x (492 x 360) instead of the battle dimmed to 42%. The window moves to the
+  right screen's 8, 150 (bottom left, over his hoodie); her face ends at row 149 and the window's frame starts at 150, so it is
+  never under it (`test/cuddlewin.py` finds her face as the pixels the four pictures change and checks it).
+- **The window** (268 x 204, her 16 colours only): the scene frame's frame and studs (`sfFrame`, so it matches the opener), a plum
+  body with a quiet heart lattice, the rose name tab, the purple header ("CUDDLE BREAK" in Jersey 10, the hint in Tiny5, a crimson
+  close box with a cream cross drawn as pixels), a sunk board, the heart (lilac stitches ahead, a 2 px rose track with an ink edge
+  and a cream shine behind), warmth filling the heart from the bottom, her breath in a ring of 11 with a halo at 14 and floating
+  hearts, too fast in crimson with its little box, the hand, the purple footer with the bar and the 60% mark. No glyph needed baking.
+- **Her face**: a smile on opening and off her breath, eyes closed on it, annoyed while too fast and on pulling away, sleepy on a
+  pass, a smile after a fail. Hard cuts, each held at least `CUDDLE_FACE_HOLD_SEC` 0.3 s. After the end the window stays frozen with
+  her last face for `CUDDLE_OUTRO_SEC` 1.6 s (her visit's own linger), nothing to click; then the game is back.
+- **Placeholders.** `cuddle_smile`, `cuddle_eyes_closed`, `cuddle_annoyed`, `cuddle_sleepy` in `PLACEHOLDER_ART` with a fallback and in
+  `AI_PLACEHOLDERS` (18 now). The release build carries none of them and shows the new window over the dimmed battle; the guard
+  refuses it if any one's bytes get in. The picture shows only when all four are in, so a half-redrawn set never mixes. The old
+  code-drawn close-up in the window's corner (#87) is removed.
+- **No rule change.** The heart keeps the build's curve at half scale (144 x 108 on the grid), so the catch radius (17 px on the grid)
+  and "too fast" (450 px/s) are exactly as before; only the heart's centre moved, with the mapping. Seeded sims (good and idle,
+  seeds 1 to 3, a 3-night run) byte for byte the same as 0.224.0.
+- **Tests.** New `test/cuddlewin.py` (and `release`). `test/herwin.py` and `test/placeholder.ts` follow the new spot and counts.
+
 ## 0.224.0 (2026-12-09)
 
 The morning's star polaroids: a caption that states the effect, and a picture for each earned star (#321).

@@ -24,3 +24,7 @@ export const TOWEL_ART = 'towel';
  *  from the picture itself; picture colours stay inside the picture). Sweet keeps its code-drawn Breakfast photo without one; Deep and
  *  Unseen draw no polaroid without one. */
 export const STAR_ART: Record<'sweet' | 'unseen' | 'deep', string> = { sweet: 'star_breakfast', unseen: 'star_trust', deep: 'star_chest' };
+/** The cuddle break's picture (0.225.0): the two of them on the couch, her head on him; one still per face, 492 x 360, the right screen
+ *  at 1x in its own colours. Without all four (a release build) the window shows over the dimmed battle. */
+export type CuddleFace = 'smile' | 'eyes_closed' | 'annoyed' | 'sleepy';
+export const CUDDLE_ART: Record<CuddleFace, string> = { smile: 'cuddle_smile', eyes_closed: 'cuddle_eyes_closed', annoyed: 'cuddle_annoyed', sleepy: 'cuddle_sleepy' };

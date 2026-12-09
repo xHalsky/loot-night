@@ -91,7 +91,7 @@ export const PK = {
   monitorOff: (t, secs) => drawNoSignal(t, DESK_VARIANT, 1, ['MONITOR OFF', `She turned it off: ${secs} s`, 'The party fights on.']),
   /** The cuddle break (V9, #74; grid doc 7g) over the right screen, 492 x 360: bg (the right screen, four times a second,
    *  or null), st { p, warmth, jerk, near, mx, my (window px, null off it), secs }, and the close box's hit. */
-  cuddle: (bg, st, t) => drawCuddleLive(bg, st, t),
+  cuddle: (bg, st, t, pic) => drawCuddleLive(bg, st, t, pic),
   /** The plan (V9, #74; grid doc 7g) over the whole frame, 640 x 360: frame (what is behind, or null to keep it), the
    *  game's layout (ui/plan.ts); hits: the close box, then the sheet. */
   plan: (frame, layout, t) => drawPlanLive(frame, layout, t),

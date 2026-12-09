@@ -15,8 +15,8 @@ def check(ok, what):
     if not ok: fails.append(what)
 def dot(p):   # the renderer's heart in window px (cuddle.js cudDot)
     a = p * math.pi * 2; x = 16 * math.sin(a) ** 3; y = 13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)
-    return 134 + x * 4.5, 92 - y * 3.75
-win = lambda x, y: (296 + (112 + x) * 2, (20 + y) * 2)   # window px -> page px
+    return 134 + x * 4.5, 94 - y * 3.75
+win = lambda x, y: (296 + (8 + x) * 2, (150 + y) * 2)   # window px -> page px (0.225.0: the window at 8, 150)
 async def main():
     os.makedirs('test/shots', exist_ok=True)
     async with async_playwright() as p:

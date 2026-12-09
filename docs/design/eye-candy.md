@@ -31,7 +31,7 @@ explicit. A Steam game gets streamed and shown around.
 | Hoodie walk-by (0.32): green Mood at bedtime, she stops at your door in your dark gaming hoodie (guild logo, sleeves over her hands), sleepy: "Night, babe. Don't stay up too late." Mood −5, no check, once a night, then bed | Door | [her.md](her.md) visit table |
 
 | The morning's star polaroids (0.86, #94; one per earned star since 0.224.0): Breakfast (Sweet), her at the stove in an oversized tee; Trust (Unseen), her at the bedroom door with a mug in pyjamas and a cardigan; Chest (Deep), no one. AI placeholders in their own colours; without one Sweet shows the code-drawn photo of her at the stove from behind in your shirt | Morning screen | `polaroidFrame9`, `breakfast9` in the page's morning.js |
-| Her in the cuddle break (0.86, #87): her face on your shoulder in the window's corner, one expression per warmth step (calm, eyes closed, a blush and a smile, asleep) | Cuddle window | `cuddleFace9` in the page's cuddle.js |
+| Her in the cuddle break (0.86, #87; a picture since 0.225.0): the two of them on the couch, her head leaning into him, the right screen behind her window; four faces (a smile, eyes closed on her breath, annoyed, sleepy on a pass). AI placeholders for the playtests; the release shows the window over the dimmed battle | Cuddle window | `cuddleFace9` in the page's cuddle.js |
 
 ## The content survey (#59)
 
@@ -49,7 +49,7 @@ fantasy violence. Every moment above was checked against it:
 | Lean in (yoga, the couch, the kitchen, the sheet mask) | Her through a slit, at the camera's size | Yoga set, knit sweater, your hoodie (the tee riding up when she reaches), pyjamas | General Mature (suggestive) |
 | "Enjoying the view?" | Her looking back, blushing | As above | General Mature |
 | The lap sit | The back of her head and her shoulder over the battle; her on his lap in the webcam | The cream tee | General Mature (suggestive, no contact beyond sitting) |
-| The cuddle break | Her face on your shoulder | Close-up | General |
+| The cuddle break | Her head leaning into him on the couch, in a T-shirt | Medium shot | General |
 | Selfies | A mirror selfie in your jersey (or her gift), under the duvet | Your jersey to mid-thigh; the duvet to her nose | General Mature (suggestive) |
 | The mornings | Asleep under a thick duvet, her feet out; on the couch wrapped; the empty bed | Covered | General |
 | Breakfast | Her at the stove from behind | Your shirt to mid-thigh | General Mature (suggestive) |

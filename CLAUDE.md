@@ -56,6 +56,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/zones.py            # front and back in Chrome: a drag across zones, the marks, flash, float, the zone Pointer, the cards (ZK=3 for x3)
     npx tsx test/starpola.ts         # the star polaroids' captions: effect text, the debt 0 case, only earned stars, every caption fits (0.224.0)
     python3 test/starpola.py         # the star polaroids' pixels: 1:1 in their own colours (24), nothing else recoloured, x2 and the x3 sheet (0.224.0)
+    python3 test/cuddlewin.py        # the cuddle break redesigned: window in her 16, the picture 1:1, her face never under it, the four faces and the 0.3 s hold, the edge, the pull-away; `release` checks the fallback (0.225.0)
     python3 test/weekmap.py          # the week-one map picture: 334 x 232, only Moonwell 32, the pass reproduces it byte for byte (#317)
     python3 test/prologue.py         # the opener: title, opener, launch; the menu (mouse, arrows, Space, 1 and 2), the typing, the bank, the sound (#271)
     python3 test/sceneframe.py       # the scene frame as a reusable piece: card fields hidden, the art 1:1 in its own colours (0.200.0)

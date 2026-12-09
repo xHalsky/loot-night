@@ -26,7 +26,7 @@ declare module 'virtual:pagekit' {
     monitorOff(t: number, secs: number): HTMLCanvasElement;
     noSignal(t: number): HTMLCanvasElement;
     caught(rung: number, T: number, cost: string, pic?: HTMLImageElement | null): HTMLCanvasElement;
-    cuddle(bg: HTMLCanvasElement | null, st: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
+    cuddle(bg: HTMLCanvasElement | null, st: unknown, t: number, pic?: HTMLImageElement | null): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     pause(t: number, ptr?: string): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     closeBox(hot: boolean): HTMLCanvasElement;
     micro(frame: HTMLCanvasElement | null, lid: number, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };

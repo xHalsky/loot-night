@@ -1,19 +1,23 @@
 // ===========================================================================
 // The cuddle break (redesign of the build's cuddle minigame, docs/design/her.md). The build gives the content and the
-// rules: she asks you over, a dot drifts once round a heart over 12 s (her slow breathing); keep the cursor within 17 px
-// (34 CSS px) of it; warmth builds near it, drains when far, drops fast if the mouse rushes (over 450 px/s here, the
-// build's 900 CSS px/s), "too fast!"; 60% warmth at the end passes; the close box is pulling away. The look is hers:
-// her panel's 16 PC-98 colours, a night-plum window with her name on a pink tab (like the caught screen's window), the
-// heart as a stitched line that fills in rose behind the dot, the window glowing warmer as warmth builds, your hand
-// as the cursor. Over the right screen, which dims behind it like the energy break.
+// rules: she asks you over, her breath drifts once round a heart over 12 s; keep the cursor within 17 px (34 CSS px) of it;
+// warmth builds near it, drains when far, drops fast if the mouse rushes (over 450 px/s here, the build's 900 CSS px/s),
+// "too fast!"; 60% warmth at the end passes; the close box is pulling away.
+// 0.225.0 (claude/loot-night-cuddle-window.md): the window in the scene frame's look (sceneframe.js sfFrame), bottom left on
+// the right screen over his hoodie, a sunk board with a quiet heart lattice, the heart as a rose track behind her breath and
+// lilac stitches ahead, warmth filling the heart from the bottom. Behind it the right screen shows the picture of the two of
+// them on the couch (one still per face, drawn 1:1 in its own colours), or, without it, the battle dimmed to 42%.
+// Her 16 PC-98 colours only; anything softer is a 50% checker of two of them.
 // ===========================================================================
-const CUD = { x: 112, y: 20, w: 268, h: 204 };            // the window, right-screen px
-const CUD_SEC = 12, CUD_R = 17, CUD_PASS = 0.6;
-const CUD_FIELD = { x: 6, y: 25, w: 256, h: 152 };        // the heart's field inside the window
-// the heart in window px, p 0..1 (the build's curve, halved to the grid)
+const CUD = { x: 8, y: 150, w: 268, h: 204 };            // the window, right-screen px (render/herWinView.ts CUD_WIN)
+const CUD_TAB = 11, CUD_SH = 4;                           // the name tab above it, the shadow below and right
+const CUD_SEC = 12, CUD_R = 11, CUD_HALO = 14, CUD_PASS = 0.6;
+const CUD_BOARD = { x: 11, y: 36, w: 246, h: 135 };       // the sunk board, window px
+const CUD_C = { x: 134, y: 94 };                          // the heart's origin (herWinView's WIN): its box centred in the board
+// the heart in window px, p 0..1 (the build's curve, halved to the grid, so the rules map exactly)
 function cudDot(p) {
   const a = p * Math.PI * 2, x = 16 * Math.sin(a) ** 3, y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a);
-  return [CUD_FIELD.x + CUD_FIELD.w / 2 + x * 4.5, CUD_FIELD.y + CUD_FIELD.h / 2 - 9 - y * 3.75];
+  return [CUD_C.x + x * 4.5, CUD_C.y - y * 3.75];
 }
 // the heart as one clean 1 px line: dense samples, consecutive duplicates dropped, L-corners removed
 const CUD_PATH = (() => {
@@ -30,127 +34,105 @@ const CUD_PATH = (() => {
 })();
 const CUD_GLYPH = {
   heart5: ['.x.x.', 'xxxxx', '.xxx.', '..x..'],
-  heart9: ['.xx...xx.', 'xxxx.xxxx', 'xxxxxxxxx', 'xxxxxxxxx', '.xxxxxxx.', '..xxxxx..', '...xxx...', '....x....'],
   hand: ['...oo.....', '..o##o.o..', '..o##oo#o.', 'o.o##o##o.', 'ooo##o##oo', 'o#o##o##o#o', 'o##########o', '.o#########o', '.o########o.', '..o######o..', '...o####o...', '...oooooo...'],
 };
 function cudGlyph(rows, x, y, map) { rows.forEach((r, j) => [...r].forEach((c, i) => { const v = map[c]; if (v != null) putI(x + i, y + j, v); })); }
-// a heart with a plum edge and a moon shine, from a mask
-function cudHeart(rows, x, y, body, edge, shine) {
-  const h = rows.length, w = rows[0].length, at = (i, j) => j >= 0 && j < h && i >= 0 && i < w && rows[j][i] === 'x';
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (at(i, j)) putI(x + i, y + j, !at(i - 1, j) || !at(i + 1, j) || !at(i, j - 1) || !at(i, j + 1) ? edge : body);
-  if (shine != null) { putI(x + 2, y + 1, shine); putI(x + 1, y + 2, shine); }
-}
+const cudMask = (rows, i, j) => j >= 0 && j < rows.length && i >= 0 && i < rows[0].length && rows[j][i] === 'x';
 let CUD_BUF = null, CUD_CANVAS = null;
-// st: { p: 0..1 round the heart, warmth: 0..1, mx, my: the cursor in window px (null: off the window), jerk: s left of
-// "too fast", near: cursor within the ring }. Hearts that float up are seeded from t, so a still is repeatable.
-// her close-up in the cuddle window (fan-service 11, #87): her face on your shoulder, one expression per warmth step:
-// calm, eyes closed, a blush and a smile, asleep. A code stand-in in her sixteen colours until Paweł draws the four.
-function cuddleFace9(x, y, wm, t) {
-  const W = 56, H = 62, C = C9, step = wm < 0.3 ? 0 : wm < CUD_PASS ? 1 : wm < 0.85 ? 2 : 3;
-  const hair = { fill: C.plum, shade: C.void, hi: C.purple, hiCut: -0.55, line: C.void }, skin = { fill: C.skin, shade: C.beige, line: C.brown, cut: 0.4 };
-  const I = PHONEOS.vPaint(W, H, (i, j) => ((i + j) & 1 ? C.plum : C.purple), [
-    { poly: [[0, 44], [22, 38], [56, 46], [56, 62], [0, 62]], fill: C.void, shade: C.void, line: C.void },   // your shoulder
-    // an adult woman's face (#208): an oval that tapers to her chin, the eyes at the middle of her head, a nose,
-    // lips, a slender neck; her long hair falls past your shoulder
-    { poly: [[10, 10], [40, 4], [52, 24], [53, 62], [8, 62], [8, 44]], ...hair },                            // her hair over it
-    { poly: [[25, 40], [35, 40], [36, 62], [24, 62]], fill: C.beige, shade: C.tan, line: C.brown },          // her neck
-    { poly: [[19, 18], [41, 18], [42, 29], [39, 38], [33, 45], [30, 46], [27, 45], [21, 38], [18, 29]], ...skin },   // her face, on you
-    { poly: [[15, 16], [24, 8], [38, 7], [46, 15], [45, 22], [41, 19], [37, 23], [33, 19], [29, 23], [25, 19], [21, 23], [17, 21]], ...hair },   // the bangs
-    { poly: [[17, 18], [21, 20], [20, 46], [16, 50], [13, 40]], ...hair }, { poly: [[43, 18], [39, 20], [40, 46], [44, 50], [47, 40]], ...hair },   // the locks by her face
-  ]);
-  const put = (i, j, c) => { if (i >= 0 && j >= 0 && i < W && j < H) I[j * W + i] = c; };
-  // eyes: open and soft, then closed, closed and smiling, asleep; long lashes at the outer corners
-  for (const [ex, o] of [[22, -1], [33, 1]]) {
-    if (step === 0) { for (let i = 0; i < 6; i++) put(ex + i, 27, C.void); put(ex + 1, 28, C.moss); put(ex + 2, 28, C.void); put(ex + 3, 28, C.void); put(ex + 4, 28, C.moss); }
-    else if (step === 3) { for (let i = 0; i < 6; i++) put(ex + i, 28 + (i === 0 || i === 5 ? 0 : 1), C.void); }
-    else { for (let i = 0; i < 6; i++) put(ex + i, 28 + (i === 0 || i === 5 ? -1 : 0), C.void); }
-    put(o < 0 ? ex - 1 : ex + 6, 26, C.void);   // the lash
+const CUD_BW = CUD.w + CUD_SH, CUD_BH = CUD_TAB + CUD.h + CUD_SH;
+// the quiet lattice: a 5 x 4 heart every 16 px across and 12 down, every other row offset 8, its pixels a plum and purple
+// checker; laid on the window's own grid so it runs on from the body into the board. skip(x, y): leave that pixel.
+function cudLattice(x0, y0, x1, y1, oy, skip) {
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const row = Math.floor((y - oy) / 12), gx = (((x - (row & 1) * 8) % 16) + 16) % 16 - 5, gy = (y - oy) - row * 12 - 4;
+    if (!cudMask(CUD_GLYPH.heart5, gx, gy) || (skip && skip(x, y))) continue;
+    putI(x, y, (x + y) & 1 ? C9.purple : C9.plum);
   }
-  put(30, 32, C.beige); put(30, 33, C.beige); put(29, 34, C.beige);   // her nose
-  if (step >= 2) for (const ex of [21, 35]) for (let i = 0; i < 4; i += 2) { put(ex + i, 32, C.rose); put(ex + i + 1, 33, C.rose); }   // a blush
-  if (step === 2) { put(27, 37, C.brown); put(28, 38, C.brown); put(29, 38, C.brown); put(30, 38, C.brown); put(31, 37, C.brown); put(29, 39, C.rose); }   // a smile, her lips
-  else { for (let i = 27; i <= 31; i++) put(i, 38, C.brown); put(28, 39, C.rose); put(29, 39, C.rose); put(30, 39, C.rose); }
-  for (const [a, b] of [[0, -2], [2, 0], [1, 2], [-1, 2], [-2, 0]]) put(43 + a, 12 + b, C.pink);   // the clip
-  put(43, 12, C.gold);
-  // frame it: a little lilac window, and "z" rising when she's asleep
-  for (let j = -1; j <= H; j++) for (let i = -1; i <= W; i++) { if (i === -1 || j === -1 || i === W || j === H) putI(x + i, y + j, C.lilac); else putI(x + i, y + j, I[j * W + i]); }
-  if (step === 3) { const k = Math.floor(t * 1.5) % 3; text('z', x + W - 10, y + 6 - k * 2, 'tiny', C.lilac); }
 }
+// st: { p: 0..1 round the heart, warmth: 0..1, mx, my: the cursor in window px (null: off the window, or the end), jerk: s left
+// of "too fast", near: cursor within the catch radius, secs, done: the cuddle is over (frozen, no hand) }. Floating hearts are
+// seeded from t, so a still is repeatable.
 function cuddleWindow(st, t) {
-  const { w, h } = CUD;
-  if (!CUD_BUF) { CUD_BUF = mkBuf(w + 2, h + 12, true); CUD_CANVAS = document.createElement('canvas'); CUD_CANVAS.width = w + 2; CUD_CANVAS.height = h + 12; }
-  setRes(w + 2, h + 12); CLIP = null; const F = CUD_BUF; F.I.fill(-1); bind(F);
-  const oy = 9;   // room for her name tab above the window
-  // the window: night plum with a lilac edge and a purple bevel, a void shadow (the caught screen's text window)
-  win9(0, oy, w, h, { fill: C9.plum, hi: C9.purple, lo: C9.void, edge: C9.lilac });
-  // her name on a pink tab
-  win9(10, 0, 42, 13, { fill: C9.pink, hi: C9.skin, lo: C9.rose, edge: C9.plum, shadow: false });
-  heart9(14, 3, true); text('Babe', 24, 3, 'tiny', C9.plum);
-  // the title, the hint, the close box (pulling away: she won't like it)
-  text('Cuddle break', 9, oy + 5, 'head', C9.skin, { shadow: C9.void });
-  text('stay on her breathing, slowly', 9 + measure('Cuddle break', 'head') + 7, oy + 10, 'tiny', C9.lilac);
-  win9(w - 17, oy + 5, 12, 12, { fill: C9.plum, hi: C9.purple, lo: C9.void, edge: C9.lilac, shadow: false });
-  [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [0, 4], [1, 3], [3, 1], [4, 0]].forEach(([i, j]) => putI(w - 13 + i, oy + 9 + j, C9.crimson));
-  // the field: plum; inside the heart, warmth: plum and purple at first, purple, then rose once she's warm enough
-  const fx = CUD_FIELD.x, fy = CUD_FIELD.y + oy, fw = CUD_FIELD.w, fh = CUD_FIELD.h, wm = clamp(st.warmth);
-  rectI(fx, fy, fw, fh, C9.plum);
-  const inside = cudInside(), tone = wm >= CUD_PASS ? 2 : wm >= 0.3 ? 1 : 0;
-  for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) {
-    if (!inside[(CUD_FIELD.y + j) * CUD.w + CUD_FIELD.x + i]) continue;
-    const x = fx + i, y = fy + j, ck = (x + y) & 1;
-    putI(x, y, tone === 0 ? (ck ? C9.purple : C9.plum) : tone === 1 ? C9.purple : (ck ? C9.rose : C9.purple));
+  const { w, h } = CUD, oy = CUD_TAB;
+  if (!CUD_BUF) { CUD_BUF = mkBuf(CUD_BW, CUD_BH, true); CUD_CANVAS = document.createElement('canvas'); CUD_CANVAS.width = CUD_BW; CUD_CANVAS.height = CUD_BH; }
+  setRes(CUD_BW, CUD_BH); CLIP = null; const F = CUD_BUF; F.I.fill(-1); bind(F);
+  const wm = clamp(st.warmth), rush = st.jerk > 0, on = st.near && !rush;
+  const at = (x, y) => F.I[y * CUD_BW + x];
+  // the shadow, the scene frame on a plum body, the lattice
+  rectI(CUD_SH, oy + CUD_SH, w, h, C9.void);
+  sfFrame(0, oy, w, h, C9.plum);
+  cudLattice(5, oy + 5, w - 5, oy + h - 5, oy);
+  // the header band: purple, a lavender line under it, then ink; the title, the hint, the close box
+  rectI(5, oy + 5, w - 10, 24, C9.purple); rectI(5, oy + 29, w - 10, 1, C9.lilac); rectI(5, oy + 30, w - 10, 1, C9.void);
+  text('CUDDLE BREAK', 10, oy + 7, 'head', C9.moon);
+  text('stay on her breathing, slowly', 10, oy + 20, 'tiny', C9.lilac);
+  rectI(246, oy + 10, 13, 13, C9.crimson); frameI(246, oy + 10, 13, 13, C9.void);
+  for (let k = 0; k < 5; k++) { putI(250 + k, oy + 14 + k, C9.moon); putI(254 - k, oy + 14 + k, C9.moon); }
+  // the board: sunk (ink edge, ink top inner line, purple bottom inner line), an ink and plum checker, the lattice over it
+  const B = CUD_BOARD, bx = B.x, by = oy + B.y, inside = cudInside();
+  frameI(bx, by, B.w, B.h, C9.void);
+  for (let y = by + 1; y < by + B.h - 1; y++) for (let x = bx + 1; x < bx + B.w - 1; x++) putI(x, y, (x + y) & 1 ? C9.plum : C9.void);
+  rectI(bx + 1, by + 1, B.w - 2, 1, C9.void); rectI(bx + 1, by + B.h - 2, B.w - 2, 1, C9.purple);
+  cudLattice(bx + 1, by + 2, bx + B.w - 1, by + B.h - 2, oy, (x, y) => inside[(y - oy) * w + x]);
+  // inside the heart: plum; warmth fills it from the bottom up (purple and plum, then purple and pink from 60%)
+  let top = 1e9, bot = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inside[y * w + x]) { if (y < top) top = y; if (y > bot) bot = y; }
+  const lvl = bot + 1 - Math.round((bot + 1 - top) * wm);
+  for (let y = top; y <= bot; y++) for (let x = 0; x < w; x++) {
+    if (!inside[y * w + x]) continue;
+    putI(x, y + oy, y < lvl ? C9.plum : (x + y) & 1 ? C9.purple : wm >= CUD_PASS ? C9.pink : C9.plum);
   }
-  for (let i = fx; i < fx + fw; i++) { putI(i, fy - 1, C9.purple); putI(i, fy + fh, C9.purple); }
-  cuddleFace9(fx + 4, fy + fh - 66, wm, t);   // her close-up (fan-service 11, #87): her face on your shoulder
-  // the heart: a stitched line ahead of the dot; behind it the line fills in rose with a purple glow
-  const n = CUD_PATH.length, at = Math.round(clamp(st.p) * (n - 1));
-  for (let k = 0; k < n; k++) {
-    const [x, y] = CUD_PATH[k], px = x, py = y + oy;
-    if (k <= at) { for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = F.I[(py + dy) * (w + 2) + px + dx]; if (q === C9.plum || q === C9.purple) putI(px + dx, py + dy, C9.purple); } }
-  }
-  for (let k = 0; k < n; k++) {
-    const [x, y] = CUD_PATH[k];
-    if (k <= at) putI(x, y + oy, C9.rose);
-    else if ((k >> 1) % 2 === 0) putI(x, y + oy, C9.lilac);   // stitches: 2 on, 2 off
-  }
-  // the dot: her breath. The ring is how close you must stay; it breathes with her (4 s a breath)
+  // the heart's line: lilac stitches ahead of her breath (2 px thick, 5 on, 3 off); behind it, a 2 px rose track with an ink
+  // outline and a cream shine (crimson while too fast)
+  const n = CUD_PATH.length, pp = clamp(st.p);
+  let k0 = 0; while (k0 + 1 < n && CUD_PATH[k0 + 1][2] <= pp) k0++;   // the last point behind her breath (each point keeps its own p)
+  for (let k = k0 + 1; k < n; k++) if (k % 8 < 5) { const [x, y] = CUD_PATH[k]; putI(x, y + oy, C9.lilac); putI(x + 1, y + oy, C9.lilac); }
+  const S = new Set();
+  for (let k = 0; k <= k0; k++) { const [x, y] = CUD_PATH[k]; for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) S.add((y + dy) * w + x + dx); }
+  const inS = (x, y) => S.has(y * w + x);
+  for (const q of S) { const x = q % w, y = (q / w) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!inS(x + dx, y + dy)) putI(x + dx, y + dy + oy, C9.void); }
+  for (const q of S) { const x = q % w, y = (q / w) | 0; putI(x, y + oy, rush ? C9.crimson : !inS(x - 1, y - 1) && !inS(x, y - 1) ? C9.moon : C9.rose); }
+  // her breath: a 7 x 6 heart on an ink backing with a cream shine, in a ring of radius 11 that grows 1 px on the in-breath
+  // (a breath every 4 s). On it: the ring solid rose, a dotted purple halo at 14, hearts floating up. Off it: the ring dotted
+  // lilac. Too fast: crimson, the halo a crimson and plum checker, the heart trembles.
   const [dx0, dy0] = cudDot(st.p), breath = 0.5 - 0.5 * Math.cos((t * Math.PI * 2) / 4);
-  const jx = st.jerk > 0 ? Math.round(Math.sin(t * 70) * 1.5) : 0;
-  const cx = Math.round(dx0) + jx, cy = Math.round(dy0) + oy, R = CUD_R + (breath > 0.5 ? 1 : 0);
-  const ringC = st.jerk > 0 ? C9.crimson : st.near ? C9.rose : C9.lilac;
-  for (let a = 0; a < 360; a += 0.5) {
-    const x = Math.round(cx + R * Math.cos((a * Math.PI) / 180)), y = Math.round(cy + R * Math.sin((a * Math.PI) / 180));
-    if (st.near || st.jerk > 0 || (Math.floor(a / 9) & 1) === 0) putI(x, y, ringC);
-  }
-  if (st.near) for (let j = -6; j <= 6; j++) for (let i = -7; i <= 7; i++) if (i * i / 49 + j * j / 36 <= 1 && ((cx + i + cy + j) & 1)) { const q = F.I[(cy + j) * (w + 2) + cx + i]; if (q === C9.plum) putI(cx + i, cy + j, C9.purple); }
-  if (breath > 0.5) cudHeart(CUD_GLYPH.heart9, cx - 4, cy - 4, st.jerk > 0 ? C9.crimson : C9.rose, C9.plum, C9.moon);
-  else cudHeart(heartRows7(), cx - 3, cy - 3, st.jerk > 0 ? C9.crimson : C9.rose, C9.plum, C9.moon);
-  // near: small hearts float up from her, a new one every 0.45 s, each for 1.6 s
-  if (st.near) for (let k = 0; k < 4; k++) {
-    const age = ((t + k * 0.45) % 1.8), seed = Math.floor((t + k * 0.45) / 1.8) * 7 + k;
+  const jx = rush ? Math.round(Math.sin(t * 70) * 1.5) : 0, cx = Math.round(dx0) + jx, cy = Math.round(dy0) + oy, R = CUD_R + (breath > 0.5 ? 1 : 0);
+  const circle = (r, col) => { for (let a = 0; a < 720; a++) { const x = Math.round(cx + r * Math.cos((a * Math.PI) / 360)), y = Math.round(cy + r * Math.sin((a * Math.PI) / 360)); const c = col(x, y, a); if (c != null) putI(x, y, c); } };
+  if (on) circle(CUD_HALO, (x, y) => ((x + y) & 1 ? C9.purple : null));
+  if (rush) circle(CUD_HALO, (x, y) => ((x + y) & 1 ? C9.crimson : C9.plum));
+  circle(R, (x, y, a) => (rush ? C9.crimson : on ? C9.rose : (Math.floor(a / 16) & 1) === 0 ? C9.lilac : null));
+  const H7 = heartRows7(), hx = cx - 3, hy = cy - 3;
+  for (let j = -1; j <= 6; j++) for (let i = -1; i <= 7; i++) if (!cudMask(H7, i, j) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => cudMask(H7, i + a, j + b))) putI(hx + i, hy + j, C9.void);
+  cudGlyph(H7, hx, hy, { x: rush ? C9.crimson : C9.rose }); putI(hx + 1, hy + 1, C9.moon);
+  if (on) for (let k = 0; k < 4; k++) {   // hearts float up from her: a new one every 0.45 s, each for 1.6 s
+    const age = (t + k * 0.45) % 1.8, seed = Math.floor((t + k * 0.45) / 1.8) * 7 + k;
     if (age > 1.6) continue;
-    const hx = cx + Math.round(Math.sin(seed * 2.3) * 9 + Math.sin(age * 4 + seed) * 2), hy = cy - 8 - Math.round(age * 15);
-    cudHeart(CUD_GLYPH.heart5, hx - 2, hy, age < 0.9 ? C9.pink : C9.purple, age < 0.9 ? C9.rose : C9.plum, null);
+    const fx = cx + Math.round(Math.sin(seed * 2.3) * 9 + Math.sin(age * 4 + seed) * 2) - 3, fy = cy - 14 - Math.round(age * 16);
+    if (fy > by + 2) cudGlyph(H7, fx, fy, { x: [C9.pink, C9.lilac, C9.purple][seed % 3] });
   }
-  if (st.jerk > 0) text('too fast!', cx, cy - R - 12, 'tiny', C9.crimson, { align: 'c', outline: C9.void });
+  if (rush) {   // "too fast!" in a small plum box beside the ring
+    const tw = measure('too fast!', 'tiny'), lx = Math.min(cx + CUD_HALO + 3, bx + B.w - tw - 8), ly = cy - 6;
+    rectI(lx, ly, tw + 6, 11, C9.plum); frameI(lx, ly, tw + 6, 11, C9.void); text('too fast!', lx + 3, ly + 3, 'tiny', C9.crimson);
+  }
   // your hand: the cursor
-  if (st.mx != null) cudGlyph(CUD_GLYPH.hand, Math.round(st.mx) - 5, Math.round(st.my) + oy - 6, { o: C9.brown, '#': C9.skin });
-  // the foot: warmth (the 60% mark wears a little heart that fills once you're past it), the seconds left
-  const by = oy + h - 17, bx = 46, bw = w - 46 - 34;
-  text('warmth', 9, by, 'tiny', C9.beige);
-  const pass = wm >= CUD_PASS, fillC = st.jerk > 0 ? C9.crimson : pass ? C9.rose : C9.lilac;
-  for (let j = 0; j < 7; j++) for (let i = 0; i < bw; i++) {
-    if ((i === 0 || i === bw - 1) && (j === 0 || j === 6)) continue;
-    const edge = j === 0 || j === 6 || i === 0 || i === bw - 1, filled = i - 1 < Math.round((bw - 2) * wm);
-    putI(bx + i, by + j, edge ? C9.purple : filled ? (j === 1 ? C9.moon : fillC) : ((bx + i + by + j) & 1) ? C9.plum : C9.void);
-  }
-  const mxk = bx + 1 + Math.round((bw - 2) * CUD_PASS);
-  for (let j = -1; j <= 7; j++) putI(mxk, by + j, C9.beige);
-  cudHeart(CUD_GLYPH.heart5, mxk - 2, by - 6, pass ? C9.rose : C9.plum, pass ? C9.skin : C9.lilac, null);
-  text(st.secs != null ? st.secs + ' s' : Math.max(1, Math.ceil(CUD_SEC * (1 - st.p))) + ' s', w - 9, by, 'tiny', C9.beige, { align: 'r' });
+  if (st.mx != null && !st.done) cudGlyph(CUD_GLYPH.hand, Math.round(st.mx) - 5, Math.round(st.my) + oy - 6, { o: C9.brown, '#': C9.skin });
+  // the footer band: an ink line, a lavender top line, purple; warmth, its bar, the 60% mark, the seconds left
+  const fy = oy + 177;
+  rectI(5, fy - 1, w - 10, 1, C9.void); rectI(5, fy, w - 10, 1, C9.lilac); rectI(5, fy + 1, w - 10, 21, C9.purple);
+  text('warmth', 10, fy + 9, 'tiny', C9.beige);
+  const pass = wm >= CUD_PASS, fillC = rush ? C9.crimson : pass ? C9.rose : C9.lilac, bw = 150, bbx = 63, bby = oy + 185, fill = Math.round((bw - 2) * wm);
+  rectI(bbx, bby, bw, 8, C9.void); rectI(bbx + 1, bby + 1, bw - 2, 6, C9.plum);
+  if (fill > 0) { rectI(bbx + 1, bby + 1, fill, 6, fillC); rectI(bbx + 1, bby + 1, fill, 1, C9.moon); }
+  const mk = bbx + 1 + Math.round((bw - 2) * CUD_PASS);
+  rectI(mk, bby - 2, 1, 12, C9.beige);
+  cudGlyph(CUD_GLYPH.heart5, mk - 2, bby - 7, { x: pass ? C9.rose : C9.lilac });
+  text((st.secs != null ? st.secs : Math.max(1, Math.ceil(CUD_SEC * (1 - st.p)))) + 's', w - 10, fy + 9, 'tiny', C9.beige, { align: 'r' });
+  // her name on a pink tab over the top edge: ink edge, an ink heart, "Babe" in ink
+  rectI(14, 0, 64, 16, C9.rose); frameI(14, 0, 64, 16, C9.void);
+  sfHeart(19, 5, C9.void, null); text('Babe', 30, 3, 'head', C9.void);
   // out
-  const W2 = w + 2, H2 = h + 12, ctx = CUD_CANVAS.getContext('2d'), img = ctx.createImageData(W2, H2), D = img.data;
-  for (let k = 0; k < W2 * H2; k++) { const q = F.I[k]; if (q < 0) continue; const c = PC98_RGB[q]; D[k * 4] = c[0]; D[k * 4 + 1] = c[1]; D[k * 4 + 2] = c[2]; D[k * 4 + 3] = 255; }
+  const ctx = CUD_CANVAS.getContext('2d'), img = ctx.createImageData(CUD_BW, CUD_BH), D = img.data;
+  for (let k = 0; k < CUD_BW * CUD_BH; k++) { const q = F.I[k]; if (q < 0) continue; const c = PC98_RGB[q]; D[k * 4] = c[0]; D[k * 4 + 1] = c[1]; D[k * 4 + 2] = c[2]; D[k * 4 + 3] = 255; }
   ctx.putImageData(img, 0, 0);
   return CUD_CANVAS;
 }
@@ -185,15 +167,18 @@ function dimRS(ctx, x, y, w, h) {
 // ---------------------------------------------------------------- live (V9, #74): the game's cuddle
 // The rules stay the game's (systems/cuddle.ts, in the build's units, twice the grid's); the view comes in window px.
 // bg: the right screen to dim behind the window (four times a second, as under the energy break), or null to keep it.
+// pic (0.225.0): the cuddle picture for her face now (an image of exactly 492 x 360, drawn 1:1 in its own colours), or null:
+// then the dimmed right screen, as a release build shows it.
 let CUD_BG = null, CUD_OUT = null;
-function drawCuddleLive(bg, st, t) {
+function drawCuddleLive(bg, st, t, pic) {
   if (!CUD_OUT) { CUD_OUT = document.createElement('canvas'); CUD_OUT.width = RS_W; CUD_OUT.height = RS_H; }
-  if (bg) {
+  const art = pic && pic.naturalWidth === RS_W && pic.naturalHeight === RS_H ? pic : null;
+  if (bg && !art) {
     if (!CUD_BG) { CUD_BG = document.createElement('canvas'); CUD_BG.width = RS_W; CUD_BG.height = RS_H; }
-    const b = CUD_BG.getContext('2d', { willReadFrequently: true }); b.drawImage(bg, 0, 0); dimRS(b, CUD.x, CUD.y, CUD.w, CUD.h + 9);
+    const b = CUD_BG.getContext('2d', { willReadFrequently: true }); b.drawImage(bg, 0, 0); dimRS(b, CUD.x, CUD.y - CUD_TAB, CUD.w, CUD.h + CUD_TAB);
   }
-  const ctx = CUD_OUT.getContext('2d');
-  if (CUD_BG) ctx.drawImage(CUD_BG, 0, 0); else { ctx.fillStyle = EB_PAL[P.void]; ctx.fillRect(0, 0, RS_W, RS_H); }
-  ctx.drawImage(cuddleWindow(st, t), CUD.x, CUD.y - 9);
-  return { canvas: CUD_OUT, hits: [{ x: CUD.x + CUD.w - 17, y: CUD.y + 5, w: 12, h: 12, act: 'cuddleQuit', arg: '', tip: 'cuddleQuit' }] };
+  const ctx = CUD_OUT.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  if (art) ctx.drawImage(art, 0, 0); else if (CUD_BG) ctx.drawImage(CUD_BG, 0, 0); else { ctx.fillStyle = EB_PAL[P.void]; ctx.fillRect(0, 0, RS_W, RS_H); }
+  ctx.drawImage(cuddleWindow(st, t), CUD.x, CUD.y - CUD_TAB);
+  return { canvas: CUD_OUT, hits: st.done ? [] : [{ x: CUD.x + 246, y: CUD.y + 10, w: 13, h: 13, act: 'cuddleQuit', arg: '', tip: 'cuddleQuit' }] };
 }

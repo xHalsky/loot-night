@@ -580,6 +580,7 @@ export const T = {
   SNACK_TAKE_SEC: 3, SNACK_HEAL: 0.2, SNACK_PASS_MOOD: -5, SNACK_IGNORE_MOOD: 3, SNACK_FAIL_MOOD: 8,   // fail = cans in sight: she takes one
   CHAT_QUESTIONS: 3, CHAT_ASK_SEC: 5, CHAT_PASS_MOOD: -8, CHAT_MEH_MOOD: -2, CHAT_BAD_MOOD: 10, CHAT_HEADSET_MOOD: 10,
   CUDDLE_ASK_SEC: 6, CUDDLE_SEC: 12, CUDDLE_PASS: 0.6, CUDDLE_RADIUS: 34, CUDDLE_JERK: 900,   // px/s of mouse speed that counts as rushing
+  CUDDLE_FACE_HOLD_SEC: 0.3, CUDDLE_OUTRO_SEC: 1.6,   // the picture (0.225.0, view only): each face held at least this long; after the end, how long the last face stays (her visit's own 1.6 s)
   CUDDLE_PASS_MOOD: -20, CUDDLE_FAIL_MOOD: 5, CUDDLE_REFUSE_MOOD: 12,
   CATCH_MOOD: [15, 10, 25],
   GUILT_SEC: 30, GUILT_DMG: 0.10,

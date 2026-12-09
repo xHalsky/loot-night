@@ -47,3 +47,11 @@ AI originals stay with Paweł). They are drawn 1:1 in **their own colours** (24 
 **fallback** (`config/placeholders.ts`): Sweet the code-drawn Breakfast photo, Trust and Deep no polaroid. The release does not wait
 for their `own/` files and is refused if their bytes are in the bundle. Which star shows which picture: `STAR_ART` in
 `src/data/sceneArt.ts`. A picture of any other size than 100 x 66 is not drawn.
+
+## The cuddle picture (0.225.0)
+
+`placeholder/cuddle_smile.png`, `cuddle_eyes_closed.png`, `cuddle_annoyed.png` and `cuddle_sleepy.png` (492 x 360, the right screen)
+are **AI placeholders**, the two of them on the couch with four faces, snapped to her 16 colours before they came in (plus the
+pictures' two greys, as the opener's). Drawn 1:1, never recoloured. Each has a **fallback**: the release does not wait for their
+`own/` files and shows the cuddle window over the dimmed battle; it is refused if their bytes are in the bundle. All four must be in
+for the picture to show (no mixing of placeholder and own faces). Which face shows when: `docs/design/her.md`, the cuddle minigame.

@@ -234,13 +234,23 @@ hoodie, half asleep: label COME TO BED, the seconds in the corner and a "Coming,
 ends the night like Sleep at that hour (the same sleep debt), even mid-battle, and the morning is the green one; Sweet
 still goes by her Mood. Looked at or ignored, she goes back to bed.
 
-**The cuddle minigame.** Her window over the battle area (grid doc 7g: night plum, her name on a pink tab, the right
-screen dimmed behind it). Her breath, a small heart in a ring that breathes with her, goes once round a big heart
-over `CUDDLE_SEC`; the heart's line is stitches ahead of her and fills pink behind, so it shows the time left. Keep
-your hand (the cursor, drawn over her window) inside the ring (`CUDDLE_RADIUS`): on it the ring goes solid and
-hearts float up. Warmth fills the big heart, a cold checker, then purple, then pink once past `CUDDLE_PASS`, and the
-bar at the foot with the pass mark's little heart. In the field's corner her close-up (#87): her face on your shoulder,
-an expression per warmth step (calm below 30%, eyes closed to the pass, a blush and a smile, asleep from 85%, a z rising). Warmth builds near the dot, drains when far, and drops fast when
+**The cuddle minigame.** The look is `claude/loot-night-cuddle-window.md` (0.225.0, replacing grid doc 7g's). The right screen
+shows the picture of the two of them on the couch, her head leaning into him, at 1x; her window sits at the right screen's
+8, 150 (bottom left, over his hoodie, so her face is never under it). The window is the scene frame's (the opener's frame,
+`sfFrame`): a plum body with a quiet heart lattice, her name on a rose tab, a purple header ("CUDDLE BREAK", the hint, the
+crimson close box), a sunk board and a purple footer. Her breath, a small heart in a ring of 11 px that breathes with her,
+goes once round a big heart over `CUDDLE_SEC`; the heart's line is lilac stitches ahead of her and a rose track behind,
+so it shows the time left. Keep your hand (the cursor, drawn over her window) on her breath (`CUDDLE_RADIUS`, 17 px on the
+grid: the drawn ring is a target inside it, not its edge): the ring goes solid rose, a dotted halo shows and hearts float
+up. Warmth fills the big heart from the bottom (purple and plum, then purple and pink once past `CUDDLE_PASS`) and the bar
+in the footer with the pass mark's little heart. **Her face** in the picture: a smile when it opens and whenever the hand
+is off her breath, eyes closed while on it, annoyed while too fast and on pulling away, sleepy on a pass, a smile after a
+fail. Hard cuts, each face held at least `CUDDLE_FACE_HOLD_SEC` (0.3 s) so a hand at the ring's edge does not flicker. After
+the end the window stays frozen with her last face for `CUDDLE_OUTRO_SEC` (her visit's own 1.6 s), then the game is back.
+The four pictures are AI placeholders for the playtests (`cuddle_smile`, `cuddle_eyes_closed`, `cuddle_annoyed`,
+`cuddle_sleepy`, 492 x 360, `CUDDLE_ART` in `src/data/sceneArt.ts`); a release build carries none and shows the same window
+over the battle dimmed to 42%. Rejected: the old code-drawn close-up in the window's corner (#87, removed; the picture is
+her now). Warmth builds near the dot, drains when far, and drops fast when
 the mouse moves faster than `CUDDLE_JERK` ("too fast!"). Warmth ≥ `CUDDLE_PASS` at the end: Mood
 `CUDDLE_PASS_MOOD`; below: +`CUDDLE_FAIL_MOOD`. The close X means pulling away for the game (refuse
 penalty). While cuddling, the party keeps the safe autopilot, Flow is frozen, and the phone and dog wait.
