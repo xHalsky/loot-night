@@ -88,7 +88,7 @@ the floor map now, so the stake stays in sight down here). The city's bottom-lef
 
 **The side panel** (140 × 232 on the grid, drawn by the redesign's renderer since 0.61: `livePanelAll` in
 `src/render/page/live.js` from the view in `src/render/rpgView.ts`; grid doc §5, §6b). In the dungeon: four party cards
-(portrait in the class outline, short name, "Lv5", power, a thin XP line, a red "!" when a hero falls behind, never on a
+(portrait in the class outline, short name, "L5" (dropped when it would touch the power, #305), power, a thin XP line, a red "!" when a hero falls behind, never on a
 downed one; no HP);
 click one to select it, drop an item on one to equip it. The selected hero: an engraved strip ("DUTCH Knight
 ◆44"), a 3 × 2 gear grid (weapon, helm, armor / boots, ring, trinket; power in the corner) and the six stats with the

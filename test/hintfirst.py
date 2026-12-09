@@ -49,7 +49,7 @@ async def doer(p):
         if h and h['shown'] and h['t'] >= 2.0 and h['id'] not in acted:
             hid = h['id']; acted[hid] = round(h['t'], 1)
             if hid == 'skills': await pg.keyboard.press('1')
-            elif hid == 'loot':   # he clicks the thing that blinks (Space would take the gold pile first, which banks loot too)
+            elif hid == 'loot':   # he clicks the thing that blinks (Space takes the gold pile first, which no longer banks loot: #306)
                 d = await ev(f"(L.tut.hits().live.find(x => x.act === 'lootTake' && x.arg === '{h['arg']}') || null)")
                 if d: await pg.mouse.click(*(await pg.evaluate("h=>{const e=document.getElementById('rpgArea').getBoundingClientRect(); return [e.left+(h.x+h.w/2)/334*e.width, e.top+(h.y+h.h/2)/232*e.height]}", d)))
                 else: await pg.keyboard.press('Space')
@@ -97,7 +97,7 @@ async def waiter(p):
         if c and c['id'] in ('skills', 'loot', 'gear', 'path') and c['id'] not in seen_at:
             seen_at[c['id']] = True; await pg.screenshot(path=f"test/shots/hintfirst_waiter_{c['id']}.png"); await pg.wait_for_timeout(900)
             if c['id'] == 'skills': await pg.keyboard.press('1')
-            elif c['id'] == 'loot':   # he clicks it (Space takes a gold pile first and banks loot with it: #306)
+            elif c['id'] == 'loot':   # he clicks it (Space takes a gold pile first, which leaves loot undone: #306)
                 d = await ev(f"(L.tut.hits().live.find(x => x.act === 'lootTake' && x.arg === '{c['arg']}') || null)")
                 if d: await pg.mouse.click(*(await pg.evaluate("h=>{const e=document.getElementById('rpgArea').getBoundingClientRect(); return [e.left+(h.x+h.w/2)/334*e.width, e.top+(h.y+h.h/2)/232*e.height]}", d)))
             elif c['id'] == 'gear':

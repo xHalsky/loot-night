@@ -3,6 +3,25 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.213.0 (2026-12-09)
+
+Taking gold no longer closes the `loot` Lesson (#306), the party card's level steps aside for a 3-digit power (#305),
+and two stale browser tests brought up to date (#307).
+
+- **Paweł decided:** only taking the item banks `loot`. Space keeps its order (leftmost first, so gold before the item)
+  and stays the slower way; the mouse is the quick one. Dropping the "walks past" line from the Lesson text was
+  accepted ("gold is plenty").
+- **#306:** `takeGold` no longer calls `tutDid('loot')`. The first drop waits (0.211.0), so a Space press that takes the
+  gold leaves the Lesson and the blink up and the next press takes the item. `test/tutorial.ts` covers both sides.
+- **Text:** `loot` now reads "Click it, or press [Space]." (the party no longer walks past the first drop).
+- **#305:** the party card says "L1" instead of "Lv1", and the level is left off when it would touch the ◆ power
+  (a 3-digit power with a 2-digit level, a 4-digit power). Drawing only.
+- **#307:** `test/tutmonday.py` closes the "Let's go" card (the opener), ignores the hint stage's log entries and treats
+  skills, loot, gear and path as one chain; `test/tutorial.py` banks the text's `buzz` pointer first so the call's
+  Lesson is the one up. Test-only.
+- **Left open:** `tutmonday.py` still fails "Pointers at most one a minute", a different pair each run (#308).
+- **Sims:** good and idle, seeds 1 to 3, byte for byte the same. `npm test` 63 of 63.
+
 ## 0.212.0 (2026-12-09)
 
 The ghost hand: gear's hint shows the drag once (#304, H3 of `claude/loot-night-hint-first.md`).

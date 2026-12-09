@@ -347,7 +347,7 @@ happening.
     to join the raid."; it fires once, from the first-Monday allowance's town, and no longer when the party comes back),
     `skills` (1.5 s into the first fight, Dutch's first well: "They fight on their own. Skills are yours: press 1, or
     click."; its moment is seconds long, so it skips the spacing), `loot` (rev 2, the first drop's pillar: "Click it,
-    or press Space. Leave it and the party walks past."; right after `skills`), `gear` (the next walk with something
+    or press Space." (no "walks past" line: the first drop waits, #306); right after `skills`), `gear` (the next walk with something
     wearable, the item in the bag, his own first: "{hero} can wear this. Right-click it to put it on.", or "Drag it onto
     {hero}." when the hero picked in the panel isn't the one), `path` (the first floor map: "Pick where the party goes.
     Hover a path to read it."; when a card has skulls, "Pick where the party goes. Skulls mark a dangerous floor.", and

@@ -47,7 +47,6 @@ export function takeGold(id: number | null, auto = false): boolean {
   n.floorGold = n.floorGold.filter(x => x !== p);
   n.goldFlights.push({ x0: p.x, amount: p.amount, t: 0, dur: T.GOLD_LIFT_SEC + T.GOLD_FLIGHT_SEC });
   PACE.goldTaken += p.amount;
-  if (!auto) tutDid('loot');
   sfx.aoj('goldpick');   // Diablo's: the coins, the moment you take them
   return true;
 }

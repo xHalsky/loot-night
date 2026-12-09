@@ -37,7 +37,7 @@ async def main():
                 t0 = await ev("n.threat"); await pg.wait_for_timeout(400); check(await ev("n.threat") == t0, 'a Heads-up holds the night')
                 await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
         await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(1500)
-        await ev("n.apt.lastVisitEnd = 1e9; n.phoneScript = []; 0")
+        await ev("n.apt.lastVisitEnd = 1e9; n.phoneScript = []; L.tut.did('buzz'); L.tut.close(); 0")   # the text's buzz pointer comes first on a Wednesday (#307): bank it, so the call's Lesson is the one up
         await pg.evaluate(GO, 'dbgCall|courier'); await pg.wait_for_timeout(900)
         c = await ev("L.tut.cur()")
         check(c is not None and c['id'] == 'ring', f'the phone rings: its Lesson ({c and c["id"]})')

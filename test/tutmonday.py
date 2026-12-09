@@ -28,8 +28,8 @@ async def main():
         await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
         check(await ev("g.screen") == 'title' and await ev("L.title().first > 0 && L.title().introDone"), 'the first press: the theme, the intro skipped, still the title')
         await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1700)
-        check(await ev("g.screen") == 'night', 'the second press: the first Monday')
-        await pg.evaluate(GO, 'skipIntro'); await pg.wait_for_timeout(600)   # the testers' skip: no 38 s launch here
+        # (the second press now starts the opener, so g.screen is no proof of play: the Let's go close below and the callouts after it are)
+        await pg.evaluate(GO, 'skipIntro'); await pg.wait_for_timeout(600); await pg.evaluate(GO, 'howtoClose'); await pg.wait_for_timeout(300)   # the testers' skip, then the Let's go card (since the opener, #307)
         shots = set()
         async def shot(name):
             if name in shots: return
@@ -88,14 +88,14 @@ async def main():
         line = lambda l: f"{l['clock']}  {l['id']:<9} {l['form']:<8} {l['secs']:>5} s  {l['how']:<8} {'' if l.get('seen') is None else ('on screen' if l['seen'] else 'NOT ON SCREEN')}  {('v%d %s' % (l['variant'], l.get('slots') or '')) if (l.get('variant') or -1) >= 0 else ''} {l.get('body') or ''}"
         open('test/shots/tutmonday.log', 'w').write('\n'.join(line(l) for l in log) + '\n')
         print('\n'.join('  ' + line(l) for l in log))
-        shown = [l for l in log if l['how'] not in ('dropped', 'passed by', 'waits')]
+        shown = [l for l in log if l['how'] not in ('dropped', 'passed by', 'waits') and l['form'] != 'hint']   # the hint stage (0.211.0) logs too: not a callout
         check(reads_before_fight[:2] == ['tonight', 'portal'] and len(reads_before_fight) == 2, f'Let\'s go to the first fight: one Heads-up and one Lesson ({reads_before_fight})')
         check(sum(1 for l in shown if l['form'] == 'headsup' and l['id'] != 'lie') <= 1, 'one Heads-up at 20:00 (and the turn\'s `lie`)')
         ids = [l['id'] for l in shown]
         check(all(i in ids for i in ('lie', 'cover', 'back', 'steps', 'clear')) and ids.index('lie') < ids.index('cover') < ids.index('back') < ids.index('steps') < ids.index('clear'), f'the turn (lie, cover, back), then the guided first visit (steps, clear) ({ids})')
         check(all(l['how'] == 'done' for l in shown if l['id'] in ('cover', 'back', 'steps', 'clear')), 'each done by doing it')
         # the spacing (rule 2): two that aren't urgent at least 20 s apart, outside the chains and town; Pointers a minute
-        URGENT = {'steps', 'windup', 'hold', 'snack', 'lean3', 'ring', 'cans', 'chat', 'chatTab', 'chatHs'}; CHAIN = {'cover', 'back', 'clear', 'loot', 'skills', 'lean2', 'lean3'}
+        URGENT = {'steps', 'windup', 'hold', 'snack', 'lean3', 'ring', 'cans', 'chat', 'chatTab', 'chatHs'}; CHAIN = {'cover', 'back', 'clear', 'loot', 'skills', 'gear', 'path', 'lean2', 'lean3'}   # the four first-run Lessons (skills, loot, gear, path) are one guided chain
         prev = None; bad = []
         for l in shown:
             if l['id'] in URGENT or l.get('town'): continue

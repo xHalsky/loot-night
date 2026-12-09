@@ -205,5 +205,14 @@ tutToggle();
   ok(cur() === '' && (tutHint()?.t ?? 0) === 0, 'Excel in front: the hint is blocked and its clock stopped (rule 4)');
 }
 
+// ---- #306: taking gold does not bank loot (only the item does); Space takes the leftmost thing first
+{
+  const { takeGold } = await import('../src/systems/gold');
+  const n = night(); tutReset(); n.location = 'dungeon'; n.monitor = 'rpg'; n.phase = 'walk';
+  n.floorGold = [{ id: 901, x: 100, amount: 5 } as never];
+  ok(takeGold(null) && !banked('loot'), '#306: taking a gold pile by hand leaves loot undone');
+  tutDid('loot'); ok(banked('loot'), '#306: taking the item (tutDid from loot.ts) banks it');
+}
+
 console.log(fails ? `${fails} FAILED` : 'PASS');
 process.exit(fails ? 1 : 0);

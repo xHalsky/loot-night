@@ -770,7 +770,8 @@ function livePartyCard(x, y, c, sel) {
   if (c.down) portraitDown(c.id, x + 5, y + 3, Infinity, c.tomb); else portrait(c.id, x + 5, y + 3, { selected: false });   // down (#235): Paweł's call (b), greyscale and a tombstone
   rectI(x + 5, y + 27, 22, 1, P.void); rectI(x + 5, y + 27, Math.round(22 * clamp(c.xp)), 1, P.pale);
   text(c.short, x + 1 + (w >> 1), y + 28, 'tiny', sel ? P.moon : P.u6, { align: 'c', shadow: P.void });
-  if (!c.powUp) text('Lv' + c.lv, x + 2, y + 34, 'tiny', P.u5, { shadow: P.void });   // the ◆ counting (#303): his level steps aside for the ▲ (a 33 px card has no room for both)
+  const lvS = 'L' + c.lv, lvFits = x + 2 + measure(lvS, 'tiny') + 3 <= x + w - 2 - 6 - measure(String(c.pow), 'tiny');   // #305: "L", and the level steps aside when the ◆ would touch it (a 3-digit power with a 2-digit level)
+  if (!c.powUp && lvFits) text(lvS, x + 2, y + 34, 'tiny', P.u5, { shadow: P.void });   // the ◆ counting (#303): his level steps aside for the ▲ (a 33 px card has no room for both)
   powerUp(x + w - 2, y + 34, c.pow, P.u6, c.powUp);
   if (c.flash) frameI(x + 4, y + 2, 24, 26, P.gold);   // the payoff in town (#303): no sprite, his portrait framed gold
   plusRise(x + (w >> 1), y - 2, c.plus);
