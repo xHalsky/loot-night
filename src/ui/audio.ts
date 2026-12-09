@@ -657,11 +657,28 @@ export const sfx = {
   /** The town portal's teleport home (#309), each cue as the game's clock passes it: the tear and the iron groan, the dark
    *  and the rain under it, the portal opening, a hero stepping out (i), the portal closing, a footstep on the way home. */
   tp(cue: 'teleport' | 'dark' | 'open' | 'out' | 'close' | 'step', i = 0) {
-    if (cue === 'teleport') { tpNoise(0, 0.05, 3000, 2000, 2, 0.3, 'bandpass', 0.002); tpNoise(0, 0.8, 250, 2800, 3, 0.35, 'bandpass', 0.55); tpTone(0, 52, 44, 1.2, 0.25, 'sawtooth', 0.4); tpTone(0, 55, 47, 1.2, 0.2, 'triangle', 0.4); tpNoise(0.5, 0.6, 2200, 300, 1.5, 0.3, 'bandpass', 0.08); }
-    else if (cue === 'dark') { tpNoise(0, 0.9, 300, 600, 0.7, 0.25, 'lowpass', 0.3); tpNoise(0.2, 3, 3000, 3000, 0.5, 0.05, 'highpass', 0.5); }
-    else if (cue === 'open') { tpNoise(0, 2.2, 500, 900, 2, 0.06, 'bandpass', 0.4); tpTone(0, 110, 104, 2.1, 0.06, 'triangle', 0.4); [1760, 2349, 2637, 3136].forEach((f, k) => tpTone(k * 0.05, f, f * 1.01, 0.8, 0.05, 'sine', 0.08)); }
-    else if (cue === 'out') { tpTone(0, 120, 60, 0.09, 0.35, 'sine', 0.003); tpNoise(0, 0.06, 900, 500, 1.5, 0.12, 'bandpass', 0.003); tpTone(0, 2093 + i * 120, 2093 + i * 120, 0.25, 0.03, 'sine', 0.05); }
-    else if (cue === 'close') { tpTone(0, 70, 35, 0.35, 0.4, 'sine', 0.01); tpNoise(0, 0.4, 1200, 300, 1, 0.12, 'bandpass', 0.05); }
+    // Tuned to D minor (D, F, A, C) so the cues sound like one family: soft sines and triangles, a bell on top, little hiss.
+    const D = [293.66, 349.23, 440, 523.25, 587.33, 698.46, 880, 1046.5, 1174.7];
+    if (cue === 'teleport') {
+      tpTone(0, D[0], D[4] * 2, 1.0, 0.3, 'sine', 0.5); tpTone(0, D[0] * 1.006, D[4] * 2 * 1.006, 1.0, 0.22, 'triangle', 0.5);   // the rising glide, two voices a hair apart
+      tpTone(0, 73.4, 73.4, 1.4, 0.35, 'sine', 0.25);                                                                           // a soft low D under it
+      tpNoise(0.05, 0.9, 400, 3200, 1.2, 0.12, 'bandpass', 0.6);                                                                  // a breath of air
+      [D[4], D[6], D[8]].forEach((f, k) => tpTone(0.75 + k * 0.06, f, f, 1.1, 0.16, 'sine', 0.01));                                // the bloom at the top: a bright D minor chord
+    }
+    else if (cue === 'dark') { tpTone(0, 73.4, 73.4, 1.4, 0.3, 'sine', 0.4); tpTone(0, 110, 110, 1.4, 0.18, 'sine', 0.5); tpNoise(0.1, 1.6, 700, 400, 0.6, 0.07, 'lowpass', 0.5); }
+    else if (cue === 'open') {
+      tpTone(0, D[0], D[0], 2.2, 0.16, 'sine', 0.5); tpTone(0, D[2], D[2], 2.2, 0.12, 'sine', 0.6); tpTone(0, D[4], D[4], 2.2, 0.08, 'triangle', 0.6);   // a pad: D, A, D
+      [D[4], D[5], D[6], D[7], D[8]].forEach((f, k) => { tpTone(k * 0.09, f, f, 1.2, 0.2, 'sine', 0.006); tpTone(k * 0.09, f * 2.76, f * 2.76, 0.4, 0.04, 'sine', 0.004); });   // a bell run up the scale
+    }
+    else if (cue === 'out') {
+      const f = [D[4], D[5], D[6], D[7]][i % 4];
+      tpTone(0, f, f, 0.9, 0.24, 'sine', 0.005); tpTone(0, f * 2, f * 2, 0.5, 0.08, 'sine', 0.005); tpTone(0, f * 2.76, f * 2.76, 0.25, 0.04, 'sine', 0.004);   // a chime, one note higher each hero
+      tpTone(0.04, 110, 55, 0.12, 0.4, 'sine', 0.004); tpNoise(0.04, 0.07, 800, 400, 1.2, 0.1, 'bandpass', 0.004);            // and his boot on wet stone
+    }
+    else if (cue === 'close') {
+      [D[8], D[6], D[4], D[2]].forEach((f, k) => tpTone(k * 0.07, f, f * 0.98, 0.5, 0.16, 'sine', 0.006));                       // a falling glass run
+      tpTone(0.2, 73.4, 36.7, 0.6, 0.5, 'sine', 0.01); tpNoise(0.2, 0.5, 1000, 250, 0.8, 0.1, 'bandpass', 0.05);                // the soft deep thump and a breath
+    }
     else tpTone(0, 110, 55, 0.07, 0.08, 'sine', 0.003);
   },
   /** A boss or the Abbot slain: after his fall. */

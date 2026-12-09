@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.215.1 (2026-12-09)
+
+The town portal's sounds retuned (#309): more pleasant and pronounced. All six cues are now in D minor: a rising two-voice
+glide with a low D under it and a bright chord at the top, a soft low pad for the dark, a pad and a bell run for the portal
+opening, one chime a step higher for each hero (with his boot), a falling glass run and a soft deep thump for the close.
+About 3 dB louder on the capture. Still synthesised placeholders. Sound only: sims unchanged.
+
 ## 0.215.0 (2026-12-09)
 
 The town portal is a teleport home (#309; docs/design/town-portal.md).
