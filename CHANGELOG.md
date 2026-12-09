@@ -3,6 +3,27 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.234.0 (2026-12-09)
+
+J4, her sticky note (#332; `claude/loot-night-evenings.md` §3, the lines `claude/loot-night-jessie-lines.md` §6). Pawel decided: a
+sticky note a night; a click zooms it to a card, another click closes it and removes it.
+
+- **On the bezel:** a 14 x 14 square of her pink paper with rose scribbles, on the monitor's top edge left of the webcam, leaning
+  right, Tuesday to Sunday (Monday none). The pointer's can-click over it.
+- **Which:** caught last night, broke the ten minutes last night, Thursday, Saturday (told first or told Mia first), else the day's.
+- **A click** grows it to a 160 x 120 card in the middle of the frame in 0.2 s (`NOTE_ZOOM_SEC`), four steps, no alpha: her paper
+  tilted about 4 px across, tape, her line in the dialogue face, "J" in the corner. **Another click anywhere** closes it, does
+  nothing else, and the note is gone for the night. Esc closes it too (the layer stack's `note`). Before Let's go it's refused.
+- **The night runs on** under it; hidden while paused. Logged: `note`, `note_read` (the minute).
+- **Before building (how the build does it today):** nothing similar existed (the only "note" was `giftFirstNote`, a toast when she
+  first wears a gift). The bezel is 5 px thin, so the note overlaps the screen's top edge by 7 px (over the sky in town,
+  Excel's title bar in Excel). The card is its own full-frame canvas over the desk (z 8), under the phone in your hand.
+- **Flag:** Tuesday's "Fed the dog." comes two nights before the dog does (Thursday).
+
+Checks: `npx tsc` clean; `npm test` 72 of 72 (new `test/note.ts`); new `test/note.py` passes at x2 and x3; the monkey 0 errors, 0
+bad state, 0 stuck (its missing eyes emoji in Tiny5 is in earlier runs too). Sims byte for byte the same as 0.233.0. Stills:
+`test/shots/note_bezel_x2.png`, `note_card_x2.png`, and x3.
+
 ## 0.233.0 (2026-12-09)
 
 J3, her evening before the night (#331; `claude/loot-night-evenings.md` §2 and §5, the lines `claude/loot-night-jessie-lines.md`

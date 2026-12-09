@@ -1,4 +1,5 @@
 import { settlePromises, noteNightEnd } from './promises';
+import { noteStart } from './note';
 import { easeNightEnded, easeNightStarted } from './ease';
 import { ensureParty } from './positions';
 import { chooseWear, giftFirstNote, wearing } from './wardrobe';
@@ -60,6 +61,7 @@ export function startNight(lateMin = 0) {
   initVisits();
   chooseWear(); if (wearing('cathoodie')) S.g.night.tease.left += T.GIFT_CAT_TEASES;   // her gifts tonight (#91)
   giftFirstNote();
+  noteStart();   // her sticky note on the bezel (J4)
   // last morning's rewards (#54, 3.1): Trust's Goodwill on top of what carried over; a chest that found the bag full
   if (S.g.carry) { addGoodwill(S.g.carry.goodwill, 'Trust: she never caught you last night'); S.g.night.dropQueue.push(...S.g.carry.drops); S.g.carry = undefined; }
   S.g.night.tired = startTired();

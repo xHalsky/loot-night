@@ -181,3 +181,24 @@ Filled in as J1 to J6 land.
 - **Tests:** `test/evening.ts` (slots, the deck, the dice, the trade, the memory, the callbacks, the script, the widths),
   `test/evening.py` (the frame in Chrome: the morning's button, the title's Continue, a reload, keys and a click, warm, rude,
   Skip intro, Monday again, the picker). Stills: `test/shots/evening_*.png`.
+
+### Her sticky note (J4, 0.234.0)
+- **Where:** her pink square, 14 x 14, on the monitor's top bezel left of the webcam (grid 200, 2), its lower half over the
+  screen's top edge, leaning right (a rotated rectangle rasterised, `render/page/note.js`). A few rose scribbles. Her PC-98 16.
+- **Which** (`systems/note.ts` `pickNote`, at the night's start; lines in `data/jessie.ts` `EVE_NOTES`): caught last night,
+  broke the ten minutes last night, Thursday, Saturday (told first or told Mia first, as the evening decides), else the day's.
+  Monday none. No dice: sims byte for byte the same.
+- **Click:** it grows to the card in `NOTE_ZOOM_SEC` (0.2 s) in four steps, no alpha: 160 x 120 in the middle of the frame (240,
+  120), her pink paper turned about 4 px across, a strip of tape, her line in the dialogue face (Jersey 10, plum, up to 4 lines in
+  128 px), "J" in the corner (Jersey 15, rose; the line's own " J" is dropped from the words). The pointer's can-click over it;
+  the paper doesn't change on hover.
+- **Another click anywhere** closes it and does nothing else (the click is taken); the note is gone from the bezel for the
+  night. Esc closes it too (the layer stack's `note`, topmost, `close`). Before Let's go its click is refused like the rest.
+- **The night runs on** under the card: no pause, nothing else changes. Hidden while paused.
+- **Layer:** a full-frame canvas over the desk and the monitor (z 8), under the phone in your hand (z 9).
+- **Logged:** `note` (shown, its text) and `note_read` (the minute).
+- **Flag:** Tuesday's "Fed the dog." comes two nights before the dog does (Thursday).
+- **Tests:** `test/note.ts` (which note, read once, gone, nothing else moves, every note fits), `test/note.py` (in Chrome at x2 and
+  x3: a real click, the steps, the pointer, the closing click that does nothing else, Esc, Monday). Stills:
+  `test/shots/note_bezel_x2.png`, `note_card_x2.png` (and x3).
+

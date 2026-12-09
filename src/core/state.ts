@@ -349,6 +349,7 @@ export interface Night {
   lapMouse: number; lapSay: { text: string; t: number } | null;
   rudeDelay?: number;
   quips?: number; quipRng?: number; lastVisitKind?: string;
+  note?: { text: string; state: 'stuck' | 'open' | 'gone'; readAt?: number } | null;   // her sticky note on the bezel (J4, 0.234.0): stuck, read (the card), gone for the night
   bedPromise?: { at: number; done: boolean; kept?: boolean } | null;   // "Ten minutes, promise" (0.229.0): she checks at this clock minute; one a night   // her asides tonight (the walk-by not counted), their own dice, the last visit's kind (no aside right after a chat)   // a rude answer (0.226.0): her next visit comes this many seconds later (spent where the visit ends)
   wear: { top: string | null; feet: string | null }; giftFirst?: string[];
   photo: { key: string; first: boolean; clock: number; t: number } | null;

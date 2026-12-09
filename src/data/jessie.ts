@@ -111,5 +111,16 @@ export const EVE_SENDOFFS: JLine[] = [
   L('sleepy', 'Go. Come to bed at some point.'),
 ];
 
+/** Her sticky notes (lines doc §6; one a night, Tuesday to Sunday; first match wins, else the day's). She signs with " J"
+ *  (the card draws it in its corner). day: by day of the week, 1 Tuesday to 6 Sunday (Thursday and Saturday have their own). */
+export const EVE_NOTES = {
+  caughtLast: 'Your report looks a lot like dragons. J',
+  brokePromise: 'Ten minutes is ten minutes. J',
+  thursday: 'Friday. Blazer. Pray for me. J',
+  saturdayFirst: 'WE GOT IT. Tell you tonight. J',
+  saturdayMia: 'We got it. J',
+  day: ['', 'Fed the dog. Feed yourself. J', 'Water. Not just energy drinks. J', '', "Don't forget: you're cute. Annoying, but cute. J", '', 'Last night of the week. Bed by one? J'],
+};
+
 /** Every scene, for the dev panel's picker and the tests. */
 export const EVE_ALL: EveScene[] = [EVE_ARC.tue, EVE_ARC.thu, EVE_ARC.satFirst, EVE_ARC.satMia, ...EVE_POOL, EVE_SUNDAY];

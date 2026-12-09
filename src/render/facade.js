@@ -105,6 +105,7 @@ export const PK = {
   results: (data, t, hover) => drawResultsLive(data, t, hover),
   /** Her questions when she leans in (#207): her PC-98 window over the frame, see-through elsewhere. */
   herAsk: (v, t) => drawHerAsk(v, t),
+  note: (v) => drawNote(v),   // her sticky note (J4)
   /** The small pieces (V11, #76; grid doc 7k). Full frame, 640 x 360: pause; the microsleep's lids (lid 0..1) over the
    *  frame. Right screen, 492 x 360: away from the PC (st { what, left, total } or { ask, yes, no }); the Goblin Fuel inspect window. */
   pause: (t, ptr) => drawPauseLive(t, ptr),

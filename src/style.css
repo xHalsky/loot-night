@@ -312,6 +312,7 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; }
 /* her questions (#65): she leans in from the right over the whole stage; her line by her face, your answers on the left */
 #lapFx{ position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 12; pointer-events: none; }
 #askArea{ position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 13; pointer-events: none; image-rendering: pixelated; display: none; }   /* her questions (#207); clicks reach it through the stage */
+#noteArea{ position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 8; pointer-events: none; image-rendering: pixelated; display: none; }   /* her sticky note (J4): over the desk and the monitor (4 to 7), under the phone in your hand (9); clicks through the stage */
 #morningArt{ display: block; width: 480px; height: 240px; margin: 0 auto 6px; border-radius: 8px; image-rendering: pixelated; }
 
 /* phone v3: 2026 proportions (~9:19.5), left of the keyboard; vibration is driven from JS */
