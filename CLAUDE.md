@@ -52,6 +52,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building
     python3 test/scripts/campaign.py 8 4     # NIGHTS=4 bot campaigns: city builds per night (sim.ts NIGHTS=n)
     python3 test/photoart.py         # her two selfies and the towel as AI placeholder pictures: crop, window and right screen 1:1; `release` checks the fallback art (0.221.0)
+    python3 test/weekmap.py          # the week-one map picture: 334 x 232, only Moonwell 32, the pass reproduces it byte for byte (#317)
     python3 test/prologue.py         # the opener: title, opener, launch; the menu (mouse, arrows, Space, 1 and 2), the typing, the bank, the sound (#271)
     python3 test/sceneframe.py       # the scene frame as a reusable piece: card fields hidden, the art 1:1 in its own colours (0.200.0)
     python3 test/scripts/sceneframe_stills.py  # the opener's stills at 1x and 3x: typing, the ▶, the menu, line 4b

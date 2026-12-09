@@ -3,6 +3,28 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.222.0 (2026-12-09)
+
+The week-one cliffhanger's map picture (#317; design chat's brief). Paweł picked a Gemini isometric overland map; it replaces the
+code-drawn one of #312. Playtest builds only. Nothing else about the cliffhanger changes (when it shows, the card, the click wait,
+the boys, the end card, once per save, the dev panel entry).
+
+- **The picture.** `placeholder/week_one_map.png`, 334 x 232, only Moonwell 32: Ravenhold in the angel's ribs lit and clear, everything
+  beyond it under a dark "coming soon" veil, four spots keeping their light (the crypt door, the foundry tunnel, the hive's maw, one
+  crimson eye among the far ribs). No text, no icons. Drawn 1:1 by the still component with no second dither (checked pixel for pixel
+  at x2 and x3).
+- **The pass.** `tools/art/week_one_pass.py` (new) and its source `tools/art/src/week_one_map_src.jpg`. `python3 tools/art/week_one_pass.py
+  <src> <out.png> <sheet.png>` reproduces the committed PNG byte for byte (`test/weekmap.py`); needs numpy, scipy and Pillow. It now
+  reads the palette from the renderer's `engine.js` like `fakepass.py` (it had the hexes hardcoded); the output is byte for byte
+  unchanged.
+- **The old generator is deleted** (`tools/stills/week_one_map.py`; git has it): it wrote to the same file and would overwrite the new
+  picture if anyone ran it.
+- **The release guard.** The picture is now an AI placeholder (`AI_PLACEHOLDERS`, 11): the release is still refused until
+  `own/week_one_map.png` exists (it names `week_one_map`), and refused if the picture's bytes are in the bundle.
+- **Not as hoped: the card covers the picture's bottom 37 rows** (`STILL_CARD_H`), which hides Ravenhold's lower wall, the gate and the
+  two lanterns. Not cropped or edited, as the brief says; the picture is to be redone with that band empty.
+- Sims byte for byte the same (nothing in the rules moved).
+
 ## 0.221.0 (2026-12-09)
 
 AI placeholder pictures for her two selfies and the towel (#316; the design chat's handoff). Playtest builds only; same rule as the

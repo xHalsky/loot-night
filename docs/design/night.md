@@ -261,11 +261,16 @@ does not set it (Sunday again); its passed replay does; a second passed Sunday n
 Saturday and no night's rules change. It is Age of Judgment's own news, so the player and the man at the desk get the same tease.
 Three steps on the morning's full frame (`systems/cliff.ts`, `render/page/cliff.js`; screen `'cliff'`):
 1. **The map**, a still through the still component (`STILLS.week_one_map`, `stillPlay`: the dither, the picture 1:1 in a frame over
-   the results' night sky, the card, the dither out; the same read-wait as every still, so the card waits for a click). Ravenhold
-   in the angel's ribs, the cathedral ringed as cleared, three dark sites beyond the walls each with one hint (a cold glow under
-   snow; smoke and a forge light; a green glow in a marsh). The card is one line: "Beyond Ravenhold. Next week." **No names, no
-   icons, no elements, no mechanic, no callout over it.** The picture is a code-drawn placeholder (`tools/stills/week_one_map.py`),
-   registered with the release guard (`config/placeholders.ts`) so a release build is refused until Paweł's `own/week_one_map.png`.
+   the results' night sky, the card, the dither out; the same read-wait as every still, so the card waits for a click). The
+   picture (0.222.0, #317) is the isometric overland map Paweł picked (a Gemini picture through `tools/art/week_one_pass.py`, source
+   `tools/art/src/week_one_map_src.jpg`): Ravenhold in the angel's ribs, lower left, lit and clear, the one place that is in the game;
+   everything beyond it under a dark "coming soon" veil (dimmer, hazed, misted), with four spots that keep their light: the crypt
+   door, the foundry tunnel, the hive's maw and one crimson eye among the far ribs. The card is one line: "Beyond Ravenhold. Next
+   week." **No names, no icons, no elements, no mechanic, no callout over it.** The picture is an AI placeholder (an AI direction
+   test, `AI_PLACEHOLDERS`), registered with the release guard (`config/placeholders.ts`): a release build is refused until Paweł's
+   `own/week_one_map.png`, and refused again if its bytes are in the bundle. The card is drawn over the picture's bottom 37 rows
+   (`STILL_CARD_H`), which hides Ravenhold's lower wall, the gate and the two lanterns; the picture is to be redone with that band
+   empty.
 2. **The boys**, on the phone in hand over the morning (the phone's chat screen, no button): three bubbles each after its typing
    dots (`T.CLIFF`; `data/voice.ts` `WEEK_ONE_CHAT`): Mike "new zones next week", Billy "im taking friday off", Mike "dutch probably
    already thinking of new excuses". They tease him; they never advise on a girlfriend or give him an idea (decided 2026-12-09).

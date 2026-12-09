@@ -24,6 +24,13 @@ the finished bundle. Playtest builds carry them.
 `tools/morning2d/` and the baked caught faces. `AI_PLACEHOLDERS` lists them, so the release is still refused if any one's
 bytes are in the bundle. Which ending shows which picture, and on which side the morning's summary sits: `src/data/sceneArt.ts`.
 
+## The week-one map (0.222.0)
+
+`placeholder/week_one_map.png` (334 x 232) is an **AI placeholder**: a Gemini picture put through `tools/art/week_one_pass.py` (the
+fake pass plus a "coming soon" veil; source `tools/art/src/week_one_map_src.jpg`; `python3 tools/art/week_one_pass.py <src> <out.png>
+<sheet.png>` reproduces the committed PNG byte for byte; needs numpy, scipy and Pillow). It is listed in `config/placeholders.ts` and
+`AI_PLACEHOLDERS`, with no fallback: the release build is refused until `own/week_one_map.png` exists.
+
 ## Her two selfies and the towel (0.221.0)
 
 `placeholder/selfie_hoodie.png` and `selfie_bed.png` (180 x 240, her photos) and `placeholder/towel.png` (492 x 360, the right screen)

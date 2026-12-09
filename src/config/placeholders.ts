@@ -25,14 +25,14 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   { id: 'selfie_hoodie', what: 'AI PLACEHOLDER: her mirror selfie in his hoodie, the photo window and the bubble crop (0.221.0; an AI direction test processed to her 16 colours, 180 x 240)', fallback: 'the code-drawn selfie (render/page/phone.js)', placeholder: 'src/assets/scenes/placeholder/selfie_hoodie.png', own: 'src/assets/scenes/own/selfie_hoodie.png' },
   { id: 'selfie_bed', what: 'AI PLACEHOLDER: her selfie under the duvet (0.221.0; same, 180 x 240)', fallback: 'the code-drawn selfie (render/page/phone.js)', placeholder: 'src/assets/scenes/placeholder/selfie_bed.png', own: 'src/assets/scenes/own/selfie_bed.png' },
   { id: 'towel', what: 'AI PLACEHOLDER: her at the bathroom door in a towel, on the right screen while you bring one (0.221.0; same, 492 x 360)', fallback: 'the dimmed right screen and the empty chair', placeholder: 'src/assets/scenes/placeholder/towel.png', own: 'src/assets/scenes/own/towel.png' },
-  { id: 'week_one_map', what: "the week-one cliffhanger's map (#312; code-drawn by tools/stills/week_one_map.py, not an AI image)", placeholder: 'src/assets/scenes/placeholder/week_one_map.png', own: 'src/assets/scenes/own/week_one_map.png' },
+  { id: 'week_one_map', what: "AI PLACEHOLDER: the week-one cliffhanger's map (#312, #317; a Gemini picture through tools/art/week_one_pass.py, the coming-soon veil, 334 x 232)", placeholder: 'src/assets/scenes/placeholder/week_one_map.png', own: 'src/assets/scenes/own/week_one_map.png' },
   { id: 'the_fall', what: 'the premise still (plays at the first descent to floor 6, W7)', placeholder: 'src/assets/scenes/placeholder/the_fall.png', own: 'src/assets/scenes/own/the_fall.png' },
   { id: 'bellringer_dead', what: "the Bellringer's first kill (D; code-drawn by tools/stills/boss_stills.py, not an AI image)", placeholder: 'src/assets/scenes/placeholder/bellringer_dead.png', own: 'src/assets/scenes/own/bellringer_dead.png' },
   { id: 'inquisitor_dead', what: "the Inquisitor's first kill (E; code-drawn by tools/stills/boss_stills.py, not an AI image)", placeholder: 'src/assets/scenes/placeholder/inquisitor_dead.png', own: 'src/assets/scenes/own/inquisitor_dead.png' },
 ];
 /** AI art never ships (0.200.0): the listed placeholders that ARE AI images, by id. A release build is refused if the finished bundle
  *  carries the bytes of any of them (vite.config.ts, placeholderGuard's generateBundle), whatever else lets it through. */
-export const AI_PLACEHOLDERS = ['intro_scene_default', 'intro_scene_liar', 'morning_green', 'morning_yellow', 'morning_red', 'morning_unplugged', 'caught', 'selfie_hoodie', 'selfie_bed', 'towel'];
+export const AI_PLACEHOLDERS = ['intro_scene_default', 'intro_scene_liar', 'morning_green', 'morning_yellow', 'morning_red', 'morning_unplugged', 'caught', 'selfie_hoodie', 'selfie_bed', 'towel', 'week_one_map'];
 /** Does the built text carry this file's bytes? (a run of its base64 from the middle of the file, as the single-file build inlines it) */
 export const carriesBytes = (built: string, base64: string) => built.includes(base64.slice(400, 480));
 /** The listed assets whose own/ file is missing under `root` (the repo's root; the test points it elsewhere). A parked one is

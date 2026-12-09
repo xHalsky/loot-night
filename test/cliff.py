@@ -48,6 +48,10 @@ async def main():
         await pg.wait_for_timeout(1000); await pg.screenshot(path='test/shots/cliff_1_map_dark.png')
         await until("g.cliff.t > 2.5")
         await pg.screenshot(path='test/shots/cliff_2_map_card.png')
+        import numpy as np
+        from PIL import Image   # #317: the picture is the placeholder PNG, 1:1 (no second dither, no smoothing); the card covers its bottom 37 rows
+        P = np.array(Image.open('src/assets/scenes/placeholder/week_one_map.png').convert('RGB'))[:192]; Sx = np.array(Image.open('test/shots/cliff_2_map_card.png').convert('RGB'))
+        check(P.shape[0] == 192 and (Sx[128:128 + 384, 306:306 + 668] == np.kron(P, np.ones((2, 2, 1), dtype=np.uint8))).all(), 'the map picture is drawn 1:1 at x2 (the card covers its bottom 37 rows)')
         await until("g.cliff.t > 3.2"); await pg.screenshot(path='test/shots/cliff_3_map_arrow.png')
         check(await ev("g.cliff.stage") == 'map' and await ev("g.cliff.skip") is None, 'the card waits for a click (it does not go on by itself)')
         await pg.mouse.click(640, 360); await pg.wait_for_timeout(300)
