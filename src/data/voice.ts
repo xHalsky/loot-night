@@ -31,7 +31,7 @@ export const NIGHT_CHAT: Record<string, [string, string][]> = {
 export const WEEK_ONE_CHAT: [string, string][] = [
   ['Mike', 'new zones next week'],
   ['Billy', 'im taking friday off'],
-  ['Mike', 'dutch already practicing his q4 face'],
+  ['Mike', 'dutch probably already thinking of new excuses'],
 ];
 /** After the plug: the night again, and the boys react. */
 export const replayChat = (day: string): [string, string][] => [['Billy', 'game over man. GAME OVER.'], ['Billy', `${day.toLowerCase()} again then.`], ['Lance', 'all that loot, gone like tears in rain'], ['Mike', 'she pulled the plug? mid-raid??']];

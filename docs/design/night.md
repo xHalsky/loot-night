@@ -255,8 +255,8 @@ Three steps on the morning's full frame (`systems/cliff.ts`, `render/page/cliff.
    icons, no elements, no mechanic, no callout over it.** The picture is a code-drawn placeholder (`tools/stills/week_one_map.py`),
    registered with the release guard (`config/placeholders.ts`) so a release build is refused until Paweł's `own/week_one_map.png`.
 2. **The boys**, on the phone in hand over the morning (the phone's chat screen, no button): three bubbles each after its typing
-   dots (`T.CLIFF`; `data/voice.ts` `WEEK_ONE_CHAT`): Mike "new zones next week", Billy "im taking friday off", Mike "dutch already
-   practicing his q4 face". They tease him; they never advise on a girlfriend or give him an idea (decided 2026-12-09).
+   dots (`T.CLIFF`; `data/voice.ts` `WEEK_ONE_CHAT`): Mike "new zones next week", Billy "im taking friday off", Mike "dutch probably
+   already thinking of new excuses". They tease him; they never advise on a girlfriend or give him an idea (decided 2026-12-09).
 3. **The end card**, in the results' look: her plum window, "End of week one." and Continue (Enter, Esc, a click). No question, no
    rating, nothing that asks for feedback (the gate's second test stays clean).
 Continue marks the save and goes to the title. In a playtest build the title then stops: "Week two is coming.", no PRESS ANY

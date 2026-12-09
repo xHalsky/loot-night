@@ -3,6 +3,12 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.217.1 (2026-12-09)
+
+Week-one cliffhanger, third bubble reworded (Paweł's request on #312). Mike's last line is now "dutch probably already thinking of
+new excuses" (was "dutch already practicing his q4 face"). Text only (`data/voice.ts` `WEEK_ONE_CHAT`, `docs/design/night.md`); it wraps
+to three lines in the phone's bubble and fits. Sims byte for byte the same, `npm test` and `test/cliff.py` pass.
+
 ## 0.217.0 (2026-12-09)
 
 The week-one cliffhanger (#312; `claude/loot-night-biomes.md` section 1). Once per save, after the first Sunday is passed (whatever
