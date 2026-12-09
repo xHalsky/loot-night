@@ -5,16 +5,13 @@
 // their lines). Monday the realm of Age of Judgment ("aoj") is up (FIRST_CHAT); from Tuesday their banter about the
 // night (NIGHT_CHAT); after the plug, the replay's (replayChat). They talk about her and the raid, never teach the
 // player how to play (#141, Paweł): the How-to cards and the coach marks do. Week one has one a night.
-export const FIRST_CHAT: [string, string][] = [   // paced to the launch (CHAT_LAUNCH_AT); four of them set the mood while it boots (#133);
-  ['Billy', "yo. realm's up"],                       // Mike's Tab tip went with #135 (the How-to cards teach it)
-  ['Mike', "launching. still can't skip the intro"],
-  ['Lance', "good. it's the best part"],
-  ['Billy', 'patch notes are forty pages, i read zero'],
-  ['Billy', 'this intro looks like an old crack intro lol'],
-  ['Lance', 'i read all forty. healers got nerfed. obviously.'],   // to Billy's patch notes; the support main (#156)
-  ['Lance', 'in. arkbishop ready to be ignored again'],   // his own login, not your screen (#141)
-  ['Billy', 'night spawns are the worst. all of them'],   // #272: the raid is now, so no "11 sharp"
-  ['Mike', "we're at the cathedral. get in"],   // the last bubble, as Ravenhold comes in: the boys point the way (#272)
+export const FIRST_CHAT: [string, string][] = [   // by stage (CHAT_LAUNCH_STAGE, 0.220.0; claude/loot-night-launch-skip.md 3): a skipped stage's never come.
+  ['Billy', "yo. realm's up"],                       // the desktop
+  ['Mike', 'launching. never skipping this intro'],   // the DOS boot (lands early in Halsky Labs); was "still can't skip the intro", untrue since 0.220.0
+  ['Lance', "good. it's the best part"],             // Halsky Labs
+  ['Billy', 'this intro looks like an old crack intro lol'],   // Procrastination: his own intro, not your screen
+  ['Lance', 'in. arkbishop ready to be ignored again'],   // the login: his own login, not your screen (#141)
+  ['Mike', "we're at the cathedral. get in"],   // at the Log in press, lands with the town: the boys point the way (#272)
 ];
 /** Their chat at 20:00, week one from Tuesday: one bubble each, the three of them in turn. Banter about her and the
  *  raid, never how to play (#141, Paweł): the How-to cards teach tonight's new things. */

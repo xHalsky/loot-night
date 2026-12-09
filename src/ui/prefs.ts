@@ -13,7 +13,7 @@ export type PartyBank = { clock: number; rng: number; decks: Record<string, { si
  *  twelve names by seat, the night they were rolled for). Kept here, not in the save: a reload, a night and a new game never
  *  restart the shuffle. */
 export type TownBank = { clock: number; rng: number; decks: Record<string, { sig: number; left: number[] }>; said: Record<string, number>; cast: { night: number; names: string[] } | null };
-type Prefs = { music: boolean; pointer?: 'game' | 'system'; tutorial?: TutBank; party?: PartyBank; town?: TownBank };
+type Prefs = { music: boolean; launch?: number; pointer?: 'game' | 'system'; tutorial?: TutBank; party?: PartyBank; town?: TownBank };
 let prefs: Prefs = { music: true };
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { /* no storage: the defaults */ }
 let frozen = false;
@@ -24,6 +24,10 @@ const keep = () => { if (frozen) return; try { localStorage.setItem(KEY, JSON.st
 /** The music (Age of Judgment's and Excel's) is on; off, the game plays its sounds only. */
 export const musicOn = () => prefs.music;
 export function toggleMusic() { prefs.music = !prefs.music; keep(); }
+
+/** The launch seen (0.220.0, rev 1): set when its clock first reaches the login; from then a click or Space skips everything before the login. */
+export const launchSeenPref = () => (prefs.launch ?? 0) >= 1;
+export function setLaunchSeen(rev = 1) { prefs.launch = rev; keep(); }   // (rev 0: the tests' new player)
 
 /** The pointer (P1, Paweł's test): 'game' draws the game's own pointers everywhere in the frame (the default); 'system' is the
  *  pointers from before P1, exactly (the browser's, and the CSS cursors Excel, the energy break and the webcam had). */

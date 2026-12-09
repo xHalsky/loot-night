@@ -71,7 +71,7 @@ const boys = [...FIRST_CHAT, ...Object.values(NIGHT_CHAT).flat(), ...replayChat(
 const teach = boys.filter(([, s]) => TEACH.test(s));
 ok(!teach.length, `no instructions in their chats${teach.length ? ': ' + teach.map(c => c[1]).join(' | ') : ''}`);
 ok(!FIRST_CHAT.some(c => /star|password/.test(c[1])), "Lance can't see your screen: no password line");
-ok(T.CHAT_LAUNCH_AT.length === FIRST_CHAT.length, 'one arrival per bubble');
+ok(T.CHAT_LAUNCH_STAGE.length === FIRST_CHAT.length, 'one stage per bubble (0.220.0)');
 
 // --- GAME is Age of Judgment talking (#145): it knows nothing of her or the room. Every toast in a GAME module (no
 // [Tag] of its own) and every enemy's first-meet line: no her, Noise, Flow, Mood, Sleep, the night's minutes, "caught"

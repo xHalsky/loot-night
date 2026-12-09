@@ -27,6 +27,7 @@ async def main():
         await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(200)
         check(await ev("n.location") == 'town', 'during the launch: the portal does nothing')
         await until(ev, pg, "L.launch.t() > 40.3", 15)
+        await until(ev, pg, "L.hold.letsGoHint() === 1", 4)   # the portal's refused click nudged Let's go; the town now comes in under its 4 s (0.220.0)
         check(await ev("!!g.voice") and await ev("L.hold.letsGoHint()") == 1, "the town is in: Let's go waits and breathes")
         await pg.wait_for_timeout(1200)
         await pg.screenshot(path='test/hold_waiting.png')

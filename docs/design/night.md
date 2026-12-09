@@ -45,22 +45,22 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   (the RPG's name in the fiction, #102) "aoj". Their lines riff on 80s and 90s action films and old MMOs and arena
   shooters (an inside joke for Paweł's friends) and read as plain gamer talk without them: no film, character or game is
   named, and a quote is kept exact only up to five words. **The first Monday** is their chat, live (`FIRST_CHAT`), paced
-  to **the launch** (#127, below): nine bubbles (the last two since #272: Billy's "night spawns are the worst. all of
-  them", Mike's "we're at the cathedral. get in"), one at a time, each after the name and three hopping
-  dots, arriving at 2.6, 5.0, 8.4, 10.2, 12.8, 23.4, 29.6, 33.4 and 37.0 s (`CHAT_LAUNCH_AT`, 1.6 s of dots each, `CHAT_LAUNCH_TYPING`; a
-  soft tick as each lands; none over the developer's scroller and the title's heavy sounds; the last 3 s before the town
-  comes in, #135):
-  Billy's realm is up; then four lines to read while it boots, setting the mood (#133, Paweł): Mike can't skip the
-  intro, Lance "good. it's the best part", Billy's patch notes he didn't read and "this intro looks like an old crack
-  intro lol"; Lance answering the patch notes, "i read all forty. healers got nerfed. obviously." (the support main,
-  #156); Lance's own login, "in. arkbishop ready to be ignored again",
-  as the password is typed (#141: he can't see your screen); then Billy's "night spawns are the worst. all of them"
-  (no "11 sharp": the raid is now, #272) and last Mike's "we're at the cathedral. get in". **On
+  to **the launch** (#127, below), its bubbles by stage since 0.220.0 (`CHAT_LAUNCH_STAGE`;
+  `claude/loot-night-launch-skip.md` 3): six, one at a time, each after the name and three hopping dots (1.6 real s,
+  `CHAT_LAUNCH_TYPING`; a soft tick as each lands). Each belongs to a stage and its dots start a set number of real
+  seconds into it, so on a no-skip first boot they land at about 1.8, 3.6, 6.5, 10.1, 23.9 and 27.9 s; **a skip drops
+  every bubble of the stages it jumps over not yet landed, half-typed ones too.** The desktop: Billy's realm is up; the
+  DOS boot: Mike "launching. never skipping this intro" (it lands early in Halsky Labs; was "still can't skip the
+  intro", untrue since the skips); Halsky Labs: Lance "good. it's the best part"; Procrastination: Billy "this intro
+  looks like an old crack intro lol" (his own intro: the boys only ever see their own screens, Paweł 2026-12-09); the
+  title: none (its sounds stand alone); the login: Lance's own login, "in. arkbishop ready to be ignored again", then
+  at the Log in press Mike's "we're at the cathedral. get in", landing with the town. Cut in 0.220.0: Billy's patch
+  notes and Lance's healer nerf (a pair), Billy's night spawns. **On
   this first boot the phone sits over her panel** (#152, Paweł): centred on the left panel, so the launch shows whole on
   the monitor and the phone covers you on the webcam; no phone on the desk meanwhile; after Let's go it goes, and every
   later time it comes up in its usual spot. Until
-  40 s **there is no button** (#142, Paweł: no "Age of Judgment is loading" pill), and Esc, Enter, the home bar and the
-  close box do nothing. **At 40 s, as the town comes in, the gold Let's go appears and the night waits for it** (#142,
+  the town is in **there is no button** (#142, Paweł: no "Age of Judgment is loading" pill), and Esc, Enter, the home bar and the
+  close box do nothing. **As the town comes in (T 40), the gold Let's go appears and the night waits for it** (#142,
   Paweł: the player clicks to go on; it went down by itself in 0.101.1); Enter, Esc and the home bar work too. Then
   the night starts (the How-to cards are gone, #195: the tutorial's Heads-up comes up in it). **Until Let's go,
   nothing else answers** (#173, `ui/hold.ts`): every click in the game,
@@ -81,21 +81,32 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   entertainment.", Sunday "monday the patch drops. tonight we farm". After the plug the boys react the same way (Billy
   "game over man. GAME OVER.", "tuesday again then.", Lance "all that loot, gone like tears in rain", Mike "she pulled
   the plug? mid-raid??"; `replayChat`), under "Tuesday, again". These
-  nights' chats are paced to the launch from the login (below): their bubbles spread evenly from 26.6 to 29.4 s
-  (`CHAT_LOGIN_FROM`, `CHAT_LOGIN_TO`; three bubbles at 26.6, 28.0 and 29.4, the replay's four at 26.6, 27.5, 28.5 and
-  29.4), each after up to 1.6 s of dots, all in before Log in is pressed and 3 real s before the town; no button until
-  40 s; then Let's go (#142; `chatDown`), and the night starts (its New tonight Heads-up first, #196). The message stays in The Boys' chat
+  nights' chats are paced to the launch from the login (below): the dots start as the login fades in and the bubbles land
+  1.6, 3.6 and 5.6 real s in, the last with the town (`CHAT_LOGIN_LAND`; 0.220.0); the replay's fourth 2 s after, with
+  the town already in (`CHAT_LOGIN_GAP`); no button until the town; then Let's go (#142; `chatDown`), and the night starts (its New tonight Heads-up first, #196). The message stays in The Boys' chat
   until the next call. Week two has no chat (nothing new): the phone comes up empty while the login plays, Let's go
-  at 40 s.
+  with the town.
 - **What the boys say in the dungeon** is not in the phone any more (#248, #249; [party-voices.md](party-voices.md)):
   Billy, Mike and Lance talk in bubbles over their heroes in the dungeon and on the cathedral's steps in Ravenhold, from
   the pool in [party-lines.md](party-lines.md). The phone's Boys' chat keeps the real-life lines (the raid invite, your
   missed call, Raid night, her on her way, a clean tab-out); `BOYS_MOVED` in `data/boys.ts` lists the moments that moved.
 - **The launch** (#127, the v2 redesign; [aoj-world.md](aoj-world.md) §6 to §7b; `systems/launch.ts`,
   the screens `render/page/aoj.js` and `logos.js`, the sound `ui/launchSound.ts`): before the first night the PC
-  launches Age of Judgment on the monitor for 40 s (`LAUNCH_SEC`) while the boys' first chat comes in. Not interactive:
-  it sets the mood. One clock for the monitor, the chat and the sound: T starts when the chat comes up and stops while
-  paused; the night's clock waits all through it. The beats: Windows 98 and the Age of Judgment icon (the broken halo)
+  launches Age of Judgment on the monitor while the boys' first chat comes in: launch seconds 0 to 40 (`LAUNCH_SEC`),
+  about 28 real s since 0.220.0. One clock for the monitor, the chat and the sound: T starts when the chat comes up,
+  stops while paused, and runs at a rate per stage (`launchRate`, `LAUNCH_STAGES`, `LAUNCH_RATE`; real s in brackets):
+  the desktop 1.6x (2.0), the DOS boot 2x (1.5), Halsky Labs, Procrastination and the title 1x (4.4, 6.4, 8.0), the
+  login to the Log in press 1.5x (3.6, its typing faster), the load 4.8x (2.0, every night); the night's clock waits all
+  through it. **The skips** (0.220.0; `claude/loot-night-launch-skip.md`): a click anywhere on the screen or Space
+  (`launchPress`) takes a new player from Halsky Labs to Procrastination, from Procrastination to the title and from
+  the title to the login; the desktop, the DOS boot, the login and the load never skip. **A player who has seen the
+  launch** (the settings' `launch`, rev 1, set when T first reaches the login on any launch; the dev panel's New player
+  wipes it) skips anything before the login straight to it. Never in a stage's first 0.35 s (real,
+  `LAUNCH_SKIP_GUARD_SEC`), never on a key repeat; Enter adds nothing, Esc still pauses; no "click to skip" label. A skip
+  jumps T to the stage's start and lands with a 0.2 s 8 x 8 Bayer dissolve from the last frame
+  (`LAUNCH_SKIP_DISSOLVE_SEC`); its sound fires nothing it jumped over and the theme and the rain pick up at the new T,
+  faded in over 0.5 s. No input, the first boot is about 28 s; clicking through, about 11 to 13 s; a seen launch clicked
+  at once, about 6 s. The beats: Windows 98 and the Age of Judgment icon (the broken halo)
   double-clicked (0 to 3.2 s); the engine's start-up lines (to 6.2); **Halsky Labs**, the publisher, its mark Paweł's
   logo as a two-tone pixel mark (`HALSKY_MARK`, `tools/halsky_mark.py` from `docs/ref/`; to 10.6);
   **Procrastination Studios**, the developer, its sine scroller snaking under it (to 17; 2 s longer since #151 and #153 so the
@@ -105,11 +116,12 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   gets the realm's welcome, "Welcome to Age of Judgment. The sky has judged. Ravenhold endures." (empty before; #145:
   "have fun, don't get caught" read as the game knowing about her). **The whole launch on the first Monday
   only; every night after it starts from the login** (Paweł; replays, "Monday, again" included, and week two too;
-  `voiceNote`'s `launch`: `full` or `login`): T starts at 27 (`LAUNCH_LOGIN_AT`), the login fades in from black
-  (dithered, 0.6 s, `LAUNCH_LOGIN_FADE_SEC`), the typing and the Log in press play at their pace, then the rest runs
-  fast (#149; `launchRate`: T 30.4 to 40 in 2 s, `LAUNCH_FAST_FROM`, `LAUNCH_FAST_SEC`), the town in 7.4 s, with their
-  sound (only the cues from 27 on; the theme from its offset there and the rain, both faded in over 1.5 s,
-  `LAUNCH_LOGIN_SOUND_FADE_SEC`, and out over the fast part). The dev panel's "Skip
+  `voiceNote`'s `launch`: `full` or `login`): T starts at 25 (`LAUNCH_LOGIN_AT`), the login fades in from black
+  (dithered, 0.6 s, `LAUNCH_LOGIN_FADE_SEC`), the typing and the Log in press at the login's 1.5x, then the load
+  (#149; T 30.4 to 40 in 2 s, `LAUNCH_FAST_FROM`, `LAUNCH_FAST_SEC`), the town in 5.6 s, with their sound (only the
+  cues from 25 on; the theme from its offset there and the rain, both faded in over 1.5 s,
+  `LAUNCH_LOGIN_SOUND_FADE_SEC`). **Above 1x the theme does not follow T** (a 0.1 s resync would restart it about five
+  times a second at 1.5x): it plays on at its own pace and, every night, fades out over the load with the rain. The dev panel's "Skip
   the launch" goes straight to its end and stops its sound; the bot sims and `test/` skip it. **Skip intro** (#191,
   testing only, `TEST_SKIP_INTRO`: on in the playtest build, off in the release build, `npm run build:release`): a small dashed button in the lower left of the screen (the phone sits on the right for the intro; above the opener's text box, above the night view's room label) while the opener, the launch and the
   boys' chat hold the night; a click ends the launch (its sound stopped) and puts the chat down (it stays in The Boys'
@@ -509,7 +521,7 @@ happening.
   | Element | First shows |
   |---|---|
   | The monitor (Age of Judgment's launch, 40 s) | 20:00, the first frame |
-  | The boys' chat on the phone | 20:00, the phone in your hand on the right of the desk at its usual height, so Let's go shows (`main.ts`, off her panel, off the launch's middle; 0.199.0: it sat 300 px down and its bottom ran off the frame); its nine bubbles land 2.6 s to 37 s (`CHAT_LAUNCH_AT`); the phone goes at Let's go |
+  | The boys' chat on the phone | 20:00, the phone in your hand on the right of the desk at its usual height, so Let's go shows (`main.ts`, off her panel, off the launch's middle; 0.199.0: it sat 300 px down and its bottom ran off the frame); its six bubbles land by stage, about 1.8 s to 27.9 s with no skip (`CHAT_LAUNCH_STAGE`, 0.220.0); the phone goes at Let's go |
   | Her panel: the shut door, your webcam, her name, Mood, Caught, Goodwill, Noise, her TV line and note | 20:00 (P4: the whole band from the first frame, so no black area; the values rest until 21:00) |
   | Her TV, her voice, her speech bubble | the allowance (her TV on the couch behind the door); her bubble and question window at the turn |
     | The game chat (the feed, the desk's log) | Ravenhold's welcome line, after the launch (`feedHidden`) |
@@ -836,10 +848,11 @@ happening.
   night (a short login) it stays in its usual spot, so the phone in your hand is always where you look for it in play.
 - **The launch has its own clock, and holds the night** (#127, Paweł's v2 redesign, approved 2026-11-27): one T for the
   monitor, the chat and the sound, started when the chat comes up, stopped by pause, running in real seconds (not the
-  game's time scale), so the bubbles, the beats and the music never drift apart. Nothing starts the night before 40 s,
-  and the close box is hidden: the 40 s are the waiting the night already did while the chat was up, and the launch is
-  there to set the mood; at its end the gold Let's go appears (#142). Rejected: letting a button cut it short (the
-  boys' last line and the theme's downbeat would be skipped by most players); drawing it as a video (it is the renderer's code, palette-exact, and stays editable). The
+  game's time scale), so the bubbles, the beats and the music never drift apart. Nothing starts the night before the
+  town is in, and the close box is hidden: the launch is the waiting the night already did while the chat was up, and
+  it is there to set the mood; at its end the gold Let's go appears (#142). Rejected: a button that cuts it all short
+  (the boys' last line and the theme's downbeat would be skipped by most players; since 0.220.0 only the logos and the
+  title skip, a stage at a time, or all before the login once seen, and the login and the load always play); drawing it as a video (it is the renderer's code, palette-exact, and stays editable). The
   sims never run it; the dev panel skips it.
 - **From the login every night after the first Monday, loading fast** (0.99.1, #127; 0.104.0, #149; Paweł, 2026-11-27
   and 11-28): the whole launch every night would wear thin, and none at all would lose the ritual of logging in to the
@@ -850,7 +863,14 @@ happening.
   7.4 s; the chat moved forward to land before the press. Replays and week two too (the spec's call, for Paweł's
   review). Week two has no chat, so its phone is empty: the night still waits for the login. Rejected: letting the
   night run under the login (the monitor showing it and her visits already coming); cutting from Log in straight to
-  the town (no sense of loading at all); a faster typing too (Paweł: leave the login and its input as they are).
+  the town (no sense of loading at all). (The typing was left at 1x then; it runs 1.5x since 0.220.0, Paweł 2026-12-09.)
+- **The launch shorter, with skips** (0.220.0; Paweł, 2026-12-09; `claude/loot-night-launch-skip.md`): the first boot is
+  the first thing a tester sits through. The desktop and the DOS boot shorter, never skippable; the two logos and the title
+  their length, a click or Space to the next stage; the login's typing faster, not skippable; the load 2 s every night. A
+  player who has seen the launch skips everything before the login. The bubbles belong to stages, not clock times, so a
+  skipped stage drops its own. My calls, for Paweł's review: the rates, the six bubbles and Mike's new line, no "click to
+  skip" text, the 0.2 s dither, the theme not following the clock above 1x (it fades out over the load, so its last chord
+  no longer lines up with the town on the first boot).
 - **The goal before the night, the core loop coached in place** (0.41, #42; the card since 0.88, #101): the 0.39
   onboarding taught how to hide but not what you play for, and its feed lines were easy to miss while the RPG scrolls.
   From 0.41 to 0.87 tonight's goals were a sticky note on the monitor. It was unreadable at 1x and, enlarged to 2x

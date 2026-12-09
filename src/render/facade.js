@@ -55,6 +55,8 @@ export const PK = {
    *  from LAUNCH_END on; ditherBlack(canvas, a) is its palette-exact fade to black (the town fading in); its cue sheet. */
   launch: pkLaunch,
   ditherBlack: (c, a) => ditherBlack(c, a),
+  /** A skip in the launch (0.220.0): over c, keep old where the 8 x 8 Bayer value is at or above k (k 0 all old, 1 all new). */
+  ditherFrom: (c, old, k) => ditherFrom(c, old, k),
   /** The alt-tab's Windows (#237, aoj.js), 474 x 232: the desktop, and the monitor's mode box for the screen it goes to. */
   switchDesk: () => { const c = switchDesk(); setRes(BA_W, GS_H); return c; },
   switchOsd: (to) => { const c = switchOsd(to); setRes(BA_W, GS_H); return c; },

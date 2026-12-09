@@ -3,7 +3,7 @@
 import { PK } from 'virtual:pagekit';
 import { S } from '../core/state';
 import { buildBattleView, liveActive, panelActive, panelView, type PartyPointer } from './rpgView';
-import { launchT, launchFrom } from '../systems/launch';
+import { launchT, launchFrom, launchSinceJump } from '../systems/launch';
 import { T } from '../config/tuning';
 import { sfx } from '../ui/audio';
 
@@ -14,6 +14,7 @@ const launchFadeK = () => { const lt = launchT(); return lt >= T.LAUNCH_SEC && l
 
 type Hit = { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string; mask?: (x: number, y: number) => boolean };   // mask: its own pixels only (the town's buildings, #230)
 let started = false, ready = false, lastDraw = 0, shown = false;
+let launchSnap: HTMLCanvasElement | null = null;   // the launch's last frame before a skip (0.220.0)
 let hits: Hit[] = [];
 let msAvg = 0;
 /** The RPG's tooltip card (V11): main.ts sets it from the hover each frame; the battle area or the panel draws it. */
@@ -64,6 +65,9 @@ export function drawLiveRpg(cv: HTMLCanvasElement) {
     const lt = launchT(), lf = PK.launch(lt) as HTMLCanvasElement | null;
     if (lf) {
       const f0 = launchFrom(); if (f0 > 0 && lt < f0 + T.LAUNCH_LOGIN_FADE_SEC) PK.ditherBlack(lf, 1 - (lt - f0) / T.LAUNCH_LOGIN_FADE_SEC);   // from the login: a dithered fade in from black (#127)
+      const sj = launchSinceJump();   // a skip (0.220.0): the frame before it dissolves into the new stage over LAUNCH_SKIP_DISSOLVE_SEC (8 x 8 Bayer)
+      if (sj < T.LAUNCH_SKIP_DISSOLVE_SEC && launchSnap) PK.ditherFrom(lf, launchSnap, sj / T.LAUNCH_SKIP_DISSOLVE_SEC);
+      else { if (!launchSnap || launchSnap.width !== lf.width || launchSnap.height !== lf.height) { launchSnap = document.createElement('canvas'); launchSnap.width = lf.width; launchSnap.height = lf.height; } const sg = launchSnap.getContext('2d')!; sg.clearRect(0, 0, lf.width, lf.height); sg.drawImage(lf, 0, 0); }
       cv.getContext('2d')!.drawImage(lf, 0, 0, 334, 232, 0, 0, 334, 232); hits = [];
       const sp = document.getElementById('spArea') as HTMLCanvasElement | null;
       if (sp && panelShown) { sp.getContext('2d')!.drawImage(lf, 334, 0, 140, 232, 0, 0, 140, 232); panelHits = []; }

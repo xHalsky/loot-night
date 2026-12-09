@@ -264,8 +264,11 @@ winged plaque).
 
 ## 7. The launch on night one (approved 2026-11-27)
 
-Not interactive: it sets the mood. 40 s on the monitor (38 until #151, when the developer's logo got 2 s more so its
-scroller can be read, #153; everything from the title on moved 2 s later), live on the samples page (The launch: the whole
+It sets the mood. 40 launch seconds on the monitor (38 until #151, when the developer's logo got 2 s more so its
+scroller can be read, #153; everything from the title on moved 2 s later); since 0.220.0 the clock runs at a rate per
+stage, so a first boot is about 28 real s, and a click or Space skips the logos and the title (a seen launch: all before
+the login; [night.md](night.md), The launch; `claude/loot-night-launch-skip.md` wins over this section for the
+launch's timing and skips). The table's times are launch seconds. Live on the samples page (The launch: the whole
 on the desk with the phone in hand, and each step on its own, with a timeline strip that also shows the sound cues and
 the music, §7b; the page keeps the 38 s timings).
 
@@ -287,10 +290,10 @@ shrinking the phone (its chat must stay readable) and leaving it over the monito
 | 40 | **Ravenhold** fades in (dithered), the town panel beside it; the feed gets "Welcome to Age of Judgment. The sky has judged. Ravenhold endures." (the realm's voice: it knows nothing of her, #145); the gold Let's go appears on the phone (#142) and the How-to cards come after it. |
 
 - **The boys' first chat is paced to it** (`FIRST_CHAT`): the phone rises into your hand at 20:00 and the bubbles come
-  one at a time after their typing dots (1.6 s), arriving at **2.6, 5.0, 8.4, 10.2, 12.8, 23.4, 29.6 and 37.0 s**
-  (#133: Paweł asked for more to read while it boots, four mood lines; none from 17 to 23 s so the title's sounds stand
-  alone, §7b; #135: Mike's Tab tip dropped, the tutorial teaches it (#195), and the last lands 3 s before the town comes in).
-  Until 40 s there is no button (#142: no loading pill); **at 40 s, as Ravenhold comes in, the gold Let's go appears**
+  one at a time after their typing dots; since 0.220.0 six, each belonging to a stage (the desktop, the DOS boot, Halsky
+  Labs, Procrastination, then two in the login, the last landing with the town; none in the title, so its sounds stand
+  alone, §7b); a skipped stage drops its own ([night.md](night.md)). Until the town is in there is no button (#142: no
+  loading pill); **as Ravenhold comes in, the gold Let's go appears**
   and the night waits for the player's click (#142); then the night (the How-to cards are gone, #195). This replaces Monday's `CHAT_FIRST_SEC` /
   `CHAT_TYPE_*` pacing (about 6 s for six).
 - All fades are palette-exact (a Bayer-dithered fade to and from the void colour), never a blend.
@@ -301,12 +304,11 @@ shrinking the phone (its chat must stay readable) and leaving it over the monito
   it starts from the login screen, and loads fast** (Paweł, 2026-11-27: from Tuesday on; 2026-11-28, #149: the long
   boot sets the mood once, watching it again kills the pacing; my call: replays too, "Monday, again" included, and
   week two's nights): T 25 to 40, opening with a 0.6 s dithered fade in from black: the logo shrinking to the top, the
-  panel sliding up, "dutch" and the stars typed and Log in pressed, all at their own pace (5.4 s); then from T 30.4
-  (`LAUNCH_FAST_FROM`) the clock runs fast, so logging in, verified, the loading bar and Ravenhold's fade go by in
-  2 s (`LAUNCH_FAST_SEC`, 4.8x). The town is in 7.4 s after the chat comes up (15 s before). Its sound is the cue
-  sheet from T 25 (§7b). That night's 20:00 chat is paced to it: its bubbles spread evenly from 26.6 to 29.4 s (three
-  bubbles: 26.6, 28.0 and 29.4 s), each after up to 1.6 s of typing dots, all landed before the fast part and 3 real
-  s before the town; no button until 40 s, then Let's go (#142).
+  panel sliding up, "dutch" and the stars typed and Log in pressed (at 1.5x since 0.220.0: 3.6 s); then from T 30.4
+  (`LAUNCH_FAST_FROM`) the load, logging in, verified, the loading bar and Ravenhold's fade, in 2 s (`LAUNCH_FAST_SEC`,
+  4.8x; on the first boot too since 0.220.0). The town is in 5.6 s after the login fades in. Its sound is the cue sheet
+  from T 25 (§7b). That night's 20:00 chat is paced to it: the dots start as the login fades in, its three bubbles land
+  1.6, 3.6 and 5.6 real s in, the last with the town; no button until the town, then Let's go (#142).
 
 ## 7b. The launch's sound and music (Paweł, 2026-11-27)
 
@@ -327,10 +329,10 @@ ones, grey-blue for the real PC), the music's parts and the rain. In short:
 | 17 to 25 | **The title, the heavy part.** The rain comes in. **The first bolt** (17.9): a crack on the flash, a roll for three seconds. **The halo** (19.2 to 20.2): iron dragged round under strain, rising, a forge's hiss; as it closes, a deep ring like a cracked bell. **The spark** (20.15): an electric crackle, a thin high crimson tone. **JUDGMENT** (20.4 to 21.15): a furnace roar widening out from the centre with the word, a reversed cymbal rising into **the strike** (21.15): the second bolt's crack, a huge low iron impact, a sub drop under it. It is the loudest moment of the launch, and the theme's first chord lands on it. Hot iron hissing as the word cools. **AGE OF** (21.55 to 22.25): a low gong for the letters, two metal slides as its rules run out, a bright tink at each end. A quiet shimmer with each glint (22.3, 24.0). |
 | 25 to 33 | The iron panel sliding up; the clicks, and a clacky mechanical keyboard (`kb_clack`, Paweł 2026-11-27) for "dutch" and nine stars; **Log in** (30.0): a heavy iron button, a low bell tap. Far thunder after the scene's lightning (30.3). |
 | 33 to 40 | **Account verified** (34.7): a solemn two-note bell. Far thunder (37.8). The rain fades with the fade to black (39.2 to 40). |
-| 40 | The theme's last chord rings out as Ravenhold fades in; from there the game sounds as now. |
+| 40 | Ravenhold fades in; from there the game sounds as now. Since 0.220.0 the theme no longer follows the clock through the faster login and the load: it plays on at its own pace and fades out over the load, every night, so its last chord no longer lands with the town. After a skip the theme and the rain pick up at the new T, faded in over 0.5 s, and nothing the skip passed fires. |
 
 **The music** (`aoj_theme`): one file, through-composed to the launch from 6.2 s to about 41.6 s. No loop: the launch is
-a fixed 40 s.
+a fixed 40 launch seconds (about 28 real s since 0.220.0; after a skip it picks up at its offset).
 
 - **The vein:** the King's Field games' music on the PlayStation (FromSoftware, 1994 to 1996). Slow, sparse, ominous
   and melancholic; sequenced, sampled orchestra and organ, a long reverb; a lonely melody over held chords; minor and

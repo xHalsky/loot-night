@@ -99,9 +99,9 @@ export function phoneView() {
     if (voiceOf !== g.voice) { voiceOf = g.voice; voiceAt = performance.now(); n.phUp = voiceAt; chatSeen = 0; }   // it rises into your hand
     const lt = launchT(), launch = !!g.voice!.launch && lt >= 0;
     const tt = launch ? lt : (performance.now() - voiceAt) / 1000;
-    const { shown, typing } = launch ? launchChatAt(g.voice!.chat, lt) : chatAt(g.voice!.chat, tt);   // the boys typing, a bubble at a time (#102; always text, #108); paced to the launch (#127: the first Monday's whole, every night after from the login)
+    const { lines, typing } = launch ? launchChatAt(g.voice!.chat, lt) : (({ shown, typing: ty }) => ({ lines: g.voice!.chat.slice(0, shown), typing: ty }))(chatAt(g.voice!.chat, tt)); const shown = lines.length;   // the boys typing, a bubble at a time (#102; always text, #108); paced to the launch (#127: the first Monday's whole, every night after from the login)
     if (shown > chatSeen) { chatSeen = shown; sfx.chatIn(); }
-    return { ...base, screen: 'intro', date: g.voice!.date, items: g.voice!.chat.slice(0, shown).map(([w, s]) => ['l', `${w}: ${s}`]), typing,
+    return { ...base, screen: 'intro', date: g.voice!.date, items: lines.map(([w, s]) => ['l', `${w}: ${s}`]), typing,
       loading: launch && launchHolds() ? Math.min(1, Math.max(0, (lt - launchFrom()) / (T.LAUNCH_SEC - launchFrom()))) : null,   // until it has loaded: "Age of Judgment is loading", not a button
       hint: letsGoHint() };   // Let's go breathes while it waits, and asks for you (#173)
   }

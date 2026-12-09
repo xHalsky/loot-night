@@ -1,5 +1,7 @@
 # The launch on the first Monday in Chrome (#127): it plays on a fresh save while the boys' chat comes in; nothing starts
-# the night before 38 s (Let's go, Esc, Enter, the close box); the cue sheet fires each cue once, in order, on the
+# the night before the town (Let's go, Esc, Enter, the close box); the skips (0.220.0): a real click and Space at each
+# stage at 0.1 s and 1 s (only the logos and the title go on, never in a stage's first 0.35 s), a held Space skips once,
+# nothing from a skipped stretch fires, the seen flag, then a click in the desktop goes to the login with only its bubbles; the cue sheet fires each cue once, in order, on the
 # launch's clock; pause holds it; the skip stops it and nothing fires after; then Let's go and the town fades in. Also
 # the render time of the title and the login (dev panel). Stills: test/shots/launch_*.png. Run after `npm run build`.
 import asyncio, os
@@ -73,6 +75,57 @@ async def main():
         await pg.evaluate(GO, 'voiceOk'); await pg.wait_for_timeout(300)
         check(await ev("!g.voice && !g.howto"), "Let's go: the phone goes down, the night starts (no How-to cards, #195)")
         check(await ev("n.log.some(l=>l.text.startsWith('Welcome to Age of Judgment'))"), 'the welcome line in the feed')
+        # ---- the skips (0.220.0), with the real mouse and keyboard, in a new page (its settings: a new player)
+        pg2 = await (await b.new_context(viewport={'width': 1280, 'height': 720})).new_page()
+        pg2.on('pageerror', lambda e: errs.append(str(e)))
+        ev2 = lambda js: pg2.evaluate(EV, js)
+        await pg2.goto('file:///home/claude/loot-night/dist/index.html'); await pg2.wait_for_timeout(600)
+        await pg2.mouse.click(640, 360); await pg2.evaluate(GO, 'newGame'); await pg2.wait_for_timeout(800)
+        check(await ev2("L.launch.t() > 0 && !L.launch.seen()"), 'a new page: a new player (the launch not seen)')
+        # a held Space skips once
+        await ev2("L.launch.seek(6.2); 0"); await pg2.wait_for_timeout(500); j0 = await ev2("L.launch.jumps()")
+        await pg2.keyboard.down('Space')
+        for _ in range(20):
+            await pg2.evaluate("()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',repeat:true,bubbles:true}))"); await pg2.wait_for_timeout(60)
+        await pg2.keyboard.up('Space')
+        check(await ev2("L.launch.jumps()") - j0 == 1 and await ev2("L.launch.stage()") == 'developer', 'a held Space skips once (Halsky Labs to Procrastination, not on to the title)')
+        STAGES = [('desktop', 0), ('engine', 3.2), ('publisher', 6.2), ('developer', 10.6), ('title', 17), ('login', 25), ('load', 30.4)]
+        res = []
+        for name, a in STAGES:
+            for how in ('click', 'space'):
+                await ev2(f"L.launch.seek({a}); 0"); j0 = await ev2("L.launch.jumps()")
+                await pg2.wait_for_timeout(100)
+                if how == 'click': await pg2.mouse.click(640, 250)
+                else: await pg2.keyboard.press('Space')
+                await pg2.wait_for_timeout(30); early = await ev2("L.launch.jumps()") - j0
+                await ev2(f"L.launch.seek({a}); 0"); await pg2.wait_for_timeout(1000)
+                st = await ev2("L.launch.stage()"); fired0 = await ev2("L.launch.fired.length"); tb = await ev2("L.launch.t()")
+                if how == 'click': await pg2.mouse.click(1000, 600)
+                else: await pg2.keyboard.press('Space')
+                await pg2.wait_for_timeout(150)
+                late = await ev2("L.launch.jumps()") - j0; ta = await ev2("L.launch.t()")
+                after = await ev2(f"L.launch.fired.slice({fired0}).map(f=>f[0])")
+                res.append((name, how, early, late, st))
+                if late: check(not any(tb < x < ta - 0.6 for x in after), f'{name} ({how}): nothing from the skipped stretch {tb:.1f} to {ta:.1f} fires ({after[:4]})')
+        got = {(n_, h): (e, l) for n_, h, e, l, _ in res}
+        want = {n_: (1 if n_ in ('publisher', 'developer', 'title') else 0) for n_, _ in STAGES}
+        check(all(e == 0 for e, _ in got.values()), 'no skip at 0.1 s into any stage (the 0.35 s guard)')
+        check(all(got[(n_, h)][1] == want[n_] for n_, _ in STAGES for h in ('click', 'space')), 'at 1 s only Halsky Labs, Procrastination and the title skip, by a click or Space: ' + str([(n_, h, l) for n_, h, e, l, _ in res]))
+        check(await ev2("L.launch.seen()") and await pg2.evaluate("()=>JSON.parse(localStorage.getItem('lootnight.prefs')).launch") == 1, 'the login reached: the launch seen, kept in the settings (launch: 1)')
+        # seen, a fresh save: a click in the desktop goes to the login, only the login's two bubbles come
+        await pg2.evaluate("()=>{localStorage.removeItem('lootnight.save.v3')}"); await pg2.reload(); await pg2.wait_for_timeout(600)
+        await pg2.mouse.click(640, 360); await pg2.evaluate(GO, 'newGame'); await pg2.wait_for_timeout(700)
+        for _ in range(40):
+            if await ev2("L.launch.t() > 1.0"): break
+            await pg2.wait_for_timeout(50)
+        t_desk = await ev2("L.launch.t()"); await pg2.mouse.click(640, 250); await pg2.wait_for_timeout(100)
+        check(t_desk < 3.2 and await ev2("L.launch.stage()") == 'login', f'a seen launch, a fresh save: a click in the desktop (T {t_desk:.1f}) goes to the login')
+        for _ in range(100):
+            if await ev2("L.launch.t() >= 40"): break
+            await pg2.wait_for_timeout(100)
+        lines = await ev2("L.launch.chat().lines.map(l=>l[1])")
+        check(len(lines) == 2 and lines[0].startswith('in. arkbishop') and lines[1].startswith("we're at the cathedral"), f'only the two login bubbles: {lines}')
+        await pg2.screenshot(path='test/shots/launch_seen_town.png')
         print('ERRORS', errs); check(not errs, 'no page errors')
         await b.close()
     print('PASS' if ok else 'FAIL')

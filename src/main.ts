@@ -8,7 +8,7 @@ import { fallenNow, fallenSkippable, pressFallen, thrownWaits } from './systems/
 import { skipStill, gaolerFirstKill, bossFirstKill, stillWaits } from './systems/stills';
 import './style.css';
 import { TRASH_TIP } from './data/items';
-import { launchHolds, skipLaunch, launchT, launchSeek, launchRate } from './systems/launch';
+import { launchHolds, skipLaunch, launchT, launchSeek, launchPress, launchJumps, launchStage, launchChatAt } from './systems/launch';
 import { stopLaunchSound, updateLaunchSound, launchFired } from './ui/launchSound';
 import { updateMusic, musicFor, muteMusic } from './ui/music';
 import { vaultNow, vaultLog, vaultPos } from './ui/vault';
@@ -27,7 +27,7 @@ import { toggleHeadset } from './systems/apartment';
 import { bufferInfo, loopSeamStep, initAudio, ambience, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
 import { blinkLit, blinkAge, blinkOnceAge } from './ui/attention';
 import { DOWN_LOOK, heroFell } from './systems/downfx';
-import { musicOn, toggleMusic, wipePrefs, pointerPref, togglePointerPref } from './ui/prefs';
+import { musicOn, toggleMusic, wipePrefs, pointerPref, togglePointerPref, launchSeenPref } from './ui/prefs';
 import { nightHeld, nudgeLetsGo, nudgeAge, letsGoHint } from './ui/hold';
 import * as hold from './ui/hold';
 import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS } from './data/heroes';
@@ -125,7 +125,7 @@ import { autoSalvageTip } from './render/tips';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? stillImage(CAUGHT_ART) : null), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, prologue: { on: proOn, step: proStep, view: () => prologueView(), hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired },
+(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? stillImage(CAUGHT_ART) : null), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, prologue: { on: proOn, step: proStep, view: () => prologueView(), hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
@@ -937,6 +937,12 @@ window.addEventListener('pointerdown', ev => {
   const t = ev.target as HTMLElement;
   if (S.g.night?.pre?.away && !S.g.paused && !t.closest('#preUi') && !t.closest('#rsSmall') && !t.closest('#debug') && !t.closest('#modalArea')) { ev.preventDefault(); ev.stopImmediatePropagation(); }
 }, true);
+// The launch (0.220.0): a click anywhere on the screen skips a logo or the title (a seen launch: all before the login). Not the
+// dev panel or the testers' Skip intro; nothing while paused (launchPress checks the stage, the guard and the settings).
+window.addEventListener('pointerdown', ev => {
+  const t = ev.target as HTMLElement;
+  if (ev.button === 0 && S.g.screen === 'night' && launchHolds() && !t.closest('#debug') && !t.closest('#skipIntro')) launchPress();
+}, true);
 // Alt-tab blackout: no input reaches anything until the switch finishes (window capture runs before every other listener).
 window.addEventListener('pointerdown', ev => {
   if (S.g.night?.switching && !tutHolds() && !coachHitAt(ev) && !(ev.target as HTMLElement).closest('#debug')) { ev.preventDefault(); ev.stopImmediatePropagation(); }   // P4 (#283): not over a Heads-up: it holds the night, so the switch would never end and the click on Got it would never land
@@ -969,6 +975,7 @@ window.addEventListener('keydown', ev => {
     ev.preventDefault(); if (resultsAt >= 0 && performance.now() / 1000 - resultsAt >= T.RESULTS_KEY_GUARD_SEC) { sfx.click(); actions.morning(''); } return; }
   if (g.screen !== 'night' || !g.night) return;
   const n = g.night;
+  if (ev.key === ' ' && launchHolds()) { ev.preventDefault(); if (!ev.repeat) launchPress(); return; }   // the launch (0.220.0): Space skips a logo or the title (a seen launch: all before the login); a held key once
   if (ev.key === 'Escape') { ev.preventDefault(); if (!ev.repeat) escKey(n); return; }   // T6 (#285): the one Esc handler (ui/layers.ts); a held key closes one window, not three and the pause
   if (!g.paused && !tutHolds() && turnWindowUp() && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); if (!ev.repeat && turnPress()) sfx.click(); return; }   // P4 (#283): her question answers to Enter and Space (the first pill: both are the lie), her reply is hurried by them
   if (tutHolds() && !g.paused) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tutGot(); } else ev.preventDefault(); return; }   // a Heads-up: Got it (#194); Esc is Got it too (T6: the stack)
@@ -2049,7 +2056,7 @@ function ptrZone(e: Element | null, cx: number, cy: number): PtrZone {
 const PTR_AOJ_LOGO = 17;   // the launch's title (aoj.js LAUNCH: 'title' from 17 s): from the Age of Judgment logo on, the sword
 ptrInit({
   zone: ptrZone,
-  wait: () => { const n = S.g.night; return !!n && (!!n.switching || (launchT() >= 0 && launchRate() > 1)); },   // input ignored everywhere: the alt-tab's blackout, the fast boot
+  wait: () => { const n = S.g.night, lt = launchT(); return !!n && (!!n.switching || (lt >= T.LAUNCH_FAST_FROM && lt < T.LAUNCH_SEC)); },   // input ignored everywhere: the alt-tab's blackout, the fast load (every night since 0.220.0)
   scale: () => { const p = presentScale(); return { k: p.k, dpr: p.dpr }; },
 });
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.pointer = { info: ptrInfo, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, ask: askHits, coach: coachHits }), sheet: (k: number) => ptrSheet(k).map(q => ({ name: q.name, url: q.c.toDataURL(), w: q.c.width, h: q.c.height, hot: q.hot })) };   // for the tests and the contact sheet

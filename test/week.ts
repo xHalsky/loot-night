@@ -94,7 +94,7 @@ ok([0, 1, 2, 3, 7].every(d => { S.g = initialState(); S.g.day = d; startNight();
 
 // --- the boys at 20:00: always their chat, never a voice note (#102, #108) ---
 n = night(0); ok(S.g.voice?.chat?.length === FIRST_CHAT.length && new Set(S.g.voice.chat.map(c => c[0])).size === 3 && S.g.voice?.date === 'Today 20:00', 'Monday: the boys\' chat, all three of them');
-ok(S.g.voice!.chat[0][0] === 'Billy' && S.g.voice!.chat[0][1] === "yo. realm's up" && S.g.voice!.chat.some(c => c[1].startsWith('night spawns are the worst')) && S.g.voice!.chat[S.g.voice!.chat.length - 1][1].startsWith("we're at the cathedral"), "Billy opens it: the realm's up; Mike ends it at the cathedral, no 11 sharp (#109, #272)");
+ok(S.g.voice!.chat[0][0] === 'Billy' && S.g.voice!.chat[0][1] === "yo. realm's up" && !S.g.voice!.chat.some(c => c[1].startsWith('night spawns')) && S.g.voice!.chat[S.g.voice!.chat.length - 1][1].startsWith("we're at the cathedral"), "Billy opens it: the realm's up; Mike ends it at the cathedral, no 11 sharp, night spawns cut in 0.220.0 (#109, #272)");
 { const end = chatAt(FIRST_CHAT, 99), mid = chatAt(FIRST_CHAT, 1.0); let t = 0; while (chatAt(FIRST_CHAT, t).shown < FIRST_CHAT.length) t += 0.05;
   ok(end.shown === FIRST_CHAT.length && !end.typing && mid.shown < FIRST_CHAT.length && t <= 1.4 * FIRST_CHAT.length, `the bubbles come one at a time with typing dots, all in by ${t.toFixed(1)} s`); }
 S.g = initialState(); S.g.day = 0; startNight(); ok(S.g.howto && !!S.g.voice, 'the night waits for it (howto)');

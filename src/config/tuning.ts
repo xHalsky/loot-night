@@ -237,15 +237,27 @@ export const T = {
   // starts the night before the launch ends; then the town fades in from black, dithered. Since #151 the developer's
   // logo holds 2 s longer (10.6 to 17; #153), so everything from the title on is 2 s later than it was (38 then).
   LAUNCH_SEC: 40, LAUNCH_FADE_SEC: 0.9, LAUNCH_SOUND_END: 42,
-  CHAT_LAUNCH_AT: [2.6, 5.0, 8.4, 10.2, 12.8, 23.4, 29.6, 33.4, 37.0], CHAT_LAUNCH_TYPING: 1.6,   // four to read while it boots (#133); none from 15 to 23 (the developer's scroller, the title's sounds); the last 3 s before the town (#135)
+  // The launch by stage (claude/loot-night-launch-skip.md, 0.220.0): the clock runs at a rate per stage, so the first boot
+  // is about 28 s and every night's load is LAUNCH_FAST_SEC. Stage bounds in launch seconds (they match render/page/aoj.js
+  // LAUNCH, with its login split at the Log in press) and how fast T runs in each (T seconds a real second).
+  LAUNCH_STAGES: [['desktop', 0, 3.2], ['engine', 3.2, 6.2], ['publisher', 6.2, 10.6], ['developer', 10.6, 17], ['title', 17, 25], ['login', 25, 30.4], ['load', 30.4, 40]] as [string, number, number][],
+  LAUNCH_RATE: { desktop: 1.6, engine: 2.0, publisher: 1, developer: 1, title: 1, login: 1.5 } as Record<string, number>,   // the load: LAUNCH_FAST_FROM to LAUNCH_SEC in LAUNCH_FAST_SEC
+  // a click or Space: a new player skips the two logos and the title to the next stage, a player who has seen the launch
+  // (the settings' `launch`, set when T first reaches the login) skips anything before the login to it. None in a stage's
+  // first LAUNCH_SKIP_GUARD_SEC (real); it lands with a LAUNCH_SKIP_DISSOLVE_SEC 8 x 8 Bayer dissolve and the music fades in
+  LAUNCH_SKIPPABLE: ['publisher', 'developer', 'title'], LAUNCH_SKIP_GUARD_SEC: 0.35, LAUNCH_SKIP_DISSOLVE_SEC: 0.2, LAUNCH_SKIP_MUSIC_FADE_SEC: 0.5,
+  // the first Monday's chat by stage: [stage, its dots start this many real s into the stage]; each lands CHAT_LAUNCH_TYPING
+  // real s later, but the last ('load', 0) lands with the town. A skip drops every bubble of the stages it jumps over not
+  // yet landed. Later nights: the dots start as the login fades in, bubbles land at CHAT_LOGIN_LAND real s (a fourth
+  // and more, CHAT_LOGIN_GAP after the one before)
+  CHAT_LAUNCH_STAGE: [['desktop', 0.2], ['engine', 0], ['publisher', 1.4], ['developer', 0.6], ['login', 0], ['load', 0]] as [string, number][],
+  CHAT_LAUNCH_TYPING: 1.6, CHAT_LOGIN_LAND: [1.6, 3.6, 5.6], CHAT_LOGIN_GAP: 2.0,
   // Every night after the first Monday starts from the login (#127, Paweł 2026-11-27): T starts at 25, a dithered fade in
   // from black over it, the sound from T 25 (the theme at its offset and the rain faded in)
   LAUNCH_LOGIN_AT: 25, LAUNCH_LOGIN_FADE_SEC: 0.6, LAUNCH_LOGIN_SOUND_FADE_SEC: 1.5,
-  // every night after the first (#149): the login and the typing at their pace, then from the Log in press the
-  // connecting, verified and the loading bar run fast, LAUNCH_FAST_FROM to LAUNCH_SEC in LAUNCH_FAST_SEC real seconds
-  // (the town in about 7.4 s after the chat comes up, not 15). The chat lands from CHAT_LOGIN_FROM to CHAT_LOGIN_TO,
-  // its last 3 real s before the town comes in.
-  LAUNCH_FAST_FROM: 30.4, LAUNCH_FAST_SEC: 2.0, CHAT_LOGIN_FROM: 26.6, CHAT_LOGIN_TO: 29.4,
+  // from the Log in press (every night since 0.220.0; later nights since #149) the connecting, verified and the loading
+  // bar run fast, LAUNCH_FAST_FROM to LAUNCH_SEC in LAUNCH_FAST_SEC real seconds; the theme plays on and fades out
+  LAUNCH_FAST_FROM: 30.4, LAUNCH_FAST_SEC: 2.0,
   // the fallen (#154): an enemy at 0 HP crumbles to the ground over DEATH_SEC (its iron pieces drop and pile up, then
   // its own pile of iron bones dithers in), lies there CORPSE_SEC, then dithers out over CORPSE_FADE_SEC
   DEATH_SEC: 0.9, CORPSE_SEC: 9, CORPSE_FADE_SEC: 1.2,

@@ -3,6 +3,34 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.220.0 (2026-12-09)
+
+The launch shorter, with skips (#315; `claude/loot-night-launch-skip.md`, which wins over aoj-world §7 and §7b and the 0.104.0
+fast boot for the launch). The first boot is the first thing a tester sits through.
+
+- **A rate per stage** (`launchRate`, `LAUNCH_STAGES`, `LAUNCH_RATE` in tuning): the desktop 1.6x, the DOS boot 2x, Halsky Labs,
+  Procrastination and the title 1x, the login to the Log in press 1.5x (faster typing), then the load in `LAUNCH_FAST_SEC` (2 s) on
+  every night, the first boot included. Measured in Chrome, no input: desktop 1.8, engine 1.5, publisher 4.5, developer 6.3, title 8.1,
+  login 3.6, load 2.2 s; **the town at 27.9 s** (was 40). Later nights: the town 5.7 s after the login fades in (was 7.4).
+- **Skips:** a click anywhere on the screen or Space (`launchPress`). A new player: Halsky Labs to Procrastination, Procrastination to the
+  title, the title to the login; the desktop, the DOS boot, the login and the load ignore it. A player who has seen the launch (the
+  settings' `launch`, rev 1, set when T first reaches the login): any stage before the login goes to it. Never in a stage's first
+  0.35 s, never on a key repeat; Enter adds nothing, Esc still pauses; no label. It lands with a 0.2 s 8 x 8 Bayer dissolve from the
+  last frame. Clicked through 1 s into each: the town at 12.7 s; a seen launch clicked at once: about 6 s.
+- **Sound:** a skip stops what sounds and fires nothing it jumped over; the theme and the rain pick up at the new T, faded in over
+  0.5 s. Above 1x the theme no longer resyncs to T (at 1.5x the 0.1 s rule would restart it about five times a second) and fades out
+  over the load, every night, so its last chord no longer lands with the town.
+- **The chat by stage** (`CHAT_LAUNCH_STAGE` replaces `CHAT_LAUNCH_AT`): six bubbles, each's dots a set real time into its stage, no two
+  within 1.6 s (1.8, 3.6, 6.5, 10.1, 23.9, 27.9 s with no skip); a skip drops the jumped stages' bubbles not yet landed, half-typed ones
+  too. Mike's DOS-boot line is now "launching. never skipping this intro"; cut: Billy's patch notes, Lance's healer nerf, Billy's night
+  spawns. Later nights (`CHAT_LOGIN_LAND`): the dots start at the login's fade in, the three land 1.6, 3.6 and 5.6 real s in.
+- The pointer's hourglass now shows in the load only (it showed whenever the clock ran fast).
+- Gameplay untouched: seeded sims (good and idle, seeds 1 to 3, a 3-night run) byte for byte the same. `npm test` 65 of 65
+  (`test/launch.ts` rewritten for the rates, the chat by stage and the skips; `test/say.ts`, `test/week.ts` for the cut line).
+  `test/launch.py` adds the skips with the real mouse and Space at every stage at 0.1 and 1 s, a held Space, nothing from a skipped
+  stretch firing, the seen flag and a seen launch's click in the desktop; it passes (its "every sound decoded" check passes again).
+  `test/hold.py` and `test/week.py` updated for the shorter times. Review media: `test/scripts/launch_review.py`.
+
 ## 0.219.0 (2026-12-09)
 
 Act 3, the Iron Saint (Issue E, #314; `claude/loot-night-biomes.md` section 5). Built in one go with 0.218.0 (they share the renderer file and the

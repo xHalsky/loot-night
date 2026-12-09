@@ -12,7 +12,8 @@ import { S, N, initialState } from '../src/core/state';
 import { startNight, endNight } from '../src/systems/night';
 import { FIRST_CHAT } from '../src/data/voice';
 import { chatDown } from '../src/systems/week';
-import { updateLaunch, launchT, launchHolds, launchChatAt, launchChatTime, skipLaunch, launchSkipped, launchRate } from '../src/systems/launch';
+import { launchAdvance, updateLaunch, launchT, launchHolds, launchChatAt, firstChatAt, loginChatAt, skipLaunch, launchSkipped, launchRate, launchPress, launchStage, launchJumps } from '../src/systems/launch';
+import { launchSeenPref, setLaunchSeen } from '../src/ui/prefs';
 import { stepLaunchSheet, LAUNCH_JUMP_SEC } from '../src/systems/launchSheet';
 
 let fails = 0;
@@ -49,28 +50,30 @@ S.g = initialState(); S.g.day = 0; startNight();
 ok(!!S.g.voice?.launch && S.g.voice.chat === FIRST_CHAT && S.g.howto, 'the first Monday: the boys\' first chat with the launch');
 const run = (sec: number, dt = 1 / 60) => { for (let k = 0; k < Math.round(sec / dt); k++) updateLaunch(dt); };
 run(0.5);
-ok(Math.abs(launchT() - 0.5) < 0.02 && launchHolds(), 'its clock runs from when the chat comes up; it holds the night');
+ok(Math.abs(launchT() - 0.5 * 1.6) < 0.03 && launchHolds(), 'its clock runs from when the chat comes up (the desktop at 1.6); it holds the night');
 const n = N(), clock0 = n.clock;
 S.g.paused = true; run(3); S.g.paused = false;
-ok(Math.abs(launchT() - 0.5) < 0.02, 'pause stops it');
-// the chat paced to it: eight bubbles (#133: four to read while it boots; #135: Mike's Tab tip gone, the How-to cards
-// teach it), each after 1.6 s of the typing dots, none over the developer's scroller and the title's heavy sounds (15 to 23 s), the last 3 s
-// before the town comes in (#135)
-const at = T.CHAT_LAUNCH_AT;
-ok(at.length === FIRST_CHAT.length && at.join() === '2.6,5,8.4,10.2,12.8,23.4,29.6,33.4,37' && T.CHAT_LAUNCH_TYPING === 1.6, 'one arrival time per bubble');
-ok(at.every((a2, k) => k === 0 || a2 - T.CHAT_LAUNCH_TYPING >= at[k - 1]), 'each one types after the one before has landed');
-ok(!at.some(a2 => a2 > 15 && a2 - T.CHAT_LAUNCH_TYPING < 23.4 - T.CHAT_LAUNCH_TYPING), 'nothing lands on the developer\'s scroller or the title (15 to 23 s)');
-const loginReal = (t: number) => t <= T.LAUNCH_FAST_FROM ? t - T.LAUNCH_LOGIN_AT : T.LAUNCH_FAST_FROM - T.LAUNCH_LOGIN_AT + (Math.min(t, T.LAUNCH_SEC) - T.LAUNCH_FAST_FROM) / launchRate(T.LAUNCH_FAST_FROM, T.LAUNCH_LOGIN_AT);   // a login night's T in real seconds (#149)
-ok(Math.abs(T.LAUNCH_SEC - at[at.length - 1] - 3) < 1e-9 && Math.abs(loginReal(T.LAUNCH_SEC) - loginReal(T.CHAT_LOGIN_TO) - 3) < 1e-9, 'the chat ends 3 real s before the town comes in (the first Monday and the login nights)');
-ok(!FIRST_CHAT.some(c => /tab to excel/i.test(c[1])) && FIRST_CHAT[FIRST_CHAT.length - 1][1].startsWith("we're at the cathedral"), 'no Tab tip (the How-to cards have it); Mike\'s "we\'re at the cathedral" is the last (#272)');
-const shownAt = (s: number) => launchChatAt(FIRST_CHAT, s);
-ok(shownAt(0.9).shown === 0 && shownAt(0.9).typing === null && shownAt(1.1).typing === 'Billy' && shownAt(2.61).shown === 1, 'Billy types from 1.0 s, his bubble lands at 2.6');
-ok(shownAt(4.0).typing === 'Mike' && shownAt(12.81).shown === 5, 'four lines to read while it boots, all in by 12.8 s');
-ok(shownAt(22).shown === 5 && shownAt(22).typing === 'Lance' && shownAt(23.41).shown === 6, 'Lance\'s at 23.4, clear of the title\'s sounds');
-ok(shownAt(28.5).typing === 'Lance' && shownAt(29.61).shown === 7, 'Lance types while the nine stars go in (27.9 to 28.9 s), lands at 29.6');
-ok(shownAt(33.39).shown === 7 && shownAt(33.41).shown === 8 && shownAt(36.99).shown === 8 && shownAt(37.01).shown === 9 && shownAt(38).typing === null, 'Billy\'s "night spawns" line lands at 33.4, Mike\'s "we\'re at the cathedral" at 37.0, the last');
-run(39.4);
-ok(launchT() > 39.85 && launchT() < 40 && launchHolds() && !!S.g.voice, 'just before 40 s: still loading, the chat still up');
+ok(Math.abs(launchT() - 0.5 * 1.6) < 0.03, 'pause stops it');
+// 0.220.0 (claude/loot-night-launch-skip.md): a rate per stage; the stages' real lengths and the whole first boot
+const realIn = (k: string) => { const [, a2, b2] = T.LAUNCH_STAGES.find(x => x[0] === k)!; return (b2 - a2) / launchRate((a2 + b2) / 2); };
+const want0: Record<string, number> = { desktop: 2.0, engine: 1.5, publisher: 4.4, developer: 6.4, title: 8.0, login: 3.6, load: 2.0 };
+ok(Object.entries(want0).every(([k, r]) => Math.abs(realIn(k) - r) < 1e-9), 'the stages in real s: ' + Object.keys(want0).map(k => `${k} ${realIn(k).toFixed(1)}`).join(', '));
+ok(Math.abs(Object.values(want0).reduce((x, y) => x + y) - 27.9) < 1e-9, 'the first boot: about 28 s (27.9) to the town');
+ok(launchRate(41) === 1 && launchRate(-1) === 1, '1 before and after');
+const PAGE = runInNewContext(src.slice(src.indexOf('const LAUNCH = ['), src.indexOf('\n', src.indexOf('const LAUNCH = ['))) + '\nLAUNCH') as [string, number, number][];
+ok(T.LAUNCH_STAGES.slice(0, 5).every(([k, a2, b2], i) => PAGE[i][0] === k && PAGE[i][1] === a2 && PAGE[i][2] === b2) && PAGE.find(x => x[0] === 'login')![1] === 25, 'the stages match the page\'s LAUNCH (its login split at the Log in press)');
+// the chat by stage: six bubbles (three cut), Mike's line new; none lands within 1.6 s of another; the last with the town
+ok(FIRST_CHAT.length === 6 && FIRST_CHAT[1][1] === 'launching. never skipping this intro' && T.CHAT_LAUNCH_STAGE.length === 6, 'six bubbles, Mike\'s new line');
+ok(!FIRST_CHAT.some(c => /patch notes|nerfed|night spawns|tab to excel/i.test(c[1])) && FIRST_CHAT[5][1].startsWith("we're at the cathedral"), 'the cut lines gone; Mike\'s "we\'re at the cathedral" the last (#272)');
+const real0 = (t2: number) => { let r = 0; for (const [, a2, b2] of T.LAUNCH_STAGES) { if (t2 <= a2) break; r += (Math.min(t2, b2) - a2) / launchRate((a2 + b2) / 2); } return r; };
+const lands = FIRST_CHAT.map((_, k) => real0(firstChatAt(k)[1]));
+ok(lands.every((l, k) => k === 0 || l - lands[k - 1] >= 1.6 - 1e-9), 'no two land within 1.6 real s: ' + lands.map(l => l.toFixed(1)).join(', '));
+ok(firstChatAt(5)[1] === T.LAUNCH_SEC && firstChatAt(1)[1] > 6.2 && firstChatAt(1)[1] < 6.4, 'Mike\'s DOS-boot bubble lands early in Halsky Labs; the last with the town');
+const shownAt = (s2: number) => launchChatAt(FIRST_CHAT, s2);
+ok(shownAt(0.2 * 1.6 - 0.01).typing === null && shownAt(0.2 * 1.6 + 0.01).typing === 'Billy' && shownAt(1.8 * 1.6 + 0.01).lines.length === 1, 'Billy types 0.2 s into the desktop, lands at 1.8 s');
+ok(shownAt(22).lines.length === 4 && shownAt(25.01).typing === 'Lance' && shownAt(30.39).lines.length === 5 && shownAt(39.99).typing === 'Mike' && shownAt(40).lines.length === 6, 'the login: Lance, then Mike types through the load and lands with the town');
+{ let k2 = 0; while (launchAdvance(launchT(), 1 / 60) < 40 && k2++ < 5000) updateLaunch(1 / 60); }
+ok(launchT() > 39.5 && launchT() < 40 && launchHolds() && !!S.g.voice, 'just before 40 s: still loading, the chat still up');
 ok(n.clock === clock0, 'the night\'s clock waits all through it');
 ok(!n.log.some(l => l.text.startsWith('Welcome to Age of Judgment')), 'no welcome line before the town is in');
 run(0.2);
@@ -92,31 +95,70 @@ ok(!!v && v.launch === 'login' && v.date === 'Monday, again' && launchT() >= T.L
 ok([1, 2, 3, 4, 5, 6].every(d => { const w = fromLogin(() => { S.g = initialState(); S.g.day = d; }); return w?.launch === 'login' && w.chat.length === 3 && launchT() >= 25 && launchT() < 25.1; }), 'Tuesday to Sunday: their three bubbles with the launch from the login');
 v = fromLogin(() => { S.g = initialState(); S.g.day = 7; });
 ok(!!v && v.launch === 'login' && v.chat.length === 0, 'week two: the login plays (no news from the boys, only the loading pill)');
-// the chat spread evenly from 26.6 to 29.4 s (before Log in is pressed at 30.0), each after up to 1.6 s of typing
+// later nights: the dots start as the login fades in, the three land 1.6, 3.6 and 5.6 real s in (the last with the town); a replay's fourth 2 s after
 S.g = initialState(); S.g.day = 1; startNight(); run(1 / 60);
-const chat3 = S.g.voice!.chat, at3 = (s: number) => launchChatAt(chat3, s, T.LAUNCH_LOGIN_AT);
-ok(at3(25.01).typing === chat3[0][0] && at3(26.59).shown === 0 && at3(26.61).shown === 1, 'the first lands at 26.6 (typing from the start)');
-ok(at3(27.99).shown === 1 && at3(28.01).shown === 2 && at3(29.39).shown === 2 && at3(29.41).shown === 3, 'then 28.0 and 29.4');
-ok(T.CHAT_LOGIN_TO < T.LAUNCH_FAST_FROM, 'all of it lands before the fast part (none flies by unread)');
-const rep = ['a', 'b', 'c', 'd'].map(x => [x, x] as [string, string]);
-ok(Math.abs(launchChatTime(1, 4, 25) - (26.6 + 2.8 / 3)) < 1e-9 && launchChatTime(3, 4, 25) === 29.4, 'the replay\'s four: 26.6, 27.5, 28.5 and 29.4');
-ok(launchChatAt(rep, 29.41, 25).shown === 4, 'all in by 29.4');
-// the fast boot (#149, Paweł 2026-11-28): the login and the typing at their pace, then from the Log in press the
-// connecting, verified and the loading bar in LAUNCH_FAST_SEC; the first Monday at its own pace all through
-ok(launchRate(27, 25) === 1 && launchRate(30.3, 25) === 1 && Math.abs(launchRate(32, 25) - (40 - 30.4) / 2) < 1e-9 && launchRate(40, 25) === 1, 'later nights: 1x through the typing, fast from 30.4 to the town, 1x after');
-ok([5, 20, 30.4, 32, 39].every(t2 => launchRate(t2, 0) === 1), 'the first Monday: 1x all through (the long boot sets the mood)');
-ok(T.LAUNCH_FAST_FROM > 30.35 && T.LAUNCH_FAST_FROM < 30.6, 'the fast part starts once the Log in button is up again (pressed 30.0 to 30.35)');
+const chat3 = S.g.voice!.chat, at3 = (s2: number) => launchChatAt(chat3, s2, T.LAUNCH_LOGIN_AT);
+const lreal = (t2: number) => t2 <= 30.4 ? (t2 - 25) / 1.5 : 3.6 + (Math.min(t2, 40) - 30.4) / launchRate(35) + Math.max(0, t2 - 40);
+ok([0, 1, 2].every(k => Math.abs(lreal(loginChatAt(k)[1]) - [1.6, 3.6, 5.6][k]) < 1e-9), 'the three land 1.6, 3.6 and 5.6 real s in');
+ok(at3(25.001).typing === chat3[0][0] && at3(loginChatAt(0)[1]).lines.length === 1 && at3(39.99).lines.length === 2 && at3(40).lines.length === 3, 'typing from the fade in; the last lands with the town');
+ok(Math.abs(lreal(loginChatAt(3)[1]) - 7.6) < 1e-9, 'a replay\'s fourth lands 2 s after the town (7.6 s in)');
+// the load (every night): the Log in press to the town in LAUNCH_FAST_SEC; the login's typing at 1.5
+ok(Math.abs(launchRate(27) - 1.5) < 1e-9 && Math.abs(launchRate(32) - (40 - 30.4) / 2) < 1e-9 && launchRate(40) === 1 && launchRate(2) === 1.6 && launchRate(5) === 2 && launchRate(8) === 1, 'rates: desktop 1.6, DOS 2, logos and title 1, login 1.5, the load 4.8, 1 after');
 const lc0 = N().clock, r0 = launchT(); let real = 0;
 while (launchHolds() && real < 20) { updateLaunch(1 / 60); real += 1 / 60; }
-const want = T.LAUNCH_FAST_FROM - r0 + T.LAUNCH_FAST_SEC;
-ok(Math.abs(real - want) < 0.05 && want < 8, `the town in ${real.toFixed(2)} real s from the chat coming up (was 15)`);
+ok(Math.abs(real - 5.6) < 0.05, `later nights: the town in ${real.toFixed(2)} real s from the fade in (5.6; was 7.4)`);
 ok(N().clock === lc0, 'the night\'s clock waits all through it');
 run(0.2);
 ok(!launchHolds() && N().log.some(l => l.text.startsWith('Welcome to Age of Judgment')) && !!S.g.voice, 'at 40 s: the welcome, Let\'s go up');
 chatDown(); ok(!S.g.voice && S.g.howto === false, 'Let\'s go: the night runs (no How-to cards since 0.129)');
 // its sound: nothing before T 25 fires (the stepper starts at the login's T); the fast part's frames are not jumps
-fired = []; for (t = 25; t < 41;) { const r = launchRate(t, 25), d = (rnd() < 0.03 ? 0.1 : 1 / 60) * r; stepLaunchSheet(sorted, t, t + d, (at, cue) => fired.push([at, cue]), r); t += d; }
+fired = []; for (t = 25; t < 41;) { const r = launchRate(t), d = (rnd() < 0.03 ? 0.1 : 1 / 60) * r; stepLaunchSheet(sorted, t, t + d, (at, cue) => fired.push([at, cue]), r); t += d; }
 ok(fired.length > 0 && fired.every(([at2]) => at2 > 25) && fired.length === sheet.sound.filter(([at2]) => at2 > 25).length, `from the login: the ${fired.length} cues after 25 s fire at the fast pace, none before`);
+
+// --- the skips (0.220.0): a new player, stage by stage; the guard; a seen launch to the login; the chat's drops ---
+const fresh = (seen: boolean) => setLaunchSeen(seen ? 1 : 0);
+const go = (t0: number) => { S.g = initialState(); S.g.day = 0; startNight(); run(1 / 60); while (launchT() < t0) updateLaunch(1 / 60); };
+const stageName = () => T.LAUNCH_STAGES[launchStage(launchT())]?.[0];
+fresh(false);
+{   // new player
+  const res: string[] = [];
+  for (const [k, a2] of T.LAUNCH_STAGES) {
+    go(a2 + 1e-6);
+    for (const w of [0.1, 1]) {
+      const st0 = stageName(); let r = 0; while (r < w - 1e-9) { updateLaunch(1 / 60); r += 1 / 60; }
+      if (stageName() !== st0) { res.push(`${k}@${w}: left by itself`); continue; }
+      const did = launchPress(); res.push(`${k}@${w}:${did ? 'skip' : '-'}`);
+      if (did) break;
+    }
+  }
+  const want1 = ['desktop@0.1:-', 'desktop@1:-', 'engine@0.1:-', 'engine@1:-', 'publisher@0.1:-', 'publisher@1:skip', 'developer@0.1:-', 'developer@1:skip', 'title@0.1:-', 'title@1:skip', 'login@0.1:-', 'login@1:-', 'load@0.1:-', 'load@1:-'];
+  ok(JSON.stringify(res) === JSON.stringify(want1), 'a new player: only the logos and the title skip, never in their first 0.35 s: ' + res.join(' '));
+  fresh(false); go(10); run(0.5); launchPress(); ok(Math.abs(launchT() - 10.6) < 1e-9, 'Halsky Labs goes to Procrastination (T 10.6)');
+  run(0.5); launchPress(); ok(Math.abs(launchT() - 17) < 1e-9, 'Procrastination to the title (T 17)');
+  run(0.3); ok(!launchPress() && launchT() < 17.5, 'not again within 0.35 s of the stage starting');
+  run(0.1); ok(launchPress() && launchT() === 25 && launchJumps() === 3, 'the title to the login (T 25)');
+  ok(launchSeenPref(), 'the login reached: the launch is seen (the settings)');
+  fresh(false); go(1); while (launchT() < 25) updateLaunch(1 / 60); ok(launchSeenPref(), '...also when the login is reached with no skip');
+}
+// clicked through: the chat drops what the skips jumped over
+fresh(false);
+S.g = initialState(); S.g.day = 0; startNight(); run(1 / 60);
+let clicks = 0, realT = 0; while (launchHolds() && realT < 60) { updateLaunch(1 / 60); realT += 1 / 60; if (launchPress()) clicks++; }
+const got = launchChatAt(FIRST_CHAT, 40).lines.map(l => l[1]);
+ok(clicks === 3 && realT > 9 && realT < 13, `a new player clicking all through: 3 skips, the town in ${realT.toFixed(1)} s (about 11)`);
+ok(got.length === 4 && got[0] === "yo. realm's up" && got[1].startsWith('launching') && got[2].startsWith('in. arkbishop') && got[3].startsWith("we're at the cathedral"), 'Lance\'s Halsky Labs bubble and Billy\'s developer bubble never come (half-typed ones too): ' + got.join(' | '));
+// a seen launch: a click in the desktop lands on the login; only the two login bubbles come
+fresh(true);
+S.g = initialState(); S.g.day = 0; startNight(); run(0.5);
+ok(launchPress() && launchT() === 25, 'a seen launch: a click in the desktop goes to the login (T 25)');
+let rt2 = 0; while (launchHolds() && rt2 < 20) { updateLaunch(1 / 60); rt2 += 1 / 60; }
+const got2 = launchChatAt(FIRST_CHAT, 40).lines.map(l => l[1]);
+ok(got2.length === 2 && got2[0].startsWith('in. arkbishop') && got2[1].startsWith("we're at the cathedral") && Math.abs(rt2 + 0.5 - 6.1) < 0.1, `only the two login bubbles; the town ${(rt2 + 0.5).toFixed(1)} s from the start (about 6)`);
+fresh(true); S.g = initialState(); S.g.day = 0; startNight(); run(0.2);
+ok(!launchPress() && launchT() < 1, 'not in its first 0.35 s either');
+// the sound over a skip: the sound driver stops what plays and steps from the new T (lastT = T), so nothing the skip passed fires
+fired = []; stepLaunchSheet(sorted, 10.6 - 1e-6, 10.6 + 1 / 60, (at2, cue) => fired.push([at2, cue]));
+ok(fired.length === 0 || fired.every(([at2]) => at2 >= 10.6), 'after a skip to 10.6 nothing before 10.6 fires');
 
 console.log(fails ? `${fails} FAILED` : 'all passed');
 process.exit(fails ? 1 : 0);

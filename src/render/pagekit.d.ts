@@ -17,6 +17,7 @@ declare module 'virtual:pagekit' {
     missingGlyphs(): [string, number][];
     launch(t: number): HTMLCanvasElement | null;
     ditherBlack(c: HTMLCanvasElement, a: number): void;
+    ditherFrom(c: HTMLCanvasElement, old: HTMLCanvasElement, k: number): HTMLCanvasElement;
     launchSheet(): { sound: [number, string, string][]; loops: [string, number, number, number, number][]; music: { cue: string; at: number; end: number; parts: [number, number, string][] }; end: number };
     battleArea(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string; mask?: (x: number, y: number) => boolean }[] };
     panel(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; nope?: { x: number; y: number; w: number; h: number }[] };
