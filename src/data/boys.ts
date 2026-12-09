@@ -19,7 +19,7 @@ export const BOYS_LINES: Partial<Record<BoysTrigger, Say[][]>> = {
     [['Billy', 'one more upgrade.'], ['Mike', 'no.'], ['Billy', 'one more.']],
   ],
   late: [[['Billy', "dead or alive you're coming to the raid"]]],   // you didn't come when they called
-  cleanTab: [[['Lance', "it's all in the reflexes"]]],   // she came in and saw Excel
+  cleanTab: [[['Lance', 'spreadsheets. very convincing, dutch']]],   // she came in and saw Excel
   raidLate: [[['Lance', "i'm too old for this"]]],   // Raid night? from 23:00
   raidUnlock: [[['Mike', "siege on saturday. bring pots. don't be late"]]],   // Raid night? is open (Goodwill)
   herVisit: [[['Billy', 'afk 5 min. real life aggro.']]],   // she's on her way to your door

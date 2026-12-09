@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.217.2 (2026-12-09)
+
+The boys never advise on a girlfriend (#311; Paweł approved the four rewrites). They may tease his schemes; they never tell him how to
+handle her. Text only:
+
+- `voice.ts` Monday: "and careful with her tonight, they mostly come at night" is now "night spawns are the worst. all of them".
+- `voice.ts` Friday: "if she texts 'come to bed' it's a trap. or is it" is now "friday. dutch is on thin ice. again".
+- `voice.ts` Saturday: "siege night. does she know it's siege night?" is now "siege night. dutch has no plan. as usual".
+- `boys.ts` cleanTab: "it's all in the reflexes" is now "spreadsheets. very convincing, dutch".
+
+The borderline lines listed on #311 (Lance's "your mic is on. we hear her tv.", the party's cover lines) are left as they were. Party
+lines check 0 failures (the pool is unchanged), sims byte for byte the same, `npm test` 65 of 65 (`test/week.ts` now looks for the new Monday line).
+
 ## 0.217.1 (2026-12-09)
 
 Week-one cliffhanger, third bubble reworded (Paweł's request on #312). Mike's last line is now "dutch probably already thinking of
