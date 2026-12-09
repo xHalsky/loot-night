@@ -169,11 +169,12 @@ optional promise tag on the sweet one. Every answer 26 characters or fewer. Draw
   cost; `RUDE_DELAY_SEC`; the headset; the walk-by from the RPG; the catch during an aside; the caps; each promise kept
   and broken; the week's counts), `test/lapsit.ts`. Browser: `test/herasides.py`.
 
-## 7. Open (Paweł's, after the playtests)
+## 7. Paweł's answers (2026-12-09)
 
-- If 30 s of peace makes rude the default in fights: `RUDE_DELAY_SEC` is the knob.
-- Whether the snack run gets an aside (left out).
-- The pools' wording.
+- **`RUDE_DELAY_SEC` stays 30 s** for the playtests and is judged after them. Every answer goes in the playtest log (`answer`
+  {where, k, hot}), so the logs show whether rude becomes the default in hard fights.
+- **The snack run gets no aside:** it stays a quick moment, take the plate or not.
+- **The pools' wording waits for Paweł's own pass.** The lines stay as written (and as rewritten in 0.230.0) until then.
 
 ## As built
 
@@ -195,17 +196,17 @@ Filled in as each part lands (0.226.0 the table; 0.227.0 the pool; 0.228.0 the a
   is over); the tea run keeps the snack run's other rules (the cans on the desk still cost a can; ignored, "Fine. I'll drink it.");
   her check of a bed promise comes as a toast, she does not get up for it. The counts sit in the save as `herWeek` (`week`,
   `rude`, `bedKept`, `bedBroken`).
-- **Lines that don't fit the new trades or the guardrails** (flagged for Paweł, not rewritten):
-  - Chat, "Do you still love me when I snore?": the rude pill "You snore?" reads kind (he didn't notice), so a player may
-    pick it as sweet and pay Mood -4.
-  - Chat, "Should we get a plant for the balcony?": the rude pill "They always die" can read as the joke on her (her plants).
-  - Chat, "What should we eat tomorrow?": the meh pill "Pizza again?" reads as a jab at her choice.
-  - Lean-in, "Do I look cute in this?": the rude pill "Is that my shirt?" reads cute, not rude.
-  - Lean-in, "Did you miss me?": the meh pill "You were gone?" reads ruder than the rude "I was busy."
-  - Lean-in, "Are you coming to bed soon?": the sweet pill "Five more minutes, I promise." sounds like the walk-by's `bed`
-    promise but is not one (the lean-in is not in the pool), so she never collects it.
-  - Lap sit, "Is that gold? Are we rich?": the rude pill "It is pretend gold, babe." talks down to her (guardrail 1: never her
-    intelligence).
-  - The guild chat in the lean-in (`lap.ts`): "selling: girlfriend patience potions, 5g" (nag coding, guardrail 3) and "bro is
-    AFK, his girl is in the way" (her as the obstacle).
-  - Not in this pool, for the Jessie batch: the turn's pill "Can't. The Q4 report's due." shows "Q4" to the player.
+- **0.230.0, the lines that didn't fit the new trades or the guardrails,** rewritten by the build chat on Paweł's word
+  (2026-12-09: "use own judgement"; his own pass comes later). Old -> new:
+  - Chat, "What should we eat tomorrow?", meh: "Pizza again?" (a jab at her) -> "Pizza, I guess".
+  - Chat, "Do you still love me when I snore?", rude: "You snore?" (read kind) -> "Why do you think I stay up?".
+  - Chat, "Should we get a plant for the balcony?", rude: "They always die" (the joke could land on her) -> "Plants do not drop loot".
+  - Lean-in, "Do I look cute in this?", rude: "Is that my shirt?" (read cute) -> "Later. I am mid-fight.".
+  - Lean-in, "Did you miss me?", meh: "You were gone?" (ruder than the rude one) -> "Sure, a bit.".
+  - Lean-in, "Are you coming to bed soon?", sweet: "Five more minutes, I promise." (a promise she never collects) -> "Soon. Keep
+    it warm for me.".
+  - Lap sit, "Is that gold? Are we rich?", rude: "It is pretend gold, babe." (talked down to her) -> "Shh. I am counting it.".
+  - The lean-in's guild chat: "selling: girlfriend patience potions, 5g" (nag coding) -> "selling: excuses, 5g. bulk price for
+    Dutch"; "bro is AFK, his girl is in the way" (her as the obstacle) -> "bro is AFK. good for him".
+  - The first night's turn pill: "Can't. The Q4 report's due." -> "Can't. The quarterly report's due." (the player never reads
+    "Q4"; the global rename is the Jessie batch's).

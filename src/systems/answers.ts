@@ -13,6 +13,7 @@ import { addMood, moodTxt } from './meters';
 import { toastAs } from '../core/fx';
 import { sfx } from '../ui/audio';
 import { noteRude } from './promises';
+import { plog } from './plog';
 const toast = toastAs('HER');
 
 export const SWEET = 0, MEH = 1, RUDE = 2, SILENT = 3;
@@ -49,7 +50,8 @@ export function applyAnswer(k: AnswerKind, where: AnswerWhere, n: number, promis
   if (k === SWEET) sfx.kiss(); else if (k === RUDE || k === SILENT) sfx.bad(); else sfx.click();
   toast(`"${line}" ${moodTxt(d)}.`, k === SWEET ? '#ff9ab8' : k === MEH ? '#ffb07a' : '#ff8a80');
   if (k === RUDE) { leaveAlone(); noteRude(); }   // she remembers it (§4b): the week's count
-  void where;
+  const nt = N(), hot = nt.enemies.some(e => (e.wind ?? 0) > 0 && e.hp > 0) || nt.floorLoot.some(l => l.entry.kind === 'item' && l.entry.item.rarity === 'legendary');
+  plog('answer', { where, k: ['sweet', 'meh', 'rude', 'silent'][k], hot });   // the playtests: is rude becoming the default in fights? (RUDE_DELAY_SEC is the knob)
   return line;
 }
 

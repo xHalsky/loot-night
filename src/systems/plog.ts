@@ -84,6 +84,7 @@ export function plogExport() {
  *   drop {rar, up (an upgrade for a hero), ilvl, why}; equip {slot, rar, up, ilvl}; legend {why, drops}; set {set, pieces}
  *   visit {kind, cue (s from the first footstep to the door), hid (Excel was up)}; visit_end {kind, out: hidden|answered|caught|forgiven|...}
  *   catch {kind, warn (s from the first cue), hid, tell}; unplug {mood}
+ *   answer {where: aside|chat|lapsit|lean, k: sweet|meh|rude|silent, hot (a boss winding up or a legendary on the floor)} (0.230.0: how often testers pick rude)
  *   ease {step, what}; grace {kept_items, kept_gold}
  *   night_end {ending, stars, depth, deep, unseen, sweet, secs, wipes, catches}; tap {q: hard|next, v}
  *   cliff {step: shown|end} (the week-one cliffhanger, #312: n 6, c the Sunday's end clock)

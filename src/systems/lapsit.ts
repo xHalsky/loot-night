@@ -18,7 +18,7 @@ export const LAP_SIT_QS: LapSitQ[] = [
   { q: 'Which one is you? The one with the shield?', a: ['Yep. I protect everyone.', 'The knight.', 'Shh, boss fight.'] },
   { q: 'What does the purple one do?', a: ['Magic. Like you.', 'Fire, mostly.', 'Stop pointing at the screen.'] },
   { q: 'Can I name the next sword?', a: ['Only after you.', 'Sure, whatever.', 'No. It has stats.'] },
-  { q: 'Is that gold? Are we rich?', a: ['Rich in you.', 'Kind of.', 'It is pretend gold, babe.'] },
+  { q: 'Is that gold? Are we rich?', a: ['Rich in you.', 'Kind of.', 'Shh. I am counting it.'] },
   { q: 'Why is everyone so angry in there?', a: ['They are jealous of you.', 'It is a dungeon.', 'You are blocking the healer.'] },
   { q: 'Do I get loot for sitting here?', a: ['You ARE the loot.', 'No.', 'You get a talk about aggro.'] },
 ];

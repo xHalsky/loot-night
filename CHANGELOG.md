@@ -3,6 +3,27 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.230.0 (2026-12-09)
+
+Her lines that didn't fit the answer table or the guardrails, rewritten, and every answer in the playtest log (#328, #327). Pawel decided: rewrite them with my own
+judgement; his own pass comes later. Text only.
+
+- **The chat:** "Pizza again?" -> "Pizza, I guess" (meh, no jab at her); "You snore?" -> "Why do you think I stay up?" (a rude
+  pill that is rude, on him); "They always die" -> "Plants do not drop loot" (the joke on him, not her plants).
+- **The lean-in:** "Is that my shirt?" -> "Later. I am mid-fight." (rude reads rude); "You were gone?" -> "Sure, a bit." (meh
+  no ruder than rude); "Five more minutes, I promise." -> "Soon. Keep it warm for me." (no promise she would never collect). Its
+  guild chat: "selling: girlfriend patience potions, 5g" -> "selling: excuses, 5g. bulk price for Dutch"; "bro is AFK, his girl
+  is in the way" -> "bro is AFK. good for him".
+- **The lap sit:** "It is pretend gold, babe." -> "Shh. I am counting it." (no talking down to her).
+- **The first night's turn:** "Can't. The Q4 report's due." -> "Can't. The quarterly report's due." (the player never reads
+  "Q4"; the rest of the rename is the Jessie batch's).
+- #327 closes: no player text says "Patience" any more (her panel's tooltip key keeps the code name; Lance's "out of mana. and
+  patience" is his own).
+- **The playtest log** gains `answer` {where: aside, chat, lapsit or lean; k: sweet, meh, rude or silent; hot: a boss winding up or a
+  legendary on the floor}, so the playtests show whether rude becomes the default in hard fights (Pawel 2026-12-09: keep
+  `RUDE_DELAY_SEC` at 30 s and judge it after the playtests).
+- Sims byte for byte the same as 0.229.0.
+
 ## 0.229.0 (2026-12-09)
 
 Her answers, part 4 of 4: promises and her memory of rude answers (#326; `claude/loot-night-her-asides.md` §4 and §4b).

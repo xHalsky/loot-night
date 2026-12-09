@@ -19,15 +19,15 @@ export interface LapQ { q: string; a: [string, string, string] }   // [sweet, me
 export const LAP_QS: LapQ[] = [
   { q: 'Do you love me more than your elf?', a: ['More than all my loot.', 'Depends on her stats.', 'Shh, boss fight.'] },
   { q: 'What are you playing, babe?', a: ['Something boring. You are way more fun.', 'Just a game.', 'Can you move? I cannot see.'] },
-  { q: 'Do I look cute in this?', a: ['You look amazing.', 'Sure.', 'Is that my shirt?'] },
-  { q: 'Did you miss me?', a: ['Every second.', 'You were gone?', 'I was busy.'] },
+  { q: 'Do I look cute in this?', a: ['You look amazing.', 'Sure.', 'Later. I am mid-fight.'] },
+  { q: 'Did you miss me?', a: ['Every second.', 'Sure, a bit.', 'I was busy.'] },
   { q: 'Guess what I am thinking.', a: ['That I am the luckiest guy alive.', 'Food?', 'That I should log off? No.'] },
-  { q: 'Are you coming to bed soon?', a: ['Five more minutes, I promise.', 'Maybe.', 'After this floor. And the next.'] },
+  { q: 'Are you coming to bed soon?', a: ['Soon. Keep it warm for me.', 'Maybe.', 'After this floor. And the next.'] },
   { q: 'Can I stay here a bit?', a: ['Always. Best view in the house.', 'I guess.', 'You are blocking the healer.'] },
 ];
 let lastLap = -999;
-const GUILD = [['xXBartekXx', 'who is that?? 👀'], ['Kubson', 'bro is AFK, his girl is in the way'], ['Ania_Heals', 'tell her I said hi!'], ['LeeroyPL', 'tank stopped moving, everyone ok?'],
-  ['Wiktor', 'screenshot or it did not happen'], ['GoldSeller99', 'selling: girlfriend patience potions, 5g'], ['Zbyszek', 'gg, he is gone'], ['DarkLord2009', 'imagine having a gf lol']];
+const GUILD = [['xXBartekXx', 'who is that?? 👀'], ['Kubson', 'bro is AFK. good for him'], ['Ania_Heals', 'tell her I said hi!'], ['LeeroyPL', 'tank stopped moving, everyone ok?'],
+  ['Wiktor', 'screenshot or it did not happen'], ['GoldSeller99', 'selling: excuses, 5g. bulk price for Dutch'], ['Zbyszek', 'gg, he is gone'], ['DarkLord2009', 'imagine having a gf lol']];
 const guild = () => { const [who, msg] = GUILD[Math.floor(Math.random() * GUILD.length)]; toast(`[Guild] ${who}: ${msg}`, '#6fe08a'); };
 
 /** Called when a visit passes. Returns true if she decides to lean in instead of leaving. */

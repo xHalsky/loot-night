@@ -16,10 +16,10 @@ export const MOM_LINES: { text: string; need: 0 | 1 | 2 }[] = [
 export const CHAT_QS: { q: string; a: [string, string, string] }[] = [
   { q: 'Do you think I should cut my hair short?', a: ['You would look great either way', 'Hm, maybe?', 'Whatever is cheaper'] },
   { q: 'My sister wants us over on Sunday. Okay?', a: ['Sure, I will bring wine', 'If we must', 'Sunday is raid day'] },
-  { q: 'What should we eat tomorrow?', a: ['Your pick, I will cook', 'Pizza again?', 'Whatever, I am busy'] },
+  { q: 'What should we eat tomorrow?', a: ['Your pick, I will cook', 'Pizza, I guess', 'Whatever, I am busy'] },
   { q: 'Did you hear what Kasia did at work?', a: ['No, tell me everything', 'Mhm', 'Who is Kasia?'] },
-  { q: 'Do you still love me when I snore?', a: ['Especially then', 'Define snore', 'You snore?'] },
-  { q: 'Should we get a plant for the balcony?', a: ['Two plants. Let us go wild', 'Sure', 'They always die'] },
+  { q: 'Do you still love me when I snore?', a: ['Especially then', 'Define snore', 'Why do you think I stay up?'] },
+  { q: 'Should we get a plant for the balcony?', a: ['Two plants. Let us go wild', 'Sure', 'Plants do not drop loot'] },
 ];
 // Her asides (claude/loot-night-her-asides.md §5, docs/design/her-asides.md; 0.227.0): a question she asks during a visit, and
 // three answers [sweet, meh, rude], each the answer table's (systems/answers.ts). ctx: when she asks it (peek: after she believed
