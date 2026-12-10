@@ -47,7 +47,7 @@ try {
   // AI art never ships (0.200.0): the two opener pictures are AI placeholders. With everything else in order a release is built
   // and carries neither; and when one DOES get in (the blanking turned off, as if that guard were gone),
   // the release is refused and names it.
-  ok(AI_PLACEHOLDERS.length === 20 + HER_SPRITE_IDS.length && HER_SPRITE_IDS.length === 47 && AI_PLACEHOLDERS.every(id => PLACEHOLDER_ART.some(a => a.id === id && !a.parked)), 'the opener\'s two pictures, the four mornings, caught, the two selfies, the towel, the week-one map, the Bellringer\'s and the Inquisitor\'s stills, the three star polaroids, the four cuddle faces and her 47 sprites (the lean-in 0.252.0) are listed as AI placeholders, not parked');
+  ok(AI_PLACEHOLDERS.length === 20 + HER_SPRITE_IDS.length && HER_SPRITE_IDS.length === 52 && AI_PLACEHOLDERS.every(id => PLACEHOLDER_ART.some(a => a.id === id && !a.parked)), 'the opener\'s two pictures, the four mornings, caught, the two selfies, the towel, the week-one map, the Bellringer\'s and the Inquisitor\'s stills, the three star polaroids, the four cuddle faces and her 52 sprites (the lean-in 0.252.0, the lap sit 0.253.0) are listed as AI placeholders, not parked');
   ok(AI_PLACEHOLDERS.every(id => !carriesBytes(rel, readFileSync(PLACEHOLDER_ART.find(a => a.id === id)!.placeholder).toString('base64'))), 'clean case: the release carries no AI placeholder (the mornings and caught fall back to the code-drawn art)');
   const leakRoot = join(tmp, 'leak');
   for (const a of LIVE) { const f = join(leakRoot, a.own); mkdirSync(join(f, '..'), { recursive: true }); copyFileSync(a.placeholder, f); }   // every own/ file exists, so the missing-own check passes

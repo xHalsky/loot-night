@@ -1,6 +1,7 @@
 # Her sprites, batch 3 (0.252.0 on; docs/design/her-sprites.md) in the browser, at x2 and x3 through the stage: each picture drawn 1:1
 # where it belongs (read off the presented grid), nothing of its colours out of place, every grid pixel a flat k x k block.
 #   #356 her questions: the five lean-in faces, anchored to the frame's bottom right, the face by the lean-in's state.
+#   #357 the lap sit: the four faces in the webcam (the view at grid size, drawn over him), the back of her head over the battle.
 # `python3 test/herbatch3.py release` builds a release (every own/ file faked) and checks the code-drawn art shows instead.
 # Stills: test/shots/b3_*.png
 import asyncio, os, io, sys, json, base64, subprocess, tempfile, re
@@ -48,6 +49,40 @@ async def leanin(pg, ev, k, sheet):
             check(not (flat & m).any(), f'x{k} {face}: every grid pixel of the picture a flat {k}x{k} block (the pink glow round it is not: #360)')
         sheet.append((f'leanin_{face}', back))
     await ev("n.lap = null; g.timeScale = 1; 0"); await pg.wait_for_timeout(200)
+def best_match(grid, spr, xs, ys):
+    return max(((*match(grid, spr, x, y), x, y) for x in xs for y in ys), key=lambda r: r[0])
+async def lapsit(pg, ev, k, sheet):
+    await ev("g.goodwill = 80; n.apt.lastVisitEnd = 1e9; 0"); await pg.evaluate(GO, ['dbgLapSit', None])
+    for _ in range(150):
+        if await ev("n.visit.stage === 'in'"): break
+        await pg.wait_for_timeout(200)
+    await pg.wait_for_timeout(300)
+    if os.environ.get('B3DBG'): print('  visit', await ev("JSON.stringify({d:g.day, r:n.visit.result, s:n.visit.stage, k:n.visit.kind, gw:g.goodwill})"))
+    check(await ev("n.visit.result === 'lap'"), f'x{k}: she sits on your lap')
+    for face, st in [('smile', "c.last=-1; c.mouse=false"), ('blush', "c.last=0; c.mouse=false"), ('pout', "c.last=2; c.mouse=false"), ('wink', "c.last=-1; c.mouse=true")]:
+        await ev(f"g.timeScale=0.0001; const c=n.visit.chat; {st}; 0"); await pg.wait_for_timeout(300)
+        kk, grid, bad, back = await grid_of(pg)
+        spr = sprite(f'{H}her_lap_{face}.png').copy(); spr[224:, :, 3] = 0   # her window (ON YOUR LAP) covers the view's lower rows (its height goes with the question)
+        same, vis, x, y = best_match(grid, spr, range(0, 4), range(0, 24))
+        if os.environ.get('B3DBG') and same < vis:
+            h, w = spr.shape[:2]; mm = (spr[..., 3] >= 128) & ~(grid[y:y + h, x:x + w] == spr[..., :3]).all(-1); ys, xs = np.nonzero(mm); print('  differ at x', xs.min(), xs.max(), 'y', ys.min(), ys.max())
+        if REL: check(same < vis * 0.05, f'x{k} lap {face}: the release shows the code-drawn her on his lap ({same} of {vis} px)')
+        else:
+            check(same > vis * 0.9, f'x{k} lap {face}: her_lap_{face}.png 1:1 over him in the webcam at grid {x}, {y} ({same} of {vis} px above her window)')
+            m = np.zeros((360, 640), bool); h, w = spr.shape[:2]; m[y:y + h, x:x + w] = spr[..., 3] >= 128
+            check(not (bad & m).any(), f'x{k} lap {face}: its pixels flat {k}x{k} blocks')
+        sheet.append((f'lap_{face}', back))
+    spr = sprite(f'{H}her_lap_back.png'); same, vis = match(grid, spr, 0, 0)
+    if REL: check(same < vis * 0.05, f'x{k} lap back: the release shows the code-drawn back of her head ({same} of {vis} px)')
+    else:
+        check(same > vis * 0.9, f'x{k} lap back: her_lap_back.png 1:1 over the battle ({same} of {vis} px)')
+        check(not (spr[:, :148, 3] >= 128).any(), 'lap back: nothing left of x 148 (the left third, as lapOver)')
+        m = spr[..., 3] >= 128; check(not (bad & m).any(), f'x{k} lap back: its pixels flat {k}x{k} blocks')
+    await ev("n.floorLoot.push({ entry: { kind: 'item', item: { rarity: 'rare' } }, x: 0, y: 0 }); g.timeScale = 1; 0"); await pg.wait_for_timeout(150)
+    await ev("n.floorLoot.pop(); g.timeScale = 0.0001; n.visit.chat.mouse=false; n.visit.chat.last=-1; 0"); await pg.wait_for_timeout(250)
+    check(await ev("n.lapSay && n.lapSay.text") == 'ooh, shiny', f'x{k}: "ooh, shiny" by her head')
+    sheet.append(('lap_shiny', (await grid_of(pg))[3]))
+    await ev("g.timeScale = 1; 0")
 async def main():
     os.makedirs('test/shots', exist_ok=True)
     url = 'file://' + os.path.abspath('dist/index.html')
@@ -65,12 +100,12 @@ async def main():
             errs = []; pg.on('pageerror', lambda e: errs.append((e.stack or str(e))[:400]))
             go = lambda a, arg=None: pg.evaluate(GO, [a, arg]); ev = lambda js: pg.evaluate(EV, js)
             await pg.add_init_script('window.__lnDay = 5'); await pg.goto(url); await pg.wait_for_timeout(600)
-            if REL: await go('newGame'); await pg.wait_for_timeout(300)
-            else: await go('newGame'); await pg.wait_for_timeout(200); await go('howtoClose')
+            await go('newGame'); await pg.wait_for_timeout(300); await go('howtoClose')
             await ev(QUIET); await go('portal'); await pg.wait_for_timeout(1200); await ev(QUIET)
             k = await pg.evaluate("()=>__lnScale().k"); sheet = []
             check(await ev("g.screen === 'night' && !!n"), f'x{k}: in a night')
             await leanin(pg, ev, k, sheet)
+            await lapsit(pg, ev, k, sheet)
             if k == 2 and not REL:
                 for name, back in sheet: Image.fromarray(back).save(f'test/shots/b3_{name}_x2.png')
             check(not errs, f'x{k}: no page errors {errs[:2]}')

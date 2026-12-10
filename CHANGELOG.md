@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.253.0 (2026-12-10)
+
+Her sprites, batch 3: the lap sit (#357). Pawel decided: his own composition (her beside him, her arm round his neck), four faces, and the
+back of her head over the battle from `lap_back_proper` (arms down). AI placeholders for the playtests; he redraws them.
+
+- The webcam: `her_lap_smile`, `_blush`, `_pout`, `_wink` (148 x 266, the view at grid size, her place baked in), drawn raw over him,
+  clipped to the view. The face by the code's rule (`lapFace`): she has the mouse wink, last answer sweet blush, rude pout, else smile.
+- Over the battle: `her_lap_back` (640 x 360) replaces `lapOver`'s figure, the same left third (crown at 212, 94; nothing left of x 148).
+  Her line by her head stays.
+- Verified (Chrome, x2): his head bob moves only his silhouette under her arm, the picture stays put (`docs/review/b3/lap_bob_x4.gif`).
+- In `PLACEHOLDER_ART` (fallbacks: the code-drawn her on his lap, `lapOver`'s figure) and `AI_PLACEHOLDERS`. A release shows the code's.
+
+Art and view only: seeded sims byte for byte the same. `npx tsc` clean; `npm test` 77 of 77 (`herpose.ts` the face rule, `placeholder.ts`
+52 sprites); `test/herbatch3.py` both modes (each face 1:1 over him above her window, the back 1:1 over a fight, flat blocks at x2 and x3).
+
 ## 0.252.0 (2026-12-10)
 
 Her sprites, batch 3: her questions (#356; `docs/design/her-sprites.md`, copied over from the project's spec with the build's §7 kept).

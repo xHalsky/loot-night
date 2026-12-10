@@ -10,11 +10,12 @@ import { on } from '../systems/week';
 import { ACT_BY_ID } from '../data/apartment';
 import { PLAN_WALLS, PLAN_YOU } from './plan';
 import { drawDisplay } from '../text/atlas';
-import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_HEAD, doorPose, doorSpriteId, type DoorPose } from '../data/herSprites';
+import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_HEAD, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, type DoorPose } from '../data/herSprites';
 const DOOR_IDS = DOOR_POSES.map(doorSpriteId);
 /** Her hallway sprites (0.241.0, #342): far, near, and caught ("What are you doing?!"); near and caught share one canvas and feet line. */
 type HallPose = 'hallway_far' | 'hallway_near' | 'hallway_caught';
 const HALL_IDS = ['her_hallway_far', 'her_hallway_near', 'her_hallway_caught'];
+const LAP_IDS = LAP_FACES.map(lapSpriteId);
 const HALL_FEET = { far: [14, 78], near: [27, 140] };   // the feet's column and row in each canvas (near and caught alike)
 // where her feet stand in the hallway picture (canvas x): far, clear of the right wall (its floor line is at x 215 at her depth, 0.244.0); near, at your door
 const HALL_X = { far: 180, near: 214 };
@@ -24,7 +25,7 @@ export const setDoorSpriteArt = (a: typeof spriteArt) => { spriteArt = a; };
 let inSince = -1;   // when she came into the doorway (the panel's clock): the peek pose while she checks (view only)
 /** Her sprite in the doorway this frame (0.238.0, #338): which pose, where its canvas sits and what clips it, in her panel's grid px.
  *  The panel draws it raw over its dither (render/page/her.js); null while the code-drawn her shows (no sprites: a release build). */
-export interface DoorSprite { id: string; img: HTMLImageElement; pose: DoorPose | HallPose; x: number; y: number; clip: [number, number, number, number]; hole: [number, number, number, number] | null }
+export interface DoorSprite { id: string; img: HTMLImageElement; pose: DoorPose | HallPose | 'lap'; x: number; y: number; clip: [number, number, number, number]; hole: [number, number, number, number] | null }
 let doorSprite: DoorSprite | null = null;
 export const doorSpriteNow = () => doorSprite;
 /** The shower daydream's picture this frame (0.243.0, #344): its centre and the bubble's radius in her panel's grid px, and how thick
@@ -227,9 +228,12 @@ function room(c: CanvasRenderingContext2D, t: number) {
     // leaning in (#77): turned round, out of the chair toward the crack
     drawHim(c, HIM_X + (n.lean ? 16 : 0), HIM_Y + bob + me.nod + (n.lean ? 6 : 0), { face: me.face, back: n.peek > 0.05 || n.peeking || eyesBusy(), look: me.look, headset: n.headset, jitter: me.jitter, glow, lens: excel ? '#b3bdb2' : undefined });   // under Excel his glasses go grey-green
     drawChairWrap(c, HIM_X, HIM_Y);
-    if (onLap()) {   // the lap sit (#86): she sits on his lap facing the monitor (and the camera), him behind her; a stand-in for Paweł's art
+    if (onLap() && spriteArt?.ready(LAP_IDS)) {   // the lap sit's pictures (0.253.0, #357): the view at grid size, her place baked in; the panel draws it raw over him
+      const v = n.visit, id = lapSpriteId(lapFace(!!v.chat?.mouse, v.chat?.last ?? -1));
+      doorSprite = { id, img: spriteArt.img(id)!, pose: 'lap', x: 0, y: 0, clip: [0, VW / 2 + OFF, 0, DOOR_H / 2], hole: null };
+    } else if (onLap()) {   // the lap sit (#86): she sits on his lap facing the monitor (and the camera), him behind her; a stand-in for Paweł's art
       const v = n.visit, look = herLook(v.from ?? 'tv'), last = v.chat?.last ?? -1;
-      const face: Face = v.chat?.mouse ? 'wink' : last === 0 ? 'blush' : last === 2 ? 'pout' : 'smile';
+      const face: Face = lapFace(!!v.chat?.mouse, last);
       const s = 1.55, lx = HIM_X - 30, top = HIM_Y - 18 + (Math.sin(t * 1.6) > 0.7 ? 1 : 0);
       drawHer(c, lx, top, s, { outfit: look.outfit, item: 'none', face, pose: 'stand', blink: (t % 4.3) < 0.12 });
     }

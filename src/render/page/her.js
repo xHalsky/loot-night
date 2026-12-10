@@ -132,6 +132,11 @@ function chairRegion(dx, r, cam = false) {   // 0 nothing, 1 the back, 2 the sea
 // flower clip on her right, her cream tee's shoulder in shadow. A code stand-in for Paweł's art. o.say: her line by her
 // head ("ooh, shiny" on a drop); o.mouse: she has your mouse.
 function lapOver(ctx, t, o = {}) {
+  if (o.img) {   // the picture (0.253.0, #357): the whole frame, drawn 1:1 in its own colours; her line by her head on top, as before
+    ctx.drawImage(o.img, 0, 0);
+    if (o.say) ctx.drawImage(smLayer(640, 360, () => lapSay(o.say), PC98_RGB), 0, 0);
+    return;
+  }
   const sway = Math.round(Math.sin(t * 1.3) * 1);
   const head = (x, y) => ((x - 212 - sway) / 45) ** 2 + ((y - 152) / 58) ** 2 <= 1;
   const inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
@@ -158,15 +163,17 @@ function lapOver(ctx, t, o = {}) {
     const fx = 250 + sway, fy = 128;
     for (const [a, b] of [[0, -3], [3, -1], [2, 3], [-2, 3], [-3, -1]]) { rectI(fx + a - 1, fy + b - 1, 3, 3, C9.pink); putI(fx + a, fy + b, C9.rose); }
     rectI(fx - 1, fy - 1, 3, 3, C9.gold); putI(fx, fy, C9.crimson);
-    if (o.say) {   // her line by her head, in her window
-      const w = measure(o.say, 'tiny') + 10, x = 268, y = 92;
-      win9(x, y, w, 14); text(o.say, x + 5, y + 4, 'tiny', C9.plum);
-      putI(x + 4, y + 14, C9.plum); putI(x + 3, y + 15, C9.plum);
-    }
+    if (o.say) lapSay(o.say);
   }, PC98_RGB);
   ctx.drawImage(L, 0, 0);
 }
 
+// her line by her head in the lap sit ("ooh, shiny"), in her window
+function lapSay(say) {
+  const w = measure(say, 'tiny') + 10, x = 268, y = 92;
+  win9(x, y, w, 14); text(say, x + 5, y + 4, 'tiny', C9.plum);
+  putI(x + 4, y + 14, C9.plum); putI(x + 3, y + 15, C9.plum);
+}
 // ---------------------------------------------------------------- the live panel (the game, V4 #69; grid doc 7b)
 // The game draws the webcam view as it always has (src/ui/door.ts: 296 x 532 CSS px, exactly 2x the grid). Here it
 // comes down 2x in linear light and is ordered-dithered the way bake_her.py baked the stills: his room to the desk's

@@ -1,5 +1,5 @@
 // Her doorway sprites' pose table (0.238.0, #338; docs/design/her-sprites.md §3): which pose a visit shows. View only: no rule reads it.
-import { leaninFace, LEANIN_FACES, leaninSpriteId, doorPose, DOOR_POSES, DOOR_HEAD, HER_SPRITE_PAL, LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, leanSpriteId } from '../src/data/herSprites';
+import { lapFace, LAP_FACES, lapSpriteId, LAP_BACK, leaninFace, LEANIN_FACES, leaninSpriteId, doorPose, DOOR_POSES, DOOR_HEAD, HER_SPRITE_PAL, LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, leanSpriteId } from '../src/data/herSprites';
 import { PLACEHOLDER_ART, AI_PLACEHOLDERS, HER_SPRITE_IDS } from '../src/config/placeholders';
 import { existsSync, readFileSync } from 'node:fs';
 let fails = 0;
@@ -35,6 +35,9 @@ for (const [what, got, want] of [
   ['leaving after two sweet ("Love you!")', L('leave', 2, 'blush', '"Okay, I will let you play. Love you!" *kiss*'), 'wink'],
 ] as const) ok(got === want, `lean-in, ${what}: ${want} (${got})`);
 ok(LEANIN_FACES.every(f => AI_PLACEHOLDERS.includes(leaninSpriteId(f))), 'the lean-in: 5 faces, AI placeholders (0.252.0)');
+for (const [mouse, last, want] of [[true, 0, 'wink'], [true, -1, 'wink'], [false, 0, 'blush'], [false, 2, 'pout'], [false, 1, 'smile'], [false, -1, 'smile'], [false, 3, 'smile']] as const)
+  ok(lapFace(mouse, last) === want, `the lap sit, ${mouse ? 'she has the mouse' : 'last answer ' + last}: ${want}`);
+ok([...LAP_FACES.map(lapSpriteId), LAP_BACK].every(id => AI_PLACEHOLDERS.includes(id)), 'the lap sit: 4 faces and the back of her head, AI placeholders (0.253.0)');
 ok(PLACEHOLDER_ART.filter(a => a.id.startsWith('her_')).every(a => !!a.fallback && existsSync(a.placeholder)), 'every sprite has its stand-in and a fallback (the code-drawn her): the release does not wait for its own/ file');
 if (fails) { console.log(`${fails} FAILED`); process.exit(1); }
 console.log('all ok');

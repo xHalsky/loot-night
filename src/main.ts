@@ -107,7 +107,7 @@ import { cliffScreenView } from './render/cliffView';
 import { setEquipFx } from './systems/bag';
 import { equipFxNote, equipFxs, setEquipFxClock } from './render/equipFx';
 import { HER_SPRITE_IDS } from './config/placeholders';
-import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, leanSpriteId, type LeanSet } from './data/herSprites';
+import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, leanSpriteId, LAP_BACK, type LeanSet } from './data/herSprites';
 import { MORNING_ART, CAUGHT_ART, SELFIE_ART, TOWEL_ART, STAR_ART, CUDDLE_ART, type CuddleFace } from './data/sceneArt';
 /** A morning's picture, if it has one loaded (own/ or the playtests' placeholder); null: the code-drawn CG. */
 const morningPic = (scene: string) => { const a = MORNING_ART[scene], img = a ? stillImage(a.id) : null; return img && a ? { img, side: a.summary } : null; };
@@ -2021,7 +2021,7 @@ function render() {
     drawLapFx();
     if (onLap() && PK.ready()) {   // the lap sit (#86): the back of her head over the battle's left third; you play around her
       const lc = (el('lapFx') as HTMLCanvasElement).getContext('2d')!; lc.imageSmoothingEnabled = false;
-      lc.drawImage(PK.lap(performance.now() / 1000, { say: n.lapSay?.text, mouse: n.lapMouse > 0 }), 0, 0, 1280, 720);
+      lc.drawImage(PK.lap(performance.now() / 1000, { say: n.lapSay?.text, mouse: n.lapMouse > 0, img: allLoaded([LAP_BACK]) ? stillImage(LAP_BACK) : null }), 0, 0, 1280, 720);   // the back of her head: the picture (0.253.0) or the code's
     }
     drawHerAsk();
     el('desk').classList.toggle('yawn', n.yawn > 0);

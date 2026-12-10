@@ -53,6 +53,12 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   ...(['smile', 'blush', 'wink', 'pout', 'neutral'] as const).map(f => ({
     id: `her_leanin_${f}`, what: `AI PLACEHOLDER: her question's lean-in, ${f} (0.252.0; 220 or 248 x 330, her shared 24 colours)`, fallback: 'the code-drawn lean-in (ui/her.ts drawHerPeek)',
     placeholder: `src/assets/her/placeholder/her_leanin_${f}.png`, own: `src/assets/her/own/her_leanin_${f}.png` })),
+  // the lap sit (0.253.0, #357): four faces in the webcam (148 x 266, the view at grid size) and the back of her head over the battle (640 x 360)
+  ...(['smile', 'blush', 'pout', 'wink'] as const).map(f => ({
+    id: `her_lap_${f}`, what: `AI PLACEHOLDER: the lap sit in the webcam, ${f} (0.253.0; Pawel's composition, 148 x 266, her shared 24 colours)`, fallback: 'the code-drawn her on his lap (ui/door.ts)',
+    placeholder: `src/assets/her/placeholder/her_lap_${f}.png`, own: `src/assets/her/own/her_lap_${f}.png` })),
+  { id: 'her_lap_back', what: 'AI PLACEHOLDER: the back of her head over the battle in the lap sit (0.253.0; 640 x 360, darkened, her shared 24 colours)', fallback: "the code-drawn back of her head (render/page/her.js lapOver)",
+    placeholder: 'src/assets/her/placeholder/her_lap_back.png', own: 'src/assets/her/own/her_lap_back.png' },
   // the shower daydream (0.243.0, #344): 72 x 72 in its own 24 colours (the polaroid rule), the code's fog over it
   { id: 'her_daydream_shower', what: 'AI PLACEHOLDER: the shower daydream in his thought bubble (0.243.0; its own 24 colours)', fallback: 'the code-drawn frosted cabin (ui/door.ts)',
     placeholder: 'src/assets/her/placeholder/her_daydream_shower.png', own: 'src/assets/her/own/her_daydream_shower.png' },

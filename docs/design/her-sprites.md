@@ -165,3 +165,12 @@ pink glow stay as built. The face is `leaninFace` (`data/herSprites.ts`, view on
 after two; pout after a meh or rude answer and leaving with "Fine."; neutral leaving with "Okay, nerd."; leaving after two sweet ("Love
 you!") keeps the wink. The code-drawn her's 3 px breathing bob is dropped for the pictures (my call: a whole picture bobbing 1 grid px
 lifts its cut edge off the frame's bottom). All five or none; a release shows the code-drawn lean-in. `test/herbatch3.py`.
+
+**0.253.0, the lap sit (#357).** Paweł's composition: `her_lap_<face>.png` (smile, blush, pout, wink; 148 x 266, the webcam view at grid
+size) through the doorway sprites' path (`doorSprite`, pose `'lap'`, at 0, 0, clipped to the view), drawn raw over him after the
+webcam's dither; the code-drawn her on his lap is the fallback. The face is the code's own rule, now `lapFace` (`data/herSprites.ts`):
+she has the mouse, wink; the last answer sweet, blush; rude, pout; else smile. Her ON YOUR LAP window covers the view's lower rows
+(her arm round his neck is partly under it), as it covered the code's her. `her_lap_back.png` (640 x 360, her 24, darkened) replaces
+`lapOver`'s figure: `lapOver` draws the picture 1:1, then her line by her head ("ooh, shiny") as before; nothing left of x 148. His
+head bob (1 door px) moves only his silhouette's dither under her arm; her picture stays still (checked frame by frame,
+`docs/review/b3/lap_bob_x4.gif`). The code's 1 px sway of her head is gone with the picture.

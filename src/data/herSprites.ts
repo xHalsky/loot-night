@@ -85,3 +85,13 @@ export function leaninFace(l: { stage: string; sweet: number; face: string }): L
   if (l.stage === 'react' && l.face === 'pout') return 'pout';
   return l.sweet >= 2 ? 'wink' : l.sweet === 1 ? 'blush' : 'smile';
 }
+
+/** The lap sit (batch 3, 0.253.0, #357): Paweł's composition, her beside him with her arm round his neck. Four faces, 148 x 266 each: the
+ *  webcam view at grid size (the door canvas halved), her place baked in; drawn raw over him. And the back of her head over the battle,
+ *  640 x 360, the whole frame (her crown at 212, 94; nothing left of x 148: lapOver's left third). */
+export const LAP_FACES = ['smile', 'blush', 'pout', 'wink'] as const;
+export type LapFace = typeof LAP_FACES[number];
+export const lapSpriteId = (f: LapFace) => `her_lap_${f}`;
+export const LAP_BACK = 'her_lap_back';
+/** Her face on your lap (the code-drawn her's rule, ui/door.ts): she has the mouse, wink; the last answer sweet, blush; rude, pout; else smile. */
+export const lapFace = (mouse: boolean, last: number): LapFace => (mouse ? 'wink' : last === 0 ? 'blush' : last === 2 ? 'pout' : 'smile');
