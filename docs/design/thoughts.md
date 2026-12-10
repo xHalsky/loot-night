@@ -42,10 +42,12 @@ a meter, it is gold.**
 
 - **Look:** the opener's dialogue window in the desk's Graphite: frame lines, lined paper (`P.moon`) with dotted rules
   (`P.u5`), the text in the opener's dialogue font (`head`, `P.s2`), the blinking ▶ at the bottom right when a page is
-  done. Across the bottom of the frame at grid (12, 270), 616 × 80. No name tab, no pink, no hearts, no studs: those are
+  done. On the desk only, at grid (156, 270), 476 × 80: never over her panel (the left 148), so nothing she asks is ever
+  under it (Paweł, 0.261.0, #368; rejected: the full-width window, which covered her answers). No name tab, no pink, no hearts, no studs: those are
   hers. Every page in parentheses. Graphite only (`PK.thought`, `src/render/page/small.js` `drawThought`).
 - **Pages:** one thought, at most two rows of the box (the fit check in `test/thought.ts` lays every page out in the
-  atlas at its longest slot value: all 41 fit). A stopping thought has at most 3 pages; a passing thought is 1.
+  atlas at its longest slot value, 436 px a row: all 40 fit; Thursday's Goblin Fuel page was regrouped, same words, to stay
+  three pages). A stopping thought has at most 3 pages; a passing thought is 1.
 - **Controls:** no buttons. Nothing in the input guard (`THOUGHT_GUARD_SEC` 0.35 s) counts. Key repeat is ignored.
 - **His blip:** `talkTick` with `THOUGHT_VOICE` 0.72 and `THOUGHT_VOL` 0.6, a lower, softer cousin of her typing blip
   (placeholder until Paweł's sound); typed at `THOUGHT_CPS` 30. The chime stays for gold callouts. A passing thought
@@ -104,7 +106,7 @@ and keep Jessie smiling.) · (Floor {floor}, a happy Jessie, and nobody the wise
 | `tired` | The first yawn | (I'm fading. Soon I'll start nodding off. Sleep is the only real fix.) |
 | `late` | 01:00, Tuesday on | (Past one. Every hour I stay up now, I'll feel tomorrow. Dawn's at six.) |
 | `witching` (rev 2) | 01:00 Friday | (The Witching Hour. The loot gets better now, but I'm burning through sleep fast.) |
-| `comebed` (rev 2) | Her first "come to bed" | (If I go to bed with her now, she'll wake up happy.) |
+| `comebed` (rev 3) | Her first "come to bed" | a gold Pointer on the pill, not a thought: 'Coming, babe' ends the night on her best morning. |
 | `grace` | A wipe before the Gaoler's first kill | (We wiped. Nothing lost, though. We're still warming up.) |
 
 ## 5. What stays gold
@@ -118,8 +120,8 @@ rule (night.md). Their words follow §3's never-list too.
   grid 8, 292, so there is no place for an arrow). The code still draws one beside a target clear of the box, for later.
 - **Thursday's** `new_thu` plus the target page would be four pages: the target is its own stopping thought, as
   Tuesday's (the spec split Tuesday only).
-- **`comebed`** is a passing thought, which never shows over a visit, and its moment is inside her visit: it drops. Over
-  the visit the box would cover the Coming, babe pill (grid 7, 301) and eat its click.
+- **`comebed`** is a gold Pointer on the Coming, babe pill again (Paweł, 0.261.0): a passing thought never shows over a
+  visit, and her ask is one, so as a thought it never showed. It is a how, so a gold callout.
 - **`grace`** says what the thrown-out still's own line already says.
 - **The `mood` variant** says "At 0" where the spec said "At 100": the player's Mood counts down to 0.
 - **A passing thought covers her panel's meters** for its 5 to 15 s.

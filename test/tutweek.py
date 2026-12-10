@@ -106,8 +106,6 @@ async def main():
                 for _ in range(5):   # its ring: the target may need a frame or two (the phone going down, the dog's jump)
                     if r is not None: break
                     await pg.wait_for_timeout(100); r = await ev("L.tut.cur() && L.tut.cur().def.form === 'thought' ? (L.tut.arrow() || {}).target : L.tut.rect()")   # T7: a thought's arrow points at it (its target isn't a click zone)
-                if i == 'comebed':   # T7: a passing thought never shows over a visit (thoughts §2), and her ask is one: it drops (flagged for Paweł)
-                    check(c is None and await ev("L.tut.cur() === null || L.tut.cur().id !== 'comebed'"), 'comebed: never over her visit (it would cover the Coming pill)'); shown.add(i); continue
                 check(c is not None, f'{i}: shows at its first use ({c and c["def"]["form"]}, "{c and c["def"]["title"]}": {c and c["def"]["body"]})')
                 if c and c['def'].get('target'): check(r is not None, f'...its target ringed {r}')
                 if act == 'chat':   # T5: the steps she needs, one at a time: Tab to Excel, the headset off, then her answers

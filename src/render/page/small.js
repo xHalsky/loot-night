@@ -573,7 +573,7 @@ function drawTutLive(o, t) {
 // and pass (one page, no dim, no ▶). The only gold on it is the tutorial's arrow.
 // o: { weight: 'stop' | 'pass', page: string (in parentheses), n (characters typed), done, t (seconds, the ▶ blinks),
 //      rect: [x, y, w, h] | null (the arrow's target), side, bt (the bob's clock) }
-const TH_BOX = { x: 12, y: 270, w: 616, h: 80 };   // the opener's dialogue window (sceneframe.js SF_DLG)
+const TH_BOX = { x: 156, y: 270, w: 476, h: 80 };   // the opener's dialogue window's look and height (sceneframe.js SF_DLG), on the desk only: never over her panel (0.261.0, #368)
 const TH_PLAY = ['x....', 'xx...', 'xxx..', 'xxxx.', 'xxxxx', 'xxxx.', 'xxx..', 'xx...', 'x....'];
 function thWrap(str, maxW) {
   const words = str.split(' '), lines = []; let cur = '';

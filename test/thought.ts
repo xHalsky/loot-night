@@ -1,6 +1,6 @@
 // His thoughts (T7, docs/design/thoughts.md) and the word lint (thoughts §3, her guardrail 11). Run: npx tsx test/thought.ts
 // 1. The fit check: every page of every thought, its slots at their longest values ({floor} two digits, the longest room, each of
-//    tonight's goals), takes two rows at most of the box (616 px wide less 40), in the opener's dialogue font (`head`) from the atlas.
+//    tonight's goals), takes two rows at most of the box (476 px wide less 40), in the opener's dialogue font (`head`) from the atlas.
 //    Nothing is shrunk to fit: a page that doesn't fit fails here and is listed.
 // 2. His voice: no key, click, press or meter number in a thought; contractions are his; no em dash.
 // 3. The word lint: every string literal in src/ (the dev panel and baked images aside), hers, his, the boys', the callouts', the
@@ -15,7 +15,7 @@ let fails = 0;
 const ok = (c: boolean, m: string) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 
 // ---- 1. the fit check
-const ROW_W = 616 - 40;
+const ROW_W = 476 - 40;   // the box on the desk (0.261.0)
 const rows = (str: string) => { const ws = str.split(' '), out: string[] = []; let cur = ''; for (const w of ws) { const n = cur ? cur + ' ' + w : w; if (layout('head', n).w > ROW_W && cur) { out.push(cur); cur = w; } else cur = n; } if (cur) out.push(cur); return out; };
 const room = TUT_SLOT_VALUES.room().reduce((a, b) => (b.length > a.length ? b : a), '');
 const fills = (p: string): string[] => p === '{target}' ? TARGET_LINES.flatMap(fills) : [p.replace(/\{floor\}/g, '15').replace(/\{room\}/g, room)];
@@ -29,6 +29,8 @@ for (const [id, d] of Object.entries(TUT)) {
     if (r.length > 2) over.push(`${id}: ${r.length} rows: ${page}`);
   }
 }
+const long = Object.entries(TUT).filter(([, d]) => d.form === 'thought').flatMap(([id, d]) => [d.body, ...(d.variants ?? []).map(v => v.body)].map(b => [id, b.split(' / ').length, d.weight] as const)).filter(([, n, w]) => n > (w === 'stop' ? 3 : 1));
+ok(!long.length, 'pages: a stopping thought has 3 pages at most, a passing one 1 (thoughts.md)' + (long.length ? ' ' + JSON.stringify(long) : ''));
 ok(!over.length, `fit: every page of every thought in two rows at most, slots at their longest (${pages} pages; the fullest: ${worst.n} rows, "${worst.page.slice(0, 60)}...")` + (over.length ? '\n  ' + over.join('\n  ') : ''));
 
 // ---- 2. his voice in the thoughts

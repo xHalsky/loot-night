@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.261.0 (2026-12-10)
+
+His thought box moves onto the desk; `comebed` is a gold Pointer again (#368; `docs/design/thoughts.md`). Paweł decided both. View and
+text only.
+
+- **The box** keeps its look and height and sits on the desk only: grid (156, 270), 476 × 80, was (12, 270), 616 × 80. It never covers her
+  panel, so her window, her answers and her stats stay readable under any thought. Passing thoughts still never show over a visit;
+  a stopping thought still dims the whole frame (the game waits).
+- **Thursday's thought** regrouped to fit the narrower box in 3 pages, same words: the dog and the Goblin Fuel share the first page.
+  `test/thought.ts` lays out at 436 px a row and now also checks a stopping thought has 3 pages at most.
+- **`comebed`** (rev 3) is the pre-0.258.0 gold Pointer on the Coming, babe pill: "'Coming, babe' ends the night on her best morning."
+  As a passing thought it could never show (her ask is a visit). `test/tutweek.py` expects it again.
+- Seeded sims byte for byte the same.
+
 ## 0.260.0 (2026-12-10)
 
 The doorway shows the real corridor behind her (#367; `docs/design/her-sprites.md`). Pawel decided: every doorway visit shows the real
