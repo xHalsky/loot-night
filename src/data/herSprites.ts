@@ -17,11 +17,12 @@ export const doorSpriteId = (p: DoorPose) => `her_${p}`;
 export const DOOR_SPRITE = { w: 106, h: 159, feetRow: 154, feetCol: 53 };
 /** Where a pose's canvas sits in her panel (grid px), when not at her usual spot (feet centred where the code-drawn her's are).
  *  peek_around: its cut edge (column 65, the removed door frame) on the doorway's right edge, grid x 120, so the frame covers it.
- *  tease_lean: its cut edge (column 29, her shoulder against the frame) on the doorway's left edge, grid x 28. */
-export const DOOR_POSE_X: Partial<Record<DoorPose, number>> = { peek_around: 55, tease_lean: -2 };
+ *  tease_lean: she leans on the right-hand frame, as the code-drawn her did (the left side is the open door); the batch's picture is
+ *  mirrored for that (0.239.1, #340), its cut edge (column 76, her shoulder against the frame) under the same frame, grid x 120. */
+export const DOOR_POSE_X: Partial<Record<DoorPose, number>> = { peek_around: 55, tease_lean: 44 };
 /** Her head's top row and centre column in each pose's canvas: where her emote goes. */
 export const DOOR_HEAD: Record<DoorPose, [number, number]> = {
-  stand_neutral: [52, 7], stand_smile: [52, 7], stand_pout: [52, 7], plate: [52, 7], tease_lean: [47, 9], tease_stretch: [53, 6], blown_kiss: [52, 8],
+  stand_neutral: [52, 7], stand_smile: [52, 7], stand_pout: [52, 7], plate: [52, 7], tease_lean: [57, 9], tease_stretch: [53, 6], blown_kiss: [52, 8],
   come_to_bed: [53, 7], towel: [52, 8], peek_around: [48, 15], ask: [52, 7], suspicious: [52, 7], tea: [52, 7], hurt: [52, 7],
 };
 

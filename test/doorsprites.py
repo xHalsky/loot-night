@@ -90,6 +90,9 @@ async def main():
                     check(edge >= x1 and d['x'] + 64 < x1 + 1, f'peek_around: the cut edge at grid x {edge}, under the frame (the doorway ends at {x1})')
                     cols = panel[d['y'] + 20:d['y'] + 80, x1:x1 + 3]
                     check(not any(tuple(c) in PAL and tuple(c) != (16, 16, 18) for c in cols.reshape(-1, 3)), 'peek_around: the frame past the edge is frame, not her')
+                if name == 'tease':   # mirrored (0.239.1): she leans on the right-hand frame, its cut edge (column 76) under it
+                    edge = d['x'] + 76
+                    check(edge >= x1 and d['x'] + 75 < x1 + 1, f'tease_lean: on the right-hand frame, the cut edge at grid x {edge} (the doorway ends at {x1})')
                 if name == 'sweet':
                     check(hole is not None, 'an emote over her head is left on top of her (its box is not overdrawn)')
             if sheet:

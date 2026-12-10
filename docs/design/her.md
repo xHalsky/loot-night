@@ -376,8 +376,8 @@ shared 24 colours over her panel's dither and under its UI (`render/page/her.js`
 on top. Which pose (`doorPose`, view only; no rule reads it): a peek while she checks (her first `HER_PEEK_POSE_SEC` 1 s in the
 doorway) `peek_around`, its cut edge under the doorway's right frame; believed `stand_neutral`; an aside or a chat question `ask`;
 idle in Excel or the seal `suspicious`; after an answer sweet `stand_smile`, meh `stand_neutral`, rude `hurt`, silence `stand_pout`;
-the snack run and its Thursday glance `plate` (`stand_smile` once taken); the tea run `tea`; the tease `tease_lean` (on the left
-frame), escalated `tease_stretch`, happy `blown_kiss`, ignored `stand_pout`; come to bed and the walk-by (his hoodie) `come_to_bed`;
+the snack run and its Thursday glance `plate` (`stand_smile` once taken); the tea run `tea`; the tease `tease_lean` (on the right
+frame, as the code-drawn her; mirrored from the batch in 0.239.1), escalated `tease_stretch`, happy `blown_kiss`, ignored `stand_pout`; come to bed and the walk-by (his hoodie) `come_to_bed`;
 the towel or the wine ignored, or out of the water, `towel`; the lean visit (she just looks) `tease_lean`; caught `suspicious`; a
 cuddle ask `ask`, refused or meh `stand_pout`; anything else `stand_neutral`. She leaves as before (her `leaving` sprites failed,
 batch 2). No blink. The toes and socks under the door stay code-drawn. The set shows only whole: a release build (no placeholder)

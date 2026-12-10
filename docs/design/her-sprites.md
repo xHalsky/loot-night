@@ -62,7 +62,8 @@ files as they are; the pose table and the placement in `src/data/herSprites.ts`.
 dither first, then her sprite's own pixels raw (clipped to the doorway, her emote's box left to the webcam), then its UI: no
 structural change was needed (the panel already builds its picture in its own grid-sized buffer). The canvas's feet line (row 154,
 column 53) sits where the code-drawn her's feet were (grid 76, 182). `peek_around` sits with its cut column 65 on grid x 120, the
-doorway's right edge; `tease_lean` with its cut column 29 on the left edge. Each sprite is an AI placeholder with the code-drawn her as
+doorway's right edge; `tease_lean` mirrored (0.239.1, #340: on the left she leaned on the open door; the code-drawn her leaned on the right-hand frame),
+its cut column 76 on the right edge too. Each sprite is an AI placeholder with the code-drawn her as
 its fallback; the set shows only when all 14 load. The palette: `docs/design/her-sprites-palette.json`.
 
 **0.239.0, the lean view (#339).** Yoga and the couch, five frames each (`her_lean_<act>_<frame>.png`), made from the batch's full-res

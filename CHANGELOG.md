@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.239.1 (2026-12-10)
+
+Her `tease_lean` doorway sprite leans on the right-hand frame (#340). Pawel: on the left she leaned on the open door and looked
+wrong; the code-drawn her leaned on the other side. The batch's picture is mirrored (the file itself, no scaling), its cut edge
+(column 76) under the doorway's right frame, the emote over her head. Art only: `npx tsc` clean, `npm test` passing,
+`test/doorsprites.py` (a new check of the edge) passing, seeded sims byte for byte the same.
+
 ## 0.239.0 (2026-12-09)
 
 Her lean view: yoga and the couch as placeholder sprites (#339; `docs/design/her-sprites.md`). Pawel decided: as 0.238.0, her placeholder
