@@ -200,3 +200,12 @@ wave; the doorway canvas and feet line): when a visit ends from the doorway, the
 `HER_LEAVE_POSE_SEC` (0.9 s, view only), then she is gone as before. Not when she sits on your lap or goes to a cuddle; the shower
 daydream waits until she is gone. The door's shut sound plays when the rules end the visit, as before, so it sounds as she turns to go
 (my call; moving the sound would touch the rules' file). A release (no sprite) shows no leaving pose.
+
+**0.256.0, the lap sit lit by the monitor (#362).** `her_lap_<face>_L0..L3` (the design chat's bake, `tools/art/lap_relight.py`, kept as
+the record; its 10 colours outside her 24 are the webcam room's own greys and her 16's void, all already on screen), drawn in place of
+`her_lap_<face>` at the same place (each level's mask is its face's, pixel for pixel). Which level: `render/lapLight.ts`, view only, on the
+page's clock, its own dice (never `Math.random`). Idle L0 and L1, each held `LAP_LIGHT_HOLD_SEC` (0.15 to 0.4 s); a big battle moment L3
+0.12 s then L2 0.15 s then idle (`LAP_LIGHT_FLASH`), a new one restarting it. The moments are the battle's existing render signals:
+`n.juice` (cast, ult, crit, Backstab's stab, EXECUTE, a hit of power `LAP_LIGHT_BIG_HIT` 1.6 or more) and a new entry in `n.floorLoot`
+(an item dropping); none was added. What was there when she sat down does not flash. The game has no reduced-motion setting; the light
+follows the browser's `prefers-reduced-motion` (held at L1, my call). All 16 or none: without them the plain faces, then the code's.

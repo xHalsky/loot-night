@@ -64,13 +64,18 @@ async def lapsit(pg, ev, k, sheet):
     for face, st in [('smile', "c.last=-1; c.mouse=false"), ('blush', "c.last=0; c.mouse=false"), ('pout', "c.last=2; c.mouse=false"), ('wink', "c.last=-1; c.mouse=true")]:
         await ev(f"g.timeScale=0.0001; const c=n.visit.chat; {st}; 0"); await pg.wait_for_timeout(300)
         kk, grid, bad, back = await grid_of(pg)
-        spr = sprite(f'{H}her_lap_{face}.png').copy(); spr[224:, :, 3] = 0   # her window (ON YOUR LAP) covers the view's lower rows (its height goes with the question)
-        same, vis, x, y = best_match(grid, spr, range(0, 4), range(0, 24))
+        cands = [f'{H}her_lap_{face}.png'] + [f'{H}her_lap_{face}_L{l}.png' for l in range(4) if os.path.exists(f'{H}her_lap_{face}_L{l}.png')]   # lit by the monitor since 0.256.0: one of its levels
+        best = None
+        for path in cands:
+            spr = sprite(path).copy(); spr[224:, :, 3] = 0   # her window (ON YOUR LAP) covers the view's lower rows (its height goes with the question)
+            r = best_match(grid, spr, range(0, 4), range(0, 24))
+            if best is None or r[0] > best[0][0]: best = (r, spr)
+        (same, vis, x, y), spr = best
         if os.environ.get('B3DBG') and same < vis:
             h, w = spr.shape[:2]; mm = (spr[..., 3] >= 128) & ~(grid[y:y + h, x:x + w] == spr[..., :3]).all(-1); ys, xs = np.nonzero(mm); print('  differ at x', xs.min(), xs.max(), 'y', ys.min(), ys.max())
-        if REL: check(same < vis * 0.05, f'x{k} lap {face}: the release shows the code-drawn her on his lap ({same} of {vis} px)')
+        if REL: check(await ev("L.doorSprite() === null") and same < vis * 0.3, f'x{k} lap {face}: the release draws no sprite, the code-drawn her on his lap ({same} of {vis} px match by chance: the light levels share the room\'s greys)')
         else:
-            check(same > vis * 0.9, f'x{k} lap {face}: her_lap_{face}.png 1:1 over him in the webcam at grid {x}, {y} ({same} of {vis} px above her window)')
+            check(same > vis * 0.9, f'x{k} lap {face}: her_lap_{face}.png 1:1 over him in the webcam (or one of its light levels) at grid {x}, {y} ({same} of {vis} px above her window)')
             m = np.zeros((360, 640), bool); h, w = spr.shape[:2]; m[y:y + h, x:x + w] = spr[..., 3] >= 128
             check(not (bad & m).any(), f'x{k} lap {face}: its pixels flat {k}x{k} blocks')
         sheet.append((f'lap_{face}', back))

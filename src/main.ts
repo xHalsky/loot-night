@@ -100,6 +100,7 @@ import { noteUp, noteOpen, noteRead, noteClose } from './systems/note';
 import { eveningPlan, eveningScript, eveningLaunch, eveCallback, EvePlan } from './systems/evening';
 import { EVE_ALL, EVE_SENDOFFS } from './data/jessie';
 import { eveningView, faceStill } from './render/eveningView';
+import { lapLightLog, lapLightNow } from './render/lapLight';
 import { proOn, proStart, proUpdate, proAdvance, proChoose, proSkip, proLineDone, proStep, proChoosing, proMoveSel, proSetSel, proConfirm, proSel, proKind, proPick, proScript } from './systems/prologue';
 import { stillImage, allLoaded } from './render/stillArt';
 import { cliffDue, cliffStart, cliffPress, cliffEnd, weekOneStop } from './systems/cliff';
@@ -1781,7 +1782,8 @@ setEquipFx((hero, from, to) => {
 (window as unknown as Record<string, unknown>).__lnBenchTown = (n: number) => (PK.ready() ? PK.benchTown(n) : null);   // the town's frame cost (#231)
 (window as unknown as Record<string, unknown>).__lnPresent = present;   // for the tests: its cost (#229)   // for the tests (#229): where each visible canvas went, grid px
 (window as unknown as Record<string, unknown>).__lnScale = () => ({ ...presentScale(), ms: presentMs(), fits: fits.n, mqFits: fits.mq, frameFits: fits.frame, frameXY: (x: number, y: number) => frameXY({ clientX: x, clientY: y }), backing: () => (document.getElementById('pixels') as HTMLCanvasElement).toDataURL() });
-(window as unknown as Record<string, unknown>).__lnShakeDx = shakeDx;   // for the tests: the shake's hops (#114)
+(window as unknown as Record<string, unknown>).__lnShakeDx = shakeDx;
+(window as unknown as Record<string, unknown>).__lnLapLight = { log: lapLightLog, now: lapLightNow };   // the lap's light (0.256.0), for the tests   // for the tests: the shake's hops (#114)
 (window as unknown as Record<string, unknown>).__lnCaught = () => ({ t: caughtT(performance.now()), ...caughtShot() });   // for the tests
 el('screen').addEventListener('pointerdown', () => { if (S.g.night?.unplugged && cablesHidden) { cablesHidden = false; sfx.click(); } });
 // ---------- The desk (V3, #68; grid doc §7): the renderer's right screen behind the monitor's live canvases ----------

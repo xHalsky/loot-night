@@ -3,6 +3,25 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.256.0 (2026-12-10)
+
+The lap sit lit by the monitor (#362; `docs/design/her-sprites.md`, the lap screen light). Pawel decided: in the webcam she is lit by the
+monitor only, with a flicker that follows the battle, so you can tell something is happening on the screen without looking at it.
+
+- `her_lap_<face>_L0..L3` (16 AI placeholders, 148 x 266, the lap faces' place; her 24 and the room's own greys): L0 darkest, L3 brightest.
+- Idle: L0 and L1 at random, each held 0.15 to 0.4 s. A big battle moment: L3 0.12 s, L2 0.15 s, then idle; a new one restarts it.
+  Numbers in `tuning.ts` (`LAP_LIGHT_*`). View only, on the page's clock, its own dice: the game's `Math.random` is never called.
+- Hooks: none added. The battle's existing render signals: `n.juice` (a cast, an ultimate, a crit, Backstab, EXECUTE, a skill's hit of
+  power 1.6 or more) and `n.floorLoot` (an item dropping).
+- The game has no reduced-motion or flash setting. My call: the browser's `prefers-reduced-motion` holds her at L1.
+- Fallback: all 16 or none; then `her_lap_<face>` (0.253.0), then the code-drawn lap. A release shows the code's.
+- My calls for the design chat's numbers as given; the spec's own flag stands: at L0 her skin reads close to a darker skin tone.
+
+View only: seeded sims byte for byte the same. `npx tsc` clean; `npm test` 78 of 78 (new `test/lapLight.ts`: idle, holds, the flash,
+restart, every hook kind, reduced motion, a fresh sit, no `Math.random`); new `test/laplight.py` (every face at all four levels 1:1 at the
+same place, x2 and x3; idle L0/L1; a cast, a crit and a drop each L3, L2, idle; without the files, the plain face); `herbatch3.py` both modes,
+`lapsit.py` pass. GIF: `docs/review/b3/lap_light_x2.gif`.
+
 ## 0.255.0 (2026-12-10)
 
 Her sprites, batch 3: caught's second and third pictures, and leaving (#359). Pawel decided: two more caught pictures (glaring;

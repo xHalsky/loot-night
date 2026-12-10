@@ -65,6 +65,10 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   ...(['smile', 'blush', 'pout', 'wink'] as const).map(f => ({
     id: `her_lap_${f}`, what: `AI PLACEHOLDER: the lap sit in the webcam, ${f} (0.253.0; Pawel's composition, 148 x 266, her shared 24 colours)`, fallback: 'the code-drawn her on his lap (ui/door.ts)',
     placeholder: `src/assets/her/placeholder/her_lap_${f}.png`, own: `src/assets/her/own/her_lap_${f}.png` })),
+  // the lap sit lit by the monitor (0.256.0, #362): each face at 4 baked light levels (tools/art/lap_relight.py), her 24 and the webcam room's own greys
+  ...(['smile', 'blush', 'pout', 'wink'] as const).flatMap(f => [0, 1, 2, 3].map(l => ({
+    id: `her_lap_${f}_L${l}`, what: `AI PLACEHOLDER: the lap sit lit by the monitor, ${f}, level ${l} (0.256.0; 148 x 266, her 24 and the room's greys)`, fallback: 'her_lap_<face> (0.253.0), then the code-drawn her on his lap',
+    placeholder: `src/assets/her/placeholder/her_lap_${f}_L${l}.png`, own: `src/assets/her/own/her_lap_${f}_L${l}.png` }))),
   { id: 'her_lap_back', what: 'AI PLACEHOLDER: the back of her head over the battle in the lap sit (0.253.0; 640 x 360, darkened, her shared 24 colours)', fallback: "the code-drawn back of her head (render/page/her.js lapOver)",
     placeholder: 'src/assets/her/placeholder/her_lap_back.png', own: 'src/assets/her/own/her_lap_back.png' },
   // the shower daydream (0.243.0, #344): 72 x 72 in its own 24 colours (the polaroid rule), the code's fog over it
