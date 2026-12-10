@@ -26,7 +26,7 @@ CASES = [   # name, the visit, the pose the table gives
     ('towel_ignored', "n.visit.ask='towel'; ", 'towel'), ('wine_ignored', "n.visit.ask='wine'; ", 'towel'),
     ('lean_look', "n.visit.result='look'; ", 'tease_lean'),
 ]
-# the hallway through the peek's gap (0.241.0, #342): far, near (at your door), caught ("What are you doing?!")
+# the hallway through the peek's gap (0.241.0, #342): far (off the right wall, 0.244.0), near (at your door), caught ("What are you doing?!")
 HALL = "Object.assign(n.visit, {kind:'peek', result:'', quip:null, chat:null, ask:undefined, from:'tv', lean:false}); n.peek=1; n.peeking=true; n.peekSus=0; n.monitor='game'; "
 HCASES = [('hall_far', "n.visit.stage='far'; n.visit.t=99; n.peekCaught=false; ", 'hallway_far'),
           ('hall_near', "n.visit.stage='hall'; n.visit.t=99; n.peekCaught=false; ", 'hallway_near'),
@@ -102,6 +102,10 @@ async def main():
                 if name == 'tease':   # mirrored (0.239.1): she leans on the right-hand frame, its cut edge (column 76) under it
                     edge = d['x'] + 76
                     check(edge >= x1 and d['x'] + 75 < x1 + 1, f'tease_lean: on the right-hand frame, the cut edge at grid x {edge} (the doorway ends at {x1})')
+                if name == 'hall_far':   # off the right wall (0.244.0, #345): its floor line at her feet (canvas x 214.8, grid (x + 8) / 2) clear of her
+                    spr = np.asarray(Image.open('src/assets/her/placeholder/her_hallway_far.png').convert('RGBA'))[..., 3] >= 128
+                    right = d['x'] + int(np.nonzero(spr.any(0))[0].max()); wall = (150 + (300 - 160) / 2.16 + 8) / 2
+                    check(right <= wall - 4, f'hall_far: clear of the right wall (her right edge at grid x {right}, the wall at {wall:.1f})')
                 if name == 'sweet':
                     check(hole is not None, 'an emote over her head is left on top of her (its box is not overdrawn)')
             # the shower daydream (0.243.0, #344): the picture raw in its own 24 inside the bubble, the fog dithered over it

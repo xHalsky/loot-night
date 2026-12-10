@@ -16,6 +16,8 @@ const DOOR_IDS = DOOR_POSES.map(doorSpriteId);
 type HallPose = 'hallway_far' | 'hallway_near' | 'hallway_caught';
 const HALL_IDS = ['her_hallway_far', 'her_hallway_near', 'her_hallway_caught'];
 const HALL_FEET = { far: [14, 78], near: [27, 140] };   // the feet's column and row in each canvas (near and caught alike)
+// where her feet stand in the hallway picture (canvas x): far, clear of the right wall (its floor line is at x 215 at her depth, 0.244.0); near, at your door
+const HALL_X = { far: 180, near: 214 };
 /** The sprites' pictures (render/stillArt), handed in by main.ts: none under node, so the tests and sims never meet them. */
 let spriteArt: { ready: (ids: readonly string[]) => boolean; img: (id: string) => HTMLImageElement | null } | null = null;
 export const setDoorSpriteArt = (a: typeof spriteArt) => { spriteArt = a; };
@@ -405,9 +407,9 @@ function drawHallway(c: CanvasRenderingContext2D, x: number, y: number, w: numbe
     const s = near ? 1.18 : 0.66, feet = near ? BOT - 4 : 300;
     if (spriteArt?.ready(HALL_IDS)) {   // her sprite (0.241.0): its feet where the code-drawn her's are; the panel draws it raw, clipped to the gap
       const pose: HallPose = near ? (n.peekCaught ? 'hallway_caught' : 'hallway_near') : 'hallway_far', [fc, fr] = near ? HALL_FEET.near : HALL_FEET.far;
-      const id = 'her_' + pose, gx = Math.round(((near ? 214 : 210) + X0 - PX + OFF) / 2) - fc, gy = Math.round(feet / 2) - fr;
+      const id = 'her_' + pose, gx = Math.round(((near ? HALL_X.near : HALL_X.far) + X0 - PX + OFF) / 2) - fc, gy = Math.round(feet / 2) - fr;
       doorSprite = { id, img: spriteArt.img(id)!, pose, x: gx, y: gy, clip: [(x + OFF) / 2, (x + w + OFF) / 2, y / 2, (y + h) / 2], hole: null };
-    } else drawHer(c, near ? 214 : 210, feet - 239.5 * s, s, { outfit: look.outfit, item: look.item, face: near ? 'neutral' : 'smile', pose: 'stand', feet: look.feet });
+    } else drawHer(c, near ? HALL_X.near : HALL_X.far, feet - 239.5 * s, s, { outfit: look.outfit, item: look.item, face: near ? 'neutral' : 'smile', pose: 'stand', feet: look.feet });
   }
   c.restore();
 }

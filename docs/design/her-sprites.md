@@ -119,3 +119,8 @@ raw by her panel inside the bubble's circle (r 32 grid px, centred on the bubble
 cabin's own fog and clear (it thickens over her shower, clears when the hair dryer starts) laid over the picture with the renderer's
 8 x 8 Bayer, in the picture's own lightest colour (so nothing leaves its 24): `DAYDREAM_FOG` 0.12 of the pixels at the shower's start to
 0.62 at its end, times what the water's stopping has cleared. A release shows the code-drawn cabin.
+
+**0.244.0, the hallway far off the wall (#345).** Paweł: she walked against the right wall. Her feet stood at canvas x 210, where the
+right wall's floor line is at x 215 at her depth, so half of her was in the wall. Her far feet stand at x 180 now (`HALL_X` in
+`ui/door.ts`, the code-drawn fallback too): about 7 grid px of floor between her and the wall, and a mid crack still shows her whole.
+Rejected: the hallway's middle (x 117), where only the widest crack would show her.

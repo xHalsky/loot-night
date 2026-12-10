@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.244.0 (2026-12-10)
+
+Her hallway far off the wall (#345). Pawel: walking far in the hallway, she was too close to the wall. Her feet stood at canvas x 210,
+where the right wall's floor line is (x 215 at her depth), so half of her overlapped the wall. Her far feet stand at x 180 now (`HALL_X`;
+the code-drawn fallback too): about 7 grid px of floor between her and the wall; a mid crack still shows all of her.
+
+Checks: `npx tsc` clean; `npm test` 75 of 75; `test/doorsprites.py` (new: her right edge clear of the wall's floor line; `release` the
+code-drawn her) passes; seeded sims byte for byte the same.
+
 ## 0.243.0 (2026-12-10)
 
 The shower daydream: Pawel's picture under the cabin's fog (#344; `docs/design/her-sprites.md`, batch 2). Pawel decided: the daydream is
