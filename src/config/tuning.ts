@@ -738,10 +738,15 @@ export const T = {
   MUSIC_DUCK_SEC: 0.35,           // ...and comes back over this
   // the hit feel (#192), drawn only (render/liveRpg.ts): how long each moment shows, the screen's shake (grid px) and the
   // hit-stop (the picture holds still for an instant) by kind
-  JUICE_SEC: { hit: 0.32, crit: 0.45, hurt: 0.32, cast: 1.1, ult: 1.6, heal: 0.3, stab: 0.4, exec: 0.6 } as Record<string, number>,   // cast: its name and (buffs, heals) its icon rising (#193)
+  JUICE_SEC: { heavy: 0.8, hit: 0.32, crit: 0.45, hurt: 0.32, cast: 1.1, ult: 1.6, heal: 0.3, stab: 0.4, exec: 0.6 } as Record<string, number>,   // cast: its name and (buffs, heals) its icon rising (#193)
   VFX_SEC: { slash: 0.35, bolt: 0.35, smite: 0.45, bash: 0.75, backstab: 0.55, stab1: 0.4, stab2: 0.5, exec: 0.6, fire: 1.0, frost: 0.95, heal: 1.0 } as Record<string, number>,   // a skill's effect, drawn only (#193)
   SHAKE_PX: { hit: 0, crit: 1.5, hurt: 0.7, cast: 2, ult: 4, stab: 2, exec: 3 } as Record<string, number>,
   SHAKE_SEC: 0.22,
+  // Heavy hits read (#375, view only): Smash, EXECUTE, Hook and Shove landing on the party. Before: a crimson ring at each target's feet
+  // pulsing faster as the cast bar fills (from RING_HZ[0] to [1] a second). On the hit: his flash held FLASH_SEC, a RECOIL_PX recoil over
+  // RECOIL_SEC, his HP bar keeps the lost chunk pale DRAIN_HOLD_SEC then drains over DRAIN_SEC; the battle area shakes (whole grid px,
+  // decaying over SHAKE_SEC) and holds the impact frame STOP_SEC. An answered hit (Taunt took it, Ward softened it): ANSWERED_PX shake and recoil.
+  HEAVY: { ringHz: [2, 8], flashSec: 0.12, recoilPx: 2, recoilSec: 0.25, drainHoldSec: 0.4, drainSec: 0.3, shakeWide: 3, shakeOne: 2, answeredPx: 1, shakeSec: 0.3, stopSec: 0.07, dustSec: 0.45, dur: 0.8 },
   HITSTOP_SEC: { hit: 0, crit: 0.06, hurt: 0, cast: 0.05, ult: 0.11, stab: 0.06, exec: 0.08 } as Record<string, number>,
   AOJ_MUTE_SEC: 0.25,             // Excel in front: Age of Judgment's sound shuts over this (#164)
   DESK_MUSIC_FADE_IN_SEC: 0.8,    // Excel's music comes up as Excel is in front (#164)...

@@ -40,6 +40,7 @@ export const MIX: Record<string, number> = {
   rpg_floordrop: 0.3, rpg_glint: 0.3, rpg_lost: 0.55, rpg_pickup: 0.3, rpg_loot: 0.5, rpg_identify: 0.4,
   rpg_gold: 0.45, rpg_goldpick: 0.45, rpg_golddrop: 0.28, rpg_goldhoard: 0.4, rpg_sell: 0.45,   // gold on the floor (#219) rpg_souls: 0.4, rpg_list: 0.4, rpg_build: 0.5, rpg_tree: 0.45, rpg_respec: 0.4,
   rpg_equip: 0.45, rpg_unequip: 0.4, rpg_drop: 0.4, rpg_lock: 0.45,
+  rpg_heavy: 0.8,   // #375: the weight under a heavy hit on the party, under Smash's and EXECUTE's own cues
   rpg_curio: 0.4, rpg_pick: 0.4, rpg_chest: 0.5, rpg_crash: 0.7, rpg_kick: 0.6, rpg_glass: 0.6, rpg_groan: 0.5,
   rpg_curse: 0.45, rpg_bless: 0.45, rpg_sneak: 0.35, rpg_withdraw: 0.4,
   // the launch on the first Monday (#127, aoj-world §7b): the real PC clean and quiet; the game's own through the console

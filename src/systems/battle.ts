@@ -589,14 +589,16 @@ function bossMove(e: Enemy): boolean {
   return false;
 }
 
+/** Hook or Shove moved the hero now at `pos` (#375): the hit's read, no damage. Drawn only. */
+function heavyMoved(pos: number) { const h = S.g.heroes[pos]; if (h && S.g.heroes.length > 1) juice('heavy', heroCenter(pos), 1, { hero: pos, hid: h.id, nodmg: true }); }
 /** The wind-up is over: the move lands. */
 function landMove(e: Enemy) {
   const move = moveOf(e);
   if (move === 'slam') return bossSlam(e);
   if (move === 'loan') return loanFriend(e);
   if (move === 'evict') return eviction(e);
-  if (move === 'hook') { e.lunge = 0.3; sfx.land('hook', e.uid); hookLine(); vfx('chain', { x: POS_X[0], y: 178 }, { x: enemyCenter(e).x - 8, y: 178 }, T.SWAP_SEC); return; }
-  if (move === 'shove') { e.lunge = 0.3; sfx.land('shove', e.uid); return shoveLine(); }
+  if (move === 'hook') { e.lunge = 0.3; sfx.land('hook', e.uid); hookLine(); heavyMoved(0); vfx('chain', { x: POS_X[0], y: 178 }, { x: enemyCenter(e).x - 8, y: 178 }, T.SWAP_SEC); return; }
+  if (move === 'shove') { e.lunge = 0.3; sfx.land('shove', e.uid); shoveLine(); heavyMoved(1); return; }
 }
 
 /** The Warlock's summon takes the free slot next to him (move id 'loan'). */
@@ -627,12 +629,13 @@ function eviction(e: Enemy) {
   let v = S.g.heroes[e.evict ?? 0];
   if (!v || v.downed || v.strike) v = aliveHeroes().filter(h => !h.strike).sort((a, b) => a.hp / maxHp(a) - b.hp / maxHp(b))[0];   // Backstab: out of reach (#228)
   e.evict = undefined; e.lunge = 0.3;
-  sfx.land('execute', e.uid); n.noise = Math.min(100, n.noise + T.NOISE_CRIT);
+  sfx.land('execute', e.uid); if (v) sfx.heavy(); n.noise = Math.min(100, n.noise + T.NOISE_CRIT);
   if (v) {
     const taunted = n.taunt > 0 && !knight.downed;
     const h = taunted ? knight : v;
     const dmg = Math.max(1, Math.round(maxHp(h) * (taunted ? T.BOSS_SLAM_TAUNT_PCT : T.EVICT_PCT) * (n.ward > 0 ? T.BOSS_SLAM_WARD_MULT : 1)));
     const i = S.g.heroes.indexOf(h);
+    juice('heavy', heroCenter(i), 1, { hero: i, hid: h.id, hp0: h.hp / maxHp(h), answered: taunted ? 'taunt' : n.ward > 0 ? 'ward' : undefined });   // #375: drawn only
     vfx('claw', heroCenter(i), undefined, 0.5);
     floatText(heroCenter(i).x, heroNumY - 4, `-${fmtNum(dmg)}!`, '#ff5a5a');
     reflect(e, dmg);
@@ -682,7 +685,7 @@ function bossSlam(e: Enemy) {
   const n = N();
   e.braced = false;
   e.lunge = 0.3;
-  sfx.land('smash', e.uid); n.noise = Math.min(100, n.noise + T.NOISE_CRIT);
+  sfx.land('smash', e.uid); sfx.heavy(); n.noise = Math.min(100, n.noise + T.NOISE_CRIT);
   const ward = n.ward > 0 ? T.BOSS_SLAM_WARD_MULT : 1;
   const knight = heroById('knight')!;
   const targets = n.taunt > 0 && !knight.downed ? [knight] : aliveHeroes().filter(h => !h.strike);   // Backstab: out of reach (#228)
@@ -694,6 +697,7 @@ function bossSlam(e: Enemy) {
   for (const h of targets) {
     const dmg = Math.max(1, Math.round((fight ? (T.GAOLER_REF_HERO_HP[h.id] ?? maxHp(h)) : maxHp(h)) * pct * ward));
     const i = S.g.heroes.indexOf(h);
+    juice('heavy', heroCenter(i), 1, { hero: i, hid: h.id, hp0: h.hp / maxHp(h), wide: targets.length > 1, answered: taunted ? 'taunt' : ward < 1 ? 'ward' : undefined });   // #375: drawn only
     vfx('claw', heroCenter(i), undefined, 0.5);
     floatText(heroCenter(i).x, heroNumY - 4, `-${fmtNum(dmg)}!`, '#ff5a5a');
     hurtHero(h, dmg);

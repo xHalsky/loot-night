@@ -2397,6 +2397,18 @@ def register(cue, write, kenney):
         m.add(iron(2637, 0.8, 0.25, 0.5, GLASS), 0.6, 0.2)
         out('rpg_chest', m, drive=1.4, wet=0.2, decay=1.4)
 
+    @cue('rpg_heavy')
+    def _heavy():
+        """A heavy hit landing on the party (#375, view and sound only): the weight under Smash and EXECUTE's own cues. A deep body thud,
+        a soft heavy impact for the floor, a short low rumble. No coins, no wood: iron and stone, played straight."""
+        D.seed(21350)
+        m = Mix()
+        m.add(thud(62, 34, 0.55, 0.16), 0.0, 1.0)
+        m.add(K('impact_soft_heavy_001', -6), 0.0, 0.8)
+        m.add(K('impact_punch_heavy_002', -9), 0.01, 0.45)
+        m.add(thud(110, 48, 0.25, 0.06), 0.0, 0.5)
+        out('rpg_heavy', m, drive=2.2, wet=0.25, decay=1.6)
+
     @cue('rpg_crash')
     def _crash():
         """The chest smashed: wood splintering, its iron bands, what was inside spilling."""

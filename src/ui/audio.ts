@@ -627,6 +627,8 @@ export const sfx = {
     else if (ctx) { tone(110, 1.4, 'sawtooth', 0.12, 0, 330, 'loud'); tone(55, 1.4, 'square', 0.08, 0, 110, 'loud'); }
   },
   /** The move lands. */
+  /** A heavy hit landing on the party (#375): a deep thud under Smash's and EXECUTE's own cues, through the game (muted with it in Excel). */
+  heavy() { play('rpg_heavy', { variant: 0 }); },
   land(move: string, uid: number) {
     windStop(uid, 0.02);
     if (!play('rpg_' + move, { bus: BOSS_MOVE.has(move) ? 'loud' : 'game', pan: move === 'toll' ? PAN_FOE : 0.1 })) { tone(70, 0.5, 'sawtooth', 0.25, 0, 35, 'loud'); noise(0.4, 0.4, 900, 0, 'loud'); }

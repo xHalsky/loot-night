@@ -143,10 +143,11 @@ function partyBubble(b) {
 function friendTag(t) { const w = measure(t.name, 'tiny'); text(t.name, Math.round(t.x - w / 2), 111, 'tiny', t.down ? P.s4 : P[LIVE_IDX[t.idx] || t.idx] ?? P.moon, { shadow: P.void }); }
 
 // ---------------------------------------------------------------- unit tags over the battle
-function hpBar(cx, y, f, foe) {
+function hpBar(cx, y, f, foe, drain) {   // drain (#375): the HP before a heavy hit; the lost chunk stays pale, then drains
   const crit = foe || f < 0.35;
   shadowU(cx - 11, y, 22, 4, { k: 0.5, r: 2, dx: 1, dy: 1 });
   groove(cx - 11, y, 22, 4, f, crit ? M_DANGER : M_MOSS, crit ? [1, 0.78] : [0.86, 0.64]);
+  if (drain != null && drain > f) { const n0 = Math.round(20 * clamp(f)), n1 = Math.round(20 * clamp(drain)); for (let i = n0; i < n1; i++) for (let j = y + 1; j < y + 3; j++) putU(cx - 10 + i, j, 0.92, M_STONE); }
 }
 function markTag(cx, y, label, idx) {
   const w = measure(label, 'tiny') + 6, x = Math.round(cx - w / 2);
@@ -156,12 +157,18 @@ function markTag(cx, y, label, idx) {
   text(label, x + 3, y + 2, 'tiny', idx, { shadow: P.void });
 }
 // an enemy's cast: just its name (Tiny5, crimson, void outline) and a thin cast bar under it, as wide as the name
-function windup(cx, y, label, f) {
+function windup(cx, y, label, f, broke) {   // broke (#375): 0..1 after a Bash interrupted it: the bar snaps into pieces that fall away and empty
   const w = Math.max(24, measure(label, 'tiny')), x = Math.round(cx - w / 2);
-  text(label, Math.round(cx), y + 1, 'tiny', P.crimson, { align: 'c', shadow: P.void });
+  if (broke == null || (Math.floor(broke * 10) & 1) === 0) text(label, Math.round(cx), y + 1, 'tiny', P.crimson, { align: 'c', shadow: P.void });
   rectI(x - 1, y + 8, w + 2, 4, P.void);
   rectI(x, y + 9, w, 2, P.d1);
-  rectI(x, y + 9, Math.round(w * clamp(f)), 2, P.crimson);
+  if (broke == null) { rectI(x, y + 9, Math.round(w * clamp(f)), 2, P.crimson); return; }
+  const fw = Math.round(w * clamp(f)), seg = Math.max(2, Math.ceil(fw / 4)), gap = Math.round(broke * 5), drop = Math.round(broke * broke * 6);
+  for (let s = 0; s * seg < fw; s++) {
+    const sw = Math.max(0, Math.min(seg, fw - s * seg) - Math.round(broke * seg)); if (!sw) continue;
+    const sx = x + s * seg + (s - 1.5) * gap, sy = y + 9 + drop * (s & 1 ? 1 : 0.6);
+    rectI(Math.round(sx), Math.round(sy), sw, 2, broke < 0.5 ? P.crimson : P.wine ?? P.crimson);
+  }
 }
 function floater(s, cx, y, idx, big) { text(s, cx, y, big ? 'silkb' : 'tiny', idx, { align: 'c', outline: P.void }); }
 

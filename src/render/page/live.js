@@ -569,13 +569,15 @@ function liveBattleArea(ctx, vm, t) {
       for (const it of vm.loot) { if (it.air) spillFly(F, it, t, lights); else lootOnFloor(F, it, t, lights); } for (const g of vm.gone || []) lootGoneFx(F, g, t, lights);
       for (const v of vm.vfx || []) liveVfx(v, t, lights);
       if (bs) bsOver(F, bs, t, lights);   // Backstab (#228): the mark, the vanish, him behind the target, never under the front layer
+      for (const m of vm.party) if (m.heavy && !m.hide) heavyFx(m, lights);   // #375: the dust of the hit, the answer's flare
       if (vm.juice) { for (const j of vm.juice.impacts) impactFx(j, lights); for (const c of vm.juice.casts) castFx(c, lights); }   // #192
     },
   });
   bind(F); CLIP = null;
   // over the scene: HP bars, marks, casts, numbers
+  heavyMarks(vm, F);   // #375: a heavy move's targets, a ring at each one's feet, under every character
   (vm.tags || []).forEach(friendTag);   // between fights, who is who (#249)
-  vm.party.forEach((m) => { if (!m.fade) hpBar(m.x, 120, m.down ? 0 : m.hp); });   // gone through the door: no bar (#178)
+  vm.party.forEach((m) => { if (!m.fade) hpBar(m.x, 120, m.down ? 0 : m.hp, false, m.drain); });   // #375: drain, the lost chunk after a heavy hit   // gone through the door: no bar (#178)
   vm.party.forEach((m) => plusRise(m.x, 112, m.plus));   // the save's first upgrade (#303): "+N" over him
   vm.enemies.forEach((e) => {
     if (e.dead) return;
@@ -584,7 +586,7 @@ function liveBattleArea(ctx, vm, t) {
     hpBar(e.x - 2, by, e.hp, true);
     let ty = by - 10;
     for (const [label, idx] of e.tags || []) { markTag(e.x - 2, ty, label, P[LIVE_IDX[idx] || idx]); ty -= 10; }
-    if (e.wind) windup(e.x - 2, ty - 2, e.wind.label, e.wind.f);
+    if (e.wind) windup(e.x - 2, ty - 2, e.wind.label, e.wind.f, e.wind.broke);
   });
   for (const f of vm.floaters) floater(f.text, Math.round(f.x), Math.round(f.y), P[LIVE_IDX[f.idx] || 'moon'], f.big);
   if (vm.juice) for (const c of vm.juice.casts) castCallout(c);   // the skill's name over the caster (#192), a buff's or a heal's icon over it (#193)
@@ -1286,6 +1288,34 @@ function bsBlit(F, L, x, mirror, k, flat) {
   for (const i of fig) for (const j of [i - 1, i + 1, i - W, i + W]) if (!on.has(j)) { F.V[j] = 0; F.M[j] = 0; F.E[j] = 1; F.A[j] = 1; }
 }
 // the shadow streaking along the walk line, under everyone: a dark band, densest at its head, a few ember sparks
+// #375, a heavy move's wind-up: a crimson ring at each target's feet (the Ward's gold if it will soften the hit), pulsing; Smash's targets
+// joined by a thin line along the floor. A floor decal, drawn after the compose on floor pixels only (no character's tag), so every
+// character stands over it in every frame; the heroes' own floor shadows would swallow it in the scene.
+function heavyMarks(vm, F) {
+  const at = (x, y, idx) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H || F.T[y * W + x]) return; putI(x, y, idx); };
+  for (const m of vm.party) {
+    const k = m.mark; if (!k || m.hide) continue;
+    const hi = k.ward ? P.gold : P.crimson, lo = k.ward ? P.copper : P.wine, c = k.b > 0.5 ? hi : lo, cy = CHAR_Y + 1;
+    for (let a = 0; a < 120; a++) { const an = a / 120 * 6.283; at(m.x + Math.cos(an) * 13, cy + Math.sin(an) * 3.6, c); }
+    for (let a = 0; a < 80; a++) { const an = a / 80 * 6.283; if (a & 1) continue; at(m.x + Math.cos(an) * 9, cy + Math.sin(an) * 2.4, lo); }
+  }
+  const Ln = vm.markLine;
+  if (Ln) for (let x = Math.round(Ln.x0); x <= Math.round(Ln.x1); x++) if (vm.party.every((m) => !m.mark || Math.abs(x - m.x) > 13)) at(x, CHAR_Y + 1, Ln.b > 0.5 ? P.crimson : P.wine);
+}
+// #375, on a heavy hit: dust kicked along the floor at his feet; an answered hit flares its answer (the Ward's gold ring, Dutch's shield glint)
+function heavyFx(m, lights) {
+  const h = m.heavy, a = h.age;
+  if (a < 0.45) for (let k = 0; k < 12; k++) {
+    const r1 = hash(k, 7, 31), r2 = hash(k, 9, 37), q = a / 0.45;
+    const px = Math.round(m.x + (r1 - 0.5) * 30 * (0.35 + q)), py = Math.round(CHAR_Y - 1 - q * (3 + 8 * r2));
+    if (q < 0.9 - 0.3 * r2) put(px, py, 0.42 * (1 - q) + 0.12, M_STONE, 0);
+  }
+  if (h.answered && a < 0.3) {
+    const q = a / 0.3, r = 10 + 12 * q, mat = h.answered === 'ward' ? M_LOOT : M_STONE;
+    for (let s = 0; s < 72; s++) { const an = s / 72 * 6.283; if ((s & 1) && q > 0.5) continue; put(Math.round(m.x + Math.cos(an) * r), Math.round(CHAR_Y - 24 + Math.sin(an) * r * 1.2), 0.95 * (1 - q) + 0.1, mat, 1); }
+    lights.push({ x: m.x, y: CHAR_Y - 24, r: 40, i: 0.9 * (1 - q), c: h.answered === 'ward' ? WARM : COLD });
+  }
+}
 function bsStreak(bs, t) {
   let x0, x1, y0, y1, u;
   if (bs.mode === 'away') { [x0, y0] = bs.from; [x1, y1] = bs.spot; u = bs.u; }

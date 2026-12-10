@@ -70,7 +70,23 @@ and down in its last 0.3 s, with a flash and dust where it lands, held 0.5 s, dr
 raise (the wings flare, the near pauldron lifts with the arm), a 0.25 s hold, the straight-arm cut in 0.15 s, the
 follow-through and recovery; a Bash that interrupts Smash leaves no follow-through. The Abbot raises his mace 1.7 s
 before each hit he lands and cuts as it lands; the Bellringer hauls his rope for Summon and Empower; the Gravedigger
-drives his spade for the last 0.5 s of Shove's wind-up. Their lights: each Penitent's candle and the Bellringer's and
+drives his spade for the last 0.5 s of Shove's wind-up.
+**Heavy hits read** (#375, view only; spec `claude/loot-night-hits-and-knight.md`, Batch A): Smash, EXECUTE, Hook and Shove show
+before the hit who they will hit, and on the hit who took it and how hard. **Before:** a crimson ring at each target's feet, a floor
+decal drawn after the compose on floor pixels only (no character's tag), so every character stands over it; it pulses, faster as the
+bar fills (`HEAVY.ringHz` 2 to 8 a second). Smash rings every hero, joined by a thin crimson line along the floor; EXECUTE the hero in
+its named position (the rule's own fallback if he is down or out on a Backstab); Shove position 1; Hook the last position. The rings
+are the rule's truth at the bar's end: Taunt slides Smash's and EXECUTE's onto Dutch only if Taunt will still be up then; they turn the
+Ward's gold only if Ward will still be up then; Hook and Shove ignore both (so do their rings). **On the hit**, each hero hit: his
+crimson flash held `HEAVY.flashSec` 0.12 s, a 2 px recoil away from the enemy over 0.25 s, his HP bar keeping the lost chunk pale for
+0.4 s, then draining over 0.3 s (the crimson `-N!` floats were already there); the battle area shakes in whole grid px (3 for a
+party-wide hit, 2 for one hero, decaying over 0.3 s) and holds the impact frame 0.07 s (the battle's own clock stops; the rules run on);
+dust kicked along the floor at his feet. **Answered** (Taunt took it, Ward softened it): recoil and shake 1 px, no hit-stop, and the
+answer flares (the Ward's gold ring, a steel glint round Dutch). Hook and Shove do no damage: the ring, the dust and a 2 px shake. **A
+Bash that interrupts Smash:** its bar snaps into pieces that fall away and empty (0.45 s). Sound: `rpg_heavy` (a deep thud, the AOJ
+synth) under Smash's and EXECUTE's own landing cues, muted with the game in Excel. The browser's reduced-motion setting turns off the
+shake and the hit-stop (the game has no motion setting of its own). The Abbot has no telegraphed move (his hits are normal hits), so
+nothing marks him. Their lights: each Penitent's candle and the Bellringer's and
 the Abbot's candles, the Confessor's two lights, the Gravedigger's cage lantern, a crimson light at each flyer's
 heart or eye (stronger in the back lane, so they read where it is dimmed), the torn Hollows' heart-lens, the bell's
 cold light while it tolls. HP bars sit clear of each figure (`LOOK_BAR`: the bosses' over their heads and wings, a

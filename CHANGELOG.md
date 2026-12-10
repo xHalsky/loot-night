@@ -3,6 +3,27 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.265.0 (2026-12-11)
+
+Heavy hits read: telegraph and impact (#375; spec `claude/loot-night-hits-and-knight.md`, Batch A, Issue A2; `docs/design/dungeon.md`).
+Paweł, playtesting: the Gaoler's Smash wind-up reads, but the hit has no impact and he could not tell who was hit. View and sound only.
+
+- **Step 0 (on #375):** Smash and EXECUTE drew a claw slash and a `-N!` float per hero and nothing else: none of the #192 hit feel
+  (flash, knockback, shake, hit-stop) that normal hits get. Hook and Shove do no damage. Only Smash can be Bashed. The Abbot has no
+  telegraphed move.
+- **Before the hit:** a crimson ring at each target's feet under every character, pulsing faster as the bar fills; Smash's joined along
+  the floor. The rings tell the rule's truth at the bar's end: Taunt slides them onto Dutch, Ward turns them gold, only if it will
+  still be up when the bar ends. They follow a hero who moves.
+- **On the hit:** his flash held 0.12 s, a 2 px recoil, the lost chunk of his HP bar pale 0.4 s then draining, floor dust; the battle
+  area shakes 3 px (party-wide) or 2 px (one hero) in whole grid px, and holds the impact frame 0.07 s. Answered: 1 px, no hold, the
+  answer flares. A Bash that interrupts Smash: the bar snaps and empties.
+- **Sound:** `rpg_heavy`, a deep thud from the AOJ synth (`tools/sfx/aoj_sfx.py`), under Smash's and EXECUTE's own cues; muted in Excel.
+- The browser's reduced-motion setting turns the shake and the hit-stop off. Numbers in `T.HEAVY`.
+- Seeded sims byte for byte the same (the new data is `juice`, count-seeded, never the game's RNG). `npx tsc` clean, `npm test` 80 of 80.
+  GIFs at x2: `docs/review/heavy/` (`test/scripts/heavyhits.py`, real key presses for Taunt, Ward and Bash).
+- **Flags:** at the Gaoler's first Smash a hero loses about 10% (`GAOLER_REF_HERO_HP`), so its pale chunk is 2 px; the GIFs use his 4th
+  Smash. Not done: Dutch's nameplate (#374): skipped on purpose by `party-voices.md` §6 ("None over Dutch"), waiting for Paweł.
+
 ## 0.264.0 (2026-12-10)
 
 Her voice on the desk (#372; `claude/loot-night-her-voice.md`, `docs/design/her-asides.md` §3 and As built, `her.md`, `screen.md` Audio).

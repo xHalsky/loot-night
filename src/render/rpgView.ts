@@ -403,6 +403,9 @@ const LOOK_DX: Record<string, number> = { gaoler: -6, inquisitor: -8, abbot: -10
 const FLY: Record<string, Record<string, number>> = { ironwing: { front: 86, back: 72, mid: 80 }, vigil: { front: 88, back: 74, mid: 80 }, cherub: { front: 50, back: 54, mid: 52 } };
 // the attack timelines (aoj-world §2; foes.js strikeTimeline): wind-up under the cast bar, the hit as the cast resolves,
 // the follow-through held, recovery. The view remembers when a cast resolved and when a hit landed (real time).
+/** #375: the last wind-up drawn per enemy, and a Bash that broke one (the bar breaks and empties). Drawn only. */
+const lastWind = new Map<number, { f: number; label: string }>(), brokeWind = new Map<number, { at: number; f: number; label: string }>();
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;   // the browser's setting (the game has none): no shake, no hit-stop
 const castEnd = new Map<number, { at: number; max: number; hit: boolean }>(), lastHit = new Map<number, number>(), prevWind = new Map<number, number>(), prevLunge = new Map<number, number>();
 function timeline(u: number, wind: number, hold = 0.25, strike = 0.15, after = 0.5, recover = 0.7): Record<string, number> {
   if (u < 0) return {};
@@ -594,7 +597,13 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     if (e.enraged) tags.push(['ENRAGED', 'crimson']);
     for (const k of Object.keys(e.marks ?? {})) if ((e.marks as Record<string, number>)[k] > 0 && MARK_TAG[k]) tags.push(MARK_TAG[k]);
     if (e.stunned > 0) tags.push(['STUNNED', 'moon']);
-    const wind = (e.wind ?? 0) > 0 && e.windMax ? { label: windLabel(e), f: 1 - (e.wind ?? 0) / e.windMax } : null;
+    let wind: { label: string; f: number; broke?: number } | null = (e.wind ?? 0) > 0 && e.windMax ? { label: windLabel(e), f: 1 - (e.wind ?? 0) / e.windMax } : null;
+    if (wind) lastWind.set(e.uid, { f: wind.f, label: wind.label });
+    else {   // #375: a Bash ended it (he braces): the bar breaks and empties
+      const lw = lastWind.get(e.uid); if (lw) { lastWind.delete(e.uid); if (e.braced) brokeWind.set(e.uid, { at: nowMs, ...lw }); }
+      const b = brokeWind.get(e.uid), k = b ? (nowMs - b.at) / 1000 / 0.45 : 1;
+      if (b && k < 1) wind = { label: b.label, f: b.f, broke: k }; else if (b) brokeWind.delete(e.uid);
+    }
     return {
       dead: e.hp <= 0 && !execNow(e.uid), exec: execNow(e.uid), boss, lane, x: x + Math.round((boss ? 2 : 4) * Math.max(0, e.flash ?? 0) / 0.15), barY, back: lane === 'back', hp: Math.max(0, e.hp / (e.maxHp || 1)), flash: e.flash, lunge: (e.lunge ?? 0) > 0 ? 3 : 0, ph: (e.uid % 7) * 0.9,   // #192: knocked back while it flashes
       rig: rig?.rig, o: rig?.o, px: rig || look ? null : d?.sprite, s, bodies: e.per ? bodies(e) : 1, fly: look ? fly : e.defId === 'bat', tags: tags.slice(0, 2), wind,
@@ -639,7 +648,17 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   // (k: how far it has come, 0 to 1; still: how far it has to go, so the page knows where the floor will stop)
   const door = n.door ? { x: Math.round(n.door.x), open: n.phase === 'exit' ? Math.min(1, n.phaseT / T.DOOR_OPEN_SEC) : 0,
     k: n.door.x0 > T.DOOR_X ? (n.door.x0 - n.door.x) / (n.door.x0 - T.DOOR_X) : 1, still: n.door.x - T.DOOR_X } : null;
+  const markLine = heavyMarks(party as Record<string, unknown>[]);   // #375: before the hit, who it will hit (drawn from the wind-up's own state)
   const juice = juiceView();
+  juice.heavies.forEach(hv => {   // #375: on the hit: his flash held, a recoil, the lost chunk of his bar pale, then draining
+    const m = party[S.g.heroes.findIndex(h => h.id === hv.hid)] as Record<string, unknown> | undefined, H = T.HEAVY;
+    if (!m) return;
+    m.heavy = { age: hv.age, answered: hv.answered, nodmg: hv.nodmg };
+    if (hv.nodmg) return;
+    m.hurt = hv.age < H.flashSec ? 1 : Math.max(Number(m.hurt ?? 0), 1 - (hv.age - H.flashSec) / 0.1);
+    if (hv.age < H.recoilSec) m.x = (m.x as number) - Math.round((hv.answered ? H.answeredPx : H.recoilPx) * Math.sin(Math.PI * hv.age / H.recoilSec));   // away from the enemy
+    const cur = Number(m.hp); m.drain = hv.age < H.drainHoldSec ? hv.hp0 : cur + (hv.hp0 - cur) * Math.max(0, 1 - (hv.age - H.drainHoldSec) / H.drainSec);
+  });
   juice.casts.forEach(c => { const m = party[c.hero] as Record<string, unknown> | undefined; if (m && c.age < 0.26) { m.cast = 1 - c.age / 0.26; m.castIdx = c.idx; } });   // his flare
   juice.heals.forEach(c => { const m = party[c.hero] as Record<string, unknown> | undefined; if (m) m.heal = Math.max(Number(m.heal ?? 0), 1 - c.k); });   // healed: he flashes (#193)
   juice.hurts.forEach(c => { const m = party[c.hero] as Record<string, unknown> | undefined; if (m && c.k < 0.4) { m.hurt = 1 - c.k / 0.4; m.x = (m.x as number) - Math.round(3 * (1 - c.k / 0.4)); } });   // red, knocked back
@@ -655,7 +674,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   // the name tags (#249): over Hudzor, Hixx and Arkbishop while the party walks or stops, not in a fight, not over the one speaking
   const tags = n.phase === 'walk' || n.phase === 'loot' ? order.map(({ h }, position) => ({ h, position })).filter(({ h, position }) => h.id !== 'knight' && !h.strike && !(pb && pb.hero === h.id) && !(n.phase === 'walk' && n.pack && n.pack.spot >= 0 && n.pack.spot < T.PACK_ALERT_SEC) && position >= 0)
     .map(({ h, position }) => ({ x: heroX(position), name: HERO_NAME[h.id], idx: HERO_IDX[h.id] ?? 'moon', down: h.downed })) : [];
-  return { fallen, bubble, bossSay: n.bossSay ? { x: n.bossSay.x, text: n.bossSay.text, age: n.bossSay.t } : null, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  return { markLine, fallen, bubble, bossSay: n.bossSay ? { x: n.bossSay.x, text: n.bossSay.text, age: n.bossSay.t } : null, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null, discard: fieldPtr.zone && panelPtr.lift ? { hot: fieldPtr.hot } : null };   // no veil over the fight (Paweł: the tutorial teaches it); the field only goes quiet
 }
 
@@ -688,12 +707,21 @@ function juiceView() {
   });
   const hurts = all.filter(j => j.kind === 'hurt').map(j => ({ hero: j.hero ?? 0, k: j.t / j.dur }));
   const heals = all.filter(j => j.kind === 'heal').map(j => ({ hero: j.hero ?? 0, k: j.t / j.dur }));   // #193: the healed flash
+  const heavies = all.filter(j => j.kind === 'heavy').map(j => ({ hid: j.hid ?? '', age: j.t, hp0: j.hp0 ?? 0, wide: !!j.wide, answered: j.answered ?? null, nodmg: !!j.nodmg }));   // #375
   let shake = 0, stop = 0;
+  const H = T.HEAVY, still = reducedMotion();
   for (const j of all) {
+    if (j.kind === 'heavy') {   // #375: whole grid px, decaying; an answered hit 1 px at most; Hook and Shove shake like a one-hero hit, no hit-stop
+      if (still) continue;
+      const a = j.answered ? H.answeredPx : j.wide ? H.shakeWide : H.shakeOne;
+      if (j.t < H.shakeSec) shake = Math.max(shake, a * (1 - j.t / H.shakeSec));
+      if (!j.nodmg && !j.answered && j.t < H.stopSec) stop = Math.max(stop, H.stopSec - j.t);
+      continue;
+    }
     const a = T.SHAKE_PX[j.kind] ?? 0; if (a && j.t < T.SHAKE_SEC) shake = Math.max(shake, a * (1 - j.t / T.SHAKE_SEC));
     const s = T.HITSTOP_SEC[j.kind] ?? 0; if (s && j.t < s) stop = Math.max(stop, s - j.t);
   }
-  return { impacts, casts, hurts, heals, shake, stop };
+  return { impacts, casts, hurts, heals, heavies, shake, stop };
 }
 /** The card over a hovered hero (grid doc §5d; #318): his name and class, his two bonuses, his spot. */
 function heroCard(i: number) {
@@ -702,6 +730,28 @@ function heroCard(i: number) {
   return { x: heroX(i), lines: [['h', HERO_NAME[h.id]], ['c', HERO_CLASS[h.id]], ...zoneLines(h)] as [string, string][] };   // name, then the class in its colour (cast of 2026-11-27)
 }
 
+/** #375: the floor marks of a heavy move's wind-up, truthful: who the rule will hit when the bar ends. Taunt slides them onto Dutch
+ *  only if it will still be up then; a Ward's colour only if it will still be up then. Hook and Shove ignore both. The pulse's phase
+ *  is the integral of a rate rising from RING_HZ[0] to [1] over the bar, so it speeds up smoothly. Returns Smash's floor line. */
+function heavyMarks(party: Record<string, unknown>[]): { x0: number; x1: number; b: number } | null {
+  const n = N(), hs = S.g.heroes, knight = hs.find(h => h.id === 'knight'), xs: number[] = [], [h0, h1] = T.HEAVY.ringHz;
+  let lb = 1;
+  for (const e of n.enemies) {
+    if (e.hp <= 0 || !((e.wind ?? 0) > 0) || !e.windMax) continue;
+    const mv = moveOf(e) ?? '';
+    if (!['slam', 'evict', 'hook', 'shove'].includes(mv)) continue;
+    const w = e.wind!, f = 1 - w / e.windMax, hit = mv === 'slam' || mv === 'evict';
+    const taunt = hit && !!knight && !knight.downed && n.taunt >= w, ward = hit && n.ward >= w;
+    const up = hs.filter(h => !h.downed && !h.strike);
+    let tg: Hero[] = [];
+    if (mv === 'slam') tg = taunt ? [knight!] : up;
+    else if (mv === 'evict') { let v = hs[e.evict ?? 0]; if (!v || v.downed || v.strike) v = [...up].sort((a, b) => a.hp / maxHp(a) - b.hp / maxHp(b))[0]; tg = taunt ? [knight!] : v ? [v] : []; }
+    else if (hs.length > 1) tg = [mv === 'hook' ? hs[hs.length - 1] : hs[0]];
+    const cyc = e.windMax * (h0 * f + (h1 - h0) * f * f / 2), b = 0.5 + 0.5 * Math.cos(2 * Math.PI * cyc);
+    for (const h of tg) { const p = party[hs.indexOf(h)]; if (!p) continue; p.mark = { f, b, ward }; if (mv === 'slam' && tg.length > 1) { xs.push(p.x as number); lb = b; } }
+  }
+  return xs.length > 1 ? { x0: Math.min(...xs), x1: Math.max(...xs), b: lb } : null;
+}
 /** The Gaoler's chain shows from his CHAIN_FROM-th Smash (#255). */
 const chainOn = (e: Enemy) => { const f = bossFight(e.defId); return !!f && (e.smashN ?? 0) >= f.smash.chainFrom; };
 function windLabel(e: Enemy): string {
