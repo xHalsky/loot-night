@@ -391,6 +391,19 @@ function herSprite(D, sp) {
     }
   }
 }
+// The shower daydream (0.243.0, #344): its picture in its own 24 colours inside the bubble's circle, raw, then the cabin's fog over it
+// with the renderer's 8 x 8 Bayer in the picture's own lightest colour (so nothing leaves its 24)
+function herDaydream(D, dd) {
+  const { w, h, px } = herSpritePix(dd.img), x0 = dd.cx - (w >> 1), y0 = dd.cy - (h >> 1), r2 = dd.r * dd.r;
+  if (!dd.img._fog) { let best = -1, bi = 0; for (let p = 0; p < px.length; p += 4) { const l = px[p] + px[p + 1] + px[p + 2]; if (l > best) { best = l; bi = p; } } dd.img._fog = [px[bi], px[bi + 1], px[bi + 2]]; }
+  const fg = dd.img._fog;
+  for (let j = 0; j < h; j++) { const y = y0 + j; if (y < 0 || y >= VIEW_H) continue;
+    for (let i = 0; i < w; i++) { const x = x0 + i; if (x < 0 || x >= HP_W) continue;
+      const dx = x + 0.5 - dd.cx, dy = y + 0.5 - dd.cy; if (dx * dx + dy * dy > r2) continue;
+      const p = (j * w + i) * 4, q = (y * HP_W + x) * 4, fogged = BAYER8[(y & 7) * 8 + (x & 7)] < dd.fog;
+      D[q] = fogged ? fg[0] : px[p]; D[q + 1] = fogged ? fg[1] : px[p + 1]; D[q + 2] = fogged ? fg[2] : px[p + 2];
+    } }
+}
 let HER_IMG = null, HER_UI = null;   // HER_UI: the last UI layer (palette indexes, -1 clear), its hits and its key
 function drawHerLive(src, st, t) {
   if (!HER_CANVAS) { HER_CANVAS = document.createElement('canvas'); HER_CANVAS.width = HP_W; HER_CANVAS.height = HP_H; }
@@ -406,6 +419,7 @@ function drawHerLive(src, st, t) {
   const ctx = HER_CANVAS.getContext('2d'), img = HER_IMG || (HER_IMG = ctx.createImageData(HP_W, HP_H)), D = img.data, UI = HER_UI.I;
   herWebcam(D, src, st.side || {});
   if (st.sprite) herSprite(D, st.sprite);
+  if (st.daydream) herDaydream(D, st.daydream);
   for (let i = 0, p = 0; i < HP_W * HP_H; i++, p += 4) { D[p + 3] = 255; const c = UI[i]; if (c < 0) continue; const q = PC98_RGB[c]; D[p] = q[0]; D[p + 1] = q[1]; D[p + 2] = q[2]; }
   ctx.putImageData(img, 0, 0);
   return { canvas: HER_CANVAS, hits: HER_UI.hits };

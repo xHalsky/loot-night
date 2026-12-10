@@ -60,7 +60,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/lifetexts.ts        # her life texts (J5): 1 or 2 a night, her activity, never asleep or in a visit, 3 game minutes apart, own dice, the buzz
     npx tsx test/morningline.ts      # her morning line (J6): the eight cases, first match wins, every line fits her window
     npx tsx test/herpose.ts          # her doorway sprites' pose table, the placeholders (0.238.0)
-    python3 test/doorsprites.py      # her doorway and hallway sprites in Chrome: each pose 1:1 raw in her 24, at x2 and x3, the cut edges; `release` checks the code-drawn her (0.238.0, hallway 0.241.0)
+    python3 test/doorsprites.py      # her doorway and hallway sprites and the shower daydream in Chrome: each 1:1 raw in its colours, at x2 and x3, the cut edges, the fog; `release` checks the code-drawn art (0.238.0, hallway 0.241.0, daydream 0.243.0)
     python3 test/leansprites.py      # her lean sprites in Chrome: yoga, couch, kitchen, sheet mask; each stage, tell, spotted and focus, 1:1 raw, x2 and x3; the bath keeps the rig; `release` checks the rig (0.240.0)
     python3 tools/art/her_lean_pass.py <cutouts folder>  # her lean sprites from Pawel's full-res cutouts, sized for the lean camera, snapped to her 24
     npx tsx test/stars.ts            # stars: Deep, Unseen, Sweet, and the morning reward for each

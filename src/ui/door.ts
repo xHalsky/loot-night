@@ -25,6 +25,11 @@ let inSince = -1;   // when she came into the doorway (the panel's clock): the p
 export interface DoorSprite { id: string; img: HTMLImageElement; pose: DoorPose | HallPose; x: number; y: number; clip: [number, number, number, number]; hole: [number, number, number, number] | null }
 let doorSprite: DoorSprite | null = null;
 export const doorSpriteNow = () => doorSprite;
+/** The shower daydream's picture this frame (0.243.0, #344): its centre and the bubble's radius in her panel's grid px, and how thick
+ *  the fog over it is (0..1); the panel draws it raw, the fog dithered over it. null while the code-drawn cabin shows. */
+export interface DaydreamPic { img: HTMLImageElement; cx: number; cy: number; r: number; fog: number }
+let daydreamPic: DaydreamPic | null = null;
+export const daydreamNow = () => daydreamPic;
 let snackIn = -1;   // when her snack run's doorway pose began (the panel's clock): the Thursday glance at the desk   // #247: the panel's little texts are baked bitmaps, not the browser's fonts
 
 // The webcam view (#36, #40): what the camera on top of his monitor sees. A dark grey room; him centred at the
@@ -267,6 +272,7 @@ function daydreaming(): boolean {
 function daydream(c: CanvasRenderingContext2D, t: number) {
   const n = S.g.night!;
   const a = n.apt;
+  daydreamPic = null;
   if (!daydreaming() || !bubbleCv) return;
   bubbleCv.width = 176; bubbleCv.height = 176;
   const fog = Math.max(0, Math.min(1, 1 - a.t / ACT_BY_ID.shower.dur[1]));
@@ -279,6 +285,11 @@ function daydream(c: CanvasRenderingContext2D, t: number) {
   c.beginPath(); c.arc(cx, cy + bob, r, 0, Math.PI * 2); c.clip();
   c.drawImage(bubbleCv, cx - r - 8, cy + bob - r - 8, (r + 8) * 2, (r + 8) * 2);
   c.restore();
+  // the picture (0.243.0): drawn raw by her panel inside the bubble, the cabin's fog over it: it thickens as her shower runs
+  // and clears when the water stops (the same fog and clear as the cabin's)
+  if (spriteArt?.ready(['her_daydream_shower']))
+    daydreamPic = { img: spriteArt.img('her_daydream_shower')!, cx: Math.round((cx + OFF) / 2), cy: Math.round((cy + bob) / 2), r: r / 2,
+      fog: (T.DAYDREAM_FOG[0] + (T.DAYDREAM_FOG[1] - T.DAYDREAM_FOG[0]) * fog) * (1 - clear) };
 }
 
 // ---------- The hallway behind your door (docs/design/her.md, Peeking) ----------

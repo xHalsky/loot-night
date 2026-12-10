@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.243.0 (2026-12-10)
+
+The shower daydream: Pawel's picture under the cabin's fog (#344; `docs/design/her-sprites.md`, batch 2). Pawel decided: the daydream is
+the whole `daydream_shower_2`.
+
+- **The picture** (72 x 72, its own 24 colours, the polaroid rule) replaces the frosted cabin in the bubble: drawn raw by her panel,
+  clipped to the bubble's circle (r 32), following its bob.
+- **The fog** (my call, for review): the cabin's own fog and clear laid over it with the renderer's 8 x 8 Bayer, in the picture's
+  lightest colour: from 0.12 of the pixels at the shower's start to 0.62 at its end (`DAYDREAM_FOG`), cleared as the water stops.
+- **Placeholder:** in `PLACEHOLDER_ART` (the code-drawn cabin as fallback) and `AI_PLACEHOLDERS` (62 now); a release shows the cabin.
+
+Checks: `npx tsc` clean; `npm test` 75 of 75; `test/doorsprites.py` (the daydream at its start, middle, end and water off: nothing in
+the bubble outside its own 24, the picture 1:1 under the fog, flat blocks at x2 and x3; `release`: the cabin) passes; seeded sims byte
+for byte the same.
+
 ## 0.242.0 (2026-12-10)
 
 Her doorway `come_to_bed` in the tank top (#343; `docs/design/her-sprites.md`, batch 2). Pawel decided: no hoodie in any sprite; her

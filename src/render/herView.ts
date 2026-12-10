@@ -15,7 +15,7 @@ import { tutFlagged } from '../systems/tutorial';
 import { CHAT_QS, VISIT_CUE, HER_ASKS } from '../data/content';
 import { answerSub } from '../systems/answers';
 import { ROOM_NAME } from '../data/apartment';
-import { webcamSide, doorSpriteNow } from '../ui/door';
+import { webcamSide, doorSpriteNow, daydreamNow } from '../ui/door';
 
 type Col = 'rose' | 'lilac' | 'cyan' | 'purple' | 'pink' | 'brown' | 'crimson' | 'moss' | 'gold';
 interface Pill { name: string; cost?: string; act: string; arg: string; tip?: string }
@@ -170,6 +170,7 @@ export function herView(hover = '') {
     },
     side: webcamSide(),
     sprite: doorSpriteNow(),   // her sprite, drawn raw (0.238.0)
+    daydream: daydreamNow(),   // the shower daydream's picture, drawn raw with its fog (0.243.0)
   };
 }
 

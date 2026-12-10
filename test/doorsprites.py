@@ -2,7 +2,7 @@
 # answer, each pose drawn 1:1 against its PNG in her panel (raw, never through the panel's dither), no pixel of her outside her 24
 # colours, the emote on top of her, peek_around's cut edge under the doorway's frame; at x2 and x3 the same through the stage.
 # `python3 test/doorsprites.py release` builds a release (every own/ file faked) and checks the code-drawn her shows, no sprite.
-# The hallway's three sprites (0.241.0) through the peek's gap. Stills: test/shots/doorsprites_*.png and the sheets test/shots/doorsprites_sheet_x2.png, _x3.png.
+# The hallway's three sprites (0.241.0) through the peek's gap; the shower daydream at four fog levels (0.243.0). Stills: test/shots/doorsprites_*.png and the sheets test/shots/doorsprites_sheet_x2.png, _x3.png.
 import asyncio, os, io, sys, json, base64, subprocess, tempfile, re
 import numpy as np
 from playwright.async_api import async_playwright
@@ -104,6 +104,35 @@ async def main():
                     check(edge >= x1 and d['x'] + 75 < x1 + 1, f'tease_lean: on the right-hand frame, the cut edge at grid x {edge} (the doorway ends at {x1})')
                 if name == 'sweet':
                     check(hole is not None, 'an emote over her head is left on top of her (its box is not overdrawn)')
+            # the shower daydream (0.243.0, #344): the picture raw in its own 24 inside the bubble, the fog dithered over it
+            DPAL = {tuple(c) for c in np.asarray(Image.open('src/assets/her/placeholder/her_daydream_shower.png').convert('RGB')).reshape(-1, 3)}
+            dsheet = []
+            for nm, js in [('start', "n.apt.t=115; n.apt.cued=false;"), ('middle', "n.apt.t=60; n.apt.cued=false;"), ('end', "n.apt.t=4; n.apt.cued=false;"), ('water_off', "n.apt.t=0.6; n.apt.cued=true;")]:
+                await ev("n.visit.stage='idle'; n.peek=0; n.peeking=false; n.headset=false; n.apt.activity='shower'; n.apt.room='bathroom'; n.apt.moving=0; n.apt.asleep=false; " + js + " 0")
+                await pg.wait_for_timeout(300)
+                dd = await ev("L.daydream()")
+                if REL:
+                    check(dd is None, f'daydream {nm}: release: no picture, the code-drawn cabin'); continue
+                check(dd is not None, f'daydream {nm}: the picture is up (fog {dd and round(dd["fog"], 2)})')
+                if not dd: continue
+                panel = png(await pg.evaluate("()=>document.getElementById('herArea').toDataURL()"))
+                pic = np.asarray(Image.open('src/assets/her/placeholder/her_daydream_shower.png').convert('RGB')); h, w = pic.shape[:2]
+                x0, y0 = dd['cx'] - w // 2, dd['cy'] - h // 2; tot = same = off = 0
+                for j in range(h):
+                    for i in range(w):
+                        x, y = x0 + i, y0 + j
+                        if (x + 0.5 - dd['cx']) ** 2 + (y + 0.5 - dd['cy']) ** 2 > dd['r'] ** 2: continue
+                        tot += 1; px = tuple(panel[y, x]); same += px == tuple(pic[j, i]); off += px not in DPAL
+                check(tot > 2800 and off == 0, f'daydream {nm}: inside the bubble ({tot} px) nothing outside its own 24 ({off})')
+                check(abs((1 - same / tot) - dd['fog']) < 0.12 or same == tot, f'daydream {nm}: the picture 1:1 under the fog ({same}/{tot} px its own; fog {dd["fog"]:.2f})')
+                if k > 1:
+                    back = png(await pg.evaluate("()=>__lnScale().backing()")); blk = back.reshape(360, k, 640, k, 3)
+                    check((blk == blk[:, :1, :, :1, :]).all(), f'daydream {nm} x{k}: every grid pixel a flat block')
+                    dsheet.append(Image.fromarray(back[(dd['cy'] - 40) * k:(dd['cy'] + 60) * k, 0:148 * k]))
+            if dsheet:
+                w0, h0 = dsheet[0].size; D2 = Image.new('RGB', (w0 * 4 + 12, h0), (20, 18, 24))
+                for i, im in enumerate(dsheet): D2.paste(im, (i * (w0 + 4), 0))
+                D2.save(f'test/shots/daydream_fog_x{k}.png')
             if sheet:
                 W = 148 * k; S = Image.new('RGB', (W * 8 + 7 * 4, (185 * k + 4) * ((len(sheet) + 7) // 8)), (20, 18, 24))
                 for i, (nm, im) in enumerate(sheet): S.paste(im, ((i % 8) * (W + 4), (i // 8) * (185 * k + 4)))

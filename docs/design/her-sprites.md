@@ -113,3 +113,9 @@ panel), clipped to the peek's gap: the hallway is drawn into the same webcam can
 `hallway_caught` reads a view-only flag set by `spotted()` and cleared when she comes in.
 
 **0.242.0, `come_to_bed` (#343).** Batch 2's tank-top version over batch 1's hoodie one, as it is (same canvas and feet line).
+
+**0.243.0, the shower daydream (#344).** `her_daydream_shower.png`, the batch's 72 x 72 in its own 24 colours (the polaroid rule), drawn
+raw by her panel inside the bubble's circle (r 32 grid px, centred on the bubble, its bob followed). The fog is the build's call: the
+cabin's own fog and clear (it thickens over her shower, clears when the hair dryer starts) laid over the picture with the renderer's
+8 x 8 Bayer, in the picture's own lightest colour (so nothing leaves its 24): `DAYDREAM_FOG` 0.12 of the pixels at the shower's start to
+0.62 at its end, times what the water's stopping has cleared. A release shows the code-drawn cabin.

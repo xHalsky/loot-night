@@ -49,6 +49,9 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   ...(['far', 'near', 'caught'] as const).map(p => ({
     id: `her_hallway_${p}`, what: `AI PLACEHOLDER: her in the hallway, ${p} (0.241.0; her shared 24 colours)`, fallback: 'the code-drawn her (ui/her.ts)',
     placeholder: `src/assets/her/placeholder/her_hallway_${p}.png`, own: `src/assets/her/own/her_hallway_${p}.png` })),
+  // the shower daydream (0.243.0, #344): 72 x 72 in its own 24 colours (the polaroid rule), the code's fog over it
+  { id: 'her_daydream_shower', what: 'AI PLACEHOLDER: the shower daydream in his thought bubble (0.243.0; its own 24 colours)', fallback: 'the code-drawn frosted cabin (ui/door.ts)',
+    placeholder: 'src/assets/her/placeholder/her_daydream_shower.png', own: 'src/assets/her/own/her_daydream_shower.png' },
 ];
 /** Her sprites (0.238.0 on): every one is an AI placeholder. */
 export const HER_SPRITE_IDS = PLACEHOLDER_ART.filter(a => a.id.startsWith('her_')).map(a => a.id);
