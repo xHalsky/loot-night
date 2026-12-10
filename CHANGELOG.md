@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.262.0 (2026-12-10)
+
+The doorway's corridor is a painted placeholder (#370; `docs/design/her-sprites.md`). Paweł decided: generated placeholder paintings for the
+corridor behind her and for the lean view's apartment, matched to the game's own 3D apartment (the lean view is 0.263.0). Drawing only.
+
+- In the doorway (every visit, and the leaving pose) `corridor.png` (184 x 336, the opening's size) is drawn 1:1 into the door's canvas
+  where 0.260.0 called `drawHallway`; her panel's dither colours it. The dark strip at the opening's left edge, her shadow, the emote and
+  her sprite stay on top, unchanged. No hall light over the painting (its light is painted in).
+- The peek crack keeps the code-drawn hallway (its lit rooms and her figure there tell where she is), so the crack and the open door look
+  different (flagged).
+- An AI placeholder with a fallback: without it (a release), 0.260.0's code-drawn corridor under the hall light. The brief said the old flat
+  wall; Paweł's 0.260.0 decision was never a flat wall (flagged).
+- Seeded sims byte for byte the same.
+
 ## 0.261.0 (2026-12-10)
 
 His thought box moves onto the desk; `comebed` is a gold Pointer again (#368; `docs/design/thoughts.md`). Paweł decided both. View and

@@ -13,6 +13,7 @@ import { drawDisplay } from '../text/atlas';
 import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_HEAD, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, lapLightId, LAP_LIGHT_IDS, type DoorPose } from '../data/herSprites';
 import { lapLightLevel, lapLightOff } from '../render/lapLight';
 const DOOR_IDS = DOOR_POSES.map(doorSpriteId);
+export const CORRIDOR_ART = 'corridor';   // the doorway's painted corridor (0.262.0)
 /** Her hallway sprites (0.241.0, #342): far, near, and caught ("What are you doing?!"); near and caught share one canvas and feet line. */
 type HallPose = 'hallway_far' | 'hallway_near' | 'hallway_caught';
 const HALL_IDS = ['her_hallway_far', 'her_hallway_near', 'her_hallway_caught'];
@@ -88,10 +89,14 @@ export function drawDoor(c: CanvasRenderingContext2D) {
   leaving = leavingNow(t);
   if (stage === 'in' || leaving) {
     // the real corridor behind her (the peek crack's picture, across the whole opening), lit by the hall light; her figure is the doorway's own
-    drawHallway(c, X0, TOP, DW, H, t, false);
-    const hl = c.createRadialGradient(X0 + DW / 2, TOP, 6, X0 + DW / 2, TOP, H * 1.05);   // the hall light on: warm, brightest at the top centre, fading down and out
-    hl.addColorStop(0, 'rgba(255,214,150,.55)'); hl.addColorStop(1, 'rgba(255,190,120,.18)');
-    c.save(); c.beginPath(); c.rect(X0, TOP, DW, H); c.clip(); c.globalCompositeOperation = 'screen'; c.fillStyle = hl; c.fillRect(X0, TOP, DW, H); c.restore();
+    const corr = spriteArt?.img(CORRIDOR_ART);
+    if (corr && corr.naturalWidth === DW && corr.naturalHeight === H) c.drawImage(corr, X0, TOP);   // the painted corridor (0.262.0, #370): 1:1, her panel's dither colours it
+    else {   // without it, the code-drawn corridor (0.260.0) under the hall light
+      drawHallway(c, X0, TOP, DW, H, t, false);
+      const hl = c.createRadialGradient(X0 + DW / 2, TOP, 6, X0 + DW / 2, TOP, H * 1.05);   // the hall light on: warm, brightest at the top centre, fading down and out
+      hl.addColorStop(0, 'rgba(255,214,150,.55)'); hl.addColorStop(1, 'rgba(255,190,120,.18)');
+      c.save(); c.beginPath(); c.rect(X0, TOP, DW, H); c.clip(); c.globalCompositeOperation = 'screen'; c.fillStyle = hl; c.fillRect(X0, TOP, DW, H); c.restore();
+    }
     c.fillStyle = '#2a2a31'; c.fillRect(X0, TOP, 20, H);
     const v = n!.visit;
     if (leaving) {   // her back and a wave (0.255.0): the doorway canvas, her feet where they stood
