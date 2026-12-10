@@ -45,6 +45,10 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   ...(['yoga', 'couch', 'kitchen', 'mask'] as const).flatMap(a => (['1', '2', '3', 'tell', 'spotted', 'focus'] as const).map(f => ({
     id: `her_lean_${a}_${f}`, what: `AI PLACEHOLDER: her lean view, ${a} ${/\d/.test(f) ? 'stage ' + f : f} (tools/art/her_lean_pass.py, her shared 24 colours)`, fallback: 'the lean rig (render/page/lean.js)',
     placeholder: `src/assets/her/placeholder/her_lean_${a}_${f}.png`, own: `src/assets/her/own/her_lean_${a}_${f}.png` }))),
+  // her hallway sprites (0.241.0, #342): far 79 px, near and caught 141 px on one canvas, her shared 24 colours
+  ...(['far', 'near', 'caught'] as const).map(p => ({
+    id: `her_hallway_${p}`, what: `AI PLACEHOLDER: her in the hallway, ${p} (0.241.0; her shared 24 colours)`, fallback: 'the code-drawn her (ui/her.ts)',
+    placeholder: `src/assets/her/placeholder/her_hallway_${p}.png`, own: `src/assets/her/own/her_hallway_${p}.png` })),
 ];
 /** Her sprites (0.238.0 on): every one is an AI placeholder. */
 export const HER_SPRITE_IDS = PLACEHOLDER_ART.filter(a => a.id.startsWith('her_')).map(a => a.id);

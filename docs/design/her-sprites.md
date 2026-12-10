@@ -106,3 +106,8 @@ bathroom from the second stop); each focus 2.4 x its stage (the kitchen's by her
 mask's by the white sheet mask, 2.75 x). `kitchen_focus` is placed with her hair's middle on the framing's aim (her head), the
 mask's centred. `couch_tell` is the batch's own sprite as it is (its full-res cutout keeps the couch's outlines; its hair 24 px wide
 against the set's 22). The bath keeps the rig.
+
+**0.241.0, the hallway (#342).** `her_hallway_far`, `_near`, `_caught` as the batch made them (near and caught on one 54 x 141 canvas,
+feet on row 140, column 27; far 26 x 79, feet column 14). They go through the doorway sprites' path (`doorSpriteNow`, drawn raw by her
+panel), clipped to the peek's gap: the hallway is drawn into the same webcam canvas as the doorway, so no new layer was needed.
+`hallway_caught` reads a view-only flag set by `spotted()` and cleared when she comes in.

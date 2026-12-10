@@ -385,6 +385,11 @@ cuddle ask `ask`, refused or meh `stand_pout`; anything else `stand_neutral`. Sh
 batch 2). No blink. The toes and socks under the door stay code-drawn. The set shows only whole: a release build (no placeholder)
 shows the code-drawn her; every sprite is in `AI_PLACEHOLDERS`, so the release is refused if one's bytes are in it.
 
+**Her hallway sprites** (0.241.0, #342). Through the peek's gap, in playtest builds: `hallway_far` (79 px, where the code-drawn her
+stood at the hallway's end), `hallway_near` (141 px, at your door: the visit's hall and handle) and, once she has seen you peeking
+("What are you doing?!", `systems/peek.ts` spotted), `hallway_caught` until she comes in (`n.peekCaught`, view only: no rule reads it).
+Feet where the code-drawn her's were, drawn raw in her 24 through the gap's clip, as the doorway's. A release shows the code-drawn her.
+
 **Her feet change her footsteps** (#90): barefoot as always; slippers louder (x`SLIPPERS_STEP_VOL`) and heard
 `SLIPPERS_EARLY_SEC` (2) earlier (her walk starts that much sooner); socks quieter (x`SOCKS_STEP_VOL`) and only from
 the hallway (the first 2 s of her walk are silent, cues included); the fluffy socks (a gift) not at all, only the

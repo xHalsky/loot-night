@@ -332,6 +332,7 @@ export interface Night {
   bin: CanPose[];                // where they lie in the bin (tonight)
   log: { text: string; color: string; time: string; tag?: string }[];   // the feed (tag: YOU, LOOT, HER, PHONE, GAME, or a name)
   peeking: boolean; peek: number; peekSus: number;   // peek: how open the door is, 0 shut .. 1 = PEEK_CRACK_MAX   // door peek
+  peekCaught?: boolean;   // view only (0.241.0, #342): she saw you peeking ("What are you doing?!"), until she comes in; her hallway sprite reads it, no rule does
   phoneDown: number; flipFx: number;       // phone face-down timer, flip animation
   momCallback: number;                     // threat time Mom calls again (0 = none)
   switching: { to: 'rpg' | 'excel'; t: number; max: number } | null;   // alt-tab blackout in progress

@@ -2,7 +2,7 @@
 # answer, each pose drawn 1:1 against its PNG in her panel (raw, never through the panel's dither), no pixel of her outside her 24
 # colours, the emote on top of her, peek_around's cut edge under the doorway's frame; at x2 and x3 the same through the stage.
 # `python3 test/doorsprites.py release` builds a release (every own/ file faked) and checks the code-drawn her shows, no sprite.
-# Stills: test/shots/doorsprites_*.png and the sheets test/shots/doorsprites_sheet_x2.png, _x3.png.
+# The hallway's three sprites (0.241.0) through the peek's gap. Stills: test/shots/doorsprites_*.png and the sheets test/shots/doorsprites_sheet_x2.png, _x3.png.
 import asyncio, os, io, sys, json, base64, subprocess, tempfile, re
 import numpy as np
 from playwright.async_api import async_playwright
@@ -26,6 +26,11 @@ CASES = [   # name, the visit, the pose the table gives
     ('towel_ignored', "n.visit.ask='towel'; ", 'towel'), ('wine_ignored', "n.visit.ask='wine'; ", 'towel'),
     ('lean_look', "n.visit.result='look'; ", 'tease_lean'),
 ]
+# the hallway through the peek's gap (0.241.0, #342): far, near (at your door), caught ("What are you doing?!")
+HALL = "Object.assign(n.visit, {kind:'peek', result:'', quip:null, chat:null, ask:undefined, from:'tv', lean:false}); n.peek=1; n.peeking=true; n.peekSus=0; n.monitor='game'; "
+HCASES = [('hall_far', "n.visit.stage='far'; n.visit.t=99; n.peekCaught=false; ", 'hallway_far'),
+          ('hall_near', "n.visit.stage='hall'; n.visit.t=99; n.peekCaught=false; ", 'hallway_near'),
+          ('hall_caught', "n.visit.stage='hall'; n.visit.t=99; n.peekCaught=true; ", 'hallway_caught')]
 PAL = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in json.load(open('docs/design/her-sprites-palette.json'))}
 fails = []
 def check(ok, what):
@@ -53,11 +58,15 @@ async def main():
             await ev(QUIET); await go('portal'); await pg.wait_for_timeout(900)
             check(await ev("g.screen === 'night' && !!n"), f'x{(await pg.evaluate("()=>__lnScale().k"))}: in a night'); await pg.mouse.move(900, 300)
             k = (await pg.evaluate("()=>__lnScale().k")); sheet = []
-            for name, js, want in CASES:
-                if name != 'peek_believed':
+            for name, js, want in CASES + HCASES:
+                if name.startswith('hall'):
+                    await ev(HALL + js + "0"); await pg.wait_for_timeout(350)
+                elif name != 'peek_believed':
                     await ev("n.visit.stage='idle'; 0"); await pg.wait_for_timeout(150)
-                await ev(BASE + js + "0"); await pg.wait_for_timeout(300 if name != 'peek_believed' else 1100)
+                if not name.startswith('hall'): await ev(BASE + js + "0"); await pg.wait_for_timeout(300 if name != 'peek_believed' else 1100)
                 d = await pg.evaluate("()=>{const d=window.__lootnight.doorSprite(); return d && {id:d.id, pose:d.pose, x:d.x, y:d.y, clip:d.clip, hole:d.hole}}")
+                if REL and name.startswith('hall'):
+                    check(d is None, f'{name}: release: no sprite, the code-drawn her in the hallway'); continue
                 if REL:   # no sprite; the code-drawn her stands in the doorway (her pixels, not the hallway's, in its middle)
                     panel = png(await pg.evaluate("()=>document.getElementById('herArea').toDataURL()"))
                     mid = panel[60:170, 55:95].reshape(-1, 3); herpx = sum(1 for c in mid if tuple(c) not in PAL and (c[0] > 200 and c[1] > 200 and c[2] > 180 or c[0] < 70))
@@ -82,7 +91,7 @@ async def main():
                         tot += 1; px = tuple(panel[y, x]); same += px == tuple(spr[j, i, :3]); off += px not in PAL
                         if back is not None: bsame += tuple(back[y * k, x * k]) == tuple(spr[j, i, :3])
                 if back is not None: check(bsame / max(tot, 1) >= 0.97, f'{name} x{k}: drawn 1:1 through the stage ({bsame}/{tot} px)')
-                check(tot > 400 and same / tot >= 0.97, f'{name}: drawn 1:1 against {d["id"]}.png ({same}/{tot} px; the rest under her UI)')
+                check(tot > (100 if name.startswith('hall') else 400) and same / tot >= 0.97, f'{name}: drawn 1:1 against {d["id"]}.png ({same}/{tot} px; the rest under her UI)')
                 check(off / max(tot, 1) <= 0.03, f'{name}: inside her bounds, {off} px outside her 24 (her UI over her only)')
                 if k == 1: Image.fromarray(panel[:200]).resize((148 * 3, 200 * 3), Image.NEAREST).save(f'test/shots/doorsprites_{name}.png')
                 if want == 'peek_around':   # its cut edge (column 65) on the doorway's right edge: hidden by the frame, nothing past it
@@ -96,8 +105,10 @@ async def main():
                 if name == 'sweet':
                     check(hole is not None, 'an emote over her head is left on top of her (its box is not overdrawn)')
             if sheet:
-                W = 148 * k; S = Image.new('RGB', (W * 7 + 6 * 4, (185 * k + 4) * ((len(sheet) + 6) // 7)), (20, 18, 24))
-                for i, (nm, im) in enumerate(sheet): S.paste(im, ((i % 7) * (W + 4), (i // 7) * (185 * k + 4)))
+                W = 148 * k; S = Image.new('RGB', (W * 8 + 7 * 4, (185 * k + 4) * ((len(sheet) + 7) // 8)), (20, 18, 24))
+                for i, (nm, im) in enumerate(sheet): S.paste(im, ((i % 8) * (W + 4), (i // 8) * (185 * k + 4)))
+                for nm, im in sheet:
+                    if nm.startswith('hall') or nm in ('come_to_bed', 'peek_believed', 'tease'): im.save(f'test/shots/doorsprites_{nm}_x{k}.png')
                 S.save(f'test/shots/doorsprites_sheet_x{k}.png')
             check(not errs, f'no page errors {errs}')
         await b.close()

@@ -46,7 +46,7 @@ export function updatePeek(dt: number) {
 function spotted() {
   const n = N();
   const v = n.visit;
-  n.peekSus = 0; n.peeking = false;
+  n.peekSus = 0; n.peeking = false; n.peekCaught = true;   // the flag is view only (her hallway sprite, 0.241.0)
   addMood(T.PEEK_CAUGHT_MOOD, 'peekSeen');
   n.flow = T.FLOW_MIN;
   toast(`She saw you peeking. "What are you doing?!" ${moodTxt(T.PEEK_CAUGHT_MOOD)}, Flow reset. She is coming.`, '#ff8a80');

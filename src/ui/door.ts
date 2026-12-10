@@ -12,13 +12,17 @@ import { PLAN_WALLS, PLAN_YOU } from './plan';
 import { drawDisplay } from '../text/atlas';
 import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_HEAD, doorPose, doorSpriteId, type DoorPose } from '../data/herSprites';
 const DOOR_IDS = DOOR_POSES.map(doorSpriteId);
+/** Her hallway sprites (0.241.0, #342): far, near, and caught ("What are you doing?!"); near and caught share one canvas and feet line. */
+type HallPose = 'hallway_far' | 'hallway_near' | 'hallway_caught';
+const HALL_IDS = ['her_hallway_far', 'her_hallway_near', 'her_hallway_caught'];
+const HALL_FEET = { far: [14, 78], near: [27, 140] };   // the feet's column and row in each canvas (near and caught alike)
 /** The sprites' pictures (render/stillArt), handed in by main.ts: none under node, so the tests and sims never meet them. */
 let spriteArt: { ready: (ids: readonly string[]) => boolean; img: (id: string) => HTMLImageElement | null } | null = null;
 export const setDoorSpriteArt = (a: typeof spriteArt) => { spriteArt = a; };
 let inSince = -1;   // when she came into the doorway (the panel's clock): the peek pose while she checks (view only)
 /** Her sprite in the doorway this frame (0.238.0, #338): which pose, where its canvas sits and what clips it, in her panel's grid px.
  *  The panel draws it raw over its dither (render/page/her.js); null while the code-drawn her shows (no sprites: a release build). */
-export interface DoorSprite { id: string; img: HTMLImageElement; pose: DoorPose; x: number; y: number; clip: [number, number, number, number]; hole: [number, number, number, number] | null }
+export interface DoorSprite { id: string; img: HTMLImageElement; pose: DoorPose | HallPose; x: number; y: number; clip: [number, number, number, number]; hole: [number, number, number, number] | null }
 let doorSprite: DoorSprite | null = null;
 export const doorSpriteNow = () => doorSprite;
 let snackIn = -1;   // when her snack run's doorway pose began (the panel's clock): the Thursday glance at the desk   // #247: the panel's little texts are baked bitmaps, not the browser's fonts
@@ -388,7 +392,11 @@ function drawHallway(c: CanvasRenderingContext2D, x: number, y: number, w: numbe
     const near = v === 'hall' || v === 'handle';
     const look = herLook(v === 'idle' ? a.activity : (n.visit.from ?? 'tv'));
     const s = near ? 1.18 : 0.66, feet = near ? BOT - 4 : 300;
-    drawHer(c, near ? 214 : 210, feet - 239.5 * s, s, { outfit: look.outfit, item: look.item, face: near ? 'neutral' : 'smile', pose: 'stand', feet: look.feet });
+    if (spriteArt?.ready(HALL_IDS)) {   // her sprite (0.241.0): its feet where the code-drawn her's are; the panel draws it raw, clipped to the gap
+      const pose: HallPose = near ? (n.peekCaught ? 'hallway_caught' : 'hallway_near') : 'hallway_far', [fc, fr] = near ? HALL_FEET.near : HALL_FEET.far;
+      const id = 'her_' + pose, gx = Math.round(((near ? 214 : 210) + X0 - PX + OFF) / 2) - fc, gy = Math.round(feet / 2) - fr;
+      doorSprite = { id, img: spriteArt.img(id)!, pose, x: gx, y: gy, clip: [(x + OFF) / 2, (x + w + OFF) / 2, y / 2, (y + h) / 2], hole: null };
+    } else drawHer(c, near ? 214 : 210, feet - 239.5 * s, s, { outfit: look.outfit, item: look.item, face: near ? 'neutral' : 'smile', pose: 'stand', feet: look.feet });
   }
   c.restore();
 }

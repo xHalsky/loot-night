@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.241.0 (2026-12-10)
+
+Her hallway peek: far, near and caught sprites (#342; `docs/design/her-sprites.md`, batch 2). Pawel decided: hallway sprites for the
+peek.
+
+- **Through the peek's gap** she is a sprite now: `hallway_far` (79 px) at the hallway's end, `hallway_near` (141 px) at your door,
+  and `hallway_caught` from "What are you doing?!" until she comes in. Feet where the code-drawn her's were, drawn raw in her 24,
+  clipped to the gap (the doorway sprites' path: the hallway is the same canvas).
+- **A view-only flag** (`n.peekCaught`): set when she spots you peeking, cleared when she comes in; no rule reads it.
+- **Placeholders:** 3 more in `PLACEHOLDER_ART` (the code-drawn her as fallback) and `AI_PLACEHOLDERS` (61 now); a release shows the
+  code-drawn her.
+
+Checks: `npx tsc` clean; `npm test` 75 of 75; `test/doorsprites.py` (the three hallway cases added: the pose, 1:1, 0 px outside her 24,
+flat blocks at x2 and x3; `release`: the code-drawn her) passes; seeded sims byte for byte the same.
+
 ## 0.240.0 (2026-12-10)
 
 Her lean view: the kitchen and the sheet mask as placeholder sprites, and a tell picture per activity (#341;

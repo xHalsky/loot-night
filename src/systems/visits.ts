@@ -164,7 +164,7 @@ export function updateVisits(dt: number) {
       break;
     case 'passing': if (hearsApartment()) toast(pick(FAKEOUT_LINES), '#a999bd'); endVisit(); break;
     case 'hall': v.stage = 'handle'; v.t = HANDLE; sfx.handle(); break;
-    case 'handle': v.stage = 'in'; v.t = T.VISIT_IN_SEC; v.checked = false; sfx.door(); break;
+    case 'handle': v.stage = 'in'; v.t = T.VISIT_IN_SEC; v.checked = false; sfx.door(); n.peekCaught = false; break;   // peekCaught: view only (0.241.0)
     case 'in': leave(); break;
   }
 }
@@ -231,7 +231,7 @@ function teaseDue(dt: number): 'tease' | 'bed' | null {
 function updateTease(dt: number) {
   const n = N(), v = n.visit;
   v.t -= dt;
-  if (v.stage === 'far') { if (v.t <= 0) { v.stage = 'in'; v.t = T.TEASE_SEC; v.checked = true; sfx.door(); } return; }
+  if (v.stage === 'far') { if (v.t <= 0) { v.stage = 'in'; v.t = T.TEASE_SEC; v.checked = true; sfx.door(); n.peekCaught = false; } return; }
   if (v.stage !== 'in') { endTease(); return; }
   if (v.result) { if (v.t <= 0) endTease(); return; }   // kissed or pouting: she goes
   if (eyesBusy()) {
