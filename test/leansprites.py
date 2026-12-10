@@ -80,6 +80,9 @@ async def main():
                         elif px in PAL: off += 1   # one of her colours but not hers here: a wrong pixel
                 if fr == 'focus' and act in ('yoga', 'mask'):   # the close-ups cut at the bottom (0.245.0, #346): the cut on the view's bottom edge, never mid-frame
                     check(her['y'] + her['h'] == 360, f'{act} focus: the cut on the view\'s bottom edge (rows {her["y"]}..{her["y"] + her["h"]})')
+                if act == 'couch' and fr in ('1', '3', 'tell', 'spotted'):   # sitting behind the couch's back (0.246.0, #347): her picture's cut (its last 4 rows) all hidden (2 sat low already; its last rows hold the couch's own blue)
+                    j0 = spr.shape[0] - 4; cut = sum(1 for j in range(j0, spr.shape[0]) for i in range(spr.shape[1]) if spr[j, i, 3] >= 128 and 0 <= her['x'] + i < 492 and 0 <= her['y'] + j < 360 and tuple(can[her['y'] + j, her['x'] + i]) == tuple(spr[j, i, :3]))
+                    check(cut == 0, f'couch {fr}: the couch\'s back hides her cut ({cut} px of its last rows showing)')
                 check(same > 80, f'{act} {fr}: drawn 1:1 ({same} of {vis} px her own; the rest hidden by the slit or nearer things)')
                 check(off == 0, f'{act} {fr}: no pixel of her 24 out of place inside her bounds ({off})')
                 if k > 1:

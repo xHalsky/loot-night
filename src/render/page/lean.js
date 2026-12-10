@@ -68,9 +68,12 @@ const LWALLS = [
 const MIRROR = { x0: 98, x1: 121, y: 108, z0: 2, z1: 34 };
 const LCEIL = 47;
 // furniture: [x0, y0, x1, y1, z0, z1, material, opts]; the scene adds what the activity needs (lean state)
+// the couch (and the chips bowl on its near armrest) moved along the room from the plan's y 130 so its back hides her where she sits
+// and the bowl sits by her hand (Pawel's mockup, 0.246.0)
+const CDY = -4;
 const LBOX = [
   [2, 127, 8, 153, 0, 9, 'tvbody'], [2, 129, 3.5, 150, 15, 28, 'tvbody', { tv: true }],
-  [24, 130, 38, 156, 0, 8, 'couch'], [35, 130, 38, 156, 8, 16, 'couch'], [24, 130, 38, 132.5, 8, 12, 'couch'], [24, 153.5, 38, 156, 8, 12, 'couch'],
+  [24, 130 + CDY, 38, 156 + CDY, 0, 8, 'couch'], [35, 130 + CDY, 38, 156 + CDY, 8, 16, 'couch'], [24, 130 + CDY, 38, 132.5 + CDY, 8, 12, 'couch'], [24, 153.5 + CDY, 38, 156 + CDY, 8, 12, 'couch'],
   [6, 103, 7, 104, 0, 29, 'steel'], [4.5, 101.5, 8.5, 105.5, 28, 33, 'shade', { glow: 0.85 }],
   [17, 104, 27, 128, 0, 0.3, 'mat'],
   [14, 88, 46, 89.5, 0, 10, 'tub'], [14, 98, 46, 99.5, 0, 10, 'tub'], [44.5, 88, 46, 99.5, 0, 10, 'tub'], [14, 88, 15.5, 99.5, 0, 10, 'tub'],
@@ -563,7 +566,7 @@ function propPut(x, y, d, c, xl, xr) {
 function propSprites(S, C, xl, xr, o) {
   const t = o.t || 0;
   if (S.bowl != null) {   // on the couch's near armrest
-    const p = propAt(C, 26.6, 131.2, 12); if (p) { const k = C.f / p.d, rw = 1.9 * k, rh = 1.5 * k, top = p.sy - rh;
+    const p = propAt(C, 26.6, 131.2 + CDY, 12); if (p) { const k = C.f / p.d, rw = 1.9 * k, rh = 1.5 * k, top = p.sy - rh;
       for (let j = 0; j <= rh; j++) { const hw = rw * Math.sqrt(Math.max(0, 1 - (j / rh) ** 2)) * (1 - j / rh * 0.25); for (let i = -hw; i <= hw; i++) propPut(p.sx + i, top + j, p.d, Math.abs(Math.abs(i) - hw) < 1 || j >= rh - 0.6 ? HC.plum : (i < -hw * 0.3 ? HC.pink : HC.rose), xl, xr); }
       const fill = S.bowl, mh = fill * 1.3 * k;   // the chips: a mound over the rim, then level, then crumbs
       for (let j = -mh; j <= 0.5; j++) { const hw = rw * 0.9 * (fill > 0.6 ? Math.sqrt(Math.max(0, 1 + j / Math.max(1, mh))) : 1); for (let i = -hw; i <= hw; i++) { const x = p.sx + i, y = top + j; if (fill <= 0.05) { if (((Math.round(x) * 7 + Math.round(y) * 3) % 11) === 0 && j > -0.5) propPut(x, y + 1, p.d - 0.1, HC.tan, xl, xr); continue; } if (j > 0 && fill < 0.6 && Math.abs(i) > hw * 0.75) continue; propPut(x, y, p.d - 0.1, (Math.round(x) + Math.round(y)) & 1 ? HC.gold : HC.tan, xl, xr); } }

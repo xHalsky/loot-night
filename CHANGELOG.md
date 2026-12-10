@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.246.0 (2026-12-10)
+
+The couch as Pawel's mockup (#347): her watching TV and eating chips, sitting behind the couch's back with the code-drawn bowl at her
+hand instead of a picture plastered over the couch.
+
+- **The couch** and the chips bowl on its armrest moved 4 units along the room in the lean scene (`CDY`, about 20 px right on screen).
+  The couch moved in 3D, so its armrest's front face shows a little more than in the mockup.
+- **Her couch frames** sit 10 px lower behind the back and 5 px right (stages 1 and 3, tell, spotted; stage 2 already sat low, so only
+  right). My call, for review: all her couch frames, not only the tell the mockup showed, so the tell and spotted don't jump 10 px
+  against a stage frame.
+- **`couch_tell`**: the generated bowl cut out of the placeholder and her fingers moved down into the code-drawn bowl.
+
+Checks: `npx tsc` clean; `npm test` 75 of 75; `test/leansprites.py` (new: her picture's cut, its last 4 rows, hidden by the couch's
+back in stages 1 and 3, tell and spotted; `release` the rig) passes; seeded sims byte for byte the same.
+
 ## 0.245.0 (2026-12-10)
 
 The lean close-ups cut at the bottom (#346). Pawel: the yoga and sheet-mask close-ups floated in space, the framing wrong. Both pictures

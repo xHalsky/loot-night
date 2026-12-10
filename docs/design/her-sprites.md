@@ -47,7 +47,7 @@ blown_kiss, come_to_bed (the tank-top version since batch 2), towel, peek_around
 | Activity | Status |
 |---|---|
 | Yoga | complete (batch 1 + `yoga_tell`) |
-| Couch | complete (batch 1 + `couch_tell`; the bowl stays in her hand there) |
+| Couch | complete (batch 1 + `couch_tell`; the generated bowl cut out of `couch_tell`, the code-drawn bowl at her hand, 0.246.0) |
 | Kitchen | complete (batch 2) |
 | Sheet mask | complete (batch 2), in the tank top |
 | Bath | stays code-drawn |
@@ -93,7 +93,7 @@ third stop (her full 30 u at the yoga mat and the couch is 158 to 160 px): the b
 the cutouts (at one factor `yoga_spotted` stood 17% taller than `yoga_1`, and the couch heads ran 17 to 28 px), so each cutout is sized
 by its own measure: standing head to sole 158 px; sitting and lying her full height 158 px from her leg length; the couch her hair mass
 22 px wide; each focus picture 2.4 x its stage (the lens). Anchors in `data/herSprites.ts` (LEAN_ANCHOR): feet or seat on the floor
-point, the couch's bottom row on the couch back's top edge, the yoga focus on the frame's bottom edge (0.245.0). The lean renderer draws them into a
+point, the couch's bottom row under the couch back's top edge (10 rows under it since 0.246.0), the yoga focus on the frame's bottom edge (0.245.0). The lean renderer draws them into a
 raw layer, z-tested like the rig; a nearer prop clears it. In focus she shows the focus picture even while she looks at you (a spotted
 picture at the focus size does not exist); the eye in the corner still says she sees you.
 
@@ -131,3 +131,12 @@ picture's bottom row on the view's bottom edge, and the close-up's framing re-ai
 (the yoga: the floor she sits on, 1 u; the mask: her lap over the tub's edge, 14 u). The cuts never show and the room behind her
 matches; her head sits lower in the frame, with the wall above. Rejected: scaling the pictures to fill the frame (mixed pixel sizes),
 and a narrower slit in the close-up (the slit is a rule, not art). Kitchen and couch close-ups unchanged.
+
+**0.246.0, the couch as Paweł's mockup (#347).** Paweł's Photoshop mockup of her watching TV and eating chips, built in the scene: the
+couch and the chips bowl on its armrest moved 4 u along the room (`CDY` in `render/page/lean.js`; about 20 px right on screen); her
+couch frames sit 10 px lower behind its back and 5 px right (stages 1 and 3, tell, spotted; stage 2 already sat low, so only right);
+`couch_tell`'s generated bowl cut out and her fingers moved 2 px right and 5 px down into the code-drawn bowl (a pixel edit of the
+placeholder). The couch moved in 3D, not as a flat picture, so its armrest's front face shows a little more than in the mockup. The
+wall plan (blueprint) keeps the couch where it was: 4 u is under its scale. Matching all her couch frames is my call (the mockup
+showed the tell): the tell and spotted follow a stage frame at once, so a 10 px jump between them would show.
+
