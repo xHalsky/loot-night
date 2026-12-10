@@ -48,17 +48,24 @@ export function doorPose(v: PoseVisit, inFor: number, peekSec: number): DoorPose
   return 'stand_neutral';
 }
 
-/** The lean view's activities with a full set (batch 1): 3 stages, spotted, focus. The kitchen, the sheet mask and the bath keep the rig. */
-export const LEAN_SETS = ['yoga', 'couch'] as const;
+/** The lean view's activities with a full set: 3 stages, her tell, spotted, focus (yoga and couch batch 1, the kitchen and the sheet
+ *  mask batch 2, each activity's tell batch 2: 0.240.0, #341). The bath keeps the rig. */
+export const LEAN_SETS = ['yoga', 'couch', 'kitchen', 'mask'] as const;
 export type LeanSet = typeof LEAN_SETS[number];
-export const LEAN_FRAMES = ['1', '2', '3', 'spotted', 'focus'] as const;
+export const LEAN_FRAMES = ['1', '2', '3', 'tell', 'spotted', 'focus'] as const;
 export const leanSpriteId = (a: LeanSet, f: typeof LEAN_FRAMES[number]) => `her_lean_${a}_${f}`;
 /** Each lean sprite's anchor (render/page/lean.js leanSprite): [column, row, how]. 'floor': that pixel on the point she stands or sits on
- *  (her feet's centre standing; her seat sitting and lying); 'couch': that column on her, its bottom row on the couch back's top edge;
- *  'aim': the picture centred on the focus framing. Rows count from the top; the sizes are tools/art/her_lean_pass.py's. */
-export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'aim']> = {
+ *  (her feet's centre standing; her seat sitting and lying; her hips over the stool's spot for the sheet mask); 'couch': that column on
+ *  her, its bottom row on the couch back's top edge; 'aim': the picture centred on the focus framing; 'head': that pixel (her hair's
+ *  middle) on the focus framing's aim (the kitchen's, aimed at her head). Rows count from the top; the sizes are tools/art/her_lean_pass.py's. */
+export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'aim' | 'head']> = {
   her_lean_yoga_1: [12, 188, 'floor'], her_lean_yoga_spotted: [33, 163, 'floor'], her_lean_yoga_2: [82, 70, 'floor'], her_lean_yoga_3: [73, 32, 'floor'],
   her_lean_yoga_focus: [0, 0, 'aim'],
   her_lean_couch_1: [18, 36, 'couch'], her_lean_couch_2: [13, 15, 'couch'], her_lean_couch_3: [33, 69, 'couch'], her_lean_couch_spotted: [15, 32, 'couch'],
   her_lean_couch_focus: [32, 41, 'couch'],
+  her_lean_yoga_tell: [32, 159, 'floor'], her_lean_couch_tell: [14, 50, 'couch'],
+  her_lean_kitchen_1: [141, 672, 'floor'], her_lean_kitchen_2: [107, 749, 'floor'], her_lean_kitchen_3: [97, 680, 'floor'],
+  her_lean_kitchen_tell: [100, 667, 'floor'], her_lean_kitchen_spotted: [100, 671, 'floor'], her_lean_kitchen_focus: [239, 515, 'head'],
+  her_lean_mask_1: [40, 167, 'floor'], her_lean_mask_2: [24, 167, 'floor'], her_lean_mask_3: [22, 167, 'floor'],
+  her_lean_mask_tell: [36, 167, 'floor'], her_lean_mask_spotted: [22, 167, 'floor'], her_lean_mask_focus: [0, 0, 'aim'],
 };

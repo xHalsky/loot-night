@@ -24,7 +24,7 @@ ok(DOOR_POSES.length === 14 && !DOOR_POSES.includes('leaving' as never) && !DOOR
 ok(DOOR_POSES.every(p => DOOR_HEAD[p]), 'every pose has its head anchor (the emote)');
 ok(HER_SPRITE_PAL.length === 24 && JSON.stringify(HER_SPRITE_PAL) === JSON.stringify(JSON.parse(readFileSync('docs/design/her-sprites-palette.json', 'utf8'))), 'her 24 colours: the same set as the pass wrote');
 ok(DOOR_POSES.every(p => HER_SPRITE_IDS.includes(`her_${p}`) && AI_PLACEHOLDERS.includes(`her_${p}`)), 'every doorway sprite is an AI placeholder');
-ok(LEAN_SETS.every(a => LEAN_FRAMES.every(f => AI_PLACEHOLDERS.includes(leanSpriteId(a, f)) && LEAN_ANCHOR[leanSpriteId(a, f)])), 'the lean view: yoga and couch, 5 frames each, AI placeholders with their anchors (0.239.0)');
+ok(LEAN_SETS.every(a => LEAN_FRAMES.every(f => AI_PLACEHOLDERS.includes(leanSpriteId(a, f)) && LEAN_ANCHOR[leanSpriteId(a, f)])), 'the lean view: yoga, couch, kitchen and sheet mask, 6 frames each, AI placeholders with their anchors (0.240.0)');
 ok(PLACEHOLDER_ART.filter(a => a.id.startsWith('her_')).every(a => !!a.fallback && existsSync(a.placeholder)), 'every sprite has its stand-in and a fallback (the code-drawn her): the release does not wait for its own/ file');
 if (fails) { console.log(`${fails} FAILED`); process.exit(1); }
 console.log('all ok');

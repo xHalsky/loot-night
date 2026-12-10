@@ -453,7 +453,7 @@ const LEANBUF = { idx: null, depth: null, fx: null, fy: null, raw: null };
 // Her sprites (0.239.0, #339; docs/design/her-sprites.md): for an activity with its whole set (o.art: frame -> {img, ax, ay, mode}), she
 // is a picture at its own size for this camera instead of the rig, drawn RAW in her shared 24 colours into LEANBUF.raw (packed RGB,
 // -1 none), z-tested like the rig (whatever is nearer hides her; a prop drawn over her clears it). The frame: the focus framing's
-// picture when cut closer, spotted while she looks (her tell, and seeing you), else the stage's. Its anchor: 'floor' (row ay, column
+// picture when cut closer, spotted while she sees you, her tell's own picture during the tell (0.240.0), else the stage's. Its anchor: 'floor' (row ay, column
 // ax on what she stands or sits on), 'couch' (its bottom row on the couch back's top edge: the cast couch hides the cut), 'aim' (the
 // focus framing's centre, on her).
 function leanSprite(a, C, at, xl, xr) {
@@ -461,6 +461,7 @@ function leanSprite(a, C, at, xl, xr) {
   const { w, h, px } = herSpritePix(a.img), pr = camProj(C, at[0], at[1], at[2]); if (pr.d <= 1) return;
   let x0, y0;
   if (a.mode === 'aim') { x0 = Math.round(C.cx - w / 2); y0 = Math.round(180 - h / 2); }
+  else if (a.mode === 'head') { x0 = Math.round(C.cx - a.ax); y0 = 180 - a.ay; }
   else if (a.mode === 'couch') { const pc = camProj(C, 35, at[1], 16); x0 = Math.round(pr.sx - a.ax); y0 = Math.round(pc.sy) + 1 - a.ay; }
   else { x0 = Math.round(pr.sx - a.ax); y0 = Math.round(pr.sy) - a.ay; }
   const W = LEAN.W, { depth, raw } = LEANBUF, d = pr.d;
@@ -497,7 +498,7 @@ function drawLean(o) {
   const place = herPlace(o.act, o.stage, mirror), art = o.art && mirror === 'off' ? o.art : null;
   for (const h of place) {
     if (h.leg) { bathLeg(C, xl, xr); continue; }
-    if (art) { leanSprite(art[o.focus ? 'focus' : o.look === 'tell' || o.look === 'sees' ? 'spotted' : String(o.stage + 1)], C, h.at, xl, xr); continue; }
+    if (art) { leanSprite(art[o.focus ? 'focus' : o.look === 'sees' ? 'spotted' : o.look === 'tell' ? 'tell' : String(o.stage + 1)], C, h.at, xl, xr); continue; }   // her tell its own picture (0.240.0)
     let [px, py, pz] = h.at; const refl = !!h.refl; if (refl) py = 2 * MIRROR.y - py;
     const pr = camProj(C, px, py, pz); if (pr.d <= 1) continue;
     const Hpx = C.f * 30 / pr.d;

@@ -3,6 +3,27 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.240.0 (2026-12-10)
+
+Her lean view: the kitchen and the sheet mask as placeholder sprites, and a tell picture per activity (#341;
+`docs/design/her-sprites.md`, batch 2). Pawel decided: a tell picture per lean activity, so the warning and the spot look different;
+the sheet mask in the tank top.
+
+- **The kitchen and the sheet mask** replace the rig (3 stages, tell, spotted, focus), as yoga and the couch did in 0.239.0. The bath
+  keeps the rig.
+- **Her tell has its own picture** in all four activities (`yoga_tell`, `couch_tell`, `kitchen_tell`, `mask_tell`): her head turning,
+  eyes not yet on you. Spotted stays for "Enjoying the view?". View only: the tell's timing is unchanged.
+- **Sized against the lean camera** (`tools/art/her_lean_pass.py`, batch 2's cutouts added; batch 1's ten sprites come out byte for byte
+  the same): in the kitchen her full height is about 660 px (the spec estimated 550), so the slit shows her from the waist up; at the
+  sheet mask her seated figure is 168 px; each focus 2.4 x its stage, the kitchen's placed with her hair on the framing's aim.
+  `couch_tell` is the batch's own sprite (its full-res cutout keeps the couch's outlines).
+- **Placeholders:** 14 more in `PLACEHOLDER_ART` (the rig as fallback) and `AI_PLACEHOLDERS` (58 now); an activity uses its sprites only
+  when all six load; a release shows the rig.
+
+Checks: `npx tsc` clean; `npm test` 75 of 75; `test/leansprites.py` (now every frame of the four sets, the tell and spotted apart, 1:1,
+nothing of her 24 out of place, at x2 and x3 flat blocks; the bath keeps the rig; `release`: the rig) passes; seeded sims byte for
+byte the same as 0.239.1.
+
 ## 0.239.1 (2026-12-10)
 
 Her `tease_lean` doorway sprite leans on the right-hand frame (#340). Pawel: on the left she leaned on the open door and looked

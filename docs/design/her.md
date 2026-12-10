@@ -128,12 +128,14 @@ the bath through the door ajar (the foam, the wine, the candles), the kitchen (t
 high shelf, a mug), the sheet mask (smoothing it, scrolling, peeling it off). The shower and the toilet: the door shut.
 Seen, never told: nothing in the UI says where she is or how long she'll be.
 
-**Her lean sprites** (0.239.0, #339; `docs/design/her-sprites.md`). In playtest builds her yoga and the couch show Paweł's placeholder
-sprites instead of the rig: three stages, spotted (her tell, and when she sees you) and focus (the closer framing; the same picture
-for every stage), each at its own size for the lean camera (`tools/art/her_lean_pass.py`: her standing 158 px, her head on the couch
-24 px, the focus framing x 2.4, as the lens), drawn raw in her shared 24 colours and z-tested like the rig (the couch back hides her
-below its top edge; the snack bowl stays code-drawn, over her). The kitchen, the sheet mask and the bath keep the rig until their sets
-exist (an activity shows only its whole set). A release build shows the rig.
+**Her lean sprites** (0.239.0, #339; the kitchen, the sheet mask and the tells 0.240.0, #341; `docs/design/her-sprites.md`). In
+playtest builds yoga, the couch, the kitchen and the sheet mask show Paweł's placeholder sprites instead of the rig: three stages, her
+tell (her head turning: the warning), spotted (when she sees you) and focus (the closer framing; the same picture for every stage),
+each at its own size for the lean camera (`tools/art/her_lean_pass.py`: her standing 158 px on the mat, her head on the couch 24 px,
+her full height about 660 px in the kitchen, 2 m off, so the slit shows her from the waist up; seated 168 px at the sheet mask; the
+focus framing x 2.4, as the lens), drawn raw in her shared 24 colours and z-tested like the rig (the couch back hides her below its
+top edge; the snack bowl and the kettle's steam stay code-drawn, over her). The bath keeps the rig. An activity shows only its whole
+set; a release build shows the rig.
 
 **She can see you.** From where she sits she glances at your door every `LEAN_LOOK_GAP` (5 to 12) s: her tell first
 (`SPOT_TELL_SEC` 0.5: she pauses, her head turns; the eye over the slit half opens, blinking), then she looks for
