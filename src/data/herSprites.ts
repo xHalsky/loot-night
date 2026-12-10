@@ -50,18 +50,40 @@ export function doorPose(v: PoseVisit, inFor: number, peekSec: number): DoorPose
 }
 
 /** The lean view's activities with a full set: 3 stages, her tell, spotted, focus (yoga and couch batch 1, the kitchen and the sheet
- *  mask batch 2, each activity's tell batch 2: 0.240.0, #341). The bath keeps the rig. */
-export const LEAN_SETS = ['yoga', 'couch', 'kitchen', 'mask'] as const;
+ *  mask batch 2, each activity's tell batch 2: 0.240.0, #341; the mirror routine and the bath batch 4: 0.259.0, #366). */
+export const LEAN_SETS = ['yoga', 'couch', 'kitchen', 'mask', 'mirror', 'bath'] as const;
 export type LeanSet = typeof LEAN_SETS[number];
 export const LEAN_FRAMES = ['1', '2', '3', 'tell', 'spotted', 'focus'] as const;
-export const leanSpriteId = (a: LeanSet, f: typeof LEAN_FRAMES[number]) => `her_lean_${a}_${f}`;
+export type LeanFrame = typeof LEAN_FRAMES[number];
+/** Batch 4 (0.259.0, #366): the file a frame shows where it isn't `her_lean_<set>_<frame>`. The mirror routine's stages are named for
+ *  what she does (brushing, cream, the bun); the bath has two pictures: `bath_1` for every stage (its focus cut from it), `bath_tell` for
+ *  the tell and, until a proper one exists, spotted (her-sprites.md §3). */
+const LEAN_FILE: Partial<Record<LeanSet, Partial<Record<LeanFrame, string>>>> = {
+  mirror: { 1: 'brush', 2: 'creme', 3: 'bun' },
+  bath: { 2: '1', 3: '1', spotted: 'tell' },
+};
+export const leanSpriteId = (a: LeanSet, f: LeanFrame) => `her_lean_${a}_${LEAN_FILE[a]?.[f] ?? f}`;
+/** Every lean file (a file several frames share is listed once). */
+export const LEAN_FILES = [...new Set(LEAN_SETS.flatMap(a => LEAN_FRAMES.map(f => leanSpriteId(a, f))))];
+/** Her bedtime bathroom slot (the rules' `mask` activity): each night shows the sheet mask or the routine at the mirror (batch 3's
+ *  decision, built 0.259.0). View only: a hash of the night and the save's own evening dice, never the game's stream, written nowhere,
+ *  so a reload shows the same and the seeded sims can't move. */
+export function bedRoutine(day: number, seed = 0): 'mask' | 'mirror' {
+  let t = (0x2545f491 ^ Math.imul(day + 1, 0x9e3779b1) ^ Math.imul(seed | 0, 0x85ebca6b)) >>> 0;
+  t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) % 2 ? 'mirror' : 'mask';
+}
+/** The routine's reflection in the hall mirror (batch 4): `mirror_her`, a front view, at the rig's mirrorMask spot reflected; its own
+ *  picture for the focus lens. Anchor: her feet's centre on that spot ('floor'). The sheet mask keeps the rig's reflection. */
+export const LEAN_REFL = { img: 'her_lean_mirror_her', ax: 20, ay: 135, focus: { img: 'her_lean_mirror_her_focus', ax: 51, ay: 325 } } as const;
 /** Each lean sprite's anchor (render/page/lean.js leanSprite): [column, row, how]. 'floor': that pixel on the point she stands or sits on
  *  (her feet's centre standing; her seat sitting and lying; her hips over the stool's spot for the sheet mask); 'couch': that column on
  *  her, that row on the couch back's top edge (the rows under it behind the back: she sits behind it, Pawel's mockup, 0.246.0); 'aim': the picture centred on the focus framing; 'head': that pixel (her hair's
  *  middle) on the focus framing's aim (the kitchen's, aimed at her head); 'frame' (a close-up cut at the bottom, 0.245.0): that column
  *  on the framing's centre, its bottom row on the view's bottom edge, the framing re-aimed so the row's height on her (the number, in
- *  plan units) lands there: the cut never shows and the room behind her matches. Rows count from the top; the sizes are tools/art/her_lean_pass.py's. */
-export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'aim' | 'head' | 'frame']> = {
+ *  plan units) lands there: the cut never shows and the room behind her matches; 'rim' (the bath, 0.259.0): that row one pixel under the
+ *  tub's near rim at her column, drawn just behind the rim so it covers the foam's bottom edge. Rows count from the top; the sizes are tools/art/her_lean_pass.py's. */
+export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'aim' | 'head' | 'frame' | 'rim']> = {
   her_lean_yoga_1: [12, 188, 'floor'], her_lean_yoga_spotted: [33, 163, 'floor'], her_lean_yoga_2: [82, 70, 'floor'], her_lean_yoga_3: [73, 32, 'floor'],
   her_lean_yoga_focus: [91, 1, 'frame'],
   her_lean_couch_1: [13, 26, 'couch'], her_lean_couch_2: [8, 15, 'couch'], her_lean_couch_3: [28, 59, 'couch'], her_lean_couch_spotted: [10, 22, 'couch'],
@@ -71,6 +93,11 @@ export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'a
   her_lean_kitchen_tell: [100, 667, 'floor'], her_lean_kitchen_spotted: [100, 671, 'floor'], her_lean_kitchen_focus: [239, 515, 'head'],
   her_lean_mask_1: [40, 167, 'floor'], her_lean_mask_2: [24, 167, 'floor'], her_lean_mask_3: [22, 167, 'floor'],
   her_lean_mask_tell: [36, 167, 'floor'], her_lean_mask_spotted: [22, 167, 'floor'], her_lean_mask_focus: [58, 14, 'frame'],
+  // batch 4 (0.259.0): the routine standing in the sheet mask's slot (her feet's centre); its focus cut 9.3 u up her (340 of 492 rows)
+  her_lean_mirror_brush: [23, 204, 'floor'], her_lean_mirror_creme: [23, 204, 'floor'], her_lean_mirror_bun: [27, 204, 'floor'],
+  her_lean_mirror_tell: [23, 204, 'floor'], her_lean_mirror_spotted: [23, 204, 'floor'], her_lean_mirror_focus: [51, 9.3, 'frame'],
+  // the bath ('rim'): that column on her, that row (the foam's flat bottom edge) one pixel under the tub's near rim, behind it
+  her_lean_bath_1: [61, 138, 'rim'], her_lean_bath_tell: [61, 138, 'rim'], her_lean_bath_focus: [147, 332, 'rim'],
 };
 
 /** Her questions, the lean-in (batch 3, 0.252.0, #356): five whole pictures, 220 or 248 x 330, their right and bottom edges the frame's

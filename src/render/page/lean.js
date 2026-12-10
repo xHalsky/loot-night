@@ -453,6 +453,8 @@ POSES.bathLeg = { view: 'front', head: null, tr: [0.05, 0.05, 0.05], fit: 'bath'
 const FOCUS_AIM = { yoga: [[22, 114, 20], [17, 116, 7], [22, 112, 2.5]], couch: [30.5, 134.5, 15], bath: [40, 93, 11], kitchen: [114.5, 66, 27], mask: [48, 91.5, 19], mirror: [15, 64.5, 23] };
 
 const LEANBUF = { idx: null, depth: null, fx: null, fy: null, raw: null };
+// the tub's near rim (LBOX's foot end: its inner edge x 44.5, its top z 10): the bath picture's foam sits on it (batch 4, 0.259.0)
+const TUB_RIM = [44.5, 10];
 // Her sprites (0.239.0, #339; docs/design/her-sprites.md): for an activity with its whole set (o.art: frame -> {img, ax, ay, mode}), she
 // is a picture at its own size for this camera instead of the rig, drawn RAW in her shared 24 colours into LEANBUF.raw (packed RGB,
 // -1 none), z-tested like the rig (whatever is nearer hides her; a prop drawn over her clears it). The frame: the focus framing's
@@ -468,12 +470,26 @@ function leanSprite(a, C, at, xl, xr) {
   else if (a.mode === 'frame') { x0 = Math.round(C.cx - a.ax); y0 = LEAN.H - h; }
   else if (a.mode === 'head') { x0 = Math.round(C.cx - a.ax); y0 = 180 - a.ay; }
   else if (a.mode === 'couch') { const pc = camProj(C, 35, at[1], 16); x0 = Math.round(pr.sx - a.ax); y0 = Math.round(pc.sy) + 1 - a.ay; }
+  else if (a.mode === 'rim') { const pc = camProj(C, TUB_RIM[0], at[1], TUB_RIM[1]); x0 = Math.round(pc.sx - a.ax); y0 = Math.round(pc.sy) + 1 - a.ay; }
   else { x0 = Math.round(pr.sx - a.ax); y0 = Math.round(pr.sy) - a.ay; }
-  const W = LEAN.W, { depth, raw } = LEANBUF, d = pr.d;
+  const W = LEAN.W, { depth, raw } = LEANBUF, d = a.mode === 'rim' ? camProj(C, TUB_RIM[0], at[1], TUB_RIM[1]).d + 0.6 : pr.d;   // the bath: just behind the rim, so the rim covers the foam's edge and she covers the tub's inside
   LEAN_LAST.her = { src: a.img.src, x: x0, y: y0, w, h };
   for (let j = 0; j < h; j++) { const y = y0 + j; if (y < 0 || y >= LEAN.H) continue;
     for (let i = 0; i < w; i++) { const x = x0 + i, p = (j * w + i) * 4; if (x < xl || x >= xr || px[p + 3] < 128) continue;
       const q = y * W + x, dz = depth[q]; if (dz > 0 && d < dz + 0.5) raw[q] = (px[p] << 16) | (px[p + 1] << 8) | px[p + 2]; } }
+}
+
+// her reflection in the hall mirror as a picture (batch 4, 0.259.0: the routine's `mirror_her`, a front view, not flipped): at the
+// rig's spot reflected across the mirror, z-tested against the mirror's pixels (their depth negated); in the fog only her outline
+// (LEANBUF.her) is marked, so the fog draws her shape as it does for the rig
+function leanSpriteRefl(a, C, at, xl, xr, fog) {
+  if (!a || !a.img) return;
+  const { w, h, px } = herSpritePix(a.img), pr = camProj(C, at[0], 2 * MIRROR.y - at[1], at[2]); if (pr.d <= 1) return;
+  const x0 = Math.round(pr.sx - a.ax), y0 = Math.round(pr.sy) - a.ay, W = LEAN.W, { depth, raw, her } = LEANBUF, d = pr.d;
+  LEAN_LAST.her = { src: a.img.src, x: x0, y: y0, w, h, refl: true, want: Math.round(C.f * 30 / d) };
+  for (let j = 0; j < h; j++) { const y = y0 + j; if (y < 0 || y >= LEAN.H) continue;
+    for (let i = 0; i < w; i++) { const x = x0 + i, p = (j * w + i) * 4; if (x < xl || x >= xr || px[p + 3] < 128) continue;
+      const q = y * W + x, dz = depth[q]; if (dz < 0 && d < -dz + 0.5) { her[q] = 1; if (!fog) raw[q] = (px[p] << 16) | (px[p + 1] << 8) | px[p + 2]; } } }
 }
 let LEAN_CANVAS = null;
 // o: { act, stage, u (the lean, 0..1), slit (px), focus, mirror: 'off' | 'clear' | 'fog', look, t, grid }
@@ -481,6 +497,7 @@ function drawLean(o) {
   const W = LEAN.W, H = LEAN.H;
   if (!LEAN_CANVAS) { LEAN_CANVAS = document.createElement('canvas'); LEAN_CANVAS.width = W; LEAN_CANVAS.height = H; LEANBUF.idx = new Int16Array(W * H); LEANBUF.depth = new Float32Array(W * H); LEANBUF.her = new Uint8Array(W * H); LEANBUF.raw = new Int32Array(W * H); }
   const S = leanScene(o.act, o.stage), mirror = o.mirror || 'off';
+  if (o.art && o.act === 'bath') for (const b of S.boxes) if (b.foamK != null) b.z1 = Math.min(b.z1, TUB_RIM[1]);   // the picture has its foam: the code's stays under the rim
   if (mirror !== 'off') { S.lights.push({ p: [36, 70, 46], c: 0.9, r: 34 }); S.boxes = S.boxes.filter((b) => b.m !== 'door'); }
   const extra = { walls: LWALLS.concat(S.doors.map(doorSeg)), boxes: LBOX.concat(S.boxes), mirror: mirror !== 'off', t: o.t };
   const eyeY = leanEye(o.u);
@@ -491,6 +508,7 @@ function drawLean(o) {
     C = leanCam(eyeY, LEAN.f * 2.4, [ax, ay]); const d = Math.hypot(ax - C.E[0], ay - C.E[1]); C.hy = 180 + C.f * (aim[2] - C.z) / d; herK = 2.4;
     const fa = o.art && mirror === 'off' && o.art.focus;   // a close-up cut at the bottom ('frame'): re-aimed so the cut's height on her is the view's bottom edge
     if (fa && fa.mode === 'frame') C.hy += H - camProj(C, ax, ay, fa.ay).sy;
+    else if (fa && fa.mode === 'rim') C.hy += H - 1 - camProj(C, TUB_RIM[0], 94.2, TUB_RIM[1]).sy;   // the bath's close-up (0.259.0): the rim on the view's bottom edge, so all of her picture shows
   }
   const w = Math.max(24, Math.min(160, Math.round(o.slit || 64))), xl = Math.round(LEAN.cx - w / 2), xr = xl + w;
   LEAN_LAST.her = null;
@@ -504,7 +522,8 @@ function drawLean(o) {
   // her, and the small things drawn as pictures: z-tested against the scene (mirror pixels hold their depth negated)
   const place = herPlace(o.act, o.stage, mirror), art = o.art && mirror === 'off' ? o.art : null;
   for (const h of place) {
-    if (h.leg) { bathLeg(C, xl, xr); continue; }
+    if (h.leg) { if (!art) bathLeg(C, xl, xr); continue; }   // the bath picture has her leg
+    if (h.refl && o.refl) { leanSpriteRefl(o.focus ? o.refl.focus : o.refl, C, h.at, xl, xr, mirror === 'fog'); continue; }
     if (art) { leanSprite(art[o.focus ? 'focus' : o.look === 'sees' ? 'spotted' : o.look === 'tell' ? 'tell' : String(o.stage + 1)], C, h.at, xl, xr); continue; }   // her tell its own picture (0.240.0)
     let [px, py, pz] = h.at; const refl = !!h.refl; if (refl) py = 2 * MIRROR.y - py;
     const pr = camProj(C, px, py, pz); if (pr.d <= 1) continue;

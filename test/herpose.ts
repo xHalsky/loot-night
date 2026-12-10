@@ -1,5 +1,5 @@
 // Her doorway sprites' pose table (0.238.0, #338; docs/design/her-sprites.md §3): which pose a visit shows. View only: no rule reads it.
-import { lapFace, LAP_FACES, lapSpriteId, LAP_BACK, leaninFace, LEANIN_FACES, leaninSpriteId, doorPose, DOOR_POSES, DOOR_HEAD, HER_SPRITE_PAL, LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, leanSpriteId } from '../src/data/herSprites';
+import { lapFace, LAP_FACES, lapSpriteId, LAP_BACK, leaninFace, LEANIN_FACES, leaninSpriteId, doorPose, DOOR_POSES, DOOR_HEAD, HER_SPRITE_PAL, LEAN_SETS, LEAN_FRAMES, LEAN_FILES, LEAN_REFL, bedRoutine, LEAN_ANCHOR, leanSpriteId } from '../src/data/herSprites';
 import { PLACEHOLDER_ART, AI_PLACEHOLDERS, HER_SPRITE_IDS } from '../src/config/placeholders';
 import { existsSync, readFileSync } from 'node:fs';
 let fails = 0;
@@ -25,7 +25,15 @@ ok(AI_PLACEHOLDERS.includes('her_leaving'), 'leaving (batch 3): an AI placeholde
 ok(DOOR_POSES.every(p => DOOR_HEAD[p]), 'every pose has its head anchor (the emote)');
 ok(HER_SPRITE_PAL.length === 24 && JSON.stringify(HER_SPRITE_PAL) === JSON.stringify(JSON.parse(readFileSync('docs/design/her-sprites-palette.json', 'utf8'))), 'her 24 colours: the same set as the pass wrote');
 ok(DOOR_POSES.every(p => HER_SPRITE_IDS.includes(`her_${p}`) && AI_PLACEHOLDERS.includes(`her_${p}`)), 'every doorway sprite is an AI placeholder');
-ok(LEAN_SETS.every(a => LEAN_FRAMES.every(f => AI_PLACEHOLDERS.includes(leanSpriteId(a, f)) && LEAN_ANCHOR[leanSpriteId(a, f)])), 'the lean view: yoga, couch, kitchen and sheet mask, 6 frames each, AI placeholders with their anchors (0.240.0)');
+ok(LEAN_SETS.every(a => LEAN_FRAMES.every(f => AI_PLACEHOLDERS.includes(leanSpriteId(a, f)) && LEAN_ANCHOR[leanSpriteId(a, f)])), 'the lean view: yoga, couch, kitchen, sheet mask, the routine and the bath, 6 frames each, AI placeholders with their anchors (0.240.0, 0.259.0)');
+// batch 4 (0.259.0, #366): the frames that share a file; tonight's bedtime pick
+ok(leanSpriteId('mirror', '1') === 'her_lean_mirror_brush' && leanSpriteId('mirror', '2') === 'her_lean_mirror_creme' && leanSpriteId('mirror', '3') === 'her_lean_mirror_bun'
+  && leanSpriteId('bath', '2') === 'her_lean_bath_1' && leanSpriteId('bath', '3') === 'her_lean_bath_1' && leanSpriteId('bath', 'spotted') === 'her_lean_bath_tell'
+  && leanSpriteId('bath', 'focus') === 'her_lean_bath_focus' && leanSpriteId('mask', '2') === 'her_lean_mask_2', 'the routine\'s stages in order (brushing, cream, the bun); the bath: bath_1 for every stage, bath_tell for the tell and spotted');
+ok(LEAN_FILES.every(id => existsSync(`src/assets/her/placeholder/${id}.png`)) && [LEAN_REFL.img, LEAN_REFL.focus.img].every(id => AI_PLACEHOLDERS.includes(id) && existsSync(`src/assets/her/placeholder/${id}.png`)), 'every lean file and the reflection\'s two exist and are AI placeholders');
+{ const picks = Array.from({ length: 200 }, (_, d) => bedRoutine(d)), m = picks.filter(p => p === 'mirror').length;
+  ok(m > 70 && m < 130, `tonight's bedtime pick over 200 nights: both come up (the routine ${m}, the sheet mask ${200 - m})`);
+  ok(picks.every((p, d) => bedRoutine(d) === p) && Array.from({ length: 50 }, (_, d) => bedRoutine(d, 12345)).some((p, d) => p !== picks[d]), 'the pick is the same on a reload (a function of the night) and differs between saves (their evening dice)'); }
 // her questions' pictures (0.252.0, #356): the face by the lean-in's state
 const L = (stage: string, sweet: number, face = 'smile', _line = '') => leaninFace({ stage, sweet, face });
 for (const [what, got, want] of [

@@ -108,8 +108,8 @@ import { cliffScreenView } from './render/cliffView';
 import { setEquipFx } from './systems/bag';
 import { equipFxNote, equipFxs, setEquipFxClock } from './render/equipFx';
 import { HER_SPRITE_IDS } from './config/placeholders';
-import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, leanSpriteId, LAP_BACK, type LeanSet } from './data/herSprites';
-import { MORNING_ART, CAUGHT_ART, CAUGHT_RUNGS, caughtArtFor, SELFIE_ART, TOWEL_ART, STAR_ART, CUDDLE_ART, type CuddleFace } from './data/sceneArt';
+import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, LEAN_REFL, leanSpriteId, bedRoutine, LAP_BACK, type LeanSet } from './data/herSprites';
+import { MORNING_ART, CAUGHT_ART, CAUGHT_RUNGS, caughtArtFor, SELFIE_ART, TOWEL_ART, WINE_ART, STAR_ART, CUDDLE_ART, type CuddleFace } from './data/sceneArt';
 /** A morning's picture, if it has one loaded (own/ or the playtests' placeholder); null: the code-drawn CG. */
 const morningPic = (scene: string) => { const a = MORNING_ART[scene], img = a ? stillImage(a.id) : null; return img && a ? { img, side: a.summary } : null; };
 // the night's end pictures start loading at boot
@@ -119,7 +119,7 @@ starPics();
 for (const id of Object.values(CUDDLE_ART)) stillImage(id);   // the cuddle picture's four faces (0.225.0)
 /** The cuddle picture for a face, only when all four are in (a release build has none: the window shows over the dimmed battle). */
 const cuddlePic = (f: CuddleFace) => (Object.values(CUDDLE_ART).every(id => stillImage(id)) ? stillImage(CUDDLE_ART[f]) : null);
-for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART);
+for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART); stillImage(WINE_ART);
 for (const id of HER_SPRITE_IDS) stillImage(id); setDoorSpriteArt({ ready: allLoaded, img: stillImage });   // her sprites (0.238.0): loaded up front, so her first visit already has them   // her two selfies and the towel (0.221.0)
 PK.setPhotoArt(key => { const a = SELFIE_ART[key.split(':')[0]], img = a ? stillImage(a.id) : null; return a && img ? { img, crop: a.crop } : null; });   // a photo key ('jersey:fury') -> its picture and bubble crop, or the code-drawn selfie
 import { prologueView } from './render/prologueView';
@@ -854,8 +854,20 @@ function herHitAt(ev: PointerEvent) {
   for (let i = herHits.length - 1; i >= 0; i--) { const h = herHits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; }
   return null;
 }
-/** Her lean sprites for an activity (0.239.0): the whole set of five or null (the rig: a release build, or an activity not done yet). */
-function leanArt(act: string) {
+/** Her lean sprites for an activity (0.239.0): the whole set of five or null (the rig: a release build, or an activity not done yet).
+ *  Her bedtime bathroom slot (`mask`) shows tonight's pick (0.259.0): the routine at the mirror, else (or without its files) the sheet mask. */
+const bedNow = () => (window as unknown as { __lnBed?: 'mask' | 'mirror' }).__lnBed ?? bedRoutine(S.g.day ?? 0, S.g.evening?.seed ?? 0);   // __lnBed: the browser tests pick the night's routine
+function leanArt(act: string): ReturnType<typeof leanSet> {
+  if (act === 'mask' && bedNow() === 'mirror') return leanSet('mirror') ?? leanSet('mask');
+  return leanSet(act);
+}
+/** The routine's reflection in the hall mirror (0.259.0): both sizes loaded, on a routine night; else the rig's. */
+function leanRefl(act: string) {
+  if (act !== 'mask' || bedNow() !== 'mirror' || !allLoaded([LEAN_REFL.img, LEAN_REFL.focus.img]) || !leanSet('mirror')) return null;
+  const R = LEAN_REFL;
+  return { img: stillImage(R.img), ax: R.ax, ay: R.ay, focus: { img: stillImage(R.focus.img), ax: R.focus.ax, ay: R.focus.ay } };
+}
+function leanSet(act: string) {
   const set = (LEAN_SETS as readonly string[]).includes(act) ? LEAN_FRAMES.map(f => leanSpriteId(act as LeanSet, f)) : null;
   if (!set || !allLoaded(set)) return null;
   return Object.fromEntries(LEAN_FRAMES.map((f, i) => { const [ax, ay, mode] = LEAN_ANCHOR[set[i]]; return [f, { img: stillImage(set[i]), ax, ay, mode }]; }));
@@ -1389,11 +1401,11 @@ function drawSmallPieces() {
   if (rs === 'lean') rsSmallCanvas.style.cursor = 'none'; else if (rsSmallCanvas.style.cursor === 'none') rsSmallCanvas.style.cursor = '';   // leaning, the pointer is his head (only then: the hover's pointer stays)
   if (!rs) { rsSmallHits = []; return; }
   if (now - rsSmallAt < 33) return; rsSmallAt = now;
-  if (rs === 'lean') { const lv = leanView(t); rsSmallCtx.drawImage(PK.lean({ ...lv, art: leanArt(lv.act) }), 0, 0); rsSmallHits = []; return; }
+  if (rs === 'lean') { const lv = leanView(t); rsSmallCtx.drawImage(PK.lean({ ...lv, art: leanArt(lv.act), refl: leanRefl(lv.act) }), 0, 0); rsSmallHits = []; return; }
   const bg = now - rsSmallBg > 250 ? rsCanvas : null; if (bg) rsSmallBg = now;
   const what = p?.id === 'charge' ? 'Charging your phone' : p?.id === 'towel' ? 'Bringing her a towel' : p?.id === 'wine' ? 'Bringing her wine' : 'Away from the PC';   // the away card says why (V13)
   const r = rs === 'away'
-    ? PK.away(bg, { what, left: p!.t, total: p!.max, pic: p?.id === 'towel' ? stillImage(TOWEL_ART) : null }, t)
+    ? PK.away(bg, { what, left: p!.t, total: p!.max, pic: p?.id === 'towel' ? stillImage(TOWEL_ART) : p?.id === 'wine' ? stillImage(WINE_ART) : null }, t)
     : PK.inspect(bg, inspectView(), t);
   rsSmallCtx.drawImage(r.canvas, 0, 0); rsSmallHits = r.hits;
 }

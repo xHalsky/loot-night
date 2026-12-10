@@ -1,6 +1,6 @@
-# Loot Night: her placeholder sprites (doorway, hallway, lean view, daydream, lap, her questions, evenings, caught)
+# Loot Night: her placeholder sprites (doorway, hallway, lean view, daydream, lap, her questions, evenings, caught, mirror, bath)
 
-Design chat, 2026-12-09, updated 2026-12-10 (batches 2 and 3, the lap screen light). AI placeholders for the playtests only;
+Design chat, 2026-12-09, updated 2026-12-10 (batches 2, 3 and 4, the lap screen light). AI placeholders for the playtests only;
 Paweł redraws every one. `claude/loot-night-decisions.md` wins over this. The build chat adds the log entries in §6 at the log's
 top when it files the Issues. (Copied from the project's `claude/loot-night-her-sprites.md`; §7 is the build's.)
 
@@ -9,7 +9,8 @@ top when it files the Issues. (Copied from the project's `claude/loot-night-her-
 The code-drawn her (doorway and hallway figures in `ui/door.ts`, the lean view's rig in `render/page/lean.js`, the daydream's
 frosted cabin, her questions' lean-in in `ui/deskFx.ts`, the lap sit in the webcam and `lapOver` over the battle) clashes with the
 AI stills (opener, cuddle, mornings, polaroids, selfies, towel). The lean rig still draws her old look (straight hair, blunt
-bangs, green eyes, pink clip). The existing AI pictures are all her new look already (checked 2026-12-10).
+bangs, green eyes, pink clip). The existing AI pictures are all her new look already (checked 2026-12-10), except the towel still
+(old long straight hair; not regenerated, see batch 4; its hair recoloured dark in 0.259.0).
 
 ## 2. Paweł decided
 
@@ -26,7 +27,7 @@ bangs, green eyes, pink clip). The existing AI pictures are all her new look alr
 - **A tell picture per lean activity**, so the warning and the spot look different.
 - **The hallway peek gets sprites:** far, near, caught.
 - **The daydream is `daydream_shower_2`, the whole picture.**
-- **The fogged mirror:** the real reflection under steam with her cut out in it, not a flat picture (batch 4).
+- **The fogged mirror:** the real reflection under steam with her cut out in it, not a flat picture.
 - **The sheet mask stays in the tank top; `come_to_bed` is the tank-top version.** No hoodie in any sprite.
 
 **2026-12-10 (batch 3):**
@@ -37,22 +38,26 @@ bangs, green eyes, pink clip). The existing AI pictures are all her new look alr
   purpose.
 - **Caught gets a second and a third picture** (glaring; pointing mid-shout).
 - **`leaving`** (her back to the viewer, a wave).
-- **The bath is skipped for now** (the angle needs more work); it keeps the rig.
 - **The mirror becomes a second bedtime routine** (Paweł approved my call, 15:42): on her bedtime bathroom slot, each night picks
   on its own dice between the sheet mask and the routine. The routine's stages run in order: brushing her hair (just started),
   face cream (about halfway), tying her hair up (almost done). Same slot, same length, same sounds as the mask: view only, no rule
-  moves. Its pictures (`mirror_brush`, `mirror_creme`, `mirror_bun` exist; `mirror_tell` and `mirror_spotted` to come; the focus
-  taken from `mirror_creme`'s full-size source at 2.4x) come in batch 4. Why ordered, not random per peek: random pictures lie
+  moves. Why ordered, not random per peek: random pictures lie
   about her timer, and two peeks a few seconds apart showing her switching back and forth read as a bug.
 
 **2026-12-10 (the lap screen light, 16:24):**
 - **The lap sit in the webcam is lit by the monitor only**, with a flicker that shows the battle is going on. Approved from the
-  GIF mock (`lap_screenlight.gif`). Built after batch 3 is in.
+  GIF mock (`lap_screenlight.gif`). Built after batch 3 (0.256.0).
+
+**2026-12-10 (batch 4, 18:49):**
+- **The bath comes back as pictures** (it had been skipped for its angle). Paweł, after several rounds that kept giving the wrong
+  angle or crop: "as placeholders these will work." Shipped as they are, imperfect, no more re-rolls.
+- **The mirror set, the bath, `still_wine` ship as placeholders.** `still_towel` is not regenerated (its hair recoloured to dark
+  brown-black with the picture's own colours, a file swap, 2026-12-10 evening).
 
 ## 3. The sets and their status
 
 **Doorway (built 0.238 to 0.242):** stand_neutral, stand_smile, stand_pout, plate, tease_lean, tease_stretch, blown_kiss,
-come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt. **`leaving`: batch 3.**
+come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt, `leaving` (batch 3).
 
 **Hallway (built 0.241, 0.244):** hallway_far, hallway_near, hallway_caught.
 
@@ -60,23 +65,24 @@ come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt. **`leavi
 | Activity | Status |
 |---|---|
 | Yoga, couch, kitchen, sheet mask | built (0.239 to 0.246) |
-| Bedtime routine (mirror) | batch 4 |
-| Bath | keeps the rig for now |
+| Bedtime routine (mirror) | built 0.259.0: `mirror_brush`, `mirror_creme`, `mirror_bun`, `mirror_tell`, `mirror_spotted`, the focus cut from `mirror_creme`; the reflection `mirror_her` |
+| Bath | built 0.259.0: `bath_1` (every stage, the focus cut from it), `bath_tell`; spotted shows `bath_tell` |
 
-**Batch 3:** her questions (5), the evening faces (6), caught_2 and caught_3, the lap sit (4 faces + the back of her head),
+**Batch 3 (built):** her questions (5), the evening faces (6), caught_2 and caught_3, the lap sit (4 faces + the back of her head),
 `leaving`.
 
 **The lap screen light (after batch 3):** `lap_<face>_L0` to `L3` for smile, blush, pout, wink (`GF_lap_screenlight.zip`).
 
-**Batch 4:** `mirror_tell`, `mirror_spotted` (and the routine wired with `mirror_brush`, `mirror_creme`, `mirror_bun`);
-`mirror_her` (the fogged mirror); `still_wine`. The bath when its angle is solved.
+**Batch 4 (built 0.259.0):** the mirror set (6, incl. `mirror_her`), the bath (2), `still_wine` (`scenes/wine.png`).
 
-## 4. The pass (`gfpass.py`, `run3.py`, `run4.py`, `lap_relight.py`; in the batch zips)
+**Not done, on purpose:** a proper `bath_spotted` (the re-roll came from the wrong base; Paweł stopped), `still_towel` as a new picture.
+
+## 4. The pass (`gfpass.py`, `run3.py`, `run4.py`, `run5.py`, `head_swap.py`, `lap_relight.py`; in the batch zips)
 
 Green key (#00FF00) with despill; the grey frame bar stripped; couch remnants removed; area downscale; sprites snapped to the
 shared 24 (`her-sprites-palette.json`, the same for every batch) with `fit_polaroids.py`'s rule; 1-bit alpha. Full pictures keep
 their picture's own colours: the daydream its own 24; the evening faces `intro_scene_default`'s 15; the caught rungs `caught`'s
-14. A source whose skin came out another tone is matched to batch 1's skin first.
+14; `still_wine` its own 32 with a 4 x 4 ordered dither. A source whose skin came out another tone is matched to batch 1's skin first.
 
 - **Doorway:** 148 px tall (verified against the repo); one 106 x 159 canvas and one feet line for every pose.
 - **Hallway (verified against `drawHallway`):** 79 and 141 px.
@@ -92,11 +98,21 @@ their picture's own colours: the daydream its own 24; the evening faces `intro_s
 - **Evening faces:** only an ellipse round her head is new; the room is the opener's own pixels, so the dissolve changes only her
   face.
 - **Caught rungs:** the same framing as `caught.png`.
+- **Mirror set (batch 4):** standing at the mirror, three-quarter, facing right; `mirror_tell` and `mirror_spotted` share one body
+  (hair down, a brush in her lowered hand) so they work for every stage; they differ in the face only. `mirror_her` is a front view
+  for a reflection. `lean_cut/` holds them at source size for `her_lean_pass.py`.
+- **Bath (batch 4):** `bath_1` and `bath_tell` on one 123 x 139 canvas (0.092: the foam 128 px wide, the old rig's tub), the foam's
+  flat bottom edge on the tub's rim. `bath_tell` is `bath_1`'s body with the face and hair of a second generation swapped on
+  (`head_swap.py`); the seam is in her neck. Foam to just under her collarbones.
+- **`still_wine`:** 492 x 360, her right-aligned crop of a 16:9 generation, the right screen as the towel still is.
 
 ## 5. Open
 
 - **Build (assumptions, verify first):** every sprite drawn raw, never through her panel's 16-colour pass. Each new file in
   `PLACEHOLDER_ART` and `AI_PLACEHOLDERS` with the code-drawn art as its fallback.
+- **Her eyes read grey-blue at game size** in every sprite: the shared 24 has no brown for irises. A brown iris colour needs
+  Paweł's OK as a new colour. Not asked.
+- **`still_wine` shows her cleavage line above the foam** (cartoon, covered, the most suggestive picture so far). Paweł kept it as is.
 - **Lap light, to watch:** at L0 her skin reads closer to a darker skin tone than to shadow. If it bothers in play, lift L0
   (a smaller flicker). The same levels could later dim her in the doorway if her brightness there starts to bother.
 
@@ -209,3 +225,32 @@ page's clock, its own dice (never `Math.random`). Idle L0 and L1, each held `LAP
 `n.juice` (cast, ult, crit, Backstab's stab, EXECUTE, a hit of power `LAP_LIGHT_BIG_HIT` 1.6 or more) and a new entry in `n.floorLoot`
 (an item dropping); none was added. What was there when she sat down does not flash. The game has no reduced-motion setting; the light
 follows the browser's `prefers-reduced-motion` (held at L1, my call). All 16 or none: without them the plain faces, then the code's.
+
+**0.259.0, batch 4: the bedtime routine, the bath, the wine still (#366).** All view only.
+- **The routine.** The rules keep one activity, `mask` (her bedtime bathroom slot: same slot, length, sounds and rules). What the lean
+  shows of it each night is `bedRoutine` (`data/herSprites.ts`): a hash of the night and the save's evening dice, never the game's
+  stream and written nowhere, so a reload shows the same pick and the seeded sims can't move; over 200 nights it comes up 100 to 100.
+  On a routine night the lean shows `mirror_brush`, `mirror_creme`, `mirror_bun` by her timer's stage (`leanStage`, in order, never
+  per peek), `mirror_tell`, `mirror_spotted`, and the focus. She stands in the sheet mask's slot (her feet on the bathroom floor at
+  the mask's spot). Without the routine's files the sheet mask's pictures show, then the rig.
+- **The sizes** (`tools/art/her_lean_pass.py --only mirror_,bath_focus`): standing head to sole 205 px (her full height at the
+  bathroom spot from the second stop, the sheet mask's measure); the focus 2.4 x `mirror_creme`, its top 340 of 492 rows kept and
+  anchored `'frame'` (the cut 9.3 u up her, on the view's bottom edge).
+- **The hall mirror** (the $199 Shop item, past the lean's third stop). Found: the reflection is gated by `leanMirror()` (owns the
+  mirror, the lean past 0.74; fogged while `leanFog` runs after the shower or the bath) and drawn only for the `mask` activity, at the
+  rig's `mirrorMask` spot (15, 64.5), the bathroom's sink, reflected across the mirror (y 108). That figure is a standing side view,
+  not seated (the brief assumed seated). On a routine night it is `mirror_her` instead, not flipped (a front view made for the
+  reflection), 136 px tall (the rig's height there from the mirror stop; its focus picture 326 px), z-tested against the mirror's
+  pixels; in the fog only her outline is marked, so the fog draws her shape as it does for the rig. The sheet mask keeps the rig's.
+- **The bath.** `bath_1` for the three stages, `bath_tell` for the tell and spotted (the spotted fallback, Paweł's "as placeholders
+  these will work"), `bath_focus` (2.4 x `bath_1`, the whole canvas, so the foam's edge stays its last row). Anchor `'rim'`: the
+  foam's bottom row one pixel under the tub's near rim (its inner edge x 44.5, top z 10), drawn just behind the rim: the rim covers the
+  foam's edge, she covers the tub's inside. With the picture, the code's foam stays under the rim and the rig's leg is not drawn (the
+  picture has her leg); the candles and the wine glass are still the code's, in front of her. The close-up re-aims so the rim sits on
+  the view's bottom edge and all of her picture shows. The rig is the fallback.
+- **The wine still.** `scenes/placeholder/wine.png` (`WINE_ART`), on the right screen under the away card while you bring her wine,
+  as the towel's; the fallback the dimmed screen and the empty chair.
+- **The towel still** swapped for the batch's hair-recoloured file, byte for byte (only her hair's pixels differ, in the picture's
+  own 14 colours).
+- Checked: `test/leansprites.py` (both sets 1:1 at x2 and x3, the reflection clear and fogged, the sheet mask's still the rig's;
+  `release` shows the rig), `test/photoart.py` (the wine 1:1; `release` the dimmed screen), `test/herpose.ts` (the frame map, the pick).

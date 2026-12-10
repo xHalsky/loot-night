@@ -27,6 +27,7 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   { id: 'selfie_hoodie', what: 'AI PLACEHOLDER: her mirror selfie in his hoodie, the photo window and the bubble crop (0.221.0; an AI direction test processed to her 16 colours, 180 x 240)', fallback: 'the code-drawn selfie (render/page/phone.js)', placeholder: 'src/assets/scenes/placeholder/selfie_hoodie.png', own: 'src/assets/scenes/own/selfie_hoodie.png' },
   { id: 'selfie_bed', what: 'AI PLACEHOLDER: her selfie under the duvet (0.221.0; same, 180 x 240)', fallback: 'the code-drawn selfie (render/page/phone.js)', placeholder: 'src/assets/scenes/placeholder/selfie_bed.png', own: 'src/assets/scenes/own/selfie_bed.png' },
   { id: 'towel', what: 'AI PLACEHOLDER: her at the bathroom door in a towel, on the right screen while you bring one (0.221.0; same, 492 x 360)', fallback: 'the dimmed right screen and the empty chair', placeholder: 'src/assets/scenes/placeholder/towel.png', own: 'src/assets/scenes/own/towel.png' },
+  { id: 'wine', what: 'AI PLACEHOLDER: her in the bath reaching for the glass, on the right screen while you bring the wine (0.259.0; 492 x 360, its own 32 colours)', fallback: 'the dimmed right screen and the empty chair', placeholder: 'src/assets/scenes/placeholder/wine.png', own: 'src/assets/scenes/own/wine.png' },
   { id: 'week_one_map', what: "AI PLACEHOLDER: the week-one cliffhanger's map (#312, #317; a Gemini picture through tools/art/week_one_pass.py, the coming-soon veil, 334 x 232)", placeholder: 'src/assets/scenes/placeholder/week_one_map.png', own: 'src/assets/scenes/own/week_one_map.png' },
   { id: 'star_breakfast', what: "AI PLACEHOLDER: the Sweet star's polaroid, her at the stove (0.224.0; an AI direction test fitted to 100 x 66 by tools/art/fit_polaroids.py, 24 colours of its own)", fallback: 'the code-drawn Breakfast photo (render/page/morning.js)', placeholder: 'src/assets/scenes/placeholder/star_breakfast.png', own: 'src/assets/scenes/own/star_breakfast.png' },
   { id: 'star_trust', what: "AI PLACEHOLDER: the Unseen star's polaroid, her at the bedroom door with a mug (0.224.0; same, 100 x 66)", fallback: 'no polaroid (the summary still lists the reward)', placeholder: 'src/assets/scenes/placeholder/star_trust.png', own: 'src/assets/scenes/own/star_trust.png' },
@@ -51,6 +52,15 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   ...(['yoga', 'couch', 'kitchen', 'mask'] as const).flatMap(a => (['1', '2', '3', 'tell', 'spotted', 'focus'] as const).map(f => ({
     id: `her_lean_${a}_${f}`, what: `AI PLACEHOLDER: her lean view, ${a} ${/\d/.test(f) ? 'stage ' + f : f} (tools/art/her_lean_pass.py, her shared 24 colours)`, fallback: 'the lean rig (render/page/lean.js)',
     placeholder: `src/assets/her/placeholder/her_lean_${a}_${f}.png`, own: `src/assets/her/own/her_lean_${a}_${f}.png` }))),
+  // batch 4 (0.259.0, #366): the bedtime routine at the mirror (3 stages, her tell, spotted, focus), its reflection in the hall mirror
+  // (and its focus size), the bath (one picture for the stages, its tell, the focus cut from bath_1)
+  ...([['mirror_brush', 'the routine, brushing her hair (stage 1)'], ['mirror_creme', 'the routine, face cream (stage 2)'], ['mirror_bun', 'the routine, tying her hair up (stage 3)'],
+    ['mirror_tell', 'the routine, her tell'], ['mirror_spotted', 'the routine, spotted'], ['mirror_focus', 'the routine, focus (cut from mirror_creme)'],
+    ['mirror_her', "the routine's reflection in the hall mirror"], ['mirror_her_focus', "the routine's reflection, focus size"],
+    ['bath_1', 'the bath, every stage'], ['bath_tell', 'the bath, her tell (spotted too, for now)'], ['bath_focus', 'the bath, focus (cut from bath_1)']] as const).map(([n, w]) => ({
+    id: `her_lean_${n}`, what: `AI PLACEHOLDER: her lean view, ${w} (0.259.0; tools/art/her_lean_pass.py, her shared 24 colours)`,
+    fallback: n.startsWith('bath') ? 'the lean rig (render/page/lean.js)' : n.startsWith('mirror_her') ? "the rig's reflection (render/page/lean.js mirrorMask)" : 'the sheet mask sprites, else the lean rig',
+    placeholder: `src/assets/her/placeholder/her_lean_${n}.png`, own: `src/assets/her/own/her_lean_${n}.png` })),
   { id: 'her_leaving', what: 'AI PLACEHOLDER: her doorway sprite, leaving: her back, a wave (0.255.0; 106 x 159, her shared 24 colours)', fallback: 'none: she goes as before (the code-drawn her shows no leaving pose)',
     placeholder: 'src/assets/her/placeholder/her_leaving.png', own: 'src/assets/her/own/her_leaving.png' },
   // her hallway sprites (0.241.0, #342): far 79 px, near and caught 141 px on one canvas, her shared 24 colours
@@ -79,7 +89,7 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
 export const HER_SPRITE_IDS = PLACEHOLDER_ART.filter(a => a.id.startsWith('her_')).map(a => a.id);
 /** AI art never ships (0.200.0): the listed placeholders that ARE AI images, by id. A release build is refused if the finished bundle
  *  carries the bytes of any of them (vite.config.ts, placeholderGuard's generateBundle), whatever else lets it through. */
-export const AI_PLACEHOLDERS = ['intro_scene_default', 'intro_scene_liar', 'morning_green', 'morning_yellow', 'morning_red', 'morning_unplugged', 'caught', 'caught_2', 'caught_3', 'selfie_hoodie', 'selfie_bed', 'towel', 'week_one_map', 'bellringer_dead', 'inquisitor_dead', 'star_breakfast', 'star_trust', 'star_chest', 'cuddle_smile', 'cuddle_eyes_closed', 'cuddle_annoyed', 'cuddle_sleepy', 'evening_neutral', 'evening_laugh', 'evening_sleepy', 'evening_teasing', 'evening_tired', 'evening_upset', ...HER_SPRITE_IDS];
+export const AI_PLACEHOLDERS = ['intro_scene_default', 'intro_scene_liar', 'morning_green', 'morning_yellow', 'morning_red', 'morning_unplugged', 'caught', 'caught_2', 'caught_3', 'selfie_hoodie', 'selfie_bed', 'towel', 'wine', 'week_one_map', 'bellringer_dead', 'inquisitor_dead', 'star_breakfast', 'star_trust', 'star_chest', 'cuddle_smile', 'cuddle_eyes_closed', 'cuddle_annoyed', 'cuddle_sleepy', 'evening_neutral', 'evening_laugh', 'evening_sleepy', 'evening_teasing', 'evening_tired', 'evening_upset', ...HER_SPRITE_IDS];
 /** Does the built text carry this file's bytes? (a run of its base64 from the middle of the file, as the single-file build inlines it) */
 export const carriesBytes = (built: string, base64: string) => built.includes(base64.slice(400, 480));
 /** The listed assets whose own/ file is missing under `root` (the repo's root; the test points it elsewhere). A parked one is

@@ -29,6 +29,8 @@ export const SELFIE_ART: Record<string, { id: string; crop: [number, number] }> 
 };
 /** The towel picture (0.221.0; step 8): 492 x 360, the right screen while you bring her a towel, under the away card. */
 export const TOWEL_ART = 'towel';
+/** Her in the bath reaching for the glass, on the right screen while you bring her wine (0.259.0, #366; as the towel still). */
+export const WINE_ART = 'wine';
 /** The star reward polaroids (0.224.0): the star -> the still it shows, 100 x 66, drawn 1:1 in its own colours (24 per picture, taken
  *  from the picture itself; picture colours stay inside the picture). Sweet keeps its code-drawn Breakfast photo without one; Deep and
  *  Unseen draw no polaroid without one. */

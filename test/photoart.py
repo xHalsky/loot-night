@@ -1,4 +1,4 @@
-# Her selfies and the towel as AI placeholder pictures (0.221.0): in her chat the bubble crop, tapped the whole photo at 1:1, and
+# Her selfies and the towel (0.221.0) and the wine (0.259.0) as AI placeholder pictures: in her chat the bubble crop, tapped the whole photo at 1:1, and
 # while you bring her a towel the picture on the right screen under the away card. All drawn 1:1 in their own colours.
 # `python3 test/photoart.py` checks dist/index.html (the playtest build: the pictures show). `python3 test/photoart.py release`
 # builds a release into a temp folder (every own/ file faked, so it is let through) and checks the fallback art shows.
@@ -93,6 +93,21 @@ async def main():
         # back: the right screen comes back as today
         await ev("n.pre.t = 0.05; 0"); await pg.wait_for_timeout(600)
         check(await ev("!n.pre"), 'the away ends') ; await shot('towel_back', 200)
+        # --- the wine (0.259.0, #366): the same, her in the bath reaching for the glass ---
+        await go('dbgAsk', 'wine'); await pg.wait_for_timeout(300)
+        check(await herhit('herAsk'), 'Bring her wine')
+        check(await ev("n.pre && n.pre.id === 'wine' && n.pre.away"), 'away from the PC, bringing wine')
+        await ev("n.pre.t = 8; 0"); await pg.wait_for_timeout(700)
+        await shot('wine_away', 100)
+        rs = await pg.evaluate(CANVAS, "c.id==='rsSmall' && c.style.display==='block'")
+        if rs:
+            A = arr(rs); P = PIC('wine')
+            outside = np.ones((360, 492), bool); outside[88:170, 0:195] = False
+            same = (A == P)[outside].all()
+            check(same if not REL else not same, 'the right screen shows the wine picture 1:1 (the card on top)' if not REL else 'the right screen shows the dimmed screen and the chair (release)')
+        else: check(False, 'the right screen\'s away canvas is up')
+        await ev("n.pre.t = 0.05; 0"); await pg.wait_for_timeout(600)
+        check(await ev("!n.pre"), 'the wine away ends')
         check(not errs, 'no page errors ' + ' | '.join(errs))
         await b.close()
     if tmp: shutil.rmtree(tmp, ignore_errors=True)

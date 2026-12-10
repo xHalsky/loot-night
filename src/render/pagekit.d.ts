@@ -33,7 +33,7 @@ declare module 'virtual:pagekit' {
     away(bg: HTMLCanvasElement | null, st: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     lap(t: number, o: { say?: string; mouse?: boolean; img?: HTMLImageElement | null }): HTMLCanvasElement;
     leanHer(): { src: string; x: number; y: number; w: number; h: number } | null;
-    lean(o: { act: string; stage: number; u: number; slit: number; focus: boolean; mirror: string; look: string; bar: number; t: number; art?: Record<string, { img: HTMLImageElement | null; ax: number; ay: number; mode: string }> | null }): HTMLCanvasElement;
+    lean(o: { act: string; stage: number; u: number; slit: number; focus: boolean; mirror: string; look: string; bar: number; t: number; art?: Record<string, { img: HTMLImageElement | null; ax: number; ay: number; mode: string }> | null; refl?: { img: HTMLImageElement | null; ax: number; ay: number; focus: { img: HTMLImageElement | null; ax: number; ay: number } } | null }): HTMLCanvasElement;
     setPhotoArt(f: (key: string) => { img: HTMLImageElement; crop: [number, number] } | null): void;
     photo(key: string, t: number, o: { first?: boolean; time?: string }): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string }[] };
     q4(st: unknown, t: number): HTMLCanvasElement;

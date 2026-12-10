@@ -3,6 +3,27 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.259.0 (2026-12-10)
+
+Her sprites batch 4: the bedtime routine at the mirror, the bath, the wine still; the towel still's hair (#366; `docs/design/her-sprites.md`,
+§7 0.259.0). Pawel decided: the mirror routine alternates per night with the sheet mask, its steps in order; the bath comes back as
+pictures; the pictures ship as they are ("as placeholders these will work"); the wine request gets a still. All view only.
+
+- **The routine:** on her bedtime bathroom slot each night shows the sheet mask or the routine (`bedRoutine`: a hash of the night and the
+  save's evening dice, never the game's stream). Brushing, cream, the bun by her timer; her tell, spotted, the focus. Same slot, length,
+  sounds and rules: a different picture, nothing else.
+- **The hall mirror:** on a routine night her reflection is `mirror_her` (clear 1:1, fogged her outline in the wash); the sheet mask keeps
+  the rig's. Found: that reflection is a standing side view at the bathroom sink, not a seated one.
+- **The bath:** `bath_1` for every stage, `bath_tell` for the tell and spotted, the focus cut from `bath_1`; the foam's edge under the tub's
+  near rim. The code's foam stays under the rim and the rig's leg isn't drawn under the picture; the candles and the glass stay the code's.
+- **The wine still:** `wine.png` on the right screen while you bring her wine, as the towel's.
+- **The towel still:** the hair-recoloured file swapped in, byte for byte (only her hair differs, in its own 14 colours).
+- 12 new files, each in `PLACEHOLDER_ART` and `AI_PLACEHOLDERS` with the old art as its fallback (the rig, the sheet mask's pictures, the
+  rig's reflection, the dimmed screen). `tools/art/her_lean_pass.py` gained the batch's sizes and `--only`.
+
+View only: seeded sims byte for byte the same. `npx tsc` clean; `npm test` 79 of 79 (`herpose.ts`: the frame map, tonight's pick 100 to 100
+over 200 nights, the same on a reload); `leansprites.py` (x2, x3, and `release`), `photoart.py` (and `release`), `lean.py` pass.
+
 ## 0.258.0 (2026-12-10)
 
 His thoughts replace the Heads-ups; her lines never possessive (T7, #364; spec `docs/design/thoughts.md`, her guardrails 11 and 12 in

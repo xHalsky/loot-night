@@ -21,8 +21,17 @@ Batch 2 (0.240.0, #341; lean_cut/ in GF_batch_2.zip):
   yoga_tell: head top to soles 158 px (2153 src px)
   couch_tell is NOT made here: its full-res cutout keeps the couch's outlines; the batch's own 51 x 51 sprite (cut at the couch's top,
     its hair 24 px wide against the set's 22) is used as it is.
+Batch 4 (0.259.0, #366; lean_cut/ and bath_cut/ in GF_batch_4.zip):
+  mirror_brush, _creme, _bun, _tell, _spotted (the routine at the mirror, standing in the sheet mask's slot): head top to soles = her full
+    height at the bathroom spot from the second stop, 205 px (2148, 2148, 2195, 2133, 2133 src px)
+  mirror_focus: 2.4 x mirror_creme, its top 340 rows kept (the cut at the bottom, 'frame': 152 rows under it, 9.3 u of her 30)
+  mirror_her (her reflection in the hall mirror, the rig's mirrorMask spot (15, 64.5) reflected across y 108): her full height at that
+    distance from the mirror stop, 650 x 30 / 143.4 = 136 px (2169 src px); mirror_her_focus: the focus lens, 1560 x 30 / 143.4 = 326 px
+  bath_focus: 2.4 x bath_1 on the whole canvas (not cropped, so the foam's bottom edge stays the last row): 0.092 x 2.4 of bath_cut's
+    1336 x 1507. bath_1 and bath_tell are the batch's own 123 x 139 pictures (0.092, one canvas), used as they are.
    python3 tools/art/her_lean_pass.py <batch 1's lean_cutouts_fullres> <batch 2's lean_cut>   (writes src/assets/her/placeholder/her_lean_*.png;
-   a cutout is looked for in each folder in turn)"""
+   a cutout is looked for in each folder in turn)
+   python3 tools/art/her_lean_pass.py --only mirror_,bath_focus <batch 4's lean_cut> <batch 4's bath_cut>   (only the names starting so)"""
 import sys, os, json, itertools, numpy as np
 from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
@@ -35,7 +44,12 @@ SIZE = {'yoga_1': H / 1853, 'yoga_spotted': H / 2107, 'yoga_2': H / 3130, 'yoga_
         'kitchen_1': 667 / 2288, 'kitchen_2': 646 / 2019, 'kitchen_3': 675 / 2286, 'kitchen_tell': 667 / 2283, 'kitchen_spotted': 667 / 2287,
         'kitchen_focus': 2.4 * 646 / 2019 / 2.0,
         'mask_1': 168 / 2159, 'mask_2': 168 / 2081, 'mask_3': 168 / 2081, 'mask_tell': 168 / 2107, 'mask_spotted': 168 / 2081,
-        'mask_focus': 2.4 * 168 / 2081 / 2.75}
+        'mask_focus': 2.4 * 168 / 2081 / 2.75,
+        'mirror_brush': 205 / 2148, 'mirror_creme': 205 / 2148, 'mirror_bun': 205 / 2195, 'mirror_tell': 205 / 2133, 'mirror_spotted': 205 / 2133,
+        'mirror_focus': 2.4 * 205 / 2148, 'mirror_her': 136 / 2169, 'mirror_her_focus': 326 / 2169, 'bath_focus': 2.4 * 0.092}
+SRC = {'mirror_focus': 'mirror_creme', 'mirror_her_focus': 'mirror_her', 'bath_focus': 'bath_1'}   # a focus cut from another picture's cutout
+KEEP_ROWS = {'mirror_focus': 340}   # the close-up cut at the bottom ('frame')
+WHOLE = {'bath_focus'}   # the canvas kept whole (not cropped to her): the foam's bottom edge is its last row
 
 def resize(rgba, f):   # area downscale of a premultiplied cutout (gfpass.resize)
     a = rgba[..., :3].astype(np.float32); al = rgba[..., 3].astype(np.float32) / 255
@@ -44,17 +58,23 @@ def resize(rgba, f):   # area downscale of a premultiplied cutout (gfpass.resize
     out = np.dstack([np.asarray(Image.fromarray(pre[..., i]).resize((nw, nh), Image.BOX)) for i in range(4)]); al2 = out[..., 3] / 255
     return np.where(al2[..., None] > 1e-3, out[..., :3] / np.maximum(al2[..., None], 1e-3), 0), al2
 
-def main(*srcs):
+def main(*args):
+    args = list(args); only = None
+    if args and args[0] == '--only': only = args[1].split(','); args = args[2:]
+    srcs = args
     hexes = json.load(open(os.path.join(ROOT, 'docs/design/her-sprites-palette.json')))
     PAL = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in hexes], float); K = len(PAL); lab_pal = to_lab(PAL)
     cands = [(i, i) for i in range(K)] + [(i, j) for i, j in itertools.combinations(range(K), 2) if np.linalg.norm(lab_pal[i] - lab_pal[j]) <= 22]
     cl = np.array([(lab_pal[i] + lab_pal[j]) / 2 for i, j in cands]); pen = np.array([0 if i == j else 6.0 for i, j in cands])
     out_dir = os.path.join(ROOT, 'src/assets/her/placeholder')
     for n, f in SIZE.items():
-        src = next(d for d in srcs if os.path.exists(os.path.join(d, n + '.png')))
-        rgba = np.asarray(Image.open(os.path.join(src, n + '.png')).convert('RGBA'))
-        ys, xs = np.where(rgba[..., 3] > 127); rgba = rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-        rgb, a = resize(rgba, f); L = to_lab(rgb); h, w, _ = L.shape
+        if only and not any(n.startswith(o) for o in only): continue
+        sn = SRC.get(n, n); src = next(d for d in srcs if os.path.exists(os.path.join(d, sn + '.png')))
+        rgba = np.asarray(Image.open(os.path.join(src, sn + '.png')).convert('RGBA'))
+        if n not in WHOLE: ys, xs = np.where(rgba[..., 3] > 127); rgba = rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        rgb, a = resize(rgba, f)
+        if n in KEEP_ROWS: rgb, a = rgb[:KEEP_ROWS[n]], a[:KEEP_ROWS[n]]
+        L = to_lab(rgb); h, w, _ = L.shape
         best = (np.linalg.norm(L[:, :, None] - cl[None, None], axis=-1) + pen).argmin(-1)
         out = np.zeros((h, w, 4), np.uint8)
         for y in range(h):
