@@ -3,6 +3,37 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.264.0 (2026-12-10)
+
+Her voice on the desk (#372; `claude/loot-night-her-voice.md`, `docs/design/her-asides.md` §3 and As built, `her.md`, `screen.md` Audio).
+Paweł decided: every question of hers on the desk makes a sound, so a player deep in Age of Judgment knows she spoke; her bubbles type in
+and stay longer; the sound is a pleasant voiced murmur, three of them (A "mm?", B "hm?", C "mm-hm?"). The design chat's calls (§1 of the
+spec) are built as written and are for Paweł's review.
+
+- **Her questions type** into her window at 30 letters a second (`HER_ASK_CPS`) with the typing blip, and **she murmurs once at the first
+  letter**: one of three, random, never the same twice in a row, on its own dice (never `Math.random`). Which lines: her aside, the chat's,
+  the lap sit's (with "My turn!"), the cuddle ask, the towel and the wine, the first Monday's turn. Her tea, the plate and come to bed are
+  not questions and keep the A2 blip.
+- **The timer starts at the last letter.** Her bar, her seconds and her mouse hold while she types; her pills come up with it. The typing
+  is game time in the night's state (`n.herTy`; real seconds on the turn, where the game crawls), so the sims see it.
+- **Her bubbles** (at the door, from behind it) type in with the blip, the box the whole line's size so it never resizes, and hold typing +
+  2.5 s + 0.06 s a letter, at most 8 s (`HER_SAY_*`; the turn's question keeps its own hold).
+- **A2 (0.248.0):** her questions still blink gold twice, but without the dlg_blip: the murmur was their sound. Her other waits keep it.
+- **Headset on:** no typing, no blip, no murmur, `"...?"` as before. Taken off, the line is whole, with no second murmur and the time left.
+  A question shown again is not typed or murmured again.
+- **Sound:** `tools/sfx/her_ask.py` (the design chat's recipe, ported; `python3 tools/sfx/make.py 'her_ask_*'`) bakes `her_ask_0` to `_2`;
+  `MIX.her_ask` 0.7 (the blip's 0.35 + 6 dB), loud bus. A guess by ruler: Paweł tunes it by ear.
+- **Sims** (good and idle, seeds 1 to 3, and the 3-night run): byte for byte the same. The bot answers all 29 questions in them at once
+  (6 first-Monday turns, 23 in the 3-night run), before any bar matters; the timer start is covered by `test/herVoice.ts`.
+- **Tests:** `test/herVoice.ts` (rules and view) and `test/hervoice.py` (Chrome: the murmur once, the blip per letter, none on the blink,
+  the headset silent) are new. `answers.ts`, `asks.ts`, `lapsit.ts`, `herasides.py` and `waits.py` now let her finish typing before they
+  time an ignored question: the only expected change. `sound.py` passes (every file decodes, `her_ask` included).
+- **Flags for Paweł:** (1) the spec says the old bubble hold was "3.5 s + 0.06 s a character"; the code's was `1.6 + 0.055 s`, 2.6 to 6 s.
+  (2) The spec says questions type "faster than the scene frame", but the opener's `PROLOGUE_CPS` is also 30; both are 30. (3) The towel and
+  the wine already had a voiced "babe, towel!" through the door (`sfx.babe`); they now murmur too. (4) Her reactions after your answer and
+  the lap's bubbles by her head still show whole. (5) The blip over the murmur is an assumption: listen to it in Chrome. Firefox not
+  verified.
+
 ## 0.263.0 (2026-12-10)
 
 The lean view's apartment is one painted placeholder (#371; `docs/design/her.md`, The apartment as one painting). Paweł decided: generated

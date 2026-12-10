@@ -6,6 +6,7 @@ import { altTab } from './excel';
 import { startRoutine } from './apartment';
 import { boysSay } from './boys';
 import { tut, banked, tutQuiet } from './tutorial';
+import { herAskBegin, herTyping, TURN_LINE } from './herType';
 
 // The first Monday's allowance and turn (#272; claude/loot-night-prologue.md, sections 3 and 4). Until 21:00 she lets him
 // play: her TV, her routine paused, no visits, requests or Mood changes, and no Excel (its button isn't on the taskbar yet).
@@ -36,7 +37,7 @@ let askedFor = 0;
 export function turnPress() {
   const n = N(), t = n?.turn;
   if (!t || !turnWindowUp() || askedFor < T.TURN_GUARD_SEC) return false;
-  if (t.stage === 'ask') { turnAnswer(0); return true; }
+  if (t.stage === 'ask') { if (herTyping()) return false; turnAnswer(0); return true; }   // (her question is still typing: no pill yet)
   const re = t.re ?? 0;
   if (re < typeEnd()) { t.re = typeEnd() + 1e-6; askedFor = 0; return true; }
   t.shut = re; t.t = Math.min(t.t, T.TURN_SHUT_SEC); logStep('hurried');
@@ -80,11 +81,11 @@ export function updateTurn(dt: number) {
     if (ready()) {
       t.stage = 'ask'; t.t = t.max = T.TURN_ASK_SEC; askedFor = 0; turnLog.length = 0;
       n.say = []; say("Babe? It's nine. You said one hour.", T.TURN_ASK_SEC);
-      sfx.babe(0, 'hallway'); logStep('question up');
+      sfx.babe(0, 'hallway'); logStep('question up'); herAskBegin(TURN_LINE);
     }
     return;
   }
-  if (t.stage === 'ask') { askedFor += dt / T.TURN_CRAWL; t.t -= dt;   // (the guard is in real seconds: the game crawls here)
+  if (t.stage === 'ask') { askedFor += dt / T.TURN_CRAWL; if (herTyping()) return; t.t -= dt;   // (the guard is in real seconds: the game crawls here)
     if (t.t <= 0) turnAnswer(0); return; }   // unanswered it answers for him: it can't cost anything
   if (t.stage === 'reply') {
     askedFor += dt; t.t -= dt;

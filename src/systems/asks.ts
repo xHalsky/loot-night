@@ -11,6 +11,7 @@ import { addMood, moodTxt } from './meters';
 import { addGoodwill } from './goodwill';
 import { startVisit } from './visits';
 import { demandActive } from './reallife';
+import { herAskBegin, herTyping, askLine } from './herType';
 
 export type AskKind = 'towel' | 'wine';
 const AWAY: Record<AskKind, number> = { towel: T.TOWEL_AWAY_SEC, wine: T.WINE_AWAY_SEC };
@@ -25,6 +26,7 @@ export function askFree(): boolean {
 export function startAsk(kind: AskKind) {
   const n = N();
   n.herAsk = { kind, t: T.ASK_SEC, max: T.ASK_SEC };
+  herAskBegin(askLine(kind));   // it types into her window, she murmurs (0.264.0); the seconds start at the last letter
   sfx.babe(kind === 'towel' ? 2 : 3, 'bathroom');
   n.apt.heard = 'bathroom'; n.apt.heardWhat = kind === 'towel' ? 'TOWEL!' : 'WINE?'; n.apt.heardAt = n.threat;
 }
@@ -68,6 +70,7 @@ export function updateAsks(dt: number) {
   const k = n.herAsk;
   if (!k) return;
   if (n.visit.stage !== 'idle' && n.visit.stage !== 'passing') { n.herAsk = null; return; }   // can't happen (one at a time); never two at once
+  if (herTyping()) return;   // her seconds wait while she types
   k.t -= dt;
   if (k.t <= 0) askIgnored(k.kind);
 }

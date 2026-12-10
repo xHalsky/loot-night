@@ -10,6 +10,7 @@ import { HER_ASKS, type AskCtx } from '../data/content';
 import { drawAsk, shuffleAnswers } from './herasks';
 import { applyAnswer, answerHold, SWEET, SILENT, type AnswerKind } from './answers';
 import { makePromise } from './promises';
+import { herAskBegin, herTyping } from './herType';
 
 /** The asides' roll: the night's own dice in the night's state, seeded by the night, so a seeded night replays exactly and
  *  nothing touches the game's Math.random. */
@@ -40,6 +41,7 @@ export function quipRoll(ctx: AskCtx): boolean {
 export function startQuip(ctx: AskCtx) {
   const n = N(), v = n.visit;
   v.quip = { ask: drawAsk(ctx), ctx, order: shuffleAnswers(), t: T.QUIP_SEC, react: null };
+  herAskBegin(`"${HER_ASKS[v.quip.ask].q}"`);   // her voice on the desk (0.264.0): it types in, she murmurs; the bar waits for the last letter
   v.result = 'quip';
   v.t = Math.max(v.t, T.QUIP_SEC + 1);
   if (ctx !== 'walkby') n.quips = (n.quips ?? 0) + 1;
@@ -62,6 +64,7 @@ export function updateQuip(dt: number): boolean {
   if (!q) return true;
   v.t = Math.max(v.t, 1);   // she waits for an answer: being busy in Excel doesn't hurry her
   if (q.react) { q.react.t -= dt; if (q.react.t > 0) return false; v.quip = null; v.result = q.ctx === 'walkby' ? 'night' : 'quipDone'; v.t = 0.01; return true; }
+  if (herTyping()) return false;   // her bar does not drain while she types
   q.t -= dt;
   if (q.t <= 0) quipAnswer(SILENT, true);
   return false;

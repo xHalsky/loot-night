@@ -253,7 +253,7 @@ function pill9(x, y, w, h, top, bot, o = {}) {   // her pink answer: a name and 
 const SAY_SEAM = [120, 84];   // the door's opening edge (door.ts X0 + DW, in the panel's px), a little above the handle
 const SAY_HEAD = [68, 42];    // her head in the open doorway (door.ts)
 const SAY_TAIL = 8;           // how far the tail reaches out of the bubble
-function sayBubble(str, open = false) {
+function sayBubble(str, open = false, typed = str.length) {   // typed: how many letters are in so far (0.264.0: her bubble types in; its size is the whole line's, so it never resizes)
   const lines = wrap9(str, 90).slice(0, 4), tw = Math.max(...lines.map((l) => measure(l, 'tiny'))), shout = /!/.test(str);
   const w = tw + (shout ? 38 : 18), h = lines.length * 8 + (shout ? 22 : 12);
   const x = open ? Math.max(3, Math.min(HP_W - 3 - w, SAY_HEAD[0] - w / 2)) : Math.max(4, 114 - w), y = open ? Math.max(1, SAY_HEAD[1] - 4 - SAY_TAIL - h) : shout ? 20 : 24;
@@ -279,7 +279,11 @@ function sayBubble(str, open = false) {
     if (!inside(px, py)) continue;
     putI(px, py, !inside(px - 1, py) || !inside(px + 1, py) || !inside(px, py - 1) || !inside(px, py + 1) ? C9.void : C9.moon);
   }
-  lines.forEach((l, k) => text(l, Math.round(cx), Math.round(cy - lines.length * 4) + 1 + k * 8, 'tiny', C9.plum, { align: 'c' }));
+  let used = 0;
+  lines.forEach((l, k) => {
+    const take = Math.max(0, Math.min(l.length, typed - used)); used += l.length + 1;
+    if (take > 0) text(l.slice(0, take), Math.round(Math.round(cx) - measure(l, 'tiny') / 2), Math.round(cy - lines.length * 4) + 1 + k * 8, 'tiny', C9.plum);
+  });
 }
 function herUILive(st, t) {
   // P4 (#283): the whole band is drawn from the first frame, the first Monday's allowance and turn included (the old
@@ -365,7 +369,7 @@ function herUILive(st, t) {
       hhit(bx, by, 69, 17, q.off ? '' : q.act, q.arg, q.tip || '');
     });
   }
-  if (st.say) sayBubble(st.say.text, st.say.open);   // what she says, from behind the door (#139)
+  if (st.say) sayBubble(st.say.text, st.say.open, st.say.typed);   // what she says, from behind the door (#139)
   // stats: fixed slots at the bottom
   const HS = st.stats, sy = 331;
   text('Mood', 4, sy, 'tiny', C9.beige);   // her Mood as hearts: they drain as she gets upset (#223; was Patience)

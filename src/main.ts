@@ -81,7 +81,7 @@ import { PK } from 'virtual:pagekit';
 import { phoneShown, phoneView, shopFlashed, voiceUp } from './render/phoneView';
 import { deskView, deskTip, feedView, feedHidden } from './render/deskView';
 import { Scroller } from './ui/scroller';
-import { herView, herTip } from './render/herView';
+import { herView, herTip, herSayShown, sayTyped } from './render/herView';
 import { herRead } from './systems/messages';
 import { answer as lapAnswer, startLap } from './systems/lap';
 import { triggerDog, triggerUnplug, petStroke, plugIn } from './systems/pets';
@@ -125,6 +125,7 @@ for (const id of HER_SPRITE_IDS) stillImage(id); setDoorSpriteArt({ ready: allLo
 PK.setPhotoArt(key => { const a = SELFIE_ART[key.split(':')[0]], img = a ? stillImage(a.id) : null; return a && img ? { img, crop: a.crop } : null; });   // a photo key ('jersey:fury') -> its picture and bubble crop, or the code-drawn selfie
 import { prologueView } from './render/prologueView';
 import { talkTick, talkReset } from './ui/talk';
+import { herTyping, herTyped } from './systems/herType';
 import { setWaitSound, waitLog, rpgFrozen } from './render/waitCue';
 import { load, save, wipeSave, freezeSaves, hasSave, savedDay, autosave } from './systems/save';
 import { VERSION } from './config/version';
@@ -872,6 +873,18 @@ function leanSet(act: string) {
   const set = (LEAN_SETS as readonly string[]).includes(act) ? LEAN_FRAMES.map(f => leanSpriteId(act as LeanSet, f)) : null;
   if (!set || !allLoaded(set)) return null;
   return Object.fromEntries(LEAN_FRAMES.map((f, i) => { const [ax, ay, mode] = LEAN_ANCHOR[set[i]]; return [f, { img: stillImage(set[i]), ax, ay, mode }]; }));
+}
+/** Her voice on the desk (0.264.0): the blip for each letter of what she types (her question in her window, or her bubble), whether or not her panel
+ *  was redrawn this frame; the panel redraws when a letter came in. The headset on: silent. The murmur is the rules' (systems/herType.ts). */
+let voiceLine = '', voiceN = -1;
+function herVoice() {
+  const n = S.g.night; if (!n) return;
+  let line = '', typed = 0;
+  if (herTyping()) { line = n.herTy!.line; typed = herTyped(line); }
+  else { const s = n.say?.[0]; if (s && herSayShown() === s.text && sayTyped() < s.text.length) { line = s.text; typed = sayTyped(); } }
+  if (!line) return;
+  if (line !== voiceLine || typed !== voiceN) { voiceLine = line; voiceN = typed; herDirty = true; }
+  if (!n.headset) talkTick(line, typed);
 }
 function drawHerPanel() {
   const on = !!S.g.night && PK.ready();
@@ -2032,6 +2045,7 @@ function render() {
   // the webcam and her panel (V4, #69): 15 fps, a webcam's own rate (reading the webcam back and dithering it costs a
   // few ms), on the frames the battle area and the panel skip; a click or a hover on the panel shows at once
   const tNow = performance.now(), covered = PK.ready() && caughtT(tNow) >= 0;   // her caught screen covers the whole frame (V7): nothing under it draws
+  herVoice();
   if (!covered && (herDirty || (tNow - herLast >= 62 && (tNow - liveDrewAt() >= 8 || tNow - herLast >= 150)))) { herLast = tNow; herDirty = false; drawDoor(doorCtx); drawHerPanel(); }
   // under the energy break the right screen is dimmed behind its window: drawn four times a second, for the dim
   const behind = !((n?.game?.kind === 'monster' || n?.game?.kind === 'cuddle') && PK.ready()) || performance.now() - ebBgLast > 200;

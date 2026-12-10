@@ -26,6 +26,7 @@ async def main():
         go = lambda a: pg.evaluate(GO, a); ev = lambda js: pg.evaluate(EV, js)
         count = lambda area, col: pg.evaluate(COUNT, [area, col])
 
+        TYPED = "n.herTy && n.herTy.t * 30 >= n.herTy.line.length"   # her question is typed in (0.264.0): its pills, its bar and its blink start with the last letter
         async def wait_for(js, sec=10):
             for _ in range(int(sec / 0.025)):
                 if await ev(js): return True
@@ -61,7 +62,7 @@ async def main():
         # 1. the turn (the one Paweł hit): her window's frame, and the RPG under the checker until the answer
         await ev("n.enemies=[]; n.pack=null; n.floorLoot=[]; 0"); await pg.wait_for_timeout(300)
         v0 = await pg.evaluate(PARITY, ['rpgArea', VOID])
-        await cue('her question at 21:00 (the turn)', 'herArea', "n.turn && n.turn.stage==='ask'", "n.clock = 21*60 + 1", 'her:BABE?')
+        await cue('her question at 21:00 (the turn)', 'herArea', "n.turn && n.turn.stage==='ask' && " + TYPED, "n.clock = 21*60 + 1", 'her:BABE?')
         v1 = await pg.evaluate(PARITY, ['rpgArea', VOID])
         check(await ev("L.waits.frozen()") and v1 == 1 and v0 < 0.9, f'the turn: the RPG under a 50% void checker (every other pixel void: {v0:.2f} -> {v1:.2f})')
         await pg.screenshot(path='test/shots/waits_turn_frozen.png')
@@ -72,9 +73,9 @@ async def main():
 
         # 2, 5. her other windows with pills: her chat (with Excel up, as she wants it) and the towel ask
         await ev("n.monitor='excel'; 0")
-        await cue('her chat (CHAT 1/3)', 'herArea', "n.visit.result==='chat' && !!n.visit.chat && !n.visit.chat.react", 'go:dbgVisit|chat', 'her:CHAT')
+        await cue('her chat (CHAT 1/3)', 'herArea', "n.visit.result==='chat' && !!n.visit.chat && !n.visit.chat.react && " + TYPED, 'go:dbgVisit|chat', 'her:CHAT')
         await ev("n.visit.stage='idle'; n.visit.result=''; n.visit.chat=null; n.monitor='rpg'; 0"); await pg.wait_for_timeout(800)
-        await cue('the towel ask', 'herArea', "!!n.herAsk", 'go:dbgAsk|towel', 'her:')
+        await cue('the towel ask', 'herArea', "!!n.herAsk && " + TYPED, 'go:dbgAsk|towel', 'her:')
         await ev("n.herAsk=null; 0"); await pg.wait_for_timeout(800)
 
         # 6. a rare+ holds the walk: the frame of its bar

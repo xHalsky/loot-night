@@ -5,6 +5,7 @@ import { herLook, stepsFor, wearing } from './wardrobe';
 import type { Feet } from '../ui/her';
 import { sitDown, updateLapSit, lapSitEnd } from './lapsit';
 import { updateAsks } from './asks';
+import { herAskBegin, herTyping, updateHerTy, CUDDLE_LINE } from './herType';
 import { updateSelfies } from './selfies';
 import { wet } from '../data/apartment';
 import { eyesBusy } from './eyes';
@@ -138,6 +139,7 @@ export function updateVisits(dt: number) {
   updatePromises();                  // "Ten minutes, promise" comes due (0.229.0)
   if (n.lap) return;                 // she is leaning in: the apartment waits
   updateAsks(dt);                    // her requests from the bathroom (#93, #88)
+  updateHerTy(dt);                   // her question typing into her window (0.264.0)
   updateSelfies(dt);                 // her photos: 60 s to open one (#92)
   if (n.turn?.guide && v.stage === 'idle') n.turn.guide = false;   // the guided first visit is over
   if (turnHolds()) return;           // the first Monday's allowance and turn (#272): her TV, nothing else of hers until her routine starts
@@ -155,7 +157,7 @@ export function updateVisits(dt: number) {
   const look = v.stage === 'in' && v.checked && v.result === 'pass' && q4Up() ? (n.turn?.guide ? Math.max(1, q4Look()) : q4Look()) : 1;   // the first Monday's guided visit never waits for him to look busy (#272)
   if (look !== 1 || v.stage !== 'in') n.q4.asked = look === 0 && !n.turn?.guide;
   if (v.result === 'pass' && n.q4.asked && quipRoll('idle')) startQuip('idle');   // you sat idle in Excel: she asks about it (0.228.0)
-  v.t -= dt * look;
+  if (!(v.stage === 'in' && herTyping())) v.t -= dt * look;   // her question is typing: her time waits (0.264.0)
   if (v.stage === 'in') { updateIn(dt); if (v.t > 0) return; }
   if (v.t > 0) return;
   switch (v.stage) {
@@ -183,7 +185,7 @@ function updateIn(dt: number) {
     if (n.pre?.away) { emptyChair(); return; }
     if (v.lean) lookOnly();
     else if (v.kind === 'snack') snackArrive();
-    else if (v.kind === 'cuddle') { v.result = 'ask'; v.t = T.CUDDLE_ASK_SEC; sfx.kiss(); }
+    else if (v.kind === 'cuddle') { v.result = 'ask'; v.t = T.CUDDLE_ASK_SEC; sfx.kiss(); herAskBegin(CUDDLE_LINE); }
     else if (v.kind === 'night') walkBy();
     else if (v.lapSit) sitDown();   // on your lap (#86): no check, KEEP PLAYING
     else check();
@@ -197,7 +199,7 @@ function updateIn(dt: number) {
     const c = v.chat;
     v.t = Math.max(v.t, 1);   // she stays in the doorway while she talks (chatNext sets when she goes)
     if (c.react) { c.react.t -= dt; if (c.react.t <= 0) chatNext(); }   // her reaction to his answer, held per the table
-    else { c.t -= dt; if (c.t <= 0) chatAnswer(SILENT, true); }          // her bar ran out: silence (0.226.0; was meh)
+    else if (!herTyping()) { c.t -= dt; if (c.t <= 0) chatAnswer(SILENT, true); }          // her bar ran out: silence (0.226.0; was meh)
   }
 }
 
@@ -299,7 +301,7 @@ function check() {
   if (v.kind === 'chat') {   // the headset no longer ends it (0.226.0): she is muffled, each question left unanswered is silence
     const order = CHAT_QS.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, T.CHAT_QUESTIONS);
     v.chat = { order, asked: 0, good: 0, bad: 0, t: T.CHAT_ASK_SEC, line: `"${CHAT_QS[order[0]].q}"`, last: -1 };
-    v.result = 'chat'; v.t = T.CHAT_ASK_SEC + 1;
+    v.result = 'chat'; v.t = T.CHAT_ASK_SEC + 1; herAskBegin(v.chat.line);
     return;
   }
   v.result = 'pass'; boysSay('cleanTab');   // the boys' chat (#109)
@@ -371,7 +373,7 @@ export function chatAnswer(kind: number, timeout = false) {
 function chatNext() {
   const n = N(), v = n.visit, c = v.chat!;
   const end = c.react!.end; c.react = null;
-  if (!end) { c.t = T.CHAT_ASK_SEC; c.line = `"${CHAT_QS[c.order[c.asked]].q}"`; v.t = T.CHAT_ASK_SEC + 1; return; }
+  if (!end) { c.t = T.CHAT_ASK_SEC; c.line = `"${CHAT_QS[c.order[c.asked]].q}"`; v.t = T.CHAT_ASK_SEC + 1; herAskBegin(c.line); return; }
   v.chat = null; v.t = 0.01;
   v.result = c.bad ? 'chatBad' : c.good >= 2 ? 'chatGood' : 'chatMeh';
   if (c.good >= 2) { addGoodwill(T.GOODWILL_CHAT, 'good chat'); toast('Nice talk. "Okay, back to your spreadsheets, cutie."', '#6fcf7f'); }

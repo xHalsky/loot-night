@@ -353,6 +353,8 @@ export interface Night {
   life?: { left: number; at: number; sent: string[] } | null;   // her life texts tonight (J5): how many still to come, not before this second, what she sent
   lifeRng?: number;   // their own dice, seeded by the night (never the game's stream)
   quips?: number; quipRng?: number; lastVisitKind?: string;
+  herTy?: { line: string; t: number } | null;   // her voice on the desk (0.264.0): the question being typed into her window (the whole line, the seconds typed so far)
+  murmur?: { last: number; rng: number };       // ...and which murmur she made last, on its own dice
   note?: { text: string; state: 'stuck' | 'open' | 'gone'; readAt?: number } | null;   // her sticky note on the bezel (J4, 0.234.0): stuck, read (the card), gone for the night
   bedPromise?: { at: number; done: boolean; kept?: boolean } | null;   // "Ten minutes, promise" (0.229.0): she checks at this clock minute; one a night   // her asides tonight (the walk-by not counted), their own dice, the last visit's kind (no aside right after a chat)   // a rude answer (0.226.0): her next visit comes this many seconds later (spent where the visit ends)
   wear: { top: string | null; feet: string | null }; giftFirst?: string[];

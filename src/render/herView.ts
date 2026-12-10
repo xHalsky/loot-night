@@ -17,6 +17,7 @@ import { answerSub } from '../systems/answers';
 import { waitCue } from './waitCue';
 import { ROOM_NAME } from '../data/apartment';
 import { webcamSide, doorSpriteNow, daydreamNow } from '../ui/door';
+import { herTyped, CUDDLE_LINE, TURN_LINE, askLine } from '../systems/herType';
 
 type Col = 'rose' | 'lilac' | 'cyan' | 'purple' | 'pink' | 'brown' | 'crimson' | 'moss' | 'gold';
 interface Pill { name: string; cost?: string; act: string; arg: string; tip?: string }
@@ -27,9 +28,13 @@ function answersWin(o: { label: string; right?: string; q: string; t?: number; m
   const base = { label: o.label, right: o.right, bottom: ANSWERS_BOTTOM };
   if (o.react) return { win: { ...base, line: o.react } };
   const bar = o.t != null && o.max ? Math.max(0, Math.min(1, o.t / o.max)) : undefined;
-  if (o.muffled) return { win: { ...base, line: '"...?"', bar, hint: 'Headset on. (H)' } };
-  return { win: { ...base, line: o.q, bar, stack: true, pills: o.order.map(k => ({ name: o.a[k], cost: answerSub(k as 0 | 1 | 2, k === 0 && !!o.promise), act: o.act, arg: String(k), tip: '' })) as Pill[] } };
+  if (o.muffled) return { win: { ...base, line: '"...?"', bar, hint: 'Headset on. (H)', ask: true } };
+  const typed = herTyped(o.q);
+  if (typed < o.q.length) return { win: { ...base, line: o.q.slice(0, typed), bar, ask: true } };   // she is still typing it (0.264.0): no pills until the last letter, her bar full
+  return { win: { ...base, line: o.q, bar, stack: true, ask: true, pills: o.order.map(k => ({ name: o.a[k], cost: answerSub(k as 0 | 1 | 2, k === 0 && !!o.promise), act: o.act, arg: String(k), tip: '' })) as Pill[] } };
 }
+/** A question of hers as far as it is typed (0.264.0). */
+const typedOr = (line: string) => line.slice(0, herTyped(line));
 const ANSWERS_BOTTOM = 329;   // her stats start at 331
 
 const up = (s: string) => s.toUpperCase();
@@ -79,7 +84,7 @@ function middle(hover: string) {
     const secs = `${Math.max(0, Math.ceil(v.t))} s`;
     if (v.result === 'offer' && v.tea) return { win: { label: 'TEA', right: secs, line: '"Your tea."', warm: true, pills: [{ name: 'Take the tea', cost: `Tiredness -${T.TEA_TIRED}`, act: 'takePlate', arg: '0', tip: 'plate' }] as Pill[] } };   // the promised tea (0.229.0)
     if (v.result === 'offer') return { win: { label: 'SNACK RUN', right: secs, line: '"Made you a plate. Hang on, Mom\'s texting."', warm: true, pills: [{ name: 'Take the plate', cost: `party +${Math.round(T.SNACK_HEAL * 100)}% HP`, act: 'takePlate', arg: '0', tip: 'plate' }] as Pill[] } };
-    if (v.result === 'ask') return { win: { label: 'CUDDLE', right: secs, line: '"Come cuddle for a bit?"', pills: [{ name: 'Come here', cost: `${T.CUDDLE_SEC} s with her`, act: 'cuddle', arg: '1', tip: 'cuddleYes' }, { name: 'One sec, babe', cost: 'she sighs', act: 'cuddle', arg: '0', tip: 'cuddleNo' }] as Pill[] } };
+    if (v.result === 'ask') return { win: { label: 'CUDDLE', right: secs, line: typedOr(CUDDLE_LINE), ask: true, pills: herTyped(CUDDLE_LINE) < CUDDLE_LINE.length ? undefined : [{ name: 'Come here', cost: `${T.CUDDLE_SEC} s with her`, act: 'cuddle', arg: '1', tip: 'cuddleYes' }, { name: 'One sec, babe', cost: 'she sighs', act: 'cuddle', arg: '0', tip: 'cuddleNo' }] as Pill[] } };
     if (v.result === 'lap' && v.chat) {   // on your lap (#86): the chat's window, KEEP PLAYING; her answers with their second lines (0.228.0)
       const q = lapSitQ()!, c = v.chat;
       const order = [0, 1, 2].sort((a, b) => ((c.order[0] * 7 + a * 5 + c.asked) % 3) - ((c.order[0] * 7 + b * 5 + c.asked) % 3));
@@ -117,11 +122,11 @@ function middle(hover: string) {
 /** Her tease in her window (grid doc 7m): the pink line, HER, three hearts for the looking she wants, her line, her
  *  time; come to bed with Coming, babe. */
 function askWin() {
-  const k = N().herAsk!, towel = k.kind === 'towel';
+  const k = N().herAsk!, towel = k.kind === 'towel', full = askLine(k.kind);
   return { win: {
-    label: towel ? 'TOWEL!' : 'WINE?', pink: true, right: `${Math.max(0, Math.ceil(k.t))} s`,
-    line: towel ? '"I forgot my towel. Bring me one?"' : '"Bring my wine? It\'s on the counter."',
-    pills: [{ name: towel ? 'Bring her a towel' : 'Bring it to her', cost: `${askAwaySec(k.kind)} s away`, act: 'herAsk', arg: '1', tip: 'ask' }] as Pill[],
+    label: towel ? 'TOWEL!' : 'WINE?', pink: true, right: `${Math.max(0, Math.ceil(k.t))} s`, ask: true,
+    line: typedOr(full),
+    pills: herTyped(full) < full.length ? undefined : [{ name: towel ? 'Bring her a towel' : 'Bring it to her', cost: `${askAwaySec(k.kind)} s away`, act: 'herAsk', arg: '1', tip: 'ask' }] as Pill[],
   } };
 }
 /** The turn's question (#272), in her window like her other asks: both answers are the lie, neither costs anything. */
@@ -129,9 +134,9 @@ function turnWin() {
   const t = N().turn!;
   if (t.stage === 'reply') { const r = turnReply(); return { win: { label: 'BABE?', pink: true, line: `"${r}${turnReplyDone() ? '"' : ''}` } }; }   // pills gone on the click's frame; her reply types in (P4, 1.2)
   return { win: {   // no bar and no seconds: the question can't cost anything (P4, 1.1)
-    label: 'BABE?', pink: true, slim: true,
-    line: '"It\'s nine. You said one hour."',
-    pills: [{ name: 'Done! Just work stuff now.', act: 'turnAnswer', arg: '0', tip: 'turn' }, { name: "Can't. The report's due.", act: 'turnAnswer', arg: '1', tip: 'turn' }] as Pill[],
+    label: 'BABE?', pink: true, slim: true, ask: true,
+    line: typedOr(TURN_LINE),
+    pills: herTyped(TURN_LINE) < TURN_LINE.length ? undefined : [{ name: 'Done! Just work stuff now.', act: 'turnAnswer', arg: '0', tip: 'turn' }, { name: "Can't. The report's due.", act: 'turnAnswer', arg: '1', tip: 'turn' }] as Pill[],
   } };
 }
 function thanksWin() {
@@ -154,13 +159,19 @@ function teaseWin() {
   } };
 }
 
+/** The bubble showing: how many of its letters are in (its age in seconds x HER_SAY_CPS; the headset or Excel do not change what is drawn). */
+let sayShown: string | null = null;   // the bubble's text the last time her panel was drawn (not when her window already shows it)
+export const herSayShown = () => sayShown;
+export function sayTyped(): number { const s = N().say?.[0]; return s ? Math.max(0, Math.floor((s.max - s.t) * T.HER_SAY_CPS)) : 0; }
+
 export function herView(hover = '') {
   const n = N(), zone = moodZone(n.mood), v = n.visit, tease = v.kind === 'tease' && v.stage === 'in';
   const mid = middle(hover), said = n.say?.[0]?.text, shown = (mid as { win?: { line?: string } }).win?.line ?? '';
+  sayShown = said && !shown.includes(said.slice(0, 14)) ? said : null;
   const w = (mid as { win?: { label: string; line?: string; pills?: Pill[]; blink?: boolean } }).win;
-  if (w?.pills?.length) w.blink = waitCue(`her:${w.label}|${w.line ?? ''}`, 'her');   // A2 (0.248.0): her window waits on you: its frame blinks gold twice, her blip
+  if (w?.pills?.length) w.blink = waitCue(`her:${w.label}|${w.line ?? ''}`, 'her', undefined, !!(w as { ask?: boolean }).ask);   // her questions blink without the dlg_blip: the murmur was their sound (0.264.0)   // A2 (0.248.0): her window waits on you: its frame blinks gold twice, her blip
   return {
-    say: said && !shown.includes(said.slice(0, 14)) ? { text: said, open: v.stage === 'in' } : undefined,   // what she says (#139): from behind the door, or above her in the open doorway; not when her window already shows it
+    say: said && !shown.includes(said.slice(0, 14)) ? { text: said, open: v.stage === 'in', typed: sayTyped() } : undefined,   // what she says (#139): from behind the door, or above her in the open doorway; not when her window already shows it
     gwTag: tease && (v.gw ?? 0) >= 1 ? `+${Math.floor(v.gw ?? 0)}${v.bed && eyesBusy() ? ' x2' : ''}` : undefined,   // looking at her: Goodwill rises on its bar
     mood: turnHolds() ? 'happy' : n.leanSpotted?.good || (tease && v.result === 'kissed') ? 'flustered' : tease && v.bed ? 'sleepy' : n.apt.asleep ? 'asleep' : zone === 'green' ? 'happy' : zone === 'yellow' ? 'annoyed' : 'furious',
     heard: heard(),

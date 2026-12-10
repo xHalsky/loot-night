@@ -64,6 +64,14 @@ Toasts use `moodTxt()`.
 - A visit result `quip` with its own timer `QUIP_SEC` (*start* 4). While it is up she stays in the doorway: **switching
   to the RPG is a catch**, as for `pass` and `chat` (not on the walk-by).
 - `q4Look()` doesn't hurry her during an aside: she waits for an answer.
+- **Her voice (0.264.0, `claude/loot-night-her-voice.md`; every question of hers: asides, the chat's, the lap sit's with its "My turn!",
+  the cuddle ask, the towel and the wine, the first Monday's turn):** the question **types into her window** at `HER_ASK_CPS` (30 a
+  second) with the typing blip, and she **murmurs once at the first letter**, one of three (A "mm?", B "hm?", C "mm-hm?"), random, never
+  the same twice in a row, on its own dice (`systems/herType.ts`; the files `her_ask_0` to `_2` from `tools/sfx/her_ask.py`, the design
+  chat's recipe). **Her bar and her seconds start when the last letter is in** (the rules' timers wait: `herTyping()`), and her pills come
+  up with it; the A2 blink on a question stays but its blip does not (the murmur was its sound). A question shown again (the headset off,
+  a step that shows the line) is not typed or murmured again. The headset on: she is muffled, nothing types, nothing murmurs, and her
+  time runs as before. Her reactions (the line after your answer) and the lap's bubbles by her head show whole, as before.
 - Answer → the table (§2). Silence when `QUIP_SEC` runs out → the table's silence row, then she leaves.
 - "Want tea? No? Okay." is out of `PEEK_PASS` (it is in the pool now).
 
@@ -196,6 +204,10 @@ Filled in as each part lands (0.226.0 the table; 0.227.0 the pool; 0.228.0 the a
   is over); the tea run keeps the snack run's other rules (the cans on the desk still cost a can; ignored, "Fine. I'll drink it.");
   her check of a bed promise comes as a toast, she does not get up for it. The counts sit in the save as `herWeek` (`week`,
   `rude`, `bedKept`, `bedBroken`).
+- **0.264.0, her voice on the desk (#372).** As §3's "Her voice". Built: the typing is game time in the night's state (`n.herTy`), so the
+  seeded sims see the timer start; on the first Monday's turn (the game crawls) it runs in real seconds. The rules' timers (the aside's
+  bar, the chat's, the lap sit's and its mouse, the cuddle ask's seconds, the towel's and the wine's, the turn's) wait while it types.
+  The blips are the frame loop's (`herVoice` in `main.ts`), not the panel's 15 fps redraw, which redraws on each new letter.
 - **0.230.0, the lines that didn't fit the new trades or the guardrails,** rewritten by the build chat on Paweł's word
   (2026-12-09: "use own judgement"; his own pass comes later). Old -> new:
   - Chat, "What should we eat tomorrow?", meh: "Pizza again?" (a jab at her) -> "Pizza, I guess".

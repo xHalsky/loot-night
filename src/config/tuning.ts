@@ -687,6 +687,12 @@ export const T = {
   DIALOG_BLIP_GAP_SEC: 0.03,      // the typing blip (0.202.0): at least this long between two (a slow frame never stacks them)
   DIALOG_BLIP_DETUNE: 0.04,       // each blip's pitch is off by up to this much (a fraction), so no two are alike
   DIALOG_BLIP_JUMP_CHARS: 3,      // more than this many characters in one frame is a press finishing the line: no blips
+  // --- Her voice on the desk (claude/loot-night-her-voice.md, 0.264.0): her lines type in with the blip, her questions murmur ---
+  HER_ASK_CPS: 30,                // a question of hers types into her window at this many characters a second; her reply timer starts when the last letter is in
+  HER_SAY_CPS: 30,                // a bubble of hers (at the door, behind the door) types in at this many characters a second
+  HER_SAY_HOLD_BASE_SEC: 2.5,     // a bubble holds its typing time + this + HER_SAY_HOLD_PER_CHAR_SEC a character, at most HER_SAY_HOLD_MAX_SEC (a line with its own hold, the turn's, keeps it)
+  HER_SAY_HOLD_PER_CHAR_SEC: 0.06,
+  HER_SAY_HOLD_MAX_SEC: 8,
   PROLOGUE_PAD_IN_SEC: 2.5, PROLOGUE_PAD_OUT_SEC: 1.2,   // the FM pad under it fades in at the start and out into the launch
   // --- The prologue: the allowance and the turn (#272; claude/loot-night-prologue.md) ---
   TURN_AT: 21 * 60,               // the first Monday: until this she lets you play (her TV, no visits, requests or Mood changes); then the turn

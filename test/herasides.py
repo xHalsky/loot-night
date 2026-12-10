@@ -38,7 +38,7 @@ async def main():
             await ev("g.timeScale=1; if (n.visit.result==='pass') { L.asides.start('peek'); } 0")
             return await until("n.visit.result==='quip'", 3000)
         check(await aside(), 'a believed peek: she asks (an aside)')
-        await pg.wait_for_timeout(250); await panel('three_pills')
+        await pg.wait_for_timeout(1700); await panel('three_pills')   # (her question types in first, 0.264.0: the pills come with the last letter)
         hv = await ev("JSON.stringify(L.herView().win)")
         check('"pills"' in hv and hv.count('"cost"') == 3 and 'SHE ASKS' in hv, 'her window: SHE ASKS, three pills, each with its second line')
         # click a pill with the real mouse: the meh one
@@ -64,7 +64,7 @@ async def main():
         await ev("n.visit.quip && L.asides.answer(0); 0"); await pg.wait_for_timeout(3500)
         # the chat's window: the same second lines
         await ev("n.visit.stage='idle'; n.headset=false; n.monitor='excel'; g.timeScale=4; 0"); await go('dbgVisit', 'chat')
-        check(await until("n.visit.result==='chat'"), 'a chat visit'); await ev("g.timeScale=1; 0"); await pg.wait_for_timeout(200); await panel('chat')
+        check(await until("n.visit.result==='chat'"), 'a chat visit'); await ev("g.timeScale=1; 0"); await pg.wait_for_timeout(1700); await panel('chat')
         hv = await ev("L.herView().win")
         check(len(hv.get('pills') or []) == 3 and all(p.get('cost') for p in hv['pills']), "the chat's pills have the second lines")
         check(not errs, 'errors: ' + ('none' if not errs else errs[0]))

@@ -67,7 +67,9 @@ someone else, "You: ...") becomes a speech bubble on her panel (`core/fx.ts` `he
 door shut: a white bubble over the door's upper half with a short tail toward the door's latch side, where she is;
 a softly wavy outline for an ordinary line (muffled), a spiky burst when she shouts (a '!'). The door open, she in
 view: the bubble above her head, its short tail down toward her, her face clear. The tail is a comic's short wedge,
-only the direction (#143, Paweł; it ran into the door's seam and was cut there in 0.102.0). One at a time, each 2.6 to 6 s by its length (`1.6 + 0.055 s` a letter), the
+only the direction (#143, Paweł; it ran into the door's seam and was cut there in 0.102.0). It **types in letter by letter with the typing blip** (`HER_SAY_CPS` 30; her voice on the desk, 0.264.0, `claude/loot-night-her-voice.md`; the box is
+the whole line's size, so it never resizes) and holds its typing time + 2.5 s + 0.06 s a letter, at most 8 s (`HER_SAY_HOLD_*`; the first
+Monday's question has its own hold). One at a time, the
 same line twice in a row once, a pile-up keeps the one showing and the two newest. Not when her own window already
 shows the same line. Her texts stay texts (the phone; the feed under PHONE), and on your lap her words stay by her
 head (the lap sit's own line). Her lines from elsewhere in the flat ("Who keeps setting timers?!") come through the

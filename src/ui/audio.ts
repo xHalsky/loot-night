@@ -529,6 +529,8 @@ export const sfx = {
   plates() { play('plate', { bus: 'apt', jitter: 0.04 }) || tone(2600 + Math.random() * 500, 0.05, 'triangle', 0.07, 0, undefined, 'apt'); },
   hum() { play('hum', { bus: 'apt', lowpass: 2400 }) || tone(440, 0.35, 'sine', 0.05, 0, 449, 'apt'); },
   /** Her voice calling you: 0 "babe?" (the tease), 1 "baaabe.", 2 "babe, towel!", 3 "babe, wine?" (from the bathroom). */
+  /** Her question murmur (0.264.0; her-voice.md): 0 "mm?", 1 "hm?", 2 "mm-hm?". Through the speakers like the typing blip, never muffled by the headset (she does not play it then). */
+  herMurmur(k: number) { play('her_ask', { bus: 'loud', variant: k }); },
   babe(k: number, _room?: Room) { play('babe', { bus: 'apt', variant: k }) || tone(520, 0.3, 'sine', 0.05, 0, 600, 'apt'); },
   creak() { play('creak', { bus: 'room' }) || tone(140, 0.4, 'sawtooth', 0.04, 0, 210, 'room'); },   // your door
   bark() { if (!play('bark', { bus: 'room' })) { tone(420, 0.09, 'sawtooth', 0.14, 0, 300, 'room'); tone(380, 0.12, 'sawtooth', 0.14, 0.14, 260, 'room'); } },   // the dog is at your desk

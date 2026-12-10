@@ -12,6 +12,7 @@ const toast = toastAs('HER');
 import { sfx } from '../ui/audio';
 import { applyAnswer, answerHold, SWEET, RUDE, SILENT, type AnswerKind } from './answers';
 import { addGoodwill } from './goodwill';
+import { herAskBegin, herTyping } from './herType';
 
 export interface LapSitQ { q: string; a: [string, string, string] }   // [sweet, meh, rude]
 export const LAP_SIT_QS: LapSitQ[] = [
@@ -38,7 +39,7 @@ export function sitDown() {
   v.result = 'lap'; v.t = T.LAP_SIT_SEC;
   v.chat = { order, asked: 0, good: 0, bad: 0, t: T.LAP_SIT_ASK_SEC, line: `"${LAP_SIT_QS[order[0]].q}"`, last: -1 };
   n.lapMouse = 0; seen.clear(); seed();
-  sfx.kiss();
+  sfx.kiss(); herAskBegin(v.chat.line);
   toast('She sits on your lap.', '#ff9ab8');
   n.lapSay = { text: 'keep playing, i wanna watch', t: 2.5 };   // on your lap her words are by her head, not at the door (#139)
 }
@@ -57,6 +58,7 @@ export function lapSitAnswer(kind: number, timeout = false) {
   if (timeout && !wasMouse) {   // ignored: she takes your mouse
     c.mouse = true; c.t = T.LAP_MOUSE_SEC; n.lapMouse = T.LAP_MOUSE_SEC; c.line = `"${LAP_MOUSE_Q.q}"`;
     n.lapSay = { text: 'my turn!', t: T.LAP_MOUSE_SEC };
+    herAskBegin(c.line);
     return;
   }
   c.asked++; c.mouse = false;
@@ -68,7 +70,7 @@ function lapSitNext() {
   const c = N().visit.chat!, end = c.react!.end;
   c.react = null;
   if (end) { lapSitEnd(); return; }
-  c.t = T.LAP_SIT_ASK_SEC; c.line = `"${LAP_SIT_QS[c.order[c.asked]].q}"`;
+  c.t = T.LAP_SIT_ASK_SEC; c.line = `"${LAP_SIT_QS[c.order[c.asked]].q}"`; herAskBegin(c.line);
 }
 
 /** She gets up: Goodwill for a good talk (the Mood was paid per answer). */
@@ -90,11 +92,12 @@ function seed() { N().floorLoot.forEach(l => seen.add(l)); }
 /** Every frame while she sits on your lap. */
 export function updateLapSit(dt: number) {
   const n = N(), c = n.visit.chat;
-  n.lapMouse = Math.max(0, n.lapMouse - dt);
+  if (!herTyping()) n.lapMouse = Math.max(0, n.lapMouse - dt);   // her question is typing: her mouse time waits with its bar (0.264.0)
   if (n.lapSay && (n.lapSay.t -= dt) <= 0) n.lapSay = null;
   for (const l of n.floorLoot) if (!seen.has(l)) { seen.add(l); if (shiny(l as never)) { n.lapSay = { text: (l as never as { entry: { item: { rarity: string } } }).entry.item.rarity === 'legendary' ? 'OOH. shiny!!' : 'ooh, shiny', t: T.LAP_SAY_SEC }; sfx.kiss(); } }
   if (!c) return;
   if (c.react) { c.react.t -= dt; if (c.react.t <= 0) lapSitNext(); return; }
+  if (herTyping()) return;   // her bar does not drain while she types
   c.t -= dt;
   if (c.t <= 0) lapSitAnswer(SILENT, true);   // silence (and the first time, she takes the mouse)
 }

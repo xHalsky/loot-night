@@ -9,6 +9,7 @@ import { T } from '../src/config/tuning';
 import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { updateVisits, triggerVisitNow } from '../src/systems/visits';
+import { herTyping } from '../src/systems/herType';
 import { lapSitAnswer, lapMouse, onLap, lapSitQ, LAP_MOUSE_Q } from '../src/systems/lapsit';
 import { abilitiesLocked } from '../src/systems/battle';
 
@@ -20,6 +21,7 @@ const night = (day = 5, gw = 80) => {
   n.enemies = [{ hp: 10 } as never]; n.phase = 'battle';
   return n;
 };
+const settle = () => { for (let i = 0; i < 600 && herTyping(); i++) updateVisits(1 / 60); };   // her question types in first (0.264.0): her bar starts at the last letter
 const run = (sec: number) => { for (let i = 0; i < sec * 60; i++) updateVisits(1 / 60); };
 const toIn = () => { for (let i = 0; i < 60 * 15 && N().visit.stage !== 'in'; i++) updateVisits(1 / 60); updateVisits(1 / 60); };
 
@@ -41,15 +43,15 @@ ok(n.visit.result === 'lapGood' && n.mood === Math.max(0, m0 + 2 * T.ANSWER_SWEE
 run(2); ok(n.visit.stage === 'idle', 'and she gets up');
 
 // --- ignored: she takes the mouse ---
-n = night(5); triggerVisitNow('chat'); toIn();
-run(T.LAP_SIT_ASK_SEC + 0.05);
+n = night(5); triggerVisitNow('chat'); toIn(); settle();
+run(T.LAP_SIT_ASK_SEC + 0.05); settle();   // (her "my turn!" types in too: the mouse and its bar start at the last letter)
 ok(n.visit.chat?.mouse === true && lapMouse() && abilitiesLocked() === 'She has the mouse' && lapSitQ() === LAP_MOUSE_Q, '10 s ignored: "You stopped talking to me. My turn!", SHE HAS THE MOUSE');
 ok(n.lapSay?.text === 'my turn!', '"my turn!" by her head');
 lapSitAnswer(0); ok(!lapMouse() && !abilitiesLocked(), 'answer her: the mouse is yours again');
 // ...or 3 s
-run(T.ANSWER_STAY_SEC + T.LAP_SIT_ASK_SEC + 0.1); ok(lapMouse() || n.visit.result !== 'lap', 'ignored again');
+settle(); run(T.ANSWER_STAY_SEC + T.LAP_SIT_ASK_SEC + 0.1); ok(lapMouse() || n.visit.result !== 'lap', 'ignored again');
 // 20 s in total
-n = night(5); triggerVisitNow('chat'); toIn(); run(T.LAP_SIT_ASK_SEC + 0.05); run(T.LAP_MOUSE_SEC + 0.05);
+n = night(5); triggerVisitNow('chat'); toIn(); settle(); run(T.LAP_SIT_ASK_SEC + 0.05); settle(); run(T.LAP_MOUSE_SEC + 0.05);
 ok(!lapMouse(), `the mouse back after ${T.LAP_MOUSE_SEC} s`);
 run(T.LAP_SIT_SEC); ok(n.visit.result !== 'lap', `up after ${T.LAP_SIT_SEC} s at most`);
 

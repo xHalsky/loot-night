@@ -1,4 +1,5 @@
 import { S } from './state';
+import { T } from '../config/tuning';
 
 /** Her words in one of her lines (#139): every quote, unless someone else is named right before it (You: "..."); the
  *  rest is what happened. */
@@ -12,10 +13,12 @@ export function herWords(text: string): { said: string; rest: string } {
   rest = (rest + text.slice(last)).replace(/\s+/g, ' ').replace(/\s+([.,!?])/g, '$1').trim();
   return { said: said.join(' '), rest: /^[.,!?\s]*$/.test(rest) ? '' : rest };
 }
+/** How long her bubble is up (her voice on the desk, 0.264.0): the typing, then 2.5 s and 0.06 s a character to read it, at most 8 s. */
+export const sayHold = (text: string) => Math.min(T.HER_SAY_HOLD_MAX_SEC, text.length / T.HER_SAY_CPS + T.HER_SAY_HOLD_BASE_SEC + T.HER_SAY_HOLD_PER_CHAR_SEC * text.length);
 /** She says it: a speech bubble from behind the door on her panel (#139), one at a time, each long enough to read. */
 export function say(text: string, hold?: number) {
   const n = S.g.night; if (!n) return;
-  const q = (n.say ??= []), sec = hold ?? Math.max(2.6, Math.min(6, 1.6 + text.length * 0.055));
+  const q = (n.say ??= []), sec = hold ?? sayHold(text);
   if (q.length && q[q.length - 1].text === text) return;
   q.push({ text, t: sec, max: sec });
   if (q.length > 3) q.splice(1, q.length - 3);   // a pile-up: the one showing, then the two newest

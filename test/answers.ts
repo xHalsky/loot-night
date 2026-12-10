@@ -16,6 +16,7 @@ import { herWeek } from '../src/systems/promises';
 import { endNight } from '../src/systems/night';
 import { takePlate } from '../src/systems/visits';
 import { save } from '../src/systems/save';
+import { herTyping } from '../src/systems/herType';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
@@ -26,6 +27,7 @@ const night = (day = 1, gw = 0) => {
   return n;
 };
 const run = (sec: number) => { for (let i = 0; i < Math.round(sec * 60); i++) updateVisits(1 / 60); };
+const settle = () => { for (let i = 0; i < 600 && herTyping(); i++) updateVisits(1 / 60); };   // her question types in first (0.264.0): her bar starts at the last letter
 const toIn = () => { for (let i = 0; i < 60 * 15 && !(N().visit.stage === 'in' && N().visit.checked); i++) updateVisits(1 / 60); };
 const chat = (day = 1) => { const n = night(day); triggerVisitNow('chat'); toIn(); return n; };
 
@@ -37,7 +39,7 @@ run(T.ANSWER_STAY_SEC - 0.2); ok(n.visit.chat!.asked === 1 && !!n.visit.chat!.re
 run(0.3); ok(!n.visit.chat!.react, '...then the next question');
 m = n.mood; chatAnswer(MEH); ok(n.mood === m + T.ANSWER_MEH_MOOD, `meh: Mood +${-T.ANSWER_MEH_MOOD}`);
 run(T.ANSWER_NEXT_SEC + 0.05); ok(!n.visit.chat!.react && n.visit.chat!.asked === 2, `meh: the next question after ${T.ANSWER_NEXT_SEC} s`);
-m = n.mood; run(T.CHAT_ASK_SEC + 0.05); ok(n.mood === m + T.ANSWER_SILENT_MOOD, `silence (her bar ran out): Mood -${T.ANSWER_SILENT_MOOD}, not meh`);
+m = n.mood; settle(); run(T.CHAT_ASK_SEC + 0.05); ok(n.mood === m + T.ANSWER_SILENT_MOOD, `silence (her bar ran out): Mood -${T.ANSWER_SILENT_MOOD}, not meh`);
 run(T.ANSWER_NEXT_SEC + 0.05); ok(n.visit.result === 'chatMeh', 'after the third she goes (1 sweet: no Goodwill)');
 
 // three sweet: Goodwill for the talk
@@ -93,12 +95,12 @@ run(T.ANSWER_STAY_SEC - 0.2); ok(n.visit.stage === 'in', 'aside, sweet: she stay
 n = peek(1); m = n.mood; quipAnswer(MEH); run(T.ANSWER_NEXT_SEC + 0.1); ok(n.mood === m + T.ANSWER_MEH_MOOD && n.visit.stage === 'idle', 'aside, meh: she leaves');
 n = peek(1); m = n.mood; quipAnswer(RUDE); run(T.ANSWER_NEXT_SEC + 0.1);
 ok(n.mood === m + T.ANSWER_RUDE_MOOD && n.visit.stage === 'idle' && n.apt.lastVisitEnd > n.threat + T.RUDE_DELAY_SEC - 1, `aside, rude: she leaves and her next visit is ${T.RUDE_DELAY_SEC} s later`);
-n = peek(1); m = n.mood; run(T.QUIP_SEC + T.ANSWER_NEXT_SEC + 0.2); ok(n.mood === m + T.ANSWER_SILENT_MOOD && n.visit.stage === 'idle', 'aside, silence: the table, then she leaves');
+n = peek(1); m = n.mood; settle(); run(T.QUIP_SEC + T.ANSWER_NEXT_SEC + 0.2); ok(n.mood === m + T.ANSWER_SILENT_MOOD && n.visit.stage === 'idle', 'aside, silence: the table, then she leaves');
 n = peek(1); n.monitor = 'rpg'; run(0.05); ok(['caught', 'forgiven'].includes(n.visit.result), 'the game on screen while she asks: caught');
 // the headset: no pills, "...?"
 n = peek(1); n.headset = true; const hv = herView() as { win?: { line?: string; pills?: unknown[]; hint?: string } };
 ok(hv.win?.line === '"...?"' && !hv.win.pills && hv.win.hint === 'Headset on. (H)', 'the headset: "...?", no pills, "Headset on. (H)"');
-n.headset = false; const hv2 = herView() as { win?: { pills?: { cost?: string }[] } };
+n.headset = false; settle(); const hv2 = herView() as { win?: { pills?: { cost?: string }[] } };
 ok(hv2.win?.pills?.length === 3 && hv2.win.pills.every(p => !!p.cost && !/Mood|\d/.test(p.cost)), 'headset off: three pills, each with its second line (no Mood number)');
 // the caps
 n = peek(1); quipAnswer(MEH); run(1); n.visit.stage = 'idle'; triggerVisitNow('peek'); n.visit.lean = false; toIn(); quipAnswer(MEH); run(1);

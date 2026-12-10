@@ -9,6 +9,7 @@ import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { on } from '../src/systems/week';
 import { updateVisits } from '../src/systems/visits';
+import { herTyping } from '../src/systems/herType';
 import { updatePre, cancelPre } from '../src/systems/preemptive';
 import { takeAsk } from '../src/systems/asks';
 import { hearing } from '../src/systems/apartment';
@@ -22,6 +23,7 @@ const night = (day = 5) => {
   const n = N(); n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.apt.lastVisitEnd = 1e9; n.location = 'dungeon'; n.monitor = 'rpg'; n.tease.left = 0; n.tease.bedAt = 1e9;
   return n;
 };
+const settle = () => { for (let i = 0; i < 600 && herTyping(); i++) { updateVisits(1 / 60); updatePre(1 / 60); } };   // her question types in first (0.264.0)
 const run = (sec: number) => { for (let i = 0; i < sec * 60; i++) { updateVisits(1 / 60); updatePre(1 / 60); } };
 const inBath = (kind: 'bath' | 'shower', t: number) => { const a = N().apt; a.activity = kind; a.room = 'bathroom'; a.moving = 0; a.t = t; a.cued = false; a.asleep = false; a.calm = 0; a.wineAt = -1; a.towelAsk = false; a.ajar = false; };
 
@@ -60,7 +62,7 @@ ok(n.apt.activity === 'bath' && n.apt.t < t0, 'and her bath goes on');
 const leanChance = T.LEAN_CHANCE; (T as { LEAN_CHANCE: number }).LEAN_CHANCE = 0;
 n = night(5); inBath('shower', T.END_CUE_SEC + 1); n.apt.towelAsk = true;
 run(1.1); ok(n.herAsk?.kind === 'towel', 'getting out: "Babe, towel!"');
-const m0 = n.mood; run(T.ASK_SEC + 0.05);
+const m0 = n.mood; settle(); run(T.ASK_SEC + 0.05);
 ok(!n.herAsk && n.mood === m0 + T.ASK_IGNORE_MOOD && n.visit.stage !== 'idle' && n.visit.kind === 'peek' && n.visit.ask === 'towel' && n.visit.from === 'shower', `ignored: Mood +${T.ASK_IGNORE_MOOD}, she comes to your door in her towel to get one (a peek)`);
 for (let i = 0; i < 60 * 12 && n.visit.stage !== 'in'; i++) updateVisits(1 / 60);
 updateVisits(1 / 60); ok(n.catches === 1, 'the game on screen when she looks in: caught (catch rules apply)');

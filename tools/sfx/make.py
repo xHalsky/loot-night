@@ -694,6 +694,9 @@ _pro.register(cue, OUT, LOOP_PAD)
 # the dialogue's typing blip (0.202.0): tools/sfx/dialog_blip.py
 import dialog_blip as _blip  # noqa: E402
 _blip.register(cue, write)
+# her question murmur (0.264.0): tools/sfx/her_ask.py
+import her_ask as _ask  # noqa: E402
+_ask.register(cue, write)
 
 
 if __name__ == '__main__':

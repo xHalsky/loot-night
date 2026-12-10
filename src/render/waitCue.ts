@@ -17,10 +17,10 @@ export const setWaitSound = (f: (kind: WaitKind) => void) => { sound = f; };
 export const waitLog: { key: string; kind: WaitKind; at: number }[] = [];
 
 /** The waiting thing named `key` is on screen this frame. Returns whether its frame is lit now: on, off, on, off, then off. */
-export function waitCue(key: string, kind: WaitKind, now = performance.now() / 1000): boolean {
+export function waitCue(key: string, kind: WaitKind, now = performance.now() / 1000, silent = false): boolean {   // silent: the blink without its cue (her questions: the murmur was theirs, 0.264.0)
   let w = seen.get(key);
   if (!w || now - w.last > T.WAIT_FORGET_SEC) {
-    w = { at: now, last: now }; seen.set(key, w); sound(kind);
+    w = { at: now, last: now }; seen.set(key, w); if (!silent) sound(kind);
     waitLog.push({ key, kind, at: now }); if (waitLog.length > 40) waitLog.shift();
     if (seen.size > 64) for (const [k, v] of seen) if (now - v.last > T.WAIT_FORGET_SEC) seen.delete(k);
   }
