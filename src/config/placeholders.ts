@@ -49,6 +49,10 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   ...(['far', 'near', 'caught'] as const).map(p => ({
     id: `her_hallway_${p}`, what: `AI PLACEHOLDER: her in the hallway, ${p} (0.241.0; her shared 24 colours)`, fallback: 'the code-drawn her (ui/her.ts)',
     placeholder: `src/assets/her/placeholder/her_hallway_${p}.png`, own: `src/assets/her/own/her_hallway_${p}.png` })),
+  // her questions, the lean-in (0.252.0, #356): whole pictures anchored to the frame's bottom right, her shared 24 colours
+  ...(['smile', 'blush', 'wink', 'pout', 'neutral'] as const).map(f => ({
+    id: `her_leanin_${f}`, what: `AI PLACEHOLDER: her question's lean-in, ${f} (0.252.0; 220 or 248 x 330, her shared 24 colours)`, fallback: 'the code-drawn lean-in (ui/her.ts drawHerPeek)',
+    placeholder: `src/assets/her/placeholder/her_leanin_${f}.png`, own: `src/assets/her/own/her_leanin_${f}.png` })),
   // the shower daydream (0.243.0, #344): 72 x 72 in its own 24 colours (the polaroid rule), the code's fog over it
   { id: 'her_daydream_shower', what: 'AI PLACEHOLDER: the shower daydream in his thought bubble (0.243.0; its own 24 colours)', fallback: 'the code-drawn frosted cabin (ui/door.ts)',
     placeholder: 'src/assets/her/placeholder/her_daydream_shower.png', own: 'src/assets/her/own/her_daydream_shower.png' },

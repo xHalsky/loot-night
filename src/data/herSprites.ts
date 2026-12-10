@@ -71,3 +71,17 @@ export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'a
   her_lean_mask_1: [40, 167, 'floor'], her_lean_mask_2: [24, 167, 'floor'], her_lean_mask_3: [22, 167, 'floor'],
   her_lean_mask_tell: [36, 167, 'floor'], her_lean_mask_spotted: [22, 167, 'floor'], her_lean_mask_focus: [58, 14, 'frame'],
 };
+
+/** Her questions, the lean-in (batch 3, 0.252.0, #356): five whole pictures, 220 or 248 x 330, their right and bottom edges the frame's
+ *  (anchored to the frame's bottom right). Each face carries its own gesture. */
+export const LEANIN_FACES = ['smile', 'blush', 'wink', 'pout', 'neutral'] as const;
+export type LeaninFace = typeof LEANIN_FACES[number];
+export const leaninSpriteId = (f: LeaninFace) => `her_leanin_${f}`;
+/** Which picture (view only, read from systems/lap.ts's state): smile while she arrives and asks with no sweet answer yet, blush after
+ *  one sweet, wink after two; pout after a meh or rude answer and when she leaves with "Fine. Enjoy your elf."; neutral when she leaves
+ *  with "Okay, nerd. Have fun.". Leaving after two sweet answers ("Love you!") keeps the wink. */
+export function leaninFace(l: { stage: string; sweet: number; face: string }): LeaninFace {
+  if (l.stage === 'leave') return l.face === 'pout' ? 'pout' : l.face === 'neutral' ? 'neutral' : 'wink';   // lap.ts leave(): pout with "Fine.", neutral with "Okay, nerd.", blush with "Love you!"
+  if (l.stage === 'react' && l.face === 'pout') return 'pout';
+  return l.sweet >= 2 ? 'wink' : l.sweet === 1 ? 'blush' : 'smile';
+}

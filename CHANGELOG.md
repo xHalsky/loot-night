@@ -3,6 +3,23 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.252.0 (2026-12-10)
+
+Her sprites, batch 3: her questions (#356; `docs/design/her-sprites.md`, copied over from the project's spec with the build's §7 kept).
+Pawel decided: five pictures for her lean-in, each face with its own gesture. AI placeholders for the playtests; he redraws them.
+
+- `her_leanin_smile`, `_blush`, `_wink`, `_pout`, `_neutral` (220 or 248 x 330, her shared 24) replace the code-drawn lean-in. On the grid,
+  right and bottom edges on the frame's, sliding along the old path in whole grid px; the dim and the pink glow as built.
+- The face (`leaninFace`, view only): smile until a sweet answer, blush after one, wink after two; pout after a meh or rude answer and
+  leaving with "Fine. Enjoy your elf."; neutral leaving with "Okay, nerd. Have fun.". The three hand gestures are in the pictures.
+- My calls: leaving after two sweet answers ("Love you!") keeps the wink; the code's 3 px breathing bob is dropped for the pictures.
+- In `PLACEHOLDER_ART` (fallback: the code-drawn lean-in) and `AI_PLACEHOLDERS`; all five or none. A release shows the code-drawn her.
+- Found on the way: #360, the pink glow is drawn at stage resolution, not on the grid (not changed: the brief keeps it as built).
+
+Art and view only: seeded sims byte for byte the same. `npx tsc` clean; `npm test` 77 of 77 (`herpose.ts` gained the face table,
+`placeholder.ts` counts 47 sprites); new `test/herbatch3.py` (each face 1:1 at the frame's bottom right, its pixels flat blocks at x2
+and x3; `release`: the code-drawn lean-in). Stills: `test/shots/b3_leanin_*_x2.png`.
+
 ## 0.251.0 (2026-12-10)
 
 Her card, Mood and Goodwill bigger (B4, #354; `claude/loot-night-ui-fixes-1210.md`). Pawel: the labels, hearts and bar were too small for

@@ -1,79 +1,96 @@
-# Loot Night: her placeholder sprites (doorway, hallway, lean view, daydream)
+# Loot Night: her placeholder sprites (doorway, hallway, lean view, daydream, lap, her questions, evenings, caught)
 
-Design chat, 2026-12-09, updated 2026-12-10 (batch 2); copied from the project's `claude/loot-night-her-sprites.md`, §7 is the
-build's. AI placeholders for the playtests only; Paweł redraws every one. `claude/loot-night-decisions.md` wins over this.
+Design chat, 2026-12-09, updated 2026-12-10 (batches 2 and 3). AI placeholders for the playtests only; Paweł redraws every one.
+`claude/loot-night-decisions.md` wins over this. The build chat adds the log entries in §6 at the log's top when it files the
+Issues. (Copied from the project's `claude/loot-night-her-sprites.md`; §7 is the build's.)
 
 ## 1. Why
 
 The code-drawn her (doorway and hallway figures in `ui/door.ts`, the lean view's rig in `render/page/lean.js`, the daydream's
-frosted cabin) clashes with the AI stills (opener, cuddle, mornings, polaroids, selfies, towel). The lean rig still draws her old
-look (straight hair, blunt bangs, green eyes, pink clip).
+frosted cabin, her questions' lean-in in `ui/deskFx.ts`, the lap sit in the webcam and `lapOver` over the battle) clashes with the
+AI stills (opener, cuddle, mornings, polaroids, selfies, towel). The lean rig still draws her old look (straight hair, blunt
+bangs, green eyes, pink clip). The existing AI pictures are all her new look already (checked 2026-12-10).
 
 ## 2. Paweł decided
 
 **2026-12-09:**
 - Placeholder sprites of her, generated (Gemini) from one character sheet (`GF_Var_A_1.jpeg`: black wavy shag with bangs, brown
   eyes, a white oversized tee, grey shorts, barefoot), for the doorway and the lean view.
-- One outfit for the alpha, with exceptions: yoga in a black tank top. (The hoodie for the sheet mask and `come_to_bed` was
-  dropped on 2026-12-10, below.)
+- One outfit for the alpha, with exceptions: yoga, the sheet mask and bedtime in a black tank top.
 - **Her sprites break the 16-colour rule, as the polaroids do:** quantised to her 16 they lost too much detail.
-- Approved (22:54), from the design chat's calls: **one shared set of 24 colours for all her sprites**, taken from the sprites
-  themselves; kitchen and couch in the tee; the doorway set and the lean list; the couch cut at its top edge; the bath in the lean
-  view stays code-drawn.
+- Approved (22:54), from my calls: **one shared set of 24 colours for all her sprites**, taken from the sprites themselves; kitchen
+  and couch in the tee; the doorway set and the lean list; the couch cut at its top edge.
 
-**2026-12-10:**
-- The builder's pose calls (0.239.x) accepted: frame lean `tease_lean`, caught `suspicious`, out of the shower or bath `towel`,
-  the bedtime walk-by `come_to_bed`, cuddle ask `ask` / refused or meh `stand_pout` / given `stand_smile`, plate taken
-  `stand_smile`, the peek `peek_around` for its first second then `stand_neutral`. Her brightness in the doorway: kept for the
-  playtest.
-- **A tell picture per lean activity** (her head turning, eyes not yet on you, no blush), so the warning and the spot look
-  different (the Tuesday `lean3` Lesson teaches that timing).
-- **The hallway peek gets sprites:** `hallway_far`, `hallway_near`, and `hallway_caught` for "What are you doing?!".
-- **The daydream is `daydream_shower_2`, the whole picture** (his pick, over a closer crop).
-- **The fogged mirror moves to batch 3.** Its direction: not a flat picture on the wall (it reads as a skewed poster); the mirror
-  shows the real reflection washed with steam, with her cut out standing at her place in it. Needs a clean `mirror_her` on green.
-- **The sheet mask stays in the tank top, and `come_to_bed` is replaced by `come_to_bed_tank`** (one image instead of six; she'd
-  sleep in a tank top anyway). Her bedtime look is the tank top. No hoodie in any sprite.
+**2026-12-10 (batch 2):**
+- The builder's pose calls (0.239.x) accepted; her brightness in the doorway kept for the playtest.
+- **A tell picture per lean activity**, so the warning and the spot look different.
+- **The hallway peek gets sprites:** far, near, caught.
+- **The daydream is `daydream_shower_2`, the whole picture.**
+- **The fogged mirror:** the real reflection under steam with her cut out in it, not a flat picture (batch 4).
+- **The sheet mask stays in the tank top; `come_to_bed` is the tank-top version.** No hoodie in any sprite.
+
+**2026-12-10 (batch 3):**
+- **Her questions (the lean-in):** five pictures, each face with its own gesture.
+- **The evening scene's six missing faces**, as edits of the opener's picture.
+- **The lap sit:** Paweł composed it himself (her beside him, her arm round his neck), four faces. The back of her head over the
+  battle is `lap_back_proper` (her back, arms down), replacing the first `lap_back` (arm raised), which was made for another
+  purpose.
+- **Caught gets a second and a third picture** (glaring; pointing mid-shout).
+- **`leaving`** (her back to the viewer, a wave).
+- **The bath is skipped for now** (the angle needs more work); it keeps the rig.
+- **The mirror becomes a second bedtime routine** (Paweł approved my call, 15:42): on her bedtime bathroom slot, each night picks
+  on its own dice between the sheet mask and the routine. The routine's stages run in order: brushing her hair (just started),
+  face cream (about halfway), tying her hair up (almost done). Same slot, same length, same sounds as the mask: view only, no rule
+  moves. Its pictures (`mirror_brush`, `mirror_creme`, `mirror_bun` exist; `mirror_tell` and `mirror_spotted` to come; the focus
+  taken from `mirror_creme`'s full-size source at 2.4x) come in batch 4. Why ordered, not random per peek: random pictures lie
+  about her timer, and two peeks a few seconds apart showing her switching back and forth read as a bug.
 
 ## 3. The sets and their status
 
-**Doorway (16, batch 1, built in 0.238.0 to 0.239.1):** stand_neutral, stand_smile, stand_pout, plate, tease_lean, tease_stretch,
-blown_kiss, come_to_bed (the tank-top version since batch 2), towel, peek_around, ask, suspicious, tea, hurt. `leaving` and
-`leaving_2` FAILED (front views): batch 3, her back to the viewer.
+**Doorway (built 0.238 to 0.242):** stand_neutral, stand_smile, stand_pout, plate, tease_lean, tease_stretch, blown_kiss,
+come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt. **`leaving`: batch 3.**
 
-**Hallway (3, batch 2):** hallway_far (79 px tall), hallway_near and hallway_caught (141 px, one canvas, one feet line).
+**Hallway (built 0.241, 0.244):** hallway_far, hallway_near, hallway_caught.
 
 **Lean view (6 per activity: 3 stages, tell, spotted, focus):**
 | Activity | Status |
 |---|---|
-| Yoga | complete (batch 1 + `yoga_tell`) |
-| Couch | complete (batch 1 + `couch_tell`; the generated bowl cut out of `couch_tell`, the code-drawn bowl at her hand, 0.246.0) |
-| Kitchen | complete (batch 2) |
-| Sheet mask | complete (batch 2), in the tank top |
-| Bath | stays code-drawn |
+| Yoga, couch, kitchen, sheet mask | built (0.239 to 0.246) |
+| Bedtime routine (mirror) | batch 4 |
+| Bath | keeps the rig for now |
 
-**Pictures:** daydream (batch 2, 72 x 72, its own 24); still_wine (pending); the mirror (batch 3). `still_towel` is not needed
-(`towel.png` since 0.221.0).
+**Batch 3:** her questions (5), the evening faces (6), caught_2 and caught_3, the lap sit (4 faces + the back of her head),
+`leaving`.
 
-## 4. The pass (`gfpass.py`, `run3.py`, `run4.py`; in the batch zips; the lean sizes are the build's `tools/art/her_lean_pass.py`)
+**Batch 4:** `mirror_tell`, `mirror_spotted` (and the routine wired with `mirror_brush`, `mirror_creme`, `mirror_bun`);
+`mirror_her` (the fogged mirror); `still_wine`. The bath when its angle is solved.
 
-Green key (#00FF00) with despill; the grey frame bar stripped; the couch cut above its backrest and couch-coloured remnants
-removed; area downscale; snapped to the shared 24 (`her-sprites-palette.json`, the same for every batch) with
-`fit_polaroids.py`'s rule; 1-bit alpha. Pictures (the daydream) take their own 24, as the polaroids. A source whose skin came out
-another tone is matched to batch 1's skin first (a per-channel gain; done for `come_to_bed_tank`).
+## 4. The pass (`gfpass.py`, `run3.py`, `run4.py`; in the batch zips)
 
-- **Doorway:** 148 px tall; one 106 x 159 canvas and one feet line for every pose.
-- **Hallway:** two fixed sizes, far 0.66 and near 1.18 of the doorway scale: 79 and 141 px.
-- **Lean:** set by the build against the lean camera from the full-res cutouts (§7).
-- **Daydream:** the bubble is a circle of r 32 grid px; the picture is 72 x 72, clipped by the code, the code's fog over it.
+Green key (#00FF00) with despill; the grey frame bar stripped; couch remnants removed; area downscale; sprites snapped to the
+shared 24 (`her-sprites-palette.json`, the same for every batch) with `fit_polaroids.py`'s rule; 1-bit alpha. Full pictures keep
+their picture's own colours: the daydream its own 24; the evening faces `intro_scene_default`'s 15; the caught rungs `caught`'s
+14. A source whose skin came out another tone is matched to batch 1's skin first.
+
+- **Doorway:** 148 px tall (verified against the repo); one 106 x 159 canvas and one feet line for every pose.
+- **Hallway (verified against `drawHallway`):** 79 and 141 px.
+- **Her questions:** the whole picture, its right and bottom edges the frame's, anchored bottom right; 330 px tall.
+- **Lap sit faces:** 148 x 266, the webcam view at grid size, her place baked in from Paweł's mockup; drawn over him.
+- **The back of her head:** a 640 x 360 frame layer from `lap_back_proper`, darkened (backlit by the screen), her crown where
+  `lapOver`'s is (212, 94), her hair as wide as `lapOver`'s fall (112 px), hair and tee run on down to the frame's bottom, nothing
+  left of x 148: the same left third of the battle the code's covers.
+- **Evening faces:** only an ellipse round her head is new; the room is the opener's own pixels, so the dissolve changes only her
+  face.
+- **Caught rungs:** the same framing as `caught.png`.
 
 ## 5. Open
 
-- **Batch 3:** `mirror_her` on green, then the mirror redone; `leaving` again (her back to the viewer); `still_wine`.
+- **Build (assumptions, verify first):** every sprite drawn raw, never through her panel's 16-colour pass. Each new file in
+  `PLACEHOLDER_ART` and `AI_PLACEHOLDERS` with the code-drawn art as its fallback.
 
 ## 6. Decisions log entries
 
-In `claude/loot-night-decisions.md` (2026-12-09 and 2026-12-10, design chat).
+In `claude/loot-night-decisions.md` (2026-12-09 and 2026-12-10, design chat; batch 3's added by the build chat on 2026-12-10).
 
 ## 7. As built (build chat)
 
@@ -140,3 +157,11 @@ placeholder). The couch moved in 3D, not as a flat picture, so its armrest's fro
 wall plan (blueprint) keeps the couch where it was: 4 u is under its scale. Matching all her couch frames is my call (the mockup
 showed the tell): the tell and spotted follow a stage frame at once, so a 10 px jump between them would show.
 
+
+**0.252.0, her questions (#356).** `her_leanin_<face>.png` (smile, blush, wink, pout, neutral; 220 or 248 x 330), the batch's files as
+they are, in place of the code-drawn lean-in (`drawHerPeek`). Drawn on the grid (2 stage px a pixel) with their right and bottom edges
+on the frame's; they slide along the code-drawn her's path (600, 360 stage px out, 300, 180 grid px) in whole grid px. The dim and the
+pink glow stay as built. The face is `leaninFace` (`data/herSprites.ts`, view only): smile until a sweet answer, blush after one, wink
+after two; pout after a meh or rude answer and leaving with "Fine."; neutral leaving with "Okay, nerd."; leaving after two sweet ("Love
+you!") keeps the wink. The code-drawn her's 3 px breathing bob is dropped for the pictures (my call: a whole picture bobbing 1 grid px
+lifts its cut edge off the frame's bottom). All five or none; a release shows the code-drawn lean-in. `test/herbatch3.py`.

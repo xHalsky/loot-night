@@ -4,6 +4,8 @@
 import { S } from '../core/state';
 import { drawHerPeek } from './her';
 import { herLook } from '../systems/wardrobe';
+import { stillImage, allLoaded } from '../render/stillArt';
+import { LEANIN_FACES, leaninFace, leaninSpriteId } from '../data/herSprites';
 
 // ---------- her questions: she leans into your face from the right (#65) ----------
 // Over the whole stage (the webcam, the monitor, the desk), her body running off the bottom right. She slides in
@@ -25,6 +27,12 @@ export function drawLapFx() {
   const g = c.createRadialGradient(PEEK_X + 120, PEEK_Y + 90, 20, PEEK_X + 120, PEEK_Y + 90, 420);
   g.addColorStop(0, `rgba(255,170,190,${0.16 * (1 - k)})`); g.addColorStop(1, 'rgba(255,170,190,0)');
   c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height);
+  if (allLoaded(LEANIN_FACES.map(leaninSpriteId))) {   // the pictures (batch 3, #356): on the grid, 2 stage px a pixel, anchored to the frame's bottom right
+    const im = stillImage(leaninSpriteId(leaninFace(l)))!;   // they slide along the code-drawn her's path (600, 360 stage px out), in whole grid px
+    const gx = 640 - im.naturalWidth + Math.round(ease * 300), gy = 360 - im.naturalHeight + Math.round(ease * 180);
+    c.imageSmoothingEnabled = false; c.drawImage(im, gx * 2, gy * 2, im.naturalWidth * 2, im.naturalHeight * 2);
+    return;
+  }
   drawHerPeek(c, { outfit: look.outfit, face: l.face, blink: (t % 4.1) < 0.13 }, Math.min(2, l.sweet),
     PEEK_X + Math.round(ease * 600 / 3) * 3, PEEK_Y + Math.round((ease * 360 + breathe) / 3) * 3, 1);
 }

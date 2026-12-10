@@ -1,5 +1,5 @@
 // Her doorway sprites' pose table (0.238.0, #338; docs/design/her-sprites.md §3): which pose a visit shows. View only: no rule reads it.
-import { doorPose, DOOR_POSES, DOOR_HEAD, HER_SPRITE_PAL, LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, leanSpriteId } from '../src/data/herSprites';
+import { leaninFace, LEANIN_FACES, leaninSpriteId, doorPose, DOOR_POSES, DOOR_HEAD, HER_SPRITE_PAL, LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, leanSpriteId } from '../src/data/herSprites';
 import { PLACEHOLDER_ART, AI_PLACEHOLDERS, HER_SPRITE_IDS } from '../src/config/placeholders';
 import { existsSync, readFileSync } from 'node:fs';
 let fails = 0;
@@ -25,6 +25,16 @@ ok(DOOR_POSES.every(p => DOOR_HEAD[p]), 'every pose has its head anchor (the emo
 ok(HER_SPRITE_PAL.length === 24 && JSON.stringify(HER_SPRITE_PAL) === JSON.stringify(JSON.parse(readFileSync('docs/design/her-sprites-palette.json', 'utf8'))), 'her 24 colours: the same set as the pass wrote');
 ok(DOOR_POSES.every(p => HER_SPRITE_IDS.includes(`her_${p}`) && AI_PLACEHOLDERS.includes(`her_${p}`)), 'every doorway sprite is an AI placeholder');
 ok(LEAN_SETS.every(a => LEAN_FRAMES.every(f => AI_PLACEHOLDERS.includes(leanSpriteId(a, f)) && LEAN_ANCHOR[leanSpriteId(a, f)])), 'the lean view: yoga, couch, kitchen and sheet mask, 6 frames each, AI placeholders with their anchors (0.240.0)');
+// her questions' pictures (0.252.0, #356): the face by the lean-in's state
+const L = (stage: string, sweet: number, face = 'smile', _line = '') => leaninFace({ stage, sweet, face });
+for (const [what, got, want] of [
+  ['she arrives', L('arrive', 0), 'smile'], ['she asks, no sweet answer yet', L('ask', 0), 'smile'], ['after one sweet', L('react', 1, 'blush'), 'blush'],
+  ['asking again after one sweet', L('ask', 1), 'blush'], ['after two sweet', L('react', 2, 'wink'), 'wink'], ['after a meh', L('react', 0, 'pout'), 'pout'],
+  ['after a rude one, with a sweet before it', L('react', 1, 'pout'), 'pout'], ['asking again after a meh', L('ask', 0), 'smile'],
+  ['leaving: "Fine. Enjoy your elf."', L('leave', 0, 'pout', '"Fine. Enjoy your elf."'), 'pout'], ['leaving: "Okay, nerd. Have fun."', L('leave', 1, 'neutral', '"Okay, nerd. Have fun."'), 'neutral'],
+  ['leaving after two sweet ("Love you!")', L('leave', 2, 'blush', '"Okay, I will let you play. Love you!" *kiss*'), 'wink'],
+] as const) ok(got === want, `lean-in, ${what}: ${want} (${got})`);
+ok(LEANIN_FACES.every(f => AI_PLACEHOLDERS.includes(leaninSpriteId(f))), 'the lean-in: 5 faces, AI placeholders (0.252.0)');
 ok(PLACEHOLDER_ART.filter(a => a.id.startsWith('her_')).every(a => !!a.fallback && existsSync(a.placeholder)), 'every sprite has its stand-in and a fallback (the code-drawn her): the release does not wait for its own/ file');
 if (fails) { console.log(`${fails} FAILED`); process.exit(1); }
 console.log('all ok');
