@@ -1,5 +1,6 @@
 // The battle area's view model (V2, #67): the game's state, read once a frame and handed to the renderer
 // (src/render/page/live.js). Rules never live here; this file only reads S.g / N() and lays things out on the grid.
+import { waitCue } from './waitCue';
 import { townLocked } from '../systems/turn';
 import { tpView, tpFade, tpCardReady } from '../systems/townportal';
 import { fallenNow, beatsOf, fallenSkippable, thrownSay, thrownWaits } from '../systems/fallen';
@@ -548,7 +549,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), gateOpen: T.GATE_OPEN_SEC, ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: null, party: townParty(), chat: townChat, tp: tpView() }, fade: Math.max(gateFade(), tpFade()), fallen };   // the cathedral's doors opening, the town fading to black (#210)
   // a path taken (#181): the map stays, the taken card lit, and fades to black while the party goes down the stair
   if (n.phase === 'descend' && n.paths) return { paths: pathsView(n.descend?.k ?? -1, 0), fade: Math.min(1, n.phaseT / T.DESCEND_FADE_SEC) };
-  if (n.phase === 'mapChoice' && n.paths) return { paths: pathsView(hov, hovT), fade: tpFade() };   // the town portal (#309): the map fades out on the teleport
+  if (n.phase === 'mapChoice' && n.paths) return { paths: { ...pathsView(hov, hovT), lit: waitSeen() && !n.tp && waitCue(`map:${n.floor}`, 'aoj') }, fade: tpFade() };   // A2 (0.248.0): the party waits at the stair: the cards' frames blink gold twice   // the town portal (#309): the map fades out on the teleport
   // the party in marching order, front first (#52, 1.6): position 1 is S.g.heroes[0]
   const order = g.heroes.map((h, i) => ({ h, i }));
   const holding = n.phase === 'walk' && (lootHolding() || n.linger > 0);   // the party stays after a fight, or for a rare+ in front of it (#189, #190)
@@ -613,7 +614,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   const vfx = n.vfx.map(v => ({ kind: v.kind, x: v.kind === 'chain' ? heroX(0) + 6 : v.x, y: v.kind === 'ward' ? 196 : v.y, x2: v.x2, y2: v.y2, k: v.t / v.dur, age: v.t, dur: v.dur, sd: Math.floor(v.seed * 100000), fy: ENEMY_SLOTS.find(sl => sl.x === v.x)?.y ?? FLOOR_Y }));   // #193: its age, seed and floor for the skills' own   // the Hook's chain follows the hooked hero
   const dim = fl ? Math.min(1, fl.t / 1.2) : 0;   // fallen (#234): the pillars fade, the crypt keeps them
   const loot = n.floorLoot.map(l => ({ id: l.entry.id, x: l.x, y: FLOOR_Y, r: rarOf(l.entry), name: entryName(l.entry), idx: RARITY_IDX[rarOf(l.entry)] ?? 'stone', dim,
-    hold: l.hold ? { k: l.hold.left / l.hold.max, left: l.hold.left, brk: T.LOOT_HOLD_BREAK_SEC } : null,
+    hold: l.hold ? { k: l.hold.left / l.hold.max, left: l.hold.left, brk: T.LOOT_HOLD_BREAK_SEC, lit: waitSeen() && waitCue(`loot:${l.entry.id}`, 'aoj') } : null,   // A2 (0.248.0): it holds the walk: its bar's frame blinks gold twice
     air: landed(l) ? null : { k: (l.t - (l.spill ?? 0)) / T.GOBLIN_SPILL_FLY } }));   // #189: take it by hand; #245: still in the air out of a goblin's sack (k < 0: still in it)
   const goldPiles = n.floorGold.map(p => ({ id: p.id, x: p.x, y: FLOOR_Y, tier: pileOf(p.amount), name: `${p.amount} gold`, t: p.t }));   // #219: gold on the floor
   const gone = n.lootGone.map(g => ({ x: g.x, y: FLOOR_Y, r: g.r, kind: g.kind, k: g.t / (g.kind === 'gutter' ? T.LOOT_GUTTER_SEC : T.LOOT_SINK_SEC) }));
@@ -746,6 +747,8 @@ function curioLook(at: { id: string; done?: string; out?: string } | null | unde
   if (key !== curioDoneOf) { curioDoneOf = key; curioDoneAt = now; }
   return { id: at.id, done: at.done ?? null, out: at.out ?? null, stage, k, since: at.done ? (now - curioDoneAt) / 1000 : 0 };
 }
+/** The RPG is in front (A2): a wait in it is shown only where the player can see it; back from Excel it is a new one. */
+const waitSeen = () => { const n = N(); return n.monitor === 'rpg' && !n.switching && n.monitorOff <= 0; };
 function curioView() {
   const n = N(), at = n.curioAt;
   if (n.phase !== 'curio' || !n.curio) { const d = at && CURIO_BY_ID[at.id]; return d ? { x: Math.round(at.x), px: d.sprite, card: null, passed: at.passed, ...curioLook(at, null, 0) } : null; }   // coming up, or going by behind (#99)
@@ -757,7 +760,7 @@ function curioView() {
       return { label: [[curioText(ch.label), why ? 'u4' : 'u6']], cost: [[fit(why || curioText(ch.cost), 19), why ? 'u4' : 'u5']], act: why ? '' : 'curio', arg: ch.id, tip: why || (ch.tip ? curioText(ch.tip) : ch.id in BLESSINGS ? blessChoiceTip(ch.id as BlessingId) : curioText(ch.cost)) };
     })
     : [{ label: [[c.stage === 'pick' ? 'Picking the lock' : 'Sneaking', 'u6']], cost: [[fit(`Eyes on it: ${Math.ceil(c.t)} s`, 19), 'u5']], act: '', arg: '', tip: '' }];
-  return { x: Math.round(at?.x ?? T.CURIO_STOP_X), px: d.sprite, ...curioLook(at, c.stage, c.stage === 'ask' ? 0 : 1 - Math.max(0, c.t / c.max)), card: { title: d.name, line: d.line, timer: c.stage === 'ask' ? Math.max(0, c.t / c.max) : 1 - Math.max(0, c.t / c.max), choices } };
+  return { x: Math.round(at?.x ?? T.CURIO_STOP_X), px: d.sprite, ...curioLook(at, c.stage, c.stage === 'ask' ? 0 : 1 - Math.max(0, c.t / c.max)), card: { title: d.name, line: d.line, timer: c.stage === 'ask' ? Math.max(0, c.t / c.max) : 1 - Math.max(0, c.t / c.max), choices, lit: c.stage === 'ask' && waitSeen() && waitCue(`curio:${n.floor}:${d.name}`, 'aoj') } };   // A2 (0.248.0): the party waits at it: its frame blinks gold twice
 }
 const fit = (s: string, n: number) => (s.length <= n ? s : s.slice(0, n - 3).trimEnd() + '...');
 

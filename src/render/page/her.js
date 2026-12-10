@@ -318,7 +318,7 @@ function herUILive(st, t) {
     const pw = (A.pills || []).map((q) => A.stack ? 133 : Math.max(measure(q.name, 'tiny'), measure(q.cost || '', 'tiny')) + 9), stack = A.stack || pw.reduce((a, b) => a + b + 4, 3) > 141;   // two pills that don't fit side by side stack (#272); her answers always stack, full width (0.228.0)
     const pitch = A.slim ? 13 : 19, ph = A.pills && A.pills.length ? (stack ? A.pills.length * pitch + 2 : A.slim ? 14 : 21) : 0;   // slim (P4, #283): the turn's question, name-only pills, so the window ends above the stats
     const hh = A.hint ? 8 : 0, h = 13 + lines.length * 8 + bh + hh + ph + 2, y = A.top ?? (A.bottom != null ? A.bottom - h : 279);   // bottom (0.228.0): her answers' window grows up from above the stats
-    win9(3, y, 141, h, A.warm ? { fill: C9.beige, edge: C9.brown } : {});
+    win9(3, y, 141, h, { ...(A.warm ? { fill: C9.beige, edge: C9.brown } : {}), ...(A.blink ? { edge: C9.gold } : {}) });   // A2 (0.248.0): a window that waits on you blinks its frame gold twice; the pills keep their pink
     if (A.line2 === 'alarm') { const on = Math.floor(t * 4) & 1; for (let i = 5; i < 142; i++) putI(i, y + 2, (chk(i, 0) ^ on) ? C9.crimson : C9.moon); }
     else if (A.pink) { const on = Math.floor(t * (A.fast ? 8 : 3)) & 1; for (let i = 5; i < 142; i++) putI(i, y + 2, (chk(i, 0) ^ on) ? C9.rose : C9.moon); }   // her tease (#85): pink where footsteps have amber
     else if (A.warm) for (let i = 5; i < 142; i++) putI(i, y + 2, chk(i, 0) ? C9.gold : C9.moon);

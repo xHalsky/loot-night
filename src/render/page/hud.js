@@ -113,6 +113,7 @@ function curioWindow(st, t) {
   });
   groove(x + 7, y + h - 9, w - 14, 5, st.timer, st.timer < 0.3 ? M_DANGER : M_UMBER, st.timer < 0.3 ? [1, 0.8] : [0.62, 0.44]);
   closeX(x + w - 5, y - 4);
+  if (st.lit) frameI(x, y, w, h, P.gold);   // A2 (0.248.0): the party waits at it for your pick
   return by0;
 }
 

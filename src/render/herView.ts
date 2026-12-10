@@ -14,6 +14,7 @@ import { END_HINT } from '../data/tips';
 import { tutFlagged } from '../systems/tutorial';
 import { CHAT_QS, VISIT_CUE, HER_ASKS } from '../data/content';
 import { answerSub } from '../systems/answers';
+import { waitCue } from './waitCue';
 import { ROOM_NAME } from '../data/apartment';
 import { webcamSide, doorSpriteNow, daydreamNow } from '../ui/door';
 
@@ -156,6 +157,8 @@ function teaseWin() {
 export function herView(hover = '') {
   const n = N(), zone = moodZone(n.mood), v = n.visit, tease = v.kind === 'tease' && v.stage === 'in';
   const mid = middle(hover), said = n.say?.[0]?.text, shown = (mid as { win?: { line?: string } }).win?.line ?? '';
+  const w = (mid as { win?: { label: string; line?: string; pills?: Pill[]; blink?: boolean } }).win;
+  if (w?.pills?.length) w.blink = waitCue(`her:${w.label}|${w.line ?? ''}`, 'her');   // A2 (0.248.0): her window waits on you: its frame blinks gold twice, her blip
   return {
     say: said && !shown.includes(said.slice(0, 14)) ? { text: said, open: v.stage === 'in' } : undefined,   // what she says (#139): from behind the door, or above her in the open doorway; not when her window already shows it
     gwTag: tease && (v.gw ?? 0) >= 1 ? `+${Math.floor(v.gw ?? 0)}${v.bed && eyesBusy() ? ' x2' : ''}` : undefined,   // looking at her: Goodwill rises on its bar

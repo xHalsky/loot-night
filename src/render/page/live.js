@@ -655,6 +655,7 @@ function lootOverlay(vm, t) {
       const bw = 24, bx = clamp(IX - bw / 2, 1, W - bw - 1), by = IY + 5, fill = Math.round((bw - 2) * it.hold.k), late = it.hold.left < it.hold.brk;
       rectI(bx, by, bw, 4, P.void); rectI(bx + 1, by + 1, bw - 2, 2, P.s2);
       if (!late || Math.sin(t * 22) > -0.4) rectI(bx + 1, by + 1, fill, 2, col);
+      if (it.hold.lit) frameI(bx, by, bw, 4, P.gold);   // A2 (0.248.0): it holds the walk, waiting on you
     }
     if (vm.lootHov === it.id || it.hold) {
       const ty = Math.max(30, IY - 12 - ph), tw = measure(it.name, 'tiny');
@@ -721,6 +722,7 @@ function livePaths(ctx, st, t) {
   liveHit(px, 15, pw, PORTAL_H, st.portalOk ? 'toTown' : '', '', st.portalTip || '');
   const awayF = st.away / MAP_AWAY_SEC;
   st.cards.slice(0, n).forEach((c, k) => { pathCard2(MAP_CARD_X[n][k], CARD_Y, c, st, k === hov, k === st.safest, awayF); liveHit(MAP_CARD_X[n][k], CARD_Y - 2, CARD_W, CARD_H + 2, 'path', k, ''); });
+  if (st.lit) st.cards.slice(0, n).forEach((c, k) => frameI(MAP_CARD_X[n][k], k === hov ? CARD_Y - 2 : CARD_Y, CARD_W, CARD_H, P.gold));   // A2 (0.248.0): the party waits for your pick
   const left = Math.max(0, Math.ceil(MAP_AWAY_SEC - st.away));
   const f1 = 'Look away 5 s in all and the', f2 = st.away > 0 ? 'path is taken. ' + left + ' s left.' : 'path is taken.';
   const w1 = measure(f1, 'tiny'), w2 = measure(f2, 'tiny'), x0 = Math.round(167 - (w1 + w2 + 12) / 2);

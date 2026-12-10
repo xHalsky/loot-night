@@ -3,6 +3,24 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.248.0 (2026-12-10)
+
+A wait is shown (A2, #349; `claude/loot-night-ui-fixes-1210.md`). Pawel: moments where the game waits on him read as the game
+running badly; worst, her question on the first Monday, when he watched Age of Judgment and took seconds to find her answers.
+Step 0 (every wait in week one, what stops and why) is on #349; the one he hit is the turn at 21:00, where the whole game crawls
+at x0.25 for up to about 56 real seconds.
+
+- **The waiting thing says so** within 0.3 s: its frame blinks gold twice (`WAIT_BLINKS`, `WAIT_BLINK_SEC`), with her soft blip
+  for her windows (every window of hers with pills) and the RPG's select tick for its own (a rare+ holding the walk: its bar's
+  frame; the route map: the cards' frames, again when you come back to it; a curio's card). Her pills keep their pink.
+- **A frozen layer reads as paused:** the RPG under a 50% void checker while her question crawls the game, gone at the answer.
+- **Flag, not changed (Pawel decides):** the turn's crawl exists only to wait for an answer that could be given at full speed.
+- Already shown, unchanged: read panels (their ▼), the tutorial's own waits, Let's go's ring, menus and screens of their own.
+
+View only: seeded sims byte for byte the same. Checks: `npx tsc` clean; `npm test` 76 of 76; new `test/waits.py` (each wait: the
+cue within 0.3 s of the first frame the wait was seen, the frame's gold pixels on, off, on, off; the turn's checker on, then off
+at the answer). Review GIFs before and after: `docs/review/waits/turn_before.gif`, `turn_after.gif` (`test/scripts/waits_gif.py`).
+
 ## 0.247.0 (2026-12-10)
 
 One gate for tutorial callouts (A1, #348; `claude/loot-night-ui-fixes-1210.md`). Pawel: callouts popped over "thrown out" and

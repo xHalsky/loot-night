@@ -16,6 +16,22 @@ intro. The dev panel sits over all of it, fixed to the window and outside the fr
 where the page may not go fullscreen (an iframe without the permission) the button isn't there and F11 is the
 browser's own.
 
+**A wait is shown** (A2, 0.248.0, #349; Paweł 2026-12-10: moments where the game waits on the player read as the game running
+badly; spec `claude/loot-night-ui-fixes-1210.md`). When the game waits on the player, the thing that waits says so at once
+(`src/render/waitCue.ts`, view only, real time): **its frame blinks gold twice** (`WAIT_BLINKS` 2, each `WAIT_BLINK_SEC` 0.15 s
+lit then as long off, the first at once; gold = what you can tap now) with **one short existing cue**: her soft dialogue blip
+(`dlg_blip`) for her windows, the RPG's select tick for its own. Her pills keep their pink; only her window's frame blinks.
+The waits that get it: every window of hers with pills (the first Monday's question, her chat, her aside, the lap sit, the
+plate and the tea, a cuddle ask, the towel or the wine, come to bed), a rare+ holding the walk (the frame of its bar), the
+route map (the cards' frames; again when you come back to it from Excel, a wait not seen for `WAIT_FORGET_SEC` 0.5 s is a new
+one), a curio's card. **A frozen layer reads as paused**: a 50% void checker over it, lifted the moment the wait ends; in week
+one only the first Monday's question freezes a layer you can see (the whole game crawls, the RPG is what you watch). A stalled
+frame doesn't eat a blink (the map's first draw: the blink's clock waits for the frames). Already shown, so unchanged: read
+panels (their gold ▼), the tutorial's own waits (a Heads-up's dim, a Lesson's callout and arrow, the first drop's hint), Let's
+go's ring, menus and screens where nothing else runs. The step-0 table is #349's. Rejected: the tutorial's arrow (it stays the
+tutorial's alone), any text, any new colour. `python3 test/waits.py`. Assumption, verify on a real monitor: the 0.15 s blink
+reads at 60 Hz (verified at the frame rate of headless Chrome, where the map's first frame alone takes about 0.3 s).
+
 **The main visual rule: one resolution** (Paweł, 2026-11-27). Everything on screen is drawn at the grid's own pixel:
 one grid pixel is one block of the same size everywhere. No pixel art scaled up to chunkier pixels (a 1x font drawn
 at 2x, a sprite blown up in blocks), and no high-resolution DOM widgets, outlines or glows over the grid (a CSS circle

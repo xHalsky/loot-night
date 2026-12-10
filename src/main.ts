@@ -123,6 +123,7 @@ for (const id of HER_SPRITE_IDS) stillImage(id); setDoorSpriteArt({ ready: allLo
 PK.setPhotoArt(key => { const a = SELFIE_ART[key.split(':')[0]], img = a ? stillImage(a.id) : null; return a && img ? { img, crop: a.crop } : null; });   // a photo key ('jersey:fury') -> its picture and bubble crop, or the code-drawn selfie
 import { prologueView } from './render/prologueView';
 import { talkTick, talkReset } from './ui/talk';
+import { setWaitSound, waitLog, rpgFrozen } from './render/waitCue';
 import { load, save, wipeSave, freezeSaves, hasSave, savedDay, autosave } from './systems/save';
 import { VERSION } from './config/version';
 import { versionLine } from './config/placeholders';
@@ -1669,6 +1670,7 @@ setTutChime(() => pcSound.tutorial());
 setTutBlock(() => inspectOpen || planOpen || !!S.g.night?.pre?.away || !!S.g.night?.photo);
 // A1 (0.247.0): what only the page knows owns the screen (her caught picture, the cuddle's last look), and whether a
 // callout's target is on screen when its turn comes (else it is skipped, not banked)
+setWaitSound(kind => { if (kind === 'her') play('dlg_blip', { bus: 'loud' }); else sfx.uiSelect(); });   // A2 (0.248.0): her soft blip for her windows, the RPG's select tick for its own
 setTutScene(() => (caughtT(performance.now()) >= 0 ? 'caught' : cudOutro && performance.now() < cudOutro.until ? 'the cuddle ending' : null));
 setTutTargetOn((id, arg) => tutTargetOn(id, arg));
 /** Is a callout's target on screen now (A1)? Measured through the coach canvas, which has no size while hidden: shown for the measure, unseen. */
@@ -1952,7 +1954,8 @@ function modalsNow(): string[] {
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.doorSprite = doorSpriteNow;
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.daydream = () => { const d = daydreamNow(); return d && { cx: d.cx, cy: d.cy, r: d.r, fog: d.fog }; };   // the shower daydream's picture (0.243.0), for the tests
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.leanHer = () => PK.leanHer();   // her lean sprite in the last frame (0.239.0)   // her doorway sprite this frame (0.238.0), for the tests
-Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tp: { start: tpStart, finish: tpFinish, step: updateTownPortal, view: tpView, locked: tpLocked }, tut: { blocked: tutorialBlocked, clear: tutClear, target: (id: string, arg = '') => tutTargetOn(id, arg), hint: tutHint, ghostStop: tutGhostStop, pin: tutPin, lines: tutLines, show: tut, did: tutDid, reset: tutReset, ids: () => Object.keys(TUT), dead: tutDeadLog, close: tutClose, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
+Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tp: { start: tpStart, finish: tpFinish, step: updateTownPortal, view: tpView, locked: tpLocked }, waits: { log: waitLog, frozen: rpgFrozen },
+  tut: { blocked: tutorialBlocked, clear: tutClear, target: (id: string, arg = '') => tutTargetOn(id, arg), hint: tutHint, ghostStop: tutGhostStop, pin: tutPin, lines: tutLines, show: tut, did: tutDid, reset: tutReset, ids: () => Object.keys(TUT), dead: tutDeadLog, close: tutClose, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
 const phXY = (ev: PointerEvent | WheelEvent) => canvasXY(phCanvas, ev);
 const phHitAt = (x: number, y: number) => { for (let i = phHits.length - 1; i >= 0; i--) { const h = phHits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; } return null; };

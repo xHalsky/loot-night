@@ -650,6 +650,9 @@ export const T = {
   TUT_AFTER_SCENE_SEC: 1.5,
   TUT_TARGET_GRACE_SEC: 1,        // a callout whose target isn't on screen at its turn waits this long for it, then is skipped (not banked)
   TUT_GAP_SEC: 2.0,               // ...and at least this long from one callout closing (or a Lesson done) to the next opening, every form, urgent ones too
+  // A wait is shown (A2, 0.248.0): the waiting thing's frame blinks gold WAIT_BLINKS times, each WAIT_BLINK_SEC lit then as
+  // long off (the first lit at once, so within 0.3 s); a wait not on screen this long is a new one when it is back (view only)
+  WAIT_BLINKS: 2, WAIT_BLINK_SEC: 0.15, WAIT_FORGET_SEC: 0.5,
   TUT_POINTER_GAP_SEC: 60,        // Pointers at most one a minute while the night's clock runs
   TUT_POINTER_WAIT_SEC: 10,       // a Pointer that can't show this soon after its trigger is dropped (it waits for the next time)
   TUT_POINTER_BASE_SEC: 5,        // a Pointer goes by itself after this, plus...

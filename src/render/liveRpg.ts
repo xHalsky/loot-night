@@ -1,5 +1,6 @@
 // The battle area drawn by the redesign's renderer (V2, #67): a 334 x 232 canvas over the old one, shown at the
 // stage's scale, redrawn at 30 fps. Clicks and hovers come back through the renderer's hit regions (grid px).
+import { rpgFrozen } from './waitCue';
 import { PK } from 'virtual:pagekit';
 import { S } from '../core/state';
 import { buildBattleView, liveActive, panelActive, panelView, type PartyPointer } from './rpgView';
@@ -102,6 +103,7 @@ export function drawLiveRpg(cv: HTMLCanvasElement) {
   hits = r.hits;
   const ff = vm.still ? 0 : Number(vm.fade) || 0;   // a path taken: the map fades to black, the next floor fades in from it (#181); a still draws its own blacks (#256)
   if (ff > 0) { PK.ditherBlack(cv, ff); if (ff >= 0.5) hits = []; }
+  else if (rpgFrozen()) PK.ditherBlack(cv, 0.5);   // A2 (0.248.0): the game waits on her question: the RPG reads as paused (a 50% void checker), lifted when you answer
 }
 
 // ---- the side panel in the renderer (V2, #53): for now the Skill Tree tab, over the DOM panel

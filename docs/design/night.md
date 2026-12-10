@@ -502,7 +502,10 @@ happening.
   You said one hour.", and her window with two pink pills, both the lie ("Done! Just work stuff now.", "Can't. The Q4
   report's due."; nothing is lost either way). **The window has no time bar and no seconds** (P4: the question can't cost
   anything, so it shows no deadline; the bar first appears on Tuesday); the game crawls (`TURN_CRAWL`) while she waits, and
-  `TURN_ASK_SEC` game seconds of silence answer for him, unseen. **After the answer, in this order, one window at a time**
+  `TURN_ASK_SEC` game seconds of silence answer for him, unseen. **The wait is shown** (A2, 0.248.0, #349; Paweł watched Age of
+  Judgment crawl and took seconds to find her answers): her window's frame blinks gold twice with her blip as it comes up, and
+  the RPG sits under a 50% void checker (`ditherBlack` 0.5) until the answer (screen.md, A wait is shown). Flagged for Paweł,
+  not changed: the crawl exists only to wait for an answer that could be given at full speed (both pills are the lie). **After the answer, in this order, one window at a time**
   (`turnLog` in the dev panel stamps each step with the clock): the pills go on the frame of the click; her reply types in
   her window ("Mhm. Don't stay up too late.", `TURN_TYPE_CPS`) and holds `TURN_REPLY_HOLD` after it has typed; the window
   closes and the readouts show; **Excel opens by itself** at `TURN_REPLY_SEC` after the answer (3.6 s: the same total the
