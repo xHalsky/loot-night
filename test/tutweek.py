@@ -34,7 +34,7 @@ async def main():
             pg = await cx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: m.text.startswith('visit') and print('   ', m.text))
             ev = lambda js: pg.evaluate(EV, js)
             await pg.goto(url); await pg.wait_for_timeout(500)
-            await ev("Object.assign(L.tut.T, {TUT_GAP_SEC: 1.5, TUT_POINTER_GAP_SEC: 2.5, TUT_POINTER_WAIT_SEC: 30, TUT_POINTER_BASE_SEC: 1, TUT_POINTER_PER_CHAR: 0.01}); 0")
+            await ev("Object.assign(L.tut.T, {TUT_SPACING_SEC: 1.5, TUT_POINTER_GAP_SEC: 2.5, TUT_POINTER_WAIT_SEC: 30, TUT_POINTER_BASE_SEC: 1, TUT_POINTER_PER_CHAR: 0.01}); 0")
             await pg.evaluate(GO, 'newGame'); await pg.wait_for_timeout(300); await pg.evaluate(GO, 'skipIntro'); await pg.wait_for_timeout(700)
             shown = set()
             async def wait_for(i, secs=8, act=None):   # the callout comes up; act: what the player does about it (JS), once it shows
@@ -97,7 +97,7 @@ async def main():
                             if await ev(st[1]): break
                             await pg.wait_for_timeout(100)
                 c, r = await wait_for(i, 12)
-                if c is None: print('   state:', await ev("JSON.stringify([n.visit.stage, n.visit.result, n.monitor, L.tut.queue, L.tut.cur(), n.pre, !!n.game, n.phoneDown])"))
+                if c is None: print('   state:', await ev("JSON.stringify([n.visit.stage, n.visit.result, n.monitor, L.tut.queue, L.tut.cur(), n.pre, !!n.game, n.phoneDown, L.tut.clear(), L.tut.log.slice(-2)])"))
                 for _ in range(5):   # its ring: the target may need a frame or two (the phone going down, the dog's jump)
                     if r is not None: break
                     await pg.wait_for_timeout(100); r = await ev("L.tut.rect()")

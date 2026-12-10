@@ -3,6 +3,34 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.247.0 (2026-12-10)
+
+One gate for tutorial callouts (A1, #348; `claude/loot-night-ui-fixes-1210.md`). Pawel: callouts popped over "thrown out" and
+right after the previous action. A scene is never interrupted now.
+
+- **`tutorialBlocked()`** names what owns the screen (the list is on #348 and in night.md: her scene frame, the stills, thrown
+  out and the respawn, the town portal, the cathedral's doors, the floor's door and the stair, the floor fading in, a boss door's
+  wait, a microsleep, her question, her note, caught, pause, the launch, the cards before the night, the other screens). While it
+  is set nothing opens; what comes due waits, never dropped (a Pointer's 10 s doesn't run there); a callout up when a scene
+  starts goes back to the queue.
+- **After a scene** the screen must be clear `TUT_AFTER_SCENE_SEC` (1.5 s) before a callout opens; **between two** at least
+  `TUT_GAP_SEC` (2.0 s) from one closing (or a Lesson done) to the next opening, the chains too.
+- **A target gone** when a callout's turn comes: it waits `TUT_TARGET_GRACE_SEC` (1 s), then is skipped, not banked, and comes
+  back at its next trigger.
+- **Renamed:** the old `TUT_GAP_SEC` (20 s between two that aren't urgent) is `TUT_SPACING_SEC`, unchanged. Setting it to 2.0
+  would have made callouts ten times as frequent.
+- **My calls, for review:** an urgent callout (the footsteps, her at the door, her tell, a wind-up, a hold, the phone) skips the
+  clear window and the gap, never the scene (with them the guided first visit's `steps` was passed by after the cathedral's
+  fade); `cover` comes only after `lie` is banked (their order was the 20 s spacing's luck); a boss door's wait blocks only while
+  you are away; hints skip the target check.
+
+Tutorials only (the bots play without): seeded sims byte for byte the same. Checks: `npx tsc` clean; `npm test` 76 of 76 (new
+`test/tutgate.ts`: a callout forced during thrown out, a still, a read panel's waiting card and her scene frame shows 1.5 s after
+it; the gap; the target; the list); `test/tutorial.py`, `tutmonday.py`, `tutweek.py`, `hintfirst.py`, `turnflow.py`, `zones.py`
+pass; `test/tutwin.py` fails only its six old `skills` and `loot` checks (#319, as on 0.246.0); `test/skulls.py` fails as on
+0.246.0 (#350, the test). Tests updated for the new timing (a bot that reads before it acts; a wipe's scene answered). Review
+GIF: thrown out on a fresh save at x2, `docs/review/tutgate/thrown_out_x2.gif` (`test/scripts/tutgate_gif.py`).
+
 ## 0.246.0 (2026-12-10)
 
 The couch as Pawel's mockup (#347): her watching TV and eating chips, sitting behind the couch's back with the code-drawn bowl at her

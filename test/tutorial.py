@@ -39,7 +39,10 @@ async def main():
         await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(1500)
         await ev("n.apt.lastVisitEnd = 1e9; n.phoneScript = []; L.tut.did('buzz'); L.tut.close(); 0")   # the text's buzz pointer comes first on a Wednesday (#307): bank it, so the call's Lesson is the one up
         await pg.evaluate(GO, 'dbgCall|courier'); await pg.wait_for_timeout(900)
-        c = await ev("L.tut.cur()")
+        for _ in range(40):   # A1 (0.247.0): after the cathedral's fade the screen is clear TUT_AFTER_SCENE_SEC, and TUT_GAP_SEC after the last one closed
+            c = await ev("L.tut.cur()")
+            if c: break
+            await pg.wait_for_timeout(100)
         check(c is not None and c['id'] == 'ring', f'the phone rings: its Lesson ({c and c["id"]})')
         check(await ev("L.tut.rect()") is not None, f'it rings the phone {await ev("L.tut.rect()")}')
         await pg.screenshot(path='test/shots/tut_lesson.png')

@@ -138,7 +138,7 @@ export function tutWatch(dt: number) {
   if (started && r.week === 1 && NEW_TONIGHT[r.day % 7]) tut(NEW_TONIGHT[r.day % 7]);   // New tonight (#196)
   if (n.location === 'town' && n.turn && !banked('portal') && W.rt >= T.PORTAL_AFTER_SEC && n.gate == null) tut('portal');   // #272: the first Monday, PORTAL_AFTER_SEC after Let's go (the boys' last bubble, "we're at the cathedral", came with the launch)
   if (n.turn?.stage === 'excel' && n.monitor === 'excel' && !n.switching) {   // the turn (#272): the lie opened Excel: the job, then the way back
-    tut('cover');
+    if (banked('lie')) tut('cover');   // after `lie` (A1, 0.247.0: with the clear window both come due together; the order was the 20 s spacing's luck)
     if (banked('cover') || n.turn.t >= 25) tut('back');
   }
 

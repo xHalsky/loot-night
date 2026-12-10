@@ -74,6 +74,7 @@ setTutLive(true);
 const night = (day = 0) => {
   S.g = initialState(); S.g.day = day; startNight(); S.g.howto = false; S.g.voice = null;
   const n = N(); n.phoneScript = []; n.friendsLeft = 0; n.location = 'dungeon'; n.phase = 'walk'; n.apt.lastVisitEnd = 1e9;
+  run(T.TUT_AFTER_SCENE_SEC + T.TUT_GAP_SEC);   // A1 (0.247.0): a night starts after a scene (the launch): the screen is clear this long first
   return n;
 };
 const run = (sec: number) => { for (let i = 0; i < Math.round(sec * 20); i++) updateTutorial(0.05); };
@@ -85,31 +86,31 @@ ok(cur() === 'flow' && tutScale() === 1, 'a Pointer shows: no crawl');
 run(ptrSec('flow') - 0.5); ok(cur() === 'flow', `still up ${(ptrSec('flow') - 0.5).toFixed(1)} s in (#197: long enough to read)`);
 run(0.6); ok(cur() === '' && banked('flow'), `it goes after ${ptrSec('flow').toFixed(1)} s and is banked`);
 ok(Object.entries(TUT).filter(([, d]) => d.form === 'pointer').every(([id]) => ptrSec(id) >= 9 && ptrSec(id) <= 15), `every Pointer stays 9 to 15 s (${Object.entries(TUT).filter(([, d]) => d.form === 'pointer').map(([id]) => id + ' ' + ptrSec(id).toFixed(1)).join(', ')})`);
-tut('portal'); run(1); ok(cur() === '', `the next one that isn't urgent waits: ${T.TUT_GAP_SEC} s apart`);
-run(T.TUT_GAP_SEC); ok(cur() === 'portal' && tutScale() === T.COACH_SLOW, 'then the Lesson: the game crawls');
+tut('portal'); run(1); ok(cur() === '', `the next one that isn't urgent waits: ${T.TUT_SPACING_SEC} s apart`);
+run(T.TUT_SPACING_SEC); ok(cur() === 'portal' && tutScale() === T.COACH_SLOW, 'then the Lesson: the game crawls');
 tut('steps'); run(0.1); ok(cur() === 'portal', 'one at a time');
 tutClose(); run(0.1); ok(cur() === '' || cur() === 'steps', 'closed');
 ok(!banked('portal'), 'closed without doing it: not banked (one more showing)');
-n.visit.stage = 'far'; tut('steps'); run(0.2); ok(cur() === 'steps', 'urgent: no spacing (footsteps)');
+n.visit.stage = 'far'; tut('steps'); run(0.2); ok(cur() === 'steps', 'urgent: no spacing and no A1 gap (footsteps: danger now)');
 n.monitor = 'excel'; run(0.1); ok(cur() === '' && banked('steps'), 'done (Tab): banked');
 n.monitor = 'rpg'; n.visit.stage = 'idle';
-run(T.TUT_GAP_SEC + 1); tut('portal'); run(0.2); ok(cur() === 'portal', 'the closed Lesson shows once more at its next trigger');
+run(T.TUT_SPACING_SEC + 1); tut('portal'); run(0.2); ok(cur() === 'portal', 'the closed Lesson shows once more at its next trigger');
 tutClose(); run(0.1); ok(banked('portal'), `closed twice: banked (${T.TUT_SHOWS_MAX} showings at most)`);
 
 // Pointers: one a minute while the clock runs; dropped 10 s after the trigger
-run(T.TUT_GAP_SEC + 1);
+run(T.TUT_SPACING_SEC + 1);
 tut('bank'); run(0.2); ok(cur() === 'bank', 'a Pointer');
 run(ptrSec('bank') + 0.1);
-tut('mood'); run(T.TUT_GAP_SEC + 1); ok(cur() === '' && !banked('mood'), `the next Pointer can't show within a minute, and after ${T.TUT_POINTER_WAIT_SEC} s it is dropped (not banked)`);
+tut('mood'); run(T.TUT_SPACING_SEC + 1); ok(cur() === '' && !banked('mood'), `the next Pointer can't show within a minute, and after ${T.TUT_POINTER_WAIT_SEC} s it is dropped (not banked)`);
 ok(tutLog.some(l => l.id === 'mood' && l.how === 'dropped'), 'the overlay logs it: dropped');
 run(T.TUT_POINTER_GAP_SEC); tut('mood'); run(0.2); ok(cur() === 'mood', 'its next trigger, past the minute: shown');
 run(ptrSec('mood') + 0.1);
 
 // done before its trigger: banked silently
-tutDid('town'); tut('town'); run(T.TUT_GAP_SEC + 1); ok(cur() !== 'town' && banked('town'), 'done before its trigger: banked, never shown');
+tutDid('town'); tut('town'); run(T.TUT_SPACING_SEC + 1); ok(cur() !== 'town' && banked('town'), 'done before its trigger: banked, never shown');
 
 // never over a visit (except its own Lesson), Excel in front (unless about Excel)
-run(T.TUT_GAP_SEC + 1); n.visit.stage = 'hall'; tut('gear', 'x'); run(0.5); ok(cur() === '', 'never over a visit');
+run(T.TUT_SPACING_SEC + 1); n.visit.stage = 'hall'; tut('gear', 'x'); run(0.5); ok(cur() === '', 'never over a visit');
 n.visit.stage = 'idle'; n.monitor = 'excel'; run(0.5); ok(cur() === '', 'never over Excel unless it is about Excel');
 n.monitor = 'rpg';
 
@@ -118,7 +119,7 @@ n = night(1); run(0.1); tut('new_tue'); run(0.1);
 ok(cur() === 'new_tue' && tutHolds(), 'a Heads-up holds the night');
 tutGot(); run(0.1); ok(!tutHolds() && banked('new_tue'), 'Got it: banked');
 tutReset(); tut('new_tue'); run(0.2); ok(cur() === '', 'only one Heads-up at 20:00 a night');
-tut('asleep'); run(0.2); ok(cur() === 'asleep', 'and one more during the night');
+tut('asleep'); run(T.TUT_GAP_SEC + 0.2); ok(cur() === 'asleep', 'and one more during the night');
 tutGot(); run(0.1);
 
 // rev: a changed mechanic teaches again
@@ -144,7 +145,7 @@ tutToggle();
   n.paths = [{ cond: 'silent' }, { cond: 'dark' }];
   w = tutWords('path'); ok(w.variant === 0 && /Skulls mark/.test(w.body), `skulls on the map: "${w.body}"`);
   w = tutWords('skulls'); ok(w.slots.condition === 'Pitch Dark' && w.body.startsWith('Pitch Dark on this floor'), `skulls names the card with the most: "${w.body}"`);
-  run(T.TUT_GAP_SEC + 1); tut('path'); run(T.HINT_SEC.path + 0.3); ok(cur() === 'path' && banked('skulls'), 'path shown (after its hint, #302) with its skulls line: skulls banked silently');
+  run(T.TUT_SPACING_SEC + 1); tut('path'); run(T.HINT_SEC.path + 0.3); ok(cur() === 'path' && banked('skulls'), 'path shown (after its hint, #302) with its skulls line: skulls banked silently');
   tutClose(); run(0.1);
   n.paths = [{}]; w = tutWords('skulls'); ok(w.variant === -1 && !/\{/.test(w.body), `no condition: the slot fails, the plain line ("${w.body}")`);
   w = tutWords('mood'); ok(w.variant === -1, 'mood with no cause: the plain line');
@@ -160,7 +161,7 @@ tutToggle();
 // ---- T5 (#284): the X closes for good; a per-frame trigger can't bring it straight back; wrong inputs answer; the guided step can't wait forever
 {
   tutReset();
-  let n = night(); run(T.TUT_GAP_SEC + 1);
+  let n = night(); run(T.TUT_SPACING_SEC + 1);
   // `back` is a state, not an edge: its trigger calls tut('back') every frame while Excel is up after the turn (the reported bug)
   n.monitor = 'excel'; n.switching = null; n.turn = null as any; S.g.night!.visit.stage = 'idle';
   const every = (sec: number) => { for (let i = 0; i < Math.round(sec * 20); i++) { tut('back'); updateTutorial(0.05); } };
@@ -168,10 +169,10 @@ tutToggle();
   tutClose(); every(0.1);
   ok(cur() !== 'back', 'T5: the X closes it, and the trigger still calling every frame does not bring it back at once (this was the dead X)');
   every(5); ok(cur() !== 'back' && !banked('back'), 'T5: it stays closed for as long as the trigger holds, and is not banked (closed once)');
-  run(0.2); every(0); run(T.TUT_GAP_SEC + 1); tut('back'); run(0.2); ok(cur() === 'back', 'T5: once the trigger has let go it comes once more at the next one');
+  run(0.2); every(0); run(T.TUT_SPACING_SEC + 1); tut('back'); run(0.2); ok(cur() === 'back', 'T5: once the trigger has let go it comes once more at the next one');
   tutClose(); run(0.2); ok(banked('back'), 'T5: closed twice: banked');
   // a Lesson with a keycap: three wrong inputs inside 10 s swap line two
-  tutReset(); n = night(); run(T.TUT_GAP_SEC + 1); n.visit.stage = 'far'; tut('steps'); run(0.2);
+  tutReset(); n = night(); run(T.TUT_SPACING_SEC + 1); n.visit.stage = 'far'; tut('steps'); run(0.2);
   ok(cur() === 'steps' && !tutHelp(), 'T5: `steps` is up, no help line yet');
   tutWrong('body'); ok(tutNudgeY() === 2, 'T5: a wrong input moves the keycap 2 px down');
   run(T.TUT_NUDGE_SEC / 2 + 0.05); ok(tutNudgeY() === 1, 'T5: ...partway back');
@@ -184,7 +185,7 @@ tutToggle();
   run(T.TUT_STEPS_WAIT_SEC + 1); ok(cur() !== 'steps' && !banked('steps'), `T5: \`steps\` closes itself after ${T.TUT_STEPS_WAIT_SEC} s, unbanked (it shows once more on the next visit)`);
   ok(tutLog.some(l => l.id === 'steps' && l.how === 'passed' && l.dead?.length === 3), 'T5: its log line carries its dead inputs');
   // done by any route flashes the keycap once before the callout goes: a ghost for TUT_FLASH_SEC, and nothing else shows over it
-  tutReset(); n = night(); run(T.TUT_GAP_SEC + 1); n.visit.stage = 'far'; n.monitor = 'rpg'; tut('steps'); run(0.2); tut('portal');
+  tutReset(); n = night(); run(T.TUT_SPACING_SEC + 1); n.visit.stage = 'far'; n.monitor = 'rpg'; tut('steps'); run(0.2); tut('portal');
   n.monitor = 'excel'; updateTutorial(0.05);
   ok(cur() === '' && tutGhost()?.id === 'steps', 'T5: done: the callout is gone and its keycap flashes (the ghost)');
   updateTutorial(T.TUT_FLASH_SEC + 0.05); ok(!tutGhost(), `T5: the flash is ${T.TUT_FLASH_SEC} s`);
@@ -194,7 +195,7 @@ tutToggle();
 {
   const { tutHint, tutDid } = await import('../src/systems/tutorial');
   const n = night(); tutReset(); n.location = 'dungeon'; n.monitor = 'rpg';
-  n.phase = 'battle'; tut('skills'); run(0.2);
+  n.phase = 'battle'; tut('skills'); run(T.TUT_GAP_SEC + 0.2);   // A1: the gap after the last one closed
   ok(tutHint()?.id === 'skills' && cur() === '', 'skills: its hint first, no callout');
   run(3); tutDid('skills'); run(0.2);
   ok(!tutHint() && banked('skills') && cur() === '' && tutLog.some(l => l.id === 'skills' && l.form === 'hint' && l.how === 'at hint'), 'done during the hint: banked, no text, logged "at hint"');

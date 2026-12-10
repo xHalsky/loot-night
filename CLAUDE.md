@@ -63,6 +63,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/doorsprites.py      # her doorway and hallway sprites and the shower daydream in Chrome: each 1:1 raw in its colours, at x2 and x3, the cut edges, the fog; `release` checks the code-drawn art (0.238.0, hallway 0.241.0, daydream 0.243.0)
     python3 test/leansprites.py      # her lean sprites in Chrome: yoga, couch, kitchen, sheet mask; each stage, tell, spotted and focus, 1:1 raw, x2 and x3; the bath keeps the rig; `release` checks the rig (0.240.0)
     python3 tools/art/her_lean_pass.py <cutouts folder>  # her lean sprites from Pawel's full-res cutouts, sized for the lean camera, snapped to her 24
+    npx tsx test/tutgate.ts          # one gate for callouts (A1, 0.247.0): nothing over a scene, the 1.5 s clear window, the 2 s gap, a target gone, the list
     npx tsx test/stars.ts            # stars: Deep, Unseen, Sweet, and the morning reward for each
     npx tsx test/toss.ts             # Goblin Fuel throw: hits and misses, missed cans stay and pile up
     python3 test/scripts/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building

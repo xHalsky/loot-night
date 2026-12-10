@@ -70,7 +70,9 @@ async def run(b, ans, got, shots):
     okx = await until("n.turn.stage==='excel'", 6)
     if not okx: print('   state:', await ev("JSON.stringify([n.turn, n.monitor, !!n.switching, L.tut.cur() && L.tut.cur().id, L.modals(), g.timeScale, g.paused])"))
     check(okx, f'[{ans}/{got}] Excel opens')
-    check(await until("n.monitor==='excel' && !n.switching && L.tut.cur() && L.tut.cur().id==='lie'", 10), f'[{ans}/{got}] `Your cover` comes once Excel is up and not switching')
+    okl = await until("n.monitor==='excel' && !n.switching && L.tut.cur() && L.tut.cur().id==='lie'", 10)
+    if not okl: print('   lie state:', await ev("JSON.stringify([L.tut.clear(), L.tut.queue, L.tut.cur() && L.tut.cur().id, n.turn && n.turn.stage, n.monitor, !!n.switching, L.tut.log.slice(-4)])"))
+    check(okl, f'[{ans}/{got}] `Your cover` comes once Excel is up and not switching')
     await pg.wait_for_timeout(1200); await shot('lie-over-excel')
     coach = await pg.evaluate("window.__lnCoach()"); g0 = [h for h in coach if h.get('act') == 'tutGot'][0]
     if got == 'click':

@@ -635,7 +635,7 @@ happening.
     `skills`' counts only in a fight with the game on screen and carries into the next fight. If a fight ends before its
     time while `loot` waits, `skills`' hint steps aside with its time kept, `loot`'s runs, and `skills` picks up in the
     next fight (my call: the first drop holds the party, so the next fight only comes once `loot` is done). A hint starts,
-    and its text then comes, outside the 20 s spacing. **The first drop waits** while `loot` isn't banked and its Lesson
+    and its text then comes, outside the 20 s spacing (a hint starts only after A1's 2 s gap and clear window, below). **The first drop waits** while `loot` isn't banked and its Lesson
     hasn't been closed or timed out: the party stands after the fight with no timer (`tutFirstDropWaits`), the existing
     "first chance is safe" rule. **The map waits** under `path`'s hint (no away pick). **The ghost hand** (#304, `gear`
     only: dragging onto a hero is the one input a non-gamer can't guess): at `GHOST_AT_SEC` 6 s into the hint, the open
@@ -678,12 +678,29 @@ happening.
     screen while it was up. A wording-only change keeps its `rev`.
   - **The rules** (`TUT_*` in `tuning.ts`): one at a time, the rest queued (urgent first: the footsteps, her at your
     door, her tell, a wind-up, a loot hold, the phone; then Lessons, then Pointers); 20 s between two that aren't
-    urgent, Pointers at most one a minute while the night's clock runs, neither counting in town; a Pointer that
-    can't show within 10 s of its trigger is dropped and waits for the next time (never shown late); never over a
-    visit (except that visit's own Lesson), a minigame, the launch, the morning, Excel in front (unless it's about
-    Excel), the caught screen, pause; a chain (the guided first visit; lean in's three) comes back to back; done
-    before its trigger: banked silently; Heads-ups at most one at 20:00 and one more during a night; triggered by
-    first use, not by the schedule.
+    urgent (`TUT_SPACING_SEC`; it was `TUT_GAP_SEC` until 0.247.0), Pointers at most one a minute while the night's clock
+    runs, neither counting in town; a Pointer that can't show within 10 s of its trigger is dropped and waits for the next
+    time (never shown late); never over a visit (except that visit's own Lesson), a minigame, Excel in front (unless it's
+    about Excel); a chain (the guided first visit; lean in's three) skips the 20 s; done before its trigger: banked
+    silently; Heads-ups at most one at 20:00 and one more during a night; triggered by first use, not by the schedule.
+  - **One gate: a scene is never interrupted** (A1, 0.247.0, #348; Paweł 2026-12-10: callouts popped over "thrown out"
+    and right after the previous action; spec `claude/loot-night-ui-fixes-1210.md`). `tutorialBlocked()` names what owns
+    the screen: her scene frame (the opener, her evenings), any screen but the night (the title, the morning, the results,
+    the cliffhanger), pause, the cards before the night, the launch, caught (and her caught picture), a still (its card a
+    read panel), thrown out and the plain respawn, the wipe's hold, the town portal, the cathedral's doors, the floor's door
+    and the march out (the route map opening), down the stair, the floor fading in, a boss door's wait (while you are away),
+    a microsleep, her question on the first Monday, her note open, the cuddle's last look. While it is set nothing opens
+    (callouts of every form, hints); one up when the scene starts goes back to the queue (a Pointer read half-way is
+    banked); what comes due waits, never dropped (a Pointer's 10 s doesn't run there). Once the scene is gone the screen
+    must be clear `TUT_AFTER_SCENE_SEC` 1.5 s (fades count as the scene) before anything opens, and `TUT_GAP_SEC` 2.0 s
+    from one callout closing (or a Lesson done, before or during its hint) to the next opening, every form and the chains
+    too (the turn's `lie` then `cover`: 2 s apart). An urgent callout (the footsteps, her at the door, her tell, a wind-up,
+    a loot hold, the phone: danger now) skips the clear window and the gap, never the scene itself: with them, the guided
+    first visit's `steps` was passed by when her footsteps came right after the cathedral's fade. A queued callout whose target isn't on screen when its
+    turn comes waits `TUT_TARGET_GRACE_SEC` 1 s for it (a target gone for a frame, the phone going down after a call), then is skipped, not banked, and comes back at its next trigger (the dev log: "skipped: no target"). `npx tsx
+    test/tutgate.ts`. My calls, for Paweł's review: the floor and the clear window spare urgent callouts (above) but not the chains; a hint's text follows its hint at
+    once (one Lesson); hints don't take the target check (they have their own clock); a boss door's wait blocks only
+    while you are away (back at the map, `bank` must be able to show).
   - **The bank** is the player's own settings (`lootnight.prefs`, `tutorial: { seen: { id: rev }, shows, off }`),
     not the save: a reload, a replay and a new game from Monday never repeat one. Banked when done (a Pointer: when
     shown; a Heads-up: Got it); closed without doing it, it shows once more at its next chance, then is banked. A

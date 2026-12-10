@@ -39,7 +39,7 @@ async def main():
             if not r: return False
             pt = await pg.evaluate("([r,f])=>{const b=document.getElementById('coachArea').getBoundingClientRect(); return [b.left+(r[0]+r[2]/2)/640*b.width, b.top+(r[1]+r[3]*f)/360*b.height]}", [r, frac])
             await pg.mouse.click(*pt); return True
-        first_fight = None; reads_before_fight = []
+        first_fight = None; reads_before_fight = []; last_c = 0
         t_end = time.time() + 330
         while time.time() < t_end:
             c = await ev("L.tut.cur()")
@@ -47,6 +47,7 @@ async def main():
             if ph[3] != globals().get('_vs'): print('  visit', ph[3], await ev("[n.visit.kind, n.visit.result, n.turn && n.turn.stage, n.monitor]"), round(ph[4])); globals()['_vs'] = ph[3]
             if first_fight is None and ph[0] == 'battle': first_fight = len(await ev("L.tut.log"))
             if c:
+                last_c = time.time() + 1.5   # (+ his reading time below)
                 cid, form = c['id'], c['def']['form']
                 await shot(f'{cid}')
                 if first_fight is None and cid not in reads_before_fight: reads_before_fight.append(cid)
@@ -74,7 +75,10 @@ async def main():
                 else: pass   # a Pointer: he reads it, it goes by itself
                 await pg.wait_for_timeout(300)
                 continue
-            # between callouts he plays: back to the game after a visit, takes loot, picks a path, answers her
+            # between callouts he plays: back to the game after a visit, takes loot, picks a path, answers her. He reads first:
+            # nothing for a moment after a callout closes (A1, 0.247.0: the next one comes TUT_GAP_SEC after, so a bot that acts
+            # at once would leave Excel before `cover` can come)
+            if time.time() - last_c < 2.6: await pg.wait_for_timeout(100); continue
             if await ev("n.turn && n.turn.stage === 'ask'"): await pg.evaluate(GO, 'turnAnswer|0')   # her question at 21:00 (#272): the first lie
             if ph[2] == 'excel' and ph[3] == 'idle': await pg.keyboard.press('Tab')
             if ph[3] in ('far', 'hall') and ph[2] == 'rpg': await pg.keyboard.press('Tab')
@@ -95,7 +99,7 @@ async def main():
         check(all(i in ids for i in ('lie', 'cover', 'back', 'steps', 'clear')) and ids.index('lie') < ids.index('cover') < ids.index('back') < ids.index('steps') < ids.index('clear'), f'the turn (lie, cover, back), then the guided first visit (steps, clear) ({ids})')
         check(all(l['how'] == 'done' for l in shown if l['id'] in ('cover', 'back', 'steps', 'clear')), 'each done by doing it')
         # the spacing (rule 2): two that aren't urgent at least 20 s apart, outside the chains and town; Pointers a minute
-        URGENT = {'steps', 'windup', 'hold', 'snack', 'lean3', 'ring', 'cans', 'chat', 'chatTab', 'chatHs'}; CHAIN = {'cover', 'back', 'clear', 'loot', 'skills', 'gear', 'path', 'lean2', 'lean3'}   # the four first-run Lessons (skills, loot, gear, path) are one guided chain
+        URGENT = {'steps', 'windup', 'hold', 'snack', 'lean3', 'ring', 'cans', 'chat', 'chatTab', 'chatHs', 'lie'}; CHAIN = {'cover', 'back', 'clear', 'loot', 'skills', 'gear', 'path', 'lean2', 'lean3'}   # the four first-run Lessons (skills, loot, gear, path) are one guided chain; lie: a `now` Heads-up (the turn's), no spacing by design
         prev = None; bad = []
         for l in shown:
             if l['id'] in URGENT or l.get('town'): continue

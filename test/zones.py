@@ -24,7 +24,7 @@ async def main():
         pg = await cx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
         ev = lambda js: pg.evaluate(EV, js)
         await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(500)
-        await ev("Object.assign(L.tut.T, {TUT_GAP_SEC: 1, TUT_POINTER_GAP_SEC: 1, SHAKE_PX: {}}); 0")   # no screen shake: the marks are read pixel by pixel
+        await ev("Object.assign(L.tut.T, {TUT_SPACING_SEC: 1, TUT_POINTER_GAP_SEC: 1, SHAKE_PX: {}}); 0")   # no screen shake: the marks are read pixel by pixel
         await pg.evaluate(GO, 'newGame'); await pg.wait_for_timeout(300); await pg.evaluate(GO, 'howtoClose')
         await ev("g.realLifeOff = true; g.heroes.forEach(h => h.level = 6); 0")
         await pg.evaluate(GO, 'portal')

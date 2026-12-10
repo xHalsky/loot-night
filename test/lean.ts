@@ -15,6 +15,7 @@ setTutLive(true);   // the tutorial (#194): lean in's three Lessons
 const cur = () => tutCur()?.id;
 const closeCoach = () => tutClose();
 const show = () => updateTutorial(0.01);
+const settle = (sec: number) => updateTutorial(sec);   // A1 (0.247.0): the tutorial's clock on past its clear window (the night's start) or its 2 s gap
 import { ROOM_DISTANCE } from '../src/data/apartment';
 import { updateApartment } from '../src/systems/apartment';
 import { bedAt, voiceNote } from '../src/systems/week';
@@ -35,9 +36,9 @@ let n = night(0); n.peeking = true; run(2); ok(!n.lean, 'Monday: holding the doo
 n = night(1);
 ok(n.apt.activity === 'yoga' && n.apt.calm > 0 && n.apt.calmHard, 'Tuesday opens with her yoga, and no visit while it lasts');
 ok(!voiceNote()!.chat.some(c => /lean in|door open/.test(c[1])), "the boys' chat doesn't teach it (#141): the tutorial does");
-tutReset(); updateLean(0.01); show(); ok(cur() === 'lean1', 'Lesson lean1: the door (she is doing yoga)'); closeCoach();
+tutReset(); settle(T.TUT_AFTER_SCENE_SEC + 0.1); updateLean(0.01); show(); ok(cur() === 'lean1', 'Lesson lean1: the door (she is doing yoga)'); closeCoach();
 n.peeking = true; run(T.LEAN_DELAY - 0.1); ok(!n.lean, 'holding the door: not yet...');
-run(0.2); show(); ok(!!n.lean && cur() === 'lean2', `...past ${T.LEAN_DELAY} s you lean in (Lesson lean2)`); closeCoach();
+run(0.2); settle(T.TUT_GAP_SEC); show(); ok(!!n.lean && cur() === 'lean2', `...past ${T.LEAN_DELAY} s you lean in (Lesson lean2)`); closeCoach();
 ok(abilitiesLocked() === 'Eyes busy', 'Eyes busy: no skills');
 // the first lean is safe for 6 s
 yoga(); n.lean!.lookT = 0.1; run(T.LEAN_FIRST_SAFE_SEC - 0.5); ok(n.lean!.look === 'busy' && n.lean!.bar === 0, `the first lean: no tell in its first ${T.LEAN_FIRST_SAFE_SEC} s`);

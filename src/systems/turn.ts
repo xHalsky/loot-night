@@ -55,7 +55,7 @@ function ready(): boolean {
   const n = N();
   return n.location === 'dungeon' && (n.phase === 'walk' || n.phase === 'mapChoice') && n.clock >= T.TURN_AT && !n.tp
     && !n.still && n.gate == null && !n.fallen && !n.curio && !n.descend && !n.door && !n.floorLoot.some(l => l.hold)
-    && tutQuiet(T.TUT_GAP_SEC) && n.visit.stage === 'idle' && n.monitor === 'rpg' && !n.switching && n.monitorOff <= 0 && !n.game && !n.pre && !n.lap && !n.lean && !n.peeking;
+    && tutQuiet(T.TUT_SPACING_SEC) && n.visit.stage === 'idle' && n.monitor === 'rpg' && !n.switching && n.monitorOff <= 0 && !n.game && !n.pre && !n.lap && !n.lean && !n.peeking;
 }
 
 /** Her answer to the lie: the question has two pills, both the lie. 0 "Done!", 1 "Can't". */

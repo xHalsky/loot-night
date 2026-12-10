@@ -23,7 +23,7 @@ async def night(b, seed, tut):
     pg = await cx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
     ev = lambda js: pg.evaluate(EV, js)
     await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(500)
-    if tut: await ev("Object.assign(L.tut.T, {TUT_GAP_SEC: 1, TUT_POINTER_GAP_SEC: 1}); 0")
+    if tut: await ev("Object.assign(L.tut.T, {TUT_SPACING_SEC: 1, TUT_POINTER_GAP_SEC: 1}); 0")
     await pg.evaluate(GO, 'newGame'); await pg.wait_for_timeout(300); await pg.evaluate(GO, 'skipIntro'); await pg.wait_for_timeout(600)
     await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
     await ev("n.apt.lastVisitEnd = 1e9; n.visit.nextAt = 1e9; n.phoneScript = []; n.dog.next = 1e9; 0")
@@ -58,7 +58,7 @@ async def main():
         # a first map without skulls: path's hover line; skulls on the first map that has them
         cx, pg, ev, errs = await night(b, plain, True)
         await to_map(pg, ev)
-        for _ in range(60):
+        for _ in range(120):   # its hint first (HINT_SEC.path), after A1's clear window (0.247.0)
             if await ev("(L.tut.cur() || {}).id === 'path'"): break
             await pg.wait_for_timeout(100)
         c = await ev("L.tut.cur()")
@@ -72,7 +72,7 @@ async def main():
                 await pg.wait_for_timeout(100)
             if not await to_map(pg, ev): break
             conds = await ev("(n.paths || []).map(c => c.cond || '')")
-            for _ in range(40):
+            for _ in range(80):   # A1 (0.247.0): the map's clear window, then the gap
                 if await ev("(L.tut.cur() || {}).id === 'skulls'"): break
                 await pg.wait_for_timeout(100)
             c = await ev("L.tut.cur()")
@@ -95,7 +95,7 @@ async def main():
         # a first map with skulls: path names them, skulls banked silently with it
         cx, pg, ev, errs = await night(b, skull, True)
         await to_map(pg, ev)
-        for _ in range(60):
+        for _ in range(120):   # its hint first (HINT_SEC.path), after A1's clear window (0.247.0)
             if await ev("(L.tut.cur() || {}).id === 'path'"): break
             await pg.wait_for_timeout(100)
         c = await ev("L.tut.cur()")

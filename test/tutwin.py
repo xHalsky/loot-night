@@ -78,7 +78,7 @@ async def part_a(b):
 
 # ---- Part B: every route counts. Each Lesson with a key, in its trigger state, with the crawl on: the key, the keycap and the
 # arrow's target each pass its done test (the lesson ends done: banked).
-CALM = "n.visit.nextAt=1e9; n.dog.next=1e9; n.phoneScript=[]; n.friendsLeft=0; n.apt.lastVisitEnd=1e9; n.pre=null; n.game=null; n.switching=null; 0"
+CALM = "n.visit.nextAt=1e9; n.dog.next=1e9; n.phoneScript=[]; n.friendsLeft=0; n.apt.lastVisitEnd=1e9; n.pre=null; n.game=null; n.switching=null; g.heroes.forEach(h => { h.hp = 1e5; h.downed = false; }); n.enemies.forEach(e => { e.atk = 0; }); 0"   # A1 (0.247.0): no wipe mid-scenario (its scene would hold every callout)
 SCEN = [
   # id, key to press, setup (JS), arg (JS), cleanup (JS)
   ('skills',  '1',     "n.monitor='rpg'; n.visit.stage='idle'; g.heroes.forEach(h => { h.skillCd = 0; h.cd = [0, 0, 0] }); 0", None, "0"),
@@ -94,7 +94,7 @@ SCEN = [
 ]
 async def part_b(b):
     pg = await boot(b, day=3); ev = E(pg)
-    await ev("L.tut.T.TUT_GAP_SEC = 0; L.tut.T.TUT_POINTER_GAP_SEC = 0; 0")
+    await ev("L.tut.T.TUT_SPACING_SEC = 0; L.tut.T.TUT_POINTER_GAP_SEC = 0; 0")
     for _ in range(6):   # the night's Heads-ups (Thursday has two)
         if await ev("!!L.tut.cur() && L.tut.cur().def.form==='headsup'"): await pg.keyboard.press('Enter')
         await pg.wait_for_timeout(500)
@@ -107,6 +107,10 @@ async def part_b(b):
     for (tid, key, setup, argjs, cleanup) in SCEN:
         d = await ev(f"L.tut.def('{tid}')")
         for route in ('key', 'keycap', 'target'):
+            for _ in range(160):   # A1 (0.247.0): a wipe's scene (thrown out, the respawn) holds every callout; he reads it and goes on
+                if not await ev("!!n.fallen || !!L.tut.clear().scene"): break
+                if await ev("!!n.fallen"): await pg.keyboard.press('Space')
+                await pg.wait_for_timeout(250)
             await ev("L.tut.reset(); L.tut.pin(null); 0"); await ev(CALM); await ev(setup)
             # bank every other callout, so only the one under test can come up (the battle's own `skills` came first)
             await ev(f"L.tut.ids().filter(i => i !== '{tid}').forEach(i => L.tut.did(i)); 0")
@@ -130,7 +134,7 @@ async def part_b(b):
                 if up: break
                 await ev("L.tut.reset(); " + f"L.tut.ids().filter(i => i !== '{tid}').forEach(i => L.tut.did(i)); 0")
             if not up:
-                print('   state:', await ev("JSON.stringify([L.tut.cur() && L.tut.cur().id, L.tut.queue, n.location, n.phase, g.paused, n.scare, n.lean, n.visit.stage, n.visit.kind, n.apt.asleep, !!n.game, !!n.switching, n.monitor, n.pre && n.pre.id, n.floorLoot.length, n.dropQueue && n.dropQueue.length, L.tut.banked('loot'), L.modals()])"), await ev("JSON.stringify(L.tut.log.slice(-2))"))
+                print('   state:', await ev("JSON.stringify([L.tut.clear(), L.tut.cur() && L.tut.cur().id, L.tut.queue, n.location, n.phase, g.paused, n.scare, n.lean, n.visit.stage, n.visit.kind, n.apt.asleep, !!n.game, !!n.switching, n.monitor, n.pre && n.pre.id, n.floorLoot.length, n.dropQueue && n.dropQueue.length, L.tut.banked('loot'), L.modals()])"), await ev("JSON.stringify(L.tut.log.slice(-2))"))
                 check(False, f'{tid} [{route}]: it did not come up in its trigger state'); continue
             await pg.wait_for_timeout(250)
             scale = await ev("L.S.g.timeScale")
@@ -279,7 +283,7 @@ async def part_c(b):
 
     # --- the guard: Esc 0.2 s after a window opens pauses and leaves the window up (a panic pause never declines a call)
     for wid, open_js in (('phone', PHONE), ('lesson', "L.tut.pin('portal'); 0"), ('energy-break', MONSTER)):
-        await ev(QUIET); await ev("L.tut.pin(null); 0"); await pg.wait_for_timeout(400)
+        await ev(QUIET); await ev("L.tut.pin(null); n.curio = null; n.curioAt = null; n.curioPlan = []; if (n.phase === 'curio') n.phase = 'walk'; 0"); await pg.wait_for_timeout(400)   # no curio's card on top (the party lives longer since 0.247.0's test fix)
         await ev(open_js); await pg.wait_for_timeout(120)
         await ev("window.__lnEsc.sync(); 0"); await pg.wait_for_timeout(80)
         await press(pg, wait=120)

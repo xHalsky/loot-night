@@ -1,5 +1,8 @@
 import { T } from '../config/tuning';
-import { stillHolds } from './stills';
+import { stillOn } from './stills';
+import { proOn, proKind } from './prologue';
+import { turnWindowUp } from './turn';
+import { isAway } from './autopilot';
 import { S, N } from '../core/state';
 import { TUT, TUT_GROUPS, type TutDef, type TutGroup, type TutSlot } from '../data/tutorial';
 import { tutBank, tutKeep } from '../ui/prefs';
@@ -17,7 +20,12 @@ import { fmtClock } from '../core/fx';
 //
 // The rules (spec section 2):
 //  1. One at a time; the rest queue by priority: urgent, then Lessons (and Heads-ups), then Pointers.
-//  2. TUT_GAP_SEC between two that aren't urgent; Pointers at most one a TUT_POINTER_GAP_SEC while the night's clock
+//  0. One gate (A1, 0.247.0): nothing shows while a scene owns the screen (tutorialBlocked()); what comes due then waits in
+//     the queue (never dropped, its clocks stopped), and once the scene is gone the screen must be clear for
+//     TUT_AFTER_SCENE_SEC before anything shows. TUT_GAP_SEC (2 s) from one callout closing, a Lesson done or a hint done
+//     to the next opening, every form and the chains too. An urgent one (danger now) skips both, never the scene itself. A queued callout whose target is not on screen when
+//     its turn comes is skipped, not banked: it comes back at its next trigger.
+//  2. TUT_SPACING_SEC between two that aren't urgent; Pointers at most one a TUT_POINTER_GAP_SEC while the night's clock
 //     runs. Callouts in town don't count (the clock is stopped there, nothing presses).
 //  3. A Pointer that can't show within TUT_POINTER_WAIT_SEC of its trigger is dropped and waits for the next trigger.
 //  4. Never over a visit (except that visit's own Lesson), a minigame, the launch, the morning, Excel in front (unless
@@ -65,15 +73,50 @@ export function tutWords(id: string, arg = ''): { title: string; body: string; v
   return { title: d.title, body: d.body, variant: -1, slots: {} };
 }
 let cur: Cur | null = null;
-export const queue: { id: string; at: number; arg: string; hinted?: boolean }[] = [];   // hinted: its hint has run (#302), the text comes now
-let rt = 0, ct = 0, lastEnd = -1e9, lastPtr = -1e9;
+export const queue: { id: string; at: number; arg: string; hinted?: boolean; noTarget?: number }[] = [];   // hinted: its hint has run (#302), the text comes now
+let rt = 0, ct = 0, lastEnd = -1e9, lastPtr = -1e9, lastClose = -1e9, clearT = 0, sceneNow: string | null = null;
 const GUIDED = ['steps', 'clear'];   // the first visit, back to back (no spacing inside)
 let guided = false;
 /** A chain: the next one comes right after the one before it (the first visit; lean in's three), no spacing inside. */
 const PREV: Record<string, string> = { cover: 'lie', back: 'cover', clear: 'steps', lean2: 'lean1', lean3: 'lean2', loot: 'skills' };   // loot: the first drop comes right after the first fight's skills
 const CHAIN_SEC: Record<string, number> = { loot: 90 };
 const endedAt: Record<string, number> = {};
+const skipLogAt: Record<string, number> = {};
 let block: (id: string, d: TutDef) => boolean = () => false;
+let pageScene: () => string | null = () => null;
+/** main.ts: what only the page knows owns the screen (her caught picture, the cuddle's outro). */
+export const setTutScene = (f: () => string | null) => { pageScene = f; };
+let targetOn: (id: string, arg: string) => boolean = () => true;
+/** main.ts: is this callout's target on screen right now (the arrow would find it)? */
+export const setTutTargetOn = (f: (id: string, arg: string) => boolean) => { targetOn = f; };
+
+/** One gate for every callout (A1, 0.247.0; `claude/loot-night-ui-fixes-1210.md`): what owns the screen right now, or null.
+ *  A scene is never interrupted: no callout, Pointer, Heads-up or hint shows while this is set. Fades count as the scene. */
+export function tutorialBlocked(): string | null {
+  const g = S.g, n = g.night;
+  if (proOn()) return proKind() === 'evening' ? 'her evening' : 'the opener';   // her scene frame
+  if (g.screen !== 'night') return g.screen;   // the title, the morning, the results, the cliffhanger
+  if (!n) return 'loading';
+  if (g.paused) return 'pause';
+  if (g.howto || g.voice) return 'the cards before the night';
+  if (launchHolds()) return 'the launch';
+  if (n.scare > 0) return 'caught';
+  if (stillOn()) return 'a still';   // the Gaoler's, the Judgment, the bosses': a read panel (its card waits for a click)
+  if (n.fallen) return n.fallen.kind === 'thrown' ? 'thrown out' : 'the respawn';   // thrown out's card is a read panel too
+  if (n.phase === 'fallen') return 'the wipe';
+  if (n.tp) return 'the town portal';
+  if (n.gate != null) return "the cathedral's doors";
+  if (n.location === 'dungeon' && n.phase === 'exit') return 'the route map opening';   // the floor's door: the party marches out, then the map
+  if (n.location === 'dungeon' && n.phase === 'descend') return 'down the stair';
+  if ((n.fadeIn ?? 0) > 0) return 'the floor fading in';
+  if (n.bossWait && isAway()) return "a boss door's wait";
+  if (n.blink && n.blink.state !== 'open') return 'a microsleep';
+  if (turnWindowUp()) return 'her question';
+  if (n.note?.state === 'open') return 'her note';
+  return pageScene();
+}
+/** The scene that last held the callouts, and how long the screen has been clear since (the dev panel, the tests). */
+export const tutClear = () => ({ scene: sceneNow, clear: clearT });
 /** main.ts: what only the page knows blocks a callout (the inspect window, the plan on the wall, the phone in hand). */
 export const setTutBlock = (f: (id: string, d: TutDef) => boolean) => { block = f; };
 
@@ -119,6 +162,7 @@ function hintCounts(h: Hint): boolean {
 function endHint(how: 'at hint' | 'at ghost' | 'at text' | 'passed by') {
   if (!hint) return;
   const h = hint; hint = null;
+  if (how === 'at hint' || how === 'at ghost') lastClose = rt;   // done during its hint: the player's action (A1's gap)
   tutLog.push({ id: h.id, form: 'hint', clock: fmtClock(h.clock), secs: Math.round(h.t * 10) / 10, how, at: Math.round(h.at * 10) / 10, end: Math.round(rt * 10) / 10 });
   if (tutLog.length > 60) tutLog.shift();
   if (how === 'at text') queue.unshift({ id: h.id, at: rt, arg: h.arg, hinted: true });
@@ -188,7 +232,7 @@ export function tutDid(id: string) {
   if (cur?.id === id) { end('done'); return; }
   if (hint?.id === id) endHint(hint.ghostAt != null ? 'at ghost' : 'at hint');   // done during its hint (#302): its text never shows
   const i = queue.findIndex(x => x.id === id); if (i >= 0) queue.splice(i, 1);
-  endedAt[id] = rt; put(id);
+  endedAt[id] = rt; lastClose = rt; put(id);   // a Lesson done: the next callout waits TUT_GAP_SEC (A1)
 }
 function put(id: string) {
   const b = bank(), d = TUT[id];
@@ -236,6 +280,7 @@ export function tutTests(more: Record<string, Test>) { Object.assign(TESTS, more
 
 /** Rule 4: what it may not show over right now. */
 function blocked(id: string, d: TutDef): boolean {
+  if (sceneNow) return true;   // A1: a scene owns the screen (the clear window after it holds only what opens: updateTutorial)
   const g = S.g, n = g.night;
   if (!n || g.screen !== 'night' || g.paused || g.howto || g.voice || launchHolds() || n.scare > 0) return true;
   const visit = !['idle', 'passing'].includes(n.visit.stage) || !!n.lap;
@@ -253,7 +298,7 @@ const HU_AT20 = new Set(['tonight', 'new_tue', 'new_wed', 'new_thu', 'new_fri', 
 function spacingOk(id: string, d: TutDef): boolean {
   if (d.form === 'headsup') { const h = (N().tutHu ??= { at20: 0, during: 0 }); return HU_AT20.has(id) ? h.at20 < 1 : h.during < 1; }
   if (d.urgent || d.now || inTown() || (guided && GUIDED.includes(id)) || (PREV[id] && rt - (endedAt[PREV[id]] ?? -1e9) < (CHAIN_SEC[id] ?? 30))) return true;
-  if (rt - lastEnd < T.TUT_GAP_SEC) return false;
+  if (rt - lastEnd < T.TUT_SPACING_SEC) return false;
   if (d.form === 'pointer' && clockRuns() && ct - lastPtr < T.TUT_POINTER_GAP_SEC) return false;
   return true;
 }
@@ -285,7 +330,7 @@ export const setTutChime = (f: () => void) => { chime = f; };
 function end(how: string) {
   if (!cur) return;
   const c = cur, d = TUT[c.id], b = bank();
-  cur = null; endedAt[c.id] = rt; kcCheck = null;
+  cur = null; endedAt[c.id] = rt; kcCheck = null; lastClose = rt;   // A1: TUT_GAP_SEC from here to the next one, whatever it is
   if (how === 'closed') suppressed.add(c.id);
   if (how === 'done' && d.form === 'lesson' && d.key && !pinned) ghost = { c, t: T.TUT_FLASH_SEC };   // the keycap flashes once before the callout goes
   const deadNow = dead; dead = []; wrongAt = []; nudgeT = -1; helpOn = false;
@@ -308,9 +353,12 @@ export function tutPin(id: string | null, arg = '') {
 export function updateTutorial(dt: number) {
   const g = S.g;
   if (!live || !g.night || g.screen !== 'night') { if (cur) end('passed'); queue.length = 0; suppressed.clear(); calls.clear(); ghost = null; hint = null; return; }
+  sceneNow = tutorialBlocked();   // A1: the gate, every frame (a pause counts: the screen isn't the player's)
+  if (sceneNow) clearT = 0;
   if (g.paused) return;
   if (pinned) { if (cur) cur.t += dt; return; }
   rt += dt; if (!g.howto && !g.voice && clockRuns()) ct += dt;
+  if (!sceneNow) clearT += dt;
   if (bank().off) { if (cur) end('passed'); queue.length = 0; hint = null; return; }
   calls.clear();
   watch?.(dt);
@@ -323,7 +371,7 @@ export function updateTutorial(dt: number) {
     else if (h.id !== 'skills' && te?.valid && !te.valid(c)) endHint('passed by');   // its moment passed (skills' carries into the next fight)
     else if (h.id === 'skills' && N().phase !== 'battle' && queue.some(q => HINTED.has(q.id) && !q.hinted && q.id !== 'skills')) { parked.skills = h.t; hint = null; }   // out of the fight with `loot` waiting: aside, its time kept
     else {
-      h.shown = !stillHolds() && !cur && hintCounts(h);
+      h.shown = !sceneNow && clearT >= T.TUT_AFTER_SCENE_SEC && !cur && hintCounts(h);
       if (h.shown) {
         h.t += dt;
         if (h.id === 'gear' && h.ghostAt == null && h.t >= T.GHOST_AT_SEC) h.ghostAt = rt;   // the ghost hand (#304), once per showing
@@ -331,8 +379,10 @@ export function updateTutorial(dt: number) {
       }
     }
   }
-  if (stillHolds()) {   // a still (#256, the stills handoff 3) or the doors opening onto one: nothing overlaps it; what was up waits
-    if (cur) {
+  const settling = !cur && clearT < T.TUT_AFTER_SCENE_SEC;   // A1: the screen has only just come back: only an urgent callout (danger now) may open
+  if (sceneNow || (settling && !queue.some(q => TUT[q.id].urgent))) {   // A1: a scene owns the screen (a still, thrown out, her scene frame...), or it has only just gone: nothing overlaps it; what was up waits
+    for (const q of queue) q.at += dt;   // queued, never dropped: a Pointer's wait (rule 3) doesn't run under a scene or in the clear window after
+    if (cur && sceneNow) {
       const c = cur, d = TUT[c.id];
       if (d.form === 'pointer' && c.t >= ptrSec(c.id) / 2) end('shown');   // read enough: banked
       else { cur = null; queue.unshift({ id: c.id, at: rt, arg: c.arg }); tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how: 'waits' }); }
@@ -367,6 +417,8 @@ export function updateTutorial(dt: number) {
   for (const q of order) {
     const d = TUT[q.id];
     if (hint && !d.urgent) continue;   // a hint holds the queue's place: only an urgent callout comes over it (#302)
+    if (settling && !d.urgent) continue;   // A1: the clear window after a scene holds all but an urgent one
+    if (!q.hinted && !d.urgent && rt - lastClose < T.TUT_GAP_SEC) continue;   // A1: TUT_GAP_SEC after the last one closed (a hint's text follows its hint at once); an urgent one (footsteps, her at the door, a wind-up, a hold, the phone) is about danger now: it would miss its moment
     if (HINTED.has(q.id) && !q.hinted) {   // its hint first: silent, so no spacing; one at a time
       if (blocked(q.id, d)) continue;
       queue.splice(queue.indexOf(q), 1);
@@ -375,6 +427,14 @@ export function updateTutorial(dt: number) {
       return;
     }
     if (blocked(q.id, d) || (!q.hinted && !spacingOk(q.id, d))) continue;
+    if (d.target && !targetOn(q.id, q.arg)) {   // A1: its turn came and what it names isn't on screen: skipped, not banked; its next trigger brings it back
+      q.noTarget ??= rt;
+      if (rt - q.noTarget < T.TUT_TARGET_GRACE_SEC) continue;   // a target missing for a frame or two (the phone going down after a call) isn't gone
+      queue.splice(queue.indexOf(q), 1);
+      if (rt - (skipLogAt[q.id] ?? -1e9) > 5) { skipLogAt[q.id] = rt; tutLog.push({ id: q.id, form: d.form, clock: fmtClock(N().clock), secs: 0, how: 'skipped: no target', at: Math.round(rt * 10) / 10, end: Math.round(rt * 10) / 10 }); if (tutLog.length > 60) tutLog.shift(); }
+      continue;
+    }
+    delete q.noTarget;
     queue.splice(queue.indexOf(q), 1);
     if (d.form === 'headsup' && !spacingOk(q.id, d)) continue;
     show(q);
