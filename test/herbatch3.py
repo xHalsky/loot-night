@@ -2,6 +2,7 @@
 # where it belongs (read off the presented grid), nothing of its colours out of place, every grid pixel a flat k x k block.
 #   #356 her questions: the five lean-in faces, anchored to the frame's bottom right, the face by the lean-in's state.
 #   #358 her evening's six faces: each slot's picture 1:1 in the scene frame, the room the opener's own pixels; a live evening through the stage.
+#   #359 caught's rungs (caught, caught_2, caught_3) 1:1 on the caught screen, live; leaving in the doorway for a moment after a visit.
 #   #357 the lap sit: the four faces in the webcam (the view at grid size, drawn over him), the back of her head over the battle.
 # `python3 test/herbatch3.py release` builds a release (every own/ file faked) and checks the code-drawn art shows instead.
 # Stills: test/shots/b3_*.png
@@ -118,6 +119,49 @@ async def evening(pg, ev, k, sheet):
         if await ev("L.prologue.choosing()"): await pg.keyboard.press('1')
         else: await pg.keyboard.press('Enter')
         await pg.wait_for_timeout(250)
+async def caught(pg, ev, k, sheet):
+    for rung in (1, 2, 3):
+        want = ['caught', 'caught_2', 'caught_3'][rung - 1]; got = await ev(f"L.endFrames.caughtArt({rung})")
+        if REL: check(got is None, f'x{k} caught rung {rung}: the release has no picture, the baked faces show ({got})'); continue
+        check(got == want, f'x{k} caught rung {rung}: {want} ({got})')
+        await ev(f"n.catches = {rung - 1}; 0"); await ev(f"n.catches = {rung}; n.scare = 1; 0")
+        for _ in range(40):
+            if await pg.evaluate("()=>document.getElementById('caughtArea').style.display") == 'block': break
+            await pg.wait_for_timeout(50)
+        await pg.wait_for_timeout(1100)
+        kk, grid, bad, back = await grid_of(pg)
+        src = np.asarray(Image.open(SC + want + '.png').convert('RGB')); eq = (grid == src).all(-1)
+        check(eq.mean() > 0.8, f'x{k} caught rung {rung}: {want}.png 1:1 on the caught screen ({eq.mean():.0%} of the frame; WE NEED TO TALK. and its line over it)')
+        check(not bad.any(), f'x{k} caught rung {rung}: every grid pixel a flat {k}x{k} block')
+        sheet.append((f'caught_{rung}', back))
+        for _ in range(60):
+            if await pg.evaluate("()=>document.getElementById('caughtArea').style.display") != 'block': break
+            await pg.mouse.click(640, 360); await pg.wait_for_timeout(200)
+    await ev("n.catches = 0; n.scare = 0; 0")
+async def leaving(pg, ev, k, sheet):
+    await ev("n.apt.lastVisitEnd = 1e9; n.mood = 0; 0"); await pg.evaluate(GO, ['dbgVisit', 'peek'])
+    for _ in range(150):
+        if await ev("n.visit.stage === 'in'"): break
+        await pg.wait_for_timeout(100)
+    await pg.wait_for_timeout(1500)
+    await ev("n.visit.t = 0.01; 0")
+    seen = None
+    for _ in range(40):
+        d = await ev("(()=>{const d=L.doorSprite(); return d && {id:d.id,x:d.x,y:d.y}})()")
+        if d and d['id'] == 'her_leaving': seen = d; break
+        if await ev("n.visit.stage") == 'idle' and d is None and REL: break
+        await pg.wait_for_timeout(30)
+    if REL: check(seen is None, f'x{k}: the release: she goes as before, no leaving picture'); return
+    check(seen is not None, f'x{k}: leaving shows in the doorway as she goes ({seen})')
+    if not seen: return
+    await pg.wait_for_timeout(120); kk, grid, bad, back = await grid_of(pg)
+    spr = sprite(f'{H}her_leaving.png'); same, vis = match(grid, spr, seen['x'], seen['y'])
+    check(same > vis * 0.88, f'x{k}: her_leaving.png 1:1 in the doorway ({same} of {vis} px; her speech bubble covers her crown)')
+    m = np.zeros((360, 640), bool); h, w = spr.shape[:2]; m[seen['y']:seen['y'] + h, seen['x']:seen['x'] + w] = spr[..., 3] >= 128
+    check(not (bad & m).any(), f'x{k}: leaving flat {k}x{k} blocks')
+    sheet.append(('leaving', back))
+    await pg.wait_for_timeout(1200)
+    check(await ev("L.doorSprite() === null || L.doorSprite().id !== 'her_leaving'"), f'x{k}: then she is gone, as before')
 async def main():
     os.makedirs('test/shots', exist_ok=True)
     url = 'file://' + os.path.abspath('dist/index.html')
@@ -141,6 +185,8 @@ async def main():
             check(await ev("g.screen === 'night' && !!n"), f'x{k}: in a night')
             await leanin(pg, ev, k, sheet)
             await lapsit(pg, ev, k, sheet)
+            await caught(pg, ev, k, sheet)
+            await leaving(pg, ev, k, sheet)
             await evening(pg, ev, k, sheet)
             if k == 2 and not REL:
                 for name, back, *im in sheet: (im[0] if im else Image.fromarray(back)).save(f'test/shots/b3_{name}_x2.png')

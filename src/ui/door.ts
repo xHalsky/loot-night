@@ -16,6 +16,16 @@ const DOOR_IDS = DOOR_POSES.map(doorSpriteId);
 type HallPose = 'hallway_far' | 'hallway_near' | 'hallway_caught';
 const HALL_IDS = ['her_hallway_far', 'her_hallway_near', 'her_hallway_caught'];
 const LAP_IDS = LAP_FACES.map(lapSpriteId);
+/** Leaving (0.255.0, #359): when a visit ends from the doorway she shows her back and a wave for HER_LEAVE_POSE_SEC, view only (the rules
+ *  ended the visit already; the door's shut sound has played). Not when she sits on your lap or goes to a cuddle. Only with her sprite. */
+let lastStage = 'idle', leaveAt = -1, leaving = false;
+function leavingNow(t: number): boolean {
+  const n = S.g.night, st = n?.visit.stage ?? 'idle';
+  if (lastStage === 'in' && st === 'idle' && n && !n.lap && !onLap() && n.game?.kind !== 'cuddle' && spriteArt?.ready(['her_leaving'])) leaveAt = t;
+  if (st !== 'idle' || !n) leaveAt = -1;
+  lastStage = st;
+  return leaveAt >= 0 && t - leaveAt < T.HER_LEAVE_POSE_SEC;
+}
 const HALL_FEET = { far: [14, 78], near: [27, 140] };   // the feet's column and row in each canvas (near and caught alike)
 // where her feet stand in the hallway picture (canvas x): far, clear of the right wall (its floor line is at x 215 at her depth, 0.244.0); near, at your door
 const HALL_X = { far: 180, near: 214 };
@@ -25,7 +35,7 @@ export const setDoorSpriteArt = (a: typeof spriteArt) => { spriteArt = a; };
 let inSince = -1;   // when she came into the doorway (the panel's clock): the peek pose while she checks (view only)
 /** Her sprite in the doorway this frame (0.238.0, #338): which pose, where its canvas sits and what clips it, in her panel's grid px.
  *  The panel draws it raw over its dither (render/page/her.js); null while the code-drawn her shows (no sprites: a release build). */
-export interface DoorSprite { id: string; img: HTMLImageElement; pose: DoorPose | HallPose | 'lap'; x: number; y: number; clip: [number, number, number, number]; hole: [number, number, number, number] | null }
+export interface DoorSprite { id: string; img: HTMLImageElement; pose: DoorPose | HallPose | 'lap' | 'leaving'; x: number; y: number; clip: [number, number, number, number]; hole: [number, number, number, number] | null }
 let doorSprite: DoorSprite | null = null;
 export const doorSpriteNow = () => doorSprite;
 /** The shower daydream's picture this frame (0.243.0, #344): its centre and the bubble's radius in her panel's grid px, and how thick
@@ -71,7 +81,8 @@ export function drawDoor(c: CanvasRenderingContext2D) {
   c.fillStyle = '#1d1d23'; c.fillRect(X0 - 6, TOP - 6, DW + 12, BOT - TOP + 6);       // frame
   const stage = n?.visit.stage ?? 'idle';
   const H = BOT - TOP;
-  if (stage === 'in') {
+  leaving = leavingNow(t);
+  if (stage === 'in' || leaving) {
     // the lit hallway behind her: back wall, skirting, floorboards in perspective
     const g = c.createLinearGradient(0, TOP, 0, BOT); g.addColorStop(0, '#ffe2aa'); g.addColorStop(1, '#f0b874');
     c.fillStyle = g; c.fillRect(X0, TOP, DW, H);
@@ -83,7 +94,13 @@ export function drawDoor(c: CanvasRenderingContext2D) {
     for (let i = -4; i <= 4; i++) { c.beginPath(); c.moveTo(X0 + DW / 2 + i * 12, FY); c.lineTo(X0 + DW / 2 + i * 34, BOT); c.stroke(); }
     c.fillStyle = '#2a2a31'; c.fillRect(X0, TOP, 20, H);
     const v = n!.visit;
-    if (!onLap()) {   // on your lap (#86) she's in the room with you, not in the doorway
+    if (leaving) {   // her back and a wave (0.255.0): the doorway canvas, her feet where they stood
+      const gx = Math.round((X0 + DW / 2 + 4 + OFF) / 2) - DOOR_SPRITE.feetCol, gy = Math.round((BOT - 6) / 2) - DOOR_SPRITE.feetRow;
+      c.save(); c.beginPath(); c.rect(X0, TOP, DW, H); c.clip();
+      c.fillStyle = 'rgba(60,30,10,.35)'; c.beginPath(); c.ellipse((gx + DOOR_SPRITE.feetCol) * 2 - OFF, BOT - 6, 30, 6, 0, 0, Math.PI * 2); c.fill();
+      c.restore();
+      doorSprite = { id: 'her_leaving', img: spriteArt!.img('her_leaving')!, pose: 'leaving', x: gx, y: gy, clip: [(X0 + OFF) / 2, (X0 + DW + OFF) / 2, TOP / 2, BOT / 2], hole: null };
+    } else if (!onLap()) {   // on your lap (#86) she's in the room with you, not in the doorway
     const look = herLook(v.bed ? 'night' : v.from ?? 'tv');   // come to bed: your hoodie (#89); the set and her gifts (#90, #91)
     const face = herFace(v, n!.catches, n!.mood, t);
     const lean = v.result === 'look' || v.kind === 'tease';   // her tease (#85): she leans on the frame (Paweł's poses come later)
@@ -177,7 +194,7 @@ export function drawDoor(c: CanvasRenderingContext2D) {
 export function webcamSide(): { door: number[] | null; strip: number[]; bubbles: number[][] | null } {
   const n = S.g.night;
   const stage = n?.visit.stage ?? 'idle', gap = (n?.peek ?? 0) * DW * T.PEEK_CRACK_MAX;
-  const door = stage === 'in' ? [OFF + X0, OFF + X0 + DW, TOP, BOT] : gap > 0.5 ? [OFF + X0 + DW - gap, OFF + X0 + DW, TOP, BOT] : null;
+  const door = stage === 'in' || leaving ? [OFF + X0, OFF + X0 + DW, TOP, BOT] : gap > 0.5 ? [OFF + X0 + DW - gap, OFF + X0 + DW, TOP, BOT] : null;
   let bubbles: number[][] | null = null;
   if (daydreaming()) { const bob = Math.sin(performance.now() / 1000 * 1.6) * 2; bubbles = [[OFF + 132, 196 + bob, 70], [OFF + 180, 382 + bob, 5], [OFF + 188, 350 + bob, 7], [OFF + 180, 300 + bob, 10]]; }
   return { door, strip: [OFF + X0 - 10, OFF + X0 + DW + 10, BOT, BOT + 7], bubbles };
@@ -273,7 +290,7 @@ function daydreaming(): boolean {
   const n = S.g.night;
   if (!n) return false;
   const a = n.apt;
-  return a.activity === 'shower' && a.moving <= 0 && !n.headset && n.visit.stage === 'idle' && n.peek <= 0 && !n.peeking;
+  return a.activity === 'shower' && a.moving <= 0 && !n.headset && n.visit.stage === 'idle' && !leaving && n.peek <= 0 && !n.peeking;   // not while she is still in the doorway, leaving (0.255.0)
 }
 function daydream(c: CanvasRenderingContext2D, t: number) {
   const n = S.g.night!;

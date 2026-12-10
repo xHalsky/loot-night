@@ -9,8 +9,17 @@ export const MORNING_ART: Record<string, MorningArt> = {
   red: { id: 'morning_red', summary: 'left' },   // the intro's living room: the TV left, the lamp right, her face on the right
   unplugged: { id: 'morning_unplugged', summary: 'right' },
 };
-/** One caught picture for every rung (1st, 2nd, 3rd and later). */
+/** The first catch's picture (0.207.0). */
 export const CAUGHT_ART = 'caught';
+/** A picture per rung (batch 3, 0.255.0, #359): the 1st catch of a night `caught`, the 2nd `caught_2` (glaring), the 3rd and later
+ *  `caught_3` (pointing mid-shout); same framing, caught's own 14 colours. */
+export const CAUGHT_RUNGS = ['caught', 'caught_2', 'caught_3'] as const;
+/** The still a rung shows: its own, else the first catch's (an own/ caught.png alone covers every rung, as before), else none (the
+ *  baked faces). */
+export const caughtArtFor = (rung: number, has: (id: string) => boolean): string | null => {
+  const own = CAUGHT_RUNGS[Math.max(0, Math.min(2, rung - 1))];
+  return has(own) ? own : has(CAUGHT_ART) ? CAUGHT_ART : null;
+};
 /** Her two starting selfies (0.221.0; fan-service step 5): the photo key's first word -> the still it shows and where its bubble crop
  *  (74 x 54, the photo at its own pixel size) starts in the 180 x 240 picture. Every jersey variant ('jersey:fury', ...) shows the
  *  hoodie picture: an AI picture cannot wear her gifts. Without a picture the code-drawn selfie shows, with its own crops. */

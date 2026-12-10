@@ -47,7 +47,7 @@ bangs, green eyes, pink clip). The existing AI pictures are all her new look alr
 
 ## 3. The sets and their status
 
-**Doorway (built 0.238 to 0.242):** stand_neutral, stand_smile, stand_pout, plate, tease_lean, tease_stretch, blown_kiss,
+**Doorway (built 0.238 to 0.242; `leaving` 0.255):** stand_neutral, stand_smile, stand_pout, plate, tease_lean, tease_stretch, blown_kiss,
 come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt. **`leaving`: batch 3.**
 
 **Hallway (built 0.241, 0.244):** hallway_far, hallway_near, hallway_caught.
@@ -180,3 +180,11 @@ head bob (1 door px) moves only his silhouette's dither under her arm; her pictu
 `EVENING_ART` (`data/sceneArt.ts`; laughing's file is `evening_laugh`). Checked: each differs from `intro_scene_default` only inside
 164..261 x 1..123, in its 15 colours. Fallback: the opener's two. On the way: the scene frame's cache keyed on whether a picture was
 there, not which (#361, fixed here).
+
+**0.255.0, caught's rungs and leaving (#359).** `caught_2` (glaring) for the second catch of a night, `caught_3` (pointing mid-shout) for
+the third and later, framed as `caught.png` in its 14 colours (`CAUGHT_RUNGS`, `caughtArtFor` in `data/sceneArt.ts`); a rung without
+its picture shows `caught`, else the baked faces (so an own/ `caught.png` alone still covers every rung). `her_leaving.png` (her back, a
+wave; the doorway canvas and feet line): when a visit ends from the doorway, the doorway stays open with her in it for
+`HER_LEAVE_POSE_SEC` (0.9 s, view only), then she is gone as before. Not when she sits on your lap or goes to a cuddle; the shower
+daydream waits until she is gone. The door's shut sound plays when the rules end the visit, as before, so it sounds as she turns to go
+(my call; moving the sound would touch the rules' file). A release (no sprite) shows no leaving pose.

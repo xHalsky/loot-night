@@ -63,3 +63,10 @@ are **AI placeholders**, the two of them on the couch with four faces, snapped t
 pictures' two greys, as the opener's). Drawn 1:1, never recoloured. Each has a **fallback**: the release does not wait for their
 `own/` files and shows the cuddle window over the dimmed battle; it is refused if their bytes are in the bundle. All four must be in
 for the picture to show (no mixing of placeholder and own faces). Which face shows when: `docs/design/her.md`, the cuddle minigame.
+
+## Batch 3 (0.254.0, 0.255.0)
+
+`placeholder/evening_neutral.png`, `_laugh`, `_sleepy`, `_teasing`, `_tired`, `_upset` (410 x 242, the opener's picture with only her head
+redrawn, its 15 colours) and `placeholder/caught_2.png`, `caught_3.png` (640 x 360, framed as `caught.png`, its 14 colours) are **AI
+placeholders** with fallbacks (the opener's pictures; the first caught picture or the baked faces). Which slot or rung shows which:
+`src/data/sceneArt.ts` (`EVENING_ART`, `CAUGHT_RUNGS`).

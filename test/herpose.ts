@@ -20,7 +20,8 @@ const CASES: [string, Record<string, unknown>, number, string][] = [
   ['anything not listed (a cuddle ask)', { kind: 'cuddle', result: 'ask' }, 0, 'ask'], ['anything not listed', { kind: 'peek', result: 'none' }, 2, 'stand_neutral'],
 ];
 for (const [what, o, t, want] of CASES) { const got = doorPose(V(o), t, 1); ok(got === want, `${what}: ${want} (${got})`); }
-ok(DOOR_POSES.length === 14 && !DOOR_POSES.includes('leaving' as never) && !DOOR_POSES.includes('leaving_2' as never), '14 poses; leaving and leaving_2 (failed, front views) are not in the build');
+ok(DOOR_POSES.length === 14 && !DOOR_POSES.includes('leaving' as never) && !DOOR_POSES.includes('leaving_2' as never), '14 poses in the table; batch 1\'s leaving and leaving_2 (failed, front views) are not; batch 3\'s leaving is drawn apart (0.255.0)');
+ok(AI_PLACEHOLDERS.includes('her_leaving'), 'leaving (batch 3): an AI placeholder');
 ok(DOOR_POSES.every(p => DOOR_HEAD[p]), 'every pose has its head anchor (the emote)');
 ok(HER_SPRITE_PAL.length === 24 && JSON.stringify(HER_SPRITE_PAL) === JSON.stringify(JSON.parse(readFileSync('docs/design/her-sprites-palette.json', 'utf8'))), 'her 24 colours: the same set as the pass wrote');
 ok(DOOR_POSES.every(p => HER_SPRITE_IDS.includes(`her_${p}`) && AI_PLACEHOLDERS.includes(`her_${p}`)), 'every doorway sprite is an AI placeholder');

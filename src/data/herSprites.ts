@@ -7,7 +7,8 @@
 export const HER_SPRITE_PAL = ['#101012', '#18171c', '#1f1f23', '#26272a', '#40312b', '#343438', '#46484b', '#61453b', '#815b4e', '#707074',
   '#a16d5d', '#ab8671', '#909298', '#c5826f', '#cf937b', '#e59f84', '#e1a78c', '#b0b6be', '#d6b58f', '#f1b192', '#f5b899', '#f5bd9e', '#d1d4da', '#f1f2f6'];
 
-/** The doorway poses (batch 1). `leaving` and `leaving_2` failed (front views) and are not in the build: she leaves as before. */
+/** The doorway poses (batch 1). `leaving` and `leaving_2` failed (front views); batch 3's `leaving` (her back, a wave) is drawn apart
+ *  from this table, for a moment after a visit ends (ui/door.ts, 0.255.0). */
 export const DOOR_POSES = ['stand_neutral', 'stand_smile', 'stand_pout', 'plate', 'tease_lean', 'tease_stretch', 'blown_kiss', 'come_to_bed',
   'towel', 'peek_around', 'ask', 'suspicious', 'tea', 'hurt'] as const;
 export type DoorPose = typeof DOOR_POSES[number];

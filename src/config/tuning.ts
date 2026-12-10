@@ -577,6 +577,7 @@ export const T = {
   END_CUE_SEC: 3.5,               // her activity ends with a sound this long before she moves
   SNACK_GLANCE_SEC: 1.4,
   HER_PEEK_POSE_SEC: 1.0,
+  HER_LEAVE_POSE_SEC: 0.9,      // view only (0.255.0, #359): after a visit she shows `leaving` (her back, a wave) in the doorway this long, then goes as before
   DAYDREAM_FOG: [0.12, 0.62] as [number, number],   // the daydream picture's fog (0.243.0, view only): the dither's share at the shower's start and its end; cleared as the water stops         // her doorway sprite (0.238.0, view only): a peek shows her peeking round the frame this long as she checks, then standing          // T5: from Thursday she looks up at your desk this long as she comes in on a snack run (the cans check)
   SNACK_TAKE_SEC: 3, SNACK_HEAL: 0.2, SNACK_PASS_MOOD: -5, SNACK_IGNORE_MOOD: 3, SNACK_FAIL_MOOD: 8,   // fail = cans in sight: she takes one
   CHAT_QUESTIONS: 3, CHAT_ASK_SEC: 5,

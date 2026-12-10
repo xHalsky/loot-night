@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.255.0 (2026-12-10)
+
+Her sprites, batch 3: caught's second and third pictures, and leaving (#359). Pawel decided: two more caught pictures (glaring;
+pointing mid-shout) and `leaving` (her back, a wave).
+
+- Caught: `caught_2` for the second catch of a night, `caught_3` for the third and later; the first stays `caught`. A rung without its
+  picture shows `caught`, else the baked faces.
+- `her_leaving` (the doorway canvas, her shared 24): when she leaves after a visit she shows it for `HER_LEAVE_POSE_SEC` (0.9 s, view
+  only, `tuning.ts`), the doorway still open behind her, then goes as before. Not off your lap or into a cuddle; the shower daydream
+  waits for her to be gone (found by `test/doorsprites.py`). The door's shut sound still plays as the rules end the visit (my call).
+- In `PLACEHOLDER_ART` and `AI_PLACEHOLDERS` (`caught_2`, `caught_3`: fallback the first picture or the baked faces; `her_leaving`: she
+  goes as before). A release shows the code's.
+
+Art and view only: seeded sims byte for byte the same. `npx tsc` clean; `npm test` 77 of 77; `test/herbatch3.py` both modes (each rung
+1:1 live on the caught screen and flat; leaving 1:1 in the doorway, then gone); `doorsprites.py`, `caught.py`, `lapsit.py` pass.
+
 ## 0.254.0 (2026-12-10)
 
 Her sprites, batch 3: her evening's six missing faces (#358). Pawel decided: the six faces as edits of the opener's picture.
