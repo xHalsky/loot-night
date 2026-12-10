@@ -104,7 +104,7 @@ the floor map now, so the stake stays in sight down here). The city's bottom-lef
 
 **The side panel** (140 × 232 on the grid, drawn by the redesign's renderer since 0.61: `livePanelAll` in
 `src/render/page/live.js` from the view in `src/render/rpgView.ts`; grid doc §5, §6b). In the dungeon: four party cards
-(portrait in a 1 px class-colour outline that hugs the art, short name, "L5" (dropped when it would touch the power, #305), power, a thin XP line, a red "!" when a hero falls behind, never on a
+(portrait in a 1 px class-colour outline that hugs the art, short name, "L5" (dropped when it would touch the power, #305), power, a thin XP line, a red "!" while the bag holds an upgrade for him (the bag's ▲ test, #353), never on a
 downed one; no HP);
 click one to select it, drop an item on one to equip it. The selected hero: an engraved strip ("DUTCH Knight
 ◆44"), a 3 × 2 gear grid (weapon, helm, armor / boots, ring, trinket; power in the corner) and the six stats with the
@@ -631,7 +631,7 @@ webcam (#103): "Headset" and what it does; there is no ring or label of its own.
 - **The drink key is G** (0.66; decisions 2026-11-19): G for Goblin, the keycap is drawn on the Drink button and the
   keyboard's G key lights up. M was for Monster. G was free (F is the Priest's ultimate, H the headset).
 - **HP only on the sprites and the skill-bar portraits** (0.45): one value in one place; the party cards show what
-  you decide gear with (level, power, "needs gear").
+  you decide gear with (level, power, the "!" when the bag has something for him).
 - **Item windows over the party block, and they slow nothing** (0.46, #49): the fight used to slow to 30% while one
   was open, a crutch from when the bag sat in a separate panel and looking at it meant looking away; it also let you
   slow a boss fight on purpose. Now the window covers only the party and gear (its Equip buttons replace them), the

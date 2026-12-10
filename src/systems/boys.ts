@@ -1,7 +1,7 @@
 import { canWear } from './gear';
 import { T } from '../config/tuning';
 import { textIn } from './texts';
-import { S, type Night, type Item } from '../core/state';
+import { S, type Night, type Item, type Hero } from '../core/state';
 import { pick, rand } from '../core/rng';
 import { maxHp, heroPower } from './stats';
 import { BOYS_LINES, BOYS_MOVED, BOYS_ONCE, type BoysTrigger } from '../data/boys';
@@ -55,8 +55,16 @@ export function boysSay(trigger: BoysTrigger): boolean {
   post(line);
   return true;
 }
+/** An item that would raise this hero's power: identified, his to wear, and it adds Power in its slot. The one test the bag's
+ *  green arrow and the "!" on a hero's portrait both use (B3, #353), so the two always agree. */
+export function upgradesHero(h: Hero, it: Item): boolean { return it.identified && canWear(h, it) && heroPower(h, { [it.slot]: it }) > heroPower(h); }
 /** An item that would raise someone's power (the bag's upgrade arrow). */
-export function isUpgradeForSomeone(it: Item): boolean { return it.identified && S.g.heroes.some(h => canWear(h, it) && heroPower(h, { [it.slot]: it }) > heroPower(h)); }
+export function isUpgradeForSomeone(it: Item): boolean { return S.g.heroes.some(h => upgradesHero(h, it)); }
+/** The "!" on a hero's portrait (B3, #353): the bag holds an item that is an upgrade for him, by the arrow's own test. A downed hero
+ *  has none (#235). `except`: the bag entry in the hand (its cell shows no arrow while it is lifted, so it does not count). */
+export function bagUpgradeFor(h: Hero, except: string | null = null): boolean {
+  return !h.downed && S.g.bag.some(e => e.kind === 'item' && e.id !== except && upgradesHero(h, e.item));
+}
 /** A hero went down this run: a banked run is not a clean one. */
 export function boysNoteDown() { const p = P(); if (p) p.downRun = S.g.night?.run ?? null; partyNote('revive'); partySay('DOWN'); }   // ...and one more revive owed: Lance's count (#248)
 /** The run is banked: a clean one (nobody went down) gets Lance's line. */

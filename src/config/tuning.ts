@@ -439,7 +439,6 @@ export const T = {
   DISCARD_CONFIRM_FROM: 3,        // discard by drag or T (#257): an item of this rarity index (RARITIES: 3 = epic) or above, or an unidentified one, asks first; the rest go at once
   TRASH_CLAP_SEC: 0.35,           // the bag's trash can (#148): its lid claps shut over this long after an item goes in
   POWER_PER_ILVL: 10,             // item power = 10 x item level x rarity multiplier; hero Power = average of 6 slots
-  POWER_BEHIND: 0.85,             // a hero under this share of the party's best Power gets a 'needs gear' tag
   DROP_WAIT_SEC: 8,
   BOSS_DROPS: 3, VAULT_DROPS: 5,
   RARITY_WEIGHTS: [68, 28, 3.3, 0.55, 0.018],   // 1.9: a rare or better about every 30 s of combat (was 60/25/10/4/1: every 12 to 16 s). D5 (#279): legendary 0.15 to 0.04 (about 3 a week by chance; 1 or 2 with the night-2 one)

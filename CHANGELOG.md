@@ -3,6 +3,24 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.250.0 (2026-12-10)
+
+The "!" on a portrait (B3, #353; `claude/loot-night-ui-fixes-1210.md`). Pawel: a red "!" sometimes shows on a hero when the bag holds
+nothing better for him; it looks like a bug, and a badge you cannot act on teaches the wrong thing.
+
+- **Was:** the "!" showed when a hero's power was under 85% of the party's best (`POWER_BEHIND`), whatever the bag held. It
+  disagreed with the bag's green ▲ whenever a hero lagged with nothing for him in the bag (Pawel's case), whenever he had an
+  upgrade waiting but was not 15% behind, and it never moved when the bag changed.
+- **Now:** one test, `upgradesHero` (identified, his to wear, adds Power in its slot), used by the ▲ on a bag cell and by the "!".
+  A hero has the "!" only while the bag holds an item that is an upgrade for him. A downed hero has none (as before, #235). The item
+  in your hand does not count (its cell shows no arrow while it is lifted). `POWER_BEHIND` is gone from `tuning.ts`.
+- New `test/badge.ts`: a seeded run of 400 gear changes (drops, some unidentified, maps and feathers, equips, bins, heroes down and
+  up, a tidy-up that must leave no "!" anywhere). Every step, for every hero, the "!" equals the rule written out again, and a "!"
+  is on a portrait exactly when an arrow is on a cell. On seeds 1 to 3 the old rule disagreed with the new one on 311 to 487 steps.
+- Stills: `docs/review/partycard/b3_*` (no upgrade: none; a mage's staff: Hudzor only; Hudzor down: none).
+
+View only: seeded sims byte for byte the same. `npx tsc` clean; `npm test` 77 of 77.
+
 ## 0.249.0 (2026-12-10)
 
 Thinner party portrait outlines (B1, #351; `claude/loot-night-ui-fixes-1210.md`). Pawel: the outlines are too thick, so the equip glow

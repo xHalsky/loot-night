@@ -243,8 +243,10 @@ multiplier, the same scale that sets its stats (unidentified items count as 0 un
 Power is the average of their 6 slots, an empty slot counting as 0, so filling an empty slot matters as much
 as upgrading. Shown as ◆ on the party cards (next to the level), in the selected hero's header, on every slot, on
 bag items, and in item tooltips as one line on the Power change for the selected hero ("▲ +4 power for
-Dutch (Knight)"). Sell prices show in the Merchant's window, not in tooltips. A hero under `POWER_BEHIND` (85%) of the party's best gets a pulsing red "!" on
-their party card: they deserve the next good item.
+Dutch (Knight)"). Sell prices show in the Merchant's window, not in tooltips. A hero gets a red "!" on his party card only while the bag holds an item that is an
+upgrade for him, by the same test as the bag's green ▲ (`upgradesHero`, `systems/boys.ts`), so the two always agree (B3, #353; it used to
+show when his power fell 15% behind the party's best, which nothing in the bag answered). Never on a downed hero; not while the
+only upgrade is the item in your hand (its cell shows no arrow then either). `npx tsx test/badge.ts` checks it over a seeded run.
 
 **Gear** (the side panel, #49). Four party cards (level, power, a thin XP line; no HP); click one to show its gear:
 a 3 × 2 grid (weapon, helm, armor / boots, ring, trinket; an empty slot shows a faint icon, his class's own shape for
