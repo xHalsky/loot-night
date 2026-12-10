@@ -66,6 +66,22 @@ const LWALLS = [
   [80, 84, 98, 84, 36, 47], [112, 84, 136, 84, 40, 47], [70, 85, 70, 99, 36, 47], [70, 101, 70, 108, 40, 47], [70, 108, 96, 108, 40, 47],
 ].map((w) => ({ a: [w[0], w[1]], b: [w[2], w[3]], z0: typeof w[4] === 'number' ? w[4] : 0, z1: typeof w[5] === 'number' ? w[5] : 47, mirror: w[4] === 'mirror' }));
 const MIRROR = { x0: 98, x1: 121, y: 108, z0: 2, z1: 34 };
+// the painted apartment (0.263.0, #371; render/leanPano.ts): a first-bounce hit on static geometry takes its colour from the painting,
+// marked in idx with PANO_K and its RGB in LEANBUF.pano; dithered to the lean's 24 in screen space at compose (BAYER8, PANO_DITHER levels
+// either way, a luminance-weighted nearest colour through a 32-level LUT). What changes stays the code's: the door leaves, the activity's
+// boxes (the pocket door, foam and water, the candles), the lamp shades' glow, the TV's screen, the mirror's glass and all seen in it.
+const PANO_K = 999, PANO_DITHER = 11;
+let PANO_LUT = null;
+function panoLut() {
+  if (PANO_LUT) return PANO_LUT;
+  const L = new Uint8Array(32768);
+  for (let r = 0; r < 32; r++) for (let g = 0; g < 32; g++) for (let b = 0; b < 32; b++) {
+    const R0 = r * 8 + 4, G0 = g * 8 + 4, B0 = b * 8 + 4; let bd = 1e9, bi = 0;
+    for (let i = 0; i < LEAN_RGB.length; i++) { const q = LEAN_RGB[i], dr = q[0] - R0, dg = q[1] - G0, db = q[2] - B0, dd = dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11; if (dd < bd) { bd = dd; bi = i; } }
+    L[(r << 10) | (g << 5) | b] = bi;
+  }
+  return (PANO_LUT = L);
+}
 const LCEIL = 47;
 // furniture: [x0, y0, x1, y1, z0, z1, material, opts]; the scene adds what the activity needs (lean state)
 // the couch (and the chips bowl on its near armrest) moved along the room from the plan's y 130 so its back hides her where she sits
@@ -86,6 +102,7 @@ const LBOX = [
 ].map((b) => ({ r: [b[0], b[1], b[2], b[3]], z0: b[4], z1: b[5], m: b[6], ...(b[7] || {}) }));
 // floor overlays (material by area): the hallway runner, the living room's rug
 const LFLOOR = [{ r: [74, 91, 136, 101], m: 'runner' }, { r: [12, 116, 56, 152], m: 'rug' }];
+const LBOX_SET = new Set(LBOX);   // the fixed furniture: the painting has it (0.263.0)
 
 // what the activity puts in the scene: lights, the doors' angles, props, her
 function leanScene(act, stage, o = {}) {
@@ -191,6 +208,12 @@ function trace(S, C, o, d, t0, rows, out, bounce, extra) {
     const t = best, px = o[0] + d[0] * t, py = o[1] + d[1] * t, pz = C.z + kz * (t0 + t);
     if (hit.kind === 'wall' && hit.w.mirror && bounce === 0 && extra.mirror && pz >= MIRROR.z0 && pz <= MIRROR.z1 && px >= MIRROR.x0 + 0.6 && px <= MIRROR.x1 - 0.6) {
       mirRows.push(y); mirO = [px, py, t0 + t]; out.mir[y] = 1; continue;
+    }
+    const T = bounce === 0 ? extra.pano : null;
+    if (T && (hit.kind === 'floor' || hit.kind === 'ceil' || (hit.kind === 'wall' && !hit.w.door) || (hit.kind === 'box' && LBOX_SET.has(hit.b) && !hit.b.glow && !(hit.b.tv && hit.face === 1)))) {
+      const dd = extra.panoEye[0] - px;   // the painting looks down the hallway (-x): depth, and its right is -y
+      if (dd > 0.3) { const qx = Math.round(T.cx + T.f * (extra.panoEye[1] - py) / dd), qy = Math.round(T.hy - T.f * (pz - extra.panoZ) / dd);
+        if (qx >= 0 && qx < T.w && qy >= 0 && qy < T.h) { const i = (qy * T.w + qx) * 4; out.idx[y] = PANO_K; out.pano[y] = (T.d[i] << 16) | (T.d[i + 1] << 8) | T.d[i + 2]; out.depth[y] = t0 + t; continue; } }
     }
     out.idx[y] = shadeHit(S, hit, px, py, pz, d, out.sx, y, extra);
     out.depth[y] = t0 + t;
@@ -452,7 +475,7 @@ POSES.bathLeg = { view: 'front', head: null, tr: [0.05, 0.05, 0.05], fit: 'bath'
 // what the closer framing aims at (focus): plan x, y, z
 const FOCUS_AIM = { yoga: [[22, 114, 20], [17, 116, 7], [22, 112, 2.5]], couch: [30.5, 134.5, 15], bath: [40, 93, 11], kitchen: [114.5, 66, 27], mask: [48, 91.5, 19], mirror: [15, 64.5, 23] };
 
-const LEANBUF = { idx: null, depth: null, fx: null, fy: null, raw: null };
+const LEANBUF = { idx: null, depth: null, fx: null, fy: null, raw: null, pano: null };
 // the tub's near rim (LBOX's foot end: its inner edge x 44.5, its top z 10): the bath picture's foam sits on it (batch 4, 0.259.0)
 const TUB_RIM = [44.5, 10];
 // Her sprites (0.239.0, #339; docs/design/her-sprites.md): for an activity with its whole set (o.art: frame -> {img, ax, ay, mode}), she
@@ -495,7 +518,7 @@ let LEAN_CANVAS = null;
 // o: { act, stage, u (the lean, 0..1), slit (px), focus, mirror: 'off' | 'clear' | 'fog', look, t, grid }
 function drawLean(o) {
   const W = LEAN.W, H = LEAN.H;
-  if (!LEAN_CANVAS) { LEAN_CANVAS = document.createElement('canvas'); LEAN_CANVAS.width = W; LEAN_CANVAS.height = H; LEANBUF.idx = new Int16Array(W * H); LEANBUF.depth = new Float32Array(W * H); LEANBUF.her = new Uint8Array(W * H); LEANBUF.raw = new Int32Array(W * H); }
+  if (!LEAN_CANVAS) { LEAN_CANVAS = document.createElement('canvas'); LEAN_CANVAS.width = W; LEAN_CANVAS.height = H; LEANBUF.idx = new Int16Array(W * H); LEANBUF.depth = new Float32Array(W * H); LEANBUF.her = new Uint8Array(W * H); LEANBUF.raw = new Int32Array(W * H); LEANBUF.pano = new Int32Array(W * H); }
   const S = leanScene(o.act, o.stage), mirror = o.mirror || 'off';
   if (o.art && o.act === 'bath') for (const b of S.boxes) if (b.foamK != null) b.z1 = Math.min(b.z1, TUB_RIM[1]);   // the picture has its foam: the code's stays under the rim
   if (mirror !== 'off') { S.lights.push({ p: [36, 70, 46], c: 0.9, r: 34 }); S.boxes = S.boxes.filter((b) => b.m !== 'door'); }
@@ -510,14 +533,15 @@ function drawLean(o) {
     if (fa && fa.mode === 'frame') C.hy += H - camProj(C, ax, ay, fa.ay).sy;
     else if (fa && fa.mode === 'rim') C.hy += H - 1 - camProj(C, TUB_RIM[0], 94.2, TUB_RIM[1]).sy;   // the bath's close-up (0.259.0): the rim on the view's bottom edge, so all of her picture shows
   }
+  if (o.pano) { extra.pano = C.f > 900 ? o.pano.hi : o.pano.lo; extra.panoEye = o.pano.eye; extra.panoZ = o.pano.z; }   // the close-up samples the full picture
   const w = Math.max(24, Math.min(160, Math.round(o.slit || 64))), xl = Math.round(LEAN.cx - w / 2), xr = xl + w;
   LEAN_LAST.her = null;
   const { idx, depth, raw } = LEANBUF; idx.fill(-1); depth.fill(1e9); LEANBUF.her.fill(0); raw.fill(-1);
-  const col = { idx: new Int16Array(H), depth: new Float32Array(H), mir: new Uint8Array(H), sx: 0 };
+  const col = { idx: new Int16Array(H), depth: new Float32Array(H), mir: new Uint8Array(H), pano: new Int32Array(H), sx: 0 }, pano = LEANBUF.pano;
   const floorHit = o.grid ? new Float32Array(W * H * 2).fill(NaN) : null;
   for (let sx = xl; sx < xr; sx++) {
     col.mir.fill(0); leanColumn(S, C, sx, col, extra);
-    for (let y = 0; y < H; y++) { idx[y * W + sx] = col.idx[y]; depth[y * W + sx] = col.depth[y] + (col.mir[y] ? 0 : 0); if (col.mir[y]) depth[y * W + sx] = -col.depth[y]; }
+    for (let y = 0; y < H; y++) { idx[y * W + sx] = col.idx[y]; pano[y * W + sx] = col.pano[y]; depth[y * W + sx] = col.depth[y] + (col.mir[y] ? 0 : 0); if (col.mir[y]) depth[y * W + sx] = -col.depth[y]; }
   }
   // her, and the small things drawn as pictures: z-tested against the scene (mirror pixels hold their depth negated)
   const place = herPlace(o.act, o.stage, mirror), art = o.art && mirror === 'off' ? o.art : null;
@@ -539,10 +563,14 @@ function drawLean(o) {
   const ctx = LEAN_CANVAS.getContext('2d'), img = ctx.createImageData(W, H), D = img.data;
   const G = (n) => GPAL(n);
   const gp = { s1: G('s1'), s2: G('s2'), s3: G('s3'), s4: G('s4'), u2: G('u2'), u3: G('u3'), u4: G('u4'), u5: G('u5'), u6: G('u6'), void: G('void'), d2: G('d2') };
-  const edgeL = Math.round(3 + 3 * (0.5 - (o.u ?? 0.5))), jamb = 12;
+  const edgeL = Math.round(3 + 3 * (0.5 - (o.u ?? 0.5))), jamb = 12, LUT = o.pano ? panoLut() : null;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const p = (y * W + x) * 4; let c;
-    if (x >= xl && x < xr) { const k = idx[y * W + x], r = raw[y * W + x]; c = r >= 0 ? [r >> 16, (r >> 8) & 255, r & 255] : LEAN_RGB[k < 0 ? 0 : k]; }
+    if (x >= xl && x < xr) { const k = idx[y * W + x], r = raw[y * W + x];
+      if (r >= 0) c = [r >> 16, (r >> 8) & 255, r & 255];
+      else if (k === PANO_K) { const pn = pano[y * W + x], e = Math.round((BAYER8[((y & 7) << 3) | (x & 7)] / 63 - 0.5) * 2 * PANO_DITHER), cl = (v) => (v < 0 ? 0 : v > 255 ? 255 : v) >> 3;
+        c = LEAN_RGB[LUT[(cl((pn >> 16) + e) << 10) | (cl(((pn >> 8) & 255) + e) << 5) | cl((pn & 255) + e)]]; }
+      else c = LEAN_RGB[k < 0 ? 0 : k]; }
     else if (x < xl) {   // the leaf: its edge lit by the hallway, its face dark, a little of the gap's light on it
       const dx = xl - x;
       if (dx <= edgeL) c = dx === edgeL ? gp.s1 : (y + x) & 1 && dx > edgeL - 2 ? gp.u4 : gp.u5;

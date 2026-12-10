@@ -137,6 +137,19 @@ focus framing x 2.4, as the lens), drawn raw in her shared 24 colours and z-test
 top edge; the snack bowl and the kettle's steam stay code-drawn, over her). The bath keeps the rig. An activity shows only its whole
 set; a release build shows the rig.
 
+**The apartment as one painting** (0.263.0, #371; `render/leanPano.ts`). In playtest builds the lean's rooms are a painted placeholder
+(`lean_apartment.png`, 2576 x 1104, true colour, the hall mirror painted out): the view from the door gap's point (eye 140.3, 88.4, z 21,
+looking down the hallway, f 1005.3, centre x 1288, horizon y 552), which every ray of the lean passes within about 0.4 u of, so one
+painting covers every stop and all the head movement. The raycaster still decides geometry and depth (her sprites and props are z-tested
+as before); a first-bounce hit on static geometry (floor, ceiling, walls, the fixed furniture) takes its colour from the painting,
+projected into its camera, dithered to the lean's 24 colours in screen space (BAYER8, ±11 levels, a luminance-weighted nearest colour).
+The code's colours stay for what changes: the door leaves and the pocket door, the activity's foam, water and candles, the props (bowl,
+wine, steam), the TV's screen, the lamp shades' glow, the mirror's glass and everything in it. The main view samples a smoothed copy at the
+lean's lens (0.647x); the 2.4x close-up the full picture (softer: it is magnified 1.55x). No relighting: the painting's light is fixed.
+Missing or still loading (a release): the code's colours. It is faster than the code's shading (a lean frame about 6 ms against 21 in
+headless Chrome). Paweł's own `lean_apartment.png` must keep the same size and camera. Rejected: a painting per stop (one point covers
+all of them), pre-dithering the painting (resampling breaks a checker), new colours for the lamp glows.
+
 **She can see you.** From where she sits she glances at your door every `LEAN_LOOK_GAP` (5 to 12) s: her tell first
 (`SPOT_TELL_SEC` 0.5: she pauses, her head turns; the eye over the slit half opens, blinking), then she looks for
 `LEAN_LOOK_SEC` (1.6 s) and the red bar fills: `LEAN_SPOT_RATE` (0.45) a second x1 at a 24 px slit to x2.5 at 160, x1.5

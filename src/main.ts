@@ -103,6 +103,7 @@ import { eveningView, faceStill } from './render/eveningView';
 import { lapLightLog, lapLightNow } from './render/lapLight';
 import { proOn, proStart, proUpdate, proAdvance, proChoose, proSkip, proLineDone, proStep, proChoosing, proMoveSel, proSetSel, proConfirm, proSel, proKind, proPick, proScript } from './systems/prologue';
 import { stillImage, allLoaded } from './render/stillArt';
+import { leanPano } from './render/leanPano';
 import { cliffDue, cliffStart, cliffPress, cliffEnd, weekOneStop } from './systems/cliff';
 import { cliffScreenView } from './render/cliffView';
 import { setEquipFx } from './systems/bag';
@@ -119,7 +120,7 @@ starPics();
 for (const id of Object.values(CUDDLE_ART)) stillImage(id);   // the cuddle picture's four faces (0.225.0)
 /** The cuddle picture for a face, only when all four are in (a release build has none: the window shows over the dimmed battle). */
 const cuddlePic = (f: CuddleFace) => (Object.values(CUDDLE_ART).every(id => stillImage(id)) ? stillImage(CUDDLE_ART[f]) : null);
-for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART); stillImage(WINE_ART); stillImage('corridor');
+for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART); stillImage(WINE_ART); stillImage('corridor'); { const p = () => { if (!leanPano()) setTimeout(p, 500); }; p(); }   // the lean's painting (0.263.0): prepared as soon as it loads, never in a lean frame
 for (const id of HER_SPRITE_IDS) stillImage(id); setDoorSpriteArt({ ready: allLoaded, img: stillImage });   // her sprites (0.238.0): loaded up front, so her first visit already has them   // her two selfies and the towel (0.221.0)
 PK.setPhotoArt(key => { const a = SELFIE_ART[key.split(':')[0]], img = a ? stillImage(a.id) : null; return a && img ? { img, crop: a.crop } : null; });   // a photo key ('jersey:fury') -> its picture and bubble crop, or the code-drawn selfie
 import { prologueView } from './render/prologueView';
@@ -1401,7 +1402,7 @@ function drawSmallPieces() {
   if (rs === 'lean') rsSmallCanvas.style.cursor = 'none'; else if (rsSmallCanvas.style.cursor === 'none') rsSmallCanvas.style.cursor = '';   // leaning, the pointer is his head (only then: the hover's pointer stays)
   if (!rs) { rsSmallHits = []; return; }
   if (now - rsSmallAt < 33) return; rsSmallAt = now;
-  if (rs === 'lean') { const lv = leanView(t); rsSmallCtx.drawImage(PK.lean({ ...lv, art: leanArt(lv.act), refl: leanRefl(lv.act) }), 0, 0); rsSmallHits = []; return; }
+  if (rs === 'lean') { const lv = leanView(t); rsSmallCtx.drawImage(PK.lean({ ...lv, art: leanArt(lv.act), refl: leanRefl(lv.act), pano: leanPano() }), 0, 0); rsSmallHits = []; return; }
   const bg = now - rsSmallBg > 250 ? rsCanvas : null; if (bg) rsSmallBg = now;
   const what = p?.id === 'charge' ? 'Charging your phone' : p?.id === 'towel' ? 'Bringing her a towel' : p?.id === 'wine' ? 'Bringing her wine' : 'Away from the PC';   // the away card says why (V13)
   const r = rs === 'away'
@@ -1985,7 +1986,8 @@ function modalsNow(): string[] {
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.modals = modalsNow;
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.doorSprite = doorSpriteNow;
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.daydream = () => { const d = daydreamNow(); return d && { cx: d.cx, cy: d.cy, r: d.r, fog: d.fog }; };   // the shower daydream's picture (0.243.0), for the tests
-(window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.leanHer = () => PK.leanHer();   // her lean sprite in the last frame (0.239.0)   // her doorway sprite this frame (0.238.0), for the tests
+(window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.leanHer = () => PK.leanHer();
+(window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.leanPano = () => leanPano();   // the lean's painting (0.263.0), for the tests   // her lean sprite in the last frame (0.239.0)   // her doorway sprite this frame (0.238.0), for the tests
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tp: { start: tpStart, finish: tpFinish, step: updateTownPortal, view: tpView, locked: tpLocked }, waits: { log: waitLog, frozen: rpgFrozen },
   tut: { blocked: tutorialBlocked, clear: tutClear, target: (id: string, arg = '') => tutTargetOn(id, arg), hint: tutHint, ghostStop: tutGhostStop, pin: tutPin, lines: tutLines, show: tut, did: tutDid, reset: tutReset, ids: () => Object.keys(TUT), dead: tutDeadLog, close: tutClose, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };

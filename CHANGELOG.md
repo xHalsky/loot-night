@@ -3,6 +3,23 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.263.0 (2026-12-10)
+
+The lean view's apartment is one painted placeholder (#371; `docs/design/her.md`, The apartment as one painting). Paweł decided: generated
+placeholder paintings for the lean view's apartment and the doorway's corridor (0.262.0), matched to the game's own 3D apartment.
+Drawing only.
+
+- `lean_apartment.png`, the view from the door gap's point. The raycaster keeps geometry and depth; a first-bounce hit on static geometry
+  takes the painting's colour (projected into its camera), dithered in screen space (BAYER8, ±11, luminance-weighted nearest of the
+  lean's 24 through a 32-level LUT). Code colours stay for the doors, the activity's boxes and props, the TV's screen, the lamp glows and
+  the mirror's glass with all seen in it; the mirror wall outside the glass, and all of it without the mirror, is the painting's.
+- The main view samples a smoothed copy at the lean's lens; the close-up the full picture. Missing or loading: the code's colours.
+- **Frame time:** a lean frame 5.7 ms against 21.1 with the code's colours (close-up 9.3 against 21.1; headless Chrome, median of 40):
+  static hits skip the lighting.
+- Flags: the plain walls break into big salmon, beige and grey patches (the 24 colours, as the brief expected); the painted couch sits a
+  few pixels off the code's, so her head reads a little loose at stage 2; the close-ups are soft but read.
+- Seeded sims byte for byte the same. `test/scripts/lean_pano.py` (stills and timing); `leansprites.py` and `lean.py` pass.
+
 ## 0.262.0 (2026-12-10)
 
 The doorway's corridor is a painted placeholder (#370; `docs/design/her-sprites.md`). Paweł decided: generated placeholder paintings for the
