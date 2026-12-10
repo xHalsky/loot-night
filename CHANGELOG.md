@@ -3,6 +3,18 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.257.0 (2026-12-10)
+
+The selected hero's card lit (B2, #352; `claude/loot-night-ui-fixes-1210.md`). Pawel: the selected hero's card background (where Lvl and power
+sit) is highlighted too, not only the gold frame. Of two options he picked A.
+
+- The selected card: a bronze glow pooling up from its bottom (Moonwell's loot ramp, the way a rare item lights its slot in the bag), under
+  the gold frame as before. Its level and power go light (moon) on it, as its name already was, so no dark text sits on the dither.
+- Rejected: B, a lit bronze nameplate under the portrait (read redder, like a separate plate).
+- Stills at x2 and x3, Dutch and Hixx selected: `docs/review/partycard/b2_built_*`.
+
+View only: seeded sims byte for byte the same. `npx tsc` clean; `npm test` 78 of 78; `zones.py`, `equipfx.py` pass.
+
 ## 0.256.0 (2026-12-10)
 
 The lap sit lit by the monitor (#362; `docs/design/her-sprites.md`, the lap screen light). Pawel decided: in the webcam she is lit by the

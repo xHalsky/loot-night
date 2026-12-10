@@ -764,17 +764,26 @@ function plusRise(x, y, p) {
   text('+' + p.n, x, Math.round(y - p.rise * p.k), 'tiny', P[PLUS_RAMP[Math.min(3, Math.floor(p.k * 4))]], { align: 'c', outline: P.void });
 }
 // a party card from the game (hud.js partyCard reads the page's own heroes)
+const SEL_GLOW = 0.55;   // B2: the selected card's glow at its bottom (a look, not a rule: the renderer's)
 function livePartyCard(x, y, c, sel) {
   const w = 33, h = 40;
   shadowU(x, y, w, h, { k: 0.55, r: 3, dx: 1, dy: 2 });
   plateU(x, y, w, h, sel ? { top: 0.4, bot: 0.2, hi: 0.9, lo: 0.08 } : { top: 0.26, bot: 0.13, hi: 0.56, lo: 0.05 });
-  if (sel) frameI(x, y, w, h, P.gold);
+  if (sel) {
+    // B2 (#352, Paweł picked A): the selected card lit like a rare item's slot, a bronze glow pooling up from its bottom (Moonwell's
+    // loot ramp); the level and power go light on it so no dark text sits on the dither
+    for (let j = y + 2; j < y + h - 2; j++) for (let i = x + 2; i < x + w - 2; i++) {
+      const q = (j - y) / h, cxd = Math.abs(i + 0.5 - x - w / 2) / (w / 2), g = SEL_GLOW * clamp(q * q * 1.5 - cxd * cxd * 0.25);
+      if (g > 0.03) putU(i, j, g, M_LOOT);
+    }
+    frameI(x, y, w, h, P.gold);
+  }
   if (c.down) portraitDown(c.id, x + 5, y + 3, Infinity, c.tomb); else portrait(c.id, x + 5, y + 3, { selected: false });   // down (#235): Paweł's call (b), greyscale and a tombstone
   rectI(x + 5, y + 27, 22, 1, P.void); rectI(x + 5, y + 27, Math.round(22 * clamp(c.xp)), 1, P.pale);
   text(c.short, x + 1 + (w >> 1), y + 28, 'tiny', sel ? P.moon : P.u6, { align: 'c', shadow: P.void });
   const lvS = 'L' + c.lv, lvFits = x + 2 + measure(lvS, 'tiny') + 3 <= x + w - 2 - 6 - measure(String(c.pow), 'tiny');   // #305: "L", and the level steps aside when the ◆ would touch it (a 3-digit power with a 2-digit level)
-  if (!c.powUp && lvFits) text(lvS, x + 2, y + 34, 'tiny', P.u5, { shadow: P.void });   // the ◆ counting (#303): his level steps aside for the ▲ (a 33 px card has no room for both)
-  powerUp(x + w - 2, y + 34, c.pow, P.u6, c.powUp);
+  if (!c.powUp && lvFits) text(lvS, x + 2, y + 34, 'tiny', sel ? P.moon : P.u5, { shadow: P.void });   // the ◆ counting (#303): his level steps aside for the ▲ (a 33 px card has no room for both)
+  powerUp(x + w - 2, y + 34, c.pow, sel ? P.moon : P.u6, c.powUp);
   if (c.flash) frameI(x + 5, y + 3, 22, 24, P.gold);   // the payoff in town (#303): no sprite, his portrait framed gold
   plusRise(x + (w >> 1), y - 2, c.plus);
 }

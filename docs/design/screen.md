@@ -106,7 +106,7 @@ the floor map now, so the stake stays in sight down here). The city's bottom-lef
 `src/render/page/live.js` from the view in `src/render/rpgView.ts`; grid doc §5, §6b). In the dungeon: four party cards
 (portrait in a 1 px class-colour outline that hugs the art, short name, "L5" (dropped when it would touch the power, #305), power, a thin XP line, a red "!" while the bag holds an upgrade for him (the bag's ▲ test, #353), never on a
 downed one; no HP);
-click one to select it, drop an item on one to equip it. The selected hero: an engraved strip ("DUTCH Knight
+click one to select it (its card gets the gold frame and a bronze glow pooling up from its bottom, the way a rare item lights its slot; its level and power go light on it: B2, 0.257.0, #352, Paweł picked it over a lit nameplate), drop an item on one to equip it. The selected hero: an engraved strip ("DUTCH Knight
 ◆44"), a 3 × 2 gear grid (weapon, helm, armor / boots, ring, trinket; power in the corner) and the six stats with the
 gear's share. The bag: "BAG 7/18" and the AUTO salvage switch in its header, 6 × 3 slots, then the Treasury row (the
 building opens 2 per level, the rest show a lock). A cell: the rarity light, the icon, its power, a yellow outline while fresh (no NEW label, #116), a lock, a
