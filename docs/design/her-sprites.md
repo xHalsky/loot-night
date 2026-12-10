@@ -1,8 +1,8 @@
 # Loot Night: her placeholder sprites (doorway, hallway, lean view, daydream, lap, her questions, evenings, caught)
 
-Design chat, 2026-12-09, updated 2026-12-10 (batches 2 and 3). AI placeholders for the playtests only; Paweł redraws every one.
-`claude/loot-night-decisions.md` wins over this. The build chat adds the log entries in §6 at the log's top when it files the
-Issues. (Copied from the project's `claude/loot-night-her-sprites.md`; §7 is the build's.)
+Design chat, 2026-12-09, updated 2026-12-10 (batches 2 and 3, the lap screen light). AI placeholders for the playtests only;
+Paweł redraws every one. `claude/loot-night-decisions.md` wins over this. The build chat adds the log entries in §6 at the log's
+top when it files the Issues. (Copied from the project's `claude/loot-night-her-sprites.md`; §7 is the build's.)
 
 ## 1. Why
 
@@ -45,9 +45,13 @@ bangs, green eyes, pink clip). The existing AI pictures are all her new look alr
   taken from `mirror_creme`'s full-size source at 2.4x) come in batch 4. Why ordered, not random per peek: random pictures lie
   about her timer, and two peeks a few seconds apart showing her switching back and forth read as a bug.
 
+**2026-12-10 (the lap screen light, 16:24):**
+- **The lap sit in the webcam is lit by the monitor only**, with a flicker that shows the battle is going on. Approved from the
+  GIF mock (`lap_screenlight.gif`). Built after batch 3 is in.
+
 ## 3. The sets and their status
 
-**Doorway (built 0.238 to 0.242; `leaving` 0.255):** stand_neutral, stand_smile, stand_pout, plate, tease_lean, tease_stretch, blown_kiss,
+**Doorway (built 0.238 to 0.242):** stand_neutral, stand_smile, stand_pout, plate, tease_lean, tease_stretch, blown_kiss,
 come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt. **`leaving`: batch 3.**
 
 **Hallway (built 0.241, 0.244):** hallway_far, hallway_near, hallway_caught.
@@ -62,10 +66,12 @@ come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt. **`leavi
 **Batch 3:** her questions (5), the evening faces (6), caught_2 and caught_3, the lap sit (4 faces + the back of her head),
 `leaving`.
 
+**The lap screen light (after batch 3):** `lap_<face>_L0` to `L3` for smile, blush, pout, wink (`GF_lap_screenlight.zip`).
+
 **Batch 4:** `mirror_tell`, `mirror_spotted` (and the routine wired with `mirror_brush`, `mirror_creme`, `mirror_bun`);
 `mirror_her` (the fogged mirror); `still_wine`. The bath when its angle is solved.
 
-## 4. The pass (`gfpass.py`, `run3.py`, `run4.py`; in the batch zips)
+## 4. The pass (`gfpass.py`, `run3.py`, `run4.py`, `lap_relight.py`; in the batch zips)
 
 Green key (#00FF00) with despill; the grey frame bar stripped; couch remnants removed; area downscale; sprites snapped to the
 shared 24 (`her-sprites-palette.json`, the same for every batch) with `fit_polaroids.py`'s rule; 1-bit alpha. Full pictures keep
@@ -76,6 +82,10 @@ their picture's own colours: the daydream its own 24; the evening faces `intro_s
 - **Hallway (verified against `drawHallway`):** 79 and 141 px.
 - **Her questions:** the whole picture, its right and bottom edges the frame's, anchored bottom right; 330 px tall.
 - **Lap sit faces:** 148 x 266, the webcam view at grid size, her place baked in from Paweł's mockup; drawn over him.
+- **Lap light levels:** the same 148 x 266 and placement as the lap faces. Each level: the face's pixels x 0.40 / 0.47 / 0.56 /
+  0.70, a slight cool tint (0.92, 0.97, 1.08), her legs falling off to 0.68 of her head's light (the monitor is at head height),
+  then a 4x4 ordered dither snapped to her 24 plus the webcam room's own 12 dark greys (colours already on screen; nothing new).
+  The plain checker snap left blotchy grey skin and banded tee, so these use the dither the room's walls already use.
 - **The back of her head:** a 640 x 360 frame layer from `lap_back_proper`, darkened (backlit by the screen), her crown where
   `lapOver`'s is (212, 94), her hair as wide as `lapOver`'s fall (112 px), hair and tee run on down to the frame's bottom, nothing
   left of x 148: the same left third of the battle the code's covers.
@@ -87,6 +97,8 @@ their picture's own colours: the daydream its own 24; the evening faces `intro_s
 
 - **Build (assumptions, verify first):** every sprite drawn raw, never through her panel's 16-colour pass. Each new file in
   `PLACEHOLDER_ART` and `AI_PLACEHOLDERS` with the code-drawn art as its fallback.
+- **Lap light, to watch:** at L0 her skin reads closer to a darker skin tone than to shadow. If it bothers in play, lift L0
+  (a smaller flicker). The same levels could later dim her in the doorway if her brightness there starts to bother.
 
 ## 6. Decisions log entries
 
