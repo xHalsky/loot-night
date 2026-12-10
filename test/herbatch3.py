@@ -1,6 +1,7 @@
 # Her sprites, batch 3 (0.252.0 on; docs/design/her-sprites.md) in the browser, at x2 and x3 through the stage: each picture drawn 1:1
 # where it belongs (read off the presented grid), nothing of its colours out of place, every grid pixel a flat k x k block.
 #   #356 her questions: the five lean-in faces, anchored to the frame's bottom right, the face by the lean-in's state.
+#   #358 her evening's six faces: each slot's picture 1:1 in the scene frame, the room the opener's own pixels; a live evening through the stage.
 #   #357 the lap sit: the four faces in the webcam (the view at grid size, drawn over him), the back of her head over the battle.
 # `python3 test/herbatch3.py release` builds a release (every own/ file faked) and checks the code-drawn art shows instead.
 # Stills: test/shots/b3_*.png
@@ -83,6 +84,40 @@ async def lapsit(pg, ev, k, sheet):
     check(await ev("n.lapSay && n.lapSay.text") == 'ooh, shiny', f'x{k}: "ooh, shiny" by her head')
     sheet.append(('lap_shiny', (await grid_of(pg))[3]))
     await ev("g.timeScale = 1; 0")
+SC = 'src/assets/scenes/placeholder/'
+EVE = {'neutral': 'evening_neutral', 'laughing': 'evening_laugh', 'sleepy': 'evening_sleepy', 'teasing': 'evening_teasing', 'tired': 'evening_tired', 'upset': 'evening_upset', 'smile': 'intro_scene_default', 'smirk': 'intro_scene_liar'}
+FRAME = """(id) => { const L = window.__lootnight, P = L.prologue, img = P.pic(id);
+  return P.frame({ img, imgFrom: null, k: 1, plate: '', when: null, her: null, say: null, menu: null, fade: 0 }).toDataURL(); }"""
+async def evening(pg, ev, k, sheet):
+    base = np.asarray(Image.open(SC + 'intro_scene_default.png').convert('RGB'))
+    for face, want in EVE.items():
+        got = await ev(f"L.prologue.faceStill('{face}')")
+        if REL:
+            check(got == ('intro_scene_liar' if face in ('teasing', 'smirk') else 'intro_scene_default'), f'x{k} evening {face}: the release falls back to the opener\'s picture ({got})'); continue
+        check(got == want, f'x{k} evening {face}: its slot shows {want} ({got})')
+        if k != 2: continue
+        art = png(await pg.evaluate(FRAME, got))[15:15 + 242, 17:17 + 410, :3]; src = np.asarray(Image.open(SC + want + '.png').convert('RGB'))
+        check((art == src).all(), f'evening {face}: {want}.png 1:1 in the scene frame, its own colours ({int((art != src).any(-1).sum())} px differ)')
+        d = (src != base).any(-1); ys, xs = np.nonzero(d)
+        if face != 'smirk': check(not d.any() or (xs.min() >= 164 and xs.max() <= 261 and ys.max() <= 123), f'evening {face}: only her head differs from the opener (the dissolve changes only her face)')
+        sheet.append((f'evening_{face}', None, Image.fromarray(art)))
+    if REL: return
+    await ev("window.__lnEvenings = 1; 0"); await pg.evaluate(GO, ['dbgEvening', '-1']); await pg.wait_for_timeout(1500)
+    if not await ev("L.prologue.on() && L.prologue.kind() === 'evening'"): check(False, f'x{k}: a live evening'); return
+    for _ in range(30):
+        if await ev("L.prologue.view().k >= 1"): break
+        await pg.wait_for_timeout(100)
+    kk, grid, bad, back = await grid_of(pg)
+    art = grid[15:257, 17:427]   # the plate and the menu cover some of it: the best match must be near whole
+    sc = sorted(((float((art == np.asarray(Image.open(SC + i + '.png').convert('RGB'))).all(-1).mean()), i) for i in set(EVE.values())), reverse=True)
+    check(sc[0][0] > 0.85, f'x{k}: a live evening: the picture on screen is {sc[0][1]} 1:1 ({sc[0][0]:.0%} of the art area; the plate covers a corner)')
+    m = np.zeros((360, 640), bool); m[15:257, 17:427] = True
+    check(not (bad & m).any(), f'x{k}: a live evening: the picture flat {k}x{k} blocks')
+    for _ in range(60):
+        if await ev("!L.prologue.on()"): break
+        if await ev("L.prologue.choosing()"): await pg.keyboard.press('1')
+        else: await pg.keyboard.press('Enter')
+        await pg.wait_for_timeout(250)
 async def main():
     os.makedirs('test/shots', exist_ok=True)
     url = 'file://' + os.path.abspath('dist/index.html')
@@ -106,8 +141,9 @@ async def main():
             check(await ev("g.screen === 'night' && !!n"), f'x{k}: in a night')
             await leanin(pg, ev, k, sheet)
             await lapsit(pg, ev, k, sheet)
+            await evening(pg, ev, k, sheet)
             if k == 2 and not REL:
-                for name, back in sheet: Image.fromarray(back).save(f'test/shots/b3_{name}_x2.png')
+                for name, back, *im in sheet: (im[0] if im else Image.fromarray(back)).save(f'test/shots/b3_{name}_x2.png')
             check(not errs, f'x{k}: no page errors {errs[:2]}')
         await b.close()
     print('PASS' if not fails else f'FAIL {len(fails)}')

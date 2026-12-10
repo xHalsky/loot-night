@@ -33,6 +33,10 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   { id: 'cuddle_eyes_closed', what: "AI PLACEHOLDER: the cuddle picture, her eyes closed, on her breath (0.225.0; same)", fallback: 'the cuddle window over the dimmed battle', placeholder: 'src/assets/scenes/placeholder/cuddle_eyes_closed.png', own: 'src/assets/scenes/own/cuddle_eyes_closed.png' },
   { id: 'cuddle_annoyed', what: "AI PLACEHOLDER: the cuddle picture, her annoyed, too fast and pulling away (0.225.0; same)", fallback: 'the cuddle window over the dimmed battle', placeholder: 'src/assets/scenes/placeholder/cuddle_annoyed.png', own: 'src/assets/scenes/own/cuddle_annoyed.png' },
   { id: 'cuddle_sleepy', what: "AI PLACEHOLDER: the cuddle picture, her sleepy, a pass (0.225.0; same)", fallback: 'the cuddle window over the dimmed battle', placeholder: 'src/assets/scenes/placeholder/cuddle_sleepy.png', own: 'src/assets/scenes/own/cuddle_sleepy.png' },
+  // her evening's faces (0.254.0, #358): the opener's picture with her head redrawn, 410 x 242, the opener's 15 colours
+  ...(['neutral', 'laugh', 'sleepy', 'teasing', 'tired', 'upset'] as const).map(f => ({
+    id: `evening_${f}`, what: `AI PLACEHOLDER: her evening's face, ${f} (0.254.0; the opener's picture with her head redrawn, 410 x 242, its 15 colours)`, fallback: "the opener's picture (intro_scene_default; teasing: intro_scene_liar)",
+    placeholder: `src/assets/scenes/placeholder/evening_${f}.png`, own: `src/assets/scenes/own/evening_${f}.png` })),
   { id: 'the_fall', what: 'the premise still (plays at the first descent to floor 6, W7)', placeholder: 'src/assets/scenes/placeholder/the_fall.png', own: 'src/assets/scenes/own/the_fall.png' },
   { id: 'bellringer_dead', what: "AI PLACEHOLDER: the Bellringer's first-kill still (D; 0.237.0, #336; a Gemini picture through tools/art/fakepass.py, 334 x 195 and 37 rows of void under it)", placeholder: 'src/assets/scenes/placeholder/bellringer_dead.png', own: 'src/assets/scenes/own/bellringer_dead.png' },
   { id: 'inquisitor_dead', what: "AI PLACEHOLDER: the Inquisitor's first-kill still (E; 0.237.0, #336; a Gemini picture through tools/art/fakepass.py, 334 x 232)", placeholder: 'src/assets/scenes/placeholder/inquisitor_dead.png', own: 'src/assets/scenes/own/inquisitor_dead.png' },
@@ -67,7 +71,7 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
 export const HER_SPRITE_IDS = PLACEHOLDER_ART.filter(a => a.id.startsWith('her_')).map(a => a.id);
 /** AI art never ships (0.200.0): the listed placeholders that ARE AI images, by id. A release build is refused if the finished bundle
  *  carries the bytes of any of them (vite.config.ts, placeholderGuard's generateBundle), whatever else lets it through. */
-export const AI_PLACEHOLDERS = ['intro_scene_default', 'intro_scene_liar', 'morning_green', 'morning_yellow', 'morning_red', 'morning_unplugged', 'caught', 'selfie_hoodie', 'selfie_bed', 'towel', 'week_one_map', 'bellringer_dead', 'inquisitor_dead', 'star_breakfast', 'star_trust', 'star_chest', 'cuddle_smile', 'cuddle_eyes_closed', 'cuddle_annoyed', 'cuddle_sleepy', ...HER_SPRITE_IDS];
+export const AI_PLACEHOLDERS = ['intro_scene_default', 'intro_scene_liar', 'morning_green', 'morning_yellow', 'morning_red', 'morning_unplugged', 'caught', 'selfie_hoodie', 'selfie_bed', 'towel', 'week_one_map', 'bellringer_dead', 'inquisitor_dead', 'star_breakfast', 'star_trust', 'star_chest', 'cuddle_smile', 'cuddle_eyes_closed', 'cuddle_annoyed', 'cuddle_sleepy', 'evening_neutral', 'evening_laugh', 'evening_sleepy', 'evening_teasing', 'evening_tired', 'evening_upset', ...HER_SPRITE_IDS];
 /** Does the built text carry this file's bytes? (a run of its base64 from the middle of the file, as the single-file build inlines it) */
 export const carriesBytes = (built: string, base64: string) => built.includes(base64.slice(400, 480));
 /** The listed assets whose own/ file is missing under `root` (the repo's root; the test points it elsewhere). A parked one is

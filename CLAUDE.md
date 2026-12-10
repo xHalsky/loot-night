@@ -63,7 +63,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/herpose.ts          # her doorway sprites' pose table, the placeholders (0.238.0)
     python3 test/doorsprites.py      # her doorway and hallway sprites and the shower daydream in Chrome: each 1:1 raw in its colours, at x2 and x3, the cut edges, the fog; `release` checks the code-drawn art (0.238.0, hallway 0.241.0, daydream 0.243.0)
     python3 test/leansprites.py      # her lean sprites in Chrome: yoga, couch, kitchen, sheet mask; each stage, tell, spotted and focus, 1:1 raw, x2 and x3; the bath keeps the rig; `release` checks the rig (0.240.0)
-    python3 test/herbatch3.py        # her sprites batch 3 in Chrome at x2 and x3: the lean-in's faces, the lap sit (webcam faces, the back of her head); `release` checks the code-drawn art (0.252.0 on)
+    python3 test/herbatch3.py        # her sprites batch 3 in Chrome at x2 and x3: the lean-in's faces, the lap sit (webcam faces, the back of her head), the evening faces; `release` checks the code-drawn art (0.252.0 on)
     python3 tools/art/her_lean_pass.py <cutouts folder>  # her lean sprites from Pawel's full-res cutouts, sized for the lean camera, snapped to her 24
     npx tsx test/tutgate.ts          # one gate for callouts (A1, 0.247.0): nothing over a scene, the 1.5 s clear window, the 2 s gap, a target gone, the list
     python3 test/waits.py            # a wait is shown (A2, 0.248.0): each wait's gold blinks within 0.3 s, the turn's checker on and off

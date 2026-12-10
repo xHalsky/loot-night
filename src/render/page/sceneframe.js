@@ -38,6 +38,9 @@ const SF_MOON = ['..xxx.', '.xx...', 'xx....', 'xx....', 'xx....', '.xx...', '..
 const SF_PIN = ['.xxx.', 'xxxxx', 'xxwxx', 'xxxxx', '.xxx.', '.xxx.', '..x..', '..x..'];
 const SF_PLAY = ['x....', 'xx...', 'xxx..', 'xxxx.', 'xxxxx', 'xxxx.', 'xxx..', 'xx...', 'x....'];
 let SF_CANVAS = null, SF_KEY = '', SF_HITS = [];
+const SF_IDS = new WeakMap(); let SF_NEXT = 1;
+/** A picture's id for the cache key (#361): which picture, not only whether there is one. */
+const sfId = (img) => { if (!img) return 0; let n = SF_IDS.get(img); if (!n) SF_IDS.set(img, (n = SF_NEXT++)); return n; };
 
 /** A frame of the scene look: ink outer line, tan, cream, brown, ink inner line; a stitched pink rail (2 on, 2 off) along the
  *  top and bottom edges, a 6 x 6 pink stud in each corner. (x, y, w, h) is the whole window, frame included. */
@@ -67,7 +70,7 @@ const sfHeart = (x, y, col, line = C9.void) => {
 
 /** The whole picture, one frame. Returns { canvas, hits }. */
 function drawSceneFrame(v) {
-  const key = JSON.stringify([!!v.img, !!v.imgFrom, Math.round((v.k ?? 1) * 32), v.plate, v.when, v.her && { ...v.her, portrait: v.her.portrait && !!v.her.portrait.img }, v.say && { ...v.say, t: 0, blink: v.say.done ? Math.floor(v.say.t * 2) & 1 : 0 }, v.menu, Math.round((v.fade || 0) * 16)]);
+  const key = JSON.stringify([sfId(v.img), sfId(v.imgFrom), Math.round((v.k ?? 1) * 32), v.plate, v.when, v.her && { ...v.her, portrait: v.her.portrait && sfId(v.her.portrait.img) }, v.say && { ...v.say, t: 0, blink: v.say.done ? Math.floor(v.say.t * 2) & 1 : 0 }, v.menu, Math.round((v.fade || 0) * 16)]);
   if (key === SF_KEY && SF_CANVAS) return { canvas: SF_CANVAS, hits: SF_HITS };
   SF_KEY = key;
   if (!SF_CANVAS) { SF_CANVAS = document.createElement('canvas'); SF_CANVAS.width = 640; SF_CANVAS.height = 360; }

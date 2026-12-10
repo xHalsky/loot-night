@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.254.0 (2026-12-10)
+
+Her sprites, batch 3: her evening's six missing faces (#358). Pawel decided: the six faces as edits of the opener's picture.
+
+- `evening_neutral`, `_laugh`, `_sleepy`, `_teasing`, `_tired`, `_upset` (410 x 242, the opener's 15 colours) fill the slots neutral,
+  laughing, sleepy, teasing, tired, upset (`EVENING_ART`); smile keeps `intro_scene_default`, smirk `intro_scene_liar`. Each differs from
+  the opener only in a box round her head, so the 0.3 s dissolve changes only her face. Teasing no longer borrows the smirk.
+- In `PLACEHOLDER_ART` (fallback: the opener's pictures, teasing the smirk) and `AI_PLACEHOLDERS`. A release falls back.
+- Fixed on the way (#361): the scene frame's cached canvas was keyed on whether there was a picture, not which; two faces with the
+  same view returned the first one.
+
+Art and view only: seeded sims byte for byte the same. `npx tsc` clean; `npm test` 77 of 77; `test/herbatch3.py` both modes (each slot's
+still 1:1 in the frame, only her head differs, a live evening 1:1 and flat at x2 and x3); `prologue.py`, `evening.py`, `sceneframe.py`
+pass.
+
 ## 0.253.0 (2026-12-10)
 
 Her sprites, batch 3: the lap sit (#357). Pawel decided: his own composition (her beside him, her arm round his neck), four faces, and the

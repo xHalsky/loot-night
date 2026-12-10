@@ -1,19 +1,21 @@
 // Her evening as the scene frame's view model (J3, 0.233.0; evenings.md §2, The frame): the opener's frame, her face per line,
 // the menu's three answers with their trade, her card with the night's numbers (ticking to the answer's effect).
-// Pictures: 8 expression slots, `evening_<face>` in src/assets/scenes (own/ wins). Until Paweł draws them, every slot falls
-// back to the opener's two placeholders: the smirk for smirk and teasing, the default for the rest. No new AI pictures.
+// Pictures: 8 expression slots. Six have their own picture (batch 3, 0.254.0: EVENING_ART, data/sceneArt.ts; own/ wins); smile and
+// smirk are the opener's two. A slot without its picture (a release build) falls back to the opener's: the smirk for teasing, the
+// default for the rest.
 import { proLine, proTyped, proLineDone, proChoosing, proFade, proT, proPic, proPicFrom, proDissolve, proSel, proPick, proScript } from '../systems/prologue';
 import { eveCard } from '../systems/evening';
 import { EVE_TIME, FACES, Face } from '../data/jessie';
 import { PRO_ASK } from '../data/prologue';
 import { stillImage, stillArt } from './stillArt';
+import { EVENING_ART } from '../data/sceneArt';
 import { whenCard, herCard } from './sceneFrameView';
 
 const FALLBACK = { default: 'intro_scene_default', liar: 'intro_scene_liar' } as const;
 /** The still for a face: its own slot when it has a picture, else the opener's placeholder. */
 export function faceStill(face: string): string {
-  const own = `evening_${face}`;
-  if (own in stillArt()) return own;
+  const own = EVENING_ART[face];
+  if (own && own in stillArt()) return own;
   return face === 'smirk' || face === 'teasing' ? FALLBACK.liar : FALLBACK.default;
 }
 FACES.forEach((f: Face) => stillImage(faceStill(f)));   // loading from boot, like the opener's

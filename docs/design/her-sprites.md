@@ -174,3 +174,9 @@ she has the mouse, wink; the last answer sweet, blush; rude, pout; else smile. H
 `lapOver`'s figure: `lapOver` draws the picture 1:1, then her line by her head ("ooh, shiny") as before; nothing left of x 148. His
 head bob (1 door px) moves only his silhouette's dither under her arm; her picture stays still (checked frame by frame,
 `docs/review/b3/lap_bob_x4.gif`). The code's 1 px sway of her head is gone with the picture.
+
+**0.254.0, the evening faces (#358).** `evening_neutral`, `_laugh`, `_sleepy`, `_teasing`, `_tired`, `_upset` in
+`src/assets/scenes/placeholder/` (pictures, so with the scenes, not her sprites), the batch's files as they are, mapped to the slots in
+`EVENING_ART` (`data/sceneArt.ts`; laughing's file is `evening_laugh`). Checked: each differs from `intro_scene_default` only inside
+164..261 x 1..123, in its 15 colours. Fallback: the opener's two. On the way: the scene frame's cache keyed on whether a picture was
+there, not which (#361, fixed here).

@@ -28,3 +28,9 @@ export const STAR_ART: Record<'sweet' | 'unseen' | 'deep', string> = { sweet: 's
  *  at 1x in its own colours. Without all four (a release build) the window shows over the dimmed battle. */
 export type CuddleFace = 'smile' | 'eyes_closed' | 'annoyed' | 'sleepy';
 export const CUDDLE_ART: Record<CuddleFace, string> = { smile: 'cuddle_smile', eyes_closed: 'cuddle_eyes_closed', annoyed: 'cuddle_annoyed', sleepy: 'cuddle_sleepy' };
+/** Her evening's faces (batch 3, 0.254.0, #358): the still each expression slot shows. Each is the opener's picture with only her head
+ *  redrawn (a box round it, 164..261 x 1..123), in the opener's 15 colours, so the 0.3 s dissolve changes only her face. smile and smirk
+ *  keep the opener's own two. Without its picture (a release build) a slot falls back to the opener's (render/eveningView.ts). */
+export const EVENING_ART: Record<string, string> = {
+  neutral: 'evening_neutral', laughing: 'evening_laugh', sleepy: 'evening_sleepy', teasing: 'evening_teasing', tired: 'evening_tired', upset: 'evening_upset',
+};
