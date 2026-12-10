@@ -111,3 +111,5 @@ against the set's 22). The bath keeps the rig.
 feet on row 140, column 27; far 26 x 79, feet column 14). They go through the doorway sprites' path (`doorSpriteNow`, drawn raw by her
 panel), clipped to the peek's gap: the hallway is drawn into the same webcam canvas as the doorway, so no new layer was needed.
 `hallway_caught` reads a view-only flag set by `spotted()` and cleared when she comes in.
+
+**0.242.0, `come_to_bed` (#343).** Batch 2's tank-top version over batch 1's hoodie one, as it is (same canvas and feet line).

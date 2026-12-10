@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.242.0 (2026-12-10)
+
+Her doorway `come_to_bed` in the tank top (#343; `docs/design/her-sprites.md`, batch 2). Pawel decided: no hoodie in any sprite; her
+bedtime look is the tank top. `her_come_to_bed.png` swapped for batch 2's version: the same 106 x 159 canvas and feet line, its skin
+matched to batch 1 before the pass (checked beside `stand_neutral` at x3), 0 px outside her 24. Art only: `npm test` 75 of 75,
+`test/doorsprites.py` passing, seeded sims byte for byte the same.
+
 ## 0.241.0 (2026-12-10)
 
 Her hallway peek: far, near and caught sprites (#342; `docs/design/her-sprites.md`, batch 2). Pawel decided: hallway sprites for the
