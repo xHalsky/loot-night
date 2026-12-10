@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.249.0 (2026-12-10)
+
+Thinner party portrait outlines (B1, #351; `claude/loot-night-ui-fixes-1210.md`). Pawel: the outlines are too thick, so the equip glow
+(the portrait lights up when you grab an item for that hero) barely shows.
+
+- **Was:** a 22 x 24 box with a 2 px border: the 1 px class-colour ring plus a 1 px lit bevel inside it. The glow's own ring
+  (class colour again) sat right outside, so ring, bevel and glow ran together into one thick frame.
+- **Now:** a single 1 px class-colour ring (corners dark) hugging the 18 x 20 art, which has not moved: the card's layout is the
+  same. The glow's solid ring and checkered halo hug that ring, so the glow reads as its own thing. Kept: the zone mark, the
+  downed state (the ring goes grey, the tombstone), the gold selected frame, the gold equip flash in town (now hugging the ring).
+- Stills at x2 and x3, before and after, with the glow on: `docs/review/partycard/` (`test/scripts/partycard_stills.py`).
+
+View only: seeded sims byte for byte the same. `npx tsc` clean. `test/classgear.py` and `test/downed.py` each fail a check on
+0.248.0 too (#355, not fixed here).
+
 ## 0.248.0 (2026-12-10)
 
 A wait is shown (A2, #349; `claude/loot-night-ui-fixes-1210.md`). Pawel: moments where the game waits on him read as the game

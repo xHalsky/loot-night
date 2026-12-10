@@ -268,7 +268,7 @@ of `WRONG_CLASS_SHAKE_PX` 1 grid px over `WRONG_CLASS_SHAKE_SEC` 0.2 s). Dragged
 same way in your hand, and let go it flies back to its square (`GHOST_RETURN_SEC` 0.16 s) and shakes there; the feed
 says "Mage only: Dutch (Knight) can't use it." **Whose it is shows too** (#121): while it is picked up, and for
 `RIGHT_CLASS_GLOW_SEC` (1.2 s) after a refusal (right-click, or let go on his slot), the portrait of the hero who can
-wear it glows in his class colour: a second ring of it just outside his portrait's outline and a checkered halo
+wear it glows in his class colour: a second ring of it just outside his portrait's 1 px outline (B1, #351: it was 2 px and swallowed the glow) and a checkered halo
 beyond that, breathing (not the gold of the selection frame). Anything let go where it can't go flies back the same way.
 `python3 test/classgear.py` plays all of it. **Hover tooltips** are the RPG's card (#206; grid doc 5c, leather with a
 bronze moulding; `render/itemCard.ts`): the name in its rarity's colour, the kind and the item level and power, the

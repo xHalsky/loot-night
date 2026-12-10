@@ -355,13 +355,14 @@ function bakePortrait(kind) {
 // (knight steel, rogue ember, mage violet, priest gold)
 const CLASS_COL = { knight: 's5', rogue: 'copper', mage: 'arcane', priest: 'gold' };
 function portrait(kind, x, y, o = {}) {
-  const w = 22, h = 24, mat = o.selected ? M_LOOT : M_UMBER, cc = CLASS_COL[kind];
-  if (!o.noShadow) shadowU(x, y, w, h, { k: 0.5, r: 3, dx: 1, dy: 2 });
-  for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) {
-    const d = Math.min(i - x, x + w - 1 - i, j - y, y + h - 1 - j); if (d > 1) continue;
-    const tl = (i - x) + (j - y) < (x + w - 1 - i) + (y + h - 1 - j);
-    if (d === 0 && cc) { const corner = (i === x || i === x + w - 1) && (j === y || j === y + h - 1); if (corner) putU(i, j, 0.02, mat); else putI(i, j, P[cc]); continue; }
-    putU(i, j, d === 0 ? 0.02 : o.selected ? (tl ? 1 : 0.62) : (tl ? 0.8 : 0.3), mat);
+  // B1 (#351): the border is one 1 px ring in the hero's class colour round the 18 x 20 art (it was a 22 x 24 box: that ring plus
+  // a 1 px bevel, and the equip glow merged with both). The art stays at (x + 2, y + 2); the ring is the box (x + 1, y + 1, 20 x 22).
+  const w = 20, h = 22, mat = o.selected ? M_LOOT : M_UMBER, cc = CLASS_COL[kind], bx = x + 1, by = y + 1;
+  if (!o.noShadow) shadowU(bx, by, w, h, { k: 0.5, r: 3, dx: 1, dy: 2 });
+  for (let j = by; j < by + h; j++) for (let i = bx; i < bx + w; i++) {
+    if (Math.min(i - bx, bx + w - 1 - i, j - by, by + h - 1 - j) > 0) continue;
+    const corner = (i === bx || i === bx + w - 1) && (j === by || j === by + h - 1);
+    if (cc && !corner) putI(i, j, P[cc]); else putU(i, j, 0.02, mat);
   }
   const L = PORTRAIT_LIT[kind] || bakePortrait(kind);
   for (let j = 0; j < 20; j++) for (let i = 0; i < 18; i++) putI(x + 2 + i, y + 2 + j, L[j * 18 + i]);

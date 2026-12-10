@@ -32,8 +32,8 @@ function portraitDown(kind, x, y, age, tomb) {
   if (!tomb) { for (let j = y + 2; j < y + 22; j++) for (let i = x + 2; i < x + 20; i++) if ((i + j) & 1) putI(i, j, P.void); return; }   // the old look (a void checker)
   art((idx) => grOf(idx));
   // the class colour's outline goes grey with him
-  for (let i = x + 1; i < x + 21; i++) { putI(i, y, P.gr3); putI(i, y + 23, P.gr3); }
-  for (let j = y + 1; j < y + 23; j++) { putI(x, j, P.gr3); putI(x + 21, j, P.gr3); }
+  for (let i = x + 2; i < x + 20; i++) { putI(i, y + 1, P.gr3); putI(i, y + 22, P.gr3); }   // B1 (#351): the ring is 1 px, hugging the art
+  for (let j = y + 2; j < y + 22; j++) { putI(x + 1, j, P.gr3); putI(x + 20, j, P.gr3); }
   // the tombstone drops onto its lower right
   const q = clamp((age - F.tombIn) / F.tombSec);
   if (q <= 0) return;

@@ -775,7 +775,7 @@ function livePartyCard(x, y, c, sel) {
   const lvS = 'L' + c.lv, lvFits = x + 2 + measure(lvS, 'tiny') + 3 <= x + w - 2 - 6 - measure(String(c.pow), 'tiny');   // #305: "L", and the level steps aside when the ◆ would touch it (a 3-digit power with a 2-digit level)
   if (!c.powUp && lvFits) text(lvS, x + 2, y + 34, 'tiny', P.u5, { shadow: P.void });   // the ◆ counting (#303): his level steps aside for the ▲ (a 33 px card has no room for both)
   powerUp(x + w - 2, y + 34, c.pow, P.u6, c.powUp);
-  if (c.flash) frameI(x + 4, y + 2, 24, 26, P.gold);   // the payoff in town (#303): no sprite, his portrait framed gold
+  if (c.flash) frameI(x + 5, y + 3, 22, 24, P.gold);   // the payoff in town (#303): no sprite, his portrait framed gold
   plusRise(x + (w >> 1), y - 2, c.plus);
 }
 let LIVE_PANEL_HITS = [], LIVE_PANEL_NOPE = [];   // NOPE (P1): buttons drawn dim that refuse a click now, for the pointer's "not now" only (no hit, no action)
@@ -843,9 +843,9 @@ function liveCell(x, y, c, o = {}) {
 // the slot a picked-up item goes in (#114): a thin ring round the square with its corners left out (softer than the
 // selection's double frame); gold, or crimson when the selected hero can't wear it
 // a portrait's class outline glowing (#121): a second ring of his class colour just outside it, and a checkered halo
-// beyond that breathing in and out, so it reads as a glow and not as the gold selection frame. x, y: the portrait
+// beyond that breathing in and out, so it reads as a glow and not as the gold selection frame. x, y: the portrait's ring (B1: 20 x 22)
 function classGlow(x, y, kind, t) {
-  const col = P[CLASS_COL[kind]], w = 22, h = 24, ring = (d, on) => {
+  const col = P[CLASS_COL[kind]], w = 20, h = 22, ring = (d, on) => {
     for (let i = -d + 1; i < w + d - 1; i++) { if (on(i, -d)) putI(x + i, y - d, col); if (on(i, h - 1 + d)) putI(x + i, y + h - 1 + d, col); }
     for (let j = -d + 1; j < h + d - 1; j++) { if (on(-d, j)) putI(x - d, y + j, col); if (on(w - 1 + d, j)) putI(x + w - 1 + d, y + j, col); }
   };
@@ -923,7 +923,7 @@ function livePartyPanel(st, t) {
   st.party.forEach((c, n) => {
     const x = X0 + n * 34, y = 12;
     livePartyCard(x, y, c, n === st.sel);
-    if (c.glow) classGlow(x + 5, y + 3, c.id, t);   // the hero this wrong-class item is for (#121)
+    if (c.glow) classGlow(x + 6, y + 4, c.id, t);   // the hero this wrong-class item is for (#121)
     if (c.alert) {
       for (let j = -2; j <= 7; j++) for (let i = -2; i <= 7; i++) { const dx = (i - 2.5) / 4.6, dy = (j - 2.5) / 4.6, d = dx * dx + dy * dy; if (d <= 1) putU(x + 33 - 6 + i, y - 2 + j, d > 0.66 ? 0 : clamp(1 - 0.4 * (dx + dy)), M_DANGER); }
       rectI(x + 33 - 4, y, 1, 4, P.moon); putI(x + 33 - 4, y + 5, P.moon);
