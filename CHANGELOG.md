@@ -3,6 +3,23 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.251.0 (2026-12-10)
+
+Her card, Mood and Goodwill bigger (B4, #354; `claude/loot-night-ui-fixes-1210.md`). Pawel: the labels, hearts and bar were too small for
+their space on her card in the scene frame (the opener, her evenings). A layout fix, not a polish pass: her card is UI he may redraw.
+
+- Labels "Mood" and "Goodwill" in `head` (cap 10, the face her activity uses; was `tiny`, cap 5).
+- Hearts: new hand-pixelled 13 x 13 sprite (rose, plum outline, pink shine; empty purple with a lilac outline) on a 24 px pitch, drawn at
+  its own size, never scaled (was 7 x 6 on 10).
+- The Goodwill bar is 9 px tall (was 5) and as wide as the hearts' row; its two marks follow it. `bar9` takes an optional height; her panel's
+  bars keep 5.
+- The two rows are centred between the card's rules (the space was mostly empty). Portrait, name, mood pill, Activity and the pin row are untouched
+  (the existing test checks the top of the card is byte for byte the same).
+- Stills at x2 and x3 (5, 3, 1 hearts; Goodwill empty, half, full), before and after: `docs/review/hercard/` (`test/scripts/hercard_stills.py`).
+
+View only: seeded sims byte for byte the same. `npx tsc` clean; `npm test` 77 of 77; `test/sceneframe.py` (new checks: hearts filled by count, the bar's
+height and fill), `prologue.py` and `evening.py` pass.
+
 ## 0.250.0 (2026-12-10)
 
 The "!" on a portrait (B3, #353; `claude/loot-night-ui-fixes-1210.md`). Pawel: a red "!" sometimes shows on a hero when the bag holds

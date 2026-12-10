@@ -58,6 +58,13 @@ async def main():
         same = lambda box: full.crop(box).tobytes() == part.crop(box).tobytes()
         check(same((12, 10, 432, 262)) and same((12, 258, 628, 350)), 'the picture window and the dialogue window are the same either way')
         check(same((440, 114, 628, 114 + 60)), "the top of her card (portrait, name, mood, Activity) is the same either way")
+        # her card's Mood and Goodwill rows (B4, #354): 13 x 13 hearts on a 24 px pitch, filled for each heart, and a 9 px bar the hearts' width
+        px = lambda x, y: full.getpixel((x, y))
+        hc = [px(440 + 68 + 24 * i + 6, 114 + 62 + 11 + 6) for i in range(5)]
+        check(hc[0] == hc[1] == hc[2] != hc[3] and hc[3] == hc[4], f'3 hearts: three filled, two empty ({hc})')
+        by = 114 + 62 + 11 + 13 + 12 + 1; bx = 440 + 68
+        col = lambda dx: px(bx + dx, by + 5)
+        check(col(10) == col(40) != col(100) and px(bx - 1, by + 5) != col(40) and px(bx + 20, by + 8) != px(bx + 20, by + 9) and px(bx + 20, by) != px(bx + 20, by - 1) and px(bx + 20, by + 4) != px(bx + 20, by), f'Goodwill 0.5: the bar is 9 px tall and half full ({col(10)}, {col(100)})')
         check(not errs, f'no page errors {errs[:2]}')
         await b.close()
     print('\nPASS' if not fails else '\nFAIL: %d' % len(fails))

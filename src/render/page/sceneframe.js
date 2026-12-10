@@ -54,6 +54,12 @@ function sfBackdrop() {
   rectI(0, 0, 640, 360, C9.plum);
   for (let y = 0; y < 360; y += 8) for (let x = (y & 8) ? 8 : 0; x < 640; x += 16) putI(x, y, C9.purple);
 }
+// her card's big heart (B4, #354): 13 x 13, drawn by hand at this size and never scaled. o the outline, f the fill, h a shine
+const SF_HEART13 = ['.oooo...oooo.', 'offffo.offffo', 'ofhhffffffffo', 'ofhfffffffffo', 'offfffffffffo', 'offfffffffffo', 'offfffffffffo', '.offfffffffo.', '..offfffffo..', '...offfffo...', '....offfo....', '.....ofo.....', '......o......'];
+const sfHeart13 = (x, y, on) => SF_HEART13.forEach((r, j) => [...r].forEach((c, i) => {
+  if (c === '.') return;
+  putI(x + i, y + j, c === 'o' ? (on ? C9.plum : C9.lilac) : c === 'h' ? (on ? C9.pink : C9.purple) : on ? C9.rose : C9.purple);
+}));
 const sfHeart = (x, y, col, line = C9.void) => {
   SF_HEART7.forEach((r, j) => [...r].forEach((c, i) => { if (c === 'x') putI(x + i, y + j, col); }));
   if (line != null) { SF_HEART7.forEach((r, j) => [...r].forEach((c, i) => { if (c !== 'x') return; const open = (dx, dy) => (SF_HEART7[j + dy] || '')[i + dx] !== 'x'; if (open(-1, 0) || open(1, 0) || open(0, -1) || open(0, 1)) putI(x + i, y + j, line); })); }
@@ -128,15 +134,16 @@ function drawSceneFrame(v) {
     let y = R.y + 40;
     if (!hd.activity) { text('Activity', nx, y + 1, 'tiny', C9.brown); text(H.activity, nx, y + 11, 'head', C9.plum); }
     y = R.y + 61; rule9(R.x + 9, y, R.w - 18, C9.tan, C9.beige);
-    // two rows (Mood, Goodwill) on a 22 px pitch, centred between this rule and the footer's: 61 and 119 below the card's top
-    const rows = (hd.hearts ? 0 : 1) + (hd.goodwill ? 0 : 1), PITCH = 22, top = R.y + 61 + Math.round((58 - (rows - 1) * PITCH - 9) / 2);
-    y = top; const lx = R.x + 10, bx = R.x + 62, bww = R.w - 62 - 10;
+    // two rows (Mood, Goodwill) centred between this rule and the footer's (B4, #354: labels in the dialogue's face, hand-pixelled 13 x 13
+    // hearts on a 24 px pitch, a 9 px bar the hearts' width; the 57 px between the rules are 62 to 118 below the card's top)
+    const rowH = [hd.hearts ? 0 : 13, hd.goodwill ? 0 : 11].filter(Boolean), GAP = 12, total = rowH.reduce((a, b) => a + b, 0) + (rowH.length - 1) * GAP;
+    y = R.y + 62 + Math.round((57 - total) / 2); const lx = R.x + 10, bx = R.x + 68, HP = 24, bww = 4 * HP + 13;
     if (!hd.hearts) {
-      text('Mood', lx, y + 1, 'tiny', C9.brown);
-      for (let i = 0; i < 5; i++) sfHeart(bx + i * 10, y - 1, i < H.hearts ? C9.rose : C9.purple, i < H.hearts ? C9.plum : C9.lilac);
-      y += PITCH;
+      text('Mood', lx, y + 2, 'head', C9.brown);
+      for (let i = 0; i < 5; i++) sfHeart13(bx + i * HP, y, i < H.hearts);
+      y += 13 + GAP;
     }
-    if (!hd.goodwill) { text('Goodwill', lx, y + 1, 'tiny', C9.brown); bar9(bx, y, bww, H.goodwill, C9.gold, H.gwMarks || []); y += PITCH; }
+    if (!hd.goodwill) { text('Goodwill', lx, y + 1, 'head', C9.brown); bar9(bx, y + 1, bww, H.goodwill, C9.gold, H.gwMarks || [], 9); y += 11 + GAP; }
     y = R.y + R.h - 29; rule9(R.x + 9, y, R.w - 18, C9.tan, C9.beige);
     if (!hd.where) {
       spr(R.x + 11, y + 9, SF_PIN, { x: C9.crimson, w: C9.moon });

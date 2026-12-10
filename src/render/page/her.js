@@ -84,12 +84,12 @@ function win9(x, y, w, h, o = {}) {
   }
   if (o.shadow !== false) { for (let i = 2; i <= w; i++) putI(x + i, y + h, C9.void); for (let j = 2; j < h; j++) putI(x + w, y + j, C9.void); }
 }
-function bar9(x, y, w, v, idx, marks = []) {
-  for (let j = 0; j < 5; j++) for (let i = 0; i < w; i++) {
-    const edge = j === 0 || j === 4 || i === 0 || i === w - 1; if ((i === 0 || i === w - 1) && (j === 0 || j === 4)) continue;
+function bar9(x, y, w, v, idx, marks = [], h = 5) {   // h: the bar's height (B4, #354: her card's Goodwill bar is thicker); the default is every other caller's
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const edge = j === 0 || j === h - 1 || i === 0 || i === w - 1; if ((i === 0 || i === w - 1) && (j === 0 || j === h - 1)) continue;
     putI(x + i, y + j, edge ? C9.purple : i - 1 < Math.round((w - 2) * v) ? (j === 1 ? C9.moon : idx) : chk(x + i, y + j) ? C9.plum : C9.void);
   }
-  for (const m of marks) { const mx = x + 1 + Math.round((w - 2) * m); putI(mx, y - 1, C9.beige); putI(mx, y + 5, C9.beige); }
+  for (const m of marks) { const mx = x + 1 + Math.round((w - 2) * m); putI(mx, y - 1, C9.beige); putI(mx, y + h, C9.beige); }
 }
 
 // ---------------------------------------------------------------- the panel UI (PC-98): header over the room, then

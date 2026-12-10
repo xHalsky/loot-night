@@ -67,6 +67,9 @@ On the choice, her card's hearts or Goodwill bar tick to the new value (the effe
 
 ### The frame
 - The scene frame as built (0.200.0 to 0.203.0). Her card shows her real stats at the start of the night.
+  Her card's Mood and Goodwill rows (B4, 0.251.0, #354): labels in `head` (the face of "her show"), five hand-pixelled 13 x 13 hearts on a 24 px pitch
+  (rose with a plum outline and a pink shine; empty: purple, lilac outline), a 9 px Goodwill bar the hearts' width, the two rows centred between the
+  card's rules. Her 16 colours only. Rejected: scaling the 7 x 6 heart (blurs the pixel grid), `tinyL` labels (heavier than the card's other text).
 - Her name on the card and the dialogue tab is JESSIE / Jessie.
 - **Pictures:** 8 expression slots (neutral, smile, smirk, tired, upset, laughing, teasing, sleepy) on one couch picture,
   swapped with the existing 0.3 s dissolve. Until Paweł draws them, every slot falls back to the two placeholders
