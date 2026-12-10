@@ -96,3 +96,8 @@ export const lapSpriteId = (f: LapFace) => `her_lap_${f}`;
 export const LAP_BACK = 'her_lap_back';
 /** Her face on your lap (the code-drawn her's rule, ui/door.ts): she has the mouse, wink; the last answer sweet, blush; rude, pout; else smile. */
 export const lapFace = (mouse: boolean, last: number): LapFace => (mouse ? 'wink' : last === 0 ? 'blush' : last === 2 ? 'pout' : 'smile');
+/** The lap sit lit by the monitor (0.256.0): each face at 4 baked light levels, L0 darkest .. L3 brightest, the same 148 x 266 and
+ *  placement as `her_lap_<face>`. A set shows only whole (all 16); without it the plain faces, then the code-drawn lap. */
+export const LAP_LEVELS = [0, 1, 2, 3] as const;
+export const lapLightId = (f: LapFace, level: number) => `her_lap_${f}_L${level}`;
+export const LAP_LIGHT_IDS = LAP_FACES.flatMap(f => LAP_LEVELS.map(l => lapLightId(f, l)));
