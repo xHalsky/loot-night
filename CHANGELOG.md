@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.260.0 (2026-12-10)
+
+The doorway shows the real corridor behind her (#367; `docs/design/her-sprites.md`). Pawel decided: every doorway visit shows the real
+apartment corridor, not the old flat cream wall. View only.
+
+- **The corridor:** in the doorway (every visit, and while she turns to leave) `drawHallway` fills the whole opening, the same picture the peek
+  crack shows. Her feet, scale, poses, contact shadow and emote did not move; the dark strip at the opening's left edge stays.
+- **One her:** `drawHallway` takes a flag to skip its own figure. The doorway never draws a hallway her and never sets `doorSprite` from it
+  (the leaving pose has stage idle, so the old `v !== 'in'` guard alone would have drawn a second her).
+- **The hall light:** a warm screen wash over the corridor (rgba 255,214,150 at .55 to 255,190,120 at .18, radial from the top centre), only in
+  the doorway. The crack keeps its dim hallway. Room lights in the corridor are as `drawHallway` decides them.
+- Seeded sims (good and idle, seeds 1 to 3, a 3-night run) byte for byte the same. Stills: `test/scripts/doorway_stills.py`.
+
 ## 0.259.0 (2026-12-10)
 
 Her sprites batch 4: the bedtime routine at the mirror, the bath, the wine still; the towel still's hair (#366; `docs/design/her-sprites.md`,

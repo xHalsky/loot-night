@@ -87,15 +87,11 @@ export function drawDoor(c: CanvasRenderingContext2D) {
   const H = BOT - TOP;
   leaving = leavingNow(t);
   if (stage === 'in' || leaving) {
-    // the lit hallway behind her: back wall, skirting, floorboards in perspective
-    const g = c.createLinearGradient(0, TOP, 0, BOT); g.addColorStop(0, '#ffe2aa'); g.addColorStop(1, '#f0b874');
-    c.fillStyle = g; c.fillRect(X0, TOP, DW, H);
-    const FY = BOT - 46;
-    c.fillStyle = '#d99a5a'; c.fillRect(X0, FY - 8, DW, 8);
-    const fg = c.createLinearGradient(0, FY, 0, BOT); fg.addColorStop(0, '#b47a48'); fg.addColorStop(1, '#8a5a34');
-    c.fillStyle = fg; c.fillRect(X0, FY, DW, BOT - FY);
-    c.strokeStyle = 'rgba(70,40,20,.35)'; c.lineWidth = 1;
-    for (let i = -4; i <= 4; i++) { c.beginPath(); c.moveTo(X0 + DW / 2 + i * 12, FY); c.lineTo(X0 + DW / 2 + i * 34, BOT); c.stroke(); }
+    // the real corridor behind her (the peek crack's picture, across the whole opening), lit by the hall light; her figure is the doorway's own
+    drawHallway(c, X0, TOP, DW, H, t, false);
+    const hl = c.createRadialGradient(X0 + DW / 2, TOP, 6, X0 + DW / 2, TOP, H * 1.05);   // the hall light on: warm, brightest at the top centre, fading down and out
+    hl.addColorStop(0, 'rgba(255,214,150,.55)'); hl.addColorStop(1, 'rgba(255,190,120,.18)');
+    c.save(); c.beginPath(); c.rect(X0, TOP, DW, H); c.clip(); c.globalCompositeOperation = 'screen'; c.fillStyle = hl; c.fillRect(X0, TOP, DW, H); c.restore();
     c.fillStyle = '#2a2a31'; c.fillRect(X0, TOP, 20, H);
     const v = n!.visit;
     if (leaving) {   // her back and a wave (0.255.0): the doorway canvas, her feet where they stood
@@ -341,7 +337,7 @@ function fillPoly(c: CanvasRenderingContext2D, pts: [number, number][], style: s
 }
 
 const PX = 48;   // the picture is authored for a door whose left edge is at x 48
-function drawHallway(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, t: number) {
+function drawHallway(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, t: number, herFigure = true) {
   const n = S.g.night!;
   const a = n.apt;
   const v = n.visit.stage;
@@ -429,7 +425,7 @@ function drawHallway(c: CanvasRenderingContext2D, x: number, y: number, w: numbe
   if (bath) { c.fillStyle = '#ffe9a8'; c.fillRect(146, yBot(RW) - 2, 24, 2); }                  // light under the door
 
   // --- her in the hallway: head to toe, close when she is at your door
-  if (room === 'hallway' && v !== 'in') {
+  if (herFigure && room === 'hallway' && v !== 'in') {   // not in the doorway: there she is the doorway's own figure (a leaving her has stage idle)
     const near = v === 'hall' || v === 'handle';
     const look = herLook(v === 'idle' ? a.activity : (n.visit.from ?? 'tv'));
     const s = near ? 1.18 : 0.66, feet = near ? BOT - 4 : 300;

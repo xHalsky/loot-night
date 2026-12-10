@@ -56,6 +56,8 @@ bangs, green eyes, pink clip). The existing AI pictures are all her new look alr
 
 ## 3. The sets and their status
 
+**The doorway's backdrop (0.260.0, #367):** behind her in the open door is the real corridor, the peek crack's `drawHallway` picture across the whole opening, lit by the hall light (a warm screen wash, brightest at the top centre). The doorway's own figure is the only her (`drawHallway` takes a flag to skip its hallway figure: the leaving pose has stage idle). The crack keeps its dim hallway. Rejected: a new flat wall in the corridor's colours (a second, different hallway to keep in step).
+
 **Doorway (built 0.238 to 0.242):** stand_neutral, stand_smile, stand_pout, plate, tease_lean, tease_stretch, blown_kiss,
 come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt, `leaving` (batch 3).
 
