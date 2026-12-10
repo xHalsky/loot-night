@@ -455,12 +455,14 @@ const LEANBUF = { idx: null, depth: null, fx: null, fy: null, raw: null };
 // -1 none), z-tested like the rig (whatever is nearer hides her; a prop drawn over her clears it). The frame: the focus framing's
 // picture when cut closer, spotted while she sees you, her tell's own picture during the tell (0.240.0), else the stage's. Its anchor: 'floor' (row ay, column
 // ax on what she stands or sits on), 'couch' (its bottom row on the couch back's top edge: the cast couch hides the cut), 'aim' (the
-// focus framing's centre, on her).
+// focus framing's centre, on her), 'frame' (the close-up cut at the bottom: its bottom row on the view's bottom edge, the framing
+// re-aimed in drawLean so that row's height on her lands there; 0.245.0).
 function leanSprite(a, C, at, xl, xr) {
   if (!a || !a.img) return;
   const { w, h, px } = herSpritePix(a.img), pr = camProj(C, at[0], at[1], at[2]); if (pr.d <= 1) return;
   let x0, y0;
   if (a.mode === 'aim') { x0 = Math.round(C.cx - w / 2); y0 = Math.round(180 - h / 2); }
+  else if (a.mode === 'frame') { x0 = Math.round(C.cx - a.ax); y0 = LEAN.H - h; }
   else if (a.mode === 'head') { x0 = Math.round(C.cx - a.ax); y0 = 180 - a.ay; }
   else if (a.mode === 'couch') { const pc = camProj(C, 35, at[1], 16); x0 = Math.round(pr.sx - a.ax); y0 = Math.round(pc.sy) + 1 - a.ay; }
   else { x0 = Math.round(pr.sx - a.ax); y0 = Math.round(pr.sy) - a.ay; }
@@ -484,6 +486,8 @@ function drawLean(o) {
     const aimA = FOCUS_AIM[mirror !== 'off' ? 'mirror' : o.act], aim = Array.isArray(aimA[0]) ? aimA[o.stage] : aimA;
     let ax = aim[0], ay = aim[1]; if (mirror !== 'off') ay = 2 * MIRROR.y - ay;
     C = leanCam(eyeY, LEAN.f * 2.4, [ax, ay]); const d = Math.hypot(ax - C.E[0], ay - C.E[1]); C.hy = 180 + C.f * (aim[2] - C.z) / d; herK = 2.4;
+    const fa = o.art && mirror === 'off' && o.art.focus;   // a close-up cut at the bottom ('frame'): re-aimed so the cut's height on her is the view's bottom edge
+    if (fa && fa.mode === 'frame') C.hy += H - camProj(C, ax, ay, fa.ay).sy;
   }
   const w = Math.max(24, Math.min(160, Math.round(o.slit || 64))), xl = Math.round(LEAN.cx - w / 2), xr = xl + w;
   LEAN_LAST.her = null;

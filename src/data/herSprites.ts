@@ -57,15 +57,17 @@ export const leanSpriteId = (a: LeanSet, f: typeof LEAN_FRAMES[number]) => `her_
 /** Each lean sprite's anchor (render/page/lean.js leanSprite): [column, row, how]. 'floor': that pixel on the point she stands or sits on
  *  (her feet's centre standing; her seat sitting and lying; her hips over the stool's spot for the sheet mask); 'couch': that column on
  *  her, its bottom row on the couch back's top edge; 'aim': the picture centred on the focus framing; 'head': that pixel (her hair's
- *  middle) on the focus framing's aim (the kitchen's, aimed at her head). Rows count from the top; the sizes are tools/art/her_lean_pass.py's. */
-export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'aim' | 'head']> = {
+ *  middle) on the focus framing's aim (the kitchen's, aimed at her head); 'frame' (a close-up cut at the bottom, 0.245.0): that column
+ *  on the framing's centre, its bottom row on the view's bottom edge, the framing re-aimed so the row's height on her (the number, in
+ *  plan units) lands there: the cut never shows and the room behind her matches. Rows count from the top; the sizes are tools/art/her_lean_pass.py's. */
+export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'aim' | 'head' | 'frame']> = {
   her_lean_yoga_1: [12, 188, 'floor'], her_lean_yoga_spotted: [33, 163, 'floor'], her_lean_yoga_2: [82, 70, 'floor'], her_lean_yoga_3: [73, 32, 'floor'],
-  her_lean_yoga_focus: [0, 0, 'aim'],
+  her_lean_yoga_focus: [91, 1, 'frame'],
   her_lean_couch_1: [18, 36, 'couch'], her_lean_couch_2: [13, 15, 'couch'], her_lean_couch_3: [33, 69, 'couch'], her_lean_couch_spotted: [15, 32, 'couch'],
   her_lean_couch_focus: [32, 41, 'couch'],
   her_lean_yoga_tell: [32, 159, 'floor'], her_lean_couch_tell: [14, 50, 'couch'],
   her_lean_kitchen_1: [141, 672, 'floor'], her_lean_kitchen_2: [107, 749, 'floor'], her_lean_kitchen_3: [97, 680, 'floor'],
   her_lean_kitchen_tell: [100, 667, 'floor'], her_lean_kitchen_spotted: [100, 671, 'floor'], her_lean_kitchen_focus: [239, 515, 'head'],
   her_lean_mask_1: [40, 167, 'floor'], her_lean_mask_2: [24, 167, 'floor'], her_lean_mask_3: [22, 167, 'floor'],
-  her_lean_mask_tell: [36, 167, 'floor'], her_lean_mask_spotted: [22, 167, 'floor'], her_lean_mask_focus: [0, 0, 'aim'],
+  her_lean_mask_tell: [36, 167, 'floor'], her_lean_mask_spotted: [22, 167, 'floor'], her_lean_mask_focus: [58, 14, 'frame'],
 };

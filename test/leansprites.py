@@ -78,6 +78,8 @@ async def main():
                         vis += 1; px = tuple(can[y, x])
                         if px == tuple(spr[j, i, :3]): same += 1
                         elif px in PAL: off += 1   # one of her colours but not hers here: a wrong pixel
+                if fr == 'focus' and act in ('yoga', 'mask'):   # the close-ups cut at the bottom (0.245.0, #346): the cut on the view's bottom edge, never mid-frame
+                    check(her['y'] + her['h'] == 360, f'{act} focus: the cut on the view\'s bottom edge (rows {her["y"]}..{her["y"] + her["h"]})')
                 check(same > 80, f'{act} {fr}: drawn 1:1 ({same} of {vis} px her own; the rest hidden by the slit or nearer things)')
                 check(off == 0, f'{act} {fr}: no pixel of her 24 out of place inside her bounds ({off})')
                 if k > 1:

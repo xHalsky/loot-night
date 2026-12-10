@@ -93,7 +93,7 @@ third stop (her full 30 u at the yoga mat and the couch is 158 to 160 px): the b
 the cutouts (at one factor `yoga_spotted` stood 17% taller than `yoga_1`, and the couch heads ran 17 to 28 px), so each cutout is sized
 by its own measure: standing head to sole 158 px; sitting and lying her full height 158 px from her leg length; the couch her hair mass
 22 px wide; each focus picture 2.4 x its stage (the lens). Anchors in `data/herSprites.ts` (LEAN_ANCHOR): feet or seat on the floor
-point, the couch's bottom row on the couch back's top edge, the yoga focus centred on the framing. The lean renderer draws them into a
+point, the couch's bottom row on the couch back's top edge, the yoga focus on the frame's bottom edge (0.245.0). The lean renderer draws them into a
 raw layer, z-tested like the rig; a nearer prop clears it. In focus she shows the focus picture even while she looks at you (a spotted
 picture at the focus size does not exist); the eye in the corner still says she sees you.
 
@@ -104,7 +104,7 @@ camera: in the kitchen (2 m from the door, the first stop) her full height is 64
 shows her from the waist up (the spec estimated 550); the sheet mask's seated figure is 168 px head to sole (0.82 of her 205 px at the
 bathroom from the second stop); each focus 2.4 x its stage (the kitchen's by her hair, 2.0 x larger in its source than `kitchen_2`; the
 mask's by the white sheet mask, 2.75 x). `kitchen_focus` is placed with her hair's middle on the framing's aim (her head), the
-mask's centred. `couch_tell` is the batch's own sprite as it is (its full-res cutout keeps the couch's outlines; its hair 24 px wide
+mask's on the frame's bottom edge (0.245.0). `couch_tell` is the batch's own sprite as it is (its full-res cutout keeps the couch's outlines; its hair 24 px wide
 against the set's 22). The bath keeps the rig.
 
 **0.241.0, the hallway (#342).** `her_hallway_far`, `_near`, `_caught` as the batch made them (near and caught on one 54 x 141 canvas,
@@ -124,3 +124,10 @@ cabin's own fog and clear (it thickens over her shower, clears when the hair dry
 right wall's floor line is at x 215 at her depth, so half of her was in the wall. Her far feet stand at x 180 now (`HALL_X` in
 `ui/door.ts`, the code-drawn fallback too): about 7 grid px of floor between her and the wall, and a mid crack still shows her whole.
 Rejected: the hallway's middle (x 117), where only the widest crack would show her.
+
+**0.245.0, the close-ups cut at the bottom (#346).** Paweł: the yoga and sheet-mask close-ups floated, their cut edges showing. Both
+pictures are crops, so centred on the framing their bottom cut sat mid-frame with the wall under it. A new anchor, `'frame'`: the
+picture's bottom row on the view's bottom edge, and the close-up's framing re-aimed (`C.hy`) so that row's height on her lands there
+(the yoga: the floor she sits on, 1 u; the mask: her lap over the tub's edge, 14 u). The cuts never show and the room behind her
+matches; her head sits lower in the frame, with the wall above. Rejected: scaling the pictures to fill the frame (mixed pixel sizes),
+and a narrower slit in the close-up (the slit is a rule, not art). Kitchen and couch close-ups unchanged.

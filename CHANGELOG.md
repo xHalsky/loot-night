@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.245.0 (2026-12-10)
+
+The lean close-ups cut at the bottom (#346). Pawel: the yoga and sheet-mask close-ups floated in space, the framing wrong. Both pictures
+are crops, and centred on the framing their bottom cut sat mid-frame over the wall. A new anchor, `'frame'`: the picture's bottom row
+on the view's bottom edge, the close-up re-aimed so that row's height on her lands there (the yoga: the floor she sits on; the mask:
+her lap over the tub's edge). The cuts never show and the room behind her matches; she sits lower in the frame, the wall above her.
+Kitchen and couch close-ups unchanged.
+
+Checks: `npx tsc` clean; `npm test` 75 of 75; `test/leansprites.py` (new: each close-up's cut on the view's bottom edge) passes;
+seeded sims byte for byte the same.
+
 ## 0.244.0 (2026-12-10)
 
 Her hallway far off the wall (#345). Pawel: walking far in the hallway, she was too close to the wall. Her feet stood at canvas x 210,
