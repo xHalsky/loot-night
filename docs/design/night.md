@@ -63,7 +63,7 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   the town is in **there is no button** (#142, Paweł: no "Age of Judgment is loading" pill), and Esc, Enter, the home bar and the
   close box do nothing. **As the town comes in (T 40), the gold Let's go appears and the night waits for it** (#142,
   Paweł: the player clicks to go on; it went down by itself in 0.101.1); Enter, Esc and the home bar work too. Then
-  the night starts (the How-to cards are gone, #195: the tutorial's Heads-up comes up in it). **Until Let's go,
+  the night starts (the How-to cards are gone, #195: his first thought comes up in it). **Until Let's go,
   nothing else answers** (#173, `ui/hold.ts`): every click in the game,
   on the desk, in her panel and on the phone (but Let's go itself), every bag drag, the door and
   the plan, and the keys (which already went to Let's go) are refused with a soft "nope", so the party
@@ -84,7 +84,7 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   the plug? mid-raid??"; `replayChat`), under "Tuesday, again". These
   nights' chats are paced to the launch from the login (below): the dots start as the login fades in and the bubbles land
   1.6, 3.6 and 5.6 real s in, the last with the town (`CHAT_LOGIN_LAND`; 0.220.0); the replay's fourth 2 s after, with
-  the town already in (`CHAT_LOGIN_GAP`); no button until the town; then Let's go (#142; `chatDown`), and the night starts (its New tonight Heads-up first, #196). The message stays in The Boys' chat
+  the town already in (`CHAT_LOGIN_GAP`); no button until the town; then Let's go (#142; `chatDown`), and the night starts (its stopping thought first, #196). The message stays in The Boys' chat
   until the next call. Week two has no chat (nothing new): the phone comes up empty while the login plays, Let's go
   with the town.
 - **What the boys say in the dungeon** is not in the phone any more (#248, #249; [party-voices.md](party-voices.md)):
@@ -374,7 +374,7 @@ happening.
     away under the next screen's opening (the double-click, or the login's theme and rain).
   - **The press is the page's first user gesture**, so the launch's sound plays. The intro window the stand-in replaced
     ("Loot Night · Raid night. Your guild needs you...", Start Monday night) stays gone: its premise is the launch, the
-    boys' chat and the `tonight` Heads-up; "the RPG plays itself" is the `skills` Lesson; Esc is in the pause record.
+    boys' chat and the `tonight` thought; "the RPG plays itself" is the `skills` Lesson; Esc is in the pause record.
   - **The painting's decisions** (#253): the picture is Paweł's, in the 16 colours (not Moonwell's 32: the lockup, the
     overlay and the title's rule are the 16, and the 32 would keep the ceiling's orange rays but make the room and
     the lockup two palettes); the window's city and the monitor stay code drawn over it (a still of them would not
@@ -394,9 +394,9 @@ happening.
     cost; fresh tabs: a press during the intro, blocked sound, sound running, music off, a key's repeat, a new and a
     saved profile; the theme's seam), `python3 test/scripts/titleaudio.py` (both presses recorded, for the ear).
 - **The first Monday, taught by playing** (#195; the cards it replaces: #124's four, Your party, How to hide, Your job,
-  Tonight). After Let's go one **Heads-up**, "Raid night" (rev 2, #272): "The boys are online. She gave you an hour." / "Loot
-  deep before it's up." / "Three stars: floor N, stay unseen, keep her happy." (tonight's floor: the Deep
-  star's target had no other place since the Tonight card). Then each thing at the first time it happens:
+  Tonight). After Let's go one **stopping thought**, `tonight` (rev 3, T7): "(I promised Jessie one hour of raiding. Then
+  it's our time on the couch.)" / "(Okay, I'm aiming for dungeon floor {floor} before nine. Let's go!)" (tonight's floor: the
+  Deep star's target had no other place since the Tonight card). Then each thing at the first time it happens:
   - **The core:** `portal` (rev 2, #272: the cathedral, #210, `PORTAL_AFTER_SEC` 6 s after Let's go: "Click the cathedral
     to join the raid."; it fires once, from the first-Monday allowance's town, and no longer when the party comes back),
     `skills` (1.5 s into the first fight, Dutch's first well: "They fight on their own. Skills are yours: press 1, or
@@ -408,8 +408,10 @@ happening.
     `skulls` is banked with it), `skulls` (a Pointer on the first later map with skulls, on the skulls of the card with
     the most: "{condition} on this floor. More skulls, the harder it gets."; the map is never seeded for it), `sleep` (a Pointer at 23:00 on Sleep: "Ends the night.
     Tonight it ends by itself at 01:00.").
-  - **The turn** (#272, below): `lie` (a Heads-up, the night's one more: "You said you were working." / "Don't get caught
-    playing." / "Stay unseen and keep her happy."), `cover` (Excel opened by itself, the report: "Your sales report. Type
+  - **The turn** (#272, below): `lie` (a stopping thought, the night's one more, rev 2: "(Great. I just told Jessie I'm
+    working. Not my proudest moment.)" / "(But the boys are still down there. I'll keep raiding, and she can't catch me
+    playing.)" / "(Okay, I'm aiming for dungeon floor {floor} tonight. If she doesn't see me playing and I keep her happy,
+    this will be a perfect night!)"), `cover` (Excel opened by itself, the report: "Your sales report. Type
     anything: it pays real money.", three cells typed) and `back` ("Back to the raid:" / "Excel is your cover. Press Tab to
     go back to the raid."; its title is Paweł's wording and four words, the one exception to the three-word lint) follow
     one another, no spacing inside.
@@ -555,14 +557,17 @@ happening.
   visible through the launch. Rejected: hiding the taskbar's Age of Judgment button until the launch ends (it is the
   launch's own window); the keyboard's lights lit before the first run (they are the skills' keys, there are none yet).
 
-- **Later nights** (#196, T3): one Heads-up at 20:00, **New tonight**, one line per new thing (`NEW_TONIGHT`), then
-  each thing's Lesson or Pointer at its first use. Sunday has none. The How to hide and Tonight cards don't open.
+- **Later nights** (#196, T3; T7): one stopping thought at 20:00, `new_<day>`, one page per new thing (`NEW_TONIGHT`; the
+  table's lines below are the old Heads-up's, the pages are in `docs/design/thoughts.md` §4.1), ending on the night's
+  **target** page (a deck of three, never twice in a row; Sunday's is its own and its only page; Tuesday's and Thursday's
+  would be four pages, so theirs is its own stopping thought at 20:00, `target_tue` and `target_thu`), then each thing's
+  Lesson or Pointer at its first use. The How to hide and Tonight cards don't open.
   | Night | New tonight | Then, at first use |
   |---|---|---|
   | Tue | "You get tired now. Sleep from 23:00, or push on to dawn." / "When she's busy, hold your door open to watch her." / "Headset on: Zone for the party, but you can't hear her." | lean in's three (`lean1` her yoga at the door, `lean2` leaning in, `lean3` her tell); `headset` (after her first visit that passes, unless you found it); talking to her (T5: only the steps this player needs right now, back to back, each banked on its own: `chatTab` while she comes with the game in front, "She's coming to talk. Press Tab: Excel first."; `chatHs` with Excel up and the headset on, "She wants to talk. Press H to take your headset off." (she checks both as she opens the door); `chat` at her answers, "Pick a reply. How you answer moves her mood.", done at your first answer); `tired` (the first yawn, the Tired meter); `late` (01:00, the clock) |
   | Wed | "Your phone rings now. Answering can pay." / "Messages: a text can buy you time with her." | `ring` (urgent); `text` (her visit just ended, Text her usable: "Text her now. Her next visit waits longer, and her reply says where she is."); `buzz` (the first text's buzz at a face-up phone: "Phone buzzed. Face down: silent."); `goodwill` (its first gain: "{cause} pleased her. At 60 it forgives one catch."); `raid` (Raid night? first usable, 40 Goodwill) |
   | Thu | "The dog wants you too." / "Goblin Fuel fights tiredness." / "On snack runs she now checks your desk for cans." (the Home app has its own Pointer) | `dog` (1 s after he jumps up, `TUT_DOG_SEC`: his head ringed; the card says only "gently!" now); the Goblin Fuel window (`fuel`: opens by itself the first time you're tired with cans, or at the first reach for the drink; banked); `cans` (urgent, a snack run's footsteps with cans in sight, the Drink button: "She's looking at the desk now. Hide the cans: press G."); `home` (the Home app first usable); `battery` (its first spend: "Calls and gadgets drain your phone. Charge it on its home screen."); `call` (the boys' call at its first line: "Say no, nicely. A rude reply and they get louder.") |
-  | Fri | "She goes to bed at midnight. Then your Noise can wake her." | `asleep` (a Heads-up when she goes to bed, the night's one more: "Keep your Noise under the mark.", the waking bar); `comebed` (her "come to bed" at the door: Coming, babe); `witching` (01:00, the clock) |
+  | Fri | "She goes to bed at midnight. Then your Noise can wake her." | `asleep` (a stopping thought when she goes to bed, the night's one more: "(She's out. Quiet now. If I get too loud, I'll wake her up.)"; no arrow: the waking bar sits under the box); `comebed` (a passing thought at her "come to bed"; a passing thought never shows over a visit, so it drops: flagged); `witching` (01:00, the clock) |
   | Sat | "The weekend. She's off, and she wants your attention." | `tease` (she wants a look, the webcam); `lap` (on your lap, her answers); `towel` (her ask, Bring it) |
   Cut: `hixx` (Hixx is in the party from Monday), `cuddle` (its window says it all). Lean in's wheel and right button
   are in the pause record (lean1's line) and the door's tooltip on lean nights ("Leaning, the wheel opens it wider and
@@ -654,12 +659,13 @@ happening.
   - **Pointer:** a meter or a word shows up for the first time. The same arrow and callout, no crawl, **no controls**; it goes after
     long enough to read it (#197: `TUT_POINTER_BASE_SEC` 5 s plus `TUT_POINTER_PER_CHAR` 0.12 s a character of its
     title and body, 9 to 13.5 s), on a click (anywhere on it or its target), or when its target is hovered.
-  - **Heads-up:** something is about to change. The callout centred, 220 wide, the frame dimmed (a checker), the
-    game waiting; one gold **Got it** (click, Enter, Space or Esc), **no ✕**; a click or key elsewhere nudges Got it
-    (the same 2 px). One that points at something (`asleep`, her waking
-    meter) leaves that thing undimmed, 1 px round it, with no outline, and its arrow floats over the dim beside it on
-    the side with room; the callout does not move.
-  - **The words:** a title of at most 3 words, a body of at most 90 characters (a Heads-up: 3 lines of 60), line one
+  - **Thought** (T7, 0.258.0; replaces the Heads-up; spec `docs/design/thoughts.md`): what is going on and why, in his
+    own words, dating-sim style; gold callouts keep the how. The opener's dialogue window in Graphite across the bottom
+    of the frame (12, 270, 616 × 80), no name tab, every page in parentheses, typed with his blip. A **stopping
+    thought** dims the frame and holds the night; a click anywhere, Space or Enter types the page out, then the next
+    page, then closes; Esc closes it at once. A **passing thought** is one page, no dim, no typing, the game running;
+    it goes like a Pointer (or a click on it). No buttons, no key, click or meter number in a thought.
+  - **The words:** a title of at most 3 words, a body of at most 90 characters (a thought: at most 3 pages of two rows, his voice, thoughts §3), line one
     what to do with its key, line two why; one thing per callout; plain, second person, the game's own voice
     (`npx tsx test/tutorial.ts` checks every limit).
   - **The moment test** (T5, #270; spec `claude/loot-night-tutorial-moment.md`; Paweł: lines were true but had no root
@@ -668,7 +674,7 @@ happening.
     contrast with something not yet taught** ("only", "unlike", "instead", "more" need the other half already shown to
     this player; otherwise the line says what is happening); (3) **the scene shows the reason, the callout names it**
     (her pose, her note, the last-heard line, the webcam carry the why; a reason the scene can't show is spelled out).
-    Heads-ups may name what isn't on screen yet (that is their job), but still pass check 2 and say something concrete
+    Stopping thoughts may name what isn't on screen yet (that is their job), but still pass check 2 and say something concrete
     (no "does more", no "new things"). Rejected: seeding the first map to always have skulls (a scripted lie, and it
     breaks when the player picks a map from the bag).
   - **Variants and slots** (`data/tutorial.ts`): `variants: [{ when, body }]` are tried in order when a callout shows;
@@ -685,7 +691,7 @@ happening.
     runs, neither counting in town; a Pointer that can't show within 10 s of its trigger is dropped and waits for the next
     time (never shown late); never over a visit (except that visit's own Lesson), a minigame, Excel in front (unless it's
     about Excel); a chain (the guided first visit; lean in's three) skips the 20 s; done before its trigger: banked
-    silently; Heads-ups at most one at 20:00 and one more during a night; triggered by first use, not by the schedule.
+    silently; stopping thoughts at most one at 20:00 and one more during a night (passing thoughts count as Pointers); triggered by first use, not by the schedule.
   - **One gate: a scene is never interrupted** (A1, 0.247.0, #348; Paweł 2026-12-10: callouts popped over "thrown out"
     and right after the previous action; spec `claude/loot-night-ui-fixes-1210.md`). `tutorialBlocked()` names what owns
     the screen: her scene frame (the opener, her evenings), any screen but the night (the title, the morning, the results,
@@ -706,12 +712,12 @@ happening.
     while you are away (back at the map, `bank` must be able to show).
   - **The bank** is the player's own settings (`lootnight.prefs`, `tutorial: { seen: { id: rev }, shows, off }`),
     not the save: a reload, a replay and a new game from Monday never repeat one. Banked when done (a Pointer: when
-    shown; a Heads-up: Got it); closed without doing it, it shows once more at its next chance, then is banked. A
+    shown; a stopping thought: its last page); closed without doing it, it shows once more at its next chance, then is banked. A
     callout's `rev` goes up when its mechanic changes and it is taught once more. An old save's coach marks are banked
     as their callouts on the first load (steps, ring, gear, windup, headset, lean in's three, the Goblin Fuel window,
     the dog).
-  - **Pause, How to play** is the record: every callout banked so far, title and line, in five tabs (Your party,
-    Hiding, Excel, Phone and home, You), newest first; How to hide's pictures at the top of Hiding (only those met);
+  - **Pause, How to play** is the record: every callout banked so far, title and line, in six tabs (Your night, his thoughts in his words,
+    parentheses kept; Your party, Hiding, Excel, Phone and home, You), newest first; How to hide's pictures at the top of Hiding (only those met);
     tonight's three stars in its corner; **Show tutorials again** (clears the bank) and **Tutorials: on / off**.
   - **A still holds every callout** (dungeon.md, Wipes, Stills): while one plays, no callout starts, and one up steps aside and comes back after. Show tutorials again never
     replays a still.
@@ -726,7 +732,7 @@ happening.
     One press dismisses the topmost window that can be dismissed and **never also pauses**; with none, it pauses; inside the
     pause it goes back a level, then resumes. `close`: the phone (on a ringing call that is Decline, as its X, in a timed
     chat leaving it), the Goblin Fuel scene, the cuddle break, the curio card, a Lesson (skipped, as its X), item
-    details, the service window, the plan, her photo, the pre-emptive menu. `safe`: a Heads-up (Got it), the Goblin Fuel
+    details, the service window, the plan, her photo, the pre-emptive menu. `safe`: a stopping thought (closes as its last page would; a passing thought is ambient, Esc ignores it), the Goblin Fuel
     inspect window (Later), the discard card (Keep), Let's go. `pass` (the player must choose): her question pills,
     Bag full. Excel keeps its own Esc (the macros pane, HR's mail) and otherwise pauses; there is no edit mode to cancel.
     Ambient things (Pointers, tooltips, the feed, the hourglass, the away chair) are not windows. **Key repeat is

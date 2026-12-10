@@ -14,6 +14,7 @@ section in place; never append "round N" notes.
 
 | File | System |
 |---|---|
+| [thoughts.md](thoughts.md) | His thoughts: the thought box that replaced the Heads-ups, his voice rules, the word lint, every thought's pages |
 | [night.md](night.md) | The night and the week: Monday to Sunday, clocks, endings, the replay, stars, sleep debt, Tiredness |
 | [dungeon.md](dungeon.md) | Party, battle, skills, floors and maps, death, the cave diorama |
 | [town-portal.md](town-portal.md) | The town portal's teleport home: the sequence, the locks, the walk (#309) |

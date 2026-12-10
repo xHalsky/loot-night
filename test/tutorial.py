@@ -32,7 +32,7 @@ async def main():
         # Wednesday's New tonight (T3) may hold the night first: Got it with Enter
         for _ in range(3):
             c = await ev("L.tut.cur()")
-            if c and c['def']['form'] == 'headsup':
+            if c and c['def'].get('weight') == 'stop':
                 await pg.wait_for_timeout(400); await pg.screenshot(path='test/shots/tut_headsup.png')
                 t0 = await ev("n.threat"); await pg.wait_for_timeout(400); check(await ev("n.threat") == t0, 'a Heads-up holds the night')
                 await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
@@ -58,7 +58,7 @@ async def main():
         await pg.evaluate(GO, 'newGame'); await pg.wait_for_timeout(300); await pg.evaluate(GO, 'skipIntro'); await pg.wait_for_timeout(500)
         for _ in range(3):
             c = await ev("L.tut.cur()")
-            if c and c['def']['form'] == 'headsup': await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
+            if c and c['def'].get('weight') == 'stop': await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
         await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(1500); await ev("n.apt.lastVisitEnd = 1e9; n.phoneScript = []; 0")
         await pg.evaluate(GO, 'dbgCall|courier'); await pg.wait_for_timeout(900)
         check((await ev("L.tut.cur()") or {}).get('id') != 'ring', 'a reload and a new game: not shown again')

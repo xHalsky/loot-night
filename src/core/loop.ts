@@ -44,7 +44,7 @@ const STEP = 1 / 60;
 export function step(dt: number) {
   const g = S.g;
   if (g.screen === 'cliff') { updateCliff(dt); return; }   // the week-one cliffhanger (#312), on its own clock
-  if (g.screen !== 'night' || g.paused || g.howto || !g.night || tutHolds()) return;   // a Heads-up holds the night (#194)
+  if (g.screen !== 'night' || g.paused || g.howto || !g.night || tutHolds()) return;   // a stopping thought holds the night (#194, T7)
   const life = !g.realLifeOff;   // debug (#52, 1.1): real life off, nobody is home
   updateMeters(dt);      // clocks, flow, mood, noise, busy, buffs
   updatePre(dt);

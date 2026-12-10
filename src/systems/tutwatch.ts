@@ -15,7 +15,7 @@ import { deviceBlocked, battOn } from './home';
 import { cansInSight } from './visits';
 import { onLap } from './lapsit';
 import { DEVICES } from '../data/home';
-import { NEW_TONIGHT, MOOD_CAUSE, GOODWILL_CAUSE, FLOW_CAUSE } from '../data/tutorial';
+import { NEW_TONIGHT, TARGET_AFTER, MOOD_CAUSE, GOODWILL_CAUSE, FLOW_CAUSE } from '../data/tutorial';
 import { HERO_NAME } from '../data/heroes';
 import { ROOM_NAME } from '../data/apartment';
 import { CONDITIONS, CONDITION_TEXT } from '../data/routes';
@@ -30,7 +30,7 @@ import type { NodeId } from '../data/trees';
 // it changes), so a dropped one waits for the next time its trigger happens (rule 3).
 
 let night: Night | null = null;
-let W = { first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, batt: 100, asleep: false, raidOk: false, homeOk: false, bedAsk: false, phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, zoneSeq: zoneMove.seq, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0 };
+let W = { first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, batt: 100, asleep: false, raidOk: false, homeOk: false, bedAsk: false, phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, zoneSeq: zoneMove.seq, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0, thrown: false };
 const hearts = (n: Night) => Math.ceil((100 - n.mood) / 20);
 
 /** The cheapest Shop item on tonight's shelves (the Shop opens Monday: For you and For her). */
@@ -127,15 +127,16 @@ export function tutWatch(dt: number) {
   const n = N(), g = S.g, r = rules();
   if (night !== n) {   // a new night: fresh edges
     night = n;
-    W = { first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, homeOk: false, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, zoneSeq: zoneMove.seq, wallet: g.cash, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0 };
+    W = { thrown: false, first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, homeOk: false, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, zoneSeq: zoneMove.seq, wallet: g.cash, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0 };
   }
   if (g.voice || g.howto) return;   // the night hasn't started: Let's go first
   W.rt += dt;
   const started = W.first; W.first = false;   // the night's first frame after Let's go
 
-  // ---- 20:00: the night's Heads-up (Monday: tonight; later nights: New tonight, T3)
+  // ---- 20:00: his stopping thought (T7; Monday: tonight; later nights: what is new, tonight's goal)
   if (started && r.week === 1 && r.day % 7 === 0) tut('tonight');   // Monday (#272): the portal Lesson follows once the boys have spoken; `lie`, `cover`, `back` come with the turn
-  if (started && r.week === 1 && NEW_TONIGHT[r.day % 7]) tut(NEW_TONIGHT[r.day % 7]);   // New tonight (#196)
+  if (started && r.week === 1 && NEW_TONIGHT[r.day % 7]) tut(NEW_TONIGHT[r.day % 7]);   // New tonight (#196): his 20:00 thought (T7), tonight's goal on its last page
+  if (started && r.week === 1 && TARGET_AFTER[r.day % 7]) tut(TARGET_AFTER[r.day % 7]);   // T7: tonight's goal follows a three-page thought (Tuesday, Thursday)
   if (n.location === 'town' && n.turn && !banked('portal') && W.rt >= T.PORTAL_AFTER_SEC && n.gate == null) tut('portal');   // #272: the first Monday, PORTAL_AFTER_SEC after Let's go (the boys' last bubble, "we're at the cathedral", came with the launch)
   if (n.turn?.stage === 'excel' && n.monitor === 'excel' && !n.switching) {   // the turn (#272): the lie opened Excel: the job, then the way back
     if (banked('lie')) tut('cover');   // after `lie` (A1, 0.247.0: with the clear window both come due together; the order was the 20 s spacing's luck)
@@ -185,6 +186,8 @@ export function tutWatch(dt: number) {
   if (n.apt.activity !== W.activity && banked('listen')) tut('peek');
   if (n.visit.kind === 'snack' && n.visit.stage === 'in' && n.visit.result === 'offer') tut('snack');
   if (hearts(n) < W.hearts) tut('mood');
+  if (n.runCard?.thrown && !W.thrown) tut('grace');   // T7: a wipe before the Gaoler's first kill (thrown out, nothing lost): his passing thought after the scene
+  W.thrown = !!n.runCard?.thrown;
   if (g.cash >= cheapest() && g.cash > W.wallet && n.visit.stage === 'idle' && on('shop')) tut('shop');   // Excel just paid, and it covers something
 
   // ---- her, later nights (#196): each at its first use; the Lessons wait while their moment lasts
@@ -201,7 +204,7 @@ export function tutWatch(dt: number) {
   if (n.herAsk?.kind === 'towel') tut('towel');
   if (n.dog.stage === 'up' && n.dog.pet <= 0.001 && T.DOG_WAIT_SEC - n.dog.t >= T.TUT_DOG_SEC && on('dog')) tut('dog');   // once he's up (his jump)
   if (g.goodwill > W.goodwill + 0.01 && W.rt > 0.5) tut('goodwill');   // its first gain (a carried-over bank isn't one)
-  if (n.apt.asleep && !W.asleep && on('bed')) tut('asleep');   // she went to bed: a Heads-up (the night's one more)
+  if (n.apt.asleep && !W.asleep && on('bed')) tut('asleep');   // she went to bed: his stopping thought (the night's one more)
   // ---- the phone
   const withHer = ['hall', 'handle', 'in'].includes(n.visit.stage) || !!n.lap;   // at your door, or leaning into your face after it
   if (W.withHer && !withHer) { W.visitEnd = W.rt; if (n.visit.result !== 'caught' && on('headset')) tut('headset'); }   // she has gone: time to learn what the headset costs (#49)

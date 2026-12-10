@@ -10,7 +10,7 @@ import { play } from './audio';
 let key = '', last = 0, lastAt = -1;
 const LETTER = /[\p{L}\p{N}]/u;
 
-export function talkTick(line: string, typed: number, voice = 1, nowSec = performance.now() / 1000) {
+export function talkTick(line: string, typed: number, voice = 1, nowSec = performance.now() / 1000, vol = 1) {   // vol: his thoughts' blip is softer (T7)
   if (line !== key || typed < last) { key = line; last = 0; }
   const n = Math.min(typed, line.length);
   if (n <= last) return;
@@ -18,7 +18,7 @@ export function talkTick(line: string, typed: number, voice = 1, nowSec = perfor
   last = n;
   if (jump || !LETTER.test(fresh) || nowSec - lastAt < T.DIALOG_BLIP_GAP_SEC) return;
   lastAt = nowSec;
-  play('dlg_blip', { bus: 'loud', rate: voice * (1 + (Math.random() * 2 - 1) * T.DIALOG_BLIP_DETUNE) });
+  play('dlg_blip', { bus: 'loud', rate: voice * (1 + (Math.random() * 2 - 1) * T.DIALOG_BLIP_DETUNE), ...(vol !== 1 ? { vol } : {}) });
 }
 /** A new scene: the next line starts typing from nothing, even if it is the same words. */
 export const talkReset = () => { key = ''; last = 0; };

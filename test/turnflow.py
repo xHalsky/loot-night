@@ -33,7 +33,7 @@ async def run(b, ans, got, shots):
     await pg.evaluate(GO, 'skipIntro'); await pg.wait_for_timeout(800)
     await pg.wait_for_timeout(5000); await shot('her-panel-5s-into-the-launch')
     for _ in range(40):
-        if await ev("L.tut.cur() && L.tut.cur().def.form==='headsup'"): await pg.keyboard.press('Enter')
+        if await ev("L.tut.cur() && L.tut.cur().def.weight==='stop'"): await pg.keyboard.press('Enter')
         if await ev("n.location==='town' && !L.tut.cur()"): await shot('town-before-first-run')
         if await ev("n.location==='dungeon'"): break
         if await ev("n.location==='town' && (L.tut.banked('portal') || (L.tut.cur() && L.tut.cur().id==='portal'))"): await pg.evaluate(GO, 'portal')
@@ -43,7 +43,7 @@ async def run(b, ans, got, shots):
         await pg.wait_for_timeout(300)
         st = await ev("n.turn && n.turn.stage")
         if await ev("n.phase==='mapChoice'"): await pg.evaluate(GO, 'path|0')
-        if await ev("L.tut.cur() && L.tut.cur().def.form==='headsup'") and st == 'allow': await pg.keyboard.press('Enter')
+        if await ev("L.tut.cur() && L.tut.cur().def.weight==='stop'") and st == 'allow': await pg.keyboard.press('Enter')
         if await ev("L.tut.cur() && L.tut.cur().def.form==='lesson'"): await pg.evaluate(GO, 'tutClose')
         if await ev("n.floorLoot.length>0 && n.turn.stage==='allow' && !L.modals().length"): await pg.keyboard.press('Space')
         if await ev("n.location==='town' && !L.tut.cur()"): await pg.evaluate(GO, 'portal')   # the run ended before the calm moment: another
@@ -74,12 +74,16 @@ async def run(b, ans, got, shots):
     if not okl: print('   lie state:', await ev("JSON.stringify([L.tut.clear(), L.tut.queue, L.tut.cur() && L.tut.cur().id, n.turn && n.turn.stage, n.monitor, !!n.switching, L.tut.log.slice(-4)])"))
     check(okl, f'[{ans}/{got}] `Your cover` comes once Excel is up and not switching')
     await pg.wait_for_timeout(1200); await shot('lie-over-excel')
-    coach = await pg.evaluate("window.__lnCoach()"); g0 = [h for h in coach if h.get('act') == 'tutGot'][0]
-    if got == 'click':
-        pt = await pg.evaluate("h=>{const b=document.getElementById('coachArea').getBoundingClientRect(); return [b.left+(h.x+h.w/2)/640*b.width, b.top+(h.y+h.h/2)/360*b.height]}", g0)
-        await pg.mouse.move(*pt); await pg.wait_for_timeout(200); await shot('got-it-hover'); await pg.mouse.click(*pt)
-    else: await pg.keyboard.press('Enter' if got == 'enter' else 'Space')
-    check(await until("!(L.tut.cur() && L.tut.cur().id==='lie')", 3), f'[{ans}/{got}] Got it closes `Your cover` ({got})')
+    coach = await pg.evaluate("window.__lnCoach()"); g0 = [h for h in coach if h.get('act') == 'tutGot'][0]   # T7: a stopping thought: the whole frame goes on
+    presses = 0
+    for _ in range(10):   # a press a page (it types out first if a page is still typing)
+        if not await ev("L.tut.cur() && L.tut.cur().id==='lie'"): break
+        if got == 'click':
+            pt = await pg.evaluate("h=>{const b=document.getElementById('coachArea').getBoundingClientRect(); return [b.left+(h.x+h.w/2)/640*b.width, b.top+(h.y+h.h/2)/360*b.height]}", g0)
+            await pg.mouse.move(*pt); await pg.mouse.click(*pt)
+        else: await pg.keyboard.press('Enter' if got == 'enter' else 'Space')
+        presses += 1; await pg.wait_for_timeout(250)
+    check(await until("!(L.tut.cur() && L.tut.cur().id==='lie')", 3) and 3 <= presses <= 7, f'[{ans}/{got}] his thought `lie` goes page by page and closes ({got}, {presses} presses for 3 pages)')
     await pg.wait_for_timeout(800); marks['end'] = time.time() - T0
     s = await pg.evaluate("window.__samp")
     check(all(len([m for m in r[2] if m != 'opener']) <= 1 for r in s), f'[{ans}/{got}] at most one window open on any of {len(s)} frames: ' + str(sorted({tuple(r[2]) for r in s})))

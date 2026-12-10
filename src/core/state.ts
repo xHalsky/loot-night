@@ -107,7 +107,7 @@ export interface TurnState {
   seenExcel: boolean;        // he has been in Excel since it opened
   re?: number;               // P4 (#283): seconds since the answer (the reply types, holds, her window closes at `shut`)
   shut?: number;             // ...when her window closes (its typing and hold; a hurry brings it forward)
-  lie?: boolean;             // the `lie` Heads-up has been asked for: only once Excel is up and nothing else is modal
+  lie?: boolean;             // his `lie` thought has been asked for: only once Excel is up and nothing else is modal
   townT: number;             // seconds in town before the first run (the boys' nudge)
   nudged: boolean;
   ran?: boolean;             // the party has been down once (the town's other buildings open)
@@ -323,7 +323,7 @@ export interface Night {
   apt: Apartment;
   headset: boolean;
   scare: number;
-  tutHu?: { at20: number; during: number };   // the tutorial's Heads-ups tonight (#194, rule 7)
+  tutHu?: { at20: number; during: number };   // his stopping thoughts tonight (#194, rule 7; T7)
   zone: number;                  // 0..1, fills while the headset is on
   tired: number;                 // 0..100, live sleepiness (starts from sleep debt)
   blink: { state: 'open' | 'closing' | 'closed'; lid: number; nextIn: number };

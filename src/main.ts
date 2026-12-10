@@ -129,9 +129,9 @@ import { load, save, wipeSave, freezeSaves, hasSave, savedDay, autosave } from '
 import { VERSION } from './config/version';
 import { versionLine } from './config/placeholders';
 import { addMood } from './systems/meters';
-import { setTutScene, setTutTargetOn, tutorialBlocked, tutClear, tutHint, tutGhostStop, queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, tutLive, tutFlagged, setTutArrow, tutArrow, tutPin, tutTargetSeen, tutWrong, tutNudgeY, tutHelp, tutGhost, tutKeycapPressed, tutDead, setTutNudgeSound, tutDeadLog, tut } from './systems/tutorial';
+import { tutPage, setTutScene, setTutTargetOn, tutorialBlocked, tutClear, tutHint, tutGhostStop, queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, tutLive, tutFlagged, setTutArrow, tutArrow, tutPin, tutTargetSeen, tutWrong, tutNudgeY, tutHelp, tutGhost, tutKeycapPressed, tutDead, setTutNudgeSound, tutDeadLog, tut } from './systems/tutorial';
 import { CONDITIONS } from './data/routes';
-import { TUT, RECORD_TILES } from './data/tutorial';
+import { TUT, RECORD_TILES, targetLine } from './data/tutorial';
 import './systems/tutwatch';   // the tutorial's triggers (#195, #196)
 import { pcSound } from './ui/pcsound';
 import { layerDefs, layersSync, layerStack, layerTable, escPress, escLog } from './ui/layers';
@@ -423,10 +423,10 @@ const actions: Record<string, (arg: string) => void> = {
   recordClose: () => { recordOpen = false; },
   tutReset: () => { tutReset(); },   // Show tutorials again: they come back at their next triggers
   tutToggle: () => { tutToggle(); },
-  tutGot: () => tutGot(),   // a Heads-up's Got it
+  tutGot: () => tutGot(),   // a stopping thought (T7): a click goes on, page by page
   tutClose: () => tutClose(),
   tutKey: key => { tutKeycapPressed(); pressKey(key); },   // T5: the keycap on a Lesson performs the action itself, as the key does
-  tutWrong: what => tutWrong(what),                          // T5: a click on a callout's body (or the dim behind a Heads-up): the keycap nudges
+  tutWrong: what => tutWrong(what),                          // T5: a click on a Lesson's body: the keycap nudges
   howtoClose: () => { S.g.howto = false; S.g.voice = null; },
   voiceOk: () => voiceOk(),   // the boys' chat at 20:00: Let's go (the week, #56)
   altTab: () => { if (S.g.night) altTab(); },
@@ -1030,7 +1030,7 @@ window.addEventListener('keydown', ev => {
   if (ev.key === ' ' && launchHolds()) { ev.preventDefault(); if (!ev.repeat) launchPress(); return; }   // the launch (0.220.0): Space skips a logo or the title (a seen launch: all before the login); a held key once
   if (ev.key === 'Escape') { ev.preventDefault(); if (!ev.repeat) escKey(n); return; }   // T6 (#285): the one Esc handler (ui/layers.ts); a held key closes one window, not three and the pause
   if (!g.paused && !tutHolds() && turnWindowUp() && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); if (!ev.repeat && turnPress()) sfx.click(); return; }   // P4 (#283): her question answers to Enter and Space (the first pill: both are the lie), her reply is hurried by them
-  if (tutHolds() && !g.paused) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tutGot(); } else ev.preventDefault(); return; }   // a Heads-up: Got it (#194); Esc is Got it too (T6: the stack)
+  if (tutHolds() && !g.paused) { if ((ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) { ev.preventDefault(); tutGot(); } else ev.preventDefault(); return; }   // a stopping thought (T7): Enter or Space goes page by page; Esc closes it (the stack)
   if (inspectOpen) {   // the inspect window: G drinks, Esc or Enter closes it (V11)
     if (ev.key.toLowerCase() === 'g') { ev.preventDefault(); actions.inspectDrink(''); return; }
     if (ev.key === 'Enter') { ev.preventDefault(); actions.inspectClose(''); return; }   // Esc is Later through the stack (T6)
@@ -1412,9 +1412,9 @@ for (const [c, hits] of [[modalCanvas, () => modalHits], [rsSmallCanvas, () => r
 }
 
 // The tutorial (#194; spec claude/loot-night-tutorial-handoff.md): the callout up now (systems/tutorial.ts), drawn by
-// the renderer over the frame: the ring round its target, the callout beside it (a Heads-up centred, the frame dimmed).
-// The pointer goes through to what it points at, except on the callout (its close box closes it); a Heads-up takes
-// every click (Got it). Let's go's ask (#173) has the same look; it is a gate, not banked.
+// the renderer over the frame: the ring round its target, the callout beside it; or his thought (T7) across the bottom.
+// The pointer goes through to what it points at, except on the callout (its close box closes it); a stopping thought takes
+// every click (the next page). Let's go's ask (#173) has the same look; it is a gate, not banked.
 const coachCanvas = el('coachArea') as HTMLCanvasElement, coachCtx = coachCanvas.getContext('2d')!;
 let coachHits: SmHit[] = [], coachAt = 0, gotHot = false, tutRectNow: [number, number, number, number] | null = null;
 type R4 = [number, number, number, number];
@@ -1491,7 +1491,7 @@ function tutRect(key: string, arg: string): R4 | null {
 /** A callout's lines, filled in for now: its words as picked when it showed (T5: a variant, its slots), then the old fills. */
 function tutLines(id: string): string[] {
   const n = N(), c = tutCur(), body = c && c.id === id ? c.body : TUT[id].body;
-  const fill = (s: string) => s.replace('{floor}', String(n.deepTarget)).replace('{windup}', windupLine()).replace('{sleep}', rules().end ? `Ends the night. Tonight it ends by itself at ${fmtClock(rules().end)}.` : 'Ends the night and banks the run.');
+  const fill = (s: string) => s.replace('{target}', targetLine(S.g.day ?? 0)).replace(/\{floor\}/g, String(n.deepTarget)).replace('{windup}', windupLine()).replace('{sleep}', rules().end ? `Ends the night. Tonight it ends by itself at ${fmtClock(rules().end)}.` : 'Ends the night and banks the run.');
   return fill(body).split(' / ');
 }
 /** The wind-up's line names the best answer bought, with its key (#194 audit: on Monday only Taunt is ready). */
@@ -1579,18 +1579,32 @@ function drawCoachScreen() {
   if (now - coachAt < 66) return; coachAt = now;   // drawn at 15 fps: the arrow's bob is a whole pixel a step (T4, #268)
   let r;
   if (go) { const d = TUT.letsgo; r = PK.tut({ form: 'lesson', title: d.title, lines: [d.body], rect: go, side: d.side ?? 'right', anchor: d.anchor, noClose: true, foot: 'Nothing else answers until you do.', ...ARROW_O }, now / 1000); tutRectNow = null; }
+  else if (c!.def.form === 'thought') {   // T7: his thought, the opener's window in Graphite (docs/design/thoughts.md)
+    const d = c!.def, pg = tutPage()!, pages = tutLines(c!.id), page = pages[Math.min(pg.page, pages.length - 1)] ?? '', stop = d.weight === 'stop';
+    const rect = d.target ? tutRect(d.target, c!.arg) : null;
+    tutRectNow = null; tutTargetSeen(!d.target || !!rect);
+    const typed = stop ? Math.min(page.length, pg.typed) : page.length;   // a passing thought shows whole: no typing to wait on
+    if (stop) talkTick(page, typed, T.THOUGHT_VOICE, now / 1000, T.THOUGHT_VOL);   // his blip: lower and softer than hers (placeholder until Pawel's sound)
+    const r2 = PK.thought({ weight: stop ? 'stop' : 'pass', page, n: typed, done: typed >= page.length, t: now / 1000, rect, side: d.side ?? 'below', bt: c!.t }, now / 1000);
+    coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r2.canvas, 0, 0);
+    const [bx, by, bw, bh] = r2.rect;
+    coachHits = stop ? [{ x: 0, y: 0, w: 640, h: 360, act: 'tutGot', arg: '', tip: '' }] : [{ x: bx, y: by, w: bw, h: bh, act: 'tutClose', arg: '', tip: '' }];   // no buttons: a click anywhere goes on; a passing one is clicked away
+    lastTut = { id: c!.id, rect: r2.rect, arrow: r2.arrow, target: rect };
+    setTutArrow(r2.arrow ? r2.arrow.side : 'none');
+    return;
+  }
   else {
     const d = c!.def, rect = d.target ? tutRect(d.target, c!.arg) : null;
     tutRectNow = rect; tutTargetSeen(!!rect);
     const lines = tutLines(c!.id), keyed = d.form === 'lesson' && !!d.key && /\[[^\]]+\]/.test(lines.join(' '));
-    r = PK.tut({ form: d.form, title: c!.title, lines, rect, side: d.dir ? DIR_SIDE[d.dir] : d.side, anchor: d.anchor, first: c!.first, bt: c!.t, hot: gotHot && d.form === 'headsup', keyed, nudge: tutNudgeY(), help: tutHelp(), flash: !!ghost, ...ARROW_O }, now / 1000);
+    r = PK.tut({ form: d.form, title: c!.title, lines, rect, side: d.dir ? DIR_SIDE[d.dir] : d.side, anchor: d.anchor, first: c!.first, bt: c!.t, keyed, nudge: tutNudgeY(), help: tutHelp(), flash: !!ghost, ...ARROW_O }, now / 1000);
   }
   coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0); coachHits = go ? [] : r.hits;
   lastTut = { id: go ? 'letsgo' : c!.id, rect: r.rect, arrow: r.arrow, target: go ?? tutRectNow };
   const a = r.arrow;   // dev panel: where the arrow went, and whether it had to flip off the side asked for
   setTutArrow(a ? `${a.side}${a.flipped ? ' (flipped)' : ''}${a.fits ? '' : ' (no room!)'}` : 'none');
 }
-// Got it lightens a step under the pointer and the cursor is a hand, so a click visibly lands (P4, #283)
+// a control under the pointer: the cursor is a hand, so a click visibly lands (P4, #283)
 let coachTipOn = false;
 window.addEventListener('pointermove', ev => {
   const h = coachHits.length > 0 && coachCanvas.style.display === 'block' ? smHitAt(coachHits, ...smXY(coachCanvas, ev)) : null, hot = h?.act === 'tutGot';
@@ -1628,7 +1642,8 @@ layerDefs([
   { id: 'cuddle-break', esc: 'close', what: 'the cuddle break', up: () => nightNow()?.game?.kind === 'cuddle', end: escEnd('cuddleQuit') },
   { id: 'inspect', esc: 'safe', what: 'the Goblin Fuel inspect window: Esc is Later', up: () => inspectOpen && !S.g.paused, end: escEnd('inspectClose') },
   { id: 'lesson', esc: 'close', what: 'a Lesson: Esc skips it, as its X', up: () => { const c = tutCur(); return !!c && c.def.form === 'lesson' && coachCanvas.style.display === 'block' && !S.g.paused; }, end: () => { sfx.click(); tutClose(); } },
-  { id: 'headsup', esc: 'safe', what: 'a Heads-up: Esc is Got it', up: () => tutHolds() && !S.g.paused, end: () => { sfx.click(); tutGot(); } },
+  { id: 'thought', esc: 'safe', what: 'a stopping thought (T7): Esc closes it, as its last page would', up: () => tutHolds() && !S.g.paused, end: () => { sfx.click(); tutGot(true); } },
+  // a passing thought (T7) is ambient, as a Pointer: Esc passes it by
   { id: 'photo', esc: 'close', what: 'her photo window', up: () => !!nightNow()?.photo, end: () => closePhoto() },
   { id: 'lets-go', esc: 'safe', what: "the boys' chat: Let's go", up: () => S.g.screen === 'night' && S.g.howto && !S.g.paused, end: () => { if (S.g.voice) voiceOk(); else actions.howtoClose(''); } },
   { id: 'note', esc: 'close', what: 'her sticky note, open as a card (J4)', up: () => !!nightNow() && noteOpen(), end: () => { noteClose(); sfx.click(); } },
@@ -1670,7 +1685,7 @@ setTutNudgeSound(() => sfx.tick());
 // for it (window.__lnTutorials); the headless sims never turn it on (#194: bots and sims run with tutorials off)
 setTutLive(!navigator.webdriver || !!(window as unknown as { __lnTutorials?: boolean }).__lnTutorials);
 setTutChime(() => pcSound.tutorial());
-setTutBlock(() => inspectOpen || planOpen || !!S.g.night?.pre?.away || !!S.g.night?.photo);
+setTutBlock((_id, d) => inspectOpen || planOpen || !!S.g.night?.pre?.away || !!S.g.night?.photo || (d.form === 'thought' && phWas));   // T7: a thought never covers the phone in hand
 // A1 (0.247.0): what only the page knows owns the screen (her caught picture, the cuddle's last look), and whether a
 // callout's target is on screen when its turn comes (else it is skipped, not banked)
 setWaitSound(kind => { if (kind === 'her') play('dlg_blip', { bus: 'loud' }); else sfx.uiSelect(); });   // A2 (0.248.0): her soft blip for her windows, the RPG's select tick for its own
@@ -1783,6 +1798,7 @@ setEquipFx((hero, from, to) => {
 (window as unknown as Record<string, unknown>).__lnPresent = present;   // for the tests: its cost (#229)   // for the tests (#229): where each visible canvas went, grid px
 (window as unknown as Record<string, unknown>).__lnScale = () => ({ ...presentScale(), ms: presentMs(), fits: fits.n, mqFits: fits.mq, frameFits: fits.frame, frameXY: (x: number, y: number) => frameXY({ clientX: x, clientY: y }), backing: () => (document.getElementById('pixels') as HTMLCanvasElement).toDataURL() });
 (window as unknown as Record<string, unknown>).__lnShakeDx = shakeDx;
+(window as unknown as Record<string, unknown>).__lnThought = { draw: (o: Parameters<typeof PK.thought>[0]) => PK.thought(o, performance.now() / 1000).canvas.toDataURL(), rows: (p: string) => PK.thoughtRows(p) };   // T7 stills and the fit check, before the box is wired
 (window as unknown as Record<string, unknown>).__lnLapLight = { log: lapLightLog, now: lapLightNow };   // the lap's light (0.256.0), for the tests   // for the tests: the shake's hops (#114)
 (window as unknown as Record<string, unknown>).__lnCaught = () => ({ t: caughtT(performance.now()), ...caughtShot() });   // for the tests
 el('screen').addEventListener('pointerdown', () => { if (S.g.night?.unplugged && cablesHidden) { cablesHidden = false; sfx.click(); } });
@@ -1947,7 +1963,7 @@ function modalsNow(): string[] {
   if (proOn()) out.push('opener');
   if (g.screen !== 'night' || !n) return out;
   if (caughtT(performance.now()) >= 0) out.push('caught');
-  if (tutHolds() && !g.paused) out.push('headsup');
+  if (tutHolds() && !g.paused) out.push('thought');
   if (g.howto) out.push('howto');
   if (inspectOpen) out.push('inspect');
   if (turnWindowUp()) out.push('turn');
@@ -2119,7 +2135,7 @@ function ptrZone(e: Element | null, cx: number, cy: number): PtrZone {
   const ev = { clientX: cx, clientY: cy }, g = S.g, n = g.night;
   if (!e) return { world: 'game', base: 'point' };
   if (e.closest('#debug')) return { world: 'game', base: ptrBase(ptrCss(e)).base };   // the dev panel: a tool, in the game's pointer
-  // a callout (Lesson, Pointer, Heads-up) over anything: real life; its controls answer
+  // a callout (Lesson, Pointer, his thought) over anything: real life; its controls answer
   if (coachCanvas.style.display === 'block' && !e.closest('#modalArea, #morningArea, #titleArea, #prologueArea, #caughtArea') && ptrOpaque(coachCanvas, ev)) {
     const h = coachHits.length ? smHitAt(coachHits, ...smXY(coachCanvas, ev as PointerEvent)) : null;
     return { world: 'game', base: h ? 'click' : 'point' };

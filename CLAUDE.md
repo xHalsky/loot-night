@@ -67,6 +67,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/lapLight.ts         # the lap sit's monitor light (0.256.0): idle L0/L1, the flash and its restart, the hooks, reduced motion, never Math.random
     python3 test/laplight.py         # the lap sit's light in Chrome at x2 and x3: every face at all four levels 1:1 in place, the flicker, the flashes, the fallback
     python3 tools/art/her_lean_pass.py <cutouts folder>  # her lean sprites from Pawel's full-res cutouts, sized for the lean camera, snapped to her 24
+    npx tsx test/thought.ts          # his thoughts (T7, 0.258.0): every page fits two rows, his voice, the word lint over every player string (her guardrail 11), no Heads-up left
     npx tsx test/tutgate.ts          # one gate for callouts (A1, 0.247.0): nothing over a scene, the 1.5 s clear window, the 2 s gap, a target gone, the list
     python3 test/waits.py            # a wait is shown (A2, 0.248.0): each wait's gold blinks within 0.3 s, the turn's checker on and off
     npx tsx test/stars.ts            # stars: Deep, Unseen, Sweet, and the morning reward for each

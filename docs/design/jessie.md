@@ -55,9 +55,23 @@ week one fails the gate. So this is a playtest blocker for that half of the audi
    the ending pays it off with honesty (parked).
 10. **Her name in the UI, both in his mouth.** Every label, header and contact says Jessie. He uses her name when it
     matters (sincere, sweet, a promise) and "babe" in passing. She can call him babe.
+11. **Never possessive, never in control of him** (Paweł, 2026-12-10). She wants time *with* him; she never owns,
+    gives, allows, grants, bans or schedules his time. Her lines invite ("Then it's our time."), they never rule ("Then
+    you're mine.", "One hour, that's it.", "You're not allowed."). Any limit in the game is **his own promise or plan**
+    (he said one hour), so when she brings it up she is quoting him, not setting a rule. Jealousy of the game is played
+    as teasing, never as a demand that he choose. Words that never describe her or come from her: *mine (about him),
+    let you, allow, allowance, permission, curfew, grounded, not allowed, my rules, gave you, warden*. "The allowance"
+    stays a design name only. `npx tsx test/thought.ts` lints every player string for this list and his (thoughts §3).
+12. **The plug is her limit, not a punishment** (Paweł, 2026-12-10: it stays, it's funny). The words around it say she
+    has had enough, and the screen has shown why (his doing). Never "you're done", "lights out" or anything parental.
+    As built (0.258.0): the `mood` Pointer's variant reads "{cause} annoyed her. At 0 she's had enough and pulls the
+    plug." (the spec said "At 100"; the player's Mood counts down to 0, so the build says 0: flagged), and the unplugged
+    morning's summary "She'd had enough. The plug came out. No stars, and the cheaper half of your bag is gone." The
+    other plug lines were swept and listed for Paweł (decisions log, T7 build notes), not rewritten.
 
 **Tests (by eye, on every line about her):** Who's laughed at (him or the situation)? Would her best friend side with
 him (if yes, rewrite)? Is there a reason on screen for how she acts? Does she get the last word when the moment is hers?
+**Could her line be read as her deciding his time or owning him (if yes, rewrite)?**
 
 **Testing with women:** don't prime them. After the end card, one open question: "What did you think of her?" Note what
 they say about her unprompted.

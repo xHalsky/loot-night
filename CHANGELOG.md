@@ -3,6 +3,32 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.258.0 (2026-12-10)
+
+His thoughts replace the Heads-ups; her lines never possessive (T7, #364; spec `docs/design/thoughts.md`, her guardrails 11 and 12 in
+`docs/design/jessie.md`). Pawel decided: what and why is told as his own thoughts, dating-sim style; how stays in the gold callouts. Jessie
+never gives, allows or controls anything; the hour is his own promise. The plug stays, its words softened.
+
+- The thought box: the opener's dialogue window in Graphite across the bottom (no name tab, no pink, pages in parentheses), typed with his
+  blip (lower and softer than hers, `THOUGHT_*` in `tuning.ts`). A stopping thought dims and holds the night; a click, Space or Enter goes
+  page by page, Esc closes it. A passing thought is one page, the game running, gone like a Pointer. No buttons.
+- Every Heads-up is a stopping thought (`tonight`, `lie`, `new_tue` to `new_sat`, `asleep`); the target page ends each night's (a deck of
+  three); Sunday has its own. Seven Pointers about his night became passing thoughts (`listen`, `sleep`, `tired`, `late`, `witching`,
+  `comebed`) plus the new `grace`. Pause, How to play: a first group, Your night.
+- The opener: "One hour. Then it's our time." The unplugged morning: "She'd had enough. The plug came out. No stars, and the cheaper half
+  of your bag is gone." The `mood` Pointer's variant: "{cause} annoyed her. At 0 she's had enough and pulls the plug."
+- New `test/thought.ts`: the fit check (all 41 pages in two rows), his voice, the word lint over every player string (four of her lines
+  listed as known, for Pawel), "allowance" only in code and docs, the opener.
+- My calls, flagged: no arrows anywhere (Pawel on `lie`; `asleep`'s bar sits under the box); Thursday's target page split out like
+  Tuesday's; `comebed` drops (a passing thought never shows over a visit, and over it the box would cover the Coming pill); the `mood`
+  line says At 0, not At 100 (the player's Mood counts down); `grace` repeats the thrown-out still's line.
+- Tests adapted to pages: `tutorial.ts`, `tutgate.ts`, `tutorial.py`, `tutwin.py`, `turnflow.py`, `tutmonday.py` (the bot no longer hides
+  on its own before `steps` is taught: it beat the Lesson to its first frame), `tutweek.py`, `hintfirst.py`, `ghosthand.py`.
+
+Tutorials off: seeded sims byte for byte the same. `npx tsc` clean; `npm test` 79 of 79; `tutmonday.py`, `tutweek.py`, `turnflow.py`,
+`tutorial.py`, `hintfirst.py`, `ghosthand.py`, `prologue.py`, `morning.py`, `evening.py`, `sceneframe.py`, `zones.py` pass; monkey 0 errors, STUCK 1 (as before); `tutwin.py`
+fails only its six known `skills`/`loot` checks (#319); `waits.py` fails its towel check, as on 0.257.0 (#365).
+
 ## 0.257.0 (2026-12-10)
 
 The selected hero's card lit (B2, #352; `claude/loot-night-ui-fixes-1210.md`). Pawel: the selected hero's card background (where Lvl and power

@@ -108,7 +108,7 @@ function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
   // rows, the note, her pink button
   const sx = left ? 8 : 440, sw = 192, pad = 8, iw = sw - pad * 2;   // the summary's side is the picture's (its entry's `side`; the red morning's is left: her face is on the right)
   const NOTE = data.note || (data.replay ? `Tonight is ${data.night} again. Party, gear, gold, Souls and city carry over.` : (data.debt > 0 ? `Sleep debt ${data.debt}: tonight starts at Tiredness ${10 + data.debt * 3}.` : 'No sleep debt: tonight starts fresh.') + ' Party, gear, gold and city carry over.');
-  const noteL = wrap9(NOTE, iw), repL = data.replay ? wrap9('She pulled the plug. No stars, and the cheaper half of your bag is gone.', iw) : [];
+  const noteL = wrap9(NOTE, iw), repL = data.replay ? wrap9("She'd had enough. The plug came out. No stars, and the cheaper half of your bag is gone.", iw) : [];
   const starL = data.stars.map((s) => (s.got ? wrap9(s.reward, iw - 18).slice(0, 2) : ['missed']));
   const rows = [['Wallet', '$' + data.cash, C9.moss], ['Gold', String(data.gold), C9.brown], ['Sold overnight', data.sold ? `${data.sold} item${data.sold > 1 ? 's' : ''}, +$${data.paid}` : 'nothing', data.sold ? C9.moss : C9.tan]];
   if (data.q4) rows.push(['Excel pay', '+$' + data.q4, C9.moss]);

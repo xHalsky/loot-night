@@ -2,8 +2,10 @@
 // for all of them: the coach mark's callout with the tutorial mark (an open book) and one chime. Three forms:
 //   lesson  - do it now; the game crawls until you do (or close it). The visit's own Lesson may show over the visit.
 //   pointer - a meter or a word shows up for the first time; it goes after 6 s, on a click, or when its target is hovered.
-//   headsup - something is about to change: centred, 220 wide, the frame dimmed, the game waits for Got it.
-// The words: a title of at most 3 words, a body of at most 90 characters (a Heads-up: at most 3 lines of 60), line one
+//   thought - (T7, docs/design/thoughts.md) his own thoughts say what and why, in his words, in parentheses: the opener's
+//             dialogue window in Graphite. Two weights: stop (the frame dimmed, the game waits, a click, Space or Enter goes page
+//             by page; were the Heads-ups) and pass (one page, no dim, goes by like a Pointer). No key, click or number in one.
+// The words: a title of at most 3 words, a body of at most 90 characters (a thought: at most 3 pages of two rows each), line one
 // what to do with its key or click, line two why; one thing per callout; plain, second person, the game's own voice.
 // `test/tutorial.ts` checks every limit. Wording is *start*, tuned after the playtests.
 import { T } from '../config/tuning';
@@ -12,7 +14,7 @@ import { ROOM_NAME } from './apartment';
 import { CONDITION_TEXT } from './routes';
 import { SHOP_ITEMS } from './shop';
 
-export type TutForm = 'lesson' | 'pointer' | 'headsup';
+export type TutForm = 'lesson' | 'pointer' | 'thought';
 /** A slot in a callout's words (T5, #270; `claude/loot-night-tutorial-moment.md` section 2), filled from the live state
  *  when it shows. A slot with no value never shows as a gap: its variant fails and the next one is tried. */
 export type TutSlot = 'hero' | 'room' | 'condition' | 'item' | 'cause' | 'zone';
@@ -20,17 +22,18 @@ export type TutSlot = 'hero' | 'room' | 'condition' | 'item' | 'cause' | 'zone';
  *  values picks the words. None does: the entry's plain `body` (which has no slots). */
 export interface TutVariant { when?: string; title?: string; body: string; banks?: string[] }   // banks: shown, these are banked silently (path's skulls)
 /** The pause record's groups (How to play), in its order. */
-export type TutGroup = 'party' | 'hiding' | 'excel' | 'phone' | 'you';
-export const TUT_GROUPS: [TutGroup, string][] = [['party', 'Your party'], ['hiding', 'Hiding'], ['excel', 'Excel'], ['phone', 'Phone and home'], ['you', 'You']];
+export type TutGroup = 'night' | 'party' | 'hiding' | 'excel' | 'phone' | 'you';
+export const TUT_GROUPS: [TutGroup, string][] = [['night', 'Your night'], ['party', 'Your party'], ['hiding', 'Hiding'], ['excel', 'Excel'], ['phone', 'Phone and home'], ['you', 'You']];
 
 export interface TutDef {
   form: TutForm;
+  weight?: 'stop' | 'pass';   // a thought (T7): stop waits page by page, the frame dimmed (they replace the Heads-ups); pass goes by like a Pointer
   rev: number;            // goes up when its mechanic changes: taught once more (old playtest saves get the new one only)
   group: TutGroup;
   title: string;
-  body: string;           // a Heads-up's lines are joined by ' / '; {floor} and the like are filled in when it shows
+  body: string;           // a thought's pages are joined by ' / '; {floor} and the like are filled in when it shows
   variants?: TutVariant[];   // the moment's words (T5, #270): tried in order before `body`
-  target?: string;        // what it rings (main.ts resolves it to a frame rectangle); none: a Heads-up rings nothing
+  target?: string;        // what it rings (main.ts resolves it to a frame rectangle); none: it points at nothing
   urgent?: boolean;       // jumps the queue and the spacing: footsteps, her at your door, her tell, a wind-up, a hold, the phone
   visit?: boolean;        // the visit's own Lesson: may show over that visit
   excel?: boolean;        // about Excel: may show with Excel in front
@@ -51,8 +54,8 @@ export const TUT: Record<string, TutDef> = {
   // ---- before the night
   letsgo: { form: 'lesson', rev: 1, group: 'you', title: "Let's go", body: "Press Let's go on your phone to start the night.", target: 'letsgo', noBank: true },
   // ---- the first Monday: the core (each at the first time its trigger happens)
-  tonight: { form: 'headsup', rev: 2, group: 'you', title: 'Raid night', body: 'Get the party to floor {floor}. / She gave you one hour. Make it count.', record: 'She gave you one hour. Get the party deep before it is up.' },   // rev 2 (#272, copy *start*): the allowance; "She thinks you're working" and the three stars moved to `lie`
-  lie: { form: 'headsup', rev: 1, group: 'you', title: 'Your cover', now: true, body: "She thinks you're working now. / Keep raiding. Don't get caught playing. / Three stars: floor {floor}, stay unseen, keep her happy.", excel: true, record: 'Three stars: go deep, stay unseen, keep her happy.' },   // #272 (copy *start*): at the turn, with Excel open; the old `tonight` lines, now true
+  tonight: { form: 'thought', weight: 'stop', rev: 3, group: 'night', title: 'Raid night', body: "(I promised Jessie one hour of raiding. Then it's our time on the couch.) / (Okay, I'm aiming for dungeon floor {floor} before nine. Let's go!)", record: "(I promised Jessie one hour of raiding. Then it's our time on the couch.)" },   // T7: his thought (docs/design/thoughts.md §4.1); the hour is his promise
+  lie: { form: 'thought', weight: 'stop', rev: 2, group: 'night', title: 'Your cover', now: true, body: "(Great. I just told Jessie I'm working. Not my proudest moment.) / (But the boys are still down there. I'll keep raiding, and she can't catch me playing.) / (Okay, I'm aiming for dungeon floor {floor} tonight. If she doesn't see me playing and I keep her happy, this will be a perfect night!)", excel: true, record: "(I told Jessie I'm working. I'll keep raiding, and she can't catch me playing.)" },   // T7: at the turn, Excel open; no arrow (Pawel, 18:48: the Tonight note is gone since 0.88.0)
   portal: { form: 'lesson', rev: 2, group: 'party', title: 'The dungeon', body: 'Click the cathedral to join the raid.', target: 'portal', side: 'below', record: 'Click the cathedral to join the raid. The night\'s clock only runs down there.' },   // rev 2 (#272): the boys wait there
   skills: { form: 'lesson', rev: 1, group: 'party', title: 'Skills', body: 'They fight on their own. Skills are yours: press [1] or click.', key: '1', target: 'skill1', side: 'above', now: true },
   loot: { form: 'lesson', rev: 2, group: 'party', title: 'Loot', body: 'Click it, or press [Space].', key: 'Space', target: 'drop', side: 'right', anchor: { y: 6 } },   // rev 2: manual pickup (0.123.0)
@@ -63,9 +66,9 @@ export const TUT: Record<string, TutDef> = {
   cover: { form: 'lesson', rev: 1, group: 'excel', title: 'Your job', body: 'Your sales report. Type anything: it pays real money.', target: 'report', side: 'right', excel: true, visit: true },
   back: { form: 'lesson', rev: 1, group: 'hiding', title: 'Back to the raid:', body: 'Excel is your cover. Press [Tab] to go back to the raid.', key: 'Tab', target: 'taskRpg', side: 'above', excel: true },   // #272: after the lie, the way back (`clear` is the same for a visit)
   clear: { form: 'lesson', rev: 1, group: 'hiding', title: "She's gone", body: 'Press [Tab] to get back to the raid.', key: 'Tab', target: 'taskRpg', side: 'above', excel: true },
-  sleep: { form: 'pointer', rev: 1, group: 'you', title: 'Sleep', body: '{sleep}', target: 'sleep', side: 'above', excel: true, record: 'Ends the night and banks the run. Opens at 23:00.' },
+  sleep: { form: 'thought', weight: 'pass', rev: 2, group: 'night', title: 'Sleep', body: "(Eleven already. I can hit Sleep and call it a night. Either way, I'm done at one. Work tomorrow.)", excel: true, record: '(From eleven I can call it a night with Sleep.)' },
   // ---- when it first matters (any night)
-  listen: { form: 'pointer', rev: 1, group: 'hiding', title: 'Listen', body: 'You hear her through the door. Each sound tells you where she is.', variants: [{ body: "That's her in the {room}. Each sound tells you where she is." }], target: 'heard', side: 'right', excel: true },
+  listen: { form: 'thought', weight: 'pass', rev: 2, group: 'night', title: 'Listen', body: "(I can hear Jessie through the door. I can tell where she is by the sounds.)", variants: [{ body: "(That's Jessie in the {room}. I can tell where she is by the sounds.)" }], excel: true, record: '(I can tell where Jessie is by the sounds.)' },
   peek: { form: 'lesson', rev: 1, group: 'hiding', title: 'Your door', body: "Hold it for a quick look at what she's doing.", target: 'door', side: 'right' },
   windup: { form: 'lesson', rev: 1, group: 'party', title: 'Big attack incoming', body: '{windup}', key: '*', target: 'windupSkill', side: 'above', urgent: true, record: 'A boss winds up a big blow: Bash stops it, Taunt draws it to Dutch, Ward softens it.' },
   hold: { form: 'lesson', rev: 1, group: 'party', title: "It won't wait", body: 'Click it before the bar runs out.', target: 'drop', side: 'right', anchor: { y: 6 }, urgent: true, record: 'Rare loot holds the walk: click it before its bar runs out.' },
@@ -74,12 +77,14 @@ export const TUT: Record<string, TutDef> = {
   souls: { form: 'pointer', rev: 1, group: 'party', title: 'Souls', body: 'Souls buy skills. You can afford one.', target: 'treeTab', side: 'left', record: 'Souls buy skills on the Skill Tree tab, and buildings in town.' },
   shop: { form: 'pointer', rev: 1, group: 'phone', title: 'Your phone', body: 'Excel pay buys real things. Pick up your phone: Shop.', variants: [{ body: 'Your Excel pay covers {item}. Pick up your phone: Shop.' }], target: 'phone', side: 'right', excel: true },
   snack: { form: 'lesson', rev: 1, group: 'hiding', title: 'Snack run', body: "She's texting, not looking at your screen. Take the plate.", target: 'plate', side: 'right', visit: true, excel: true, urgent: true },
-  mood: { form: 'pointer', rev: 1, group: 'hiding', title: 'Her mood', body: 'When the last heart goes, she pulls the plug.', variants: [{ body: '{cause} annoyed her. When the last heart goes, she pulls the plug.' }], target: 'hearts', side: 'right', excel: true },
+  mood: { form: 'pointer', rev: 1, group: 'hiding', title: 'Her mood', body: 'When the last heart goes, she pulls the plug.', variants: [{ body: "{cause} annoyed her. At 0 she's had enough and pulls the plug." }], target: 'hearts', side: 'right', excel: true },   // T7 (her guardrail 12): she has had enough, never a punishment. The spec's "At 100" is the internal value; the player sees Mood count down to 0 (moodShown): flagged for Pawel
   flow: { form: 'pointer', rev: 1, group: 'party', title: 'Flow', body: 'Watch the fight and the party hits harder. Look away and it falls.', variants: [{ body: '{cause} built Flow. Look away and it falls.' }], target: 'flow', side: 'below' },
   zone: { form: 'pointer', rev: 1, group: 'party', title: 'Front and back', body: 'A hero changed zone. His bonus changed. Hover him to read it.', variants: [{ body: '{hero} moved to the {zone}. His bonus changed. Hover him to read it.' }], target: 'zoneMark', side: 'above', record: 'Spots 1 and 2 are the front, 3 and 4 the back. Each hero has one bonus for each: hover him to read them.' },   // #318: the first time a hero changes zone (it replaces outpos)
   bagfull: { form: 'pointer', rev: 2, group: 'party', title: 'Bag full', body: 'Drag an item onto the fight, or hover it and press [T], to throw it away.', target: 'trash', side: 'left' },   // rev 2 (#257): the new ways out first (it was: salvage, sell in town, or drag it to the trash)
   // ---- later nights: New tonight at 20:00, then each thing at its first chance
-  new_tue: { form: 'headsup', rev: 1, group: 'you', title: 'New tonight', body: "You get tired now. Sleep from 23:00, or push on to dawn. / When she's busy, hold your door open to watch her. / Headset on: Zone for the party, but you can't hear her." },   // T5 (3.3): what each new thing does
+  new_tue: { form: 'thought', weight: 'stop', rev: 2, group: 'night', title: 'Tuesday', body: "(Monday wiped me out. I'll get tired tonight. I can go to sleep from eleven, or push on till dawn.) / (Our door never shuts all the way. When Jessie's busy, I can hold it open and see what she's up to.) / (My headset puts me in the Zone with the boys. With it on, though, I won't hear her coming.)" },   // T7; tonight's goal follows as its own thought (target_tue: four pages would be too many)
+  target_tue: { form: 'thought', weight: 'stop', rev: 1, group: 'night', title: "Tonight's plan", body: '{target}', record: '(Each night: a floor to reach, no getting caught, and Jessie happy.)' },   // T7: Tuesday's goal, right after new_tue
+  target_thu: { form: 'thought', weight: 'stop', rev: 1, group: 'night', title: "Tonight's plan", body: '{target}', record: '(Each night: a floor to reach, no getting caught, and Jessie happy.)' },   // T7 (my call): Thursday's three pages leave no room either
   lean1: { form: 'lesson', rev: 1, group: 'hiding', title: 'Lean in', body: "She's busy. Hold your door open to lean in and watch.", target: 'leanDoor', side: 'right', record: 'Hold your door open to lean in and watch. The wheel opens it wider; the right button looks closer.' },
   lean2: { form: 'lesson', rev: 1, group: 'hiding', title: 'Leaning in', body: 'The mouse looks around. Let go to play.', target: 'slit', side: 'right', game: true },
   lean3: { form: 'lesson', rev: 1, group: 'hiding', title: "She's turning", body: 'Let go now, or she sees you.', target: 'eye', side: 'right', urgent: true, game: true, record: 'Her head turns toward your door: let go, or she sees you. The wider the door, the faster.' },
@@ -88,26 +93,28 @@ export const TUT: Record<string, TutDef> = {
   chatTab: { form: 'lesson', rev: 1, group: 'hiding', title: 'Talk to her', body: "She's coming to talk. Press [Tab]: Excel first.", key: 'Tab', target: 'taskExcel', side: 'above', visit: true, urgent: true, record: 'When she comes to talk, Tab to Excel first.' },
   chatHs: { form: 'lesson', rev: 1, group: 'hiding', title: 'Headset off', body: 'She wants to talk. Press [H] to take your headset off.', key: 'H', target: 'head', side: 'right', visit: true, excel: true, urgent: true },
   chat: { form: 'lesson', rev: 1, group: 'hiding', title: 'Answer her', body: 'Pick a reply. How you answer moves her mood.', target: 'herChat', side: 'right', visit: true, excel: true, urgent: true },
-  tired: { form: 'pointer', rev: 1, group: 'you', title: 'Tired', body: 'Next come microsleeps. Sleep is the cure.', target: 'tired', side: 'above', excel: true },
-  late: { form: 'pointer', rev: 1, group: 'you', title: 'Past bedtime', body: 'Every hour up makes tomorrow start tired. Dawn is 06:00.', target: 'clock', side: 'above', excel: true },
-  new_wed: { form: 'headsup', rev: 1, group: 'you', title: 'New tonight', body: 'Your phone rings now. Answering can pay. / Messages: a text can buy you time with her.' },
+  tired: { form: 'thought', weight: 'pass', rev: 2, group: 'night', title: 'Tired', body: "(I'm fading. Soon I'll start nodding off. Sleep is the only real fix.)", excel: true },
+  late: { form: 'thought', weight: 'pass', rev: 2, group: 'night', title: 'Past bedtime', body: "(Past one. Every hour I stay up now, I'll feel tomorrow. Dawn's at six.)", excel: true },
+  new_wed: { form: 'thought', weight: 'stop', rev: 2, group: 'night', title: 'Wednesday', body: "(My phone's going to ring tonight. Picking up can be worth it.) / (And if Jessie's waiting on me, a sweet text goes a long way. She'll know I'm thinking of her.) / {target}", record: "(My phone's going to ring. And a sweet text to Jessie goes a long way.)" },
   ring: { form: 'lesson', rev: 1, group: 'phone', title: 'Your phone', body: 'Someone wants you. Click the phone to answer.', target: 'phone', side: 'right', urgent: true, excel: true, record: 'The phone rings: click it to answer. Some calls pay.' },
   buzz: { form: 'pointer', rev: 1, group: 'phone', title: 'Your phone', body: 'Phone buzzed. Face down: silent.', target: 'phone', side: 'right', excel: true },
   text: { form: 'pointer', rev: 1, group: 'phone', title: 'Text her', body: 'Text her now. Her next visit waits longer, and her reply says where she is.', target: 'phone', side: 'right', excel: true },
   goodwill: { form: 'pointer', rev: 1, group: 'hiding', title: 'Goodwill', body: `At ${T.GOODWILL_FORGIVE} it forgives one catch.`, variants: [{ body: `{cause} pleased her. At ${T.GOODWILL_FORGIVE} it forgives one catch.` }], target: 'goodwill', side: 'right', excel: true },
   raid: { form: 'pointer', rev: 1, group: 'phone', title: 'Raid night?', body: `${T.GOODWILL_RAID} Goodwill buys a quiet stretch: no visits for ${Math.round(T.RAID_CALM_SEC / 6) / 10} minutes.`, target: 'phone', side: 'right', excel: true },
-  new_thu: { form: 'headsup', rev: 1, group: 'you', title: 'New tonight', body: 'The dog wants you too. / Goblin Fuel fights tiredness. / On snack runs she now checks your desk for cans.' },   // T5 (3.1): the Home app keeps its own Pointer
+  new_thu: { form: 'thought', weight: 'stop', rev: 2, group: 'night', title: 'Thursday', body: "(The dog's figured out where I sit. He'll want me too.) / (I stocked up on Goblin Fuel. It keeps me awake. Jessie worries when she sees the cans, so they'd better be out of sight when she brings snacks.) / (And the Home app works now. The gadgets can buy me a few quiet minutes.)", record: "(The dog wants me too. Goblin Fuel keeps me awake; the cans go out of sight when Jessie brings snacks.)" },
   dog: { form: 'lesson', rev: 1, group: 'you', title: 'The dog', body: 'Stroke his head with the mouse. Gently.', target: 'dog', side: 'left', game: true, excel: true },
   fuel: { form: 'lesson', rev: 1, group: 'you', title: 'Goblin Fuel', body: 'Press [G] to drink: the party speeds up and Tiredness drops. Then a crash.', key: 'G', record: 'Press [G] to drink: the party speeds up and Tiredness drops. Then a sugar crash.' },   // its own window (the inspect window); banked here
   cans: { form: 'lesson', rev: 1, group: 'hiding', title: 'Hide cans', body: "She's looking at the desk now. Hide the cans: press [G].", key: 'G', target: 'drink', side: 'above', urgent: true, excel: true },
   home: { form: 'pointer', rev: 1, group: 'phone', title: 'Home app', body: 'Gadgets that keep her busy. Pick up your phone: Home.', target: 'phone', side: 'right', excel: true },
   battery: { form: 'pointer', rev: 1, group: 'phone', title: 'Battery', body: 'Calls and gadgets drain your phone. Charge it on its home screen.', target: 'phone', side: 'right', excel: true },
   call: { form: 'lesson', rev: 1, group: 'phone', title: 'The boys', body: 'Say no, nicely. A rude reply and they get louder.', target: 'phoneHand', side: 'right', game: true, excel: true },
-  new_fri: { form: 'headsup', rev: 1, group: 'you', title: 'New tonight', body: 'She goes to bed at midnight. Then your Noise can wake her.' },
-  asleep: { form: 'headsup', rev: 1, group: 'hiding', title: "She's asleep", body: 'Keep your Noise under the mark.', target: 'wake' },
-  comebed: { form: 'pointer', rev: 1, group: 'hiding', title: 'Come to bed', body: "'Coming, babe' ends the night on her best morning.", target: 'coming', side: 'right', excel: true, visit: true },
-  witching: { form: 'pointer', rev: 1, group: 'you', title: 'Witching Hour', body: 'Drops can roll a rarity higher. Sleep debt grows faster.', target: 'clock', side: 'above', excel: true },
-  new_sat: { form: 'headsup', rev: 1, group: 'you', title: 'New tonight', body: "The weekend. She's off, and she wants your attention." },
+  new_fri: { form: 'thought', weight: 'stop', rev: 2, group: 'night', title: 'Friday', body: "(Jessie goes to bed at midnight tonight. After that, I'll keep it quiet so I don't wake her.) / {target}", record: "(Jessie goes to bed at midnight. After that, I keep it quiet.)" },
+  asleep: { form: 'thought', weight: 'stop', rev: 2, group: 'night', title: "She's asleep", body: "(She's out. Quiet now. If I get too loud, I'll wake her up.)" },   // T7: no arrow (the spec's → is on her waking bar, but the bar sits under the box itself, grid 8,292: flagged for Paweł, as `lie`'s)
+  comebed: { form: 'thought', weight: 'pass', rev: 2, group: 'night', title: 'Come to bed', body: "(If I go to bed with her now, she'll wake up happy.)", excel: true },   // T7: never over a visit (thoughts §2), and its moment is inside one, so in practice it drops; over the visit the box would cover the Coming pill (7, 301): flagged for Paweł
+  witching: { form: 'thought', weight: 'pass', rev: 2, group: 'night', title: 'Witching Hour', body: "(The Witching Hour. The loot gets better now, but I'm burning through sleep fast.)", excel: true },
+  grace: { form: 'thought', weight: 'pass', rev: 1, group: 'night', title: 'Nothing lost', body: "(We wiped. Nothing lost, though. We're still warming up.)" },   // T7 (new): a wipe before the Gaoler's first kill
+  new_sat: { form: 'thought', weight: 'stop', rev: 2, group: 'night', title: 'Saturday', body: "(It's the weekend. Jessie's off work, and she wants some time with me.) / (Honestly? Me too. The raid can wait a minute when she comes by.) / {target}", record: "(The weekend. Jessie wants some time with me. Honestly? Me too.)" },
+  target_sun: { form: 'thought', weight: 'stop', rev: 1, group: 'night', title: 'Sunday', body: "(Last night of the week. Floor {floor}, keep her happy, don't get caught. Let's finish strong!)", record: '(Last night of the week. Finish strong.)' },   // T7: Sunday's only page
   tease: { form: 'lesson', rev: 1, group: 'hiding', title: 'Look at her', body: `Point at her for ${T.TEASE_LOOK_SEC} s. It's never a catch.`, target: 'webcam', side: 'right', visit: true },
   quip: { form: 'pointer', rev: 1, group: 'hiding', title: 'She asked', body: 'Answer her. Under each reply: what it costs you.', target: 'herChat', side: 'right', visit: true, excel: true, record: 'When she asks, you can answer. Under each reply: what it costs you.' },   // her asides (0.228.0, her-asides §3): the first time one shows its pills
   lap: { form: 'lesson', rev: 1, group: 'hiding', title: 'On your lap', body: 'Keep playing and answer her, or she takes your mouse.', target: 'herChat', side: 'right', visit: true },
@@ -142,7 +149,17 @@ export const TUT_SLOT_VALUES: Record<TutSlot, () => string[]> = {
   zone: () => ['front', 'back'],   // #318
 };
 
-/** The night's New tonight Heads-up (week one), by the day's index (0 = Monday: the `tonight` Heads-up instead). */
-export const NEW_TONIGHT: Record<number, string> = { 1: 'new_tue', 2: 'new_wed', 3: 'new_thu', 4: 'new_fri', 5: 'new_sat' };
+/** The night's stopping thought at 20:00 (week one), by the day's index (0 = Monday: `tonight`; Sunday: its goal alone). */
+export const NEW_TONIGHT: Record<number, string> = { 1: 'new_tue', 2: 'new_wed', 3: 'new_thu', 4: 'new_fri', 5: 'new_sat', 6: 'target_sun' };
+/** Tonight's goal, his words (T7, thoughts §4.1): the last page of the night's 20:00 thought, a deck that never repeats two nights
+ *  in a row (by the day: Tue 1, Wed 2, Thu 0, Fri 1, Sat 2). */
+export const TARGET_LINES = [
+  "(Alright, floor {floor} tonight. If she doesn't catch me and she stays happy, that's a perfect night!)",
+  "(Tonight's plan: dungeon floor {floor}. No getting caught, and keep Jessie smiling.)",
+  "(Floor {floor}, a happy Jessie, and nobody the wiser. That's the dream.)",
+];
+/** The nights whose 20:00 thought already has three pages: tonight's goal follows as its own stopping thought. */
+export const TARGET_AFTER: Record<number, string> = { 1: 'target_tue', 3: 'target_thu' };
+export const targetLine = (day: number) => TARGET_LINES[((day % 7) % 3 + 3) % 3];
 /** How to hide's picture tiles in the record (Hiding), each shown once its callout is banked. */
 export const RECORD_TILES: [string, string][] = [['listen', 'listen'], ['steps', 'tab'], ['peek', 'peek'], ['snack', 'answer'], ['headset', 'headset'], ['lean1', 'lean']];

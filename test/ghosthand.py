@@ -22,7 +22,7 @@ async def to_gear_hint(p):
     dropped = False; t0 = time.time()
     while time.time() - t0 < 120:
         c = await ev("L.tut.cur()"); h = await ev("L.tut.hint()")
-        if c and c['def']['form'] == 'headsup': await pg.keyboard.press('Enter')
+        if c and c['def'].get('weight') == 'stop': await pg.keyboard.press('Enter')
         elif c and c['id'] == 'portal': await pg.evaluate(GO, 'portal')
         elif h and h['id'] == 'skills' and h['t'] > 1: await pg.keyboard.press('1')
         if not dropped and await ev("L.tut.banked('skills') && n.phase === 'battle'"):

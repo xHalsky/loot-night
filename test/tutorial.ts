@@ -12,7 +12,7 @@ import { startNight } from '../src/systems/night';
 import { TUT, TUT_SLOT_VALUES } from '../src/data/tutorial';
 import { HERO_NAME } from '../src/data/heroes';
 import { zoneOf } from '../src/systems/positions';
-import { setTutLive, tut, tutDid, tutCur, tutClose, tutGot, updateTutorial, tutScale, tutHolds, banked, tutReset, tutToggle, tutLog, tutRecord, ptrSec, tutWrong, tutNudgeY, tutHelp, tutGhost, tutDeadLog } from '../src/systems/tutorial';
+import { setTutLive, tut, tutDid, tutCur, tutClose, tutGot, updateTutorial, tutScale, tutHolds, banked, tutReset, tutToggle, tutLog, tutRecord, ptrSec, tutWrong, tutNudgeY, tutHelp, tutGhost, tutDeadLog, tutPage } from '../src/systems/tutorial';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
@@ -21,13 +21,14 @@ const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + 
 for (const [id, d] of Object.entries(TUT)) {
   const words = d.title.split(/\s+/).length;
   if (words > 3 && id !== 'back') ok(false, `${id}: title "${d.title}" is ${words} words`);
-  if (d.form === 'headsup') {
-    const lines = d.body.split(' / ');
-    if (lines.length > 3 || lines.some(l => l.replace(/\{[a-z]+\}/g, '99').length > 60)) ok(false, `${id}: a Heads-up has ${lines.length} lines, longest ${Math.max(...lines.map(l => l.length))}`);
+  if (d.form === 'thought') {   // T7: pages, checked for fit below (thought.ts lints his voice)
+    const pages = d.body.split(' / ');
+    if (pages.length > (d.weight === 'stop' ? 3 : 1)) ok(false, `${id}: a ${d.weight} thought has ${pages.length} pages`);
+    if (pages.some(p => p !== '{target}' && !/^\(.*\)$/.test(p))) ok(false, `${id}: every page sits in parentheses`);
   } else if (d.body !== '{windup}' && d.body.length > 90) ok(false, `${id}: body ${d.body.length} characters`);
   if (/—/.test(d.body + d.title)) ok(false, `${id}: an em dash`);
 }
-ok(true, `the registry: ${Object.keys(TUT).length} callouts, titles 3 words at most (back's "Back to the raid:" is Paweł's own wording, #272), bodies 90 characters, Heads-ups 3 lines of 60`);
+ok(true, `the registry: ${Object.keys(TUT).length} callouts, titles 3 words at most (back's "Back to the raid:" is Paweł's own wording, #272), bodies 90 characters, thoughts 3 pages (a passing one 1), each in parentheses`);
 // T5 (#284) lint: one phrasing for keys. A Lesson's line names a key only if its entry has a `key` field (which draws the
 // keycap, clickable); a key in the line is always "[Key]" (the chip), never plain text after "press"/"hit"/"push"; a
 // Heads-up names none (its one control is Got it); the pause record's line keeps the chip.
@@ -39,7 +40,7 @@ ok(true, `the registry: ${Object.keys(TUT).length} callouts, titles 3 words at m
     const texts = [d.body, ...(d.variants ?? []).map(v => v.body), d.record ?? ''];
     for (const t of texts) {
       if (plainKey.test(t)) { ok(false, `${id}: a key in plain text ("${t}"): write it as [Key]`); bad++; }
-      if (d.form === 'headsup' && chips(t).length) { ok(false, `${id}: a Heads-up names a key (its one control is Got it)`); bad++; }
+      if (d.form === 'thought' && (chips(t).length || /\b(?:[Pp]ress|[Cc]lick|[Tt]ap)\b/.test(t))) { ok(false, `${id}: a thought names a key or a click (how is gold)`); bad++; }
     }
     if (d.form === 'lesson') {
       const named = [d.body, ...(d.variants ?? []).map(v => v.body)].some(t => chips(t).length) || (d.body === '{windup}');
@@ -49,7 +50,7 @@ ok(true, `the registry: ${Object.keys(TUT).length} callouts, titles 3 words at m
       if (d.key) nk++;
     } else if (d.key) { ok(false, `${id}: only a Lesson has a keycap (\`key\` on a ${d.form})`); bad++; }
   }
-  ok(bad === 0, `T5 lint: ${nk} Lessons name a key, each with a \`key\` field and its [Key] chip; no key in plain text; no Heads-up names one`);
+  ok(bad === 0, `T5 lint: ${nk} Lessons name a key, each with a \`key\` field and its [Key] chip; no key in plain text; no thought names a key or a click`);
 }
 // T5 (#270): the variants, filled with the longest value each slot can take; a plain body has no slots (it is the fallback)
 const LONG = Object.fromEntries(Object.entries(TUT_SLOT_VALUES).map(([k, f]) => [k, f().reduce((a, b) => (b.length > a.length ? b : a), '')]));
@@ -114,13 +115,16 @@ run(T.TUT_SPACING_SEC + 1); n.visit.stage = 'hall'; tut('gear', 'x'); run(0.5); 
 n.visit.stage = 'idle'; n.monitor = 'excel'; run(0.5); ok(cur() === '', 'never over Excel unless it is about Excel');
 n.monitor = 'rpg';
 
-// a Heads-up holds the night; one at 20:00 and one more during the night
+// a stopping thought (T7) holds the night, page by page; one at 20:00 and one more during the night
 n = night(1); run(0.1); tut('new_tue'); run(0.1);
-ok(cur() === 'new_tue' && tutHolds(), 'a Heads-up holds the night');
-tutGot(); run(0.1); ok(!tutHolds() && banked('new_tue'), 'Got it: banked');
-tutReset(); tut('new_tue'); run(0.2); ok(cur() === '', 'only one Heads-up at 20:00 a night');
+ok(cur() === 'new_tue' && tutHolds(), 'a stopping thought holds the night');
+tutGot(); ok(tutHolds() && tutPage()!.page === 0, `no press counts within ${T.THOUGHT_GUARD_SEC} s of it opening`);
+run(T.THOUGHT_GUARD_SEC); tutGot(); ok(tutPage()!.page === 0 && tutPage()!.typed >= 90, 'a press while page 1 types: types it out');
+tutGot(); ok(tutPage()!.page === 1, 'the next press: page 2'); run(5); tutGot(); ok(tutPage()!.page === 2, 'page 3');
+run(5); tutGot(); run(0.1); ok(!tutHolds() && banked('new_tue'), 'the last page: closed and banked');
+tutReset(); tut('new_tue'); run(0.2); ok(cur() === '', 'only one stopping thought at 20:00 a night');
 tut('asleep'); run(T.TUT_GAP_SEC + 0.2); ok(cur() === 'asleep', 'and one more during the night');
-tutGot(); run(0.1);
+tutGot(true); run(0.1); ok(!tutHolds() && banked('asleep'), 'Esc closes it at once, as its last page would');
 
 // rev: a changed mechanic teaches again
 const bank = JSON.parse(store['lootnight.prefs']).tutorial;
@@ -149,9 +153,9 @@ tutToggle();
   tutClose(); run(0.1);
   n.paths = [{}]; w = tutWords('skulls'); ok(w.variant === -1 && !/\{/.test(w.body), `no condition: the slot fails, the plain line ("${w.body}")`);
   w = tutWords('mood'); ok(w.variant === -1, 'mood with no cause: the plain line');
-  addMood(3, 'plate'); w = tutWords('mood'); ok(w.body === 'Ignoring her plate annoyed her. When the last heart goes, she pulls the plug.', `mood with a cause: "${w.body}"`);
+  addMood(3, 'plate'); w = tutWords('mood'); ok(w.body === "Ignoring her plate annoyed her. At 0 she's had enough and pulls the plug.", `mood with a cause: "${w.body}"`);
   n.threat += 20; w = tutWords('mood'); ok(w.variant === -1, 'a cause older than 15 s: the plain line');
-  n.apt.heard = 'kitchen'; w = tutWords('listen'); ok(w.body === "That's her in the kitchen. Each sound tells you where she is.", `listen names the room: "${w.body}"`);
+  n.apt.heard = 'kitchen'; w = tutWords('listen'); ok(w.body === "(That's Jessie in the kitchen. I can tell where she is by the sounds.)", `listen names the room: "${w.body}"`);
   S.g.heroes[0].hp = 1; w = tutWords('bank'); ok(w.body.startsWith(`${HERO_NAME[S.g.heroes[0].id as 'knight']} is hurt.`), `bank names the hurt hero: "${w.body}"`);
   w = tutWords('zone', 'mage'); ok(w.body === `${HERO_NAME.mage} moved to the ${zoneOf(S.g.heroes.find(h => h.id === 'mage')!)}. His bonus changed. Hover him to read it.`, `zone names him and his zone: "${w.body}"`);
   const fl = tutWords('flow'); ok(fl.body.startsWith('Watching the fight built Flow.'), `flow names what built it: "${fl.body}"`);

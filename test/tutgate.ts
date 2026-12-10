@@ -63,7 +63,7 @@ for (const sc of SCENES) {
 {
   night(); tut('portal'); run(0.2); tutClose(); run(0.05);
   tut('lie'); const at0 = firstShow('lie'); ok(at0 != null && at0 >= T.TUT_GAP_SEC - 0.1 && at0 <= T.TUT_GAP_SEC + 0.1, `the next callout (lie, a Heads-up that skips the 20 s spacing) opens ${at0?.toFixed(2)} s after the last closed (TUT_GAP_SEC ${T.TUT_GAP_SEC})`);
-  tutGot(); run(0.1);
+  tutGot(true); run(0.1);
   night(); tut('portal'); run(0.2); tutClose(); run(0.05);
   N().visit.stage = 'far'; tut('steps');   // urgent (footsteps): danger now, no gap
   const at = firstShow('steps'); ok(at != null && at <= 0.1, `an urgent one (the footsteps) doesn't wait the gap: ${at?.toFixed(2)} s`);

@@ -51,17 +51,17 @@ async def part_a(b):
             d = await ev(f"L.tut.def('{tid}')")
             await ev("L.tut.pin(null); 0"); await ev(f"L.tut.pin('{tid}'); 0"); await pg.wait_for_timeout(180)
             hits = await coach(pg); acts = [h['act'] for h in hits if h['act']]
-            form, key = d['form'], d.get('key')
+            form, key, weight = d['form'], d.get('key'), d.get('weight')
             if ctx == 'game':   # the controls by form, once per entry
                 if tid == 'letsgo': continue
                 if form == 'lesson':
                     want_key = bool(key) and await ev(f"/\\[[^\\]]+\\]/.test(L.tut.lines('{tid}').join(' '))")
                     check('tutClose' in acts and 'tutGot' not in acts, f'{tid} (lesson): an X and no Got it ({acts})')
                     check(('tutKey' in acts) == want_key, f'{tid}: the keycap is drawn exactly when its line names the key ({key})')
-                elif form == 'pointer':
-                    check(acts == ['tutClose'], f'{tid} (pointer): no controls, a click anywhere dismisses it ({acts})')
+                elif form == 'pointer' or weight == 'pass':
+                    check(acts == ['tutClose'], f'{tid} ({form}): no controls, a click on it dismisses it ({acts})')
                 else:
-                    check('tutGot' in acts and 'tutClose' not in acts and 'tutKey' not in acts, f'{tid} (headsup): Got it only, no X ({acts})')
+                    check(acts == ['tutGot'], f'{tid} (stopping thought): no buttons, a click anywhere goes on ({acts})')
             # every control does something: the X and Got it end it; a Pointer's body ends it; the body of a Lesson answers (the nudge)
             main = next((h for h in hits if h['act'] in ('tutClose', 'tutGot')), None)
             if main is None: continue
@@ -71,6 +71,10 @@ async def part_a(b):
                 await click_hit(pg, {**body, 'x': body['x'] + 4, 'y': body['y'] + body['h'] - 3, 'w': 1, 'h': 1}); await pg.wait_for_timeout(120)
                 check(await ev("!!L.tut.cur()") and len(await ev("L.tut.dead()")) == dead0 + 1, f'{tid} [{ctx}]: a click on the body answers (nudge, logged), the callout stays')
             await click_hit(pg, main if form != 'pointer' else main); await pg.wait_for_timeout(150)
+            if weight == 'stop':   # T7: a click a page (the first finishes the typing); a stopping thought ends at its last page's click
+                for _ in range(12):
+                    if not await ev("!!L.tut.cur()"): break
+                    await pg.wait_for_timeout(400); await click_hit(pg, main); await pg.wait_for_timeout(150)
             check(await ev("!L.tut.cur()"), f'{tid} [{ctx}]: {main["act"]} ends it')
     print('   page errors:', pg.errs)
     check(not pg.errs, 'part A: no page errors')
@@ -95,8 +99,8 @@ SCEN = [
 async def part_b(b):
     pg = await boot(b, day=3); ev = E(pg)
     await ev("L.tut.T.TUT_SPACING_SEC = 0; L.tut.T.TUT_POINTER_GAP_SEC = 0; 0")
-    for _ in range(6):   # the night's Heads-ups (Thursday has two)
-        if await ev("!!L.tut.cur() && L.tut.cur().def.form==='headsup'"): await pg.keyboard.press('Enter')
+    for _ in range(24):   # the night's stopping thoughts, a press a page (Thursday has two)
+        if await ev("!!L.tut.cur() && L.tut.cur().def.weight==='stop'"): await pg.keyboard.press('Enter')
         await pg.wait_for_timeout(500)
     await pg.evaluate(GO, 'portal')
     for _ in range(40):
@@ -190,8 +194,8 @@ async def put_item(pg, ev):
 
 async def part_c(b):
     pg = await boot(b, day=3); ev = E(pg)
-    for _ in range(6):   # the night's Heads-ups
-        if await ev("!!L.tut.cur() && L.tut.cur().def.form==='headsup'"): await pg.keyboard.press('Enter')
+    for _ in range(24):   # the night's stopping thoughts, a press a page
+        if await ev("!!L.tut.cur() && L.tut.cur().def.weight==='stop'"): await pg.keyboard.press('Enter')
         await pg.wait_for_timeout(500)
     await pg.evaluate(GO, 'portal')
     for _ in range(40):
@@ -213,7 +217,7 @@ async def part_c(b):
       'cuddle-break': (CUDDLE, 'end'),
       'inspect':      ("window.__lnEsc.set.inspect(true); 0", 'end'),
       'lesson':       ("L.tut.pin('portal'); 0", 'end'),
-      'headsup':      ("L.tut.pin('new_fri'); 0", 'end'),
+      'thought':      ("L.tut.pin('new_fri'); 0", 'end'),
       'photo':        ("n.photo = { key: 'p1', first: true, clock: 1200, t: 0 }; 0", 'end'),
       'lets-go':      ("g.howto = true; 0", 'end'),
       'bag-full':     ("n.dropPopup = { entry: { ...window.__tpl, id: 'esc2' }, t: 60 }; 0", 'pass'),
@@ -262,12 +266,12 @@ async def part_c(b):
     await stacked('phone over a Lesson', ["L.tut.pin('portal'); 0", PHONE])
     await stacked('Goblin Fuel scene over a Lesson', ["L.tut.pin('portal'); 0", MONSTER])
     await stacked('item details over the plan', ["window.__lnEsc.set.plan(true); 0", f"n.selected = '{item}'; 0"])
-    # a Heads-up over Excel with the macros pane open: Got it, then the macros pane (Excel's own Esc), then the pause
+    # a stopping thought over Excel with the macros pane open: Esc closes it, then the macros pane (Excel's own Esc), then the pause
     await ev(QUIET); await ev("L.tut.pin(null); 0"); await ev("n.monitor = 'excel'; n.q4.focus = true; 0"); await ev("L.tut.pin('new_fri'); 0"); await pg.wait_for_timeout(700)
-    st = await stack(ev); check(st == ['headsup'], f'Heads-up over Excel: the Heads-up is the window ({st})')
-    await press(pg); check(await stack(ev) == [] and not await ev("g.paused") and await ev("n.q4.focus"), 'Heads-up over Excel: the first Esc is Got it (Excel keeps its pane, no pause)')
-    await press(pg); check(not await ev("n.q4.focus") and not await ev("g.paused"), 'Heads-up over Excel: the next Esc leaves the macros pane (Excel keeps its own Esc), no pause')
-    await press(pg); check(await ev("g.paused"), 'Heads-up over Excel: the last Esc pauses'); await press(pg)
+    st = await stack(ev); check(st == ['thought'], f'a thought over Excel: the thought is the window ({st})')
+    await press(pg); check(await stack(ev) == [] and not await ev("g.paused") and await ev("n.q4.focus"), 'a thought over Excel: the first Esc closes it (Excel keeps its pane, no pause)')
+    await press(pg); check(not await ev("n.q4.focus") and not await ev("g.paused"), 'a thought over Excel: the next Esc leaves the macros pane (Excel keeps its own Esc), no pause')
+    await press(pg); check(await ev("g.paused"), 'a thought over Excel: the last Esc pauses'); await press(pg)
     # Excel with something typed (a cell in edit): the build has no separate edit mode, so Esc pauses; as built
     await ev(QUIET); await ev("n.monitor = 'excel'; 0")
     for k in 'abc': await pg.keyboard.press(k); await pg.wait_for_timeout(40)

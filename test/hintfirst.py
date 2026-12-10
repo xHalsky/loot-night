@@ -32,7 +32,7 @@ async def bag_cell(pg, ev, item):
 
 async def common(pg, ev, c):
     """What both players do outside the four: the Heads-ups, the portal, her, the map once taught."""
-    if c and c['def']['form'] == 'headsup': await pg.keyboard.press('Enter'); return True
+    if c and c['def'].get('weight') == 'stop': await pg.keyboard.press('Enter'); return True
     if c and c['id'] == 'portal': await pg.evaluate(GO, 'portal'); return True
     if await ev("n.turn && n.turn.stage === 'ask'"): await pg.evaluate(GO, 'turnAnswer|0')
     ph = await ev("[n.monitor, n.visit.stage]")

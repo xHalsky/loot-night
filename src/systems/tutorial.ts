@@ -19,7 +19,7 @@ import { fmtClock } from '../core/fx';
 // here touches a seeded run.
 //
 // The rules (spec section 2):
-//  1. One at a time; the rest queue by priority: urgent, then Lessons (and Heads-ups), then Pointers.
+//  1. One at a time; the rest queue by priority: urgent, then Lessons (and stopping thoughts), then Pointers (and passing thoughts).
 //  0. One gate (A1, 0.247.0): nothing shows while a scene owns the screen (tutorialBlocked()); what comes due then waits in
 //     the queue (never dropped, its clocks stopped), and once the scene is gone the screen must be clear for
 //     TUT_AFTER_SCENE_SEC before anything shows. TUT_GAP_SEC (2 s) from one callout closing, a Lesson done or a hint done
@@ -32,7 +32,7 @@ import { fmtClock } from '../core/fx';
 //     it's about Excel); nor over pause, a caught scare, the cards before the night.
 //  5. Done before its trigger: banked silently (tutDid).
 //  6. The first chance is safe while its Lesson isn't banked (the systems ask tutPending()).
-//  7. Heads-ups: at most one at 20:00 and one more during a night.
+//  7. Stopping thoughts (T7, were the Heads-ups): at most one at 20:00 and one more during a night.
 //  8. Triggered by first use: the systems call tut(id) when it happens to this player.
 
 let live = false;
@@ -47,9 +47,13 @@ export const banked = (id: string) => (bank().seen[id] ?? 0) >= (TUT[id]?.rev ??
 /** Not banked yet and tutorials on: the systems keep its first chance safe (rule 6). */
 export const tutPending = (id: string) => tutOn() && !banked(id);
 /** How long a Pointer stays up (#197): long enough to read its words, a base plus a little per character. */
+/** T7: a stopping thought holds the night (the old Heads-up's rules); a passing thought takes every Pointer path (it goes by). */
+export const isStop = (d: TutDef) => d.form === 'thought' && d.weight === 'stop';
+export const isPass = (d: TutDef) => d.form === 'thought' && d.weight === 'pass';
+const ptrLike = (d: TutDef) => d.form === 'pointer' || isPass(d);
 export const ptrSec = (id: string) => { const d = TUT[id]; return T.TUT_POINTER_BASE_SEC + T.TUT_POINTER_PER_CHAR * (d.title.length + d.body.replace(/\{\w+\}/g, 'x'.repeat(T.TUT_POINTER_FILL_CHARS)).length); };
 
-interface Cur { id: string; t: number; arg: string; mark: number; town: boolean; clock: number; first: boolean; t0?: number; title?: string; body?: string; variant?: number; slots?: Record<string, string>; seen?: boolean; drawn?: boolean }
+interface Cur { page?: number; pt?: number; id: string; t: number; arg: string; mark: number; town: boolean; clock: number; first: boolean; t0?: number; title?: string; body?: string; variant?: number; slots?: Record<string, string>; seen?: boolean; drawn?: boolean }
 
 // ---- the moment's words (T5, #270; `claude/loot-night-tutorial-moment.md` section 2): picked when it shows
 type Resolve = { when: (name: string, id: string, arg: string) => boolean; slot: (slot: TutSlot, id: string, arg: string) => string };
@@ -91,7 +95,7 @@ let targetOn: (id: string, arg: string) => boolean = () => true;
 export const setTutTargetOn = (f: (id: string, arg: string) => boolean) => { targetOn = f; };
 
 /** One gate for every callout (A1, 0.247.0; `claude/loot-night-ui-fixes-1210.md`): what owns the screen right now, or null.
- *  A scene is never interrupted: no callout, Pointer, Heads-up or hint shows while this is set. Fades count as the scene. */
+ *  A scene is never interrupted: no callout, Pointer, thought or hint shows while this is set. Fades count as the scene. */
 export function tutorialBlocked(): string | null {
   const g = S.g, n = g.night;
   if (proOn()) return proKind() === 'evening' ? 'her evening' : 'the opener';   // her scene frame
@@ -223,7 +227,7 @@ export function tut(id: string, arg: string | number = '') {
   if (!tutOn() || banked(id) || !S.g.night) return;
   if (cur?.id === id || hint?.id === id || suppressed.has(id)) return;   // its hint is running (#302); closed with the X: it stays closed until its trigger lets go (else `back` came straight back and the X looked dead)
   const q = queue.find(x => x.id === id);
-  if (q) { if (d.form === 'pointer') q.at = rt; q.arg = String(arg); return; }   // a Pointer's new trigger: its 10 s start again
+  if (q) { if (ptrLike(d)) q.at = rt; q.arg = String(arg); return; }   // a Pointer's new trigger: its 10 s start again
   queue.push({ id, at: rt, arg: String(arg) });
 }
 /** The player did the thing: its Lesson is done; one not shown yet is banked silently (rule 5). */
@@ -253,14 +257,31 @@ export function tutCur() { return cur ? { id: cur.id, def: TUT[cur.id], arg: cur
 export function tutGhost() { return ghost ? { id: ghost.c.id, def: TUT[ghost.c.id], arg: ghost.c.arg, t: ghost.c.t, first: false, title: ghost.c.title ?? TUT[ghost.c.id].title, body: ghost.c.body ?? TUT[ghost.c.id].body } : null; }
 /** The game crawls under a Lesson. */
 export const tutScale = () => (cur && TUT[cur.id].form === 'lesson' ? T.COACH_SLOW : 1);
-/** A Heads-up holds the night (the game waits for Got it). */
-export const tutHolds = () => !!cur && TUT[cur.id].form === 'headsup';
+/** A stopping thought holds the night (the game waits, page by page). */
+export const tutHolds = () => !!cur && isStop(TUT[cur.id]);
 /** The close box (a Lesson closed without doing it: counted; a Pointer: shown). */
-export const tutClose = () => { if (cur) end(TUT[cur.id].form === 'pointer' ? 'shown' : 'closed'); };
-/** Got it (a Heads-up), click, Enter or Space. */
-export const tutGot = () => { if (cur && TUT[cur.id].form === 'headsup') end('got'); };
+export const tutClose = () => { if (cur) end(ptrLike(TUT[cur.id]) ? 'shown' : 'closed'); };
+/** A stopping thought's pages (T7): a click, Enter or Space types the page out if it is still typing, else the next page, else
+ *  closes it. Nothing within the input guard of it opening counts (every window's 0.35 s). Esc (`all`) closes it at once. */
+export const tutGot = (all = false) => {
+  if (!cur || !isStop(TUT[cur.id])) return;
+  if (cur.t < T.THOUGHT_GUARD_SEC) return;
+  if (all) { end('got'); return; }
+  const pages = thoughtPages(cur), p = cur.page ?? 0, typed = Math.floor((cur.pt ?? 0) * T.THOUGHT_CPS);
+  if (typed < pages[p].length) { cur.pt = pages[p].length / T.THOUGHT_CPS; return; }   // types it out
+  if (p + 1 < pages.length) { cur.page = p + 1; cur.pt = 0; return; }
+  end('got');
+};
+/** A thought's pages: its words split at ' / ' (the slots are filled by the page: main.ts tutLines). */
+const thoughtPages = (c: Cur) => (c.body ?? TUT[c.id].body).split(' / ');
+/** The page up now and how much of it has typed (main.ts draws it, and plays his blip as it types). */
+export function tutPage(): { page: number; pages: number; typed: number } | null {
+  if (!cur || TUT[cur.id].form !== 'thought') return null;
+  const pages = thoughtPages(cur), p = isStop(TUT[cur.id]) ? (cur.page ?? 0) : 0;
+  return { page: p, pages: pages.length, typed: Math.floor((cur.pt ?? 0) * T.THOUGHT_CPS) };
+}
 /** The pointer is on a Pointer's target: it has done its job. */
-export const tutTargetHovered = () => { if (cur && TUT[cur.id].form === 'pointer' && cur.t > 0.5) end('shown'); };
+export const tutTargetHovered = () => { if (cur && TUT[cur.id].form === 'pointer' && cur.t > 0.5) end('shown'); };   // a passing thought has no target
 
 // ---- each callout's tests: done (the player did it), valid (its moment is still on), mark (taken when it shows)
 type Test = { done?: (c: Cur) => boolean; valid?: (c: Cur) => boolean; mark?: () => number };
@@ -287,22 +308,24 @@ function blocked(id: string, d: TutDef): boolean {
   if (visit && !d.visit && !d.urgent) return true;
   if (n.game && !d.game) return true;
   if ((n.monitor === 'excel' || n.switching) && !d.excel) return true;
-  if (d.form === 'headsup' && n.switching) return true;   // P4 (#283): a Heads-up holds the night, so a switch under it never ends (and the blackout takes the click)
+  if (isStop(d) && n.switching) return true;   // P4 (#283): a stopping thought holds the night, so a switch under it never ends (and the blackout takes the click)
   if (n.lean && id !== 'lean2' && id !== 'lean3') return true;
   return block(id, d);
 }
 const inTown = () => N().location === 'town';
 const clockRuns = () => clockRate() > 0;
-/** Heads-ups (rule 7): the night's at 20:00, and one more during it. */
-const HU_AT20 = new Set(['tonight', 'new_tue', 'new_wed', 'new_thu', 'new_fri', 'new_sat']);
+/** Stopping thoughts (rule 7): the night's at 20:00, and one more during it. */
+const HU_AT20 = new Set(['tonight', 'new_tue', 'new_wed', 'new_thu', 'new_fri', 'new_sat', 'target_sun']);
+/** T7: Tuesday's goal is the rest of its 20:00 thought, told after it (four pages would be too many): it doesn't count again. */
+const HU_FREE = new Set(['target_tue', 'target_thu']);
 function spacingOk(id: string, d: TutDef): boolean {
-  if (d.form === 'headsup') { const h = (N().tutHu ??= { at20: 0, during: 0 }); return HU_AT20.has(id) ? h.at20 < 1 : h.during < 1; }
+  if (isStop(d)) { if (HU_FREE.has(id)) return true; const h = (N().tutHu ??= { at20: 0, during: 0 }); return HU_AT20.has(id) ? h.at20 < 1 : h.during < 1; }
   if (d.urgent || d.now || inTown() || (guided && GUIDED.includes(id)) || (PREV[id] && rt - (endedAt[PREV[id]] ?? -1e9) < (CHAIN_SEC[id] ?? 30))) return true;
   if (rt - lastEnd < T.TUT_SPACING_SEC) return false;
-  if (d.form === 'pointer' && clockRuns() && ct - lastPtr < T.TUT_POINTER_GAP_SEC) return false;
+  if (ptrLike(d) && clockRuns() && ct - lastPtr < T.TUT_POINTER_GAP_SEC) return false;   // a passing thought counts as a Pointer (T7)
   return true;
 }
-const rank = (d: TutDef) => (d.urgent ? 0 : d.now ? 0.5 : d.form === 'pointer' ? 2 : 1);
+const rank = (d: TutDef) => (d.urgent ? 0 : d.now ? 0.5 : ptrLike(d) ? 2 : 1);
 
 function show(q: { id: string; arg: string }) {
   const d = TUT[q.id], b = bank() as { crawlSaid?: boolean }, n = N();
@@ -311,8 +334,8 @@ function show(q: { id: string; arg: string }) {
   const w = tutWords(q.id, q.arg);
   cur = { id: q.id, t: 0, arg: q.arg, mark: TESTS[q.id]?.mark?.() ?? 0, town: inTown(), clock: n.clock, first, t0: rt, ...w };
   for (const id of (w.variant >= 0 ? d.variants![w.variant].banks : undefined) ?? []) if (!banked(id)) { const i = queue.findIndex(x => x.id === id); if (i >= 0) queue.splice(i, 1); put(id); }
-  if (d.form === 'pointer' && clockRuns()) lastPtr = ct;
-  if (d.form === 'headsup') { const h = (n.tutHu ??= { at20: 0, during: 0 }); if (HU_AT20.has(q.id)) h.at20++; else h.during++; }
+  if (ptrLike(d) && clockRuns()) lastPtr = ct;
+  if (isStop(d) && !HU_FREE.has(q.id)) { const h = (n.tutHu ??= { at20: 0, during: 0 }); if (HU_AT20.has(q.id)) h.at20++; else h.during++; }
   if (GUIDED.includes(q.id)) guided = true;
   ran.add(q.id);
   chime?.();
@@ -384,24 +407,24 @@ export function updateTutorial(dt: number) {
     for (const q of queue) q.at += dt;   // queued, never dropped: a Pointer's wait (rule 3) doesn't run under a scene or in the clear window after
     if (cur && sceneNow) {
       const c = cur, d = TUT[c.id];
-      if (d.form === 'pointer' && c.t >= ptrSec(c.id) / 2) end('shown');   // read enough: banked
+      if (ptrLike(d) && c.t >= ptrSec(c.id) / 2) end('shown');   // read enough: banked
       else { cur = null; queue.unshift({ id: c.id, at: rt, arg: c.arg }); tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how: 'waits' }); }
     }
     return;
   }
   if (cur) {
     const d = TUT[cur.id], te = TESTS[cur.id];
-    cur.t += dt;
-    if (d.form === 'headsup') return;   // only Got it ends it
+    cur.t += dt; cur.pt = (cur.pt ?? 0) + dt;   // a thought's page types on real time
+    if (isStop(d)) return;   // only its last page's click ends it
     if (kcCheck && kcCheck.id === cur.id && rt - kcCheck.at > 0.6) { tutDead('keycap: nothing happened'); kcCheck = null; }
     if (te?.done?.(cur)) { end('done'); return; }
-    if (te?.valid && !te.valid(cur)) { end(d.form === 'pointer' ? 'shown' : 'passed'); return; }
-    if (d.form === 'pointer' && cur.t >= ptrSec(cur.id)) { end('shown'); return; }
+    if (te?.valid && !te.valid(cur)) { end(ptrLike(d) ? 'shown' : 'passed'); return; }
+    if (ptrLike(d) && cur.t >= ptrSec(cur.id)) { end('shown'); return; }
     const cap = cur.id === 'steps' ? Math.min(T.COACH_MAX_SEC, T.TUT_STEPS_WAIT_SEC) : T.COACH_MAX_SEC;   // T5 5.1: the guided visit never waits forever: she arrives after 12 s whether or not he pressed Tab
     if (d.form === 'lesson' && cur.t >= cap && !d.urgent && cur.id !== 'cover') { end('passed'); return; }
     if (d.form === 'lesson' && d.urgent && cur.t >= cap) { end('passed'); return; }
     if (blocked(cur.id, d) && !(d.form === 'lesson' && (d.visit || d.urgent))) {   // something it may not show over came up
-      if (d.form === 'pointer') end(cur.t >= ptrSec(cur.id) / 2 ? 'shown' : 'dropped');
+      if (ptrLike(d)) end(cur.t >= ptrSec(cur.id) / 2 ? 'shown' : 'dropped');
       else { const c = cur; cur = null; queue.unshift({ id: c.id, at: rt, arg: c.arg }); tutLog.push({ id: c.id, form: d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how: 'waits' }); }
     }
     return;
@@ -409,8 +432,8 @@ export function updateTutorial(dt: number) {
   // drop what can no longer show: a Pointer too long after its trigger (rule 3), a Lesson whose moment passed
   for (let i = queue.length - 1; i >= 0; i--) {
     const q = queue[i], d = TUT[q.id], te = TESTS[q.id];
-    const stale = d.form === 'pointer' && rt - q.at > T.TUT_POINTER_WAIT_SEC;
-    const gone = d.form !== 'headsup' && te?.valid && !te.valid({ id: q.id, t: 0, arg: q.arg, mark: 0, town: false, clock: 0, first: false });
+    const stale = ptrLike(d) && rt - q.at > T.TUT_POINTER_WAIT_SEC;
+    const gone = !isStop(d) && te?.valid && !te.valid({ id: q.id, t: 0, arg: q.arg, mark: 0, town: false, clock: 0, first: false });
     if (stale || gone || banked(q.id)) { queue.splice(i, 1); if (stale || gone) tutLog.push({ id: q.id, form: d.form, clock: fmtClock(N().clock), secs: 0, how: stale ? 'dropped' : 'passed by' }); }
   }
   const order = [...queue].sort((a, b) => rank(TUT[a.id]) - rank(TUT[b.id]) || a.at - b.at);
@@ -436,7 +459,7 @@ export function updateTutorial(dt: number) {
     }
     delete q.noTarget;
     queue.splice(queue.indexOf(q), 1);
-    if (d.form === 'headsup' && !spacingOk(q.id, d)) continue;
+    if (isStop(d) && !spacingOk(q.id, d)) continue;
     show(q);
     return;
   }

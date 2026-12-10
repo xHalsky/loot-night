@@ -48,11 +48,15 @@ async def main():
             if first_fight is None and ph[0] == 'battle': first_fight = len(await ev("L.tut.log"))
             if c:
                 last_c = time.time() + 1.5   # (+ his reading time below)
-                cid, form = c['id'], c['def']['form']
+                cid, form = c['id'], ('stop' if c['def'].get('weight') == 'stop' else c['def']['form'])
                 await shot(f'{cid}')
                 if first_fight is None and cid not in reads_before_fight: reads_before_fight.append(cid)
                 await pg.wait_for_timeout(1200)   # he reads it
-                if form == 'headsup': await pg.keyboard.press('Enter')
+                if form == 'stop':   # a stopping thought (T7): a press a page, after its guard
+                    for _ in range(12):
+                        if not await ev("L.tut.cur() && L.tut.cur().def.weight==='stop'"): break
+                        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(250)
+                    last_c = time.time() + 1.5   # he reads it from its last page, not its first
                 elif cid == 'portal': await ring_click()
                 elif cid == 'skills': await pg.keyboard.press('1')
                 elif cid in ('loot', 'hold'): await pg.keyboard.press('Space')
@@ -81,7 +85,7 @@ async def main():
             if time.time() - last_c < 2.6: await pg.wait_for_timeout(100); continue
             if await ev("n.turn && n.turn.stage === 'ask'"): await pg.evaluate(GO, 'turnAnswer|0')   # her question at 21:00 (#272): the first lie
             if ph[2] == 'excel' and ph[3] == 'idle': await pg.keyboard.press('Tab')
-            if ph[3] in ('far', 'hall') and ph[2] == 'rpg': await pg.keyboard.press('Tab')
+            if ph[3] in ('far', 'hall') and ph[2] == 'rpg' and await ev("L.tut.banked('steps')"): await pg.keyboard.press('Tab')   # he hides on his own once taught (before, he'd beat `steps` to its first frame)
             if await ev("n.floorLoot.length > 0 && n.monitor === 'rpg' && L.tut.banked('loot')"): await pg.keyboard.press('Space')   # he knows how, once taught
             if ph[0] == 'mapChoice': await pg.evaluate(GO, 'path|0')
             if ph[1] == 'town' and await ev("!L.tut.cur() && L.tut.banked('portal')"): await pg.evaluate(GO, 'portal')   # #272: he waits for the Lesson (6 s after Let's go) that says which building
@@ -93,8 +97,8 @@ async def main():
         open('test/shots/tutmonday.log', 'w').write('\n'.join(line(l) for l in log) + '\n')
         print('\n'.join('  ' + line(l) for l in log))
         shown = [l for l in log if l['how'] not in ('dropped', 'passed by', 'waits') and l['form'] != 'hint']   # the hint stage (0.211.0) logs too: not a callout
-        check(reads_before_fight[:2] == ['tonight', 'portal'] and len(reads_before_fight) == 2, f'Let\'s go to the first fight: one Heads-up and one Lesson ({reads_before_fight})')
-        check(sum(1 for l in shown if l['form'] == 'headsup' and l['id'] != 'lie') <= 1, 'one Heads-up at 20:00 (and the turn\'s `lie`)')
+        check(reads_before_fight[:2] == ['tonight', 'portal'] and len(reads_before_fight) == 2, f'Let\'s go to the first fight: one stopping thought and one Lesson ({reads_before_fight})')
+        check(sum(1 for l in shown if l['form'] == 'thought' and l['id'] not in ('lie', 'listen', 'sleep', 'tired', 'late', 'witching', 'comebed', 'grace')) <= 1, 'one stopping thought at 20:00 (and the turn\'s `lie`)')
         ids = [l['id'] for l in shown]
         check(all(i in ids for i in ('lie', 'cover', 'back', 'steps', 'clear')) and ids.index('lie') < ids.index('cover') < ids.index('back') < ids.index('steps') < ids.index('clear'), f'the turn (lie, cover, back), then the guided first visit (steps, clear) ({ids})')
         check(all(l['how'] == 'done' for l in shown if l['id'] in ('cover', 'back', 'steps', 'clear')), 'each done by doing it')

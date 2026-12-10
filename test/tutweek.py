@@ -4,6 +4,7 @@
 # (test/tutmonday.py checks the real spacing); the moments are forced through the game state.
 # Also: the Goblin Fuel window banked as `fuel`, the dog's first hint is the Lesson (no card), the Q4 words gone.
 # Run after `npm run build`; screens test/shots/tutweek_*.png, the log test/shots/tutweek.log.
+T2 = 2500   # the 2 s gap between two callouts, and a little more
 import asyncio, os, re, json
 from playwright.async_api import async_playwright
 GO = "a=>{const [act, arg] = a.split('|'); const e=document.createElement('button'); e.dataset.act=act; if (arg != null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
@@ -50,9 +51,13 @@ async def main():
                 return None, None
             # 20:00: New tonight
             c, r = await wait_for(ids[0], 3)
-            check(c is not None and c['def']['form'] == 'headsup', f'{ids[0]}: the Heads-up at 20:00')
-            if c: body = c['def']['body']; check(all(len(l) <= 60 for l in body.split(' / ')) and len(body.split(' / ')) <= 3, f'...{len(body.split(" / "))} lines of at most 60 ({body})')
-            await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
+            check(c is not None and c['def'].get('weight') == 'stop', f'{ids[0]}: his stopping thought at 20:00')
+            if c: body = c['def']['body']; check(len(body.split(' / ')) <= 3, f'...{len(body.split(" / "))} pages ({body[:60]})')
+            for _ in range(20):   # a press a page; Tuesday's and Thursday's goal follows as its own thought
+                if not await ev("L.tut.cur() && L.tut.cur().def.weight==='stop'"): 
+                    await pg.wait_for_timeout(T2)
+                    if not await ev("L.tut.cur() && L.tut.cur().def.weight==='stop'"): break
+                await pg.keyboard.press('Enter'); await pg.wait_for_timeout(250)
             await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(1200)
             await ev("n.apt.lastVisitEnd = 1e9; n.visit.nextAt = 1e9; n.phoneScript = []; n.dog.next = 1e9; n.dog.nextAt = 1e9; n.friendsLeft = 0; n.tease && (n.tease.left = 0); 0")
             # each id: the steps that make its moment ('go' an action, 'js' game state, 'wait' ms), what the player then does
@@ -100,7 +105,9 @@ async def main():
                 if c is None: print('   state:', await ev("JSON.stringify([n.visit.stage, n.visit.result, n.monitor, L.tut.queue, L.tut.cur(), n.pre, !!n.game, n.phoneDown, L.tut.clear(), L.tut.log.slice(-2)])"))
                 for _ in range(5):   # its ring: the target may need a frame or two (the phone going down, the dog's jump)
                     if r is not None: break
-                    await pg.wait_for_timeout(100); r = await ev("L.tut.rect()")
+                    await pg.wait_for_timeout(100); r = await ev("L.tut.cur() && L.tut.cur().def.form === 'thought' ? (L.tut.arrow() || {}).target : L.tut.rect()")   # T7: a thought's arrow points at it (its target isn't a click zone)
+                if i == 'comebed':   # T7: a passing thought never shows over a visit (thoughts §2), and her ask is one: it drops (flagged for Paweł)
+                    check(c is None and await ev("L.tut.cur() === null || L.tut.cur().id !== 'comebed'"), 'comebed: never over her visit (it would cover the Coming pill)'); shown.add(i); continue
                 check(c is not None, f'{i}: shows at its first use ({c and c["def"]["form"]}, "{c and c["def"]["title"]}": {c and c["def"]["body"]})')
                 if c and c['def'].get('target'): check(r is not None, f'...its target ringed {r}')
                 if act == 'chat':   # T5: the steps she needs, one at a time: Tab to Excel, the headset off, then her answers
@@ -116,7 +123,10 @@ async def main():
                     await pg.screenshot(path=f'test/shots/tutweek_{day}_chat_answers.png')
                     await pg.evaluate(GO, 'chatAnswer|0'); await pg.wait_for_timeout(400)
                     check(await ev("L.tut.banked('chatTab') && L.tut.banked('chatHs') && L.tut.banked('chat')"), 'chat: each step banked on its own')
-                elif act == 'headsup': await pg.keyboard.press('Enter')
+                elif act == 'headsup':   # a stopping thought (T7): a press a page
+                    for _ in range(10):
+                        if not await ev("L.tut.cur() && L.tut.cur().def.weight==='stop'"): break
+                        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(250)
                 elif act == 'go:talk': await pg.evaluate(GO, 'talk|' + str(await ev("n.game.need")))
                 elif act: await ev(act + '; 0')
                 await pg.wait_for_timeout(400)

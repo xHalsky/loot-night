@@ -450,8 +450,6 @@ function drawMarkLine(toks, x, y, o = {}) {
 //  lesson  - a gold arrow bobbing at the target, the callout behind it; the game crawls. The very first one writes it out
 //            ("The game crawls until you do it."); after that a 5 x 5 hourglass at the top row's right end says it.
 //  pointer - the same arrow and callout, no crawl (goes after 6 s, on a click, or when its target is hovered).
-//  headsup - the same callout, centred, 220 wide, the frame dimmed behind it, one gold Got it; it may point at one
-//            thing, left undimmed, the arrow floating over the dim beside it.
 const TUT_BOOK = ['.vv.vv.', 'v..v..v', 'v..v..v', 'v..v..v', 'v..v..v', 'vvvvvvv', '...v...'];
 const TUT_GLASS = ['vvvvv', '.vMv.', '..v..', '.vMv.', 'vvvvv'];
 function tutMark(x, y) { rectI(x, y, 9, 9, P.gold); TUT_BOOK.forEach((r, j) => [...r].forEach((c, i) => { if (c === 'v') putI(x + 1 + i, y + 1 + j, P.void); })); }
@@ -526,43 +524,28 @@ const tutShift = (A, b) => ({ x: A.x + (A.dir === 'right' ? b : A.dir === 'left'
 // o: { form, title, lines: [strings], rect: [x, y, w, h] | null, side, anchor, first, noClose, foot, bt (seconds since
 // it showed: the bob's clock), gap, amp, bobSec }; returns the callout's rectangle and where the arrow went
 function drawTut(ctx, o, t) {
-  const hu = o.form === 'headsup';
-  const w = hu ? 220 : 150;
-  const body = hu ? o.lines.flatMap((l) => wrapTiny(l, w - 20)) : null;
+  const w = 150;
   // a Lesson or Pointer: words with [Key] chips (T5). After three wrong inputs, what follows the chip's line reads "Or click the key above."
-  const marked = hu ? null : wrapMark(o.lines.join(' '), w - 16);
-  const keyed = !hu && o.form === 'lesson' && !!o.keyed;
+  const marked = wrapMark(o.lines.join(' '), w - 16);
+  const keyed = o.form === 'lesson' && !!o.keyed;
   const help = keyed && o.help ? (() => { const ci = marked.findIndex((l) => l.some((t) => t.key !== undefined)); return ci < 0 ? marked : [...marked.slice(0, ci + 1), ...wrapMark('Or click the key above.', w - 16)]; })() : marked;
-  const nLines = hu ? body.length : Math.max(marked.length, help.length);
+  const nLines = Math.max(marked.length, help.length);
   const foot = o.foot ?? (o.form === 'lesson' && o.first ? 'The game crawls until you do it.' : '');
-  const h = hu ? 24 + body.length * 9 + 26 : 22 + nLines * 8 + (foot ? 14 : 6);
+  const h = 22 + nLines * 8 + (foot ? 14 : 6);
   const r = o.rect, b = tutBob(o.bt ?? t, o);
   let x = 320 - w / 2, y = Math.round(180 - h / 2), place = null;
-  if (r && !hu) { place = tutPlace(r, o.side || 'right', w, h, o); x = place.x; y = place.y; }
-  if (r && hu) {   // a Heads-up's arrow floats over the dim beside its target; the centred callout does not move
-    const want = TUT_DIR[o.side] ? o.side : 'right', cr = [x, y, w, h];
-    for (const s of [want, ...TUT_NEXT[want]]) {
-      const A = tutArrowAt(r, s, 0, o), S = tutArrowSpr(A.dir), box = [A.x - 1 - 3, A.y - 1 - 3, S.w + 8, S.h + 8];
-      if (box[0] >= 0 && box[1] >= 0 && box[0] + box[2] <= 640 && box[1] + box[3] <= 360 && !tutOverlap(box, cr)) { place = { side: s, arrow: A, flipped: s !== want, fits: true }; break; }
-    }
-  }
+  if (r) { place = tutPlace(r, o.side || 'right', w, h, o); x = place.x; y = place.y; }
   let chips = [];
   const L = smLayer(640, 360, () => {
-    if (hu) {   // the frame dimmed: the game waits; the target (and 1 px round it) is left clear, with no outline
-      const c = r ? [r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2] : null;
-      for (let j = 0; j < 360; j++) for (let i = (j & 1); i < 640; i += 2) if (!c || i < c[0] || j < c[1] || i >= c[0] + c[2] || j >= c[1] + c[3]) putI(i, j, P.void);
-    }
     shadowFlatSm(x + 2, y + 3, w, h);
     smGlass(x, y, w, h, { top: P.gold, edge: P.copper });
     tutMark(x + 5, y + 4);
     text(o.title, x + 18, y + 6, 'tiny', P.gold);
     if (o.form === 'lesson' && !o.first && !o.foot) tutGlass(x + w - (o.noClose ? 10 : 22), y + 6);   // the hourglass: the game crawls
-    if (o.form === 'lesson' && !o.noClose) smClose(x + w - 14, y + 4);   // T5: a Lesson has its X; a Pointer has no controls, a Heads-up has Got it
-    if (hu) body.forEach((l, k) => text(l, x + 10, y + 19 + k * 9, 'tiny', P.moon));
-    else help.forEach((toks, k) => { const cs = drawMarkLine(toks, x + 8, y + 17 + k * 8, { keyed, flash: o.flash, dy: o.nudge ?? 0, nudgeOn: true, muted: o.form === 'pointer' }); if (k < marked.length) cs.forEach((c) => chips.push(c)); });
+    if (o.form === 'lesson' && !o.noClose) smClose(x + w - 14, y + 4);   // T5: a Lesson has its X; a Pointer has no controls
+    help.forEach((toks, k) => { const cs = drawMarkLine(toks, x + 8, y + 17 + k * 8, { keyed, flash: o.flash, dy: o.nudge ?? 0, nudgeOn: true, muted: o.form === 'pointer' }); if (k < marked.length) cs.forEach((c) => chips.push(c)); });
     if (foot) text(foot, x + 8, y + h - 11, 'tiny', P.s5);
-    if (hu) smBtn(x + w / 2 - 40, y + h - 20 + (o.nudge ?? 0), 80, 'Got it', { gold: true, hot: o.hot });
-    if (place) { const at = tutShift(place.arrow, b); tutArrow(at.x, at.y, place.arrow.dir); }   // last: over the callout's shadow and the dim
+    if (place) { const at = tutShift(place.arrow, b); tutArrow(at.x, at.y, place.arrow.dir); }   // last: over the callout's shadow
   });
   ctx.drawImage(L, 0, 0);
   return { rect: [x, y, w, h], chips, arrow: place ? { side: place.side, dir: place.arrow.dir, flipped: place.flipped, fits: place.fits, x: place.arrow.x, y: place.arrow.y, b } : null };
@@ -574,13 +557,66 @@ function drawTutLive(o, t) {
   // T5 (#284): the controls come from the form, and each one does something. A click on anything else of a callout is a
   // wrong input (it answers with the nudge), never silence.
   if (o.flash) return out([]);   // the keycap's flash: 0.15 s, the click has landed
-  if (o.form === 'headsup') return out([{ x: x + w / 2 - 40, y: y + h - 20, w: 80, h: 14, act: 'tutGot', arg: '', tip: '' }, { x: 0, y: 0, w: 640, h: 360, act: 'tutWrong', arg: 'dim', tip: '' }]);   // Got it only; everything else waits
   if (o.noClose) return out([]);
   if (o.form === 'pointer') return out([{ x, y, w, h, act: 'tutClose', arg: '', tip: '' }]);   // no controls: a click anywhere on it dismisses it
   const hits = [{ x: x + w - 14, y: y + 4, w: 10, h: 10, act: 'tutClose', arg: '', tip: 'Skip this tip (Esc)' }];
   if (o.keyed) for (const [cx, cy, cw, ch, key] of d.chips.slice(0, 1)) hits.push({ x: cx - 1, y: cy - 1, w: cw + 2, h: ch + 2, act: 'tutKey', arg: key, tip: '' });
   hits.push({ x, y, w, h, act: 'tutWrong', arg: 'body', tip: '' });
   return out(hits);
+}
+
+// ---------------------------------------------------------------- his thoughts (T7; docs/design/thoughts.md)
+// What and why is his own thought, as a dating sim tells its hero's mind: the opener's dialogue window (the scene frame's
+// construction: an ink outer line, three frame lines, lined paper with dotted rules, the line typed, a blinking ▶ when a page
+// is done) across the bottom of the frame, in the desk's Graphite: no pink, no hearts, no studs, no name tab (those are hers).
+// Every page sits in parentheses. Two weights: stop (the frame dimmed, the arrow's target cut out, the ▶)
+// and pass (one page, no dim, no ▶). The only gold on it is the tutorial's arrow.
+// o: { weight: 'stop' | 'pass', page: string (in parentheses), n (characters typed), done, t (seconds, the ▶ blinks),
+//      rect: [x, y, w, h] | null (the arrow's target), side, bt (the bob's clock) }
+const TH_BOX = { x: 12, y: 270, w: 616, h: 80 };   // the opener's dialogue window (sceneframe.js SF_DLG)
+const TH_PLAY = ['x....', 'xx...', 'xxx..', 'xxxx.', 'xxxxx', 'xxxx.', 'xxx..', 'xx...', 'x....'];
+function thWrap(str, maxW) {
+  const words = str.split(' '), lines = []; let cur = '';
+  for (const w of words) { const n = cur ? cur + ' ' + w : w; if (measure(n, 'head') > maxW && cur) { lines.push(cur); cur = w; } else cur = n; }
+  if (cur) lines.push(cur); return lines;
+}
+/** The rows a page takes in the box (the fit check: two at most). */
+function thoughtRows(page) { return thWrap(page, TH_BOX.w - 40); }
+function drawThought(ctx, o, t) {
+  const R = TH_BOX, stop = o.weight === 'stop', r = o.rect, b = tutBob(o.bt ?? t, o);
+  let place = null;
+  if (r) {   // the arrow floats beside its target, clear of the box
+    const want = TUT_DIR[o.side] ? o.side : 'below';
+    for (const s of [want, ...TUT_NEXT[want]]) {
+      const A = tutArrowAt(r, s, 0, o), S = tutArrowSpr(A.dir), box = [A.x - 1 - 3, A.y - 1 - 3, S.w + 8, S.h + 8];
+      if (box[0] >= 0 && box[1] >= 0 && box[0] + box[2] <= 640 && box[1] + box[3] <= 360 && !tutOverlap(box, [R.x, R.y, R.w, R.h])) { place = { side: s, arrow: A, flipped: s !== want }; break; }
+    }
+  }
+  const rows = thWrap(o.page || '', R.w - 40);
+  const L = smLayer(640, 360, () => {
+    if (stop) {   // the frame dimmed: the game waits; the target (and 1 px round it) left clear
+      const c = r ? [r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2] : null;
+      for (let j = 0; j < 360; j++) for (let i = (j & 1); i < 640; i += 2) if (!c || i < c[0] || j < c[1] || i >= c[0] + c[2] || j >= c[1] + c[3]) putI(i, j, P.void);
+    }
+    const LN = [P.void, P.u4, P.u6, P.u3, P.void];   // ink, warm grey, light grey, dark warm grey, ink: the scene frame's five lines in Graphite
+    for (let k = 0; k < 5; k++) frameI(R.x + k, R.y + k, R.w - 2 * k, R.h - 2 * k, LN[k]);
+    rectI(R.x + 5, R.y + 5, R.w - 10, R.h - 10, P.moon);   // the paper
+    for (let i = 0; i < 2; i++) for (let x = R.x + 12; x < R.x + R.w - 12; x += 2) putI(x, R.y + 34 + i * 21, P.u5);   // the lined paper: two dotted rules
+    let left = o.n ?? 1e9;
+    rows.slice(0, 2).forEach((l, i) => {
+      const str = left >= l.length + 1 ? l : l.slice(0, Math.max(0, left)); left -= l.length + 1;
+      if (str) text(str, R.x + 18, R.y + 17 + i * 21, 'head', P.s2);
+    });
+    if (stop && o.done && (Math.floor((o.t ?? 0) * 2) & 1) === 0) TH_PLAY.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'x') putI(R.x + R.w - 28 + i, R.y + R.h - 22 + j, P.s4); }));
+    if (place) { const at = tutShift(place.arrow, b); tutArrow(at.x, at.y, place.arrow.dir); }   // last: over the dim
+  });
+  ctx.drawImage(L, 0, 0);
+  return { rect: [R.x, R.y, R.w, R.h], rows: rows.length, arrow: place ? { side: place.side, dir: place.arrow.dir, x: place.arrow.x, y: place.arrow.y } : null };
+}
+function drawThoughtLive(o, t) {
+  const c = smCanvas('coach', 640, 360), ctx = c.getContext('2d'); ctx.clearRect(0, 0, 640, 360);
+  const d = drawThought(ctx, o, t); usePal(PAL_BASE);
+  return { canvas: c, rect: d.rect, rows: d.rows, arrow: d.arrow };
 }
 
 // ---------------------------------------------------------------- the record: pause, How to play (#194)

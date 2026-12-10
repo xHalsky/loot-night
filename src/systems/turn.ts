@@ -98,8 +98,8 @@ export function updateTurn(dt: number) {
     }
     return;
   }
-  // `lie` (the Heads-up) comes only once Excel is up and nothing else is modal: a Heads-up holds the night, and a switch started
-  // under one never finished (the alt-tab blackout swallowed the click on Got it: #283)
+  // `lie` (his stopping thought, T7) comes only once Excel is up and nothing else is modal: it holds the night, and a switch
+  // started under one never finished (the alt-tab blackout swallowed the click: #283)
   if (!t.lie && n.monitor === 'excel' && !n.switching) { t.lie = true; logStep('excel up'); tut('lie'); logStep('lie asked'); }
   // excel: her routine stays held until he is back at the game (after his time in Excel), or this long in it
   if (n.monitor === 'excel') { t.seenExcel = true; t.t += dt; }

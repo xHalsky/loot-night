@@ -39,6 +39,8 @@ declare module 'virtual:pagekit' {
     q4(st: unknown, t: number): HTMLCanvasElement;
     q4Hit(x: number, y: number, st: unknown): { a: string; c?: number; id?: string; tip?: string } | null;
     q4Cursor(kind: string): string;
+    thought(o: { weight: 'stop' | 'pass'; page: string; n?: number; done?: boolean; t?: number; rect?: [number, number, number, number] | null; side?: string; bt?: number }, t: number): { canvas: HTMLCanvasElement; rect: [number, number, number, number]; rows: number; arrow: { side: string; dir: string; x: number; y: number } | null };
+    thoughtRows(page: string): string[];
     tut(o: { form: string; title: string; lines: string[]; rect: [number, number, number, number] | null; side?: string; anchor?: { x?: number; y?: number }; first?: boolean; hot?: boolean; noClose?: boolean; foot?: string; keyed?: boolean; nudge?: number; help?: boolean; flash?: boolean; bt?: number; gap?: number; amp?: number; bobSec?: number }, t: number): { canvas: HTMLCanvasElement; rect: [number, number, number, number]; arrow: { side: string; dir: string; flipped: boolean; fits: boolean; x: number; y: number; b: number } | null; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     coachRect(id: string): [number, number, number, number];
     record(o: { groups: { group: string; name: string; items: { title: string; line: string }[] }[]; tab: number; tiles: string[]; tonight: string; off: boolean }, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };

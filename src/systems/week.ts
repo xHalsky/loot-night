@@ -53,7 +53,7 @@ export const dayName = (day = S.g.day ?? 0) => WEEK()[((day % WEEK().length) + W
 export const bedAt = () => { const b = rules().bed; return b ? b - (S.g.night?.wear?.top === 'pjset' ? T.GIFT_PJ_BED_MIN : 0) : Infinity; };   // the pajama set (#91): 30 min earlier
 
 /** The boys' 20:00 chat goes down: it stays in The Boys' chat until the next call (#102), and the night starts (the
- *  How-to cards are gone, #195: the tutorial's Heads-up comes up in the night). Let's go does it, once the launch is
+ *  How-to cards are gone, #195: his 20:00 thought comes up in the night (T7)). Let's go does it, once the launch is
  *  over (#142). */
 export function chatDown() {
   const v = S.g.voice; if (!v) return;

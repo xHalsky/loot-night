@@ -18,6 +18,6 @@ export const PRO_ANSWER: ProLine[] = [
   { who: 'Jessie', line: "Liar. Billy's been texting you all evening.", pic: 'liar' },
 ];
 export const PRO_AFTER: ProLine[] = [
-  { who: 'Jessie', line: "Fine. One hour. Then you're mine." },
+  { who: 'Jessie', line: "One hour. Then it's our time." },
   { who: 'Jessie', line: "I'll be right here with my show." },
 ];
