@@ -3,6 +3,29 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.283.0 (2026-12-11)
+
+The Goblin Fuel try-out on the title (#400; design chat 16:23). Playtest builds only. Not gameplay in the main game: the seeded sims
+are byte for byte the same.
+
+- **The can:** `fuel_can18.png` (18 x 43, Paweł's bake from the 36 x 87), 1:1 at grid (12, 293) once the title's intro has landed.
+  Pointed at: a 1 px gold outline, 1 px up, the click pointer. Every 3 s a 0.4 s burst of whole-pixel jitter within 1 px (view only).
+  Listed in the placeholders, no fallback, marked parked: a release never draws it, so the release does not wait for its own file.
+- **The try-out** (`ui/fuelTry.ts`): a click on the can, or `?fuel` from a cold load, opens the night's own break on a throwaway night
+  (the night, the drawer's cans and the floor's cans lent and put back; the screen stays the title; saves held). All five steps and the
+  Trick pour; the tier bonuses only named. A plain dark frame, the window in the middle. The end card: the score, tier, share, throw,
+  best; AGAIN and BACK (`?fuel`: AGAIN only); Space/Enter AGAIN, Esc BACK. Endless cans; the floor pile lasts the visit.
+- **Kept and logged:** the best score in the prefs (`fuelBest`); a `fuelTry` playtest-log line per try (each step's seconds, share,
+  Trick score and tier, the throw).
+- **My calls, flagged:** a plain dark frame over a dimmed title; the can holds still while pointed at; the shake comes at the end of
+  each 3 s cycle (the first 2.6 s after the intro lands); the bin empties each try (the floor pile carries); closing the break (Esc or
+  its box) goes to the end card; the break's window line "Hands busy: abilities paused" stays as in the night.
+- Tests: new `test/fueltry.py` (x2 and x3: the can 1:1 at rest and pointed at, the gold outline, the click pointer, the shake within
+  1 px and a GIF, a real click opens it, three whole tries with the real mouse and Space, AGAIN and BACK, the save and the game state
+  byte for byte the same, the title's intro not replayed, the best through a reload, the log's lines, `?fuel` cold, its keys, the break's
+  sounds heard; `release`: the build goes through without the can's own file, carries none of its bytes, draws no can, ignores `?fuel`).
+  npx tsc clean; npm test 82 of 82; seeded sims (good and idle, seeds 1 to 3, 3 nights) byte for byte the same.
+
 ## 0.282.0 (2026-12-11)
 
 Goblin Fuel: the Trick pour (#399; Paweł, 13:15 to 13:22). Gameplay (four real-life bonuses), but the seeded sims are byte for byte

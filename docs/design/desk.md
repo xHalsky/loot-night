@@ -387,6 +387,24 @@ thrown and lying, and the cylinder in the drawer wrapped in the 36 x 87 one.
 Effect: party `MONSTER_SPEED` faster for `MONSTER_BOOST_SEC`, Tiredness `MONSTER_TIRED`, no
 microsleeps; then a `MONSTER_CRASH_SEC` crash (slower, Tiredness +`MONSTER_CRASH_TIRED`).
 
+**The try-out** (#400, 0.283.0; playtest builds only, like Skip intro). A way to hand the minigame to people who will not test the
+main game. On the title, once its intro has landed, an 18 x 43 can (`fuel_can18`, a placeholder baked once from the 36 x 87, its own
+colours, 1:1 at grid (12, 293), its base 6 px above the BUILD line; no text, no tooltip) opens the break on its own; `?fuel` in the URL
+opens it straight away from a cold load (no title behind it). Pointed at, the can gets a 1 px gold outline and lifts 1 px; at the end of
+every 3 s cycle it jitters for 0.4 s by whole pixels within 1 px (`FUEL_CAN_*`; view only, `Math.random`, and still while pointed at).
+- **What runs:** the night's own break (all five steps, the Trick pour scored) on a throwaway night (`ui/fuelTry.ts`): `S.g.night`,
+  `S.g.monsters` (`FUEL_TRY_CANS`, 3 each try) and `S.g.floorCans` are lent for the visit and put back as they were on BACK; the screen
+  stays the title, so nothing of the night runs; nothing saves meanwhile (`holdSaves`). The tier bonuses are named in their lines but
+  never applied. The floor's pile grows through the visit and is gone after it; the bin starts empty each try.
+- **The look:** a plain dark frame, the break's window in its middle (`FUEL_TRY_EB_X`), the monitor behind it dark too. At the end a card
+  in the break's own colours and the atlas: TRICK POUR, the score (gold), the tier and its bonuses, the share that went down and where the
+  can landed, the best (or NEW BEST!), AGAIN (gold) and BACK (with `?fuel`, AGAIN only). Space or Enter is AGAIN, Esc is BACK; in the
+  break, Space tilts and Esc closes it to the card.
+- **Kept:** the best score, in the prefs (`fuelBest`), apart from the save. **Logged:** `fuelTry` per try in the playtest log: each
+  step's seconds, the share drunk, the Trick score and tier, the throw (in the bin, its style).
+- **Rejected:** a dimmed title behind it (the brief allowed either; a dark frame reads as "a toy", needs no dim pass that would bring
+  in-between colours, and ?fuel has no title to dim).
+
 ### The dog and the cables
 
 A shiba stands on the floor; from Thursday (the week: first at 90 s, then every 120 to 180 s) he jumps up and rests his head and front paws on the desk edge

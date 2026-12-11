@@ -99,6 +99,11 @@ export const T = {
   TRICK_TIERS: [1000, 5000, 12000, 25000] as [number, number, number, number],
   TRICK_CALL_SEC: 1.2, TRICK_CALL_NEXT_SEC: 0.3,   // a callout's time on screen; the soonest the next replaces it
   TRICK_EARS_SEC: 180, TRICK_EARS_EARLY: 2, TRICK_EARS_VOL: 1.5,
+  // the Goblin Fuel try-out (#400, playtest builds only): the can on the title, grid px (its base 6 px above the BUILD line),
+  // its shake (a burst of whole-pixel jitter within 1 px at the end of every cycle, a new offset every JITTER s; view only),
+  // the cans in the drawer each try, and where the break's right-screen picture sits so its window is in the frame's middle
+  FUEL_CAN_XY: [12, 293] as [number, number], FUEL_CAN_SHAKE_EVERY: 3, FUEL_CAN_SHAKE_SEC: 0.4, FUEL_CAN_JITTER_SEC: 0.05,
+  FUEL_TRY_CANS: 3, FUEL_TRY_EB_X: 74,
   MONSTER_JET_SPREAD: 280, MONSTER_POUR_SPEED: 90,   // px/s/s: the jet's sideways spread (an acceleration: it widens with the fall); px/s: a drop leaves the hole this fast along the can (a full can; 60% of it nearly empty)
   MONSTER_SWALLOW: 30, MONSTER_MOUTH_CAP: 14,   // particles per second he can swallow; what fits in his mouth before it spills
   MONSTER_TOSS_PULL: 62,          // the slingshot's reach, throw px (#397: was PULL_MAX in fuelPhysics.ts)

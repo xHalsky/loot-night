@@ -74,6 +74,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/waits.py            # a wait is shown (A2, 0.248.0): each wait's gold blinks within 0.3 s, the turn's checker on and off
     npx tsx test/stars.ts            # stars: Deep, Unseen, Sweet, and the morning reward for each
     npx tsx test/toss.ts             # Goblin Fuel throw: hits and misses, missed cans stay and pile up
+    python3 test/fueltry.py          # the Goblin Fuel try-out (#400): the title's can (rest, pointed at, the shake), a real click, three whole tries with the mouse, the save untouched, the best kept, ?fuel; `release`: no can, ?fuel ignored
     python3 test/scripts/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building
     python3 test/scripts/campaign.py 8 4     # NIGHTS=4 bot campaigns: city builds per night (sim.ts NIGHTS=n)
     python3 test/photoart.py         # her two selfies and the towel as AI placeholder pictures: crop, window and right screen 1:1; `release` checks the fallback art (0.221.0)

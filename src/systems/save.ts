@@ -19,8 +19,11 @@ const PERSIST: (keyof GameState)[] = ['failedNights', 'heroes', 'bag', 'bagSize'
 let frozen = false;
 export function freezeSaves() { frozen = true; }
 
+/** #400: while the Goblin Fuel try-out runs on its throwaway night, nothing is saved. */
+let held = false;
+export function holdSaves(on: boolean) { held = on; }
 export function save() {
-  if (frozen) return;
+  if (frozen || held) return;
   try {
     const g = S.g as unknown as Record<string, unknown>;
     const data: Record<string, unknown> = { v: 1 };
@@ -52,7 +55,7 @@ function inTownNow(): boolean {
 }
 /** Write the town's fields into the save if they changed since it was written. Returns true when it wrote. */
 export function autosave(): boolean {
-  if (frozen || !inTownNow()) return false;
+  if (frozen || held || !inTownNow()) return false;
   try {
     const snap = townSnap();
     if (onDisk === null) { onDisk = snap; return false; }   // the night's first look: this is the baseline

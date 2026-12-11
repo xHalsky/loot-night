@@ -176,6 +176,10 @@ the fall: from near the top it is about twice the mouth's width (about 70 px aga
 path from the hole now, its width the drops' spread, with the drops themselves on top. The framing shift is (-46, 45), not (-40, 45):
 at -40 the back of his head ran 1 px out of the picture. Holding Space the whole time close now reaches about 61% (was 50%).
 
+### #400, 0.283.0: the try-out on the title
+
+A can on the title (playtest builds) and `?fuel` open the break on its own: see [desk.md](desk.md), Goblin Fuel energy break, The try-out.
+
 ### #399, 0.282.0: the Trick pour
 
 Built as §5. Calls, flagged: the notches and their callouts follow the score plus the live combo, the tier bonuses only banked points (a

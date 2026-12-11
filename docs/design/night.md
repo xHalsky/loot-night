@@ -330,7 +330,8 @@ happening.
   LOOT every 6 s and six sparkles; dust in the two lights; her blink (her eyes shut, the skin over them and the lash line a row lower). The
   text, palette-exact with a 1 px void outline: **PRE-ALPHA PLAYTEST** under the logo (Tiny5, 2 px spacing); **PRESS ANY BUTTON** in gold
   (DotGothic16 16 px, centred at y 309), blinking 0.77 s on, 0.43 s off; for a returning player the night that comes next under it; the
-  bottom row: "BUILD v…" left (for bug reports), "Play with sound: her footsteps are your warning." centred. A frame costs about 3 ms.
+  bottom row: "BUILD v…" left (for bug reports), "Play with sound: her footsteps are your warning." centred; in a playtest build, once
+  the intro has landed, the Goblin Fuel try-out's can above BUILD (#400, [desk.md](desk.md)). A frame costs about 3 ms.
   **Its sound** (0.270.0, `tools/sfx/title_logo.py`, the cue `title_logo`, placeholder): the logo's build in D minor, once, locked to the
   intro's clock (Baby, wait a dating sim's FM piano and three bell pops; I'M TRYING TO horns and a drum roll; LOOT a metal thud per letter
   at 2.60, 2.75, 2.90 and 3.05 s, then the coins and the glint's bell). It plays only where sound already runs as the intro starts (a cold

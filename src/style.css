@@ -525,3 +525,4 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; }
   background: rgba(20, 16, 28, 0.88); border: 1px dashed #a999bd; border-radius: 4px; padding: 4px 10px; letter-spacing: 0.2px; }
 #skipIntro:hover{ background: rgba(46, 36, 62, 0.95); border-color: #f2c46b; color: #fff; }
 
+#fuelArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 38; image-rendering: pixelated; display: none; background: #0a0814; touch-action: none; }   /* the Goblin Fuel try-out (#400): over the title */

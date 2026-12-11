@@ -15,7 +15,7 @@ export type PartyBank = { clock: number; rng: number; decks: Record<string, { si
 export type TownBank = { clock: number; rng: number; decks: Record<string, { sig: number; left: number[] }>; said: Record<string, number>; cast: { night: number; names: string[] } | null };
 /** Her asides (0.227.0, her-asides §5): a deck per context (the pool's indices, with its signature) and the asides' own generator. */
 export type HerBank = { rng: number; decks: Record<string, { sig: number; left: number[] }> };
-type Prefs = { music: boolean; launch?: number; pointer?: 'game' | 'system'; tutorial?: TutBank; party?: PartyBank; town?: TownBank; her?: HerBank };
+type Prefs = { fuelBest?: number; music: boolean; launch?: number; pointer?: 'game' | 'system'; tutorial?: TutBank; party?: PartyBank; town?: TownBank; her?: HerBank };
 let prefs: Prefs = { music: true };
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { /* no storage: the defaults */ }
 let frozen = false;
@@ -48,6 +48,9 @@ export function tutBank(legacy: string[] = []): TutBank {
   return prefs.tutorial;
 }
 export const tutKeep = () => keep();
+/** #400: the Goblin Fuel try-out's best Trick pour score on this browser (kept here, apart from the save). */
+export const fuelBest = () => prefs.fuelBest ?? 0;
+export function setFuelBest(n: number) { if (n > fuelBest()) { prefs.fuelBest = Math.round(n); keep(); } }
 
 /** The party's bank. The generator starts from the clock where storage works, from a fixed number where it does not
  *  (the tests, so a seeded night replays exactly; the party never touches the game's Math.random). */

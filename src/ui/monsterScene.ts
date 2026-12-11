@@ -42,12 +42,17 @@ let tab = 0, tabHold: { y0: number; l0: number } | null = null, popT = -1, creak
 // 4 the drink
 let pour: Pour = newPour(), doneT = -1, splashCd = 0, lastA = 0, slosh = 0.4;
 // #399 the Trick pour: its score, and the callout on screen (the notch's line, the tier's bonus line, when it popped) with what waits
+// #400 the title's try-out (ui/fuelTry.ts): the same break, but its tier bonuses are only named (there is no night to apply them to).
+// Each step's real seconds and the throw's result are kept for its playtest log line.
+let tryout = false, stageT: Record<string, number> = {}, tossRes: { inBin: boolean; style: string } | null = null;
+export function setTryout(on: boolean) { tryout = on; }
+export const breakReport = () => ({ steps: { ...stageT }, toss: tossRes ? { ...tossRes } : null, trick: { score: trick.score, tier: trick.tier, line: trickLine(trick) }, drunk: share(pour) });
 let trick: Trick = newTrick(), call: { text: string; tier: string; t: number } | null = null, tierUp: { text: string; t: number } | null = null, callNow = 0;
 // 5 the throw
 let toss: Toss = newToss([]), aim: V | null = null, aimFrom: V = [0, 0], tossDone = -1, verdict = '', clankCd = 0, binCans = 0;
 
 function reset(g: MonsterGame) {
-  lastGame = g; lastStage = ''; tilting = false;
+  lastGame = g; stageT = {}; tossRes = null; lastStage = ''; tilting = false;
   drawer = 0; drawerHold = null; drawerTo = -1; carry = false; grabK = 0; placedT = -1;
   tab = 0; tabHold = null; popT = -1;
 }
@@ -168,7 +173,7 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
   if (pour.done && doneT < 0) { doneT = 0; trickLand(trick); }
   // the notches passed and tiers reached: each tier's bonus at once (the rules), each notch's callout in turn (a new one replaces it)
   callNow += dt;
-  if (trick.tiers.length) { const lines: string[] = []; while (trick.tiers.length) { const k = trick.tiers.shift()!; trickTier(k); lines.push(TIER_LINE[k]); } tierUp = { text: lines.join('\n'), t: callNow }; }   // banked: its bonus, its gold line
+  if (trick.tiers.length) { const lines: string[] = []; while (trick.tiers.length) { const k = trick.tiers.shift()!; if (!tryout) trickTier(k); lines.push(TIER_LINE[k]); } tierUp = { text: lines.join('\n'), t: callNow }; }   // banked: its bonus, its gold line
   if (trick.calls.length && (!call || callNow - call.t >= T.TRICK_CALL_NEXT_SEC)) { const k = trick.calls.shift()!; call = { text: CALLOUTS[k], tier: '', t: callNow }; sfx.click(); }
   if (call && callNow - call.t > T.TRICK_CALL_SEC) call = null;
   if (tierUp && callNow - tierUp.t > T.TRICK_CALL_SEC * 1.5) tierUp = null;
@@ -212,7 +217,7 @@ function stepThrow(g: MonsterGame, dt: number) {
   if (toss.settled && tossDone < 0) { tossDone = 0; verdict = toss.inBin ? ({ swish: 'SWISH!', bank: 'BANK SHOT!', rim: 'IN OFF THE RIM' } as const)[tossStyle(toss)] : 'MISS. IT STAYS THERE.'; }
   if (tossDone >= 0) {
     tossDone += dt;
-    if (tossDone > 1.2 && g.stage === 'toss') { const p = tossPoses(toss); monsterTossed(p.bin, p.floor, toss.inBin, tossStyle(toss)); }
+    if (tossDone > 1.2 && g.stage === 'toss') { const p = tossPoses(toss); tossRes = { inBin: toss.inBin, style: tossStyle(toss) }; monsterTossed(p.bin, p.floor, toss.inBin, tossStyle(toss)); }
   }
   const quarter = (a: number) => (((Math.round((a + Math.PI / 2) / (Math.PI / 2))) % 4) + 4) % 4;
   const cans: number[][] = [];
@@ -253,6 +258,7 @@ export function monsterView() {
   if (lastStage !== g.stage) { lastStage = g.stage; enterStage(g.stage); }
   const now = performance.now() / 1000, dt = Math.min(1 / 30, lastT ? now - lastT : 1 / 60); lastT = now;
   if (S.g.paused) return null;
+  stageT[g.stage] = (stageT[g.stage] ?? 0) + dt;
   const stage = g.stage;   // a step may end this frame (the rules move the stage on): this frame still shows it
   const scene = stage === 'drawer' ? stepDrawer(g, dt) : stage === 'grab' ? stepGrab(g, dt) : stage === 'open' ? stepOpen(g, dt) : stage === 'drink' ? stepDrink(g, dt, now) : stepThrow(g, dt);
   return { step: STEP_NO[stage], say: SAY[stage], note: g.feedback || '', n: cansInDrawer(), scene };

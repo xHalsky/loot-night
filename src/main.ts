@@ -56,6 +56,9 @@ import { q4RenderCues } from './ui/q4sound';
 import { talkPick, openPhone, momReply, bossPick, closeGame, spawnInterrupt, answerSlide, answerSpeaker, phoneAction, setPhoneHold, textReply, togglePhoneDown, declineCall } from './systems/interrupts';
 import { openMonster, cancelMonster } from './systems/monster';
 import { monsterView, monsterTilt, monsterDown, monsterMove, monsterUp, monsterGrabbing, EB_SCENE } from './ui/monsterScene';
+import { fuelTryOn, fuelTryLink, fuelTryPhase, fuelTryReport, openFuelTry, fuelAgain, fuelBack, fuelTick } from './ui/fuelTry';
+import { drawText } from './text/atlas';
+import { TIER_NAMES, TIER_BONUS } from './systems/trick';
 import { setPeeking } from './systems/peek';
 import { drawLapFx } from './ui/deskFx';
 import { LAP_QS } from './systems/lap';
@@ -202,6 +205,7 @@ stage.innerHTML = `
   <canvas id="morningArea" width="640" height="360"></canvas>
   <canvas id="titleArea" width="640" height="360"></canvas>
   <canvas id="prologueArea" width="640" height="360"></canvas>
+  <canvas id="fuelArea" width="640" height="360"></canvas>
   <canvas id="coachArea" width="640" height="360"></canvas>
   <canvas id="tipArea" width="640" height="360"></canvas>
   <canvas id="caughtArea" width="640" height="360"></canvas>
@@ -307,14 +311,44 @@ function titlePress() {
   window.setTimeout(() => { if (S.g.screen !== 'title') return; if (hasSave()) actions.continue(''); else actions.newGame(''); }, T.TITLE_NEXT_SEC * 1000);
 }
 const titleCanvas = el('titleArea') as HTMLCanvasElement, titleCtx = titleCanvas.getContext('2d')!;
+// #400: the Goblin Fuel try-out's can on the title (playtest builds only, after the intro): pointed at, a 1 px gold outline and it
+// lifts 1 px; at the end of every FUEL_CAN_SHAKE_EVERY s a FUEL_CAN_SHAKE_SEC burst of whole-pixel jitter (view only: Math.random,
+// never the game's dice). It holds still while pointed at, so it is easy to click.
+let canHot = false, canJit: [number, number] = [0, 0], canJitAt = -1, canGold: HTMLCanvasElement | null = null;
+const FUEL_CAN = 'fuel_can18';
+function titleCanAt(ev: { clientX: number; clientY: number }): boolean {
+  if (RELEASE || S.g.screen !== 'title' || proOn() || fuelTryOn() || TT.open < 0 || TT.press >= 0 || !PK.ready() || introAt(nowS()) < introEnd()) return false;
+  const im = stillImage(FUEL_CAN); if (!im) return false;
+  const [x, y] = canvasXY(titleCanvas, ev), [cx, cy] = T.FUEL_CAN_XY;
+  return x >= cx - 1 && x < cx + im.width + 1 && y >= cy - 2 && y < cy + im.height + 1;
+}
+function drawFuelCan(done: number) {
+  if (RELEASE) return;
+  const im = stillImage(FUEL_CAN); if (!im) return;
+  let [x, y] = T.FUEL_CAN_XY;
+  if (canHot) {
+    y -= 1;
+    if (!canGold) { canGold = document.createElement('canvas'); canGold.width = im.width; canGold.height = im.height; const g = canGold.getContext('2d')!; g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#f1a934'; g.fillRect(0, 0, im.width, im.height); }
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) titleCtx.drawImage(canGold, x + dx, y + dy);
+  } else {
+    const ph = done % T.FUEL_CAN_SHAKE_EVERY, from = T.FUEL_CAN_SHAKE_EVERY - T.FUEL_CAN_SHAKE_SEC;
+    if (ph >= from) {
+      const k = Math.floor((ph - from) / T.FUEL_CAN_JITTER_SEC);
+      if (k !== canJitAt) { canJitAt = k; canJit = [Math.floor(Math.random() * 3) - 1, Math.floor(Math.random() * 3) - 1]; }
+      x += canJit[0]; y += canJit[1];
+    } else canJitAt = -1;
+  }
+  titleCtx.drawImage(im, x, y);
+}
 /** The pointer on the title's Fullscreen button (#229), through the frame's own mapping. */
 function titleFsAt(ev: PointerEvent): boolean {
   const b = S.g.screen === 'title' && PK.ready() ? PK.titleFs() : null; if (!b) return false;
   const [x, y] = canvasXY(titleCanvas, ev); return x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h;
 }
-document.addEventListener('pointermove', ev => { if (S.g.screen !== 'title') return; TT.fsHot = titleFsAt(ev); titleCanvas.style.cursor = TT.fsHot ? 'pointer' : ''; });
+document.addEventListener('pointermove', ev => { if (S.g.screen !== 'title' || fuelTryOn()) return; TT.fsHot = titleFsAt(ev); canHot = titleCanAt(ev); titleCanvas.style.cursor = TT.fsHot || canHot ? 'pointer' : ''; });
 /** Every frame: the title while it's up (its sound, a pad's buttons, the picture). */
 function drawTitleScreen() {
+  if (fuelTryOn()) { if (titleMusicNow()) titleMusic(null, 0, T.TITLE_THEME_OUT_SEC); return; }   // #400: the try-out over it; the title waits as it was
   const on = S.g.screen === 'title' && !proOn();
   titleCanvas.style.display = on ? 'block' : 'none';
   if (!on) {
@@ -352,6 +386,7 @@ function drawTitleScreen() {
     fs: canFullscreen() && TT.press < 0 ? { label: `${document.fullscreenElement ? 'WINDOWED' : 'FULLSCREEN'} F11`, hot: TT.fsHot } : null,   // #229
   });
   if (c) titleCtx.drawImage(c, 0, 0);
+  if (c && TT.press < 0 && done >= 0) drawFuelCan(done);   // #400: the try-out's can, after the intro
 }
 
 // ---------- The opener (#271; claude/loot-night-prologue.md section 1) ----------
@@ -977,9 +1012,11 @@ document.addEventListener('pointercancel', () => { drag = null; setDrag(0); setH
 document.addEventListener('pointerdown', ev => {
   initAudio();
   if (proOn() && !(ev.target as HTMLElement).closest('[data-act], #debug, #prologueArea')) { ev.preventDefault(); return; }   // the opener (#271) takes its own clicks
+  if (fuelTryOn()) { if (!(ev.target as HTMLElement).closest('#debug, #fuelArea')) ev.preventDefault(); return; }   // #400: the try-out takes its own clicks
   if (S.g.screen === 'title' && !proOn() && !(ev.target as HTMLElement).closest('[data-act], #debug')) {   // any mouse button (#195)
     ev.preventDefault();
     if (titleFsAt(ev)) { if (ev.button === 0) toggleFullscreen(); return; }   // the Fullscreen button (#229) is not a press
+    if (titleCanAt(ev)) { if (ev.button === 0) { sfx.click(); canHot = false; titleCanvas.style.cursor = ''; openFuelTry(); } return; }   // #400: the can opens the try-out
     titlePress(); return;
   }
   if (S.g.night && !S.g.paused && wakeUp()) { ev.preventDefault(); return; }
@@ -1073,6 +1110,7 @@ window.addEventListener('keydown', ev => {
     } else if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); const was = proLineDone(), st = proStep(); proAdvance(); if (was && proStep() !== st) sfx.click(); }
     return;
   }
+  if (fuelTryOn()) { fuelKey(ev); return; }   // #400
   if (g.screen === 'title') { if (!ev.repeat && !['Shift', 'Control', 'Alt', 'Meta', 'F11'].includes(ev.key)) { ev.preventDefault(); titlePress(); } return; }   // any key (#195)
   if (g.screen === 'cliff') { if ((ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) { ev.preventDefault(); if (S.g.cliff?.stage === 'end') actions.cliffEnd(''); else cliffPress(); } return; }   // the cliffhanger (#312): a press goes on, as every read panel
   if (g.screen === 'morning' && (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) { ev.preventDefault(); actions.startNight(''); return; }   // P4: click, Enter and Space   // her pink button (V10)
@@ -1183,6 +1221,7 @@ function cableMode(now: number): boolean {
   return !!cable && !cablesHidden && now - cable.at > show;
 }
 function drawEnergyBreak() {
+  if (fuelTryOn()) { ebCanvas.style.display = 'none'; return; }   // #400: the try-out draws the break on its own canvas
   const now = performance.now(), cab = cableShown = PK.ready() && !!S.g.night && cableMode(now);
   const v = !cab && PK.ready() ? monsterView() : null, playing = !cab && PK.ready() && S.g.night?.game?.kind === 'cuddle';
   if (playing && !cudWas) cuddleFace('smile', now / 1000, true);   // a new cuddle opens on her smile
@@ -1259,6 +1298,104 @@ ebCanvas.addEventListener('pointermove', ev => {
 document.addEventListener('pointerup', () => { if (cableShown) PK.cableUp(); if (S.g.night?.game?.kind === 'monster') { monsterUp(); ebCanvas.style.cursor = PK.ready() ? PK.ebCursor('hand') : 'default'; } });
 
 (window as unknown as Record<string, unknown>).__lnCables = () => PK.cablePoints();   // for the tests
+
+// ---------- The Goblin Fuel try-out (#400; ui/fuelTry.ts) ----------
+// The night's break on a canvas of its own over the whole frame: a plain dark frame (the break's monitor dark too), its window in
+// the middle. At the end, a card in the break's own colours: the Trick pour's score, its tier, what went down, the best; AGAIN and
+// BACK (with ?fuel, AGAIN only). Everything here is the break's palette and the baked atlas.
+const fuelCanvas = el('fuelArea') as HTMLCanvasElement, fuelCtx = fuelCanvas.getContext('2d')!;
+fuelCtx.imageSmoothingEnabled = false;
+type FuelHit = { x: number; y: number; w: number; h: number; act: string };
+let fuelHits: FuelHit[] = [], fuelOdd = false, fuelBgAt = -1e9, fuelHot = '';
+const fuelLast = document.createElement('canvas'); fuelLast.width = 640; fuelLast.height = 360;
+const FUEL_VOID = '#0a0814', FUEL_GOLD = '#f1a934', FUEL_MOON = '#f2efdc', FUEL_GREY = '#828b96';
+function fuelDarkBg() { const c = document.createElement('canvas'); c.width = 492; c.height = 360; const g = c.getContext('2d')!; g.fillStyle = FUEL_VOID; g.fillRect(0, 0, 492, 360); return c; }
+const fuelAt = (x: number, y: number) => fuelHits.find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) ?? null;
+/** Every frame while the try-out is up (false when it is not: the frame draws as ever). */
+function drawFuelTry(): boolean {
+  const on = fuelTryOn();
+  fuelCanvas.style.display = on ? 'block' : 'none';
+  if (!on) { fuelHits = []; fuelHot = ''; return false; }
+  hover.key = '';
+  if (!PK.ready()) void PK.init();   // ?fuel: nothing else has asked the renderer to load yet
+  fuelTick();
+  const now = performance.now(), v = PK.ready() && fuelTryPhase() === 'play' ? monsterView() : null;
+  if (v) {
+    fuelOdd = !fuelOdd; if (!fuelOdd) { PK.ebWarm(v.n, 6); return true; }   // 30 fps, as in the night
+    const bg = now - fuelBgAt > 250 ? fuelDarkBg() : null; if (bg) fuelBgAt = now;
+    const r = PK.ebreak(bg, v, now / 1000), X = T.FUEL_TRY_EB_X;
+    fuelCtx.fillStyle = FUEL_VOID; fuelCtx.fillRect(0, 0, 640, 360);
+    fuelCtx.drawImage(r.canvas, X, 0);
+    const lc = fuelLast.getContext('2d')!; lc.clearRect(0, 0, 640, 360); lc.drawImage(fuelCanvas, 0, 0);
+    fuelHits = r.hits.map((h: { x: number; y: number; w: number; h: number; act: string }) => ({ x: h.x + X, y: h.y, w: h.w, h: h.h, act: h.act }));
+    return true;
+  }
+  if (fuelTryPhase() === 'end') drawFuelCard();
+  else { fuelCtx.fillStyle = FUEL_VOID; fuelCtx.fillRect(0, 0, 640, 360); fuelHits = []; }
+  return true;
+}
+/** The end card over the break's last frame. */
+function drawFuelCard() {
+  const r = fuelTryReport(); if (!r) return;
+  const g = fuelCtx, W = 196, H = 122, x0 = 320 - W / 2, y0 = 120;
+  g.drawImage(fuelLast, 0, 0);
+  g.fillStyle = FUEL_GREY; g.fillRect(x0 - 1, y0 - 1, W + 2, H + 2);
+  g.fillStyle = '#17191e'; g.fillRect(x0, y0, W, H);
+  g.fillStyle = '#363b44'; g.fillRect(x0 + 2, y0 + 2, W - 4, 1);
+  const t = r.trick, tier = t.tier ? (t.tier === 4 ? 'GOBLIN MODE' : TIER_NAMES[t.tier - 1]) : '';
+  drawText(g, 'micro', 'TRICK POUR', 320, y0 + 8, FUEL_GREY, { align: 'c' });
+  drawText(g, 'headL', t.score.toLocaleString('en-US'), 320, y0 + 20, t.score ? FUEL_GOLD : FUEL_GREY, { align: 'c' });
+  drawText(g, 'tiny', tier ? `${tier}: ${TIER_BONUS.slice(0, t.tier).join(', ')}` : 'No tier this time.', 320, y0 + 44, FUEL_MOON, { align: 'c' });
+  const pct = Math.round(r.drunk * 100), thr = r.toss ? (r.toss.inBin ? ' In the bin.' : ' On the floor.') : '';
+  drawText(g, 'tiny', `${pct}% went down.${thr}`, 320, y0 + 56, FUEL_GREY, { align: 'c' });
+  drawText(g, 'micro', r.newBest ? 'NEW BEST!' : `BEST ${r.best.toLocaleString('en-US')}`, 320, y0 + 72, r.newBest ? FUEL_GOLD : FUEL_GREY, { align: 'c' });
+  const bw = 64, bh = 18, by = y0 + H - bh - 10, link = fuelTryLink();
+  const btns: [string, string, number][] = link ? [['fuelAgain', 'AGAIN', 320 - bw / 2]] : [['fuelAgain', 'AGAIN', 320 - bw - 6], ['fuelBack', 'BACK', 320 + 6]];
+  fuelHits = [];
+  for (const [act, label, bx] of btns) {
+    const lead = act === 'fuelAgain', hot = fuelHot === act;
+    g.fillStyle = lead ? FUEL_GOLD : FUEL_GREY; g.fillRect(bx, by, bw, bh);
+    g.fillStyle = hot ? '#363b44' : '#24272e'; g.fillRect(bx + 1, by + 1, bw - 2, bh - 2);
+    drawText(g, 'tiny', label, bx + bw / 2, by + 5, lead ? FUEL_GOLD : FUEL_MOON, { align: 'c' });
+    fuelHits.push({ x: bx, y: by, w: bw, h: bh, act });
+  }
+}
+function fuelAct(act: string) {
+  if (act === 'cancelMonster') { sfx.click(); cancelMonster(); }
+  else if (act === 'fuelAgain') { sfx.click(); fuelAgain(); }
+  else if (act === 'fuelBack') { sfx.click(); fuelBack(); }
+}
+function fuelKey(ev: KeyboardEvent) {
+  if (fuelTryPhase() === 'play') {
+    if (ev.key === ' ' || ev.code === 'Space') { ev.preventDefault(); monsterTilt(true); }
+    else if (ev.key === 'Escape' && !ev.repeat) { ev.preventDefault(); fuelAct('cancelMonster'); }
+    return;
+  }
+  if (ev.repeat) return;
+  if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); fuelAct('fuelAgain'); }
+  else if (ev.key === 'Escape' && !fuelTryLink()) { ev.preventDefault(); fuelAct('fuelBack'); }
+}
+const fuelXY = (ev: PointerEvent) => canvasXY(fuelCanvas, ev);
+fuelCanvas.addEventListener('pointerdown', ev => {
+  if (!fuelTryOn() || ev.button !== 0) return;
+  ev.preventDefault(); initAudio();
+  const [x, y] = fuelXY(ev), h = fuelAt(x, y);
+  if (h) { fuelAct(h.act); return; }
+  if (fuelTryPhase() !== 'play') return;
+  const ex = x - T.FUEL_TRY_EB_X;
+  if (inEbScene(ex, y)) { monsterDown(ex - EB_SCENE.x, y - EB_SCENE.y); fuelCanvas.style.cursor = PK.ebCursor(monsterGrabbing() ? 'grab' : 'hand'); }
+});
+fuelCanvas.addEventListener('pointermove', ev => {
+  if (!fuelTryOn()) return;
+  const [x, y] = fuelXY(ev), h = fuelAt(x, y), ex = x - T.FUEL_TRY_EB_X;
+  fuelHot = h?.act ?? '';
+  if (fuelTryPhase() === 'play') monsterMove(ex - EB_SCENE.x, y - EB_SCENE.y);
+  fuelCanvas.style.cursor = h ? 'pointer' : fuelTryPhase() === 'play' && inEbScene(ex, y) && PK.ready() ? PK.ebCursor(monsterGrabbing() ? 'grab' : 'hand') : 'default';
+});
+// ?fuel: the try-out straight away, no title behind it (playtest builds; a release build ignores it)
+if (!RELEASE && new URLSearchParams(location.search).has('fuel')) openFuelTry(true);
+(window as unknown as Record<string, unknown>).__lnFuel = () => ({ on: fuelTryOn(), link: fuelTryLink(), phase: fuelTryPhase(), report: fuelTryReport(), hits: fuelHits.map(h => ({ ...h })), canHot, can: canRect() });
+function canRect() { const im = stillImage(FUEL_CAN); return im ? { x: T.FUEL_CAN_XY[0], y: T.FUEL_CAN_XY[1], w: im.width, h: im.height } : null; }
 
 // Caught (V7, #72): the renderer's full-frame scare, then her screen held until a click or a key (or CAUGHT_HOLD_SEC).
 // Clicks and keys during it go to it, never to the game under it.
@@ -2098,6 +2235,7 @@ function render() {
   checkDpr();   // #229
   const g = S.g;
   const n = g.night;
+  if (fuelTryOn() || fuelCanvas.style.display === 'block') { if (drawFuelTry()) { drawDebug(performance.now()); layersSync(performance.now()); drawTips(); present(); ptrTick(); return; } }   // #400: the try-out, alone
   const scr = noteScreen(g);
   verTagEl.style.display = verTagShown(scr) ? 'block' : 'none';
   skipIntroBtn.style.display = T.TEST_SKIP_INTRO && ((g.screen === 'night' && !!n && nightHeld()) || proOn()) ? 'block' : 'none';   // testing only (#191)
@@ -2209,7 +2347,7 @@ const dbgNow = () => { dbgLiveAt = -1e9; };
 // cursors; everything else is real life, the game's pointer. The base state comes from what each canvas already says with
 // its CSS cursor (pointer, grab, grabbing, none: what "system" shows), sharpened where the game knows more.
 const PTR_PIC = { x: 157, y: 8, w: 474, h: 249, task: 241 };   // frame grid px: the right screen's game area and taskbar (desk.js RSZ, + her panel's 148)
-const PTR_REAL = new Set(['herArea', 'doorCanvas', 'headHit', 'ebArea', 'rsSmall', 'phHand', 'phClose', 'feedArea', 'modalArea', 'planArea', 'morningArea', 'titleArea', 'prologueArea', 'caughtArea', 'skipIntro']);
+const PTR_REAL = new Set(['fuelArea', 'herArea', 'doorCanvas', 'headHit', 'ebArea', 'rsSmall', 'phHand', 'phClose', 'feedArea', 'modalArea', 'planArea', 'morningArea', 'titleArea', 'prologueArea', 'caughtArea', 'skipIntro']);
 const PTR_CSS: [string, string][] = [['button', 'pointer'], ['#doorCanvas', 'pointer'], ['#headHit', 'pointer'], ['#phClose', 'pointer'], ['#caughtArea', 'pointer'], ['#feedArea', 'grab'], ['.her-btn', 'pointer'], ['input', 'text']];
 let ptrEbHand = '', ptrEbGrab = '';
 /** The CSS cursor the browser would show here without P1: the nearest inline one up the tree, else the stylesheet's. */
