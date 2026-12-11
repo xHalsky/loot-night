@@ -67,6 +67,7 @@ async def main():
                     can = png(await pg.evaluate("()=>document.getElementById('rsSmall').toDataURL()"))[..., :3]
                     mine = sum(1 for c in can[::2, ::2].reshape(-1, 3) if tuple(c) in PAL)
                     check(her is None and await ev("!!n.lean"), f'{act} {fr}: the rig, no sprite ({mine} px in her 24) (release)')
+                    if act == 'yoga' and fr == '1': check((await ev("L.pk.leanHand()") or [0] * 5)[4] == 'code', 'his hand: the code-drawn one (release, #382)')
                     continue
                 want = f'her_lean_{act}_{FILE.get((act, fr), fr)}'
                 check(look == LOOK.get(fr, 'busy') and her is not None, f'{act} {fr}: a sprite is drawn (look {look})')

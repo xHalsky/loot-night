@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.269.0 (2026-12-11)
+
+His hand on the door in the lean view (#382; D of `claude/loot-night-lean-control.md`; `docs/design/lean-control.md`). Art only.
+
+- **The placeholder:** Paweł's Gemini hand, the shadow version he picked (dark, lit only on the fingertips at the gap), through the new
+  `tools/art/lean_hand_pass.py`: keyed, the door edge's line removed outside the hand, box-downscaled by 6 (majority), 213 x 185, the desk's
+  Graphite only (s1, s2, s3, u5, u6, void). Re-running the pass reproduces it byte for byte.
+- **Placed** at the leaf's edge, lower left of the slit, the fingertips 4 px into the gap, the bottom off the frame; it moves with the edge
+  when the wheel opens or closes the door, and is on the door through the turn. Nearest layer: only the lean's UI draws over it.
+- **An AI placeholder:** listed with a fallback, in `AI_PLACEHOLDERS`; a release shows the code-drawn hand (`leanHandCode`).
+- Seeded sims byte for byte the same as 0.268.0. `test/leanctl.py` checks the hand at x2 and x3 (1:1 flat blocks, 0 pixels outside Graphite,
+  moving with a notch); `test/leansprites.py release` checks the code-drawn hand. Stills `docs/review/leanctl/5_hand_narrow_x2.png`, `6_hand_wide_x2.png`.
+
 ## 0.268.0 (2026-12-11)
 
 The lean's control redone: the hold is the turn, the mouse looks, it opens on the hallway, the move hint (#381; A, B, C and E of

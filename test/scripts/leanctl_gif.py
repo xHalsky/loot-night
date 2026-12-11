@@ -45,6 +45,11 @@ async def main():
         for dx in [-20, -20, -20, -10, 10, 20, 20, 20, 20, 20, -10, -20, -10]:   # a wiggle
             x += dx; await pg.mouse.move(x, door[1], steps=3); await pg.wait_for_timeout(60); await grab(90)
         frames[-1].save(f'{OUT}/4_wiggle_x2.png')
+        # his hand (#382) at a narrow and a wide slit: the wheel moves the leaf's edge and the hand with it
+        for _ in range(6): await pg.mouse.wheel(0, 100); await pg.wait_for_timeout(450)
+        await pg.wait_for_timeout(300); await grab(400, '5_hand_narrow')
+        for _ in range(16): await pg.mouse.wheel(0, -100); await pg.wait_for_timeout(450)
+        await pg.wait_for_timeout(300); await grab(400, '6_hand_wide')
         await pg.mouse.up()
         for _ in range(4): await pg.wait_for_timeout(30); await grab(60)
         await grab(600)

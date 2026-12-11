@@ -121,7 +121,7 @@ starPics();
 for (const id of Object.values(CUDDLE_ART)) stillImage(id);   // the cuddle picture's four faces (0.225.0)
 /** The cuddle picture for a face, only when all four are in (a release build has none: the window shows over the dimmed battle). */
 const cuddlePic = (f: CuddleFace) => (Object.values(CUDDLE_ART).every(id => stillImage(id)) ? stillImage(CUDDLE_ART[f]) : null);
-for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART); stillImage(WINE_ART); stillImage('corridor'); { const p = () => { if (!leanPano()) setTimeout(p, 500); }; p(); }   // the lean's painting (0.263.0): prepared as soon as it loads, never in a lean frame
+for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART); stillImage(WINE_ART); stillImage('corridor'); stillImage('lean_hand'); { const p = () => { if (!leanPano()) setTimeout(p, 500); }; p(); }   // the lean's painting (0.263.0): prepared as soon as it loads, never in a lean frame
 for (const id of HER_SPRITE_IDS) stillImage(id); setDoorSpriteArt({ ready: allLoaded, img: stillImage });   // her sprites (0.238.0): loaded up front, so her first visit already has them   // her two selfies and the towel (0.221.0)
 PK.setPhotoArt(key => { const a = SELFIE_ART[key.split(':')[0]], img = a ? stillImage(a.id) : null; return a && img ? { img, crop: a.crop } : null; });   // a photo key ('jersey:fury') -> its picture and bubble crop, or the code-drawn selfie
 import { prologueView } from './render/prologueView';
@@ -1429,7 +1429,7 @@ function drawSmallPieces() {
   if (rs === 'lean') rsSmallCanvas.style.cursor = 'none'; else if (rsSmallCanvas.style.cursor === 'none') rsSmallCanvas.style.cursor = '';   // leaning, the pointer is his head (only then: the hover's pointer stays)
   if (!rs) { rsSmallHits = []; return; }
   if (rs !== 'turn' && now - rsSmallAt < 33) return; rsSmallAt = now;
-  if (rs === 'lean') { const lv = leanView(t); leanLastView = lv; rsSmallCtx.drawImage(PK.lean({ ...lv, art: leanArt(lv.act), refl: leanRefl(lv.act), pano: leanPano(), hint: leanHintOn() }), 0, 0); rsSmallHits = []; return; }
+  if (rs === 'lean') { const lv = leanView(t); leanLastView = lv; rsSmallCtx.drawImage(PK.lean({ ...lv, art: leanArt(lv.act), refl: leanRefl(lv.act), pano: leanPano(), hint: leanHintOn(), hand: stillImage('lean_hand') }), 0, 0); rsSmallHits = []; return; }
   if (rs === 'turn') { drawLeanTurn(t); rsSmallHits = []; return; }
   const bg = now - rsSmallBg > 250 ? rsCanvas : null; if (bg) rsSmallBg = now;
   const what = p?.id === 'charge' ? 'Charging your phone' : p?.id === 'towel' ? 'Bringing her a towel' : p?.id === 'wine' ? 'Bringing her wine' : 'Away from the PC';   // the away card says why (V13)
@@ -1455,7 +1455,7 @@ function leanTurnTick(n: Night | null, now: number) {
 const leanHintOn = () => !leanMoved() && !tutFlagged('leanmove') && !tutIsOff();
 function drawLeanTurn(t: number) {
   const k = leanTurn, off = Math.round(k * 492), lv = leanLastView;
-  const door = PK.lean({ act: lv?.act ?? 'none', stage: lv?.stage ?? 0, u: lv?.u ?? T.LEAN_HALL_U, slit: lv?.slit ?? T.LEAN_SLIT_START, focus: false, mirror: 'off', look: 'busy', bar: 0, t, open: 0, ui: false });
+  const door = PK.lean({ act: lv?.act ?? 'none', stage: lv?.stage ?? 0, u: lv?.u ?? T.LEAN_HALL_U, slit: lv?.slit ?? T.LEAN_SLIT_START, focus: false, mirror: 'off', look: 'busy', bar: 0, t, open: 0, ui: false, hand: stillImage('lean_hand') });
   rsSmallCtx.clearRect(0, 0, 492, 360);
   rsSmallCtx.drawImage(rsCanvas, off, 0);            // the battle slides off to the right
   rsSmallCtx.drawImage(door, off - 492, 0);          // the inside of the door slides in from the left

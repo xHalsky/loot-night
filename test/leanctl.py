@@ -3,7 +3,9 @@
 # and the mouse moves his head from wherever it is (relative, the same feel at x2 and x3); every lean opens on the hallway and drifts
 # to her, a move takes over; the move hint until the first move, banked across a restart; a release outside the window ends it.
 # Stills test/shots/leanctl_*.png. Run after `npm run build`.
-import asyncio, os, json, re
+import asyncio, os, json, re, io
+import numpy as np
+from PIL import Image
 from playwright.async_api import async_playwright
 GO = "([a,arg])=>{const e=document.createElement('button'); e.dataset.act=a; if(arg!=null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
@@ -11,6 +13,7 @@ QUIET = "g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','
 YOGA = "n.apt.activity='yoga'; n.apt.room='living'; n.apt.moving=0; n.apt.asleep=false; n.apt.t=60; n.apt.dur=90; n.apt.calm=99; n.apt.calmHard=true; 0"
 URL = 'file://' + os.path.abspath('dist/index.html')
 fails = []
+GRAPHITE = {(10, 8, 20), (23, 25, 30), (36, 39, 46), (54, 59, 68), (141, 132, 121), (201, 195, 184)}
 def check(ok, what):
     print(('ok   ' if ok else 'FAIL ') + what)
     if not ok: fails.append(what)
@@ -51,6 +54,7 @@ async def main():
             check(all(abs(x[1] - min(1, x[0] / 0.6)) < 0.12 for x in inturn) and len(inturn) >= 4, f'x{k} A: the turn follows the hold over LEAN_DELAY ({len(inturn)} frames in the turn)')
             check(all(x[3] == 'block' for x in seen if x[1] > 0), f'x{k} A: the slide is on screen the whole turn (no cut, no pop)')
             check(seen[-1][2], f'x{k} A: past LEAN_DELAY he leans in')
+            check(await ev("!!L.pk.leanHand()"), f'x{k} D: his hand is on the door from the turn on')
             # C: it opens on the hallway, then drifts to her (yoga: stop 3)
             u0 = await ev("n.lean.u0"); check(abs(u0 - 0.38) < 1e-6, f'x{k} C: the lean opens on the hallway (u {u0})')
             await ev("g.timeScale = 1; 0"); await pg.wait_for_timeout(1300)
@@ -64,6 +68,26 @@ async def main():
             check(not await ev("L.pointer.info().shown"), f'x{k} B: still no pointer after the move')
             check(not await ev("!!L.pk.leanHint()"), f'x{k} E: the hint goes after the first move')
             await pg.screenshot(path=f'test/shots/leanctl_moved_x{k}.png')
+            # D (#382): his hand, the picture, 1:1 in the desk's Graphite at the leaf's edge, moving with it
+            hd = await ev("L.pk.leanHand()"); check(hd and hd[4] == 'picture', f'x{k} D: his hand is the placeholder picture ({hd})')
+            if hd:
+                xl = await ev("L.pk.leanHand()[0] + L.pk.leanHand()[2] - 4")
+                shot = np.asarray(Image.open(io.BytesIO(await pg.screenshot())).convert('RGB')).astype(int)
+                mask = np.asarray(Image.open('src/assets/scenes/placeholder/lean_hand.png'))[..., 3] > 127
+                bad = flat = 0
+                for j in range(mask.shape[0]):
+                    Y = hd[1] + j
+                    if Y < 0 or Y >= 360 - 17: continue   # under the stops' strip the UI draws over it
+                    for i in range(mask.shape[1]):
+                        X = 148 + hd[0] + i
+                        if not mask[j, i] or X < 148 or X >= 640: continue
+                        blk = shot[Y * k:(Y + 1) * k, X * k:(X + 1) * k].reshape(-1, 3)
+                        if (blk != blk[0]).any(): flat += 1
+                        if tuple(blk[0]) not in GRAPHITE: bad += 1
+                check(flat == 0, f'x{k} D: the hand 1:1, every pixel a flat {k} x {k} block ({flat} not)')
+                check(bad == 0, f'x{k} D: 0 hand pixels outside Graphite, no green or magenta ({bad})')
+                await pg.mouse.wheel(0, -100); await pg.wait_for_timeout(250)
+                hd2 = await ev("L.pk.leanHand()"); check(hd2[0] == hd[0] - 4, f'x{k} D: a notch wider, the hand moves with the leaf edge ({hd[0]} to {hd2[0]})')
             # release outside the window ends it
             await pg.mouse.move(-400, 200); await pg.mouse.up(); await pg.wait_for_timeout(500)
             check(await ev("!n.lean && !n.peeking"), f'x{k}: let go outside the window: the lean ends')

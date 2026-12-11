@@ -7,7 +7,7 @@
 // What shows through the slit: her 16 PC-98 colours plus the desk's darks and greiges (as the webcam bake). The door's
 // leaf and frame: the desk's Graphite. Nothing is scaled: every picture is drawn at its size for this camera.
 
-const LEAN_LAST = { xl: 200, xr: 296, her: null, hint: null };   // her: the sprite drawn in the last frame (src, x, y, w, h), for the tests   // the slit's edges in the last frame drawn (the coach marks point at them)
+const LEAN_LAST = { xl: 200, xr: 296, her: null, hint: null, hand: null };   // her: the sprite drawn in the last frame (src, x, y, w, h), for the tests   // the slit's edges in the last frame drawn (the coach marks point at them)
 const LEAN = { f: 650, cx: 246, hy: 226, eyeZ: 21, d: 3, slit: [140, 88.4], W: 492, H: 360 };   // the gap's middle (the jamb at y 88)
 // the lean's stops (the eye's y; x stays 143): 1 the kitchen, 2 the bathroom straight down the hallway, 3 the living
 // room through the far opening and the arch, then the mirror at the far end of the lean
@@ -588,6 +588,7 @@ function drawLean(o) {
   ctx.putImageData(img, 0, 0);
   if (o.grid) leanGrid(ctx, C, xl, xr);
   LEAN_LAST.xl = xl; LEAN_LAST.xr = xr;
+  leanHand(ctx, o.hand, xl, gp);   // D (#382): his hand on the leaf's edge, the nearest layer; only the UI over it
   if (o.ui !== false) leanUI(ctx, o, w, xl, xr);
   if (o.hint && o.ui !== false) leanHint(ctx, xl, xr);
   return LEAN_CANVAS;
@@ -696,6 +697,50 @@ function leanUI(ctx, o, w, xl, xr) {
   st.slice(0, 4).forEach((s, k) => { const x = sx0 + k * 26; if (k < 3) text9(ctx, s.k, x, sy - 1); else { ctx.fillStyle = '#d9a69c'; ctx.fillRect(x - 1, sy - 1, 5, 6); ctx.fillStyle = '#0a0814'; ctx.fillRect(x, sy, 3, 4); } });
   const u = o.u ?? 0.38; let px = sx0; for (let k = 0; k < 3; k++) if (u > st[k].u) px = sx0 + (k + Math.min(1, (u - st[k].u) / (st[k + 1].u - st[k].u))) * 26; if (u > st[3].u) px = sx0 + 78 + Math.min(1, (u - st[3].u) / (1 - st[3].u)) * 6;
   ctx.fillStyle = '#f1a934'; ctx.fillRect(Math.round(px), sy + 6, 3, 1);
+}
+// D (#382; docs/design/lean-control.md): his left hand round the door's edge, lower left of the slit, its fingertips LEAN_HAND.tip px past
+// the leaf's edge (into the gap, nothing more), its bottom off the frame; it moves with the edge (the wheel). Paweł's placeholder picture
+// (lean_hand, already in the desk's Graphite) is drawn raw 1:1; without it (a release) the code-drawn hand, in the same Graphite.
+const LEAN_HAND = { tip: 4, bottom: 6 };   // px past the leaf's edge; px under the frame's bottom
+const HAND_PX = new WeakMap();
+function leanHand(ctx, img, xl, gp) {
+  if (img && img.naturalWidth >= 64 && img.naturalHeight >= 64) {   // a stand-in pixel (the release test's) is not a hand
+    let px = HAND_PX.get(img);
+    if (!px) { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0); px = g.getImageData(0, 0, c.width, c.height); HAND_PX.set(img, px); }
+    const x0 = xl + LEAN_HAND.tip - px.width, y0 = LEAN.H + LEAN_HAND.bottom - px.height, out = ctx.getImageData(0, 0, LEAN.W, LEAN.H), D = out.data, S = px.data;
+    for (let y = 0; y < px.height; y++) { const Y = y0 + y; if (Y < 0 || Y >= LEAN.H) continue;
+      for (let x = 0; x < px.width; x++) { const X = x0 + x, q = (y * px.width + x) * 4; if (X < 0 || X >= LEAN.W || S[q + 3] < 128) continue; const p = (Y * LEAN.W + X) * 4; D[p] = S[q]; D[p + 1] = S[q + 1]; D[p + 2] = S[q + 2]; D[p + 3] = 255; } }
+    ctx.putImageData(out, 0, 0); LEAN_LAST.hand = [x0, y0, px.width, px.height, 'picture']; return;
+  }
+  leanHandCode(ctx, xl, gp);
+}
+// the code-drawn hand (the release's): four fingers round the edge and the thumb under them, the back of the hand and the cuff, flat
+// Graphite with an s1 line; only the fingertips at the gap catch the hallway's light (u6). The placeholder picture's size and place.
+function leanHandCode(ctx, xl, gp) {
+  const W = LEAN.W, H = LEAN.H, tx = xl + LEAN_HAND.tip, img = ctx.getImageData(0, 0, W, H), D = img.data;
+  // capsules [x0, y0, r0, x1, y1, r1] from the tip line (tx) and the frame's top: four fingers from their knuckles to the tips at the gap,
+  // the thumb under them, the back of the hand; the cuff a quad off the frame's corner. Each part its own number, so the lines between
+  // the fingers show.
+  const caps = [[-64, 228, 7, -2, 204, 5], [-60, 240, 7.5, 0, 218, 5.5], [-60, 253, 7.5, 0, 233, 5.5], [-64, 266, 7, -4, 249, 5],
+    [-96, 296, 9, -10, 286, 5.5], [-140, 290, 34, -70, 250, 30]];
+  const cap = (x, y, [x0, y0, r0, x1, y1, r1]) => { const ax = tx + x0, vx = x1 - x0, vy = y1 - y0, t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - y0) * vy) / (vx * vx + vy * vy))), dx = x - ax - vx * t, dy = y - y0 - vy * t, r = r0 + (r1 - r0) * t; return dx * dx + dy * dy <= r * r ? t : -1; };
+  const inCuff = (x, y) => { const u = x - (tx - 240), v = y - 262; return u >= 0 && v >= -u * 0.3 && u <= 112 - Math.max(0, v) * 0.2 && y < H; };
+  const part = (x, y) => {   // 1..5 a finger or the thumb, 6 the back of the hand, 7 the cuff, 0 none; and the tip
+    if (inCuff(x, y)) return [7, 0];
+    for (let k = 0; k < 5; k++) { const t = cap(x, y, caps[k]); if (t >= 0) return [k + 1, t]; }
+    return cap(x, y, caps[5]) >= 0 ? [6, 0] : [0, 0];
+  };
+  for (let y = 170; y < H; y++) for (let x = Math.max(0, tx - 240); x <= Math.min(W - 1, tx + 3); x++) {
+    const [k, t] = part(x, y); if (!k) continue;
+    const nb = [part(x - 1, y)[0], part(x + 1, y)[0], part(x, y - 1)[0], part(x, y + 1)[0]];
+    const out = nb.some((q) => q === 0), line = nb.some((q) => q !== k && q !== 0 && !(k === 6 || q === 6));   // the fingers' own lines (not into the back of the hand)
+    let c = gp.s2;
+    if (k === 7) c = out ? gp.void : gp.s1;
+    else if (out && t > 0.8 && nb[1] === 0) c = gp.u6;   // the fingertips at the gap catch the hallway's light
+    else if (out || line) c = gp.s1;
+    const p = (y * W + x) * 4; D[p] = c[0]; D[p + 1] = c[1]; D[p + 2] = c[2]; D[p + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0); LEAN_LAST.hand = [tx - 240, 170, 243, H - 170, 'code'];
 }
 // E (#381): a gold "move" with a left and a right arrow under the slit, until the player has moved his head once. Atlas text, the
 // arrows drawn as pixels (the atlas has no arrow glyphs); gold on the lean's dark plate, no new colours.

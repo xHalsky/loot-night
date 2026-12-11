@@ -143,6 +143,8 @@ export const PK = {
   leanHer: () => LEAN_LAST.her,
   /** The lean's move hint in the last frame drawn (#381), for the tests: [x, y, w, h] or null. */
   leanHint: () => LEAN_LAST.hint,
+  /** His hand in the last lean frame (#382): [x, y, w, h, 'picture' | 'code'] or null. */
+  leanHand: () => LEAN_LAST.hand,
   herWrap: (s, w = 90) => wrap9(s, w),   // her text's wrap, for the tests' fit lists (#373, #378)
   lap: (t, o) => { const c = smCanvas('lap', 640, 360), g = c.getContext('2d'); g.clearRect(0, 0, 640, 360); lapOver(g, t, o || {}); return c; },
   inspect: (bg, o, t) => drawInspectLive(bg, o, t),

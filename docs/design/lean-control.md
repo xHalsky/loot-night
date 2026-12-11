@@ -60,4 +60,17 @@ what's happening. Still jarring after dozens of leans. It must read on the 1st a
 - The sim bot never holds the door: seeded sims byte for byte the same.
 - Found on the way: #383, the stops the drift aims at frame the yoga and couch pictures off centre.
 
-## As built (D: see #382)
+## As built (0.269.0, #382: D, his hand)
+
+- **The pass** (`tools/art/lean_hand_pass.py`, its parameters in its header; the source `tools/art/src/lean_hand_src.jpg`, 2336 x 1752,
+  never in the bundle): the magenta and its shadow and the green keyed (by 60), the door edge's black line keyed where it runs outside the
+  hand, each 6 x 6 box of the source its class by majority (the thin drawn lines and the lit edge win with less), 213 x 185. Re-running it
+  reproduces the PNG byte for byte.
+- **The shadow version, in Graphite** (the still Paweł picked): skin s2, its highlights s3; lines s1; the sleeve s1, its dark folds void; the
+  lit edge at the gap u6 where bright, else u5. The spec's lit mapping (skin u4, s3, s2; sleeve s2 or s3) was for the lit hand, not used.
+- **Placed** by the lean's renderer after the view and before its UI, raw 1:1: its right edge (the fingertips) `LEAN_HAND.tip` (4) px past the
+  leaf's edge, its bottom 6 px under the frame's. It moves with the leaf's edge: a wheel notch (8 px wider) moves it 4 px. It is on the door
+  through the turn too (the turn's door is the lean's own frame).
+- **The placeholder rules:** `lean_hand` in `PLACEHOLDER_ART` (own/ `src/assets/scenes/own/lean_hand.png`) with a fallback and in
+  `AI_PLACEHOLDERS`. Without the picture (a release), or with one under 64 x 64, the code-drawn hand (`leanHandCode`): four tapered fingers
+  and the thumb round the edge, the back of the hand, the cuff, in the same Graphite, the fingertips at the gap lit u6.
