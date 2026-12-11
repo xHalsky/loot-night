@@ -344,11 +344,15 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    boost, `MONSTER_DRINK_HALF` (60%) or more half of it (half the time, half the Tiredness drop), less is nothing.
    How it plays (`test/pour.ts`): holding Space the whole time about 50% (nothing), tilting until his mouth is
    full about 72% (half), easing off as his cheeks fill 80-93%, a slow feathered tilt about 90% in 6 s (full).
-5. **Toss**: from his chair, turned round: a dark corner (the window and blinds, a radiator, a low cabinet with a plant,
-   a little castle and game boxes, a dragon-eye poster), the mesh bin, last nights' misses lying round it. One throw:
+5. **Toss**: from his chair, turned round, low, at the bin's height (0.280.0, #397: one flat stage, the camera 45 cm up,
+   1 degree down, f 360; it was 115 cm up looking down into a room in depth): a dark corner (the window and blinds, a
+   radiator, a low cabinet with a plant, a little castle and game boxes, a dragon-eye poster), the mesh bin, last nights'
+   misses lying where they came to rest. His hand is just left of the cabinet, about 1.7 m from the bin, and the cabinet
+   is a body: a flat throw hits it, a short one stays on its top, so you lob. One throw:
    press anywhere in the room and pull back (the pull is measured from where you pressed; slingshot, dashed reach), the first part of the arc shows, let go. The throw's 2D physics
-   stands at the bin's depth (its bin on the bin, its floor on the floor), so the can keeps its size as it flies;
-   last nights' misses lie at their own depths round the bin. Rigid capsules with friction and sleeping (`systems/fuelPhysics.ts`). In: Swish, Bank shot (off the wall or
+   stands at the bin's depth (its bin on the bin, its floor on the floor), so the can keeps its size as it flies, and
+   every can, flying or lying, is drawn where the physics has it, on one floor line (or on the cabinet, or stacked).
+   The slingshot: `MONSTER_TOSS_PULL` reach, `MONSTER_TOSS_LAUNCH` strength. Rigid capsules with friction and sleeping (`systems/fuelPhysics.ts`). In: Swish, Bank shot (off the wall or
    ceiling) or In off the rim; a clean or bank shot gives a little Flow (`MONSTER_SWISH_FLOW`); hard bounces add
    Noise. **A miss stays where it lands, for good**: `S.g.floorCans` keeps every missed can across nights (up to
    `MONSTER_FLOOR_CANS_MAX`), later throws land among them and knock them about, and the mess grows. Cans in the

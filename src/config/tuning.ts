@@ -90,6 +90,8 @@ export const T = {
   MONSTER_TAB_ZONE_PX: 30,        // #396: the tab's zone is the can's top third and this many scene px above it
   MONSTER_LIPS: 16,                      // px: the opening this close to his mouth = lips on the rim
   MONSTER_SWALLOW: 30, MONSTER_MOUTH_CAP: 14,   // particles per second he can swallow; what fits in his mouth before it spills
+  MONSTER_TOSS_PULL: 62,          // the slingshot's reach, throw px (#397: was PULL_MAX in fuelPhysics.ts)
+  MONSTER_TOSS_LAUNCH: 17,        // its strength: px/s per px pulled (#397: was LAUNCH 13. At 13 a full pull already reaches the far wall from the new hand, but bank shots almost vanish (2 of 1,537 pulls); 17 brings them back to the old count, test/toss.ts)
   MONSTER_FLOOR_CANS_MAX: 40,     // missed throws kept on the floor
   MONSTER_COUGH_NOISE: 6,
   MONSTER_QUIET_NOISE: 3,         // the click + psst of opening

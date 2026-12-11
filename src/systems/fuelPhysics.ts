@@ -140,11 +140,17 @@ export function stepPour(p: Pour, dt: number, inp: PourInput, ev: PourEvents = {
 export const FLOOR = 272, BIN = { l: 468, r: 542, top: 196, bl: 477, br: 533 };
 export const CR = 8.5, CHL = 13;                  // a can: a capsule of radius CR around a segment of half-length CHL
 const INERTIA = 95;
-export const HAND: V = [272, 146], PULL_MAX = 62, LAUNCH = 13;   // his throwing hand; the slingshot's reach and strength
-export const DESK_T = { y: 168, x1: 0, x2: 150 };
+/** #397: the low cabinet between you and the bin, now a body the can hits (it was only in the picture): the room's cabinet
+ *  (X -111 to -49 cm, its top at 60 cm) in the throw's px (the scene's toss mapping: 74 px for 26 cm across, 76 for 32 up). */
+export const CAB = { l: 32.5, r: 209, top: 129.5 };
+/** His throwing hand (#397): just left of the cabinet, a little above its top, about 1.7 m from the bin (it was 272, 146 by the
+ *  bin). The slingshot's reach and strength are T.MONSTER_TOSS_PULL and T.MONSTER_TOSS_LAUNCH. */
+export const HAND: V = [20, 112];
+export const LEFT = -150, CEIL = -110;            // the room's left side and its top: out of the picture (#397; they were 0 and 0)
 const SW = 600;
 const STATICS: [number, number, number, number][] = [
-  [-40, FLOOR, SW + 40, FLOOR], [0, -60, 0, FLOOR], [SW, -60, SW, FLOOR], [0, 0, SW, 0], [DESK_T.x1, DESK_T.y, DESK_T.x2, DESK_T.y],
+  [LEFT - 40, FLOOR, SW + 40, FLOOR], [LEFT, CEIL - 60, LEFT, FLOOR], [SW, CEIL - 60, SW, FLOOR], [LEFT, CEIL, SW, CEIL],
+  [CAB.l, CAB.top, CAB.l, FLOOR], [CAB.l, CAB.top, CAB.r, CAB.top], [CAB.r, CAB.top, CAB.r, FLOOR],
   [BIN.l, BIN.top, BIN.bl, FLOOR], [BIN.r, BIN.top, BIN.br, FLOOR],
 ];
 /** Where an empty dropped by the chair lies (toss-view px). */
@@ -158,9 +164,12 @@ export const inBinAt = (x: number, y: number) => x > BIN.bl - 2 && x < BIN.br + 
 export function newToss(poses: { x: number; y: number; a: number }[]): Toss {
   return { bodies: poses.map(p => ({ x: p.x, y: p.y, vx: 0, vy: 0, a: p.a, w: 0, sleep: 1, asleep: true })), thrown: null, t: 0, touched: { rim: false, wall: false }, entered: false, settled: false, inBin: false };
 }
-/** The slingshot: the can starts where it was pulled to (hand + pull) and flies the other way. */
+/** The slingshot: the can starts where it was pulled to (hand + pull) and flies the other way. A pull is only ever back
+ *  (left): pulled forward it would start inside the cabinet, so the hand stops at its own x (#397). */
 export function launch(s: Toss, pullX: number, pullY: number) {
-  const b: Body = { x: HAND[0] + pullX, y: HAND[1] + pullY, vx: -pullX * LAUNCH, vy: -pullY * LAUNCH, a: -Math.PI / 2, w: clamp(-pullX * 0.06, -6, 6) + 2, sleep: 0, asleep: false };
+  pullX = Math.min(0, pullX);
+  const L = T.MONSTER_TOSS_LAUNCH;
+  const b: Body = { x: HAND[0] + pullX, y: HAND[1] + pullY, vx: -pullX * L, vy: -pullY * L, a: -Math.PI / 2, w: clamp(-pullX * 0.06, -6, 6) + 2, sleep: 0, asleep: false };
   s.thrown = b; s.bodies.push(b);
 }
 
@@ -232,7 +241,7 @@ function bodiesStep(s: Toss, dt: number): number {
           hit = Math.max(hit, v);
           if (A === thrown && v > 30) {
             if ((sx1 === BIN.l || sx1 === BIN.r) && qy < BIN.top + 16) s.touched.rim = true;
-            if (sx1 === SW || (sy1 === 0 && sy2 === 0)) s.touched.wall = true;
+            if (sx1 === SW || (sy1 === CEIL && sy2 === CEIL)) s.touched.wall = true;
           }
         }
       }

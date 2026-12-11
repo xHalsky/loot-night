@@ -3,6 +3,32 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.280.0 (2026-12-11)
+
+Goblin Fuel's toss: one flat stage, the longer throw, the misses on the floor line (#397; Paweł, 12:35 to 13:02). Gameplay (the toss's
+physics), but the seeded sims are byte for byte the same: they are Monday to Wednesday, Goblin Fuel starts Thursday, and the sim bot
+never runs the throw's physics (it calls the rules with a swish). The numbers that moved are the throw's own (`test/toss.ts`, below).
+
+- **The camera** drops to the bin's height: the eye 45 cm up, 1 degree down, 30 cm left, f 360 (was 115 cm up, 9 degrees down, f 486).
+  The floor is a thin strip and everything stands on one line. The 2D physics is drawn on the plane it is: last nights' misses lie where
+  it put them (`MISS_Z` and `floorAt`'s made-up depths are gone), so they pile up physically by the bin, on the cabinet, on each other.
+- **The longer throw:** the hand moves from (272, 146) to (20, 112), just left of the cabinet, about 1.7 m from the bin (the spec said
+  x 50: that is inside the cabinet). **The cabinet is a body now** (it was only in the picture): its top and sides are statics, so a
+  flat throw hits it and a short one stays on top; you lob. `DESK_T`, a ledge at 44 cm that matched nothing in the room, is gone. The
+  room's left side and its top moved out of the picture (they were at x 0 and y 0, about 114 cm). A pull is only ever back (forward
+  the can would start inside the cabinet).
+- **Strength:** `MONSTER_TOSS_LAUNCH` 13 -> 17, `MONSTER_TOSS_PULL` 62 (both moved to tuning.ts). At 13 a full pull already reaches the
+  far wall from the new hand, but bank shots nearly vanish: over 1,537 pulls (angle x strength) the old throw scored 16.3% (rim 186,
+  swish 44, bank 21); the new one at 13 scored 5.1% (bank 2), at 17 7.7% (rim 65, swish 31, bank 23). So 17: about half the old hit
+  rate (twice the distance, as asked) with the old number of bank shots. `test/toss.ts`: 12 of 84 in (swish 2, rim 7, bank 3), the best
+  full pull reaches x 591 (the bin's right edge is 542), four misses by the bin pile up and move each other.
+- An older save's misses lying where the cabinet now stands are moved to the floor beside it when the toss opens.
+- **Flag (art):** the toss can is still the 15 x 36 sprite; at this lens it should be about 12 x 29 (Paweł draws it). Not resampled. So
+  the drawn cans are bigger than their bodies and overlap a little in a pile.
+- **Flag:** the room's top is a wall at the picture's top edge (about 160 cm): a very high lob bounces off it there, and it counts as a
+  bank shot as the old ceiling did.
+- Stills: `docs/review/goblin-fuel/toss_*` (an aim, a flight over the cabinet, the pile), x2 and x3.
+
 ## 0.279.0 (2026-12-11)
 
 Goblin Fuel: wide grab zones in every step, and a real pull tab (#396; Paweł, 12:35: "it is not a skill game; doing the steps is the

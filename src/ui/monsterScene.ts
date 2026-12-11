@@ -15,7 +15,7 @@ import { S, type MonsterGame } from '../core/state';
 import { monsterDrawerOpen, monsterPlaced, monsterOpenCan, monsterCough, monsterDrank, monsterClank, monsterTossed } from '../systems/monster';
 import {
   type V, type Pour, type Toss, newPour, stepPour, share, inCan, holeAt, HEAD_TILT, MOUTH,
-  newToss, launch, stepToss, tossStyle, tossPoses, inBinAt, HAND, PULL_MAX, LAUNCH, GRAV, BIN,
+  newToss, launch, stepToss, tossStyle, tossPoses, inBinAt, HAND, CAB, CR, GRAV, BIN,
 } from '../systems/fuelPhysics';
 import { sfx } from './audio';
 
@@ -50,7 +50,12 @@ function reset(g: MonsterGame) {
 }
 function enterStage(stage: string) {
   if (stage === 'drink') { pour = newPour(); doneT = -1; lastA = 0; slosh = 0.4; }
-  if (stage === 'toss') { const bin = S.g.night?.bin ?? []; binCans = bin.length; toss = newToss([...bin, ...S.g.floorCans]); aim = null; tossDone = -1; verdict = ''; }
+  if (stage === 'toss') {
+    const bin = S.g.night?.bin ?? []; binCans = bin.length;
+    // #397: the cabinet is a body now; a miss an older save keeps where the cabinet stands lies on the floor beside it instead
+    const floor = S.g.floorCans.map((c, i) => (c.x > CAB.l - CR && c.x < CAB.r + CR && c.y > CAB.top ? { ...c, x: CAB.r + CR + 1 + (i % 4) * 2 * CR } : c));
+    toss = newToss([...bin, ...floor]); aim = null; tossDone = -1; verdict = '';
+  }
 }
 
 // ---------- the physics' px and the scene's ----------
@@ -58,8 +63,7 @@ function enterStage(stage: string) {
 const drinkOff = (): V => { const l = PK.ebMap.lips(HEAD_TILT); return [l[0] - MOUTH.x, l[1] - MOUTH.y]; };
 const tossScene = (x: number, y: number) => PK.ebMap.tossToScene(x, y);
 const tossPhys = (x: number, y: number): V => { const p = PK.ebMap.sceneToToss(x, y); return [p[0], p[1]]; };
-/** Last nights' misses lie round the bin, not in a row along it: each its own depth (cm), by its place in the list. */
-const MISS_Z = [10, -8, 14, -14, 4, -4, 18, -18];
+const PULL = () => T.MONSTER_TOSS_PULL, LAUNCH = () => T.MONSTER_TOSS_LAUNCH;
 
 // ---------- input (main.ts hands over the scene px) ----------
 export function monsterDown(x: number, y: number) {
@@ -182,7 +186,7 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
   };
 }
 function stepThrow(g: MonsterGame, dt: number) {
-  if (aim) { const [px, py] = tossPhys(ptr.x, ptr.y); let dx = px - aimFrom[0], dy = py - aimFrom[1]; const d = Math.hypot(dx, dy); if (d > PULL_MAX) { dx *= PULL_MAX / d; dy *= PULL_MAX / d; } aim = [dx, dy]; }
+  if (aim) { const [px, py] = tossPhys(ptr.x, ptr.y); let dx = Math.min(0, px - aimFrom[0]), dy = py - aimFrom[1]; const d = Math.hypot(dx, dy), M = PULL(); if (d > M) { dx *= M / d; dy *= M / d; } aim = [dx, dy]; }   // only back: forward the can would start in the cabinet
   clankCd -= dt;
   stepToss(toss, dt, {
     clank: p => { if (clankCd <= 0) { sfx.clank(p); monsterClank(p); clankCd = 0.07; } },
@@ -197,16 +201,16 @@ function stepThrow(g: MonsterGame, dt: number) {
   const cans: number[][] = [];
   toss.bodies.forEach((b, i) => {
     if (b === toss.thrown) return;
-    const j = i - binCans, p = j < 0 ? tossScene(b.x, b.y) : PK.ebMap.floorAt(b.x, -118 + MISS_Z[j % MISS_Z.length]);
+    const j = i - binCans, p = tossScene(b.x, b.y);   // #397: every can where the physics has it, on the one floor line (no made-up depths)
     cans.push([p[0], p[1], quarter(b.a), j < 0 ? 0.4 : 0.5, p[2], inBinAt(b.x, b.y) ? 1 : 0]);   // #395: one in the bin is drawn behind its front
   });
   const hand = tossScene(HAND[0], HAND[1]);
   let held: number[] | null = null, dots: number[][] = [], ring = 0;
   if (aim) {
     held = tossScene(HAND[0] + aim[0], HAND[1] + aim[1]);
-    ring = Math.abs(tossScene(HAND[0] + PULL_MAX, HAND[1])[0] - hand[0]);
+    ring = Math.abs(tossScene(HAND[0] + PULL(), HAND[1])[0] - hand[0]);
     if (Math.hypot(aim[0], aim[1]) > 10) {
-      let x = HAND[0] + aim[0], y = HAND[1] + aim[1], vx = -aim[0] * LAUNCH, vy = -aim[1] * LAUNCH;
+      let x = HAND[0] + aim[0], y = HAND[1] + aim[1], vx = -aim[0] * LAUNCH(), vy = -aim[1] * LAUNCH();
       for (let i = 0; i < 10; i++) { const st = 1 / 40; vy += GRAV * st; x += vx * st; y += vy * st; dots.push(tossScene(x, y)); }
     }
   }
@@ -239,7 +243,7 @@ export function monsterView() {
 
 // Test hooks (playtest scripts): the physics, and where a physics or scene point is on the page's right screen.
 const W = window as unknown as Record<string, unknown>;
-W.__lnThrow = (vx: number, vy: number) => { if (toss.thrown || tossDone >= 0) return false; aim = [-vx / LAUNCH, -vy / LAUNCH]; throwCan(); return true; };
+W.__lnThrow = (vx: number, vy: number) => { if (toss.thrown || tossDone >= 0) return false; aim = [-vx / LAUNCH(), -vy / LAUNCH()]; throwCan(); return true; };
 W.__lnFluid = () => ({ drunk: pour.drunk, inCan: inCan(pour), held: pour.held, a: pour.a, x: pour.x, y: pour.y, mx: MOUTH.x, my: MOUTH.y });
 W.__lnToss = () => ({ bodies: toss.bodies.length, thrown: toss.thrown ? { x: toss.thrown.x, y: toss.thrown.y, asleep: toss.thrown.asleep } : null, done: tossDone, verdict });
 W.__lnEb = () => ({ drawer, drawerTo, grabK, tab, popT, deskEdge: PK.ebMap.deskEdge(), drawerBox: PK.ebMap.drawerBox(), openCan: PK.ebMap.openCan(), handle: PK.ebMap.drawerHandle(drawer), cans: PK.ebMap.drawerCans(cansInDrawer()), spot: PK.ebMap.grabAt(1), tabAt: PK.ebMap.openTab(tab), drinkOff: drinkOff(), hand: tossScene(HAND[0], HAND[1]) });

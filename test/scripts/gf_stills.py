@@ -8,7 +8,7 @@ GO = "([a,arg])=>{const e=document.createElement('button'); e.dataset.act=a; if(
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
 QUIET = "g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map','phone','dog','inspect:fuel'); n.phoneScript=[]; n.friendsLeft=0; n.dog.nextAt=1e9; n.visit.nextAt=1e9; g.monsters=3; 0"
 GAME = "n.game={kind:'monster', stage:'%s', opened:%s, feedback:'', drunk:0, result:null}; n.action='miniGame'; 0"
-WANT = sys.argv[1:] or ['bin', 'drawer', 'grab', 'open', 'toss']
+WANT = sys.argv[1:] or ['bin', 'drawer', 'grab', 'open', 'toss', 'aim', 'flight', 'pile']
 OUT = 'test/shots/gf'
 def crop(path, k):   # the break's window on the right screen (grid 148 + 46, 30, 400 x 300)
     im = Image.open(path); x0, y0 = (148 + 46) * k, 30 * k; im.crop((x0, y0, x0 + 400 * k, y0 + 300 * k)).save(path)
@@ -32,6 +32,20 @@ async def main():
                 if st in WANT: await ev(GAME % (st, 'false')); await shot(st, 900)
             if 'toss' in WANT:
                 await ev("n.bin=[]; g.floorCans=[{x:300,y:263.5,a:0},{x:400,y:263.5,a:0},{x:560,y:263.5,a:3.14}]; " + GAME % ('toss', 'true')); await shot('toss', 1200)
+            if 'aim' in WANT:   # pressed in the room, pulled back: the band, the reach, the first part of the arc
+                await ev("n.bin=[]; g.floorCans=[]; " + GAME % ('toss', 'true')); await pg.wait_for_timeout(1200)
+                hd = await pg.evaluate("()=>window.__lnEb().hand"); a = ((148 + 50 + hd[0] + 140) * k, (68 + hd[1] - 30) * k)
+                await pg.mouse.move(*a); await pg.mouse.down()
+                for i in range(1, 11): await pg.mouse.move(a[0] - 4.5 * i * k, a[1] + 3 * i * k); await pg.wait_for_timeout(30)
+                await shot('aim', 300); await pg.mouse.up(); await pg.wait_for_timeout(200)
+            if 'flight' in WANT:   # a lob over the cabinet, caught mid-flight
+                await ev("n.game=null; 0"); await pg.wait_for_timeout(100)
+                await ev("n.bin=[]; g.floorCans=[]; " + GAME % ('toss', 'true')); await pg.wait_for_timeout(1200)
+                await pg.evaluate("()=>window.__lnThrow(%f, %f)" % (17 * 62 * 0.83 * 0.74, -17 * 62 * 0.83 * 0.67)); await shot('flight', 420)
+            if 'pile' in WANT:   # last nights' misses where the physics left them: by the bin, on the cabinet, one in front of it
+                await ev("n.game=null; 0"); await pg.wait_for_timeout(100)
+                await ev("n.bin=[{x:505,y:263.5,a:0}]; g.floorCans=[{x:567,y:263.5,a:0},{x:576,y:246,a:0.1},{x:568,y:229,a:0},{x:570,y:212,a:0.05},{x:450,y:263.5,a:3.14},{x:150,y:121,a:0},{x:300,y:263.5,a:0}]; " + GAME % ('toss', 'true'))
+                await shot('pile', 1200)
             print(f'x{k} errors:', errs or 'none')
             await pg.close()
         await b.close()

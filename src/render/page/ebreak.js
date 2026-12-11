@@ -814,7 +814,10 @@ const TOSS = { z: -118, bin: [55, 0, -118], binR: 13, binH: 32, wall: -150, side
 // the monitor is behind you here (you turned round in the chair): it lights the room from your side; the moon
 // comes in through the blinds
 const TOSS_LIGHT = () => [{ p: [-12, 104, 165], face: [0, 0, -1], i: 2.6, r: 200 }, { p: [30, 150, -146], face: [0, 0, 1], i: 1, r: 140, shadow: false }, { p: [40, 230, 60], i: 0.24, r: 300, shadow: false }];   // a dark corner: the monitor behind you is far off and fades before it gets here, the moon at the window is the brightest thing
-const TOSS_CAM = ebCam([0, 115, 110], 0, (9 * Math.PI) / 180, 486, 196, 74);
+// #397: one flat stage. The eye at the bin's height (45 cm), 1 degree down, 30 cm left, a wider lens (f 360, was 486 from 115 cm
+// up, 9 degrees down): the floor is a thin strip and every can stands on one line, the throw's 2D physics drawn on the plane it
+// is. Both the hand by the cabinet (about 1.7 m from the bin) and the far wall fit.
+const TOSS_CAM = ebCam([-30, 45, 110], 0, (1 * Math.PI) / 180, 360, 196, 175);
 function roomWallSh(h) {
   const [X, Y, Z] = h.P; let v = 0.2 + 0.025 * (vnoise(X * 0.05 + Z * 0.05, Y * 0.05, 23) - 0.5), m = M_DUSK;
   if (Y < 8) { OUT.v = (Y > 7 ? 0.36 : 0.26) * lit(h); OUT.m = M_UMBER; return; }           // the skirting board
@@ -1017,8 +1020,6 @@ const EB_MAP = {
     const d = [C.F[0] + C.R[0] * a + C.U[0] * b, C.F[1] + C.R[1] * a + C.U[1] * b, C.F[2] + C.R[2] * a + C.U[2] * b], k = (TOSS.z - C.E[2]) / d[2];
     const X = C.E[0] + d[0] * k, Y = C.E[1] + d[1] * k, M = EB_MAP.toss; return [M.bx + (X - TOSS.bin[0]) / M.sx, M.floor - Y / M.sy];
   },
-  // a lying can on the floor at depth z (cm), for last nights' misses (they lie round the bin, not in a row)
-  floorAt: (x, z) => { const M = EB_MAP.toss; return camP(TOSS_CAM, TOSS.bin[0] + (x - M.bx) * M.sx, 3.3, z); },
 };
 // the game's cursor as a CSS cursor (2x, a hotspot at the palm): the hand and the grabbing fist
 const EB_CURSORS = {};

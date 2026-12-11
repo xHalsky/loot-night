@@ -76,7 +76,7 @@ declare module 'virtual:pagekit' {
       deskEdge(): number; drawerBox(): number[]; openCan(): number[];
       openTab(lift: number): number[]; lips(th: number): number[];
       toss: { bx: number; sx: number; sy: number; floor: number };
-      tossToScene(x: number, y: number): number[]; sceneToToss(px: number, py: number): number[]; floorAt(x: number, z: number): number[];
+      tossToScene(x: number, y: number): number[]; sceneToToss(px: number, py: number): number[];
     };
     ebCursor(kind: 'hand' | 'grab'): string;
     her(src: HTMLCanvasElement, st: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };

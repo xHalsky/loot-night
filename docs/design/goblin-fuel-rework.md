@@ -159,3 +159,11 @@ drawer: the pedestal, the floor), and the open drawer's zone is the part of the 
 placed by the old rule (dragged most of the way along its path), so a can let go over the spot's side of the drawer still lands. The
 open-hand cursor already showed over the whole scene, so nothing changed there. The tab's numbers: `TAB_P0` 14.5 degrees at rest,
 `TAB_TURN` 1.32 rad standing (in `ebreak.js`, view only).
+
+### #397, 0.280.0: the toss
+
+Built as §4 with these divergences, flagged: the hand is at (20, 112), not x 50 (x 50 is inside the cabinet, which spans x 32.5 to 209
+in the throw's px); the cabinet became a body (it was only in the picture) and the old `DESK_T` ledge went; the room's left side and top
+moved out of the picture; a pull is clamped to go back only. `MONSTER_TOSS_LAUNCH` 17 (was 13): 13 already reaches the far wall, but
+keeps 2 bank shots in 1,537 pulls against the old 21; 17 keeps 23. The scored share of all pulls fell from 16.3% to 7.7%. The camera:
+eye (-30, 45, 110) cm, 1 degree down, f 360, its centre row 175.
