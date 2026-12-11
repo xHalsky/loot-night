@@ -16,7 +16,7 @@ STILLS = [  # name, frame params (t in s)
     ('05-blink', dict(t=4.6, prompt=True, next='', ver='0.130.2')),
     ('06-press-fade-half', dict(t=1.0, prompt=True, next='', ver='0.130.2', fade=0.5)),
     ('07-press-fade-full', dict(t=1.0, prompt=True, next='', ver='0.130.2', fade=1.0)),
-    ('08-twist', dict(t=16.9, prompt=True, next='', ver='0.130.2')),   # her reflection's eyes crimson (t % 17 > 16.78)
+    ('08-hall-dip', dict(t=9.3, prompt=True, next='', ver='0.130.2')),   # the hall light's dip (t % 9.4 > 9.22); no twist on the title since 0.270.0
 ]
 JS = """async (p) => { const L = window.__lootnight; const f = L.titleFrame(Object.assign({ twist: true, fade: 0 }, p));
   const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(f, 0, 0, 1280, 720);

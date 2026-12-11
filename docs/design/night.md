@@ -312,34 +312,33 @@ Goblin Fuel lowers Tiredness and blocks microsleeps while the boost lasts (see [
 
 **Onboarding (the first night, #28).** No tutorial level and no walls of text; the first night teaches by
 happening.
-- **The title screen** (#198 to #201, 0.132.0 and 0.133.0; its picture is Paweł's painting since #253, 0.172.0; spec
-  `claude/loot-night-title-handoff.md`, the package `design-archive-0.158:design/title/`; it replaced the stand-in of
-  #195): the real game's title, full frame 640 × 360, outside the fiction
-  (no desk, no webcam panel), shown only when the game opens. A PC-98 title screen in 16 Moonwell colours: **Paweł's
-  painting** of the room over his right shoulder (the chair, the headphones, the monitor and the big window behind it
-  with its blinds, the shelf, the posters, two cans; the sunburst on the ceiling), her lit in the hall doorway in a lilac
-  hoodie, scowling at her phone, the lockup ("Baby, wait" in crimson brush with three hearts, "I'M TRYING TO" on a cloth banner, LOOT in carved gold over a
-  heap of treasure) and the sponsor badge (SPONSORED BY THE GOBLIN FUEL, the can's own acid colours). One baked picture
-  (`title_base.png` in `page/title_img.js`, written by `tools/title/make_img.py`) with what moves drawn over it each
-  frame (`page/title.js`, the handoff's `title_overlay.js` ported, its places read from the meta): his monitor's fight
-  in the Shadow Crypt on the lit glass (89 × 44 px: its left edge is where his headphones start, his shoulder cuts the
-  lower left), the city and the rain in the window (the painting's own four blocks of flats and its TV mast with the
-  blinking beacon, lit windows, rain streaks, drops on the glass), a glint across LOOT every 6 s and six sparkles, dust
-  in the two lights (warm in the hall door's light, never in front of her; cool above the monitor and on the wall by his
-  head; a speck is dark on a lit wall and light in the dark), and her blink every 4.7 s (the whites of her eyes painted
-  with skin for 0.18 s). What moves never paints over the lockup, its shadows or the badge.
-  **The twist hint** (#198, back on the painting in #254): the painting's framed vinyl poster is a framed mirror in the
-  picture, and every 17 s, for 0.22 s, the two eyes of her reflection in it go crimson
-  (2 × 2 px, easy to miss on purpose; `TITLE_TWIST` stays Paweł's switch). The mirror is baked into the picture (a 2 px
-  frame, dark blue glass with a faint warm sheen from the hall door); her reflection is her own head and shoulders cut
-  from the painting at its own resolution, flipped, at 0.7, darker and cooler, faded into the glass (`MIRROR`,
-  `REFLECTION`, `mirror()` in `bake.py`; the meta's `twist` is the eyes' pixels, found from hers). Nothing outside the
-  frame differs from the painting. The text, palette-exact with a 1 px void outline: **PRESS ANY BUTTON** in gold (DotGothic16 16 px, centred at y 309), blinking 0.77 s on, 0.43 s off; for a
-  returning player the night that comes next under it ("TUESDAY · NIGHT 2", Tiny5); the bottom row: "PLAYTEST BUILD
-  v…" left (for bug reports), "Play with sound: her footsteps are your warning." centred, HALSKY LABS right (DotGothic16,
-  2 px spacing). A frame costs about 2 ms.
+- **The title screen** (#198 to #201, 0.132.0 and 0.133.0; its picture is Paweł's painting since #253, 0.172.0, the new painting since
+  0.270.0; spec `claude/loot-night-title-handoff.md`, the package `design-archive-0.158:design/title/`; it replaced the stand-in of
+  #195): the real game's title, full frame 640 × 360, outside the fiction (no desk, no webcam panel), shown only when the game opens.
+  **Paweł's painting** (0.270.0): her in the hall doorway on the left in a tee and shorts, the window in the middle with the city in the
+  rain, him at the desk on the right with the monitor lit; the title only has its own palette, the painting's own 32 colours (median cut)
+  plus 20 kept (the overlay's, the game on the monitor's, her face's), 46 in all (`palette()` in `tools/title/photo/bake.py`). Her
+  features are re-drawn at grid size (`FEATURES`). The lockup ("Baby, wait" in crimson brush with three hearts, "I'M TRYING TO" on a cloth
+  banner, LOOT in carved gold over a heap of treasure) is the old parts scaled to 0.68 (`relayout()`, from the kept `title_parts_src.*`),
+  top left at (170, 12), centred on the gap between LOOT's two O's. **No sponsor badge** (its art stays in the _src atlas, unused) and
+  **no mirror, no twist hint** (Paweł 2026-12-11, reversing #254: the meta's `twist` is empty; `TITLE_TWIST` does nothing now). The
+  studio's mark (HALSKY LABS, 118 × 47, `tools/title/photo/studio_logo.py` from his head, pixel-drawn, its own colours) is a part, bottom
+  right (its right edge at 628). One baked picture (`title_base.png` in `page/title_img.js`, written by `tools/title/make_img.py`) with what
+  moves drawn over it each frame (`page/title.js`): the game on his monitor in the monitor's own perspective (Paweł's marked quad,
+  `SCREEN_Q`), with a flicker and a slow scan band; the rain on the painted window (its own city, streaks and drops); the hall door's light
+  breathing (a slow swell and now and then a dip, a share of its pixels one palette step lighter or darker, never on her); a glint across
+  LOOT every 6 s and six sparkles; dust in the two lights; her blink (her eyes shut, the skin over them and the lash line a row lower). The
+  text, palette-exact with a 1 px void outline: **PRE-ALPHA PLAYTEST** under the logo (Tiny5, 2 px spacing); **PRESS ANY BUTTON** in gold
+  (DotGothic16 16 px, centred at y 309), blinking 0.77 s on, 0.43 s off; for a returning player the night that comes next under it; the
+  bottom row: "BUILD v…" left (for bug reports), "Play with sound: her footsteps are your warning." centred. A frame costs about 3 ms.
+  **Its sound** (0.270.0, `tools/sfx/title_logo.py`, the cue `title_logo`, placeholder): the logo's build in D minor, once, locked to the
+  intro's clock (Baby, wait a dating sim's FM piano and three bell pops; I'M TRYING TO horns and a drum roll; LOOT a metal thud per letter
+  at 2.60, 2.75, 2.90 and 3.05 s, then the coins and the glint's bell). It plays only where sound already runs as the intro starts (a cold
+  tab is silent until the first input, so there it never plays), starting as far into the cue as the intro is when the cue has decoded,
+  and not at all past `TITLE_LOGO_LATE_SEC` (0.6 s; the cue is silent until 0.7 s). A press that skips the intro stops it. The game has no
+  sound-effects switch (the tray's speaker is the music's), so nothing else turns it off.
   - **The intro** (#201, `TI` in `page/title.js`, 4.25 s): the title builds itself from void in the order the lockup is
-    made. The room dissolves in (an 8 × 8 Bayer fade, 0 to 1 s) while the theme fades in; "Baby, wait" is painted on
+    made (0.270.0: smaller, centred and lower; the studio's mark dissolves in with the words, last). The room dissolves in (an 8 × 8 Bayer fade, 0 to 1 s) while the theme fades in; "Baby, wait" is painted on
     left to right with a ragged brush edge (0.8 to 1.5 s); its three hearts pop in left to right, each swelling to
     1.35 × and settling (from 1.45 s); the cloth banner unfurls from its left tail like a flag, its front lifting a
     little, the cloth swelling gently as it comes (about 1 px, a long slow wave, #202) and settling by 3.1 s (from
@@ -347,7 +346,7 @@ happening.
     with a small bounce and a shake (L's 3 px, the others 2 px; from 2.3 s); the glow of the loot blooms out behind
     them and the heap of treasure rises at their foot (from 2.85 s); the coins drop onto the stack, loose one first and
     the stood one last, while the four loose coins are tossed up out of the heap to their places (from 3.05 s); the
-    sponsor badge slides in from the right with an overshoot (3.65 s); the words dissolve in last (3.9 s). Then the
+    sponsor badge slid in from the right with an overshoot (3.65 s; no badge since 0.270.0); the words and the studio's mark dissolve in last (3.9 s). Then the
     glint's first sweep and the prompt's blink. Every part keeps its drop shadow as it moves. The last frame is the
     picture pixel for pixel, and from there the title draws as before. **A press during the intro skips it to its
     end** and does nothing more (where the browser blocks sound it also brings in the theme); the next press enters.

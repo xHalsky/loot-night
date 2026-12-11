@@ -79,9 +79,10 @@ function findLoop(cue: string, b: AudioBuffer, isOwn: boolean): [number, number]
 }
 
 /** The title's own (#200) decode first: the title opens the context on its first frame and plays them at once. */
-const FIRST = new Set(['title_theme', 'press_start']);
+const FIRST = new Set(['title_logo', 'title_theme', 'press_start']);
 async function loadBank(c: AudioContext) {
   const all = Object.entries(BANK), first = all.filter(([cue]) => FIRST.has(cue));
+  if (BANK.title_logo) await loadCue(c, 'title_logo', BANK.title_logo);   // the logo's build first of all (0.270.0): it must start with the intro
   await Promise.all(first.map(([cue, e]) => loadCue(c, cue, e)));
   await Promise.all(all.filter(([cue]) => !FIRST.has(cue)).map(([cue, e]) => loadCue(c, cue, e)));
   alignVault();

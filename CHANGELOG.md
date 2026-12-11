@@ -3,6 +3,27 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.270.0 (2026-12-11)
+
+The new title (#385; the design chat's BWITTL_title.zip). The title only: no in-game palette, the launch's sting, the logo's design or the
+intro's timings changed.
+
+- **The painting:** her in the door on the left, the window in the middle, him at the desk on the right (`tools/title/photo/source/`). The
+  title's own palette: the painting's 32 colours plus 20 kept, 46 (title only). Her features re-drawn at grid size.
+- **What moves:** the game on his monitor in the monitor's perspective (Paweł's marked quad) with a flicker and a scan band; the rain on the
+  painted window; the hall door's light breathing (never on her); her blink; the glint, sparkles and dust as before.
+- **The logo** at 0.68, top left (170, 12), centred on LOOT's O's and lower, scaled from the existing parts (`title_parts_src.*` kept as the
+  source; the node bake not run). **PRE-ALPHA PLAYTEST** under it; the bottom left now **BUILD v...**. **No sponsor badge, no mirror, no twist
+  hint** (reverses #254; `TITLE_TWIST` now does nothing, the meta's twist is empty).
+- **HALSKY LABS** is the studio's mark now (`tools/title/photo/studio_logo.py` from his head, 118 x 47), a part bottom right, dissolving in
+  with the words; the old text is gone.
+- **The logo's sound** (`tools/sfx/title_logo.py`, cue `title_logo`, `MIX` 0.8, a placeholder): once, locked to the intro's clock, only where
+  sound already runs as the intro starts; decoded before everything else (about 0.2 s in on a cold load) and started at the intro's time, not
+  at all past `TITLE_LOGO_LATE_SEC` 0.6 s (it is silent until 0.7 s); a press that skips the intro stops it. Measured in the real build: LOOT's
+  hits 7 to 18 ms after the file's own (the recording's latency).
+- Seeded sims byte for byte the same. `test/title.py`'s reference stills re-made (`08-twist` is `08-hall-dip`; its text check reads PRE-ALPHA
+  PLAYTEST in place of HALSKY LABS); its six old failures are #384. Stills and a clip with sound in `docs/review/title/`.
+
 ## 0.269.0 (2026-12-11)
 
 His hand on the door in the lean view (#382; D of `claude/loot-night-lean-control.md`; `docs/design/lean-control.md`). Art only.

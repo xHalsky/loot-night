@@ -64,7 +64,7 @@ export const MIX: Record<string, number> = {
   mus_excel: 0.14,   // #216: the corporate lounge is 0.8 LU quieter in its file than the hold music was; as loud as played
   // the title screen (#200; tools/sfx/title_music.py): its theme a little under the launch's (aoj_theme), the press as
   // a UI confirm (ui_verified's level); both made at the same loudness as every cue
-  title_theme: 0.5, press_start: 0.5,
+  title_theme: 0.5, press_start: 0.5, title_logo: 0.8,   // the logo's build (0.270.0): a first guess beside the theme, Paweł tunes it by ear
   // the opener's pad (#271; tools/sfx/prologue_music.py): soft, under her TV (tv: 0.3), a little under the title's theme
   prologue_pad: 0.34,
 };

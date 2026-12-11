@@ -57,8 +57,8 @@ function makeTitleAnim(META) {
 
   // ---- the night outside his window: blocks of flats, lit windows, a TV mast, rain ----
   // (the city is 130 x 71 units behind the glass: where the glass is, the mast's column and the sky's colours come with the picture, #253)
-  var SKY = META.sky.ramp, SK0 = META.sky.k0, SK1 = META.sky.k1, MAST = META.mast;
-  var bld = META.city;
+  var SKY = META.sky ? META.sky.ramp : null, SK0 = META.sky ? META.sky.k0 : 0, SK1 = META.sky ? META.sky.k1 : 0, MAST = META.mast;
+  var bld = META.city || [];
   function windowPx(u, v, x, y, t) {
     var gu = u * 130, gv = v * 100;
     if (Math.abs(gu - MAST) < 0.9 && gv < 66 && gv > 30) return '#39719d';
@@ -77,7 +77,17 @@ function makeTitleAnim(META) {
   ['warm', 'cool'].forEach(function (kind) { DU[kind].forEach(function (z) { for (var q = 0; q < z.n; q++) { var m = motes.length; motes.push([hash(m, 21), hash(m, 22), hash(m, 23), kind === 'cool' ? 1 : 0, z.r]); } }); });
   var FB = META.faceBox, sparks = [[0.02, 0.04, 0], [0.99, 0.3, 1.7], [0.46, 0.27, 3.1], [0.8, 0.98, 4.4], [0.2, 0.99, 2.2], [0.64, 0.25, 5.2]].map(function (s) { return [FB[0] + s[0] * (FB[2] - FB[0]), FB[1] + s[1] * (FB[3] - FB[1]), s[2]]; });
 
-  var P16 = META.p16.map(HX), N2 = {};
+  var HEXOF = {}; META.p16.forEach(function (h) { var c = HX(h); HEXOF[(c[0] << 16) | (c[1] << 8) | c[2]] = h; });
+  var hexAt = function (D, x, y) { var i = (y * W + x) * 4; return HEXOF[(D[i] << 16) | (D[i + 1] << 8) | D[i + 2]] || '#0a0814'; };
+  // the hall door's light breathes (a slow swell, now and then a dip as if the bulb caught): a share of its pixels one step lighter or darker
+  // each colour's one step lighter (warmer) and darker among the picture's own: the nearest colour to it brightened or dimmed
+  var UP = {}, DN = {}, lumOf = function (c) { return c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15; };
+  META.p16.forEach(function (h) { var c = HX(h), l = lumOf(c), bu = null, bd = null, du = 1e9, dd = 1e9, tu = [c[0] * 1.22 + 16, c[1] * 1.18 + 8, c[2] * 1.05], td = [c[0] * 0.8, c[1] * 0.78, c[2] * 0.82];
+    META.p16.forEach(function (g) { if (g === h) return; var q = HX(g), lq = lumOf(q);
+      var a = Math.hypot(q[0] - tu[0], q[1] - tu[1], q[2] - tu[2]); if (lq > l + 4 && a < du) { du = a; bu = g; }
+      var b = Math.hypot(q[0] - td[0], q[1] - td[1], q[2] - td[2]); if (lq < l - 4 && b < dd) { dd = b; bd = g; } });
+    if (bu && du < 70) UP[h] = bu; if (bd && dd < 70) DN[h] = bd; });
+  var HL = META.hall, N2 = {}, P16 = META.p16.map(HX);
   var near2 = function (h) { if (N2[h]) return N2[h]; var c = C[h] || HX(h), ds = P16.map(function (p, k) { return [Math.hypot((p[0] - c[0]) * 0.9, (p[1] - c[1]) * 1.2, (p[2] - c[2]) * 0.8), k]; }).sort(function (a, b) { return a[0] - b[0]; });
     var f = ds[0][0] < 6 ? 0 : ds[0][0] / (ds[0][0] + ds[1][0]); return (N2[h] = [P16[ds[0][1]], P16[ds[1][1]], f]); };
   return {
@@ -93,11 +103,16 @@ function makeTitleAnim(META) {
       drawGame(t);
       var flick = (t * 7.3) % 11 < 0.25;
       runs(META.mScreen, function (x, y) { var uv = hom(META.hScreen, x, y), gx = Math.min(GW - 1, Math.max(0, Math.floor(uv[0] * GW))), gy = Math.min(GH - 1, Math.max(0, Math.floor((1 - uv[1]) * GH)));
-        var c = G[gy * GW + gx]; if (flick && bay(x, y) < 0.4) c = '#2d4e80'; if (gy % 2 === 0 && bay(x, y * 3) < 0.08) c = '#263160'; put(x, y, c); });
-      runs(META.mWindow, function (x, y) { var uv = hom(META.hWindow, x, y), u = uv[0], v = uv[1], c = windowPx(u, v, x, y, t);
-        var rs = (((x * 3 + y - Math.floor(t * 42)) % 23) + 23) % 23, col = hash(x >> 1, 7); if (rs < 1 && col < 0.35) c = c === '#0a0814' || c === '#1e1a3e' ? '#2d4e80' : '#5398b5';
+        var c = G[gy * GW + gx]; if (flick && bay(x, y) < 0.4) c = '#2d4e80'; var band = ((y - t * 22) % 90 + 90) % 90; if (band < 3 && bay(x, y) < 0.3) c = '#263160'; if (gy % 2 === 0 && bay(x, y * 3) < 0.08) c = '#263160'; put(x, y, c); });
+      runs(META.mWindow, function (x, y) { var uv = hom(META.hWindow, x, y), u = uv[0], v = uv[1], c = META.painted ? hexAt(D, x, y) : windowPx(u, v, x, y, t);
+        var rs = (((x * 3 + y - Math.floor(t * 42)) % 23) + 23) % 23, col = hash(x >> 1, 7); if (rs < 1 && col < 0.35) c = c === '#0a0814' || c === '#1e1a3e' || c === '#263160' ? '#2d4e80' : '#5398b5';
         for (var k = 0; k < drops.length; k++) { var dr = drops[k], dv = (dr[1] - (t * dr[2]) % 1 + 1) % 1; if (Math.abs(u - dr[0]) < 0.006 && Math.abs(v - dv) < 0.012) c = v - dv > 0 ? '#81c1c8' : '#39719d'; }
         put(x, y, c); });
+      }
+      if (under && META.mHall) {
+        var sw = Math.sin(t * 2 * Math.PI / 5.3) * 0.16 + Math.sin(t * 2 * Math.PI / 2.1) * 0.05, dip = (t % 9.4) > 9.22 ? -0.45 : 0, amt = sw + dip;
+        runs(META.mHall, function (x, y) { var w = 1 - Math.hypot(x - HL[0], (y - HL[1]) * 1.4) / HL[2]; if (w <= 0) return; var a = Math.abs(amt) * w;
+          if (bay(x * 3 + 1, y * 5 + 2) >= a) return; var c = hexAt(D, x, y), n = amt > 0 ? UP[c] : DN[c]; if (n) put(x, y, n); });
       }
       if (!over) return;
       // a glint sweeps across the gold every 6 s
@@ -219,6 +234,7 @@ function tiParts(t) {
       const cx = sx + (ex - sx) * e, cy = sy + (ey - sy) * e - 34 * 4 * e * (1 - e), dx = Math.round(cx - ex), dy = Math.round(cy - ey), k = Math.min(1, u * 4);
       out[n] = (x, y) => (tiBay(x, y) < k ? [x + dx, y + dy] : null); }); }
   { const u = tiK(t, TI.badge), dx = Math.round((1 - tiBack(u)) * 190); out.badge = u <= 0 ? null : u >= 1 ? 'all' : (x, y) => [x + dx, y]; }
+  { const u = tiK(t, TI.text); out.studio = u <= 0 ? null : u >= 1 ? 'all' : (x, y) => (tiBay(x, y) < u ? [x, y] : null); }   // the studio's logo dissolves in with the words
   return out;
 }
 /** The intro's shake this frame: LOOT's letters landing. */
@@ -273,9 +289,10 @@ function drawTitleLive(o) {
   if (tk > 0) {
     if (o.prompt && it >= TI.end) titleText(D, 'PRESS ANY BUTTON', 320, 309, 'dot16', '#f1a934', { align: 'c' });
     if (o.next) titleText(D, o.next, 320, 332, 'tiny', '#c7b18c', { align: 'c', k: tk });
-    titleText(D, 'PLAYTEST BUILD v' + o.ver, 12, 344, 'tiny', '#39719d', { k: tk });
+    { const Hp = TITLE.parts.heap; titleText(D, 'PRE-ALPHA PLAYTEST', 320, Hp.y0 + Hp.h + 4, 'tiny', '#c7b18c', { align: 'c', ls: 2, k: tk }); }   // the build's stage, under the logo (Paweł, 12-11)
+    titleText(D, 'BUILD v' + o.ver, 12, 344, 'tiny', '#39719d', { k: tk });
     titleText(D, 'Play with sound: her footsteps are your warning.', 320, 344, 'tiny', '#81c1c8', { align: 'c', k: tk });
-    titleText(D, 'HALSKY LABS', 628 - 2, 336, 'dot16', '#c7b18c', { align: 'r', ls: 2, k: tk });   // its box's right edge at 628 holds the last letter's 2 px spacing (as the reference's CSS)
+    // HALSKY LABS is the studio's logo now, a part of the picture (bottom right)   // its box's right edge at 628 holds the last letter's 2 px spacing (as the reference's CSS)
   }
   TITLE_FS = null;
   if (o.fs && tk > 0) titleFs(D, o.fs, tk);

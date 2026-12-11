@@ -48,12 +48,25 @@ def source():
     return im.crop((x0, 0, x0 + cw, h))
 
 
+FACE = (124, 136, 184, 214)   # her head (grid px, edges): drawn line-preserving and without dither, so her eyes, brows and mouth survive
+
+
 def painting():
-    return np.asarray(source().resize((W, H), Image.LANCZOS)).astype(float)
+    src = source(); img = np.asarray(src.resize((W, H), Image.LANCZOS)).astype(float)
+    # her face: each pixel the mean of its block, unless the block holds a line (a clearly darker part), then the line's colour
+    S = np.asarray(src).astype(float); f = S.shape[1] / W
+    x0, y0, x1, y1 = FACE
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            b = S[int(y * f):int((y + 1) * f), int(x * f):int((x + 1) * f)].reshape(-1, 3)
+            l = b @ np.array([0.3, 0.55, 0.15]); m = l.mean(); dark = l < m - 35
+            img[y, x] = b[dark].mean(0) if dark.mean() > 0.18 else b.mean(0)
+    return img
 
 
-def to16(img):
+def to16(img, P16=None):
     """The overlay's own mapping (title.js near2/put): the two nearest of the 16, the nearer one's share set by Bayer 8x8."""
+    P16 = P16 or PAL
     P = np.array([rgb(h) for h in P16], float)
     d = np.sqrt((((img[:, :, None, :] - P[None, None, :, :]) * np.array([0.9, 1.2, 0.8])) ** 2).sum(-1))
     o = np.argsort(d, axis=2); i1, i2 = o[:, :, 0], o[:, :, 1]
@@ -61,7 +74,67 @@ def to16(img):
     f = np.where(d1 < 6, 0, d1 / (d1 + d2 + 1e-9))
     yy, xx = np.mgrid[0:H, 0:W]
     thr = (BM[(yy * 3 + 1) & 7, (xx * 5 + 3) & 7] + 0.5) / 64
+    fx0, fy0, fx1, fy1 = FACE; f[fy0:fy1, fx0:fx1] = np.where(d1[fy0:fy1, fx0:fx1] < 18, 0, f[fy0:fy1, fx0:fx1] * 0.6)   # her face: flat where a colour is close, gentle dither elsewhere
     return np.where(thr < f * 0.95, i2, i1), np.array([rgb(h) for h in P16], np.uint8)
+
+
+PAL = list(P16)
+KEEP = ['#0a0814', '#f2efdc', '#fae299', '#f1a934', '#d23c5a', '#81c1c8',   # the overlay's own colours: the glint, the sparks, the twist, the rain's light
+        '#263160', '#2d4e80', '#39719d', '#5398b5', '#c16229', '#8b5ad6', '#749970', '#852e30',   # and the game on his monitor: its stone, the four classes, the HUD
+        '#f0c4a4', '#e0a888', '#c08470', '#2a161a', '#5c3428', '#c07068']   # and her face: a skin ramp, her lashes, her eyes, her lips
+
+
+def palette(img, n=32):
+    """The painting's own n colours (median cut), with the overlay's own colours kept."""
+    q = Image.fromarray(np.uint8(np.clip(img, 0, 255))).quantize(colors=n, method=Image.Quantize.MEDIANCUT)
+    pal = q.getpalette()[:n * 3]
+    out = ['#%02x%02x%02x' % tuple(pal[i:i + 3]) for i in range(0, n * 3, 3)]
+    return sorted(set(out + KEEP))
+
+
+LOGO_S, LOGO_AT, BADGE_AT = 0.68, (170, 12), (472, 28)   # the logo smaller (Paweł, 12-11) and its new top left; the badge's new top left (upper right, under the fullscreen hint)
+
+
+def relayout():
+    """The parts' atlas from title_parts_src.*: the logo's parts scaled by LOGO_S about the logo's top left, the badge moved.
+    Each part is shrunk on its own (a box filter, snapped back to its own colours, alpha at half), so they still stack."""
+    src = json.load(open(os.path.join(RUN, 'title_parts_src.json'))); A = np.asarray(Image.open(os.path.join(RUN, 'title_parts_src.png')).convert('RGBA'))
+    meta0 = json.load(open(os.path.join(RUN, 'title_meta_src.json'))); LX0, LY0 = meta0['logo'][0], meta0['logo'][1]
+    layers, boxes = {}, {}
+    for n in src['order']:
+        x0, y0, w, h, oy = src['boxes'][n]; a = A[oy:oy + h, 0:w]
+        if n == 'badge': continue   # no sponsor badge on the title (Paweł, 12-11)
+        fx0, fy0 = (x0 - LX0) * LOGO_S, (y0 - LY0) * LOGO_S
+        W2, H2 = max(1, int(np.ceil(w * LOGO_S + (fx0 % 1)))), max(1, int(np.ceil(h * LOGO_S + (fy0 % 1))))
+        # place the part on a canvas at its sub-pixel offset, then shrink
+        big = np.zeros((int(np.ceil(H2 / LOGO_S)) + 2, int(np.ceil(W2 / LOGO_S)) + 2, 4), np.uint8)
+        ox, oy2 = int(round((fx0 % 1) / LOGO_S)), int(round((fy0 % 1) / LOGO_S)); big[oy2:oy2 + h, ox:ox + w] = a
+        al = big[:, :, 3:4].astype(float) / 255; rgbp = big[:, :, :3].astype(float) * al
+        R = np.asarray(Image.fromarray(np.uint8(rgbp)).resize((W2, H2), Image.BOX)).astype(float)
+        aa = np.asarray(Image.fromarray(np.uint8(al[:, :, 0] * 255)).resize((W2, H2), Image.BOX)).astype(float) / 255
+        R = R / np.maximum(aa[:, :, None], 1e-3)
+        cols = np.unique(a[a[:, :, 3] > 0][:, :3], axis=0).astype(float)
+        idx = ((R[:, :, None, :] - cols[None, None]) ** 2).sum(-1).argmin(-1)
+        out = np.zeros((H2, W2, 4), np.uint8); out[:, :, :3] = cols[idx]; out[:, :, 3] = np.where(aa > 0.5, 255, 0)
+        layers[n] = out; boxes[n] = [LOGO_AT[0] + int(np.floor(fx0)), LOGO_AT[1] + int(np.floor(fy0)), W2, H2]
+    # the studio's logo (Paweł, 12-11): his head and HALSKY LABS in an early-90s chrome logotype, bottom right
+    st = np.asarray(Image.open(os.path.join(RUN, 'studio_logo.png')).convert('RGBA')).copy(); st[:, :, 3] = np.where(st[:, :, 3] > 0, 255, 0)
+    layers['studio'] = st; boxes['studio'] = [628 - st.shape[1], 352 - st.shape[0], st.shape[1], st.shape[0]]
+    src = dict(src); src['order'] = src['order'] + ['studio']
+    aw = max(l.shape[1] for l in layers.values()); ah = sum(l.shape[0] for l in layers.values())
+    atlas = np.zeros((ah, aw, 4), np.uint8); oy = 0; parts = {'order': [n for n in src['order'] if n in layers], 'boxes': {}}
+    for n in parts['order']:
+        l = layers[n]; atlas[oy:oy + l.shape[0], 0:l.shape[1]] = l; parts['boxes'][n] = boxes[n] + [oy]; oy += l.shape[0]
+    Image.fromarray(atlas).save(os.path.join(RUN, 'title_parts.png')); json.dump(parts, open(os.path.join(RUN, 'title_parts.json'), 'w'), separators=(',', ':'))
+    # the logo's meta: its box, the glint's face mask and box, scaled the same way
+    lx, ly, lw, lh = meta0['logo']; logo = [LOGO_AT[0], LOGO_AT[1], int(round(lw * LOGO_S)), int(round(lh * LOGO_S))]
+    fb = meta0['faceBox']; faceBox = [int(round(LOGO_AT[0] + (fb[0] - LX0) * LOGO_S)), int(round(LOGO_AT[1] + (fb[1] - LY0) * LOGO_S)), int(round(LOGO_AT[0] + (fb[2] - LX0) * LOGO_S)), int(round(LOGO_AT[1] + (fb[3] - LY0) * LOGO_S))]
+    m0 = np.zeros((H, W), bool); r = meta0['mFace']
+    for k in range(0, len(r), 3): m0[r[k], r[k + 1]:r[k + 2] + 1] = True
+    m1 = np.zeros((H, W), bool); yy, xx = np.mgrid[0:H, 0:W]
+    sx = np.floor(LX0 + (xx + 0.5 - LOGO_AT[0]) / LOGO_S).astype(int); sy = np.floor(LY0 + (yy + 0.5 - LOGO_AT[1]) / LOGO_S).astype(int)
+    ok = (sx >= 0) & (sy >= 0) & (sx < W) & (sy < H); m1[ok] = m0[sy[ok], sx[ok]]
+    return parts, atlas, {'logo': logo, 'faceBox': faceBox, 'mFace': flat(rle(m1))}
 
 
 def compose(bg, parts, atlas):
@@ -110,26 +183,38 @@ def flat(rows):
     return [int(v) for r in rows for v in r]
 
 
-# ---- what moves: marked by hand on the 16-colour picture ----
-SCREEN = dict(x0=332, x1=420, y0=240, y1=283)                         # the lit glass; the shoulder's line cuts the lower left
-SHOULDER = (325, 261, 0.95)                                           # his shoulder's rim: y = 261 + (x - 325) * 0.95; below it is him
-WINDOW = dict(x0=335, x1=490, y0=211, y1=281)                         # the glass; the monitor (x <= 428, y >= 234) is in front of it
-MONITOR = dict(x1=428, y0=234)
-CITY_UNITS = (130, 71)                                                # the city's own size: windowPx's u * 130, v * 100 (v up to 71 here)
-MAST = 56                                                             # the TV mast's column in city units (x 401 in the painting)
-CITY = [  # the blocks of flats behind the glass: x0, x1, top y in the painting (dark = 0 the darkest, 1 the sky's blue-black); the four with tops in view are the painting's own
-    (335, 355, 250, 1), (356, 376, 224, 0), (377, 390, 246, 1), (391, 409, 238, 1), (410, 439, 223, 0), (441, 473, 247, 0), (475, 491, 257, 1)]
-SKY = dict(ramp=['#1e1a3e', '#263160', '#2d4e80'], k0=0.10, k1=0.35)  # the sky: the painting's own dark blues, a little lighter at the horizon
-BLINK = [[121, 214, '#8a614d'], [122, 214, '#925673'], [134, 214, '#925673'], [135, 214, '#8a614d']]   # her eyes' whites, painted with skin
-MIRROR = dict(x0=190, x1=234, y0=191, y1=272)                         # the framed mirror (the poster's place): the frame's outer edge, inclusive; the frame is 2 px
-REFLECTION = dict(crop=(101, 196, 157, 290), s=0.7, at=(193, 201),   # her head and shoulders (grid px, edges), their scale in the glass, and where the flipped crop's top left lands
-                  eyes=[(122.0, 214.5), (135.0, 214.5)], eye_w=2)     # her eyes' centres (grid px, edges): the reflection's are these, flipped; each is eye_w px wide, 1 tall
-TWIST = []                                                            # the two reflected eyes (x, y), made by mirror()
+# ---- what moves: marked by hand on the 16-colour picture (the 2026-12-11 painting: her in the door on the left, the window in the middle, him at the desk on the right) ----
+SCREEN_Q = [(545.1, 254.0), (646.6, 283.5), (646.6, 181.4), (544.6, 184.7)]   # Paweł's marked quad (12-11): bottom left, bottom right, top right, top left (pixel edges); the right edge is past the frame
+WINDOW = dict(x0=258, x1=383, y0=130, y1=234)                         # the glass of both panes
+WINDOW_OUT = [(316, 321, 130, 234), (258, 383, 180, 185), (376, 383, 186, 234), (322, 360, 224, 234)]   # the mullion, the cross bar, his chair's back, the clock and the figurine on the sill
+CITY_UNITS = (130, 71)
+HALL = dict(src=(126, 230), r=170, box=(100, 96, 300, 352))           # the hall door's light: where it comes from, how far it reaches, the box it can touch
+HALL_SKIP = [(118, 138, 180, 352)]                                    # her: the light's breathing never touches her
+BLINK = []   # filled by face(): her eyes shut, the skin over them and the lash line one row lower   # her eyes shut: skin, the lash line under it
+MIRROR = dict(x0=38, x1=82, y0=186, y1=282)                           # a framed mirror on the dark wall left of the door (#254); the poster's place is under the logo now
+REFLECTION = dict(crop=(124, 140, 178, 215), s=0.7, at=(42, 196), eyes=[(146.5, 161.5), (155.5, 161.5)], eye_w=2)
+TWIST = []
 DUST = dict(
-    warm=[dict(r=[70, 140, 147, 345], n=14), dict(r=[160, 192, 187, 290], n=6)],   # the hall door's light, and what spills on the wall by it
-    cool=[dict(r=[335, 196, 470, 234], n=8), dict(r=[250, 200, 328, 300], n=6)],   # the monitor's light: above it (rising), and on the wall by his head
-    skip=[[97, 186, 153, 362]],                                                    # where she stands: no dust in front of her
+    warm=[dict(r=[100, 100, 150, 330], n=10), dict(r=[150, 250, 300, 345], n=10)],   # in the doorway's light, and over its wedge on the floor
+    cool=[dict(r=[540, 150, 636, 182], n=8), dict(r=[440, 160, 540, 240], n=6)],     # the monitor's light: above it, and round his head
+    skip=[[118, 138, 180, 352]],
 )
+
+
+# her features, re-drawn at grid size over the quantised face (a 13 px face loses them in any downscale): (x, y, colour)
+SKIN, LASH, IRIS, LIP, SHADE = (240, 196, 164), (42, 22, 26), (92, 52, 40), (192, 112, 104), (192, 132, 112)
+FEATURES = [(144, 162, LASH), (145, 162, LASH), (146, 162, LASH), (147, 162, LASH), (145, 163, IRIS), (146, 163, IRIS),
+            (152, 162, LASH), (153, 162, LASH), (154, 162, LASH), (155, 162, LASH), (153, 163, IRIS), (154, 163, IRIS),
+            (151, 166, SHADE), (151, 167, SHADE), (149, 169, LIP), (150, 169, LIP)]
+
+
+def face(bg):
+    """Draw her features on the finished picture (palette colours nearest to each) and make her blink's pixels."""
+    P = np.array([rgb(h) for h in PAL], float)
+    near = lambda c: P[((P - np.array(c, float)) ** 2).sum(1).argmin()].astype(np.uint8)
+    hexof = lambda c: '#%02x%02x%02x' % tuple(int(v) for v in near(c))
+    for x, y, c in FEATURES: bg[y, x] = near(c)
+    BLINK[:] = [[x, 162, hexof(SKIN)] for x in (144, 145, 146, 147, 152, 153, 154, 155)] + [[x, 163, hexof(LASH)] for x in (144, 145, 146, 147, 152, 153, 154, 155)]
 
 
 def smooth(a):
@@ -197,13 +282,13 @@ def city():
 
 
 def main():
-    parts = json.load(open(os.path.join(RUN, 'title_parts.json')))
-    atlas = np.asarray(Image.open(os.path.join(RUN, 'title_parts.png')).convert('RGBA'))
-    old = json.load(open(os.path.join(RUN, 'title_meta.json')))
+    parts, atlas, old = relayout()
     img = painting()
-    TWIST[:] = mirror(img)
+    # no mirror and no twist hint on this title (Paweł, 12-11: the mirror doesn't fit the new direction)
+    PAL[:] = palette(img)
     idx, pal = to16(img)
     bg = pal[idx]
+    face(bg)
     base = compose(bg, parts, atlas)
     Image.fromarray(bg).save(os.path.join(RUN, 'title_bg.png'))
     Image.fromarray(base).save(os.path.join(RUN, 'title_base.png'))
@@ -213,22 +298,27 @@ def main():
     for n in parts['order']:
         x0, y0, bw, bh, oy = parts['boxes'][n]
         cover[y0:y0 + bh, x0:x0 + bw] |= atlas[oy:oy + bh, 0:bw, 3] > 0
-    s = SCREEN
-    scr = np.zeros((H, W), bool)
-    for y in range(s['y0'], s['y1'] + 1):
-        xmin = max(s['x0'], int(np.ceil(SHOULDER[0] + (y - SHOULDER[1]) / SHOULDER[2] - 1e-9)))
-        scr[y, xmin:s['x1'] + 1] = True
+    from matplotlib.path import Path
+    yy, xx = np.mgrid[0:H, 0:W]
+    pts = np.stack([xx.ravel(), yy.ravel()], 1)
+    scr = Path(SCREEN_Q).contains_points(pts).reshape(H, W)
     w = WINDOW
-    win = np.zeros((H, W), bool)
-    for y in range(w['y0'], w['y1'] + 1):
-        win[y, (MONITOR['x1'] + 1 if y >= MONITOR['y0'] else w['x0']):w['x1'] + 1] = True
-    scr &= ~cover; win &= ~cover
-    screen, window = rle(scr), rle(win)
+    win = np.zeros((H, W), bool); win[w['y0']:w['y1'] + 1, w['x0']:w['x1'] + 1] = True
+    for x0, x1, y0, y1 in WINDOW_OUT: win[y0:y1 + 1, x0:x1 + 1] = False
+    hb = HALL['box']; hall = np.zeros((H, W), bool); hall[hb[1]:hb[3], hb[0]:hb[2]] = True
+    for x0, y0, x1, y1 in HALL_SKIP: hall[y0:y1 + 1, x0:x1 + 1] = False
+    bg = bg
+    lum = bg.astype(float) @ np.array([0.3, 0.55, 0.15])
+    hall &= lum > 40                                                 # only what the light already reaches, not the black
+    scr &= ~cover; win &= ~cover; hall &= ~cover
+    screen, window, hallr = rle(scr), rle(win), rle(hall)
+    S = [(0, 0), (1, 0), (1, 1), (0, 1)]
     meta = {
-        'p16': P16, 'logo': old['logo'], 'faceBox': old['faceBox'], 'mFace': old['mFace'],
-        'mScreen': flat(screen), 'hScreen': quad(s['x0'], s['x1'], s['y0'], s['y1']),
+        'p16': PAL, 'logo': old['logo'], 'faceBox': old['faceBox'], 'mFace': old['mFace'],
+        'mScreen': flat(screen), 'hScreen': homog(SCREEN_Q, S),
         'mWindow': flat(window), 'hWindow': quad(w['x0'], w['x1'], w['y0'], w['y1'], CITY_UNITS[1] / 100),
-        'mast': MAST, 'city': city(), 'sky': SKY, 'blink': BLINK, 'twist': TWIST, 'dust': DUST,
+        'painted': True, 'mHall': flat(hallr), 'hall': [HALL['src'][0], HALL['src'][1], HALL['r']],
+        'blink': BLINK, 'twist': TWIST, 'dust': DUST,
     }
     json.dump(meta, open(os.path.join(RUN, 'title_meta.json'), 'w'), separators=(',', ':'))
     print('bg/base/meta written: screen %d px, window %d px' % (sum(r[2] - r[1] + 1 for r in screen), sum(r[2] - r[1] + 1 for r in window)))
@@ -236,6 +326,7 @@ def main():
     chk = base.copy()
     for (y, x0, x1) in screen: chk[y, x0:x1 + 1] = (chk[y, x0:x1 + 1] * 0.5 + np.array([255, 0, 0]) * 0.5).astype(np.uint8)
     for (y, x0, x1) in window: chk[y, x0:x1 + 1] = (chk[y, x0:x1 + 1] * 0.5 + np.array([0, 120, 255]) * 0.5).astype(np.uint8)
+    for (y, x0, x1) in hallr: chk[y, x0:x1 + 1] = (chk[y, x0:x1 + 1] * 0.6 + np.array([255, 200, 0]) * 0.4).astype(np.uint8)
     for x, y, _ in BLINK: chk[y, x] = (0, 255, 0)
     for x, y in TWIST: chk[y, x] = (255, 0, 255)
     Image.fromarray(chk).resize((W * 2, H * 2), Image.NEAREST).save('/tmp/title_marks.png')

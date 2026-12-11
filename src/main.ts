@@ -24,7 +24,7 @@ import { drawDoor, doorHit, doorRect, doorSpriteNow, daydreamNow, setDoorSpriteA
 import { hover, tooltipHtml, entryIcon, debugParts, dbg, type DbgTab } from './ui/panels';
 import { itemTipLines, popView } from './render/itemCard';
 import { toggleHeadset } from './systems/apartment';
-import { bufferInfo, loopSeamStep, initAudio, ambience, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow } from './ui/audio';
+import { bufferInfo, loopSeamStep, initAudio, ambience, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow, startAt, type TimedSrc } from './ui/audio';
 import { blinkLit, blinkAge, blinkOnceAge } from './ui/attention';
 import { DOWN_LOOK, heroFell } from './systems/downfx';
 import { musicOn, toggleMusic, wipePrefs, pointerPref, togglePointerPref, launchSeenPref } from './ui/prefs';
@@ -282,7 +282,7 @@ function toggleFullscreen() {
 /** The playtest build stops at the title once the week-one cliffhanger's end card is read (#312): "Week two is coming."; the dev server carries on. */
 const DEV_SERVER = !!(import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV;
 const weekStop = () => weekOneStop(DEV_SERVER && !(window as unknown as { __lnStop?: boolean }).__lnStop);   // __lnStop: the tests ask for the playtest build's stop on the dev server
-const TT = { open: -1, intro0: 0, blink0: 0, ran: false, first: -1, press: -1, last: -1, pad: false, fsHot: false };   // seconds (performance.now)
+const TT = { logoReadyAt: -1, open: -1, intro0: 0, blink0: 0, ran: false, first: -1, press: -1, last: -1, pad: false, fsHot: false, logo: '' as '' | 'played' | 'skipped', logoSrc: null as TimedSrc | null };   // seconds (performance.now)
 const introEnd = () => (PK.ready() ? PK.titleIntroEnd() : 0);
 /** The intro (#201): how far into it the title is (it builds itself from void; a press skips it to its end). */
 const introAt = (now: number) => now - TT.intro0;
@@ -295,7 +295,7 @@ function titlePress() {
   TT.last = now;
   const blocked = musicOn() && !TT.ran && TT.first < 0;
   if (blocked) TT.first = now;   // blocked sound: this press brings in the theme
-  if (introAt(now) < introEnd()) { TT.intro0 = now - introEnd(); TT.blink0 = now; return; }   // the intro (#201): a press skips it to its end, nothing more
+  if (introAt(now) < introEnd()) { TT.intro0 = now - introEnd(); TT.blink0 = now; TT.logoSrc?.stop(0.15); TT.logoSrc = null; return; }   // the intro (#201): a press skips it to its end, nothing more (its sound stops with it)
   if (blocked) { TT.blink0 = now; return; }
   if (weekStop()) return;   // nothing past the cliffhanger in a playtest build (#312)
   TT.press = now;
@@ -315,12 +315,21 @@ function drawTitleScreen() {
   const on = S.g.screen === 'title' && !proOn();
   titleCanvas.style.display = on ? 'block' : 'none';
   if (!on) {
-    if (TT.open >= 0) { if (titleMusicNow()) titleMusic(null, 0, T.TITLE_THEME_OUT_SEC); Object.assign(TT, { open: -1, ran: false, first: -1, press: -1, last: -1 }); }
+    if (TT.open >= 0) { if (titleMusicNow()) titleMusic(null, 0, T.TITLE_THEME_OUT_SEC); Object.assign(TT, { open: -1, ran: false, first: -1, press: -1, last: -1, logo: '' }); TT.logoSrc?.stop(0.2); TT.logoSrc = null; }
     return;
   }
   const now = nowS();
   if (TT.open < 0) { TT.open = now; TT.intro0 = now; TT.blink0 = now; initAudio(); }   // the probe: a context made before a gesture starts suspended where sound is blocked
   if (TT.first < 0 && TT.press < 0 && audioState() === 'running') TT.ran = true;   // sound runs without a press
+  // the logo's build (0.270.0, tools/sfx/title_logo.py): one cue, once, locked to the intro's clock. Only where sound already runs as the
+  // intro starts (TT.ran: a cold tab is silent until the first input) and only while it can still start in step (TITLE_LOGO_LATE_SEC):
+  // started a little into the intro, it starts as far into the cue; later than that it never plays. A press that skips the intro stops it.
+  if (!TT.logo && TT.press < 0) {
+    const it0 = introAt(now);
+    if (cueReady('title_logo') && TT.logoReadyAt < 0) TT.logoReadyAt = it0;   // for the tests: how far into the intro the cue had decoded
+    if (it0 > T.TITLE_LOGO_LATE_SEC) TT.logo = 'skipped';
+    else if (TT.ran && cueReady('title_logo')) { TT.logoSrc = startAt('title_logo', 0, it0 + T.TITLE_LOGO_LEAD_SEC); TT.logo = TT.logoSrc ? 'played' : 'skipped'; }
+  }
   // a pad's buttons (the Gamepad API is polled): a new press of any button
   const pads = typeof navigator.getGamepads === 'function' ? [...navigator.getGamepads()] : [];
   const down = pads.some(p => !!p && p.buttons.some(b => b.pressed));

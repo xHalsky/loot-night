@@ -62,7 +62,7 @@ async def main():
                                ('04-glint-and-sparkles', [k / 60 for k in range(0, 360)], 0),
                                ('05-blink', [4.6], 0),
                                ('06-press-fade-half', [1.0], 0.5), ('07-press-fade-full', [1.0], 1.0),
-                               ('08-twist', [16.9], 0)):
+                               ('08-hall-dip', [9.3], 0)):
             src = still(name); top = (-1, 0)
             for t in ts:
                 m = await pg.evaluate(COMPARE, [src, t, True, fade, TEXT_BOXES])
@@ -70,7 +70,7 @@ async def main():
                 if m > 0.9999: break
             best[name] = top
             check(top[0] > 0.999, f'{name}: {top[0] * 100:.2f}% of its pixels outside the text the same (at t {top[1]:.2f} s)')
-        # the text by place: the prompt, the next night, HALSKY LABS, the bottom row (the stills' text is the browser's,
+        # the text by place: the prompt, the next night, PRE-ALPHA PLAYTEST under the logo (0.270.0; HALSKY LABS is a picture now), the bottom row (the stills' text is the browser's,
         # smoothed: its ink is compared by where it starts, within a grid pixel)
         import io
         from PIL import Image
@@ -82,7 +82,7 @@ async def main():
             url = await pg.evaluate("(nx)=>window.__lootnight.titleFrame({ t: 1, twist: true, fade: 0, prompt: true, next: nx, ver: '0.130.2' }).toDataURL()", nxt)
             ours = np.array(Image.open(io.BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB').resize((1280, 720), Image.NEAREST)).astype(int)
             ref = np.array(Image.open(f'docs/ref/title/{still_name}.png').convert('RGB')).astype(int)
-            parts = [('PRESS ANY BUTTON', (430, 612, 850, 652), (241, 169, 52)), ('HALSKY LABS', (1030, 668, 1270, 704), (199, 177, 140)),
+            parts = [('PRESS ANY BUTTON', (430, 612, 850, 652), (241, 169, 52)), ('PRE-ALPHA PLAYTEST', (440, 270, 840, 320), (199, 177, 140)),
                      ('the version', (10, 682, 240, 704), (57, 113, 157)), ('the sound line', (440, 682, 840, 704), (129, 193, 200))]
             if nxt: parts.append(('the next night', (500, 660, 780, 682), (199, 177, 140)))
             for what, box, col in parts:
