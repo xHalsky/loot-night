@@ -132,7 +132,7 @@ import { load, save, wipeSave, freezeSaves, hasSave, savedDay, autosave } from '
 import { VERSION } from './config/version';
 import { versionLine } from './config/placeholders';
 import { addMood } from './systems/meters';
-import { tutPage, setTutScene, setTutTargetOn, tutorialBlocked, tutClear, tutHint, tutGhostStop, queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, tutLive, tutFlagged, setTutArrow, tutArrow, tutPin, tutTargetSeen, tutWrong, tutNudgeY, tutHelp, tutGhost, tutKeycapPressed, tutDead, setTutNudgeSound, tutDeadLog, tut } from './systems/tutorial';
+import { tutBody, tutPage, setTutScene, setTutTargetOn, tutorialBlocked, tutClear, tutHint, tutGhostStop, queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, tutLive, tutFlagged, setTutArrow, tutArrow, tutPin, tutTargetSeen, tutWrong, tutNudgeY, tutHelp, tutGhost, tutKeycapPressed, tutDead, setTutNudgeSound, tutDeadLog, tut } from './systems/tutorial';
 import { CONDITIONS } from './data/routes';
 import { TUT, RECORD_TILES, targetLine } from './data/tutorial';
 import './systems/tutwatch';   // the tutorial's triggers (#195, #196)
@@ -439,6 +439,7 @@ const actions: Record<string, (arg: string) => void> = {
   tutToggle: () => { tutToggle(); },
   tutGot: () => tutGot(),   // a stopping thought (T7): a click goes on, page by page
   tutClose: () => tutClose(),
+  tutBody: () => { tutBody(); },                            // #387: a click on a callout's body: the X's own path, after the guard
   tutKey: key => { tutKeycapPressed(); pressKey(key); },   // T5: the keycap on a Lesson performs the action itself, as the key does
   tutWrong: what => tutWrong(what),                          // T5: a click on a Lesson's body: the keycap nudges
   howtoClose: () => { S.g.howto = false; S.g.voice = null; },
@@ -513,7 +514,7 @@ const actions: Record<string, (arg: string) => void> = {
   boss: a => bossPick(Number(a)),
   closeGame: () => closeGame(false),
   // the phone in your hand (V8, #73): its apps and her chat
-  phApp: a => { const n = N(); n.phApp = a as 'home'; n.home.pick = ''; if (a === 'babe') herRead(); sfx.click(); },
+  phApp: a => { const n = N(); n.phApp = a as 'home'; n.home.pick = ''; if (a === 'babe') herRead(); if (a === 'boys') boysRead(); sfx.click(); },
   // the Home app (step 6.2, #57): a device's sheet (speaker:kitchen picks the speaker in that room), its room, use it
   homePick: a => { const h = N().home, [id, room] = a.split(':'); h.pick = id as DeviceId | ''; if (room) h.pickRoom = room as Room; else if (id === 'vacuum') h.pickRoom = 'living'; sfx.click(); },
   homeRoom: a => { N().home.pickRoom = a as Room; sfx.click(); },
@@ -1662,7 +1663,7 @@ function drawCoachScreen() {
     const r2 = PK.thought({ weight: stop ? 'stop' : 'pass', page, n: typed, done: typed >= page.length, t: now / 1000, rect, side: d.side ?? 'below', bt: c!.t }, now / 1000);
     coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r2.canvas, 0, 0);
     const [bx, by, bw, bh] = r2.rect;
-    coachHits = stop ? [{ x: 0, y: 0, w: 640, h: 360, act: 'tutGot', arg: '', tip: '' }] : [{ x: bx, y: by, w: bw, h: bh, act: 'tutClose', arg: '', tip: '' }];   // no buttons: a click anywhere goes on; a passing one is clicked away
+    coachHits = stop ? [{ x: 0, y: 0, w: 640, h: 360, act: 'tutGot', arg: '', tip: '' }] : [{ x: bx, y: by, w: bw, h: bh, act: 'tutBody', arg: '', tip: '' }];   // no buttons: a click anywhere goes on; a passing one is clicked away (after the guard, #387)
     lastTut = { id: c!.id, rect: r2.rect, arrow: r2.arrow, target: rect };
     setTutArrow(r2.arrow ? r2.arrow.side : 'none');
     return;
@@ -1671,7 +1672,7 @@ function drawCoachScreen() {
     const d = c!.def, rect = d.target ? tutRect(d.target, c!.arg) : null;
     tutRectNow = rect; tutTargetSeen(!!rect);
     const lines = tutLines(c!.id), keyed = d.form === 'lesson' && !!d.key && /\[[^\]]+\]/.test(lines.join(' '));
-    r = PK.tut({ form: d.form, title: c!.title, lines, rect, side: d.dir ? DIR_SIDE[d.dir] : d.side, anchor: d.anchor, first: c!.first, bt: c!.t, keyed, nudge: tutNudgeY(), help: tutHelp(), flash: !!ghost, ...ARROW_O }, now / 1000);
+    r = PK.tut({ form: d.form, title: c!.title, lines, rect, side: d.dir ? DIR_SIDE[d.dir] : d.side, anchor: d.anchor, first: c!.first, bt: c!.t, keyed, nudge: tutNudgeY(), help: tutHelp(), flash: !!ghost, keep: !!d.keepOnClick, ...ARROW_O }, now / 1000);
   }
   coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0); coachHits = go ? [] : r.hits;
   lastTut = { id: go ? 'letsgo' : c!.id, rect: r.rect, arrow: r.arrow, target: go ?? tutRectNow };
@@ -1751,6 +1752,7 @@ window.addEventListener('pointerdown', ev => {
   if (!h) return;
   ev.preventDefault(); ev.stopImmediatePropagation();
   if (!h.act) { tutDead('hit ' + (h.arg || 'frame')); coachAt = 0; return; }
+  if (h.act === 'tutBody') { if (tutBody()) sfx.click(); coachAt = 0; return; }   // #387: the guard's click does nothing, and makes no sound
   if (h.act === 'tutWrong') { tutWrong(h.arg || 'body'); coachAt = 0; return; }   // no click sound: the nudge has its own tick
   sfx.click(); actions[h.act]?.(h.arg ?? ''); coachAt = 0;
 }, true);

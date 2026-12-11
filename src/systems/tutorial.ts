@@ -261,6 +261,13 @@ export const tutScale = () => (cur && TUT[cur.id].form === 'lesson' ? T.COACH_SL
 export const tutHolds = () => !!cur && isStop(TUT[cur.id]);
 /** The close box (a Lesson closed without doing it: counted; a Pointer: shown). */
 export const tutClose = () => { if (cur) end(ptrLike(TUT[cur.id]) ? 'shown' : 'closed'); };
+/** A click on a callout's body (#387): what its X does, shown for a Lesson (counted) or a Pointer or a passing thought (shown); a click
+ *  within TUT_CLICK_GUARD_SEC of it opening does nothing (and says so to the dead-input log). True when it closed. */
+export function tutBody(): boolean {
+  if (!cur) return false;
+  if (cur.t < T.TUT_CLICK_GUARD_SEC) { tutDead('body: too soon'); return false; }
+  tutClose(); return true;
+}
 /** A stopping thought's pages (T7): a click, Enter or Space types the page out if it is still typing, else the next page, else
  *  closes it. Nothing within the input guard of it opening counts (every window's 0.35 s). Esc (`all`) closes it at once. */
 export const tutGot = (all = false) => {

@@ -558,10 +558,10 @@ function drawTutLive(o, t) {
   // wrong input (it answers with the nudge), never silence.
   if (o.flash) return out([]);   // the keycap's flash: 0.15 s, the click has landed
   if (o.noClose) return out([]);
-  if (o.form === 'pointer') return out([{ x, y, w, h, act: 'tutClose', arg: '', tip: '' }]);   // no controls: a click anywhere on it dismisses it
+  if (o.form === 'pointer') return out([{ x, y, w, h, act: 'tutBody', arg: '', tip: '' }]);   // no controls: a click anywhere on it dismisses it (after the guard, #387)
   const hits = [{ x: x + w - 14, y: y + 4, w: 10, h: 10, act: 'tutClose', arg: '', tip: 'Skip this tip (Esc)' }];
   if (o.keyed) for (const [cx, cy, cw, ch, key] of d.chips.slice(0, 1)) hits.push({ x: cx - 1, y: cy - 1, w: cw + 2, h: ch + 2, act: 'tutKey', arg: key, tip: '' });
-  hits.push({ x, y, w, h, act: 'tutWrong', arg: 'body', tip: '' });
+  hits.push({ x, y, w, h, act: o.keep ? 'tutWrong' : 'tutBody', arg: 'body', tip: '' });   // #387: a click on the body does what the X does (the first drop's Lesson keeps the nudge)
   return out(hits);
 }
 

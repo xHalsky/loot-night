@@ -684,6 +684,7 @@ export const T = {
   TUT_GUIDED_MAX_SEC: 120,        // ...or this long after Let's go, whichever is first (within 2 minutes, safe). The first Monday has the turn instead: TURN_FIRST_VISIT_SEC after it (#272)
   // --- T5 (#284: no dead controls on tutorial windows) and T6 (#285: Esc closes the top window first) ---
   TUT_STEPS_WAIT_SEC: 12,         // the guided visit never waits forever (T5 5.1, *start*): `steps` is up this many real seconds, then it closes unbanked, her visit runs at full speed, and it shows once more next visit
+  TUT_CLICK_GUARD_SEC: 0.35,      // a click on a callout's body (a Lesson's, a Pointer's, a passing thought's; #387) does nothing this soon after it opened: a click meant for the game never closes it
   TUT_NUDGE_SEC: 0.2,             // a wrong input moves the keycap 2 px down and back over this long, at most once a second...
   TUT_NUDGE_MIN_GAP_SEC: 1,
   TUT_NUDGE_HELP_N: 3, TUT_NUDGE_HELP_SEC: 10,   // ...and three wrong inputs inside this many seconds swap line two to "Or click the key above." until the Lesson ends

@@ -3,6 +3,24 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.272.0 (2026-12-11)
+
+A click anywhere on a tutorial window closes it (#387; Paweł, 12:22: hunting for the X is annoying). View and input only: seeded sims byte
+for byte the same.
+
+- **What changed:** a Lesson's body used to nudge its keycap; it now does what its X does (counted as closed; the Esc path). A Pointer's and
+  a passing thought's click-to-close were already there; all three now share one guard: nothing within `TUT_CLICK_GUARD_SEC` 0.35 s of the
+  window opening (a click meant for the game never closes it). The click is swallowed; a click outside the window changes nothing; the X
+  stays drawn; a keycap keeps its own action. A stopping thought is unchanged (a click anywhere pages it, with its own 0.35 s guard).
+- **`loot` keeps its nudge** (`keepOnClick` in the registry): closing the first drop's Lesson ends the first drop's wait, so the party would
+  walk past the item. Its X and Esc already close it as before (flag: that is not "only taking the item closes it", Paweł's 12-09 line).
+  Every other Lesson's close only counts a show; none changes the game.
+- **Not touched:** her windows and chat, the minigames, the phone, the cuddle window, the note, the read panels.
+- **Tests:** new `test/tutclick.py` (a real mouse at x2 and x3: a Lesson, a Pointer and a passing thought each: a click 0.2 s in does nothing,
+  one after it closes and banks as the X does, nothing underneath got it, a click outside reaches the game, the X is still drawn, `loot`
+  keeps its nudge). `test/tutwin.py` updated: a Pointer's and a passing thought's control is `tutBody`; a Lesson's body is a click-to-close
+  (after the guard), `loot`'s the nudge.
+
 ## 0.271.0 (2026-12-11)
 
 The music speaker silences the title's logo sound too (Paweł, 12:19, answering 0.270.0's question). With music off the cue never starts;

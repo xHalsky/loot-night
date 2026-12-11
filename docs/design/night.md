@@ -619,9 +619,16 @@ happening.
     names a key (`key` in the registry; the words write it as `[Tab]`, drawn as a keycap chip, one phrasing everywhere:
     "Press [Tab]") has a **clickable keycap** that does what the key does, and every route counts for the done test: the
     key, the keycap, a click on the arrow's target (it stays clickable through the crawl). A Lesson with a click target
-    and no key (`portal`, `gear`, `path`, `snack`) has the ✕ only. Wrong input is never silent: a click on the callout's
-    body or a key that is not its key nudges the keycap (2 px down and back over `TUT_NUDGE_SEC` 0.2 s, a soft tick, at
-    most once a second); 3 wrong inputs in `TUT_NUDGE_HELP_SEC` 10 s turn line two into "Or click the key above." The keycap
+    and no key (`portal`, `gear`, `path`, `snack`) has the ✕ only. **A click anywhere on a tutorial window's body does
+    what its ✕ does** (#387, Paweł 2026-12-11: hunting for the ✕ is annoying; the path Esc already uses): a Lesson is
+    closed (counted, as the ✕), a Pointer and a passing thought are dismissed. The click is swallowed (nothing under the
+    window gets it), does nothing within `TUT_CLICK_GUARD_SEC` 0.35 s of the window opening, and a click outside it
+    changes nothing. The ✕ stays drawn; a keycap keeps its own action. **The first drop's Lesson (`loot`, `keepOnClick`)
+    keeps the nudge on its body:** closing it ends the first drop's wait (the party would walk past the item), so only
+    its ✕, Esc or taking the item closes it. Not tutorial windows, so unchanged: her windows and chat, the minigames, the
+    phone, the cuddle window, the note, the read panels (closing those means ignoring her, and ignoring costs). Rejected:
+    every window closing on a click (that). A key that is not its key still nudges the keycap (2 px down and back over
+    `TUT_NUDGE_SEC` 0.2 s, a soft tick, at most once a second); 3 wrong inputs in `TUT_NUDGE_HELP_SEC` 10 s turn line two into "Or click the key above." The keycap
     flashes gold to pale for `TUT_FLASH_SEC` 0.15 s when the action lands. Callouts take input above every app layer
     (the alt-tab blackout lets their clicks through, and Tab reaches `back` with Excel's cell in edit). **The X is not
     undone by its own trigger:** a Lesson closed with ✕ stays closed until its trigger lets go (`back` asserts its

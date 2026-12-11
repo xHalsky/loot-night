@@ -33,6 +33,7 @@ async def click_hit(pg, h):
     x, y = await to_page(pg, h['x'] + h['w'] / 2, h['y'] + h['h'] / 2)
     await pg.mouse.move(x, y); await pg.mouse.click(x, y)
 
+KEEPS = ['loot']   # Lessons whose body click does not close them (data/tutorial.ts keepOnClick, #387)
 CONTEXTS = {
     'game': "n.monitor='rpg'; n.game=null; n.switching=null; 0",
     'excel': "n.monitor='excel'; n.game=null; n.switching=null; 0",   # a cell in edit is typed below
@@ -59,18 +60,39 @@ async def part_a(b):
                     check('tutClose' in acts and 'tutGot' not in acts, f'{tid} (lesson): an X and no Got it ({acts})')
                     check(('tutKey' in acts) == want_key, f'{tid}: the keycap is drawn exactly when its line names the key ({key})')
                 elif form == 'pointer' or weight == 'pass':
-                    check(acts == ['tutClose'], f'{tid} ({form}): no controls, a click on it dismisses it ({acts})')
+                    check(acts == ['tutBody'], f'{tid} ({form}): no controls, a click on it dismisses it ({acts})')
                 else:
                     check(acts == ['tutGot'], f'{tid} (stopping thought): no buttons, a click anywhere goes on ({acts})')
-            # every control does something: the X and Got it end it; a Pointer's body ends it; the body of a Lesson answers (the nudge)
-            main = next((h for h in hits if h['act'] in ('tutClose', 'tutGot')), None)
+            # every control does something: the X and Got it end it; the body of a Lesson, a Pointer or a passing thought ends it
+            # after the 0.35 s guard (#387), the first drop's Lesson answers with the nudge instead
+            main = next((h for h in hits if h['act'] in ('tutClose', 'tutGot', 'tutBody')), None)
             if main is None: continue
             dead0 = len(await ev("L.tut.dead()"))
             if form == 'lesson':
-                body = next(h for h in hits if h['act'] == 'tutWrong')
-                await click_hit(pg, {**body, 'x': body['x'] + 4, 'y': body['y'] + body['h'] - 3, 'w': 1, 'h': 1}); await pg.wait_for_timeout(120)
-                check(await ev("!!L.tut.cur()") and len(await ev("L.tut.dead()")) == dead0 + 1, f'{tid} [{ctx}]: a click on the body answers (nudge, logged), the callout stays')
-            await click_hit(pg, main if form != 'pointer' else main); await pg.wait_for_timeout(150)
+                keeps = tid in KEEPS
+                body = next(h for h in hits if h['act'] in ('tutBody', 'tutWrong'))
+                check(body['act'] == ('tutWrong' if keeps else 'tutBody'), f'{tid}: its body is {"the nudge (closing it changes the game)" if keeps else "a click-to-close"} ({body["act"]})')
+                pt = {**body, 'x': body['x'] + 4, 'y': body['y'] + body['h'] - 3, 'w': 1, 'h': 1}
+                await ev("L.tut.pin(null); 0"); await ev(f"L.tut.pin('{tid}'); 0"); await pg.wait_for_timeout(150)   # a fresh window: under the guard
+                await click_hit(pg, pt); await pg.wait_for_timeout(60)
+                check(await ev("!!L.tut.cur()") and (keeps or len(await ev("L.tut.dead()")) == dead0 + 1), f'{tid} [{ctx}]: a click on the body 0.2 s in does nothing, the callout stays')
+                for _ in range(20):
+                    if await ev("L.tut.cur().t") > 0.45: break
+                    await pg.wait_for_timeout(50)
+                await click_hit(pg, pt); await pg.wait_for_timeout(120)
+                if keeps: check(await ev("!!L.tut.cur()"), f'{tid} [{ctx}]: a click on the body answers (nudge, logged), the callout stays')
+                else: check(await ev("!L.tut.cur()") and await ev("L.tut.log[L.tut.log.length - 1].how") == 'closed', f'{tid} [{ctx}]: a click on the body closes it as the X does (banked "closed")')
+                if keeps: await click_hit(pg, main); await pg.wait_for_timeout(150)
+            elif main['act'] == 'tutBody':   # a Pointer or a passing thought: the guard, then the click
+                await ev("L.tut.pin(null); 0"); await ev(f"L.tut.pin('{tid}'); 0"); await pg.wait_for_timeout(120)   # a fresh window: under the guard
+                await click_hit(pg, main); await pg.wait_for_timeout(60)
+                check(await ev("!!L.tut.cur()"), f'{tid} ({form}) [{ctx}]: a click 0.2 s in does nothing')
+                for _ in range(20):
+                    if await ev("L.tut.cur().t") > 0.45: break
+                    await pg.wait_for_timeout(50)
+                await click_hit(pg, main); await pg.wait_for_timeout(150)
+            else:
+                await click_hit(pg, main); await pg.wait_for_timeout(150)
             if weight == 'stop':   # T7: a click a page (the first finishes the typing); a stopping thought ends at its last page's click
                 for _ in range(12):
                     if not await ev("!!L.tut.cur()"): break
