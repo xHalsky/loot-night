@@ -89,8 +89,8 @@ export const T = {
   MONSTER_TAB_PULL_PX: 20,        // #396: scene px of drag up that lifts the tab all the way (the seal pops)
   MONSTER_TAB_ZONE_PX: 30,        // #396: the tab's zone is the can's top third and this many scene px above it
   // #398: the drink. He leans back in the chair (rad, about his hips) and tips his head back (rad, about the neck), his lower jaw
-  // drops (rad, about its hinge); all of him moved [x, y] scene px so his head and the jaw stay in the picture. The jet: each drop
-  // leaves the hole along the can, then falls, pushed sideways a little (its own, never a die), so it spreads with its fall (MONSTER_LIPS, the near-mouth snap, went)
+  // drops (rad, about its hinge); all of him moved [x, y] scene px so his head and the jaw stay in the picture. Each drop leaves the
+  // hole along the can, then falls (#403: no sideways push any more, so the drops make one rope; MONSTER_LIPS, the near-mouth snap, went)
   MONSTER_HEAD_TILT: 1.1, MONSTER_LEAN: 0.2, MONSTER_JAW: 0.75, MONSTER_DRINK_SHIFT: [-46, 45] as [number, number],
   // #399: the Trick pour. Points a drop that goes down, x its height (fell under TRICK_HEIGHTS[0] px x1, then x2, x3, x4 from the
   // last), x the combo (+1 every TRICK_COMBO_STEP drops, at most TRICK_COMBO_MAX); a combo lands after TRICK_LAND_SEC off his mouth;
@@ -104,7 +104,15 @@ export const T = {
   // the cans in the drawer each try, and where the break's right-screen picture sits so its window is in the frame's middle
   FUEL_CAN_XY: [12, 293] as [number, number], FUEL_CAN_SHAKE_EVERY: 3, FUEL_CAN_SHAKE_SEC: 0.4, FUEL_CAN_JITTER_SEC: 0.05,
   FUEL_TRY_CANS: 3, FUEL_TRY_EB_X: 74,
-  MONSTER_JET_SPREAD: 280, MONSTER_POUR_SPEED: 90,   // px/s/s: the jet's sideways spread (an acceleration: it widens with the fall); px/s: a drop leaves the hole this fast along the can (a full can; 60% of it nearly empty)
+  MONSTER_POUR_SPEED: 90,         // px/s: a drop leaves the hole this fast along the can (a full can; 60% of it nearly empty). #403: no sideways push: one rope
+  // #403, the heavy can and the rope. Out of the hole at most this many drops a second, from FLOW_MIN at FLOW_A0 rad of tilt to
+  // FLOW_MAX at FLOW_A1 (on the tilt's square: gentle is slow and thin, steep is fast); a glug every GLUG_SLOW (gentle) to GLUG_FAST
+  // (steep) s while it flows, for GLUG_SEC: the flow x GLUG_BOOST and out x GLUG_SPEED faster, so the arc jumps. The can follows the
+  // mouse on a spring (rad/s, damping: about 0.2 s behind, a little overshoot) and swings SWAY_PX (2 px close to his mouth, 4 from
+  // SWAY_HIGH px above it) every SWAY_SEC
+  MONSTER_FLOW_MIN: 3, MONSTER_FLOW_MAX: 50, MONSTER_FLOW_A0: 0.5, MONSTER_FLOW_A1: 2.4,
+  MONSTER_GLUG_SLOW: 0.75, MONSTER_GLUG_FAST: 0.45, MONSTER_GLUG_SEC: 0.15, MONSTER_GLUG_BOOST: 2.2, MONSTER_GLUG_SPEED: 1.35,
+  MONSTER_CAN_SPRING: 11, MONSTER_CAN_DAMP: 0.55, MONSTER_SWAY_PX: [2, 4] as [number, number], MONSTER_SWAY_HIGH: 160, MONSTER_SWAY_SEC: 1.15,
   MONSTER_SWALLOW: 30, MONSTER_MOUTH_CAP: 14,   // particles per second he can swallow; what fits in his mouth before it spills
   MONSTER_TOSS_PULL: 62,          // the slingshot's reach, throw px (#397: was PULL_MAX in fuelPhysics.ts)
   MONSTER_TOSS_LAUNCH: 17,        // its strength: px/s per px pulled (#397: was LAUNCH 13. At 13 a full pull already reaches the far wall from the new hand, but bank shots almost vanish (2 of 1,537 pulls); 17 brings them back to the old count, test/toss.ts)

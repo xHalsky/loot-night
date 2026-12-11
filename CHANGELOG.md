@@ -3,6 +3,34 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.285.0 (2026-12-11)
+
+Goblin Fuel drink: one rope from a heavy, swaying, glugging can, about 10 s for a careful pour (#403; design chat 16:29 to 16:52, brief
+18:00). Gameplay in the drink, but the seeded sims are byte for byte the same: the sim bot never runs the pour's physics.
+
+- **One rope, not a shower.** The drops' sideways push (`MONSTER_JET_SPREAD`) is gone: it fanned the jet into a spray that thinned out
+  halfway. The drops in the air fly on their own (they no longer press on each other), so each takes the path the one before took. The
+  renderer draws one stream through them in the order they left, hole to jaw, smoothed a little: about 4 px at the lip (thinner for a
+  gentle pour), up to 2 px wider as it falls, only the last 12 px breaking into drops, a few strays, the splash. A gap in the flow parts it.
+- **A heavy can.** It trails the mouse on a spring (`MONSTER_CAN_SPRING` 11, `MONSTER_CAN_DAMP` 0.55: about 0.2 s behind, a little past)
+  and swings like a pendulum, 2 px close to his mouth to 4 px high up (`MONSTER_SWAY_*`).
+- **The tilt sets the flow; it glugs.** The hole lets through `MONSTER_FLOW_MIN` 3 to `MONSTER_FLOW_MAX` 50 drops a second by the tilt
+  (on its square: gentle is slow and thin, steep is fast). Every 0.75 s (gentle) to 0.45 s (steep) the flow surges for 0.15 s and leaves
+  faster, so the arc jumps (`MONSTER_GLUG_*`). Swallowing as before (30 a second, the mouth holds 14), so pouring fast still coughs.
+- **How it plays** (`test/pour.ts`, seeds 1 to 3; before 0.284.0, after 0.285.0):
+
+  | pour | close before | close after | high before | high after |
+  |---|---|---|---|---|
+  | careful (new bot: tilts while under 8 drops a second come out) | none | 96%, 10.6 s | none | 90%, 11.2 s |
+  | steady (feathered) | 94%, 6.4 s | 96%, 6.7 s | 77%, 6.7 s | 89%, 7.2 s |
+  | greedy (till his mouth is nearly full) | 78%, 3.9 s | 88%, 4.3 s | 53%, 3.8 s | 58%, 4.2 s |
+  | hold Space | 61%, 3.5 s, cough | 84%, 4.2 s, cough | 53%, 3.8 s, cough | 58%, 4.3 s |
+
+  The rope reaches his jaw in every quarter-second it flows, every run. Trick score: careful close about 2,700, steady close 8,500,
+  careful high 7,800, steady high 15,450 (CHUG); the tiers are unchanged, for Paweł to set by hand.
+- Seeded sims (good and idle, seeds 1 to 3, a 3-night run): byte for byte the same. `test/gfdrink.py`, `test/fueltry.py` (?fuel) pass.
+- Stills x2 and x3 and a GIF each, close, high and from the scene's edge: `docs/review/goblin-fuel/rope_*` (`test/scripts/gf_rope.py`).
+
 ## 0.284.0 (2026-12-11)
 
 Goblin Fuel: the misses as a mess, not a wall (#401; design chat 15:41, brief 16:56). Gameplay in the throw, but the seeded sims are byte

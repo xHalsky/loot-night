@@ -15,7 +15,7 @@ import { S, type MonsterGame } from '../core/state';
 import { monsterDrawerOpen, monsterPlaced, monsterOpenCan, monsterCough, monsterDrank, monsterClank, monsterTossed, trickTier } from '../systems/monster';
 import { type Trick, newTrick, trickCatch, trickTick, trickBail, trickLand, trickLine, gaugeAt, CALLOUTS, TIER_LINE, HEIGHT_WORDS } from '../systems/trick';
 import {
-  type V, type Pour, type Toss, newPour, stepPour, share, inCan, holeAt, MOUTH, DRINK_OFF, drinkPose, drinkGeom,
+  type V, type Pour, type Toss, newPour, stepPour, share, inCan, holeAt, flowK, pourSpeed, MOUTH, DRINK_OFF, drinkPose, drinkGeom,
   newToss, launch, stepToss, tossStyle, tossPoses, inBinAt, HAND, CAB, CR, GRAV, BIN,
 } from '../systems/fuelPhysics';
 import { sfx } from './audio';
@@ -189,7 +189,8 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
   const air: number[][] = [], spill: [number, number, number][] = [];
   let lastOut = -1;
   for (const d of pour.drops) {
-    if (d.s === 1) air.push([d.x + ox, d.y + oy, d.k ?? 0, pour.t - (d.lt ?? pour.t)]);
+    if (d.s === 1 && !d.over) air.push([d.x + ox, d.y + oy, d.k ?? 0, pour.t - (d.lt ?? pour.t), d.vx, d.vy]);   // #403: with its speed (the rope's direction there)
+    else if (d.s === 1) spill.push([d.x + ox, d.y + oy, 1]);   // what ran over his chin or he coughed up: drops, not the rope
     else if (d.s === 3 && d.t < 1.6) spill.push([d.x + ox, d.y + oy, 1 - d.t / 1.6]);
     if (d.lt != null) lastOut = Math.max(lastOut, d.lt);
   }
@@ -205,7 +206,7 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
   void t;
   return {
     th: T.MONSTER_HEAD_TILT, pose: drinkPose(pour.open), open: pour.open > 0.4, top, phi: a, fill: inCan(pour) / pour.drops.length, slosh, air, spill, ring, hint, space: tilting,
-    pouring: lastOut >= 0 && pour.t - lastOut < 0.12, splash: pour.caughtAt.length, jet: T.MONSTER_JET_SPREAD, pourV: T.MONSTER_POUR_SPEED * (0.6 + 0.4 * inCan(pour) / pour.drops.length),
+    pouring: lastOut >= 0 && pour.t - lastOut < 0.25, splash: pour.caughtAt.length, flow: flowK(pour.a) * (pour.surge > 0 ? 1.4 : 1), pourV: pourSpeed(pour), surge: pour.surge > 0,
     pct, half: Math.round(T.MONSTER_DRINK_HALF * 100), full: Math.round(T.MONSTER_DRINK_FULL * 100),
     verdict: doneT >= 0 ? [`${pct}%: ${fu ? 'FULL BOOST' : hf ? 'HALF A BOOST' : 'NO BOOST'}`, fu ? 'full' : hf ? 'half' : 'none', trickLine(trick)] : null,
     trick: { score: trick.score, live: trick.live, mult: trick.mult, height: trick.live ? (HEIGHT_WORDS[trick.height - 1] ? `${HEIGHT_WORDS[trick.height - 1]} x${trick.height}` : '') : '', fill: gaugeAt(trick.score), fillLive: gaugeAt(trick.score + trick.live), tier: trick.tier, notch: trick.notch,
@@ -292,7 +293,7 @@ const W = window as unknown as Record<string, unknown>;
 W.__lnThrow = (vx: number, vy: number) => { if (toss.thrown || tossDone >= 0) return false; aim = [-vx / LAUNCH(), -vy / LAUNCH()]; throwCan(); return true; };
 W.__lnTrick = () => ({ ...trick, calls: [...trick.calls], call: call?.text ?? '' });
 W.__lnTrickTiers = (t: [number, number, number, number]) => { T.TRICK_TIERS.splice(0, 4, ...t); return [...T.TRICK_TIERS]; };   // the stills and tests (the dev panel's sliders do this by hand)
-W.__lnFluid = () => ({ mouth: drinkGeom(1).mouth, head: [...drinkGeom(1).face, ...drinkGeom(1).jaw], pose: drinkPose(1), off: DRINK_OFF, drunk: pour.drunk, inCan: inCan(pour), held: pour.held, a: pour.a, x: pour.x, y: pour.y, mx: MOUTH.x, my: MOUTH.y });
+W.__lnFluid = () => ({ left: pour.left, glugs: pour.glugs, caughtNow: pour.caughtAt.length, pouringNow: pour.t - pour.lastOut < 0.1, t: pour.t, mouthFill: pour.mouth, mouth: drinkGeom(1).mouth, head: [...drinkGeom(1).face, ...drinkGeom(1).jaw], pose: drinkPose(1), off: DRINK_OFF, drunk: pour.drunk, inCan: inCan(pour), held: pour.held, a: pour.a, x: pour.x, y: pour.y, mx: MOUTH.x, my: MOUTH.y });
 W.__lnRoll = () => (roll ? { T: roll.T, t: rollT, rest: roll.rest, landing: toss.landing, frame: lastRoll } : null);
 W.__lnToss = () => ({ bodies: toss.bodies.length, thrown: toss.thrown ? { x: toss.thrown.x, y: toss.thrown.y, asleep: toss.thrown.asleep } : null, done: tossDone, verdict });
 W.__lnEb = () => ({ drawer, drawerTo, grabK, tab, popT, deskEdge: PK.ebMap.deskEdge(), drawerBox: PK.ebMap.drawerBox(), openCan: PK.ebMap.openCan(), handle: PK.ebMap.drawerHandle(drawer), cans: PK.ebMap.drawerCans(cansInDrawer()), spot: PK.ebMap.grabAt(1), tabAt: PK.ebMap.openTab(tab), drinkOff: drinkOff(), hand: tossScene(HAND[0], HAND[1]) });

@@ -73,9 +73,12 @@ export interface Pour {
   drops: Drop[]; mouth: number; drunk: number; open: number; gulp: number;
   gulpAcc: number; overflow: number[]; coughCd: number; t: number; puddle: number[]; done: boolean;
   left: number; caughtAt: number[];   // #398: drops out of the can so far (each its number); when each caught drop went in (the splash)
+  // #403 the heavy can: where the hand is (the can trails it on a spring, then swings), its speed; the outflow allowed so far (drops);
+  // the next glug (s), the surge left (s), glugs so far; the last drop out (s)
+  bx: number; by: number; vx: number; vy: number; sw: number; budget: number; glugIn: number; surge: number; glugs: number; lastOut: number;
 }
 export interface PourInput { held: boolean; tx: number; ty: number; tilt: boolean }
-export interface PourEvents { gulp?(): void; splash?(): void; cough?(): void; caught?(d: Drop): void }
+export interface PourEvents { gulp?(): void; splash?(): void; cough?(): void; caught?(d: Drop): void; glug?(fill: number): void }
 
 export function newPour(): Pour {
   const [rx, ry] = REST, drops: Drop[] = [], cols = 7;
@@ -83,7 +86,8 @@ export function newPour(): Pour {
     const lx = -15.6 + (i % cols) * 5.2 + (Math.floor(i / cols) % 2) * 1.3, ly = IN.b - 2.6 - Math.floor(i / cols) * 4.6;
     drops.push({ x: rx + lx, y: ry + ly, px: rx + lx, py: ry + ly, vx: 0, vy: 0, s: 0, t: 0 });
   }
-  return { x: rx, y: ry, a: 0, held: false, drops, mouth: 0, drunk: 0, open: 0, gulp: 0, gulpAcc: 0, overflow: [], coughCd: 0, t: 0, puddle: [], done: false, left: 0, caughtAt: [] };
+  return { x: rx, y: ry, a: 0, held: false, drops, mouth: 0, drunk: 0, open: 0, gulp: 0, gulpAcc: 0, overflow: [], coughCd: 0, t: 0, puddle: [], done: false, left: 0, caughtAt: [],
+    bx: rx, by: ry, vx: 0, vy: 0, sw: 0, budget: 0, glugIn: 0, surge: 0, glugs: 0, lastOut: -9 };
 }
 /** Where the opening is in the scene, for a can at (x, y) tilted by a (clockwise, toward him). */
 export function holeAt(x: number, y: number, a: number): V { return [x + 12 * Math.cos(a) + 40 * Math.sin(a), y + 12 * Math.sin(a) - 40 * Math.cos(a)]; }
@@ -93,27 +97,29 @@ export const share = (p: Pour) => p.drunk / p.drops.length;
 export const inCan = (p: Pour) => p.drops.reduce((k, d) => k + (d.s === 0 ? 1 : 0), 0);
 export const inAir = (p: Pour) => p.drops.reduce((k, d) => k + (d.s === 1 ? 1 : 0), 0);
 
-/** A drop leaves the can (#398): it flies, with a small sideways push across the can's axis (the same for that drop every time, from its
- *  place in the can: never a die), so the jet spreads as it falls, wider the further it falls. */
+/** The speed a drop leaves the hole at, along the can: a fuller can a little faster, a glug's surge faster still (the arc jumps). */
+export const pourSpeed = (p: Pour) => T.MONSTER_POUR_SPEED * (0.6 + 0.4 * inCan(p) / p.drops.length) * (p.surge > 0 ? T.MONSTER_GLUG_SPEED : 1);
+/** A drop leaves the can (#398): out along the can's axis at the pour speed, then only gravity (#403: no sideways push, so every drop
+ *  takes the path the one before it took and together they draw one rope). The fluid's slosh never throws it. */
 function leave(p: Pour, d: Drop, dt: number) {
-  d.s = 1; d.k = p.left++; d.lt = p.t; d.ly = d.y;
-  // out along the can's axis at a slow pour speed (fuller pours a little faster), plus the drop's own sideways push; the fluid's
-  // slosh no longer throws it (it threw drops out at 40 to 560 px/s, a fan nobody could aim from high up)
-  const fill = inCan(p) / p.drops.length, v = T.MONSTER_POUR_SPEED * (0.6 + 0.4 * fill);
-  const u = (((d.k * 0.6180339887) % 1) * 2 - 1), sp = T.MONSTER_JET_SPREAD * u;
-  const ax = Math.sin(p.a), ay = -Math.cos(p.a), nx = Math.cos(p.a), ny = Math.sin(p.a);
+  d.s = 1; d.k = p.left++; d.lt = p.t; d.ly = d.y; p.lastOut = p.t;
+  const v = pourSpeed(p), ax = Math.sin(p.a), ay = -Math.cos(p.a);
   d.px = d.x - ax * v * dt; d.py = d.y - ay * v * dt;   // velocities come from the step's move (x - px): set there
-  d.sx = nx * sp; d.sy = ny * sp;   // its sideways push: an acceleration, so the jet widens with how far it has fallen (not how long)
+  // something of the can's own swing goes with it (a drop leaves with part of the hole's speed)
+  d.px -= p.vx * 0.5 * dt; d.py -= p.vy * 0.5 * dt;
 }
+/** How hard it pours at this tilt, 0 to 1 (#403). */
+export const flowK = (a: number) => { const k = clamp((a - T.MONSTER_FLOW_A0) / (T.MONSTER_FLOW_A1 - T.MONSTER_FLOW_A0), 0, 1); return k * k; };
 function fluidStep(p: Pour, dt: number) {
   const cs = Math.cos(p.a), sn = Math.sin(p.a);
   const act = p.drops.filter(d => d.s < 2);
-  for (const d of act) { d.vy += GRAV * dt; if (d.sx !== undefined) { d.vx += d.sx * dt; d.vy += d.sy! * dt; } d.px = d.x; d.py = d.y; d.x += d.vx * dt; d.y += d.vy * dt; }
+  for (const d of act) { d.vy += GRAV * dt; d.px = d.x; d.py = d.y; d.x += d.vx * dt; d.y += d.vy * dt; }
+  const inside = act.filter(d => d.s === 0);   // #403: only the liquid in the can presses on itself; a drop in the air flies on its own path
   for (let it = 0; it < 2; it++) {
-    for (let i = 0; i < act.length; i++) {
-      const a = act[i];
-      for (let j = i + 1; j < act.length; j++) {
-        const b = act[j], dx = b.x - a.x, dy = b.y - a.y;
+    for (let i = 0; i < inside.length; i++) {
+      const a = inside[i];
+      for (let j = i + 1; j < inside.length; j++) {
+        const b = inside[j], dx = b.x - a.x, dy = b.y - a.y;
         if (dx > PD || dx < -PD || dy > PD || dy < -PD) continue;
         const d2 = dx * dx + dy * dy;
         if (d2 >= PD * PD || d2 < 1e-6) continue;
@@ -124,7 +130,8 @@ function fluidStep(p: Pour, dt: number) {
     for (const d of act) if (d.s === 0) {
       const dx = d.x - p.x, dy = d.y - p.y;
       let lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs;
-      if (ly < IN.t) { if (lx > HOLE.l && lx <= HOLE.r + 0.5) { leave(p, d, dt); continue; } ly = IN.t; }
+      // at the hole it goes out if the flow allows one more drop now (#403: the hole lets so much a second through, by the tilt)
+      if (ly < IN.t) { if (lx > HOLE.l && lx <= HOLE.r + 0.5 && p.budget >= 1) { p.budget -= 1; leave(p, d, dt); continue; } ly = IN.t; }
       ly = Math.min(ly, IN.b); lx = clamp(lx, IN.l, IN.r);
       d.x = p.x + lx * cs - ly * sn; d.y = p.y + lx * sn + ly * cs;
     }
@@ -141,12 +148,28 @@ export function stepPour(p: Pour, dt: number, inp: PourInput, ev: PourEvents = {
   p.t += dt;
   p.held = inp.held && !p.done;
   const [rx, ry] = REST;
-  if (p.held) {
-    const k = Math.min(1, dt * 10);
-    p.x += (clamp(inp.tx, POUR_BOX.x0, POUR_BOX.x1) - p.x) * k; p.y += (clamp(inp.ty, POUR_BOX.y0, ry) - p.y) * k;
-  } else { const k = Math.min(1, dt * 8); p.x += (rx - p.x) * k; p.y += (ry - p.y) * k; }
+  // #403 the heavy can: it trails the hand on a spring (a little behind, a little past), and swings, more the higher it is held
+  const tx = p.held ? clamp(inp.tx, POUR_BOX.x0, POUR_BOX.x1) : rx, ty = p.held ? clamp(inp.ty, POUR_BOX.y0, ry) : ry;
+  const w = T.MONSTER_CAN_SPRING, z = T.MONSTER_CAN_DAMP, sub = Math.max(1, Math.ceil(dt / 0.005));
+  for (let i = 0; i < sub; i++) {
+    const h = dt / sub;
+    p.vx += (w * w * (tx - p.bx) - 2 * z * w * p.vx) * h; p.vy += (w * w * (ty - p.by) - 2 * z * w * p.vy) * h;
+    p.bx += p.vx * h; p.by += p.vy * h;
+  }
+  const high = clamp((MOUTH.y - p.by) / T.MONSTER_SWAY_HIGH, 0, 1), amp = p.held ? T.MONSTER_SWAY_PX[0] + (T.MONSTER_SWAY_PX[1] - T.MONSTER_SWAY_PX[0]) * high : 0;
+  p.sw += (amp - p.sw) * Math.min(1, dt * 4);
+  p.x = p.bx + p.sw * Math.sin((p.t * 2 * Math.PI) / T.MONSTER_SWAY_SEC); p.y = p.by;
   if (inp.tilt && !p.done) p.a = Math.min(T.MONSTER_TILT_MAX, p.a + T.MONSTER_TILT_SPEED * dt);
   else p.a = Math.max(0, p.a - T.MONSTER_TILT_BACK * dt);
+  // #403 the flow: the hole lets through so much a second by the tilt, more in a glug's surge; a glug comes round while it flows
+  const fk = flowK(p.a), flowing = p.t - p.lastOut < 0.25;
+  p.surge = Math.max(0, p.surge - dt);
+  if (flowing && fk > 0) {
+    p.glugIn -= dt;
+    if (p.glugIn <= 0) { p.surge = T.MONSTER_GLUG_SEC; p.glugs++; p.glugIn = T.MONSTER_GLUG_SLOW + (T.MONSTER_GLUG_FAST - T.MONSTER_GLUG_SLOW) * Math.sqrt(fk); ev.glug?.(inCan(p) / p.drops.length); }
+  } else p.glugIn = Math.min(p.glugIn, 0.2);   // the first glug comes soon after it starts to flow
+  const rate = fk > 0 ? (T.MONSTER_FLOW_MIN + (T.MONSTER_FLOW_MAX - T.MONSTER_FLOW_MIN) * fk) * (p.surge > 0 ? T.MONSTER_GLUG_BOOST : 1) : 0;
+  p.budget = Math.min(1.5, p.budget + rate * dt);
   for (let i = 0; i < 3; i++) fluidStep(p, dt / 3);
   // #398: his jaw is open while the can is up (it closes when you let go). Only drops that land in the open mouth count: no snap
   // at the lips any more (MONSTER_LIPS went); what hits his face, neck or body runs off and falls away (spilled)

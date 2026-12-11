@@ -40,7 +40,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/atlas.ts            # text atlas: PNG = JSON = the game's bits, layout rules, the browser's widths (#247)
     npx tsx test/autopilot.ts        # reckless autopilot: present vs 40 s away (wipes, party HP)
     npx tsx test/noise.ts            # Noise by distance and masking
-    npx tsx test/pour.ts             # Goblin Fuel drink: careless vs careful pours against the 60%/85% marks
+    npx tsx test/pour.ts             # Goblin Fuel drink: careless vs careful pours against the 60%/85% marks; a careful pour lasts 9 to 11 s, the rope reaches his jaw, the Trick score (#403)
+    python3 test/scripts/gf_rope.py  # the drink's rope in Chrome: close, high and from the scene's edge, stills x2 and x3 and a GIF each (test/shots/gf/rope_*)
     npx tsx test/routes.ts           # route choice: every feature and condition, the away pick (never a map)
     npx tsx test/positions.ts        # marching order and Hixx: front and back (#318), swaps, Hook and Shove, EXECUTE by position
     npx tsx test/scripts/zonebench.ts [n]  # a controlled fight bench for the default order (runs in an older tree too: compare)

@@ -841,26 +841,59 @@ function jetDot(F, x, y, r, k) {
     const i = Y * EBW + X, c = acidAt(dy < 0 && dx * dx + dy * dy > (r - 1) * (r - 1) ? 4 : k); F.S[i] = 1; F.R[i] = c[0]; F.Gc[i] = c[1]; F.Bc[i] = c[2]; F.Z[i] = 40; F.I[i] = -1;
   }
 }
-function drawJet(F, hole, axis, v, air, pouring, spread, t) {
-  const BREAK = 0.34;   // seconds of flight after which the jet is only drops
-  // the jet while it pours: the path a drop takes from the hole now (along the can at the pour speed, then gravity), as far as the
-  // continuous drops reach; a solid core thinning as it speeds up, and round it, as wide as the drops have spread (half the
-  // spread x its time squared), a sparser and sparser spray
-  if (pouring && air.length) {
-    let tmax = 0; for (const d of air) if (d[3] <= BREAK) tmax = Math.max(tmax, d[3]);
-    const n = Math.ceil(tmax * 240);
-    for (let j = 0; j <= n; j++) {
-      const tau = (j / Math.max(1, n)) * tmax, x = hole[0] + axis[0] * v * tau, y = hole[1] + axis[1] * v * tau + 550 * tau * tau;
-      const vx = axis[0] * v, vy = axis[1] * v + 1100 * tau, sp = Math.hypot(vx, vy) || 1, nx = -vy / sp, ny = vx / sp;
-      const core = Math.max(0.8, 2.4 - tau * 5), wide = 0.5 * spread * tau * tau;
-      for (let c = -(core + wide); c <= core + wide; c += 0.5) {
-        const X = Math.round(x + nx * c), Y = Math.round(y + ny * c); if (X < 0 || Y < 0 || X >= EBW || Y >= EBH) continue;
-        const ac = Math.abs(c); if (ac > core) { const f = (ac - core) / Math.max(0.5, wide); if (hash(X, Y, 61) > 0.55 * (1 - f)) continue; }   // the spray thins out to its edge
-        const i = Y * EBW + X, col = acidAt(ac > core ? 3.2 : c < -core + 1.2 ? 4 : 3 + 0.4 * Math.sin(tau * 40 - t * 22)); F.S[i] = 1; F.R[i] = col[0]; F.Gc[i] = col[1]; F.Bc[i] = col[2]; F.Z[i] = 40; F.I[i] = -1;
+// #403: the pour is one rope. The drops in the air leave the hole one after another and all take the same path, so the rope runs through
+// them in the order they left: from the hole (while it pours) through each drop to the oldest, each stretch the curve a drop between
+// them would have taken (their positions and speeds: a drop's path in release time has its speed as the tangent). About 4 px at the
+// lip (thinner for a gentle pour), wider as it falls (+2 px at most); only its last 12 px break into drops; a few strays beside it.
+function drawRope(F, hole, axis, v, air, pouring, flow, t) {
+  const ds = [...air].sort((a, b) => b[2] - a[2]);   // newest first
+  const chains = []; let cur = pouring && ds.length && ds[0][3] < 0.3 ? [[hole[0], hole[1], axis[0] * v, axis[1] * v, 0]] : [];
+  for (const d of ds) {
+    const p = [d[0], d[1], d[4], d[5], d[3]], last = cur[cur.length - 1];
+    if (last && p[4] - last[4] > 0.3) { chains.push(cur); cur = []; }   // a gap in the flow (the tilt eased off): the rope parts
+    cur.push(p);
+  }
+  if (cur.length) chains.push(cur);
+  const wLip = 2.5 + 1.5 * Math.min(1, flow * 1.6);
+  for (const ch of chains) {
+    if (ch.length < 2) { for (const p of ch) if (p[4] > 0) jetDot(F, p[0], p[1], 1.1, 3.4); continue; }
+    // the curve through them, smoothed a little (each drop's own launch carries the can's wobble: a rope, not a zigzag), sampled every
+    // half pixel or so; the tangents Catmull-Rom's
+    const q = ch.map((p, k) => (k === 0 || k === ch.length - 1 ? p : [(ch[k - 1][0] + 2 * p[0] + ch[k + 1][0]) / 4, (ch[k - 1][1] + 2 * p[1] + ch[k + 1][1]) / 4]));
+    const tan = (k) => { const a = q[Math.max(0, k - 1)], b = q[Math.min(q.length - 1, k + 1)], f = k === 0 || k === q.length - 1 ? 1 : 0.5; return [(b[0] - a[0]) * f, (b[1] - a[1]) * f]; };
+    const pts = [];
+    for (let k = 0; k + 1 < q.length; k++) {
+      const A = q[k], B = q[k + 1], ta = tan(k), tb = tan(k + 1);
+      const n = Math.max(2, Math.ceil(Math.hypot(B[0] - A[0], B[1] - A[1]) * 2));
+      for (let j = k ? 1 : 0; j <= n; j++) {
+        const u = j / n, u2 = u * u, u3 = u2 * u, h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
+        pts.push([h00 * A[0] + h10 * ta[0] + h01 * B[0] + h11 * tb[0], h00 * A[1] + h10 * ta[1] + h01 * B[1] + h11 * tb[1]]);
       }
     }
+    let L = 0; const acc = [0]; for (let k = 1; k < pts.length; k++) { L += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); acc.push(L); }
+    const y0 = q[0][1];
+    for (let k = 0; k < pts.length; k++) {
+      const [x, y] = pts[k], k2 = Math.min(pts.length - 1, k + 1), k1 = Math.max(0, k - 1);
+      let tx = pts[k2][0] - pts[k1][0], ty = pts[k2][1] - pts[k1][1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+      const w = wLip + 2 * clamp((y - y0) / 200), tail = L - acc[k];
+      if (tail < 12) {   // its end breaks into drops
+        if (Math.floor(acc[k] / 3) % 2 === 0 && hash(Math.floor(acc[k] / 3), 3, 77) > 0.35) jetDot(F, x, y, Math.max(0.8, w / 3), 3.4);
+        continue;
+      }
+      const nx = -ty, ny = tx;
+      for (let c = -w / 2; c <= w / 2; c += 0.5) {
+        const X = Math.round(x + nx * c), Y = Math.round(y + ny * c); if (X < 0 || Y < 0 || X >= EBW || Y >= EBH) continue;
+        const i = Y * EBW + X, edge = Math.abs(c) > w / 2 - 0.8, lit = c * nx + c * ny < 0;   // the side toward the light is lighter
+        const col = acidAt(edge ? (lit ? 4 : 2.2) : 3 + 0.4 * Math.sin(acc[k] * 0.35 - t * 22)); F.S[i] = 1; F.R[i] = col[0]; F.Gc[i] = col[1]; F.Bc[i] = col[2]; F.Z[i] = 40; F.I[i] = -1;
+      }
+    }
+    // a few strays beside it, toward its end
+    for (let k = 0; k < 4; k++) {
+      const at = L * (0.45 + 0.5 * hash(k, Math.floor(t * 6), 71)), j = acc.findIndex((a) => a >= at); if (j < 1) continue;
+      const side = hash(k, 2, 71) > 0.5 ? 1 : -1, [x, y] = pts[j], q = pts[j - 1], tl = Math.hypot(x - q[0], y - q[1]) || 1;
+      const off = wLip / 2 + 1.5 + 2 * hash(k, 3, 71); jetDot(F, x - ((y - q[1]) / tl) * off * side, y + ((x - q[0]) / tl) * off * side, 0.6, 3.6);
+    }
   }
-  for (const [x, y, , age] of air) jetDot(F, x, y, age > BREAK ? 1.1 : 0.8, age > BREAK ? 3.2 : 3.6);   // every drop, and past the break the drops alone
 }
 function drawSplash(F, at, n, t) {   // drops just caught: a little crown of acid where they land in his mouth
   for (let k = 0; k < Math.min(12, 4 + n); k++) { const a = hash(k, 7, 21) * Math.PI, r = 2 + ((t * 9 + hash(k, 8, 21) * 5) % 5); const X = Math.round(at[0] + Math.cos(a) * r * 1.4), Y = Math.round(at[1] - Math.sin(a) * r); if (X >= 0 && Y >= 0 && X < EBW && Y < EBH) putI(X, Y, k % 2 ? EBX.a6 : EBX.a5); }
@@ -1228,7 +1261,7 @@ function ebDrinkLive(s) {
   // spilled drink: what missed his mouth, falling and fading; then the can; then what is in the air
   for (const [x, y, a] of s.spill) { const X = Math.round(x), Y = Math.round(y); if (X >= 0 && Y >= 0 && X < EBW && Y < EBH) { const c = acidAt(1 + 2 * a), i = Y * EBW + X; F.S[i] = 1; F.R[i] = c[0]; F.Gc[i] = c[1]; F.Bc[i] = c[2]; F.Z[i] = 50; F.I[i] = -1; } }
   const can = drawDrinkCan(F, s.top, s.phi, s.fill, s.t, s.slosh);
-  drawJet(F, can.mouth, [Math.sin(s.phi), -Math.cos(s.phi)], s.pourV, s.air, s.pouring, s.jet, s.t);
+  drawRope(F, can.mouth, [Math.sin(s.phi), -Math.cos(s.phi)], s.pourV, s.air, s.pouring, s.flow || 0, s.t);
   if (s.splash && him.gape) drawSplash(F, him.gape, s.splash, s.t);
   if (s.ring) ebRing2(s.ring[0], s.ring[1], s.ring[2], s.t);
   if (s.hint) ebLabel(s.hint[0], s.hint[1], s.hint[2], s.hint[3] === 'warn' ? P.copper : P.gold);

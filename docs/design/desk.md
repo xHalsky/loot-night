@@ -333,13 +333,23 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    drops open (`MONSTER_JAW`), comically wide (dark wine inside, teeth top and bottom, a crimson tongue, a lit edge so the
    opening reads on his dark shape), and stays open while the can is up. One model of him serves the picture and the
    physics (`systems/fuelPhysics.ts`, the renderer's numbers; `test/gfdrink.py` checks the drawn mouth is the catch). The can floats: one click picks it up and from
-   then on it follows the mouse; bring the opening to his lips. The can is see-through and the drink in it is one
-   body: its surface stays level as the can turns and sloshes with the tilt. What comes out is a jet: each drop leaves
-   the hole along the can at a slow pour speed (`MONSTER_POUR_SPEED`, a little faster when full), then only gravity,
-   with a small sideways push of its own (`MONSTER_JET_SPREAD`, an acceleration), so the jet spreads with its fall:
-   held close it stays narrow, held high it fans wider than his mouth. Drawn as a core thinning as it speeds up, a
-   spray round it as wide as the drops have spread, breaking into drops in its last stretch, a splash where they go
-   in. The can is drawn 1:1 with the physics' can, so what you see is where it pours. Hold Space to
+   then on it follows the mouse; bring the opening to his lips. **It is heavy** (0.285.0, #403): it trails the mouse on a
+   spring (`MONSTER_CAN_SPRING`, `MONSTER_CAN_DAMP`: about 0.2 s behind, a little past), and swings like a pendulum, 2 px
+   held close to his mouth to 4 px from `MONSTER_SWAY_HIGH` above it (`MONSTER_SWAY_*`). The can is see-through and the
+   drink in it is one body: its surface stays level as the can turns and sloshes with the tilt. **What comes out is one
+   rope** (#403): the hole lets through at most so many drops a second by the tilt, `MONSTER_FLOW_MIN` at `MONSTER_FLOW_A0`
+   rad to `MONSTER_FLOW_MAX` at `MONSTER_FLOW_A1` on the tilt's square (gentle: slow and thin; steep: fast), and only as
+   long as the drink reaches the hole. It **glugs**: while it flows, every `MONSTER_GLUG_SLOW` (gentle) to
+   `MONSTER_GLUG_FAST` (steep) s the flow surges for `MONSTER_GLUG_SEC` (x `MONSTER_GLUG_BOOST`) and leaves faster (x
+   `MONSTER_GLUG_SPEED`), so the arc jumps. Each drop leaves the hole along the can at the pour speed (`MONSTER_POUR_SPEED`,
+   a little faster when full, with some of the can's own swing), then only gravity, and flies on its own path (the drops
+   in the air no longer press on each other), so they all take the path the one before took: the rope is drawn through
+   them in the order they left, from the hole to his jaw, a curve smoothed a little, about 4 px at the lip (thinner for a
+   gentle pour), up to 2 px wider as it falls; only its last 12 px break into drops; a few stray drops beside it; a splash
+   where they go in. A gap in the flow (the tilt eased off) parts it. What ran over his chin or he coughed up is drops,
+   not the rope. The can is drawn 1:1 with the physics' can, so what you see is where it pours.
+   - **Rejected:** the sideways push that spread the jet (0.281.0's `MONSTER_JET_SPREAD`): it fanned the drops into a
+     spray that thinned out halfway, a shower, not a pour (Paweł, 16:29). Hold Space to
    tilt it toward him wherever it is (`MONSTER_TILT_SPEED`), let go and it eases back (`MONSTER_TILT_BACK`, slower,
    so tapping holds an angle). Tilting away from his mouth pours it on the floor. The drink is
    `MONSTER_FLUID_N` particles in a see-through can with a solid outline and a faint label. Only drops that land in
@@ -349,9 +359,10 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    +`MONSTER_COUGH_NOISE`). His cheeks puff as his mouth fills ("mmf!"), his throat bobs on each gulp. A meter shows
    "IN YOU" with the half and full marks, and the Space key shows pressed while it tilts. When the can is empty: `MONSTER_DRINK_FULL` (85%) or more is the full
    boost, `MONSTER_DRINK_HALF` (60%) or more half of it (half the time, half the Tiredness drop), less is nothing.
-   How it plays (`test/pour.ts`, 0.281.0): held close, a slow feathered tilt about 94% (full), tilting until his mouth is
-   nearly full about 78% (half), holding Space the whole time about 61% (half); held near the picture's top, led a
-   little, the feathered tilt about 77%, holding Space about 53%.
+   How it plays (`test/pour.ts`, 0.285.0): a careful pour (tilting while fewer than 8 drops a second come out) takes
+   about 10.6 s held close and gets about 96%, from high up about 11 s and 90%; a feathered tilt close about 6.7 s and
+   96%, from high up 7.2 s and 89%; tilting until his mouth is nearly full about 4.3 s and 88%; holding Space the whole
+   time about 4.2 s, a cough and 84% close (59% from high up).
    **The Trick pour** (0.282.0, #399; `systems/trick.ts`, numbers `TRICK_*`): the pour is scored like a skating game's
    combo. Each drop that goes down: `TRICK_DROP` (25) x its height (the fall from the hole: under 60 px x1, then x2
    HIGH POUR, x3 SKY POUR, x4 WATERFALL from 160) x the combo (+1 every 10 drops, at most x8). The combo's points are
