@@ -324,10 +324,12 @@ function drawTitleScreen() {
   // the logo's build (0.270.0, tools/sfx/title_logo.py): one cue, once, locked to the intro's clock. Only where sound already runs as the
   // intro starts (TT.ran: a cold tab is silent until the first input) and only while it can still start in step (TITLE_LOGO_LATE_SEC):
   // started a little into the intro, it starts as far into the cue; later than that it never plays. A press that skips the intro stops it.
+  if (TT.logoSrc && !musicOn()) { TT.logoSrc.stop(0.15); TT.logoSrc = null; }
   if (!TT.logo && TT.press < 0) {
     const it0 = introAt(now);
     if (cueReady('title_logo') && TT.logoReadyAt < 0) TT.logoReadyAt = it0;   // for the tests: how far into the intro the cue had decoded
     if (it0 > T.TITLE_LOGO_LATE_SEC) TT.logo = 'skipped';
+    else if (!musicOn()) TT.logo = 'skipped';   // the speaker (music off) silences it too (Paweł, 12-11)
     else if (TT.ran && cueReady('title_logo')) { TT.logoSrc = startAt('title_logo', 0, it0 + T.TITLE_LOGO_LEAD_SEC); TT.logo = TT.logoSrc ? 'played' : 'skipped'; }
   }
   // a pad's buttons (the Gamepad API is polled): a new press of any button

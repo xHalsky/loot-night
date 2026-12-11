@@ -182,6 +182,10 @@ async def main():
         cx, pg, errs = await fresh(auto, prefs={'music': False})
         await pg.wait_for_timeout(800)
         check(await pg.evaluate(EV, "L.title().theme") is None, 'music off where sound runs: no theme')
+        check(await pg.evaluate(EV, "L.title().logo") == 'skipped' and 'title_logo' not in await pg.evaluate(EV, "L.audio.soundLog()"), "music off: no logo sound either (0.271.0)")
+        await cx.close()
+        cx, pg, errs = await fresh(auto)
+        check(await until(pg, "L.title().logo === 'played'", 2), 'where sound runs: the logo sound plays with the intro (0.270.0)')
         await cx.close()
 
         # ---- a saved profile: the next night under the prompt, and the press goes to its login

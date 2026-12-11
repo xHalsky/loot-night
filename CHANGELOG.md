@@ -3,6 +3,12 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.271.0 (2026-12-11)
+
+The music speaker silences the title's logo sound too (Paweł, 12:19, answering 0.270.0's question). With music off the cue never starts;
+turned off while it plays, it stops. `test/title.py` checks both (music off: no logo sound; sound running: it plays). Title only: sims byte
+for byte the same.
+
 ## 0.270.0 (2026-12-11)
 
 The new title (#385; the design chat's BWITTL_title.zip). The title only: no in-game palette, the launch's sting, the logo's design or the
