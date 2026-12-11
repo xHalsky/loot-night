@@ -456,6 +456,8 @@ listening, so her sounds are the most important ones in the game.
   `step_1.mp3` for variants) replaces that cue. The dev panel has a sound board with every cue.
 - `python3 test/sound.py` (Chrome): every file decodes, loop points, loops following her, the headset.
 
+**The version string** (0.275.0, #389, Paweł 12-11): the build's version (`src/config/version.ts`, bare: no "placeholder art") in every scene, at the bottom edge just right of her panel (grid x 154, y 352): atlas `tiny` in one Graphite grey (`#828b96`) with a 1 grid px Moonwell-void shadow, a DOM overlay in `#stageTop` drawn by the frame's own pass, last, `pointer-events: none`, so it takes no click and is never covered. Shown in every playtest build on every screen but the title (which draws its own BUILD line); a release build shows it on the pause (and its record) and the title only. Chosen because the bottom left is taken (her Mood, Goodwill and Noise bars on the desk, the morning's caption box, the scene frame's edge). It costs a grey over some scenes (the results' and the caught screen's pale strips make it dim). Checked: the whole-frame and colour-count browser tests (`cuddlewin`, `fonts`, `sceneframe`, `starpola`, `leansprites`, `doorsprites`, `herbatch3`, `weekmap`, ...) pass with it, so no mask was needed; `test/version.py` covers it.
+
 **Title screen** shows `PLAYTEST BUILD v<version>` from `src/config/version.ts` and the night you are on, a two-line
 pitch and "turn the sound on", and Continue with that night ("Continue · Tuesday", from the save) or, with no save,
 Start Monday night. **Saves** (`systems/save.ts`) keep progress only, never a night in progress (the town portal saves what it banks, #243; the town autosaves its own changes, #244), under

@@ -16,6 +16,11 @@ html.ptr-game #viewport, html.ptr-game #viewport *, html.ptr-game #debug, html.p
 #stage canvas, #stageTop canvas, #phClose{ opacity: 0; }
 #stageTop{ position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; z-index: 2; pointer-events: none; }
 #stageTop > #skipIntro{ pointer-events: auto; }
+/* #389: the build's version in every scene: atlas tiny, Graphite's one grey, a 1 grid px void shadow (x2 CSS px = 1 grid px), the bottom edge just right of her panel, last, no click */
+#verTag{ display: none; position: absolute; left: 308px; top: 704px; width: 200px; height: 16px; z-index: 70; pointer-events: none; }
+#verTag > span{ position: absolute; left: 0; top: 0; pointer-events: none; }
+#verTag > .vs{ left: 2px; top: 2px; color: #0a0814; }
+#verTag > .vf{ color: #828b96; }
 #stage{ position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; display: flex; background: #0d0a12; overflow: hidden; }
 canvas{ image-rendering: pixelated; display: block; }
 canvas.pxt{ display: inline-block; vertical-align: -4px; margin-top: -2px; margin-bottom: -2px; }   /* a word of atlas text (ui/domtext.ts, #247) */

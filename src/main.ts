@@ -17,6 +17,7 @@ import { fmtClock } from './core/fx';
 import { on, rules, dayName, chatDown } from './systems/week';
 import './ios.css';
 import { T } from './config/tuning';
+import { RELEASE } from './config/build';
 import {  S, N, initialState, isCall } from './core/state';
 import { startLoop, step } from './core/loop';
 import { drawMonitor, MON_W, MON_H } from './ui/monitor';
@@ -210,10 +211,12 @@ stage.innerHTML = `
 const viewport = document.getElementById('viewport')!;
 viewport.insertAdjacentHTML('beforeend', `<canvas id="pixels"></canvas><div id="stageTop">
   <button id="skipIntro" data-act="skipIntro" aria-label="Skip intro (testing only: straight to the town, no boot, no chat)">Skip intro ›</button>
+  <div id="verTag" aria-hidden="true"><span class="vs">${VERSION}</span><span class="vf">${VERSION}</span></div>
   <div id="tooltipLayer"></div>
   <div id="ghost"></div></div><canvas id="pixelsTop"></canvas>`);
 const stageTop = document.getElementById('stageTop')!;
-atlasize(document.getElementById('skipIntro')!, 'silkb');   // #247: its words are the atlas's, like all text
+atlasize(document.getElementById('skipIntro')!, 'silkb');
+atlasize(document.getElementById('verTag')!, 'tiny');   // #389: the build's version, atlas text, in every scene (see render())   // #247: its words are the atlas's, like all text
 presentInit(document.getElementById('pixels') as HTMLCanvasElement, [stage, stageTop], document.getElementById('pixelsTop') as HTMLCanvasElement);
 // The dev panel: plain DOM in the system font, outside the viewport and the pixel picture (a tool, not the game's look)
 document.body.insertAdjacentHTML('beforeend', `<div id="debug" style="display:none"><div class="debug"><div id="dbgTabs"></div><div id="dbgLive" class="live"></div><div id="dbgBody" class="body"></div></div></div>`);
@@ -2082,16 +2085,21 @@ phCanvas.addEventListener('wheel', ev => { if (!inThread(...phXY(ev))) return; e
 const skipIntroBtn = el('skipIntro');
 let logScreen = '';
 /** The playtest log's `screen` event (#275): where he is, logged when it changes, so the last line before a quit says where he stopped. */
-function noteScreen(g: typeof S.g) {
+function noteScreen(g: typeof S.g): string {
   const n = g.night;
   const name = g.screen !== 'night' ? (g.screen === 'title' && proOn() ? 'opener' : g.screen) : !n ? 'night' : g.paused ? (recordOpen ? 'record' : 'pause') : g.howto ? 'chat' : n.game ? 'game:' + n.game.kind : n.monitor === 'excel' ? 'excel' : n.location === 'town' ? 'town' : n.phase === 'mapChoice' ? 'map' : 'dungeon';
   if (name !== logScreen) { logScreen = name; plog('screen', { name }); }
+  return name;
 }
+const verTagEl = el('verTag');
+/** #389: the build's version in every scene, bottom edge, drawn last. The title draws its own BUILD line; a release shows it on the title and the pause only. */
+const verTagShown = (scr: string) => scr !== 'title' && (!RELEASE || scr === 'pause' || scr === 'record');
 function render() {
   checkDpr();   // #229
   const g = S.g;
   const n = g.night;
-  noteScreen(g);
+  const scr = noteScreen(g);
+  verTagEl.style.display = verTagShown(scr) ? 'block' : 'none';
   skipIntroBtn.style.display = T.TEST_SKIP_INTRO && ((g.screen === 'night' && !!n && nightHeld()) || proOn()) ? 'block' : 'none';   // testing only (#191)
   // the webcam and her panel (V4, #69): 15 fps, a webcam's own rate (reading the webcam back and dithering it costs a
   // few ms), on the frames the battle area and the panel skip; a click or a hover on the panel shows at once

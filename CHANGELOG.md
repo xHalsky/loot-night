@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.275.0 (2026-12-11)
+
+The version in every scene (#389; Paweł, 12:22, approved 13:47). View only: seeded sims byte for byte the same.
+
+- The build's version string, bare (no "placeholder art"), at the bottom edge just right of her panel (grid x 154, y 352), in every scene: atlas `tiny`,
+  Graphite's one grey (`#828b96`) with a 1 grid px void shadow, a DOM overlay in `#stageTop` drawn by the frame's own pass, last, no click.
+  A playtest build shows it on every screen but the title (which draws its own BUILD line); a release shows it on the pause (and its record) and the title only.
+- Why there: the bottom left is taken (her Mood, Goodwill and Noise bars on the desk, the morning's caption box, the scene frame's edge). It is dim
+  over the pale strips of the results and the caught screens (a grey on pale).
+- No test needed a mask: the whole-frame and colour tests I ran (`cuddlewin`, `fonts`, `sceneframe`, `starpola`, `leansprites`, `doorsprites`, `herbatch3`,
+  `weekmap`, `evening`, `leanctl`, `note`, ...) pass with it. Failures seen in the browser tests were the same on 0.274.0 (see the log).
+- Tests: new `test/version.py` (x2 and x3, and `release`). Stills: `test/scripts/version_stills.py`, the sheet in `test/shots/version/`.
+
 ## 0.274.0 (2026-12-11)
 
 The lean-in's look: the view follows the mouse, and slower (#390; Paweł, 12:28). Input only: seeded sims byte for byte the same.

@@ -60,7 +60,7 @@ anything that is not a fast-forward). The repo's Pages setting must be Source = 
 branch" publishes the raw repo root instead (the dev `index.html`, which does not run) on every push to that branch.
 
 **The release build** (#238): `npm run build:release` (`vite build --mode release`) defines `__RELEASE__`, and
-`src/config/build.ts`'s `RELEASE` turns the testers' tools off (today `TEST_SKIP_INTRO`, the Skip intro button). Every
+`src/config/build.ts`'s `RELEASE` turns the testers' tools off (today `TEST_SKIP_INTRO`, the Skip intro button, and the version string everywhere but the title and the pause, #389). Every
 other build (`npm run build`, the dev server, the playtest build on Pages) is a playtest build; the tests and sims
 (tsx) run as one. Every font is bundled (`src/assets/fonts/`): the build needs no network.
 The `github-pages` environment (Settings, Environments) must let `playtest` deploy: GitHub creates it allowing
