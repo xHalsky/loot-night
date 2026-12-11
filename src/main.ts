@@ -1300,7 +1300,7 @@ const noteCanvas = el('noteArea') as HTMLCanvasElement, noteCtx = noteCanvas.get
 let noteHits: { x: number; y: number; w: number; h: number; act: string; arg: string }[] = [], noteAt = 0, noteKey = '';
 function noteK() { return Math.min(1, Math.floor((performance.now() - noteAt) / 1000 / T.NOTE_ZOOM_SEC * 4) / 4); }
 function drawNoteLayer() {
-  const n = S.g.night, on = S.g.screen === 'night' && !S.g.paused && !!n && noteUp() && PK.ready();
+  const n = S.g.night, on = S.g.screen === 'night' && !S.g.paused && !!n && noteUp() && PK.ready() && !(n.note?.state === 'stuck' && tutorialBlocked());   // a scene owns the screen: the small note is not drawn and takes no click (#380, folds in #337); an open card stays
   noteCanvas.style.display = on ? 'block' : 'none';
   if (!on || !n?.note) { noteHits = []; noteKey = ''; return; }
   const v = { state: n.note.state as 'stuck' | 'open', k: n.note.state === 'open' ? noteK() : 0, text: n.note.text }, key = JSON.stringify(v);

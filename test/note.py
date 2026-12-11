@@ -24,16 +24,17 @@ async def main():
             await go('newGame'); await pg.wait_for_timeout(300)
             box = await pg.locator('#stage').bounding_box(); s = box['width'] / 640
             at = lambda x, y: (box['x'] + x * s, box['y'] + y * s)
-            check(await ev("L.note.state().state") == 'stuck' and await ev("L.note.shown()"), f'x{k}: her note is on the bezel at the night start')
+            check(await ev("L.note.state().state") == 'stuck', f'x{k}: her note is up at the night start (unread; the launch owns the screen, so it is not drawn yet)')
             if k == 2:
-                await pg.mouse.click(*at(207, 9)); await pg.wait_for_timeout(150)
+                await pg.mouse.click(*at(190, 36)); await pg.wait_for_timeout(150)
                 check(await ev("L.note.state().state") == 'stuck', "before Let's go: the click is refused")
             await go('howtoClose'); await go('dbgSkipLaunch'); await pg.wait_for_timeout(1500)
+            check(await ev("L.note.shown()"), f'x{k}: after the launch it is drawn at the top left')
             await pg.screenshot(path=f'test/shots/note_bezel_x{k}.png')
-            await pg.mouse.move(*at(207, 9)); await pg.wait_for_timeout(100)
+            await pg.mouse.move(*at(190, 36)); await pg.wait_for_timeout(100)
             q = await ev("L.pointer.info()")
             check(q and q.get('state') == 'click', f"over the note: the pointer's can-click ({q and q.get('state')})")
-            await pg.mouse.click(*at(207, 9))
+            await pg.mouse.click(*at(190, 36))
             ks = []
             for _ in range(8): ks.append(await ev("L.note.k()")); await pg.wait_for_timeout(35)
             check(await ev("L.note.state().state") == 'open' and await ev("L.note.state().readAt") >= 1200, 'a real click opens it, read and logged')
@@ -50,13 +51,30 @@ async def main():
                 await pg.mouse.click(*tgt); await pg.wait_for_timeout(200)
                 check(await ev("L.note.state().state") == 'gone' and not await ev("L.note.shown()"), 'another click anywhere: closed, the note gone from the bezel')
                 check(await ev("n.location") == loc0, f'...and that click did nothing else (still in {loc0})')
-                await pg.mouse.click(*at(207, 9)); await pg.wait_for_timeout(100)
+                await pg.mouse.click(*at(190, 36)); await pg.wait_for_timeout(100)
                 check(await ev("L.note.state().state") == 'gone', 'gone for the night: the bezel spot does nothing')
             else:
                 await pg.wait_for_timeout(400); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
                 check(await ev("L.note.state().state") == 'gone' and not await ev("g.paused"), 'Esc closes it (and does not pause)')
             check(not errs, f'no page errors ({errs[:2]})')
             await pg.close()
+        # #380: while a scene owns the screen the small note is not drawn and a click there does not open it; after it, it is back, unread
+        pg = await b.new_page(viewport={'width': 1280, 'height': 720}); go = lambda a, arg=None: pg.evaluate(GO, [a, arg]); ev = lambda js: pg.evaluate(EV, js)
+        await pg.add_init_script('window.__lnDay = 2'); await pg.goto(URL); await pg.wait_for_timeout(500)
+        await go('newGame'); await pg.wait_for_timeout(300); await go('howtoClose'); await go('dbgSkipLaunch'); await pg.wait_for_timeout(1200)
+        box = await pg.locator('#stage').bounding_box(); s = box['width'] / 640
+        for name, on, off in [('a boss still (the Judgment)', "n.still = { id: 'the_fall', t: 0, skip: null }", "n.still = null"),
+                              ('the turn\'s question', "n.turn = { stage: 'ask' }", "n.turn = null"),
+                              ('caught', "n.scare = 5", "n.scare = 0"),
+                              ('the wipe\'s hold', "n._ph = n.phase; n.phase = 'fallen'", "n.phase = n._ph"),
+                              ('a microsleep', "n.blink = { state: 'closed', lid: 1, nextIn: 99 }", "n.blink = { state: 'open', lid: 0, nextIn: 99 }")]:
+            await ev(on + "; 0"); await pg.wait_for_timeout(250)
+            hidden = not await ev("L.note.shown()")
+            await pg.mouse.click(box['x'] + 190 * s, box['y'] + 36 * s); await pg.wait_for_timeout(120)
+            check(hidden and await ev("L.note.state().state") == 'stuck', f'{name}: the small note is not drawn and a click there does not open it')
+            await ev(off + "; 0"); await pg.wait_for_timeout(250)
+            check(await ev("L.note.shown()") and await ev("L.note.state().state") == 'stuck', f'{name} over: the note is back, unread')
+        await pg.close()
         pg = await b.new_page(viewport={'width': 1280, 'height': 720}); ev = lambda js: pg.evaluate(EV, js)
         await pg.add_init_script('window.__lnDay = 0'); await pg.goto(URL); await pg.wait_for_timeout(500)
         await pg.evaluate(GO, ['newGame', None]); await pg.wait_for_timeout(300)

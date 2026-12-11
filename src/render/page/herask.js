@@ -5,9 +5,9 @@
 // under the pointer). Her own picture stays the prototype's (her art is Paweł's). Full frame, see-through elsewhere.
 // ===========================================================================
 let ASK_CANVAS = null, ASK_HITS = [], ASK_BLOCK = [];
-// Placement (dialogue.md 2b, 0.266.0): bottom center, centred on x 320, its bottom on the frame's bottom edge, growing upward.
+// Placement (dialogue.md 2b, 0.266.0): bottom center, centred on x 320, its bottom one pixel above the frame's bottom edge (its drop shadow is the last row), growing upward.
 // Covering the keyboard, the taskbar and the lap sit's art is intended. The window and its tab swallow clicks (ASK_BLOCK).
-function askPlace(ww, wh) { const wx = (640 - ww) >> 1, wy = 360 - wh; ASK_BLOCK = [{ x: wx, y: wy, w: ww, h: wh }, { x: wx + 10, y: wy - 9, w: measure('Jessie', 'tiny') + 24, h: 9 }]; return { wx, wy }; }
+function askPlace(ww, wh) { const wx = (640 - ww) >> 1, wy = 360 - wh - 1; ASK_BLOCK = [{ x: wx, y: wy, w: ww, h: wh + 1 }, { x: wx + 10, y: wy - 9, w: measure('Jessie', 'tiny') + 24, h: 9 }]; return { wx, wy }; }
 // v: { stage: 'arrive' | 'ask' | 'react' | 'leave', n: 1..3, of: 3, line, answers: [text], timer: 0..1, hover: -1..2 }
 function drawHerAsk(v, t) {
   if (!ASK_CANVAS) { ASK_CANVAS = document.createElement('canvas'); ASK_CANVAS.width = 640; ASK_CANVAS.height = 360; }

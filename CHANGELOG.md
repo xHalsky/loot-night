@@ -3,6 +3,23 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.267.0 (2026-12-11)
+
+Jessie's sticky note, bigger (#380; spec `claude/loot-night-note-size.md`; `docs/design/evenings.md` §3). View only.
+Paweł: testers cannot find the 14 x 14 note on the bezel. Also: the dialogue window sits one pixel higher (#379).
+
+- **Size and place:** 64 x 64 at grid (158, 4), its top edge on the bezel's top rail, the rest over the screen's top left. Tilt 0.04 rad (0.16 would
+  shear a 64 px square), still drawn in pixels. Shadow 2 px; the click area its rectangle plus 2 px.
+- **Dressing (placeholder, Paweł redraws it; her 16 only):** a glue strip (skin over a tan line), four lines of seeded plum handwriting, a small rose
+  heart, a lifted lower right corner (a cut, a beige flap, a tan fold). Painted in the note's own pixels, so the tilt leaves no gaps.
+- **Scenes:** while `tutorialBlocked()` names a scene the small note is not drawn and takes no click; it returns unread. This folds in #337 (the note over
+  a playing still taking its click). An open card is left as it is.
+- **Covers, as Paweł accepted:** the corner overlay (floor, Flow), Excel's menu bar and, in town, the Appraiser, until she is read.
+- **Not changed:** when the note appears, how many, its lines, what reading it does, the 4-step zoom, the card, the close, Esc, the log.
+- **Dialogue window (#379):** its bottom is one pixel above the frame's bottom edge, so its drop shadow is the last row (Paweł's call).
+- Seeded sims byte for byte the same as 0.266.0. `test/note.py` clicks inside the new rectangle and checks the hide for a still, the turn's question,
+  caught, the wipe's hold and a microsleep.
+
 ## 0.266.0 (2026-12-11)
 
 The dialogue window moves to bottom center (#379; spec `claude/loot-night-dialogue.md` section 2b). Position only.

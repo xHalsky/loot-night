@@ -79,8 +79,12 @@ On the choice, her card's hearts or Goodwill bar tick to the new value (the effe
 ## 3. Her sticky note
 
 - **One a night, Tuesday to Sunday,** stuck on the monitor's bezel at the night's start (lines doc §6 picks it).
-- **On the bezel:** a small square in her colours (her palette's pink paper, a darker pink edge, a few unreadable scribble
-  lines). Hover: the pointer's "can click".
+- **On the monitor:** a 64 x 64 square in her colours at the monitor's top left (grid 158, 4: its top edge on the bezel's top rail,
+  the rest over the screen; Paweł 2026-12-11: testers could not find a 14 x 14 one). Her palette's pink paper, a darker pink edge, a
+  glue strip, four lines of handwriting, a small rose heart and a lifted corner (placeholder dressing; he redraws it). It covers the
+  corner overlay and, in town, the Appraiser, until read. Hover: the pointer's "can click". While a scene owns the screen (the
+  `tutorialBlocked()` list: a still, the launch, caught, the wipe, the turn's question, a microsleep, the town portal, the floor's
+  doors and fades, the cards before the night) it is not drawn and takes no click; it comes back unread. An open card stays.
 - **Click:** it zooms to a card over the middle of the screen, about 160 x 120 (a whole-number size; the builder picks
   the exact one), her pink paper, her line in the atlas's dialogue font, "J" in the corner, a slight tilt drawn in pixels
   (no rotation of a bitmap). It grows from the note's spot in about 0.2 s, stepped, no alpha.
@@ -189,8 +193,11 @@ Filled in as J1 to J6 land.
   Skip intro, Monday again, the picker). Stills: `test/shots/evening_*.png`.
 
 ### Her sticky note (J4, 0.234.0)
-- **Where:** her pink square, 14 x 14, on the monitor's top bezel left of the webcam (grid 200, 2), its lower half over the
-  screen's top edge, leaning right (a rotated rectangle rasterised, `render/page/note.js`). A few rose scribbles. Her PC-98 16.
+- **Where (0.267.0, #380):** her pink square, 64 x 64, at grid (158, 4), leaning right 0.04 rad (a rotated rectangle rasterised,
+  `render/page/note.js`), a 2 px shadow, the click area its rectangle plus 2 px. Dressing painted in the note's own pixels
+  (no gaps under the tilt): the glue strip (skin over a tan line), four seeded lines of plum handwriting, a rose heart 5 x 4, the
+  lower right corner lifted (a cut, a beige flap, a tan fold). Her PC-98 16. (J4's first build: 14 x 14 at (200, 2), a few scribbles.)
+  Hidden while `tutorialBlocked()` is set, which folds in #337.
 - **Which** (`systems/note.ts` `pickNote`, at the night's start; lines in `data/jessie.ts` `EVE_NOTES`): caught last night,
   broke the ten minutes last night, Thursday, Saturday (told first or told Mia first, as the evening decides), else the day's.
   Monday none. No dice: sims byte for byte the same.
