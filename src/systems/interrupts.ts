@@ -15,7 +15,7 @@ import { PRE_BY_ID, type PreId } from '../data/preemptive';
 import { addBuff } from './curios';
 import { tut } from './tutorial';
 import { realLifeFree } from './reallife';
-import { herSay, boysLog, herRead } from './messages';
+import { herSay, boysLog, herRead, boysRead } from './messages';
 import { phoneDead, drain } from './home';
 import { boysSay } from './boys';
 import { textIn, textsClear, textChat } from './texts';
@@ -121,7 +121,7 @@ export function openPhone(chat?: 'babe' | 'boys') {
   const n = N();
   if (n.game || n.phoneDown > 0) return;
   if (!n.interrupts.length) {   // the idle phone: up into your hand at the home screen (V8: Messages, later the Shop and Home)
-    const at = n.preMenu === 'phone' ? null : chat ?? textChat(); n.preMenu = n.preMenu === 'phone' ? null : 'phone'; n.phApp = at ?? 'home'; if (at === 'babe') herRead(); textsClear(); n.phUp = performance.now(); sfx.click(); return;
+    const at = n.preMenu === 'phone' ? null : chat ?? textChat(); n.preMenu = n.preMenu === 'phone' ? null : 'phone'; n.phApp = at ?? 'home'; if (at === 'babe') herRead(); if (at === 'boys') boysRead(); textsClear(); n.phUp = performance.now(); sfx.click(); return;
   }
   const it = n.interrupts.shift();
   if (!it) return;

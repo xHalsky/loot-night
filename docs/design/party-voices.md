@@ -174,7 +174,7 @@ The samples that checked the voices are the opening rows of each group in the li
     the eye from the bubbles); a drop shadow, a plate or cut corners for the edge; alpha for the dim (not palette-exact).
   - The stack's rects include the outline (and the newest tail), so it keeps the same rules: its top one row lower to
     clear the taskbar with its outline, and the side and keyboard checks count the outline.
-- Everything stays in the chat's history; unread counts show in Messages.
+- Everything stays in the chat's history; an unread dot shows in Messages (desk.md).
 - **Sound:** the text buzz on a burst's first bubble only (*start*).
 
 ### 5b. When the boys text (built, 0.170.0, #251)

@@ -82,7 +82,7 @@ import { phoneShown, phoneView, shopFlashed, voiceUp } from './render/phoneView'
 import { deskView, deskTip, feedView, feedHidden } from './render/deskView';
 import { Scroller } from './ui/scroller';
 import { herView, herTip, herSayShown, sayTyped } from './render/herView';
-import { herRead } from './systems/messages';
+import { herRead, boysRead } from './systems/messages';
 import { answer as lapAnswer, startLap } from './systems/lap';
 import { triggerDog, triggerUnplug, petStroke, plugIn } from './systems/pets';
 import { wakeUp } from './systems/tired';

@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.273.0 (2026-12-11)
+
+An unread dot on the phone's Messages icon and on each chat's row (#388; Paweł, 12:22). View only: seeded sims byte for byte the same.
+
+- **The dot:** filled, 9 px with a 1 px void ring, top right of the Messages icon and right of the row; her pink if any unread is hers, gold
+  otherwise (the boys alone); no number. Existing palette slots only. The count disc (grid spec 7f; hers only) is gone.
+- **The boys' unread is new state:** `boysSeen` (saved) marks how much of their chat you have read; `boysPush`, `boysUnread` and `boysRead` in
+  `systems/messages.ts`; boys' and the party's posts now go through `boysPush` (trim keeps the mark). Opening their chat, or the phone on
+  it, clears it. Old saves start read. Hers is as before (`herSeen`).
+- **No dot** on Shop or Home (they hold no messages) or for the boss's texts (no row). Flag, not added.
+- **Flag:** the boys text all night; with the phone shut the Messages icon is gold for 21, 27 and 52 percent of a night (bot, seeds 1 to 3).
+  Gold elsewhere means "tap now", so the dot may mislead. Paweł's call: keep, or show the boys' dot only for a few seconds, or never.
+- **Tests:** `test/unread.ts` (logic, in `npm test`) and `test/unreaddot.py` (Chrome at x2 and x3: the dot's exact pixels and colours, only
+  the dot changes, flat whole pixels, rows, clearing, save, reload). `phone.py`, `chats.py`, `home.py` unchanged and passing.
+
 ## 0.272.0 (2026-12-11)
 
 A click anywhere on a tutorial window closes it (#387; Paweł, 12:22: hunting for the X is annoying). View and input only: seeded sims byte

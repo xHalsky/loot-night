@@ -16,7 +16,21 @@ export function herSay(s: ChatLine['s'], text: string) {
 /** The Boys' chat becomes this exchange. */
 export function boysLog(lines: [ChatLine['s'], string][]) {
   S.g.boysThread = lines.map(([s, text]) => ({ s, text, ...now() }));
+  S.g.boysSeen = S.g.boysThread.length;   // an exchange you played through (a call, the 20:00 chat): read
 }
+/** A text from the boys lands in their chat, unread (the phone's dot, #388). The thread keeps its last `max` lines. */
+export function boysPush(text: string, max: number, at: { night: number; day: number; clock: number } = now()) {
+  const th = (S.g.boysThread ??= []);
+  S.g.boysSeen ??= th.length;   // a save from before the dot: what is there was read
+  th.push({ s: 'l', text, ...at });
+  if (th.length > max) { const cut = th.length - max; th.splice(0, cut); S.g.boysSeen = Math.max(0, S.g.boysSeen - cut); }
+}
+/** Their texts you haven't seen in The Boys' chat. */
+export function boysUnread(): number {
+  const t = S.g.boysThread ?? [], seen = S.g.boysSeen;
+  return seen === undefined ? 0 : t.slice(seen).filter(l => l.s === 'l').length;
+}
+export function boysRead() { S.g.boysSeen = (S.g.boysThread ?? []).length; }
 /** Her messages you haven't seen in her chat. */
 export function herUnread(): number {
   const t = S.g.herThread ?? [];

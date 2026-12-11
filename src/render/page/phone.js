@@ -65,6 +65,11 @@ const inAV = (x, y) => !AVM || (x + 0.5 - AVM[0]) ** 2 + (y + 0.5 - AVM[1]) ** 2
 const px = (x, y, idx) => { if (inAV(x, y)) putI(PHX(x), PHY(y), idx); };
 const disc = (cx, cy, r, idx) => { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r) px(x, y, idx); };
 const gl = (rows, x, y, idx) => spr(PHX(x), PHY(y), rows, { x: idx });
+// an unread dot (#388): a flat 7 px dot in a 1 px void ring (9 x 9, the old count disc's size), no number. Her pink if the unread is
+// hers, gold (what you can tap now) for anyone else's. (x, y) is its top left.
+const DOT_RING = ['..xxxxx..', '.xxxxxxx.', 'xxxxxxxxx', 'xxxxxxxxx', 'xxxxxxxxx', 'xxxxxxxxx', 'xxxxxxxxx', '.xxxxxxx.', '..xxxxx..'];
+const DOT_FILL = ['..xxx..', '.xxxxx.', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..'];
+const unreadDot = (x, y, her) => { gl(DOT_RING, x, y, P.void); gl(DOT_FILL, x + 1, y + 1, her ? P.d6 : P.gold); };
 const PG = {   // little glyphs
   phone: ['xx...', 'x....', 'x....', '.x..x', '..xxx'], hang: ['.xxx.', 'x...x', 'xx.xx'],
   spk: ['..x.x', '.xx..', 'xxx.x', 'xxx.x', '.xx..', '..x.x'], chat: ['xxxxx', 'x...x', 'xxxxx', '.x...'],
@@ -504,7 +509,7 @@ function homeScreen(t, o = {}) {
   const tapShop = o.tapShop && (t % 4) > 2.4 ? (t % 4) : 0, tapHome = o.tapHome && (t % 4) > 2.4 ? (t % 4) : 0;
   const tapMsg = o.tapMsg && (t % 4) > 2.4 ? (t % 4) : 0;
   appIcon('messages', 8, 72, P.g4, P.moon, 'Messages', { hi: P.g5, tap: tapMsg });
-  if (o.unread) { disc(35, 73, 4.5, P.d6); tx(String(o.unread), 35, 71, P.void, { align: 'c' }); }   // her unread, in her pink
+  if (o.unread || o.unreadBoys) unreadDot(31, 69, !!o.unread);   // an unread text: her pink if any is hers, else gold (#388)
   appIcon('shop', 42, 72, P.copper, P.pale, 'Shop', { hi: P.gold, tap: tapShop });
   appIcon('home', 76, 72, P.steel, P.moon, 'Home', { hi: P.s6, tap: tapHome, sub: o.devices ?? '4 devices' });
   homeBar(P.s5);
@@ -985,9 +990,9 @@ function msgList(t, o = {}) {
     if (o.tap === k && (t % 2) > 0.9) rrI(3, y - 2, PH.sw - 6, 32, 6, P.s1);
     avatar(r.av, 18, y + 13, 10);
     if (r.her) tx('Jessie ♥', 33, y + 4, whoCol('Jessie')); else txWho(r.who, 33, y + 4, P.moon);
-    tx(r.time, PH.sw - 7, y + 4, r.unread ? P.d6 : P.s4, { align: 'r' });
+    tx(r.time, PH.sw - 7, y + 4, r.unread ? (r.her ? P.d6 : P.gold) : P.s4, { align: 'r' });
     txWho(fitT(r.last, PH.sw - 52), 33, y + 14, r.unread ? P.moon : P.s5, { lead: true });
-    if (r.unread) { disc(PH.sw - 12, y + 18, 4.5, P.d6); tx(String(r.unread), PH.sw - 12, y + 16, P.void, { align: 'c' }); }
+    if (r.unread) unreadDot(PH.sw - 16, y + 14, !!r.her);   // #388
     rrI(33, y + 29, PH.sw - 33, 1, 0, P.s1);
     if (o.tap === k) { const on = Math.floor(t * 6) & 1; for (let i = 0; i < PH.sw - 4; i++) if (((i >> 1) + on) & 1) { px(2 + i, y - 3, P.gold); px(2 + i, y + 30, P.gold); } for (let j = 0; j < 34; j++) if (((j >> 1) + on) & 1) { px(2, y - 3 + j, P.gold); px(PH.sw - 3, y - 3 + j, P.gold); } }
   });
@@ -1149,7 +1154,7 @@ const LIVE = {
     statusBar({ time: v.time });
     tx(v.date, 56, 22, P.d6, { align: 'c' }); bigTime(v.time, 56, 32, P.moon);
     appIcon('messages', 8, 72, P.g4, P.moon, 'Messages', { hi: P.g5 }); hit(6, 70, 32, 44, 'phApp', 'messages');
-    if (v.unread) { disc(35, 73, 4.5, P.d6); tx(String(v.unread), 35, 71, P.void, { align: 'c' }); }
+    if (v.unread || v.unreadBoys) unreadDot(31, 69, !!v.unread);   // #388
     appIcon('shop', 42, 72, P.copper, P.pale, 'Shop', { hi: P.gold }); hit(40, 70, 32, 44, 'phApp', 'shop');   // step 4.6 (#55)
     tx('Put the phone down:', 56, 206, P.s4, { align: 'c' }); tx('the home bar', 56, 214, P.s4, { align: 'c' });
     homeBar(P.s5); homeHit('preMenu');
@@ -1189,9 +1194,9 @@ const LIVE = {
       const y = 46 + k * 34;
       avatar(r.av, 18, y + 13, 10);
       if (r.her) tx('Jessie ♥', 33, y + 4, whoCol('Jessie')); else txWho(r.who, 33, y + 4, P.moon);
-      tx(r.time, PH.sw - 7, y + 4, r.unread ? P.d6 : P.s4, { align: 'r' });
+      tx(r.time, PH.sw - 7, y + 4, r.unread ? (r.her ? P.d6 : P.gold) : P.s4, { align: 'r' });
       txWho(fitT(r.last, PH.sw - 52), 33, y + 14, r.unread ? P.moon : P.s5, { lead: true });
-      if (r.unread) { disc(PH.sw - 12, y + 18, 4.5, P.d6); tx(String(r.unread), PH.sw - 12, y + 16, P.void, { align: 'c' }); }
+      if (r.unread) unreadDot(PH.sw - 16, y + 14, !!r.her);   // #388
       rrI(33, y + 29, PH.sw - 33, 1, 0, P.s1);
       hit(2, y - 3, PH.sw - 4, 33, 'phApp', r.id);
     });
@@ -1200,7 +1205,7 @@ const LIVE = {
   },
   // the home screen from step 6 (#57): the battery widget (Charge, away 15 s), Messages, Shop, Home
   home6(t, v) {
-    homeScreen(t, { batt: v.batt, unread: v.unread, chargeOff: v.chargeOff, chargeLabel: v.chargeLabel, devices: v.devices });
+    homeScreen(t, { batt: v.batt, unread: v.unread, unreadBoys: v.unreadBoys, chargeOff: v.chargeOff, chargeLabel: v.chargeLabel, devices: v.devices });
     if (!v.chargeOff) hit(10, 44, 92, 14, 'charge', '');
     hit(6, 70, 32, 44, 'phApp', 'messages'); hit(40, 70, 32, 44, 'phApp', 'shop'); hit(74, 70, 32, 44, 'phApp', 'homeapp');
     homeHit('preMenu');

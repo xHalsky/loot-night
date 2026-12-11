@@ -13,7 +13,7 @@ import { S, N, type ChatLine, type PhoneGame } from '../core/state';
 import { fmtClock } from '../core/fx';
 import { phoneAction } from '../systems/interrupts';
 import { preBlocked } from '../systems/preemptive';
-import { herUnread } from '../systems/messages';
+import { herUnread, boysUnread } from '../systems/messages';
 import { sfx } from '../ui/audio';
 import { letsGoHint } from '../ui/hold';
 
@@ -117,7 +117,7 @@ export function phoneView() {
     const her = g.herThread ?? [], boys = g.boysThread ?? [], lh = her[her.length - 1], lb = boys[boys.length - 1];
     return { ...base, screen: 'messages', rows: [
       { id: 'babe', who: 'Jessie', av: 'babe', her: true, last: lh ? (lh.s === 'r' ? 'You: ' : '') + lh.text.replace(' ♥', '') : 'No messages yet', time: lh ? fmtClock(lh.clock) : '', unread: herUnread() },
-      { id: 'boys', who: 'The Boys (3)', av: 'boys', last: lb ? (lb.s === 'r' ? 'You: ' : '') + lb.text : 'No messages yet', time: lb ? fmtClock(lb.clock) : '', unread: 0 },
+      { id: 'boys', who: 'The Boys (3)', av: 'boys', last: lb ? (lb.s === 'r' ? 'You: ' : '') + lb.text : 'No messages yet', time: lb ? fmtClock(lb.clock) : '', unread: boysUnread() },
     ] };
   }
   if (app === 'babe') return { ...base, screen: 'babe', items: chatItems(g.herThread ?? []), action: chatAction('text') };
@@ -131,10 +131,10 @@ export function phoneView() {
   }
   if (battOn()) {   // from Thursday (#57): the battery widget and the Home app
     const why = preBlocked('charge'), owned = DEVICES.filter(d => owns(d.id)).length;
-    return { ...base, screen: 'home6', unread: herUnread(), chargeOff: why ? (battery() >= 100 ? 'Full' : why) : '', chargeLabel: `Charge · ${T.CHARGE_SEC} s away`,
+    return { ...base, screen: 'home6', unread: herUnread(), unreadBoys: boysUnread(), chargeOff: why ? (battery() >= 100 ? 'Full' : why) : '', chargeLabel: `Charge · ${T.CHARGE_SEC} s away`,
       devices: owned ? `${owned} device${owned > 1 ? 's' : ''}` : 'Shop: Home' };
   }
-  return { ...base, screen: 'home', unread: herUnread() };
+  return { ...base, screen: 'home', unread: herUnread(), unreadBoys: boysUnread() };
 }
 
 const mmss = (s: number) => { const c = Math.ceil(s); return `${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')}`; };

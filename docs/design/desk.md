@@ -107,7 +107,13 @@ phone itself (she is awake and wondering; holding it back would let her walk in 
   something that does something there (a button, a desk thing with an action, her panel's buttons, the door in the
   webcam, a window of its own).
 - **The idle phone, picked up** (tap it on the desk): the home screen (the night, the big clock, the apps: Messages
-  with her unread count, and the Shop; from Thursday the battery widget instead of the clock, and Home, below). **Messages** lists Jessie and The Boys (3).
+  with an unread dot, and the Shop; from Thursday the battery widget instead of the clock, and Home, below). **Messages** lists Jessie and The Boys (3). **The unread dot** (#388, Paweł 2026-12-11; it replaces the count disc): a filled dot,
+  9 px (7 px fill, 1 px void ring), at the top right of the Messages icon and at the right of each chat's row while that chat holds unread
+  text; no number. Her pink (`d6`) if any unread is hers, gold otherwise (the boys' text alone). Reading clears it: opening her chat clears
+  hers, opening the boys' chat clears theirs (`S.g.herSeen`, `S.g.boysSeen`, both saved, so a reload keeps it true). Only Messages holds
+  messages, so Shop and Home never get a dot; the boss's texts have no row, so no dot. The dot is not a notification: bubbles, the buzz
+  and Noise are unchanged. Rejected: a number (a count of boys' chatter is noise). Flag: the boys text all night, so the dot is gold for a
+  quarter to half of a night when the phone stays shut (measured, seeds 1 to 3: 21, 27, 52 percent); gold also means "tap now".
   **Her chat is kept for good** (`S.g.herThread`, `systems/messages.ts`): her texts, your answers, Text her and her
   replies, across the nights, with a grey separator per sitting (the day, "Today 23:12", the time after a gap); the
   thread scrolls back like a smartphone's (#140): grab it and drag (it follows the pointer, a tap on a photo still

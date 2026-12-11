@@ -465,7 +465,7 @@ export interface GameState {
   weekOne?: 'due' | 'ended';     // the cliffhanger (#312): 'due' once the first Sunday is passed, 'ended' when its end card is read (saved; the title stops there in a playtest build)
   cliff?: Cliff | null;          // the cliffhanger playing (not saved)
   carry?: { goodwill: number; drops: BagEntry[] };
-  herThread?: ChatLine[]; boysThread?: ChatLine[]; herSeen?: number;   // the phone's chats (V8, #73): hers kept for good, The Boys' last exchange   // the morning's rewards for the next night: Trust's Goodwill, a chest that found the bag full
+  herThread?: ChatLine[]; boysThread?: ChatLine[]; herSeen?: number; boysSeen?: number;   // the phone's chats (V8, #73): hers kept for good, The Boys' last exchange   // the morning's rewards for the next night: Trust's Goodwill, a chest that found the bag full
 }
 
 export function newHero(id: HeroId, name: string, role: string, hp: number): Hero {

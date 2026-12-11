@@ -3,6 +3,7 @@ import { T } from '../config/tuning';
 import { WHO } from '../data/party';
 import { partySay, partyRand, setAway, setPartySink, partyWipeGold, partyEndAwayThread, type Ctx, type Utter } from './party';
 import { textIn } from './texts';
+import { boysPush } from './messages';
 
 // Away texts and coming back (#251; docs/design/party-voices.md 5b). While the RPG is not in front the boys text, on the
 // phone, in three tiers; the moments that would be bubbles go out as event texts; when he comes back, one of them
@@ -114,9 +115,8 @@ setPartySink({
   gapSec: 0,
   show(u: Utter) {   // a text: into The Boys' chat and up over the phone (#250)
     const n = S.g.night; if (!n) return;
-    const name = WHO[u.who].name, th = (S.g.boysThread ??= []);
-    th.push({ s: 'l', text: `${name}: ${u.text}`, night: S.g.nightsPlayed, day: S.g.day ?? S.g.nightsPlayed, clock: Math.floor(n.clock) });
-    if (th.length > T.BOYS_THREAD_MAX) th.splice(0, th.length - T.BOYS_THREAD_MAX);
+    const name = WHO[u.who].name;
+    boysPush(`${name}: ${u.text}`, T.BOYS_THREAD_MAX, { night: S.g.nightsPlayed, day: S.g.day ?? S.g.nightsPlayed, clock: Math.floor(n.clock) });   // unread until the chat is opened (#388)
     textIn(name, 'boys', u.text);
     awayTexts.push({ secs: Math.round(st.secs * 10) / 10, trigger: u.trigger, who: name, text: u.text, turn: u.turn ?? 0 }); if (awayTexts.length > 80) awayTexts.shift();
     if (!u.turn) st.sent++;   // a thread counts as one
