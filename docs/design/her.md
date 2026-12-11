@@ -121,8 +121,8 @@ shut; then the slit opens to the dragged width (`LEAN_OPEN_SEC`) and the right s
 camera at his eye 16 cm behind the gap, a slit of her flat as wide as the door is open (`LEAN_SLIT` 24 to 160 px,
 `LEAN_SLIT_START` 64). Let go during the turn: a glance, it plays back; let go leaned in: back in `LEAN_OUT_SEC`. Every lean
 opens straight down the hallway (stop 2) and his head drifts to where she is (`LEAN_DRIFT_SEC`); in no room the lean reaches it
-stays on the hallway. Leaned in there is no pointer: the mouse moves his head from wherever it is, left and right, relative
-(`LEAN_GAIN_PX` CSS px for the whole lean, the same at every scale; no pointer lock), and any move takes over from the drift:
+stays on the hallway. Leaned in there is no pointer: the mouse moves his head from wherever it is, left and right, relative, the view
+following the mouse (`LEAN_GAIN_PX` 400 CSS px for the whole lean, the same at every scale; no pointer lock), and any move takes over from the drift:
 1 the kitchen, 2 the bathroom through its door, 3 the living room, then the hall mirror; a gold "move" with two arrows under
 the slit until the player has moved his head once (banked in the settings). The wheel opens or closes the door a notch
 (`LEAN_NOTCH` 8 px; two within `LEAN_CREAK_SEC` creak, Noise +`LEAN_CREAK_NOISE`); the right button cuts to a closer

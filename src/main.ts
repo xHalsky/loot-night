@@ -93,7 +93,7 @@ import { lapSitAnswer, onLap } from './systems/lapsit';
 import { quipAnswer, startQuip } from './systems/asides';
 import { openPhoto, closePhoto, sendSelfie } from './systems/selfies';
 import { setLeanTurn } from './ui/leanTurn';
-import { leanMove, leanMoved, leanNotch, leanFocus, leanView } from './systems/lean';
+import { leanMove, leanMoved, leanNotch, leanFocus, leanView, leanGainPx, setLeanGainPx } from './systems/lean';
 import { cuddlePointer, endCuddle } from './systems/cuddle';
 import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
@@ -145,7 +145,7 @@ import { autoSalvageTip } from './render/tips';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, maxHp: (h: Parameters<typeof maxHp>[0]) => maxHp(h), genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? caughtPic(rung) : null), caughtArt: (rung: number) => caughtArtFor(rung, id => !!stillImage(id)), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, note: { state: () => (S.g.night?.note ? { ...S.g.night.note } : null), hits: () => noteHits, k: () => (S.g.night?.note?.state === 'open' ? noteK() : 0), shown: () => noteCanvas.style.display === 'block' }, prologue: { on: proOn, step: proStep, kind: proKind, view: () => (proKind() === 'evening' ? eveningView() : prologueView()), evening: () => (evePlan ? { id: evePlan.scene.id, slot: evePlan.slot, replay: evePlan.replay, callback: evePlan.callback.line } : null), eveningNow: (i: number) => eveningNow(i), pick: proPick, hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id), faceStill: (f: string) => faceStill(f) }, zoneLines, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
+(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, leanGain: () => leanGainPx(), maxHp: (h: Parameters<typeof maxHp>[0]) => maxHp(h), genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? caughtPic(rung) : null), caughtArt: (rung: number) => caughtArtFor(rung, id => !!stillImage(id)), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep }, herView: () => herView(), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, note: { state: () => (S.g.night?.note ? { ...S.g.night.note } : null), hits: () => noteHits, k: () => (S.g.night?.note?.state === 'open' ? noteK() : 0), shown: () => noteCanvas.style.display === 'block' }, prologue: { on: proOn, step: proStep, kind: proKind, view: () => (proKind() === 'evening' ? eveningView() : prologueView()), evening: () => (evePlan ? { id: evePlan.scene.id, slot: evePlan.slot, replay: evePlan.replay, callback: evePlan.callback.line } : null), eveningNow: (i: number) => eveningNow(i), pick: proPick, hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id), faceStill: (f: string) => faceStill(f) }, zoneLines, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
@@ -227,7 +227,7 @@ function setHtml(id: string, html: string) {
   if (cache.get(id) === html) return;
   cache.set(id, html);
   el(id).innerHTML = html;
-  if (id.startsWith('dbg')) { if (id === 'dbgBody') filterSfx(); return; }   // The dev panel is plain text in the system font
+  if (id.startsWith('dbg')) { if (id === 'dbgBody') { filterSfx(); syncLeanGain(); } return; }   // The dev panel is plain text in the system font
   atlasize(el(id), 'tiny');   // #247: the browser draws no text; each word is a canvas cut from the atlas
 }
 
@@ -953,12 +953,13 @@ const leanButtons = (ev: PointerEvent) => {
   if (!(ev.buttons & 1) && n.peeking) setPeeking(false);   // let go of the door (the right button may still be down)
 };
 // B (#381): leaned in, the mouse moves his head from wherever it is: relative, horizontal, in CSS px (the same feel at x2 and x3), never
-// mapped to the right screen. No pointer lock. The last x is kept on every move, so the first move after the turn is a delta, not a jump.
+// mapped to the right screen. No pointer lock. #390: the view follows the mouse (mouse right, more of the flat's right side). The eye's y falls
+// as u grows and the camera, aimed at the gap, turns with it, so the flat slides right on screen as u grows: the mouse's dx is minus du. The last x is kept on every move, so the first move after the turn is a delta, not a jump.
 let leanLastX: number | null = null;
 document.addEventListener('pointermove', ev => {
   const n = S.g.night, dx = leanLastX == null ? 0 : ev.clientX - leanLastX; leanLastX = ev.clientX;
   if (!n?.lean) return;
-  leanMove(dx / T.LEAN_GAIN_PX);
+  leanMove(-dx / leanGainPx());
   if (leanMoved()) tutFlag('leanmove');   // E: the move hint is banked once he has moved his head
   leanButtons(ev);
 });
@@ -2170,6 +2171,13 @@ function filterSfx() {
   }
 }
 let sfxFilter = '';
+/** The dev panel's lean-in gain slider (#390; a Vite dev build only: import.meta.env.DEV is false in every built page, so the markup and this are gone). */
+function syncLeanGain() {
+  const s = document.getElementById('dbgLeanGain') as HTMLInputElement | null; if (!s) return;
+  s.min = String(T.LEAN_GAIN_RANGE[0]); s.max = String(T.LEAN_GAIN_RANGE[1]); s.value = String(leanGainPx());
+  const v = document.getElementById('dbgLeanGainV'); if (v) v.textContent = leanGainPx() + ' px';
+}
+if (import.meta.env.DEV) document.addEventListener('input', ev => { const t = ev.target as HTMLInputElement; if (t.id === 'dbgLeanGain') { setLeanGainPx(Number(t.value)); syncLeanGain(); } });
 document.addEventListener('input', ev => { const t = ev.target as HTMLElement; if (t.id === 'dbgSfxFilter') { sfxFilter = (t as HTMLInputElement).value; filterSfx(); } });
 /** Force the next drawDebug to rebuild (a click on a tab or a switch shows at once, not DEBUG_LIVE_SEC later). */
 const dbgNow = () => { dbgLiveAt = -1e9; };

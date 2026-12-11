@@ -103,6 +103,10 @@ function spotted() {
 
 // ---- input (main.ts) ----
 /** The mouse moved du of the lean (relative, B): his head moves (0 the kitchen .. 1 past the mirror); the drift stops. */
+/** The mouse's gain: CSS px for the whole lean. T.LEAN_GAIN_PX, or what the dev panel's slider set (dev builds only; #390). */
+let gainPx = T.LEAN_GAIN_PX;
+export const leanGainPx = () => gainPx;
+export function setLeanGainPx(v: number) { gainPx = clamp(Math.round(v), T.LEAN_GAIN_RANGE[0], T.LEAN_GAIN_RANGE[1]); }
 export function leanMove(du: number) { const l = N()?.lean; if (!l || !du) return; const was = l.u; l.u = clamp(l.u + du, 0, 1); l.drift = -1; l.moved += Math.abs(l.u - was); }
 /** Sets the lean outright (the tests, the dev panel); stops the drift. */
 export function leanTo(u: number) { const l = N()?.lean; if (l) { l.u = clamp(u, 0, 1); l.drift = -1; } }

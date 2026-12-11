@@ -51,8 +51,14 @@ what's happening. Still jarring after dozens of leans. It must read on the 1st a
 - **C:** every lean starts at `LEAN_HALL_U` (0.38, stop 2) with `to` the activity's old stop (tea 0.1, the mask 0.84, the bathroom
   0.38, else 0.64; in no room the lean reaches, 0.38). After the slit is open the head eases there over `LEAN_DRIFT_SEC`. In the
   rules (lean.ts), on game time: the head's position feeds the mirror's x2 and the "Leaning in" Lesson.
-- **B:** a document `pointermove` keeps the last `clientX` on every move; leaned in, the difference over `LEAN_GAIN_PX` (250 CSS px)
-  moves the head and stops the drift. CSS px, so x2 and x3 feel the same (tested: 50 px is 0.200 at both). The game pointer is hidden
+- **B:** a document `pointermove` keeps the last `clientX` on every move; leaned in, minus the difference over `LEAN_GAIN_PX` (400 CSS px)
+  moves the head and stops the drift. CSS px, so x2 and x3 feel the same (tested: 50 px is 0.125 at both). **0.274.0 (#390, Paweł 12-11
+  12:28): the view follows the mouse, and slower.** Mouse right shows more of the flat's right side. It was the other way: `u` grows as the
+  eye's plan y falls, and the camera, aimed at the gap, turns with it (its heading swings about 40 degrees each side of the hallway), so
+  the flat slid right on screen as `u` grew and a mouse to the right looked left; the sign is flipped in `main.ts`, not in the lean's
+  rules (stops, drift and `u` are as before). The gain was 250. A dev-only slider (Real life tab, 200 to 800 px, live: a Vite dev build
+  only, `import.meta.env.DEV`; no playtest or release build has it) lets Paweł set it by feel; his number goes into `tuning.ts`.
+  `LEAN_HINT_MOVE` is a share of the lean (0.06), so the move hint's threshold scales with the gain by itself (15 px became 24). The game pointer is hidden
   while leaned in (`ptrZone`); it shows where the mouse is when the lean ends. A window blur lets go of the door.
 - **E:** drawn by the lean's renderer under the slit: atlas `tiny` text and two 4 px pixel arrows, gold on the lean's dark plate. It
   goes when the player has moved the head `LEAN_HINT_MOVE` (the drift doesn't count) and is banked as the tutorial flag `leanmove`;

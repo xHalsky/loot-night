@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.274.0 (2026-12-11)
+
+The lean-in's look: the view follows the mouse, and slower (#390; Paweł, 12:28). Input only: seeded sims byte for byte the same.
+
+- **The sign:** mouse right now shows more of the flat's right side. It looked left before: the eye's plan y falls as the lean grows and the
+  camera (aimed at the gap) turns with it, so the flat slid right on screen. Flipped in the mouse handler; the stops, the drift and the
+  rules are as they were.
+- **The gain:** `LEAN_GAIN_PX` 400 CSS px for the whole lean (was 250); still CSS px, so x2 and x3 feel the same (50 px is 0.125 at both).
+  The move hint's threshold is a share of the lean (`LEAN_HINT_MOVE` 0.06) and scales with it (15 px became 24).
+- **A dev-only slider** in the dev panel's Real life tab (200 to 800 px, live). It exists only in a Vite dev build (`import.meta.env.DEV`);
+  the playtest and the release have none. His number goes into `tuning.ts`.
+- **Flag, found on the way (own Issue):** `npm run dev` does not load in this workspace (Vite 8.3.8 cannot resolve a module of the pagekit
+  bundle), and did not before this change; the slider was tested in a development bundle (`NODE_ENV=development vite build`).
+- **Tests:** `test/leanctl.py` (new sign and gain, x2 and x3), new `test/leangain.py` (a development bundle: the slider's range, start, live
+  drag and clamp; the real build: none, gain 400). `lean.py` (its drag helper follows the new sign and gain), `leansprites.py`, `tutweek.py`, `pointer.py` passing; sims byte for byte the same; 81 of 81 tests.
+
 ## 0.273.0 (2026-12-11)
 
 An unread dot on the phone's Messages icon and on each chat's row (#388; Paweł, 12:22). View only: seeded sims byte for byte the same.

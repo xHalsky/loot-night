@@ -109,7 +109,8 @@ export const T = {
   LEAN_OPEN_SEC: 0.3,             // the slit opens from shut to the dragged width (view only)
   LEAN_HALL_U: 0.38,              // stop 2: straight down the hallway, the bathroom door ahead
   LEAN_DRIFT_SEC: 0.5,            // then his head drifts on its own to where she is, eased; any mouse move takes over
-  LEAN_GAIN_PX: 250,              // mouse px (CSS) for the whole lean, 0 to 1
+  LEAN_GAIN_PX: 400,              // mouse px (CSS) for the whole lean, 0 to 1 (0.274.0, #390: was 250; the dev panel's slider sets it live, 200 to 800)
+  LEAN_GAIN_RANGE: [200, 800],    // the dev slider's range
   LEAN_HINT_MOVE: 0.06,           // a head move this big (by the player) counts as "moved": the move hint goes, banked
   LEAN_SLIT: [24, 160] as [number, number], LEAN_SLIT_START: 64, LEAN_NOTCH: 8,   // px; the wheel opens or closes it a notch
   LEAN_CREAK_SEC: 0.3, LEAN_CREAK_NOISE: 8,   // two notches this close together creak

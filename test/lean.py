@@ -41,10 +41,10 @@ async def main():
                 if await pg.evaluate("()=>document.getElementById('herArea').style.cursor") == 'grab' and (xx, yy) != (60, 120): door = (xx, yy); break
             if door: break
         check(door is not None, f'the door in the webcam ({door})')
-        # #381: leaned in, the mouse moves his head relative to where it is (LEAN_GAIN_PX CSS px for the whole lean), never mapped to the screen
+        # #381: leaned in, the mouse moves his head relative to where it is (LEAN_GAIN_PX CSS px for the whole lean, 400), never mapped to the screen
         mx = [door[0]]
         async def lean_to(u):
-            cur = await ev("n.lean.u"); mx[0] += (u - cur) * 250; await pg.mouse.move(mx[0], door[1], steps=4); await pg.wait_for_timeout(50)
+            cur = await ev("n.lean.u"); mx[0] -= (u - cur) * 400; await pg.mouse.move(mx[0], door[1], steps=4); await pg.wait_for_timeout(50)
         await pg.mouse.move(*door); await pg.mouse.down(); await pg.wait_for_timeout(900)
         check(await ev("!!n.lean"), 'held past 0.6 s: leaning in')
         await pg.wait_for_timeout(900); await lean_to(0.64); await pg.wait_for_timeout(500)

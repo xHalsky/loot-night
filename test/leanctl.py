@@ -62,9 +62,11 @@ async def main():
             # B: no pointer; the mouse moves his head from where it is, relative
             info = await ev("L.pointer.info()"); check(not info['shown'], f'x{k} B: leaned in, no pointer')
             check(await ev("!!L.pk.leanHint()"), f'x{k} E: the move hint is up before the first move')
-            u1 = await ev("n.lean.u"); await pg.mouse.move(door[0] - 50, door[1], steps=5); await pg.wait_for_timeout(200)
+            u1 = await ev("n.lean.u"); await pg.mouse.move(door[0] + 50, door[1], steps=5); await pg.wait_for_timeout(200)
             du = await ev("n.lean.u") - u1; feel[k] = du
-            check(du < -0.15, f'x{k} B: 50 px left from the door pans his head ({du:.3f})')
+            check(abs(du + 50 / 400) < 0.01, f'x{k} B: 50 px right from the door turns the view right: u falls by 50/400 ({du:.3f}), the sign (#390)')
+            u2 = await ev("n.lean.u"); await pg.mouse.move(door[0] - 20, door[1], steps=5); await pg.wait_for_timeout(120)
+            check(await ev("n.lean.u") > u2 + 0.04, f'x{k} B: and left turns it back (u rises; #390)')
             check(not await ev("L.pointer.info().shown"), f'x{k} B: still no pointer after the move')
             check(not await ev("!!L.pk.leanHint()"), f'x{k} E: the hint goes after the first move')
             await pg.screenshot(path=f'test/shots/leanctl_moved_x{k}.png')
