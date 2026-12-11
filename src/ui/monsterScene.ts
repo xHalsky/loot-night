@@ -41,7 +41,7 @@ let tab = 0, tabHold: { y0: number; l0: number } | null = null, popT = -1, creak
 // 4 the drink
 let pour: Pour = newPour(), doneT = -1, splashCd = 0, lastA = 0, slosh = 0.4;
 // 5 the throw
-let toss: Toss = newToss([]), aim: V | null = null, tossDone = -1, verdict = '', clankCd = 0, binCans = 0;
+let toss: Toss = newToss([]), aim: V | null = null, aimFrom: V = [0, 0], tossDone = -1, verdict = '', clankCd = 0, binCans = 0;
 
 function reset(g: MonsterGame) {
   lastGame = g; lastStage = ''; tilting = false;
@@ -65,25 +65,30 @@ const MISS_Z = [10, -8, 14, -14, 4, -4, 18, -18];
 export function monsterDown(x: number, y: number) {
   const g = G(); if (!g || S.g.paused) return false;
   ptr = { x, y };
-  if (g.stage === 'drawer') {
-    const h = PK.ebMap.drawerHandle(drawer);
-    if (Math.abs(x - h[0]) < 26 && Math.abs(y - h[1]) < 10) { drawerHold = { dy: y - h[1] }; drawerTo = -1; sfx.click(); }
+  // #396: every zone is the whole object plus a wide margin, and a drag only has to go the right way, never to a spot
+  if (g.stage === 'drawer') {   // anywhere below the desk's front edge
+    if (y > PK.ebMap.deskEdge() && drawerTo < 0) { drawerHold = { dy: y - PK.ebMap.drawerHandle(drawer)[1] }; sfx.click(); }
     return true;
   }
-  if (g.stage === 'grab' && !carry && placedT < 0) {
-    if (PK.ebMap.drawerCans(cansInDrawer()).some(c => Math.abs(x - c[0]) < 26 && Math.abs(y - c[1]) < 11)) { carry = true; sfx.click(); }
+  if (g.stage === 'grab' && !carry && placedT < 0) {   // anywhere in the open drawer: the front can
+    const [x0, y0, x1, y1] = PK.ebMap.drawerBox();
+    if (x >= x0 && x <= x1 && y >= y0 && y <= y1) { carry = true; sfx.click(); }
     return true;
   }
-  if (g.stage === 'open' && popT < 0) { const p = PK.ebMap.openTab(tab); if (Math.abs(x - p[0]) < 10 && Math.abs(y - p[1]) < 10) tabHold = { y0: y, l0: tab }; return true; }
+  if (g.stage === 'open' && popT < 0) {   // the can's top third, or up to MONSTER_TAB_ZONE_PX above it
+    const [cx, cy, cw, ch] = PK.ebMap.openCan();
+    if (x >= cx && x <= cx + cw && y >= cy - T.MONSTER_TAB_ZONE_PX && y <= cy + ch / 3) tabHold = { y0: y, l0: tab };
+    return true;
+  }
   if (g.stage === 'drink' && doneT < 0) { if (!pour.held) { pour.held = true; sfx.click(); } return true; }   // one click picks the can up; it follows the mouse
-  if (g.stage === 'toss' && !toss.thrown && tossDone < 0) { const [px, py] = tossPhys(x, y); if (Math.hypot(px - HAND[0], py - HAND[1]) < 40) { aim = [0, 0]; sfx.click(); } }
+  if (g.stage === 'toss' && !toss.thrown && tossDone < 0) { aimFrom = tossPhys(x, y); aim = [0, 0]; sfx.click(); }   // anywhere in the room: the pull is from where you pressed
   return true;
 }
 export function monsterMove(x: number, y: number) { ptr = { x, y }; }
 export function monsterUp() {
   const g = G(); if (!g) return;
-  if (drawerHold) { drawerHold = null; drawerTo = drawer > DR_OPEN / 2 ? DR_OPEN : 0; }
-  if (carry && g.stage === 'grab') { carry = false; if (grabK > 0.6) { placedT = 0; sfx.canOnDesk(); } }
+  if (drawerHold) { drawerHold = null; drawerTo = drawer > DR_OPEN * T.MONSTER_DRAWER_LETGO ? DR_OPEN : 0; }   // past a quarter: it slides open by itself
+  if (carry && g.stage === 'grab') { carry = false; if (grabK > 0.6 || ptr.y < PK.ebMap.deskEdge()) { placedT = 0; sfx.canOnDesk(); } }   // let go anywhere over the desk top: it snaps to its spot
   tabHold = null;
   if (aim) throwCan();
 }
@@ -134,7 +139,7 @@ function stepGrab(g: MonsterGame, dt: number) {
 }
 function stepOpen(g: MonsterGame, dt: number) {
   if (tabHold && popT < 0) {
-    const want = clamp(tabHold.l0 + (tabHold.y0 - ptr.y) / 18, 0, 1);
+    const want = clamp(tabHold.l0 + (tabHold.y0 - ptr.y) / T.MONSTER_TAB_PULL_PX, 0, 1);
     creakCd -= dt;
     if (want > tab + 0.05 && creakCd <= 0) { sfx.tabCreak(); creakCd = 0.05; }
     tab = want;
@@ -177,7 +182,7 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
   };
 }
 function stepThrow(g: MonsterGame, dt: number) {
-  if (aim) { const [px, py] = tossPhys(ptr.x, ptr.y); let dx = px - HAND[0], dy = py - HAND[1]; const d = Math.hypot(dx, dy); if (d > PULL_MAX) { dx *= PULL_MAX / d; dy *= PULL_MAX / d; } aim = [dx, dy]; }
+  if (aim) { const [px, py] = tossPhys(ptr.x, ptr.y); let dx = px - aimFrom[0], dy = py - aimFrom[1]; const d = Math.hypot(dx, dy); if (d > PULL_MAX) { dx *= PULL_MAX / d; dy *= PULL_MAX / d; } aim = [dx, dy]; }
   clankCd -= dt;
   stepToss(toss, dt, {
     clank: p => { if (clankCd <= 0) { sfx.clank(p); monsterClank(p); clankCd = 0.07; } },
@@ -237,4 +242,4 @@ const W = window as unknown as Record<string, unknown>;
 W.__lnThrow = (vx: number, vy: number) => { if (toss.thrown || tossDone >= 0) return false; aim = [-vx / LAUNCH, -vy / LAUNCH]; throwCan(); return true; };
 W.__lnFluid = () => ({ drunk: pour.drunk, inCan: inCan(pour), held: pour.held, a: pour.a, x: pour.x, y: pour.y, mx: MOUTH.x, my: MOUTH.y });
 W.__lnToss = () => ({ bodies: toss.bodies.length, thrown: toss.thrown ? { x: toss.thrown.x, y: toss.thrown.y, asleep: toss.thrown.asleep } : null, done: tossDone, verdict });
-W.__lnEb = () => ({ drawer, grabK, tab, popT, handle: PK.ebMap.drawerHandle(drawer), cans: PK.ebMap.drawerCans(cansInDrawer()), spot: PK.ebMap.grabAt(1), tabAt: PK.ebMap.openTab(tab), drinkOff: drinkOff(), hand: tossScene(HAND[0], HAND[1]) });
+W.__lnEb = () => ({ drawer, drawerTo, grabK, tab, popT, deskEdge: PK.ebMap.deskEdge(), drawerBox: PK.ebMap.drawerBox(), openCan: PK.ebMap.openCan(), handle: PK.ebMap.drawerHandle(drawer), cans: PK.ebMap.drawerCans(cansInDrawer()), spot: PK.ebMap.grabAt(1), tabAt: PK.ebMap.openTab(tab), drinkOff: drinkOff(), hand: tossScene(HAND[0], HAND[1]) });

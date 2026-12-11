@@ -1002,7 +1002,12 @@ const EB_MAP = {
   drawerCans: (n) => DR.cans.slice(0, n).map((dz, k) => camP(DR_CAM, 8.6 - k * 0.3 + CAN.L / 2, 57 + CAN.r, DR.open + dz)),
   grabAt: (k) => { const p0 = [8.6 + CAN.L / 2, 57 + CAN.r, DR.open + DR.cans[0]], p1 = [DR.spot[0], 75 + CAN.L / 2, DR.spot[1]], c = lerp3(p0, p1, k); c[1] += Math.sin(Math.PI * Math.min(1, k)) * 16; return camP(DR_CAM, c[0], c[1], c[2]); },
   spot: () => camP(DR_CAM, DR.spot[0], 75.02, DR.spot[1]),
-  openTab: (lift) => { const b = camP(OPEN_CAM, OPEN.c[0], 75, OPEN.c[2]), S = EB_SPR.can76, bx = Math.round(b[0] - S.w / 2), by = Math.round(b[1] - 166); return [bx + 37 + 6, by + 5 - Math.round(lift * 10) + 3]; },
+  // #396: the zones. The desk's front edge (its screen y under the drawer, scene px); the open drawer's box on screen [x0, y0, x1, y1];
+  // the can standing on the desk in the open step [x, y, w, h] (the sprite's rectangle)
+  deskEdge: () => camP(DR_CAM, 25, 75, 0)[1],
+  drawerBox: () => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const X of [4.4, 45.6]) for (const Y of [54.2, 71.6]) for (const Z of [DR.open - 37, DR.open + 3]) { const q = camP(DR_CAM, X, Y, Z); x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); } return [Math.max(0, x0), Math.max(y0, EB_MAP.deskEdge()), Math.min(EBW - 1, x1), Math.min(EBH - 1, y1)]; },   // what shows of it: below the desk's edge, inside the scene
+  openCan: () => { const b = camP(OPEN_CAM, OPEN.c[0], 75, OPEN.c[2]), S = EB_SPR.can76; return [Math.round(b[0] - S.w / 2), Math.round(b[1] - 166), S.w, S.h]; },
+  openTab: (lift) => { const b = camP(OPEN_CAM, OPEN.c[0], 75, OPEN.c[2]), S = EB_SPR.can76, bx = Math.round(b[0] - S.w / 2), by = Math.round(b[1] - 166); return [bx + 37, by + 5 - Math.round(9.7 * Math.sin(TAB_P0 + lift * TAB_TURN))]; },   // the ring's middle
   lips: (th) => headPt([-10.2, -0.5], th),
   // the throw's plane: the 2D physics stands at the bin's depth, its bin on the bin, its floor on the floor
   toss: { bx: 505, sx: 26 / 74, sy: 32 / 76, floor: 272 },
@@ -1028,7 +1033,7 @@ function ebCursorURL(kind) {
 // ---------------------------------------------------------------- the scenes, from the game's state
 function ebDrawerLive(s) {
   const C = DR_CAM, o = ebDrStop(s.o, s.n), F = EBF.buf; ebCopy(F, ebBase('drawer:' + s.n + ':' + o, s.n)); bind(F);
-  if (s.hint) { const hp = camP(C, 25, 63.3, o + 3); ebArrow(hp[0] + 34, hp[1] - 6, 'down'); ebLabel('grab the handle, pull', hp[0] + 39, hp[1] - 5); }
+  if (s.hint) { const hp = camP(C, 25, 63.3, o + 3); ebArrow(hp[0] + 34, hp[1] - 6, 'down'); ebLabel('drag the drawer open', hp[0] + 39, hp[1] - 5); }
   return C;
 }
 function ebGrabLive(s) {
@@ -1043,23 +1048,39 @@ function ebGrabLive(s) {
   const ring = [DR.spot[0], 75.02, DR.spot[1]], rp = camP(C, ring[0] + 5.2, ring[1], ring[2]);
   if (!s.placed) { ebRing(C, ring, 4.6, [0, 1, 0], P.gold, s.t, 4); if (!s.carrying) ebLabel('put it here', rp[0] + 3, rp[1] - 3); }
   else { ebRing(C, ring, 4.6, [0, 1, 0], P.g5, 0, 99); glyph('check', Math.round(rp[0] + 3), Math.round(rp[1] - 2), P.g5); }
-  if (!s.carrying && !s.placed) { const q = camP(C, p0[0], p0[1] + CAN.r, p0[2]); ebLabel('drag a can', q[0] + 26, q[1] - 6); }
+  if (!s.carrying && !s.placed) { const q = camP(C, p0[0], p0[1] + CAN.r, p0[2]); ebLabel('drag a can onto the desk', q[0] + 26, q[1] - 6); }
   return C;
+}
+// #396: a real can's pull tab (2.2 x 1.3 cm on a 5.4 cm lid; about 10.9 px a cm on this sprite): 14 px wide with an 8 px ring
+// hole, hinged on its rivet at the lid's centre, the ring end away from you, the nose over the mouth toward you. Lifting turns it
+// about the rivet; the low camera squashes it to a sliver at rest, so it gets a blinking gold rim then (gold = tap me now).
+// Code-drawn over the lid's own small tab until Paweł redraws the can's top.
+const TAB_P0 = (14.5 * Math.PI) / 180, TAB_TURN = 1.32;
+function drawTab(cx, ly, lift, opened, t) {
+  const th = lift * TAB_TURN, k = Math.sin(TAB_P0 + th), kn = Math.sin(TAB_P0 - th * 0.25), W = 7;
+  for (let j = -3; j <= 3; j++) for (let i = -12; i <= 12; i++) if ((i / 12) ** 2 + (j / 3.2) ** 2 < 1) putI(cx + i, ly + j, j < 0 ? P.s4 : P.s3);   // the lid round the rivet, bare
+  for (let i = -5; i <= 5; i++) putI(cx + i, ly + 3, opened ? P.void : P.s2);   // the mouth's score line, toward you
+  if (opened) for (let i = -4; i <= 4; i++) putI(cx + i, ly + 2, P.void);
+  const at = (u, v) => [cx + v, ly - u * (u >= 0 ? k : kn)];   // u along the tab (-4 the nose, 16 the ring's end), v across
+  const pts = new Map();
+  for (let u = -4; u <= 16; u += 0.25) for (let v = -W; v <= W; v += 0.5) {
+    const ww = u > 12 ? W * Math.sqrt(Math.max(0, 1 - ((u - 12) / 4) ** 2)) : u < -2 ? W - (-2 - u) * 1.5 : W; if (Math.abs(v) > ww) continue;
+    const hole = u > 6 && u < 13.4 && (v / 4.4) ** 2 + ((u - 9.7) / 3.7) ** 2 < 1;
+    const [x, y] = at(u, v), key = Math.round(x) + ',' + Math.round(y);
+    const edge = Math.abs(v) > ww - 1.1 || (u > 6 && u < 13.4 && (v / 5.4) ** 2 + ((u - 9.7) / 4.7) ** 2 < 1 && !hole);
+    const c = hole ? (lift > 0.25 ? -1 : P.s2) : edge ? P.s4 : v < -1 ? P.moon : P.u6;
+    if (c < 0) { if (!pts.has(key)) pts.set(key, -1); continue; }
+    if (pts.get(key) === undefined || pts.get(key) === -1 || c === P.s4) pts.set(key, c);
+  }
+  for (const [key, c] of pts) { if (c < 0) continue; const [X, Y] = key.split(',').map(Number); putI(X, Y, c); }
+  putI(cx, ly, P.s5); putI(cx - 1, ly, P.s4);   // the rivet
+  if (!opened && lift < 0.05 && Math.floor(t * 2.5) % 2 === 0) for (let v = -W - 1; v <= W + 1; v++) { const a = at(17, v), b = at(-5, v); putI(Math.round(a[0]), Math.round(a[1]) - 1, P.gold); putI(Math.round(b[0]), Math.round(b[1]) + 1, P.gold); }
 }
 function ebOpenLive(s) {
   const C = OPEN_CAM, F = EBF.buf; ebCopy(F, ebBase('open', s.n)); bind(F);
   const [bx, by] = canSprite(F, C, 'can76', [OPEN.c[0], 75, OPEN.c[2]], { baseRow: 166, light: (u, v) => 0.94 + 0.08 * (1 - u) - 0.12 * Math.max(0, v - 0.85) });
   const lift = s.lift, opened = s.pop >= 0, cx = bx + 37, ly = by + 5;
-  if (lift > 0) {
-    for (let i = -5; i <= 5; i++) for (let j = -1; j <= 1; j++) if (Math.abs(i) + Math.abs(j) * 3 < 6) putI(cx + i, ly + j, P.s3);
-    const hgt = Math.round(lift * 10);
-    for (let j = 0; j <= hgt; j++) for (let i = -3; i <= 3; i++) {
-      const edge = Math.abs(i) === 3 || j === hgt, ring = j > hgt - 5 && j < hgt - 1 && Math.abs(i) < 2;
-      if (Math.abs(i) === 3 && j === hgt) continue;
-      putI(cx + i, ly - j, ring ? P.void : edge ? P.s4 : i < 0 ? P.moon : P.u6);
-    }
-    putI(cx, ly, P.s5);
-  }
+  drawTab(cx, ly, opened ? 1 : lift, opened, s.t);
   if (opened) {
     for (let i = -6; i <= 4; i++) for (let j = 0; j <= 2; j++) if (Math.abs(i + 1) + (j === 1 ? 0 : 2) <= 5) putI(cx + i, ly + 2 + j, j === 1 && Math.abs(i + 1) < 4 ? P.void : P.s1);
     const ft = s.pop;
@@ -1069,7 +1090,7 @@ function ebOpenLive(s) {
       if (age < 1.15) putI(Math.round(x), Math.round(y), [EBX.a6, EBX.a5, EBX.a4][k % 3]);
     }
     if (ft < 1) ebLabel('psssht', cx + 16, ly - 20 - ft * 8, EBX.a5);
-  } else if (!s.holding) { ebArrow(cx + 28, ly - 16, 'up'); ebLabel('pull the tab up', cx + 32, ly - 15); }
+  } else if (!s.holding) { ebArrow(cx + 30, ly - 22, 'up'); ebLabel('pull the tab up', cx + 34, ly - 21); }
   return C;
 }
 function ebDrinkLive(s) {
@@ -1104,7 +1125,7 @@ function ebTossLive(s) {
     for (let k = 0; k <= 14; k++) { const u = k / 14; if (k % 2 === 0) putI(Math.round(lerp(hx, cx, u)), Math.round(lerp(hy, cy, u)), P.gold); }
     for (const [x, y] of s.dots) putI(Math.round(x), Math.round(y), P.moon);
     sprBlit(F, 'st_closed', cx, cy, 0, 0.88, 1);
-  } else if (s.ready) { const [hx, hy] = s.hand; sprBlit(F, 'st_closed', hx, hy + Math.round(Math.sin(s.t * 2.4) * 2), 0, 0.88, 1); ebRing2(hx, hy, 22, s.t); ebLabel('one throw: grab it, pull back, let go', hx + 26, hy - 26); }
+  } else if (s.ready) { const [hx, hy] = s.hand; sprBlit(F, 'st_closed', hx, hy + Math.round(Math.sin(s.t * 2.4) * 2), 0, 0.88, 1); ebRing2(hx, hy, 22, s.t); ebLabel('pull back anywhere, let go', hx + 26, hy - 26); }
   if (s.thrown) (s.thrown[4] ? sprBlitBin : sprBlit)(F, 'st_closed', s.thrown[0], s.thrown[1], s.thrown[2], 0.88, s.thrown[4] ? s.thrown[3] : 1);   // in flight in front of everything; once it drops below the rim, in the bin
   if (s.verdict) { ebLabel(s.verdict[0], EBW / 2 - measure(s.verdict[0], 'tiny') / 2, 40, s.verdict[1] ? P.g5 : P.crimson); }
   if (s.floor > 0) ebLabel('on the floor: ' + s.floor, EBW - 8, EBH - 12, P.u5, 'r');

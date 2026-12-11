@@ -85,6 +85,9 @@ export const T = {
   MONSTER_DRINK_FULL: 0.85, MONSTER_DRINK_HALF: 0.6, MONSTER_HALF_MULT: 0.5,   // share drunk: full boost / half of it / none (#61)
   MONSTER_FLUID_N: 80,            // drink particles in a can
   MONSTER_TILT_SPEED: 1.2, MONSTER_TILT_BACK: 1.0, MONSTER_TILT_MAX: 2.6,   // rad/s: hold Space to tilt, it eases back when you let go
+  MONSTER_DRAWER_LETGO: 0.25,     // #396: let go of the drawer past this share of the way and it slides open by itself
+  MONSTER_TAB_PULL_PX: 20,        // #396: scene px of drag up that lifts the tab all the way (the seal pops)
+  MONSTER_TAB_ZONE_PX: 30,        // #396: the tab's zone is the can's top third and this many scene px above it
   MONSTER_LIPS: 16,                      // px: the opening this close to his mouth = lips on the rim
   MONSTER_SWALLOW: 30, MONSTER_MOUTH_CAP: 14,   // particles per second he can swallow; what fits in his mouth before it spills
   MONSTER_FLOOR_CANS_MAX: 40,     // missed throws kept on the floor

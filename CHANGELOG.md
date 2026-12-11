@@ -3,6 +3,23 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.279.0 (2026-12-11)
+
+Goblin Fuel: wide grab zones in every step, and a real pull tab (#396; Paweł, 12:35: "it is not a skill game; doing the steps is the
+minigame"). Input and view only: seeded sims byte for byte the same.
+
+- **Zones** (each the object plus a wide margin; a drag only has to go the right way): the drawer, anywhere below the desk's front edge
+  (was 52 x 20 round the handle bar), drag down, let go past a quarter (`MONSTER_DRAWER_LETGO`, was half) and it slides open by
+  itself; the grab, anywhere in the open drawer (the front can), let go anywhere over the desk top and it snaps to its spot; the tab,
+  the can's top third or up to `MONSTER_TAB_ZONE_PX` (30) above it, a drag of `MONSTER_TAB_PULL_PX` (20, was 18) up; the toss, press
+  anywhere in the room, the pull measured from where you pressed (was 40 physics px round the hand).
+- **The tab** at a real can's proportions: 14 px wide with an 8 px ring hole, hinged on the rivet, the ring away from you, the nose
+  over the mouth; lifting turns it about the rivet; at rest a blinking gold rim. Code-drawn over the lid until Paweł redraws the can's top.
+- Hints: "drag the drawer open", "drag a can onto the desk", "pull the tab up", "pull back anywhere, let go".
+- Tests: new `test/gfzones.py` (x2 and x3, the real mouse: each step pressed at its zone's edge away from the object; the drawer let go
+  at 32% opens by itself; pressed above the desk edge nothing). `test/ebreak.py` runs through. Stills: `test/scripts/gf_stills.py`,
+  `docs/review/goblin-fuel/`.
+
 ## 0.278.0 (2026-12-11)
 
 Goblin Fuel's toss: a can in the bin is behind the bin's front (#395, found by the design chat). View only: seeded sims byte for byte the same.

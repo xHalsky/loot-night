@@ -73,6 +73,7 @@ declare module 'virtual:pagekit' {
     cables(bg: HTMLCanvasElement | null, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     ebMap: {
       drawerHandle(o: number): number[]; drawerCans(n: number): number[][]; grabAt(k: number): number[]; spot(): number[];
+      deskEdge(): number; drawerBox(): number[]; openCan(): number[];
       openTab(lift: number): number[]; lips(th: number): number[];
       toss: { bx: number; sx: number; sy: number; floor: number };
       tossToScene(x: number, y: number): number[]; sceneToToss(px: number, py: number): number[]; floorAt(x: number, z: number): number[];

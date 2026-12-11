@@ -313,13 +313,19 @@ CSS cursor); he appears only in the drink. The rules are `systems/monster.ts`, t
 the renderer's cameras say where things are on screen (`PK.ebMap`).
 1. **Drawer** (from above the desk's front edge: the mouse mat and a black gaming mouse, the keyboard's corner, a
    receipt, coins, the white mug, the ring stains on his spot; the pedestal's two drawers; the floor's planks, cables,
-   a power strip). Grab the handle and pull toward you: the drawer follows the hand, sticks for a moment, slides with
-   a wooden rasp; let go past half and it runs out with a thunk. Inside: the cans lying down, a dead gamepad,
+   a power strip). Press anywhere below the desk's front edge and drag toward you (0.279.0, #396: every step's zone is
+   the object plus a wide margin, and a drag only has to go the right way; doing the steps is the minigame, not hitting
+   them): the drawer follows the hand, sticks for a moment, slides with a wooden rasp; let go past a quarter
+   (`MONSTER_DRAWER_LETGO`) and it runs out by itself with a thunk. Inside: the cans lying down, a dead gamepad,
    batteries, a cable, a receipt.
-2. **Grab**: drag a can up out of the drawer; it turns upright on the way and lands on its spot right of the mouse
-   mat (the ring gold, then moss with a check, a tin clink). Let go short of the spot and it drops back.
+2. **Grab**: press anywhere in the open drawer (it picks the front can) and drag up; it turns upright on the way. Let go
+   anywhere over the desk top and it lands on its spot right of the mouse mat (the ring gold, then moss with a check, a
+   tin clink). Let go over the drawer and it drops back.
 3. **Open**: the whole can standing on the desk, from the front left, lit from the monitor's side: its branding in
-   view (see The can below). Pull the tab up: it creaks, then the seal pops: "psssht", acid fizz out of the mouth.
+   view (see The can below). The tab is a real can's (14 px wide, an 8 px ring, hinged on the rivet, code-drawn over the
+   lid; at rest the low camera squashes it to a sliver, so it gets a blinking gold rim). Press on the can's top third or
+   up to `MONSTER_TAB_ZONE_PX` above it and drag up about `MONSTER_TAB_PULL_PX`: it creaks, then the seal pops:
+   "psssht", acid fizz out of the mouth.
    Noise +`MONSTER_QUIET_NOISE`, one can used.
 4. **Drink** (a liquid-physics puzzle, close on him from his left, level with his glasses; the monitor at the far left
    with the game on its glass, the moonlit blinds behind him). He tips his head back (`HEAD_TILT` in
@@ -340,13 +346,14 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    full about 72% (half), easing off as his cheeks fill 80-93%, a slow feathered tilt about 90% in 6 s (full).
 5. **Toss**: from his chair, turned round: a dark corner (the window and blinds, a radiator, a low cabinet with a plant,
    a little castle and game boxes, a dragon-eye poster), the mesh bin, last nights' misses lying round it. One throw:
-   grab the can, pull back (slingshot, dashed reach), the first part of the arc shows, let go. The throw's 2D physics
+   press anywhere in the room and pull back (the pull is measured from where you pressed; slingshot, dashed reach), the first part of the arc shows, let go. The throw's 2D physics
    stands at the bin's depth (its bin on the bin, its floor on the floor), so the can keeps its size as it flies;
    last nights' misses lie at their own depths round the bin. Rigid capsules with friction and sleeping (`systems/fuelPhysics.ts`). In: Swish, Bank shot (off the wall or
    ceiling) or In off the rim; a clean or bank shot gives a little Flow (`MONSTER_SWISH_FLOW`); hard bounces add
    Noise. **A miss stays where it lands, for good**: `S.g.floorCans` keeps every missed can across nights (up to
    `MONSTER_FLOOR_CANS_MAX`), later throws land among them and knock them about, and the mess grows. Cans in the
-   bin pile up for the night. Closing the window at this step drops the can on the floor (it stays too).
+   bin pile up for the night, seen through the bin's mesh (0.278.0, #395: behind its front wires, dimmed). Closing the
+   window at this step drops the can on the floor (it stays too).
 
 **The can** is B "Chest Burst" (chosen in the design chat; canvas https://claude.ai/artifact/35VGMvUbqxQJ7eqztBALP1):
 a plum neck band with "100% GREED" in gold, an acid-green field, a gold comic burst, a crowned goblin bursting out of

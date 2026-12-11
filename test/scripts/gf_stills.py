@@ -37,7 +37,7 @@ async def main():
         await b.close()
     names = [m for m in made if m[1] == 2]
     if names:
-        S = Image.new('RGB', (810, 310 * len(names)), (20, 14, 24))
-        for i, (n, _, path) in enumerate(names): S.paste(Image.open(path).convert('RGB'), (0, i * 310))
+        S = Image.new('RGB', (810, 610 * ((len(names) + 1) // 2)), (20, 14, 24))
+        for i, (n, _, path) in enumerate(names): S.paste(Image.open(path).convert('RGB').resize((400, 300)), ((i % 2) * 410, (i // 2) * 310))
         S.save(f'{OUT}/sheet_x2.png'); print('sheet', S.size)
 asyncio.run(main())

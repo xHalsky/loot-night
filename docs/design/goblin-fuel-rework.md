@@ -151,3 +151,11 @@ Built as §4's last paragraph. The toss's bake marks each pixel of the bin's fro
 top; a can resting in the bin shows only through the holes at half light (`BIN_SEEN` 0.5 in `ebreak.js`), the wires and rim over it. The
 thrown can is drawn in front of everything until it is below the rim inside the bin. The cause: the can's depth was the camera's forward
 depth and the bake's a ray's length, so near the bin's edges the can always won.
+
+### #396, 0.279.0: the zones and the tab
+
+Built as §1 and §2. Divergences, flagged: the drawer's zone is "below the desk's front edge" anywhere in the scene (not only under the
+drawer: the pedestal, the floor), and the open drawer's zone is the part of the drawer box seen below the desk's edge. The grab is also
+placed by the old rule (dragged most of the way along its path), so a can let go over the spot's side of the drawer still lands. The
+open-hand cursor already showed over the whole scene, so nothing changed there. The tab's numbers: `TAB_P0` 14.5 degrees at rest,
+`TAB_TURN` 1.32 rad standing (in `ebreak.js`, view only).
