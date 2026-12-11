@@ -5,11 +5,11 @@
 import { pixelSprite, blit, smooth, cel, type Pt } from './pixel';
 
 export type HisFace = 'neutral' | 'guilty' | 'relief' | 'panic' | 'blush' | 'grin' | 'meh' | 'rude' | 'tired' | 'yawn' | 'asleep' | 'focused';
-export interface HimOpts { face: HisFace; back?: boolean; look?: number; headset?: boolean; jitter?: number; glow?: string; lens?: string }
+export interface HimOpts { face: HisFace; back?: boolean; turn?: 0 | 1 | 2; look?: number; headset?: boolean; jitter?: number; glow?: string; lens?: string }
 
 const C = {
   body: '#0d0d11', bodyS: '#09090c', head: '#0f0f13', headS: '#0b0b0e', hair: '#0a0a0d', hairS: '#070709', shine: '#2a2a33',
-  rim: '#2e2e38', frame: '#030304',
+  rim: '#2e2e38', frame: '#030304', warm: '#c9c3b8', cool: '#363b44',   // the lean's two lights (#381): the desk's own lightest greige and s3, so the dither keeps them
   lens: '#fbfbff', dim: '#8a8a98', off: '#34343e', fog: '#ffd9e4',
   mouth: '#e8607a', mouthD: '#5a1424', teeth: '#f4f1ea', sweat: '#a8dcff', blush: '#ff7a9a', puff: '#d8d8e0',
   set: '#141418', setS: '#0e0e11', setL: '#4fd1e8',   // the cups light up in the Zone's cyan (#49)
@@ -106,6 +106,28 @@ function headset(c: CanvasRenderingContext2D, back: boolean) {
 function figure(c: CanvasRenderingContext2D, o: HimOpts) {
   cel(c, smooth([[-15, 72], [-16, 104], [0, 110], [16, 104], [15, 72]]), C.body, C.bodyS, 1);   // neck
   cel(c, smooth(TORSO), C.body, C.bodyS, 1.2);
+  if (o.turn === 1) {   // the lean's turn (#381), mid-swivel toward the crack (picture right): the back of his head, his face turning away, one lens
+    cel(c, smooth([[33, 38], [41, 42], [40, 60], [33, 62]]), C.head, C.headS, 1);   // the far ear
+    c.save(); c.translate(20, 0); c.scale(0.5, 1); cel(c, smooth(FACE), C.head, C.headS, 1); c.restore();
+    c.save(); c.translate(-6, 0); cel(c, smooth(HAIR_BACK), C.hair, C.hairS, 1.2); c.restore();
+    c.fillStyle = C.shine; c.fillRect(-18, 4, 12, 2);
+    c.fillStyle = C.frame; c.fillRect(22, 46, 14, 10); c.fillStyle = C.lens; c.fillRect(25, 48, 9, 6);   // one lens, edge on
+    c.fillStyle = C.rim; c.fillRect(8, 49, 14, 1.5);                                                     // its arm back to his ear
+    if (o.headset) headset(c, true);
+    return;
+  }
+  if (o.turn === 2) {   // leaned at the crack (#381; the reference's read from behind): hair, one ear, the glasses' arm, a sliver of cheek;
+    // the crack's warm light on his face's edge and ear (picture right), the monitor's cool light on his back and left shoulder
+    cel(c, smooth([[33, 38], [42, 42], [41, 62], [33, 64]]), C.head, C.headS, 1);   // the near ear
+    cel(c, smooth([[30, 50], [38, 56], [37, 78], [26, 90], [24, 70]]), C.head, C.headS, 1);   // a sliver of cheek and jaw
+    cel(c, smooth(HAIR_BACK), C.hair, C.hairS, 1.2);
+    c.fillStyle = C.shine; c.fillRect(-14, 4, 12, 2); c.fillRect(6, 12, 9, 2);
+    c.fillStyle = C.rim; c.fillRect(30, 44, 12, 1.5);   // the glasses' arm over his ear
+    c.fillStyle = C.warm; c.fillRect(40, 42, 3, 20); c.fillRect(36, 60, 3, 18); c.fillRect(30, 78, 3, 10);   // the crack's light down his ear, cheek and jaw
+    c.fillStyle = C.cool; c.fillRect(-90, 132, 30, 2); c.fillRect(-60, 112, 26, 2); c.fillRect(-36, 40, 2, 30);   // the monitor on his shoulder and the back of his head
+    if (o.headset) headset(c, true);
+    return;
+  }
   if (o.back) {   // turned toward the door
     for (const s of [-1, 1]) cel(c, smooth([[s * 33, 38], [s * 41, 42], [s * 40, 60], [s * 33, 62]]), C.head, C.headS, 1);
     cel(c, smooth(HAIR_BACK), C.hair, C.hairS, 1.2);
@@ -130,11 +152,11 @@ function figure(c: CanvasRenderingContext2D, o: HimOpts) {
 /** Draws him with the top-centre of his head at (x, y), then the screen's glow on his lenses. */
 export function drawHim(c: CanvasRenderingContext2D, x: number, y: number, o: HimOpts) {
   const look = o.look ?? 0;
-  const key = `him3:${o.back ? 'b' : o.face}:${look}:${o.headset ? 1 : 0}:${o.lens ?? ''}`;
+  const key = `him3:${o.turn ? 't' + o.turn : o.back ? 'b' : o.face}:${look}:${o.headset ? 1 : 0}:${o.lens ?? ''}`;
   const sp = pixelSprite(key, W, H, cc => { cc.translate(OX, OY); cc.scale(SC, SC); figure(cc, o); }, { outline: '#3e3e4a' });
   const jx = o.jitter ?? 0;
   blit(c, sp, x - OX + jx, y - OY, 1);
-  if (o.back) return;
+  if (o.back || o.turn) return;
   const L = lensState(o.face);
   if (L.state === 'off' || L.state === 'dim') return;
   const glow = o.glow ?? 'rgba(220,232,255,';

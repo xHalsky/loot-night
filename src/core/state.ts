@@ -239,7 +239,7 @@ export interface Q4Night {
  *  away: you are not at the desk. withHer: her apartment routine pauses (she is with you). */
 /** Lean in (V12, #77): u the lean (0 the kitchen .. 1 past the mirror), slit px (24..160), the right button's closer
  *  framing, her look cycle (busy, her tell, she sees you), the red bar 0..1, the creak's last notch, how long it's on. */
-export interface LeanState { u: number; u0: number; slit: number; focus: boolean; look: 'busy' | 'tell' | 'sees'; lookT: number; bar: number; notchAt: number; t: number; safe: number }
+export interface LeanState { u: number; u0: number; to: number; drift: number; moved: number; slit: number; focus: boolean; look: 'busy' | 'tell' | 'sees'; lookT: number; bar: number; notchAt: number; t: number; safe: number }
 export interface PreState { id: string; stage: 'doing'; t: number; max: number; away: boolean; withHer: boolean; mult: number; outcome: string }
 /** The party has fallen (#234): the wipe's sequence. Its losses are in from t 0; this is only what plays. */
 export interface FallenState {

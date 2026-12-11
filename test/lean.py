@@ -41,13 +41,17 @@ async def main():
                 if await pg.evaluate("()=>document.getElementById('herArea').style.cursor") == 'grab' and (xx, yy) != (60, 120): door = (xx, yy); break
             if door: break
         check(door is not None, f'the door in the webcam ({door})')
+        # #381: leaned in, the mouse moves his head relative to where it is (LEAN_GAIN_PX CSS px for the whole lean), never mapped to the screen
+        mx = [door[0]]
+        async def lean_to(u):
+            cur = await ev("n.lean.u"); mx[0] += (u - cur) * 250; await pg.mouse.move(mx[0], door[1], steps=4); await pg.wait_for_timeout(50)
         await pg.mouse.move(*door); await pg.mouse.down(); await pg.wait_for_timeout(900)
         check(await ev("!!n.lean"), 'held past 0.6 s: leaning in')
-        await pg.mouse.move(296 + 984 * 0.64, 300); await pg.wait_for_timeout(500)
+        await pg.wait_for_timeout(900); await lean_to(0.64); await pg.wait_for_timeout(500)
         await shot('2_stop3_yoga', 400)
         check(await ev("(L.tut.cur() || {}).id") == 'lean2', 'coach mark 2 on the slit')
-        await pg.mouse.move(296 + 984 * 0.1, 300); await pg.wait_for_timeout(300)
-        await pg.mouse.move(296 + 984 * 0.64, 300); await pg.wait_for_timeout(300)
+        await lean_to(0.1); await pg.wait_for_timeout(300)
+        await lean_to(0.64); await pg.wait_for_timeout(300)
         for _ in range(6): await pg.mouse.wheel(0, -100); await pg.wait_for_timeout(400)
         check(await ev("n.lean.slit") > 64, f'the wheel: wider ({await ev("n.lean.slit")})')
         t0 = time.time(); await pg.wait_for_timeout(1000); fr = await ev("0")
@@ -68,9 +72,9 @@ async def main():
         for name, js, u in [('couch', "n.apt.activity='tv'; n.apt.room='living'; n.apt.t=10; n.apt.dur=30", 0.64), ('kitchen', "n.apt.activity='tea'; n.apt.room='kitchen'; n.apt.t=8; n.apt.dur=16", 0.1),
                             ('bath', "n.apt.activity='bath'; n.apt.room='bathroom'; n.apt.ajar=true; n.apt.t=100; n.apt.dur=140", 0.38), ('mask', "n.apt.activity='mask'; n.apt.room='bathroom'; n.apt.t=60; n.apt.dur=80; g.owned.push('mirror')", 0.84)]:
             await ev(js + "; n.apt.moving = 0; n.apt.calm = 99; n.apt.calmHard = true; 0")
-            await pg.mouse.move(*door); await pg.mouse.down(); await pg.wait_for_timeout(800)
-            await ev("n.lean.lookT = 99; 0")
-            await pg.mouse.move(296 + 984 * u, 300); await pg.wait_for_timeout(500)
+            mx[0] = door[0]; await pg.mouse.move(*door); await pg.mouse.down(); await pg.wait_for_timeout(800)
+            await ev("n.lean.lookT = 99; 0"); await pg.wait_for_timeout(900)   # it opens on the hallway and drifts to her (#381)
+            await lean_to(u); await pg.wait_for_timeout(500)
             await shot(f'6_{name}', 300)
             await pg.mouse.up(); await pg.wait_for_timeout(300)
         # the plan on the approved layout (with the mirror)

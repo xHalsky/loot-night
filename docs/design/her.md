@@ -115,10 +115,16 @@ comes into view at 6.4 s and she notices at 8.7 s (`npx tsx test/peekcrack.ts`).
 screenshots every row (`test/peek_sheet.png`).
 
 **Lean in** (fan-service steps 7 and 12, V12 #77; grid doc 7l; `src/systems/lean.ts`, the page's `lean.js`). From
-Tuesday, holding the door past `LEAN_DELAY` (0.6 s) turns the right screen into his view through the crack: one
+Tuesday, holding the door is his turn (#381, `docs/design/lean-control.md`): over `LEAN_DELAY` (0.6 s) he swivels and
+leans to the crack in the webcam while the battle slides off the right screen and the inside of the door slides in, the slit
+shut; then the slit opens to the dragged width (`LEAN_OPEN_SEC`) and the right screen is his view through the crack: one
 camera at his eye 16 cm behind the gap, a slit of her flat as wide as the door is open (`LEAN_SLIT` 24 to 160 px,
-`LEAN_SLIT_START` 64). The mouse across the right screen leans (the pointer is his head): 1 the kitchen, 2 the
-bathroom through its door, 3 the living room, then the hall mirror; the wheel opens or closes the door a notch
+`LEAN_SLIT_START` 64). Let go during the turn: a glance, it plays back; let go leaned in: back in `LEAN_OUT_SEC`. Every lean
+opens straight down the hallway (stop 2) and his head drifts to where she is (`LEAN_DRIFT_SEC`); in no room the lean reaches it
+stays on the hallway. Leaned in there is no pointer: the mouse moves his head from wherever it is, left and right, relative
+(`LEAN_GAIN_PX` CSS px for the whole lean, the same at every scale; no pointer lock), and any move takes over from the drift:
+1 the kitchen, 2 the bathroom through its door, 3 the living room, then the hall mirror; a gold "move" with two arrows under
+the slit until the player has moved his head once (banked in the settings). The wheel opens or closes the door a notch
 (`LEAN_NOTCH` 8 px; two within `LEAN_CREAK_SEC` creak, Noise +`LEAN_CREAK_NOISE`); the right button cuts to a closer
 framing (a longer lens, drawn again, never a zoom). Let go of the door and you're back. While you lean: **Eyes busy**
 (no skills, no Flow), the battle and the desk out of view; in the webcam he turns round in his chair, leaning to the

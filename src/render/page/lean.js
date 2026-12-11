@@ -7,7 +7,7 @@
 // What shows through the slit: her 16 PC-98 colours plus the desk's darks and greiges (as the webcam bake). The door's
 // leaf and frame: the desk's Graphite. Nothing is scaled: every picture is drawn at its size for this camera.
 
-const LEAN_LAST = { xl: 200, xr: 296, her: null };   // her: the sprite drawn in the last frame (src, x, y, w, h), for the tests   // the slit's edges in the last frame drawn (the coach marks point at them)
+const LEAN_LAST = { xl: 200, xr: 296, her: null, hint: null };   // her: the sprite drawn in the last frame (src, x, y, w, h), for the tests   // the slit's edges in the last frame drawn (the coach marks point at them)
 const LEAN = { f: 650, cx: 246, hy: 226, eyeZ: 21, d: 3, slit: [140, 88.4], W: 492, H: 360 };   // the gap's middle (the jamb at y 88)
 // the lean's stops (the eye's y; x stays 143): 1 the kitchen, 2 the bathroom straight down the hallway, 3 the living
 // room through the far opening and the arch, then the mirror at the far end of the lean
@@ -534,8 +534,9 @@ function drawLean(o) {
     else if (fa && fa.mode === 'rim') C.hy += H - 1 - camProj(C, TUB_RIM[0], 94.2, TUB_RIM[1]).sy;   // the bath's close-up (0.259.0): the rim on the view's bottom edge, so all of her picture shows
   }
   if (o.pano) { extra.pano = C.f > 900 ? o.pano.hi : o.pano.lo; extra.panoEye = o.pano.eye; extra.panoZ = o.pano.z; }   // the close-up samples the full picture
-  const w = Math.max(24, Math.min(160, Math.round(o.slit || 64))), xl = Math.round(LEAN.cx - w / 2), xr = xl + w;
-  LEAN_LAST.her = null;
+  // the slit as the door opens it (#381): from shut (the turn's door) to the dragged width over LEAN_OPEN_SEC, an even number of px so it opens round its middle
+  const ws = Math.max(24, Math.min(160, Math.round(o.slit || 64))), w = o.open == null ? ws : 2 * Math.round(ws * Math.max(0, Math.min(1, o.open)) / 2), xl = Math.round(LEAN.cx - w / 2), xr = xl + w;
+  LEAN_LAST.her = null; LEAN_LAST.hint = null;
   const { idx, depth, raw } = LEANBUF; idx.fill(-1); depth.fill(1e9); LEANBUF.her.fill(0); raw.fill(-1);
   const col = { idx: new Int16Array(H), depth: new Float32Array(H), mir: new Uint8Array(H), pano: new Int32Array(H), sx: 0 }, pano = LEANBUF.pano;
   const floorHit = o.grid ? new Float32Array(W * H * 2).fill(NaN) : null;
@@ -587,7 +588,8 @@ function drawLean(o) {
   ctx.putImageData(img, 0, 0);
   if (o.grid) leanGrid(ctx, C, xl, xr);
   LEAN_LAST.xl = xl; LEAN_LAST.xr = xr;
-  leanUI(ctx, o, w, xl, xr);
+  if (o.ui !== false) leanUI(ctx, o, w, xl, xr);
+  if (o.hint && o.ui !== false) leanHint(ctx, xl, xr);
   return LEAN_CANVAS;
 }
 // the mouse's lean to the eye: three stops and the mirror, with a soft detent at each
@@ -694,6 +696,16 @@ function leanUI(ctx, o, w, xl, xr) {
   st.slice(0, 4).forEach((s, k) => { const x = sx0 + k * 26; if (k < 3) text9(ctx, s.k, x, sy - 1); else { ctx.fillStyle = '#d9a69c'; ctx.fillRect(x - 1, sy - 1, 5, 6); ctx.fillStyle = '#0a0814'; ctx.fillRect(x, sy, 3, 4); } });
   const u = o.u ?? 0.38; let px = sx0; for (let k = 0; k < 3; k++) if (u > st[k].u) px = sx0 + (k + Math.min(1, (u - st[k].u) / (st[k + 1].u - st[k].u))) * 26; if (u > st[3].u) px = sx0 + 78 + Math.min(1, (u - st[3].u) / (1 - st[3].u)) * 6;
   ctx.fillStyle = '#f1a934'; ctx.fillRect(Math.round(px), sy + 6, 3, 1);
+}
+// E (#381): a gold "move" with a left and a right arrow under the slit, until the player has moved his head once. Atlas text, the
+// arrows drawn as pixels (the atlas has no arrow glyphs); gold on the lean's dark plate, no new colours.
+function leanHint(ctx, xl, xr) {
+  const g = glyphs('move', 'tiny'), cx = Math.round((xl + xr) / 2), y = LEAN.H - 40, gw = g.w, w = gw + 30, x0 = cx - (w >> 1);
+  ctx.fillStyle = '#0a0814'; ctx.fillRect(x0, y - 3, w, 13);
+  ctx.fillStyle = '#f1a934';
+  for (let k = 0; k < g.pts.length; k += 2) ctx.fillRect(x0 + 15 + g.pts[k], y + g.pts[k + 1], 1, 1);
+  for (let i = 0; i < 4; i++) { ctx.fillRect(x0 + 4 + i, y + 3 - i, 1, 1 + 2 * i); ctx.fillRect(x0 + w - 5 - i, y + 3 - i, 1, 1 + 2 * i); }   // the arrows: 4 px triangles
+  LEAN_LAST.hint = [x0, y - 3, w, 13];
 }
 // a digit in her pink (Tiny5 isn't drawn on this canvas: 3 x 5 pixel digits)
 const DIG9 = { 1: ['.x.', 'xx.', '.x.', '.x.', 'xxx'], 2: ['xx.', '..x', '.x.', 'x..', 'xxx'], 3: ['xx.', '..x', '.x.', '..x', 'xx.'] };

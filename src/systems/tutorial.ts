@@ -293,7 +293,7 @@ const TESTS: Record<string, Test> = {
   windup: { done: () => S.g.heroes.some(h => h.queued !== null), valid: () => N().enemies.some(e => (e.wind ?? 0) > 0) },
   headset: { done: () => N().headset, valid: () => N().visit.stage === 'idle' },
   lean1: { done: () => !!N().lean || N().peeking, valid: () => N().apt.activity === 'yoga' && N().visit.stage === 'idle' },
-  lean2: { done: () => { const l = N().lean; return !l || Math.abs(l.u - l.u0) > 0.2; } },
+  lean2: { done: () => { const l = N().lean; return !l || l.moved > 0.2; } },   // the player's own moves (#381), never the drift
   lean3: { done: () => !N().lean },
 };
 /** More tests from the Issues that wire their callouts (T2, T3). */

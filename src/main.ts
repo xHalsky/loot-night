@@ -72,7 +72,7 @@ import { maxHp } from './systems/stats';
 import { swapHeroes, ensureParty, hookLine, shoveLine } from './systems/positions';
 import { toggleAutocast, buyNode, respec } from './systems/tree';
 import type { NodeId } from './data/trees';
-import type { HeroId, Slot } from './core/state';
+import type { HeroId, Slot, Night } from './core/state';
 import { setRpgTip, rpgTipShown, type RpgTip } from './render/liveRpg';
 import { setPanelPtr, setFieldPtr, shakeDx, zoneLines } from './render/rpgView';
 import { canWear } from './systems/gear';
@@ -92,7 +92,8 @@ import { turnAnswer, townLocked, turnWindowUp, turnPress } from './systems/turn'
 import { lapSitAnswer, onLap } from './systems/lapsit';
 import { quipAnswer, startQuip } from './systems/asides';
 import { openPhoto, closePhoto, sendSelfie } from './systems/selfies';
-import { leanTo, leanNotch, leanFocus, leanView } from './systems/lean';
+import { setLeanTurn } from './ui/leanTurn';
+import { leanMove, leanMoved, leanNotch, leanFocus, leanView } from './systems/lean';
 import { cuddlePointer, endCuddle } from './systems/cuddle';
 import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
@@ -939,7 +940,17 @@ const leanButtons = (ev: PointerEvent) => {
   leanFocus((ev.buttons & 2) !== 0);
   if (!(ev.buttons & 1) && n.peeking) setPeeking(false);   // let go of the door (the right button may still be down)
 };
-document.addEventListener('pointermove', ev => { if (S.g.night?.lean) { leanTo((toStage(ev).x - 296) / 984); leanButtons(ev); } });
+// B (#381): leaned in, the mouse moves his head from wherever it is: relative, horizontal, in CSS px (the same feel at x2 and x3), never
+// mapped to the right screen. No pointer lock. The last x is kept on every move, so the first move after the turn is a delta, not a jump.
+let leanLastX: number | null = null;
+document.addEventListener('pointermove', ev => {
+  const n = S.g.night, dx = leanLastX == null ? 0 : ev.clientX - leanLastX; leanLastX = ev.clientX;
+  if (!n?.lean) return;
+  leanMove(dx / T.LEAN_GAIN_PX);
+  if (leanMoved()) tutFlag('leanmove');   // E: the move hint is banked once he has moved his head
+  leanButtons(ev);
+});
+window.addEventListener('blur', () => { if (S.g.night?.peeking) setPeeking(false); });   // the window lost: the door goes
 document.addEventListener('pointerdown', leanButtons, true);
 document.addEventListener('wheel', ev => { if (!S.g.night?.lean) return; ev.preventDefault(); leanNotch(ev.deltaY < 0 ? 1 : -1); }, { passive: false });
 document.addEventListener('contextmenu', ev => { if (S.g.night?.lean || S.g.night?.peeking) ev.preventDefault(); });
@@ -1412,18 +1423,42 @@ function drawSmallPieces() {
   }
   // over the right screen: away from the PC, the inspect window
   const p = ready ? n.pre : null, away = !!p && p.away && !g.paused;
-  const rs = away ? 'away' : inspectOpen && !g.paused ? 'inspect' : ready && n.lean && !g.paused ? 'lean' : '';   // lean in (#77): his view through the crack
+  leanTurnTick(ready && !g.paused ? n : null, now);
+  const rs = away ? 'away' : inspectOpen && !g.paused ? 'inspect' : ready && n.lean && !g.paused ? 'lean' : ready && leanTurn > 0 && !g.paused ? 'turn' : '';   // lean in (#77): his view through the crack; the turn (#381)
   rsSmallCanvas.style.display = rs ? 'block' : 'none';
   if (rs === 'lean') rsSmallCanvas.style.cursor = 'none'; else if (rsSmallCanvas.style.cursor === 'none') rsSmallCanvas.style.cursor = '';   // leaning, the pointer is his head (only then: the hover's pointer stays)
   if (!rs) { rsSmallHits = []; return; }
-  if (now - rsSmallAt < 33) return; rsSmallAt = now;
-  if (rs === 'lean') { const lv = leanView(t); rsSmallCtx.drawImage(PK.lean({ ...lv, art: leanArt(lv.act), refl: leanRefl(lv.act), pano: leanPano() }), 0, 0); rsSmallHits = []; return; }
+  if (rs !== 'turn' && now - rsSmallAt < 33) return; rsSmallAt = now;
+  if (rs === 'lean') { const lv = leanView(t); leanLastView = lv; rsSmallCtx.drawImage(PK.lean({ ...lv, art: leanArt(lv.act), refl: leanRefl(lv.act), pano: leanPano(), hint: leanHintOn() }), 0, 0); rsSmallHits = []; return; }
+  if (rs === 'turn') { drawLeanTurn(t); rsSmallHits = []; return; }
   const bg = now - rsSmallBg > 250 ? rsCanvas : null; if (bg) rsSmallBg = now;
   const what = p?.id === 'charge' ? 'Charging your phone' : p?.id === 'towel' ? 'Bringing her a towel' : p?.id === 'wine' ? 'Bringing her wine' : 'Away from the PC';   // the away card says why (V13)
   const r = rs === 'away'
     ? PK.away(bg, { what, left: p!.t, total: p!.max, pic: p?.id === 'towel' ? stillImage(TOWEL_ART) : p?.id === 'wine' ? stillImage(WINE_ART) : null }, t)
     : PK.inspect(bg, inspectView(), t);
   rsSmallCtx.drawImage(r.canvas, 0, 0); rsSmallHits = r.hits;
+}
+
+// ---- the lean's turn (A, #381; claude/loot-night-lean-control.md): holding the door is him turning to the crack. Over LEAN_DELAY the battle slides off
+// to the right and the inside of the door (leaf and frame, the slit shut) slides in from the left, whole grid px, in step with him in the webcam.
+// Let go early: it plays back. Let go while leaning: back in LEAN_OUT_SEC. View only: the rules' leanHold sets the way in.
+let leanTurn = 0, leanTurnAt = 0, leanLastView: ReturnType<typeof leanView> | null = null;
+function leanTurnTick(n: Night | null, now: number) {
+  const dt = leanTurnAt ? Math.min(0.1, (now - leanTurnAt) / 1000) : 0; leanTurnAt = now;
+  const want = !n ? 0 : n.lean ? 1 : n.peeking && n.leanHold > 0 ? Math.min(1, n.leanHold / T.LEAN_DELAY) : 0;
+  leanTurn = want >= leanTurn ? want : Math.max(want, leanTurn - dt / T.LEAN_OUT_SEC);
+  if (!leanTurn) leanLastView = null;
+  setLeanTurn(leanTurn); (window as unknown as { __lootnight: { leanTurn?: number } }).__lootnight.leanTurn = leanTurn;   // for the tests
+  if (leanTurn > 0 && hover.src === 'her') hover.key = '';   // turning to the crack: the door's tip goes
+}
+/** E: the gold move hint, until the player has moved his head once (banked in the settings like the shown tutorials). */
+const leanHintOn = () => !leanMoved() && !tutFlagged('leanmove') && !tutIsOff();
+function drawLeanTurn(t: number) {
+  const k = leanTurn, off = Math.round(k * 492), lv = leanLastView;
+  const door = PK.lean({ act: lv?.act ?? 'none', stage: lv?.stage ?? 0, u: lv?.u ?? T.LEAN_HALL_U, slit: lv?.slit ?? T.LEAN_SLIT_START, focus: false, mirror: 'off', look: 'busy', bar: 0, t, open: 0, ui: false });
+  rsSmallCtx.clearRect(0, 0, 492, 360);
+  rsSmallCtx.drawImage(rsCanvas, off, 0);            // the battle slides off to the right
+  rsSmallCtx.drawImage(door, off - 492, 0);          // the inside of the door slides in from the left
 }
 const smXY = (c: HTMLCanvasElement, ev: PointerEvent) => canvasXY(c, ev);
 const smHitAt = (hits: SmHit[], x: number, y: number) => hits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) ?? null;
@@ -2163,6 +2198,7 @@ function ptrOpaque(c: HTMLCanvasElement, ev: { clientX: number; clientY: number 
 }
 function ptrZone(e: Element | null, cx: number, cy: number): PtrZone {
   const ev = { clientX: cx, clientY: cy }, g = S.g, n = g.night;
+  if (n?.lean && !g.paused) return { world: 'hide', base: 'point' };   // B (#381): leaned in, no pointer anywhere; the mouse is his head
   if (!e) return { world: 'game', base: 'point' };
   if (e.closest('#debug')) return { world: 'game', base: ptrBase(ptrCss(e)).base };   // the dev panel: a tool, in the game's pointer
   // a callout (Lesson, Pointer, his thought) over anything: real life; its controls answer

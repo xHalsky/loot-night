@@ -50,8 +50,10 @@ const inMirror = () => leanMirror() !== 'off' && leanAct() === 'mask';
 
 function start() {
   const n = N(), first = !S.g.tipsSeen.includes('lean:first');
-  const u = n.apt.activity === 'tea' ? 0.1 : n.apt.activity === 'mask' ? 0.84 : n.apt.room === 'bathroom' ? 0.38 : 0.64;   // each activity opens centred on her
-  n.lean = { u, u0: u, slit: T.LEAN_SLIT_START, focus: false, look: 'busy', lookT: rand(...T.LEAN_LOOK_GAP), bar: 0, notchAt: -9, t: 0, safe: first ? T.LEAN_FIRST_SAFE_SEC : 0 };
+  // where she is: each activity's stop (C, #381: every lean opens on the hallway, then drifts there); in no room the lean reaches, the hallway
+  const to = leanAct() === 'none' ? T.LEAN_HALL_U : n.apt.activity === 'tea' ? 0.1 : n.apt.activity === 'mask' ? 0.84 : n.apt.room === 'bathroom' ? 0.38 : 0.64;
+  const u = T.LEAN_HALL_U;
+  n.lean = { u, u0: u, to, drift: to === u ? -1 : 0, moved: 0, slit: T.LEAN_SLIT_START, focus: false, look: 'busy', lookT: rand(...T.LEAN_LOOK_GAP), bar: 0, notchAt: -9, t: 0, safe: first ? T.LEAN_FIRST_SAFE_SEC : 0 };
   if (first) S.g.tipsSeen.push('lean:first');
   tutDid('lean1'); tut('lean2');   // leaning in: the door's Lesson is done (or banked, if he found it alone)
 }
@@ -67,7 +69,12 @@ export function updateLean(dt: number) {
   n.leanHold += dt;
   if (!n.lean) { if (n.leanHold >= T.LEAN_DELAY) start(); return; }
   const l = n.lean;
-  l.t += dt; l.safe = Math.max(0, l.safe - dt);
+  l.t += dt;
+  if (l.drift >= 0 && l.t >= T.LEAN_OPEN_SEC) {   // the slit is open: his head drifts to her, eased (a player's move stops it)
+    l.drift = Math.min(1, l.drift + dt / T.LEAN_DRIFT_SEC); const e = l.drift * l.drift * (3 - 2 * l.drift);
+    l.u = l.u0 + (l.to - l.u0) * e; if (l.drift >= 1) l.drift = -1;
+  }
+  l.safe = Math.max(0, l.safe - dt);
   // her glances: busy, her tell (let go now), then she looks; only from where she can see your door
   if (!canLook()) { l.look = 'busy'; l.lookT = Math.max(l.lookT, 1); }
   else {
@@ -95,8 +102,12 @@ function spotted() {
 }
 
 // ---- input (main.ts) ----
-/** The mouse across the right screen leans (0 the kitchen .. 1 past the mirror). */
-export function leanTo(u: number) { const l = N()?.lean; if (l) l.u = clamp(u, 0, 1); }
+/** The mouse moved du of the lean (relative, B): his head moves (0 the kitchen .. 1 past the mirror); the drift stops. */
+export function leanMove(du: number) { const l = N()?.lean; if (!l || !du) return; const was = l.u; l.u = clamp(l.u + du, 0, 1); l.drift = -1; l.moved += Math.abs(l.u - was); }
+/** Sets the lean outright (the tests, the dev panel); stops the drift. */
+export function leanTo(u: number) { const l = N()?.lean; if (l) { l.u = clamp(u, 0, 1); l.drift = -1; } }
+/** The player has moved his head (E's hint goes; the Lesson counts this, never the drift). */
+export const leanMoved = () => (N()?.lean?.moved ?? 0) >= T.LEAN_HINT_MOVE;
 /** The wheel: a notch wider (+1) or narrower (-1); two notches close together creak. */
 export function leanNotch(dir: number) {
   const n = N(), l = n.lean;
@@ -111,5 +122,5 @@ export function leanFocus(on: boolean) { const l = N()?.lean; if (l) l.focus = o
 /** The lean's view for the renderer. */
 export function leanView(t: number) {
   const l = N().lean!;
-  return { act: leanAct(), stage: leanStage(), u: l.u, slit: l.slit, focus: l.focus, mirror: leanMirror(), look: l.look, bar: l.bar, t };
+  return { act: leanAct(), stage: leanStage(), u: l.u, slit: l.slit, focus: l.focus, mirror: leanMirror(), look: l.look, bar: l.bar, t, open: clamp(l.t / T.LEAN_OPEN_SEC, 0, 1) };
 }

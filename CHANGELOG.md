@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.268.0 (2026-12-11)
+
+The lean's control redone: the hold is the turn, the mouse looks, it opens on the hallway, the move hint (#381; A, B, C and E of
+`claude/loot-night-lean-control.md`, copied to `docs/design/lean-control.md`). D, his hand, is #382.
+
+- **A, the turn:** holding the door, he swivels and leans to the crack in the webcam (front, mid-swivel, leaned from behind with the crack's
+  light on his ear and jaw) while the battle slides off to the right and the inside of the door slides in from the left, the slit shut, over
+  `LEAN_DELAY` in step with the rules' hold. Then the slit opens to the dragged width (`LEAN_OPEN_SEC` 0.3). Let go during the turn: a glance,
+  it plays back; let go leaned in: back in `LEAN_OUT_SEC` 0.3. View only.
+- **B, the mouse looks:** leaned in there is no pointer; horizontal mouse movement from wherever the mouse is moves his head, relative,
+  `LEAN_GAIN_PX` 250 CSS px for the whole lean (the same at x2 and x3). No pointer lock. Leaving the window lets go of the door.
+- **C:** every lean opens on stop 2 (straight down the hallway, `LEAN_HALL_U`) and drifts to her old stop over `LEAN_DRIFT_SEC` 0.5, eased;
+  in no room the lean reaches it stays on the hallway. A mouse move takes over on that frame.
+- **E:** a gold "move" with two pixel arrows under the slit until the player has moved his head once; banked in the settings (`leanmove`).
+- **The "Leaning in" Lesson** counts only the player's own moves (the drift would have done it for him).
+- **Gameplay:** the head's position feeds the mirror's x2 (the sheet mask), so on a mask night it starts about 0.5 s later. The sim bot
+  never holds the door: seeded sims byte for byte the same as 0.267.0.
+- New `test/leanctl.py` (x2 and x3); `test/lean.py` moves the head relatively now; `test/leansprites.py` opens the slit fully before its frames.
+  Stills and two GIFs in `docs/review/leanctl/`. Found on the way: #383.
+
 ## 0.267.0 (2026-12-11)
 
 Jessie's sticky note, bigger (#380; spec `claude/loot-night-note-size.md`; `docs/design/evenings.md` §3). View only.

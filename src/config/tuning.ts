@@ -103,6 +103,14 @@ export const T = {
   // Lean in (fan-service 7 and 12, V12 #77; grid doc 7l), from Tuesday: hold the door open past LEAN_DELAY and the
   // right screen is his view through the crack. Eyes busy the whole time; she can see you
   LEAN_DELAY: 0.6,
+  // The lean's control (#381; claude/loot-night-lean-control.md): holding the door is his turn (LEAN_DELAY, view only); the slit
+  // opens; every lean opens on the hallway (stop 2) and drifts to her; then the mouse looks, relative, in screen (CSS) px
+  LEAN_OUT_SEC: 0.3,              // letting go: back to the desk about twice as fast as the turn in (view only)
+  LEAN_OPEN_SEC: 0.3,             // the slit opens from shut to the dragged width (view only)
+  LEAN_HALL_U: 0.38,              // stop 2: straight down the hallway, the bathroom door ahead
+  LEAN_DRIFT_SEC: 0.5,            // then his head drifts on its own to where she is, eased; any mouse move takes over
+  LEAN_GAIN_PX: 250,              // mouse px (CSS) for the whole lean, 0 to 1
+  LEAN_HINT_MOVE: 0.06,           // a head move this big (by the player) counts as "moved": the move hint goes, banked
   LEAN_SLIT: [24, 160] as [number, number], LEAN_SLIT_START: 64, LEAN_NOTCH: 8,   // px; the wheel opens or closes it a notch
   LEAN_CREAK_SEC: 0.3, LEAN_CREAK_NOISE: 8,   // two notches this close together creak
   LEAN_LOOK_GAP: [5, 12] as [number, number],   // her next glance toward your door, while she's somewhere she can see it

@@ -56,7 +56,7 @@ async def main():
             if not door: continue
             await pg.mouse.move(*door); await pg.mouse.down(); await pg.wait_for_timeout(900)
             check(await ev("!!n.lean"), f'x{k}: leaning in')
-            await ev("g.timeScale = 0.001; n.lean.lookT = 99; n.lean.slit = 160; 0")
+            await ev("g.timeScale = 0.001; n.lean.lookT = 99; n.lean.slit = 160; n.lean.t = 9; n.lean.drift = -1; 0")   # #381: the slit fully open, no drift, so the frames are where the test puts them
             sheet = []
             for act, fr in CASES:
                 st = int(fr) - 1 if fr.isdigit() else 0
@@ -66,7 +66,8 @@ async def main():
                 if REL:
                     can = png(await pg.evaluate("()=>document.getElementById('rsSmall').toDataURL()"))[..., :3]
                     mine = sum(1 for c in can[::2, ::2].reshape(-1, 3) if tuple(c) in PAL)
-                    check(her is None and await ev("!!n.lean"), f'{act} {fr}: the rig, no sprite ({mine} px in her 24) (release)'); continue
+                    check(her is None and await ev("!!n.lean"), f'{act} {fr}: the rig, no sprite ({mine} px in her 24) (release)')
+                    continue
                 want = f'her_lean_{act}_{FILE.get((act, fr), fr)}'
                 check(look == LOOK.get(fr, 'busy') and her is not None, f'{act} {fr}: a sprite is drawn (look {look})')
                 if not her: continue
