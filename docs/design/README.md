@@ -25,6 +25,7 @@ section in place; never append "round N" notes.
 | [lean-control.md](lean-control.md) | The lean's control (#381): the hold is the turn, the mouse looks, it opens on the hallway, his hand, the move hint |
 | [her-sprites.md](her-sprites.md) | Her placeholder sprites (doorway, lean view): the sets, the shared 24 colours, which pose shows when |
 | [desk.md](desk.md) | The phone and interrupts, Excel and alt-tab, Goblin Fuel, the dog and cables, buffs |
+| [goblin-fuel-rework.md](goblin-fuel-rework.md) | Goblin Fuel reworked (2026-12-11): the grab zones, the tab, the flat toss, the drink's jaw and jet, the Trick pour; As built at the end |
 | [screen.md](screen.md) | Screen layout, the three UI flavours, art direction, audio |
 | [preemptive.md](preemptive.md) | Actions before a visit: the framework, Text her, the Raid pass, Charge; the rest planned (the smart home is desk.md's) |
 | [eye-candy.md](eye-candy.md) | Her moments: built and planned, with tone rules |

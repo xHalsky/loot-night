@@ -844,12 +844,16 @@ function roomFloorSh(h) {
   const sk = rrect(X, Z, -30, -128, 9, 22, -0.8); if (sk && Math.hypot(sk[0] - 0.5, (sk[1] - 0.5) * 1.6) < 0.5) { v = 0.46; m = M_STONE; }
   OUT.v = v * lit(h); OUT.m = m;
 }
-function binSh(h) {   // a mesh office bin: dark wire grid over the dim inside; inside, paper balls
-  const q = h.q, l = lit(h);
-  if (h.inner || h.face === 1) { OUT.v = 0.07 * l; OUT.m = M_STONE; return; }
+// #395: which pixels of the toss's bake are the bin's front (1: a wire or the rim, 2: a hole in the mesh) or its inside seen
+// through the top (3). Written as the bake casts them, so a can lying in the bin is drawn behind the front (sprBlitBin).
+const TOSS_BIN = new Uint8Array(EBW * EBH);
+function binSh(h, px, py) {   // a mesh office bin: dark wire grid over the dim inside; inside, paper balls
+  const q = h.q, l = lit(h), at = px != null ? py * EBW + px : -1;
+  if (h.inner || h.face === 1) { OUT.v = 0.07 * l; OUT.m = M_STONE; if (at >= 0) TOSS_BIN[at] = 3; return; }
   const a = Math.atan2(h.P[2] - q.o[2], h.P[0] - q.o[0]), y = h.P[1] - q.o[1];
   const mesh = (Math.abs(((a * 13) / Math.PI) % 1) < 0.18) || (y % 2.6 < 0.5), rim = y > q.L - 1.4 || y < 1.4;
   OUT.v = (rim ? 0.5 : mesh ? 0.34 : 0.1) * l; OUT.m = M_STONE;
+  if (at >= 0) TOSS_BIN[at] = rim || mesh ? 1 : 2;
 }
 function tossPrims() {
   const wood = (v0) => (h) => { OUT.m = M_UMBER; OUT.v = (h.face === 3 ? v0 + 0.06 : h.face === 5 ? v0 : v0 * 0.7) * lit(h); };
@@ -879,6 +883,20 @@ function sprBlit(F, name, x, y, rot = 0, light = 1, z = 1) {
     const k = S.a[sj * S.w + si]; if (k === 255) continue;
     const X = Math.round(x - w / 2) + i, Y = Math.round(y - h / 2) + j; if (X < 0 || Y < 0 || X >= EBW || Y >= EBH) continue;
     const n = Y * EBW + X; if (F.Z[n] < z) continue; const c = EB_RGB[k]; F.S[n] = 1; F.R[n] = (c[0] / 255) * light; F.Gc[n] = (c[1] / 255) * light; F.Bc[n] = (c[2] / 255) * light; F.Z[n] = z; F.I[n] = -1;
+  }
+}
+// a can lying in the bin (#395): behind the bin's front. Through a hole in the mesh it shows dimmed (BIN_SEEN); a wire or the
+// rim stays over it; where the bin's inside is seen through its top it shows as it is (it is in there); off the bin, as any can.
+const BIN_SEEN = 0.5;
+function sprBlitBin(F, name, x, y, rot = 0, light = 1, z = 1) {
+  const S = EB_SPR[name], w = rot % 2 ? S.h : S.w, h = rot % 2 ? S.w : S.h;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const [si, sj] = rot === 0 ? [i, j] : rot === 1 ? [j, S.h - 1 - i] : rot === 2 ? [S.w - 1 - i, S.h - 1 - j] : [S.w - 1 - j, i];
+    const k = S.a[sj * S.w + si]; if (k === 255) continue;
+    const X = Math.round(x - w / 2) + i, Y = Math.round(y - h / 2) + j; if (X < 0 || Y < 0 || X >= EBW || Y >= EBH) continue;
+    const n = Y * EBW + X, b = TOSS_BIN[n]; if (b === 1) continue;
+    if (!b && F.Z[n] < z) continue;
+    const c = EB_RGB[k], l = b === 2 ? BIN_SEEN : light; F.S[n] = 1; F.R[n] = (c[0] / 255) * l; F.Gc[n] = (c[1] / 255) * l; F.Bc[n] = (c[2] / 255) * l; F.Z[n] = z; F.I[n] = -1;
   }
 }
 function ebToss(t) {
@@ -1079,7 +1097,7 @@ function ebDrinkLive(s) {
 function ebRing2(cx, cy, r, t, idx = P.gold) { const n = Math.max(24, Math.round(r * 2.4)); for (let a = 0; a < n; a++) if (Math.floor(a / 3 + t * 4) % 2 === 0) putI(Math.round(cx + Math.cos((a / n) * 6.283) * r), Math.round(cy + Math.sin((a / n) * 6.283) * r * 0.9), idx); }
 function ebTossLive(s) {
   const C = TOSS_CAM, F = EBF.buf; ebCopy(F, ebBase('toss', s.n)); bind(F);
-  for (const [x, y, rot, light, z] of s.cans) sprBlit(F, 'st_closed', x, y, rot, light, z);
+  for (const [x, y, rot, light, z, inBin] of s.cans) (inBin ? sprBlitBin : sprBlit)(F, 'st_closed', x, y, rot, light, z);
   if (s.held) {   // the can pulled back on its band; the slingshot's reach
     const [hx, hy] = s.hand, [cx, cy] = s.held;
     if (s.ring) ebRing2(hx, hy, s.ring, s.t);
@@ -1087,7 +1105,7 @@ function ebTossLive(s) {
     for (const [x, y] of s.dots) putI(Math.round(x), Math.round(y), P.moon);
     sprBlit(F, 'st_closed', cx, cy, 0, 0.88, 1);
   } else if (s.ready) { const [hx, hy] = s.hand; sprBlit(F, 'st_closed', hx, hy + Math.round(Math.sin(s.t * 2.4) * 2), 0, 0.88, 1); ebRing2(hx, hy, 22, s.t); ebLabel('one throw: grab it, pull back, let go', hx + 26, hy - 26); }
-  if (s.thrown) sprBlit(F, 'st_closed', s.thrown[0], s.thrown[1], s.thrown[2], 0.88, s.thrown[3]);
+  if (s.thrown) (s.thrown[4] ? sprBlitBin : sprBlit)(F, 'st_closed', s.thrown[0], s.thrown[1], s.thrown[2], 0.88, s.thrown[4] ? s.thrown[3] : 1);   // in flight in front of everything; once it drops below the rim, in the bin
   if (s.verdict) { ebLabel(s.verdict[0], EBW / 2 - measure(s.verdict[0], 'tiny') / 2, 40, s.verdict[1] ? P.g5 : P.crimson); }
   if (s.floor > 0) ebLabel('on the floor: ' + s.floor, EBW - 8, EBH - 12, P.u5, 'r');
   return C;

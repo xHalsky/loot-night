@@ -15,7 +15,7 @@ import { S, type MonsterGame } from '../core/state';
 import { monsterDrawerOpen, monsterPlaced, monsterOpenCan, monsterCough, monsterDrank, monsterClank, monsterTossed } from '../systems/monster';
 import {
   type V, type Pour, type Toss, newPour, stepPour, share, inCan, holeAt, HEAD_TILT, MOUTH,
-  newToss, launch, stepToss, tossStyle, tossPoses, HAND, PULL_MAX, LAUNCH, GRAV,
+  newToss, launch, stepToss, tossStyle, tossPoses, inBinAt, HAND, PULL_MAX, LAUNCH, GRAV, BIN,
 } from '../systems/fuelPhysics';
 import { sfx } from './audio';
 
@@ -193,7 +193,7 @@ function stepThrow(g: MonsterGame, dt: number) {
   toss.bodies.forEach((b, i) => {
     if (b === toss.thrown) return;
     const j = i - binCans, p = j < 0 ? tossScene(b.x, b.y) : PK.ebMap.floorAt(b.x, -118 + MISS_Z[j % MISS_Z.length]);
-    cans.push([p[0], p[1], quarter(b.a), j < 0 ? 0.4 : 0.5, p[2]]);
+    cans.push([p[0], p[1], quarter(b.a), j < 0 ? 0.4 : 0.5, p[2], inBinAt(b.x, b.y) ? 1 : 0]);   // #395: one in the bin is drawn behind its front
   });
   const hand = tossScene(HAND[0], HAND[1]);
   let held: number[] | null = null, dots: number[][] = [], ring = 0;
@@ -209,7 +209,7 @@ function stepThrow(g: MonsterGame, dt: number) {
   const floor = toss.bodies.length - (toss.thrown ? 1 : 0) - binCans;
   return {
     cans, hand, held, dots, ring, ready: !toss.thrown && !aim && tossDone < 0,
-    thrown: th ? [th[0], th[1], quarter(toss.thrown!.a), th[2]] : null,
+    thrown: th ? [th[0], th[1], quarter(toss.thrown!.a), th[2], toss.thrown!.y > BIN.top + 2 && inBinAt(toss.thrown!.x, toss.thrown!.y) ? 1 : 0] : null,
     verdict: tossDone >= 0 ? [verdict, toss.inBin] : null, floor,
   };
 }

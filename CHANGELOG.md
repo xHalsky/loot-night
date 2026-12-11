@@ -3,6 +3,18 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.278.0 (2026-12-11)
+
+Goblin Fuel's toss: a can in the bin is behind the bin's front (#395, found by the design chat). View only: seeded sims byte for byte the same.
+
+- A can lying in the bin was drawn over the bin's front wires and rim (its depth was the camera's forward depth, the bake's a ray's
+  length, so the can won). Now the toss's bake records which pixels are the bin's front (a wire or the rim, or a hole in the mesh)
+  and which are its inside seen through the top. A can in the bin shows only through the holes, at half light (`BIN_SEEN`); the wires
+  and the rim stay over it; where the inside is seen through the top it shows as it is. The thrown can is drawn in front of everything
+  in flight and goes behind the front once it drops below the rim.
+- Stills: `docs/review/goblin-fuel/bin_before_after_x2.png`, `bin_x2.png`, `bin_x3.png` (`test/scripts/gf_stills.py bin`).
+- The Goblin Fuel rework's spec is in `docs/design/goblin-fuel-rework.md` (its As built grows with #396 to #399).
+
 ## 0.277.0 (2026-12-11)
 
 Skip intro moves to the top centre of the frame (#393; Paweł, 12:25 and 13:47: a debug button for now). View and input only: seeded sims byte for byte the same.

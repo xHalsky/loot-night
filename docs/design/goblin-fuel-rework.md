@@ -1,0 +1,153 @@
+# Loot Night: Goblin Fuel rework (the energy break) and the Trick pour
+
+**Status:** Paweł decided the asks in §0 (2026-12-11, 12:35 to 13:23). He asked for this handoff at 13:23; I took that as his OK on
+everything shown in the mockups. Everything not in §0 is my call, for his review. Precedence as always:
+`claude/loot-night-decisions.md` wins, then this doc. It replaces parts of the grid doc §7c (the Open, Drink and Toss scenes) and the
+2026-11-19 drink rules (near-mouth pour).
+
+Mockups (stills from the real renderer, patched locally; Paweł attaches them): `goblin-fuel-fix-mockups.png` (round 1),
+`-2.png`, `-3.png`, `-4.png`, `goblin-fuel-trick-pour.png`. The mock patch `goblin-fuel-mock.patch` shows how each still was drawn;
+it is a sketch behind flags, never applied as is.
+
+## 0. Paweł decided
+
+- **12:35, from play:** the can's tab is far too small (it reads as a zipper pull). Grab areas much wider in every step: press on the
+  drawer or near it, not on the handle. It is not a skill game; doing the steps is the minigame. The throw is a 2D game in a room with
+  depth, so one must change. Cans in the bin draw on top of it. In the drink he leans back more and tips his head back more.
+- **12:52:** the can starts further from the bin; zoom out to fit. The drink: his mouth opens comically wide, no lips; the player pours
+  into the open jaw and may aim from further away for fun; his head tips even further.
+- **13:02:** the throw approved (a flat stage, the longer distance). The stream follows realistic physics and is wider.
+- **13:06:** the stream widens with distance, so pours from the screen edge are hard but achievable; the parts that miss the mouth don't
+  count and drip away. The distance gives a bonus.
+- **13:15:** the bonus is a Trick pour, scored like a skating game's combo: a score building up in the hundreds and thousands, a
+  vertical gauge in Goblin Fuel's branding with 4 parts, a tier and a bonus each, and 12 hidden notches (3 a tier), each popping a
+  gamer-trash-talk callout. The bonuses are NOT the boost or the sugar crash (those are weak and get redone separately). The boys are
+  not part of it.
+- **13:21, 13:22:** the callouts as in §5c.
+
+## 1. Grab zones (every step)
+
+The rule: the zone is the whole object plus a wide margin, and a drag only has to go the right way, never to a spot.
+
+| Step | Press | Then |
+|---|---|---|
+| 1 Drawer | anywhere below the desk's front edge | drag down (toward you); past 25% of the way, let go and it slides open by itself |
+| 2 Grab | anywhere in the open drawer (picks the front can) | let go anywhere over the desk top: it snaps to its spot |
+| 3 Open | anywhere on the can's top third, or up to 30 px above it | drag up about 20 px |
+| 4 Drink | anywhere (as now) | see §3 |
+| 5 Toss | anywhere in the room | the pull is measured from where you pressed, not from the can |
+
+Today's zones for reference: the drawer's is 52 x 20 around the handle bar (narrower than the bar itself); the cans' 52 x 22 around
+each can's middle; the tab's 20 x 20; the toss's 40 physics px round the hand. The hint texts change with it: "drag the drawer
+open", "drag a can onto the desk", "pull the tab up", "pull back anywhere, let go". The open-hand cursor shows over a zone.
+
+## 2. The tab
+
+A real can's pull tab, at a real can's proportions: about 2.2 x 1.3 cm on a 5.4 cm lid, so about 14 px wide with an 8 px ring hole on
+the 72 px can, hinged on the rivet at the lid's centre; the ring end points away from you, the nose over the mouth toward you. Lifting
+turns it about the rivet (its screen height is 15 px x sin(14.5 deg + angle)); standing, it reads as a ring pull. At rest the low camera
+squashes it to a sliver, so it gets a blinking gold rim (gold = tap me now). Code-drawn over the lid until Paweł redraws the can's top.
+
+## 3. The drink
+
+**Him.** Head tilt about 1.1 rad (63 deg) back from about 0.3 now, plus a lean back in the chair of about 0.2 rad (11 deg): the whole
+body turns about the hips (about 40 cm below the neck pivot), then the head about the neck. He is framed so his head and the jaw stay in
+the scene (the mock moved him about 40 px left and 45 px down). The face points almost straight up.
+
+**The jaw.** No lips. The lower jaw (the profile's points under the mouth line) turns open about 0.75 rad (43 deg) about a hinge in
+front of the ear. Inside: dark wine, a row of teeth along the upper edge and the jaw's edge (moon), a crimson tongue low in the jaw,
+the skin's edge round the opening lit pale so it reads on his dark silhouette. Comic, wide. Closed between gulps is not needed: it
+stays open while the can is up.
+
+**The pour (gameplay change).** One click picks the can up and it follows the mouse (as now); holding Space tilts it (as now). The
+liquid leaves the hole along the can's axis at a slow pour speed (set by the tilt and the level, as the particles already do), then
+only gravity: a can pours slowly, so "far" means high above him, not across. The jet is about 5 px wide at the lip, thins as it
+speeds up, then **spreads with the distance it has fallen** (about +3 px per 100 px of fall in the mock); from the screen's edge it
+is about twice the jaw's width. The end breaks into drops; a splash in the jaw.
+
+**What counts.** Only drops that land inside the jaw's opening (a catch shape the size of the drawn opening, in place of today's
+`MOUTH` ellipse 8 x 7 and the lips distance). The rest hit his face and run off his chin and neck as drips, and fall away: spilled, with
+today's spill rules (Noise). The near-mouth snap (`MONSTER_LIPS`) goes. Swallowing and the cough stay (`MONSTER_SWALLOW`,
+`MONSTER_MOUTH_CAP`). The base boost is still the share drunk: 60% half, 85% full, as now.
+
+## 4. The toss
+
+**A flat stage.** The physics is already a flat side view at the bin's depth; the build draws last nights' misses at made-up depths
+(`MISS_Z`), which is the mismatch. The camera drops to about bin height (eye about 45 cm, about 1 deg down) so the floor is a thin
+strip and everything stands on one line. The misses lie where the physics puts them, as real bodies, and pile up by the bin.
+`MISS_Z` and `floorAt`'s depths go.
+
+**Further away.** The hand moves from physics x 272 to about 50 (about 1.5 m from the bin, twice now), the lens widens (f 486 to about
+360, the eye about 30 cm left) so both fit. The cabinet stands between, so a flat throw hits it: you lob. A full pull must reach the
+bin: raise `LAUNCH` or `PULL_MAX` until a full pull can reach the far wall; the number by hand-tested feel plus sims.
+
+**The can at this lens** is about 12 x 29 px, not 15 x 36. Sprites are never scaled: keep the 15 x 36 placeholder and flag it; Paweł
+draws the 12 x 29.
+
+**Bug (its own Issue, first):** cans in the bin draw over the bin's front mesh. Below the front rim, a can shows only through the mesh's
+holes at about half light; the wires and the rim stay in front. In flight it stays in front until it drops below the rim.
+
+## 5. The Trick pour
+
+### 5a. Scoring (all numbers in tuning.ts, start values)
+
+- Each drop caught: 25 points x the height multiplier x the combo multiplier.
+- Height: the fall from the hole to the jaw. Under 60 px x1, then x2, x3, and x4 from about 160 px. Its word under the combo: none,
+  "HIGH POUR", "SKY POUR", "WATERFALL" (with "x2" to "x4").
+- Combo: +1 for every 10 drops caught in a row, at most x8. The combo's points are live (shown under the score) until it lands.
+- **Lands:** the stream leaves the jaw for 0.5 s, the can is let go, or the can is empty. Its points go into the score.
+- **Bail:** a cough loses the live combo (its points are gone) and the multiplier restarts. Greed has a price.
+- Tiers at **1,000 / 5,000 / 12,000 / 25,000**. My aim: a perfect close pour reaches GULP; CHUG needs height; GOBLIN needs a long,
+  high, clean pour. A dev-panel slider for each threshold (dev only), so Paweł tunes it by hand; his numbers go into tuning.ts.
+
+### 5b. The look
+
+- **Score:** top left, the atlas's `headL`, gold with a void outline; the live combo under it (`tinyL`, acid, "+4,610 x6"); the
+  height word under that (`tiny`). The IN YOU bar stays, moved under them (it still decides the base boost).
+- **Gauge:** right side, 14 x 160 glass in a plum frame (void outside), the fill in the acid ramp, brighter by tier, a pale top line and a
+  highlight; gold lines between tiers; tier names to its left (dim until reached, acid while filling, gold with a check when passed); the
+  can's crown on top; "TRICK POUR" under it. The 12 notches show only as a void pixel at each glass edge.
+- **Callout:** a notch passed pops its line in `headL`, acid on a void outline with a plum shadow, mid-left of the scene, bobbing 1 px,
+  about 1.2 s; a new one replaces it. A tier reached adds its bonus line under it in gold ("GULP: SHARP EARS").
+- Colours: the can's acid ramp, plum and gold only. No new colours. Text from the atlas only (check `!`, `?`, `%`, `,`, digits in
+  `headL`).
+
+### 5c. The callouts (Paweł's words; in order, 3 a tier)
+
+| Tier | Notch 1 | Notch 2 | Notch 3 |
+|---|---|---|---|
+| 1 SIP | GG! | EZ! | NOT BAD, NOOB! |
+| 2 GULP | QQ BITCHES! | SHEESH! | 360 NO SCOPE SIP! |
+| 3 CHUG | HEADSHOT! | ABSOLUTE UNIT! | SHAKA BROOO! |
+| 4 GOBLIN | GOBLIN GOD! | TOUCH GRASS? NEVER! | 100% GREED!!! |
+
+Flagged to Paweł, kept as he asked: "QQ BITCHES!" is the game's one gendered insult, against the never-negative-about-women rule
+(2026-12-09); he may switch it to "QQ NOOBS!".
+
+### 5d. The tier bonuses (real life only; each tier keeps the ones below)
+
+1. **SIP, Hush:** this break's spills, coughs and the toss's clanks make no Noise.
+2. **GULP, Sharp ears:** her footsteps come louder and 2 s earlier, for 3 real minutes.
+3. **CHUG, Wired:** no microsleep for the rest of the night.
+4. **GOBLIN MODE, Lucky can:** a free can drops into the drawer (if there's room under `MONSTER_DRAWER`).
+
+Never RPG loot or gold. Never the boost or the crash (those are being redone separately). The end card's line says what you got:
+"TRICK POUR 18,240: CHUG. Hush, Sharp ears, Wired."
+
+## 6. Open (Paweł's)
+
+- The boost and the sugar crash are weak and too short; redone in a separate pass.
+- The toss can at 12 x 29 and the can's top with the tab (his art).
+- The exact tier thresholds, by feel, with the dev sliders.
+
+## As built (build chat)
+
+Issues #395 (the bin), #396 (zones and the tab), #397 (the toss), #398 (the drink), #399 (the Trick pour). Each section below says what
+was built and where it differs from the spec above.
+
+### #395, 0.278.0: the bin's front
+
+Built as §4's last paragraph. The toss's bake marks each pixel of the bin's front (wire or rim, or a hole) and its inside seen through the
+top; a can resting in the bin shows only through the holes at half light (`BIN_SEEN` 0.5 in `ebreak.js`), the wires and rim over it. The
+thrown can is drawn in front of everything until it is below the rim inside the bin. The cause: the can's depth was the camera's forward
+depth and the bake's a ray's length, so near the bin's edges the can always won.
