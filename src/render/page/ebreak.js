@@ -681,9 +681,12 @@ const TORSO = [[-4.4, 10.4], [0.8, 7.6], [6.6, 6.2], [12, 9.6], [19, 12], [24, 1
 function neckPoly(th) {
   const S = (p) => LN([DK.neck[0] + p[0] * DK.s, DK.neck[1] + p[1] * DK.s]);
   const J = headPt([-2.6, 3.6], th), F0 = S([-4.4, 10.4]);
-  const curve = (a, b, bow) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = [b[0] - a[0], b[1] - a[1]], n = Math.hypot(...d) || 1, c = [m[0] - (d[1] / n) * bow, m[1] + (d[0] / n) * bow], out = [];
-    for (let k = 0; k <= 8; k++) { const u = k / 8; out.push([(1 - u) * (1 - u) * a[0] + 2 * u * (1 - u) * c[0] + u * u * b[0], (1 - u) * (1 - u) * a[1] + 2 * u * (1 - u) * c[1] + u * u * b[1]]); } return out; };
-  return [...curve(J, F0, -1.2 * DK.s), ...curve(S([6.6, 6.2]), headPt([7.4, -1.4], th), -0.2 * DK.s), headPt([5.4, 1.6], th), headPt([1.4, 3.4], th)];   // the back of the neck: from the collar at the back straight up to the back of the skull, a touch hollow; it never runs outside the shirt
+  // #404 a gulp: a lump runs down the front of his throat (DKP.gulp 1 to 0 over a third of a second), out of the throat's own bow
+  const ph = 1 - (DKP.gulp || 0), lump = DKP.gulp ? 0.7 * DK.s * Math.sin(Math.PI * ph) : 0, u0 = 0.2 + 0.6 * ph;
+  const curve = (a, b, bow, bump = 0) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = [b[0] - a[0], b[1] - a[1]], n = Math.hypot(...d) || 1, c = [m[0] - (d[1] / n) * bow, m[1] + (d[0] / n) * bow], out = [];
+    const K = bump ? 16 : 8;
+    for (let k = 0; k <= K; k++) { const u = k / K, w = bump * Math.exp(-(((u - u0) / 0.12) ** 2)); out.push([(1 - u) * (1 - u) * a[0] + 2 * u * (1 - u) * c[0] + u * u * b[0] - (d[1] / n) * w, (1 - u) * (1 - u) * a[1] + 2 * u * (1 - u) * c[1] + u * u * b[1] + (d[0] / n) * w]); } return out; };
+  return [...curve(J, F0, -1.2 * DK.s, lump), ...curve(S([6.6, 6.2]), headPt([7.4, -1.4], th), -0.2 * DK.s), headPt([5.4, 1.6], th), headPt([1.4, 3.4], th)];   // the back of the neck: from the collar at the back straight up to the back of the skull, a touch hollow; it never runs outside the shirt
 }
 function polyFill(pts, fn) {   // screen-space polygon (even-odd)
   let y0 = 1e9, y1 = -1e9; for (const p of pts) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
@@ -697,7 +700,7 @@ function polyFill(pts, fn) {   // screen-space polygon (even-odd)
 // #398: how he sits for the drink (the game's pose, the same numbers as its physics, systems/fuelPhysics.ts): leaning back in the
 // chair by `lean` about his hips (HIP cm under the pivot), the whole of him moved dx, dy so his head stays in the picture, his lower
 // jaw dropped by `jaw` about its hinge. The design page's sip leaves them at 0 (the old pose).
-const DKP = { lean: 0, dx: 0, dy: 0, jaw: 0 }, DK_HIP = [6, 40], JAW_HN = [1.6, -2.6];
+const DKP = { lean: 0, dx: 0, dy: 0, jaw: 0, gulp: 0 }, DK_HIP = [6, 40], JAW_HN = [1.6, -2.6];
 const LN = (q) => {
   if (!DKP.lean && !DKP.dx && !DKP.dy) return q;
   const hx = DK.neck[0] + DK_HIP[0] * DK.s, hy = DK.neck[1] + DK_HIP[1] * DK.s, c = Math.cos(DKP.lean), s = Math.sin(DKP.lean), x = q[0] - hx, y = q[1] - hy;
@@ -709,7 +712,7 @@ const headPt = (p, th, o = [0, 0]) => { const c = Math.cos(th), s = Math.sin(th)
 // draw him: a mask first (body 1, skin 2, hair 3, ear 4), then shade it (dark, a cold rim where the monitor
 // catches the profile, a faint moon rim on the back of his head), then glasses, lips and the drop on top
 function drawHim(F, th, open, t, pose) {
-  DKP.lean = pose ? pose.lean : 0; DKP.dx = pose ? pose.dx : 0; DKP.dy = pose ? pose.dy : 0; DKP.jaw = pose ? pose.jaw : 0;
+  DKP.lean = pose ? pose.lean : 0; DKP.dx = pose ? pose.dx : 0; DKP.dy = pose ? pose.dy : 0; DKP.jaw = pose ? pose.jaw : 0; DKP.gulp = pose && pose.gulp ? pose.gulp : 0;
   const JAW = DKP.jaw;
   const MK = drawHim.MK || (drawHim.MK = new Uint8Array(EBW * EBH)); MK.fill(0);
   polyFill(TORSO.map((p) => LN([DK.neck[0] + p[0] * DK.s, DK.neck[1] + p[1] * DK.s])), (x, y) => { MK[y * EBW + x] = 1; });

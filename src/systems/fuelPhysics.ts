@@ -72,13 +72,14 @@ export interface Pour {
   x: number; y: number; a: number; held: boolean;
   drops: Drop[]; mouth: number; drunk: number; open: number; gulp: number;
   gulpAcc: number; overflow: number[]; coughCd: number; t: number; puddle: number[]; done: boolean;
-  left: number; caughtAt: number[];   // #398: drops out of the can so far (each its number); when each caught drop went in (the splash)
+  left: number; caughtAt: number[]; lastIn: number; gulps: number; gulpT: number; shown: number;   // #404 the last catch; his gulps; what the IN YOU bar shows (swallowed at the last gulp)
+    // #398: drops out of the can so far (each its number); when each caught drop went in (the splash)
   // #403 the heavy can: where the hand is (the can trails it on a spring, then swings), its speed; the outflow allowed so far (drops);
   // the next glug (s), the surge left (s), glugs so far; the last drop out (s)
   bx: number; by: number; vx: number; vy: number; sw: number; budget: number; glugIn: number; surge: number; glugs: number; lastOut: number;
 }
 export interface PourInput { held: boolean; tx: number; ty: number; tilt: boolean }
-export interface PourEvents { gulp?(): void; splash?(): void; cough?(): void; caught?(d: Drop): void; glug?(fill: number): void }
+export interface PourEvents { gulp?(k: number): void; splash?(): void; cough?(): void; caught?(d: Drop): void; glug?(fill: number): void }
 
 export function newPour(): Pour {
   const [rx, ry] = REST, drops: Drop[] = [], cols = 7;
@@ -86,7 +87,7 @@ export function newPour(): Pour {
     const lx = -15.6 + (i % cols) * 5.2 + (Math.floor(i / cols) % 2) * 1.3, ly = IN.b - 2.6 - Math.floor(i / cols) * 4.6;
     drops.push({ x: rx + lx, y: ry + ly, px: rx + lx, py: ry + ly, vx: 0, vy: 0, s: 0, t: 0 });
   }
-  return { x: rx, y: ry, a: 0, held: false, drops, mouth: 0, drunk: 0, open: 0, gulp: 0, gulpAcc: 0, overflow: [], coughCd: 0, t: 0, puddle: [], done: false, left: 0, caughtAt: [],
+  return { x: rx, y: ry, a: 0, held: false, drops, mouth: 0, drunk: 0, open: 0, gulp: 0, gulpAcc: 0, overflow: [], coughCd: 0, t: 0, puddle: [], done: false, left: 0, caughtAt: [], lastIn: -9, gulps: 0, gulpT: -9, shown: 0,
     bx: rx, by: ry, vx: 0, vy: 0, sw: 0, budget: 0, glugIn: 0, surge: 0, glugs: 0, lastOut: -9 };
 }
 /** Where the opening is in the scene, for a can at (x, y) tilted by a (clockwise, toward him). */
@@ -178,7 +179,7 @@ export function stepPour(p: Pour, dt: number, inp: PourInput, ev: PourEvents = {
   for (const d of p.drops) {
     if (d.s === 1) {
       if (!d.over && p.open > 0.4 && inPoly(G.mouth, d.x, d.y)) {
-        if (p.mouth < T.MONSTER_MOUTH_CAP) { d.s = 2; p.mouth++; p.drunk++; p.caughtAt.push(p.t); ev.caught?.(d); }
+        if (p.mouth < T.MONSTER_MOUTH_CAP) { d.s = 2; p.mouth++; p.drunk++; p.caughtAt.push(p.t); p.lastIn = p.t; ev.caught?.(d); }
         else { d.over = true; d.vx = 50; d.vy = 40; p.overflow.push(p.t); }        // too much at once: down his chin
       } else if (inPoly(G.face, d.x, d.y) || inPoly(G.jaw, d.x, d.y) || inPoly(G.neck, d.x, d.y) || inPoly(G.body, d.x, d.y)) { d.s = 3; d.t = 0; d.vx = 0; d.vy = 30; }
       else if (d.y > DESK_TOP - 2.6 && d.x < 404) { d.s = 3; d.t = 0; d.y = DESK_TOP; d.vy = 0; p.puddle.push(d.x); ev.splash?.(); }
@@ -188,7 +189,10 @@ export function stepPour(p: Pour, dt: number, inp: PourInput, ev: PourEvents = {
   // he swallows at a steady rate
   const sw = Math.min(p.mouth, T.MONSTER_SWALLOW * dt);
   p.mouth -= sw; p.gulpAcc += sw;
-  if (p.gulpAcc >= 6) { p.gulpAcc -= 6; p.gulp = 1; ev.gulp?.(); }
+  // #404 a gulp per mouthful (its tempo is the fill rate), or what's left once nothing has come in for a moment; the bar shows each gulp
+  if (p.gulpAcc >= T.MONSTER_GULP_MOUTHFUL - 1e-6 || (p.gulpAcc >= 1 && p.mouth < 1e-6 && p.t - p.lastIn >= T.MONSTER_GULP_FLUSH_SEC && p.t - p.gulpT >= 1 / 3)) {
+    p.gulpAcc = Math.max(0, p.gulpAcc - T.MONSTER_GULP_MOUTHFUL); p.gulp = 1; p.gulps++; p.gulpT = p.t; p.shown = p.drunk - p.mouth; ev.gulp?.(p.gulps - 1);
+  }
   p.gulp = Math.max(0, p.gulp - dt * 3);
   p.overflow = p.overflow.filter(x => p.t - x < 0.7); p.caughtAt = p.caughtAt.filter(x => p.t - x < 0.3);
   p.coughCd -= dt;
@@ -197,7 +201,7 @@ export function stepPour(p: Pour, dt: number, inp: PourInput, ev: PourEvents = {
     for (const d of p.drops) if (d.s === 1 && Math.hypot(d.x - MOUTH.x, d.y - MOUTH.y) < 40) { d.vx = -160 - Math.random() * 120; d.vy = -60; d.over = true; }
     ev.cough?.();
   }
-  if (!p.done && inCan(p) <= 2 && inAir(p) === 0 && p.mouth < 0.5) { p.done = true; p.held = false; }
+  if (!p.done && inCan(p) <= 2 && inAir(p) === 0 && p.mouth < 0.5) { p.done = true; p.held = false; p.shown = p.drunk; }
 }
 
 // ---------- the throw (side view) ----------

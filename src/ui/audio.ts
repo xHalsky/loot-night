@@ -181,6 +181,9 @@ interface PlayOpts { vol?: number; bus?: Bus; when?: number; lowpass?: number; j
 /** The cues started lately, newest last (for the tests: test/aojsound.py). */
 const heard: string[] = [];
 export const soundLog = (clear = false) => { const out = heard.slice(); if (clear) heard.length = 0; return out; };
+/** The same with each cue's time on the audio clock (#404: the drink's sounds over a pour). */
+const heardAt: [string, number][] = [];
+export const soundLogT = (clear = false) => { const out = heardAt.slice(); if (clear) heardAt.length = 0; return out; };
 
 /** Starts a sample cue; returns its source and gain (to stop it), or null when it is not loaded (yet). */
 function start(cue: string, o: PlayOpts = {}): { src: AudioBufferSourceNode; g: GainNode } | null {
@@ -207,6 +210,7 @@ function start(cue: string, o: PlayOpts = {}): { src: AudioBufferSourceNode; g: 
   else g.connect(dest);
   src.start(t0);
   heard.push(cue); if (heard.length > 300) heard.shift();
+  heardAt.push([cue, t0]); if (heardAt.length > 300) heardAt.shift();
   return { src, g };
 }
 
@@ -245,6 +249,35 @@ export function startAt(cue: string, k: number, offset: number, vol = 1): TimedS
 }
 /** Sets a timed source's level (a loop's fade in and out), smoothed a little. */
 export function setTimedVol(h: TimedSrc, vol: number) { if (ctx) h.gain.gain.setTargetAtTime(vol * (MIX[h.cue] ?? 0.5), ctx.currentTime, 0.03); }
+
+// ---------- the drink's fizz (#404) ----------
+
+/** Two copies of the fizz loop, the second offset and a touch faster: a steeper flow brings the second in, so the pops grow denser,
+ *  not only louder. */
+let fizzV: { src: AudioBufferSourceNode; g: GainNode }[] | null = null;
+let fizzLog = -1;
+/** Call every frame of the drink with the flow (0 = nothing comes out; 1 a steep pour; a glug's surge above it). It fades out on its own
+ *  within 0.25 s when the calls stop (the break closed, paused or left), so nothing has to remember to stop it. */
+export function fuelFizz(flow: number) {
+  const b = buffers.fuel_fizz?.[0], dest = out('game');
+  if (!ctx || !b || !dest) return;
+  if (!fizzV) {
+    const [ls, le] = loopAt.fuel_fizz ?? [0, b.duration];
+    fizzV = [0, 1].map(k => {
+      const src = ctx!.createBufferSource(); src.buffer = b; src.loop = true; src.loopStart = ls; src.loopEnd = le;
+      if (k) src.playbackRate.value = T.FUEL_FIZZ_RATE2;
+      const g = ctx!.createGain(); g.gain.value = 0; src.connect(g); g.connect(dest);
+      src.start(ctx!.currentTime, ls + k * (le - ls) * 0.5);
+      return { src, g };
+    });
+  }
+  const m = MIX.fuel_fizz ?? 0.5, f = Math.max(0, flow);
+  const lv = [Math.min(1, f / T.FUEL_FIZZ_FULL), Math.min(T.FUEL_FIZZ_DENSE[1], Math.max(0, (f - T.FUEL_FIZZ_DENSE[0]) / (1 - T.FUEL_FIZZ_DENSE[0])) * T.FUEL_FIZZ_DENSE[1])];
+  const t = ctx.currentTime;
+  fizzV.forEach((v, k) => { const gg = v.g.gain, to = lv[k] * m; gg.cancelScheduledValues(t); gg.setValueAtTime(gg.value, t); gg.linearRampToValueAtTime(to, t + 0.05); gg.setValueAtTime(to, t + 0.12); gg.linearRampToValueAtTime(0, t + 0.25); });
+  if (f > 0 && (fizzLog < 0 || t - fizzLog > 0.5)) { heard.push('fuel_fizz'); heardAt.push(['fuel_fizz', t]); fizzLog = t; }
+  if (f <= 0) fizzLog = -1;
+}
 
 // ---------- her continuous sounds (TV, kettle, shower) ----------
 
@@ -578,7 +611,12 @@ export const sfx = {
   binDrop() { play('bin') || noise(0.12, 0.12, 3500, 0.02); },
   /** #401: a can rolling on the floor: one soft tin tick of its rattle (k 0 to 1, how fast it rolls) */
   rattle(k: number) { play('tin', { vol: 0.05 + 0.2 * k, jitter: 0.18, lowpass: 1400 + 2600 * k }) || noise(0.03, 0.03 + 0.06 * k, 1800 + 2000 * k, 0); },
-  gulp() { play('gulp', { jitter: 0.05 }) || tone(160, 0.12, 'sine', 0.25, 0, 90); },
+  /** #404 his gulp, one per mouthful: the three takes in turn (k counts his gulps). */
+  gulp(k: number) { play('fuel_gulp', { variant: k }) || tone(160, 0.12, 'sine', 0.25, 0, 90); },
+  /** #404 the can's glug on a surge: higher as the can empties (left 1 = full, 0 = empty; the five glugs low to high). */
+  glug(left: number) { const n = cueVariants('fuel_glug'); if (n) play('fuel_glug', { variant: Math.min(n - 1, Math.floor((1 - left) * n)) }); },
+  /** #404 he chokes on it (the overflow): on top of everything. */
+  cough() { play('fuel_cough') || noise(0.2, 0.15, 900); },
   // the Goblin Fuel break (#61): drawer runners, the tab's pop, spills
   drawerSlide(v: number) { noise(0.07, 0.03 + v * 0.05, 700 + v * 900); },
   drawerThunk() { tone(90, 0.09, 'sine', 0.3, 0, 55); noise(0.05, 0.08, 900); },

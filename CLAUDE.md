@@ -41,6 +41,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/autopilot.ts        # reckless autopilot: present vs 40 s away (wipes, party HP)
     npx tsx test/noise.ts            # Noise by distance and masking
     npx tsx test/pour.ts             # Goblin Fuel drink: careless vs careful pours against the 60%/85% marks; a careful pour lasts 9 to 11 s, the rope reaches his jaw, the Trick score (#403)
+    npx tsx test/pourSound.ts        # the drink's sounds (#404): a careful and a held pour's cues, one glug per surge, a gulp per mouthful (at most 3 a second, faster before the cough), the bar steps on gulps, the fizz
+    python3 test/fuelsound.py        # the drink's sounds in Chrome: two real pours, the game's sound log against the rules' counts, a clip of each with its sound (docs/review/goblin-fuel/pour_sound_*.mp4)
     python3 test/scripts/gf_rope.py  # the drink's rope in Chrome: close, high and from the scene's edge, stills x2 and x3 and a GIF each (test/shots/gf/rope_*)
     npx tsx test/routes.ts           # route choice: every feature and condition, the away pick (never a map)
     npx tsx test/positions.ts        # marching order and Hixx: front and back (#318), swaps, Hook and Shove, EXECUTE by position

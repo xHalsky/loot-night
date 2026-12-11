@@ -356,8 +356,19 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    his open mouth count; the rest hit his face, run off his chin and neck and fall away (spilled; no Noise, as before).
    He swallows only `MONSTER_SWALLOW` a second and his mouth holds
    `MONSTER_MOUTH_CAP`: pour faster and it runs down his chin; enough of that at once is a cough (spray, Noise
-   +`MONSTER_COUGH_NOISE`). His cheeks puff as his mouth fills ("mmf!"), his throat bobs on each gulp. A meter shows
-   "IN YOU" with the half and full marks, and the Space key shows pressed while it tilts. When the can is empty: `MONSTER_DRINK_FULL` (85%) or more is the full
+   +`MONSTER_COUGH_NOISE`). His cheeks puff as his mouth fills ("mmf!"). **He gulps a mouthful at a time** (0.286.0, #404):
+   each `MONSTER_GULP_MOUTHFUL` drops swallowed is a gulp (at `MONSTER_SWALLOW` a second, at most 3 a second), or what is left in
+   his mouth once nothing has come in for `MONSTER_GULP_FLUSH_SEC`; so the gulps' tempo is how fast it fills him. On each gulp a lump
+   runs down the front of his throat and the meter steps up. A meter shows "IN YOU" (what he has swallowed, by gulps) with the half
+   and full marks, and the Space key shows pressed while it tilts.
+   **The sounds** (0.286.0, #404; `tools/sfx/fuel_pour.py`, synthesised placeholders Paweł may replace): no pour sound (a can's pour
+   is its glug and its fizz). The **fizz** (`fuel_fizz`, short quiet pops) plays while drops come out, following how many a second
+   (`FUEL_FIZZ_*`: two copies of the loop, the second coming in on a steep pour, so it gets denser, not only louder); the **can's
+   glug** (`fuel_glug`, five pitches) on each surge, higher as the can empties, as loud as the fizz; his **gulp** (`fuel_gulp`, three
+   takes in turn) on each gulp, a little above; the **cough** (`fuel_cough`) on the overflow, on top. Each has its own `MIX` entry
+   at the design chat's preview mix's levels (`goblin-fuel-pour-sound-preview-3.wav`).
+   - **Rejected:** a pour sound (water noise rising with the flow) and a splash in his mouth (the design chat's 16:35 list): Paweł
+     (16:44) chose the fizz and the glug instead. The busier, higher fizz (E2) and the tonal gulp (C) were tried and dropped. When the can is empty: `MONSTER_DRINK_FULL` (85%) or more is the full
    boost, `MONSTER_DRINK_HALF` (60%) or more half of it (half the time, half the Tiredness drop), less is nothing.
    How it plays (`test/pour.ts`, 0.285.0): a careful pour (tilting while fewer than 8 drops a second come out) takes
    about 10.6 s held close and gets about 96%, from high up about 11 s and 90%; a feathered tilt close about 6.7 s and

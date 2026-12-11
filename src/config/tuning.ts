@@ -114,6 +114,13 @@ export const T = {
   MONSTER_GLUG_SLOW: 0.75, MONSTER_GLUG_FAST: 0.45, MONSTER_GLUG_SEC: 0.15, MONSTER_GLUG_BOOST: 2.2, MONSTER_GLUG_SPEED: 1.35,
   MONSTER_CAN_SPRING: 11, MONSTER_CAN_DAMP: 0.55, MONSTER_SWAY_PX: [2, 4] as [number, number], MONSTER_SWAY_HIGH: 160, MONSTER_SWAY_SEC: 1.15,
   MONSTER_SWALLOW: 30, MONSTER_MOUTH_CAP: 14,   // particles per second he can swallow; what fits in his mouth before it spills
+  // #404 a gulp per mouthful: he swallows this many drops a gulp (at MONSTER_SWALLOW a second, at most 3 gulps a second), or what is
+  // left in his mouth once nothing has come in for MONSTER_GULP_FLUSH_SEC. The IN YOU bar steps on each gulp.
+  MONSTER_GULP_MOUTHFUL: 10, MONSTER_GULP_FLUSH_SEC: 0.4,
+  // #404 the fizz: how it follows the drops coming out (a smoothed rate; FUEL_FIZZ_RATE drops a second is the preview's level, 0.6,
+  // its square root above and below); the first loop full at FUEL_FIZZ_FULL, the second (denser) from DENSE[0] to DENSE[1] of the
+  // first's level at 1; the second loop a touch faster, so the two never line up.
+  FUEL_FIZZ_RATE: 8, FUEL_FIZZ_FULL: 0.6, FUEL_FIZZ_DENSE: [0.6, 0.9] as [number, number], FUEL_FIZZ_RATE2: 1.07, FUEL_FIZZ_SMOOTH: 0.15,
   MONSTER_TOSS_PULL: 62,          // the slingshot's reach, throw px (#397: was PULL_MAX in fuelPhysics.ts)
   MONSTER_TOSS_LAUNCH: 17,        // its strength: px/s per px pulled (#397: was LAUNCH 13. At 13 a full pull already reaches the far wall from the new hand, but bank shots almost vanish (2 of 1,537 pulls); 17 brings them back to the old count, test/toss.ts)
   MONSTER_FLOOR_CANS_MAX: 40,     // missed throws kept on the floor

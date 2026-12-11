@@ -3,6 +3,32 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.286.0 (2026-12-11)
+
+Goblin Fuel drink: its sounds (#404; Paweł 16:44 to 16:52, brief 18:00). No pour sound: the fizz, the can's glug, his gulp, the cough, from the
+design chat's pack (synthesised placeholders). Seeded sims byte for byte the same; `test/pour.ts` byte for byte the same as 0.285.0.
+
+- **The files** (`tools/sfx/fuel_pour.py`, the pack's sound3.py; it still writes the pack's gulp, fizz and preview mix byte for byte):
+  `fuel_fizz` (the fizz without its fades, one 3.29 s loop cut at quiet samples), `fuel_gulp_0..2` (the three takes), `fuel_glug_0..4`
+  (the five glugs of the pack's `sfx-B-can-glug.wav`, each higher), `fuel_cough` (the pack's `sfx-D-cough.wav`). The glug's and the
+  cough's recipe is not in the pack, so their WAVs are kept in `tools/sfx/fuel/` and sliced. The old `gulp` cue (2 files) is gone.
+- **The fizz** plays while drops come out, by how many a second (smoothed 0.15 s; 8 a second, a careful pour, is the preview's level):
+  two copies of the loop, the second (offset, 1.07x) coming in on a steep pour, so it gets denser. It fades out on its own within
+  0.25 s when the drink stops calling it (closed, paused, put down).
+- **The can's glug** on each surge (the rules' glug event, #403), the pitch by how much is left (five steps, low to high).
+- **A gulp per mouthful:** he gulps every `MONSTER_GULP_MOUTHFUL` 10 drops swallowed (at 30 a second: at most 3 gulps a second), or what is
+  left in his mouth after 0.4 s with nothing coming in; was every 6 drops (5 a second). Each plays the next of the three takes, sends a lump
+  down the front of his throat (a placeholder of 1 to 3 px; there was no throat bob before, though desk.md said so) and steps the IN YOU
+  bar (it shows what he has swallowed by gulps; the end shows it all).
+- **The cough** (the existing overflow cough) now has its sound, on top.
+- **Levels** (`MIX`): the preview mix's ratios on the baked files, the gulp kept at the old gulp's 0.5: `fuel_fizz` 0.79, `fuel_glug`
+  0.25 (as loud as the fizz), `fuel_gulp` 0.5 (1.6x), `fuel_cough` 0.79 (2x). For Paweł to tune by ear.
+- Tests: new `test/pourSound.ts` (a careful pour and Space held: one glug per surge, each higher; gulps at most 3 a second, 0.87 s apart
+  careful against 0.33 s in the 1.5 s before the cough; the bar moves only on a gulp; the fizz silent until the first drop, 2.5x louder
+  poured fast). New `test/fuelsound.py` (two real pours in Chrome, the game's sound log against the rules' counts, every cue decoded; clips
+  `docs/review/goblin-fuel/pour_sound_careful.mp4` and `pour_sound_held.mp4` with the page's own sound). `sound.py`: 317 files, its old
+  count failure unchanged (#394). `fueltry.py`, `gfdrink.py` pass. A still of the throat's lump: `docs/review/goblin-fuel/throat_gulp_x4.png`.
+
 ## 0.285.0 (2026-12-11)
 
 Goblin Fuel drink: one rope from a heavy, swaying, glugging can, about 10 s for a careful pour (#403; design chat 16:29 to 16:52, brief

@@ -176,6 +176,11 @@ the fall: from near the top it is about twice the mouth's width (about 70 px aga
 path from the hole now, its width the drops' spread, with the drops themselves on top. The framing shift is (-46, 45), not (-40, 45):
 at -40 the back of his head ran 1 px out of the picture. Holding Space the whole time close now reaches about 61% (was 50%).
 
+### #404, 0.286.0: the drink's sounds
+
+Paweł's 16:44 to 16:52 sounds, built: the fizz, the can's glug, his gulp, the cough, at the preview mix's levels; a gulp per mouthful
+with a lump down his throat and the IN YOU bar stepping. Details in [desk.md](desk.md), step 4.
+
 ### #403, 0.285.0: the rope, the heavy can, about 10 s
 
 The design chat's 16:29 entry, built: the jet's sideways push went (one rope), the can trails the mouse and swings, the hole lets so

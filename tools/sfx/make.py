@@ -591,16 +591,7 @@ def _can():
     write('can', can_open(0.0), 'desk')
 
 
-@cue('gulp')
-def _gulp():
-    for k in range(2):
-        D.seed(1400 + k)
-        x = np.zeros(secs(0.32))
-        place(x, D.osc(95 + 15 * k, 0.07) * D.env_exp(0.07, 0.02, 0.004), 0)
-        place(x, D.peak(D.click(0.02, 600, 2500, 0.004), 1200, 4) * 0.6, 0.03)
-        place(x, D.bubble(520 + 60 * k, 0.7, 8, 0.4), 0.05)
-        place(x, D.bubble(680 - 40 * k, 0.4, 8, 0.4), 0.12)
-        write(f'gulp_{k}', D.lp(x, 3000), 'desk')
+# his gulp is the drink's (0.286.0, #404): fuel_gulp in tools/sfx/fuel_pour.py
 
 
 @cue('fridge')
@@ -700,6 +691,9 @@ _blip.register(cue, write)
 # her question murmur (0.264.0): tools/sfx/her_ask.py
 import her_ask as _ask  # noqa: E402
 _ask.register(cue, write)
+# Goblin Fuel's drink (0.286.0, #404): the fizz, the can's glug, his gulp, the cough: tools/sfx/fuel_pour.py
+import fuel_pour as _fuel  # noqa: E402
+_fuel.register(cue, write)
 
 
 if __name__ == '__main__':

@@ -20,5 +20,9 @@ with `LOOP_PAD` of wrap-around, the same length) and `aoj_vault_drop.mp3`. It ne
 (`pip install pyloudnorm`; numba is optional, the run takes about 30 s without it). `python3 vault_music.py outdir` alone
 writes the WAVs and `vault_report.json`.
 
+`fuel_*` (Goblin Fuel's drink, #404) comes from `fuel_pour.py`: the design chat's sound3.py (`python3 fuel_pour.py outdir`
+writes its pack's gulp, fizz and preview mix byte for byte); the fizz loop and the gulps from its recipe, the glug and the cough
+sliced from the pack's own files in `fuel/` (an earlier round's, whose recipe is not in the pack).
+
 Your own recordings never go through here: put them in `src/assets/sfx/own/` (see the README there).
 Design notes: `docs/design/screen.md`, Audio.
