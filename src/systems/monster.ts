@@ -44,16 +44,17 @@ export function monsterCough() {
   const g = G();
   if (!g) return;
   const n = N();
-  n.noise = Math.min(100, n.noise + T.MONSTER_COUGH_NOISE);
-  g.feedback = '*cough cough* Too fast! (Noise)';
+  if (!g.hush) n.noise = Math.min(100, n.noise + T.MONSTER_COUGH_NOISE);   // Hush (#399): no Noise from here on this break
+  g.feedback = g.hush ? '*cough cough* Too fast!' : '*cough cough* Too fast! (Noise)';
   sfx.bad();
 }
 
 /** The can is empty: `share` of it went down. 85%+ is the full boost, 60%+ half of it, less is nothing. */
-export function monsterDrank(share: number) {
+export function monsterDrank(share: number, trick?: { score: number; tier: number; line: string }) {
   const g = G();
   if (!g || g.stage !== 'drink') return;
   g.drunk = share;
+  if (trick?.score) { g.trick = trick; toast(trick.line, '#b8e637'); }   // #399: the Trick pour's end card line
   const pct = Math.round(share * 100);
   if (share >= T.MONSTER_DRINK_FULL) { g.result = 'full'; boost(1, pct); }
   else if (share >= T.MONSTER_DRINK_HALF) { g.result = 'half'; boost(T.MONSTER_HALF_MULT, pct); }
@@ -75,7 +76,20 @@ function boost(mult: number, pct: number) {
 /** A thrown can hit something hard (Noise for loud bounces). */
 export function monsterClank(power: number) {
   const n = N();
+  if (G()?.hush) return;   // Hush (#399)
   if (power > 0.5) n.noise = Math.min(100, n.noise + T.MONSTER_CLANK_NOISE * power);
+}
+
+/** The Trick pour reached tier k (0 SIP to 3 GOBLIN MODE): its bonus, real life only (#399; never RPG loot or gold, never the boost
+ *  or the crash). SIP Hush: this break's coughs and clanks make no Noise from now. GULP Sharp ears: her footsteps come TRICK_EARS_EARLY s
+ *  earlier and TRICK_EARS_VOL louder for TRICK_EARS_SEC real s. CHUG Wired: no microsleep for the rest of the night. GOBLIN MODE Lucky
+ *  can: a can drops into the drawer, if it has room. */
+export function trickTier(k: number) {
+  const n = N(), g = G();
+  if (k === 0 && g) g.hush = true;
+  else if (k === 1) n.sharpEars = T.TRICK_EARS_SEC;
+  else if (k === 2) n.wired = true;
+  else if (k === 3 && S.g.monsters < T.MONSTER_DRAWER) S.g.monsters++;
 }
 
 /** The throw is over. `bin` and `floor` are where every can now lies (the floor ones stay for good). */

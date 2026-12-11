@@ -3,6 +3,34 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.282.0 (2026-12-11)
+
+Goblin Fuel: the Trick pour (#399; Paweł, 13:15 to 13:22). Gameplay (four real-life bonuses), but the seeded sims are byte for byte
+the same: Monday to Wednesday has no Goblin Fuel and the sim bot never pours, so it never scores.
+
+- **Scoring** (`systems/trick.ts`, `TRICK_*` in tuning.ts): 25 a drop that goes down x its height (under 60 px x1, x2 HIGH POUR, x3
+  SKY POUR, x4 WATERFALL from 160) x the combo (+1 every 10 drops, at most x8). The combo is live until it lands (0.5 s off his mouth,
+  the can let go or empty); a cough bails it (its points gone, x1 again).
+- **The gauge and the callouts:** score top left (`headL` gold), the live combo under it (`tinyL` acid, "+4,610  x6"), the height word
+  under that; the IN YOU bar moved under them. A 14 x 160 glass on the right in a plum frame, four tiers (SIP 1,000, GULP 5,000, CHUG
+  12,000, GOBLIN 25,000), the can's crown on top, TRICK POUR under it. The 12 notches (a pixel at each edge) each pop Paweł's callout once
+  and in order, big in `headL` acid on a void outline with a plum shadow, mid-left, 1.2 s, the next replacing it no sooner than 0.3 s.
+- **The bonuses**, when banked points reach a tier (each keeps the ones below): SIP Hush (this break's coughs and the toss's clanks make
+  no Noise from then on), GULP Sharp ears (her footsteps start 2 s earlier and play 1.5x louder for 180 real s), CHUG Wired (no
+  microsleep for the rest of the night), GOBLIN MODE Lucky can (a can into the drawer if under its 8). The lines banked show in gold
+  under the callout; the end card and a toast: "TRICK POUR 18,240: CHUG. Hush, Sharp ears, Wired."
+- **My calls, flagged:** (1) the notches and callouts follow the score plus the live combo; the bonuses only banked points. A feathered
+  pour keeps one combo the whole can (its pauses are under 0.5 s), so going by banked points only, the meter sat still until the can was
+  empty and all the callouts came at once. So a bail can lose a bonus the callouts already teased. (2) Hush works from the moment SIP is
+  reached, not back to the break's start. (3) A callout plays the UI click; no sound was specced. (4) "QQ BITCHES!" kept as Paweł asked
+  (flagged against the 12-09 rule).
+- **Reach** (headless, `test/pour.ts`'s pours, three seeds): close and careful about 7,500 to 8,000 (GULP); from near the top, careful,
+  11,200 to 12,200 (CHUG, just); holding Space 600 to 1,300 (often nothing: a cough bails). GOBLIN (25,000) needs about 70 drops at x4 in
+  one combo: no bot reached it. **Assumption: reachable by hand?** Paweł has the sliders.
+- Tests: new `test/trick.ts` (the score, the landing at 0.5 s, the bail, the heights, the 12 notches once each and in order, each bonus
+  in the rules, the end line). Stills (`test/scripts/gf_trick.py`, tiers lowered for the run): `docs/review/goblin-fuel/trick_*`, a GIF
+  of a high pour.
+
 ## 0.281.0 (2026-12-11)
 
 Goblin Fuel's drink: he leans back, his jaw drops, the pour is a real jet that widens with its fall (#398; Paweł, 12:35 to 13:06).

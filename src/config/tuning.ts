@@ -92,6 +92,13 @@ export const T = {
   // drops (rad, about its hinge); all of him moved [x, y] scene px so his head and the jaw stay in the picture. The jet: each drop
   // leaves the hole along the can, then falls, pushed sideways a little (its own, never a die), so it spreads with its fall (MONSTER_LIPS, the near-mouth snap, went)
   MONSTER_HEAD_TILT: 1.1, MONSTER_LEAN: 0.2, MONSTER_JAW: 0.75, MONSTER_DRINK_SHIFT: [-46, 45] as [number, number],
+  // #399: the Trick pour. Points a drop that goes down, x its height (fell under TRICK_HEIGHTS[0] px x1, then x2, x3, x4 from the
+  // last), x the combo (+1 every TRICK_COMBO_STEP drops, at most TRICK_COMBO_MAX); a combo lands after TRICK_LAND_SEC off his mouth;
+  // the four tiers (dev-only sliders, Paweł tunes them by hand); Sharp ears' length (real s), how much earlier and louder her steps come
+  TRICK_DROP: 25, TRICK_HEIGHTS: [60, 110, 160] as [number, number, number], TRICK_COMBO_STEP: 10, TRICK_COMBO_MAX: 8, TRICK_LAND_SEC: 0.5,
+  TRICK_TIERS: [1000, 5000, 12000, 25000] as [number, number, number, number],
+  TRICK_CALL_SEC: 1.2, TRICK_CALL_NEXT_SEC: 0.3,   // a callout's time on screen; the soonest the next replaces it
+  TRICK_EARS_SEC: 180, TRICK_EARS_EARLY: 2, TRICK_EARS_VOL: 1.5,
   MONSTER_JET_SPREAD: 280, MONSTER_POUR_SPEED: 90,   // px/s/s: the jet's sideways spread (an acceleration: it widens with the fall); px/s: a drop leaves the hole this fast along the can (a full can; 60% of it nearly empty)
   MONSTER_SWALLOW: 30, MONSTER_MOUTH_CAP: 14,   // particles per second he can swallow; what fits in his mouth before it spills
   MONSTER_TOSS_PULL: 62,          // the slingshot's reach, throw px (#397: was PULL_MAX in fuelPhysics.ts)

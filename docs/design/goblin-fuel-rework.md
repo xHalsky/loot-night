@@ -175,3 +175,12 @@ at 40 to 560 px/s and no jet formed); the spread is a sideways acceleration per 
 the fall: from near the top it is about twice the mouth's width (about 70 px against about 35), close about 6 px. The drawn jet is the
 path from the hole now, its width the drops' spread, with the drops themselves on top. The framing shift is (-46, 45), not (-40, 45):
 at -40 the back of his head ran 1 px out of the picture. Holding Space the whole time close now reaches about 61% (was 50%).
+
+### #399, 0.282.0: the Trick pour
+
+Built as §5. Calls, flagged: the notches and their callouts follow the score plus the live combo, the tier bonuses only banked points (a
+feathered pour is usually one combo for the whole can, so the meter would otherwise sit still and every callout pop at the end); the live
+combo shows on the gauge as a checker of the same acid over the banked fill (no new colour); a callout replaces the last no sooner than
+0.3 s, so a run of notches is not lost; when several tiers bank at once, their gold lines stack. Hush starts when SIP is reached.
+Sharp ears: 2 s earlier and 1.5x louder (`TRICK_EARS_*`); for her socks or fluffy socks the far stage stays silent as before. Headless
+reach: close and careful about 8,000 (GULP), high and careful about 12,000 (CHUG), GOBLIN not reached by the bot.

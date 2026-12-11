@@ -230,7 +230,7 @@ function setHtml(id: string, html: string) {
   if (cache.get(id) === html) return;
   cache.set(id, html);
   el(id).innerHTML = html;
-  if (id.startsWith('dbg')) { if (id === 'dbgBody') { filterSfx(); syncLeanGain(); } return; }   // The dev panel is plain text in the system font
+  if (id.startsWith('dbg')) { if (id === 'dbgBody') { filterSfx(); syncLeanGain(); syncTrickTiers(); } return; }   // The dev panel is plain text in the system font
   atlasize(el(id), 'tiny');   // #247: the browser draws no text; each word is a canvas cut from the atlas
 }
 
@@ -2185,7 +2185,20 @@ function syncLeanGain() {
   s.min = String(T.LEAN_GAIN_RANGE[0]); s.max = String(T.LEAN_GAIN_RANGE[1]); s.value = String(leanGainPx());
   const v = document.getElementById('dbgLeanGainV'); if (v) v.textContent = leanGainPx() + ' px';
 }
-if (import.meta.env.DEV) document.addEventListener('input', ev => { const t = ev.target as HTMLInputElement; if (t.id === 'dbgLeanGain') { setLeanGainPx(Number(t.value)); syncLeanGain(); } });
+/** #399: the Trick pour's tier sliders (dev only), live; each kept between its neighbours. */
+function syncTrickTiers() {
+  for (let k = 0; k < 4; k++) {
+    const s = document.getElementById('dbgTrick' + k) as HTMLInputElement | null; if (!s) return;
+    if (document.activeElement !== s) s.value = String(T.TRICK_TIERS[k]);
+    const v = document.getElementById('dbgTrick' + k + 'V'); if (v) v.textContent = T.TRICK_TIERS[k].toLocaleString('en-US');
+  }
+}
+if (import.meta.env.DEV) document.addEventListener('input', ev => {
+  const t = ev.target as HTMLInputElement;
+  if (t.id === 'dbgLeanGain') { setLeanGainPx(Number(t.value)); syncLeanGain(); }
+  const m = /^dbgTrick(\d)$/.exec(t.id);
+  if (m) { const k = Number(m[1]), TT = T.TRICK_TIERS, lo = k ? TT[k - 1] + 100 : 100, hi = k < 3 ? TT[k + 1] - 100 : 60000; TT[k] = Math.max(lo, Math.min(hi, Number(t.value))); syncTrickTiers(); }
+});
 document.addEventListener('input', ev => { const t = ev.target as HTMLElement; if (t.id === 'dbgSfxFilter') { sfxFilter = (t as HTMLInputElement).value; filterSfx(); } });
 /** Force the next drawDebug to rebuild (a click on a tab or a switch shows at once, not DEBUG_LIVE_SEC later). */
 const dbgNow = () => { dbgLiveAt = -1e9; };

@@ -93,6 +93,7 @@ export function startVisit(woken = false, kind?: VisitKind) {
   if (v.kind === 'night') v.from = 'night';   // the hoodie outfit
   v.feet = herLook(v.from ?? 'tv').feet;   // what's on her feet: her footsteps (#90)
   const st = stepsFor(v.feet as Feet); if (st.early) v.t += st.early;   // slippers: heard earlier
+  if ((N().sharpEars ?? 0) > 0) v.t += T.TRICK_EARS_EARLY;   // Sharp ears (#399, the Trick pour's GULP): heard earlier too
   v.safe = !woken && !!N().firstSafe && v.kind === N().firstSafe; if (v.safe) N().firstSafe = '';
   v.lean = v.kind === 'peek' && !woken && !v.fake && moodZone(N().mood) === 'green' && chance(T.LEAN_CHANCE);
   v.lapSit = v.kind === 'chat' && !woken && !v.fake && on('lapSit') && S.g.goodwill >= T.LAP_GOODWILL;   // the lap sit (#86): she hums as for a chat
@@ -117,7 +118,7 @@ function telegraphSounds(dt: number) {
   if (stepTimer <= 0) {
     stepTimer = slow ? 0.8 : 0.45;
     const loud = (v.stage === 'hall' ? 0.7 : v.stage === 'passing' ? 0.25 : 0.35) * (slow ? 0.6 : 1);
-    sfx.step(loud * sealSteps() * st.vol);   // the door seal muffles her steps too; slippers louder, socks quieter
+    sfx.step(loud * sealSteps() * st.vol * ((n.sharpEars ?? 0) > 0 ? T.TRICK_EARS_VOL : 1));   // Sharp ears (#399): louder   // the door seal muffles her steps too; slippers louder, socks quieter
     if (n.headset && hasLife('earplugs')) sfx.stepClear(loud);   // Earplugs of Peace: the steps come through the headset
     if (hearsHallway()) { n.apt.heard = 'hallway'; n.apt.heardWhat = 'STEPS'; n.apt.heardAt = n.threat; }
   }
@@ -134,6 +135,7 @@ export function updateVisits(dt: number) {
   const n = N();
   const v = n.visit;
   n.scare = Math.max(0, n.scare - dt);
+  if (n.sharpEars) n.sharpEars = Math.max(0, n.sharpEars - dt);   // Sharp ears (#399): real seconds, like her visits
   const amb = aptAmbience();
   ambience(amb?.cue ?? null, amb?.room, amb?.level);   // her TV, kettle or shower, while she is at it
   updatePromises();                  // "Ten minutes, promise" comes due (0.229.0)

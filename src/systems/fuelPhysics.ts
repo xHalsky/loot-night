@@ -67,7 +67,7 @@ export function inPoly(pts: V[], x: number, y: number) {
 const PD = 5.2;                                    // particle spacing
 
 /** s: 0 in the can, 1 in the air, 2 swallowed, 3 spilled. */
-export interface Drop { x: number; y: number; px: number; py: number; vx: number; vy: number; s: 0 | 1 | 2 | 3; t: number; over?: boolean; k?: number; lt?: number; sx?: number; sy?: number }
+export interface Drop { x: number; y: number; px: number; py: number; vx: number; vy: number; s: 0 | 1 | 2 | 3; t: number; over?: boolean; k?: number; lt?: number; ly?: number; sx?: number; sy?: number }
 export interface Pour {
   x: number; y: number; a: number; held: boolean;
   drops: Drop[]; mouth: number; drunk: number; open: number; gulp: number;
@@ -96,7 +96,7 @@ export const inAir = (p: Pour) => p.drops.reduce((k, d) => k + (d.s === 1 ? 1 : 
 /** A drop leaves the can (#398): it flies, with a small sideways push across the can's axis (the same for that drop every time, from its
  *  place in the can: never a die), so the jet spreads as it falls, wider the further it falls. */
 function leave(p: Pour, d: Drop, dt: number) {
-  d.s = 1; d.k = p.left++; d.lt = p.t;
+  d.s = 1; d.k = p.left++; d.lt = p.t; d.ly = d.y;
   // out along the can's axis at a slow pour speed (fuller pours a little faster), plus the drop's own sideways push; the fluid's
   // slosh no longer throws it (it threw drops out at 40 to 560 px/s, a fan nobody could aim from high up)
   const fill = inCan(p) / p.drops.length, v = T.MONSTER_POUR_SPEED * (0.6 + 0.4 * fill);

@@ -12,7 +12,8 @@
 import { PK } from 'virtual:pagekit';
 import { T } from '../config/tuning';
 import { S, type MonsterGame } from '../core/state';
-import { monsterDrawerOpen, monsterPlaced, monsterOpenCan, monsterCough, monsterDrank, monsterClank, monsterTossed } from '../systems/monster';
+import { monsterDrawerOpen, monsterPlaced, monsterOpenCan, monsterCough, monsterDrank, monsterClank, monsterTossed, trickTier } from '../systems/monster';
+import { type Trick, newTrick, trickCatch, trickTick, trickBail, trickLand, trickLine, gaugeAt, CALLOUTS, TIER_LINE, HEIGHT_WORDS } from '../systems/trick';
 import {
   type V, type Pour, type Toss, newPour, stepPour, share, inCan, holeAt, MOUTH, DRINK_OFF, drinkPose, drinkGeom,
   newToss, launch, stepToss, tossStyle, tossPoses, inBinAt, HAND, CAB, CR, GRAV, BIN,
@@ -40,6 +41,8 @@ let carry = false, grabK = 0, placedT = -1;
 let tab = 0, tabHold: { y0: number; l0: number } | null = null, popT = -1, creakCd = 0;
 // 4 the drink
 let pour: Pour = newPour(), doneT = -1, splashCd = 0, lastA = 0, slosh = 0.4;
+// #399 the Trick pour: its score, and the callout on screen (the notch's line, the tier's bonus line, when it popped) with what waits
+let trick: Trick = newTrick(), call: { text: string; tier: string; t: number } | null = null, tierUp: { text: string; t: number } | null = null, callNow = 0;
 // 5 the throw
 let toss: Toss = newToss([]), aim: V | null = null, aimFrom: V = [0, 0], tossDone = -1, verdict = '', clankCd = 0, binCans = 0;
 
@@ -49,7 +52,7 @@ function reset(g: MonsterGame) {
   tab = 0; tabHold = null; popT = -1;
 }
 function enterStage(stage: string) {
-  if (stage === 'drink') { pour = newPour(); doneT = -1; lastA = 0; slosh = 0.4; }
+  if (stage === 'drink') { pour = newPour(); doneT = -1; lastA = 0; slosh = 0.4; trick = newTrick(); call = null; tierUp = null; }
   if (stage === 'toss') {
     const bin = S.g.night?.bin ?? []; binCans = bin.length;
     // #397: the cabinet is a body now; a miss an older save keeps where the cabinet stands lies on the floor beside it instead
@@ -157,11 +160,19 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
   stepPour(pour, dt, { held: pour.held, tx: Math.max(ptr.x - ox, MOUTH.x - 230), ty: ptr.y - oy, tilt: tilting }, {
     gulp: () => sfx.gulp(),
     splash: () => { if (splashCd <= 0) { sfx.splash(); splashCd = 0.12; } },
-    cough: () => monsterCough(),
+    cough: () => { monsterCough(); trickBail(trick); },   // #399: a cough bails the combo
+    caught: d => trickCatch(trick, d.y - (d.ly ?? d.y), pour.t),
   });
   splashCd -= dt;
-  if (pour.done && doneT < 0) doneT = 0;
-  if (doneT >= 0) { doneT += dt; if (doneT > 1.3 && g.stage === 'drink') monsterDrank(share(pour)); }
+  trickTick(trick, pour.t, pour.held, inCan(pour) === 0);
+  if (pour.done && doneT < 0) { doneT = 0; trickLand(trick); }
+  // the notches passed and tiers reached: each tier's bonus at once (the rules), each notch's callout in turn (a new one replaces it)
+  callNow += dt;
+  if (trick.tiers.length) { const lines: string[] = []; while (trick.tiers.length) { const k = trick.tiers.shift()!; trickTier(k); lines.push(TIER_LINE[k]); } tierUp = { text: lines.join('\n'), t: callNow }; }   // banked: its bonus, its gold line
+  if (trick.calls.length && (!call || callNow - call.t >= T.TRICK_CALL_NEXT_SEC)) { const k = trick.calls.shift()!; call = { text: CALLOUTS[k], tier: '', t: callNow }; sfx.click(); }
+  if (call && callNow - call.t > T.TRICK_CALL_SEC) call = null;
+  if (tierUp && callNow - tierUp.t > T.TRICK_CALL_SEC * 1.5) tierUp = null;
+  if (doneT >= 0) { doneT += dt; if (doneT > 1.3 && g.stage === 'drink') monsterDrank(share(pour), { score: trick.score, tier: trick.tier, line: trickLine(trick) }); }
   slosh += (Math.min(2.6, 0.4 + (Math.abs(pour.a - lastA) / Math.max(dt, 1e-3)) * 0.9) - slosh) * Math.min(1, dt * 6); lastA = pour.a;
   const a = pour.a, top: V = [pour.x + 41 * Math.sin(a) + ox, pour.y - 41 * Math.cos(a) + oy];   // the lid's centre (the physics' hole is on its lower edge)
   // #398: the drops in the air with their number (the order they left) and how long they've flown: the renderer draws the jet through them
@@ -186,7 +197,9 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
     th: T.MONSTER_HEAD_TILT, pose: drinkPose(pour.open), open: pour.open > 0.4, top, phi: a, fill: inCan(pour) / pour.drops.length, slosh, air, spill, ring, hint, space: tilting,
     pouring: lastOut >= 0 && pour.t - lastOut < 0.12, splash: pour.caughtAt.length, jet: T.MONSTER_JET_SPREAD, pourV: T.MONSTER_POUR_SPEED * (0.6 + 0.4 * inCan(pour) / pour.drops.length),
     pct, half: Math.round(T.MONSTER_DRINK_HALF * 100), full: Math.round(T.MONSTER_DRINK_FULL * 100),
-    verdict: doneT >= 0 ? [`${pct}%: ${fu ? 'FULL BOOST' : hf ? 'HALF A BOOST' : 'NO BOOST'}`, fu ? 'full' : hf ? 'half' : 'none'] : null,
+    verdict: doneT >= 0 ? [`${pct}%: ${fu ? 'FULL BOOST' : hf ? 'HALF A BOOST' : 'NO BOOST'}`, fu ? 'full' : hf ? 'half' : 'none', trickLine(trick)] : null,
+    trick: { score: trick.score, live: trick.live, mult: trick.mult, height: trick.live ? (HEIGHT_WORDS[trick.height - 1] ? `${HEIGHT_WORDS[trick.height - 1]} x${trick.height}` : '') : '', fill: gaugeAt(trick.score), fillLive: gaugeAt(trick.score + trick.live), tier: trick.tier, notch: trick.notch,
+      call: call ? call.text : '', tierUp: tierUp ? tierUp.text : '' },
   };
 }
 function stepThrow(g: MonsterGame, dt: number) {
@@ -248,6 +261,8 @@ export function monsterView() {
 // Test hooks (playtest scripts): the physics, and where a physics or scene point is on the page's right screen.
 const W = window as unknown as Record<string, unknown>;
 W.__lnThrow = (vx: number, vy: number) => { if (toss.thrown || tossDone >= 0) return false; aim = [-vx / LAUNCH(), -vy / LAUNCH()]; throwCan(); return true; };
+W.__lnTrick = () => ({ ...trick, calls: [...trick.calls], call: call?.text ?? '' });
+W.__lnTrickTiers = (t: [number, number, number, number]) => { T.TRICK_TIERS.splice(0, 4, ...t); return [...T.TRICK_TIERS]; };   // the stills and tests (the dev panel's sliders do this by hand)
 W.__lnFluid = () => ({ mouth: drinkGeom(1).mouth, head: [...drinkGeom(1).face, ...drinkGeom(1).jaw], pose: drinkPose(1), off: DRINK_OFF, drunk: pour.drunk, inCan: inCan(pour), held: pour.held, a: pour.a, x: pour.x, y: pour.y, mx: MOUTH.x, my: MOUTH.y });
 W.__lnToss = () => ({ bodies: toss.bodies.length, thrown: toss.thrown ? { x: toss.thrown.x, y: toss.thrown.y, asleep: toss.thrown.asleep } : null, done: tossDone, verdict });
 W.__lnEb = () => ({ drawer, drawerTo, grabK, tab, popT, deskEdge: PK.ebMap.deskEdge(), drawerBox: PK.ebMap.drawerBox(), openCan: PK.ebMap.openCan(), handle: PK.ebMap.drawerHandle(drawer), cans: PK.ebMap.drawerCans(cansInDrawer()), spot: PK.ebMap.grabAt(1), tabAt: PK.ebMap.openTab(tab), drinkOff: drinkOff(), hand: tossScene(HAND[0], HAND[1]) });

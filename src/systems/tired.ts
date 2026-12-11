@@ -34,7 +34,7 @@ export function updateTired(dt: number, clockDelta: number) {
   // Microsleeps.
   const b = n.blink;
   if (b.state === 'open') {
-    if (n.tired >= T.TIRED_MICROSLEEP && n.boost <= 0) {
+    if (n.tired >= T.TIRED_MICROSLEEP && n.boost <= 0 && !n.wired) {   // Wired (#399, the Trick pour's CHUG): none for the rest of the night
       b.nextIn -= dt;
       if (b.nextIn <= 0) { b.state = 'closing'; b.lid = 0; }
     }

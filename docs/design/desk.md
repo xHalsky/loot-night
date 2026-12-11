@@ -352,6 +352,17 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    How it plays (`test/pour.ts`, 0.281.0): held close, a slow feathered tilt about 94% (full), tilting until his mouth is
    nearly full about 78% (half), holding Space the whole time about 61% (half); held near the picture's top, led a
    little, the feathered tilt about 77%, holding Space about 53%.
+   **The Trick pour** (0.282.0, #399; `systems/trick.ts`, numbers `TRICK_*`): the pour is scored like a skating game's
+   combo. Each drop that goes down: `TRICK_DROP` (25) x its height (the fall from the hole: under 60 px x1, then x2
+   HIGH POUR, x3 SKY POUR, x4 WATERFALL from 160) x the combo (+1 every 10 drops, at most x8). The combo's points are
+   live (shown under the score) until it lands (0.5 s off his mouth, the can let go or empty) and go into the score; a
+   cough bails it (the live points are gone). A gauge on the right in the can's colours climbs four tiers (SIP 1,000,
+   GULP 5,000, CHUG 12,000, GOBLIN 25,000; dev-only sliders), the live combo shown as a checker over the banked fill;
+   its 12 hidden notches each pop one of Paweł's callouts once, in order, as the live combo passes them. A tier's
+   bonus comes when banked points reach it, real life only: SIP Hush (this break's coughs and clanks make no Noise from
+   then), GULP Sharp ears (her footsteps 2 s earlier and 1.5x louder for 3 real minutes), CHUG Wired (no microsleep for
+   the rest of the night), GOBLIN MODE Lucky can (a can into the drawer if it has room). The end card's line and a
+   toast: "TRICK POUR 18,240: CHUG. Hush, Sharp ears, Wired." Never RPG loot or gold; never the boost or the crash.
 5. **Toss**: from his chair, turned round, low, at the bin's height (0.280.0, #397: one flat stage, the camera 45 cm up,
    1 degree down, f 360; it was 115 cm up looking down into a room in depth): a dark corner (the window and blinds, a
    radiator, a low cabinet with a plant, a little castle and game boxes, a dragon-eye poster), the mesh bin, last nights'

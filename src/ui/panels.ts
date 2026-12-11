@@ -221,7 +221,8 @@ export function debugParts(): { tabs: string; live: string; body: string } {
       + sec('Her asks', `${btn('dbgAsk', 'Towel', 'towel')}${btn('dbgAsk', 'Wine', 'wine')}${btn('dbgSelfie', 'Selfie')}`)
       + sec('Phone', `${btn('dbgMom', 'Mom')}${btn('dbgBoss', 'Boss')}${btn('dbgCall', 'Courier', 'courier')}${btn('dbgCall', 'Boys', 'friends')}`)
       + sec('Home', btn('dbgDog', 'Dog'))
-      + (import.meta.env.DEV ? sec('Lean-in gain (#390, dev only)', '<input id="dbgLeanGain" type="range" step="10"> <span id="dbgLeanGainV"></span><p class="dim">Mouse CSS px for the whole lean. Bigger is slower. The number goes into tuning.ts (LEAN_GAIN_PX).</p>') : '') : '';
+      + (import.meta.env.DEV ? sec('Lean-in gain (#390, dev only)', '<input id="dbgLeanGain" type="range" step="10"> <span id="dbgLeanGainV"></span><p class="dim">Mouse CSS px for the whole lean. Bigger is slower. The number goes into tuning.ts (LEAN_GAIN_PX).</p>') : '')
+      + (import.meta.env.DEV ? sec('Trick pour tiers (#399, dev only)', [0, 1, 2, 3].map(k => `<div>${['SIP', 'GULP', 'CHUG', 'GOBLIN'][k]} <input id="dbgTrick${k}" type="range" min="100" max="60000" step="100"> <span id="dbgTrick${k}V"></span></div>`).join('') + '<p class="dim">Points for each tier, live. The numbers go into tuning.ts (TRICK_TIERS).</p>') : '') : '';
   } else if (t === 'loot') {
     live = n ? dl('Wallet', `${g.gold} g · ${g.mats} mats · floor ${n.floor}`) : '<div class="dim">No night running.</div>';
     body = n ? sec('Drops', `${btn('dbgEpic', 'Epic item')}${btn('dbgLeg', 'Legendary')}${btn('dbgMap', 'Vault map')}${btn('dbgGoblin', 'Loot goblin')}`)

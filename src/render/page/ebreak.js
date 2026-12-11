@@ -1170,16 +1170,47 @@ function ebDrinkLive(s) {
   if (s.splash && him.gape) drawSplash(F, him.gape, s.splash, s.t);
   if (s.ring) ebRing2(s.ring[0], s.ring[1], s.ring[2], s.t);
   if (s.hint) ebLabel(s.hint[0], s.hint[1], s.hint[2], s.hint[3] === 'warn' ? P.copper : P.gold);
-  // in you: the bar with its half and full marks; the Space key held while it tilts
-  const pct = s.pct, bx = 10, by = 12, bw = 120;
+  // #399 the Trick pour: the score, the live combo, the height's word, the gauge, the callout
+  if (s.trick) drawTrick(s.trick, s.t);
+  // in you: the bar with its half and full marks (under the Trick pour's score); the Space key held while it tilts
+  const pct = s.pct, bx = 10, by = s.trick ? 58 : 12, bw = 120;
   text('IN YOU', bx, by, 'tiny', P.u5); text(pct + '%', bx + bw + 4, by + 8, 'tiny', pct >= s.full ? P.gold : P.moon);
   rectI(bx, by + 9, bw, 4, P.void); rectI(bx, by + 9, Math.round((bw * pct) / 100), 4, EBX.a4); if (pct) rectI(bx, by + 9, Math.round((bw * pct) / 100), 1, EBX.a6);
   for (const [m, lab] of [[s.half, 'half'], [s.full, 'full']]) { const mx = bx + Math.round((bw * m) / 100); rectI(mx, by + 7, 1, 8, pct >= m ? P.gold : P.u5); text(lab, mx, by + 16, 'tiny', pct >= m ? P.gold : P.u4, { align: 'c' }); }
   const kx = EBW - 66, ky = EBH - 22, dn = s.space ? 1 : 0;
   rectI(kx, ky + 2, 40, 13, P.s1); rectI(kx, ky + dn, 40, 12, dn ? P.s3 : P.s4); rectI(kx + 1, ky + 1 + dn, 38, 9, dn ? P.s4 : P.s5);
   text('Space', kx + 20, ky + 3 + dn, 'tiny', dn ? P.moon : P.s1, { align: 'c' }); text(dn ? 'tilting' : 'tilt', kx + 44, ky + 4, 'tiny', dn ? P.gold : P.u5);
-  if (s.verdict) ebLabel(s.verdict[0], EBW / 2 - 60, 44, s.verdict[1] === 'full' ? P.gold : s.verdict[1] === 'half' ? P.copper : P.crimson);
+  if (s.verdict) { ebLabel(s.verdict[0], EBW / 2 - 60, 44, s.verdict[1] === 'full' ? P.gold : s.verdict[1] === 'half' ? P.copper : P.crimson); if (s.verdict[2]) ebLabel(s.verdict[2], EBW / 2 - 60, 56, P.gold); }
   return C;
+}
+// #399: the Trick pour's HUD, all in the can's colours (its acid ramp and plum) and gold; text from the atlas
+const TRICK_NAMES = ['SIP', 'GULP', 'CHUG', 'GOBLIN'];
+function drawTrick(H, t) {
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  text(fmt(H.score), 10, 8, 'headL', P.gold, { outline: P.void });   // the score, banked
+  if (H.live) text('+' + fmt(H.live) + '  x' + H.mult, 10, 30, 'tinyL', EBX.a5, { outline: P.void });   // the combo, live until it lands
+  if (H.live && H.height) text(H.height, 10, 46, 'tiny', EBX.a6, { shadow: P.void });
+  // the gauge: a glass in a plum frame, the fill brighter by tier, gold lines between tiers, the names lit as they are passed
+  const gx = EBW - 30, gy = 40, gw = 14, gh = 160, seg = gh / 4;
+  rectI(gx - 3, gy - 3, gw + 6, gh + 6, P.void); rectI(gx - 2, gy - 2, gw + 4, gh + 4, EBX.plum); rectI(gx, gy, gw, gh, EBX.plumD);
+  const fillH = Math.round(gh * H.fill);
+  for (let y = 0; y < fillH; y++) { const yy = gy + gh - 1 - y, k = y / gh; rectI(gx, yy, gw, 1, k < 0.25 ? EBX.a3 : k < 0.5 ? EBX.a4 : k < 0.75 ? EBX.a5 : EBX.a6); if (y === fillH - 1) rectI(gx, yy, gw, 1, P.pale); }
+  for (let y = 0; y < fillH; y += 2) putI(gx + 2, gy + gh - 1 - y, EBX.a6);   // the glass's highlight
+  const liveH = Math.round(gh * (H.fillLive ?? H.fill));   // the live combo over the banked: a checker of the same acid, not banked yet
+  for (let y = fillH; y < liveH; y++) { const yy = gy + gh - 1 - y, k = y / gh, c = k < 0.25 ? EBX.a3 : k < 0.5 ? EBX.a4 : k < 0.75 ? EBX.a5 : EBX.a6; for (let x = 0; x < gw; x++) if ((x + yy) % 2 === 0) putI(gx + x, yy, c); }
+  for (let n = 1; n < 12; n++) if (n % 3) { const yy = Math.round(gy + gh - (gh * n) / 12); putI(gx, yy, P.void); putI(gx + gw - 1, yy, P.void); }   // the hidden notches: a pixel at each edge
+  for (let k = 0; k < 4; k++) {
+    const yy = Math.round(gy + gh - seg * (k + 1)), lit = H.tier > k, now = !lit && H.fill > k / 4;
+    if (k < 3) rectI(gx - 2, yy, gw + 4, 1, lit ? P.gold : EBX.plum);
+    text(TRICK_NAMES[k], gx - 6, Math.round(yy + seg / 2 - 3), 'tiny', lit ? P.gold : now ? EBX.a5 : P.u4, { align: 'r', shadow: P.void });
+    if (lit) glyph('check', gx - 6 - measure(TRICK_NAMES[k], 'tiny') - 8, Math.round(yy + seg / 2 - 3), P.gold);
+  }
+  spr(gx + 3, gy - 10, ['..x..x..', '.xxxxxx.', 'xx.xx.xx', 'xxxxxxxx'], { x: P.gold });   // the can's goblin's crown
+  text('TRICK', gx + gw / 2, gy + gh + 6, 'tiny', EBX.a5, { align: 'c', shadow: P.void }); text('POUR', gx + gw / 2, gy + gh + 13, 'tiny', EBX.a5, { align: 'c', shadow: P.void });
+  // the callout: big, acid on a void outline with a plum shadow, bobbing a pixel; the tier's bonus in gold under it
+  const cx = 120, cy = 100;
+  if (H.call) { const bob = Math.round(Math.sin(t * 9)); text(H.call, cx + 2, cy + bob + 2, 'headL', EBX.plumD, { align: 'c' }); text(H.call, cx, cy + bob, 'headL', EBX.a5, { align: 'c', outline: P.void }); }
+  if (H.tierUp) H.tierUp.split('\n').forEach((ln, i) => text(ln, cx, cy + 18 + i * 9, 'tiny', P.gold, { align: 'c', shadow: P.void }));   // the tiers just banked: their bonuses
 }
 // a dashed gold ring in scene px (a screen-space ellipse), marching
 function ebRing2(cx, cy, r, t, idx = P.gold) { const n = Math.max(24, Math.round(r * 2.4)); for (let a = 0; a < n; a++) if (Math.floor(a / 3 + t * 4) % 2 === 0) putI(Math.round(cx + Math.cos((a / n) * 6.283) * r), Math.round(cy + Math.sin((a / n) * 6.283) * r * 0.9), idx); }
