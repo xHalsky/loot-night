@@ -328,22 +328,30 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    "psssht", acid fizz out of the mouth.
    Noise +`MONSTER_QUIET_NOISE`, one can used.
 4. **Drink** (a liquid-physics puzzle, close on him from his left, level with his glasses; the monitor at the far left
-   with the game on its glass, the moonlit blinds behind him). He tips his head back (`HEAD_TILT` in
-   `systems/fuelPhysics.ts`), which turns his mouth up toward the can. The can floats: one click picks it up and from
+   with the game on its glass, the moonlit blinds behind him). **0.281.0 (#398):** he leans back in the chair
+   (`MONSTER_LEAN`) and tips his head far back (`MONSTER_HEAD_TILT`), his face nearly straight up; no lips: his lower jaw
+   drops open (`MONSTER_JAW`), comically wide (dark wine inside, teeth top and bottom, a crimson tongue, a lit edge so the
+   opening reads on his dark shape), and stays open while the can is up. One model of him serves the picture and the
+   physics (`systems/fuelPhysics.ts`, the renderer's numbers; `test/gfdrink.py` checks the drawn mouth is the catch). The can floats: one click picks it up and from
    then on it follows the mouse; bring the opening to his lips. The can is see-through and the drink in it is one
-   body: its surface stays level as the can turns and sloshes with the tilt; what comes out is drawn drop by drop
-   from the physics. His lips in the picture sit on the physics' mouth and the can is drawn 1:1 with the physics' can,
-   so what you see is where it pours. Hold Space to
+   body: its surface stays level as the can turns and sloshes with the tilt. What comes out is a jet: each drop leaves
+   the hole along the can at a slow pour speed (`MONSTER_POUR_SPEED`, a little faster when full), then only gravity,
+   with a small sideways push of its own (`MONSTER_JET_SPREAD`, an acceleration), so the jet spreads with its fall:
+   held close it stays narrow, held high it fans wider than his mouth. Drawn as a core thinning as it speeds up, a
+   spray round it as wide as the drops have spread, breaking into drops in its last stretch, a splash where they go
+   in. The can is drawn 1:1 with the physics' can, so what you see is where it pours. Hold Space to
    tilt it toward him wherever it is (`MONSTER_TILT_SPEED`), let go and it eases back (`MONSTER_TILT_BACK`, slower,
    so tapping holds an angle). Tilting away from his mouth pours it on the floor. The drink is
-   `MONSTER_FLUID_N` particles in a see-through can with a solid outline and a faint label. With his lips on the rim
-   (`MONSTER_LIPS`) what comes out goes in, but he swallows only `MONSTER_SWALLOW` a second and his mouth holds
+   `MONSTER_FLUID_N` particles in a see-through can with a solid outline and a faint label. Only drops that land in
+   his open mouth count; the rest hit his face, run off his chin and neck and fall away (spilled; no Noise, as before).
+   He swallows only `MONSTER_SWALLOW` a second and his mouth holds
    `MONSTER_MOUTH_CAP`: pour faster and it runs down his chin; enough of that at once is a cough (spray, Noise
    +`MONSTER_COUGH_NOISE`). His cheeks puff as his mouth fills ("mmf!"), his throat bobs on each gulp. A meter shows
    "IN YOU" with the half and full marks, and the Space key shows pressed while it tilts. When the can is empty: `MONSTER_DRINK_FULL` (85%) or more is the full
    boost, `MONSTER_DRINK_HALF` (60%) or more half of it (half the time, half the Tiredness drop), less is nothing.
-   How it plays (`test/pour.ts`): holding Space the whole time about 50% (nothing), tilting until his mouth is
-   full about 72% (half), easing off as his cheeks fill 80-93%, a slow feathered tilt about 90% in 6 s (full).
+   How it plays (`test/pour.ts`, 0.281.0): held close, a slow feathered tilt about 94% (full), tilting until his mouth is
+   nearly full about 78% (half), holding Space the whole time about 61% (half); held near the picture's top, led a
+   little, the feathered tilt about 77%, holding Space about 53%.
 5. **Toss**: from his chair, turned round, low, at the bin's height (0.280.0, #397: one flat stage, the camera 45 cm up,
    1 degree down, f 360; it was 115 cm up looking down into a room in depth): a dark corner (the window and blinds, a
    radiator, a low cabinet with a plant, a little castle and game boxes, a dragon-eye poster), the mesh bin, last nights'

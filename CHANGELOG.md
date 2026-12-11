@@ -3,6 +3,35 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.281.0 (2026-12-11)
+
+Goblin Fuel's drink: he leans back, his jaw drops, the pour is a real jet that widens with its fall (#398; Paweł, 12:35 to 13:06).
+Gameplay (the drink's physics), but the seeded sims are byte for byte the same: Monday to Wednesday has no Goblin Fuel and the sim
+bot never pours (it drinks 0.9 through the rules). The pour's own numbers are below (`test/pour.ts`).
+
+- **Him:** a lean back in the chair (`MONSTER_LEAN` 0.2 rad about his hips), his head back `MONSTER_HEAD_TILT` 1.1 rad (was 0.3),
+  all of him moved (-46, 45) px so his head and jaw stay in the picture (checked: x 246 to 386, y 125 to 229 of 392 x 258). No lips:
+  the lower jaw opens `MONSTER_JAW` 0.75 rad about a hinge in front of the ear; inside dark wine, teeth top and bottom, a crimson
+  tongue, a lit edge so the opening reads on his dark shape; open while the can is up.
+- **One model of him:** the physics had its own head (a pivot, an 8 x 7 mouth ellipse, rough face and body outlines) that met the
+  drawn one only at the lips at 0.3 rad. Now `systems/fuelPhysics.ts` uses the renderer's numbers (the profile, the torso, the pivot,
+  the lean, the jaw); its px are the scene's plus a fixed `DRINK_OFF`. `test/gfdrink.py` checks the drawn open mouth is the catch to the
+  pixel.
+- **The jet:** a drop leaves the hole along the can at `MONSTER_POUR_SPEED` (90 px/s full, 60% of it nearly empty), then only gravity,
+  with a sideways push of its own (`MONSTER_JET_SPREAD` 280 px/s/s, from its place in the can, never a die), so the jet widens with its
+  fall. **Before, drops left at the fluid's own slosh speed (measured 40 to 560 px/s), a fan nobody could aim from high up.** Drawn as
+  a core thinning as it speeds up, a spray as wide as the drops have spread, drops in its last stretch, a splash in the mouth.
+- **What counts:** only drops inside the open mouth (the drawn opening); the rest hit his face, neck or body and run off. The near-mouth
+  snap (`MONSTER_LIPS`) is gone. Swallowing, the mouth's cap and the cough stay; the boost's 60% and 85% marks stay. The held can may go
+  up to the picture's top (`POUR_BOX`; it stopped at 60 px).
+- **Before and after (`test/pour.ts`, three seeds):** before (lips on the rim): holding Space 50% (nothing), tilting until his mouth
+  is full 72%, a feathered tilt 90%. After, held close: feathered 94%, until full 78%, holding Space 61%; held near the top: feathered
+  77%, holding Space 53%. In Chrome with the real mouse and Space (`test/gfdrink.py`): close 94 to 96%, from the top 61 to 70%.
+- **Flag:** holding Space the whole time close to his mouth now lands just over the half mark (61%: half a boost), where it was 50%
+  (nothing). The bigger catch (the whole open mouth) does it. The marks were left alone (the boost is being redone).
+- **Flag:** spills still make no Noise (the spec says "today's spill rules (Noise)"; there are none for spills).
+- Stills: `docs/review/goblin-fuel/drink_close_x2.png`, `drink_high_x2.png` (and x3).
+
 ## 0.280.0 (2026-12-11)
 
 Goblin Fuel's toss: one flat stage, the longer throw, the misses on the floor line (#397; Paweł, 12:35 to 13:02). Gameplay (the toss's

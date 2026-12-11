@@ -14,7 +14,7 @@ import { T } from '../config/tuning';
 import { S, type MonsterGame } from '../core/state';
 import { monsterDrawerOpen, monsterPlaced, monsterOpenCan, monsterCough, monsterDrank, monsterClank, monsterTossed } from '../systems/monster';
 import {
-  type V, type Pour, type Toss, newPour, stepPour, share, inCan, holeAt, HEAD_TILT, MOUTH,
+  type V, type Pour, type Toss, newPour, stepPour, share, inCan, holeAt, MOUTH, DRINK_OFF, drinkPose, drinkGeom,
   newToss, launch, stepToss, tossStyle, tossPoses, inBinAt, HAND, CAB, CR, GRAV, BIN,
 } from '../systems/fuelPhysics';
 import { sfx } from './audio';
@@ -59,8 +59,8 @@ function enterStage(stage: string) {
 }
 
 // ---------- the physics' px and the scene's ----------
-/** The drink: his lips in the picture sit on the physics' mouth (the can is drawn 1:1 with the physics' can). */
-const drinkOff = (): V => { const l = PK.ebMap.lips(HEAD_TILT); return [l[0] - MOUTH.x, l[1] - MOUTH.y]; };
+/** The drink: the physics' px are the scene's plus DRINK_OFF (#398: one model of him for both; the can is drawn 1:1). */
+const drinkOff = (): V => [DRINK_OFF[0], DRINK_OFF[1]];
 const tossScene = (x: number, y: number) => PK.ebMap.tossToScene(x, y);
 const tossPhys = (x: number, y: number): V => { const p = PK.ebMap.sceneToToss(x, y); return [p[0], p[1]]; };
 const PULL = () => T.MONSTER_TOSS_PULL, LAUNCH = () => T.MONSTER_TOSS_LAUNCH;
@@ -164,23 +164,27 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
   if (doneT >= 0) { doneT += dt; if (doneT > 1.3 && g.stage === 'drink') monsterDrank(share(pour)); }
   slosh += (Math.min(2.6, 0.4 + (Math.abs(pour.a - lastA) / Math.max(dt, 1e-3)) * 0.9) - slosh) * Math.min(1, dt * 6); lastA = pour.a;
   const a = pour.a, top: V = [pour.x + 41 * Math.sin(a) + ox, pour.y - 41 * Math.cos(a) + oy];   // the lid's centre (the physics' hole is on its lower edge)
-  const air: V[] = [], spill: [number, number, number][] = [];
+  // #398: the drops in the air with their number (the order they left) and how long they've flown: the renderer draws the jet through them
+  const air: number[][] = [], spill: [number, number, number][] = [];
+  let lastOut = -1;
   for (const d of pour.drops) {
-    if (d.s === 1) air.push([d.x + ox, d.y + oy]);
+    if (d.s === 1) air.push([d.x + ox, d.y + oy, d.k ?? 0, pour.t - (d.lt ?? pour.t)]);
     else if (d.s === 3 && d.t < 1.6) spill.push([d.x + ox, d.y + oy, 1 - d.t / 1.6]);
+    if (d.lt != null) lastOut = Math.max(lastOut, d.lt);
   }
-  const pct = Math.round(share(pour) * 100), live = doneT < 0 && inCan(pour) > 0, [hx, hy] = holeAt(pour.x, pour.y, a);
-  const far = Math.hypot(hx - MOUTH.x, hy - MOUTH.y) > T.MONSTER_LIPS * 1.6, full = pour.mouth / T.MONSTER_MOUTH_CAP;
+  const pct = Math.round(share(pour) * 100), live = doneT < 0 && inCan(pour) > 0;
+  const full = pour.mouth / T.MONSTER_MOUTH_CAP;
   const lips: V = [MOUTH.x + ox, MOUTH.y + oy];
   let ring: number[] | null = null, hint: (string | number)[] | null = null;
   if (live && !pour.held) { ring = [pour.x + ox, pour.y + oy, 30]; hint = ['click to pick up the can', pour.x + ox - 40, pour.y + oy - 58]; }
-  else if (live && far) { ring = [lips[0], lips[1], 9]; hint = ['to his mouth', lips[0] - 50, lips[1] - 26]; }
-  else if (live && full > 0.8) hint = ['mmf!', lips[0] - 30, lips[1] - 22, 'warn'];
-  else if (live && a < 0.3 && !tilting) hint = ['hold Space to tilt', 260, 214];
+  else if (live && full > 0.8) hint = ['mmf!', lips[0] - 30, lips[1] - 30, 'warn'];
+  else if (live && a < 0.3 && !tilting) { ring = [lips[0], lips[1], 14]; hint = ['hold Space to tilt', 260, 214]; }   // gold ring = the target: his open mouth
+  else if (live && pour.drunk === 0) ring = [lips[0], lips[1], 14];
   const r = share(pour), fu = r >= T.MONSTER_DRINK_FULL, hf = r >= T.MONSTER_DRINK_HALF;
   void t;
   return {
-    th: HEAD_TILT, open: pour.open > 0.4, top, phi: a, fill: inCan(pour) / pour.drops.length, slosh, air, spill, ring, hint, space: tilting,
+    th: T.MONSTER_HEAD_TILT, pose: drinkPose(pour.open), open: pour.open > 0.4, top, phi: a, fill: inCan(pour) / pour.drops.length, slosh, air, spill, ring, hint, space: tilting,
+    pouring: lastOut >= 0 && pour.t - lastOut < 0.12, splash: pour.caughtAt.length, jet: T.MONSTER_JET_SPREAD, pourV: T.MONSTER_POUR_SPEED * (0.6 + 0.4 * inCan(pour) / pour.drops.length),
     pct, half: Math.round(T.MONSTER_DRINK_HALF * 100), full: Math.round(T.MONSTER_DRINK_FULL * 100),
     verdict: doneT >= 0 ? [`${pct}%: ${fu ? 'FULL BOOST' : hf ? 'HALF A BOOST' : 'NO BOOST'}`, fu ? 'full' : hf ? 'half' : 'none'] : null,
   };
@@ -244,6 +248,6 @@ export function monsterView() {
 // Test hooks (playtest scripts): the physics, and where a physics or scene point is on the page's right screen.
 const W = window as unknown as Record<string, unknown>;
 W.__lnThrow = (vx: number, vy: number) => { if (toss.thrown || tossDone >= 0) return false; aim = [-vx / LAUNCH(), -vy / LAUNCH()]; throwCan(); return true; };
-W.__lnFluid = () => ({ drunk: pour.drunk, inCan: inCan(pour), held: pour.held, a: pour.a, x: pour.x, y: pour.y, mx: MOUTH.x, my: MOUTH.y });
+W.__lnFluid = () => ({ mouth: drinkGeom(1).mouth, head: [...drinkGeom(1).face, ...drinkGeom(1).jaw], pose: drinkPose(1), off: DRINK_OFF, drunk: pour.drunk, inCan: inCan(pour), held: pour.held, a: pour.a, x: pour.x, y: pour.y, mx: MOUTH.x, my: MOUTH.y });
 W.__lnToss = () => ({ bodies: toss.bodies.length, thrown: toss.thrown ? { x: toss.thrown.x, y: toss.thrown.y, asleep: toss.thrown.asleep } : null, done: tossDone, verdict });
 W.__lnEb = () => ({ drawer, drawerTo, grabK, tab, popT, deskEdge: PK.ebMap.deskEdge(), drawerBox: PK.ebMap.drawerBox(), openCan: PK.ebMap.openCan(), handle: PK.ebMap.drawerHandle(drawer), cans: PK.ebMap.drawerCans(cansInDrawer()), spot: PK.ebMap.grabAt(1), tabAt: PK.ebMap.openTab(tab), drinkOff: drinkOff(), hand: tossScene(HAND[0], HAND[1]) });

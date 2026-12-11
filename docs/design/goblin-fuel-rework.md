@@ -167,3 +167,11 @@ in the throw's px); the cabinet became a body (it was only in the picture) and t
 moved out of the picture; a pull is clamped to go back only. `MONSTER_TOSS_LAUNCH` 17 (was 13): 13 already reaches the far wall, but
 keeps 2 bank shots in 1,537 pulls against the old 21; 17 keeps 23. The scored share of all pulls fell from 16.3% to 7.7%. The camera:
 eye (-30, 45, 110) cm, 1 degree down, f 360, its centre row 175.
+
+### #398, 0.281.0: the drink
+
+Built as §3. Divergences and calls, flagged: the jet's exit speed is set (`MONSTER_POUR_SPEED`), not the fluid's own (that threw drops
+at 40 to 560 px/s and no jet formed); the spread is a sideways acceleration per drop (`MONSTER_JET_SPREAD` 280), so the width grows with
+the fall: from near the top it is about twice the mouth's width (about 70 px against about 35), close about 6 px. The drawn jet is the
+path from the hole now, its width the drops' spread, with the drops themselves on top. The framing shift is (-46, 45), not (-40, 45):
+at -40 the back of his head ran 1 px out of the picture. Holding Space the whole time close now reaches about 61% (was 50%).

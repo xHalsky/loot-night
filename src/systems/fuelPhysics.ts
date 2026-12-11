@@ -10,22 +10,52 @@ export const GRAV = 1100;
 // ---------- the drink (side view) ----------
 export const DESK_TOP = 236;                       // off screen in the zoomed drink view, but spills still land on it
 export const REST: V = [322, 168];                 // where the can floats when you let go of it
-/** His head (the profile sprite's origin). He tips it back to drink: the head turns by HEAD_TILT about the neck. */
-export const HEAD_O: V = [470, 118];
-export const HEAD_TILT = 0.3, NECK: V = [-4, 38];
-/** A point of his profile (head coords) where it is now, with the head tipped back. */
-export function headPt(px: number, py: number): V {
-  const dx = px - NECK[0], dy = py - NECK[1], c = Math.cos(HEAD_TILT), s = Math.sin(HEAD_TILT);
-  return [HEAD_O[0] + NECK[0] + dx * c - dy * s, HEAD_O[1] + NECK[1] + dx * s + dy * c];
+/** Where the held can may go (its middle, physics px; #398: up to the picture's top, so the jet can fall from high up). */
+export const POUR_BOX = { x0: 120, x1: 480, y0: 4 };   // #398: x moved right with his mouth (was 160 to 410), y up to the top (was 60)
+/** #398: him, one model for the picture and the physics. His profile is the renderer's (render/page/ebreak.js HEAD, TORSO: the
+ *  same numbers, in cm about the head's pivot, +x back, +y down; test/gfdrink.py checks the two agree). On screen the pivot is
+ *  DK_NECK and a cm is DK_S px; he leans back in the chair by T.MONSTER_LEAN about his hips (HIP), tips his head back by
+ *  T.MONSTER_HEAD_TILT about the pivot, drops his lower jaw by T.MONSTER_JAW about its hinge (JAW_HINGE), and the whole of him is
+ *  moved T.MONSTER_DRINK_SHIFT so his head stays in the picture. The physics' px are the scene's plus DRINK_OFF (it was the lips'
+ *  offset at the old 0.3 rad tilt), so the can and the drops are drawn 1:1. */
+export const DK_NECK: V = [300, 150], DK_S = 5.18, HIP: V = [6, 40], JAW_HINGE: V = [1.6, -2.6];
+export const DRINK_OFF: V = [-187, -3];
+export const HEAD_SKIN: V[] = [[0, -18.2], [-6.8, -16.6], [-9.4, -12.4], [-10.2, -8.9], [-9.5, -7.6], [-10.3, -6.8], [-12.5, -3.6], [-10.5, -2.6], [-10.5, -1.5], [-10, -0.7], [-10.3, 0], [-9.7, 1], [-9.9, 2.4], [-8.4, 3.7], [-3.6, 3.1], [-2.6, 3.6], [1.4, 3.4], [5.4, 1.6], [7.4, -1.4], [8.9, -6], [8.2, -11], [4.6, -15.6]];
+export const TORSO: V[] = [[-4.4, 10.4], [0.8, 7.6], [6.6, 6.2], [12, 9.6], [19, 12], [24, 18], [26, 40], [-14, 40], [-13, 24], [-9, 15]];
+/** The open mouth: from the upper lip back to the hinge, then along the dropped jaw's top edge to its front (cm, before the jaw turns). */
+export const MOUTH_CAV: { up: V[]; jaw: V[] } = { up: [[-10.5, -1.5], [-6, -2.2]], jaw: [[-3, -0.6], [-10, -0.7]] };
+/** Which of the skin's points are the lower jaw's (they turn with it). */
+export const onJaw = (p: V) => p[1] > -1.0 && p[0] < 2;
+export interface Pose { th: number; lean: number; jaw: number; dx: number; dy: number }
+export const drinkPose = (open = 1): Pose => ({ th: T.MONSTER_HEAD_TILT, lean: T.MONSTER_LEAN, jaw: T.MONSTER_JAW * open, dx: T.MONSTER_DRINK_SHIFT[0], dy: T.MONSTER_DRINK_SHIFT[1] });
+const rot = (p: V, a: number, o: V): V => { const c = Math.cos(a), s = Math.sin(a), x = p[0] - o[0], y = p[1] - o[1]; return [o[0] + x * c - y * s, o[1] + x * s + y * c]; };
+/** A body point (cm about the pivot, not turning with the head) on screen. */
+export function bodyScene(p: V, P: Pose): V {
+  const q: V = [DK_NECK[0] + p[0] * DK_S, DK_NECK[1] + p[1] * DK_S], h: V = [DK_NECK[0] + HIP[0] * DK_S, DK_NECK[1] + HIP[1] * DK_S];
+  const r = rot(q, P.lean, h); return [r[0] + P.dx, r[1] + P.dy];
 }
-const LIPS = headPt(-38, 26);
-export const MOUTH = { x: LIPS[0], y: LIPS[1], rx: 8, ry: 7 };
+/** A head point on screen; jaw: it is on the lower jaw (turns about the hinge first). */
+export function headScene(p: V, P: Pose, jaw = false): V {
+  const j = jaw ? rot(p, -P.jaw, JAW_HINGE) : p;
+  return bodyScene(rot(j, P.th, [0, 0]), P);
+}
+const toPhys = (q: V): V => [q[0] - DRINK_OFF[0], q[1] - DRINK_OFF[1]];
+/** His outline in the physics' px: the open mouth (what is caught), his face with the jaw, his neck and his body (what spills). */
+export function drinkGeom(open = 1) {
+  const P = drinkPose(open), H = (p: V, j = false) => toPhys(headScene(p, P, j)), B = (p: V) => toPhys(bodyScene(p, P));
+  const mouth = [...MOUTH_CAV.up.map(p => H(p)), H(JAW_HINGE), ...MOUTH_CAV.jaw.map(p => H(p, true))];
+  const up: V[] = [], jaw: V[] = [H(JAW_HINGE)]; let put = false;
+  for (const p of HEAD_SKIN) { if (onJaw(p)) { jaw.push(H(p, true)); if (!put) { up.push(H(JAW_HINGE)); put = true; } } else up.push(H(p)); }
+  const neck = [H([-2.6, 3.6]), B([-4.4, 10.4]), B([6.6, 6.2]), H([5.4, 1.6])];
+  const cx = mouth.reduce((a, q) => a + q[0], 0) / mouth.length, cy = mouth.reduce((a, q) => a + q[1], 0) / mouth.length;
+  return { mouth, face: up, jaw, neck, body: TORSO.map(B), centre: [cx, cy] as V };
+}
+let GEOM_KEY = '', GEOM = drinkGeom();
+const geom = (open: number) => { const k = `${T.MONSTER_HEAD_TILT},${T.MONSTER_LEAN},${T.MONSTER_JAW},${T.MONSTER_DRINK_SHIFT},${open > 0.4 ? 1 : 0}`; if (k !== GEOM_KEY) { GEOM_KEY = k; GEOM = drinkGeom(open > 0.4 ? 1 : 0); } return GEOM; };
+/** Where to aim: the open mouth's middle (physics px). */
+export const MOUTH = { x: GEOM.centre[0], y: GEOM.centre[1] };
 /** The can's inside in its own coords (y down, the top at -39), and the opening in the lid. */
 export const IN = { l: -19, r: 19, t: -39, b: 40 }, HOLE = { l: 4, r: 19 };
-/** A rough outline of his face and of his body: drink that hits them is spilled. */
-const FACE_HIT: V[] = [[34, -6], [30, -34], [10, -48], [-16, -46], [-30, -34], [-35, -18], [-38, -2], [-46, 10], [-38, 15], [-38, 21], [-35, 25], [-38, 29], [-35, 36], [-33, 44], [-20, 50], [0, 46], [18, 30], [30, 14]];
-const BODY_HIT: V[] = [[-26, 62], [-6, 56], [30, 60], [56, 76], [66, 110], [70, 190], [-40, 190], [-44, 130], [-38, 96]];
-const FACE_W = FACE_HIT.map(([x, y]) => headPt(x, y)), BODY_W = BODY_HIT.map(([x, y]) => [HEAD_O[0] + x, HEAD_O[1] + y] as V);
 export function inPoly(pts: V[], x: number, y: number) {
   let inside = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -37,14 +67,15 @@ export function inPoly(pts: V[], x: number, y: number) {
 const PD = 5.2;                                    // particle spacing
 
 /** s: 0 in the can, 1 in the air, 2 swallowed, 3 spilled. */
-export interface Drop { x: number; y: number; px: number; py: number; vx: number; vy: number; s: 0 | 1 | 2 | 3; t: number; over?: boolean }
+export interface Drop { x: number; y: number; px: number; py: number; vx: number; vy: number; s: 0 | 1 | 2 | 3; t: number; over?: boolean; k?: number; lt?: number; sx?: number; sy?: number }
 export interface Pour {
   x: number; y: number; a: number; held: boolean;
   drops: Drop[]; mouth: number; drunk: number; open: number; gulp: number;
   gulpAcc: number; overflow: number[]; coughCd: number; t: number; puddle: number[]; done: boolean;
+  left: number; caughtAt: number[];   // #398: drops out of the can so far (each its number); when each caught drop went in (the splash)
 }
 export interface PourInput { held: boolean; tx: number; ty: number; tilt: boolean }
-export interface PourEvents { gulp?(): void; splash?(): void; cough?(): void }
+export interface PourEvents { gulp?(): void; splash?(): void; cough?(): void; caught?(d: Drop): void }
 
 export function newPour(): Pour {
   const [rx, ry] = REST, drops: Drop[] = [], cols = 7;
@@ -52,7 +83,7 @@ export function newPour(): Pour {
     const lx = -15.6 + (i % cols) * 5.2 + (Math.floor(i / cols) % 2) * 1.3, ly = IN.b - 2.6 - Math.floor(i / cols) * 4.6;
     drops.push({ x: rx + lx, y: ry + ly, px: rx + lx, py: ry + ly, vx: 0, vy: 0, s: 0, t: 0 });
   }
-  return { x: rx, y: ry, a: 0, held: false, drops, mouth: 0, drunk: 0, open: 0, gulp: 0, gulpAcc: 0, overflow: [], coughCd: 0, t: 0, puddle: [], done: false };
+  return { x: rx, y: ry, a: 0, held: false, drops, mouth: 0, drunk: 0, open: 0, gulp: 0, gulpAcc: 0, overflow: [], coughCd: 0, t: 0, puddle: [], done: false, left: 0, caughtAt: [] };
 }
 /** Where the opening is in the scene, for a can at (x, y) tilted by a (clockwise, toward him). */
 export function holeAt(x: number, y: number, a: number): V { return [x + 12 * Math.cos(a) + 40 * Math.sin(a), y + 12 * Math.sin(a) - 40 * Math.cos(a)]; }
@@ -62,10 +93,22 @@ export const share = (p: Pour) => p.drunk / p.drops.length;
 export const inCan = (p: Pour) => p.drops.reduce((k, d) => k + (d.s === 0 ? 1 : 0), 0);
 export const inAir = (p: Pour) => p.drops.reduce((k, d) => k + (d.s === 1 ? 1 : 0), 0);
 
+/** A drop leaves the can (#398): it flies, with a small sideways push across the can's axis (the same for that drop every time, from its
+ *  place in the can: never a die), so the jet spreads as it falls, wider the further it falls. */
+function leave(p: Pour, d: Drop, dt: number) {
+  d.s = 1; d.k = p.left++; d.lt = p.t;
+  // out along the can's axis at a slow pour speed (fuller pours a little faster), plus the drop's own sideways push; the fluid's
+  // slosh no longer throws it (it threw drops out at 40 to 560 px/s, a fan nobody could aim from high up)
+  const fill = inCan(p) / p.drops.length, v = T.MONSTER_POUR_SPEED * (0.6 + 0.4 * fill);
+  const u = (((d.k * 0.6180339887) % 1) * 2 - 1), sp = T.MONSTER_JET_SPREAD * u;
+  const ax = Math.sin(p.a), ay = -Math.cos(p.a), nx = Math.cos(p.a), ny = Math.sin(p.a);
+  d.px = d.x - ax * v * dt; d.py = d.y - ay * v * dt;   // velocities come from the step's move (x - px): set there
+  d.sx = nx * sp; d.sy = ny * sp;   // its sideways push: an acceleration, so the jet widens with how far it has fallen (not how long)
+}
 function fluidStep(p: Pour, dt: number) {
   const cs = Math.cos(p.a), sn = Math.sin(p.a);
   const act = p.drops.filter(d => d.s < 2);
-  for (const d of act) { d.vy += GRAV * dt; d.px = d.x; d.py = d.y; d.x += d.vx * dt; d.y += d.vy * dt; }
+  for (const d of act) { d.vy += GRAV * dt; if (d.sx !== undefined) { d.vx += d.sx * dt; d.vy += d.sy! * dt; } d.px = d.x; d.py = d.y; d.x += d.vx * dt; d.y += d.vy * dt; }
   for (let it = 0; it < 2; it++) {
     for (let i = 0; i < act.length; i++) {
       const a = act[i];
@@ -81,7 +124,7 @@ function fluidStep(p: Pour, dt: number) {
     for (const d of act) if (d.s === 0) {
       const dx = d.x - p.x, dy = d.y - p.y;
       let lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs;
-      if (ly < IN.t) { if (lx > HOLE.l && lx <= HOLE.r + 0.5) { d.s = 1; continue; } ly = IN.t; }
+      if (ly < IN.t) { if (lx > HOLE.l && lx <= HOLE.r + 0.5) { leave(p, d, dt); continue; } ly = IN.t; }
       ly = Math.min(ly, IN.b); lx = clamp(lx, IN.l, IN.r);
       d.x = p.x + lx * cs - ly * sn; d.y = p.y + lx * sn + ly * cs;
     }
@@ -100,23 +143,21 @@ export function stepPour(p: Pour, dt: number, inp: PourInput, ev: PourEvents = {
   const [rx, ry] = REST;
   if (p.held) {
     const k = Math.min(1, dt * 10);
-    p.x += (clamp(inp.tx, 160, 410) - p.x) * k; p.y += (clamp(inp.ty, 60, ry) - p.y) * k;
+    p.x += (clamp(inp.tx, POUR_BOX.x0, POUR_BOX.x1) - p.x) * k; p.y += (clamp(inp.ty, POUR_BOX.y0, ry) - p.y) * k;
   } else { const k = Math.min(1, dt * 8); p.x += (rx - p.x) * k; p.y += (ry - p.y) * k; }
   if (inp.tilt && !p.done) p.a = Math.min(T.MONSTER_TILT_MAX, p.a + T.MONSTER_TILT_SPEED * dt);
   else p.a = Math.max(0, p.a - T.MONSTER_TILT_BACK * dt);
   for (let i = 0; i < 3; i++) fluidStep(p, dt / 3);
-  // the mouth opens when the opening comes close to it
-  const [hx, hy] = holeAt(p.x, p.y, p.a);
-  p.open += ((p.held && Math.hypot(hx - MOUTH.x, hy - MOUTH.y) < 46 ? 1 : 0) - p.open) * Math.min(1, dt * 10);
-  // lips on the opening: what comes out goes in (as fast as he can swallow)
-  const lips = p.open > 0.5 && Math.hypot(hx - MOUTH.x, hy - MOUTH.y) < T.MONSTER_LIPS;
+  // #398: his jaw is open while the can is up (it closes when you let go). Only drops that land in the open mouth count: no snap
+  // at the lips any more (MONSTER_LIPS went); what hits his face, neck or body runs off and falls away (spilled)
+  p.open += ((p.held ? 1 : 0) - p.open) * Math.min(1, dt * 10);
+  const G = geom(p.open);
   for (const d of p.drops) {
     if (d.s === 1) {
-      const mx = (d.x - MOUTH.x) / MOUTH.rx, my = (d.y - MOUTH.y) / MOUTH.ry;
-      if (!d.over && ((lips && Math.hypot(d.x - hx, d.y - hy) < 12) || (mx * mx + my * my < 1 && p.open > 0.4))) {
-        if (p.mouth < T.MONSTER_MOUTH_CAP) { d.s = 2; p.mouth++; p.drunk++; }
+      if (!d.over && p.open > 0.4 && inPoly(G.mouth, d.x, d.y)) {
+        if (p.mouth < T.MONSTER_MOUTH_CAP) { d.s = 2; p.mouth++; p.drunk++; p.caughtAt.push(p.t); ev.caught?.(d); }
         else { d.over = true; d.vx = 50; d.vy = 40; p.overflow.push(p.t); }        // too much at once: down his chin
-      } else if (inPoly(FACE_W, d.x, d.y) || inPoly(BODY_W, d.x, d.y)) { d.s = 3; d.t = 0; d.vx = 0; d.vy = 30; }
+      } else if (inPoly(G.face, d.x, d.y) || inPoly(G.jaw, d.x, d.y) || inPoly(G.neck, d.x, d.y) || inPoly(G.body, d.x, d.y)) { d.s = 3; d.t = 0; d.vx = 0; d.vy = 30; }
       else if (d.y > DESK_TOP - 2.6 && d.x < 404) { d.s = 3; d.t = 0; d.y = DESK_TOP; d.vy = 0; p.puddle.push(d.x); ev.splash?.(); }
       else if (d.y > 320 || d.x < -10 || d.x > 610) { d.s = 3; d.t = 9; }
     } else if (d.s === 3) { d.t += dt; d.y += d.vy * dt; d.vy = Math.max(0, d.vy - 40 * dt); }
@@ -126,7 +167,7 @@ export function stepPour(p: Pour, dt: number, inp: PourInput, ev: PourEvents = {
   p.mouth -= sw; p.gulpAcc += sw;
   if (p.gulpAcc >= 6) { p.gulpAcc -= 6; p.gulp = 1; ev.gulp?.(); }
   p.gulp = Math.max(0, p.gulp - dt * 3);
-  p.overflow = p.overflow.filter(x => p.t - x < 0.7);
+  p.overflow = p.overflow.filter(x => p.t - x < 0.7); p.caughtAt = p.caughtAt.filter(x => p.t - x < 0.3);
   p.coughCd -= dt;
   if (p.overflow.length >= 5 && p.coughCd <= 0) {                                 // choked on it: what's at his lips sprays out
     p.coughCd = 2.5; p.overflow = [];

@@ -74,7 +74,7 @@ declare module 'virtual:pagekit' {
     ebMap: {
       drawerHandle(o: number): number[]; drawerCans(n: number): number[][]; grabAt(k: number): number[]; spot(): number[];
       deskEdge(): number; drawerBox(): number[]; openCan(): number[];
-      openTab(lift: number): number[]; lips(th: number): number[];
+      openTab(lift: number): number[]; lips(th: number): number[]; mouthAt(pose: { th: number; lean: number; jaw: number; dx: number; dy: number }): number[][];
       toss: { bx: number; sx: number; sy: number; floor: number };
       tossToScene(x: number, y: number): number[]; sceneToToss(px: number, py: number): number[];
     };

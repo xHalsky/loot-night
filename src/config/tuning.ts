@@ -88,7 +88,11 @@ export const T = {
   MONSTER_DRAWER_LETGO: 0.25,     // #396: let go of the drawer past this share of the way and it slides open by itself
   MONSTER_TAB_PULL_PX: 20,        // #396: scene px of drag up that lifts the tab all the way (the seal pops)
   MONSTER_TAB_ZONE_PX: 30,        // #396: the tab's zone is the can's top third and this many scene px above it
-  MONSTER_LIPS: 16,                      // px: the opening this close to his mouth = lips on the rim
+  // #398: the drink. He leans back in the chair (rad, about his hips) and tips his head back (rad, about the neck), his lower jaw
+  // drops (rad, about its hinge); all of him moved [x, y] scene px so his head and the jaw stay in the picture. The jet: each drop
+  // leaves the hole along the can, then falls, pushed sideways a little (its own, never a die), so it spreads with its fall (MONSTER_LIPS, the near-mouth snap, went)
+  MONSTER_HEAD_TILT: 1.1, MONSTER_LEAN: 0.2, MONSTER_JAW: 0.75, MONSTER_DRINK_SHIFT: [-46, 45] as [number, number],
+  MONSTER_JET_SPREAD: 280, MONSTER_POUR_SPEED: 90,   // px/s/s: the jet's sideways spread (an acceleration: it widens with the fall); px/s: a drop leaves the hole this fast along the can (a full can; 60% of it nearly empty)
   MONSTER_SWALLOW: 30, MONSTER_MOUTH_CAP: 14,   // particles per second he can swallow; what fits in his mouth before it spills
   MONSTER_TOSS_PULL: 62,          // the slingshot's reach, throw px (#397: was PULL_MAX in fuelPhysics.ts)
   MONSTER_TOSS_LAUNCH: 17,        // its strength: px/s per px pulled (#397: was LAUNCH 13. At 13 a full pull already reaches the far wall from the new hand, but bank shots almost vanish (2 of 1,537 pulls); 17 brings them back to the old count, test/toss.ts)

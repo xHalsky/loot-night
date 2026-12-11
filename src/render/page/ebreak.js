@@ -647,7 +647,7 @@ const TORSO = [[-4.4, 10.4], [0.8, 7.6], [6.6, 6.2], [12, 9.6], [19, 12], [24, 1
 // the neck: from under his jaw and his nape (turning with the head) down to the throat's base and the collar at the
 // back (staying with the body), each side a gentle curve, so the outline runs clean from chin to collarbone at any tilt
 function neckPoly(th) {
-  const S = (p) => [DK.neck[0] + p[0] * DK.s, DK.neck[1] + p[1] * DK.s];
+  const S = (p) => LN([DK.neck[0] + p[0] * DK.s, DK.neck[1] + p[1] * DK.s]);
   const J = headPt([-2.6, 3.6], th), F0 = S([-4.4, 10.4]);
   const curve = (a, b, bow) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = [b[0] - a[0], b[1] - a[1]], n = Math.hypot(...d) || 1, c = [m[0] - (d[1] / n) * bow, m[1] + (d[0] / n) * bow], out = [];
     for (let k = 0; k <= 8; k++) { const u = k / 8; out.push([(1 - u) * (1 - u) * a[0] + 2 * u * (1 - u) * c[0] + u * u * b[0], (1 - u) * (1 - u) * a[1] + 2 * u * (1 - u) * c[1] + u * u * b[1]]); } return out; };
@@ -662,14 +662,33 @@ function polyFill(pts, fn) {   // screen-space polygon (even-odd)
     for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.max(0, Math.ceil(xs[k] - 0.5)); x <= Math.min(EBW - 1, Math.floor(xs[k + 1] - 0.5)); x++) fn(x, y);
   }
 }
-const headPt = (p, th, o = [0, 0]) => { const c = Math.cos(th), s = Math.sin(th), x = p[0] + o[0], y = p[1] + o[1]; return [DK.neck[0] + (x * c - y * s) * DK.s, DK.neck[1] + (x * s + y * c) * DK.s]; };
+// #398: how he sits for the drink (the game's pose, the same numbers as its physics, systems/fuelPhysics.ts): leaning back in the
+// chair by `lean` about his hips (HIP cm under the pivot), the whole of him moved dx, dy so his head stays in the picture, his lower
+// jaw dropped by `jaw` about its hinge. The design page's sip leaves them at 0 (the old pose).
+const DKP = { lean: 0, dx: 0, dy: 0, jaw: 0 }, DK_HIP = [6, 40], JAW_HN = [1.6, -2.6];
+const LN = (q) => {
+  if (!DKP.lean && !DKP.dx && !DKP.dy) return q;
+  const hx = DK.neck[0] + DK_HIP[0] * DK.s, hy = DK.neck[1] + DK_HIP[1] * DK.s, c = Math.cos(DKP.lean), s = Math.sin(DKP.lean), x = q[0] - hx, y = q[1] - hy;
+  return [hx + x * c - y * s + DKP.dx, hy + x * s + y * c + DKP.dy];
+};
+const jawR = (p) => { const c = Math.cos(-DKP.jaw), s = Math.sin(-DKP.jaw), x = p[0] - JAW_HN[0], y = p[1] - JAW_HN[1]; return [JAW_HN[0] + x * c - y * s, JAW_HN[1] + x * s + y * c]; };
+const onJaw = (p) => p[1] > -1.0 && p[0] < 2;
+const headPt = (p, th, o = [0, 0]) => { const c = Math.cos(th), s = Math.sin(th), x = p[0] + o[0], y = p[1] + o[1]; return LN([DK.neck[0] + (x * c - y * s) * DK.s, DK.neck[1] + (x * s + y * c) * DK.s]); };
 // draw him: a mask first (body 1, skin 2, hair 3, ear 4), then shade it (dark, a cold rim where the monitor
 // catches the profile, a faint moon rim on the back of his head), then glasses, lips and the drop on top
-function drawHim(F, th, open, t) {
+function drawHim(F, th, open, t, pose) {
+  DKP.lean = pose ? pose.lean : 0; DKP.dx = pose ? pose.dx : 0; DKP.dy = pose ? pose.dy : 0; DKP.jaw = pose ? pose.jaw : 0;
+  const JAW = DKP.jaw;
   const MK = drawHim.MK || (drawHim.MK = new Uint8Array(EBW * EBH)); MK.fill(0);
-  polyFill(TORSO.map((p) => [DK.neck[0] + p[0] * DK.s, DK.neck[1] + p[1] * DK.s]), (x, y) => { MK[y * EBW + x] = 1; });
+  polyFill(TORSO.map((p) => LN([DK.neck[0] + p[0] * DK.s, DK.neck[1] + p[1] * DK.s])), (x, y) => { MK[y * EBW + x] = 1; });
   polyFill(neckPoly(th), (x, y) => { MK[y * EBW + x] = 2; });
-  polyFill(HEAD.skin.map((p) => headPt(p, th)), (x, y) => { MK[y * EBW + x] = 2; });
+  if (JAW) {   // #398: no lips; the lower jaw (the profile's points under the mouth line) turned open about its hinge, the mouth a cavity (5)
+    const up = [], jaw = [JAW_HN]; let put = false;
+    for (const p of HEAD.skin) { if (onJaw(p)) { jaw.push(jawR(p)); if (!put) { up.push(JAW_HN); put = true; } } else up.push(p); }
+    polyFill(up.map((p) => headPt(p, th)), (x, y) => { MK[y * EBW + x] = 2; });
+    polyFill(jaw.map((p) => headPt(p, th)), (x, y) => { MK[y * EBW + x] = 2; });
+    polyFill(EB_MAP.mouthCav(th), (x, y) => { MK[y * EBW + x] = 5; });
+  } else polyFill(HEAD.skin.map((p) => headPt(p, th)), (x, y) => { MK[y * EBW + x] = 2; });
   polyFill(HEAD.hair.map((p) => headPt(p, th)), (x, y) => { MK[y * EBW + x] = 3; });
   polyFill(HEAD.ear.map((p) => headPt(p, th)), (x, y) => { MK[y * EBW + x] = 4; });
   // close pinholes where the shapes meet (an empty pixel with 3 or 4 filled neighbours joins them), so no seam is rimmed
@@ -680,6 +699,9 @@ function drawHim(F, th, open, t) {
   for (let y = 1; y < EBH - 1; y++) for (let x = 1; x < EBW - 1; x++) {
     const i = y * EBW + x, k = MK[i]; if (!k) continue;
     const out = (dx, dy) => !MK[(y + dy) * EBW + x + dx];
+    if (k === 5) { F.V[i] = 0.16 + 0.05 * hash(x >> 1, y >> 1, 3); F.M[i] = M_DANGER; F.E[i] = 0; F.S[i] = 0; F.Z[i] = 80; F.I[i] = -1; continue; }   // inside: dark wine
+    const cav = (dx, dy) => MK[(y + dy) * EBW + x + dx] === 5;
+    if (k === 2 && (cav(1, 0) || cav(-1, 0) || cav(0, 1) || cav(0, -1))) { F.V[i] = 0.5; F.M[i] = M_STONE; F.E[i] = 0; F.S[i] = 0; F.Z[i] = 80; F.I[i] = -1; continue; }   // the lit edge round the opening: it reads on his dark shape
     let v = k === 1 ? 0.08 : k === 3 ? 0.06 + (hash(x >> 1, y, 5) > 0.88 ? 0.08 : 0) : k === 4 ? 0.13 : 0.1;
     if (out(-1, 0) || out(-1, -1) && k > 1) v += k === 1 ? 0.3 : 0.66;            // the screen's rim on his profile
     else if ((out(-2, 0) || out(-2, -1)) && k > 1) v += 0.26;
@@ -697,12 +719,18 @@ function drawHim(F, th, open, t) {
   polyFill(lens, (x, y) => { const i = y * EBW + x; F.V[i] = 0.95; F.M[i] = M_STONE; F.E[i] = 1; });
   // lips: red where the profile turns at the mouth; open, a dark gap
   const ul = headPt([-10.3, -1.2], th), ll = headPt([-10.1, open ? 0.6 : 0], th);
-  if (open) polyFill(HEAD.mouth.map((p, k) => headPt(k === 2 || k === 3 ? [p[0], p[1] + 0.6] : p, th)), (x, y) => { const i = y * EBW + x; F.V[i] = 0.02; F.M[i] = M_DANGER; });
-  spr(Math.round(ul[0]), Math.round(ul[1]) - 1, ['cc', 'cw'], { c: P.crimson, w: P.wine }); spr(Math.round(ll[0]), Math.round(ll[1]), ['ccw', '.w.'], { c: P.crimson, w: P.wine });
+  if (JAW) {   // teeth along the upper edge and along the jaw's, a crimson tongue low in the jaw
+    for (let u = 0; u <= 1; u += 0.06) { const a = headPt([lerp(-10.2, -6.4, u), lerp(-1.5, -2.1, u) + 0.35], th); putI(Math.round(a[0]), Math.round(a[1]), P.moon); }
+    for (let u = 0.15; u <= 0.85; u += 0.05) { const b = headPt(jawR([lerp(-9.6, -4, u), -0.9]), th); putI(Math.round(b[0]), Math.round(b[1]), P.moon); }
+    for (let u = 0.2; u <= 0.95; u += 0.03) for (let w = 0; w < 2.2 * Math.sin(Math.PI * u); w += 0.3) { const c = headPt(jawR([lerp(-8.5, -1.5, u), -1.2 - w]), th); putI(Math.round(c[0]), Math.round(c[1]), w < 0.4 ? P.wine : P.crimson); }
+  } else {
+    if (open) polyFill(HEAD.mouth.map((p, k) => headPt(k === 2 || k === 3 ? [p[0], p[1] + 0.6] : p, th)), (x, y) => { const i = y * EBW + x; F.V[i] = 0.02; F.M[i] = M_DANGER; });
+    spr(Math.round(ul[0]), Math.round(ul[1]) - 1, ['cc', 'cw'], { c: P.crimson, w: P.wine }); spr(Math.round(ll[0]), Math.round(ll[1]), ['ccw', '.w.'], { c: P.crimson, w: P.wine });
+  }
   // the sweat drop, on his temple
   const sd = headPt([-5.4, -10.6], th), sy = Math.round(sd[1] + ((t * 6) % 6 > 4.5 ? 1 : 0));
   spr(Math.round(sd[0]) - 1, sy - 2, ['.c.', 'ccc', 'cwc', '.c.'], { c: P.s6, w: P.moon });
-  return { lips: headPt([-10.2, -0.5], th) };
+  return { lips: headPt([-10.2, -0.5], th), gape: JAW ? headPt([-6.5, -2.6], th) : null };
 }
 
 // ---------------------------------------------------------------- the liquid
@@ -770,6 +798,40 @@ function drawStream(F, a, b, flow, t) {
       const c = acidAt(dy < 0 && d > w - 1 ? 4 : 2.6 + 0.4 * Math.sin(u * 12 - t * 20)); F.S[i] = 1; F.R[i] = c[0]; F.Gc[i] = c[1]; F.Bc[i] = c[2]; F.Z[i] = 60; F.I[i] = -1;
     }
   }
+}
+// #398: the pour as a jet through the drops in the air (the physics': drops leave the hole along the can, then only gravity, each
+// with a small sideways push, so the jet spreads with its fall). Drops that left one after another are joined: thick at the lip,
+// thinner as it speeds up, then as wide as the drops have spread (jet px/s x the time it has flown); its last stretch breaks into drops.
+function jetDot(F, x, y, r, k) {
+  for (let dy = -Math.ceil(r); dy <= Math.ceil(r); dy++) for (let dx = -Math.ceil(r); dx <= Math.ceil(r); dx++) {
+    if (dx * dx + dy * dy > r * r + 0.25) continue;
+    const X = Math.round(x) + dx, Y = Math.round(y) + dy; if (X < 0 || Y < 0 || X >= EBW || Y >= EBH) continue;
+    const i = Y * EBW + X, c = acidAt(dy < 0 && dx * dx + dy * dy > (r - 1) * (r - 1) ? 4 : k); F.S[i] = 1; F.R[i] = c[0]; F.Gc[i] = c[1]; F.Bc[i] = c[2]; F.Z[i] = 40; F.I[i] = -1;
+  }
+}
+function drawJet(F, hole, axis, v, air, pouring, spread, t) {
+  const BREAK = 0.34;   // seconds of flight after which the jet is only drops
+  // the jet while it pours: the path a drop takes from the hole now (along the can at the pour speed, then gravity), as far as the
+  // continuous drops reach; a solid core thinning as it speeds up, and round it, as wide as the drops have spread (half the
+  // spread x its time squared), a sparser and sparser spray
+  if (pouring && air.length) {
+    let tmax = 0; for (const d of air) if (d[3] <= BREAK) tmax = Math.max(tmax, d[3]);
+    const n = Math.ceil(tmax * 240);
+    for (let j = 0; j <= n; j++) {
+      const tau = (j / Math.max(1, n)) * tmax, x = hole[0] + axis[0] * v * tau, y = hole[1] + axis[1] * v * tau + 550 * tau * tau;
+      const vx = axis[0] * v, vy = axis[1] * v + 1100 * tau, sp = Math.hypot(vx, vy) || 1, nx = -vy / sp, ny = vx / sp;
+      const core = Math.max(0.8, 2.4 - tau * 5), wide = 0.5 * spread * tau * tau;
+      for (let c = -(core + wide); c <= core + wide; c += 0.5) {
+        const X = Math.round(x + nx * c), Y = Math.round(y + ny * c); if (X < 0 || Y < 0 || X >= EBW || Y >= EBH) continue;
+        const ac = Math.abs(c); if (ac > core) { const f = (ac - core) / Math.max(0.5, wide); if (hash(X, Y, 61) > 0.55 * (1 - f)) continue; }   // the spray thins out to its edge
+        const i = Y * EBW + X, col = acidAt(ac > core ? 3.2 : c < -core + 1.2 ? 4 : 3 + 0.4 * Math.sin(tau * 40 - t * 22)); F.S[i] = 1; F.R[i] = col[0]; F.Gc[i] = col[1]; F.Bc[i] = col[2]; F.Z[i] = 40; F.I[i] = -1;
+      }
+    }
+  }
+  for (const [x, y, , age] of air) jetDot(F, x, y, age > BREAK ? 1.1 : 0.8, age > BREAK ? 3.2 : 3.6);   // every drop, and past the break the drops alone
+}
+function drawSplash(F, at, n, t) {   // drops just caught: a little crown of acid where they land in his mouth
+  for (let k = 0; k < Math.min(12, 4 + n); k++) { const a = hash(k, 7, 21) * Math.PI, r = 2 + ((t * 9 + hash(k, 8, 21) * 5) % 5); const X = Math.round(at[0] + Math.cos(a) * r * 1.4), Y = Math.round(at[1] - Math.sin(a) * r); if (X >= 0 && Y >= 0 && X < EBW && Y < EBH) putI(X, Y, k % 2 ? EBX.a6 : EBX.a5); }
 }
 // the script of one sip (7 s): bring it up, hold Space (it tilts), he swallows, let go (it eases back)
 function sipAt(T) {
@@ -1012,6 +1074,9 @@ const EB_MAP = {
   openCan: () => { const b = camP(OPEN_CAM, OPEN.c[0], 75, OPEN.c[2]), S = EB_SPR.can76; return [Math.round(b[0] - S.w / 2), Math.round(b[1] - 166), S.w, S.h]; },
   openTab: (lift) => { const b = camP(OPEN_CAM, OPEN.c[0], 75, OPEN.c[2]), S = EB_SPR.can76, bx = Math.round(b[0] - S.w / 2), by = Math.round(b[1] - 166); return [bx + 37, by + 5 - Math.round(9.7 * Math.sin(TAB_P0 + lift * TAB_TURN))]; },   // the ring's middle
   lips: (th) => headPt([-10.2, -0.5], th),
+  // #398: the open mouth on screen for a pose {th, lean, jaw, dx, dy} (the game's physics catches in the same shape; test/gfdrink.py)
+  mouthCav: (th) => [...[[-10.5, -1.5], [-6, -2.2]].map((p) => headPt(p, th)), headPt(JAW_HN, th), ...[[-3, -0.6], [-10, -0.7]].map((p) => headPt(jawR(p), th))],
+  mouthAt: (pose) => { const keep = { ...DKP }; Object.assign(DKP, { lean: pose.lean, dx: pose.dx, dy: pose.dy, jaw: pose.jaw }); const m = EB_MAP.mouthCav(pose.th); Object.assign(DKP, keep); return m; },
   // the throw's plane: the 2D physics stands at the bin's depth, its bin on the bin, its floor on the floor
   toss: { bx: 505, sx: 26 / 74, sy: 32 / 76, floor: 272 },
   tossToScene: (x, y) => { const M = EB_MAP.toss; return camP(TOSS_CAM, TOSS.bin[0] + (x - M.bx) * M.sx, (M.floor - y) * M.sy, TOSS.z); },
@@ -1097,11 +1162,12 @@ function ebOpenLive(s) {
 function ebDrinkLive(s) {
   const C = DRINK_CAM, F = EBF.buf; ebCopy(F, ebBase('drink', s.n)); bind(F);
   if (EB_SCREEN) { const D = EB_SCREEN.data; for (let i = 0; i < EBW * EBH; i++) if (F.S[i] && F.R[i] < 0) { const u = F.Gc[i], v = F.Bc[i], sx = Math.min(473, (u * 474) | 0), sy = Math.min(231, (v * 232) | 0), o = (sy * 474 + sx) * 4; F.R[i] = 0; F.S[i] = 2; F.V[i] = 0; F.M[i] = 0; F.E[i] = 1; F.O[i] = o; } }
-  drawHim(F, s.th, s.open, s.t);
+  const him = drawHim(F, s.th, s.open, s.t, s.pose);
   // spilled drink: what missed his mouth, falling and fading; then the can; then what is in the air
   for (const [x, y, a] of s.spill) { const X = Math.round(x), Y = Math.round(y); if (X >= 0 && Y >= 0 && X < EBW && Y < EBH) { const c = acidAt(1 + 2 * a), i = Y * EBW + X; F.S[i] = 1; F.R[i] = c[0]; F.Gc[i] = c[1]; F.Bc[i] = c[2]; F.Z[i] = 50; F.I[i] = -1; } }
-  drawDrinkCan(F, s.top, s.phi, s.fill, s.t, s.slosh);
-  for (const [x, y] of s.air) for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const X = Math.round(x - 0.5) + dx, Y = Math.round(y - 0.5) + dy; if (X >= 0 && Y >= 0 && X < EBW && Y < EBH) { const c = acidAt(dy ? 2.8 : 3.8), i = Y * EBW + X; F.S[i] = 1; F.R[i] = c[0]; F.Gc[i] = c[1]; F.Bc[i] = c[2]; F.Z[i] = 40; F.I[i] = -1; } }
+  const can = drawDrinkCan(F, s.top, s.phi, s.fill, s.t, s.slosh);
+  drawJet(F, can.mouth, [Math.sin(s.phi), -Math.cos(s.phi)], s.pourV, s.air, s.pouring, s.jet, s.t);
+  if (s.splash && him.gape) drawSplash(F, him.gape, s.splash, s.t);
   if (s.ring) ebRing2(s.ring[0], s.ring[1], s.ring[2], s.t);
   if (s.hint) ebLabel(s.hint[0], s.hint[1], s.hint[2], s.hint[3] === 'warn' ? P.copper : P.gold);
   // in you: the bar with its half and full marks; the Space key held while it tilts
