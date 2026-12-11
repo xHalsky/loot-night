@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.277.0 (2026-12-11)
+
+Skip intro moves to the top centre of the frame (#393; Paweł, 12:25 and 13:47: a debug button for now). View and input only: seeded sims byte for byte the same.
+
+- The testers' Skip intro button was in the lower left, over the opener's text box and the night view's room label. It now sits at the frame's
+  top centre (grid x 280, y 4), the same spot on every screen it shows on (the opener; the launch's desktop, login, loading and the boys' chat
+  while the night is held). Nothing under it matters there (the opener's top edge, sky). Top right was rejected in Step 0: on the last held screen
+  it covers the town panel's Skill Tree tab label. Behaviour, the screens it shows on, the colours and the release rule (off) are as before.
+- Tests: `test/version.py` (x2 and x3: the same spot on the opener, the launch and the chat; gone on the desk; no Skip intro in a release).
+  Stills: `test/scripts/skip_stills.py` (the sheet in `test/shots/skip/`).
+
 ## 0.276.0 (2026-12-11)
 
 The title's logo cue is heard over the music (#392; Paweł, 12:25, approved 13:47). Sound only: seeded sims byte for byte the same.

@@ -124,7 +124,7 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   `LAUNCH_LOGIN_SOUND_FADE_SEC`). **Above 1x the theme does not follow T** (a 0.1 s resync would restart it about five
   times a second at 1.5x): it plays on at its own pace and, every night, fades out over the load with the rain. The dev panel's "Skip
   the launch" goes straight to its end and stops its sound; the bot sims and `test/` skip it. **Skip intro** (#191,
-  testing only, `TEST_SKIP_INTRO`: on in the playtest build, off in the release build, `npm run build:release`): a small dashed button in the lower left of the screen (the phone sits on the right for the intro; above the opener's text box, above the night view's room label) while the opener, the launch and the
+  testing only, `TEST_SKIP_INTRO`: on in the playtest build, off in the release build, `npm run build:release`): a small dashed button at the top centre of the frame (grid x 280, y 4; 0.277.0, #393, Paweł 12-11: a debug button; it sat in the lower left, over the opener's text box and the night view's room label; top right was rejected, it covers the town panel's Skill Tree tab on the last held screen) while the opener, the launch and the
   boys' chat hold the night; a click ends the launch (its sound stopped) and puts the chat down (it stays in The Boys'
   thread): the town, the night running. `python3 test/skipintro.py`. Its sound and music: [screen.md](screen.md), Audio.
 - **The boys' chat between the calls** (#109, #248; `data/boys.ts`, `systems/boys.ts`): the real-life moments post a line

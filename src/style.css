@@ -520,8 +520,8 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; }
 #dogOv { position: absolute; left: 0; top: 0; width: 984px; height: 720px; z-index: 6; image-rendering: pixelated; pointer-events: none; }
 #feedArea { position: absolute; left: 676px; top: 592px; width: 302px; height: 122px; z-index: 7; image-rendering: pixelated; display: none; touch-action: none; cursor: grab; }   /* the game chat (#138): over the desk and the dog's overlay */
 
-/* Skip intro (#191): testing only, TEST_SKIP_INTRO. Small, in the lower left of the screen (the phone sits on the right for the intro), above the opener's text box and above the night view's room label, while the opener or the night waits */
-#skipIntro{ display: none; position: absolute; left: 22px; top: 504px; z-index: 60;  font-weight: 600; font-size: 12px; color: #e8e0f0;
+/* Skip intro (#191): testing only, TEST_SKIP_INTRO. Small, top centre of the frame (0.275.0, Paweł 12-11: a debug button; it was the lower left), the same spot on every screen it shows on (the opener, the launch's desktop, login, loading and the boys' chat while the night is held). Nothing under it matters there: the opener's top edge, sky, a town sky. */
+#skipIntro{ display: none; position: absolute; left: 560px; top: 8px; z-index: 60;  font-weight: 600; font-size: 12px; color: #e8e0f0;
   background: rgba(20, 16, 28, 0.88); border: 1px dashed #a999bd; border-radius: 4px; padding: 4px 10px; letter-spacing: 0.2px; }
 #skipIntro:hover{ background: rgba(46, 36, 62, 0.95); border-color: #f2c46b; color: #fff; }
 
