@@ -59,7 +59,7 @@ declare module 'virtual:pagekit' {
     crowdInfo(): { area: number; people: number; players: number; lines: number; chat: CrowdSay | null; log: CrowdSay[]; cast: { name: string; persona: string; gate: number | null; dance: boolean }[] };
     crowdRun(seed: number, secs: number, every: number, levels?: Record<string, number>): { t: number; inside: number; acts: string[]; people: { n: string; i: number; j: number; x: number; y: number; act: string; walk: boolean; onSteps: boolean; door: boolean; steps: boolean; fade: number; bt: number; bt2: number; dep: number }[] }[];
     note(v: { state: 'stuck' | 'open'; k: number; text: string }): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; at: { x: number; y: number; w: number; h: number }; card: { x: number; y: number; w: number; h: number } };
-    herAsk(v: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
+    herAsk(v: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; block: { x: number; y: number; w: number; h: number }[] };
     results(data: unknown, t: number, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; lands: boolean[] };
     /** The opener (#271): her on the couch and her paper window; 640 x 360 and the pills' hits. */
     sceneFrame(v: unknown): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };

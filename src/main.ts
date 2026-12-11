@@ -1283,15 +1283,15 @@ el('phClose').addEventListener('pointermove', ev => {   // T6: the phone's X, "C
 });
 el('phClose').addEventListener('pointerleave', () => { hover.key = ''; });
 const askCanvas = el('askArea') as HTMLCanvasElement, askCtx = askCanvas.getContext('2d')!;
-let askHits: { x: number; y: number; w: number; h: number; act: string; arg: string }[] = [], askHover = -1;
+let askHits: { x: number; y: number; w: number; h: number; act: string; arg: string }[] = [], askBlock: { x: number; y: number; w: number; h: number }[] = [], askHover = -1;
 function drawHerAsk() {
   const l = S.g.night?.lap, on = !!l && PK.ready() && !(l.stage === 'arrive' && l.t > 0.8) && !(l.stage === 'leave' && l.t < 0.5);
   askCanvas.style.display = on ? 'block' : 'none';
-  if (!on || !l) { if (askHits.length) stage.style.cursor = ''; askHits = []; return; }
+  if (!on || !l) { if (askHits.length) stage.style.cursor = ''; askHits = []; askBlock = []; return; }
   const q = LAP_QS[l.q];
   const v = { stage: l.stage, n: l.stage === 'ask' ? l.asked + 1 : Math.max(1, l.asked), of: T.LAP_QUESTIONS, line: l.line, answers: l.order.map(k => q.a[k]), timer: l.t / T.LAP_ASK_SEC, secs: Math.max(0, l.t), hover: askHover };
   const r = PK.herAsk(v, performance.now() / 1000);
-  askCtx.clearRect(0, 0, 640, 360); askCtx.drawImage(r.canvas, 0, 0); askHits = r.hits;
+  askCtx.clearRect(0, 0, 640, 360); askCtx.drawImage(r.canvas, 0, 0); askHits = r.hits; askBlock = r.block; (window as unknown as { __lootnight: { askHits?: unknown; askBlock?: unknown } }).__lootnight.askHits = askHits; (window as unknown as { __lootnight: { askBlock?: unknown } }).__lootnight.askBlock = askBlock;   // for the tests
 }
 // Her sticky note (J4, 0.234.0; docs/design/evenings.md §3): on the bezel, a click zooms it to a card (stepped, NOTE_ZOOM_SEC),
 // another click anywhere closes it (and does nothing else), Esc too. The night runs on under it. Over the desk and the
@@ -1317,8 +1317,10 @@ stage.addEventListener('pointerdown', ev => {
 }, true);
 stage.addEventListener('pointermove', ev => { if (noteCanvas.style.display !== 'block') return; const h = noteHitAt(ev); if (h?.act === 'noteOpen') stage.style.cursor = 'pointer'; }, true);
 const askHitAt = (ev: PointerEvent) => { if (askCanvas.style.display !== 'block') return null; const p = toStage(ev), x = p.x / 2, y = p.y / 2; return askHits.find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) ?? null; };
-stage.addEventListener('pointerdown', ev => { const h = askHitAt(ev); if (!h) return; ev.preventDefault(); ev.stopImmediatePropagation(); const l = S.g.night?.lap; if (l) actions.lapAns(String(l.order[Number(h.arg)])); }, true);
-stage.addEventListener('pointermove', ev => { const h = askHitAt(ev); askHover = h ? Number(h.arg) : -1; if (askCanvas.style.display === 'block') stage.style.cursor = h ? 'pointer' : ''; }, true);
+// The window covers the desk: a click on it that is not a pill does nothing, and nothing under it is clickable through it (dialogue.md 2b).
+const askCovers = (ev: PointerEvent) => { if (askCanvas.style.display !== 'block') return false; const p = toStage(ev), x = p.x / 2, y = p.y / 2; return askBlock.some(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h); };
+stage.addEventListener('pointerdown', ev => { const h = askHitAt(ev); if (!h) { if (askCovers(ev)) { ev.preventDefault(); ev.stopImmediatePropagation(); } return; } ev.preventDefault(); ev.stopImmediatePropagation(); const l = S.g.night?.lap; if (l) actions.lapAns(String(l.order[Number(h.arg)])); }, true);
+stage.addEventListener('pointermove', ev => { const h = askHitAt(ev); askHover = h ? Number(h.arg) : -1; if (askCanvas.style.display === 'block') { stage.style.cursor = h ? 'pointer' : ''; if (askCovers(ev)) { hover.key = ''; ev.stopImmediatePropagation(); } } }, true);
 
 // The morning (V10, #75): her CG by how the night ended, the summary and the caption, all the renderer's. Still, so it
 // is drawn again only when something changes (the renderer keeps the last picture).

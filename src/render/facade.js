@@ -141,6 +141,7 @@ export const PK = {
   lean: (o) => drawLean(o),
   /** Her lean sprite in the last frame drawn (0.239.0), for the tests: { src, x, y, w, h } or null. */
   leanHer: () => LEAN_LAST.her,
+  herWrap: (s, w = 90) => wrap9(s, w),   // her text's wrap, for the tests' fit lists (#373, #378)
   lap: (t, o) => { const c = smCanvas('lap', 640, 360), g = c.getContext('2d'); g.clearRect(0, 0, 640, 360); lapOver(g, t, o || {}); return c; },
   inspect: (bg, o, t) => drawInspectLive(bg, o, t),
   /** A coach mark over the whole frame, transparent (V11): id, { title, text }; hits: the close box, then the callout. */

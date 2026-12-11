@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.266.0 (2026-12-11)
+
+The dialogue window moves to bottom center (#379; spec `claude/loot-night-dialogue.md` section 2b). Position only.
+
+- **Placement:** the plum window with the Jessie tab (`herask.js`) is centred on x 320 with its bottom on the frame's bottom edge and grows
+  upward, over the keyboard, the taskbar and the bottom of the monitor. Covering them is intended (Paweł): her questions take the focus.
+  One `askPlace()` places both the lean-in's window (the only moment in the build that uses it today) and the generic `askWin` that
+  #378 wires for the rest, so every moment lands in the same place.
+- **Clicks:** the window and its tab swallow clicks (`block` rects from the renderer, `askCovers` in `main.ts`); only the pills answer. Nothing
+  under it is clickable or hovered through it. Pills moved with the window.
+- **Not changed:** the window's look, size, text, pills, timing and rules. Seeded sims byte for byte the same as 0.265.0.
+- `test/dialoguepos.py` (new): centre, bottom edge, a click on each pill, no click through the margins, the gaps, the body or the tab.
+  Stills in `docs/review/dialogue/`.
+
 ## 0.265.0 (2026-12-11)
 
 Heavy hits read: telegraph and impact (#375; spec `claude/loot-night-hits-and-knight.md`, Batch A, Issue A2; `docs/design/dungeon.md`).

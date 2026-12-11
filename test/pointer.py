@@ -152,13 +152,14 @@ async def run(b, W, H, k, sheet=False):
         p0 = pills[0]
         q, css, xy = await at(p0['x'] + p0['w'] / 2, p0['y'] + p0['h'] / 2)
         check(q['world'] == 'game' and q['state'] == 'click', f'k{k} her pill: the game\'s arrow, "can click" ({q["world"]} {q["state"]})'); os_free(q, css, 'her pill')
-    found = None
-    for fy in range(20, 240, 12):
-        for fx in range(160, 620, 12):
-            q, css, xy = await at(fx, fy, 0)
-            if q['world'] == 'game': found = (fx, fy); break
-        if found: break
-    check(found is not None, f'k{k} her (lap sit) over the monitor\'s picture: the game\'s pointer there ({found})')
+    # the window sits bottom center now (#379): over the monitor's lower part, the taskbar and the keyboard its body (not only its pills) is
+    # real life, in the game's pointer, "can't click" (dead); sampled over its whole body, never the PC's arrow or the sword
+    body = await ev("window.__lootnight.askBlock[0]")
+    worlds = []
+    for fy in range(int(body['y']) + 3, int(body['y'] + body['h']) - 2, 9):
+        for fx in range(int(body['x']) + 4, int(body['x'] + body['w']) - 3, 14):
+            q, css, xy = await at(fx, fy, 0); worlds.append(q['world'])
+    check(worlds and all(w == 'game' for w in worlds), f'k{k} her window over the monitor, the taskbar and the keyboard: the game\'s pointer everywhere in its body ({len(worlds)} points, {sorted(set(worlds))})')
     await ev("n.lap = null; g.timeScale = 1; 0"); await pg.wait_for_timeout(200)
 
     # the edge of the monitor's picture, both ways: arrow, sword, arrow

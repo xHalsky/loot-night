@@ -353,8 +353,9 @@ again. Nothing reads them yet: her evening lines and notes will (the next batch)
 `LAP_MIN_GAP_SEC`), she leans in between you and the screen: in from outside the right edge, over the whole
 frame (the webcam, the monitor, the desk; the rest dims), bent forward with her head tilted, chest up, her body
 running off the bottom right (`drawHerPeek` in `src/ui/her.ts`, `drawLapFx` in `src/ui/deskFx.ts`; her picture is
-the prototype's until Paweł's art). Her line and your answers are in her PC-98 window on the left (#207;
-`render/page/herask.js`, grid doc 7m): her name on a pink tab, SHE LEANS IN 1/3 in rose with her seconds, her line in
+the prototype's until Paweł's art). Her line and your answers are in her PC-98 window, bottom center (#207, #379;
+`render/page/herask.js`, grid doc 7m): centred on x 320, its bottom on the frame's bottom edge, growing upward over the keyboard, the taskbar
+and the bottom of the monitor on purpose (Paweł 2026-12-11: her questions take the focus), swallowing clicks on its body and tab: her name on a pink tab, SHE LEANS IN 1/3 in rose with her seconds, her line in
 beige, her time in a pink bar, your three answers as pink pills (rose under the pointer). Hotkeys still work (#9). No visits or phone meanwhile. She asks
 `LAP_QUESTIONS` (3) questions, `LAP_ASK_SEC` each, with a sweet, a meh and a rude answer, shuffled. Each answer is the
 answer table's (below; Paweł 2026-12-09: the lean-in too): sweet, she stays leaning a bit longer; one rude, she gets
