@@ -5,7 +5,8 @@
 // S.g.floorCans are swapped for the try-out's and put back as they were when it closes, and nothing saves meanwhile (save() asks
 // fuelTryOn()). The screen stays the title, so no system of the night runs (core/loop.ts steps only the night's screen). The tier
 // bonuses are only named in their line (monsterScene's tryout flag). The floor's pile builds through the visit and goes with it.
-import { S, type CanPose, type Night } from '../core/state';
+import { S, type Night } from '../core/state';
+import type { PileCan } from '../systems/pile';
 import { newNight } from '../systems/night';
 import { RELEASE } from '../config/build';
 import { T } from '../config/tuning';
@@ -16,7 +17,7 @@ import { holdSaves } from '../systems/save';
 
 type Report = ReturnType<typeof breakReport> & { best: number; newBest: boolean };
 let on = false, link = false, phase: 'play' | 'end' = 'play', tries = 0, report: Report | null = null;
-let kept: { night: Night | null; monsters: number; floorCans: CanPose[] } | null = null, pile: CanPose[] = [];
+let kept: { night: Night | null; monsters: number; floorCans: PileCan[] } | null = null, pile: PileCan[] = [];
 
 export const fuelTryOn = () => on;
 /** Opened from ?fuel (no title behind it: AGAIN only). */

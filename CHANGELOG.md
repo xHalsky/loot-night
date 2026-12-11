@@ -3,6 +3,33 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.284.0 (2026-12-11)
+
+Goblin Fuel: the misses as a mess, not a wall (#401; design chat 15:41, brief 16:56). Gameplay in the throw, but the seeded sims are byte
+for byte the same: the sim bot never runs the throw's physics (it swishes by the rules).
+
+- **A miss leaves the 2D throw as it lands** (`systems/fuelPhysics.ts`): on the floor outside the bin, or coming down onto the cabinet's top
+  (a launch that grazes its corner flies on). It is no longer a body; the floor's misses never block a throw. Only the bin's cans are bodies.
+- **It rolls in 3D** (new `systems/pile.ts`): 0.5 to 1.5 s from landing to still, its rock included, to its own spot in a band round the bin,
+  more toward you. Four rest states: on its side at any yaw, standing on its lid or base, leaning on the bin or a standing can, lying across
+  a can on its side. Every frame of the roll is checked against the pile, the bin, the walls and the cabinet (a 0.3 cm margin while it
+  moves); a landing on cans hops off them. `PILE_*` in tuning.ts.
+- **The pile is the renderer's own ray-cast can** (the drawer's), its label turned its own way, a faint contact shadow, a sticky stain under
+  some, baked once a visit for that pile (grouped behind a bounding box: the toss's bake about 0.5 s with 40, in idle time). The can in your
+  hand, in flight and rolling is the same can, cast live. A tin clank on landing, a rattle as it rolls.
+- **The camera up:** eye 85 cm, 9 degrees down, f 330 (was 45 cm, 1 degree, f 360).
+- **The save:** `floorCans` keeps each can's rest state and pose (base, axis, label turn, what it leans on, a stain), the newest 40; a visit
+  starts with room for one more; a lean whose support goes goes with it. An older save's 2D misses load laid on their sides in the room.
+  Closing the break with the empty in hand sets it down by the chair, in the pile.
+- **Throw numbers** (`test/toss.ts`, unchanged sweep): 12 of 84 in (swish 2, rim 7, bank 3), the same as 0.283.0; reach 591. Of the misses,
+  55 land on the cabinet's top and 87 on the floor (a sweep of 142).
+- **My calls, flagged:** the flight drawn as the 3D can (else the 15 x 36 sprite shrank to the 3D can's size as it landed); the bin's cans
+  stay the sprite (behind the mesh); a can landing on the cabinet falls off its front edge; on a very crowded floor a miss can be put down
+  in the nearest free spot with no roll (1.3% of a player's throws, 2 of 250 in the test); about 20% of misses end standing, leaning or
+  across, the rest on their side.
+- Tests: new `test/pile.ts` (headless), `test/pile.py` (Chrome), `test/scripts/pile_stills.py` and `pile_gen.ts`; `test/toss.ts` rewritten
+  for the new hand-over. npx tsc clean; npm test 83 of 83; seeded sims byte for byte the same.
+
 ## 0.283.0 (2026-12-11)
 
 The Goblin Fuel try-out on the title (#400; design chat 16:23). Playtest builds only. Not gameplay in the main game: the seeded sims

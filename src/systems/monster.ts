@@ -4,7 +4,7 @@ import { S, N, type CanPose } from '../core/state';
 import { toastAs } from '../core/fx';
 const toast = toastAs('YOU');   // feed tag (#49)
 import { sfx } from '../ui/audio';
-import { DROPPED } from './fuelPhysics';
+import { placeDropped, trimPile, nextPileId, type PileCan } from './pile';
 
 // Goblin Fuel: a boost you operate by hand (docs/design/desk.md, #61). Code names still say "monster".
 // 1 pull the desk drawer open, 2 drag a can onto the desk, 3 pull the tab until it pops,
@@ -93,12 +93,12 @@ export function trickTier(k: number) {
 }
 
 /** The throw is over. `bin` and `floor` are where every can now lies (the floor ones stay for good). */
-export function monsterTossed(bin: CanPose[], floor: CanPose[], inBin: boolean, style: 'swish' | 'bank' | 'rim') {
+export function monsterTossed(bin: CanPose[], floor: PileCan[], inBin: boolean, style: 'swish' | 'bank' | 'rim') {
   const n = N();
   const g = G();
   if (!g || g.stage !== 'toss') return;
   n.bin = bin; n.cans = bin.length;
-  S.g.floorCans = floor.slice(-T.MONSTER_FLOOR_CANS_MAX);
+  S.g.floorCans = trimPile(floor);
   n.game = null; n.action = 'none';
   if (inBin) {
     toast(style === 'swish' ? 'Swish! Nothing but bin.' : style === 'bank' ? 'Off the wall and in. Clean.' : 'Rattled in off the rim.', '#6fcf7f');
@@ -117,7 +117,8 @@ export function cancelMonster() {
   n.game = null; n.action = 'none';
   if (g.opened && g.stage === 'drink') toast('You put it down half full. Wasted.', '#a999bd');
   if (g.stage === 'toss') {
-    S.g.floorCans = [...S.g.floorCans, { ...DROPPED, x: DROPPED.x + (S.g.floorCans.length % 5) * 7 }].slice(-T.MONSTER_FLOOR_CANS_MAX);
+    const c = placeDropped(trimPile(S.g.floorCans, T.MONSTER_FLOOR_CANS_MAX - 1), nextPileId(S.g.floorCans));   // #401: set down by the chair, with the pile
+    if (c) S.g.floorCans = trimPile([...trimPile(S.g.floorCans, T.MONSTER_FLOOR_CANS_MAX - 1), c]);
     toast('You drop the empty by your chair. It stays there.', '#a999bd');
   }
 }

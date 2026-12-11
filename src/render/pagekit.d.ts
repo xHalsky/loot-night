@@ -23,6 +23,7 @@ declare module 'virtual:pagekit' {
     panel(vm: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; nope?: { x: number; y: number; w: number; h: number }[] };
     ebreak(bg: HTMLCanvasElement | null, st: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     ebWarm(n: number, ms: number): boolean;
+    ebPile(pile: { id: number; o: number[]; u: number[]; s: number; st?: number }[]): void;
     monitorOff(t: number, secs: number): HTMLCanvasElement;
     noSignal(t: number): HTMLCanvasElement;
     caught(rung: number, T: number, cost: string, pic?: HTMLImageElement | null): HTMLCanvasElement;

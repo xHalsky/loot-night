@@ -83,6 +83,7 @@ export const PK = {
    *  things are on screen, ebCursor gives the CSS cursor. */
   ebreak: (bg, st, t) => drawEbLive(bg, st, t),
   ebWarm: (n, ms) => ebWarm(n, ms),
+  ebPile: (pile) => ebPile(pile),   // #401: the misses on the floor, before the toss's bake
   ebMap: EB_MAP,
   ebCursor: (kind) => ebCursorURL(kind),
   /** The dog's NO SIGNAL (V6, #71): the monitor's message box drifting on black, 474 x 232. */

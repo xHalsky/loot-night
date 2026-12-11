@@ -19,6 +19,7 @@ import {
   newToss, launch, stepToss, tossStyle, tossPoses, inBinAt, HAND, CAB, CR, GRAV, BIN,
 } from '../systems/fuelPhysics';
 import { sfx } from './audio';
+import { planMiss, rollAt, nextPileId, trimPile, planeFrame, type Roll, type CanFrame, type PileCan } from '../systems/pile';
 
 /** The scene inside the window, in right-screen grid px (the renderer's EB_SC and its size). */
 export const EB_SCENE = { x: 50, y: 68, w: 392, h: 258 };
@@ -50,6 +51,9 @@ export const breakReport = () => ({ steps: { ...stageT }, toss: tossRes ? { ...t
 let trick: Trick = newTrick(), call: { text: string; tier: string; t: number } | null = null, tierUp: { text: string; t: number } | null = null, callNow = 0;
 // 5 the throw
 let toss: Toss = newToss([]), aim: V | null = null, aimFrom: V = [0, 0], tossDone = -1, verdict = '', clankCd = 0, binCans = 0;
+// #401: a miss leaves the slice as it lands and rolls in 3D to its rest (systems/pile.ts); its rattle ticks as it goes
+let pileRef: PileCan[] | null = null, visitPile: PileCan[] = [];
+let roll: Roll | null = null, rollT = 0, rattleAt = 0, lastRoll: CanFrame | null = null;
 
 function reset(g: MonsterGame) {
   lastGame = g; stageT = {}; tossRes = null; lastStage = ''; tilting = false;
@@ -60,9 +64,10 @@ function enterStage(stage: string) {
   if (stage === 'drink') { pour = newPour(); doneT = -1; lastA = 0; slosh = 0.4; trick = newTrick(); call = null; tierUp = null; }
   if (stage === 'toss') {
     const bin = S.g.night?.bin ?? []; binCans = bin.length;
-    // #397: the cabinet is a body now; a miss an older save keeps where the cabinet stands lies on the floor beside it instead
-    const floor = S.g.floorCans.map((c, i) => (c.x > CAB.l - CR && c.x < CAB.r + CR && c.y > CAB.top ? { ...c, x: CAB.r + CR + 1 + (i % 4) * 2 * CR } : c));
-    toss = newToss([...bin, ...floor]); aim = null; tossDone = -1; verdict = '';
+    // #401: only the bin's cans are bodies; the floor's misses are dressing, drawn by the renderer from the pile
+    toss = newToss(bin); aim = null; tossDone = -1; verdict = ''; roll = null; rollT = 0; lastRoll = null;
+    visitPile = trimPile(S.g.floorCans, T.MONSTER_FLOOR_CANS_MAX - 1);   // room for this one: the oldest goes now, so the picture and the plan agree
+    PK.ebPile(visitPile); pileRef = S.g.floorCans;
   }
 }
 
@@ -215,9 +220,20 @@ function stepThrow(g: MonsterGame, dt: number) {
     binDrop: () => sfx.binDrop(),
   });
   if (toss.settled && tossDone < 0) { tossDone = 0; verdict = toss.inBin ? ({ swish: 'SWISH!', bank: 'BANK SHOT!', rim: 'IN OFF THE RIM' } as const)[tossStyle(toss)] : 'MISS. IT STAYS THERE.'; }
+  if (toss.landing && !roll) { roll = planMiss(visitPile, toss.landing, nextPileId(S.g.floorCans)); rollT = 0; rattleAt = 0.12; }
+  if (roll) {
+    rollT += dt; lastRoll = rollAt(roll, rollT);
+    // the rattle: a tick a turn of the can, softer and sparser as it slows, none once it rests
+    const left = roll.T - rollT;
+    if (left > 0 && rollT >= rattleAt) { const k = Math.min(1, left / roll.T + 0.15); sfx.rattle(k); rattleAt = rollT + 0.06 + 0.16 * (1 - k); }
+  }
   if (tossDone >= 0) {
     tossDone += dt;
-    if (tossDone > 1.2 && g.stage === 'toss') { const p = tossPoses(toss); tossRes = { inBin: toss.inBin, style: tossStyle(toss) }; monsterTossed(p.bin, p.floor, toss.inBin, tossStyle(toss)); }
+    const wait = Math.max(1.2, roll ? roll.T + 0.4 : 0);
+    if (tossDone > wait && g.stage === 'toss') {
+      const p = tossPoses(toss); tossRes = { inBin: toss.inBin, style: tossStyle(toss) };
+      monsterTossed(p.bin, roll ? [...visitPile, roll.rest] : S.g.floorCans, toss.inBin, tossStyle(toss));
+    }
   }
   const quarter = (a: number) => (((Math.round((a + Math.PI / 2) / (Math.PI / 2))) % 4) + 4) % 4;
   const cans: number[][] = [];
@@ -236,12 +252,18 @@ function stepThrow(g: MonsterGame, dt: number) {
       for (let i = 0; i < 10; i++) { const st = 1 / 40; vy += GRAV * st; x += vx * st; y += vy * st; dots.push(tossScene(x, y)); }
     }
   }
-  const th = toss.thrown ? tossScene(toss.thrown.x, toss.thrown.y) : null;
-  const floor = toss.bodies.length - (toss.thrown ? 1 : 0) - binCans;
+  const th = toss.thrown && !toss.landing ? tossScene(toss.thrown.x, toss.thrown.y) : null;   // #401: once it lands it is the 3D can
+  // #401: the can in your hand and in flight is the pile's own 3D can on the throw's plane (in the bin it is the sprite behind the mesh)
+  const live: CanFrame[] = [];
+  const thIn = !!toss.thrown && toss.thrown.y > BIN.top + 2 && inBinAt(toss.thrown.x, toss.thrown.y);
+  if (lastRoll) live.push(lastRoll);
+  else if (toss.thrown && !thIn) live.push(planeFrame(toss.thrown.x, toss.thrown.y, toss.thrown.a));
+  else if (!toss.thrown && tossDone < 0) live.push(aim ? planeFrame(HAND[0] + aim[0], HAND[1] + aim[1], -Math.PI / 2) : planeFrame(HAND[0], HAND[1] + Math.sin(performance.now() / 1000 * 2.4) * 3, -Math.PI / 2));
+  const floor = (roll ? visitPile.length + 1 : S.g.floorCans.length);
   return {
     cans, hand, held, dots, ring, ready: !toss.thrown && !aim && tossDone < 0,
     thrown: th ? [th[0], th[1], quarter(toss.thrown!.a), th[2], toss.thrown!.y > BIN.top + 2 && inBinAt(toss.thrown!.x, toss.thrown!.y) ? 1 : 0] : null,
-    verdict: tossDone >= 0 ? [verdict, toss.inBin] : null, floor,
+    verdict: tossDone >= 0 ? [verdict, toss.inBin] : null, floor, live,
   };
 }
 
@@ -256,6 +278,7 @@ export function monsterView() {
   if (!g) { lastGame = null; return null; }
   if (lastGame !== g) { reset(g); (document.activeElement as HTMLElement | null)?.blur?.(); }   // a focused button would eat Space
   if (lastStage !== g.stage) { lastStage = g.stage; enterStage(g.stage); }
+  if (pileRef !== S.g.floorCans) { pileRef = S.g.floorCans; PK.ebPile(trimPile(pileRef, T.MONSTER_FLOOR_CANS_MAX - 1)); }   // #401: the toss's bake is made for this pile (room for one more)
   const now = performance.now() / 1000, dt = Math.min(1 / 30, lastT ? now - lastT : 1 / 60); lastT = now;
   if (S.g.paused) return null;
   stageT[g.stage] = (stageT[g.stage] ?? 0) + dt;
@@ -270,5 +293,6 @@ W.__lnThrow = (vx: number, vy: number) => { if (toss.thrown || tossDone >= 0) re
 W.__lnTrick = () => ({ ...trick, calls: [...trick.calls], call: call?.text ?? '' });
 W.__lnTrickTiers = (t: [number, number, number, number]) => { T.TRICK_TIERS.splice(0, 4, ...t); return [...T.TRICK_TIERS]; };   // the stills and tests (the dev panel's sliders do this by hand)
 W.__lnFluid = () => ({ mouth: drinkGeom(1).mouth, head: [...drinkGeom(1).face, ...drinkGeom(1).jaw], pose: drinkPose(1), off: DRINK_OFF, drunk: pour.drunk, inCan: inCan(pour), held: pour.held, a: pour.a, x: pour.x, y: pour.y, mx: MOUTH.x, my: MOUTH.y });
+W.__lnRoll = () => (roll ? { T: roll.T, t: rollT, rest: roll.rest, landing: toss.landing, frame: lastRoll } : null);
 W.__lnToss = () => ({ bodies: toss.bodies.length, thrown: toss.thrown ? { x: toss.thrown.x, y: toss.thrown.y, asleep: toss.thrown.asleep } : null, done: tossDone, verdict });
 W.__lnEb = () => ({ drawer, drawerTo, grabK, tab, popT, deskEdge: PK.ebMap.deskEdge(), drawerBox: PK.ebMap.drawerBox(), openCan: PK.ebMap.openCan(), handle: PK.ebMap.drawerHandle(drawer), cans: PK.ebMap.drawerCans(cansInDrawer()), spot: PK.ebMap.grabAt(1), tabAt: PK.ebMap.openTab(tab), drinkOff: drinkOff(), hand: tossScene(HAND[0], HAND[1]) });

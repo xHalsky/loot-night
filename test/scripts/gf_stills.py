@@ -26,12 +26,12 @@ async def main():
             async def shot(name, wait=400):
                 await pg.wait_for_timeout(wait); path = f'{OUT}/{name}_x{k}.png'; await pg.screenshot(path=path); crop(path, k); made.append((name, k, path))
             if 'bin' in WANT:   # three cans resting in the bin, two on the floor by it
-                await ev("n.bin=[{x:500,y:263.5,a:0},{x:512,y:246,a:0.1},{x:522,y:250,a:1.57}]; g.floorCans=[{x:440,y:263.5,a:0},{x:565,y:263.5,a:3.14}]; " + GAME % ('toss', 'true'))
+                await ev("n.bin=[{x:500,y:263.5,a:0},{x:512,y:246,a:0.1},{x:522,y:250,a:1.57}]; g.floorCans=[]; " + GAME % ('toss', 'true'))
                 await shot('bin', 1200)
             for st in ('drawer', 'grab', 'open'):
                 if st in WANT: await ev(GAME % (st, 'false')); await shot(st, 900)
             if 'toss' in WANT:
-                await ev("n.bin=[]; g.floorCans=[{x:300,y:263.5,a:0},{x:400,y:263.5,a:0},{x:560,y:263.5,a:3.14}]; " + GAME % ('toss', 'true')); await shot('toss', 1200)
+                await ev("n.bin=[]; g.floorCans=[]; " + GAME % ('toss', 'true')); await shot('toss', 1200)
             if 'aim' in WANT:   # pressed in the room, pulled back: the band, the reach, the first part of the arc
                 await ev("n.bin=[]; g.floorCans=[]; " + GAME % ('toss', 'true')); await pg.wait_for_timeout(1200)
                 hd = await pg.evaluate("()=>window.__lnEb().hand"); a = ((148 + 50 + hd[0] + 140) * k, (68 + hd[1] - 30) * k)
@@ -44,7 +44,7 @@ async def main():
                 await pg.evaluate("()=>window.__lnThrow(%f, %f)" % (17 * 62 * 0.83 * 0.74, -17 * 62 * 0.83 * 0.67)); await shot('flight', 420)
             if 'pile' in WANT:   # last nights' misses where the physics left them: by the bin, on the cabinet, one in front of it
                 await ev("n.game=null; 0"); await pg.wait_for_timeout(100)
-                await ev("n.bin=[{x:505,y:263.5,a:0}]; g.floorCans=[{x:567,y:263.5,a:0},{x:576,y:246,a:0.1},{x:568,y:229,a:0},{x:570,y:212,a:0.05},{x:450,y:263.5,a:3.14},{x:150,y:121,a:0},{x:300,y:263.5,a:0}]; " + GAME % ('toss', 'true'))
+                await ev("n.bin=[{x:505,y:263.5,a:0}]; g.floorCans=[]; " + GAME % ('toss', 'true'))
                 await shot('pile', 1200)
             print(f'x{k} errors:', errs or 'none')
             await pg.close()

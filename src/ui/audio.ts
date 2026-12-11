@@ -576,6 +576,8 @@ export const sfx = {
   /** A can hits the bin. p 0..1 = how hard. */
   clank(p: number) { play('tin', { vol: 0.3 + p * 0.8, jitter: 0.08 }) || tone(1900 + Math.random() * 900, 0.05, 'triangle', 0.05 + p * 0.18); },
   binDrop() { play('bin') || noise(0.12, 0.12, 3500, 0.02); },
+  /** #401: a can rolling on the floor: one soft tin tick of its rattle (k 0 to 1, how fast it rolls) */
+  rattle(k: number) { play('tin', { vol: 0.05 + 0.2 * k, jitter: 0.18, lowpass: 1400 + 2600 * k }) || noise(0.03, 0.03 + 0.06 * k, 1800 + 2000 * k, 0); },
   gulp() { play('gulp', { jitter: 0.05 }) || tone(160, 0.12, 'sine', 0.25, 0, 90); },
   // the Goblin Fuel break (#61): drawer runners, the tab's pop, spills
   drawerSlide(v: number) { noise(0.07, 0.03 + v * 0.05, 700 + v * 900); },

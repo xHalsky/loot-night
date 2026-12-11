@@ -1,6 +1,7 @@
 import { S, initialState, type GameState } from '../core/state';
 import { applyCity } from './town';
 import { HERO_NAME, HERO_CLASS } from '../data/heroes';
+import { migratePile } from './pile';
 import { itemName, nameIsCurrent } from './loot';
 import { isClassSlot } from '../data/items';
 import { LEGEND_BY_ID, SET_BY_ID } from '../data/legendaries';
@@ -102,6 +103,7 @@ export function load(): boolean {
     if (!('cash' in data) && typeof data.zl === 'number') fresh.cash = data.zl;
     if (Array.isArray(fresh.pendingListings)) for (const l of fresh.pendingListings as { cash?: number; zl?: number }[]) if (l.cash == null && typeof l.zl === 'number') { l.cash = l.zl; delete l.zl; }
     S.g = fresh as unknown as GameState;
+    S.g.floorCans = migratePile(S.g.floorCans);   // #401: an older save's misses (2D poses) laid out in the room
     S.g.q4 = q4Migrate(S.g.q4);   // a Q4 from before the redesign (#183): the title and the macros kept, an empty report
     S.g.heroes.forEach(h => { h.downed = false; h.queued = null; h.strike = undefined; h.dfx = undefined; h.cd = [0, 0, 0, 0]; h.ult = 0; h.name = HERO_NAME[h.id] ?? h.name; h.role = HERO_CLASS[h.id] ?? h.role; });   // old saves get the current names and classes (#44)
     classGear();

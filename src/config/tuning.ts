@@ -109,6 +109,14 @@ export const T = {
   MONSTER_TOSS_PULL: 62,          // the slingshot's reach, throw px (#397: was PULL_MAX in fuelPhysics.ts)
   MONSTER_TOSS_LAUNCH: 17,        // its strength: px/s per px pulled (#397: was LAUNCH 13. At 13 a full pull already reaches the far wall from the new hand, but bank shots almost vanish (2 of 1,537 pulls); 17 brings them back to the old count, test/toss.ts)
   MONSTER_FLOOR_CANS_MAX: 40,     // missed throws kept on the floor
+  // #401, the misses as a mess (systems/pile.ts): a miss rolls in 3D to its own spot in a band round the bin (cm in front of (+) and
+  // behind (-) the bin's centre), how far it rolls (cm), how long (s: a base plus its distance at this speed, within the range), the
+  // rock at its end, the rise to upright and the tip onto what it leans on; how often it ends standing, leaning on the bin, on a
+  // standing can or across a lying one (each tried when it can), and how often a sticky stain lies under it (its radius, cm)
+  PILE_BAND: [-30, 55] as [number, number], PILE_ROLL_CM: [15, 65] as [number, number],
+  PILE_ROLL_SEC: [0.5, 1.5] as [number, number], PILE_ROLL_CM_PER_SEC: 90, PILE_ROCK_SEC: 0.3, PILE_RISE_SEC: 0.22, PILE_TIP_SEC: 0.2,
+  PILE_ODDS: { stand: 0.14, leanBin: 0.3, leanCan: 0.35, cross: 0.35 },
+  PILE_STAIN_CHANCE: 0.3, PILE_STAIN_CM: [4, 8] as [number, number],
   MONSTER_COUGH_NOISE: 6,
   MONSTER_QUIET_NOISE: 3,         // the click + psst of opening
   MONSTER_CLANK_NOISE: 4,         // a hard bounce of a thrown can

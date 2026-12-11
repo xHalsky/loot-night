@@ -73,7 +73,10 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/tutgate.ts          # one gate for callouts (A1, 0.247.0): nothing over a scene, the 1.5 s clear window, the 2 s gap, a target gone, the list
     python3 test/waits.py            # a wait is shown (A2, 0.248.0): each wait's gold blinks within 0.3 s, the turn's checker on and off
     npx tsx test/stars.ts            # stars: Deep, Unseen, Sweet, and the morning reward for each
-    npx tsx test/toss.ts             # Goblin Fuel throw: hits and misses, missed cans stay and pile up
+    npx tsx test/toss.ts             # Goblin Fuel throw: hits and misses, the reach, bank shots; a miss leaves the 2D throw where it lands (#401)
+    npx tsx test/pile.ts             # the misses as a mess (#401): every roll and rest goes through nothing, touches floor, can or bin; 0.5 to 1.5 s; the four rest states; saves and old saves
+    python3 test/pile.py             # the misses in Chrome: a real miss rolls and joins the pile, its clank and rattle, a save reloads the same pile, an old save laid out
+    python3 test/scripts/pile_stills.py [n] [seed]  # a pile made by real throws (test/scripts/pile_gen.ts) at x2 and x3, and a GIF of one miss (test/shots/pile/)
     python3 test/fueltry.py          # the Goblin Fuel try-out (#400): the title's can (rest, pointed at, the shake), a real click, three whole tries with the mouse, the save untouched, the best kept, ?fuel; `release`: no can, ?fuel ignored
     python3 test/scripts/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building
     python3 test/scripts/campaign.py 8 4     # NIGHTS=4 bot campaigns: city builds per night (sim.ts NIGHTS=n)

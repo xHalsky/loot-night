@@ -3,6 +3,7 @@ import { T } from '../config/tuning';
 import { HERO_NAME, HERO_CLASS } from '../data/heroes';
 import type { PathCard, FeatureId, ConditionId } from '../data/routes';
 import type { ReadWait } from '../systems/readwait';
+import type { PileCan } from '../systems/pile';
 
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
 export const RARITIES: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
@@ -445,7 +446,7 @@ export interface GameState {
   seen: string[];                // enemy ids met before: the first meeting shows what they want
   curiosSeen: string[];          // the last few curios, so they don't repeat back to back
   goodwill: number;              // her Goodwill bank, 0-100 (systems/goodwill.ts); half carries over
-  floorCans: CanPose[];          // missed throws: they stay on the floor for good (#61)
+  floorCans: PileCan[];          // missed throws: they stay on the floor for good (#61); #401 each at rest in 3D (systems/pile.ts)
   pendingListings: { name: string; cash: number }[];
   pity: number; uid: number;
   checkpoints: number[];         // floors a run can start at: 1 and each 5n+1 whose boss you beat (#52, 1.4)

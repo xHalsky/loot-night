@@ -109,10 +109,31 @@ function hitPrim(q, ox, oy, oz, dx, dy, dz, tmax) {
 }
 const disc = (c, n, r, sh, o = {}) => ({ k: 3, c, n, r, sh, sw: o.shadow !== false, ...o });
 // nearest hit along a ray; fills HT
+// #401: a group (k 5) holds prims inside a box; a ray that misses the box skips all of them (the pile's 40 cans)
+function aabbHit(a, b, ox, oy, oz, dx, dy, dz, tmax) {
+  let t0 = 0, t1 = tmax;
+  for (let i = 0; i < 3; i++) {
+    const o = i === 0 ? ox : i === 1 ? oy : oz, d = i === 0 ? dx : i === 1 ? dy : dz;
+    if (Math.abs(d) < 1e-12) { if (o < a[i] || o > b[i]) return false; continue; }
+    let ta = (a[i] - o) / d, tb = (b[i] - o) / d; if (ta > tb) { const s = ta; ta = tb; tb = s; }
+    if (ta > t0) t0 = ta; if (tb < t1) t1 = tb; if (t0 > t1) return false;
+  }
+  return true;
+}
+const group = (kids) => {
+  const a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9];
+  for (const q of kids) for (const e of [q.o, q.o.map((v, i) => v + q.A[i] * q.L)]) for (let i = 0; i < 3; i++) { a[i] = Math.min(a[i], e[i] - q.r); b[i] = Math.max(b[i], e[i] + q.r); }
+  return { k: 5, kids, a, b, sw: true };
+};
 function rtCast(prims, ox, oy, oz, dx, dy, dz, tmax = 1e9) {
   let best = tmax, q0 = null, f = 0, h = 0, inn = false, nx = 0, ny = 0, nz = 0;
   for (let k = 0; k < prims.length; k++) {
     const q = prims[k]; if (q.off) continue;
+    if (q.k === 5) {
+      if (!aabbHit(q.a, q.b, ox, oy, oz, dx, dy, dz, best)) continue;
+      for (const c of q.kids) if (hitPrim(c, ox, oy, oz, dx, dy, dz, best)) { best = RT_T; q0 = c; f = RT_F; h = RT_H; inn = RT_IN; nx = RT_NX; ny = RT_NY; nz = RT_NZ; }
+      continue;
+    }
     if (hitPrim(q, ox, oy, oz, dx, dy, dz, best)) { best = RT_T; q0 = q; f = RT_F; h = RT_H; inn = RT_IN; nx = RT_NX; ny = RT_NY; nz = RT_NZ; }
   }
   if (!q0) return null;
@@ -120,7 +141,11 @@ function rtCast(prims, ox, oy, oz, dx, dy, dz, tmax = 1e9) {
   return HT;
 }
 function rtBlocked(prims, ox, oy, oz, dx, dy, dz, tmax) {
-  for (let k = 0; k < prims.length; k++) { const q = prims[k]; if (q.off || !q.sw) continue; if (hitPrim(q, ox, oy, oz, dx, dy, dz, tmax)) return true; }
+  for (let k = 0; k < prims.length; k++) {
+    const q = prims[k]; if (q.off || !q.sw) continue;
+    if (q.k === 5) { if (aabbHit(q.a, q.b, ox, oy, oz, dx, dy, dz, tmax)) for (const c of q.kids) if (c.sw && hitPrim(c, ox, oy, oz, dx, dy, dz, tmax)) return true; continue; }
+    if (hitPrim(q, ox, oy, oz, dx, dy, dz, tmax)) return true;
+  }
   return false;
 }
 // the scene's light at a point: ambient + lights (soft cosine, falloff, optional emitter facing), hard shadows
@@ -202,7 +227,12 @@ function sprTexel(s, u, v) {   // u, v in 0..1 -> sets OUT rgb, false if transpa
 function canFrame(h, E) {
   const q = h.q, A = q.A, cx = q.o[0] + A[0] * h.h, cy = q.o[1] + A[1] * h.h, cz = q.o[2] + A[2] * h.h;
   let rx = E[0] - cx, ry = E[1] - cy, rz = E[2] - cz; const d = rx * A[0] + ry * A[1] + rz * A[2]; rx -= d * A[0]; ry -= d * A[1]; rz -= d * A[2];
-  const n = Math.hypot(rx, ry, rz) || 1; return [rx / n, ry / n, rz / n];
+  const n = Math.hypot(rx, ry, rz) || 1; rx /= n; ry /= n; rz /= n;
+  if (q.spin) {   // #401: a can at rest (or rolling) has its label turned its own way round the axis, not toward the camera
+    const c = Math.cos(q.spin), s = Math.sin(q.spin), kx = A[1] * rz - A[2] * ry, ky = A[2] * rx - A[0] * rz, kz = A[0] * ry - A[1] * rx;
+    return [rx * c + kx * s, ry * c + ky * s, rz * c + kz * s];
+  }
+  return [rx, ry, rz];
 }
 // a can: side wrapped in the sprite (lit softly so its own drawn light survives), the lid and base in desk greys
 function canShader(E, o = {}) {
@@ -213,7 +243,9 @@ function canShader(E, o = {}) {
       const ref = canFrame(h, E), N = h.N;
       const s = (ref[1] * N[2] - ref[2] * N[1]) * A[0] + (ref[2] * N[0] - ref[0] * N[2]) * A[1] + (ref[0] * N[1] - ref[1] * N[0]) * A[2];
       const v = (CAN.side1 - (h.h / q.L) * (CAN.side1 - CAN.side0)) / EB_SPR[tex].h;
-      if (!sprTexel(tex, 0.5 + 0.5 * s, v)) { OUT.v = 0.1; OUT.m = M_STONE; return; }
+      // #401: a can at its own turn shows any side: the whole way round on the drawing's middle (no stretched edge columns)
+      const uu = q.wrap ? 0.5 + 0.42 * Math.sin(Math.atan2(s, ref[0] * N[0] + ref[1] * N[1] + ref[2] * N[2]) / 2) : 0.5 + 0.5 * s;
+      if (!sprTexel(tex, uu, v)) { OUT.v = 0.1; OUT.m = M_STONE; return; }
       const l = ebLight(h.P, N), k = clamp(0.32 + 0.62 * l, 0, 1.08);
       OUT.r *= k; OUT.g *= k; OUT.b *= k; return;
     }
@@ -876,10 +908,10 @@ const TOSS = { z: -118, bin: [55, 0, -118], binR: 13, binH: 32, wall: -150, side
 // the monitor is behind you here (you turned round in the chair): it lights the room from your side; the moon
 // comes in through the blinds
 const TOSS_LIGHT = () => [{ p: [-12, 104, 165], face: [0, 0, -1], i: 2.6, r: 200 }, { p: [30, 150, -146], face: [0, 0, 1], i: 1, r: 140, shadow: false }, { p: [40, 230, 60], i: 0.24, r: 300, shadow: false }];   // a dark corner: the monitor behind you is far off and fades before it gets here, the moon at the window is the brightest thing
-// #397: one flat stage. The eye at the bin's height (45 cm), 1 degree down, 30 cm left, a wider lens (f 360, was 486 from 115 cm
-// up, 9 degrees down): the floor is a thin strip and every can stands on one line, the throw's 2D physics drawn on the plane it
-// is. Both the hand by the cabinet (about 1.7 m from the bin) and the far wall fit.
-const TOSS_CAM = ebCam([-30, 45, 110], 0, (1 * Math.PI) / 180, 360, 196, 175);
+// #397: one flat stage, the throw's 2D physics drawn on the plane it is, at the bin's depth; both the hand by the cabinet (about
+// 1.7 m from the bin) and the far wall fit. #401: the eye up to 85 cm and 9 degrees down (it was 45 cm and 1 degree), so there is
+// floor round the bin for the misses to lie on; the throw still reads flat (the plane is seen almost square on).
+const TOSS_CAM = ebCam([-30, 85, 110], 0, (9 * Math.PI) / 180, 330, 196, 128);
 function roomWallSh(h) {
   const [X, Y, Z] = h.P; let v = 0.2 + 0.025 * (vnoise(X * 0.05 + Z * 0.05, Y * 0.05, 23) - 0.5), m = M_DUSK;
   if (Y < 8) { OUT.v = (Y > 7 ? 0.36 : 0.26) * lit(h); OUT.m = M_UMBER; return; }           // the skirting board
@@ -901,12 +933,40 @@ function roomWallSh(h) {
   }
   OUT.v = v * lit(h); OUT.m = m;
 }
+// #401: the misses on the floor, as the game keeps them (systems/pile.ts): each a can's base o, axis u, label turn s; a stain's
+// radius st. Set by the game (PK.ebPile) before the toss's bake; the bake is keyed by them, so it is made once a visit.
+let EB_PILE = [], EB_PILE_KEY = '', EB_LIVE_CAN = null, TOSS_PRIMS = null, TOSS_PRIMS_KEY = null;
+function ebPile(pile) {
+  pile = pile.filter((c) => c && c.o && c.u);   // only cans at rest in 3D (an old save's are laid out by the game when it loads)
+  const key = 'toss:' + pile.map((c) => c.id + '@' + c.o.map((v) => v.toFixed(1)).join(',')).join(';');
+  if (key === EB_PILE_KEY) return;
+  for (const k of [...EB_CACHE.keys(), ...EB_PEND.keys()]) if (k.startsWith('toss:') && k !== key) { EB_CACHE.delete(k); EB_PEND.delete(k); }
+  EB_PILE = pile.map((c) => ({ ...c, ctr: [c.o[0] + c.u[0] * CAN.L / 2, c.o[2] + c.u[2] * CAN.L / 2] })); EB_PILE_KEY = key;
+}
+const tossKey = () => EB_PILE_KEY || 'toss:';
+// the distance from a point to a can (cm), for its contact shadow on the floor
+function canSdf(P, o, u) {
+  const vx = P[0] - o[0], vy = P[1] - o[1], vz = P[2] - o[2], t = vx * u[0] + vy * u[1] + vz * u[2];
+  const rad = Math.hypot(vx - t * u[0], vy - t * u[1], vz - t * u[2]), dr = rad - CAN.r, da = Math.abs(t - CAN.L / 2) - CAN.L / 2;
+  return Math.hypot(Math.max(dr, 0), Math.max(da, 0)) + Math.min(Math.max(dr, da), 0);
+}
+// a faint dark contact shadow round where a can meets the floor; a sticky stain, a darker blot with a ragged edge, under a few
+function pileFloor(X, Z, v) {
+  for (const c of EB_LIVE_CAN ? EB_PILE.concat([EB_LIVE_CAN]) : EB_PILE) {
+    const ex = X - c.ctr[0], ez = Z - c.ctr[1], far = CAN.L / 2 + CAN.r + 2 + (c.st || 0);
+    if (ex * ex + ez * ez > far * far) continue;
+    if (c.st) { const a = Math.atan2(ez, ex), rr = c.st * (0.72 + 0.28 * vnoise(Math.cos(a) * 2 + c.id, Math.sin(a) * 2, 61)); if (Math.hypot(ex, ez * 1.25) < rr) v *= 0.62; }
+    const d = canSdf([X, 0.15, Z], c.o, c.u); if (d < 1.8) v *= 0.55 + 0.45 * Math.max(0, d) / 1.8;
+  }
+  return v;
+}
 function roomFloorSh(h) {
   const [X, , Z] = h.P; let v = floorV(X, Z), m = M_UMBER;
   // an oval rug with a border, two cables, a sock
   const ru = Math.hypot((X + 10) / 70, (Z + 40) / 44); if (ru < 1) { m = M_DUSK; v = ru > 0.86 ? 0.34 : ru > 0.8 ? 0.2 : 0.28 + 0.04 * (vnoise(X * 0.3, Z * 0.3, 8) - 0.5); }
   const cd = polyDist(X, Z, [[-150, 60], [-90, 40], [-60, 10], [-70, -30], [-40, -60]]); if (cd < 0.7) { v = cd < 0.3 ? 0.3 : 0.08; m = M_STONE; }
   const sk = rrect(X, Z, -30, -128, 9, 22, -0.8); if (sk && Math.hypot(sk[0] - 0.5, (sk[1] - 0.5) * 1.6) < 0.5) { v = 0.46; m = M_STONE; }
+  if (EB_PILE.length || EB_LIVE_CAN) v = pileFloor(X, Z, v);
   OUT.v = v * lit(h); OUT.m = m;
 }
 // #395: which pixels of the toss's bake are the bin's front (1: a wire or the rim, 2: a hole in the mesh) or its inside seen
@@ -937,8 +997,10 @@ function tossPrims() {
     // the bin, paper balls inside
     rCyl(TOSS.bin, [0, 1, 0], TOSS.binH, TOSS.binR, binSh, { open: true }),
     ell([TOSS.bin[0] - 3, 20, TOSS.bin[2] + 2], [5, 5, 5], st(0.6)), ell([TOSS.bin[0] + 5, 18, TOSS.bin[2] - 3], [4.5, 4.5, 4.5], st(0.5)),
-  ];
+  ].concat(EB_PILE.length ? [group(EB_PILE.map(pileCan))] : []);
 }
+// #401: a miss at rest (or rolling): the drawer's ray-cast can, its label turned its own way
+const pileCan = (c) => rCyl(c.o, c.u, CAN.L, CAN.r, canShader(TOSS_CAM.E), { spin: c.s || 1e-6, wrap: true });
 // last nights' misses, lying where they fell: whole cans (15 x 36) turned onto their sides, at the floor's scale there
 const MISSES = [[24, -108, 1], [84, -104, 3], [-10, -126, 3], [78, -134, 1]];   // whole cans, lying on their sides round the bin
 function sprBlit(F, name, x, y, rot = 0, light = 1, z = 1) {
@@ -1023,7 +1085,7 @@ function ebJobs(n) {   // what a break with n cans in the drawer needs, in the o
   J.push(['grab:' + n, DR_CAM, () => ebGrabPrims(n), MON_LIGHT, 0.16, shut]);
   J.push(['open', OPEN_CAM, () => deskPrims(OPEN_CAM.E, 0, 0).concat(backProps()), () => MON_LIGHT({ fill: [10, 190, 150], fi: 0.8 }), 0.16]);
   J.push(['drink', DRINK_CAM, drinkPrims, DRINK_LIGHT, 0.12]);
-  J.push(['toss', TOSS_CAM, tossPrims, TOSS_LIGHT, 0.1]);
+  J.push([tossKey(), TOSS_CAM, tossPrims, TOSS_LIGHT, 0.1]);
   return J;
 }
 const EB_PEND = new Map();   // key -> { F, y, prims, lights, amb, C }
@@ -1215,16 +1277,33 @@ function drawTrick(H, t) {
 // a dashed gold ring in scene px (a screen-space ellipse), marching
 function ebRing2(cx, cy, r, t, idx = P.gold) { const n = Math.max(24, Math.round(r * 2.4)); for (let a = 0; a < n; a++) if (Math.floor(a / 3 + t * 4) % 2 === 0) putI(Math.round(cx + Math.cos((a / n) * 6.283) * r), Math.round(cy + Math.sin((a / n) * 6.283) * r * 0.9), idx); }
 function ebTossLive(s) {
-  const C = TOSS_CAM, F = EBF.buf; ebCopy(F, ebBase('toss', s.n)); bind(F);
+  const C = TOSS_CAM, F = EBF.buf; ebCopy(F, ebBase(tossKey(), s.n)); bind(F);
+  // #401: the can in your hand, in flight (until it drops into the bin) and the miss rolling to its rest are the same ray-cast can as
+  // the pile's, cast live each frame with their contact shadows (one in the bin stays the sprite: it shows through the mesh)
+  const live = s.live || [];
+  if (live.length) {
+    const cans = live.map(pileCan);
+    if (TOSS_PRIMS_KEY !== EB_PILE_KEY) { TOSS_PRIMS = tossPrims(); TOSS_PRIMS_KEY = EB_PILE_KEY; }   // the room and the pile, made once a visit
+    RT_SCENE = { prims: TOSS_PRIMS.concat(cans), lights: TOSS_LIGHT(), amb: 0.1 };
+    for (const q of live) {
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (const t of [0, CAN.L]) for (const dy of [-CAN.r, CAN.r]) for (const dx of [-CAN.r, CAN.r]) { const p = camP(C, q.o[0] + q.u[0] * t + dx, q.o[1] + q.u[1] * t + dy, q.o[2] + q.u[2] * t); x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+      const m = 3 * C.f / Math.max(20, camP(C, q.o[0], q.o[1], q.o[2])[2]) + 2, onFloor = q.o[1] < 25 || q.o[1] + q.u[1] * CAN.L < 25;
+      EB_LIVE_CAN = onFloor ? { ...q, id: -9, st: 0, ctr: [q.o[0] + q.u[0] * CAN.L / 2, q.o[2] + q.u[2] * CAN.L / 2] } : null;
+      ebCastRect(F, C, RT_SCENE.prims, x0 - m, y0 - m, x1 + m, y1 + m + (onFloor ? 3 : 0));
+    }
+    EB_LIVE_CAN = null;
+  }
   for (const [x, y, rot, light, z, inBin] of s.cans) (inBin ? sprBlitBin : sprBlit)(F, 'st_closed', x, y, rot, light, z);
   if (s.held) {   // the can pulled back on its band; the slingshot's reach
     const [hx, hy] = s.hand, [cx, cy] = s.held;
     if (s.ring) ebRing2(hx, hy, s.ring, s.t);
     for (let k = 0; k <= 14; k++) { const u = k / 14; if (k % 2 === 0) putI(Math.round(lerp(hx, cx, u)), Math.round(lerp(hy, cy, u)), P.gold); }
     for (const [x, y] of s.dots) putI(Math.round(x), Math.round(y), P.moon);
-    sprBlit(F, 'st_closed', cx, cy, 0, 0.88, 1);
-  } else if (s.ready) { const [hx, hy] = s.hand; sprBlit(F, 'st_closed', hx, hy + Math.round(Math.sin(s.t * 2.4) * 2), 0, 0.88, 1); ebRing2(hx, hy, 22, s.t); ebLabel('pull back anywhere, let go', hx + 26, hy - 26); }
-  if (s.thrown) (s.thrown[4] ? sprBlitBin : sprBlit)(F, 'st_closed', s.thrown[0], s.thrown[1], s.thrown[2], 0.88, s.thrown[4] ? s.thrown[3] : 1);   // in flight in front of everything; once it drops below the rim, in the bin
+    if (!live.length) sprBlit(F, 'st_closed', cx, cy, 0, 0.88, 1);
+  } else if (s.ready) { const [hx, hy] = s.hand; if (!live.length) sprBlit(F, 'st_closed', hx, hy + Math.round(Math.sin(s.t * 2.4) * 2), 0, 0.88, 1); ebRing2(hx, hy, 22, s.t); ebLabel('pull back anywhere, let go', hx + 26, hy - 26); }
+  if (s.thrown && s.thrown[4]) sprBlitBin(F, 'st_closed', s.thrown[0], s.thrown[1], s.thrown[2], 0.88, s.thrown[3]);   // once it drops below the rim, in the bin
+  else if (s.thrown && !live.length) sprBlit(F, 'st_closed', s.thrown[0], s.thrown[1], s.thrown[2], 0.88, 1);
   if (s.verdict) { ebLabel(s.verdict[0], EBW / 2 - measure(s.verdict[0], 'tiny') / 2, 40, s.verdict[1] ? P.g5 : P.crimson); }
   if (s.floor > 0) ebLabel('on the floor: ' + s.floor, EBW - 8, EBH - 12, P.u5, 'r');
   return C;

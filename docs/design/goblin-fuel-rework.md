@@ -176,6 +176,11 @@ the fall: from near the top it is about twice the mouth's width (about 70 px aga
 path from the hole now, its width the drops' spread, with the drops themselves on top. The framing shift is (-46, 45), not (-40, 45):
 at -40 the back of his head ran 1 px out of the picture. Holding Space the whole time close now reaches about 61% (was 50%).
 
+### #401, 0.284.0: the misses as a mess
+
+The design chat's 15:41 entry, built: a miss leaves the 2D throw as it lands and rolls in 3D to rest in one of four ways, a ray-cast pile
+baked once a visit; the camera up to 85 cm and 9 degrees. Details and the calls in [desk.md](desk.md), Goblin Fuel energy break, step 5.
+
 ### #400, 0.283.0: the try-out on the title
 
 A can on the title (playtest builds) and `?fuel` open the break on its own: see [desk.md](desk.md), Goblin Fuel energy break, The try-out.

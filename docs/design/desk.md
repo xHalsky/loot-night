@@ -363,20 +363,35 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    then), GULP Sharp ears (her footsteps 2 s earlier and 1.5x louder for 3 real minutes), CHUG Wired (no microsleep for
    the rest of the night), GOBLIN MODE Lucky can (a can into the drawer if it has room). The end card's line and a
    toast: "TRICK POUR 18,240: CHUG. Hush, Sharp ears, Wired." Never RPG loot or gold; never the boost or the crash.
-5. **Toss**: from his chair, turned round, low, at the bin's height (0.280.0, #397: one flat stage, the camera 45 cm up,
-   1 degree down, f 360; it was 115 cm up looking down into a room in depth): a dark corner (the window and blinds, a
-   radiator, a low cabinet with a plant, a little castle and game boxes, a dragon-eye poster), the mesh bin, last nights'
-   misses lying where they came to rest. His hand is just left of the cabinet, about 1.7 m from the bin, and the cabinet
-   is a body: a flat throw hits it, a short one stays on its top, so you lob. One throw:
-   press anywhere in the room and pull back (the pull is measured from where you pressed; slingshot, dashed reach), the first part of the arc shows, let go. The throw's 2D physics
-   stands at the bin's depth (its bin on the bin, its floor on the floor), so the can keeps its size as it flies, and
-   every can, flying or lying, is drawn where the physics has it, on one floor line (or on the cabinet, or stacked).
-   The slingshot: `MONSTER_TOSS_PULL` reach, `MONSTER_TOSS_LAUNCH` strength. Rigid capsules with friction and sleeping (`systems/fuelPhysics.ts`). In: Swish, Bank shot (off the wall or
-   ceiling) or In off the rim; a clean or bank shot gives a little Flow (`MONSTER_SWISH_FLOW`); hard bounces add
-   Noise. **A miss stays where it lands, for good**: `S.g.floorCans` keeps every missed can across nights (up to
-   `MONSTER_FLOOR_CANS_MAX`), later throws land among them and knock them about, and the mess grows. Cans in the
-   bin pile up for the night, seen through the bin's mesh (0.278.0, #395: behind its front wires, dimmed). Closing the
-   window at this step drops the can on the floor (it stays too).
+5. **Toss**: from his chair, turned round, at the bin's depth (0.284.0, #401: the eye 85 cm up, 9 degrees down, f 330, so there is
+   floor round the bin; #397's flat stage was 45 cm up, 1 degree down): a dark corner (the window and blinds, a radiator, a low
+   cabinet with a plant, a little castle and game boxes, a dragon-eye poster), the mesh bin, last nights' misses lying about it.
+   His hand is just left of the cabinet, about 1.7 m from the bin, and the cabinet is a body: a flat throw hits it, so you lob.
+   One throw: press anywhere in the room and pull back (the pull is measured from where you pressed; slingshot, dashed reach),
+   the first part of the arc shows, let go. The throw's 2D physics stands at the bin's depth (its bin on the bin, its floor on
+   the floor): rigid capsules with friction and sleeping (`systems/fuelPhysics.ts`), the slingshot `MONSTER_TOSS_PULL` reach,
+   `MONSTER_TOSS_LAUNCH` strength. The can in your hand and in flight is the pile's own ray-cast can on that plane. In: Swish,
+   Bank shot (off the wall or ceiling) or In off the rim; a clean or bank shot gives a little Flow (`MONSTER_SWISH_FLOW`); hard
+   bounces add Noise. Cans in the bin pile up for the night as bodies, seen through the bin's mesh (0.278.0, #395: behind its
+   front wires, dimmed; they stay the 15 x 36 sprite).
+   **A miss is a mess, for good** (0.284.0, #401, `systems/pile.ts`): it leaves the 2D throw the moment it lands (on the floor
+   outside the bin, or coming down onto the cabinet's top, which at that depth is its front edge, so it falls off) and rolls in
+   3D, 0.5 to 1.5 s from landing to still (`PILE_ROLL_SEC`, its rock included), to its own spot in a band round the bin
+   (`PILE_BAND`, more toward you), and rocks once. A landing on cans hops off them; on a crowded floor it may be taken a little
+   nearer you along the eye's line (the same place on screen). It rests in one of four ways and touches the floor, a can or
+   the bin: on its side at any yaw (it rolls across its own line, so its yaw ends square to its way); standing on its lid or
+   base (it rises from lying and wobbles); leaning, its foot on the floor and its top rim on the bin or a standing can; across
+   a can that lies on its side, its foot on the floor (each tried at `PILE_ODDS` when there is something to lean on). No can goes
+   through another, the bin, a wall or the cabinet at rest or in any frame of its roll (`test/pile.ts`). Each resting can is
+   the drawer's ray-cast can, its label turned its own way, with a faint contact shadow; a sticky stain under some
+   (`PILE_STAIN_*`). A tin clank as it lands, a rattle of soft tin ticks as it rolls, fading. Then it is dressing: never a body
+   for a later throw. `S.g.floorCans` keeps the newest `MONSTER_FLOOR_CANS_MAX` (40) across nights, each its rest state and
+   pose; a visit starts with room for one more (the oldest goes then, and a can that leaned on it with it). The toss's bake is
+   made once a visit for that pile (in idle time before the break). Closing the window at this step sets the empty down by
+   your chair, in the pile.
+   - **Rejected:** real 3D physics for the landing (the throw is the approved 2D game; a planned roll is checked frame by frame
+     against the pile instead); the floor's misses as bodies the next throw hits (#397: a wall of cans; Paweł, 15:32);
+     quarter-turn sprites on the floor (the stack of bricks).
 
 **The can** is B "Chest Burst" (chosen in the design chat; canvas https://claude.ai/artifact/35VGMvUbqxQJ7eqztBALP1):
 a plum neck band with "100% GREED" in gold, an acid-green field, a gold comic burst, a crowned goblin bursting out of

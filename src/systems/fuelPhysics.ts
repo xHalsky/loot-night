@@ -194,11 +194,12 @@ const STATICS: [number, number, number, number][] = [
   [CAB.l, CAB.top, CAB.l, FLOOR], [CAB.l, CAB.top, CAB.r, CAB.top], [CAB.r, CAB.top, CAB.r, FLOOR],
   [BIN.l, BIN.top, BIN.bl, FLOOR], [BIN.r, BIN.top, BIN.br, FLOOR],
 ];
-/** Where an empty dropped by the chair lies (toss-view px). */
-export const DROPPED = { x: 318, y: FLOOR - CR - 0.8, a: 0 };
 
 export interface Body { x: number; y: number; vx: number; vy: number; a: number; w: number; sleep: number; asleep: boolean }
-export interface Toss { bodies: Body[]; thrown: Body | null; t: number; touched: { rim: boolean; wall: boolean }; entered: boolean; settled: boolean; inBin: boolean }
+/** #401: where a miss leaves the 2D throw: the moment it lands on the floor outside the bin or on the cabinet's top (or comes to rest
+ *  without either, on the bin's rim), with its speed. systems/pile.ts takes it from there. */
+export interface TossLanding { x: number; y: number; a: number; vx: number; vy: number; on: 'floor' | 'cabinet' | 'rest' }
+export interface Toss { bodies: Body[]; thrown: Body | null; t: number; touched: { rim: boolean; wall: boolean }; entered: boolean; settled: boolean; inBin: boolean; hitDown?: 'floor' | 'cabinet'; landing?: TossLanding }
 export interface TossEvents { clank?(power: number): void; binDrop?(): void }
 export const inBinAt = (x: number, y: number) => x > BIN.bl - 2 && x < BIN.br + 2 && y > BIN.top;
 
@@ -278,8 +279,10 @@ function bodiesStep(s: Toss, dt: number): number {
           let nx = px - qx, ny = py - qy; const d = Math.hypot(nx, ny), pen = CR + 1 - d;
           if (pen <= 0) continue;
           if (d < 1e-6) { nx = 0; ny = -1; } else { nx /= d; ny /= d; }
-          const v = resolve(A, null, px - nx * CR, py - ny * CR, nx, ny, pen);
+          const vyIn = A.vy, v = resolve(A, null, px - nx * CR, py - ny * CR, nx, ny, pen);
           hit = Math.max(hit, v);
+          // #401: it lands: on the floor, or coming down onto the cabinet's top (a launch that grazes its corner flies on)
+          if (A === thrown && !s.hitDown && (sy1 === FLOOR && sy2 === FLOOR || sy1 === CAB.top && sy2 === CAB.top && vyIn > 60)) s.hitDown = sy1 === FLOOR ? 'floor' : 'cabinet';
           if (A === thrown && v > 30) {
             if ((sx1 === BIN.l || sx1 === BIN.r) && qy < BIN.top + 16) s.touched.rim = true;
             if (sx1 === SW || (sy1 === CEIL && sy2 === CEIL)) s.touched.wall = true;
@@ -318,12 +321,19 @@ export function stepToss(s: Toss, dt: number, ev: TossEvents = {}) {
   s.t += dt;
   const inside = b.x > BIN.bl && b.x < BIN.br && b.y > BIN.top + 4;
   if (inside && !s.entered) { s.entered = true; ev.binDrop?.(); }
+  if (s.hitDown === 'floor' && inside) s.hitDown = undefined;   // the bin's own bottom is the floor too: that is in
+  // #401: a miss leaves the slice where it first lands (or where it stops without landing): from here it rolls in 3D (systems/pile.ts)
+  const land = s.hitDown ? s.hitDown : (b.asleep || s.t > 7) && !inside ? 'rest' : null;
+  if (land && !inside) {
+    s.landing = { x: b.x, y: b.y, a: b.a, vx: b.vx, vy: b.vy, on: land };
+    s.bodies = s.bodies.filter(q => q !== b); s.settled = true; s.inBin = false; return;
+  }
   if (b.asleep || s.t > 7) { s.settled = true; s.inBin = inside; }
 }
 export function tossStyle(s: Toss): 'swish' | 'bank' | 'rim' { return s.touched.wall ? 'bank' : s.touched.rim ? 'rim' : 'swish'; }
 /** Every can's resting place, split into the bin and the floor. */
 export function tossPoses(s: Toss) {
-  const bin: { x: number; y: number; a: number }[] = [], floor: { x: number; y: number; a: number }[] = [];
-  for (const b of s.bodies) (inBinAt(b.x, b.y) ? bin : floor).push({ x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10, a: Math.round(b.a * 100) / 100 });
-  return { bin, floor };
+  const bin: { x: number; y: number; a: number }[] = [];   // #401: every body is in the bin (a miss left the slice as it landed)
+  for (const b of s.bodies) bin.push({ x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10, a: Math.round(b.a * 100) / 100 });
+  return { bin };
 }
