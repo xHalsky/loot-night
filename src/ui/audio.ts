@@ -133,7 +133,7 @@ export function initAudio() {
     aptBus.connect(doorLP); doorLP.connect(doorGain); doorGain.connect(hsIn);
     roomBus = ctx.createGain(); roomBus.gain.value = 1; roomBus.connect(hsIn);
     doorNow = 0; doorTo = { lowpass: T.DOOR_SHUT_LOWPASS, gain: T.DOOR_SHUT_GAIN };
-    gameBus = ctx.createGain(); gameBus.gain.value = 1; gameBus.connect(master);
+    gameBus = ctx.createGain(); gameBus.gain.value = 1; gameBus.connect(master); titleDuck = null;
     // Age of Judgment's own (#161): its music and its effects through one output, the console's top end and a gentle
     // glue, so they sound like one machine playing; the effects trimmed under the music
     aojIn = ctx.createGain(); aojIn.gain.value = 1;
@@ -343,11 +343,30 @@ function duck(kind: string) {
   g.setTargetAtTime(1, now + 0.06, T.MUSIC_DUCK_SEC / 3);
 }
 let titleSlot: Slot | null = null;   // the title's theme (#200)
+let titleDuck: GainNode | null = null;   // #392 (Issue 4): the theme's own dip under the logo's cue; the cue itself does not pass through it
+const titleDest = (): AudioNode | null => { if (!titleDuck && ctx && gameBus) { titleDuck = ctx.createGain(); titleDuck.connect(gameBus); } return titleDuck ?? gameBus; };
+/** The logo's cue is heard over the theme (Paweł, 12-11): the theme dips T.TITLE_DUCK_DB while the cue plays, from where it
+ *  starts to sound (T.TITLE_DUCK_FROM_SEC into the file) to its end, on T.TITLE_DUCK_RAMP_SEC ramps. `h` is the cue's started source. */
+/** For the tests: the theme's dip now (1 = none). */
+export const titleDuckNow = () => (titleDuck ? titleDuck.gain.value : 1);
+export function titleDuckUnder(h: TimedSrc) {
+  const d = titleDest() as GainNode | null; if (!ctx || !d || !('gain' in d) || !h.src.buffer) return;
+  const now = ctx.currentTime, t0 = h.started - h.offset, a = Math.max(t0 + T.TITLE_DUCK_FROM_SEC, now), r = T.TITLE_DUCK_RAMP_SEC;
+  const b = Math.max(t0 + h.src.buffer.duration, a + r), lvl = Math.pow(10, -T.TITLE_DUCK_DB / 20);
+  d.gain.cancelScheduledValues(now); d.gain.setValueAtTime(d.gain.value, now); d.gain.setValueAtTime(d.gain.value, a);   // a ramp starts at the event before it: hold until the cue sounds
+  d.gain.linearRampToValueAtTime(lvl, a + r); d.gain.setValueAtTime(lvl, b); d.gain.linearRampToValueAtTime(1, b + r);
+}
+/** The cue stopped early (a press skipped the intro, the speaker went off, the title closed): the theme is back at full at once. */
+export function titleDuckRelease() {
+  if (!ctx || !titleDuck) return;
+  const now = ctx.currentTime, g = titleDuck.gain;
+  g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(1, now + T.TITLE_DUCK_BACK_SEC);
+}
 /** The title's theme (#200): keep it looping (fading in over fadeIn when it starts), or fade it out (null). Straight to
  *  the PC's own output, outside Age of Judgment's console chain: the title is the real game's, not the MMO's. */
 export function titleMusic(cue: string | null, fadeIn: number, fadeOut: number) {
   if (!ctx || !gameBus) return;
-  titleSlot = playSlot(titleSlot, cue, 1, gameBus, fadeIn, fadeOut, false);
+  titleSlot = playSlot(titleSlot, cue, 1, titleDest() ?? gameBus, fadeIn, fadeOut, false);
 }
 export const titleMusicNow = () => (titleSlot ? titleSlot.cue : null);
 /** The sound's state (#199): 'none' before the title opens it; 'suspended' where the browser blocks sound until a

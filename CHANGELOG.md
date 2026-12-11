@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.276.0 (2026-12-11)
+
+The title's logo cue is heard over the music (#392; Paweł, 12:25, approved 13:47). Sound only: seeded sims byte for byte the same.
+
+- The title theme dips 6 dB (`TITLE_DUCK_DB`) while the logo cue sounds: from 0.7 s into the cue (where it starts to sound) to its end, on 0.3 s ramps
+  (`TITLE_DUCK_*` in tuning.ts). The dip is a gain stage on the theme's path only; the cue is not dipped. A press that skips the intro, the speaker
+  (music off) or leaving the title brings the theme back to full at once (0.1 s).
+- `MIX.title_logo` 0.8 -> 1.6 (+6 dB). Measured on the page's own output (Chrome, a cold load): the cue's loudest peak -18.6 -> -13.9 dBFS (+4.7: the
+  dipped theme under it takes part of the gain), the cue windows +5 to +6 dB, the theme alone after 7 s unchanged (-39.4 dBFS rms). Never near clipping:
+  the other loudest game cues peak at -10 to -14 dBFS. A literal "just under clipping" would be 8 to 12 dB louder than any of them, so I stopped
+  at +6 dB (Paweł approved). Graph: `docs/review/title/logo_duck_levels.png`.
+- Not changed: the cue file, its timing, the 0.270.0 decode-early fix, the theme's level anywhere else.
+- **Assumption, verify by ear:** how it sounds. The numbers are measured, not heard. Firefox not verified.
+- Tests: new `test/titleduck.py` (the dip's gain sampled through the intro: none before 0.6 s, 0.501 under the cue, back at full after; a press mid-cue
+  restores it within 0.25 s; music off never dips); `test/scripts/title_logo_levels.py` records the page's output.
+
 ## 0.275.0 (2026-12-11)
 
 The version in every scene (#389; Paweł, 12:22, approved 13:47). View only: seeded sims byte for byte the same.

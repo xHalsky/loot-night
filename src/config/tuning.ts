@@ -644,6 +644,10 @@ export const T = {
   TITLE_THEME_OUT_SEC: 1.4,        // ...and the entering press fades it out over this
   TITLE_THEME_START_SEC: 1.0,      // where sound runs, the theme from the first frame, fading in with the room (#201)
   TITLE_LOGO_LATE_SEC: 0.6,        // the logo's build (0.270.0): it starts in step with the intro (at its clock) only this far into it; later, it never plays. The cue is silent until 0.7 s, so nothing is lost; it decodes about 0.2 s in on a cold load
+  TITLE_DUCK_DB: 6,                // the logo's cue over the music (Issue 4, 0.275.0): the title theme dips this many dB under the cue...
+  TITLE_DUCK_FROM_SEC: 0.7,        // ...from where the cue starts to sound (it is silent until 0.7 s)...
+  TITLE_DUCK_RAMP_SEC: 0.3,        // ...down and back up over this...
+  TITLE_DUCK_BACK_SEC: 0.1,        // ...and back to full over this where the cue is cut short (a press, the speaker)
   TITLE_LOGO_LEAD_SEC: 0,          // ...skipping this much of the file first (the MP3's encoder delay, measured)
   TITLE_DOUBLE_SEC: 0.25,          // a second press this soon after the first is ignored (one tap can't do both)
   TITLE_TWIST: true,               // the twist hint (her reflection's eyes in the framed mirror, crimson for 0.22 s every 17 s; #198, #254): Paweł's switch, not the player's

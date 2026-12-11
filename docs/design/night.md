@@ -335,7 +335,7 @@ happening.
   intro's clock (Baby, wait a dating sim's FM piano and three bell pops; I'M TRYING TO horns and a drum roll; LOOT a metal thud per letter
   at 2.60, 2.75, 2.90 and 3.05 s, then the coins and the glint's bell). It plays only where sound already runs as the intro starts (a cold
   tab is silent until the first input, so there it never plays), starting as far into the cue as the intro is when the cue has decoded,
-  and not at all past `TITLE_LOGO_LATE_SEC` (0.6 s; the cue is silent until 0.7 s). A press that skips the intro stops it. The music's speaker silences it too (0.271.0, Paweł): with music off it never starts, and turned
+  and not at all past `TITLE_LOGO_LATE_SEC` (0.6 s; the cue is silent until 0.7 s). A press that skips the intro stops it. **0.276.0 (#392, Paweł 12-11: the cue was lost under the music):** the theme dips `TITLE_DUCK_DB` (6) under the cue, from 0.7 s into it to its end on 0.3 s ramps (its own gain stage on the theme's path only; the cue is not dipped), and `MIX.title_logo` is 1.6 (was 0.8). A press that skips the intro, the speaker, or leaving the title brings the theme back at once (0.1 s). Rejected: raising the cue to "just under clipping" (8 to 12 dB louder than every other game sound), and a change to the cue's file or EQ. The music's speaker silences it too (0.271.0, Paweł): with music off it never starts, and turned
   off while it plays it stops.
   - **The intro** (#201, `TI` in `page/title.js`, 4.25 s): the title builds itself from void in the order the lockup is
     made (0.270.0: smaller, centred and lower; the studio's mark dissolves in with the words, last). The room dissolves in (an 8 × 8 Bayer fade, 0 to 1 s) while the theme fades in; "Baby, wait" is painted on
