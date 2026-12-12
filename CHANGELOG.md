@@ -3,6 +3,27 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.305.0 (2026-12-12)
+
+The title's buttons: Continue and New game replace PRESS ANY BUTTON (#426). Not gameplay: the seeded sims are byte for byte the same.
+
+- **Built** (Paweł approved 2026-12-12; `docs/design/title-buttons.md`): at the bottom centre, once the intro has landed, the night that
+  comes next in her pink, Continue (gold) and New game (bronze); with no save New game alone, gold. New game with a save opens a box
+  ("START A NEW GAME?", YES crimson, NO bronze and focused); NO, Esc or a click outside close it with the save untouched, YES erases it
+  and starts the first Monday. In a playtest build after week one, "Week two is coming." over New game alone (through the box); a
+  release build never shows that screen. Up and Down (W and S) move focus, a pointer over a plate sets it, Enter, Space or a click press
+  it (1 px lower, its shade band gone) and it goes on release; a key's repeat does nothing; Esc does nothing on the title. The first
+  gesture unlocks sound; a click on a button enters in the same press, the theme starting with it (where it hadn't). PRESS ANY BUTTON,
+  its blink, the two-press rule, the flash, the Bayer fade and the 1.35 s wait are gone (`TITLE_BLINK_*`, `TITLE_FLASH_SEC`,
+  `TITLE_FADE_*`, `TITLE_NEXT_SEC`, `TITLE_DOUBLE_SEC` removed; `TITLE_BOX_GUARD_SEC` 0.35 added).
+- **Divergences, flagged in the doc's As built:** the labels in DotGothic16 16 px (Silkscreen Bold 14 doesn't land on the grid); the
+  focus arrow a right-pointing wedge, not a mouse pointer; a 50% void checker behind the box; New game opening the box clicks rather than
+  `press_start`; the box ignores presses for 0.35 s; Left and Right move focus in the box; a click that enters starts the theme at full.
+- **Tests:** new `test/titlemenu.ts` (the rules) and `test/titlebuttons.py` (Chrome: the four states at x2 and x3, palette and flat
+  blocks, the save's bytes on NO, Esc and a click outside, keys, the box's guard, sound with no autoplay flag, music off; `release`).
+  `test/title.py` (now passing in full, #384's press checks replaced), `test/tutmonday.py` (one click) and `test/cliff.py` (the stop's
+  New game and box) follow the new rule. The playtest log gains a `title` event.
+
 ## 0.304.0 (2026-12-12)
 
 Run picks RP5: the card bot, the sims, the targets R1 to R4 (#425). Gameplay from Tuesday (the bot now takes cards).

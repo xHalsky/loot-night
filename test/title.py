@@ -2,10 +2,11 @@
 # against the stills (01 to 08, the moving parts pixel for pixel, the text by place; the stills are the build's own frames
 # since Paweł's painting (#253): test/scripts/title_stills.py --ref makes them), its frame cost, the
 # intro (it builds itself from void and lands exactly on the picture; a press during it only skips it), and the
-# press in fresh tabs: where the browser blocks sound (no autoplay flag) the first press brings in the theme and the
-# second enters; where sound runs one press enters; with music off one press enters; a key's repeat does nothing; a
-# new profile goes to the first Monday's launch from the desktop, a saved one to the next night's login; the theme
-# loops without a click at its seam. Screens: test/shots/title_*.png. Run after `npm run build`.
+# buttons in fresh tabs (#426; their own checks in test/titlebuttons.py): where the browser blocks sound (no autoplay
+# flag) a key that is not the menu's brings in the theme and keeps the title, Enter on New game enters; where sound runs
+# Enter enters; with music off a click on New game enters; a key's repeat does nothing; a new profile goes to the first
+# Monday's launch from the desktop, a saved one to the next night's login; the theme loops without a click at its seam.
+# Screens: test/shots/title_*.png. Run after `npm run build`.
 import asyncio, os, json, base64
 from playwright.async_api import async_playwright
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
@@ -61,7 +62,6 @@ async def main():
         for name, ts, fade in (('01-title', [1.0], 0), ('02-title-returning', [1.0], 0), ('03-title-prompt-off', [1.0], 0),
                                ('04-glint-and-sparkles', [k / 60 for k in range(0, 360)], 0),
                                ('05-blink', [4.6], 0),
-                               ('06-press-fade-half', [1.0], 0.5), ('07-press-fade-full', [1.0], 1.0),
                                ('08-hall-dip', [9.3], 0)):
             src = still(name); top = (-1, 0)
             for t in ts:
@@ -82,9 +82,8 @@ async def main():
             url = await pg.evaluate("(nx)=>window.__lootnight.titleFrame({ t: 1, twist: true, fade: 0, prompt: true, next: nx, ver: '0.130.2' }).toDataURL()", nxt)
             ours = np.array(Image.open(io.BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB').resize((1280, 720), Image.NEAREST)).astype(int)
             ref = np.array(Image.open(f'docs/ref/title/{still_name}.png').convert('RGB')).astype(int)
-            parts = [('PRESS ANY BUTTON', (430, 612, 850, 652), (241, 169, 52)), ('PRE-ALPHA PLAYTEST', (440, 270, 840, 320), (199, 177, 140)),
+            parts = [('PRE-ALPHA PLAYTEST', (440, 270, 840, 320), (199, 177, 140)),   # PRESS ANY BUTTON and the next night's old place went with #426
                      ('the version', (10, 682, 240, 704), (57, 113, 157)), ('the sound line', (440, 682, 840, 704), (129, 193, 200))]
-            if nxt: parts.append(('the next night', (500, 660, 780, 682), (199, 177, 140)))
             for what, box, col in parts:
                 a1, b1 = ink(ref, box, col), ink(ours, box, col)
                 close = a1 and b1 and abs(a1[0] - b1[0]) <= 4 and abs(a1[1] - b1[1]) <= 2 and abs(a1[2] - b1[2]) <= (40 if 'version' in what else 8)
@@ -92,12 +91,13 @@ async def main():
         await pg.screenshot(path='test/shots/title_x2.png')
         # the frame's cost: the renderer's title frame (the picture, what moves, the text), against a 30 fps frame
         ms = await pg.evaluate("""()=>{ const L = window.__lootnight, t0 = performance.now();
-          for (let k = 0; k < 60; k++) L.titleFrame({ t: 1 + k / 60, twist: true, fade: 0, prompt: true, next: 'TUESDAY · NIGHT 2', ver: '0' });
+          for (let k = 0; k < 60; k++) L.titleFrame({ t: 1 + k / 60, twist: true, fade: 0, next: 'TUESDAY, NIGHT 2', ver: '0' });
           const a = (performance.now() - t0) / 60, t1 = performance.now();
-          for (let k = 0; k < 30; k++) L.titleFrame({ t: 1 + k / 60, twist: true, fade: 0.5, prompt: true, next: '', ver: '0' });
+          const menu = { box: true, plates: [{ x: 110, y: 196, w: 200, h: 22, label: 'YES', kind: 'crimson', focus: false, down: false }, { x: 330, y: 196, w: 200, h: 22, label: 'NO', kind: 'bronze', focus: true, down: false }] };
+          for (let k = 0; k < 30; k++) L.titleFrame({ t: 1 + k / 60, twist: true, next: '', ver: '0', menu });
           return [a, (performance.now() - t1) / 30]; }""")
-        print(f'  a title frame: {ms[0]:.1f} ms, with the fade {ms[1]:.1f} ms')
-        check(ms[0] < 12 and ms[1] < 16, f'a title frame costs {ms[0]:.1f} ms ({ms[1]:.1f} ms fading): well inside the launch\'s 30 fps frame')
+        print(f'  a title frame: {ms[0]:.1f} ms, with the New game box {ms[1]:.1f} ms')
+        check(ms[0] < 12 and ms[1] < 16, f'a title frame costs {ms[0]:.1f} ms ({ms[1]:.1f} ms with the box): well inside the launch\'s 30 fps frame')
         # the intro (#201): its frames cost, its first frame is void, and its last is the picture exactly
         im = await pg.evaluate("""()=>{ const L = window.__lootnight, e = L.titleIntroEnd(), t0 = performance.now(); let worst = 0;
           for (let k = 0; k < 64; k++) { const a = performance.now(); L.titleFrame({ t: k / 15, intro: k / 15, glintT: 0, twist: true, fade: 0, prompt: true, next: '', ver: '0' }); worst = Math.max(worst, performance.now() - a); }
@@ -118,14 +118,12 @@ async def main():
         check(seam is not None and seam[0] < seam[1] * 1.5, f'the theme loops without a click: the seam\'s biggest step {seam and round(seam[0], 4)} against the loop\'s own {seam and round(seam[1], 4)}')
         loop = await ev("L.audio.loopPoints().title_theme")
         check(loop is not None and abs(loop[1] - loop[0] - 68.5714) < 0.01, f'its loop is 68.571 s ({loop})')
-        # one press enters: the press sound, the flash, the fade, the night at 1.35 s
+        # Enter on New game (the one plate) enters on its release: press_start, the night at once (#426: no fade, no wait)
         await ev("L.audio.soundLog(true); 0")
         await pg.keyboard.press('Enter'); await pg.wait_for_timeout(80)
-        check(await ev("L.title().press > 0") and 'press_start' in await ev("L.audio.soundLog()"), 'one press enters: press_start sounds')
-        await pg.wait_for_timeout(560); await pg.screenshot(path='test/shots/title_press_fading.png')
-        check(await ev("g.screen") == 'title', '...the fade runs (still the title at 0.64 s)')
-        await pg.wait_for_timeout(1000)
+        check(await ev("g.screen") == 'night' and 'press_start' in await ev("L.audio.soundLog()"), 'Enter on New game enters: press_start sounds')
         check(await ev("g.screen") == 'night' and await ev("g.day") == 0 and 0 <= await ev("L.launch.t()") < 4, 'a new profile: the first Monday\'s launch from the Windows desktop (T from 0)')
+        await pg.wait_for_timeout(1600)
         check(await ev("L.title().theme") is None, 'the theme is gone with the title')
         check(not errs, f'no page errors {errs[:2]}')
         await cx.close()
@@ -138,26 +136,26 @@ async def main():
         await pg.keyboard.press('Space'); await pg.wait_for_timeout(120)
         check(await ev("L.title().introDone && L.title().press < 0 && g.screen === 'title'"), 'a press during the intro skips it, and stays on the title')
         await pg.wait_for_timeout(300); await pg.keyboard.press('Space'); await pg.wait_for_timeout(80)
-        check(await ev("L.title().press > 0"), '...the next press enters')
-        await pg.wait_for_timeout(1600)
+        check(await ev("g.screen") == 'night', '...the next press enters (Space on New game)')
+        await pg.wait_for_timeout(300)
         check(await ev("g.screen") == 'night' and not errs, f'...then the night, no page errors {errs[:2]}')
         await cx.close()
 
-        # ---- a fresh tab where the browser blocks sound: the first press brings in the theme, the second enters
+        # ---- a fresh tab where the browser blocks sound (#426): a key that is not the menu's brings the theme in and keeps the title;
+        # Enter on New game enters with press_start
         cx, pg, errs = await fresh(plain)
         ev = lambda js: pg.evaluate(EV, js)
         await pg.screenshot(path='test/shots/title_blocked.png')
         check(await ev("L.title().state") == 'suspended' and await ev("L.title().theme") is None, 'blocked: the context opened suspended, no theme yet')
+        await until(pg, "L.title().introDone", 6)
         await ev("L.audio.soundLog(true); 0")
-        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(60); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(60)   # two presses 60 ms apart (one tap)
-        check(await ev("g.screen") == 'title' and await ev("L.title().first > 0 && L.title().introDone"), 'the first press keeps the title (it also skips the intro)')
-        check(await ev("L.title().press < 0"), 'a second press within 0.25 s is ignored (one tap can\'t do both)')
+        await pg.keyboard.press('x'); await pg.wait_for_timeout(60)
+        check(await ev("g.screen") == 'title' and await ev("L.title().first > 0 && L.title().press < 0"), 'a key that is not the menu\'s keeps the title (it is the gesture)')
         check(await until(pg, "L.title().state === 'running' && L.title().theme === 'title_theme'", 4), '...the context runs and the theme fades in')
         check('press_start' not in await ev("L.audio.soundLog()"), '...no press sound')
-        await pg.wait_for_timeout(200); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(80)
-        check(await ev("L.title().press > 0") and 'press_start' in await ev("L.audio.soundLog()"), 'the second press enters: press_start')
-        await pg.wait_for_timeout(1600)
-        check(await ev("g.screen") == 'night', 'then the night (1.6 s)')
+        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(80)
+        check(await ev("g.screen") == 'night' and 'press_start' in await ev("L.audio.soundLog()"), 'Enter on New game enters: press_start')
+        check(await ev("g.screen") == 'night', '...the night at once')
         check(not errs, f'no page errors {errs[:2]}')
         await cx.close()
 
@@ -173,8 +171,8 @@ async def main():
         ev = lambda js: pg.evaluate(EV, js)
         await ev("L.audio.soundLog(true); 0")
         await until(pg, "L.title().introDone", 6)
-        await pg.mouse.click(640, 360); await pg.wait_for_timeout(80)
-        check(await ev("L.title().press > 0 && L.title().theme === null"), 'music off: one press (a click) enters, no theme')
+        await pg.mouse.click(640, 634); await pg.wait_for_timeout(80)   # New game's middle at x2 (grid 320, 317)
+        check(await ev("g.screen === 'night' && L.title().theme === null"), 'music off: one click on New game enters, no theme')
         check(await until(pg, "L.audio.soundLog().includes('press_start')", 2), '...the press still sounds')
         await pg.wait_for_timeout(1600)
         check(await ev("g.screen") == 'night', '...then the night')
@@ -188,7 +186,7 @@ async def main():
         check(await until(pg, "L.title().logo === 'played'", 2), 'where sound runs: the logo sound plays with the intro (0.270.0)')
         await cx.close()
 
-        # ---- a saved profile: the next night under the prompt, and the press goes to its login
+        # ---- a saved profile: the next night above the buttons, and Continue goes to its login
         cx, pg, errs = await fresh(auto)
         ev = lambda js: pg.evaluate(EV, js)
         await ev("L.S.g.day = 1; L.save(); 0")
@@ -196,10 +194,10 @@ async def main():
         check(await ev("g.screen") == 'title', 'reloaded: the title')
         await until(pg, "L.title().introDone", 6)
         await pg.screenshot(path='test/shots/title_returning.png')
-        nxt = await pg.evaluate("""()=>{ const c = document.getElementById('titleArea').getContext('2d'), d = c.getImageData(250, 330, 140, 10).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 199 && d[i + 1] === 177 && d[i + 2] === 140) n++; return n; }""")
-        check(nxt > 40, f'the next night is under the prompt ({nxt} px of its ink)')
+        nxt = await pg.evaluate("""()=>{ const c = document.getElementById('titleArea').getContext('2d'), d = c.getImageData(250, 262, 140, 12).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 217 && d[i + 1] === 166 && d[i + 2] === 156) n++; return n; }""")
+        check(nxt > 40, f'the next night is above the buttons, in her pink ({nxt} px of its ink)')
         await until(pg, "L.title().introDone", 6)
-        await pg.keyboard.press('Space'); await pg.wait_for_timeout(1700)
+        await pg.keyboard.press('Space'); await pg.wait_for_timeout(300)   # Continue is focused
         check(await ev("g.screen") == 'night' and await ev("g.day") == 1 and await ev("L.launch.t()") >= 23, 'a saved profile: the next night\'s login (the launch from T 23)')
         await cx.close()
 

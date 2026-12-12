@@ -719,13 +719,11 @@ export const T = {
   TIP_HER_AT: 4,   // her opening line on a fresh save, said through the door (#139); the pinned tips went with #141
   COACH_SLOW: 0.25, COACH_MAX_SEC: 14,   // coach marks (#42): the game runs at a quarter speed until you act; real-second cap
   // the tutorial system (#194, spec section 2; *start*): one callout at a time, in real seconds
-  // The title screen (#198 to #200; claude/loot-night-title-handoff.md §2): PRESS ANY BUTTON blinks on and off; the
-  // entering press flashes it, a Bayer fade to void runs from FADE_AT over FADE_SEC, the next screen comes at NEXT_SEC
   RESULTS_KEY_GUARD_SEC: 0.8,      // the night's results (#205): Enter, Space or Esc go on to the morning only after this (a key held as the night ended)
-  TITLE_BLINK_ON: 0.77, TITLE_BLINK_OFF: 0.43, TITLE_FLASH_SEC: 0.14,
-  TITLE_FADE_AT: 0.5, TITLE_FADE_SEC: 0.7, TITLE_NEXT_SEC: 1.35,
-  TITLE_THEME_IN_SEC: 0.6,         // where the browser blocked sound: the first press fades the theme in over this...
-  TITLE_THEME_OUT_SEC: 1.4,        // ...and the entering press fades it out over this
+  // The title screen (#198 to #200, the buttons #426: docs/design/title-buttons.md): no blink, no fade, the next screen on the press
+  TITLE_BOX_GUARD_SEC: 0.35,       // the New game box (#426) takes no press this soon after it opens (a held key or a double click can't say YES)
+  TITLE_THEME_IN_SEC: 0.6,         // where the browser blocked sound: the first gesture fades the theme in over this...
+  TITLE_THEME_OUT_SEC: 1.4,        // ...and leaving the title fades it out over this
   TITLE_THEME_START_SEC: 1.0,      // where sound runs, the theme from the first frame, fading in with the room (#201)
   TITLE_LOGO_LATE_SEC: 0.6,        // the logo's build (0.270.0): it starts in step with the intro (at its clock) only this far into it; later, it never plays. The cue is silent until 0.7 s, so nothing is lost; it decodes about 0.2 s in on a cold load
   TITLE_DUCK_DB: 6,                // the logo's cue over the music (Issue 4, 0.275.0): the title theme dips this many dB under the cue...
@@ -733,7 +731,6 @@ export const T = {
   TITLE_DUCK_RAMP_SEC: 0.3,        // ...down and back up over this...
   TITLE_DUCK_BACK_SEC: 0.1,        // ...and back to full over this where the cue is cut short (a press, the speaker)
   TITLE_LOGO_LEAD_SEC: 0,          // ...skipping this much of the file first (the MP3's encoder delay, measured)
-  TITLE_DOUBLE_SEC: 0.25,          // a second press this soon after the first is ignored (one tap can't do both)
   TITLE_TWIST: true,               // the twist hint (her reflection's eyes in the framed mirror, crimson for 0.22 s every 17 s; #198, #254): Paweł's switch, not the player's
   TUT_ARROW_GAP: 3,               // the tutorial's arrow (T4, #268): its tip this many px from the target at the bob's nearest
   TUT_ARROW_AMP: 3,               // ...and it bobs this many px toward the target and back...

@@ -328,9 +328,10 @@ happening.
   `SCREEN_Q`), with a flicker and a slow scan band; the rain on the painted window (its own city, streaks and drops); the hall door's light
   breathing (a slow swell and now and then a dip, a share of its pixels one palette step lighter or darker, never on her); a glint across
   LOOT every 6 s and six sparkles; dust in the two lights; her blink (her eyes shut, the skin over them and the lash line a row lower). The
-  text, palette-exact with a 1 px void outline: **PRE-ALPHA PLAYTEST** under the logo (Tiny5, 2 px spacing); **PRESS ANY BUTTON** in gold
-  (DotGothic16 16 px, centred at y 309), blinking 0.77 s on, 0.43 s off; for a returning player the night that comes next under it; the
-  bottom row: "BUILD v…" left (for bug reports), "Play with sound: her footsteps are your warning." centred; in a playtest build, once
+  text, palette-exact with a 1 px void outline: **PRE-ALPHA PLAYTEST** under the logo (Tiny5, 2 px spacing); **the buttons** (0.305.0, #426,
+  [title-buttons.md](title-buttons.md)) at the bottom centre once the intro has landed: for a returning player the night that comes
+  next ("TUESDAY, NIGHT 2", Tiny5 in her pink, centred on y 268), Continue (gold) and New game (bronze); with no save, or in a playtest
+  build after week one ("Week two is coming." in the caption's place), New game alone, gold; the bottom row: "BUILD v…" left (for bug reports), "Play with sound: her footsteps are your warning." centred; in a playtest build, once
   the intro has landed, the Goblin Fuel try-out's can above BUILD (#400, [desk.md](desk.md)). A frame costs about 3 ms.
   **Its sound** (0.270.0, `tools/sfx/title_logo.py`, the cue `title_logo`, placeholder): the logo's build in D minor, once, locked to the
   intro's clock (Baby, wait a dating sim's FM piano and three bell pops; I'M TRYING TO horns and a drum roll; LOOT a metal thud per letter
@@ -348,9 +349,9 @@ happening.
     them and the heap of treasure rises at their foot (from 2.85 s); the coins drop onto the stack, loose one first and
     the stood one last, while the four loose coins are tossed up out of the heap to their places (from 3.05 s); the
     sponsor badge slid in from the right with an overshoot (3.65 s; no badge since 0.270.0); the words and the studio's mark dissolve in last (3.9 s). Then the
-    glint's first sweep and the prompt's blink. Every part keeps its drop shadow as it moves. The last frame is the
+    glint's first sweep and the buttons. Every part keeps its drop shadow as it moves. The last frame is the
     picture pixel for pixel, and from there the title draws as before. **A press during the intro skips it to its
-    end** and does nothing more (where the browser blocks sound it also brings in the theme); the next press enters.
+    end** and does nothing more (where the browser blocks sound it also brings in the theme).
     The parts come from the bake: `final6.mjs` writes each part of the lockup and the badge with its shadow
     (`title_parts.png` and `.json`, 23 parts and their 22 shadows; they do not depend on the room behind them), and
     `tools/title/photo/bake.py` writes the room (`title_bg.png`: Paweł's painting, `tools/title/photo/source/`, cropped
@@ -359,16 +360,20 @@ happening.
     constants at the top of the script. The intro's last frame equals the picture exactly (`test/title.py`). An intro
     frame costs about 4 ms and at most about 14 ms once the page is warm (the first frames of a cold page take longer
     with any picture; measured the same on 0.171.0 and 0.172.0), against the test's 16 ms.
-  - **The press** (any key, mouse button or pad button; a key's repeat does nothing): `press_start` sounds, the prompt
-    flashes at 0.14 s, from 0.5 s an 8 × 8 Bayer fade to void over 0.7 s while the theme fades out over 1.4 s, and at
-    1.35 s **no save** → the first Monday's whole launch from the Windows desktop, **a save** → the login of the night
-    that comes next. Taken once.
+  - **The buttons** (0.305.0, #426; the plates, the box and the rules in [title-buttons.md](title-buttons.md)): the first plate is
+    focused (an arrow left of it); Up and Down (W and S) move focus, a pointer over a plate sets it; Enter, Space, a click or a pad's A
+    press the focused plate (1 px lower, its shade band gone) and it goes on release; a key's repeat does nothing; Esc does nothing on
+    the title. **Continue** → the login of the night that comes next (her evening first, the cliffhanger first where due), as before.
+    **New game** with no save → the first Monday's whole launch from the Windows desktop (the opener first, the first time); with a save
+    → the box "START A NEW GAME?" (NO focused; Esc, NO or a click outside close it, the save untouched; YES erases it and starts the
+    first Monday). The box takes nothing in its first 0.35 s. Entering: `press_start`, the next screen at once (the old flash, the
+    Bayer fade and the 1.35 s wait are gone), the theme fading out over 1.4 s or into the opener's pad.
   - **Sound** (`audio/title_sfx.py` through `tools/sfx/title_music.py`; placeholders until Paweł's music): the title
     opens the sound on its first frame and reads its state. **Where it runs** (the desktop build, a browser that allows
-    it) the theme fades in with the room over its first second, loops, and one press (after the intro) enters. **Where the browser blocks it** (music on) the first
-    press only resumes it: the theme fades in over 0.6 s and the prompt's blink restarts, no flash and no press sound,
-    the title stays; the next press enters (one within 0.25 s of the first is ignored, so one tap can't do both).
-    **Music off** in the tray: no theme, and one press always enters (its sound still plays). The theme is PC-98
+    it) the theme fades in with the room over its first second and loops. **Where the browser blocks it** (music on) the menu is silent
+    until the first gesture: a gesture off the buttons brings the theme in over 0.6 s and the title stays; a click (or Enter) on a button
+    is the gesture and enters in the same press, the theme starting with it at full and fading out with the title (#426; the two-press
+    rule is gone). **Music off** in the tray: no theme, and the click enters (its sound still plays). The theme is PC-98
     dating-sim FM over King's Field's somber ground (D minor, 70 BPM, 20 bars), a seamless 68.571 s loop a little under
     the launch's theme; the press a rising FM bell arpeggio with a low toll, its tail faded out from 2.2 s so it dies
     away under the next screen's opening (the double-click, or the login's theme and rain).

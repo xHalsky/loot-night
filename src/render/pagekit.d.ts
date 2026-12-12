@@ -50,7 +50,7 @@ declare module 'virtual:pagekit' {
     tip(tip: unknown, x: number, y: number): HTMLCanvasElement;
     inspect(bg: HTMLCanvasElement | null, o: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     /** The title screen (#198): one frame, or null until its picture has loaded. */
-    title(o: { t: number; intro?: number; glintT?: number; gold?: boolean; twist: boolean; fade: number; prompt: boolean; next: string; ver: string; fs?: { label: string; hot: boolean } | null }): HTMLCanvasElement | null;
+    title(o: { t: number; intro?: number; glintT?: number; gold?: boolean; twist: boolean; next: string; menu?: { plates: { x: number; y: number; w: number; h: number; label: string; kind: 'gold' | 'bronze' | 'crimson'; focus: boolean; down: boolean }[]; box: boolean } | null; ver: string; fs?: { label: string; hot: boolean } | null }): HTMLCanvasElement | null;
     titleIntroEnd(): number;
     titleFs(): { x: number; y: number; w: number; h: number } | null;
     townPoint(id: string): [number, number] | null;

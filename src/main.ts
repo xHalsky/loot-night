@@ -136,6 +136,7 @@ import { talkTick, talkReset } from './ui/talk';
 import { herTyping, herTyped } from './systems/herType';
 import { setWaitSound, waitLog, rpgFrozen } from './render/waitCue';
 import { load, save, wipeSave, freezeSaves, hasSave, savedDay, autosave } from './systems/save';
+import { titlePlates, titleCaption, defaultFocus, moveFocus, plateAt, inBox, plateAction, menuKey, type PlateId } from './systems/titleMenu';
 import { VERSION } from './config/version';
 import { versionLine } from './config/placeholders';
 import { addMood } from './systems/meters';
@@ -152,7 +153,7 @@ import { autoSalvageTip } from './render/tips';
 // the renderer's hero tables read the game's names and classes (data/heroes.ts, the one table; cast of 2026-11-27)
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
-(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, leanGain: () => leanGainPx(), maxHp: (h: Parameters<typeof maxHp>[0]) => maxHp(h), genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? caughtPic(rung) : null), caughtArt: (rung: number) => caughtArtFor(rung, id => !!stillImage(id)), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), load: () => load(), title: () => ({ ...TT, introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { titleDuck: titleDuckNow, titleLevel: titleMusicLevel, seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, soundLogT, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep, fuelMusic: fuelMusicNow, time: audioTime, herStep: (l: number) => sfx.step(l) }, herView: () => herView(), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, note: { state: () => (S.g.night?.note ? { ...S.g.night.note } : null), hits: () => noteHits, k: () => (S.g.night?.note?.state === 'open' ? noteK() : 0), shown: () => noteCanvas.style.display === 'block' }, prologue: { on: proOn, step: proStep, kind: proKind, view: () => (proKind() === 'evening' ? eveningView() : prologueView()), evening: () => (evePlan ? { id: evePlan.scene.id, slot: evePlan.slot, replay: evePlan.replay, callback: evePlan.callback.line } : null), eveningNow: (i: number) => eveningNow(i), pick: proPick, hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id), faceStill: (f: string) => faceStill(f) }, zoneLines, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
+(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, leanGain: () => leanGainPx(), maxHp: (h: Parameters<typeof maxHp>[0]) => maxHp(h), genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? caughtPic(rung) : null), caughtArt: (rung: number) => caughtArtFor(rung, id => !!stillImage(id)), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), load: () => load(), title: () => ({ ...TT, plates: menuPlates(), introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { titleDuck: titleDuckNow, titleLevel: titleMusicLevel, seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, soundLogT, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep, fuelMusic: fuelMusicNow, time: audioTime, herStep: (l: number) => sfx.step(l) }, herView: () => herView(), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, note: { state: () => (S.g.night?.note ? { ...S.g.night.note } : null), hits: () => noteHits, k: () => (S.g.night?.note?.state === 'open' ? noteK() : 0), shown: () => noteCanvas.style.display === 'block' }, prologue: { on: proOn, step: proStep, kind: proKind, view: () => (proKind() === 'evening' ? eveningView() : prologueView()), evening: () => (evePlan ? { id: evePlan.scene.id, slot: evePlan.slot, replay: evePlan.replay, callback: evePlan.callback.line } : null), eveningNow: (i: number) => eveningNow(i), pick: proPick, hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id), faceStill: (f: string) => faceStill(f) }, zoneLines, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
@@ -284,34 +285,62 @@ function toggleFullscreen() {
 // ---------- The title screen (#198 to #200; claude/loot-night-title-handoff.md §2). It replaces the stand-in (#195).
 // The picture, what moves and the text are the renderer's (page/title.js), on their own full-frame canvas. It opens
 // the sound when it opens and reads the context's state: where sound runs (the desktop build, a browser that allows
-// it), its theme plays from the first frame and one press enters; where the browser blocks it (music on), the first
-// press starts the theme (a fade in, no flash, no press sound; the blink restarts) and the next press enters. With
-// music off in the tray one press always enters. The entering press: its sound, the prompt flashing, a Bayer fade to
-// void, the theme fading out, and at TITLE_NEXT_SEC no save -> the first Monday's whole launch, a save -> the login of
-// the night that comes next. The press is the page's first user gesture. ----------
+// it), its theme plays from the first frame. The buttons (#426, docs/design/title-buttons.md) replace PRESS ANY BUTTON:
+// Continue (a save) and New game (with a save, through a YES or NO box). Any gesture is the page's first: where the
+// browser blocked sound, it brings the theme in, and a gesture on a button enters in the same click (press_start; the
+// next screen at once). With music off in the tray the click enters, no theme. During the intro a gesture only skips it. ----------
 /** The playtest build stops at the title once the week-one cliffhanger's end card is read (#312): "Week two is coming."; the dev server carries on. */
 const DEV_SERVER = !!(import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV;
-const weekStop = () => weekOneStop(DEV_SERVER && !(window as unknown as { __lnStop?: boolean }).__lnStop);   // __lnStop: the tests ask for the playtest build's stop on the dev server
-const TT = { logoReadyAt: -1, open: -1, intro0: 0, blink0: 0, ran: false, first: -1, press: -1, last: -1, pad: false, fsHot: false, logo: '' as '' | 'played' | 'skipped', logoSrc: null as TimedSrc | null };   // seconds (performance.now)
+const weekStop = () => !RELEASE && weekOneStop(DEV_SERVER && !(window as unknown as { __lnStop?: boolean }).__lnStop);   // a release build never shows it (#426)   // __lnStop: the tests ask for the playtest build's stop on the dev server
+const TT = { logoReadyAt: -1, open: -1, intro0: 0, ran: false, first: -1, press: -1, pads: [] as boolean[], padDown: -1, fsHot: false, logo: '' as '' | 'played' | 'skipped', logoSrc: null as TimedSrc | null,
+  box: false, boxAt: -1, focus: 0, down: null as PlateId | null, downBy: '' as '' | 'key' | 'mouse' | 'pad' };   // seconds (performance.now); press: when a button entered the game (#426)
 const introEnd = () => (PK.ready() ? PK.titleIntroEnd() : 0);
 /** The intro (#201): how far into it the title is (it builds itself from void; a press skips it to its end). */
 const introAt = (now: number) => now - TT.intro0;
 const nowS = () => performance.now() / 1000;
-/** Any key, mouse button or pad button on the title (the handlers ran initAudio just before: it resumes the sound). */
-function titlePress() {
-  if (S.g.screen !== 'title' || TT.press >= 0 || TT.open < 0) return;
+/** The buttons on screen now (#426). */
+const menuPlates = () => titlePlates(hasSave(), weekStop(), TT.box);
+/** The buttons take input: the title is up, the intro has landed, nothing entered yet. */
+const menuReady = () => S.g.screen === 'title' && !proOn() && !fuelTryOn() && TT.open >= 0 && TT.press < 0 && PK.ready() && introAt(nowS()) >= introEnd();
+/** The box takes nothing in its first moment (the 0.35 s rule for every window). */
+const boxGuard = () => TT.box && nowS() - TT.boxAt < T.TITLE_BOX_GUARD_SEC;
+/** Any key, mouse button or pad button on the title (the handlers ran initAudio just before: it resumes the sound). Where the
+ *  browser blocked sound this gesture brings the theme in; during the intro it skips it to its end and does nothing more (true). */
+function titleGesture(): boolean {
+  if (S.g.screen !== 'title' || TT.open < 0 || TT.press >= 0) return true;
   const now = nowS();
-  if (TT.last >= 0 && now - TT.last < T.TITLE_DOUBLE_SEC) return;   // one tap can't do both
-  TT.last = now;
-  const blocked = musicOn() && !TT.ran && TT.first < 0;
-  if (blocked) TT.first = now;   // blocked sound: this press brings in the theme
-  if (introAt(now) < introEnd()) { TT.intro0 = now - introEnd(); TT.blink0 = now; TT.logoSrc?.stop(0.15); TT.logoSrc = null; titleDuckRelease(); return; }   // the intro (#201): a press skips it to its end, nothing more (its sound stops with it)
-  if (blocked) { TT.blink0 = now; return; }
-  if (weekStop()) return;   // nothing past the cliffhanger in a playtest build (#312)
-  TT.press = now;
+  if (musicOn() && !TT.ran && TT.first < 0) TT.first = now;   // blocked sound: the theme comes in from this gesture
+  if (introAt(now) < introEnd()) { TT.intro0 = now - introEnd(); TT.logoSrc?.stop(0.15); TT.logoSrc = null; titleDuckRelease(); return true; }   // the intro (#201): skipped, nothing more (its sound stops with it)
+  return false;
+}
+/** Focus on plate i (a click when it moves). */
+function titleFocus(i: number) { if (i !== TT.focus) { TT.focus = i; sfx.click(); } }
+/** A button pressed and released (#426): Continue and YES enter, New game enters or opens the box, NO closes it. */
+function titleEnter(id: PlateId) {
+  const act = plateAction(id, hasSave());
+  if (act === 'box') { TT.box = true; TT.boxAt = nowS(); TT.focus = defaultFocus(menuPlates()); sfx.click(); return; }   // NO focused
+  if (act === 'close') { TT.box = false; TT.focus = Math.max(0, menuPlates().findIndex(p => p.id === 'newGame')); sfx.click(); return; }   // the save untouched
+  TT.press = nowS(); TT.down = null; TT.box = false;
   if (cueReady('press_start')) play('press_start'); else sfx.click();   // its own sound (#200); the click until it has decoded
-  titleMusic(null, 0, T.TITLE_THEME_OUT_SEC);
-  window.setTimeout(() => { if (S.g.screen !== 'title') return; if (hasSave()) actions.continue(''); else actions.newGame(''); }, T.TITLE_NEXT_SEC * 1000);
+  if (musicOn()) titleMusic('title_theme', 0, T.TITLE_THEME_OUT_SEC);   // the theme starts with this click where it hadn't (at full: it fades out over TITLE_THEME_OUT_SEC with the title, or into the opener's pad); playing already, nothing changes
+  plog('title', { b: id, theme: musicOn() && cueReady('title_theme'), snd: audioState() });   // which button entered, whether its click started the theme
+  if (act === 'continue') actions.continue(''); else actions.newGame('');
+}
+/** A key on the title: the menu's keys; Esc only answers in the box (NO); any other key is a gesture (sound, the intro). */
+function titleKey(ev: KeyboardEvent) {
+  if (['Shift', 'Control', 'Alt', 'Meta', 'F11'].includes(ev.key)) return;
+  ev.preventDefault();
+  if (ev.repeat) return;   // a held key never repeats a press
+  const k = menuKey(ev.key, ev.code, TT.box);
+  if (k === 'back') { if (TT.box && menuReady() && !boxGuard()) titleEnter('no'); return; }   // Esc on the title does nothing
+  if (titleGesture() || !menuReady() || !k) return;
+  if (k === 'press') { if (boxGuard()) return; TT.down = menuPlates()[TT.focus]?.id ?? null; TT.downBy = 'key'; return; }   // it enters on release
+  titleFocus(moveFocus(TT.focus, menuPlates().length, k === 'up' ? -1 : 1));
+}
+function titleKeyUp(ev: KeyboardEvent) {
+  if (TT.downBy !== 'key' || menuKey(ev.key, ev.code, TT.box) !== 'press') return;
+  const id = TT.down; TT.down = null; TT.downBy = '';
+  if (id && menuReady() && menuPlates()[TT.focus]?.id === id) titleEnter(id);
 }
 const titleCanvas = el('titleArea') as HTMLCanvasElement, titleCtx = titleCanvas.getContext('2d')!;
 // #400: the Goblin Fuel try-out's can on the title (playtest builds only, after the intro): pointed at, a 1 px gold outline and it
@@ -348,7 +377,20 @@ function titleFsAt(ev: PointerEvent): boolean {
   const b = S.g.screen === 'title' && PK.ready() ? PK.titleFs() : null; if (!b) return false;
   const [x, y] = canvasXY(titleCanvas, ev); return x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h;
 }
-document.addEventListener('pointermove', ev => { if (S.g.screen !== 'title' || fuelTryOn()) return; TT.fsHot = titleFsAt(ev); canHot = titleCanAt(ev); titleCanvas.style.cursor = TT.fsHot || canHot ? 'pointer' : ''; });
+document.addEventListener('pointermove', ev => {
+  if (S.g.screen !== 'title' || fuelTryOn()) return;
+  TT.fsHot = !TT.box && titleFsAt(ev); canHot = !TT.box && titleCanAt(ev);
+  let onPlate = false;
+  if (menuReady()) { const [x, y] = canvasXY(titleCanvas, ev), i = plateAt(menuPlates(), x, y); if (i >= 0) { onPlate = true; if (!TT.down) titleFocus(i); } }   // a pointer over a plate sets focus (#426)
+  titleCanvas.style.cursor = TT.fsHot || canHot || onPlate ? 'pointer' : '';
+});
+document.addEventListener('pointerup', ev => {
+  if (S.g.screen !== 'title' || TT.downBy !== 'mouse') return;
+  const id = TT.down; TT.down = null; TT.downBy = '';
+  if (!id || !menuReady()) return;
+  const [x, y] = canvasXY(titleCanvas, ev), pl = menuPlates(), i = plateAt(pl, x, y);
+  if (i >= 0 && pl[i].id === id) titleEnter(id);   // released on the plate it was pressed on
+});
 /** Every frame: the title while it's up (its sound, a pad's buttons, the picture). */
 /** #418 (Paweł, 2026-12-12): under the try-out the title's theme holds silent, keeping its place, while the break's loop or jingle plays
  *  (and through AGAIN), as the RPG's and Excel's do in a night; back when the jingle ends, the break closes to the card, or on BACK. The
@@ -359,11 +401,11 @@ function drawTitleScreen() {
   const on = S.g.screen === 'title' && !proOn();
   titleCanvas.style.display = on ? 'block' : 'none';
   if (!on) {
-    if (TT.open >= 0) { if (titleMusicNow()) titleMusic(null, 0, T.TITLE_THEME_OUT_SEC); Object.assign(TT, { open: -1, ran: false, first: -1, press: -1, last: -1, logo: '' }); TT.logoSrc?.stop(0.2); TT.logoSrc = null; titleDuckRelease(); }
+    if (TT.open >= 0) { if (titleMusicNow() === 'title_theme') titleMusic(null, 0, T.TITLE_THEME_OUT_SEC); Object.assign(TT, { open: -1, ran: false, first: -1, press: -1, logo: '', box: false, focus: 0, down: null, downBy: '' }); TT.logoSrc?.stop(0.2); TT.logoSrc = null; titleDuckRelease(); }
     return;
   }
   const now = nowS();
-  if (TT.open < 0) { TT.open = now; TT.intro0 = now; TT.blink0 = now; initAudio(); }   // the probe: a context made before a gesture starts suspended where sound is blocked
+  if (TT.open < 0) { TT.open = now; TT.intro0 = now; initAudio(); }   // the probe: a context made before a gesture starts suspended where sound is blocked
   if (TT.first < 0 && TT.press < 0 && audioState() === 'running') TT.ran = true;   // sound runs without a press
   // the logo's build (0.270.0, tools/sfx/title_logo.py): one cue, once, locked to the intro's clock. Only where sound already runs as the
   // intro starts (TT.ran: a cold tab is silent until the first input) and only while it can still start in step (TITLE_LOGO_LATE_SEC):
@@ -376,20 +418,33 @@ function drawTitleScreen() {
     else if (!musicOn()) TT.logo = 'skipped';   // the speaker (music off) silences it too (Paweł, 12-11)
     else if (TT.ran && cueReady('title_logo')) { TT.logoSrc = startAt('title_logo', 0, it0 + T.TITLE_LOGO_LEAD_SEC); TT.logo = TT.logoSrc ? 'played' : 'skipped'; if (TT.logoSrc) titleDuckUnder(TT.logoSrc); }
   }
-  // a pad's buttons (the Gamepad API is polled): a new press of any button
+  // a pad's buttons (the Gamepad API is polled): any new press is a gesture; the d-pad moves focus, A or Start presses (on its
+  // release), B is NO in the box
   const pads = typeof navigator.getGamepads === 'function' ? [...navigator.getGamepads()] : [];
-  const down = pads.some(p => !!p && p.buttons.some(b => b.pressed));
-  if (down && !TT.pad) { initAudio(); titlePress(); }
-  TT.pad = down;
+  const btn: boolean[] = []; for (const p of pads) p?.buttons.forEach((b, i) => { btn[i] = btn[i] || b.pressed; });
+  for (let i = 0; i < btn.length; i++) {
+    if (btn[i] && !TT.pads[i]) {
+      initAudio();
+      if (i === 1) { if (TT.box && menuReady() && !boxGuard()) titleEnter('no'); continue; }
+      if (titleGesture() || !menuReady()) continue;
+      if (i === 12 || i === 14) titleFocus(moveFocus(TT.focus, menuPlates().length, -1));
+      else if (i === 13 || i === 15) titleFocus(moveFocus(TT.focus, menuPlates().length, 1));
+      else if ((i === 0 || i === 9) && !boxGuard()) { TT.down = menuPlates()[TT.focus]?.id ?? null; TT.downBy = 'pad'; TT.padDown = i; }
+    } else if (!btn[i] && TT.pads[i] && TT.downBy === 'pad' && TT.padDown === i) {
+      const id = TT.down; TT.down = null; TT.downBy = '';
+      if (id && menuReady() && menuPlates()[TT.focus]?.id === id) titleEnter(id);
+    }
+  }
+  TT.pads = btn;
   // the theme: from the first frame where sound runs, from the first press where it was blocked; never with music off
   if (TT.press < 0) titleMusic(musicOn() && (TT.ran || TT.first >= 0) ? 'title_theme' : null, TT.first >= 0 ? T.TITLE_THEME_IN_SEC : T.TITLE_THEME_START_SEC, T.TITLE_THEME_OUT_SEC);
   if (!PK.ready()) return;
-  const e = TT.press >= 0 ? now - TT.press : -1, cyc = T.TITLE_BLINK_ON + T.TITLE_BLINK_OFF, it = introAt(now), done = now - TT.intro0 - introEnd();
+  const it = introAt(now), done = now - TT.intro0 - introEnd(), pl = menuPlates();
+  if (TT.focus >= pl.length) TT.focus = defaultFocus(pl);
   const c = PK.title({
     t: now - TT.open, intro: it, glintT: done, twist: T.TITLE_TWIST,   // the glint's first sweep as the intro lands
-    fade: e < 0 ? 0 : Math.min(1, Math.max(0, (e - T.TITLE_FADE_AT) / T.TITLE_FADE_SEC)),
-    prompt: weekStop() ? false : e >= 0 ? Math.floor(e / T.TITLE_FLASH_SEC) % 2 === 0 : (now - Math.max(TT.blink0, TT.intro0 + introEnd())) % cyc < T.TITLE_BLINK_ON,
-    next: weekStop() ? 'Week two is coming.' : hasSave() ? `${dayName(savedDay()).toUpperCase()} · NIGHT ${savedDay() + 1}` : '', ver: versionLine(VERSION),
+    next: titleCaption(hasSave(), weekStop(), dayName(savedDay()), savedDay() + 1), ver: versionLine(VERSION),
+    menu: TT.press < 0 ? { box: TT.box, plates: pl.map((p, i) => ({ ...p, focus: i === TT.focus, down: TT.down === p.id })) } : null,   // #426
     fs: canFullscreen() && TT.press < 0 ? { label: `${document.fullscreenElement ? 'WINDOWED' : 'FULLSCREEN'} F11`, hot: TT.fsHot } : null,   // #229
   });
   if (c) titleCtx.drawImage(c, 0, 0);
@@ -1018,7 +1073,7 @@ window.addEventListener('blur', () => { if (S.g.night?.peeking) setPeeking(false
 document.addEventListener('pointerdown', leanButtons, true);
 document.addEventListener('wheel', ev => { if (!S.g.night?.lean) return; ev.preventDefault(); leanNotch(ev.deltaY < 0 ? 1 : -1); }, { passive: false });
 document.addEventListener('contextmenu', ev => { if (S.g.night?.lean || S.g.night?.peeking) ev.preventDefault(); });
-document.addEventListener('keyup', ev => { if (!S.g.night) return; if (ev.key === ' ' || ev.code === 'Space') { monsterTilt(false); lootSpace(false); if (S.g.night?.game?.kind === 'monster') ev.preventDefault(); } });
+document.addEventListener('keyup', ev => { if (S.g.screen === 'title' && !proOn() && !fuelTryOn()) { titleKeyUp(ev); return; } if (!S.g.night) return; if (ev.key === ' ' || ev.code === 'Space') { monsterTilt(false); lootSpace(false); if (S.g.night?.game?.kind === 'monster') ev.preventDefault(); } });
 window.addEventListener('blur', () => monsterTilt(false));
 document.addEventListener('pointercancel', () => { drag = null; setDrag(0); setHold(false); });
 
@@ -1028,9 +1083,13 @@ document.addEventListener('pointerdown', ev => {
   if (fuelTryOn()) { if (!(ev.target as HTMLElement).closest('#debug, #fuelArea')) ev.preventDefault(); return; }   // #400: the try-out takes its own clicks
   if (S.g.screen === 'title' && !proOn() && !(ev.target as HTMLElement).closest('[data-act], #debug')) {   // any mouse button (#195)
     ev.preventDefault();
-    if (titleFsAt(ev)) { if (ev.button === 0) toggleFullscreen(); return; }   // the Fullscreen button (#229) is not a press
-    if (titleCanAt(ev)) { if (ev.button === 0) { sfx.click(); canHot = false; titleCanvas.style.cursor = ''; openFuelTry(); } return; }   // #400: the can opens the try-out
-    titlePress(); return;
+    if (!TT.box && titleFsAt(ev)) { if (ev.button === 0) toggleFullscreen(); return; }   // the Fullscreen button (#229) is not a press
+    if (!TT.box && titleCanAt(ev)) { if (ev.button === 0) { sfx.click(); canHot = false; titleCanvas.style.cursor = ''; openFuelTry(); } return; }   // #400: the can opens the try-out
+    if (titleGesture() || ev.button !== 0 || !menuReady()) return;   // any button: sound and the intro; the left one presses (#426)
+    const [x, y] = canvasXY(titleCanvas, ev), pl = menuPlates(), i = plateAt(pl, x, y);
+    if (TT.box && !inBox(x, y)) { if (!boxGuard()) titleEnter('no'); return; }   // a click outside the box: NO
+    if (i < 0 || boxGuard()) return;
+    TT.focus = i; TT.down = pl[i].id; TT.downBy = 'mouse'; return;   // it enters on release, on the same plate
   }
   if (S.g.night && !S.g.paused && wakeUp()) { ev.preventDefault(); return; }
   const target = ev.target as HTMLElement;
@@ -1124,7 +1183,7 @@ window.addEventListener('keydown', ev => {
     return;
   }
   if (fuelTryOn()) { fuelKey(ev); return; }   // #400
-  if (g.screen === 'title') { if (!ev.repeat && !['Shift', 'Control', 'Alt', 'Meta', 'F11'].includes(ev.key)) { ev.preventDefault(); titlePress(); } return; }   // any key (#195)
+  if (g.screen === 'title') { titleKey(ev); return; }   // the title's buttons (#426)
   if (g.screen === 'cliff') { if ((ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) { ev.preventDefault(); if (S.g.cliff?.stage === 'end') actions.cliffEnd(''); else cliffPress(); } return; }   // the cliffhanger (#312): a press goes on, as every read panel
   if (g.screen === 'morning' && (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) { ev.preventDefault(); actions.startNight(''); return; }   // P4: click, Enter and Space   // her pink button (V10)
   if (g.screen === 'results' && (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) {   // her pink button (#205); not in the first moment, so a key held as the night ended doesn't skip it

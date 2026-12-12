@@ -181,7 +181,7 @@ const TI = {
   fly: [3.2, 0.08, 0.5],            // the tossed coins: from, between, the flight
   badge: [3.65, 0.35],              // the sponsor badge slides in from the right
   text: [3.9, 0.3],                 // the words dissolve in
-  end: 4.25,                        // the prompt's blink starts; the glint begins its first sweep
+  end: 4.25,                        // the buttons show (#426); the glint begins its first sweep
 };
 const tiK = (t, [a, d]) => Math.max(0, Math.min(1, (t - a) / d));
 const tiOut = (u) => 1 - (1 - u) * (1 - u);
@@ -271,24 +271,23 @@ function titleText(D, str, x, top, f, hex, o = {}) {
   const k = o.k == null ? 1 : o.k;   // dissolving in (#201): a Bayer threshold
   const put = (px, py, c) => { if (px < 0 || py < 0 || px >= 640 || py >= 360 || (k < 1 && tiBay(px, py) >= k)) return; const i = (py * 640 + px) * 4; D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255; };
   const ink = TITLE_HEX(hex), edge = TITLE_HEX('#0a0814');
-  for (let k = 0; k < p.length; k += 2) for (const [ex, ey] of TITLE_N8) put(p[k] + x0 + ex, p[k + 1] + dy + ey, edge);
+  if (o.edge !== false) for (let k = 0; k < p.length; k += 2) for (const [ex, ey] of TITLE_N8) put(p[k] + x0 + ex, p[k + 1] + dy + ey, edge);
   for (let k = 0; k < p.length; k += 2) put(p[k] + x0, p[k + 1] + dy, ink);
   return g.w;
 }
 /** The title, one frame (640 x 360), or null until its picture has loaded. o: { t (s since it opened), intro (s into
- *  the intro; absent: over), glintT (the glint's clock), twist, fade 0..1 (the press's Bayer fade), prompt (show PRESS
- *  ANY BUTTON this frame), next ('' or the night that comes next), ver, fs (the Fullscreen button: { label, hot }, or
- *  null where the page can't go fullscreen) }. */
+ *  the intro; absent: over), glintT (the glint's clock), twist, next (the caption above the buttons: '' or the night that
+ *  comes next, or "Week two is coming."), menu (#426: { plates: [{ x, y, w, h, label, kind, focus, down }], box }), ver, fs
+ *  (the Fullscreen button: { label, hot }, or null where the page can't go fullscreen) }. */
 function drawTitleLive(o) {
   if (!TITLE.ready) return null;
   const D = TITLE.img.data, it = o.intro == null ? 99 : o.intro;
   if (it < TI.end) tiCompose(D, it, o);   // the intro (#201): it builds itself
   else { D.set(TITLE.base); TITLE.anim.frame(D, o.t, { twist: o.twist !== false, fade: 0, glintT: o.glintT, gold: o.gold }); }   // the picture, and what moves over it
-  // the text (§2): the prompt in gold (the next action), the next night, the bottom row
+  // the text (§2): the caption over the buttons, the bottom row
   const tk = it < TI.end ? tiK(it, TI.text) : 1;   // the words dissolve in last
   if (tk > 0) {
-    if (o.prompt && it >= TI.end) titleText(D, 'PRESS ANY BUTTON', 320, 309, 'dot16', '#f1a934', { align: 'c' });
-    if (o.next) titleText(D, o.next, 320, 332, 'tiny', '#c7b18c', { align: 'c', k: tk });
+    if (o.next) titleText(D, o.next, 320, 265, 'tiny', '#d9a69c', { align: 'c', k: tk });   // her pink, centred on y 268, above the buttons (#426)
     { const Hp = TITLE.parts.heap; titleText(D, 'PRE-ALPHA PLAYTEST', 320, Hp.y0 + Hp.h + 4, 'tiny', '#c7b18c', { align: 'c', ls: 2, k: tk }); }   // the build's stage, under the logo (Paweł, 12-11)
     titleText(D, 'BUILD v' + o.ver, 12, 344, 'tiny', '#39719d', { k: tk });
     titleText(D, 'Play with sound: her footsteps are your warning.', 320, 344, 'tiny', '#81c1c8', { align: 'c', k: tk });
@@ -296,12 +295,64 @@ function drawTitleLive(o) {
   }
   TITLE_FS = null;
   if (o.fs && tk > 0) titleFs(D, o.fs, tk);
-  // the press: an 8 x 8 Bayer fade to void over everything, text included (the reference's own, from its overlay)
-  if (o.fade > 0) for (let y = 0; y < 360; y++) for (let x = 0; x < 640; x++) if ((TITLE_BAYER[y & 7][x & 7] + 0.5) / 64 < o.fade) { const i = (y * 640 + x) * 4; D[i] = 10; D[i + 1] = 8; D[i + 2] = 20; D[i + 3] = 255; }
+  if (o.menu && it >= TI.end) titleMenu(D, o.menu);   // the buttons once the intro has landed (#426)
   const [sx, sy] = it < TI.end ? tiShake(it) : [0, 0];   // LOOT's letters landing shake the screen
   if (sx || sy) { TITLE.ctx.fillStyle = '#0a0814'; TITLE.ctx.fillRect(0, 0, 640, 360); }
   TITLE.ctx.putImageData(TITLE.img, sx, sy);
   return TITLE.canvas;
+}
+// ---- the title's buttons (#426, docs/design/title-buttons.md): chamfered plates in Moonwell 32, palette-exact, no dither.
+const PLATE_INK = {
+  gold: { face: '#f1a934', top: '#fae299', bot: '#c16229', label: '#0a0814' },
+  bronze: { face: '#452c3d', top: '#8a614d', bot: '#241c2e', lit: '#6a4240', label: '#f2efdc' },
+  crimson: { face: '#852e30', top: '#d23c5a', bot: '#452c3d', label: '#f2efdc' },
+};
+function tiFill(D, x, y, w, h, hex) {
+  const c = TITLE_HEX(hex);
+  for (let yy = Math.max(0, y); yy < Math.min(360, y + h); yy++) for (let xx = Math.max(0, x); xx < Math.min(640, x + w); xx++) { const i = (yy * 640 + xx) * 4; D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255; }
+}
+/** A chamfered shape: w x h, its corners cut by c px (row by row). */
+function tiChamfer(D, x, y, w, h, c, hex) {
+  for (let r = 0; r < h; r++) { const k = Math.max(0, c - r, c - (h - 1 - r)); tiFill(D, x + k, y + r, w - 2 * k, 1, hex); }
+}
+/** One plate: the void outline round a 3 px chamfer, the face, a 2 px lit band on top and a 2 px shade band under (gone while
+ *  pressed, the plate 1 px lower), the bronze plate's 1 px lit left column, and its label in the atlas's dot16, centred. A focused
+ *  bronze or crimson plate's label turns gold. */
+function titlePlate(D, p) {
+  const ink = PLATE_INK[p.kind], y = p.y + (p.down ? 1 : 0), w = p.w, h = p.h;
+  tiChamfer(D, p.x, y, w, h, 3, '#0a0814');
+  tiChamfer(D, p.x + 1, y + 1, w - 2, h - 2, 2, ink.face);
+  tiFill(D, p.x + 3, y + 2, w - 6, 2, ink.top);
+  if (!p.down) tiFill(D, p.x + 3, y + h - 4, w - 6, 2, ink.bot);
+  if (ink.lit) tiFill(D, p.x + 1, y + 3, 1, h - 6, ink.lit);
+  const lab = p.focus && p.kind !== 'gold' ? '#f1a934' : ink.label;
+  titleText(D, p.label, p.x + w / 2, y + Math.round(h / 2) - 7, 'dot16', lab, { align: 'c', edge: false });   // dot16's capitals are 13 rows of ink: rows 5 to 17, centred on the plate's y + 11, between the two bands
+}
+/** The focus arrow (a placeholder drawn in code): 10 x 12, moon with a void outline, pointing right at the plate, 2 px left of it. */
+function titleArrow(D, p) {
+  const x0 = p.x - 12, y0 = p.y + Math.round(p.h / 2) - 6 + (p.down ? 1 : 0);
+  const wid = (r) => Math.round(1 + Math.min(r, 11 - r) * 1.8);   // the row's width from the left edge: 1 at the ends, 10 at the middle
+  for (let r = 0; r < 12; r++) tiFill(D, x0, y0 + r, wid(r), 1, '#0a0814');
+  for (let r = 1; r < 11; r++) { const w = Math.min(wid(r - 1), wid(r), wid(r + 1)) - 1; if (w > 1) tiFill(D, x0 + 1, y0 + r, w - 1, 1, '#f2efdc'); }
+}
+/** The buttons, and over them (dimmed under a 50% void checker) the confirm box with its words and YES and NO. */
+function titleMenu(D, m) {
+  if (m.box) {
+    for (let y = 0; y < 360; y++) for (let x = (y & 1); x < 640; x += 2) { const i = (y * 640 + x) * 4; D[i] = 10; D[i + 1] = 8; D[i + 2] = 20; D[i + 3] = 255; }
+    const B = { x: 90, y: 92, w: 460, h: 160 };
+    tiFill(D, B.x, B.y, B.w, B.h, '#0a0814');                          // the outer void edge, 2 px
+    tiFill(D, B.x + 2, B.y + 2, B.w - 4, B.h - 4, '#263160');          // the face, 1 px
+    tiFill(D, B.x + 3, B.y + 3, B.w - 6, B.h - 6, '#8a614d');          // the bronze band, 2 px
+    tiFill(D, B.x + 5, B.y + 5, B.w - 10, B.h - 10, '#1e1a3e');        // the inside
+    const L = 8, c = '#39719d';                                         // the inset line, 6 px inside the face
+    tiFill(D, B.x + L, B.y + L, B.w - 2 * L, 1, c); tiFill(D, B.x + L, B.y + B.h - L - 1, B.w - 2 * L, 1, c);
+    tiFill(D, B.x + L, B.y + L, 1, B.h - 2 * L, c); tiFill(D, B.x + B.w - L - 1, B.y + L, 1, B.h - 2 * L, c);
+    titleText(D, 'START A NEW GAME?', 320, 112, 'dot16', '#f1a934', { align: 'c', edge: false });
+    titleText(D, 'Your saved game will be erased.', 320, 144, 'tiny', '#f2efdc', { align: 'c', edge: false });
+    titleText(D, 'This cannot be undone.', 320, 164, 'tiny', '#d23c5a', { align: 'c', edge: false });
+  }
+  for (const p of m.plates) titlePlate(D, p);
+  const f = m.plates.find(p => p.focus); if (f) titleArrow(D, f);
 }
 /** The Fullscreen button (#229), top right, in the bottom row's parchment (gold when pointed at, the next action's
  *  colour): four corner marks, then the word and its key. Its box (grid px) is kept for the pointer. */
@@ -319,6 +370,6 @@ function titleFs(D, fs, k) {
   TITLE_FS = { x: ix - 3, y: top - 3, w: right - ix + 6, h: 15 };
 }
 const titleFsBox = () => TITLE_FS;
-/** When the intro has all landed (s from the title's opening): the prompt's blink starts here. */
+/** When the intro has all landed (s from the title's opening): the buttons show from here. */
 const titleIntroEnd = () => TI.end;
 const TITLE_BAYER = [[0,32,8,40,2,34,10,42],[48,16,56,24,50,18,58,26],[12,44,4,36,14,46,6,38],[60,28,52,20,62,30,54,22],[3,35,11,43,1,33,9,41],[51,19,59,27,49,17,57,25],[15,47,7,39,13,45,5,37],[63,31,55,23,61,29,53,21]];

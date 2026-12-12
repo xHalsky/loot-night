@@ -23,12 +23,15 @@ async def main():
         await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(800)
         await pg.screenshot(path='test/shots/tutmon_0_title.png')
         check(await pg.evaluate("()=>!/Start Monday night|Your guild needs you/.test(document.body.innerText)"), 'the intro window never shows')
-        # press any button (#199): no autoplay flag here, so the browser blocks sound: the first press brings in the
-        # title's theme (and skips its intro, #201) and stays, the second enters (the press sound, the fade, the night at 1.35 s)
-        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
-        check(await ev("g.screen") == 'title' and await ev("L.title().first > 0 && L.title().introDone"), 'the first press: the theme, the intro skipped, still the title')
-        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1700)
-        # (the second press now starts the opener, so g.screen is no proof of play: the Let's go close below and the callouts after it are)
+        # the title's buttons (#426): no autoplay flag here, so the browser blocks sound; one click on New game brings the
+        # theme in and enters (the opener, since tutorials are on)
+        for _ in range(160):
+            if await ev("L.title().introDone"): break
+            await pg.wait_for_timeout(50)
+        check(await ev("g.screen") == 'title' and await ev("L.title().state") == 'suspended', 'the title waits, silent until the first click')
+        await pg.mouse.click(640, 634); await pg.wait_for_timeout(300)   # New game's middle at x2 (grid 320, 317)
+        check(await ev("L.prologue.on()") and await ev("L.title().state") == 'running', 'one click on New game: the sound runs and the opener starts')
+        # (g.screen is no proof of play: the Let's go close below and the callouts after it are)
         await pg.evaluate(GO, 'skipIntro'); await pg.wait_for_timeout(600); await pg.evaluate(GO, 'howtoClose'); await pg.wait_for_timeout(300)   # the testers' skip, then the Let's go card (since the opener, #307)
         shots = set()
         async def shot(name):

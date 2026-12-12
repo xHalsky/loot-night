@@ -1,7 +1,7 @@
 # The week-one cliffhanger (#312; claude/loot-night-biomes.md 1) in Chrome: a fresh save at Sunday. An unplugged Sunday does not show it;
 # its passed replay does: the morning's button says Continue and plays the realm's map (a still, its one-line card waits for a click),
 # then The Boys' three bubbles after their typing dots, then "End of week one." and Continue; Continue goes to the title, the save is
-# marked, the log has both events. A playtest build's title then stops ("Week two is coming.", no press goes on); a second passed Sunday
+# marked, the log has both events. A playtest build's title then stops ("Week two is coming.", New game alone, through its box, #426); a second passed Sunday
 # never shows it again. Stills: test/shots/cliff_*.png. Run after `npm run build`.
 import asyncio, os, json
 from playwright.async_api import async_playwright
@@ -73,12 +73,15 @@ async def main():
         # the playtest build's stop
         await pg.evaluate("()=>{window.__lnStop = true}"); await until("L.title().introDone", 20000); await pg.wait_for_timeout(1500)
         await pg.screenshot(path='test/shots/cliff_8_title_stop.png')
-        await pg.keyboard.press('Space'); await pg.wait_for_timeout(1200); await pg.keyboard.press('Space'); await pg.wait_for_timeout(1200)
-        check(await ev("g.screen") == 'title' and await ev("L.title().press") < 0, 'the title stops: no press goes on')
+        check(await ev("L.title().plates.map(p => p.id).join()") == 'newGame', 'the title stops: New game alone, no Continue (#426)')
+        await pg.keyboard.press('Space'); await pg.wait_for_timeout(500)
+        check(await ev("L.title().box") and await ev("g.screen") == 'title', '...its press goes through the box')
+        await pg.keyboard.press('Space'); await pg.wait_for_timeout(300)   # NO is focused
+        check(await ev("g.screen") == 'title' and not await ev("L.title().box") and await ev("L.title().press") < 0, '...NO keeps the stop')
         # a reload: the same
         await pg.add_init_script('window.__lnStop = true'); await pg.reload(); await pg.wait_for_timeout(3500)
-        await pg.keyboard.press('Space'); await pg.wait_for_timeout(1200); await pg.keyboard.press('Space'); await pg.wait_for_timeout(5000)
-        check(await ev("g.screen") == 'title', 'after a reload it still stops')
+        await until("L.title().introDone", 8000)
+        check(await ev("g.screen") == 'title' and await ev("L.title().plates.map(p => p.id).join()") == 'newGame', 'after a reload it still stops')
         # the dev panel carries on into the repeat week
         await go('dbgCarryOn'); await pg.wait_for_timeout(300)
         check(await ev("g.screen") == 'night' and await ev("g.day") == 7, 'the dev panel carries on into the repeat week')

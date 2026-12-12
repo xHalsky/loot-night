@@ -41,7 +41,7 @@ async def main():
         # a tester who played an earlier build (#58): the old save is gone, the title starts Monday
         await pg.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('lootnight.save.v2', JSON.stringify({ v: 1, nightsPlayed: 9, gold: 5000 })); }")
         await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(500)
-        check(await pg.evaluate("()=>localStorage.getItem('lootnight.save.v2')") is None and await ev("g.screen") == 'title' and await pg.evaluate("()=>localStorage.getItem('lootnight.save.v3')") is None, 'an old save is gone: the title starts Monday (no save: no next night under the prompt, #198)')
+        check(await pg.evaluate("()=>localStorage.getItem('lootnight.save.v2')") is None and await ev("g.screen") == 'title' and await pg.evaluate("()=>localStorage.getItem('lootnight.save.v3')") is None, 'an old save is gone: the title starts Monday (no save: no next night over the buttons, #198)')
         for _ in range(120):   # the title's intro (#201) builds it first
             if await ev("L.title().introDone"): break
             await pg.wait_for_timeout(50)
@@ -117,8 +117,8 @@ async def main():
         for _ in range(120):   # the title's intro (#201): the words come in last
             if await ev("L.title().introDone"): break
             await pg.wait_for_timeout(50)
-        nxt = await pg.evaluate("()=>{ const d = document.getElementById('titleArea').getContext('2d').getImageData(250, 330, 140, 10).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 199 && d[i + 1] === 177 && d[i + 2] === 140) n++; return n; }")
-        check(await ev("g.screen") == 'title' and nxt > 40, f'the title shows the next night under the prompt ({nxt} px of its ink; TUESDAY · NIGHT 3, test/title.py reads it)')
+        nxt = await pg.evaluate("()=>{ const d = document.getElementById('titleArea').getContext('2d').getImageData(250, 262, 140, 12).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 217 && d[i + 1] === 166 && d[i + 2] === 156) n++; return n; }")
+        check(await ev("g.screen") == 'title' and nxt > 40, f'the title shows the next night above its buttons, in her pink ({nxt} px of its ink; TUESDAY, NIGHT 3, #426)')
         check(not errs, 'errors: ' + ('none' if not errs else errs[0]))
         await b.close()
     rows = [(n, Image.open(pth).convert('RGB')) for n, pth in shots]
