@@ -19,7 +19,7 @@ import { updateRealLife } from '../systems/reallife';
 import { updateCuddle } from '../systems/cuddle';
 import { updateQ4 } from '../systems/q4';
 import { updateDungeon } from '../systems/dungeon';
-import { picksHold, updatePicks } from '../systems/picks';
+import { picksHold, updatePicks, updateLoudChecks } from '../systems/picks';
 import { updateGate } from '../systems/gate';
 import { updateTownPortal } from '../systems/townportal';
 import { updateDrops } from '../systems/loot';
@@ -55,6 +55,7 @@ export function step(dt: number) {
   updateTexts(dt);     // the texts over the lying phone (#250)
   if (life) { updateVisits(dt); updatePeek(dt); updateLean(dt); }   // lean in (#77)
   if (life) updateLifeTexts();   // her life texts (J5)
+  if (life) updateLoudChecks();   // run picks' loud cards (RP3): her check once she can
   updateHim(dt);
   updateTips(dt);
   if (life) { updateLap(dt); updateDog(dt); }

@@ -96,7 +96,8 @@ export const bodies = (e: Enemy) => e.per ? Math.max(0, Math.ceil(e.hp / e.per -
 /** A pack (#52, 1.3): PACK_MIN + floor / 2 enemies, six on screen (the boss or the lieutenant behind the fodder
  *  in two lanes), the rest waiting off screen. An Elite Pack is stronger and its lieutenant always drops a rare. */
 export function spawnBattle(floor: number, boss: boolean, elite: boolean) {
-  S.g.heroes.forEach(h => { h.strike = undefined; });   // a Backstab never carries into a new fight (#228)
+  S.g.heroes.forEach(h => { h.strike = undefined; if (cardOn('raidCall') && !h.downed && abilityUnlocked(h, ULT_SLOT)) h.ult = 1; });   // a Backstab never carries into a new fight (#228); run picks' Raid Call: ultimates start charged
+  N().fightKills = 0;
   const n = N();
   boysSay(boss ? 'bossStart' : 'trashStart');   // the boys' chat (#109)
   partyNote('pull');   // Billy's count of pulls tonight (#248)
@@ -451,6 +452,7 @@ function dragToFront() {
 function picksOnKill(e: Enemy) {
   const n = N();
   if (n.heist > 0 && cardOn('longCon')) n.heist += T.RP_LONG_CON_SEC;
+  if (cardOn('bloodFrenzy')) { (n.frenzy ??= []).push(T.RP_FRENZY_SEC); if (n.frenzy.length > T.RP_FRENZY_MAX) n.frenzy.shift(); }
   if (cardOn('tally') && rpKills() % T.RP_TALLY_EVERY === 0) { const x = (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x; rollBattleDrops(n.floor, { count: 1, minRare: true, at: [x] }); }
 }
 /** Bash goes for a winding-up boss, then a shield, then the front enemy. */
@@ -795,6 +797,7 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
   tickCooldowns(dt);
   dots(dt);
   if (n.afterglow) { n.afterglow.t -= dt; if (n.afterglow.t <= 0) n.afterglow = null; }
+  if (n.frenzy?.length) n.frenzy = n.frenzy.map(x => x - dt).filter(x => x > 0);
   if (n.ward > 0 && setOn('healer', 'dawnward', 3)) for (const h of aliveHeroes()) h.hp = Math.min(maxHp(h), h.hp + maxHp(h) * T.SET_DAWNWARD_REGEN * dt);   // Dawnward, three pieces
   for (const e of n.enemies) {
     e.flash = Math.max(0, e.flash - dt);
@@ -808,7 +811,7 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
     if (h.strike) { updateStrike(h, dt); if (h.strike) continue; }   // Backstab: out of the line, no attacks (#228)
     if (h.moving) continue;   // changing places: no attacks for SWAP_SEC (#52, 1.6)
     autocast(h);   // the tree's autocasts: dumb, and they keep firing while you're away (#53, 2.3)
-    h.atb += atbRate(heroStats(h).speed) * dt * speedMult() * curioSpeedMult() * flowK * (1 + heroFx(h, 'atkSpeed'));
+    h.atb += atbRate(heroStats(h).speed) * dt * speedMult() * curioSpeedMult() * flowK * (1 + heroFx(h, 'atkSpeed')) * (n.frenzy?.length ? 1 + T.RP_FRENZY_PER * n.frenzy.length : 1);   // run picks' Blood Frenzy
     if (h.atb >= 100) { h.atb -= 100; heroAct(h); }
   }
   for (const e of n.enemies) {

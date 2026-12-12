@@ -236,6 +236,8 @@ export function rollBattleExtras() {
   if (out.length) sfx.dropFloor(false);
 }
 
+/** Run picks' Jackpot (RP3): an epic at the party's feet, now. */
+export function jackpotDrop() { const n = N(); n.floorLoot.push({ entry: itemEntry(genItem(n.floor, 3)), x: ENEMY_SLOTS[0].x - 40, t: 0 }); noteDrop('epic', rareWhy); sfx.dropFloor(true); }
 /** Drops go onto the floor where the enemies stood (grid px); you take them by hand (#189): a click or Space. */
 export function rollBattleDrops(floor: number, opts: { boss?: boolean; elite?: boolean; count?: number; minRare?: boolean; at?: number[]; up?: number; spill?: number[]; clamp?: [number, number] }) {
   const n = N();

@@ -5,6 +5,9 @@ import { HERO_NAME } from '../data/heroes';
 import { on } from './week';
 import { plog } from './plog';
 import { tut, tutDid } from './tutorial';
+import { startVisit } from './visits';
+import { turnHolds } from './turn';
+import { jackpotDrop } from './loot';
 import { sfx } from '../ui/audio';
 import { maxHp } from './stats';
 
@@ -55,7 +58,7 @@ export function cardPool(r: RunPicks): CardDef[] {
   return CARDS.filter(c => !r.taken.includes(c.id) && (!c.relic || won.includes(c.id)) && (LOUD_ON || c.kind !== 'loud'));
 }
 /** The loud slot is on (RP3). */
-const LOUD_ON = false;
+const LOUD_ON = true;
 /** The run's pair (RP2): the heroes of the hero cards taken, in order; set once there are two. */
 export function runPair(r: RunPicks): string[] {
   const out: string[] = [];
@@ -97,6 +100,19 @@ function canOpen(): boolean {
 }
 /** Every step: the cards close when the battle area goes (Alt+Tab, a minigame, a fall): the RPG never holds while you are away. */
 export function updatePicks() { const r = R(); if (r?.open && !canOpen()) r.open = false; }
+/** RP3: a loud card's check comes once the cards are closed and she can: not while she is already on her way or at your door
+ *  (then right after), not in the shower or the bath (as soon as she's out); asleep, it wakes her. A real visit (startVisit with
+ *  its kind is never a fake-out); her footsteps are the usual warning. Never Noise. */
+export function updateLoudChecks() {
+  const n = N(), q = n.rpChecks;
+  if (!q?.length || picksHold() || n.lap || turnHolds()) return;
+  if (n.visit.stage !== 'idle') return;
+  if (n.apt.activity === 'shower' || n.apt.activity === 'bath') return;
+  const kind = q.shift()!;
+  const asleep = !!n.apt.asleep;
+  startVisit(asleep, kind);
+  plog('rp_check', { kind, woken: asleep });
+}
 /** Esc or the close box: the pick still waits. */
 export function closePicks() { const r = R(); if (r?.open) { r.open = false; sfx.uiClose(); } }
 /** After a pick, a skip: the next waiting pick's three cards come straight up, the cue a step higher; or the cards close. */
@@ -110,6 +126,12 @@ export function takeCard(i: number): string | null {
   const id = r.offer[i];
   r.taken.push(id); r.waiting--;
   if (id === 'tally') r.kills = 0;
+  const c = CARD_BY_ID[id];
+  if (c.kind === 'loud') {   // RP3: he whoops at the screen; she heard it and comes to check (a real visit once the cards close; never Noise)
+    (N().rpChecks ??= []).push(id === 'jackpot' ? 'chat' : 'peek');
+    tut('rpLoud');
+    if (id === 'jackpot') jackpotDrop();
+  }
   plog('rp_pick', { card: id, n: r.taken.length, offer: r.offer.join(',') });
   sfx.uiSelect();
   next(r);

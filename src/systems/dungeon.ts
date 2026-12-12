@@ -233,6 +233,7 @@ export function updateDungeon(realDt: number) {
     } else if (r === 'victory') {
       const boss = isBossBattle();
       rollBattleExtras();
+      if (cardOn('reliquary')) rollBattleDrops(n.floor, { count: 1, minRare: true, at: [ENEMY_SLOTS[MID_SLOT].x] });   // run picks: Break the Reliquary (every pack a rare or better)
       if (boss) {   // a checkpoint for good: runs can start at the next floor (#52, 1.4)
         logBossEnd('win');
         sfx.victory();

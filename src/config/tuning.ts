@@ -153,6 +153,8 @@ export const T = {
   // the cards' own numbers: Marked for Death's crits, Long Con's second a kill, Afterglow's burn (a share of Cataclysm's hit a second, for
   // so long), Overflow's shield cap (a share of max HP), Dawnbreak's stun, Tally's count
   RP_MARKED_SEC: 4, RP_LONG_CON_SEC: 1, RP_AFTERGLOW_PCT: 0.2, RP_AFTERGLOW_SEC: 5, RP_OVERFLOW_CAP: 0.5, RP_DAWNBREAK_SEC: 2, RP_TALLY_EVERY: 20,
+  // the loud cards' (RP3): Blood Frenzy's stack (a kill's attack speed, for so long, at most so many)
+  RP_FRENZY_PER: 0.1, RP_FRENZY_SEC: 3, RP_FRENZY_MAX: 5,
   FUEL_HOLD_GRAB_SEC: 0.35, FUEL_HOLD_OPEN_SEC: 0.4, FUEL_HOLD_DRINK_SEC: 0.35, FUEL_DRINK_VERDICT_SEC: 2, FUEL_TOSS_CLOSE_SEC: 0.5,
   FUEL_FIZZ_RATE: 8, FUEL_FIZZ_FULL: 0.6, FUEL_FIZZ_DENSE: [0.6, 0.9] as [number, number], FUEL_FIZZ_RATE2: 1.07, FUEL_FIZZ_SMOOTH: 0.15,
   MONSTER_TOSS_PULL: 62,          // the slingshot's reach, throw px (#397: was PULL_MAX in fuelPhysics.ts)

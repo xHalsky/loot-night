@@ -389,7 +389,7 @@ export interface Night {
   afterglow?: { t: number; dps: number } | null;   // run picks' Afterglow: the floor burning after Cataclysm (seconds left, the burn an enemy stepping up takes)
   frenzy?: number[];              // run picks' Blood Frenzy: each kill's stack, seconds left
   lsTaken?: number;               // run picks' To the Last: damage the party took during this Last Stand
-  rpCheck?: 'peek' | 'chat' | null;   // run picks' loud cards: she heard; she comes to check once she can (systems/picks.ts)
+  rpChecks?: ('peek' | 'chat')[];   // run picks' loud cards: she heard; each one a check of hers, coming once she can (systems/picks.ts)
   fightKills?: number;            // kills this fight (Gaol Bell)
   sanctuary?: number;             // seconds left of Sanctuary's armor (a tree rule, #53)
   taunt: number; ward: number; lastStand: number; guilt: number; monitorOff: number; yawn: number; nextYawn: number;

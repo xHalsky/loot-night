@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.302.0 (2026-12-12)
+
+Run picks RP3: loud cards and her check (#423). The seeded sims byte for byte the same (the bot never opens the cards).
+
+- **Paweł decided:** one card of three is always loud: a big gain, and she comes to check, a real peek visit, never a fake-out, never
+  Noise.
+- **Built:** Break the Reliquary, Raid Call, Blood Frenzy, Jackpot; the check starts when the cards close and she can (after a visit
+  under way, after the shower or the bath; asleep, it wakes her); Jackpot's is a chat; his thought "(She definitely heard that.)" the
+  first time. `test/picks.ts`: a real peek, not fake, Noise 0, each case of where she is.
+
 ## 0.301.0 (2026-12-12)
 
 Run picks RP2: the two-hero cap and the offer's shape (#422). The seeded sims byte for byte the same (the bot never opens the cards).

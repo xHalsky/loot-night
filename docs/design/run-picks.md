@@ -141,3 +141,16 @@ of the times it's offered, none over 60%. The playtest log: each offer, the pick
 - `test/picks.ts`: 300 runs to the cap (3,000 offers): the shape, the pair, the distinct heroes, no repeats; 6 different pairs formed.
 - **Flag:** without the loud cards the pool is exactly `RP_MAX` (a pair's 6 and the 4 loot cards), so the last picks of a run offered
   fewer than three; RP3's loud cards make it 14.
+
+### RP3, 0.302.0 (#423): loud cards and her check
+
+- The four loud cards fill the offer's third slot (`LOUD_ON`), with the crimson frame and the SHE HEARD strip. Break the Reliquary:
+  every won pack drops a rare or better. Raid Call: ultimates start every fight charged. Blood Frenzy: each kill stacks 10% attack speed
+  for 3 s (at most 5 stacks, `RP_FRENZY_*`). Jackpot: an epic at the party's feet at once.
+- **Her check:** taking a loud card queues one check (`rpChecks`); it starts once the cards are closed and her visit is idle, through
+  `startVisit` with its kind, which is never a fake-out. On her way or at your door: after that visit. In the shower or the bath: as soon
+  as she is out. Asleep: a woken visit. Jackpot's is a chat. No Noise anywhere (`test/picks.ts`). The first loud card: his passing
+  thought "(She definitely heard that.)" (`rpLoud`). The log's `rp_check`.
+- **My calls:** a check queued during a minigame or her lap sit waits until it ends; several loud cards make several checks, one after
+  another. A run's pool for a pair is 14 cards (6 + 4 loot + 4 loud), so the offer stays three until a player has taken the pair's and
+  the loot cards (then the last picks offer the loud cards left).

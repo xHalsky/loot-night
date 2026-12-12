@@ -12,7 +12,7 @@ import { updateBattle, spawnBattle, queueAbility } from '../src/systems/battle';
 import { updateMeters } from '../src/systems/meters';
 import { step } from '../src/core/loop';
 import { startRun, bankRun, loseRun } from '../src/systems/run';
-import { rpKill, openPicks, closePicks, takeCard, skipPick, rerollPick, picksHold, cardOn, runBarView, cardsView, rpNeed, cardPool, runPair } from '../src/systems/picks';
+import { rpKill, openPicks, closePicks, takeCard, skipPick, rerollPick, picksHold, cardOn, runBarView, cardsView, rpNeed, cardPool, runPair, updateLoudChecks } from '../src/systems/picks';
 import { CARDS } from '../src/data/cards';
 import { NODES, TREES, LIGHT_FINGERS } from '../src/data/trees';
 import { LEGENDS, SETS } from '../src/data/legendaries';
@@ -131,6 +131,36 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
   ok(pairs.size >= 5, `the pair is the player's: ${pairs.size} different pairs over 300 runs`);
 }
 
+// ---- RP3: loud cards: always one of the three; taking one starts a real check, never a fake-out, and adds no Noise
+{
+  night(1); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';
+  let noLoud = 0, n0 = 0;
+  for (let run = 0; run < 100; run++) { startRun(1); const r = rp(); r.dice = run + 11; r.waiting = r.earned = T.RP_MAX;
+    for (let k = 0; k < T.RP_MAX; k++) { openPicks(); const o = r.offer!; n0++; if (!o.some(id => CARDS.find(c => c.id === id)?.kind === 'loud') && CARDS.filter(c => c.kind === 'loud' && !c.relic).some(c => !r.taken.includes(c.id))) noLoud++; takeCard(0); } }
+  ok(!noLoud, `one of the three is always loud while a loud card is left (${n0} offers)`);
+  startRun(1); ok(cardPool(rp()).length > T.RP_MAX && runPair(rp()).length === 0, `a run's pool (two heroes, loot, loud) holds more than ${T.RP_MAX}: ${CARDS.filter(c => !c.relic && (c.kind !== 'hero' || ['knight', 'mage'].includes(c.hero!))).length} for a pair`);
+  const takeLoud = (id: string) => { const r = rp(); r.waiting = 1; r.earned = 1; openPicks(); r.offer = ['shieldThrow', 'tally', id]; takeCard(2); };
+  // a peek: the cards close first, then her footsteps; no Noise; never a fake
+  S.g.realLifeOff = false; S.g.screen = 'night'; N().visit.stage = 'idle'; N().apt.activity = 'tv'; N().apt.asleep = false; N().noise = 0; N().turn = null as any;
+  const vis = N().visit; takeLoud('raidCall');
+  ok(vis.stage === 'idle' && !picksHold(), 'Raid Call taken (the last pick): the cards close');
+  updateLoudChecks();
+  ok(vis.stage !== 'idle' && vis.kind === 'peek' && !vis.fake && N().noise === 0, `she comes to check: a real peek (${vis.stage}, ${vis.kind}, fake ${vis.fake}), Noise ${N().noise}`);
+  // already on her way: a second check after this one
+  takeLoud('bloodFrenzy'); updateLoudChecks();
+  ok(N().rpChecks!.length === 1, 'already on her way: the second check waits');
+  vis.stage = 'idle'; updateLoudChecks(); ok(vis.stage !== 'idle' && N().rpChecks!.length === 0, 'right after this visit: the second check');
+  // the shower: as soon as she's out; asleep: a woken peek; Jackpot: a chat and an epic at the feet
+  vis.stage = 'idle'; N().apt.activity = 'shower'; takeLoud('reliquary'); updateLoudChecks();
+  ok(vis.stage === 'idle' && N().rpChecks!.length === 1, 'in the shower: it waits');
+  N().apt.activity = 'tv'; updateLoudChecks(); ok(vis.stage !== 'idle', '...and comes as soon as she is out');
+  vis.stage = 'idle'; N().apt.activity = 'sleep'; N().apt.asleep = true; const fl0 = N().floorLoot.length; takeLoud('jackpot'); updateLoudChecks();
+  ok(vis.stage !== 'idle' && vis.from === 'sleep' && vis.kind === 'chat', `asleep: it wakes her; Jackpot's check is a chat (${vis.from}, ${vis.kind})`);
+  ok(N().floorLoot.length === fl0 + 1 && (N().floorLoot[fl0].entry as any).item.rarity === 'epic', 'Jackpot: an epic drops at the party\'s feet');
+  ok(N().noise === 0, 'no Noise added by any loud card');
+  S.g.realLifeOff = true;
+}
+
 // ---- the cards' effects
 night(1); travelToDungeon(); fight(3);
 const give = (id: string) => { rp().taken.push(id); };
@@ -159,5 +189,11 @@ const alive = () => N().enemies.filter(e => e.hp > 0);
 { night(1); travelToDungeon(); let a = 0, b = 0; for (let i = 0; i < 4000; i++) if (genItem(10, 3).set) a++; give('setHunter'); for (let i = 0; i < 4000; i++) if (genItem(10, 3).set) b++;
   ok(b > a * 1.6, `Set Hunter: set pieces ${a} -> ${b} in 4,000 epics`); }
 
+// the loud cards' gains
+{ night(1); travelToDungeon(); const give = (id: string) => { rp().taken.push(id); };
+  give('raidCall'); S.g.trees!.knight.push('ult'); for (const h of S.g.heroes) h.ult = 0; fight(3);
+  ok(heroById('knight')!.ult === 1, 'Raid Call: an ultimate starts the fight charged');
+  give('bloodFrenzy'); const e = N().enemies.find(x => x.hp > 0)!; e.hp = 0; updateBattle(1 / 60);
+  ok(N().frenzy?.length === 1, 'Blood Frenzy: a kill stacks the party\'s attack speed'); }
 console.log(fail ? `\n${fail} FAILED` : '\nPASS');
 process.exit(fail ? 1 : 0);
