@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.301.0 (2026-12-12)
+
+Run picks RP2: the two-hero cap and the offer's shape (#422). The seeded sims byte for byte the same (the bot never opens the cards).
+
+- **Paweł decided:** two heroes a run; every offer one hero card, one hero-or-loot card, one loud card; until the pair is set, two
+  different heroes; each card once a run.
+- **Built:** the offer in that shape (the loud slot comes with RP3: until then a second hero-or-loot card); with the pair set, hero cards
+  only for those two; a slot with nothing left takes any card that keeps the pair, so no pick is dead. `test/picks.ts` runs 300 runs to the
+  cap. **Flag:** before RP3 the last picks of a run can offer fewer than three (the pool is exactly 10 without the loud cards).
+
 ## 0.300.0 (2026-12-12)
 
 Run picks RP1: the run bar and the pick (#421; the design chat's handoff of 15:11, spec `docs/design/run-picks.md`). Tuesday on. Gameplay

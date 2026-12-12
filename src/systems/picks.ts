@@ -49,15 +49,34 @@ export function rpKill(e: Enemy) {
   if (got) { sfx.pickReady(); plog('rp_ready', { waiting: r.waiting, earned: r.earned }); tut('picks'); }
 }
 
-/** What an offer may hold now. */
+/** What an offer may hold now: every card not taken this run (a relic once won). Loud cards come in their own slot (LOUD_ON). */
 export function cardPool(r: RunPicks): CardDef[] {
   const won = S.g.relics ?? [];
-  return CARDS.filter(c => !r.taken.includes(c.id) && (!c.relic || won.includes(c.id)) && c.kind !== 'loud');
+  return CARDS.filter(c => !r.taken.includes(c.id) && (!c.relic || won.includes(c.id)) && (LOUD_ON || c.kind !== 'loud'));
 }
-/** Three cards from the pool (no card twice). */
+/** The loud slot is on (RP3). */
+const LOUD_ON = false;
+/** The run's pair (RP2): the heroes of the hero cards taken, in order; set once there are two. */
+export function runPair(r: RunPicks): string[] {
+  const out: string[] = [];
+  for (const id of r.taken) { const h = CARD_BY_ID[id].hero; if (h && !out.includes(h)) out.push(h); }
+  return out.slice(0, 2);
+}
+/** Three cards (RP2, spec §4): one hero card, one hero-or-loot card, one loud card. With the pair set, hero cards only for those two;
+ *  until then the two hero slots are two different heroes. No card twice; a slot with nothing left takes any card left (no pick is
+ *  ever dead). */
 function makeOffer(r: RunPicks): string[] {
-  const pool = cardPool(r).map(c => c.id), out: string[] = [];
-  while (out.length < 3 && pool.length) out.push(pool.splice(Math.floor(roll(r) * pool.length), 1)[0]);
+  const pool = cardPool(r), pair = runPair(r), set = pair.length >= 2, out: string[] = [];
+  const draw = (f: (c: CardDef) => boolean) => {
+    const xs = pool.filter(c => !out.includes(c.id) && f(c));
+    const any = xs.length ? xs : pool.filter(c => !out.includes(c.id) && (LOUD_ON ? c.kind !== 'loud' : true) && (c.kind !== 'hero' || !set || pair.includes(c.hero!)));   // the slot's kind gone: any card left, the pair still holds
+    if (any.length) out.push(any[Math.floor(roll(r) * any.length)].id);
+  };
+  const heroOk = (c: CardDef) => c.kind === 'hero' && (!set || pair.includes(c.hero!));
+  draw(heroOk);
+  const h0 = CARD_BY_ID[out[0]]?.hero;
+  draw(c => (heroOk(c) && (set || c.hero !== h0)) || c.kind === 'loot');
+  if (LOUD_ON) draw(c => c.kind === 'loud'); else draw(c => (heroOk(c) && (set || !out.some(id => CARD_BY_ID[id].hero === c.hero))) || c.kind === 'loot');
   r.offers++;
   plog('rp_offer', { cards: out.join(','), n: r.offers });
   return out;

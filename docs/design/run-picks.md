@@ -132,3 +132,12 @@ of the times it's offered, none over 60%. The playtest log: each offer, the pick
     fewer there.
   - **The level plate reads "RUN 2"** (the placeholder name for the system).
   - The mockups (`run-picks-mock-sheet.png`, `run-picks-loud-she-heard.png`) did not reach the build chat: built from the spec.
+
+### RP2, 0.301.0 (#422): the cap and the offer's shape
+
+- Every offer: a hero card; a hero-or-loot card; and the third slot (a loud card from RP3; before it, another hero-or-loot card). With
+  two heroes' cards taken (the pair, `runPair`) hero cards come only for those two; until then the two hero slots are two different
+  heroes. No card twice in an offer, none taken twice in a run. A slot whose kind has run out takes any card left that keeps the pair.
+- `test/picks.ts`: 300 runs to the cap (3,000 offers): the shape, the pair, the distinct heroes, no repeats; 6 different pairs formed.
+- **Flag:** without the loud cards the pool is exactly `RP_MAX` (a pair's 6 and the 4 loot cards), so the last picks of a run offered
+  fewer than three; RP3's loud cards make it 14.

@@ -12,7 +12,7 @@ import { updateBattle, spawnBattle, queueAbility } from '../src/systems/battle';
 import { updateMeters } from '../src/systems/meters';
 import { step } from '../src/core/loop';
 import { startRun, bankRun, loseRun } from '../src/systems/run';
-import { rpKill, openPicks, closePicks, takeCard, skipPick, rerollPick, picksHold, cardOn, runBarView, cardsView, rpNeed, cardPool } from '../src/systems/picks';
+import { rpKill, openPicks, closePicks, takeCard, skipPick, rerollPick, picksHold, cardOn, runBarView, cardsView, rpNeed, cardPool, runPair } from '../src/systems/picks';
 import { CARDS } from '../src/data/cards';
 import { NODES, TREES, LIGHT_FINGERS } from '../src/data/trees';
 import { LEGENDS, SETS } from '../src/data/legendaries';
@@ -105,6 +105,31 @@ const taken = new Set<string>([
 const clash = CARDS.filter(c => taken.has(c.id.toLowerCase()) || taken.has(c.name.toLowerCase().replace(/[^a-z]/g, '')));
 ok(!clash.length, `no card's id or name is a tree node or rule, a legendary, a set, a blessing or a zone bonus (${CARDS.length} cards)${clash.length ? ': ' + clash.map(c => c.id).join(', ') : ''}`);
 ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id');
+
+// ---- RP2: the cap and the offer's shape (many runs, each taking cards to the end)
+{
+  night(1); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';
+  let offers = 0, badShape = 0, badPair = 0, badDistinct = 0, dup = 0, again = 0, pairs = new Set<string>();
+  for (let run = 0; run < 300; run++) {
+    startRun(1); const r = rp(); r.dice = run * 7 + 1; r.waiting = r.earned = T.RP_MAX;
+    for (let k = 0; k < T.RP_MAX; k++) {
+      openPicks(); const o = r.offer!; offers++;
+      const cs = o.map(id => CARDS.find(c => c.id === id)!), pair = runPair(r);
+      if (k < 6 && (o.length < 3 || cs[0].kind !== 'hero' || !(cs[1].kind === 'hero' || cs[1].kind === 'loot'))) badShape++;
+      if (pair.length >= 2 && cs.some(c => c.kind === 'hero' && !pair.includes(c.hero!))) badPair++;
+      if (pair.length < 2 && cs[1]?.kind === 'hero' && cs[1].hero === cs[0].hero) badDistinct++;
+      if (new Set(o).size !== o.length || !o.length) dup++;
+      if (o.some(id => r.taken.includes(id))) again++;
+      takeCard((run % 3) % o.length);
+    }
+    pairs.add(runPair(r).slice().sort().join('+'));
+  }
+  ok(!badShape, `every offer: a hero card, then a hero-or-loot card (${offers} offers; the first 6 picks of each run)`);
+  ok(!badPair, 'with the pair set, hero cards only for those two');
+  ok(!badDistinct, 'until the pair is set, the two hero slots are two different heroes');
+  ok(!dup && !again, 'no card twice in an offer, none taken twice in a run');
+  ok(pairs.size >= 5, `the pair is the player's: ${pairs.size} different pairs over 300 runs`);
+}
 
 // ---- the cards' effects
 night(1); travelToDungeon(); fight(3);
