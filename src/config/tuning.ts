@@ -97,7 +97,13 @@ export const T = {
   // the four tiers (dev-only sliders, Paweł tunes them by hand); Sharp ears' length (real s), how much earlier and louder her steps come
   TRICK_DROP: 25, TRICK_HEIGHTS: [60, 110, 160] as [number, number, number], TRICK_COMBO_STEP: 10, TRICK_COMBO_MAX: 8, TRICK_LAND_SEC: 0.5,
   TRICK_TIERS: [1000, 5000, 12000, 25000] as [number, number, number, number],
-  TRICK_CALL_SEC: 1.2, TRICK_CALL_NEXT_SEC: 0.3,   // a callout's time on screen; the soonest the next replaces it
+  // #410 the callouts as particles (render/trickCalls.ts, view only): the stack's base (scene px, the text's centre and top); the pop
+  // (px below, s); the rise (px, s) and the drift to its side (px); at most TRICK_CALL_MAX hang, TRICK_CALL_GAP_PX apart, a push easing
+  // over about 3 x TRICK_CALL_PUSH_SEC; it falls after TRICK_CALL_HANG_SEC (or when one more comes and the stack is full) under
+  // TRICK_CALL_FALL_G px/s², drifting outward TRICK_CALL_FALL_VX px/s, gone after TRICK_CALL_FALL_SEC; one new at most every TRICK_CALL_NEXT_SEC
+  TRICK_CALL_BASE: [112, 196] as [number, number], TRICK_CALL_POP_PX: 6, TRICK_CALL_POP_SEC: 0.12, TRICK_CALL_RISE_PX: 24, TRICK_CALL_RISE_SEC: 1,
+  TRICK_CALL_DRIFT_PX: 3, TRICK_CALL_MAX: 3, TRICK_CALL_GAP_PX: 15, TRICK_CALL_PUSH_SEC: 0.08, TRICK_CALL_HANG_SEC: 1.3,
+  TRICK_CALL_FALL_G: 90, TRICK_CALL_FALL_VX: 12, TRICK_CALL_FALL_SEC: 1.1, TRICK_CALL_NEXT_SEC: 0.35,
   TRICK_EARS_SEC: 180, TRICK_EARS_EARLY: 2, TRICK_EARS_VOL: 1.5,
   // the Goblin Fuel try-out (#400, playtest builds only): the can on the title, grid px (its base 6 px above the BUILD line),
   // its shake (a burst of whole-pixel jitter within 1 px at the end of every cycle, a new offset every JITTER s; view only),

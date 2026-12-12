@@ -107,8 +107,9 @@ holes at about half light; the wires and the rim stay in front. In flight it sta
 - **Gauge:** right side, 14 x 160 glass in a plum frame (void outside), the fill in the acid ramp, brighter by tier, a pale top line and a
   highlight; gold lines between tiers; tier names to its left (dim until reached, acid while filling, gold with a check when passed); the
   can's crown on top; "TRICK POUR" under it. The 12 notches show only as a void pixel at each glass edge.
-- **Callout:** a notch passed pops its line in `headL`, acid on a void outline with a plum shadow, mid-left of the scene, bobbing 1 px,
-  about 1.2 s; a new one replaces it. A tier reached adds its bonus line under it in gold ("GULP: SHARP EARS").
+- **Callout:** a notch passed pops its line in `headL`, acid on a void outline with a plum shadow, lower left of the scene, as a particle:
+  it pops up, rises slowly, hangs (at most 3, stacked), then falls away dimming, so the old one is still seen as a new one comes
+  (Paweł, 2026-12-12; built 0.291.0, #410). The tier's gold bonus line under it is gone (2026-12-12; it was 0.282.0's).
 - Colours: the can's acid ramp, plum and gold only. No new colours. Text from the atlas only (check `!`, `?`, `%`, `,`, digits in
   `headL`).
 
@@ -175,6 +176,12 @@ at 40 to 560 px/s and no jet formed); the spread is a sideways acceleration per 
 the fall: from near the top it is about twice the mouth's width (about 70 px against about 35), close about 6 px. The drawn jet is the
 path from the hole now, its width the drops' spread, with the drops themselves on top. The framing shift is (-46, 45), not (-40, 45):
 at -40 the back of his head ran 1 px out of the picture. Holding Space the whole time close now reaches about 61% (was 50%).
+
+### #410, 0.291.0: the callouts as particles
+
+Built as the brief (2026-12-12 10:19) and desk.md's Trick pour paragraph: `render/trickCalls.ts` places them (view only, no dice), the renderer
+draws them back to front. The push eases over about a quarter second (`TRICK_CALL_PUSH_SEC` 0.08, at most about 4 px a frame); faster read
+as a jump. Callouts still queued when the drink ends go with it (the stream belongs to the drink step). `test/trickCalls.ts`.
 
 ### #409, 0.290.0: the break's music
 

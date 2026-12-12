@@ -3,6 +3,27 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.291.0 (2026-12-12)
+
+Goblin Fuel drink: the Trick pour's callouts as particles (#410; Paweł 2026-12-12 09:32 to 09:46, brief 10:19). View only: the seeded sims
+byte for byte the same.
+
+- **Paweł decided:** the callouts popped up and were replaced too fast. Now each pops up, flies up slowly, then falls away like a particle,
+  so the old one is still seen as a new one appears. The small gold tier-bonus lines under them (0.282.0) are gone.
+- **The motion** (`render/trickCalls.ts`, numbers `TRICK_CALL_*`, no dice): a callout pops in from 6 px below in 0.12 s (pale `a6` for its
+  first frame), rises 24 px over 1 s, slowing, drifting 3 px to its side (the sides alternate); at most 3 hang, 15 px apart, a newer one
+  pushing the older up (eased over about a quarter second, at most about 4 px a frame); after 1.3 s, or when a 4th comes (the oldest first),
+  it falls under gravity from where it hung, drifting outward and dimming `a4` then `a3` for 1.1 s, drawn behind the live ones; one new at
+  most every 0.35 s, a burst rippling in, none dropped. The stack's base at (112, 196). Its look (headL, acid on a void outline, the plum
+  shadow), its UI click and the music's stingers unchanged. A choke kind (crimson, wine as it falls) is in for #411.
+- Callouts still queued when the drink ends go with the step: a high pour at the real tiers left none; with the tiers lowered for the stills
+  5 were queued as the can emptied, and the last one or two never showed.
+- **Checked:** new `test/trickCalls.ts` (a burst of 7 then 2 more: all 9, in order, at least 0.35 s apart, never more than 3 hanging, a
+  newer always below the older, no jump, the 1st falls as the 4th comes, the pop's frame pale, a choke crimson then wine). A real pour at x2
+  and x3 with the tiers lowered (`test/scripts/gf_callouts.py`): `docs/review/goblin-fuel/callouts_x2.gif`, the 4th coming as the 1st falls
+  (`callouts_fourth_x2.png`, `_x3`), tier 4 reached with no gold line (`callouts_tier4_x2.png`, `_x3`). `?fuel`'s end card still names the
+  bonuses (`test/fueltry.py` passes). `npx tsc` clean; `npm test` 85 of 85.
+
 ## 0.290.0 (2026-12-12)
 
 Goblin Fuel's music (#409; Paweł approved the sound 2026-12-12 01:38; brief 07:58; his two answers after Step 0). Not gameplay: the seeded sims

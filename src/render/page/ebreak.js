@@ -1334,10 +1334,13 @@ function drawTrick(H, t) {
   }
   spr(gx + 3, gy - 10, ['..x..x..', '.xxxxxx.', 'xx.xx.xx', 'xxxxxxxx'], { x: P.gold });   // the can's goblin's crown
   text('TRICK', gx + gw / 2, gy + gh + 6, 'tiny', EBX.a5, { align: 'c', shadow: P.void }); text('POUR', gx + gw / 2, gy + gh + 13, 'tiny', EBX.a5, { align: 'c', shadow: P.void });
-  // the callout: big, acid on a void outline with a plum shadow, bobbing a pixel; the tier's bonus in gold under it
-  const cx = 120, cy = 100;
-  if (H.call) { const bob = Math.round(Math.sin(t * 9)); text(H.call, cx + 2, cy + bob + 2, 'headL', EBX.plumD, { align: 'c' }); text(H.call, cx, cy + bob, 'headL', EBX.a5, { align: 'c', outline: P.void }); }
-  if (H.tierUp) H.tierUp.split('\n').forEach((ln, i) => text(ln, cx, cy + 18 + i * 9, 'tiny', P.gold, { align: 'c', shadow: P.void }));   // the tiers just banked: their bonuses
+  drawTrickCalls(H.calls || []);
+}
+// #410 the callouts as particles (render/trickCalls.ts places them): big, acid on a void outline with a plum shadow; the falling ones
+// first (behind), dimming down the ramp; a choke crimson, wine as it falls. Whole px, no alpha.
+const CALL_COL = { a6: EBX.a6, a5: EBX.a5, a4: EBX.a4, a3: EBX.a3, crimson: P.crimson, wine: P.wine };
+function drawTrickCalls(list) {
+  for (const [str, x, y, col] of list) { text(str, x + 2, y + 2, 'headL', EBX.plumD, { align: 'c' }); text(str, x, y, 'headL', CALL_COL[col] ?? EBX.a5, { align: 'c', outline: P.void }); }
 }
 // a dashed gold ring in scene px (a screen-space ellipse), marching
 function ebRing2(cx, cy, r, t, idx = P.gold) { const n = Math.max(24, Math.round(r * 2.4)); for (let a = 0; a < n; a++) if (Math.floor(a / 3 + t * 4) % 2 === 0) putI(Math.round(cx + Math.cos((a / n) * 6.283) * r), Math.round(cy + Math.sin((a / n) * 6.283) * r * 0.9), idx); }

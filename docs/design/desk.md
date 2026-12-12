@@ -400,7 +400,13 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    live (shown under the score) until it lands (0.5 s off his mouth, the can let go or empty) and go into the score; a
    cough bails it (the live points are gone). A gauge on the right in the can's colours climbs four tiers (SIP 1,000,
    GULP 5,000, CHUG 12,000, GOBLIN 25,000; dev-only sliders), the live combo shown as a checker over the banked fill;
-   its 12 hidden notches each pop one of Paweł's callouts once, in order, as the live combo passes them. A tier's
+   its 12 hidden notches each pop one of Paweł's callouts once, in order, as the live combo passes them. The callouts are
+   particles (0.291.0, #410; `render/trickCalls.ts`, numbers `TRICK_CALL_*`, view only): each pops in from 6 px below (pale `a6` for its
+   first frame), rises 24 px over 1 s, slowing, drifting 3 px to its side (the sides alternate), and hangs; at most 3 hang, 15 px
+   apart, a newer one pushing the older up (eased); after 1.3 s, or when a 4th comes (the oldest first), it falls under gravity from
+   where it hung, drifting outward and dimming `a4` then `a3` for 1.1 s, behind the live ones; one new at most every 0.35 s (a burst
+   ripples in, none dropped); the stack's base at (112, 196). The UI click per callout stays. The tier bonuses' gold lines under the
+   callouts are gone (Paweł, 2026-12-12): the end verdict names them. **Rejected:** a new callout replacing the last (0.282.0: too fast). A tier's
    bonus comes when banked points reach it, real life only: SIP Hush (this break's coughs and clanks make no Noise from
    then), GULP Sharp ears (her footsteps 2 s earlier and 1.5x louder for 3 real minutes), CHUG Wired (no microsleep for
    the rest of the night), GOBLIN MODE Lucky can (a can into the drawer if it has room). The end card's line and a
