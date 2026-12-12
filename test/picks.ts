@@ -12,7 +12,7 @@ import { updateBattle, spawnBattle, queueAbility } from '../src/systems/battle';
 import { updateMeters } from '../src/systems/meters';
 import { step } from '../src/core/loop';
 import { startRun, bankRun, loseRun } from '../src/systems/run';
-import { rpKill, openPicks, closePicks, takeCard, skipPick, rerollPick, picksHold, cardOn, runBarView, cardsView, rpNeed, cardPool, runPair, updateLoudChecks } from '../src/systems/picks';
+import { rpKill, openPicks, closePicks, takeCard, skipPick, rerollPick, picksHold, cardOn, runBarView, cardsView, rpNeed, cardPool, runPair, updateLoudChecks, updatePicks, relicDue, takeRelic } from '../src/systems/picks';
 import { CARDS } from '../src/data/cards';
 import { NODES, TREES, LIGHT_FINGERS } from '../src/data/trees';
 import { LEGENDS, SETS } from '../src/data/legendaries';
@@ -161,6 +161,24 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
   S.g.realLifeOff = true;
 }
 
+// ---- RP4: the bosses' relics: one of the ones not won, on the floor map after his still; in the pool for good
+{
+  night(0); travelToDungeon(); const n = N(); S.g.relics = []; S.g.relicWait = [];
+  relicDue('bailiff'); n.location = 'dungeon'; n.phase = 'mapChoice'; n.monitor = 'rpg'; n.still = null; n.floor = 5;
+  updatePicks();
+  ok(n.relicUp === 'bailiff' && picksHold() && cardsView()!.cards.length === 3 && !!cardsView()!.relic, 'Monday: the Gaoler down, his relic choice comes on the map (3 cards), the RPG held');
+  closePicks(); updatePicks();
+  ok(!n.relicUp && S.g.relicWait!.length === 1, 'Esc: put off, not on this map again');
+  n.floor = 10; updatePicks(); ok(n.relicUp === 'bailiff', '...it comes at the next map');
+  const got = takeRelic(1);
+  ok(!!got && S.g.relics!.includes(got!) && !n.relicUp && !S.g.relicWait!.length && !picksHold(), `taken: ${got}, in the pool for good`);
+  relicDue('bailiff'); updatePicks(); ok(cardsView()!.cards.length === 2, 'his second kill: one of the two left'); takeRelic(0);
+  relicDue('bailiff'); updatePicks(); ok(cardsView()!.cards.length === 1, 'his third: the last'); takeRelic(0);
+  relicDue('bailiff'); updatePicks(); ok(!n.relicUp, 'all three won: no choice');
+  night(1); travelToDungeon(); S.g.relics = ['cellKey']; startRun(1);
+  ok(cardPool(rp()).some(c => c.id === 'cellKey') && !cardPool(rp()).some(c => c.id === 'turnkeysChain'), 'Tuesday: a won relic is in the pool, one not won is not');
+}
+
 // ---- the cards' effects
 night(1); travelToDungeon(); fight(3);
 const give = (id: string) => { rp().taken.push(id); };
@@ -195,5 +213,13 @@ const alive = () => N().enemies.filter(e => e.hp > 0);
   ok(heroById('knight')!.ult === 1, 'Raid Call: an ultimate starts the fight charged');
   give('bloodFrenzy'); const e = N().enemies.find(x => x.hp > 0)!; e.hp = 0; updateBattle(1 / 60);
   ok(N().frenzy?.length === 1, 'Blood Frenzy: a kill stacks the party\'s attack speed'); }
+// the relics' effects
+{ night(1); travelToDungeon(); const give = (id: string) => { rp().taken.push(id); }; fight(3);
+  give('toll'); S.g.heroes.forEach(h => { h.cd = h.cd.map(() => 0); }); for (const e of N().enemies) { e.hp = e.maxHp = 99999; e.stunned = 0; } queueAbility(S.g.heroes.indexOf(heroById('mage')!), 1);
+  ok(N().enemies.filter(e => e.hp > 0).every(e => e.stunned >= 1 - 1e-9), 'Toll: Fire stuns every enemy it hits');
+  give('brand'); queueAbility(S.g.heroes.indexOf(heroById('mage')!), 2);
+  ok(N().enemies.some(e => e.marks?.judged! > 0), 'Brand: Frost Judges its target');
+  give('gaolBell'); fight(3); const fl0 = N().floorLoot.length; const e = N().enemies.find(x => x.hp > 0)!; e.hp = 0; const r0 = Math.random; Math.random = () => 0.99; updateBattle(1 / 60); Math.random = r0;
+  ok(N().floorLoot.length > fl0, 'Gaol Bell: the first kill in a fight drops an item'); }
 console.log(fail ? `\n${fail} FAILED` : '\nPASS');
 process.exit(fail ? 1 : 0);

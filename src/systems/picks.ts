@@ -1,6 +1,6 @@
 import { T } from '../config/tuning';
 import { S, N, type Enemy, type RunPicks } from '../core/state';
-import { CARDS, CARD_BY_ID, type CardDef } from '../data/cards';
+import { CARDS, CARD_BY_ID, RELICS, RELIC_BOSS_NAME, type CardDef, type RelicBoss } from '../data/cards';
 import { HERO_NAME } from '../data/heroes';
 import { on } from './week';
 import { plog } from './plog';
@@ -20,7 +20,7 @@ const R = (): RunPicks | null => S.g.night?.run?.rp ?? null;
 /** The bar's on: Tuesday on, in a run. */
 export const picksOn = () => !!R() && on('picks');
 /** The cards are up: the RPG holds. */
-export const picksHold = () => !!S.g.night?.run?.rp?.open;
+export const picksHold = () => !!S.g.night?.run?.rp?.open || !!S.g.night?.relicUp;   // the cards, or a boss's relic choice (RP4)
 /** Kills this run (Tally counts from its taking). */
 export const rpKills = () => S.g.night?.run?.rp?.kills ?? 0;
 /** A card this run. */
@@ -99,7 +99,29 @@ function canOpen(): boolean {
     && n.phase !== 'mapChoice' && n.phase !== 'descend' && n.phase !== 'fallen';
 }
 /** Every step: the cards close when the battle area goes (Alt+Tab, a minigame, a fall): the RPG never holds while you are away. */
-export function updatePicks() { const r = R(); if (r?.open && !canOpen()) r.open = false; }
+export function updatePicks() {
+  const r = R(), n = N(); if (r?.open && !canOpen()) r.open = false;
+  // RP4: a boss's relic choice comes on the floor map once his still is done (Monday too: the relic waits in the pool for Tuesday)
+  const mapUp = n.location === 'dungeon' && n.phase === 'mapChoice' && !n.still && !n.fallen && n.monitor === 'rpg' && !n.switching && !n.game && n.monitorOff <= 0;
+  if (n.relicUp && !mapUp) n.relicUp = null;
+  else if (!n.relicUp && mapUp && S.g.relicWait?.length && n.relicLater !== n.floor) { n.relicUp = S.g.relicWait[0]; sfx.pickReady(2); plog('rp_relic_offer', { boss: n.relicUp, cards: relicCards(n.relicUp).join(',') }); }
+}
+/** A boss down (systems/dungeon.ts): his relic choice waits, while he has relics not won. */
+export function relicDue(boss: string) {
+  const wait = (S.g.relicWait ??= []);
+  if (!(boss in RELICS) || wait.includes(boss) || !relicCards(boss).length) return;
+  wait.push(boss);
+}
+/** A boss's relics not won yet (3, then 2, then the last). */
+export const relicCards = (boss: string) => (RELICS[boss as RelicBoss] ?? []).filter(id => !(S.g.relics ?? []).includes(id));
+/** One relic taken: in the pool for good. */
+export function takeRelic(i: number): string | null {
+  const n = N(), boss = n.relicUp; if (!boss) return null;
+  const id = relicCards(boss)[i]; if (!id) return null;
+  (S.g.relics ??= []).push(id); S.g.relicWait = (S.g.relicWait ?? []).filter(b => b !== boss); n.relicUp = null;
+  plog('rp_relic', { boss, card: id }); sfx.uiSelect();
+  return id;
+}
 /** RP3: a loud card's check comes once the cards are closed and she can: not while she is already on her way or at your door
  *  (then right after), not in the shower or the bath (as soon as she's out); asleep, it wakes her. A real visit (startVisit with
  *  its kind is never a fake-out); her footsteps are the usual warning. Never Noise. */
@@ -114,7 +136,7 @@ export function updateLoudChecks() {
   plog('rp_check', { kind, woken: asleep });
 }
 /** Esc or the close box: the pick still waits. */
-export function closePicks() { const r = R(); if (r?.open) { r.open = false; sfx.uiClose(); } }
+export function closePicks() { const r = R(), n = N(); if (r?.open) { r.open = false; sfx.uiClose(); } if (n.relicUp) { n.relicUp = null; n.relicLater = n.floor; sfx.uiClose(); } }   // a relic put off: it comes at the next map
 /** After a pick, a skip: the next waiting pick's three cards come straight up, the cue a step higher; or the cards close. */
 function next(r: RunPicks) {
   r.offer = null;
@@ -167,6 +189,8 @@ export function runBarView() {
 }
 /** The open cards' view. */
 export function cardsView() {
+  const n = N();
+  if (n.relicUp) return { cards: relicCards(n.relicUp).map(cardView), rerolls: 0, waiting: 0, relic: { title: RELIC_BOSS_NAME[n.relicUp as RelicBoss].toUpperCase() + "'S RELIC", sub: 'Take one. It joins your cards for good.' } };
   const r = R(); if (!r?.open || !r.offer) return null;
   return { cards: r.offer.map(cardView), rerolls: r.rerolls, waiting: r.waiting, relic: null as null | { title: string; sub: string } };
 }

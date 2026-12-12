@@ -555,7 +555,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), gateOpen: T.GATE_OPEN_SEC, ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: null, party: townParty(), chat: townChat, tp: tpView() }, fade: Math.max(gateFade(), tpFade()), fallen };   // the cathedral's doors opening, the town fading to black (#210)
   // a path taken (#181): the map stays, the taken card lit, and fades to black while the party goes down the stair
   if (n.phase === 'descend' && n.paths) return { paths: pathsView(n.descend?.k ?? -1, 0), fade: Math.min(1, n.phaseT / T.DESCEND_FADE_SEC) };
-  if (n.phase === 'mapChoice' && n.paths) return { paths: { ...pathsView(hov, hovT), lit: waitSeen() && !n.tp && waitCue(`map:${n.floor}`, 'aoj') }, fade: tpFade() };   // A2 (0.248.0): the party waits at the stair: the cards' frames blink gold twice   // the town portal (#309): the map fades out on the teleport
+  if (n.phase === 'mapChoice' && n.paths) return { paths: { ...pathsView(hov, hovT), lit: waitSeen() && !n.tp && waitCue(`map:${n.floor}`, 'aoj'), relic: n.relicUp ? cardsView() : null }, fade: tpFade() };   // RP4: a boss's relic choice over the map   // A2 (0.248.0): the party waits at the stair: the cards' frames blink gold twice   // the town portal (#309): the map fades out on the teleport
   // the party in marching order, front first (#52, 1.6): position 1 is S.g.heroes[0]
   const order = g.heroes.map((h, i) => ({ h, i }));
   const holding = n.phase === 'walk' && (lootHolding() || n.linger > 0);   // the party stays after a fight, or for a rare+ in front of it (#189, #190)

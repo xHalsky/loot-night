@@ -732,6 +732,7 @@ function livePaths(ctx, st, t) {
   const w1 = measure(f1, 'tiny'), w2 = measure(f2, 'tiny'), x0 = Math.round(167 - (w1 + w2 + 12) / 2);
   text(f1, x0, 211, 'tiny', P.u1); hourglass(x0 + w1 + 3, 210, awayF, P.u1, P.u3); text(f2, x0 + w1 + 11, 211, 'tiny', P.u1);
   const fl = 0.96 + 0.04 * Math.sin(t * 7) * Math.sin(t * 2.3);
+  if (st.relic) runCards(st.relic, t);   // run picks (RP4): a boss's relic choice over the map, the map held
   composeInto(ctx, F, { lights: [{ x: -30, y: -40, r: 820, i: 0.66 * fl, c: [1.1, 1.0, 0.86] }, { x: 380, y: 300, r: 330, i: 0.2, c: [0.72, 0.85, 1.3] }], ambient: [0.5, 0.49, 0.55], tint: 0.1, vig: 0 }, 0);
   return LIVE_HITS;
 }

@@ -1,5 +1,5 @@
 import { plog, plogSecs as plogSecsHint, ctx as logCtx } from './plog';
-import { cardOn } from './picks';
+import { cardOn, relicDue } from './picks';
 import { attention, awayNow } from './plogwatch';
 import { bossWipeLines } from '../data/bosses';
 import { fallenStart } from './fallen';
@@ -238,6 +238,7 @@ export function updateDungeon(realDt: number) {
         logBossEnd('win');
         sfx.victory();
         const bid = bossFor(n.floor, T.CHECKPOINT_EVERY).id;
+        relicDue(bid);   // run picks (RP4): his relic choice comes on the floor map
         if (bid === 'bailiff' && !S.g.gaolerDown) gaolerFirstKill();   // the Gaoler's first kill (#256, 6.5): his mercy ends
         else if (bid === 'shark') bossFirstKill('bellringer_dead');   // the Bellringer's (#313) and the Inquisitor's (#314): a still each, once per save
         else if (bid === 'landlord') bossFirstKill('inquisitor_dead');

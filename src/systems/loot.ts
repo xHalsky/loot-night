@@ -219,7 +219,7 @@ export function removeEntry(id: string): BagEntry | undefined {
 export function dropFromKill(e: Enemy) {
   const n = N();
   const x = ENEMY_SLOTS[e.slot]?.x ?? 200;
-  if (e.boss) rollBattleDrops(n.floor, { count: T.BOSS_DROPS, minRare: true, at: [x - 20, x, x + 20] });
+  if (e.boss) rollBattleDrops(n.floor, { count: T.BOSS_DROPS + (cardOn('greatBell') ? 2 : 0), minRare: true, at: [x - 20, x, x + 20] });   // run picks: The Great Bell
   else if (e.elite) { const k = (n.floor <= T.EARLY_DROP_UNTIL ? T.EARLY_ELITE_DROPS : 1) * (cardOn('eliteBlood') ? 2 : 1); rollBattleDrops(n.floor, { count: k, minRare: true, at: [x - 14, x, x + 14] }); }
   else if (n.heist > 0) rollBattleDrops(n.floor, { count: 1, at: [x], up: legendOn('gilded') ? 1 : 0 });   // the rogue's Heist: every kill drops (Gilded Hand: a rarity up)
   else if (chance(T.DROP_CHANCE * (n.floor <= T.EARLY_DROP_UNTIL ? T.EARLY_DROP_MULT : 1) * blessPow('supply', T.BLESS_SUPPLY_DROPS) * condDrops())) rollBattleDrops(n.floor, { count: 1, at: [x] });

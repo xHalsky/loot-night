@@ -25,7 +25,7 @@ import { drawDoor, doorHit, doorRect, doorSpriteNow, daydreamNow, setDoorSpriteA
 import { hover, tooltipHtml, entryIcon, debugParts, dbg, type DbgTab } from './ui/panels';
 import { itemTipLines, popView } from './render/itemCard';
 import { toggleHeadset } from './systems/apartment';
-import { openPicks, closePicks, takeCard, skipPick, rerollPick, picksHold } from './systems/picks';
+import { openPicks, closePicks, takeCard, skipPick, rerollPick, picksHold, takeRelic, relicDue } from './systems/picks';
 import { fuelMusicNow, fuelMusicHolds, titleMusicLevel, audioTime, soundLogT, bufferInfo, loopSeamStep, initAudio, ambience, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow, startAt, titleDuckUnder, titleDuckRelease, titleDuckNow, type TimedSrc } from './ui/audio';
 import { blinkLit, blinkAge, blinkOnceAge } from './ui/attention';
 import { DOWN_LOOK, heroFell } from './systems/downfx';
@@ -543,6 +543,7 @@ const actions: Record<string, (arg: string) => void> = {
   rpSkip: () => skipPick(),
   rpReroll: () => rerollPick(),
   rpClose: () => closePicks(),
+  rpRelic: (i) => { takeRelic(Number(i)); },   // RP4: a boss's relic
   lootTake: (id) => { takeDrop(id); },   // a click on a drop's pillar takes it (#189)
   goldTake: (id) => { takeGold(Number(id)); },   // a click on a pile of gold (#219)
   pickFloor: a => pickStartFloor(Number(a)),   // #52, 1.4: the town's floor picker
@@ -607,11 +608,11 @@ const actions: Record<string, (arg: string) => void> = {
   turnAnswer: a => turnAnswer(Number(a)),   // the first Monday's turn (#272)
   cuddle: a => cuddleAnswer(a === '1'),
   cuddleQuit: () => endCuddle(null),
-  dbgGaoler: () => { const n = N(); if (n.location !== 'dungeon' || n.fallen) return; S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:gaoler_dead' && k !== 'gaoler:dead'); S.g.gaolerDown = false; gaolerFirstKill(); n.enemies = []; n.reserve = []; n.pack = null; debugEndFloor(); },   // his first kill, forced: the still before the map (#256)
+  dbgGaoler: () => { const n = N(); if (n.location !== 'dungeon' || n.fallen) return; S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:gaoler_dead' && k !== 'gaoler:dead'); S.g.gaolerDown = false; gaolerFirstKill(); relicDue('bailiff'); n.enemies = []; n.reserve = []; n.pack = null; debugEndFloor(); },   // his first kill, forced: the still before the map (#256)
   dbgCliff: () => { S.g.weekOne = 'due'; cliffStart(); },   // dev panel: the week-one cliffhanger now (#312)
   dbgFall: () => { const n = N(); S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:the_fall'); n.still = { id: 'the_fall', t: 0, skip: null }; },   // the Judgment, again (a dev hook; in play it comes at the first descent to floor 6, W7, #313)
-  dbgBellringer: () => { const n = N(); if (n.location !== 'dungeon' || n.fallen) return; S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:bellringer_dead'); bossFirstKill('bellringer_dead'); n.enemies = []; n.reserve = []; n.pack = null; debugEndFloor(); },   // his first kill, forced: the still before the floor map (#313)
-  dbgInquisitor: () => { const n = N(); if (n.location !== 'dungeon' || n.fallen) return; S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:inquisitor_dead'); bossFirstKill('inquisitor_dead'); n.enemies = []; n.reserve = []; n.pack = null; debugEndFloor(); },   // the same for the Inquisitor (#314)
+  dbgBellringer: () => { const n = N(); if (n.location !== 'dungeon' || n.fallen) return; S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:bellringer_dead'); bossFirstKill('bellringer_dead'); relicDue('shark'); n.enemies = []; n.reserve = []; n.pack = null; debugEndFloor(); },   // his first kill, forced: the still before the floor map (#313)
+  dbgInquisitor: () => { const n = N(); if (n.location !== 'dungeon' || n.fallen) return; S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'still:inquisitor_dead'); bossFirstKill('inquisitor_dead'); relicDue('landlord'); n.enemies = []; n.reserve = []; n.pack = null; debugEndFloor(); },   // the same for the Inquisitor (#314)
   dbgMom: () => spawnInterrupt('mom', true),
   dbgBoss: () => spawnInterrupt('boss', true),
   dbgCall: a => spawnInterrupt(a as 'courier', true),

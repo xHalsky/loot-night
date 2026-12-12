@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.303.0 (2026-12-12)
+
+Run picks RP4: boss relics (#424). The seeded sims byte for byte the same.
+
+- **Paweł decided:** each boss kill adds a relic card to the pool for good (Loop Hero, made ours).
+- **Built:** after a boss's still and its card, on the floor map, the RPG held: one of his relics not won (3, then 2, then the last), iron
+  frames; Esc puts it off to the next map; Monday kills offer it too (it waits for Tuesday). The nine relics' effects. The dev panel's forced
+  boss kills queue it. Stills `test/shots/rp/relic_x2.png`, `_x3`. **My call:** it comes on the floor map (no screen between his card and the
+  map).
+
 ## 0.302.0 (2026-12-12)
 
 Run picks RP3: loud cards and her check (#423). The seeded sims byte for byte the same (the bot never opens the cards).

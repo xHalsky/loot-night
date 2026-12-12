@@ -46,8 +46,12 @@ async def run(b, k):
         await ev("n.run.rp.offer = ['turnkeysChain', 'cellKey', 'gaolBell']; 0")
     await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
     check(not await ev(f"{r}.open") and await ev(f"{r}.waiting") == 3, f'x{k} Esc closes, the picks still wait')
-    if await ev("typeof L.picks === 'object' && !!L.picks.relicDemo"):
-        await ev("L.picks.relicDemo('bailiff'); 0"); await pg.wait_for_timeout(300); await shot(pg, k, 'relic')
+    await go('dbgGaoler')   # the dev panel's forced kill: his still, then the floor map with his relic choice
+    for _ in range(120):
+        if await ev("!!n.relicUp"): break
+        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(250)
+    check(await ev("n.relicUp === 'bailiff'"), f'x{k} after his still, the Gaoler\'s relic choice on the floor map')
+    await pg.wait_for_timeout(300); await shot(pg, k, 'relic')
     check(not errs, f'x{k} no page errors {errs[:2]}')
     await pg.close()
 

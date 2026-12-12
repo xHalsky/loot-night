@@ -154,3 +154,18 @@ of the times it's offered, none over 60%. The playtest log: each offer, the pick
 - **My calls:** a check queued during a minigame or her lap sit waits until it ends; several loud cards make several checks, one after
   another. A run's pool for a pair is 14 cards (6 + 4 loot + 4 loud), so the offer stays three until a player has taken the pair's and
   the loot cards (then the last picks offer the loud cards left).
+
+### RP4, 0.303.0 (#424): boss relics
+
+- A boss down (the Gaoler, the Bellringer, the Inquisitor) queues his relic choice while he has relics not won (`S.g.relicWait`). It comes
+  on the floor map, once his still and its card are done: his relics not won (3, then 2, then the last), iron frames, "THE GAOLER'S
+  RELIC" / "Take one. It joins your cards for good.", no Skip or Reroll. The RPG holds (the map's away pick waits too). Esc or the close
+  box puts it off: it comes again at the next floor map. A relic taken (`S.g.relics`, saved) is a normal card in the pool for good; a
+  loud relic carries her check. Monday too: the relic waits in the pool for Tuesday's bar. The dev panel's forced kills queue it.
+- The relics' effects: Turnkey's Chain (Taunt drags the enemy at the back to the front, Staggered; never a boss), Cell Key (Backstab's
+  first stab on a Staggered enemy drops an item), Gaol Bell (the first kill in every fight drops an item), Toll (Fire stuns each enemy
+  it hits 1 s), Hollow Bones (double damage during Last Stand), The Great Bell (a boss drops two more items), Brand (Frost Judges its
+  target), Confession (30% more damage in the smoke), Pyre (a crit burns the enemy for half the hit over 3 s).
+- **My call:** the choice comes on the floor map (the first screen after his still and its card); the spec's "in the dungeon, before the
+  floor map" has no screen of its own between them. The sim bots pick the path on the frame the map comes up, so they never see it
+  (RP5's card bot takes relics through the rules).

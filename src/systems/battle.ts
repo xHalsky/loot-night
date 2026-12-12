@@ -452,6 +452,8 @@ function dragToFront() {
 function picksOnKill(e: Enemy) {
   const n = N();
   if (n.heist > 0 && cardOn('longCon')) n.heist += T.RP_LONG_CON_SEC;
+  n.fightKills = (n.fightKills ?? 0) + 1;
+  if (n.fightKills === 1 && cardOn('gaolBell')) { const x = (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x; rollBattleDrops(n.floor, { count: 1, at: [x] }); }   // run picks: Gaol Bell (the Gaoler's relic)
   if (cardOn('bloodFrenzy')) { (n.frenzy ??= []).push(T.RP_FRENZY_SEC); if (n.frenzy.length > T.RP_FRENZY_MAX) n.frenzy.shift(); }
   if (cardOn('tally') && rpKills() % T.RP_TALLY_EVERY === 0) { const x = (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x; rollBattleDrops(n.floor, { count: 1, minRare: true, at: [x] }); }
 }
