@@ -45,7 +45,10 @@ can be hit ("No enemies in reach"). In position, the fight starts. A walk with n
 target, and its night-1 runs end on floors 5 to 10, the floor-5 boss now a real wall).
 Enemies compound per floor (1.2); levels add `HERO_LEVEL_SCALE` (+4%) and the gear has to keep up
 ([loot.md](loot.md), #49). **Who they hit:** Taunt takes everything (everything hits the Knight, wherever he
-stands); otherwise melee hits the front living hero (70%) or the next, the Confessor hits positions 3 and 4, the flyers (Ironwings and Vigils) hit anyone
+stands), and while it's up he takes `TAUNT_DR` (20%) less from their normal hits (0.287.0, #377; Paweł's pick: a taunted SMASH or
+EXECUTE keeps its own share, `BOSS_SLAM_TAUNT_PCT`; it stacks with Hold the Line's armour). Rejected for now: enemies spreading their
+hits after spot 1 falls (the other rule for the cliff after the first fall, which Taunt's reduction does not fix; #377); a reduction of
+40% or more (it made floors 1 to 4 much easier for a player who uses Taunt). Otherwise melee hits the front living hero (70%) or the next, the Confessor hits positions 3 and 4, the flyers (Ironwings and Vigils) hit anyone
 (positions: the marching order below). Monday's dungeon is the Shadow Crypt
 (`src/data/enemies.ts`). When a boss dies, the enemies still standing run. Enemy ids are older than their
 names (`skeleton` = Hollow, `bat` = Ironwing or Vigil, `collector` = Revenant, `auditor` = Confessor, `shelter` =

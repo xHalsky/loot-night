@@ -72,7 +72,7 @@ function skillText(hero: HeroId, slot: number): string {
   const A = ABILITIES[hero][slot];
   return (A.tip ?? A.desc).replace(/^Ultimate: /, '').replace(/\[(\w+)\](.*?)\[\/\]/g, '$2').replace('{dmg}', `${A.power ?? 1}x attack`).replace('{heal}', 'a big heal')
     .replace(/\{dur\}/g, String(A.dur ?? 0)).replace('{stagger}', String(T.MARK_STAGGER_FIRE)).replace('{shatter}', String(T.MARK_CHILL_BASH))
-    .replace('{reflect}', String(Math.round(T.MARK_TAUNT_REFLECT * 100))).replace('{backstab}', String(T.MARK_STAGGER_BACKSTAB)).replace('{exec}', String(Math.round(T.BS_EXEC * 100)));
+    .replace('{reflect}', String(Math.round(T.MARK_TAUNT_REFLECT * 100))).replace('{taunt}', String(Math.round(T.TAUNT_DR * 100))).replace('{backstab}', String(T.MARK_STAGGER_BACKSTAB)).replace('{exec}', String(Math.round(T.BS_EXEC * 100)));
 }
 function nodeInfo(hero: HeroId, id: NodeId): { name: string; kind: string; fx: string } {
   const Tr = TREES[hero], n = NODES[id], sk = (s: number) => ABILITIES[hero][s].name;

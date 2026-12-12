@@ -538,6 +538,7 @@ function attackHero(e: Enemy, atk: number) {
   if (over > 0) raw *= 1 + T.FURY_PER_SEC * over;
   if (n.ward > 0) raw *= wardTaken();
   raw *= zoneTaken(target);   // front and back (#318): Hold the line, Rearguard, Point blank's cost
+  if (target === knight && n.taunt > 0) raw *= 1 - T.TAUNT_DR;   // #377: Taunt shields him while it's up (normal hits; a taunted SMASH or EXECUTE has its own share)
   const armor = st.armor * (n.sanctuary! > 0 ? 1 + T.RULE_SANCTUARY_ARMOR : 1) * (target.id === 'knight' && n.taunt > 0 && rule('knight', 'holdTheLine') ? 1 + T.RULE_HOLD_ARMOR : 1);
   const dmg = Math.max(1, Math.round(raw * rand(0.9, 1.1) - armor * 0.5));
   const i = S.g.heroes.indexOf(target);

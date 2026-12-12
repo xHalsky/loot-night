@@ -3,6 +3,28 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.287.0 (2026-12-12)
+
+Taunt shields Dutch (#377; Paweł's pick, 2026-12-11 19:09 and 19:40). Gameplay change.
+
+- **While Taunt is up, Dutch takes `TAUNT_DR` 20% less from enemies' normal hits** (before armour; it stacks with Hold the Line's
+  +30% armour). A taunted SMASH or EXECUTE keeps its own share (`BOSS_SLAM_TAUNT_PCT`). Taunt's tooltip says it: "He takes 20% less."
+- **It does not fix the cliff** (the party after the first hero falls), and Paweł knew that when he picked 20%: measured with the
+  counting-only tracker (good bot 12 seeds, greedy 6, the no-skill bot 8; Monday to Wednesday, floors 1 to 10, normal encounters):
+
+  | Taunt reduction | 0 (0.286.0) | 20% (built) | 30% | 45% | 60% |
+  |---|---|---|---|---|---|
+  | party still clears after the first fall, good / greedy / no skill | 38 / 18 / 3% | 33 / 11 / 3% | 27 / 18 / 3% | 18 / 24 / 3% | 0 / 32 / 3% |
+  | wipes a night, good / greedy / no skill | 0.39 / 2.33 / 1.46 | 0.31 / 2.50 / 1.46 | 0.58 / 1.89 / 1.46 | 0.81 / 1.94 / 1.46 | 0.33 / 1.50 / 1.46 |
+
+  (K1's target is 55%; the good bot's falls are few, 4 to 28 encounters, so its row is noise.) The no-skill bot never casts Taunt, so
+  nothing changes for it. The Gaoler harness (40 runs a row, 4 heroes): win% by gear row 43/20/5/0/0 -> 45/28/8/0/0 (40%: 63/28/5/0/0);
+  how often the bots reach him 93/80/63/48/20 -> 95/85/78/57/63 (40%: 100/93/90/83/73). That jump at 40% is why the number is small.
+- Seeded sims: idle seeds 1 to 3 the same; good seed 1 depth 6 -> 7, levels 7 -> 8 to 9; seed 2 runs 4 -> 5; seed 3 depth 5 -> 4; the
+  3-night run depth 8 -> 10, levels 13 -> 14 to 15. The scoreboard, two runs each: before 24 and 24 rows pass, after 24 and 28; no row fails
+  in both after runs that passed in both before runs; careful wipes 0.05 / 0.62 -> 0.07 / 0.07 a night, greedy 1.21 / 1.79 -> 1.93 / 1.50
+  (within the scoreboard's own noise); an encounter 7.4 / 10.0 -> 10.6 / 8.6 s.
+
 ## 0.286.0 (2026-12-11)
 
 Goblin Fuel drink: its sounds (#404; Paweł 16:44 to 16:52, brief 18:00). No pour sound: the fizz, the can's glug, his gulp, the cough, from the

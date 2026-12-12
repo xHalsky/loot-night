@@ -69,7 +69,7 @@ export const ULT_SLOT = 3;
 export const ABILITIES: Record<HeroId, AbilityDef[]> = {
   knight: [
     { name: 'Slash', short: 'SLASH', cd: 0, desc: 'Auto attack on the front enemy.' },
-    { name: 'Taunt', short: 'TAUNT', cd: 10, dur: 5, tip: 'All enemies hit the knight for {dur} s and get [taunted]Taunted[/].', desc: 'All enemies attack the knight for {dur} s and are [taunted]Taunted[/]. SMASH and EXECUTE hit only him.', use: 'The mage or healer is low, or a boss winds up SMASH or EXECUTE. Then Ward: Taunted hits bounce back.' },
+    { name: 'Taunt', short: 'TAUNT', cd: 10, dur: 5, tip: 'All enemies hit the knight for {dur} s and get [taunted]Taunted[/]. He takes {taunt}% less.', desc: 'All enemies attack the knight for {dur} s and are [taunted]Taunted[/]. He takes {taunt}% less from their hits. SMASH and EXECUTE hit only him.', use: 'The mage or healer is low, or a boss winds up SMASH or EXECUTE. Then Ward: Taunted hits bounce back.' },
     { name: 'Bash', short: 'BASH', cd: 8, power: 2, tip: 'Hits the front enemy for {dmg}, stuns and [stagger]Staggers[/] it. Interrupts SMASH.', desc: 'Hits the front enemy (a winding-up boss or a shield first) for {dmg}, breaks its shield, stuns it for a turn and [stagger]Staggers[/] it. A [chill]Chilled[/] enemy shatters for x{shatter}. Interrupts SMASH (then the boss braces: the next one can\'t be interrupted).', use: 'A boss winds up SMASH, a shield is up, or right after Frost.' },
     { name: 'Last Stand', short: 'LAST STAND', cd: 0, dur: T.LAST_STAND_SEC, ult: true, tip: 'Ultimate: for {dur} s no hero can drop below 1 HP.', desc: 'Ultimate. For {dur} s no hero can drop below 1 HP. Charges during fights.', use: 'A SMASH or an EXECUTE you can\'t answer, or the party is about to fall.' },
   ],

@@ -391,6 +391,9 @@ export const T = {
   TREE_COST_STEP: 0.15,           // each node x (1 + this x nodes already bought in that tree)
   TREE_COST_NODE: { lf1: 45, lf2: 68 } as Record<string, number>,   // Light Fingers I and II (#189; target: I around Tuesday or Wednesday, II around Thursday or Friday; II was 120 in the spec: Saturday)
   TREE_ULT_NEEDS: 6,              // the ultimate needs this many nodes bought in his tree
+  // #377 (Pawel, 2026-12-11): while Taunt is up the knight takes this much less from enemies' normal hits (before armour; stacks with
+  // Hold the Line's armour). A taunted SMASH or EXECUTE keeps its own share (BOSS_SLAM_TAUNT_PCT).
+  TAUNT_DR: 0.2,
   RULE_HOLD_ARMOR: 0.3, RULE_THORNS: 0.3, RULE_CONCUSSION: 2,
   RULE_SHIV: 0.3, RULE_CHOKE_DPS: 0.25,
   RULE_WILDFIRE: 0.3, RULE_WILDFIRE_SEC: 3, RULE_INFERNO_DMG: 0.4, RULE_INFERNO_CD: 3, RULE_LINGER: 2, RULE_SHATTER: 4,
