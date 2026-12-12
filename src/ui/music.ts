@@ -14,6 +14,7 @@ import { T } from '../config/tuning';
 import { tpTimes } from '../systems/townportal';
 import { vaultWant } from '../systems/vaultmusic';
 import { updateVault, vaultAdjust } from './vault';
+import { fuelMusicHolds } from './audio';
 
 /** The track that fits the night right now (null: none). */
 export function musicFor(): string | null {
@@ -49,7 +50,7 @@ export function updateMusic() {
   const g = S.g;
   const on = musicOn();
   const fight = g.night?.location === 'dungeon' && g.night.phase === 'battle' ? T.MUSIC_FIGHT_LEVEL : 1;   // #192: the blows read over it
-  const level = g.paused || muted || !on ? 0 : fight;
+  const level = g.paused || muted || !on || fuelMusicHolds() ? 0 : fight;   // #409: silent (holding its place) under Goblin Fuel's music
   // the Vault (#246): its own player, three stems on one clock; the Crypt fades out under it, and Judgment follows the drop
   const w = vaultAdjust(vaultWant()), judgment = updateVault(w, level);
   let cue = musicFor();
@@ -58,6 +59,6 @@ export function updateMusic() {
   else if (cue === 'mus_boss' && judgment >= 0) music(cue, level, { when: judgment, fadeIn: T.VAULT_JUDGMENT_FADE_SEC });   // 1.5 s after the drop
   else if (cue === null && g.night?.tp) music(null, level, { fadeOut: T.TP_MUSIC_OUT_SEC });   // out by about a second (#309)
   else music(cue, level);
-  deskMusic(deskMusicFor(), g.paused || !on ? 0 : 1);
+  deskMusic(deskMusicFor(), g.paused || !on || fuelMusicHolds() ? 0 : 1);
   setAojSound(aojHidden() ? 0 : 1);
 }

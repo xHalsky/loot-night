@@ -13,6 +13,9 @@ export const MIX: Record<string, number> = {
   // Goblin Fuel's drink (#404, tools/sfx/fuel_pour.py): the preview mix's levels on the baked files (the glug as loud as the fizz,
   // the gulp 1.6 times, the cough 2 times; fuel_pour.levels() prints them). Tune by ear.
   fuel_fizz: 0.79, fuel_glug: 0.25, fuel_gulp: 0.5, fuel_cough: 0.79,
+  // Goblin Fuel's music (#409, tools/sfx/fuel_music.py; synthesised placeholders, not AI): the loop 6 dB under the fizz, the stingers and the
+  // jingle at the fizz's level (RMS over each file's own sound, measured on the baked files). Tune by ear.
+  fuel_mus_loop: 0.12, fuel_mus_sip: 0.21, fuel_mus_gulp: 0.26, fuel_mus_chug: 0.16, fuel_mus_goblin: 0.24, fuel_mus_jingle: 0.21,
   bark: 0.6, whine: 0.35,
   // the RPG (#155): Age of Judgment's own, through the console chain (tools/sfx/aoj_sfx.py). Audio-first, what you must
   // hear while Excel covers the screen (synergy.md): legendary, bagfull, goblin, goblincatch, goblinlost, down, enrage,
@@ -74,6 +77,7 @@ export const MIX: Record<string, number> = {
 
 /** Seamless loops: their loop length in seconds (the baked files carry LOOP_PAD of wrap-around on both sides). */
 export const LOOP_SEC: Record<string, number> = { tv: 9, kettle: 4, shower: 4, bath: 8, rain: 6,
+  fuel_mus_loop: 302400 / 44100,   // Goblin Fuel's loop (#409): A_arena_loop.wav, 4 bars at 140 bpm
   fuel_fizz: 144955 / 44100,   // the drink's fizz (#404): tools/sfx/fuel_pour.py's fizz_loop(), its samples at 44.1 kHz
   mus_town: 80, mus_dungeon: 80, mus_boss: 60,   // the music (#159): tools/sfx/aoj_music.py's LENGTHS
   aoj_vault_a: 64, aoj_vault_b: 64, aoj_vault_c: 64,   // the Vault's stems (#246): 16 bars at 60 BPM, the same length each

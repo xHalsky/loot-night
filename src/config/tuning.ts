@@ -124,6 +124,14 @@ export const T = {
   // #404 the fizz: how it follows the drops coming out (a smoothed rate; FUEL_FIZZ_RATE drops a second is the preview's level, 0.6,
   // its square root above and below); the first loop full at FUEL_FIZZ_FULL, the second (denser) from DENSE[0] to DENSE[1] of the
   // first's level at 1; the second loop a touch faster, so the two never line up.
+  // #409 Goblin Fuel's music: the loop under the break dips FUEL_MUS_STING_DB under a stinger (for FUEL_MUS_STING_HOLD of its length,
+  // back over FUEL_MUS_STING_BACK_SEC), FUEL_MUS_HER_DB under any sound of hers, held FUEL_MUS_HER_HOLD_SEC past its end (her steps come 0.45 to 0.8 s apart: a walk is one
+  // dip), then back over FUEL_MUS_HER_BACK_SEC and
+  // FUEL_MUS_JINGLE_DB under the jingle; it stops at the jingle's silent beat (FUEL_MUS_SILENT_SEC into it: 8 beats at 140 bpm) over
+  // FUEL_MUS_STOP_SEC; AGAIN, BACK, Esc or closing cut everything over FUEL_MUS_CUT_SEC. Two stingers within FUEL_MUS_SAME_SEC: only the
+  // higher. The RPG's and Excel's music hold silent under it (their own fade, MUSIC_FADE).
+  FUEL_MUS_STING_DB: 6, FUEL_MUS_STING_HOLD: 0.6, FUEL_MUS_STING_BACK_SEC: 0.4, FUEL_MUS_HER_DB: 12, FUEL_MUS_HER_HOLD_SEC: 0.6, FUEL_MUS_HER_BACK_SEC: 0.5,
+  FUEL_MUS_JINGLE_DB: 12, FUEL_MUS_SILENT_SEC: 8 * 60 / 140, FUEL_MUS_STOP_SEC: 0.02, FUEL_MUS_CUT_SEC: 0.2, FUEL_MUS_SAME_SEC: 0.15,
   FUEL_FIZZ_RATE: 8, FUEL_FIZZ_FULL: 0.6, FUEL_FIZZ_DENSE: [0.6, 0.9] as [number, number], FUEL_FIZZ_RATE2: 1.07, FUEL_FIZZ_SMOOTH: 0.15,
   MONSTER_TOSS_PULL: 62,          // the slingshot's reach, throw px (#397: was PULL_MAX in fuelPhysics.ts)
   MONSTER_TOSS_LAUNCH: 17,        // its strength: px/s per px pulled (#397: was LAUNCH 13. At 13 a full pull already reaches the far wall from the new hand, but bank shots almost vanish (2 of 1,537 pulls); 17 brings them back to the old count, test/toss.ts)

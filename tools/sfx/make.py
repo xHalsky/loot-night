@@ -694,6 +694,9 @@ _ask.register(cue, write)
 # Goblin Fuel's drink (0.286.0, #404): the fizz, the can's glug, his gulp, the cough: tools/sfx/fuel_pour.py
 import fuel_pour as _fuel  # noqa: E402
 _fuel.register(cue, write)
+# Goblin Fuel's music (0.290.0, #409): the loop, the tier stingers, the jingle, as given: tools/sfx/fuel_music.py
+import fuel_music as _fmus  # noqa: E402
+_fmus.register(cue, OUT, LOOP_PAD)
 
 
 if __name__ == '__main__':

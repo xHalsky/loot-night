@@ -209,6 +209,7 @@ function start(cue: string, o: PlayOpts = {}): { src: AudioBufferSourceNode; g: 
   if (o.pan) { const p = ctx.createStereoPanner(); p.pan.value = o.pan; g.connect(p); p.connect(dest); }   // the RPG: the party left, the enemies right
   else g.connect(dest);
   src.start(t0);
+  if (fuelOn && HER_CUES.has(cue)) fuelHer((o.when ?? 0) + list[k].duration / (src.playbackRate.value || 1));   // #409
   heard.push(cue); if (heard.length > 300) heard.shift();
   heardAt.push([cue, t0]); if (heardAt.length > 300) heardAt.shift();
   return { src, g };
@@ -278,6 +279,85 @@ export function fuelFizz(flow: number) {
   if (f > 0 && (fizzLog < 0 || t - fizzLog > 0.5)) { heard.push('fuel_fizz'); heardAt.push(['fuel_fizz', t]); fizzLog = t; }
   if (f <= 0) fizzLog = -1;
 }
+
+// ---------- Goblin Fuel's music (#409) ----------
+
+/** The loop under the break, the tier stingers and the jingle: the PC's own (straight to the game bus, past Age of Judgment's console
+ *  chain, like the title). The loop runs through its own dip (fuelDuck): a stinger, her sounds and the jingle push it down. */
+interface FuelSrc { cue: string; src: AudioBufferSourceNode; g: GainNode; t0: number; end: number }
+let fuelDuckG: GainNode | null = null, fuelLoopS: FuelSrc | null = null, fuelCues: FuelSrc[] = [], fuelOn = false;
+const fuelDips: { until: number; db: number; back: number }[] = [];
+let fuelSting: { k: number; at: number; s: FuelSrc } | null = null;
+function fuelSrc(cue: string, dest: AudioNode, loop = false): FuelSrc | null {
+  const b = buffers[cue]?.[0]; if (!ctx || !b) return null;
+  const src = ctx.createBufferSource(); src.buffer = b;
+  let off = 0, end = Infinity;
+  if (loop && loopAt[cue]) { const [ls, le] = loopAt[cue]; src.loop = true; src.loopStart = ls; src.loopEnd = le; off = ls; } else end = ctx.currentTime + b.duration;
+  const g = ctx.createGain(); g.gain.value = MIX[cue] ?? 0.3; src.connect(g); g.connect(dest);
+  const t0 = ctx.currentTime; src.start(t0, off);
+  heard.push(cue); heardAt.push([cue, t0]);
+  return { cue, src, g, t0, end };
+}
+function fuelFade(s: FuelSrc, sec: number, at?: number) {
+  if (!ctx) return; const t = Math.max(ctx.currentTime, at ?? 0), gg = s.g.gain;
+  try { if (at == null) { gg.cancelScheduledValues(t); gg.setValueAtTime(gg.value, t); } else gg.setValueAtTime(MIX[s.cue] ?? 0.3, t); gg.linearRampToValueAtTime(0, t + sec); s.src.stop(t + sec + 0.02); } catch { /* stopped */ }
+  s.end = Math.min(s.end, t + sec);
+}
+/** The break opened (or AGAIN dealt a new can): the loop from its top (the caller checks the music is on). */
+export function fuelMusicStart() {
+  if (!ctx || !gameBus) return;
+  if (!fuelDuckG) { fuelDuckG = ctx.createGain(); fuelDuckG.connect(gameBus); }
+  if (fuelLoopS) fuelFade(fuelLoopS, T.FUEL_MUS_CUT_SEC);
+  fuelDips.length = 0; fuelDuckG.gain.cancelScheduledValues(ctx.currentTime); fuelDuckG.gain.setValueAtTime(1, ctx.currentTime);
+  fuelLoopS = fuelSrc('fuel_mus_loop', fuelDuckG, true); fuelOn = true;
+}
+/** A Trick pour tier's bonus was banked (0 SIP .. 3 GOBLIN): its stinger; two together, only the higher. The loop dips under it. */
+export function fuelMusicSting(k: number) {
+  if (!ctx || !fuelOn || !gameBus) return;
+  const cue = ['fuel_mus_sip', 'fuel_mus_gulp', 'fuel_mus_chug', 'fuel_mus_goblin'][k]; if (!cue) return;
+  const now = ctx.currentTime;
+  if (fuelSting && now - fuelSting.at < T.FUEL_MUS_SAME_SEC) { if (k <= fuelSting.k) return; fuelFade(fuelSting.s, 0.03); }
+  const s = fuelSrc(cue, gameBus); if (!s) return;
+  fuelCues.push(s); fuelSting = { k, at: now, s };
+  fuelDips.push({ until: now + (s.end - now) * T.FUEL_MUS_STING_HOLD, db: T.FUEL_MUS_STING_DB, back: T.FUEL_MUS_STING_BACK_SEC });
+}
+/** The break's result (the can came to rest): the jingle; the loop dips under it and stops at its silent beat. */
+export function fuelMusicJingle() {
+  if (!ctx || !fuelOn || !gameBus) return;
+  const s = fuelSrc('fuel_mus_jingle', gameBus); if (!s) return;
+  fuelCues.push(s);
+  const silent = s.t0 + T.FUEL_MUS_SILENT_SEC;
+  fuelDips.push({ until: silent, db: T.FUEL_MUS_JINGLE_DB, back: 0 });
+  if (fuelLoopS) { fuelFade(fuelLoopS, T.FUEL_MUS_STOP_SEC, silent - T.FUEL_MUS_STOP_SEC); fuelLoopS = null; }
+}
+/** AGAIN, BACK, Esc or closing the break: everything out over FUEL_MUS_CUT_SEC. */
+export function fuelMusicCut() {
+  if (!ctx) return;
+  if (fuelLoopS) fuelFade(fuelLoopS, T.FUEL_MUS_CUT_SEC);
+  for (const s of fuelCues) if (s.end > ctx.currentTime) fuelFade(s, T.FUEL_MUS_CUT_SEC);
+  fuelLoopS = null; fuelCues = []; fuelOn = false; fuelSting = null; fuelDips.length = 0;
+}
+/** Every frame: the loop's dip, the deepest one now (her footsteps are the warning: never hidden); paused or the music off, all of it
+ *  silent (the music off cuts it). */
+export function fuelMusicTick(paused: boolean, musicOn: boolean) {
+  if (!ctx || !fuelDuckG) return;
+  if (fuelOn && !musicOn) { fuelMusicCut(); return; }
+  const now = ctx.currentTime;
+  while (fuelDips.length && fuelDips[0].until + fuelDips[0].back < now - 1) fuelDips.shift();
+  let to = 1, back = 0.1;
+  for (const d of fuelDips) { if (d.until > now) to = Math.min(to, Math.pow(10, -d.db / 20)); else back = Math.max(back, d.back); }
+  if (paused) to = 0;
+  fuelDuckG.gain.setTargetAtTime(to, now, to < fuelDuckG.gain.value ? 0.012 : back / 3);
+  fuelCues = fuelCues.filter(s => s.end > now);
+  if (!fuelLoopS && !fuelCues.length) fuelOn = false;
+}
+/** A sound of hers started (her steps, her voice): the loop dips under it, held a moment past its end (a walk is one dip), then back. */
+function fuelHer(dur: number) { if (ctx && fuelOn) fuelDips.push({ until: ctx.currentTime + dur + T.FUEL_MUS_HER_HOLD_SEC, db: T.FUEL_MUS_HER_DB, back: T.FUEL_MUS_HER_BACK_SEC }); }
+/** While the loop or the jingle plays, the RPG's and Excel's music hold silent (Paweł, 2026-12-12). */
+export const fuelMusicHolds = () => fuelOn;
+/** For the tests: the loop's dip now (1 = none), whether the loop plays, and the cues sounding. */
+export const fuelMusicNow = () => ({ on: fuelOn, loop: !!fuelLoopS, dip: fuelDuckG ? fuelDuckG.gain.value : 1, cues: ctx ? fuelCues.filter(s => s.end > ctx!.currentTime).map(s => s.cue) : [] });
+const HER_CUES = new Set(['step', 'stepsoft', 'her_ask', 'babe', 'hum']);   // her steps and her voice (not her TV's laughs, a plate, the tap)
 
 // ---------- her continuous sounds (TV, kettle, shower) ----------
 

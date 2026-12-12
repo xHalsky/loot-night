@@ -24,5 +24,8 @@ writes the WAVs and `vault_report.json`.
 writes its pack's gulp, fizz and preview mix byte for byte); the fizz loop and the gulps from its recipe, the glug and the cough
 sliced from the pack's own files in `fuel/` (an earlier round's, whose recipe is not in the pack).
 
+`fuel_mus_*` (Goblin Fuel's music, #409) comes from `fuel_music.py`: the design chat's WAVs in `fuel/music/`, encoded as given (no level
+match); `fuel_music_synth.py` and `fuel_music_chip.py` are the scripts that made them (they reproduce them byte for byte).
+
 Your own recordings never go through here: put them in `src/assets/sfx/own/` (see the README there).
 Design notes: `docs/design/screen.md`, Audio.

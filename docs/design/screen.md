@@ -232,7 +232,7 @@ listening, so her sounds are the most important ones in the game.
   - **room:** your side of the door (the dog at your desk, your door's own handle, its creak, opening and shutting):
     the headset only.
   - The headset turns both down (`HEADSET_APT_VOLUME`) and low-passes them (`HEADSET_APT_LOWPASS`).
-  - **game:** the RPG and the desk.
+  - **game:** the RPG and the desk (and Goblin Fuel's music, #409: its own dip stage, see desk.md, Goblin Fuel energy break).
   - **loud:** the game through the speakers (the bosses' big moves and their falls, the enrage roars, a smashed chest,
     the potion rack kicked, the desk slam), never muffled.
 - **Her through your door** (#158, Paweł): while your door is shut, everything of hers comes through low and dull

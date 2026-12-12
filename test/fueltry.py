@@ -21,7 +21,7 @@ async def intro_done(pg):
         await pg.wait_for_timeout(50)
     return False
 
-async def play(pg, k, close=True):
+async def play(pg, k, close=True, burst=False):   # burst (test/fuelmusic.py): pour in bursts, so each lands its own combo
     """One whole break with the real mouse: drawer, grab, tab, a pour (close, Space pulsed), the throw."""
     ev = lambda js: pg.evaluate(EV, js); eb = lambda: pg.evaluate("()=>window.__lnEb()"); fl = lambda: pg.evaluate("()=>window.__lnFluid()")
     sc = lambda x, y: ((X + 50 + x) * k, (68 + y) * k)
@@ -45,15 +45,15 @@ async def play(pg, k, close=True):
     await pg.wait_for_timeout(700); f = await fl(); off = f['off']; mx, my = f['mx'], f['my']
     await pg.mouse.click(*sc(f['x'] + off[0], f['y'] + off[1])); await pg.wait_for_timeout(150)
     hgt = 20 if close else 120
-    for i in range(300):
+    for i in range(900 if burst else 300):
         fl_ = await fl(); a = max(fl_['a'], 1.2); cx, cy = can_for(mx, my - hgt, a)
         await pg.mouse.move(*sc(cx + off[0], cy + off[1]))
-        if (i % 16) < 11: await pg.keyboard.down(' ')
+        if ((i % 36) < 14 or i >= 420) if burst else ((i % 16) < 11): await pg.keyboard.down(' ')   # bursts, then pour the rest out
         else: await pg.keyboard.up(' ')
         await pg.wait_for_timeout(30)
         if fl_['inCan'] == 0 or await stage() != 'drink': break
     await pg.keyboard.up(' ')
-    ok4 = await until('toss', 6000)
+    ok4 = await until('toss', 15000 if burst else 6000)
     await pg.wait_for_timeout(600); hd = (await eb())['hand']
     await drag((hd[0] + 120, hd[1] - 40), (hd[0] + 80, hd[1] - 15)); await pg.wait_for_timeout(300)
     for _ in range(200):
@@ -208,4 +208,4 @@ async def main():
         await b.close()
     print('\nFAILED %d' % len(fails) if fails else '\nall try-out checks passed')
     sys.exit(1 if fails else 0)
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())

@@ -3,6 +3,33 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.290.0 (2026-12-12)
+
+Goblin Fuel's music (#409; Paweł approved the sound 2026-12-12 01:38; brief 07:58; his two answers after Step 0). Not gameplay: the seeded sims
+byte for byte the same.
+
+- **Step 0:** during the break a night played on whatever was on (Age of Judgment's music, or Excel's), at full; the try-out played nothing.
+  The result shows on the try-out's end card; in a night the window closes as the can lands and the result is a toast. The bus ducks a
+  gain stage with ramps (the title's dip, 0.276.0): no click (verified in the recording below).
+- **Paweł decided (after Step 0):** under the break the RPG's and Excel's music hold silent (keeping their place) and come back when the
+  jingle ends or the break closes; in a night the jingle plays as the can lands.
+- **The files** (`tools/sfx/fuel_music.py`): the design chat's six WAVs as given (no level match, no edit), 44.1 kHz 96k mono MP3s (the pulse
+  waves swirl at the desk's 32 kHz / 48k); the loop with the usual wrap-around pad. `fuel_music_synth.py` and `fuel_music_chip.py` (the pack's
+  synth.py and chip.py) reproduce the WAVs byte for byte.
+- **The rules of it** (`ui/fuelMusic.ts`, `audio.ts` fuelMusic*): the loop from the break opening; a stinger when its tier's bonus is banked
+  (two in 0.15 s: only the higher); the jingle when the can comes to rest, the loop stopping at its silent beat (3.43 s, 20 ms); AGAIN, BACK, Esc
+  or closing cut all over 0.2 s, AGAIN restarting the loop. The loop's own dip stage: -6 dB under a stinger (60% of its length, 0.4 s back),
+  -12 dB under the jingle, -12 dB under her steps and her voice (`step`, `stepsoft`, `her_ask`, `babe`, `hum`), held 0.6 s past each (her steps
+  come 0.45 to 0.8 s apart: a walk is one dip), 0.5 s back. The speaker's music setting silences it (back on mid-break, the loop starts again).
+  Paused, silent. Numbers `FUEL_MUS_*`; levels `MIX.fuel_mus_*` (the loop 6 dB under the fizz, the cues at the fizz's level).
+- **Checked** (`test/fuelmusic.py`, Chrome, the page's output recorded; the tiers stepped just over the banked score as the pour goes, so each
+  combo reaches one): each stinger once in order at its bank, the loop -6.0 dB under each; the jingle once with the result, the loop -12.0 dB
+  under it; the silent beat -96 dBFS (-39 before it); no click at the loop's 21 wraps or at AGAIN; AGAIN the loop from its top, nothing else.
+  A night: the RPG's music to 0 and back after; her steps -12.0 dB throughout a walk, back to 0 dB after; the speaker off cuts it, on starts it.
+  `npx tsc` clean; `npm test` 84 of 84; `sound.py` 323 of 323 files; `fueltry.py`, `fuelsound.py` pass. Clip with its sound:
+  `docs/review/goblin-fuel/fuel_music_try_short.mp4` (the first 26 s with the four stingers, then the throw and the jingle).
+- Firefox not verified.
+
 ## 0.289.0 (2026-12-12)
 
 Goblin Fuel drink: into the throat, a see-through mouth (#408; Paweł 2026-12-11 19:11 to 19:14, brief 19:23). View only.

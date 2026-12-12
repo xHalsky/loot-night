@@ -302,6 +302,19 @@ glows gold from `TIRED_YAWN` while a can is left (time to top up). It is also th
 visit's footsteps it reads "Hide cans", and a click (or G) shoves the cans under the desk (they come back out when
 she leaves).
 
+**Its music** (0.290.0, #409; `claude/loot-night-fuel-music.md`, Paweł 2026-12-12; `tools/sfx/fuel_music.py`, synthesised placeholders,
+not AI, `own/` replaces them by name): Arena's loop (140 bpm, D minor) from the break opening, seamless; a Trick pour tier's 8-bit stinger when
+its bonus is banked (once a tier a pour; two banked together play only the higher); the jingle when the thrown can comes to rest (the
+result: the try-out's end card; in a night the window closes then and the jingle plays over the desk). The loop stops at the jingle's silent
+beat (`FUEL_MUS_SILENT_SEC`, 3.43 s in, over 20 ms). AGAIN, BACK, Esc or closing the break any other way cut it all over 0.2 s; AGAIN starts the
+loop from its top. The loop dips 6 dB under a stinger (60% of its length, back over 0.4 s), 12 dB under the jingle, and 12 dB under her steps
+and her voice (held 0.6 s past each, so a walk is one dip; back over 0.5 s): her footsteps are the warning and nothing here hides them. While
+it plays the RPG's and Excel's music hold silent, keeping their place (Paweł, 2026-12-12), and come back when the jingle ends or the break
+closes; effects play on. The tray speaker's music setting silences it. Levels (`MIX.fuel_mus_*`): the loop 6 dB under the fizz, the stingers
+and the jingle at the fizz's level; Paweł tunes by ear. Paused, it is silent.
+- **Rejected:** the RPG's music ducked under the loop, or both at full (Paweł chose to hold it silent); no jingle in a night (Paweł: as the
+  can lands). Not ducked: her TV's laughs, a plate, the tap (constant in an evening, they would hold the loop down).
+
 Click the button; the desk's glass window opens over the right screen, which dims behind it (V5, #70; grid doc 7c):
 "Energy break", "Hands busy: abilities paused", a close box, five step pills (done moss, now gold, to come dim), the
 step's line, and the scene, 392 x 258 on the grid. `MONSTER_PER_NIGHT` (3) cans per night from Thursday (a new game has none). Real life, so the desk's

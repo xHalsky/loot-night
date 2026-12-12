@@ -18,7 +18,8 @@ import {
   type V, type Pour, type Toss, newPour, stepPour, share, inCan, holeAt, flowK, pourSpeed, MOUTH, DRINK_OFF, drinkPose, drinkGeom,
   newToss, launch, stepToss, tossStyle, tossPoses, inBinAt, HAND, CAB, CR, GRAV, BIN,
 } from '../systems/fuelPhysics';
-import { sfx, fuelFizz } from './audio';
+import { sfx, fuelFizz, fuelMusicSting } from './audio';
+import { fuelMusicResult } from './fuelMusic';
 import { planMiss, rollAt, nextPileId, trimPile, planeFrame, type Roll, type CanFrame, type PileCan } from '../systems/pile';
 
 /** The scene inside the window, in right-screen grid px (the renderer's EB_SC and its size). */
@@ -183,7 +184,7 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
   if (pour.done && doneT < 0) { doneT = 0; trickLand(trick); }
   // the notches passed and tiers reached: each tier's bonus at once (the rules), each notch's callout in turn (a new one replaces it)
   callNow += dt;
-  if (trick.tiers.length) { const lines: string[] = []; while (trick.tiers.length) { const k = trick.tiers.shift()!; if (!tryout) trickTier(k); lines.push(TIER_LINE[k]); } tierUp = { text: lines.join('\n'), t: callNow }; }   // banked: its bonus, its gold line
+  if (trick.tiers.length) { const lines: string[] = []; let top = -1; while (trick.tiers.length) { const k = trick.tiers.shift()!; if (!tryout) trickTier(k); lines.push(TIER_LINE[k]); top = Math.max(top, k); } tierUp = { text: lines.join('\n'), t: callNow }; fuelMusicSting(top); }   // #409 its stinger (two at once: the higher)   // banked: its bonus, its gold line
   if (trick.calls.length && (!call || callNow - call.t >= T.TRICK_CALL_NEXT_SEC)) { const k = trick.calls.shift()!; call = { text: CALLOUTS[k], tier: '', t: callNow }; sfx.click(); }
   if (call && callNow - call.t > T.TRICK_CALL_SEC) call = null;
   if (tierUp && callNow - tierUp.t > T.TRICK_CALL_SEC * 1.5) tierUp = null;
@@ -241,6 +242,7 @@ function stepThrow(g: MonsterGame, dt: number) {
     if (tossDone > wait && g.stage === 'toss') {
       const p = tossPoses(toss); tossRes = { inBin: toss.inBin, style: tossStyle(toss) };
       monsterTossed(p.bin, roll ? [...visitPile, roll.rest] : S.g.floorCans, toss.inBin, tossStyle(toss));
+      fuelMusicResult();   // #409 the jingle
     }
   }
   const quarter = (a: number) => (((Math.round((a + Math.PI / 2) / (Math.PI / 2))) % 4) + 4) % 4;
@@ -301,7 +303,7 @@ W.__lnThrow = (vx: number, vy: number) => { if (toss.thrown || tossDone >= 0) re
 W.__lnTrick = () => ({ ...trick, calls: [...trick.calls], call: call?.text ?? '' });
 W.__lnTrickTiers = (t: [number, number, number, number]) => { T.TRICK_TIERS.splice(0, 4, ...t); return [...T.TRICK_TIERS]; };   // the stills and tests (the dev panel's sliders do this by hand)
 W.__lnGulp = (v: number) => { pour.gulp = v; return v; };   // #404 the stills of his throat mid-gulp (the rules set it on each gulp and it falls back over a third of a second)
-W.__lnFluid = () => ({ left: pour.left, glugs: pour.glugs, gulps: pour.gulps, shown: pour.shown, gulpNow: pour.gulp, caughtNow: pour.caughtAt.length, pouringNow: pour.t - pour.lastOut < 0.1, t: pour.t, mouthFill: pour.mouth, mouth: drinkGeom(1).mouth, head: [...drinkGeom(1).face, ...drinkGeom(1).jaw], pose: drinkPose(1), off: DRINK_OFF, drunk: pour.drunk, inCan: inCan(pour), held: pour.held, a: pour.a, x: pour.x, y: pour.y, mx: MOUTH.x, my: MOUTH.y });
+W.__lnFluid = () => ({ trick: trick.score, left: pour.left, glugs: pour.glugs, gulps: pour.gulps, shown: pour.shown, gulpNow: pour.gulp, caughtNow: pour.caughtAt.length, pouringNow: pour.t - pour.lastOut < 0.1, t: pour.t, mouthFill: pour.mouth, mouth: drinkGeom(1).mouth, head: [...drinkGeom(1).face, ...drinkGeom(1).jaw], pose: drinkPose(1), off: DRINK_OFF, drunk: pour.drunk, inCan: inCan(pour), held: pour.held, a: pour.a, x: pour.x, y: pour.y, mx: MOUTH.x, my: MOUTH.y });
 W.__lnRoll = () => (roll ? { T: roll.T, t: rollT, rest: roll.rest, landing: toss.landing, frame: lastRoll } : null);
 W.__lnToss = () => ({ bodies: toss.bodies.length, thrown: toss.thrown ? { x: toss.thrown.x, y: toss.thrown.y, asleep: toss.thrown.asleep } : null, done: tossDone, verdict });
 W.__lnEb = () => ({ drawer, drawerTo, grabK, tab, popT, deskEdge: PK.ebMap.deskEdge(), drawerBox: PK.ebMap.drawerBox(), openCan: PK.ebMap.openCan(), handle: PK.ebMap.drawerHandle(drawer), cans: PK.ebMap.drawerCans(cansInDrawer()), spot: PK.ebMap.grabAt(1), tabAt: PK.ebMap.openTab(tab), drinkOff: drinkOff(), hand: tossScene(HAND[0], HAND[1]) });
