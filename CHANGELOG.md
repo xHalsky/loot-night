@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.294.0 (2026-12-12)
+
+Goblin Fuel drink: the mouth as a cup, the tongue only when open (#413; Paweł 2026-12-12 10:25 to 10:51, brief 10:51). View only: the seeded
+sims and `test/pour.ts` byte for byte the same.
+
+- **Paweł decided:** the tongue goes when his mouth closes; inside the mouth the pour looked like a string; the mouth works as a container,
+  filling and draining at the bottom (the throat), the stream joining the liquid with no visible break; past the brim it overflows.
+- **The pool:** the gap's pixels fill from the lowest up to a level, what is in his mouth over what it holds (`MONSTER_MOUTH_CAP`; the brim is
+  full), eased (`MONSTER_POOL_EASE_SEC` 0.08); a flat surface with a moving highlight (`a6` on `a5`), darker with depth (`a5`, `a4`, `a3`),
+  bubbles rising, an `a2` flicker at the throat's corner while it drains. Gap pixels only, over the tongue.
+- **The stream in:** while a drop went in within `MONSTER_INFLOW_SEC` (0.12), from the rope's end straight down inside the gap at the rope's
+  width into the pool, a splash on its surface; landing on his jaw first, a `MONSTER_FILM_PX` (2) film along the gap's floor toward the throat
+  into the pool, a splash where it landed. Past the brim, the existing overflow drops. The 0.289.0 slide and rivulet are gone
+  (`MONSTER_THROAT_SLIDE_SEC`, `MONSTER_RIVULET_SEC`, `MONSTER_RIVULET_PX` removed).
+- **The tongue:** only on the gap's pixels and only while the jaw is open `MONSTER_TONGUE_OPEN` (0.4) or more.
+- **Checked:** `test/gfdrink.py` passes (liquid only in the gap: 0 outside, none on a tooth, at x2 and x3); stills x2 and x3
+  (`docs/review/goblin-fuel/cup_empty_*`, `cup_low_*`, `cup_high_*`, `cup_brim_*`: the level set with the stills' `__lnPool` hook, view only;
+  `cup_film_*`: nothing in his mouth, the stream runs along his jaw; `cup_closed_*`: the jaw closing, no tongue); a GIF of a real pour
+  holding Space close (`cup_space_x2.gif`: at today's numbers his mouth fills only when you pour this fast). `npx tsc` clean.
+
 ## 0.293.0 (2026-12-12)
 
 Goblin Fuel drink: the end verdict's second line ran off the scene (#412; found by the design chat on 0.289.0). View only: the seeded sims

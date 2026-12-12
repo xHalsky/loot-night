@@ -178,6 +178,12 @@ the fall: from near the top it is about twice the mouth's width (about 70 px aga
 path from the hole now, its width the drops' spread, with the drops themselves on top. The framing shift is (-46, 45), not (-40, 45):
 at -40 the back of his head ran 1 px out of the picture. Holding Space the whole time close now reaches about 61% (was 50%).
 
+### #413, 0.294.0: the mouth as a cup
+
+Built as the brief (2026-12-12 10:51, Issue 4) and desk.md step 4. The level is filled from the gap's lowest screen row (the hinge's corner is
+the lowest point at his tilt); the film follows each column's floor of the gap toward the throat. The stills set the level with `__lnPool`
+(view only), since at 0.293.0's numbers his mouth barely fills (#414 changes them). `test/scripts/gf_cup.py`.
+
 ### #411, 0.292.0: the drink's HUD
 
 Built as the brief (2026-12-12 10:19): him 40 px left, IN YOU on the glass, the Trick pour as a rank, the height lines, the step's line,

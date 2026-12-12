@@ -370,13 +370,18 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    so tapping holds an angle). Tilting away from his mouth pours it on the floor. The drink is
    `MONSTER_FLUID_N` particles in a see-through can with a solid outline and a faint label. Only drops that land in
    his open mouth count; the rest hit his face, run off his chin and neck and fall away (spilled; no Noise, as before).
-   **Into the throat** (0.289.0, #408; Paweł, 2026-12-11 19:11 to 19:14; view only): his open mouth is see-through (the gap between his
-   jaws shows his room; the lit edge round it, the teeth and the tongue stay). What lands in it is safe: each caught drop slides from
-   where it landed to the mouth's corner at the jaw's hinge (the throat) in `MONSTER_THROAT_SLIDE_SEC`, speeding up, and is gone there;
-   while drops go in (the newest within `MONSTER_RIVULET_SEC`) a thin rivulet joins the newest catch to the corner, `MONSTER_RIVULET_PX`
-   wide (3 px there, 1 px at the corner), with a slight wobble, and the rope's end joins it instead of breaking into drops. The splash is
-   a few drops where they land. Liquid in his mouth is drawn only inside the gap, never on his jaw or a tooth, over the tongue, in the
-   acid ramp. No throat or insides are drawn. The aim is the whole open mouth, as before.
+   **The mouth as a cup** (0.294.0, #413; Paweł, 2026-12-12 10:25 to 10:51; view only; it replaced 0.289.0's slide into the throat): his
+   open mouth is see-through (the gap between his jaws shows his room; the lit edge round it and the teeth stay). What goes in fills it
+   like a cup and drains at the bottom: the gap's pixels fill from the lowest up to a level, what is in his mouth over what it holds
+   (`MONSTER_MOUTH_CAP`; the brim is full), eased over `MONSTER_POOL_EASE_SEC`; a flat surface with a moving highlight (`a6` on `a5`),
+   darker with depth (`a5`, `a4`, `a3`), a few bubbles rising, an `a2` flicker at the throat's corner (the jaw's hinge) while it drains.
+   While a drop went in within `MONSTER_INFLOW_SEC` the stream runs on from the rope's end straight down inside the gap at the rope's
+   width into the pool, with a splash on its surface; meeting his jaw first it runs on as a `MONSTER_FILM_PX` film along the gap's floor
+   into the pool, with a splash where it landed. The rope does not break into drops while it pours in. Past the brim the existing
+   overflow drops run over his lower lip as he coughs. Liquid in his mouth is drawn only in the gap, never on his jaw or a tooth, over
+   the tongue, in the acid ramp. The tongue shows only on the gap's pixels and only while his jaw is open `MONSTER_TONGUE_OPEN` or more:
+   as it closes the tongue goes. The aim is the whole open mouth.
+   - **Rejected:** each caught drop sliding to the throat with a rivulet (0.289.0): inside the mouth it read as a string, not liquid in a cup.
    He swallows only `MONSTER_SWALLOW` a second and his mouth holds
    `MONSTER_MOUTH_CAP`: pour faster and it runs down his chin; enough of that at once is a cough (spray, Noise
    +`MONSTER_COUGH_NOISE`). His cheeks puff as his mouth fills ("mmf!"). **He gulps a mouthful at a time** (0.286.0, #404):
