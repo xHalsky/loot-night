@@ -1,4 +1,5 @@
-# The misses as a mess (#401) in Chrome: a real miss in a night (the try-out's sandbox) lands, rolls in 3D and joins the pile; it
+# The misses as a mess (#401) in Chrome: a real miss in a night (the try-out's sandbox) lands, starts its 3D roll and joins the pile at
+# its planned rest (#417: the card comes 0.5 s after the landing, so the rest of the roll goes unseen; test/pile.ts checks it whole); it
 # is drawn where the game keeps it (the renderer's cans, not sprites); a save with a pile reloads to the same pile, byte for byte;
 # an older save's floor (2D poses) loads laid out in the room; no page errors. After `npm run build`.
 import asyncio, json, os, subprocess, sys
@@ -30,10 +31,11 @@ async def main():
         heard = await pg.evaluate(EV, "L.audio.soundLog()")
         r = await pg.evaluate("()=>window.__lnRoll()")
         floor = await pg.evaluate(EV, "g.floorCans")
-        check(r is not None and r['t'] >= r['T'], f'a miss rolled to rest ({r and round(r["T"], 2)} s, {r and r["rest"]["k"]})')
+        # #417: the try-out's card (a night's window) comes 0.5 s after the landing, so the roll may finish unseen (its rest is kept)
+        check(r is not None and r['t'] > 0, f'a miss starts rolling where it lands ({r and round(min(r["t"], r["T"]), 2)} of its {r and round(r["T"], 2)} s seen, {r and r["rest"]["k"]})')
         check(len(floor) == len(pile) + 1 and json.dumps(floor[-1], sort_keys=True) == json.dumps(r['rest'], sort_keys=True), f'it joined the pile as it rests ({len(pile)} then {len(floor)})')
         tins = [h for h in heard if str(h).startswith('tin')]
-        check(len(tins) >= 4, f'a clank as it lands and a rattle as it rolls: {len(tins)} tin sounds ({heard[-12:]})')
+        check(len(tins) >= 1, f'a clank as it lands (the rattle while it is seen): {len(tins)} tin sounds ({heard[-12:]})')
         check(T_0 <= r['T'] <= T_1 + 0.05 if r and r['T'] else False, f"landing to still in {T_0} to {T_1} s ({r and r['T']:.2f})")
         # 2 a save with a pile reloads to the same pile
         await pg.goto(URL); await pg.wait_for_timeout(1200)

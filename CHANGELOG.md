@@ -3,6 +3,28 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.298.0 (2026-12-12)
+
+Goblin Fuel's pace: cut on the action, the jingle on contact (#417; Paweł 2026-12-12 12:33, brief 13:20). View and flow only: the rules,
+the sounds' files and the seeded sims byte for byte the same.
+
+- **Paweł decided:** each step lingered too long after its action was done; it now cuts to the next almost at once. The final jingle starts
+  the moment the can hits the floor or the bin.
+- **The holds** (`FUEL_HOLD_*`): the can set down 0.75 -> 0.35 s (its settle bounce plays out), the tab's pop 1.15 -> 0.4 s, the can empty
+  1.3 -> 0.35 s. The drawer already cut on its thunk.
+- **The drink's verdict** shows as the can empties and at the top of the throw step for its first 2 s (`FUEL_DRINK_VERDICT_SEC`), same
+  words and look, until the throw's own verdict.
+- **The throw ends on contact:** the frame the can drops in below the bin's rim or first lands outside it (a rim bounce plays on); its
+  verdict and the jingle then, the window (a night) or the try-out's card `FUEL_TOSS_CLOSE_SEC` (0.5 s) later. The bin's cans settle unseen;
+  a miss's planned roll is kept at its rest, as before. My call: the style is the one it dropped in with (before, a touch of the inner wall
+  below the rim after that turned about 6% of swishes and bank shots into rim shots at rest, without the Flow).
+- **Measured** (new `test/fuelpace.py`, Chrome, x2, a whole break with the real mouse): last action to the next step 0.35 to 0.4 s (the drawer
+  0.01 s), contact to closed 0.50 s, in ?fuel and in a night; the jingle 0 ms from the contact (audio clock) for a swish, a rim-in, a bank
+  shot and a miss. GIFs `test/shots/gf/pace_fuel_x2.gif`, `pace_night_x2.gif`. `fueltry.py`, `fuelmusic.py`, `pile.py` pass.
+- **Tests:** `test/pile.py` checks that a miss starts its roll and joins the pile at its planned rest (the rest of the roll goes unseen now;
+  `test/pile.ts` checks it whole). `test/fuelmusic.py`'s pouring hand banks one combo a burst again (#419, broken since 0.295.0: bursts 1.1 s
+  apart merged into one combo; now a burst until his mouth is a third full, then 6 s off); its checks unchanged.
+
 ## 0.297.0 (2026-12-12)
 
 Goblin Fuel drink: he swallows faster (#416; Paweł 2026-12-12 12:22, brief 12:28). Gameplay change in the drink; the seeded sims byte for byte

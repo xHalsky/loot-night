@@ -3,7 +3,7 @@
 # Space, the end card (AGAIN, BACK), three tries leave the save byte for byte the same, the best score in the prefs survives a
 # reload, ?fuel from a cold load (AGAIN only), the playtest log's line per try. `release`: a release build shows no can and
 # ignores ?fuel. Stills in test/shots/fuel/. Run after `npm run build` (or `npm run build:release` with `release`).
-import asyncio, math, os, sys, json, re, subprocess, tempfile, base64
+import asyncio, math, os, sys, json, re, subprocess, tempfile, base64, time
 from playwright.async_api import async_playwright
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
 URL = 'file://' + os.path.abspath('dist/index.html'); OUT = 'test/shots/fuel'
@@ -45,10 +45,14 @@ async def play(pg, k, close=True, burst=False):   # burst (test/fuelmusic.py): p
     await pg.wait_for_timeout(700); f = await fl(); off = f['off']; mx, my = f['mx'], f['my']
     await pg.mouse.click(*sc(f['x'] + off[0], f['y'] + off[1])); await pg.wait_for_timeout(150)
     hgt = 20 if close else 120
-    for i in range(900 if burst else 300):
+    nb, on, next_at = 0, True, 0.0   # burst: pour until his mouth is a third full, then 6 s off (a combo banks TRICK_LAND_SEC, 5 s, after
+    for i in range(2000 if burst else 300):   # its last catch, #414), four times; then the rest
         fl_ = await fl(); a = max(fl_['a'], 1.2); cx, cy = can_for(mx, my - hgt, a)
         await pg.mouse.move(*sc(cx + off[0], cy + off[1]))
-        if ((i % 36) < 14 or i >= 420) if burst else ((i % 16) < 11): await pg.keyboard.down(' ')   # bursts, then pour the rest out
+        if burst:
+            if on and nb < 4 and fl_['mouthFill'] >= fl_['cap'] / 3: on, nb, next_at = False, nb + 1, time.monotonic() + 6.0
+            elif not on and time.monotonic() >= next_at: on = True
+        if on if burst else ((i % 16) < 11): await pg.keyboard.down(' ')
         else: await pg.keyboard.up(' ')
         await pg.wait_for_timeout(30)
         if fl_['inCan'] == 0 or await stage() != 'drink': break

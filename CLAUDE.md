@@ -87,6 +87,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/pile.ts             # the misses as a mess (#401): every roll and rest goes through nothing, touches floor, can or bin; 0.5 to 1.5 s; the four rest states; saves and old saves
     python3 test/pile.py             # the misses in Chrome: a real miss rolls and joins the pile, its clank and rattle, a save reloads the same pile, an old save laid out
     python3 test/scripts/pile_stills.py [n] [seed]  # a pile made by real throws (test/scripts/pile_gen.ts) at x2 and x3, and a GIF of one miss (test/shots/pile/)
+    python3 test/fuelpace.py         # Goblin Fuel's pace (#417) in Chrome: a whole break in ?fuel and in a night, each last action to the next step under 0.5 s, contact to closed 0.5 s, the jingle on the contact's frame (swish, rim, bank, miss); GIFs test/shots/gf/pace_*
     python3 test/fueltry.py          # the Goblin Fuel try-out (#400): the title's can (rest, pointed at, the shake), a real click, three whole tries with the mouse, the save untouched, the best kept, ?fuel; `release`: no can, ?fuel ignored
     python3 test/scripts/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building
     python3 test/scripts/campaign.py 8 4     # NIGHTS=4 bot campaigns: city builds per night (sim.ts NIGHTS=n)

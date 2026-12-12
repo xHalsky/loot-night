@@ -18,7 +18,7 @@ import {
   type V, type Pour, type Toss, newPour, stepPour, share, inCan, inAir, holeAt, flowK, pourSpeed, MOUTH, DRINK_OFF, drinkPose, drinkGeom,
   newToss, launch, stepToss, tossStyle, tossPoses, inBinAt, HAND, CAB, CR, GRAV, BIN,
 } from '../systems/fuelPhysics';
-import { sfx, fuelFizz, fuelMusicSting } from './audio';
+import { sfx, fuelFizz, fuelMusicSting, audioTime } from './audio';
 import { fuelMusicResult } from './fuelMusic';
 import { verdictWrap } from '../render/verdict';
 import { type CallStream, newCallStream, callPush, callTick, callView } from '../render/trickCalls';
@@ -54,7 +54,7 @@ export function setTryout(on: boolean) { tryout = on; }
 export const breakReport = () => ({ steps: { ...stageT }, toss: tossRes ? { ...tossRes } : null, trick: { score: trick.score, tier: trick.tier, line: trickLine(trick) }, drunk: share(pour) });
 let trick: Trick = newTrick(), calls: CallStream = newCallStream();
 // 5 the throw
-let toss: Toss = newToss([]), aim: V | null = null, aimFrom: V = [0, 0], tossDone = -1, verdict = '', clankCd = 0, binCans = 0;
+let toss: Toss = newToss([]), aim: V | null = null, aimFrom: V = [0, 0], tossDone = -1, verdict = '', clankCd = 0, binCans = 0, tossIn = false, tossSty: 'swish' | 'bank' | 'rim' = 'swish';
 // #401: a miss leaves the slice as it lands and rolls in 3D to its rest (systems/pile.ts); its rattle ticks as it goes
 let pileRef: PileCan[] | null = null, visitPile: PileCan[] = [];
 let roll: Roll | null = null, rollT = 0, rattleAt = 0, lastRoll: CanFrame | null = null;
@@ -65,6 +65,7 @@ function reset(g: MonsterGame) {
   tab = 0; tabHold = null; popT = -1;
 }
 function enterStage(stage: string) {
+  pace('enter:' + stage);
   if (stage === 'drink') { pour = newPour(); doneT = -1; lastA = 0; slosh = 0.4; outRate = 0; lastLeft = 0; catches = []; poolK = 0; trick = newTrick(); calls = newCallStream(); }
   if (stage === 'toss') {
     const bin = S.g.night?.bin ?? []; binCans = bin.length;
@@ -109,7 +110,7 @@ export function monsterMove(x: number, y: number) { ptr = { x, y }; }
 export function monsterUp() {
   const g = G(); if (!g) return;
   if (drawerHold) { drawerHold = null; drawerTo = drawer > DR_OPEN * T.MONSTER_DRAWER_LETGO ? DR_OPEN : 0; }   // past a quarter: it slides open by itself
-  if (carry && g.stage === 'grab') { carry = false; if (grabK > 0.6 || ptr.y < PK.ebMap.deskEdge()) { placedT = 0; sfx.canOnDesk(); } }   // let go anywhere over the desk top: it snaps to its spot
+  if (carry && g.stage === 'grab') { carry = false; if (grabK > 0.6 || ptr.y < PK.ebMap.deskEdge()) { placedT = 0; sfx.canOnDesk(); pace('placed'); } }   // let go anywhere over the desk top: it snaps to its spot
   tabHold = null;
   if (aim) throwCan();
 }
@@ -140,7 +141,7 @@ function stepDrawer(g: MonsterGame, dt: number) {
     drawer += (drawerTo - drawer) * Math.min(1, dt * 12);
     slideCd -= dt; if (Math.abs(drawer - before) > 0.3 && slideCd <= 0) { sfx.drawerSlide(0.5); slideCd = 0.08; }
     if (Math.abs(drawer - drawerTo) < 0.15) {
-      drawer = drawerTo; drawerTo = -1; sfx.drawerThunk();
+      drawer = drawerTo; drawerTo = -1; sfx.drawerThunk(); if (drawer >= DR_OPEN) pace('thunk');
       if (drawer >= DR_OPEN && g.stage === 'drawer') monsterDrawerOpen();
     }
   }
@@ -153,7 +154,7 @@ function stepGrab(g: MonsterGame, dt: number) {
     grabK += (k - grabK) * Math.min(1, dt * 14);
   } else if (placedT >= 0) {
     placedT += dt; grabK += (1 - grabK) * Math.min(1, dt * 14);
-    if (placedT > 0.75 && g.stage === 'grab') monsterPlaced();
+    if (placedT > T.FUEL_HOLD_GRAB_SEC && g.stage === 'grab') monsterPlaced();   // #417: cut as its settle bounce ends
   } else grabK += (0 - grabK) * Math.min(1, dt * 10);           // let go short of the spot: it drops back
   const settle = placedT < 0 ? 0 : placedT < 0.35 ? 2 * (1 - ease(placedT / 0.35)) : 0;
   return { k: grabK, carrying: carry, placed: placedT >= 0, settle };
@@ -164,9 +165,9 @@ function stepOpen(g: MonsterGame, dt: number) {
     creakCd -= dt;
     if (want > tab + 0.05 && creakCd <= 0) { sfx.tabCreak(); creakCd = 0.05; }
     tab = want;
-    if (tab >= 1) { popT = 0; tabHold = null; sfx.pop(); sfx.canOpen(); }   // the seal gives: POP
+    if (tab >= 1) { popT = 0; tabHold = null; sfx.pop(); sfx.canOpen(); pace('pop'); }   // the seal gives: POP
   } else if (popT < 0) tab = Math.max(0, tab - dt * 3);
-  if (popT >= 0) { popT += dt; if (popT > 1.15 && g.stage === 'open') monsterOpenCan(); }
+  if (popT >= 0) { popT += dt; if (popT > T.FUEL_HOLD_OPEN_SEC && g.stage === 'open') monsterOpenCan(); }   // #417
   return { lift: tab, pop: popT, holding: !!tabHold };
 }
 function stepDrink(g: MonsterGame, dt: number, t: number) {
@@ -183,13 +184,13 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
   if (dt > 0) { outRate += ((pour.left - lastLeft) / dt - outRate) * Math.min(1, dt / T.FUEL_FIZZ_SMOOTH); lastLeft = pour.left; }
   fuelFizz(pour.held && !pour.done ? T.FUEL_FIZZ_FULL * Math.sqrt(Math.max(0, outRate) / T.FUEL_FIZZ_RATE) : 0);
   trickTick(trick, pour.t, pour.held, inCan(pour) === 0);
-  if (pour.done && doneT < 0) { doneT = 0; trickLand(trick); }
+  if (pour.done && doneT < 0) { doneT = 0; trickLand(trick); pace('empty'); }
   // the notches passed and tiers reached: each tier's bonus at once (the rules), each notch's callout into the stream (#410: they
   // pile up and fall away; the gold bonus lines under them are gone, the end verdict names the bonuses)
   if (trick.tiers.length) { let top = -1; while (trick.tiers.length) { const k = trick.tiers.shift()!; if (!tryout) trickTier(k); top = Math.max(top, k); } fuelMusicSting(top); }   // #409 its stinger (two at once: the higher)
   while (trick.calls.length) callPush(calls, CALLOUTS[trick.calls.shift()!]);
   if (callTick(calls, dt) !== null) sfx.click();
-  if (doneT >= 0) { doneT += dt; if (doneT > 1.3 && g.stage === 'drink') monsterDrank(share(pour), { score: trick.score, tier: trick.tier, line: trickLine(trick) }); }
+  if (doneT >= 0) { doneT += dt; if (doneT > T.FUEL_HOLD_DRINK_SEC && g.stage === 'drink') monsterDrank(share(pour), { score: trick.score, tier: trick.tier, line: trickLine(trick) }); }
   slosh += (Math.min(2.6, 0.4 + (Math.abs(pour.a - lastA) / Math.max(dt, 1e-3)) * 0.9) - slosh) * Math.min(1, dt * 6); lastA = pour.a;
   const a = pour.a, top: V = [pour.x + 41 * Math.sin(a) + ox, pour.y - 41 * Math.cos(a) + oy];   // the lid's centre (the physics' hole is on its lower edge)
   // #398: the drops in the air with their number (the order they left) and how long they've flown: the renderer draws the jet through them
@@ -211,7 +212,6 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
   else if (live && a < 0.3 && !tilting && pour.drunk === 0) { ring = [lips[0], lips[1], 14];   // #414: only before the first sip (a pause is now part of the pour)
     hint = ['hold Space to tilt', Math.round(lips[0] - 28), Math.round(lips[1] + 41)]; }   // #411: by his mouth (was a fixed spot)   // gold ring = the target: his open mouth
   else if (live && pour.drunk === 0) ring = [lips[0], lips[1], 14];
-  const r = share(pour), fu = r >= T.MONSTER_DRINK_FULL, hf = r >= T.MONSTER_DRINK_HALF;
   // #411 the height lines while the can is held: at his mouth's height minus TRICK_HEIGHTS; those the hole is above are lit
   let lines: { x0: number; x1: number; ys: number[]; lit: number } | null = null;
   if (pour.held && doneT < 0) {
@@ -229,7 +229,7 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
     pool: { k: poolOver ?? poolK, drain: pour.mouth > 0.05 },   // #413 the mouth as a cup: its level (eased) and whether it drains
     pouring: lastOut >= 0 && pour.t - lastOut < 0.25, splash: pour.caughtAt.length, flow: flowK(pour.a) * (pour.surge > 0 ? 1.4 : 1), pourV: pourSpeed(pour), surge: pour.surge > 0,
     pct, half: Math.round(T.MONSTER_DRINK_HALF * 100), full: Math.round(T.MONSTER_DRINK_FULL * 100),
-    verdict: doneT >= 0 ? [`${pct}%: ${fu ? 'FULL BOOST' : hf ? 'HALF A BOOST' : 'NO BOOST'}`, fu ? 'full' : hf ? 'half' : 'none', ...verdictWrap(trickLine(trick))] : null,   // #412: the Trick line wrapped inside the scene
+    verdict: doneT >= 0 ? drinkVerdict() : null,
     lines, trick: { pips, score: trick.score, live: trick.live, mult: trick.mult, height: trick.live ? (HEIGHT_WORDS[trick.height - 1] ? `${HEIGHT_WORDS[trick.height - 1]} x${trick.height}` : '') : '', tier: trick.tier, notch: trick.notch,
       calls: callView(calls) },
   };
@@ -241,7 +241,13 @@ function stepThrow(g: MonsterGame, dt: number) {
     clank: p => { if (clankCd <= 0) { sfx.clank(p); monsterClank(p); clankCd = 0.07; } },
     binDrop: () => sfx.binDrop(),
   });
-  if (toss.settled && tossDone < 0) { tossDone = 0; verdict = toss.inBin ? ({ swish: 'SWISH!', bank: 'BANK SHOT!', rim: 'IN OFF THE RIM' } as const)[tossStyle(toss)] : 'MISS. IT STAYS THERE.'; }
+  // #417 the throw ends on contact: the frame the outcome is decided (the can drops in below the bin's rim, or first lands outside
+  // it; a rim bounce plays on until one of those). Its verdict, the jingle at once; the rules FUEL_TOSS_CLOSE_SEC later.
+  if (tossDone < 0 && (toss.entered || toss.landing)) {
+    tossDone = 0; tossIn = !toss.landing; tossSty = tossStyle(toss);   // the style as it dropped in (a touch of the inner wall below the rim after that is not a rim)
+    verdict = tossIn ? ({ swish: 'SWISH!', bank: 'BANK SHOT!', rim: 'IN OFF THE RIM' } as const)[tossSty] : 'MISS. IT STAYS THERE.';
+    pace('contact'); fuelMusicResult();   // #409 the jingle (#417: on contact)
+  }
   if (toss.landing && !roll) { roll = planMiss(visitPile, toss.landing, nextPileId(S.g.floorCans)); rollT = 0; rattleAt = 0.12; }
   if (roll) {
     rollT += dt; lastRoll = rollAt(roll, rollT);
@@ -251,11 +257,11 @@ function stepThrow(g: MonsterGame, dt: number) {
   }
   if (tossDone >= 0) {
     tossDone += dt;
-    const wait = Math.max(1.2, roll ? roll.T + 0.4 : 0);
-    if (tossDone > wait && g.stage === 'toss') {
-      const p = tossPoses(toss); tossRes = { inBin: toss.inBin, style: tossStyle(toss) };
-      monsterTossed(p.bin, roll ? [...visitPile, roll.rest] : S.g.floorCans, toss.inBin, tossStyle(toss));
-      fuelMusicResult();   // #409 the jingle
+    if (tossDone > T.FUEL_TOSS_CLOSE_SEC && g.stage === 'toss') {
+      settleUnseen();   // a miss's roll is planned already (its rest is what is kept); the bin's cans settle unseen
+      tossRes = { inBin: tossIn, style: tossSty };
+      pace('close');
+      monsterTossed(tossPoses(toss).bin, roll ? [...visitPile, roll.rest] : S.g.floorCans, tossIn, tossSty);
     }
   }
   const quarter = (a: number) => (((Math.round((a + Math.PI / 2) / (Math.PI / 2))) % 4) + 4) % 4;
@@ -286,8 +292,25 @@ function stepThrow(g: MonsterGame, dt: number) {
   return {
     cans, hand, held, dots, ring, ready: !toss.thrown && !aim && tossDone < 0,
     thrown: th ? [th[0], th[1], quarter(toss.thrown!.a), th[2], toss.thrown!.y > BIN.top + 2 && inBinAt(toss.thrown!.x, toss.thrown!.y) ? 1 : 0] : null,
-    verdict: tossDone >= 0 ? [verdict, toss.inBin] : null, floor, live,
+    verdict: tossDone >= 0 ? [verdict, tossIn] : null, floor, live,
+    drinkVerdict: tossDone < 0 && (stageT.toss ?? 0) < T.FUEL_DRINK_VERDICT_SEC ? drinkVerdict() : null,   // #417 the drink's result, read on the way in
   };
+}
+
+/** The drink's verdict: its share and boost, then the Trick line wrapped inside the scene (#412). #417: shown as the can empties and,
+ *  the drink's hold now short, at the top of the throw step for its first FUEL_DRINK_VERDICT_SEC (the pour and the Trick pour stay
+ *  as they ended until the next drink). */
+function drinkVerdict() {
+  const r = share(pour), pct = Math.round(r * 100), fu = r >= T.MONSTER_DRINK_FULL, hf = r >= T.MONSTER_DRINK_HALF;
+  return [`${pct}%: ${fu ? 'FULL BOOST' : hf ? 'HALF A BOOST' : 'NO BOOST'}`, fu ? 'full' : hf ? 'half' : 'none', ...verdictWrap(trickLine(trick))];
+}
+// #417 the pace's log for the tests: each step's last action and each step's start, on the page's clock and the audio's
+let paceLog: [string, number, number][] = [];
+function pace(ev: string) { paceLog.push([ev, performance.now() / 1000, audioTime()]); if (paceLog.length > 200) paceLog.shift(); }
+/** #417 the rest of the throw where nobody sees it: the window has closed (or the try-out's card is up) 0.5 s after the contact, so
+ *  the bin's cans settle at once, at the physics' own step, before the rules keep their poses. */
+function settleUnseen() {
+  for (let i = 0; i < 60 * 8 && (!toss.settled || toss.bodies.some(b => !b.asleep)); i++) stepToss(toss, 1 / 60);
 }
 
 const STEP_NO: Record<MonsterGame['stage'], number> = { drawer: 1, grab: 2, open: 3, drink: 4, toss: 5 };
@@ -319,5 +342,6 @@ W.__lnPool = (k: number | null) => { poolOver = k; return k; };   // #413 the st
 W.__lnGulp = (v: number) => { pour.gulp = v; return v; };   // #404 the stills of his throat mid-gulp (the rules set it on each gulp and it falls back over a third of a second)
 W.__lnFluid = () => ({ air: inAir(pour), cap: T.MONSTER_MOUTH_CAP, trick: trick.score, left: pour.left, glugs: pour.glugs, gulps: pour.gulps, shown: pour.shown, gulpNow: pour.gulp, caughtNow: pour.caughtAt.length, pouringNow: pour.t - pour.lastOut < 0.1, t: pour.t, mouthFill: pour.mouth, mouth: drinkGeom(1).mouth, head: [...drinkGeom(1).face, ...drinkGeom(1).jaw], pose: drinkPose(1), off: DRINK_OFF, drunk: pour.drunk, inCan: inCan(pour), held: pour.held, a: pour.a, x: pour.x, y: pour.y, mx: MOUTH.x, my: MOUTH.y });
 W.__lnRoll = () => (roll ? { T: roll.T, t: rollT, rest: roll.rest, landing: toss.landing, frame: lastRoll } : null);
+W.__lnPace = () => paceLog.map(e => [...e]);
 W.__lnToss = () => ({ bodies: toss.bodies.length, thrown: toss.thrown ? { x: toss.thrown.x, y: toss.thrown.y, asleep: toss.thrown.asleep } : null, done: tossDone, verdict });
 W.__lnEb = () => ({ drawer, drawerTo, grabK, tab, popT, deskEdge: PK.ebMap.deskEdge(), drawerBox: PK.ebMap.drawerBox(), openCan: PK.ebMap.openCan(), handle: PK.ebMap.drawerHandle(drawer), cans: PK.ebMap.drawerCans(cansInDrawer()), spot: PK.ebMap.grabAt(1), tabAt: PK.ebMap.openTab(tab), drinkOff: drinkOff(), hand: tossScene(HAND[0], HAND[1]) });

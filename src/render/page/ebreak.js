@@ -1342,9 +1342,12 @@ function ebDrinkLive(s) {
   const kx = EBW - 66, ky = EBH - 22, dn = s.space ? 1 : 0;
   rectI(kx, ky + 2, 40, 13, P.s1); rectI(kx, ky + dn, 40, 12, dn ? P.s3 : P.s4); rectI(kx + 1, ky + 1 + dn, 38, 9, dn ? P.s4 : P.s5);
   text('Space', kx + 20, ky + 3 + dn, 'tiny', dn ? P.moon : P.s1, { align: 'c' }); text(dn ? 'tilting' : 'tilt', kx + 44, ky + 4, 'tiny', dn ? P.gold : P.u5);
-  if (s.verdict) { ebLabel(s.verdict[0], EBW / 2 - 60, 44, s.verdict[1] === 'full' ? P.gold : s.verdict[1] === 'half' ? P.copper : P.crimson); s.verdict.slice(2).forEach((ln, i) => ebLabel(ln, EBW / 2 - 60, 56 + i * 11, P.gold)); }   // #412: the Trick line comes wrapped (render/verdict.ts), each line inside the scene
+  if (s.verdict) drawDrinkVerdict(s.verdict);
   return C;
 }
+// the drink's verdict: its share in the boost's colour, the Trick line under it in gold (#412: it comes wrapped, render/verdict.ts, each
+// line inside the scene). #417: the same, at the top of the throw step for its first 2 s.
+function drawDrinkVerdict(v) { ebLabel(v[0], EBW / 2 - 60, 44, v[1] === 'full' ? P.gold : v[1] === 'half' ? P.copper : P.crimson); v.slice(2).forEach((ln, i) => ebLabel(ln, EBW / 2 - 60, 56 + i * 11, P.gold)); }
 // #399: the Trick pour's HUD, all in the can's colours (its acid ramp and plum) and gold; text from the atlas.
 // #411: a rank, not a second bar: "TRICK POUR" over the score, four can-shaped pips under it (plum, gold once that tier is banked, an acid
 // checker flickering while the live combo would reach it), the highest tier's name in gold beside them from the first tier; the live combo
@@ -1431,6 +1434,7 @@ function ebTossLive(s) {
   if (s.thrown && s.thrown[4]) sprBlitBin(F, 'st_closed', s.thrown[0], s.thrown[1], s.thrown[2], 0.88, s.thrown[3]);   // once it drops below the rim, in the bin
   else if (s.thrown && !live.length) sprBlit(F, 'st_closed', s.thrown[0], s.thrown[1], s.thrown[2], 0.88, 1);
   if (s.verdict) { ebLabel(s.verdict[0], EBW / 2 - measure(s.verdict[0], 'tiny') / 2, 40, s.verdict[1] ? P.g5 : P.crimson); }
+  else if (s.drinkVerdict) drawDrinkVerdict(s.drinkVerdict);   // #417: until the throw's own verdict
   if (s.floor > 0) ebLabel('on the floor: ' + s.floor, EBW - 8, EBH - 12, P.u5, 'r');
   return C;
 }

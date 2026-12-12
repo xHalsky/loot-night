@@ -178,6 +178,15 @@ the fall: from near the top it is about twice the mouth's width (about 70 px aga
 path from the hole now, its width the drops' spread, with the drops themselves on top. The framing shift is (-46, 45), not (-40, 45):
 at -40 the back of his head ran 1 px out of the picture. Holding Space the whole time close now reaches about 61% (was 50%).
 
+### #417, 0.298.0: cut on the action, the jingle on contact
+
+Built as the design chat's 12:33 entry: the holds 0.35 s (the can set down), 0.4 s (the pop), 0.35 s (the can empty); the drink's verdict at
+the top of the throw step for its first 2 s (gone once the throw's own verdict shows); the throw ends on contact (the can drops in below the
+bin's rim, or first lands outside it), the jingle on that frame, the window or the try-out's card 0.5 s later, the bin settled unseen. My
+calls: the style is frozen as it drops in (a later touch of the inner wall was a "rim" in about 6% of entries); the cabinet's top counts as
+landing (it already made a miss). `test/fuelpace.py`: 0.35 to 0.4 s from each last action, the jingle 0 ms from the contact. The rules and
+the sims unchanged.
+
 ### #416, 0.297.0: he swallows faster
 
 Built as the brief (2026-12-12 12:28, Issue 2): `MONSTER_SWALLOW` 8, everything else as 0.295.0 but the gulps: `MONSTER_GULP_MOUTHFUL` 6 (at 3 he

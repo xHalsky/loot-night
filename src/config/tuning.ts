@@ -141,6 +141,11 @@ export const T = {
   // higher. The RPG's and Excel's music hold silent under it (their own fade, MUSIC_FADE).
   FUEL_MUS_STING_DB: 6, FUEL_MUS_STING_HOLD: 0.6, FUEL_MUS_STING_BACK_SEC: 0.4, FUEL_MUS_HER_DB: 12, FUEL_MUS_HER_HOLD_SEC: 0.6, FUEL_MUS_HER_BACK_SEC: 0.5,
   FUEL_MUS_JINGLE_DB: 12, FUEL_MUS_SILENT_SEC: 8 * 60 / 140, FUEL_MUS_STOP_SEC: 0.02, FUEL_MUS_CUT_SEC: 0.2, FUEL_MUS_SAME_SEC: 0.15,
+  // #417 the break's pace (Paweł, 2026-12-12: each step cuts to the next almost the moment its last action is done): the hold after
+  // the can is set down (its settle bounce plays out), after the tab's pop (the pop and the first hiss), after the can is empty; the
+  // drink's verdict shows at the top of the throw step for its first FUEL_DRINK_VERDICT_SEC; the throw ends on contact (the can drops
+  // in below the bin's rim, or first lands outside it): the jingle then, the window or the try-out's card FUEL_TOSS_CLOSE_SEC later.
+  FUEL_HOLD_GRAB_SEC: 0.35, FUEL_HOLD_OPEN_SEC: 0.4, FUEL_HOLD_DRINK_SEC: 0.35, FUEL_DRINK_VERDICT_SEC: 2, FUEL_TOSS_CLOSE_SEC: 0.5,
   FUEL_FIZZ_RATE: 8, FUEL_FIZZ_FULL: 0.6, FUEL_FIZZ_DENSE: [0.6, 0.9] as [number, number], FUEL_FIZZ_RATE2: 1.07, FUEL_FIZZ_SMOOTH: 0.15,
   MONSTER_TOSS_PULL: 62,          // the slingshot's reach, throw px (#397: was PULL_MAX in fuelPhysics.ts)
   MONSTER_TOSS_LAUNCH: 17,        // its strength: px/s per px pulled (#397: was LAUNCH 13. At 13 a full pull already reaches the far wall from the new hand, but bank shots almost vanish (2 of 1,537 pulls); 17 brings them back to the old count, test/toss.ts)

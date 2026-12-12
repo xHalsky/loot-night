@@ -304,8 +304,8 @@ she leaves).
 
 **Its music** (0.290.0, #409; `claude/loot-night-fuel-music.md`, Paweł 2026-12-12; `tools/sfx/fuel_music.py`, synthesised placeholders,
 not AI, `own/` replaces them by name): Arena's loop (140 bpm, D minor) from the break opening, seamless; a Trick pour tier's 8-bit stinger when
-its bonus is banked (once a tier a pour; two banked together play only the higher); the jingle when the thrown can comes to rest (the
-result: the try-out's end card; in a night the window closes then and the jingle plays over the desk). The loop stops at the jingle's silent
+its bonus is banked (once a tier a pour; two banked together play only the higher); the jingle the moment the thrown can lands (0.298.0,
+#417: in the bin or on the floor, see the pace below; the try-out's end card and, in a night, the window closing 0.5 s after it). The loop stops at the jingle's silent
 beat (`FUEL_MUS_SILENT_SEC`, 3.43 s in, over 20 ms). AGAIN, BACK, Esc or closing the break any other way cut it all over 0.2 s; AGAIN starts the
 loop from its top. The loop dips 6 dB under a stinger (60% of its length, back over 0.4 s), 12 dB under the jingle, and 12 dB under her steps
 and her voice (held 0.6 s past each, so a walk is one dip; back over 0.5 s): her footsteps are the warning and nothing here hides them. While
@@ -324,6 +324,21 @@ perspective (`render/page/ebreak.js`). The cursor does the handling (the game's 
 CSS cursor); he appears only in the drink. The rules are `systems/monster.ts`, the physics `systems/fuelPhysics.ts`
 (unchanged by the new look); `ui/monsterScene.ts` keeps each step's input and hands the renderer a view of it, and
 the renderer's cameras say where things are on screen (`PK.ebMap`).
+
+**Its pace** (0.298.0, #417; Paweł 2026-12-12: the break must feel snappy): each step cuts to the next almost the moment its last
+action is done. The drawer on its thunk; the grab `FUEL_HOLD_GRAB_SEC` (0.35 s) after the can is set down (its settle bounce plays
+out); the open `FUEL_HOLD_OPEN_SEC` (0.4 s) after the tab's pop (the pop and the first hiss); the drink `FUEL_HOLD_DRINK_SEC` (0.35 s)
+after the can is empty. The drink's verdict (its share and boost, the Trick line) shows as it empties and at the top of the throw step
+for its first `FUEL_DRINK_VERDICT_SEC` (2 s), until the throw's own verdict. **The throw ends on contact**: the frame the can drops in
+below the bin's rim, or first lands outside it (the floor, or coming down onto the cabinet's top); a rim bounce plays on until one of
+those. Its verdict (SWISH!, BANK SHOT!, IN OFF THE RIM, MISS) and the jingle come on that frame; `FUEL_TOSS_CLOSE_SEC` (0.5 s) later
+the window closes (in a night) or the try-out's card comes. Unseen, the bin's cans settle at once and a miss's planned roll is kept at
+its rest. The style is the one it dropped in with: a touch of the inner wall below the rim after that does not make it a rim shot
+(it did before, in about 6% of entries). Measured in Chrome (`test/fuelpace.py`): 0.35 to 0.4 s from each last action to the next
+step, the jingle 0 ms from the contact on the audio clock.
+- **Rejected:** the old holds (0.75 s, 1.15 s, 1.3 s, and the throw's up to 2 s after it settled: Paweł, too long); waiting for the
+  thrown can to come to rest before the result (the jingle then trailed the landing).
+
 1. **Drawer** (from above the desk's front edge: the mouse mat and a black gaming mouse, the keyboard's corner, a
    receipt, coins, the white mug, the ring stains on his spot; the pedestal's two drawers; the floor's planks, cables,
    a power strip). Press anywhere below the desk's front edge and drag toward you (0.279.0, #396: every step's zone is
