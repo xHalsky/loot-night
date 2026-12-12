@@ -20,6 +20,7 @@ import {
 } from '../systems/fuelPhysics';
 import { sfx, fuelFizz, fuelMusicSting } from './audio';
 import { fuelMusicResult } from './fuelMusic';
+import { verdictWrap } from '../render/verdict';
 import { type CallStream, newCallStream, callPush, callTick, callView } from '../render/trickCalls';
 import { planMiss, rollAt, nextPileId, trimPile, planeFrame, type Roll, type CanFrame, type PileCan } from '../systems/pile';
 
@@ -225,7 +226,7 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
     throatK: { slide: T.MONSTER_THROAT_SLIDE_SEC, riv: T.MONSTER_RIVULET_SEC, w0: T.MONSTER_RIVULET_PX[0], w1: T.MONSTER_RIVULET_PX[1] },
     pouring: lastOut >= 0 && pour.t - lastOut < 0.25, splash: pour.caughtAt.length, flow: flowK(pour.a) * (pour.surge > 0 ? 1.4 : 1), pourV: pourSpeed(pour), surge: pour.surge > 0,
     pct, half: Math.round(T.MONSTER_DRINK_HALF * 100), full: Math.round(T.MONSTER_DRINK_FULL * 100),
-    verdict: doneT >= 0 ? [`${pct}%: ${fu ? 'FULL BOOST' : hf ? 'HALF A BOOST' : 'NO BOOST'}`, fu ? 'full' : hf ? 'half' : 'none', trickLine(trick)] : null,
+    verdict: doneT >= 0 ? [`${pct}%: ${fu ? 'FULL BOOST' : hf ? 'HALF A BOOST' : 'NO BOOST'}`, fu ? 'full' : hf ? 'half' : 'none', ...verdictWrap(trickLine(trick))] : null,   // #412: the Trick line wrapped inside the scene
     lines, trick: { pips, score: trick.score, live: trick.live, mult: trick.mult, height: trick.live ? (HEIGHT_WORDS[trick.height - 1] ? `${HEIGHT_WORDS[trick.height - 1]} x${trick.height}` : '') : '', tier: trick.tier, notch: trick.notch,
       calls: callView(calls) },
   };

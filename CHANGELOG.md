@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.293.0 (2026-12-12)
+
+Goblin Fuel drink: the end verdict's second line ran off the scene (#412; found by the design chat on 0.289.0). View only: the seeded sims
+byte for byte the same.
+
+- The Trick pour's line started at the scene's middle (x 136) and, with all four tiers, ran to x 385 of 392, under the glass. It now wraps
+  inside the scene (`render/verdict.ts`): when too long it breaks after the score's sentence ("TRICK POUR 10,050: GOBLIN MODE." / "Hush, Sharp
+  ears, Wired, Lucky can."), then by words, never past x 326 (clear of the glass from 359 and its HALF and FULL names). Words unchanged.
+- **Checked:** new `test/verdict.ts` (six-figure and real scores at every tier: every line inside, words unchanged, at most 3 lines; the
+  longest ends at x 263); stills x2 and x3 of a real pour's GOBLIN MODE verdict (`docs/review/goblin-fuel/verdict_goblin_x2.png`, `_x3`).
+
 ## 0.292.0 (2026-12-12)
 
 Goblin Fuel drink's HUD: him left, IN YOU on the glass, the Trick pour as a rank, the height lines (#411; Paweł 2026-12-12 09:47, 10:19,

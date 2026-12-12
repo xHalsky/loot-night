@@ -52,7 +52,7 @@ async def main():
             if (pct >= 0.6 && marks.half == null && !pend.includes('half')) pend.push('half');
             if (f.shown / n0 >= 0.85 && marks.full == null && !pend.includes('full')) pend.push('full');
             himMax = Math.max(himMax, window.__lootnight.pk.ebMap.mouthStats().himX1);
-            if (f.inCan === 0 && tt > 3) { marks.queuedAtEmpty = window.__lnTrick().queued; if (window.__lnTrick().tier > tier) { tier = window.__lnTrick().tier; pend.push('tier' + tier); } for (let j = 0; j < 60; j++) { await new Promise(r => requestAnimationFrame(r)); if (j % 2 === 0 || pend.length) { const ix = grab(); for (const m of pend) marks[m] = ix; pend.length = 0; } } break; }
+            if (f.inCan === 0 && tt > 3) { marks.queuedAtEmpty = window.__lnTrick().queued; if (window.__lnTrick().tier > tier) { tier = window.__lnTrick().tier; pend.push('tier' + tier); } for (let j = 0; j < 60; j++) { await new Promise(r => requestAnimationFrame(r)); if (j % 2 === 0 || pend.length) { const ix = grab(); for (const m of pend) marks[m] = ix; pend.length = 0; if (j === 20 || j === 36) marks["end" + j] = ix; } } break; }
           }
           if (down) key('keyup');
           return { frames: out, marks, himMax, glassX0: window.__lootnight.pk.ebMap.mouthStats().glassX0 };

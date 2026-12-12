@@ -1305,7 +1305,7 @@ function ebDrinkLive(s) {
   const kx = EBW - 66, ky = EBH - 22, dn = s.space ? 1 : 0;
   rectI(kx, ky + 2, 40, 13, P.s1); rectI(kx, ky + dn, 40, 12, dn ? P.s3 : P.s4); rectI(kx + 1, ky + 1 + dn, 38, 9, dn ? P.s4 : P.s5);
   text('Space', kx + 20, ky + 3 + dn, 'tiny', dn ? P.moon : P.s1, { align: 'c' }); text(dn ? 'tilting' : 'tilt', kx + 44, ky + 4, 'tiny', dn ? P.gold : P.u5);
-  if (s.verdict) { ebLabel(s.verdict[0], EBW / 2 - 60, 44, s.verdict[1] === 'full' ? P.gold : s.verdict[1] === 'half' ? P.copper : P.crimson); if (s.verdict[2]) ebLabel(s.verdict[2], EBW / 2 - 60, 56, P.gold); }
+  if (s.verdict) { ebLabel(s.verdict[0], EBW / 2 - 60, 44, s.verdict[1] === 'full' ? P.gold : s.verdict[1] === 'half' ? P.copper : P.crimson); s.verdict.slice(2).forEach((ln, i) => ebLabel(ln, EBW / 2 - 60, 56 + i * 11, P.gold)); }   // #412: the Trick line comes wrapped (render/verdict.ts), each line inside the scene
   return C;
 }
 // #399: the Trick pour's HUD, all in the can's colours (its acid ramp and plum) and gold; text from the atlas.

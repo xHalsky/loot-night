@@ -424,7 +424,8 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    bonus comes when banked points reach it, real life only: SIP Hush (this break's coughs and clanks make no Noise from
    then), GULP Sharp ears (her footsteps 2 s earlier and 1.5x louder for 3 real minutes), CHUG Wired (no microsleep for
    the rest of the night), GOBLIN MODE Lucky can (a can into the drawer if it has room). The end card's line and a
-   toast: "TRICK POUR 18,240: CHUG. Hush, Sharp ears, Wired." Never RPG loot or gold; never the boost or the crash.
+   toast: "TRICK POUR 18,240: CHUG. Hush, Sharp ears, Wired." In the drink's end verdict the line wraps inside the scene, clear of the
+   glass (0.293.0, #412; `render/verdict.ts`): too long, it breaks after the score's sentence, then by words. Never RPG loot or gold; never the boost or the crash.
 5. **Toss**: from his chair, turned round, at the bin's depth (0.284.0, #401: the eye 85 cm up, 9 degrees down, f 330, so there is
    floor round the bin; #397's flat stage was 45 cm up, 1 degree down): a dark corner (the window and blinds, a radiator, a low
    cabinet with a plant, a little castle and game boxes, a dragon-eye poster), the mesh bin, last nights' misses lying about it.
