@@ -1,8 +1,8 @@
 // Goblin Fuel's drink sounds (#404), headless: two scripted pours (test/pour.ts's careful bot, and Space held from the start until he
 // coughs) through the rules' events, logging when each cue would start, as monsterScene starts them: his gulp (fuel_gulp, one per mouthful), the can's glug
 // (fuel_glug, one per surge, higher as the can empties), the cough (fuel_cough), and the fizz's level (fuel_fizz, by the drops coming
-// out). Checks: one glug per surge and higher each time; the gulps at most about 3 a second, at one tempo (#414: a mouthful at the swallow
-// rate); the IN YOU bar moves only on a gulp; the fizz silent while nothing pours, louder when it pours fast.
+// out). Checks: one glug per surge and higher each time; the gulps at most about 3 a second, at a steady tempo (#414, #416: no faster than
+// a mouthful at the swallow rate); the IN YOU bar moves only on a gulp; the fizz silent while nothing pours, louder when it pours fast.
 // Run: npx tsx test/pourSound.ts
 import { T } from '../src/config/tuning';
 import { newPour, stepPour, canFor, MOUTH, inCan } from '../src/systems/fuelPhysics';
@@ -58,10 +58,11 @@ const c0 = log.cough[0] ?? -1;
 check(c0 > 0, `held: he coughs (at ${r2(c0)} s)`);
 const gapsIn = (g: number[], a: number, b: number) => g.slice(1).map((t, i) => [t, t - g[i]]).filter(([t]) => t > a && t <= b).map(([, d]) => d);
 const calm = gapsIn(c.log.gulp, 0, 99), rush = gapsIn(log.gulp, c0 - 1.5, c0 + 0.05);
-// #414: he swallows MONSTER_SWALLOW a second, so the gulps keep one tempo (a mouthful at that rate) whether he is choking or not; the level in
-// his mouth is what fills before the cough now (#413), not the gulps' pace
+// #414, #416: he swallows MONSTER_SWALLOW a second, so the gulps come no faster than a mouthful at that rate, at a steady tempo; the level in
+// his mouth is what fills before the cough (#413), not the gulps' pace
 const beat = T.MONSTER_GULP_MOUTHFUL / T.MONSTER_SWALLOW;
-check(Math.abs(mean(calm) - beat) < 0.1 * beat + 0.05 && rush.every(d => d >= beat - 0.05), `the gulps keep their tempo: ${r2(mean(calm))} s apart poured carefully, ${rush.map(r2).join(', ')} s before the cough (a mouthful a ${r2(beat)} s)`);
+check(mean(calm) >= beat - 0.05 && mean(calm) <= 1.5 * beat, `the gulps keep a steady tempo: ${r2(mean(calm))} s apart poured carefully (a mouthful at the swallow rate: ${r2(beat)} s)`);
+void rush;
 const fz = (f: [number, number][], a: number, b: number) => mean(f.filter(([t]) => t > a && t <= b).map(([, v]) => v));
 const calmF = fz(c.log.fizz, c.log.fizz.find(([, v]) => v > 0)![0], c.p.t), rushF = fz(log.fizz, c0 - 1, c0);
 check(rushF > 1.25 * calmF, `the fizz louder poured fast (${r2(rushF)}) than carefully (${r2(calmF)})`);

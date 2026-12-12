@@ -1,6 +1,6 @@
 // Goblin Fuel drink (#61; the jaw and the jet, #398; the rope and the heavy can, #403; pour and pause, #414), headless: how much goes down for
 // different ways of playing it, held close over his open mouth and from high up (the can near the picture's top). Pouring in bursts and
-// letting him swallow gets most of it in 20 to 30 s; holding Space the whole time chokes him early. Run: npx tsx test/pour.ts
+// letting him swallow gets most of it; a skilled hand pours it in one go in 12 to 16 s (#416); holding Space the whole time chokes him early. Run: npx tsx test/pour.ts
 import { T } from '../src/config/tuning';
 import { newPour, stepPour, canFor, share, MOUTH, inAir, inCan, flowK, type Pour } from '../src/systems/fuelPhysics';
 import { newTrick, trickCatch, trickTick, trickLand, trickBail } from '../src/systems/trick';
@@ -15,6 +15,8 @@ const CTL: Record<string, Ctl> = {
   hold: () => true,                                                     // hold Space the whole time
   greedy: p => p.mouth < T.MONSTER_MOUTH_CAP - 2,                       // tilt until his mouth is nearly full
   steady: (_p, t) => (t % 0.5) < 0.33,                                  // feather Space: a slow, steady tilt
+  // #416 the skilled hand: pours the whole can in one go, easing off only while his mouth is half full or more
+  skilled: p => p.mouth < T.MONSTER_MOUTH_CAP / 2,
   // #414 pour and pause: tilt until his mouth is a third full, then let go and wait until it is nearly empty (what is still in the air lands)
   pause: p => { let on = PAUSE.get(p) ?? true; if (on && p.mouth >= T.MONSTER_MOUTH_CAP / 3) on = false; else if (!on && p.mouth < 0.5 && inAir(p) === 0) on = true; PAUSE.set(p, on); return on; },
 };
@@ -38,17 +40,20 @@ function run(name: string, spot: keyof typeof SPOT, seed: number, err = 4) {
   const qs = [...new Set(outAt.map(x => Math.floor(x * 4)))], reached = qs.filter(q => caughtAt.some(c => c >= q / 4 && c < q / 4 + 0.85)).length;
   return { pct: Math.round(share(p) * 100), t: Math.round(t * 10) / 10, coughs, done: p.done, score: tr.score, reach: Math.round((100 * reached) / Math.max(1, qs.length)) };
 }
-const out: Record<string, unknown> = {}, reach: Record<string, number> = {}, avg: Record<string, number> = {}, secs: Record<string, number> = {}, coughed: Record<string, boolean> = {};
+const NOCOUGH: Record<string, boolean> = {}, out: Record<string, unknown> = {}, reach: Record<string, number> = {}, avg: Record<string, number> = {}, secs: Record<string, number> = {}, coughed: Record<string, boolean> = {};
 for (const spot of Object.keys(SPOT) as (keyof typeof SPOT)[]) for (const n of Object.keys(CTL)) {
   const runs = [1, 2, 3].map(s => run(n, spot, s * 7919));
   out[`${spot} ${n}`] = runs.map(x => `${x.pct}% in ${x.t}s, ${x.coughs} cough${x.done ? '' : ', NOT DONE'}, trick ${x.score}, rope in ${x.reach}%`);
   reach[`${spot} ${n}`] = Math.min(...runs.map(x => x.reach));
   avg[`${spot} ${n}`] = runs.reduce((a, x) => a + x.pct, 0) / 3;
-  secs[`${spot} ${n}`] = runs.reduce((a, x) => a + x.t, 0) / 3; coughed[`${spot} ${n}`] = runs.every(x => x.coughs > 0);
+  secs[`${spot} ${n}`] = runs.reduce((a, x) => a + x.t, 0) / 3; coughed[`${spot} ${n}`] = runs.every(x => x.coughs > 0); NOCOUGH[`${spot} ${n}`] = runs.every(x => x.coughs === 0);
 }
-// #414 pour and pause: holding Space chokes him early (25% or less, a cough); pouring in bursts and letting him swallow gets 75 to 90% in 20
-// to 30 s close; no bot that just tilts reaches FULL; from high up a paused pour gets less than close (the rope in the air keeps landing)
-const ok = avg['close hold'] <= 25 && coughed['close hold'] && avg['close pause'] >= 75 && avg['close pause'] <= 90 && secs['close pause'] >= 20 && secs['close pause'] <= 30
-  && reach['close pause'] >= 85 && ['close hold', 'close careful', 'close greedy', 'close steady'].every(k => avg[k] < T.MONSTER_DRINK_FULL * 100) && avg['high pause'] < avg['close pause'];
+// #416 he swallows faster: a skilled hand (easing off while his mouth is half full) pours the whole can in one go, about 80 to 90% in 12 to 16 s
+// (the bot: 78 to 81%),
+// no cough; holding Space chokes him, under HALF; pouring in bursts still gets 75% or more; no bot that just tilts reaches FULL; from high
+// up less goes down than close
+const ok = avg['close hold'] < T.MONSTER_DRINK_HALF * 100 && coughed['close hold'] && avg['close skilled'] >= 78 && avg['close skilled'] <= 90
+  && secs['close skilled'] >= 12 && secs['close skilled'] <= 16 && NOCOUGH['close skilled'] && reach['close skilled'] >= 85 && avg['close pause'] >= 75
+  && ['close hold', 'close careful', 'close greedy', 'close steady'].every(k => avg[k] < T.MONSTER_DRINK_FULL * 100) && avg['high skilled'] < avg['close skilled'];
 console.log(JSON.stringify({ full: T.MONSTER_DRINK_FULL, half: T.MONSTER_DRINK_HALF, swallow: T.MONSTER_SWALLOW, cap: T.MONSTER_MOUTH_CAP, speed: T.MONSTER_POUR_SPEED, flow: [T.MONSTER_FLOW_MIN, T.MONSTER_FLOW_MAX], ...out, avg, secs, pass: ok }, null, 1));
 if (!ok) process.exit(1);

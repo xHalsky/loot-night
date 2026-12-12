@@ -20,7 +20,8 @@ async def drive(pg, mode):
         if t0 is None: t0 = f['t']
         tt = f['t'] - t0
         cx, cy = can_for(mx, my - 20, max(f['a'], 1.2)); await pg.mouse.move(*sc(cx + off[0], cy + off[1]))
-        if mode == 'pause':
+        if mode == 'skilled': on = f['mouthFill'] < f['cap'] / 2   # #416 one go, easing off while his mouth is half full
+        elif mode == 'pause':
             if on and f['mouthFill'] >= f['cap'] / 3: on = False
             elif not on and f['mouthFill'] < 0.5 and f['air'] == 0: on = True
         want = on and f['held'] and f['inCan'] > 0
@@ -39,7 +40,7 @@ async def main():
     os.makedirs(OUT, exist_ok=True)
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-        for mode in (sys.argv[1:] or ['pause', 'hold']):
+        for mode in (sys.argv[1:] or ['skilled', 'pause', 'hold']):
             pg = await b.new_page(viewport={'width': 640 * K, 'height': 360 * K})
             await pg.goto('file://' + os.path.abspath('dist/index.html') + '?fuel'); await pg.wait_for_timeout(1500)
             await pg.evaluate(EV, "n.game.stage='drink'; n.game.opened=true; 0"); await pg.wait_for_timeout(900)

@@ -121,10 +121,11 @@ export const T = {
   MONSTER_GLUG_SLOW: 0.75, MONSTER_GLUG_FAST: 0.45, MONSTER_GLUG_SEC: 0.15, MONSTER_GLUG_BOOST: 2.2, MONSTER_GLUG_SPEED: 1.35,
   MONSTER_CAN_SPRING: 11, MONSTER_CAN_DAMP: 0.55, MONSTER_SWAY_PX: [2, 4] as [number, number], MONSTER_SWAY_HIGH: 160, MONSTER_SWAY_SEC: 1.15,
   // #414 pour and pause (2026-12-12): he swallows slowly and his mouth is small, so the drink is poured in bursts: was 30 and 14
-  MONSTER_SWALLOW: 3.5, MONSTER_MOUTH_CAP: 8,   // particles per second he can swallow; what fits in his mouth before it spills
+  // #416 (2026-12-12 12:22): he swallows faster (3.5 -> 8), so a skilled hand pours the whole can in one go, easing off now and then
+  MONSTER_SWALLOW: 8, MONSTER_MOUTH_CAP: 8,   // particles per second he can swallow; what fits in his mouth before it spills
   // #404 a gulp per mouthful: he swallows this many drops a gulp (at MONSTER_SWALLOW a second, at most 3 gulps a second), or what is
   // left in his mouth once nothing has come in for MONSTER_GULP_FLUSH_SEC. The IN YOU bar steps on each gulp.
-  MONSTER_GULP_MOUTHFUL: 3, MONSTER_GULP_FLUSH_SEC: 0.4,   // #414: 3 (was 10), so the gulps keep their tempo at the slower swallow
+  MONSTER_GULP_MOUTHFUL: 6, MONSTER_GULP_FLUSH_SEC: 0.4,   // #416: 6 (3 at 0.295.0's slower swallow, 10 before), a gulp about every 0.75 s
   // #413 the mouth as a cup (view only): the level in his mouth eases over about MONSTER_POOL_EASE_SEC; while a drop was caught within
   // MONSTER_INFLOW_SEC the stream runs on from the rope's end into the pool (a MONSTER_FILM_PX film along the jaw if it lands there first);
   // the tongue shows only while the jaw is open MONSTER_TONGUE_OPEN or more; the scene keeps at most MONSTER_CATCH_VIEW_CAP catches

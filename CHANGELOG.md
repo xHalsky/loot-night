@@ -3,6 +3,29 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.297.0 (2026-12-12)
+
+Goblin Fuel drink: he swallows faster (#416; Paweł 2026-12-12 12:22, brief 12:28). Gameplay change in the drink; the seeded sims byte for byte
+the same (the sim bot never pours).
+
+- **Paweł decided:** the drink in his mouth drains faster; the pauses between pours were too long and the minigame dragged. A skilled player
+  pours the whole can in one go, only letting up here and there.
+- **Numbers:** `MONSTER_SWALLOW` 3.5 -> 8 (the brief's value); `MONSTER_GULP_MOUTHFUL` 3 -> 6 (my call: at 3 he gulped 2.7 times a second, close
+  to the #404 cap; at 6 at most one every 0.75 s). The cap (8), the tilt back (2.0), `TRICK_LAND_SEC` (5) and the step's line as 0.295.0.
+- **`test/pour.ts` before and after** (seeds 1 to 3; share, seconds, coughs, Trick score; the skilled bot is new, measured on 0.296.0 too):
+  - close: skilled 74% 21 s 0 to 1 coughs 3,658 -> **80% 13 s no cough 6,042**; in bursts 80% 28.5 s 6,158 -> 83% 18.7 s 6,450; careful 60% 15.5 s
+    2,667 -> 75% 14.2 s 5,425; greedy 63% 16.1 s 683 -> 70% 9.5 s 4,725; feathered 35% 22 s 92 -> 61% 20.6 s 483; **holding Space 19% 6 s 117 -> 30%
+    4.7 s 292**, a cough.
+  - high: skilled 30% 10 s 125 -> 41% 8 s 775; in bursts 31% 12 s 200 -> 43% 8.6 s 350; careful 55% 14.7 s 675 -> **82% 13.1 s 5,917**; greedy 31%
+    -> 40%; feathered 34% -> 59%; holding Space 18% -> 25%.
+  - The test's targets now: holding Space under HALF with a cough; a skilled close pour about 80 to 90% (the bot's lower bound 78%: it averages
+    79.7, 78, 80 and 81) in 12 to 16 s with no cough; in bursts 75% or more; no bot that just tilts reaches FULL; from high up less than close.
+- **In Chrome** (`test/scripts/gf_pause.py`, the real mouse and Space): skilled 78% in 13.6 s of game time, Trick 5,750, no cough
+  (`docs/review/goblin-fuel/pause_skilled_x2.gif`); in bursts 76% in 17.6 s (`pause_pause_x2.gif`); holding Space 29%, a cough (`pause_hold_x2.gif`).
+- **Tests:** `test/pourSound.ts`'s tempo check is now "no faster than a mouthful at the swallow rate, steady" (the careful pour's gulps 0.96 s
+  apart against 0.75 s). `test/gfdrink.py` (70 and 61% close, 44 and 49% high), `test/fuelsound.py`, `test/fueltry.py` (?fuel) pass. `npx tsc` clean;
+  `npm test` 86 of 86.
+
 ## 0.296.0 (2026-12-12)
 
 Goblin Fuel drink: the pool tops out at the lowest point of the mouth's rim (#415; Paweł 2026-12-12 12:22, brief 12:28). View only: the seeded

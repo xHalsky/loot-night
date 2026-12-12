@@ -178,6 +178,13 @@ the fall: from near the top it is about twice the mouth's width (about 70 px aga
 path from the hole now, its width the drops' spread, with the drops themselves on top. The framing shift is (-46, 45), not (-40, 45):
 at -40 the back of his head ran 1 px out of the picture. Holding Space the whole time close now reaches about 61% (was 50%).
 
+### #416, 0.297.0: he swallows faster
+
+Built as the brief (2026-12-12 12:28, Issue 2): `MONSTER_SWALLOW` 8, everything else as 0.295.0 but the gulps: `MONSTER_GULP_MOUTHFUL` 6 (at 3 he
+gulped 2.7 times a second, nearly the #404 cap of 3; at 6 at most one every 0.75 s). `test/pour.ts` has the skilled bot; the skilled target's
+lower bound is 78% (the bot averages 79.7: 78, 80, 81). The step's line is unchanged (flagged: a skilled pour is now one go with easing off,
+not bursts).
+
 ### #415, 0.296.0: the pool tops out at the brim
 
 Built as the brief (2026-12-12 12:28, Issue 1): the brim is the lower on screen of the mouth cavity's first and last points (his upper lip's
