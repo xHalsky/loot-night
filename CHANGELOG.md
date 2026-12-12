@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.288.0 (2026-12-12)
+
+The logo cue decoded once (#394; design chat 19:12). `loadBank()` loaded `title_logo` alone first (0.270.0) and again in the FIRST pass, so
+`soundStatus()` counted one decode too many and `test/sound.py`, `launch.py` and `hervoice.py` failed "every file decoded". The FIRST pass
+now skips it; it stays in FIRST (which keeps it out of the last pass). Load order unchanged: the logo, then the theme and the press, then
+the rest. No test changed. Sims byte for byte the same.
+
+Found on the way, their own Issues: #405 (two screenshot scripts look for windows that are gone), #406 (photoart.py and herwin.py fail in
+week-one flows), #407 (laplight.py, classgear.py, tutmonday.py change between runs). `prologue.py` and `title.py` are off #394's list.
+
 ## 0.287.0 (2026-12-12)
 
 Taunt shields Dutch (#377; Paweł's pick, 2026-12-11 19:09 and 19:40). Gameplay change.
