@@ -65,6 +65,8 @@ async def main():
                 report[(name, k)] = pct; print(f'  x{k} {name} (the hole {h} px over his mouth): {pct}% went down')
                 check(shot, f'x{k} {name}: a still mid-pour')
                 drawn = [m for m in inmouth if m['liquid'] > 0]
+                pooled = [m for m in inmouth if m['poolTop'] >= 0]
+                check(all(m['poolTop'] >= m['brim'] for m in pooled), f"x{k} {name}: no pool pixel above the brim (his jaw's tip, row {inmouth[0]['brim'] if inmouth else '?'}; {len(pooled)} frames with a pool, its highest row {min([m['poolTop'] for m in pooled], default='-')})")   # #415
                 check(len(drawn) >= 3 and all(m['outside'] == 0 and m['filled'] == 0 for m in inmouth), f"x{k} {name}: what goes in is drawn in the gap and only there ({len(drawn)} of {len(inmouth)} frames with a catch drew liquid in it; none outside, none over a tooth, the gap never in the old fill)")
             check(not errs, f'x{k} no page errors {errs[:2]}')
             await pg.close()

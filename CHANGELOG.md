@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.296.0 (2026-12-12)
+
+Goblin Fuel drink: the pool tops out at the lowest point of the mouth's rim (#415; Paweł 2026-12-12 12:22, brief 12:28). View only: the seeded
+sims and `test/pour.ts` byte for byte the same.
+
+- **Paweł decided:** the pool filled his whole mouth from lip to lip, which looks fake at his head's angle; it tops out where physics would let
+  it, level with the front tip of his lower jaw.
+- **Built:** the brim is the lower on screen of the opening's two front points, his upper lip's front and his lower jaw's tip (at his tilt the
+  jaw's tip, the scene's row 174); the pool fills only the gap at or below it, and what is in his mouth over what it holds maps onto that region,
+  so full puts the surface on the brim's row. Past full the existing overflow drops run over his lower lip as he coughs. Everything else from
+  0.294.0 unchanged.
+- **Checked:** `test/gfdrink.py`'s gap checks pass, and its new check: no pool pixel above the brim (the renderer reports the pool's top row;
+  at x2 and x3, close and high, the highest was row 174). Stills x2 and x3: `docs/review/goblin-fuel/cup_low_*`, `cup_half_*`, `cup_full_*`
+  (the level set with the view-only hook), `cup_over_*` (a real pour holding Space, his mouth at its cap); the GIF of a real pour into a full
+  mouth `cup_space_x2.gif`. The old `cup_high_*` and `cup_brim_*` stills are gone (they showed lip to lip). `npx tsc` clean.
+
 ## 0.295.0 (2026-12-12)
 
 Goblin Fuel drink: pour and pause (#414; Paweł 2026-12-12 10:25 to 10:51, brief 10:51). Gameplay change in the drink; the seeded sims byte for

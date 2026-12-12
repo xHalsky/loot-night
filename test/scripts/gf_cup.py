@@ -1,15 +1,15 @@
-# The mouth as a cup (#413): real pours with the mouse and Space in the try-out (?fuel); stills at x2 and x3 of the empty open mouth, a low
-# and a high level and the brim (the level set with __lnPool, view only, while it pours close), the stream landing on his jaw with nothing in
+# The mouth as a cup (#413; the brim at his jaw's tip, #415): real pours with the mouse and Space in the try-out (?fuel); stills at x2 and x3 of
+# the empty open mouth, a low level, half and full (the level set with __lnPool, view only, while it pours close), a real pour run over the brim, the stream landing on his jaw with nothing in
 # his mouth (the film), the closed mouth after the drink (no tongue); a GIF of a real pour holding Space close (no override: the level as the
 # rules have it). Reports the renderer's mouth numbers. No pass/fail (test/gfdrink.py has the checks). After `npm run build`.
-#   python3 test/scripts/gf_cup.py [empty low high brim film closed space]
+#   python3 test/scripts/gf_cup.py [empty low half full over film closed space]
 import asyncio, base64, io, math, os, sys
 from playwright.async_api import async_playwright
 from PIL import Image
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
 X = 74; OUT = 'test/shots/gf'
-WANT = sys.argv[1:] or ['empty', 'low', 'high', 'brim', 'film', 'closed', 'space']
-LEVEL = {'low': 0.3, 'high': 0.75, 'brim': 1.0, 'film': 0.0}
+WANT = sys.argv[1:] or ['empty', 'low', 'half', 'full', 'over', 'film', 'closed', 'space']
+LEVEL = {'low': 0.3, 'half': 0.5, 'high': 0.75, 'full': 1.0, 'film': 0.0}   # #415: full puts the surface on the brim's row (his jaw's tip)
 def can_for(hx, hy, a): return (hx - (12 * math.cos(a) + 40 * math.sin(a)), hy - (12 * math.sin(a) - 40 * math.cos(a)))
 async def main():
     os.makedirs(OUT, exist_ok=True)
@@ -37,7 +37,8 @@ async def main():
                         u = await pg.evaluate("()=>document.getElementById('fuelArea').toDataURL()")
                         frames.append(Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGB').crop((X + 46, 30, X + 446, 330)).resize((800, 600), Image.NEAREST))
                     want = (name == 'empty' and tt > 1.5) or (name in LEVEL and f['pouringNow'] and f['caughtNow'] > 0 and tt > 1.5) \
-                        or (name == 'closed' and tend is not None and tt - tend > 0.25)
+                        or (name == 'closed' and tend is not None and tt - tend > 0.25) \
+                        or (name == 'over' and f['mouthFill'] >= f['cap'] - 0.5 and f['pouringNow'])
                     if not shot and want and name != 'space':
                         shot = True; await pg.wait_for_timeout(30); ms = await pg.evaluate("()=>window.__lootnight.pk.ebMap.mouthStats()")
                         im = Image.open(io.BytesIO(await pg.screenshot())); x0, y0 = (X + 46) * k, 30 * k; im.crop((x0, y0, x0 + 400 * k, y0 + 300 * k)).save(f'{OUT}/cup_{name}_x{k}.png')

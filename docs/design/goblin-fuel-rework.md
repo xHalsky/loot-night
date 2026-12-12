@@ -178,6 +178,12 @@ the fall: from near the top it is about twice the mouth's width (about 70 px aga
 path from the hole now, its width the drops' spread, with the drops themselves on top. The framing shift is (-46, 45), not (-40, 45):
 at -40 the back of his head ran 1 px out of the picture. Holding Space the whole time close now reaches about 61% (was 50%).
 
+### #415, 0.296.0: the pool tops out at the brim
+
+Built as the brief (2026-12-12 12:28, Issue 1): the brim is the lower on screen of the mouth cavity's first and last points (his upper lip's
+front, his lower jaw's tip), rounded to a row; the pool counts and fills only gap pixels at or below it. `test/gfdrink.py` checks no pool pixel
+stands above it (the renderer reports the pool's top row and the brim's in `mouthStats`). At his tilt the brim is row 174 of the scene.
+
 ### #414, 0.295.0: pour and pause
 
 Built as the brief (Issue 5): `MONSTER_SWALLOW` 3.5, `MONSTER_MOUTH_CAP` 8, `MONSTER_GULP_MOUTHFUL` 3, the step's line. My calls, against the brief's

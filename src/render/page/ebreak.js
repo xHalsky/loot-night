@@ -768,7 +768,10 @@ function drawHim(F, th, open, t, pose) {
   // the sweat drop, on his temple
   const sd = headPt([-5.4, -10.6], th), sy = Math.round(sd[1] + ((t * 6) % 6 > 4.5 ? 1 : 0));
   spr(Math.round(sd[0]) - 1, sy - 2, ['.c.', 'ccc', 'cwc', '.c.'], { c: P.s6, w: P.moon });
-  return { lips: headPt([-10.2, -0.5], th), gape: JAW ? headPt([-6.5, -2.6], th) : null, throat: JAW ? headPt(JAW_HN, th) : null };   // #408 the throat: the mouth's corner at the jaw's hinge
+  // #415 the brim: the lower (on screen) of the opening's two front points, his upper lip's front and his lower jaw's tip (at his tilt the
+  // jaw's tip); liquid in his mouth never stands above it
+  let brim = null; if (JAW) { const cv = EB_MAP.mouthCav(th); brim = Math.round(Math.max(cv[0][1], cv[cv.length - 1][1])); }
+  return { lips: headPt([-10.2, -0.5], th), gape: JAW ? headPt([-6.5, -2.6], th) : null, throat: JAW ? headPt(JAW_HN, th) : null, brim };   // #408 the throat: the mouth's corner at the jaw's hinge
 }
 
 // ---------------------------------------------------------------- the liquid
@@ -902,7 +905,7 @@ function drawRope(F, hole, axis, v, air, pouring, flow, t, intoMouth = false) {
   }
 }
 // #408 liquid in his mouth: only inside the gap (the cavity's pixels), never on a tooth; over the tongue (drawn after it); acid ramp only
-const MOUTH_STATS = { liquid: 0, outside: 0, cav: 0, filled: 0, himX1: 0, glassX0: 0 };   // #411 also: his right-most pixel and the glass's left edge
+const MOUTH_STATS = { liquid: 0, outside: 0, cav: 0, filled: 0, himX1: 0, glassX0: 0, poolTop: -1, brim: -1 };   // #415 also: the pool's top row and the brim's   // #411 also: his right-most pixel and the glass's left edge
 function inGap(X, Y) { if (X < 0 || Y < 0 || X >= EBW || Y >= EBH) return false; const i = Y * EBW + X; return drawHim.MK[i] === 5 && !drawHim.TE.has(i); }
 const MOUTH_PUT = [];   // where the mouth's liquid went this frame (checked against the gap after the frame is drawn: MOUTH_STATS.outside)
 function mouthPut(X, Y, idx) { if (!inGap(X, Y)) return; putI(X, Y, idx); MOUTH_STATS.liquid++; MOUTH_PUT.push(Y * EBW + X); }
@@ -912,18 +915,21 @@ function drawSplash(F, at, n, t) {   // drops just caught: a little crown of aci
 // #413 the mouth as a cup: the gap's pixels filled from the lowest up to a level (k: what is in his mouth over what it holds, eased by the
 // scene; 1 = the brim), its flat surface with a moving highlight (a6 on a5), darker with depth (a5, a4, a3), a few bubbles rising, an a2
 // flicker at the throat's corner while it drains. Returns the surface's row (or null with nothing in it). Gap pixels only (mouthPut).
-function drawPool(F, throat, pool, t) {
+// #415: only the gap at or below the brim's row holds it (the lowest point of the opening's rim): full puts the surface on that row.
+function drawPool(F, throat, pool, t, brim = -1) {
   const MK = drawHim.MK, TE = drawHim.TE, rows = new Map(); let n = 0, yMax = -1;
-  for (let i = 0; i < EBW * EBH; i++) if (MK[i] === 5 && !TE.has(i)) { const y = (i / EBW) | 0; rows.set(y, (rows.get(y) || 0) + 1); n++; if (y > yMax) yMax = y; }
+  MOUTH_STATS.poolTop = -1; MOUTH_STATS.brim = brim;
+  for (let i = 0; i < EBW * EBH; i++) if (MK[i] === 5 && !TE.has(i)) { const y = (i / EBW) | 0; if (y < brim) continue; rows.set(y, (rows.get(y) || 0) + 1); n++; if (y > yMax) yMax = y; }
   const want = Math.round(clamp(pool.k) * n); if (!n || want <= 0) return null;
   let got = 0, top = yMax; while (top >= 0 && got < want) { got += rows.get(top) || 0; if (got >= want) break; top--; }
   for (let i = 0; i < EBW * EBH; i++) {
     if (MK[i] !== 5 || TE.has(i)) continue;
-    const y = (i / EBW) | 0, x = i - y * EBW; if (y < top) continue;
+    const y = (i / EBW) | 0, x = i - y * EBW; if (y < top || y < brim) continue;
     const d = y - top;
     const c = d === 0 ? ((x * 3 + Math.floor(t * 14)) % 11 < 3 ? EBX.a6 : EBX.a5) : d <= 2 ? EBX.a5 : d <= 5 ? EBX.a4 : EBX.a3;
     mouthPut(x, y, c);
   }
+  MOUTH_STATS.poolTop = top;
   const depth = yMax - top;
   if (depth >= 3) for (let b = 0; b < 3; b++) {   // a few bubbles rising from the bottom to the surface
     const ph = (t * (0.9 + 0.3 * b) + hash(b, 4, 61)) % 1, y = Math.round(yMax - 1 - ph * (depth - 1)), xs = [];
@@ -1324,7 +1330,7 @@ function ebDrinkLive(s) {
   const inflow = !!(newest && newest[2] < th.inflow && him.throat);
   drawRope(F, can.mouth, [Math.sin(s.phi), -Math.cos(s.phi)], s.pourV, s.air, s.pouring, s.flow || 0, s.t, inflow);
   // #413 the mouth as a cup: the pool, then the stream into it (the 0.289.0 slide and rivulet are gone)
-  const top = him.throat ? drawPool(F, him.throat, s.pool || { k: 0, drain: false }, s.t) : null;
+  const top = him.throat ? drawPool(F, him.throat, s.pool || { k: 0, drain: false }, s.t, him.brim ?? -1) : null;
   if (inflow) drawInflow(F, newest, top, him.throat, 2.5 + 1.5 * Math.min(1, (s.flow || 0) * 1.6), s.splash || 1, s.t, th.film);
   { let x1 = 0; const MK = drawHim.MK; for (let i = 0; i < EBW * EBH; i++) if (MK[i] && i % EBW > x1) x1 = i % EBW; MOUTH_STATS.himX1 = x1; MOUTH_STATS.glassX0 = EBW - 33; }
   { let cav = 0, filled = 0; const MK = drawHim.MK; for (let i = 0; i < EBW * EBH; i++) if (MK[i] === 5) { cav++; if (F.M[i] === M_DANGER && !F.S[i]) filled++; } MOUTH_STATS.cav = cav; MOUTH_STATS.filled = filled; MOUTH_STATS.outside = MOUTH_PUT.filter(i => MK[i] !== 5 || drawHim.TE.has(i)).length; }

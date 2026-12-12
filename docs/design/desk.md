@@ -375,7 +375,9 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    **The mouth as a cup** (0.294.0, #413; Paweł, 2026-12-12 10:25 to 10:51; view only; it replaced 0.289.0's slide into the throat): his
    open mouth is see-through (the gap between his jaws shows his room; the lit edge round it and the teeth stay). What goes in fills it
    like a cup and drains at the bottom: the gap's pixels fill from the lowest up to a level, what is in his mouth over what it holds
-   (`MONSTER_MOUTH_CAP`; the brim is full), eased over `MONSTER_POOL_EASE_SEC`; a flat surface with a moving highlight (`a6` on `a5`),
+   (`MONSTER_MOUTH_CAP`), eased over `MONSTER_POOL_EASE_SEC`. **It tops out at the brim** (0.296.0, #415; Paweł, 2026-12-12 12:22: lip to lip
+   looked fake at his tilt): the lowest point of the opening's rim, the lower of his upper lip's front and his lower jaw's tip (at his tilt the
+   jaw's tip); only the gap at or below that row holds it, and full puts the surface on that row; a flat surface with a moving highlight (`a6` on `a5`),
    darker with depth (`a5`, `a4`, `a3`), a few bubbles rising, an `a2` flicker at the throat's corner (the jaw's hinge) while it drains.
    While a drop went in within `MONSTER_INFLOW_SEC` the stream runs on from the rope's end straight down inside the gap at the rope's
    width into the pool, with a splash on its surface; meeting his jaw first it runs on as a `MONSTER_FILM_PX` film along the gap's floor
@@ -384,6 +386,7 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    the tongue, in the acid ramp. The tongue shows only on the gap's pixels and only while his jaw is open `MONSTER_TONGUE_OPEN` or more:
    as it closes the tongue goes. The aim is the whole open mouth.
    - **Rejected:** each caught drop sliding to the throat with a rivulet (0.289.0): inside the mouth it read as a string, not liquid in a cup.
+   - **Rejected:** the pool filling the whole gap from lip to lip (0.294.0 and 0.295.0).
    He swallows only `MONSTER_SWALLOW` (3.5) drops a second and his mouth holds
    `MONSTER_MOUTH_CAP` (8) (0.295.0, #414; were 30 and 14): pour faster and it fills to the brim and runs down his chin; enough of that at once is a cough (spray, Noise
    +`MONSTER_COUGH_NOISE`). His cheeks puff as his mouth fills ("mmf!"). **He gulps a mouthful at a time** (0.286.0, #404):

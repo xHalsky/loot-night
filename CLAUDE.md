@@ -46,7 +46,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/fuelsound.py        # the drink's sounds in Chrome: two real pours, the game's sound log against the rules' counts, a clip of each with its sound (docs/review/goblin-fuel/pour_sound_*.mp4)
     python3 test/fuelmusic.py        # Goblin Fuel's music (#409) in Chrome, the page's output recorded: a whole try (each tier's stinger once with the loop 6 dB down, the jingle's silent beat silent, the seam, AGAIN), a night (the RPG's music held, her steps duck 12 dB, the speaker); the clip docs/review/goblin-fuel/fuel_music_try_short.mp4
     python3 test/scripts/gf_throat.py  # into the throat (#408): close, high, onto his jaw, the empty open mouth; stills x2 and x3 and a GIF each, the renderer's mouth numbers (test/shots/gf/throat_*)
-    python3 test/scripts/gf_cup.py   # the mouth as a cup (#413): stills x2 and x3 of the empty mouth, a low and a high level, the brim, the film on his jaw, the closing mouth (no tongue); a GIF holding Space (test/shots/gf/cup_*)
+    python3 test/scripts/gf_cup.py   # the mouth as a cup (#413, the brim at his jaw's tip #415): stills x2 and x3 of the empty mouth, low, half and full, a real pour over the brim, the film on his jaw, the closing mouth (no tongue); a GIF holding Space (test/shots/gf/cup_*)
     python3 test/scripts/gf_rope.py  # the drink's rope in Chrome: close, high and from the scene's edge, stills x2 and x3 and a GIF each (test/shots/gf/rope_*)
     npx tsx test/routes.ts           # route choice: every feature and condition, the away pick (never a map)
     npx tsx test/positions.ts        # marching order and Hixx: front and back (#318), swaps, Hook and Shove, EXECUTE by position
