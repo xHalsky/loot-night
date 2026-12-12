@@ -77,6 +77,8 @@ export function plogExport() {
  * The events (n night, c clock, f floor, s seconds into the night are on every line):
  *   newgame; night {tries}; screen {name}
  *   run {start}; run_end {start, end, res: banked|wiped, why, items, gold, souls, kept}
+ *   run picks (RP5): rp_ready {waiting, earned, floor}; rp_offer {cards, n}; rp_pick {card, n, offer}; rp_skip {offer}; rp_reroll {offer};
+ *     rp_end {taken, earned, waiting, skips, rerolls}; rp_check {kind, woken}; rp_relic_offer {boss, cards}; rp_relic {boss, card}
  *   down {hero, k (the order in this run)}; wipe {cause, move, down, away, awaySec, kept}
  *   boss {id, floor, try}; boss_end {id, floor, try, res: win|wipe, sec}
  *   away {where: excel|phone|door|pc|game, sec, missed (skill casts ready and left, while away)}

@@ -4,6 +4,7 @@
 // a checkpoint start's picks; no card repeats a tree node or rule, a legendary, a set, a zone bonus or a blessing; the cards' effects;
 // the offers never touch the game's Math.random. npx tsx test/picks.ts
 (globalThis as any).localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+{ let t = 20261212; Math.random = () => { t = (t + 0x6d2b79f5) >>> 0; let x = Math.imul(t ^ (t >>> 15), t | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }   // the game's dice seeded: the effects' checks never flake
 import { T } from '../src/config/tuning';
 import { S, N, initialState, type Enemy } from '../src/core/state';
 import { startNight } from '../src/systems/night';
@@ -93,6 +94,7 @@ loseRun(); startRun(1);
 ok(rp().taken.length === 0 && rp().waiting === 0, 'wiped: the same');
 startRun(6); ok(rp().waiting === 2, 'a run from floor 6: 2 picks waiting');
 startRun(11); ok(rp().waiting === 4, 'a run from floor 11: 4 picks waiting');
+startRun(6); ok(rp().waiting === 0, 'a second run from floor 6 tonight: none (RP5: once a night a checkpoint, or banking and starting again farms them)');
 night(0); travelToDungeon(); startRun(6); ok(rp().waiting === 0, 'Monday from floor 6: none (no bar on Monday)');
 
 // ---- no card repeats an existing effect

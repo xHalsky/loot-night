@@ -378,6 +378,7 @@ export const T = {
   LOOT_NOPE_SEC: 0.5,             // a full bag's "nuh-uh" on the bag count
   LOOT_LF_DELAY_SEC: 0.35,        // Light Fingers takes a drop this long after it lands (you see it land first)
   BOT_PICK_SEC: [0.6, 1.5],       // the bots take a drop after a reaction this long while watching (test/sim.ts)
+  BOT_CARD_SEC: 3,                // run picks (RP5): the good bot reads the three cards this long before it takes one (the RPG holds, real life runs on)
   DROP_CHANCE: 0.26,              // each kill drops an item; elites always; bosses BOSS_DROPS. D1, D2 (#279): was 0.35 (an item every 1.3 s of combat; target every 3 to 5 s); 0.175 with encounters at 9 s gave every 4.2 s, with 10.7 s every 6.1 s
   // Gold on the floor (#219; Paweł: Diablo 1's gold): kills leave piles of coins, taken by hand like loot (a click,
   // Space, Light Fingers); they fly into the gold counter. A pile left drifts to the edge and is gone.

@@ -169,3 +169,20 @@ of the times it's offered, none over 60%. The playtest log: each offer, the pick
 - **My call:** the choice comes on the floor map (the first screen after his still and its card); the spec's "in the dungeon, before the
   floor map" has no screen of its own between them. The sim bots pick the path on the frame the map comes up, so they never see it
   (RP5's card bot takes relics through the rules).
+
+### RP5, 0.304.0 (#425): the card bot, the sims, the targets
+
+- **The card bot** (`test/sim.ts`): the good bot opens a waiting pick when the RPG is in front and she is not coming, reads the cards
+  `BOT_CARD_SEC` (3 s; the RPG holds, real life runs on), then takes the first of a fixed priority (hero cards that answer the bosses
+  first, then the loud cards, then the rest); never skips or rerolls; takes a boss's relic at the map the same way. The idle bot never
+  opens the cards. `NOCARDS=1` is the good bot without them (R3's baseline).
+- **Targets** R1 to R4 in `test/targets.py` (and `balance-targets.md`, section R). The log's run-picks events are in `tech.md`.
+- **My call: a checkpoint's picks come with the night's first run from it only** (`rpCkpt`). Given to every run, the good bot started every
+  run from floor 6, took the 2 free picks (one of them often loud), banked and started again: about 20 picks and 5 to 6 of her checks a
+  night. With the rule: about 10 picks and 1.7 (Tuesday) to 2.7 (Wednesday) checks a night (seeds 1 to 6, three nights).
+- **Measured (the board, `test/targets.py`, before on 0.303.0 and after):** R1 PASS (the first pick on floor 1 in 53 of 53 runs); R2 PASS
+  on few runs (floors 1 to 5: median 4 picks, 5 runs; no bot run lasted 10 floors); R3 PASS (3.0 checks a night, max 7; catches 0 with
+  and without cards); R4 n/a (the playtest log). C3: floors a night 11.5 -> 11, the best checkpoint up 1.7 -> 0.8 a night (FAIL both);
+  C4: night 1 runs end on 2.6 -> 2.5 (FAIL both); C5: careful wipes 0.05 -> 0.62, greedy 1.93 -> 1.71 (FAIL both); C7: the Gaoler on
+  attempt 2 both (PASS). The board's bots are not seeded for the game's own dice: C5's jump is one bot (24 wipes, the others 0 or 1) that
+  killed the Gaoler on Monday and then started every run from floor 6 underpowered, wiping there with no card in play mostly.

@@ -182,6 +182,15 @@ his party's HP up 10%). From the second replay of the same night (*start*; the t
 - The log records each step (`ease`, the night, the step) so the playtests can tell how often it fires; the player sees
   nothing.
 
+### R. Run picks (docs/design/run-picks.md §9, RP5 0.304.0)
+
+| # | Target | How it is measured |
+|---|---|---|
+| R1 | The first pick before floor 1 ends | the good bot: the floor of a run's first `rp_ready`, runs from floor 1, Tuesday on |
+| R2 | 4 to 6 picks in a run from floor 1 through floor 5; 8 to 10 in a run of 10 floors or more | `rp_end`'s `earned` |
+| R3 | Loud cards add at most 3 of her checks to a good bot's night; its catches a night up 0.5 at most | `rp_check` a night; the good bot against the same bot with `NOCARDS=1` |
+| R4 | Every card taken 5% to 60% of the times it is offered | the playtest log (`rp_offer`, `rp_pick`): `test/targets.py --plog` |
+
 ### G. How it feels (the playtest)
 
 | # | Target | Value | How |

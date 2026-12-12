@@ -3,6 +3,24 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.304.0 (2026-12-12)
+
+Run picks RP5: the card bot, the sims, the targets R1 to R4 (#425). Gameplay from Tuesday (the bot now takes cards).
+
+- **Built:** the good bot reads the cards 3 s (`BOT_CARD_SEC`) and takes by a fixed priority, and takes boss relics; the idle bot never
+  opens them; `NOCARDS=1`. R1 to R4 in `test/targets.py` (R4 from a tester's log with `--plog`). The log's run-picks events documented.
+- **My call (a rule change, flagged): a checkpoint's picks come only with the night's first run from it.** Given to every run they were
+  farmed: the good bot started from floor 6, took the 2 free picks, banked, started again (about 20 picks and 5 to 6 of her checks a night;
+  with the rule about 10 and 1.7 to 2.7).
+- **Seeded sims (good and idle, seeds 1 to 3, and the 3-night run), before (0.303.0) and after:** Monday's six nights byte for byte the
+  same. The 3-night run's Wednesday: depth 10 -> 8, wipes 1 -> 0, her visits 6 -> 8, Mood 11 -> 1 (happier), runs 4 -> 8, banked 2 -> 7,
+  gold 1,261 -> 939, levels 14 to 15 -> 14; cards taken over Tuesday and Wednesday: Dawnbreak 3, Hard Freeze 3, Turnkey's Chain 3, Raid
+  Call 3, Shield Throw 2, Overflow 2, Blood Frenzy 2, To the Last 1, Iron Vow 1, Jackpot 1.
+- **The board (`test/targets.py`, 7 nights, before and after):** R1 PASS, R2 PASS (few runs), R3 PASS (3.0 checks a night), R4 n/a.
+  C3 11.5 -> 11 floors a night, the best checkpoint up 1.7 -> 0.8 (FAIL both); C4 2.6 -> 2.5 (FAIL both); C5 careful 0.05 -> 0.62, greedy
+  1.93 -> 1.71 (FAIL both; the careful jump is one unseeded bot stuck wiping on floor 6); C7 the Gaoler on attempt 2 (PASS both). 17 rows
+  failed before, 22 after; the board's bots are not seeded for the game's dice, so rows that cards don't touch moved too (B8, Monday's Q4).
+
 ## 0.303.0 (2026-12-12)
 
 Run picks RP4: boss relics (#424). The seeded sims byte for byte the same.

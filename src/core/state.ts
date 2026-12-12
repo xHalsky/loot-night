@@ -392,6 +392,7 @@ export interface Night {
   rpChecks?: ('peek' | 'chat')[];   // run picks' loud cards: she heard; each one a check of hers, coming once she can (systems/picks.ts)
   fightKills?: number;            // kills this fight (Gaol Bell)
   relicUp?: string | null;        // run picks' boss relics (RP4): the boss whose relic choice is up (on the floor map)
+  rpCkpt?: number[];              // run picks: checkpoints whose waiting picks tonight's first run from them took
   relicLater?: number;            // the floor whose map the relic choice was put off on (Esc): it comes again at the next map
   sanctuary?: number;             // seconds left of Sanctuary's armor (a tree rule, #53)
   taunt: number; ward: number; lastStand: number; guilt: number; monitorOff: number; yawn: number; nextYawn: number;

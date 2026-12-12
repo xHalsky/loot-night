@@ -33,6 +33,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npm test                         # every rule test (test/*.ts); CI runs it before each playtest build
     npx tsx test/sim.ts good         # headless bot plays one night, prints a JSON summary
     npx tsx test/sim.ts idle         # bot that never hides (should get caught)
+    NOCARDS=1 npx tsx test/sim.ts good  # the good bot without the run picks' cards (it takes them from Tuesday; the idle bot never)
     npx tsx test/alttab.ts           # alt-tab timing acceptance test
     npx tsx tools/party-lines-check/check.ts  # the party's line pool: counts, FAILS on a cap, em dash, banned term, Lance capital (#248)
     python3 tools/party-lines/gen.py # rebuild src/data/party.gen.ts after editing docs/design/party-lines.md
@@ -106,7 +107,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/<name>.py           # Playwright checks in the browser (Chrome at /usr/bin/google-chrome)
     python3 test/fonts.py            # text at devicePixelRatio 1, 1.25, 1.5, 2: the same pixels at every scale (#247)
     python3 test/pointer.py          # the in-game pointer: each zone's pointer and state at k 2 and 3, no OS cursor in the frame, real device scales; the contact sheet and the edge GIF (P1)
-    python3 test/targets.py          # the balance scoreboard: every measurable target of docs/design/balance-targets.md, PASS/FAIL (#276; --quick, --save, --vs)
+    python3 test/targets.py          # the balance scoreboard: every measurable target of docs/design/balance-targets.md, PASS/FAIL (#276; --quick, --save, --vs; --plog log.jsonl for the run picks' R4)
     python3 test/scripts/usage.py    # buy and equip rates of every node, Shop item and legendary, flags never/ALWAYS; reads sim or tester logs (#278; --out file.md)
     python3 test/plog.py             # the playtest log: events, Export log in pause, the results' two taps (#275)
     PLOG_OUT=/tmp/log.jsonl npx tsx test/sim.ts good   # the sim writes the same log events to the file

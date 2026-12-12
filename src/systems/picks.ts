@@ -30,7 +30,11 @@ export const rpNeed = (earned: number) => T.RP_BASE * T.RP_GROW ** earned;
 
 /** A new run's picks (systems/run.ts startRun): a checkpoint start begins with picks waiting. */
 export function newRunPicks(floor: number): RunPicks {
-  const w = on('picks') ? T.RP_CHECKPOINT_PICKS[floor] ?? 0 : 0;
+  // RP5 (my call): a checkpoint's picks come with the night's first run from it only; given to every run, banking and starting again
+  // farmed them (the sims: 6 to 7 short runs a night from floor 6, about 20 picks and 5 to 6 of her checks a night)
+  const n = S.g.night, used = n ? (n.rpCkpt ??= []) : [];
+  const w = on('picks') && !used.includes(floor) ? T.RP_CHECKPOINT_PICKS[floor] ?? 0 : 0;
+  if (w) used.push(floor);
   return { fill: 0, earned: w, waiting: w, taken: [], rerolls: T.RP_REROLLS, offer: null, open: false, dice: ((S.g.day ?? 0) * 7919 + floor * 104729 + (S.g.mats | 0) * 31 + 1) >>> 0, kills: 0, skips: 0, offers: 0 };
 }
 /** The offers' own generator (mulberry32 on the run's state). */
@@ -49,7 +53,7 @@ export function rpKill(e: Enemy) {
   let got = 0;
   while (r.earned < T.RP_MAX && r.fill >= rpNeed(r.earned)) { r.fill -= rpNeed(r.earned); r.earned++; r.waiting++; got++; }
   if (r.earned >= T.RP_MAX) r.fill = 0;
-  if (got) { sfx.pickReady(); plog('rp_ready', { waiting: r.waiting, earned: r.earned }); tut('picks'); }
+  if (got) { sfx.pickReady(); plog('rp_ready', { waiting: r.waiting, earned: r.earned, floor: N().floor }); tut('picks'); }
 }
 
 /** What an offer may hold now: every card not taken this run (a relic once won). Loud cards come in their own slot (LOUD_ON). */
@@ -175,7 +179,7 @@ export function rerollPick() {
   r.offer = makeOffer(r); sfx.uiSelect();
 }
 /** The run ended with picks still waiting (systems/run.ts): the playtest log keeps the count. */
-export function picksRunEnd() { const r = R(); if (r && on('picks')) plog('rp_end', { taken: r.taken.join(','), waiting: r.waiting, skips: r.skips, rerolls: T.RP_REROLLS - r.rerolls }); }
+export function picksRunEnd() { const r = R(); if (r && on('picks')) plog('rp_end', { taken: r.taken.join(','), earned: r.earned, waiting: r.waiting, skips: r.skips, rerolls: T.RP_REROLLS - r.rerolls }); }
 
 /** The bar's view (render/rpgView.ts): level, fill, the cards taken, picks waiting. */
 export function runBarView() {

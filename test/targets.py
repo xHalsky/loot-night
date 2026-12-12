@@ -29,6 +29,7 @@ N_GOOD, N_DIS, N_IDLE, N_GREEDY, N_DAWN, N_PROBE, N_Q4 = (2, 2, 2, 2, 1, 2, 1) i
 N_GOOD = int(os.environ.get('N_GOOD', N_GOOD))   # N_GOOD=16: a steadier read of C1, C8, D1, D2 (six bots swing 20% between runs)
 N_Q4 = int(os.environ.get('N_Q4', N_Q4))   # N_Q4=8: more q4bots when tuning B8 to B10 (one lucky golden cell moves a night's pay)
 NIGHTS = 4 if QUICK else 7
+N_NOCARDS = int(os.environ.get('N_NOCARDS', 2 if QUICK else 4))
 PROBE_LIST = 'alone:0,alone:3,alone:5,alone:boss,dmg:M,dmg:N,dmg:A,dmg:A,dmg:N,dmg:M'
 
 # ---------------------------------------------------------------- the runs
@@ -39,6 +40,7 @@ def jobs():
     for i in range(N_GREEDY): js.append(('greedy', i, {'NIGHTS': NIGHTS, 'GREEDY': '1'}, ['good']))
     for i in range(N_Q4): js.append(('q4bot', i, {'NIGHTS': NIGHTS, 'DISTRACT': '0.27', 'DISTRACT_BOUT': '6'}, ['good']))
     for i in range(N_IDLE): js.append(('idle', i, {'NIGHTS': 4}, ['idle']))
+    for i in range(N_NOCARDS): js.append(('nocards', i, {'NIGHTS': NIGHTS, 'NOCARDS': '1'}, ['good']))   # run picks' R3: the good bot without the cards
     for i in range(N_DAWN): js.append(('dawn', i, {'NIGHTS': 1, 'DAY': '1'}, ['good', '1800']))
     for i in range(N_PROBE): js.append(('probe', i, {'PROBES': PROBE_LIST, 'PROBE_FROM': '4'}, ['good']))
     return js
@@ -77,7 +79,7 @@ def load(kind, i):
         out.append({'s': s, 'ev': n['ev'], 'd': n['d'], 'k': k})
     return out
 RUNS = {kind: [r for r in (load(kind, i) for i in range(n)) if r] for kind, n in
-        [('good', N_GOOD), ('distracted', N_DIS), ('greedy', N_GREEDY), ('idle', N_IDLE), ('dawn', N_DAWN), ('probe', N_PROBE), ('q4bot', N_Q4)]}
+        [('good', N_GOOD), ('distracted', N_DIS), ('greedy', N_GREEDY), ('idle', N_IDLE), ('dawn', N_DAWN), ('probe', N_PROBE), ('q4bot', N_Q4), ('nocards', N_NOCARDS)]}
 for kind, rs in RUNS.items():
     if not rs: print(f'WARNING: no output from the {kind} bots (see {OUT}/*.err)', file=sys.stderr)
 CONST = json.loads(subprocess.run(['npx', 'tsx', 'test/scripts/targets_consts.ts'], capture_output=True, text=True, cwd=ROOT).stdout.strip().splitlines()[-1])
@@ -327,6 +329,45 @@ row('F3', 'Items on a wipe', 'nothing lost in the grace period (until the Gaoler
 na('G1', '"How hard was that?"', 'median 2 to 3 Monday to Wednesday, 3 to 4 on the weekend', 'playtest: the results\' tap, logged as `tap hard`')
 na('G2', '"Play the next night?"', 'yes 80% or more', 'playtest: logged as `tap next`')
 na('G3', 'Quit points', 'no single spot where more than 20% stop', 'playtest log (the last `screen` before a session ends)')
+
+# ---------------------------------------------------------------- R: run picks (docs/design/run-picks.md §9; RP5)
+def rp_runs(n):
+    """Each run of a night with its run picks: (run_end, rp_end, the first rp_ready's floor)."""
+    out, first = [], None
+    for k, l in enumerate(n['ev']):
+        if l['e'] == 'run': first = None
+        if l['e'] == 'rp_ready' and first is None: first = l.get('floor')
+        if l['e'] == 'rp_end':
+            re_ = next((m for m in reversed(n['ev'][:k]) if m['e'] == 'run_end'), None)
+            out.append((re_, l, first)); first = None
+    return out
+tue = [n for r in RUNS['good'] for n in r if n['d'] >= 1]
+runs_rp = [x for n in tue for x in rp_runs(n)]
+f1 = [f for re_, rp, f in runs_rp if re_ and re_['start'] == 1 and f is not None]
+row('R1', 'The first pick', 'before floor 1 ends', f'the first pick on floor {fmt(med(f1), 0)} (median of {len(f1)} runs from floor 1); on floor 1 in {sum(1 for f in f1 if f == 1)} of {len(f1)}', bool(f1) and med(f1) == 1)
+act1 = [rp['earned'] for re_, rp, f in runs_rp if re_ and re_['start'] == 1 and re_['end'] >= 5 and 'earned' in rp]
+deep = [rp['earned'] for re_, rp, f in runs_rp if re_ and re_['end'] - re_['start'] + 1 >= 10 and 'earned' in rp]
+row('R2', 'Picks in a run', '4 to 6 in a run from floor 1 through floor 5; 8 to 10 in a run of 10 floors or more (the spec\'s pace: about one a floor through floor 5, one every 1.5 after)',
+    f'floors 1 to 5: median {fmt(med(act1), 1)} ({len(act1)} runs); 10 floors or more: median {fmt(med(deep), 1)} ({len(deep)} runs)',
+    (within(med(act1), 4, 6) and (not deep or within(med(deep), 8, 10))) if act1 else None)
+chk = [len(ev(n, 'rp_check')) for n in tue]
+nc_tue = [n for r in RUNS['nocards'] for n in r if n['d'] >= 1]
+cg, cb = mean([n['s']['caught'] for n in tue]), mean([n['s']['caught'] for n in nc_tue])
+row('R3', 'Loud cards: her checks', "at most 3 checks a good bot's night; its catches a night up 0.5 at most (against the same bot without cards)",
+    f'{fmt(mean(chk), 1)} checks a night (max {max(chk) if chk else "-"}); catches {fmt(cg, 2)} a night, {fmt(cb, 2)} without cards',
+    (mean(chk) <= 3 and (cg - cb) <= 0.5) if chk and cg is not None and cb is not None else None)
+pl = opt('--plog')
+if pl and os.path.exists(pl):
+    offered, taken = {}, {}
+    for line in open(pl):
+        try: l = json.loads(line)
+        except Exception: continue
+        if l.get('e') == 'rp_offer': [offered.__setitem__(c, offered.get(c, 0) + 1) for c in l['cards'].split(',') if c]
+        if l.get('e') == 'rp_pick': taken[l['card']] = taken.get(l['card'], 0) + 1
+    rate = {c: taken.get(c, 0) / offered[c] for c in offered}
+    lo, hi = [c for c, v in rate.items() if v < 0.05], [c for c, v in rate.items() if v > 0.6]
+    row('R4', 'Every card is a real choice', 'each card taken 5% to 60% of the times it is offered (the playtest log)', f'{len(rate)} cards offered; under 5%: {", ".join(lo) or "none"}; over 60%: {", ".join(hi) or "none"}', not lo and not hi)
+else: na('R4', 'Every card is a real choice', 'each card taken 5% to 60% of the times it is offered', 'playtest log: `rp_offer` and `rp_pick` (python3 test/targets.py --plog log.jsonl); the bot picks by a fixed priority')
 
 # ---------------------------------------------------------------- the board
 only = [x.strip() for x in opt('--only', '').split(',') if x.strip()]
