@@ -15,7 +15,7 @@ import { S, type MonsterGame } from '../core/state';
 import { monsterDrawerOpen, monsterPlaced, monsterOpenCan, monsterCough, monsterDrank, monsterClank, monsterTossed, trickTier } from '../systems/monster';
 import { type Trick, newTrick, trickCatch, trickTick, trickBail, trickLand, trickLine, CALLOUTS, HEIGHT_WORDS } from '../systems/trick';
 import {
-  type V, type Pour, type Toss, newPour, stepPour, share, inCan, holeAt, flowK, pourSpeed, MOUTH, DRINK_OFF, drinkPose, drinkGeom,
+  type V, type Pour, type Toss, newPour, stepPour, share, inCan, inAir, holeAt, flowK, pourSpeed, MOUTH, DRINK_OFF, drinkPose, drinkGeom,
   newToss, launch, stepToss, tossStyle, tossPoses, inBinAt, HAND, CAB, CR, GRAV, BIN,
 } from '../systems/fuelPhysics';
 import { sfx, fuelFizz, fuelMusicSting } from './audio';
@@ -208,7 +208,8 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
   let ring: number[] | null = null, hint: (string | number)[] | null = null;
   if (live && !pour.held) { ring = [pour.x + ox, pour.y + oy, 30]; hint = ['click to pick up the can', pour.x + ox - 40, pour.y + oy - 58]; }
   else if (live && full > 0.8) hint = ['mmf!', lips[0] - 30, lips[1] - 30, 'warn'];
-  else if (live && a < 0.3 && !tilting) { ring = [lips[0], lips[1], 14]; hint = ['hold Space to tilt', Math.round(lips[0] - 28), Math.round(lips[1] + 41)]; }   // #411: by his mouth (was a fixed spot)   // gold ring = the target: his open mouth
+  else if (live && a < 0.3 && !tilting && pour.drunk === 0) { ring = [lips[0], lips[1], 14];   // #414: only before the first sip (a pause is now part of the pour)
+    hint = ['hold Space to tilt', Math.round(lips[0] - 28), Math.round(lips[1] + 41)]; }   // #411: by his mouth (was a fixed spot)   // gold ring = the target: his open mouth
   else if (live && pour.drunk === 0) ring = [lips[0], lips[1], 14];
   const r = share(pour), fu = r >= T.MONSTER_DRINK_FULL, hf = r >= T.MONSTER_DRINK_HALF;
   // #411 the height lines while the can is held: at his mouth's height minus TRICK_HEIGHTS; those the hole is above are lit
@@ -292,7 +293,7 @@ function stepThrow(g: MonsterGame, dt: number) {
 const STEP_NO: Record<MonsterGame['stage'], number> = { drawer: 1, grab: 2, open: 3, drink: 4, toss: 5 };
 const SAY: Record<MonsterGame['stage'], string> = {
   drawer: 'Pull the drawer open.', grab: 'Drag a can to its spot on the desk.', open: 'Pull the tab up.',
-  drink: 'Hold Space to tilt the can. Pour from higher up for a bigger Trick score.', toss: 'One throw. A miss stays on the floor.',
+  drink: 'Tilt in bursts. Let him swallow, or he chokes.', toss: 'One throw. A miss stays on the floor.',
 };
 /** One frame of the break: its motion, and the renderer's view of it (null when there is no break). */
 export function monsterView() {
@@ -316,7 +317,7 @@ W.__lnTrick = () => ({ ...trick, calls: [...trick.calls], call: calls.live.lengt
 W.__lnTrickTiers = (t: [number, number, number, number]) => { T.TRICK_TIERS.splice(0, 4, ...t); return [...T.TRICK_TIERS]; };   // the stills and tests (the dev panel's sliders do this by hand)
 W.__lnPool = (k: number | null) => { poolOver = k; return k; };   // #413 the stills: the level drawn in his mouth (view only; null: the real one)
 W.__lnGulp = (v: number) => { pour.gulp = v; return v; };   // #404 the stills of his throat mid-gulp (the rules set it on each gulp and it falls back over a third of a second)
-W.__lnFluid = () => ({ trick: trick.score, left: pour.left, glugs: pour.glugs, gulps: pour.gulps, shown: pour.shown, gulpNow: pour.gulp, caughtNow: pour.caughtAt.length, pouringNow: pour.t - pour.lastOut < 0.1, t: pour.t, mouthFill: pour.mouth, mouth: drinkGeom(1).mouth, head: [...drinkGeom(1).face, ...drinkGeom(1).jaw], pose: drinkPose(1), off: DRINK_OFF, drunk: pour.drunk, inCan: inCan(pour), held: pour.held, a: pour.a, x: pour.x, y: pour.y, mx: MOUTH.x, my: MOUTH.y });
+W.__lnFluid = () => ({ air: inAir(pour), cap: T.MONSTER_MOUTH_CAP, trick: trick.score, left: pour.left, glugs: pour.glugs, gulps: pour.gulps, shown: pour.shown, gulpNow: pour.gulp, caughtNow: pour.caughtAt.length, pouringNow: pour.t - pour.lastOut < 0.1, t: pour.t, mouthFill: pour.mouth, mouth: drinkGeom(1).mouth, head: [...drinkGeom(1).face, ...drinkGeom(1).jaw], pose: drinkPose(1), off: DRINK_OFF, drunk: pour.drunk, inCan: inCan(pour), held: pour.held, a: pour.a, x: pour.x, y: pour.y, mx: MOUTH.x, my: MOUTH.y });
 W.__lnRoll = () => (roll ? { T: roll.T, t: rollT, rest: roll.rest, landing: toss.landing, frame: lastRoll } : null);
 W.__lnToss = () => ({ bodies: toss.bodies.length, thrown: toss.thrown ? { x: toss.thrown.x, y: toss.thrown.y, asleep: toss.thrown.asleep } : null, done: tossDone, verdict });
 W.__lnEb = () => ({ drawer, drawerTo, grabK, tab, popT, deskEdge: PK.ebMap.deskEdge(), drawerBox: PK.ebMap.drawerBox(), openCan: PK.ebMap.openCan(), handle: PK.ebMap.drawerHandle(drawer), cans: PK.ebMap.drawerCans(cansInDrawer()), spot: PK.ebMap.grabAt(1), tabAt: PK.ebMap.openTab(tab), drinkOff: drinkOff(), hand: tossScene(HAND[0], HAND[1]) });

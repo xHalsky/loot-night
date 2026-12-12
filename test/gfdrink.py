@@ -43,20 +43,23 @@ async def main():
                 cx, cy = can_for(mx + dx, my - h, 1.2); await pg.mouse.move(*sc(cx + off[0], cy + off[1])); await pg.wait_for_timeout(500)
                 ms = await ev("L.pk.ebMap.mouthStats()")
                 check(ms['cav'] > 0 and ms['filled'] == 0, f"x{k} {name}: the open mouth, empty, is see-through ({ms['cav']} px of gap, {ms['filled']} in the old fill)")
-                t0 = await pg.evaluate("performance.now()"); shot = False; inmouth = []
-                for i in range(240):
+                t0 = await pg.evaluate("performance.now()"); shot = False; inmouth = []; on = True
+                for i in range(1400):
                     fl_ = await fl(); a = max(fl_['a'], 1.2); cx, cy = can_for(mx + dx, my - h, a)
                     await pg.mouse.move(*sc(cx + off[0], cy + off[1]))
-                    tt = (await pg.evaluate("performance.now()") - t0) / 1000
-                    if (tt % 0.5) < 0.33: await pg.keyboard.down(' ')
+                    # #414 pour and pause (test/pour.ts's pause bot): tilt until his mouth is a third full, then wait until it is nearly empty
+                    if on and fl_['mouthFill'] >= fl_['cap'] / 3: on = False
+                    elif not on and fl_['mouthFill'] < 0.5 and fl_['air'] == 0: on = True
+                    if i % 15 == 0: await ev("n.noise=0; n.visit.nextAt=1e9; 0")   # a long pour's coughs make Noise: keep her away from the check
+                    if on: await pg.keyboard.down(' ')
                     else: await pg.keyboard.up(' ')
-                    await pg.wait_for_timeout(30)
+                    await pg.wait_for_timeout(20)
                     if not shot and fl_['drunk'] > 18:
                         shot = True; path = f'test/shots/gf/drink_{name}_x{k}.png'; await pg.screenshot(path=path)
                         from PIL import Image
                         im = Image.open(path); x0, y0 = (148 + 46) * k, 30 * k; im.crop((x0, y0, x0 + 400 * k, y0 + 300 * k)).save(path)
                     if fl_['caughtNow'] > 0: inmouth.append(await ev("L.pk.ebMap.mouthStats()"))
-                    if fl_['inCan'] == 0: break
+                    if fl_['inCan'] == 0 and fl_['air'] == 0: break
                 await pg.keyboard.up(' '); await pg.wait_for_timeout(1500)
                 f = await fl(); pct = round(100 * f['drunk'] / 80)
                 report[(name, k)] = pct; print(f'  x{k} {name} (the hole {h} px over his mouth): {pct}% went down')
@@ -66,7 +69,7 @@ async def main():
             check(not errs, f'x{k} no page errors {errs[:2]}')
             await pg.close()
         await b.close()
-    check(all(report[('close', k)] >= 70 for k in (2, 3)), 'close: most of it goes down')
+    check(all(report[('close', k)] >= 50 for k in (2, 3)), 'close, poured in bursts: at least half goes down (this hand reacts slower than test/pour.ts\'s bot)')
     check(all(report[('close', k)] > report[('high', k)] for k in (2, 3)), 'from high up less goes down than close')
     print('\nFAILED %d' % len(fails) if fails else '\nall drink checks passed')
     sys.exit(1 if fails else 0)

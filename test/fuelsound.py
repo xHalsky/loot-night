@@ -30,18 +30,20 @@ async def one(b, name, careful):
     await pg.evaluate("()=>window.__lootnight.audio.soundLogT(true)")
     t_rec = await pg.evaluate("()=>[performance.now()/1000, window.__rec.t0]")
     await pg.mouse.click(*sc(f['x'] + off[0], f['y'] + off[1])); await pg.wait_for_timeout(200)
-    frames, hist, t0 = [], [], None
-    for i in range(1500):
+    frames, hist, t0, on = [], [], None, True
+    for i in range(3000):
         f = await pg.evaluate("()=>window.__lnFluid()")
         a = max(f['a'], 1.2); cx, cy = can_for(mx, my - 20, a); await pg.mouse.move(*sc(cx + off[0], cy + off[1]))
         if t0 is None: t0 = f['t']
         tt = f['t'] - t0
-        hist.append((tt, f['left'])); prev = [l for (t1, l) in hist if tt - t1 >= 0.5]
-        if not careful or f['left'] - (prev[-1] if prev else 0) < 4: await pg.keyboard.down(' ')
+        # #414 the careful hand pours in bursts (test/pour.ts's pause bot): tilt until his mouth is a third full, wait until it is nearly empty
+        if careful and on and f['mouthFill'] >= f['cap'] / 3: on = False
+        elif careful and not on and f['mouthFill'] < 0.5 and f['air'] == 0: on = True
+        if not careful or on: await pg.keyboard.down(' ')
         else: await pg.keyboard.up(' ')
         u = await pg.evaluate("()=>[document.getElementById('fuelArea').toDataURL(), performance.now()/1000 - window.__rec.t0]")
         frames.append((u[1], Image.open(io.BytesIO(base64.b64decode(u[0].split(',')[1]))).convert('RGB').crop((X + 46, 30, X + 446, 330)).resize((800, 600), Image.NEAREST)))
-        if (f['inCan'] == 0 and f['left'] >= 80) or (tt > 1 and not f['held']) or tt > 30: break   # done: the can is put down
+        if (f['inCan'] == 0 and f['left'] >= 80) or (tt > 1 and not f['held']) or tt > 50: break   # done: the can is put down
         await pg.wait_for_timeout(15)
     await pg.keyboard.up(' '); await pg.wait_for_timeout(1500)
     f = await pg.evaluate("()=>window.__lnFluid()")

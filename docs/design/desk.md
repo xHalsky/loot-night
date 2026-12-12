@@ -347,8 +347,10 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    opening reads on his dark shape), and stays open while the can is up. One model of him serves the picture and the
    physics (`systems/fuelPhysics.ts`, the renderer's numbers; `test/gfdrink.py` checks the drawn mouth is the catch). He sits left of
    the middle (`MONSTER_DRINK_SHIFT` (-86, 45), 0.292.0, #411: 40 px further left, so the IN YOU glass on the right clears the back of his
-   head); the can may go from 230 px left of his mouth to 5 px right of it. The step's line: "Hold Space to tilt the can. Pour from higher
-   up for a bigger Trick score." The can floats: one click picks it up and from
+   head); the can may go from 230 px left of his mouth to 5 px right of it. **The drink is the break's one skill step** (0.295.0,
+   #414; Paweł, 2026-12-12 10:25 to 10:51): you pour in bursts and let him swallow, watching the level in his mouth; tilt and wait,
+   and he chokes. The step's line: "Tilt in bursts. Let him swallow, or he chokes." (the height lines still show what scores more;
+   "hold Space to tilt" by his mouth only before the first sip). The can floats: one click picks it up and from
    then on it follows the mouse; bring the opening to his lips. **It is heavy** (0.285.0, #403): it trails the mouse on a
    spring (`MONSTER_CAN_SPRING`, `MONSTER_CAN_DAMP`: about 0.2 s behind, a little past), and swings like a pendulum, 2 px
    held close to his mouth to 4 px from `MONSTER_SWAY_HIGH` above it (`MONSTER_SWAY_*`). The can is see-through and the
@@ -366,8 +368,8 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    not the rope. The can is drawn 1:1 with the physics' can, so what you see is where it pours.
    - **Rejected:** the sideways push that spread the jet (0.281.0's `MONSTER_JET_SPREAD`): it fanned the drops into a
      spray that thinned out halfway, a shower, not a pour (Paweł, 16:29). Hold Space to
-   tilt it toward him wherever it is (`MONSTER_TILT_SPEED`), let go and it eases back (`MONSTER_TILT_BACK`, slower,
-   so tapping holds an angle). Tilting away from his mouth pours it on the floor. The drink is
+   tilt it toward him wherever it is (`MONSTER_TILT_SPEED`), let go and it eases back (`MONSTER_TILT_BACK`, 2.0 rad/s,
+   faster than it tilts: letting go stops the flow; 0.295.0, was 1.0).  Tilting away from his mouth pours it on the floor. The drink is
    `MONSTER_FLUID_N` particles in a see-through can with a solid outline and a faint label. Only drops that land in
    his open mouth count; the rest hit his face, run off his chin and neck and fall away (spilled; no Noise, as before).
    **The mouth as a cup** (0.294.0, #413; Paweł, 2026-12-12 10:25 to 10:51; view only; it replaced 0.289.0's slide into the throat): his
@@ -382,11 +384,12 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    the tongue, in the acid ramp. The tongue shows only on the gap's pixels and only while his jaw is open `MONSTER_TONGUE_OPEN` or more:
    as it closes the tongue goes. The aim is the whole open mouth.
    - **Rejected:** each caught drop sliding to the throat with a rivulet (0.289.0): inside the mouth it read as a string, not liquid in a cup.
-   He swallows only `MONSTER_SWALLOW` a second and his mouth holds
-   `MONSTER_MOUTH_CAP`: pour faster and it runs down his chin; enough of that at once is a cough (spray, Noise
+   He swallows only `MONSTER_SWALLOW` (3.5) drops a second and his mouth holds
+   `MONSTER_MOUTH_CAP` (8) (0.295.0, #414; were 30 and 14): pour faster and it fills to the brim and runs down his chin; enough of that at once is a cough (spray, Noise
    +`MONSTER_COUGH_NOISE`). His cheeks puff as his mouth fills ("mmf!"). **He gulps a mouthful at a time** (0.286.0, #404):
-   each `MONSTER_GULP_MOUTHFUL` drops swallowed is a gulp (at `MONSTER_SWALLOW` a second, at most 3 a second), or what is left in
-   his mouth once nothing has come in for `MONSTER_GULP_FLUSH_SEC`; so the gulps' tempo is how fast it fills him. On each gulp a lump
+   each `MONSTER_GULP_MOUTHFUL` (3) drops swallowed is a gulp (a gulp about every 0.86 s while there is something in his mouth), or
+   what is left in his mouth once nothing has come in for `MONSTER_GULP_FLUSH_SEC`; the level in his mouth is what shows how fast it
+   fills him (0.295.0: the gulps keep one tempo; at 0.286.0's numbers they sped up as it filled). On each gulp a lump
    runs down the front of his throat and the glass steps up. **IN YOU is the glass on the right** (0.292.0, #411; Paweł, 2026-12-12: the
    amount drunk is the vital bar, and two progress bars confused): 14 x 160 in a plum frame, filled `a4` by what he has swallowed (by
    gulps), a pale top line and a highlight; HALF and FULL as lines across it at `MONSTER_DRINK_HALF` and `_FULL` with their names to its
@@ -402,14 +405,15 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    - **Rejected:** a pour sound (water noise rising with the flow) and a splash in his mouth (the design chat's 16:35 list): Paweł
      (16:44) chose the fizz and the glug instead. The busier, higher fizz (E2) and the tonal gulp (C) were tried and dropped. When the can is empty: `MONSTER_DRINK_FULL` (85%) or more is the full
    boost, `MONSTER_DRINK_HALF` (60%) or more half of it (half the time, half the Tiredness drop), less is nothing.
-   How it plays (`test/pour.ts`, 0.285.0): a careful pour (tilting while fewer than 8 drops a second come out) takes
-   about 10.6 s held close and gets about 96%, from high up about 11 s and 90%; a feathered tilt close about 6.7 s and
-   96%, from high up 7.2 s and 89%; tilting until his mouth is nearly full about 4.3 s and 88%; holding Space the whole
-   time about 4.2 s, a cough and 84% close (59% from high up).
+   How it plays (`test/pour.ts`, 0.295.0, seeds 1 to 3): pouring in bursts (tilt until his mouth is a third full, let go until it
+   is nearly empty) close about 80% in about 28 s, no cough, from high up 31% with coughs (the rope in the air keeps landing after you
+   let go); a steady careful pour (fewer than 8 drops a second) close about 60% in 15 s; tilting until his mouth is nearly full about
+   63% in 16 s, coughs; holding Space the whole time 19% in 6 s, a cough. No way of just tilting reaches FULL.
    **The Trick pour** (0.282.0, #399; `systems/trick.ts`, numbers `TRICK_*`): the pour is scored like a skating game's
    combo. Each drop that goes down: `TRICK_DROP` (25) x its height (the fall from the hole: under 60 px x1, then x2
    HIGH POUR, x3 SKY POUR, x4 WATERFALL from 160) x the combo (+1 every 10 drops, at most x8). The combo's points are
-   live (shown under the score) until it lands (0.5 s off his mouth, the can let go or empty) and go into the score; a
+   live (shown under the score) until it lands (`TRICK_LAND_SEC` 5 s off his mouth, so a pause keeps it: 0.295.0, was 0.5; the
+   can let go or empty) and go into the score; a
    cough bails it (the live points are gone), and drops "CHOKED! COMBO LOST" into the callouts (crimson, wine as it falls). Four
    tiers (SIP 1,000, GULP 5,000, CHUG 12,000, GOBLIN 25,000; dev-only sliders) show as **a rank, top left** (0.292.0, #411): "TRICK
    POUR" (`tiny`, acid) over the score (`headL`, gold); under it four can-shaped pips, 8 x 11 (plum; gold once that tier is banked; an

@@ -3,6 +3,34 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.295.0 (2026-12-12)
+
+Goblin Fuel drink: pour and pause (#414; Paweł 2026-12-12 10:25 to 10:51, brief 10:51). Gameplay change in the drink; the seeded sims byte for
+byte the same (the sim bot calls the rules: it never pours).
+
+- **Paweł decided:** the drink is skill-based: pour, pause, pour and control the tilt, never just tilt and wait for the can to empty; the mouth
+  fills faster; overflowing makes him cough and loses the drink; the whole pour lasts at least twice as long (about 10 s), or more.
+- **Numbers:** `MONSTER_SWALLOW` 30 -> 3.5, `MONSTER_MOUTH_CAP` 14 -> 8, `MONSTER_GULP_MOUTHFUL` 10 -> 3 (the gulps keep a steady tempo, one about
+  every 0.86 s), `MONSTER_TILT_BACK` 1.0 -> 2.0 (the brief's start value 2.5, see below), `TRICK_LAND_SEC` 0.5 -> 5 (the brief's about 3, see below).
+- **The step's line:** "Tilt in bursts. Let him swallow, or he chokes." "hold Space to tilt" by his mouth only before the first sip (a pause is
+  now part of the pour, so it would nag at every one).
+- **`test/pour.ts` before and after** (seeds 1 to 3; share, seconds, coughs, Trick score; before = 0.294.0 with the new pour-and-pause bot added):
+  - close: pour and pause (new bot) 93% 4.7 s 0 coughs 8,000 -> **80% 28.5 s 0 coughs 6,100**; careful 97% 10.3 s 0 2,700 -> 60% 15.5 s 0 to
+    1 2,700; greedy 89% 4.3 s 0 to 1 2,800 -> 63% 16 s 1 to 2 700; feathered 97% 6.8 s 0 8,600 -> 35% 22 s 2 100; holding Space 83% 4.1 s 1 600
+    -> **19% 6 s 1 120**.
+  - high: pour and pause 77% 6.4 s 0 16,900 -> 31% 12 s 2 350; careful 89% 10.3 s 0 7,800 -> 55% 15 s 2 700; greedy 58% 4.2 s 0 9,400 -> 31%
+    10 s 2 1,000; feathered 90% 7.2 s 0 15,700 -> 34% 22 s 2 560; holding Space 57% 4.2 s 0 9,350 -> 18% 6 s 1 325.
+  - The test's targets now: holding Space 25% or less with a cough; pour and pause 75 to 90% in 20 to 30 s, reaching his jaw 85% of the time;
+    no bot that just tilts reaches FULL (85%); from high up less than close.
+  - **The Trick pour fell:** only a controlled close pour keeps one combo (about 6,100, GULP at today's tiers); every other bot scores 100 to
+    3,600. SIP 1,000 / GULP 5,000 / CHUG 12,000 / GOBLIN 25,000 are untouched: re-set them by hand with the dev sliders.
+- **In Chrome** (`test/scripts/gf_pause.py`, a real mouse and Space): poured in bursts 75% in 26.5 s of game time, Trick 5,400, no cough
+  (`docs/review/goblin-fuel/pause_pause_x2.gif`); holding Space 19% in 6.5 s, a cough (`pause_hold_x2.gif`).
+- **Tests changed with it:** `test/pourSound.ts` (the gulps keep one tempo now instead of speeding up before the cough; the fizz louder poured fast
+  by 1.25x, was 1.5x: 0.48 against 0.34); `test/gfdrink.py` and `test/fuelsound.py` pour in bursts (their old careful hand now coughs); `gfdrink.py`
+  asks at least half close (its hand reacts slower than the bot: 60 to 62%) and keeps her away during its long pours (the coughs' Noise brought
+  her in mid-test). `test/fueltry.py` (?fuel) passes. `npx tsc` clean; `npm test` 86 of 86.
+
 ## 0.294.0 (2026-12-12)
 
 Goblin Fuel drink: the mouth as a cup, the tongue only when open (#413; Paweł 2026-12-12 10:25 to 10:51, brief 10:51). View only: the seeded

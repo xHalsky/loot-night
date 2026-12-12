@@ -178,6 +178,14 @@ the fall: from near the top it is about twice the mouth's width (about 70 px aga
 path from the hole now, its width the drops' spread, with the drops themselves on top. The framing shift is (-46, 45), not (-40, 45):
 at -40 the back of his head ran 1 px out of the picture. Holding Space the whole time close now reaches about 61% (was 50%).
 
+### #414, 0.295.0: pour and pause
+
+Built as the brief (Issue 5): `MONSTER_SWALLOW` 3.5, `MONSTER_MOUTH_CAP` 8, `MONSTER_GULP_MOUTHFUL` 3, the step's line. My calls, against the brief's
+start values: `MONSTER_TILT_BACK` 2.0, not 2.5 (at 2.5 the pour-and-pause bot got 61, 76 and 85%, 74% on average, under the 75 to 90% target;
+at 2.0 79 to 81% in 28 to 29 s, and a feathered tilt pours again); `TRICK_LAND_SEC` 5, not 3 (a pour-and-pause pause lasts 2.8 to 4.2 s
+between catches, so at 3 most pauses banked the combo); "hold Space to tilt" shows only before the first sip. `test/pour.ts` has the
+pause bot and the new targets; `test/scripts/gf_pause.py` records a real pour of each kind.
+
 ### #413, 0.294.0: the mouth as a cup
 
 Built as the brief (2026-12-12 10:51, Issue 4) and desk.md step 4. The level is filled from the gap's lowest screen row (the hinge's corner is

@@ -40,7 +40,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/atlas.ts            # text atlas: PNG = JSON = the game's bits, layout rules, the browser's widths (#247)
     npx tsx test/autopilot.ts        # reckless autopilot: present vs 40 s away (wipes, party HP)
     npx tsx test/noise.ts            # Noise by distance and masking
-    npx tsx test/pour.ts             # Goblin Fuel drink (test/gfdrink.py in Chrome also checks the see-through mouth and that the mouth's liquid stays in the gap, #408): careless vs careful pours against the 60%/85% marks; a careful pour lasts 9 to 11 s, the rope reaches his jaw, the Trick score (#403)
+    npx tsx test/pour.ts             # Goblin Fuel drink (test/gfdrink.py in Chrome also checks the see-through mouth and that the mouth's liquid stays in the gap, #408): every bot close and high against the 60%/85% marks; #414: pouring in bursts gets 75 to 90% in 20 to 30 s, holding Space 25% or less, no bot that just tilts reaches FULL; the Trick score
+    python3 test/scripts/gf_pause.py # pour and pause (#414) in Chrome: a real pour in bursts and one holding Space, a GIF each (test/shots/gf/pause_*)
     npx tsx test/pourSound.ts        # the drink's sounds (#404): a careful and a held pour's cues, one glug per surge, a gulp per mouthful (at most 3 a second, faster before the cough), the bar steps on gulps, the fizz
     python3 test/fuelsound.py        # the drink's sounds in Chrome: two real pours, the game's sound log against the rules' counts, a clip of each with its sound (docs/review/goblin-fuel/pour_sound_*.mp4)
     python3 test/fuelmusic.py        # Goblin Fuel's music (#409) in Chrome, the page's output recorded: a whole try (each tier's stinger once with the loop 6 dB down, the jingle's silent beat silent, the seam, AGAIN), a night (the RPG's music held, her steps duck 12 dB, the speaker); the clip docs/review/goblin-fuel/fuel_music_try_short.mp4

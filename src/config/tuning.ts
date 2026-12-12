@@ -84,7 +84,7 @@ export const T = {
   MONSTER_CRASH_SEC: 20, MONSTER_CRASH_SPEED: -0.15, MONSTER_CRASH_TIRED: 10,
   MONSTER_DRINK_FULL: 0.85, MONSTER_DRINK_HALF: 0.6, MONSTER_HALF_MULT: 0.5,   // share drunk: full boost / half of it / none (#61)
   MONSTER_FLUID_N: 80,            // drink particles in a can
-  MONSTER_TILT_SPEED: 1.2, MONSTER_TILT_BACK: 1.0, MONSTER_TILT_MAX: 2.6,   // rad/s: hold Space to tilt, it eases back when you let go
+  MONSTER_TILT_SPEED: 1.2, MONSTER_TILT_BACK: 2.0, MONSTER_TILT_MAX: 2.6,   // #414: back 2.0 (was 1.0), so letting go stops the flow; rad/s: hold Space to tilt, it eases back when you let go
   MONSTER_DRAWER_LETGO: 0.25,     // #396: let go of the drawer past this share of the way and it slides open by itself
   MONSTER_TAB_PULL_PX: 20,        // #396: scene px of drag up that lifts the tab all the way (the seal pops)
   MONSTER_TAB_ZONE_PX: 30,        // #396: the tab's zone is the can's top third and this many scene px above it
@@ -95,7 +95,7 @@ export const T = {
   // #399: the Trick pour. Points a drop that goes down, x its height (fell under TRICK_HEIGHTS[0] px x1, then x2, x3, x4 from the
   // last), x the combo (+1 every TRICK_COMBO_STEP drops, at most TRICK_COMBO_MAX); a combo lands after TRICK_LAND_SEC off his mouth;
   // the four tiers (dev-only sliders, Paweł tunes them by hand); Sharp ears' length (real s), how much earlier and louder her steps come
-  TRICK_DROP: 25, TRICK_HEIGHTS: [60, 110, 160] as [number, number, number], TRICK_COMBO_STEP: 10, TRICK_COMBO_MAX: 8, TRICK_LAND_SEC: 0.5,
+  TRICK_DROP: 25, TRICK_HEIGHTS: [60, 110, 160] as [number, number, number], TRICK_COMBO_STEP: 10, TRICK_COMBO_MAX: 8, TRICK_LAND_SEC: 5,   /* #414: 5 s off his mouth (was 0.5), so a pause keeps the combo (a pour-and-pause pause lasts 2.8 to 4.2 s) */
   TRICK_TIERS: [1000, 5000, 12000, 25000] as [number, number, number, number],
   TRICK_LINE_PX: [120, 22] as [number, number],   // #411 the height lines, while the can is held: from this far left of his mouth to this far (scene px)
   // #410 the callouts as particles (render/trickCalls.ts, view only): the stack's base (scene px, the text's centre and top); the pop
@@ -120,10 +120,11 @@ export const T = {
   MONSTER_FLOW_MIN: 3, MONSTER_FLOW_MAX: 50, MONSTER_FLOW_A0: 0.5, MONSTER_FLOW_A1: 2.4,
   MONSTER_GLUG_SLOW: 0.75, MONSTER_GLUG_FAST: 0.45, MONSTER_GLUG_SEC: 0.15, MONSTER_GLUG_BOOST: 2.2, MONSTER_GLUG_SPEED: 1.35,
   MONSTER_CAN_SPRING: 11, MONSTER_CAN_DAMP: 0.55, MONSTER_SWAY_PX: [2, 4] as [number, number], MONSTER_SWAY_HIGH: 160, MONSTER_SWAY_SEC: 1.15,
-  MONSTER_SWALLOW: 30, MONSTER_MOUTH_CAP: 14,   // particles per second he can swallow; what fits in his mouth before it spills
+  // #414 pour and pause (2026-12-12): he swallows slowly and his mouth is small, so the drink is poured in bursts: was 30 and 14
+  MONSTER_SWALLOW: 3.5, MONSTER_MOUTH_CAP: 8,   // particles per second he can swallow; what fits in his mouth before it spills
   // #404 a gulp per mouthful: he swallows this many drops a gulp (at MONSTER_SWALLOW a second, at most 3 gulps a second), or what is
   // left in his mouth once nothing has come in for MONSTER_GULP_FLUSH_SEC. The IN YOU bar steps on each gulp.
-  MONSTER_GULP_MOUTHFUL: 10, MONSTER_GULP_FLUSH_SEC: 0.4,
+  MONSTER_GULP_MOUTHFUL: 3, MONSTER_GULP_FLUSH_SEC: 0.4,   // #414: 3 (was 10), so the gulps keep their tempo at the slower swallow
   // #413 the mouth as a cup (view only): the level in his mouth eases over about MONSTER_POOL_EASE_SEC; while a drop was caught within
   // MONSTER_INFLOW_SEC the stream runs on from the rope's end into the pool (a MONSTER_FILM_PX film along the jaw if it lands there first);
   // the tongue shows only while the jaw is open MONSTER_TONGUE_OPEN or more; the scene keeps at most MONSTER_CATCH_VIEW_CAP catches
