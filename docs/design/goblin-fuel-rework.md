@@ -176,6 +176,11 @@ the fall: from near the top it is about twice the mouth's width (about 70 px aga
 path from the hole now, its width the drops' spread, with the drops themselves on top. The framing shift is (-46, 45), not (-40, 45):
 at -40 the back of his head ran 1 px out of the picture. Holding Space the whole time close now reaches about 61% (was 50%).
 
+### #408, 0.289.0: into the throat, a see-through mouth
+
+Paweł's 19:11 to 19:14, built: the open mouth shows the room; caught drops slide to the jaw's hinge and vanish; a rivulet while it pours
+in; the splash where they land. View only. Details in [desk.md](desk.md), step 4.
+
 ### #404, 0.286.0: the drink's sounds
 
 Paweł's 16:44 to 16:52 sounds, built: the fizz, the can's glug, his gulp, the cough, at the preview mix's levels; a gulp per mouthful

@@ -1,6 +1,7 @@
 # Goblin Fuel's drink (#398) in Chrome at x2 and x3: the drawn open mouth is the physics' catch (the same polygon); his head and jaw
 # inside the picture; a real pour with the mouse and Space, close and from high up, each reporting the share that went down; stills
-# of both into test/shots/gf/drink_*.png. Run after `npm run build`.
+# of both into test/shots/gf/drink_*.png. #408: the open mouth is see-through (no pixel of the gap in the old dark wine fill) and what goes
+# in is drawn only inside the gap (never on his jaw, a tooth or the tongue's edge outside it). Run after `npm run build`.
 import asyncio, math, os, sys
 from playwright.async_api import async_playwright
 GO = "([a,arg])=>{const e=document.createElement('button'); e.dataset.act=a; if(arg!=null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
@@ -40,7 +41,9 @@ async def main():
                 f = await fl(); mx, my = f['mx'], f['my']
                 await pg.mouse.click(*sc(f['x'] + off[0], f['y'] + off[1])); await pg.wait_for_timeout(150)
                 cx, cy = can_for(mx + dx, my - h, 1.2); await pg.mouse.move(*sc(cx + off[0], cy + off[1])); await pg.wait_for_timeout(500)
-                t0 = await pg.evaluate("performance.now()"); shot = False
+                ms = await ev("L.pk.ebMap.mouthStats()")
+                check(ms['cav'] > 0 and ms['filled'] == 0, f"x{k} {name}: the open mouth, empty, is see-through ({ms['cav']} px of gap, {ms['filled']} in the old fill)")
+                t0 = await pg.evaluate("performance.now()"); shot = False; inmouth = []
                 for i in range(240):
                     fl_ = await fl(); a = max(fl_['a'], 1.2); cx, cy = can_for(mx + dx, my - h, a)
                     await pg.mouse.move(*sc(cx + off[0], cy + off[1]))
@@ -52,11 +55,14 @@ async def main():
                         shot = True; path = f'test/shots/gf/drink_{name}_x{k}.png'; await pg.screenshot(path=path)
                         from PIL import Image
                         im = Image.open(path); x0, y0 = (148 + 46) * k, 30 * k; im.crop((x0, y0, x0 + 400 * k, y0 + 300 * k)).save(path)
+                    if fl_['caughtNow'] > 0: inmouth.append(await ev("L.pk.ebMap.mouthStats()"))
                     if fl_['inCan'] == 0: break
                 await pg.keyboard.up(' '); await pg.wait_for_timeout(1500)
                 f = await fl(); pct = round(100 * f['drunk'] / 80)
                 report[(name, k)] = pct; print(f'  x{k} {name} (the hole {h} px over his mouth): {pct}% went down')
                 check(shot, f'x{k} {name}: a still mid-pour')
+                drawn = [m for m in inmouth if m['liquid'] > 0]
+                check(len(drawn) >= 3 and all(m['outside'] == 0 and m['filled'] == 0 for m in inmouth), f"x{k} {name}: what goes in is drawn in the gap and only there ({len(drawn)} of {len(inmouth)} frames with a catch drew liquid in it; none outside, none over a tooth, the gap never in the old fill)")
             check(not errs, f'x{k} no page errors {errs[:2]}')
             await pg.close()
         await b.close()

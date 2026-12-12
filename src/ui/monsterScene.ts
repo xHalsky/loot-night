@@ -41,7 +41,8 @@ let carry = false, grabK = 0, placedT = -1;
 // 3 the tab (1: the seal gives)
 let tab = 0, tabHold: { y0: number; l0: number } | null = null, popT = -1, creakCd = 0;
 // 4 the drink
-let pour: Pour = newPour(), doneT = -1, splashCd = 0, lastA = 0, slosh = 0.4, outRate = 0, lastLeft = 0;   // #404 the drops coming out a second (smoothed): the fizz
+let pour: Pour = newPour(), doneT = -1, splashCd = 0, lastA = 0, slosh = 0.4, outRate = 0, lastLeft = 0;
+let catches: [number, number, number][] = [];   // #408 where and when drops went into his mouth (scene px, pour time): the slide to the throat (view only)   // #404 the drops coming out a second (smoothed): the fizz
 // #399 the Trick pour: its score, and the callout on screen (the notch's line, the tier's bonus line, when it popped) with what waits
 // #400 the title's try-out (ui/fuelTry.ts): the same break, but its tier bonuses are only named (there is no night to apply them to).
 // Each step's real seconds and the throw's result are kept for its playtest log line.
@@ -61,7 +62,7 @@ function reset(g: MonsterGame) {
   tab = 0; tabHold = null; popT = -1;
 }
 function enterStage(stage: string) {
-  if (stage === 'drink') { pour = newPour(); doneT = -1; lastA = 0; slosh = 0.4; outRate = 0; lastLeft = 0; trick = newTrick(); call = null; tierUp = null; }
+  if (stage === 'drink') { pour = newPour(); doneT = -1; lastA = 0; slosh = 0.4; outRate = 0; lastLeft = 0; catches = []; trick = newTrick(); call = null; tierUp = null; }
   if (stage === 'toss') {
     const bin = S.g.night?.bin ?? []; binCans = bin.length;
     // #401: only the bin's cans are bodies; the floor's misses are dressing, drawn by the renderer from the pile
@@ -172,7 +173,7 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
     glug: left => sfx.glug(left),
     splash: () => { if (splashCd <= 0) { sfx.splash(); splashCd = 0.12; } },
     cough: () => { monsterCough(); trickBail(trick); sfx.cough(); },   // #399: a cough bails the combo
-    caught: d => trickCatch(trick, d.y - (d.ly ?? d.y), pour.t),
+    caught: d => { trickCatch(trick, d.y - (d.ly ?? d.y), pour.t); catches.push([d.x + ox, d.y + oy, pour.t]); if (catches.length > T.MONSTER_CATCH_VIEW_CAP) catches.shift(); },
   });
   splashCd -= dt;
   // #404 the fizz follows the drops coming out: the preview's level at FUEL_FIZZ_RATE a second, its square root above and below
@@ -210,6 +211,8 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
   void t;
   return {
     th: T.MONSTER_HEAD_TILT, pose: { ...drinkPose(pour.open), gulp: pour.gulp }, open: pour.open > 0.4, top, phi: a, fill: inCan(pour) / pour.drops.length, slosh, air, spill, ring, hint, space: tilting,
+    catches: catches.filter(c => pour.t - c[2] < Math.max(T.MONSTER_THROAT_SLIDE_SEC, T.MONSTER_RIVULET_SEC)).map(c => [c[0], c[1], pour.t - c[2]]),
+    throatK: { slide: T.MONSTER_THROAT_SLIDE_SEC, riv: T.MONSTER_RIVULET_SEC, w0: T.MONSTER_RIVULET_PX[0], w1: T.MONSTER_RIVULET_PX[1] },
     pouring: lastOut >= 0 && pour.t - lastOut < 0.25, splash: pour.caughtAt.length, flow: flowK(pour.a) * (pour.surge > 0 ? 1.4 : 1), pourV: pourSpeed(pour), surge: pour.surge > 0,
     pct, half: Math.round(T.MONSTER_DRINK_HALF * 100), full: Math.round(T.MONSTER_DRINK_FULL * 100),
     verdict: doneT >= 0 ? [`${pct}%: ${fu ? 'FULL BOOST' : hf ? 'HALF A BOOST' : 'NO BOOST'}`, fu ? 'full' : hf ? 'half' : 'none', trickLine(trick)] : null,

@@ -734,7 +734,7 @@ function drawHim(F, th, open, t, pose) {
   for (let y = 1; y < EBH - 1; y++) for (let x = 1; x < EBW - 1; x++) {
     const i = y * EBW + x, k = MK[i]; if (!k) continue;
     const out = (dx, dy) => !MK[(y + dy) * EBW + x + dx];
-    if (k === 5) { F.V[i] = 0.16 + 0.05 * hash(x >> 1, y >> 1, 3); F.M[i] = M_DANGER; F.E[i] = 0; F.S[i] = 0; F.Z[i] = 80; F.I[i] = -1; continue; }   // inside: dark wine
+    if (k === 5) continue;   // #408: the open mouth is see-through: his room shows in the gap (was a dark wine fill)
     const cav = (dx, dy) => MK[(y + dy) * EBW + x + dx] === 5;
     if (k === 2 && (cav(1, 0) || cav(-1, 0) || cav(0, 1) || cav(0, -1))) { F.V[i] = 0.5; F.M[i] = M_STONE; F.E[i] = 0; F.S[i] = 0; F.Z[i] = 80; F.I[i] = -1; continue; }   // the lit edge round the opening: it reads on his dark shape
     let v = k === 1 ? 0.08 : k === 3 ? 0.06 + (hash(x >> 1, y, 5) > 0.88 ? 0.08 : 0) : k === 4 ? 0.13 : 0.1;
@@ -754,9 +754,10 @@ function drawHim(F, th, open, t, pose) {
   polyFill(lens, (x, y) => { const i = y * EBW + x; F.V[i] = 0.95; F.M[i] = M_STONE; F.E[i] = 1; });
   // lips: red where the profile turns at the mouth; open, a dark gap
   const ul = headPt([-10.3, -1.2], th), ll = headPt([-10.1, open ? 0.6 : 0], th);
+  const TE = drawHim.TE || (drawHim.TE = new Set()); TE.clear();
   if (JAW) {   // teeth along the upper edge and along the jaw's, a crimson tongue low in the jaw
-    for (let u = 0; u <= 1; u += 0.06) { const a = headPt([lerp(-10.2, -6.4, u), lerp(-1.5, -2.1, u) + 0.35], th); putI(Math.round(a[0]), Math.round(a[1]), P.moon); }
-    for (let u = 0.15; u <= 0.85; u += 0.05) { const b = headPt(jawR([lerp(-9.6, -4, u), -0.9]), th); putI(Math.round(b[0]), Math.round(b[1]), P.moon); }
+    for (let u = 0; u <= 1; u += 0.06) { const a = headPt([lerp(-10.2, -6.4, u), lerp(-1.5, -2.1, u) + 0.35], th), X = Math.round(a[0]), Y = Math.round(a[1]); putI(X, Y, P.moon); TE.add(Y * EBW + X); }
+    for (let u = 0.15; u <= 0.85; u += 0.05) { const b = headPt(jawR([lerp(-9.6, -4, u), -0.9]), th), X = Math.round(b[0]), Y = Math.round(b[1]); putI(X, Y, P.moon); TE.add(Y * EBW + X); }
     for (let u = 0.2; u <= 0.95; u += 0.03) for (let w = 0; w < 2.2 * Math.sin(Math.PI * u); w += 0.3) { const c = headPt(jawR([lerp(-8.5, -1.5, u), -1.2 - w]), th); putI(Math.round(c[0]), Math.round(c[1]), w < 0.4 ? P.wine : P.crimson); }
   } else {
     if (open) polyFill(HEAD.mouth.map((p, k) => headPt(k === 2 || k === 3 ? [p[0], p[1] + 0.6] : p, th)), (x, y) => { const i = y * EBW + x; F.V[i] = 0.02; F.M[i] = M_DANGER; });
@@ -765,7 +766,7 @@ function drawHim(F, th, open, t, pose) {
   // the sweat drop, on his temple
   const sd = headPt([-5.4, -10.6], th), sy = Math.round(sd[1] + ((t * 6) % 6 > 4.5 ? 1 : 0));
   spr(Math.round(sd[0]) - 1, sy - 2, ['.c.', 'ccc', 'cwc', '.c.'], { c: P.s6, w: P.moon });
-  return { lips: headPt([-10.2, -0.5], th), gape: JAW ? headPt([-6.5, -2.6], th) : null };
+  return { lips: headPt([-10.2, -0.5], th), gape: JAW ? headPt([-6.5, -2.6], th) : null, throat: JAW ? headPt(JAW_HN, th) : null };   // #408 the throat: the mouth's corner at the jaw's hinge
 }
 
 // ---------------------------------------------------------------- the liquid
@@ -848,7 +849,7 @@ function jetDot(F, x, y, r, k) {
 // them in the order they left: from the hole (while it pours) through each drop to the oldest, each stretch the curve a drop between
 // them would have taken (their positions and speeds: a drop's path in release time has its speed as the tangent). About 4 px at the
 // lip (thinner for a gentle pour), wider as it falls (+2 px at most); only its last 12 px break into drops; a few strays beside it.
-function drawRope(F, hole, axis, v, air, pouring, flow, t) {
+function drawRope(F, hole, axis, v, air, pouring, flow, t, intoMouth = false) {
   const ds = [...air].sort((a, b) => b[2] - a[2]);   // newest first
   const chains = []; let cur = pouring && ds.length && ds[0][3] < 0.3 ? [[hole[0], hole[1], axis[0] * v, axis[1] * v, 0]] : [];
   for (const d of ds) {
@@ -879,7 +880,7 @@ function drawRope(F, hole, axis, v, air, pouring, flow, t) {
       const [x, y] = pts[k], k2 = Math.min(pts.length - 1, k + 1), k1 = Math.max(0, k - 1);
       let tx = pts[k2][0] - pts[k1][0], ty = pts[k2][1] - pts[k1][1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
       const w = wLip + 2 * clamp((y - y0) / 200), tail = L - acc[k];
-      if (tail < 12) {   // its end breaks into drops
+      if (tail < 12 && !(intoMouth && ch === chains[0])) {   // its end breaks into drops (#408: not while it pours into his mouth: it joins the rivulet there)
         if (Math.floor(acc[k] / 3) % 2 === 0 && hash(Math.floor(acc[k] / 3), 3, 77) > 0.35) jetDot(F, x, y, Math.max(0.8, w / 3), 3.4);
         continue;
       }
@@ -898,8 +899,31 @@ function drawRope(F, hole, axis, v, air, pouring, flow, t) {
     }
   }
 }
-function drawSplash(F, at, n, t) {   // drops just caught: a little crown of acid where they land in his mouth
-  for (let k = 0; k < Math.min(12, 4 + n); k++) { const a = hash(k, 7, 21) * Math.PI, r = 2 + ((t * 9 + hash(k, 8, 21) * 5) % 5); const X = Math.round(at[0] + Math.cos(a) * r * 1.4), Y = Math.round(at[1] - Math.sin(a) * r); if (X >= 0 && Y >= 0 && X < EBW && Y < EBH) putI(X, Y, k % 2 ? EBX.a6 : EBX.a5); }
+// #408 liquid in his mouth: only inside the gap (the cavity's pixels), never on a tooth; over the tongue (drawn after it); acid ramp only
+const MOUTH_STATS = { liquid: 0, outside: 0, cav: 0, filled: 0 };
+function inGap(X, Y) { if (X < 0 || Y < 0 || X >= EBW || Y >= EBH) return false; const i = Y * EBW + X; return drawHim.MK[i] === 5 && !drawHim.TE.has(i); }
+const MOUTH_PUT = [];   // where the mouth's liquid went this frame (checked against the gap after the frame is drawn: MOUTH_STATS.outside)
+function mouthPut(X, Y, idx) { if (!inGap(X, Y)) return; putI(X, Y, idx); MOUTH_STATS.liquid++; MOUTH_PUT.push(Y * EBW + X); }
+function drawSplash(F, at, n, t) {   // drops just caught: a little crown of acid where they land in his mouth (#408: where they land, inside the gap)
+  for (let k = 0; k < Math.min(12, 4 + n); k++) { const a = hash(k, 7, 21) * Math.PI, r = 2 + ((t * 9 + hash(k, 8, 21) * 5) % 5); mouthPut(Math.round(at[0] + Math.cos(a) * r * 1.4), Math.round(at[1] - Math.sin(a) * r), k % 2 ? EBX.a6 : EBX.a5); }
+}
+// #408 into the throat: each caught drop slides from where it landed to the corner (`slide` s, speeding up) and is gone there; while drops
+// are being caught (the newest within `riv` s), a thin rivulet joins the newest catch to the corner, w0 px wide there, w1 at the corner
+function drawThroat(F, throat, catches, o, t) {
+  if (!throat || !catches.length) return;
+  const [cx, cy] = throat, newest = catches.reduce((a, c) => (c[2] < a[2] ? c : a), catches[0]);
+  if (newest[2] < o.riv) {
+    const L = Math.hypot(cx - newest[0], cy - newest[1]), n = Math.max(2, Math.ceil(L * 2)), tx = (cx - newest[0]) / (L || 1), ty = (cy - newest[1]) / (L || 1);
+    for (let j = 0; j <= n; j++) {
+      const u = j / n, w = o.w0 + (o.w1 - o.w0) * u, wob = 0.6 * Math.sin(u * 9 - t * 18) * (1 - u), x = newest[0] + (cx - newest[0]) * u - ty * wob, y = newest[1] + (cy - newest[1]) * u + tx * wob;
+      for (let c = -w / 2; c <= w / 2 + 1e-6; c += 0.5) mouthPut(Math.round(x - ty * c), Math.round(y + tx * c), Math.abs(c) > w / 2 - 0.6 ? EBX.a4 : EBX.a5);
+    }
+  }
+  for (const [x, y, age] of catches) {
+    if (age >= o.slide) continue;
+    const u = (age / o.slide) ** 2, px = x + (cx - x) * u, py = y + (cy - y) * u, r = 1.4 * (1 - u) + 0.5;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (dx * dx + dy * dy <= r * r) mouthPut(Math.round(px) + dx, Math.round(py) + dy, dx === 0 && dy === 0 ? EBX.a6 : EBX.a5);
+  }
 }
 // the script of one sip (7 s): bring it up, hold Space (it tilts), he swallows, let go (it eases back)
 function sipAt(T) {
@@ -1174,6 +1198,7 @@ const EB_MAP = {
   lips: (th) => headPt([-10.2, -0.5], th),
   // #398: the open mouth on screen for a pose {th, lean, jaw, dx, dy} (the game's physics catches in the same shape; test/gfdrink.py)
   mouthCav: (th) => [...[[-10.5, -1.5], [-6, -2.2]].map((p) => headPt(p, th)), headPt(JAW_HN, th), ...[[-3, -0.6], [-10, -0.7]].map((p) => headPt(jawR(p), th))],
+  mouthStats: () => ({ ...MOUTH_STATS }),   // #408: the last drink frame: the gap's pixels, any still in the old fill, the mouth's liquid and any outside the gap
   mouthAt: (pose) => { const keep = { ...DKP }; Object.assign(DKP, { lean: pose.lean, dx: pose.dx, dy: pose.dy, jaw: pose.jaw }); const m = EB_MAP.mouthCav(pose.th); Object.assign(DKP, keep); return m; },
   // the throw's plane: the 2D physics stands at the bin's depth, its bin on the bin, its floor on the floor
   toss: { bx: 505, sx: 26 / 74, sy: 32 / 76, floor: 272 },
@@ -1264,8 +1289,12 @@ function ebDrinkLive(s) {
   // spilled drink: what missed his mouth, falling and fading; then the can; then what is in the air
   for (const [x, y, a] of s.spill) { const X = Math.round(x), Y = Math.round(y); if (X >= 0 && Y >= 0 && X < EBW && Y < EBH) { const c = acidAt(1 + 2 * a), i = Y * EBW + X; F.S[i] = 1; F.R[i] = c[0]; F.Gc[i] = c[1]; F.Bc[i] = c[2]; F.Z[i] = 50; F.I[i] = -1; } }
   const can = drawDrinkCan(F, s.top, s.phi, s.fill, s.t, s.slosh);
-  drawRope(F, can.mouth, [Math.sin(s.phi), -Math.cos(s.phi)], s.pourV, s.air, s.pouring, s.flow || 0, s.t);
-  if (s.splash && him.gape) drawSplash(F, him.gape, s.splash, s.t);
+  const catches = s.catches || [], th = s.throatK || { slide: 0.2, riv: 0.12, w0: 3, w1: 1 }, newest = catches.length ? catches.reduce((a, c) => (c[2] < a[2] ? c : a), catches[0]) : null;
+  MOUTH_STATS.liquid = 0; MOUTH_STATS.outside = 0; MOUTH_PUT.length = 0;
+  drawRope(F, can.mouth, [Math.sin(s.phi), -Math.cos(s.phi)], s.pourV, s.air, s.pouring, s.flow || 0, s.t, !!(newest && newest[2] < th.riv && him.throat));
+  if (s.splash && newest && him.throat) drawSplash(F, newest, s.splash, s.t);
+  drawThroat(F, him.throat, catches, th, s.t);
+  { let cav = 0, filled = 0; const MK = drawHim.MK; for (let i = 0; i < EBW * EBH; i++) if (MK[i] === 5) { cav++; if (F.M[i] === M_DANGER && !F.S[i]) filled++; } MOUTH_STATS.cav = cav; MOUTH_STATS.filled = filled; MOUTH_STATS.outside = MOUTH_PUT.filter(i => MK[i] !== 5 || drawHim.TE.has(i)).length; }
   if (s.ring) ebRing2(s.ring[0], s.ring[1], s.ring[2], s.t);
   if (s.hint) ebLabel(s.hint[0], s.hint[1], s.hint[2], s.hint[3] === 'warn' ? P.copper : P.gold);
   // #399 the Trick pour: the score, the live combo, the height's word, the gauge, the callout

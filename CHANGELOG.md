@@ -3,6 +3,24 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.289.0 (2026-12-12)
+
+Goblin Fuel drink: into the throat, a see-through mouth (#408; Paweł 2026-12-11 19:11 to 19:14, brief 19:23). View only.
+
+- **The open mouth is see-through:** the gap between his jaws no longer gets the dark wine fill; his room shows there (the dark wall under
+  the blinds, the sill's line). The lit edge round the opening, the teeth and the tongue stay.
+- **Into the throat:** the scene keeps each catch's point and time (view side, at most 24). A caught drop slides from where it landed to
+  the mouth's corner at the jaw's hinge in 0.2 s, speeding up, a 2 to 3 px blob shrinking as it goes, and is gone there. While drops go
+  in (the newest within 0.12 s) a rivulet joins the newest catch to the corner, 3 px down to 1 px, a slight wobble; the rope's end joins
+  it instead of breaking into drops. Numbers: `MONSTER_THROAT_SLIDE_SEC`, `MONSTER_RIVULET_SEC`, `MONSTER_RIVULET_PX`, `MONSTER_CATCH_VIEW_CAP`.
+- **The splash** is a few drops where they land (it was at a fixed point near his upper lip).
+- **Liquid in his mouth** is drawn only on the gap's pixels and never on a tooth, after the tongue (so over it), in the acid ramp. A spill on
+  his face, jaw, neck or body runs off as before.
+- Checks: `test/gfdrink.py` (x2 and x3) still finds the drawn mouth is the catch, and now that the empty open mouth has no pixel in the old
+  fill and that every frame with a catch draws liquid in the gap and none outside it or on a tooth. `test/pour.ts` and the seeded sims byte
+  for byte the same; `npm test` 84 of 84; `fueltry.py` passes (?fuel). Stills x2 and x3 and a GIF each, close, high, onto his jaw and the
+  empty open mouth: `docs/review/goblin-fuel/throat_*` (`test/scripts/gf_throat.py`, in ?fuel).
+
 ## 0.288.0 (2026-12-12)
 
 The logo cue decoded once (#394; design chat 19:12). `loadBank()` loaded `title_logo` alone first (0.270.0) and again in the FIRST pass, so

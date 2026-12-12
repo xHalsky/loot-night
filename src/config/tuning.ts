@@ -117,6 +117,10 @@ export const T = {
   // #404 a gulp per mouthful: he swallows this many drops a gulp (at MONSTER_SWALLOW a second, at most 3 gulps a second), or what is
   // left in his mouth once nothing has come in for MONSTER_GULP_FLUSH_SEC. The IN YOU bar steps on each gulp.
   MONSTER_GULP_MOUTHFUL: 10, MONSTER_GULP_FLUSH_SEC: 0.4,
+  // #408 into the throat (view only): a caught drop slides to the mouth's corner at the jaw's hinge in this long, speeding up; while one
+  // was caught within MONSTER_RIVULET_SEC a rivulet joins the newest catch to the corner, MONSTER_RIVULET_PX wide (at the catch, at the
+  // corner); the scene keeps at most MONSTER_CATCH_VIEW_CAP catches for it
+  MONSTER_THROAT_SLIDE_SEC: 0.2, MONSTER_RIVULET_SEC: 0.12, MONSTER_RIVULET_PX: [3, 1] as [number, number], MONSTER_CATCH_VIEW_CAP: 24,
   // #404 the fizz: how it follows the drops coming out (a smoothed rate; FUEL_FIZZ_RATE drops a second is the preview's level, 0.6,
   // its square root above and below); the first loop full at FUEL_FIZZ_FULL, the second (denser) from DENSE[0] to DENSE[1] of the
   // first's level at 1; the second loop a touch faster, so the two never line up.
