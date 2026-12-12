@@ -477,11 +477,13 @@ export function titleDuckRelease() {
 }
 /** The title's theme (#200): keep it looping (fading in over fadeIn when it starts), or fade it out (null). Straight to
  *  the PC's own output, outside Age of Judgment's console chain: the title is the real game's, not the MMO's. */
-export function titleMusic(cue: string | null, fadeIn: number, fadeOut: number) {
+export function titleMusic(cue: string | null, fadeIn: number, fadeOut: number, level = 1) {
   if (!ctx || !gameBus) return;
-  titleSlot = playSlot(titleSlot, cue, 1, titleDest() ?? gameBus, fadeIn, fadeOut, false);
+  titleSlot = playSlot(titleSlot, cue, level, titleDest() ?? gameBus, fadeIn, fadeOut, false);   // #418: level 0 holds it silent, keeping its place
 }
 export const titleMusicNow = () => (titleSlot ? titleSlot.cue : null);
+/** For the tests (#418): the theme's level asked for and its gain now, as a share of its mix (1 = full), and where it is in its loop. */
+export const titleMusicLevel = () => (titleSlot && ctx ? { level: titleSlot.level, gain: titleSlot.gain.gain.value / (MIX[titleSlot.cue] ?? 0.3), pos: slotPos(titleSlot, ctx.currentTime) } : null);
 /** The sound's state (#199): 'none' before the title opens it; 'suspended' where the browser blocks sound until a
  *  gesture; 'running'. */
 export const audioState = (): string => (ctx ? ctx.state : 'none');

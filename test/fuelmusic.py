@@ -3,14 +3,16 @@
 # once, at its bank, with the loop 6 dB down under it; the jingle with the result, the loop stopping at its silent beat, which measures
 # silent; AGAIN cuts the jingle and starts the loop from its top without a click. Then a night (Thursday) with the break open: the RPG's
 # music holds silent under the loop, her footsteps (the game's own step sound, through her side of the door) duck the loop 12 dB and it
-# comes back; the tray's speaker silences it; closing the break cuts the loop and brings the RPG's music back. Writes a clip of the try with its sound for Paweł:
+# comes back; the tray's speaker silences it; closing the break cuts the loop and brings the RPG's music back. #418: the try-out from the
+# title's can: the title's theme holds silent (keeping its place) under the loop, the jingle and AGAIN, and comes back when the jingle ends,
+# the break closes and after BACK, with no click. Writes a clip of the try with its sound for Paweł:
 # docs/review/goblin-fuel/fuel_music_try.mp4. After `npm run build`.   python3 test/fuelmusic.py [tiers, e.g. 300,1500,3500,6000]
 import asyncio, base64, io, math, os, subprocess, sys, tempfile, glob
 import numpy as np
 from scipy.io import wavfile
 from playwright.async_api import async_playwright
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fueltry import play, X   # noqa: E402  (one whole break with the real mouse)
+from fueltry import play, X, intro_done   # noqa: E402  (one whole break with the real mouse)
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
 URL = 'file://' + os.path.abspath('dist/index.html')
 STING = {'fuel_mus_sip': 0.7, 'fuel_mus_gulp': 0.9, 'fuel_mus_chug': 1.4, 'fuel_mus_goblin': 2.2}
@@ -63,6 +65,7 @@ async def tryout(b):
     await pg.keyboard.press('Enter')   # AGAIN
     await pg.wait_for_timeout(2500)
     log = await pg.evaluate("()=>window.__lootnight.audio.soundLogT()")
+    check(not await pg.evaluate("()=>window.__lootnight.audio.titleLevel()"), '?fuel: no title behind it, no theme (#418)')
     rep = await pg.evaluate("()=>window.__lnFuel().report"); print('  the try: Trick', rep and rep['trick'], 'drunk', rep and round(rep['drunk'] * 100))
     now = await pg.evaluate("()=>window.__lootnight.audio.fuelMusic()")
     web = base64.b64decode(await pg.evaluate(REC1)); fm = await pg.evaluate("()=>window.__fm")
@@ -145,12 +148,101 @@ async def night(b):
     check(not errs, f'a night: no page errors {errs[:2]}')
     await pg.close()
 
+async def title(b):
+    """#418: the try-out opened from the title's can (a real click): the title's theme holds silent (keeping its place) under the loop and the
+    jingle and through AGAIN, comes back when the jingle ends, when the break closes to the card (Esc) and after BACK; no click at any of it."""
+    d = tempfile.mkdtemp()
+    pg = await b.new_page(viewport={'width': 1280, 'height': 720})
+    errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    ev = lambda js: pg.evaluate(EV, js); tl = lambda: ev("L.audio.titleLevel()"); now = lambda: ev("L.audio.time()")
+    await pg.goto(URL); await intro_done(pg)
+    for _ in range(100):
+        l = await tl()
+        if l and l['gain'] > 0.95: break
+        await pg.wait_for_timeout(100)
+    check(l and l['gain'] > 0.95, f"the title's theme plays at full ({l})")
+    for _ in range(100):   # the break's music decoded (a cold title loads it after its own)
+        if await pg.evaluate("()=>['fuel_mus_loop','fuel_mus_jingle'].every(c=>!!window.__lootnight.audio.bufferInfo(c))"): break
+        await pg.wait_for_timeout(100)
+    lp = (await ev("L.audio.loopPoints()"))['title_theme']; LL = lp[1] - lp[0]
+    rec_t0, _ = await pg.evaluate(REC0)
+    await pg.evaluate("()=>{window.__tl=[]; window.__tlI=setInterval(()=>{const L=window.__lootnight, t=L.audio.titleLevel(); window.__tl.push([L.audio.time(), t ? t.gain : 0, t ? t.pos : 0, L.audio.fuelMusic().on ? 1 : 0])},10)}")
+    await pg.wait_for_timeout(1500)
+    marks = {}
+    async def mark(k): marks[k] = await now()
+    for _ in range(40):   # pointed at, the can lights up: then the click
+        await pg.mouse.move((12 + 9) * 2, (293 + 20) * 2); await pg.wait_for_timeout(100)
+        if await pg.evaluate("()=>window.__lnFuel().canHot"): break
+    await mark('open'); await pg.mouse.down(); await pg.mouse.up()
+    await pg.wait_for_timeout(2500)
+    st = await pg.evaluate("()=>window.__lnFuel()"); f = await ev("L.audio.fuelMusic()")
+    check(st['on'] and not st['link'] and f['loop'], f"a real click on the title's can: the try-out and its loop ({st['phase']}, {f})")
+    async def throw():
+        await ev("n.game.stage='toss'; n.game.opened=true; 0"); await pg.wait_for_timeout(700)
+        await pg.evaluate("()=>window.__lnThrow(629, -561)")   # a miss
+        for _ in range(100):
+            if await pg.evaluate("()=>window.__lnFuel().phase") == 'end': break
+            await pg.wait_for_timeout(30)
+    await throw(); await mark('jingle1'); await pg.wait_for_timeout(1200)
+    await mark('again'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(2000)   # AGAIN while the jingle still plays
+    await throw(); await mark('jingle2')
+    for _ in range(100):   # the jingle ends under the card
+        if not (await ev("L.audio.fuelMusic()"))['on']: break
+        await pg.wait_for_timeout(50)
+    await mark('jingleEnd'); await pg.wait_for_timeout(1500)
+    await mark('again2'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(2000)
+    await mark('esc'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(1500)   # Esc in the break: closed to the card
+    await mark('back'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(1500)   # Esc on the card: BACK to the title
+    await mark('end')
+    await pg.evaluate("()=>clearInterval(window.__tlI)"); tls = await pg.evaluate("()=>window.__tl")
+    cues = await pg.evaluate("()=>window.__lootnight.audio.soundLogT()")
+    on_title = await ev("L.S.g.screen === 'title' && !window.__lnFuel().on")
+    web = base64.b64decode(await pg.evaluate(REC1)); await pg.close()
+    sr, x = decode(web, d); dx = np.abs(np.diff(x))
+    at = lambda t: max(0, int((t - rec_t0) * sr))
+    span = lambda a, b: [r for r in tls if a <= r[0] <= b]
+    gmax = lambda a, b: max([r[1] for r in span(a, b)] or [1])
+    gmin = lambda a, b: min([r[1] for r in span(a, b)] or [0])
+    check(gmax(marks['open'] + 1.0, marks['jingle1']) < 0.01, f"held silent under the loop (its gain at most {gmax(marks['open'] + 1.0, marks['jingle1']):.4f})")
+    check(gmax(marks['jingle1'], marks['again'] + 1.8) < 0.01, f"held under the jingle and through AGAIN (at most {gmax(marks['jingle1'], marks['again'] + 1.8):.4f})")
+    jend = [r[0] for r in span(marks['jingle2'], marks['jingleEnd'] + 0.1) if r[3] == 0]
+    check(jend and gmin(jend[0] + 0.8, marks['again2']) > 0.95, f"back at full once the jingle ends, under the card (at least {gmin(jend[0] + 0.8, marks['again2']) if jend else 0:.3f})")
+    check(gmax(marks['again2'] + 1.0, marks['esc']) < 0.01, f"AGAIN: held again under the new loop (at most {gmax(marks['again2'] + 1.0, marks['esc']):.4f})")
+    check(gmin(marks['esc'] + 0.8, marks['back']) > 0.95, f"back when the break closes to the card (Esc) (at least {gmin(marks['esc'] + 0.8, marks['back']):.3f})")
+    check(on_title and gmin(marks['back'] + 0.3, marks['end']) > 0.95, f"back on the title after BACK, at full (at least {gmin(marks['back'] + 0.3, marks['end']):.3f})")
+    # keeping its place: its position runs on with the clock all the way (a restart would jump back to the loop's start)
+    worst = max(abs(((b_[2] - a_[2]) - (b_[0] - a_[0]) + LL / 2) % LL - LL / 2) for a_, b_ in zip(tls, tls[1:]))
+    check(worst < 0.02, f"it keeps its place: its position follows the clock through all of it (worst {worst * 1000:.1f} ms)")
+    # no click: the steps in the output round each hold and return, against the theme's own
+    # (the hold and the returns share the moment with the break's loop starting or stopping: the bar is the louder of the two musics' own)
+    # the bar: the biggest step the music makes on its own in any window as long (the theme alone, then the loop with the theme held)
+    W = int(0.65 * sr)
+    def own(a, b):
+        seg = dx[at(a):at(b)]; return max([float(seg[i:i + W].max()) for i in range(0, max(1, len(seg) - W), W // 2)] or [0])
+    body = max(own(rec_t0 + 0.2, marks['open'] - 0.1), own(marks['open'] + 1.0, marks['jingle1'] - 0.2))
+    # the glide (a 0.15 s time constant) changes at most 1/0.15 a second; the samples' own spacing (the page can stall a moment as the
+    # try-out opens) is on the audio clock
+    rate = lambda p_: abs(p_[1][1] - p_[0][1]) / max(1e-3, p_[1][0] - p_[0][0])
+    jat = max(zip(tls, tls[1:]), key=rate)
+    check(rate(jat) < 1.1 / 0.15, f"the theme's gain glides, never jumps (fastest {rate(jat):.2f} a second, at {jat[0][0] - rec_t0:.2f} s: {jat[0][1]:.3f} -> {jat[1][1]:.3f} over {(jat[1][0] - jat[0][0]) * 1000:.0f} ms)")
+    for k in ('open', 'esc', 'back'):
+        seg = dx[at(marks[k] - 0.05):at(marks[k] + 0.6)]; w = float(seg.max()); wt = marks[k] - 0.05 + int(seg.argmax()) / sr
+        near = [(c, round(t - wt, 3)) for c, t in cues if abs(t - wt) < 0.15]
+        check(w <= body * 1.15, f"no click at the {'hold' if k == 'open' else 'return'} ({k}: the biggest step {w:.4f} at +{wt - marks[k]:.3f} s, the music's own in 0.65 s {body:.4f}; sounds starting by it {near})")
+    if jend:
+        w = float(dx[at(jend[0] - 0.05):at(jend[0] + 0.6)].max())
+        check(w <= body * 1.15, f"no click as it comes back after the jingle (the biggest step {w:.4f})")
+    check(not errs, f'the title: no page errors {errs[:2]}')
+    out = 'docs/review/goblin-fuel/fuel_title_hold.mp3'   # for Paweł's ear: the theme, the click on the can, the hold, the jingle, the return, BACK
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(d, 'a.wav'), '-c:a', 'libmp3lame', '-b:a', '128k', out], check=True); print('  wrote', out)
+
 async def main():
     os.makedirs('docs/review/goblin-fuel', exist_ok=True)
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
         await tryout(b)
         await night(b)
+        await title(b)
         await b.close()
     print('\nall Goblin Fuel music checks passed' if not fails else f'\n{len(fails)} failed'); raise SystemExit(1 if fails else 0)
 asyncio.run(main())

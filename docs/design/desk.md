@@ -311,7 +311,9 @@ loop from its top. The loop dips 6 dB under a stinger (60% of its length, back o
 and her voice (held 0.6 s past each, so a walk is one dip; back over 0.5 s): her footsteps are the warning and nothing here hides them. While
 it plays the RPG's and Excel's music hold silent, keeping their place (Paweł, 2026-12-12), and come back when the jingle ends or the break
 closes; effects play on. The tray speaker's music setting silences it. Levels (`MIX.fuel_mus_*`): the loop 6 dB under the fizz, the stingers
-and the jingle at the fizz's level; Paweł tunes by ear. Paused, it is silent.
+and the jingle at the fizz's level; Paweł tunes by ear. Paused, it is silent. In the try-out from the title (0.299.0, #418, Paweł 2026-12-12)
+the title's theme holds silent the same way, keeping its place, under the loop and the jingle and through AGAIN, and comes back when the
+jingle ends, when the break closes to the card and after BACK (it used to fade out and start again from its top).
 - **Rejected:** the RPG's music ducked under the loop, or both at full (Paweł chose to hold it silent); no jingle in a night (Paweł: as the
   can lands). Not ducked: her TV's laughs, a plate, the tap (constant in an evening, they would hold the loop down).
 

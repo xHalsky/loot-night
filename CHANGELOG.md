@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.299.0 (2026-12-12)
+
+Goblin Fuel try-out: the title's music holds under it (#418; Paweł 2026-12-12 12:33, brief 13:20). Audio only: the seeded sims byte for byte
+the same.
+
+- **Paweł decided:** in the try-out from the title, the title's music holds while the minigame plays, as the RPG's and Excel's do in a night.
+- **Built** (0.290.0's rule): the title theme holds silent, keeping its place, while the break's loop or jingle plays and through AGAIN; it
+  comes back when the jingle ends (under the end card), when the break closes to the card (its box, Esc) and after BACK. Before, it faded out
+  as the try-out opened and started again from its top after BACK. The tray speaker's setting as before (off, it fades out). ?fuel has no
+  title behind it, so no theme.
+- **Measured** (`test/fuelmusic.py`, a new section: the title's can clicked for real, the page's output recorded): the theme's gain at most
+  0.002 under the loop and the jingle and through AGAIN; back to 0.995 or more after the jingle, at Esc and after BACK; its place follows the
+  audio clock through all of it (within 12 ms of sampling); its gain glides (at most 6.5 a second, the 0.15 s time constant's 6.7); no step
+  in the output at the hold or a return bigger than the music's own in any 0.65 s.
+- Found on the way: `test/prologue.py` flakes on timing, one check in about two runs, on 0.298.0 too (#420, not fixed here).
+
 ## 0.298.0 (2026-12-12)
 
 Goblin Fuel's pace: cut on the action, the jingle on contact (#417; Paweł 2026-12-12 12:33, brief 13:20). View and flow only: the rules,

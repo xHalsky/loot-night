@@ -178,6 +178,13 @@ the fall: from near the top it is about twice the mouth's width (about 70 px aga
 path from the hole now, its width the drops' spread, with the drops themselves on top. The framing shift is (-46, 45), not (-40, 45):
 at -40 the back of his head ran 1 px out of the picture. Holding Space the whole time close now reaches about 61% (was 50%).
 
+### #418, 0.299.0: the title's music holds under the try-out
+
+Built as the 12:33 entry: the title theme at level 0 (keeping its place) while the break's loop or jingle plays or the try-out is mid-break
+(so AGAIN never lets it through), back when the jingle ends, at the card and after BACK. `test/fuelmusic.py` measures it from a real click on
+the title's can. My call: "mid-break" counts as held even before the loop has decoded on a cold title, so the theme never plays over the
+break.
+
 ### #417, 0.298.0: cut on the action, the jingle on contact
 
 Built as the design chat's 12:33 entry: the holds 0.35 s (the can set down), 0.4 s (the pop), 0.35 s (the can empty); the drink's verdict at
