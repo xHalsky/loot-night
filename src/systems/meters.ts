@@ -1,3 +1,4 @@
+import { picksHold, lastStandEnds } from './picks';
 import { updatePositions } from './positions';
 import { eyesBusy } from './eyes';
 import { isWitching } from './affixes';
@@ -58,13 +59,15 @@ export function updateMeters(dt: number) {
   n.noise = off ? 0 : clamp(n.noise - T.NOISE_DECAY_PER_SEC * dt, 0, 100);
   if (off) { n.tired = 0; n.mood = 0; }
 
-  n.taunt = Math.max(0, n.taunt - dt);
-  n.lastStand = Math.max(0, n.lastStand - dt);
+  const rd = picksHold() ? 0 : dt;   // run picks: the RPG holds while the cards are up (its timers too); real life runs on
+  n.taunt = Math.max(0, n.taunt - rd);
+  if (n.lastStand > 0 && n.lastStand - rd <= 0) lastStandEnds();   // To the Last (run picks)
+  n.lastStand = Math.max(0, n.lastStand - rd);
   n.goodBoy = Math.max(0, n.goodBoy - dt);
   n.goodDog = Math.max(0, n.goodDog - dt);
-  n.ward = Math.max(0, n.ward - dt);
-  n.smoke = Math.max(0, n.smoke - dt); n.heist = Math.max(0, n.heist - dt); n.sanctuary = Math.max(0, (n.sanctuary ?? 0) - dt);
-  updatePositions(dt);   // heroes walking to a new position (#52, 1.6)
+  n.ward = Math.max(0, n.ward - rd);
+  n.smoke = Math.max(0, n.smoke - rd); n.heist = Math.max(0, n.heist - rd); n.sanctuary = Math.max(0, (n.sanctuary ?? 0) - rd);
+  if (rd) updatePositions(rd);   // heroes walking to a new position (#52, 1.6)
   n.guilt = Math.max(0, n.guilt - dt);
   n.monitorOff = Math.max(0, n.monitorOff - dt);
 

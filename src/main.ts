@@ -25,6 +25,7 @@ import { drawDoor, doorHit, doorRect, doorSpriteNow, daydreamNow, setDoorSpriteA
 import { hover, tooltipHtml, entryIcon, debugParts, dbg, type DbgTab } from './ui/panels';
 import { itemTipLines, popView } from './render/itemCard';
 import { toggleHeadset } from './systems/apartment';
+import { openPicks, closePicks, takeCard, skipPick, rerollPick, picksHold } from './systems/picks';
 import { fuelMusicNow, fuelMusicHolds, titleMusicLevel, audioTime, soundLogT, bufferInfo, loopSeamStep, initAudio, ambience, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow, startAt, titleDuckUnder, titleDuckRelease, titleDuckNow, type TimedSrc } from './ui/audio';
 import { blinkLit, blinkAge, blinkOnceAge } from './ui/attention';
 import { DOWN_LOOK, heroFell } from './systems/downfx';
@@ -537,6 +538,11 @@ const actions: Record<string, (arg: string) => void> = {
   curioLeave: () => { toast('The party walks past.', '#a999bd'); sfx.uiClose(); endCurio(); },
   toTown: () => { sfx.press(); tpStart(); },   // #192: the button answers before the portal's own sound swells
   goblin: () => catchGoblin(),   // the live battle area's goblin (V2)
+  rpOpen: () => { openPicks(); },   // run picks: the PICK plate (R too)
+  rpTake: (i) => { takeCard(Number(i)); },
+  rpSkip: () => skipPick(),
+  rpReroll: () => rerollPick(),
+  rpClose: () => closePicks(),
   lootTake: (id) => { takeDrop(id); },   // a click on a drop's pillar takes it (#189)
   goldTake: (id) => { takeGold(Number(id)); },   // a click on a pile of gold (#219)
   pickFloor: a => pickStartFloor(Number(a)),   // #52, 1.4: the town's floor picker
@@ -1173,6 +1179,8 @@ window.addEventListener('keydown', ev => {
     if (!ev.repeat) { if (n.fallen) pressFallen(); else skipStill(); }
     return;
   }
+  if (picksHold()) { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(ev.key)) ev.preventDefault(); return; }   // run picks: the cards are up, the RPG holds; a click picks (Esc closes, above)
+  if (k === 'r' && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { if (openPicks()) ev.preventDefault(); return; }   // run picks: R opens the cards (R was free, 0.274.0); nothing else
   if (ev.key === ' ' || ev.code === 'Space') {   // Space takes the oldest drop on the floor; held, one every 0.15 s (#189)
     ev.preventDefault();
     if (n.fallen) { if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0) pressFallen(); return; }   // a wipe (#234, #256): Space skips it, when it may; on his card it reads it (#300)
@@ -1662,6 +1670,7 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'letsgo': return letsGoRect();
     case 'portal': return live(h => h.act === 'townSpot' && h.arg === 'portal') ?? panel(h => h.act === 'portal');
     case 'skill1': return live(h => h.act === 'ability' && h.arg === `${hero('knight')},1`);
+    case 'pickPlate': return live(h => h.act === 'rpOpen');   // run picks: the PICK plate
     case 'windupSkill': return live(h => h.act === 'ability' && h.arg === arg) ?? live(h => h.act === 'ability');
     case 'drop': return live(h => h.act === 'lootTake' && h.arg === arg);
     case 'bagItem': return panel(h => h.act === 'bagCell' && h.arg === arg);
@@ -1858,6 +1867,7 @@ layerDefs([
   { id: 'read-card', esc: 'pass', what: "a read panel in Age of Judgment: a still's card or the Gaoler's Thrown out card, waiting for a click (#300)", up: () => !!nightNow() && (stillWaits() || thrownWaits()), end: () => {} },
   { id: 'bag-full', esc: 'pass', what: 'Bag full: new drop (both answers lose something)', up: () => sidePanelUp() && !!nightNow()!.dropPopup, end: () => {} },
   { id: 'discard', esc: 'safe', what: 'the discard card: Esc is Keep', up: () => sidePanelUp() && !nightNow()!.dropPopup && !!nightNow()!.discardAsk, end: () => discardKeep() },
+  { id: 'run-picks', esc: 'close', what: 'the run picks\' three cards: Esc closes them, the pick still waits', up: () => !!nightNow() && picksHold(), end: escEnd('rpClose') },
   { id: 'curio', esc: 'close', what: 'the curio card in the corridor: Esc walks past', up: () => { const n = nightNow(); return sidePanelUp() && !!n && n.phase === 'curio' && n.curio?.stage === 'ask'; }, end: escEnd('curioLeave') },
   { id: 'preMenu', esc: 'close', what: "the pre-emptive menu (door or phone)", up: () => !!nightNow()?.preMenu && !nightNow()!.pre, end: escEnd('preMenu') },
   { id: 'phone', esc: 'close', what: 'the phone in hand (any screen): Esc puts it down, as its X', up: () => phWas && !launchHolds() && !S.g.paused, end: () => { const a = el('phClose').dataset.act; sfx.click(); if (a) actions[a]?.(''); } },

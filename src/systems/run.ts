@@ -6,6 +6,7 @@ import { toastAs } from '../core/fx';
 import { boysSay, boysRunBanked } from './boys';
 import { plog, eco, ctx as logCtx } from './plog';
 import { GRACE_LINE } from '../data/gaoler';
+import { newRunPicks, picksRunEnd } from './picks';
 const toast = toastAs('GAME');
 
 // Runs (#52, 1.4; docs/design/dungeon.md): a run goes from the town portal until the town portal (banked) or a wipe
@@ -36,6 +37,7 @@ export function addBlessing(id: BlessingId) { const r = S.g.night?.run; if (r) r
 export function startRun(floor: number) {
   const n = N();
   n.run = { startFloor: floor, deepest: floor, gold: 0, items: 0, souls: 0, blessings: [], oath: false };
+  n.run.rp = newRunPicks(floor);   // run picks: the bar and its cards (a checkpoint start: picks waiting)
   n.runCard = null;   // the last run's card goes with the next run (#225)
   logCtx.down = []; logCtx.lastMove = ''; logCtx.lastBy = '';
   plog('run', { start: floor });
@@ -89,6 +91,7 @@ function endRun(r: RunState, banked: boolean, items: number, thrown = false) {
   const n = N();
   plog('run_end', { start: r.startFloor, end: r.deepest, res: banked ? 'banked' : 'wiped', why: banked ? 'portal' : logCtx.runWhy || 'wipe', items, gold: r.gold, souls: r.souls, kept: thrown, ...(thrown ? { grace: GRACE_LINE } : {}) });   // grace: the card's line, logged (F3, #281)
   logCtx.runWhy = '';
+  picksRunEnd();   // run picks: the cards go with the run
   n.runCard = { ...r, items, banked, thrown };   // stays over the town until clicked away (#225)
   toast(banked
     ? `Run banked: floor ${r.deepest}, ${items} items, ${r.gold} gold, ${r.souls} Souls.`

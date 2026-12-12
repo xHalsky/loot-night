@@ -83,6 +83,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/trickCalls.ts       # the Trick pour's callouts as particles (#410): a burst spaced, all of them, in order, never more than 3 hanging, no overlap, no jump, the oldest falls first
     npx tsx test/verdict.ts          # the drink's end verdict (#412): the Trick line wraps inside the scene, clear of the glass, words unchanged; the longest case
     python3 test/scripts/gf_callouts.py [k]  # the drink on a real pour (tiers lowered; HIGH, LEAD, PRE): a GIF at x2, stills of the callouts' stack, a tier, HALF and FULL, the end verdict; his right edge against the glass (test/shots/gf/)
+    npx tsx test/picks.ts            # run picks (#421 on): the bar from Tuesday, kills fill it, a pick waits, R opens the cards, the RPG holds and real life doesn't, Esc keeps the pick, take, skip, reroll, the cap, bank and wipe reset, checkpoint picks, no card repeats a tree, legendary, set, zone or blessing effect, each card's effect
+    python3 test/scripts/rp_stills.py [2 3]  # run picks in Chrome: the bar filling, PICK, PICK x3, the cards (R pressed for real), a loud card, a relic choice (test/shots/rp/); checks R opens the cards and nothing else
     npx tsx test/toss.ts             # Goblin Fuel throw: hits and misses, the reach, bank shots; a miss leaves the 2D throw where it lands (#401)
     npx tsx test/pile.ts             # the misses as a mess (#401): every roll and rest goes through nothing, touches floor, can or bin; 0.5 to 1.5 s; the four rest states; saves and old saves
     python3 test/pile.py             # the misses in Chrome: a real miss rolls and joins the pile, its clank and rattle, a save reloads the same pile, an old save laid out

@@ -626,6 +626,7 @@ function liveBattleArea(ctx, vm, t) {
     for (let k = 0; k < 3; k++) liveHit(x + 28 + k * 16, BAR_Y + 6, 15, 18, 'ability', `${bar.heroIdx[n]},${k + 1}`, `skill:${bar.heroIdx[n]}:${k + 1}`);
   });
   if (bar.downTip) downCard(bar.downTip.n, bar.downTip.lines);   // a dead hero's key pressed (#235)
+  runTwistDots(bar); runBar(vm.runBar, t);   // run picks (picks.js): a twisted skill's moss dot; the run bar over the skill bar
   // the hovered hero's card over his head; the portrait lifted under the pointer while dragging
   if (vm.heroCard) tipCard(clamp(Math.round(vm.heroCard.x - 75), 2, W - 152), 34, 150, vm.heroCard.lines.map(([k, s]) => [k, s, null]));
   if (vm.tip) liveTip(vm.tip);
@@ -633,6 +634,7 @@ function liveBattleArea(ctx, vm, t) {
   if (vm.discard) LIVE_HITS = [];   // while dragging the field ignores everything else: no pillar names, no goblin, no skill tips
   if (vm.fallen) fallenHold(F, r, vm.fallen);   // the party has fallen (#234): the HUD out, the light dimming, the vignette closing in
   if (vm.fallen && vm.fallen.kind === 'thrown') thrownBubble(vm.fallen);   // the Gaoler throws you out (#256): his voice, over the dark
+  if (vm.cards) runCards(vm.cards, t);   // run picks: the three cards over the held RPG
   composeInto(ctx, F, r, 0);
   return LIVE_HITS;
 }

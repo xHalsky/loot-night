@@ -46,6 +46,7 @@ export interface Hero {
   from?: number;         // the position he is moving from (0-based), for the walk between positions
   zflash?: number;       // seconds left of his zone mark's flash on the bar: he just changed zone (#318)
   nextCrit?: boolean;    // Nightglass (3 pieces): Smoke Bomb makes his next hit a crit (#52, 1.8)
+  shield?: number;       // run picks' Overflow: Mend's healing past full, soaking hits (gone when the fight ends)
   strike?: Strike;       // Backstab (#228): he is out of the line, behind an enemy; untargetable, no auto attacks
   dfx?: DownFx;          // his group on the skill bar dying and coming back (#235); the view's only, never saved
 }
@@ -68,6 +69,7 @@ export interface Enemy {
   uid: number; defId: string; name: string; hp: number; maxHp: number;
   atk: number; armor: number; speed: number; atb: number;
   aliveSec: number; stunned: number; boss: boolean; flash: number; lunge?: number;   // stunned: seconds left
+  glow?: boolean;        // run picks' Afterglow: it stepped onto the burning floor (once)
   slot: number; elite?: boolean; enter?: number;   // where it stands (core/arena.ts); seconds left stepping into its position
   marks?: Partial<Record<MarkId, number>>;          // seconds left per ability mark (docs/design/dungeon.md)
   shield?: boolean;                                  // takes SHIELD_TAKEN damage until a Bash breaks it
@@ -84,7 +86,7 @@ export interface Enemy {
  *  after CORPSE_SEC. Visual only. slot and lane where it stood; dx how far the walk has carried it since (grid px); t its
  *  age in seconds; body: one cherub of a swarm (its index in the swarm), else undefined. */
 export interface Corpse { uid: number; defId: string; look?: 'ironwing' | 'vigil'; slot: number; boss: boolean; dx: number; t: number; body?: number }
-export type MarkId = 'stagger' | 'chill' | 'judged' | 'taunted';
+export type MarkId = 'stagger' | 'chill' | 'judged' | 'taunted' | 'marked';   // marked: run picks' Marked for Death
 export interface FloatFx { x: number; y: number; text: string; color: string; t: number }
 export interface Toast { text: string; color: string; t: number }
 export type VfxKind = 'slash' | 'claw' | 'bolt' | 'fire' | 'frost' | 'heal' | 'taunt' | 'bash' | 'smite' | 'ward' | 'chain' | 'smoke' | 'backstab' | 'laststand' | 'stab1' | 'stab2' | 'exec';   // backstab: a hit's sparks only (#192)
@@ -384,6 +386,11 @@ export interface Night {
   sulk: number; bankNotice: number; bankItem: string;
   goodBoy: number; excused: boolean; goodDog: number; forgiven: boolean; witchingSaid: boolean; walkby: boolean;   // forgiven: tonight's Forgiveness is used   // goodDog: Good Boy (petted on his favourite spot), goblins x2   // goodBoy: seconds the petted dog still counts; excused: tonight's excuse is used
   smoke: number; heist: number;   // seconds left of the rogue's Smoke Bomb and Heist (#52, 1.7)
+  afterglow?: { t: number; dps: number } | null;   // run picks' Afterglow: the floor burning after Cataclysm (seconds left, the burn an enemy stepping up takes)
+  frenzy?: number[];              // run picks' Blood Frenzy: each kill's stack, seconds left
+  lsTaken?: number;               // run picks' To the Last: damage the party took during this Last Stand
+  rpCheck?: 'peek' | 'chat' | null;   // run picks' loud cards: she heard; she comes to check once she can (systems/picks.ts)
+  fightKills?: number;            // kills this fight (Gaol Bell)
   sanctuary?: number;             // seconds left of Sanctuary's armor (a tree rule, #53)
   taunt: number; ward: number; lastStand: number; guilt: number; monitorOff: number; yawn: number; nextYawn: number;
   grin: number;   // seconds left of his grin after a big drop (the webcam view, #37)
@@ -407,7 +414,12 @@ export interface Night {
 }
 
 /** A run (#52, 1.4): from the town portal until the town portal (banked) or a wipe (lost). */
-export interface RunState { startFloor: number; deepest: number; gold: number; items: number; souls: number; blessings: string[]; oath: boolean }   // blessings: run blessings (data/blessings.ts), stacking; oath: the Pilgrim's, no portal till the boss
+export interface RunState { startFloor: number; deepest: number; gold: number; items: number; souls: number; blessings: string[]; oath: boolean; rp?: RunPicks }
+/** Run picks (docs/design/run-picks.md): the run bar and its cards. fill: kill points toward the next pick; earned: picks the bar has
+ *  given (waiting ones included, at most RP_MAX); waiting: picks not taken yet; taken: the cards, in order; offer: the three cards up
+ *  (kept until one is taken or skipped, so closing never rerolls); open: the cards are up (the RPG holds); dice: the offers' own
+ *  generator (never the game's Math.random); kills: since Tally was taken. */
+export interface RunPicks { fill: number; earned: number; waiting: number; taken: string[]; rerolls: number; offer: string[] | null; open: boolean; dice: number; kills: number; skips: number; offers: number }   // blessings: run blessings (data/blessings.ts), stacking; oath: the Pilgrim's, no portal till the boss
 
 export interface Results {
   ending: 'sleep' | 'dawn' | 'unplugged';
@@ -450,6 +462,8 @@ export interface GameState {
   pendingListings: { name: string; cash: number }[];
   pity: number; uid: number;
   checkpoints: number[];         // floors a run can start at: 1 and each 5n+1 whose boss you beat (#52, 1.4)
+  relics?: string[];             // run picks' boss relics won (data/cards.ts): in the pool for good
+  relicWait?: string[];          // bosses killed whose relic choice is still to come (data/cards.ts RelicBoss ids)
   bossTries?: Record<number, number>;   // how many times each boss floor has been fought (the playtest log, C7: attempts to the first kill)
   failedNights?: number;         // F2 (#281): unplugged endings in a row on the same night; 0 once a night is passed. Drives the quiet easing (systems/ease.ts)
   gaolerDown?: boolean;          // the Gaoler has been killed on this save (#256): from now on a wipe takes what the run found, worn or not

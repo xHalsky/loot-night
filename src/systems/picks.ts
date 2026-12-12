@@ -1,0 +1,149 @@
+import { T } from '../config/tuning';
+import { S, N, type Enemy, type RunPicks } from '../core/state';
+import { CARDS, CARD_BY_ID, type CardDef } from '../data/cards';
+import { HERO_NAME } from '../data/heroes';
+import { on } from './week';
+import { plog } from './plog';
+import { tut, tutDid } from './tutorial';
+import { sfx } from '../ui/audio';
+import { maxHp } from './stats';
+
+// Run picks (docs/design/run-picks.md; Paweł 2026-12-11): kills fill the run bar; each fill is a pick of one card of three, kept until
+// the run ends (banked or wiped). Picks never pop up: the gold PICK plate waits for R or a click. While the cards are up the RPG holds
+// (core/loop.ts, systems/meters.ts) and real life runs on. Tuesday on (`picks` in the week's schedule). The offers have their own
+// dice, so a player (or a bot) who never opens the cards leaves the game's own Math.random where it was.
+
+const R = (): RunPicks | null => S.g.night?.run?.rp ?? null;
+/** The bar's on: Tuesday on, in a run. */
+export const picksOn = () => !!R() && on('picks');
+/** The cards are up: the RPG holds. */
+export const picksHold = () => !!S.g.night?.run?.rp?.open;
+/** Kills this run (Tally counts from its taking). */
+export const rpKills = () => S.g.night?.run?.rp?.kills ?? 0;
+/** A card this run. */
+export const cardOn = (id: string) => !!S.g.night?.run?.rp?.taken.includes(id);
+/** Kill points the next fill needs (the bar's nth fill: RP_BASE x RP_GROW^(n-1)). */
+export const rpNeed = (earned: number) => T.RP_BASE * T.RP_GROW ** earned;
+
+/** A new run's picks (systems/run.ts startRun): a checkpoint start begins with picks waiting. */
+export function newRunPicks(floor: number): RunPicks {
+  const w = on('picks') ? T.RP_CHECKPOINT_PICKS[floor] ?? 0 : 0;
+  return { fill: 0, earned: w, waiting: w, taken: [], rerolls: T.RP_REROLLS, offer: null, open: false, dice: ((S.g.day ?? 0) * 7919 + floor * 104729 + (S.g.mats | 0) * 31 + 1) >>> 0, kills: 0, skips: 0, offers: 0 };
+}
+/** The offers' own generator (mulberry32 on the run's state). */
+function roll(r: RunPicks): number {
+  let t = (r.dice = (r.dice + 0x6d2b79f5) >>> 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+/** A kill's points (systems/battle.ts): normal, elite, the Abbot, a boss. A fill makes a pick wait, with its cue. */
+export function rpKill(e: Enemy) {
+  const r = R(); if (!r || !on('picks')) return;
+  r.kills++;
+  if (r.earned >= T.RP_MAX) return;
+  r.fill += e.boss ? T.RP_BOSS : e.defId === 'troll' ? T.RP_MINI : e.elite ? T.RP_ELITE : T.RP_KILL;
+  let got = 0;
+  while (r.earned < T.RP_MAX && r.fill >= rpNeed(r.earned)) { r.fill -= rpNeed(r.earned); r.earned++; r.waiting++; got++; }
+  if (r.earned >= T.RP_MAX) r.fill = 0;
+  if (got) { sfx.pickReady(); plog('rp_ready', { waiting: r.waiting, earned: r.earned }); tut('picks'); }
+}
+
+/** What an offer may hold now. */
+export function cardPool(r: RunPicks): CardDef[] {
+  const won = S.g.relics ?? [];
+  return CARDS.filter(c => !r.taken.includes(c.id) && (!c.relic || won.includes(c.id)) && c.kind !== 'loud');
+}
+/** Three cards from the pool (no card twice). */
+function makeOffer(r: RunPicks): string[] {
+  const pool = cardPool(r).map(c => c.id), out: string[] = [];
+  while (out.length < 3 && pool.length) out.push(pool.splice(Math.floor(roll(r) * pool.length), 1)[0]);
+  r.offers++;
+  plog('rp_offer', { cards: out.join(','), n: r.offers });
+  return out;
+}
+
+/** R or a click on the plate: the cards come up (the same three until one is taken or skipped). */
+export function openPicks(): boolean {
+  const r = R(); if (!r || !on('picks') || r.waiting <= 0 || r.open || !canOpen()) return false;
+  if (!r.offer) r.offer = makeOffer(r);
+  r.open = true; sfx.uiTab(); tutDid('picks');
+  return true;
+}
+/** Where the cards may be up: the battle area showing the run (not the floor map, a fall, a still, Excel, a minigame). */
+function canOpen(): boolean {
+  const n = N();
+  return n.location === 'dungeon' && n.monitor === 'rpg' && !n.switching && !n.game && !n.fallen && !n.still && n.monitorOff <= 0
+    && n.phase !== 'mapChoice' && n.phase !== 'descend' && n.phase !== 'fallen';
+}
+/** Every step: the cards close when the battle area goes (Alt+Tab, a minigame, a fall): the RPG never holds while you are away. */
+export function updatePicks() { const r = R(); if (r?.open && !canOpen()) r.open = false; }
+/** Esc or the close box: the pick still waits. */
+export function closePicks() { const r = R(); if (r?.open) { r.open = false; sfx.uiClose(); } }
+/** After a pick, a skip: the next waiting pick's three cards come straight up, the cue a step higher; or the cards close. */
+function next(r: RunPicks) {
+  r.offer = null;
+  if (r.waiting > 0) { r.offer = makeOffer(r); sfx.pickReady(r.earned - r.waiting); } else r.open = false;
+}
+/** One of the three is taken: it lasts until the run ends. */
+export function takeCard(i: number): string | null {
+  const r = R(); if (!r?.open || !r.offer?.[i]) return null;
+  const id = r.offer[i];
+  r.taken.push(id); r.waiting--;
+  if (id === 'tally') r.kills = 0;
+  plog('rp_pick', { card: id, n: r.taken.length, offer: r.offer.join(',') });
+  sfx.uiSelect();
+  next(r);
+  return id;
+}
+/** Skip: no card; the bar starts again a quarter full. */
+export function skipPick() {
+  const r = R(); if (!r?.open) return;
+  r.waiting--; r.skips++;
+  if (r.earned < T.RP_MAX) r.fill = Math.max(r.fill, rpNeed(r.earned) * T.RP_SKIP_FILL);
+  plog('rp_skip', { offer: r.offer?.join(',') ?? '' });
+  sfx.uiClose();
+  next(r);
+}
+/** Reroll: three new cards, once a run. */
+export function rerollPick() {
+  const r = R(); if (!r?.open || r.rerolls <= 0) return;
+  r.rerolls--; plog('rp_reroll', { offer: r.offer?.join(',') ?? '' });
+  r.offer = makeOffer(r); sfx.uiSelect();
+}
+/** The run ended with picks still waiting (systems/run.ts): the playtest log keeps the count. */
+export function picksRunEnd() { const r = R(); if (r && on('picks')) plog('rp_end', { taken: r.taken.join(','), waiting: r.waiting, skips: r.skips, rerolls: T.RP_REROLLS - r.rerolls }); }
+
+/** The bar's view (render/rpgView.ts): level, fill, the cards taken, picks waiting. */
+export function runBarView() {
+  const r = R(); if (!r || !on('picks') || N().location !== 'dungeon') return null;
+  const max = r.earned >= T.RP_MAX;
+  return {
+    level: r.taken.length + 1, fill: max ? 1 : r.waiting > 0 ? 1 : Math.min(1, r.fill / rpNeed(r.earned)), waiting: r.waiting, max,
+    marks: r.taken.map(id => { const c = CARD_BY_ID[id]; return c.kind === 'loud' ? 'loud' : c.hero ?? 'loot'; }),
+    tip: ['Run level ' + (r.taken.length + 1), ...(r.taken.length ? r.taken.map(id => `${CARD_BY_ID[id].name}: ${CARD_BY_ID[id].text}`) : ['No cards yet. Kills fill the bar.']), 'Cards last until this run ends.'],
+  };
+}
+/** The open cards' view. */
+export function cardsView() {
+  const r = R(); if (!r?.open || !r.offer) return null;
+  return { cards: r.offer.map(cardView), rerolls: r.rerolls, waiting: r.waiting, relic: null as null | { title: string; sub: string } };
+}
+/** One card as the page draws it. */
+export function cardView(id: string) {
+  const c = CARD_BY_ID[id];
+  return { id, name: c.name, text: c.text, kind: c.kind, hero: c.hero ?? null, who: c.hero ? HERO_NAME[c.hero] : '', relic: !!c.relic, cost: id === 'jackpot' ? 'She comes to chat.' : 'She comes to check.' };
+}
+/** The skills a card twists this run (the slot's moss dot). */
+export function twisted(hero: string, slot: number): boolean {
+  const r = R(); return !!r && r.taken.some(id => CARD_BY_ID[id].hero === hero && CARD_BY_ID[id].slot === slot);
+}
+
+// ---- effects that live here (the rest sit where their skill or rule is: systems/battle.ts, loot.ts, dungeon.ts)
+/** To the Last: Last Stand ended; the party heals half the damage it took during it. */
+export function lastStandEnds() {
+  const n = N(), took = n.lsTaken ?? 0; n.lsTaken = 0;
+  if (!took || !cardOn('toTheLast')) return;
+  const alive = S.g.heroes.filter(h => !h.downed); if (!alive.length) return;
+  for (const h of alive) h.hp = Math.min(maxHp(h), h.hp + Math.round(took * 0.5 / alive.length));
+}

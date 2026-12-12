@@ -1,0 +1,138 @@
+// Run picks (docs/design/run-picks.md, RP1 to RP5): the run bar and the pick. Monday has no bar; Tuesday's fills with kills (a normal,
+// an elite, the Abbot, a boss), each fill a pick waiting (never a pop-up); open, the RPG holds and real life doesn't; Esc keeps the
+// pick and its three cards; take, skip (a quarter full), reroll (once); stacked picks one after another; RP_MAX; bank and wipe reset;
+// a checkpoint start's picks; no card repeats a tree node or rule, a legendary, a set, a zone bonus or a blessing; the cards' effects;
+// the offers never touch the game's Math.random. npx tsx test/picks.ts
+(globalThis as any).localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+import { T } from '../src/config/tuning';
+import { S, N, initialState, type Enemy } from '../src/core/state';
+import { startNight } from '../src/systems/night';
+import { travelToDungeon } from '../src/systems/dungeon';
+import { updateBattle, spawnBattle, queueAbility } from '../src/systems/battle';
+import { updateMeters } from '../src/systems/meters';
+import { step } from '../src/core/loop';
+import { startRun, bankRun, loseRun } from '../src/systems/run';
+import { rpKill, openPicks, closePicks, takeCard, skipPick, rerollPick, picksHold, cardOn, runBarView, cardsView, rpNeed, cardPool } from '../src/systems/picks';
+import { CARDS } from '../src/data/cards';
+import { NODES, TREES, LIGHT_FINGERS } from '../src/data/trees';
+import { LEGENDS, SETS } from '../src/data/legendaries';
+import { BLESSINGS } from '../src/data/blessings';
+import { ZONE_BONUS } from '../src/data/heroes';
+import { heroById } from '../src/systems/positions';
+import { maxHp } from '../src/systems/stats';
+import { genItem } from '../src/systems/loot';
+
+let fail = 0;
+const ok = (c: boolean, what: string) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fail++; };
+function night(day: number) { S.g = initialState(); S.g.day = day; S.g.realLifeOff = true; S.g.trees = { knight: ['g1', 'g2', 's2'], rogue: ['g1', 'g2', 's2'], mage: ['g1', 'g2', 's2'], healer: ['g1', 'g2', 's2'] }; startNight(); S.g.howto = false; }
+const foe = (o: Partial<Enemy> = {}) => ({ uid: 1, defId: 'skel', name: 'x', hp: 0, maxHp: 10, atk: 1, armor: 0, speed: 1, atb: 0, aliveSec: 0, stunned: 0, boss: false, flash: 0, slot: 0, ...o }) as unknown as Enemy;
+const rp = () => N().run!.rp!;
+function fight(floor = 3) { const n = N(); n.floor = floor; spawnBattle(floor, false, false); n.phase = 'battle'; }
+
+// ---- Monday: no bar
+night(0); travelToDungeon();
+for (let i = 0; i < 60; i++) rpKill(foe());
+ok(!runBarView() && rp().waiting === 0 && !openPicks(), 'Monday: no bar, no picks, R does nothing');
+
+// ---- Tuesday: the bar fills with kills, a pick waits, nothing opens by itself
+night(1); travelToDungeon();
+const r0 = rp();
+ok(!!runBarView() && r0.waiting === 0 && r0.fill === 0, 'Tuesday: the bar is on, empty');
+for (let i = 0; i < 13; i++) rpKill(foe());
+ok(r0.waiting === 0 && Math.abs(runBarView()!.fill - 13 / 14) < 1e-9, `13 normal kills: 13 of ${rpNeed(0)}`);
+rpKill(foe());
+ok(r0.waiting === 1 && !picksHold() && runBarView()!.fill === 1, 'the 14th: a pick waits; nothing pops up');
+rpKill(foe({ elite: true })); rpKill(foe({ defId: 'troll' })); rpKill(foe({ boss: true }));
+const over = T.RP_ELITE + T.RP_MINI + T.RP_BOSS - rpNeed(1) - rpNeed(2);
+ok(Math.abs(r0.fill - over) < 1e-9 && r0.waiting === 3, `an elite ${T.RP_ELITE}, the Abbot ${T.RP_MINI}, a boss ${T.RP_BOSS}: two more picks (${rpNeed(1).toFixed(1)}, ${rpNeed(2).toFixed(1)}) wait, ${r0.fill.toFixed(2)} over`);
+
+// ---- open: the RPG holds, real life doesn't
+N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';
+const before = Math.random; let rolls = 0; Math.random = () => { rolls++; return before(); };
+ok(openPicks() && picksHold(), 'R or the plate: the cards come up');
+Math.random = before;
+ok(rolls === 0, 'the offer comes from its own dice: the game\'s Math.random untouched');
+const offer = [...r0.offer!];
+ok(offer.length === 3 && new Set(offer).size === 3, `three different cards: ${offer.join(', ')}`);
+S.g.screen = 'night'; S.g.realLifeOff = false;
+const clock0 = N().clock, walk0 = N().walkScroll, taunt0 = (N().taunt = 5);
+for (let i = 0; i < 120; i++) step(1 / 60);
+S.g.realLifeOff = true;
+ok(N().clock > clock0 && N().walkScroll === walk0 && N().taunt === taunt0, `2 s with the cards up: the night clock ran (${(N().clock - clock0).toFixed(2)} min), the walk and Taunt held`);
+closePicks();
+ok(!picksHold() && r0.waiting === 3 && r0.offer!.join() === offer.join(), 'Esc: closed, the picks still wait, the same three cards');
+// a fight's wind-up holds too
+openPicks();
+// take: a card for the run; the next three come straight up
+const t1 = takeCard(0);
+ok(t1 === offer[0] && cardOn(t1!) && r0.waiting === 2 && picksHold() && r0.offer!.length === 3 && !r0.offer!.includes(t1!), `take ${t1}: it lasts; the next three come straight up (stacked)`);
+// reroll once
+const o2 = [...r0.offer!]; rerollPick();
+ok(r0.rerolls === 0 && r0.offer!.join() !== o2.join(), 'Reroll: three new cards');
+const o3 = [...r0.offer!]; rerollPick();
+ok(r0.offer!.join() === o3.join(), 'a second Reroll does nothing (1 a run)');
+// skip: the bar restarts a quarter full
+r0.fill = 0; skipPick();
+ok(r0.waiting === 1 && picksHold() && Math.abs(r0.fill - rpNeed(r0.earned) * T.RP_SKIP_FILL) < 1e-9, 'Skip: no card, the next three come up, the bar a quarter full');
+takeCard(1);
+ok(r0.waiting === 0 && !picksHold(), 'the last one taken: the cards close');
+ok(runBarView()!.marks.length === 2 && runBarView()!.level === 3, 'the bar: a mark per card taken, the level');
+// the pool never runs dry and each card is once a run
+ok(cardPool(r0).every(c => !r0.taken.includes(c.id)) && cardPool(r0).length > T.RP_MAX, `the pool: ${cardPool(r0).length} cards left, none taken twice`);
+
+// ---- RP_MAX, bank and wipe reset, the Alt+Tab close
+for (let i = 0; i < 2000; i++) rpKill(foe({ boss: true }));
+ok(r0.earned === T.RP_MAX, `at most ${T.RP_MAX} picks a run (${r0.earned})`);
+openPicks(); N().monitor = 'excel'; step(1 / 60);
+ok(!picksHold() && r0.waiting > 0, 'Alt+Tab: the cards close, the picks still wait (the RPG never holds while you are away)');
+N().monitor = 'rpg';
+bankRun(); startRun(1);
+ok(rp().taken.length === 0 && rp().waiting === 0 && !cardOn(t1!), 'banked: the cards go with the run');
+for (let i = 0; i < 14; i++) rpKill(foe()); openPicks(); takeCard(0);
+loseRun(); startRun(1);
+ok(rp().taken.length === 0 && rp().waiting === 0, 'wiped: the same');
+startRun(6); ok(rp().waiting === 2, 'a run from floor 6: 2 picks waiting');
+startRun(11); ok(rp().waiting === 4, 'a run from floor 11: 4 picks waiting');
+night(0); travelToDungeon(); startRun(6); ok(rp().waiting === 0, 'Monday from floor 6: none (no bar on Monday)');
+
+// ---- no card repeats an existing effect
+const taken = new Set<string>([
+  ...Object.keys(NODES), ...Object.values(LIGHT_FINGERS).map(l => l.name), ...LEGENDS.map(l => l.id), ...SETS.map(s => s.id), ...Object.keys(BLESSINGS),
+  ...Object.values(ZONE_BONUS).flatMap(z => [z.front.name, z.back.name]),
+  ...Object.values(TREES).flatMap(t => JSON.stringify(t).match(/"(rule|id)":"(\w+)"/g)?.map(m => m.split('"')[3]) ?? []),
+  'holdTheLine', 'thorns', 'cleave', 'concussion', 'ambush', 'shiv', 'choking', 'vanish', 'wildfire', 'inferno', 'shatterpoint', 'lingering', 'greaterMend', 'sanctuary', 'retribution', 'aegis',
+].map(s => s.toLowerCase().replace(/[^a-z]/g, '')));
+const clash = CARDS.filter(c => taken.has(c.id.toLowerCase()) || taken.has(c.name.toLowerCase().replace(/[^a-z]/g, '')));
+ok(!clash.length, `no card's id or name is a tree node or rule, a legendary, a set, a blessing or a zone bonus (${CARDS.length} cards)${clash.length ? ': ' + clash.map(c => c.id).join(', ') : ''}`);
+ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id');
+
+// ---- the cards' effects
+night(1); travelToDungeon(); fight(3);
+const give = (id: string) => { rp().taken.push(id); };
+const kn = heroById('knight')!, rg = heroById('rogue')!, mg = heroById('mage')!, pr = heroById('healer')!;
+const alive = () => N().enemies.filter(e => e.hp > 0);
+// Shield Throw: Bash hits the last enemy too, both Staggered
+{ for (const e of N().enemies) { e.hp = e.maxHp = 9999; e.armor = 0; } const last = [...alive()].sort((a, b) => b.slot - a.slot)[0];
+  give('shieldThrow'); kn.cd[2] = 0; queueAbility(S.g.heroes.indexOf(kn), 2);
+  ok(last.hp < last.maxHp && !!last.marks?.stagger, 'Shield Throw: Bash also hits the last enemy in line, Staggered'); }
+// Hard Freeze: Frost breaks a wind-up
+{ const e = alive()[1]; e.wind = e.windMax = 2; give('hardFreeze'); mg.cd[2] = 0; queueAbility(S.g.heroes.indexOf(mg), 2);
+  ok(!(e.wind! > 0), 'Hard Freeze: Frost breaks the enemy\'s wind-up'); }
+// Dawnbreak: Miracle stuns every enemy
+{ give('dawnbreak'); pr.ult = 1; S.g.trees!.healer.push('ult'); pr.cd[3] = 0; queueAbility(S.g.heroes.indexOf(pr), 3);
+  ok(alive().every(e => e.stunned >= T.RP_DAWNBREAK_SEC - 1e-9), 'Dawnbreak: Miracle stuns every enemy for 2 s'); }
+// Overflow: Mend past full becomes a shield, it soaks, it goes with the fight
+{ give('overflow'); for (const h of S.g.heroes) h.hp = maxHp(h); pr.cd[1] = 0; queueAbility(S.g.heroes.indexOf(pr), 1);
+  ok(S.g.heroes.every(h => (h.shield ?? 0) > 0), `Overflow: Mend on a full party: shields (${S.g.heroes.map(h => h.shield).join(', ')})`); }
+// Long Con: a kill in Heist adds a second
+{ give('longCon'); N().heist = 3; const e = alive()[0]; e.hp = 0; updateBattle(1 / 60);
+  ok(N().heist > 3.9, `Long Con: a kill during Heist adds 1 s (${N().heist.toFixed(2)})`); }
+// Judgment: a hit on a warded hero Judges the enemy
+{ give('judgment'); N().ward = 5; N().taunt = 0; const e = alive()[0]; delete e.marks?.judged; e.atb = 99.99; e.stunned = 0; e.wind = 0; for (let i = 0; i < 400 && !e.marks?.judged; i++) { e.atb = 100; updateBattle(1 / 60); }
+  ok(!!e.marks?.judged, 'Judgment: an enemy that hits a warded hero is Judged'); }
+// Set Hunter: set pieces twice as often (epics, the party's)
+{ night(1); travelToDungeon(); let a = 0, b = 0; for (let i = 0; i < 4000; i++) if (genItem(10, 3).set) a++; give('setHunter'); for (let i = 0; i < 4000; i++) if (genItem(10, 3).set) b++;
+  ok(b > a * 1.6, `Set Hunter: set pieces ${a} -> ${b} in 4,000 epics`); }
+
+console.log(fail ? `\n${fail} FAILED` : '\nPASS');
+process.exit(fail ? 1 : 0);

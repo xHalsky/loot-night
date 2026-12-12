@@ -7,6 +7,7 @@ export const MARKS: Record<MarkId, { name: string; tag: string; color: string; b
   stagger: { name: 'Stagger', tag: 'STAGGERED', color: '#f2d24b', by: 'Bash', payoff: 'Fire hits it double', says: `Staggered enemy takes x${T.MARK_STAGGER_BACKSTAB} from Backstab, x${T.MARK_STAGGER_FIRE} from Fire.` },
   chill: { name: 'Chill', tag: 'CHILLED', color: '#8fd8ff', by: 'Frost', payoff: 'Bash shatters it', says: `Bash shatters a Chilled enemy for x${T.MARK_CHILL_BASH}.` },
   judged: { name: 'Judge', tag: 'JUDGED', color: '#ffe9a0', by: 'Smite (healer auto)', payoff: 'every skill hit on it heals your most hurt hero', says: 'Skill hits on a Judged enemy heal your most hurt hero.' },
+  marked: { name: 'Marked', tag: 'MARKED', color: '#d23c5a', by: 'Backstab (Marked for Death)', payoff: 'every hit on it crits', says: 'Every hero\'s hits on a Marked enemy crit.' },
   taunted: { name: 'Taunted', tag: 'TAUNTED', color: '#ff8a6a', by: 'Taunt', payoff: 'with Ward up, its hits bounce back', says: 'Taunted enemy targets the caster.' },
 };
 

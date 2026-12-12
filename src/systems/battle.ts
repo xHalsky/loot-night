@@ -33,6 +33,8 @@ import { legendOn, setOn } from './gear';
 import { skillOwned, rule, heroFx, autocastOn } from './tree';
 import { boysSay, boysNoteDown } from './boys';
 import { partyNote, partySay } from './party';
+import { cardOn, rpKill, rpKills } from './picks';
+import { rollBattleDrops } from './loot';
 
 let enemyUid = 1;
 /** Who dealt what, for the balance check (#228; test/sim.ts prints it with STATS=1). Counting only: no effect on play. */
@@ -221,11 +223,13 @@ function castAbility(h: Hero, slot: number, manual = false) {
     n.taunt = A.dur!; vfx('taunt', me, undefined, 0.7); toast(`${heroLabel(h.id)}: TAUNT`, '#6aa8ff');
     if (setOn('knight', 'ironwake', 3)) healHero(h, maxHp(h) * T.SET_IRONWAKE_HEAL);   // Ironwake, three pieces
     n.enemies.filter(e => e.hp > 0).forEach(e => mark(e, 'taunted', A.dur!));
+    if (cardOn('turnkeysChain')) dragToFront();   // run picks: Turnkey's Chain (the Gaoler's relic)
     return;
   }
   if (h.id === 'knight' && slot === 2) {
     const first = bashTarget();
     const targets = first ? [first, ...(rule('knight', 'cleave') ? n.enemies.filter(x => x !== first && x.hp > 0).slice(0, 1) : [])] : [];   // Cleaving Bash
+    if (first && cardOn('shieldThrow')) { const last = lastEnemy(); if (last && !targets.includes(last)) targets.push(last); }   // run picks: Shield Throw (the last one Staggered too)
     for (const e of targets) {
       if (e.shield) { e.shield = false; const c = enemyCenter(e); floatText(c.x, enemyNumY(e) - 10, 'SHIELD BROKEN!', '#8fd8ff'); sfx.shieldBreak(); }
       if (e.marks?.stagger! > 0 && legendOn('lantern') && h.cd[1] > 0) { h.cd[1] = 0; floatText(me.x, heroNumY - 8, 'TAUNT READY', '#f2b84b'); }   // Last Lantern
@@ -259,23 +263,28 @@ function castAbility(h: Hero, slot: number, manual = false) {
     const hit = n.enemies.filter(e => e.hp > 0);
     hit.forEach(e => {
       const m = cashIn(e, 'stagger', `STAGGER x${T.MARK_STAGGER_FIRE}`) ? T.MARK_STAGGER_FIRE : 1;
-      const dealt = hitEnemy(e, st.atk * A.power! * mult * m * (1 + heroFx(h, 'fireDmg')) * (rule('mage', 'inferno') ? 1 + T.RULE_INFERNO_DMG : 1), st.crit, 'fire', me);
+      const dealt = firedHit[e.uid] = hitEnemy(e, st.atk * A.power! * mult * m * (1 + heroFx(h, 'fireDmg')) * (rule('mage', 'inferno') ? 1 + T.RULE_INFERNO_DMG : 1), st.crit, 'fire', me);
       if (rule('mage', 'wildfire') && e.hp > 0) { const sec = T.RULE_WILDFIRE_SEC * (1 + heroFx(h, 'elemDur')); e.burn = sec; e.burnDps = dealt * T.RULE_WILDFIRE / sec; }   // Wildfire
+      if (cardOn('toll') && e.hp > 0) e.stunned = Math.max(e.stunned, 1);   // run picks: Toll (the Bellringer's relic)
     });
+    if (cardOn('chainFire')) for (const e of hit.filter(x => x.hp <= 0)) for (const nb of besideOf(e)) { hitEnemy(nb, firedHit[e.uid] ?? 0, 0, 'fire', enemyCenter(e)); }   // run picks: Chain Fire (one burst a kill, no chain)
+    for (const k of Object.keys(firedHit)) delete firedHit[Number(k)];
     if (setOn('mage', 'embervow', 3) && hit.filter(e => e.hp <= 0).length >= T.SET_EMBERVOW_KILLS) { h.cd[1] = 0; floatText(me.x, heroNumY - 8, 'FIRE READY', '#f2b84b'); }   // Embervow
     return;
   }
   if (h.id === 'mage' && slot === 2) {
-    const e = frostTarget();
+    const e = cardOn('hardFreeze') ? n.enemies.find(x => x.hp > 0 && (x.wind ?? 0) > 0) ?? frostTarget() : frostTarget();   // run picks: Hard Freeze goes for a wind-up
     if (e) {
       hitEnemy(e, st.atk * A.power! * mult, st.crit, 'frost', me); if (e.hp > 0) mark(e, 'chill', chillSec());
+      if (e.hp > 0 && cardOn('hardFreeze') && (e.wind ?? 0) > 0) breakWind(e, heroLabel(h.id));
+      if (e.hp > 0 && cardOn('brand')) mark(e, 'judged');   // run picks: Brand (the Inquisitor's relic)
       const second = legendOn('frostbinder') ? n.enemies.find(x => x !== e && x.hp > 0 && !(x.marks?.chill! > 0)) : undefined;   // Frostbinder
       if (second) { mark(second, 'chill', chillSec()); vfx('frost', enemyCenter(second), me, T.VFX_SEC.frost); }
     }
     return;
   }
   if (h.id === 'healer' && slot === 1) {
-    aliveHeroes().forEach(x => healHero(x, (st.atk * A.power! + A.flat!) * healPow(h) * (rule('healer', 'greaterMend') ? 1 + T.RULE_GREATER_MEND : 1)));
+    aliveHeroes().forEach(x => { const over = healHero(x, (st.atk * A.power! + A.flat!) * healPow(h) * (rule('healer', 'greaterMend') ? 1 + T.RULE_GREATER_MEND : 1)); if (over > 0 && cardOn('overflow')) x.shield = Math.min(maxHp(x) * T.RP_OVERFLOW_CAP, (x.shield ?? 0) + over); });   // run picks: Overflow
     if (rule('healer', 'sanctuary')) n.sanctuary = T.RULE_SANCTUARY_SEC;   // Sanctuary
     if (legendOn('ashchoir')) clearDebuffs();   // Ash Choir
     return;
@@ -289,7 +298,7 @@ function castUlt(h: Hero, st: ReturnType<typeof heroStats>, mult: number, me: { 
   attacker = h;
   h.ult = 0;
   if (h.id === 'knight') {
-    n.lastStand = T.LAST_STAND_SEC; vfx('laststand', me, undefined, 0.9); sfx.skill('laststand');
+    n.lastStand = T.LAST_STAND_SEC; n.lsTaken = 0; vfx('laststand', me, undefined, 0.9); sfx.skill('laststand');
     toast(`${heroLabel(h.id)}: LAST STAND! Nobody falls for ${T.LAST_STAND_SEC} s.`, '#f2b84b');
     return;
   }
@@ -306,6 +315,7 @@ function castUlt(h: Hero, st: ReturnType<typeof heroStats>, mult: number, me: { 
       hitEnemy(e, st.atk * T.CATACLYSM_POWER * mult * (marked ? T.CATACLYSM_MARK_MULT : 1), st.crit, 'fire', me);
     });
     loudOnce = false; hitAs = null;
+    if (cardOn('afterglow')) n.afterglow = { t: T.RP_AFTERGLOW_SEC, dps: st.atk * T.CATACLYSM_POWER * mult * T.RP_AFTERGLOW_PCT };   // run picks: Afterglow
     return;
   }
   if (h.id === 'healer') {
@@ -313,6 +323,7 @@ function castUlt(h: Hero, st: ReturnType<typeof heroStats>, mult: number, me: { 
     if (S.g.heroes.some(x => x.downed)) partySay('REVIVE');
     S.g.heroes.forEach(x => { if (x.downed) reviveHero(x, 1); x.hp = maxHp(x); vfx('heal', heroCenter(S.g.heroes.indexOf(x)), undefined, T.VFX_SEC.heal); juice('heal', heroCenter(S.g.heroes.indexOf(x)), 0, { hero: S.g.heroes.indexOf(x) }); });
     if (legendOn('vigil')) { n.ward = Math.max(n.ward, T.LEGEND_VIGIL_WARD_SEC); vfx('ward', heroCenter(1), undefined, 0.8); }   // Vigil Censer
+    if (cardOn('dawnbreak')) n.enemies.forEach(e => { if (e.hp > 0) e.stunned = Math.max(e.stunned, T.RP_DAWNBREAK_SEC); });   // run picks: Dawnbreak
   }
 }
 
@@ -363,8 +374,10 @@ function hitEnemy(e: Enemy, raw: number, crit: number, kind: VfxKind = 'slash', 
     const c = enemyCenter(e); floatText(c.x + rand(-6, 6), enemyNumY(e), 'zzz', '#a999bd'); sfx.whiff(false);
     return 0;
   }
-  const isCrit = chance((crit + partyCrit()) / 100);
+  const isCrit = chance((crit + partyCrit()) / 100) || e.marks?.marked! > 0;   // run picks' Marked for Death: every hit crits
   let dmg = Math.max(1, Math.round(raw * rand(0.9, 1.1) - e.armor * 0.5));
+  if (n.lastStand > 0 && cardOn('hollowBones')) dmg *= 2;   // run picks: Hollow Bones (the Bellringer's relic)
+  if (n.smoke > 0 && cardOn('confession')) dmg = Math.round(dmg * 1.3);   // run picks: Confession (the Inquisitor's relic)
   if (isCrit) { dmg = Math.round(dmg * (2 + heroFx(attacker ?? undefined, 'critDmg'))); if ((!loudOnce || !critHeard) && n.cond !== 'silent') n.noise += T.NOISE_CRIT; critHeard = true; }   // Deadly (tree): crits hit harder
   if (e.shield) dmg = Math.max(1, Math.round(dmg * T.SHIELD_TAKEN));
   if (e.per) {   // a swarm: one body per single hit; Fire hits every body
@@ -382,13 +395,14 @@ function hitEnemy(e: Enemy, raw: number, crit: number, kind: VfxKind = 'slash', 
     toast(`${e.name} is ENRAGED!`, '#ff5a3a');
   }
   floatText(enemyCenter(e).x, enemyNumY(e), isCrit ? `-${fmtNum(dmg)}!` : `-${fmtNum(dmg)}`, isCrit ? '#f2b84b' : '#ff8a80');
+  if (isCrit && e.hp > 0 && cardOn('pyre')) { e.burn = 3; e.burnDps = dmg * 0.5 / 3; }   // run picks: Pyre (the Inquisitor's relic): half the hit over 3 s
   sfx.strike(hitAs ?? (kind === 'slash' && attacker?.id === 'rogue' ? 'stab' : kind), isCrit);   // each weapon its own blow (#155)
   if (skill && e.marks?.judged! > 0) { const low = mostHurt(); if (low && low.hp < maxHp(low)) healHero(low, dmg * T.MARK_JUDGED_HEAL); }
   return dmg;
 }
 
-function healHero(h: Hero, amount: number) {
-  if (h.downed) return;
+function healHero(h: Hero, amount: number): number {
+  if (h.downed) return 0;
   vfx('heal', heroCenter(S.g.heroes.indexOf(h)), undefined, T.VFX_SEC.heal);
   juice('heal', heroCenter(S.g.heroes.indexOf(h)), 0, { hero: S.g.heroes.indexOf(h) });   // #193: the healed one flashes
   const mx = maxHp(h);
@@ -398,9 +412,47 @@ function healHero(h: Hero, amount: number) {
   h.hp = Math.min(mx, h.hp + Math.round(amount));
   const i = S.g.heroes.indexOf(h);
   if (h.hp > before) floatText(heroCenter(i).x, heroNumY, `+${fmtNum(h.hp - before)}`, '#6fcf7f');
+  return Math.max(0, Math.round(amount) - (h.hp - before));   // past full (run picks' Overflow)
 }
 
 function frontEnemy(): Enemy | undefined { return N().enemies.find(e => e.hp > 0); }
+// ---- run picks' helpers (docs/design/run-picks.md)
+const firedHit: Record<number, number> = {};
+/** The last enemy in line (the furthest back). */
+function lastEnemy(): Enemy | undefined { const a = N().enemies.filter(e => e.hp > 0 && !((e.enter ?? 0) > 0)); return a.sort((p, q) => (ENEMY_SLOTS[q.slot] ?? ENEMY_SLOTS[0]).x - (ENEMY_SLOTS[p.slot] ?? ENEMY_SLOTS[0]).x)[0]; }
+/** The enemies beside one (the slots next to it, alive). */
+function besideOf(e: Enemy): Enemy[] { const x = (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x, a = N().enemies.filter(o => o !== e && o.hp > 0).sort((p, q) => Math.abs((ENEMY_SLOTS[p.slot] ?? ENEMY_SLOTS[0]).x - x) - Math.abs((ENEMY_SLOTS[q.slot] ?? ENEMY_SLOTS[0]).x - x)); const near = a[0]; return near ? a.filter(o => Math.abs((ENEMY_SLOTS[o.slot] ?? ENEMY_SLOTS[0]).x - x) === Math.abs((ENEMY_SLOTS[near.slot] ?? ENEMY_SLOTS[0]).x - x)) : []; }
+/** Blind Panic: a miss in the smoke lands on the enemy beside it. */
+function panicHit(e: Enemy, atk: number) {
+  const o = besideOf(e)[0]; if (!o) return;
+  const dmg = Math.max(1, Math.round(atk * rand(0.9, 1.1) - o.armor * 0.5));
+  o.hp -= dmg; o.flash = 0.15; const c = enemyCenter(o); floatText(c.x, enemyNumY(o), `-${fmtNum(dmg)}`, '#ff8a80');
+}
+/** Hard Freeze: a wind-up broken (a Smash braces the next one, as Bash's). */
+function breakWind(e: Enemy, by: string) {
+  const slam = moveOf(e) === 'slam';
+  e.wind = 0; e.evict = undefined;
+  if (slam) e.braced = true;
+  toast(`${by} freezes ${e.name}'s wind-up!`, '#8fd8ff'); sfx.interrupt(e.uid);
+}
+/** Iron Vow: Taunt up, Dutch standing: the line holds against Hook and Shove. */
+function ironVow(): boolean { const k = heroById('knight'); return N().taunt > 0 && !!k && !k.downed && cardOn('ironVow'); }
+/** Turnkey's Chain: the enemy at the back is dragged to the front, Staggered. */
+function dragToFront() {
+  const a = N().enemies.filter(e => e.hp > 0 && !((e.enter ?? 0) > 0)); if (a.length < 2) return;
+  const sx = (e: Enemy) => (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x;
+  const back = a.reduce((p, q) => (sx(q) > sx(p) ? q : p)), front = a.reduce((p, q) => (sx(q) < sx(p) ? q : p));
+  if (back === front || back.boss) return;
+  [back.slot, front.slot] = [front.slot, back.slot];
+  const i = N().enemies.indexOf(back), j = N().enemies.indexOf(front); [N().enemies[i], N().enemies[j]] = [N().enemies[j], N().enemies[i]];
+  mark(back, 'stagger');
+}
+/** A kill's card effects: Long Con, Tally (and the loud and relic ones, RP3 and RP4). */
+function picksOnKill(e: Enemy) {
+  const n = N();
+  if (n.heist > 0 && cardOn('longCon')) n.heist += T.RP_LONG_CON_SEC;
+  if (cardOn('tally') && rpKills() % T.RP_TALLY_EVERY === 0) { const x = (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x; rollBattleDrops(n.floor, { count: 1, minRare: true, at: [x] }); }
+}
 /** Bash goes for a winding-up boss, then a shield, then the front enemy. */
 export function bashTarget(): Enemy | undefined { const a = N().enemies.filter(e => e.hp > 0); return a.find(e => (e.wind ?? 0) > 0) ?? a.find(e => e.shield) ?? a[0]; }
 /** Frost goes for a healer first (focus the healer), then the front enemy. */
@@ -441,6 +493,8 @@ function updateStrike(h: Hero, dt: number) {
     attacker = h; statSrc = 'rogue:Backstab'; hitAs = k === 1 ? 'bs_stab1' : 'bs_stab2';
     hitEnemy(e, s.raw * s.m, 1000, k === 1 ? 'stab1' : 'stab2', undefined);   // always a crit
     hitAs = null;
+    if (k === 1 && e.hp > 0 && cardOn('markedForDeath')) mark(e, 'marked', T.RP_MARKED_SEC);   // run picks: Marked for Death
+    if (k === 1 && s.m > 1 && cardOn('cellKey')) { const x = (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x; rollBattleDrops(N().floor, { count: 1, at: [x] }); }   // run picks: Cell Key (the Gaoler's relic): a Staggered one breaks open
     juice('stab', enemyCenter(e), k === 1 ? 2 : 2.4);
     if (e.hp <= 0) killed();
   };
@@ -530,7 +584,7 @@ function attackHero(e: Enemy, atk: number) {
   else target = alive[chance(0.7) || alive.length < 2 ? 0 : 1];
   if (n.smoke > 0 && rule('rogue', 'vanish') && target.id === 'rogue') { const vis = alive.filter(h => h.id !== 'rogue'); if (vis.length) target = pick(vis); }
   if (heroFx(target, 'dodge') > 0 && chance(heroFx(target, 'dodge'))) { floatText(heroCenter(S.g.heroes.indexOf(target)).x + rand(-6, 6), heroNumY, 'dodge', '#a999bd'); sfx.whiff(); return; }   // Shadow
-  if (n.smoke > 0 && chance(T.SMOKE_MISS)) { floatText(heroCenter(S.g.heroes.indexOf(target)).x + rand(-6, 6), heroNumY, 'miss', '#a999bd'); sfx.whiff(); return; }   // Smoke Bomb
+  if (n.smoke > 0 && chance(T.SMOKE_MISS)) { floatText(heroCenter(S.g.heroes.indexOf(target)).x + rand(-6, 6), heroNumY, 'miss', '#a999bd'); sfx.whiff(); if (cardOn('blindPanic')) panicHit(e, atk); return; }   // Smoke Bomb (run picks' Blind Panic: it hits the one beside it)
   const st = heroStats(target);
   let raw = atk;
   if (n.cond === 'dark') raw *= 1 + T.COND_DARK_ATK;   // Pitch Dark
@@ -548,6 +602,7 @@ function attackHero(e: Enemy, atk: number) {
   floatText(heroCenter(i).x + rand(-6, 6), heroNumY, `-${fmtNum(dmg)}`, '#ff8a80');
   martyr(target, dmg, maxHp);   // Martyr (the priest at the front, #318): his hit heals the others; he was up when it landed
   hurtHero(target, dmg);
+  if (n.ward > 0 && e.hp > 0 && cardOn('judgment')) mark(e, 'judged');   // run picks: Judgment
   reflect(e, dmg);
   if (target === knight && n.taunt > 0 && e.marks?.taunted! > 0 && legendOn('tithe')) {   // The Tithe
     const g = T.LEGEND_TITHE_GOLD * n.floor; gainGold(g); floatText(enemyCenter(e).x, enemyNumY(e) + 8, `+${g}g`, '#f2b84b');
@@ -555,6 +610,8 @@ function attackHero(e: Enemy, atk: number) {
 }
 /** Damage on a hero. Last Stand keeps everyone at 1 HP or more. */
 function hurtHero(h: Hero, dmg: number) {
+  if (h.shield) { const soak = Math.min(h.shield, dmg); h.shield -= soak; dmg -= soak; }   // run picks' Overflow
+  if (N().lastStand > 0 && cardOn('toTheLast')) N().lsTaken = (N().lsTaken ?? 0) + dmg;   // run picks' To the Last
   h.hp -= dmg;
   if (h.hp <= 0 && N().lastStand > 0) { h.hp = 1; return; }
   if (h.hp <= 0) { ctx.down.push(h.id); plog('down', { hero: h.id, k: ctx.down.length, by: ctx.lastBy, move: ctx.lastMove }); h.hp = 0; h.downed = true; h.queued = null; toast(`${heroLabel(h.id)} is down!`, '#ff8a80'); heroFell(h); boysNoteDown(); }   // his own cry, his group dying on the bar (#235)
@@ -598,6 +655,7 @@ function landMove(e: Enemy) {
   if (move === 'slam') return bossSlam(e);
   if (move === 'loan') return loanFriend(e);
   if (move === 'evict') return eviction(e);
+  if ((move === 'hook' || move === 'shove') && ironVow()) { e.lunge = 0.3; sfx.land(move, e.uid); toast(`${HERO_NAME.knight} holds the line.`, '#8fb3ff'); return; }   // run picks: Iron Vow
   if (move === 'hook') { e.lunge = 0.3; sfx.land('hook', e.uid); hookLine(); heavyMoved(0); vfx('chain', { x: POS_X[0], y: 178 }, { x: enemyCenter(e).x - 8, y: 178 }, T.SWAP_SEC); return; }
   if (move === 'shove') { e.lunge = 0.3; sfx.land('shove', e.uid); shoveLine(); heavyMoved(1); return; }
 }
@@ -736,6 +794,7 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
   const n = N();
   tickCooldowns(dt);
   dots(dt);
+  if (n.afterglow) { n.afterglow.t -= dt; if (n.afterglow.t <= 0) n.afterglow = null; }
   if (n.ward > 0 && setOn('healer', 'dawnward', 3)) for (const h of aliveHeroes()) h.hp = Math.min(maxHp(h), h.hp + maxHp(h) * T.SET_DAWNWARD_REGEN * dt);   // Dawnward, three pieces
   for (const e of n.enemies) {
     e.flash = Math.max(0, e.flash - dt);
@@ -758,7 +817,7 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
     if (e.smashNext != null && (e.wind ?? 0) <= 0 && e.stunned <= 0 && (e.enter ?? 0) <= 0 && e.aliveSec >= e.smashNext) startSmash(e);   // the Gaoler's clock (#255)
     if ((e.wind ?? 0) > 0) { e.wind! -= dt; if (e.wind! <= 0) { e.wind = 0; landMove(e); } continue; }   // winding up: no normal attacks
     if (e.stunned > 0) { e.stunned = Math.max(0, e.stunned - dt); continue; }
-    if ((e.enter ?? 0) > 0) { e.enter = Math.max(0, e.enter! - dt); continue; }   // still stepping into its position
+    if ((e.enter ?? 0) > 0) { if (n.afterglow && n.afterglow.t > 0 && !e.glow) { e.glow = true; e.burn = T.RP_AFTERGLOW_SEC; e.burnDps = n.afterglow.dps; } e.enter = Math.max(0, e.enter! - dt); continue; }   // still stepping into its position (run picks' Afterglow: onto the burning floor)
     e.atb += atbRate(e.speed) * dt;
     if (e.atb >= 100) { e.atb -= 100; enemyAct(e); }
   }
@@ -769,6 +828,8 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
       const ot = overtimeGold();   // Spreadsheet Warrior: kills while Excel is up pay overtime
       if (ot) { gainGold(ot); const c = enemyCenter(e); floatText(c.x, enemyNumY(e) + 8, `+${ot}g overtime`, '#6fcf7f'); }
       dropFromKill(e);   // #52, 1.3: drops fall where the enemy died
+      rpKill(e);   // run picks: the run bar fills with kills
+      picksOnKill(e);
       dropGold(e);   // #219: and now and then a pile of its gold
       layFallen(e);   // #154: it crumbles where it stood and leaves its pile of iron bones
       if (n.cond === 'haunted') n.noise = Math.min(100, n.noise + T.COND_HAUNTED_NOISE);
@@ -783,7 +844,7 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
   }
   stepIn();
   if (aliveHeroes().length === 0) return 'wipe';
-  if (n.enemies.every(e => e.hp <= 0) && !n.reserve.length && !S.g.heroes.some(h => h.strike)) return 'victory';   // he comes back first (#228)
+  if (n.enemies.every(e => e.hp <= 0) && !n.reserve.length && !S.g.heroes.some(h => h.strike)) { for (const h of S.g.heroes) if (h.shield) h.shield = 0; return 'victory'; }   // he comes back first (#228); run picks' Overflow shields go with the fight
   return null;
 }
 

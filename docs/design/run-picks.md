@@ -1,0 +1,134 @@
+# Run picks: a run bar and three cards per level
+
+Copied from the design chat's spec `claude/loot-night-run-picks.md` (2026-12-11) for the build of RP1 to RP5 (the handoff of 2026-12-12
+15:11). The decisions log (`claude/loot-night-decisions.md`, the 2026-12-11 "run picks" entries) wins over this. The spec's text is kept
+as it was; how it was built, and where it differs, is in **As built** at the end. Card names, words and icons are placeholders.
+
+## 0. Paweł decided (2026-12-11, 13:31 and 14:13)
+
+- Age of Judgment needs randomness and choices inside a run, like the level-up picks in Vampire Survivors. On later runs
+  there is nothing to do but click skills, equip and wait.
+- Reference games: Death Must Die (Diablo loot plus a draft; cap the pool per run so builds form, and don't let early
+  picks lock the run) and Loop Hero (a level-up gives one trait for the expedition; a boss adds traits to the pool).
+- **A run bar is a must:** visual and mechanical progress inside a run.
+- **Three cards per pick, each a twist on a named skill or on loot, never a flat stat.** Picks are not that frequent, so
+  each one must matter.
+- **One of the three is always a loud card.** Both its gain and its cost must be significant.
+- Approved: skip always plus one reroll a run, no banish in week one; each boss's first kill adds cards to the pool;
+  evolutions are parked.
+- Every card must matter and have its own effect. None may duplicate the skill tree, or the tree stops mattering.
+- The split of AoJ's activities: gear is king (the run's main choices); the skill tree second (choices between runs);
+  formation (mostly one and done); curios (the random part); cards (run activity, choice plus chance).
+- **(14:53)** The loud cards' cost is not Noise: Noise is broken and being fixed, and no new mechanic may use it for
+  now. **The run bar starts on Tuesday;** Monday is for learning the basics.
+- **(15:08)** The loud cost "she comes to check" approved. While the cards are open the RPG holds and real life doesn't
+  (a waiting pick may pause a wind-up). **R** opens PICK, the mouse works too.
+
+## 1. What it is, and what it is NOT
+
+- A bar that fills with kills during a run. Each fill is one pick: three cards, take one, it lasts until the run ends.
+- NOT a pause menu that pops up by itself. NOT a stat screen. NOT a replacement for gear: no card gives an item's stats,
+  and loot cards feed the bag, never replace it. NOT a source of anything from real life. Cards never survive a bank or a wipe.
+
+## 2. The run bar
+
+- Across the battle area just above the skill bar (y 197 to 203 of the 334 x 232 battle buffer), a 7 px groove. Left end: the
+  run level in a small plate with a dashed moss frame (dashed = this run). Then a 5 x 5 mark per card taken, in its hero's class
+  colour (loot pale, loud crimson). Fill: flat moss with a moon top row, ticks every tenth.
+- Full: the fill turns gold and breathes, and a gold **PICK** plate rises at the right end ("PICK x3" when several wait).
+- Hovering the bar: a tooltip lists the cards taken. A skill with a twist this run gets a small moss dot in its slot's corner.
+- Fills from kills: normal 1, elite 5, mini-boss (the Abbot) 10, boss 25 (*start*). Level n needs `RP_BASE` 14 x `RP_GROW`
+  1.25^(n-1). Targets: the first pick before floor 1 ends; about one a floor through floor 5; about one every 1.5 floors after.
+  At most `RP_MAX` 10 picks a run.
+- A run started at a checkpoint (floor 6, 11) starts with 2 or 4 picks waiting.
+- Resets when the run ends, banked or wiped: banking also gives up your build.
+
+## 3. The pick
+
+- When the bar fills, the fight goes on, the party keeps walking, loot behaves as now. Only the PICK plate appears, with one short
+  cue (the RPG's select tick, louder; *placeholder*).
+- You open it when you choose: click the plate or press **R**. While the cards are up, **the RPG holds** under the void checker.
+  Real life does not hold. Choosing is safe for the party and costs real-life seconds.
+- Picks wait and stack. Taking them one after another, the next three cards come straight up, the cue rising a step each time.
+- Under the cards: **Skip** (the bar restarts a quarter full) and **Reroll** (1 a run, `RP_REROLLS`). Esc closes the cards with
+  the pick still waiting. A waiting pick may pause the RPG in a boss wind-up (Paweł, 15:08).
+
+## 4. The cap
+
+- **Two heroes a run.** Once you have taken cards for two heroes, hero cards come only for those two.
+- **Every offer is: one hero card, one hero-or-loot card, one loud card.** Until your pair is set, the two hero slots show two
+  different heroes.
+- **No pick is ever dead:** loot and loud are always eligible; each card is taken once a run; a run's pool always holds more cards
+  than `RP_MAX`. A downed hero's cards still count.
+
+## 5. Cards
+
+A card names one skill or one loot rule; it changes how that thing plays, not its numbers; it does not repeat a tree node, a
+legendary, a set bonus, a zone bonus or a curio blessing. The pool is `src/data/cards.ts`: Dutch (Shield Throw, Iron Vow, To the
+Last), Hixx (Marked for Death, Blind Panic, Long Con), Hudzor (Chain Fire, Hard Freeze, Afterglow), Arkbishop (Overflow, Judgment,
+Dawnbreak), loot (Elite Blood, Tally, Goblin's Scent, Set Hunter).
+
+## 6. Loud cards
+
+Always one of the three: a crimson frame, a crimson strip at the foot (**SHE HEARD** / "She comes to check."). About twice a normal
+card's gain. Taking one starts a real peek visit, never a fake-out; her footsteps start when the cards close. No Noise. From the
+living room, kitchen or bedroom: now; already on her way or at your door: a second check after this visit; in the shower or the
+bath: as soon as she's out; asleep: a woken peek. Cards: Break the Reliquary, Raid Call, Blood Frenzy, Jackpot (its check is a chat).
+
+## 7. Boss relics
+
+Each boss has three relic cards; killing him gives a choice of the ones you don't have yet (3, then 2, then the last), and it joins
+the pool for good, with an iron frame. The choice comes after the boss's death still and its read panel, before the floor map; the
+RPG holds as for a pick. The Gaoler: Turnkey's Chain, Cell Key, Gaol Bell (loud). The Bellringer: Toll, Hollow Bones, The Great
+Bell (loud). The Inquisitor: Brand, Confession, Pyre (loud).
+
+## 8. Teaching
+
+From Tuesday. The first PICK plate blinks gold (hint first); taken during the blink, nothing shows; otherwise the Lesson "Pick one. It
+lasts until this run ends." The first loud card: his passing thought ("She definitely heard that."). A Gaoler killed on Monday still
+offers his relic; it waits in the pool for Tuesday.
+
+## 9. Balance
+
+New targets: **R1** first pick before floor 1 ends; **R2** 4 to 6 picks on a night-1 run, 8 to 10 on a deep run; **R3** loud cards
+add at most 3 checks to a good bot's night, its catches rise by no more than 0.5; **R4** (playtest log) every card taken at least 5%
+of the times it's offered, none over 60%. The playtest log: each offer, the pick, skips, rerolls, picks left waiting when a run ends.
+
+## As built (build chat)
+
+### RP1, 0.300.0 (#421): the run bar and the pick
+
+- **The rules** (`systems/picks.ts`, the run's `rp` state): kills fill the bar (`RP_KILL` 1, `RP_ELITE` 5, `RP_MINI` 10 for the
+  Abbot, `RP_BOSS` 25); fill n needs 14 x 1.25^(n-1); a full bar makes a pick wait (the cue, the plate), never a pop-up; at most 10
+  a run; checkpoint starts with 2 (floor 6) or 4 (floor 11) waiting; the run's end takes them (`rp_end` in the log). Tuesday on (the
+  week's `picks`). The offer is drawn when the cards open and kept until one is taken or skipped, so closing never rerolls; it comes
+  from the run's own dice, never the game's Math.random (a player who never opens the cards plays the same game as before).
+- **The hold:** while the cards are up the RPG holds: the dungeon, the stills, a fall's hold, the drops' timers, the gold, the
+  curios' buffs and the party's skill timers (Taunt, Ward, Last Stand, Smoke, Heist, Sanctuary, the swaps). The night clock, her,
+  the phone, the dog, Noise, Mood and Flow run on. The cards close by themselves when the battle area goes (Alt+Tab, a minigame, a
+  fall, a still, the floor map): the RPG never holds while you are away.
+- **Input:** R (it was free: no hotkey and no handler used it) or a click on the plate opens; a click takes, Skip, Reroll; Esc or
+  the close box closes (the Esc stack's `run-picks`). While the cards are up every other key is swallowed (skills, Space).
+- **The look** (`render/page/picks.js`): as §2 and §3, in moss, gold, crimson, the class colours, pale and the iron greys.
+- **Teaching:** `picks` joins the hint-first Lessons (`HINT_SEC.picks` 6 s on the PICK plate).
+- **The cards' effects** (each guarded by its card, so nothing moves without it; `test/picks.ts` checks them):
+  - Shield Throw: Bash's targets gain the last enemy in line, Staggered like the first.
+  - Iron Vow: Taunt up and Dutch standing, a Hook or a Shove lands and moves nobody ("Dutch holds the line").
+  - To the Last: the damage the party takes during Last Stand is counted; when it ends the party heals half of it, shared.
+  - Marked for Death: Backstab's first stab marks the target (MARKED, crimson) for 4 s; every hit on it crits.
+  - Blind Panic: an enemy that misses in the smoke hits the enemy beside it for its own attack.
+  - Long Con: a kill during Heist adds 1 s.
+  - Chain Fire: each enemy Fire kills bursts once; the nearest enemies beside it take Fire's hit on it again (no chain).
+  - Hard Freeze: Frost goes for a winding-up enemy first and breaks its wind-up (a Smash braces the next, as Bash's).
+  - Afterglow: for 5 s after Cataclysm, an enemy stepping up burns for 20% of Cataclysm's hit a second, 5 s.
+  - Overflow: Mend's healing past full health becomes a shield (at most half his max HP) that soaks hits; it goes when the fight ends.
+  - Judgment: an enemy that hits a hero while Ward is up is Judged.
+  - Dawnbreak: Miracle also stuns every enemy for 2 s.
+  - Elite Blood: elites drop twice the items. Tally: every 20th kill after taking it drops a rare or better. Goblin's Scent: a loot
+    goblin after every boss and every pack with an elite. Set Hunter: an epic is a set piece twice as often.
+- **Divergences, flagged:**
+  - **Iron Vow drops "can't be stunned":** no enemy stuns a hero in the build, so the words would promise nothing.
+  - **Elite Blood says "twice the items":** on floors 1 to 4 an elite already drops 3 (`EARLY_ELITE_DROPS`), so "two items" would be
+    fewer there.
+  - **The level plate reads "RUN 2"** (the placeholder name for the system).
+  - The mockups (`run-picks-mock-sheet.png`, `run-picks-loud-she-heard.png`) did not reach the build chat: built from the spec.

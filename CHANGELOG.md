@@ -3,6 +3,25 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.300.0 (2026-12-12)
+
+Run picks RP1: the run bar and the pick (#421; the design chat's handoff of 15:11, spec `docs/design/run-picks.md`). Tuesday on. Gameplay
+(new power in a run), but the seeded sims are byte for byte the same: the bot never opens the cards (the card bot is RP5), and the offers
+have their own dice.
+
+- **Paweł decided:** the run bar is a must, from Tuesday; three cards a pick, twists never stats; the RPG holds while the cards are up and
+  real life doesn't; R or a click opens them; Skip always, 1 Reroll a run; no card repeats the tree, a legendary, a set, a zone bonus or a
+  blessing.
+- **Built:** the bar over the skill bar (the level plate, a mark per card, the moss fill, the gold PICK plate, PICK x3, the tooltip); kills
+  fill it (`RP_*` in tuning.ts, the spec's start values); the three cards over the held RPG; Skip, Reroll, Esc; the moss dot on a twisted
+  skill; reset on bank and wipe; 2 or 4 picks waiting from floor 6 or 11; the 12 hero cards and 4 loot cards (`data/cards.ts`); the
+  first PICK plate blinks before the Lesson "Pick one. It lasts until this run ends."; the log's `rp_ready`, `rp_offer`, `rp_pick`,
+  `rp_skip`, `rp_reroll`, `rp_end`. New `test/picks.ts`; stills `test/scripts/rp_stills.py` (R opens the cards and touches nothing else).
+- **My calls:** the cards close by themselves when the battle area goes (Alt+Tab, a minigame), so the RPG never holds while you are away;
+  the offer is drawn when the cards open and kept until a pick or a skip (closing never rerolls); Overflow's shield at most half max HP,
+  gone with the fight. **Divergences:** Iron Vow drops "can't be stunned" (nothing stuns a hero); Elite Blood says "twice the items" (an early
+  elite already drops 3). Until RP2 an offer is any three of the pool, and until RP3 there are no loud cards.
+
 ## 0.299.0 (2026-12-12)
 
 Goblin Fuel try-out: the title's music holds under it (#418; Paweł 2026-12-12 12:33, brief 13:20). Audio only: the seeded sims byte for byte

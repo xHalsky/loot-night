@@ -1,4 +1,5 @@
 import { plog, plogSecs as plogSecsHint, ctx as logCtx } from './plog';
+import { cardOn } from './picks';
 import { attention, awayNow } from './plogwatch';
 import { bossWipeLines } from '../data/bosses';
 import { fallenStart } from './fallen';
@@ -244,7 +245,7 @@ export function updateDungeon(realDt: number) {
         gainSouls(T.SOULS_PER_BOSS);
         toast(`Checkpoint: runs can start at floor ${n.checkpoint}. +${T.SOULS_PER_BOSS} Souls.`, '#8fb3ff');
       }
-      if (!n.goblin && (n.floorMap === 'goblin' || chance(T.GOBLIN_CHANCE * (n.goodDog > 0 ? T.GOOD_BOY_GOBLIN : 1)))) { spawnGoblin(); partySay('GOBLIN'); toast('A LOOT GOBLIN!', '#f2b84b'); sfx.goblin(); }
+      if (!n.goblin && ((cardOn('goblinsScent') && (boss || n.enemies.some(e => e.elite))) || n.floorMap === 'goblin' || chance(T.GOBLIN_CHANCE * (n.goodDog > 0 ? T.GOOD_BOY_GOBLIN : 1)))) { spawnGoblin(); partySay('GOBLIN'); toast('A LOOT GOBLIN!', '#f2b84b'); sfx.goblin(); }
       n.battleIdx++;
       n.phase = 'walk'; n.phaseT = 0; n.linger = T.LOOT_LINGER_SEC;   // the party stays while the loot lies there (#190)
     } else if (r === 'wipe') wipe();

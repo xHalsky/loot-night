@@ -739,6 +739,8 @@ export const sfx = {
   uiHover() { rpg('rpg_hover', { jitter: 0.05 }, 0.05); },
   uiStamp() { rpg('rpg_stamp', {}, 0.1); },
   uiClose() { rpg('rpg_close', {}, 0.05); },
+  /** Run picks: the bar filled and a pick waits; taken one after another, each a step higher (placeholder: the select tick, louder). */
+  pickReady(step = 0) { rpg('rpg_select', { vol: 1.8, rate: 1 + 0.06 * Math.min(8, step) }, 0.05) || tone(880 * (1 + 0.06 * step), 0.05, 'square', 0.12); },
   uiToggle(on: boolean) { rpg('rpg_toggle', { variant: on ? 0 : 1 }, 0.05); },
   uiTick() { rpg('rpg_tick', { jitter: 0.03 }, 0.03); },
   /** The Priest heals one hero. */

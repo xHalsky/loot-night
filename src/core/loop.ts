@@ -19,6 +19,7 @@ import { updateRealLife } from '../systems/reallife';
 import { updateCuddle } from '../systems/cuddle';
 import { updateQ4 } from '../systems/q4';
 import { updateDungeon } from '../systems/dungeon';
+import { picksHold, updatePicks } from '../systems/picks';
 import { updateGate } from '../systems/gate';
 import { updateTownPortal } from '../systems/townportal';
 import { updateDrops } from '../systems/loot';
@@ -48,7 +49,7 @@ export function step(dt: number) {
   const life = !g.realLifeOff;   // debug (#52, 1.1): real life off, nobody is home
   updateMeters(dt);      // clocks, flow, mood, noise, busy, buffs
   updatePre(dt);
-  updateCurioTimers(dt);   // party buffs, the mage's sulk
+  if (!picksHold()) updateCurioTimers(dt);   // party buffs, the mage's sulk (held with the RPG under the run picks' cards)
   updateBoys(dt);   // the boys' chat between the calls (#109)
   updateBubbles(dt);   // the party's bubbles in the dungeon (#249)
   updateTexts(dt);     // the texts over the lying phone (#250)
@@ -66,13 +67,15 @@ export function step(dt: number) {
   updateQ4(dt);        // Q4: the toys' animations, Hustle, the macros all night (#55)
   updateTownPortal(dt); // the town portal's teleport home (#309)
   updateGate(dt);       // the cathedral's doors opening in town (#210)
-  updateDungeon(dt);     // walking, battle, loot
-  updateFallen(dt);     // a wipe (#234, #256): the hold, then back to town or the Gaoler's scene
-  updateStills(dt);     // a still (#256, 6.6), the Gaoler's last words
+  updatePicks();   // run picks: the cards close if the battle area goes
+  const rpg = !picksHold();   // run picks: while the cards are up the RPG holds; real life runs on
+  if (rpg) updateDungeon(dt);     // walking, battle, loot
+  if (rpg) updateFallen(dt);     // a wipe (#234, #256): the hold, then back to town or the Gaoler's scene
+  if (rpg) updateStills(dt);     // a still (#256, 6.6), the Gaoler's last words
   updateTurn(dt);       // the first Monday's allowance and turn (#272)
-  updateDownFx(dt);     // a hero's death and return on the skill bar, his cry (#235)
-  updateDrops(dt);
-  updateGold(dt);   // #219
+  if (rpg) updateDownFx(dt);     // a hero's death and return on the skill bar, his cry (#235)
+  if (rpg) updateDrops(dt);
+  if (rpg) updateGold(dt);   // #219
   updatePacing(dt);
   updateLogWatch(dt);   // the playtest log (#275)
   checkNightEnd();

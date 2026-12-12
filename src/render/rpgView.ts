@@ -50,6 +50,7 @@ import { popView, runCardView } from './itemCard';
 import { gamblePrice, gambleBlocked, gambleFor, gambleLevel, rerollCost } from '../systems/sinks';
 import { tip } from '../ui/tipText';
 import { DOWN_LOOK } from '../systems/downfx';
+import { runBarView, cardsView, twisted } from '../systems/picks';
 import { downPose } from '../systems/downpose';
 import { goldTip, soulsTip, recordTip, flowTip, portalTip, stakeTip, descendTip, floorPickTip, buildTip, buildSays, serviceTip, blessingTip, blessChoiceTip } from './tips';
 
@@ -537,6 +538,7 @@ export function buildBattleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPoin
   if (st) vm.still = { id: st.id, t: st.t, skip: st.skip, B: { ...T.STILL, out: st.skip ?? 1e9 },   // out: the card read (the fade out from there)
     img: stillImage(st.id), card: STILLS[st.id]?.card, canSkip: st.skip == null && st.t >= T.STILL.skipAt, cardH: T.STILL_CARD_H,
     rd: readView(st.rd, st.t, T.STILL.card + T.STILL.cardSec, st.skip != null) };
+  if (vm.bar && !st && !vm.fallen) { vm.runBar = runBarView(); vm.cards = cardsView(); }   // run picks: the run bar over the skill bar, the three cards
   return vm;
 }
 /** The Gaoler's beats as the page draws them (#300): the fade out, the town and the end move to when his card was read
@@ -641,6 +643,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     stake: fl ? '' : stakeLabel(), stakeTip: fl ? '' : stakeTip(),   // #258: the portal plate is gone from the floor; what a wipe would lose stays in sight
   };
   const bar = barView(order.map(o => o.h));
+  (bar as Record<string, unknown>).twist = g.heroes.flatMap((h, hi) => [1, 2, 3].filter(sl => twisted(h.id, sl)).map(sl => `${hi},${sl}`));   // run picks: a twisted skill's moss dot
   // a drag: the portrait lifts under the pointer, rings under both heroes, the target's portrait gets the gold frame
   const drag = pp.drag ? { id: PAGE_ID[g.heroes[pp.drag.from]?.id ?? 'knight'], x: pp.drag.x, y: pp.drag.y, rings: [heroX(pp.drag.from), ...(pp.drag.over >= 0 && pp.drag.over !== pp.drag.from ? [heroX(pp.drag.over)] : [])] } : null;
   if (pp.drag && pp.drag.over >= 0 && pp.drag.over !== pp.drag.from) (bar as { dropOn: number }).dropOn = pp.drag.over;

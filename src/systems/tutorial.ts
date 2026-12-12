@@ -150,7 +150,7 @@ let kcCheck: { id: string; at: number } | null = null;
 // a still), and for skills outside a fight or off screen: skills' hint carries into the next fight. A hint starts, and its
 // text then comes, without the spacing (it is silent: it never counts toward it). The overlay logs how each ended: at hint,
 // at ghost (gear's demonstration had played) or at text: the playtest's number, how many found it alone.
-const HINTED = new Set(['skills', 'loot', 'gear', 'path']);
+const HINTED = new Set(['skills', 'loot', 'gear', 'path', 'picks']);   // picks: run picks' first PICK plate (Tuesday)
 type Hint = { id: string; arg: string; t: number; at: number; mark: number; shown: boolean; ghostAt: number | null; ghostStop: boolean; clock: number };
 let hint: Hint | null = null;
 /** A hint set aside with its time kept (#302): skills' hint when its fight ends before its time and another hint waits (the

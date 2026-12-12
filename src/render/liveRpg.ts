@@ -85,6 +85,7 @@ export function drawLiveRpg(cv: HTMLCanvasElement) {
   const vm = buildBattleView(now, hovPath, hovT, pp, treeHov, townHov) as Record<string, unknown>;
   vm.lootHov = h?.act === 'lootTake' ? h.arg : null;   // #189: the hovered drop's name over its pillar
   vm.goldHov = h?.act === 'goldTake' ? Number(h.arg) : null;   // #219: a pile's amount over it
+  if (vm.cards) { const c = vm.cards as Record<string, unknown>; c.hov = h && (h.act === 'rpTake' || h.act === 'rpRelic') ? Number(h.arg) : -1; c.hovClose = h?.act === 'rpClose'; }   // run picks: the card under the pointer
   const tipHere = rpgTip?.area === 'ba' && !vm.town && !vm.tree && !vm.paths;
   if (tipHere) vm.tip = rpgTip;
   if (rpgTip?.area === 'ba' || !rpgTip) rpgTipDrawn = tipHere;

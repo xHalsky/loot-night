@@ -1,4 +1,5 @@
 import { T } from '../config/tuning';
+import { cardOn } from './picks';
 import { eco, plog } from './plog';
 import { S, N, uid, RARITIES, SLOTS, type Night, type BagEntry, type Item, type Rarity, type Stat, type MapKind, type Slot, type Enemy, type HeroId, type Affix } from '../core/state';
 import { pick, weighted, chance, rand } from '../core/rng';
@@ -106,7 +107,7 @@ export function genItem(ilvl: number, minRarity = 0, up = 0, o: GenOpts = {}): I
   const legend = rarity === 'legendary' ? pick(legends) : undefined;
   if (rarity === 'legendary') S.g.legendaryFound = true;   // whatever made it: the night-2 guarantee is spent (D3)
   const sets = SETS.filter(s => inParty(s.hero) && (!o.slot || (SET_SLOTS as Slot[]).includes(o.slot)) && fits(o.slot ?? 'weapon', s.hero));
-  const set = rarity === 'epic' && sets.length && chance(T.SET_CHANCE) ? pick(sets) : undefined;
+  const set = rarity === 'epic' && sets.length && chance(T.SET_CHANCE * (cardOn('setHunter') ? 2 : 1)) ? pick(sets) : undefined;   // run picks: Set Hunter
   // floors 1 to 4 (#255, 3): an empty gear slot in the party weighs EMPTY_SLOT_BIAS against 1.0 when a plain drop picks its slot
   // (and, for class gear, its hero), so the first descent fills the party's slots; invisible, and nothing equips for the player
   const biased = !o.slot && !o.cls && !legend && !set && ilvl <= T.EMPTY_SLOT_BIAS_UNTIL && T.EMPTY_SLOT_BIAS !== 1 && S.g.heroes.length > 0 ? emptySlotPick() : undefined;
@@ -219,7 +220,7 @@ export function dropFromKill(e: Enemy) {
   const n = N();
   const x = ENEMY_SLOTS[e.slot]?.x ?? 200;
   if (e.boss) rollBattleDrops(n.floor, { count: T.BOSS_DROPS, minRare: true, at: [x - 20, x, x + 20] });
-  else if (e.elite) { const k = n.floor <= T.EARLY_DROP_UNTIL ? T.EARLY_ELITE_DROPS : 1; rollBattleDrops(n.floor, { count: k, minRare: true, at: [x - 14, x, x + 14] }); }
+  else if (e.elite) { const k = (n.floor <= T.EARLY_DROP_UNTIL ? T.EARLY_ELITE_DROPS : 1) * (cardOn('eliteBlood') ? 2 : 1); rollBattleDrops(n.floor, { count: k, minRare: true, at: [x - 14, x, x + 14] }); }
   else if (n.heist > 0) rollBattleDrops(n.floor, { count: 1, at: [x], up: legendOn('gilded') ? 1 : 0 });   // the rogue's Heist: every kill drops (Gilded Hand: a rarity up)
   else if (chance(T.DROP_CHANCE * (n.floor <= T.EARLY_DROP_UNTIL ? T.EARLY_DROP_MULT : 1) * blessPow('supply', T.BLESS_SUPPLY_DROPS) * condDrops())) rollBattleDrops(n.floor, { count: 1, at: [x] });
 }

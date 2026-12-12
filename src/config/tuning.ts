@@ -32,7 +32,7 @@ export const T = {
   // E1 (#280): visits Tue/Thu/Fri/Sat/Sun were 1.2/1.2/1.2/1.4/1.6: the seconds between demands were 112/41/26/34/32 against 81/34/38/27/24 (week one's row, within 20%)
   NIGHT_SCHEDULE: [
     { day: 'Monday', adds: ['her', 'peek', 'snack', 'q4', 'shop'], visits: 1, bed: 0, end: 25 * 60, dog: null, friends: 0 },
-    { day: 'Tuesday', adds: ['chat', 'quip', 'headset', 'onDesk', 'tired', 'lean', 'mirror'], visits: 1.65, bed: 0, end: 0, dog: null, friends: 0, first: 'chat' },
+    { day: 'Tuesday', adds: ['chat', 'quip', 'headset', 'onDesk', 'tired', 'lean', 'mirror', 'picks'], visits: 1.65, bed: 0, end: 0, dog: null, friends: 0, first: 'chat' },
     { day: 'Wednesday', adds: ['phone', 'messages'], visits: 1.2, bed: 0, end: 0, dog: null, friends: 0 },
     { day: 'Thursday', adds: ['dog', 'cuddle', 'friends', 'fuel', 'home'], visits: 1.3, bed: 0, end: 0, dog: [90, 120, 180], friends: 1, first: 'snack' },
     { day: 'Friday', adds: ['bed', 'witching', 'mask', 'comeToBed', 'selfies'], visits: 0.85, bed: 24 * 60, end: 0, dog: [90, 120, 180], friends: 1 },
@@ -145,6 +145,14 @@ export const T = {
   // the can is set down (its settle bounce plays out), after the tab's pop (the pop and the first hiss), after the can is empty; the
   // drink's verdict shows at the top of the throw step for its first FUEL_DRINK_VERDICT_SEC; the throw ends on contact (the can drops
   // in below the bin's rim, or first lands outside it): the jingle then, the window or the try-out's card FUEL_TOSS_CLOSE_SEC later.
+  // Run picks (docs/design/run-picks.md, Paweł 2026-12-11; start values): kills fill the run bar (a normal kill RP_KILL, an elite RP_ELITE,
+  // the Abbot RP_MINI, a boss RP_BOSS); fill n needs RP_BASE x RP_GROW^(n-1); at most RP_MAX picks a run; RP_REROLLS a run; a skip
+  // starts the bar RP_SKIP_FILL full; a run from a checkpoint starts with RP_CHECKPOINT_PICKS[floor] waiting.
+  RP_KILL: 1, RP_ELITE: 5, RP_MINI: 10, RP_BOSS: 25, RP_BASE: 14, RP_GROW: 1.25, RP_MAX: 10, RP_REROLLS: 1, RP_SKIP_FILL: 0.25,
+  RP_CHECKPOINT_PICKS: { 6: 2, 11: 4 } as Record<number, number>,
+  // the cards' own numbers: Marked for Death's crits, Long Con's second a kill, Afterglow's burn (a share of Cataclysm's hit a second, for
+  // so long), Overflow's shield cap (a share of max HP), Dawnbreak's stun, Tally's count
+  RP_MARKED_SEC: 4, RP_LONG_CON_SEC: 1, RP_AFTERGLOW_PCT: 0.2, RP_AFTERGLOW_SEC: 5, RP_OVERFLOW_CAP: 0.5, RP_DAWNBREAK_SEC: 2, RP_TALLY_EVERY: 20,
   FUEL_HOLD_GRAB_SEC: 0.35, FUEL_HOLD_OPEN_SEC: 0.4, FUEL_HOLD_DRINK_SEC: 0.35, FUEL_DRINK_VERDICT_SEC: 2, FUEL_TOSS_CLOSE_SEC: 0.5,
   FUEL_FIZZ_RATE: 8, FUEL_FIZZ_FULL: 0.6, FUEL_FIZZ_DENSE: [0.6, 0.9] as [number, number], FUEL_FIZZ_RATE2: 1.07, FUEL_FIZZ_SMOOTH: 0.15,
   MONSTER_TOSS_PULL: 62,          // the slingshot's reach, throw px (#397: was PULL_MAX in fuelPhysics.ts)
@@ -730,7 +738,7 @@ export const T = {
   // Hint first, text second (#302, claude/loot-night-hint-first.md §1): before these four first-run Lessons show their text,
   // the thing itself blinks gold this long (*start*); done during the blink, the Lesson is banked and its text never shows.
   // skills counts battle time only, with the game on screen, carried into the next fight; the rest count from their trigger.
-  HINT_SEC: { skills: 8, loot: 5, gear: 12, path: 6 } as Record<string, number>,
+  HINT_SEC: { skills: 8, loot: 5, gear: 12, path: 6, picks: 6 } as Record<string, number>,
   HINT_BLINK_SEC: 0.5,            // the gold outline: this long on, this long off
   // The ghost hand (#304, §2): at this many seconds into gear's hint, the open gauntlet drags a checkered copy of the item to
   // the right hero's slot, holds, fades. Once per Lesson showing (*start*).
