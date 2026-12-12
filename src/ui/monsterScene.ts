@@ -13,7 +13,7 @@ import { PK } from 'virtual:pagekit';
 import { T } from '../config/tuning';
 import { S, type MonsterGame } from '../core/state';
 import { monsterDrawerOpen, monsterPlaced, monsterOpenCan, monsterCough, monsterDrank, monsterClank, monsterTossed, trickTier } from '../systems/monster';
-import { type Trick, newTrick, trickCatch, trickTick, trickBail, trickLand, trickLine, gaugeAt, CALLOUTS, HEIGHT_WORDS } from '../systems/trick';
+import { type Trick, newTrick, trickCatch, trickTick, trickBail, trickLand, trickLine, CALLOUTS, HEIGHT_WORDS } from '../systems/trick';
 import {
   type V, type Pour, type Toss, newPour, stepPour, share, inCan, holeAt, flowK, pourSpeed, MOUTH, DRINK_OFF, drinkPose, drinkGeom,
   newToss, launch, stepToss, tossStyle, tossPoses, inBinAt, HAND, CAB, CR, GRAV, BIN,
@@ -174,7 +174,7 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
     gulp: k => sfx.gulp(k),
     glug: left => sfx.glug(left),
     splash: () => { if (splashCd <= 0) { sfx.splash(); splashCd = 0.12; } },
-    cough: () => { monsterCough(); trickBail(trick); sfx.cough(); },   // #399: a cough bails the combo
+    cough: () => { const lost = trick.live > 0; monsterCough(); trickBail(trick); sfx.cough(); if (lost) callPush(calls, 'CHOKED! COMBO LOST', 'choke'); },   // #399: a cough bails the combo; #411 out loud
     caught: d => { trickCatch(trick, d.y - (d.ly ?? d.y), pour.t); catches.push([d.x + ox, d.y + oy, pour.t]); if (catches.length > T.MONSTER_CATCH_VIEW_CAP) catches.shift(); },
   });
   splashCd -= dt;
@@ -206,9 +206,18 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
   let ring: number[] | null = null, hint: (string | number)[] | null = null;
   if (live && !pour.held) { ring = [pour.x + ox, pour.y + oy, 30]; hint = ['click to pick up the can', pour.x + ox - 40, pour.y + oy - 58]; }
   else if (live && full > 0.8) hint = ['mmf!', lips[0] - 30, lips[1] - 30, 'warn'];
-  else if (live && a < 0.3 && !tilting) { ring = [lips[0], lips[1], 14]; hint = ['hold Space to tilt', 260, 214]; }   // gold ring = the target: his open mouth
+  else if (live && a < 0.3 && !tilting) { ring = [lips[0], lips[1], 14]; hint = ['hold Space to tilt', Math.round(lips[0] - 28), Math.round(lips[1] + 41)]; }   // #411: by his mouth (was a fixed spot)   // gold ring = the target: his open mouth
   else if (live && pour.drunk === 0) ring = [lips[0], lips[1], 14];
   const r = share(pour), fu = r >= T.MONSTER_DRINK_FULL, hf = r >= T.MONSTER_DRINK_HALF;
+  // #411 the height lines while the can is held: at his mouth's height minus TRICK_HEIGHTS; those the hole is above are lit
+  let lines: { x0: number; x1: number; ys: number[]; lit: number } | null = null;
+  if (pour.held && doneT < 0) {
+    const hy = holeAt(pour.x, pour.y, pour.a)[1] + oy;
+    const ys = T.TRICK_HEIGHTS.map(h => Math.round(lips[1] - h));
+    lines = { x0: Math.round(lips[0] - T.TRICK_LINE_PX[0]), x1: Math.round(lips[0] - T.TRICK_LINE_PX[1]), ys, lit: ys.filter(y => hy <= y).length };
+  }
+  // #411 the Trick pour as a rank: a pip a tier, 2 banked, 1 the live combo would reach it, 0 not yet
+  const reach = trick.score + trick.live, pips = T.TRICK_TIERS.map((v, k) => (trick.tier > k ? 2 : trick.live > 0 && reach >= v ? 1 : 0));
   void t;
   return {
     th: T.MONSTER_HEAD_TILT, pose: { ...drinkPose(pour.open), gulp: pour.gulp }, open: pour.open > 0.4, top, phi: a, fill: inCan(pour) / pour.drops.length, slosh, air, spill, ring, hint, space: tilting,
@@ -217,7 +226,7 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
     pouring: lastOut >= 0 && pour.t - lastOut < 0.25, splash: pour.caughtAt.length, flow: flowK(pour.a) * (pour.surge > 0 ? 1.4 : 1), pourV: pourSpeed(pour), surge: pour.surge > 0,
     pct, half: Math.round(T.MONSTER_DRINK_HALF * 100), full: Math.round(T.MONSTER_DRINK_FULL * 100),
     verdict: doneT >= 0 ? [`${pct}%: ${fu ? 'FULL BOOST' : hf ? 'HALF A BOOST' : 'NO BOOST'}`, fu ? 'full' : hf ? 'half' : 'none', trickLine(trick)] : null,
-    trick: { score: trick.score, live: trick.live, mult: trick.mult, height: trick.live ? (HEIGHT_WORDS[trick.height - 1] ? `${HEIGHT_WORDS[trick.height - 1]} x${trick.height}` : '') : '', fill: gaugeAt(trick.score), fillLive: gaugeAt(trick.score + trick.live), tier: trick.tier, notch: trick.notch,
+    lines, trick: { pips, score: trick.score, live: trick.live, mult: trick.mult, height: trick.live ? (HEIGHT_WORDS[trick.height - 1] ? `${HEIGHT_WORDS[trick.height - 1]} x${trick.height}` : '') : '', tier: trick.tier, notch: trick.notch,
       calls: callView(calls) },
   };
 }
@@ -280,7 +289,7 @@ function stepThrow(g: MonsterGame, dt: number) {
 const STEP_NO: Record<MonsterGame['stage'], number> = { drawer: 1, grab: 2, open: 3, drink: 4, toss: 5 };
 const SAY: Record<MonsterGame['stage'], string> = {
   drawer: 'Pull the drawer open.', grab: 'Drag a can to its spot on the desk.', open: 'Pull the tab up.',
-  drink: 'Hold the can at his mouth. Hold Space to tilt, let go to tilt back.', toss: 'One throw. A miss stays on the floor.',
+  drink: 'Hold Space to tilt the can. Pour from higher up for a bigger Trick score.', toss: 'One throw. A miss stays on the floor.',
 };
 /** One frame of the break: its motion, and the renderer's view of it (null when there is no break). */
 export function monsterView() {

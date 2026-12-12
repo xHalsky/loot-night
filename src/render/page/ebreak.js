@@ -900,7 +900,7 @@ function drawRope(F, hole, axis, v, air, pouring, flow, t, intoMouth = false) {
   }
 }
 // #408 liquid in his mouth: only inside the gap (the cavity's pixels), never on a tooth; over the tongue (drawn after it); acid ramp only
-const MOUTH_STATS = { liquid: 0, outside: 0, cav: 0, filled: 0 };
+const MOUTH_STATS = { liquid: 0, outside: 0, cav: 0, filled: 0, himX1: 0, glassX0: 0 };   // #411 also: his right-most pixel and the glass's left edge
 function inGap(X, Y) { if (X < 0 || Y < 0 || X >= EBW || Y >= EBH) return false; const i = Y * EBW + X; return drawHim.MK[i] === 5 && !drawHim.TE.has(i); }
 const MOUTH_PUT = [];   // where the mouth's liquid went this frame (checked against the gap after the frame is drawn: MOUTH_STATS.outside)
 function mouthPut(X, Y, idx) { if (!inGap(X, Y)) return; putI(X, Y, idx); MOUTH_STATS.liquid++; MOUTH_PUT.push(Y * EBW + X); }
@@ -1286,6 +1286,7 @@ function ebDrinkLive(s) {
   const C = DRINK_CAM, F = EBF.buf; ebCopy(F, ebBase('drink', s.n)); bind(F);
   if (EB_SCREEN) { const D = EB_SCREEN.data; for (let i = 0; i < EBW * EBH; i++) if (F.S[i] && F.R[i] < 0) { const u = F.Gc[i], v = F.Bc[i], sx = Math.min(473, (u * 474) | 0), sy = Math.min(231, (v * 232) | 0), o = (sy * 474 + sx) * 4; F.R[i] = 0; F.S[i] = 2; F.V[i] = 0; F.M[i] = 0; F.E[i] = 1; F.O[i] = o; } }
   const him = drawHim(F, s.th, s.open, s.t, s.pose);
+  if (s.lines) drawHeightLines(s.lines);   // #411: on the UI layer before the can, the rope and the drops, which clear it where they draw
   // spilled drink: what missed his mouth, falling and fading; then the can; then what is in the air
   for (const [x, y, a] of s.spill) { const X = Math.round(x), Y = Math.round(y); if (X >= 0 && Y >= 0 && X < EBW && Y < EBH) { const c = acidAt(1 + 2 * a), i = Y * EBW + X; F.S[i] = 1; F.R[i] = c[0]; F.Gc[i] = c[1]; F.Bc[i] = c[2]; F.Z[i] = 50; F.I[i] = -1; } }
   const can = drawDrinkCan(F, s.top, s.phi, s.fill, s.t, s.slosh);
@@ -1294,47 +1295,67 @@ function ebDrinkLive(s) {
   drawRope(F, can.mouth, [Math.sin(s.phi), -Math.cos(s.phi)], s.pourV, s.air, s.pouring, s.flow || 0, s.t, !!(newest && newest[2] < th.riv && him.throat));
   if (s.splash && newest && him.throat) drawSplash(F, newest, s.splash, s.t);
   drawThroat(F, him.throat, catches, th, s.t);
+  { let x1 = 0; const MK = drawHim.MK; for (let i = 0; i < EBW * EBH; i++) if (MK[i] && i % EBW > x1) x1 = i % EBW; MOUTH_STATS.himX1 = x1; MOUTH_STATS.glassX0 = EBW - 33; }
   { let cav = 0, filled = 0; const MK = drawHim.MK; for (let i = 0; i < EBW * EBH; i++) if (MK[i] === 5) { cav++; if (F.M[i] === M_DANGER && !F.S[i]) filled++; } MOUTH_STATS.cav = cav; MOUTH_STATS.filled = filled; MOUTH_STATS.outside = MOUTH_PUT.filter(i => MK[i] !== 5 || drawHim.TE.has(i)).length; }
   if (s.ring) ebRing2(s.ring[0], s.ring[1], s.ring[2], s.t);
   if (s.hint) ebLabel(s.hint[0], s.hint[1], s.hint[2], s.hint[3] === 'warn' ? P.copper : P.gold);
-  // #399 the Trick pour: the score, the live combo, the height's word, the gauge, the callout
+  // #399 the Trick pour (#411: a rank top left) and its callouts; #411 IN YOU on the glass; the Space key held while it tilts
+  drawInYou(s.pct, s.half, s.full);
   if (s.trick) drawTrick(s.trick, s.t);
-  // in you: the bar with its half and full marks (under the Trick pour's score); the Space key held while it tilts
-  const pct = s.pct, bx = 10, by = s.trick ? 58 : 12, bw = 120;
-  text('IN YOU', bx, by, 'tiny', P.u5); text(pct + '%', bx + bw + 4, by + 8, 'tiny', pct >= s.full ? P.gold : P.moon);
-  rectI(bx, by + 9, bw, 4, P.void); rectI(bx, by + 9, Math.round((bw * pct) / 100), 4, EBX.a4); if (pct) rectI(bx, by + 9, Math.round((bw * pct) / 100), 1, EBX.a6);
-  for (const [m, lab] of [[s.half, 'half'], [s.full, 'full']]) { const mx = bx + Math.round((bw * m) / 100); rectI(mx, by + 7, 1, 8, pct >= m ? P.gold : P.u5); text(lab, mx, by + 16, 'tiny', pct >= m ? P.gold : P.u4, { align: 'c' }); }
   const kx = EBW - 66, ky = EBH - 22, dn = s.space ? 1 : 0;
   rectI(kx, ky + 2, 40, 13, P.s1); rectI(kx, ky + dn, 40, 12, dn ? P.s3 : P.s4); rectI(kx + 1, ky + 1 + dn, 38, 9, dn ? P.s4 : P.s5);
   text('Space', kx + 20, ky + 3 + dn, 'tiny', dn ? P.moon : P.s1, { align: 'c' }); text(dn ? 'tilting' : 'tilt', kx + 44, ky + 4, 'tiny', dn ? P.gold : P.u5);
   if (s.verdict) { ebLabel(s.verdict[0], EBW / 2 - 60, 44, s.verdict[1] === 'full' ? P.gold : s.verdict[1] === 'half' ? P.copper : P.crimson); if (s.verdict[2]) ebLabel(s.verdict[2], EBW / 2 - 60, 56, P.gold); }
   return C;
 }
-// #399: the Trick pour's HUD, all in the can's colours (its acid ramp and plum) and gold; text from the atlas
+// #399: the Trick pour's HUD, all in the can's colours (its acid ramp and plum) and gold; text from the atlas.
+// #411: a rank, not a second bar: "TRICK POUR" over the score, four can-shaped pips under it (plum, gold once that tier is banked, an acid
+// checker flickering while the live combo would reach it), the highest tier's name in gold beside them from the first tier; the live combo
+// and the height's word under the pips.
 const TRICK_NAMES = ['SIP', 'GULP', 'CHUG', 'GOBLIN'];
+function drawPip(x, y, st, t) {   // 8 x 11: a void outline round a 6 x 9 can, the lid's seam a row of plum, a pale highlight down its side
+  rectI(x, y, 8, 11, P.void);
+  if (st === 2) { rectI(x + 1, y + 1, 6, 9, P.gold); rectI(x + 2, y + 1, 1, 9, P.pale); rectI(x + 1, y + 3, 6, 1, EBX.plum); return; }
+  rectI(x + 1, y + 1, 6, 9, EBX.plumD);
+  if (st === 1) { const ph = Math.floor(t * 8) % 2; for (let j = 0; j < 9; j++) for (let i = 0; i < 6; i++) if ((i + j + ph) % 2 === 0) putI(x + 1 + i, y + 1 + j, EBX.a4); }
+}
 function drawTrick(H, t) {
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
-  text(fmt(H.score), 10, 8, 'headL', P.gold, { outline: P.void });   // the score, banked
-  if (H.live) text('+' + fmt(H.live) + '  x' + H.mult, 10, 30, 'tinyL', EBX.a5, { outline: P.void });   // the combo, live until it lands
-  if (H.live && H.height) text(H.height, 10, 46, 'tiny', EBX.a6, { shadow: P.void });
-  // the gauge: a glass in a plum frame, the fill brighter by tier, gold lines between tiers, the names lit as they are passed
-  const gx = EBW - 30, gy = 40, gw = 14, gh = 160, seg = gh / 4;
+  text('TRICK POUR', 10, 6, 'tiny', EBX.a5, { shadow: P.void });
+  text(fmt(H.score), 10, 14, 'headL', P.gold, { outline: P.void });   // the score, banked
+  const pips = H.pips || [0, 0, 0, 0];
+  pips.forEach((st, k) => drawPip(10 + k * 11, 34, st, t));
+  if (H.tier) text(TRICK_NAMES[H.tier - 1], 10 + 4 * 11 + 4, 35, 'tinyL', P.gold, { outline: P.void });
+  if (H.live) text('+' + fmt(H.live) + '  x' + H.mult, 10, 50, 'tinyL', EBX.a5, { outline: P.void });   // the combo, live until it lands
+  if (H.live && H.height) text(H.height, 10, 66, 'tiny', EBX.a6, { shadow: P.void });
+  drawTrickCalls(H.calls || []);
+}
+// #411 IN YOU on the glass (where the Trick gauge was): what he has swallowed (the bar steps with each gulp), HALF and FULL as lines across it
+// with their names to its left (plum and dim until passed, then gold with a check), the can's crown on top, "IN YOU" and the % under it
+function drawInYou(pct, half, full) {
+  const gx = EBW - 30, gy = 40, gw = 14, gh = 160;
   rectI(gx - 3, gy - 3, gw + 6, gh + 6, P.void); rectI(gx - 2, gy - 2, gw + 4, gh + 4, EBX.plum); rectI(gx, gy, gw, gh, EBX.plumD);
-  const fillH = Math.round(gh * H.fill);
-  for (let y = 0; y < fillH; y++) { const yy = gy + gh - 1 - y, k = y / gh; rectI(gx, yy, gw, 1, k < 0.25 ? EBX.a3 : k < 0.5 ? EBX.a4 : k < 0.75 ? EBX.a5 : EBX.a6); if (y === fillH - 1) rectI(gx, yy, gw, 1, P.pale); }
-  for (let y = 0; y < fillH; y += 2) putI(gx + 2, gy + gh - 1 - y, EBX.a6);   // the glass's highlight
-  const liveH = Math.round(gh * (H.fillLive ?? H.fill));   // the live combo over the banked: a checker of the same acid, not banked yet
-  for (let y = fillH; y < liveH; y++) { const yy = gy + gh - 1 - y, k = y / gh, c = k < 0.25 ? EBX.a3 : k < 0.5 ? EBX.a4 : k < 0.75 ? EBX.a5 : EBX.a6; for (let x = 0; x < gw; x++) if ((x + yy) % 2 === 0) putI(gx + x, yy, c); }
-  for (let n = 1; n < 12; n++) if (n % 3) { const yy = Math.round(gy + gh - (gh * n) / 12); putI(gx, yy, P.void); putI(gx + gw - 1, yy, P.void); }   // the hidden notches: a pixel at each edge
-  for (let k = 0; k < 4; k++) {
-    const yy = Math.round(gy + gh - seg * (k + 1)), lit = H.tier > k, now = !lit && H.fill > k / 4;
-    if (k < 3) rectI(gx - 2, yy, gw + 4, 1, lit ? P.gold : EBX.plum);
-    text(TRICK_NAMES[k], gx - 6, Math.round(yy + seg / 2 - 3), 'tiny', lit ? P.gold : now ? EBX.a5 : P.u4, { align: 'r', shadow: P.void });
-    if (lit) glyph('check', gx - 6 - measure(TRICK_NAMES[k], 'tiny') - 8, Math.round(yy + seg / 2 - 3), P.gold);
+  const fillH = Math.round((gh * Math.min(100, pct)) / 100);
+  if (fillH) { rectI(gx, gy + gh - fillH, gw, fillH, EBX.a4); for (let y = 0; y < fillH; y += 2) putI(gx + 2, gy + gh - 1 - y, EBX.a6); rectI(gx, gy + gh - fillH, gw, 1, EBX.a6); }   // the glass's highlight, a pale top line
+  for (const [m, lab] of [[half, 'HALF'], [full, 'FULL']]) {
+    const yy = Math.round(gy + gh - (gh * m) / 100), on = pct >= m;
+    if (on) rectI(gx - 5, yy, gw + 7, 1, P.gold); else rectI(gx, yy, gw, 1, EBX.plum);
+    text(lab, gx - 7, yy - 3, 'tiny', on ? P.gold : P.u4, { align: 'r', shadow: P.void });
+    if (on) glyph('check', gx - 7 - measure(lab, 'tiny') - 8, yy - 3, P.gold);
   }
   spr(gx + 3, gy - 10, ['..x..x..', '.xxxxxx.', 'xx.xx.xx', 'xxxxxxxx'], { x: P.gold });   // the can's goblin's crown
-  text('TRICK', gx + gw / 2, gy + gh + 6, 'tiny', EBX.a5, { align: 'c', shadow: P.void }); text('POUR', gx + gw / 2, gy + gh + 13, 'tiny', EBX.a5, { align: 'c', shadow: P.void });
-  drawTrickCalls(H.calls || []);
+  text('IN YOU', gx + gw / 2, gy + gh + 6, 'tiny', EBX.a5, { align: 'c', shadow: P.void });
+  text(pct + '%', gx + gw / 2, gy + gh + 13, 'tiny', pct >= full ? P.gold : P.moon, { align: 'c', shadow: P.void });
+}
+// #411 the height lines (while the can is held): dashed, at his mouth's height minus TRICK_HEIGHTS, each with its name at its left end above it;
+// dim a3, the ones the hole is above a4, the highest of those a5 with its name a6. Drawn before the can, the rope and the drops (they clear them).
+const HEIGHT_NAMES = ['HIGH POUR', 'SKY POUR', 'WATERFALL'];
+function drawHeightLines(L) {
+  L.ys.forEach((y, k) => {
+    const lit = k < L.lit, top = k === L.lit - 1, c = top ? EBX.a5 : lit ? EBX.a4 : EBX.a3;
+    for (let x = L.x0; x <= L.x1; x++) if ((x - L.x0) % 4 < 2) putI(x, y, c);
+    text(HEIGHT_NAMES[k], L.x0, y - 8, 'tiny', top ? EBX.a6 : c, { shadow: P.void });
+  });
 }
 // #410 the callouts as particles (render/trickCalls.ts places them): big, acid on a void outline with a plum shadow; the falling ones
 // first (behind), dimming down the ramp; a choke crimson, wine as it falls. Whole px, no alpha.

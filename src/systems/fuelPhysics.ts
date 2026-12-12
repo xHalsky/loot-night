@@ -54,6 +54,8 @@ let GEOM_KEY = '', GEOM = drinkGeom();
 const geom = (open: number) => { const k = `${T.MONSTER_HEAD_TILT},${T.MONSTER_LEAN},${T.MONSTER_JAW},${T.MONSTER_DRINK_SHIFT},${open > 0.4 ? 1 : 0}`; if (k !== GEOM_KEY) { GEOM_KEY = k; GEOM = drinkGeom(open > 0.4 ? 1 : 0); } return GEOM; };
 /** Where to aim: the open mouth's middle (physics px). */
 export const MOUTH = { x: GEOM.centre[0], y: GEOM.centre[1] };
+/** #411: the can's right limit follows his mouth, as the left one does (monsterScene: 230 px left of it): 5 px past it (480 with him at -46). */
+POUR_BOX.x1 = Math.round(MOUTH.x) + 5;
 /** The can's inside in its own coords (y down, the top at -39), and the opening in the lid. */
 export const IN = { l: -19, r: 19, t: -39, b: 40 }, HOLE = { l: 4, r: 19 };
 export function inPoly(pts: V[], x: number, y: number) {

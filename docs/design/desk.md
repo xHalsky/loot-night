@@ -345,7 +345,10 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    (`MONSTER_LEAN`) and tips his head far back (`MONSTER_HEAD_TILT`), his face nearly straight up; no lips: his lower jaw
    drops open (`MONSTER_JAW`), comically wide (dark wine inside, teeth top and bottom, a crimson tongue, a lit edge so the
    opening reads on his dark shape), and stays open while the can is up. One model of him serves the picture and the
-   physics (`systems/fuelPhysics.ts`, the renderer's numbers; `test/gfdrink.py` checks the drawn mouth is the catch). The can floats: one click picks it up and from
+   physics (`systems/fuelPhysics.ts`, the renderer's numbers; `test/gfdrink.py` checks the drawn mouth is the catch). He sits left of
+   the middle (`MONSTER_DRINK_SHIFT` (-86, 45), 0.292.0, #411: 40 px further left, so the IN YOU glass on the right clears the back of his
+   head); the can may go from 230 px left of his mouth to 5 px right of it. The step's line: "Hold Space to tilt the can. Pour from higher
+   up for a bigger Trick score." The can floats: one click picks it up and from
    then on it follows the mouse; bring the opening to his lips. **It is heavy** (0.285.0, #403): it trails the mouse on a
    spring (`MONSTER_CAN_SPRING`, `MONSTER_CAN_DAMP`: about 0.2 s behind, a little past), and swings like a pendulum, 2 px
    held close to his mouth to 4 px from `MONSTER_SWAY_HIGH` above it (`MONSTER_SWAY_*`). The can is see-through and the
@@ -379,8 +382,12 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    +`MONSTER_COUGH_NOISE`). His cheeks puff as his mouth fills ("mmf!"). **He gulps a mouthful at a time** (0.286.0, #404):
    each `MONSTER_GULP_MOUTHFUL` drops swallowed is a gulp (at `MONSTER_SWALLOW` a second, at most 3 a second), or what is left in
    his mouth once nothing has come in for `MONSTER_GULP_FLUSH_SEC`; so the gulps' tempo is how fast it fills him. On each gulp a lump
-   runs down the front of his throat and the meter steps up. A meter shows "IN YOU" (what he has swallowed, by gulps) with the half
-   and full marks, and the Space key shows pressed while it tilts.
+   runs down the front of his throat and the glass steps up. **IN YOU is the glass on the right** (0.292.0, #411; Paweł, 2026-12-12: the
+   amount drunk is the vital bar, and two progress bars confused): 14 x 160 in a plum frame, filled `a4` by what he has swallowed (by
+   gulps), a pale top line and a highlight; HALF and FULL as lines across it at `MONSTER_DRINK_HALF` and `_FULL` with their names to its
+   left (plum and dim until passed, then gold with a check); the can's crown on top; "IN YOU" and the % under it (gold from FULL). The
+   Space key shows pressed while it tilts.
+   - **Rejected:** the horizontal IN YOU bar under the score (0.282.0 to 0.291.0) and the Trick gauge on the glass.
    **The sounds** (0.286.0, #404; `tools/sfx/fuel_pour.py`, synthesised placeholders Paweł may replace): no pour sound (a can's pour
    is its glug and its fizz). The **fizz** (`fuel_fizz`, short quiet pops) plays while drops come out, following how many a second
    (`FUEL_FIZZ_*`: two copies of the loop, the second coming in on a steep pour, so it gets denser, not only louder); the **can's
@@ -398,8 +405,15 @@ the renderer's cameras say where things are on screen (`PK.ebMap`).
    combo. Each drop that goes down: `TRICK_DROP` (25) x its height (the fall from the hole: under 60 px x1, then x2
    HIGH POUR, x3 SKY POUR, x4 WATERFALL from 160) x the combo (+1 every 10 drops, at most x8). The combo's points are
    live (shown under the score) until it lands (0.5 s off his mouth, the can let go or empty) and go into the score; a
-   cough bails it (the live points are gone). A gauge on the right in the can's colours climbs four tiers (SIP 1,000,
-   GULP 5,000, CHUG 12,000, GOBLIN 25,000; dev-only sliders), the live combo shown as a checker over the banked fill;
+   cough bails it (the live points are gone), and drops "CHOKED! COMBO LOST" into the callouts (crimson, wine as it falls). Four
+   tiers (SIP 1,000, GULP 5,000, CHUG 12,000, GOBLIN 25,000; dev-only sliders) show as **a rank, top left** (0.292.0, #411): "TRICK
+   POUR" (`tiny`, acid) over the score (`headL`, gold); under it four can-shaped pips, 8 x 11 (plum; gold once that tier is banked; an
+   acid checker flickering while the live combo would reach it); from the first tier, the highest tier's name in gold beside them
+   (nothing before); the live combo and the height's word under the pips. **The height lines** (Paweł, 2026-12-12: the player must see
+   which pour scores more): only while the can is held, three dashed lines at his mouth's height minus `TRICK_HEIGHTS`, from
+   `TRICK_LINE_PX` 120 to 22 px left of his mouth, each with its name at its left end above it (HIGH POUR, SKY POUR, WATERFALL; no x2
+   to x4); dim `a3`, the ones the hole is above `a4`, the highest of those `a5` and its name `a6`; behind the can, the rope and the drops,
+   over the room and him. **Rejected:** the vertical Trick gauge with tier names and notches (0.282.0 to 0.291.0): two progress bars confuse;
    its 12 hidden notches each pop one of Paweł's callouts once, in order, as the live combo passes them. The callouts are
    particles (0.291.0, #410; `render/trickCalls.ts`, numbers `TRICK_CALL_*`, view only): each pops in from 6 px below (pale `a6` for its
    first frame), rises 24 px over 1 s, slowing, drifting 3 px to its side (the sides alternate), and hangs; at most 3 hang, 15 px

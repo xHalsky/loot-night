@@ -103,7 +103,8 @@ holes at about half light; the wires and the rim stay in front. In flight it sta
 ### 5b. The look
 
 - **Score:** top left, the atlas's `headL`, gold with a void outline; the live combo under it (`tinyL`, acid, "+4,610 x6"); the
-  height word under that (`tiny`). The IN YOU bar stays, moved under them (it still decides the base boost).
+  height word under that (`tiny`). The IN YOU bar stays, moved under them (it still decides the base boost). (0.292.0, #411: the score is a
+  rank with four pips, IN YOU is the glass on the right, and the height lines show while the can is held; desk.md, step 4.)
 - **Gauge:** right side, 14 x 160 glass in a plum frame (void outside), the fill in the acid ramp, brighter by tier, a pale top line and a
   highlight; gold lines between tiers; tier names to its left (dim until reached, acid while filling, gold with a check when passed); the
   can's crown on top; "TRICK POUR" under it. The 12 notches show only as a void pixel at each glass edge.
@@ -176,6 +177,13 @@ at 40 to 560 px/s and no jet formed); the spread is a sideways acceleration per 
 the fall: from near the top it is about twice the mouth's width (about 70 px against about 35), close about 6 px. The drawn jet is the
 path from the hole now, its width the drops' spread, with the drops themselves on top. The framing shift is (-46, 45), not (-40, 45):
 at -40 the back of his head ran 1 px out of the picture. Holding Space the whole time close now reaches about 61% (was 50%).
+
+### #411, 0.292.0: the drink's HUD
+
+Built as the brief (2026-12-12 10:19): him 40 px left, IN YOU on the glass, the Trick pour as a rank, the height lines, the step's line,
+CHOKED! COMBO LOST (details in desk.md, step 4). My calls: the can's right limit follows his mouth too (`POUR_BOX.x1`, 5 px past it, 480 at
+-46: so the can moves with him on both sides); "hold Space to tilt" sits by his mouth (it was a fixed spot); the unpassed HALF and FULL lines
+are plum, as in the mock. The height lines draw on the UI layer before the can, the rope and the drops, which clear it where they draw.
 
 ### #410, 0.291.0: the callouts as particles
 

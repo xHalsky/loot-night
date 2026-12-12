@@ -91,12 +91,13 @@ export const T = {
   // #398: the drink. He leans back in the chair (rad, about his hips) and tips his head back (rad, about the neck), his lower jaw
   // drops (rad, about its hinge); all of him moved [x, y] scene px so his head and the jaw stay in the picture. Each drop leaves the
   // hole along the can, then falls (#403: no sideways push any more, so the drops make one rope; MONSTER_LIPS, the near-mouth snap, went)
-  MONSTER_HEAD_TILT: 1.1, MONSTER_LEAN: 0.2, MONSTER_JAW: 0.75, MONSTER_DRINK_SHIFT: [-46, 45] as [number, number],
+  MONSTER_HEAD_TILT: 1.1, MONSTER_LEAN: 0.2, MONSTER_JAW: 0.75, MONSTER_DRINK_SHIFT: [-86, 45] as [number, number],   // #411: 40 px left (was -46) so the IN YOU glass clears his head
   // #399: the Trick pour. Points a drop that goes down, x its height (fell under TRICK_HEIGHTS[0] px x1, then x2, x3, x4 from the
   // last), x the combo (+1 every TRICK_COMBO_STEP drops, at most TRICK_COMBO_MAX); a combo lands after TRICK_LAND_SEC off his mouth;
   // the four tiers (dev-only sliders, Paweł tunes them by hand); Sharp ears' length (real s), how much earlier and louder her steps come
   TRICK_DROP: 25, TRICK_HEIGHTS: [60, 110, 160] as [number, number, number], TRICK_COMBO_STEP: 10, TRICK_COMBO_MAX: 8, TRICK_LAND_SEC: 0.5,
   TRICK_TIERS: [1000, 5000, 12000, 25000] as [number, number, number, number],
+  TRICK_LINE_PX: [120, 22] as [number, number],   // #411 the height lines, while the can is held: from this far left of his mouth to this far (scene px)
   // #410 the callouts as particles (render/trickCalls.ts, view only): the stack's base (scene px, the text's centre and top); the pop
   // (px below, s); the rise (px, s) and the drift to its side (px); at most TRICK_CALL_MAX hang, TRICK_CALL_GAP_PX apart, a push easing
   // over about 3 x TRICK_CALL_PUSH_SEC; it falls after TRICK_CALL_HANG_SEC (or when one more comes and the stack is full) under

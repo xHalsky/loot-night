@@ -3,6 +3,37 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.292.0 (2026-12-12)
+
+Goblin Fuel drink's HUD: him left, IN YOU on the glass, the Trick pour as a rank, the height lines (#411; Paweł 2026-12-12 09:47, 10:19,
+brief 10:19). His place moves, so the pour's physics are re-measured; the seeded sims byte for byte the same (the sim bot never runs it).
+
+- **Paweł decided:** move him left so the vertical bar does not cover his head; the vertical bar shows IN YOU, the vital one (two progress
+  bars confuse); the Trick pour's level as four pips by the score, no text by them before the first tier; the height lines behind the can and
+  the liquid, carrying only their names (HIGH POUR, SKY POUR, WATERFALL), no x2 to x4.
+- **Him 40 px left** (`MONSTER_DRINK_SHIFT` x -46 to -86): the picture and the catch move together; the can's left limit follows his mouth
+  (230 px left of it), and now its right limit too (`POUR_BOX.x1`, 5 px past his mouth: 480 before, 440 now). His right-most pixel is x 349,
+  the glass's frame starts at 359: clear in every frame of the recorded pours.
+- **IN YOU on the glass** (where the Trick gauge was): filled `a4` by what the old bar showed (it steps with each gulp), HALF and FULL lines
+  with their names to the left (plum and dim until passed, gold with a check after), the crown on top, "IN YOU" and the % under it. The
+  horizontal bar is gone; so are the tier names and notches on the glass.
+- **The rank, top left:** "TRICK POUR" (tiny, acid) over the score; four 8 x 11 can pips (plum; gold when banked, with the lid's plum seam and
+  a pale side; an acid checker flickering while the live combo would reach it); the highest tier's name in gold beside them from the first
+  tier; the live combo and the height word under the pips.
+- **The height lines** while the can is held: dashed at his mouth's height minus `TRICK_HEIGHTS`, from 120 to 22 px left of his mouth
+  (`TRICK_LINE_PX`), names at the left end; dim `a3`, those the hole is above `a4`, the highest `a5` with its name `a6`. Drawn before the
+  can, the rope and the drops, which clear them where they draw.
+- **The step's line:** "Hold Space to tilt the can. Pour from higher up for a bigger Trick score." "hold Space to tilt" now sits by his mouth.
+- **A cough that loses a live combo** drops "CHOKED! COMBO LOST" into the callouts' stream, crimson on the void outline, wine as it falls.
+- **`test/pour.ts` before and after** (seeds 1 to 3, share down): close careful 95.7% -> 96.7% (10.6 -> 10.3 s), feathered 95.7 -> 96.7,
+  greedy 87.7 -> 88.7, holding Space 83.7 -> 83.3 (a cough each); high careful 90.3 -> 89.3 (11.2 -> 10.3 s), feathered 89 -> 89.7, greedy
+  and holding Space 58.3 -> 58.3 and 57.3. The same within a run's noise (the bots hold the hole relative to his mouth; the numbers differ
+  only by the float path). Trick scores alike. The edge pour (`gf_rope.py edge`, from the scene's top): 68% (x2) and 66% (x3) in 10 s, was 64
+  to 72% at 0.285.0: unchanged, since it is the top edge, not the left one.
+- **Checked:** `test/gfdrink.py` passes (the drawn mouth is the catch, 0.0 px; his head inside the picture, x 206 to 346); stills x2 and x3
+  (`docs/review/goblin-fuel/hud_early_*`: no tier, a line lit; `hud_tier4_*`: tiers reached, the highest lit line; `hud_close_full_x3`: past
+  HALF and FULL, the pips flickering; `hud_close_half_x2`: past HALF) and a GIF of a real pour (`hud_pour_x2.gif`; the tiers lowered so they fire). `npx tsc` clean.
+
 ## 0.291.0 (2026-12-12)
 
 Goblin Fuel drink: the Trick pour's callouts as particles (#410; Paweł 2026-12-12 09:32 to 09:46, brief 10:19). View only: the seeded sims

@@ -25,16 +25,16 @@ async def main():
         await ev("n.game={kind:'monster', stage:'drink', opened:true, feedback:'', drunk:0, result:null}; n.action='miniGame'; 0"); await pg.wait_for_timeout(700)
         f = await pg.evaluate("()=>window.__lnFluid()"); off = f['off']; mx, my = f['mx'], f['my']
         await pg.mouse.click(*sc(f['x'] + off[0], f['y'] + off[1])); await pg.wait_for_timeout(150)
-        DRIVE = """async ([k, off, mx, my, high]) => {
+        DRIVE = """async ([k, off, mx, my, high, lead]) => {
           const cv = document.getElementById('ebArea'), px = document.getElementById('pixels'), out = [], marks = {};
           const sc = (x, y) => [(148 + 50 + x + off[0]) * k, (68 + y + off[1]) * k];
           const canFor = (hx, hy, a) => [hx - (12 * Math.cos(a) + 40 * Math.sin(a)), hy - (12 * Math.sin(a) - 40 * Math.cos(a))];
           const key = (type) => document.dispatchEvent(new KeyboardEvent(type, { key: ' ', code: 'Space', bubbles: true }));
           const grab = () => { const c = document.createElement('canvas'); c.width = 400 * k; c.height = 270 * k; c.getContext('2d').drawImage(px, (148 + 46) * k, 60 * k, 400 * k, 270 * k, 0, 0, 400 * k, 270 * k); out.push(c.toDataURL()); return out.length - 1; };
-          let down = false, n = 0, tier = 0; const pend = []; const t0 = performance.now();
+          let down = false, n = 0, tier = 0, himMax = 0; const pend = []; const n0 = window.__lnFluid().inCan; const t0 = performance.now();
           while (performance.now() - t0 < 16000) {
             await new Promise(r => requestAnimationFrame(r));
-            const f = window.__lnFluid(), a = Math.max(f.a, 1.2), [cx, cy] = canFor(mx - 50, my - high, a), [X, Y] = sc(cx, cy);
+            const f = window.__lnFluid(), a = Math.max(f.a, 1.2), [cx, cy] = canFor(mx - lead, my - high, a), [X, Y] = sc(cx, cy);
             cv.dispatchEvent(new PointerEvent('pointermove', { clientX: X, clientY: Y, bubbles: true }));
             const tt = (performance.now() - t0) / 1000, want = (tt % 0.5) < 0.36 && f.inCan > 0;
             if (want !== down) { key(want ? 'keydown' : 'keyup'); down = want; }
@@ -47,16 +47,21 @@ async def main():
             if (hang === 3 && falling >= 1 && marks.stack == null && !pend.includes('stack')) pend.push('stack');
             if (hang === 3 && falling >= 1 && fresh && marks.fourth == null) pend.push('fourth');
             if (tr.tier > tier) { tier = tr.tier; pend.push('tier' + tier); }
+            const pct = 1 - f.inCan / n0;
+            if (tt > 1.2 && marks.early == null && !pend.includes('early')) pend.push('early');
+            if (pct >= 0.6 && marks.half == null && !pend.includes('half')) pend.push('half');
+            if (f.shown / n0 >= 0.85 && marks.full == null && !pend.includes('full')) pend.push('full');
+            himMax = Math.max(himMax, window.__lootnight.pk.ebMap.mouthStats().himX1);
             if (f.inCan === 0 && tt > 3) { marks.queuedAtEmpty = window.__lnTrick().queued; if (window.__lnTrick().tier > tier) { tier = window.__lnTrick().tier; pend.push('tier' + tier); } for (let j = 0; j < 60; j++) { await new Promise(r => requestAnimationFrame(r)); if (j % 2 === 0 || pend.length) { const ix = grab(); for (const m of pend) marks[m] = ix; pend.length = 0; } } break; }
           }
           if (down) key('keyup');
-          return { frames: out, marks };
+          return { frames: out, marks, himMax, glassX0: window.__lootnight.pk.ebMap.mouthStats().glassX0 };
         }"""
-        r = await pg.evaluate(DRIVE, [k, off, mx, my, HIGH])
+        r = await pg.evaluate(DRIVE, [k, off, mx, my, HIGH, int(os.environ.get('LEAD', '50'))])
         frames = [Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGB') for u in r['frames']]
-        print('queued when the can emptied', r['marks'].pop('queuedAtEmpty', None))
-        for name, ix in r['marks'].items(): frames[ix].save(f'test/shots/gf/callouts_{name}_x{k}.png'); print(name, 'frame', ix)
+        print('his right-most px', r['himMax'], 'the glass from', r['glassX0']); print('queued when the can emptied', r['marks'].pop('queuedAtEmpty', None))
+        for name, ix in r['marks'].items(): frames[ix].save(f'test/shots/gf/{os.environ.get("PRE", "callouts")}_{name}_x{k}.png'); print(name, 'frame', ix)
         tr = await pg.evaluate("()=>window.__lnTrick()"); print('score', tr['score'], 'tier', tr['tier'], 'notch', tr['notch'], 'bails', tr['bails'])
         await b.close()
-    if k == 2: frames[0].save('test/shots/gf/callouts_x2.gif', save_all=True, append_images=frames[1:], duration=33, loop=0); print('gif frames', len(frames))
+    if k == 2: frames[0].save(f'test/shots/gf/{os.environ.get("PRE", "callouts")}_x2.gif', save_all=True, append_images=frames[1:], duration=33, loop=0); print('gif frames', len(frames))
 asyncio.run(main())
