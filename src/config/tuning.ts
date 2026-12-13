@@ -155,7 +155,7 @@ export const T = {
   // fair, frontier and boss modes (docs/design/run-picks.md, As built RP11: the per-card table).
   // the cards' own numbers (RP10, spec §5c): Marked for Death's crits (seconds), Overflow's shield cap (a share of max HP), Dawnbreak's
   // stun, Tally's count
-  RP_MARKED_SEC: 6, RP_OVERFLOW_CAP: 0.5, RP_DAWNBREAK_SEC: 2, RP_TALLY_EVERY: 20,
+  RP_MARKED_SEC: 6, RP_TALLY_EVERY: 20,
   // the loud cards' (RP3): Blood Frenzy's stack (a kill's attack speed, for so long, at most so many)
   RP_FRENZY_PER: 0.3, RP_FRENZY_SEC: 3, RP_FRENZY_MAX: 5,
   // RP7 and RP10 (spec §5b, §5c; RP8 and RP11 tune them into the band): Measured Blows (Slash's hit on the second enemy, a share of the
@@ -164,9 +164,9 @@ export const T = {
   // (items a cleared floor leaves), Gilded Floors (gold piles' size), To the Last (the health a downed hero comes back with), Chain Fire
   // (the share of Fire's hit the enemies beside its target take), Brand (the next skill hit's multiplier on Frost's target), Pyre (a share
   // of max health burned over so long), Jackpot (epics an elite drops)
-  RP_MEASURED_SHARE: 1, RP_SUNDER_PER: 0.1, RP_SUNDER_MAX: 0.7, RP_COLDBOLT_MULT: 3, RP_COLDBOLT_BELOW: 0.7,
-  RP_TOLL_SEC: 1, RP_CONFESSION: 0.7, RP_PYRE_PCT: 0.3, RP_PYRE_SEC: 3, RP_CHAIN_FIRE: 1.25, RP_GREAT_BELL: 3, RP_ELITE_BLOOD: 3, RP_HOLLOW_BONES: 2, RP_OVERFLOW_SHARE: 0.6,   // the relics' and older cards' numbers
-  RP_SET_HUNTER: 2, RP_TO_THE_LAST: 0.3, RP_BRAND_MULT: 2, RP_JACKPOT_EPICS: 4,
+  RP_MEASURED_SHARE: 1, RP_SUNDER_PER: 0.1, RP_SUNDER_MAX: 0.6, RP_COLDBOLT_MULT: 3, RP_COLDBOLT_BELOW: 0.7,
+  RP_TOLL_SEC: 1, RP_CONFESSION: 0.7, RP_PYRE_PCT: 0.6, RP_PYRE_SEC: 3, RP_PYRE_BOSS: 0, RP_CHAIN_FIRE: 1.25, RP_GREAT_BELL: 3, RP_ELITE_BLOOD: 3,    // the relics' and older cards' numbers
+  RP_SET_HUNTER: 2, RP_JACKPOT_EPICS: 4,
   RP_KINDLING_PCT: 0.5, RP_KINDLING_SEC: 4, RP_QUICKEN_SEC: 3, RP_DEEP_POCKETS: 1, RP_GILDED_MULT: 1.15,
   // #428 his satisfied ahh: once a drink, when the share drunk is MONSTER_DRINK_HALF or more, as his jaw starts closing; a cough this recent
   // makes it wait until the cough has finished. The cough plays at a random pitch of plus or minus FUEL_COUGH_JITTER (audio only).

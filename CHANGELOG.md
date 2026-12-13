@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.316.0 (2026-12-13)
+
+Run picks RP13: the last card round; the card list is frozen until the playtest (#440; `docs/design/run-picks.md` As built RP13 has the
+per-card table).
+
+- **Cut (8):** Brand, Turnkey's Chain, To the Last, Blind Panic, Overflow, Judgment, Dawnbreak, Hollow Bones (under the band on the fixed
+  bench), with their code, numbers and status-row lines. 26 cards are left.
+- **Kept and flagged:** Measured Blows (+4.4%) and Rally Cry (+1.2%), Dutch's only Tuesday cards.
+- **Pyre:** 60% of max health over 3 s (was 30%), and bosses don't burn (the brief said half; no number fit with half: the Bellringer's
+  summons kept setting him alight, 22 to 49% off his fight). The card says so. Flagged for the design chat.
+- **Sunder's cap 70% -> 60%:** the Bellringer's fight was 27.5% shorter with it, over the 25% ceiling; now 24.7%.
+- **The pools:** Tuesday Dutch 2, Hixx 3, Hudzor 3, Arkbishop 2 (was 3); every relic choice 2 cards (was 3); no card left for skill 2 or
+  an ultimate but Confession.
+- R3: 3 checks a night (PASS). Seeded sims: Monday byte for byte the same; the 3-night run's Wednesday: her visits 7 -> 6, Mood 1 -> 3,
+  stars 2 -> 3, gold 1,856 -> 880, banked 8 -> 7, runs 9 -> 8.
+
 ## 0.315.0 (2026-12-13)
 
 Run picks RP12: the card bench fixed (#439), and the greedy spiral measured (#442). Test tools only; the seeded sims are byte for byte the

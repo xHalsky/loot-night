@@ -196,3 +196,6 @@ Added at the top of the log when the Issue was filed (#430), with the parking li
 **RP10 (0.313.0):** Afterglow left the row with its card (cut, `run-picks.md` §5c). The Taunt tooltip gains Rally Cry's and Turnkey's
 Chain's lines, Ward's says whether Judgment's block is still there; Iron Vow's, Long Con's, Blind Panic's and To the Last's lines went
 (cut, or instant at the cast).
+
+**RP13 (0.316.0):** with their cards cut, Turnkey's Chain's line leaves Taunt, Judgment's block line leaves Ward, and Hollow Bones's line
+leaves Last Stand (`run-picks.md` As built RP13). Taunt keeps Rally Cry's.

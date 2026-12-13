@@ -29,13 +29,8 @@ export interface CardDef {
 
 export const CARDS: CardDef[] = [
   // ---- the hero cards (§5; RP10 cut Shield Throw, Iron Vow, Long Con and Afterglow and rewrote six, spec §5c; RP11 cut Hard Freeze: under 8% on boss fights)
-  { id: 'toTheLast', fx: 'lastStandRaise', name: 'To the Last', kind: 'hero', hero: 'knight', slot: 3, text: `Last Stand also brings every downed hero back up with ${pc(T.RP_TO_THE_LAST)} health.` },
   { id: 'markedForDeath', fx: 'backstabMarksToughest', name: 'Marked for Death', kind: 'hero', hero: 'rogue', slot: 1, text: `Backstab also marks the toughest enemy in the pack (a boss or an elite first): every hero's hits on it crit for ${T.RP_MARKED_SEC} s.`, like: ['ambush', 'shiv', 'widow'] },
-  { id: 'blindPanic', fx: 'smokeBreaksWindups', name: 'Blind Panic', kind: 'hero', hero: 'rogue', slot: 2, text: "Smoke Bomb cancels every wind-up in the pack, a boss's too.", like: ['choking', 'vanish', 'nightglass'] },
   { id: 'chainFire', fx: 'fireSplash', name: 'Chain Fire', kind: 'hero', hero: 'mage', slot: 1, text: `Fire splashes: the enemies beside its target take ${T.RP_CHAIN_FIRE === 0.5 ? 'half' : `${pc(T.RP_CHAIN_FIRE)} of`} its damage.`, like: ['wildfire', 'inferno', 'embervow'] },
-  { id: 'overflow', fx: 'mendOverflowShield', name: 'Overflow', kind: 'hero', hero: 'healer', slot: 1, text: `${pc(T.RP_OVERFLOW_SHARE)} of Mend's healing past full health becomes a shield.`, like: ['greaterMend', 'sanctuary', 'ashchoir'] },
-  { id: 'judgment', fx: 'wardBlocksBigMove', name: 'Judgment', kind: 'hero', hero: 'healer', slot: 2, text: 'Ward also blocks one Smash or EXECUTE.', like: ['retribution', 'aegis'] },
-  { id: 'dawnbreak', fx: 'miracleStuns', name: 'Dawnbreak', kind: 'hero', hero: 'healer', slot: 3, text: `Miracle also stuns every enemy for ${T.RP_DAWNBREAK_SEC} s.`, like: ['vigil'] },
   // ---- RP7 (spec §5b): one per auto attack (slot 0) and a second per skill 1 (RP10 rewrote Measured Blows, Rally Cry, Deep Cut, Cold Bolt, Two Hands)
   { id: 'measuredBlows', fx: 'slashTwoFront', name: 'Measured Blows', kind: 'hero', hero: 'knight', slot: 0, text: T.RP_MEASURED_SHARE >= 1 ? 'Slash hits the two front enemies.' : `Slash also hits the second enemy for ${pc(T.RP_MEASURED_SHARE)} of its damage.`, like: ['concussion', 'lantern', 'cleave'] },
   { id: 'rallyCry', fx: 'tauntEndStaggers', name: 'Rally Cry', kind: 'hero', hero: 'knight', slot: 1, text: 'When Taunt ends, every enemy that hit Dutch during it is Staggered.', like: ['holdTheLine', 'thorns', 'tithe'] },
@@ -58,15 +53,12 @@ export const CARDS: CardDef[] = [
   { id: 'bloodFrenzy', fx: 'killHaste', name: 'Blood Frenzy', kind: 'loud', text: `Every kill makes the party attack faster for ${T.RP_FRENZY_SEC} s, stacking.` },
   { id: 'jackpot', fx: 'eliteEpic', name: 'Jackpot', kind: 'loud', text: T.RP_JACKPOT_EPICS === 1 ? 'Every elite drops an epic for the rest of this run.' : `Every elite drops ${word(T.RP_JACKPOT_EPICS)} epics for the rest of this run.` },
   // ---- the bosses' relics (§7): won one at a time, then in the pool for good (RP10 rewrote Turnkey's Chain, Brand, The Great Bell, Pyre)
-  { id: 'turnkeysChain', fx: 'tauntBackOnBigHit', name: "Turnkey's Chain", kind: 'hero', hero: 'knight', slot: 1, relic: 'bailiff', text: 'Taunt comes back at once when Dutch takes a Smash or an EXECUTE.' },
   { id: 'cellKey', fx: 'staggeredBackstabDrops', name: 'Cell Key', kind: 'hero', hero: 'rogue', slot: 1, relic: 'bailiff', text: 'Backstab on a Staggered enemy breaks it open: it drops an item.' },
   { id: 'gaolBell', fx: 'firstKillDrops', name: 'Gaol Bell', kind: 'loud', relic: 'bailiff', text: 'The first kill in every fight drops an item.' },
   { id: 'toll', fx: 'fireStuns', name: 'Toll', kind: 'hero', hero: 'mage', slot: 1, relic: 'shark', text: `Fire stuns every enemy it hits for ${T.RP_TOLL_SEC} s.` },
-  { id: 'hollowBones', fx: 'lastStandVulnerable', name: 'Hollow Bones', kind: 'hero', hero: 'knight', slot: 3, relic: 'shark', text: `During Last Stand enemies take ${times(T.RP_HOLLOW_BONES)} the damage.` },
   { id: 'greatBell', fx: 'bossEliteMoreItems', name: 'The Great Bell', kind: 'loud', relic: 'shark', text: `Every boss and every elite drops ${word(T.RP_GREAT_BELL)} more items this run.` },
-  { id: 'brand', fx: 'frostPrimesSkill', name: 'Brand', kind: 'hero', hero: 'mage', slot: 2, relic: 'landlord', text: `The next skill that hits Frost's target deals ${mul(T.RP_BRAND_MULT)} damage.` },
   { id: 'confession', fx: 'smokeVulnerable', name: 'Confession', kind: 'hero', hero: 'rogue', slot: 2, relic: 'landlord', text: `Enemies in the smoke take ${pc(T.RP_CONFESSION)} more damage.` },
-  { id: 'pyre', fx: 'killIgnites', name: 'Pyre', kind: 'loud', relic: 'landlord', text: `Every kill sets the enemies beside it burning for ${pc(T.RP_PYRE_PCT)} of their max health over ${T.RP_PYRE_SEC} s.` },
+  { id: 'pyre', fx: 'killIgnites', name: 'Pyre', kind: 'loud', relic: 'landlord', text: `Every kill sets the enemies beside it burning for ${pc(T.RP_PYRE_PCT)} of their max health over ${T.RP_PYRE_SEC} s. ${T.RP_PYRE_BOSS ? `A boss burns for ${pc(T.RP_PYRE_PCT * T.RP_PYRE_BOSS)}.` : 'Bosses don\'t burn.'}` },
 ];
 export const CARD_BY_ID: Record<string, CardDef> = Object.fromEntries(CARDS.map(c => [c.id, c]));
 /** A boss's relics, in their order. */

@@ -33,13 +33,12 @@ export function statusList(): StatusEntry[] {
   const counts = new Map<string, number>();
   for (const b of n.run?.blessings ?? []) counts.set(b, (counts.get(b) ?? 0) + 1);
   for (const [id, k] of counts) { const d = BLESSINGS[id as BlessingId]; aoj.push({ picon: d.icon, run: true, label: k > 1 ? `x${k}` : 'run', tip: `${blessingTip(id as BlessingId, k)}\nUntil this run ends.`, group: 'aoj' }); }
-  if (n.lastStand > 0) timed(aoj, 'shield', n.lastStand, T.LAST_STAND_SEC, ['Last Stand', 'No hero can drop below 1 health.',
-    cardOn('hollowBones') && `Enemies take ${T.RP_HOLLOW_BONES === 2 ? 'double' : T.RP_HOLLOW_BONES === 3 ? 'triple' : `${T.RP_HOLLOW_BONES} times the`} damage.`]);
+  if (n.lastStand > 0) timed(aoj, 'shield', n.lastStand, T.LAST_STAND_SEC, ['Last Stand', 'No hero can drop below 1 health.']);
   if (n.taunt > 0) timed(aoj, 'taunt', n.taunt, ABILITIES.knight[1].dur ?? 5, ['Taunt', `Every enemy attacks ${K}. He takes ${pc(T.TAUNT_DR)} less from normal hits.`,
     rule('knight', 'holdTheLine') && `He has ${pc(T.RULE_HOLD_ARMOR)} more armor.`, rule('knight', 'thorns') && `Enemies take ${pc(T.RULE_THORNS)} of their hits on him back.`,
-    cardOn('rallyCry') && 'When it ends, every enemy that hit him is Staggered.', cardOn('turnkeysChain') && 'It comes back at once if he takes a Smash or an EXECUTE.']);
+    cardOn('rallyCry') && 'When it ends, every enemy that hit him is Staggered.']);
   if (n.ward > 0) timed(aoj, 'ward', n.ward, ABILITIES.healer[2].dur ?? 6, ['Ward', `The party takes ${pc(1 - wardTaken())} less damage from normal hits, ${pc(1 - T.BOSS_SLAM_WARD_MULT)} less from big moves.`,
-    rule('healer', 'retribution') && `An enemy that hits a warded hero takes ${pc(T.RULE_RETRIBUTION)} back.`, cardOn('judgment') && (n.wardBlock ? 'It blocks the next Smash or EXECUTE.' : 'Its block is used.'),
+    rule('healer', 'retribution') && `An enemy that hits a warded hero takes ${pc(T.RULE_RETRIBUTION)} back.`,
     setOn('healer', 'dawnward', 3) && `It heals the party ${pc(T.SET_DAWNWARD_REGEN)} of max health a second.`]);
   if (n.smoke > 0) {
     const sm = ABILITIES.rogue.find(a => a.name === 'Smoke Bomb')?.dur ?? T.SMOKE_SEC, rog = S.g.heroes.find(h => h.id === 'rogue');

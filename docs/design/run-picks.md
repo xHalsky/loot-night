@@ -477,3 +477,89 @@ The bench only (`test/scripts/cardbench.ts`, `test/sim.ts`); the game is untouch
   (floor 15) can't:** no seeded good bot reaches him in week one (seeds 1 to 6), so there is no party to give him.
 - **Frontier mode runs 600 runs by default** (the base wipes 239 of 600, 0.40).
 
+### RP13, 0.316.0 (#440): the last card round (the list is frozen until the playtest)
+
+Every card re-measured on RP12's bench: fair (60 runs), frontier (600), and both bosses the bench can judge (the Gaoler, the Bellringer
+against the good bot's parties). Bands as before (8 to 20%, loud 15 to 40%, on the card's own measure); the ceiling: no card makes either
+boss fight more than 25% shorter.
+- **Cut (8): Brand, Turnkey's Chain, To the Last, Blind Panic, Overflow, Judgment, Dawnbreak, Hollow Bones**, with their code (Frost's
+  priming, the Taunt refresh, Last Stand's revive, the smoke's wind-up break, Mend's shield, Ward's block, Miracle's stun, Last Stand's
+  damage), their numbers and their status-row lines. None of them dropped a hero's Tuesday pool under 2.
+- **Kept and flagged: Measured Blows (+4.4%) and Rally Cry (+1.2%)**, Dutch's only two Tuesday cards. Their numbers are the design chat's.
+- **Pyre: 60% of max health over 3 s, and bosses don't burn** (the words say so). See the divergence under my calls.
+- **Sunder's cap 70% -> 60%:** the Bellringer's fight was 27.5% shorter with it (over the ceiling); now 24.7% (the Gaoler 21.0%), clear
+  time still +8.1%.
+- **Chain Fire and Judgment as read:** Chain Fire stands (+8.3%, the bosses 3.8% and 4.5%); Judgment is cut on the fixed bench (the
+  frontier's wipes 0.0%, the Gaoler 3.9% less damage, the Bellringer 0%: he never Smashes or EXECUTEs).
+
+**The per-card table** (the gain on the card's own measure, the better way positive; the boss columns are the fight's length, then the
+damage taken):
+
+| Card | Kind | Judged on | Gain | Frontier wipes | Gaoler (length, taken) | Bellringer (length, taken) | Verdict |
+|---|---|---|---|---|---|---|---|
+| markedForDeath | normal | clear | +9.2% | +11.7% more | -21.7%, -23.5% | -20.5%, -24.8% | in |
+| chainFire | normal | clear | +8.3% | -13.8% | -3.8%, -12.5% | -4.5%, -11.2% | in |
+| sunder | normal | clear | +8.1% | -1.7% | -21.0%, -25.2% | -24.7%, -31.5% | in (retuned for the ceiling) |
+| deepCut | normal | clear | +11.0% | -5.9% | -2.3%, -7.6% | +0.3%, -1.7% | in |
+| coldBolt | normal | clear | +12.2% | -5.9% | -13.2%, -20.0% | -10.7%, -18.0% | in |
+| kindling | normal | clear | +9.1% | +1.3% | -11.1%, -12.2% | -13.4%, -19.4% | in |
+| quickening | normal | clear | +8.8% | -27.6% | -9.8%, -34.0% | -3.9%, -48.2% | in |
+| confession | normal | clear | +9.3% | +13.0% | -12.0%, -17.7% | -12.9%, -17.3% | in |
+| twoHands | normal | wipes | 15.1% fewer | -15.1% | 0, 0 | +0.5%, +0.1% | in |
+| toll | normal | wipes | 18.8% fewer | -18.8% | -1.4%, -9.7% | +0.7%, -8.5% | in |
+| eliteBlood | normal | items | +16.0% | | 0 | 0 | in |
+| tally | normal | items | +10.0% | | 0 | 0 | in |
+| goblinsScent | normal | items | +13.8% | | 0 | 0 | in |
+| deepPockets | normal | items | +9.4% | | 0 | 0 | in |
+| cellKey | normal | items | +8.2% | | 0 | 0 | in |
+| gildedFloors | normal | gold | +12.4% | | 0 | 0 | in |
+| setHunter | normal | sets | +77.1% | | 0 | 0 | in (as decided) |
+| reliquary | loud | items | +28.0% | | 0 | 0 | in |
+| raidCall | loud | clear | +28.0% | -68.2% | -7.4%, -25.3% | -0.8%, -5.3% | in |
+| bloodFrenzy | loud | clear | +17.0% | -12.1% | -3.4%, -3.1% | -5.4%, -9.4% | in |
+| jackpot | loud | items | +16.1% | | 0 | 0 | in |
+| gaolBell | loud | items | +27.7% | | +0.1%, +1.4% | +1.6%, +2.9% | in |
+| greatBell | loud | items | +16.8% | | 0 | 0 | in |
+| pyre | loud | clear | +17.6% | +5.4% more | -1.9%, -8.2% | +0.8%, -5.2% | in (bosses don't burn) |
+| measuredBlows | normal | clear | +4.4% | +7.1% more | -0.4%, -3.6% | -0.9%, -2.5% | **kept, flagged** (Dutch's Tuesday pool) |
+| rallyCry | normal | clear | +1.2% | +5.4% more | -1.0%, -4.8% | +0.1%, -0.8% | **kept, flagged** (Dutch's Tuesday pool) |
+| brand | relic | clear | +1.4% | +9.6% more | -8.5%, -5.2% | -7.8%, -12.8% | cut |
+| turnkeysChain | relic | boss taken | -9.2% (more) | +3.3% more | +0.4%, +9.2% | 0, 0 | cut |
+| toTheLast | normal | wipes | -2.1% (more) | +2.1% more | 0, 0 | +0.1%, +1.3% | cut |
+| blindPanic | normal | wipes, boss | 1.3% fewer | -1.3% | 0, -2.4% | +0.4%, -3.9% | cut |
+| overflow | normal | wipes | -0.4% (more) | +0.4% more | -0.3%, -24.7% | +1.0%, -27.5% | cut (see the flags) |
+| judgment | normal | wipes, boss | 0 | 0 | 0, -3.9% | 0, 0 | cut |
+| dawnbreak | normal | wipes | 3.3% fewer | -3.3% | +0.3%, -6.7% | -0.8%, -3.1% | cut (see the flags) |
+| hollowBones | relic | clear | +6.6% at x3 (120 runs; x2 +5.4%) | +8.8% more | -17.1%, -20.5% (x3) | -16.5%, -24.6% (x3) | cut (x4: +7.7%, the Gaoler -25.9%) |
+
+(The cut cards' rows are their readings on the fixed bench before the cut, at their numbers then; Hollow Bones with a boss taking half,
+as the brief asked.)
+
+- **The pools after RP13:** Tuesday (skill 1 only): **Dutch 2, Hixx 3, Hudzor 3, Arkbishop 2**, 6 loot, 4 loud. With every skill owned:
+  the same (no card is left for skill 2 or an ultimate but the Inquisitor's Confession). Relics: the Gaoler 2 (Cell Key, Gaol Bell), the
+  Bellringer 2 (The Toll, The Great Bell), the Inquisitor 2 (Confession, Pyre). 26 cards.
+- **R3** (the board, good and nocards bots): 3 checks a night, max 3: PASS.
+- Seeded sims (good and idle, seeds 1 to 3, Monday; the 3-night good run): Monday byte for byte the same; the 3-night run's Wednesday:
+  her visits 7 -> 6, Mood 1 -> 3, stars 2 -> 3, gold 1,856 -> 880, banked 8 -> 7, runs 9 -> 8 (depth 7, no wipes, both).
+
+**My calls, for Paweł's review:**
+- **Pyre diverges from the brief.** The brief: a boss takes half, then raise the number into band under the ceiling. With half, no number
+  fits: the Bellringer summons his choir, every summon that dies sets him burning, and the fight shrinks far past the ceiling (0.1: clear
+  +3.5%, the Bellringer -21.6%; 0.2: +7.7%, -34.6%; 0.4: +14.0%, -49.4%). Cutting it would have left the Inquisitor one relic (no choice),
+  and keeping it small breaks "no card too small to notice". So bosses don't burn at all (`RP_PYRE_BOSS` 0) and the number went up to
+  0.6: clear +17.6% (loud band), the bosses 1.9% and -0.8%. One number puts it back to half (`RP_PYRE_BOSS` 0.5).
+- **Hollow Bones is cut** (a relic, no pool rule): with a boss taking half its clear gain stops at about 7.7% (x3 +6.6% over 120 runs, x4
+  +7.7%), and x4 crosses the Gaoler's ceiling.
+- **Judging survival cards on wipes** (§5c, unchanged) cuts Overflow and Dawnbreak, though their damage taken is down 17.3% and 11.6% in fair
+  mode (Overflow also 24.7% and 27.5% on the bosses). The frontier's wipes don't move for them (+0.4% and 3.3% fewer over 600 runs). On damage
+  taken they'd be in band: a design call, so it's flagged, not done.
+
+**Flags:**
+- **No card left for skill 2 or an ultimate** but Confession (the Inquisitor's relic): buying them no longer opens cards.
+- **The relic choices are 2 cards now** (were 3), for all three bosses.
+- **Smaller pairs run out of hero cards:** Dutch and Arkbishop hold 2 each, so a Dutch and Arkbishop run has 4 hero cards; in a 300-run test
+  of the first 6 picks, 569 of 3,000 offers came when the pair's hero cards were all taken (the offer leads with loot then; the offer code
+  is unchanged). Every pair still fills 10 picks with loot.
+- **Measured Blows and Rally Cry** need a number or a rewrite from the design chat (Measured Blows' share is already the whole Slash).
+- **The Inquisitor can't judge anything in week one** (RP12): Confession and Pyre are his, judged on the other two.
+

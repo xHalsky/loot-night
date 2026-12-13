@@ -112,19 +112,21 @@ ok(!clash.length, `no card's id or name is a tree node or rule, a legendary, a s
 ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id');
 { const fxClash = CARDS.filter(c => !c.fx || taken.has(c.fx.toLowerCase().replace(/[^a-z]/g, '')));
   ok(new Set(CARDS.map(c => c.fx)).size === CARDS.length && !fxClash.length, `every card its own effect id (fx), none a tree node or rule, a legendary, a set, a blessing or a zone bonus${fxClash.length ? ': ' + fxClash.map(c => c.id).join(', ') : ''}`);
-  const cut = ['ironVow', 'shieldThrow', 'longCon', 'afterglow', 'hardFreeze'];
+  const cut = ['ironVow', 'shieldThrow', 'longCon', 'afterglow', 'hardFreeze', 'brand', 'turnkeysChain', 'toTheLast', 'blindPanic', 'overflow', 'judgment', 'dawnbreak', 'hollowBones'];   // RP10, RP11, RP13
   ok(!CARDS.some(c => cut.includes(c.id)), 'RP10 and RP11: Iron Vow, Shield Throw, Long Con, Afterglow and Hard Freeze are cut'); }
 
 // ---- RP2: the cap and the offer's shape (many runs, each taking cards to the end)
 {
   night(1); for (const h of Object.values(S.g.trees!)) h.push('ult'); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';   // every skill owned (RP6: what fits)
-  let offers = 0, badShape = 0, badPair = 0, badDistinct = 0, dup = 0, again = 0, pairs = new Set<string>();
+  let offers = 0, ranOut = 0, badShape = 0, badPair = 0, badDistinct = 0, dup = 0, again = 0, pairs = new Set<string>();
   for (let run = 0; run < 300; run++) {
     startRun(1); const r = rp(); r.dice = run * 7 + 1; r.waiting = r.earned = T.RP_MAX;
     for (let k = 0; k < T.RP_MAX; k++) {
       openPicks(); const o = r.offer!; offers++;
       const cs = o.map(id => CARDS.find(c => c.id === id)!), pair = runPair(r);
-      if (k < 6 && (o.length < 3 || cs[0].kind !== 'hero' || !(cs[1].kind === 'hero' || cs[1].kind === 'loot'))) badShape++;
+      const heroLeft = cardPool(r).filter(c => c.kind === 'hero' && pair.includes(c.hero!)).length;   // RP13: a pair whose hero cards are all taken gets loot first (Dutch and Arkbishop hold 2 each now)
+      if (k < 6 && heroLeft === 0) ranOut++;
+      if (k < 6 && (o.length < 3 || (heroLeft > 0 && cs[0].kind !== 'hero') || !(cs[1].kind === 'hero' || cs[1].kind === 'loot'))) badShape++;
       if (pair.length >= 2 && cs.some(c => c.kind === 'hero' && !pair.includes(c.hero!))) badPair++;
       if (pair.length < 2 && cs[1]?.kind === 'hero' && cs[1].hero === cs[0].hero) badDistinct++;
       if (new Set(o).size !== o.length || !o.length) dup++;
@@ -133,7 +135,7 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
     }
     pairs.add(runPair(r).slice().sort().join('+'));
   }
-  ok(!badShape, `every offer: a hero card, then a hero-or-loot card (${offers} offers; the first 6 picks of each run)`);
+  ok(!badShape, `every offer: a hero card while the pair has one left, then a hero-or-loot card (${offers} offers; the first 6 picks of each run; ${ranOut} of them with the pair's hero cards all taken)`);
   ok(!badPair, 'with the pair set, hero cards only for those two');
   ok(!badDistinct, 'until the pair is set, the two hero slots are two different heroes');
   ok(!dup && !again, 'no card twice in an offer, none taken twice in a run');
@@ -161,13 +163,14 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
     }
   }
   ok(!bad, `no offer holds a card whose skill its hero lacks (${offers} cards offered over none, s2 only, ult only, all)`);
-  ok(seen.has('all:toTheLast') && seen.has('ult:toTheLast') && !seen.has('none:toTheLast') && seen.has('s2:blindPanic') && !seen.has('ult:blindPanic'), "the ultimate's and skill 2's cards come exactly when owned");
+  ok(seen.has('all:confession') && seen.has('s2:confession') && !seen.has('none:confession') && !seen.has('ult:confession'), "skill 2's card (Confession) comes exactly when owned");
+  ok(!CARDS.some(c => c.slot === 3), 'RP13: no card left for an ultimate (To the Last, Dawnbreak and Hollow Bones cut)');
   // the boss's relic choice: only the relics that fit; one for a skill not bought waits
   night(0); S.g.trees = { knight: ['g1'], rogue: ['g1'], mage: ['g1'], healer: ['g1'] }; travelToDungeon(); S.g.relics = []; S.g.relicWait = [];
   relicDue('landlord'); const n = N(); n.location = 'dungeon'; n.phase = 'mapChoice'; n.monitor = 'rpg'; n.still = null; n.floor = 15; updatePicks();
   ok(n.relicUp === 'landlord' && cardsView()!.cards.length === 1, `the Inquisitor's relics with skill 2 not bought: only Pyre (${cardsView()?.cards.map((c: any) => c.id ?? c.name).join(', ')})`);
   takeRelic(0); relicDue('landlord'); updatePicks();
-  ok(!n.relicUp && !S.g.relicWait!.length, 'his other two need skill 2: no empty choice; they wait for a later kill');
+  ok(!n.relicUp && !S.g.relicWait!.length, 'his other one needs skill 2: no empty choice; it waits for a later kill');
 }
 
 // ---- RP3: loud cards: always one of the three; taking one starts a real check, never a fake-out, and adds no Noise
@@ -235,17 +238,16 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
   night(0); travelToDungeon(); const n = N(); S.g.relics = []; S.g.relicWait = [];
   relicDue('bailiff'); n.location = 'dungeon'; n.phase = 'mapChoice'; n.monitor = 'rpg'; n.still = null; n.floor = 5;
   updatePicks();
-  ok(n.relicUp === 'bailiff' && picksHold() && cardsView()!.cards.length === 3 && !!cardsView()!.relic, 'Monday: the Gaoler down, his relic choice comes on the map (3 cards), the RPG held');
+  ok(n.relicUp === 'bailiff' && picksHold() && cardsView()!.cards.length === 2 && !!cardsView()!.relic, 'Monday: the Gaoler down, his relic choice comes on the map (his 2 cards since RP13), the RPG held');
   closePicks(); updatePicks();
   ok(!n.relicUp && S.g.relicWait!.length === 1, 'Esc: put off, not on this map again');
   n.floor = 10; updatePicks(); ok(n.relicUp === 'bailiff', '...it comes at the next map');
   const got = takeRelic(1);
   ok(!!got && S.g.relics!.includes(got!) && !n.relicUp && !S.g.relicWait!.length && !picksHold(), `taken: ${got}, in the pool for good`);
-  relicDue('bailiff'); updatePicks(); ok(cardsView()!.cards.length === 2, 'his second kill: one of the two left'); takeRelic(0);
-  relicDue('bailiff'); updatePicks(); ok(cardsView()!.cards.length === 1, 'his third: the last'); takeRelic(0);
-  relicDue('bailiff'); updatePicks(); ok(!n.relicUp, 'all three won: no choice');
+  relicDue('bailiff'); updatePicks(); ok(cardsView()!.cards.length === 1, 'his second kill: the last'); takeRelic(0);
+  relicDue('bailiff'); updatePicks(); ok(!n.relicUp, 'both won: no choice');
   night(1); travelToDungeon(); S.g.relics = ['cellKey']; startRun(1);
-  ok(cardPool(rp()).some(c => c.id === 'cellKey') && !cardPool(rp()).some(c => c.id === 'turnkeysChain'), 'Tuesday: a won relic is in the pool, one not won is not');
+  ok(cardPool(rp()).some(c => c.id === 'cellKey') && !cardPool(rp()).some(c => c.id === 'gaolBell'), 'Tuesday: a won relic is in the pool, one not won is not');
 }
 
 // ---- the cards' effects
@@ -253,12 +255,6 @@ night(1); travelToDungeon(); fight(3);
 const give = (id: string) => { rp().taken.push(id); };
 const kn = heroById('knight')!, rg = heroById('rogue')!, mg = heroById('mage')!, pr = heroById('healer')!;
 const alive = () => N().enemies.filter(e => e.hp > 0);
-// Dawnbreak: Miracle stuns every enemy
-{ give('dawnbreak'); pr.ult = 1; S.g.trees!.healer.push('ult'); pr.cd[3] = 0; queueAbility(S.g.heroes.indexOf(pr), 3);
-  ok(alive().every(e => e.stunned >= T.RP_DAWNBREAK_SEC - 1e-9), 'Dawnbreak: Miracle stuns every enemy for 2 s'); }
-// Overflow: Mend past full becomes a shield, it soaks, it goes with the fight
-{ give('overflow'); for (const h of S.g.heroes) h.hp = maxHp(h); pr.cd[1] = 0; queueAbility(S.g.heroes.indexOf(pr), 1);
-  ok(S.g.heroes.every(h => (h.shield ?? 0) > 0), `Overflow: Mend on a full party: shields (${S.g.heroes.map(h => h.shield).join(', ')})`); }
 // Set Hunter: set pieces twice as often (epics, the party's)
 { night(1); travelToDungeon(); let a = 0, b = 0; for (let i = 0; i < 4000; i++) if (genItem(10, 3).set) a++; give('setHunter'); for (let i = 0; i < 4000; i++) if (genItem(10, 3).set) b++;
   ok(b > a * 1.6, `Set Hunter: set pieces ${a} -> ${b} in 4,000 epics`); }
@@ -273,12 +269,6 @@ const alive = () => N().enemies.filter(e => e.hp > 0);
 { night(1); travelToDungeon(); const give = (id: string) => { rp().taken.push(id); }; fight(3);
   give('toll'); S.g.heroes.forEach(h => { h.cd = h.cd.map(() => 0); }); for (const e of N().enemies) { e.hp = e.maxHp = 99999; e.stunned = 0; } queueAbility(S.g.heroes.indexOf(heroById('mage')!), 1);
   ok(N().enemies.filter(e => e.hp > 0).every(e => e.stunned >= 1 - 1e-9), 'Toll: Fire stuns every enemy it hits');
-  { give('brand'); const mg = heroById('mage')!; mg.cd[2] = 0; const rr = Math.random; Math.random = () => 0.5; queueAbility(S.g.heroes.indexOf(mg), 2);
-    const br = N().enemies.find(e => e.brand)!, other = N().enemies.find(e => e.hp > 0 && !e.brand)!;
-    for (const e of [br, other]) { e.hp = e.maxHp = 99999; e.armor = 0; delete e.marks; e.stunned = 0; }
-    mg.cd[1] = 0; queueAbility(S.g.heroes.indexOf(mg), 1); Math.random = rr;
-    const d1 = 99999 - br.hp, d2 = 99999 - other.hp;
-    ok(!!br && !br.brand && Math.abs(d1 - 2 * d2) <= 2, `Brand: Frost primes its target; the next skill (Fire) deals double there (${d1} against ${d2}), once`); }
   give('gaolBell'); fight(3); const fl0 = N().floorLoot.length; const e = N().enemies.find(x => x.hp > 0)!; e.hp = 0; const r0 = Math.random; Math.random = () => 0.99; updateBattle(1 / 60); Math.random = r0;
   ok(N().floorLoot.length > fl0, 'Gaol Bell: the first kill in a fight drops an item'); }
 // ---- RP7: the ten new cards' effects
@@ -336,29 +326,13 @@ const alive = () => N().enemies.filter(e => e.hp > 0);
   const kn = heroById('knight')!, rg = heroById('rogue')!, mg = heroById('mage')!, pr = heroById('healer')!;
   const big = () => { fight(3); rp().taken = []; for (const e of N().enemies) { e.hp = e.maxHp = 99999; e.armor = 0; e.atb = -1e9; e.stunned = 0; e.enter = 0; e.marks = {}; e.boss = false; e.elite = false; e.wind = 0; } for (const h of S.g.heroes) { h.atb = -1e9; h.cd = h.cd.map(() => 99); h.strike = undefined; h.downed = false; h.hp = maxHp(h); } N().tired = 0; N().ward = 0; N().taunt = 0; N().smoke = 0; };
   const al = () => N().enemies.filter(e => e.hp > 0);
-  // To the Last: Last Stand brings the downed back up
-  big(); give('toTheLast'); rg.downed = true; rg.hp = 0; kn.ult = 1; kn.cd[3] = 0; queueAbility(S.g.heroes.indexOf(kn), 3);
-  ok(!rg.downed && Math.abs(rg.hp - Math.round(maxHp(rg) * T.RP_TO_THE_LAST)) <= 1, `To the Last: Hixx back up with ${rg.hp} of ${maxHp(rg)}`);
   // Marked for Death: Backstab marks the toughest (the elite)
   big(); give('markedForDeath'); const el = al()[2]; el.elite = true; rg.cd[1] = 0; queueAbility(S.g.heroes.indexOf(rg), 1);
   ok(el.marks?.marked! >= T.RP_MARKED_SEC - 1e-9 && al().filter(e => e.marks?.marked).length === 1, 'Marked for Death: Backstab marks the elite, and only it');
-  // Blind Panic: Smoke Bomb cancels every wind-up
-  big(); give('blindPanic'); const [w1, w2] = al(); w1.wind = w1.windMax = 2; w2.wind = w2.windMax = 2; rg.cd[2] = 0; queueAbility(S.g.heroes.indexOf(rg), 2);
-  ok(!(w1.wind! > 0) && !(w2.wind! > 0), 'Blind Panic: Smoke Bomb cancels every wind-up in the pack');
   // Chain Fire: each Fire hit splashes on the enemies beside it
   { const rr = Math.random; Math.random = () => 0.5; const fire = (card: boolean) => { big(); if (card) give('chainFire'); mg.cd[1] = 0; queueAbility(S.g.heroes.indexOf(mg), 1); return al().reduce((s, e) => s + (e.maxHp - e.hp), 0); };
     const a = fire(false), b = fire(true); Math.random = rr;
     ok(b > a * 1.3, `Chain Fire: Fire's whole damage ${a} -> ${b} (the splash on the neighbours, ${pcs(T.RP_CHAIN_FIRE)} of each hit)`); }
-  // Judgment: Ward blocks one Smash, the next lands
-  { big(); give('judgment'); pr.cd[2] = 0; queueAbility(S.g.heroes.indexOf(pr), 2); const boss = al()[0]; boss.defId = 'bailiff'; boss.smashN = 1; boss.smashNext = 1e9; boss.atb = -1e9;
-    const hp0 = S.g.heroes.map(h => h.hp); boss.wind = 0.001; boss.windMax = 2; updateBattle(1 / 60);
-    const blocked = S.g.heroes.every((h, i) => h.hp === hp0[i]) && !N().wardBlock;
-    boss.wind = 0.001; updateBattle(1 / 60); const landed = S.g.heroes.some((h, i) => h.hp < hp0[i]);
-    ok(blocked && landed, 'Judgment: Ward blocks the first Smash; the next one lands'); }
-  // Turnkey's Chain: Dutch takes a Smash: Taunt is ready at once
-  { big(); S.g.relics = ['turnkeysChain']; give('turnkeysChain'); kn.cd[1] = 0; queueAbility(S.g.heroes.indexOf(kn), 1); const c0 = kn.cd[1]; const boss = al()[0]; boss.defId = 'bailiff'; boss.smashN = 1; boss.smashNext = 1e9;
-    boss.wind = 0.001; boss.windMax = 2; updateBattle(1 / 60);
-    ok(c0 > 0 && kn.cd[1] === 0 && kn.hp < maxHp(kn), `Turnkey's Chain: Dutch took the Smash; Taunt ${c0.toFixed(1)} s -> ready`); }
   // Jackpot, The Great Bell: elites drop an epic, and two more items
   { const elite = (cards: string[]) => { big(); rp().taken = cards; const rr = Math.random; Math.random = () => 0.99; const e = al()[0]; e.elite = true; const l0 = N().floorLoot.length; e.hp = 0; updateBattle(1 / 60); Math.random = rr; return N().floorLoot.slice(l0); };
     const a = elite([]), b = elite(['jackpot']), c = elite(['greatBell']);
@@ -366,13 +340,16 @@ const alive = () => N().enemies.filter(e => e.hp > 0);
     ok(c.length === a.length + T.RP_GREAT_BELL, `The Great Bell: an elite drops ${a.length} -> ${c.length}`); }
   // Pyre: a kill sets the enemies beside it burning
   { big(); give('pyre'); const a = al()[0]; a.hp = 0; updateBattle(1 / 60); const b = al().filter(e => e.burn! > 0);
-    ok(b.length >= 1 && b.every(e => Math.abs(e.burnDps! - e.maxHp * T.RP_PYRE_PCT / T.RP_PYRE_SEC) < 1e-6), `Pyre: the ${b.length} beside the kill burn ${b[0]?.burnDps?.toFixed(0)} a second`); }
+    ok(b.length >= 1 && b.every(e => Math.abs(e.burnDps! - e.maxHp * T.RP_PYRE_PCT / T.RP_PYRE_SEC) < 1e-6), `Pyre: the ${b.length} beside the kill burn ${b[0]?.burnDps?.toFixed(0)} a second`);
+    big(); give('pyre'); const [k1, bs] = al(); bs.boss = true; k1.hp = 0; updateBattle(1 / 60);
+    ok(!((bs.burn ?? 0) > 0 && (bs.burnDps ?? 0) > 0) || Math.abs(bs.burnDps! - bs.maxHp * T.RP_PYRE_PCT * T.RP_PYRE_BOSS / T.RP_PYRE_SEC) < 1e-6, `Pyre: a boss beside the kill takes ${pcs(T.RP_PYRE_BOSS)} of it (RP13)`);
+    ok(CARDS.find(c => c.id === 'pyre')!.text.includes(T.RP_PYRE_BOSS ? 'boss' : "Bosses don't burn"), 'Pyre: the words say what a boss takes'); }
 }
-// ---- RP10: the Tuesday pool (skill 1 only): Dutch 2, Hixx 3, Hudzor 3, Arkbishop 3; every pair still fills RP_MAX with loot
+// ---- RP10: the Tuesday pool (skill 1 only): Dutch 2, Hixx 3, Hudzor 3, Arkbishop 2 (RP13); every pair still fills RP_MAX with loot
 {
   night(1); S.g.trees = { knight: ['g1'], rogue: ['g1'], mage: ['g1'], healer: ['g1'] }; S.g.relics = []; travelToDungeon(); startRun(1);
   const pool = cardPool(rp()), by = (h: string) => pool.filter(c => c.hero === h).length, loot = pool.filter(c => c.kind === 'loot').length;
-  ok(by('knight') === 2 && by('rogue') === 3 && by('mage') === 3 && by('healer') === 3, `the Tuesday pool: Dutch ${by('knight')}, Hixx ${by('rogue')}, Hudzor ${by('mage')}, Arkbishop ${by('healer')} (${loot} loot)`);
+  ok(by('knight') === 2 && by('rogue') === 3 && by('mage') === 3 && by('healer') === 2, `the Tuesday pool (RP13: Arkbishop 3 -> 2, Overflow cut): Dutch ${by('knight')}, Hixx ${by('rogue')}, Hudzor ${by('mage')}, Arkbishop ${by('healer')} (${loot} loot)`);
   const H = ['knight', 'rogue', 'mage', 'healer']; let short = 0, worst = 99, twoCard = 0;
   for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
     const k = by(H[i]) + by(H[j]) + loot; worst = Math.min(worst, k);

@@ -75,7 +75,6 @@ export interface Enemy {
   smashNext?: number; smashN?: number;               // the Gaoler's clock (#255): aliveSec of his next Smash cast, how many he has cast (the chain)
   burn?: number; burnDps?: number;                   // Wildfire (a tree rule, #53): seconds left burning, damage a second
   sunder?: number; kindle?: number;                  // run picks' Sunder (its extra damage taken, a share) and Kindling (seconds left)
-  brand?: boolean;                                   // run picks' Brand: the next skill hit on it deals RP_BRAND_MULT
   per?: number;                                      // swarm: HP of one body (stacks = ceil(hp / per))
   bodiesSeen?: number;                               // swarm: bodies last frame (each one lost leaves its own wreck, #154)
   windMax?: number; evict?: number;                  // boss: length of the current wind-up; EXECUTE's target hero
@@ -391,7 +390,6 @@ export interface Night {
   rpLoud?: number;                // run picks' loud cards taken this night (RP9: at RP_LOUD_CAP the loud slot draws a normal card)
   rpChecks?: ('peek' | 'chat')[];   // run picks' loud cards: she heard; each one a check of hers, coming once she can (systems/picks.ts)
   fightKills?: number;            // kills this fight (Gaol Bell)
-  wardBlock?: boolean;            // run picks' Judgment: this Ward still blocks one Smash or EXECUTE
   saved?: boolean;                // run picks' Two Hands: this fight's save is used
   rallyBy?: number[];             // run picks' Rally Cry: the enemies that hit Dutch during this Taunt
   relicUp?: string | null;        // run picks' boss relics (RP4): the boss whose relic choice is up (on the floor map)
