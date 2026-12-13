@@ -258,7 +258,7 @@ function castAbility(h: Hero, slot: number, manual = false) {
   if (h.id === 'rogue' && slot === 2) {
     n.smoke = A.dur!; vfx('smoke', enemyCenter(frontEnemy() ?? n.enemies[0]), undefined, A.dur!); toast(`${heroLabel(h.id)}: SMOKE BOMB`, '#a999bd');
     if (setOn('rogue', 'nightglass', 3)) aliveHeroes().forEach(x => { x.nextCrit = true; });   // Nightglass: everyone's next hit crits
-    if (cardOn('blindPanic')) n.enemies.forEach(e => { if (e.hp > 0 && (e.wind ?? 0) > 0) breakWind(e, heroLabel(h.id), 'smoke'); });   // run picks: Blind Panic (RP10): every wind-up cancelled
+    if (cardOn('blindPanic')) n.enemies.forEach(e => { if (e.hp > 0 && (e.wind ?? 0) > 0) breakWind(e); });   // run picks: Blind Panic (RP10): every wind-up cancelled
     return;
   }
   if (h.id === 'mage' && slot === 1) {
@@ -276,10 +276,9 @@ function castAbility(h: Hero, slot: number, manual = false) {
     return;
   }
   if (h.id === 'mage' && slot === 2) {
-    const e = cardOn('hardFreeze') ? n.enemies.find(x => x.hp > 0 && (x.wind ?? 0) > 0) ?? frostTarget() : frostTarget();   // run picks: Hard Freeze goes for a wind-up
+    const e = frostTarget();
     if (e) {
       hitEnemy(e, st.atk * A.power! * mult, st.crit, 'frost', me); if (e.hp > 0) mark(e, 'chill', chillSec());
-      if (e.hp > 0 && cardOn('hardFreeze') && (e.wind ?? 0) > 0) breakWind(e, heroLabel(h.id));
       if (e.hp > 0 && cardOn('brand')) e.brand = true;   // run picks: Brand (the Inquisitor's relic, RP10): the next skill on it deals double
       const second = legendOn('frostbinder') ? n.enemies.find(x => x !== e && x.hp > 0 && !(x.marks?.chill! > 0)) : undefined;   // Frostbinder
       if (second) { mark(second, 'chill', chillSec()); vfx('frost', enemyCenter(second), me, T.VFX_SEC.frost); }
@@ -437,13 +436,12 @@ export function tauntEnds() {
 function toughest(): Enemy | undefined { const a = N().enemies.filter(e => e.hp > 0); return a.find(e => e.boss) ?? a.find(e => e.elite) ?? [...a].sort((p, q) => q.hp - p.hp)[0]; }
 /** The enemies beside one (the slots next to it, alive). */
 function besideOf(e: Enemy): Enemy[] { const x = (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x, a = N().enemies.filter(o => o !== e && o.hp > 0).sort((p, q) => Math.abs((ENEMY_SLOTS[p.slot] ?? ENEMY_SLOTS[0]).x - x) - Math.abs((ENEMY_SLOTS[q.slot] ?? ENEMY_SLOTS[0]).x - x)); const near = a[0]; return near ? a.filter(o => Math.abs((ENEMY_SLOTS[o.slot] ?? ENEMY_SLOTS[0]).x - x) === Math.abs((ENEMY_SLOTS[near.slot] ?? ENEMY_SLOTS[0]).x - x)) : []; }
-/** Hard Freeze, Blind Panic (RP10): a wind-up broken (a Smash braces the next one, as Bash's). */
-function breakWind(e: Enemy, by: string, how: 'frost' | 'smoke' = 'frost') {
+/** Blind Panic (RP10): a wind-up broken (a Smash braces the next one, as Bash's). */
+function breakWind(e: Enemy) {
   const slam = moveOf(e) === 'slam';
   e.wind = 0; e.evict = undefined;
   if (slam) e.braced = true;
-  toast(how === 'smoke' ? `${e.name} loses its wind-up in the smoke!` : `${by} freezes ${e.name}'s wind-up!`, '#8fd8ff'); sfx.interrupt(e.uid);
-  void by;
+  toast(`${e.name} loses its wind-up in the smoke!`, '#8fd8ff'); sfx.interrupt(e.uid);
 }
 /** A kill's card effects: Tally (and the loud and relic ones, RP3, RP4, RP10's Pyre). */
 function picksOnKill(e: Enemy) {

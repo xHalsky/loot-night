@@ -90,7 +90,7 @@ import { openPicks, takeCard, updatePicks, relicCards, takeRelic } from '../src/
 // run picks (RP5): the card bot. The good bot opens a waiting pick when the RPG is in front and she is not coming, reads the cards
 // BOT_CARD_SEC, then takes the first of a fixed priority (never skips, never rerolls); it takes a boss's relic at the map the same
 // way. The idle bot never opens the cards. NOCARDS=1: the good bot without them (R3's baseline).
-const CARD_PRIORITY = ['hardFreeze', 'overflow', 'toTheLast', 'dawnbreak', 'turnkeysChain', 'toll', 'reliquary', 'raidCall', 'bloodFrenzy', 'jackpot',
+const CARD_PRIORITY = ['overflow', 'toTheLast', 'dawnbreak', 'turnkeysChain', 'toll', 'reliquary', 'raidCall', 'bloodFrenzy', 'jackpot',
   'quickening', 'rallyCry', 'twoHands', 'chainFire', 'kindling', 'measuredBlows', 'coldBolt', 'sunder', 'deepCut', 'markedForDeath', 'judgment', 'hollowBones', 'brand', 'cellKey', 'confession', 'blindPanic', 'gaolBell', 'greatBell', 'pyre', 'deepPockets', 'eliteBlood', 'gildedFloors', 'tally', 'setHunter', 'goblinsScent'];
 const best = (ids: string[]) => { let bi = 0, bp = 1e9; ids.forEach((id, i) => { const p = CARD_PRIORITY.indexOf(id); if (p >= 0 && p < bp) { bp = p; bi = i; } }); return bi; };
 let cardAt = -1; const cardsTaken: Record<string, number> = {}, cardsOffered: Record<string, number> = {};

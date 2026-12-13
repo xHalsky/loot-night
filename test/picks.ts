@@ -112,8 +112,8 @@ ok(!clash.length, `no card's id or name is a tree node or rule, a legendary, a s
 ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id');
 { const fxClash = CARDS.filter(c => !c.fx || taken.has(c.fx.toLowerCase().replace(/[^a-z]/g, '')));
   ok(new Set(CARDS.map(c => c.fx)).size === CARDS.length && !fxClash.length, `every card its own effect id (fx), none a tree node or rule, a legendary, a set, a blessing or a zone bonus${fxClash.length ? ': ' + fxClash.map(c => c.id).join(', ') : ''}`);
-  const cut = ['ironVow', 'shieldThrow', 'longCon', 'afterglow'];
-  ok(!CARDS.some(c => cut.includes(c.id)), 'RP10: Iron Vow, Shield Throw, Long Con and Afterglow are cut'); }
+  const cut = ['ironVow', 'shieldThrow', 'longCon', 'afterglow', 'hardFreeze'];
+  ok(!CARDS.some(c => cut.includes(c.id)), 'RP10 and RP11: Iron Vow, Shield Throw, Long Con, Afterglow and Hard Freeze are cut'); }
 
 // ---- RP2: the cap and the offer's shape (many runs, each taking cards to the end)
 {
@@ -161,7 +161,7 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
     }
   }
   ok(!bad, `no offer holds a card whose skill its hero lacks (${offers} cards offered over none, s2 only, ult only, all)`);
-  ok(seen.has('all:toTheLast') && seen.has('ult:toTheLast') && !seen.has('none:toTheLast') && seen.has('s2:hardFreeze') && !seen.has('ult:hardFreeze'), "the ultimate's and skill 2's cards come exactly when owned");
+  ok(seen.has('all:toTheLast') && seen.has('ult:toTheLast') && !seen.has('none:toTheLast') && seen.has('s2:blindPanic') && !seen.has('ult:blindPanic'), "the ultimate's and skill 2's cards come exactly when owned");
   // the boss's relic choice: only the relics that fit; one for a skill not bought waits
   night(0); S.g.trees = { knight: ['g1'], rogue: ['g1'], mage: ['g1'], healer: ['g1'] }; travelToDungeon(); S.g.relics = []; S.g.relicWait = [];
   relicDue('landlord'); const n = N(); n.location = 'dungeon'; n.phase = 'mapChoice'; n.monitor = 'rpg'; n.still = null; n.floor = 15; updatePicks();
@@ -211,7 +211,8 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
     for (let k = 0; k < T.RP_MAX; k++) {
       if (!r.open && !openPicks()) break; const o = r.offer!;   // after a pick the next offer is already up
       if (louds < T.RP_LOUD_CAP) { before++; if (o.some(id => kind(id) === 'loud')) beforeLoud++; }
-      else { after++; if (o.some(id => kind(id) === 'loud')) afterLoud++; if (o.length < 3) short++;
+      else { after++; if (o.some(id => kind(id) === 'loud')) afterLoud++;
+        const pr = runPair(r), left = cardPool(r).filter(c => c.kind !== 'loud' && (c.kind !== 'hero' || pr.length < 2 || pr.includes(c.hero!))).length; if (o.length < Math.min(3, left)) short++;
         const pair = runPair(r); if (pair.length >= 2 && o.some(id => kind(id) === 'hero' && !pair.includes(CARDS.find(c => c.id === id)!.hero!))) badPair++; }
       const li = o.findIndex(id => kind(id) === 'loud');
       if (li >= 0) { takeCard(li); louds++; } else takeCard(0);
@@ -220,7 +221,7 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
   }
   ok(louds === T.RP_LOUD_CAP && N().rpLoud === T.RP_LOUD_CAP, `a bot that takes every loud card gets ${T.RP_LOUD_CAP} in a night (${louds}; the night counts ${N().rpLoud})`);
   ok(beforeLoud === before && before > 0, `before the cap every offer holds a loud card (${beforeLoud} of ${before})`);
-  ok(after > 20 && afterLoud === 0 && !short, `after it no offer holds one, and every offer still has three cards (${after} offers, ${afterLoud} loud, ${short} short)`);
+  ok(after > 20 && afterLoud === 0 && !short, `after it no offer holds one, and every offer has three cards while three are left (${after} offers, ${afterLoud} loud, ${short} short)`);
   ok(!badPair, 'the slot\'s normal card keeps the two-hero cap');
   // a reroll after the cap: no loud card either
   startRun(1); N().location = 'dungeon'; N().phase = 'walk'; { const r = rp(); r.waiting = r.earned = 2; openPicks(); rerollPick(); ok(!r.offer!.some(id => kind(id) === 'loud'), 'a reroll after the cap draws no loud card'); }
@@ -252,9 +253,6 @@ night(1); travelToDungeon(); fight(3);
 const give = (id: string) => { rp().taken.push(id); };
 const kn = heroById('knight')!, rg = heroById('rogue')!, mg = heroById('mage')!, pr = heroById('healer')!;
 const alive = () => N().enemies.filter(e => e.hp > 0);
-// Hard Freeze: Frost breaks a wind-up
-{ const e = alive()[1]; e.wind = e.windMax = 2; give('hardFreeze'); mg.cd[2] = 0; queueAbility(S.g.heroes.indexOf(mg), 2);
-  ok(!(e.wind! > 0), 'Hard Freeze: Frost breaks the enemy\'s wind-up'); }
 // Dawnbreak: Miracle stuns every enemy
 { give('dawnbreak'); pr.ult = 1; S.g.trees!.healer.push('ult'); pr.cd[3] = 0; queueAbility(S.g.heroes.indexOf(pr), 3);
   ok(alive().every(e => e.stunned >= T.RP_DAWNBREAK_SEC - 1e-9), 'Dawnbreak: Miracle stuns every enemy for 2 s'); }
@@ -364,7 +362,7 @@ const alive = () => N().enemies.filter(e => e.hp > 0);
   // Jackpot, The Great Bell: elites drop an epic, and two more items
   { const elite = (cards: string[]) => { big(); rp().taken = cards; const rr = Math.random; Math.random = () => 0.99; const e = al()[0]; e.elite = true; const l0 = N().floorLoot.length; e.hp = 0; updateBattle(1 / 60); Math.random = rr; return N().floorLoot.slice(l0); };
     const a = elite([]), b = elite(['jackpot']), c = elite(['greatBell']);
-    ok(b.length === a.length + T.RP_JACKPOT_EPICS && b.filter(l => (l.entry as any).item?.rarity === 'epic').length >= T.RP_JACKPOT_EPICS, `Jackpot: an elite drops ${a.length} -> ${b.length}, an epic among them`);
+    ok(b.length === a.length + T.RP_JACKPOT_EPICS && b.filter(l => ['epic', 'legendary'].includes((l.entry as any).item?.rarity)).length >= T.RP_JACKPOT_EPICS, `Jackpot: an elite drops ${a.length} -> ${b.length}, ${T.RP_JACKPOT_EPICS} epics or better among them`);
     ok(c.length === a.length + T.RP_GREAT_BELL, `The Great Bell: an elite drops ${a.length} -> ${c.length}`); }
   // Pyre: a kill sets the enemies beside it burning
   { big(); give('pyre'); const a = al()[0]; a.hp = 0; updateBattle(1 / 60); const b = al().filter(e => e.burn! > 0);

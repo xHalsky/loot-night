@@ -151,6 +151,8 @@ export const T = {
   RP_KILL: 1, RP_ELITE: 5, RP_MINI: 10, RP_BOSS: 25, RP_BASE: 14, RP_GROW: 1.25, RP_MAX: 10, RP_REROLLS: 1, RP_SKIP_FILL: 0.25,
   RP_LOUD_CAP: 3,                 // RP9 (Paweł 2026-12-13 19:10): after a night's 3rd loud card the loud slot draws a normal card until morning
   RP_CHECKPOINT_PICKS: { 6: 2, 11: 4 } as Record<number, number>,
+  // RP11 (0.314.0) tuned Sunder's cap, Cold Bolt, Chain Fire, Pyre, Hollow Bones, The Great Bell and Jackpot on the paired bench's
+  // fair, frontier and boss modes (docs/design/run-picks.md, As built RP11: the per-card table).
   // the cards' own numbers (RP10, spec §5c): Marked for Death's crits (seconds), Overflow's shield cap (a share of max HP), Dawnbreak's
   // stun, Tally's count
   RP_MARKED_SEC: 6, RP_OVERFLOW_CAP: 0.5, RP_DAWNBREAK_SEC: 2, RP_TALLY_EVERY: 20,
@@ -162,9 +164,9 @@ export const T = {
   // (items a cleared floor leaves), Gilded Floors (gold piles' size), To the Last (the health a downed hero comes back with), Chain Fire
   // (the share of Fire's hit the enemies beside its target take), Brand (the next skill hit's multiplier on Frost's target), Pyre (a share
   // of max health burned over so long), Jackpot (epics an elite drops)
-  RP_MEASURED_SHARE: 1, RP_SUNDER_PER: 0.1, RP_SUNDER_MAX: 1, RP_COLDBOLT_MULT: 2, RP_COLDBOLT_BELOW: 0.5,
-  RP_TOLL_SEC: 1, RP_CONFESSION: 0.7, RP_PYRE_PCT: 0.2, RP_PYRE_SEC: 3, RP_CHAIN_FIRE: 0.5, RP_GREAT_BELL: 2, RP_ELITE_BLOOD: 3, RP_HOLLOW_BONES: 3, RP_OVERFLOW_SHARE: 0.6,   // the relics' and older cards' numbers
-  RP_SET_HUNTER: 2, RP_TO_THE_LAST: 0.3, RP_BRAND_MULT: 2, RP_JACKPOT_EPICS: 1,
+  RP_MEASURED_SHARE: 1, RP_SUNDER_PER: 0.1, RP_SUNDER_MAX: 0.7, RP_COLDBOLT_MULT: 3, RP_COLDBOLT_BELOW: 0.7,
+  RP_TOLL_SEC: 1, RP_CONFESSION: 0.7, RP_PYRE_PCT: 0.3, RP_PYRE_SEC: 3, RP_CHAIN_FIRE: 1.25, RP_GREAT_BELL: 3, RP_ELITE_BLOOD: 3, RP_HOLLOW_BONES: 2, RP_OVERFLOW_SHARE: 0.6,   // the relics' and older cards' numbers
+  RP_SET_HUNTER: 2, RP_TO_THE_LAST: 0.3, RP_BRAND_MULT: 2, RP_JACKPOT_EPICS: 4,
   RP_KINDLING_PCT: 0.5, RP_KINDLING_SEC: 4, RP_QUICKEN_SEC: 3, RP_DEEP_POCKETS: 1, RP_GILDED_MULT: 1.15,
   // #428 his satisfied ahh: once a drink, when the share drunk is MONSTER_DRINK_HALF or more, as his jaw starts closing; a cough this recent
   // makes it wait until the cough has finished. The cough plays at a random pitch of plus or minus FUEL_COUGH_JITTER (audio only).

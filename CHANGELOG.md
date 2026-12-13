@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.314.0 (2026-12-13)
+
+Run picks RP11: every card judged where it matters (#438; `docs/design/run-picks.md` As built RP11 has the per-card table).
+
+- **The paired bench's two new modes** (`test/scripts/cardbench.ts`): `MODE=frontier` (every enemy grown 3 floors, 200 runs, wipes per run;
+  the base wipes 0.40 a run) and `MODE=boss` (the Gaoler from full health, 100 runs: the fight's length, its wipes, the damage taken).
+  A bench fix on the way: a wipe set the phase to `fallen`, which the bench counted as a victory (RP8's fair table is unchanged: no fair run
+  wiped).
+- **Retuned:** Sunder's cap 100% -> 70% (the Gaoler's fight 29.6% -> 24.0% shorter, under the 25% ceiling), Cold Bolt triple under 70%
+  health (was double under half), Chain Fire's splash 125% (was 50%), Jackpot four epics an elite (was one), The Great Bell three more items
+  (was two), Hollow Bones double (was triple: 34% off the Gaoler's fight), Pyre 30% of max health (was 20%).
+- **Cut:** Hard Freeze (under 8% on the boss fight, as decided).
+- **In band: 23 of 34 cards. Flagged, rule problems for the design chat: 11** (Measured Blows, Rally Cry, Brand, Turnkey's Chain, To the
+  Last, Blind Panic, Overflow, Judgment, Dawnbreak, Hollow Bones, Pyre). Marked for Death is in on clear time; its boss gain is 21%, over
+  20, under the ceiling.
+- **The board, 0.310.0 -> 0.314.0:** R3 5.7 -> 3.0 checks a night (PASS); R1, R2 PASS; C3 9.5 -> 11 floors (FAIL, the checkpoint half);
+  C4 3.8 -> 3.6 (PASS); C5 careful 0.19 -> 0.1, greedy 1.79 -> 4.14 (two bots' weekend spirals; six unseeded greedy bots read 2.05 on 0.310.0
+  and 2.33 on 0.314.0); C7 the Gaoler on attempt 1 -> 1.5 (FAIL).
+- Seeded sims: Monday byte for byte the same. The 3-night run's Wednesday: Mood 0 -> 1, stars 3 -> 2, gold 858 -> 1,856.
+
 ## 0.313.0 (2026-12-13)
 
 Run picks RP10: cuts and rewrites (#437; `docs/design/run-picks.md` §5c and As built RP10).

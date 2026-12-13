@@ -386,3 +386,79 @@ up), sets (set pieces, up). A normal card 8 to 20%, a loud card 15 to 40%.
 - **The 10th offer of a run with Dutch in the pair, after the night's loud cap, has two cards** (11 cards for 10 picks). No pick is dead.
 - Seeded sims: Monday byte for byte the same; the 3-night run's Wednesday: depth 9 -> 7, her visits 5 -> 7, stars 2 -> 3, gold 2,020 -> 858,
   banked 7 -> 8, runs 8 -> 9.
+
+### RP11, 0.314.0 (#438): judged where it matters
+
+**The bench's modes** (`test/scripts/cardbench.ts`, `MODE`):
+- **fair** (RP8's): floors 2 to 7, 60 runs; clear time, damage taken, items, gold, set pieces.
+- **frontier:** the same runs with every enemy's health and attack (the pack's reserve too) grown 3 floors (`FRONT` 3:
+  `ENEMY_HP_GROWTH` and `ENEMY_ATK_GROWTH` cubed), 200 runs; wipes per run. The base wipes 80 of 200 runs (0.40).
+- **boss:** the Gaoler (floor 5, the bench's boss floor) from full health at the floor's level, 100 runs; the fight's length, its wipes
+  and the damage the party takes in it. The base wins all 100 in 39.3 s.
+- **Fixed on the way (the bench):** a wipe sets the phase to `fallen`, which the bench read as a victory. No fair-mode run wiped, so RP8's
+  table is unchanged by the fix; the frontier needed it.
+
+**Retuned:** Sunder's cap 1 -> 0.7 (the boss ceiling: 29.6% -> 24.0%), Cold Bolt x2 under half -> x3 under 70% (5.2% -> 12.2%), Chain
+Fire's splash 0.5 -> 1.25 (3.6% -> 8.3%), Jackpot's epics 1 -> 4 an elite (4.0% -> 16.1%), The Great Bell 2 -> 3 (10.5% -> 16.8%), Hollow
+Bones 3 -> 2 (the ceiling: 34.2% -> 16.8%), Pyre's burn 0.2 -> 0.3 of max health (8.7% -> 12.5%; 0.35 crossed the ceiling at 26.8%).
+**Cut: Hard Freeze** (the Gaoler's fight 0.7% shorter and 13% more damage taken: under 8%, as decided).
+
+**The per-card table** (gain on the card's own measure, the better way positive; boss = the Gaoler's fight length; band 8 to 20%, loud 15
+to 40%; ceiling 25% on the boss fight):
+
+| Card | Kind | Judged on | Gain | Boss fight | Band |
+|---|---|---|---|---|---|
+| markedForDeath | normal | clear, boss | clear +9.2%, boss +21.1% | -21.1% | in (boss over 20%, under the ceiling) |
+| chainFire | normal | clear | +8.3% | -3.9% | in (retuned) |
+| sunder | normal | clear | +8.6% | -24.0% | in (retuned for the ceiling) |
+| deepCut | normal | clear | +11.0% | -2.4% | in |
+| coldBolt | normal | clear | +12.2% | -13.5% | in (retuned) |
+| kindling | normal | clear | +9.1% | -11.3% | in |
+| quickening | normal | clear | +8.8% | -9.8% | in |
+| confession | normal | clear | +9.3% | -12.1% | in |
+| twoHands | normal | wipes | +12.5% fewer | 0 | in |
+| toll | normal | wipes | +10.0% fewer | -1.9% | in |
+| eliteBlood | normal | items | +16.0% | 0 | in |
+| tally | normal | items | +10.0% | 0 | in |
+| goblinsScent | normal | items | +13.8% | 0 | in |
+| deepPockets | normal | items | +9.4% | 0 | in |
+| cellKey | normal | items | +8.2% | 0 | in |
+| gildedFloors | normal | gold | +12.4% | 0 | in |
+| setHunter | normal | sets | +77.1% | 0 | in (stays, as decided: about one piece every two runs) |
+| reliquary | loud | items | +28.0% | 0 | in |
+| raidCall | loud | clear | +28.0% | -7.6% | in |
+| bloodFrenzy | loud | clear | +17.0% | -3.5% | in |
+| jackpot | loud | items | +16.1% | 0 | in (retuned) |
+| gaolBell | loud | items | +27.7% | -0.2% | in |
+| greatBell | loud | items | +16.8% | 0 | in (retuned) |
+| measuredBlows | normal | clear | +4.4% | -0.9% | **flag, low**: its share is at the most (the second enemy takes the whole Slash) |
+| rallyCry | normal | clear | +1.2% | -0.9% | **flag, low**: no number |
+| brand | normal | clear | +1.4% | -8.3% | **flag, low**: x4 gives +3.3% |
+| turnkeysChain | normal | boss | -0.3% length, +9.1% taken | +0.3% | **flag, low**: no number |
+| toTheLast | normal | wipes | -2.5% (more) | 0 | **flag, low**: no number moves it (30% revive) |
+| blindPanic | normal | wipes, boss | -1.3% wipes; +2.0% boss taken | 0 | **flag, low** |
+| overflow | normal | wipes | -3.7% (more) | 0 | **flag, low** (fair: 17% less damage taken) |
+| judgment | normal | wipes, boss | -5.0% wipes; +3.7% boss taken | -0.3% | **flag, low** |
+| dawnbreak | normal | wipes | +3.8% fewer | -0.5% | **flag, low** (fair: 12% less damage taken) |
+| hollowBones | normal | clear | +5.8% | -16.8% | **flag, low**: x3 is +8.1% but -34.2% on the boss; no number fits both |
+| pyre | loud | clear | +12.5% | -24.0% | **flag, low**: 0.35 is +14.3% and -26.8%; no number fits both |
+| hardFreeze | normal | boss | +0.7% length, -13.4% taken | -0.7% | **cut** |
+
+**Flags:**
+- **11 cards are rule problems** (low above; 23 of 34 in band): the frontier's wipes don't move for the healing and the big-move cards, and the bench's
+  hand casts every skill the moment it's ready (Bash answers every Smash), so the Gaoler never wipes it (0 of 100, at any level or a
+  slower hand tried: REACT 3 to 10 s, BOSS_LV -2 to -4). Boss cards can only show in his fight's length and the damage taken.
+- **The frontier is noisy:** 80 wipes in 200 runs moves about 9% (one standard deviation, paired runs less); twoHands and toll are just
+  past that, the rest inside it.
+- **The bench's boss is the Gaoler alone:** the Bellringer and the Inquisitor at their floors' levels with no gear are almost never beaten
+  (1 of 60, 0 of 60), so they can't judge a card.
+
+**The board (`test/targets.py`, full; 0.310.0 -> 0.314.0):** R1 PASS -> PASS (the first pick on floor 1 in 56 of 56); R2 PASS -> PASS;
+**R3 5.7 -> 3.0 checks a night, max 3: FAIL -> PASS** (catches 0 with and without cards); C3 9.5 -> 11 floors a night, the best
+checkpoint up 1.2 a night (FAIL both: the checkpoint half); C4 3.8 -> 3.6 (PASS both); C5 careful 0.19 -> 0.1, greedy 1.79 -> 4.14 a night
+(FAIL both); C7 the Gaoler on attempt 1 -> 1.5 (FAIL both: under 2).
+- **C5's greedy 4.14 is two bots' weekends** (16 and 21 wipes on Saturday and Sunday each): a deep checkpoint start that wipes again and
+  again. The board's bots aren't seeded for the game's dice, so it was checked apart: six greedy bots, seven nights each, on 0.310.0, on
+  0.314.0, and on 0.314.0 with Hard Freeze put back: 2.05, 2.33 and 3.57 wipes a night, the same spirals in each (0.310.0's seed 1: 15 and
+  16). Noise from those spirals, not this work, and not Hard Freeze's cut.
+- Seeded sims: Monday byte for byte the same; the 3-night run's Wednesday: Mood 0 -> 1, stars 3 -> 2, gold 858 -> 1,856.
