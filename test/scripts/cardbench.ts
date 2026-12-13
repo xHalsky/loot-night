@@ -13,6 +13,10 @@
 // RP11 (spec §5c), MODE=fair (the above), MODE=frontier: the same runs with every enemy's health and attack grown FRONT floors
 // (ENEMY_HP_GROWTH and ENEMY_ATK_GROWTH to the FRONT; the floors, packs and levels as fair): wipes per run (a run ends at its wipe). MODE=boss: each run fights the
 // three bosses (floors 5, 10, 15) from full health at their floor's level: the boss fight's length (won fights) and its wipes.
+// RP12: boss mode's measure is the damage the party takes in the fight (bossTaken; band 8 to 20%, loud 15 to 40%), its length for the
+// 25% ceiling. A boss at floor 10 or deeper meets the good bot's own party: SNAPS=file,file (test/sim.ts SNAP_GEAR=file writes the seeded
+// good bot's levels, gear and tree the first time it meets each boss floor), enemies at full size; per boss: won share, length, taken
+// (by). Frontier runs 600 by default.
 (globalThis as any).localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 (globalThis as any).performance ??= { now: () => Date.now() };
 import { S, N, initialState } from '../../src/core/state';
@@ -27,17 +31,20 @@ import { maxHp } from '../../src/systems/stats';
 import { PACE, BAND } from '../../src/systems/pacing';
 import { CARDS } from '../../src/data/cards';
 import { ULT_SLOT } from '../../src/data/heroes';
+import { readFileSync } from 'fs';
 
 const MODE = process.env.MODE ?? 'fair', FRONT = MODE === 'frontier' ? Number(process.env.FRONT ?? 3) : 0;
-const RUNS = Number(process.argv[2] ?? 30), ONLY = (process.argv[3] ?? '').split(',').filter(Boolean);
+const RUNS = Number(process.argv[2] ?? (MODE === 'frontier' ? 600 : 30)), ONLY = (process.argv[3] ?? '').split(',').filter(Boolean);
 const BOSS_CAP = 180, BOSS_FLOORS = (process.env.BOSS_FLOORS ?? '5').split(',').map(Number), BOSS_LV = Number(process.env.BOSS_LV ?? 0), REACT = Number(process.env.REACT ?? 0), START = Number(process.env.START ?? 2), FLOORS = Number(process.env.FLOORS ?? 6), ELITE_EVERY = 6, DT = 1 / 30, CAP = 90;
 const HP = Number(process.env.BHP ?? 0.4), ATK = Number(process.env.BATK ?? 0.7);
 const TREE = (process.env.TREE ?? 'g1,g2,s2,ult').split(',');
 const PLUS: Record<string, string[]> = {}; for (const kv of (process.env.TREE_PLUS ?? '').split(',').filter(Boolean)) { const [h, id] = kv.split(':'); (PLUS[h] ??= []).push(id); }   // partner rules (Shatterpoint: mage:r2b)
+// RP12: SNAPS=file,file (test/sim.ts SNAP_GEAR=file, the seeded good bots' party the first time it meets each boss floor)
+const SNAPS: Record<number, any[]> = {}; for (const f of (process.env.SNAPS ?? '').split(',').filter(Boolean)) for (const s of JSON.parse(readFileSync(f, 'utf8'))) (SNAPS[s.floor] ??= []).push(s);
 let seedA = 1;
 const seed = (s: number) => { seedA = s >>> 0; Math.random = () => { seedA = (seedA + 0x6D2B79F5) >>> 0; let t = seedA; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
-type M = { fights: number; sec: number; won: number; wipes: number; bossFights: number; bossSec: number; bossWon: number; bossWipes: number; bossTaken: number; byBoss: Record<number, { n: number; won: number; sec: number }>; taken: number; healed: number; items: number; rare: number; sets: number; gold: number; runs: number };
+type M = { fights: number; sec: number; won: number; wipes: number; bossFights: number; bossSec: number; bossWon: number; bossWipes: number; bossTaken: number; byBoss: Record<number, { n: number; won: number; sec: number; taken: number }>; taken: number; healed: number; items: number; rare: number; sets: number; gold: number; runs: number };
 function bench(card: string): M {
   const m: M = { fights: 0, sec: 0, won: 0, wipes: 0, bossFights: 0, bossSec: 0, bossWon: 0, bossWipes: 0, bossTaken: 0, byBoss: {}, taken: 0, healed: 0, items: 0, rare: 0, sets: 0, gold: 0, runs: RUNS };
   for (let run = 0; run < RUNS; run++) {
@@ -55,11 +62,14 @@ function bench(card: string): M {
     if (MODE === 'boss') {   // RP11: the three bosses, each from full health at his floor's level
       for (const bf of BOSS_FLOORS) {
         seed(9001 + run * 131 + bf * 17);
-        for (const h of S.g.heroes) { h.level = bf + 2 + BOSS_LV; h.downed = false; h.hp = maxHp(h); h.cd = h.cd.map(() => 0); h.ult = 0; h.shield = 0; h.atb = 0; h.strike = undefined; }
+        const snap = bf >= 10 ? SNAPS[bf]?.[run % SNAPS[bf].length] : undefined;   // RP12: a later boss meets the good bot's own party at his floor (levels, gear, trees), enemies at full size
+        S.g.trees = Object.fromEntries(['knight', 'rogue', 'mage', 'healer'].map(h => [h, [...new Set([...TREE, ...(PLUS[h] ?? []), ...(snap?.trees?.[h] ?? [])])]])) as any;   // every skill owned, as fair, plus the bot's own nodes
+        if (snap) { snap.heroes.forEach((sh: any) => { const h = S.g.heroes.find(x => x.id === sh.id)!; h.level = sh.level + BOSS_LV; h.gear = structuredClone(sh.gear); }); }
+        for (const h of S.g.heroes) { if (!snap) h.level = bf + 2 + BOSS_LV; h.downed = false; h.hp = maxHp(h); h.cd = h.cd.map(() => 0); h.ult = 0; h.shield = 0; h.atb = 0; h.strike = undefined; }
         n.location = 'dungeon'; n.floor = bf; n.battleIdx = T.BATTLES_PER_FLOOR - 1; n.floorMap = 'plain'; n.goblin = null; n.floorLoot = []; n.floorGold = [];
         n.taunt = n.ward = n.smoke = n.heist = n.lastStand = 0; n.sanctuary = 0; n.frenzy = []; n.rallyBy = [];
         spawnBattle(bf, true, false); n.phase = 'battle';
-        for (const e of n.enemies) { e.hp = e.maxHp = Math.round(e.maxHp * HP); e.atk = e.atk * ATK; }
+        if (!snap) for (const e of n.enemies) { e.hp = e.maxHp = Math.round(e.maxHp * HP); e.atk = e.atk * ATK; }
         let t = 0, res: string | null = null;
         let next = 0; const tk0 = BAND.taken;
         while (t < BOSS_CAP && !res) {
@@ -69,7 +79,7 @@ function bench(card: string): M {
         }
         m.bossTaken += BAND.taken - tk0;
         m.bossFights++; if (res === 'victory') { m.bossWon++; m.bossSec += t; } else m.bossWipes++;
-        const bb = (m.byBoss[bf] ??= { n: 0, won: 0, sec: 0 }); bb.n++; if (res === 'victory') { bb.won++; bb.sec += t; }
+        const bb = (m.byBoss[bf] ??= { n: 0, won: 0, sec: 0, taken: 0 }); bb.n++; bb.taken += BAND.taken - tk0; if (res === 'victory') { bb.won++; bb.sec += t; }
       }
       continue;
     }
@@ -100,7 +110,7 @@ function bench(card: string): M {
   }
   return m;
 }
-const per = (m: M) => MODE === 'boss' ? ({ bossClear: m.bossSec / Math.max(1, m.bossWon), bossWipes: m.bossWipes / Math.max(1, m.bossFights), bossTaken: m.bossTaken / Math.max(1, m.bossFights), bossWon: m.bossWon, n: m.bossFights, by: Object.fromEntries(Object.entries(m.byBoss).map(([f, b]) => [f, `${b.won}/${b.n} won, ${(b.sec / Math.max(1, b.won)).toFixed(1)} s`])) })
+const per = (m: M) => MODE === 'boss' ? ({ bossClear: m.bossSec / Math.max(1, m.bossWon), bossWipes: m.bossWipes / Math.max(1, m.bossFights), bossTaken: m.bossTaken / Math.max(1, m.bossFights), bossWon: m.bossWon, n: m.bossFights, by: Object.fromEntries(Object.entries(m.byBoss).map(([f, b]) => [f, { won: b.won / b.n, sec: +(b.sec / Math.max(1, b.won)).toFixed(1), taken: Math.round(b.taken / b.n) }])) })
   : MODE === 'frontier' ? ({ wipeRate: m.wipes / m.runs, clear: m.sec / Math.max(1, m.won), fights: m.fights / m.runs, wipes: m.wipes })
   : ({ clear: m.sec / Math.max(1, m.won), taken: m.taken / m.fights, healed: m.healed / m.fights, items: m.items / m.runs, rare: m.rare / m.runs, sets: m.sets / m.runs, gold: m.gold / m.runs, wipes: m.wipes });
 const base = per(bench('none'));

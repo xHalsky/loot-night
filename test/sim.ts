@@ -48,6 +48,8 @@ function botAnswer(key: string, now: number, give: (k: number) => void) {
 }
 const botRand = () => { botR = (botR + 0x6D2B79F5) >>> 0; let x = botR; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
 const seenAt = new Map<string, number>(); let trashedFor = 0;
+let spiralFallen = false, spiralWorn = 0, spiralRun = 0, spiralWiped = false, spiralStart = 0;   // SPIRAL=1 (#442)
+const STEPBACK = !!process.env.STEPBACK;   // #442 (a question, not a fix): after a wipe the next run starts a checkpoint below the wiped run's start
 function pickBot(now: number) {
   const n = N();
   if (n.location !== 'dungeon' || !lootWatching()) { seenAt.clear(); return; }
@@ -162,6 +164,7 @@ const sleepAt = Number(process.argv[3] ?? T.BEDTIME);
 // per night from night PROBE_FROM (default 4), life off, the party's state carried from the nights before: alone:k = no hands, the
 // run starts k floors below the record (C10: seconds to the wipe; boss = at the boss floor); dmg:M|N|A = 60 s of combat of party damage with
 // manual skills (M), nothing (N), autocasts only (A) (C9).
+const SNAP = process.env.SNAP_GEAR, snapped = new Set<number>(), snaps: unknown[] = [];   // RP12: SNAP_GEAR=file writes the party (levels, gear) the first time it meets each boss floor
 const DISTRACT = Number(process.env.DISTRACT ?? 0), BOUT = Number(process.env.DISTRACT_BOUT ?? 0), GREEDY = !!process.env.GREEDY;
 const PROBES = (process.env.PROBES ?? '').split(',').filter(Boolean), PROBE_FROM = Number(process.env.PROBE_FROM ?? 4);
 const NIGHTS = PROBES.length ? PROBE_FROM - 1 + PROBES.length : Number(process.env.NIGHTS ?? 1);
@@ -400,11 +403,19 @@ while (S.g.screen === 'night' && t < 2000) {
     if (pKind === 'alone' && el >= 180) { done({ secs: 180, wiped: false, deepest: N().floor }); break; }
     if (pKind === 'dmg' && (PACE.combat >= 60 || el >= 300)) { const d = Object.values(BATTLE_STATS.dmg).reduce((a, b) => a + b, 0); done({ combat: +PACE.combat.toFixed(1), dmg: Math.round(d), dps: +(d / Math.max(1, PACE.combat)).toFixed(2), split: { ...BATTLE_STATS.split }, wipes }); break; }
   }
+  if ((process.env.SPIRAL || STEPBACK) && S.g.night) {   // #442: what a wipe takes from the party (worn gear before and after, how much of it was this run's)
+    const worn = () => S.g.heroes.flatMap(h => Object.values(h.gear).filter(Boolean)) as any[];
+    if (N().fallen && !spiralFallen) { spiralFallen = true; spiralWiped = true; if (process.env.SPIRAL) LOG.push({ e: 'spiral_wipe', floor: N().floor, before: spiralWorn, runBefore: spiralRun, after: worn().length, trashed: trashedFor } as any); }
+    else if (!N().fallen) { spiralFallen = false; const w = worn(); spiralWorn = w.length; spiralRun = w.filter(it => it.run).length; }
+  }
   if (S.g.night && N().fallen) skipFallen(true);   // the party has fallen (#234): the bot skips the death screen the moment it may
   // back in town after a wipe or a bank: the next run starts at the deepest checkpoint (#52, 1.4)
-  if (S.g.night && N().location === 'town' && !N().fallen && S.g.screen === 'night' && !process.env.STAY) { if (mode === 'good' && !GREEDY && !probeSpec && process.env.SELLBAG) sellBag(); if (!process.env.NOTREE) buyTrees(); S.g.startFloor = probeSpec ? probeFloor : Math.max(...S.g.checkpoints); travelToDungeon(); runs++; }
+  if (S.g.night && N().location === 'town' && !N().fallen && S.g.screen === 'night' && !process.env.STAY) { if (mode === 'good' && !GREEDY && !probeSpec && process.env.SELLBAG) sellBag(); if (!process.env.NOTREE) buyTrees(); S.g.startFloor = probeSpec ? probeFloor : Math.max(...S.g.checkpoints); if (STEPBACK && spiralWiped) { const lower = S.g.checkpoints.filter(c => c < spiralStart); if (lower.length) S.g.startFloor = Math.max(...lower); } spiralWiped = false; spiralStart = S.g.startFloor; if (process.env.SPIRAL) LOG.push({ e: 'spiral', night: nightNo, start: S.g.startFloor, cps: S.g.checkpoints, clock: N().clock, lvl: S.g.heroes.map(h => h.level), worn: S.g.heroes.map(h => Object.values(h.gear).filter(Boolean).length), ilvl: S.g.heroes.map(h => Object.values(h.gear).reduce((a, it: any) => a + (it?.ilvl ?? 0), 0)), atk: S.g.heroes.map(h => Math.round(heroStats(h).atk)), hp: S.g.heroes.map(h => Math.round(maxHp(h))), gold: S.g.gold, bag: S.g.bag.length } as any); travelToDungeon(); runs++; }   // SPIRAL=1: each run's start in the log (PLOG_OUT), for #442
   if (S.g.mats > soulsLast) soulsIn += S.g.mats - soulsLast; soulsLast = S.g.mats;
   if (S.g.night && S.g.heroes[0].level > lvlAt.length + 1) lvlAt.push(Math.round(t));
+  if (SNAP && S.g.night && N().location === 'dungeon' && N().phase === 'battle' && N().enemies.some(e => e.boss && e.hp > 0) && !snapped.has(N().floor)) {   // RP12: the good bot's party at a boss, for the card bench
+    snapped.add(N().floor); snaps.push({ floor: N().floor, day: S.g.day, heroes: S.g.heroes.map(h => ({ id: h.id, level: h.level, gear: h.gear })), trees: S.g.trees }); writeFileSync(SNAP, JSON.stringify(snaps));
+  }
   if (process.env.PHASES && S.g.night) { const m = N(), key = m.location + ':' + m.phase + ':' + m.floor; if (key !== phaseKey) { console.error(t.toFixed(1), key); phaseKey = key; } }   // PHASES=1: every phase change with its time (C2: where a floor's seconds go, #279)
   if (S.g.night) { const m = N(), f = m.location === 'dungeon' ? m.floor : 0; if (f !== curF) { if (curF && f === curF + 1) { (floorSecs[curF] ??= []).push(Math.round(t - curF0)); hpAt.push(hpLast); } curF = f; curF0 = t; } }   // a floor's time, start to the next floor (#189)
   if (S.g.night) { lastTired = N().tired; lastFloor = N().floor; const a = N().apt; maxWake = Math.max(maxWake, a.wake); noiseSum += N().noise; noiseN++; for (const tt of N().toasts) { if (tt.t > 3.99 && (tt.text.startsWith('Text from') || tt.text.startsWith('Babe: "are you coming'))) texts++; if (tt.t > 3.99 && tt.text.startsWith('You woke')) wakes++; } }

@@ -462,3 +462,18 @@ checkpoint up 1.2 a night (FAIL both: the checkpoint half); C4 3.8 -> 3.6 (PASS 
   0.314.0, and on 0.314.0 with Hard Freeze put back: 2.05, 2.33 and 3.57 wipes a night, the same spirals in each (0.310.0's seed 1: 15 and
   16). Noise from those spirals, not this work, and not Hard Freeze's cut.
 - Seeded sims: Monday byte for byte the same; the 3-night run's Wednesday: Mood 0 -> 1, stars 3 -> 2, gold 858 -> 1,856.
+
+### RP12, 0.315.0 (#439): the bench, fixed
+
+The bench only (`test/scripts/cardbench.ts`, `test/sim.ts`); the game is untouched and the seeded sims are byte for byte the same.
+- **Boss mode measures the damage the party takes in the fight** (band 8 to 20%, loud 15 to 40%); the fight's length stays the measure for
+  the 25% ceiling. Each boss is reported apart: won share, length, damage taken.
+- **The Bellringer meets the good bot's own party.** `SNAP_GEAR=file` on the sim writes the seeded good bot's party (levels, gear, tree) the
+  first time it meets each boss floor; `SNAPS=` hands those to the bench, which fights the Bellringer at full size against them (every skill
+  owned, as in fair mode, plus the bot's own nodes). The seeded good bots (seeds 1 to 6, seven nights) meet him on Tuesday to Saturday at
+  levels 12 to 18; seed 3 never gets there.
+- **Base win rates:** the Gaoler (floor 5, the bench's party at level 7, enemies at fair mode's share) 60 of 60 in 39.1 s, 536 damage taken;
+  **the Bellringer (floor 10, five seeded parties) 58 of 60 (97%)** in 94.8 s, 2,862 taken: he can judge a card. **The Inquisitor
+  (floor 15) can't:** no seeded good bot reaches him in week one (seeds 1 to 6), so there is no party to give him.
+- **Frontier mode runs 600 runs by default** (the base wipes 239 of 600, 0.40).
+

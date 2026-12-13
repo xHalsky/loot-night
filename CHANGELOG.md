@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.315.0 (2026-12-13)
+
+Run picks RP12: the card bench fixed (#439), and the greedy spiral measured (#442). Test tools only; the seeded sims are byte for byte the
+same.
+
+- **Boss mode measures the damage taken in the fight** (the band), its length for the 25% ceiling, each boss apart.
+- **The Bellringer meets the good bot's own party:** `SNAP_GEAR=file` on `test/sim.ts` writes the seeded good bot's levels, gear and tree
+  at each boss floor; `SNAPS=` gives them to the bench. Base: the Gaoler 60 of 60, **the Bellringer 58 of 60 (97%)**. The Inquisitor
+  can't judge: no seeded good bot reaches floor 15 in week one.
+- **Frontier mode: 600 runs** by default.
+- **The greedy spiral (#442, report on the Issue):** `SPIRAL=1` logs each run's start and each wipe's gear; `STEPBACK=1` is a bot that
+  starts a checkpoint lower after a wipe. The cause: a never-banking party wears only this run's gear, a wipe strips it (24 worn to 5
+  in the worst case) and the next run starts at the deepest checkpoint, where the stripped party dies in about 20 s, again and again.
+  Starting a checkpoint lower after a wipe: 2.01 -> 1.11 wipes a night, the worst night 20 -> 4.
+
 ## 0.314.0 (2026-12-13)
 
 Run picks RP11: every card judged where it matters (#438; `docs/design/run-picks.md` As built RP11 has the per-card table).
