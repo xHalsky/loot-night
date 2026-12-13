@@ -3,6 +3,18 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.317.0 (2026-12-13)
+
+Run picks RP14: the pick log (#441), and two playtest-log fixes found on the way (#443, #444).
+
+- **One log line per offer when its run ends** (`rp_offer_end`): the offer's number in the run, the three cards, the pick (or skip, reroll,
+  still open), the card taken, how the run ended (banked or wiped) and why; the night is the line's `n`. No UI. A sample from a seeded run
+  in `docs/design/run-picks.md` As built RP14.
+- **#443:** `rp_offer` and `rp_pick` wrote their counts into `n`, the log's own night field: now `offer` and `taken`.
+- **#444:** a run's end reason carried into the next night's first run (a Sunday wipe logged as `why: sleep`); a night with no run now
+  clears it, and a Sleep bank logs `why: sleep` (was `portal`).
+- Seeded sims byte for byte the same as 0.316.0.
+
 ## 0.316.0 (2026-12-13)
 
 Run picks RP13: the last card round; the card list is frozen until the playtest (#440; `docs/design/run-picks.md` As built RP13 has the

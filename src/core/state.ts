@@ -423,7 +423,7 @@ export interface RunState { startFloor: number; deepest: number; gold: number; i
  *  given (waiting ones included, at most RP_MAX); waiting: picks not taken yet; taken: the cards, in order; offer: the three cards up
  *  (kept until one is taken or skipped, so closing never rerolls); open: the cards are up (the RPG holds); dice: the offers' own
  *  generator (never the game's Math.random); kills: since Tally was taken. */
-export interface RunPicks { fill: number; earned: number; waiting: number; taken: string[]; rerolls: number; offer: string[] | null; open: boolean; dice: number; kills: number; skips: number; offers: number }   // blessings: run blessings (data/blessings.ts), stacking; oath: the Pilgrim's, no portal till the boss
+export interface RunPicks { fill: number; earned: number; waiting: number; taken: string[]; rerolls: number; offer: string[] | null; open: boolean; dice: number; kills: number; skips: number; offers: number; olog?: { k: number; cards: string; out: string; card?: string }[] }   // olog: the run's offers for the playtest log (RP14)   // blessings: run blessings (data/blessings.ts), stacking; oath: the Pilgrim's, no portal till the boss
 
 export interface Results {
   ending: 'sleep' | 'dawn' | 'unplugged';

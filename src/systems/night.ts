@@ -119,6 +119,7 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
   if (n.dropPopup && S.g.bag.length < S.g.bagSize) S.g.bag.push(n.dropPopup.entry);
   const run = n.run ? { ...unbanked(), deepest: n.run.deepest } : null;
   if (n.run) { if (bank) bankRun(); else loseRun(); }
+  logCtx.runWhy = '';   // #444: no run to end: the reason must not reach the next night's first run
   if (ending === 'unplugged') {   // on top of the run: the cheaper half of the bag (handoff 3.1, unchanged)
     const sorted = [...S.g.bag].sort((a, b) => entryValue(b) - entryValue(a));
     sorted.slice(Math.ceil(sorted.length / 2)).forEach(e => removeEntry(e.id));

@@ -563,3 +563,14 @@ as the brief asked.)
 - **Measured Blows and Rally Cry** need a number or a rewrite from the design chat (Measured Blows' share is already the whole Slash).
 - **The Inquisitor can't judge anything in week one** (RP12): Confession and Pyre are his, judged on the other two.
 
+### RP14, 0.317.0 (#441): the pick log
+
+The playtest log (`systems/plog.ts`, Export log in pause) gets one line per offer when its run ends: `rp_offer_end` with `offer` (its
+number in the run), `cards` (the three shown), `out` (`pick`, `skip`, `reroll`, or `open` if the run ended with it up), `card` (the one
+taken), `run` (`banked` or `wiped`) and `why` (`portal`, `sleep`, `wipe`, `dawn`, `unplugged`); the night is the line's own `n`. No UI.
+On the way: `rp_offer` and `rp_pick` carried their counts as `n`, the log's night field (#443): now `offer` and `taken`; a run's end
+reason no longer carries into the next night, and a Sleep bank says `sleep` (#444). A sample (seed 1, three nights, the good bot):
+
+    {"n":1,"c":1285,"f":7,"s":133,"e":"rp_offer_end","offer":1,"cards":"deepCut,rallyCry,jackpot","out":"pick","card":"jackpot","run":"banked","why":"portal"}
+    {"n":1,"c":1285,"f":7,"s":133,"e":"rp_offer_end","offer":2,"cards":"sunder,chainFire,reliquary","out":"pick","card":"reliquary","run":"banked","why":"portal"}
+    {"n":1,"c":1501,"f":6,"s":482.2,"e":"rp_offer_end","offer":1,"cards":"deepCut,eliteBlood,goblinsScent","out":"pick","card":"deepCut","run":"banked","why":"sleep"}

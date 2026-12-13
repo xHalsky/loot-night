@@ -89,9 +89,10 @@ export function loseRun(o: { keepAll?: boolean } = {}) {
 }
 function endRun(r: RunState, banked: boolean, items: number, thrown = false) {
   const n = N();
-  plog('run_end', { start: r.startFloor, end: r.deepest, res: banked ? 'banked' : 'wiped', why: banked ? 'portal' : logCtx.runWhy || 'wipe', items, gold: r.gold, souls: r.souls, kept: thrown, ...(thrown ? { grace: GRACE_LINE } : {}) });   // grace: the card's line, logged (F3, #281)
+  const why = banked ? logCtx.runWhy || 'portal' : logCtx.runWhy || 'wipe';   // #444: a Sleep bank says sleep
+  plog('run_end', { start: r.startFloor, end: r.deepest, res: banked ? 'banked' : 'wiped', why, items, gold: r.gold, souls: r.souls, kept: thrown, ...(thrown ? { grace: GRACE_LINE } : {}) });   // grace: the card's line, logged (F3, #281)
   logCtx.runWhy = '';
-  picksRunEnd();   // run picks: the cards go with the run
+  picksRunEnd(banked ? 'banked' : 'wiped', why);   // run picks: the cards go with the run (RP14: each offer logged with how the run ended)
   n.runCard = { ...r, items, banked, thrown };   // stays over the town until clicked away (#225)
   toast(banked
     ? `Run banked: floor ${r.deepest}, ${items} items, ${r.gold} gold, ${r.souls} Souls.`

@@ -92,7 +92,8 @@ function makeOffer(r: RunPicks): string[] {
   draw(c => (heroOk(c) && (set || c.hero !== h0)) || c.kind === 'loot');
   if (loudOpen()) draw(c => c.kind === 'loud'); else draw(c => (heroOk(c) && (set || !out.some(id => CARD_BY_ID[id].hero === c.hero))) || c.kind === 'loot');   // RP9: after the night's cap, a normal card
   r.offers++;
-  plog('rp_offer', { cards: out.join(','), n: r.offers });
+  plog('rp_offer', { cards: out.join(','), offer: r.offers });   // #443: was n, the log's own night field
+  (r.olog ??= []).push({ k: r.offers, cards: out.join(','), out: 'open' });   // RP14: the run's offers, logged with how the run ended
   return out;
 }
 
@@ -166,7 +167,8 @@ export function takeCard(i: number): string | null {
     (N().rpChecks ??= []).push(id === 'jackpot' ? 'chat' : 'peek');
     tut('rpLoud');
   }
-  plog('rp_pick', { card: id, n: r.taken.length, offer: r.offer.join(',') });
+  plog('rp_pick', { card: id, taken: r.taken.length, offer: r.offer.join(',') });   // #443: was n
+  olast(r, 'pick', id);
   sfx.uiSelect();
   next(r);
   return id;
@@ -176,18 +178,25 @@ export function skipPick() {
   const r = R(); if (!r?.open) return;
   r.waiting--; r.skips++;
   if (r.earned < T.RP_MAX) r.fill = Math.max(r.fill, rpNeed(r.earned) * T.RP_SKIP_FILL);
-  plog('rp_skip', { offer: r.offer?.join(',') ?? '' });
+  plog('rp_skip', { offer: r.offer?.join(',') ?? '' }); olast(r, 'skip');
   sfx.uiClose();
   next(r);
 }
 /** Reroll: three new cards, once a run. */
 export function rerollPick() {
   const r = R(); if (!r?.open || r.rerolls <= 0) return;
-  r.rerolls--; plog('rp_reroll', { offer: r.offer?.join(',') ?? '' });
+  r.rerolls--; plog('rp_reroll', { offer: r.offer?.join(',') ?? '' }); olast(r, 'reroll');
   r.offer = makeOffer(r); sfx.uiSelect();
 }
-/** The run ended with picks still waiting (systems/run.ts): the playtest log keeps the count. */
-export function picksRunEnd() { const r = R(); if (r && on('picks')) plog('rp_end', { taken: r.taken.join(','), earned: r.earned, waiting: r.waiting, skips: r.skips, rerolls: T.RP_REROLLS - r.rerolls }); }
+/** RP14: how the run's newest offer went (pick, skip, reroll). */
+function olast(r: RunPicks, out: 'pick' | 'skip' | 'reroll', card = '') { const o = r.olog?.[r.olog.length - 1]; if (o) { o.out = out; o.card = card; } }
+/** The run ended with picks still waiting (systems/run.ts): the playtest log keeps the count. RP14: and one line per offer of the
+ *  run (its number, the cards shown, the pick or skip or reroll, or still open), with how the run ended; the night is the line's n. */
+export function picksRunEnd(res: 'banked' | 'wiped' = 'wiped', why = '') {
+  const r = R(); if (!r || !on('picks')) return;
+  for (const o of r.olog ?? []) plog('rp_offer_end', { offer: o.k, cards: o.cards, out: o.out, card: o.card ?? '', run: res, why });
+  plog('rp_end', { taken: r.taken.join(','), earned: r.earned, waiting: r.waiting, skips: r.skips, rerolls: T.RP_REROLLS - r.rerolls });
+}
 
 /** The bar's view (render/rpgView.ts): level, fill, the cards taken, picks waiting. */
 export function runBarView() {

@@ -6,6 +6,7 @@ import { S, N, initialState } from '../src/core/state';
 import { startNight, endNight, checkNightEnd } from '../src/systems/night';
 import { travelToDungeon } from '../src/systems/dungeon';
 import { genItem, itemEntry } from '../src/systems/loot';
+import { LOG, ctx } from '../src/systems/plog';
 
 let fail = 0;
 const ok = (c: boolean, what: string) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fail++; };
@@ -31,5 +32,10 @@ const warns = N().log.filter(l => /Dawn in|pulling the plug/.test(l.text)).lengt
 ok(warns === 2, `one warning each before dawn and the plug (${warns})`);
 s = setup(); N().location = 'town'; N().run = null; N().clock = T.DAWN - 5; checkNightEnd();
 ok(!N().log.some(l => /Dawn in/.test(l.text)), 'no warning in town (nothing at stake)');
+// #444: the log's why: a Sleep bank says sleep; a night that ends with no run leaves nothing for the next night's first run
+s = setup(); let l0 = LOG.length; endNight('sleep');
+ok(LOG.slice(l0).some(l => l.e === 'run_end' && l.res === 'banked' && l.why === 'sleep'), 'the log: a Sleep bank says why: sleep');
+s = setup(); N().location = 'town'; N().run = null; endNight('sleep');
+ok(ctx.runWhy === '', `the log: a night ended in town leaves no run reason behind ('${ctx.runWhy}')`);
 console.log(fail ? `${fail} failed` : 'all passed');
 process.exit(fail ? 1 : 0);

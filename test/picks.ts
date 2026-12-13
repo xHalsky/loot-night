@@ -24,6 +24,7 @@ import { ZONE_BONUS } from '../src/data/heroes';
 import { heroById } from '../src/systems/positions';
 import { maxHp } from '../src/systems/stats';
 import { genItem } from '../src/systems/loot';
+import { LOG } from '../src/systems/plog';
 
 let fail = 0;
 const pcs = (v: number) => `${Math.round(v * 100)}%`;
@@ -361,6 +362,22 @@ const alive = () => N().enemies.filter(e => e.hp > 0);
       const pick = o.findIndex(id => { const c = CARDS.find(x => x.id === id)!; return c.hero === H[i] || c.hero === H[j]; }); takeCard(pick >= 0 ? pick : o.findIndex(id => CARDS.find(x => x.id === id)!.kind !== 'hero') >= 0 ? o.findIndex(id => CARDS.find(x => x.id === id)!.kind !== 'hero') : 0); }
   }
   ok(worst >= T.RP_MAX && !short, `every pair's pool holds ${T.RP_MAX} or more with the loot cards (the smallest ${worst}): ${T.RP_MAX} picks, none dead, even after the night's loud cap; every offer three cards while three are left (${twoCard} last offers of two)`);
+}
+// ---- RP14: the playtest log's pick log: per offer, its number, the cards, the pick (or skip, reroll, still open), how the run ended; the night is the line's n
+{
+  for (const [end, res] of [[bankRun, 'banked'], [loseRun, 'wiped']] as const) {
+    night(2); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg'; N().rpLoud = T.RP_LOUD_CAP;
+    startRun(1); N().location = 'dungeon'; N().phase = 'walk'; const r = rp(); r.waiting = r.earned = 4; r.dice = 99;
+    openPicks(); const o1 = r.offer!.join(','); const c1 = r.offer![1]; takeCard(1);
+    if (!r.open) openPicks(); const o2 = r.offer!.join(','); rerollPick(); const o3 = r.offer!.join(','); skipPick();
+    if (!r.open) openPicks(); const o4 = r.offer!.join(',');
+    const l0 = LOG.length; end();
+    const L = LOG.slice(l0).filter(l => l.e === 'rp_offer_end') as any[];
+    const want = [[1, o1, 'pick', c1], [2, o2, 'reroll', ''], [3, o3, 'skip', ''], [4, o4, 'open', '']];
+    ok(L.length === 4 && L.every((l, i) => l.offer === want[i][0] && l.cards === want[i][1] && l.out === want[i][2] && l.card === want[i][3] && l.run === res && l.n === S.g.day),
+      `RP14: a ${res} run logs its 4 offers (take, reroll, skip, still open), each with its cards, its number, the night and how the run ended`);
+  }
+  ok(!LOG.some(l => l.e === 'rp_offer' && 'n' in l && l.n !== undefined && (l as any).offer === undefined), '#443: rp_offer carries its number as offer, the night stays n');
 }
 console.log(fail ? `\n${fail} FAILED` : '\nPASS');
 process.exit(fail ? 1 : 0);
