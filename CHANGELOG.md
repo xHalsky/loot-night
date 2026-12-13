@@ -3,6 +3,21 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.308.0 (2026-12-13)
+
+Run picks RP6: only cards that fit (#432; spec `docs/design/run-picks.md` §5b).
+
+- **Built** (Paweł decided 2026-12-13 16:30): a hero card is offered only while its hero owns its skill (`cardFits`: skill 1 and an
+  auto attack card always, skill 2 and the ultimate once bought). The offer, the reroll and the no-dead-pick fallback draw from the
+  filtered pool; loot and loud cards always fit. Before, a Tuesday player was offered To the Last, Dawnbreak and the rest for skills he
+  didn't have (the card bot took Dawnbreak 3 times in the 3-night run).
+- **The relic choice follows the rule** (my call, flagged): only a boss's relics that fit; one for a skill not bought waits for a later
+  kill, and a boss whose remaining relics all need it offers no choice that time.
+- **Sims** (good and idle, seeds 1 to 3: Monday byte for byte the same; the 3-night run's Wednesday): depth 8 -> 8, wipes 0 -> 0, her visits
+  8 -> 9, banked runs 7 -> 7, gold 939 -> 894, rare-or-better drops 4 -> 11 (the bot took Break the Reliquary), encounter 9.4 -> 9.6 s.
+- **Tests:** `test/picks.ts` gains seeded offers over four tree states (skill 1 only, skill 2 only, the ultimate only, all): no unfit card
+  in any offer or reroll; the relic choice with skill 2 not bought.
+
 ## 0.307.0 (2026-12-13)
 
 The status row: every state that changes the game, shown and explained (#430; spec `docs/design/status-row.md`). View and words only:

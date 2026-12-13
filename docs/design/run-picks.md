@@ -68,6 +68,16 @@ legendary, a set bonus, a zone bonus or a curio blessing. The pool is `src/data/
 Last), Hixx (Marked for Death, Blind Panic, Long Con), Hudzor (Chain Fire, Hard Freeze, Afterglow), Arkbishop (Overflow, Judgment,
 Dawnbreak), loot (Elite Blood, Tally, Goblin's Scent, Set Hunter).
 
+## 5b. Only cards that fit (2026-12-13)
+
+**Paweł decided (2026-12-13 16:30):** cards for skills the player hasn't unlocked never show; only cards that fit what he has. If that
+leaves too few early, add cards, kept balanced: no card with a bonus too small to notice, none overpowered.
+
+**The rule:** a hero card is offered only while its hero owns its skill (`cardFits` in `systems/picks.ts`, `skillOwned`): an auto attack
+card (slot 0) and skill 1 always, skill 2 and the ultimate once bought in the tree. Loot and loud cards always fit. The tree is bought
+in town only, so what fits can't change inside a run. A reroll draws from the same pool; the no-dead-pick fallback stays inside it. A
+boss's relic choice shows only his relics that fit; one for a skill not bought waits for a later kill (no empty choice).
+
 ## 6. Loud cards
 
 Always one of the three: a crimson frame, a crimson strip at the foot (**SHE HEARD** / "She comes to check."). About twice a normal
@@ -186,3 +196,12 @@ of the times it's offered, none over 60%. The playtest log: each offer, the pick
   C4: night 1 runs end on 2.6 -> 2.5 (FAIL both); C5: careful wipes 0.05 -> 0.62, greedy 1.93 -> 1.71 (FAIL both); C7: the Gaoler on
   attempt 2 both (PASS). The board's bots are not seeded for the game's own dice: C5's jump is one bot (24 wipes, the others 0 or 1) that
   killed the Gaoler on Monday and then started every run from floor 6 underpowered, wiping there with no card in play mostly.
+
+### RP6, 0.308.0 (#432): only cards that fit
+
+- `cardFits(card)` (`systems/picks.ts`): a hero card fits when `skillOwned(hero, slot)`; `cardPool()` and the relic choice
+  (`relicCards`) use it. `CardDef.slot` 0 is the auto attack (RP7's cards). `test/picks.ts`: seeded offers over four tree states (skill 1
+  only, skill 2 only, the ultimate only, all; every relic won; a reroll in each run): no offer holds a card its hero can't use.
+- **My call (a flag):** the relic choice follows the rule too, so a boss whose remaining relics all need a skill not bought offers no choice
+  that time; they come at a later kill once the skill is bought. A Tuesday Gaoler kill is unaffected (Turnkey's Chain and Cell Key are
+  skill 1, Gaol Bell loud).

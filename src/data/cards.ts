@@ -13,7 +13,8 @@ export interface CardDef {
   name: string;
   kind: CardKind;
   hero?: HeroId;          // a hero card's hero (the two-hero cap counts it); loot and loud cards have none
-  slot?: number;          // the skill it twists (1, 2, 3 = the ultimate): its slot gets the moss dot
+  slot?: number;          // the skill it twists (0 = the auto attack, 1, 2, 3 = the ultimate): skills 1 to 3 get the moss dot; it is
+                          // offered only while its hero owns that skill (RP6, systems/picks.ts cardFits)
   text: string;           // one or two plain sentences
   relic?: RelicBoss;      // a boss's relic: in the pool only once won (iron frame)
   like?: string[];        // what it is not the same as (tree rules, legendaries, sets, blessings)

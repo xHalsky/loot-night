@@ -10,6 +10,7 @@ import { turnHolds } from './turn';
 import { jackpotDrop } from './loot';
 import { sfx } from '../ui/audio';
 import { maxHp } from './stats';
+import { skillOwned } from './tree';
 
 // Run picks (docs/design/run-picks.md; Paweł 2026-12-11): kills fill the run bar; each fill is a pick of one card of three, kept until
 // the run ends (banked or wiped). Picks never pop up: the gold PICK plate waits for R or a click. While the cards are up the RPG holds
@@ -56,10 +57,14 @@ export function rpKill(e: Enemy) {
   if (got) { sfx.pickReady(); plog('rp_ready', { waiting: r.waiting, earned: r.earned, floor: N().floor }); tut('picks'); }
 }
 
-/** What an offer may hold now: every card not taken this run (a relic once won). Loud cards come in their own slot (LOUD_ON). */
+/** RP6 (spec §5b, Paweł 2026-12-13): a card fits when its hero owns its skill right now: an auto attack card (slot 0) and skill 1
+ *  always, skill 2 and the ultimate once bought in the tree. Loot and loud cards always fit. The tree is bought in town only, so what
+ *  fits can't change inside a run. */
+export const cardFits = (c: CardDef) => c.kind !== 'hero' || !c.hero || skillOwned(c.hero, c.slot ?? 1);
+/** What an offer may hold now: every card not taken this run (a relic once won) that fits. Loud cards come in their own slot (LOUD_ON). */
 export function cardPool(r: RunPicks): CardDef[] {
   const won = S.g.relics ?? [];
-  return CARDS.filter(c => !r.taken.includes(c.id) && (!c.relic || won.includes(c.id)) && (LOUD_ON || c.kind !== 'loud'));
+  return CARDS.filter(c => !r.taken.includes(c.id) && (!c.relic || won.includes(c.id)) && (LOUD_ON || c.kind !== 'loud') && cardFits(c));
 }
 /** The loud slot is on (RP3). */
 const LOUD_ON = true;
@@ -108,6 +113,7 @@ export function updatePicks() {
   // RP4: a boss's relic choice comes on the floor map once his still is done (Monday too: the relic waits in the pool for Tuesday)
   const mapUp = n.location === 'dungeon' && n.phase === 'mapChoice' && !n.still && !n.fallen && n.monitor === 'rpg' && !n.switching && !n.game && n.monitorOff <= 0;
   if (n.relicUp && !mapUp) n.relicUp = null;
+  if (S.g.relicWait?.some(b => !relicCards(b).length)) S.g.relicWait = S.g.relicWait.filter(b => relicCards(b).length);   // RP6: nothing left that fits: no empty choice
   else if (!n.relicUp && mapUp && S.g.relicWait?.length && n.relicLater !== n.floor) { n.relicUp = S.g.relicWait[0]; sfx.pickReady(2); plog('rp_relic_offer', { boss: n.relicUp, cards: relicCards(n.relicUp).join(',') }); }
 }
 /** A boss down (systems/dungeon.ts): his relic choice waits, while he has relics not won. */
@@ -116,8 +122,8 @@ export function relicDue(boss: string) {
   if (!(boss in RELICS) || wait.includes(boss) || !relicCards(boss).length) return;
   wait.push(boss);
 }
-/** A boss's relics not won yet (3, then 2, then the last). */
-export const relicCards = (boss: string) => (RELICS[boss as RelicBoss] ?? []).filter(id => !(S.g.relics ?? []).includes(id));
+/** A boss's relics not won yet that fit (3, then 2, then the last). */
+export const relicCards = (boss: string) => (RELICS[boss as RelicBoss] ?? []).filter(id => !(S.g.relics ?? []).includes(id) && cardFits(CARD_BY_ID[id]));   // RP6: only relics that fit (one for a skill not bought waits for a later kill)
 /** One relic taken: in the pool for good. */
 export function takeRelic(i: number): string | null {
   const n = N(), boss = n.relicUp; if (!boss) return null;

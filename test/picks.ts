@@ -110,7 +110,7 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
 
 // ---- RP2: the cap and the offer's shape (many runs, each taking cards to the end)
 {
-  night(1); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';
+  night(1); for (const h of Object.values(S.g.trees!)) h.push('ult'); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';   // every skill owned (RP6: what fits)
   let offers = 0, badShape = 0, badPair = 0, badDistinct = 0, dup = 0, again = 0, pairs = new Set<string>();
   for (let run = 0; run < 300; run++) {
     startRun(1); const r = rp(); r.dice = run * 7 + 1; r.waiting = r.earned = T.RP_MAX;
@@ -133,6 +133,36 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
   ok(pairs.size >= 5, `the pair is the player's: ${pairs.size} different pairs over 300 runs`);
 }
 
+// ---- RP6 (spec §5b): only cards that fit. Seeded offers over tree states: none (skill 1 only), skill 2 only, the ultimate only, all.
+{
+  const STATES: Record<string, string[]> = { none: ['g1'], s2: ['g1', 's2'], ult: ['g1', 'ult'], all: ['g1', 's2', 'ult'] };
+  let bad = 0, offers = 0, seen = new Set<string>();
+  for (const [name, nodes] of Object.entries(STATES)) {
+    night(1); S.g.trees = { knight: [...nodes], rogue: [...nodes], mage: [...nodes], healer: [...nodes] };
+    S.g.relics = CARDS.filter(c => c.relic).map(c => c.id);   // every relic won: the rule holds for them too
+    travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';
+    for (let run = 0; run < 60; run++) {
+      startRun(1); const r = rp(); r.dice = run * 13 + 5; r.waiting = r.earned = T.RP_MAX;
+      for (let k = 0; k < T.RP_MAX; k++) {
+        if (!openPicks()) break;
+        if (k === 3 && r.rerolls > 0) rerollPick();   // a reroll draws from the same pool
+        for (const id of r.offer!) { offers++; seen.add(`${name}:${id}`); const c = CARDS.find(x => x.id === id)!;
+          const owned = c.kind !== 'hero' || (c.slot ?? 1) <= 1 || nodes.includes(c.slot === 2 ? 's2' : 'ult');
+          if (!owned) { bad++; if (bad < 4) console.log('  unfit:', name, id); } }
+        takeCard(k % r.offer!.length);
+      }
+    }
+  }
+  ok(!bad, `no offer holds a card whose skill its hero lacks (${offers} cards offered over none, s2 only, ult only, all)`);
+  ok(seen.has('all:toTheLast') && seen.has('ult:toTheLast') && !seen.has('none:toTheLast') && seen.has('s2:shieldThrow') && !seen.has('ult:shieldThrow'), "the ultimate's and skill 2's cards come exactly when owned");
+  // the boss's relic choice: only the relics that fit; one for a skill not bought waits
+  night(0); S.g.trees = { knight: ['g1'], rogue: ['g1'], mage: ['g1'], healer: ['g1'] }; travelToDungeon(); S.g.relics = []; S.g.relicWait = [];
+  relicDue('landlord'); const n = N(); n.location = 'dungeon'; n.phase = 'mapChoice'; n.monitor = 'rpg'; n.still = null; n.floor = 15; updatePicks();
+  ok(n.relicUp === 'landlord' && cardsView()!.cards.length === 1, `the Inquisitor's relics with skill 2 not bought: only Pyre (${cardsView()?.cards.map((c: any) => c.id ?? c.name).join(', ')})`);
+  takeRelic(0); relicDue('landlord'); updatePicks();
+  ok(!n.relicUp && !S.g.relicWait!.length, 'his other two need skill 2: no empty choice; they wait for a later kill');
+}
+
 // ---- RP3: loud cards: always one of the three; taking one starts a real check, never a fake-out, and adds no Noise
 {
   night(1); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';
@@ -143,6 +173,7 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
   startRun(1); ok(cardPool(rp()).length > T.RP_MAX && runPair(rp()).length === 0, `a run's pool (two heroes, loot, loud) holds more than ${T.RP_MAX}: ${CARDS.filter(c => !c.relic && (c.kind !== 'hero' || ['knight', 'mage'].includes(c.hero!))).length} for a pair`);
   const takeLoud = (id: string) => { const r = rp(); r.waiting = 1; r.earned = 1; openPicks(); r.offer = ['shieldThrow', 'tally', id]; takeCard(2); };
   // a peek: the cards close first, then her footsteps; no Noise; never a fake
+  N().rpChecks = [];   // the checks the loop above queued (its runs take loud cards too)
   S.g.realLifeOff = false; S.g.screen = 'night'; N().visit.stage = 'idle'; N().apt.activity = 'tv'; N().apt.asleep = false; N().noise = 0; N().turn = null as any;
   const vis = N().visit; takeLoud('raidCall');
   ok(vis.stage === 'idle' && !picksHold(), 'Raid Call taken (the last pick): the cards close');
