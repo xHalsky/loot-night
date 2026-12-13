@@ -7,7 +7,7 @@ import { sfx } from '../ui/audio';
 import { gainGold } from './run';
 import { owns } from './tree';
 import { tutDid } from './tutorial';
-import { PACE } from './pacing';
+import { PACE, BAND } from './pacing';
 import { partySay } from './party';
 import { cardOn } from './picks';   // run picks' Gilded Floors (RP7)
 
@@ -33,7 +33,7 @@ export function dropGold(e: Enemy) {
   const n = N();
   if (!e.boss && !e.elite && !chance(T.GOLD_DROP_CHANCE)) return;
   const amount = Math.round(goldFor(e, n.floor) * (cardOn('gildedFloors') ? T.RP_GILDED_MULT : 1)), x = (ENEMY_SLOTS[e.slot]?.x ?? 200) - 9 + rand(-4, 4);
-  n.floorGold.push({ id: ++seq, x, amount, t: 0 }); partySay('GOLD');
+  n.floorGold.push({ id: ++seq, x, amount, t: 0 }); partySay('GOLD'); BAND.gold += amount;
   PACE.goldPiles++;
   sfx.aoj(pileOf(amount) === 2 ? 'goldhoard' : 'golddrop');   // the coins landing on the stone
 }

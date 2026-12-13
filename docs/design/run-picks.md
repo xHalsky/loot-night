@@ -239,3 +239,70 @@ of the times it's offered, none over 60%. The playtest log: each offer, the pick
   say so: "when its last pack falls"; the spec's "at its door" would need a drop the party walks past later).
 - The card bot's priority gains them (Quickening, Rally Cry and Two Hands after the boss answers; the auto attack and Fire ones after Chain
   Fire; the two loot cards among the loot).
+
+### RP8, 0.310.0 (#434): the balance band
+
+**How it was measured (a divergence, flagged):** the brief's method, the card bot forcing one card at a time on its own nights
+(`FORCE_CARD`, `test/scripts/cardband.py`: good bot, seeds 1 to 6, Monday to Thursday, read Tuesday to Thursday), cannot resolve 8 to 20%:
+the nights drift apart the moment a card changes anything (a gold pile, a drop, a floor deeper), and Gilded Floors, which touches no fight,
+read clear time +11% and damage taken +26% there. So each card was measured on a **paired run bench** (`test/scripts/cardbench.ts`): 60
+runs of floors 2 to 7 (18 fights, the boss on floor 5, an elite floor in six), the same packs and seeds with and without the card, HP,
+cooldowns and ultimates carried from fight to fight, every skill and the ultimate owned and cast when ready, no gear with enemies scaled
+as zonebench (its base reproduces the bots' Tuesday to Thursday fights: 9.4 s and 121 damage taken a fight against the bots' 9.2 s and
+120). A goblin that shows up is caught.
+
+**The measures:** clear (s a fight, down), taken (damage a fight, down), healed (HP back a fight, up), items (per run, up), gold (dropped,
+up), sets (set pieces, up). A normal card 8 to 20%, a loud card 15 to 40%.
+
+| Card | Kind | Measure | First | Final | Band | Change |
+|---|---|---|---|---|---|---|
+| shieldThrow | normal | clear | +4.8% | +4.8% | **flag, low** | no number (a rule) |
+| ironVow | normal | taken | +0.0% | +0.0% | **flag, low** | no number; Hook and Shove are rare |
+| toTheLast | normal | healed | -0.2% | -0.2% | **flag, low** | tried `RP_TO_THE_LAST` 1.5: +0.0%; kept |
+| markedForDeath | normal | clear | +2.6% | +2.6% | **flag, low** | tried `RP_MARKED_SEC` 8: +3.9%; kept |
+| blindPanic | normal | taken | +2.9% | +2.9% | **flag, low** | no number |
+| longCon | normal | items | +0.9% | +0.9% | **flag, low** | tried `RP_LONG_CON_SEC` 3: +1.0%; kept |
+| chainFire | normal | clear | +0.9% | +0.9% | **flag, low** | tried `RP_CHAIN_FIRE` 2: +1.0%; kept |
+| hardFreeze | normal | taken | +1.8% | +1.8% | **flag, low** | no number |
+| afterglow | normal | clear | +1.6% | +1.6% | **flag, low** | tried `RP_AFTERGLOW_PCT` 0.6: +1.8%; kept |
+| overflow | normal | taken | +22.9% | +17.0% | in | `RP_OVERFLOW_SHARE` 1 -> 0.6 (new: the share of the overflow that becomes a shield; the cap never bound) |
+| judgment | normal | healed | +0.9% | +0.9% | **flag, low** | its heal is the mark's own (`MARK_JUDGED_HEAL`, shared) |
+| dawnbreak | normal | taken | +11.7% | +11.7% | in |  |
+| measuredBlows | normal | clear | +2.6% | +2.6% | **flag, low** | tried every 2nd: +3.8%; with Backstab (always owned) that is the partner run; kept |
+| rallyCry | normal | healed | -1.0% | -1.0% | **flag, low** | tried `RP_RALLY_PER` 0.1, max 0.5: -0.9%; kept |
+| sunder | normal | clear | +3.6% | +9.2% | in | `RP_SUNDER_PER` 0.03 -> 0.1, `RP_SUNDER_MAX` 0.3 -> 1 |
+| deepCut | normal | clear | +0.5% | +0.5% | **flag, low** | tried `RP_DEEPCUT_PCT` 1.5: +2.9%; kept |
+| coldBolt | normal | clear | +1.0% | +1.0% | **flag, low** | tried every 2nd: +1.4%; every 3rd with Shatterpoint: +1.0%; kept |
+| kindling | normal | clear | +3.4% | +9.1% | in | `RP_KINDLING_PCT` 0.15 -> 0.5 |
+| twoHands | normal | healed | +0.0% | +0.0% | **flag, low** | tried `RP_TWOHANDS_PCT` 1: +1.2%; kept |
+| quickening | normal | clear | +5.8% | +8.8% | in | `RP_QUICKEN_SEC` 1.5 -> 3 |
+| eliteBlood | normal | items | +7.6% | +16.0% | in | `RP_ELITE_BLOOD` 2 -> 3 |
+| tally | normal | items | +10.0% | +10.0% | in |  |
+| goblinsScent | normal | items | +13.8% | +13.8% | in |  |
+| deepPockets | normal | items | +9.4% | +9.4% | in |  |
+| gildedFloors | normal | gold | +100.0% | +12.4% | in | `RP_GILDED_MULT` 2 -> 1.15 |
+| setHunter | normal | sets | +77.1% | +77.1% | **flag, high** | a rarity share: sets are 0.6 a run, items do not move |
+| reliquary | loud | items | +28.0% | +28.0% | in |  |
+| raidCall | loud | clear | +28.0% | +28.0% | in |  |
+| bloodFrenzy | loud | clear | +7.1% | +17.0% | in | `RP_FRENZY_PER` 0.1 -> 0.3 |
+| jackpot | loud | items | +0.9% | +0.9% | **flag, low** | a fixed epic a run: its share depends on the run's length |
+| turnkeysChain | normal | clear | +2.5% | +2.5% | **flag, low** | no number |
+| cellKey | normal | items | +8.2% | +8.2% | in |  |
+| gaolBell | loud | items | +27.7% | +27.7% | in |  |
+| toll | normal | taken | +16.4% | +16.4% | in |  |
+| hollowBones | normal | clear | +5.9% | +8.1% | in | `RP_HOLLOW_BONES` 2 -> 3 |
+| greatBell | loud | items | +2.7% | +2.7% | **flag, low** | a boss a run: +2 items on 64 |
+| brand | normal | healed | +0.0% | +0.0% | **flag, low** | the mark's own heal |
+| confession | normal | clear | +4.6% | +9.2% | in | `RP_CONFESSION` 0.3 -> 0.7 |
+| pyre | loud | clear | +2.7% | +2.7% | **flag, low** | tried `RP_PYRE_PCT` 2: +6.0%; kept |
+
+
+**Flagged for the design chat (rule problems, not numbers):** 20 cards stay under 8% (one over 20%):
+- **Heal cards barely heal:** To the Last, Rally Cry, Two Hands, Judgment, Brand. At the week's fair difficulty the party's healing (Mend,
+  Smite's auto heal) already covers the damage between fights; extra healing has little to land on. Raising their numbers did nothing.
+- **Payoffs that rarely fire:** Chain Fire (a Fire kill), Cold Bolt (a Chill only Bash cashes; with Shatterpoint too), Measured Blows (Fire
+  and Backstab spend the Stagger first), Marked for Death, Deep Cut, Long Con and Afterglow (the ultimates come once or twice a run).
+- **Rules with no number:** Shield Throw, Iron Vow (Hook and Shove are rare), Blind Panic, Hard Freeze, Turnkey's Chain.
+- **Per-run or per-boss gains:** Jackpot (one epic a run), The Great Bell (a boss a run), Pyre (crits are rare outside Backstab).
+- **Set Hunter** moves set pieces +77% but they are 0.6 a run: items don't move. A rarity-share card can't be read on items.
+- The flagged cards keep their numbers (the tried values are in the table); none was raised past what it already was.

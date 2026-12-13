@@ -2,6 +2,7 @@ import type { HeroId } from '../core/state';
 import { T } from '../config/tuning';
 
 const pc = (v: number) => `${Math.round(v * 100)}%`;
+const times = (k: number) => (k === 2 ? 'twice' : k === 3 ? 'three times' : `${k} times`);
 const ordinal = (k: number) => (k === 2 ? 'second' : k === 3 ? 'third' : k === 4 ? 'fourth' : k === 5 ? 'fifth' : `${k}th`);
 
 // Run picks (docs/design/run-picks.md; Paweł 2026-12-11): the cards a pick offers. Each names one skill or one loot rule and
@@ -35,7 +36,7 @@ export const CARDS: CardDef[] = [
   { id: 'chainFire', name: 'Chain Fire', kind: 'hero', hero: 'mage', slot: 1, text: "An enemy Fire kills bursts: the enemies beside it take Fire's damage again.", like: ['wildfire', 'inferno', 'embervow'] },
   { id: 'hardFreeze', name: 'Hard Freeze', kind: 'hero', hero: 'mage', slot: 2, text: "Frost breaks any enemy's wind-up, as Bash breaks Smash.", like: ['shatterpoint', 'frostbinder'] },
   { id: 'afterglow', name: 'Afterglow', kind: 'hero', hero: 'mage', slot: 3, text: 'Cataclysm leaves the floor burning: an enemy stepping up takes 20% of it a second, 5 s.' },
-  { id: 'overflow', name: 'Overflow', kind: 'hero', hero: 'healer', slot: 1, text: "Mend's healing past full health becomes a shield that soaks the same.", like: ['greaterMend', 'sanctuary', 'ashchoir'] },
+  { id: 'overflow', name: 'Overflow', kind: 'hero', hero: 'healer', slot: 1, text: `${pc(T.RP_OVERFLOW_SHARE)} of Mend's healing past full health becomes a shield.`, like: ['greaterMend', 'sanctuary', 'ashchoir'] },
   { id: 'judgment', name: 'Judgment', kind: 'hero', hero: 'healer', slot: 2, text: 'Enemies that hit a warded hero are Judged.', like: ['retribution', 'aegis'] },
   { id: 'dawnbreak', name: 'Dawnbreak', kind: 'hero', hero: 'healer', slot: 3, text: 'Miracle also stuns every enemy for 2 s.', like: ['vigil'] },
   // ---- RP7 (spec §5b): one per auto attack (slot 0) and a second per skill 1, so every hero has three cards that fit from Tuesday
@@ -48,11 +49,11 @@ export const CARDS: CardDef[] = [
   { id: 'twoHands', name: 'Two Hands', kind: 'hero', hero: 'healer', slot: 0, text: `Smite's heal lands on the two most hurt heroes, ${pc(T.RP_TWOHANDS_PCT)} each.`, like: ['grace', 'mercy'] },
   { id: 'quickening', name: 'Quickening', kind: 'hero', hero: 'healer', slot: 1, text: `Mend also takes ${T.RP_QUICKEN_SEC} s off each healed hero's skill cooldowns.`, like: ['faith', 'clarity', 'ashchoir'] },
   // ---- the loot cards
-  { id: 'eliteBlood', name: 'Elite Blood', kind: 'loot', text: 'Elites drop twice the items for the rest of this run.', like: ['elitePack'] },
+  { id: 'eliteBlood', name: 'Elite Blood', kind: 'loot', text: `Elites drop ${times(T.RP_ELITE_BLOOD)} the items for the rest of this run.`, like: ['elitePack'] },
   { id: 'tally', name: 'Tally', kind: 'loot', text: 'Every 20th kill this run drops a rare or better.' },
   { id: 'goblinsScent', name: "Goblin's Scent", kind: 'loot', text: 'A loot goblin shows up after every boss and every elite pack.', like: ['goblinDen', 'goodBoy'] },
   { id: 'deepPockets', name: 'Deep Pockets', kind: 'loot', text: `Each floor you clear this run drops ${T.RP_DEEP_POCKETS === 1 ? 'one more item' : `${T.RP_DEEP_POCKETS} more items`} when its last pack falls.`, like: ['deepChest'] },
-  { id: 'gildedFloors', name: 'Gilded Floors', kind: 'loot', text: `Gold piles are ${T.RP_GILDED_MULT === 2 ? 'twice' : `${T.RP_GILDED_MULT} times`} as big this run.`, like: ['cutpurse'] },
+  { id: 'gildedFloors', name: 'Gilded Floors', kind: 'loot', text: `Gold piles are ${pc(T.RP_GILDED_MULT - 1)} bigger this run.`, like: ['cutpurse'] },
   { id: 'setHunter', name: 'Set Hunter', kind: 'loot', text: 'Set pieces drop twice as often this run.' },
   // ---- the loud cards (§6): about twice the gain, and she comes to check
   { id: 'reliquary', name: 'Break the Reliquary', kind: 'loud', text: 'Every pack drops a rare or better for the rest of this run.' },
@@ -64,10 +65,10 @@ export const CARDS: CardDef[] = [
   { id: 'cellKey', name: 'Cell Key', kind: 'hero', hero: 'rogue', slot: 1, relic: 'bailiff', text: 'Backstab on a Staggered enemy breaks it open: it drops an item.' },
   { id: 'gaolBell', name: 'Gaol Bell', kind: 'loud', relic: 'bailiff', text: 'The first kill in every fight drops an item.' },
   { id: 'toll', name: 'Toll', kind: 'hero', hero: 'mage', slot: 1, relic: 'shark', text: 'Fire stuns every enemy it hits for 1 s.' },
-  { id: 'hollowBones', name: 'Hollow Bones', kind: 'hero', hero: 'knight', slot: 3, relic: 'shark', text: 'During Last Stand enemies take double damage.' },
+  { id: 'hollowBones', name: 'Hollow Bones', kind: 'hero', hero: 'knight', slot: 3, relic: 'shark', text: `During Last Stand enemies take ${times(T.RP_HOLLOW_BONES)} the damage.` },
   { id: 'greatBell', name: 'The Great Bell', kind: 'loud', relic: 'shark', text: 'Every boss this run drops two more items.' },
   { id: 'brand', name: 'Brand', kind: 'hero', hero: 'mage', slot: 2, relic: 'landlord', text: 'Frost also Judges its target.' },
-  { id: 'confession', name: 'Confession', kind: 'hero', hero: 'rogue', slot: 2, relic: 'landlord', text: 'Enemies in the smoke take 30% more damage.' },
+  { id: 'confession', name: 'Confession', kind: 'hero', hero: 'rogue', slot: 2, relic: 'landlord', text: `Enemies in the smoke take ${pc(T.RP_CONFESSION)} more damage.` },
   { id: 'pyre', name: 'Pyre', kind: 'loud', relic: 'landlord', text: 'Every crit sets the enemy burning for half the hit.' },
 ];
 export const CARD_BY_ID: Record<string, CardDef> = Object.fromEntries(CARDS.map(c => [c.id, c]));

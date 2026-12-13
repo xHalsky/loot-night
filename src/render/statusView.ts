@@ -34,7 +34,7 @@ export function statusList(): StatusEntry[] {
   for (const b of n.run?.blessings ?? []) counts.set(b, (counts.get(b) ?? 0) + 1);
   for (const [id, k] of counts) { const d = BLESSINGS[id as BlessingId]; aoj.push({ picon: d.icon, run: true, label: k > 1 ? `x${k}` : 'run', tip: `${blessingTip(id as BlessingId, k)}\nUntil this run ends.`, group: 'aoj' }); }
   if (n.lastStand > 0) timed(aoj, 'shield', n.lastStand, T.LAST_STAND_SEC, ['Last Stand', 'No hero can drop below 1 health.',
-    cardOn('hollowBones') && 'Enemies take double damage.', cardOn('toTheLast') && 'When it ends, the party heals half the damage it took.']);
+    cardOn('hollowBones') && `Enemies take ${T.RP_HOLLOW_BONES === 2 ? 'double' : T.RP_HOLLOW_BONES === 3 ? 'triple' : `${T.RP_HOLLOW_BONES} times the`} damage.`, cardOn('toTheLast') && 'When it ends, the party heals half the damage it took.']);
   if (n.taunt > 0) timed(aoj, 'taunt', n.taunt, ABILITIES.knight[1].dur ?? 5, ['Taunt', `Every enemy attacks ${K}. He takes ${pc(T.TAUNT_DR)} less from normal hits.`,
     rule('knight', 'holdTheLine') && `He has ${pc(T.RULE_HOLD_ARMOR)} more armor.`, rule('knight', 'thorns') && `Enemies take ${pc(T.RULE_THORNS)} of their hits on him back.`,
     cardOn('ironVow') && "He can't be Hooked or Shoved."]);
@@ -45,7 +45,7 @@ export function statusList(): StatusEntry[] {
     const sm = ABILITIES.rogue.find(a => a.name === 'Smoke Bomb')?.dur ?? T.SMOKE_SEC, rog = S.g.heroes.find(h => h.id === 'rogue');
     timed(aoj, 'smoke', n.smoke, sm, ['Smoke Bomb', `Enemies miss ${T.SMOKE_MISS === 0.5 ? 'half' : pc(T.SMOKE_MISS)} of their attacks. Big moves still land.`,
       rule('rogue', 'vanish') && `They can't target ${R}.`, rule('rogue', 'choking') && rog && !rog.downed && `The smoke hurts every enemy for ${pc(T.RULE_CHOKE_DPS)} of ${R}'s attack a second.`,
-      cardOn('confession') && 'Enemies in it take 30% more damage.', cardOn('blindPanic') && 'An enemy that misses hits the one beside it.']);
+      cardOn('confession') && `Enemies in it take ${pc(T.RP_CONFESSION)} more damage.`, cardOn('blindPanic') && 'An enemy that misses hits the one beside it.']);
   }
   if (n.heist > 0) timed(aoj, 'heist', n.heist, T.HEIST_SEC, ['Heist', 'Every kill drops at least one item.',
     legendOn('gilded') && "Heist's drops roll one rarity higher.", cardOn('longCon') && `Each kill adds ${T.RP_LONG_CON_SEC} s.`]);

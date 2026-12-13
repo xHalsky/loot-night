@@ -1,4 +1,5 @@
 import { easeEnemyHp } from './ease';
+import { BAND } from './pacing';
 import { heroFell, deadPressed } from './downfx';
 import { T } from '../config/tuning';
 import { lapMouse } from './lapsit';
@@ -266,10 +267,10 @@ function castAbility(h: Hero, slot: number, manual = false) {
       const m = cashIn(e, 'stagger', `STAGGER x${T.MARK_STAGGER_FIRE}`) ? T.MARK_STAGGER_FIRE : 1;
       const dealt = firedHit[e.uid] = hitEnemy(e, st.atk * A.power! * mult * m * (1 + heroFx(h, 'fireDmg')) * (rule('mage', 'inferno') ? 1 + T.RULE_INFERNO_DMG : 1), st.crit, 'fire', me);
       if (rule('mage', 'wildfire') && e.hp > 0) { const sec = T.RULE_WILDFIRE_SEC * (1 + heroFx(h, 'elemDur')); e.burn = sec; e.burnDps = dealt * T.RULE_WILDFIRE / sec; }   // Wildfire
-      if (cardOn('toll') && e.hp > 0) e.stunned = Math.max(e.stunned, 1);   // run picks: Toll (the Bellringer's relic)
+      if (cardOn('toll') && e.hp > 0) e.stunned = Math.max(e.stunned, T.RP_TOLL_SEC);   // run picks: Toll (the Bellringer's relic)
       if (cardOn('kindling') && e.hp > 0) e.kindle = T.RP_KINDLING_SEC;   // run picks: Kindling (RP7)
     });
-    if (cardOn('chainFire')) for (const e of hit.filter(x => x.hp <= 0)) for (const nb of besideOf(e)) { hitEnemy(nb, firedHit[e.uid] ?? 0, 0, 'fire', enemyCenter(e)); }   // run picks: Chain Fire (one burst a kill, no chain)
+    if (cardOn('chainFire')) for (const e of hit.filter(x => x.hp <= 0)) for (const nb of besideOf(e)) { hitEnemy(nb, (firedHit[e.uid] ?? 0) * T.RP_CHAIN_FIRE, 0, 'fire', enemyCenter(e)); }   // run picks: Chain Fire (one burst a kill, no chain)
     for (const k of Object.keys(firedHit)) delete firedHit[Number(k)];
     if (setOn('mage', 'embervow', 3) && hit.filter(e => e.hp <= 0).length >= T.SET_EMBERVOW_KILLS) { h.cd[1] = 0; floatText(me.x, heroNumY - 8, 'FIRE READY', '#f2b84b'); }   // Embervow
     return;
@@ -286,7 +287,7 @@ function castAbility(h: Hero, slot: number, manual = false) {
     return;
   }
   if (h.id === 'healer' && slot === 1) {
-    aliveHeroes().forEach(x => { const over = healHero(x, (st.atk * A.power! + A.flat!) * healPow(h) * (rule('healer', 'greaterMend') ? 1 + T.RULE_GREATER_MEND : 1)); if (over > 0 && cardOn('overflow')) x.shield = Math.min(maxHp(x) * T.RP_OVERFLOW_CAP, (x.shield ?? 0) + over); });   // run picks: Overflow
+    aliveHeroes().forEach(x => { const over = healHero(x, (st.atk * A.power! + A.flat!) * healPow(h) * (rule('healer', 'greaterMend') ? 1 + T.RULE_GREATER_MEND : 1)); if (over > 0 && cardOn('overflow')) x.shield = Math.min(maxHp(x) * T.RP_OVERFLOW_CAP, (x.shield ?? 0) + over * T.RP_OVERFLOW_SHARE); });   // run picks: Overflow
     if (rule('healer', 'sanctuary')) n.sanctuary = T.RULE_SANCTUARY_SEC;   // Sanctuary
     if (cardOn('quickening')) aliveHeroes().forEach(x => { for (const k of [1, 2]) if (!(x === h && k === slot)) x.cd[k] = Math.max(0, (x.cd[k] ?? 0) - T.RP_QUICKEN_SEC); });   // run picks: Quickening (RP7; never Mend's own)
     if (legendOn('ashchoir')) clearDebuffs();   // Ash Choir
@@ -379,8 +380,8 @@ function hitEnemy(e: Enemy, raw: number, crit: number, kind: VfxKind = 'slash', 
   }
   const isCrit = chance((crit + partyCrit()) / 100) || e.marks?.marked! > 0;   // run picks' Marked for Death: every hit crits
   let dmg = Math.max(1, Math.round(raw * rand(0.9, 1.1) - e.armor * 0.5));
-  if (n.lastStand > 0 && cardOn('hollowBones')) dmg *= 2;   // run picks: Hollow Bones (the Bellringer's relic)
-  if (n.smoke > 0 && cardOn('confession')) dmg = Math.round(dmg * 1.3);   // run picks: Confession (the Inquisitor's relic)
+  if (n.lastStand > 0 && cardOn('hollowBones')) dmg = Math.round(dmg * T.RP_HOLLOW_BONES);   // run picks: Hollow Bones (the Bellringer's relic)
+  if (n.smoke > 0 && cardOn('confession')) dmg = Math.round(dmg * (1 + T.RP_CONFESSION));   // run picks: Confession (the Inquisitor's relic)
   if (e.sunder) dmg = Math.round(dmg * (1 + e.sunder));   // run picks: Sunder (RP7)
   if (e.kindle! > 0) dmg = Math.round(dmg * (1 + T.RP_KINDLING_PCT));   // run picks: Kindling (RP7)
   if (isCrit) { dmg = Math.round(dmg * (2 + heroFx(attacker ?? undefined, 'critDmg'))); if ((!loudOnce || !critHeard) && n.cond !== 'silent') n.noise += T.NOISE_CRIT; critHeard = true; }   // Deadly (tree): crits hit harder
@@ -400,7 +401,7 @@ function hitEnemy(e: Enemy, raw: number, crit: number, kind: VfxKind = 'slash', 
     toast(`${e.name} is ENRAGED!`, '#ff5a3a');
   }
   floatText(enemyCenter(e).x, enemyNumY(e), isCrit ? `-${fmtNum(dmg)}!` : `-${fmtNum(dmg)}`, isCrit ? '#f2b84b' : '#ff8a80');
-  if (isCrit && e.hp > 0 && cardOn('pyre')) { e.burn = 3; e.burnDps = dmg * 0.5 / 3; }   // run picks: Pyre (the Inquisitor's relic): half the hit over 3 s
+  if (isCrit && e.hp > 0 && cardOn('pyre')) { e.burn = T.RP_PYRE_SEC; e.burnDps = dmg * T.RP_PYRE_PCT / T.RP_PYRE_SEC; }   // run picks: Pyre (the Inquisitor's relic): half the hit over 3 s
   sfx.strike(hitAs ?? (kind === 'slash' && attacker?.id === 'rogue' ? 'stab' : kind), isCrit);   // each weapon its own blow (#155)
   if (skill && e.marks?.judged! > 0) { const low = mostHurt(); if (low && low.hp < maxHp(low)) healHero(low, dmg * T.MARK_JUDGED_HEAL); }
   return dmg;
@@ -415,6 +416,7 @@ function healHero(h: Hero, amount: number): number {
   amount *= blessPow('potion', T.BLESS_POTION_HEAL) * (1 + heroFx(h, 'healIn'));   // the Potions run blessing; Hardened (tree)
   if (N().floorMap === 'cursed') amount *= T.CURSED_HEAL;
   h.hp = Math.min(mx, h.hp + Math.round(amount));
+  BAND.healed += h.hp - before;
   const i = S.g.heroes.indexOf(h);
   if (h.hp > before) floatText(heroCenter(i).x, heroNumY, `+${fmtNum(h.hp - before)}`, '#6fcf7f');
   return Math.max(0, Math.round(amount) - (h.hp - before));   // past full (run picks' Overflow)
@@ -635,6 +637,7 @@ function attackHero(e: Enemy, atk: number) {
 function hurtHero(h: Hero, dmg: number) {
   if (h.shield) { const soak = Math.min(h.shield, dmg); h.shield -= soak; dmg -= soak; }   // run picks' Overflow
   if (N().lastStand > 0 && cardOn('toTheLast')) N().lsTaken = (N().lsTaken ?? 0) + dmg;   // run picks' To the Last
+  BAND.taken += Math.max(0, Math.min(dmg, h.hp));
   h.hp -= dmg;
   if (h.hp <= 0 && N().lastStand > 0) { h.hp = 1; return; }
   if (h.hp <= 0) { ctx.down.push(h.id); plog('down', { hero: h.id, k: ctx.down.length, by: ctx.lastBy, move: ctx.lastMove }); h.hp = 0; h.downed = true; h.queued = null; toast(`${heroLabel(h.id)} is down!`, '#ff8a80'); heroFell(h); boysNoteDown(); }   // his own cry, his group dying on the bar (#235)

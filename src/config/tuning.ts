@@ -154,14 +154,16 @@ export const T = {
   // so long), Overflow's shield cap (a share of max HP), Dawnbreak's stun, Tally's count
   RP_MARKED_SEC: 4, RP_LONG_CON_SEC: 1, RP_AFTERGLOW_PCT: 0.2, RP_AFTERGLOW_SEC: 5, RP_OVERFLOW_CAP: 0.5, RP_DAWNBREAK_SEC: 2, RP_TALLY_EVERY: 20,
   // the loud cards' (RP3): Blood Frenzy's stack (a kill's attack speed, for so long, at most so many)
-  RP_FRENZY_PER: 0.1, RP_FRENZY_SEC: 3, RP_FRENZY_MAX: 5,
+  RP_FRENZY_PER: 0.3, RP_FRENZY_SEC: 3, RP_FRENZY_MAX: 5,
   // RP7 (spec §5b, start values; RP8 tunes them into the band): Measured Blows (every so many Slashes Stagger), Rally Cry (a heal per enemy
   // that hit Dutch in the Taunt, at most), Sunder (a Stab's share of extra damage on its target, at most), Deep Cut (a stab's share as a
   // bleed, over so long), Cold Bolt (every so many Bolts Chill), Kindling (extra damage taken after a Fire hit, so long), Two Hands (Smite's
   // heal on the two most hurt, each this share), Quickening (seconds off each healed hero's skills), Deep Pockets (items a cleared floor
   // leaves), Gilded Floors (gold piles' size)
-  RP_MEASURED_EVERY: 3, RP_RALLY_PER: 0.04, RP_RALLY_MAX: 0.2, RP_SUNDER_PER: 0.03, RP_SUNDER_MAX: 0.3, RP_DEEPCUT_PCT: 0.4, RP_DEEPCUT_SEC: 4,
-  RP_COLDBOLT_EVERY: 3, RP_KINDLING_PCT: 0.15, RP_KINDLING_SEC: 4, RP_TWOHANDS_PCT: 0.7, RP_QUICKEN_SEC: 1.5, RP_DEEP_POCKETS: 1, RP_GILDED_MULT: 2,
+  RP_MEASURED_EVERY: 3, RP_RALLY_PER: 0.04, RP_RALLY_MAX: 0.2, RP_SUNDER_PER: 0.1, RP_SUNDER_MAX: 1, RP_DEEPCUT_PCT: 0.4, RP_DEEPCUT_SEC: 4,
+  RP_TOLL_SEC: 1, RP_CONFESSION: 0.7, RP_PYRE_PCT: 0.5, RP_PYRE_SEC: 3, RP_CHAIN_FIRE: 1, RP_GREAT_BELL: 2, RP_ELITE_BLOOD: 3, RP_HOLLOW_BONES: 3, RP_OVERFLOW_SHARE: 0.6,   // the relics' and older cards' numbers, moved here for RP8
+  RP_SET_HUNTER: 2, RP_TO_THE_LAST: 0.5,   // Set Hunter's set-piece chance multiplier; To the Last's share of the damage taken healed back
+  RP_COLDBOLT_EVERY: 3, RP_KINDLING_PCT: 0.5, RP_KINDLING_SEC: 4, RP_TWOHANDS_PCT: 0.7, RP_QUICKEN_SEC: 3, RP_DEEP_POCKETS: 1, RP_GILDED_MULT: 1.15,
   // #428 his satisfied ahh: once a drink, when the share drunk is MONSTER_DRINK_HALF or more, as his jaw starts closing; a cough this recent
   // makes it wait until the cough has finished. The cough plays at a random pitch of plus or minus FUEL_COUGH_JITTER (audio only).
   FUEL_AHH_COUGH_SEC: 0.6, FUEL_COUGH_JITTER: 0.03,

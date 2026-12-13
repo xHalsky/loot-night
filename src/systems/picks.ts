@@ -11,6 +11,7 @@ import { jackpotDrop } from './loot';
 import { sfx } from '../ui/audio';
 import { maxHp } from './stats';
 import { skillOwned } from './tree';
+import { BAND } from './pacing';
 
 // Run picks (docs/design/run-picks.md; Paweł 2026-12-11): kills fill the run bar; each fill is a pick of one card of three, kept until
 // the run ends (banked or wiped). Picks never pop up: the gold PICK plate waits for R or a click. While the cards are up the RPG holds
@@ -220,12 +221,12 @@ export function tauntEnds() {
   const n = N(), k = n.rallyBy?.length ?? 0; n.rallyBy = [];
   if (!k || !cardOn('rallyCry')) return;
   const share = Math.min(T.RP_RALLY_MAX, T.RP_RALLY_PER * k);
-  for (const h of S.g.heroes) if (!h.downed) h.hp = Math.min(maxHp(h), h.hp + Math.round(maxHp(h) * share));
+  for (const h of S.g.heroes) if (!h.downed) { const b = h.hp; h.hp = Math.min(maxHp(h), h.hp + Math.round(maxHp(h) * share)); BAND.healed += h.hp - b; }
 }
 /** To the Last: Last Stand ended; the party heals half the damage it took during it. */
 export function lastStandEnds() {
   const n = N(), took = n.lsTaken ?? 0; n.lsTaken = 0;
   if (!took || !cardOn('toTheLast')) return;
   const alive = S.g.heroes.filter(h => !h.downed); if (!alive.length) return;
-  for (const h of alive) h.hp = Math.min(maxHp(h), h.hp + Math.round(took * 0.5 / alive.length));
+  for (const h of alive) { const b = h.hp; h.hp = Math.min(maxHp(h), h.hp + Math.round(took * T.RP_TO_THE_LAST / alive.length)); BAND.healed += h.hp - b; }
 }

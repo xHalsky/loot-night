@@ -78,9 +78,9 @@ function fixLine() {
 (globalThis as any).performance ??= { now: () => Date.now() };
 import { S, N, initialState } from '../src/core/state';
 import { step } from '../src/core/loop';
-import { PACE } from '../src/systems/pacing';
+import { PACE, BAND } from '../src/systems/pacing';
 import { maxHp } from '../src/systems/stats';
-import { dayName } from '../src/systems/week';
+import { dayName, on } from '../src/systems/week';
 import { startNight } from '../src/systems/night';
 import { eveningPlan, eveningLaunch } from '../src/systems/evening';
 import { ANS, Ans } from '../src/data/jessie';
@@ -94,8 +94,12 @@ const CARD_PRIORITY = ['hardFreeze', 'overflow', 'shieldThrow', 'ironVow', 'toTh
   'quickening', 'rallyCry', 'twoHands', 'chainFire', 'kindling', 'measuredBlows', 'coldBolt', 'sunder', 'deepCut', 'markedForDeath', 'judgment', 'hollowBones', 'brand', 'cellKey', 'confession', 'longCon', 'afterglow', 'blindPanic', 'gaolBell', 'greatBell', 'pyre', 'deepPockets', 'eliteBlood', 'gildedFloors', 'tally', 'setHunter', 'goblinsScent'];
 const best = (ids: string[]) => { let bi = 0, bp = 1e9; ids.forEach((id, i) => { const p = CARD_PRIORITY.indexOf(id); if (p >= 0 && p < bp) { bp = p; bi = i; } }); return bi; };
 let cardAt = -1; const cardsTaken: Record<string, number> = {}, cardsOffered: Record<string, number> = {};
+// RP8's card band (test/scripts/cardband.py): FORCE_CARD=id gives every run from Tuesday that one card and no other (no offers opened,
+// no relics taken); FORCE_CARD=none: no cards at all. Each night's line then carries `band` (pacing.ts BAND).
+const FORCE = process.env.FORCE_CARD;
 function cardBot(now: number) {
   const n = N();
+  if (FORCE) { const r = n.run?.rp; if (n.location === 'dungeon' && r && on('picks') && FORCE !== 'none' && !r.taken.includes(FORCE)) { r.taken.push(FORCE); if (FORCE === 'jackpot') jackpotDrop(); } return; }
   if (n.location !== 'dungeon' || process.env.NOCARDS) return;
   if (n.phase === 'mapChoice' && S.g.relicWait?.length && n.monitor === 'rpg' && !n.switching) { updatePicks(); if (n.relicUp) takeRelic(best(relicCards(n.relicUp))); }
   const r = n.run?.rp; if (!r) return;
@@ -112,7 +116,7 @@ import { openMonster, monsterDrawerOpen, monsterPlaced, monsterOpenCan, monsterD
 import { wakeUp } from '../src/systems/tired';
 import { hideCans, takePlate, chatAnswer, cuddleAnswer } from '../src/systems/visits';
 import { cuddleDot, cuddlePointer } from '../src/systems/cuddle';
-import { skipDrop, takeDrop, isHigh } from '../src/systems/loot';
+import { skipDrop, takeDrop, isHigh, jackpotDrop } from '../src/systems/loot';
 import { takeGold } from '../src/systems/gold';
 import { lootWatching } from '../src/systems/lootcues';
 import { inTree, type NodeId } from '../src/data/trees';
@@ -206,6 +210,7 @@ nightNo = night;
 let built: string[] = [];
 // EVE=warm|quick|rude (J3): the bot plays her evening before each night with that answer (default: none, like the bots always did)
 if (process.env.EVE) { const p = eveningPlan(); eveningLaunch(p, p ? ANS.indexOf(process.env.EVE as Ans) : -1); } else startNight();
+if (FORCE) Object.assign(BAND, { taken: 0, healed: 0, sets: 0, gold: 0 });
 S.g.howto = false; /* the bot reads the how-to card (#28) */
 if (process.env.LIFE === 'off') S.g.realLifeOff = true;   // #52, 1.1: the RPG alone
 if (night > 1) built = cityRound();
@@ -409,7 +414,7 @@ const gear = S.g.heroes.map(h => { const st = heroStats(h), b = heroBaseStats(h)
 const gearStats = { equips, skipped, swapped, gearAtk: +(gear.reduce((a, x) => a + x.atk, 0) / gear.length).toFixed(2), gearHp: +(gear.reduce((a, x) => a + x.hp, 0) / gear.length).toFixed(2),
   slots: gear.reduce((a, x) => a + x.slots, 0), gearIlvl: +(gear.reduce((a, x) => a + x.ilvl, 0) / Math.max(1, gear.reduce((a, x) => a + x.slots, 0))).toFixed(1), wipeAt };
 if (process.env.STATS) console.log('STATS ' + JSON.stringify(BATTLE_STATS));   // the balance check (#228)
-console.log(JSON.stringify({ mode, night, ...(Object.keys(cardsTaken).length ? { cards: { taken: { ...cardsTaken }, offered: { ...cardsOffered } } } : {}), day: dayName(r.day), turn: turnAt, home: homeUsed, battEnd: battOn() ? battery() : null, demands, teases, asks, baths, laps, ...(answersGiven.sweet + answersGiven.rude ? { answers: { ...answersGiven } } : {}), gwEnd: Math.round(S.g.goodwill), secApart: demands ? Math.round(t01 / demands) : null, q4: S.g.results?.q4 ?? 0, cash: Math.floor(S.g.cash), q4title: S.g.q4.title, q4own: { ...S.g.q4.own }, ...gearStats, built, bagValue, city: { ...S.g.furniture }, goldAfterCity, nextCost: next ? [next.gold, next.mats] : null, realSec: Math.round(t), ending: r.ending, stars: r.stars, depth: r.depth, endClock: r.endClock, mood: r.mood, visits, kinds, caught, wipes, texts, wakes, maxWake: Math.round(maxWake), monsters, tired: Math.round(N0tired), avgNoise: Math.round(noiseSum / noiseN), debt: r.debtAfter, gold: S.g.gold, mats: S.g.mats, sell: S.g.bag.map(e => e.kind === 'item' ? Math.round(e.item.value * (e.item.identified ? 1 : T.UNIDENTIFIED_VENDOR_MULT)) : 15), bagRar: S.g.bag.map(e => e.kind === 'item' ? ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity) : -1), salvage: S.g.bag.reduce((a, e) => a + (e.kind === 'item' ? T.SALVAGE_YIELD[['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity)] : 0), 0), bag: S.g.bag.length, levels: S.g.heroes.map(h => h.level), party: S.g.heroes.map(h => h.id).join(','), lineFixes, nodesBought, trees: S.g.heroes.map(h => (S.g.trees?.[h.id] ?? []).length).join(','), runEnds, firstLegend, lvlAt, curioPicks, preUsed, calls, epicFound, betweenCasts, rarePlus: S.g.bag.filter(e => e.kind === 'item' && ['rare', 'epic', 'legendary'].includes(e.item.rarity)).length, witched: S.g.bag.filter(e => e.kind === 'item' && e.item.witched).length, near: r.nearMisses, runs, banked, loot: { lostLow: PACE.lostLow, lostHigh: PACE.lostHigh, holds: PACE.holds, heldSec: Math.round(PACE.heldSec), lostLeg: PACE.lostLeg, legs: PACE.legs, picked: PACE.picked, pickedHigh: PACE.pickedHigh, pickedRare: PACE.pickedRare, runs: PACE.runs, trashedFor }, lfAt, floorSecs, soulsIn, ckpt: Math.max(...S.g.checkpoints), hpAt, next2: nextTwo(), firstKill, distractSec: Math.round(distractSec), q4Acts, promoAt, probe: probeOut, split: { ...BATTLE_STATS.split }, pace: { ...PACE, combat: Math.round(PACE.combat), encounter: +(PACE.encounterSum / Math.max(1, PACE.encounters)).toFixed(1), floor: +(PACE.floorSum / Math.max(1, PACE.floors)).toFixed(1) } }));
+console.log(JSON.stringify({ mode, night, ...(Object.keys(cardsTaken).length ? { cards: { taken: { ...cardsTaken }, offered: { ...cardsOffered } } } : {}), day: dayName(r.day), turn: turnAt, home: homeUsed, battEnd: battOn() ? battery() : null, demands, teases, asks, baths, laps, ...(answersGiven.sweet + answersGiven.rude ? { answers: { ...answersGiven } } : {}), gwEnd: Math.round(S.g.goodwill), secApart: demands ? Math.round(t01 / demands) : null, q4: S.g.results?.q4 ?? 0, cash: Math.floor(S.g.cash), q4title: S.g.q4.title, q4own: { ...S.g.q4.own }, ...gearStats, built, bagValue, city: { ...S.g.furniture }, goldAfterCity, nextCost: next ? [next.gold, next.mats] : null, realSec: Math.round(t), ending: r.ending, stars: r.stars, depth: r.depth, endClock: r.endClock, mood: r.mood, visits, kinds, caught, wipes, texts, wakes, maxWake: Math.round(maxWake), monsters, tired: Math.round(N0tired), avgNoise: Math.round(noiseSum / noiseN), debt: r.debtAfter, gold: S.g.gold, mats: S.g.mats, sell: S.g.bag.map(e => e.kind === 'item' ? Math.round(e.item.value * (e.item.identified ? 1 : T.UNIDENTIFIED_VENDOR_MULT)) : 15), bagRar: S.g.bag.map(e => e.kind === 'item' ? ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity) : -1), salvage: S.g.bag.reduce((a, e) => a + (e.kind === 'item' ? T.SALVAGE_YIELD[['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity)] : 0), 0), bag: S.g.bag.length, levels: S.g.heroes.map(h => h.level), party: S.g.heroes.map(h => h.id).join(','), lineFixes, nodesBought, trees: S.g.heroes.map(h => (S.g.trees?.[h.id] ?? []).length).join(','), runEnds, firstLegend, lvlAt, curioPicks, preUsed, calls, epicFound, betweenCasts, rarePlus: S.g.bag.filter(e => e.kind === 'item' && ['rare', 'epic', 'legendary'].includes(e.item.rarity)).length, witched: S.g.bag.filter(e => e.kind === 'item' && e.item.witched).length, near: r.nearMisses, runs, banked, loot: { lostLow: PACE.lostLow, lostHigh: PACE.lostHigh, holds: PACE.holds, heldSec: Math.round(PACE.heldSec), lostLeg: PACE.lostLeg, legs: PACE.legs, picked: PACE.picked, pickedHigh: PACE.pickedHigh, pickedRare: PACE.pickedRare, runs: PACE.runs, trashedFor }, lfAt, floorSecs, soulsIn, ckpt: Math.max(...S.g.checkpoints), hpAt, next2: nextTwo(), firstKill, distractSec: Math.round(distractSec), q4Acts, promoAt, probe: probeOut, ...(FORCE ? { band: { ...BAND } } : {}), split: { ...BATTLE_STATS.split }, pace: { ...PACE, combat: Math.round(PACE.combat), encounter: +(PACE.encounterSum / Math.max(1, PACE.encounters)).toFixed(1), floor: +(PACE.floorSum / Math.max(1, PACE.floors)).toFixed(1) } }));
 if (process.env.DEPTH) {   // DEPTH=1 (#310): one extra line a night for test/scripts/depth.py: how deep, and when each boss was first met and first killed (read from the playtest log's boss events)
   const bosses: Record<number, { met?: [number, number]; killed?: [number, number]; tries: number }> = {};
   for (const l of LOG) if ((l.e === 'boss' || l.e === 'boss_end') && l.n <= (S.g.day ?? 0)) { const b = (bosses[l.f as number] ??= { tries: 0 }); if (l.e === 'boss' && !b.met) b.met = [l.n + 1, l.try as number]; if (l.e === 'boss_end' && l.res === 'win' && !b.killed) b.killed = [l.n + 1, l.try as number]; if (l.e === 'boss') b.tries = Math.max(b.tries, l.try as number); }

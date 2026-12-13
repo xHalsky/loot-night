@@ -3,6 +3,30 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.310.0 (2026-12-13)
+
+Run picks RP8: the balance band (#434; `docs/design/run-picks.md`, As built RP8, has the per-card table).
+
+- **Measured** every card (39: the 16 first cards, the 4 loud ones, the 9 relics, the 10 new ones) on a new paired run bench
+  (`test/scripts/cardbench.ts`): the same 60 runs with and without the card. The brief's method (the card bot forcing one card on its own
+  nights, `FORCE_CARD`, `test/scripts/cardband.py`) is built too, but its nights drift apart too much to read 8 to 20% (Gilded Floors,
+  which touches no fight, moved clear time +11% there): a flag.
+- **Retuned into the band** (numbers in tuning.ts; the cards' words follow): Overflow 60% of the overflow becomes the shield (new
+  `RP_OVERFLOW_SHARE`; it was +23%), Sunder 10% a Stab up to 100% (+3.6 -> +9.2%), Kindling 50% (+3.4 -> +9.1%), Quickening 3 s (+5.8 ->
+  +8.8%), Elite Blood three times (+7.6 -> +16%), Gilded Floors 15% bigger (+100 -> +12%), Blood Frenzy 30% a stack (+7.1 -> +17%), Hollow
+  Bones triple (+5.9 -> +8.1%), Confession 70% (+4.6 -> +9.2%). In band as they were: Dawnbreak, Tally, Goblin's Scent, Deep Pockets,
+  Break the Reliquary, Raid Call, Cell Key, Gaol Bell, Toll.
+- **Flagged, kept as they were (rule problems for the design chat):** 20 cards under 8% (the heal cards, payoffs that rarely fire, rules
+  with no number, per-run gains) and Set Hunter over (a rarity share). The list and what was tried is in the As built section.
+- **Numbers moved into tuning.ts** (they were typed in the code): Toll's stun, Confession, Pyre's burn, Chain Fire's share, The Great Bell,
+  Elite Blood, Set Hunter, To the Last, Hollow Bones.
+- **Counters for the bench** (`BAND` in `systems/pacing.ts`: damage taken, HP healed, set pieces, gold dropped): counted only, nothing reads them.
+- **Sims** (Monday byte for byte the same as 0.309.0; the 3-night run's Wednesday): depth 9 -> 8, wipes 0 -> 0, her visits 10 -> 10, stars 3
+  -> 2, banked runs 5 -> 6, gold 995 -> 1,295.
+- **Board** (0.307.0 -> 0.310.0, full): R1 PASS -> PASS (floor 1 in 36 of 36); R2 PASS -> PASS; **R3 3.2 -> 5.7 checks a night** (FAIL ->
+  FAIL); R4 n/a; C3 10.5 -> 9.5 floors (FAIL); C4 3.6 -> 3.8 (PASS); C5 careful 0.43 -> 0.19, greedy 1.57 -> 1.79 (FAIL); C7 the Gaoler on
+  attempt 1.5 -> 1 (FAIL).
+
 ## 0.309.0 (2026-12-13)
 
 Run picks RP7: ten new cards (#433; spec `docs/design/run-picks.md` §5b).

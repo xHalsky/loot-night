@@ -7,6 +7,9 @@ export const PACE = { combat: 0, encounters: 0, encounterSum: 0, lastEncounter: 
   // loot by hand (#189): drops lost (commons and uncommons; rare and up), holds and the seconds they held the walk, legendaries lost and found, drops taken, runs
   lostLow: 0, lostHigh: 0, holds: 0, heldSec: 0, lostLeg: 0, legs: 0, picked: 0, pickedHigh: 0, pickedRare: 0, runs: 0,
   goldPiles: 0, goldTaken: 0, goldLost: 0 };   // gold on the floor (#219): piles dropped, gold taken, gold left (amounts)
+/** RP8's card band (test/scripts/cardband.py): damage the party took (after shields), HP it got back, set pieces and gold dropped. Counted
+ *  only; nothing reads them in the game. The sim resets them each night when FORCE_CARD is set. */
+export const BAND = { taken: 0, healed: 0, sets: 0, gold: 0 };
 let curBattle = 0, inBattle = false, floorT = 0, lastFloorNo = -1;
 
 export function resetPacing() {
