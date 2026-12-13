@@ -149,6 +149,7 @@ export const T = {
   // the Abbot RP_MINI, a boss RP_BOSS); fill n needs RP_BASE x RP_GROW^(n-1); at most RP_MAX picks a run; RP_REROLLS a run; a skip
   // starts the bar RP_SKIP_FILL full; a run from a checkpoint starts with RP_CHECKPOINT_PICKS[floor] waiting.
   RP_KILL: 1, RP_ELITE: 5, RP_MINI: 10, RP_BOSS: 25, RP_BASE: 14, RP_GROW: 1.25, RP_MAX: 10, RP_REROLLS: 1, RP_SKIP_FILL: 0.25,
+  RP_LOUD_CAP: 3,                 // RP9 (Paweł 2026-12-13 19:10): after a night's 3rd loud card the loud slot draws a normal card until morning
   RP_CHECKPOINT_PICKS: { 6: 2, 11: 4 } as Record<number, number>,
   // the cards' own numbers: Marked for Death's crits, Long Con's second a kill, Afterglow's burn (a share of Cataclysm's hit a second, for
   // so long), Overflow's shield cap (a share of max HP), Dawnbreak's stun, Tally's count

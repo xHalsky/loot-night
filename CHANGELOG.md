@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.312.0 (2026-12-13)
+
+Run picks RP9: the loud cap (#436; `docs/design/run-picks.md` §5c, §6 and As built RP9; Paweł 2026-12-13 19:10).
+
+- **After a night's 3rd loud card, offers show no loud card until morning:** the loud slot draws a normal card (hero or loot, the pair rules
+  as the second slot). `RP_LOUD_CAP` 3 in tuning.ts; the count is the night's (`n.rpLoud`), across its runs.
+- **R3:** 2.8 of her checks a good bot's night, max 3 (was 5.7); catches 0 with and without cards.
+- Seeded sims: Monday byte for byte the same. The 3-night run's Wednesday: her visits 10 -> 5, Mood 0 -> 4, depth 8 -> 9, gold 1,295 -> 2,020,
+  banked 6 -> 7, runs 7 -> 8.
+
 ## 0.311.0 (2026-12-13)
 
 The bag dims what the selected hero can't wear (#435; `docs/design/class-dim.md`, Paweł's option A of 2026-12-13 16:41). View only.

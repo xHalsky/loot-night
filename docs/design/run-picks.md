@@ -97,12 +97,49 @@ words read them):
 
 An auto attack card has no skill well, so no moss dot: the bar's mark and its tooltip show it.
 
+## 5c. After the balance band (2026-12-13 evening; design chat, from 0.310.0's bench)
+
+The paired bench (`test/scripts/cardbench.ts`: the same runs with and without a card) is the method. The design chat's calls, for
+Paweł's review:
+- **Cards that keep heroes alive are judged on wipes at the frontier** (the same runs, enemies scaled 3 floors past the bot's record,
+  200 runs; 8 to 20% fewer wipes). **Boss cards on boss fights** (the fight's length and wipes, C7). **Set Hunter stays** (judged on set
+  pieces: about one extra every two runs).
+- **Cut (4):** Iron Vow, Shield Throw, Long Con, Afterglow. Ultimates come once or twice a run, so a card that only changes one is too
+  rare to feel; To the Last, Dawnbreak and Hollow Bones remain.
+- **Rewritten (15):**
+
+| Card | Now | Judged on |
+|---|---|---|
+| Measured Blows (Dutch, Slash) | Slash hits the two front enemies. | clear |
+| Rally Cry (Dutch, Taunt) | When Taunt ends, every enemy that hit Dutch during it is Staggered. | clear |
+| Turnkey's Chain (relic, Taunt) | Taunt comes back at once when Dutch takes a Smash or an EXECUTE. | boss |
+| To the Last (Dutch, Last Stand) | Last Stand also brings every downed hero back up with 30% health. | wipes |
+| Marked for Death (Hixx, Backstab) | Backstab also marks the toughest enemy in the pack (a boss or an elite first): every hero's hits on it crit for 6 s. | boss, clear |
+| Deep Cut (Hixx, Backstab) | A Backstab kill gives back its whole cooldown. | clear |
+| Blind Panic (Hixx, Smoke Bomb) | Smoke Bomb cancels every wind-up in the pack, a boss's too. | boss, wipes |
+| Chain Fire (Hudzor, Fire) | Fire splashes: the enemies beside its target take half its damage. | clear |
+| Cold Bolt (Hudzor, Bolt) | Bolt deals double to an enemy under half health. | clear |
+| Brand (relic, Frost) | The next skill that hits Frost's target deals double. | clear |
+| Judgment (Arkbishop, Ward) | Ward also blocks one Smash or EXECUTE on its hero. | boss, wipes |
+| Two Hands (Arkbishop, Smite) | Once a fight, the first hero who would go down stays at 1 health, and Smite heals him at once. | wipes |
+| Jackpot (loud) | Every elite drops an epic for the rest of this run. | items |
+| The Great Bell (relic, loud) | Every boss and every elite drops two more items this run. | items |
+| Pyre (relic, loud) | Every kill sets the enemies beside it burning for 20% of their max health over 3 s. | clear |
+
+- **Hard Freeze** is measured on boss fights first; under 8% there, it is cut.
+- **A ceiling:** no single card cuts a boss fight by more than 25% (C7 stays 2 to 3 tries); over it, its number comes down.
+- **The Tuesday pool after this** (skill 1 only): Dutch 2, Hixx 3, Hudzor 3, Arkbishop 3, plus won relics.
+- **Paweł decided (19:10), her checks (R3):** after a night's 3rd loud card, offers show no loud card until morning; the slot takes a
+  normal card. Before that, one of three is always loud.
+
 ## 6. Loud cards
 
 Always one of the three: a crimson frame, a crimson strip at the foot (**SHE HEARD** / "She comes to check."). About twice a normal
 card's gain. Taking one starts a real peek visit, never a fake-out; her footsteps start when the cards close. No Noise. From the
 living room, kitchen or bedroom: now; already on her way or at your door: a second check after this visit; in the shower or the
 bath: as soon as she's out; asleep: a woken peek. Cards: Break the Reliquary, Raid Call, Blood Frenzy, Jackpot (its check is a chat).
+**The night's cap (RP9):** after a night's `RP_LOUD_CAP` (3) loud cards, the loud slot draws a normal card (hero or loot, the cap
+rules as for the second slot) until morning. The count is the night's, across its runs; the next night starts at 0.
 
 ## 7. Boss relics
 
@@ -306,3 +343,13 @@ up), sets (set pieces, up). A normal card 8 to 20%, a loud card 15 to 40%.
 - **Per-run or per-boss gains:** Jackpot (one epic a run), The Great Bell (a boss a run), Pyre (crits are rare outside Backstab).
 - **Set Hunter** moves set pieces +77% but they are 0.6 a run: items don't move. A rarity-share card can't be read on items.
 - The flagged cards keep their numbers (the tried values are in the table); none was raised past what it already was.
+
+### RP9, 0.312.0 (#436): the loud cap
+
+- `n.rpLoud` counts the night's loud cards taken (a relic's loud card too); `loudOpen()` is the loud slot's switch: at `RP_LOUD_CAP` (3)
+  the slot draws what the second slot draws (a hero card of the pair, or two different heroes before it is set, or a loot card). Rerolls
+  too. The night is a new state each night, so morning resets it.
+- `test/picks.ts`: a bot that takes every loud card over six runs in one night gets 3; before the cap every offer holds one, after it none
+  (57 offers), every offer still three cards and the pair kept; a reroll after the cap; the next night's offers have it again.
+- **R3 (the board, good and no-card bots, 7 nights):** 2.8 checks a night, max 3 (0.310.0: 5.7). Catches 0 with and without cards. R1, R2 PASS.
+- Seeded sims: Monday byte for byte the same; the 3-night run's Wednesday: her visits 10 -> 5, depth 8 -> 9, gold 1,295 -> 2,020, runs 7 -> 8.

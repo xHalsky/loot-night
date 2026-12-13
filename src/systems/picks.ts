@@ -69,6 +69,8 @@ export function cardPool(r: RunPicks): CardDef[] {
 }
 /** The loud slot is on (RP3). */
 const LOUD_ON = true;
+/** RP9 (Paweł 2026-12-13): the loud slot holds a loud card until the night's RP_LOUD_CAP-th is taken; then a normal card until morning. */
+export const loudOpen = () => LOUD_ON && (S.g.night?.rpLoud ?? 0) < T.RP_LOUD_CAP;
 /** The run's pair (RP2): the heroes of the hero cards taken, in order; set once there are two. */
 export function runPair(r: RunPicks): string[] {
   const out: string[] = [];
@@ -89,7 +91,7 @@ function makeOffer(r: RunPicks): string[] {
   draw(heroOk);
   const h0 = CARD_BY_ID[out[0]]?.hero;
   draw(c => (heroOk(c) && (set || c.hero !== h0)) || c.kind === 'loot');
-  if (LOUD_ON) draw(c => c.kind === 'loud'); else draw(c => (heroOk(c) && (set || !out.some(id => CARD_BY_ID[id].hero === c.hero))) || c.kind === 'loot');
+  if (loudOpen()) draw(c => c.kind === 'loud'); else draw(c => (heroOk(c) && (set || !out.some(id => CARD_BY_ID[id].hero === c.hero))) || c.kind === 'loot');   // RP9: after the night's cap, a normal card
   r.offers++;
   plog('rp_offer', { cards: out.join(','), n: r.offers });
   return out;
@@ -161,6 +163,7 @@ export function takeCard(i: number): string | null {
   if (id === 'tally') r.kills = 0;
   const c = CARD_BY_ID[id];
   if (c.kind === 'loud') {   // RP3: he whoops at the screen; she heard it and comes to check (a real visit once the cards close; never Noise)
+    N().rpLoud = (N().rpLoud ?? 0) + 1;   // RP9: the night's count
     (N().rpChecks ??= []).push(id === 'jackpot' ? 'chat' : 'peek');
     tut('rpLoud');
     if (id === 'jackpot') jackpotDrop();

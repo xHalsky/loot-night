@@ -196,6 +196,34 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
   S.g.realLifeOff = true;
 }
 
+// ---- RP9 (Paweł 2026-12-13 19:10): after a night's 3rd loud card, no loud card until morning; the slot takes a normal card
+{
+  night(1); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';
+  const kind = (id: string) => CARDS.find(c => c.id === id)!.kind;
+  let louds = 0, before = 0, beforeLoud = 0, after = 0, afterLoud = 0, short = 0, badPair = 0;
+  for (let run = 0; run < 6; run++) {   // several runs in one night: the count is the night's, not the run's
+    startRun(1); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg'; const r = rp(); r.dice = run * 5 + 3; r.waiting = r.earned = T.RP_MAX;
+    for (let k = 0; k < T.RP_MAX; k++) {
+      if (!r.open && !openPicks()) break; const o = r.offer!;   // after a pick the next offer is already up
+      if (louds < T.RP_LOUD_CAP) { before++; if (o.some(id => kind(id) === 'loud')) beforeLoud++; }
+      else { after++; if (o.some(id => kind(id) === 'loud')) afterLoud++; if (o.length < 3) short++;
+        const pair = runPair(r); if (pair.length >= 2 && o.some(id => kind(id) === 'hero' && !pair.includes(CARDS.find(c => c.id === id)!.hero!))) badPair++; }
+      const li = o.findIndex(id => kind(id) === 'loud');
+      if (li >= 0) { takeCard(li); louds++; } else takeCard(0);
+    }
+    bankRun();
+  }
+  ok(louds === T.RP_LOUD_CAP && N().rpLoud === T.RP_LOUD_CAP, `a bot that takes every loud card gets ${T.RP_LOUD_CAP} in a night (${louds}; the night counts ${N().rpLoud})`);
+  ok(beforeLoud === before && before > 0, `before the cap every offer holds a loud card (${beforeLoud} of ${before})`);
+  ok(after > 20 && afterLoud === 0 && !short, `after it no offer holds one, and every offer still has three cards (${after} offers, ${afterLoud} loud, ${short} short)`);
+  ok(!badPair, 'the slot\'s normal card keeps the two-hero cap');
+  // a reroll after the cap: no loud card either
+  startRun(1); N().location = 'dungeon'; N().phase = 'walk'; { const r = rp(); r.waiting = r.earned = 2; openPicks(); rerollPick(); ok(!r.offer!.some(id => kind(id) === 'loud'), 'a reroll after the cap draws no loud card'); }
+  // morning: the next night's offers have their loud card again
+  night(2); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg'; startRun(1);
+  { const r = rp(); r.waiting = r.earned = 1; openPicks(); ok(!N().rpLoud && r.offer!.some(id => kind(id) === 'loud'), 'the next night starts at 0: the loud card is back'); }
+}
+
 // ---- RP4: the bosses' relics: one of the ones not won, on the floor map after his still; in the pool for good
 {
   night(0); travelToDungeon(); const n = N(); S.g.relics = []; S.g.relicWait = [];

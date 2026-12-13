@@ -391,6 +391,7 @@ export interface Night {
   afterglow?: { t: number; dps: number } | null;   // run picks' Afterglow: the floor burning after Cataclysm (seconds left, the burn an enemy stepping up takes)
   frenzy?: number[];              // run picks' Blood Frenzy: each kill's stack, seconds left
   lsTaken?: number;               // run picks' To the Last: damage the party took during this Last Stand
+  rpLoud?: number;                // run picks' loud cards taken this night (RP9: at RP_LOUD_CAP the loud slot draws a normal card)
   rpChecks?: ('peek' | 'chat')[];   // run picks' loud cards: she heard; each one a check of hers, coming once she can (systems/picks.ts)
   fightKills?: number;            // kills this fight (Gaol Bell)
   rpAuto?: Record<string, number>;   // run picks: auto attacks counted for Measured Blows and Cold Bolt (by hero)
