@@ -221,7 +221,7 @@ function castAbility(h: Hero, slot: number, manual = false) {
   if (snd) sfx.skill(snd); else sfx.duck('skill');   // #192: the ones heard in their blows dip the music too
   const A = ABILITIES[h.id][slot];
   if (h.id === 'knight' && slot === 1) {
-    n.taunt = A.dur!; vfx('taunt', me, undefined, 0.7); toast(`${heroLabel(h.id)}: TAUNT`, '#6aa8ff');
+    n.taunt = A.dur!; n.rallyBy = []; vfx('taunt', me, undefined, 0.7); toast(`${heroLabel(h.id)}: TAUNT`, '#6aa8ff');
     if (setOn('knight', 'ironwake', 3)) healHero(h, maxHp(h) * T.SET_IRONWAKE_HEAL);   // Ironwake, three pieces
     n.enemies.filter(e => e.hp > 0).forEach(e => mark(e, 'taunted', A.dur!));
     if (cardOn('turnkeysChain')) dragToFront();   // run picks: Turnkey's Chain (the Gaoler's relic)
@@ -267,6 +267,7 @@ function castAbility(h: Hero, slot: number, manual = false) {
       const dealt = firedHit[e.uid] = hitEnemy(e, st.atk * A.power! * mult * m * (1 + heroFx(h, 'fireDmg')) * (rule('mage', 'inferno') ? 1 + T.RULE_INFERNO_DMG : 1), st.crit, 'fire', me);
       if (rule('mage', 'wildfire') && e.hp > 0) { const sec = T.RULE_WILDFIRE_SEC * (1 + heroFx(h, 'elemDur')); e.burn = sec; e.burnDps = dealt * T.RULE_WILDFIRE / sec; }   // Wildfire
       if (cardOn('toll') && e.hp > 0) e.stunned = Math.max(e.stunned, 1);   // run picks: Toll (the Bellringer's relic)
+      if (cardOn('kindling') && e.hp > 0) e.kindle = T.RP_KINDLING_SEC;   // run picks: Kindling (RP7)
     });
     if (cardOn('chainFire')) for (const e of hit.filter(x => x.hp <= 0)) for (const nb of besideOf(e)) { hitEnemy(nb, firedHit[e.uid] ?? 0, 0, 'fire', enemyCenter(e)); }   // run picks: Chain Fire (one burst a kill, no chain)
     for (const k of Object.keys(firedHit)) delete firedHit[Number(k)];
@@ -287,6 +288,7 @@ function castAbility(h: Hero, slot: number, manual = false) {
   if (h.id === 'healer' && slot === 1) {
     aliveHeroes().forEach(x => { const over = healHero(x, (st.atk * A.power! + A.flat!) * healPow(h) * (rule('healer', 'greaterMend') ? 1 + T.RULE_GREATER_MEND : 1)); if (over > 0 && cardOn('overflow')) x.shield = Math.min(maxHp(x) * T.RP_OVERFLOW_CAP, (x.shield ?? 0) + over); });   // run picks: Overflow
     if (rule('healer', 'sanctuary')) n.sanctuary = T.RULE_SANCTUARY_SEC;   // Sanctuary
+    if (cardOn('quickening')) aliveHeroes().forEach(x => { for (const k of [1, 2]) if (!(x === h && k === slot)) x.cd[k] = Math.max(0, (x.cd[k] ?? 0) - T.RP_QUICKEN_SEC); });   // run picks: Quickening (RP7; never Mend's own)
     if (legendOn('ashchoir')) clearDebuffs();   // Ash Choir
     return;
   }
@@ -379,6 +381,8 @@ function hitEnemy(e: Enemy, raw: number, crit: number, kind: VfxKind = 'slash', 
   let dmg = Math.max(1, Math.round(raw * rand(0.9, 1.1) - e.armor * 0.5));
   if (n.lastStand > 0 && cardOn('hollowBones')) dmg *= 2;   // run picks: Hollow Bones (the Bellringer's relic)
   if (n.smoke > 0 && cardOn('confession')) dmg = Math.round(dmg * 1.3);   // run picks: Confession (the Inquisitor's relic)
+  if (e.sunder) dmg = Math.round(dmg * (1 + e.sunder));   // run picks: Sunder (RP7)
+  if (e.kindle! > 0) dmg = Math.round(dmg * (1 + T.RP_KINDLING_PCT));   // run picks: Kindling (RP7)
   if (isCrit) { dmg = Math.round(dmg * (2 + heroFx(attacker ?? undefined, 'critDmg'))); if ((!loudOnce || !critHeard) && n.cond !== 'silent') n.noise += T.NOISE_CRIT; critHeard = true; }   // Deadly (tree): crits hit harder
   if (e.shield) dmg = Math.max(1, Math.round(dmg * T.SHIELD_TAKEN));
   if (e.per) {   // a swarm: one body per single hit; Fire hits every body
@@ -495,7 +499,8 @@ function updateStrike(h: Hero, dt: number) {
   const stab = (k: 1 | 2) => {
     if (!e) return;
     attacker = h; statSrc = 'rogue:Backstab'; hitAs = k === 1 ? 'bs_stab1' : 'bs_stab2';
-    hitEnemy(e, s.raw * s.m, 1000, k === 1 ? 'stab1' : 'stab2', undefined);   // always a crit
+    const cut = hitEnemy(e, s.raw * s.m, 1000, k === 1 ? 'stab1' : 'stab2', undefined);   // always a crit
+    if (cut > 0 && e.hp > 0 && cardOn('deepCut')) { const left = (e.bleed ?? 0) > 0 ? (e.bleedDps ?? 0) * e.bleed! : 0; e.bleed = T.RP_DEEPCUT_SEC; e.bleedDps = (left + cut * T.RP_DEEPCUT_PCT) / T.RP_DEEPCUT_SEC; }   // run picks: Deep Cut (RP7)
     hitAs = null;
     if (k === 1 && e.hp > 0 && cardOn('markedForDeath')) mark(e, 'marked', T.RP_MARKED_SEC);   // run picks: Marked for Death
     if (k === 1 && s.m > 1 && cardOn('cellKey')) { const x = (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x; rollBattleDrops(N().floor, { count: 1, at: [x] }); }   // run picks: Cell Key (the Gaoler's relic): a Staggered one breaks open
@@ -541,6 +546,10 @@ function heroAct(h: Hero, skill = false) {
   // Auto attack (slot 0).
   if (h.id === 'healer') {
     const hurt = aliveHeroes().filter(x => x.hp < maxHp(x) * T.HEALER_AUTO_HEAL_BELOW).sort((a, b) => a.hp / maxHp(a) - b.hp / maxHp(b))[0];
+    if (hurt && cardOn('twoHands')) {   // run picks: Two Hands (RP7): the heal on the two most hurt, a share each
+      const amt = (st.atk * 1.6 + 8) * healPow(h) * T.RP_TWOHANDS_PCT, second = aliveHeroes().filter(x => x !== hurt && x.hp < maxHp(x)).sort((a, b) => a.hp / maxHp(a) - b.hp / maxHp(b))[0];
+      sfx.healOne(); healHero(hurt, amt); if (second) healHero(second, amt); return;
+    }
     if (hurt) { sfx.healOne(); healHero(hurt, (st.atk * 1.6 + 8) * healPow(h)); return; }
   }
   const target = h.id === 'mage' ? weakestEnemy() : frontEnemy();
@@ -551,6 +560,15 @@ function heroAct(h: Hero, skill = false) {
     if (next) hitEnemy(next, st.atk * mult, st.crit, 'bolt', enemyCenter(target), skill);
   }
   if (h.id === 'healer' && target.hp > 0) mark(target, 'judged');
+  autoCards(h, target);
+}
+/** Run picks' auto attack cards (RP7): Measured Blows (every so many Slashes Stagger), Sunder (each Stab's share), Cold Bolt (every so
+ *  many Bolts Chill). Counted per hero for the run's fights. */
+function autoCards(h: Hero, target: Enemy) {
+  const n = N(), count = () => { const c = (n.rpAuto ??= {}); return (c[h.id] = (c[h.id] ?? 0) + 1); };
+  if (h.id === 'knight' && cardOn('measuredBlows') && count() % T.RP_MEASURED_EVERY === 0 && target.hp > 0) mark(target, 'stagger');
+  if (h.id === 'rogue' && cardOn('sunder') && target.hp > 0) target.sunder = Math.min(T.RP_SUNDER_MAX, (target.sunder ?? 0) + T.RP_SUNDER_PER);
+  if (h.id === 'mage' && cardOn('coldBolt') && count() % T.RP_COLDBOLT_EVERY === 0 && target.hp > 0) mark(target, 'chill', chillSec());
 }
 
 function enemyAct(e: Enemy) {
@@ -607,6 +625,7 @@ function attackHero(e: Enemy, atk: number) {
   martyr(target, dmg, maxHp);   // Martyr (the priest at the front, #318): his hit heals the others; he was up when it landed
   hurtHero(target, dmg);
   if (n.ward > 0 && e.hp > 0 && cardOn('judgment')) mark(e, 'judged');   // run picks: Judgment
+  if (target === knight && n.taunt > 0 && cardOn('rallyCry') && !(n.rallyBy ??= []).includes(e.uid)) n.rallyBy.push(e.uid);   // run picks: Rally Cry (RP7)
   reflect(e, dmg);
   if (target === knight && n.taunt > 0 && e.marks?.taunted! > 0 && legendOn('tithe')) {   // The Tithe
     const g = T.LEGEND_TITHE_GOLD * n.floor; gainGold(g); floatText(enemyCenter(e).x, enemyNumY(e) + 8, `+${g}g`, '#f2b84b');
@@ -783,6 +802,7 @@ function dots(dt: number) {
     if (e.hp <= 0) continue;
     let d = choke;
     if (e.burn! > 0) { e.burn! -= dt; d += e.burnDps ?? 0; if (e.burn! <= 0) { e.burn = 0; e.burnDps = 0; } }
+    if (e.bleed! > 0) { e.bleed! -= dt; d += e.bleedDps ?? 0; if (e.bleed! <= 0) { e.bleed = 0; e.bleedDps = 0; } }   // run picks' Deep Cut
     if (d > 0) e.hp -= d * dt;
   }
 }
@@ -803,6 +823,7 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
   if (n.ward > 0 && setOn('healer', 'dawnward', 3)) for (const h of aliveHeroes()) h.hp = Math.min(maxHp(h), h.hp + maxHp(h) * T.SET_DAWNWARD_REGEN * dt);   // Dawnward, three pieces
   for (const e of n.enemies) {
     e.flash = Math.max(0, e.flash - dt);
+    if (e.kindle! > 0) e.kindle = Math.max(0, e.kindle! - dt);   // run picks' Kindling
     if (e.marks) for (const k of Object.keys(e.marks) as MarkId[]) { e.marks[k]! -= dt; if (e.marks[k]! <= 0) delete e.marks[k]; }
   }
   // Real time (#52, 1.2): each unit attacks every BASE_ATTACK_SEC x 10 / speed seconds (atb is the progress, 0..100).

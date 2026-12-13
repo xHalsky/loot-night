@@ -249,6 +249,7 @@ export function updateDungeon(realDt: number) {
       }
       if (!n.goblin && ((cardOn('goblinsScent') && (boss || n.enemies.some(e => e.elite))) || n.floorMap === 'goblin' || chance(T.GOBLIN_CHANCE * (n.goodDog > 0 ? T.GOOD_BOY_GOBLIN : 1)))) { spawnGoblin(); partySay('GOBLIN'); toast('A LOOT GOBLIN!', '#f2b84b'); sfx.goblin(); }
       n.battleIdx++;
+      if (n.battleIdx >= T.BATTLES_PER_FLOOR && cardOn('deepPockets')) rollBattleDrops(n.floor, { count: T.RP_DEEP_POCKETS, at: [ENEMY_SLOTS[MID_SLOT].x + 24] });   // run picks: Deep Pockets (RP7): the floor's last pack leaves one more
       n.phase = 'walk'; n.phaseT = 0; n.linger = T.LOOT_LINGER_SEC;   // the party stays while the loot lies there (#190)
     } else if (r === 'wipe') wipe();
   } else if (n.phase === 'enter') {   // the floor stands still while the party comes in by its door (#210, #211)

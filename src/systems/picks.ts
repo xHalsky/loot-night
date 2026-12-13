@@ -215,6 +215,13 @@ export function twisted(hero: string, slot: number): boolean {
 }
 
 // ---- effects that live here (the rest sit where their skill or rule is: systems/battle.ts, loot.ts, dungeon.ts)
+/** Rally Cry (RP7): Taunt ended; every hero heals a share of max health for each enemy that hit Dutch during it, at most RP_RALLY_MAX. */
+export function tauntEnds() {
+  const n = N(), k = n.rallyBy?.length ?? 0; n.rallyBy = [];
+  if (!k || !cardOn('rallyCry')) return;
+  const share = Math.min(T.RP_RALLY_MAX, T.RP_RALLY_PER * k);
+  for (const h of S.g.heroes) if (!h.downed) h.hp = Math.min(maxHp(h), h.hp + Math.round(maxHp(h) * share));
+}
 /** To the Last: Last Stand ended; the party heals half the damage it took during it. */
 export function lastStandEnds() {
   const n = N(), took = n.lsTaken ?? 0; n.lsTaken = 0;

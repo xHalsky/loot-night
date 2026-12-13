@@ -9,6 +9,7 @@ import { owns } from './tree';
 import { tutDid } from './tutorial';
 import { PACE } from './pacing';
 import { partySay } from './party';
+import { cardOn } from './picks';   // run picks' Gilded Floors (RP7)
 
 // Gold on the floor (#219; Paweł, 2026-12-01: "I want the feeling that Diablo 1's gold pickup was"). A kill leaves a
 // pile of coins now and then (an elite or a boss always), bigger the tougher the enemy and the deeper the floor, in
@@ -31,7 +32,7 @@ export function goldFor(e: Enemy, floor: number): number {
 export function dropGold(e: Enemy) {
   const n = N();
   if (!e.boss && !e.elite && !chance(T.GOLD_DROP_CHANCE)) return;
-  const amount = goldFor(e, n.floor), x = (ENEMY_SLOTS[e.slot]?.x ?? 200) - 9 + rand(-4, 4);
+  const amount = Math.round(goldFor(e, n.floor) * (cardOn('gildedFloors') ? T.RP_GILDED_MULT : 1)), x = (ENEMY_SLOTS[e.slot]?.x ?? 200) - 9 + rand(-4, 4);
   n.floorGold.push({ id: ++seq, x, amount, t: 0 }); partySay('GOLD');
   PACE.goldPiles++;
   sfx.aoj(pileOf(amount) === 2 ? 'goldhoard' : 'golddrop');   // the coins landing on the stone

@@ -1,4 +1,8 @@
 import type { HeroId } from '../core/state';
+import { T } from '../config/tuning';
+
+const pc = (v: number) => `${Math.round(v * 100)}%`;
+const ordinal = (k: number) => (k === 2 ? 'second' : k === 3 ? 'third' : k === 4 ? 'fourth' : k === 5 ? 'fifth' : `${k}th`);
 
 // Run picks (docs/design/run-picks.md; Paweł 2026-12-11): the cards a pick offers. Each names one skill or one loot rule and
 // changes how it plays, never its numbers. Names and words are placeholders (Paweł rewrites them). A card's `fx` is its own
@@ -34,10 +38,21 @@ export const CARDS: CardDef[] = [
   { id: 'overflow', name: 'Overflow', kind: 'hero', hero: 'healer', slot: 1, text: "Mend's healing past full health becomes a shield that soaks the same.", like: ['greaterMend', 'sanctuary', 'ashchoir'] },
   { id: 'judgment', name: 'Judgment', kind: 'hero', hero: 'healer', slot: 2, text: 'Enemies that hit a warded hero are Judged.', like: ['retribution', 'aegis'] },
   { id: 'dawnbreak', name: 'Dawnbreak', kind: 'hero', hero: 'healer', slot: 3, text: 'Miracle also stuns every enemy for 2 s.', like: ['vigil'] },
+  // ---- RP7 (spec §5b): one per auto attack (slot 0) and a second per skill 1, so every hero has three cards that fit from Tuesday
+  { id: 'measuredBlows', name: 'Measured Blows', kind: 'hero', hero: 'knight', slot: 0, text: `Every ${ordinal(T.RP_MEASURED_EVERY)} Slash Staggers the front enemy.`, like: ['concussion', 'lantern'] },
+  { id: 'rallyCry', name: 'Rally Cry', kind: 'hero', hero: 'knight', slot: 1, text: `When Taunt ends, every hero heals ${pc(T.RP_RALLY_PER)} of max health for each enemy that hit Dutch during it, at most ${pc(T.RP_RALLY_MAX)}.`, like: ['holdTheLine', 'thorns', 'tithe'] },
+  { id: 'sunder', name: 'Sunder', kind: 'hero', hero: 'rogue', slot: 0, text: `Each Stab makes its target take ${pc(T.RP_SUNDER_PER)} more damage, up to ${pc(T.RP_SUNDER_MAX)}, until it dies.`, like: ['keenEye', 'deadly'] },
+  { id: 'deepCut', name: 'Deep Cut', kind: 'hero', hero: 'rogue', slot: 1, text: `Backstab's stabs leave the target bleeding for ${pc(T.RP_DEEPCUT_PCT)} of their damage over ${T.RP_DEEPCUT_SEC} s.`, like: ['ambush', 'shiv', 'widow'] },
+  { id: 'coldBolt', name: 'Cold Bolt', kind: 'hero', hero: 'mage', slot: 0, text: `Every ${ordinal(T.RP_COLDBOLT_EVERY)} Bolt Chills its target.`, like: ['stormcoil', 'frostbinder'] },
+  { id: 'kindling', name: 'Kindling', kind: 'hero', hero: 'mage', slot: 1, text: `Enemies Fire hits take ${pc(T.RP_KINDLING_PCT)} more damage from everyone for ${T.RP_KINDLING_SEC} s.`, like: ['inferno', 'pyromancy', 'wildfire'] },
+  { id: 'twoHands', name: 'Two Hands', kind: 'hero', hero: 'healer', slot: 0, text: `Smite's heal lands on the two most hurt heroes, ${pc(T.RP_TWOHANDS_PCT)} each.`, like: ['grace', 'mercy'] },
+  { id: 'quickening', name: 'Quickening', kind: 'hero', hero: 'healer', slot: 1, text: `Mend also takes ${T.RP_QUICKEN_SEC} s off each healed hero's skill cooldowns.`, like: ['faith', 'clarity', 'ashchoir'] },
   // ---- the loot cards
   { id: 'eliteBlood', name: 'Elite Blood', kind: 'loot', text: 'Elites drop twice the items for the rest of this run.', like: ['elitePack'] },
   { id: 'tally', name: 'Tally', kind: 'loot', text: 'Every 20th kill this run drops a rare or better.' },
   { id: 'goblinsScent', name: "Goblin's Scent", kind: 'loot', text: 'A loot goblin shows up after every boss and every elite pack.', like: ['goblinDen', 'goodBoy'] },
+  { id: 'deepPockets', name: 'Deep Pockets', kind: 'loot', text: `Each floor you clear this run drops ${T.RP_DEEP_POCKETS === 1 ? 'one more item' : `${T.RP_DEEP_POCKETS} more items`} when its last pack falls.`, like: ['deepChest'] },
+  { id: 'gildedFloors', name: 'Gilded Floors', kind: 'loot', text: `Gold piles are ${T.RP_GILDED_MULT === 2 ? 'twice' : `${T.RP_GILDED_MULT} times`} as big this run.`, like: ['cutpurse'] },
   { id: 'setHunter', name: 'Set Hunter', kind: 'loot', text: 'Set pieces drop twice as often this run.' },
   // ---- the loud cards (§6): about twice the gain, and she comes to check
   { id: 'reliquary', name: 'Break the Reliquary', kind: 'loud', text: 'Every pack drops a rare or better for the rest of this run.' },

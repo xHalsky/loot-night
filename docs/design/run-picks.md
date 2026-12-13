@@ -78,6 +78,25 @@ card (slot 0) and skill 1 always, skill 2 and the ultimate once bought in the tr
 in town only, so what fits can't change inside a run. A reroll draws from the same pool; the no-dead-pick fallback stays inside it. A
 boss's relic choice shows only his relics that fit; one for a skill not bought waits for a later kill (no empty choice).
 
+**Ten more cards (RP7)**, so every hero has three cards that fit from Tuesday (his auto attack's and two on skill 1); an early run's pool (the
+pair's 6, 6 loot cards, the loud ones) is more than `RP_MAX`. Names and words are placeholders. Numbers `RP_*` in tuning.ts (the cards'
+words read them):
+
+| For | Skill | Card | Does |
+|---|---|---|---|
+| Dutch | Slash (auto) | Measured Blows | Every third Slash Staggers the front enemy. |
+| Dutch | Taunt | Rally Cry | When Taunt ends, every hero heals 4% of max health for each enemy that hit Dutch during it, at most 20%. |
+| Hixx | Stab (auto) | Sunder | Each Stab makes its target take 3% more damage, up to 30%, until it dies. |
+| Hixx | Backstab | Deep Cut | Backstab's stabs leave the target bleeding for 40% of their damage over 4 s. |
+| Hudzor | Bolt (auto) | Cold Bolt | Every third Bolt Chills its target. |
+| Hudzor | Fire | Kindling | Enemies Fire hits take 15% more damage from everyone for 4 s. |
+| Arkbishop | Smite (auto) | Two Hands | Smite's heal lands on the two most hurt heroes, 70% each. |
+| Arkbishop | Mend | Quickening | Mend also takes 1.5 s off each healed hero's skill cooldowns. |
+| Loot | | Deep Pockets | Each floor you clear this run drops one more item when its last pack falls. |
+| Loot | | Gilded Floors | Gold piles are twice as big this run. |
+
+An auto attack card has no skill well, so no moss dot: the bar's mark and its tooltip show it.
+
 ## 6. Loud cards
 
 Always one of the three: a crimson frame, a crimson strip at the foot (**SHE HEARD** / "She comes to check."). About twice a normal
@@ -205,3 +224,18 @@ of the times it's offered, none over 60%. The playtest log: each offer, the pick
 - **My call (a flag):** the relic choice follows the rule too, so a boss whose remaining relics all need a skill not bought offers no choice
   that time; they come at a later kill once the skill is bought. A Tuesday Gaoler kill is unaffected (Turnkey's Chain and Cell Key are
   skill 1, Gaol Bell loud).
+
+### RP7, 0.309.0 (#433): ten new cards
+
+- The ten cards of §5b, each its own id and effect: `autoCards` in `systems/battle.ts` (Measured Blows and Cold Bolt count each hero's
+  auto attacks; Sunder stacks on the Stab's target, read in `hitEnemy` with Kindling), Deep Cut's bleed in `dots`, Two Hands in the
+  Priest's auto heal, Quickening in Mend, Rally Cry counted in `attackHero` and paid in `tauntEnds` (`systems/picks.ts`, from the night's
+  Taunt timer), Deep Pockets on the floor's last victory (`systems/dungeon.ts`), Gilded Floors in `dropGold`. Numbers `RP_*` in tuning.ts;
+  the cards' words are built from them. `test/picks.ts`: each effect, and the no-repeat check over 39 cards.
+- **My calls:** Sunder sits on the Stab's target (the front enemy, as the Stab hits); Quickening never shortens Mend's own cooldown (it would
+  feed itself) and touches skills 1 and 2, not the ultimate's charge; Two Hands' second hero is the next most hurt below full health; Rally Cry
+  counts each enemy once a Taunt and normal hits only (a taunted Smash or EXECUTE has its own share); Deep Cut's bleed adds up across the two
+  stabs (the rest of the first carries into the second's 4 s); Deep Pockets' item drops where the last pack fell, not at the door (the words
+  say so: "when its last pack falls"; the spec's "at its door" would need a drop the party walks past later).
+- The card bot's priority gains them (Quickening, Rally Cry and Two Hands after the boss answers; the auto attack and Fire ones after Chain
+  Fire; the two loot cards among the loot).

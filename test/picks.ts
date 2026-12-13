@@ -11,6 +11,8 @@ import { startNight } from '../src/systems/night';
 import { travelToDungeon } from '../src/systems/dungeon';
 import { updateBattle, spawnBattle, queueAbility } from '../src/systems/battle';
 import { updateMeters } from '../src/systems/meters';
+import { updateDungeon } from '../src/systems/dungeon';
+import { dropGold } from '../src/systems/gold';
 import { step } from '../src/core/loop';
 import { startRun, bankRun, loseRun } from '../src/systems/run';
 import { rpKill, openPicks, closePicks, takeCard, skipPick, rerollPick, picksHold, cardOn, runBarView, cardsView, rpNeed, cardPool, runPair, updateLoudChecks, updatePicks, relicDue, takeRelic } from '../src/systems/picks';
@@ -254,5 +256,52 @@ const alive = () => N().enemies.filter(e => e.hp > 0);
   ok(N().enemies.some(e => e.marks?.judged! > 0), 'Brand: Frost Judges its target');
   give('gaolBell'); fight(3); const fl0 = N().floorLoot.length; const e = N().enemies.find(x => x.hp > 0)!; e.hp = 0; const r0 = Math.random; Math.random = () => 0.99; updateBattle(1 / 60); Math.random = r0;
   ok(N().floorLoot.length > fl0, 'Gaol Bell: the first kill in a fight drops an item'); }
+// ---- RP7: the ten new cards' effects
+{
+  night(1); travelToDungeon(); const give = (id: string) => { rp().taken.push(id); };
+  const kn = heroById('knight')!, rg = heroById('rogue')!, mg = heroById('mage')!, pr = heroById('healer')!;
+  const big = () => { fight(3); for (const e of N().enemies) { e.hp = e.maxHp = 99999; e.armor = 0; e.atb = -1e9; e.stunned = 0; e.enter = 0; e.marks = {}; } for (const h of S.g.heroes) { h.atb = -1e9; h.cd = h.cd.map(() => 99); h.strike = undefined; } N().tired = 0; };
+  const swing = (h: typeof kn) => { h.atb = 100; updateBattle(1 / 600); h.atb = -1e9; };
+  const front = () => N().enemies.find(e => e.hp > 0)!;
+  // Measured Blows: every third Slash Staggers the front enemy
+  big(); give('measuredBlows'); swing(kn); swing(kn); const st2 = !!front().marks?.stagger; swing(kn);
+  ok(!st2 && !!front().marks?.stagger, `Measured Blows: the ${T.RP_MEASURED_EVERY}rd Slash Staggers the front enemy, not before`);
+  // Sunder: each Stab adds its share on its target, capped
+  big(); give('sunder'); swing(rg); swing(rg);
+  ok(Math.abs((front().sunder ?? 0) - 2 * T.RP_SUNDER_PER) < 1e-9, `Sunder: two Stabs, ${front().sunder} more damage taken`);
+  for (let i = 0; i < 30; i++) swing(rg); ok(Math.abs(front().sunder! - T.RP_SUNDER_MAX) < 1e-9, 'Sunder: capped');
+  // Cold Bolt: every third Bolt Chills its target
+  big(); give('coldBolt'); swing(mg); swing(mg); const ch2 = N().enemies.some(e => e.marks?.chill! > 0); swing(mg);
+  ok(!ch2 && N().enemies.some(e => e.marks?.chill! > 0), 'Cold Bolt: the third Bolt Chills, not before');
+  // Two Hands: Smite's heal on the two most hurt, a share each
+  big(); give('twoHands'); kn.hp = Math.round(maxHp(kn) * 0.3); rg.hp = Math.round(maxHp(rg) * 0.4); const k0 = kn.hp, r0 = rg.hp; swing(pr);
+  ok(kn.hp > k0 && rg.hp > r0, `Two Hands: both healed (${k0} -> ${kn.hp}, ${r0} -> ${rg.hp})`);
+  // Kindling: Fire's targets take more for a while
+  big(); give('kindling'); mg.cd[1] = 0; queueAbility(S.g.heroes.indexOf(mg), 1);
+  ok(N().enemies.filter(e => e.hp > 0).every(e => e.kindle === T.RP_KINDLING_SEC), 'Kindling: every enemy Fire hit is kindled');
+  // Quickening: Mend takes seconds off the others' cooldowns, never its own
+  big(); give('quickening'); for (const h of S.g.heroes) h.cd = [0, 5, 5, 0]; pr.cd[1] = 0; queueAbility(S.g.heroes.indexOf(pr), 1);
+  ok(kn.cd[1] === 5 - T.RP_QUICKEN_SEC && kn.cd[2] === 5 - T.RP_QUICKEN_SEC && pr.cd[2] === 5 - T.RP_QUICKEN_SEC && pr.cd[1] > 5, `Quickening: ${T.RP_QUICKEN_SEC} s off each healed hero's skills; Mend's own untouched (${pr.cd[1].toFixed(1)})`);
+  // Deep Cut: Backstab's stabs leave a bleed
+  big(); give('deepCut'); rg.cd[1] = 0; queueAbility(S.g.heroes.indexOf(rg), 1); for (let i = 0; i < 120 && !N().enemies.some(e => e.bleed! > 0); i++) updateBattle(1 / 60);
+  const bl = N().enemies.find(e => e.bleed! > 0);
+  ok(!!bl && bl.bleed! > 0 && bl.bleedDps! > 0, `Deep Cut: the stabbed enemy bleeds (${bl?.bleedDps?.toFixed(1)} a second)`);
+  // Rally Cry: Taunt ends, every hero heals a share per enemy that hit Dutch
+  big(); give('rallyCry'); kn.cd[1] = 0; queueAbility(S.g.heroes.indexOf(kn), 1); N().rallyBy = [1, 2]; for (const h of S.g.heroes) h.hp = Math.round(maxHp(h) * 0.5);
+  const hp0 = S.g.heroes.map(h => h.hp); N().taunt = 0.001; updateMeters(0.01);
+  ok(S.g.heroes.every((h, i) => h.hp - hp0[i] === Math.round(maxHp(h) * 2 * T.RP_RALLY_PER)), `Rally Cry: two enemies hit him, every hero +${2 * T.RP_RALLY_PER * 100}%`);
+  big(); N().taunt = 0; kn.cd[1] = 0; queueAbility(S.g.heroes.indexOf(kn), 1); const e0 = N().enemies.find(e => e.hp > 0)!; e0.atb = 100; e0.wind = 0; updateBattle(1 / 600);
+  ok((N().rallyBy ?? []).includes(e0.uid), 'Rally Cry: an enemy hitting Dutch during Taunt counts');
+  // Gilded Floors: gold piles twice as big (the same dice)
+  { const rr = Math.random; let t = 7; const dice = () => { t = (t * 16807) % 2147483647; return t / 2147483647; };
+    Math.random = dice; N().floorGold = []; dropGold(foe({ elite: true, defId: 'skel', slot: 1 })); const g1 = N().floorGold[0].amount;
+    t = 7; give('gildedFloors'); N().floorGold = []; dropGold(foe({ elite: true, defId: 'skel', slot: 1 })); const g2 = N().floorGold[0].amount; Math.random = rr;
+    ok(Math.abs(g2 - g1 * T.RP_GILDED_MULT) <= 1, `Gilded Floors: a pile ${g1} -> ${g2}`); }
+  // Deep Pockets: the floor's last pack leaves one more item
+  { night(1); travelToDungeon(); const n = N(); n.location = 'dungeon'; n.floor = 2; n.battleIdx = T.BATTLES_PER_FLOOR - 1; n.phase = 'battle'; n.enemies = [foe({ hp: 0, maxHp: 0 }) as any]; n.reserve = [];
+    const rr = Math.random; Math.random = () => 0.99; const l0 = n.floorLoot.length; updateDungeon(1 / 60); const without = n.floorLoot.length - l0;
+    rp().taken.push('deepPockets'); n.floor = 2; n.battleIdx = T.BATTLES_PER_FLOOR - 1; n.phase = 'battle'; n.enemies = [foe({ hp: 0, maxHp: 0 }) as any]; n.floorLoot = []; updateDungeon(1 / 60); Math.random = rr;
+    ok(n.floorLoot.length === without + T.RP_DEEP_POCKETS, `Deep Pockets: the floor's last pack leaves ${T.RP_DEEP_POCKETS} more (${without} -> ${n.floorLoot.length})`); }
+}
 console.log(fail ? `\n${fail} FAILED` : '\nPASS');
 process.exit(fail ? 1 : 0);

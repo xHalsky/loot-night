@@ -75,6 +75,8 @@ export interface Enemy {
   shield?: boolean;                                  // takes SHIELD_TAKEN damage until a Bash breaks it
   smashNext?: number; smashN?: number;               // the Gaoler's clock (#255): aliveSec of his next Smash cast, how many he has cast (the chain)
   burn?: number; burnDps?: number;                   // Wildfire (a tree rule, #53): seconds left burning, damage a second
+  sunder?: number; kindle?: number;                  // run picks' Sunder (its extra damage taken, a share) and Kindling (seconds left)
+  bleed?: number; bleedDps?: number;                 // run picks' Deep Cut: seconds left bleeding, damage a second
   per?: number;                                      // swarm: HP of one body (stacks = ceil(hp / per))
   bodiesSeen?: number;                               // swarm: bodies last frame (each one lost leaves its own wreck, #154)
   windMax?: number; evict?: number;                  // boss: length of the current wind-up; EXECUTE's target hero
@@ -391,6 +393,8 @@ export interface Night {
   lsTaken?: number;               // run picks' To the Last: damage the party took during this Last Stand
   rpChecks?: ('peek' | 'chat')[];   // run picks' loud cards: she heard; each one a check of hers, coming once she can (systems/picks.ts)
   fightKills?: number;            // kills this fight (Gaol Bell)
+  rpAuto?: Record<string, number>;   // run picks: auto attacks counted for Measured Blows and Cold Bolt (by hero)
+  rallyBy?: number[];             // run picks' Rally Cry: the enemies that hit Dutch during this Taunt
   relicUp?: string | null;        // run picks' boss relics (RP4): the boss whose relic choice is up (on the floor map)
   rpCkpt?: number[];              // run picks: checkpoints whose waiting picks tonight's first run from them took
   relicLater?: number;            // the floor whose map the relic choice was put off on (Esc): it comes again at the next map

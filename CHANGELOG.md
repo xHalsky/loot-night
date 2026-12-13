@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.309.0 (2026-12-13)
+
+Run picks RP7: ten new cards (#433; spec `docs/design/run-picks.md` §5b).
+
+- **Built** (Paweł decided 2026-12-13: if only cards that fit leaves too few early, add more): Measured Blows (Dutch's Slash), Rally Cry
+  (Taunt), Sunder (Hixx's Stab), Deep Cut (Backstab), Cold Bolt (Hudzor's Bolt), Kindling (Fire), Two Hands (Arkbishop's Smite), Quickening
+  (Mend), Deep Pockets and Gilded Floors (loot). Every hero now has three cards that fit from Tuesday. Start values in tuning.ts (`RP_*`);
+  the cards' words read them, so RP8's retunes keep them true. Auto attack cards draw no moss dot (no well); the bar's mark and tooltip
+  show them. The card bot's priority list gains them.
+- **My calls:** see `docs/design/run-picks.md`, As built RP7 (Sunder on the Stab's target, Quickening never on Mend's own cooldown, Rally
+  Cry counts each enemy once, Deep Cut's bleed adds up, Deep Pockets drops where the last pack fell, worded so).
+- **Sims** (Monday byte for byte the same as 0.308.0; the 3-night run's Wednesday): depth 8 -> 9, wipes 0 -> 0, her visits 9 -> 10, banked
+  runs 7 -> 5, runs 8 -> 6, gold 894 -> 995. The bot took none of the new cards in that run (its priority puts the boss answers and the loud
+  cards first); the offers changed with the bigger pool.
+- **Tests:** `test/picks.ts` checks each new effect; the no-repeat check covers 39 cards.
+
 ## 0.308.0 (2026-12-13)
 
 Run picks RP6: only cards that fit (#432; spec `docs/design/run-picks.md` §5b).
