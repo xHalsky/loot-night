@@ -1,7 +1,8 @@
 # Goblin Fuel's drink sounds in Chrome (#404): two real pours with the mouse and Space in the try-out (?fuel), a careful one and Space
 # held from the start, with the page's own output recorded. Checks from the game's own sound log (cue, audio-clock time): the fizz
 # plays while it pours; one fuel_glug per surge (the rules' glug count); one fuel_gulp per gulp of his (the rules' count), never closer
-# than about a third of a second; the cough only on the held pour; each cue decoded. Writes a clip of each pour with its sound for
+# than about a third of a second; the cough only on the held pour, one fuel_cough per cough (#428); his ahh once on the careful pour (HALF or
+# more) and never on the held one (#428); each cue decoded. Writes a clip of each pour with its sound for
 # Paweł to listen to: docs/review/goblin-fuel/pour_sound_careful.mp4, pour_sound_held.mp4. After `npm run build`.
 import asyncio, base64, io, math, os, subprocess, tempfile
 from playwright.async_api import async_playwright
@@ -48,7 +49,7 @@ async def one(b, name, careful):
     await pg.keyboard.up(' '); await pg.wait_for_timeout(1500)
     f = await pg.evaluate("()=>window.__lnFluid()")
     log = await pg.evaluate("()=>window.__lootnight.audio.soundLogT()")
-    info = await pg.evaluate("()=>['fuel_fizz','fuel_glug','fuel_gulp','fuel_cough'].map(c=>[c, !!window.__lootnight.audio.bufferInfo(c)])")
+    info = await pg.evaluate("()=>['fuel_fizz','fuel_glug','fuel_gulp','fuel_cough','fuel_ahh'].map(c=>[c, !!window.__lootnight.audio.bufferInfo(c)])")
     web = base64.b64decode(await pg.evaluate(REC1))
     await pg.close()
     cnt = lambda c: sum(1 for x in log if x[0] == c)
@@ -60,7 +61,9 @@ async def one(b, name, careful):
     check(cnt('fuel_glug') == f['glugs'] and f['glugs'] > 0, f'{name}: one glug per surge ({cnt("fuel_glug")} = {f["glugs"]})')
     check(cnt('fuel_gulp') == f['gulps'] and f['gulps'] > 0, f'{name}: one gulp sound per gulp ({cnt("fuel_gulp")} = {f["gulps"]})')
     check(not gaps or min(gaps) >= 0.3, f'{name}: gulps at most about 3 a second')
-    check((cnt('fuel_cough') > 0) == (not careful), f'{name}: {"a cough" if not careful else "no cough"}')
+    check((cnt('fuel_cough') > 0) == (not careful) and cnt('fuel_cough') == f['coughs'], f'{name}: {"a cough" if not careful else "no cough"}, one sound per cough ({cnt("fuel_cough")} = {f["coughs"]})')
+    half = f['drunk'] / 80 >= 0.6
+    check(cnt('fuel_ahh') == (1 if half else 0) and half == careful, f'{name}: {round(100 * f["drunk"] / 80)}% down: {"his ahh once" if half else "no ahh"} ({cnt("fuel_ahh")})')
     check(not errs, f'{name}: no page errors {errs[:2]}')
     # the clip: each frame for as long as it was on screen, the recording under it
     d = tempfile.mkdtemp(); open(os.path.join(d, 'a.webm'), 'wb').write(web)

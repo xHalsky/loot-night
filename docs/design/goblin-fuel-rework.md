@@ -144,6 +144,12 @@ Never RPG loot or gold. Never the boost or the crash (those are being redone sep
 
 ## As built (build chat)
 
+### #428, 0.306.0: the found sounds
+
+Paweł's four recordings (the design chat's 2026-12-13 entry, 12:13 to 12:34): the can set on the desk, the can opening, the cough (the
+pack's `sfx-D-cough` read as a thud) and his satisfied ahh at the end of a drink of HALF or more. Details and the calls in
+[desk.md](desk.md), Goblin Fuel energy break, step 4's sounds. Source and licence to confirm before they ship (`tools/sfx/README.md`).
+
 Issues #395 (the bin), #396 (zones and the tab), #397 (the toss), #398 (the drink), #399 (the Trick pour). Each section below says what
 was built and where it differs from the spec above.
 

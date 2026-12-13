@@ -286,7 +286,7 @@ export function fuelFizz(flow: number) {
  *  chain, like the title). The loop runs through its own dip (fuelDuck): a stinger, her sounds and the jingle push it down. */
 interface FuelSrc { cue: string; src: AudioBufferSourceNode; g: GainNode; t0: number; end: number }
 let fuelDuckG: GainNode | null = null, fuelLoopS: FuelSrc | null = null, fuelCues: FuelSrc[] = [], fuelOn = false;
-const fuelDips: { until: number; db: number; back: number }[] = [];
+const fuelDips: { until: number; db: number; back: number; from?: number }[] = [];
 let fuelSting: { k: number; at: number; s: FuelSrc } | null = null;
 function fuelSrc(cue: string, dest: AudioNode, loop = false): FuelSrc | null {
   const b = buffers[cue]?.[0]; if (!ctx || !b) return null;
@@ -345,7 +345,7 @@ export function fuelMusicTick(paused: boolean, musicOn: boolean) {
   const now = ctx.currentTime;
   while (fuelDips.length && fuelDips[0].until + fuelDips[0].back < now - 1) fuelDips.shift();
   let to = 1, back = 0.1;
-  for (const d of fuelDips) { if (d.until > now) to = Math.min(to, Math.pow(10, -d.db / 20)); else back = Math.max(back, d.back); }
+  for (const d of fuelDips) { if (d.from != null && d.from > now) continue; if (d.until > now) to = Math.min(to, Math.pow(10, -d.db / 20)); else back = Math.max(back, d.back); }
   if (paused) to = 0;
   fuelDuckG.gain.setTargetAtTime(to, now, to < fuelDuckG.gain.value ? 0.012 : back / 3);
   fuelCues = fuelCues.filter(s => s.end > now);
@@ -353,6 +353,11 @@ export function fuelMusicTick(paused: boolean, musicOn: boolean) {
 }
 /** A sound of hers started (her steps, her voice): the loop dips under it, held a moment past its end (a walk is one dip), then back. */
 function fuelHer(dur: number) { if (ctx && fuelOn) fuelDips.push({ until: ctx.currentTime + dur + T.FUEL_MUS_HER_HOLD_SEC, db: T.FUEL_MUS_HER_DB, back: T.FUEL_MUS_HER_BACK_SEC }); }
+/** #428 a sound over the break that the loop dips under (his ahh), from `from` to `until` on the audio clock. */
+function fuelMusicDip(from: number, until: number, db: number, back: number) { if (fuelOn) fuelDips.push({ from, until, db, back }); }
+let coughAt = -9, coughEnd = -9, ahhLog: { t0: number; ended: number } | null = null;
+/** For the tests (#428): the last ahh's start and end on the audio clock (ended -1 while it plays). */
+export const ahhNow = () => (ahhLog ? { ...ahhLog } : null);
 /** While the loop or the jingle plays, the RPG's and Excel's music hold silent (Paweł, 2026-12-12). */
 export const fuelMusicHolds = () => fuelOn;
 /** For the tests: the loop's dip now (1 = none), whether the loop plays, and the cues sounding. */
@@ -686,7 +691,8 @@ export const sfx = {
   tick() { tone(1500, 0.02, 'sine', 0.05); },   // T5 (#284): a callout's wrong input nudges its keycap: this soft tick
   nope() { tone(330, 0.05, 'square', 0.05); tone(220, 0.07, 'square', 0.05, 0.06); },   // a click the night's hold refused (#173)
   hiss(_loud: boolean) { play('can') || noise(0.35, 0.12, 2500, 0, 'game', 'highpass'); },
-  canOpen() { play('can') || noise(0.45, 0.16, 3000, 0.05, 'game', 'highpass'); },
+  /** #428 the can opening: Paweł's recording (the pop and the hiss in one); the synthesised pop went with it. */
+  canOpen() { play('fuel_can_open') || play('can') || noise(0.45, 0.16, 3000, 0.05, 'game', 'highpass'); },
   fridge() { play('fridge') || tone(180, 0.3, 'sawtooth', 0.06, 0, 120); },
   /** A can hits the bin. p 0..1 = how hard. */
   clank(p: number) { play('tin', { vol: 0.3 + p * 0.8, jitter: 0.08 }) || tone(1900 + Math.random() * 900, 0.05, 'triangle', 0.05 + p * 0.18); },
@@ -697,15 +703,30 @@ export const sfx = {
   gulp(k: number) { play('fuel_gulp', { variant: k }) || tone(160, 0.12, 'sine', 0.25, 0, 90); },
   /** #404 the can's glug on a surge: higher as the can empties (left 1 = full, 0 = empty; the five glugs low to high). */
   glug(left: number) { const n = cueVariants('fuel_glug'); if (n) play('fuel_glug', { variant: Math.min(n - 1, Math.floor((1 - left) * n)) }); },
-  /** #404 he chokes on it (the overflow): on top of everything. */
-  cough() { play('fuel_cough') || noise(0.2, 0.15, 900); },
+  /** #404 he chokes on it (the overflow): on top of everything. #428: Paweł's recording, one file at a random pitch of plus or minus
+   *  FUEL_COUGH_JITTER so repeats don't sound copied. */
+  cough() {
+    const s = start('fuel_cough', { jitter: T.FUEL_COUGH_JITTER });
+    if (!s) { noise(0.2, 0.15, 900); return; }
+    coughAt = ctx!.currentTime; coughEnd = coughAt + (s.src.buffer?.duration ?? 0) / (s.src.playbackRate.value || 1);
+  },
+  /** #428 his satisfied ahh as his mouth closes after a drink of HALF or more: a cough in the last FUEL_AHH_COUGH_SEC makes it wait until
+   *  the cough has finished. A plain cue, so the break's step changes never cut it; the break's music dips under it like a stinger. */
+  ahh() {
+    if (!ctx) return;
+    const now = ctx.currentTime, when = now - coughAt < T.FUEL_AHH_COUGH_SEC ? Math.max(0, coughEnd - now) : 0;
+    const s = start('fuel_ahh', { when }); if (!s) return;
+    const t0 = now + when, dur = s.src.buffer?.duration ?? 0;
+    ahhLog = { t0, ended: -1 }; const log = ahhLog, c = ctx; s.src.onended = () => { log.ended = c.currentTime; };
+    fuelMusicDip(t0, t0 + dur * T.FUEL_MUS_STING_HOLD, T.FUEL_MUS_STING_DB, T.FUEL_MUS_STING_BACK_SEC);
+  },
   // the Goblin Fuel break (#61): drawer runners, the tab's pop, spills
   drawerSlide(v: number) { noise(0.07, 0.03 + v * 0.05, 700 + v * 900); },
   drawerThunk() { tone(90, 0.09, 'sine', 0.3, 0, 55); noise(0.05, 0.08, 900); },
-  pop() { tone(1500, 0.02, 'square', 0.14); tone(220, 0.07, 'sine', 0.35, 0.005, 70); noise(0.04, 0.18, 4500, 0, 'game', 'highpass'); },
   tabCreak() { tone(2400 + Math.random() * 600, 0.015, 'square', 0.03); },
   splash() { noise(0.09, 0.07, 1600 + Math.random() * 800); },
-  canOnDesk() { play('tin', { vol: 0.25, jitter: 0.05 }) || tone(1400, 0.04, 'triangle', 0.1); tone(140, 0.06, 'sine', 0.2, 0, 90); },
+  /** #428 the can set on the desk: Paweł's recording (the tin tick and the low tone before it, as the fallback). */
+  canOnDesk() { if (play('fuel_can_desk')) return; play('tin', { vol: 0.25, jitter: 0.05 }) || tone(1400, 0.04, 'triangle', 0.1); tone(140, 0.06, 'sine', 0.2, 0, 90); },
   monClick() { tone(1900, 0.012, 'square', 0.05); tone(95, 0.12, 'sine', 0.05, 0.01, 60); noise(0.03, 0.03, 2500, 0.005); },
   lick() { noise(0.08, 0.1, 1800); },
   kiss() { tone(1600, 0.05, 'sine', 0.12); noise(0.05, 0.08, 4000, 0.02); },

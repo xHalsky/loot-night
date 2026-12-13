@@ -3,6 +3,24 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.306.0 (2026-12-13)
+
+Goblin Fuel's found sounds (#428). Audio only: the seeded sims and `test/pour.ts` byte for byte the same as 0.305.0.
+
+- **Built** (Paweł decided 2026-12-13, the decisions log's "Goblin Fuel's found sounds"): his four recordings, copied into the bank as
+  given (`tools/sfx/fuel/found/`, `tools/sfx/fuel_found.py`). `fuel_can_desk` at the set-down (was the tin tick and a low tone);
+  `fuel_can_open` at the tab's pop (was the synthesised pop and the `can` hiss; `sfx.pop` is gone); `fuel_cough` replaces the cough
+  that read as a thud, at a random pitch of plus or minus 3% (`FUEL_COUGH_JITTER`); new `fuel_ahh`, once a drink of `MONSTER_DRINK_HALF`
+  or more, on the frame his jaw starts closing (the can's done), waiting for a cough of the last 0.6 s to finish (`FUEL_AHH_COUGH_SEC`),
+  never cut by the step change, the break's music dipping under it like a stinger.
+- **Levels** (`python3 tools/sfx/fuel_found.py levels`, RMS over each file against the fizz): `fuel_can_desk` 0.09 and `fuel_can_open`
+  0.36 (the old cues' loudness), `fuel_cough` 0.37 (the old cough's, +7.4 dB over the fizz), `fuel_ahh` 0.27 (+2 dB). Tune by ear.
+- **Licence:** found sounds; `tools/sfx/README.md` lists each with "source and licence: from Paweł, to confirm". Not shippable yet.
+- **Tests:** new `test/fuelfound.py` (two whole breaks with the real mouse: each cue at its moment from the sound log against the
+  break's pace log, one cough sound per cough, the ahh once at HALF or more and never below, its wait on a cough, still sounding after
+  the step changes, the music's dip; the clip `docs/review/goblin-fuel/found_sounds_break.mp4`). `test/fuelsound.py` checks the cough
+  count and the ahh; `fueltry.play` takes a `hand`. `sound.py` 326 of 326 files; `fuelsound.py`, `fueltry.py`, `fuelmusic.py` pass.
+
 ## 0.305.0 (2026-12-12)
 
 The title's buttons: Continue and New game replace PRESS ANY BUTTON (#426). Not gameplay: the seeded sims are byte for byte the same.

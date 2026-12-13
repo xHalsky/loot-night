@@ -21,7 +21,7 @@ async def intro_done(pg):
         await pg.wait_for_timeout(50)
     return False
 
-async def play(pg, k, close=True, burst=False):   # burst (test/fuelmusic.py): pour in bursts, so each lands its own combo
+async def play(pg, k, close=True, burst=False, hand=None):   # burst (test/fuelmusic.py): pour in bursts, so each lands its own combo; hand (test/fuelfound.py): 'careful' (tilt while his mouth is under a third full, wait until nearly empty) or 'held' (Space from start to end)
     """One whole break with the real mouse: drawer, grab, tab, a pour (close, Space pulsed), the throw."""
     ev = lambda js: pg.evaluate(EV, js); eb = lambda: pg.evaluate("()=>window.__lnEb()"); fl = lambda: pg.evaluate("()=>window.__lnFluid()")
     sc = lambda x, y: ((X + 50 + x) * k, (68 + y) * k)
@@ -46,16 +46,19 @@ async def play(pg, k, close=True, burst=False):   # burst (test/fuelmusic.py): p
     await pg.mouse.click(*sc(f['x'] + off[0], f['y'] + off[1])); await pg.wait_for_timeout(150)
     hgt = 20 if close else 120
     nb, on, next_at = 0, True, 0.0   # burst: pour until his mouth is a third full, then 6 s off (a combo banks TRICK_LAND_SEC, 5 s, after
-    for i in range(2000 if burst else 300):   # its last catch, #414), four times; then the rest
+    for i in range(2000 if burst or hand else 300):   # its last catch, #414), four times; then the rest
         fl_ = await fl(); a = max(fl_['a'], 1.2); cx, cy = can_for(mx, my - hgt, a)
         await pg.mouse.move(*sc(cx + off[0], cy + off[1]))
         if burst:
             if on and nb < 4 and fl_['mouthFill'] >= fl_['cap'] / 3: on, nb, next_at = False, nb + 1, time.monotonic() + 6.0
             elif not on and time.monotonic() >= next_at: on = True
-        if on if burst else ((i % 16) < 11): await pg.keyboard.down(' ')
+        if hand == 'careful':
+            if on and fl_['mouthFill'] >= fl_['cap'] / 3: on = False
+            elif not on and fl_['mouthFill'] < 0.5 and fl_['air'] == 0: on = True
+        if hand == 'held' or (on if burst or hand == 'careful' else ((i % 16) < 11)): await pg.keyboard.down(' ')
         else: await pg.keyboard.up(' ')
         await pg.wait_for_timeout(30)
-        if fl_['inCan'] == 0 or await stage() != 'drink': break
+        if (fl_['inCan'] == 0 if not hand else not fl_['held'] and i > 10) or await stage() != 'drink': break
     await pg.keyboard.up(' ')
     ok4 = await until('toss', 15000 if burst else 6000)
     await pg.wait_for_timeout(600); hd = (await eb())['hand']

@@ -4,7 +4,7 @@ Pawel may replace any of them (own/ wins, same cue names).
     fuel_fizz       the can's carbonation: short quiet pops, a loop (the game layers two of it, the second as the flow rises: denser)
     fuel_glug_0..4  the can's glug on each surge, rising in pitch as the can empties (the game picks by how much is left)
     fuel_gulp_0..2  his gulp, one per mouthful, the three takes in turn
-    fuel_cough      when he chokes on it (the overflow), on top
+    fuel_cough      when he chokes on it (the overflow), on top (0.306.0, #428: Paweł's found recording, fuel_found.py; not made here)
 
 Where each comes from:
   * fizz and gulps: this recipe (the functions below are sound3.py's, unchanged). `python3 tools/sfx/fuel_pour.py <dir>` writes
@@ -184,7 +184,7 @@ def register(cue, write):
         for i, g in enumerate(gulps()): write(f'fuel_gulp_{i}', g, 'desk')
     cue('fuel_glug')(_gl)
     cue('fuel_gulp')(_gu)
-    cue('fuel_cough')(lambda: write('fuel_cough', cough_file(), 'desk'))
+    # fuel_cough is Paweł's found recording since 0.306.0 (#428): tools/sfx/fuel_found.py (cough_file() stays for levels())
 
 
 if __name__ == '__main__':

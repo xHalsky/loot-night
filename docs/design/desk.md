@@ -422,6 +422,16 @@ step, the jingle 0 ms from the contact on the audio clock.
    glug** (`fuel_glug`, five pitches) on each surge, higher as the can empties, as loud as the fizz; his **gulp** (`fuel_gulp`, three
    takes in turn) on each gulp, a little above; the **cough** (`fuel_cough`) on the overflow, on top. Each has its own `MIX` entry
    at the design chat's preview mix's levels (`goblin-fuel-pour-sound-preview-3.wav`).
+   **Paweł's found sounds** (0.306.0, #428; `tools/sfx/fuel_found.py`, his recordings as given, source and licence to confirm before they
+   ship): the **can set on the desk** (`fuel_can_desk`) at the set-down, in place of the tin tick and the low tone; the **can opening**
+   (`fuel_can_open`, the pop and the hiss in one) at the tab's pop, in place of the synthesised pop and the `can` hiss; the **cough**
+   (`fuel_cough`) is his recording, played at a random pitch of plus or minus 3% (`FUEL_COUGH_JITTER`) so repeats don't sound copied;
+   his satisfied **ahh** (`fuel_ahh`), once a drink, only when the share drunk is `MONSTER_DRINK_HALF` or more, on the frame his jaw
+   starts closing (the can's done: the physics lets go of it then, 0.35 s before the step's cut, so never later). A cough in the last
+   `FUEL_AHH_COUGH_SEC` (0.6 s) makes it wait until the cough has finished. It is a plain cue, so the cut to the throw never stops it,
+   and the break's music dips under it like a stinger (`FUEL_MUS_STING_DB`). Levels by RMS against the fizz (`fuel_found.py levels`): the
+   desk and the opening at the old cues' loudness, the cough at the old cough's (+7.4 dB), the ahh 2 dB over the fizz; tune by ear.
+   - **Rejected:** two rounds of synthesised coughs (the design chat's A to C, D to F): not realistic.
    - **Rejected:** a pour sound (water noise rising with the flow) and a splash in his mouth (the design chat's 16:35 list): Paweł
      (16:44) chose the fizz and the glug instead. The busier, higher fizz (E2) and the tonal gulp (C) were tried and dropped. When the can is empty: `MONSTER_DRINK_FULL` (85%) or more is the full
    boost, `MONSTER_DRINK_HALF` (60%) or more half of it (half the time, half the Tiredness drop), less is nothing.

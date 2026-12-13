@@ -12,7 +12,10 @@ export const MIX: Record<string, number> = {
   buzz: 0.55, buzzmsg: 0.55, can: 0.6, fridge: 0.45, tin: 0.45, bin: 0.4, key: 0.35,
   // Goblin Fuel's drink (#404, tools/sfx/fuel_pour.py): the preview mix's levels on the baked files (the glug as loud as the fizz,
   // the gulp 1.6 times, the cough 2 times; fuel_pour.levels() prints them). Tune by ear.
-  fuel_fizz: 0.79, fuel_glug: 0.25, fuel_gulp: 0.5, fuel_cough: 0.79,
+  fuel_fizz: 0.79, fuel_glug: 0.25, fuel_gulp: 0.5,
+  // Goblin Fuel's found sounds (#428, Paweł's recordings, tools/sfx/fuel_found.py levels: RMS over each file against the fizz): the can on
+  // the desk and the can opening at the old cues' loudness, the cough at the old cough's (+7.4 dB over the fizz), his ahh 2 dB over it
+  fuel_can_desk: 0.09, fuel_can_open: 0.36, fuel_cough: 0.37, fuel_ahh: 0.27,
   // Goblin Fuel's music (#409, tools/sfx/fuel_music.py; synthesised placeholders, not AI): the loop 6 dB under the fizz, the stingers and the
   // jingle at the fizz's level (RMS over each file's own sound, measured on the baked files). Tune by ear.
   fuel_mus_loop: 0.12, fuel_mus_sip: 0.21, fuel_mus_gulp: 0.26, fuel_mus_chug: 0.16, fuel_mus_goblin: 0.24, fuel_mus_jingle: 0.21,

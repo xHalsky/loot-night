@@ -22,7 +22,14 @@ writes the WAVs and `vault_report.json`.
 
 `fuel_*` (Goblin Fuel's drink, #404) comes from `fuel_pour.py`: the design chat's sound3.py (`python3 fuel_pour.py outdir`
 writes its pack's gulp, fizz and preview mix byte for byte); the fizz loop and the gulps from its recipe, the glug and the cough
-sliced from the pack's own files in `fuel/` (an earlier round's, whose recipe is not in the pack).
+sliced from the pack's own files in `fuel/` (an earlier round's, whose recipe is not in the pack); the cough no longer (see below).
+
+`fuel_can_desk`, `fuel_can_open`, `fuel_cough` and `fuel_ahh` (Goblin Fuel's found sounds, #428) come from `fuel_found.py`: Paweł's
+recordings in `fuel/found/`, copied as given (MP3, 44.1 kHz, 128 kbps; their levels are MIX entries). **Not shippable yet:**
+- `fuel_can_desk` (the can set on the desk, 0.24 s, stereo): source and licence: from Paweł, to confirm.
+- `fuel_can_open` (the can opening, the pop and the hiss, 0.39 s, stereo): source and licence: from Paweł, to confirm.
+- `fuel_cough` (he chokes, 0.50 s, mono; replaces the pack's `sfx-D-cough`): source and licence: from Paweł, to confirm.
+- `fuel_ahh` (his satisfied ahh, 1.07 s, stereo): source and licence: from Paweł, to confirm.
 
 `fuel_mus_*` (Goblin Fuel's music, #409) comes from `fuel_music.py`: the design chat's WAVs in `fuel/music/`, encoded as given (no level
 match); `fuel_music_synth.py` and `fuel_music_chip.py` are the scripts that made them (they reproduce them byte for byte).

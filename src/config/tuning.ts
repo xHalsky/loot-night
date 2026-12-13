@@ -155,6 +155,9 @@ export const T = {
   RP_MARKED_SEC: 4, RP_LONG_CON_SEC: 1, RP_AFTERGLOW_PCT: 0.2, RP_AFTERGLOW_SEC: 5, RP_OVERFLOW_CAP: 0.5, RP_DAWNBREAK_SEC: 2, RP_TALLY_EVERY: 20,
   // the loud cards' (RP3): Blood Frenzy's stack (a kill's attack speed, for so long, at most so many)
   RP_FRENZY_PER: 0.1, RP_FRENZY_SEC: 3, RP_FRENZY_MAX: 5,
+  // #428 his satisfied ahh: once a drink, when the share drunk is MONSTER_DRINK_HALF or more, as his jaw starts closing; a cough this recent
+  // makes it wait until the cough has finished. The cough plays at a random pitch of plus or minus FUEL_COUGH_JITTER (audio only).
+  FUEL_AHH_COUGH_SEC: 0.6, FUEL_COUGH_JITTER: 0.03,
   FUEL_HOLD_GRAB_SEC: 0.35, FUEL_HOLD_OPEN_SEC: 0.4, FUEL_HOLD_DRINK_SEC: 0.35, FUEL_DRINK_VERDICT_SEC: 2, FUEL_TOSS_CLOSE_SEC: 0.5,
   FUEL_FIZZ_RATE: 8, FUEL_FIZZ_FULL: 0.6, FUEL_FIZZ_DENSE: [0.6, 0.9] as [number, number], FUEL_FIZZ_RATE2: 1.07, FUEL_FIZZ_SMOOTH: 0.15,
   MONSTER_TOSS_PULL: 62,          // the slingshot's reach, throw px (#397: was PULL_MAX in fuelPhysics.ts)
