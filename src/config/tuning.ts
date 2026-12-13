@@ -535,6 +535,8 @@ export const T = {
   BAG_NEW_SEC: 1.5,               // a fresh item's bag slot gets a yellow outline this long
   WRONG_CLASS_SHAKE_SEC: 0.2,     // class gear on the wrong hero (#113, gentler in #114): the item shakes in its square (or in hand) this long
   WRONG_CLASS_SHAKE_PX: 1,        // this far either way, in grid px (x2 on the stage)
+  CLASS_DIM_PATTERN: ['#.', '.#'] as string[],   // the bag's class dim (#435): a misfit cell's floor, icon and power under this void
+                                  // pattern ('#' = void), tiled from the cell's top left. The town services' 50% checker; a sparser one to try: ['#.', '..']
   WRONG_CLASS_SHAKE_HOPS: 4,      // in this many hops (right, left, right, left), then still
   RIGHT_CLASS_GLOW_SEC: 1.2,      // refused (right-click, or let go on his slot): the portrait of the class it is for glows this long (#121); in hand, as long as you hold it
   PICKUP_HOLD_SEC: 0.12,          // held this long on a bag item (or dragged), it is picked up: its gear slot lights (#114)

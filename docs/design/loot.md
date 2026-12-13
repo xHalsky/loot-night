@@ -261,7 +261,12 @@ narrow card his level steps aside while it counts). The save's first upgrade onl
 downgrade or a side step: the number just changes. `rpg_equip` stays the sound, the LOOT feed line as before. Effects
 only: the browser sets the hook (`setEquipFx` in `systems/bag.ts`), the sims never do. Before it, an equip had the
 sound and the feed line and nothing on the hero. **Class gear on the wrong hero** (#113): hovered with a hero selected who can't wear
-it, the item's square gets a crimson ring; picked up, the item in your hand wears the ring (gone over the card of a
+it, the item's square gets a crimson ring. **Before any hover** (#435), the same items are dimmed: with a hero selected, in the
+dungeon's bag and the town's Inventory tab, a cell whose item he can't wear has a void checker (`CLASS_DIM_PATTERN`, the town
+services' 50%, tiled from the cell's top left) over its floor, icon and power number; its rarity frame, the green ▲, the lock, the
+fresh outline, the run's ring and any tutorial blink stay at full strength. One test for both looks (`misfit`, through
+`render/classDim.ts`). Not on worn gear, the item in hand, the Town tab's bag, the service pages or the item window; changing hero
+changes it on the next frame. Picked up, the item in your hand wears the ring (gone over the card of a
 hero who can wear it), and its square stays empty while it is in hand. **Picked up** (the button held on it for
 `PICKUP_HOLD_SEC` 0.12 s, or dragged; #114), its slot in the selected hero's gear lights with a thin ring, corners
 left out: gold when he can wear it, crimson when he can't; an open item window closes so the slots show. A quick click
@@ -373,7 +378,9 @@ into Souls as they land.
 - **Class gear** (0.91, #113; Paweł). Weapons, helms and armor are one class's; boots, rings and trinkets are
   shared. A drop now says whose it is at a glance (a staff, a mitre, leathers), the party reads like four characters
   rather than four stat sheets, and an upgrade is somebody's, which gives the bag a "who is this for" beat. The
-  wrong-class signal lives on the item itself: a crimson ring under the pointer, a shake in its square or in your hand,
+  wrong-class signal lives on the item itself: a dim on its square whenever a hero is selected who can't wear it (#435; Paweł,
+  2026-12-13: the owner crest, the hero's head on each class item, was too small for a 21 px cell and its class colours
+  clash with rarity's; parked), a crimson ring under the pointer, a shake in its square or in your hand,
   and a flight back to the bag, so it reads without the tooltip; the feed line says why. Drops spread evenly over the
   party. The shake was 0.35 s of 2 px hops and read as too much (#114): it is a brief 1 px wiggle now, and the slot
   the item goes in lights as soon as it is picked up, so the answer shows before you drop it. The right hero's

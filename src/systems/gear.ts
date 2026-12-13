@@ -4,6 +4,9 @@ import { LEGEND_BY_ID, SET_BY_ID, type LegendId, type SetId } from '../data/lege
 
 /** Class gear (#113): a weapon, helm or armor goes on its own class only; boots, rings and trinkets on anyone. */
 export const canWear = (h: { id: HeroId }, it: Item): boolean => !it.cls || it.cls === h.id;
+/** The bag's misfit (#435): an item the selected hero can't wear. One test for both looks: the red outline on hover (#113) and the
+ *  class dim on the cell. No hero selected: nothing is a misfit. */
+export const misfit = (h: { id: HeroId } | undefined, it: Item): boolean => !!h && !canWear(h, it);
 
 const worn = (h: Hero, gear: Partial<Record<string, Item | undefined>> = h.gear) =>
   Object.values(gear).filter((it): it is Item => !!it && it.identified);

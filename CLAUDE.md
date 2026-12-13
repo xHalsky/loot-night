@@ -59,6 +59,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/phone.ts            # the phone: night script, one demand at a time, speaker, Do Not Disturb, payouts
     npx tsx test/answers.ts          # her answers (#323 on): the one answer table in a chat, an aside, the lean-in; rude ends a chat; the delay; the headset; the asides' caps; promises; the week's counts
     npx tsx test/badge.ts            # the "!" on a portrait = the bag holds an upgrade for him, the bag's ▲ test; a seeded run of gear changes (B3, 0.250.0)
+    npx tsx test/classdim.ts         # the bag's class dim (#435): dimmed exactly when the red ring shows on hover, every hero and item kind, one shared test
+    python3 test/classdim.py         # the class dim in Chrome at x2 and x3: the real mouse's red ring = the dim, only void at the pattern inside the frame, frame, ▲ and lock untouched, flat blocks, Moonwell 32, gear's hint over it
+    python3 test/scripts/classdim_stills.py [html] [dir] [tag]  # stills of the dim: the dungeon's bag and the Inventory tab, Dutch then Hixx, x2 and x3 (test/shots/classdim/)
     npx tsx test/herasks.ts          # her asides' pool: as written, 26 characters or fewer, decks in the prefs on their own dice
     npx tsx test/jessie.ts           # her name: no string in src/ uses Babe as her name or label (J1, 0.231.0)
     npx tsx test/report.ts           # no player string says Q4: the report, Sales Report.xls (J2, 0.232.0)

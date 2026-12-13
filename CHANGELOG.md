@@ -3,6 +3,24 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.311.0 (2026-12-13)
+
+The bag dims what the selected hero can't wear (#435; `docs/design/class-dim.md`, Paweł's option A of 2026-12-13 16:41). View only.
+
+- **With a hero selected, a bag item he can't wear is dimmed** in the dungeon's bag and the town's Inventory tab: a void checker
+  (`CLASS_DIM_PATTERN`, the town services' 50%, tiled from the cell's top left) over the cell's floor, icon and power number. The rarity
+  frame and its corner pixels, the green ▲, the lock, the fresh outline, the run's dashed ring, the selection and the red ring draw over
+  it at full strength; the tutorial's blink, ring and ghost hand are on their own canvas above the panel. Changing hero changes it on
+  the next frame. Not on worn gear, the item in hand, the Town tab's bag, the service pages (their own dim) or the item window.
+- **One test, two looks:** `misfit()` beside `canWear()` in `systems/gear.ts`, read through `classLooks()` (`render/classDim.ts`) for both
+  the dim and the red ring on hover (#113), so the two can't disagree. Boots, rings, trinkets, maps and feathers never dim; an
+  unidentified item follows its slot.
+- **Checks:** new `test/classdim.ts` (every hero, up and down, against every item kind; the view takes both looks from the one function)
+  and `test/classdim.py` (Chrome, x2 and x3: a cell dims exactly when the real mouse brings the red ring; a dimmed cell differs from its
+  clear self only by void at the pattern inside the frame; flat blocks, Moonwell 32 only; the Town tab never dims; gear's hint lit over
+  a dimmed cell). Stills before and after: `docs/review/classdim/`, `test/scripts/classdim_stills.py`.
+- Seeded sims (good and idle, seeds 1 to 3, the 3-night run) byte for byte the same as 0.310.0.
+
 ## 0.310.0 (2026-12-13)
 
 Run picks RP8: the balance band (#434; `docs/design/run-picks.md`, As built RP8, has the per-card table).

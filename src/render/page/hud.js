@@ -401,6 +401,17 @@ function footerMoney(X0, PW, st, hit) {
 }
 // ---------------------------------------------------------------- side panel (140 x 232)
 const RAR_MAT = { common: [M_UMBER, 0.22], uncommon: [M_MOSS, 0.3], rare: [M_STONE, 0.32], epic: [M_MAGIC, 0.36], legendary: [M_LOOT, 0.5] };
+// the bag's class dim (#435): pat ('#' = void) tiled from the cell's top left over the inside of the rarity frame; the frame's
+// four inner corner pixels are the frame's and stay. Everything after this (the lock, the fresh outline, the ▲, the run's ring,
+// the selection, the red ring) draws over it at full strength.
+function classDim(x, y, pat) {
+  const ph = pat.length;
+  for (let j = 1; j < 20; j++) for (let i = 1; i < 20; i++) {
+    if ((i === 1 || i === 19) && (j === 1 || j === 19)) continue;
+    const row = pat[j % ph];
+    if (row[i % row.length] === '#') putI(x + i, y + j, P.void);
+  }
+}
 function itemCell(x, y, it, o = {}) {
   const s = 21;
   wellU(x, y, s, s, { v: 0.12 });
@@ -416,6 +427,7 @@ function itemCell(x, y, it, o = {}) {
   frameI(x, y, s, s, rc); putI(x + 1, y + 1, rc); putI(x + s - 2, y + 1, rc); putI(x + 1, y + s - 2, rc); putI(x + s - 2, y + s - 2, rc);
   icon(it.icon, x + 4 + (o.dx || 0), y + 3);   // o.dx: the item shaking in its square (class gear on the wrong hero, #113)
   if (it.pow != null) text(String(it.pow), x + s - 2, y + s - 7, 'tiny', P[RARITY_TEXT[it.r]], { align: 'r', outline: P.void });
+  if (it.dim) classDim(x, y, it.dim);   // the selected hero can't wear it (#435): the floor, icon and number go under the void
   if (it.lock) sprite(x + 2, y + s - 7, ['.3.', '3.3', '222', '222']);
   if (o.isNew) { frameI(x - 1, y - 1, s + 2, s + 2, P.pale); frameI(x, y, s, s, P.gold); }   // fresh item: the outline only, no NEW label (#116)
 }

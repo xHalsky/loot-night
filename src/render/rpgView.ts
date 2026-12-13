@@ -15,6 +15,7 @@ import { S, N, RARITIES, type Enemy, type Hero, type HeroId, type Item, type Bag
 import { ENEMY_BY_ID, bossFor } from '../data/enemies';
 import { MAP_INFO, CLASS_ICON, isClassSlot } from '../data/items';
 import { canWear } from '../systems/gear';
+import { classLooks } from './classDim';
 import { bagUpgradeFor, isUpgradeForSomeone } from '../systems/boys';
 import { MAP_CARD, FEATURE_TEXT, CONDITION_TEXT } from '../data/routes';
 import { ULT_SLOT, ABILITIES, HERO_NAME, HERO_CLASS, heroLabel } from '../data/heroes';
@@ -170,8 +171,8 @@ function cellOf(e: BagEntry | undefined, ring = false): Record<string, unknown> 
   if (e.kind === 'map') return { id: e.id, icon: 'map', r: 'rare', isNew: fresh, run: !!e.run, sel };
   if (e.kind === 'feather') return { id: e.id, icon: 'feather', r: 'epic', isNew: fresh, sel };
   const it = e.item, up = isUpgradeForSomeone(it);   // the same test as the "!" on a portrait (B3, #353)
-  const h = S.g.heroes[n.heroTab], bad = ring && panelPtr.hover === e.id && !!h && !canWear(h, it);
-  return { id: e.id, icon: itemIcon(it), r: it.rarity, pow: it.identified ? itemPower(it) : '?', lock: !!it.locked, isNew: fresh, run: !!e.run, up, sel, bad, shake: shakeOf(e.id) };
+  const { dim, bad } = classLooks(ring, S.g.heroes[n.heroTab], it, panelPtr.hover === e.id);   // one test, two looks (#435): dimmed always, the red ring on hover
+  return { id: e.id, icon: itemIcon(it), r: it.rarity, pow: it.identified ? itemPower(it) : '?', lock: !!it.locked, isNew: fresh, run: !!e.run, up, sel, bad, dim, shake: shakeOf(e.id) };
 }
 function gearCell(it: Item | undefined, slot: string) {
   if (!it) return null;
