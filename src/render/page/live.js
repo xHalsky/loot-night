@@ -482,7 +482,7 @@ const LIVE_HERO = { knight: 0, rogue: 1, mage: 2, priest: 3 };
 const LIVE_SEE = { k: 0, t: null }, SEE_RATE = 7;   // the front layer's see-through, 0 to 1, eased at SEE_RATE per second (#213)
 const LIVE_IDX = { crimson: 'crimson', gold: 'gold', moon: 'moon', moss: 'g6', heal: 'g6', bone: 'u6', pale: 'pale', arcane: 'arcane', stone: 's6', dusk: 'd5' };
 function liveBattleArea(ctx, vm, t) {
-  LIVE_HITS = []; LIVE_VM = vm;
+  LIVE_HITS = []; LIVE_VM = vm; STATUS_KEEP = [];
   setRes(BA_W, GS_H, BAR_Y); CX = 167;
   useTileset(vm.tileset || 'basement');   // the floor's look (#215): the cathedral's nave, its crypt, a boss's vault
   const F = buf('live', BA_W, GS_H); clearFrame(F); bind(F);
@@ -583,7 +583,7 @@ function liveBattleArea(ctx, vm, t) {
     if (e.dead) return;
     const by = e.barY;
     if (e.ahead) { if (e.alert != null) spottedMark(e.x - 2, by + 3, e.alert); return; }   // the next pack, coming up: a red "!" as it sees the party (#118, #120)
-    hpBar(e.x - 2, by, e.hp, true);
+    hpBar(e.x - 2, by, e.hp, true); statusKeep(e.x - 14, by - 1, 25, 6);
     let ty = by - 10;
     for (const [label, idx] of e.tags || []) { markTag(e.x - 2, ty, label, P[LIVE_IDX[idx] || idx]); ty -= 10; }
     if (e.wind) windup(e.x - 2, ty - 2, e.wind.label, e.wind.f, e.wind.broke);
@@ -595,8 +595,10 @@ function liveBattleArea(ctx, vm, t) {
   if (vm.bossSay) partyBubble({ x: vm.bossSay.x, name: 'The Gaoler', idx: 'crimson', lines: wrapWords(vm.bossSay.text, 112), age: vm.bossSay.age });   // his last words (#256, 6.5)
   // the corner and the buffs (#258: no town portal down here: it is on the floor map, between floors)
   cornerOverlay(vm.corner, t, true);
-  buffs(vm.buffs, t);
-  vm.buffs.forEach((b, k) => liveHit(W - 4 - 13 - k * 16, 3, 13, 13, '', '', b.tip));
+  // the status row (#430): never under the curio card (drawn after it) or its close box
+  if (vm.curio && vm.curio.card) statusKeep(82, 0, 84 + 188 + 10 - 82, 90);
+  const stSlots = buffs(vm.buffs, t, { curio: !!(vm.curio && vm.curio.card), cornerH: vm.corner.stake ? 36 : 28 });
+  for (const s of stSlots) liveHit(s.x, s.y, 13, 13, '', `status:${s.group}`, s.tip);   // the hover in step with the icon
   // the curio card in the band
   if (vm.curio && vm.curio.card) {
     const cby = curioWindow(vm.curio.card, t);   // the choices' row moves down when the description takes two lines (#125)

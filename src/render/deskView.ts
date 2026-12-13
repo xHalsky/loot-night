@@ -10,6 +10,7 @@ import { isWitching } from '../systems/affixes';
 // card and the feed. Rules stay in systems/; this only reads them.
 import { T } from '../config/tuning';
 import { tip } from '../ui/tipText';
+import { tiredLines, zoneLines, witchingLines } from './statusWords';
 import { S, N } from '../core/state';
 import { fmtClock } from '../core/fx';
 import { maxHp } from '../systems/stats';
@@ -94,12 +95,8 @@ export function deskView(phoneHover = false) {
 export function deskTip(key: string): string {
   const n = N(), pc = (v: number) => `${Math.round(Math.abs(v) * 100)}%`, bed = fmtClock(T.BEDTIME);
   switch (key) {
-    case 'tired': return tip(`Tiredness ${Math.round(n.tired)}`, 'It rises as the night goes on.',
-      `From ${T.TIRED_MICROSLEEP} your eyes start to close: click or press any key to snap awake. From ${T.TIRED_SLUGGISH} the party misses more and you react slower.`,
-      `Goblin Fuel brings it down. Sleep before ${bed} and you start tomorrow fresher.`);
-    case 'zone': return n.headset
-      ? tip('Zone', `Fills while you wear the headset. When it's full, Flow builds ${pc(T.ZONE_FLOW_MULT - 1)} faster and your drops get better.`, 'The catch: with the headset on, you can barely hear her coming.')
-      : tip('Zone', `Put the headset on (H) and it fills in ${T.ZONE_FILL_SEC} s: Flow builds faster and your drops get better.`, 'With the headset on you can barely hear her. Taking it off empties the Zone.');
+    case 'tired': return tip(...tiredLines());   // #430: one source of words with the status row (render/statusWords.ts)
+    case 'zone': return tip(...zoneLines());
     case 'drink': return S.g.monsters ? tip('Goblin Fuel', 'Drink one (G).') : tip('Goblin Fuel', 'No cans left. Buy more in the Shop app on your phone.');
     case 'decline': return tip('Decline the call', 'Mom calls back once. Everyone else gives up.');
     case 'phone': return tip('Your phone', 'Click to pick it up: messages, the Shop and more.', 'Grab it and swipe left or right to flip it face down: Do Not Disturb, calls stop getting through.',
@@ -114,7 +111,7 @@ export function deskTip(key: string): string {
         run && n.phase === 'battle' && 'Not during a fight: win it first.',
         n.clock < T.BEDTIME ? `Before ${bed}: you start tomorrow less tired.` : `After ${bed}: you start tomorrow more tired. The later, the worse.`);
     }
-    case 'witching': return tip('Witching Hour', `From ${fmtClock(T.WITCHING_FROM)} until dawn, ${pc(T.WITCHING_UPGRADE)} of drops come one rarity better.`, 'The price: you are up late, so you start tomorrow more tired.');
+    case 'witching': return tip(...witchingLines());
     case 'clock': return tip(`The night's clock: ${fmtClock(n.clock)}`, 'It only runs while your party is in the dungeon. Town errands cost a few minutes each.',
       `At ${fmtClock(T.DAWN)} it's dawn and the night ends: an unbanked run is lost.`,
       on('witching') && `From ${fmtClock(T.WITCHING_FROM)}, the Witching Hour: better drops, but a worse morning.`);   // the word before its Pointer (#196: the boys say it at 20:00)

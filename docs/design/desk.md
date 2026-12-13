@@ -1,4 +1,4 @@
-# The desk: phone, Excel, Goblin Fuel, dog, buffs
+# The desk: phone, Excel, Goblin Fuel, dog, the status row
 
 Everything here is "real life" and uses the modern look (Inter, iOS, Windows). Every minigame window
 has a grey circle with a red X just outside its top-right corner (`.mg-close`); closing counts as
@@ -549,11 +549,30 @@ the matching shape: it clicks in or bounces back. Back in within `CABLE_FAST_SEC
 comes back too (the header counts it down). The window's close box hides it (the cables stay out, NO SIGNAL
 stays); a click on the screen opens it again.
 
-### Buffs bar
+### The status row
 
-WoW-style squares at the top right of the battle area: green border for buffs, red for debuffs, with a
-cooldown sweep and seconds. Goblin Fuel boost, sugar crash, Taunt, Ward, Guilt, Good Boy, the curio and Raid buffs.
-Flow, Zone and Tired are not here (#49): they have their own place (the corner, the YOU card). Hover for the effect.
+Every state that changes the game, as a 13 x 13 square at the top right of the battle area (the dungeon: the fight, the walk, a
+curio), with a hover tooltip that names it, says what it does in plain words and ends with how long ("8 s left.", "Until the next
+floor.", "Until this run ends.", "Until dawn.", "All night.", "Until you take the headset off."). Spec and decisions:
+[status-row.md](status-row.md) (#430).
+
+- **Two groups, a fixed order by kind** (never by when a state started, so icons don't shuffle). AOJ first: run blessings (dashed
+  frame), Last Stand, Taunt, Ward, Smoke Bomb, Heist, Sanctuary, Afterglow, Blood Frenzy, the party buffs, the mage's sulk. Then real
+  life on a row of its own: Goblin Fuel, Sugar crash, Good Boy, Guilt, Zone (the headset: seconds until full, then "full"), Tired (30
+  and up, its number, crimson at every stage), Sharp ears, Wired ("night"), the Witching Hour ("dawn").
+- **Frames:** green good, crimson bad, dashed for this run. A sweep dithers over the icon as its time runs out. No new colours.
+- **At most 12.** Past that the 12th is a plain well, "+N", whose tooltip names each hidden state and its line. The same fold runs
+  when the room runs out, so no state is ever dropped without a sign.
+- **The layout** (`hud.js` `statusSlots`, shared by the drawing and the hover regions): rows 16 px apart, 21 px between rows, from
+  the top right leftward. With a curio card up a row holds 3 (right of the card); otherwise it runs left to the corner overlay's text.
+  A slot that would touch the corner overlay, the curio card or its close box, a bubble, or an enemy's HP bar, tags or cast label is
+  skipped (the frame lists those as it draws them).
+- **Words:** one source (`render/statusWords.ts`) for Tired, Zone and the Witching Hour, shared with the YOU card's tooltips. Numbers
+  from `tuning.ts` at draw time. Tired says only what applies now, then the next step.
+- **Not here:** Noise, Flow, Goodwill, the hearts, Hustle, Hush, the bars of Zone and Tired (they stay on the YOU card), enemy states
+  (their tags), and never the quiet easing. Not shown while Excel is up (the RPG is hidden). Not in town or on the floor map.
+- **Taught** by one Pointer, "Right now", the first time a real-life icon shows: "What's changing your game shows up here. Hover one
+  to see what it does."
 
 ## Decisions
 

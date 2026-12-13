@@ -49,6 +49,7 @@ import { BLESSINGS, type BlessingId } from '../data/blessings';
 import { popView, runCardView } from './itemCard';
 import { gamblePrice, gambleBlocked, gambleFor, gambleLevel, rerollCost } from '../systems/sinks';
 import { tip } from '../ui/tipText';
+import { statusList } from './statusView';
 import { DOWN_LOOK } from '../systems/downfx';
 import { runBarView, cardsView, twisted } from '../systems/picks';
 import { downPose } from '../systems/downpose';
@@ -768,28 +769,7 @@ function windLabel(e: Enemy): string {
 }
 
 // buffs, right to left from the top-right corner (grid doc §5)
-function buffList() {
-  const n = N(), out: { icon?: string; picon?: string; run?: boolean; label: string; bad?: boolean; sweep?: number; tip: string }[] = [];
-  // run blessings sit right-most: the curio's icon in a dashed frame, "run" (grid doc §5c)
-  const counts = new Map<string, number>();
-  for (const b of n.run?.blessings ?? []) counts.set(b, (counts.get(b) ?? 0) + 1);
-  for (const [id, k] of counts) { const d = BLESSINGS[id as BlessingId]; out.push({ picon: d.icon, run: true, label: k > 1 ? `x${k}` : 'run', tip: blessingTip(id as BlessingId, k) }); }
-  const add = (icon: string, left: number, max: number, tip: string, bad = false) => out.push({ icon, label: `${Math.ceil(left)}s`, bad, sweep: max ? 1 - left / max : undefined, tip });
-  if (n.boost > 0) add('can', n.boost, T.MONSTER_BOOST_SEC, `Goblin Fuel\nThe party acts ${Math.round(T.MONSTER_SPEED * 100)}% faster. A sugar crash follows.`);
-  if (n.crash > 0) add('crash', n.crash, T.MONSTER_CRASH_SEC, `Sugar crash\nAfter the Goblin Fuel: the party acts ${Math.round(-T.MONSTER_CRASH_SPEED * 100)}% slower.`, true);
-  if (n.lastStand > 0) add('shield', n.lastStand, T.LAST_STAND_SEC, 'Last Stand\nNo hero can drop below 1 health.');
-  if (n.taunt > 0) add('taunt', n.taunt, ABILITIES.knight[1].dur ?? 5, 'Taunt\nEvery enemy attacks the knight.');
-  if (n.ward > 0) add('ward', n.ward, ABILITIES.healer[2].dur ?? 6, `Ward\nThe party takes ${Math.round((1 - wardTaken()) * 100)}% less damage.`);
-  for (const b of n.partyBuffs) {
-    if (b.fights !== undefined) out.push({ icon: 'cleave', label: 'next', tip: `${b.name}\nThe party deals ${Math.round(b.dmg * 100)}% more damage in the next fight.` });
-    else if (b.floor) out.push({ icon: b.dmg < 0 ? 'crash' : 'cleave', label: 'floor', bad: b.dmg < 0, tip: `${b.name}\nThe party deals ${Math.round(Math.abs(b.dmg) * 100)}% ${b.dmg < 0 ? 'less' : 'more'} damage until the next floor.` });
-    else add(b.dmg < 0 ? 'crash' : 'hellfire', b.t, b.max, `${b.name}\nThe party deals ${Math.round(Math.abs(b.dmg) * 100)}% ${b.dmg < 0 ? 'less' : 'more'} damage${b.speed ? ` and acts ${Math.round(b.speed * 100)}% faster` : ''}.`, b.dmg < 0);
-  }
-  if (n.goodDog > 0) add('judge', n.goodDog, T.GOOD_BOY_SEC, `Good Boy\nHe found you a lucky sock: loot goblins show up ${T.GOOD_BOY_GOBLIN} times as often.`);
-  if (n.sulk > 0) add('crash', n.sulk, T.CURIO_SULK_SEC, `${heroLabel('mage')} sulks\nHe read the guild bank log: his damage is ${Math.round(T.CURIO_SULK_DMG * 100)}% lower.`, true);
-  if (n.guilt > 0) add('crash', n.guilt, T.GUILT_SEC, `Guilt\nShe caught you: the party deals ${Math.round(T.GUILT_DMG * 100)}% less damage for a while.`, true);
-  return out.slice(0, 7);
-}
+const buffList = statusList;   // the status row's entries (#430): render/statusView.ts
 
 // the curio's parchment card in the band, its two choices (the page's layout: 85 x 20 buttons)
 // The curio's look (#131, the v2 redesign: each drawn in code, render/page/curios.js): which one, its stage (picking,

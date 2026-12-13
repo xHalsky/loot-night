@@ -5,6 +5,7 @@ import { rules, on } from './week';
 import { canWear } from './gear';
 import { bagFree } from './loot';
 import { zoneMove, zoneOf, heroById } from './positions';
+import { realLifeStatusOn } from './status';
 import { CITY } from '../data/city';
 import { nodeState } from './tree';
 import { NODES } from '../data/trees';
@@ -30,7 +31,7 @@ import type { NodeId } from '../data/trees';
 // it changes), so a dropped one waits for the next time its trigger happens (rule 3).
 
 let night: Night | null = null;
-let W = { first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, batt: 100, asleep: false, raidOk: false, homeOk: false, bedAsk: false, phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, zoneSeq: zoneMove.seq, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0, thrown: false };
+let W = { first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, batt: 100, asleep: false, raidOk: false, homeOk: false, bedAsk: false, phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, zoneSeq: zoneMove.seq, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0, thrown: false, rlStatus: false };
 const hearts = (n: Night) => Math.ceil((100 - n.mood) / 20);
 
 /** The cheapest Shop item on tonight's shelves (the Shop opens Monday: For you and For her). */
@@ -127,7 +128,7 @@ export function tutWatch(dt: number) {
   const n = N(), g = S.g, r = rules();
   if (night !== n) {   // a new night: fresh edges
     night = n;
-    W = { thrown: false, first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, homeOk: false, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, zoneSeq: zoneMove.seq, wallet: g.cash, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0 };
+    W = { thrown: false, first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, homeOk: false, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, zoneSeq: zoneMove.seq, wallet: g.cash, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0, rlStatus: false };
   }
   if (g.voice || g.howto) return;   // the night hasn't started: Let's go first
   W.rt += dt;
@@ -165,6 +166,10 @@ export function tutWatch(dt: number) {
   if (fs > W.flowStep && n.flow > T.FLOW_MIN + 0.01) tut('flow');
   if (n.visit.result === 'quip' && n.visit.quip && !n.visit.quip.react && !n.headset) tut('quip');   // her first aside's pills (0.228.0)
   if (zoneMove.seq !== W.zoneSeq) { W.zoneSeq = zoneMove.seq; const h = zoneMove.id ? heroById(zoneMove.id) : undefined; if (h && n.location === 'dungeon') tut('zone', h.id); }   // #318: the first time a hero changes zone, at his mark
+  // #430: the first time a real-life icon shows in the status row (the RPG on screen, in the dungeon): an edge, like every Pointer
+  const rl = n.location === 'dungeon' && n.monitor === 'rpg' && realLifeStatusOn();
+  if (rl && !W.rlStatus) tut('status');
+  W.rlStatus = rl;
   const full = bagFree() <= 0;
   if (full && !W.bagFull) tut('bagfull');
   W.bagFull = full;

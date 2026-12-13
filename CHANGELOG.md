@@ -3,6 +3,29 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.307.0 (2026-12-13)
+
+The status row: every state that changes the game, shown and explained (#430; spec `docs/design/status-row.md`). View and words only:
+the seeded sims byte for byte the same as 0.306.1.
+
+- **Built** (Paweł decided 2026-12-13, "critical"): the row at the top right of the battle area covers the party, the run and real life.
+  New: Smoke Bomb, Heist, Sanctuary, Afterglow, Blood Frenzy; Zone, Tired (30 and up), Sharp ears, Wired, the Witching Hour. Goblin Fuel,
+  Sugar crash, Good Boy and Guilt moved to the real-life group, which starts its own row. The order is fixed by kind.
+- **Every tooltip** names it, says what it does (checked against each rule) and ends with how long; numbers from tuning.ts at draw time.
+  The YOU card's Tired, Zone and Witching tooltips now share the row's words (`render/statusWords.ts`): Tired says what applies now and
+  the next step ("From 70 the party misses more and you react slower" was vague; calls, not her, get shorter).
+- **No state dropped:** the silent cap of 7 is gone; at most 12, the 12th a "+N" whose tooltip names each hidden state. The same fold
+  runs when the room runs out.
+- **Fixed (existing bug):** with 4 or more icons the row ran under the curio card. The layout (`statusSlots`, shared by the drawing and
+  the hover) skips any slot touching the corner overlay, the curio card or its close box, a bubble, an enemy's bar, tags or cast label.
+  Built as A2 (rows as wide as there is room; 3 a row beside a curio card), a divergence from the spec's A, flagged on #430 with stills.
+- **Taught** by one Pointer, "Right now", the first time a real-life icon shows.
+- Ten 11 x 11 placeholder icons (Moonwell 32). Stills x2 and x3 and a fight GIF: `docs/review/status-row/`.
+- **Tests:** new `test/status.ts` (every entry on and off, its group, its last line, the order, the cap, numbers at draw time, the easing
+  never shown, one source of words) and `test/status.py` (Chrome: nothing covered with a boss winding up or a curio card up, every state
+  counted, the real mouse's hover on each icon, Excel hides it, the Pointer once). `npm test` 89 of 89.
+- **Found:** #431 (Tired 90's +0.15 door chance typed in apartment.ts).
+
 ## 0.306.1 (2026-12-13)
 
 No UI tick in the Goblin Fuel break (#429). Audio only: the seeded sims byte for byte the same as 0.306.0.

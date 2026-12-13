@@ -24,7 +24,8 @@ section in place; never append "round N" notes.
 | [her.md](her.md) | The girlfriend: apartment, visits, the door, peeking, bed phase, the desk visit |
 | [lean-control.md](lean-control.md) | The lean's control (#381): the hold is the turn, the mouse looks, it opens on the hallway, his hand, the move hint |
 | [her-sprites.md](her-sprites.md) | Her placeholder sprites (doorway, lean view): the sets, the shared 24 colours, which pose shows when |
-| [desk.md](desk.md) | The phone and interrupts, Excel and alt-tab, Goblin Fuel, the dog and cables, buffs |
+| [desk.md](desk.md) | The phone and interrupts, Excel and alt-tab, Goblin Fuel, the dog and cables, the status row |
+| [status-row.md](status-row.md) | The status row: every state that changes the game, shown and explained (spec, as built) |
 | [title-buttons.md](title-buttons.md) | The title's buttons (2026-12-12): Continue and New game, the New game box, week two's stop; As built at the end |
 | [run-picks.md](run-picks.md) | Run picks (2026-12-11): the run bar, three cards a pick, loud cards and her check, boss relics; As built at the end |
 | [goblin-fuel-rework.md](goblin-fuel-rework.md) | Goblin Fuel reworked (2026-12-11): the grab zones, the tab, the flat toss, the drink's jaw and jet, the Trick pour; As built at the end |

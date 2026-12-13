@@ -16,6 +16,7 @@ const SKILL_NAME = { taunt: 'Taunt', cleave: 'Bash', shield: 'Last Stand', backs
 // ---------------------------------------------------------------- corner overlay + portal + buffs
 function cornerOverlay(st, t, hit) {
   smokeU(0, 0, 104, st.stake ? 44 : 36, 0.66);
+  statusKeep(0, 0, 106, st.stake ? 36 : 28);   // its text and Flow bar (the status row never goes under them)
   const [a, ...rest] = st.where.split(' · ');
   text(a, 4, 4, 'tiny', P.u6, { shadow: P.void });
   text(rest.join(' · '), 4, 11, 'tiny', P.u5, { shadow: P.void });
@@ -66,21 +67,72 @@ function portalPlate(x, y, label, on, o = {}) {
   text(label, cx, y + 13, 'tiny', on ? P.d6 : P.u4, { align: 'c' });
   return [X, w];
 }
-function buffs(list, t) {
-  smokeU(W, 0, 30 + list.length * 16, 34, 0.6);
-  let x = W - 4 - 13;
+// ---------------------------------------------------------------- the status row (#430, docs/design/status-row.md)
+// Every state that changes the game, a square icon each, from the top right. The layout is one function (statusSlots) the
+// drawing and the hover regions share, so a tooltip is always on its icon. KEEP holds what the row must never cover, filled
+// as the frame draws: the corner overlay, the curio card and its close box, the party's and the boss's bubbles, an enemy's
+// HP bar, tags and cast label. A slot that touches one is skipped. The real-life group starts a row of its own.
+// The layout (Step 0): 'A' rows of 3 right of the curio card; 'C' as A, real life top left under the corner overlay;
+// 'A2' rows as wide as the screen allows (to the curio card's edge when it is up, to the corner overlay's otherwise).
+let STATUS_KEEP = [];
+const STATUS_GAP = 16, STATUS_ROW = 21, STATUS_SZ = 13;
+function statusKeep(x, y, w, h) { STATUS_KEEP.push([x, y, w, h]); }
+function statusLayout() { return (typeof globalThis !== 'undefined' && globalThis.__lnStatusLayout) || 'A2'; }
+function statusSlots(list, o = {}) {
+  if (globalThis.__lnStatusDebug) globalThis.__lnStatusKeep = STATUS_KEEP.map(r => r.slice());
+  const mode = o.mode || statusLayout(), right = W - 4 - STATUS_SZ, maxY = BAND + 60;
+  const leftEdge = o.curio ? 84 + 188 + 12 : 108;   // A2: the curio card's shadow, or the corner overlay's text
+  const cols = (mode === 'A2') ? Math.max(3, Math.floor((right - leftEdge) / STATUS_GAP) + 1) : 3;
+  const hit = (x, y) => STATUS_KEEP.some(([kx, ky, kw, kh]) => x - 1 < kx + kw && x + STATUS_SZ + 1 > kx && y - 1 < ky + kh && y + STATUS_SZ + 8 > ky);
+  const out = []; let r = 0, c = 0, lastGroup = list[0] && list[0].group;
+  // real life on the left (option C): left-aligned rows of 4 under the corner overlay
+  let lr = 0, lc = 0; const ly0 = (o.cornerH || 36) + 3;
   for (const b of list) {
-    shadowU(x, 3, 13, 13, { k: 0.5, r: 2, dx: 1, dy: 1 });
-    wellU(x, 3, 13, 13, { v: 0.1 });
-    frameI(x, 3, 13, 13, b.bad ? P.crimson : P.g5);
-    if (b.picon) sprite(x + 1, 4, PICON[b.picon]); else icon(b.icon, x + 1, 4, { shadow: false });
-    // a run blessing: the frame is dashed (lasts until the run ends, like the unbanked mark in the bag)
-    if (b.run) for (let k = 0; k < 13; k++) if (k & 1) { putI(x + k, 3, P.g1); putI(x + k, 15, P.g1); putI(x, 3 + k, P.g1); putI(x + 12, 3 + k, P.g1); }
-    if (b.flash) frameI(x - 1, 2, 15, 15, P.g6);
-    if (b.sweep != null) { const n = Math.round(11 * b.sweep); for (let j = 0; j < n; j++) for (let i = 0; i < 11; i++) if ((i + j) & 1) putI(x + 1 + i, 4 + j, P.void); }
-    text(b.label, x + 7, 18, 'tiny', b.bad ? P.crimson : P.u6, { align: 'c', outline: P.void });
-    x -= 16;
+    if (mode === 'C' && b.group === 'rl') {
+      for (;;) { const x = 4 + lc * STATUS_GAP, y = ly0 + lr * STATUS_ROW; if (++lc >= 4) { lc = 0; lr++; } if (y > maxY) { out.push(null); break; } if (!hit(x, y)) { out.push({ x, y }); break; } }
+      continue;
+    }
+    if (b.group !== lastGroup) { if (c) { r++; c = 0; } lastGroup = b.group; }
+    for (;;) { const x = right - c * STATUS_GAP, y = 3 + r * STATUS_ROW; if (++c >= cols) { c = 0; r++; } if (y > maxY) { out.push(null); break; } if (!hit(x, y)) { out.push({ x, y }); break; } }
   }
+  return out;
+}
+function statusWell(b, x, y, t) {
+  shadowU(x, y, 13, 13, { k: 0.5, r: 2, dx: 1, dy: 1 });
+  wellU(x, y, 13, 13, { v: 0.1 });
+  if (b.more) { frameI(x, y, 13, 13, P.u4); text(`+${b.more}`, x + 7, y + 4, 'tiny', P.u6, { align: 'c', shadow: P.void }); return; }
+  frameI(x, y, 13, 13, b.bad ? P.crimson : P.g5);
+  if (b.picon) sprite(x + 1, y + 1, PICON[b.picon]); else icon(b.icon, x + 1, y + 1, { shadow: false });
+  // a run blessing: the frame is dashed (lasts until the run ends, like the unbanked mark in the bag)
+  if (b.run) for (let k = 0; k < 13; k++) if (k & 1) { putI(x + k, y, P.g1); putI(x + k, y + 12, P.g1); putI(x, y + k, P.g1); putI(x + 12, y + k, P.g1); }
+  if (b.flash) frameI(x - 1, y - 1, 15, 15, P.g6);
+  if (b.sweep != null) { const n = Math.round(11 * b.sweep); for (let j = 0; j < n; j++) for (let i = 0; i < 11; i++) if ((i + j) & 1) putI(x + 1 + i, y + 1 + j, P.void); }
+  if (b.label) text(b.label, x + 7, y + 15, 'tiny', b.bad ? P.crimson : P.u6, { align: 'c', outline: P.void });
+}
+/** Folds every entry from the k-th on into one "+N" well, whose tooltip names each one and its first line (nothing is
+ *  dropped without a sign). The rules' cap of 12 is made the same way (rpgView capStatus); this one runs when the room is short. */
+function statusFold(list, k) {
+  const shown = list.slice(0, Math.max(0, k - 1)), hid = list.slice(Math.max(0, k - 1)), lines = [];
+  for (const e of hid) { const [t, ...ls] = e.tip.split('\n'); if (e.more) lines.push(...ls); else lines.push(ls[0] ? `${t}: ${ls[0]}` : t); }
+  const n = hid.reduce((a, e) => a + (e.more || 1), 0);
+  return [...shown, { label: '', more: n, group: hid[0].group, tip: [`${n} more`, ...lines].join('\n') }];
+}
+/** Draws the row; returns where each entry went ({ x, y, tip }), for the hover regions. */
+function buffs(list, t, o = {}) {
+  let L = list, slots = statusSlots(L, o);
+  for (let guard = 0; guard < 16 && L.length > 1; guard++) {
+    const k = slots.indexOf(null); if (k < 0) break;
+    L = statusFold(L, Math.min(k, L.length - 1)); slots = statusSlots(L, o);
+  }
+  // the smoke behind each side, as wide and deep as its icons
+  let rx0 = W, ry1 = 0, lx1 = 0, ly0 = H, ly1 = 0;
+  slots.forEach((s) => { if (!s) return; if (s.x < W / 2) { lx1 = Math.max(lx1, s.x + 16); ly0 = Math.min(ly0, s.y); ly1 = Math.max(ly1, s.y + 22); } else { rx0 = Math.min(rx0, s.x); ry1 = Math.max(ry1, s.y + 22); } });
+  if (ry1) smokeU(W, 0, W - rx0 + 18, ry1 + 12, 0.6);
+  if (ly1) smokeU(0, (ly0 + ly1) / 2, lx1 + 14, (ly1 - ly0) / 2 + 10, 0.6);
+  const placed = [];
+  L.forEach((b, k) => { const s = slots[k]; if (!s) return; statusWell(b, s.x, s.y, t); placed.push({ x: s.x, y: s.y, tip: b.tip, more: b.more || 0, group: b.group || 'aoj' }); });
+  if (globalThis.__lnStatusDebug) globalThis.__lnStatusPlaced = placed.map((p) => ({ ...p }));
+  return placed;
 }
 
 // ---------------------------------------------------------------- curio window (parchment card in the band)
@@ -127,6 +179,7 @@ function partyBubble(b) {
   const w = tw + 9, h = 18 + 7 * (b.lines.length - 1) + 1;
   let x = Math.round(b.x - w / 2), y = PB_BOTTOM - h;
   x = Math.max(2, Math.min(BA_W - w - 2, x)); y = Math.max(BAND + 2, y);
+  statusKeep(x - 1, y - 1, w + 4, h + 5);   // the status row never covers a bubble
   const open = Math.max(0, Math.min(1, b.age / 0.1)), hh = Math.max(3, Math.round(h * open)), y0 = y + Math.round((h - hh) / 2);
   shadowU(x, y0, w, hh, { k: 0.55, r: 2, dx: 1, dy: 2 });
   rectI(x + 1, y0, w - 2, hh, P.s3); rectI(x, y0 + 1, w, hh - 2, P.s3);
@@ -151,6 +204,7 @@ function hpBar(cx, y, f, foe, drain) {   // drain (#375): the HP before a heavy 
 }
 function markTag(cx, y, label, idx) {
   const w = measure(label, 'tiny') + 6, x = Math.round(cx - w / 2);
+  statusKeep(x, y, w + 1, 10);
   shadowU(x, y, w, 9, { k: 0.5, r: 2, dx: 1, dy: 1 });
   plateU(x, y, w, 9, { mat: M_DUSK, top: 0.2, bot: 0.1, hi: 0.36, lo: 0.04, square: true });
   rectI(x, y + 8, w, 1, idx);
@@ -159,6 +213,7 @@ function markTag(cx, y, label, idx) {
 // an enemy's cast: just its name (Tiny5, crimson, void outline) and a thin cast bar under it, as wide as the name
 function windup(cx, y, label, f, broke) {   // broke (#375): 0..1 after a Bash interrupted it: the bar snaps into pieces that fall away and empty
   const w = Math.max(24, measure(label, 'tiny')), x = Math.round(cx - w / 2);
+  statusKeep(Math.min(x, Math.round(cx - measure(label, 'tiny') / 2)) - 1, y, Math.max(w, measure(label, 'tiny')) + 3, 13);
   if (broke == null || (Math.floor(broke * 10) & 1) === 0) text(label, Math.round(cx), y + 1, 'tiny', P.crimson, { align: 'c', shadow: P.void });
   rectI(x - 1, y + 8, w + 2, 4, P.void);
   rectI(x, y + 9, w, 2, P.d1);

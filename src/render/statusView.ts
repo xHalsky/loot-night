@@ -1,0 +1,86 @@
+// The status row's entries (#430, docs/design/status-row.md): what the row in the battle area shows, in its order, with each
+// tooltip. View only: it reads the night and the rules' helpers; the renderer (page/hud.js buffs) lays the row out.
+import { T } from '../config/tuning';
+import { S, N } from '../core/state';
+import { tip } from '../ui/tipText';
+import { ABILITIES, heroLabel } from '../data/heroes';
+import { BLESSINGS, type BlessingId } from '../data/blessings';
+import { wardTaken } from '../systems/battle';
+import { cardOn } from '../systems/picks';
+import { rule } from '../systems/tree';
+import { legendOn, setOn } from '../systems/gear';
+import { on } from '../systems/week';
+import { isWitching } from '../systems/affixes';
+import { blessingTip } from './tips';
+import { tiredLines, zoneLines as zoneWords, witchingLines } from './statusWords';
+
+/** The status row (#430, docs/design/status-row.md): every state that changes the game, as a square icon with a tooltip that
+ *  names it, says what it does and how long is left. Two groups, AOJ (the party and the run) then real life (the desk); the
+ *  order inside each is fixed by kind (never by when it started). At most STATUS_CAP: past that the last slot is "+N", whose
+ *  tooltip names each hidden entry and its line. Every line is checked against its rule (battle.ts, loot.ts, tired.ts, ...). */
+export type StatusEntry = { icon?: string; picon?: string; run?: boolean; label: string; bad?: boolean; sweep?: number; tip: string; group: 'aoj' | 'rl'; more?: number };
+export const STATUS_CAP = 12;
+const pc = (v: number) => `${Math.round(Math.abs(v) * 100)}%`;
+/** The time under an icon: seconds, minutes past 99 s (it must fit the 13 px well). */
+const secLabel = (left: number) => (left >= 99.5 ? `${Math.ceil(left / 60)}m` : `${Math.ceil(left)}s`);
+const sLeft = (left: number) => `${Math.ceil(left)} s left.`;
+export function statusList(): StatusEntry[] {
+  const n = N(), aoj: StatusEntry[] = [], rl: StatusEntry[] = [];
+  const timed = (to: StatusEntry[], icon: string, left: number, max: number, lines: (string | false | null | undefined)[], bad = false) =>
+    to.push({ icon, label: secLabel(left), bad, sweep: max ? Math.min(1, Math.max(0, 1 - left / max)) : undefined, tip: tip(...(lines as [string, ...string[]]), sLeft(left)), group: to === aoj ? 'aoj' : 'rl' });
+  const K = heroLabel('knight'), R = heroLabel('rogue');
+  // ---- AOJ: the party and the run
+  const counts = new Map<string, number>();
+  for (const b of n.run?.blessings ?? []) counts.set(b, (counts.get(b) ?? 0) + 1);
+  for (const [id, k] of counts) { const d = BLESSINGS[id as BlessingId]; aoj.push({ picon: d.icon, run: true, label: k > 1 ? `x${k}` : 'run', tip: `${blessingTip(id as BlessingId, k)}\nUntil this run ends.`, group: 'aoj' }); }
+  if (n.lastStand > 0) timed(aoj, 'shield', n.lastStand, T.LAST_STAND_SEC, ['Last Stand', 'No hero can drop below 1 health.',
+    cardOn('hollowBones') && 'Enemies take double damage.', cardOn('toTheLast') && 'When it ends, the party heals half the damage it took.']);
+  if (n.taunt > 0) timed(aoj, 'taunt', n.taunt, ABILITIES.knight[1].dur ?? 5, ['Taunt', `Every enemy attacks ${K}. He takes ${pc(T.TAUNT_DR)} less from normal hits.`,
+    rule('knight', 'holdTheLine') && `He has ${pc(T.RULE_HOLD_ARMOR)} more armor.`, rule('knight', 'thorns') && `Enemies take ${pc(T.RULE_THORNS)} of their hits on him back.`,
+    cardOn('ironVow') && "He can't be Hooked or Shoved."]);
+  if (n.ward > 0) timed(aoj, 'ward', n.ward, ABILITIES.healer[2].dur ?? 6, ['Ward', `The party takes ${pc(1 - wardTaken())} less damage from normal hits, ${pc(1 - T.BOSS_SLAM_WARD_MULT)} less from big moves.`,
+    rule('healer', 'retribution') && `An enemy that hits a warded hero takes ${pc(T.RULE_RETRIBUTION)} back.`, cardOn('judgment') && 'An enemy that hits a warded hero is Judged.',
+    setOn('healer', 'dawnward', 3) && `It heals the party ${pc(T.SET_DAWNWARD_REGEN)} of max health a second.`]);
+  if (n.smoke > 0) {
+    const sm = ABILITIES.rogue.find(a => a.name === 'Smoke Bomb')?.dur ?? T.SMOKE_SEC, rog = S.g.heroes.find(h => h.id === 'rogue');
+    timed(aoj, 'smoke', n.smoke, sm, ['Smoke Bomb', `Enemies miss ${T.SMOKE_MISS === 0.5 ? 'half' : pc(T.SMOKE_MISS)} of their attacks. Big moves still land.`,
+      rule('rogue', 'vanish') && `They can't target ${R}.`, rule('rogue', 'choking') && rog && !rog.downed && `The smoke hurts every enemy for ${pc(T.RULE_CHOKE_DPS)} of ${R}'s attack a second.`,
+      cardOn('confession') && 'Enemies in it take 30% more damage.', cardOn('blindPanic') && 'An enemy that misses hits the one beside it.']);
+  }
+  if (n.heist > 0) timed(aoj, 'heist', n.heist, T.HEIST_SEC, ['Heist', 'Every kill drops at least one item.',
+    legendOn('gilded') && "Heist's drops roll one rarity higher.", cardOn('longCon') && `Each kill adds ${T.RP_LONG_CON_SEC} s.`]);
+  if ((n.sanctuary ?? 0) > 0) timed(aoj, 'sanctuary', n.sanctuary!, T.RULE_SANCTUARY_SEC, ['Sanctuary', `The party has ${pc(T.RULE_SANCTUARY_ARMOR)} more armor against normal hits.`]);
+  if (n.afterglow) timed(aoj, 'afterglow', n.afterglow.t, T.RP_AFTERGLOW_SEC, ['Afterglow', `Cataclysm left the floor burning. An enemy that steps up burns for ${pc(T.RP_AFTERGLOW_PCT)} of the blast a second, ${T.RP_AFTERGLOW_SEC} s.`]);
+  if (n.frenzy?.length) {
+    const k = n.frenzy.length, last = Math.max(...n.frenzy);
+    aoj.push({ icon: 'frenzy', label: `x${k}`, group: 'aoj', tip: tip('Blood Frenzy', `Each kill in the last ${T.RP_FRENZY_SEC} s: the party attacks ${pc(T.RP_FRENZY_PER)} faster, up to ${T.RP_FRENZY_MAX}.`,
+      `${k} now: ${pc(T.RP_FRENZY_PER * k)} faster.`, `The last fades in ${Math.ceil(last)} s.`) });
+  }
+  for (const b of n.partyBuffs) {
+    if (b.fights !== undefined) aoj.push({ icon: 'cleave', label: 'next', group: 'aoj', tip: tip(b.name, `The party deals ${pc(b.dmg)} more damage in the next fight.`, 'Until the next fight.') });
+    else if (b.floor) aoj.push({ icon: b.dmg < 0 ? 'crash' : 'cleave', label: 'floor', bad: b.dmg < 0, group: 'aoj', tip: tip(b.name, `The party deals ${pc(b.dmg)} ${b.dmg < 0 ? 'less' : 'more'} damage.`, 'Until the next floor.') });
+    else timed(aoj, b.dmg < 0 ? 'crash' : 'hellfire', b.t, b.max, [b.name, `The party deals ${pc(b.dmg)} ${b.dmg < 0 ? 'less' : 'more'} damage${b.speed ? ` and acts ${pc(b.speed)} faster` : ''}.`], b.dmg < 0);
+  }
+  if (n.sulk > 0) timed(aoj, 'crash', n.sulk, T.CURIO_SULK_SEC, [`${heroLabel('mage')} sulks`, `He read the guild bank log: his damage is ${pc(T.CURIO_SULK_DMG)} lower.`], true);
+  // ---- real life: the desk (what comes from it changes the fight, her or the loot)
+  if (n.boost > 0) timed(rl, 'can', n.boost, T.MONSTER_BOOST_SEC, ['Goblin Fuel', `The party acts ${pc(T.MONSTER_SPEED)} faster. No microsleeps while it lasts.`, 'A sugar crash follows.']);
+  if (n.crash > 0) timed(rl, 'crash', n.crash, T.MONSTER_CRASH_SEC, ['Sugar crash', `After the Goblin Fuel: the party acts ${pc(T.MONSTER_CRASH_SPEED)} slower.`], true);
+  if (n.goodDog > 0) timed(rl, 'judge', n.goodDog, T.GOOD_BOY_SEC, ['Good Boy', `He found you a lucky sock: loot goblins show up ${T.GOOD_BOY_GOBLIN} times as often.`]);
+  if (n.guilt > 0) timed(rl, 'crash', n.guilt, T.GUILT_SEC, ['Guilt', `She caught you: the party deals ${pc(T.GUILT_DMG)} less damage.`], true);
+  if (n.headset) {
+    const full = n.zone >= 1;
+    rl.push({ icon: 'headset', label: full ? 'full' : `${Math.ceil((1 - n.zone) * T.ZONE_FILL_SEC)}s`, sweep: full ? undefined : 1 - n.zone, tip: tip(...zoneWords()), group: 'rl' });
+  }
+  if (on('tired') && n.tired >= T.TIRED_YAWN) rl.push({ icon: 'tired', label: String(Math.round(n.tired)), bad: true, tip: tip(...tiredLines()), group: 'rl' });
+  if ((n.sharpEars ?? 0) > 0) timed(rl, 'ear', n.sharpEars!, T.TRICK_EARS_SEC, ['Sharp ears', `You hear her footsteps ${T.TRICK_EARS_EARLY} s sooner and louder.`]);
+  if (n.wired) rl.push({ icon: 'wired', label: 'night', tip: tip('Wired', 'No microsleeps for the rest of the night.', 'All night.'), group: 'rl' });
+  if (isWitching()) rl.push({ icon: 'moon', label: 'dawn', tip: tip(...witchingLines(), 'Until dawn.'), group: 'rl' });
+  return capStatus([...aoj, ...rl]);
+}
+/** At most STATUS_CAP: the last slot becomes "+N", naming each hidden entry and its first line (nothing dropped silently). */
+export function capStatus(all: StatusEntry[]): StatusEntry[] {
+  if (all.length <= STATUS_CAP) return all;
+  const shown = all.slice(0, STATUS_CAP - 1), hid = all.slice(STATUS_CAP - 1);
+  const lines = hid.map(e => { const [t, l] = e.tip.split('\n'); return `${t}: ${l ?? ''}`.trim(); });
+  return [...shown, { label: '', more: hid.length, group: hid[0].group, tip: tip(`${hid.length} more`, ...lines) }];
+}

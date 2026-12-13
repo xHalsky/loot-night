@@ -842,7 +842,7 @@ into the crypt's layers (`buildBasement` in `render/page/tilesets.js`; the old m
 (knight x 126, then 35 px apart); actors get the separation pass (fill light, rim, outline, halo). Enemies stand in
 the front lane (x 186, 226, 266), a boss behind them on the party's lane. Every enemy and curio is drawn in code as its
 Age of Judgment figure (the roster's look above, the curios' look), the loot goblin too. Over the scene: HP bars, mark tags, the cast's name with its bar, floating numbers, loot lying in its rarity
-light with the beam (taken by hand, flying to the bag, #189); the corner (where, Flow in yellow), the town portal plate, the buffs, the
+light with the beam (taken by hand, flying to the bag, #189); the corner (where, Flow in yellow), the town portal plate, the status row (desk.md), the
 skill bar (portrait, HP tube, two skill wells and the ultimate's gilded well; cooldown sweeps, the answer pulse, the
 combo glow, "L3" on a skill still locked). Every action shows: slashes, claws, bolts, Smite's shaft of light, sized to
 read on the field (#192). **The skills' own effects** (#193, `render/page/skillfx.js`): each is layered (a flash, a

@@ -161,6 +161,18 @@ const ICON = {
   // buffs
   can: ['...6666....', '..6MMMM6...', '..jjjjjj...', '..jklkkj...', '..jkllkj...', '..jklkkj...', '..jkklkj...', '..jklkkj...', '..jjjjjj...', '..666666...', '...........'],
   crash: ['....RR.....', '....RR.....', '....RR.....', '..RRRRRR...', '...RRRR....', '....RR.....', '...........', '..MMMMM....', '..M666M....', '..MMMMM....', '...........'],
+  // the status row's icons (#430): placeholders Pawel redraws. AOJ: Smoke Bomb, Heist, Sanctuary, Afterglow, Blood Frenzy;
+  // real life: Zone (the headset), Tired (a drooping eye), Sharp ears, Wired (a can with a bolt), the Witching Hour (a moon)
+  smoke: ['...........', '....444....', '..4455544..', '.455665554.', '.456MM6654.', '45566M66554', '45556665554', '.4455555444', '..444.4444.', '...........', '...........'],
+  heist: ['....qq.....', '...q..q....', '....qq.....', '...rsssr...', '..rssttsr..', '.rsstOOtsr.', '.rstOYYOtr.', '.rsstOOtsr.', '.rssttttsr.', '..rrssssr..', '...rrrrr...'],
+  sanctuary: ['.ttttttttt.', '.tssskssst.', '.tssskssst.', '.tskklkkst.', '.tssskssst.', '.tssskssst.', '..tssssst..', '..tssssst..', '...tssst...', '....tst....', '.....t.....'],
+  afterglow: ['.....R.....', '....RR.....', '....RCR....', '...RCCR..R.', '..RRCOCR.R.', '..RCOOCRRR.', '.RCOYYOCRR.', '.RCOYYOCR..', '.RCCOOCCR..', 'qqqqqqqqqqq', '...........'],
+  frenzy: ['.....R.....', '.....R.....', '....RRR....', '....RRR....', '...RRRRR...', '..RRYRRRR..', '..RYRRRRR..', '..RRRRRRW..', '...RRRRW...', '....WWW....', '...........'],
+  headset: ['...........', '...44444...', '..4.....4..', '.4.......4.', '.4.......4.', '33.......33', '3X3.....3X3', '3X3.....3X3', '333.....333', '...........', '...........'],
+  tired: ['...........', '...........', '.......MMM.', '........M..', '..44444MMM.', '.444444444.', '44MMvvvMM44', '.4MMvvvMM4.', '..4MMMMM4..', '...44444...', '...........'],
+  ear: ['...tttt....', '..tuuuut...', '.tus..sut..', '.tus.ss.t..', '.tus.s..t.Y', '.tuss.st..Y', '..tus.t..Y.', '..tus.t....', '...tut...Y.', '....t....Y.', '..........Y'],
+  wired: ['...6666....', '..6MMMM6...', '..jjjjjj...', '..jkkkOj...', '..jkkOkj...', '..jkOOOj...', '..jkkOkj...', '..jkOkkj...', '..jjjjjj...', '..666666...', '...........'],
+  moon: ['...........', '...YYYY....', '..YYY......', '.YYY.....X.', '.YY........', '.YY....X...', '.YY........', '.YYY.......', '..YYY...X..', '...YYYY....', '...........'],
 };
 // skill icons 13x13, themed by class: knight = steel and blood, heavy; mage = arcane elements, glowing;
 // priest = gold, ivory and green light. Dark 1 px outline baked in so silhouettes read at a glance.
