@@ -1436,9 +1436,10 @@ function drawFuelCard() {
   }
 }
 function fuelAct(act: string) {
-  if (act === 'cancelMonster') { sfx.click(); cancelMonster(); }
-  else if (act === 'fuelAgain') { sfx.click(); fuelMusicStop(); fuelAgain(); }
-  else if (act === 'fuelBack') { sfx.click(); fuelMusicStop(); fuelBack(); }
+  // #429: no UI tick anywhere in the Goblin Fuel break (its close box, the try-out's AGAIN and BACK)
+  if (act === 'cancelMonster') { cancelMonster(); }
+  else if (act === 'fuelAgain') { fuelMusicStop(); fuelAgain(); }
+  else if (act === 'fuelBack') { fuelMusicStop(); fuelBack(); }
 }
 function fuelKey(ev: KeyboardEvent) {
   if (fuelTryPhase() === 'play') {

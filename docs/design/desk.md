@@ -432,6 +432,8 @@ step, the jingle 0 ms from the contact on the audio clock.
    and the break's music dips under it like a stinger (`FUEL_MUS_STING_DB`). Levels by RMS against the fizz (`fuel_found.py levels`): the
    desk and the opening at the old cues' loudness, the cough at the old cough's (+7.4 dB), the ahh 2 dB over the fizz; tune by ear.
    - **Rejected:** two rounds of synthesised coughs (the design chat's A to C, D to F): not realistic.
+   **No UI tick in the break** (0.306.1, #429; Paweł, 2026-12-13): the generic UI tick (`sfx.click`) never plays in it: not on the
+   drawer, the can, the pickup, the throw's press, a Trick callout (they pop silently), the close box or the try-out's AGAIN and BACK.
    - **Rejected:** a pour sound (water noise rising with the flow) and a splash in his mouth (the design chat's 16:35 list): Paweł
      (16:44) chose the fizz and the glug instead. The busier, higher fizz (E2) and the tonal gulp (C) were tried and dropped. When the can is empty: `MONSTER_DRINK_FULL` (85%) or more is the full
    boost, `MONSTER_DRINK_HALF` (60%) or more half of it (half the time, half the Tiredness drop), less is nothing.
@@ -459,7 +461,7 @@ step, the jingle 0 ms from the contact on the audio clock.
    first frame), rises 24 px over 1 s, slowing, drifting 3 px to its side (the sides alternate), and hangs; at most 3 hang, 15 px
    apart, a newer one pushing the older up (eased); after 1.3 s, or when a 4th comes (the oldest first), it falls under gravity from
    where it hung, drifting outward and dimming `a4` then `a3` for 1.1 s, behind the live ones; one new at most every 0.35 s (a burst
-   ripples in, none dropped); the stack's base at (112, 196). The UI click per callout stays. The tier bonuses' gold lines under the
+   ripples in, none dropped); the stack's base at (112, 196). They pop silently (0.306.1, #429: no UI tick in the break). The tier bonuses' gold lines under the
    callouts are gone (Paweł, 2026-12-12): the end verdict names them. **Rejected:** a new callout replacing the last (0.282.0: too fast). A tier's
    bonus comes when banked points reach it, real life only: SIP Hush (this break's coughs and clanks make no Noise from
    then), GULP Sharp ears (her footsteps 2 s earlier and 1.5x louder for 3 real minutes), CHUG Wired (no microsleep for

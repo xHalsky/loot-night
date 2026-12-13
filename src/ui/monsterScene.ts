@@ -90,12 +90,12 @@ export function monsterDown(x: number, y: number) {
   ptr = { x, y };
   // #396: every zone is the whole object plus a wide margin, and a drag only has to go the right way, never to a spot
   if (g.stage === 'drawer') {   // anywhere below the desk's front edge
-    if (y > PK.ebMap.deskEdge() && drawerTo < 0) { drawerHold = { dy: y - PK.ebMap.drawerHandle(drawer)[1] }; sfx.click(); }
+    if (y > PK.ebMap.deskEdge() && drawerTo < 0) { drawerHold = { dy: y - PK.ebMap.drawerHandle(drawer)[1] }; }
     return true;
   }
   if (g.stage === 'grab' && !carry && placedT < 0) {   // anywhere in the open drawer: the front can
     const [x0, y0, x1, y1] = PK.ebMap.drawerBox();
-    if (x >= x0 && x <= x1 && y >= y0 && y <= y1) { carry = true; sfx.click(); }
+    if (x >= x0 && x <= x1 && y >= y0 && y <= y1) { carry = true; }
     return true;
   }
   if (g.stage === 'open' && popT < 0) {   // the can's top third, or up to MONSTER_TAB_ZONE_PX above it
@@ -103,8 +103,8 @@ export function monsterDown(x: number, y: number) {
     if (x >= cx && x <= cx + cw && y >= cy - T.MONSTER_TAB_ZONE_PX && y <= cy + ch / 3) tabHold = { y0: y, l0: tab };
     return true;
   }
-  if (g.stage === 'drink' && doneT < 0) { if (!pour.held) { pour.held = true; sfx.click(); } return true; }   // one click picks the can up; it follows the mouse
-  if (g.stage === 'toss' && !toss.thrown && tossDone < 0) { aimFrom = tossPhys(x, y); aim = [0, 0]; sfx.click(); }   // anywhere in the room: the pull is from where you pressed
+  if (g.stage === 'drink' && doneT < 0) { if (!pour.held) { pour.held = true; } return true; }   // one click picks the can up; it follows the mouse (#429: no UI tick anywhere in the break)
+  if (g.stage === 'toss' && !toss.thrown && tossDone < 0) { aimFrom = tossPhys(x, y); aim = [0, 0]; }   // anywhere in the room: the pull is from where you pressed
   return true;
 }
 export function monsterMove(x: number, y: number) { ptr = { x, y }; }
@@ -195,7 +195,7 @@ function stepDrink(g: MonsterGame, dt: number, t: number) {
   // pile up and fall away; the gold bonus lines under them are gone, the end verdict names the bonuses)
   if (trick.tiers.length) { let top = -1; while (trick.tiers.length) { const k = trick.tiers.shift()!; if (!tryout) trickTier(k); top = Math.max(top, k); } fuelMusicSting(top); }   // #409 its stinger (two at once: the higher)
   while (trick.calls.length) callPush(calls, CALLOUTS[trick.calls.shift()!]);
-  if (callTick(calls, dt) !== null) sfx.click();
+  callTick(calls, dt);   // #429: the callouts pop silently (the music's tier stingers carry the tiers)
   if (doneT >= 0) { doneT += dt; if (doneT > T.FUEL_HOLD_DRINK_SEC && g.stage === 'drink') monsterDrank(share(pour), { score: trick.score, tier: trick.tier, line: trickLine(trick) }); }
   slosh += (Math.min(2.6, 0.4 + (Math.abs(pour.a - lastA) / Math.max(dt, 1e-3)) * 0.9) - slosh) * Math.min(1, dt * 6); lastA = pour.a;
   const a = pour.a, top: V = [pour.x + 41 * Math.sin(a) + ox, pour.y - 41 * Math.cos(a) + oy];   // the lid's centre (the physics' hole is on its lower edge)

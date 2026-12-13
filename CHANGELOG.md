@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.306.1 (2026-12-13)
+
+No UI tick in the Goblin Fuel break (#429). Audio only: the seeded sims byte for byte the same as 0.306.0.
+
+- **Fixed** (Paweł, 15:03, from his recording of the try-out): the title's focus tick (`sfx.click`, a 700 Hz square tone) played inside the
+  minigame: at the drawer grab, the can grab, the can pickup, each throw press, each Trick callout (0.282.0, my call then), the break's
+  close box and the try-out's AGAIN and BACK. All gone; the break never ticks. The callouts pop silently (the music's tier stingers carry
+  the tiers). The title's own tick, the desk's can before the break and the title's can are untouched.
+- `sfx.click` now logs itself (`ui_click`) in the sound log; `test/fuelfound.py` checks no tick in two whole breaks and on AGAIN.
+
 ## 0.306.0 (2026-12-13)
 
 Goblin Fuel's found sounds (#428). Audio only: the seeded sims and `test/pour.ts` byte for byte the same as 0.305.0.

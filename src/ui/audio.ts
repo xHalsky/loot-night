@@ -687,7 +687,7 @@ export const sfx = {
   vibCall() { if (!play('buzz')) for (let i = 0; i < 14; i++) tone(148 + (i % 2) * 9, 0.05, 'sawtooth', 0.09, i * 0.05); },
   vibMsg() { if (!play('buzzmsg')) for (const w of [0, 0.22]) for (let i = 0; i < 3; i++) tone(162, 0.045, 'sawtooth', 0.09, w + i * 0.045); },
   key() { play('key', { jitter: 0.06 }) || tone(1200 + Math.random() * 200, 0.03, 'square', 0.05); },
-  click() { tone(700, 0.03, 'square', 0.08); },
+  click() { tone(700, 0.03, 'square', 0.08); if (ctx) { heardAt.push(['ui_click', ctx.currentTime]); if (heardAt.length > 300) heardAt.shift(); } },   // #429: logged, so a test can prove the break never ticks
   tick() { tone(1500, 0.02, 'sine', 0.05); },   // T5 (#284): a callout's wrong input nudges its keycap: this soft tick
   nope() { tone(330, 0.05, 'square', 0.05); tone(220, 0.07, 'square', 0.05, 0.06); },   // a click the night's hold refused (#173)
   hiss(_loud: boolean) { play('can') || noise(0.35, 0.12, 2500, 0, 'game', 'highpass'); },

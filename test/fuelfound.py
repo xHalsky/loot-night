@@ -2,7 +2,7 @@
 # recorded: a careful pour (HALF or more) and, after AGAIN, Space held from start to end (it coughs, under HALF). From the game's own sound
 # log (cue, audio-clock time) against the break's pace log: fuel_can_desk at the set-down, fuel_can_open at the pop (the `can` hiss never;
 # the synthesised pop is gone from the code), one fuel_cough per cough of his, fuel_ahh once at the frame his jaw starts closing on the
-# careful pour and never on the held one, ringing on past the step change (not cut) with the break's music dipped under it; and the ahh's
+# careful pour and never on the held one; no UI tick anywhere in a break (#429), ringing on past the step change (not cut) with the break's music dipped under it; and the ahh's
 # wait: a cough this moment makes it start as the cough ends. Writes docs/review/goblin-fuel/found_sounds_break.mp4 for Paweł.
 # After `npm run build`.
 import asyncio, base64, io, os, subprocess, tempfile
@@ -73,6 +73,7 @@ async def main():
             check(len(opn) == 1 and abs(opn[0] - r['at']('pop')) <= frame, f"{name}: fuel_can_open once, at the pop ({[round(o - r['at']('pop'), 3) for o in opn]} s)")
             check(not r['cues']('can') and not [t for t in r['cues']('tin') if abs(t - r['at']('placed')) < 0.1], f"{name}: no `can` hiss, no tin tick at the set-down (the throw's clanks are tin)")
             check(len(r['cues']('fuel_cough')) == r['coughs'], f"{name}: one fuel_cough per cough ({len(r['cues']('fuel_cough'))} = {r['coughs']})")
+            check(not r['cues']('ui_click'), f"{name}: no UI tick anywhere in the break (#429; {len(r['cues']('ui_click'))} heard)")
         g = good; ah = g['cues']('fuel_ahh'); emp = g['at']('empty'); tossed = g['at']('enter:toss')
         check(g['drunk'] >= 0.6, f"the careful pour reached HALF ({round(g['drunk'] * 100)}%)")
         check(len(ah) == 1 and emp is not None and 0 <= ah[0] - emp <= frame + 0.6, f"the careful pour: fuel_ahh once, as his jaw starts closing ({[round(a - emp, 3) for a in ah] if emp else None} s after the can's done)")
@@ -83,10 +84,11 @@ async def main():
         check(held['coughs'] > 0, 'Space held: he coughs')
         check(dips_good and min(dips_good) < 0.6, f'the break\'s music dips under the ahh (its gain {round(min(dips_good), 2) if dips_good else None}, a stinger\'s -6 dB is 0.5)')
         # the wait: a cough now, the ahh right after it starts when the cough has ended
-        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(400)
         await pg.evaluate("()=>window.__lootnight.audio.soundLogT(true)")
+        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(400)   # AGAIN: no tick either (#429)
         await pg.evaluate("()=>window.__lootnight.audio.coughAhh()"); await pg.wait_for_timeout(1800)
         lg = await pg.evaluate("()=>window.__lootnight.audio.soundLogT()"); c = [t for x, t in lg if x == 'fuel_cough']; h = [t for x, t in lg if x == 'fuel_ahh']
+        check(not [x for x, _ in lg if x == 'ui_click'], 'AGAIN on the end card: no UI tick (#429)')
         w = await pg.evaluate("()=>window.__lootnight.audio.ahh()")
         check(c and h and 0.47 <= h[0] - c[0] <= 0.53, f'a cough this moment: the ahh waits for it to end ({round(h[0] - c[0], 3) if c and h else None} s after, the cough is 0.50 s at plus or minus 3%)')
         check(w and w['ended'] > 0 and w['ended'] - w['t0'] > 1.0, f"...and plays whole ({round(w['ended'] - w['t0'], 2) if w else None} s)")
