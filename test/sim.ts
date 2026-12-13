@@ -90,8 +90,8 @@ import { openPicks, takeCard, updatePicks, relicCards, takeRelic } from '../src/
 // run picks (RP5): the card bot. The good bot opens a waiting pick when the RPG is in front and she is not coming, reads the cards
 // BOT_CARD_SEC, then takes the first of a fixed priority (never skips, never rerolls); it takes a boss's relic at the map the same
 // way. The idle bot never opens the cards. NOCARDS=1: the good bot without them (R3's baseline).
-const CARD_PRIORITY = ['hardFreeze', 'overflow', 'shieldThrow', 'ironVow', 'toTheLast', 'dawnbreak', 'turnkeysChain', 'toll', 'reliquary', 'raidCall', 'bloodFrenzy', 'jackpot',
-  'quickening', 'rallyCry', 'twoHands', 'chainFire', 'kindling', 'measuredBlows', 'coldBolt', 'sunder', 'deepCut', 'markedForDeath', 'judgment', 'hollowBones', 'brand', 'cellKey', 'confession', 'longCon', 'afterglow', 'blindPanic', 'gaolBell', 'greatBell', 'pyre', 'deepPockets', 'eliteBlood', 'gildedFloors', 'tally', 'setHunter', 'goblinsScent'];
+const CARD_PRIORITY = ['hardFreeze', 'overflow', 'toTheLast', 'dawnbreak', 'turnkeysChain', 'toll', 'reliquary', 'raidCall', 'bloodFrenzy', 'jackpot',
+  'quickening', 'rallyCry', 'twoHands', 'chainFire', 'kindling', 'measuredBlows', 'coldBolt', 'sunder', 'deepCut', 'markedForDeath', 'judgment', 'hollowBones', 'brand', 'cellKey', 'confession', 'blindPanic', 'gaolBell', 'greatBell', 'pyre', 'deepPockets', 'eliteBlood', 'gildedFloors', 'tally', 'setHunter', 'goblinsScent'];
 const best = (ids: string[]) => { let bi = 0, bp = 1e9; ids.forEach((id, i) => { const p = CARD_PRIORITY.indexOf(id); if (p >= 0 && p < bp) { bp = p; bi = i; } }); return bi; };
 let cardAt = -1; const cardsTaken: Record<string, number> = {}, cardsOffered: Record<string, number> = {};
 // RP8's card band (test/scripts/cardband.py): FORCE_CARD=id gives every run from Tuesday that one card and no other (no offers opened,
@@ -99,7 +99,7 @@ let cardAt = -1; const cardsTaken: Record<string, number> = {}, cardsOffered: Re
 const FORCE = process.env.FORCE_CARD;
 function cardBot(now: number) {
   const n = N();
-  if (FORCE) { const r = n.run?.rp; if (n.location === 'dungeon' && r && on('picks') && FORCE !== 'none' && !r.taken.includes(FORCE)) { r.taken.push(FORCE); if (FORCE === 'jackpot') jackpotDrop(); } return; }
+  if (FORCE) { const r = n.run?.rp; if (n.location === 'dungeon' && r && on('picks') && FORCE !== 'none' && !r.taken.includes(FORCE)) { r.taken.push(FORCE); } return; }
   if (n.location !== 'dungeon' || process.env.NOCARDS) return;
   if (n.phase === 'mapChoice' && S.g.relicWait?.length && n.monitor === 'rpg' && !n.switching) { updatePicks(); if (n.relicUp) takeRelic(best(relicCards(n.relicUp))); }
   const r = n.run?.rp; if (!r) return;
@@ -116,7 +116,7 @@ import { openMonster, monsterDrawerOpen, monsterPlaced, monsterOpenCan, monsterD
 import { wakeUp } from '../src/systems/tired';
 import { hideCans, takePlate, chatAnswer, cuddleAnswer } from '../src/systems/visits';
 import { cuddleDot, cuddlePointer } from '../src/systems/cuddle';
-import { skipDrop, takeDrop, isHigh, jackpotDrop } from '../src/systems/loot';
+import { skipDrop, takeDrop, isHigh } from '../src/systems/loot';
 import { takeGold } from '../src/systems/gold';
 import { lootWatching } from '../src/systems/lootcues';
 import { inTree, type NodeId } from '../src/data/trees';

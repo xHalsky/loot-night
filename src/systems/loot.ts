@@ -220,8 +220,8 @@ export function removeEntry(id: string): BagEntry | undefined {
 export function dropFromKill(e: Enemy) {
   const n = N();
   const x = ENEMY_SLOTS[e.slot]?.x ?? 200;
-  if (e.boss) rollBattleDrops(n.floor, { count: T.BOSS_DROPS + (cardOn('greatBell') ? T.RP_GREAT_BELL : 0), minRare: true, at: [x - 20, x, x + 20] });   // run picks: The Great Bell
-  else if (e.elite) { const k = (n.floor <= T.EARLY_DROP_UNTIL ? T.EARLY_ELITE_DROPS : 1) * (cardOn('eliteBlood') ? T.RP_ELITE_BLOOD : 1); rollBattleDrops(n.floor, { count: k, minRare: true, at: [x - 14, x, x + 14] }); }
+  if (e.boss) rollBattleDrops(n.floor, { count: T.BOSS_DROPS + (cardOn('greatBell') ? T.RP_GREAT_BELL : 0), minRare: true, at: [x - 20, x, x + 20] });   // run picks: The Great Bell (RP10: bosses and elites)
+  else if (e.elite) { const k = (n.floor <= T.EARLY_DROP_UNTIL ? T.EARLY_ELITE_DROPS : 1) * (cardOn('eliteBlood') ? T.RP_ELITE_BLOOD : 1) + (cardOn('greatBell') ? T.RP_GREAT_BELL : 0); rollBattleDrops(n.floor, { count: k, minRare: true, at: [x - 14, x, x + 14] }); if (cardOn('jackpot')) for (let j = 0; j < T.RP_JACKPOT_EPICS; j++) jackpotDrop(x + 24 + j * 11); }   // run picks: Jackpot (RP10): an epic from every elite
   else if (n.heist > 0) rollBattleDrops(n.floor, { count: 1, at: [x], up: legendOn('gilded') ? 1 : 0 });   // the rogue's Heist: every kill drops (Gilded Hand: a rarity up)
   else if (chance(T.DROP_CHANCE * (n.floor <= T.EARLY_DROP_UNTIL ? T.EARLY_DROP_MULT : 1) * blessPow('supply', T.BLESS_SUPPLY_DROPS) * condDrops())) rollBattleDrops(n.floor, { count: 1, at: [x] });
 }
@@ -237,8 +237,8 @@ export function rollBattleExtras() {
   if (out.length) sfx.dropFloor(false);
 }
 
-/** Run picks' Jackpot (RP3): an epic at the party's feet, now. */
-export function jackpotDrop() { const n = N(); n.floorLoot.push({ entry: itemEntry(genItem(n.floor, 3)), x: ENEMY_SLOTS[0].x - 40, t: 0 }); noteDrop('epic', rareWhy); sfx.dropFloor(true); }
+/** Run picks' Jackpot (RP10): an epic where an elite fell (x), or at the party's feet. */
+export function jackpotDrop(x = ENEMY_SLOTS[0].x - 40) { const n = N(); n.floorLoot.push({ entry: itemEntry(genItem(n.floor, 3)), x, t: 0 }); noteDrop('epic', rareWhy); sfx.dropFloor(true); }
 /** Drops go onto the floor where the enemies stood (grid px); you take them by hand (#189): a click or Space. */
 export function rollBattleDrops(floor: number, opts: { boss?: boolean; elite?: boolean; count?: number; minRare?: boolean; at?: number[]; up?: number; spill?: number[]; clamp?: [number, number] }) {
   const n = N();

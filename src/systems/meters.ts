@@ -1,4 +1,5 @@
-import { picksHold, lastStandEnds, tauntEnds } from './picks';
+import { picksHold } from './picks';
+import { tauntEnds } from './battle';
 import { updatePositions } from './positions';
 import { eyesBusy } from './eyes';
 import { isWitching } from './affixes';
@@ -62,7 +63,6 @@ export function updateMeters(dt: number) {
   const rd = picksHold() ? 0 : dt;   // run picks: the RPG holds while the cards are up (its timers too); real life runs on
   if (n.taunt > 0 && n.taunt - rd <= 0) tauntEnds();   // Rally Cry (run picks)
   n.taunt = Math.max(0, n.taunt - rd);
-  if (n.lastStand > 0 && n.lastStand - rd <= 0) lastStandEnds();   // To the Last (run picks)
   n.lastStand = Math.max(0, n.lastStand - rd);
   n.goodBoy = Math.max(0, n.goodBoy - dt);
   n.goodDog = Math.max(0, n.goodDog - dt);

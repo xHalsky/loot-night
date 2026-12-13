@@ -20,7 +20,6 @@ import { travelToDungeon, updateDungeon } from '../../src/systems/dungeon';
 import { spawnBattle, queueAbility, abilityUnlocked } from '../../src/systems/battle';
 import { updateMeters } from '../../src/systems/meters';
 import { maxHp } from '../../src/systems/stats';
-import { jackpotDrop } from '../../src/systems/loot';
 import { PACE, BAND } from '../../src/systems/pacing';
 import { CARDS } from '../../src/data/cards';
 import { ULT_SLOT } from '../../src/data/heroes';
@@ -47,7 +46,6 @@ function bench(card: string): M {
     r.taken = card === 'none' ? [] : [card];
     Object.assign(BAND, { taken: 0, healed: 0, sets: 0, gold: 0 });
     const it0 = PACE.items, ra0 = PACE.rarePlus;
-    if (card === 'jackpot') jackpotDrop();
     let goblins = 0, wiped = false;
     for (let fl = START; fl < START + FLOORS; fl++) {
       for (let b = 0; b < T.BATTLES_PER_FLOOR; b++) {
@@ -56,7 +54,7 @@ function bench(card: string): M {
         if (b === 0) for (const h of S.g.heroes) { const share = fl === START ? 1 : h.hp / Math.max(1, maxHp(h)); h.level = fl + 2; if (fl === START) { h.cd = h.cd.map(() => 0); h.ult = 0; } h.hp = Math.round(maxHp(h) * share); if (h.downed) { h.downed = false; h.hp = Math.max(1, Math.round(maxHp(h) * T.DOWNED_REVIVE_PCT)); } }   // HP, cooldowns and ultimates carry; a floor's end gets the downed up (dungeon.ts floorEnd)
         for (const h of S.g.heroes) { h.shield = 0; h.atb = 0; h.strike = undefined; }
         n.location = 'dungeon'; n.floor = fl; n.battleIdx = b; n.floorMap = elite ? 'elite' : 'plain'; n.goblin = null; n.floorLoot = []; n.floorGold = [];
-        n.taunt = n.ward = n.smoke = n.heist = n.lastStand = 0; n.sanctuary = 0; n.afterglow = null; n.frenzy = []; n.rallyBy = [];
+        n.taunt = n.ward = n.smoke = n.heist = n.lastStand = 0; n.sanctuary = 0; n.frenzy = []; n.rallyBy = [];
         spawnBattle(fl, boss, elite); n.phase = 'battle';
         for (const e of n.enemies) { e.hp = e.maxHp = Math.round(e.maxHp * HP); e.atk = e.atk * ATK; }
         let t = 0, res: string | null = null;

@@ -20,7 +20,7 @@ const n = S.g.night!;
 const T_ = T as any;
 
 function clear() {
-  Object.assign(n, { boost: 0, crash: 0, lastStand: 0, taunt: 0, ward: 0, smoke: 0, heist: 0, sanctuary: 0, afterglow: null, frenzy: [], goodDog: 0,
+  Object.assign(n, { boost: 0, crash: 0, lastStand: 0, taunt: 0, ward: 0, smoke: 0, heist: 0, sanctuary: 0, frenzy: [], goodDog: 0,
     guilt: 0, sulk: 0, headset: false, zone: 0, tired: 0, sharpEars: 0, wired: false, partyBuffs: [], clock: 20 * 60 });
   if (n.run) n.run.blessings = [];
 }
@@ -36,7 +36,6 @@ const ENTRIES: [string, 'aoj' | 'rl', () => void][] = [
   ['Smoke Bomb', 'aoj', () => { n.smoke = 2; }],
   ['Heist', 'aoj', () => { n.heist = 5; }],
   ['Sanctuary', 'aoj', () => { n.sanctuary = 3; }],
-  ['Afterglow', 'aoj', () => { n.afterglow = { t: 3, dps: 4 }; }],
   ['Blood Frenzy', 'aoj', () => { n.frenzy = [1.5, 2.5]; }],
   [' sulks', 'aoj', () => { n.sulk = 10; }],
   ['Goblin Fuel', 'rl', () => { n.boost = 30; }],
@@ -82,7 +81,7 @@ ok(statusList()[0].tip.includes('40%'), 'Smoke Bomb reads SMOKE_MISS at draw tim
 
 // the cap: everything on at once folds into "+N", naming each hidden entry
 clear(); for (const [, , set] of ENTRIES) set();
-const all = 18, list = statusList();
+const all = ENTRIES.length, list = statusList();   // every entry on (RP10: Afterglow went with its card)
 ok(list.length === STATUS_CAP, `with ${all} on: ${STATUS_CAP} slots`);
 const more = list[list.length - 1];
 ok(more.more === all - (STATUS_CAP - 1), `the 12th is "+${all - (STATUS_CAP - 1)}"`);

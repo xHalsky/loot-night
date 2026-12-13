@@ -1,5 +1,5 @@
 # The status row (#430, docs/design/status-row.md) in Chrome at x2 (ZK=3 for x3), with the real mouse:
-# - the layout: with a boss winding up and with a curio card up, 3, 7 and 16 states on: no icon touches what the row must never cover
+# - the layout: with a boss winding up and with a curio card up, 3, 7 and 15 states on: no icon touches what the row must never cover
 #   (the corner overlay, the curio card and its close box, a bubble, an enemy's bar, tag or cast label: the renderer's own list), none
 #   left of the curio card, every icon inside the battle area, and every state is either an icon or named in the "+N" (none dropped);
 # - the hover: the pointer on each icon shows that icon's tooltip;
@@ -11,12 +11,12 @@ from playwright.async_api import async_playwright
 GO = "a=>{const [act, arg] = a.split('|'); const e=document.createElement('button'); e.dataset.act=act; if (arg != null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
 IDS = re.findall(r"^  (\w+): \{ form:", open('src/data/tutorial.ts').read(), re.M)
-CLEAR = "n.boost=0;n.crash=0;n.lastStand=0;n.taunt=0;n.ward=0;n.smoke=0;n.heist=0;n.sanctuary=0;n.afterglow=null;n.frenzy=[];n.goodDog=0;n.guilt=0;n.sulk=0;n.headset=false;n.zone=0;n.tired=0;n.sharpEars=0;n.wired=false;n.partyBuffs=[];"
+CLEAR = "n.boost=0;n.crash=0;n.lastStand=0;n.taunt=0;n.ward=0;n.smoke=0;n.heist=0;n.sanctuary=0;n.frenzy=[];n.goodDog=0;n.guilt=0;n.sulk=0;n.headset=false;n.zone=0;n.tired=0;n.sharpEars=0;n.wired=false;n.partyBuffs=[];"
 SETS = {
     3: ("n.taunt=3; n.ward=4; n.boost=40;", 3),
     7: ("n.taunt=3; n.ward=4; n.smoke=2; n.heist=6; n.boost=40; n.headset=true; n.zone=0.6; n.tired=72;", 7),
-    16: ("n.lastStand=4; n.taunt=3; n.ward=4; n.smoke=2; n.heist=6; n.sanctuary=3; n.afterglow={t:3,dps:5}; n.frenzy=[1.2,2,2.8]; n.sulk=20;"
-         "n.boost=40; n.goodDog=30; n.guilt=10; n.headset=true; n.zone=1; n.tired=92; n.sharpEars=120; n.wired=true;", 16),
+    15: ("n.lastStand=4; n.taunt=3; n.ward=4; n.smoke=2; n.heist=6; n.sanctuary=3; n.frenzy=[1.2,2,2.8]; n.sulk=20;"
+         "n.boost=40; n.goodDog=30; n.guilt=10; n.headset=true; n.zone=1; n.tired=92; n.sharpEars=120; n.wired=true;", 15),   # RP10: Afterglow went with its card
 }
 BOSS = ("n.floor=5; n.phase='battle'; n.phaseT=0; n.reserve=[]; n.pack=null; n.floorLoot=[]; n.juice=[]; n.curio=null;"
         "n.enemies=[{uid:7, defId:'bailiff', name:'The Gaoler', hp:9000, maxHp:9000, atk:1, armor:5, speed:0, atb:-1e9, aliveSec:5, stunned:0, boss:true, flash:0, slot:5, acts:9, wind:1.6, windMax:3, smashN:4}];"

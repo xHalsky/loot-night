@@ -353,3 +353,36 @@ up), sets (set pieces, up). A normal card 8 to 20%, a loud card 15 to 40%.
   (57 offers), every offer still three cards and the pair kept; a reroll after the cap; the next night's offers have it again.
 - **R3 (the board, good and no-card bots, 7 nights):** 2.8 checks a night, max 3 (0.310.0: 5.7). Catches 0 with and without cards. R1, R2 PASS.
 - Seeded sims: Monday byte for byte the same; the 3-night run's Wednesday: her visits 10 -> 5, depth 8 -> 9, gold 1,295 -> 2,020, runs 7 -> 8.
+
+### RP10, 0.313.0 (#437): cuts and rewrites
+
+- **Cut:** Iron Vow, Shield Throw, Long Con, Afterglow, with their code (the Hook/Shove block, the last-in-line Bash, Heist's extra
+  seconds, the burning floor and its status-row entry and icon) and their numbers. The bot's priority loses them.
+- **Rewritten (15), as §5c**, each with a new effect id (`fx`; `test/picks.ts` checks every card's `fx` is its own and none is a tree
+  node or rule, a legendary, a set, a blessing or a zone bonus); numbers in tuning.ts, the words read them:
+  Measured Blows (Slash also hits the second enemy, `RP_MEASURED_SHARE` 1), Rally Cry (Staggers who hit Dutch, when Taunt ends), Turnkey's
+  Chain (Taunt ready when Dutch takes a Smash or EXECUTE), To the Last (Last Stand revives the downed at `RP_TO_THE_LAST` 30%), Marked for
+  Death (Backstab marks the toughest: a boss, an elite, else the most health; `RP_MARKED_SEC` 6), Deep Cut (a Backstab kill: the whole
+  cooldown back, instead of the usual half once a cast), Blind Panic (Smoke Bomb breaks every wind-up), Chain Fire (each Fire hit splashes
+  `RP_CHAIN_FIRE` 50% on the enemies beside it), Cold Bolt (`RP_COLDBOLT_MULT` 2x under `RP_COLDBOLT_BELOW` 50% health), Brand (the next
+  skill hit on Frost's target `RP_BRAND_MULT` 2x), Judgment (Ward blocks one Smash or EXECUTE), Two Hands (once a fight, the first hero who
+  would go down stays at 1 and gets Smite's heal), Jackpot (`RP_JACKPOT_EPICS` 1 epic from every elite; its check is still a chat; nothing
+  drops when it is taken), The Great Bell (`RP_GREAT_BELL` 2 more from bosses and elites), Pyre (a kill burns the enemies beside it,
+  `RP_PYRE_PCT` 20% of their max health over 3 s).
+- **The Tuesday pool:** Dutch 2, Hixx 3, Hudzor 3, Arkbishop 3, 6 loot. Every pair's pool holds 11 or more with the loot cards, so 10 picks
+  are never dead, even after the night's loud cap.
+- **The status row:** Taunt's tooltip names Rally Cry and Turnkey's Chain; Ward's says whether Judgment's block is still there.
+
+**My calls, for Paweł's review:**
+- **Chain Fire's "its target":** Fire hits every enemy in the build, so each hit splashes half onto the enemies beside the one it hit (a
+  middle enemy takes up to two splashes). RP11 judges it on that reading.
+- **Judgment's "on its hero":** Ward covers the whole party in the build, so it blocks the first Smash or EXECUTE during it, on whoever it
+  hits; the words say "Ward also blocks one Smash or EXECUTE".
+- **Two Hands needs Arkbishop up** (Smite is his); the save resets every fight.
+- **Turnkey's Chain needs Taunt on cooldown** (a ready Taunt has nothing to give back); To the Last's revive comes with the cast.
+- **Marked for Death marks when Backstab is cast** (before the stabs), so the stabs crit on it when it is the target.
+
+**Flags:**
+- **The 10th offer of a run with Dutch in the pair, after the night's loud cap, has two cards** (11 cards for 10 picks). No pick is dead.
+- Seeded sims: Monday byte for byte the same; the 3-night run's Wednesday: depth 9 -> 7, her visits 5 -> 7, stars 2 -> 3, gold 2,020 -> 858,
+  banked 7 -> 8, runs 8 -> 9.

@@ -7,7 +7,6 @@ import { plog } from './plog';
 import { tut, tutDid } from './tutorial';
 import { startVisit } from './visits';
 import { turnHolds } from './turn';
-import { jackpotDrop } from './loot';
 import { sfx } from '../ui/audio';
 import { maxHp } from './stats';
 import { skillOwned } from './tree';
@@ -166,7 +165,6 @@ export function takeCard(i: number): string | null {
     N().rpLoud = (N().rpLoud ?? 0) + 1;   // RP9: the night's count
     (N().rpChecks ??= []).push(id === 'jackpot' ? 'chat' : 'peek');
     tut('rpLoud');
-    if (id === 'jackpot') jackpotDrop();
   }
   plog('rp_pick', { card: id, n: r.taken.length, offer: r.offer.join(',') });
   sfx.uiSelect();
@@ -219,17 +217,3 @@ export function twisted(hero: string, slot: number): boolean {
 }
 
 // ---- effects that live here (the rest sit where their skill or rule is: systems/battle.ts, loot.ts, dungeon.ts)
-/** Rally Cry (RP7): Taunt ended; every hero heals a share of max health for each enemy that hit Dutch during it, at most RP_RALLY_MAX. */
-export function tauntEnds() {
-  const n = N(), k = n.rallyBy?.length ?? 0; n.rallyBy = [];
-  if (!k || !cardOn('rallyCry')) return;
-  const share = Math.min(T.RP_RALLY_MAX, T.RP_RALLY_PER * k);
-  for (const h of S.g.heroes) if (!h.downed) { const b = h.hp; h.hp = Math.min(maxHp(h), h.hp + Math.round(maxHp(h) * share)); BAND.healed += h.hp - b; }
-}
-/** To the Last: Last Stand ended; the party heals half the damage it took during it. */
-export function lastStandEnds() {
-  const n = N(), took = n.lsTaken ?? 0; n.lsTaken = 0;
-  if (!took || !cardOn('toTheLast')) return;
-  const alive = S.g.heroes.filter(h => !h.downed); if (!alive.length) return;
-  for (const h of alive) { const b = h.hp; h.hp = Math.min(maxHp(h), h.hp + Math.round(took * T.RP_TO_THE_LAST / alive.length)); BAND.healed += h.hp - b; }
-}

@@ -3,6 +3,23 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.313.0 (2026-12-13)
+
+Run picks RP10: cuts and rewrites (#437; `docs/design/run-picks.md` §5c and As built RP10).
+
+- **Cut:** Iron Vow, Shield Throw, Long Con, Afterglow (and Afterglow's status-row entry and icon).
+- **Rewritten (15):** Measured Blows (Slash hits the two front enemies), Rally Cry (who hit Dutch is Staggered when Taunt ends), Turnkey's
+  Chain (Taunt back when Dutch takes a Smash or EXECUTE), To the Last (Last Stand brings the downed up at 30%), Marked for Death (Backstab
+  marks the toughest, 6 s), Deep Cut (a Backstab kill: the whole cooldown back), Blind Panic (Smoke Bomb cancels every wind-up), Chain Fire
+  (Fire splashes half on the enemies beside each target), Cold Bolt (double under half health), Brand (the next skill on Frost's target
+  double), Judgment (Ward blocks one Smash or EXECUTE), Two Hands (once a fight, the first hero who would go down stays at 1, Smite heals
+  him), Jackpot (every elite drops an epic), The Great Bell (bosses and elites drop two more), Pyre (a kill burns the enemies beside it,
+  20% of max health over 3 s). Numbers in tuning.ts; every card has its own effect id (`fx`).
+- **Tests:** `test/picks.ts` checks each rewrite, the cuts, every `fx` its own, the Tuesday pool (Dutch 2, Hixx 3, Hudzor 3, Arkbishop 3)
+  and that every pair fills 10 picks with the loot cards after the loud cap. `test/status.ts` follows Afterglow's removal.
+- Seeded sims: Monday byte for byte the same. The 3-night run's Wednesday: depth 9 -> 7, her visits 5 -> 7, Mood 4 -> 0, stars 2 -> 3,
+  gold 2,020 -> 858, banked 7 -> 8, runs 8 -> 9.
+
 ## 0.312.0 (2026-12-13)
 
 Run picks RP9: the loud cap (#436; `docs/design/run-picks.md` §5c, §6 and As built RP9; Paweł 2026-12-13 19:10).

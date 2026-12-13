@@ -69,14 +69,13 @@ export interface Enemy {
   uid: number; defId: string; name: string; hp: number; maxHp: number;
   atk: number; armor: number; speed: number; atb: number;
   aliveSec: number; stunned: number; boss: boolean; flash: number; lunge?: number;   // stunned: seconds left
-  glow?: boolean;        // run picks' Afterglow: it stepped onto the burning floor (once)
   slot: number; elite?: boolean; enter?: number;   // where it stands (core/arena.ts); seconds left stepping into its position
   marks?: Partial<Record<MarkId, number>>;          // seconds left per ability mark (docs/design/dungeon.md)
   shield?: boolean;                                  // takes SHIELD_TAKEN damage until a Bash breaks it
   smashNext?: number; smashN?: number;               // the Gaoler's clock (#255): aliveSec of his next Smash cast, how many he has cast (the chain)
   burn?: number; burnDps?: number;                   // Wildfire (a tree rule, #53): seconds left burning, damage a second
   sunder?: number; kindle?: number;                  // run picks' Sunder (its extra damage taken, a share) and Kindling (seconds left)
-  bleed?: number; bleedDps?: number;                 // run picks' Deep Cut: seconds left bleeding, damage a second
+  brand?: boolean;                                   // run picks' Brand: the next skill hit on it deals RP_BRAND_MULT
   per?: number;                                      // swarm: HP of one body (stacks = ceil(hp / per))
   bodiesSeen?: number;                               // swarm: bodies last frame (each one lost leaves its own wreck, #154)
   windMax?: number; evict?: number;                  // boss: length of the current wind-up; EXECUTE's target hero
@@ -388,13 +387,12 @@ export interface Night {
   sulk: number; bankNotice: number; bankItem: string;
   goodBoy: number; excused: boolean; goodDog: number; forgiven: boolean; witchingSaid: boolean; walkby: boolean;   // forgiven: tonight's Forgiveness is used   // goodDog: Good Boy (petted on his favourite spot), goblins x2   // goodBoy: seconds the petted dog still counts; excused: tonight's excuse is used
   smoke: number; heist: number;   // seconds left of the rogue's Smoke Bomb and Heist (#52, 1.7)
-  afterglow?: { t: number; dps: number } | null;   // run picks' Afterglow: the floor burning after Cataclysm (seconds left, the burn an enemy stepping up takes)
   frenzy?: number[];              // run picks' Blood Frenzy: each kill's stack, seconds left
-  lsTaken?: number;               // run picks' To the Last: damage the party took during this Last Stand
   rpLoud?: number;                // run picks' loud cards taken this night (RP9: at RP_LOUD_CAP the loud slot draws a normal card)
   rpChecks?: ('peek' | 'chat')[];   // run picks' loud cards: she heard; each one a check of hers, coming once she can (systems/picks.ts)
   fightKills?: number;            // kills this fight (Gaol Bell)
-  rpAuto?: Record<string, number>;   // run picks: auto attacks counted for Measured Blows and Cold Bolt (by hero)
+  wardBlock?: boolean;            // run picks' Judgment: this Ward still blocks one Smash or EXECUTE
+  saved?: boolean;                // run picks' Two Hands: this fight's save is used
   rallyBy?: number[];             // run picks' Rally Cry: the enemies that hit Dutch during this Taunt
   relicUp?: string | null;        // run picks' boss relics (RP4): the boss whose relic choice is up (on the floor map)
   rpCkpt?: number[];              // run picks: checkpoints whose waiting picks tonight's first run from them took

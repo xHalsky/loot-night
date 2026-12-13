@@ -31,7 +31,7 @@ are in "As built" at the end. The game as it is now: [desk.md](desk.md), The sta
 - In the row: Goblin Fuel, Sugar crash, Last Stand, Taunt, Ward, the party buffs (next fight, until next floor, timed), Good Boy, the mage's
   sulk, Guilt, run blessings.
 - **Gaps:**
-  1. Timed states with no icon: Smoke Bomb (`n.smoke`), Heist (`n.heist`), Sanctuary's armor (`n.sanctuary`), Afterglow (`n.afterglow`),
+  1. Timed states with no icon: Smoke Bomb (`n.smoke`), Heist (`n.heist`), Sanctuary's armor (`n.sanctuary`),
      Blood Frenzy (`n.frenzy`).
   2. `out.slice(0, 7)`: the eighth and later are dropped with no sign.
   3. The tooltip never says how long is left.
@@ -58,7 +58,6 @@ fixed by kind (as listed), never by when it started, so icons don't shuffle.
 | **Smoke Bomb** (new) | `n.smoke > 0` | seconds | green |
 | **Heist** (new) | `n.heist > 0` | seconds | green |
 | **Sanctuary** (new) | `n.sanctuary > 0` | seconds | green |
-| **Afterglow** (new) | `n.afterglow` | seconds | green |
 | **Blood Frenzy** (new) | `n.frenzy` has stacks | "x3" (stacks) | green |
 | Party buffs | as built | as built | as built |
 | Sulk | as built | seconds | crimson |
@@ -77,7 +76,7 @@ fixed by kind (as listed), never by when it started, so icons don't shuffle.
 
 New icons are 11 × 11 in `kit.js`'s ICON set, in the manner of `can` and `crash`: a headset (Zone), a drooping eye (Tired), an ear (Sharp
 ears), a can with a bolt (Wired), a moon (Witching Hour); for the AOJ ones, the skill bar's own picture simplified (as Taunt and Ward are),
-a flame for Afterglow, a blood drop for Blood Frenzy. Placeholders: Paweł redraws them.
+a blood drop for Blood Frenzy. Placeholders: Paweł redraws them.
 
 **Not in the row:** Noise, Flow, Goodwill, the hearts, Hustle (Excel's own chip), Hush (it lasts only inside the break), the values of Zone
 and Tired as bars (they stay on the YOU card). **Never:** the quiet easing (balance-targets F2) or anything else that is meant to be unseen.
@@ -111,7 +110,6 @@ Drafts (the builder fixes the numbers and the facts):
 | Smoke Bomb | "Enemies miss half their attacks." With Vanish: "Hixx can't be targeted." With Choking Smoke: "The smoke hurts them too." |
 | Heist | "Every kill drops an item." |
 | Sanctuary | "The party has 20% more armor." (check who it covers) |
-| Afterglow | "The floor burns. An enemy that steps up takes damage." |
 | Blood Frenzy | "Each recent kill: the party deals 10% more damage. Up to 5." "The oldest fades in 2 s." |
 | Zone, filling | "Fills while you wear the headset. Full in 12 s." "When full: Flow builds 25% faster and your drops get better." "The catch: you can barely hear her." |
 | Zone, full | "Flow builds 25% faster and your drops get better." "The catch: you can barely hear her. Take the headset off (H) and it empties." |
@@ -174,9 +172,8 @@ Added at the top of the log when the Issue was filed (#430), with the parking li
 - **The entries** (`render/statusView.ts`, `statusList`): as §2, each tooltip checked against its rule:
   - Smoke Bomb: enemies miss `SMOKE_MISS` of their attacks; big moves (Smash, EXECUTE) still land (`heroes.ts`). Vanish: they can't target
     Hixx. Choking Smoke: `RULE_CHOKE_DPS` of Hixx's attack a second to every enemy (only while he is up). Confession and Blind Panic named.
-  - Heist: every kill drops at least one item; Gilded Hand's rarity and Long Con's +1 s named when on.
+  - Heist: every kill drops at least one item; Gilded Hand's rarity named when on (Long Con cut, RP10).
   - Sanctuary: `RULE_SANCTUARY_ARMOR` more armor against normal hits, the whole party.
-  - Afterglow: an enemy that steps up burns for `RP_AFTERGLOW_PCT` of the blast a second.
   - **Blood Frenzy makes the party attack faster, not deal more damage** (the draft said damage; the rule is attack speed, `RP_FRENZY_PER`).
     Its label is the stacks; it ends "The last fades in N s."
   - Taunt: `TAUNT_DR` less from normal hits; Hold the Line, Thorns, Iron Vow named. Ward: normal hits and big moves separately
@@ -195,3 +192,7 @@ Added at the top of the log when the Issue was filed (#430), with the parking li
 - **Not built:** the audit's proposals (posted on #430 for Paweł). The row in town (the town's top right is roofs and signs that take a
   hover; my call, a flag).
 - **Found on the way:** #431, Tired 90's extra door chance (+0.15) is typed in `apartment.ts`, not in `tuning.ts`.
+
+**RP10 (0.313.0):** Afterglow left the row with its card (cut, `run-picks.md` §5c). The Taunt tooltip gains Rally Cry's and Turnkey's
+Chain's lines, Ward's says whether Judgment's block is still there; Iron Vow's, Long Con's, Blind Panic's and To the Last's lines went
+(cut, or instant at the cast).
