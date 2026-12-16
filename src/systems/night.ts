@@ -25,6 +25,7 @@ import { sfx, setHeadset, stopAmbience } from '../ui/audio';
 import { cityOutlook } from './town';
 import { rules, on, dayName, voiceNote } from './week';
 import { tpFinish } from './townportal';
+import { noiseNight } from './noise';
 
 export function newNight(): Night {
   return {
@@ -49,7 +50,7 @@ export function newNight(): Night {
 
 /** lateMin: a warm evening's answer (J3) starts the night's clock this many game minutes after 20:00. */
 export function startNight(lateMin = 0) {
-  resetPacing();
+  resetPacing(); noiseNight();
   plogNightStart();
   easeNightStarted(S.g.day ?? 0);   // F2 (#281): a replayed night is logged with its easing step
   carryGoodwill();

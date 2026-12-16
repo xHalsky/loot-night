@@ -664,6 +664,10 @@ export const T = {
   NOISE_NOW: 100,                 // full: she drops what she is doing and comes now
   SLEEP_HEAR: 0.8,                // asleep, each event x this (x the seal, of Slumber, the pyjamas) fills her waking bar
   NOISE_CHIP_MIN: 3,              // an event this loud or more (before her hearing) shows a chip at its source (N3)
+  NOISE_CHIP_MERGE_SEC: 0.5,      // chips at one place within this add up into one (N3)
+  NOISE_CHIP_SEC: 1.2,            // a chip rises NOISE_CHIP_RISE px over this, then goes (N3, view only)
+  NOISE_CHIP_RISE: 6,
+  SHOUT_SEC: 1.6,                 // his shout over his head holds this long (N3, view only)
   NOISE_ACTION: 0.1,              // every hero action (keyboard clacking); was 0.3
   NOISE_CRIT: 0.3, NOISE_ABILITY: 0.6, NOISE_BOSS_KILL: 20, NOISE_VAULT: 30, NOISE_LEVEL: 6,   // crit was 3, a skill 3.5: steady play is quiet, moments are loud
 

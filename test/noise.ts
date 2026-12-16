@@ -8,7 +8,9 @@ import { T } from '../src/config/tuning';
 import { S, N, initialState, type ActivityId } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { hearing, updateApartment } from '../src/systems/apartment';
-import { noiseAdd, hearNow } from '../src/systems/noise';
+import { noiseAdd, hearNow, noiseEvents, shoutShown, noiseNight } from '../src/systems/noise';
+import { SHOUTS } from '../src/data/shouts';
+import { TINY_FACE } from '../src/text/glyphs.gen';
 import { startVisit, updateVisits } from '../src/systems/visits';
 import { updateMeters } from '../src/systems/meters';
 import { ACT_BY_ID } from '../src/data/apartment';
@@ -74,6 +76,34 @@ ok(hearNow().asleep, 'asleep: she hears into her waking bar');
 n = fresh(0); n.noise = 0;
 if (n.turn) { noiseAdd(30, 'boss'); ok(n.noise === 0, "the first Monday's allowance and turn: nothing reaches the bar"); }
 else ok(true, 'the first Monday: no turn on this save (skipped)');
+
+
+// N3 (#447): his shout and the chips (view only)
+for (const [k, pool] of Object.entries(SHOUTS)) for (const l of pool) {
+  const miss = [...l].filter(ch => !TINY_FACE.g[ch.codePointAt(0)!]);
+  ok(l.length <= 18 && l === l.toUpperCase() && !miss.length && !l.includes('\u2014'), `shout ${k} "${l}": 18 or fewer, caps, every letter in the tiny face${miss.length ? ` (lacks ${miss.join('')})` : ''}`);
+}
+n = fresh(); put('tv'); noiseNight();
+const seen: string[] = [];
+for (let i = 0; i < 12; i++) { n.threat += 2; noiseAdd(T.NOISE_BOSS_KILL, 'boss'); seen.push(shoutShown()!.line); }
+ok(seen.every((l, i) => i === 0 || l !== seen[i - 1]) && new Set(seen).size === SHOUTS.boss.length, `boss kills: never the same line twice in a row, the whole pool (${new Set(seen).size})`);
+ok(shoutShown()!.face === 'grin', 'a cheer: his grin');
+n.threat += 0.5; noiseAdd(T.NOISE_LEVEL, 'level'); ok(shoutShown()!.src === 'boss', 'a level up never replaces a shout');
+n.threat += 0.5; noiseAdd(T.NOISE_VAULT, 'vault'); ok(shoutShown()!.src === 'vault', 'a newer shout replaces the one showing');
+n.threat += T.SHOUT_SEC + 0.1; ok(shoutShown() === null, `it holds ${T.SHOUT_SEC} s`);
+noiseAdd(T.ECHO_SLAM_NOISE, 'slam'); ok(shoutShown()!.face === 'panic', 'the wipe: panic');
+n.headset = true; n.threat += 3; noiseAdd(T.ECHO_YELL_HEADSET, 'yell'); ok(SHOUTS.yellMic.includes(shoutShown()!.line), `the headset: the mic pool ("${shoutShown()!.line}")`); n.headset = false;
+noiseNight(); n.threat += 3; noiseAdd(T.NOISE_ACTION); noiseAdd(T.NOISE_ABILITY); noiseAdd(T.NOISE_CRIT);
+ok(noiseEvents.length === 0, 'steady clicking never chips');
+noiseAdd(5, 'game'); n.threat += 0.2; noiseAdd(8, 'game');
+ok(noiseEvents.length === 1 && noiseEvents[0].raw === 13 && noiseEvents[0].at === 'bezel', 'chips at one place within 0.5 s add up into one');
+n.threat += 0.6; noiseAdd(5, 'game'); ok(noiseEvents.length === 2, '...later, a new chip');
+put('shower'); noiseNight(); noiseAdd(T.NOISE_BOSS_KILL, 'boss');
+ok(noiseEvents.length === 1 && noiseEvents[0].heard === 0 && noiseEvents[0].shout && !!shoutShown(), 'in the shower: he still shouts, the chip says +0');
+put('tv'); noiseNight(); for (let i = 0; i < 70; i++) { n.threat += 1 / 30; noiseAdd(T.SPEAKER_NOISE / 30, 'speaker'); }
+ok(noiseEvents.length === 2 && noiseEvents.every(e => e.at === 'phone' && Math.abs(e.raw - T.SPEAKER_NOISE) < 0.4), `the speaker: once a second, summed (${noiseEvents.map(e => e.raw.toFixed(1))})`);
+noiseNight(); n.visit.stage = 'far'; noiseAdd(T.NOISE_BOSS_KILL, 'boss'); ok(noiseEvents.length === 0, 'she is on her way: no chip'); n.visit.stage = 'idle';
+{ const m = fresh(0); if (m.turn) { noiseNight(); noiseAdd(T.NOISE_BOSS_KILL, 'boss'); ok(noiseEvents.length === 0 && !shoutShown(), "the first Monday's turn: no chip, no shout"); } }
 
 console.log(fails ? `${fails} FAILED` : 'PASS');
 process.exit(fails ? 1 : 0);

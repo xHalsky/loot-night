@@ -48,6 +48,21 @@ first Monday's turn her routine hasn't started, so nothing reaches it. Steady pl
 30, a level 6, the legendary yell, the desk slam, curios, the phone). Rejected: Noise as how loud you are right now (0.314.0:
 it sat at 100 for any player who used skills, so it changed nothing he could see). `test/noise.ts`.
 
+**Where a sound came from** (N3, #447; `ui/noiseFx.ts`, its own flat layer in her 16 over the stage). A Noise event of
+`NOISE_CHIP_MIN` or more (before her hearing) shows a chip: "+N" gold on a plum plate, N what she heard (asleep: what went into
+her waking bar); "+0" lilac when she can't hear it (the shower). It rises `NOISE_CHIP_RISE` px over `NOISE_CHIP_SEC` and goes;
+chips at one place within `NOISE_CHIP_MERGE_SEC` add up. Where: his head in the webcam (what he does: the yell, a boss kill, the
+vault, a level, the cough, the can), the keyboard (the wipe's desk slam), the phone (the buzz, a call, the speaker once a second
+summed), your door (the creak), the monitor's bezel (what the game plays out loud: curios, the Goblin Den, a Haunted kill).
+Steady clicking never chips. No chip while she's on her way or at your door, or in the first Monday's turn.
+**His shout:** at the legendary yell, a boss kill, the vault, a level up and the wipe's slam, a shout bubble pops over his head
+(her bubble's spiky shape: moon fill, void outline, plum caps), whole, for `SHOUT_SEC`; the line from the source's pool in
+`data/shouts.ts` (the headset's mic pool for the yell), never the same twice in a row, on no dice (the sims never move). A newer
+shout replaces one; a level up doesn't. His face: grin, panic on the wipe. Its chip sits on the bubble's top right corner. Never
+over her: while she shows in the webcam (the doorway, the handle, the peek's crack, the lean's slit) no bubble is drawn and the
+chip goes to its source's place (my call: no room for it anywhere in the webcam then). The feed's "[You] You: ..." line says the
+shout's line. `test/noise.ts`, `test/noisechips.py`.
+
 **The plan** (a sheet taped to the wall in the webcam view, only its corner in frame; #35, #41; screen.md). A blue architect's floor plan:
 white walls, door swings, furniture, a dashed line of sight from your door. It never marks where she is. Click
 it for the large version: it teaches the layout, which rooms are next to yours (Noise by distance) and what the

@@ -3,6 +3,7 @@ import { eyesBusy } from './eyes';
 import { N } from '../core/state';
 import { ROOM_LOOK } from '../data/apartment';
 import type { HisFace } from '../ui/him';
+import { shoutShown } from './noise';
 
 // His face in the webcam view (docs/design/screen.md, #37 reactions, #38 status). Rules only; door.ts draws it.
 // Reactions to her and the loot win over his status (tired, Zone, Monster). The headset hides his reactions
@@ -50,7 +51,7 @@ export function hisLook(): HisLook {
     : n.zone >= 1 ? 'focused'
     : n.tired >= T.TIRED_YAWN ? 'tired'
     : 'neutral';
-  const face = n.scare > 0 ? 'panic' : visitFace() ?? (n.grin > 0 ? 'grin' : reliefT > 0 ? 'relief' : stat);
+  const face = n.scare > 0 ? 'panic' : visitFace() ?? shoutShown()?.face ?? (n.grin > 0 ? 'grin' : reliefT > 0 ? 'relief' : stat);   // his shout (N3): grin on the cheers, panic on the wipe
   return {
     face,
     look: n.visit.stage === 'in' ? 1 : flickT > 0 ? flickLook : 0,            // she is in: he looks at her (the door is to his right)

@@ -40,7 +40,7 @@ per-night charge. One system for "act before she comes", not two.
 
 | Direction | Trigger | Echo | Status |
 |---|---|---|---|
-| RPG → life | Legendary drop | He yells "LET'S GOOOO": Noise +15 (+5 with the headset on: into the mic); awake and no headset: "[Her] what was that??" | Built |
+| RPG → life | Legendary drop | He yells (his shout bubble over his head, a line from its pool, N3 #447): Noise +15 (+5 with the headset on: into the mic, the mic pool). Her old "what was that??" toast is gone: if she comes, she says it at your door | Built |
 | RPG → life | Boss below 25% HP (enrage) | ENRAGED tag; Flow builds x1.5 for the fight; alt-tabbing out of it resets Flow | Built (the boss itself does not get stronger: the bosses are tuned) |
 | RPG → life | Party wipe | He slams the desk: Noise +10, the dog comes over | Built |
 | Life → RPG | Cuddle passed | Loved: +15% damage, +10% crit for the next fight (buff bar: "next") | Built; Hug when it exists (#12) |

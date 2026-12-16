@@ -5,6 +5,7 @@ import { sealNoise } from './home';
 import { hasLife } from './affixes';
 import { wearing } from './wardrobe';
 import { turnHolds } from './turn';
+import { SHOUTS, type ShoutSrc } from '../data/shouts';
 
 // Noise she heard (the Noise rework N1, #445; spec claude/loot-night-noise.md §2). One entry point for every source: each event
 // adds its amount times how well she hears your room right now (her room's distance x her activity's cover x the door seal) to
@@ -15,10 +16,40 @@ import { turnHolds } from './turn';
 
 /** Where a Noise event comes from: what the chip's anchor and his shout read (N3). `steady` never chips. */
 export type NoiseSrc = 'steady' | 'yell' | 'boss' | 'vault' | 'level' | 'slam' | 'cough' | 'can' | 'creak' | 'buzz' | 'speaker' | 'call' | 'game';
-/** One loud event as she heard it, for the chips (view only: never read by a rule). */
-export interface NoiseEvent { src: NoiseSrc; raw: number; heard: number; asleep: boolean; at: number }
-/** The latest loud events (NOISE_CHIP_MIN or more before her hearing), newest last; the view drains it. */
+/** Where a chip sits (N3, spec §3): his head in the webcam (what he does), the keyboard (the desk slam), the phone (the buzz,
+ *  the speaker), your door in the webcam (the creak), the monitor's bezel (what the game plays out loud). */
+export type ChipAt = 'head' | 'keys' | 'phone' | 'door' | 'bezel';
+const ANCHOR: Record<Exclude<NoiseSrc, 'steady'>, ChipAt> = { yell: 'head', boss: 'head', vault: 'head', level: 'head', cough: 'head', can: 'head',
+  slam: 'keys', buzz: 'phone', speaker: 'phone', call: 'phone', creak: 'door', game: 'bezel' };
+/** One loud event as she heard it, for the chips (view only: never read by a rule). `shout`: it rides on his shout's corner. */
+export interface NoiseEvent { src: NoiseSrc; at: ChipAt; raw: number; heard: number; asleep: boolean; t: number; shout?: boolean }
+/** The latest loud events (NOISE_CHIP_MIN or more before her hearing), newest last; chips at one place within
+ *  NOISE_CHIP_MERGE_SEC add up into one. */
 export const noiseEvents: NoiseEvent[] = [];
+let speakerAcc: { raw: number; heard: number; t: number } | null = null;   // the speaker: once a second, summed
+
+/** His shout over his head (N3): what he yelled and when (view only, game time; no dice, so the sims never move). */
+export interface Shout { src: ShoutSrc; line: string; t: number; face: 'grin' | 'panic' }
+let shoutNow: Shout | null = null, shoutCount = 0;
+const lastLine: Partial<Record<ShoutSrc, string>> = {};
+const SHOUT_OF: Partial<Record<NoiseSrc, ShoutSrc>> = { yell: 'yell', boss: 'boss', vault: 'vault', level: 'level', slam: 'slam' };
+/** The shout showing now, if any (it holds SHOUT_SEC). */
+export function shoutShown(): Shout | null {
+  const n = N();
+  if (!n || !shoutNow) return null;
+  const age = n.threat - shoutNow.t;
+  return age >= 0 && age < T.SHOUT_SEC ? shoutNow : null;
+}
+function shout(src: ShoutSrc, t: number): Shout | null {
+  if (src === 'level' && shoutShown()) return null;   // a level up never replaces one
+  const pool = SHOUTS[N().headset && src === 'yell' ? 'yellMic' : src];
+  let k = (shoutCount++ * 7 + 3) % pool.length;   // walks the pool (7: coprime with every pool size); never the same line twice in a row
+  if (pool[k] === lastLine[src] && pool.length > 1) k = (k + 1) % pool.length;
+  lastLine[src] = pool[k];
+  return (shoutNow = { src, line: pool[k], t, face: src === 'slam' ? 'panic' : 'grin' });
+}
+/** A new night: the chips and his shout from the last one go. */
+export function noiseNight() { noiseEvents.length = 0; speakerAcc = null; shoutNow = null; }
 
 /** How much of a sound she takes in right now, awake (the bar) or asleep (her waking bar): the multiplier, or 0. */
 export function hearNow(): { m: number; asleep: boolean } {
@@ -41,8 +72,28 @@ export function noiseAdd(v: number, src: NoiseSrc = 'steady'): number {
   const heard = v * m;
   if (asleep) n.apt.wake = Math.min(T.WAKE_UP, n.apt.wake + heard);
   else n.noise = Math.min(T.NOISE_NOW, n.noise + heard);
-  if (src !== 'steady' && v >= T.NOISE_CHIP_MIN) { noiseEvents.push({ src, raw: v, heard, asleep, at: n.threat }); if (noiseEvents.length > 24) noiseEvents.shift(); }
+  if (src === 'steady' || turnHolds()) return heard;
+  // the chips and his shout (N3, view only): not while she is on her way or at your door (she's coming; nothing reaches her)
+  if (!asleep && m === 0 && n.visit.stage !== 'idle' && n.visit.stage !== 'passing') return heard;
+  const t = n.threat, sh = SHOUT_OF[src] ? shout(SHOUT_OF[src]!, t) : null;
+  if (src === 'speaker') {   // the speaker: once a second, summed
+    if (!speakerAcc || t - speakerAcc.t > 1.5) speakerAcc = { raw: 0, heard: 0, t };
+    speakerAcc.raw += v; speakerAcc.heard += heard;
+    if (t - speakerAcc.t < 1) return heard;
+    v = speakerAcc.raw; const h = speakerAcc.heard; speakerAcc = null;
+    chip(src, v, h, asleep, t, false);
+    return heard;
+  }
+  if (v >= T.NOISE_CHIP_MIN || sh) chip(src, v, heard, asleep, t, !!sh);
   return heard;
+}
+
+function chip(src: Exclude<NoiseSrc, 'steady'>, raw: number, heard: number, asleep: boolean, t: number, onShout: boolean) {
+  if (raw < T.NOISE_CHIP_MIN && !onShout) return;
+  const at = ANCHOR[src], last = noiseEvents[noiseEvents.length - 1];
+  if (last && last.at === at && !last.shout && !onShout && t - last.t >= 0 && t - last.t < T.NOISE_CHIP_MERGE_SEC) { last.raw += raw; last.heard += heard; return; }
+  noiseEvents.push({ src, at, raw, heard, asleep, t, shout: onShout || undefined });
+  if (noiseEvents.length > 24) noiseEvents.shift();
 }
 
 /** The bar's marks: past the first she comes when she's done; full, now. */

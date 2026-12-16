@@ -3,6 +3,28 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.320.0 (2026-12-16)
+
+Noise N3 (#447): chips at the source, and his shout (`claude/loot-night-noise.md` §3, the design chat's "His shout" of 2026-12-14).
+Rebuilds the lost 0.320.0 and 0.323.0.
+
+- **Chips:** "+N" gold on plum (N = what she heard; asleep, what went into her waking bar), "+0" lilac when she can't hear (the
+  shower), at five places: his head, the keyboard, the phone, your door, the bezel. Events of `NOISE_CHIP_MIN` or more; at one place
+  within 0.5 s they add up; they rise 6 px over 1.2 s. Steady clicking never chips; the speaker chips once a second, summed. None
+  while she's on her way or at your door, or in the first Monday's turn.
+- **His shout:** a spiky bubble over his head at the legendary yell, a boss kill, the vault, a level up and the wipe's slam; the
+  pools in `data/shouts.ts` (every letter in the tiny face, "#@%&!" included; the vault's "MINE. ALL MINE!" became "JACKPOT!": the word lint (her guardrail 11) bans "mine", a flag for Paweł); the mic pool with the headset; never the same line
+  twice in a row (no dice); a newer one replaces one, a level up doesn't; 1.6 s; grin, panic on the wipe; its chip on the bubble's
+  top right corner. **Never over her** (in the doorway, the handle, the peek, the lean): no bubble, the chip at its source's place.
+- Her "[Her] what was that??" toast is gone; the feed's "[You] You: ..." line says the shout's line.
+- My calls, for Paweł's review: the Goblin Fuel can's sounds chip at his head; with her in the webcam the slam's chip goes to the
+  keyboard and the others to his head.
+- One flat layer (`#noiseFx`, 640 x 360, her 16 only, atlas text), over the desk and the note, under her lean-in.
+- `test/noise.ts` (pools, letters, no repeat, replace rules, mic pool, merge, "+0", the speaker, no chip on her way or in the turn);
+  `test/noisechips.py` x2 and x3 (each anchor, the bubble's colours, the chip on its corner, "+0" lilac, the doorway, her 16 only).
+  Stills `test/shots/noise/chips_*`.
+- View only: seeded sims byte for byte the same as 0.318.0.
+
 ## 0.319.0 (2026-12-16)
 
 Noise N2 (#446): her panel says what she heard (`claude/loot-night-noise.md` §3).
