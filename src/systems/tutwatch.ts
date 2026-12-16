@@ -126,6 +126,7 @@ setTutResolve({
 /** Something on the Home app you can use now: tea (your money) or a gadget you own (its battery). */
 const homeNow = () => deviceBlocked('tea') === '' || DEVICES.some(d => deviceBlocked(d.id) === '');
 
+let zoneDue = '';
 /** Each frame (real seconds): the triggers. */
 export function tutWatch(dt: number) {
   const n = N(), g = S.g, r = rules();
@@ -168,7 +169,8 @@ export function tutWatch(dt: number) {
   const fs = Math.floor(n.flow / T.FLOW_GLOW_STEP);
   if (fs > W.flowStep && n.flow > T.FLOW_MIN + 0.01) tut('flow');
   if (n.visit.result === 'quip' && n.visit.quip && !n.visit.quip.react && !n.headset) tut('quip');   // her first aside's pills (0.228.0)
-  if (zoneMove.seq !== W.zoneSeq) { W.zoneSeq = zoneMove.seq; const h = zoneMove.id ? heroById(zoneMove.id) : undefined; if (h && n.location === 'dungeon') tut('zone', h.id); }   // #318: the first time a hero changes zone, at his mark
+  if (zoneMove.seq !== W.zoneSeq) { W.zoneSeq = zoneMove.seq; const h = zoneMove.id ? heroById(zoneMove.id) : undefined; if (h && n.location === 'dungeon') zoneDue = h.id; }
+  if (zoneDue && !g.heroes.some(h => (h.moving ?? 0) > 0)) { tut('zone', zoneDue); zoneDue = ''; }   // O2: once the swapped heroes stand still (a swap is refused while they walk, and the step pauses the game)   // #318: the first time a hero changes zone, at his mark
   // #430: the first time a real-life icon shows in the status row (the RPG on screen, in the dungeon): an edge, like every Pointer
   const rl = n.location === 'dungeon' && n.monitor === 'rpg' && realLifeStatusOn();
   if (rl && !W.rlStatus) tut('status');

@@ -1896,7 +1896,7 @@ function drawCoachScreen() {
       r = stepOf(kind, page, undefined, rects, d.side ?? 'below', c!.t, { n: typed, done: typed >= page.length });
     }
   }
-  tutRectNow = null; tutRectsNow = go ? [] : rects.filter((x): x is R4 => !!x);
+  tutRectsNow = go ? [] : rects.filter((x): x is R4 => !!x); tutRectNow = tutRectsNow[0] ?? null;   // the tests' L.tut.rect(): the first target
   coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0);
   const kindNow = go ? 'do' : (c as { kind: string }).kind;
   coachHits = go ? [] : kindNow === 'do' ? r.hits : [{ x: 0, y: 0, w: 640, h: 360, act: 'tutGot', arg: '', tip: '' }];   // a see step or a story page: a click anywhere goes on
@@ -1915,7 +1915,7 @@ const swallowOffTarget = (ev: PointerEvent | MouseEvent) => {
   ev.preventDefault(); ev.stopImmediatePropagation();
   if (ev.type === 'pointerdown') { tutWrong('click off target'); coachAt = 0; }
 };
-for (const t of ['pointerdown', 'pointerup', 'click', 'contextmenu', 'wheel'] as const) window.addEventListener(t, swallowOffTarget as EventListener, { capture: true, passive: false });
+for (const t of ['pointerdown', 'click', 'contextmenu', 'wheel'] as const)   // never pointerup: a held button is always let go window.addEventListener(t, swallowOffTarget as EventListener, { capture: true, passive: false });
 window.addEventListener('keydown', ev => {
   if (!stepDoUp() || ev.key === 'Escape' || (ev.target as HTMLElement).closest?.('#debug')) return;
   const c = tutCur()!, want = c.def.key;

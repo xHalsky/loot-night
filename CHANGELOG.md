@@ -3,6 +3,41 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.324.0 (2026-12-16)
+
+Onboarding O2 (#458, and #465): the step engine replaces the trigger tutorial (`claude/loot-night-onboarding-route.md` §2, §3, §9;
+Paweł 2026-12-14: a fixed route, the game paused at each step, once per player). Rebuilds the lost 0.326.0. Everything below
+outside §0 of the spec is my call, for Paweł's review.
+
+- **One look, three kinds** (`systems/tutorial.ts` rewritten; drawn by `PK.step`, O1's look): **do** ends only when the player does
+  it (no close; a real click off its targets or a wrong key reaches nothing and nudges the keycap; Esc opens the pause over it);
+  **see** ends on a click, Space or Enter after 0.35 s; **story** goes page by page. Lessons are do steps; `zone` ("Drag him
+  back.", it rings the party bar), `shop`, `text` and `comebed` are do steps now; `listen`, `tired`, `sleep`, `witching`,
+  `asleep`, `flow`, `goodwill` and the old Pointers are see steps.
+- **The game pauses under a step:** a do step sets the time scale to 0, a see step or a story holds the night. `steps` runs at
+  `STEP_SLOW` 0.3; `dog`, `tease`, `lap`, `lean2` and `lean3` keep running (doing them takes game time). With the game paused a
+  done test reads the input (the door held, the switch to Excel started); a do step done as a scene starts (the cathedral's
+  doors) ends at once.
+- **Nothing closes itself, nothing queues:** a moment that can't open its step yet is held `STEP_DUE_SEC` 5 s of clear screen,
+  then let go unbanked; under a scene a step that is up waits, not drawn. No gap between steps.
+- **Once per player** (`lootnight.prefs`): old banks move once (`v2`): `bank` is `home`, `souls` is `tree`, `peek` is `lean1`, and a
+  bank with `night1` (Monday played) has every Monday step banked, so testers never see Monday again. Pause > How to play lists
+  the steps by night (Monday to Sunday, then Any night); Show tutorials again and on / off stay there. **Flag:** the spec says
+  "Options"; they live in pause > How to play, where they already were.
+- **Gone (§9):** the queue and its spacing, Pointers, passing thoughts, the crawl, hint first and the ghost hand, two showings,
+  the give-up timers (`steps`' 12 s), click-to-close, the book mark, and `peek status bagfull skulls mood rpLoud grace late quip
+  raid ring buzz home (the Home app) battery call bank town souls`. Let's go wears the step's look.
+- **#465:** `lean1` pointed at a fixed rectangle beside the door (`coachRect('lean')`); it rings the real door now.
+- **Flags:** until O3, O5 and O6 the steps still come at the old moments, so `flow` and `shop` can open on Monday; `fuel` is still
+  the inspect window until O6. Only a player's own (trusted) input is caught by a do step: the tests' synthetic action buttons
+  go through.
+- Tests: `test/tutorial.ts` and `test/tutgate.ts` rewritten for the engine; `test/tutorial.py` (new: the story, the portal and
+  skills steps with real clicks and keys, off-target swallowed, a reload, the record); `tutmonday.py` plays a Monday through
+  (no step traps); `lean.ts`, `stills.ts`, `lean.py`, `zones.py` (the drag back), `classdim.py` (the gear step over the dim),
+  `status.py` (no step), `turnflow.py` updated; `ghosthand.py`, `hintfirst.py`, `skulls.py`, `tutclick.py`, `tutweek.py`,
+  `tutwin.py` and two stills scripts deleted with what they tested.
+- Tutorials off (bots and sims): seeded sims byte for byte the same as 0.318.0.
+
 ## 0.323.0 (2026-12-16)
 
 Onboarding O1 (#457): the step's look (`claude/loot-night-onboarding-route.md` §2). Rebuilds the lost O1 (Paweł OK'd the look
