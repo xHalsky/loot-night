@@ -34,7 +34,8 @@ Noise N2 (#446): her panel says what she heard (`claude/loot-night-noise.md` §3
 - **Her note:** past the mark SHE HEARD YOU, "She'll come to check when she's done." (under a calm: "She heard you. She's busy for
   now."); full, on her way, SHE HEARD THAT, "She dropped everything. She is coming." in place of "Footsteps... is she coming?".
 - **Found on the way, fixed in 0.318.0 before it shipped:** "full" read an exact 100, but each frame drains the bar before her
-  routine looks, so a full bar never sent her. Full is now what her panel's number shows as 100 (99.5 or more). The sims didn't move
+  routine looks, so a full bar never sent her. And a comment of mine had swallowed the reset of a new visit's check, result and chat
+  (the weekend's week numbers in 0.318.0's table are the fixed ones; the seeded set didn't move). Full is now what her panel's number shows as 100 (99.5 or more). The sims didn't move
   (the bots never fill the bar); `test/noise.ts` checks it after a frame's drain.
 - `test/noisepanel.py` (Chrome, x2 and x3, her panel's own pixels): gold, the mark, crimson, the blink, the three note texts, she
   comes when full, the row blank asleep, the tooltip awake and asleep (`window.__lootnight.herTip` for the test). Stills
@@ -72,11 +73,11 @@ replaced on 2026-12-16 before it was pushed).
 | Wed | 9.7 -> 9.3 | 7 of 28 | 91 -> 13 | 87% | 5.0 -> 5.3 | 4.0 -> 3.3 | |
 | Thu | 8.0 -> 9.3 | 9 of 28 | 87 -> 12 | 82% | 8.7 -> 9.7 | 1.0 -> 0.7 | |
 | Fri | 9.0 -> 6.0 | 3 of 18 | 88 -> 7 | 94% | 4.3 -> 5.0 | 0.3 -> 0.7 | 100 -> 59, 36, 31 |
-| Sat | 11.3 -> 10.0 | 5 of 30 | 90 -> 9 | 89% | 6.7 -> 7.3 | 3.0 -> 2.7 | |
-| Sun | 13.0 -> 11.3 | 4 of 34 | 87 -> 5 | 95% | 7.7 -> 11.0 | 1.7 -> 1.3 | |
+| Sat | 11.3 -> 10.0 | 5 of 30 | 90 -> 7 | 93% | 6.7 -> 8.0 | 3.0 -> 2.3 | |
+| Sun | 13.0 -> 12.0 | 3 of 36 | 87 -> 6 | 92% | 7.7 -> 6.7 | 1.7 -> 2.3 | |
 
 Against §8: N3 (avg Noise under 40) and N5 (idle catches at least 70%) pass. **Missed, for Paweł (tuning waits for O7, his call):**
-N1 Friday 6.0 against 7.7 (-22%, the rest within 20%); N2 20% of the good bot's visits by Noise over the week (target 25 to 50%; the
+N1 Friday 6.0 against 7.7 (-22%, the rest within 20%); N2 20% (37 of 183) of the good bot's visits by Noise over the week (target 25 to 50%; the
 idle bot's 2%); N4 Friday's waking bar peaks at 59, one short of "texts you". The good bot's wipes over the week 12 -> 14 (Monday seed 1's
 first run wiped at floor 6 where 0.317.0 banked at 7 with 45% HP, then four wipes in a row: #442's spiral). Stars 3 every night, as before.
 Of Silence (+Attack under 30 Noise) goes from 2 to 4% of a night to 82 to 97% (spec §5's flag).
