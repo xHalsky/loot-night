@@ -40,7 +40,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/party.ts            # the party's voices: the pool's check, decks, 15 min no-repeat, gaps, threads (#248)
     npx tsx test/atlas.ts            # text atlas: PNG = JSON = the game's bits, layout rules, the browser's widths (#247)
     npx tsx test/autopilot.ts        # reckless autopilot: present vs 40 s away (wipes, party HP)
-    npx tsx test/noise.ts            # Noise by distance and masking
+    npx tsx test/noise.ts            # Noise she heard (#445): her hearing, the drain, empty at the door, the marks, calms, asleep, the turn
+    python3 test/noisepanel.py       # her panel's Noise row in Chrome (#446): gold, the mark, crimson, the blink, the note's texts, blank asleep, the tooltip
     npx tsx test/pour.ts             # Goblin Fuel drink (test/gfdrink.py in Chrome also checks the see-through mouth and that the mouth's liquid stays in the gap, #408): every bot close and high against the 60%/85% marks; #416: a skilled hand pours the whole can in one go, about 80% in 12 to 16 s, no cough; holding Space under HALF; pouring in bursts 75% or more; no bot that just tilts reaches FULL; the Trick score
     python3 test/scripts/gf_pause.py # pour and pause (#414, #416) in Chrome: a skilled pour in one go, one in bursts, one holding Space, a GIF each (test/shots/gf/pause_*)
     npx tsx test/pourSound.ts        # the drink's sounds (#404): a careful and a held pour's cues, one glug per surge, a gulp per mouthful at a steady tempo (no faster than a mouthful at the swallow rate), the bar steps on gulps, the fizz
