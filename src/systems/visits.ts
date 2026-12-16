@@ -17,7 +17,8 @@ import { T } from '../config/tuning';
 import { S, N, type VisitKind } from '../core/state';
 import { chance, pick, weighted, rand } from '../core/rng';
 import { addMood, moodZone, moodTxt } from './meters';
-import { toastAs } from '../core/fx';
+import { toastAs, say } from '../core/fx';
+import { DOOR_FIRST } from '../data/doorLines';
 const toast = toastAs('HER');   // feed tag (#49)
 import { sfx, ambience } from '../ui/audio';
 import { PEEK_PASS, PEEK_CAUGHT, FAKEOUT_LINES, CHAT_QS } from '../data/content';
@@ -84,7 +85,7 @@ export function startVisit(woken = false, kind?: VisitKind) {
   if (v.stage !== 'idle') return;
   tut('steps');
   v.cause = woken || kind ? 'own' : N().apt.doorCause ?? 'own'; N().apt.doorCause = undefined;   // why she came (#445)
-  v.stage = 'far'; v.t = FAR; v.fake = !woken && !kind && !N().apt.forceKind && v.cause === 'own' && chance(T.FAKEOUT_CHANCE); v.checked = false; v.result = ''; v.chat = null;   // she heard you: never a fake-out
+  v.stage = 'far'; v.t = FAR; v.fake = !woken && !kind && !N().apt.forceKind && v.cause === 'own' && chance(T.FAKEOUT_CHANCE); v.checked = false; v.result = ''; v.chat = null; v.woke = woken;   // she heard you: never a fake-out
   if (!v.fake) boysSay('herVisit');   // the boys' chat (#109)
   v.bed = false; v.looked = 0; v.gw = 0; v.esc = false; v.ask = undefined; v.lapSit = false; v.quip = null; v.quipTried = []; v.sealAsk = false;
   v.from = woken ? 'sleep' : N().apt.activity;
@@ -170,9 +171,18 @@ export function updateVisits(dt: number) {
       break;
     case 'passing': if (hearsApartment()) toast(pick(FAKEOUT_LINES), '#a999bd'); endVisit(); break;
     case 'hall': v.stage = 'handle'; v.t = HANDLE; sfx.handle(); break;
-    case 'handle': v.stage = 'in'; v.t = T.VISIT_IN_SEC; v.checked = false; sfx.door(); n.peekCaught = false; break;   // peekCaught: view only (0.241.0)
+    case 'handle': v.stage = 'in'; v.t = T.VISIT_IN_SEC; v.checked = false; sfx.door(); n.peekCaught = false;   // peekCaught: view only (0.241.0)
+      if (v.kind === 'peek' && !v.woke && !v.lean && !v.ask) say(doorFirst(v.cause ?? 'own'));   // N4 (#448): her first line names why she came
+      break;
     case 'in': leave(); break;
   }
+}
+
+const doorN = { soon: 0, full: 0, own: 0 };
+/** Her first line at your door by why she came (N4): walks its pool in order, so never the same twice in a row; no dice. */
+export function doorFirst(cause: 'soon' | 'full' | 'own'): string {
+  const pool = DOOR_FIRST[cause];
+  return pool[doorN[cause]++ % pool.length];
 }
 
 /** What happens while she stands in the doorway. */

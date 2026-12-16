@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.321.0 (2026-12-16)
+
+Noise N4 (#448): her first line at your door names why she came (`claude/loot-night-noise.md` §3).
+
+- On a peek, as she arrives, her bubble says why: past the mark "What was that? You okay?" (5 lines), full "WHAT was that?!" (3),
+  her own visit "Hey you." (4). Each pool walks in order, never the same line twice in a row, on no dice. Her note then shows her
+  check as before.
+- Visits with their own opening keep theirs: the snack run, tea, a chat, the lap sit, the tease, cuddles, the towel, the wine, a
+  wake-up (new `VisitState.woke`), the lean.
+- `test/noise.ts`: each pool whole and never twice in a row, the line by cause on arrival, the openings that keep theirs. Stills
+  `test/shots/noise/door_*` (`test/scripts/doorfirst_stills.py`).
+- View only: seeded sims byte for byte the same as 0.318.0.
+
 ## 0.320.0 (2026-12-16)
 
 Noise N3 (#447): chips at the source, and his shout (`claude/loot-night-noise.md` §3, the design chat's "His shout" of 2026-12-14).

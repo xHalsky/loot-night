@@ -33,7 +33,11 @@ from you, she's coming. At each activity end:
 | Past the mark | **She comes,** no coin, no gap; she finishes what she's doing twice as fast (not in the shower or the bath). It wins over her bedtime: she checks, then goes to bed. |
 | Full (`NOISE_NOW` 100) | **She drops it and comes now,** that frame. |
 
-A visit she makes because of Noise is never a fake-out (`VisitState.cause`: soon, full or own). A failed Mom call sends her to
+A visit she makes because of Noise is never a fake-out (`VisitState.cause`: soon, full or own). **Her first line at your door
+names why she came** (N4, #448; `data/doorLines.ts`), in her bubble as she arrives on a peek: past the mark "What was that? You
+okay?" and its pool, full "WHAT was that?!" and its pool, her own visit a warm one ("Hey you."). Each pool walks in order (never
+twice in a row, no dice). Visits with their own opening keep theirs (the snack run, tea, a chat, the lap sit, the tease, cuddles, the
+towel, the wine, a wake-up, the lean). A failed Mom call sends her to
 your door next.
 
 **Noise by distance and masking.** How much of your Noise reaches her depends on where she is

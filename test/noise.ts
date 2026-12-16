@@ -11,7 +11,8 @@ import { hearing, updateApartment } from '../src/systems/apartment';
 import { noiseAdd, hearNow, noiseEvents, shoutShown, noiseNight } from '../src/systems/noise';
 import { SHOUTS } from '../src/data/shouts';
 import { TINY_FACE } from '../src/text/glyphs.gen';
-import { startVisit, updateVisits } from '../src/systems/visits';
+import { startVisit, updateVisits, doorFirst } from '../src/systems/visits';
+import { DOOR_FIRST } from '../src/data/doorLines';
 import { updateMeters } from '../src/systems/meters';
 import { ACT_BY_ID } from '../src/data/apartment';
 
@@ -104,6 +105,20 @@ put('tv'); noiseNight(); for (let i = 0; i < 70; i++) { n.threat += 1 / 30; nois
 ok(noiseEvents.length === 2 && noiseEvents.every(e => e.at === 'phone' && Math.abs(e.raw - T.SPEAKER_NOISE) < 0.4), `the speaker: once a second, summed (${noiseEvents.map(e => e.raw.toFixed(1))})`);
 noiseNight(); n.visit.stage = 'far'; noiseAdd(T.NOISE_BOSS_KILL, 'boss'); ok(noiseEvents.length === 0, 'she is on her way: no chip'); n.visit.stage = 'idle';
 { const m = fresh(0); if (m.turn) { noiseNight(); noiseAdd(T.NOISE_BOSS_KILL, 'boss'); ok(noiseEvents.length === 0 && !shoutShown(), "the first Monday's turn: no chip, no shout"); } }
+
+// N4 (#448): her first line at your door names why she came (peeks only)
+for (const c of ['soon', 'full', 'own'] as const) {
+  const got = DOOR_FIRST[c].map(() => doorFirst(c)).concat(doorFirst(c));
+  ok(got.every((l, i) => i === 0 || l !== got[i - 1]) && new Set(got).size === DOOR_FIRST[c].length && got.every(l => l.length <= 30 && !l.includes('\u2014')), `her first line, ${c}: the whole pool, never twice in a row`);
+}
+const arrive = (cause: 'soon' | 'full' | 'own', kind: string, extra: Record<string, unknown> = {}) => {
+  const m = fresh(); put('tv'); m.say = []; Object.assign(m.visit, { stage: 'handle', t: 0, kind, cause, fake: false, lean: false, woke: false, ask: undefined, ...extra });
+  updateVisits(0.01); return m.say?.[0]?.text ?? null;
+};
+ok(DOOR_FIRST.soon.includes(arrive('soon', 'peek')!), 'a peek past the mark: a "heard you" line');
+ok(DOOR_FIRST.full.includes(arrive('full', 'peek')!), 'a peek at full: a "what was that" line');
+ok(DOOR_FIRST.own.includes(arrive('own', 'peek')!), 'her own peek: a warm line');
+ok(arrive('soon', 'snack') === null && arrive('own', 'peek', { woke: true }) === null && arrive('own', 'peek', { lean: true }) === null, 'a snack run, a wake-up, the lean: their own openings');
 
 console.log(fails ? `${fails} FAILED` : 'PASS');
 process.exit(fails ? 1 : 0);
