@@ -263,6 +263,8 @@ const TESTS: Record<string, Test> = {
   lean2: { done: () => { const l = N().lean; return !l || l.moved > 0.2; } },   // the player's own moves (#381), never the drift
   lean3: { done: () => !N().lean },
 };
+/** A step's tests (test/tutorial.ts: every do step can end). */
+export const tutTestsOf = (id: string) => TESTS[id];
 /** More tests from the systems that wire their steps. */
 export function tutTests(more: Record<string, Test>) { Object.assign(TESTS, more); }
 
