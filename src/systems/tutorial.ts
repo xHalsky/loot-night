@@ -330,6 +330,7 @@ export function updateTutorial(dt: number) {
   if (bank().off) { if (cur) end('passed'); queue.length = 0; return; }
   watch?.(dt);
   if (ghost) { ghost.t -= dt; if (ghost.t <= 0) ghost = null; return; }
+  if (cur && stepKind(cur.id) === 'do' && TESTS[cur.id]?.done?.(cur)) { end('done'); return; }   // done as a scene starts (the cathedral's doors): done
   if (sceneNow) return;   // a scene owns the screen: the step up waits under it (not drawn), the due ones' clocks stop
   if (cur) {
     const te = TESTS[cur.id];

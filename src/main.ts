@@ -1908,7 +1908,7 @@ let tutRectsNow: R4[] = [];
 const stepDoUp = () => { const c = tutCur(); return !!c && c.kind === 'do' && coachCanvas.style.display === 'block' && !S.g.paused; };
 const inStepTarget = (ev: PointerEvent | MouseEvent) => { const [x, y] = smXY(coachCanvas, ev as PointerEvent); return tutRectsNow.some(([rx, ry, rw, rh]) => x >= rx - 1 && y >= ry - 1 && x < rx + rw + 1 && y < ry + rh + 1); };
 const swallowOffTarget = (ev: PointerEvent | MouseEvent) => {
-  if (!stepDoUp() || (ev.target as HTMLElement).closest?.('#debug')) return;
+  if (!ev.isTrusted || !stepDoUp() || (ev.target as HTMLElement).closest?.('#debug')) return;   // the tests' synthetic action buttons aren't a player's click
   if (coachHits.length && smHitAt(coachHits, ...smXY(coachCanvas, ev as PointerEvent))) return;   // the keycap: its own handler
   if (!tutRectsNow.length || inStepTarget(ev)) return;
   ev.preventDefault(); ev.stopImmediatePropagation();
@@ -2309,7 +2309,7 @@ function modalsNow(): string[] {
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.leanHer = () => PK.leanHer();
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.leanPano = () => leanPano();   // the lean's painting (0.263.0), for the tests   // her lean sprite in the last frame (0.239.0)   // her doorway sprite this frame (0.238.0), for the tests
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tp: { start: tpStart, finish: tpFinish, step: updateTownPortal, view: tpView, locked: tpLocked }, waits: { log: waitLog, frozen: rpgFrozen },
-  tut: { blocked: tutorialBlocked, clear: tutClear, target: (id: string, arg = '') => tutTargetOn(id, arg), hint: tutHint, ghostStop: tutGhostStop, pin: tutPin, lines: tutLines, show: tut, did: tutDid, reset: tutReset, ids: () => Object.keys(TUT), dead: tutDeadLog, close: tutClose, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
+  tut: { blocked: tutorialBlocked, clear: tutClear, target: (id: string, arg = '') => tutTargetOn(id, arg), hint: tutHint, ghostStop: tutGhostStop, pin: tutPin, lines: tutLines, show: tut, did: tutDid, reset: tutReset, ids: () => Object.keys(TUT), dead: tutDeadLog, close: tutClose, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, record: tutRecord, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
 const phXY = (ev: PointerEvent | WheelEvent) => canvasXY(phCanvas, ev);
 const phHitAt = (x: number, y: number) => { for (let i = phHits.length - 1; i >= 0; i--) { const h = phHits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; } return null; };
