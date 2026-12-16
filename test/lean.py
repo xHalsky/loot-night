@@ -6,7 +6,7 @@ import asyncio, os, time, re, json
 from playwright.async_api import async_playwright
 GO = "([a,arg])=>{const e=document.createElement('button'); e.dataset.act=a; if(arg!=null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
-QUIET = "g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map','phone','dog','inspect:fuel'); n.phoneScript=[]; n.friendsLeft=0; n.apt.lastVisitEnd=1e9; n.dog.next=1e9; n.tease.left=0; n.tease.bedAt=1e9; 0"
+QUIET = "g.tipsSeen.push('coach:loot','coach:steps','coach:phone','coach:windup','coach:headset','map','phone','dog','inspect:fuel'); n.phoneScript=[]; n.friendsLeft=0; n.apt.lastVisitEnd=1e9; n.dog.next=1e9; n.tease.left=0; n.tease.bedAt=1e9; 0"
 shots, fails = [], []
 def check(ok, what):
     print(('ok   ' if ok else 'FAIL ') + what)
@@ -20,7 +20,7 @@ async def main():
         go = lambda a, arg=None: pg.evaluate(GO, [a, arg]); ev = lambda js: pg.evaluate(EV, js)
         async def shot(name, wait=300):
             await pg.wait_for_timeout(wait); path = f'test/shots/lean_{name}.png'; await pg.screenshot(path=path); shots.append((name, path))
-        ids = [i for i in re.findall(r"^  (\w+): \{ form:", open('src/data/tutorial.ts').read(), re.M) if i not in ('lean1', 'lean2', 'lean3')]   # the rest banked (#196: Tuesday's New tonight and the others: test/tutweek.py)
+        ids = [i for i in re.findall(r"^  (\w+): \{ form:", open('src/data/tutorial.ts').read(), re.M) if i not in ('lean1', 'lean2', 'lean3', 'peek')]   # peek: banked, it would bank lean1 (O2's old-bank move)   # the rest banked (#196: Tuesday's New tonight and the others: test/tutweek.py)
         await pg.add_init_script("localStorage.setItem('lootnight.prefs', JSON.stringify({music: false, tutorial: {seen: %s, shows: {}, off: false}}))" % json.dumps({i: 9 for i in ids}))
         await pg.add_init_script('window.__lnDay = 1; window.__lnTutorials = true'); await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(500)
         await go('newGame'); await pg.wait_for_timeout(200)

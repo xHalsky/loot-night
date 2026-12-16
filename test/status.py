@@ -4,7 +4,7 @@
 #   left of the curio card, every icon inside the battle area, and every state is either an icon or named in the "+N" (none dropped);
 # - the hover: the pointer on each icon shows that icon's tooltip;
 # - Excel in front: the row is not on screen;
-# - the Pointer: the first real-life icon (the headset) brings "Right now" at the real-life icons, once, banked.
+# - no step: the first real-life icon brings nothing (O2, #458: the row is reference, its tooltips teach it).
 # Run after `npm run build`.
 import asyncio, os, json, re
 from playwright.async_api import async_playwright
@@ -48,28 +48,11 @@ async def main():
         r = await pg.evaluate("()=>{const r=document.getElementById('rpgArea').getBoundingClientRect(); return [r.left,r.top,r.width/334]}")
         at = lambda gx, gy: (r[0] + gx * r[2], r[1] + gy * r[2])
 
-        # ---- the Pointer: the first real-life icon
+        # ---- no step: the status row is reference since O2 (#458; spec §8): a tooltip, never a step
         await pg.wait_for_timeout(1500)
-        check(not await ev("(L.tut.cur() || {}).id === 'status'"), 'no Pointer while only AOJ states are on')
-        await ev(f"(()=>{{ {CLEAR} n.tired = 0; n.headset = true; return 0 }})()")
-        got = False
-        for _ in range(60):
-            if await ev("(L.tut.cur() || {}).id === 'status'"): got = True; break
-            await pg.wait_for_timeout(100)
-        check(got, 'the headset on: the status Pointer shows')
-        words = await ev("JSON.stringify([(L.tut.cur() || {}).title, (L.tut.cur() || {}).body])")
-        check(json.loads(words) == ['Right now', "What's changing your game shows up here. Hover one to see what it does."], f'its words: {words}')
-        tr = json.loads(await ev("JSON.stringify(L.tut.rect ? L.tut.rect() : null)") or 'null')
-        placed = await pg.evaluate("()=>globalThis.__lnStatusPlaced")
-        rl = [q for q in placed if q['group'] == 'rl']
-        check(bool(rl) and tr is not None, f'it points at the real-life icons ({len(rl)} on screen, rect {tr})')
-        await pg.screenshot(path=f'test/shots/status/pointer_x{K}.png', clip={'x': r[0], 'y': r[1], 'width': 334 * r[2], 'height': 232 * r[2]})
-        for _ in range(250):
-            if not await ev("L.tut.cur()"): break
-            await pg.wait_for_timeout(100)
-        check(await ev("L.tut.banked('status')"), 'the Pointer is banked')
-        await ev("n.headset = false; 0"); await pg.wait_for_timeout(300); await ev("n.headset = true; 0"); await pg.wait_for_timeout(2500)
-        check(not await ev("(L.tut.cur() || {}).id === 'status'"), 'a second time: no Pointer')
+        await ev(f"(()=>{{ {CLEAR} n.tired = 0; n.headset = true; return 0 }})()"); await pg.wait_for_timeout(2500)
+        check(not await ev("(L.tut.cur() || {}).id === 'status'") and await ev("!L.tut.queue.some(q => q.id === 'status')"), 'the first real-life icon: no step (the row is reference)')
+        await ev("n.headset = false; 0")
 
         # ---- the layout, the hover
         for scene, js in (('boss', BOSS), ('curio', CURIO)):

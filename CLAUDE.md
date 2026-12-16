@@ -84,7 +84,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/herVoice.ts         # her voice on the desk (#372, 0.264.0): her questions type, murmur once (never the same twice), her timers start at the last letter, the headset, the bubble's hold
     python3 test/hervoice.py         # her voice in Chrome: the blip per letter, one murmur, no blip on the A2 blink, the headset silent; stills at x2 (0.264.0)
     npx tsx test/thought.ts          # his thoughts (T7, 0.258.0): every page fits two rows, his voice, the word lint over every player string (her guardrail 11), no Heads-up left
-    npx tsx test/tutgate.ts          # one gate for callouts (A1, 0.247.0): nothing over a scene, the 1.5 s clear window, the 2 s gap, a target gone, the list
+    npx tsx test/tutorial.ts         # the step engine (O2, #458): do, see, story; paused under a step; nothing closes itself; held 5 s then let go; once per player; the record by night
+    python3 test/tutorial.py         # the steps in Chrome: the 20:00 story, the portal and skills do steps with real clicks and keys, off-target swallowed, banked, a reload, the record
+    npx tsx test/tutgate.ts          # one gate for steps (A1, O2): nothing over a scene, a step waits under one, the 1.5 s clear window, no gap, a target not drawn, the list
     python3 test/waits.py            # a wait is shown (A2, 0.248.0): each wait's gold blinks within 0.3 s, the turn's checker on and off
     npx tsx test/stars.ts            # stars: Deep, Unseen, Sweet, and the morning reward for each
     npx tsx test/trickCalls.ts       # the Trick pour's callouts as particles (#410): a burst spaced, all of them, in order, never more than 3 hanging, no overlap, no jump, the oldest falls first
@@ -101,7 +103,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/rp_stills.py [2 3]  # run picks in Chrome: the bar filling, PICK, PICK x3, the cards (R pressed for real), a loud card, a relic choice (test/shots/rp/); checks R opens the cards and nothing else
     npx tsx test/status.ts           # the status row (#430): every entry on and off, its group, its tooltip's last line (how long), the fixed order, the cap of 12 and "+N", numbers at draw time, never the easing, the YOU card's words
     python3 test/condrow.py          # the floor's condition plaque in the status row (#451) in Chrome at x2 and x3: each condition, the ring, the real mouse's tooltip, pinned, the map
-    python3 test/status.py           # the status row in Chrome (ZK=3 for x3): nothing covered (a boss winding up, a curio card), every state an icon or in "+N", the real mouse's hover, Excel hides it, the Pointer once
+    python3 test/status.py           # the status row in Chrome (ZK=3 for x3): nothing covered (a boss winding up, a curio card), every state an icon or in "+N", the real mouse's hover, Excel hides it, no step (reference)
     python3 test/scripts/status_stills.py [k] [modes]  # the row's layouts (A, C, A2) with 3, 7 and 12+ states over a boss and a curio card, AOJ only, real life only (test/shots/status/)
     python3 test/scripts/status_gif.py  # the row in a fight: icons coming and going, a GIF at x2 (test/shots/status/row_fight_x2.gif)
     npx tsx test/toss.ts             # Goblin Fuel throw: hits and misses, the reach, bank shots; a miss leaves the 2D throw where it lands (#401)
@@ -124,6 +126,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/titlebuttons.py     # the title's buttons in Chrome (#426): the four states at x2 and x3, the save's bytes on NO and Esc, keys, the box's guard, sound with no autoplay flag; `release`: no week-two screen
     python3 test/sceneframe.py       # the scene frame as a reusable piece: card fields hidden, the art 1:1 in its own colours (0.200.0)
     python3 test/scripts/sceneframe_stills.py  # the opener's stills at 1x and 3x: typing, the ▶, the menu, line 4b
+    python3 test/scripts/step_stills.py  # the step's look (O1, #457): gear, listen, lie p3, three cut-outs on three layers, x2 and x3 (docs/review/onboarding/)
     python3 test/<name>.py           # Playwright checks in the browser (Chrome at /usr/bin/google-chrome)
     python3 test/fonts.py            # text at devicePixelRatio 1, 1.25, 1.5, 2: the same pixels at every scale (#247)
     python3 test/pointer.py          # the in-game pointer: each zone's pointer and state at k 2 and 3, no OS cursor in the frame, real device scales; the contact sheet and the edge GIF (P1)
