@@ -10,10 +10,10 @@ import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { updateLean, leanNotch, leanTo, leanFocus, leanMirror, leanStage, leanAct, spotMult } from '../src/systems/lean';
 import { abilitiesLocked } from '../src/systems/battle';
-import { setTutLive, tutClose, updateTutorial, tutCur, tutReset } from '../src/systems/tutorial';
+import { setTutLive, tutClose, tutDid, updateTutorial, tutCur, tutReset } from '../src/systems/tutorial';
 setTutLive(true);   // the tutorial (#194): lean in's three Lessons
 const cur = () => tutCur()?.id;
-const closeCoach = () => tutClose();
+const closeCoach = () => { const c = tutCur(); if (c?.kind === 'do') tutDid(c.id); else tutClose(); };   // O2: a do step has no close: the test does it
 const show = () => updateTutorial(0.01);
 const settle = (sec: number) => updateTutorial(sec);   // A1 (0.247.0): the tutorial's clock on past its clear window (the night's start) or its 2 s gap
 import { ROOM_DISTANCE } from '../src/data/apartment';

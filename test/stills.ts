@@ -20,7 +20,7 @@ const { tilesetOf, placeOf, actOf } = await import('../src/data/floorNames');
 const { setReadBot } = await import('../src/systems/readwait');
 const { STILLS } = await import('../src/data/stills');
 const { PLACEHOLDER_ART } = await import('../src/config/placeholders');
-const { setTutLive, tut, tutCur, updateTutorial } = await import('../src/systems/tutorial');
+const { setTutLive, tut, tutCur, updateTutorial, tutorialBlocked } = await import('../src/systems/tutorial');
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
@@ -97,8 +97,8 @@ for (const [id, card, sound] of [['gaoler_dead', ['THE GAOLER FALLS', 'Nobody th
   n.visit.stage = 'far'; tut('steps'); step(0.2);
   ok(tutCur()?.id === 'steps', 'an urgent Lesson is up (footsteps)');
   n.still = { id: 'gaoler_dead', t: 0, skip: null }; step(0.1);
-  ok(stillHolds() && !tutCur(), 'a still starts: even the urgent Lesson steps aside');
-  tut('flow'); step(1); ok(!tutCur(), 'and nothing new shows under it');
+  ok(stillHolds() && tutCur()?.id === 'steps' && !!tutorialBlocked(), 'a still starts: the step waits under it, not drawn (the gate is shut: O2)');
+  tut('flow'); step(1); ok(tutCur()?.id === 'steps', 'and nothing new opens under it');
   step(T.STILL.end + 0.1); ok(!n.still, 'the still ends');
   step(0.5); ok(tutCur()?.id === 'steps', 'the Lesson comes back after it'); }
 
