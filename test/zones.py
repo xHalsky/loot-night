@@ -69,18 +69,21 @@ async def main():
             if await ev("(L.tut.cur() || {}).id === 'zone'"): break
             await pg.wait_for_timeout(100)
         c = await ev("L.tut.cur()")
-        check(bool(c) and c.get('id') == 'zone', f'the zone Pointer shows: {c and c.get("id")}')
+        check(bool(c) and c.get('id') == 'zone' and c.get('kind') == 'do', f'the zone step shows (do, O2): {c and c.get("id")}')
         words = await ev("JSON.stringify([(L.tut.cur() || {}).title, (L.tut.cur() || {}).body])")
         print('     pointer:', words[:300])
-        ok_words = ('moved to the front. His bonus changed. Hover him to read it.' in words) or ('moved to the back. His bonus changed. Hover him to read it.' in words)
-        check(ok_words, 'its words: "{hero} moved to the {zone}. His bonus changed. Hover him to read it."')
+        ok_words = ('moved to the front. His bonus changed. Drag him back.' in words) or ('moved to the back. His bonus changed. Drag him back.' in words)
+        check(ok_words, 'its words: "{hero} moved to the {zone}. His bonus changed. Drag him back."')
         await pg.wait_for_timeout(300); await pg.screenshot(path=f'test/shots/zones_x{K}_3_pointer.png')
         tr = await ev("JSON.stringify(L.tut.rect ? L.tut.rect() : null)")
         print('     pointer rect:', tr)
-        for _ in range(150):
+        # drag him back (a real drag on the party bar, the step's target): the step is done
+        await pg.mouse.move(*bar(3)); await pg.mouse.down(); await pg.mouse.move(*at(150, 219), steps=6); await pg.mouse.move(*bar(1), steps=8); await pg.wait_for_timeout(150); await pg.mouse.up()
+        for _ in range(50):
             if await ev("!L.tut.cur()"): break
             await pg.wait_for_timeout(100)
-        check(await ev("L.tut.banked('zone')"), 'the zone Pointer is banked')
+        check(await ev("L.tut.banked('zone')"), 'dragged back: the zone step is done, banked')
+        await pg.mouse.move(*bar(1)); await pg.mouse.down(); await pg.mouse.move(*at(150, 219), steps=6); await pg.mouse.move(*bar(3), steps=8); await pg.wait_for_timeout(150); await pg.mouse.up()   # and over again, for the marks below
         await pg.wait_for_timeout(1300)
         await pg.screenshot(path=f'test/shots/zones_x{K}_4_bar_swapped.png', clip=clip)
         m1 = await marks()
@@ -109,7 +112,7 @@ async def main():
         await pg.mouse.move(5, 5); await pg.wait_for_timeout(300)
         await pg.mouse.move(*bar(0)); await pg.mouse.down(); await pg.mouse.move(*at(120, 219), steps=6); await pg.mouse.move(*bar(2), steps=8); await pg.mouse.up()
         await pg.wait_for_timeout(1500)
-        check(await ev("g.heroes.map(h => h.id).join(',')") == 'mage,healer,knight,rogue' and not await ev("(L.tut.cur() || {}).id === 'zone'"), 'a second swap across zones: no Pointer again')
+        check(await ev("g.heroes.map(h => h.id).join(',')") == 'mage,healer,knight,rogue' and not await ev("(L.tut.cur() || {}).id === 'zone'"), 'a second swap across zones: no step again')
         # a downed hero: his mark goes grey
         await ev("const h = g.heroes[3]; h.hp = 0; h.downed = true; 0"); await pg.wait_for_timeout(800)
         await pg.screenshot(path=f'test/shots/zones_x{K}_6_bar_downed.png', clip=clip)

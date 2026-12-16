@@ -33,7 +33,7 @@ async def run(b, ans, got, shots):
     await pg.evaluate(GO, 'skipIntro'); await pg.wait_for_timeout(800)
     await pg.wait_for_timeout(5000); await shot('her-panel-5s-into-the-launch')
     for _ in range(40):
-        if await ev("L.tut.cur() && L.tut.cur().def.weight==='stop'"): await pg.keyboard.press('Enter')
+        if await ev("L.tut.cur() && L.tut.cur().kind!=='do'"): await pg.keyboard.press('Enter')
         if await ev("n.location==='town' && !L.tut.cur()"): await shot('town-before-first-run')
         if await ev("n.location==='dungeon'"): break
         if await ev("n.location==='town' && (L.tut.banked('portal') || (L.tut.cur() && L.tut.cur().id==='portal'))"): await pg.evaluate(GO, 'portal')
@@ -43,8 +43,8 @@ async def run(b, ans, got, shots):
         await pg.wait_for_timeout(300)
         st = await ev("n.turn && n.turn.stage")
         if await ev("n.phase==='mapChoice'"): await pg.evaluate(GO, 'path|0')
-        if await ev("L.tut.cur() && L.tut.cur().def.weight==='stop'") and st == 'allow': await pg.keyboard.press('Enter')
-        if await ev("L.tut.cur() && L.tut.cur().def.form==='lesson'"): await pg.evaluate(GO, 'tutClose')
+        if await ev("L.tut.cur() && L.tut.cur().kind!=='do'") and st == 'allow': await pg.keyboard.press('Enter')
+        if await ev("L.tut.cur() && L.tut.cur().kind==='do' && L.tut.cur().id!=='portal'"): await ev("L.tut.did(L.tut.cur().id); 0")   # O2: a do step has no close: the player does it
         if await ev("n.floorLoot.length>0 && n.turn.stage==='allow' && !L.modals().length"): await pg.keyboard.press('Space')
         if await ev("n.location==='town' && !L.tut.cur()"): await pg.evaluate(GO, 'portal')   # the run ended before the calm moment: another
         if await ev("n.location==='town' && n.clock < 20*60+58"): await ev('n.clock = 20*60+58')

@@ -1751,6 +1751,7 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'treeTab': return panel(h => h.act === 'townTab' && h.arg === 'tree');
     case 'flow': return frameOf('rpgArea', 334, 232, [3, 17, 72, 9]);
     case 'statusRl': return live(h => h.arg === 'status:rl');   // #430: the status row's real-life icons
+    case 'partyBar': return live(h => h.act === 'heroTab');   // O2: the zone step rings the party bar (drag him back there)
     case 'zoneMark': { const i = hero(arg), h = liveHitsNow().find(x => x.act === 'heroTab' && String(x.arg) === String(i)); return h ? frameOf('rpgArea', 334, 232, [h.x - 2, h.y - 2, 7, 7]) : null; }   // #318: his mark on the bar (hud.js zoneMark)
     case 'trash': return panel(h => h.act === 'trash');
     case 'taskExcel': return desk(h => h.act === 'showExcel');
