@@ -558,7 +558,10 @@ front, below her: both read at once.
   window 29 tall, two lines; amber dotted line for footsteps, crimson blinking for her at the door), the two pink
   pre-emptive buttons (y 310, 69 × 17: the name, and the cost or why not; dim purple when they can't; hidden during
   a visit) and the stats from y 331: Patience (five hearts) and Caught (three eyes: lit white with a crimson iris once spent, a dim outline while free; a heart read as affection, the catches are her seeing you), Goodwill (rose, marks at
-  `GOODWILL_RAID` and `GOODWILL_FORGIVE`), Noise (what she heard, gold, a mark at `NOISE_SOON`; blank while she is asleep).
+  `GOODWILL_RAID` and `GOODWILL_FORGIVE`), Noise (what she heard: a mark at `NOISE_SOON`, gold under it, danger crimson past it, blinking crimson and gold twice a
+  second when full; blank while she is asleep, its slot kept; N2, #446). Past the mark her note says SHE HEARD YOU "She'll come to
+  check when she's done." (under a calm: "She heard you. She's busy for now."); full, on her way, SHE HEARD THAT "She dropped
+  everything. She is coming." in place of the footsteps.
   Her windows grow from there: a chat question from y 270 with your three answers as moon pills (pink when pointed
   at); the snack run (SNACK RUN, the seconds, Take the plate) and the cuddle ask (CUDDLE, Come here, One sec, babe)
   as her window with pink answers. Asleep, her window says ASLEEP with the waking meter (lilac, a mark at

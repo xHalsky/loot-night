@@ -18,6 +18,7 @@ import { waitCue } from './waitCue';
 import { ROOM_NAME } from '../data/apartment';
 import { webcamSide, doorSpriteNow, daydreamNow } from '../ui/door';
 import { herTyped, CUDDLE_LINE, TURN_LINE, askLine } from '../systems/herType';
+import { noiseSoon, noiseFull } from '../systems/noise';
 
 type Col = 'rose' | 'lilac' | 'cyan' | 'purple' | 'pink' | 'brown' | 'crimson' | 'moss' | 'gold';
 interface Pill { name: string; cost?: string; act: string; arg: string; tip?: string }
@@ -73,7 +74,12 @@ function middle(hover: string) {
   if (n.turn?.stage === 'ask' || n.turn?.stage === 'reply') return turnWin();   // the first Monday's turn (#272): "You said one hour.", then her reply in the same window (P4)
   if (v.stage === 'idle' && n.herAsk) return askWin();       // "Babe, towel!", "Babe, bring my wine?" (#93, #88)
   if (v.stage === 'idle' && n.herThanks && !n.pre) return thanksWin();
+  if (v.stage === 'idle' && !n.headset && noiseSoon()) {   // the Noise rework (N2, #446, spec §3): what she heard, in words
+    if (n.apt.calm > 0) { label = 'she heard you'; body = "She heard you. She's busy for now."; tone = 'warn'; }
+    else { label = 'she heard you'; body = "She'll come to check when she's done."; tone = 'warn'; }
+  }
   if (v.stage === 'far' && !n.headset) { label = 'footsteps'; body = 'Footsteps... is she coming?'; tone = 'warn'; }
+  if (v.stage === 'far' && v.cause === 'full') { label = 'she heard that'; body = 'She dropped everything. She is coming.'; tone = 'alarm'; }   // the headset doesn't hide it: the bar says so
   if (v.stage === 'hall') { label = 'at the door'; body = firstNight() ? VISIT_CUE[v.kind] : 'Her shadow is at the door.'; tone = 'alarm'; }
   if (v.stage === 'handle') { label = 'door'; body = 'The handle is turning!'; tone = 'alarm'; }
   if (v.stage === 'passing') { label = 'footsteps'; body = 'She walked past. Phew.'; tone = 'warn'; }
@@ -180,7 +186,9 @@ export function herView(hover = '') {
     hover,
     stats: {
       patience: Math.ceil((100 - n.mood) / 20), caught: n.catches, goodwill: Math.floor(S.g.goodwill), noise: Math.round(n.noise),
-      gwMarks: [T.GOODWILL_RAID / 100, T.GOODWILL_FORGIVE / 100], noiseMarks: n.apt.asleep ? [] : [T.NOISE_SOON / 100],   // the mark (#445): past it she comes when she's done
+      gwMarks: [T.GOODWILL_RAID / 100, T.GOODWILL_FORGIVE / 100], noiseMarks: [T.NOISE_SOON / 100],   // the mark (#445): past it she comes when she's done
+      // N2 (#446): gold under the mark, crimson past it, full blinks crimson and gold (twice a second, game time); blank asleep (the slot keeps its space)
+      noiseBlank: n.apt.asleep, noiseCol: noiseFull() ? (Math.floor(n.threat * 4) % 2 ? 'gold' : 'crimson') : noiseSoon() ? 'crimson' : 'gold',
     },
     side: webcamSide(),
     sprite: doorSpriteNow(),   // her sprite, drawn raw (0.238.0)

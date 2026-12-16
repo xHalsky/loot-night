@@ -47,4 +47,6 @@ export function noiseAdd(v: number, src: NoiseSrc = 'steady'): number {
 
 /** The bar's marks: past the first she comes when she's done; full, now. */
 export const noiseSoon = () => N().noise >= T.NOISE_SOON;
-export const noiseFull = () => N().noise >= T.NOISE_NOW;
+/** Full = the number on her panel reads 100 (the bar drains before her routine looks, each frame, so an exact 100 would never
+ *  be seen by it: found building N2). */
+export const noiseFull = () => N().noise >= T.NOISE_NOW - 0.5;

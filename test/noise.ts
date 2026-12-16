@@ -51,6 +51,8 @@ ok(door() === 'door' && N().apt.doorCause === 'soon', 'past the mark, at her end
 startVisit(); ok(!n.visit.fake && n.visit.cause === 'soon', 'a visit she makes because of Noise is never a fake-out');
 n = fresh(); put('bath'); n.noise = T.NOISE_NOW; N().apt.t = 500;
 ok(updateApartment(0.05) === 'door' && N().apt.doorCause === 'full', 'full: she drops what she is doing (even the bath) and comes now');
+n = fresh(); put('bath'); n.noise = T.NOISE_NOW; N().apt.t = 500; updateMeters(1 / 60);
+ok(updateApartment(1 / 60) === 'door' && N().apt.doorCause === 'full', 'full after the frame\'s drain still reads full (the drain runs first in a frame)');
 // past the mark she hurries (not in the shower or the bath)
 n = fresh(); put('tv'); N().apt.t = 100; n.noise = 0; updateApartment(1); const slow = 100 - N().apt.t;
 put('tv'); N().apt.t = 100; n.noise = T.NOISE_SOON + 10; updateApartment(1); const fast = 100 - N().apt.t;

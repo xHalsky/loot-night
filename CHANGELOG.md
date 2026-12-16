@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.319.0 (2026-12-16)
+
+Noise N2 (#446): her panel says what she heard (`claude/loot-night-noise.md` §3).
+
+- **The Noise row:** the mark at `NOISE_SOON`; gold under it, danger crimson past it; full, it blinks crimson and gold twice a second
+  (game time). Asleep the row is blank, its slot kept.
+- **Her note:** past the mark SHE HEARD YOU, "She'll come to check when she's done." (under a calm: "She heard you. She's busy for
+  now."); full, on her way, SHE HEARD THAT, "She dropped everything. She is coming." in place of "Footsteps... is she coming?".
+- **Found on the way, fixed in 0.318.0 before it shipped:** "full" read an exact 100, but each frame drains the bar before her
+  routine looks, so a full bar never sent her. Full is now what her panel's number shows as 100 (99.5 or more). The sims didn't move
+  (the bots never fill the bar); `test/noise.ts` checks it after a frame's drain.
+- `test/noisepanel.py` (Chrome, x2 and x3, her panel's own pixels): gold, the mark, crimson, the blink, the three note texts, she
+  comes when full, the row blank asleep, the tooltip awake and asleep (`window.__lootnight.herTip` for the test). Stills
+  `test/shots/noise/panel_*`.
+- View only: seeded sims byte for byte the same as 0.318.0.
+
 ## 0.318.0 (2026-12-16)
 
 Noise N1 (#445): Noise is what she heard, and it decides when she comes (`claude/loot-night-noise.md` §2). Rules only; the panel

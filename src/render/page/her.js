@@ -380,7 +380,7 @@ function herUILive(st, t) {
   text('Goodwill', 4, sy + 10, 'tiny', C9.beige); bar9(42, sy + 10, 92, HS.goodwill / 100, C9.rose, HS.gwMarks || []); text(String(HS.goodwill), 144, sy + 10, 'tiny', C9.beige, { align: 'r' });
   if (st.gwTag) { const w = measure(st.gwTag, 'tiny') + 4, x = Math.min(134 - w, 42 + Math.round(92 * HS.goodwill / 100) + 2); rectI(x, sy + 9, w, 7, C9.plum); text(st.gwTag, x + 2, sy + 10, 'tiny', C9.pink); }
   hhit(0, sy + 9, HP_W, 9, '', '', 'goodwill');
-  text('Noise', 4, sy + 20, 'tiny', C9.beige); bar9(42, sy + 20, 92, HS.noise / 100, C9.gold, HS.noiseMarks || []); text(String(HS.noise), 144, sy + 20, 'tiny', C9.beige, { align: 'r' });
+  if (!HS.noiseBlank) { text('Noise', 4, sy + 20, 'tiny', C9.beige); bar9(42, sy + 20, 92, HS.noise / 100, C9[HS.noiseCol || 'gold'], HS.noiseMarks || []); text(String(HS.noise), 144, sy + 20, 'tiny', C9.beige, { align: 'r' }); }   // N2 (#446): asleep, blank
   hhit(0, sy + 19, HP_W, 9, '', '', 'noise');
 }
 // Her sprite in the doorway (0.238.0, #338): drawn RAW in its own 24 colours (docs/design/her-sprites.md), after the webcam's dither and
