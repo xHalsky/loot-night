@@ -44,9 +44,9 @@ function fleeWindow(f, t) {
   text(f.earlier, x + w / 2, yy + 1, 'tiny', P.u6, { align: 'c' });
   const by = y + h - (f.shards ? 34 : 24);
   if (f.shards) {
-    fleeButton(x + 8, by, 58, 'STAY', P.u2, true, 'fleeStay');
-    fleeButton(x + 72, by, 58, 'FLEE', P.wine, false, 'fleeGo');
-    fleeButton(x + 136, by, 72, `HALO SHARD x${f.shards}`, P.s3, false, 'fleeShard', 'Crush it: nothing is left behind.');
+    fleeButton(x + 8, by, 48, 'STAY', P.u2, true, 'fleeStay');
+    fleeButton(x + 60, by, 48, 'FLEE', P.wine, false, 'fleeGo');
+    fleeButton(x + 112, by, 96, `HALO SHARD x${f.shards}`, P.s3, false, 'fleeShard', 'Crush it: nothing is left behind.');
   } else {
     fleeButton(x + w / 2 - 64, by, 58, 'STAY', P.u2, true, 'fleeStay');
     fleeButton(x + w / 2 + 6, by, 58, 'FLEE', P.wine, false, 'fleeGo');
