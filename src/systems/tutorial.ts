@@ -147,7 +147,7 @@ export const tutTargetSeen = (on: boolean) => { if (cur) { cur.drawn = true; cur
 export const setTutArrow = (s: string) => { arrowNow = s; };
 export const tutArrow = () => arrowNow;
 /** The overlay's log (dev panel): each step, its kind, the clock when it opened, seconds up, how it ended. */
-export const tutLog: { id: string; form: string; clock: string; secs: number; how: string; at?: number; end?: number; town?: boolean; arrow?: string; variant?: number; slots?: Record<string, string>; dead?: string[] }[] = [];
+export const tutLog: { id: string; form: string; clock: string; secs: number; how: string; at?: number; end?: number; town?: boolean; arrow?: string; variant?: number; slots?: Record<string, string>; dead?: string[]; seen?: boolean }[] = [];
 
 /** Wrong inputs (an off-target click, a key it doesn't want): the keycap's nudge. */
 let wrongAt: number[] = [], nudgeT = -1, helpOn = false;
@@ -306,7 +306,7 @@ function end(how: string) {
   if (how === 'done' && d.key && !pinned) ghost = { c, t: T.TUT_FLASH_SEC };   // the keycap flashes once before the step goes
   const deadNow = dead; dead = []; wrongAt = []; nudgeT = -1; helpOn = false;
   if (how === 'done' || how === 'got') put(c.id);   // 'passed': its moment went before it was done: not banked, it comes back
-  tutLog.push({ id: c.id, form: stepKind(c.id) ?? d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how, at: Math.round((c.t0 ?? rt) * 10) / 10, end: Math.round(rt * 10) / 10, town: c.town, arrow: arrowNow || undefined, variant: c.variant, slots: c.slots, dead: deadNow.length ? deadNow : undefined });
+  tutLog.push({ id: c.id, form: stepKind(c.id) ?? d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how, at: Math.round((c.t0 ?? rt) * 10) / 10, end: Math.round(rt * 10) / 10, town: c.town, arrow: arrowNow || undefined, variant: c.variant, slots: c.slots, dead: deadNow.length ? deadNow : undefined, seen: c.drawn ? !!c.seen : undefined });
   arrowNow = '';
   if (tutLog.length > 60) tutLog.shift();
 }

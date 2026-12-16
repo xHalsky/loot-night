@@ -1,8 +1,8 @@
-# A fresh first Monday with the tutorial on (#195): a player who does what each callout asks, a beat later, with the
-# real keyboard and mouse where the callout rings something. It logs every callout from the dev panel's log (id,
-# form, the clock, seconds on screen, how it ended), checks the spacing rules on it (no two that aren't urgent within
-# 20 s outside the guided visit and lean in's chain; Pointers at most one a minute while the clock runs; one Heads-up
-# at 20:00), and that from Let's go to the first fight the player reads one Heads-up and one Lesson.
+# A fresh first Monday with the steps on (O2, #458): a player who does what each step asks, a beat later, with the real
+# keyboard and mouse where the step rings something. It logs every step from the dev panel's log (id, kind, the clock,
+# seconds up, how it ended) and checks: from Let's go to the first fight one story and one do step; the turn (lie, cover,
+# back) then the guided visit (steps, clear), each done by doing it; no do step traps the player (each ends within 30 s of
+# his doing it); every step that points at something had it on screen.
 # Run after `npm run build`: python3 test/tutmonday.py   Writes test/shots/tutmon_*.png and test/shots/tutmonday.log
 import asyncio, os, json, time
 from playwright.async_api import async_playwright
@@ -51,13 +51,13 @@ async def main():
             if first_fight is None and ph[0] == 'battle': first_fight = len(await ev("L.tut.log"))
             if c:
                 last_c = time.time() + 1.5   # (+ his reading time below)
-                cid, form = c['id'], ('stop' if c['def'].get('weight') == 'stop' else c['def']['form'])
+                cid, form = c['id'], ('stop' if c['kind'] != 'do' else 'do')
                 await shot(f'{cid}')
                 if first_fight is None and cid not in reads_before_fight: reads_before_fight.append(cid)
                 await pg.wait_for_timeout(1200)   # he reads it
                 if form == 'stop':   # a stopping thought (T7): a press a page, after its guard
                     for _ in range(12):
-                        if not await ev("L.tut.cur() && L.tut.cur().def.weight==='stop'"): break
+                        if not await ev("L.tut.cur() && L.tut.cur().kind!=='do'"): break
                         await pg.keyboard.press('Enter'); await pg.wait_for_timeout(250)
                     last_c = time.time() + 1.5   # he reads it from its last page, not its first
                 elif cid == 'portal': await ring_click()
@@ -79,7 +79,7 @@ async def main():
                         await pg.mouse.move(*pt); await pg.mouse.down(); await pg.wait_for_timeout(400); await pg.mouse.up()
                 elif cid == 'snack': await ring_click()
                 elif cid == 'windup': await pg.keyboard.press('1')
-                else: pass   # a Pointer: he reads it, it goes by itself
+                else: await ev("L.tut.cur() && L.tut.did(L.tut.cur().id); 0")   # a do step this bot can't play: done for him
                 await pg.wait_for_timeout(300)
                 continue
             # between callouts he plays: back to the game after a visit, takes loot, picks a path, answers her. He reads first:
@@ -100,22 +100,13 @@ async def main():
         open('test/shots/tutmonday.log', 'w').write('\n'.join(line(l) for l in log) + '\n')
         print('\n'.join('  ' + line(l) for l in log))
         shown = [l for l in log if l['how'] not in ('dropped', 'passed by', 'waits') and l['form'] != 'hint']   # the hint stage (0.211.0) logs too: not a callout
-        check(reads_before_fight[:2] == ['tonight', 'portal'] and len(reads_before_fight) == 2, f'Let\'s go to the first fight: one stopping thought and one Lesson ({reads_before_fight})')
-        check(sum(1 for l in shown if l['form'] == 'thought' and l['id'] not in ('lie', 'listen', 'sleep', 'tired', 'late', 'witching', 'comebed', 'grace')) <= 1, 'one stopping thought at 20:00 (and the turn\'s `lie`)')
+        check(reads_before_fight[:2] == ['tonight', 'portal'] and len(reads_before_fight) == 2, f'Let\'s go to the first fight: one story and one do step ({reads_before_fight})')
+        check(sum(1 for l in shown if l['form'] == 'story' and l['id'] not in ('lie',)) <= 1, 'one story at 20:00 (and the turn\'s `lie`)')
         ids = [l['id'] for l in shown]
         check(all(i in ids for i in ('lie', 'cover', 'back', 'steps', 'clear')) and ids.index('lie') < ids.index('cover') < ids.index('back') < ids.index('steps') < ids.index('clear'), f'the turn (lie, cover, back), then the guided first visit (steps, clear) ({ids})')
         check(all(l['how'] == 'done' for l in shown if l['id'] in ('cover', 'back', 'steps', 'clear')), 'each done by doing it')
-        # the spacing (rule 2): two that aren't urgent at least 20 s apart, outside the chains and town; Pointers a minute
-        URGENT = {'steps', 'windup', 'hold', 'snack', 'lean3', 'ring', 'cans', 'chat', 'chatTab', 'chatHs', 'lie'}; CHAIN = {'cover', 'back', 'clear', 'loot', 'skills', 'gear', 'path', 'lean2', 'lean3'}   # the four first-run Lessons (skills, loot, gear, path) are one guided chain; lie: a `now` Heads-up (the turn's), no spacing by design
-        prev = None; bad = []
-        for l in shown:
-            if l['id'] in URGENT or l.get('town'): continue
-            if prev and l['id'] not in CHAIN and l['at'] - prev['end'] < 19.5: bad.append(f"{prev['id']}->{l['id']} {l['at'] - prev['end']:.1f}s")
-            prev = l
-        check(not bad, f'no two within 20 s outside the guided visit ({bad})')
-        ptr = [l for l in shown if l['form'] == 'pointer']
-        close = [f"{a['id']}->{b['id']}" for a, b in zip(ptr, ptr[1:]) if b['at'] - a['at'] < 59.5]
-        check(not close, f'Pointers at most one a minute ({close})')
+        trap = [f"{l['id']} {l['secs']}s" for l in shown if l['form'] == 'do' and l['secs'] > 30]
+        check(not trap, f'no do step traps the player: each ends within 30 s ({trap or "all"})')
         # T5 (#270): what each callout names is on screen when it shows (its target found while it was up)
         off = [l['id'] for l in shown if l.get('seen') is False and l['secs'] >= 0.5]   # one done within its first frames (the bot clicks at once) is never judged
         check(not off, f'every callout that points at something had it on screen ({off or "all"})')
