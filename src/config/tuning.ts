@@ -771,6 +771,8 @@ export const T = {
   GHOST_DRAG_SEC: 1.2,
   GHOST_HOLD_SEC: 0.3,
   GHOST_FADE_SEC: 0.3,
+  STEP_SLOW: 0.3,                 // the onboarding route (O2, #458): her first footsteps run at this speed under their step
+  STEP_DUE_SEC: 5,                // ...a step's moment that can't open yet is held this long of clear screen, then let go unbanked
   TUT_SPACING_SEC: 20,            // between two that aren't urgent (callouts in town don't count); was TUT_GAP_SEC until 0.247.0
   // One gate for callouts (A1, 0.247.0; claude/loot-night-ui-fixes-1210.md): nothing shows while a scene owns the screen
   // (tutorialBlocked()); once it is gone the screen must be clear this long before the first callout (fades count as the scene)...
