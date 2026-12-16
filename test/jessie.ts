@@ -9,7 +9,7 @@ const files: string[] = [];
 const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(ts|js)$/.test(f) && !/\.gen\.ts$/.test(f)) files.push(p); } };
 walk('src');
 // her calling him, his passing "babe": these stay (her.md §4)
-const ALLOWED = [/^Babe\? It's nine\. You said one hour\.$/, /^"Babe\.\.\. come to bed\."$/, /^BABE\?$/, /^Coming, babe$/, /^"Baaabe\."$/];
+const ALLOWED = [/^Babe\? It's nine\. You said one hour\.$/, /^"Babe\.\.\. come to bed\."$/, /^BABE\?$/, /^Coming, babe$/, /^"Baaabe\."$/, /^Babe\?! What happened\?$/];   // N4 (#448): her first line at full, to him
 const bad: string[] = [];
 for (const f of files) {
   const src = readFileSync(f, 'utf8').split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n').replace(/\s\/\/\s.*$/gm, '');   // a trailing comment: "  // ..." (a URL's // has no space before it)
