@@ -48,12 +48,12 @@ const PIP_COL = { pack: P.u6, elite: P.crimson, boss: P.crimson, curio: P.copper
 function roomPips(x, y, rooms) {
   rooms.forEach((r, k) => {
     const px = x + k * 10;
-    if (r.s === 'done') { for (const [i, j] of [[3, 3], [2, 3], [4, 3], [3, 2], [3, 4]]) putI(px + i, y + j, i === 3 && j === 3 ? P.s4 : P.void); putI(px + 3, y + 3, P.s4); return; }
+    if (r.s === 'done') { for (let j = 1; j < 5; j++) for (let i = 1; i < 5; i++) putI(px + 1 + i, y + 1 + j, (i === 1 || i === 4 || j === 1 || j === 4) ? P.void : P.s4); return; }   // a 2 x 2 s4 dot on a void ring
     const rows = PIP[r.t] || PIP['?'], col = r.s === 'here' ? P.moon : r.s === 'next' ? PIP_COL[r.t] ?? P.u6 : r.t === 'door' ? P.u5 : PIP_COL[r.t] === undefined ? P.d3 : (r.t === '?' ? P.d3 : PIP_COL[r.t]);
     const on = (i, j) => rows[j] && rows[j][i] === 'x';
     for (let j = -1; j <= 7; j++) for (let i = -1; i <= 7; i++) if (!on(i, j) && (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1))) putI(px + i, y + j, P.void);
     for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (on(i, j)) putI(px + i, y + j, col);
-    if (r.s === 'here') for (let i = 1; i < 6; i++) putI(px + i, y + 9, P.moon);
+    if (r.s === 'here') for (let i = 1; i < 6; i++) putI(px + i, y + 8, P.moon);   // the tick: clear of the Flow line under it
   });
 }
 // the Flow bar: an engraved groove filled with flat yellow (palette-exact, no dither), a pale top row
