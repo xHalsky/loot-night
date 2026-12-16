@@ -10,6 +10,7 @@ import { canWear, setPieces } from './gear';
 import { T } from '../config/tuning';
 const toast = toastAs('LOOT');   // feed tag (#49)
 import { sfx } from '../ui/audio';
+import { shardUse } from './shard';
 
 /** Clicking a bag slot: swap target while the full-bag popup is open, else select it. */
 export function clickBagSlot(id: string) {
@@ -36,7 +37,7 @@ export function equipItemOn(itemId: string, heroIdx: number, wantSlot?: string):
   const i = S.g.bag.findIndex(e => e.id === itemId);
   const e = S.g.bag[i];
   const h = S.g.heroes[heroIdx];
-  if (!e || e.kind !== 'item' || !h) { if (e && e.kind === 'feather') useFeather(e.id); return false; }
+  if (!e || e.kind !== 'item' || !h) { if (e && e.kind === 'feather') useFeather(e.id); if (e && e.kind === 'shard') shardUse(); return false; }   // the Halo Shard (#455): the Flee window
   if (!canWear(h, e.item)) {
     n.reject = { id: e.id, t: T.WRONG_CLASS_SHAKE_SEC, glow: T.RIGHT_CLASS_GLOW_SEC };   // shakes; whose it is glows (#121)
     toast(`${HERO_CLASS[e.item.cls!]} only: ${heroLabel(h.id)} can't use it.`, '#ff8a80'); sfx.refuse(); return false;
@@ -71,6 +72,7 @@ export function useSelected() {
   const n = N();
   const e = S.g.bag.find(x => x.id === n.selected);
   if (e && e.kind === 'feather') useFeather(e.id);
+  if (e && e.kind === 'shard') shardUse();
 }
 
 export function setHeroTab(i: number) { N().heroTab = i; sfx.uiTab(); }   // #192: a hero picked

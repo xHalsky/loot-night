@@ -10,6 +10,7 @@ import { updateTired } from './tired';
 import { turnHolds, allowanceOn } from './turn';
 import { stillOn } from './stills';
 import { toastAs } from '../core/fx';
+import { fleeHold } from './flee';
 const toast = toastAs('NIGHT');   // feed tag (#49)
 
 /** Night clock speed in game minutes per real second (docs/design/night.md). */
@@ -60,7 +61,7 @@ export function updateMeters(dt: number) {
   n.noise = off ? 0 : clamp(n.noise - T.NOISE_DRAIN * dt, 0, T.NOISE_NOW);   // what she heard drains slowly (N1, #445)
   if (off) { n.tired = 0; n.mood = 0; }
 
-  const rd = picksHold() ? 0 : dt;   // run picks: the RPG holds while the cards are up (its timers too); real life runs on
+  const rd = picksHold() || fleeHold() ? 0 : dt;   // Flee's window holds it too (#454)   // run picks: the RPG holds while the cards are up (its timers too); real life runs on
   if (n.taunt > 0 && n.taunt - rd <= 0) tauntEnds();   // Rally Cry (run picks)
   n.taunt = Math.max(0, n.taunt - rd);
   n.lastStand = Math.max(0, n.lastStand - rd);

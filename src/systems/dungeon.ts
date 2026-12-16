@@ -26,6 +26,7 @@ import { CATHEDRAL_NAME, placeOf } from '../data/floorNames';
 import { isAway } from './autopilot';
 import { askAttention } from '../ui/attention';
 import { zoneRegen } from './positions';
+import { setFleeLeave } from './flee';
 import { planCurios, approachCurio, walkCurio, updateCurio, curioFloorEnd, battleEnded, floorFights, fightRoom, roomDone } from './curios';
 import { FEATURES, CONDITIONS, type PathCard, type FeatureId, type ConditionId } from '../data/routes';
 import { triggerDog } from './pets';
@@ -51,7 +52,7 @@ function startFloor(map: MapKind | 'plain', card?: PathCard, big = false) {
   if (n.feature && FEATURES[n.feature].map) map = FEATURES[n.feature].map!;   // Elite Pack, Goblin Den
   if (n.cond && CONDITIONS[n.cond].map) map = CONDITIONS[n.cond].map!;          // Cursed
   n.floorMap = map; n.battleIdx = 0; n.enemies = []; n.pack = null; n.door = null; n.entry = null; n.phaseT = 0; clearCorpses();
-  n.curio = null; n.curioAt = null; n.curioFight = false; n.curioPlan = []; n.rooms = undefined; curioFloorEnd();
+  n.curio = null; n.curioAt = null; n.curioFight = false; n.curioPlan = []; n.rooms = undefined; curioFloorEnd(); n.floorGold0 = n.run?.gold ?? 0;   // Flee (#454)
   n.deepest = Math.max(n.deepest, n.floor);
   S.g.mapPath[n.floor] = map === 'plain' ? (n.floor % T.CHECKPOINT_EVERY === 0 ? 'boss' : 'plain') : map;   // the dungeon map (#48)
   if (n.run) n.run.deepest = Math.max(n.run.deepest, n.floor);
@@ -371,14 +372,20 @@ export function useFeather(id: string) {
 /** The town portal opens only on the floor map, between floors (#258): every floor end is the "one more floor" call. */
 export function canLeaveDungeon() { const n = N(); return n.location === 'dungeon' && n.phase === 'mapChoice' && !n.run?.oath && !stillOn(); }   // (tpStart, systems/townportal.ts, is the button's: the same rules, then the teleport; returnToTown is the arrival itself)
 
-/** The town portal: the run is banked (#52, 1.4). */
-export function returnToTown() {
+/** Into town: the dungeon cleared away (the portal's and Flee's way home). */
+function leaveDungeon() {
   const n = N();
-  if (!canLeaveDungeon()) { toast(n.run?.oath ? "The Pilgrim's oath: no portal until the next boss is dead." : 'The portal opens between floors.', '#a999bd'); return; }
+  clearCorpses(); n.location = 'town'; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.entry = null; n.descend = null; n.paths = null; n.goblin = null; n.curio = null; n.curioAt = null; n.phase = 'walk';
+}
+setFleeLeave(leaveDungeon);
+/** The town portal: the run is banked (#52, 1.4). */
+export function returnToTown(shard = false) {
+  const n = N();
+  if (!shard && !canLeaveDungeon()) { toast(n.run?.oath ? "The Pilgrim's oath: no portal until the next boss is dead." : 'The portal opens between floors.', '#a999bd'); return; }
   n.clock += T.COST_TRAVEL_MIN;   // the floor's end already left its drops and landed its gold (floorEnd)
   bankRun();
   save();   // #243: banked is permanent: the gold, Souls and items the portal banked survive a reload (the night itself is not saved)
-  clearCorpses(); n.location = 'town'; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.entry = null; n.descend = null; n.paths = null; n.goblin = null; n.curio = null; n.curioAt = null; n.phase = 'walk';
+  leaveDungeon();
   toast('Back in town.', '#8fb3ff'); if (!n.tp) sfx.portal();   // (the teleport home has its own sounds, #309)
 }
 

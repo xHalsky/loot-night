@@ -65,6 +65,8 @@ import { TIER_NAMES, TIER_BONUS } from './systems/trick';
 import { setPeeking } from './systems/peek';
 import { drawLapFx } from './ui/deskFx';
 import { drawNoiseFx, noiseFxView } from './ui/noiseFx';
+import { fleeOpen, fleeStay, fleeGo } from './systems/flee';
+import { shardCrush } from './systems/shard';
 import { noiseAdd, type NoiseSrc } from './systems/noise';
 import { LAP_QS } from './systems/lap';
 import { morningView, morningScene } from './render/morningView';
@@ -540,6 +542,10 @@ const actions: Record<string, (arg: string) => void> = {
   recordClose: () => { recordOpen = false; },
   tutReset: () => { tutReset(); },   // Show tutorials again: they come back at their next triggers
   tutToggle: () => { tutToggle(); },
+  fleeOpen: () => { if (fleeOpen()) sfx.click(); },   // Flee (#454): the plate opens its window
+  fleeStay: () => { if (fleeStay()) sfx.click(); },
+  fleeGo: () => { fleeGo(); },
+  fleeShard: () => { if (shardCrush()) sfx.click(); },   // the Halo Shard (#455)
   tutGot: () => tutGot(),   // a stopping thought (T7): a click goes on, page by page
   tutClose: () => tutClose(),
   tutBody: () => { tutBody(); },                            // #387: a click on a callout's body: the X's own path, after the guard
@@ -1955,6 +1961,7 @@ layerDefs([
   { id: 'read-card', esc: 'pass', what: "a read panel in Age of Judgment: a still's card or the Gaoler's Thrown out card, waiting for a click (#300)", up: () => !!nightNow() && (stillWaits() || thrownWaits()), end: () => {} },
   { id: 'bag-full', esc: 'pass', what: 'Bag full: new drop (both answers lose something)', up: () => sidePanelUp() && !!nightNow()!.dropPopup, end: () => {} },
   { id: 'discard', esc: 'safe', what: 'the discard card: Esc is Keep', up: () => sidePanelUp() && !nightNow()!.dropPopup && !!nightNow()!.discardAsk, end: () => discardKeep() },
+  { id: 'flee', esc: 'close', what: 'the Flee window: Esc is STAY', up: () => !!nightNow()?.flee, end: () => { fleeStay(); } },
   { id: 'run-picks', esc: 'close', what: 'the run picks\' three cards: Esc closes them, the pick still waits', up: () => !!nightNow() && picksHold(), end: escEnd('rpClose') },
   { id: 'curio', esc: 'close', what: 'the curio card in the corridor: Esc walks past', up: () => { const n = nightNow(); return sidePanelUp() && !!n && n.phase === 'curio' && n.curio?.stage === 'ask'; }, end: escEnd('curioLeave') },
   { id: 'preMenu', esc: 'close', what: "the pre-emptive menu (door or phone)", up: () => !!nightNow()?.preMenu && !nightNow()!.pre, end: escEnd('preMenu') },

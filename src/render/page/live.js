@@ -595,6 +595,7 @@ function liveBattleArea(ctx, vm, t) {
   if (vm.bossSay) partyBubble({ x: vm.bossSay.x, name: 'The Gaoler', idx: 'crimson', lines: wrapWords(vm.bossSay.text, 112), age: vm.bossSay.age });   // his last words (#256, 6.5)
   // the corner and the buffs (#258: no town portal down here: it is on the floor map, between floors)
   cornerOverlay(vm.corner, t, true);
+  fleePlate(vm.fleePlate, vm.corner.stake ? 46 : 38);   // Flee (#454): under the corner
   // the status row (#430): never under the curio card (drawn after it) or its close box
   if (vm.curio && vm.curio.card) statusKeep(82, 0, 84 + 188 + 10 - 82, 90);
   const stSlots = buffs(vm.buffs, t, { curio: !!(vm.curio && vm.curio.card), cornerH: vm.corner.stake ? 36 : 28 });
@@ -637,6 +638,8 @@ function liveBattleArea(ctx, vm, t) {
   if (vm.fallen) fallenHold(F, r, vm.fallen);   // the party has fallen (#234): the HUD out, the light dimming, the vignette closing in
   if (vm.fallen && vm.fallen.kind === 'thrown') thrownBubble(vm.fallen);   // the Gaoler throws you out (#256): his voice, over the dark
   if (vm.cards) runCards(vm.cards, t);   // run picks: the three cards over the held RPG
+  fleeDither(vm.fleeK);   // Flee's run-off (#454)
+  if (vm.fleeWin) fleeWindow(vm.fleeWin, t);   // Flee's window over the held RPG
   composeInto(ctx, F, r, 0);
   return LIVE_HITS;
 }
@@ -850,7 +853,7 @@ function liveCell(x, y, c, o = {}) {
   const under = c && c.crumble > 0 ? cellSnap(x, y) : null;   // the party has fallen (#234): the empty square under it
   itemCell(x, y, c && c.empty ? null : c, { isNew: c && c.isNew, ghost: o.ghost, dx: c && c.shake });
   if (!c || c.empty) return;
-  if (c.run) for (let k = 0; k < 17; k++) if ((k >> 1) & 1) { putI(x + 2 + k, y + 2, P.u5); putI(x + 2 + k, y + 18, P.u5); putI(x + 2, y + 2 + k, P.u5); putI(x + 18, y + 2 + k, P.u5); }
+  if (c.run) { const rc = c.here ? P.crimson : P.u5; for (let k = 0; k < 17; k++) if ((k >> 1) & 1) { putI(x + 2 + k, y + 2, rc); putI(x + 2 + k, y + 18, rc); putI(x + 2, y + 2 + k, rc); putI(x + 18, y + 2 + k, rc); } }   // Flee (#454): this floor's finds in crimson
   if (c.up) sprite(x + 2, y + 2, ['..g..', '.ggg.', 'ggggg'], { g: 'g6' });
   if (c.sel) { frameI(x - 1, y - 1, 23, 23, P.pale); frameI(x, y, 21, 21, P.gold); }
   if (c.bad) frameI(x - 1, y - 1, 23, 23, P.crimson);

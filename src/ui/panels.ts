@@ -58,6 +58,7 @@ const clsHex = (id: HeroId) => PK.ready() ? PK.classHex(id === 'healer' ? 'pries
 export function entryIcon(e: BagEntry, size: number): string {
   if (e.kind === 'item') return icon(e.item.slot, '#f2e9d8', size, !e.item.identified);
   if (e.kind === 'map') return icon('map', MAP_INFO[e.map].color, size);
+  if (e.kind === 'shard') return icon('feather', '#f1a934', size);   // the Halo Shard (#455): the DOM fallback's icon
   return icon('feather', FEATHER.color, size);
 }
 

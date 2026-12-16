@@ -22,6 +22,7 @@ export interface Item {
   special?: string; specialAmt?: number;   // a special affix id (src/data/affixes.ts) and its stat or gold amount
   witched?: boolean;             // the Witching Hour shifted it up a rarity
   run?: boolean;                 // picked up this run, not banked yet (#52, 1.4): lost on a wipe, even worn
+  fl?: number;                   // the floor it was picked up on (Flee, #454: this floor's finds stay behind)
   rerolls?: number;              // times the Forge rerolled a line on it (#221): each costs REROLL_STEP more
   legend?: LegendId;             // a legendary: its rule (src/data/legendaries.ts, #52 1.8)
   set?: SetId;                   // a set piece
@@ -30,7 +31,7 @@ export interface Item {
 export type BagEntry = (
   | { kind: 'item'; id: string; item: Item }
   | { kind: 'map'; id: string; map: MapKind }
-  | { kind: 'feather'; id: string }) & { run?: boolean };   // run: picked up this run, not banked yet (#52, 1.4)
+  | { kind: 'feather'; id: string } | { kind: 'shard'; id: string }) & { run?: boolean; fl?: number };   // shard: the Halo Shard (#455)   // run: picked up this run, not banked yet (#52, 1.4)
 
 export type HeroId = 'knight' | 'rogue' | 'mage' | 'healer';
 export interface Hero {
@@ -380,7 +381,10 @@ export interface Night {
   home: import('../systems/home').HomeNight;   // the battery and the devices tonight (#57)
   herReply: { msg: string; t: number; wait: number } | null;
   curio: CurioState | null; curioPlan: number[]; partyBuffs: PartyBuff[];   // curios (#30)
-  rooms?: FloorRoom[];   // floors of rooms (#453): this floor's rooms in order (fights and the stops between them), then the door
+  rooms?: FloorRoom[];
+  floorGold0?: number;   // Flee (#454): the run's gold when this floor began (what's above it was found here)
+  flee?: { t: number; shard: boolean } | null;   // Flee (#454): the window up (t: seconds), or the run-off playing (shard: the portal's way)
+  fleeing?: number;      // Flee's run-off: seconds into it (the party runs off left, the dark, the town)   // floors of rooms (#453): this floor's rooms in order (fights and the stops between them), then the door
   curioFight: false | 'abbot' | 'woken' | 'alarm';   // a fight a curio brought: the Abbot (woken by your alt-tab: his tithe lost), the chest's alarm (#169)
   curioAt?: CurioAt | null;      // the curio in the corridor, before and after the stop (#99)
   pack?: PackAhead | null;       // the next pack, standing in the corridor ahead until the party walks up to it (#118)
@@ -388,7 +392,7 @@ export interface Night {
   descend?: { k: number; kind: MapKind | 'plain' } | null;   // the path taken (#181): card k, the floor it leads to, while the party goes down the stair
   fadeIn?: number;               // seconds left of the new floor's fade in from black (#181)
   gate?: number | null;          // seconds since the cathedral's doors began to open in town (#210; systems/gate.ts)
-  tp?: { t: number; banked: boolean; said: Record<string, number> } | null;   // the town portal's teleport home (#309; systems/townportal.ts): seconds from the click, the run banked, the sound cues fired
+  tp?: { t: number; banked: boolean; said: Record<string, number>; shard?: boolean } | null;   // shard: crushed mid-floor (#455), the portal's way home from anywhere   // the town portal's teleport home (#309; systems/townportal.ts): seconds from the click, the run banked, the sound cues fired
   entry?: { x: number; x0: number; big: boolean; shut: number; cam0: number } | null;   // the door the party came in by (#210, #211): its centre (grid px), from x0; big: the cathedral's great door (floor 1 from town); shut: seconds since it began to swing shut (-1: not yet); cam0: the walk's scroll when the floor began (the view keeps the foreground's pillar off the door)
   sulk: number; bankNotice: number; bankItem: string;
   goodBoy: number; excused: boolean; goodDog: number; forgiven: boolean; witchingSaid: boolean; walkby: boolean;   // forgiven: tonight's Forgiveness is used   // goodDog: Good Boy (petted on his favourite spot), goblins x2   // goodBoy: seconds the petted dog still counts; excused: tonight's excuse is used

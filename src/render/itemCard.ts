@@ -4,7 +4,7 @@
 // line in a colour (affixes moss or crimson, a real-life special her pink, a legend's rule copper, a set arcane),
 // '+' and '-' bullets (moss, crimson), 'k:<colour>' a kicker in capitals.
 import { GRACE_LINE } from '../data/gaoler';
-import { S, type BagEntry, type Hero, type Item } from '../core/state';
+import { S, N, type BagEntry, type Hero, type Item } from '../core/state';
 import { T } from '../config/tuning';
 import { STAT_LABEL, MAP_INFO, FEATHER } from '../data/items';
 import { HERO_CLASS, HERO_NAME, heroLabel } from '../data/heroes';
@@ -15,6 +15,7 @@ import { itemPower, heroPower } from '../systems/stats';
 import { entryName, cap } from '../systems/loot';
 import { discardLookup } from '../systems/bag';
 import { BLESSINGS, type BlessingId } from '../data/blessings';
+import { foundHere } from '../systems/flee';
 
 export type Line = [string, string];
 const kindOf = (it: Item) => `${cap(it.rarity)} ${it.cls ? HERO_CLASS[it.cls] + ' ' : ''}${cap(it.slot)}`;
@@ -46,8 +47,9 @@ function compare(h: Hero | undefined, it: Item): Line[] {
 /** A bag entry picked up this run (the dashed outline): unbanked (#222). */
 const CARRIED: Line = ['n', 'Unbanked (the dashed outline): lost if the whole party dies. The town portal or Sleep banks it.'];
 function entryBody(e: BagEntry): Line[] {
-  const run = e.run ? [CARRIED] : [];
+  const run = e.run ? [CARRIED, ...(foundHere(e) ? [['n', 'Found on this floor. Left behind if you flee.'] as Line] : [])] : [];
   if (e.kind === 'map') return [['h:rare', entryName(e)], ['b', `${MAP_INFO[e.map].desc}.`], ['n', 'A map: when a floor ends, it adds this path to your choices. Used up when you take it.'], ...run];
+  if (e.kind === 'shard') return [['h:rare', 'Halo Shard'], ['b', 'A piece of the broken halo. Crush it in the dungeon and the party comes home with everything. Not while a boss stands.'], ['n', N()?.location === 'dungeon' ? 'Right-click it: the Flee window, with the shard.' : 'In town it does nothing.'], ...run];
   if (e.kind === 'feather') return [['h:epic', FEATHER.name], ['b', `${FEATHER.desc}.`], ['n', 'Click it, then Use now.'], ...run];
   return [...itemBody(e.item, entryName(e)), ...run];
 }

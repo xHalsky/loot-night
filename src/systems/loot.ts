@@ -21,6 +21,7 @@ import { boysSay, isUpgradeForSomeone } from './boys';
 import { takeGold, leftmostGold } from './gold';
 import { partySay } from './party';
 import { noiseAdd, shoutShown } from './noise';
+import { rollShard } from './shard';
 
 function round1(v: number) { return Math.round(v * 10) / 10; }
 /** A stat's base roll at this item level. Attack, HP and armor compound (ITEM_POWER_GROWTH a level, #52 1.2) to keep pace
@@ -188,11 +189,13 @@ export function entryValue(e: BagEntry): number {
 export function entryName(e: BagEntry): string {
   if (e.kind === 'item') return e.item.identified ? e.item.name : `??? Unidentified ${cap(e.item.rarity)}`;
   if (e.kind === 'map') return `Map: ${MAP_INFO[e.map].name}`;
+  if (e.kind === 'shard') return 'Halo Shard';   // #455
   return FEATHER.name;
 }
 export function entryColor(e: BagEntry): string {
   if (e.kind === 'item') return RARITY_COLOR[e.item.rarity];
   if (e.kind === 'map') return MAP_INFO[e.map].color;
+  if (e.kind === 'shard') return RARITY_COLOR.rare;
   return FEATHER.color;
 }
 export const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -233,6 +236,7 @@ export function rollBattleExtras() {
   const n = N(), out: BagEntry[] = [];
   if (chance(T.MAP_DROP_CHANCE)) out.push(mapEntry(pick(Object.keys(MAP_INFO) as MapKind[])));
   if (chance(T.FEATHER_DROP_CHANCE)) out.push(featherEntry());
+  rollShard(out, n.enemies.some(e => e.elite || e.boss));   // the Halo Shard (#455), from Tuesday
   out.forEach(en => n.floorLoot.push({ entry: en, x: ENEMY_SLOTS[0].x + (Math.random() - 0.5) * 20, t: 0 }));
   if (out.some(e => e.kind === 'item' && RARITIES.indexOf(e.item.rarity) >= 2)) partySay('DROP_RARE');
   if (out.length) sfx.dropFloor(false);
@@ -269,7 +273,7 @@ export function leaveFloorLoot(why = 'Left behind') {
   n.floorLoot = [];
 }
 /** Picked up during a run: unbanked until the town portal (#52, 1.4). */
-function markRun(e: BagEntry) { if (!N().run) return; e.run = true; if (e.kind === 'item') e.item.run = true; }
+function markRun(e: BagEntry) { const n = N(); if (!n.run) return; e.run = true; e.fl = n.floor; if (e.kind === 'item') { e.item.run = true; e.item.fl = n.floor; } }   // fl: the floor it was found on (Flee, #454)
 
 // ---------------------------------------------------------------- loot by hand (#189; claude/loot-night-manual-pickup.md)
 const rIdx = (e: BagEntry) => (e.kind === 'item' ? RARITIES.indexOf(e.item.rarity) : 2);   // a map or a feather: as a rare

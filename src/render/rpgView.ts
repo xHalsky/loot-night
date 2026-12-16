@@ -44,6 +44,7 @@ import { bubbleNow } from '../ui/partyBubbles';
 import { emote } from '../systems/party';
 import { floorName, tilesetOf, placeOf, actOf } from '../data/floorNames';
 import { unbanked } from '../systems/run';
+import { foundHere, fleeShown, fleeWhy, fleeLoss, fleeRun, fleeDark } from '../systems/flee';
 import { isLocked, entryName, lootHolding, landed } from '../systems/loot';
 import { pileOf } from '../systems/gold';
 import { BLESSINGS, type BlessingId } from '../data/blessings';
@@ -190,9 +191,10 @@ function cellOf(e: BagEntry | undefined, ring = false): Record<string, unknown> 
   if (panelPtr.lift === `bag:${e.id}`) return { id: e.id, lifted: true };
   if (e.kind === 'map') return { id: e.id, icon: 'map', r: 'rare', isNew: fresh, run: !!e.run, sel };
   if (e.kind === 'feather') return { id: e.id, icon: 'feather', r: 'epic', isNew: fresh, sel };
+  if (e.kind === 'shard') return { id: e.id, icon: 'shard', r: 'rare', isNew: fresh, sel, run: !!e.run, here: foundHere(e) };   // the Halo Shard (#455): the rare frame
   const it = e.item, up = isUpgradeForSomeone(it);   // the same test as the "!" on a portrait (B3, #353)
   const { dim, bad } = classLooks(ring, S.g.heroes[n.heroTab], it, panelPtr.hover === e.id);   // one test, two looks (#435): dimmed always, the red ring on hover
-  return { id: e.id, icon: itemIcon(it), r: it.rarity, pow: it.identified ? itemPower(it) : '?', lock: !!it.locked, isNew: fresh, run: !!e.run, up, sel, bad, dim, shake: shakeOf(e.id) };
+  return { id: e.id, icon: itemIcon(it), r: it.rarity, pow: it.identified ? itemPower(it) : '?', lock: !!it.locked, isNew: fresh, run: !!e.run, here: foundHere(e), up, sel, bad, dim, shake: shakeOf(e.id) };
 }
 function gearCell(it: Item | undefined, slot: string) {
   if (!it) return null;
@@ -271,7 +273,7 @@ function partyPanelView() {
 }
 // ---- loot by hand (#189): what flies from the floor into the bag (both canvases draw it, in the game screen's px)
 const rarOf = (e: BagEntry) => (e.kind === 'item' ? e.item.rarity : 'map');
-const flightR = (e: BagEntry) => (e.kind === 'item' ? e.item.rarity : e.kind === 'feather' ? 'epic' : 'rare');   // as its bag cell
+const flightR = (e: BagEntry) => (e.kind === 'item' ? e.item.rarity : e.kind === 'feather' ? 'epic' : 'rare');   // a shard: rare   // as its bag cell
 export function lootFlightsView() {
   const n = N(), g = S.g;
   if (n.location !== 'dungeon') return [];
@@ -591,7 +593,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     const dpose = downPose(h.id, h.downed, h.dfx?.fell ?? (h.downed ? 99 : null), h.dfx?.rise ?? null, n.fallen ? n.fallen.t : null, position);
     const ip = idlePose(h.id, position, n.phase === 'walk' && !holding, holding || n.phase === 'loot', !!(n.corpses && n.corpses.length), h.downed || !!h.strike || !!ex || !!en);
     const pf = equipFxOf(g.heroes.indexOf(h));   // the equip payoff (#303): a gold flash, the save's first "+N" over him
-    return { id, x: heroX(position), ...(pf ? { eqFlash: pf.flash, plus: pf.plus } : {}), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / T.SWING_SEC : null,
+    return { id, x: heroX(position) - fleeRun(), walk: fleeRun() > 0 || undefined, ...(pf ? { eqFlash: pf.flash, plus: pf.plus } : {}), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / T.SWING_SEC : null,
       ...(ip ? ip : {}),
       ...(dpose ? { pose: dpose } : {}),   // a downed hero kneels, a wiped party lies down (D1): where he is in it, or getting up
       ...(dragDx ? { dx: ((ip as { dx?: number } | null)?.dx ?? 0) - dragDx } : {}),   // the Gaoler's turnkeys drag the fallen off (#256)
@@ -701,7 +703,15 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     .map(({ h, position }) => ({ x: heroX(position), name: HERO_NAME[h.id], idx: HERO_IDX[h.id] ?? 'moon', down: h.downed })) : [];
   const dpos = (n.floor - 1) % T.CHECKPOINT_EVERY;   // #456: the floor's place in its act (the boss floor last); the next act starts light
   const dark = { k: T.DARK_STEPS[dpos] ?? 0, vig: T.DARK_VIGNETTE[dpos] ?? 0 };
-  return { dark, markLine, fallen, bubble, bossSay: n.bossSay ? { x: n.bossSay.x, text: n.bossSay.text, age: n.bossSay.t } : null, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  // Flee (#454): the plate under the corner, its window, the run-off's dark
+  const fw = fleeWhy();
+  const fleePlate = fleeShown() ? { off: !!fw, tip: fw && fw !== 'Not now.' ? `Flee\n${fw}` : 'Flee\nRun home now. What you found on this floor stays behind.' } : null;
+  const fleeWin = n.flee ? (() => {
+    const L = fleeLoss(), cells = L.items.map(e => cellOf(e));
+    const earlier = L.earlier.length ? `Floor${L.earlier.length > 1 ? 's' : ''} ${L.earlier.length > 1 ? L.earlier.slice(0, -1).join(', ') + ' and ' + L.earlier[L.earlier.length - 1] : L.earlier[0]} come${L.earlier.length > 1 ? '' : 's'} home with you.` : 'Nothing else is in this run yet.';
+    return { t: n.flee.t, grace: L.grace, cells, worn: L.worn, gold: L.gold, earlier, shards: S.g.bag.filter(e => e.kind === 'shard').length };
+  })() : null;
+  return { dark, fleePlate, fleeWin, fleeK: fleeDark(), markLine, fallen, bubble, bossSay: n.bossSay ? { x: n.bossSay.x, text: n.bossSay.text, age: n.bossSay.t } : null, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null, discard: fieldPtr.zone && panelPtr.lift ? { hot: fieldPtr.hot } : null };   // no veil over the fight (Paweł: the tutorial teaches it); the field only goes quiet
 }
 
