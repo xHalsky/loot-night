@@ -3,6 +3,10 @@
 Spec: `claude/loot-night-thoughts.md` (design chat, 2026-12-10), built in 0.258.0 (T7). `claude/loot-night-decisions.md`
 wins over this. Her side of the same rules: `jessie.md` §3, guardrails 11 and 12.
 
+**Since 0.324.0 (the onboarding route O2, #458):** a thought teaches only inside a step (`night.md`, The steps): a stopping
+thought is a story page, a passing thought no longer teaches (the passing ones went; `listen`, `tired`, `sleep` and `witching`
+are see steps). The box's look, his voice and the word lint below stand; the weights and the Pointer rules below are history.
+
 ## 0. Paweł decided (2026-12-10)
 
 - Text that tells the player **what is going on and why** is his own thoughts, as in a dating sim, not a tutorial window.

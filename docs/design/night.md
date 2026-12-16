@@ -592,170 +592,45 @@ happening.
   phone's tooltip on the desk), the **Witching Hour** (the clock's tooltip from Friday, before 01:00: the boys say it
   at 20:00). The sweep (every player-facing string, `/tmp/tools/strings.py`) and where each word first appears is on
   #196.
-- **The tutorial: one system, taught by playing** (#194, T1; spec `claude/loot-night-tutorial-handoff.md`; the
-  registry `src/data/tutorial.ts`, the scheduler `src/systems/tutorial.ts`, drawn by `small.js` drawTut). It replaces
-  the coach marks (#42). Every teaching moment is a callout in one of three forms, in one look that nothing else uses:
-  the coach mark's glass callout with the gold top row, the **tutorial mark** (an open book, void on gold) at its left
-  end before the title, and **one chime** (`pcSound.tutorial`: two soft notes a fourth apart, clean, not the console
-  chain, not a Windows bell).
-  - **The arrow** (T4, #268; spec `claude/loot-night-tutorial-arrow.md`; Paweł: no dashed lines round tutorial
-    targets): every form points with one gold block arrow, 9 x 10 hand-pixelled pointing down (up, left and right are
-    the same mask flipped or transposed, never rotated or scaled), a void outline, and shading by rule from the mask so
-    the light stays upper left in every direction (a body pixel with its upper or left neighbour outside is pale
-    `#fae299`; else one with its lower or right neighbour outside is copper `#c16229`; else gold `#f1a934`). It **bobs**
-    `TUT_ARROW_AMP` (3) px toward the target and back every `TUT_ARROW_BOB_SEC` (1.2) s, whole pixels, from rest (the
-    farthest) to `TUT_ARROW_GAP` (3) px from the target's edge; nothing else moves. It comes with the chime, goes with
-    the callout, and follows its target every frame. **The callout sits behind it:** the callout's edge is the arrow's
-    tail at rest plus 1 (its outline) plus 3 px, centred on the arrow's axis and slid along that edge to stay inside the
-    frame. **Where:** the registry's `side` is where the arrow and callout sit (`dir` names the arrow's direction
-    instead, when that reads better); the arrow points at the middle of the target's nearest edge, or along it at
-    `anchor` (the loot Lessons, `loot` and `hold`, at the top of the drop's click area). With no room on that side it
-    tries the opposite side, then the other two, and takes the first where arrow and callout both fit inside the 640 x
-    360 frame and the callout clears the target (a drop by the bag panel puts it on the drop's left). The dev panel logs the side
-    each callout took and whether it flipped. The arrow is the tutorial's alone: gold is the next action. Rejected,
-    with it: the marching gold ring, the copper ring 1 px out and the callout's gold wedge (they are gone from every
-    form). Not touched: the dashed rings that aren't tutorial highlights (the swap's drop frame and floor rings, the
-    curio's run chip, the skill tree's ring, Excel's next cell) and the tooltip's bronze pointer.
-    `python3 test/scripts/tut_arrow_stills.py` pins each callout on its real target and checks the frame and the
-    target; its crops are what was reviewed.
-  - **Lesson:** do it now. The arrow at the target, the callout behind it, a close box (✕: "Skip this tip (Esc)"); the game crawls (`COACH_SLOW`) until you do it, its moment passes, `COACH_MAX_SEC` real seconds, or ✕.
-    The very first Lesson a player sees writes out "The game crawls until you do it."; after that a 5 x 5 hourglass
-    at the top row's right end says it. **A Lesson has no Got it.** **No dead controls** (T5, #284; spec
-    `claude/loot-night-tutorial-dead-buttons.md`): a control is drawn only if it does something, by form. A Lesson that
-    names a key (`key` in the registry; the words write it as `[Tab]`, drawn as a keycap chip, one phrasing everywhere:
-    "Press [Tab]") has a **clickable keycap** that does what the key does, and every route counts for the done test: the
-    key, the keycap, a click on the arrow's target (it stays clickable through the crawl). A Lesson with a click target
-    and no key (`portal`, `gear`, `path`, `snack`) has the ✕ only. **A click anywhere on a tutorial window's body does
-    what its ✕ does** (#387, Paweł 2026-12-11: hunting for the ✕ is annoying; the path Esc already uses): a Lesson is
-    closed (counted, as the ✕), a Pointer and a passing thought are dismissed. The click is swallowed (nothing under the
-    window gets it), does nothing within `TUT_CLICK_GUARD_SEC` 0.35 s of the window opening, and a click outside it
-    changes nothing. The ✕ stays drawn; a keycap keeps its own action. **The first drop's Lesson (`loot`, `keepOnClick`)
-    keeps the nudge on its body:** closing it ends the first drop's wait (the party would walk past the item), so only
-    its ✕, Esc or taking the item closes it. Not tutorial windows, so unchanged: her windows and chat, the minigames, the
-    phone, the cuddle window, the note, the read panels (closing those means ignoring her, and ignoring costs). Rejected:
-    every window closing on a click (that). A key that is not its key still nudges the keycap (2 px down and back over
-    `TUT_NUDGE_SEC` 0.2 s, a soft tick, at most once a second); 3 wrong inputs in `TUT_NUDGE_HELP_SEC` 10 s turn line two into "Or click the key above." The keycap
-    flashes gold to pale for `TUT_FLASH_SEC` 0.15 s when the action lands. Callouts take input above every app layer
-    (the alt-tab blackout lets their clicks through, and Tab reaches `back` with Excel's cell in edit). **The X is not
-    undone by its own trigger:** a Lesson closed with ✕ stays closed until its trigger lets go (`back` asserts its
-    trigger every frame, which used to bring it straight back), then it shows once more, then is banked. The guided
-    visit (`steps`) never waits forever: `TUT_STEPS_WAIT_SEC` 12 s, then it closes unbanked and shows once more next
-    visit. The pause record shows each banked Lesson's keycap. The dev panel's Info tab logs a click or key that landed on
-    nothing (`[dead: ...]`).
-  - **Hint first, text second** (#302, Paweł 2026-12-08; spec `claude/loot-night-hint-first.md`): four first-run Lessons,
-    `skills`, `loot`, `gear` and `path`, open with a hint. People who barely play learn the RPG by noticing and doing, so
-    before the callout the thing itself blinks: a 1 px Moonwell **gold** outline on the Lesson's own target (skill slot 1
-    and the desk keyboard's 1 key; the first drop's pillar; the ▲ item's bag cell, with the right hero's gear slot ringed
-    in gold before the pickup when he is the hero picked, else his portrait glowing as for class gear, #121; each path
-    card), on and off every `HINT_BLINK_SEC` 0.5 s, whole grid pixels, drawn on the callouts' own layer (clicks go
-    through). **Done during the hint, the Lesson is banked silently and its text never shows**; else, after `HINT_SEC`
-    (*start*: `skills` 8 s of battle time, `loot` 5 s, `gear` 12 s with the ghost hand at 6 s, `path` 6 s), the Lesson
-    comes in as built. No crawl, chime, mark or arrow during a hint. One hint at a time, in the queue's place (only an
-    urgent callout comes over one, and pauses it). Its clock stops wherever a callout may not show (rule 4, a still);
-    `skills`' counts only in a fight with the game on screen and carries into the next fight. If a fight ends before its
-    time while `loot` waits, `skills`' hint steps aside with its time kept, `loot`'s runs, and `skills` picks up in the
-    next fight (my call: the first drop holds the party, so the next fight only comes once `loot` is done). A hint starts,
-    and its text then comes, outside the 20 s spacing (a hint starts only after A1's 2 s gap and clear window, below). **The first drop waits** while `loot` isn't banked and its Lesson
-    hasn't been closed or timed out: the party stands after the fight with no timer (`tutFirstDropWaits`), the existing
-    "first chance is safe" rule. **The map waits** under `path`'s hint (no away pick). **The ghost hand** (#304, `gear`
-    only: dragging onto a hero is the one input a non-gamer can't guess): at `GHOST_AT_SEC` 6 s into the hint, the open
-    gauntlet (the pointer's own sprite) carries a 50% checkered copy of the item (the panel's own pixels of its cell) to
-    the right hero's slot (his gear slot when he is the hero picked, else his party card) over 1.2 s, holds 0.3 s and
-    thins out (a sparser checker, then gone) over 0.3 s; once per showing, drawn on the callouts' layer at whole grid
-    pixels, no text. A press on the side panel stops it: the pointer is the player's. Done after it played, the hint
-    ends **at ghost**. The overlay's log has a line per
-    hint, ended **at hint**, **at ghost** or **at text**: how many found it alone. Only these four; later nights' and
-    real-life Lessons are unchanged. `python3 test/hintfirst.py` plays a doer and a waiter through a fresh Monday.
-    Rejected: a 2 s hint for `skills` (Paweł: the first dungeon visit is busy); dimming the side panel on the first run
-    (parked until after the playtests).
-  - **Pointer:** a meter or a word shows up for the first time. The same arrow and callout, no crawl, **no controls**; it goes after
-    long enough to read it (#197: `TUT_POINTER_BASE_SEC` 5 s plus `TUT_POINTER_PER_CHAR` 0.12 s a character of its
-    title and body, 9 to 13.5 s), on a click (anywhere on it or its target), or when its target is hovered.
-  - **Thought** (T7, 0.258.0; replaces the Heads-up; spec `docs/design/thoughts.md`): what is going on and why, in his
-    own words, dating-sim style; gold callouts keep the how. The opener's dialogue window in Graphite across the bottom
-    of the frame (12, 270, 616 × 80), no name tab, every page in parentheses, typed with his blip. A **stopping
-    thought** dims the frame and holds the night; a click anywhere, Space or Enter types the page out, then the next
-    page, then closes; Esc closes it at once. A **passing thought** is one page, no dim, no typing, the game running;
-    it goes like a Pointer (or a click on it). No buttons, no key, click or meter number in a thought.
-  - **The words:** a title of at most 3 words, a body of at most 90 characters (a thought: at most 3 pages of two rows, his voice, thoughts §3), line one
-    what to do with its key, line two why; one thing per callout; plain, second person, the game's own voice
-    (`npx tsx test/tutorial.ts` checks every limit).
-  - **The moment test** (T5, #270; spec `claude/loot-night-tutorial-moment.md`; Paweł: lines were true but had no root
-    in the moment they appeared). Every callout passes three checks before it ships: (1) **what it names is on screen
-    when it fires** (skulls, a room, a hero: if it might not be, the callout picks another variant or waits); (2) **no
-    contrast with something not yet taught** ("only", "unlike", "instead", "more" need the other half already shown to
-    this player; otherwise the line says what is happening); (3) **the scene shows the reason, the callout names it**
-    (her pose, her note, the last-heard line, the webcam carry the why; a reason the scene can't show is spelled out).
-    Stopping thoughts may name what isn't on screen yet (that is their job), but still pass check 2 and say something concrete
-    (no "does more", no "new things"). Rejected: seeding the first map to always have skulls (a scripted lie, and it
-    breaks when the player picks a map from the bag).
-  - **Variants and slots** (`data/tutorial.ts`): `variants: [{ when, body }]` are tried in order when a callout shows;
-    the first whose `when` holds (a test in `systems/tutwatch.ts`) and whose slots all have values picks the words,
-    else the plain `body`, which has no slots. Slots are filled from the live state: `{hero}`, `{room}`, `{condition}`,
-    `{item}`, `{cause}` (what last annoyed her, from the key each Mood rise passes to `addMood`; what last pleased her,
-    from `addGoodwill`'s reason; what built Flow; a cause older than 15 s names nothing). A slot with no value never
-    shows as a gap: its variant fails. The registry test fills every slot with its longest value (`TUT_SLOT_VALUES`)
-    against the length rule. The dev panel's log shows the variant picked, the slots' values, and whether what it points at was on
-    screen while it was up. A wording-only change keeps its `rev`.
-  - **The rules** (`TUT_*` in `tuning.ts`): one at a time, the rest queued (urgent first: the footsteps, her at your
-    door, her tell, a wind-up, a loot hold, the phone; then Lessons, then Pointers); 20 s between two that aren't
-    urgent (`TUT_SPACING_SEC`; it was `TUT_GAP_SEC` until 0.247.0), Pointers at most one a minute while the night's clock
-    runs, neither counting in town; a Pointer that can't show within 10 s of its trigger is dropped and waits for the next
-    time (never shown late); never over a visit (except that visit's own Lesson), a minigame, Excel in front (unless it's
-    about Excel); a chain (the guided first visit; lean in's three) skips the 20 s; done before its trigger: banked
-    silently; stopping thoughts at most one at 20:00 and one more during a night (passing thoughts count as Pointers); triggered by first use, not by the schedule.
-  - **One gate: a scene is never interrupted** (A1, 0.247.0, #348; Paweł 2026-12-10: callouts popped over "thrown out"
-    and right after the previous action; spec `claude/loot-night-ui-fixes-1210.md`). `tutorialBlocked()` names what owns
-    the screen: her scene frame (the opener, her evenings), any screen but the night (the title, the morning, the results,
-    the cliffhanger), pause, the cards before the night, the launch, caught (and her caught picture), a still (its card a
-    read panel), thrown out and the plain respawn, the wipe's hold, the town portal, the cathedral's doors, the floor's door
-    and the march out (the route map opening), down the stair, the floor fading in, a boss door's wait (while you are away),
-    a microsleep, her question on the first Monday, her note open, the cuddle's last look. While it is set nothing opens
-    (callouts of every form, hints); one up when the scene starts goes back to the queue (a Pointer read half-way is
-    banked); what comes due waits, never dropped (a Pointer's 10 s doesn't run there). Once the scene is gone the screen
-    must be clear `TUT_AFTER_SCENE_SEC` 1.5 s (fades count as the scene) before anything opens, and `TUT_GAP_SEC` 2.0 s
-    from one callout closing (or a Lesson done, before or during its hint) to the next opening, every form and the chains
-    too (the turn's `lie` then `cover`: 2 s apart). An urgent callout (the footsteps, her at the door, her tell, a wind-up,
-    a loot hold, the phone: danger now) skips the clear window and the gap, never the scene itself: with them, the guided
-    first visit's `steps` was passed by when her footsteps came right after the cathedral's fade. A queued callout whose target isn't on screen when its
-    turn comes waits `TUT_TARGET_GRACE_SEC` 1 s for it (a target gone for a frame, the phone going down after a call), then is skipped, not banked, and comes back at its next trigger (the dev log: "skipped: no target"). `npx tsx
-    test/tutgate.ts`. My calls, for Paweł's review: the floor and the clear window spare urgent callouts (above) but not the chains; a hint's text follows its hint at
-    once (one Lesson); hints don't take the target check (they have their own clock); a boss door's wait blocks only
-    while you are away (back at the map, `bank` must be able to show).
-  - **The bank** is the player's own settings (`lootnight.prefs`, `tutorial: { seen: { id: rev }, shows, off }`),
-    not the save: a reload, a replay and a new game from Monday never repeat one. Banked when done (a Pointer: when
-    shown; a stopping thought: its last page); closed without doing it, it shows once more at its next chance, then is banked. A
-    callout's `rev` goes up when its mechanic changes and it is taught once more. An old save's coach marks are banked
-    as their callouts on the first load (steps, ring, gear, windup, headset, lean in's three, the Goblin Fuel window,
-    the dog).
-  - **Pause, How to play** is the record: every callout banked so far, title and line, in six tabs (Your night, his thoughts in his words,
-    parentheses kept; Your party, Hiding, Excel, Phone and home, You), newest first; How to hide's pictures at the top of Hiding (only those met);
-    tonight's three stars in its corner; **Show tutorials again** (clears the bank) and **Tutorials: on / off**.
-  - **A still holds every callout** (dungeon.md, Wipes, Stills): while one plays, no callout starts, and one up steps aside and comes back after. Show tutorials again never
-    replays a still.
-  - **Bots and sims run with tutorials off:** the headless sims never turn it on, and under automation
-    (`navigator.webdriver`, the Playwright bots) it stays off unless a test asks (`window.__lnTutorials`). Seeded
-    outputs don't move.
-  - The dev panel's Info tab logs each callout: id, form, the clock, seconds on screen, how it ended (done, shown, got, closed,
-    passed, dropped, waits), and any dead input (`[dead: ...]`).
-  - **Esc closes the top window first, then pauses** (T6, #285; spec `claude/loot-night-esc-closes-first.md`; Paweł). One layer
-    stack (`src/ui/layers.ts`), one Esc handler (`escKey` in `main.ts`). A window is anything over the game that takes
-    focus; each registers with `esc: 'close' | 'safe' | 'pass'`, its own `up()` and the function its X (or safe button) runs.
-    One press dismisses the topmost window that can be dismissed and **never also pauses**; with none, it pauses; inside the
-    pause it goes back a level, then resumes. `close`: the phone (on a ringing call that is Decline, as its X, in a timed
-    chat leaving it), the Goblin Fuel scene, the cuddle break, the curio card, a Lesson (skipped, as its X), item
-    details, the service window, the plan, her photo, the pre-emptive menu. `safe`: a stopping thought (closes as its last page would; a passing thought is ambient, Esc ignores it), the Goblin Fuel
-    inspect window (Later), the discard card (Keep), Let's go. `pass` (the player must choose): her question pills,
-    Bag full. Excel keeps its own Esc (the macros pane, HR's mail) and otherwise pauses; there is no edit mode to cancel.
-    Ambient things (Pointers, tooltips, the feed, the hourglass, the away chair) are not windows. **Key repeat is
-    ignored** (a held Esc closes one window). **The guard:** a window less than `ESC_GUARD_SEC` 0.35 s old is skipped, so a
-    panic press to pause never declines a call. Every X's tooltip reads "Close (Esc)", a Lesson's "Skip this tip (Esc)", the
-    discard card's "Keep (Esc)"; How to play lists "Esc: close the top window, or pause." the dev panel's Info tab logs the last
-    Esc presses (window, its age, what happened). Open call (Paweł's): Esc on a ringing call is Decline, the same as its X;
-    revisit after the first playtests (the alternative: make it `pass`). Rejected: a hidden exception for the windows
-    that cost something (a rule with exceptions is worse than a consistent one with a guard).
-  - **Let's go's ask** (#173) has the same look with no close box ("Nothing else answers until you do."): a gate every
-    night the chat holds it, not banked.
+- **The steps: the onboarding route's one way of teaching** (O2, #458, 0.324.0; spec `claude/loot-night-onboarding-route.md`
+  §2, §3, §9; Paweł 2026-12-14: the trigger tutorial is scrapped, a fixed route, the game paused at each step, once per player).
+  The registry is `src/data/tutorial.ts`, the engine `src/systems/tutorial.ts`, the moments `src/systems/tutwatch.ts`, drawn by
+  `small.js` drawStep (`PK.step`). Every step looks the same: the frame dimmed by the stopping thought's checker with a cut-out
+  round each target (one mask across the monitor, her panel and the desk) and a 1 px gold ring outside it, the gold arrow
+  bobbing at the first; one box at the bottom centre in the thought box's look (Graphite, lined paper, no name tab): his
+  thought on top (optional), the gold line under it on a dark strip (the how, with its clickable keycap). One chime
+  (`pcSound.tutorial`) as a step opens. Three kinds:
+  - **do:** ends only when the player does the thing (its done test in `TESTS`, or a system's `tutDid`). No close: a real
+    click off its targets or a wrong key reaches nothing and nudges the keycap (the dead-input log says so); the keycap
+    does what its key does; Esc opens the pause menu over it. The game is paused under it (time scale 0); `steps` (her first
+    footsteps) runs it at `STEP_SLOW` 0.3 so pressing Tab while she walks is still the lesson; `dog`, `tease` and `lap`
+    keep running (doing them takes game time). With the game paused a done test reads the player's input, not its effect
+    (`lean1` is done when the door is held; `steps` when the switch to Excel starts). Lessons are do steps, and so are
+    `zone` ("Drag him back."), `shop`, `text` and `comebed` (were Pointers; my call, for Paweł's review).
+  - **see** (a meter or a word): holds the night; ends on a click anywhere, Space or Enter after `THOUGHT_GUARD_SEC`.
+    `listen`, `tired`, `sleep`, `witching`, `asleep`, `flow`, `goodwill` and the other old Pointers.
+  - **story:** his thought page by page (the night's 20:00 thought, `lie`, the goals), as the stopping thought was.
+  - **Nothing closes itself and nothing waits in a queue.** A moment that can't open its step yet (Excel in front, a visit,
+    its target not drawn, another step up) is held `STEP_DUE_SEC` 5 s of clear screen, then let go unbanked; its next
+    moment brings it back. Under a scene (`tutorialBlocked()`: a still, thrown out, the cathedral's doors, her scene frame...)
+    a step that is up waits, not drawn, and the due ones' clocks stop; the screen must be clear `TUT_AFTER_SCENE_SEC` before a
+    step opens (an urgent one excepted). A do step done as a scene starts (the cathedral's click) ends at once.
+  - **Once per player:** banked in the player's settings (`lootnight.prefs`, `tutorial: { seen: { id: rev }, off, v2 }`)
+    when it ends; a new game, "Monday, again", a reload never bring a banked step back. Old banks move once (`v2`): `bank` is
+    `home`, `souls` is `tree`, `peek` is `lean1`; a bank with `night1` (Monday played) has every Monday step banked.
+  - **Pause, How to play** is the record, by night: every banked step, its title and its line, Monday to Sunday, then Any
+    night; Show tutorials again (the bank cleared: they come back at their next moments) and Tutorials: on / off (off: the
+    route's set-ups still happen, no box).
+  - **Gone** (§9): the queue, its spacing and drop rules, Pointers, passing thoughts as teachers, the crawl, hint first and
+    the ghost hand, two showings, the give-up timers, click-to-close, the book mark, and the callouts `peek status bagfull
+    skulls mood rpLoud grace late quip raid ring buzz home (the Home app) battery call bank town souls` (reference now: a
+    tooltip, the record). Rejected (the 0.39 to 0.94 era, reopened by Paweł): "a scripted route teaches the script".
+  - **Bots and sims run with tutorials off:** the headless sims never turn it on, and under automation the browser game keeps
+    it off unless a test asks (`window.__lnTutorials`); the tests' synthetic action buttons are never caught as a player's
+    click (only trusted input is).
+  - **Esc closes the top window first, then pauses** (T6, #285): a see step or a story page ends on Esc; a do step lets the
+    pause open over it.
+  - **Let's go's ask** (#173) wears the step's look: its pill cut out and ringed, its line in gold, clicks go through.
 - **Her opening line** (`TIPS` in `src/data/tips.ts`, `src/systems/tips.ts`): "I'm watching my show, babe. Don't
   play all night, okay?" a few seconds into the first night (`TIP_HER_AT`), once per save, said through the door
   (#139). **No other tips** (#141, Paweł: no tutorial or meta tips in the game chat): the guild's first-time lines

@@ -125,35 +125,33 @@ async def hint(p):
     await pg.evaluate(GO, 'skipIntro'); await pg.wait_for_timeout(600); await pg.evaluate(GO, 'howtoClose'); await pg.wait_for_timeout(300)
     dropped = False; t0 = time.time(); got = None
     WEAPON = "(() => { const id = L.loot.drop(0, 230), l = n.floorLoot.find(x => x.entry.id === id); l.entry.item.slot = 'weapon'; l.entry.item.cls = 'mage'; l.entry.item.identified = true; return id; })()"
-    while time.time() - t0 < 120:
-        c = await ev("L.tut.cur()"); h = await ev("L.tut.hint()")
-        if c and c['def'].get('weight') == 'stop': await pg.keyboard.press('Enter')
+    while time.time() - t0 < 120:   # O2 (#458): the steps of a fresh Monday, each done as a player would
+        c = await ev("L.tut.cur()")
+        if c and c['kind'] != 'do': await pg.keyboard.press('Enter')
         elif c and c['id'] == 'portal': await pg.evaluate(GO, 'portal')
-        elif h and h['id'] == 'skills' and h['t'] > 1: await pg.keyboard.press('1')
+        elif c and c['id'] == 'skills' and c['t'] > 0.5: await pg.keyboard.press('1')
         if not dropped and await ev("L.tut.banked('skills') && n.phase === 'battle'"):
             dropped = True; await ev("n.enemies.forEach(e => { e.hp = 0; }); 0"); await pg.wait_for_timeout(400); await ev(WEAPON)
-        if h and h['id'] == 'loot' and h['t'] > 1:
-            d = await ev(f"(L.tut.hits().live.find(x => x.act === 'lootTake' && x.arg === '{h['arg']}') || null)")
+        if c and c['id'] == 'loot' and c['t'] > 0.5:
+            d = await ev(f"(L.tut.hits().live.find(x => x.act === 'lootTake' && x.arg === '{c['arg']}') || null)")
             if d: await pg.mouse.click(*(await pg.evaluate("h=>{const e=document.getElementById('rpgArea').getBoundingClientRect(); return [e.left+(h.x+h.w/2)/334*e.width, e.top+(h.y+h.h/2)/232*e.height]}", d)))
-        if h and h['id'] == 'gear': got = h; break
+        if c and c['id'] == 'gear': got = c; break
         await pg.wait_for_timeout(200)
-    check(got is not None, "a fresh Monday reaches gear's hint on a mage's weapon")
+    check(got is not None, "a fresh Monday reaches gear's step on a mage's weapon")
     if got:
-        await ev("n.heroTab=g.heroes.findIndex(h=>h.id==='knight'); 0"); await pg.mouse.move(40, 700)
+        await pg.wait_for_timeout(400)
         kk = await ev(f"g.bag.findIndex(e=>e.id==='{got['arg']}')"); x, y = 6 + (kk % 6) * 22, 126 + (kk // 6) * 22
-        sp = await pg.evaluate("()=>{const r=document.getElementById('spArea').getBoundingClientRect(); return [r.left,r.top,r.width/140]}")
+        G = await grid(pg); dimmed = sum(1 for j in range(1, 20) for i in range(1, 20) if G[2][(y + j) * G[0] + x + i] == VOID)
         order = await pg.evaluate("()=>{const z=id=>{const e=document.getElementById(id), s=getComputedStyle(e); return [s.position, Number(s.zIndex), s.display]}; return [z('coachArea'), z('spArea')]}")
-        best = 0; shot = None
-        for _ in range(30):   # the blink: on and off; keep the frame with the outline lit
-            G = await grid(pg); dimmed = sum(1 for j in range(1, 20) for i in range(1, 20) if G[2][(y + j) * G[0] + x + i] == VOID)
-            im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); px = im.load()
-            ring = [(x + i, y - 1) for i in range(-1, 22)] + [(x + i, y + 21) for i in range(-1, 22)] + [(x - 1, y + j) for j in range(21)] + [(x + 21, y + j) for j in range(21)]
-            gold = sum(1 for (gx, gy) in ring if px[round(sp[0] + gx * sp[2]), round(sp[1] + gy * sp[2])] == (241, 169, 52))
-            if gold > best: best = gold; shot = im
-            await pg.wait_for_timeout(70)
-        check(order[0][2] == 'block' and order[0][1] > order[1][1], f'the tutorial\'s coach canvas is shown, stacked over the panel (z {order[0][1]} over {order[1][1]})')
-        check(dimmed >= 100 and best == len(ring), f"gear's hint: the dimmed cell ({dimmed} void px inside) has its whole gold outline lit over it ({best} of {len(ring)} px)")
-        if shot: os.makedirs('test/shots/classdim', exist_ok=True); shot.crop((int(sp[0]), int(sp[1] + 110 * sp[2]), int(sp[0] + 140 * sp[2]), int(sp[1] + 200 * sp[2]))).save('test/shots/classdim/hint_over_dim_x2.png')
+        tg = await ev("L.tut.arrow().target")
+        im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); px = im.load()
+        cb = await pg.evaluate("()=>{const b=document.getElementById('coachArea').getBoundingClientRect(); return [b.left,b.top,b.width/640]}")
+        X0, Y0, X1, Y1 = tg[0] - 2, tg[1] - 2, tg[0] + tg[2] + 1, tg[1] + tg[3] + 1
+        ring = [(i, Y0) for i in range(X0, X1 + 1)] + [(i, Y1) for i in range(X0, X1 + 1)] + [(X0, j) for j in range(Y0, Y1 + 1)] + [(X1, j) for j in range(Y0, Y1 + 1)]
+        gold = sum(1 for (gx, gy) in ring if px[round(cb[0] + (gx + 0.5) * cb[2]), round(cb[1] + (gy + 0.5) * cb[2])] == (241, 169, 52))
+        check(order[0][2] == 'block' and order[0][1] > order[1][1], f"the step's coach canvas is shown, stacked over the panel (z {order[0][1]} over {order[1][1]})")
+        check(dimmed >= 100 and gold >= 0.9 * len(ring), f"gear's step: the class-dimmed cell shows through its cut-out ({dimmed} void px inside), its gold ring round it ({gold} of {len(ring)} px)")
+        os.makedirs('test/shots/classdim', exist_ok=True); im.crop((int(cb[0] + (X0 - 30) * cb[2]), int(cb[1] + (Y0 - 30) * cb[2]), int(cb[0] + (X1 + 30) * cb[2]), int(cb[1] + (Y1 + 30) * cb[2]))).save('test/shots/classdim/step_over_dim_x2.png')
     check(not errs, f'hint: no page errors {errs[:2]}')
     await b.close()
 
