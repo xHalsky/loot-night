@@ -262,7 +262,16 @@ export const T = {
   FLOOR_FIGHTS_SPREAD: 1,         // ...each floor this many more or fewer at random, never under 2
   ROOM_ELITE_CHANCE: 0.35,        // a floor has one elite room this often (never the first, never the save's first floor)
   ROOM_CHEST_CHANCE: 0.15,        // ...a locked chest room
-  ROOM_GOBLIN_CHANCE: 0.1,        // ...a room the loot goblin runs through
+  ROOM_GOBLIN_CHANCE: 0.1,
+  FLEE_GUARD_SEC: 0.35,           // Flee (#454): its window answers nothing this soon
+  FLEE_RUN_SEC: 1.2,              // ...the party runs off the left edge and the battle area dithers to dark over this
+  FLEE_RUN_PACE: 240,             // ...grid px a second
+  FLEE_FADE_IN_SEC: 0.8,          // ...then the town fades in
+  SHARD_DROP: 0.05,               // the Halo Shard (#455): a won fight drops one this often (from Tuesday)...
+  SHARD_DROP_BIG: 3,              // ...this many times as often when an elite or a boss was in it
+  SHARD_MAX: 2,                   // ...never a third held
+  DARK_STEPS: [0, 0.07, 0.14, 0.22, 0.30],   // the dark by depth (#456, look only): the room's light, by the floor's place in its act (the boss floor last)
+  DARK_VIGNETTE: [0, 0.1, 0.2, 0.4, 0.6],    // ...and its Bayer vignette toward the edges        // ...a room the loot goblin runs through
   CHECKPOINT_EVERY: 5,
   WALK_SEC: 2,                    // C2 (#279): was 4, the walk to a fight is now this long; after a curio's fight the walk goes on as if half of this had passed (the pack plants at PACK_PLANT_SEC)
   // the floor's door (#178; systems/dungeon.ts): after the last fight (and any curio behind) the walk goes on DOOR_PLANT_SEC,

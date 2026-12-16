@@ -35,7 +35,23 @@ locked chest, `ROOM_CHEST_CHANCE` 0.15); **goblin** (the loot goblin runs throug
 (the Elite Pack, a curio, the Locked Chest) is one of its rooms; the Goblin Den's floor keeps a goblin after every fight. The save's
 first floor is three packs and its locked chest after the first (as before). Every `CHECKPOINT_EVERY` (5th) floor is a boss floor:
 pack, pack, the boss (`BATTLES_PER_FLOOR` 3; a curio may stand between, nothing else). The corner's second line shows the rooms as
-pips (screen.md). Rejected (Paweł 14:34): the torch as a rule, side rooms, holding the party between rooms, scouting. Its music is the Vault (#246, [screen.md](screen.md), Audio): it starts at the "boss waits below" map, a stem joins as each
+pips (screen.md). Rejected (Paweł 14:34): the torch as a rule, side rooms, holding the party between rooms, scouting.
+**The dark by depth** (#456, look only): toward each act's boss the room's background darkens (`DARK_STEPS`, `DARK_VIGNETTE` by
+the floor's place in its act); the characters, the loot and every label stay at full light; the next act starts light.
+**Flee** (#454, `claude/loot-night-floor-rooms.md` §3; `systems/flee.ts`, drawn by `render/page/flee.js`): the FLEE plate under the
+corner (dimmed in a boss fight: "Not while the boss stands."; not on the floor map, where the portal does it) opens its window (the RPG
+holds under it; nothing answers in its first `FLEE_GUARD_SEC`; a click outside and Esc are STAY): this floor's finds as bag cells in
+their crimson ring and this floor's gold, what comes home, STAY and FLEE, and with a Halo Shard a third button. FLEE: the party runs off
+the left edge (`FLEE_RUN_PACE`), the battle area dithers to dark (`FLEE_RUN_SEC`), then the town fades in (`FLEE_FADE_IN_SEC`) and the
+run end card as on a bank. At the dark: what was picked up on this floor (items, worn ones too, and gold since the floor began) is left
+behind, the rest banked, Souls kept, a portal trip's time. In the grace period (before the Gaoler's first kill) nothing is lost. The
+bag's unbanked ring is crimson on this floor's finds, bone on earlier floors'; the item card says "Found on this floor. Left behind if
+you flee." The good bot flees after a fight with a hero under 30%, the next room an elite or two or more rooms left, and 2 or fewer of
+this floor's finds; it crushes a shard instead when it has one.
+**The Halo Shard** (#455, §4; `systems/shard.ts`): a bag entry of its own (the rare frame, a placeholder broken arc). From Tuesday a won
+fight drops one `SHARD_DROP` of the time (`SHARD_DROP_BIG` times that after an elite or a boss), never a third held (`SHARD_MAX`,
+the bag and the floor). Crushed from the Flee window (a right-click on it in the dungeon opens that window): the town portal's whole
+sequence from mid-floor, everything banked. In town it does nothing. Its music is the Vault (#246, [screen.md](screen.md), Audio): it starts at the "boss waits below" map, a stem joins as each
 fight is cleared, and the boss's pack waiting in the corridor brings the drop, then Judgment.
 **An encounter is a pack:** `PACK_MIN` + floor / 2 enemies (5 on floor 1, at most `PACK_MAX` 12), six on screen
 (`src/core/arena.ts`): fodder in two close lanes (front x 186, 226, 266; back x 205, 245, darker), a boss or a caster

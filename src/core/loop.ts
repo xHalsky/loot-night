@@ -38,6 +38,7 @@ import { updateTexts } from '../systems/texts';
 import { updateLaunch } from '../systems/launch';
 import { updateTurn, turnScale } from '../systems/turn';
 import { updateAutosave } from '../systems/save';
+import { updateFlee, fleeHold } from '../systems/flee';
 
 const STEP = 1 / 60;
 
@@ -49,7 +50,8 @@ export function step(dt: number) {
   const life = !g.realLifeOff;   // debug (#52, 1.1): real life off, nobody is home
   updateMeters(dt);      // clocks, flow, mood, noise, busy, buffs
   updatePre(dt);
-  if (!picksHold()) updateCurioTimers(dt);   // party buffs, the mage's sulk (held with the RPG under the run picks' cards)
+  updateFlee(dt);   // Flee (#454): its window's clock, the run-off
+  if (!picksHold() && !fleeHold()) updateCurioTimers(dt);   // party buffs, the mage's sulk (held with the RPG under the run picks' cards)
   updateBoys(dt);   // the boys' chat between the calls (#109)
   updateBubbles(dt);   // the party's bubbles in the dungeon (#249)
   updateTexts(dt);     // the texts over the lying phone (#250)
@@ -69,7 +71,7 @@ export function step(dt: number) {
   updateTownPortal(dt); // the town portal's teleport home (#309)
   updateGate(dt);       // the cathedral's doors opening in town (#210)
   updatePicks();   // run picks: the cards close if the battle area goes
-  const rpg = !picksHold();   // run picks: while the cards are up the RPG holds; real life runs on
+  const rpg = !picksHold() && !fleeHold();   // Flee (#454): its window and the run-off hold the RPG too   // run picks: while the cards are up the RPG holds; real life runs on
   if (rpg) updateDungeon(dt);     // walking, battle, loot
   if (rpg) updateFallen(dt);     // a wipe (#234, #256): the hold, then back to town or the Gaoler's scene
   if (rpg) updateStills(dt);     // a still (#256, 6.6), the Gaoler's last words

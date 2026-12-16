@@ -54,6 +54,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/gf_rope.py  # the drink's rope in Chrome: close, high and from the scene's edge, stills x2 and x3 and a GIF each (test/shots/gf/rope_*)
     npx tsx test/rooms.ts            # floors of rooms (#453): fights by act, elite never first, stops distinct, boss floors, the first floor, a card's feature
     python3 test/scripts/pips_stills.py  # the corner's room pips at x2 and x3 (test/shots/rooms/)
+    npx tsx test/flee.ts             # Flee (#454) and the Halo Shard (#455): what is left behind, what comes home, the grace period, the guard, the shard, its drops
+    python3 test/flee.py             # Flee in Chrome at x2 and x3: the plate, the window's variants, real clicks, Esc as STAY, a real Flee, dimmed in a boss fight
+    python3 test/scripts/dark_stills.py  # the dark by depth (#456): floors 1 to 6 at x2 and x3 (test/shots/dark/)
     npx tsx test/routes.ts           # route choice: every feature and condition, the away pick (never a map)
     npx tsx test/positions.ts        # marching order and Hixx: front and back (#318), swaps, Hook and Shove, EXECUTE by position
     npx tsx test/scripts/zonebench.ts [n]  # a controlled fight bench for the default order (runs in an older tree too: compare)

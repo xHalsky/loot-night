@@ -35,17 +35,17 @@ export const tpOn = () => !!N()?.tp;
 export const tpLocked = () => { const tp = N()?.tp; return !!tp && tp.t < tpTimes().fadeIn1; };
 
 /** The Town portal button. A refused portal (mid-floor, the Pilgrim's oath) says why, as it always did. */
-export function tpStart() {
+export function tpStart(shard = false) {
   const n = N();
-  if (n.tp || !canLeaveDungeon()) { if (!n.tp) returnToTown(); return; }   // (returnToTown refuses with its toast)
-  n.tp = { t: 0, banked: false, said: {} };
+  if (n.tp || (!shard && !canLeaveDungeon())) { if (!n.tp) returnToTown(); return; }   // (returnToTown refuses with its toast)
+  n.tp = { t: 0, banked: false, said: {}, shard: shard || undefined };   // the Halo Shard (#455): from anywhere in the dungeon
   sfx.tp('teleport'); n.tp.said.teleport = 1;
 }
 
 /** Snap to the end: banked, portal shut, party at its spots (the cathedral's click, the night's end, a run starting). */
 export function tpFinish() {
   const n = N(); if (!n?.tp) return;
-  if (!n.tp.banked) { n.tp.banked = true; returnToTown(); }
+  if (!n.tp.banked) { n.tp.banked = true; returnToTown(!!n.tp.shard); }
   n.tp = null;
 }
 
@@ -53,7 +53,7 @@ export function updateTownPortal(dt: number) {
   const n = N(), tp = n?.tp; if (!tp) return;
   tp.t += dt;
   const X = tpTimes(), k = tpRoster().length, say = tp.said;
-  if (tp.t >= X.dark && !tp.banked) { tp.banked = true; returnToTown(); autosave(); sfx.tp('dark'); }   // saved at once: a reload from the dark beat on keeps the run
+  if (tp.t >= X.dark && !tp.banked) { tp.banked = true; returnToTown(!!tp.shard); autosave(); sfx.tp('dark'); }   // saved at once: a reload from the dark beat on keeps the run
   if (tp.t >= X.fadeIn0 && !say.open) { say.open = 1; sfx.tp('open'); }
   for (let i = 0; i < k; i++) { const at = X.out0 + i * T.TP_OUT_GAP + T.TP_OUT * 0.5; if (tp.t >= at && !say['out' + i]) { say['out' + i] = 1; sfx.tp('out', i); } }
   if (tp.t >= X.close0 && !say.close) { say.close = 1; sfx.tp('close'); }
