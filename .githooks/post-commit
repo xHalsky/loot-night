@@ -1,0 +1,7 @@
+#!/bin/sh
+# Every commit is backed up to GitHub at once, on a branch that never deploys (CLAUDE.md, "Never lose work").
+# main and playtest stay Pawel's call; wip/* branches are only a backup. A failed push says so loudly, it never blocks.
+b=$(git rev-parse --abbrev-ref HEAD)
+case "$b" in main) dest="wip/build" ;; HEAD) exit 0 ;; *) dest="wip/$b" ;; esac
+if git push -q --force origin "HEAD:refs/heads/$dest" 2>/dev/null; then echo "backup: pushed $(git rev-parse --short HEAD) to $dest"
+else echo "!!! BACKUP PUSH FAILED: $(git rev-parse --short HEAD) is only in this container. Push it now: git push origin HEAD:$dest" >&2; fi

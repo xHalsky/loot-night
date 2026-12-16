@@ -135,6 +135,19 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
 
 Dev panel in game: the backtick key (`).
 
+## Never lose work (read first, every session)
+
+The build chat's workspace is a container that can be replaced at any time, with everything in it. On 2026-12-16 a
+replacement lost nine unpushed versions (0.318.0 to 0.326.0), a side branch and a stash. So:
+
+1. **First thing in a session:** `git config core.hooksPath .githooks` (a fresh clone doesn't carry it), then
+   `git fetch origin && git branch -r` and compare with the Issues: work reported on an Issue but in no branch is lost.
+2. **Every commit is pushed at once** to a backup branch, never `main` or `playtest`: the post-commit hook pushes `main`
+   to `wip/build` and any other branch `b` to `wip/b`. If it prints `BACKUP PUSH FAILED`, stop and fix that first.
+3. **No `git stash`, no work left uncommitted between turns:** commit a WIP to a branch instead (`wip:` in the message).
+4. **Pushing `main` and `playtest` is still Paweł's call** (a release); backing up to `wip/*` never is.
+5. Every report names the backup: "committed abc1234, pushed to wip/build".
+
 ## How a change goes in (every round)
 
 1. **Backlog first.** Pick the next item from `ROADMAP.md`. Each request becomes or updates a GitHub Issue in xHalsky/loot-night
