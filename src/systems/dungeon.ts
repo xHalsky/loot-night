@@ -33,6 +33,7 @@ import { boysSay } from './boys';
 import { tutFirstDropWaits, tutHintId } from './tutorial';
 import { partySay, partyNote } from './party';
 import { tpFinish } from './townportal';
+import { noiseAdd } from './noise';
 
 export const isBossBattle = () => { const n = N(); return !n.curioFight && n.floor % T.CHECKPOINT_EVERY === 0 && n.battleIdx === T.BATTLES_PER_FLOOR - 1; };
 
@@ -62,7 +63,7 @@ function startFloor(map: MapKind | 'plain', card?: PathCard, big = false) {
   }
   if (map === 'vault') {   // no fights: the drops, the walk to pick them up, the floor end
     rollBattleDrops(n.floor, { count: T.VAULT_DROPS });
-    n.noise += T.NOISE_VAULT;
+    noiseAdd(T.NOISE_VAULT, 'vault');
     toast('Treasure Vault!', '#ff9a4d');
     n.battleIdx = T.BATTLES_PER_FLOOR; enterBy(big); return;
   }
@@ -327,7 +328,7 @@ function wipe() {
   const n = N();
   const bag = S.g.bag.slice(), gear = S.g.heroes.map(h => ({ ...h.gear })), floor = n.floor, souls = n.run?.souls ?? 0;   // for the hold: what crumbles
   battleEnded();
-  n.noise = Math.min(100, n.noise + T.ECHO_SLAM_NOISE);   // echo: he slams the desk, the dog comes to see
+  noiseAdd(T.ECHO_SLAM_NOISE, 'slam');   // echo: he slams the desk, the dog comes to see
   if (n.dog.stage === 'away' && !n.unplugged) triggerDog();
   toast(`[You] You slam the desk. Noise +${T.ECHO_SLAM_NOISE}.`, '#ff8a80');
   const trash = !n.enemies.some(e => e.boss);
@@ -352,7 +353,7 @@ export function catchGoblin() {
   const den = n.floorMap === 'goblin', count = den ? T.GOBLIN_DEN_DROPS : T.GOBLIN_DROPS;
   const [lo, hi] = T.GOBLIN_SPILL_CLAMP;
   rollBattleDrops(n.floor, { count, minRare: true, at: T.GOBLIN_SPILL_DX.slice(0, count).map(dx => Math.max(lo, Math.min(hi, g.x + dx))), spill: T.GOBLIN_SPILL_AT, clamp: [lo, hi] });   // they spill from his sack, toward the party
-  if (den) n.noise = Math.min(100, n.noise + T.GOBLIN_DEN_NOISE);
+  if (den) noiseAdd(T.GOBLIN_DEN_NOISE, 'game');
   toast(den ? 'Goblin caught! (it squeals)' : 'Goblin caught!', '#f2b84b'); sfx.goblinCatch();
 }
 

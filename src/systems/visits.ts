@@ -83,7 +83,8 @@ export function startVisit(woken = false, kind?: VisitKind) {
   const v = N().visit;
   if (v.stage !== 'idle') return;
   tut('steps');
-  v.stage = 'far'; v.t = FAR; v.fake = !woken && !kind && !N().apt.forceKind && chance(T.FAKEOUT_CHANCE); v.checked = false; v.result = ''; v.chat = null;
+  v.cause = woken || kind ? 'own' : N().apt.doorCause ?? 'own'; N().apt.doorCause = undefined;   // why she came (#445)
+  v.stage = 'far'; v.t = FAR; v.fake = !woken && !kind && !N().apt.forceKind && v.cause === 'own' && chance(T.FAKEOUT_CHANCE);   // she heard you: never a fake-out v.checked = false; v.result = ''; v.chat = null;
   if (!v.fake) boysSay('herVisit');   // the boys' chat (#109)
   v.bed = false; v.looked = 0; v.gw = 0; v.esc = false; v.ask = undefined; v.lapSit = false; v.quip = null; v.quipTried = []; v.sealAsk = false;
   v.from = woken ? 'sleep' : N().apt.activity;
@@ -152,6 +153,7 @@ export function updateVisits(dt: number) {
     if (r) startVisit(r === 'wake');
     return;
   }
+  if (v.stage === 'hall' || v.stage === 'handle' || v.stage === 'in') n.noise = 0;   // she reached your door: she checked, the slate is clean (#445)
   if (v.kind === 'tease') { updateTease(dt); return; }
   if (v.stage === 'far' || v.stage === 'hall' || v.stage === 'passing') telegraphSounds(dt);
   if (v.stage === 'in' && n.game?.kind === 'cuddle') return;     // you are cuddling: the visit waits for it

@@ -609,7 +609,6 @@ export const T = {
   PRE_SUSPICIOUS_MOOD: 5,
   PRE_TEXT_SEC: 3, PRE_TEXT_CALM: 40, PRE_TEXT_MOOD: -5, PRE_TEXT_SOON: 10, PRE_TEXT_WAKE: 25,
   PRE_REPLY_SEC: [2, 4] as [number, number], PRE_REPLY_SHOW: 7,   // her reply lights the phone (the tell)
-  PRE_CALM_BREAK_NOISE: 70,       // heard Noise above this ends a calm: she comes to check
   // --- The smart home and the battery (step 6, #57; grid doc 7j; docs/design/desk.md, the Home app). Thursday on ---
   BATTERY_ANSWER: 2,              // % for each call or text you answer (doubled 2026-11-20, like the devices)
   CHARGE_SEC: 15, CHARGE_ADD: 40, // Charge: this long away from the PC (the empty chair), then +this %
@@ -659,10 +658,14 @@ export const T = {
   MOOD_START: 15,
   MOOD_DRIFT_EVERY_SEC: 30,
   MOOD_GREEN: 40, MOOD_RED: 75, MOOD_MAX: 100,
-  NOISE_DECAY_PER_SEC: 2,
-  NOISE_HURRY: 70,                // heard Noise above this: she finishes what she is doing twice as fast
-  NOISE_ACTION: 0.3,              // every hero action (keyboard clacking)
-  NOISE_CRIT: 3, NOISE_ABILITY: 3.5, NOISE_BOSS_KILL: 20, NOISE_VAULT: 30, NOISE_LEVEL: 6,
+  // Noise she heard (the Noise rework N1, #445; claude/loot-night-noise.md §2): each event x her hearing right now into the bar
+  NOISE_DRAIN: 1,                 // the bar drains this a second (was 2)
+  NOISE_SOON: 50,                 // past this mark she comes at her next end sound (no coin, never a fake-out), hurrying
+  NOISE_NOW: 100,                 // full: she drops what she is doing and comes now
+  SLEEP_HEAR: 0.8,                // asleep, each event x this (x the seal, of Slumber, the pyjamas) fills her waking bar
+  NOISE_CHIP_MIN: 3,              // an event this loud or more (before her hearing) shows a chip at its source (N3)
+  NOISE_ACTION: 0.1,              // every hero action (keyboard clacking); was 0.3
+  NOISE_CRIT: 0.3, NOISE_ABILITY: 0.6, NOISE_BOSS_KILL: 20, NOISE_VAULT: 30, NOISE_LEVEL: 6,   // crit was 3, a skill 3.5: steady play is quiet, moments are loud
 
   // --- Visits (night 1: Peek only) ---
   VISIT_FIRST_DELAY_SEC: 35,
@@ -879,7 +882,6 @@ export const T = {
   DOOR_MIN_GAP_SEC: 40,           // no visit sooner than this after the last one
   DOOR_MAX_GAP_SEC: 100,          // a visit is guaranteed after this long
   DOOR_BASE_CHANCE: 0.35,         // chance her next move is to your door, at each activity end
-  DOOR_NOISE_CHANCE: 0.005,       // + per point of Noise
   DOOR_RED_CHANCE: 0.2,
   SHOWER_FROM: 21 * 60 + 30, SHOWER_CHANCE: 0.25,
   // The bath (#88): on the weekend her shower is a bath, from SHOWER_FROM, likelier (most weekend nights have one)
@@ -902,8 +904,6 @@ export const T = {
   CAUGHT_HOLD_SEC: 3.2,           // after the scare her screen stays this long so the cost can be read; a click or a key ends it (V7)
 
   // --- She goes to bed (when: NIGHT_SCHEDULE bed, Friday on) ---
-  WAKE_NOISE_FLOOR: 30,           // Noise above this wakes her
-  WAKE_RATE: 0.15,                 // wake per second per point of Noise above the floor
   WAKE_DECAY: 0.5,
   WAKE_TEXT: 60,                  // "are you coming to bed?" text
   WAKE_UP: 100,                   // she gets up and comes to your door
@@ -980,7 +980,7 @@ export const T = {
   Q4_HUSTLE_MAX: 3,               // what you do pays up to x3 right after you switch to Excel...
   HUSTLE_DECAY_SEC: 15,           // ...down to x1 over this...
   HUSTLE_RECHARGE_SEC: 30,        // ...and it charges back up while the RPG is on screen
-  Q4_NOISE: 0.5,                  // Noise each of your Q4 actions makes (the Silent keys halve it)
+  Q4_NOISE: 0.2,                  // Noise each of your Q4 actions makes (the Silent keys halve it)
   Q4_BUSY_SEC: 2, Q4_IDLE_SEC: 3, Q4_BUSY_MULT: 1.5,   // looking busy while she is in: acted in the last 2 s, her visit runs x1.5; idle 3 s, it waits
   MASTER_GAIN: 0.35,              // everything's output level (ui/audio.ts)
   Q4_SFX_GAIN: 1 / 0.35,          // Q4's sounds (ui/q4sound.ts) at the reference page's level: this undoes MASTER_GAIN

@@ -17,6 +17,7 @@ import { tut, tutCur, tutDid } from './tutorial';
 import { toastAs } from '../core/fx';
 const toast = toastAs('HER');
 import { sfx } from '../ui/audio';
+import { noiseAdd } from './noise';
 
 
 /** What the lean shows of her: the page's activity names (lean.js leanScene and herPlace). */
@@ -119,7 +120,7 @@ export function leanNotch(dir: number) {
   const was = l.slit;
   l.slit = clamp(l.slit + dir * T.LEAN_NOTCH, T.LEAN_SLIT[0], T.LEAN_SLIT[1]);
   if (l.slit === was) return;
-  if (l.t - l.notchAt < T.LEAN_CREAK_SEC) { n.noise = Math.min(100, n.noise + T.LEAN_CREAK_NOISE); sfx.creak(); }
+  if (l.t - l.notchAt < T.LEAN_CREAK_SEC) { noiseAdd(T.LEAN_CREAK_NOISE, 'creak'); sfx.creak(); }
   l.notchAt = l.t;
 }
 export function leanFocus(on: boolean) { const l = N()?.lean; if (l) l.focus = on; }

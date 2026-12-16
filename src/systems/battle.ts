@@ -36,6 +36,7 @@ import { boysSay, boysNoteDown } from './boys';
 import { partyNote, partySay } from './party';
 import { cardOn, rpKill, rpKills } from './picks';
 import { rollBattleDrops } from './loot';
+import { noiseAdd } from './noise';
 
 let enemyUid = 1;
 /** Who dealt what, for the balance check (#228; test/sim.ts prints it with STATS=1). Counting only: no effect on play. */
@@ -217,7 +218,7 @@ function castAbility(h: Hero, slot: number, manual = false) {
   if (MELEE_SKILL[h.id] === slot) h.swing = T.SWING_SEC;   // Bash, Backstab: the weapon swings (#97)
   if (slot === ULT_SLOT) return castUlt(h, st, mult, me);
   h.cd[slot] = cooldownOf(h, slot);
-  if (n.cond !== 'silent') n.noise = Math.min(100, n.noise + T.NOISE_ABILITY);   // Silent Halls: skills make no Noise
+  if (n.cond !== 'silent') noiseAdd(T.NOISE_ABILITY);   // Silent Halls: skills make no Noise
   const snd = SKILL_SOUND[h.id]?.[slot];
   if (snd) sfx.skill(snd); else sfx.duck('skill');   // #192: the ones heard in their blows dip the music too
   const A = ABILITIES[h.id][slot];
@@ -378,7 +379,7 @@ function hitEnemy(e: Enemy, raw: number, crit: number, kind: VfxKind = 'slash', 
   if (n.smoke > 0 && cardOn('confession')) dmg = Math.round(dmg * (1 + T.RP_CONFESSION));   // run picks: Confession (the Inquisitor's relic)
   if (e.sunder) dmg = Math.round(dmg * (1 + e.sunder));   // run picks: Sunder (RP7)
   if (e.kindle! > 0) dmg = Math.round(dmg * (1 + T.RP_KINDLING_PCT));   // run picks: Kindling (RP7)
-  if (isCrit) { dmg = Math.round(dmg * (2 + heroFx(attacker ?? undefined, 'critDmg'))); if ((!loudOnce || !critHeard) && n.cond !== 'silent') n.noise += T.NOISE_CRIT; critHeard = true; }   // Deadly (tree): crits hit harder
+  if (isCrit) { dmg = Math.round(dmg * (2 + heroFx(attacker ?? undefined, 'critDmg'))); if ((!loudOnce || !critHeard) && n.cond !== 'silent') noiseAdd(T.NOISE_CRIT); critHeard = true; }   // Deadly (tree): crits hit harder
   if (e.shield) dmg = Math.max(1, Math.round(dmg * T.SHIELD_TAKEN));
   if (e.per) {   // a swarm: one body per single hit; Fire hits every body
     const left = bodies(e), cur = e.hp - (left - 1) * e.per;
@@ -515,7 +516,7 @@ function heroAct(h: Hero, skill = false) {
   h.lunge = 0.3;
   if (h.id === 'knight' || h.id === 'rogue') h.swing = T.SWING_SEC;   // Slash, Stab: melee swings the weapon (#97)
   const me = heroCenter(S.g.heroes.indexOf(h));
-  if (!loudOnce) n.noise = Math.min(100, n.noise + T.NOISE_ACTION);
+  if (!loudOnce) noiseAdd(T.NOISE_ACTION);
   const st = heroStats(h);
   st.crit += zoneCrit(h) + (h.nextCrit ? 1000 : 0);
   h.nextCrit = false;
@@ -687,7 +688,7 @@ function eviction(e: Enemy) {
   let v = S.g.heroes[e.evict ?? 0];
   if (!v || v.downed || v.strike) v = aliveHeroes().filter(h => !h.strike).sort((a, b) => a.hp / maxHp(a) - b.hp / maxHp(b))[0];   // Backstab: out of reach (#228)
   e.evict = undefined; e.lunge = 0.3;
-  sfx.land('execute', e.uid); if (v) sfx.heavy(); n.noise = Math.min(100, n.noise + T.NOISE_CRIT);
+  sfx.land('execute', e.uid); if (v) sfx.heavy(); noiseAdd(T.NOISE_CRIT);
   if (v) {
     const taunted = n.taunt > 0 && !knight.downed;
     const h = taunted ? knight : v;
@@ -712,7 +713,7 @@ function grantXp(amount: number) {
       h.xp -= xpNeeded(h); h.level++;
       h.hp = maxHp(h);
       toast(`${heroLabel(h.id)} reached level ${h.level}!`, '#f2b84b'); sfx.levelUp();
-      N().noise = Math.min(100, N().noise + T.NOISE_LEVEL);
+      noiseAdd(T.NOISE_LEVEL, 'level');
     }
   }
 }
@@ -743,7 +744,7 @@ function bossSlam(e: Enemy) {
   const n = N();
   e.braced = false;
   e.lunge = 0.3;
-  sfx.land('smash', e.uid); sfx.heavy(); n.noise = Math.min(100, n.noise + T.NOISE_CRIT);
+  sfx.land('smash', e.uid); sfx.heavy(); noiseAdd(T.NOISE_CRIT);
   const ward = n.ward > 0 ? T.BOSS_SLAM_WARD_MULT : 1;
   const knight = heroById('knight')!;
   const targets = n.taunt > 0 && !knight.downed ? [knight] : aliveHeroes().filter(h => !h.strike);   // Backstab: out of reach (#228)
@@ -832,9 +833,9 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
       picksOnKill(e);
       dropGold(e);   // #219: and now and then a pile of its gold
       layFallen(e);   // #154: it crumbles where it stood and leaves its pile of iron bones
-      if (n.cond === 'haunted') n.noise = Math.min(100, n.noise + T.COND_HAUNTED_NOISE);
+      if (n.cond === 'haunted') noiseAdd(T.COND_HAUNTED_NOISE, 'game');
       if (e.boss) {
-        n.noise += T.NOISE_BOSS_KILL; toast(`${e.name} defeated!`, '#f2b84b'); boysSay('bossKill'); partyNote('boss');
+        noiseAdd(T.NOISE_BOSS_KILL, 'boss'); toast(`${e.name} defeated!`, '#f2b84b'); boysSay('bossKill'); partyNote('boss');
         n.enemies.forEach(x => { if (x !== e && x.hp > 0) { x.hp = 0; x.maxHp = 0; } });   // without the boss the rest run
         n.reserve = [];
         if (N().run) N().run!.oath = false;   // the Pilgrim's oath is kept: the portal opens again

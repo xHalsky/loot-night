@@ -20,6 +20,7 @@ import { maxHp } from './stats';
 import { BLESSINGS, type BlessingId } from '../data/blessings';
 import { boysSay } from './boys';
 import { partySay } from './party';
+import { noiseAdd } from './noise';
 
 // Curios in the corridor (docs/design/dungeon.md, #30). The party stops at one during a walk; you choose,
 // and every choice costs something from real life: Noise, time standing still, a real can, Mood-adjacent trouble.
@@ -103,7 +104,7 @@ export function chooseCurio(choice: string) {
   const n = N();
   const c = n.curio;
   if (!c || c.stage !== 'ask' || curioBlocked(choice)) return;
-  const noise = (v: number) => { n.noise = Math.min(100, n.noise + v); };
+  const noise = (v: number) => { noiseAdd(v, 'game'); };
   switch (choice) {
     case 'pick': c.stage = 'pick'; c.t = c.max = T.CURIO_PICK_SEC; sfx.aoj('pick'); return;
     case 'smash': noise(T.CURIO_SMASH_NOISE); sfx.aoj('crash', true); toast('CRASH. The chest gives up.', '#ff9a4d'); rollBattleDrops(n.floor, { count: T.CURIO_BOX_DROPS, minRare: true }); break;
@@ -156,7 +157,7 @@ function bless(id: BlessingId) {
 
 function trollFight(how: 'abbot' | 'woken' = 'abbot') {
   const n = N();
-  n.noise = Math.min(100, n.noise + T.CURIO_ROAR_NOISE);
+  noiseAdd(T.CURIO_ROAR_NOISE, 'game');
   n.curio = null; n.curioFight = how; n.curioAt = null;   // he gets up: the troll is in the fight now
   spawnCurioFight(TROLL);
   n.phase = 'battle'; n.phaseT = 0;

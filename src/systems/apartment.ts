@@ -18,6 +18,7 @@ import { hasLife } from './affixes';
 import { sealNoise, sealPace, sealSteps } from './home';
 import { ROOM_ACTIVITY } from '../data/home';
 import { addGoodwill } from './goodwill';
+import { noiseSoon, noiseFull } from './noise';
 
 // Where she is between visits (docs/design/her.md, FNAF layer).
 // You track her by sound; the headset muffles it (and costs your Zone to take off); after midnight she sleeps.
@@ -64,6 +65,7 @@ function goToBed(wake = 0) {
   const a = n.apt;
   const first = !a.asleep && a.activity !== 'sleep';
   a.activity = 'sleep'; a.room = 'bedroom'; a.asleep = true; a.wake = wake; a.textSent = false;
+  n.noise = 0;   // asleep, what she hears fills her waking bar instead (#445): the row is blank
   a.t = 99999; a.moving = T.APT_MOVE_SEC; a.soundT = 1; a.cued = false;
   if (first || wake > 0) toast(first ? 'She went to bed.' : 'She went back to bed.', '#b98cff');
 }
@@ -97,7 +99,6 @@ export function hearing(): number {
   const ajar = a.activity === 'bath' && a.ajar && a.moving <= 0 ? T.BATH_AJAR_HEAR : 1;   // the bath's door ajar for her music
   return T.HEAR_DISTANCE[ROOM_DISTANCE[room]] * (a.moving > 0 ? 1 : T.HEAR_MASK[a.activity] ?? 1) * ajar * sealNoise();
 }
-export const heardNoise = () => N().noise * hearing();
 
 /** Her continuous sound right now (TV, kettle, shower) and how loud: null while she moves, visits or sleeps.
  *  The loop stops at the end cue, which takes over (credits, the kettle clicking off, the hair dryer). */
@@ -117,8 +118,9 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
   const a = n.apt;
   a.calm = Math.max(0, a.calm - dt);
   if (a.calm <= 0) a.calmHard = false;
-  if (a.calm > 0 && !a.calmHard && !a.asleep && heardNoise() > T.PRE_CALM_BREAK_NOISE) { a.calm = 0; a.forceDoor = true; hear(a.room, 'HUH?'); }   // too loud: the calm is over
   if (n.pre?.withHer || n.herAsk) return null;   // you're bringing her something, or she waits for it: her routine waits (#93, #88)
+  // the Noise rework (#445): full, she drops what she is doing and comes now (a hard calm, the Raid night's, holds; a soft one breaks)
+  if (!a.asleep && noiseFull() && !a.calmHard) { a.calm = 0; a.forceDoor = false; a.moving = 0; a.room = 'hallway'; a.doorCause = 'full'; return 'door'; }
   if (a.moving > 0) {
     a.moving -= dt;
     a.soundT -= dt;
@@ -135,9 +137,9 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
 
   if (a.asleep) return updateSleep(dt);
 
-  // High Noise makes her wrap up whatever she is doing (except the shower).
+  // past the mark she wraps up twice as fast (not in the shower or the bath: their length is what his thoughts promise)
   // the door seal: she gets up less often; the week's visits (#56): she gets through her things faster (not the shower)
-  a.t -= dt * (heardNoise() > T.NOISE_HURRY ? 2 : 1) * sealPace() * (wet(a.activity) ? 1 : rules().visits / easeVisitTimer());
+  a.t -= dt * (noiseSoon() && !wet(a.activity) && !(a.calm > 0) ? 2 : 1) * sealPace() * (wet(a.activity) ? 1 : rules().visits / easeVisitTimer());
   // from the bathroom: "Babe, bring my wine?" partway into her bath, "Babe, towel!" as she gets out (#88, #93)
   if (a.activity === 'bath' && (a.wineAt ?? -1) >= 0 && a.t <= a.wineAt! && askFree()) { a.wineAt = -1; startAsk('wine'); return null; }
   if (wet(a.activity) && a.towelAsk && a.t <= T.END_CUE_SEC) { a.towelAsk = false; if (askFree()) { startAsk('towel'); return null; } }
@@ -147,26 +149,27 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
   // how often she comes is the week's (#56): x1 Monday to x1.6 Sunday; the gaps shrink and her odds grow with it
   const gap = n.threat - a.lastVisitEnd, vm = rules().visits / easeVisitTimer(), minGap = T.DOOR_MIN_GAP_SEC / vm, maxGap = T.DOOR_MAX_GAP_SEC / vm;
   if (a.t > 0 && !(a.forceDoor && gap >= minGap)) return null;
+  // past the mark at her end sound: she comes, whatever the coin, the 40 s and her bedtime (a calm holds her: only full breaks it)
+  if (noiseSoon() && !(a.calm > 0)) { a.forceDoor = false; a.room = 'hallway'; a.doorCause = 'soon'; return 'door'; }
   if (n.clock >= bedAt()) {
     if (!n.walkby && moodZone(n.mood) === 'green') { n.walkby = true; a.forceKind = 'night'; a.room = 'hallway'; return 'door'; }   // good night, in your hoodie
     goToBed(); return null;
   }
   if (a.calm > 0 && !a.forceDoor) { pickActivity(); return null; }   // a pre-emptive action bought some quiet
-  let p = (T.DOOR_BASE_CHANCE + Math.min(100, heardNoise()) * T.DOOR_NOISE_CHANCE + (moodZone(n.mood) === 'red' ? T.DOOR_RED_CHANCE : 0)) * vm;
+  let p = (T.DOOR_BASE_CHANCE + (moodZone(n.mood) === 'red' ? T.DOOR_RED_CHANCE : 0)) * vm;   // her own visit: no Noise term (#445)
   if (n.tired >= T.TIRED_WRECKED) p += 0.15;
   if (gap > maxGap || a.forceDoor) p = 1;
   if (gap < minGap) p = 0;          // even a forced visit waits for the minimum gap
-  if (chance(p)) { a.forceDoor = false; a.room = 'hallway'; return 'door'; }
+  if (chance(p)) { a.forceDoor = false; a.room = 'hallway'; a.doorCause = 'own'; return 'door'; }
   pickActivity();
   return null;
 }
 
-/** Asleep: Noise above the floor wakes her. First a text, then she gets up. */
+/** Asleep: what she hears fills her waking bar (systems/noise.ts, #445), which drains. First a text, then she gets up. */
 function updateSleep(dt: number): 'wake' | null {
   const n = N();
   const a = n.apt;
-  const owl = hasLife('owl') ? 1 - T.AFFIX_OWL : 1;   // of Slumber
-  a.wake = clamp(a.wake + Math.max(0, n.noise * sealNoise() - T.WAKE_NOISE_FLOOR) * T.WAKE_RATE * owl * (wearing('pjset') ? T.GIFT_PJ_WAKE : 1) * dt - T.WAKE_DECAY * dt, 0, T.WAKE_UP);
+  a.wake = clamp(a.wake - T.WAKE_DECAY * dt, 0, T.WAKE_UP);
   if (a.wake >= T.WAKE_TEXT && !a.textSent) {
     if (spawnInterrupt('text')) {
       a.textSent = true;

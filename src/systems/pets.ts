@@ -7,6 +7,7 @@ import { toastAs } from '../core/fx';
 const toast = toastAs('DOG');   // feed tag (#49)
 import { sfx } from '../ui/audio';
 import { realLifeFree } from './reallife';
+import { noiseAdd } from './noise';
 
 // The dog (docs/design/desk.md). He jumps up at the desk for attention: pet him (a minigame on the desk, no window)
 // and he lies back down at your feet for a while. Ignore him 1-3 times (random) and he bumps the desk:
@@ -33,7 +34,7 @@ export function updateDog(dt: number) {
   if (d.stage === 'happy') { d.t -= dt; if (d.t <= 0) { d.stage = 'away'; d.next = every() + chewDelay(); } return; }
   // up: whining, waiting for you
   d.t -= dt;
-  n.noise = Math.min(100, n.noise + T.DOG_WHINE_NOISE * dt);
+  noiseAdd(T.DOG_WHINE_NOISE * dt);
   if (Math.floor(d.t * 0.8) !== Math.floor((d.t + dt) * 0.8)) sfx.whine();
   if (d.t <= 0) {
     d.ignores++;

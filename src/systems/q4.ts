@@ -5,6 +5,7 @@ import { Q4_TITLES, MACROS, Q4_LADDER, Q4_MON, q4Y, q4CellBox, q4TotBox, q4RevBo
 import { q4Sound } from '../ui/q4sound';
 import { toastAs, fmtClock } from '../core/fx';
 import { dayName } from './week';
+import { noiseAdd } from './noise';
 const toast = toastAs('EXCEL');
 
 // Q4, the Excel clicker (#182 to #186; claude/loot-night-q4-handoff.md, design-archive-0.158:design/q4; docs/design/desk.md, Excel and Q4).
@@ -267,7 +268,7 @@ export function q4Do(e: Q4Act) {
   if (!q4Up()) return;
   const n = nq(), q = sv(), t = n.t;
   // you look busy, and it makes a little Noise (the Silent keys halve it)
-  N().noise += T.Q4_NOISE * (S.g.owned?.includes('keys') ? 0.5 : 1);
+  noiseAdd(T.Q4_NOISE * (S.g.owned?.includes('keys') ? 0.5 : 1));
   n.lastAct = N().threat; n.asked = false; n.lastIn = t;
   if (e.k) { n.keys.push([t, e.k]); if (n.keys.length > 4) n.keys.shift(); }
   const pressed = (id: string) => n.press.push([t, id]);

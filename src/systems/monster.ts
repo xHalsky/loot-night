@@ -5,6 +5,7 @@ import { toastAs } from '../core/fx';
 const toast = toastAs('YOU');   // feed tag (#49)
 import { sfx } from '../ui/audio';
 import { placeDropped, trimPile, nextPileId, type PileCan } from './pile';
+import { noiseAdd } from './noise';
 
 // Goblin Fuel: a boost you operate by hand (docs/design/desk.md, #61). Code names still say "monster".
 // 1 pull the desk drawer open, 2 drag a can onto the desk, 3 pull the tab until it pops,
@@ -34,7 +35,7 @@ export function monsterOpenCan() {
   const g = G();
   if (!g || g.stage !== 'open') return;
   const n = N();
-  n.noise = Math.min(100, n.noise + T.MONSTER_QUIET_NOISE);
+  noiseAdd(T.MONSTER_QUIET_NOISE, 'can');
   g.opened = true; S.g.monsters--;
   g.stage = 'drink'; g.feedback = '';
 }
@@ -44,7 +45,7 @@ export function monsterCough() {
   const g = G();
   if (!g) return;
   const n = N();
-  if (!g.hush) n.noise = Math.min(100, n.noise + T.MONSTER_COUGH_NOISE);   // Hush (#399): no Noise from here on this break
+  if (!g.hush) noiseAdd(T.MONSTER_COUGH_NOISE, 'cough');   // Hush (#399): no Noise from here on this break
   g.feedback = g.hush ? '*cough cough* Too fast!' : '*cough cough* Too fast! (Noise)';
   sfx.bad();
 }
@@ -77,7 +78,7 @@ function boost(mult: number, pct: number) {
 export function monsterClank(power: number) {
   const n = N();
   if (G()?.hush) return;   // Hush (#399)
-  if (power > 0.5) n.noise = Math.min(100, n.noise + T.MONSTER_CLANK_NOISE * power);
+  if (power > 0.5) noiseAdd(T.MONSTER_CLANK_NOISE * power, 'can');
 }
 
 /** The Trick pour reached tier k (0 SIP to 3 GOBLIN MODE): its bonus, real life only (#399; never RPG loot or gold, never the boost

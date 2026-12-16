@@ -20,6 +20,7 @@ import { legendOn } from './gear';
 import { boysSay, isUpgradeForSomeone } from './boys';
 import { takeGold, leftmostGold } from './gold';
 import { partySay } from './party';
+import { noiseAdd } from './noise';
 
 function round1(v: number) { return Math.round(v * 10) / 10; }
 /** A stat's base roll at this item level. Attack, HP and armor compound (ITEM_POWER_GROWTH a level, #52 1.2) to keep pace
@@ -422,7 +423,7 @@ function landDrop(f: Night['lootFlights'][number]) {
 function legendaryYell() {
   const n = N();
   const v = n.headset ? T.ECHO_YELL_HEADSET : T.ECHO_YELL_NOISE;
-  n.noise = Math.min(100, n.noise + v);
+  noiseAdd(v, 'yell');
   toast(`[You] You: "LET'S GOOOO!" Noise +${v}.`, '#ff9a4d');   // you, in the room, not the realm (#145)
   if (!n.apt.asleep && !n.headset) toast('[Her] "what was that??"', '#ff9ab8');
 }

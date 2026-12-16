@@ -57,7 +57,7 @@ export function updateMeters(dt: number) {
   }
   n.moodDrift += off || turnHolds() ? 0 : dt;   // the first Monday's allowance: no Mood changes (#272)
   if (n.moodDrift >= T.MOOD_DRIFT_EVERY_SEC) { n.moodDrift = 0; addMood(1); }
-  n.noise = off ? 0 : clamp(n.noise - T.NOISE_DECAY_PER_SEC * dt, 0, 100);
+  n.noise = off ? 0 : clamp(n.noise - T.NOISE_DRAIN * dt, 0, T.NOISE_NOW);   // what she heard drains slowly (N1, #445)
   if (off) { n.tired = 0; n.mood = 0; }
 
   const rd = picksHold() ? 0 : dt;   // run picks: the RPG holds while the cards are up (its timers too); real life runs on

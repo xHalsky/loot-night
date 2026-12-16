@@ -180,7 +180,7 @@ export function herView(hover = '') {
     hover,
     stats: {
       patience: Math.ceil((100 - n.mood) / 20), caught: n.catches, goodwill: Math.floor(S.g.goodwill), noise: Math.round(n.noise),
-      gwMarks: [T.GOODWILL_RAID / 100, T.GOODWILL_FORGIVE / 100], noiseMarks: n.apt.asleep ? [T.WAKE_NOISE_FLOOR / 100] : [],
+      gwMarks: [T.GOODWILL_RAID / 100, T.GOODWILL_FORGIVE / 100], noiseMarks: n.apt.asleep ? [] : [T.NOISE_SOON / 100],   // the mark (#445): past it she comes when she's done
     },
     side: webcamSide(),
     sprite: doorSpriteNow(),   // her sprite, drawn raw (0.238.0)
@@ -200,8 +200,9 @@ export function herTip(key: string): string {
       'The 1st catch also resets Flow. The 3rd turns your monitor off.');
     case 'goodwill': return tip(`Goodwill: ${Math.round(S.g.goodwill)}`, 'Earned by being good to her: answering her, cuddles, chats.',
       `At ${T.GOODWILL_RAID} you can text her for a Raid night (no visits for a while). At ${T.GOODWILL_FORGIVE} she lets one catch go, once a night.`);
-    case 'noise': return tip('Your Noise', 'How loud you are: clicks, critical hits, cans, swearing at the screen. If she hears it, she comes to check.',
-      n.apt.asleep ? `She is asleep: above ${T.WAKE_NOISE_FLOOR} Noise she starts waking up.` : 'How much reaches her depends on where she is.');
+    case 'noise': return n.apt.asleep ? tip('Noise she heard', "She's asleep. What she hears fills her waking bar.")
+      : tip('Noise she heard', "What she has heard from your room. It drains slowly. Past the line she comes when she's done. Full, she comes right away.",
+        'Where she is changes how much she hears. Any visit empties it.');   // the Noise rework (#445, spec §3)
     case 'wake': return tip(`Waking up: ${Math.round(n.apt.wake)}`, `She is stirring. At ${T.WAKE_TEXT} she texts you; when it's full, she gets up.`);
     case 'plate': return tip('The plate', 'Take it and say thanks: the party heals.');
     case 'turn': return tip('She asks about work', "You said one hour. Either answer buys you the night: she believes you're working.");

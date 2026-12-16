@@ -19,6 +19,7 @@ import { herSay, boysLog, herRead, boysRead } from './messages';
 import { phoneDead, drain } from './home';
 import { boysSay } from './boys';
 import { textIn, textsClear, textChat } from './texts';
+import { noiseAdd } from './noise';
 
 export const BOSS_MSGS = ['you there?', 'quick question', 'need the report totals for the deck', 'asap pls', 'hello??'];
 export const HER_MSGS = ['are you coming to bed?', 'babe', 'its really late', 'hello??'];
@@ -97,7 +98,7 @@ export function updateInterrupts(dt: number) {
 
   const g = n.game;
   if (!g || g.kind !== 'phone') return;
-  if (g.speaker && !n.headset && (g.stage === 'talk' || g.stage === 'call')) n.noise = Math.min(100, n.noise + T.SPEAKER_NOISE * dt);   // on speaker: she may hear
+  if (g.speaker && !n.headset && (g.stage === 'talk' || g.stage === 'call')) noiseAdd(T.SPEAKER_NOISE * dt, 'speaker');   // on speaker: she may hear
   if (g.stage === 'locked' && g.holding) {
     g.unlock += dt / T.FACE_UNLOCK_SEC;
     if (g.unlock >= 1) { sfx.good(); g.stage = 'chat'; g.t = g.app === 'boss' ? T.BOSS_WINDOW_SEC : T.TEXT_CHAT_SEC; g.max = g.t; g.feedback = ''; }
@@ -196,7 +197,7 @@ export function talkPick(i: number) {
   }
   sfx.bad();
   if (g.app === 'courier') { g.feedback = `"${g.opts?.[i]}"?`; closeGame(false); return; }   // he gives up
-  g.misses++; n.noise = Math.min(100, n.noise + (n.headset || !g.speaker ? 0 : T.FRIENDS_RUDE_NOISE));
+  g.misses++; noiseAdd(n.headset || !g.speaker ? 0 : T.FRIENDS_RUDE_NOISE, 'call');
   g.feedback = 'Rude. They get louder.';
   if (g.misses >= T.FRIENDS_MAX_MISSES) { closeGame(false); return; }
   talkStep(g);
@@ -284,7 +285,7 @@ function friendsBlast(how: string) {
   const n = N();
   const declined = how === 'declined';
   const v = n.headset ? 0 : declined ? T.FRIENDS_DECLINE_NOISE : T.FRIENDS_FAIL_NOISE;
-  n.noise = Math.min(100, n.noise + v);
+  noiseAdd(v, 'call');
   if (n.headset) toast(declined ? 'The group chat pings into your headset. Ow.' : 'Discord rings straight into your headset. Ow. At least she did not hear.', '#ffb07a');
   else toast(declined ? `Declined. They spam the group chat: ping ping ping. Noise +${v}.` : `They call Discord on the PC instead. FULL VOLUME. Noise +${v}.`, '#ff8a80');
   sfx.bad(); boysSay('late');   // the boys' chat (#109): you didn't come

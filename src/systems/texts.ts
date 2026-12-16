@@ -4,6 +4,7 @@ import { sfx } from '../ui/audio';
 import { tut } from './tutorial';
 import { PRE_BY_ID, type PreId } from '../data/preemptive';
 import { phoneDead } from './home';
+import { noiseAdd } from './noise';
 
 // Incoming texts over the lying phone (#250; docs/design/party-voices.md section 4, phone.md). Every text that reaches
 // the phone (her, the boss, the boys' chat) lands here: the first of a burst buzzes, and the buzz is Noise through the
@@ -46,7 +47,7 @@ export function textIn(who: string, chat: Chat, text: string, ask = false) {
   if (!phoneUp() || phoneDead()) return;
   if (burst) {   // the first text of a burst buzzes once; the rest of it is silent
     sfx.vibMsg();
-    n.noise = Math.min(100, n.noise + T.PHONE_BUZZ_NOISE);
+    noiseAdd(T.PHONE_BUZZ_NOISE, 'buzz');
     tut('buzz');
   }
   ups.push({ who, chat, text, age: 0, sec: T.TEXTBUB_SEC + T.TEXTBUB_PER_CHAR * text.length, ask });
