@@ -10,7 +10,7 @@ const store: Record<string, string> = {};
 import { T } from '../src/config/tuning';
 import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
-import { setTutLive, tut, tutDid, tutCur, tutClose, tutGot, updateTutorial, banked, tutReset, tutLog, tutorialBlocked, tutClear, setTutTargetOn, ptrSec, queue } from '../src/systems/tutorial';
+import { setTutLive, tut, tutDid, tutCur, tutClose, tutGot, updateTutorial, banked, tutReset, tutLog, tutorialBlocked, tutClear, setTutTargetOn, queue } from '../src/systems/tutorial';
 import { newReadWait } from '../src/systems/readwait';
 import { proStart, proOn, proSkip, proUpdate } from '../src/systems/prologue';
 
@@ -22,7 +22,7 @@ const cur = () => tutCur()?.id ?? '';
 const night = () => {
   S.g = initialState(); S.g.day = 0; startNight(); S.g.howto = false; S.g.voice = null;
   const n = N(); n.phoneScript = []; n.friendsLeft = 0; n.location = 'dungeon'; n.phase = 'walk'; n.apt.lastVisitEnd = 1e9;
-  tutReset(); run(Math.max(T.TUT_SPACING_SEC, T.TUT_POINTER_GAP_SEC) + 1);   // past the old spacing rules, so only A1's apply
+  n.turn = null; tutReset(); run(T.TUT_AFTER_SCENE_SEC + 0.1);
   return n;
 };
 /** How long after the scene clears the callout first shows (null: it never did within `max` s). */
@@ -40,51 +40,41 @@ for (const sc of SCENES) {
   night();
   sc.on(); run(0.1);
   ok(!!tutorialBlocked(), `${sc.name}: the gate is shut ("${tutorialBlocked()}")`);
-  tut('flow'); run(T.TUT_POINTER_WAIT_SEC + 3);   // a Pointer, longer in the scene than its 10 s wait
-  ok(cur() === '' && queue.some(q => q.id === 'flow'), `${sc.name}: the callout due in it waits in the queue, not drawn (and not dropped after ${T.TUT_POINTER_WAIT_SEC} s)`);
+  tut('flow'); run(T.STEP_DUE_SEC + 3);   // longer in the scene than a moment is held: its clock stops under a scene
+  ok(cur() === '' && queue.some(q => q.id === 'flow'), `${sc.name}: the step due in it waits, not drawn (and not let go after ${T.STEP_DUE_SEC} s)`);
   sc.off();
   const at = firstShow('flow');
   ok(at != null && at >= T.TUT_AFTER_SCENE_SEC - 0.06 && at <= T.TUT_AFTER_SCENE_SEC + 0.15, `${sc.name}: it shows ${at?.toFixed(2)} s after the scene is gone (TUT_AFTER_SCENE_SEC ${T.TUT_AFTER_SCENE_SEC})`);
 }
-// a callout up when a scene starts goes back to the queue (a Lesson) and comes back after it
+// a step up when a scene starts stays up under it (not drawn: main.ts draws nothing while the gate is shut) and is there after it
 {
-  night(); tut('portal'); run(0.2); ok(cur() === 'portal', 'a Lesson up');
-  SCENES[1].on(); run(0.1); ok(cur() === '' && queue.some(q => q.id === 'portal'), 'a still starts: the Lesson goes back to the queue (not drawn over it)');
-  SCENES[1].off(); const at = firstShow('portal'); ok(at != null && at >= T.TUT_AFTER_SCENE_SEC - 0.06, `and is back ${at?.toFixed(2)} s after the still`);
+  const n = night(); n.location = 'town'; tut('portal'); run(0.2); ok(cur() === 'portal', 'the portal step is up');
+  SCENES[1].on(); run(1); ok(cur() === 'portal' && !!tutorialBlocked(), 'a still starts: the step stays (the gate shut, so it is not drawn)');
+  SCENES[1].off(); run(0.1); ok(cur() === 'portal' && !tutorialBlocked(), 'the still goes: the same step, nothing lost'); tutDid('portal');
 }
 // the clear window counts only clear time: a second scene inside it starts it again
 {
   night(); SCENES[0].on(); tut('flow'); run(1); SCENES[0].off(); run(T.TUT_AFTER_SCENE_SEC - 0.5);
   SCENES[1].on(); run(0.5); SCENES[1].off(); run(T.TUT_AFTER_SCENE_SEC - 0.3); ok(cur() === '', 'a scene inside the clear window starts the window again');
-  run(0.5); ok(cur() === 'flow', 'then it shows');
+  run(0.5); ok(cur() === 'flow', 'then it opens'); run(T.THOUGHT_GUARD_SEC); tutGot(); tutGot();
 }
-
-// ---- the gap: TUT_GAP_SEC from one closing to the next, every form
+// no gap any more (O2): the next step opens as soon as one ends (the keycap's flash aside); urgent ones first; never over a scene
 {
-  night(); tut('portal'); run(0.2); tutClose(); run(0.05);
-  tut('lie'); const at0 = firstShow('lie'); ok(at0 != null && at0 >= T.TUT_GAP_SEC - 0.1 && at0 <= T.TUT_GAP_SEC + 0.1, `the next callout (lie, a Heads-up that skips the 20 s spacing) opens ${at0?.toFixed(2)} s after the last closed (TUT_GAP_SEC ${T.TUT_GAP_SEC})`);
-  tutGot(true); run(0.1);
-  night(); tut('portal'); run(0.2); tutClose(); run(0.05);
-  N().visit.stage = 'far'; tut('steps');   // urgent (footsteps): danger now, no gap
-  const at = firstShow('steps'); ok(at != null && at <= 0.1, `an urgent one (the footsteps) doesn't wait the gap: ${at?.toFixed(2)} s`);
+  night(); tut('lie'); run(0.1); ok(cur() === 'lie', 'a story opens at its moment'); run(T.THOUGHT_GUARD_SEC); tutGot(true); tut('flow'); run(0.1);
+  ok(cur() === 'flow', 'the next opens at once (no TUT_GAP_SEC)'); run(T.THOUGHT_GUARD_SEC); tutGot(); tutGot();
+  night(); SCENES[0].on(); run(0.5); N().visit.stage = 'far'; N().visit.t = 99; tut('steps'); run(1); ok(cur() === '', 'never over a scene, urgent or not');
+  SCENES[0].off(); const at3 = firstShow('steps'); ok(at3 != null && at3 <= 0.1, `an urgent one at once when the scene is gone, no clear window (${at3?.toFixed(2)} s)`);
   N().monitor = 'excel'; run(0.1); ok(banked('steps'), 'done (Tab)'); N().monitor = 'rpg'; N().visit.stage = 'idle';
-  night(); SCENES[0].on(); run(0.5); N().visit.stage = 'far'; tut('steps'); run(1); ok(cur() === '', 'but never over a scene, urgent or not');
-  SCENES[0].off(); const at3 = firstShow('steps'); ok(at3 != null && at3 <= 0.1, `and at once when the scene is gone, no clear window (${at3?.toFixed(2)} s)`);
-  N().monitor = 'excel'; run(0.1); N().monitor = 'rpg'; N().visit.stage = 'idle';
-  night(); tutDid('loot');   // a Lesson done before it showed: the player's action
-  tut('flow'); const at2 = firstShow('flow'); ok(at2 != null && at2 >= T.TUT_GAP_SEC - 0.1, `a Lesson done: the next opens ${at2?.toFixed(2)} s later`);
 }
-
-// ---- the target: gone when its turn comes, skipped (not banked), back at its next trigger
+// the target: not drawn when its moment comes: it stays due STEP_DUE_SEC and opens if it shows; else let go, not banked
 {
-  night(); let on = false; setTutTargetOn(() => on);
-  tut('portal'); run(T.TUT_TARGET_GRACE_SEC / 2); ok(cur() === '' && queue.some(q => q.id === 'portal'), `its target is not on screen: it waits ${T.TUT_TARGET_GRACE_SEC} s for it`);
-  run(T.TUT_TARGET_GRACE_SEC); ok(cur() === '' && !banked('portal') && !queue.some(q => q.id === 'portal'), 'still not there: skipped, not banked, out of the queue');
-  ok(tutLog.some(l => l.id === 'portal' && l.how === 'skipped: no target'), 'the overlay logs it: skipped: no target');
-  on = true; tut('portal'); run(0.2); ok(cur() === 'portal', 'its next trigger with the target there: shown');
-  setTutTargetOn(() => true);
+  night(); let drawn = false; setTutTargetOn(() => drawn);
+  tut('flow'); run(1); ok(cur() === '' && queue.some(q => q.id === 'flow'), 'its target not drawn: due, not open');
+  drawn = true; run(0.1); ok(cur() === 'flow', 'drawn: it opens'); run(T.THOUGHT_GUARD_SEC); tutGot(); tutGot(); tutReset();
+  drawn = false; tut('flow'); run(T.STEP_DUE_SEC + 0.5); ok(cur() === '' && !queue.length && !banked('flow'), `never drawn: let go after ${T.STEP_DUE_SEC} s, not banked`);
+  ok(tutLog.some(l => l.id === 'flow' && l.how === 'let go'), 'the log says so');
+  drawn = true; tut('flow'); run(0.1); ok(cur() === 'flow', 'its next moment brings it back'); setTutTargetOn(() => true);
 }
-
 // ---- the list: each owner shuts the gate (the rest of tutorialBlocked()'s list)
 {
   const n = night(), g = S.g, cases: [string, () => void, () => void][] = [
@@ -103,7 +93,7 @@ for (const sc of SCENES) {
   ];
   for (const [name, on, off] of cases) { on(); ok(tutorialBlocked() === name, `the gate: ${name} ("${tutorialBlocked()}")`); off(); }
   ok(tutorialBlocked() === null, 'and nothing else holds it');
-  void tutClear; void ptrSec; void tutDid;
+  void tutClear; void tutDid;
 }
 console.log(fails ? `${fails} FAILED` : 'PASS');
 process.exit(fails ? 1 : 0);
