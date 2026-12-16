@@ -495,7 +495,7 @@ function liveBattleArea(ctx, vm, t) {
   const bs = (vm.party.find((m) => m.strike) || {}).strike || null;   // Backstab under way (#228)
   const battle = vm.mode === 'battle';
   const r = drawDungeon(F, t, {
-    battle, live: { cam: vm.cam, walking: vm.walking }, cam: vm.cam, foreSee: LIVE_SEE.k, foreOff: vm.door ? doorForeOff(vm.cam, vm.door) : vm.entry ? entryForeOff(vm.cam, vm.entry) : undefined,
+    battle, live: { cam: vm.cam, walking: vm.walking }, cam: vm.cam, dark: vm.dark, foreSee: LIVE_SEE.k, foreOff: vm.door ? doorForeOff(vm.cam, vm.door) : vm.entry ? entryForeOff(vm.cam, vm.entry) : undefined,
     behind(F, t, lights) {
       if (vm.door) floorDoor(vm.door.x, vm.door.open, t, lights);   // the floor's door (#178): the corridor's end, behind everything on the floor
       if (vm.entry) floorEntry(vm.entry.x, vm.entry.open, vm.entry.big, t, lights);   // the way in (#210, #211): the corridor's start

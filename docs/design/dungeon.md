@@ -35,7 +35,9 @@ locked chest, `ROOM_CHEST_CHANCE` 0.15); **goblin** (the loot goblin runs throug
 (the Elite Pack, a curio, the Locked Chest) is one of its rooms; the Goblin Den's floor keeps a goblin after every fight. The save's
 first floor is three packs and its locked chest after the first (as before). Every `CHECKPOINT_EVERY` (5th) floor is a boss floor:
 pack, pack, the boss (`BATTLES_PER_FLOOR` 3; a curio may stand between, nothing else). The corner's second line shows the rooms as
-pips (screen.md). Rejected (Paweł 14:34): the torch as a rule, side rooms, holding the party between rooms, scouting. Its music is the Vault (#246, [screen.md](screen.md), Audio): it starts at the "boss waits below" map, a stem joins as each
+pips (screen.md). Rejected (Paweł 14:34): the torch as a rule, side rooms, holding the party between rooms, scouting.
+**The dark by depth** (#456, look only): toward each act's boss the room's background darkens (`DARK_STEPS`, `DARK_VIGNETTE` by
+the floor's place in its act); the characters, the loot and every label stay at full light; the next act starts light. Its music is the Vault (#246, [screen.md](screen.md), Audio): it starts at the "boss waits below" map, a stem joins as each
 fight is cleared, and the boss's pack waiting in the corridor brings the drop, then Judgment.
 **An encounter is a pack:** `PACK_MIN` + floor / 2 enemies (5 on floor 1, at most `PACK_MAX` 12), six on screen
 (`src/core/arena.ts`): fodder in two close lanes (front x 186, 226, 266; back x 205, 245, darker), a boss or a caster

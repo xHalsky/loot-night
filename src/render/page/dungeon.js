@@ -288,6 +288,17 @@ const tick = (k, t0) => { PROF[k] = (PROF[k] || 0) * 0.9 + (performance.now() - 
 // marching order, back to front: priest, mage, rogue (2nd behind the knight), knight
 const PARTY = [{ id: 'priest', x: 21, ph: 0.0, hp: 0.55 }, { id: 'mage', x: 56, ph: 1.3, hp: 0.3 }, { id: 'rogue', x: 87, ph: 3.4, hp: 0.62 }, { id: 'knight', x: 126, ph: 2.6, hp: 0.68 }];
 const PARTY_DRAW = { priest: (...a) => priest(...a), mage: (...a) => mage(...a), rogue: (...a) => rogue(...a), knight: (...a) => knight(...a) };
+// The dark by depth (#456, claude/loot-night-floor-rooms.md §2; mock m2): the room's background (layers, floor, props) goes darker
+// floor by floor toward each act's boss: its light times (1 - k), then the 8 x 8 Bayer vignette drops pixels to void toward the
+// edges. Drawn before the curio, the party, the enemies, the loot and every label, so none of them is touched. Look only.
+function darkBg(F, d) {
+  const cx = W / 2, cy = H / 2;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    F.V[i] *= 1 - d.k;
+    if (d.vig > 0) { const e = Math.max(Math.abs(x - cx) / cx, Math.abs(y - cy) / cy), th = d.vig * e * e; if (th > BAYER8[((y & 7) << 3) | (x & 7)]) { F.V[i] = 0; F.E[i] = 0; } }
+  }
+}
 function drawDungeon(F, t, o = {}) {
   // o.live (the game, V2): the camera and the walk come from the game state instead of the page's script
   const p = o.battle || o.live ? 9 : t - Math.floor(t / LOOP) * LOOP, cam = o.live ? o.live.cam : o.battle ? o.cam : camAt(t), walking = o.live ? o.live.walking : !o.battle && speedAt(p) > 0.15;
@@ -330,6 +341,7 @@ function drawDungeon(F, t, o = {}) {
     lights.push({ x: sx - 25, y: CART_Y - 36, r: 90, i: 0.9, c: WARM });
   }
   T0 = tick('props', T0);
+  if (o.dark && (o.dark.k > 0 || o.dark.vig > 0)) darkBg(F, o.dark);   // #456: the room darkens toward the act's boss (the background only: everything after is drawn over it)
   if (o.behind) o.behind(F, t, lights);   // the game's curio (#99): on the cart row, behind the party as they walk past
   // party
   // a wiped party lies down (D1, prone.js): the bodies first, so anyone still standing is drawn in front of one

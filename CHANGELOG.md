@@ -3,6 +3,18 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.326.0 (2026-12-16, branch wip-floor-rooms)
+
+The dark by depth (#456, `claude/loot-night-floor-rooms.md` §2; Paweł 2026-12-14 14:34, mock m2 approved 14:42). Look only.
+
+- Floor by floor toward each act's boss the room darkens: the background (its layers, the floor, the props) at `DARK_STEPS`
+  [0, 0.07, 0.14, 0.22, 0.30] less light, then an 8 x 8 Bayer vignette to void toward the edges (`DARK_VIGNETTE` [0, 0.1, 0.2, 0.4,
+  0.6]), by the floor's place in its act (the boss floor darkest). Floors 6 and 11 start light again. Town and the floor map never.
+- Verified first: the renderer draws the background before the curio, the party, the enemies, the loot and every label (`darkBg`
+  in `render/page/dungeon.js` runs between them), so none of those is touched. Palette-exact through the compose, no new colours.
+- Stills x2 and x3 of floors 1 to 6 (`test/scripts/dark_stills.py`, `test/shots/dark/`).
+- View only: seeded sims byte for byte the same as 0.325.0.
+
 ## 0.325.0 (2026-12-16)
 
 Floors of rooms (#453, `claude/loot-night-floor-rooms.md` §1; Paweł decided 2026-12-14 13:50 and 14:34). Rebuilds the lost 0.325.0.
