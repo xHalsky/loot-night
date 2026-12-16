@@ -34,8 +34,9 @@ Home app).
   the `PRE_SUSPICIOUS_AT` (3rd) use she gets suspicious ("why are you being so nice? what did you do?"):
   no effect, Mood +5, and her next visit is a Peek. Charge and the Raid pass are exempt. The button shows
   "next: half" or "suspicious next".
-- **Calm.** No visit roll while it runs, even past the guaranteed-visit gap. Heard Noise above
-  `PRE_CALM_BREAK_NOISE` (70) ends it and she comes to check, so a calm does not make loud play free.
+- **Calm.** No visit roll while it runs, even past the guaranteed-visit gap, and she ignores the Noise mark. A full Noise bar
+  (`NOISE_NOW`) ends a soft calm (a device, the bubble tea) and she comes now, so a calm does not make loud play free. A hard
+  calm (the Raid night, the lean night's first yoga) holds even at full (#445).
 - **Where they live.** In the phone. Charge is on the home screen's battery widget (from Thursday). Text her and
   Raid night? live **in Messages**. Tap the phone while nothing is on it (its label says "tap: text her"): it comes into
   your hand (the same phone window as calls) at **Messages**, two chats: **Jessie** (Text her) and **The Boys (3)**

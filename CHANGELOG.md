@@ -3,6 +3,46 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.318.0 (2026-12-16)
+
+Noise N1 (#445): Noise is what she heard, and it decides when she comes (`claude/loot-night-noise.md` §2). Rules only; the panel
+(N2), the chips and his shout (N3) and her first line by cause (N4) follow. This rebuilds the lost 0.318.0 (the workspace was
+replaced on 2026-12-16 before it was pushed).
+
+- **One entry point** (`systems/noise.ts`, `noiseAdd`): every Noise event adds its amount times how well she hears you right now
+  (room x activity x the seal; the shower x0). The bar drains `NOISE_DRAIN` 1 a second (was 2), doesn't fill while she's on her
+  way or at your door, empties when she reaches your door, and takes nothing during the first Monday's turn.
+- **When she comes:** under `NOISE_SOON` 50 her own visit (the coin without its Noise term, the 40 s and 100 s gaps as before);
+  past it she comes at her next end sound (no coin, no gap, never a fake-out) and finishes twice as fast (not in the shower or
+  bath); full (`NOISE_NOW` 100) she drops it and comes that frame. Past the mark wins over her bedtime. `VisitState.cause` says why.
+- **Calms:** a soft calm ignores the mark and breaks only at full; a hard calm (the Raid night, the lean night's first yoga) holds
+  even at full (my call in #445 Step 0, for Paweł's review).
+- **Asleep:** each event fills her waking bar x `SLEEP_HEAR` 0.8 x the seal, of Slumber, the pyjamas; the floor is gone
+  (`WAKE_NOISE_FLOOR`, `WAKE_RATE` retired); the bar is 0 while she sleeps.
+- **Sources rescaled:** `NOISE_ACTION` 0.3 to 0.1, `NOISE_ABILITY` 3.5 to 0.6, `NOISE_CRIT` 3 to 0.3, `Q4_NOISE` 0.5 to 0.2; the
+  moments unchanged. Retired `NOISE_HURRY`, `PRE_CALM_BREAK_NOISE`, `DOOR_NOISE_CHANCE`, `NOISE_DECAY_PER_SEC`.
+- Her panel's Noise tooltip says the new rule; the row's mark moves to `NOISE_SOON` (its look is N2's).
+- `test/noise.ts` rewritten for the rules; `goblin.ts` and `q4.ts` put her in front of the TV before checking Noise. The sim's
+  summary adds `causes` (why she came) and `quiet` (the share of the night of Silence is on).
+
+**Sims** (seeded, DAY 0 to 6 x seeds 1 to 3, means; 0.317.0 -> 0.318.0):
+
+| Night | Good visits | Good: by Noise | Good avg Noise | Of Silence on | Idle visits | Idle caught | Good waking, highest |
+|---|---|---|---|---|---|---|---|
+| Mon | 5.3 -> 4.7 | 3 of 14 | 91 -> 4 | 97% | 3.3 -> 3.0 | 2.3 -> 2.7 | |
+| Tue | 10.0 -> 9.7 | 7 of 29 | 85 -> 9 | 91% | 6.0 -> 6.3 | 4.0 -> 4.0 | |
+| Wed | 9.7 -> 9.3 | 7 of 28 | 91 -> 13 | 87% | 5.0 -> 5.3 | 4.0 -> 3.3 | |
+| Thu | 8.0 -> 9.3 | 9 of 28 | 87 -> 12 | 82% | 8.7 -> 9.7 | 1.0 -> 0.7 | |
+| Fri | 9.0 -> 6.0 | 3 of 18 | 88 -> 7 | 94% | 4.3 -> 5.0 | 0.3 -> 0.7 | 100 -> 59, 36, 31 |
+| Sat | 11.3 -> 10.0 | 5 of 30 | 90 -> 9 | 89% | 6.7 -> 7.3 | 3.0 -> 2.7 | |
+| Sun | 13.0 -> 11.3 | 4 of 34 | 87 -> 5 | 95% | 7.7 -> 11.0 | 1.7 -> 1.3 | |
+
+Against §8: N3 (avg Noise under 40) and N5 (idle catches at least 70%) pass. **Missed, for Paweł (tuning waits for O7, his call):**
+N1 Friday 6.0 against 7.7 (-22%, the rest within 20%); N2 20% of the good bot's visits by Noise over the week (target 25 to 50%; the
+idle bot's 2%); N4 Friday's waking bar peaks at 59, one short of "texts you". The good bot's wipes over the week 12 -> 14 (Monday seed 1's
+first run wiped at floor 6 where 0.317.0 banked at 7 with 45% HP, then four wipes in a row: #442's spiral). Stars 3 every night, as before.
+Of Silence (+Attack under 30 Noise) goes from 2 to 4% of a night to 82 to 97% (spec §5's flag).
+
 ## 0.317.0 (2026-12-13)
 
 Run picks RP14: the pick log (#441), and two playtest-log fixes found on the way (#443, #444).

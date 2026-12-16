@@ -23,19 +23,30 @@ through the flat doing activities, each with a room, a sound and a duration:
 | Sheet mask (Friday on) | Bathroom | Silent; the tap as she rinses | 60 to 90, once, in the last `MASK_BEFORE_BED_MIN` (45) min before she goes to bed |
 | Bath (the weekend, in the shower's place) | Bathroom | The tap as she fills it, then her music through the door (louder when it's ajar) | 120 to 150, once per night after 21:30 (`BATH_CHANCE` 0.5 at each activity end, so most nights have it by about 22:00). Not a safe window: see below |
 
-Moving takes `APT_MOVE_SEC` with quiet steps. At each activity end she heads to your door with
-`DOOR_BASE_CHANCE` + `DOOR_NOISE_CHANCE` per Noise point + `DOOR_RED_CHANCE` in red Mood
-(+0.15 when you are Wrecked). Never sooner than `DOOR_MIN_GAP_SEC` after the last visit; always by
-`DOOR_MAX_GAP_SEC`. Noise above 70 makes her finish activities twice as fast (not the shower). A failed
-Mom call sends her to your door next.
+Moving takes `APT_MOVE_SEC` with quiet steps. **One rule a player can say out loud** (the Noise rework, #445,
+`claude/loot-night-noise.md`): when something of hers ends, she either moves on or comes to you; if she's heard enough
+from you, she's coming. At each activity end:
+
+| Noise she heard | What she does |
+|---|---|
+| Under the mark (`NOISE_SOON` 50) | **Her own visit:** a coin, `DOOR_BASE_CHANCE` + `DOOR_RED_CHANCE` in red Mood (+0.15 when you are Wrecked), times the night's pace. Never sooner than `DOOR_MIN_GAP_SEC` after the last visit; always by `DOOR_MAX_GAP_SEC`. |
+| Past the mark | **She comes,** no coin, no gap; she finishes what she's doing twice as fast (not in the shower or the bath). It wins over her bedtime: she checks, then goes to bed. |
+| Full (`NOISE_NOW` 100) | **She drops it and comes now,** that frame. |
+
+A visit she makes because of Noise is never a fake-out (`VisitState.cause`: soon, full or own). A failed Mom call sends her to
+your door next.
 
 **Noise by distance and masking.** How much of your Noise reaches her depends on where she is
 (`ROOM_DISTANCE` in `src/data/apartment.ts`, `HEAR_DISTANCE` / `HEAR_MASK` in `tuning.ts`). Your room is at the
 hallway's end and shares walls with the kitchen and the living room (x2, the hallway too); the bedroom is
 further down the hallway (x1); the bathroom is at the far end (x0.5) (the plan change, 0.85: swapped). Her yoga video masks x0.7. The TV masks an extra x0.5; the shower masks everything (x0), her bath music x0.35, and with the bath's door ajar for her music (`BATH_DOOR_AJAR`, half her baths) she hears you twice as well as that.
-Moving between rooms counts as the hallway. This heard Noise drives her door chance and makes her wrap up
-early above 70. It is never shown; the player infers it from what they hear. `test/noise.ts`: a boss kill
-during her shower leaves the door chance at 35%; the same kill while she makes tea next door raises it to 85%.
+Moving between rooms counts as the hallway. **The Noise bar is what she has heard** (`systems/noise.ts`, the one entry point
+`noiseAdd`): every Noise event adds its amount times how well she hears you right now; it drains `NOISE_DRAIN` a second; it
+doesn't fill while she's on her way or at your door, and it empties when she reaches your door (she checked). During the
+first Monday's turn her routine hasn't started, so nothing reaches it. Steady play is quiet (`NOISE_ACTION` 0.1, `NOISE_ABILITY`
+0.6, `NOISE_CRIT` 0.3, `Q4_NOISE` 0.2: under the drain unless she is next door); moments are loud (a boss kill 20, the vault
+30, a level 6, the legendary yell, the desk slam, curios, the phone). Rejected: Noise as how loud you are right now (0.314.0:
+it sat at 100 for any player who used skills, so it changed nothing he could see). `test/noise.ts`.
 
 **The plan** (a sheet taped to the wall in the webcam view, only its corner in frame; #35, #41; screen.md). A blue architect's floor plan:
 white walls, door swings, furniture, a dashed line of sight from your door. It never marks where she is. Click
@@ -313,7 +324,9 @@ door frame, barefoot, one foot rubbing against her other calf, smiling. Mood `LE
 
 **Bed phase.** From Friday (the week, [night.md](night.md)): from the night's bedtime (`NIGHT_SCHEDULE` bed: 00:00 on
 Friday, 01:00 on the weekend; Monday to Thursday she stays up), at the end of her current activity she goes to bed. No patrols,
-Mom stops calling (the boss still pings). Noise above `WAKE_NOISE_FLOOR` raises a Waking meter. At
+Mom stops calling (the boss still pings). Asleep, what she hears fills a Waking meter instead of the Noise bar (each event
+times `SLEEP_HEAR` 0.8, the door seal, of Slumber and the pyjamas; it drains `WAKE_DECAY`; no floor, so a steady fight drains
+away and spikes wake her; the Noise bar is 0 while she sleeps). At
 `WAKE_TEXT` she texts "are you coming to bed?" ([desk.md](desk.md)); a reply lowers Waking, ignoring
 raises it. At `WAKE_UP` she gets up and comes to your door (never a fake-out), then goes back to bed.
 

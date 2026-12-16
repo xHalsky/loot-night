@@ -45,6 +45,7 @@ const FIRST_TITLE = T.Q4_TITLE_AT[1]; T.Q4_TITLE_AT[1] = 1e9;
   ok(q4Full() === 0 && q4Full(true) < 0, 'Oct is full; its Total turns gold only 0.2 s after its last cell');
   run(0.25);
   ok(q4GoldPick()?.a === 'sum', 'then Space presses its Total');
+  n.turn = null; Object.assign(n.apt, { activity: 'tv', room: 'living', moving: 0, asleep: false });   // she watches TV (x1), past the first Monday's turn: she hears it (#445)
   const z1 = S.g.cash; q4Key(' ', false, false);
   const s0 = S.g.q4.sums[0]!;
   ok(s0.st === 'CHECKED' && near(S.g.cash - z1, T.Q4_SUM * 2 * q4Hustle()), `the first Sum of a sheet is CHECKED: x2, $${(S.g.cash - z1).toFixed(2)}`);

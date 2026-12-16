@@ -68,7 +68,8 @@ for (const [label, at] of [['x 10', 310 / T.GOBLIN_RUN_PX], ['x 315', 5 / T.GOBL
   ok(!takeDrop(null), 'nor with Space');
   run(l0.spill! + T.GOBLIN_SPILL_FLY + 0.05);
   ok(landed(l0) && takeDrop(id), 'once it lands it can'); }
-{ const n = fresh(1); n.floorMap = 'goblin'; spawnGoblin(); catchGoblin(); const xs = n.floorLoot.map(l => l.x);
+// she watches TV (x1), so the bar takes the Den's Noise whole (#445)
+{ const n = fresh(1); n.floorMap = 'goblin'; n.turn = null; Object.assign(n.apt, { activity: 'tv', room: 'living', moving: 0, asleep: false }); spawnGoblin(); catchGoblin(); const xs = n.floorLoot.map(l => l.x);
   ok(xs.length === T.GOBLIN_DEN_DROPS && n.noise >= T.GOBLIN_DEN_NOISE && toasted('squeals'), 'the Goblin Den: two drops, Noise, the squeal'); }
 
 // he stands on the floor: the walk carries him left like a drop
