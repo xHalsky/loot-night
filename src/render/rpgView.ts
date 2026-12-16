@@ -58,6 +58,26 @@ import { goldTip, soulsTip, recordTip, flowTip, portalTip, stakeTip, descendTip,
 
 /** The live battle area replaces the old one whenever the party is in the dungeon (the floor map too), and in town
  *  while the Skill Tree tab is open (the tree covers the town, #53). */
+/** The floor's rooms as the corner's pips (#453, claude/loot-night-floor-rooms.md §1): cleared, here (the fight or the stop you are
+ *  at), next (its type shown), later ("?"), then the door. A boss floor shows all three from the start. */
+function roomPips(): { t: string; s: 'done' | 'here' | 'next' | 'later' }[] {
+  const n = N(), rooms = n.rooms;
+  if (!rooms) return [];
+  const boss = n.floor % T.CHECKPOINT_EVERY === 0;
+  let fi = -1;
+  const here = rooms.findIndex(r => {
+    if (r.t === 'pack' || r.t === 'elite' || r.t === 'boss') { fi++; return n.phase === 'battle' && !n.curioFight && fi === n.battleIdx; }
+    return (r.t === 'curio' || r.t === 'chest') && r.gap === n.battleIdx && !r.done && (n.phase === 'curio' || !!n.curio || (!!n.curioAt && !n.curioAt.passed && n.curioAt.x < 334));
+  });
+  let nextSet = false;
+  const out = rooms.map((r, i) => {
+    if (i === here) return { t: r.t, s: 'here' as const };
+    if (r.done) return { t: r.t, s: 'done' as const };
+    if (!nextSet && (here < 0 || i > here)) { nextSet = true; return { t: r.t, s: 'next' as const }; }
+    return { t: boss ? r.t : '?', s: 'later' as const };
+  });
+  return [...out, { t: 'door', s: rooms.every(r => r.done) ? 'next' as const : 'later' as const }];
+}
 export function liveActive(): boolean {
   const n = S.g.night;
   return !!n && S.g.screen === 'night';   // the dungeon, the floor map, the town and the skill tree
@@ -640,7 +660,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   const map = n.floorMap === 'plain' ? '' : ` · ${MAP_INFO[n.floorMap].name.toLowerCase()}`;
   const boss = n.floor % T.CHECKPOINT_EVERY === 0 ? ' · boss floor' : '';
   const corner = {
-    where: `${placeOf(n.floor)} · floor ${n.floor} · battle ${Math.min(n.battleIdx + 1, T.BATTLES_PER_FLOOR)}/${T.BATTLES_PER_FLOOR}${map}${boss}`,
+    where: `${placeOf(n.floor)} · floor ${n.floor}${boss}`, rooms: roomPips(), mapName: map,   // #453: the rooms as pips (the map's name went: no room on the line)
     flow: n.flow.toFixed(1), flowBar: (n.flow - T.FLOW_MIN) / (T.FLOW_MAX - T.FLOW_MIN), flowGlow: nowMs < flowGlowUntil, flowTip: flowTip(),
     stake: fl ? '' : stakeLabel(), stakeTip: fl ? '' : stakeTip(),   // #258: the portal plate is gone from the floor; what a wipe would lose stays in sight
   };

@@ -121,6 +121,9 @@ export interface TurnState {
   guide?: boolean;           // that visit is on: she doesn't wait for him to look busy (it can't catch him and she goes back to her show)
 }
 export interface ChatState { order: number[]; asked: number; good: number; bad: number; t: number; line: string; last: number; mouse?: boolean; react?: { line: string; t: number; end: boolean } | null }   // react (0.226.0): her reaction to his last answer, held per the answer table; end: then she goes   // mouse: the lap sit's "My turn!" (#86)   // last: his last answer (0 good, 1 meh, 2 rude, -1 none)
+/** A room on a floor (#453): a fight (pack, elite, the boss) or a stop on the walk after fight `gap` (curio, chest, goblin). */
+export type RoomType = 'pack' | 'elite' | 'boss' | 'curio' | 'chest' | 'goblin';
+export interface FloorRoom { t: RoomType; gap?: number; done?: boolean }
 export interface VisitState {
   stage: VisitStage; t: number; nextAt: number; fake: boolean; checked: boolean; result: string; from?: string; lean?: boolean;
   safe?: boolean;   // the night's first chance (the week, #56): a catch on it is let go
@@ -377,6 +380,7 @@ export interface Night {
   home: import('../systems/home').HomeNight;   // the battery and the devices tonight (#57)
   herReply: { msg: string; t: number; wait: number } | null;
   curio: CurioState | null; curioPlan: number[]; partyBuffs: PartyBuff[];   // curios (#30)
+  rooms?: FloorRoom[];   // floors of rooms (#453): this floor's rooms in order (fights and the stops between them), then the door
   curioFight: false | 'abbot' | 'woken' | 'alarm';   // a fight a curio brought: the Abbot (woken by your alt-tab: his tithe lost), the chest's alarm (#169)
   curioAt?: CurioAt | null;      // the curio in the corridor, before and after the stop (#99)
   pack?: PackAhead | null;       // the next pack, standing in the corridor ahead until the party walks up to it (#118)

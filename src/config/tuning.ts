@@ -257,7 +257,12 @@ export const T = {
   FLOW_GLOW_STEP: 0.5, FLOW_GLOW_SEC: 1,   // the corner's Flow text glows each time the multiplier passes a step of 0.5 (#49)
 
   // --- Dungeon ---
-  BATTLES_PER_FLOOR: 3,
+  BATTLES_PER_FLOOR: 3,           // a boss floor's fights (pack, pack, the boss) and the save's first floor's (floors of rooms, #453)
+  FLOOR_FIGHTS: [3, 4, 5],        // floors of rooms (#453): fights a floor by act (the Shadow Crypt, the Ossuary, the Iron Saint)...
+  FLOOR_FIGHTS_SPREAD: 1,         // ...each floor this many more or fewer at random, never under 2
+  ROOM_ELITE_CHANCE: 0.35,        // a floor has one elite room this often (never the first, never the save's first floor)
+  ROOM_CHEST_CHANCE: 0.15,        // ...a locked chest room
+  ROOM_GOBLIN_CHANCE: 0.1,        // ...a room the loot goblin runs through
   CHECKPOINT_EVERY: 5,
   WALK_SEC: 2,                    // C2 (#279): was 4, the walk to a fight is now this long; after a curio's fight the walk goes on as if half of this had passed (the pack plants at PACK_PLANT_SEC)
   // the floor's door (#178; systems/dungeon.ts): after the last fight (and any curio behind) the walk goes on DOOR_PLANT_SEC,

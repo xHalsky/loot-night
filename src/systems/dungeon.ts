@@ -26,7 +26,7 @@ import { CATHEDRAL_NAME, placeOf } from '../data/floorNames';
 import { isAway } from './autopilot';
 import { askAttention } from '../ui/attention';
 import { zoneRegen } from './positions';
-import { planCurios, approachCurio, walkCurio, updateCurio, curioFloorEnd, battleEnded } from './curios';
+import { planCurios, approachCurio, walkCurio, updateCurio, curioFloorEnd, battleEnded, floorFights, fightRoom, roomDone } from './curios';
 import { FEATURES, CONDITIONS, type PathCard, type FeatureId, type ConditionId } from '../data/routes';
 import { triggerDog } from './pets';
 import { boysSay } from './boys';
@@ -35,7 +35,7 @@ import { partySay, partyNote } from './party';
 import { tpFinish } from './townportal';
 import { noiseAdd } from './noise';
 
-export const isBossBattle = () => { const n = N(); return !n.curioFight && n.floor % T.CHECKPOINT_EVERY === 0 && n.battleIdx === T.BATTLES_PER_FLOOR - 1; };
+export const isBossBattle = () => { const n = N(); return !n.curioFight && n.floor % T.CHECKPOINT_EVERY === 0 && n.battleIdx === floorFights() - 1; };
 
 export function enterDungeon(floor: number) {
   const n = N();
@@ -51,7 +51,7 @@ function startFloor(map: MapKind | 'plain', card?: PathCard, big = false) {
   if (n.feature && FEATURES[n.feature].map) map = FEATURES[n.feature].map!;   // Elite Pack, Goblin Den
   if (n.cond && CONDITIONS[n.cond].map) map = CONDITIONS[n.cond].map!;          // Cursed
   n.floorMap = map; n.battleIdx = 0; n.enemies = []; n.pack = null; n.door = null; n.entry = null; n.phaseT = 0; clearCorpses();
-  n.curio = null; n.curioAt = null; n.curioFight = false; n.curioPlan = []; curioFloorEnd();
+  n.curio = null; n.curioAt = null; n.curioFight = false; n.curioPlan = []; n.rooms = undefined; curioFloorEnd();
   n.deepest = Math.max(n.deepest, n.floor);
   S.g.mapPath[n.floor] = map === 'plain' ? (n.floor % T.CHECKPOINT_EVERY === 0 ? 'boss' : 'plain') : map;   // the dungeon map (#48)
   if (n.run) n.run.deepest = Math.max(n.run.deepest, n.floor);
@@ -65,7 +65,7 @@ function startFloor(map: MapKind | 'plain', card?: PathCard, big = false) {
     rollBattleDrops(n.floor, { count: T.VAULT_DROPS });
     noiseAdd(T.NOISE_VAULT, 'vault');
     toast('Treasure Vault!', '#ff9a4d');
-    n.battleIdx = T.BATTLES_PER_FLOOR; enterBy(big); return;
+    n.battleIdx = floorFights(); enterBy(big); return;
   }
   planCurios();
   if (map === 'cursed') toast('Cursed Floor: your heals do half, every drop is one rarity better.', '#c77dff');
@@ -200,6 +200,7 @@ export function updateDungeon(realDt: number) {
   n.phaseT += dt;
   if (n.phase === 'walk') {   // the walk: WALK_SEC, plus any holds (#189: the loot is yours to take, nobody walks over it)
     if (!n.curioAt && !n.pack && !n.door && n.curioPlan.includes(n.battleIdx)) approachCurio();   // a curio comes into view (#99)
+    if (n.battleIdx > 0 && !n.goblin && n.rooms?.some(r => r.t === 'goblin' && r.gap === n.battleIdx && !r.done)) { spawnGoblin(); roomDone('goblin', n.battleIdx); }   // #453: the goblin's room: he runs through
     const c = n.curioAt, sp = c?.passed ? T.WALK_HURRY_PACE : n.pack ? T.PACK_PACE : n.door ? T.DOOR_PACE : c ? T.CURIO_PACE : T.WALK_PACE;   // on past a curio, up to the door
     n.walkScroll += dt * sp;
     if (n.entry) { n.entry.x -= dt * sp * 0.7; n.entry.shut += dt; if (n.entry.x < T.ENTRY_GONE_X) n.entry = null; }   // the door they came in by, shutting, left behind (#211)
@@ -208,7 +209,7 @@ export function updateDungeon(realDt: number) {
     walkCurio(dt * sp * 0.7);
     if (n.phase !== 'walk') return;   // the party stopped at the curio
     if (n.pack) { walkPack(dt * sp * 0.7, dt); return; }   // the next pack comes up; the fight starts when it is in position (#118)
-    if (n.battleIdx >= T.BATTLES_PER_FLOOR) {   // after the floor's last fight: the walk out to the floor's door (#178)
+    if (n.battleIdx >= floorFights()) {   // after the floor's last fight: the walk out to the floor's door (#178)
       if (n.door) {   // it comes up; at its spot the scroll stops and the party marches out through it
         n.door.x -= dt * sp * 0.7;
         if (n.door.x <= T.DOOR_X) {
@@ -250,7 +251,8 @@ export function updateDungeon(realDt: number) {
       }
       if (!n.goblin && ((cardOn('goblinsScent') && (boss || n.enemies.some(e => e.elite))) || n.floorMap === 'goblin' || chance(T.GOBLIN_CHANCE * (n.goodDog > 0 ? T.GOOD_BOY_GOBLIN : 1)))) { spawnGoblin(); partySay('GOBLIN'); toast('A LOOT GOBLIN!', '#f2b84b'); sfx.goblin(); }
       n.battleIdx++;
-      if (n.battleIdx >= T.BATTLES_PER_FLOOR && cardOn('deepPockets')) rollBattleDrops(n.floor, { count: T.RP_DEEP_POCKETS, at: [ENEMY_SLOTS[MID_SLOT].x + 24] });   // run picks: Deep Pockets (RP7): the floor's last pack leaves one more
+      const fr = fightRoom(n.battleIdx - 1); if (fr) fr.done = true;   // #453: the fight's room is cleared
+      if (n.battleIdx >= floorFights() && cardOn('deepPockets')) rollBattleDrops(n.floor, { count: T.RP_DEEP_POCKETS, at: [ENEMY_SLOTS[MID_SLOT].x + 24] });   // run picks: Deep Pockets (RP7): the floor's last pack leaves one more
       n.phase = 'walk'; n.phaseT = 0; n.linger = T.LOOT_LINGER_SEC;   // the party stays while the loot lies there (#190)
     } else if (r === 'wipe') wipe();
   } else if (n.phase === 'enter') {   // the floor stands still while the party comes in by its door (#210, #211)
@@ -300,7 +302,7 @@ function logBossEnd(res: 'win' | 'wipe') {
  *  (#189: the loot still on the floor drifts on to the left edge; it can be taken mid-fight too). */
 function plantPack() {
   const n = N();
-  spawnBattle(n.floor, isBossBattle(), n.floorMap === 'elite');
+  spawnBattle(n.floor, isBossBattle(), n.rooms ? fightRoom(n.battleIdx)?.t === 'elite' : n.floorMap === 'elite');   // #453: an elite room is the Elite Pack's
   if (isBossBattle()) logBossStart();
   const front = Math.min(...n.enemies.map(e => ENEMY_SLOTS[e.slot]?.x ?? ENEMY_SLOTS[0].x));
   n.pack = { at: T.PACK_ENTER_X - front, front, spot: -1 };

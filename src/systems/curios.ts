@@ -1,6 +1,6 @@
 import { T } from '../config/tuning';
 import { eco } from './plog';
-import { S, N, type CurioState, type PartyBuff } from '../core/state';
+import { S, N, type CurioState, type PartyBuff, type FloorRoom, type RoomType } from '../core/state';
 import { CURIOS, CURIO_BY_ID, CURIO_LINES, TROLL, type CurioDef } from '../data/curios';
 import { heroLabel } from '../data/heroes';
 import { chance, pick, randi, rand } from '../core/rng';
@@ -34,10 +34,29 @@ const firstEver = () => N().floor === 1 && S.g.curiosSeen.length === 0;
 export function planCurios() {
   const n = N();
   n.featureMet = false;
-  if (firstEver()) { n.curioPlan = [1]; return; }   // the locked chest, after the first fight
-  const has = (n.feature && FEATURES[n.feature].curio) || chance(T.CURIO_FLOOR_CHANCE);
-  n.curioPlan = has ? [randi(1, T.BATTLES_PER_FLOOR)] : [];
+  const boss = n.floor % T.CHECKPOINT_EVERY === 0;
+  // floors of rooms (#453; claude/loot-night-floor-rooms.md §1): the fights by act, plus or minus one, never under 2; a boss floor
+  // and the save's first floor keep three (pack, pack, the boss; three packs)
+  const act = Math.min(T.FLOOR_FIGHTS.length - 1, Math.floor((n.floor - 1) / T.CHECKPOINT_EVERY));
+  const fights = boss || firstEver() ? T.BATTLES_PER_FLOOR : Math.max(2, T.FLOOR_FIGHTS[act] + randi(-T.FLOOR_FIGHTS_SPREAD, T.FLOOR_FIGHTS_SPREAD));
+  const rooms: FloorRoom[] = Array.from({ length: fights }, (_, i) => ({ t: boss && i === fights - 1 ? 'boss' : 'pack' }));
+  if (firstEver()) { n.curioPlan = [1]; n.rooms = [rooms[0], { t: 'chest', gap: 1 }, rooms[1], rooms[2]]; return; }   // the locked chest, after the first fight (as before)
+  if (!boss && (n.feature === 'elite' || n.floorMap === 'elite' || chance(T.ROOM_ELITE_CHANCE))) rooms[randi(1, fights - 1)].t = 'elite';   // never the first room
+  const free = Array.from({ length: fights }, (_, i) => i + 1);   // the walks after fight 1..fights (the last: the walk to the door)
+  const take = () => (free.length ? free.splice(randi(0, free.length - 1), 1)[0] : 0);
+  const stops: FloorRoom[] = [];
+  if ((n.feature && FEATURES[n.feature].curio && n.feature !== 'chest') || chance(T.CURIO_FLOOR_CHANCE)) { const g = take(); if (g) stops.push({ t: 'curio', gap: g }); }
+  if (!boss && (n.feature === 'chest' || chance(T.ROOM_CHEST_CHANCE))) { const g = take(); if (g) stops.push({ t: 'chest', gap: g }); }
+  if (!boss && n.floorMap !== 'goblin' && chance(T.ROOM_GOBLIN_CHANCE)) { const g = take(); if (g) stops.push({ t: 'goblin', gap: g }); }
+  n.curioPlan = stops.filter(r => r.t === 'curio' || r.t === 'chest').map(r => r.gap!);
+  n.rooms = rooms.flatMap((r, i) => [r, ...stops.filter(s => s.gap === i + 1)]);
 }
+/** This floor's fights (#453): the rooms' fight count; a floor with no plan (the vault) has the old three. */
+export const floorFights = () => { const r = N().rooms; return r ? r.filter(x => x.t === 'pack' || x.t === 'elite' || x.t === 'boss').length : T.BATTLES_PER_FLOOR; };
+/** The room the next fight is (#453): an elite room's pack is the Elite Pack's. */
+export const fightRoom = (k: number) => N().rooms?.filter(x => x.t === 'pack' || x.t === 'elite' || x.t === 'boss')[k];
+/** A stop on the walk after fight `gap` is done (passed, opened, run through). */
+export function roomDone(t: RoomType, gap: number) { const r = N().rooms?.find(x => x.t === t && x.gap === gap); if (r) r.done = true; }
 
 /** The walk before a planned battle: a curio comes into view (#99). It stands in the corridor, off the right edge. */
 export function approachCurio() {
@@ -45,7 +64,8 @@ export function approachCurio() {
   n.curioPlan = n.curioPlan.filter(i => i !== n.battleIdx);
   const recent = new Set(S.g.curiosSeen.slice(-3));   // avoid repeats within the last few
   const feat = n.feature ? FEATURES[n.feature].curio : undefined;   // the path's feature stands here (#52, 1.5)
-  const def = firstEver() ? CURIO_BY_ID.strongbox   // the first one ever: a locked chest, and its rule (#169, #170)
+  const chestRoom = N().rooms?.some(r => r.t === 'chest' && r.gap === n.battleIdx);   // #453: a chest room is the locked chest
+  const def = firstEver() || chestRoom ? CURIO_BY_ID.strongbox   // the first one ever: a locked chest, and its rule (#169, #170)
     : feat && !n.featureMet ? CURIO_BY_ID[feat] : pick(CURIOS.filter(c => !recent.has(c.id) && !FEATURE_ONLY.has(c.id)));
   if (feat) n.featureMet = true;
   S.g.curiosSeen = [...S.g.curiosSeen, def.id].slice(-6);
@@ -57,7 +77,7 @@ export function walkCurio(dx: number) {
   const n = N(), c = n.curioAt;
   if (!c) return;
   c.x -= dx;
-  if (c.passed) { if (c.x < T.CURIO_GONE_X) n.curioAt = null; return; }
+  if (c.passed) { roomDone('curio', n.battleIdx); roomDone('chest', n.battleIdx); if (c.x < T.CURIO_GONE_X) n.curioAt = null; return; }   // #453: its room is done
   if (c.x <= T.CURIO_STOP_X) startCurio();
 }
 

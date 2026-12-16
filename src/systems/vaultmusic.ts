@@ -10,6 +10,7 @@
 // fade out on the next beat and the drop plays; Judgment starts 1.5 s after the drop.
 import { S } from '../core/state';
 import { T } from '../config/tuning';
+import { floorFights } from './curios';
 
 export type Gains = [number, number, number];
 /** off: no Vault. on: the stems in `gains` play. troll: the Abbot stands (Judgment as now): the Vault runs on silently.
@@ -26,7 +27,7 @@ export function vaultGains(): Gains | null {
   const nextBoss = (n.floor + 1) % T.CHECKPOINT_EVERY === 0;
   if (n.phase === 'mapChoice' && nextBoss) return [T.VAULT_MAP_A, 0, 0];   // "the boss waits below"
   if (n.phase === 'descend' && nextBoss) return [1, 0, 0];                 // the stairs down to him
-  if (n.floor % T.CHECKPOINT_EVERY === 0 && n.battleIdx < T.BATTLES_PER_FLOOR && n.phase !== 'mapChoice' && n.phase !== 'descend' && !n.enemies.some(e => e.boss))   // the boss floor itself (a Treasure Vault's battleIdx is already 3); the boss's pack in the corridor, standing or fallen, ends the Vault
+  if (n.floor % T.CHECKPOINT_EVERY === 0 && n.battleIdx < floorFights() && n.phase !== 'mapChoice' && n.phase !== 'descend' && !n.enemies.some(e => e.boss))   // the boss floor itself (a Treasure Vault's battleIdx is already 3); the boss's pack in the corridor, standing or fallen, ends the Vault
     return [1, n.battleIdx >= 1 ? 1 : 0, n.battleIdx >= 2 ? 1 : 0];
   return null;
 }

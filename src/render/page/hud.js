@@ -15,11 +15,13 @@ const SKILL_NAME = { taunt: 'Taunt', cleave: 'Bash', shield: 'Last Stand', backs
 
 // ---------------------------------------------------------------- corner overlay + portal + buffs
 function cornerOverlay(st, t, hit) {
-  smokeU(0, 0, 104, st.stake ? 44 : 36, 0.66);
-  statusKeep(0, 0, 106, st.stake ? 36 : 28);   // its text and Flow bar (the status row never goes under them)
   const [a, ...rest] = st.where.split(' · ');
+  const ow = Math.max(104, 4 + measure(rest.join(' · '), 'tiny') + 4 + (st.rooms ? st.rooms.length * 10 : 0) + 4);   // #453: as wide as the pips need
+  smokeU(0, 0, ow, st.stake ? 44 : 36, 0.66);
+  statusKeep(0, 0, ow + 2, st.stake ? 36 : 28);   // its text, pips and Flow bar (the status row never goes under them)
   text(a, 4, 4, 'tiny', P.u6, { shadow: P.void });
-  text(rest.join(' · '), 4, 11, 'tiny', P.u5, { shadow: P.void });
+  const lw = text(rest.join(' · '), 4, 11, 'tiny', P.u5, { shadow: P.void });
+  if (st.rooms && st.rooms.length) roomPips(4 + lw + 4, 10, st.rooms);
   const glow = st.flowGlow;
   // Flow is yellow (its own UI-only colour, apart from gold and from Zone's cyan); on a step-up it flashes moon white
   const w = text('Flow x' + st.flow, 4, 19, glow ? 'silkb' : 'tiny', glow ? P.moon : P.flow, glow ? { outline: P.flow } : { shadow: P.void });
@@ -29,6 +31,30 @@ function cornerOverlay(st, t, hit) {
     const sw = text(st.stake, 4, 27, 'tiny', P.u5, { shadow: P.void });
     if (hit) liveHit(2, 25, sw + 4, 9, '', '', st.stakeTip || '');
   }
+}
+// floors of rooms (#453, mock m1): one 7 x 7 pip a room, 10 px apart, then the door; cleared: an s4 dot; here: its icon in moon with a
+// 5 px moon tick under it; next: its icon in its own colour; later: a d3 "?" (a boss floor shows its three). A 1 px void outline round each.
+const PIP = {
+  pack: ['x.....x', '.x...x.', '..x.x..', '...x...', '..x.x..', 'xx...xx', 'x.....x'],       // crossed blades
+  elite: ['x.....x', 'x.xxx.x', '.xxxxx.', '.x.x.x.', '.xxxxx.', '..x.x..', '..xxx..'],      // a horned skull
+  boss: ['.......', 'x..x..x', 'xx.x.xx', 'xxxxxxx', 'xxxxxxx', '.......', '.......'],       // a crown
+  curio: ['...x...', '..x....', '..xx...', '..xx...', '.xxxx..', '..xx...', '.xxxx..'],      // a candle
+  chest: ['.......', '.xxxxx.', 'x.....x', 'xxxxxxx', 'x..x..x', 'x.....x', 'xxxxxxx'],      // a chest
+  goblin: ['..x.x..', '.xxxxx.', 'xx.x.xx', '.xxxxx.', '..xxx..', '.x...x.', '.......'],     // his head
+  '?': ['.xxx...', 'x...x..', '....x..', '...x...', '..x....', '.......', '..x....'],
+  door: ['..xxx..', '.x...x.', 'x.....x', 'x.....x', 'x.....x', 'x.....x', 'xxxxxxx'],      // an arch
+};
+const PIP_COL = { pack: P.u6, elite: P.crimson, boss: P.crimson, curio: P.copper, chest: P.gold, goblin: P.gold, '?': P.d3, door: P.u5 };
+function roomPips(x, y, rooms) {
+  rooms.forEach((r, k) => {
+    const px = x + k * 10;
+    if (r.s === 'done') { for (const [i, j] of [[3, 3], [2, 3], [4, 3], [3, 2], [3, 4]]) putI(px + i, y + j, i === 3 && j === 3 ? P.s4 : P.void); putI(px + 3, y + 3, P.s4); return; }
+    const rows = PIP[r.t] || PIP['?'], col = r.s === 'here' ? P.moon : r.s === 'next' ? PIP_COL[r.t] ?? P.u6 : r.t === 'door' ? P.u5 : PIP_COL[r.t] === undefined ? P.d3 : (r.t === '?' ? P.d3 : PIP_COL[r.t]);
+    const on = (i, j) => rows[j] && rows[j][i] === 'x';
+    for (let j = -1; j <= 7; j++) for (let i = -1; i <= 7; i++) if (!on(i, j) && (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1))) putI(px + i, y + j, P.void);
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (on(i, j)) putI(px + i, y + j, col);
+    if (r.s === 'here') for (let i = 1; i < 6; i++) putI(px + i, y + 9, P.moon);
+  });
 }
 // the Flow bar: an engraved groove filled with flat yellow (palette-exact, no dither), a pale top row
 function flowBar(x, y, w, h, f, glow) {
