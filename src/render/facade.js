@@ -189,7 +189,8 @@ export const PK = {
   },
   /** The tutorial's callout (#194), over the whole frame: { form, title, lines, rect, side, first, noClose, foot }. */
   tut: (o, t) => drawTutLive(o, t),
-  thought: (o, t) => drawThoughtLive(o, t),   // T7: his thoughts (docs/design/thoughts.md)
+  thought: (o, t) => drawThoughtLive(o, t),
+  step: (o, t) => drawStepLive(o, t),   // the onboarding route's step (O1, #457)   // T7: his thoughts (docs/design/thoughts.md)
   thoughtRows: (page) => thoughtRows(page),
   /** The frame rectangle a built coach mark pointed at (lean in's door, slit and eye: they move with the lean). */
   coachRect: (id) => coachTarget(id),

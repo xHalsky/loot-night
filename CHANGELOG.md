@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.323.0 (2026-12-16)
+
+Onboarding O1 (#457): the step's look (`claude/loot-night-onboarding-route.md` §2). Rebuilds the lost O1 (Paweł OK'd the look
+2026-12-14 17:47; `lie` page 3's arrow on the raid's taskbar button, his call 17:46). Nothing is wired yet: O2 does that.
+
+- `PK.step` (`drawStep` in `render/page/small.js`): the stopping thought's checker over the whole frame with a cut-out round each
+  target and a 1 px gold ring outside it, the arrow at the first; one box at the bottom centre in the thought box's look, his thought
+  on top, the gold line on a dark strip at its foot (with its keycap); no thought, only the strip on its frame. No new colours.
+- Verified (§15): the coach canvas is one 640 x 360 layer over the monitor, her panel and the desk, so one mask cuts out targets on
+  all three at once.
+- Stills x2 and x3 in `docs/review/onboarding/` (`test/scripts/step_stills.py`, checks the cut-outs, the checker and the arrows): a
+  do step (`gear`: the item and Dutch's slot), a see step (`listen`), a story page (`lie` p3), three cut-outs on three layers.
+- Found again: the box covers the desk's bottom band (y 270 on), so the phone on the desk sits under it (`phone`, Monday ch. 4, needs
+  the phone raised or the box moved for that step).
+- Look only: seeded sims byte for byte the same.
+
 ## 0.322.0 (2026-12-16)
 
 The floor's condition in the status row (#451, `claude/loot-night-floor-condition-icon.md`; Paweł decided 2026-12-14 10:55). Rebuilds

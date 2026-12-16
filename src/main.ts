@@ -1738,6 +1738,7 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'windupSkill': return live(h => h.act === 'ability' && h.arg === arg) ?? live(h => h.act === 'ability');
     case 'drop': return live(h => h.act === 'lootTake' && h.arg === arg);
     case 'bagItem': return panel(h => h.act === 'bagCell' && h.arg === arg);
+    case 'gearSlot': return panel(h => h.act === 'gearCell' && h.arg === arg);   // a hero's gear slot (O1's gear step)
     case 'paths': return live(h => h.act === 'path');
     case 'skulls': {   // T5 (3.2): the skulls on the card with the most (live.js pathCard2: 3 pips 6 px apart in its top right)
       const ps = N().paths ?? [], d = (i: number) => { const c = ps[i]?.cond; return c ? CONDITIONS[c].danger : 0; };
@@ -1861,7 +1862,9 @@ function drawGhost(hn: NonNullable<ReturnType<typeof tutHint>>) {
   coachCtx.drawImage(fade >= 0.5 ? ghostCopy.sparse : ghostCopy.c, cx - (cell.w >> 1), cy - (cell.h >> 1));
   if (fade < 0.5) { const hand = ptrSprite('gauntletOpen'); coachCtx.drawImage(hand.c, cx - hand.hot[0], cy - hand.hot[1]); }
 }
+let stepPreviewOn = false;   // O1's stills: the preview owns the coach canvas
 function drawCoachScreen() {
+  if (stepPreviewOn) return;
   const g = S.g, now = performance.now(), live = tutCur(), ghost = live ? null : tutGhost(), c = live ?? ghost;   // the ghost: the keycap's 0.15 s flash after the action landed
   const want = letsGoHint() === 2 && PK.ready() && phWas;   // Let's go asks for you (#173): its ring and callout, no close box, clicks go through
   const on0 = want || (!!c && PK.ready() && g.screen === 'night' && !g.paused && !g.howto && !(g.night?.scare) && caughtT(now) < 0 && !inspectOpen);
@@ -2097,6 +2100,17 @@ setEquipFx((hero, from, to) => {
 (window as unknown as Record<string, unknown>).__lnPresent = present;   // for the tests: its cost (#229)   // for the tests (#229): where each visible canvas went, grid px
 (window as unknown as Record<string, unknown>).__lnScale = () => ({ ...presentScale(), ms: presentMs(), fits: fits.n, mqFits: fits.mq, frameFits: fits.frame, frameXY: (x: number, y: number) => frameXY({ clientX: x, clientY: y }), backing: () => (document.getElementById('pixels') as HTMLCanvasElement).toDataURL() });
 (window as unknown as Record<string, unknown>).__lnShakeDx = shakeDx;
+/** O1 (#457): a step drawn over the live frame for the stills (nothing wires it yet): its targets by the callouts' keys. */
+(window as unknown as Record<string, unknown>).__lnStep = {
+  show: (o: Parameters<typeof PK.step>[0] & { targets?: [string, string][] }) => {
+    stepPreviewOn = true; coachCanvas.style.display = 'block';   // shown before it is measured (hidden, it has no size)
+    const rects = o.rects ?? (o.targets ?? []).map(([k, a]) => tutRect(k, a));
+    const r = PK.step({ ...o, rects }, performance.now() / 1000);
+    stepPreviewOn = true; coachCanvas.style.display = 'block'; coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0);
+    return { rect: r.rect, arrow: r.arrow, rows: r.rows, rects };
+  },
+  hide: () => { stepPreviewOn = false; coachCanvas.style.display = 'none'; },
+};
 (window as unknown as Record<string, unknown>).__lnThought = { draw: (o: Parameters<typeof PK.thought>[0]) => PK.thought(o, performance.now() / 1000).canvas.toDataURL(), rows: (p: string) => PK.thoughtRows(p) };   // T7 stills and the fit check, before the box is wired
 (window as unknown as Record<string, unknown>).__lnLapLight = { log: lapLightLog, now: lapLightNow };   // the lap's light (0.256.0), for the tests   // for the tests: the shake's hops (#114)
 (window as unknown as Record<string, unknown>).__lnCaught = () => ({ t: caughtT(performance.now()), ...caughtShot() });   // for the tests

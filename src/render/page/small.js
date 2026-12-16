@@ -439,8 +439,8 @@ function drawMarkLine(toks, x, y, o = {}) {
       const first = o.nudgeOn && !chips.length && o.keyed;
       const r = keyChip(cx, y, t.key, { dy: first ? o.dy : 0, flash: o.flash && o.keyed, muted: o.muted });
       chips.push([cx, y - 2, r[2], 9, t.key]); cx += r[2];
-      if (t.rest) { text(t.rest, cx + 1, y, 'tiny', P.moon); cx += 1 + measure(t.rest, 'tiny'); }
-    } else { text(t.s, cx, y, 'tiny', P.moon); cx += t.w; }
+      if (t.rest) { text(t.rest, cx + 1, y, 'tiny', o.gold ? P.gold : P.moon); cx += 1 + measure(t.rest, 'tiny'); }
+    } else { text(t.s, cx, y, 'tiny', o.gold ? P.gold : P.moon); cx += t.w; }
   });
   return chips;
 }
@@ -617,6 +617,72 @@ function drawThoughtLive(o, t) {
   const c = smCanvas('coach', 640, 360), ctx = c.getContext('2d'); ctx.clearRect(0, 0, 640, 360);
   const d = drawThought(ctx, o, t); usePal(PAL_BASE);
   return { canvas: c, rect: d.rect, rows: d.rows, arrow: d.arrow };
+}
+
+// ---------------------------------------------------------------- the step (the onboarding route O1, #457; claude/loot-night-onboarding-route.md §2)
+// The only way the game teaches: the frame dimmed by the stopping thought's checker with a cut-out round each target (one shared
+// mask across the monitor, her panel and the desk: the coach canvas is the whole frame), a 1 px gold ring outside each cut-out,
+// the gold arrow bobbing at the first; one box at the bottom centre in the thought box's look: his thought on top (optional), the
+// gold line under it on a dark strip (the how, with its keycap). A story page has no gold line; a see step's foot says how to go on.
+// o: { kind: 'do' | 'see' | 'story', page?: string, n?, done?, gold?: string ('Press [1] to ...'), rects: R4[], side?, bt?,
+//      flash?, nudge?, keyed?, t? }
+const STEP_FOOT = 350;   // the box's foot: TH_BOX's (never over her panel)
+function stepBox(o) {
+  const R = TH_BOX, rows = o.page ? thWrap(o.page, R.w - 40).slice(0, 2) : [];
+  const gold = o.gold ? wrapMark(o.gold, R.w - 40).slice(0, 1) : [];
+  const h = rows.length ? R.h : 24;   // no thought: only the gold strip on its frame
+  return { x: R.x, y: STEP_FOOT - h, w: R.w, h, rows, gold };
+}
+function drawStep(ctx, o, t) {
+  const B = stepBox(o), rects = (o.rects || []).filter(Boolean), b = tutBob(o.bt ?? t, o);
+  let place = null;
+  const r = rects[0];
+  if (r) {
+    const want = TUT_DIR[o.side] ? o.side : 'below';
+    for (const s of [want, ...TUT_NEXT[want]]) {
+      const A = tutArrowAt(r, s, 0, o), S = tutArrowSpr(A.dir), box = [A.x - 1 - 3, A.y - 1 - 3, S.w + 8, S.h + 8];
+      if (box[0] >= 0 && box[1] >= 0 && box[0] + box[2] <= 640 && box[1] + box[3] <= 360 && !tutOverlap(box, [B.x, B.y, B.w, B.h])) { place = { side: s, arrow: A, flipped: s !== want }; break; }
+    }
+  }
+  let chips = [];
+  const L = smLayer(640, 360, () => {
+    const cut = rects.map((q) => [q[0] - 1, q[1] - 1, q[2] + 2, q[3] + 2]);
+    const inCut = (i, j) => cut.some((c) => i >= c[0] && j >= c[1] && i < c[0] + c[2] && j < c[1] + c[3]);
+    for (let j = 0; j < 360; j++) for (let i = (j & 1); i < 640; i += 2) if (!inCut(i, j)) putI(i, j, P.void);
+    for (const c of cut) {   // the gold ring, 1 px outside the cut-out, kept inside the frame
+      const x0 = Math.max(0, c[0] - 1), y0 = Math.max(0, c[1] - 1), x1 = Math.min(639, c[0] + c[2]), y1 = Math.min(359, c[1] + c[3]);
+      for (let i = x0; i <= x1; i++) { if (!inCut(i, y0)) putI(i, y0, P.gold); if (!inCut(i, y1)) putI(i, y1, P.gold); }
+      for (let j = y0; j <= y1; j++) { if (!inCut(x0, j)) putI(x0, j, P.gold); if (!inCut(x1, j)) putI(x1, j, P.gold); }
+    }
+    const LN = [P.void, P.u4, P.u6, P.u3, P.void];
+    for (let k = 0; k < 5; k++) frameI(B.x + k, B.y + k, B.w - 2 * k, B.h - 2 * k, LN[k]);
+    const stripH = B.gold.length ? 14 : 0;
+    if (B.rows.length) {
+      rectI(B.x + 5, B.y + 5, B.w - 10, B.h - 10 - stripH, P.moon);   // the paper
+      for (let i = 0; i < 2; i++) for (let x = B.x + 12; x < B.x + B.w - 12; x += 2) putI(x, B.y + 34 + i * 21 - (stripH ? 6 : 0), P.u5);
+      let left = o.n ?? 1e9;
+      B.rows.forEach((l, i) => {
+        const str = left >= l.length + 1 ? l : l.slice(0, Math.max(0, left)); left -= l.length + 1;
+        if (str) text(str, B.x + 18, B.y + 13 + i * 21 - (stripH ? 2 : -4), 'head', P.s2);
+      });
+    }
+    if (B.gold.length) {   // the gold line on a dark strip at the box's foot: the how
+      const sy = B.y + B.h - 5 - stripH;
+      rectI(B.x + 5, sy, B.w - 10, stripH, P.s1);
+      chips = drawMarkLine(B.gold[0], B.x + 14, sy + 5, { keyed: !!o.keyed, flash: o.flash, dy: o.nudge ?? 0, nudgeOn: true, gold: true });
+    }
+    if ((o.kind === 'story' || o.kind === 'see') && o.done && (Math.floor((o.t ?? 0) * 2) & 1) === 0)
+      TH_PLAY.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'x') putI(B.x + B.w - 28 + i, B.y + B.h - 22 + j - (stripH ? 8 : 0), P.s4); }));
+    if (place) { const at = tutShift(place.arrow, b); tutArrow(at.x, at.y, place.arrow.dir); }
+  });
+  ctx.drawImage(L, 0, 0);
+  return { rect: [B.x, B.y, B.w, B.h], chips, arrow: place ? { side: place.side, dir: place.arrow.dir, x: place.arrow.x, y: place.arrow.y } : null, rows: B.rows.length };
+}
+function drawStepLive(o, t) {
+  const c = smCanvas('coach', 640, 360), ctx = c.getContext('2d'); ctx.clearRect(0, 0, 640, 360);
+  const d = drawStep(ctx, o, t); usePal(PAL_BASE);
+  const hits = o.keyed ? d.chips.slice(0, 1).map(([cx, cy, cw, ch, key]) => ({ x: cx - 1, y: cy - 1, w: cw + 2, h: ch + 2, act: 'stepKey', arg: key, tip: '' })) : [];
+  return { canvas: c, rect: d.rect, arrow: d.arrow, rows: d.rows, hits };
 }
 
 // ---------------------------------------------------------------- the record: pause, How to play (#194)
