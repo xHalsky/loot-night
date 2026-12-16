@@ -3,6 +3,36 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.327.0 (2026-12-16, branch wip-floor-rooms)
+
+Flee (#454) and the Halo Shard (#455) (`claude/loot-night-floor-rooms.md` §3, §4; Paweł 2026-12-14 14:34, mocks m1, m3, m4 approved
+14:42). Rebuilds the lost branch work. Words on the plate, the window and the cards are the design chat's; Paweł rewrites them.
+
+- **Flee:** the plate under the corner (dimmed in a boss fight, its tooltip says why; not on the floor map); its window (the RPG holds;
+  0.35 s guard; a click outside and Esc are STAY): "Flee to town?", this floor's finds as bag cells (crimson ring, 8 a row, 3 rows,
+  "+N"), worn ones and "and N g", "Floor 2 comes home with you." (or "Nothing else is in this run yet."), STAY and FLEE, the shard's
+  button when one is held; the grace period's variant ("Nothing is lost yet: you are still learning."). FLEE: the party runs off the
+  left edge, the battle area dithers to dark, the town fades in, the run end card. This floor's items (bag and worn) and gold are left
+  behind, the rest banked, Souls kept, 4 game minutes.
+- **The bag:** the unbanked ring in crimson on this floor's finds, bone on earlier floors'; the item card's line "Found on this floor.
+  Left behind if you flee."
+- **The Halo Shard:** a bag entry (the rare frame, a placeholder broken arc in gold with pale sparks). From Tuesday, `SHARD_DROP` 0.05 a
+  won fight (x3 after an elite or a boss), never a third held. Crushed from the Flee window (or a right-click in the dungeon, which opens
+  it): the town portal's sequence from mid-floor, everything banked. Its card says what it does; in town it does nothing.
+- **The bots:** the good bot flees by the spec's rule, or crushes a shard; the greedy and idle bots never. The sim reports flees, what
+  was left behind and shards.
+- **Not built, flags:** the gold counter's dashes for this floor's gold (the bag's ring only); the shard banks but doesn't sell or
+  salvage yet; the held count is the bag's and the floor's (the Treasury holds no shards); the `bank` Pointer's Flee variant and the
+  shard's passing thought (both forms went with O2: a step for O6, if wanted).
+- Tests: `test/flee.ts` (what's left behind, what comes home, the grace period, the boss, the map, the guard, STAY, the shard, its
+  drops), `test/flee.py` (Chrome x2 and x3: the plate, real clicks, outside and Esc as STAY, the shard's button, a real Flee, dimmed in a
+  boss fight; stills `test/shots/flee/`).
+
+**Sims** (gameplay: the shard's dice shift the seeds). The seeded set: the good and idle bots' numbers the same as 0.326.0 on
+Monday (no shards, no flees); the 3-night run's later nights move with the dice. The week (DAY 0 to 6, seeds 1 to 3): the good bot
+fled 0 times (the rule's three conditions rarely hold together); shards found 0 to 1 a night, about 0.4 on average (the spec's target is
+about one a night: `SHARD_DROP` 0.12 would be the number to try, for Paweł); wipes a night 0.6 -> 0.2 (Tuesday to Sunday, mean of seeds; partly the dice).
+
 ## 0.326.0 (2026-12-16, branch wip-floor-rooms)
 
 The dark by depth (#456, `claude/loot-night-floor-rooms.md` §2; Paweł 2026-12-14 14:34, mock m2 approved 14:42). Look only.
