@@ -12,13 +12,14 @@ import { legendOn, setOn } from '../systems/gear';
 import { on } from '../systems/week';
 import { isWitching } from '../systems/affixes';
 import { blessingTip } from './tips';
+import { CONDITION_TEXT } from '../data/routes';
 import { tiredLines, zoneLines as zoneWords, witchingLines } from './statusWords';
 
 /** The status row (#430, docs/design/status-row.md): every state that changes the game, as a square icon with a tooltip that
  *  names it, says what it does and how long is left. Two groups, AOJ (the party and the run) then real life (the desk); the
  *  order inside each is fixed by kind (never by when it started). At most STATUS_CAP: past that the last slot is "+N", whose
  *  tooltip names each hidden entry and its line. Every line is checked against its rule (battle.ts, loot.ts, tired.ts, ...). */
-export type StatusEntry = { icon?: string; picon?: string; run?: boolean; label: string; bad?: boolean; sweep?: number; tip: string; group: 'aoj' | 'rl'; more?: number };
+export type StatusEntry = { icon?: string; picon?: string; run?: boolean; cond?: boolean; label: string; bad?: boolean; sweep?: number; tip: string; group: 'aoj' | 'rl'; more?: number };
 export const STATUS_CAP = 12;
 const pc = (v: number) => `${Math.round(Math.abs(v) * 100)}%`;
 /** The time under an icon: seconds, minutes past 99 s (it must fit the 13 px well). */
@@ -30,6 +31,12 @@ export function statusList(): StatusEntry[] {
     to.push({ icon, label: secLabel(left), bad, sweep: max ? Math.min(1, Math.max(0, 1 - left / max)) : undefined, tip: tip(...(lines as [string, ...string[]]), sLeft(left)), group: to === aoj ? 'aoj' : 'rl' });
   const K = heroLabel('knight'), R = heroLabel('rogue');
   // ---- AOJ: the party and the run
+  // the floor's condition (#451, claude/loot-night-floor-condition-icon.md): its map icon on an iron plaque, pinned to the corner
+  // slot, never folded; the path card's own lines (one source, CONDITION_TEXT). Not on the floor map or the stair.
+  if (n.location === 'dungeon' && n.cond && n.phase !== 'mapChoice' && n.phase !== 'descend') {
+    const c = CONDITION_TEXT[n.cond];
+    aoj.push({ picon: n.cond, cond: true, label: 'floor', group: 'aoj', tip: tip(c.name, `+ ${c.pays}.`, `- ${c.cost}.`, 'Until the next floor.') });
+  }
   const counts = new Map<string, number>();
   for (const b of n.run?.blessings ?? []) counts.set(b, (counts.get(b) ?? 0) + 1);
   for (const [id, k] of counts) { const d = BLESSINGS[id as BlessingId]; aoj.push({ picon: d.icon, run: true, label: k > 1 ? `x${k}` : 'run', tip: `${blessingTip(id as BlessingId, k)}\nUntil this run ends.`, group: 'aoj' }); }
@@ -78,7 +85,7 @@ export function statusList(): StatusEntry[] {
 /** At most STATUS_CAP: the last slot becomes "+N", naming each hidden entry and its first line (nothing dropped silently). */
 export function capStatus(all: StatusEntry[]): StatusEntry[] {
   if (all.length <= STATUS_CAP) return all;
-  const shown = all.slice(0, STATUS_CAP - 1), hid = all.slice(STATUS_CAP - 1);
+  const shown = all.slice(0, STATUS_CAP - 1), hid = all.slice(STATUS_CAP - 1);   // the floor's plaque is first: never hidden
   const lines = hid.map(e => { const [t, l] = e.tip.split('\n'); return `${t}: ${l ?? ''}`.trim(); });
   return [...shown, { label: '', more: hid.length, group: hid[0].group, tip: tip(`${hid.length} more`, ...lines) }];
 }

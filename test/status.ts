@@ -98,5 +98,28 @@ const desk = readFileSync(new URL('../src/render/deskView.ts', import.meta.url),
 ok(desk.includes("case 'tired': return tip(...tiredLines());") && desk.includes("case 'zone': return tip(...zoneLines());") && desk.includes("case 'witching': return tip(...witchingLines());"),
   "the YOU card's Tired, Zone and Witching tooltips are the row's words (render/statusWords.ts)");
 
+// the floor's condition (#451): its plaque pinned first, the path card's lines, gone off the floor; never folded
+{
+  const { CONDITION_TEXT } = await import('../src/data/routes');
+  clear(); const keep = { location: n.location, cond: n.cond, phase: n.phase };
+  Object.assign(n, { location: 'dungeon', cond: null, phase: 'battle' });
+  ok(!statusList().some(e => e.cond), 'a plain floor: no plaque');
+  for (const c of Object.keys(CONDITION_TEXT) as (keyof typeof CONDITION_TEXT)[]) {
+    n.cond = c; const L = statusList(), e = L[0], C = CONDITION_TEXT[c], lines = e?.tip.split('\n') ?? [];
+    ok(!!e?.cond && e.picon === c && e.label === 'floor' && e.group === 'aoj' && lines[0] === C.name && lines[1] === `+ ${C.pays}.` && lines[2] === `- ${C.cost}.` && lastLine(e) === 'Until the next floor.',
+      `${C.name}: the plaque first, the path card's lines, "Until the next floor."`);
+  }
+  n.phase = 'mapChoice'; ok(!statusList().some(e => e.cond), 'on the floor map: no plaque');
+  n.phase = 'descend'; ok(!statusList().some(e => e.cond), 'on the stair: no plaque');
+  n.phase = 'battle'; n.location = 'town'; ok(!statusList().some(e => e.cond), 'in town: no plaque'); n.location = 'dungeon';
+  n.lastStand = 5; n.taunt = 3; n.ward = 3; n.smoke = 3; n.heist = 3; n.sanctuary = 3; n.goodDog = 5; n.guilt = 5; n.boost = 5; n.headset = true; n.wired = true;
+  n.partyBuffs = [{ name: 'A', dmg: 0.1, t: 5, max: 9 }, { name: 'B', dmg: 0.1, t: 5, max: 9 }, { name: 'C', dmg: 0.1, t: 5, max: 9 }] as any;
+  const L = statusList();
+  ok(L.length === STATUS_CAP && L[0].cond === true && !!L[L.length - 1].more, `12 and more: the plaque stays first, "+N" folds the others (${L[L.length - 1].more})`);
+  const hud = readFileSync('src/render/page/hud.js', 'utf8');
+  ok(hud.includes('if (list[0] && list[0].cond) k = Math.max(k, 2);'), "the renderer's fold never takes the plaque");
+  Object.assign(n, keep); clear();
+}
+
 console.log(fail ? `${fail} FAILED of ${checks}` : `all ${checks} checks passed`);
 process.exit(fail ? 1 : 0);

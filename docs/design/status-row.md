@@ -53,6 +53,7 @@ fixed by kind (as listed), never by when it started, so icons don't shuffle.
 
 | Entry | When | Under it | Frame |
 |---|---|---|---|
+| **Floor condition** (#451, `claude/loot-night-floor-condition-icon.md`) | the floor has a condition (generated, the boss floor's, Cursed from a map); not on the floor map or the stair, not in town | "floor" | the iron plaque: 15 x 15, a stone (s5) ring with its 4 corner pixels cut round the well, the well's frame void, an s6 rivet in each of its corners (my call). Its map icon (PICON). **Pinned to the corner slot**, never folded into "+N" (the rules' cap and the renderer's fold both keep it). Tooltip: the name, the path card's lines (`CONDITION_TEXT`, one source) with the map card's bullets (moss +, crimson -; "+ " and "- " lines in a tooltip string), "Until the next floor." Kept the path card's order, pays then costs (the spec listed the cost first: a flag) |
 | Run blessings | as built | "run", "x2" | dashed moss |
 | Last Stand, Taunt, Ward | as built | seconds | green |
 | **Smoke Bomb** (new) | `n.smoke > 0` | seconds | green |

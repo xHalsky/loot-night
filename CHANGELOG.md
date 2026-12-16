@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.322.0 (2026-12-16)
+
+The floor's condition in the status row (#451, `claude/loot-night-floor-condition-icon.md`; Paweł decided 2026-12-14 10:55). Rebuilds
+the lost 0.324.0.
+
+- On a condition floor its map icon sits on a 15 x 15 iron plaque (option A): a stone ring with its corners cut, the well's frame in
+  void, a rivet in each corner (my call: s6, the stone's light step). "floor" under it. Pinned to the corner slot, never folded into
+  "+N" (the rules' cap of 12 and the renderer's fold).
+- Tooltip: the name, the path card's lines from one source (`CONDITION_TEXT`) with the map card's bullets (moss +, crimson -), then
+  "Until the next floor." A tooltip string's "+ " and "- " lines now draw as those bullets on the RPG's card. **Flag:** the path
+  card's order (what it pays, then what it costs); the spec listed the cost first.
+- Where: the dungeon (fight, walk, curio, the door); not on the floor map or the stair; not in town; Excel hides the row.
+- `test/status.ts` (each condition, plain floor, map, stair, town, the cap), `test/condrow.py` x2 and x3 (the ring's pixels, the
+  real mouse's tooltip with its bullets, 15 states, a curio card, a boss winding up, the map). Stills `test/shots/status/cond_*`.
+- View only: seeded sims byte for byte the same as 0.318.0.
+
 ## 0.321.0 (2026-12-16)
 
 Noise N4 (#448): her first line at your door names why she came (`claude/loot-night-noise.md` §3).

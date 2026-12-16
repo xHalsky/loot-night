@@ -2045,7 +2045,7 @@ function realTip(): TipModel | null {
 }
 let lastRpgTip: RpgTip | null = null;   // for the tests (#206)
 /** A tooltip string as the RPG card's lines: the title as its head, the rest plain. */
-function cardLines(s: string): [string, string][] { const p = tipParts(s); return [...(p.title ? [['h', p.title] as [string, string]] : []), ...p.lines.map((l, k) => [k < p.lines.length - 1 ? 'p' : 'b', l] as [string, string])]; }
+function cardLines(s: string): [string, string][] { const p = tipParts(s); return [...(p.title ? [['h', p.title] as [string, string]] : []), ...p.lines.map((l, k) => (/^[+-] /.test(l) ? [l[0], l.slice(2)] : [k < p.lines.length - 1 ? 'p' : 'b', l]) as [string, string])]; }   // "+ " and "- ": the map card's moss and crimson bullets (#451)
 function rpgTipNow(): RpgTip | null {
   const k = hover.key;
   if (k && hover.src === 'rpg' && /^(bag|gear):/.test(k)) {   // an item (#206): the RPG's card, not the old DOM box

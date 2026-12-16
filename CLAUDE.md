@@ -100,6 +100,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/cardband.py [cards]  # RP8, the brief's way: the card bot forcing one card on its own nights (FORCE_CARD; noisy: nights drift apart)
     python3 test/scripts/rp_stills.py [2 3]  # run picks in Chrome: the bar filling, PICK, PICK x3, the cards (R pressed for real), a loud card, a relic choice (test/shots/rp/); checks R opens the cards and nothing else
     npx tsx test/status.ts           # the status row (#430): every entry on and off, its group, its tooltip's last line (how long), the fixed order, the cap of 12 and "+N", numbers at draw time, never the easing, the YOU card's words
+    python3 test/condrow.py          # the floor's condition plaque in the status row (#451) in Chrome at x2 and x3: each condition, the ring, the real mouse's tooltip, pinned, the map
     python3 test/status.py           # the status row in Chrome (ZK=3 for x3): nothing covered (a boss winding up, a curio card), every state an icon or in "+N", the real mouse's hover, Excel hides it, the Pointer once
     python3 test/scripts/status_stills.py [k] [modes]  # the row's layouts (A, C, A2) with 3, 7 and 12+ states over a boss and a curio card, AOJ only, real life only (test/shots/status/)
     python3 test/scripts/status_gif.py  # the row in a fight: icons coming and going, a GIF at x2 (test/shots/status/row_fight_x2.gif)

@@ -99,10 +99,16 @@ function statusSlots(list, o = {}) {
 }
 function statusWell(b, x, y, t) {
   shadowU(x, y, 13, 13, { k: 0.5, r: 2, dx: 1, dy: 1 });
+  if (b.cond) {   // the floor's condition (#451): an iron plaque round the well, 15 x 15, stone, its 4 corner pixels cut
+    for (let j = 0; j < 15; j++) for (let i = 0; i < 15; i++) {
+      const ex = i === 0 || i === 14, ey = j === 0 || j === 14; if ((ex || ey) && !(ex && ey)) putI(x - 1 + i, y - 1 + j, P.s5);
+    }
+  }
   wellU(x, y, 13, 13, { v: 0.1 });
   if (b.more) { frameI(x, y, 13, 13, P.u4); text(`+${b.more}`, x + 7, y + 4, 'tiny', P.u6, { align: 'c', shadow: P.void }); return; }
-  frameI(x, y, 13, 13, b.bad ? P.crimson : P.g5);
+  frameI(x, y, 13, 13, b.cond ? P.void : b.bad ? P.crimson : P.g5);
   if (b.picon) sprite(x + 1, y + 1, PICON[b.picon]); else icon(b.icon, x + 1, y + 1, { shadow: false });
+  if (b.cond) for (const [dx, dy] of [[0, 0], [12, 0], [0, 12], [12, 12]]) putI(x + dx, y + dy, P.s6);   // a rivet in each corner (my call: the stone's light step)
   // a run blessing: the frame is dashed (lasts until the run ends, like the unbanked mark in the bag)
   if (b.run) for (let k = 0; k < 13; k++) if (k & 1) { putI(x + k, y, P.g1); putI(x + k, y + 12, P.g1); putI(x, y + k, P.g1); putI(x + 12, y + k, P.g1); }
   if (b.flash) frameI(x - 1, y - 1, 15, 15, P.g6);
@@ -112,6 +118,7 @@ function statusWell(b, x, y, t) {
 /** Folds every entry from the k-th on into one "+N" well, whose tooltip names each one and its first line (nothing is
  *  dropped without a sign). The rules' cap of 12 is made the same way (rpgView capStatus); this one runs when the room is short. */
 function statusFold(list, k) {
+  if (list[0] && list[0].cond) k = Math.max(k, 2);   // the floor's plaque (#451) is pinned: never the one folded
   const shown = list.slice(0, Math.max(0, k - 1)), hid = list.slice(Math.max(0, k - 1)), lines = [];
   for (const e of hid) { const [t, ...ls] = e.tip.split('\n'); if (e.more) lines.push(...ls); else lines.push(ls[0] ? `${t}: ${ls[0]}` : t); }
   const n = hid.reduce((a, e) => a + (e.more || 1), 0);
