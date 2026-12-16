@@ -88,6 +88,9 @@ async def main():
                     bump('page_errors', f'driver: {e}')
                 await pg.wait_for_timeout(150)
                 if await ev('g.paused'): await go('resume')
+                # O2 (#458): a do step ends only when it is done; a random player rarely does it, so after 4 s it is done for him
+                if await ev("(() => { const c = L.tut && L.tut.cur(); return !!c && c.kind === 'do' && c.t > 4 })()"): await ev("L.tut.did(L.tut.cur().id); 0")
+                if await ev("(() => { const c = L.tut && L.tut.cur(); return !!c && c.kind !== 'do' && c.t > 4 })()"): await ev("L.tut.close(); 0")
                 if i > steps * 0.7 and i % 6 == 0: await go('dbgClock')   # push the night to its end: results, morning, stars
                 scr = await ev('g.screen')
                 seen_screens.add(scr)
