@@ -48,7 +48,7 @@ walk('src');
 const NEVER = /\b(gave me|gave you|lets me|let me|let you|allow\w*|permission|curfew|grounded|not allowed|warden|her rules|my rules|won't let|she makes me|in trouble|the boss|ball and chain|mine)\b/i;
 /** Reviewed: about something else. [file, word, a piece of the string, why] */
 const OTHER: [RegExp, RegExp, string][] = [
-  [/party\.gen\.ts|content\.ts|townchat\.ts|curios\.ts/, /^(mine|the boss)$/i, "the boys' and the town's loot talk, the RPG's boss"],
+  [/party\.gen\.ts|content\.ts|townchat\.ts|curios\.ts|shouts\.ts/, /^(mine|the boss)$/i, "the boys' and the town's loot talk, his loot shout, the RPG's boss"],
   [/heroes\.ts|tutorial\.ts|main\.ts|paths\.js|rpgView\.ts|battle\.ts|dungeon\.ts|small\.js|interrupts\.ts|lapsit\.ts|flee\.ts|itemCard\.ts|shard\.ts/, /^the boss$/i, "the RPG's boss, or his work boss on the phone"],
   [/prologue\.ts/, /^let me$/i, 'her "Let me guess.": no permission in it'],
 ];

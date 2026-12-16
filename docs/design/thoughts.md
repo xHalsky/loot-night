@@ -76,6 +76,8 @@ Everything he says or thinks: thoughts, his answer pills, his texts.
   allowed, warden, her rules, my rules, she won't let, she makes me, in trouble, the boss, ball and chain, mine (her
   about him)*. "The allowance" is a design name only (docs and code). `npx tsx test/thought.ts` lints every player
   string; the hits that need Paweł's word are listed in it as known, not rewritten (decisions log, T7 build notes).
+  The lint matches the words anywhere, so lines about something else are reviewed and listed in it: "mine" in the boys'
+  and the town's loot talk and in his loot shout ("MINE. ALL MINE!", about the vault), "the boss" for the RPG's boss.
 
 ## 4. The lines (`src/data/tutorial.ts`)
 

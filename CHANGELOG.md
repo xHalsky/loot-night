@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.328.0 (2026-12-16)
+
+The floor-rooms branch merged into main (0.326.0 the dark by depth, 0.327.0 Flee and the Halo Shard), and two of Paweł's calls
+on it (2026-12-16 14:47).
+
+- **The Halo Shard drops more often** (#455): `SHARD_DROP` 0.05 to 0.12 a won fight (Paweł). Before, the good bot found about
+  0.4 a night against the spec's "about one". Sims (good and idle, seeds 1 to 3, one night): byte for byte the same (Monday
+  drops none). 3 nights, seed 1: the dice drift from Tuesday on (good: depth 7 to 6, Souls in 169 to 144; idle: shards held 1
+  to 2, depth 3 to 4, Souls in 58 to 117). The 7-night campaigns are below.
+- **His vault shout is "MINE. ALL MINE!" again** (#447): 0.320.0 swapped it for "JACKPOT!" because the word lint matched
+  "mine". The rule bans her saying "mine" about him (her guardrail 11, thoughts.md §3), not his loot shout: the lint now lists
+  `data/shouts.ts` with the boys' and the town's loot talk as reviewed (`test/thought.ts`).
+
 ## 0.327.0 (2026-12-16, branch wip-floor-rooms)
 
 Flee (#454) and the Halo Shard (#455) (`claude/loot-night-floor-rooms.md` §3, §4; Paweł 2026-12-14 14:34, mocks m1, m3, m4 approved
