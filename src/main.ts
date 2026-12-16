@@ -1867,7 +1867,7 @@ function drawCoachScreen() {
   if (stepPreviewOn) return;
   const g = S.g, now = performance.now(), live = tutCur(), ghost = live ? null : tutGhost(), c = live ?? ghost;   // the ghost: the keycap's 0.15 s flash after the action landed
   const want = letsGoHint() === 2 && PK.ready() && phWas;   // Let's go asks for you (#173): its ring and callout, no close box, clicks go through
-  const on0 = want || (!!c && PK.ready() && g.screen === 'night' && !g.paused && !g.howto && !(g.night?.scare) && caughtT(now) < 0 && !inspectOpen);
+  const on0 = want || (!!c && PK.ready() && g.screen === 'night' && !g.paused && !g.howto && !(g.night?.scare) && caughtT(now) < 0 && !inspectOpen && !tutorialBlocked());   // O2: under a scene the step waits, not drawn
   if (on0) coachCanvas.style.display = 'block';   // shown before it is measured (hidden, it has no size)
   const go = want ? letsGoRect() : null;
   const hn = !c && !go ? tutHint() : null;   // a hint (#302): the thing itself blinks gold, no callout, no arrow; clicks go through (pointer-events: none)
@@ -1877,33 +1877,52 @@ function drawCoachScreen() {
   coachCanvas.style.display = on ? 'block' : 'none';
   if (!on) { coachHits = []; tutRectNow = null; return; }
   if (now - coachAt < 66) return; coachAt = now;   // drawn at 15 fps: the arrow's bob is a whole pixel a step (T4, #268)
-  let r;
-  if (go) { const d = TUT.letsgo; r = PK.tut({ form: 'lesson', title: d.title, lines: [d.body], rect: go, side: d.side ?? 'right', anchor: d.anchor, noClose: true, foot: 'Nothing else answers until you do.', ...ARROW_O }, now / 1000); tutRectNow = null; }
-  else if (c!.def.form === 'thought') {   // T7: his thought, the opener's window in Graphite (docs/design/thoughts.md)
-    const d = c!.def, pg = tutPage()!, pages = tutLines(c!.id), page = pages[Math.min(pg.page, pages.length - 1)] ?? '', stop = d.weight === 'stop';
-    const rect = d.target ? tutRect(d.target, c!.arg) : null;
-    tutRectNow = null; tutTargetSeen(!d.target || !!rect);
-    const typed = stop ? Math.min(page.length, pg.typed) : page.length;   // a passing thought shows whole: no typing to wait on
-    if (stop) talkTick(page, typed, T.THOUGHT_VOICE, now / 1000, T.THOUGHT_VOL);   // his blip: lower and softer than hers (placeholder until Pawel's sound)
-    const r2 = PK.thought({ weight: stop ? 'stop' : 'pass', page, n: typed, done: typed >= page.length, t: now / 1000, rect, side: d.side ?? 'below', bt: c!.t }, now / 1000);
-    coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r2.canvas, 0, 0);
-    const [bx, by, bw, bh] = r2.rect;
-    coachHits = stop ? [{ x: 0, y: 0, w: 640, h: 360, act: 'tutGot', arg: '', tip: '' }] : [{ x: bx, y: by, w: bw, h: bh, act: 'tutBody', arg: '', tip: '' }];   // no buttons: a click anywhere goes on; a passing one is clicked away (after the guard, #387)
-    lastTut = { id: c!.id, rect: r2.rect, arrow: r2.arrow, target: rect };
-    setTutArrow(r2.arrow ? r2.arrow.side : 'none');
-    return;
-  }
+  // O2 (#458): every step in one look (PK.step): the dim with its target cut out and ringed, the box at the bottom centre
+  const stepOf = (kind: 'do' | 'see' | 'story', page: string | undefined, gold: string | undefined, rects: (R4 | null)[], side: string | undefined, bt: number, extra: { keyed?: boolean; n?: number; done?: boolean } = {}) =>
+    PK.step({ kind, page, gold, rects, side, bt, t: now / 1000, nudge: tutNudgeY(), flash: !!ghost, ...extra }, now / 1000);
+  let r: ReturnType<typeof PK.step>, rects: (R4 | null)[] = [];
+  if (go) { const d = TUT.letsgo; rects = [go]; r = stepOf('do', undefined, d.body, rects, d.side ?? 'right', now / 1000); }
   else {
-    const d = c!.def, rect = d.target ? tutRect(d.target, c!.arg) : null;
-    tutRectNow = rect; tutTargetSeen(!!rect);
-    const lines = tutLines(c!.id), keyed = d.form === 'lesson' && !!d.key && /\[[^\]]+\]/.test(lines.join(' '));
-    r = PK.tut({ form: d.form, title: c!.title, lines, rect, side: d.dir ? DIR_SIDE[d.dir] : d.side, anchor: d.anchor, first: c!.first, bt: c!.t, keyed, nudge: tutNudgeY(), help: tutHelp(), flash: !!ghost, keep: !!d.keepOnClick, ...ARROW_O }, now / 1000);
+    const d = c!.def, kind = (c as { kind: 'do' | 'see' | 'story' }).kind, lines = tutLines(c!.id);
+    rects = d.target ? [tutRect(d.target, c!.arg)] : [];
+    tutTargetSeen(!d.target || !!rects[0]);
+    if (kind === 'do') {
+      const keyed = !!d.key && /\[[^\]]+\]/.test(lines.join(' '));
+      r = stepOf('do', undefined, lines.join(' '), rects, d.dir ? DIR_SIDE[d.dir] : d.side, c!.t, { keyed });
+    } else {
+      const pg = tutPage()!, page = lines[Math.min(pg.page, lines.length - 1)] ?? '', typed = Math.min(page.length, pg.typed);
+      if (d.form === 'thought') talkTick(page, typed, T.THOUGHT_VOICE, now / 1000, T.THOUGHT_VOL);   // his blip as it types
+      r = stepOf(kind, page, undefined, rects, d.side ?? 'below', c!.t, { n: typed, done: typed >= page.length });
+    }
   }
-  coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0); coachHits = go ? [] : r.hits;
-  lastTut = { id: go ? 'letsgo' : c!.id, rect: r.rect, arrow: r.arrow, target: go ?? tutRectNow };
-  const a = r.arrow;   // dev panel: where the arrow went, and whether it had to flip off the side asked for
-  setTutArrow(a ? `${a.side}${a.flipped ? ' (flipped)' : ''}${a.fits ? '' : ' (no room!)'}` : 'none');
+  tutRectNow = null; tutRectsNow = go ? [] : rects.filter((x): x is R4 => !!x);
+  coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0);
+  const kindNow = go ? 'do' : (c as { kind: string }).kind;
+  coachHits = go ? [] : kindNow === 'do' ? r.hits : [{ x: 0, y: 0, w: 640, h: 360, act: 'tutGot', arg: '', tip: '' }];   // a see step or a story page: a click anywhere goes on
+  lastTut = { id: go ? 'letsgo' : c!.id, rect: r.rect, arrow: r.arrow, target: rects[0] ?? null };
+  setTutArrow(r.arrow ? r.arrow.side : 'none');
 }
+/** O2 (#458): a do step takes input only on its targets (and its keycap): any other click or key nudges the keycap and
+ *  reaches nothing. Esc still opens the pause; the debug panel is never caught. */
+let tutRectsNow: R4[] = [];
+const stepDoUp = () => { const c = tutCur(); return !!c && c.kind === 'do' && coachCanvas.style.display === 'block' && !S.g.paused; };
+const inStepTarget = (ev: PointerEvent | MouseEvent) => { const [x, y] = smXY(coachCanvas, ev as PointerEvent); return tutRectsNow.some(([rx, ry, rw, rh]) => x >= rx - 1 && y >= ry - 1 && x < rx + rw + 1 && y < ry + rh + 1); };
+const swallowOffTarget = (ev: PointerEvent | MouseEvent) => {
+  if (!stepDoUp() || (ev.target as HTMLElement).closest?.('#debug')) return;
+  if (coachHits.length && smHitAt(coachHits, ...smXY(coachCanvas, ev as PointerEvent))) return;   // the keycap: its own handler
+  if (!tutRectsNow.length || inStepTarget(ev)) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+  if (ev.type === 'pointerdown') { tutWrong('click off target'); coachAt = 0; }
+};
+for (const t of ['pointerdown', 'pointerup', 'click', 'contextmenu', 'wheel'] as const) window.addEventListener(t, swallowOffTarget as EventListener, { capture: true, passive: false });
+window.addEventListener('keydown', ev => {
+  if (!stepDoUp() || ev.key === 'Escape' || (ev.target as HTMLElement).closest?.('#debug')) return;
+  const c = tutCur()!, want = c.def.key;
+  if (!want || want === '*' || c.id === 'cover') return;   // no key named (or typing is the step): keys go through
+  const k = ev.key === ' ' ? 'Space' : ev.key.length === 1 ? ev.key.toUpperCase() : ev.key;
+  if (k.toUpperCase() === want.toUpperCase()) return;
+  ev.preventDefault(); ev.stopImmediatePropagation(); if (!ev.repeat) { tutWrong('key ' + k); coachAt = 0; }
+}, true);
 // a control under the pointer: the cursor is a hand, so a click visibly lands (P4, #283)
 let coachTipOn = false;
 window.addEventListener('pointermove', ev => {
@@ -1942,8 +1961,8 @@ layerDefs([
   { id: 'energy-break', esc: 'close', what: 'the Goblin Fuel scene (drawer, can, toss)', up: () => nightNow()?.game?.kind === 'monster', end: escEnd('cancelMonster') },
   { id: 'cuddle-break', esc: 'close', what: 'the cuddle break', up: () => nightNow()?.game?.kind === 'cuddle', end: escEnd('cuddleQuit') },
   { id: 'inspect', esc: 'safe', what: 'the Goblin Fuel inspect window: Esc is Later', up: () => inspectOpen && !S.g.paused, end: escEnd('inspectClose') },
-  { id: 'lesson', esc: 'close', what: 'a Lesson: Esc skips it, as its X', up: () => { const c = tutCur(); return !!c && c.def.form === 'lesson' && coachCanvas.style.display === 'block' && !S.g.paused; }, end: () => { sfx.click(); tutClose(); } },
-  { id: 'thought', esc: 'safe', what: 'a stopping thought (T7): Esc closes it, as its last page would', up: () => tutHolds() && !S.g.paused, end: () => { sfx.click(); tutGot(true); } },
+  // O2 (#458): a do step has no close: Esc falls through to the pause menu, opened over it
+  { id: 'thought', esc: 'safe', what: 'a see step or a story page (O2): Esc ends it, as its last click would', up: () => tutHolds() && !S.g.paused, end: () => { sfx.click(); tutGot(true); } },
   // a passing thought (T7) is ambient, as a Pointer: Esc passes it by
   { id: 'photo', esc: 'close', what: 'her photo window', up: () => !!nightNow()?.photo, end: () => closePhoto() },
   { id: 'lets-go', esc: 'safe', what: "the boys' chat: Let's go", up: () => S.g.screen === 'night' && S.g.howto && !S.g.paused, end: () => { if (S.g.voice) voiceOk(); else actions.howtoClose(''); } },
@@ -1980,6 +1999,7 @@ window.addEventListener('pointerdown', ev => {
   if (!h.act) { tutDead('hit ' + (h.arg || 'frame')); coachAt = 0; return; }
   if (h.act === 'tutBody') { if (tutBody()) sfx.click(); coachAt = 0; return; }   // #387: the guard's click does nothing, and makes no sound
   if (h.act === 'tutWrong') { tutWrong(h.arg || 'body'); coachAt = 0; return; }   // no click sound: the nudge has its own tick
+  if (h.act === 'stepKey') { tutKeycapPressed(); sfx.click(); pressKey(h.arg); coachAt = 0; return; }   // O2: the keycap does what its key does
   sfx.click(); actions[h.act]?.(h.arg ?? ''); coachAt = 0;
 }, true);
 setTutNudgeSound(() => sfx.tick());

@@ -72,7 +72,10 @@ tutTests({
   cans: { done: () => N().cansHidden, valid: () => ['hall', 'handle'].includes(N().visit.stage) && cansInSight() },
   call: { done: () => { const g = N().game; return !(g?.kind === 'phone' && g.app === 'friends') || (g.beat ?? 0) > 0; } },
   tease: { done: () => !!N().visit.result, valid: () => N().visit.kind === 'tease' && N().visit.stage === 'in' },
-  comebed: { valid: () => { const v = N().visit; return v.kind === 'tease' && !!v.bed && v.stage === 'in' && !v.result; } },
+  // O2: were Pointers, done steps now
+  zone: { mark: () => zoneMove.seq, done: c => zoneMove.seq > c.mark },
+  shop: { done: () => N().game?.kind === 'phone' && (N().game as { app?: string }).app === 'shop' },
+  comebed: { done: () => !!N().visit.result, valid: () => { const v = N().visit; return v.kind === 'tease' && !!v.bed && v.stage === 'in' && !v.result; } },
   lap: { done: () => (N().visit.chat?.asked ?? 0) > 0, valid: () => onLap() },
   towel: { done: () => N().pre?.id === 'towel', valid: () => N().herAsk?.kind === 'towel' || N().pre?.id === 'towel' },
 });
