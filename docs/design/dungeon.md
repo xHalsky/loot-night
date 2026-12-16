@@ -25,8 +25,17 @@ save from before the cast loads with the new names.
 Stats: HP, attack, armor, speed, crit, luck; level and XP; six gear slots (weapon, helm, armor, boots,
 ring, trinket). Old saves are renamed on load.
 
-**Floors** (#52, 1.3). Endless. A floor is walk, encounter, walk, encounter, walk, encounter, then the floor end
-(`BATTLES_PER_FLOOR`, 3). Every `CHECKPOINT_EVERY` (5th) floor is a boss floor: two encounters, then the boss. Its music is the Vault (#246, [screen.md](screen.md), Audio): it starts at the "boss waits below" map, a stem joins as each
+**Floors** (#52, 1.3). Endless. **A floor is a corridor of rooms** (#453, 0.325.0; `claude/loot-night-floor-rooms.md` §1; Paweł
+2026-12-14 13:50 and 14:34: floors get longer by act and have a shape; Darkest Dungeon's going deeper), walked left to right, then
+the door. A fight room is one encounter; a stop is one thing on the walk after a fight (never before the first). Fights a floor by
+act (`FLOOR_FIGHTS` [3, 4, 5]: the Shadow Crypt, the Ossuary, the Iron Saint), each floor `FLOOR_FIGHTS_SPREAD` 1 more or fewer at
+random, never under 2. Room types, all existing content: **pack**; **elite** (the Elite Pack's harder pack, one at most, never
+first, `ROOM_ELITE_CHANCE` 0.35); **curio** (the curio rule moved here: one at most, `CURIO_FLOOR_CHANCE` of floors); **chest** (the
+locked chest, `ROOM_CHEST_CHANCE` 0.15); **goblin** (the loot goblin runs through, `ROOM_GOBLIN_CHANCE` 0.1). A path card's feature
+(the Elite Pack, a curio, the Locked Chest) is one of its rooms; the Goblin Den's floor keeps a goblin after every fight. The save's
+first floor is three packs and its locked chest after the first (as before). Every `CHECKPOINT_EVERY` (5th) floor is a boss floor:
+pack, pack, the boss (`BATTLES_PER_FLOOR` 3; a curio may stand between, nothing else). The corner's second line shows the rooms as
+pips (screen.md). Rejected (Paweł 14:34): the torch as a rule, side rooms, holding the party between rooms, scouting. Its music is the Vault (#246, [screen.md](screen.md), Audio): it starts at the "boss waits below" map, a stem joins as each
 fight is cleared, and the boss's pack waiting in the corridor brings the drop, then Judgment.
 **An encounter is a pack:** `PACK_MIN` + floor / 2 enemies (5 on floor 1, at most `PACK_MAX` 12), six on screen
 (`src/core/arena.ts`): fodder in two close lanes (front x 186, 226, 266; back x 205, 245, darker), a boss or a caster

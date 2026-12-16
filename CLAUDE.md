@@ -52,6 +52,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/gf_throat.py  # into the throat (#408): close, high, onto his jaw, the empty open mouth; stills x2 and x3 and a GIF each, the renderer's mouth numbers (test/shots/gf/throat_*)
     python3 test/scripts/gf_cup.py   # the mouth as a cup (#413, the brim at his jaw's tip #415): stills x2 and x3 of the empty mouth, low, half and full, a real pour over the brim, the film on his jaw, the closing mouth (no tongue); a GIF holding Space (test/shots/gf/cup_*)
     python3 test/scripts/gf_rope.py  # the drink's rope in Chrome: close, high and from the scene's edge, stills x2 and x3 and a GIF each (test/shots/gf/rope_*)
+    npx tsx test/rooms.ts            # floors of rooms (#453): fights by act, elite never first, stops distinct, boss floors, the first floor, a card's feature
+    python3 test/scripts/pips_stills.py  # the corner's room pips at x2 and x3 (test/shots/rooms/)
     npx tsx test/routes.ts           # route choice: every feature and condition, the away pick (never a map)
     npx tsx test/positions.ts        # marching order and Hixx: front and back (#318), swaps, Hook and Shove, EXECUTE by position
     npx tsx test/scripts/zonebench.ts [n]  # a controlled fight bench for the default order (runs in an older tree too: compare)

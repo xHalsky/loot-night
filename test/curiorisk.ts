@@ -22,20 +22,21 @@ const slots: Record<number, number> = {};
 let floors = 0, with1 = 0, more = 0, first = 0;
 for (let i = 0; i < 4000; i++) {
   n.floor = 2 + (i % 20); n.feature = null; planCurios(); floors++;
-  if (n.curioPlan.length) with1++;
-  if (n.curioPlan.length > 1) more++;
-  if (n.curioPlan.includes(0)) first++;
-  for (const k of n.curioPlan) slots[k] = (slots[k] ?? 0) + 1;
+  const cur = (n.rooms ?? []).filter(r => r.t === 'curio').map(r => r.gap!);   // #453: the curio's room (a chest room is the locked chest's)
+  if (cur.length) with1++;
+  if (cur.length > 1) more++;
+  if (cur.includes(0)) first++;
+  for (const k of cur) slots[k] = (slots[k] ?? 0) + 1;
 }
 const share = with1 / floors;
 ok(Math.abs(share - T.CURIO_FLOOR_CHANCE) < 0.03, `a curio on ${(share * 100).toFixed(1)}% of floors (CURIO_FLOOR_CHANCE ${T.CURIO_FLOOR_CHANCE})`);
 ok(more === 0, 'never two on a floor');
 ok(first === 0, 'never the floor\'s first thing (no curio before the first fight)');
-ok([1, 2, T.BATTLES_PER_FLOOR].every(k => (slots[k] ?? 0) > 0.25 * with1 / 3), `after the first fight, the second, or on the walk out: ${JSON.stringify(slots)}`);
+ok([1, 2, 3].every(k => (slots[k] ?? 0) > 0.25 * with1 / 5), `after any fight, the last one's walk to the door too (#453: floors of rooms): ${JSON.stringify(slots)}`);
 const feat = Object.keys(FEATURES).find(k => (FEATURES as any)[k].curio);
 if (feat) {
   let all = true;
-  for (let i = 0; i < 200; i++) { n.feature = feat as any; planCurios(); all = all && n.curioPlan.length === 1 && !n.curioPlan.includes(0); }
+  for (let i = 0; i < 200; i++) { n.feature = feat as any; planCurios(); const cur = (n.rooms ?? []).filter(r => r.t === 'curio'); all = all && cur.length === 1 && cur[0].gap! > 0; }
   ok(all, `a path card that promises one (${feat}) always has it, still not first`);
 }
 // a new game's first floor

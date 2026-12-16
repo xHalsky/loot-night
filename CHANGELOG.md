@@ -3,6 +3,29 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.325.0 (2026-12-16)
+
+Floors of rooms (#453, `claude/loot-night-floor-rooms.md` §1; Paweł decided 2026-12-14 13:50 and 14:34). Rebuilds the lost 0.325.0.
+Gameplay: the numbers below are for Paweł; tuning waits for O7 (his call, 2026-12-14).
+
+- **A floor is a corridor of rooms:** fights by act (`FLOOR_FIGHTS` 3, 4, 5, plus or minus 1, never under 2); an elite room
+  (never first, `ROOM_ELITE_CHANCE` 0.35), the curio (as before), a locked chest (`ROOM_CHEST_CHANCE` 0.15), the goblin
+  (`ROOM_GOBLIN_CHANCE` 0.1), one each at most, on distinct walks after a fight. A path card's feature is one of its rooms. Boss floors
+  stay pack, pack, the boss; the save's first floor stays three packs with its locked chest after the first.
+- **The pips** in the corner (mock m1): cleared, here, the next room's type, "?" for later ones, the door; a boss floor shows its three.
+  The map's name left the line (no room for it next to the pips).
+- **Not built, flag:** the room count on the path cards (the 98 x 46 card has no free row; left as it is, as the spec allows).
+- **My call, flag:** the spec says the save's first floor is "exactly 3 packs, nothing else"; it keeps its locked chest after the
+  first fight, so every first-run step sees what it saw.
+- `test/rooms.ts` (new): the first floor, fights by act over 400 floors each, elite never first, stops distinct, boss floors, the
+  path card's feature. Stills `test/shots/rooms/` (`test/scripts/pips_stills.py`).
+
+**Sims.** Seeded week (DAY 0 to 6, seeds 1 to 3, the good bot; 0.324.0 -> 0.325.0): a Crypt floor 55 to 76 s -> 57 to 75 s (the C2
+band 52 to 62); Souls a week 1372 -> 1311 (-4%); stars 3 every night as before; wipes 4.7 -> 4.3 over the week (mean of seeds). The 7-night campaigns
+(seeds 1 to 3): the Gaoler on night 1 on all three as before (seed 2 killed him on night 6, after a wipe spiral of #442's kind); the
+Bellringer met and killed on nights 5, 3, 7 -> 7, 7, 4 (it slips past Thursday on two seeds: for O7); the Inquisitor killed on seed 2's
+night 7 -> on no seed; Souls a week 1287, 1649, 1803 -> 1434, 1791, 1363; wipes 17, 2, 1 -> 0, 1, 1.
+
 ## 0.324.0 (2026-12-16)
 
 Onboarding O2 (#458, and #465): the step engine replaces the trigger tutorial (`claude/loot-night-onboarding-route.md` §2, §3, §9;

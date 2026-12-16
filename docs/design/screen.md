@@ -97,8 +97,11 @@ background covered them).
 **Everything RPG is on the monitor.** Excel, the monitor going off and the alt-tab switch hide all of it, the
 side panel included. Real life stays: her panel, the desk, the YOU card and the feed.
 
-**The corner, not a top bar.** The game has no top bar: "Shadow Crypt · floor 4 · battle 1/3" (plus the floor's
-map and "boss floor") and "Flow x1.4" with a small bar sit in the battle's top-left corner, 10 px at about 70%,
+**The corner, not a top bar.** The game has no top bar: "Shadow Crypt" then "floor 4" (plus "boss floor") and the floor's
+rooms as pips (#453, mock m1: a 7 x 7 pip a room, 10 px apart, then the door; cleared: a 2 x 2 `s4` dot; the room you are in: its
+icon in `moon` with a 5 px `moon` tick under it; the next: its icon in its own colour, pack `u6` crossed blades, elite `crimson`
+horned skull, curio `copper` candle, chest and goblin `gold`; later rooms a `d3` "?", a boss floor shows its three; the door a `u5`
+arch; a 1 px void outline round each; the smoke grows to fit; the map's name went from the line) and "Flow x1.4" with a small bar sit in the battle's top-left corner, 10 px at about 70%,
 on no plate. Each time Flow passes a step of `FLOW_GLOW_STEP` (0.5) the Flow text brightens, grows and glows gold
 for `FLOW_GLOW_SEC`. Under it, while the run holds something, "unbanked 3 items · 420 g" (#258: the town portal is on
 the floor map now, so the stake stays in sight down here). The city's bottom-left corner reads "Ravenhold · town".
