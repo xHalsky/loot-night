@@ -16,7 +16,7 @@ import { cuddleDone, startVisit, updateVisits } from '../src/systems/visits';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
-const fresh = () => { S.g = initialState(); S.g.day = 1; startNight();   // Tuesday: Noise is on (O4)
+const fresh = () => { S.g = initialState(); S.g.day = 3; startNight();   // Thursday: Noise (O4) and Flow (O3) are on
    const n = N(); n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.noise = 0; n.turn = undefined; return n; };   // the first Monday's allowance has its own test (turn.ts, #272)
 const legendary = () => { const d = S.g.day; S.g.day = 1; const it = genItem(10, 4, 0, { rarity: 'legendary' }); S.g.day = d; return { kind: 'item' as const, id: it.id, item: it }; };   // night 1 never rolls one (D3, #279), so the test asks for it on a later day
 

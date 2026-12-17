@@ -8,6 +8,7 @@ import { toastAs, floatText } from '../core/fx';
 import { POS_X } from '../core/arena';
 import { sfx } from '../ui/audio';
 import { fx } from './tree';
+import { on } from './week';
 const toast = toastAs('PARTY');
 
 export const positionOf = (h: Hero) => S.g.heroes.indexOf(h) + 1;
@@ -19,7 +20,8 @@ export const backSpots = () => (S.g.heroes.length >= 4 ? '3 and 4' : '3');
 /** His tree node's multiplier on both of his bonuses (Shield Brother, Sly, Mentor, Halo). */
 export const zoneK = (id: HeroId) => 1 + fx(id, 'zone');
 /** Is this hero's bonus for this zone on: he is in the party, up, and in that zone. */
-export function zoneOn(id: HeroId, zone: Zone): boolean { const h = heroById(id); return !!h && !h.downed && zoneOf(h) === zone; }
+/** O3 (#459): front and back bonuses are Wednesday's; before it nothing is on (the marks, the numbers and the tips go with it). */
+export function zoneOn(id: HeroId, zone: Zone): boolean { const h = heroById(id); return on('zones') && !!h && !h.downed && zoneOf(h) === zone; }
 /** Damage this hero takes from an enemy's hit, x this: Stand fast, Rearguard, Point blank's cost. */
 export function zoneTaken(h: Hero): number {
   let m = 1;
@@ -55,7 +57,7 @@ export function martyr(target: Hero, dmg: number, maxHp: (h: Hero) => number) {
 export function zoneLines(h: Hero): [string, string][] {
   const z = h.downed ? null : zoneOf(h), k = zoneK(h.id), back = backSpots(), i = S.g.heroes.indexOf(h);
   const line = (zz: 'front' | 'back'): [string, string] => [z === zz ? '+' : 'x:u5', `At the ${zz}: ${ZONE_BONUS[h.id][zz].text(k, back)}`];
-  const out: [string, string][] = [line('front'), line('back')];
+  const out: [string, string][] = on('zones') ? [line('front'), line('back')] : [];   // O3: no bonus lines before Wednesday
   if (h.downed) out.push(['-', "Down: no bonus until he's back up."]);
   out.push(['n', `Spot ${i + 1} of ${S.g.heroes.length}. Drag him onto another hero to swap them.`]);
   return out;

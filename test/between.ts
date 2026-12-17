@@ -17,7 +17,7 @@ let fail = 0;
 const ok = (c: boolean, what: string) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fail++; };
 const FULL = ['g1', 'g2', 's2', 'm1', 'm2', 'm3', 'ult'];
 function fresh() {
-  S.g = initialState(); S.g.realLifeOff = true; S.g.trees = { knight: FULL, rogue: FULL, mage: FULL, healer: FULL } as never;
+  S.g = initialState(); S.g.day = 5; S.g.realLifeOff = true; S.g.trees = { knight: FULL, rogue: FULL, mage: FULL, healer: FULL } as never;
   startNight(); S.g.howto = false; const n = N(); n.dog.next = 1e9; travelToDungeon(); n.curioPlan = [];
   return n;
 }

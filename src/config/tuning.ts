@@ -33,13 +33,13 @@ export const T = {
   // O4 (#460; claude/loot-night-onboarding-route.md §5 and §10): the week as a route. Monday is the lie and the lean (holding the door IS the lean;
   // the quick glance is gone), her bed at 00:00 and her goodnight text; Noise is Tuesday's; chat visits, snack runs, the phone's Shop and Messages are
   // Wednesday's; the headset, run picks and the dog Thursday's; Goblin Fuel Friday's; cuddle visits Saturday's. friends1: the boys' calls in week one
-  // (0: the boys' call is week two's, WEEK_TWO_ADDS), friends: the later weeks' value. Ids with no gate yet (the whole party's keys, curios, the Forge,
-  // Flow, front and back, the Auction House, the Halo Shard) come with O3 (#459), off until their night.
+  // (0: the boys' call is week two's, WEEK_TWO_ADDS), friends: the later weeks' value. O3 (#459) gates the rest by night: partyKeys (the other heroes' skills and their slots), curios, forge, appraiser and tree (the skill tree and
+  // its tab) Tuesday; goodwill (its readout), zones (front and back) and auction Wednesday; flow (Flow and the Zone) and shard Thursday.
   NIGHT_SCHEDULE: [
     { day: 'Monday', adds: ['her', 'peek', 'lean', 'goodnight', 'q4'], visits: 1, bed: 24 * 60, end: 25 * 60, dog: null, friends: 0 },
-    { day: 'Tuesday', adds: ['noise', 'tired'], visits: 1.65, bed: 0, end: 0, dog: null, friends: 0 },
-    { day: 'Wednesday', adds: ['chat', 'quip', 'onDesk', 'snack', 'shop', 'messages'], visits: 1.2, bed: 0, end: 0, dog: null, friends: 0, first: 'chat' },
-    { day: 'Thursday', adds: ['headset', 'picks', 'dog'], visits: 1.3, bed: 0, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0 },
+    { day: 'Tuesday', adds: ['noise', 'tired', 'partyKeys', 'curios', 'forge', 'appraiser', 'tree'], visits: 1.65, bed: 0, end: 0, dog: null, friends: 0 },
+    { day: 'Wednesday', adds: ['chat', 'quip', 'onDesk', 'snack', 'shop', 'messages', 'goodwill', 'zones', 'auction'], visits: 1.2, bed: 0, end: 0, dog: null, friends: 0, first: 'chat' },
+    { day: 'Thursday', adds: ['headset', 'picks', 'dog', 'flow', 'shard'], visits: 1.3, bed: 0, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0 },
     { day: 'Friday', adds: ['fuel', 'bed', 'witching', 'mask', 'comeToBed', 'selfies'], visits: 0.85, bed: 24 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0 },
     { day: 'Saturday', adds: ['cuddle', 'tease', 'lapSit', 'towelReq', 'bath'], visits: 1.9, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0, teases: [1, 2] },
     { day: 'Sunday', adds: [], visits: 2.3, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0, teases: [2, 3] },

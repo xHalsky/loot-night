@@ -1,3 +1,4 @@
+import { on } from './week';
 import { picksHold } from './picks';
 import { tauntEnds } from './battle';
 import { updatePositions } from './positions';
@@ -42,7 +43,7 @@ export function updateMeters(dt: number) {
   if (!off) updateTired(dt, clockDelta);
 
   // Flow builds only while the RPG is on screen in the dungeon and the hands are free.
-  const building = n.location === 'dungeon' && n.monitor === 'rpg' && n.action === 'none' && n.monitorOff <= 0 && !eyesBusy();   // looking at her: no Flow (#85)
+  const building = on('flow') && n.location === 'dungeon' && n.monitor === 'rpg' && n.action === 'none' && n.monitorOff <= 0 && !eyesBusy();   // looking at her: no Flow (#85)
   const rate = (T.FLOW_MAX - T.FLOW_MIN) / T.FLOW_BUILD_SEC;
   // Zone: headset on without a break fills it; taking the headset off empties it.
   n.zone = n.headset ? Math.min(1, n.zone + dt / T.ZONE_FILL_SEC) : 0;
@@ -50,7 +51,7 @@ export function updateMeters(dt: number) {
   else if (building) n.flow += rate * dt * (n.tired >= T.TIRED_SLUGGISH ? T.SLUGGISH_FLOW_MULT : 1) * (n.zone >= 1 ? T.ZONE_FLOW_MULT : 1)
     * (n.phase === 'battle' && n.enemies.some(e => e.enraged && e.hp > 0) ? T.ECHO_ENRAGE_FLOW : 1);   // an enraged boss: the fight of the night
   else n.flow -= rate * T.FLOW_DECAY_MULT * dt;
-  n.flow = clamp(n.flow, T.FLOW_MIN, T.FLOW_MAX);
+  n.flow = on('flow') ? clamp(n.flow, T.FLOW_MIN, T.FLOW_MAX) : T.FLOW_MIN;   // O3 (#459): Flow is Thursday's; before it nothing builds and nothing shows
 
   if (!n.witchingSaid && isWitching()) {   // the Witching Hour (docs/design/synergy.md)
     n.witchingSaid = true;

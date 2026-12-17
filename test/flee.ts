@@ -1,7 +1,7 @@
 // Flee (#454) and the Halo Shard (#455) (claude/loot-night-floor-rooms.md §3, §4): what Flee leaves behind (this floor's items,
 // worn ones too, and this floor's gold), what comes home (earlier floors, banked), the grace period (nothing lost), not in a boss
 // fight, not on the floor map; the window's guard, STAY and FLEE; the RPG holds under the window; the shard brings everything home
-// (the portal's way, from mid-floor); shards drop from Tuesday only, at most SHARD_MAX held.
+// (the portal's way, from mid-floor); shards drop from Thursday only (O3), at most SHARD_MAX held.
 // Run: npx tsx test/flee.ts
 (globalThis as any).localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 import { T } from '../src/config/tuning';
@@ -17,7 +17,7 @@ let fails = 0;
 const ok = (c: boolean, m: string) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 const item = (fl: number): BagEntry => { const it = genItem(3); it.identified = true; it.run = true; it.fl = fl; return { kind: 'item', id: 'i' + fl + Math.random(), item: it, run: true, fl }; };
 const setup = (gaolerDown = true) => {
-  S.g = initialState(); S.g.day = 2; startNight(); S.g.realLifeOff = true; S.g.gaolerDown = gaolerDown; if (gaolerDown) S.g.checkpoints = [1, 6];
+  S.g = initialState(); S.g.day = 3; startNight(); S.g.realLifeOff = true; S.g.gaolerDown = gaolerDown; if (gaolerDown) S.g.checkpoints = [1, 6];
   const n = N(); n.location = 'dungeon'; startRun(2); n.floor = 3; n.phase = 'walk'; n.enemies = [];
   n.run!.gold = 100; n.floorGold0 = 70;   // 30 of it found on floor 3
   S.g.bag = [item(2), item(3), item(3)]; S.g.gold = 0;
@@ -55,7 +55,7 @@ ok(n.location === 'town' && S.g.bag.length === 3 && S.g.bag.every(e => !e.run) &
 
 n = setup(); S.g.day = 0; let got = 0; for (let i = 0; i < 2000; i++) { const out: BagEntry[] = []; rollShard(out, true); got += out.length; }
 ok(got === 0, 'never on Monday');
-S.g.day = 1; S.g.bag = [shardEntry(), shardEntry()]; got = 0; for (let i = 0; i < 2000; i++) { const out: BagEntry[] = []; rollShard(out, true); got += out.length; }
+S.g.day = 3; S.g.bag = [shardEntry(), shardEntry()]; got = 0; for (let i = 0; i < 2000; i++) { const out: BagEntry[] = []; rollShard(out, true); got += out.length; }
 ok(got === 0, `never a third held (SHARD_MAX ${T.SHARD_MAX})`);
 S.g.bag = []; got = 0; for (let i = 0; i < 4000; i++) { const out: BagEntry[] = []; rollShard(out, false); got += out.length; }
 ok(Math.abs(got / 4000 - T.SHARD_DROP) < 0.015, `a won fight drops one ${(got / 40).toFixed(1)}% of the time (SHARD_DROP ${T.SHARD_DROP})`);

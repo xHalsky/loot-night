@@ -626,7 +626,7 @@ function liveBattleArea(ctx, vm, t) {
   bar.order.forEach((id, n) => {
     const x = gx[n];
     liveHit(x, BAR_Y + 3, 22, 24, 'heroTab', bar.heroIdx[n], '');
-    for (let k = 0; k < 3; k++) liveHit(x + 28 + k * 16, BAR_Y + 6, 15, 18, 'ability', `${bar.heroIdx[n]},${k + 1}`, `skill:${bar.heroIdx[n]}:${k + 1}`);
+    if (!(bar.hide && bar.hide[id])) for (let k = 0; k < 3; k++) liveHit(x + 28 + k * 16, BAR_Y + 6, 15, 18, 'ability', `${bar.heroIdx[n]},${k + 1}`, `skill:${bar.heroIdx[n]}:${k + 1}`);
   });
   if (bar.downTip) downCard(bar.downTip.n, bar.downTip.lines);   // a dead hero's key pressed (#235)
   runTwistDots(bar); runBar(vm.runBar, t);   // run picks (picks.js): a twisted skill's moss dot; the run bar over the skill bar
@@ -725,8 +725,10 @@ function livePaths(ctx, st, t) {
   const nx = 202, ny = 42;
   if (hov >= 0 && hov < n) pathNote(st, st.cards[hov], nx, ny, 114, hov === st.safest);
   else { text('FLOOR ' + st.floor, nx, ny, 'silkb', NOTE_INK); wrapInk('Hover a path to read it.', nx, ny + 12, 114, NOTE_INK); }
-  const fw = text('Flow x' + st.flow, 20, 20, 'tiny', P.u1);
-  flowBar(20 + fw + 4, 21, 30, 4, st.flowBar, false); liveHit(18, 18, fw + 40, 9, '', '', st.flowTip || '');
+  if (!st.noFlow) {   // O3 (#459): Flow is Thursday's
+    const fw = text('Flow x' + st.flow, 20, 20, 'tiny', P.u1);
+    flowBar(20 + fw + 4, 21, 30, 4, st.flowBar, false); liveHit(18, 18, fw + 40, 9, '', '', st.flowTip || '');
+  }
   const [px, pw] = portalPlate(W - 18, 15, st.portalLabel, st.portalOk, { right: true });
   liveHit(px, 15, pw, PORTAL_H, st.portalOk ? 'toTown' : '', '', st.portalTip || '');
   const awayF = st.away / MAP_AWAY_SEC;
@@ -1021,7 +1023,7 @@ function livePanelAll(ctx, st, t) {
   else if (st.tab === 'town' && st.svc) liveServicePanel(st, t);
   else if (st.tab === 'town') liveTownPanel(st, t);
   else livePartyPanel(st, t);
-  if (st.tabs) { tabStrip(st.tab); let x = 4; for (const [id, , w] of TABS) { panelHit(x, 0, w, 11, 'townTab', id, ''); x += w; } }
+  if (st.tabs) { TREE_OFF = !!st.noTree; tabStrip(st.tab); let x = 4; for (const [id, , w] of tabsNow()) { panelHit(x, 0, w, 11, 'townTab', id, ''); x += w; } }
   if (st.pop && !st.svc && st.tab !== 'tree') livePop(st.pop, st.tabs ? 12 : 1, st.tab === 'town' ? 121 : 113, t);
   if (st.tip) liveTip(st.tip);
   composeInto(ctx, S, { lights: [], ambient: [0.1, 0.1, 0.2], tint: 0, vig: 0 }, 0);
@@ -1034,15 +1036,16 @@ function livePanelAll(ctx, st, t) {
 function liveTown(ctx, st, t) {
   LIVE_HITS = [];
   for (const [id, b] of Object.entries(st.build)) BUILD[id] = { ...BUILD[id], fx: (l) => b.fx[l] ?? '', cost: b.cost };
-  screenTown(ctx, t, { live: { locked: st.locked, levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, gate: st.gate, gateOpen: st.gateOpen, glint: st.glint, party: st.party, chat: st.chat, tp: st.tp }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null, runCard: st.runCard });
+  screenTown(ctx, t, { live: { locked: st.locked, dark: st.dark, levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, gate: st.gate, gateOpen: st.gateOpen, glint: st.glint, party: st.party, chat: st.chat, tp: st.tp }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null, runCard: st.runCard });
   // #230: each building by its own pixels (the layer's tag map, props included; the cathedral its whole mass), then
   // the trade signs and the cathedral's plaque over them
   const L = ISO_LAYER;
   if (L) for (const sp of C_SPOTS) {
+    if (!st.locked && st.dark && st.dark.includes(sp.id)) continue;   // O3 (#459): not lit yet, nothing to hover or click
     const k = isoTag(sp.id), b = L.box[k]; if (!b) continue;
     liveHit(b[0], b[1], b[2] - b[0] + 1, b[3] - b[1] + 1, 'townSpot', sp.id, '', (x, y) => L.BT[(y | 0) * BA_W + (x | 0)] === k);
   }
-  for (const [id, x, y, w, h] of ISO_SIGNS) liveHit(x, y, w, h, 'townSpot', id, '');
+  for (const [id, x, y, w, h] of ISO_SIGNS) if (!(st.dark && st.dark.includes(id))) liveHit(x, y, w, h, 'townSpot', id, '');
   if (RUN_CARD_AT) liveHit(...RUN_CARD_AT, 'runCardOk', '');   // the run end card: a click anywhere on it closes it (#225)
   return LIVE_HITS;
 }

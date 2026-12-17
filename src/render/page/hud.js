@@ -24,9 +24,11 @@ function cornerOverlay(st, t, hit) {
   if (st.rooms && st.rooms.length) roomPips(4 + lw + 4, 10, st.rooms);
   const glow = st.flowGlow;
   // Flow is yellow (its own UI-only colour, apart from gold and from Zone's cyan); on a step-up it flashes moon white
-  const w = text('Flow x' + st.flow, 4, 19, glow ? 'silkb' : 'tiny', glow ? P.moon : P.flow, glow ? { outline: P.flow } : { shadow: P.void });
-  flowBar(4 + w + 4, 20, 30, 4, st.flowBar, glow);
-  if (hit) liveHit(2, 17, w + 40, 9, '', '', st.flowTip || '');   // the live game: Flow's tooltip (#196)
+  if (!st.noFlow) {   // O3 (#459): Flow is Thursday's; before it the corner has no readout
+    const w = text('Flow x' + st.flow, 4, 19, glow ? 'silkb' : 'tiny', glow ? P.moon : P.flow, glow ? { outline: P.flow } : { shadow: P.void });
+    flowBar(4 + w + 4, 20, 30, 4, st.flowBar, glow);
+    if (hit) liveHit(2, 17, w + 40, 9, '', '', st.flowTip || '');   // the live game: Flow's tooltip (#196)
+  }
   if (st.stake) {   // what a wipe would lose (#258): the portal is only on the floor map now
     const sw = text(st.stake, 4, 27, 'tiny', P.u5, { shadow: P.void });
     if (hit) liveHit(2, 25, sw + 4, 9, '', '', st.stakeTip || '');
@@ -387,7 +389,7 @@ function skillBar(st, t) {
       const filled = j >= y0 + 4 + 21 - hh;
       putU(i, j, filled ? (i === x + 23 ? (crit ? 1 : 0.88) : (crit ? 0.78 : 0.64)) : 0.07, filled ? (crit ? M_DANGER : M_MOSS) : M_DUSK);
     }
-    hero.skills.forEach((sk, k) => skillSlot(x + 28 + k * 16, y0 + 6, sk, hero.keys[k], st, t, k === 2));
+    if (!(st.hide && st.hide[hero.id])) hero.skills.forEach((sk, k) => skillSlot(x + 28 + k * 16, y0 + 6, sk, hero.keys[k], st, t, k === 2));   // O3: before their night the other heroes' slots are not drawn
     if (n < HEROES.length - 1) pilasterU(x + 79, y0 + 7, y0 + 23);
     if (typeof positionMarks === 'function') positionMarks(x, y0, hero.id, n, st, t);
     if (typeof zoneMark === 'function') zoneMark(x, y0, hero.id, st);   // front or back (#318)

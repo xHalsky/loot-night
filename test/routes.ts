@@ -10,7 +10,7 @@ import { skipDrop } from '../src/systems/loot';
 import { clockRate } from '../src/systems/meters';
 import { FEATURES, CONDITIONS, type FeatureId, type ConditionId, type PathCard } from '../src/data/routes';
 
-function fresh() { S.g = initialState(); S.g.realLifeOff = true; startNight(); S.g.howto = false; travelToDungeon(); }
+function fresh() { S.g = initialState(); S.g.day = 5;   /* O3: curios are Tuesday's */ S.g.realLifeOff = true; startNight(); S.g.howto = false; travelToDungeon(); }
 function toMap() { debugEndFloor(); }
 /** A path taken goes down the stair first (#181): the next floor starts at the bottom. */
 function down() { for (let t = 0; t < 5 && N().phase === 'descend'; t += 1 / 30) step(1 / 30); }

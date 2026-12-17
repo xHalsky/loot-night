@@ -3,6 +3,41 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.330.0 (2026-12-17)
+
+O3, off until its night (#459; the onboarding route, spec `claude/loot-night-onboarding-route.md` §4, §14). A system that belongs to a later night
+does not run unseen and is not drawn: it is off in the rules (`on(id)`), not only hidden. **A gameplay change, and a big one for Monday: the
+balance job is O7 (#463), not this version.**
+
+- **New keys in `NIGHT_SCHEDULE`.** Tuesday: `partyKeys`, `curios`, `forge`, `appraiser`, `tree`. Wednesday: `goodwill`, `zones`, `auction`.
+  Thursday: `flow`, `shard`. Week two and later: everything is on, as before.
+- **The skill bar by night.** Before Tuesday only Dutch uses skills (`abilityUnlocked` is false for the others, their keys do nothing, not even a
+  refusal), they attack as before, and their three slots are not drawn or clickable (the portrait and HP tube stay). Dutch's three slots stay.
+- **The town by night.** The Forge and the Appraiser (Tuesday) and the Auction House (Wednesday) stand dark before their night: the same dark
+  as the town before the first run (a checker of void over the building), no sign, no hover, no tooltip, no click (`townSpot` guards it too). The
+  Merchant and the plots are lit from Monday. The Skill Tree tab is Tuesday's (two tabs before it).
+- **Curios and chest rooms are Tuesday's.** Before it a floor plans neither, and a path card never promises a curio feature (the Elite Pack and the
+  Goblin Den cards stay). The save's first floor keeps its locked chest (flagged in the report, not changed).
+- **No Appraiser before Tuesday, so nothing drops unidentified.** Epics and legendaries are identified from Monday (a thing you cannot identify
+  would sit in the bag, unwearable).
+- **Front and back is Wednesday's.** `zoneOn` is false before it: no bonus, no mark on the bar, no bonus lines on the hero's card (the spot line stays).
+  Swapping heroes (formation) is a reference thing and stays.
+- **Goodwill is Wednesday's.** Her panel has no Goodwill row and the feed has no "Goodwill +N" line before it, and Forgiveness does not run. The bank
+  still fills in the dark (Monday's selfie opens it, spec §6 "as built"), so Wednesday opens with what was earned. Flagged: spec §4 and §6 disagree.
+- **Flow is Thursday's.** Before it Flow stays at its floor (x1.0, it does not build, a Monster swish is put back), and the corner's and the map's
+  readout are not drawn. The Zone follows the headset (already Thursday's).
+- **The Halo Shard is Thursday's** (was Tuesday's, `day >= 1`).
+- **Not gated:** Souls (the plots cost them from Monday), the status row, Flee, bag-full trash, formation's swap and tooltips (spec: reference).
+- **Seeded sims** (`test/sim.ts`, seeds 1 to 3, one night, 0.329.0 then 0.330.0): good bot, stars 3,3,3 to 2,2,2; depth 5,7,6 to 2,2,2; wipes
+  1,0,0 to 5,7,5; levels 6,9,8 to 3,3,3; gold 369,613,520 to 157,125,157. Idle bot: depth 2,3,3 to 1,1,1; wipes 4,3,4 to 12,12,11. Monday with Flow on
+  (alone) is 3 stars, depth 3 to 4; with the party's keys on (alone) 2 stars, depth 2: both gates cost Monday its strength, Flow most. Three-night
+  runs drift from Tuesday on (curios, Flow): good seed 1 night 3 depth 6 to 4, gold 1466 to 226. Nothing in `tuning.ts` was touched: Monday's strength
+  is O7's.
+- **Tests:** `test/nights.ts` (new, 52 checks: every id off the night before and on from its own; Dutch alone; zones; Flow builds from Thursday;
+  Forgiveness; the shard; curio plans; identified drops) and `test/offuntil.py` (Chrome, Monday to Thursday: dark buildings open nothing, the tree tab,
+  Hixx's slots, Flow's readout; stills `test/shots/offuntil_*`). `between`, `curiorisk`, `routes` (Saturday), `gaoler`, `flee`, `echoes` (Thursday),
+  `positions`, `tree` (Wednesday) moved to the nights that now hold their systems; what each tests is unchanged.
+
 ## 0.329.0 (2026-12-17)
 
 O4, the week's moves (#460; the onboarding route, spec `claude/loot-night-onboarding-route.md` §5, §10; Paweł 2026-12-14 15:24 and 15:29:
@@ -28,7 +63,7 @@ every night's numbers move. The balance job is O7 (#463), not this version.**
   ringing, the boys' call, the Home app, the hall mirror, the wine. `friends1`: the boys' calls are 0 in week one. The first-visit
   scripts: Wednesday's is a chat (safe, early); Tuesday, Thursday to Sunday have none until O6.
 - **Not here (O3, #459, "off until its night"):** the whole party's keys, curios, the Forge, tree and Appraiser, Flow, front and back,
-  the Auction House and the Halo Shard have no gate in the rules yet, so they stay as they were. The step text and set-ups are O5 and O6.
+  the Auction House and the Halo Shard had no gate in the rules yet (0.330.0 gates them). The step text and set-ups are O5 and O6.
 - **Tests:** `test/goodnight.ts` (new, 16 checks); `week`, `answers`, `phone`, `home`, `lean`, `picks`, `asks`, `echoes`, `goblin`,
   `herVoice`, `preemptive`, `q4`, `trick` moved to the nights that now hold their systems (what each tests is unchanged); `lean.py`
   starts Monday. `npx tsc` clean; `npm test` 93 of 93. Chrome: `lean`, `flee`, `waits`, `noisechips`, `noisepanel`, `evening`, `prologue`, `plog` pass;

@@ -37,6 +37,7 @@ import { partyNote, partySay } from './party';
 import { cardOn, rpKill, rpKills } from './picks';
 import { rollBattleDrops } from './loot';
 import { noiseAdd } from './noise';
+import { on } from './week';
 
 let enemyUid = 1;
 /** Who dealt what, for the balance check (#228; test/sim.ts prints it with STATS=1). Counting only: no effect on play. */
@@ -154,7 +155,9 @@ export function spawnCurioFight(def: EnemyDef) {
 
 export const aliveHeroes = () => S.g.heroes.filter(h => !h.downed);
 /** Skill 2 and the ultimate come from the skill tree (#53). */
-export const abilityUnlocked = (h: Hero, slot: number) => slot <= ULT_SLOT && skillOwned(h.id, slot);
+export const abilityUnlocked = (h: Hero, slot: number) => slot <= ULT_SLOT && skillOwned(h.id, slot) && !skillsOff(h);
+/** O3 (#459): before Tuesday only Dutch uses skills; the others attack and their skill slots are not drawn. */
+export const skillsOff = (h: Hero) => h.id !== 'knight' && !on('partyKeys');
 /** The ultimate is ready when its charge is full. */
 export const ultReady = (h: Hero) => h.ult >= 1;
 
@@ -189,6 +192,7 @@ export function queueAbility(heroIdx: number, slot: number, byKey = false) {
   if (!h || slot === 0) return;
   if (h.downed) { if (!N().fallen) deadPressed(h, byKey); return; }   // never a cast; it always answers (#235)
   if (abilitiesLocked()) { sfx.refuse(); return; }
+  if (skillsOff(h)) return;   // O3: no such slot yet, so the key does nothing, not even a refusal
   if (!abilityUnlocked(h, slot) || h.cd[slot] > 0 || (slot === ULT_SLOT && !ultReady(h))) { sfx.refuse(); return; }
   if (h.moving) { toast(`${heroLabel(h.id)} is changing places.`, '#a999bd'); sfx.refuse(); return; }   // a swap: 1 s without acting (#52, 1.6)
   if (!castableNow(h.id, slot)) { toast('No enemies in reach.', '#a999bd'); sfx.refuse(); return; }   // party skills work between fights too (#122)

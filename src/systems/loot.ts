@@ -1,4 +1,5 @@
 import { T } from '../config/tuning';
+import { on } from './week';
 import { cardOn } from './picks';
 import { eco, plog } from './plog';
 import { S, N, uid, RARITIES, SLOTS, type Night, type BagEntry, type Item, type Rarity, type Stat, type MapKind, type Slot, type Enemy, type HeroId, type Affix } from '../core/state';
@@ -143,7 +144,7 @@ export function genItem(ilvl: number, minRarity = 0, up = 0, o: GenOpts = {}): I
   const suffix = sp ? ` ${SPECIAL_BY_ID[sp.id].suffix}` : '';
   const name = legend ? legend.name + suffix : set ? `${set.name} ${set.nouns[slot as 'weapon']}${suffix}` : itemName(slot, rarity, sp?.id, cls);
   const value = Math.round(6 * ilvl * mult * mult + 3 * (affixes.length - 1 + (sp ? 1 : 0)) + (sp ? 10 * mult : 0) + (legend || set ? 10 * mult : 0));
-  return { id: uid(), name, slot, rarity, ilvl, affixes, value, identified: ri < 3, ...(sp ? { special: sp.id, specialAmt } : {}), ...(witched ? { witched } : {}),
+  return { id: uid(), name, slot, rarity, ilvl, affixes, value, identified: ri < 3 || !on('appraiser'), ...(sp ? { special: sp.id, specialAmt } : {}), ...(witched ? { witched } : {}),
     ...(legend ? { legend: legend.id } : {}), ...(set ? { set: set.id } : {}), ...(cls ? { cls } : {}) };
 }
 

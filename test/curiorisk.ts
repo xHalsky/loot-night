@@ -13,7 +13,7 @@ import { FEATURES } from '../src/data/routes';
 
 let fail = 0;
 const ok = (c: boolean, what: string) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fail++; };
-function fresh(seen: string[] = ['shrine']) { S.g = initialState(); S.g.realLifeOff = true; S.g.curiosSeen = seen; startNight(); S.g.howto = false; const n = N(); n.dog.next = 1e9; travelToDungeon(); return n; }
+function fresh(seen: string[] = ['shrine']) { S.g = initialState(); S.g.day = 5;   /* O3: curios are Tuesday's */ S.g.realLifeOff = true; S.g.curiosSeen = seen; startNight(); S.g.howto = false; const n = N(); n.dog.next = 1e9; travelToDungeon(); return n; }
 const bagN = () => S.g.bag.length + N().floorLoot.length + N().dropQueue.length;
 
 // where they stand

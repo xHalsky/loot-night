@@ -4,13 +4,15 @@
 // bag) and Skill Tree (tree.js). Souls replace scraps.
 // ===========================================================================
 const SERVICE_AT = { salvage: 'forge', appraiser: 'appraiser', merchant: 'merchant' };
-const TABS = [['town', 'Town', 42], ['inventory', 'Inventory', 48], ['tree', 'Skill Tree', 46]];
+const TABS_ALL = [['town', 'Town', 42], ['inventory', 'Inventory', 48], ['tree', 'Skill Tree', 46]];
+let TREE_OFF = false;   // O3 (#459): the Skill Tree tab is Tuesday's; before it the strip has two tabs
+const tabsNow = () => (TREE_OFF ? TABS_ALL.filter((t) => t[0] !== 'tree') : TABS_ALL);
 
 function tabStrip(active) {
   const X0 = 4;
   for (let i = X0; i < W; i++) { putU(i, 0, 0.06); putU(i, 1, 0.08); putU(i, 10, 0.52 + 0.05 * (GR(i, 10) - 0.5)); putU(i, 11, 0.05); }
   let x = X0;
-  for (const [id, lab, w] of TABS) {
+  for (const [id, lab, w] of tabsNow()) {
     const on = id === active || (id === 'town' && SERVICE_AT[active]);
     const y0 = on ? 0 : 2, y1 = on ? 11 : 9;
     for (let j = y0; j <= y1; j++) for (let i = x; i < x + w; i++) {

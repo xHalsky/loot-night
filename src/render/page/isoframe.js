@@ -378,11 +378,15 @@ function crowdUI(t, heads0, taken, ui) {
   if (sp) { const r = bubbleRect(sp.x, sp.y - 6, ps.line, sp.p); if (!taken.some((q) => overlap(r, q)) && !(bub && overlap(r, bub))) chatBubble(sp.x, sp.y - 6, ps.line, 'B', sp.p, ps.age); }
 }
 
+// O3 (#459): a building that is not lit yet (its night has not come): dark, no hover, no sign, no click. live.dark: the ids.
+const isDark = (live, id) => !!live && (live.locked ? id !== 'portal' : !!(live.dark && live.dark.includes(id)));
+
 // the tooltip's lines: the game's own words (#222), as the 0.150 town gave them (town.js SPOTS and BUILD)
 function isoTipLines(id, st) {
   const sp = SPOTS.find((s) => s.id === id); if (!sp) return [];
   const lines = [];
   if (st.locked && id !== 'portal') return [['Later. The boys are waiting.', P.u5]];   // #272
+  if (isDark(st, id)) return [];
   if (sp.kind === 'plot') {
     const b = BUILD[id], lv = st.levels?.[id] | 0, says = st.build?.[id]?.says, fx = (l) => (says ? says[l] : b.fx(l));
     lines.push([lv ? `Level ${lv}: ${fx(lv)}.` : 'Empty plot. Build here for good.', P.u5]);
@@ -416,6 +420,13 @@ function isoFrame(F, t, lights, L, o) {
       F.G[i] *= 0.4; F.V[i] *= 0.85;
       if (F.I[i] >= 0 && (((i % BA_W) & 1) === 0 || (((i / BA_W) | 0) & 1) === 0)) F.I[i] = P.void;   // 3 of 4 pixels
     }
+  } else if (o.live?.dark && o.live.dark.length) {   // O3 (#459): the same dark for a building whose night has not come
+    const dk = new Set(o.live.dark.map((id) => isoTag(id)));
+    for (let i = 0; i < L.BT.length; i++) {
+      const k = L.BT[i]; if (!k || !dk.has(k)) continue;
+      F.G[i] *= 0.4; F.V[i] *= 0.85;
+      if (F.I[i] >= 0 && (((i % BA_W) & 1) === 0 || (((i / BA_W) | 0) & 1) === 0)) F.I[i] = P.void;
+    }
   }
   for (let k = 0; k < CHIMS.length; k++) if (k % 2 === 0 || C_SPARK.some((c) => c[0] === CHIMS[k][0])) smoke(CHIMS[k][0], CHIMS[k][1], t, k, 12);
   for (const [sx, sy] of C_SPARK) for (let k = 0; k < 7; k++) { const q = (t * 0.7 + k / 7) % 1, x = sx + Math.round(Math.sin(k * 3 + t * 4) * 2 + q * 4), y = sy - Math.round(q * 20); put(x, y, 1 - q * 0.4, M_LOOT, 1); }
@@ -440,7 +451,7 @@ function isoFrame(F, t, lights, L, o) {
   ISO_SIGNS.length = 0;
   for (const sp of C_SPOTS) {
     if (sp.kind === 'gate') { if (hot === 'portal') { const p = isoP(32, 32, 0), [px, pw] = plaque(sp.name, p[0], p[1] + 3, { hot: true, red: true }); ISO_SIGNS.push(['portal', px, p[1] + 3, pw, 8]); } continue; }   // its name only while it's hovered, like the others' (#233)
-    if (!sp.top || (o.live?.locked && sp.id !== 'portal')) continue;   // locked: no signs (#272)
+    if (!sp.top || isDark(o.live, sp.id)) continue;   // locked: no signs (#272); a building before its night too (O3)
     const plot = sp.kind === 'plot', plan = plot && !sp.lv, [tx, ty] = sp.top, x = Math.round(tx - 5), y = Math.round(ty - 12), on = sp.id === hot;
     shadowU(x, y, 11, 11, { k: 0.5, r: 2, dx: 1, dy: 2 });
     rectI(x, y, 11, 11, P.void); rectI(x + 1, y + 1, 9, 9, on ? P.u4 : plan ? P.u5 : P.u2); rectI(x + 1, y + 1, 9, 1, on ? P.u6 : P.u3);

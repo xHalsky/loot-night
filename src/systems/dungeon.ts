@@ -1,4 +1,5 @@
 import { plog, plogSecs as plogSecsHint, ctx as logCtx } from './plog';
+import { on } from './week';
 import { cardOn, relicDue } from './picks';
 import { attention, awayNow } from './plogwatch';
 import { bossWipeLines } from '../data/bosses';
@@ -114,7 +115,7 @@ function floorEnd() {
  *  is taken for you (never a map). */
 function makePaths() {
   const n = N(), next = n.floor + 1, boss = next % T.CHECKPOINT_EVERY === 0;
-  const feats = Object.keys(FEATURES) as FeatureId[], conds = Object.keys(CONDITIONS) as ConditionId[];
+  const feats = (Object.keys(FEATURES) as FeatureId[]).filter(f => !FEATURES[f].curio || on('curios')), conds = Object.keys(CONDITIONS) as ConditionId[];
   const cards: PathCard[] = [];
   if (boss) cards.push({ boss: true, ...(chance(T.NODE_CONDITION_CHANCE) ? { cond: pick(conds) } : {}) });
   else {

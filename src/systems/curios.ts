@@ -1,4 +1,5 @@
 import { T } from '../config/tuning';
+import { on } from './week';
 import { eco } from './plog';
 import { S, N, type CurioState, type PartyBuff, type FloorRoom, type RoomType } from '../core/state';
 import { CURIOS, CURIO_BY_ID, CURIO_LINES, TROLL, type CurioDef } from '../data/curios';
@@ -45,8 +46,9 @@ export function planCurios() {
   const free = Array.from({ length: fights }, (_, i) => i + 1);   // the walks after fight 1..fights (the last: the walk to the door)
   const take = () => (free.length ? free.splice(randi(0, free.length - 1), 1)[0] : 0);
   const stops: FloorRoom[] = [];
-  if ((n.feature && FEATURES[n.feature].curio && n.feature !== 'chest') || chance(T.CURIO_FLOOR_CHANCE)) { const g = take(); if (g) stops.push({ t: 'curio', gap: g }); }
-  if (!boss && (n.feature === 'chest' || chance(T.ROOM_CHEST_CHANCE))) { const g = take(); if (g) stops.push({ t: 'chest', gap: g }); }
+  const cur = on('curios');   // O3 (#459): curios and chest rooms are Tuesday's (the save's first floor keeps its locked chest)
+  if (cur && ((n.feature && FEATURES[n.feature].curio && n.feature !== 'chest') || chance(T.CURIO_FLOOR_CHANCE))) { const g = take(); if (g) stops.push({ t: 'curio', gap: g }); }
+  if (cur && !boss && (n.feature === 'chest' || chance(T.ROOM_CHEST_CHANCE))) { const g = take(); if (g) stops.push({ t: 'chest', gap: g }); }
   if (!boss && n.floorMap !== 'goblin' && chance(T.ROOM_GOBLIN_CHANCE)) { const g = take(); if (g) stops.push({ t: 'goblin', gap: g }); }
   n.curioPlan = stops.filter(r => r.t === 'curio' || r.t === 'chest').map(r => r.gap!);
   n.rooms = rooms.flatMap((r, i) => [r, ...stops.filter(s => s.gap === i + 1)]);

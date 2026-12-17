@@ -20,6 +20,7 @@ import { bagUpgradeFor, isUpgradeForSomeone } from '../systems/boys';
 import { MAP_CARD, FEATURE_TEXT, CONDITION_TEXT } from '../data/routes';
 import { ULT_SLOT, ABILITIES, HERO_NAME, HERO_CLASS, heroLabel } from '../data/heroes';
 import { zoneLines, zoneOf } from '../systems/positions';
+import { on } from '../systems/week';
 export { zoneLines };
 import { boughtCount, autocastBought, autocastOn, nodeState, nodeCost } from '../systems/tree';
 import { NODES, TREES, BUYABLE, LIGHT_FINGERS, inTree, type NodeId } from '../data/trees';
@@ -31,7 +32,7 @@ import { SPECIAL_BY_ID } from '../data/affixes';
 import { LEGEND_BY_ID, SET_BY_ID } from '../data/legendaries';
 import { STAT_LABEL } from '../data/items';
 import { maxHp } from '../systems/stats';
-import { abilitiesLocked, abilityUnlocked, bodies, moveOf, betweenFights, partySkill, wardTaken } from '../systems/battle';
+import { abilitiesLocked, abilityUnlocked, skillsOff, bodies, moveOf, betweenFights, partySkill, wardTaken } from '../systems/battle';
 import { bossFight } from '../data/bosses';
 import { curioDef, curioBlocked, curioText } from '../systems/curios';
 import { exitPose, enterPose } from '../systems/dungeon';
@@ -118,9 +119,9 @@ export function treeView(hov: string | null) {
 }
 export function panelView(hov: string | null) {
   const n = N(), town = n.location === 'town', tab = town ? (n.townTab ?? 'town') : 'party';
-  if (tab === 'tree') return { ...treePanelView(hov), tabs: true };
-  if (tab === 'town' && n.svc) return { ...servicePanelView(n.svc), tabs: true };
-  if (tab === 'town') return { ...townPanelView(), tabs: true, pop: popPanel() };
+  if (tab === 'tree') return { ...treePanelView(hov), tabs: true, noTree: !on('tree') };
+  if (tab === 'town' && n.svc) return { ...servicePanelView(n.svc), tabs: true, noTree: !on('tree') };
+  if (tab === 'town') return { ...townPanelView(), tabs: true, noTree: !on('tree'), pop: popPanel() };
   return { ...partyPanelView(), tabs: town, tab, pop: popPanel() };
 }
 /** The item window or Bag full over the panel's top block (#206), its item's cell as the bag draws it. */
@@ -499,7 +500,7 @@ function pathsView(hov: number, hovT: number) {
   });
   const portalOk = !n.run?.oath;
   return { title: placeOf(next), sub: `Floor ${n.floor} cleared · ${next % T.CHECKPOINT_EVERY === 0 ? 'the boss waits below' : 'choose the way down'}`, floor: next, hist, cards, mapInfo,
-    safest: n.safest, away: n.mapAway, hov, hovT, flow: n.flow.toFixed(1), flowBar: (n.flow - T.FLOW_MIN) / (T.FLOW_MAX - T.FLOW_MIN),
+    safest: n.safest, away: n.mapAway, hov, hovT, noFlow: !on('flow'), flow: n.flow.toFixed(1), flowBar: (n.flow - T.FLOW_MIN) / (T.FLOW_MAX - T.FLOW_MIN),
     bossName: next % T.CHECKPOINT_EVERY === 0 ? bossFor(next, T.CHECKPOINT_EVERY).name : '',
     portalOk, portalLabel: portalOk ? bankLabel() : 'oath', portalTip: portalTip(), flowTip: flowTip(), texts: { feat: FEATURE_TEXT, cond: CONDITION_TEXT } };
 }
@@ -552,7 +553,8 @@ function townParty() {
 function townView(hov: string | null) {
   const g = S.g, n = N(), build: Record<string, { fx: string[]; says: string[]; cost: number[][] }> = {}, levels: Record<string, number> = {};
   for (const c of CITY) { build[c.id] = { fx: ['', ...c.effect], says: ['', 1, 2, 3].map(l => (l ? buildSays(c, l as number) : '')), cost: c.gold.map((gg, k) => [gg, c.mats[k]]) }; levels[c.id] = g.furniture[c.id] ?? 0; }
-  return { locked: townLocked() || undefined, build, levels, mins: { build: T.COST_FURNITURE_MIN, travel: T.COST_TRAVEL_MIN }, gold: g.gold, souls: g.mats, hover: hov ?? n.svc ?? n.plotHot ?? null, noTip: !hov, runCard: tpCardReady() ? runCardView() : null };   // (the run card waits for the portal to close, #309)
+  const dark = (['forge', 'appraiser', 'auction'] as const).filter(id => !on(id));   // O3 (#459): a service stands dark until its night
+  return { locked: townLocked() || undefined, dark: dark.length ? dark : undefined, build, levels, mins: { build: T.COST_FURNITURE_MIN, travel: T.COST_TRAVEL_MIN }, gold: g.gold, souls: g.mats, hover: hov ?? n.svc ?? n.plotHot ?? null, noTip: !hov, runCard: tpCardReady() ? runCardView() : null };   // (the run card waits for the portal to close, #309)
 }
 
 /** The battle area's view, with a still over it when one plays (#256, 6.6): the facade draws the still instead. */
@@ -663,7 +665,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   const boss = n.floor % T.CHECKPOINT_EVERY === 0 ? ' · boss floor' : '';
   const corner = {
     where: `${placeOf(n.floor)} · floor ${n.floor}${boss}`, rooms: roomPips(), mapName: map,   // #453: the rooms as pips (the map's name went: no room on the line)
-    flow: n.flow.toFixed(1), flowBar: (n.flow - T.FLOW_MIN) / (T.FLOW_MAX - T.FLOW_MIN), flowGlow: nowMs < flowGlowUntil, flowTip: flowTip(),
+    flow: n.flow.toFixed(1), flowBar: (n.flow - T.FLOW_MIN) / (T.FLOW_MAX - T.FLOW_MIN), flowGlow: nowMs < flowGlowUntil, flowTip: flowTip(), noFlow: !on('flow'),
     stake: fl ? '' : stakeLabel(), stakeTip: fl ? '' : stakeTip(),   // #258: the portal plate is gone from the floor; what a wipe would lose stays in sight
   };
   const bar = barView(order.map(o => o.h));
@@ -842,13 +844,14 @@ function goblinView() {
 // the skill bar (grid doc §5): groups in marching order, two skills and the ultimate's gilded well
 function barView(heroes: Hero[]) {
   const n = N();
-  const hp = [1, 1, 1, 1], cooldown: Record<string, { f: number; s: number | string }> = {}, ult: Record<string, string | { need: number | string }> = {}, autocast: Record<string, boolean> = {};
+  const hp = [1, 1, 1, 1], cooldown: Record<string, { f: number; s: number | string }> = {}, ult: Record<string, string | { need: number | string }> = {}, autocast: Record<string, boolean> = {}, hide: Record<string, boolean> = {};
   const off: Record<string, 'locked' | 'idle'> = {}, between = betweenFights();   // grey and dim (#123): not bought, or between fights a skill that needs an enemy (#122)
   let answer: string | null = null, combo: { key: string; label: string } | null = null;
   const wind = n.enemies.find(e => e.hp > 0 && (e.wind ?? 0) > 0);
   heroes.forEach(h => {
     const pid = PAGE_ID[h.id];
     hp[PAGE_SLOT[pid]] = h.downed ? 0 : h.hp / maxHp(h);
+    if (skillsOff(h)) { hide[pid] = true; return; }   // O3 (#459): before Tuesday the slots are not drawn
     KEYS[h.id].forEach((key, k) => {
       const si = k + 1, A = ABILITIES[h.id][si];
       if (between && !partySkill(h.id, si)) off[key] = 'idle';
@@ -876,9 +879,9 @@ function barView(heroes: Hero[]) {
     if (h.downed && d?.deny != null && d.key && d.deny < T.DOWN_FX.tip) downTip = { n: gi, lines: downLines(h) };
   });
   if (n.fallen) { for (const h of heroes) for (const key of KEYS[h.id]) { off[key] = 'idle'; delete cooldown[key]; delete ult[key]; } answer = null; combo = null; }   // fallen (#234): the HUD goes out
-  return { order: heroes.map(h => PAGE_ID[h.id]), heroIdx: heroes.map((_, i) => i), selected: n.heroTab, hp, cooldown, ult, answer, combo, queued: null, autocast, off, blocked: abilitiesLocked() && n.location === 'dungeon' ? abilitiesLocked() : null,
+  return { order: heroes.map(h => PAGE_ID[h.id]), heroIdx: heroes.map((_, i) => i), selected: n.heroTab, hp, cooldown, ult, answer, combo, queued: null, autocast, off, hide, blocked: abilitiesLocked() && n.location === 'dungeon' ? abilitiesLocked() : null,
     down, rise, downTip, tomb: DOWN_LOOK.tomb, fx: T.DOWN_FX,
-    zones: Object.fromEntries(heroes.map(h => [PAGE_ID[h.id], zoneOf(h)])), zdown: heroes.filter(h => h.downed).map(h => PAGE_ID[h.id]), zflash: heroes.filter(h => h.zflash).map(h => PAGE_ID[h.id]),   // the zone marks (#318)
+    zones: on('zones') ? Object.fromEntries(heroes.map(h => [PAGE_ID[h.id], zoneOf(h)])) : {}, zdown: heroes.filter(h => h.downed).map(h => PAGE_ID[h.id]), zflash: heroes.filter(h => h.zflash).map(h => PAGE_ID[h.id]),   // the zone marks (#318)
     stopped: heroes.filter(h => h.moving).map(h => PAGE_ID[h.id]), dropOn: -1 };
 }
 /** A dead hero's card (#235): over his group when a key of his is pressed, and as his skills' tooltip. */

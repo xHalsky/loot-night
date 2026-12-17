@@ -568,7 +568,7 @@ const actions: Record<string, (arg: string) => void> = {
   useSel: () => useSelected(),
   heroTab: a => setHeroTab(Number(a)),
   swap: a => { const [i, j] = a.split(',').map(Number); swapHeroes(i, j); },   // marching order (#52, 1.6)
-  townTab: a => { N().townTab = a as 'town' | 'inventory' | 'tree'; sfx.uiTab(); },   // the town side panel's tabs (#53)
+  townTab: a => { if (a === 'tree' && !on('tree')) return; N().townTab = a as 'town' | 'inventory' | 'tree'; sfx.uiTab(); },   // the town side panel's tabs (#53)
   treeHero: a => { N().treeHero = a as HeroId; N().treeSel = undefined; sfx.uiTab(); },
   treeNode: a => { N().treeSel = a; sfx.ui(); },
   treeBuy: a => { const n = N(); if (n.treeHero || S.g.heroes[0]) buyNode((n.treeHero ?? S.g.heroes[0].id) as HeroId, a as NodeId); },
@@ -581,6 +581,7 @@ const actions: Record<string, (arg: string) => void> = {
     const n = N();
     if (a === 'portal') { openCathedral(); return; }   // the cathedral (#210): its doors open, then the run
     if (townLocked()) return;   // the first Monday before the first run: the boys are waiting (#272)
+    if ((a === 'forge' || a === 'appraiser' || a === 'auction') && !on(a)) return;   // O3 (#459): dark until its night
     if (a === 'forge' || a === 'merchant' || a === 'appraiser' || a === 'auction') { openService(a); return; }
     n.townTab = 'town'; n.svc = null; n.plotHot = a; sfx.ui();
   },

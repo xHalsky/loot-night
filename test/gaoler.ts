@@ -59,7 +59,7 @@ export interface Run {
 export function runOnce(seed: number, o: Opts): Run {
   Math.random = mulberry(seed);
   const bot = mulberry(seed * 2654435761 + 99);
-  S.g = initialState();
+  S.g = initialState(); S.g.day = 3;   // O3: the whole party's keys (Tuesday) and Flow (Thursday) are on
   startNight(); S.g.howto = false; S.g.realLifeOff = true;
   if (o.party === 3) { S.g.heroes = DEFAULT_ORDER[0].map(id => S.g.heroes.find(h => h.id === id)!); S.g.orderSet = true; }
   S.g.mats = o.souls ?? 0; if (S.g.mats) buyTrees();
@@ -182,7 +182,7 @@ export function rules() {
   ok(a[0] === BOSS_WIPE.bailiff.long && b[0] === BOSS_WIPE.bailiff.close && c[0] === BOSS_WIPE.bailiff.close && a[1] === BOSS_WIPE.bailiff.always, 'boss wipe lines: above half HP the long-fight line, at half or below the close one, the answer always');
   ok(Object.values(BOSS_WIPE).every(w => Object.values(w).every(l => !/\u2014|\d+ ?%|power|ilvl/i.test(l))), 'no wipe line holds an em dash, a percentage or a power number');
   // gear supply: auto-salvage never eats an upgrade; an empty slot is likelier on floors 1 to 4
-  Math.random = mulberry(7); S.g = initialState(); startNight(); S.g.howto = false; S.g.realLifeOff = true; S.g.autoSalvage = true;
+  Math.random = mulberry(7); S.g = initialState(); S.g.day = 3; startNight(); S.g.howto = false; S.g.realLifeOff = true; S.g.autoSalvage = true;
   const knight = S.g.heroes.find(h => h.id === 'knight')!;
   const up = genItem(4, 0, 0, { rarity: 'common', slot: 'boots' }), down = { ...genItem(1, 0, 0, { rarity: 'common', slot: 'boots' }), id: 'dn' };   // item power grows with the item level
   for (const h of S.g.heroes) h.gear.boots = { ...down, id: 'w' + h.id } as any;
