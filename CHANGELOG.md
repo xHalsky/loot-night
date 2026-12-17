@@ -3,6 +3,42 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.329.0 (2026-12-17)
+
+O4, the week's moves (#460; the onboarding route, spec `claude/loot-night-onboarding-route.md` §5, §10; Paweł 2026-12-14 15:24 and 15:29:
+"the lean moves to Monday, Noise moves to Tuesday", "holding the door always means the lean, the quick glance goes"). **A gameplay change:
+every night's numbers move. The balance job is O7 (#463), not this version.**
+
+- **The lean is Monday's, the glance is gone.** `lean` is a Monday key; holding the door is the lean from the first night (the 0.6 s turn
+  stays, view only). The night's first stretch (was Tuesday's yoga) is now Monday's: she starts on the couch with the TV for a yoga's
+  length with no visit, as the spec's chapter 3 has it. `lean1` waits until her first visit is dealt with (`steps`, `clear` banked), so it
+  no longer stops the game at the first step into the raid. Removed with the glance: its `peek` Lesson, its watcher and its record tile
+  (O2 had already put it in `REMOVED`). Her *peek visits* (she checks on you) stay: that is her, not your glance.
+- **Noise is Tuesday's.** `noise` is a Tuesday key: before it `noiseAdd` returns 0, so nothing fills the bar, no chip, no shout, no
+  visit from the mark, nothing wakes her; her panel's Noise row is blank (as asleep).
+- **Her bed is Monday's at 00:00, with a goodnight.** `bed` 00:00 on Monday (the 01:00 end stays, the 00:45 warning too). As she goes to
+  bed: "night night" (the spec's heart is dropped: the chat's face has no ♥) and the duvet selfie when her Mood is not red (the Sweet star's own test), "night" alone when it is, once a night
+  (`goodnightText`, `goodnight` key). The selfie is kept: it never unsends in 60 s on Monday (that is Friday's rule), and goes with the night.
+  Her good-night walk-by in the hoodie ("Night, babe. Don't stay up too late.") is the existing one.
+- **The phone on Monday and Tuesday: her chat only** (the home screen's Shop icon, the boys' row in Messages and the boys' unread dot are
+  Wednesday's).
+- **The week** (`NIGHT_SCHEDULE`): Mon her, her peeks, the lean, the goodnight, Q4. Tue Noise, Tiredness. Wed chat visits and asides,
+  snack runs, the Shop and Messages. Thu the headset, run picks, the dog. Fri Goblin Fuel, her bed with the waking meter, the Witching Hour.
+  Sat cuddle visits, tease, lap sit, towel, bath. **Week two's first list** (`WEEK_TWO_ADDS`, on from the second Monday): the phone
+  ringing, the boys' call, the Home app, the hall mirror, the wine. `friends1`: the boys' calls are 0 in week one. The first-visit
+  scripts: Wednesday's is a chat (safe, early); Tuesday, Thursday to Sunday have none until O6.
+- **Not here (O3, #459, "off until its night"):** the whole party's keys, curios, the Forge, tree and Appraiser, Flow, front and back,
+  the Auction House and the Halo Shard have no gate in the rules yet, so they stay as they were. The step text and set-ups are O5 and O6.
+- **Tests:** `test/goodnight.ts` (new, 16 checks); `week`, `answers`, `phone`, `home`, `lean`, `picks`, `asks`, `echoes`, `goblin`,
+  `herVoice`, `preemptive`, `q4`, `trick` moved to the nights that now hold their systems (what each tests is unchanged); `lean.py`
+  starts Monday. `npx tsc` clean; `npm test` 93 of 93. Chrome: `lean`, `flee`, `waits`, `noisechips`, `noisepanel`, `evening`, `prologue`, `plog` pass;
+  `monkey.py`: 0 page errors, 0 bad state, STUCK 2 (week two, paused in town: #466 again), one missing glyph of mine found and dropped (the
+  goodnight's ♥). `tutorial.py`, `herasides.py`, `photoart.py` fail the same way on 0.328.0 (#468).
+- **Sims** (good and idle, seeds 1 to 3, one night, 0.328.0 against this): Monday, good: 3 stars all three seeds both times; her demands
+  6, 4, 6 before and 4, 2, 2 after (no snack runs, no Noise visits); the bot's depth 6, 5, 6 before and 5, 7, 6 after; Noise average 8, 6, 9
+  before and 0 after. Idle: caught 0, 3, 4 before and 1, 2, 2 after; stars 3, 0, 0 before and 1, 2, 2 after; seed 3 was unplugged at 23:55,
+  now sleeps. Three-night runs differ from Tuesday (dice, and the week). The numbers the route needs are O7's job.
+
 ## 0.328.0 (2026-12-16)
 
 The floor-rooms branch merged into main (0.326.0 the dark by depth, 0.327.0 Flee and the Halo Shard), and two of Paweł's calls

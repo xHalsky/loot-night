@@ -1,4 +1,4 @@
-// Lean in (fan-service steps 7 and 12, V12 #77; grid doc 7l; docs/design/her.md, Lean in). From Tuesday, holding your
+// Lean in (fan-service steps 7 and 12, V12 #77; grid doc 7l; docs/design/her.md, Lean in). From Monday (O4, #460: holding the door always means the lean, the quick glance is gone), holding your
 // door open past LEAN_DELAY turns the right screen into his view through the crack: a slit of her flat as wide as the
 // door is open. The mouse leans (the plan's 1 2 3 and the mirror), the wheel opens the door a notch, the right button
 // looks closer. What she's doing is drawn into her scene in three stages (her timers): how far along she is tells you
@@ -13,7 +13,7 @@ import { rand, clamp } from '../core/rng';
 import { addMood, moodTxt } from './meters';
 import { addGoodwill } from './goodwill';
 import { owns } from './shop';
-import { tut, tutCur, tutDid } from './tutorial';
+import { tut, tutCur, tutDid, banked } from './tutorial';
 import { toastAs } from '../core/fx';
 const toast = toastAs('HER');
 import { sfx } from '../ui/audio';
@@ -65,7 +65,7 @@ export function updateLean(dt: number) {
   const n = N(), a = n.apt;
   if ((a.activity === 'shower' || a.activity === 'bath') && a.moving <= 0) n.leanFog = T.MIRROR_DEFOG_SEC; else n.leanFog = Math.max(0, n.leanFog - dt);
   if (n.leanSpotted && (n.leanSpotted.t -= dt) <= 0) n.leanSpotted = null;
-  if (on('lean') && !n.lean && a.activity === 'yoga' && a.moving <= 0 && n.visit.stage === 'idle' && !n.game && n.location === 'dungeon') tut('lean1');   // the first chance (week one 2b)
+  if (on('lean') && !n.lean && (a.activity === 'yoga' || a.activity === 'tv') && a.moving <= 0 && n.visit.stage === 'idle' && !n.game && n.location === 'dungeon' && banked('clear')) tut('lean1');   // the first chance (week one 2b); Monday: after her first visit is dealt with (steps, clear), as the spec's chapter 3 has it (O5 sets it up)
   if (!n.peeking || !on('lean') || n.visit.stage === 'in' || n.pre?.away) { if (n.lean) stopLean(); n.leanHold = 0; return; }
   n.leanHold += dt;
   if (!n.lean) { if (n.leanHold >= T.LEAN_DELAY) start(); return; }

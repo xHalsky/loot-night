@@ -15,7 +15,7 @@ import { save, load } from '../src/systems/save';
 let fails = 0;
 const MACRO_AT_INTERN = T.Q4_MACRO_AT.intern;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
-const night = () => { S.g = initialState(); S.g.day = 0; startNight(); S.g.howto = false; const n = N(); n.monitor = 'excel'; n.switching = null; n.monitorOff = 0; return n; };
+const night = () => { S.g = initialState(); S.g.day = 1; startNight(); /* Tuesday: Noise is on (O4) */ S.g.howto = false; const n = N(); n.monitor = 'excel'; n.switching = null; n.monitorOff = 0; return n; };
 const run = (sec: number, dt = 1 / 60) => { for (let t = 0; t < sec - 1e-9; t += dt) updateQ4(dt); };
 const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
 

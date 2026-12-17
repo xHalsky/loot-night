@@ -19,7 +19,7 @@ through the flat doing activities, each with a room, a sound and a duration:
 | Bathroom | Bathroom | Flush (once, as she goes in) | 8 to 12 |
 | On her phone | Bedroom | silent | 15 to 25 |
 | Shower | Bathroom | Running water | 90 to 120, once per night after 21:30 (`SHOWER_CHANCE`): the safe window for greed |
-| Yoga (Tuesday on) | Living room | The video on the TV; its end jingle | 45 to 70 (weight 1). Tuesday opens with it (lean in's first chance, no visit while it lasts) |
+| Yoga (Monday on) | Living room | The video on the TV; its end jingle | 45 to 70 (weight 1). Monday opens on the couch with the TV for that long (lean in's first chance, no visit while it lasts; O4) |
 | Sheet mask (Friday on) | Bathroom | Silent; the tap as she rinses | 60 to 90, once, in the last `MASK_BEFORE_BED_MIN` (45) min before she goes to bed |
 | Bath (the weekend, in the shower's place) | Bathroom | The tap as she fills it, then her music through the door (louder when it's ajar) | 120 to 150, once per night after 21:30 (`BATH_CHANCE` 0.5 at each activity end, so most nights have it by about 22:00). Not a safe window: see below |
 
@@ -123,7 +123,7 @@ opens to a narrow crack (`PEEK_CRACK_MIN` of its width) in `PEEK_OPEN_SEC`, then
 hallway, laid out like the blueprint and seen from your door. The crack opens from the door's right edge, so
 the kitchen opening (first on the right) shows first, then the bedroom door, and the far end (the arch into the
 living room on the left, the bathroom's door facing you) only when wide. Lights are on only where she is. From
-Tuesday, holding it past `LEAN_DELAY` is lean in (below). **The crack also opens your ears** (#158): shut, the door makes
+From Monday, holding it past `LEAN_DELAY` is lean in (below); the quick glance is gone (O4, #460). **The crack also opens your ears** (#158): shut, the door makes
 everything of hers low, dull and quieter; from its first crack she comes through full and clear, so a quick peek
 tells you what she is doing even where the crack can't see her ([screen.md](screen.md), Audio).
 
@@ -145,7 +145,7 @@ comes into view at 6.4 s and she notices at 8.7 s (`npx tsx test/peekcrack.ts`).
 screenshots every row (`test/peek_sheet.png`).
 
 **Lean in** (fan-service steps 7 and 12, V12 #77; grid doc 7l; `src/systems/lean.ts`, the page's `lean.js`). From
-Tuesday, holding the door is his turn (#381, `docs/design/lean-control.md`): over `LEAN_DELAY` (0.6 s) he swivels and
+Monday (O4), holding the door is his turn (#381, `docs/design/lean-control.md`): over `LEAN_DELAY` (0.6 s) he swivels and
 leans to the crack in the webcam while the battle slides off the right screen and the inside of the door slides in, the slit
 shut; then the slit opens to the dragged width (`LEAN_OPEN_SEC`) and the right screen is his view through the crack: one
 camera at his eye 16 cm behind the gap, a slit of her flat as wide as the door is open (`LEAN_SLIT` 24 to 160 px,

@@ -63,6 +63,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/runend.ts           # a night's end mid-run: Sleep banks, dawn and unplugged lose it, the warnings
     npx tsx test/loot.ts             # loot rules: affix lines, legendaries and sets (every rule)
     npx tsx test/tree.ts             # skill trees: costs, pairs, the ultimate's 6, respec, autocast, rules and stats
+    npx tsx test/goodnight.ts        # Monday's bedtime and goodnight (O4, #460): bed at 00:00, "night night" and the duvet selfie when Mood is not red, "night" alone when it is, once, the selfie kept past 60 s, asleep is quiet before Noise, the phone shows her chat only
     npx tsx test/phone.ts            # the phone: night script, one demand at a time, speaker, Do Not Disturb, payouts
     npx tsx test/answers.ts          # her answers (#323 on): the one answer table in a chat, an aside, the lean-in; rude ends a chat; the delay; the headset; the asides' caps; promises; the week's counts
     npx tsx test/badge.ts            # the "!" on a portrait = the bag holds an upgrade for him, the bag's ▲ test; a seeded run of gear changes (B3, 0.250.0)

@@ -58,7 +58,6 @@ tutTests({
   // Lesson's crawl it lasted four times as long (about 8 s with the callout still up and every input swallowed): the other cause of "only Tab works"
   clear: { done: () => (N().monitor === 'rpg' && !N().switching) || N().switching?.to === 'rpg', valid: () => true },
   back: { done: () => (N().monitor === 'rpg' && !N().switching) || N().switching?.to === 'rpg', valid: () => true },   // #272: the turn's way back, the same test as `clear`   // #272: the turn's way back, the same test as `clear`
-  peek: { done: () => N().peeking || !!N().lean },
   snack: { done: () => N().visit.result !== 'offer', valid: () => N().visit.stage === 'in' && N().visit.kind === 'snack' },
   // later nights (#196)
   chat: { done: () => (N().visit.chat?.asked ?? 0) > 0 && N().visit.result === 'chat', valid: () => N().visit.kind === 'chat' && N().visit.stage !== 'idle' && N().visit.result !== 'caught' },
@@ -193,7 +192,6 @@ export function tutWatch(dt: number) {
   if (inVisit && n.monitor === 'excel' && !n.turn) tut('cover');
   if (n.visit.stage === 'idle' && W.visit === 'in' && n.monitor === 'excel' && (banked('cover') || tutRan('cover'))) { tut('clear'); W.clearAt = W.rt; }
   if (n.apt.heardAt !== W.heardAt && banked('clear') && W.rt - W.clearAt >= 20) tut('listen');
-  if (n.apt.activity !== W.activity && banked('listen')) tut('peek');
   if (n.visit.kind === 'snack' && n.visit.stage === 'in' && n.visit.result === 'offer') tut('snack');
   if (hearts(n) < W.hearts) tut('mood');
   if (n.runCard?.thrown && !W.thrown) tut('grace');   // T7: a wipe before the Gaoler's first kill (thrown out, nothing lost): his passing thought after the scene

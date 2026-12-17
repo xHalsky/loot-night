@@ -1155,7 +1155,7 @@ const LIVE = {
     tx(v.date, 56, 22, P.d6, { align: 'c' }); bigTime(v.time, 56, 32, P.moon);
     appIcon('messages', 8, 72, P.g4, P.moon, 'Messages', { hi: P.g5 }); hit(6, 70, 32, 44, 'phApp', 'messages');
     if (v.unread || v.unreadBoys) unreadDot(31, 69, !!v.unread);   // #388
-    appIcon('shop', 42, 72, P.copper, P.pale, 'Shop', { hi: P.gold }); hit(40, 70, 32, 44, 'phApp', 'shop');   // step 4.6 (#55)
+    if (v.shop !== false) { appIcon('shop', 42, 72, P.copper, P.pale, 'Shop', { hi: P.gold }); hit(40, 70, 32, 44, 'phApp', 'shop'); }   // step 4.6 (#55); Wednesday on (O4)
     tx('Put the phone down:', 56, 206, P.s4, { align: 'c' }); tx('the home bar', 56, 214, P.s4, { align: 'c' });
     homeBar(P.s5); homeHit('preMenu');
   },

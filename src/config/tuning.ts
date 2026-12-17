@@ -3,7 +3,7 @@ import { RELEASE } from './build';
 // Times: night clock in minutes after midnight of the evening (20:00 = 1200, 01:00 = 1500).
 
 /** One night of the week (NIGHT_SCHEDULE). */
-export interface NightPlan { day: string; adds: string[]; visits: number; bed: number; end: number; dog: [number, number, number] | null; friends: number; first?: string; teases?: [number, number] }
+export interface NightPlan { day: string; adds: string[]; visits: number; bed: number; end: number; dog: [number, number, number] | null; friends: number; friends1?: number; first?: string; teases?: [number, number] }
 
 export const T = {
   TEST_SKIP_INTRO: !RELEASE,     // testing only (#191): a small "Skip intro" button while the launch and the boys' chat hold the night; off in the release build (config/build.ts, #238)
@@ -30,15 +30,21 @@ export const T = {
   // lean, mirror (#77, #59), mask, comeToBed, selfies, tease, lapSit, towelReq, bath, wine (#59). home: the Home app, the
   // devices and the battery (step 6, #57).
   // E1 (#280): visits Tue/Thu/Fri/Sat/Sun were 1.2/1.2/1.2/1.4/1.6: the seconds between demands were 112/41/26/34/32 against 81/34/38/27/24 (week one's row, within 20%)
+  // O4 (#460; claude/loot-night-onboarding-route.md §5 and §10): the week as a route. Monday is the lie and the lean (holding the door IS the lean;
+  // the quick glance is gone), her bed at 00:00 and her goodnight text; Noise is Tuesday's; chat visits, snack runs, the phone's Shop and Messages are
+  // Wednesday's; the headset, run picks and the dog Thursday's; Goblin Fuel Friday's; cuddle visits Saturday's. friends1: the boys' calls in week one
+  // (0: the boys' call is week two's, WEEK_TWO_ADDS), friends: the later weeks' value. Ids with no gate yet (the whole party's keys, curios, the Forge,
+  // Flow, front and back, the Auction House, the Halo Shard) come with O3 (#459), off until their night.
   NIGHT_SCHEDULE: [
-    { day: 'Monday', adds: ['her', 'peek', 'snack', 'q4', 'shop'], visits: 1, bed: 0, end: 25 * 60, dog: null, friends: 0 },
-    { day: 'Tuesday', adds: ['chat', 'quip', 'headset', 'onDesk', 'tired', 'lean', 'mirror', 'picks'], visits: 1.65, bed: 0, end: 0, dog: null, friends: 0, first: 'chat' },
-    { day: 'Wednesday', adds: ['phone', 'messages'], visits: 1.2, bed: 0, end: 0, dog: null, friends: 0 },
-    { day: 'Thursday', adds: ['dog', 'cuddle', 'friends', 'fuel', 'home'], visits: 1.3, bed: 0, end: 0, dog: [90, 120, 180], friends: 1, first: 'snack' },
-    { day: 'Friday', adds: ['bed', 'witching', 'mask', 'comeToBed', 'selfies'], visits: 0.85, bed: 24 * 60, end: 0, dog: [90, 120, 180], friends: 1 },
-    { day: 'Saturday', adds: ['tease', 'lapSit', 'towelReq', 'bath', 'wine'], visits: 1.9, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, teases: [1, 2] },
-    { day: 'Sunday', adds: [], visits: 2.3, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, teases: [2, 3] },
+    { day: 'Monday', adds: ['her', 'peek', 'lean', 'goodnight', 'q4'], visits: 1, bed: 24 * 60, end: 25 * 60, dog: null, friends: 0 },
+    { day: 'Tuesday', adds: ['noise', 'tired'], visits: 1.65, bed: 0, end: 0, dog: null, friends: 0 },
+    { day: 'Wednesday', adds: ['chat', 'quip', 'onDesk', 'snack', 'shop', 'messages'], visits: 1.2, bed: 0, end: 0, dog: null, friends: 0, first: 'chat' },
+    { day: 'Thursday', adds: ['headset', 'picks', 'dog'], visits: 1.3, bed: 0, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0 },
+    { day: 'Friday', adds: ['fuel', 'bed', 'witching', 'mask', 'comeToBed', 'selfies'], visits: 0.85, bed: 24 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0 },
+    { day: 'Saturday', adds: ['cuddle', 'tease', 'lapSit', 'towelReq', 'bath'], visits: 1.9, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0, teases: [1, 2] },
+    { day: 'Sunday', adds: [], visits: 2.3, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0, teases: [2, 3] },
   ] as NightPlan[],
+  WEEK_TWO_ADDS: ['phone', 'friends', 'home', 'mirror', 'wine'],   // week two's first list (spec §5, parked): the phone ringing, the Home app, the hall mirror, the wine; on from the second Monday
   // --- The quiet easing (F2, #281; docs/design/balance-targets.md F2): a night unplugged twice in a row is eased from the third attempt, one step per attempt, at most EASE_STEPS_MAX,
   // gone when the night is passed; never visible. Enemy damage is NOT eased: it shows as a number on every hit (the hero's floating "-34"). ---
   EASE_FROM_FAILED: 2,            // the third attempt: after this many failed in a row
@@ -196,7 +202,7 @@ export const T = {
   PEEK_OPEN_SEC: 0.5, PEEK_CRACK_MIN: 0.15, PEEK_CRACK_MAX: 0.66, PEEK_CREEP_SEC: 7,
   PEEK_SEEN: { hallway: 1.4, living: 0.45, tv: 0.18 } as Record<string, number>,
   PEEK_CAUGHT_MOOD: 8,
-  // Lean in (fan-service 7 and 12, V12 #77; grid doc 7l), from Tuesday: hold the door open past LEAN_DELAY and the
+  // Lean in (fan-service 7 and 12, V12 #77; grid doc 7l), from Monday (O4): hold the door open past LEAN_DELAY and the
   // right screen is his view through the crack. Eyes busy the whole time; she can see you
   LEAN_DELAY: 0.6,
   // The lean's control (#381; claude/loot-night-lean-control.md): holding the door is his turn (LEAN_DELAY, view only); the slit

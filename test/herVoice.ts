@@ -17,14 +17,14 @@ import { waitCue, setWaitSound, waitLog } from '../src/render/waitCue';
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
 const TT = T as unknown as Record<string, number>;
-const night = (day = 1) => {
+const night = (day = 2) => {
   S.g = initialState(); S.g.day = day; startNight(); S.g.howto = false;
   const n = N(); n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.apt.lastVisitEnd = 1e9; n.location = 'dungeon'; n.monitor = 'excel'; n.tease.left = 0; n.tease.bedAt = 1e9; n.mood = 30;
   return n;
 };
 const run = (sec: number) => { for (let i = 0; i < Math.round(sec * 60); i++) { updateVisits(1 / 60); updateAsks(0); } };
 const toIn = () => { for (let i = 0; i < 60 * 15 && !(N().visit.stage === 'in' && N().visit.checked); i++) updateVisits(1 / 60); };
-const peek = () => { TT.QUIP_CHANCE = 1; const n = night(1); n.turn = null; herReset(3); triggerVisitNow('peek'); n.visit.lean = false; toIn(); return n; };
+const peek = () => { TT.QUIP_CHANCE = 1; const n = night(2); n.turn = null; herReset(3); triggerVisitNow('peek'); n.visit.lean = false; toIn(); return n; };
 type W = { win?: { line?: string; pills?: unknown[]; bar?: number; ask?: boolean; blink?: boolean } };
 const typeSec = (line: string) => line.length / T.HER_ASK_CPS;
 
@@ -70,13 +70,13 @@ ok(murmurLog.length === 0 && !herTyping(), 'headset on: no murmur and nothing ty
 n.headset = false; ok(herTyped('"Mm-hm?"') === '"Mm-hm?"'.length && murmurLog.length === 0, 'taken off: the line whole, no murmur');
 
 // --- the chat: the first question types, then its bar runs ---
-n = night(1); triggerVisitNow('chat'); toIn();
+n = night(2); triggerVisitNow('chat'); toIn();
 const c = n.visit.chat!; ok(n.visit.result === 'chat' && herTyping(), 'a chat: she types the first question');
 run(typeSec(c.line) - 0.1); ok(c.t === T.CHAT_ASK_SEC, 'its bar is full while she types');
 run(0.3); ok(c.t < T.CHAT_ASK_SEC, '...and drains after');
 
 // --- the cuddle ask ---
-n = night(1); triggerVisitNow('cuddle'); toIn();
+n = night(2); triggerVisitNow('cuddle'); toIn();
 ok(n.visit.result === 'ask' && herTyping(), 'the cuddle ask types');
 const cv = n.visit.t; run(0.3); ok(n.visit.t === cv, '...her seconds wait'); run(typeSec(n.herTy!.line)); run(1); ok(n.visit.t < cv - 0.9, '...then run');
 

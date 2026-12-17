@@ -20,7 +20,7 @@ import { herTyping } from '../src/systems/herType';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
-const night = (day = 1, gw = 0) => {
+const night = (day = 2, gw = 0) => {
   S.g = initialState(); S.g.day = day; startNight(); S.g.howto = false; S.g.goodwill = gw;
   const n = N(); n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.apt.lastVisitEnd = 1e9; n.location = 'dungeon'; n.monitor = 'excel'; n.tease.left = 0; n.tease.bedAt = 1e9;
   n.mood = 30;
@@ -29,7 +29,7 @@ const night = (day = 1, gw = 0) => {
 const run = (sec: number) => { for (let i = 0; i < Math.round(sec * 60); i++) updateVisits(1 / 60); };
 const settle = () => { for (let i = 0; i < 600 && herTyping(); i++) updateVisits(1 / 60); };   // her question types in first (0.264.0): her bar starts at the last letter
 const toIn = () => { for (let i = 0; i < 60 * 15 && !(N().visit.stage === 'in' && N().visit.checked); i++) updateVisits(1 / 60); };
-const chat = (day = 1) => { const n = night(day); triggerVisitNow('chat'); toIn(); return n; };
+const chat = (day = 2) => { const n = night(day); triggerVisitNow('chat'); toIn(); return n; };
 
 // --- each row in a chat ---
 let n = chat(), m = n.mood;
@@ -69,7 +69,7 @@ n = chat(); chatAnswer(SWEET); n.monitor = 'rpg'; run(0.05);
 ok(n.visit.result === 'caught' || n.visit.result === 'forgiven', 'the game on screen while she stays: caught (the night\'s first is forgiven, as any catch)');
 
 // --- the lean-in (Paweł 2026-12-09: the table too) ---
-const lean = () => { const n = night(1); n.monitor = 'rpg'; startLap(); for (let i = 0; i < 120 && n.lap!.stage !== 'ask'; i++) updateLap(1 / 60); return n; };
+const lean = () => { const n = night(2); n.monitor = 'rpg'; startLap(); for (let i = 0; i < 120 && n.lap!.stage !== 'ask'; i++) updateLap(1 / 60); return n; };
 const leanRun = (sec: number) => { for (let i = 0; i < Math.round(sec * 60); i++) updateLap(1 / 60); };
 n = lean(); m = n.mood;
 leanAnswer(SWEET); ok(n.mood === m + T.ANSWER_SWEET_MOOD && n.lap!.t === T.ANSWER_STAY_SEC, 'lean-in, sweet: the table, she stays leaning a bit');
@@ -86,35 +86,36 @@ n = lean(); m = n.mood; leanRun(T.LAP_ASK_SEC + 0.05); ok(n.mood === m + T.ANSWE
 
 // --- the asides (0.228.0, her-asides §3) ---
 const TT = T as unknown as Record<string, number>;
-const peek = (day = 1, chanceOn = true) => { TT.QUIP_CHANCE = chanceOn ? 1 : 0; const n = night(day); n.turn = null; herReset(3); triggerVisitNow('peek'); n.visit.lean = false; toIn(); return n; };
-n = peek(0); ok(n.visit.result === 'pass' && !n.visit.quip, 'Monday: no asides (the schedule key quip is on from Tuesday)');
-n = peek(1, false); ok(n.visit.result === 'pass' && !n.visit.quip, 'a believed peek, the roll missed: no aside');
-n = peek(1); ok(n.visit.result === 'quip' && HER_ASKS[n.visit.quip!.ask].ctx === 'peek', 'a believed peek, the roll hit: she asks (from the peek pool)');
+const peek = (day = 2, chanceOn = true) => { TT.QUIP_CHANCE = chanceOn ? 1 : 0; const n = night(day); n.turn = null; herReset(3); triggerVisitNow('peek'); n.visit.lean = false; toIn(); return n; };
+n = peek(0); ok(n.visit.result === 'pass' && !n.visit.quip, 'Monday: no asides (the schedule key quip is on from Wednesday)');
+n = peek(1); ok(n.visit.result === 'pass' && !n.visit.quip, 'Tuesday: no asides yet either (chat and asides are Wednesday\'s, O4)');
+n = peek(2, false); ok(n.visit.result === 'pass' && !n.visit.quip, 'a believed peek, the roll missed: no aside');
+n = peek(2); ok(n.visit.result === 'quip' && HER_ASKS[n.visit.quip!.ask].ctx === 'peek', 'a believed peek, the roll hit: she asks (from the peek pool)');
 m = n.mood; quipAnswer(SWEET); ok(n.mood === m + T.ANSWER_SWEET_MOOD, 'aside, sweet: the table');
 run(T.ANSWER_STAY_SEC - 0.2); ok(n.visit.stage === 'in', 'aside, sweet: she stays a bit'); run(0.5); ok(n.visit.stage === 'idle', '...then goes');
-n = peek(1); m = n.mood; quipAnswer(MEH); run(T.ANSWER_NEXT_SEC + 0.1); ok(n.mood === m + T.ANSWER_MEH_MOOD && n.visit.stage === 'idle', 'aside, meh: she leaves');
-n = peek(1); m = n.mood; quipAnswer(RUDE); run(T.ANSWER_NEXT_SEC + 0.1);
+n = peek(2); m = n.mood; quipAnswer(MEH); run(T.ANSWER_NEXT_SEC + 0.1); ok(n.mood === m + T.ANSWER_MEH_MOOD && n.visit.stage === 'idle', 'aside, meh: she leaves');
+n = peek(2); m = n.mood; quipAnswer(RUDE); run(T.ANSWER_NEXT_SEC + 0.1);
 ok(n.mood === m + T.ANSWER_RUDE_MOOD && n.visit.stage === 'idle' && n.apt.lastVisitEnd > n.threat + T.RUDE_DELAY_SEC - 1, `aside, rude: she leaves and her next visit is ${T.RUDE_DELAY_SEC} s later`);
-n = peek(1); m = n.mood; settle(); run(T.QUIP_SEC + T.ANSWER_NEXT_SEC + 0.2); ok(n.mood === m + T.ANSWER_SILENT_MOOD && n.visit.stage === 'idle', 'aside, silence: the table, then she leaves');
-n = peek(1); n.monitor = 'rpg'; run(0.05); ok(['caught', 'forgiven'].includes(n.visit.result), 'the game on screen while she asks: caught');
+n = peek(2); m = n.mood; settle(); run(T.QUIP_SEC + T.ANSWER_NEXT_SEC + 0.2); ok(n.mood === m + T.ANSWER_SILENT_MOOD && n.visit.stage === 'idle', 'aside, silence: the table, then she leaves');
+n = peek(2); n.monitor = 'rpg'; run(0.05); ok(['caught', 'forgiven'].includes(n.visit.result), 'the game on screen while she asks: caught');
 // the headset: no pills, "...?"
-n = peek(1); n.headset = true; const hv = herView() as { win?: { line?: string; pills?: unknown[]; hint?: string } };
+n = peek(2); n.headset = true; const hv = herView() as { win?: { line?: string; pills?: unknown[]; hint?: string } };
 ok(hv.win?.line === '"...?"' && !hv.win.pills && hv.win.hint === 'Headset on. (H)', 'the headset: "...?", no pills, "Headset on. (H)"');
 n.headset = false; settle(); const hv2 = herView() as { win?: { pills?: { cost?: string }[] } };
 ok(hv2.win?.pills?.length === 3 && hv2.win.pills.every(p => !!p.cost && !/Mood|\d/.test(p.cost)), 'headset off: three pills, each with its second line (no Mood number)');
 // the caps
-n = peek(1); quipAnswer(MEH); run(1); n.visit.stage = 'idle'; triggerVisitNow('peek'); n.visit.lean = false; toIn(); quipAnswer(MEH); run(1);
+n = peek(2); quipAnswer(MEH); run(1); n.visit.stage = 'idle'; triggerVisitNow('peek'); n.visit.lean = false; toIn(); quipAnswer(MEH); run(1);
 n.visit.stage = 'idle'; triggerVisitNow('peek'); n.visit.lean = false; toIn();
 ok(n.quips === 2 && n.visit.result === 'pass', `at most ${T.QUIP_MAX_PER_NIGHT} a night`);
-n = night(1); TT.QUIP_CHANCE = 1; n.lastVisitKind = 'chat'; triggerVisitNow('peek'); n.visit.lean = false; toIn(); ok(n.visit.result === 'pass', 'never on the visit right after a chat visit');
-n = night(1); TT.QUIP_CHANCE = 1; triggerVisitNow('peek'); n.visit.lean = true; toIn(); ok(!n.visit.quip, 'never on a lean (she just looks)');
-n = night(1); TT.QUIP_CHANCE = 1; triggerVisitNow('snack'); toIn(); ok(!n.visit.quip, 'never on a snack run');
-n = night(1); TT.QUIP_CHANCE = 1; triggerVisitNow('chat'); toIn(); ok(!n.visit.quip && n.visit.result === 'chat', 'never on a chat');
+n = night(2); TT.QUIP_CHANCE = 1; n.lastVisitKind = 'chat'; triggerVisitNow('peek'); n.visit.lean = false; toIn(); ok(n.visit.result === 'pass', 'never on the visit right after a chat visit');
+n = night(2); TT.QUIP_CHANCE = 1; triggerVisitNow('peek'); n.visit.lean = true; toIn(); ok(!n.visit.quip, 'never on a lean (she just looks)');
+n = night(2); TT.QUIP_CHANCE = 1; triggerVisitNow('snack'); toIn(); ok(!n.visit.quip, 'never on a snack run');
+n = night(2); TT.QUIP_CHANCE = 1; triggerVisitNow('chat'); toIn(); ok(!n.visit.quip && n.visit.result === 'chat', 'never on a chat');
 // idle in Excel: rolled when "asked" turns true
-n = peek(1, false); TT.QUIP_CHANCE = 1; n.q4.asked = false; for (let i = 0; i < 60 * 6 && !n.visit.quip && n.visit.stage === 'in'; i++) updateVisits(1 / 60);
+n = peek(2, false); TT.QUIP_CHANCE = 1; n.q4.asked = false; for (let i = 0; i < 60 * 6 && !n.visit.quip && n.visit.stage === 'in'; i++) updateVisits(1 / 60);
 ok(n.visit.quip?.ctx === 'idle' || n.visit.stage !== 'in', 'idle in Excel: she asks about it (the idle pool) when you sit idle' + (n.visit.quip ? '' : ' (you looked busy: not idle)'));
 // the seal
-n = night(1); TT.QUIP_CHANCE = 1; n.seal = true; m = n.mood; triggerVisitNow('peek'); n.visit.lean = false; toIn();
+n = night(2); TT.QUIP_CHANCE = 1; n.seal = true; m = n.mood; triggerVisitNow('peek'); n.visit.lean = false; toIn();
 ok(n.visit.quip?.ctx === 'seal' && n.mood === m + T.SEAL_SEEN_MOOD + T.PEEK_PASS_MOOD, 'the sealed door: the seal question as an aside (the seal\'s hit stays)');
 // the walk-by: always asks, from the game
 n = night(4); n.monitor = 'rpg'; n.mood = 10; n.apt.forceKind = 'night'; TT.QUIP_CHANCE = 0; triggerVisitNow('night'); toIn();

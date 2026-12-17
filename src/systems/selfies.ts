@@ -9,6 +9,8 @@ import { chance, pick } from '../core/rng';
 import { herSay } from './messages';
 import { addGoodwill } from './goodwill';
 import { sfx } from '../ui/audio';
+import { moodZone } from './meters';
+import { textIn } from './texts';
 
 /** With her text: maybe a photo. */
 export function maybeSelfie(): boolean {
@@ -16,11 +18,22 @@ export function maybeSelfie(): boolean {
   sendSelfie();
   return true;
 }
-export function sendSelfie(key?: string) {
+export function sendSelfie(key?: string, keep = false) {
   const n = N(), top = n.wear.top;
   const k = key ?? pick(['jersey', 'duvet']);
   herSay('photo', k === 'jersey' && top ? `jersey:${top}` : k);   // in her gift (#91), if she has one on tonight
   const t = S.g.herThread!; t[t.length - 1].at = n.threat;
+  if (keep) t[t.length - 1].keep = true;   // Monday's goodnight selfie never unsends in 60 s (that is Friday's rule); it goes with the night
+}
+/** Monday's goodnight (O4, spec §6 chapter 4): as she goes to bed, her text. Mood not red (the Sweet star's own test, easy on purpose):
+ *  the duvet selfie and "night night"; otherwise "night" alone. Once a night. */
+export function goodnightText() {
+  const n = N();
+  if (n.goodnight) return;
+  n.goodnight = true;
+  const happy = moodZone(n.mood) !== 'red', line = happy ? 'night night' : 'night';   // no heart: the chat's tiny face has no ♥ (the monkey's missing-glyph report), spec §15 said pixel it or drop it
+  herSay('l', line); textIn('Jessie', 'babe', line);
+  if (happy) sendSelfie('duvet', true);
 }
 /** The photo lines still waiting to be opened, and how long each has. */
 export const photoLeft = (l: ChatLine) => l.s === 'photo' && !l.seen && l.night === S.g.nightsPlayed ? Math.max(0, T.SELFIE_SEC - (N().threat - (l.at ?? 0))) : null;
@@ -45,6 +58,6 @@ export function updateSelfies(dt: number) {
   for (let i = 0; i < th.length; i++) {
     const l = th[i];
     if (l.s !== 'photo' || l.seen) continue;
-    if (l.night !== S.g.nightsPlayed || n.threat - (l.at ?? 0) >= T.SELFIE_SEC) th[i] = { ...l, s: 'sys', text: 'Jessie unsent a photo.' };
+    if (l.night !== S.g.nightsPlayed || (!l.keep && n.threat - (l.at ?? 0) >= T.SELFIE_SEC)) th[i] = { ...l, s: 'sys', text: 'Jessie unsent a photo.' };
   }
 }

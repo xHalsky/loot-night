@@ -10,7 +10,7 @@ import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { updateLean, leanNotch, leanTo, leanFocus, leanMirror, leanStage, leanAct, spotMult } from '../src/systems/lean';
 import { abilitiesLocked } from '../src/systems/battle';
-import { setTutLive, tutClose, tutDid, updateTutorial, tutCur, tutReset } from '../src/systems/tutorial';
+import { setTutLive, tutClose, tutDid, updateTutorial, tutCur, tutReset, tutFlag } from '../src/systems/tutorial';
 setTutLive(true);   // the tutorial (#194): lean in's three Lessons
 const cur = () => tutCur()?.id;
 const closeCoach = () => { const c = tutCur(); if (c?.kind === 'do') tutDid(c.id); else tutClose(); };   // O2: a do step has no close: the test does it
@@ -32,11 +32,11 @@ const yoga = (t = 80) => { const a = N().apt; a.activity = 'yoga'; a.room = 'liv
 
 // --- when ---
 ok(ROOM_DISTANCE.bathroom === 'far' && ROOM_DISTANCE.bedroom === 'middle', 'the plan change: the bathroom at the far end, the bedroom in the middle');
-let n = night(0); n.peeking = true; run(2); ok(!n.lean, 'Monday: holding the door is only the glance');
-n = night(1);
-ok(n.apt.activity === 'yoga' && n.apt.calm > 0 && n.apt.calmHard, 'Tuesday opens with her yoga, and no visit while it lasts');
+let n = night(0); yoga(); n.peeking = true; run(T.LEAN_DELAY + 0.3); ok(!!n.lean, 'Monday: holding the door is the lean (O4: the quick glance is gone)'); n.peeking = false; run(0.1);
+n = night(0);
+ok(n.apt.activity === 'tv' && n.apt.calm > 0 && n.apt.calmHard, 'Monday opens with her on the couch, TV on, and no visit while it lasts');
 ok(!voiceNote()!.chat.some(c => /lean in|door open/.test(c[1])), "the boys' chat doesn't teach it (#141): the tutorial does");
-tutReset(); settle(T.TUT_AFTER_SCENE_SEC + 0.1); updateLean(0.01); show(); ok(cur() === 'lean1', 'Lesson lean1: the door (she is doing yoga)'); closeCoach();
+tutReset(); settle(T.TUT_AFTER_SCENE_SEC + 0.1); updateLean(0.01); show(); ok(!cur(), 'lean1 waits for her first visit to be dealt with (steps, clear)'); tutFlag('clear'); updateLean(0.01); settle(T.TUT_GAP_SEC); show(); ok(cur() === 'lean1', 'Lesson lean1: the door (she is on the couch)'); closeCoach();
 n.peeking = true; run(T.LEAN_DELAY - 0.1); ok(!n.lean, 'holding the door: not yet...');
 run(0.2); settle(T.TUT_GAP_SEC); show(); ok(!!n.lean && cur() === 'lean2', `...past ${T.LEAN_DELAY} s you lean in (Lesson lean2)`); closeCoach();
 ok(abilitiesLocked() === 'Eyes busy', 'Eyes busy: no skills');

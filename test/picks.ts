@@ -40,9 +40,9 @@ for (let i = 0; i < 60; i++) rpKill(foe());
 ok(!runBarView() && rp().waiting === 0 && !openPicks(), 'Monday: no bar, no picks, R does nothing');
 
 // ---- Tuesday: the bar fills with kills, a pick waits, nothing opens by itself
-night(1); travelToDungeon();
+night(3); travelToDungeon();
 const r0 = rp();
-ok(!!runBarView() && r0.waiting === 0 && r0.fill === 0, 'Tuesday: the bar is on, empty');
+ok(!!runBarView() && r0.waiting === 0 && r0.fill === 0, 'Thursday: the bar is on, empty (run picks are Thursday\'s, O4)');
 for (let i = 0; i < 13; i++) rpKill(foe());
 ok(r0.waiting === 0 && Math.abs(runBarView()!.fill - 13 / 14) < 1e-9, `13 normal kills: 13 of ${rpNeed(0)}`);
 rpKill(foe());
@@ -118,7 +118,7 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
 
 // ---- RP2: the cap and the offer's shape (many runs, each taking cards to the end)
 {
-  night(1); for (const h of Object.values(S.g.trees!)) h.push('ult'); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';   // every skill owned (RP6: what fits)
+  night(3); for (const h of Object.values(S.g.trees!)) h.push('ult'); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';   // every skill owned (RP6: what fits)
   let offers = 0, ranOut = 0, badShape = 0, badPair = 0, badDistinct = 0, dup = 0, again = 0, pairs = new Set<string>();
   for (let run = 0; run < 300; run++) {
     startRun(1); const r = rp(); r.dice = run * 7 + 1; r.waiting = r.earned = T.RP_MAX;
@@ -148,7 +148,7 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
   const STATES: Record<string, string[]> = { none: ['g1'], s2: ['g1', 's2'], ult: ['g1', 'ult'], all: ['g1', 's2', 'ult'] };
   let bad = 0, offers = 0, seen = new Set<string>();
   for (const [name, nodes] of Object.entries(STATES)) {
-    night(1); S.g.trees = { knight: [...nodes], rogue: [...nodes], mage: [...nodes], healer: [...nodes] };
+    night(3); S.g.trees = { knight: [...nodes], rogue: [...nodes], mage: [...nodes], healer: [...nodes] };
     S.g.relics = CARDS.filter(c => c.relic).map(c => c.id);   // every relic won: the rule holds for them too
     travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';
     for (let run = 0; run < 60; run++) {
@@ -176,7 +176,7 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
 
 // ---- RP3: loud cards: always one of the three; taking one starts a real check, never a fake-out, and adds no Noise
 {
-  night(1); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';
+  night(3); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';
   let noLoud = 0, n0 = 0;
   for (let run = 0; run < 100; run++) { startRun(1); const r = rp(); r.dice = run + 11; r.waiting = r.earned = T.RP_MAX;
     for (let k = 0; k < T.RP_MAX; k++) { openPicks(); const o = r.offer!; n0++; if (!o.some(id => CARDS.find(c => c.id === id)?.kind === 'loud') && CARDS.filter(c => c.kind === 'loud' && !c.relic).some(c => !r.taken.includes(c.id))) noLoud++; takeCard(0); } }
@@ -207,7 +207,7 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
 
 // ---- RP9 (Paweł 2026-12-13 19:10): after a night's 3rd loud card, no loud card until morning; the slot takes a normal card
 {
-  night(1); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';
+  night(3); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg';
   const kind = (id: string) => CARDS.find(c => c.id === id)!.kind;
   let louds = 0, before = 0, beforeLoud = 0, after = 0, afterLoud = 0, short = 0, badPair = 0;
   for (let run = 0; run < 6; run++) {   // several runs in one night: the count is the night's, not the run's
@@ -230,7 +230,7 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
   // a reroll after the cap: no loud card either
   startRun(1); N().location = 'dungeon'; N().phase = 'walk'; { const r = rp(); r.waiting = r.earned = 2; openPicks(); rerollPick(); ok(!r.offer!.some(id => kind(id) === 'loud'), 'a reroll after the cap draws no loud card'); }
   // morning: the next night's offers have their loud card again
-  night(2); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg'; startRun(1);
+  night(4); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg'; startRun(1);
   { const r = rp(); r.waiting = r.earned = 1; openPicks(); ok(!N().rpLoud && r.offer!.some(id => kind(id) === 'loud'), 'the next night starts at 0: the loud card is back'); }
 }
 
@@ -247,34 +247,34 @@ ok(new Set(CARDS.map(c => c.id)).size === CARDS.length, 'every card its own id')
   ok(!!got && S.g.relics!.includes(got!) && !n.relicUp && !S.g.relicWait!.length && !picksHold(), `taken: ${got}, in the pool for good`);
   relicDue('bailiff'); updatePicks(); ok(cardsView()!.cards.length === 1, 'his second kill: the last'); takeRelic(0);
   relicDue('bailiff'); updatePicks(); ok(!n.relicUp, 'both won: no choice');
-  night(1); travelToDungeon(); S.g.relics = ['cellKey']; startRun(1);
+  night(3); travelToDungeon(); S.g.relics = ['cellKey']; startRun(1);
   ok(cardPool(rp()).some(c => c.id === 'cellKey') && !cardPool(rp()).some(c => c.id === 'gaolBell'), 'Tuesday: a won relic is in the pool, one not won is not');
 }
 
 // ---- the cards' effects
-night(1); travelToDungeon(); fight(3);
+night(3); travelToDungeon(); fight(3);
 const give = (id: string) => { rp().taken.push(id); };
 const kn = heroById('knight')!, rg = heroById('rogue')!, mg = heroById('mage')!, pr = heroById('healer')!;
 const alive = () => N().enemies.filter(e => e.hp > 0);
 // Set Hunter: set pieces twice as often (epics, the party's)
-{ night(1); travelToDungeon(); let a = 0, b = 0; for (let i = 0; i < 4000; i++) if (genItem(10, 3).set) a++; give('setHunter'); for (let i = 0; i < 4000; i++) if (genItem(10, 3).set) b++;
+{ night(3); travelToDungeon(); let a = 0, b = 0; for (let i = 0; i < 4000; i++) if (genItem(10, 3).set) a++; give('setHunter'); for (let i = 0; i < 4000; i++) if (genItem(10, 3).set) b++;
   ok(b > a * 1.6, `Set Hunter: set pieces ${a} -> ${b} in 4,000 epics`); }
 
 // the loud cards' gains
-{ night(1); travelToDungeon(); const give = (id: string) => { rp().taken.push(id); };
+{ night(3); travelToDungeon(); const give = (id: string) => { rp().taken.push(id); };
   give('raidCall'); S.g.trees!.knight.push('ult'); for (const h of S.g.heroes) h.ult = 0; fight(3);
   ok(heroById('knight')!.ult === 1, 'Raid Call: an ultimate starts the fight charged');
   give('bloodFrenzy'); const e = N().enemies.find(x => x.hp > 0)!; e.hp = 0; updateBattle(1 / 60);
   ok(N().frenzy?.length === 1, 'Blood Frenzy: a kill stacks the party\'s attack speed'); }
 // the relics' effects
-{ night(1); travelToDungeon(); const give = (id: string) => { rp().taken.push(id); }; fight(3);
+{ night(3); travelToDungeon(); const give = (id: string) => { rp().taken.push(id); }; fight(3);
   give('toll'); S.g.heroes.forEach(h => { h.cd = h.cd.map(() => 0); }); for (const e of N().enemies) { e.hp = e.maxHp = 99999; e.stunned = 0; } queueAbility(S.g.heroes.indexOf(heroById('mage')!), 1);
   ok(N().enemies.filter(e => e.hp > 0).every(e => e.stunned >= 1 - 1e-9), 'Toll: Fire stuns every enemy it hits');
   give('gaolBell'); fight(3); const fl0 = N().floorLoot.length; const e = N().enemies.find(x => x.hp > 0)!; e.hp = 0; const r0 = Math.random; Math.random = () => 0.99; updateBattle(1 / 60); Math.random = r0;
   ok(N().floorLoot.length > fl0, 'Gaol Bell: the first kill in a fight drops an item'); }
 // ---- RP7: the ten new cards' effects
 {
-  night(1); travelToDungeon(); const give = (id: string) => { rp().taken.push(id); };
+  night(3); travelToDungeon(); const give = (id: string) => { rp().taken.push(id); };
   const kn = heroById('knight')!, rg = heroById('rogue')!, mg = heroById('mage')!, pr = heroById('healer')!;
   const big = () => { fight(3); for (const e of N().enemies) { e.hp = e.maxHp = 99999; e.armor = 0; e.atb = -1e9; e.stunned = 0; e.enter = 0; e.marks = {}; } for (const h of S.g.heroes) { h.atb = -1e9; h.cd = h.cd.map(() => 99); h.strike = undefined; } N().tired = 0; };
   const swing = (h: typeof kn) => { h.atb = 100; updateBattle(1 / 600); h.atb = -1e9; };
@@ -316,14 +316,14 @@ const alive = () => N().enemies.filter(e => e.hp > 0);
     t = 7; give('gildedFloors'); N().floorGold = []; dropGold(foe({ elite: true, defId: 'skel', slot: 1 })); const g2 = N().floorGold[0].amount; Math.random = rr;
     ok(Math.abs(g2 - g1 * T.RP_GILDED_MULT) <= 1, `Gilded Floors: a pile ${g1} -> ${g2}`); }
   // Deep Pockets: the floor's last pack leaves one more item
-  { night(1); travelToDungeon(); const n = N(); n.location = 'dungeon'; n.floor = 2; n.battleIdx = T.BATTLES_PER_FLOOR - 1; n.phase = 'battle'; n.enemies = [foe({ hp: 0, maxHp: 0 }) as any]; n.reserve = [];
+  { night(3); travelToDungeon(); const n = N(); n.location = 'dungeon'; n.floor = 2; n.battleIdx = T.BATTLES_PER_FLOOR - 1; n.phase = 'battle'; n.enemies = [foe({ hp: 0, maxHp: 0 }) as any]; n.reserve = [];
     const rr = Math.random; Math.random = () => 0.99; const l0 = n.floorLoot.length; updateDungeon(1 / 60); const without = n.floorLoot.length - l0;
     rp().taken.push('deepPockets'); n.floor = 2; n.battleIdx = T.BATTLES_PER_FLOOR - 1; n.phase = 'battle'; n.enemies = [foe({ hp: 0, maxHp: 0 }) as any]; n.floorLoot = []; updateDungeon(1 / 60); Math.random = rr;
     ok(n.floorLoot.length === without + T.RP_DEEP_POCKETS, `Deep Pockets: the floor's last pack leaves ${T.RP_DEEP_POCKETS} more (${without} -> ${n.floorLoot.length})`); }
 }
 // ---- RP10: the rewritten cards' effects (spec §5c)
 {
-  night(1); for (const h of Object.values(S.g.trees!)) h.push('ult'); travelToDungeon(); const give = (id: string) => { rp().taken.push(id); };
+  night(3); for (const h of Object.values(S.g.trees!)) h.push('ult'); travelToDungeon(); const give = (id: string) => { rp().taken.push(id); };
   const kn = heroById('knight')!, rg = heroById('rogue')!, mg = heroById('mage')!, pr = heroById('healer')!;
   const big = () => { fight(3); rp().taken = []; for (const e of N().enemies) { e.hp = e.maxHp = 99999; e.armor = 0; e.atb = -1e9; e.stunned = 0; e.enter = 0; e.marks = {}; e.boss = false; e.elite = false; e.wind = 0; } for (const h of S.g.heroes) { h.atb = -1e9; h.cd = h.cd.map(() => 99); h.strike = undefined; h.downed = false; h.hp = maxHp(h); } N().tired = 0; N().ward = 0; N().taunt = 0; N().smoke = 0; };
   const al = () => N().enemies.filter(e => e.hp > 0);
@@ -348,7 +348,7 @@ const alive = () => N().enemies.filter(e => e.hp > 0);
 }
 // ---- RP10: the Tuesday pool (skill 1 only): Dutch 2, Hixx 3, Hudzor 3, Arkbishop 2 (RP13); every pair still fills RP_MAX with loot
 {
-  night(1); S.g.trees = { knight: ['g1'], rogue: ['g1'], mage: ['g1'], healer: ['g1'] }; S.g.relics = []; travelToDungeon(); startRun(1);
+  night(3); S.g.trees = { knight: ['g1'], rogue: ['g1'], mage: ['g1'], healer: ['g1'] }; S.g.relics = []; travelToDungeon(); startRun(1);
   const pool = cardPool(rp()), by = (h: string) => pool.filter(c => c.hero === h).length, loot = pool.filter(c => c.kind === 'loot').length;
   ok(by('knight') === 2 && by('rogue') === 3 && by('mage') === 3 && by('healer') === 2, `the Tuesday pool (RP13: Arkbishop 3 -> 2, Overflow cut): Dutch ${by('knight')}, Hixx ${by('rogue')}, Hudzor ${by('mage')}, Arkbishop ${by('healer')} (${loot} loot)`);
   const H = ['knight', 'rogue', 'mage', 'healer']; let short = 0, worst = 99, twoCard = 0;
@@ -366,7 +366,7 @@ const alive = () => N().enemies.filter(e => e.hp > 0);
 // ---- RP14: the playtest log's pick log: per offer, its number, the cards, the pick (or skip, reroll, still open), how the run ended; the night is the line's n
 {
   for (const [end, res] of [[bankRun, 'banked'], [loseRun, 'wiped']] as const) {
-    night(2); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg'; N().rpLoud = T.RP_LOUD_CAP;
+    night(3); travelToDungeon(); N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg'; N().rpLoud = T.RP_LOUD_CAP;
     startRun(1); N().location = 'dungeon'; N().phase = 'walk'; const r = rp(); r.waiting = r.earned = 4; r.dice = 99;
     openPicks(); const o1 = r.offer!.join(','); const c1 = r.offer![1]; takeCard(1);
     if (!r.open) openPicks(); const o2 = r.offer!.join(','); rerollPick(); const o3 = r.offer!.join(','); skipPick();

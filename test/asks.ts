@@ -28,7 +28,7 @@ const run = (sec: number) => { for (let i = 0; i < sec * 60; i++) { updateVisits
 const inBath = (kind: 'bath' | 'shower', t: number) => { const a = N().apt; a.activity = kind; a.room = 'bathroom'; a.moving = 0; a.t = t; a.cued = false; a.asleep = false; a.calm = 0; a.wineAt = -1; a.towelAsk = false; a.ajar = false; };
 
 // --- the bath on the weekend ---
-ok([5, 6].every(d => { S.g.day = d; return on('bath') && on('wine') && on('towelReq'); }) && [0, 1, 2, 3, 4].every(d => { S.g.day = d; return !on('bath'); }), 'the bath, the wine and the towel: Saturday and Sunday');
+ok([5, 6].every(d => { S.g.day = d; return on('bath') && on('towelReq') && !on('wine'); }) && [12, 13].every(d => { S.g.day = d; return on('wine'); }) && [0, 1, 2, 3, 4].every(d => { S.g.day = d; return !on('bath'); }), 'the bath and the towel: Saturday and Sunday; the wine is week two\'s (O4)');
 ok(wet('bath') && wet('shower') && !wet('tv'), 'in the water: the shower or the bath');
 const seen = (day: number) => {
   let bath = 0, shower = 0;

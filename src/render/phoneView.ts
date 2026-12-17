@@ -118,7 +118,7 @@ export function phoneView() {
     return { ...base, screen: 'messages', rows: [
       { id: 'babe', who: 'Jessie', av: 'babe', her: true, last: lh ? (lh.s === 'r' ? 'You: ' : '') + lh.text.replace(' ♥', '') : 'No messages yet', time: lh ? fmtClock(lh.clock) : '', unread: herUnread() },
       { id: 'boys', who: 'The Boys (3)', av: 'boys', last: lb ? (lb.s === 'r' ? 'You: ' : '') + lb.text : 'No messages yet', time: lb ? fmtClock(lb.clock) : '', unread: boysUnread() },
-    ] };
+    ].filter(r => r.her || on('messages')) };   // Monday and Tuesday: her chat only (O4); the boys' chat is on the phone from Wednesday
   }
   if (app === 'babe') return { ...base, screen: 'babe', items: chatItems(g.herThread ?? []), action: chatAction('text') };
   if (app === 'boys') return { ...base, screen: 'boys', items: chatItems(g.boysThread ?? []), action: chatAction('raid') };
@@ -134,7 +134,7 @@ export function phoneView() {
     return { ...base, screen: 'home6', unread: herUnread(), unreadBoys: boysUnread(), chargeOff: why ? (battery() >= 100 ? 'Full' : why) : '', chargeLabel: `Charge · ${T.CHARGE_SEC} s away`,
       devices: owned ? `${owned} device${owned > 1 ? 's' : ''}` : 'Shop: Home' };
   }
-  return { ...base, screen: 'home', unread: herUnread(), unreadBoys: boysUnread() };
+  return { ...base, screen: 'home', unread: herUnread(), unreadBoys: on('messages') ? boysUnread() : 0, shop: on('shop') };   // Monday: Messages only (O4); the Shop is Wednesday's
 }
 
 const mmss = (s: number) => { const c = Math.ceil(s); return `${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')}`; };

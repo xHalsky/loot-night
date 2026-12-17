@@ -13,7 +13,7 @@ import { battleEnded, partyCdMult } from '../src/systems/curios';
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
 const fresh = () => {
-  S.g = initialState(); S.g.day = 4; startNight(); S.g.howto = false;   // Friday: the phone and the boys are on (#56)
+  S.g = initialState(); S.g.day = 11; startNight(); S.g.howto = false;   // week two, Friday: the phone and the boys are on (O4: week two's list)
   const n = N(); n.noise = 0; n.dog.next = 1e9; n.threat = 100; n.lastDemand = 0;
   return n;
 };

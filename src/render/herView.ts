@@ -188,7 +188,7 @@ export function herView(hover = '') {
       patience: Math.ceil((100 - n.mood) / 20), caught: n.catches, goodwill: Math.floor(S.g.goodwill), noise: Math.round(n.noise),
       gwMarks: [T.GOODWILL_RAID / 100, T.GOODWILL_FORGIVE / 100], noiseMarks: [T.NOISE_SOON / 100],   // the mark (#445): past it she comes when she's done
       // N2 (#446): gold under the mark, crimson past it, full blinks crimson and gold (twice a second, game time); blank asleep (the slot keeps its space)
-      noiseBlank: n.apt.asleep, noiseCol: noiseFull() ? (Math.floor(n.threat * 4) % 2 ? 'gold' : 'crimson') : noiseSoon() ? 'crimson' : 'gold',
+      noiseBlank: n.apt.asleep || !on('noise'), noiseCol: noiseFull() ? (Math.floor(n.threat * 4) % 2 ? 'gold' : 'crimson') : noiseSoon() ? 'crimson' : 'gold',
     },
     side: webcamSide(),
     sprite: doorSpriteNow(),   // her sprite, drawn raw (0.238.0)

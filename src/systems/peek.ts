@@ -5,7 +5,8 @@ import { toastAs } from '../core/fx';
 const toast = toastAs('HER');   // feed tag (#49)
 import { sfx, setDoorOpen } from '../ui/audio';
 
-// Peeking through your door (docs/design/her.md). Hold the door: it opens to a narrow crack, then creeps wider;
+// Holding your door (docs/design/her.md). O4 (#460): holding the door is always the lean (systems/lean.ts, from Monday); the quick
+// glance is gone as a thing of its own. What stays is the door itself: it opens to a narrow crack, then creeps wider;
 // the crack shows the hallway and her tells in the doorways (door.ts). If she is somewhere she can see your door
 // (hallway, living room), she may notice and come straight over: mood up, Flow reset. Wider = easier to notice.
 

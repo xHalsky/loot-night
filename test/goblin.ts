@@ -13,7 +13,7 @@ const ok = (c: boolean, m: string) => { if (!c) { fails++; console.log('FAIL', m
 const near = (a: number, b: number, e: number) => Math.abs(a - b) <= e;
 const DT = 1 / 60;
 function fresh(floor = 1) {
-  S.g = initialState(); S.g.realLifeOff = true; startNight(); S.g.howto = false; travelToDungeon();
+  S.g = initialState(); S.g.day = 1; S.g.realLifeOff = true; startNight(); /* Tuesday: Noise is on (O4) */ S.g.howto = false; travelToDungeon();
   const n = N(); n.floor = floor; n.phase = 'walk'; n.linger = 1e9; n.pack = null; n.enemies = []; n.reserve = []; n.curioPlan = [];   // the party stands for loot: nothing else happens
   n.goblin = null; n.floorLoot = []; return n;
 }

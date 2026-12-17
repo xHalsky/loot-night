@@ -72,7 +72,6 @@ export const TUT: Record<string, TutDef> = {
   sleep: { form: 'thought', weight: 'pass', rev: 2, group: 'night', title: 'Sleep', body: "(Eleven already. I can hit Sleep and call it a night. Either way, I'm done at one. Work tomorrow.)", excel: true, record: '(From eleven I can call it a night with Sleep.)' },
   // ---- when it first matters (any night)
   listen: { form: 'thought', weight: 'pass', rev: 2, group: 'night', title: 'Listen', body: "(I can hear Jessie through the door. I can tell where she is by the sounds.)", variants: [{ body: "(That's Jessie in the {room}. I can tell where she is by the sounds.)" }], excel: true, record: '(I can tell where Jessie is by the sounds.)' },
-  peek: { form: 'lesson', rev: 1, group: 'hiding', title: 'Your door', body: "Hold it for a quick look at what she's doing.", target: 'door', side: 'right' },
   windup: { form: 'lesson', rev: 1, group: 'party', title: 'Big attack incoming', body: '{windup}', key: '*', target: 'windupSkill', side: 'above', urgent: true, record: 'A boss winds up a big blow: Bash stops it, Taunt draws it to Dutch, Ward softens it.' },
   hold: { form: 'lesson', rev: 1, group: 'party', title: "It won't wait", body: 'Click it before the bar runs out.', target: 'drop', side: 'right', anchor: { y: 6 }, urgent: true, record: 'Rare loot holds the walk: click it before its bar runs out.' },
   bank: { form: 'pointer', rev: 2, group: 'party', title: 'Bank it', body: "A wipe loses this run's loot. The town portal keeps it.", variants: [{ body: "{hero} is hurt. A wipe loses this run's loot. The town portal keeps it." }], target: 'toTown', side: 'below', record: "A wipe loses this run's loot. The town portal keeps it; it opens on the floor map." },   // T5: a hero hurt, run loot in the bag
@@ -166,4 +165,4 @@ export const TARGET_LINES = [
 export const TARGET_AFTER: Record<number, string> = { 1: 'target_tue', 3: 'target_thu' };
 export const targetLine = (day: number) => TARGET_LINES[((day % 7) % 3 + 3) % 3];
 /** How to hide's picture tiles in the record (Hiding), each shown once its callout is banked. */
-export const RECORD_TILES: [string, string][] = [['listen', 'listen'], ['steps', 'tab'], ['peek', 'peek'], ['snack', 'answer'], ['headset', 'headset'], ['lean1', 'lean']];
+export const RECORD_TILES: [string, string][] = [['listen', 'listen'], ['steps', 'tab'], ['snack', 'answer'], ['headset', 'headset'], ['lean1', 'lean']];

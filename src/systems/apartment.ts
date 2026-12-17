@@ -2,7 +2,7 @@ import { spendRudeDelay } from './answers';
 import { easeVisitTimer } from './ease';
 import { tutDid } from './tutorial';
 import { T } from '../config/tuning';
-import { maybeSelfie } from './selfies';
+import { maybeSelfie, goodnightText } from './selfies';
 import { wearing } from './wardrobe';
 import { rules, bedAt, on, isNewTonight } from './week';
 import { N, type ActivityId, type Room } from '../core/state';
@@ -29,9 +29,9 @@ export function initApartment() {
     heard: 'living', heardWhat: 'TV', heardAt: 0, showerUsed: false, lastVisitEnd: 0, forceDoor: false,
     asleep: false, wake: 0, textSent: false, cued: false, calm: 0, forceKind: null };
   n.apt.dur = n.apt.t;
-  // lean in's first chance (#77, week one 2b): the night it comes in she starts with yoga in the living room, where the
-  // lean reaches (stop 3), and no visit comes while that first yoga lasts
-  if (isNewTonight('lean')) { const a = n.apt; a.activity = 'yoga'; a.t = a.dur = rand(...ACT_BY_ID.yoga.dur); a.heardWhat = 'VIDEO'; a.calm = a.t; a.calmHard = true; }
+  // lean in's first chance (#77, week one 2b; O4: Monday): the night it comes in she starts on the couch with the TV, in the living
+  // room where the lean reaches (stop 3), for a yoga's length, and no visit comes while that first stretch lasts (spec §6, chapter 3)
+  if (isNewTonight('lean')) { const a = n.apt; a.t = a.dur = rand(...ACT_BY_ID.yoga.dur); a.calm = a.t; a.calmHard = true; }
 }
 
 /** Called by visits.ts when she leaves your door or walks past it. */
@@ -68,6 +68,7 @@ function goToBed(wake = 0) {
   n.noise = 0;   // asleep, what she hears fills her waking bar instead (#445): the row is blank
   a.t = 99999; a.moving = T.APT_MOVE_SEC; a.soundT = 1; a.cued = false;
   if (first || wake > 0) toast(first ? 'She went to bed.' : 'She went back to bed.', '#b98cff');
+  if (first && on('goodnight')) goodnightText();   // Monday (O4): her goodnight text and the duvet selfie
 }
 
 function pickActivity() {
@@ -80,7 +81,7 @@ function pickActivity() {
   }
   else if (on('mask') && !a.maskUsed && n.clock >= bedAt() - T.MASK_BEFORE_BED_MIN && n.clock < bedAt()) { id = 'mask'; a.maskUsed = true; }   // getting ready for bed (#77)
   else {
-    const w = (x: typeof ACTIVITIES[number]) => x.id === 'yoga' ? (on('lean') ? 1 : 0) : x.weight;   // yoga from Tuesday (lean in, #77)
+    const w = (x: typeof ACTIVITIES[number]) => x.id === 'yoga' ? (on('lean') ? 1 : 0) : x.weight;   // yoga from Monday (lean in, #77; O4)
     const pool = ACTIVITIES.filter(x => w(x) > 0 && x.id !== a.activity);
     id = pool[weighted(pool.map(w))].id;
   }

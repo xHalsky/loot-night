@@ -22,12 +22,12 @@ async def main():
             await pg.wait_for_timeout(wait); path = f'test/shots/lean_{name}.png'; await pg.screenshot(path=path); shots.append((name, path))
         ids = [i for i in re.findall(r"^  (\w+): \{ form:", open('src/data/tutorial.ts').read(), re.M) if i not in ('lean1', 'lean2', 'lean3', 'peek')]   # peek: banked, it would bank lean1 (O2's old-bank move)   # the rest banked (#196: Tuesday's New tonight and the others: test/tutweek.py)
         await pg.add_init_script("localStorage.setItem('lootnight.prefs', JSON.stringify({music: false, tutorial: {seen: %s, shows: {}, off: false}}))" % json.dumps({i: 9 for i in ids}))
-        await pg.add_init_script('window.__lnDay = 1; window.__lnTutorials = true'); await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(500)
+        await pg.add_init_script('window.__lnDay = 0; window.__lnTutorials = true'); await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(500)
         await go('newGame'); await pg.wait_for_timeout(200)
-        check(await ev("g.voice && !g.voice.chat.some(c => /lean in/.test(c[1]))"), "Tuesday: the boys' chat doesn't teach lean in (#141)")
+        check(await ev("g.voice && !g.voice.chat.some(c => /lean in/.test(c[1]))"), "Monday: the boys' chat doesn't teach lean in (#141)")
         await ev("L.launch.skip(); 0"); await pg.wait_for_timeout(300); await go('voiceOk'); await pg.wait_for_timeout(300)
         await ev(QUIET); await go('portal'); await pg.wait_for_timeout(1500)
-        check(await ev("n.apt.activity") == 'yoga', 'her yoga first')
+        check(await ev("n.apt.activity") in ('tv', 'yoga'), 'her first stretch on the couch (O4: Monday)')
         for _ in range(30):   # it is queued as her yoga starts and shows a frame or two later
             if await ev("(L.tut.cur() || {}).id") == 'lean1': break
             await pg.wait_for_timeout(100)
