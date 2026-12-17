@@ -32,7 +32,7 @@ export const tutLive = () => live;
 
 export type StepKind = 'do' | 'see' | 'story';
 /** §9: these callouts went with the old system (reference now: a tooltip, the gold dot, the record). */
-export const REMOVED = new Set(['peek', 'status', 'bagfull', 'skulls', 'mood', 'rpLoud', 'grace', 'late', 'quip', 'raid', 'ring', 'buzz', 'home', 'battery', 'call', 'bank', 'town', 'souls']);
+export const REMOVED = new Set(['peek', 'status', 'bagfull', 'skulls', 'mood', 'rpLoud', 'grace', 'late', 'quip', 'raid', 'ring', 'buzz', 'battery', 'call', 'bank', 'town', 'souls']);
 const SEE = new Set(['listen', 'tired', 'sleep', 'witching', 'asleep', 'flow', 'goodwill', 'heard']);
 const DO_TOO = new Set(['zone', 'shop', 'text', 'comebed']);   // were Pointers: a step you do now (O2, my call)
 /** What kind of step a registry entry is, or null (gone, or a passing thought). */
@@ -76,7 +76,7 @@ export const tutPending = (id: string) => tutOn() && !banked(id) && stepKind(id)
 export const isStop = (d: TutDef) => d.form === 'thought' && d.weight === 'stop';
 export const isPass = (d: TutDef) => d.form === 'thought' && d.weight === 'pass';
 
-interface Cur { page?: number; pt?: number; id: string; t: number; arg: string; mark: number; town: boolean; clock: number; first: boolean; t0?: number; title?: string; body?: string; variant?: number; slots?: Record<string, string>; drawn?: boolean; seen?: boolean }
+interface Cur { page?: number; pt?: number; id: string; t: number; arg: string; mark: number; town: boolean; clock: number; first: boolean; t0?: number; title?: string; body?: string; thought?: string; variant?: number; slots?: Record<string, string>; drawn?: boolean; seen?: boolean }
 
 // ---- the moment's words (T5, #270; `claude/loot-night-tutorial-moment.md` section 2): picked when it shows
 type Resolve = { when: (name: string, id: string, arg: string) => boolean; slot: (slot: TutSlot, id: string, arg: string) => string };
@@ -85,7 +85,7 @@ let resolve: Resolve = { when: () => false, slot: () => '' };
 export const setTutResolve = (r: Resolve) => { resolve = r; };
 const SLOT_RE = /\{(hero|room|condition|item|cause|zone)\}/g;
 /** A callout's words now: the first variant whose test holds and whose slots all have values, else its plain body. */
-export function tutWords(id: string, arg = ''): { title: string; body: string; variant: number; slots: Record<string, string> } {
+export function tutWords(id: string, arg = ''): { title: string; body: string; thought: string; variant: number; slots: Record<string, string> } {
   const d = TUT[id], vs = d.variants ?? [];
   for (let i = 0; i < vs.length; i++) {
     const v = vs[i];
@@ -95,9 +95,9 @@ export function tutWords(id: string, arg = ''): { title: string; body: string; v
     for (const m of ((v.title ?? '') + ' ' + v.body).matchAll(SLOT_RE)) { const val = resolve.slot(m[1] as TutSlot, id, arg); if (!val) { ok = false; break; } slots[m[1]] = val; }
     if (!ok) continue;
     const fill = (x: string) => x.replace(SLOT_RE, (_, k: string) => slots[k]);
-    return { title: fill(v.title ?? d.title), body: fill(v.body), variant: i, slots };
+    return { title: fill(v.title ?? d.title), body: fill(v.body), thought: fill(v.thought ?? d.thought ?? ''), variant: i, slots };
   }
-  return { title: d.title, body: d.body, variant: -1, slots: {} };
+  return { title: d.title, body: d.body, thought: d.thought ?? '', variant: -1, slots: {} };
 }
 let cur: Cur | null = null;
 /** The moments come due and not opened yet (each held STEP_DUE_SEC of clear screen, then let go). Not a queue: what can open, opens. */
@@ -207,7 +207,7 @@ export function tutFlag(key: string) { if (!live) return; const b = bank(); if (
 export const tutFlagged = (key: string) => !!bank().seen[key];
 /** No step is up and none came due (the turn's question waits for a quiet moment, #272). Tutorials off: always. */
 export const tutQuiet = (_sec: number) => !cur && !queue.length;
-export function tutCur() { return cur ? { id: cur.id, def: TUT[cur.id], kind: stepKind(cur.id)!, arg: cur.arg, t: cur.t, first: cur.first, title: cur.title ?? TUT[cur.id].title, body: cur.body ?? TUT[cur.id].body, variant: cur.variant ?? -1, slots: cur.slots ?? {} } : null; }
+export function tutCur() { return cur ? { id: cur.id, def: TUT[cur.id], kind: stepKind(cur.id)!, arg: cur.arg, t: cur.t, first: cur.first, title: cur.title ?? TUT[cur.id].title, body: cur.body ?? TUT[cur.id].body, thought: cur.thought ?? TUT[cur.id].thought ?? '', variant: cur.variant ?? -1, slots: cur.slots ?? {} } : null; }
 /** The step that has just been done, for the keycap's TUT_FLASH_SEC flash. */
 export function tutGhost() { return ghost ? { id: ghost.c.id, def: TUT[ghost.c.id], kind: stepKind(ghost.c.id)!, arg: ghost.c.arg, t: ghost.c.t, first: false, title: ghost.c.title ?? TUT[ghost.c.id].title, body: ghost.c.body ?? TUT[ghost.c.id].body } : null; }
 const up = () => !!cur && !sceneNow;

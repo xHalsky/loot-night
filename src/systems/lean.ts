@@ -54,7 +54,7 @@ function start() {
   // where she is: each activity's stop (C, #381: every lean opens on the hallway, then drifts there); in no room the lean reaches, the hallway
   const to = leanAct() === 'none' ? T.LEAN_HALL_U : n.apt.activity === 'tea' ? 0.1 : n.apt.activity === 'mask' ? 0.84 : n.apt.room === 'bathroom' ? 0.38 : 0.64;
   const u = T.LEAN_HALL_U;
-  n.lean = { u, u0: u, to, drift: to === u ? -1 : 0, moved: 0, slit: T.LEAN_SLIT_START, focus: false, look: 'busy', lookT: rand(...T.LEAN_LOOK_GAP), bar: 0, notchAt: -9, t: 0, safe: first ? T.LEAN_FIRST_SAFE_SEC : 0 };
+  n.lean = { u, u0: u, to, drift: to === u ? -1 : 0, moved: 0, slit: T.LEAN_SLIT_START, focus: false, look: 'busy', lookT: rand(...T.LEAN_LOOK_GAP), bar: 0, notchAt: -9, t: 0, safe: first ? T.LEAN_FIRST_SAFE_SEC : 0, scripted: first };
   if (first) S.g.tipsSeen.push('lean:first');
   tutDid('lean1'); tut('lean2');   // leaning in: the door's Lesson is done (or banked, if he found it alone)
 }
@@ -81,7 +81,10 @@ export function updateLean(dt: number) {
   else {
     l.lookT -= dt;
     if (l.look === 'busy' && l.lookT <= 0 && l.safe <= 0) { l.look = 'tell'; l.lookT = T.SPOT_TELL_SEC + easeTellSec(); tut('lean3'); }
-    else if (l.look === 'tell' && l.lookT <= 0 && tutCur()?.id !== 'lean3') { l.look = 'sees'; l.lookT = T.LEAN_LOOK_SEC; }   // her first tell crawls until you let go
+    else if (l.look === 'tell' && l.lookT <= 0 && tutCur()?.id !== 'lean3') {   // her first tell waits for his step (the step runs the game)
+      if (l.scripted) { l.scripted = false; l.look = 'busy'; l.lookT = rand(...T.LEAN_LOOK_GAP); }   // O5 (§6): the first lean's tell is a lesson: she turns back, never sees him
+      else { l.look = 'sees'; l.lookT = T.LEAN_LOOK_SEC; }
+    }
     else if (l.look === 'sees' && l.lookT <= 0) { l.look = 'busy'; l.lookT = rand(...T.LEAN_LOOK_GAP); }
   }
   if (l.look === 'sees') l.bar += T.LEAN_SPOT_RATE * spotMult(l) * dt;

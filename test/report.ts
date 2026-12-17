@@ -21,6 +21,6 @@ for (const f of files) {
 ok(!bad.length, 'no shipped player string contains "Q4" (or "Q3")' + (bad.length ? ':\n  ' + bad.join('\n  ') : ''));
 const all = files.map(f => readFileSync(f, 'utf8')).join('\n');
 ok(all.includes("'Microsoft Excel - Sales Report.xls'") && all.includes("'Sales Report.xls · Tab'"), "Excel's window and taskbar say Sales Report.xls");
-ok(all.includes("'Your sales report. Type anything: it pays real money.'"), 'the cover Lesson: "Your sales report."');
+ok(all.includes("'Type anything. Every cell pays real money.'") && all.includes("target: 'report'"), 'the cover step (O5, spec section 6) rings the report ("Type anything. Every cell pays real money.")');
 ok(all.includes(`"Can't. The report's due."`), 'the turn\'s pill: "Can\'t. The report\'s due."');
 console.log(fails ? `${fails} FAILED` : 'PASS'); process.exit(fails ? 1 : 0);

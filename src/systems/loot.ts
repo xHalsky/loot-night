@@ -1,5 +1,5 @@
 import { T } from '../config/tuning';
-import { on } from './week';
+import { on, rules } from './week';
 import { cardOn } from './picks';
 import { eco, plog } from './plog';
 import { S, N, uid, RARITIES, SLOTS, type Night, type BagEntry, type Item, type Rarity, type Stat, type MapKind, type Slot, type Enemy, type HeroId, type Affix } from '../core/state';
@@ -18,7 +18,7 @@ import { owns } from './tree';
 import { holdCue } from './lootcues';
 import { LEGENDS, SETS, SET_SLOTS } from '../data/legendaries';
 import { legendOn } from './gear';
-import { boysSay, isUpgradeForSomeone } from './boys';
+import { boysSay, isUpgradeForSomeone, upgradesHero } from './boys';
 import { takeGold, leftmostGold } from './gold';
 import { partySay } from './party';
 import { noiseAdd, shoutShown } from './noise';
@@ -220,11 +220,26 @@ export function removeEntry(id: string): BagEntry | undefined {
   return e;
 }
 
+/** Monday's first drop is placed (the onboarding route O5, §6): the first kill of the night on the first floors drops an item that
+ *  upgrades Dutch, whoever is watching (the step `loot` rings it; with the tutorials off it is simply a good first drop). */
+function placedDue(e: Enemy): boolean {
+  const n = N(), r = rules();
+  return !n.placed && r.week === 1 && r.day % 7 === 0 && !e.boss && n.floor <= 2 && n.location === 'dungeon';
+}
+function placedDrop(x: number) {
+  const n = N(), dutch = S.g.heroes.find(h => h.id === 'knight');
+  n.placed = true;
+  let it: Item | null = null;
+  for (let i = 0; i < 80 && !it; i++) { const c = genItem(n.floor, i < 40 ? 0 : 1); if (dutch && upgradesHero(dutch, c)) it = c; }
+  if (!it) return;   // nothing found (he already wears better): the ordinary drops stand
+  n.floorLoot.push({ entry: itemEntry(it), x: x + (Math.random() - 0.5) * 7, t: 0 }); noteDrop(it.rarity, rareWhy); sfx.dropFloor(false);
+}
 /** One kill (#52, 1.3): an item with DROP_CHANCE, an elite always (a rare), a boss BOSS_DROPS; it falls where the
  *  enemy died. */
 export function dropFromKill(e: Enemy) {
   const n = N();
   const x = ENEMY_SLOTS[e.slot]?.x ?? 200;
+  if (placedDue(e)) { placedDrop(x); return; }
   if (e.boss) rollBattleDrops(n.floor, { count: T.BOSS_DROPS + (cardOn('greatBell') ? T.RP_GREAT_BELL : 0), minRare: true, at: [x - 20, x, x + 20] });   // run picks: The Great Bell (RP10: bosses and elites)
   else if (e.elite) { const k = (n.floor <= T.EARLY_DROP_UNTIL ? T.EARLY_ELITE_DROPS : 1) * (cardOn('eliteBlood') ? T.RP_ELITE_BLOOD : 1) + (cardOn('greatBell') ? T.RP_GREAT_BELL : 0); rollBattleDrops(n.floor, { count: k, minRare: true, at: [x - 14, x, x + 14] }); if (cardOn('jackpot')) for (let j = 0; j < T.RP_JACKPOT_EPICS; j++) jackpotDrop(x + 24 + j * 11); }   // run picks: Jackpot (RP10): an epic from every elite
   else if (n.heist > 0) rollBattleDrops(n.floor, { count: 1, at: [x], up: legendOn('gilded') ? 1 : 0 });   // the rogue's Heist: every kill drops (Gilded Hand: a rarity up)

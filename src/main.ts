@@ -1754,6 +1754,7 @@ function tutRect(key: string, arg: string): R4 | null {
       return h ? frameOf('rpgArea', 334, 232, [h.x + h.w - 23, h.y + 2 + 5, 6 * (d(k!) - 1) + 5, 5]) : null;
     }
     case 'toTown': return live(h => h.act === 'toTown');
+    case 'merchant': return live(h => h.act === 'townSpot' && h.arg === 'merchant');
     case 'plot': return live(h => h.act === 'townSpot' && h.arg === arg);
     case 'treeTab': return panel(h => h.act === 'townTab' && h.arg === 'tree');
     case 'flow': return frameOf('rpgArea', 334, 232, [3, 17, 72, 9]);
@@ -1767,6 +1768,7 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'clock': return desk(h => h.tip === 'clock' || h.tip === 'witching');
     case 'tired': return desk(h => h.tip === 'tired');
     case 'drink': return desk(h => h.tip === 'drink');
+    case 'phoneDesk': { const r = desk(h => h.act === 'phone'); return r && r[0] < 148 ? [148, r[1], r[2] - (148 - r[0]), r[3]] : r; }   // clipped to the desk (her panel is the frame's left 148 px)   // O5: the phone as it lies on the desk (its hit region), not the corners' bounding box
     case 'phone': return deskHits.some(h => h.act === 'phone') ? PK.coachRect('phone') : frameOf('phHand', 126, 252, [0, 0, 126, 252]);   // on the desk: its corners through the desk's camera
     case 'phoneHand': return frameOf('phHand', 126, 252, [0, 0, 126, 252]);
     case 'dog': return desk(h => h.act === 'dogHead');
@@ -1799,6 +1801,11 @@ function tutLines(id: string): string[] {
   const n = N(), c = tutCur(), body = c && c.id === id ? c.body : TUT[id].body;
   const fill = (s: string) => s.replace('{target}', targetLine(S.g.day ?? 0)).replace(/\{floor\}/g, String(n.deepTarget)).replace('{windup}', windupLine()).replace('{sleep}', rules().end ? `Ends the night. Tonight it ends by itself at ${fmtClock(rules().end)}.` : 'Ends the night and banks the run.');
   return fill(body).split(' / ');
+}
+/** A do step's own thought (O5, §2): the box's top, in parentheses; none: only the gold strip. */
+function tutThought(id: string): string | undefined {
+  const c = tutCur(), t = c && c.id === id ? c.thought : TUT[id].thought;
+  return t ? t.replace(/\{floor\}/g, String(N().deepTarget)) : undefined;
 }
 /** The wind-up's line names the best answer bought, with its key (#194 audit: on Monday only Taunt is ready). */
 function windupLine(): string {
@@ -1896,7 +1903,7 @@ function drawCoachScreen() {
     tutTargetSeen(!d.target || !!rects[0]);
     if (kind === 'do') {
       const keyed = !!d.key && /\[[^\]]+\]/.test(lines.join(' '));
-      r = stepOf('do', undefined, lines.join(' '), rects, d.dir ? DIR_SIDE[d.dir] : d.side, c!.t, { keyed });
+      r = stepOf('do', tutThought(c!.id), lines.join(' '), rects, d.dir ? DIR_SIDE[d.dir] : d.side, c!.t, { keyed });
     } else {
       const pg = tutPage()!, page = lines[Math.min(pg.page, lines.length - 1)] ?? '', typed = Math.min(page.length, pg.typed);
       if (d.form === 'thought') talkTick(page, typed, T.THOUGHT_VOICE, now / 1000, T.THOUGHT_VOL);   // his blip as it types
@@ -2016,7 +2023,7 @@ setTutNudgeSound(() => sfx.tick());
 // for it (window.__lnTutorials); the headless sims never turn it on (#194: bots and sims run with tutorials off)
 setTutLive(!navigator.webdriver || !!(window as unknown as { __lnTutorials?: boolean }).__lnTutorials);
 setTutChime(() => pcSound.tutorial());
-setTutBlock((_id, d) => inspectOpen || planOpen || !!S.g.night?.pre?.away || !!S.g.night?.photo || (d.form === 'thought' && phWas));   // T7: a thought never covers the phone in hand
+setTutBlock((id, d) => inspectOpen || planOpen || !!S.g.night?.pre?.away || (!!S.g.night?.photo && id !== 'selfie') || (d.form === 'thought' && phWas && id !== 'selfie'));   // O5: `selfie` is his thought over her open photo   // T7: a thought never covers the phone in hand
 // A1 (0.247.0): what only the page knows owns the screen (her caught picture, the cuddle's last look), and whether a
 // callout's target is on screen when its turn comes (else it is skipped, not banked)
 setWaitSound(kind => { if (kind === 'her') play('dlg_blip', { bus: 'loud' }); else sfx.uiSelect(); });   // A2 (0.248.0): her soft blip for her windows, the RPG's select tick for its own

@@ -3,6 +3,38 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.331.0 (2026-12-17)
+
+O5, Monday's route (#461; the onboarding route, spec `claude/loot-night-onboarding-route.md` §6, §14). The four chapters (the raid, the lie,
+her, bedtime) as steps, with their set-ups and the words of §6. Anything outside §0 of the spec is my call, for Paweł's review.
+
+- **Monday plays 20 steps, 4 of them stories** (it played 10 in a full run on 0.330.0, and about 29 callouts before the route): `tonight`,
+  `portal`, `skills`, `loot`, `gear`, `path`, `home`, `merchant`, `lie`, `cover`, `back`, `steps`, `clear`, `listen`, `lean1`, `lean2`, `lean3`,
+  `bed`, `phone`, `selfie`. A do step may now carry his own thought on top of the gold line (`TutDef.thought`, in parentheses; `skills`,
+  `steps`, `home`, `lean1`).
+- **Set-ups (they happen with tutorials off too):** the **placed first drop** (`placedDrop`: the first kill of Monday's floors 1 and 2 always
+  drops an item that upgrades Dutch, once a night, `Night.placed`); the **safe tell** (the first lean ever: her first tell is a lesson, she
+  turns back and never sees him, `LeanState.scripted`); `skills` opens as the first enemy is in reach (0.5 s into the fight, was 1.5 s).
+- **Moments:** `gear` only straight after a pickup (the walk trigger went); `home` on the first map after a floor that dropped loot (the
+  second map, since `path` takes the first); `merchant` back in town with an item in the bag; `listen` 2 s after `clear` (was 20 s). The
+  old Home app step lost its id to the new `home` (the Home app is week two); `sleep` and `goodwill` steps open only from Tuesday and
+  Wednesday (Monday's `sleep` thought went, §6).
+- **Bedtime:** at her bedtime (`goodnight`, O4) `bed` is a story page; her goodnight text buzzes the phone and `phone` rings it as it lies on
+  the desk (`phoneDesk`, clipped to the desk); opening the duvet photo brings `selfie`, shown over the photo (the only thought allowed over
+  the phone in hand).
+- **Words:** the gold lines and thoughts of §6, with one change: the `skills` thought says "up to me", not "mine" (the word check bans
+  "mine"; the spec's line failed `test/thought.ts`). `cover`'s line no longer names the report (the ring does). Revs unchanged: wording
+  alone never re-teaches an old save.
+- **Flags for Paweł:** (1) "mine" and the lint above; (2) the selfie story overlaps the bottom of her photo window (placeholders); (3)
+  `merchant`'s "lights with the step" is not built: the Merchant and the plots are lit from the first run home as before (a gating change, not
+  a step); (4) `home` fires on the second map, not the first (the first is `path`'s); (5) the placed drop moves every Monday sim a little.
+- **Sims (seeds 1 to 3, one Monday, tutorials off; 0.330.0 to 0.331.0):** good bot stars 2,2,2 to 2,2,2; depth 2,2,2 to 2,2,2; wipes 5,7,5
+  to 5,6,5; gold 157,125,157 to 147,127,139; equips 23,9,13 to 10,9,7 (one item is Dutch's now). Idle: depth 1,1,1 to 1,1,1; wipes 12,12,11 to
+  12,11,11. 3-night good run (nights 1 to 3): stars 2,2,3 to 2,3,3; depth 2,2,4 to 2,3,4. Monday stays hard (O7 is the balance job).
+- Tests: `test/route.ts` (new: the placed drop, the safe tell, every gold line against the spec, 20 steps and 4 stories), `test/bedtime.py`
+  (new: `bed`, `phone` with a real click, `selfie`), `test/tutmonday.py` plays Monday through (the raid, the floor map by the dev shortcut,
+  home, the Merchant, the lie, her, the lean with the real mouse, to bedtime), `tutorial.ts` and `report.ts` updated to the new words.
+
 ## 0.330.0 (2026-12-17)
 
 O3, off until its night (#459; the onboarding route, spec `claude/loot-night-onboarding-route.md` §4, §14). A system that belongs to a later night

@@ -399,50 +399,37 @@ happening.
     blink, 08 the twist), the text by place, a frame's cost; the intro: void at its start, the picture exactly at its end, its frames'
     cost; fresh tabs: a press during the intro, blocked sound, sound running, music off, a key's repeat, a new and a
     saved profile; the theme's seam), `python3 test/scripts/titleaudio.py` (both presses recorded, for the ear).
-- **The first Monday, taught by playing** (#195; the cards it replaces: #124's four, Your party, How to hide, Your job,
-  Tonight). After Let's go one **stopping thought**, `tonight` (rev 3, T7): "(I promised Jessie one hour of raiding. Then
-  it's our time on the couch.)" / "(Okay, I'm aiming for dungeon floor {floor} before nine. Let's go!)" (tonight's floor: the
-  Deep star's target had no other place since the Tonight card). Then each thing at the first time it happens:
-  - **The core:** `portal` (rev 2, #272: the cathedral, #210, `PORTAL_AFTER_SEC` 6 s after Let's go: "Click the cathedral
-    to join the raid."; it fires once, from the first-Monday allowance's town, and no longer when the party comes back),
-    `skills` (1.5 s into the first fight, Dutch's first well: "They fight on their own. Skills are yours: press 1, or
-    click."; its moment is seconds long, so it skips the spacing), `loot` (rev 2, the first drop's pillar: "Click it,
-    or press Space." (no "walks past" line: the first drop waits, #306); right after `skills`), `gear` (the next walk with something
-    wearable, the item in the bag, his own first: "{hero} can wear this. Right-click it to put it on.", or "Drag it onto
-    {hero}." when the hero picked in the panel isn't the one), `path` (the first floor map: "Pick where the party goes.
-    Hover a path to read it."; when a card has skulls, "Pick where the party goes. Skulls mark a dangerous floor.", and
-    `skulls` is banked with it), `skulls` (a Pointer on the first later map with skulls, on the skulls of the card with
-    the most: "{condition} on this floor. More skulls, the harder it gets."; the map is never seeded for it), `sleep` (a Pointer at 23:00 on Sleep: "Ends the night.
-    Tonight it ends by itself at 01:00.").
-  - **The turn** (#272, below): `lie` (a stopping thought, the night's one more, rev 2: "(Great. I just told Jessie I'm
-    working. Not my proudest moment.)" / "(But the boys are still down there. I'll keep raiding, and she can't catch me
-    playing.)" / "(Okay, I'm aiming for dungeon floor {floor} tonight. If she doesn't see me playing and I keep her happy,
-    this will be a perfect night!)"), `cover` (Excel opened by itself, the report: "Your sales report. Type
-    anything: it pays real money.", three cells typed) and `back` ("Back to the raid:" / "Excel is your cover. Press Tab to
-    go back to the raid."; its title is Paweł's wording and four words, the one exception to the three-word lint) follow
-    one another, no spacing inside.
-  - **The guided first visit:** while `steps` isn't banked, her first visit waits until the turn is done and then
-    `TURN_FIRST_VISIT_SEC` (30 s; a night with no turn: the party down `TUT_GUIDED_AFTER_SEC`, 40 s, at most
-    `TUT_GUIDED_MAX_SEC` 120 s after Let's go), then comes as a peek that can't catch him (the night's safe first chance).
-    `steps` (urgent, the footsteps, the Excel task button: "She's coming. Press Tab: Excel hides the game.") and `clear`
-    (she has left, the Age of Judgment task button: "Press Tab to get back to the raid.") run back to back; her peek
-    line is "Working hard? Cute." the first time.
-  - **When it first matters** (any night): `listen` (her first sound 20 s after `clear`, the last-heard line: "That's
-    her in the {room}. Each sound tells you where she is."),
-    `peek` (her next activity, the door in the webcam: "Hold it for a quick look at what she's doing."), `windup` (the
-    first SMASH: the best answer bought, with its key: Bash 2, Taunt 1, Ward S), `hold` (the first rare-or-better
-    hold), `bank` (rev 2, #258: the floor map opening with a hero under 40% and this run's loot in the bag, pointing at its
-    portal: "{hero} is hurt. A wipe loses this run's loot. The town portal keeps it."; T5: floor 2 alone put nothing at
-    risk), `town` (back in town with a plot affordable: "Gold and Souls build the town. Click a plot."), `souls`
-    (a tree node affordable, the Skill Tree tab), `shop` (Excel just paid and covers a Shop item: "Your Excel pay covers {item}.
-    Pick up your phone: Shop."), `snack` (the first snack run's plate: "She's texting, not looking at your screen. Take
-    the plate."), `mood` (her first heart lost: "{cause} annoyed her. When the last heart goes, she pulls the plug."),
-    `flow` (Flow's first step up: "{cause} built Flow. Look away and it falls."), `zone` (#318: the first time a hero
-    changes zone, at his mark: "{hero} moved to the {zone}. His bonus changed. Hover him to read it."), `bagfull`.
-  - **No callout, on purpose:** curios, getting caught, the morning, Excel past its first three cells, enemies, the
-    plan, the Auction House: each says what it is where it is.
-  - **The triggers** are `src/systems/tutwatch.ts`: what happened to this player, watched each frame (the systems
-    stay as they are; the sims never run it).
+- **The first Monday, taught as a route** (the onboarding route, spec `claude/loot-night-onboarding-route.md`; the engine O2 #458, 0.324.0;
+  Monday's steps O5 #461, 0.331.0; replaced the trigger tutorial of #195). A **step** is the only way the game teaches: the game pauses
+  (`steps` runs her walk at `STEP_SLOW`; `dog`, `tease`, `lap`, `lean2`, `lean3` keep running), everything but the target darkens, one box
+  at the bottom centre: his thought in parentheses on top (the why, optional), the gold line under it with its keycap (the how). **Do**
+  steps end only when the player does the thing; **see** steps end on a click; **story** pages go page by page. Nothing closes itself and
+  nothing queues; a step that can't open waits `STEP_DUE_SEC` of clear screen, then is let go unbanked. Once per player, banked in
+  `lootnight.prefs` (pause > How to play: Show tutorials again, on / off). Tutorials off (bots, sims): no box, but the set-ups below still
+  happen. The words are the registry's (`src/data/tutorial.ts`), the moments `src/systems/tutwatch.ts`.
+  - **Monday's route** (20 steps, 4 of them stories; each at its set-up, never "whenever it happens"):
+    - *The raid:* `tonight` (story, rev 3, after Let's go) · `portal` (do, town, only the cathedral lit) · `skills` (do, the first fight, as the
+      first enemy is in reach; Dutch's slot 1) · `loot` (do) · `gear` (do, straight after the pickup) · `path` (do, the first floor map) ·
+      `home` (do, the first map after a floor that dropped loot, the town portal) · `merchant` (do, back in town with an item in the bag).
+    - *The lie* (the first calm moment after 21:00): `lie` (story, rev 2) · `cover` (do, three cells) · `back` (do, Tab).
+    - *Her:* `steps` (do, the guided first visit 30 s after `back`, `TURN_FIRST_VISIT_SEC`; the safe first chance, it can't catch him; no give-up
+      timer) · `clear` (do, she has left: "Working hard? Cute.") · `listen` (see, her next sound, ringing the last-heard line) · `lean1`
+      (do, her TV on the couch, the first stretch scripted at a yoga's length with no visit while it lasts) · `lean2` (do, leaning) ·
+      `lean3` (do, her first tell while leaning).
+    - *Bedtime* (00:00): `bed` (story, she went to bed) · `phone` (do, her goodnight text buzzes it) · `selfie` (story, only once he has opened
+      her photo).
+  - **The set-ups** (they happen with tutorials off too): **the placed first drop** (`loot.ts` `placedDrop`): the first kill of Monday's first
+    two floors always drops an item that upgrades Dutch, once a night (`Night.placed`); **the safe tell** (`lean.ts`, `LeanState.scripted`):
+    the first lean ever has a safe stretch (`LEAN_FIRST_SAFE_SEC`), then her first tell, and it ends with her turning back, never seeing him;
+    **the guided visit** (tutwatch `steps`); her first stretch on the couch (apartment.ts, O4).
+  - **Met steps, any night:** `windup` (the first boss wind-up: the best answer bought, with its key: Bash 2, Taunt 1, Ward S) and `hold` (the
+    first rare-or-better hold). Their moments are the game's own; nothing else may open a step.
+  - **Decisions:** the thought of `skills` says "up to me", not "mine": the word check bans it (spec's wording was "mine", flagged). `home` took
+    the old Home app's id (the Home app is week two). `cover`'s line no longer names the report; its ring does. The selfie's story sits over
+    her open photo (the one thought allowed over the phone in hand); rejected: after the photo closes, when the phone in hand would still
+    hold it back.
+- **Gone from Monday** (spec section 9): the Pointers (`status`, `bagfull`, `skulls`, `mood`, `quip`, `raid`, `buzz`, `battery`, `call`, `bank`,
+  `town`, `souls`), passing thoughts as teachers, the `peek` quick glance, hint blinks and the ghost hand, click-to-close.
 - **The opener** (#271, redrawn on the scene frame in 0.200.0; spec `claude/loot-night-prologue.md` section 1, the look from
   `claude/loot-night-scene-frame.md`; `systems/prologue.ts`, `render/prologueView.ts`, `data/prologue.ts`). The first thing a
   new player sees after the title's press, and only once: a visual novel, full frame 640 x 360, outside the desk. She is on

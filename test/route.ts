@@ -1,0 +1,81 @@
+// Monday's route set-ups (O5, #461; claude/loot-night-onboarding-route.md section 6): the first drop is placed (an upgrade for Dutch, the first
+// kill of the night, Monday only, once), the first lean's tell is a lesson (she turns back, never sees him), the step words are the spec's.
+// npx tsx test/route.ts
+(globalThis as any).localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+import { T } from '../src/config/tuning';
+import { S, N, initialState, type Enemy } from '../src/core/state';
+import { startNight } from '../src/systems/night';
+import { dropFromKill } from '../src/systems/loot';
+import { upgradesHero } from '../src/systems/boys';
+import { TUT } from '../src/data/tutorial';
+import { stepKind } from '../src/systems/tutorial';
+import { updateLean } from '../src/systems/lean';
+
+let fail = 0;
+const ok = (c: boolean, what: string) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fail++; };
+const night = (day: number) => { S.g = initialState(); S.g.day = day; S.g.realLifeOff = true; startNight(); S.g.howto = false; const n = N(); n.location = 'dungeon'; return n; };
+const foe = (): Enemy => ({ slot: 0, boss: false, elite: false } as unknown as Enemy);
+
+// the placed drop
+for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+  const n = night(0); n.floorLoot = []; n.floor = 1;
+  dropFromKill(foe());
+  const it = n.floorLoot.find(l => l.entry.kind === 'item');
+  const dutch = S.g.heroes.find(h => h.id === 'knight')!;
+  ok(!!it && it.entry.kind === 'item' && upgradesHero(dutch, it.entry.item) && n.placed === true, `Monday, the first kill (try ${seed}): an item that upgrades Dutch is on the floor`);
+  n.floorLoot = []; const before = n.placed;
+  dropFromKill(foe()); ok(before === true && n.placed === true, `the placing happens once (try ${seed})`);
+}
+{ const n = night(1); n.floorLoot = []; dropFromKill(foe()); ok(!n.placed, 'Tuesday: nothing is placed'); }
+{ const n = night(0); n.floorLoot = []; n.floor = 5; dropFromKill(foe()); ok(!n.placed, 'Monday, floor 5 (past the first floors): nothing is placed'); }
+{ const n = night(0); n.floorLoot = []; n.floor = 1; const b = { ...foe(), boss: true } as Enemy; dropFromKill(b); ok(!n.placed, 'a boss kill never uses it'); }
+
+// the safe tell: the first lean's tell ends with her turning back, never seeing him; the next glance is real
+{
+  const n = night(0); S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'lean:first');
+  const a = n.apt; a.activity = 'tv'; a.room = 'living'; a.moving = 0; a.asleep = false; n.visit.stage = 'idle';
+  n.peeking = true; for (let i = 0; i < 60 && !n.lean; i++) updateLean(0.1);
+  ok(!!n.lean && n.lean.scripted === true && n.lean.safe > 0, 'the first lean: scripted, with a safe stretch before her tell');
+  const l = n.lean!; let seen: string[] = [];
+  for (let i = 0; i < 4000 && n.lean; i++) { updateLean(0.05); const lk = n.lean?.look; if (lk && seen[seen.length - 1] !== lk) seen.push(lk); if (seen.length >= 3) break; }
+  ok(seen[0] === 'busy' || seen[0] === 'tell', 'she looks away, then her tell comes');
+  ok(seen.includes('tell') && !(seen.indexOf('tell') + 1 < seen.length && seen[seen.indexOf('tell') + 1] === 'sees'), `the first tell is never followed by her seeing him (${seen.join(' > ')})`);
+  ok(!!n.lean && l.bar === 0 && l.scripted === false, 'the red bar never moved; the script is used up');
+}
+{
+  const n = night(0); S.g.tipsSeen = S.g.tipsSeen.filter(k => k !== 'lean:first'); S.g.tipsSeen.push('lean:first');
+  const a = n.apt; a.activity = 'tv'; a.room = 'living'; a.moving = 0; a.asleep = false; n.visit.stage = 'idle';
+  n.peeking = true; for (let i = 0; i < 60 && !n.lean; i++) updateLean(0.1);
+  ok(!!n.lean && !n.lean.scripted, 'a later lean is not scripted');
+}
+
+// the words: the spec's, the lengths its box takes
+const words: Record<string, string> = {
+  portal: 'Click the cathedral to start the raid.',
+  loot: 'Click it, or press [Space], to pick it up.',
+  path: 'Pick where the party goes next. Hover a card to read it.',
+  home: 'Go home through the portal. What you bring home is banked: safe for good.',
+  merchant: 'Sell what nobody wears. Click the Merchant.',
+  cover: 'Type anything. Every cell pays real money.',
+  back: 'Press [Tab] to go back to the raid. Excel is your cover.',
+  steps: 'Press [Tab]. Excel hides the game.',
+  clear: 'Press [Tab] to get back to the raid.',
+  lean1: 'Hold your door open to lean in.',
+  lean2: 'Move the mouse to look around. Let go to play.',
+  lean3: "She's turning! Let go now.",
+  phone: 'Your phone buzzed. Click it to pick it up.',
+};
+for (const [id, w] of Object.entries(words)) ok(TUT[id].body === w, `${id}: the gold line is the spec's`);
+ok(TUT.gear.variants![0].body === '{hero} can wear this. Right-click it to put it on.', 'gear: the spec\'s line');
+ok(TUT.skills.body === "Press [1] to use Dutch's skill." && /The party fights on its own/.test(TUT.skills.thought!), 'skills: thought and gold line');
+ok(TUT.steps.thought === "(She's coming!)" && TUT.home.thought === "(That's good stuff in the bag. I'd hate to lose it.)", 'steps and home: their thoughts');
+ok(TUT.lean1.thought === "(She's on the couch. I could take a look.)", 'lean1: its thought');
+ok(TUT.bed.body === '(She went to bed alone. I said one hour.)' && TUT.selfie.body === "(She's adorable. I'm the worst. Okay. One more floor.)", 'bed and selfie: the story pages');
+
+// Monday's list: 20 steps, 4 of them stories
+const monday = ['tonight', 'portal', 'skills', 'loot', 'gear', 'path', 'home', 'merchant', 'lie', 'cover', 'back', 'steps', 'clear', 'listen', 'lean1', 'lean2', 'lean3', 'bed', 'phone', 'selfie'];
+ok(monday.every(id => stepKind(id) !== null), 'every Monday step is a live step');
+ok(monday.length === 20 && monday.filter(id => stepKind(id) === 'story').length === 4, 'Monday in numbers: 20 steps, 4 of them story pages');
+ok(stepKind('listen') === 'see' && ['portal', 'skills', 'loot', 'gear', 'path', 'home', 'merchant', 'cover', 'back', 'steps', 'clear', 'lean1', 'lean2', 'lean3', 'phone'].every(id => stepKind(id) === 'do'), 'one see step, fifteen do steps');
+ok(stepKind('sleep') === 'see' && !!TUT.sleep, 'sleep is Tuesday\'s see step now (no Monday thought)');
+console.log(fail ? `${fail} FAILED` : 'PASS'); process.exit(fail ? 1 : 0);

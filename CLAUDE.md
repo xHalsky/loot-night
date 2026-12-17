@@ -65,6 +65,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/tree.ts             # skill trees: costs, pairs, the ultimate's 6, respec, autocast, rules and stats
     npx tsx test/nights.ts           # off until its night (O3, #459): every id off the night before and on from its own; Dutch alone Monday; zones, Flow, Forgiveness, the shard, curio plans, identified drops
     python3 test/offuntil.py         # off until its night in Chrome (O3): Monday to Thursday, dark buildings open nothing, the tree tab, Hixx's slots, Flow's readout; stills test/shots/offuntil_*
+    npx tsx test/route.ts            # Monday's route (O5, #461): the placed first drop (an upgrade for Dutch, once, Monday only), the safe first tell, every gold line is the spec's, 20 steps and 4 stories
+    python3 test/bedtime.py          # Monday's bedtime steps in Chrome (O5): `bed` (story), `phone` (a real click), `selfie` over her photo; stills test/shots/bed_*
+    python3 test/tutmonday.py        # a whole Monday with the steps on, doing what each asks (real clicks, keys and the mouse's lean): the order, no trap, every target on screen
     npx tsx test/goodnight.ts        # Monday's bedtime and goodnight (O4, #460): bed at 00:00, "night night" and the duvet selfie when Mood is not red, "night" alone when it is, once, the selfie kept past 60 s, asleep is quiet before Noise, the phone shows her chat only
     npx tsx test/phone.ts            # the phone: night script, one demand at a time, speaker, Do Not Disturb, payouts
     npx tsx test/answers.ts          # her answers (#323 on): the one answer table in a chat, an aside, the lean-in; rude ends a chat; the delay; the headset; the asides' caps; promises; the week's counts
