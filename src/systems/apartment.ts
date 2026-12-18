@@ -121,7 +121,7 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
   if (a.calm <= 0) a.calmHard = false;
   if (n.pre?.withHer || n.herAsk) return null;   // you're bringing her something, or she waits for it: her routine waits (#93, #88)
   // the Noise rework (#445): full, she drops what she is doing and comes now (a hard calm, the Raid night's, holds; a soft one breaks)
-  if (!a.asleep && noiseFull() && !a.calmHard) { a.calm = 0; a.forceDoor = false; a.moving = 0; a.room = 'hallway'; a.doorCause = 'full'; return 'door'; }
+  if (!a.asleep && noiseFull() && !a.calmHard) { a.calm = 0; a.forceDoor = false; a.doorFrom = a.moving > 0 ? 'hallway' : a.room; a.moving = 0; a.room = 'hallway'; a.doorCause = 'full'; return 'door'; }
   if (a.moving > 0) {
     a.moving -= dt;
     a.soundT -= dt;
@@ -152,9 +152,9 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
     minGap = T.DOOR_MIN_GAP_SEC / vm, maxGap = T.DOOR_MAX_GAP_SEC / vm;
   if (a.t > 0 && !(a.forceDoor && gap >= minGap)) return null;
   // past the mark at her end sound: she comes, whatever the coin, the 40 s and her bedtime (a calm holds her: only full breaks it)
-  if (noiseSoon() && !(a.calm > 0)) { a.forceDoor = false; a.room = 'hallway'; a.doorCause = 'soon'; return 'door'; }
+  if (noiseSoon() && !(a.calm > 0)) { a.forceDoor = false; a.doorFrom = a.room; a.room = 'hallway'; a.doorCause = 'soon'; return 'door'; }
   if (n.clock >= bedAt()) {
-    if (!n.walkby && moodZone(n.mood) === 'green') { n.walkby = true; a.forceKind = 'night'; a.room = 'hallway'; return 'door'; }   // good night, in your hoodie
+    if (!n.walkby && moodZone(n.mood) === 'green') { n.walkby = true; a.forceKind = 'night'; a.doorFrom = a.room; a.room = 'hallway'; return 'door'; }   // good night, in your hoodie
     goToBed(); return null;
   }
   if (a.calm > 0 && !a.forceDoor) { pickActivity(); return null; }   // a pre-emptive action bought some quiet
@@ -162,7 +162,7 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
   if (n.tired >= T.TIRED_WRECKED) p += 0.15;
   if (gap > maxGap || a.forceDoor) p = 1;
   if (gap < minGap) p = 0;          // even a forced visit waits for the minimum gap
-  if (chance(p)) { a.forceDoor = false; a.room = 'hallway'; a.doorCause = 'own'; return 'door'; }
+  if (chance(p)) { a.forceDoor = false; a.doorFrom = a.room; a.room = 'hallway'; a.doorCause = 'own'; return 'door'; }
   pickActivity();
   return null;
 }

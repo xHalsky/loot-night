@@ -48,7 +48,7 @@ export function updateLogWatch(dt: number) {
   const v = n.visit;
   if (v.stage !== visitStage) {
     if (visitStage === 'idle' && v.stage !== 'idle') { cueAt = s; visitKind = v.kind; visitHid = false; catchesAtStart = n.catches; }
-    if (v.stage === 'in') { visitHid = n.monitor === 'excel' && !n.switching; plog('visit', { kind: v.kind, cue: Math.round((s - cueAt) * 10) / 10, hid: visitHid }); }
+    if (v.stage === 'in') { visitHid = n.monitor === 'excel' && !n.switching; plog('visit', { kind: v.kind, cue: Math.round((s - cueAt) * 10) / 10, hid: visitHid, room: v.room ?? '', near: !!v.near, feet: v.feet ?? '', cause: v.cause ?? '' }); }
     if (v.stage === 'idle' && visitStage !== '' && cueAt >= 0) {
       const out = n.catches > catchesAtStart ? 'caught' : v.result || (n.monitor === 'excel' ? 'hidden' : 'answered');
       plog('visit_end', { kind: visitKind, out });

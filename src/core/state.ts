@@ -133,6 +133,8 @@ export interface VisitState {
   bed?: boolean; looked?: number; gw?: number; esc?: boolean;   // the tease (#85): come to bed (#89), seconds you looked, Goodwill it paid, escalated
   ask?: 'towel' | 'wine';   // she came to get it herself (#93, #88)
   feet?: string;            // what's on her feet on this walk (#90): her footsteps
+  room?: Room;              // the room she set out from (watching her, H2): near or far
+  near?: boolean;           // she set out from a room next to yours (ROOM_DISTANCE next): her walk skips the far stage (H2)
   lapSit?: boolean;         // this chat visit is a lap sit (#86): Saturday on, Goodwill 70+
   kind: VisitKind;
   chat?: ChatState | null;        // Chat: the questions she asks while you sit on Excel
@@ -154,6 +156,7 @@ export interface Apartment {
   asleep: boolean; wake: number; textSent: boolean; cued: boolean;   // cued: the end-of-activity sound has played
   calm: number; forceKind: VisitKind | null;
   doorCause?: 'soon' | 'full' | 'own';   // why her next door decision was made (#445): the visit takes it
+  doorFrom?: Room;   // the room she was in when she decided to come (H2): the visit takes it
   promise?: 'later' | 'tea' | null;   // a promise waiting for her next visit (0.229.0): a chat, or a tea run; a new one replaces it   // pre-emptive: seconds with no visit roll; the next visit's type
   calmHard?: boolean;   // the Raid pass: she knows you are raiding, Noise does not end this calm
   ajar?: boolean; wineAt?: number; towelAsk?: boolean; dur?: number; maskUsed?: boolean;   // dur: how long this activity was set to run (her timers' stages, #77)   // the bath (#88): the door ajar for her music; when (her a.t) she asks for her wine; she asks for a towel at the end (#93)

@@ -1046,8 +1046,9 @@ export const T = {
   // when it was złoty, #105, and an old save's `zl` loads as cash: systems/save.ts)
   START_GOLD: 100, START_CASH: 50,
   FLOOR_GOLD_BASE: 5, FLOOR_GOLD_PER: 3,   // a cleared floor pays BASE + PER x floor: steady income besides selling drops (#2)
-  // Alt-tab lag: every switch between the game and Excel blacks out the screen like a fullscreen game
-  ALT_TAB_LAG_SEC: [1.0, 2.5] as [number, number],
+  // Alt-tab lag: every switch between the game and Excel blacks out the screen like a fullscreen game. Fixed, both ways (H1, #478;
+  // was a random 1.0 to 2.5 s): with short warnings a random lag made a catch feel like dice.
+  ALT_TAB_LAG_SEC: 1.5,
   IDENTIFY_COST: { epic: 40, legendary: 100 },
   UNIDENTIFIED_VENDOR_MULT: 0.5,
   SALVAGE_YIELD: [1, 2, 4, 8, 16],

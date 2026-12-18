@@ -270,7 +270,8 @@ dollars into the wallet the Auction House and the Shop use. The RPG fights on be
   under it (`Q4_BIN_VOL`), paper and plastic (not the RPG's trash can). A file in `src/assets/sfx/own/` named after a
   cue (`q4_cell`, `q4_mail`...) replaces it. Only with Excel in front.
 
-**Alt-tab lag.** Every switch, both ways, takes a random `ALT_TAB_LAG_SEC` (1.0 to 2.5 s). No input
+**Alt-tab lag.** Every switch, both ways, takes `ALT_TAB_LAG_SEC`, a fixed 1.5 s (H1 of watching her, #478; it was a random 1.0 to
+2.5 s until 0.340.0: with short warnings a random lag made a catch feel like dice; Quick Fingers still shortens it). No input
 works meanwhile (only pause and debug); a second alt-tab is ignored; skills cannot be cast. Until it
 finishes you count as still on the screen you left: she sees what you were switching from.
 
@@ -745,8 +746,8 @@ floor.", "Until this run ends.", "Until dawn.", "All night.", "Until you take th
   tapping Space was easy to miss: one click without holding left the can floating and Space did nothing.
   Rejected: tilting only near his mouth (Space looked broken everywhere else).
 - **Goblin Fuel is a boost you operate, not an interrupt.** Hands busy = danger if she peeks.
-- **Alt-tab lag 1.0 to 2.5 s** (0.14) against a 0.9 s handle stage: last-second saves are impossible
-  by construction.
+- **Alt-tab lag** (0.14; fixed at 1.5 s since 0.340.0, it was a random 1.0 to 2.5 s) against a 0.9 s handle stage: last-second saves
+  are impossible by construction.
 - **Decline costs less than ignoring, more than answering.** Holds for the new calls too: the boys declined =
   chat spam (15), ignored = Discord at full volume (30).
 - **One reward call, one threat call** (0.28, #23): the courier only pays (a parcel, nothing lost but the

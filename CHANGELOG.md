@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.340.0 (2026-12-18)
+
+Watching her, H1: the alt-tab lag is fixed (#478; spec `claude/loot-night-watch-her.md` §3). **Paweł decided** (15:03): the lag is
+fixed, not random. **The design chat's number:** 1.5 s, both directions (the old range's middle). Gameplay.
+- `ALT_TAB_LAG_SEC` is one number, 1.5 s (was a random 1.0 to 2.5 s). Quick Fingers still shortens it. One random draw less per switch.
+- The playtest log's `catch` gains `why` (missed: never hid; lag: the switch still running; back: back to the game while she watched;
+  away: an empty chair), `room` (the room she set out from), `near`, `feet` and `cause`; `visit` gains `room`, `near`, `feet`, `cause`.
+  The apartment records the room she was in when she decided to come (`doorFrom`). Log only: no rule reads them (H2 does).
+- `test/alttab.ts` never resolved a visit (the first Monday's turn holds her; #482, on 0.339.0 too): it clears the turn now and asserts
+  the lag is 1.5 s both ways, the hall cue passes and the handle cue is caught, 200 of 200 each.
+- Seeded sims (good and idle, seeds 1 to 3, the 3-night runs; the week, DAY 0 to 6, seeds 1 to 3): they differ from night 1, because
+  the stream lost the lag's draws. The idle bot's nights 2 to 7 are byte for byte the same (it never switches after Monday's turn).
+  Catches (the playtest log's `catch`, summed over seeds 1 to 3): good 0 every night before and after; idle Monday 8 to 7, Tuesday to
+  Sunday unchanged (12, 11, 3, 3, 7, 8). Monday over 12 seeds: idle 28 before, 28 after (the 8 to 7 is the shifted stream, one seed).
+  Good Monday's 3-night run: night 3 depth 4 to 10, gold 2028 to 604 (the stream).
+
 ## 0.339.0 (2026-12-18)
 
 A full bag the player can see (#477; view, words and log only: no rule, no `tuning.ts` rule number; the one new constant, `LOOT_NOPE_FLY_SEC`, is a view timing). **Paweł decided** (the design chat's handoff of 20:01): the status row's AOJ group gets a "Bag full" entry (crimson frame, "full", the three tooltip lines) while the bag is full; a refused drop click or Space flies "Bag full" up in crimson; the floor map shows the bag's state in crimson; the Merchant gets the existing gold dot while the bag is full; the playtest log counts the full bag per night. Not a step, not a callout, not a bigger bag, no auto-sell.

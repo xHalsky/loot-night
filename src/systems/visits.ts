@@ -7,7 +7,7 @@ import { sitDown, updateLapSit, lapSitEnd } from './lapsit';
 import { updateAsks } from './asks';
 import { herAskBegin, herTyping, updateHerTy, CUDDLE_LINE } from './herType';
 import { updateSelfies } from './selfies';
-import { wet } from '../data/apartment';
+import { wet, ROOM_DISTANCE } from '../data/apartment';
 import { eyesBusy } from './eyes';
 import { realLifeFree } from './reallife';
 import { bedAt } from './week';
@@ -89,6 +89,7 @@ export function startVisit(woken = false, kind?: VisitKind) {
   if (!v.fake) boysSay('herVisit');   // the boys' chat (#109)
   v.bed = false; v.looked = 0; v.gw = 0; v.esc = false; v.ask = undefined; v.lapSit = false; v.quip = null; v.quipTried = []; v.sealAsk = false;
   v.from = woken ? 'sleep' : N().apt.activity;
+  { const ap = N().apt; v.room = woken ? 'bedroom' : ap.doorFrom ?? (ap.moving > 0 ? 'hallway' : ap.room); ap.doorFrom = undefined; v.near = ROOM_DISTANCE[v.room] === 'next'; }   // where she set out from (H2)
   v.kind = kind ?? N().apt.forceKind ?? pickKind(v.from, woken);   // a pre-emptive action can set the type
   v.tea = !kind && N().apt.promise === 'tea' && v.kind === 'snack';   // a promised tea (0.229.0)
   if (!kind) { N().apt.forceKind = null; N().apt.promise = null; }
@@ -206,7 +207,7 @@ function updateIn(dt: number) {
     return;
   }
   // Switching back to the game while she still watches (Peek, Chat) gets you caught.
-  if ((v.result === 'pass' || v.result === 'chat' || (v.result === 'quip' && v.quip?.ctx !== 'walkby')) && n.monitor === 'rpg' && n.monitorOff <= 0) { v.result = 'caught'; v.chat = null; v.quip = null; v.t = T.VISIT_IN_SEC; caught(); return; }
+  if ((v.result === 'pass' || v.result === 'chat' || (v.result === 'quip' && v.quip?.ctx !== 'walkby')) && n.monitor === 'rpg' && n.monitorOff <= 0) { v.result = 'caught'; v.chat = null; v.quip = null; v.t = T.VISIT_IN_SEC; caught('back'); return; }
   if (v.result === 'quip') { updateQuip(dt); return; }   // her aside: she waits for an answer, then goes (0.228.0)
   if (v.result === 'lap') { updateLapSit(dt); return; }
   if (v.result === 'chat' && v.chat) {
@@ -282,7 +283,7 @@ export function comingBabe() {
 function emptyChair() {
   const v = N().visit;
   if (screenPasses()) { v.result = 'pass'; toast('She finds your chair empty. Excel is open. "Hm. Working, I guess."', '#6fcf7f'); return; }
-  v.result = 'caught'; toast('She finds your chair empty, and the game running.', '#ff8a80'); caught();
+  v.result = 'caught'; toast('She finds your chair empty, and the game running.', '#ff8a80'); caught('away');
 }
 
 
@@ -311,7 +312,7 @@ const screenPasses = () => { const n = N(); return n.monitorOff > 0 || n.monitor
 function check() {
   const n = N();
   const v = n.visit;
-  if (!screenPasses()) { v.result = 'caught'; caught(); return; }
+  if (!screenPasses()) { v.result = 'caught'; caught(n.switching?.to === 'excel' ? 'lag' : 'missed'); return; }
   if (v.kind === 'chat') {   // the headset no longer ends it (0.226.0): she is muffled, each question left unanswered is silence
     const order = CHAT_QS.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, T.CHAT_QUESTIONS);
     v.chat = { order, asked: 0, good: 0, bad: 0, t: T.CHAT_ASK_SEC, line: `"${CHAT_QS[order[0]].q}"`, last: -1 };
@@ -418,7 +419,9 @@ export function cuddleDone(score: number | null) {
   else { v.result = 'cuddleMeh'; addMood(T.CUDDLE_FAIL_MOOD, 'restless'); toast(`"You are so restless." ${moodTxt(T.CUDDLE_FAIL_MOOD)}.`, '#ffb07a'); }
 }
 
-function caught() {
+/** why (the playtest log, H1/H2): missed (never hid), lag (the switch was still running), back (back to the game while she watched),
+ *  away (an empty chair). */
+function caught(why: 'missed' | 'lag' | 'back' | 'away' = 'missed') {
   const n = N();
   if (n.visit.safe) {   // the night's first chance (#56): she lets it go, once
     n.visit.safe = false; n.visit.result = 'forgiven'; n.visit.chat = null; n.visit.t = 1.8;
@@ -438,7 +441,7 @@ function caught() {
   }
   n.everCaught = true;
   n.catches++;
-  { const w = awayNow(); plog('catch', { kind: n.visit.kind, warn: Math.round(cueAge() * 10) / 10, hid: n.monitor === 'excel', stage: n.visit.stage, on: w.where }); }
+  { const w = awayNow(); plog('catch', { kind: n.visit.kind, warn: Math.round(cueAge() * 10) / 10, hid: n.monitor === 'excel', stage: n.visit.stage, on: w.where, why, room: n.visit.room ?? '', near: !!n.visit.near, feet: n.visit.feet ?? '', cause: n.visit.cause ?? '' }); }
   addGoodwill(T.GOODWILL_CATCH, 'caught');
   n.scare = T.SCARE_SEC;
   sfx.sting();
