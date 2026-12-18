@@ -8,6 +8,10 @@ export const MIX: Record<string, number> = {
   step: 0.75, stepsoft: 0.55, latch: 0.55, door: 0.5, doorclose: 0.45, plate: 0.35, hum: 0.4,
   tv: 0.3, laugh: 0.26, credits: 0.34,   // through the set's speaker (#158) kettle: 0.4, kettleoff: 0.5, shower: 0.5, dryer: 0.45,
   flush: 0.55, tap: 0.5, bye: 0.65, breath: 0.25, creak: 0.4, bath: 0.5, drain: 0.55, babe: 0.7,
+  // her activities in stages (watching her H3, #480; tools/sfx/her_stages.py, synthesised placeholders): tune by ear
+  kettle_fill: 0.4, kettle_base: 0.5, kettle_boil1: 0.35, kettle_boil2: 0.4, kettle_pour: 0.45, stir_tea: 0.4, stir_cocoa: 0.4,
+  lock: 0.5, ring: 0.45, her_hey: 0.65, her_murmur: 0.45, her_laugh: 0.6, her_okay: 0.65, pipes: 0.5, curtain: 0.45,
+  bath_fill: 0.45, bath_b: 0.5, bath_c: 0.5, packet: 0.45, peel: 0.4, scroll: 0.3, brush: 0.35, jar: 0.45, hairtie: 0.45, tv_tense: 0.3,
   // the desk
   buzz: 0.55, buzzmsg: 0.55, can: 0.6, fridge: 0.45, tin: 0.45, bin: 0.4, key: 0.35,
   // Goblin Fuel's drink (#404, tools/sfx/fuel_pour.py): the preview mix's levels on the baked files (the glug as loud as the fizz,
@@ -80,6 +84,7 @@ export const MIX: Record<string, number> = {
 
 /** Seamless loops: their loop length in seconds (the baked files carry LOOP_PAD of wrap-around on both sides). */
 export const LOOP_SEC: Record<string, number> = { tv: 9, kettle: 4, shower: 4, bath: 8, rain: 6,
+  kettle_fill: 3, kettle_boil1: 4, kettle_boil2: 4, her_murmur: 6, bath_fill: 4, bath_b: 8, bath_c: 8, brush: 3, tv_tense: 6,   // her stages (H3, tools/sfx/her_stages.py)
   fuel_mus_loop: 302400 / 44100,   // Goblin Fuel's loop (#409): A_arena_loop.wav, 4 bars at 140 bpm
   fuel_fizz: 144955 / 44100,   // the drink's fizz (#404): tools/sfx/fuel_pour.py's fizz_loop(), its samples at 44.1 kHz
   mus_town: 80, mus_dungeon: 80, mus_boss: 60,   // the music (#159): tools/sfx/aoj_music.py's LENGTHS

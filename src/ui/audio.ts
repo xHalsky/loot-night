@@ -658,14 +658,20 @@ export const sfx = {
   door() { if (!play('door', { bus: 'room' })) tone(180, 0.5, 'sawtooth', 0.08, 0, 120, 'room'); },
   doorClose() { play('doorclose', { bus: 'room' }); },
   /** She arrives at an activity. */
-  aptStart(id: string, _room: Room) { if (id === 'toilet') play('flush', { bus: 'apt' }); if (id === 'bath') play('tap', { bus: 'apt' }); },   // the bath: the tap runs as she fills it
+  aptStart(_id: string, _room: Room) {},   // her arrival's sound is her first stage's now (H3: the toilet's lock, the bath's tap filling it)
+  /** Her stage's one-shot or tick (H3, data/herStages.ts), through the door like the rest of her. */
+  herCue(cue: string, _room: Room) { play(cue, { bus: 'apt' }); },
   /** Every few seconds while she is at it (on top of the loop). */
   aptTick(id: string, _room: Room) {
     if (id === 'tv' && Math.random() < T.TV_LAUGH_CHANCE) play('laugh', { bus: 'apt', vol: 0.7 + Math.random() * 0.5 });
     if (id === 'sleep' && Math.random() < T.SLEEP_BREATH_CHANCE) play('breath', { bus: 'apt' });
   },
   /** The sound that ends each activity: credits, the kettle clicks off, the tap, the hair dryer, a goodbye. */
-  endCue(id: string, _room: Room) { const c = END_CUE[id]; if (c) play(c, { bus: 'apt' }); },
+  endCue(id: string, _room: Room, late = false) {
+    if (id === 'tea') { play('kettleoff', { bus: 'apt' }); play('kettle_pour', { bus: 'apt', when: 1.3 }); play(late ? 'stir_cocoa' : 'stir_tea', { bus: 'apt', when: late ? 2.0 : 2.4 }); return; }   // H3: the click, the pour, the stir (cocoa after 23:00: longer, scraping)
+    if (id === 'phone') { play('her_okay', { bus: 'apt' }); play('bye', { bus: 'apt', when: 1.6 }); return; }   // H3: "okay... okay", then "bye, love you"
+    const c = END_CUE[id]; if (c) play(c, { bus: 'apt' });
+  },
   plates() { play('plate', { bus: 'apt', jitter: 0.04 }) || tone(2600 + Math.random() * 500, 0.05, 'triangle', 0.07, 0, undefined, 'apt'); },
   hum() { play('hum', { bus: 'apt', lowpass: 2400 }) || tone(440, 0.35, 'sine', 0.05, 0, 449, 'apt'); },
   /** Her voice calling you: 0 "babe?" (the tease), 1 "baaabe.", 2 "babe, towel!", 3 "babe, wine?" (from the bathroom). */

@@ -19,7 +19,7 @@ import { onLap } from './lapsit';
 import { DEVICES } from '../data/home';
 import { NEW_TONIGHT, TARGET_AFTER, MOOD_CAUSE, GOODWILL_CAUSE, FLOW_CAUSE } from '../data/tutorial';
 import { HERO_NAME } from '../data/heroes';
-import { ROOM_NAME } from '../data/apartment';
+import { ROOM_NAME, ROOM_DISTANCE } from '../data/apartment';
 import { CONDITIONS, CONDITION_TEXT } from '../data/routes';
 import { SHOP_ITEMS } from '../data/shop';
 import { maxHp } from './stats';
@@ -111,6 +111,7 @@ const CAUSE_SEC = 15;   // a cause older than this is not what just moved her (h
 setTutResolve({
   when: (name, id, arg) => {
     if (name === 'skulls') return skullsOnMap();
+    if (name === 'near' || name === 'far') { const h = N().apt.heard; return !!h && (ROOM_DISTANCE[h] === 'next') === (name === 'near'); }   // watching her §6: the room's reach
     if (name === 'selWears') { const e = S.g.bag.find(x => x.id === arg), sel = S.g.heroes[N().heroTab]; return !!sel && !!e && e.kind === 'item' && canWear(sel, e.item); }
     return false;
   },

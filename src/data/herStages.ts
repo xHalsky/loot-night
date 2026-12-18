@@ -15,8 +15,8 @@ export const HER_STAGES: Record<string, HerStage[]> = {
     { id: 'laugh', share: 0.3, once: 'her_laugh', loop: 'her_murmur' }],
   shower: [{ id: 'pipes', share: 0.1, once: 'pipes' }, { id: 'water', share: 0.4, loop: 'shower' }, { id: 'hum', share: 0.35, loop: 'shower', tick: ['hum', 2.4] },
     { id: 'off', share: 0.15, once: 'curtain' }],
-  bath: [{ id: 'fill', share: 0.15, loop: 'bath_fill' }, { id: 'song1', share: 0.28, loop: 'bath' }, { id: 'song2', share: 0.28, loop: 'bath_2' },
-    { id: 'song3', share: 0.29, loop: 'bath_3' }],
+  bath: [{ id: 'fill', share: 0.15, loop: 'bath_fill' }, { id: 'song1', share: 0.28, loop: 'bath' }, { id: 'song2', share: 0.28, loop: 'bath_b' },
+    { id: 'song3', share: 0.29, loop: 'bath_c' }],
   mask: [{ id: 'packet', share: 0.1, once: 'packet' }, { id: 'tap', share: 0.1, once: 'tap' }, { id: 'quiet', share: 0.6, tick: ['scroll', 3.2] },
     { id: 'peel', share: 0.2, once: 'peel' }],
   mirror: [{ id: 'brush', share: 0.4, loop: 'brush' }, { id: 'jar', share: 0.35, once: 'jar' }, { id: 'tie', share: 0.25, once: 'hairtie' }],   // the bedtime routine (the `mask` slot, bedRoutine)

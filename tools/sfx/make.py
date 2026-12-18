@@ -701,6 +701,10 @@ _ffound.register(cue, OUT)
 import fuel_music as _fmus  # noqa: E402
 _fmus.register(cue, OUT, LOOP_PAD)
 
+# her activities in stages (watching her H3, #480): tools/sfx/her_stages.py
+import her_stages as _hst  # noqa: E402
+_hst.register(cue, write, sys.modules[__name__])
+
 
 if __name__ == '__main__':
     # a name ending in * bakes every cue that starts with it ('rpg_*', 'die_*')

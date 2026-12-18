@@ -73,6 +73,15 @@ async def main():
                     back = png(await pg.evaluate("()=>__lnScale().backing()"))[..., :3]; blk = back.reshape(360, k, 640, k, 3)
                     check((blk == blk[:, :1, :, :1, :]).all(), f'x{k} pose {i + 1} {look}: every grid pixel a flat {k}x{k} block')
                     rows[look].append(Image.fromarray(back[:, 148 * k:]))
+            # the TV's four stages (H3): intro, episode, climax, credits, each a different picture on the set; stills test/shots/yoga/tv<n>_x<k>.png
+            tvs = []
+            for i, t in enumerate((3.5 + 56.5 * 0.9, 3.5 + 56.5 * 0.55, 3.5 + 56.5 * 0.15, 2.0)):
+                await ev(ACT['couch'] + f"n.apt.t={t}; n.apt.dur=60; n.apt.moving=0; n.lean.u=0.57; n.lean.focus=false; n.lean.look='busy'; n.lean.lookT=99; 0")
+                await pg.wait_for_timeout(400)
+                back = png(await pg.evaluate("()=>__lnScale().backing()"))[..., :3]
+                tvs.append(back); Image.fromarray(back[:, 148 * k:]).save(f'test/shots/yoga/tv{i + 1}_x{k}.png')
+            diff = [int((tvs[i] != tvs[i + 1]).any(-1).sum()) for i in range(3)]
+            check(all(d > 200 for d in diff), f'x{k} the TV: each of its four stages looks different ({diff} px changed)')
             await pg.mouse.up()
             check(not errs, f'x{k}: no page errors {errs[:1]}')
             ims = rows['busy'] + rows['tell']

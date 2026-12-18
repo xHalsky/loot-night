@@ -28,7 +28,7 @@ import { updatePromises } from './promises';
 import { maybeLap } from './lap';
 import { maxHp } from './stats';
 import { turnHolds } from './turn';
-import { updateApartment, afterVisit, sendHerSoon, hearsApartment, hearsHallway, initApartment, aptAmbience } from './apartment';
+import { updateApartment, afterVisit, sendHerSoon, hearsApartment, hearsHallway, initApartment, aptAmbience, herStageCues } from './apartment';
 import { hasLife } from './affixes';
 import { startCuddle } from './cuddle';
 import { sealSteps } from './home';
@@ -142,6 +142,7 @@ export function updateVisits(dt: number) {
   if (n.sharpEars) n.sharpEars = Math.max(0, n.sharpEars - dt);   // Sharp ears (#399): real seconds, like her visits
   const amb = aptAmbience();
   ambience(amb?.cue ?? null, amb?.room, amb?.level);   // her TV, kettle or shower, while she is at it
+  herStageCues(dt);                  // her stage's sound as each starts (H3)
   updatePromises();                  // "Ten minutes, promise" comes due (0.229.0)
   if (n.lap) return;                 // she is leaning in: the apartment waits
   updateAsks(dt);                    // her requests from the bathroom (#93, #88)

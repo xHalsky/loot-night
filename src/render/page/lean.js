@@ -114,8 +114,14 @@ function leanScene(act, stage, o = {}) {
   if (S.bathOpen < 14) S.boxes.push({ r: [69.6, 85 + S.bathOpen, 70.4, 99], z0: 0, z1: 36, m: 'door' });
   S.doors.push({ h: [98, 84], len: 18, ang: 84, dir: [-1, 0], swing: 1 });   // the bedroom's, open
   if (act === 'yoga' || act === 'couch') {
-    S.lights.push({ p: [6.5, 103.5, 31], c: 0.75, r: 26 }, { p: [5, 140, 22], c: 0.55, r: 30, cool: true });
-    S.tv = act === 'yoga' ? { kind: 'yoga', k } : { kind: stage === 2 ? 'credits' : 'film', k };
+    // the TV by her show's stage (watching her H3): the intro's title colours flashing, the episode's slow cuts, the climax's fast
+    // cuts and stronger light, the credits dark with white lines; the yoga video's instructor in her pose (six). o.tvStage and o.pose
+    // come from her timer (systems/lean.ts); without them, the three pictures' old split.
+    const ts = o.tvStage ?? (stage === 2 ? 3 : stage), t = o.t ?? 0;
+    const cut = ts === 1 ? Math.floor(t / 2.6) : ts === 2 ? Math.floor(t / 0.8) : ts === 0 ? Math.floor(t / 0.45) : 0;
+    const tvC = act === 'yoga' ? 0.55 : ts === 0 ? (cut % 2 ? 0.95 : 0.4) : ts === 1 ? 0.45 + 0.15 * (cut % 3) : ts === 2 ? 0.7 + 0.25 * (cut % 2) : 0.2;
+    S.lights.push({ p: [6.5, 103.5, 31], c: 0.75, r: 26 }, { p: [5, 140, 22], c: tvC, r: 30, cool: true });
+    S.tv = act === 'yoga' ? { kind: 'yoga', k, pose: o.pose ?? [0, 3, 5][stage] } : { kind: ['intro', 'film', 'climax', 'credits'][ts], k, cut };
   }
   if (act === 'couch') S.bowl = [1, 0.5, 0][stage];
   if (act === 'bath') {
@@ -277,12 +283,24 @@ function tvPixel(S, u, v, x, y, t) {
   if (tv.kind === 'yoga') {   // a bright studio, the instructor in a pose that matches hers
     const bg = v < 0.55 ? (chk(x, y) && v > 0.45 ? LC.beige : LC.moon) : LC.beige;
     const cx = 0.5, fy = (v - 0.18) / 0.62, dx = Math.abs(u - cx);
-    if (S.stage === 0 && ((dx < 0.05 && fy > 0 && fy < 1) || (dx < 0.12 && fy > 0.15 && fy < 0.22))) return LC.rose;
-    if (S.stage === 1 && ((Math.abs(u - 0.42) < 0.06 && fy > 0.35 && fy < 0.8) || (u > 0.42 && u < 0.78 && fy > 0.72 && fy < 0.82))) return LC.rose;
-    if (S.stage === 2 && u > 0.2 && u < 0.8 && fy > 0.78 && fy < 0.88) return LC.rose;
+    const p = tv.pose ?? 0;   // her six poses (H3): arms up, the warrior, the dog, seated, the bridge, flat
+    if (p === 0 && ((dx < 0.05 && fy > 0 && fy < 1) || (dx < 0.12 && fy > 0.15 && fy < 0.22))) return LC.rose;
+    if (p === 1 && ((dx < 0.05 && fy > 0.2 && fy < 0.6) || (dx < 0.3 && fy > 0.28 && fy < 0.34) || (Math.abs(dx - (fy - 0.6) * 0.5) < 0.05 && fy > 0.6 && fy < 1))) return LC.rose;
+    if (p === 2 && fy > 0.25 && fy < 1 && Math.abs(dx - (fy - 0.25) * 0.45) < 0.05) return LC.rose;
+    if (p === 3 && ((Math.abs(u - 0.42) < 0.06 && fy > 0.35 && fy < 0.8) || (u > 0.42 && u < 0.78 && fy > 0.72 && fy < 0.82))) return LC.rose;
+    if (p === 4 && fy > 0.62 && fy < 0.9 && Math.abs(fy - (0.66 + 1.4 * (u - 0.5) ** 2)) < 0.05 && dx < 0.32) return LC.rose;
+    if (p === 5 && u > 0.2 && u < 0.8 && fy > 0.78 && fy < 0.88) return LC.rose;
     return bg;
   }
-  if (tv.kind === 'film') { const k = Math.sin(u * 7 + t * 0.7) * 0.5 + 0.5; return v < 0.5 ? (k > 0.6 ? LC.denim : LC.purple) : (k > 0.75 ? LC.lilac : LC.plum); }
+  if (tv.kind === 'intro') {   // the title: bright bands flashing in turn, the show's name as a block
+    const band = Math.floor(v * 4 + tv.cut) % 3, title = Math.abs(u - 0.5) < 0.28 && Math.abs(v - 0.42) < 0.08;
+    return title ? (tv.cut % 2 ? LC.moon : LC.rose) : [LC.rose, LC.beige, LC.lilac][band];
+  }
+  if (tv.kind === 'film' || tv.kind === 'climax') {   // a scene; each cut moves it (the climax cuts faster, in warmer tones)
+    const ph = (tv.cut * 2.39) % 6.28, k = Math.sin(u * 7 + ph + t * 0.7) * 0.5 + 0.5;
+    if (tv.kind === 'climax') return v < 0.5 ? (k > 0.55 ? LC.rose : LC.plum) : (k > 0.7 ? LC.beige : LC.purple);
+    return v < 0.5 ? (k > 0.6 ? LC.denim : LC.purple) : (k > 0.75 ? LC.lilac : LC.plum);
+  }
   // credits: white lines scrolling up on black
   const row = Math.floor((v * 12 + t * 0.9)), col = (row * 7) % 5;
   return ((v * 12 + t * 0.9) % 1) < 0.4 && Math.abs(u - 0.5) < 0.12 + col * 0.03 ? LC.moon : LC.void;
@@ -519,7 +537,7 @@ let LEAN_CANVAS = null;
 function drawLean(o) {
   const W = LEAN.W, H = LEAN.H;
   if (!LEAN_CANVAS) { LEAN_CANVAS = document.createElement('canvas'); LEAN_CANVAS.width = W; LEAN_CANVAS.height = H; LEANBUF.idx = new Int16Array(W * H); LEANBUF.depth = new Float32Array(W * H); LEANBUF.her = new Uint8Array(W * H); LEANBUF.raw = new Int32Array(W * H); LEANBUF.pano = new Int32Array(W * H); }
-  const S = leanScene(o.act, o.stage), mirror = o.mirror || 'off';
+  const S = leanScene(o.act, o.stage, o), mirror = o.mirror || 'off';
   if (o.art && o.act === 'bath') for (const b of S.boxes) if (b.foamK != null) b.z1 = Math.min(b.z1, TUB_RIM[1]);   // the picture has its foam: the code's stays under the rim
   if (mirror !== 'off') { S.lights.push({ p: [36, 70, 46], c: 0.9, r: 34 }); S.boxes = S.boxes.filter((b) => b.m !== 'door'); }
   const extra = { walls: LWALLS.concat(S.doors.map(doorSeg)), boxes: LBOX.concat(S.boxes), mirror: mirror !== 'off', t: o.t };

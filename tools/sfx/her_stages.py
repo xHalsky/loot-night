@@ -102,7 +102,7 @@ def register(cue, write, M):
     @c('her_murmur')
     def _murm():
         D.seed(4320); L, X = 6.0, 0.4
-        x = M.babble(L + X + 0.2, speakers=((228, 1.0),), rate=(0.09, 0.18))   # her side of the call only
+        x = M.babble(L + X + 0.2, speakers=((228, 1.0), (228, 1.0)), rate=(0.09, 0.18))   # her side of the call only (one voice twice)
         loopw('her_murmur', D.reverb(D.lp(x, 2600), 0.3, 0.2, 5000), L, X, -24)
 
     @c('her_laugh')
@@ -124,7 +124,7 @@ def register(cue, write, M):
     def _pipes():
         D.seed(4400); d = 1.2; x = np.zeros(secs(d))
         for k, at in enumerate((0.0, 0.22, 0.38, 0.7)):
-            place(x, D.osc(70 + 15 * k, 0.12, 'tri') * D.env_exp(0.12, 0.03) * 0.8 + D.lp(D.white(0.05), 600) * D.env_exp(0.05, 0.01) * 0.5, at)
+            place(x, D.mix(D.osc(70 + 15 * k, 0.12, 'tri') * D.env_exp(0.12, 0.03) * 0.8, D.lp(D.white(0.05), 600) * D.env_exp(0.05, 0.01) * 0.5), at)
         write('pipes', D.reverb(x, 0.5, 0.3, 4000), 'wall')
 
     @c('curtain')
@@ -137,7 +137,7 @@ def register(cue, write, M):
         place(x, D.bp(D.white(0.5), 2000, 7000) * D.env_lin(0.5, [(0, 0), (0.1, 1), (0.5, 0)]) * 0.08, 0.45)
         write('curtain', D.reverb(x, 0.4, 0.3, 7000), 'wall')
 
-    # ---- the bath (bathroom): the tap filling it, pitch rising; three songs (song 1 is make.py's bath)
+    # ---- the bath (bathroom): the tap filling it, pitch rising; three songs (song 1 is make.py's bath; bath_b, bath_c: a name ending _<digit> would read as a variant of bath)
     @c('bath_fill')
     def _bfill():
         D.seed(4500); L, X = 4.0, 0.4; d = L + X + 0.2
@@ -148,7 +148,7 @@ def register(cue, write, M):
 
     for k, prog in enumerate(([['A3', 'C4', 'E4', 'G4'], ['F3', 'A3', 'C4', 'E4'], ['C4', 'E4', 'G4', 'B4'], ['G3', 'B3', 'D4', 'F4']],
                               [['E4', 'G4', 'B4', 'D5'], ['C4', 'E4', 'G4', 'B4'], ['A3', 'C4', 'E4', 'G4'], ['B3', 'D4', 'F#4', 'A4']])):
-        name = f'bath_{k + 2}'
+        name = ['bath_b', 'bath_c'][k]
         def _song(prog=prog, name=name, k=k):
             D.seed(4510 + k); L, X = 8.0, 0.4; d = L + X + 0.2; x = np.zeros(secs(d)); bar = 2.0
             for i in range(5):
@@ -198,7 +198,7 @@ def register(cue, write, M):
     @c('hairtie')
     def _tie():
         D.seed(4720); x = np.zeros(secs(0.4))
-        place(x, D.click(0.02, 900, 5000, 0.003) * 1.3 + D.osc(230, 0.05) * D.env_exp(0.05, 0.01) * 0.5, 0.02)
+        place(x, D.mix(D.click(0.02, 900, 5000, 0.003) * 1.3, D.osc(230, 0.05) * D.env_exp(0.05, 0.01) * 0.5), 0.02)
         write('hairtie', D.reverb(x, 0.35, 0.25, 7000), 'wall')
 
     # ---- the TV (living room): the show's theme is make.py's credits; tense music for the climax, through the set's speaker

@@ -7,6 +7,8 @@ import { wearing } from './wardrobe';
 import { rules, bedAt, on, isNewTonight } from './week';
 import { S, N, type ActivityId, type Room } from '../core/state';
 import { ACTIVITIES, ACT_BY_ID, ROOM_DISTANCE, wet } from '../data/apartment';
+import { herStageAt, HER_STAGES } from '../data/herStages';
+import { bedRoutine } from '../data/herSprites';
 import { askFree, startAsk } from './asks';
 import { rand, weighted, chance, clamp } from '../core/rng';
 import { moodZone, addMood } from './meters';
@@ -101,15 +103,40 @@ export function hearing(): number {
   return T.HEAR_DISTANCE[ROOM_DISTANCE[room]] * (a.moving > 0 ? 1 : T.HEAR_MASK[a.activity] ?? 1) * ajar * sealNoise();
 }
 
+/** Her activity's stage table (watching her H3): the activity, or the routine at the mirror on its nights (the `mask` slot). */
+export function herStageSet(): string {
+  const a = N().apt;
+  if (a.activity === 'mask') return ((globalThis as { __lnBed?: string }).__lnBed ?? bedRoutine(S.g.day ?? 0, S.g.evening?.seed ?? 0)) === 'mirror' ? 'mirror' : 'mask';
+  return a.activity;
+}
+/** Her stage now (data/herStages.ts): from her timer, no dice. The end cue is the last index. */
+export const herStage = () => { const a = N().apt; return herStageAt(herStageSet(), a.t, a.dur || a.t || 1); };
+let stageKey = '', stageTick = 0;
+/** Her stage's one-shot as each stage starts, and its tick now and then (H3): sound only, read from her timer, no dice. Every frame. */
+export function herStageCues(dt: number) {
+  const n = N(), a = n?.apt;
+  if (!n || n.visit.stage !== 'idle' || n.lap || n.pre?.withHer || a.asleep || a.moving > 0) { stageKey = ''; return; }
+  const set = herStageSet(), st = HER_STAGES[set];
+  if (!st) { stageKey = ''; return; }
+  const i = herStage(), key = `${set}:${i}:${a.dur}`;
+  if (key !== stageKey) {
+    const was = stageKey; stageKey = key; stageTick = 0;
+    if (i < st.length && st[i].once && (was !== '' || i === 0)) sfx.herCue(st[i].once!, a.room);   // a stage he arrives in the middle of stays quiet
+  }
+  const tk = i < st.length ? st[i].tick : undefined;
+  if (tk && (stageTick += dt) >= tk[1]) { stageTick = 0; sfx.herCue(tk[0], a.room); }
+}
+
 /** Her continuous sound right now (TV, kettle, shower) and how loud: null while she moves, visits or sleeps.
  *  The loop stops at the end cue, which takes over (credits, the kettle clicking off, the hair dryer). */
 export function aptAmbience(): { cue: string; room: Room; level: number } | null {
   const n = N();
   const a = n.apt;
   if (!n || n.visit.stage !== 'idle' || n.lap || n.pre?.withHer || a.asleep || a.moving > 0 || a.cued) return null;
-  const cue = ambienceFor(a.activity);
+  const st = HER_STAGES[herStageSet()], i = herStage();   // her stage's own loop (H3); a stage without one is quiet (the shower's off, the toilet's)
+  const cue = st ? (i < st.length ? st[i].loop ?? null : null) : ambienceFor(a.activity);
   if (!cue) return null;
-  const level = a.activity === 'tea' ? clamp(1.1 - a.t / 20, 0.5, 1) : a.activity === 'bath' ? (a.ajar ? 1 : 0.55) : 1;   // the kettle gets louder towards the boil; her bath music through the door, or ajar
+  const level = a.activity === 'bath' ? (a.ajar ? 1 : 0.55) : 1;   // the kettle gets louder towards the boil; her bath music through the door, or ajar
   return { cue, room: a.room, level };
 }
 
@@ -145,7 +172,7 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
   if (a.activity === 'bath' && (a.wineAt ?? -1) >= 0 && a.t <= a.wineAt! && askFree()) { a.wineAt = -1; startAsk('wine'); return null; }
   if (wet(a.activity) && a.towelAsk && a.t <= T.END_CUE_SEC) { a.towelAsk = false; if (askFree()) { startAsk('towel'); return null; } }
   if (!a.cued && a.t <= T.END_CUE_SEC && act.end) {      // the tell: this activity is ending, she is about to move
-    a.cued = true; sfx.endCue(act.id, a.room); hear(act.room, act.end);
+    a.cued = true; sfx.endCue(act.id, a.room, n.clock >= T.COCOA_CLOCK); hear(act.room, act.end);
   }
   // how often she comes is the week's (#56): x1 Monday to x1.6 Sunday; the gaps shrink and her odds grow with it
   const gap = n.threat - a.lastVisitEnd, vm = rules().visits / easeVisitTimer() * (S.g.owned.includes('lav') ? T.SHOP_LAV_VISITS : 1),   // the lavender diffuser (O8)

@@ -701,6 +701,7 @@ export const T = {
   // Near and far (watching her H2, #479): from a room next to yours (ROOM_DISTANCE next: the living room, the kitchen, the hallway)
   // her walk skips the far stage (her end sound, then the hall and the handle). The dev panel's Real life tab flips it.
   NEAR_SKIPS_FAR: true as boolean,
+  COCOA_CLOCK: 23 * 60,   // her kettle's end (H3): tea before 23:00, cocoa after (a longer stir); sound only
   VISIT_IN_SEC: 2.5,
   FAKEOUT_CHANCE: 0.2,
   PEEK_PASS_MOOD: -5,

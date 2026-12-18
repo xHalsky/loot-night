@@ -3,6 +3,35 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.342.0 (2026-12-18)
+
+Watching her, H3: her activities in stages, sound and picture (#480; spec §4, §6, §7; `docs/design/watch-her.md`). **Paweł decided**
+(15:03, 15:08, 15:28, 15:33): every activity tells how long is left by its sounds or, for yoga and the TV, by sight; the TV gets audio;
+the kettle keeps its length; yoga six poses, each with its own tell. View and audio only.
+- `data/herStages.ts`: each activity a fixed list of stages (the spec's shares) before her end cue, read from her timer, no dice. Each
+  stage's loop replaces the activity's one loop, its one-shot plays as it starts, its tick now and then; the end cues: the kettle's
+  click, pour and stir (cocoa after 23:00, `COCOA_CLOCK`, a longer stir), the phone's "okay... okay" then "bye". 25 new placeholder
+  sounds, synthesised (`tools/sfx/her_stages.py`): one table in `docs/design/watch-her.md` §7 for Paweł's sound pass. Her arrival makes
+  no sound of its own now (the toilet's flush and the bath's tap are stages).
+- The lean: the kettle's three pictures by its boil, the couch's bowl by the show, the sheet mask and the routine by what she does. The
+  TV's four stages (intro bands flashing, the episode's cuts, the climax's faster warmer cuts and stronger light, the credits) and the
+  yoga video's instructor in her six poses. No new colours.
+- Yoga (batch 5, AI placeholders listed with their fallback): `tools/art/key_green.py` keys the green-screen JPEGs (0 green pixels kept
+  in any opaque edge); `her_lean_pass.py` sizes them by her leg length, matched to the built sprites, each tell at its pose's size.
+  Six poses (`her_lean_yoga_1`, `_warrior`, `_dog`, `_2`, `_bridge`, `_3`) and six tells (`_tell`, `_tell_warrior`, `_tell_dog`,
+  `_tell_sit`, `_tell_bridge`, `_tell_lie`); all eight new files or none (then yoga's three stages and one tell).
+- Monday's `listen` thought names the room's reach (near: "Right next door. From there she's here fast."; far: "Far away. I'd hear her
+  coming for a while."), the spec's words for Paweł to rewrite.
+- **Flag (Paweł's call, unchanged):** `yoga_warrior_curious` breaks the pose (arms up, a narrow stance).
+- **Assumption, verify by ear:** the levels and how the stage sounds overlap through the door; review clips
+  `docs/review/watch-her/stages_clear.mp3` and `stages_through_door.mp3` (every stage in order, about 2 minutes).
+- Seeded sims (good and idle, seeds 1 to 3, the 3-night runs; the week DAY 0 to 6): byte for byte the same as 0.341.0.
+- `test/herstages.py` (Chrome): every activity's stages in order, each loop and one-shot in the game's sound log, the end cues, cocoa
+  after 23:00, the shut door's low-pass; every sound decodes. `test/yogaposes.py` (Chrome, x2 and x3): each pose and tell 1:1 in her 24,
+  flat blocks, the TV's four stages; stills `test/shots/yoga/`.
+- `npm test` 99 of 99 (`test/tutorial.ts` checks the near and far `listen` words; `test/placeholder.ts` counts her 88 sprites).
+  `test/leansprites.py` passes unchanged (each activity's three pictures fall on the same timer marks as before).
+
 ## 0.341.0 (2026-12-18)
 
 Watching her, H2: near and far warnings (#479; spec `claude/loot-night-watch-her.md` §2). **Paweł decided** (15:08): approved. Gameplay.
