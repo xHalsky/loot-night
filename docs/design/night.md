@@ -421,7 +421,7 @@ happening.
   - **The set-ups** (they happen with tutorials off too): **the placed first drop** (`loot.ts` `placedDrop`): the first kill of Monday's first
     two floors always drops an item that upgrades Dutch, once a night (`Night.placed`); **the safe tell** (`lean.ts`, `LeanState.scripted`):
     the first lean ever has a safe stretch (`LEAN_FIRST_SAFE_SEC`), then her first tell, and it ends with her turning back, never seeing him;
-    **the guided visit** (tutwatch `steps`); her first stretch on the couch (apartment.ts, O4).
+    **the guided visit** (tutwatch `steps`); her first stretch on the couch (apartment.ts, O4); and from O8 (#464, `LOOT_HIGHLIGHT`) **one placed loot highlight a night**, Thursday to Saturday, week one only, once a night (`Night.hi`): Thursday the first floor that can hold one plans a goblin room (`curios.ts`), Friday the first elite or boss to fall adds a set piece for a hero in the party (a legendary if none fits), Saturday a legendary (`loot.ts` `highlightDrop`). They happen in the sims too (the drops are real): the 3-night sims are untouched, the 7-night campaigns shift from Thursday.
   - **Tuesday to Sunday** (O6 #462, 0.332.0; the same engine: the 20:00 story first, then each step at its set-up, each night's earlier steps
     banked as a player who has done them; the registry's `NIGHTS` lists them, the record shows them by night):
     - *Tuesday:* `new_tue` + `target_tue` (stories: Monday wiped me out, Jessie can hear me now, the Noise bar, the whole party's keys, Souls) ·

@@ -89,7 +89,7 @@ function emptySlotPick(): { slot: Slot; cls?: HeroId } {
 }
 
 /** What a gamble asks of a new item (#221): its rarity, its slot, and for a weapon, helm or armor whose it is. */
-export interface GenOpts { rarity?: Rarity; slot?: Slot; cls?: HeroId; noLegend?: boolean }
+export interface GenOpts { rarity?: Rarity; slot?: Slot; cls?: HeroId; noLegend?: boolean; forceSet?: boolean }
 /** A new item. up: shift the rolled rarity up (Gilded Hand). Loot rules (#52, 1.8): a main stat line, then at most
  *  AFFIX_LINES by rarity (common 0 to epic and legendary 3); the downside (rare up) and a special affix each count as
  *  one. Every legendary is a named one with a rule for a hero in the party; an epic may be a set piece. */
@@ -110,7 +110,7 @@ export function genItem(ilvl: number, minRarity = 0, up = 0, o: GenOpts = {}): I
   const legend = rarity === 'legendary' ? pick(legends) : undefined;
   if (rarity === 'legendary') S.g.legendaryFound = true;   // whatever made it: the night-2 guarantee is spent (D3)
   const sets = SETS.filter(s => inParty(s.hero) && (!o.slot || (SET_SLOTS as Slot[]).includes(o.slot)) && fits(o.slot ?? 'weapon', s.hero));
-  const set = rarity === 'epic' && sets.length && chance(T.SET_CHANCE * (cardOn('setHunter') ? T.RP_SET_HUNTER : 1)) ? pick(sets) : undefined;   // run picks: Set Hunter
+  const set = rarity === 'epic' && sets.length && (o.forceSet || chance(T.SET_CHANCE * (cardOn('setHunter') ? T.RP_SET_HUNTER : 1))) ? pick(sets) : undefined;   // run picks: Set Hunter
   if (set) BAND.sets++;
   // floors 1 to 4 (#255, 3): an empty gear slot in the party weighs EMPTY_SLOT_BIAS against 1.0 when a plain drop picks its slot
   // (and, for class gear, its hero), so the first descent fills the party's slots; invisible, and nothing equips for the player
@@ -234,12 +234,27 @@ function placedDrop(x: number) {
   if (!it) return;   // nothing found (he already wears better): the ordinary drops stand
   n.floorLoot.push({ entry: itemEntry(it), x: x + (Math.random() - 0.5) * 7, t: 0 }); noteDrop(it.rarity, rareWhy); sfx.dropFloor(false);
 }
+/** The night's placed highlight (O8, #464; route §11.2): Friday the first set piece, Saturday a legendary, dropped by the first elite or boss
+ *  to fall (the Thursday one is a goblin room, planned with the floor: systems/curios.ts). On top of the kill's own drops; once a night. */
+export const highlightKind = () => { const r = rules(); return r.week === 1 ? T.LOOT_HIGHLIGHT[r.day % 7] : undefined; };
+function highlightDue(e: Enemy): boolean {
+  const n = N(), k = highlightKind();
+  return !n.hi && (k === 'set' || k === 'legend') && (e.elite || e.boss) && n.location === 'dungeon';
+}
+function highlightDrop(x: number) {
+  const n = N();
+  n.hi = true;
+  let it = highlightKind() === 'set' ? genItem(n.floor, 3, 0, { rarity: 'epic', forceSet: true }) : null;
+  if (!it || !it.set) it = genItem(n.floor, 4, 0, { rarity: 'legendary' });   // no set piece for this party (or Saturday): a legendary
+  n.floorLoot.push({ entry: itemEntry(it), x: x + (Math.random() - 0.5) * 12, t: 0 }); noteDrop(it.rarity, rareWhy); sfx.dropFloor(true);
+}
 /** One kill (#52, 1.3): an item with DROP_CHANCE, an elite always (a rare), a boss BOSS_DROPS; it falls where the
  *  enemy died. */
 export function dropFromKill(e: Enemy) {
   const n = N();
   const x = ENEMY_SLOTS[e.slot]?.x ?? 200;
   if (placedDue(e)) { placedDrop(x); return; }
+  if (highlightDue(e)) highlightDrop(x);   // O8: Friday's set piece, Saturday's legendary
   if (e.boss) rollBattleDrops(n.floor, { count: T.BOSS_DROPS + (cardOn('greatBell') ? T.RP_GREAT_BELL : 0), minRare: true, at: [x - 20, x, x + 20] });   // run picks: The Great Bell (RP10: bosses and elites)
   else if (e.elite) { const k = (n.floor <= T.EARLY_DROP_UNTIL ? T.EARLY_ELITE_DROPS : 1) * (cardOn('eliteBlood') ? T.RP_ELITE_BLOOD : 1) + (cardOn('greatBell') ? T.RP_GREAT_BELL : 0); rollBattleDrops(n.floor, { count: k, minRare: true, at: [x - 14, x, x + 14] }); if (cardOn('jackpot')) for (let j = 0; j < T.RP_JACKPOT_EPICS; j++) jackpotDrop(x + 24 + j * 11); }   // run picks: Jackpot (RP10): an epic from every elite
   else if (n.heist > 0) rollBattleDrops(n.floor, { count: 1, at: [x], up: legendOn('gilded') ? 1 : 0 });   // the rogue's Heist: every kill drops (Gilded Hand: a rarity up)

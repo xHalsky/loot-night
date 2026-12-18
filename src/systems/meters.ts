@@ -59,7 +59,7 @@ export function updateMeters(dt: number) {
   }
   n.moodDrift += off || turnHolds() ? 0 : dt;   // the first Monday's allowance: no Mood changes (#272)
   if (n.moodDrift >= T.MOOD_DRIFT_EVERY_SEC) { n.moodDrift = 0; addMood(1); }
-  n.noise = off ? 0 : clamp(n.noise - T.NOISE_DRAIN * dt, 0, T.NOISE_NOW);   // what she heard drains slowly (N1, #445)
+  n.noise = off ? 0 : clamp(n.noise - T.NOISE_DRAIN * (S.g.owned.includes('rug') ? T.SHOP_RUG_DRAIN : 1) * dt, 0, T.NOISE_NOW);   // the desk rug (O8)   // what she heard drains slowly (N1, #445)
   if (off) { n.tired = 0; n.mood = 0; }
 
   const rd = picksHold() || fleeHold() ? 0 : dt;   // Flee's window holds it too (#454)   // run picks: the RPG holds while the cards are up (its timers too); real life runs on

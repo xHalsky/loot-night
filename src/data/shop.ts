@@ -5,8 +5,9 @@
 import { T } from '../config/tuning';
 
 export type ShopId = 'fuel' | 'chew' | 'keys' | 'fridge' | 'chair' | 'phone' | 'flowers' | 'vacuum' | 'speaker' | 'tv' | 'seal' | 'tea'
-  | 'fluffy' | 'knee' | 'fury' | 'pjset' | 'cathoodie' | 'mirror';   // her gifts (#91): she wears one per slot a night (systems/wardrobe.ts)
-export interface ShopItem { id: ShopId; tab: 'you' | 'her' | 'home'; g: string; name: string; fx: string; kind: 'repeat' | 'night' | 'own' | 'soon' | 'inhome'; needs?: string }   // inhome: ordered in the Home app, listed here
+  | 'fluffy' | 'knee' | 'fury' | 'pjset' | 'cathoodie' | 'mirror'
+  | 'rug' | 'brew' | 'candle' | 'lav' | 'curtain' | 'cocoa' | 'bomb' | 'blanket';   // O8 (#464): the placeholder stock, Wednesday to Saturday (the Extras tab)   // her gifts (#91): she wears one per slot a night (systems/wardrobe.ts)
+export interface ShopItem { id: ShopId; tab: 'you' | 'her' | 'home' | 'extra'; g: string; name: string; fx: string; kind: 'repeat' | 'night' | 'own' | 'soon' | 'inhome'; needs?: string }   // inhome: ordered in the Home app, listed here
 export const SHOP_ITEMS: ShopItem[] = [
   { id: 'fuel', tab: 'you', g: 'can', name: 'Goblin Fuel', fx: `${T.SHOP_FUEL_CANS} cans for the drawer (it holds ${T.MONSTER_DRAWER}).`, kind: 'repeat', needs: 'fuel' },
   { id: 'chew', tab: 'you', g: 'chew', name: 'Dog chew', fx: `His next visit comes ${T.SHOP_CHEW_SEC / 60} min later. One use.`, kind: 'night', needs: 'dog' },
@@ -28,4 +29,13 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'fury', tab: 'her', g: 'tee', name: 'Fury tee', fx: 'A catch costs half. She peeks more.', kind: 'own' },
   { id: 'pjset', tab: 'her', g: 'pjs', name: 'Pajama set', fx: `Bed ${T.GIFT_PJ_BED_MIN} min sooner. She wakes faster.`, kind: 'own' },
   { id: 'cathoodie', tab: 'her', g: 'hoodie', name: 'Cat-ear hoodie', fx: `One more tease a night. Goodwill x${T.GIFT_CAT_GOODWILL}.`, kind: 'own' },
+  // O8 (#464; onboarding route §11.3): placeholders, plain names, real-life buffs only, two a night Wednesday to Saturday. needs: the night they come in.
+  { id: 'rug', tab: 'extra', g: 'rug', name: 'Desk rug', fx: `What she heard drains ${Math.round((T.SHOP_RUG_DRAIN - 1) * 100)}% faster.`, kind: 'own', needs: 'shop' },
+  { id: 'brew', tab: 'extra', g: 'cup', name: 'Cold brew', fx: 'You are less tired now. Once a night.', kind: 'night', needs: 'shop' },
+  { id: 'candle', tab: 'extra', g: 'candle', name: 'Candle', fx: 'Calms her down a little. Once a night.', kind: 'night', needs: 'headset' },
+  { id: 'lav', tab: 'extra', g: 'lav', name: 'Diffuser', fx: `She checks on you ${Math.round((1 - T.SHOP_LAV_VISITS) * 100)}% less often.`, kind: 'own', needs: 'headset' },
+  { id: 'curtain', tab: 'extra', g: 'curtain', name: 'Curtain', fx: `Asleep, she wakes ${Math.round((1 - T.SHOP_CURTAIN_WAKE) * 100)}% slower.`, kind: 'own', needs: 'bed' },
+  { id: 'cocoa', tab: 'extra', g: 'cocoa', name: 'Hot cocoa', fx: 'Calms her, and you are less tired. Once a night.', kind: 'night', needs: 'bed' },
+  { id: 'bomb', tab: 'extra', g: 'bomb', name: 'Bath bomb', fx: `+${T.SHOP_BOMB_GOODWILL} Goodwill at once. Once a night.`, kind: 'night', needs: 'bath' },
+  { id: 'blanket', tab: 'extra', g: 'blanket', name: 'Blanket', fx: `A cuddle break lasts ${T.SHOP_BLANKET_CUDDLE} s longer.`, kind: 'own', needs: 'cuddle' },
 ];

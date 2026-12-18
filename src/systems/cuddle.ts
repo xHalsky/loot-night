@@ -1,5 +1,5 @@
 import { T } from '../config/tuning';
-import { N, type CuddleGame } from '../core/state';
+import { S, N, type CuddleGame } from '../core/state';
 import { clamp } from '../core/rng';
 import { cuddleDone } from './visits';
 
@@ -20,7 +20,7 @@ export function cuddleDot(p: number): [number, number] {
 export function startCuddle() {
   const n = N();
   const [x, y] = cuddleDot(0);
-  n.game = { kind: 'cuddle', t: T.CUDDLE_SEC, max: T.CUDDLE_SEC, warmth: 0.3, mx: x, my: y, lastMx: x, lastMy: y, jerk: 0 };
+  n.game = { kind: 'cuddle', t: T.CUDDLE_SEC + (S.g.owned.includes('blanket') ? T.SHOP_BLANKET_CUDDLE : 0), max: T.CUDDLE_SEC + (S.g.owned.includes('blanket') ? T.SHOP_BLANKET_CUDDLE : 0), warmth: 0.3, mx: x, my: y, lastMx: x, lastMy: y, jerk: 0 };
   n.action = 'miniGame';
 }
 

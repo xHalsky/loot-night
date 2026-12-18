@@ -7,7 +7,7 @@ import { DEVICES, DEVICE_BY_ID, HOME_ROOMS, type DeviceId } from '../data/home';
 import { owns } from '../systems/shop';
 // The rules stay in systems/interrupts.ts, preemptive.ts and messages.ts; this only reads them.
 import { SHOP_ITEMS } from '../data/shop';
-import { shopState } from '../systems/shop';
+import { shopState, shopNewStock, SHOP_EXTRA_PAGE } from '../systems/shop';
 import { T } from '../config/tuning';
 import { S, N, type ChatLine, type PhoneGame } from '../core/state';
 import { fmtClock } from '../core/fx';
@@ -125,16 +125,18 @@ export function phoneView() {
   if (!n.game && phoneDead()) return { ...base, screen: 'dead', chargeOff: preBlocked('charge') ? 'x' : '' };   // dead (#57): only Charge it
   if (app === 'homeapp') return { ...base, ...homeAppView() };
   if (app === 'shop') {   // the Shop app (step 4.6, #55)
-    const tab = n.shopTab ?? 'you';
-    return { ...base, screen: 'shop', tab, tabs: on('home') ? ['you', 'her', 'home'] : ['you', 'her'], wallet: Math.floor(g.cash), flash: shopFlash && performance.now() - shopFlash.at < 900 ? shopFlash.id : '',
-      items: SHOP_ITEMS.filter(i => i.tab === tab && (!i.needs || on(i.needs))).map(i => ({ id: i.id, g: i.g, name: i.name, price: T.SHOP_PRICE[i.id], fx: i.fx, state: shopState(i.id) })) };
+    const tab = n.shopTab ?? 'you', all = SHOP_ITEMS.filter(i => i.tab === tab && (!i.needs || on(i.needs)));
+    const per = tab === 'extra' ? SHOP_EXTRA_PAGE : all.length, pages = Math.max(1, Math.ceil(all.length / per)), page = Math.min(n.shopPage ?? 0, pages - 1);   // O8 (#464): the Extras run to two pages by Saturday
+    return { ...base, screen: 'shop', tab, tabs: ['you', 'her', ...(on('home') ? ['home'] : []), ...(SHOP_ITEMS.some(i => i.tab === 'extra' && on(i.needs!)) ? ['extra'] : [])], wallet: Math.floor(g.cash), flash: shopFlash && performance.now() - shopFlash.at < 900 ? shopFlash.id : '',
+      page, pages, newDot: shopNewStock() && tab !== 'extra',
+      items: all.slice(page * per, page * per + per).map(i => ({ id: i.id, g: i.g, name: i.name, price: T.SHOP_PRICE[i.id], fx: i.fx, state: shopState(i.id) })) };
   }
   if (battOn()) {   // from Thursday (#57): the battery widget and the Home app
     const why = preBlocked('charge'), owned = DEVICES.filter(d => owns(d.id)).length;
-    return { ...base, screen: 'home6', unread: herUnread(), unreadBoys: boysUnread(), chargeOff: why ? (battery() >= 100 ? 'Full' : why) : '', chargeLabel: `Charge · ${T.CHARGE_SEC} s away`,
+    return { ...base, screen: 'home6', shopDot: shopNewStock(), unread: herUnread(), unreadBoys: boysUnread(), chargeOff: why ? (battery() >= 100 ? 'Full' : why) : '', chargeLabel: `Charge · ${T.CHARGE_SEC} s away`,
       devices: owned ? `${owned} device${owned > 1 ? 's' : ''}` : 'Shop: Home' };
   }
-  return { ...base, screen: 'home', unread: herUnread(), unreadBoys: on('messages') ? boysUnread() : 0, shop: on('shop') };   // Monday: Messages only (O4); the Shop is Wednesday's
+  return { ...base, screen: 'home', unread: herUnread(), unreadBoys: on('messages') ? boysUnread() : 0, shop: on('shop'), shopDot: shopNewStock() };   // Monday: Messages only (O4); the Shop is Wednesday's
 }
 
 const mmss = (s: number) => { const c = Math.ceil(s); return `${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')}`; };

@@ -193,7 +193,7 @@ his party's HP up 10%). From the second replay of the same night (*start*; the t
 | O5 | N1's Wednesday | Noise visits on Wednesday within 20% over the 0.314.0 reference (5.3, 8.7, 8.7, 9.0, 7.7, 10.7, 11.7 a night) | same |
 | O6 | Length of the week | information: the good bot's night in real minutes | same |
 | O7 | A new player's Monday | the route in 10 to 12 real minutes, the night in about 15 | the playtest (no bot) |
-| O8 | Dollars | something worth buying every night to Saturday with the new stock | O8 (#464) |
+| O8 | Dollars | something worth buying every night to Saturday with the new stock (O8, 0.334.0: the Extras tab, two items a night, 19 to 349 dollars against 300, 670, 420 and 620 earned; the bots never shop, so no bot row: the playtest's) | the playtest |
 
 **Levers used in O7 (smallest first):** enemy HP Monday 0.27, Tuesday 0.45, Wednesday 0.40 of normal (Thursday on: 1);
 the Ossuary's floors 4 to 3 fights (`FLOOR_FIGHTS` [3, 3, 5]); visit multipliers by night 1.25, 1.1, 1.2, 1, 1, 2, 3.6.

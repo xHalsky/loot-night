@@ -265,6 +265,8 @@ export const T = {
   // --- Dungeon ---
   BATTLES_PER_FLOOR: 3,           // a boss floor's fights (pack, pack, the boss) and the save's first floor's (floors of rooms, #453)
   FLOOR_FIGHTS: [3, 3, 5],        // floors of rooms (#453): fights a floor by act (the Shadow Crypt, the Ossuary, the Iron Saint)...
+  // O8 (#464; route §11.2): one placed loot highlight a night, Thursday to Saturday (week one only; the day index from Monday 0)
+  LOOT_HIGHLIGHT: { 3: 'goblin', 4: 'set', 5: 'legend' } as Record<number, 'goblin' | 'set' | 'legend'>,   // Thursday the goblin room, Friday the first set piece, Saturday a legendary
   FLOOR_FIGHTS_SPREAD: 1,         // ...each floor this many more or fewer at random, never under 2
   ROOM_ELITE_CHANCE: 0.35,        // a floor has one elite room this often (never the first, never the save's first floor)
   ROOM_CHEST_CHANCE: 0.15,        // ...a locked chest room
@@ -1014,7 +1016,17 @@ export const T = {
   Q4_MAIL_VOL: 0.32, Q4_BIN_VOL: 0.09,   // HR's mail chime, and the bin's crunch about 8 dB (RMS) under it (the page's)
 
   // --- The Shop app (step 4.6, #55; prices from grid doc 7i, to be tuned in playtests) ---
-  SHOP_PRICE: { fuel: 29, chew: 29, keys: 249, fridge: 599, chair: 899, phone: 2999, flowers: 49, fluffy: 79, knee: 99, fury: 129, pjset: 149, cathoodie: 199, mirror: 199, vacuum: 899, speaker: 199, tv: 149, seal: 39, tea: 25 } as Record<string, number>,
+  SHOP_PRICE: { fuel: 29, chew: 29, keys: 249, fridge: 599, chair: 899, phone: 2999, flowers: 49, fluffy: 79, knee: 99, fury: 129, pjset: 149, cathoodie: 199, mirror: 199, vacuum: 899, speaker: 199, tv: 149, seal: 39, tea: 25,
+    rug: 149, brew: 19, candle: 39, lav: 249, curtain: 249, cocoa: 29, bomb: 49, blanket: 349 } as Record<string, number>,   // O8 (#464): the placeholder stock, Wednesday to Saturday, priced against that night's pay (the good bot earns about 300, 670, 420, 620 dollars Wed to Sat)
+  // O8 (#464): what the placeholder stock does (real life only; never RPG loot or gold)
+  SHOP_RUG_DRAIN: 1.4,            // the desk rug: the Noise bar drains this much faster
+  SHOP_BREW_TIRED: 20,            // cold brew: Tiredness down this much at once, once a night
+  SHOP_CANDLE_MOOD: 10,           // the candle: her Mood eases this much at once, once a night
+  SHOP_LAV_VISITS: 0.9,           // the lavender diffuser: her own visits come at this rate (a tenth fewer)
+  SHOP_CURTAIN_WAKE: 0.8,         // the blackout curtain: what she hears asleep fills her waking bar this much
+  SHOP_COCOA_MOOD: 6, SHOP_COCOA_TIRED: 12,   // cocoa: Mood eases and Tiredness drops by these, once a night
+  SHOP_BOMB_GOODWILL: 15,         // the bath bomb: Goodwill at once, once a night
+  SHOP_BLANKET_CUDDLE: 6,         // the throw blanket: a cuddle break lasts this many seconds longer
   SHOP_FUEL_CANS: 4,              // Goblin Fuel: a pack of four for the drawer (MONSTER_DRAWER holds 8)
   SHOP_CHEW_SEC: 120,             // the dog chew: his next visit comes this much later
   SHOP_CHAIR_TIRED: 0.85,         // the ergo chair: Tiredness builds at this rate

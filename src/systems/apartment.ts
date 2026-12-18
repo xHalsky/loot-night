@@ -5,7 +5,7 @@ import { T } from '../config/tuning';
 import { maybeSelfie, goodnightText } from './selfies';
 import { wearing } from './wardrobe';
 import { rules, bedAt, on, isNewTonight } from './week';
-import { N, type ActivityId, type Room } from '../core/state';
+import { S, N, type ActivityId, type Room } from '../core/state';
 import { ACTIVITIES, ACT_BY_ID, ROOM_DISTANCE, wet } from '../data/apartment';
 import { askFree, startAsk } from './asks';
 import { rand, weighted, chance, clamp } from '../core/rng';
@@ -148,7 +148,8 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
     a.cued = true; sfx.endCue(act.id, a.room); hear(act.room, act.end);
   }
   // how often she comes is the week's (#56): x1 Monday to x1.6 Sunday; the gaps shrink and her odds grow with it
-  const gap = n.threat - a.lastVisitEnd, vm = rules().visits / easeVisitTimer(), minGap = T.DOOR_MIN_GAP_SEC / vm, maxGap = T.DOOR_MAX_GAP_SEC / vm;
+  const gap = n.threat - a.lastVisitEnd, vm = rules().visits / easeVisitTimer() * (S.g.owned.includes('lav') ? T.SHOP_LAV_VISITS : 1),   // the lavender diffuser (O8)
+    minGap = T.DOOR_MIN_GAP_SEC / vm, maxGap = T.DOOR_MAX_GAP_SEC / vm;
   if (a.t > 0 && !(a.forceDoor && gap >= minGap)) return null;
   // past the mark at her end sound: she comes, whatever the coin, the 40 s and her bedtime (a calm holds her: only full breaks it)
   if (noiseSoon() && !(a.calm > 0)) { a.forceDoor = false; a.room = 'hallway'; a.doorCause = 'soon'; return 'door'; }

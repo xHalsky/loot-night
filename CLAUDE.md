@@ -66,6 +66,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/nights.ts           # off until its night (O3, #459): every id off the night before and on from its own; Dutch alone Monday; zones, Flow, Forgiveness, the shard, curio plans, identified drops
     python3 test/offuntil.py         # off until its night in Chrome (O3): Monday to Thursday, dark buildings open nothing, the tree tab, Hixx's slots, Flow's readout; stills test/shots/offuntil_*
     npx tsx test/route.ts            # Monday's route (O5, #461): the placed first drop (an upgrade for Dutch, once, Monday only), the safe first tell, every gold line is the spec's, 20 steps and 4 stories
+    npx tsx test/o8.ts               # O8 (#464): the placed loot highlights (Thu goblin room, Fri set piece, Sat legendary), the Shop's Extras by night, their prices and effects, the gold dot
+    python3 test/o8shop.py           # the Extras in Chrome on Saturday: the gold dot, the tab, two pages, a real buy (stills test/shots/o8shop_*)
     npx tsx test/route6.ts           # Tuesday to Sunday's steps and set-ups (O6, #462): every id and kind of the spec's table, the rewritten 20:00 stories, no dash, set-ups only in the browser game (sims untouched)
     python3 test/tutweek.py [tue wed thu fri sat sun]  # each night's steps in Chrome (O6): the 20:00 story, every step at its moment, real clicks and keys end them (run one night at a time, in the background: each takes 1 to 3 min); stills test/shots/week_*
     python3 test/bedtime.py          # Monday's bedtime steps in Chrome (O5): `bed` (story), `phone` (a real click), `selfie` over her photo; stills test/shots/bed_*

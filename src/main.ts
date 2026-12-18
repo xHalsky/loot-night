@@ -630,7 +630,7 @@ const actions: Record<string, (arg: string) => void> = {
   boss: a => bossPick(Number(a)),
   closeGame: () => closeGame(false),
   // the phone in your hand (V8, #73): its apps and her chat
-  phApp: a => { const n = N(); n.phApp = a as 'home'; n.home.pick = ''; if (a === 'babe') herRead(); if (a === 'boys') boysRead(); sfx.click(); },
+  phApp: a => { const n = N(); n.phApp = a as 'home'; n.home.pick = ''; if (a === 'babe') herRead(); if (a === 'boys') boysRead(); if (a === 'shop') n.shopSeen = true; sfx.click(); },   // O8: opening the Shop clears tonight's gold dot
   // the Home app (step 6.2, #57): a device's sheet (speaker:kitchen picks the speaker in that room), its room, use it
   homePick: a => { const h = N().home, [id, room] = a.split(':'); h.pick = id as DeviceId | ''; if (room) h.pickRoom = room as Room; else if (id === 'vacuum') h.pickRoom = 'living'; sfx.click(); },
   homeRoom: a => { N().home.pickRoom = a as Room; sfx.click(); },
@@ -643,7 +643,8 @@ const actions: Record<string, (arg: string) => void> = {
   photoOpen: a => openPhoto(Number(a)),          // her photo (#92)
   photoClose: () => closePhoto(),
   photoNoop: () => {},
-  shopTab: a => { N().shopTab = a as 'you'; sfx.click(); },
+  shopTab: a => { N().shopTab = a as 'you'; N().shopPage = 0; sfx.click(); },
+  shopPage: a => { const n = N(); n.shopPage = Math.max(0, (n.shopPage ?? 0) + (a === 'next' ? 1 : -1)); sfx.click(); },   // O8: the Extras' pages
   shopBuy: a => { if (shopBuy(a as ShopId)) shopFlashed(a); else sfx.bad(); },
   phScroll: a => { if (a === 'end') phScroll.reset(); else phScroll.wheel(Number(a)); },   // the chip back to the newest (#140)
   // Debug (dev panel)

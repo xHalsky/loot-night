@@ -9,7 +9,7 @@ import { toastAs } from '../core/fx';
 const toast = toastAs('GAME');   // feed tag (#49)
 import { sfx } from '../ui/audio';
 import { ENRAGE_OF } from '../data/sounds';
-import { rollBattleDrops } from './loot';
+import { rollBattleDrops, highlightKind } from './loot';
 import { spawnCurioFight, spawnBattle } from './battle';
 import { isAway } from './autopilot';
 import { askAttention } from '../ui/attention';
@@ -46,6 +46,7 @@ export function planCurios() {
   const free = Array.from({ length: fights }, (_, i) => i + 1);   // the walks after fight 1..fights (the last: the walk to the door)
   const take = () => (free.length ? free.splice(randi(0, free.length - 1), 1)[0] : 0);
   const stops: FloorRoom[] = [];
+  if (!boss && !n.hi && highlightKind() === 'goblin' && n.floorMap !== 'goblin') { const g = take(); if (g) { stops.push({ t: 'goblin', gap: g }); n.hi = true; } }   // O8 (#464): Thursday's highlight, the goblin room, on the first floor that can hold it
   const cur = on('curios');   // O3 (#459): curios and chest rooms are Tuesday's (the save's first floor keeps its locked chest)
   if (cur && ((n.feature && FEATURES[n.feature].curio && n.feature !== 'chest') || chance(T.CURIO_FLOOR_CHANCE))) { const g = take(); if (g) stops.push({ t: 'curio', gap: g }); }
   if (cur && !boss && (n.feature === 'chest' || chance(T.ROOM_CHEST_CHANCE))) { const g = take(); if (g) stops.push({ t: 'chest', gap: g }); }

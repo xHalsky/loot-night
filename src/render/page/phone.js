@@ -69,6 +69,7 @@ const gl = (rows, x, y, idx) => spr(PHX(x), PHY(y), rows, { x: idx });
 // hers, gold (what you can tap now) for anyone else's. (x, y) is its top left.
 const DOT_RING = ['..xxxxx..', '.xxxxxxx.', 'xxxxxxxxx', 'xxxxxxxxx', 'xxxxxxxxx', 'xxxxxxxxx', 'xxxxxxxxx', '.xxxxxxx.', '..xxxxx..'];
 const DOT_FILL = ['..xxx..', '.xxxxx.', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..'];
+const gold2 = (x, y) => { rrI(x - 1, y - 1, 4, 4, 0, P.void); rrI(x, y, 2, 2, 0, P.gold); };   // the gold dot (O8, route §8): 2 x 2 in Moonwell gold on a dark ring, top right of what is new
 const unreadDot = (x, y, her) => { gl(DOT_RING, x, y, P.void); gl(DOT_FILL, x + 1, y + 1, her ? P.d6 : P.gold); };
 const PG = {   // little glyphs
   phone: ['xx...', 'x....', 'x....', '.x..x', '..xxx'], hang: ['.xxx.', 'x...x', 'xx.xx'],
@@ -511,6 +512,7 @@ function homeScreen(t, o = {}) {
   appIcon('messages', 8, 72, P.g4, P.moon, 'Messages', { hi: P.g5, tap: tapMsg });
   if (o.unread || o.unreadBoys) unreadDot(31, 69, !!o.unread);   // an unread text: her pink if any is hers, else gold (#388)
   appIcon('shop', 42, 72, P.copper, P.pale, 'Shop', { hi: P.gold, tap: tapShop });
+  if (o.shopDot) gold2(66, 70);
   appIcon('home', 76, 72, P.steel, P.moon, 'Home', { hi: P.s6, tap: tapHome, sub: o.devices ?? '4 devices' });
   homeBar(P.s5);
 }
@@ -550,7 +552,16 @@ const ITEM_G = {
   cup: ['.....x..', '....x...', '.xxxxxx.', '.x....x.', '.x.x..x.', '.x..x.x.', '.x.x..x.', '..xxxx..'],
   hoodie: ['.x....x.', '.xx..xx.', '.xxxxxx.', 'xx.xx.xx', 'xxxxxxxx', '.xxxxxx.', '.xxxxxx.', '.xxxxxx.'],
   mirror: ['.xxxxxx.', '.x....x.', '.x..x.x.', '.x.x..x.', '.x....x.', '.x....x.', '.xxxxxx.', '..x..x..'],   // the hall mirror (lean in, #77)
+  // O8 (#464): the placeholder stock (Extras), code-drawn
+  rug: ['........', 'xxxxxxxx', 'x.x..x.x', 'xxxxxxxx', 'x.x..x.x', 'xxxxxxxx', 'x.x..x.x', '........'],
+  candle: ['...x....', '..xxx...', '...x....', '..xxx...', '..xxx...', '..xxx...', '..xxx...', '.xxxxx..'],
+  lav: ['..x.x...', '...x.x..', '..x.x...', '..xxx...', '.xxxxx..', '.xxxxx..', '.xxxxx..', '..xxx...'],
+  curtain: ['xxxxxxxx', 'xx.xx.xx', 'xx.xx.xx', 'xx.xx.xx', 'xx.xx.xx', 'xx.xx.xx', 'xx.xx.xx', 'x......x'],
+  cocoa: ['..x.x...', '.x.x....', 'xxxxxx..', 'x....xx.', 'x....x.x', 'x....xx.', 'xxxxxx..', '........'],
+  bomb: ['..xxxx..', '.xxxxxx.', 'xxx..xxx', 'xxxxxxxx', 'xxxxxxxx', 'xxx..xxx', '.xxxxxx.', '..xxxx..'],
+  blanket: ['xxxxxxxx', 'x.x.x.x.', 'xxxxxxxx', '.x.x.x.x', 'xxxxxxxx', 'x.x.x.x.', 'xxxxxxxx', '........'],
 };
+const EXTRA_C = { rug: [P.copper, P.pale], candle: [P.d4, P.gold], lav: [P.u3, P.pale], curtain: [P.s2, P.s6], cocoa: [P.copper, P.moon], bomb: [P.d4, P.moon], blanket: [P.u4, P.moon] };   // O8: their tiles
 const SHOP = {
   you: [
     { g: 'can', c: [P.g4, P.moon], name: 'Goblin Fuel', price: 29, fx: 'Four cans for the drawer (it holds 8).' },
@@ -1155,7 +1166,7 @@ const LIVE = {
     tx(v.date, 56, 22, P.d6, { align: 'c' }); bigTime(v.time, 56, 32, P.moon);
     appIcon('messages', 8, 72, P.g4, P.moon, 'Messages', { hi: P.g5 }); hit(6, 70, 32, 44, 'phApp', 'messages');
     if (v.unread || v.unreadBoys) unreadDot(31, 69, !!v.unread);   // #388
-    if (v.shop !== false) { appIcon('shop', 42, 72, P.copper, P.pale, 'Shop', { hi: P.gold }); hit(40, 70, 32, 44, 'phApp', 'shop'); }   // step 4.6 (#55); Wednesday on (O4)
+    if (v.shop !== false) { appIcon('shop', 42, 72, P.copper, P.pale, 'Shop', { hi: P.gold }); hit(40, 70, 32, 44, 'phApp', 'shop'); if (v.shopDot) gold2(66, 70); }   // step 4.6 (#55); Wednesday on (O4)
     tx('Put the phone down:', 56, 206, P.s4, { align: 'c' }); tx('the home bar', 56, 214, P.s4, { align: 'c' });
     homeBar(P.s5); homeHit('preMenu');
   },
@@ -1166,9 +1177,10 @@ const LIVE = {
     gl(PG.back, 7, 18, P.gold); tx('Shop', 14, 15, P.moon, { f: 'head' }); backHit('phApp', 'home');
     priceP(String(v.wallet), PH.sw - 6, 19, P.g5, 'r');
     rrI(6, 33, PH.sw - 12, 11, 5, P.s2);
-    const TABS = [['you', 'For you', P.s4], ['her', 'For her', P.d4], ['home', 'Home', P.steel]].filter(([id]) => (v.tabs || ['you', 'her']).includes(id)), hw = (PH.sw - 14) / TABS.length;   // Home from step 6 (#57)
-    TABS.forEach(([id, lab, fill], k) => { const on = id === v.tab; if (on) rrI(Math.round(7 + k * hw), 34, Math.round(hw), 9, 4, fill); tx(lab, Math.round(7 + hw * (k + 0.5)), 36, on ? P.moon : P.s5, { align: 'c' }); hit(Math.round(7 + k * hw), 32, Math.round(hw), 13, 'shopTab', id); });
-    const col = (g) => (SHOP.you.concat(SHOP.her, SHOP.home).find((it) => it.g === g) || { c: [P.s3, P.moon] }).c;
+    const TABS = [['you', 'For you', P.s4], ['her', 'For her', P.d4], ['home', 'Home', P.steel], ['extra', 'Extras', P.u4]].filter(([id]) => (v.tabs || ['you', 'her']).includes(id)), hw = (PH.sw - 14) / TABS.length;   // Home from step 6 (#57); Extras from Wednesday (O8)
+    const SHORT = { you: 'You', her: 'Her', home: 'Home', extra: 'More' };   // four tabs do not fit the long labels
+    TABS.forEach(([id, lab, fill], k) => { const on = id === v.tab; if (on) rrI(Math.round(7 + k * hw), 34, Math.round(hw), 9, 4, fill); tx(TABS.length > 3 ? SHORT[id] : lab, Math.round(7 + hw * (k + 0.5)), 36, on ? P.moon : P.s5, { align: 'c' }); hit(Math.round(7 + k * hw), 32, Math.round(hw), 13, 'shopTab', id); if (id === 'extra' && v.newDot && !on) gold2(Math.round(7 + (k + 1) * hw) - 4, 33); });   // the gold dot: new stock tonight (O8, route §8)
+    const col = (g) => EXTRA_C[g] || (SHOP.you.concat(SHOP.her, SHOP.home).find((it) => it.g === g) || { c: [P.s3, P.moon] }).c;
     v.items.forEach((it, k) => {
       const y = 50 + k * 30, c = col(it.g);
       if (k) rrI(26, y - 2, PH.sw - 30, 1, 0, P.s1);
@@ -1184,6 +1196,12 @@ const LIVE = {
       else { const s2 = st === 'owned' ? 'owned' : st === 'full' ? 'full' : 'tonight', w2 = measure(s2, 'tiny') + 6; rrI(PH.sw - w2 - 4, py, w2, 9, 4, st === 'full' ? P.s2 : P.g3); tx(s2, PH.sw - 4 - w2 / 2, py + 2, st === 'full' ? P.s5 : P.g6, { align: 'c' }); }
     });
     if (v.tab === 'her' && v.items.length < 6) tx('More for her soon.', 56, 50 + v.items.length * 30 + 4, P.s4, { align: 'c' });
+    if ((v.pages || 1) > 1) {   // the Extras hold more than a page (O8): back and next, and which page
+      const pg = v.page || 0, last = v.pages - 1, y = 210;
+      tx(`${pg + 1} of ${v.pages}`, PH.sw / 2, y, P.s5, { align: 'c' });
+      if (pg > 0) { gl(PG.back, 10, y - 1, P.gold); hit(4, y - 6, 28, 16, 'shopPage', 'prev'); }
+      if (pg < last) { tx('Next', PH.sw - 12, y, P.gold, { align: 'r' }); hit(PH.sw - 40, y - 6, 36, 16, 'shopPage', 'next'); }
+    }
     homeBar(); homeHit('preMenu');
   },
   // Messages: her chat and The Boys'
@@ -1205,7 +1223,7 @@ const LIVE = {
   },
   // the home screen from step 6 (#57): the battery widget (Charge, away 15 s), Messages, Shop, Home
   home6(t, v) {
-    homeScreen(t, { batt: v.batt, unread: v.unread, unreadBoys: v.unreadBoys, chargeOff: v.chargeOff, chargeLabel: v.chargeLabel, devices: v.devices });
+    homeScreen(t, { batt: v.batt, unread: v.unread, unreadBoys: v.unreadBoys, chargeOff: v.chargeOff, chargeLabel: v.chargeLabel, devices: v.devices, shopDot: v.shopDot });
     if (!v.chargeOff) hit(10, 44, 92, 14, 'charge', '');
     hit(6, 70, 32, 44, 'phApp', 'messages'); hit(40, 70, 32, 44, 'phApp', 'shop'); hit(74, 70, 32, 44, 'phApp', 'homeapp');
     homeHit('preMenu');

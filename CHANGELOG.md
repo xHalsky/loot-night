@@ -3,6 +3,47 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.334.0 (2026-12-18)
+
+O8, content for Thursday to Saturday (#464; spec `claude/loot-night-onboarding-route.md` §11.2, §11.3, §8). Content, not systems: one placed loot
+highlight a night and eight placeholder Shop items with the gold dot. Everything the spec leaves open is my call, for Paweł's review (Flags).
+
+**Paweł decided (the spec):** new placeholder Shop items appear Wednesday to Saturday (15:24); real-life buffs only, never RPG loot or gold;
+placeholders for now.
+
+- **Placed loot highlights** (`LOOT_HIGHLIGHT`, week one only, once a night, `Night.hi`): **Thursday** the first floor that can hold one plans a
+  goblin room (never a boss floor, never the save's first floor); **Friday** the first elite or boss to fall adds a set piece for a hero in the
+  party (a legendary if no set fits); **Saturday** the same kill adds a legendary. On top of the kill's own drops. Rare events go from 1 to 2 to 3.
+  `genItem` takes `forceSet` for it.
+- **The Shop's Extras** (a new tab from Wednesday; two items a night, `data/shop.ts`, numbers in `tuning.ts`): Wednesday Desk rug ($149, the Noise bar
+  drains 40% faster) and Cold brew ($19, Tiredness down 20, once a night); Thursday Candle ($39, her Mood eases 10, once a night) and Diffuser
+  ($249, her own visits 10% fewer); Friday Curtain ($249, what she hears asleep fills her waking bar 20% slower) and Hot cocoa ($29, Mood and
+  Tiredness, once a night); Saturday Bath bomb ($49, +15 Goodwill, once a night) and Blanket ($349, a cuddle break 6 s longer). Prices sit against
+  what the good bot earns (about 300, 670, 420 and 620 dollars Wed to Sat). Code-drawn 8 x 8 icons, plain words. The tab pages at five
+  ("1 of 2", Next, back) and its labels shorten when four tabs show.
+- **The gold dot** (§8): a 2 x 2 gold dot at the Shop icon's top right on both home screens, and at the Extras tab's edge, on a night that brings
+  stock, until the Shop is opened.
+
+**Before and after** (0.333.0 to 0.334.0; the seeded sims): the Monday and 3-night sims are byte for byte the same (12 of 12 lines): the highlights
+start on Thursday. The 7-night good campaigns move from Thursday on (the extra drops shift the dice): seed 1 Souls 1,580 to 1,567 and the same
+stalled bag (#471); seed 2 Bellringer killed night 4 to none (depth 10 to 12 became 6 to 7); seed 3 Souls 1,562 to 1,594 and 3 stars Thursday to
+Sunday (before: 3, 2, 2, 3). Three seeds are a small sample: the campaign shift is dice as much as drops.
+
+**Flags for Paweł (my calls, not decided):**
+1. **Eight items, my effects.** The spec said "real-life buffs"; which buffs is mine. If a buff feels wrong in play, each is one line in `shop.ts`.
+2. **Dollars are still in surplus** (B11, left as it is): the whole new stock is about 1,130 dollars against about 2,000 earned Wednesday to Saturday. Something is
+   worth buying every night, but not everything is dear.
+3. **Friday and Saturday come from an elite or a boss,** not from a map card. A player who never meets one on the night misses it (the Gaoler's floor 5 is a
+   boss). Saturday's is a legendary, not a boss relic (the relic choice is run picks' and untouched).
+4. **The Thursday goblin room is one room on one floor.** It is not a guaranteed catch.
+5. **The gold dot is built for the new stock only.** The spec's other uses (the status row's first entry, the Flee button, a plot first affordable, the bag-full
+   trash, the Halo Shard's button) are not in O8's checklist and are not built.
+6. **No desk-phone dot:** the phone on the desk has no unread marker of its own (only the app icons do); the dot is on the Shop icon and the Extras tab.
+7. **Week two** shows the Extras with no dot (nothing is new); its Home tab stays off in week one as O4 left it.
+
+**Tests:** `npx tsc` clean; `npm test` 97 of 97 (`test/o8.ts` new); `python3 test/o8shop.py` (Saturday, the real mouse: dot, tab, two pages, a buy) and the
+old `test/shop.py` and `test/unreaddot.py` pass. Stills: `test/shots/o8shop_*`.
+
 ## 0.333.0 (2026-12-18)
 
 O7, the balance job (#463; spec `claude/loot-night-onboarding-route.md` §12, §14). §12's targets are in `test/targets.py`, the levers

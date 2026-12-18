@@ -1,5 +1,5 @@
 import { T } from '../config/tuning';
-import { N } from '../core/state';
+import { S, N } from '../core/state';
 import { hearing } from './apartment';
 import { sealNoise } from './home';
 import { hasLife } from './affixes';
@@ -59,7 +59,7 @@ export function hearNow(): { m: number; asleep: boolean } {
   const a = n.apt;
   if (a.asleep) {
     const owl = hasLife('owl') ? 1 - T.AFFIX_OWL : 1;   // of Slumber
-    return { m: T.SLEEP_HEAR * sealNoise() * owl * (wearing('pjset') ? T.GIFT_PJ_WAKE : 1), asleep: true };
+    return { m: T.SLEEP_HEAR * sealNoise() * owl * (S.g.owned.includes('curtain') ? T.SHOP_CURTAIN_WAKE : 1) * (wearing('pjset') ? T.GIFT_PJ_WAKE : 1), asleep: true };
   }
   if (n.visit.stage !== 'idle' && n.visit.stage !== 'passing') return { m: 0, asleep: false };   // she is on her way or at your door: she's already coming
   return { m: hearing(), asleep: false };

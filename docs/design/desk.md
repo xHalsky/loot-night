@@ -123,8 +123,7 @@ phone itself (she is awake and wondering; holding it back would let her walk in 
   until the next, and their lines between the calls ([night.md](night.md), #109), with Raid night? at the bottom (dim with "Needs 40 Goodwill" while it can't). Sending types the
   message into the chat (hands busy), then Delivered.
 - **The Shop** (step 4.6, #55; grid doc 7i and 7f; `systems/shop.ts`, `data/shop.ts`): real-life things for dollars,
-  the money Q4 pays. The header has the back chevron, "Shop" and the wallet; tabs **For you**, **For her** and, from
-  Thursday, **Home** (the smart home's devices). Each row: an icon, the name, what it does, and the price as a button (gold when you can
+  the money Q4 pays. The header has the back chevron, "Shop" and the wallet; tabs **For you**, **For her**, from Wednesday **Extras** (the placeholder stock below; labels shorten to You / Her / Home / More when four tabs show) and, in week two, **Home** (the smart home's devices). Each row: an icon, the name, what it does, and the price as a button (gold when you can
   pay, dim when you can't) or its state: *owned*, *tonight* (one use, bought tonight), *full*, *soon*. Buying is
   instant, with a coin and a line in the feed; the phone is in your hand (hands busy) the whole time.
 
@@ -141,10 +140,20 @@ phone itself (she is awake and wondering; holding it back would let her walk in 
   | Robot vacuum, Speakers, TV cast, Door seal (Home) | 899, 199, 149, 39 | Installed for the Home app (below) (kept) |
   | Hall mirror (Home, from Tuesday) | 199 | Furniture for lean in: past stop 3 it shows round the corner; she sees you in it too ([her.md](her.md)) (kept) |
   | Bubble tea (Home) | 25 | Listed as *Home*: it is ordered in the Home app |
+  | **Extras, Wednesday to Saturday** (O8, #464; route §11.3; placeholders, plain names, code-drawn icons, real-life buffs only, never RPG loot or gold; two a night, priced against that night's pay: the good bot earns about 300, 670, 420 and 620 dollars Wed to Sat) | | |
+  | Desk rug, Cold brew (Wed) | 149, 19 | The Noise bar drains `SHOP_RUG_DRAIN` (x1.4) faster (kept); Tiredness down `SHOP_BREW_TIRED` (20) at once, once a night |
+  | Candle, Diffuser (Thu) | 39, 249 | Her Mood eases `SHOP_CANDLE_MOOD` (10) at once, once a night (its words: "calms her down a little"); her own visits come at `SHOP_LAV_VISITS` (a tenth fewer) (kept) |
+  | Curtain, Hot cocoa (Fri) | 249, 29 | What she hears asleep fills her waking bar x`SHOP_CURTAIN_WAKE` (0.8) (kept); Mood eases 6 and Tiredness down 12, once a night |
+  | Bath bomb, Blanket (Sat) | 49, 349 | +`SHOP_BOMB_GOODWILL` (15) Goodwill at once, once a night; a cuddle break lasts `SHOP_BLANKET_CUDDLE` (6) s longer (kept) |
+
+  The Extras run to two pages by Saturday (five a page; "1 of 2", Next and back). **The gold dot** (route §8): a 2 x 2 dot in gold at the
+  Shop icon's top right (both home screens) and at the Extras tab's edge while the Shop is not open, on a night that brings new stock
+  (`shopNewStock`, week one only); opening the Shop clears it for the night (`Night.shopSeen`). The sims' bots never shop, so the stock leaves them
+  untouched.
 
   What you keep is saved (`S.g.owned`); the one-use things reset each night. A thing is listed from the night its
   thing comes in (the week): Silent keys and Flowers Monday, the Ergo chair Tuesday, the Goblin Fuel, the Mini fridge,
-  the Dog chew, the New phone and the Home tab Thursday. For her lists the flowers and her five gifts from Monday. The Goblin Fuel inspect window says where more cans come from.
+  the Dog chew Thursday, the New phone and the Home tab week two. For her lists the flowers and her five gifts from Monday. The Goblin Fuel inspect window says where more cans come from.
 - **The battery** (step 6.1, #57; grid doc 7j; `systems/home.ts`; FNAF's power), from Thursday: 100% at the start of
   every night. Every call or text you answer takes `BATTERY_ANSWER` (2%), each device use its own (below); the New phone
   makes everything `NEW_PHONE_DRAIN` (x0.6). It shows in the status bar (crimson from 20%), on the home screen's
