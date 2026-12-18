@@ -65,6 +65,15 @@ export function hearNow(): { m: number; asleep: boolean } {
   return { m: hearing(), asleep: false };
 }
 
+/** The ear on her Noise row (#452, spec §3b): how well she hears you right now, 0 to 3 waves; -1 asleep (blank, as the row). The hearing the
+ *  bar multiplies by (her room's distance x her activity's cover x the door seal), shown before a sound is made; never her room, never a number. */
+export function earLevel(): number {
+  const n = N();
+  if (!n || n.apt.asleep) return -1;
+  const m = hearing();
+  return m <= 0 ? 0 : m < T.EAR_LEVELS[0] ? 1 : m < T.EAR_LEVELS[1] ? 2 : 3;
+}
+
 /** A Noise event: `v` before her hearing. Returns what she heard. */
 export function noiseAdd(v: number, src: NoiseSrc = 'steady'): number {
   const n = N();

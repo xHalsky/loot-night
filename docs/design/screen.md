@@ -562,7 +562,10 @@ front, below her: both read at once.
   pre-emptive buttons (y 310, 69 × 17: the name, and the cost or why not; dim purple when they can't; hidden during
   a visit) and the stats from y 331: Patience (five hearts) and Caught (three eyes: lit white with a crimson iris once spent, a dim outline while free; a heart read as affection, the catches are her seeing you), Goodwill (rose, marks at
   `GOODWILL_RAID` and `GOODWILL_FORGIVE`), Noise (what she heard: a mark at `NOISE_SOON`, gold under it, danger crimson past it, blinking crimson and gold twice a
-  second when full; blank while she is asleep, its slot kept; N2, #446). Past the mark her note says SHE HEARD YOU "She'll come to
+  second when full; blank while she is asleep, its slot kept; N2, #446). **The ear** (#452, `claude/loot-night-noise.md` §3b) sits between the label and the bar: 0 to 3
+  waves for how well she hears you right now (`earLevel` in `systems/noise.ts`, on the hearing multiplier the bar uses; `EAR_LEVELS` 0.6 and 1.5: 0 at m 0, 1 under 0.6, 2 under 1.5, else 3), lilac waves,
+  crimson at 3, at 0 the ear alone with a lilac line across it; blank asleep; its own tooltip ("How well she hears you"). The ear's own colour is `EAR_COLOR`
+  (beige, as the row's label: plum, the spec's, vanishes on the stats' plum, and lilac merges with the waves; Paweł's pick, a one-word change). Past the mark her note says SHE HEARD YOU "She'll come to
   check when she's done." (under a calm: "She heard you. She's busy for now."); full, on her way, SHE HEARD THAT "She dropped
   everything. She is coming." in place of the footsteps.
   Her windows grow from there: a chat question from y 270 with your three answers as moon pills (pink when pointed

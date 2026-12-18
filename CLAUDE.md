@@ -42,6 +42,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/autopilot.ts        # reckless autopilot: present vs 40 s away (wipes, party HP)
     npx tsx test/noise.ts            # Noise she heard (#445): her hearing, the drain, empty at the door, the marks, calms, asleep, the turn
     python3 test/noisechips.py       # Noise chips and his shout in Chrome (#447): each anchor, the bubble, its chip, +0 lilac, never over her, her 16 only
+    python3 test/ear.py              # the ear on her Noise row in Chrome (#452): 0 to 3 waves at each of her activities, the colours, blank asleep, the tooltip's words, the hit over the row's; stills of the colour pick (test/shots/ear/)
     python3 test/noisepanel.py       # her panel's Noise row in Chrome (#446): gold, the mark, crimson, the blink, the note's texts, blank asleep, the tooltip
     npx tsx test/pour.ts             # Goblin Fuel drink (test/gfdrink.py in Chrome also checks the see-through mouth and that the mouth's liquid stays in the gap, #408): every bot close and high against the 60%/85% marks; #416: a skilled hand pours the whole can in one go, about 80% in 12 to 16 s, no cough; holding Space under HALF; pouring in bursts 75% or more; no bot that just tilts reaches FULL; the Trick score
     python3 test/scripts/gf_pause.py # pour and pause (#414, #416) in Chrome: a skilled pour in one go, one in bursts, one holding Space, a GIF each (test/shots/gf/pause_*)

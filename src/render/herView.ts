@@ -18,7 +18,7 @@ import { waitCue } from './waitCue';
 import { ROOM_NAME } from '../data/apartment';
 import { webcamSide, doorSpriteNow, daydreamNow } from '../ui/door';
 import { herTyped, CUDDLE_LINE, TURN_LINE, askLine } from '../systems/herType';
-import { noiseSoon, noiseFull } from '../systems/noise';
+import { noiseSoon, noiseFull, earLevel } from '../systems/noise';
 
 type Col = 'rose' | 'lilac' | 'cyan' | 'purple' | 'pink' | 'brown' | 'crimson' | 'moss' | 'gold';
 interface Pill { name: string; cost?: string; act: string; arg: string; tip?: string }
@@ -186,7 +186,7 @@ export function herView(hover = '') {
     hover,
     stats: {
       patience: Math.ceil((100 - n.mood) / 20), caught: n.catches, goodwill: Math.floor(S.g.goodwill), noise: Math.round(n.noise),
-      gwMarks: [T.GOODWILL_RAID / 100, T.GOODWILL_FORGIVE / 100], noiseMarks: [T.NOISE_SOON / 100],   // the mark (#445): past it she comes when she's done
+      gwMarks: [T.GOODWILL_RAID / 100, T.GOODWILL_FORGIVE / 100], noiseMarks: [T.NOISE_SOON / 100], ear: earLevel(), earCol: (globalThis as { __lnEarColor?: string }).__lnEarColor ?? T.EAR_COLOR,   // the ear (#452): 0 to 3 waves, -1 blank; the mark (#445): past it she comes when she's done
       // N2 (#446): gold under the mark, crimson past it, full blinks crimson and gold (twice a second, game time); blank asleep (the slot keeps its space)
       gwBlank: !on('goodwill'), noiseBlank: n.apt.asleep || !on('noise'), noiseCol: noiseFull() ? (Math.floor(n.threat * 4) % 2 ? 'gold' : 'crimson') : noiseSoon() ? 'crimson' : 'gold',
     },
@@ -211,6 +211,7 @@ export function herTip(key: string): string {
     case 'noise': return n.apt.asleep ? tip('Noise she heard', "She's asleep. What she hears fills her waking bar.")
       : tip('Noise she heard', "What she has heard from your room. It drains slowly. Past the line she comes when she's done. Full, she comes right away.",
         'Where she is changes how much she hears. Any visit empties it.');   // the Noise rework (#445, spec §3)
+    case 'ear': { const L = earLevel(); return L < 0 ? '' : tip('How well she hears you', ['She can\'t hear a thing.', 'She\'s far away. Only loud moments reach her.', 'She hears you. Keep the loud stuff short.', 'She\'s right next door. She hears everything.'][L], 'Loud things are cheaper when this is low.'); }   // #452 (spec §3b)
     case 'wake': return tip(`Waking up: ${Math.round(n.apt.wake)}`, `She is stirring. At ${T.WAKE_TEXT} she texts you; when it's full, she gets up.`);
     case 'plate': return tip('The plate', 'Take it and say thanks: the party heals.');
     case 'turn': return tip('She asks about work', "You said one hour. Either answer buys you the night: she believes you're working.");

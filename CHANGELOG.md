@@ -3,6 +3,27 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.335.0 (2026-12-18)
+
+The ear on her Noise row (#452; spec `claude/loot-night-noise.md` §3b, Paweł approved it 2026-12-14). It was built once and lost with the workspace on
+2026-12-16 (stopped at the colour check); rebuilt. View only: the seeded sims (good and idle, seeds 1 to 3, the 3-night runs) are byte for byte the same as 0.334.0.
+
+**Paweł decided (the spec):** a small ear at the left of the Noise row, 0 to 3 waves for how well she hears you right now, her 16 only; levels at the hearing multiplier
+m: 0 waves at m 0 (the shower), 1 under 0.6 (the bath, the toilet, the sheet mask), 2 under 1.5 (her show, yoga, the phone), 3 from 1.5 (the kettle, the hallway);
+lilac waves, crimson at 3, at 0 the ear alone crossed by one lilac line; never her room, never a number; blank asleep; its own tooltip.
+
+- `earLevel()` in `systems/noise.ts` (the same `hearing()` the bar multiplies by, so the ear and the bar cannot disagree), `T.EAR_LEVELS`, `T.EAR_COLOR`; the view reads it
+  (`herView.ts`), `ear9` draws it (`render/page/her.js`), a hit of its own after the row's (the last hit wins) with the tooltip: title "How well she hears you", the spec's line by level, foot
+  "Loud things are cheaper when this is low."
+- `test/ear.py`: each level at four of her activities (shower 0, bath 1, TV 2, kettle 3), the pixels (ear, lilac waves, crimson at 3, the strike at 0, no extra waves) at x2 and x3,
+  blank asleep, the tooltip's words, the hit over the ear vs the row. Stills of every level in the three candidate colours: `test/shots/ear/`.
+
+**My call, for Paweł's review: the ear's colour.** The spec says plum, and its own check says it fails: the stats' background is plum, so only the waves show. Of her 16, beige (the
+row's label colour) reads best; lilac merges with the lilac waves. `EAR_COLOR` is `'beige'` for now (one word to change; `'plum'` and `'lilac'` are wired for the stills). The ear's
+shape is a code-drawn 6 by 8 placeholder.
+
+**Closed on the way:** #449 (N5) is superseded: the route spec keeps one `heard` step and retires the eight activity thoughts, and the ear's tooltip is where how-well-she-hears is told.
+
 ## 0.334.2 (2026-12-18)
 
 Housekeeping from the backlog: two missing glyphs and the monkey's blind spot. Fixes #450, #467, #469, #470. No balance change: the sims are untouched (no rule changed; the sims never draw text).

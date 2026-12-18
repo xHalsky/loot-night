@@ -58,6 +58,19 @@ function eye9(x, y, full) {
     putI(x + i, y + j, full ? (c === 'o' ? C9.plum : c === 'w' ? C9.moon : c === 'c' ? C9.crimson : C9.void) : (c === 'o' ? C9.purple : C9.plum));
   }
 }
+// The ear on the Noise row (#452, noise.md §3b): how well she hears you right now, 0 to 3 waves; 0 is the ear alone with one lilac line
+// across it. The ear in its own colour (the stats' plum would hide a plum one: HS.earCol), the waves lilac, crimson at 3. Her 16 only.
+const EAR9 = ['..xxx.', '.x...x', 'x..x.x', 'x.x..x', 'x..x.x', '.x..x.', '..xx..', '..xx..'];
+function ear9(x, y, level, col) {
+  const ink = C9N(col, C9.beige);
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 6; i++) if (EAR9[j][i] === 'x') putI(x + i, y + j, ink);
+  if (level === 0) { for (let k = 0; k < 7; k++) putI(x + 6 - k, y + k, C9.lilac); return; }   // the strike: she can't hear a thing
+  const wc = level >= 3 ? C9.crimson : C9.lilac;
+  for (let k = 0; k < level; k++) {   // a ")" a wave, each one a little taller than the last
+    const wx = x + 7 + k * 2, h = 2 + k * 2, y0 = y + 4 - h / 2;
+    for (let r = 0; r < h; r++) putI(wx + (r === 0 || r === h - 1 ? 0 : 1), y0 + r, wc);
+  }
+}
 // text runs: [[str, idx], ...]; '·' draws as a centred dot
 function runs9(parts, x, y) {
   for (const [s, idx] of parts) {
@@ -382,6 +395,7 @@ function herUILive(st, t) {
   if (!HS.gwBlank) hhit(0, sy + 9, HP_W, 9, '', '', 'goodwill');
   if (!HS.noiseBlank) { text('Noise', 4, sy + 20, 'tiny', C9.beige); bar9(42, sy + 20, 92, HS.noise / 100, C9[HS.noiseCol || 'gold'], HS.noiseMarks || []); text(String(HS.noise), 144, sy + 20, 'tiny', C9.beige, { align: 'r' }); }   // N2 (#446): asleep, blank
   hhit(0, sy + 19, HP_W, 9, '', '', 'noise');
+  if (!HS.noiseBlank && HS.ear >= 0) { ear9(26, sy + 19, HS.ear, HS.earCol); hhit(25, sy + 18, 15, 10, '', '', 'ear'); }   // #452: its own tooltip (after the row's: the last hit wins)
 }
 // Her sprite in the doorway (0.238.0, #338): drawn RAW in its own 24 colours (docs/design/her-sprites.md), after the webcam's dither and
 // under the UI, the way the scene frame draws its pictures; clipped to the doorway, the emote's box left to the webcam (it is on top).

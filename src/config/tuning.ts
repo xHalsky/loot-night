@@ -928,6 +928,8 @@ export const T = {
   // Noise by distance and masking: how much of your Noise reaches her. Never shown to the player.
   HEAR_DISTANCE: { next: 2, middle: 1, far: 0.5 } as Record<string, number>,
   HEAR_MASK: { tv: 0.5, shower: 0, bath: 0.35, yoga: 0.7 } as Record<string, number>,   // her activity covers your noise (her bath music some of it)
+  EAR_LEVELS: [0.6, 1.5],         // the ear on her Noise row (#452, noise.md §3b): her hearing m: 0 waves at m 0, 1 under the first, 2 under the second, else 3
+  EAR_COLOR: 'beige' as 'beige' | 'plum' | 'lilac',   // the ear's own colour: her 16 only; plum vanishes on the stats' plum, so beige (as the row's label) until Paweł picks
   BATH_AJAR_HEAR: 2,              // the bath's door ajar: she hears you this much better (and you her music)
   SCARE_SEC: 0.8,
   CAUGHT_HOLD_SEC: 3.2,           // after the scare her screen stays this long so the cost can be read; a click or a key ends it (V7)
