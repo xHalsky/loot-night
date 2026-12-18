@@ -795,6 +795,13 @@ export const T = {
   GHOST_HOLD_SEC: 0.3,
   GHOST_FADE_SEC: 0.3,
   STEP_SLOW: 0.3,                 // the onboarding route (O2, #458): her first footsteps run at this speed under their step
+  // The step's look (#473; claude/loot-night-step-look.md, Paweł 2026-12-18): no frame round a target, a 1 px gold outline that follows its
+  // own shape, STEP_PAD px out from it; outside it the frame is shaded down (each pixel to the nearest slot of its own palette to
+  // STEP_SHADE times its colour), then the 50% checker, both coming in over STEP_RAMP px from the outline by the 4 x 4 Bayer threshold.
+  STEP_PAD: 2,
+  STEP_SHADE: 0.4,
+  STEP_RAMP: 6,
+  STEP_BOX_W: 300,                // the box beside its target: its longest line + 28 px, at most this wide
   STEP_DUE_SEC: 5,                // ...a step's moment that can't open yet is held this long of clear screen, then let go unbanked
   TUT_SPACING_SEC: 20,            // between two that aren't urgent (callouts in town don't count); was TUT_GAP_SEC until 0.247.0
   // One gate for callouts (A1, 0.247.0; claude/loot-night-ui-fixes-1210.md): nothing shows while a scene owns the screen

@@ -2,7 +2,7 @@
 # a do step (gear: the item and the hero's gear slot cut out), a see step (listen: the last-heard line), a story page (lie p3, the
 # arrow on the raid's taskbar button: Paweł 2026-12-14 17:46); and the spotlight across layers (three cut-outs in one frame:
 # the monitor's skill bar, her panel, the desk's taskbar). Checks: inside each cut-out the game's own pixels (no checker), outside
-# about half the pixels under the void checker; the arrow at the first target.
+# every pixel dimmed (#473: shaded, half of them the void checker); the arrow at the first target.
 import asyncio, os, json
 from playwright.async_api import async_playwright
 GO = "([a,arg])=>{const e=document.createElement('button'); e.dataset.act=a; if(arg!=null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
@@ -40,7 +40,7 @@ async def main():
             check(c is not None, f'x{k}: gear: its target found ({acts})')
             if c:
                 check(await pg.evaluate(DIM, [c[0], c[1], c[2], c[3]]) == 0, f'x{k}: gear: the item shows through (no checker in the cut-out)')
-            check(abs(await pg.evaluate(DIM, [0, 0, 120, 120]) - 0.5) < 0.02, f'x{k}: outside: half the pixels under the checker')
+            check(await pg.evaluate(DIM, [0, 0, 120, 120]) > 0.95, f'x{k}: outside: every pixel dimmed (#473: shaded down, half of them the void checker)')
             check(r['arrow'] is not None, f"x{k}: gear: the arrow at the item ({r['arrow']})")
             # the see step: listen (her panel's last-heard line)
             await ev("n.apt.heard='living'; n.apt.heardWhat='TV'; n.apt.heardAt=n.threat; 0"); await pg.wait_for_timeout(300)

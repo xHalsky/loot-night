@@ -98,6 +98,42 @@ function styleOf(e: HTMLElement, root: HTMLElement): Style {
   return st;
 }
 
+let gridCv: HTMLCanvasElement | null = null;
+/** The step's look (#473): the stage's layers below `stopId`, composed at grid resolution (640 x 360, one grid pixel each) in the
+ *  same paint order, alpha, clipping and background as present() gives them. The step's dim reads it back and shades it. */
+export function gridFrame(stopId: string): Uint8ClampedArray | null {
+  if (!screenCv || !roots.length) return null;
+  if (!gridCv) { gridCv = document.createElement('canvas'); gridCv.width = GRID_W; gridCv.height = GRID_H; }
+  const g = gridCv.getContext('2d', { willReadFrequently: true })!;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none'; g.clearRect(0, 0, GRID_W, GRID_H); g.imageSmoothingEnabled = false;
+  const vp = screenCv.getBoundingClientRect(), u = K / DPR, root = roots[0];
+  const layers: { e: HTMLElement; st: Style; r: DOMRect; pic: CanvasImageSource }[] = [];
+  const list: HTMLElement[] = [...root.getElementsByTagName('canvas')];
+  for (const p of pictures.keys()) if (root.contains(p)) list.push(p);
+  for (const e of list) {
+    const r = e.getBoundingClientRect();
+    if (r.width < 0.5 || r.height < 0.5) continue;
+    const st = styleOf(e, root); if (!st.vis) continue;
+    const pic = e instanceof HTMLCanvasElement ? (e.width && e.height ? e : null) : pictures.get(e)!();
+    if (pic) layers.push({ e, st, r, pic });
+  }
+  layers.sort((a, b) => before(a.st.path, b.st.path));
+  for (const L of layers) {
+    if (L.e.id === stopId) break;
+    const gx = Math.round((L.r.left - vp.left) / u + 1e-3), gy = Math.round((L.r.top - vp.top) / u + 1e-3);
+    const gw = Math.round(L.r.width / u + 1e-3), gh = Math.round(L.r.height / u + 1e-3);
+    if (gw <= 0 || gh <= 0 || L.st.alpha <= 0) continue;
+    g.save();
+    if (L.st.clipEls.length) { g.beginPath(); for (const a of L.st.clipEls) { const b = a.getBoundingClientRect(); g.rect(Math.round((b.left - vp.left) / u), Math.round((b.top - vp.top) / u), Math.round(b.width / u), Math.round(b.height / u)); g.clip(); g.beginPath(); } }
+    g.globalAlpha = L.st.alpha;
+    if (L.st.bg && L.st.bg !== 'transparent' && L.st.bg !== 'rgba(0, 0, 0, 0)') { g.fillStyle = L.st.bg; g.fillRect(gx, gy, gw, gh); }
+    const sw = (L.pic as HTMLCanvasElement).width, sh = (L.pic as HTMLCanvasElement).height;
+    g.drawImage(L.pic, 0, 0, sw, sh, gx, gy, gw, gh);
+    g.restore();
+  }
+  return g.getImageData(0, 0, GRID_W, GRID_H).data;
+}
+
 let msAvg = 0;
 export const presentMs = () => msAvg;
 /** Every frame, last: the visible canvases into the frame canvas. */

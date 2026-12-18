@@ -1,0 +1,498 @@
+[
+ {
+  "name": "portal",
+  "k": 2,
+  "rect": [
+   191,
+   128,
+   266,
+   33
+  ],
+  "arrow": {
+   "side": "below",
+   "dir": "up",
+   "x": 320,
+   "y": 114
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    281,
+    8,
+    86,
+    97
+   ]
+  ]
+ },
+ {
+  "name": "merchant",
+  "k": 2,
+  "rect": [
+   169,
+   137,
+   245,
+   53
+  ],
+  "arrow": {
+   "side": "below",
+   "dir": "up",
+   "x": 287,
+   "y": 123
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    268,
+    35,
+    46,
+    79
+   ]
+  ]
+ },
+ {
+  "name": "lean1",
+  "k": 2,
+  "rect": [
+   150,
+   70,
+   289,
+   62
+  ],
+  "arrow": {
+   "side": "right",
+   "dir": "left",
+   "x": 132,
+   "y": 97
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    25,
+    14,
+    98,
+    175
+   ]
+  ]
+ },
+ {
+  "name": "skills",
+  "k": 2,
+  "rect": [
+   150,
+   114,
+   262,
+   83
+  ],
+  "arrow": {
+   "side": "above",
+   "dir": "down",
+   "x": 194,
+   "y": 201
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    191,
+    220,
+    15,
+    18
+   ]
+  ]
+ },
+ {
+  "name": "gear",
+  "k": 2,
+  "rect": [
+   181,
+   118,
+   293,
+   53
+  ],
+  "arrow": {
+   "side": "left",
+   "dir": "right",
+   "x": 478,
+   "y": 140
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    497,
+    134,
+    21,
+    21
+   ]
+  ]
+ },
+ {
+  "name": "steps",
+  "k": 2,
+  "rect": [
+   222,
+   159,
+   250,
+   62
+  ],
+  "arrow": {
+   "side": "above",
+   "dir": "down",
+   "x": 343,
+   "y": 225
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    301,
+    244,
+    92,
+    11
+   ]
+  ]
+ },
+ {
+  "name": "lie_p3",
+  "k": 2,
+  "rect": [
+   150,
+   153,
+   254,
+   68
+  ],
+  "arrow": {
+   "side": "above",
+   "dir": "down",
+   "x": 247,
+   "y": 225
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    205,
+    244,
+    93,
+    11
+   ]
+  ]
+ },
+ {
+  "name": "bed",
+  "k": 2,
+  "rect": [
+   249,
+   100,
+   290,
+   47
+  ],
+  "arrow": null,
+  "fallback": false,
+  "overflow": false,
+  "shape": []
+ },
+ {
+  "name": "cover",
+  "k": 2,
+  "rect": [
+   150,
+   191,
+   252,
+   53
+  ],
+  "arrow": {
+   "side": "below",
+   "dir": "up",
+   "x": 268,
+   "y": 177
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    171,
+    72,
+    202,
+    96
+   ]
+  ]
+ },
+ {
+  "name": "phone",
+  "k": 2,
+  "rect": [
+   254,
+   302,
+   289,
+   33
+  ],
+  "arrow": {
+   "side": "right",
+   "dir": "left",
+   "x": 240,
+   "y": 314
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    127,
+    279,
+    120,
+    81
+   ]
+  ]
+ },
+ {
+  "name": "portal",
+  "k": 3,
+  "rect": [
+   191,
+   128,
+   266,
+   33
+  ],
+  "arrow": {
+   "side": "below",
+   "dir": "up",
+   "x": 320,
+   "y": 114
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    281,
+    8,
+    86,
+    97
+   ]
+  ]
+ },
+ {
+  "name": "merchant",
+  "k": 3,
+  "rect": [
+   169,
+   137,
+   245,
+   53
+  ],
+  "arrow": {
+   "side": "below",
+   "dir": "up",
+   "x": 287,
+   "y": 123
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    268,
+    35,
+    46,
+    79
+   ]
+  ]
+ },
+ {
+  "name": "lean1",
+  "k": 3,
+  "rect": [
+   150,
+   70,
+   289,
+   62
+  ],
+  "arrow": {
+   "side": "right",
+   "dir": "left",
+   "x": 132,
+   "y": 97
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    25,
+    14,
+    98,
+    175
+   ]
+  ]
+ },
+ {
+  "name": "skills",
+  "k": 3,
+  "rect": [
+   150,
+   114,
+   262,
+   83
+  ],
+  "arrow": {
+   "side": "above",
+   "dir": "down",
+   "x": 194,
+   "y": 201
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    191,
+    220,
+    15,
+    18
+   ]
+  ]
+ },
+ {
+  "name": "gear",
+  "k": 3,
+  "rect": [
+   181,
+   118,
+   293,
+   53
+  ],
+  "arrow": {
+   "side": "left",
+   "dir": "right",
+   "x": 478,
+   "y": 140
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    497,
+    134,
+    21,
+    21
+   ]
+  ]
+ },
+ {
+  "name": "steps",
+  "k": 3,
+  "rect": [
+   222,
+   159,
+   250,
+   62
+  ],
+  "arrow": {
+   "side": "above",
+   "dir": "down",
+   "x": 343,
+   "y": 225
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    301,
+    244,
+    92,
+    11
+   ]
+  ]
+ },
+ {
+  "name": "lie_p3",
+  "k": 3,
+  "rect": [
+   150,
+   153,
+   254,
+   68
+  ],
+  "arrow": {
+   "side": "above",
+   "dir": "down",
+   "x": 247,
+   "y": 225
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    205,
+    244,
+    93,
+    11
+   ]
+  ]
+ },
+ {
+  "name": "bed",
+  "k": 3,
+  "rect": [
+   249,
+   100,
+   290,
+   47
+  ],
+  "arrow": null,
+  "fallback": false,
+  "overflow": false,
+  "shape": []
+ },
+ {
+  "name": "cover",
+  "k": 3,
+  "rect": [
+   150,
+   191,
+   252,
+   53
+  ],
+  "arrow": {
+   "side": "below",
+   "dir": "up",
+   "x": 268,
+   "y": 177
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    171,
+    72,
+    202,
+    96
+   ]
+  ]
+ },
+ {
+  "name": "phone",
+  "k": 3,
+  "rect": [
+   254,
+   302,
+   289,
+   33
+  ],
+  "arrow": {
+   "side": "right",
+   "dir": "left",
+   "x": 240,
+   "y": 314
+  },
+  "fallback": false,
+  "overflow": false,
+  "shape": [
+   [
+    127,
+    279,
+    120,
+    81
+   ]
+  ]
+ }
+]

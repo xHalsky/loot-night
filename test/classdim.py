@@ -146,11 +146,11 @@ async def hint(p):
         tg = await ev("L.tut.arrow().target")
         im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); px = im.load()
         cb = await pg.evaluate("()=>{const b=document.getElementById('coachArea').getBoundingClientRect(); return [b.left,b.top,b.width/640]}")
-        X0, Y0, X1, Y1 = tg[0] - 2, tg[1] - 2, tg[0] + tg[2] + 1, tg[1] + tg[3] + 1
+        X0, Y0, X1, Y1 = tg[0] - 3, tg[1] - 3, tg[0] + tg[2] + 2, tg[1] + tg[3] + 2   # #473: the 1 px outline, STEP_PAD + 1 off the cell (its four corners are rounded off by the round pad: about 14 of the ring's pixels are not outline)
         ring = [(i, Y0) for i in range(X0, X1 + 1)] + [(i, Y1) for i in range(X0, X1 + 1)] + [(X0, j) for j in range(Y0, Y1 + 1)] + [(X1, j) for j in range(Y0, Y1 + 1)]
         gold = sum(1 for (gx, gy) in ring if px[round(cb[0] + (gx + 0.5) * cb[2]), round(cb[1] + (gy + 0.5) * cb[2])] == (241, 169, 52))
         check(order[0][2] == 'block' and order[0][1] > order[1][1], f"the step's coach canvas is shown, stacked over the panel (z {order[0][1]} over {order[1][1]})")
-        check(dimmed >= 100 and gold >= 0.9 * len(ring), f"gear's step: the class-dimmed cell shows through its cut-out ({dimmed} void px inside), its gold ring round it ({gold} of {len(ring)} px)")
+        check(dimmed >= 100 and gold >= 0.8 * len(ring), f"gear's step: the class-dimmed cell shows through its cut-out ({dimmed} void px inside), its gold outline round it ({gold} of {len(ring)} px)")
         os.makedirs('test/shots/classdim', exist_ok=True); im.crop((int(cb[0] + (X0 - 30) * cb[2]), int(cb[1] + (Y0 - 30) * cb[2]), int(cb[0] + (X1 + 30) * cb[2]), int(cb[1] + (Y1 + 30) * cb[2]))).save('test/shots/classdim/step_over_dim_x2.png')
     check(not errs, f'hint: no page errors {errs[:2]}')
     await b.close()

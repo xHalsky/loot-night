@@ -78,7 +78,8 @@ import { caughtTick, caughtT, caughtEnd, caughtShot } from './render/caughtView'
 import { dogStroked, DOG_SPOTS } from './render/dogView';
 import { GRID_W, GRID_H, STAGE_K, gridScale } from './render/grid';
 import { atlasize } from './ui/domtext';
-import { presentInit, presentFit, present, presentMs, canvasXY, frameXY, pxPicture, presentLayers, presentScale, toggleGrid } from './ui/present';
+import { presentInit, presentFit, present, presentMs, canvasXY, frameXY, pxPicture, presentLayers, presentScale, toggleGrid, gridFrame } from './ui/present';
+import { buildLook, type StepShape, type StepLook } from './render/stepLook';
 import { maxHp } from './systems/stats';
 import { swapHeroes, ensureParty, hookLine, shoveLine } from './systems/positions';
 import { toggleAutocast, buyNode, respec } from './systems/tree';
@@ -1731,6 +1732,47 @@ function frameOf(id: string, cw: number, ch: number, r: R4): R4 | null {
 type Hit4 = { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string };
 const unionOf = (hs: Hit4[]): R4 | null => { if (!hs.length) return null; const x0 = Math.min(...hs.map(h => h.x)), y0 = Math.min(...hs.map(h => h.y)), x1 = Math.max(...hs.map(h => h.x + h.w)), y1 = Math.max(...hs.map(h => h.y + h.h)); return [x0, y0, x1 - x0, y1 - y0]; };
 /** What a callout rings, in frame pixels: found among the hit regions of the canvas it lives on. */
+/** The layer a target lives on, in frame pixels: the step's lit area and outline stop at its edge (#473). */
+function layerClip(r: R4): R4 {
+  const cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2;
+  for (const [id, w, h] of [['rpgArea', 334, 232], ['spArea', 140, 232], ['herArea', 148, 360], ['rsArea', 492, 360]] as [string, number, number][]) {
+    const f = frameOf(id, w, h, [0, 0, w, h]);
+    if (f && cx >= f[0] && cy >= f[1] && cx < f[0] + f[2] && cy < f[1] + f[3]) return f;
+  }
+  return [0, 0, 640, 360];
+}
+/** What a step outlines (#473; claude/loot-night-step-look.md section 1): the target's own pixels where the game has them (a town
+ *  building's click mask, the lying phone's body through the desk camera), else the rectangle itself. `rect` is the target's hit
+ *  region (tutRect); the shape's bounds may be tighter. */
+let phoneShapeMemo: { k: string; sh: ReturnType<typeof PK.phoneShape> } | null = null;
+function tutShape(key: string, arg: string, rect: R4 | null): StepShape | null {
+  if (!rect) return null;
+  const spot = key === 'plot' ? arg : ['portal', 'merchant', 'forge', 'appraiser', 'auction'].includes(key) ? key : null;
+  if (spot) {
+    const h = liveHitsNow().find(x => x.act === 'townSpot' && x.arg === spot) as (Hit4 & { mask?: (x: number, y: number) => boolean }) | undefined, org = frameOf('rpgArea', 334, 232, [0, 0, 0, 0]);
+    if (h?.mask && org) return { rect, mask: (fx, fy) => h.mask!(fx - org[0], fy - org[1]), clip: layerClip(rect) };
+  }
+  if ((key === 'phoneDesk' || key === 'phone') && deskHits.some(h => h.act === 'phone')) {
+    const pk = rect.join(','); if (phoneShapeMemo?.k !== pk) phoneShapeMemo = { k: pk, sh: PK.phoneShape() };   // its pixels once per place (the per-pixel pass costs a few ms)
+    const sh = phoneShapeMemo.sh, org = frameOf('rsArea', 492, 360, [0, 0, 0, 0]), bb = sh && frameOf('rsArea', 492, 360, sh.bounds);
+    if (sh && org && bb) return { rect: bb, mask: (fx, fy) => { const i = fy - org[1] - sh.y, j = fx - org[0] - sh.x; return i >= 0 && j >= 0 && i < sh.h && j < sh.w && sh.mask[i * sh.w + j] === 1; }, clip: layerClip(bb) };
+  }
+  return { rect, clip: layerClip(rect) };
+}
+let lookCache: { key: string; look: StepLook } | null = null;
+/** The step's dim, outline and lit area for these shapes, built once per shape (a moving target rebuilds it). */
+function stepLookFor(shapes: (StepShape | null)[], tag: string): StepLook {
+  const key = tag + '|' + shapes.map(s => s ? s.rect.join(',') + ':' + s.clip.join(',') + (s.mask ? 'm' : '') : '-').join(';');
+  if (!lookCache || lookCache.key !== key) lookCache = { key, look: buildLook(shapes, T.STEP_PAD, T.STEP_RAMP) };
+  return lookCache.look;
+}
+/** The look's arguments to PK.step for these shapes (#473): the dim, the composed frame under it, the numbers, the first target's outline bounds. */
+function stepLookArgs(shapes: (StepShape | null)[], tag: string) {
+  const p1 = T.STEP_PAD + 1, sh = shapes[0], cl = sh?.clip;   // the first target's outline's bounds, kept inside its layer (the arrow points at them)
+  let bounds: R4 | undefined;
+  if (sh && cl) { const x0 = Math.max(sh.rect[0] - p1, cl[0]), y0 = Math.max(sh.rect[1] - p1, cl[1]), x1 = Math.min(sh.rect[0] + sh.rect[2] + p1, cl[0] + cl[2]), y1 = Math.min(sh.rect[1] + sh.rect[3] + p1, cl[1] + cl[3]); bounds = [x0, y0, x1 - x0, y1 - y0]; }
+  return { rects: shapes.map(q => q?.rect ?? null), look: stepLookFor(shapes, tag), frame: gridFrame('coachArea'), ramp: T.STEP_RAMP, shade: T.STEP_SHADE, pad: T.STEP_PAD, boxW: T.STEP_BOX_W, monitorPal: (S.g.night?.monitor === 'excel' ? 'desk' : 'rpg') as 'rpg' | 'desk', bounds };
+}
 function tutRect(key: string, arg: string): R4 | null {
   const live = (f: (h: Hit4) => boolean) => { const r = unionOf(liveHitsNow().filter(f)); return r && frameOf('rpgArea', 334, 232, r); };
   const panel = (f: (h: Hit4) => boolean) => { const r = unionOf(panelHitsNow().filter(f)); return r && frameOf('spArea', 140, 232, r); };
@@ -1825,7 +1867,7 @@ function windupLine(): string {
   if (has('healer', 2)) return 'The boss winds up. Press [S]: Ward softens it.';
   return 'The boss winds up a big blow. Brace for it.';
 }
-let lastTut: { id: string; rect: number[]; arrow: unknown; target: number[] | null } | null = null;   // for the tests: the callout, its arrow and its target
+let lastTut: { id: string; rect: number[]; arrow: unknown; target: number[] | null; shape: number[] | null; fallback: boolean; overflow: boolean; rows: number; goldRows: number } | null = null;   // for the tests: the callout, its arrow and its target
 const ARROW_O = { gap: T.TUT_ARROW_GAP, amp: T.TUT_ARROW_AMP, bobSec: T.TUT_ARROW_BOB_SEC };   // the tutorial's arrow (T4, #268)
 const DIR_SIDE = { up: 'below', down: 'above', left: 'right', right: 'left' } as const;   // an arrow pointing up sits below its target
 /** T5 (#284): a keycap on a callout performs its key's action itself, the same handler the real key reaches. */
@@ -1901,31 +1943,33 @@ function drawCoachScreen() {
   const on = !!go || (on0 && !!c);
   coachCanvas.style.display = on ? 'block' : 'none';
   if (!on) { coachHits = []; tutRectNow = null; return; }
-  if (now - coachAt < 66) return; coachAt = now;   // drawn at 15 fps: the arrow's bob is a whole pixel a step (T4, #268)
+  coachAt = now;   // #473: redrawn every frame (the dimmed copy of the frame follows the live layers, her slowed walk included; the arrow's bob is a whole pixel a step by the clock, T4 #268)
   // O2 (#458): every step in one look (PK.step): the dim with its target cut out and ringed, the box at the bottom centre
-  const stepOf = (kind: 'do' | 'see' | 'story', page: string | undefined, gold: string | undefined, rects: (R4 | null)[], side: string | undefined, bt: number, extra: { keyed?: boolean; n?: number; done?: boolean } = {}) =>
-    PK.step({ kind, page, gold, rects, side, bt, t: now / 1000, nudge: tutNudgeY(), flash: !!ghost, ...extra }, now / 1000);
-  let r: ReturnType<typeof PK.step>, rects: (R4 | null)[] = [];
-  if (go) { const d = TUT.letsgo; rects = [go]; r = stepOf('do', undefined, d.body, rects, d.side ?? 'right', now / 1000); }
+  const stepOf = (kind: 'do' | 'see' | 'story', page: string | undefined, gold: string | undefined, shapes: (StepShape | null)[], side: string | undefined, bt: number, tag: string, extra: { keyed?: boolean; n?: number; done?: boolean } = {}) => {
+    return PK.step({ kind, page, gold, side, bt, t: now / 1000, nudge: tutNudgeY(), flash: !!ghost, ...stepLookArgs(shapes, tag), ...extra }, now / 1000);
+  };
+  let r: ReturnType<typeof PK.step>, rects: (R4 | null)[] = [], shapesNow: (StepShape | null)[] = [];
+  if (go) { const d = TUT.letsgo; rects = [go]; shapesNow = [{ rect: go, clip: layerClip(go) }]; r = stepOf('do', undefined, d.body, shapesNow, d.side ?? 'right', now / 1000, 'letsgo'); }
   else {
     const d = c!.def, kind = (c as { kind: 'do' | 'see' | 'story' }).kind, lines = tutLines(c!.id);
     rects = d.target ? [tutRect(d.target, c!.arg)] : [];
+    const shapes = shapesNow = d.target ? [tutShape(d.target, c!.arg, rects[0])] : [];
     tutTargetSeen(!d.target || !!rects[0]);
     if (kind === 'do') {
       const keyed = !!d.key && /\[[^\]]+\]/.test(lines.join(' '));
-      r = stepOf('do', tutThought(c!.id), lines.join(' '), rects, d.dir ? DIR_SIDE[d.dir] : d.side, c!.t, { keyed });
+      r = stepOf('do', tutThought(c!.id), lines.join(' '), shapes, d.dir ? DIR_SIDE[d.dir] : d.side, c!.t, c!.id, { keyed });
     } else {
       const pg = tutPage()!, page = lines[Math.min(pg.page, lines.length - 1)] ?? '', typed = Math.min(page.length, pg.typed);
       if (d.form === 'thought') talkTick(page, typed, T.THOUGHT_VOICE, now / 1000, T.THOUGHT_VOL);   // his blip as it types
-      r = stepOf(kind, page, undefined, rects, d.side ?? 'below', c!.t, { n: typed, done: typed >= page.length });
+      r = stepOf(kind, page, undefined, shapes, d.side ?? 'below', c!.t, c!.id, { n: typed, done: typed >= page.length });
     }
   }
   tutRectsNow = go ? [] : rects.filter((x): x is R4 => !!x); tutRectNow = tutRectsNow[0] ?? null;   // the tests' L.tut.rect(): the first target
   coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0);
   const kindNow = go ? 'do' : (c as { kind: string }).kind;
   coachHits = go ? [] : kindNow === 'do' ? r.hits : [{ x: 0, y: 0, w: 640, h: 360, act: 'tutGot', arg: '', tip: '' }];   // a see step or a story page: a click anywhere goes on
-  lastTut = { id: go ? 'letsgo' : c!.id, rect: r.rect, arrow: r.arrow, target: rects[0] ?? null };
-  setTutArrow(r.arrow ? r.arrow.side : 'none');
+  lastTut = { id: go ? 'letsgo' : c!.id, rect: r.rect, arrow: r.arrow, target: rects[0] ?? null, shape: shapesNow[0]?.rect ?? null, fallback: r.fallback, overflow: r.overflow, rows: r.rows, goldRows: r.goldRows };
+  setTutArrow(r.arrow ? r.arrow.side : r.fallback ? 'none, box at the bottom centre (no side fits)' : 'none');   // #473: a fallback shows in the debug overlay
 }
 /** O2 (#458): a do step takes input only on its targets (and its keycap): any other click or key nudges the keycap and
  *  reaches nothing. Esc still opens the pause; the debug panel is never caught. */
@@ -2149,14 +2193,16 @@ setEquipFx((hero, from, to) => {
 (window as unknown as Record<string, unknown>).__lnShakeDx = shakeDx;
 /** O1 (#457): a step drawn over the live frame for the stills (nothing wires it yet): its targets by the callouts' keys. */
 (window as unknown as Record<string, unknown>).__lnStep = {
-  show: (o: Parameters<typeof PK.step>[0] & { targets?: [string, string][] }) => {
+  show: (o: Parameters<typeof PK.step>[0] & { targets?: [string, string][]; tag?: string }) => {
     stepPreviewOn = true; coachCanvas.style.display = 'block';   // shown before it is measured (hidden, it has no size)
-    const rects = o.rects ?? (o.targets ?? []).map(([k, a]) => tutRect(k, a));
-    const r = PK.step({ ...o, rects }, performance.now() / 1000);
+    const keys = o.targets ?? [], rects = o.rects ?? keys.map(([k, a]) => tutRect(k, a));
+    const shapes = o.rects ? o.rects.map(r => r && { rect: r, clip: layerClip(r) }) : keys.map(([k, a], i) => tutShape(k, a, rects[i]));
+    const r = PK.step({ ...o, ...stepLookArgs(shapes, o.tag ?? keys.map(k => k.join(':')).join('+')) }, performance.now() / 1000);
     stepPreviewOn = true; coachCanvas.style.display = 'block'; coachCtx.clearRect(0, 0, 640, 360); coachCtx.drawImage(r.canvas, 0, 0);
-    return { rect: r.rect, arrow: r.arrow, rows: r.rows, rects };
+    return { rect: r.rect, arrow: r.arrow, rows: r.rows, goldRows: r.goldRows, fallback: r.fallback, overflow: r.overflow, rects, shapeBounds: shapes.map(q => q?.rect ?? null) };
   },
   hide: () => { stepPreviewOn = false; coachCanvas.style.display = 'none'; },
+  shadeMap: (name: 'her' | 'moon' | 'desk') => PK.stepShadeMap(name, T.STEP_SHADE),   // #473: a palette's slots and their shades (the contact sheet, the palette test)
 };
 (window as unknown as Record<string, unknown>).__lnThought = { draw: (o: Parameters<typeof PK.thought>[0]) => PK.thought(o, performance.now() / 1000).canvas.toDataURL(), rows: (p: string) => PK.thoughtRows(p) };   // T7 stills and the fit check, before the box is wired
 (window as unknown as Record<string, unknown>).__lnLapLight = { log: lapLightLog, now: lapLightNow };   // the lap's light (0.256.0), for the tests   // for the tests: the shake's hops (#114)

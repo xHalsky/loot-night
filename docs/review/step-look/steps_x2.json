@@ -1,0 +1,577 @@
+[
+ {
+  "id": "tonight",
+  "k": 2,
+  "tut": {
+   "id": "tonight",
+   "rect": [
+    255,
+    90,
+    277,
+    68
+   ],
+   "arrow": null,
+   "target": null,
+   "shape": null,
+   "fallback": false,
+   "overflow": false,
+   "rows": 2,
+   "goldRows": 0
+  }
+ },
+ {
+  "id": "portal",
+  "k": 2,
+  "tut": {
+   "id": "portal",
+   "rect": [
+    191,
+    128,
+    266,
+    33
+   ],
+   "arrow": {
+    "side": "below",
+    "dir": "up",
+    "x": 320,
+    "y": 114
+   },
+   "target": [
+    281,
+    8,
+    86,
+    97
+   ],
+   "shape": [
+    281,
+    8,
+    86,
+    97
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 0,
+   "goldRows": 1
+  }
+ },
+ {
+  "id": "skills",
+  "k": 2,
+  "tut": {
+   "id": "skills",
+   "rect": [
+    150,
+    114,
+    262,
+    83
+   ],
+   "arrow": {
+    "side": "above",
+    "dir": "down",
+    "x": 194,
+    "y": 201
+   },
+   "target": [
+    191,
+    220,
+    15,
+    18
+   ],
+   "shape": [
+    191,
+    220,
+    15,
+    18
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 2,
+   "goldRows": 1
+  }
+ },
+ {
+  "id": "loot",
+  "k": 2,
+  "tut": {
+   "id": "loot",
+   "rect": [
+    206,
+    237,
+    275,
+    33
+   ],
+   "arrow": {
+    "side": "below",
+    "dir": "up",
+    "x": 339,
+    "y": 223
+   },
+   "target": [
+    325,
+    132,
+    36,
+    82
+   ],
+   "shape": [
+    325,
+    132,
+    36,
+    82
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 0,
+   "goldRows": 1
+  }
+ },
+ {
+  "id": "gear",
+  "k": 2,
+  "tut": {
+   "id": "gear",
+   "rect": [
+    181,
+    118,
+    293,
+    53
+   ],
+   "arrow": {
+    "side": "left",
+    "dir": "right",
+    "x": 478,
+    "y": 140
+   },
+   "target": [
+    497,
+    134,
+    21,
+    21
+   ],
+   "shape": [
+    497,
+    134,
+    21,
+    21
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 0,
+   "goldRows": 2
+  }
+ },
+ {
+  "id": "path",
+  "k": 2,
+  "tut": {
+   "id": "path",
+   "rect": [
+    178,
+    90,
+    293,
+    53
+   ],
+   "arrow": {
+    "side": "above",
+    "dir": "down",
+    "x": 320,
+    "y": 147
+   },
+   "target": [
+    225,
+    166,
+    199,
+    48
+   ],
+   "shape": [
+    225,
+    166,
+    199,
+    48
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 0,
+   "goldRows": 2
+  }
+ },
+ {
+  "id": "home",
+  "k": 2,
+  "tut": {
+   "id": "home",
+   "rect": [
+    293,
+    67,
+    287,
+    103
+   ],
+   "arrow": {
+    "side": "below",
+    "dir": "up",
+    "x": 432,
+    "y": 53
+   },
+   "target": [
+    400,
+    23,
+    73,
+    21
+   ],
+   "shape": [
+    400,
+    23,
+    73,
+    21
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 2,
+   "goldRows": 2
+  }
+ },
+ {
+  "id": "lie",
+  "k": 2,
+  "tut": {
+   "id": "lie",
+   "rect": [
+    249,
+    90,
+    289,
+    68
+   ],
+   "arrow": null,
+   "target": null,
+   "shape": null,
+   "fallback": false,
+   "overflow": false,
+   "rows": 2,
+   "goldRows": 0
+  }
+ },
+ {
+  "id": "cover",
+  "k": 2,
+  "tut": {
+   "id": "cover",
+   "rect": [
+    150,
+    191,
+    252,
+    53
+   ],
+   "arrow": {
+    "side": "below",
+    "dir": "up",
+    "x": 268,
+    "y": 177
+   },
+   "target": [
+    171,
+    72,
+    202,
+    96
+   ],
+   "shape": [
+    171,
+    72,
+    202,
+    96
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 0,
+   "goldRows": 2
+  }
+ },
+ {
+  "id": "back",
+  "k": 2,
+  "tut": {
+   "id": "back",
+   "rect": [
+    150,
+    168,
+    290,
+    53
+   ],
+   "arrow": {
+    "side": "above",
+    "dir": "down",
+    "x": 247,
+    "y": 225
+   },
+   "target": [
+    205,
+    244,
+    93,
+    11
+   ],
+   "shape": [
+    205,
+    244,
+    93,
+    11
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 0,
+   "goldRows": 2
+  }
+ },
+ {
+  "id": "steps",
+  "k": 2,
+  "tut": {
+   "id": "steps",
+   "rect": [
+    222,
+    159,
+    250,
+    62
+   ],
+   "arrow": {
+    "side": "above",
+    "dir": "down",
+    "x": 343,
+    "y": 225
+   },
+   "target": [
+    301,
+    244,
+    92,
+    11
+   ],
+   "shape": [
+    301,
+    244,
+    92,
+    11
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 1,
+   "goldRows": 1
+  }
+ },
+ {
+  "id": "clear",
+  "k": 2,
+  "tut": {
+   "id": "clear",
+   "rect": [
+    150,
+    188,
+    258,
+    33
+   ],
+   "arrow": {
+    "side": "above",
+    "dir": "down",
+    "x": 247,
+    "y": 225
+   },
+   "target": [
+    205,
+    244,
+    93,
+    11
+   ],
+   "shape": [
+    205,
+    244,
+    93,
+    11
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 0,
+   "goldRows": 1
+  }
+ },
+ {
+  "id": "listen",
+  "k": 2,
+  "tut": {
+   "id": "listen",
+   "rect": [
+    168,
+    239,
+    271,
+    68
+   ],
+   "arrow": {
+    "side": "right",
+    "dir": "left",
+    "x": 154,
+    "y": 269
+   },
+   "target": [
+    0,
+    268,
+    148,
+    10
+   ],
+   "shape": [
+    0,
+    268,
+    148,
+    10
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 2,
+   "goldRows": 0
+  }
+ },
+ {
+  "id": "lean1",
+  "k": 2,
+  "tut": {
+   "id": "lean1",
+   "rect": [
+    249,
+    288,
+    289,
+    62
+   ],
+   "arrow": null,
+   "target": [
+    25,
+    14,
+    98,
+    175
+   ],
+   "shape": [
+    25,
+    14,
+    98,
+    175
+   ],
+   "fallback": true,
+   "overflow": false,
+   "rows": 1,
+   "goldRows": 1
+  }
+ },
+ {
+  "id": "lean2",
+  "k": 2,
+  "tut": {
+   "id": "lean2",
+   "rect": [
+    245,
+    297,
+    298,
+    53
+   ],
+   "arrow": null,
+   "target": [
+    360,
+    30,
+    68,
+    290
+   ],
+   "shape": [
+    360,
+    30,
+    68,
+    290
+   ],
+   "fallback": true,
+   "overflow": false,
+   "rows": 0,
+   "goldRows": 2
+  }
+ },
+ {
+  "id": "lean3",
+  "k": 2,
+  "tut": {
+   "id": "lean3",
+   "rect": [
+    298,
+    40,
+    195,
+    33
+   ],
+   "arrow": {
+    "side": "below",
+    "dir": "up",
+    "x": 391,
+    "y": 26
+   },
+   "target": [
+    349,
+    5,
+    92,
+    12
+   ],
+   "shape": [
+    349,
+    5,
+    92,
+    12
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 0,
+   "goldRows": 1
+  }
+ },
+ {
+  "id": "bed",
+  "k": 2,
+  "tut": {
+   "id": "bed",
+   "rect": [
+    249,
+    100,
+    290,
+    47
+   ],
+   "arrow": null,
+   "target": null,
+   "shape": null,
+   "fallback": false,
+   "overflow": false,
+   "rows": 1,
+   "goldRows": 0
+  }
+ },
+ {
+  "id": "phone",
+  "k": 2,
+  "tut": {
+   "id": "phone",
+   "rect": [
+    254,
+    302,
+    289,
+    33
+   ],
+   "arrow": {
+    "side": "right",
+    "dir": "left",
+    "x": 240,
+    "y": 314
+   },
+   "target": [
+    148,
+    278,
+    102,
+    82
+   ],
+   "shape": [
+    127,
+    279,
+    120,
+    81
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 0,
+   "goldRows": 1
+  }
+ }
+]

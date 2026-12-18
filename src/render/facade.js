@@ -190,6 +190,9 @@ export const PK = {
   /** The tutorial's callout (#194), over the whole frame: { form, title, lines, rect, side, first, noClose, foot }. */
   tut: (o, t) => drawTutLive(o, t),
   thought: (o, t) => drawThoughtLive(o, t),
+  stepShadeMap: (name, k) => stepShadeMap(name, k),   // #473: every slot of a palette and the slot its shade lands on
+  stepBox: (o) => { const B = stepBoxSize(o); return { w: B.w, h: B.h, rows: B.rows.length, goldRows: B.gold.length, overflow: B.overflow }; },   // #473: the box's size from its words (the text lint)
+  phoneShape: () => phoneShape(),   // #473: the lying phone's own pixels, for the step's outline
   step: (o, t) => drawStepLive(o, t),   // the onboarding route's step (O1, #457)   // T7: his thoughts (docs/design/thoughts.md)
   thoughtRows: (page) => thoughtRows(page),
   /** The frame rectangle a built coach mark pointed at (lean in's door, slit and eye: they move with the lean). */

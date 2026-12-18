@@ -353,6 +353,18 @@ function phoneBox() {
   for (const [u, v, Y] of [[-1, 0], [1, 0], [1, 1], [-1, 1], [-1, 0, 0], [1, 0, 0], [1, 1, 0], [-1, 1, 0]]) { const [x, y] = phoneLocal(u, v, Y); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   return [x0, y0, x1, y1];
 }
+/** The lying phone's own pixels through the desk camera (#473, the step's outline): its top face and the side that stands up, as the draw
+ *  loop in deskPhone finds them (the rounded body by phoneSDF, the right rail by the planes below the top). { x, y, w, h, mask } in desk grid px. */
+function phoneShape() {
+  const [bx0, by0, bx1] = phoneBox(), x0 = Math.floor(bx0) - 4, x1 = Math.ceil(bx1) + 4, y0 = Math.floor(by0) - 4, w = x1 - x0 + 1, h = RS_H - y0, m = new Uint8Array(w * h);
+  let ax = 1e9, ay = 1e9, bx = -1, by = -1;
+  for (let y = y0; y < RS_H; y++) for (let x = x0; x <= x1; x++) {
+    const [u, v] = phoneUV(x, y); let on = phoneSDF(u, v) <= 0;
+    if (!on) for (const f of [0.25, 0.5, 0.75, 0]) { const [us, vs] = phoneUV(x, y, PHONE.t * f); if (phoneSDF(us, vs) <= 0 && us > -0.2) { on = true; break; } }
+    if (on) { m[(y - y0) * w + (x - x0)] = 1; ax = Math.min(ax, x); ay = Math.min(ay, y); bx = Math.max(bx, x); by = Math.max(by, y); }
+  }
+  return bx < 0 ? null : { x: x0, y: y0, w, h, mask: m, bounds: [ax, ay, bx - ax + 1, by - ay + 1] };
+}
 function kbQuad() { return [proj(KB.x0, KB.zf, plateY(KB.zf)), proj(KB.x1, KB.zf, plateY(KB.zf)), proj(KB.x1, KB.zn, plateY(KB.zn)), proj(KB.x0, KB.zn, plateY(KB.zn))]; }   // the keyboard case, projected
 function polyHitsRect(poly, r) {   // a convex polygon and a rectangle [x0, y0, x1, y1]: do they overlap (separating axes)
   const R = [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]], axes = [[1, 0], [0, 1]];

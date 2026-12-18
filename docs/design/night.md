@@ -605,10 +605,23 @@ happening.
 - **The steps: the onboarding route's one way of teaching** (O2, #458, 0.324.0; spec `claude/loot-night-onboarding-route.md`
   §2, §3, §9; Paweł 2026-12-14: the trigger tutorial is scrapped, a fixed route, the game paused at each step, once per player).
   The registry is `src/data/tutorial.ts`, the engine `src/systems/tutorial.ts`, the moments `src/systems/tutwatch.ts`, drawn by
-  `small.js` drawStep (`PK.step`). Every step looks the same: the frame dimmed by the stopping thought's checker with a cut-out
-  round each target (one mask across the monitor, her panel and the desk) and a 1 px gold ring outside it, the gold arrow
-  bobbing at the first; one box at the bottom centre in the thought box's look (Graphite, lined paper, no name tab): his
-  thought on top (optional), the gold line under it on a dark strip (the how, with its clickable keycap). One chime
+  `small.js` drawStep (`PK.step`). Every step looks the same (the look: #473, 0.336.0; spec `claude/loot-night-step-look.md`;
+  **Paweł decided** the shape of it 2026-12-18): no frame round a target, a 1 px gold outline that follows the target's own
+  pixels, `STEP_PAD` (2) px out from them (round, so corners are cut; the town's buildings use their click mask, the lying phone
+  its body through the desk camera, every other target its rectangle), static, clipped to the target's own layer (the cathedral's
+  spires stop at the battle area's edge). Everything else is dimmed: each pixel shaded down to the slot of **its own layer's**
+  palette (Moonwell 32 for the monitor's picture, Graphite for the desk, her PC-98 16 for her panel) nearest to `STEP_SHADE`
+  (0.4) x its colour, then the 50% void checker (void where x + y is even). Both ramp in from the outline to full over
+  `STEP_RAMP` (6) px by a 4 x 4 Bayer threshold, so the dim thins out to the outline through the dither. The cut-out stays
+  transparent: the live layers show through at full rate and the dim follows them (the step redraws every frame). The gold
+  arrow bobs at the first target (tip 3 px from the outline at the bob's nearest point). One box in the thought box's look
+  (lined paper, no name tab) **beside its target, behind the arrow** (its edge is the arrow's tail at rest + 3 px), centred on
+  the arrow's axis and clamped in the frame and off her panel: his thought on top (optional), the gold line under it on a dark
+  strip (the how, in the `head` face at twice the old size, its keycap 17 px tall), at most `STEP_BOX_W` (300) wide, two rows
+  each. Sides tried in order: the step's own, the opposite, the other two; the first where the arrow and box fit and the box
+  covers none of the target's lit area or outline, its arrow or her panel. None fits: bottom centre, and the debug overlay's
+  Tutorial line says so. A story page with a target (`tonight` has none; `lie` page 3 points at the raid's taskbar button)
+  is placed the same way; one without (`bed`, `selfie`) sits centred on the monitor's picture. **Rejected:** a rectangular ring round the target (the old look: it hid the shape and read as a button); a glow or pulse (no new effects); one shade table for the whole frame (the three palettes overlap but their slots do not mean the same, so the nearest-slot map is built per layer and chosen by region); the box fixed at the bottom centre (it sat far from what it named). **My calls, for Paweł's review:** the dim is a readback of the composed frame once a redraw (`gridFrame`, `present.ts`), shaded through the maps and painted into the step's own canvas; a box clamped off her panel rather than rejected; a longer thought makes a taller box, never a cut one (the long pages are listed in `test/steplook.ts`). One chime
   (`pcSound.tutorial`) as a step opens. Three kinds:
   - **do:** ends only when the player does the thing (its done test in `TESTS`, or a system's `tutDid`). No close: a real
     click off its targets or a wrong key reaches nothing and nudges the keycap (the dead-input log says so); the keycap

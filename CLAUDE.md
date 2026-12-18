@@ -102,6 +102,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/thought.ts          # his thoughts (T7, 0.258.0): every page fits two rows, his voice, the word lint over every player string (her guardrail 11), no Heads-up left
     npx tsx test/tutorial.ts         # the step engine (O2, #458): do, see, story; paused under a step; nothing closes itself; held 5 s then let go; once per player; the record by night
     python3 test/tutorial.py         # the steps in Chrome: the 20:00 story, the portal and skills do steps with real clicks and keys, off-target swallowed, banked, a reload, the record
+    npx tsx test/steplook.ts         # the step's look as rules (#473): the outline STEP_PAD + 1 off the shape, one pixel thin, clipped to its layer, the dim's ramp, every step's gold line and thought fit at STEP_BOX_W (the known long pages listed)
+    python3 test/steplook.py         # the step's look in Chrome (#473): no box over its target, arrow or her panel, no fallback, every step pixel in its layer's palette, the outline PAD + 1 off a rectangle, a warm redraw's cost
+    python3 test/scripts/steplook_stills.py 2|3  # the Monday route's steps at x2 or x3 from a bot that plays Monday (enemies harmless): docs/review/step-look/, steps_x{k}.json (box, arrow, fallback per step)
     npx tsx test/tutgate.ts          # one gate for steps (A1, O2): nothing over a scene, a step waits under one, the 1.5 s clear window, no gap, a target not drawn, the list
     python3 test/waits.py            # a wait is shown (A2, 0.248.0): each wait's gold blinks within 0.3 s, the turn's checker on and off
     npx tsx test/stars.ts            # stars: Deep, Unseen, Sweet, and the morning reward for each

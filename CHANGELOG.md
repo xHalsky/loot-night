@@ -3,6 +3,25 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.336.0 (2026-12-18)
+
+The step's look (#473; spec `claude/loot-night-step-look.md`, **Paweł decided** the look 2026-12-18). View only: no step's words, trigger or ending change, and
+the seeded sims are byte for byte the same as 0.335.1 (see the build notes in the decisions log). **Stops here for Paweł's OK on the look**: the route's other steps are not rewired.
+- No frame round a step's target. A 1 px Moonwell-gold outline follows the target's own pixels, `STEP_PAD` (2) px out (a round pad), static, clipped to the
+  target's layer. Shapes: the town's buildings by their click mask, the lying phone by its body through the desk camera, every other target its rectangle.
+- The dim is shade-down then the 50% void checker: each pixel goes to the slot of its own layer's palette (Moonwell 32, Graphite, her PC-98 16) nearest 0.4 x its
+  colour (one map per palette, chosen by region), then the checker; both ramp in from the outline to full over `STEP_RAMP` (6) px by a 4 x 4 Bayer. The cut-out is
+  transparent, so the live layers show through; the step redraws every frame (the 15 fps throttle is gone).
+- The box sits beside its target, behind the arrow (edge = arrow tail + 3 px), centred on the arrow's axis, clamped in the frame and off her panel; side order:
+  wanted, opposite, the other two; never over its target's lit area or outline, its arrow or her panel. None fits: bottom centre, and the debug overlay's Tutorial line
+  says so. Story pages with a target are placed the same way; without one (`bed`, `selfie`, `tonight`, `lie` p1) the box is centred on the monitor's picture.
+- The gold line and the keycap are in the `head` face (twice the old size; keycap 17 px); the box is as wide as its longest line + 28, at most `STEP_BOX_W` (300).
+- New: `STEP_PAD`, `STEP_SHADE`, `STEP_RAMP`, `STEP_BOX_W` in `tuning.ts`; `src/render/stepLook.ts` (the look as pure rules); `gridFrame` in `present.ts` (the composed
+  frame, read once a redraw, shaded into the step's own canvas). Tests: `test/steplook.ts`, `test/steplook.py`; `classdim.py` and `step_stills.py` updated for the new look.
+- **Flags:** `lean2`'s target (the whole 68 x 290 corridor strip) leaves no room beside it, so its box falls back to the bottom centre and covers the strip's foot;
+  eight thought pages need three or four rows at the box's width and make a taller box rather than being cut (`lie` x2, `sleep`, `new_tue` x3, `new_thu`, `target_sun`:
+  Paweł's words, not changed). "Dim means dead" (spec 3b) is not in this version: #475. The cathedral drawn at 2x in 0.330.0/0.331.0 screenshots: #474 (not reproduced).
+
 ## 0.335.1 (2026-12-18)
 
 **Paweł decided:** the ear's colour is lilac (0.335.0 had beige as a placeholder). `T.EAR_COLOR` is `'lilac'`; `test/ear.py` checks it. Flag, no change made: with a lilac ear

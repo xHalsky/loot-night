@@ -619,70 +619,194 @@ function drawThoughtLive(o, t) {
   return { canvas: c, rect: d.rect, rows: d.rows, arrow: d.arrow };
 }
 
-// ---------------------------------------------------------------- the step (the onboarding route O1, #457; claude/loot-night-onboarding-route.md §2)
-// The only way the game teaches: the frame dimmed by the stopping thought's checker with a cut-out round each target (one shared
-// mask across the monitor, her panel and the desk: the coach canvas is the whole frame), a 1 px gold ring outside each cut-out,
-// the gold arrow bobbing at the first; one box at the bottom centre in the thought box's look: his thought on top (optional), the
-// gold line under it on a dark strip (the how, with its keycap). A story page has no gold line; a see step's foot says how to go on.
-// o: { kind: 'do' | 'see' | 'story', page?: string, n?, done?, gold?: string ('Press [1] to ...'), rects: R4[], side?, bt?,
-//      flash?, nudge?, keyed?, t? }
-const STEP_FOOT = 350;   // the box's foot: TH_BOX's (never over her panel)
-function stepBox(o) {
-  const R = TH_BOX, rows = o.page ? thWrap(o.page, R.w - 40).slice(0, 2) : [];
-  const gold = o.gold ? wrapMark(o.gold, R.w - 40).slice(0, 1) : [];
-  const h = rows.length ? R.h : 24;   // no thought: only the gold strip on its frame
-  return { x: R.x, y: STEP_FOOT - h, w: R.w, h, rows, gold };
+// ---------------------------------------------------------------- the step (the onboarding route O1, #457; the look: #473, claude/loot-night-step-look.md)
+// The only way the game teaches. The frame outside the target is shaded down (each pixel to the slot of ITS OWN palette nearest
+// to STEP_SHADE of its colour: one map per palette, her PC-98 16, the RPG's Moonwell, the desk's Graphite) and then under the 50%
+// checker, both coming in from the target's outline over STEP_RAMP px by the 4 x 4 Bayer threshold on the distance. The target
+// stays as the game draws it, a 1 px gold outline STEP_PAD + 1 px off its own shape; the dim is read back from the composed frame
+// (o.frame, 640 x 360 RGBA) and painted into the coach canvas, so the live layers show through the lit hole at their own rate.
+// The box sits beside its target behind the arrow, in the thought box's look, the gold line in `head` with a 17 px keycap. A story
+// page has no gold line; a see step's foot says how to go on.
+// o: { kind: 'do' | 'see' | 'story', page?, n?, done?, gold?: ('Press [1] to ...'), rects: R4[] (the targets' shapes' bounds),
+//      look: StepLook (render/stepLook.ts), frame: Uint8ClampedArray, ramp, shade, pad, boxW, monitorPal: 'rpg' | 'desk',
+//      side?, bt?, flash?, nudge?, keyed?, t?, anchor?, gap?, amp? }
+const STEP_BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map((r) => r.map((v) => (v + 0.5) / 16));
+const STEP_HER = [0, 0, 148, 360], STEP_PICTURE = [157, 8, 474, 232];   // her panel; the monitor's picture (the game screen and its side panel)
+let STEP_PALS = null, STEP_PALS_K = -1, STEP_IMG = null;
+const stepPack = (c) => (0xff000000 | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0;   // little-endian RGBA in one word (every browser this runs in)
+function stepPals(k) {
+  if (STEP_PALS && STEP_PALS_K === k) return STEP_PALS;
+  // each palette: its slots, the gold and void packed, and a direct-mapped cache (colour -> its shade) in front of the nearest-slot search
+  const mk = (rgb, gold) => ({ rgb, gold: stepPack(rgb[gold]), void: stepPack(rgb[0]), ck: new Int32Array(1 << 16).fill(-1), cv: new Uint32Array(1 << 16) });
+  STEP_PALS_K = k;
+  return (STEP_PALS = { her: mk(PC98_RGB, 11), moon: mk(PAL_BASE.PAL_RGB, P.gold), desk: mk(deskSet(DESK_VARIANT).PAL_RGB, P.gold) });   // the desk's Graphite: its own 37 slots (not the 58 of the can's print)
 }
-function drawStep(ctx, o, t) {
-  const B = stepBox(o), rects = (o.rects || []).filter(Boolean), b = tutBob(o.bt ?? t, o);
-  let place = null;
-  const r = rects[0];
-  if (r) {
-    const want = TUT_DIR[o.side] ? o.side : 'below';
-    for (const s of [want, ...TUT_NEXT[want]]) {
-      const A = tutArrowAt(r, s, 0, o), S = tutArrowSpr(A.dir), box = [A.x - 1 - 3, A.y - 1 - 3, S.w + 8, S.h + 8];
-      if (box[0] >= 0 && box[1] >= 0 && box[0] + box[2] <= 640 && box[1] + box[3] <= 360 && !tutOverlap(box, [B.x, B.y, B.w, B.h])) { place = { side: s, arrow: A, flipped: s !== want }; break; }
+/** The slot of the palette nearest to k times the colour (key = its 24 bits, blue high): the weights are the eye's (the dim's own). Packed. */
+function stepShade(pal, key, k) {
+  const h = Math.imul(key, 0x9e3779b1) >>> 16;
+  if (pal.ck[h] === key) return pal.cv[h];
+  const tr = (key & 255) * k, tg = ((key >> 8) & 255) * k, tb = ((key >> 16) & 255) * k; let best = 1e9, q = pal.rgb[0];
+  for (const c of pal.rgb) { const d = (c[0] - tr) ** 2 * 0.3 + (c[1] - tg) ** 2 * 0.59 + (c[2] - tb) ** 2 * 0.11; if (d < best) { best = d; q = c; } }
+  const v = stepPack(q); pal.ck[h] = key; pal.cv[h] = v; return v;
+}
+/** For the contact sheet and the tests: every slot of a palette and the slot it shades to. */
+function stepShadeMap(name, k) {
+  const pal = stepPals(k)[name];
+  return pal.rgb.map((c) => { const v = stepShade(pal, (c[2] << 16) | (c[1] << 8) | c[0], k); return [c, [v & 255, (v >> 8) & 255, (v >> 16) & 255]]; });
+}
+/** The dim and the outline as one transparent 640 x 360 picture. */
+function stepDim(ctx, o) {
+  const look = o.look, fr = o.frame, W = 640, H = 360, ramp = o.ramp ?? 6, k = o.shade ?? 0.4;
+  if (!STEP_IMG) STEP_IMG = ctx.createImageData(W, H);
+  const out = new Uint32Array(STEP_IMG.data.buffer); out.fill(0);
+  if (look) {
+    const pals = stepPals(k), F = fr ? new Uint32Array(fr.buffer, fr.byteOffset, W * H) : null, lit = look.lit, ol = look.outline, dist = look.dist;
+    const moon = o.monitorPal !== 'desk', px0 = STEP_PICTURE[0], py0 = STEP_PICTURE[1], py1 = STEP_PICTURE[1] + STEP_PICTURE[3], herW = STEP_HER[2];
+    for (let y = 0; y < H; y++) {
+      const row = y * W, by = (y & 3) * 4, inPic = moon && y >= py0 && y < py1;
+      for (let x = 0; x < W; x++) {
+        const i = row + x;
+        if (lit[i]) continue;
+        const pal = x < herW ? pals.her : inPic && x >= px0 ? pals.moon : pals.desk;
+        if (ol[i]) { out[i] = pal.gold; continue; }
+        const d = dist[i];
+        if (d < ramp && d / ramp <= STEP_BAYER[y & 3][x & 3]) continue;   // not dimmed yet: the game as drawn
+        out[i] = ((x + y) & 1) === 0 ? pal.void : F ? stepShade(pal, F[i] & 0xffffff, k) : pal.void;   // the checker: void where x + y is even
+      }
     }
   }
+  ctx.putImageData(STEP_IMG, 0, 0);
+}
+
+// ---- the gold line in `head` with a keycap 17 px tall (a 1 px gold frame, dark fill, the key in gold)
+const headSp = () => measure('i i', 'head') - measure('ii', 'head');
+const keyCapW = (k) => measure(k, 'head') + 10;
+function wrapMarkHead(s, w) {
+  const sp = headSp(), out = []; let cur = [], cw = 0;
+  for (const word of s.split(' ')) {
+    const m = KEYCHIP.exec(word), t = m ? { key: m[1], rest: m[2], w: keyCapW(m[1]) + (m[2] ? 1 + measure(m[2], 'head') : 0) } : { s: word, w: measure(word, 'head') };
+    const nw = cur.length ? cw + sp + t.w : t.w;
+    if (nw > w && cur.length) { out.push(cur); cur = [t]; cw = t.w; } else { cur.push(t); cw = nw; }
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+const markHeadW = (toks) => toks.reduce((a, t, i) => a + (i ? headSp() : 0) + t.w, 0);
+/** A keycap at (x, ty) where ty is the top of the capitals beside it: 17 px tall, ty - 4 to ty + 12. */
+function keyCapHead(x, ty, k, o = {}) {
+  const w = keyCapW(k), dy = o.dy ?? 0, fl = !!o.flash;
+  rectI(x, ty - 4 + dy, w, 17, fl ? P.pale : P.gold); rectI(x + 1, ty - 3 + dy, w - 2, 15, fl ? P.gold : P.s1);
+  text(k, x + Math.floor(w / 2), ty + dy, 'head', fl ? P.void : P.gold, { align: 'c' });
+  return [x, ty - 4, w, 17];
+}
+function drawMarkHead(toks, x, ty, o = {}) {
+  const sp = headSp(), chips = []; let cx = x;
+  toks.forEach((t, i) => {
+    if (i) cx += sp;
+    if (t.key !== undefined) {
+      const first = o.nudgeOn && !chips.length && o.keyed;
+      const r = keyCapHead(cx, ty, t.key, { dy: first ? o.dy : 0, flash: o.flash && o.keyed });
+      chips.push([cx, ty - 4, r[2], 17, t.key]); cx += r[2];
+      if (t.rest) { text(t.rest, cx + 1, ty, 'head', P.gold); cx += 1 + measure(t.rest, 'head'); }
+    } else { text(t.s, cx, ty, 'head', P.gold); cx += t.w; }
+  });
+  return chips;
+}
+/** The box's size from its words: the thought's rows and the gold line's, two each at most; the width is the longest line + 28, up to
+ *  boxW. Always the whole page's size (not the typed part), so it never grows as it types. */
+function stepBoxSize(o) {
+  const boxW = o.boxW ?? 300, inner = boxW - 28, allRows = o.page ? thWrap(o.page, inner) : [], goldAll = o.gold ? wrapMarkHead(o.gold, inner) : [];
+  const rows = allRows, gold = goldAll;   // never cut: a longer page makes a taller box and says so (overflow), the lint lists it
+  let lw = 0; for (const r of rows) lw = Math.max(lw, measure(r, 'head')); for (const g of gold) lw = Math.max(lw, markHeadW(g));
+  const more = o.kind !== 'do' && o.page ? 8 : 0;   // a story page or a see step: room under its last rule for the ▶
+  const thoughtH = rows.length ? 21 * rows.length + 8 + more : 0, stripH = gold.length ? 20 * gold.length + 3 : 0;
+  return { w: Math.min(boxW, Math.max(lw + 28, 120)), h: 10 + thoughtH + stripH, rows, gold, thoughtH, stripH, overflow: allRows.length > 2 || goldAll.length > 2 };
+}
+/** The target's outline edge facing the arrow at the arrow's column or row (the shape's own, not its bounding box): the first outline
+ *  pixel scanning in from the bounds' edge, looking a few columns either way; the bounds' edge if there is none. */
+function stepEdge(outline, bb, side, cross) {
+  const W = 640, [bx, by, bw, bh] = bb;
+  for (let d = 0; d <= 6; d++) for (const c of d ? [cross - d, cross + d] : [cross]) {
+    if (side === 'above') { if (c < bx || c >= bx + bw) continue; for (let y = by; y < by + bh; y++) if (outline[y * W + c]) return y; }
+    else if (side === 'below') { if (c < bx || c >= bx + bw) continue; for (let y = by + bh - 1; y >= by; y--) if (outline[y * W + c]) return y + 1; }
+    else if (side === 'left') { if (c < by || c >= by + bh) continue; for (let x = bx; x < bx + bw; x++) if (outline[c * W + x]) return x; }
+    else { if (c < by || c >= by + bh) continue; for (let x = bx + bw - 1; x >= bx; x--) if (outline[c * W + x]) return x + 1; }
+  }
+  return null;
+}
+/** The box beside the target, behind the arrow: the side asked for, its opposite, then the other two; the first where the arrow and the
+ *  box fit in the frame and the box covers none of the target's lit area and outline, the arrow, or her panel. None fits: the bottom
+ *  centre of the desk (fallback: true; the debug overlay lists it). */
+function stepPlace(o, B) {
+  const r0 = (o.rects || []).filter(Boolean)[0], look = o.look, W = 640, pad1 = (o.pad ?? 2) + 1;
+  if (!r0) {   // no target (a story page): centred on the monitor's picture
+    return { box: [STEP_PICTURE[0] + Math.floor((STEP_PICTURE[2] - B.w) / 2), STEP_PICTURE[1] + Math.floor((STEP_PICTURE[3] - B.h) / 2)], arrow: null, side: null, fallback: false };
+  }
+  const bb = o.bounds || [r0[0] - pad1, r0[1] - pad1, r0[2] + 2 * pad1, r0[3] + 2 * pad1];   // the first target's outline's bounds (clipped to its layer)
+  const want = TUT_DIR[o.side] ? o.side : 'below', amp = o.amp ?? 3, an = o.anchor || {};
+  const cxr = an.x == null ? Math.floor(r0[2] / 2) : an.x < 0 ? r0[2] + an.x : an.x, cyr = an.y == null ? Math.floor(r0[3] / 2) : an.y < 0 ? r0[3] + an.y : an.y;
+  const ax = r0[0] + Math.max(0, Math.min(r0[2] - 1, cxr)), ay = r0[1] + Math.max(0, Math.min(r0[3] - 1, cyr));
+  const covers = (x, y, w, h) => {
+    if (!look) return false;
+    for (let j = Math.max(0, y); j < Math.min(360, y + h); j++) for (let i = Math.max(0, x); i < Math.min(W, x + w); i++) if (look.lit[j * W + i] || look.outline[j * W + i]) return true;
+    return false;
+  };
+  for (const s of [want, ...TUT_NEXT[want]]) {
+    // the target's outline edge on this side, as a rectangle for the arrow's maths
+    let r2 = [bb[0], bb[1], bb[2], bb[3]];
+    const e = look ? stepEdge(look.outline, bb, s === 'above' || s === 'below' ? s : s, s === 'above' || s === 'below' ? ax : ay) : null;
+    if (e != null) { if (s === 'above') r2 = [bb[0], e, bb[2], bb[1] + bb[3] - e]; else if (s === 'below') r2 = [bb[0], bb[1], bb[2], e - bb[1]]; else if (s === 'left') r2 = [e, bb[1], bb[0] + bb[2] - e, bb[3]]; else r2 = [bb[0], bb[1], e - bb[0], bb[3]]; }
+    const an2 = { x: an.x == null ? undefined : an.x < 0 ? an.x : an.x + (r0[0] - r2[0]), y: an.y == null ? undefined : an.y < 0 ? an.y : an.y + (r0[1] - r2[1]) };
+    const A = tutArrowAt(r2, s, 0, { ...o, anchor: an2 }), S = tutArrowSpr(A.dir);
+    const box = [A.x - 1, A.y - 1, S.w + 2, S.h + 2];
+    const sweep = A.dir === 'down' ? [box[0], box[1], box[2], box[3] + amp] : A.dir === 'up' ? [box[0], box[1] - amp, box[2], box[3] + amp] : A.dir === 'right' ? [box[0], box[1], box[2] + amp, box[3]] : [box[0] - amp, box[1], box[2] + amp, box[3]];
+    if (sweep[0] < 0 || sweep[1] < 0 || sweep[0] + sweep[2] > 640 || sweep[1] + sweep[3] > 360) continue;
+    const midX = A.x + Math.floor(S.w / 2), midY = A.y + Math.floor(S.h / 2), minX = STEP_HER[2] + 2, clampX = (v) => Math.max(minX, Math.min(636 - B.w, v)), clampY = (v) => Math.max(4, Math.min(356 - B.h, v));
+    let x, y;
+    if (A.dir === 'down') { y = A.y - 1 - 3 - B.h; x = clampX(midX - Math.floor(B.w / 2)); }
+    else if (A.dir === 'up') { y = A.y + S.h + 1 + 3; x = clampX(midX - Math.floor(B.w / 2)); }
+    else if (A.dir === 'right') { x = A.x - 1 - 3 - B.w; y = clampY(midY - Math.floor(B.h / 2)); }
+    else { x = A.x + S.w + 1 + 3; y = clampY(midY - Math.floor(B.h / 2)); if (x < minX && minX - x <= 8) x = minX; }   // a target in her panel: the box starts at her panel's edge, at most 8 px past its arrow
+    if (A.dir === 'down' || A.dir === 'up') { if (midX < x + 4 || midX > x + B.w - 5) continue; }   // clamped off her panel, the box must still sit under its arrow
+    if (x < minX || y < 4 || x + B.w > 636 || y + B.h > 356) continue;
+    if (tutOverlap([x, y, B.w, B.h], STEP_HER) || covers(x, y, B.w, B.h) || tutOverlap([x, y, B.w, B.h], sweep)) continue;
+    return { box: [x, y], arrow: A, side: s, flipped: s !== want, fallback: false };
+  }
+  return { box: [156 + Math.floor((476 - B.w) / 2), 350 - B.h], arrow: null, side: null, fallback: true };
+}
+function drawStep(ctx, o, t) {
+  const B = stepBoxSize(o), b = tutBob(o.bt ?? t, o), P0 = stepPlace(o, B), [bx, by] = P0.box;
   let chips = [];
+  stepDim(ctx, o);
   const L = smLayer(640, 360, () => {
-    const cut = rects.map((q) => [q[0] - 1, q[1] - 1, q[2] + 2, q[3] + 2]);
-    const inCut = (i, j) => cut.some((c) => i >= c[0] && j >= c[1] && i < c[0] + c[2] && j < c[1] + c[3]);
-    for (let j = 0; j < 360; j++) for (let i = (j & 1); i < 640; i += 2) if (!inCut(i, j)) putI(i, j, P.void);
-    for (const c of cut) {   // the gold ring, 1 px outside the cut-out, kept inside the frame
-      const x0 = Math.max(0, c[0] - 1), y0 = Math.max(0, c[1] - 1), x1 = Math.min(639, c[0] + c[2]), y1 = Math.min(359, c[1] + c[3]);
-      for (let i = x0; i <= x1; i++) { if (!inCut(i, y0)) putI(i, y0, P.gold); if (!inCut(i, y1)) putI(i, y1, P.gold); }
-      for (let j = y0; j <= y1; j++) { if (!inCut(x0, j)) putI(x0, j, P.gold); if (!inCut(x1, j)) putI(x1, j, P.gold); }
-    }
     const LN = [P.void, P.u4, P.u6, P.u3, P.void];
-    for (let k = 0; k < 5; k++) frameI(B.x + k, B.y + k, B.w - 2 * k, B.h - 2 * k, LN[k]);
-    const stripH = B.gold.length ? 14 : 0;
+    for (let k = 0; k < 5; k++) frameI(bx + k, by + k, B.w - 2 * k, B.h - 2 * k, LN[k]);
     if (B.rows.length) {
-      rectI(B.x + 5, B.y + 5, B.w - 10, B.h - 10 - stripH, P.moon);   // the paper
-      for (let i = 0; i < 2; i++) for (let x = B.x + 12; x < B.x + B.w - 12; x += 2) putI(x, B.y + 34 + i * 21 - (stripH ? 6 : 0), P.u5);
+      rectI(bx + 5, by + 5, B.w - 10, B.thoughtH, P.moon);   // the paper
+      for (let i = 0; i < B.rows.length; i++) for (let x = bx + 12; x < bx + B.w - 12; x += 2) putI(x, by + 5 + 7 + 21 * i + 17, P.u5);   // the lined paper: a dotted rule under each row
       let left = o.n ?? 1e9;
       B.rows.forEach((l, i) => {
         const str = left >= l.length + 1 ? l : l.slice(0, Math.max(0, left)); left -= l.length + 1;
-        if (str) text(str, B.x + 18, B.y + 13 + i * 21 - (stripH ? 2 : -4), 'head', P.s2);
+        if (str) text(str, bx + 14, by + 5 + 7 + 21 * i, 'head', P.s2);
       });
     }
     if (B.gold.length) {   // the gold line on a dark strip at the box's foot: the how
-      const sy = B.y + B.h - 5 - stripH;
-      rectI(B.x + 5, sy, B.w - 10, stripH, P.s1);
-      chips = drawMarkLine(B.gold[0], B.x + 14, sy + 5, { keyed: !!o.keyed, flash: o.flash, dy: o.nudge ?? 0, nudgeOn: true, gold: true });
+      const sy = by + 5 + B.thoughtH;
+      rectI(bx + 5, sy, B.w - 10, B.stripH, P.s1);
+      B.gold.forEach((g, i) => { const c = drawMarkHead(g, bx + 14, sy + 7 + 20 * i, { keyed: !!o.keyed, flash: o.flash, dy: o.nudge ?? 0, nudgeOn: true }); if (!i) chips = c; });
     }
     if ((o.kind === 'story' || o.kind === 'see') && o.done && (Math.floor((o.t ?? 0) * 2) & 1) === 0)
-      TH_PLAY.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'x') putI(B.x + B.w - 28 + i, B.y + B.h - 22 + j - (stripH ? 8 : 0), P.s4); }));
-    if (place) { const at = tutShift(place.arrow, b); tutArrow(at.x, at.y, place.arrow.dir); }
+      TH_PLAY.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'x') putI(bx + B.w - 26 + i, by + 5 + B.thoughtH - 14 + j, P.s4); }));
+    if (P0.arrow) { const at = tutShift(P0.arrow, b); tutArrow(at.x, at.y, P0.arrow.dir); }
   });
   ctx.drawImage(L, 0, 0);
-  return { rect: [B.x, B.y, B.w, B.h], chips, arrow: place ? { side: place.side, dir: place.arrow.dir, x: place.arrow.x, y: place.arrow.y } : null, rows: B.rows.length };
+  return { rect: [bx, by, B.w, B.h], chips, arrow: P0.arrow ? { side: P0.side, dir: P0.arrow.dir, x: P0.arrow.x, y: P0.arrow.y } : null, rows: B.rows.length, goldRows: B.gold.length, fallback: P0.fallback, overflow: B.overflow };
 }
 function drawStepLive(o, t) {
   const c = smCanvas('coach', 640, 360), ctx = c.getContext('2d'); ctx.clearRect(0, 0, 640, 360);
   const d = drawStep(ctx, o, t); usePal(PAL_BASE);
   const hits = o.keyed ? d.chips.slice(0, 1).map(([cx, cy, cw, ch, key]) => ({ x: cx - 1, y: cy - 1, w: cw + 2, h: ch + 2, act: 'stepKey', arg: key, tip: '' })) : [];
-  return { canvas: c, rect: d.rect, arrow: d.arrow, rows: d.rows, hits };
+  return { canvas: c, rect: d.rect, arrow: d.arrow, rows: d.rows, goldRows: d.goldRows, fallback: d.fallback, overflow: d.overflow, hits };
 }
 
 // ---------------------------------------------------------------- the record: pause, How to play (#194)
