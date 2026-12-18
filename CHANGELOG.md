@@ -3,6 +3,41 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.332.0 (2026-12-18)
+
+O6, Tuesday to Sunday (#462; the onboarding route, spec `claude/loot-night-onboarding-route.md` §7, §14). Each night's steps with their
+set-ups, in the engine of O2 and the words of the spec where it has them. Anything the spec does not write is my call, for Paweł's review
+(listed under Flags).
+
+- **Tuesday:** `keys` (the first fight, a hero's first skill who isn't Dutch), `heard` (the Noise bar), `tired`, `sleep` (they got targets),
+  and the town's `forge`, `tree`, `appraiser`, one at a time, each at its condition and each holding the next until it is done.
+- **Wednesday:** `chatTab`, `chat`, `snack`, `goodwill`, `shop`, `text`, `zone`, `auction`. **Thursday:** `headset` (two seconds into the first
+  run), `flow`, `dog`, `picks`, `chatHs`. **Friday:** `fuel` (rings the can at the first yawn; the inspect window no longer opens by itself),
+  `cans`, `asleep`, `witching`, `comebed`. **Saturday:** `tease`, `towel`, `cuddle` (new), `lap`. **Sunday:** the plan story only.
+- **Set-ups** (`tutSetup(id)`: the browser game only and the step not banked; bots and sims never have them, so the sims are byte for byte
+  the same as on 0.331.0; tutorials off do not stop them): Tuesday's first kill is a scripted level (his shout rides on the Noise bar);
+  Wednesday's first fights get a Ghoul so a hero stands out of his zone (up to `ZONE_SETUP_FIGHTS`, 3); her visits are scripted where a step
+  needs one and safe on their first go (Wednesday's second visit a snack run, Thursday's first with the headset on a chat, Friday's first
+  after he has drunk a snack run with the cans in sight, Saturday's first after a tease a cuddle when her mood is green).
+- **The 20:00 stories** of Tuesday to Friday are rewritten for the new nights (`new_tue` to `new_fri`, revision 3, so a tester's old bank
+  does not hide them; `new_sat` as built). The later nights' older callouts became his thought plus the gold line.
+- **The town's steps wait for the run card's OK** (the summary stays over the town until clicked and covered the buildings), Monday's
+  `merchant` and `home` included.
+- **Fixed on the way:** Thursday's `chatHs` could never open once `chatTab` was banked and the Excel tab was not up (the trigger was an
+  else-if behind `chatTab`).
+- **Tests:** `test/route6.ts` (the spec's table: ids, kinds, revisions, words, set-ups off headless: 100+ checks), `test/tutweek.py` (each
+  night in Chrome, real clicks and keys: Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday; stills `test/shots/week_*`), `test/tutorial.ts`
+  and `test/tutgate.ts` updated. Seeded sims (good and idle, seeds 1 to 3, and 3 nights): identical to 0.331.0.
+- **Flags, for Paweł** (the spec says one thing, the build does another, or the spec is silent):
+  - `heard`: the spec says "the first time the bar passes the mark"; a level-up shout cannot take the bar to 50, so it opens on his first shout
+    or when the bar passes `NOISE_SOON`, and Tuesday's first kill is a scripted level.
+  - `comebed` stays a gold Pointer without his thought (your decision of #368).
+  - The Ghoul on Wednesday's floor 1 is my way to put a hero out of his zone; if it feels unfair, `ZONE_SETUP_FIGHTS` is the knob.
+  - The lines not written in the spec: the new 20:00 thoughts of Tuesday to Friday, and the thoughts of `keys`, `heard`, `forge`, `tree`,
+    `appraiser`, `auction`, `cuddle`, `chatTab`, `chatHs`, `chat`, `snack`, `shop`, `text`, `zone`, `dog`, `picks`, `headset`, `fuel`, `cans`,
+    `tease`, `lap`, `towel`; `goodwill` and `flow` are his thoughts now. All in `src/data/tutorial.ts`, for you to rewrite.
+  - Run picks are Thursday's in the week table (`picks`), though their doc comments still say Tuesday.
+
 ## 0.331.0 (2026-12-17)
 
 O5, Monday's route (#461; the onboarding route, spec `claude/loot-night-onboarding-route.md` §6, §14). The four chapters (the raid, the lie,

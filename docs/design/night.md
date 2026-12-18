@@ -422,6 +422,28 @@ happening.
     two floors always drops an item that upgrades Dutch, once a night (`Night.placed`); **the safe tell** (`lean.ts`, `LeanState.scripted`):
     the first lean ever has a safe stretch (`LEAN_FIRST_SAFE_SEC`), then her first tell, and it ends with her turning back, never seeing him;
     **the guided visit** (tutwatch `steps`); her first stretch on the couch (apartment.ts, O4).
+  - **Tuesday to Sunday** (O6 #462, 0.332.0; the same engine: the 20:00 story first, then each step at its set-up, each night's earlier steps
+    banked as a player who has done them; the registry's `NIGHTS` lists them, the record shows them by night):
+    - *Tuesday:* `new_tue` + `target_tue` (stories: Monday wiped me out, Jessie can hear me now, the Noise bar, the whole party's keys, Souls) ·
+      `keys` (do, the first fight, a hero's first skill who isn't Dutch; his key is no answer) · `heard` (see, rings the Noise bar: his first
+      shout, or the bar's first time past `NOISE_SOON`; the first kill of the first floor is a scripted level so the shout happens) · `tired`
+      (see, first yawn) · `sleep` (see, 23:00) · the town, one at a time and each blocking until done: `forge` (an identified item in the bag),
+      `tree` (a node to buy), `appraiser` (an unidentified item).
+    - *Wednesday:* `new_wed` · `chatTab` (her first visit, a chat visit and safe) · `chat` · `snack` (her second visit: a snack run, scripted and
+      safe) · `goodwill` (see, its first gain) · `text` and `shop` (the first calm moment after the snack) · `zone` (do, drag him back: a Ghoul
+      joins the first fights, up to `ZONE_SETUP_FIGHTS`, so a hero is out of his zone) · `auction` (town, an identified item).
+    - *Thursday:* `new_thu` + `target_thu` · `headset` (do, two seconds into the first run, her not at the door) · `flow` (see) · `dog` (do,
+      90 s as built) · `picks` (do, the run bar's first fill) · `chatHs` (do, her first visit with the headset on is a scripted chat visit).
+    - *Friday:* `new_fri` · `fuel` (do, rings the can at the first yawn; [G] opens it; the inspect window no longer opens by itself) · `cans`
+      (do, her first visit after he has drunk is a scripted snack run, the cans on the desk) · `asleep` (see, 00:00) · `witching` (see, 01:00)
+      · `comebed` (do, the gold Pointer).
+    - *Saturday:* `new_sat` · `tease` (do, her first tease comes early: `TEASE_FIRST_SEC`) · `cuddle` (do, her first cuddle is scripted after
+      the first tease when her mood is green; Yes goes to her) · `towel` (do, her first bath) · `lap` (do).
+    - *Sunday:* `target_sun` (story) only.
+    - **Set-ups are the browser game's** (`tutSetup`: live and the step not banked; bots and sims never have them, so the sims stay as they were;
+      tutorials off do not stop them). The town's steps wait for the run card's OK. Decisions: `heard` opens on his first shout or the bar's
+      first pass of `NOISE_SOON` (a level-up shout cannot take the bar to the mark); the `new_*` stories are revision 3 so an old bank does not
+      hide the new thoughts; `goodwill` and `flow` are his thoughts; `comebed` stays a gold Pointer (#368).
   - **Met steps, any night:** `windup` (the first boss wind-up: the best answer bought, with its key: Bash 2, Taunt 1, Ward S) and `hold` (the
     first rare-or-better hold). Their moments are the game's own; nothing else may open a step.
   - **Decisions:** the thought of `skills` says "up to me", not "mine": the word check bans it (spec's wording was "mine", flagged). `home` took

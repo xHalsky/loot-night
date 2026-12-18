@@ -118,7 +118,7 @@ async def tuesday(b):
     await n.until("!!document.querySelector('canvas')", 1000)
     await n.go('toTown'); check(await n.until("n.location === 'town' && !n.tp && n.gate == null", 40000), 'home through the portal')
     await n.ev("g.bag.forEach(e=>{ if (e.kind==='item') e.item.identified = true }); 0")
-    await n.pg.wait_for_timeout(1500); check(await n.ev("!!n.runCard && !L.tut.cur()"), "the run's summary card is up over the town: no step under it")
+    await n.until('!!n.runCard', 8000); await n.pg.wait_for_timeout(800); check(await n.ev("!!n.runCard && !L.tut.cur()"), "the run's summary card is up over the town: no step under it")
     await n.go('runCardOk')
     check(await n.until("(L.tut.cur()||{}).id === 'forge'", 15000), 'the town: the forge step')
     await n.pg.wait_for_timeout(400); await n.shot('forge')
@@ -205,9 +205,13 @@ async def wednesday(b):
     check(await n.ev("L.tut.banked('shop')"), 'the Shop is up: done, banked'); await n.go('phApp|home'); await n.go('openPhone')
     await n.ev("n.enemies.forEach(e=>{e.hp=0}); 0"); await n.go('dbgFloor'); await n.until("n.phase === 'mapChoice'", 30000)
     await n.go('toTown'); await n.until("n.location === 'town' && !n.tp && n.gate == null", 40000)
-    await n.pg.wait_for_timeout(1200); await n.go('showRpg'); await n.pg.wait_for_timeout(1500); await n.go('runCardOk')
+    await n.pg.wait_for_timeout(1200); await n.go('showRpg'); await n.until('!!n.runCard', 8000); await n.pg.wait_for_timeout(500)
+    for _ in range(10):
+        await n.go('runCardOk'); await n.pg.wait_for_timeout(400)
+        if not await n.ev('!!n.runCard'): break
     await n.ev("(function(){ for (let i = 0; i < 2; i++) { const it = g.bag.find(e=>e.kind==='item'); if (it) break; } if (!g.bag.some(e=>e.kind==='item')) { L.dbg && 0 } g.bag.forEach(e=>{ if (e.kind==='item') e.item.identified = true }); return 0 })()")
     ok = await n.until("(L.tut.cur()||{}).id === 'auction'", 15000)
+    if not ok: print('     auction state:', await n.ev("JSON.stringify({cur:(L.tut.cur()||{}).id, blk:L.tut.blocked(), q:L.tut.queue.map(q=>q.id), mon:n.monitor, svc:n.svc, card:!!n.runCard, items:g.bag.filter(e=>e.kind==='item').map(e=>e.item.identified), pre:n.preMenu, loc:n.location, spots:L.tut.hits().live.filter(h=>h.act==='townSpot').map(h=>h.arg), banked:L.tut.banked('auction')})"))
     check(ok, 'the town: the auction step (an identified item in the bag)')
     await n.pg.wait_for_timeout(400); await n.shot('auction')
     check(await n.click_spot('auction'), 'it rings the Auction House'); await n.pg.wait_for_timeout(500)
