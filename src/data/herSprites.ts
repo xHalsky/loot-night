@@ -64,7 +64,10 @@ const LEAN_FILE: Partial<Record<LeanSet, Partial<Record<LeanFrame, string>>>> = 
 };
 export const leanSpriteId = (a: LeanSet, f: LeanFrame) => `her_lean_${a}_${LEAN_FILE[a]?.[f] ?? f}`;
 /** Every lean file (a file several frames share is listed once). */
-export const LEAN_FILES = [...new Set(LEAN_SETS.flatMap(a => LEAN_FRAMES.map(f => leanSpriteId(a, f))))];
+/** Yoga's six poses (watching her H3, batch 5): the extra frames (her_lean_yoga_<frame>), shown only when all of them are there;
+ *  without them yoga keeps its three stages and one tell. */
+export const YOGA_EXTRA = ['warrior', 'dog', 'bridge', 'tell_warrior', 'tell_dog', 'tell_sit', 'tell_bridge', 'tell_lie'] as const;
+export const LEAN_FILES = [...new Set([...LEAN_SETS.flatMap(a => LEAN_FRAMES.map(f => leanSpriteId(a, f))), ...YOGA_EXTRA.map(f => `her_lean_yoga_${f}`)])];
 /** Her bedtime bathroom slot (the rules' `mask` activity): each night shows the sheet mask or the routine at the mirror (batch 3's
  *  decision, built 0.259.0). View only: a hash of the night and the save's own evening dice, never the game's stream, written nowhere,
  *  so a reload shows the same and the seeded sims can't move. */
@@ -89,6 +92,13 @@ export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'a
   her_lean_couch_1: [13, 26, 'couch'], her_lean_couch_2: [8, 15, 'couch'], her_lean_couch_3: [28, 59, 'couch'], her_lean_couch_spotted: [10, 22, 'couch'],
   her_lean_couch_focus: [32, 41, 'couch'],
   her_lean_yoga_tell: [32, 159, 'floor'], her_lean_couch_tell: [9, 40, 'couch'],
+  // batch 5 (watching her H3, #480): yoga's poses 2, 3 and 5 and a tell for each pose; 'floor' at her hips' column on the mat's row, so a
+  // tell sits where its pose does (the dog and the bridge by their feet, at the picture's right edge)
+  her_lean_yoga_warrior: [79, 135, 'floor'], her_lean_yoga_tell_warrior: [47, 150, 'floor'],
+  her_lean_yoga_dog: [83, 88, 'floor'], her_lean_yoga_tell_dog: [84, 93, 'floor'],
+  her_lean_yoga_tell_sit: [80, 70, 'floor'],
+  her_lean_yoga_bridge: [77, 55, 'floor'], her_lean_yoga_tell_bridge: [68, 55, 'floor'],
+  her_lean_yoga_tell_lie: [74, 32, 'floor'],
   her_lean_kitchen_1: [141, 672, 'floor'], her_lean_kitchen_2: [107, 749, 'floor'], her_lean_kitchen_3: [97, 680, 'floor'],
   her_lean_kitchen_tell: [100, 667, 'floor'], her_lean_kitchen_spotted: [100, 671, 'floor'], her_lean_kitchen_focus: [239, 515, 'head'],
   her_lean_mask_1: [40, 167, 'floor'], her_lean_mask_2: [24, 167, 'floor'], her_lean_mask_3: [22, 167, 'floor'],

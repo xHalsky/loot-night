@@ -65,6 +65,14 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
     id: `her_lean_${n}`, what: `AI PLACEHOLDER: her lean view, ${w} (0.259.0; tools/art/her_lean_pass.py, her shared 24 colours)`,
     fallback: n.startsWith('bath') ? 'the lean rig (render/page/lean.js)' : n.startsWith('mirror_her') ? "the rig's reflection (render/page/lean.js mirrorMask)" : 'the sheet mask sprites, else the lean rig',
     placeholder: `src/assets/her/placeholder/her_lean_${n}.png`, own: `src/assets/her/own/her_lean_${n}.png` })),
+  // batch 5 (watching her H3, #480; GF_batch_5.zip, green-screen JPEGs keyed by tools/art/key_green.py): yoga's poses 2, 3 and 5 and the
+  // tell of each pose but the first
+  ...([['warrior', 'yoga, pose 2 (warrior)'], ['dog', 'yoga, pose 3 (downward dog)'], ['bridge', 'yoga, pose 5 (bridge)'],
+    ['tell_warrior', 'yoga, the warrior\'s tell'], ['tell_dog', 'yoga, the downward dog\'s tell'], ['tell_sit', 'yoga, the seated reach\'s tell'],
+    ['tell_bridge', 'yoga, the bridge\'s tell'], ['tell_lie', 'yoga, lying flat\'s tell']] as const).map(([n, w]) => ({
+    id: `her_lean_yoga_${n}`, what: `AI PLACEHOLDER: her lean view, ${w} (watching her H3; tools/art/her_lean_pass.py, her shared 24 colours)`,
+    fallback: "yoga's three stages and one tell (her_lean_yoga_1 to 3, _tell), else the lean rig",
+    placeholder: `src/assets/her/placeholder/her_lean_yoga_${n}.png`, own: `src/assets/her/own/her_lean_yoga_${n}.png` })),
   { id: 'her_leaving', what: 'AI PLACEHOLDER: her doorway sprite, leaving: her back, a wave (0.255.0; 106 x 159, her shared 24 colours)', fallback: 'none: she goes as before (the code-drawn her shows no leaving pose)',
     placeholder: 'src/assets/her/placeholder/her_leaving.png', own: 'src/assets/her/own/her_leaving.png' },
   // her hallway sprites (0.241.0, #342): far 79 px, near and caught 141 px on one canvas, her shared 24 colours

@@ -549,7 +549,10 @@ function drawLean(o) {
   for (const h of place) {
     if (h.leg) { if (!art) bathLeg(C, xl, xr); continue; }   // the bath picture has her leg
     if (h.refl && o.refl) { leanSpriteRefl(o.focus ? o.refl.focus : o.refl, C, h.at, xl, xr, mirror === 'fog'); continue; }
-    if (art) { leanSprite(art[o.focus ? 'focus' : o.look === 'sees' ? 'spotted' : o.look === 'tell' ? 'tell' : String(o.stage + 1)], C, h.at, xl, xr); continue; }   // her tell its own picture (0.240.0)
+    if (art) {   // her tell its own picture (0.240.0); yoga's six poses, each with its own tell (watching her H3), when the set has them
+      const k = o.focus ? 'focus' : o.look === 'sees' ? 'spotted' : o.look === 'tell' ? (o.poseTell && art[o.poseTell] ? o.poseTell : 'tell') : (o.poseKey && art[o.poseKey] ? o.poseKey : String(o.stage + 1));
+      leanSprite(art[k], C, h.at, xl, xr); continue;
+    }
     let [px, py, pz] = h.at; const refl = !!h.refl; if (refl) py = 2 * MIRROR.y - py;
     const pr = camProj(C, px, py, pz); if (pr.d <= 1) continue;
     const Hpx = C.f * 30 / pr.d;

@@ -18,6 +18,8 @@ import { toastAs } from '../core/fx';
 const toast = toastAs('HER');
 import { sfx } from '../ui/audio';
 import { noiseAdd } from './noise';
+import { herStageAt, LEAN_PICTURE, YOGA_POSE_FRAME, YOGA_POSE_TELL } from '../data/herStages';
+import { bedRoutine } from '../data/herSprites';
 
 
 /** What the lean shows of her: the page's activity names (lean.js leanScene and herPlace). */
@@ -34,11 +36,24 @@ export function leanAct(): string {
     default: return 'none';
   }
 }
-/** Her timer's stage: just started, about halfway, the last stretch. */
+/** Her activity's stage table (watching her H3): the activity, or the routine at the mirror on its nights (the `mask` slot). */
+export function herStageSet(): string {
+  const a = N().apt;
+  if (a.activity === 'mask') return ((globalThis as { __lnBed?: string }).__lnBed ?? bedRoutine(S.g.day ?? 0, S.g.evening?.seed ?? 0)) === 'mirror' ? 'mirror' : 'mask';
+  return a.activity;
+}
+/** Her stage now (data/herStages.ts): from her timer, no dice. The end cue is the last index. */
+export const herStage = () => { const a = N().apt; return herStageAt(herStageSet(), a.t, a.dur || a.t || 1); };
+/** The lean's picture (0 1 2) for her stage (H3: the kettle's three by its boil, the couch's bowl by the show, yoga by its pose);
+ *  an activity without a table: just started, about halfway, the last stretch, as before. */
 export function leanStage(): number {
-  const a = N().apt, dur = a.dur || a.t || 1, left = clamp(a.t / dur, 0, 1);
+  const a = N().apt, map = LEAN_PICTURE[herStageSet()];
+  if (map) return map[Math.min(herStage(), map.length - 1)];
+  const dur = a.dur || a.t || 1, left = clamp(a.t / dur, 0, 1);
   return left > 0.66 ? 0 : left > 0.25 && a.t > 15 ? 1 : 2;
 }
+/** Yoga's pose (0..5, watching her H3): six equal stages, the last held through the credits; null for any other activity. */
+export const leanPose = (): number | null => (N().apt.activity === 'yoga' ? Math.min(5, herStage()) : null);
 /** She can glance at your door from where she is (she's in a room the lean reaches, doing her thing). */
 const canLook = () => ['yoga', 'couch', 'kitchen', 'bath', 'mask'].includes(leanAct());
 /** The lean's view of the hall mirror ($199, the Shop's Home tab): past the third stop. */
@@ -130,5 +145,6 @@ export function leanFocus(on: boolean) { const l = N()?.lean; if (l) l.focus = o
 /** The lean's view for the renderer. */
 export function leanView(t: number) {
   const l = N().lean!;
-  return { act: leanAct(), stage: leanStage(), u: l.u, slit: l.slit, focus: l.focus, mirror: leanMirror(), look: l.look, bar: l.bar, t, open: clamp(l.t / T.LEAN_OPEN_SEC, 0, 1) };
+  const pose = leanPose();
+  return { act: leanAct(), stage: leanStage(), poseKey: pose == null ? undefined : YOGA_POSE_FRAME[pose], poseTell: pose == null ? undefined : YOGA_POSE_TELL[pose], u: l.u, slit: l.slit, focus: l.focus, mirror: leanMirror(), look: l.look, bar: l.bar, t, open: clamp(l.t / T.LEAN_OPEN_SEC, 0, 1) };
 }

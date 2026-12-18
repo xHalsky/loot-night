@@ -29,6 +29,14 @@ Batch 4 (0.259.0, #366; lean_cut/ and bath_cut/ in GF_batch_4.zip):
     distance from the mirror stop, 650 x 30 / 143.4 = 136 px (2169 src px); mirror_her_focus: the focus lens, 1560 x 30 / 143.4 = 326 px
   bath_focus: 2.4 x bath_1 on the whole canvas (not cropped, so the foam's bottom edge stays the last row): 0.092 x 2.4 of bath_cut's
     1336 x 1507. bath_1 and bath_tell are the batch's own 123 x 139 pictures (0.092, one canvas), used as they are.
+Batch 5 (watching her H3, #480; GF_batch_5.zip, green-screen JPEGs keyed by tools/art/key_green.py first): yoga's six poses, each with
+  its own tell. Sized by her leg length, hip joint to heel along the leg, matched to the same landmarks measured on the built sprites
+  (yoga_tell 76 px standing, yoga_2 80, yoga_3 67), so each tell matches its pose's stage picture:
+  yoga_warrior 76 px over 830 src px; yoga_tell_warrior (yoga_warrior_curious) 76 / 1080
+  yoga_dog (yoga_downward_dog) 76 / 1141; yoga_tell_dog (yoga_downward_dog_curious) 76 / 931
+  yoga_bridge 76 / 1200 (thigh and shin); yoga_tell_bridge (yoga_bridge_curious) 76 / 981
+  yoga_tell_sit (yoga_sitting_curious; pose 4 is yoga_2): heel to seat 80 / 1621; yoga_tell_lie (yoga_laying_curious; pose 6 is yoga_3): 67 / 977
+   python3 tools/art/her_lean_pass.py --only yoga_warrior,yoga_dog,yoga_bridge,yoga_tell_ <batch 5's keyed folder>
    python3 tools/art/her_lean_pass.py <batch 1's lean_cutouts_fullres> <batch 2's lean_cut>   (writes src/assets/her/placeholder/her_lean_*.png;
    a cutout is looked for in each folder in turn)
    python3 tools/art/her_lean_pass.py --only mirror_,bath_focus <batch 4's lean_cut> <batch 4's bath_cut>   (only the names starting so)"""
@@ -46,8 +54,12 @@ SIZE = {'yoga_1': H / 1853, 'yoga_spotted': H / 2107, 'yoga_2': H / 3130, 'yoga_
         'mask_1': 168 / 2159, 'mask_2': 168 / 2081, 'mask_3': 168 / 2081, 'mask_tell': 168 / 2107, 'mask_spotted': 168 / 2081,
         'mask_focus': 2.4 * 168 / 2081 / 2.75,
         'mirror_brush': 205 / 2148, 'mirror_creme': 205 / 2148, 'mirror_bun': 205 / 2195, 'mirror_tell': 205 / 2133, 'mirror_spotted': 205 / 2133,
-        'mirror_focus': 2.4 * 205 / 2148, 'mirror_her': 136 / 2169, 'mirror_her_focus': 326 / 2169, 'bath_focus': 2.4 * 0.092}
-SRC = {'mirror_focus': 'mirror_creme', 'mirror_her_focus': 'mirror_her', 'bath_focus': 'bath_1'}   # a focus cut from another picture's cutout
+        'mirror_focus': 2.4 * 205 / 2148, 'mirror_her': 136 / 2169, 'mirror_her_focus': 326 / 2169, 'bath_focus': 2.4 * 0.092,
+        'yoga_warrior': 76 / 830, 'yoga_tell_warrior': 76 / 1080, 'yoga_dog': 76 / 1141, 'yoga_tell_dog': 76 / 931,
+        'yoga_bridge': 76 / 1200, 'yoga_tell_bridge': 76 / 981, 'yoga_tell_sit': 80 / 1621, 'yoga_tell_lie': 67 / 977}
+SRC = {'mirror_focus': 'mirror_creme', 'mirror_her_focus': 'mirror_her', 'bath_focus': 'bath_1',
+       'yoga_tell_warrior': 'yoga_warrior_curious', 'yoga_dog': 'yoga_downward_dog', 'yoga_tell_dog': 'yoga_downward_dog_curious',
+       'yoga_tell_bridge': 'yoga_bridge_curious', 'yoga_tell_sit': 'yoga_sitting_curious', 'yoga_tell_lie': 'yoga_laying_curious'}   # a focus cut from another picture's cutout
 KEEP_ROWS = {'mirror_focus': 340}   # the close-up cut at the bottom ('frame')
 WHOLE = {'bath_focus'}   # the canvas kept whole (not cropped to her): the foam's bottom edge is its last row
 

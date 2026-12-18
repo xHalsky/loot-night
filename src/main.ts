@@ -122,7 +122,7 @@ import { cliffScreenView } from './render/cliffView';
 import { setEquipFx } from './systems/bag';
 import { equipFxNote, equipFxs, setEquipFxClock } from './render/equipFx';
 import { HER_SPRITE_IDS } from './config/placeholders';
-import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, LEAN_REFL, leanSpriteId, bedRoutine, LAP_BACK, type LeanSet } from './data/herSprites';
+import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, LEAN_REFL, leanSpriteId, bedRoutine, LAP_BACK, YOGA_EXTRA, type LeanSet } from './data/herSprites';
 import { MORNING_ART, CAUGHT_ART, CAUGHT_RUNGS, caughtArtFor, SELFIE_ART, TOWEL_ART, WINE_ART, STAR_ART, CUDDLE_ART, type CuddleFace } from './data/sceneArt';
 /** A morning's picture, if it has one loaded (own/ or the playtests' placeholder); null: the code-drawn CG. */
 const morningPic = (scene: string) => { const a = MORNING_ART[scene], img = a ? stillImage(a.id) : null; return img && a ? { img, side: a.summary } : null; };
@@ -1004,7 +1004,10 @@ function leanRefl(act: string) {
 function leanSet(act: string) {
   const set = (LEAN_SETS as readonly string[]).includes(act) ? LEAN_FRAMES.map(f => leanSpriteId(act as LeanSet, f)) : null;
   if (!set || !allLoaded(set)) return null;
-  return Object.fromEntries(LEAN_FRAMES.map((f, i) => { const [ax, ay, mode] = LEAN_ANCHOR[set[i]]; return [f, { img: stillImage(set[i]), ax, ay, mode }]; }));
+  const out: Record<string, { img: ReturnType<typeof stillImage>; ax: number; ay: number; mode: string }> = Object.fromEntries(LEAN_FRAMES.map((f, i) => { const [ax, ay, mode] = LEAN_ANCHOR[set[i]]; return [f, { img: stillImage(set[i]), ax, ay, mode }]; }));
+  const extra = act === 'yoga' ? YOGA_EXTRA.map(f => `her_lean_yoga_${f}`) : [];   // yoga's six poses (H3): all or none
+  if (extra.length && allLoaded(extra)) YOGA_EXTRA.forEach((f, i) => { const [ax, ay, mode] = LEAN_ANCHOR[extra[i]]; out[f] = { img: stillImage(extra[i]), ax, ay, mode }; });
+  return out;
 }
 /** Her voice on the desk (0.264.0): the blip for each letter of what she types (her question in her window, or her bubble), whether or not her panel
  *  was redrawn this frame; the panel redraws when a letter came in. The headset on: silent. The murmur is the rules' (systems/herType.ts). */
