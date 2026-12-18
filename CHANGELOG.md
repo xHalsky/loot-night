@@ -3,6 +3,33 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.343.0 (2026-12-18)
+
+Watching her, H4: the lean's cost (#481; spec §5, §6). **Paweł decided** (15:08): A, spotted, she comes to check; B, the door creaks
+into the Noise bar. Gameplay. The Noise rework (0.318.0 to 0.324.0) is on `main` since 0.335.1, so B has its bar and chips.
+- **A.** When the red bar fills: her bubble "Enjoying the view?", the lean ends and the door shuts, then she walks over: a peek from the
+  room she's in (H2's near or far), never a fake-out or a look-only visit; Excel up passes, the game up is a catch. Her doorway line
+  is a new cause of N4's first line: "Saw you peeking. Working hard?" / "Hi, spy." / "Done staring? Show me your report." (the design
+  chat's start words). The spotted reward is gone (`LEAN_SPOT_GOODWILL`, `_GW`, `_MOOD` retired). Never in Monday's scripted first
+  lean (it never spots) and never while the first Monday's turn holds her. The playtest log writes `spotted`.
+- **B.** The slit opening (the turn finished) adds `LEAN_OPEN_NOISE` 5 x her hearing now to her Noise bar, with a chip at your door and a
+  slower creak, from Tuesday (Noise's night; Monday nothing, no chip, no sound). A hold let go during the turn makes none. The wheel's
+  two-notch creak stays.
+- Monday's `lean3` gains his thought: "(If she sees me, she'll come and check.)" (start words).
+- Found by the lean bot and fixed here: as she set out, the door's crack (still closing) saw her in the hallway, and `peek.ts` rushed
+  her over as a hallway sighting (Mood +73, 1.2 s to the door). Spotted now shuts the door at once.
+- Seeded sims (good and idle, seeds 1 to 3, the 3-night runs; the week DAY 0 to 6): byte for byte the same as 0.342.0 (no bot leans).
+- **The lean bot** (`test/sim.ts`, `LEAN=careless|watch`, `LEANHOLD` 12, every 40 s, while she's where the lean shows), the week, seeds
+  1 to 3, 0.342.0 against 0.343.0. *careless* (never lets go at her tell): spotted 61 to 50 times; each spotted visit walked over and
+  the bot (instant) hid in time, 0 caught on them; catches 7 to 10 in all; Goodwill at the night's end summed 819 to 616 (the +10s
+  gone); stars 38 to 37; depth 90 to 92. *watch* (lets go at the tell): never spotted; catches 4 to 6, Goodwill 935 to 850, stars 50 to
+  48 (the creaks bring her sooner); depth 100 to 102.
+- **Flag (a rule question for Paweł):** a spotted visit he hides from is a plain peek pass (Mood -5), so being seen costs only a slow
+  hand; the bots can't judge that. Option: no pass Mood on a spotted visit. Not changed.
+- `test/lean.ts`: spotted gives nothing and sends her (near and far); the creak's Noise by her room on Tuesday, none on Monday, none in
+  the turn. `test/leancost.py` (Chrome, x2 and x3, the real mouse on the door): the creak's chip, her line, her near walk, the spotted
+  door line, no Goodwill; Monday nothing. Stills `test/shots/leancost/`.
+
 ## 0.342.0 (2026-12-18)
 
 Watching her, H3: her activities in stages, sound and picture (#480; spec §4, §6, §7; `docs/design/watch-her.md`). **Paweł decided**

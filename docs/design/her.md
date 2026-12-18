@@ -192,9 +192,12 @@ all of them), pre-dithering the painting (resampling breaks a checker), new colo
 (`SPOT_TELL_SEC` 0.5: she pauses, her head turns; the eye over the slit half opens, blinking), then she looks for
 `LEAN_LOOK_SEC` (1.6 s) and the red bar fills: `LEAN_SPOT_RATE` (0.45) a second x1 at a 24 px slit to x2.5 at 160, x1.5
 in the closer framing, x2 when she's in the mirror (it works both ways); it drains while she's busy. Let go during her
-tell and nothing fills. Full: "Enjoying the view?" Never a catch (she sees you, not the game): Goodwill 40+, she blushes
-(Goodwill +10); below, she teases (Mood +5); either way you let go. In the hallway or on her way, the glance's old
-rule stands (she sees you fast and comes over). Spying pays no Goodwill.
+tell and nothing fills. Full: "Enjoying the view?", you let go (the door shuts), and **she comes to check** (watching her
+H4, 0.343.0, [watch-her.md](watch-her.md)): a peek walking from the room she's in, near or far, never a fake-out, her doorway
+line one of the spotted ones ("Hi, spy."). Excel up is a pass, the game up a catch. Never in Monday's scripted first lean. Being
+seen pays nothing (it was Goodwill +10 at 40+, else Mood +5). **The slit opening creaks** into her Noise bar, from Tuesday:
+`LEAN_OPEN_NOISE` (5) x her hearing now, a chip at your door; a hold let go during the turn makes none. In the hallway or on her
+way, the glance's old rule stands (she sees you fast and comes over). Spying pays no Goodwill.
 
 **The hall mirror** ($199, the Shop's Home tab; furniture, no battery): past stop 3 it shows round the corner into the
 bathroom (her at the basin in her sheet mask) and the bedroom; her shower or bath steam fogs it to her outline, clearing

@@ -110,6 +110,14 @@ export function startVisit(woken = false, kind?: VisitKind) {
 }
 export const visitSooner = () => sendHerSoon();
 export const triggerVisitNow = (kind?: VisitKind) => startVisit(false, kind);
+/** She saw you leaning in (watching her H4, A): a peek from the room she's in (near or far), never a fake-out, never only a look. */
+export function spottedVisit() {
+  const v = N().visit;
+  if (v.stage !== 'idle' || turnHolds()) return;
+  startVisit(false, 'peek');
+  if (v.stage === 'idle') return;
+  v.cause = 'spotted'; v.lean = false; v.fake = false;
+}
 
 /** Footstep tempo and the hallway cue sound per visit type. */
 function telegraphSounds(dt: number) {
@@ -181,9 +189,9 @@ export function updateVisits(dt: number) {
   }
 }
 
-const doorN = { soon: 0, full: 0, own: 0 };
+const doorN = { soon: 0, full: 0, own: 0, spotted: 0 };
 /** Her first line at your door by why she came (N4): walks its pool in order, so never the same twice in a row; no dice. */
-export function doorFirst(cause: 'soon' | 'full' | 'own'): string {
+export function doorFirst(cause: 'soon' | 'full' | 'own' | 'spotted'): string {
   const pool = DOOR_FIRST[cause];
   return pool[doorN[cause]++ % pool.length];
 }

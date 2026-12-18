@@ -69,7 +69,7 @@ function middle(hover: string) {
       marks: [T.WAKE_TEXT / 100], barLabels: [[T.WAKE_TEXT / 100, 'texts you'], [1, 'gets up']] as [number, string][], barTip: 'wake' } };
   }
   if (v.stage === 'idle' && firstNight() && n.apt.cued && !n.headset && END_HINT[n.apt.activity]) { label = 'listen'; body = END_HINT[n.apt.activity]; tone = 'warn'; }   // first night: name the tell
-  if (n.leanSpotted && v.stage === 'idle') return { win: { label: 'HER', pink: true, line: n.leanSpotted.good ? '"Enjoying the view?" She blushes and turns back.' : '"Enjoying the view, creep?"' } };   // she saw you leaning in (#77)
+  if (n.leanSpotted && v.stage === 'idle') return { win: { label: 'HER', pink: true, line: '"Enjoying the view?"' } };   // she saw you leaning in (#77)
   if (v.kind === 'tease') return teaseWin();   // she wants you (#85, #89)
   if (n.turn?.stage === 'ask' || n.turn?.stage === 'reply') return turnWin();   // the first Monday's turn (#272): "You said one hour.", then her reply in the same window (P4)
   if (v.stage === 'idle' && n.herAsk) return askWin();       // "Babe, towel!", "Babe, bring my wine?" (#93, #88)

@@ -224,7 +224,9 @@ export const T = {
   LEAN_FOCUS_SPOT: 1.5, MIRROR_SPOT: 2,   // the closer framing; in the mirror (it works both ways)
   LEAN_SPOT_DECAY: 0.25,          // the bar drains this fast while she's busy
   LEAN_FIRST_SAFE_SEC: 6,         // the first lean ever: no tell this soon
-  LEAN_SPOT_GOODWILL: 40, LEAN_SPOT_GW: 10, LEAN_SPOT_MOOD: 5,   // spotted: "Enjoying the view?" flustered (Goodwill 40+: +10) or teasing (Mood +5); never a catch
+  // spotted (watching her H4, #481): "Enjoying the view?", then she comes to check, a peek from the room she's in (near or far);
+  // the reward is gone (it was Goodwill +10 at 40+, else Mood +5). The slit opening creaks into her Noise bar, from Tuesday:
+  LEAN_OPEN_NOISE: 5,             // x her hearing now (next door x2: +10; far x0.5: +2.5); a chip at your door
   MIRROR_DEFOG_SEC: 20,           // the hall mirror clears this long after her steam
   MASK_BEFORE_BED_MIN: 45,        // the sheet mask: once, in the last this-many minutes before she goes to bed
   LEAN_CHANCE: 0.25, LEAN_MOOD: -2,      // a visit where she only leans on the frame and looks

@@ -129,7 +129,7 @@ export interface VisitState {
   stage: VisitStage; t: number; nextAt: number; fake: boolean; checked: boolean; result: string; from?: string; lean?: boolean;
   safe?: boolean;   // the night's first chance (the week, #56): a catch on it is let go
   woke?: boolean;   // she got up because you woke her (her wake-up keeps its own opening, N4)
-  cause?: 'soon' | 'full' | 'own';   // why she came (the Noise rework, #445): past the mark, full, or her own visit (a peek's first line names it, N4)
+  cause?: 'soon' | 'full' | 'own' | 'spotted';   // why she came (the Noise rework, #445): past the mark, full, or her own visit (a peek's first line names it, N4); spotted: she saw you peeking (H4)
   bed?: boolean; looked?: number; gw?: number; esc?: boolean;   // the tease (#85): come to bed (#89), seconds you looked, Goodwill it paid, escalated
   ask?: 'towel' | 'wine';   // she came to get it herself (#93, #88)
   feet?: string;            // what's on her feet on this walk (#90): her footsteps

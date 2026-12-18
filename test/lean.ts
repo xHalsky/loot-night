@@ -55,13 +55,26 @@ const bar = (slit: number, focus = false) => {
 const narrow = bar(24);
 ok(!!narrow.lean && narrow.lean.bar > 0.6 && narrow.lean.bar < 1, `24 px: she looks ${T.LEAN_LOOK_SEC} s, the bar to ${narrow.lean?.bar.toFixed(2)}: not seen`);
 const wide = bar(160);
-ok(!wide.lean && !!wide.sp && wide.m === T.LEAN_SPOT_MOOD, `160 px: spotted, "Enjoying the view, creep?" (Mood +${T.LEAN_SPOT_MOOD}), the lean ends`);
+ok(!wide.lean && !!wide.sp && wide.m === 0 && wide.g === 0, '160 px: spotted, "Enjoying the view?", the lean ends; no reward (H4)');
+ok(N().visit.stage === 'hall' && N().visit.cause === 'spotted' && N().visit.kind === 'peek' && !N().visit.fake && !N().visit.lean && !!N().visit.near, 'H4 (A): she comes to check: a peek from the living room (near: the hallway first), never a fake-out');
 ok(N().catches === 0, 'never a catch');
 S.g = initialState();
 const focus = bar(24, true); ok(!focus.lean, 'the closer framing: x1.5, spotted at 24 px');
 // Goodwill 40+: flustered
 n = night(1); yoga(); S.g.goodwill = 50; S.g.tipsSeen.push('lean:first', 'coach:tell'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.slit = 160; n.lean!.lookT = 0.01;
-run(T.SPOT_TELL_SEC + T.LEAN_LOOK_SEC); ok(!!n.leanSpotted?.good && S.g.goodwill >= 50 + T.LEAN_SPOT_GW - 1, `Goodwill 50: she blushes, Goodwill +${T.LEAN_SPOT_GW}`);
+run(T.SPOT_TELL_SEC + T.LEAN_LOOK_SEC); ok(!!n.leanSpotted && S.g.goodwill === 50, 'Goodwill 50: spotted, no Goodwill either (H4)');
+// H4 (A) from far: the mirror routine in the bathroom, a far walk
+n = night(1); { const a = n.apt; a.activity = 'mask'; a.room = 'bathroom'; a.t = 60; a.dur = 70; a.moving = 0; }
+S.g.tipsSeen.push('lean:first', 'coach:tell'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.slit = 160; n.lean!.lookT = 0.01; run(T.SPOT_TELL_SEC + T.LEAN_LOOK_SEC + 0.6);
+ok(n.visit.stage === 'far' && n.visit.cause === 'spotted' && !n.visit.near, 'H4 (A): spotted at the sheet mask: she walks from the bathroom (far)');
+// H4 (B): the slit opening creaks into her Noise bar, from Tuesday; never on Monday; a glance let go in the turn: nothing
+for (const [day, room, act] of [[1, 'living', 'yoga'], [1, 'bathroom', 'mask'], [0, 'living', 'yoga']] as const) {
+  n = night(day); n.apt.activity = act; n.apt.room = room; n.apt.t = 60; n.apt.dur = 70; n.apt.moving = 0; n.apt.asleep = false; n.noise = 0; S.g.tipsSeen.push('lean:first');
+  n.peeking = true; run(T.LEAN_DELAY - 0.2); const early = n.noise; n.peeking = false; run(0.1);
+  n.peeking = true; run(T.LEAN_DELAY + 0.05); const want = day === 0 ? 0 : T.LEAN_OPEN_NOISE * T.HEAR_DISTANCE[ROOM_DISTANCE[room]] * (T.HEAR_MASK[act] ?? 1);
+  ok(early === 0 && Math.abs(n.noise - want) < 1e-6, `H4 (B): ${day ? 'Tuesday' : 'Monday'}, ${act}: the turn let go early adds nothing; the slit opening adds ${want.toFixed(2)} (${n.noise.toFixed(2)})`);
+  n.peeking = false; run(0.1);
+}
 // where she can't see your door, no glances
 n = night(1); const a = n.apt; a.activity = 'shower'; a.room = 'bathroom'; a.t = 80; a.moving = 0; S.g.tipsSeen.push('lean:first'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.lookT = 0.01;
 run(5); ok(leanAct() === 'shut' && n.lean!.look === 'busy' && n.lean!.bar === 0, 'the shower: the door shut, she never looks');

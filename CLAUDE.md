@@ -46,6 +46,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/herstages.py        # her activities in stages (H3) in Chrome: every activity's stages in order, each stage's loop and one-shot in the sound log, the end cues (the kettle's tea and cocoa, the phone's two lines), the shut door's low-pass
     python3 test/yogaposes.py        # yoga's six poses and six tells (H3, batch 5) in the lean at x2 and x3: 1:1 in her 24, flat blocks; the TV's four stages; stills test/shots/yoga/ (YU=0.57 for the whole mat)
     python3 tools/art/key_green.py <jpgs> <out>  # a green-screen batch keyed to cutouts (batch 5) before her_lean_pass.py
+    python3 test/leancost.py         # the lean's cost (H4) in Chrome at x2 and x3, the real mouse on the door: the slit opening's creak into her Noise bar from Tuesday (a chip at the door), none in the turn or on Monday; spotted: her line, her walk (near), her spotted door line, no Goodwill; stills test/shots/leancost/
+    LEAN=careless LEANHOLD=12 npx tsx test/sim.ts good  # the good bot also leans in to watch her (careless: ignores her tell; watch: lets go at it; LEANEVERY s apart): leanBouts, leanSpots in its JSON
     npx tsx test/noise.ts            # Noise she heard (#445): her hearing, the drain, empty at the door, the marks, calms, asleep, the turn
     python3 test/noisechips.py       # Noise chips and his shout in Chrome (#447): each anchor, the bubble, its chip, +0 lilac, never over her, her 16 only
     python3 test/ear.py              # the ear on her Noise row in Chrome (#452): 0 to 3 waves at each of her activities, the colours, blank asleep, the tooltip's words, the hit over the row's; stills of the colour pick (test/shots/ear/)

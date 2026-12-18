@@ -679,6 +679,7 @@ export const sfx = {
   herMurmur(k: number) { play('her_ask', { bus: 'loud', variant: k }); },
   babe(k: number, _room?: Room) { play('babe', { bus: 'apt', variant: k }) || tone(520, 0.3, 'sine', 0.05, 0, 600, 'apt'); },
   creak() { play('creak', { bus: 'room' }) || tone(140, 0.4, 'sawtooth', 0.04, 0, 210, 'room'); },   // your door
+  doorOpen() { play('creak', { bus: 'room', rate: 0.8, vol: 0.8 }) || tone(120, 0.5, 'sawtooth', 0.03, 0, 170, 'room'); },   // the slit opening (H4): the Kenney creak, slower
   bark() { if (!play('bark', { bus: 'room' })) { tone(420, 0.09, 'sawtooth', 0.14, 0, 300, 'room'); tone(380, 0.12, 'sawtooth', 0.14, 0.14, 260, 'room'); } },   // the dog is at your desk
   whine() { play('whine', { bus: 'room', jitter: 0.05 }) || tone(900, 0.5, 'sine', 0.06, 0, 1300, 'room'); },
 

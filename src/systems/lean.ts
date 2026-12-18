@@ -14,10 +14,12 @@ import { addMood, moodTxt } from './meters';
 import { addGoodwill } from './goodwill';
 import { owns } from './shop';
 import { tut, tutCur, tutDid, banked } from './tutorial';
-import { toastAs } from '../core/fx';
+import { toastAs, say } from '../core/fx';
 const toast = toastAs('HER');
 import { sfx } from '../ui/audio';
 import { noiseAdd } from './noise';
+import { spottedVisit } from './visits';
+import { plog } from './plog';
 import { LEAN_PICTURE, YOGA_POSE_FRAME, YOGA_POSE_TELL } from '../data/herStages';
 import { herStage, herStageSet } from './apartment';
 
@@ -64,6 +66,7 @@ function start() {
   n.lean = { u, u0: u, to, drift: to === u ? -1 : 0, moved: 0, slit: T.LEAN_SLIT_START, focus: false, look: 'busy', lookT: rand(...T.LEAN_LOOK_GAP), bar: 0, notchAt: -9, t: 0, safe: first ? T.LEAN_FIRST_SAFE_SEC : 0, scripted: first };
   if (first) S.g.tipsSeen.push('lean:first');
   tutDid('lean1'); tut('lean2');   // leaning in: the door's Lesson is done (or banked, if he found it alone)
+  if (noiseAdd(T.LEAN_OPEN_NOISE, 'creak') > 0 || on('noise')) sfx.doorOpen();   // H4 (B): the slit opening creaks into her Noise bar, from Tuesday (noiseAdd: Noise's night); a glance let go in the turn never gets here
 }
 export function stopLean() { const n = N(); n.lean = null; n.leanHold = 0; }
 
@@ -104,12 +107,16 @@ export function spotMult(l: LeanState): number {
   return (T.LEAN_SPOT_MIN + (T.LEAN_SPOT_MAX - T.LEAN_SPOT_MIN) * k) * (l.focus ? T.LEAN_FOCUS_SPOT : 1) * (inMirror() ? T.MIRROR_SPOT : 1);
 }
 
+/** The red bar is full (watching her H4, A): her line, then she gets up and comes to check, a peek from the room she's in. No reward
+ *  (it was Goodwill or Mood). Never in the first lean's scripted stretch (it never spots: the scripted tell turns back). */
 function spotted() {
-  const n = N(), good = S.g.goodwill >= T.LEAN_SPOT_GOODWILL;
-  n.leanSpotted = { t: 3.5, good };
-  if (good) { addGoodwill(T.LEAN_SPOT_GW, 'she caught you looking'); toast('"Enjoying the view?" She blushes and turns back.', '#ff9ab8'); sfx.kiss(); }
-  else { addMood(T.LEAN_SPOT_MOOD, 'staring'); toast(`"Enjoying the view, creep?" ${moodTxt(T.LEAN_SPOT_MOOD)}.`, '#ffb07a'); sfx.bad(); }
+  const n = N(), scripted = !!n.lean?.scripted;
+  n.leanSpotted = { t: 3.5, good: true };
+  say('Enjoying the view?'); toast('"Enjoying the view?" She gets up.', '#ff9ab8'); sfx.kiss();   // her bubble: the window's line gives way to her walk at once
+  plog('spotted', { act: n.apt.activity, room: n.apt.room });
   n.peeking = false; stopLean();   // you let go of the door, red-faced
+  n.peek = 0; n.peekSus = 0;   // ...and it's shut: her walk over is the cost, not the hallway's crack (peek.ts) seeing you as she sets out
+  if (!scripted) spottedVisit();
 }
 
 // ---- input (main.ts) ----

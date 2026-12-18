@@ -120,3 +120,10 @@ coming for a while."). Monday's `lean3` gains "(If she sees me, she'll come and 
   sprites (yoga_tell 76 px, yoga_2 80, yoga_3 67), anchored at her hips on the mat; shown only when all eight files are there, else
   yoga's three stages and one tell. **Assumption, verify by ear:** the stage sounds' levels and how they overlap through the door (a
   review clip, clear and through a 550 Hz low-pass: `docs/review/watch-her/stages_*.mp3`).
+- **H4 (0.343.0, #481):** spotted: her bubble "Enjoying the view?", the lean ends and the door shuts (its crack must not see her set
+  out: `peek.ts` would rush her as a hallway sighting, Mood +73; found by the lean bot, fixed here), then `spottedVisit`: a peek from
+  her room, cause `spotted`, never a fake-out or a look-only visit; her doorway line from `DOOR_FIRST.spotted`. The reward is gone
+  (`LEAN_SPOT_*` retired). The creak: `noiseAdd(LEAN_OPEN_NOISE, 'creak')` as the lean starts (the turn finished), so Monday (no Noise)
+  adds nothing and shows no chip; the slower Kenney creak plays from Tuesday. Monday's `lean3` thought: "(If she sees me, she'll come
+  and check.)". The sims' bots never lean, so the default sims are byte for byte the same; `LEAN=careless|watch` measures it.
+  **Flag:** a spotted visit he hides from is a plain peek pass (Mood -5), so being seen costs only if he's slow.
