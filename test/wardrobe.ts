@@ -33,8 +33,8 @@ n = night(5); n.clock = 20 * 60 + 30; ok(L('tv').outfit === 'sweater', 'Saturday
 n.clock = 23 * 60 + 40; ok(L('phone').outfit === 'pajama' && L('tv').outfit === 'sweater', 'in the bedroom after 23:30: her pajama shorts');
 
 // --- her feet, her footsteps ---
-const walk = (from: string) => {
-  const n = night(5); n.clock = 22 * 60; n.apt.activity = from as never; n.apt.heard = null; n.apt.heardWhat = '';
+const walk = (from: string, room = 'bathroom') => {   // from a far room: the far stage plays (H2, #479: a near room skips it)
+  const n = night(5); n.clock = 22 * 60; n.apt.activity = from as never; n.apt.room = room as never; n.apt.heard = null; n.apt.heardWhat = '';
   triggerVisitNow('peek'); const t0 = n.visit.t, heard: string[] = [];
   for (let i = 0; i < 60 * 12 && n.visit.stage !== 'in'; i++) { const st = n.visit.stage; updateVisits(1 / 60); if (n.apt.heardWhat === 'STEPS' && !heard.includes(st)) heard.push(st); }
   return { t0, heard, feet: n.visit.feet };
@@ -43,6 +43,8 @@ const bare = walk('toilet'), slip = walk('tea'), sock = walk('tv');
 ok(bare.feet === 'bare' && bare.heard[0] === 'far', 'barefoot: heard from the start of her walk');
 ok(slip.feet === 'slippers' && Math.abs(slip.t0 - bare.t0 - T.SLIPPERS_EARLY_SEC) < 1e-9 && slip.heard[0] === 'far', `slippers: heard ${T.SLIPPERS_EARLY_SEC} s earlier`);
 ok(sock.feet === 'socks' && sock.heard[0] === 'hall', 'socks: heard only from the hallway (2 s later)');
+const nearSlip = walk('tea', 'kitchen');
+ok(nearSlip.heard[0] === 'hall' && !nearSlip.heard.includes('far') && Math.abs(nearSlip.t0 - (T.TELEGRAPH_SEC.hall - T.TELEGRAPH_SEC.handle + T.SLIPPERS_EARLY_SEC)) < 1e-9, 'near (H2): slippers from the kitchen start in the hallway, still early');
 
 // --- her gifts (#91) ---
 n = night(0); S.g.cash = 5000;

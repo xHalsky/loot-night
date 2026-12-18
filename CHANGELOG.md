@@ -27,6 +27,8 @@ Watching her, H2: near and far warnings (#479; spec `claude/loot-night-watch-her
 - `test/watchher.py` (Chrome, x2 and x3): the real Tab both ways 1.5 s (the switch's record and the wall clock); near walks from the
   kitchen, the living room and the hallway go hall, handle, in at about 3.0 s with her steps in the sound log; far from the bathroom
   and the bedroom about 5.0 s; the toggle off makes the kitchen a far walk; a near fake-out passes in the hall only.
+- `test/wardrobe.ts` walks her from the bathroom (far) for the footwear checks, and checks slippers from the kitchen: near starts in the
+  hallway, still early. `npm test` 99 of 99 (`goblin.ts` failed once under load, passes alone).
 
 ## 0.340.0 (2026-12-18)
 
