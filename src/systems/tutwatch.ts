@@ -90,7 +90,7 @@ tutTests({
   tease: { done: () => !!N().visit.result, valid: () => N().visit.kind === 'tease' && N().visit.stage === 'in' },
   // O2: were Pointers, done steps now
   zone: { mark: () => zoneMove.seq, done: c => zoneMove.seq > c.mark },
-  shop: { done: () => N().game?.kind === 'phone' && (N().game as { app?: string }).app === 'shop' },
+  shop: { done: () => (N().preMenu === 'phone' && N().phApp === 'shop') || (N().game?.kind === 'phone' && (N().game as { app?: string }).app === 'shop') },   // O6: the idle phone up on its Shop app (the ring covers the phone in hand, so the tap on the icon is on target)
   comebed: { done: () => !!N().visit.result, valid: () => { const v = N().visit; return v.kind === 'tease' && !!v.bed && v.stage === 'in' && !v.result; } },
   lap: { done: () => (N().visit.chat?.asked ?? 0) > 0, valid: () => onLap() },
   towel: { done: () => N().pre?.id === 'towel', valid: () => N().herAsk?.kind === 'towel' || N().pre?.id === 'towel' },

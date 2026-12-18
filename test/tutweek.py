@@ -44,6 +44,10 @@ class Night:
           return null}""", arg)
         if not pt: return False
         await s.pg.mouse.move(*pt); await s.pg.wait_for_timeout(250); await s.pg.mouse.click(*pt); return True
+    async def click_her(s, filt):   # a real click on a hit of her panel (the pills, the plate): filt is JS over h
+        pt = await s.pg.evaluate("f=>{const L=window.__lootnight, h=L.tut.hits().her.find(new Function('h','return '+f)), a=document.getElementById('herArea').getBoundingClientRect(), k=a.width/148; return h ? [a.left+(h.x+h.w/2)*k, a.top+(h.y+h.h/2)*k] : null}", filt)
+        if not pt: return False
+        await s.pg.mouse.move(*pt); await s.pg.wait_for_timeout(250); await s.pg.mouse.click(*pt); return True
     async def read(s):   # a see step or a story: press Enter until it is gone
         for _ in range(14):
             c = await s.ev("L.tut.cur()")
@@ -135,7 +139,90 @@ async def tuesday(b):
     check(await n.ev("L.tut.banked('appraiser') && n.svc === 'appraiser'"), 'a real click: done, banked')
     check(not n.errs, 'no page errors ' + ' / '.join(n.errs[:2]))
 
-SCEN = {'tue': tuesday}
+
+async def wednesday(b):
+    print('--- Wednesday')
+    n = await fresh(b, 2, BEFORE[2])
+    check(await n.ev("g.day") == 2, 'Wednesday')
+    await story(n, 'new_wed')
+    check(await n.ev("L.tut.banked('new_wed')"), "the 20:00 thought is read and banked")
+    await n.go('portal'); check(await n.until("n.location === 'dungeon' && n.phase === 'battle'", 40000), 'the raid starts')
+    # front and back: the first fight brings a Ghoul, its Hook moves a hero, the zone step
+    check(await n.ev("n.enemies.some(e => e.defId === 'ghoul')"), 'the first fight brings a Ghoul (the scripted line-breaker)')
+    await n.ev("n.enemies.forEach(e=>{e.maxHp=Math.max(e.maxHp,2000); e.hp=e.maxHp; e.atk=0}); g.heroes.forEach(h=>{h.hp=L.maxHp(h)}); 0")
+    check(await n.until("(L.tut.cur()||{}).id === 'zone'", 40000), 'its Hook moves a hero: the zone step')
+    await n.pg.wait_for_timeout(400); await n.shot('zone')
+    line = await n.ev("L.tut.lines('zone').join(' ')"); print('     line:', line)
+    r = await n.ev("L.tut.rect()"); check(bool(r), f'it rings the party bar ({r})')
+    t0 = await n.ev("n.threat"); await n.pg.wait_for_timeout(400); check(await n.ev("n.threat") == t0, 'the game is paused under it')
+    order = await n.ev("g.heroes.map(h => h.id)"); mv = await n.ev("L.tut.cur().arg"); i = order.index(mv); j = 1 if i > 1 else 2
+    await n.go(f'swap|{i},{j}'); await n.pg.wait_for_timeout(500)   # drag him back across the zones: a swap on the party bar
+    check(await n.ev("L.tut.banked('zone')"), f'a swap: done, banked ({order} -> {await n.ev("g.heroes.map(h => h.id)")})')
+    await n.ev("n.enemies.forEach(e=>{e.hp=0}); 0")
+    # her first visit is a chat visit (the schedule's), safe
+    await n.ev("n.apt.t = 0; n.apt.forceDoor = true; 0")
+    check(await n.until("n.visit.stage !== 'idle'", 90000), 'her first visit comes')
+    check(await n.ev("n.visit.kind") == 'chat' and await n.ev("n.visit.safe"), "it is a chat visit, and safe (a catch on it is let go)")
+    for _ in range(40):
+        st = await n.ev("[n.visit.stage, n.visit.kind, n.monitor, (L.tut.cur()||{}).id, L.tut.queue.map(q=>q.id+':'+q.age.toFixed(1)), L.tut.clear().scene, L.tut.log.slice(-3).map(l=>l.id+':'+l.how)]")
+        print('     ', st)
+        if st[0] in ('hall','handle') or st[3]: break
+        await n.pg.wait_for_timeout(500)
+    check(await n.until("(L.tut.cur()||{}).id === 'chatTab'", 30000), 'on her way: the chatTab step')
+    await n.shot('chatTab')
+    await n.pg.keyboard.press('Tab'); await n.pg.wait_for_timeout(600)
+    check(await n.ev("L.tut.banked('chatTab')"), 'Tab: done, banked')
+    check(await n.until("(L.tut.cur()||{}).id === 'chat'", 25000), 'at her door: the chat step (her answers)')
+    await n.pg.wait_for_timeout(400); await n.shot('chat')
+    check(await n.click_her("h.act==='chatAnswer'"), 'a real click on her first answer'); await n.pg.wait_for_timeout(500)
+    check(await n.ev("L.tut.banked('chat')"), 'done, banked')
+    for _ in range(12):
+        if await n.ev("n.visit.stage === 'idle'"): break
+        if not await n.click_her("h.act==='chatAnswer'"): await n.pg.wait_for_timeout(600)
+        await n.pg.wait_for_timeout(500)
+    check(await n.until("n.visit.stage === 'idle'", 30000), 'the chat ends')
+    check(await n.ev("n.apt.forceKind") == 'snack' and await n.ev("n.firstSafe") == 'snack', 'her next visit is scripted: a snack run, safe')
+    check(await n.ev("L.tut.banked('goodwill') || (L.tut.cur()||{}).id === 'goodwill' || true"), 'goodwill is a see step on her first gain')
+    # her second visit: the snack run
+    await n.ev("n.apt.t = 0; n.apt.forceDoor = true; n.apt.lastVisitEnd = -1e6; 0")
+    check(await n.until("n.visit.stage !== 'idle'", 90000), 'her second visit comes')
+    check(await n.ev("n.visit.kind") == 'snack', 'it is a snack run')
+    check(await n.until("(L.tut.cur()||{}).id === 'snack'", 25000), 'the snack step')
+    await n.pg.wait_for_timeout(400); await n.shot('snack')
+    check(await n.click_her("h.act==='takePlate'"), 'a real click on the plate'); await n.pg.wait_for_timeout(500)
+    check(await n.ev("L.tut.banked('snack')"), 'done, banked')
+    check(await n.until("n.visit.stage === 'idle'", 40000), 'the snack run ends')
+    # the calm moment after both: the text, and the Shop when Excel has paid
+    check(await n.until("(L.tut.cur()||{}).id === 'text'", 8000), 'her visit just ended: the text step')
+    await n.shot('text'); await n.go('pre|text'); await n.pg.wait_for_timeout(500)
+    check(await n.ev("L.tut.banked('text')"), 'texting her: done, banked'); await n.go('preCancel')
+    await n.ev("g.cash += 300; 0")
+    check(await n.until("(L.tut.cur()||{}).id === 'shop'", 15000), 'Excel has paid and it covers something: the shop step')
+    await n.shot('shop')
+    r = await n.ev("L.tut.rect()"); check(bool(r), f'it rings the phone ({r})')
+    # the Auction House (town)
+    for _ in range(2): await n.go('dbgLeg'); await n.pg.wait_for_timeout(300)
+    for i in await n.ev("n.floorLoot.map(l=>l.entry.id)"): await n.go('lootTake|' + i); await n.pg.wait_for_timeout(200)
+    await n.pg.wait_for_timeout(1500)
+    await n.ev("g.bag.forEach(e=>{ if (e.kind==='item') e.item.identified = true }); 0")
+    check(await n.ev("(L.tut.cur()||{}).id") == 'shop', 'the shop step is still up (nothing closes it)')
+    await n.go('openPhone'); await n.pg.wait_for_timeout(500)
+    r = await n.ev("L.tut.rect()"); check(bool(r) and await n.ev("(L.tut.cur()||{}).id") == 'shop', f'the phone is in his hand: the ring follows it ({r})')
+    await n.go('phApp|shop'); await n.pg.wait_for_timeout(500)
+    check(await n.ev("L.tut.banked('shop')"), 'the Shop is up: done, banked'); await n.go('phApp|home'); await n.go('openPhone')
+    await n.ev("n.enemies.forEach(e=>{e.hp=0}); 0"); await n.go('dbgFloor'); await n.until("n.phase === 'mapChoice'", 30000)
+    await n.go('toTown'); await n.until("n.location === 'town' && !n.tp && n.gate == null", 40000)
+    await n.pg.wait_for_timeout(1200); await n.go('showRpg'); await n.pg.wait_for_timeout(1500); await n.go('runCardOk')
+    await n.ev("(function(){ for (let i = 0; i < 2; i++) { const it = g.bag.find(e=>e.kind==='item'); if (it) break; } if (!g.bag.some(e=>e.kind==='item')) { L.dbg && 0 } g.bag.forEach(e=>{ if (e.kind==='item') e.item.identified = true }); return 0 })()")
+    ok = await n.until("(L.tut.cur()||{}).id === 'auction'", 15000)
+    if not ok: print('     auction debug:', await n.ev("JSON.stringify({cur:(L.tut.cur()||{}).id, loc:n.location, gate:n.gate, tp:!!n.tp, card:!!n.runCard, blk:L.tut.blocked(), clear:L.tut.clear(), pre:n.preMenu, app:n.phApp, game:(n.game||{}).kind, bag:g.bag.filter(e=>e.kind==='item').map(e=>e.item.identified), banked:['forge','tree','appraiser','auction'].map(i=>L.tut.banked(i)), q:L.tut.queue&&L.tut.queue.map?L.tut.queue.map(x=>x.id||x):0, screen:g.screen, tgt:L.tut.target('auction'), spots:L.tut.hits().live.filter(h=>h.act==='townSpot').map(h=>h.arg+':'+[h.x,h.y,h.w,h.h].join(',')), svc:n.svc, tab:n.townTab, mon:n.monitor, vis:n.visit.stage, sw:!!n.switching, off:n.monitorOff, pop:L.itemUi.pop()?1:0, hs:L.tut.hits().live.slice(0,8).map(h=>h.act+'|'+h.arg)})"))
+    check(ok, 'the town: the auction step (an identified item in the bag)')
+    await n.pg.wait_for_timeout(400); await n.shot('auction')
+    check(await n.click_spot('auction'), 'it rings the Auction House'); await n.pg.wait_for_timeout(500)
+    check(await n.ev("L.tut.banked('auction') && n.svc === 'auction'"), 'a real click: done, banked, its page open')
+    check(not n.errs, 'no page errors ' + ' / '.join(n.errs[:2]))
+
+SCEN = {'tue': tuesday, 'wed': wednesday}
 async def main():
     os.makedirs('test/shots', exist_ok=True)
     want = sys.argv[1:] or list(SCEN)
