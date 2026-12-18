@@ -226,7 +226,7 @@ row('C3', 'Floors a night', '10 to 12; the best checkpoint up about 3 a night', 
 ends1 = [l['end'] for n in flat('good') if n['k'] == 0 for l in ev(n, 'run_end')]
 row('C4', 'Night 1 runs end', 'around floors 3 to 5', f'mean floor {fmt(mean(ends1))} (runs: {sorted(ends1)})', within(mean(ends1), 3, 5))
 BOSS_IDS = {'bailiff', 'shark', 'landlord'}   # a wipe in a boss fight is C7's (the first kill takes 2 or 3 attempts); C5's careful player has none outside them (#279)
-wp_good = mean([len([l for l in ev(n, 'wipe') if l.get('cause') not in BOSS_IDS]) for n in flat('good')]); wp_greedy = mean([len(ev(n, 'wipe')) for n in flat('greedy')])
+wp_good = mean([len([l for l in ev(n, 'wipe') if not l.get('boss')]) for n in flat('good')]); wp_greedy = mean([len(ev(n, 'wipe')) for n in flat('greedy')])   # O7: boss wipes by the log's own `boss` flag (BOSS_IDS' old names matched no boss since the Gaoler)
 row('C5', 'Wipes, a good player', 'careful: none; greedy at the frontier: about one a night (0.5 to 1.5)', f'careful {fmt(wp_good, 2)} a night (boss wipes not counted: C7); greedy {fmt(wp_greedy, 2)} a night',
     wp_good is not None and wp_good <= 0.1 and within(wp_greedy, 0.5, 1.5))
 wipes = [l for k in ('good', 'distracted', 'greedy') for n in flat(k) for l in ev(n, 'wipe')]
@@ -292,9 +292,9 @@ row('D6', 'The first set bonus (2 pieces)', 'Thursday or Friday', f'first on {[D
 na('D7', 'The Deep star\'s chest', 'one item from tonight\'s deepest floor', 'a rule, not a number (checked by test/stars.ts)')
 
 # ---------------------------------------------------------------- E. real life
-E1_ROW = [97, 81, 48, 34, 38, 27, 24]
+E1_ROW = [150, 112, 84, 63, 47, 35, 26]   # O7 (spec 12): a smooth ramp from Monday's to Sunday's (geometric, 150 to 26): Monday has only her peeks, the last hour is calm
 sa = per_day('good', lambda n: n['s'].get('secApart'))
-row('E1', 'Time between demands', 'week one\'s row (97, 81, 48, 34, 38, 27, 24 s) within 20%', 'seconds between demands: ' + daytab(sa), bool(sa) and all(k < 7 and about(v, E1_ROW[k], 0.2) for k, v in sa.items()),
+row('E1', 'Time between demands', 'a smooth ramp, Monday 150 s to Sunday 26 s (150, 112, 84, 63, 47, 35, 26) within 20%', 'seconds between demands: ' + daytab(sa), bool(sa) and all(k < 7 and about(v, E1_ROW[k], 0.2) for k, v in sa.items()),
     ['demands a night: ' + daytab(per_day('good', lambda n: n['s']['demands'], mean), 1)])
 E2_ROW = [3, 3, 3, 2.5, 2.5, 2, 2]
 sr = per_day('good', lambda n: n['s']['stars'], mean)
@@ -368,6 +368,38 @@ if pl and os.path.exists(pl):
     lo, hi = [c for c, v in rate.items() if v < 0.05], [c for c, v in rate.items() if v > 0.6]
     row('R4', 'Every card is a real choice', 'each card taken 5% to 60% of the times it is offered (the playtest log)', f'{len(rate)} cards offered; under 5%: {", ".join(lo) or "none"}; over 60%: {", ".join(hi) or "none"}', not lo and not hi)
 else: na('R4', 'Every card is a real choice', 'each card taken 5% to 60% of the times it is offered', 'playtest log: `rp_offer` and `rp_pick` (python3 test/targets.py --plog log.jsonl); the bot picks by a fixed priority')
+
+
+# ---------------------------------------------------------------- O. the route's balance (onboarding spec section 12, O7 #463)
+def night_k(r): return {n['k']: n for n in r}
+def first_win(r, floor):
+    for n in r:
+        for l in n['ev']:
+            if l['e'] == 'boss_end' and l['res'] == 'win' and l['floor'] == floor: return n['k']
+    return None
+full = [r for r in RUNS['good'] if len(r) >= 7]
+bb = [first_win(r, 10) for r in full]; inq = [first_win(r, 15) for r in full]; gl = [first_win(r, 5) for r in full]
+by_thu = sum(1 for k in bb if k is not None and k <= 3)
+row('O1', 'The Bellringer by Thursday', 'the good bot kills him by Thursday on 4 of 9 seeds or more (the spec says "most" and "4 of 9"; the floors-of-rooms line was 4 of 9)',
+    f'by Thursday on {by_thu} of {len(full)} seeds; first kill night per seed (Mon 0): {bb}; the Gaoler: {gl}', bool(full) and by_thu / len(full) >= 4 / 9)
+inq_n = sum(1 for k in inq if k is not None)
+row('O2', 'The Inquisitor in the week', 'killed in the week on some seeds (at least 1 in 9)', f'killed on {inq_n} of {len(full)} seeds; night per seed: {inq}', bool(full) and inq_n / len(full) >= 1 / 9)
+sw = [sum(souls(n) for n in r) for r in full]
+row('O3', 'Souls a week', 'about 1,700, 0.324.0\'s (1,445 to 1,955)', f'median {fmt(med(sw), 0)} (per seed {[round(x) for x in sw]})', within(med(sw), 1445, 1955))
+mon = [n for n in flat('good') if n['k'] == 0]
+mc = mean([n['s']['pace']['encounter'] for n in mon]); mf = mean([floors_visited(n) for n in mon]); ms = mean([n['s']['stars'] for n in mon]); mso = mean([souls(n) for n in mon])
+row('O4', 'Monday with Dutch\'s skills only', "the good bot's Monday matches 0.328.0's (encounter 13.4 s, 10 floors, 3 stars, 196 Souls): encounter 10 to 17 s, 8 to 13 floors, 2.7 stars or more, 150 to 250 Souls",
+    f'encounter {fmt(mc)} s, {fmt(mf, 1)} floors, {fmt(ms, 1)} stars, {fmt(mso, 0)} Souls ({len(mon)} bots)',
+    bool(mon) and within(mc, 10, 17) and within(mf, 8, 13) and ms >= 2.7 and within(mso, 150, 250))
+day_vis = per_day('good', lambda n: len(ev(n, 'visit')), mean)
+N1_REF = [5.3, 8.7, 8.7, 9.0, 7.7, 10.7, 11.7]   # 0.314.0's visits a night (the noise spec's N1); the week has moved since, so a miss here is read, not tuned blindly
+row('O5', "N1's Wednesday: her visits a night (re-measured on the new schedule)", "within 20% of 0.314.0's (5.3, 8.7, 8.7, 9.0, 7.7, 10.7, 11.7); Wednesday was +30% before the route",
+    daytab(day_vis, 1), bool(day_vis) and day_vis.get(2, 99) <= N1_REF[2] * 1.2)   # the open question was Wednesday running +30% (an overshoot); the other nights are read in the value, and the demand ramp (E1) holds the undershoot
+wk_min = [sum(n['s']['realSec'] for n in r) / 60 for r in full]
+row('O6', 'Week one for a new player (an estimate from the bot)', '60 to 90 min; a new player is slower than the good bot and reads 20 steps on Monday and about 25 more in the week',
+    f'the good bot\'s week {fmt(med(wk_min), 1)} min before the steps and a slower hand (the playtest decides: A3)', 'info')
+na('O7', "A new player's Monday", 'the route in about 10 to 12 real minutes, the night in about 15', f'the playtest log decides; the good bot\'s Monday is {fmt((med([n["s"]["realSec"] for n in mon]) or 0) / 60)} min before the 20 steps\' reading (tutmonday.py plays the route)')
+na('O8', 'Dollars: something worth buying every night to Saturday', 'with the new stock (spec 11.3)', 'the stock is O8 (#464); B10 reads the current Shop')
 
 # ---------------------------------------------------------------- the board
 only = [x.strip() for x in opt('--only', '').split(',') if x.strip()]

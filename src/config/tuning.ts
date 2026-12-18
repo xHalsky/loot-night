@@ -3,7 +3,7 @@ import { RELEASE } from './build';
 // Times: night clock in minutes after midnight of the evening (20:00 = 1200, 01:00 = 1500).
 
 /** One night of the week (NIGHT_SCHEDULE). */
-export interface NightPlan { day: string; adds: string[]; visits: number; bed: number; end: number; dog: [number, number, number] | null; friends: number; friends1?: number; first?: string; teases?: [number, number] }
+export interface NightPlan { day: string; adds: string[]; hp?: number; visits: number; bed: number; end: number; dog: [number, number, number] | null; friends: number; friends1?: number; first?: string; teases?: [number, number] }
 
 export const T = {
   TEST_SKIP_INTRO: !RELEASE,     // testing only (#191): a small "Skip intro" button while the launch and the boys' chat hold the night; off in the release build (config/build.ts, #238)
@@ -36,13 +36,13 @@ export const T = {
   // (0: the boys' call is week two's, WEEK_TWO_ADDS), friends: the later weeks' value. O3 (#459) gates the rest by night: partyKeys (the other heroes' skills and their slots), curios, forge, appraiser and tree (the skill tree and
   // its tab) Tuesday; goodwill (its readout), zones (front and back) and auction Wednesday; flow (Flow and the Zone) and shard Thursday.
   NIGHT_SCHEDULE: [
-    { day: 'Monday', adds: ['her', 'peek', 'lean', 'goodnight', 'q4'], visits: 1, bed: 24 * 60, end: 25 * 60, dog: null, friends: 0 },
-    { day: 'Tuesday', adds: ['noise', 'tired', 'partyKeys', 'curios', 'forge', 'appraiser', 'tree'], visits: 1.65, bed: 0, end: 0, dog: null, friends: 0 },
-    { day: 'Wednesday', adds: ['chat', 'quip', 'onDesk', 'snack', 'shop', 'messages', 'goodwill', 'zones', 'auction'], visits: 1.2, bed: 0, end: 0, dog: null, friends: 0, first: 'chat' },
-    { day: 'Thursday', adds: ['headset', 'picks', 'dog', 'flow', 'shard'], visits: 1.3, bed: 0, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0 },
-    { day: 'Friday', adds: ['fuel', 'bed', 'witching', 'mask', 'comeToBed', 'selfies'], visits: 0.85, bed: 24 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0 },
-    { day: 'Saturday', adds: ['cuddle', 'tease', 'lapSit', 'towelReq', 'bath'], visits: 1.9, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0, teases: [1, 2] },
-    { day: 'Sunday', adds: [], visits: 2.3, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0, teases: [2, 3] },
+    { day: 'Monday', adds: ['her', 'peek', 'lean', 'goodnight', 'q4'], hp: 0.27, visits: 1.25, bed: 24 * 60, end: 25 * 60, dog: null, friends: 0 },
+    { day: 'Tuesday', adds: ['noise', 'tired', 'partyKeys', 'curios', 'forge', 'appraiser', 'tree'], hp: 0.45, visits: 1.1, bed: 0, end: 0, dog: null, friends: 0 },
+    { day: 'Wednesday', adds: ['chat', 'quip', 'onDesk', 'snack', 'shop', 'messages', 'goodwill', 'zones', 'auction'], hp: 0.4, visits: 1.2, bed: 0, end: 0, dog: null, friends: 0, first: 'chat' },
+    { day: 'Thursday', adds: ['headset', 'picks', 'dog', 'flow', 'shard'], visits: 1.0, bed: 0, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0 },
+    { day: 'Friday', adds: ['fuel', 'bed', 'witching', 'mask', 'comeToBed', 'selfies'], visits: 1.0, bed: 24 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0 },
+    { day: 'Saturday', adds: ['cuddle', 'tease', 'lapSit', 'towelReq', 'bath'], visits: 2.0, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0, teases: [1, 2] },
+    { day: 'Sunday', adds: [], visits: 3.6, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0, teases: [2, 3] },
   ] as NightPlan[],
   WEEK_TWO_ADDS: ['phone', 'friends', 'home', 'mirror', 'wine'],   // week two's first list (spec §5, parked): the phone ringing, the Home app, the hall mirror, the wine; on from the second Monday
   // --- The quiet easing (F2, #281; docs/design/balance-targets.md F2): a night unplugged twice in a row is eased from the third attempt, one step per attempt, at most EASE_STEPS_MAX,
@@ -264,7 +264,7 @@ export const T = {
 
   // --- Dungeon ---
   BATTLES_PER_FLOOR: 3,           // a boss floor's fights (pack, pack, the boss) and the save's first floor's (floors of rooms, #453)
-  FLOOR_FIGHTS: [3, 4, 5],        // floors of rooms (#453): fights a floor by act (the Shadow Crypt, the Ossuary, the Iron Saint)...
+  FLOOR_FIGHTS: [3, 3, 5],        // floors of rooms (#453): fights a floor by act (the Shadow Crypt, the Ossuary, the Iron Saint)...
   FLOOR_FIGHTS_SPREAD: 1,         // ...each floor this many more or fewer at random, never under 2
   ROOM_ELITE_CHANCE: 0.35,        // a floor has one elite room this often (never the first, never the save's first floor)
   ROOM_CHEST_CHANCE: 0.15,        // ...a locked chest room

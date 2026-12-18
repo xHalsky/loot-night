@@ -37,7 +37,7 @@ import { partyNote, partySay } from './party';
 import { cardOn, rpKill, rpKills } from './picks';
 import { rollBattleDrops } from './loot';
 import { noiseAdd } from './noise';
-import { on } from './week';
+import { on, rules } from './week';
 
 let enemyUid = 1;
 /** Who dealt what, for the balance check (#228; test/sim.ts prints it with STATS=1). Counting only: no effect on play. */
@@ -67,10 +67,10 @@ function juice(kind: Juice['kind'], at: { x: number; y: number }, power: number,
 
 function makeEnemy(def: EnemyDef, floor: number, elite: boolean, slot = 0, pack = false): Enemy {
   const packM = pack && !def.boss ? 1 : 0;   // a pack member is weaker than a lone enemy (#52, 1.3)
-  const hpM = T.ENEMY_HP_GROWTH ** (floor - 1) * (elite ? T.ELITE_MULT : 1) * (packM ? T.PACK_HP_MULT : 1) * blessPow('ritual', T.BLESS_RITUAL_HP) * easeEnemyHp();   // F2 (#281): the quiet easing; compounding (#52, 1.2); the chant
+  const hpM = T.ENEMY_HP_GROWTH ** (floor - 1) * (elite ? T.ELITE_MULT : 1) * (packM ? T.PACK_HP_MULT : 1) * blessPow('ritual', T.BLESS_RITUAL_HP) * easeEnemyHp() * rules().hp;   // F2 (#281): the quiet easing; O7: the week's hidden HP; compounding (#52, 1.2); the chant
   const atkM = T.ENEMY_ATK_GROWTH ** (floor - 1) * (elite ? T.ELITE_MULT : 1) * (packM ? T.PACK_ATK_MULT : 1) * T.ENEMY_ATK_MULT;   // #318: enemies hit harder to answer the zone bonuses
   const fight = bossFight(def.id);   // the Gaoler's fight is fixed (#255): HP from the prepared party's damage, not from the floor
-  const hp = fight ? Math.round(T.GAOLER_REF_PARTY_DPS * fight.hpFromKillSec * blessPow('ritual', T.BLESS_RITUAL_HP) * easeEnemyHp()) : Math.round(def.hp * hpM * (def.boss ? T.BOSS_HP_MULT : 1) * T.ENEMY_HP_MULT);
+  const hp = fight ? Math.round(T.GAOLER_REF_PARTY_DPS * fight.hpFromKillSec * blessPow('ritual', T.BLESS_RITUAL_HP) * easeEnemyHp() * rules().hp) : Math.round(def.hp * hpM * (def.boss ? T.BOSS_HP_MULT : 1) * T.ENEMY_HP_MULT);
   const e: Enemy = { uid: enemyUid++, defId: def.id, name: def.name, hp, maxHp: hp, atk: def.atk * atkM, armor: def.armor * (1 + 0.1 * floor), speed: def.speed, atb: rand(0, 40), aliveSec: 0, stunned: 0, boss: !!def.boss, flash: 0, slot };
   if (fight) { e.smashNext = fight.smash.firstSec; e.smashN = 0; }
   if (def.role === 'shield') e.shield = true;
