@@ -87,6 +87,10 @@ export const T = {
   MONSTER_DRAWER: 8,              // the drawer holds this many (the inspect window shows the slots; the Shop, #55, fills them)
   MONSTER_TIRED: -35,
   MONSTER_BOOST_SEC: 60, MONSTER_SPEED: 0.30,   // party acts 30% faster
+  // Goblin Fuel as a rush with a bill (claude/loot-night-fuel-rush.md §2; F1 #483 draws the pips from these, F2 wires the rules):
+  RUSH_ROOMS: 5, RUSH_ROOMS_HALF: 3,   // the rush's rooms, a full pour (85%+ in you) / a half (60%+)
+  CRASH_ROOMS: 2,                      // the crash's rooms, x the can's multiplier
+  FUEL_BILL_MULT: [1, 2, 4] as number[],   // the bill's multiplier by cans drunk tonight (the 1st, 2nd, 3rd)
   MONSTER_CRASH_SEC: 20, MONSTER_CRASH_SPEED: -0.15, MONSTER_CRASH_TIRED: 10,
   MONSTER_DRINK_FULL: 0.85, MONSTER_DRINK_HALF: 0.6, MONSTER_HALF_MULT: 0.5,   // share drunk: full boost / half of it / none (#61)
   MONSTER_FLUID_N: 80,            // drink particles in a can

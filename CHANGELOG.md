@@ -3,6 +3,24 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.344.0 (2026-12-18)
+
+Goblin Fuel as a rush, F1: the rooms on the pips, the look only (#483; spec `claude/loot-night-fuel-rush.md` §2a, §8). **Paweł decided**
+(15:54): the rush and the crash last a number of fights, and the pips the drink covers are highlighted so the player can plan. The rules
+are not wired (F2): the pips read the night's `rushRooms`, `crashRooms` and `cansTonight`, which nothing sets yet. View only.
+- The corner's pips: a 1 px frame round each pip, acid on the rush's rooms (from the room he's in), crimson on the crash's after them;
+  what runs past the floor's door shows as "+N" after the door, acid for the rush, crimson for the crash. The same, dashed, while the
+  desk's Drink button is pointed at (the next can's rush and its bill at tonight's multiplier).
+- **Acid on the RPG screen:** the can's own green (`#b8e637`, the drink's acid ramp) as a UI-only slot after the RPG's 32 (by index,
+  never in the dither), as Flow's yellow is. The spec says "no new colours (acid is the can's UI-only ramp)": it is the can's colour,
+  new to this layer. Flagged.
+- `RUSH_ROOMS` 5, `RUSH_ROOMS_HALF` 3, `CRASH_ROOMS` 2, `FUEL_BILL_MULT` [1, 2, 4] in tuning.ts (start values; only the pips read them).
+- **My calls, for Paweł's review:** the frame 11 px wide round the 7 px pip, its bottom row clear of the "here" tick; neighbours share
+  their edge, so a rush reads as one strip; the preview dashed (the same colours, every other pixel), the live rush solid.
+- Stills at x2 and x3 (`test/scripts/fuelpips_stills.py`, `test/shots/fuelpips/`): a rush inside one floor, a rush that carries to the
+  next floor, the preview with the real mouse on the Drink button, the crash alone.
+- Seeded sims (good and idle, seeds 1 to 3, the 3-night runs): byte for byte the same as 0.343.0.
+
 ## 0.343.0 (2026-12-18)
 
 Watching her, H4: the lean's cost (#481; spec §5, §6). **Paweł decided** (15:08): A, spotted, she comes to check; B, the door creaks

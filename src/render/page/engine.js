@@ -85,7 +85,11 @@ P.ash1 = 34; P.ash2 = 35; P.ash3 = 36; P.ash4 = 37; P.ash5 = 38; P.ash6 = 39;
 // apart from the ash greys of a skill that can't be used now. UI-only, by index, never in the dither.
 const GRAPHITE_HEX = ['#17191e', '#24272e', '#363b44', '#525a65', '#828b96', '#c9c3b8'];
 P.gr1 = 40; P.gr2 = 41; P.gr3 = 42; P.gr4 = 43; P.gr5 = 44; P.gr6 = 45;
-const PAL_BASE = makePalSet([...PAL, FLOW_Y, FLOW_Y2, ...ASH_HEX, ...GRAPHITE_HEX], RAMP_IDX, 32);
+// + Goblin Fuel's acid (the fuel rush F1, #483): the can's own product green (ebreak.js ACID[3]), UI-only, by index, never in the dither:
+// the pips the rush covers and its "+N" carry
+const ACID_HEX = '#b8e637';
+P.acid = 46;
+const PAL_BASE = makePalSet([...PAL, FLOW_Y, FLOW_Y2, ...ASH_HEX, ...GRAPHITE_HEX, ACID_HEX], RAMP_IDX, 32);
 usePal(PAL_BASE);
 
 // Bayer 8x8 ordered-dither thresholds

@@ -62,7 +62,19 @@ import { goldTip, soulsTip, recordTip, flowTip, portalTip, stakeTip, descendTip,
  *  while the Skill Tree tab is open (the tree covers the town, #53). */
 /** The floor's rooms as the corner's pips (#453, claude/loot-night-floor-rooms.md §1): cleared, here (the fight or the stop you are
  *  at), next (its type shown), later ("?"), then the door. A boss floor shows all three from the start. */
-function roomPips(): { t: string; s: 'done' | 'here' | 'next' | 'later' }[] {
+/** Goblin Fuel's rooms on the pips (the fuel rush F1, #483): the rush's rooms from the room he's in, then the crash's; what runs past
+ *  the floor's door carries ("+N"). `preview`: the Drink button is pointed at (the next can's rush and bill). View only. */
+let drinkPointed = () => false;
+export const setDrinkPointed = (f: () => boolean) => { drinkPointed = f; };
+function fuelRooms(): { rush: number; crash: number; preview: boolean } {
+  const n = N(), live = (n as { rushRooms?: number }).rushRooms ?? 0, crash = (n as { crashRooms?: number }).crashRooms ?? 0;
+  if (drinkPointed() && n.location === 'dungeon' && S.g.monsters > 0) {
+    const drunk = (n as { cansTonight?: number }).cansTonight ?? 0, mult = T.FUEL_BILL_MULT[Math.min(drunk, T.FUEL_BILL_MULT.length - 1)];
+    return { rush: T.RUSH_ROOMS, crash: T.CRASH_ROOMS * mult + (live > 0 ? 0 : crash), preview: true };
+  }
+  return { rush: live, crash, preview: false };
+}
+function roomPips(): { t: string; s: 'done' | 'here' | 'next' | 'later'; f?: 'rush' | 'crash'; pv?: boolean }[] {
   const n = N(), rooms = n.rooms;
   if (!rooms) return [];
   const boss = n.floor % T.CHECKPOINT_EVERY === 0;
@@ -78,8 +90,16 @@ function roomPips(): { t: string; s: 'done' | 'here' | 'next' | 'later' }[] {
     if (!nextSet && (here < 0 || i > here)) { nextSet = true; return { t: r.t, s: 'next' as const }; }
     return { t: boss ? r.t : '?', s: 'later' as const };
   });
-  return [...out, { t: 'door', s: rooms.every(r => r.done) ? 'next' as const : 'later' as const }];
+  const fu = fuelRooms(); let left = fu.rush, cr = fu.crash;   // the rush covers the room he's in and the next ones; the crash after it
+  const marked = out.map(p => {
+    if (p.s === 'done' || (!left && !cr)) return p;
+    if (left > 0) { left--; return { ...p, f: 'rush' as const, pv: fu.preview || undefined }; }
+    cr--; return { ...p, f: 'crash' as const, pv: fu.preview || undefined };
+  });
+  fuelCarry = left || cr ? { rush: left, crash: cr, preview: fu.preview } : null;
+  return [...marked, { t: 'door', s: rooms.every(r => r.done) ? 'next' as const : 'later' as const }];
 }
+let fuelCarry: { rush: number; crash: number; preview: boolean } | null = null;
 export function liveActive(): boolean {
   const n = S.g.night;
   return !!n && S.g.screen === 'night';   // the dungeon, the floor map, the town and the skill tree
@@ -670,7 +690,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   const map = n.floorMap === 'plain' ? '' : ` · ${MAP_INFO[n.floorMap].name.toLowerCase()}`;
   const boss = n.floor % T.CHECKPOINT_EVERY === 0 ? ' · boss floor' : '';
   const corner = {
-    where: `${placeOf(n.floor)} · floor ${n.floor}${boss}`, rooms: roomPips(), mapName: map,   // #453: the rooms as pips (the map's name went: no room on the line)
+    where: `${placeOf(n.floor)} · floor ${n.floor}${boss}`, rooms: roomPips(), fuelCarry, mapName: map,   // #453: the rooms as pips (the map's name went: no room on the line)
     flow: n.flow.toFixed(1), flowBar: (n.flow - T.FLOW_MIN) / (T.FLOW_MAX - T.FLOW_MIN), flowGlow: nowMs < flowGlowUntil, flowTip: flowTip(), noFlow: !on('flow'),
     stake: fl ? '' : stakeLabel(), stakeTip: fl ? '' : stakeTip(),   // #258: the portal plate is gone from the floor; what a wipe would lose stays in sight
   };

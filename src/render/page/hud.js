@@ -16,12 +16,18 @@ const SKILL_NAME = { taunt: 'Taunt', cleave: 'Bash', shield: 'Last Stand', backs
 // ---------------------------------------------------------------- corner overlay + portal + buffs
 function cornerOverlay(st, t, hit) {
   const [a, ...rest] = st.where.split(' · ');
-  const ow = Math.max(104, 4 + measure(rest.join(' · '), 'tiny') + 4 + (st.rooms ? st.rooms.length * 10 : 0) + 4);   // #453: as wide as the pips need
+  const fc = st.fuelCarry, carryW = fc ? (fc.rush ? 2 + measure('+' + fc.rush, 'tiny') : 0) + (fc.crash ? 2 + measure('+' + fc.crash, 'tiny') : 0) : 0;
+  const ow = Math.max(104, 4 + measure(rest.join(' · '), 'tiny') + 4 + (st.rooms ? st.rooms.length * 10 : 0) + carryW + 4);   // #453: as wide as the pips need
   smokeU(0, 0, ow, st.stake ? 44 : 36, 0.66);
   statusKeep(0, 0, ow + 2, st.stake ? 36 : 28);   // its text, pips and Flow bar (the status row never goes under them)
   text(a, 4, 4, 'tiny', P.u6, { shadow: P.void });
   const lw = text(rest.join(' · '), 4, 11, 'tiny', P.u5, { shadow: P.void });
   if (st.rooms && st.rooms.length) roomPips(4 + lw + 4, 10, st.rooms);
+  if (fc && st.rooms) {   // the rush (acid) and the crash (crimson) past the floor's door: "+N", carried to the next floor (fuel rush F1)
+    let cx = 4 + lw + 4 + st.rooms.length * 10;
+    if (fc.rush) cx += 2 + text('+' + fc.rush, cx, 10, 'tiny', P.acid, { shadow: P.void });
+    if (fc.crash) text('+' + fc.crash, cx + 2, 10, 'tiny', P.crimson, { shadow: P.void });
+  }
   const glow = st.flowGlow;
   // Flow is yellow (its own UI-only colour, apart from gold and from Zone's cyan); on a step-up it flashes moon white
   if (!st.noFlow) {   // O3 (#459): Flow is Thursday's; before it the corner has no readout
@@ -56,6 +62,11 @@ function roomPips(x, y, rooms) {
     for (let j = -1; j <= 7; j++) for (let i = -1; i <= 7; i++) if (!on(i, j) && (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1))) putI(px + i, y + j, P.void);
     for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (on(i, j)) putI(px + i, y + j, col);
     if (r.s === 'here') for (let i = 1; i < 6; i++) putI(px + i, y + 8, P.moon);   // the tick: clear of the Flow line under it
+    if (r.f) {   // Goblin Fuel (fuel rush F1): a 1 px frame round the pip, acid on the rush's rooms, crimson on the crash's; dashed as a
+      const c = r.f === 'rush' ? P.acid : P.crimson;   // preview (the Drink button pointed at), solid while it runs
+      for (let i = -2; i <= 8; i++) for (const j of [-2, 7]) if (!r.pv || (i + j) % 2 === 0) putI(px + i, y + j, c);   // its rows: over the pip and under it (the tick, y + 8, stays clear)
+      for (let j = -2; j <= 7; j++) for (const i of [-2, 8]) if (!r.pv || (i + j) % 2 === 0) putI(px + i, y + j, c);
+    }
   });
 }
 // the Flow bar: an engraved groove filled with flat yellow (palette-exact, no dither), a pale top row
