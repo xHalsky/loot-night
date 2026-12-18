@@ -83,6 +83,7 @@ for (const sc of SCENES) {
     ['caught', () => { n.scare = 1; }, () => { n.scare = 0; }],
     ['the respawn', () => { (n as any).fallen = { kind: 'plain', t: 0 }; }, () => { n.fallen = null; }],
     ['the town portal', () => { (n as any).tp = { t: 0 }; }, () => { (n as any).tp = null; }],
+    ['the run card', () => { (n as any).location = 'town'; (n as any).runCard = { items: 1 }; }, () => { (n as any).runCard = null; n.location = 'dungeon'; }],
     ["the cathedral's doors", () => { n.location = 'town'; n.gate = 0.1; }, () => { n.gate = null; n.location = 'dungeon'; }],
     ['the route map opening', () => { n.phase = 'exit'; }, () => { n.phase = 'walk'; }],
     ['down the stair', () => { n.phase = 'descend'; }, () => { n.phase = 'walk'; }],

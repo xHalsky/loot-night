@@ -147,7 +147,7 @@ import { addMood } from './systems/meters';
 import { tutBody, tutPage, setTutScene, setTutTargetOn, tutorialBlocked, tutClear, tutHint, tutGhostStop, queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, tutLive, tutFlagged, setTutArrow, tutArrow, tutPin, tutTargetSeen, tutWrong, tutNudgeY, tutHelp, tutGhost, tutKeycapPressed, tutDead, setTutNudgeSound, tutDeadLog, tut } from './systems/tutorial';
 import { CONDITIONS } from './data/routes';
 import { TUT, RECORD_TILES, targetLine } from './data/tutorial';
-import './systems/tutwatch';   // the tutorial's triggers (#195, #196)
+import { keysHero } from './systems/tutwatch';   // the tutorial's triggers (#195, #196)
 import { pcSound } from './ui/pcsound';
 import { layerDefs, layersSync, layerStack, layerTable, escPress, escLog } from './ui/layers';
 import { shopBuy, owns } from './systems/shop';
@@ -1640,8 +1640,7 @@ function inspectView() {
 }
 function drawSmallPieces() {
   const g = S.g, n = g.night, now = performance.now(), t = now / 1000, ready = PK.ready() && !!n && g.screen === 'night';
-  // the inspect window opens by itself the first time the drink matters: tired enough to yawn (the Drink button lights)
-  if (ready && !inspectOpen && on('fuel') && g.monsters > 0 && tutPending('fuel') && !tutCur() && !g.paused && !g.howto && n.tired >= T.TIRED_YAWN && !demandActive() && !n.switching && n.monitor === 'rpg') { tutDid('fuel'); inspectOpen = true; }
+  // O6 (§7): the inspect window no longer opens by itself at the first yawn: the `fuel` step rings the can (systems/tutwatch.ts) and the player's [G] opens it (drinkOrInspect)
   if (inspectOpen && (!ready || n.game || n.pre || n.switching)) inspectOpen = false;
   // pause, How to hide
   if (!g.paused) recordOpen = false;
@@ -1757,6 +1756,10 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'merchant': return live(h => h.act === 'townSpot' && h.arg === 'merchant');
     case 'plot': return live(h => h.act === 'townSpot' && h.arg === arg);
     case 'treeTab': return panel(h => h.act === 'townTab' && h.arg === 'tree');
+    case 'forge': return live(h => h.act === 'townSpot' && h.arg === 'forge');   // O6 (§7): Tuesday's town
+    case 'appraiser': return live(h => h.act === 'townSpot' && h.arg === 'appraiser');
+    case 'auction': return live(h => h.act === 'townSpot' && h.arg === 'auction');
+    case 'keysSkill': { const h = keysHero(); return h ? live(x => x.act === 'ability' && x.arg === `${S.g.heroes.indexOf(h)},1`) : null; }   // O6 (§7): the first skill of a hero who isn't Dutch
     case 'flow': return frameOf('rpgArea', 334, 232, [3, 17, 72, 9]);
     case 'statusRl': return live(h => h.arg === 'status:rl');   // #430: the status row's real-life icons
     case 'partyBar': return live(h => h.act === 'heroTab');   // O2: the zone step rings the party bar (drag him back there)
@@ -1774,13 +1777,14 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'dog': return desk(h => h.act === 'dogHead');
     case 'report': return [171, 72, 202, 96];   // Excel's report (the game screen at 157, 8; the report at 14, 64)
     case 'heard': return her(h => h.tip === 'heard');
+    case 'noise': return her(h => h.tip === 'noise');   // O6 (§7): her panel's Noise row
     case 'hearts': return her(h => h.tip === 'patience');
     case 'goodwill': return her(h => h.tip === 'goodwill');
     case 'wake': return her(h => h.tip === 'wake');
     case 'plate': return her(h => h.act === 'takePlate');
     case 'coming': return her(h => h.tip === 'coming');
     case 'ask': return her(h => h.tip === 'ask');
-    case 'herChat': return her(h => h.act === 'chatAnswer' || h.act === 'lapSitAnswer' || h.act === 'quipAnswer');
+    case 'herChat': return her(h => h.act === 'chatAnswer' || h.act === 'lapSitAnswer' || h.act === 'quipAnswer' || h.act === 'cuddle');
     case 'chatPrep': {   // the chat Lesson (#196) rings the next step: Excel, then the headset, then her answers
       const n = N();
       if (n.monitor !== 'excel' && !n.switching) return desk(h => h.act === 'showExcel');
@@ -1799,13 +1803,18 @@ function tutRect(key: string, arg: string): R4 | null {
 /** A callout's lines, filled in for now: its words as picked when it showed (T5: a variant, its slots), then the old fills. */
 function tutLines(id: string): string[] {
   const n = N(), c = tutCur(), body = c && c.id === id ? c.body : TUT[id].body;
-  const fill = (s: string) => s.replace('{target}', targetLine(S.g.day ?? 0)).replace(/\{floor\}/g, String(n.deepTarget)).replace('{windup}', windupLine()).replace('{sleep}', rules().end ? `Ends the night. Tonight it ends by itself at ${fmtClock(rules().end)}.` : 'Ends the night and banks the run.');
+  const fill = (s: string) => s.replace('{target}', targetLine(S.g.day ?? 0)).replace(/\{floor\}/g, String(n.deepTarget)).replace('{windup}', windupLine()).replace('{keys}', keysLine()).replace('{sleep}', rules().end ? `Ends the night. Tonight it ends by itself at ${fmtClock(rules().end)}.` : 'Ends the night and banks the run.');
   return fill(body).split(' / ');
 }
 /** A do step's own thought (O5, §2): the box's top, in parentheses; none: only the gold strip. */
 function tutThought(id: string): string | undefined {
   const c = tutCur(), t = c && c.id === id ? c.thought : TUT[id].thought;
   return t ? t.replace(/\{floor\}/g, String(N().deepTarget)) : undefined;
+}
+/** Tuesday's `keys` step (O6, §7): the hero it names and his key. */
+function keysLine(): string {
+  const h = keysHero();
+  return h ? `Press [${HOTKEYS[h.id][1].toUpperCase()}] to use ${HERO_NAME[h.id]}'s skill.` : 'Press a hero\'s key to use his skill.';
 }
 /** The wind-up's line names the best answer bought, with its key (#194 audit: on Monday only Taunt is ready). */
 function windupLine(): string {

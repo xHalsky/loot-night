@@ -511,6 +511,7 @@ export const T = {
   ENEMY_HP_MULT: 1.1,             // #318: every enemy's HP but the Gaoler's (his comes from his kill time)            // a hero changed zone: his mark on the bar flashes pale this long
   LINE_BREAK_FROM: 6,             // from this floor an encounter may bring a Ghoul (Hook) or a Brute (Shove)
   LINE_BREAK_CHANCE: 0.35,        // per encounter, not on boss fights
+  ZONE_SETUP_FIGHTS: 3,           // O6 (§7): Wednesday's first fights bring a Ghoul (its Hook moves a hero) until he has, at most this many fights
   LINE_BREAK_FIRST: 2, LINE_BREAK_EVERY: 4,   // its first move on its 2nd action, then every 4th
   LINE_BREAK_WINDUP_SEC: 1,
   MARK_CHILL_BASH: 2.5,           // Bash on a Chilled enemy shatters it (Frost marks it)

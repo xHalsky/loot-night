@@ -24,7 +24,7 @@ import { askAttention } from '../ui/attention';
 import { MARKS } from '../data/marks';
 import { overtimeGold } from './affixes';
 import { curioDmgMult, curioSpeedMult, partyCrit, partyCdMult } from './curios';
-import { tut, tutDid } from './tutorial';
+import { tut, tutDid, tutSetup, tutRan } from './tutorial';
 import { POS_X, ENEMY_SLOTS, MID_SLOT, HEAD_Y } from '../core/arena';
 import { dropFromKill } from './loot';
 import { dropGold } from './gold';
@@ -110,6 +110,8 @@ export function spawnBattle(floor: number, boss: boolean, elite: boolean) {
   const defs: EnemyDef[] = boss ? [bossFor(floor, T.CHECKPOINT_EVERY)] : [];
   // from LINE_BREAK_FROM an encounter may bring a Ghoul (Hook) or a Brute (Shove) in the front lane (#52, 1.6)
   if (!boss && floor >= T.LINE_BREAK_FROM && S.g.heroes.length > 1 && chance(T.LINE_BREAK_CHANCE)) defs.push(ENEMY_BY_ID[pick(['ghoul', 'brute'])]);
+  // O6 (§7): Wednesday's front and back is taught by happening: a Ghoul comes to the first fights (up to three) until a hero has been moved (the `zone` step)
+  if (!boss && S.g.heroes.length > 1 && on('zones') && tutSetup('zone') && (n.zoned ?? 0) < T.ZONE_SETUP_FIGHTS && !tutRan('zone') && !defs.some(d => d.breaker)) { defs.push(ENEMY_BY_ID.ghoul); n.zoned = (n.zoned ?? 0) + 1; }
   while (defs.length < size) defs.push(pick(pool));
   n.enemies = []; n.reserve = [];
   BATTLE_STATS.fights++;
@@ -200,6 +202,7 @@ export function queueAbility(heroIdx: number, slot: number, byKey = false) {
   h.lunge = 0.3;
   sfx.press();   // #192: the press answers at once, under the skill's own sound
   tutDid('skills');   // the player's own cast (#195)
+  if (h.id !== 'knight') tutDid('keys');   // O6 (§7): Tuesday's step, any hero but Dutch
   castAbility(h, slot, true);
 }
 
@@ -710,6 +713,8 @@ function eviction(e: Enemy) {
 }
 
 function grantXp(amount: number) {
+  // O6 (§7): Tuesday's first kill is a level up, so his shout rides on the Noise bar the first time (the `heard` step)
+  if (!N().leveled && on('noise') && tutSetup('heard') && N().floor <= 1) { N().leveled = true; for (const h of S.g.heroes) if (!h.downed) h.xp = Math.max(h.xp, xpNeeded(h) - amount); }
   for (const h of S.g.heroes) {
     if (h.downed) continue;
     h.xp += amount;

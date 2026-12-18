@@ -73,6 +73,9 @@ export const tutOn = () => live && !bank().off;
 export const banked = (id: string) => (bank().seen[id] ?? 0) >= (TUT[id]?.rev ?? 1);
 /** Not banked yet and tutorials on: the systems keep its first chance safe. */
 export const tutPending = (id: string) => tutOn() && !banked(id) && stepKind(id) !== null;
+/** A route set-up (O6, §7: the first drop, a scripted line-breaker, a scripted visit) is due for this step: the browser game (never the bots
+ *  and sims, which don't set `live`), its step not banked. Tutorials off do not stop it (§3): the set-up happens, with no box. */
+export const tutSetup = (id: string) => live && !banked(id);
 export const isStop = (d: TutDef) => d.form === 'thought' && d.weight === 'stop';
 export const isPass = (d: TutDef) => d.form === 'thought' && d.weight === 'pass';
 
@@ -126,6 +129,7 @@ export function tutorialBlocked(): string | null {
   if (n.fallen) return n.fallen.kind === 'thrown' ? 'thrown out' : 'the respawn';   // thrown out's card is a read panel too
   if (n.phase === 'fallen') return 'the wipe';
   if (n.tp) return 'the town portal';
+  if (n.runCard && n.location === 'town') return 'the run card';   // O6 (§7): the run's summary stays over the town until its OK; a town step would ring a building it covers
   if (n.gate != null) return "the cathedral's doors";
   if (n.location === 'dungeon' && n.phase === 'exit') return 'the route map opening';   // the floor's door: the party marches out, then the map
   if (n.location === 'dungeon' && n.phase === 'descend') return 'down the stair';

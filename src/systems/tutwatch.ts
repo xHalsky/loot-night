@@ -1,6 +1,6 @@
 import { T } from '../config/tuning';
 import { S, N, type Night } from '../core/state';
-import { tut, tutPending, banked, tutTests, tutRan, setTutWatch, setTutResolve } from './tutorial';
+import { tut, tutPending, tutSetup, banked, tutTests, tutRan, setTutWatch, setTutResolve } from './tutorial';
 import { rules, on } from './week';
 import { canWear } from './gear';
 import { bagFree } from './loot';
@@ -11,6 +11,7 @@ import { nodeState } from './tree';
 import { NODES } from '../data/trees';
 import { q4YouCells } from './q4';
 import { sendHerSoon } from './apartment';
+import { moodZone } from './meters';
 import { preBlocked } from './preemptive';
 import { deviceBlocked, battOn } from './home';
 import { cansInSight } from './visits';
@@ -22,7 +23,10 @@ import { ROOM_NAME } from '../data/apartment';
 import { CONDITIONS, CONDITION_TEXT } from '../data/routes';
 import { SHOP_ITEMS } from '../data/shop';
 import { maxHp } from './stats';
+import { abilityUnlocked } from './battle';
+import { shoutShown } from './noise';
 import type { HeroId } from '../core/state';
+import type { Hero } from '../core/state';
 import type { NodeId } from '../data/trees';
 
 // The tutorial's triggers (#195, T2; #196, T3): what happened to this player, watched each frame (real time, from
@@ -31,11 +35,13 @@ import type { NodeId } from '../data/trees';
 // it changes), so a dropped one waits for the next time its trigger happens (rule 3).
 
 let night: Night | null = null;
-let W = { first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, batt: 100, asleep: false, raidOk: false, goodnight: false, photo: false, sawItem: false, bedAsk: false, phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, zoneSeq: zoneMove.seq, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0, thrown: false, rlStatus: false };
+let W = { shout: false, noise: 0, chatForce: false, snackForce: false, cansForce: false, cuddleForce: false, kind: '', first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, batt: 100, asleep: false, raidOk: false, goodnight: false, photo: false, sawItem: false, bedAsk: false, phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, zoneSeq: zoneMove.seq, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0, thrown: false, rlStatus: false };
 const hearts = (n: Night) => Math.ceil((100 - n.mood) / 20);
 
 /** The cheapest Shop item on tonight's shelves (the Shop opens Monday: For you and For her). */
 const cheapest = () => Math.min(T.SHOP_PRICE.flowers, T.SHOP_PRICE.fluffy, T.SHOP_PRICE.keys);
+/** O6 (§7): Tuesday's `keys`: a hero who isn't Dutch with a skill to press (his first slot), the key it rings. */
+export const keysHero = (): Hero | undefined => S.g.heroes.find(h => h.id !== 'knight' && !h.downed && abilityUnlocked(h, 1) && h.cd[1] <= 0);
 /** A plot you can build now: its id. */
 const plotNow = () => CITY.find(c => { const lv = S.g.furniture[c.id] ?? 0; return lv < 3 && S.g.gold >= c.gold[lv] && S.g.mats >= c.mats[lv]; })?.id ?? '';
 /** A tree node you can buy now. */
@@ -48,6 +54,14 @@ function wearable(): string {
 }
 
 tutTests({
+  keys: { valid: () => N().phase === 'battle' && !!keysHero() },   // O6 (§7): done by a non-Dutch cast (battle.ts)
+  heard: { valid: () => true },
+  forge: { done: () => N().svc === 'forge', valid: () => N().location === 'town' },
+  tree: { done: () => N().townTab === 'tree', valid: () => N().location === 'town' },
+  appraiser: { done: () => N().svc === 'appraiser', valid: () => N().location === 'town' },
+  auction: { done: () => N().svc === 'auction', valid: () => N().location === 'town' },
+  fuel: { valid: () => S.g.monsters > 0 && N().monitor === 'rpg' },   // done by [G] (main.ts drinkOrInspect)
+  cuddle: { done: () => N().visit.result !== 'ask' || N().game?.kind === 'cuddle', valid: () => N().visit.kind === 'cuddle' && N().visit.stage === 'in' },
   portal: { done: () => N().location === 'dungeon' || N().gate != null },   // done at the click: the cathedral's doors then open at full speed (#210)
   skills: { valid: () => N().phase === 'battle' },
   loot: { done: c => S.g.bag.some(e => e.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg), valid: c => N().floorLoot.some(l => l.entry.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg) },
@@ -127,12 +141,23 @@ setTutResolve({
 });
 
 let zoneDue = '';
+/** O6 (§7): her next visit is scripted where the night's step needs it (safe: a catch on it is let go). Tutorials off do not stop it (§3). */
+function scriptNext(n: Night) {
+  const a = n.apt, r = rules();
+  if (r.week !== 1 || a.forceKind) return;
+  const day = r.day % 7, set = (k: 'chat' | 'snack' | 'cuddle') => { a.forceKind = k; n.firstSafe = k; };
+  if (n.visit.result === 'caught') return;
+  if (day === 2 && n.visit.kind === 'chat' && on('snack') && tutSetup('snack')) set('snack');   // Wednesday: her first visit is a chat visit (the schedule's), her second a snack run
+  else if (day === 3 && on('headset') && tutSetup('chatHs') && n.headset && !W.chatForce) { W.chatForce = true; set('chat'); }   // Thursday: with the headset on, a chat visit (`chatHs`)
+  else if (day === 4 && on('fuel') && tutSetup('cans') && cansInSight() && !W.cansForce) { W.cansForce = true; set('snack'); }   // Friday: after he has drunk, a snack run with the cans on the desk (`cans`)
+  else if (day === 5 && on('cuddle') && tutSetup('cuddle') && n.visit.kind === 'tease' && moodZone(n.mood) === 'green' && !W.cuddleForce) { W.cuddleForce = true; set('cuddle'); }   // Saturday: after her first tease, a cuddle (`cuddle`)
+}
 /** Each frame (real seconds): the triggers. */
 export function tutWatch(dt: number) {
   const n = N(), g = S.g, r = rules();
   if (night !== n) {   // a new night: fresh edges
     night = n;
-    W = { thrown: false, first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, goodnight: false, photo: false, sawItem: false, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, zoneSeq: zoneMove.seq, wallet: g.cash, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0, rlStatus: false };
+    W = { shout: false, noise: n.noise, chatForce: false, snackForce: false, cansForce: false, cuddleForce: false, kind: '', thrown: false, first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, goodnight: false, photo: false, sawItem: false, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, zoneSeq: zoneMove.seq, wallet: g.cash, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0, rlStatus: false };
   }
   if (g.voice || g.howto) return;   // the night hasn't started: Let's go first
   W.rt += dt;
@@ -152,6 +177,21 @@ export function tutWatch(dt: number) {
   if (n.location === 'dungeon') W.dungeonSec += dt;
   if (n.phase === 'battle' && W.phase !== 'battle') W.battleAt = W.rt;
   if (n.phase === 'battle' && W.battleAt >= 0 && W.rt - W.battleAt >= 0.5) tut('skills');   // O5 (§6): the first fight, the moment the first enemy is in reach
+  if (on('partyKeys') && n.phase === 'battle' && W.battleAt >= 0 && W.rt - W.battleAt >= 1 && (banked('skills') || tutRan('skills')) && keysHero()) tut('keys');   // O6 (§7): Tuesday's first fight, any hero but Dutch
+  // O6 (§7): the town's steps, one at a time, each at the first arrival with its condition (the Merchant is Monday's)
+  if (n.location === 'town' && n.gate == null && !n.tp && W.dungeonSec > 0 && g.screen === 'night') {
+    const items = g.bag.filter(e => e.kind === 'item') as { kind: 'item'; item: { identified: boolean } }[];
+    if (on('forge') && !banked('forge') && items.some(e => e.item.identified)) tut('forge');
+    else if (on('tree') && !banked('tree') && nodeNow()) tut('tree');
+    else if (on('appraiser') && !banked('appraiser') && items.some(e => !e.item.identified)) tut('appraiser');
+    else if (on('auction') && !banked('auction') && items.some(e => e.item.identified)) tut('auction');
+  }
+  // O6 (§7): Tuesday's Noise: his first shout, or the bar's first time past its mark
+  const sh = !!shoutShown();
+  if ((sh && !W.shout) || (n.noise >= T.NOISE_SOON && W.noise < T.NOISE_SOON)) tut('heard');
+  W.shout = sh; W.noise = n.noise;
+  // O6 (§7): the headset at the start of Thursday's first run (and then, with it on, her first visit is a chat visit: chatHs)
+  if (on('headset') && n.location === 'dungeon' && W.dungeonSec >= 2 && n.visit.stage === 'idle' && !n.headset) tut('headset');
   const drop = n.floorLoot.find(l => l.entry.kind === 'item');
   if (drop) { tut('loot', drop.entry.id); W.sawItem = true; }
   const held = n.floorLoot.find(l => l.hold);
@@ -195,7 +235,7 @@ export function tutWatch(dt: number) {
   if (hearts(n) < W.hearts) tut('mood');
   if (n.runCard?.thrown && !W.thrown) tut('grace');   // T7: a wipe before the Gaoler's first kill (thrown out, nothing lost): his passing thought after the scene
   W.thrown = !!n.runCard?.thrown;
-  if (g.cash >= cheapest() && g.cash > W.wallet && n.visit.stage === 'idle' && on('shop')) tut('shop');   // Excel just paid, and it covers something
+  if (g.cash >= cheapest() && g.cash > W.wallet && n.visit.stage === 'idle' && on('shop') && (banked('snack') || tutRan('snack') || !on('snack'))) tut('shop');   // Excel just paid, and it covers something
 
   // ---- her, later nights (#196): each at its first use; the Lessons wait while their moment lasts
   // talking to her (T5, 3.3): only the steps this player needs right now, back to back
@@ -207,6 +247,7 @@ export function tutWatch(dt: number) {
   if (n.visit.kind === 'snack' && ['hall', 'handle'].includes(n.visit.stage) && cansInSight()) tut('cans');
   if (n.visit.kind === 'tease' && n.visit.stage === 'in' && !n.visit.result) { tut('tease'); if (n.visit.bed && !W.bedAsk) tut('comebed'); }
   W.bedAsk = n.visit.kind === 'tease' && !!n.visit.bed && n.visit.stage === 'in' && !n.visit.result;
+  if (n.visit.kind === 'cuddle' && n.visit.stage === 'in' && n.visit.result === 'ask') tut('cuddle');   // O6 (§7)
   if (onLap()) tut('lap');
   if (n.herAsk?.kind === 'towel') tut('towel');
   if (n.dog.stage === 'up' && n.dog.pet <= 0.001 && T.DOG_WAIT_SEC - n.dog.t >= T.TUT_DOG_SEC && on('dog')) tut('dog');   // once he's up (his jump)
@@ -218,9 +259,10 @@ export function tutWatch(dt: number) {
   if (n.apt.asleep && !W.asleep && on('bed')) tut('asleep');   // she went to bed: his stopping thought (the night's one more)
   // ---- the phone
   const withHer = ['hall', 'handle', 'in'].includes(n.visit.stage) || !!n.lap;   // at your door, or leaning into your face after it
-  if (W.withHer && !withHer) { W.visitEnd = W.rt; if (n.visit.result !== 'caught' && on('headset')) tut('headset'); }   // she has gone: time to learn what the headset costs (#49)
+  if (W.withHer && !withHer) { W.visitEnd = W.rt; scriptNext(n); }   // she has gone: the night's next scripted visit (O6, §7)
   W.withHer = withHer;
-  if (W.rt - W.visitEnd < 3 && on('messages') && !preBlocked('text')) { tut('text'); W.visitEnd = -1e9; }   // her visit just ended: a text buys time now
+  const aftersnack = banked('snack') || tutRan('snack') || !on('snack');   // O6 (§7): the Shop and the text come at the first calm moment after her chat and her snack run
+  if (W.rt - W.visitEnd < 3 && on('messages') && !preBlocked('text') && aftersnack) { tut('text'); W.visitEnd = -1e9; }   // her visit just ended: a text buys time now
   const raidOk = on('messages') && !preBlocked('raid');
   if (raidOk && !W.raidOk) tut('raid');
   W.raidOk = raidOk;
@@ -230,7 +272,7 @@ export function tutWatch(dt: number) {
 
   // ---- you
   if (n.clock >= T.EARLIEST_SLEEP && W.clock < T.EARLIEST_SLEEP && on('tired')) tut('sleep');   // Tuesday on (the Monday thought went, §6)
-  if (n.yawn > 0 && W.yawn <= 0 && on('tired')) tut('tired');   // the first yawn
+  if (n.yawn > 0 && W.yawn <= 0 && on('tired')) { tut('tired'); if (on('fuel') && g.monsters > 0) tut('fuel'); }   // the first yawn (O6: Friday's `fuel` rings the can)
   if (n.clock >= T.BEDTIME && W.clock < T.BEDTIME && on('tired') && !rules().end) tut('late');   // 01:00, bedtime: the night goes on
   if (n.clock >= T.WITCHING_FROM && W.clock < T.WITCHING_FROM && on('witching')) tut('witching');
 

@@ -43,7 +43,7 @@ ok(true, `the registry: ${Object.keys(TUT).length} callouts, titles 3 words at m
       if (d.form === 'thought' && (chips(t).length || /\b(?:[Pp]ress|[Cc]lick|[Tt]ap)\b/.test(t))) { ok(false, `${id}: a thought names a key or a click (how is gold)`); bad++; }
     }
     if (d.form === 'lesson') {
-      const named = [d.body, ...(d.variants ?? []).map(v => v.body)].some(t => chips(t).length) || (d.body === '{windup}');
+      const named = [d.body, ...(d.variants ?? []).map(v => v.body)].some(t => chips(t).length) || (d.body === '{windup}') || (d.body === '{keys}');
       if (named && !d.key) { ok(false, `${id}: its line names a key but the entry has no \`key\` field (no keycap would be drawn)`); bad++; }
       if (d.key && !named) { ok(false, `${id}: has a \`key\` field but no line names one`); bad++; }
       if (d.key && d.key !== '*' && ![d.body, ...(d.variants ?? []).map(v => v.body)].some(t => chips(t)[0]?.toLowerCase() === d.key!.toLowerCase())) { ok(false, `${id}: \`key\` ${d.key} is not the first [key] of its words`); bad++; }
@@ -142,7 +142,7 @@ const cur = () => tutCur()?.id ?? '';
   w = tutWords('path'); ok(w.variant === -1 && /Hover a card/.test(w.body), `path with skulls on the map says the same: "${w.body}"`);
   n.apt.heard = 'kitchen'; w = tutWords('listen'); ok(w.body === "(That's Jessie in the kitchen. I can tell where she is by the sounds.)", `listen names the room: "${w.body}"`);
   w = tutWords('zone', 'mage'); ok(w.body === `${HERO_NAME.mage} moved to the ${zoneOf(S.g.heroes.find(h => h.id === 'mage')!)}. His bonus changed. Drag him back.`, `zone names him and his zone: "${w.body}"`);
-  const fl = tutWords('flow'); ok(fl.body.startsWith('Watching the fight built Flow.'), `flow names what built it: "${fl.body}"`);
+  const fl = tutWords('flow'); ok(fl.body.startsWith('(Watching the fight built Flow.'), `flow names what built it: "${fl.body}"`);
   ok(tutLog.length > 0, 'the overlay log keeps each callout\'s variant and slots');
 }
 
