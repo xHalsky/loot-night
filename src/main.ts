@@ -660,6 +660,7 @@ const actions: Record<string, (arg: string) => void> = {
   },
   dbgSpeed: a => { S.g.timeScale = Number(a); dbgNow(); },
   dbgLife: () => { S.g.realLifeOff = !S.g.realLifeOff; dbgNow(); },
+  dbgNear: () => { (T as { NEAR_SKIPS_FAR: boolean }).NEAR_SKIPS_FAR = !T.NEAR_SKIPS_FAR; dbgNow(); },   // H2 (#479): play near and far both ways
   dbgGrid: () => { toggleGrid(); dbgNow(); },   // #229: Show grid, a line between grid pixels every 8
   fullscreen: () => toggleFullscreen(),   // #52, 1.1: nobody is home
   dbgVisit: a => triggerVisitNow((a || undefined) as VisitKind | undefined),

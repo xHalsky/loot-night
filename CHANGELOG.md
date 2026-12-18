@@ -3,6 +3,31 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.341.0 (2026-12-18)
+
+Watching her, H2: near and far warnings (#479; spec `claude/loot-night-watch-her.md` §2). **Paweł decided** (15:08): approved. Gameplay.
+- From a room next to yours (`ROOM_DISTANCE` next: the living room, the kitchen, the hallway) her walk to your door skips the far stage:
+  her end sound, then the hallway and the handle. The room is where she was when she decided to come (H1's `doorFrom`; walking between
+  rooms counts as the hallway; woken, the bedroom). Every kind that walks (peek, snack, chat, cuddle, a Noise visit, a wake-up); the
+  tease keeps its own call; a near fake-out walks past in the hall stage only. Footwear and Sharp ears on top, as before.
+- `NEAR_SKIPS_FAR` (true) in tuning.ts; the dev panel's Real life tab flips it (until a reload) so Paweł can play both ways.
+- **Flag (the spec's numbers):** `TELEGRAPH_SEC` counts the time left before she looks, so today's walk was 5 s in all (far steps 2,
+  the hallway 2.1, the handle 0.9), not 8.9; near it is 3 s, not 3.9. With the 1.5 s lag, from her first hallway step he has 1.5 s
+  to press Tab (the spec's worst case said 2.4). Built as the rule says (skip the far stage); the length is Paweł's call.
+- Seeded sims against 0.340.0 (good and idle, seeds 1 to 3, the 3-night runs; the week, DAY 0 to 6): every run but one differs (the
+  walks' timing moves the dice). The good bot is caught 0 times on every night before and after (it hides the instant she sets out;
+  the bots can't judge feel). Week sums, good: stars 62 to 62, depth 121 to 111, visits 172 to 166; idle: catches 51 to 49, visits 130
+  to 126. Near is about two thirds of her walks (good bot 112 of 166).
+- Idle catches by night, 12 seeds each (the playtest log's `catch`): Monday 28 to 25, Tuesday 48 to 49, Wednesday 47 to 46,
+  Thursday 11 to 10, Friday 12 to 12, Saturday 19 to 15, Sunday 35 to 35 (200 to 192). **Flag:** "at least as many each night" is not
+  met on Monday and Saturday. Monday's catches per checking visit (peek or chat) are the same (28 of 35, 25 of 31); far walks lost
+  catches too, and H2 changes nothing at the door, so I read it as the shifted dice, not the rule.
+- The fluffy socks plus near leave only the handle (0.9 s): no bot buys them (0 such walks in the sims); with them on, every near walk
+  (two thirds) is a catch unless he hid at her end sound.
+- `test/watchher.py` (Chrome, x2 and x3): the real Tab both ways 1.5 s (the switch's record and the wall clock); near walks from the
+  kitchen, the living room and the hallway go hall, handle, in at about 3.0 s with her steps in the sound log; far from the bathroom
+  and the bedroom about 5.0 s; the toggle off makes the kitchen a far walk; a near fake-out passes in the hall only.
+
 ## 0.340.0 (2026-12-18)
 
 Watching her, H1: the alt-tab lag is fixed (#478; spec `claude/loot-night-watch-her.md` §3). **Paweł decided** (15:03): the lag is

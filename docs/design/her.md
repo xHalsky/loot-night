@@ -216,7 +216,16 @@ can't be told on in its first `LEAN_FIRST_SAFE_SEC` (6 s).
 | Handle | `handle` (0.9 s) | The handle turns |
 | In | `VISIT_IN_SEC` | She stands in the doorway and checks |
 
-`FAKEOUT_CHANCE` of the far steps just walk past ("She went to the kitchen").
+The column is the time left before she looks, so the walk from far is 5 s in all: far steps 2 s, the hallway 2.1 s, the handle
+0.9 s (slippers start `SLIPPERS_EARLY_SEC` earlier; socks are silent in the far stage, the fluffy socks always).
+
+**Near and far** (watching her H2, 0.341.0, [watch-her.md](watch-her.md)): from a room next to yours (`ROOM_DISTANCE` next: the
+living room, the kitchen, the hallway; the room she was in when she decided to come, `doorFrom`) her walk skips the far stage: her
+end sound, then the hallway and the handle, 3 s in all. From the bathroom and the bedroom (woken: the bedroom) it is the 5 s walk.
+Every kind that walks; the tease keeps its own call. `NEAR_SKIPS_FAR`, and the dev panel's Real life tab flips it.
+
+`FAKEOUT_CHANCE` of the far steps just walk past ("She went to the kitchen"); from near, a fake-out is the hall stage only (she
+walks past, quiet).
 
 **Visit types** (`src/systems/visits.ts`). Each type asks for a different answer, so the player has to
 read the cue, not just alt-tab every time. The type depends on what she was doing (`VISIT_BIAS`, table

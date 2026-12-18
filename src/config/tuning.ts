@@ -698,6 +698,9 @@ export const T = {
   // --- Visits (night 1: Peek only) ---
   VISIT_FIRST_DELAY_SEC: 35,
   TELEGRAPH_SEC: { far: 5, hall: 3, handle: 0.9 },   // handle stage < the shortest alt-tab lag: too late to switch
+  // Near and far (watching her H2, #479): from a room next to yours (ROOM_DISTANCE next: the living room, the kitchen, the hallway)
+  // her walk skips the far stage (her end sound, then the hall and the handle). The dev panel's Real life tab flips it.
+  NEAR_SKIPS_FAR: true as boolean,
   VISIT_IN_SEC: 2.5,
   FAKEOUT_CHANCE: 0.2,
   PEEK_PASS_MOOD: -5,

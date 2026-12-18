@@ -217,7 +217,9 @@ export function debugParts(): { tabs: string; live: string; body: string } {
   } else if (t === 'life') {
     live = n ? `${dl('Real life', g.realLifeOff ? 'OFF (nobody home)' : 'on')}${dl('Her', `visit ${n.visit.stage} ${n.visit.t.toFixed(1)} s · next gap ${Math.max(0, T.REAL_LIFE_GAP_SEC - (n.threat - n.lastDemand)).toFixed(0)} s`)}
       ${dl('Phone', n.phoneScript.filter(x => !x.done).map(x => x.kind + ' ' + fmtClock(x.at)).join(', ') || 'done')}${n.friendsLeft ? dl('Boys left', String(n.friendsLeft)) : ''}` : '<div class="dim">No night running.</div>';
-    body = n ? sec('Switch', btn('dbgLife', g.realLifeOff ? 'Real life: OFF' : 'Real life: on', '', g.realLifeOff ? 'gold' : ''))
+    body = n ? sec('Switch', btn('dbgLife', g.realLifeOff ? 'Real life: OFF' : 'Real life: on', '', g.realLifeOff ? 'gold' : '')
+        + btn('dbgNear', T.NEAR_SKIPS_FAR ? 'Near skips far: on' : 'Near skips far: OFF', '', T.NEAR_SKIPS_FAR ? '' : 'gold'))
+      + '<p class="dim">Near skips far (H2): from the living room, the kitchen or the hallway her walk to your door has no far stage. OFF: every walk as from far (until a reload).</p>'
       + sec('Her visits', `${btn('dbgVisit', 'Snack', 'snack')}${btn('dbgVisit', 'Chat', 'chat')}${btn('dbgVisit', 'Cuddle', 'cuddle')}${btn('dbgVisit', 'Tease', 'tease')}${btn('dbgBedTease', 'Come to bed')}${btn('dbgLapSit', 'Lap sit')}${btn('dbgLap', 'Lean in')}`)
       + sec('Her asks', `${btn('dbgAsk', 'Towel', 'towel')}${btn('dbgAsk', 'Wine', 'wine')}${btn('dbgSelfie', 'Selfie')}`)
       + sec('Phone', `${btn('dbgMom', 'Mom')}${btn('dbgBoss', 'Boss')}${btn('dbgCall', 'Courier', 'courier')}${btn('dbgCall', 'Boys', 'friends')}`)

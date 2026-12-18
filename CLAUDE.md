@@ -42,6 +42,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/autopilot.ts        # reckless autopilot: present vs 40 s away (wipes, party HP)
     npx tsx test/bagfull.ts          # a full bag the player can see (#477): the row's entry on and off with the spec's words, every bag kind counts, a refused take keeps the drop and flies "Bag full", the log's fullSec, leftFull and refused
     python3 test/bagfull.py          # the full bag in Chrome at x2 and x3: the row, its tooltip, the fly-up from a real click and Space, the floor map, the Merchant's gold dot in town; stills test/shots/bagfull/
+    python3 test/watchher.py         # watching her (H1, H2) in Chrome at x2 and x3: the real Tab's lag 1.5 s both ways, a near walk (kitchen, living room, hallway) skips the far stage, a far one doesn't, the dev toggle, a near fake-out
     npx tsx test/noise.ts            # Noise she heard (#445): her hearing, the drain, empty at the door, the marks, calms, asleep, the turn
     python3 test/noisechips.py       # Noise chips and his shout in Chrome (#447): each anchor, the bubble, its chip, +0 lilac, never over her, her 16 only
     python3 test/ear.py              # the ear on her Noise row in Chrome (#452): 0 to 3 waves at each of her activities, the colours, blank asleep, the tooltip's words, the hit over the row's; stills of the colour pick (test/shots/ear/)

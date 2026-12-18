@@ -95,6 +95,7 @@ export function startVisit(woken = false, kind?: VisitKind) {
   if (!kind) { N().apt.forceKind = null; N().apt.promise = null; }
   if (v.kind === 'night') v.from = 'night';   // the hoodie outfit
   v.feet = herLook(v.from ?? 'tv').feet;   // what's on her feet: her footsteps (#90)
+  if (v.near && T.NEAR_SKIPS_FAR && v.kind !== 'tease') { if (v.fake) { v.stage = 'passing'; v.t = 2; } else { v.stage = 'hall'; v.t = HALL; } }   // near (H2): no far stage; a fake-out walks past in the hall
   const st = stepsFor(v.feet as Feet); if (st.early) v.t += st.early;   // slippers: heard earlier
   if ((N().sharpEars ?? 0) > 0) v.t += T.TRICK_EARS_EARLY;   // Sharp ears (#399, the Trick pour's GULP): heard earlier too
   v.safe = !woken && !!N().firstSafe && v.kind === N().firstSafe; if (v.safe) N().firstSafe = '';
