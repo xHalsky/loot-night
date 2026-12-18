@@ -240,8 +240,8 @@ export function tutWatch(dt: number) {
   // ---- her, later nights (#196): each at its first use; the Lessons wait while their moment lasts
   // talking to her (T5, 3.3): only the steps this player needs right now, back to back
   if (n.visit.kind === 'chat' && on('chat') && ['hall', 'handle'].includes(n.visit.stage)) {
-    if (n.monitor !== 'excel' && n.switching?.to !== 'excel') tut('chatTab');
-    else if (n.headset) tut('chatHs');
+    if (n.monitor !== 'excel' && n.switching?.to !== 'excel' && !banked('chatTab')) tut('chatTab');
+    else if (n.headset) tut('chatHs');   // O6: Thursday's, once Wednesday's chatTab is banked (the tab is no longer the news; with the headset on she cannot talk)
   }
   if (n.visit.kind === 'chat' && n.visit.result === 'chat' && !!n.visit.chat && on('chat')) tut('chat');
   if (n.visit.kind === 'snack' && ['hall', 'handle'].includes(n.visit.stage) && cansInSight()) tut('cans');

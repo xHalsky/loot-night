@@ -222,7 +222,56 @@ async def wednesday(b):
     check(await n.ev("L.tut.banked('auction') && n.svc === 'auction'"), 'a real click: done, banked, its page open')
     check(not n.errs, 'no page errors ' + ' / '.join(n.errs[:2]))
 
-SCEN = {'tue': tuesday, 'wed': wednesday}
+async def thursday(b):
+    print('--- Thursday')
+    n = await fresh(b, 3, BEFORE[3])
+    check(await n.ev("g.day") == 3, 'Thursday')
+    await story(n, 'new_thu')
+    check(await n.ev("L.tut.banked('new_thu') && L.tut.banked('target_thu')"), "the 20:00 thought and tonight's plan are read and banked")
+    await n.go('portal'); check(await n.until("n.location === 'dungeon'", 40000), 'the raid starts')
+    await n.ev("n.enemies.forEach(e=>{e.maxHp=Math.max(e.maxHp,400); e.hp=e.maxHp; e.atk=0}); 0")
+    check(await n.until("(L.tut.cur()||{}).id === 'headset'", 20000), 'the start of the first run: the headset step')
+    await n.pg.wait_for_timeout(400); await n.shot('headset')
+    r = await n.ev("L.tut.rect()"); check(bool(r), f'it rings his head ({r})')
+    check(await n.click_ring(), 'a real click on his head'); await n.pg.wait_for_timeout(500)
+    check(await n.ev("n.headset === true and L.tut.banked('headset')".replace(' and ', ' && ').replace('True','true')), 'the headset is on: done, banked')
+    # flow: the fight built it; a see step with its cause in his words
+    await n.ev("n.enemies.forEach(e=>{e.hp=e.maxHp; e.atk=0}); n.flow = Math.max(n.flow, L.tut.T.FLOW_MIN + L.tut.T.FLOW_GLOW_STEP + 0.05); 0")
+    check(await n.until("(L.tut.cur()||{}).id === 'flow'", 12000), 'watching the fight builds Flow: the flow step')
+    await n.pg.wait_for_timeout(300); await n.shot('flow')
+    line = await n.ev("L.tut.lines('flow').join(' ')"); print('     line:', line)
+    await n.read(); check(await n.ev("L.tut.banked('flow')"), 'a click ends it, banked')
+    # picks: the run bar's first fill
+    await n.ev("(function(){ const r = n.run.rp; r.fill = 1e6; return 0 })()")
+    await n.ev("n.enemies.forEach(e=>{e.hp=1; e.atk=0}); 0")
+    check(await n.until("(L.tut.cur()||{}).id === 'picks'", 25000), "the run bar's first fill: the picks step")
+    await n.pg.wait_for_timeout(300); await n.shot('picks')
+    r = await n.ev("L.tut.rect()"); check(bool(r), f'it rings the PICK plate ({r})')
+    await n.pg.keyboard.press('KeyR'); await n.pg.wait_for_timeout(500)
+    check(await n.ev("L.tut.banked('picks') && n.run.rp.open"), 'R opens the cards: done, banked')
+    await n.pg.keyboard.press('Escape'); await n.pg.wait_for_timeout(300)
+    # the dog: up, and nobody has petted him
+    await n.ev("n.dog.stage === 'up' || 0"); await n.go('dbgDog')
+    check(await n.until("n.dog.stage === 'up'", 20000), 'the dog is up')
+    await n.ev("n.dog.t = L.tut.T.DOG_WAIT_SEC - L.tut.T.TUT_DOG_SEC - 1; 0")
+    check(await n.until("(L.tut.cur()||{}).id === 'dog'", 15000), 'he is still waiting: the dog step')
+    await n.pg.wait_for_timeout(300); await n.shot('dog')
+    r = await n.ev("L.tut.rect()"); check(bool(r), f'it rings the dog ({r})')
+    await n.ev("n.dog.pet = 0.5; 0"); await n.pg.wait_for_timeout(400)
+    check(await n.ev("L.tut.banked('dog')"), 'petting him: done, banked')
+    # chatHs: with the headset on, her next visit is a chat; at the door the step says to take it off
+    await n.ev("n.dog.stage = 'idle'; 0"); await n.go('dbgVisit|snack')
+    check(await n.until("n.visit.stage !== 'idle'", 20000), 'her visit starts')
+    await n.until("n.visit.stage === 'idle' && n.apt.forceKind === 'chat'", 90000)
+    check(await n.ev("n.apt.forceKind") == 'chat', 'when she has gone, her next visit is scripted: a chat (the headset is on)')
+    await n.go('dbgVisit|chat')
+    check(await n.until("(L.tut.cur()||{}).id === 'chatHs'", 40000), 'her chat visit at the door, headset on: the chatHs step')
+    await n.pg.wait_for_timeout(300); await n.shot('chatHs')
+    await n.pg.keyboard.press('KeyH'); await n.pg.wait_for_timeout(500)
+    check(await n.ev("n.headset === false && L.tut.banked('chatHs')"), '[H]: headset off, done, banked')
+    check(not n.errs, 'no page errors ' + ' / '.join(n.errs[:2]))
+
+SCEN = {'tue': tuesday, 'wed': wednesday, 'thu': thursday}
 async def main():
     os.makedirs('test/shots', exist_ok=True)
     want = sys.argv[1:] or list(SCEN)
