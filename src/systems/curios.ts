@@ -1,4 +1,5 @@
 import { T } from '../config/tuning';
+import { fuelRoomLeft } from './fuel';
 import { on } from './week';
 import { eco } from './plog';
 import { S, N, type CurioState, type PartyBuff, type FloorRoom, type RoomType } from '../core/state';
@@ -59,7 +60,7 @@ export const floorFights = () => { const r = N().rooms; return r ? r.filter(x =>
 /** The room the next fight is (#453): an elite room's pack is the Elite Pack's. */
 export const fightRoom = (k: number) => N().rooms?.filter(x => x.t === 'pack' || x.t === 'elite' || x.t === 'boss')[k];
 /** A stop on the walk after fight `gap` is done (passed, opened, run through). */
-export function roomDone(t: RoomType, gap: number) { const r = N().rooms?.find(x => x.t === t && x.gap === gap); if (r) r.done = true; }
+export function roomDone(t: RoomType, gap: number) { const r = N().rooms?.find(x => x.t === t && x.gap === gap); if (r && !r.done) { r.done = true; fuelRoomLeft(); } }   // a stop left: the rush spends it (F2)
 
 /** The walk before a planned battle: a curio comes into view (#99). It stands in the corridor, off the right edge. */
 export function approachCurio() {

@@ -1,4 +1,5 @@
 import { T } from '../config/tuning';
+import { inRush } from './fuel';
 import { on } from './week';
 import { S, type Hero, type Item, type Stat } from '../core/state';
 import { SPECIAL_BY_ID, type LifeId, type CrossAffix } from '../data/affixes';
@@ -19,7 +20,7 @@ export function crossActive(a: CrossAffix): boolean {
   if (!n) return false;
   switch (a.when) {
     case 'headset': return n.headset;
-    case 'boost': return n.boost > 0;
+    case 'boost': return inRush();   // the Goblin Fuel's rush (F2)
     case 'excel': return n.monitor === 'excel';
     case 'quiet': return n.noise < T.AFFIX_QUIET_NOISE;
     case 'dog': return n.goodBoy > 0;

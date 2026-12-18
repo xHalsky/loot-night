@@ -85,14 +85,17 @@ export const T = {
   // --- Monster ---
   MONSTER_PER_NIGHT: 3,           // topped up to this at night start once the Goblin Fuel is in (Thursday on); the Shop sells more
   MONSTER_DRAWER: 8,              // the drawer holds this many (the inspect window shows the slots; the Shop, #55, fills them)
-  MONSTER_TIRED: -35,
-  MONSTER_BOOST_SEC: 60, MONSTER_SPEED: 0.30,   // party acts 30% faster
-  // Goblin Fuel as a rush with a bill (claude/loot-night-fuel-rush.md §2; F1 #483 draws the pips from these, F2 wires the rules):
+  // Goblin Fuel as a rush with a bill (claude/loot-night-fuel-rush.md §2; F1 #483, F2 #484; systems/fuel.ts). Rooms are the floor's pips;
+  // they tick in the dungeon only, when a room is left. The old boost (30% for 60 s, Tiredness -35) and sugar crash (15% slower 20 s) went.
   RUSH_ROOMS: 5, RUSH_ROOMS_HALF: 3,   // the rush's rooms, a full pour (85%+ in you) / a half (60%+)
-  CRASH_ROOMS: 2,                      // the crash's rooms, x the can's multiplier
+  RUSH_ATTACK_MULT: 2,                 // the party's auto-attack speed in the rush (the dev panel's slider moves it live, §2c)
+  RUSH_ATTACK_RANGE: [1.25, 2] as [number, number],
+  RUSH_CD_MULT: 0.6,                   // skill cooldowns in the rush (they come back 1 / 0.6 as fast)
+  CRASH_TIRED: 25, CRASH_ROOMS: 2,     // the bill when the rush ends: Tiredness and the crash's rooms, x the can's multiplier
+  CRASH_MULT: 0.75,                    // the party's attack speed in the crash
   FUEL_BILL_MULT: [1, 2, 4] as number[],   // the bill's multiplier by cans drunk tonight (the 1st, 2nd, 3rd)
-  MONSTER_CRASH_SEC: 20, MONSTER_CRASH_SPEED: -0.15, MONSTER_CRASH_TIRED: 10,
-  MONSTER_DRINK_FULL: 0.85, MONSTER_DRINK_HALF: 0.6, MONSTER_HALF_MULT: 0.5,   // share drunk: full boost / half of it / none (#61)
+  FUEL_FAINT_AT: 4,                    // this can tonight knocks him out before the pour: the night ends as Sleep, dawn's sleep debt
+  MONSTER_DRINK_FULL: 0.85, MONSTER_DRINK_HALF: 0.6,   // share drunk: the full rush / the half one / none (#61)
   MONSTER_FLUID_N: 80,            // drink particles in a can
   MONSTER_TILT_SPEED: 1.2, MONSTER_TILT_BACK: 2.0, MONSTER_TILT_MAX: 2.6,   // #414: back 2.0 (was 1.0), so letting go stops the flow; rad/s: hold Space to tilt, it eases back when you let go
   MONSTER_DRAWER_LETGO: 0.25,     // #396: let go of the drawer past this share of the way and it slides open by itself

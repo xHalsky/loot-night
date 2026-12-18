@@ -219,6 +219,7 @@ export function debugParts(): { tabs: string; live: string; body: string } {
       ${dl('Phone', n.phoneScript.filter(x => !x.done).map(x => x.kind + ' ' + fmtClock(x.at)).join(', ') || 'done')}${n.friendsLeft ? dl('Boys left', String(n.friendsLeft)) : ''}` : '<div class="dim">No night running.</div>';
     body = n ? sec('Switch', btn('dbgLife', g.realLifeOff ? 'Real life: OFF' : 'Real life: on', '', g.realLifeOff ? 'gold' : '')
         + btn('dbgNear', T.NEAR_SKIPS_FAR ? 'Near skips far: on' : 'Near skips far: OFF', '', T.NEAR_SKIPS_FAR ? '' : 'gold'))
+      + sec('Goblin Fuel rush (F2)', '<input id="dbgRushMult" type="range" min="1.25" max="2" step="0.05"> <span id="dbgRushMultV"></span><p class="dim">The party\'s attack speed in the rush. tuning.ts RUSH_ATTACK_MULT; until a reload.</p>')
       + '<p class="dim">Near skips far (H2): from the living room, the kitchen or the hallway her walk to your door has no far stage. OFF: every walk as from far (until a reload).</p>'
       + sec('Her visits', `${btn('dbgVisit', 'Snack', 'snack')}${btn('dbgVisit', 'Chat', 'chat')}${btn('dbgVisit', 'Cuddle', 'cuddle')}${btn('dbgVisit', 'Tease', 'tease')}${btn('dbgBedTease', 'Come to bed')}${btn('dbgLapSit', 'Lap sit')}${btn('dbgLap', 'Lean in')}`)
       + sec('Her asks', `${btn('dbgAsk', 'Towel', 'towel')}${btn('dbgAsk', 'Wine', 'wine')}${btn('dbgSelfie', 'Selfie')}`)

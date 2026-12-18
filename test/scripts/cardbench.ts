@@ -32,6 +32,7 @@ import { PACE, BAND } from '../../src/systems/pacing';
 import { CARDS } from '../../src/data/cards';
 import { ULT_SLOT } from '../../src/data/heroes';
 import { readFileSync } from 'fs';
+import { setRushAttackMult } from '../../src/systems/fuel';
 
 const MODE = process.env.MODE ?? 'fair', FRONT = MODE === 'frontier' ? Number(process.env.FRONT ?? 3) : 0;
 const RUNS = Number(process.argv[2] ?? (MODE === 'frontier' ? 600 : 30)), ONLY = (process.argv[3] ?? '').split(',').filter(Boolean);
@@ -55,20 +56,22 @@ function bench(card: string): M {
     startNight(); S.g.howto = false;
     travelToDungeon();
     const n = N(), r = n.run!.rp!;
-    r.taken = card === 'none' ? [] : [card];
+    const rush = card.startsWith('rush') ? Number(card.slice(4) || 2) : 0;   // F2 (#484): 'rush' / 'rush1.5': a Goblin Fuel drunk before each boss fight, its rush the whole fight, at that attack speed
+    r.taken = card === 'none' || rush ? [] : [card];
     Object.assign(BAND, { taken: 0, healed: 0, sets: 0, gold: 0 });
     const it0 = PACE.items, ra0 = PACE.rarePlus;
     let goblins = 0, wiped = false;
     if (MODE === 'boss') {   // RP11: the three bosses, each from full health at his floor's level
       for (const bf of BOSS_FLOORS) {
         seed(9001 + run * 131 + bf * 17);
-        const snap = bf >= 10 ? SNAPS[bf]?.[run % SNAPS[bf].length] : undefined;   // RP12: a later boss meets the good bot's own party at his floor (levels, gear, trees), enemies at full size
+        const snap = (bf >= 10 || process.env.SNAP5) && SNAPS[bf]?.length ? SNAPS[bf][run % SNAPS[bf].length] : undefined;   // F2: SNAP5=1 uses the bot's party at floor 5 too   // RP12: a later boss meets the good bot's own party at his floor (levels, gear, trees), enemies at full size
         S.g.trees = Object.fromEntries(['knight', 'rogue', 'mage', 'healer'].map(h => [h, [...new Set([...TREE, ...(PLUS[h] ?? []), ...(snap?.trees?.[h] ?? [])])]])) as any;   // every skill owned, as fair, plus the bot's own nodes
         if (snap) { snap.heroes.forEach((sh: any) => { const h = S.g.heroes.find(x => x.id === sh.id)!; h.level = sh.level + BOSS_LV; h.gear = structuredClone(sh.gear); }); }
         for (const h of S.g.heroes) { if (!snap) h.level = bf + 2 + BOSS_LV; h.downed = false; h.hp = maxHp(h); h.cd = h.cd.map(() => 0); h.ult = 0; h.shield = 0; h.atb = 0; h.strike = undefined; }
         n.location = 'dungeon'; n.floor = bf; n.battleIdx = T.BATTLES_PER_FLOOR - 1; n.floorMap = 'plain'; n.goblin = null; n.floorLoot = []; n.floorGold = [];
         n.taunt = n.ward = n.smoke = n.heist = n.lastStand = 0; n.sanctuary = 0; n.frenzy = []; n.rallyBy = [];
         spawnBattle(bf, true, false); n.phase = 'battle';
+        if (rush) { setRushAttackMult(rush); (n as any).fuel = { rush: 999, crash: 0, cans: 1, billTired: 0, billCrash: 0 }; } else (n as any).fuel = { rush: 0, crash: 0, cans: 0, billTired: 0, billCrash: 0 };
         if (!snap) for (const e of n.enemies) { e.hp = e.maxHp = Math.round(e.maxHp * HP); e.atk = e.atk * ATK; }
         let t = 0, res: string | null = null;
         let next = 0; const tk0 = BAND.taken;
@@ -115,7 +118,7 @@ const per = (m: M) => MODE === 'boss' ? ({ bossClear: m.bossSec / Math.max(1, m.
   : ({ clear: m.sec / Math.max(1, m.won), taken: m.taken / m.fights, healed: m.healed / m.fights, items: m.items / m.runs, rare: m.rare / m.runs, sets: m.sets / m.runs, gold: m.gold / m.runs, wipes: m.wipes });
 const base = per(bench('none'));
 const out: Record<string, unknown> = { base };
-for (const c of CARDS.map(c => c.id).filter(id => !ONLY.length || ONLY.includes(id))) {
+for (const c of [...CARDS.map(c => c.id), 'rush', 'rush1.5'].filter(id => ONLY.length ? ONLY.includes(id) : !id.startsWith('rush'))) {
   const p = per(bench(c));
   out[c] = Object.fromEntries(Object.entries(p).map(([k, v]) => [k, k === 'wipes' || k === 'n' || k === 'bossWon' || k === 'by' ? v : (base as any)[k] ? +((((v as number) - (base as any)[k]) / (base as any)[k]) * 100).toFixed(1) : 0]));
   if (MODE !== 'fair') (out[c] as any).raw = p;

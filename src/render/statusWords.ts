@@ -1,6 +1,7 @@
 // One source of words (#430, docs/design/status-row.md §4): what Tired, Zone and the Witching Hour do, for the status row's
 // tooltips (rpgView buffList) and the YOU card's (deskView deskTip). Every number from tuning.ts; every line checked against
 // the rule it describes (tired.ts, battle.ts hitEnemy, meters.ts, interrupts.ts, apartment.ts, loot.ts).
+import { inRush } from '../systems/fuel';
 import { T } from '../config/tuning';
 import { N } from '../core/state';
 import { fmtClock } from '../core/fx';
@@ -10,7 +11,7 @@ const pc = (v: number) => `${Math.round(Math.abs(v) * 100)}%`;
 /** What each Tired step does, from the lowest (tired.ts: yawns, microsleeps; battle.ts: the drowsy miss; meters.ts: Flow;
  *  interrupts.ts: a call's time to answer; apartment.ts: her door rolls). */
 function tiredSteps(): [number, string, string][] {   // [from, what it does now, what it will do]
-  const n = N(), wake = n.wired ? ' Not tonight: you are wired.' : n.boost > 0 ? ' Not while the Goblin Fuel lasts.' : '';
+  const n = N(), wake = n.wired ? ' Not tonight: you are wired.' : inRush() ? ' Not while the Goblin Fuel lasts.' : '';
   return [
     [T.TIRED_YAWN, 'You yawn now and then.', 'you start to yawn.'],
     [T.TIRED_MICROSLEEP, `Your eyes start to close: click or press any key to snap awake.${wake}`, 'your eyes start to close.'],
@@ -28,7 +29,7 @@ export function tiredLines(): [string, ...string[]] {
   return [`Tired ${v}`,
     ...(now.length ? now : ['It rises as the night goes on.']),
     ...(next ? [`At ${next[0]}: ${next[2]}`] : []),
-    `Goblin Fuel brings it down by up to ${Math.abs(T.MONSTER_TIRED)}. Its sugar crash adds ${T.MONSTER_CRASH_TIRED} back.`,
+    'A Goblin Fuel sets it to 0. The crash brings some back.',
     'Until you sleep.'];
 }
 

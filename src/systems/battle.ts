@@ -18,6 +18,7 @@ const toast = toastAs('GAME');   // feed tag (#49)
 import { sfx } from '../ui/audio';
 import { ENRAGE_OF } from '../data/sounds';
 import { speedMult } from './tired';
+import { fuelCdRate, fuelCleanse } from './fuel';
 import { CD_PCT } from '../data/city';
 import { isAway, autopilotPull } from './autopilot';
 import { askAttention } from '../ui/attention';
@@ -346,8 +347,8 @@ export const wardTaken = () => 1 - (1 - ABILITIES.healer[2].power!) * (1 + heroF
 const dawnward = () => (setOn('healer', 'dawnward', 2) ? 1 + T.SET_DAWNWARD_HEAL : 1);
 /** Ash Choir: the party's debuffs go (curses from curios, the sugar crash). */
 function clearDebuffs() {
-  const n = N(), had = n.partyBuffs.some(b => b.dmg < 0) || n.crash > 0;
-  n.partyBuffs = n.partyBuffs.filter(b => b.dmg >= 0); n.crash = 0;
+  const n = N(), crashed = fuelCleanse(), had = n.partyBuffs.some(b => b.dmg < 0) || crashed;
+  n.partyBuffs = n.partyBuffs.filter(b => b.dmg >= 0);
   if (had) toast('Ash Choir: the party is cleansed.', '#6fcf7f');
 }
 /** Puts a mark on an enemy (docs/design/dungeon.md). Shows its name once over the enemy. */
@@ -798,7 +799,7 @@ export function cooldownOf(h: Hero, slot: number): number {
   const n = N(), extraCd = (h.id === 'mage' && slot === 1 && rule('mage', 'inferno') ? T.RULE_INFERNO_CD : 0);
   return (ABILITIES[h.id][slot].cd + extraCd) * (1 - heroFx(h, 'cd')) * (h.id === 'rogue' && slot === 1 && rule('rogue', 'shiv') ? 1 - T.RULE_SHIV : 1) * zoneCd(h) * (1 - CD_PCT[S.g.furniture.library ?? 0]) * (1 - T.BLESS_PILGRIM_CD) ** blessCount('pilgrim') * (n.cond === 'flooded' ? 1 + T.COND_FLOODED_CD : 1) * partyCdMult();
 }
-export function tickCooldowns(dt: number) { for (const h of S.g.heroes) h.cd = h.cd.map(c => Math.max(0, c - dt)); }
+export function tickCooldowns(dt: number) { const r = fuelCdRate(); for (const h of S.g.heroes) h.cd = h.cd.map(c => Math.max(0, c - dt * r)); }   // the Goblin Fuel's rush: x0.6 cooldowns (F2)
 export function updateBattle(dt: number): 'victory' | 'wipe' | null {
   const n = N();
   tickCooldowns(dt);

@@ -6,6 +6,8 @@ const toast = toastAs('YOU');   // feed tag (#49)
 import { sfx } from '../ui/audio';
 import { placeDropped, trimPile, nextPileId, type PileCan } from './pile';
 import { noiseAdd } from './noise';
+import { fuelDrank, fuelFaintNext } from './fuel';
+import { endNight } from './night';
 
 // Goblin Fuel: a boost you operate by hand (docs/design/desk.md, #61). Code names still say "monster".
 // 1 pull the desk drawer open, 2 drag a can onto the desk, 3 pull the tab until it pops,
@@ -17,6 +19,7 @@ export function openMonster() {
   const n = N();
   if (n.game || !on('fuel')) return;   // the Goblin Fuel comes in on Thursday (#56)
   if (S.g.monsters <= 0) { toast('No cans left in the drawer.', '#a999bd'); sfx.bad(); return; }
+  if (fuelFaintNext()) { faint(); return; }   // the 4th can tonight (F2): no pour, he's out
   n.action = 'miniGame';
   // the mini fridge (Shop, #55): a cold can already waits on the desk, so the break starts at the can
   n.game = { kind: 'monster', stage: S.g.owned.includes('fridge') ? 'open' : 'drawer', opened: false, feedback: '', drunk: 0, result: null };
@@ -57,21 +60,20 @@ export function monsterDrank(share: number, trick?: { score: number; tier: numbe
   g.drunk = share;
   if (trick?.score) { g.trick = trick; toast(trick.line, '#b8e637'); }   // #399: the Trick pour's end card line
   const pct = Math.round(share * 100);
-  if (share >= T.MONSTER_DRINK_FULL) { g.result = 'full'; boost(1, pct); }
-  else if (share >= T.MONSTER_DRINK_HALF) { g.result = 'half'; boost(T.MONSTER_HALF_MULT, pct); }
-  else { g.result = 'none'; toast(`Only ${pct}% went down. The rest is on your shirt and the desk. No boost.`, '#ff8a80'); sfx.bad(); }
+  const rooms = fuelDrank(share, !!g.clean, g.fizz ?? 0);   // F2: the rush and its bill (systems/fuel.ts)
+  g.result = share >= T.MONSTER_DRINK_FULL ? 'full' : share >= T.MONSTER_DRINK_HALF ? 'half' : 'none';
+  if (rooms) { N().blink = { state: 'open', lid: 0, nextIn: Math.max(N().blink.nextIn, 30) }; toast(`GOBLIN FUEL! ${pct}% down. A rush for ${rooms} rooms: the party attacks faster, skills come back sooner.`, '#6fcf7f'); sfx.level(); }
+  else { toast(`Only ${pct}% went down. The rest is on your shirt and the desk. No rush.`, '#ff8a80'); sfx.bad(); }
   g.stage = 'toss'; g.feedback = '';
 }
 
-function boost(mult: number, pct: number) {
+/** The 4th can tonight (F2, spec §2b): before the pour his head drops on the desk. The night ends there as Sleep does (the run banked,
+ *  unbanked loot kept), with sleep debt as for staying up to dawn. */
+function faint() {
   const n = N();
-  const sec = Math.round(T.MONSTER_BOOST_SEC * mult), tired = Math.round(T.MONSTER_TIRED * mult);
-  n.tired = Math.max(0, n.tired + tired);
-  n.boost = sec; n.crash = 0;
-  n.blink = { state: 'open', lid: 0, nextIn: Math.max(n.blink.nextIn, sec) };
-  toast(mult >= 1 ? `GOBLIN FUEL! ${pct}% down. Party acts 30% faster for ${sec} s. Tiredness ${tired}.`
-    : `${pct}% down: half a boost. Party acts 30% faster for ${sec} s. Tiredness ${tired}.`, '#6fcf7f');
-  sfx.level();
+  toast('Your head hits the keyboard. Out cold.', '#ff8a80'); sfx.bad();
+  (n as { fainted?: boolean }).fainted = true;
+  endNight('sleep', true);
 }
 
 /** A thrown can hit something hard (Noise for loud bounces). */

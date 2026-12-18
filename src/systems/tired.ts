@@ -4,7 +4,8 @@ import { hasLife } from './affixes';
 import { S, N } from '../core/state';
 import { rand } from '../core/rng';
 import { toastAs } from '../core/fx';
-const toast = toastAs('YOU');   // feed tag (#49)
+const toast = toastAs('YOU');
+import { inRush, fuelAttackMult } from './fuel';   // feed tag (#49)
 import { boysSay } from './boys';
 
 // Tiredness: the live form of sleep debt (docs/design/night.md).
@@ -18,12 +19,6 @@ export function updateTired(dt: number, clockDelta: number) {
   if (!on('tired')) return;
   if (n.clock > T.TIRED_FROM && clockDelta > 0) n.tired = Math.min(100, n.tired + clockDelta * T.TIRED_PER_GAME_MIN * (hasLife('fiveMore') ? 1 - T.AFFIX_TIRED : 1) * (S.g.owned.includes('chair') ? T.SHOP_CHAIR_TIRED : 1));   // the ergo chair (Shop, #55)
 
-  // Monster boost, then the crash.
-  if (n.boost > 0) {
-    n.boost -= dt;
-    if (n.boost <= 0) { n.boost = 0; n.crash = T.MONSTER_CRASH_SEC; n.tired = Math.min(100, n.tired + T.MONSTER_CRASH_TIRED); toast('Sugar crash. Party 15% slower for 20 s.', '#ff9a4d'); boysSay('slow'); }
-  } else if (n.crash > 0) n.crash = Math.max(0, n.crash - dt);
-
   // Yawns.
   if (n.tired >= T.TIRED_YAWN) {
     n.nextYawn -= dt;
@@ -34,7 +29,7 @@ export function updateTired(dt: number, clockDelta: number) {
   // Microsleeps.
   const b = n.blink;
   if (b.state === 'open') {
-    if (n.tired >= T.TIRED_MICROSLEEP && n.boost <= 0 && !n.wired) {   // Wired (#399, the Trick pour's CHUG): none for the rest of the night
+    if (n.tired >= T.TIRED_MICROSLEEP && !inRush() && !n.wired) {   // Wired (#399, the Trick pour's CHUG): none for the rest of the night
       b.nextIn -= dt;
       if (b.nextIn <= 0) { b.state = 'closing'; b.lid = 0; }
     }
@@ -55,4 +50,4 @@ export function wakeUp(): boolean {
   return true;
 }
 
-export const speedMult = () => { const n = N(); return 1 + (n.boost > 0 ? T.MONSTER_SPEED : 0) + (n.crash > 0 ? T.MONSTER_CRASH_SPEED : 0); };
+export const speedMult = () => fuelAttackMult();   // the party's attack speed from the Goblin Fuel: the rush, the crash or nothing (F2)

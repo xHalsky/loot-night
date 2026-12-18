@@ -1,4 +1,5 @@
 import { T } from '../config/tuning';
+import { inRush } from './fuel';
 import { eyesBusy } from './eyes';
 import { N } from '../core/state';
 import { ROOM_LOOK } from '../data/apartment';
@@ -55,7 +56,7 @@ export function hisLook(): HisLook {
   return {
     face,
     look: n.visit.stage === 'in' ? 1 : flickT > 0 ? flickLook : 0,            // she is in: he looks at her (the door is to his right)
-    jitter: n.boost > 0 ? (Math.random() < 0.5 ? -1 : 1) : 0,                  // the Monster: jittery
+    jitter: inRush() ? (Math.random() < 0.5 ? -1 : 1) : 0,                  // the Monster: jittery
     nod: stat === 'asleep' && face === 'asleep' ? 6 : 0,                       // nodding off: his head drops
     glow: n.zone >= 1 ? 1 : 0,                                                 // full Zone: the purple glow
   };
