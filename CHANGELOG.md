@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.339.0 (2026-12-18)
+
+A full bag the player can see (#477; view, words and log only: no rule, no `tuning.ts` rule number; the one new constant, `LOOT_NOPE_FLY_SEC`, is a view timing). **Paweł decided** (the design chat's handoff of 20:01): the status row's AOJ group gets a "Bag full" entry (crimson frame, "full", the three tooltip lines) while the bag is full; a refused drop click or Space flies "Bag full" up in crimson; the floor map shows the bag's state in crimson; the Merchant gets the existing gold dot while the bag is full; the playtest log counts the full bag per night. Not a step, not a callout, not a bigger bag, no auto-sell.
+- What happened before (verified in code, reported first): a click or Space on a drop with a full bag was refused (`sfx.bagFull()`, the bag count shook crimson for `LOOT_NOPE_SEC`), the drop stayed on the floor; Light Fingers' auto takes were silent. A drop that lands on a full bag raised the "Bag full! The drop waits on the floor." toast. Rare and better drops sink after their hold, commons gutter at the left edge, leftovers vanish at the floor's end or the portal. Every bag entry counts toward full: items, maps, feathers and Halo Shards (`bag.length >= bagSize`, 18, +2 from the Treasury).
+- Status row (`statusView.ts`): the entry `bag`/"full", `bad`, last in the AOJ group, only in the dungeon; the tooltip words are `BAG_FULL_LINES`. Placeholder pouch icon in `kit.js` (11 x 11, existing colours only). It goes the moment one slot frees (sell, salvage, trash, equip).
+- Fly-up (`live.js`, `rpgView.ts`, `loot.ts`): a refused manual take starts `n.bagNopeFly`; "Bag full" in crimson rises one row above the drop's name for `LOOT_NOPE_FLY_SEC` (0.9 s), blinking off at the end. The drop is untouched.
+- Floor map: the floor map has no corner overlay (that overlay is the fight scene's); its unbanked words are the second line of the Town portal plate. **My call:** "Bag full" in crimson goes under the Flow line at top left (x 20, y 29; y 20 when Flow is not on yet), with the same tooltip, clear of the plate, the cards and the note.
+- Town (`isoframe.js`): a 2 x 2 gold dot on a 4 x 4 dark ring at the Merchant sign's top right while the bag is full, and the line "Your bag is full." in his tooltip.
+- Playtest log: `night_end` gains `fullSec` (seconds in the dungeon with a full bag), `leftFull` (drops lost, sunk or left on the floor while it was full, auto-salvage-eligible commons included) and `refused` (manual takes the full bag refused). Sims write them through `PLOG_OUT`; the default sim JSON is untouched.
+- Tests: `test/bagfull.ts` (25 rules checks), `test/bagfull.py` (Chrome at x2 and x3: the row next to other icons over a boss and a curio card, the tooltip under the real mouse, a real click and Space on a drop, the real floor map, a real trip to town, the Merchant's mark on and off). Stills in `test/shots/bagfull/`.
+- Seeded sims (good and idle, seeds 1 to 3, the 3-night runs): byte for byte the same as 0.338.0.
+- **My calls, for Paweł's review:** the pouch's look (a placeholder to redraw); the fly-up's 0.9 s and 8 px rise; the map spot under Flow; the Merchant's tooltip line; the log counts seconds in the dungeon only. The tooltip's "New loot stays on the floor" is a little off when auto-salvage eats commons (they are salvaged, not left); flagged, words as specified.
+- Built on 0.338.0 (`wip-bot-bank`), which sits on 0.337.0 and 0.336.0 (both unreleased): the versions are linear, the code is independent of #471.
+
 ## 0.338.0 (2026-12-18)
 
 The sim bot sells when it banks (#471; measurement tooling, no game code, no `tuning.ts` number). **Paweł decided** (the handoff of 18:59): a bank, mid-night or between nights, runs the bot's own town routine

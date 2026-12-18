@@ -311,6 +311,7 @@ export interface Night {
   goldBump: number;                // seconds left of the counter's swell as gold lands (#219)   // drops taken (#189): flying into the bag's slot (or the Souls counter, slot -1)
   lootGone: { x: number; r: string; t: number; kind: 'gutter' | 'sink' }[];   // drops lost (#189): a common guttering out at the edge, a held rare+ sinking into the stone
   lootSpace: number | null;        // Space held in the RPG: the next drop in this long (#189)
+  bagNopeFly: { id: string; x: number; t: number } | null;   // #477: the drop that was refused by a full bag: "Bag full" flies up over it
   bagNope: number;                 // a drop that didn't fit: the bag's "nuh-uh" shows this long (#189)
   linger: number;                  // after a fight the party still stays this long, the loot lying there (#190)
   corpses?: Corpse[];                                        // the fallen (#154): crumbling, then a pile of iron bones that fades

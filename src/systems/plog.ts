@@ -17,7 +17,9 @@ export const ctx = { lastMove: '', lastBy: '', down: [] as string[], runWhy: '' 
 
 /** Advance the night's own second counter (one fixed step of the night). */
 export function plogAdvance(dt: number) { nightSecs += dt; }
-export function plogNightStart() { nightSecs = 0; }
+/** #477: a full bag, this night: the seconds it was full in the dungeon, the drops left behind on the floor while it was, and the clicks it refused. */
+export const bagLog = { sec: 0, left: 0, refused: 0 };
+export function plogNightStart() { nightSecs = 0; bagLog.sec = 0; bagLog.left = 0; bagLog.refused = 0; }
 export const plogSecs = () => nightSecs;
 
 const store = (): Storage | null => { try { return typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function' ? localStorage : null; } catch { return null; } };
@@ -88,6 +90,6 @@ export function plogExport() {
  *   catch {kind, warn (s from the first cue), hid, tell}; unplug {mood}
  *   answer {where: aside|chat|lapsit|lean, k: sweet|meh|rude|silent, hot (a boss winding up or a legendary on the floor)} (0.230.0: how often testers pick rude)
  *   ease {step, what}; grace {kept_items, kept_gold}
- *   night_end {ending, stars, depth, deep, unseen, sweet, secs, wipes, catches}; tap {q: hard|next, v}
+ *   night_end {ending, stars, depth, deep, unseen, sweet, secs, wipes, catches, fullSec, leftFull, refused} (#477: seconds with a full bag in the dungeon, drops left behind while it was full, takes it refused); tap {q: hard|next, v}
  *   cliff {step: shown|end} (the week-one cliffhanger, #312: n 6, c the Sunday's end clock)
  */

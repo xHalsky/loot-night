@@ -127,7 +127,7 @@ lifts off the stone with a squash (`LOOT_LIFT_SEC`), flies in an arc into the ba
 common to 22 for a legendary, with glints from epic up), and lands: the slot gets its yellow outline, the LOOT feed line
 and that rarity's bag sound play (the pickup sound plays as it lifts). With auto-salvage on, a common or uncommon flies
 to the Souls counter instead. **A full bag:** the click gets the "nuh-uh" (the bag's frame flashes crimson and shakes)
-and the drop stays on the floor; make room and click it again. Everything taken in a run is unbanked (a dashed mark on
+and the drop stays on the floor; make room and click it again. The refusal also flies "Bag full" up in crimson from where the drop's name would be (rises 8 px over `LOOT_NOPE_FLY_SEC`, view only; Light Fingers' auto takes stay silent). While the bag is full the status row shows its Bag full entry ([status-row.md](status-row.md)), the floor map shows "Bag full" in crimson under the Flow line (the unbanked words stay on the Town portal plate), and in town the Merchant's sign carries the gold dot and the line "Your bag is full." in its tooltip (#477; no rule or number changed). Everything taken in a run is unbanked (a dashed mark on
 its bag cell) until the town portal banks it; a wipe loses it ([dungeon.md](dungeon.md), runs).
 
 **After a fight the party stays** (#190, Paweł: let the player collect the loot): `LOOT_LINGER_SEC` (2 s) standing

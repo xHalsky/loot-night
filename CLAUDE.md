@@ -40,6 +40,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/party.ts            # the party's voices: the pool's check, decks, 15 min no-repeat, gaps, threads (#248)
     npx tsx test/atlas.ts            # text atlas: PNG = JSON = the game's bits, layout rules, the browser's widths (#247)
     npx tsx test/autopilot.ts        # reckless autopilot: present vs 40 s away (wipes, party HP)
+    npx tsx test/bagfull.ts          # a full bag the player can see (#477): the row's entry on and off with the spec's words, every bag kind counts, a refused take keeps the drop and flies "Bag full", the log's fullSec, leftFull and refused
+    python3 test/bagfull.py          # the full bag in Chrome at x2 and x3: the row, its tooltip, the fly-up from a real click and Space, the floor map, the Merchant's gold dot in town; stills test/shots/bagfull/
     npx tsx test/noise.ts            # Noise she heard (#445): her hearing, the drain, empty at the door, the marks, calms, asleep, the turn
     python3 test/noisechips.py       # Noise chips and his shout in Chrome (#447): each anchor, the bubble, its chip, +0 lilac, never over her, her 16 only
     python3 test/ear.py              # the ear on her Noise row in Chrome (#452): 0 to 3 waves at each of her activities, the colours, blank asleep, the tooltip's words, the hit over the row's; stills of the colour pick (test/shots/ear/)

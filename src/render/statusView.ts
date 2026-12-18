@@ -21,6 +21,8 @@ import { tiredLines, zoneLines as zoneWords, witchingLines } from './statusWords
  *  tooltip names each hidden entry and its line. Every line is checked against its rule (battle.ts, loot.ts, tired.ts, ...). */
 export type StatusEntry = { icon?: string; picon?: string; run?: boolean; cond?: boolean; label: string; bad?: boolean; sweep?: number; tip: string; group: 'aoj' | 'rl'; more?: number };
 export const STATUS_CAP = 12;
+/** The full bag's words (#477): the status icon's tooltip and the floor map's. */
+export const BAG_FULL_LINES = ['Bag full', 'New loot stays on the floor.', 'Go home through the portal and sell what nobody wears.'] as const;
 const pc = (v: number) => `${Math.round(Math.abs(v) * 100)}%`;
 /** The time under an icon: seconds, minutes past 99 s (it must fit the 13 px well). */
 const secLabel = (left: number) => (left >= 99.5 ? `${Math.ceil(left / 60)}m` : `${Math.ceil(left)}s`);
@@ -67,6 +69,8 @@ export function statusList(): StatusEntry[] {
     else timed(aoj, b.dmg < 0 ? 'crash' : 'hellfire', b.t, b.max, [b.name, `The party deals ${pc(b.dmg)} ${b.dmg < 0 ? 'less' : 'more'} damage${b.speed ? ` and acts ${pc(b.speed)} faster` : ''}.`], b.dmg < 0);
   }
   if (n.sulk > 0) timed(aoj, 'crash', n.sulk, T.CURIO_SULK_SEC, [`${heroLabel('mage')} sulks`, `He read the guild bank log: his damage is ${pc(T.CURIO_SULK_DMG)} lower.`], true);
+  // #477: a full bag. Last of the AOJ group (it comes and goes with the bag, so nothing else moves); shown only while it is full
+  if (n.location === 'dungeon' && S.g.bag.length >= S.g.bagSize) aoj.push({ icon: 'bag', label: 'full', bad: true, group: 'aoj', tip: tip(...BAG_FULL_LINES) });
   // ---- real life: the desk (what comes from it changes the fight, her or the loot)
   if (n.boost > 0) timed(rl, 'can', n.boost, T.MONSTER_BOOST_SEC, ['Goblin Fuel', `The party acts ${pc(T.MONSTER_SPEED)} faster. No microsleeps while it lasts.`, 'A sugar crash follows.']);
   if (n.crash > 0) timed(rl, 'crash', n.crash, T.MONSTER_CRASH_SEC, ['Sugar crash', `After the Goblin Fuel: the party acts ${pc(T.MONSTER_CRASH_SPEED)} slower.`], true);

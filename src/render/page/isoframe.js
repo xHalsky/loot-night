@@ -393,6 +393,7 @@ function isoTipLines(id, st) {
     if (lv < 3) { const [g, sc] = b.cost[lv]; lines.push([`${lv ? 'Upgrade' : 'Build'}: ${fx(lv + 1)}.`, P.u6]); lines.push([`${g} gold and ${sc} Souls, ${st.mins?.build ?? 15} min of tonight`, g <= (st.gold ?? 0) && sc <= (st.souls ?? 0) ? P.gold : P.d6]); }
     lines.push(['Click: its row in the panel on the right.', P.u4]);
   } else for (const l of sp.lines || [sp.line]) lines.push([l.replace('{travel}', String(st.mins?.travel ?? 15)), P.u6]);
+  if (id === 'merchant' && st.bagFull) lines.push(['Your bag is full.', P.gold]);   // #477: what the dot says
   return lines;
 }
 
@@ -458,6 +459,7 @@ function isoFrame(F, t, lights, L, o) {
     sprite(x + 2, y + 2, MARK[sp.mark], plan ? { O: 'u2', Y: 'u3', X: 'u3', M: 'u2', u: 'u3' } : { O: on ? 'moon' : 'u6', Y: 'gold', X: 'arcane', M: 'moon', u: 'u4' });
     putI(x + 5, y + 11, P.void); putI(x + 5, y + 12, P.void);
     if (plot) for (let k = 0; k < 3; k++) { putI(x + 1 + k * 3, y + 13, P.void); putI(x + 2 + k * 3, y + 13, k < sp.lv ? P.gold : P.u2); putI(x + 3 + k * 3, y + 13, P.void); }
+    if (sp.id === 'merchant' && o.live && o.live.bagFull) { rectI(x + 8, y - 4, 4, 4, P.void); rectI(x + 9, y - 3, 2, 2, P.gold); }   // #477: the gold dot (2 x 2 on a dark ring, top right of the sign): the bag is full, sell
     ISO_SIGNS.push([sp.id, x - 1, y - 1, 13, 16]);
     if (on) plaque(sp.name, tx, y - 10, { hot: true, pips: plot ? sp.lv : null });
   }

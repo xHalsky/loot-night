@@ -171,6 +171,8 @@ const ICON = {
   tired: ['...........', '...........', '.......MMM.', '........M..', '..44444MMM.', '.444444444.', '44MMvvvMM44', '.4MMvvvMM4.', '..4MMMMM4..', '...44444...', '...........'],
   ear: ['...tttt....', '..tuuuut...', '.tus..sut..', '.tus.ss.t..', '.tus.s..t.Y', '.tuss.st..Y', '..tus.t..Y.', '..tus.t....', '...tut...Y.', '....t....Y.', '..........Y'],
   wired: ['...6666....', '..6MMMM6...', '..jjjjjj...', '..jkkkOj...', '..jkkOkj...', '..jkOOOj...', '..jkkOkj...', '..jkOkkj...', '..jjjjjj...', '..666666...', '...........'],
+  // #477: a full bag (a pouch tied with gold): a placeholder Pawel redraws
+  bag: ['...........', '...uOOOu...', '....sss....', '..rtttttr..', '.rttuuuttr.', '.rttuttttr.', '.rtttttttr.', '.rtttttttr.', '.rrtttttrr.', '..rrrrrrr..', '...........'],
   moon: ['...........', '...YYYY....', '..YYY......', '.YYY.....X.', '.YY........', '.YY....X...', '.YY........', '.YYY.......', '..YYY...X..', '...YYYY....', '...........'],
 };
 // skill icons 13x13, themed by class: knight = steel and blood, heavy; mage = arcane elements, glowing;

@@ -52,7 +52,7 @@ import { BLESSINGS, type BlessingId } from '../data/blessings';
 import { popView, runCardView } from './itemCard';
 import { gamblePrice, gambleBlocked, gambleFor, gambleLevel, rerollCost } from '../systems/sinks';
 import { tip } from '../ui/tipText';
-import { statusList } from './statusView';
+import { statusList, BAG_FULL_LINES } from './statusView';
 import { DOWN_LOOK } from '../systems/downfx';
 import { runBarView, cardsView, twisted } from '../systems/picks';
 import { downPose } from '../systems/downpose';
@@ -490,6 +490,8 @@ const colorIdx = (c: string) => /f2b84b|ffd/.test(c) ? 'gold' : /ff8a80|ff5a5a|e
 let flowStep = 0, flowGlowUntil = 0;
 
 /** The floor map's view (#52, 1.5): the run so far, the path cards, the hovered one, the away hourglass. */
+/** #477: a full bag, on the floor map (under the Flow line) and in town (the Merchant's gold dot): the words are the status row's. */
+const bagFullView = () => (S.g.bag.length >= S.g.bagSize ? { bagFull: true, bagTip: tip(...BAG_FULL_LINES) } : {});
 function pathsView(hov: number, hovT: number) {
   const n = N(), next = n.floor + 1, start = n.run?.startFloor ?? 1;
   const hist: number[] = []; for (let f = Math.max(start, n.floor - 3); f <= n.floor; f++) hist.push(f);
@@ -504,7 +506,7 @@ function pathsView(hov: number, hovT: number) {
   return { title: placeOf(next), sub: `Floor ${n.floor} cleared · ${next % T.CHECKPOINT_EVERY === 0 ? 'the boss waits below' : 'choose the way down'}`, floor: next, hist, cards, mapInfo,
     safest: n.safest, away: n.mapAway, hov, hovT, noFlow: !on('flow'), flow: n.flow.toFixed(1), flowBar: (n.flow - T.FLOW_MIN) / (T.FLOW_MAX - T.FLOW_MIN),
     bossName: next % T.CHECKPOINT_EVERY === 0 ? bossFor(next, T.CHECKPOINT_EVERY).name : '',
-    portalOk, portalLabel: portalOk ? bankLabel() : 'oath', portalTip: portalTip(), flowTip: flowTip(), texts: { feat: FEATURE_TEXT, cond: CONDITION_TEXT } };
+    portalOk, portalLabel: portalOk ? bankLabel() : 'oath', portalTip: portalTip(), flowTip: flowTip(), ...bagFullView(), texts: { feat: FEATURE_TEXT, cond: CONDITION_TEXT } };
 }
 
 /** The pointer's business with the party (marching order, #52 1.6): a hero being dragged, the one under the pointer. */
@@ -556,7 +558,7 @@ function townView(hov: string | null) {
   const g = S.g, n = N(), build: Record<string, { fx: string[]; says: string[]; cost: number[][] }> = {}, levels: Record<string, number> = {};
   for (const c of CITY) { build[c.id] = { fx: ['', ...c.effect], says: ['', 1, 2, 3].map(l => (l ? buildSays(c, l as number) : '')), cost: c.gold.map((gg, k) => [gg, c.mats[k]]) }; levels[c.id] = g.furniture[c.id] ?? 0; }
   const dark = (['forge', 'appraiser', 'auction'] as const).filter(id => !on(id));   // O3 (#459): a service stands dark until its night
-  return { locked: townLocked() || undefined, dark: dark.length ? dark : undefined, build, levels, mins: { build: T.COST_FURNITURE_MIN, travel: T.COST_TRAVEL_MIN }, gold: g.gold, souls: g.mats, hover: hov ?? n.svc ?? n.plotHot ?? null, noTip: !hov, runCard: tpCardReady() ? runCardView() : null };   // (the run card waits for the portal to close, #309)
+  return { locked: townLocked() || undefined, dark: dark.length ? dark : undefined, build, levels, mins: { build: T.COST_FURNITURE_MIN, travel: T.COST_TRAVEL_MIN }, gold: g.gold, souls: g.mats, hover: hov ?? n.svc ?? n.plotHot ?? null, noTip: !hov, runCard: tpCardReady() ? runCardView() : null, bagFull: S.g.bag.length >= S.g.bagSize || undefined };   // (the run card waits for the portal to close, #309)
 }
 
 /** The battle area's view, with a still over it when one plays (#256, 6.6): the facade draws the still instead. */
@@ -657,6 +659,8 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     hold: l.hold ? { k: l.hold.left / l.hold.max, left: l.hold.left, brk: T.LOOT_HOLD_BREAK_SEC, lit: waitSeen() && waitCue(`loot:${l.entry.id}`, 'aoj') } : null,   // A2 (0.248.0): it holds the walk: its bar's frame blinks gold twice
     air: landed(l) ? null : { k: (l.t - (l.spill ?? 0)) / T.GOBLIN_SPILL_FLY } }));   // #189: take it by hand; #245: still in the air out of a goblin's sack (k < 0: still in it)
   const goldPiles = n.floorGold.map(p => ({ id: p.id, x: p.x, y: FLOOR_Y, tier: pileOf(p.amount), name: `${p.amount} gold`, t: p.t }));   // #219: gold on the floor
+  // #477: the refused drop's "Bag full", flying up over its name (it follows the drop as the floor moves)
+  const bf = n.bagNopeFly, bagFly = bf ? { x: n.floorLoot.find(l => l.entry.id === bf.id)?.x ?? bf.x, k: Math.min(1, bf.t / T.LOOT_NOPE_FLY_SEC), id: bf.id } : null;
   const gone = n.lootGone.map(g => ({ x: g.x, y: FLOOR_Y, r: g.r, kind: g.kind, k: g.t / (g.kind === 'gutter' ? T.LOOT_GUTTER_SEC : T.LOOT_SINK_SEC) }));
   const flies: { text: string; x: number; y: number; idx: string }[] = [];   // the old names flying up from the looter's feet (#49): gone with #189, the item itself flies
   // the corner
@@ -715,7 +719,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     const earlier = L.earlier.length ? `Floor${L.earlier.length > 1 ? 's' : ''} ${L.earlier.length > 1 ? L.earlier.slice(0, -1).join(', ') + ' and ' + L.earlier[L.earlier.length - 1] : L.earlier[0]} come${L.earlier.length > 1 ? '' : 's'} home with you.` : 'Nothing else is in this run yet.';
     return { t: n.flee.t, grace: L.grace, cells, worn: L.worn, gold: L.gold, earlier, shards: S.g.bag.filter(e => e.kind === 'shard').length };
   })() : null;
-  return { dark, fleePlate, fleeWin, fleeK: fleeDark(), markLine, fallen, bubble, bossSay: n.bossSay ? { x: n.bossSay.x, text: n.bossSay.text, age: n.bossSay.t } : null, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  return { dark, fleePlate, fleeWin, fleeK: fleeDark(), markLine, fallen, bubble, bossSay: n.bossSay ? { x: n.bossSay.x, text: n.bossSay.text, age: n.bossSay.t } : null, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, bagFly, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null, discard: fieldPtr.zone && panelPtr.lift ? { hot: fieldPtr.hot } : null };   // no veil over the fight (Paweł: the tutorial teaches it); the field only goes quiet
 }
 

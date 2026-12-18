@@ -62,6 +62,7 @@ fixed by kind (as listed), never by when it started, so icons don't shuffle.
 | **Blood Frenzy** (new) | `n.frenzy` has stacks | "x3" (stacks) | green |
 | Party buffs | as built | as built | as built |
 | Sulk | as built | seconds | crimson |
+| **Bag full** (#477) | in the dungeon while the bag holds `bagSize` entries (items, maps, feathers and Halo Shards all count); last of the AOJ group; goes the moment one slot frees | "full" | crimson (`bad`); an 11 x 11 placeholder pouch in `kit.js`'s ICON set, for Paweł to redraw. Tooltip: "Bag full" / "New loot stays on the floor." / "Go home through the portal and sell what nobody wears." (`BAG_FULL_LINES`) |
 
 ### Real life (the desk)
 

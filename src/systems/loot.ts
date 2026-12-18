@@ -1,7 +1,7 @@
 import { T } from '../config/tuning';
 import { on, rules } from './week';
 import { cardOn } from './picks';
-import { eco, plog } from './plog';
+import { eco, plog, bagLog } from './plog';
 import { S, N, uid, RARITIES, SLOTS, type Night, type BagEntry, type Item, type Rarity, type Stat, type MapKind, type Slot, type Enemy, type HeroId, type Affix } from '../core/state';
 import { pick, weighted, chance, rand } from '../core/rng';
 import { ADJECTIVES, SLOT_STATS, nounsFor, isClassSlot, SOFT_NOUNS, METAL_ADJECTIVES, STAT_BASE, RARITY_MULT, HAS_DOWNSIDE, MAP_INFO, FEATHER, RARITY_COLOR } from '../data/items';
@@ -300,6 +300,7 @@ export function rollBattleDrops(floor: number, opts: { boss?: boolean; elite?: b
  *  reaches the bag through a click or Light Fingers). */
 export function leaveFloorLoot(why = 'Left behind') {
   const n = N();
+  if (!bagFree()) bagLog.left += n.floorLoot.length;   // #477: left while the bag was full (the log only)
   for (const l of n.floorLoot) { if (isHigh(l.entry)) { PACE.lostHigh++; if (isLeg(l.entry)) PACE.lostLeg++; toast(`${why}: ${entryName(l.entry)}.`, entryColor(l.entry)); } else PACE.lostLow++; }
   n.floorLoot = [];
 }
@@ -339,7 +340,7 @@ export function takeDrop(id: string | null, auto = false): boolean {
   if (!l) return false;
   const salvage = autoSalvages(l.entry);
   if (!salvage && S.g.bag.length + toBag() >= S.g.bagSize) {
-    if (!auto) { sfx.bagFull(); n.bagNope = T.LOOT_NOPE_SEC; }
+    if (!auto) { bagLog.refused++; sfx.bagFull(); n.bagNope = T.LOOT_NOPE_SEC; n.bagNopeFly = { id: l.entry.id, x: l.x, t: 0 }; }   // #477: and "Bag full" over the drop
     return false;
   }
   n.floorLoot = n.floorLoot.filter(x => x !== l);
@@ -361,6 +362,7 @@ export function lootSpace(down: boolean) {
 function loseDrop(l: Night['floorLoot'][number], kind: 'gutter' | 'sink') {
   const n = N();
   n.floorLoot = n.floorLoot.filter(x => x !== l);
+  if (!bagFree()) bagLog.left++;   // #477: gone while the bag was full (the log only)
   n.lootGone.push({ x: l.x, r: l.entry.kind === 'item' ? l.entry.item.rarity : 'map', t: 0, kind });
   if (kind === 'sink' || (l.entry.kind === 'item' && RARITIES.indexOf(l.entry.item.rarity) >= 2)) partySay('LOOT_LEFT');   // rare and up left behind
   if (kind === 'gutter') { PACE.lostLow++; return; }
@@ -412,6 +414,7 @@ export function updateDrops(dt: number) {
   for (const g of n.lootGone) g.t += dt;
   n.lootGone = n.lootGone.filter(g => g.t < (g.kind === 'gutter' ? T.LOOT_GUTTER_SEC : T.LOOT_SINK_SEC));
   if (n.bagNope > 0) n.bagNope = Math.max(0, n.bagNope - dt);
+  if (n.bagNopeFly) { n.bagNopeFly.t += dt; if (n.bagNopeFly.t >= T.LOOT_NOPE_FLY_SEC) n.bagNopeFly = null; }
   for (const l of [...n.floorLoot]) {
     l.t += dt;   // how long it has lain there (in a fight too)
     if (!l.hold) { if (landed(l) && l.t >= T.LOOT_LF_DELAY_SEC && lightFingers(l.entry)) takeDrop(l.entry.id, true); continue; }

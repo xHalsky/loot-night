@@ -414,6 +414,7 @@ export const T = {
   LOOT_SPACE_REPEAT_SEC: 0.15,    // Space held: the next drop this long after
   LOOT_GUTTER_SEC: 0.5, LOOT_SINK_SEC: 0.9,   // a lost drop's pillar guttering out; a held one sinking into the stone
   LOOT_NOPE_SEC: 0.5,             // a full bag's "nuh-uh" on the bag count
+  LOOT_NOPE_FLY_SEC: 0.9,         // "Bag full" flying up over the drop that was refused (view only, #477)
   LOOT_LF_DELAY_SEC: 0.35,        // Light Fingers takes a drop this long after it lands (you see it land first)
   BOT_PICK_SEC: [0.6, 1.5],       // the bots take a drop after a reaction this long while watching (test/sim.ts)
   BOT_CARD_SEC: 3,                // run picks (RP5): the good bot reads the three cards this long before it takes one (the RPG holds, real life runs on)

@@ -671,6 +671,11 @@ function lootOverlay(vm, t) {
       text(it.name, clamp(IX, tw / 2 + 2, W - tw / 2 - 2), ty, 'tiny', col, { align: 'c', outline: P.void });
     }
   }
+  if (vm.bagFly) {   // #477: "Bag full" flies up in crimson from where the drop's name stands, then fades by dithering out
+    const it = vm.loot.find((q) => q.id === vm.bagFly.id), ph = it ? (LOOT_PILLAR[it.r] || LOOT_PILLAR.common)[0] : 0, base = Math.max(30, (it ? it.y : 0) - 12 - ph), f = vm.bagFly;
+    const tw = measure('Bag full', 'tiny'), ty = Math.max(30, Math.round(base - 7 - 8 * f.k));   // one row above the name, rising; never up into the band
+    if (f.k < 0.7 || Math.sin(t * 30) > -0.2) text('Bag full', clamp(Math.round(f.x), tw / 2 + 2, W - tw / 2 - 2), ty, 'tiny', P.crimson, { align: 'c', outline: P.void });
+  }
   goldLabels(vm);
   lootFlights(vm.lootFlights, 0, t);
   goldFlights(vm.goldFlights, 0, t);   // #219
@@ -728,6 +733,10 @@ function livePaths(ctx, st, t) {
   if (!st.noFlow) {   // O3 (#459): Flow is Thursday's
     const fw = text('Flow x' + st.flow, 20, 20, 'tiny', P.u1);
     flowBar(20 + fw + 4, 21, 30, 4, st.flowBar, false); liveHit(18, 18, fw + 40, 9, '', '', st.flowTip || '');
+  }
+  if (st.bagFull) {   // #477: the bag is full, in crimson under the Flow line (the portal plate holds the unbanked words on the right)
+    const by = st.noFlow ? 20 : 29, bw = text('Bag full', 20, by, 'tiny', P.crimson, { shadow: P.void });
+    liveHit(18, by - 2, bw + 4, 9, '', '', st.bagTip || '');
   }
   const [px, pw] = portalPlate(W - 18, 15, st.portalLabel, st.portalOk, { right: true });
   liveHit(px, 15, pw, PORTAL_H, st.portalOk ? 'toTown' : '', '', st.portalTip || '');
@@ -1036,7 +1045,7 @@ function livePanelAll(ctx, st, t) {
 function liveTown(ctx, st, t) {
   LIVE_HITS = [];
   for (const [id, b] of Object.entries(st.build)) BUILD[id] = { ...BUILD[id], fx: (l) => b.fx[l] ?? '', cost: b.cost };
-  screenTown(ctx, t, { live: { locked: st.locked, dark: st.dark, levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, gate: st.gate, gateOpen: st.gateOpen, glint: st.glint, party: st.party, chat: st.chat, tp: st.tp }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null, runCard: st.runCard });
+  screenTown(ctx, t, { live: { locked: st.locked, dark: st.dark, levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, gate: st.gate, gateOpen: st.gateOpen, bagFull: st.bagFull, glint: st.glint, party: st.party, chat: st.chat, tp: st.tp }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null, runCard: st.runCard });
   // #230: each building by its own pixels (the layer's tag map, props included; the cathedral its whole mass), then
   // the trade signs and the cathedral's plaque over them
   const L = ISO_LAYER;
