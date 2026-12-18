@@ -233,7 +233,7 @@ const cityRound = () => townRound(true);
 // bag of feathers, shards and maps plus items made the bot portal from floor 1 for the rest of the week). Identify, build, list, gamble
 // and reroll cost game time and stay between nights. Only for the bots that bank (good, distracted, q4bot, nocards, dawn): not greedy,
 // not idle, not a probe; not after a wipe (a wipe's town visit sells nothing, as before).
-const SELLBAG = process.env.SELLBAG !== '0', BANKLOG = !!process.env.BANKLOG, BANKON_ITEMS = process.env.BANKON === 'items';
+const SELLBAG = process.env.SELLBAG !== '0', BANKLOG = !!process.env.BANKLOG, BANKON_ITEMS = process.env.BANKON !== 'all';
 const banks: { f: number; bag: number; why: string; items: number; shards: number; maps: number; feathers: number }[] = [];
 let wipedBack = false;
 function sellBag() { townRound(false); N().selected = null; }
@@ -379,7 +379,7 @@ while (S.g.screen === 'night' && t < 2000) {
     if (n.phase === 'mapChoice' && !n.selected) {
       // bank the run when the party is hurt or the bag is nearly full (a careful player), else go on
       const hp = S.g.heroes.reduce((a, h) => a + h.hp / maxHp(h), 0) / S.g.heroes.length;
-      const bagFull = (BANKON_ITEMS ? S.g.bag.filter(e => e.kind === 'item').length : S.g.bag.length) >= S.g.bagSize - 2;   // BANKON=items (#471, a diagnostic, not the bot): feathers, shards and maps do not count towards a full bag
+      const bagFull = (BANKON_ITEMS ? S.g.bag.filter(e => e.kind === 'item').length : S.g.bag.length) >= S.g.bagSize - 2;   // #471: feathers, shards and maps do not count towards a full bag (the routine never sells them); BANKON=all counts every entry, as before 0.338.0
       if (mode === 'good' && !GREEDY && !probeSpec && (hp < 0.45 || bagFull)) {
         const f = n.floor, bag = S.g.bag.length, why = hp < 0.45 ? 'hp' : 'bag', mix = bagMix();
         returnToTown();

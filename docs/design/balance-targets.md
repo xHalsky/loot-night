@@ -46,7 +46,7 @@ runs the same town routine the bot uses between nights: it equips what is an upg
 (cheapest salvage when it is short of Souls or materials, best sale when short of gold) for what it would have built. It
 builds nothing on a mid-night bank (a build costs game time, so builds, identify, gambling and rerolls stay between nights).
 A wipe sells nothing, as before. The idle, greedy and probe bots never bank, so their numbers did not move.
-Feathers, Halo Shards and maps are never touched by the routine: they stay in the bag.
+Feathers, Halo Shards and maps are never touched by the routine: they stay in the bag, and they do not count towards "the bag is within two of full" (items only; `BANKON=all` counts everything and stalls on some seeds).
 
 The stall check (`T1`, and `test/scripts/depth.py`): a night where 3 banks in a row happen at floor 1 or 2 with the bag at
 bagSize - 2 or more is printed as `STALL bot <kind> seed <s> night <n>`. Any STALL fails the board. A bot that
