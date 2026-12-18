@@ -3,6 +3,62 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.333.0 (2026-12-18)
+
+O7, the balance job (#463; spec `claude/loot-night-onboarding-route.md` §12, §14). §12's targets are in `test/targets.py`, the levers
+that were measured smallest are in `tuning.ts`, and what a number could not do is listed under Flags for Paweł.
+
+**Paweł decided (the spec):** Monday's enemy hidden HP is lowered until the good bot's Monday matches 0.328.0's; easing is never visible
+(HP only, no new bar or icon); Souls a week back near 0.324.0's by the smallest lever; Bellringer by Thursday and the Inquisitor in the week
+as the floors-of-rooms numbers said (4 of 9, 1 of 9).
+
+- **Hidden enemy HP by night** (`NIGHT_SCHEDULE[].hp`, week one only, read in `makeEnemy` and the Gaoler's fight HP): Monday x0.27,
+  Tuesday x0.45, Wednesday x0.40, Thursday on x1. The good bot's Monday after the route (Dutch's skills only) took 35.6 s an encounter and
+  wiped on floor 1 to 3; at x0.27 it takes 12.8 s (0.328.0: 13.4 s).
+- **The Ossuary's floors** `FLOOR_FIGHTS` [3, 4, 5] to [3, 3, 5]: the Crypt stays at 3 (the floor is 52 s, inside the 52 to 62 s band).
+- **Visits** by night (`NIGHT_SCHEDULE[].visits`) 1, 1.65, 1.2, 1.3, 0.85, 1.9, 2.3 to 1.25, 1.1, 1.2, 1, 1, 2, 3.6, measured against the
+  route's demand ramp (E1). Sunday's x3.6 pushes her door odds past 0.99, so on Sunday she comes at the shortest gap (11 s): `test/week.ts`
+  now checks "between the shortest and the longest gap". Week two reads the same table.
+- **`test/targets.py`:** new section O (O1 to O8, §12's rows); E1's row is the route's ramp (150, 112, 84, 63, 47, 35, 26 s); C5 counts boss
+  wipes by the log's own `boss` flag (the old ids matched nothing).
+
+**Before and after** (0.332.0 to 0.333.0; the seeded sims, `test/seed.mjs`):
+
+| good bot | 0.332.0 | 0.333.0 |
+|---|---|---|
+| Monday encounter (seed 1, 2, 3) | 33.8, 35.2, 33.3 s | 12.0, 12.2, 11.4 s |
+| Monday stars | 2, 2, 2 | 3, 3, 3 |
+| Monday depth | 2, 2, 2 | 3, 4, 4 |
+| Monday Souls | 38, 19, 38 | 154, 136, 79 |
+| 7-night campaign, Gaoler killed (nights) | 4, 4, 4 | 2, 4, 2 |
+| ...Bellringer killed | none, none, none | none, night 4, night 7 |
+| ...Souls a week | 1009, 1086, 1083 | 1580, 1400, 1562 |
+| idle bot, Monday wipes | 12, 11, 11 | 6, 7, 5 (stars 0, 0, 1; still ends asleep) |
+
+The board (9 good bots, 36 bots in all; `python3 test/targets.py`, bots are not seeded so rows move 1 to 3 seeds between runs): Souls a week
+median 1,613 (0.332.0: 1,200), O3 passes. Encounter by night Mon 12.8, Tue 7.3, Wed 7.0, Thu 6.4, Fri 6.8, Sat 8.3, Sun 9.0 s (0.328.0: 13.4,
+9.5, 7.0, 6.4, 6.5, 7.9, 8.3). Demands a night: 3.7, 4.4, 4.4, 8.6, 9.4, 13, 15.9. Over the six runs I made while tuning, the Bellringer by Thursday was 0 to 4 of 9
+seeds and the Inquisitor 0 to 2 of 9.
+
+**Flags for Paweł (my calls, not decided):**
+1. **The hidden HP lever is Monday to Wednesday, not Monday only.** Monday alone left Tuesday at 27.8 s an encounter (0.328.0: 9.5 s) and
+   Wednesday at 15.7 s, so the same gap came back a night later. It is HP only, week one only, and gone from Thursday.
+2. **The Bellringer by Thursday and the Inquisitor are not met by numbers I would stand behind.** The bots are not seeded in the board, so a
+   run moves 3 to 4 seeds either way. The best lever I found was the Ossuary's third fight (0 of 9 to 3 of 9). The next ones would be the Crypt
+   at 2 fights (Crypt floor 50 s, under its band) or the Inquisitor's HP; I did not take either. Do you want the Inquisitor in week one at all?
+3. **Souls a week** is at 1,613 (about 1,700 wanted) with `FLOOR_FIGHTS` and the hidden HP as the levers; I did not touch Souls a fight.
+4. **Wednesday's Noise visits (N1)** now run 4.4 a night against 8.7 in the 0.314.0 reference (the +30% never overshoots; the route's own
+   Wednesday is thinner). Raising Wednesday's visits multiplier from 1.2 to 1.7 did not move it (5.2 against 5.3), so I could not
+   reach it with this lever; I did not look for the cause.
+5. **Rows now stale against their spec, left as they were:** C2 (a floor "about 40 s"; the floors-of-rooms bands are 52 to 62 s Crypt, 70 to 82 s
+   Ossuary), B1, C3, C7. I did not rewrite them without your word.
+6. **Week two inherits the new visits table** (it reads `NIGHT_SCHEDULE`); nothing else in week two moved.
+
+**Found on the way:** #471, the sim bot portals from floor 1 all week when its bag fills with feathers, shards and maps (seed 1 of the
+campaign, from Wednesday: depth 1 to 2, no Gaoler kill). The bot, not the game; not fixed so the sims stay comparable.
+
+**Tests:** `npx tsc` clean; `npm test` 96 of 96 (`test/week.ts` updated: the visits by night, week two Monday, the longest gap).
+
 ## 0.332.0 (2026-12-18)
 
 O6, Tuesday to Sunday (#462; the onboarding route, spec `claude/loot-night-onboarding-route.md` §7, §14). Each night's steps with their

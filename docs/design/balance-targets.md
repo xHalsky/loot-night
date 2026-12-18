@@ -140,7 +140,7 @@ numbers in the game's balance. The rule: **going deep is where hiding is risky; 
 
 | # | Target | Value | From | Measured by |
 |---|---|---|---|---|
-| E1 | Time between demands | week one's row (97, 81, 48, 34, 38, 27, 24 s), within 20%; per real second, so the longer night holds more demands | week one §2, §5 | sims with `NIGHT_SCHEDULE` |
+| E1 | Time between demands | the route's ramp (150, 112, 84, 63, 47, 35, 26 s, Monday's long first stretch to Sunday's), within 20%; per real second, so the longer night holds more demands (O7, #463: the old row 97, 81, 48, 34, 38, 27, 24 was the pre-route week) | onboarding route §12 | sims with `NIGHT_SCHEDULE` |
 | E2 | Good bot's stars, Mon to Sun | 3, 3, 3, 2.5, 2.5, 2, 2 | week one §5 | `test/campaign.py` |
 | E3 | Idle bot | unplugged by Tuesday | week one §5 | `test/sim.ts idle` |
 | E4 | A new player on Monday | caught once, and he calls it his own fault | the roadmap | playtest |
@@ -181,6 +181,22 @@ his party's HP up 10%). From the second replay of the same night (*start*; the t
   number; if one does, ease what it doesn't show.
 - The log records each step (`ease`, the night, the step) so the playtests can tell how often it fires; the player sees
   nothing.
+
+### O. The onboarding route's targets (O7, #463; spec `claude/loot-night-onboarding-route.md` §12)
+
+| # | Target | Value | Measured by |
+|---|---|---|---|
+| O1 | The Bellringer by Thursday | the good bot kills him by Thursday on 4 of 9 seeds or more | `test/targets.py` (9 good bots: `N_GOOD=9`) |
+| O2 | The Inquisitor in the week | killed on at least 1 of 9 seeds | same |
+| O3 | Souls a week | about 1,700, 0.324.0's (1,445 to 1,955) | same |
+| O4 | Monday with Dutch's skills only | matches 0.328.0's: encounter 10 to 17 s, 8 to 13 floors, 2.7 stars or more, 150 to 250 Souls. The lever is `NIGHT_SCHEDULE[].hp`: enemies' hidden max HP x this, week one only, never shown | same |
+| O5 | N1's Wednesday | Noise visits on Wednesday within 20% over the 0.314.0 reference (5.3, 8.7, 8.7, 9.0, 7.7, 10.7, 11.7 a night) | same |
+| O6 | Length of the week | information: the good bot's night in real minutes | same |
+| O7 | A new player's Monday | the route in 10 to 12 real minutes, the night in about 15 | the playtest (no bot) |
+| O8 | Dollars | something worth buying every night to Saturday with the new stock | O8 (#464) |
+
+**Levers used in O7 (smallest first):** enemy HP Monday 0.27, Tuesday 0.45, Wednesday 0.40 of normal (Thursday on: 1);
+the Ossuary's floors 4 to 3 fights (`FLOOR_FIGHTS` [3, 3, 5]); visit multipliers by night 1.25, 1.1, 1.2, 1, 1, 2, 3.6.
 
 ### R. Run picks (docs/design/run-picks.md §9, RP5 0.304.0)
 
