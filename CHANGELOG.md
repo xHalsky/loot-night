@@ -3,6 +3,11 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.335.1 (2026-12-18)
+
+**Paweł decided:** the ear's colour is lilac (0.335.0 had beige as a placeholder). `T.EAR_COLOR` is `'lilac'`; `test/ear.py` checks it. Flag, no change made: with a lilac ear
+the waves at 1 and 2 are the ear's colour, and the strike at 0 (lilac on lilac) shows only where it leaves the outline. Closes #452. View only; sims untouched.
+
 ## 0.335.0 (2026-12-18)
 
 The ear on her Noise row (#452; spec `claude/loot-night-noise.md` §3b, Paweł approved it 2026-12-14). It was built once and lost with the workspace on

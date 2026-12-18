@@ -564,8 +564,7 @@ front, below her: both read at once.
   `GOODWILL_RAID` and `GOODWILL_FORGIVE`), Noise (what she heard: a mark at `NOISE_SOON`, gold under it, danger crimson past it, blinking crimson and gold twice a
   second when full; blank while she is asleep, its slot kept; N2, #446). **The ear** (#452, `claude/loot-night-noise.md` §3b) sits between the label and the bar: 0 to 3
   waves for how well she hears you right now (`earLevel` in `systems/noise.ts`, on the hearing multiplier the bar uses; `EAR_LEVELS` 0.6 and 1.5: 0 at m 0, 1 under 0.6, 2 under 1.5, else 3), lilac waves,
-  crimson at 3, at 0 the ear alone with a lilac line across it; blank asleep; its own tooltip ("How well she hears you"). The ear's own colour is `EAR_COLOR`
-  (beige, as the row's label: plum, the spec's, vanishes on the stats' plum, and lilac merges with the waves; Paweł's pick, a one-word change). Past the mark her note says SHE HEARD YOU "She'll come to
+  crimson at 3, at 0 the ear alone with a lilac line across it; blank asleep; its own tooltip ("How well she hears you"). The ear's own colour is `EAR_COLOR`: lilac (Paweł's pick, 2026-12-18; plum, the spec's, vanishes on the stats' plum; beige was the alternative). At 1 and 2 waves the ear and the waves are both lilac; at 0 the strike is lilac on a lilac ear, so only its ends outside the outline show. Past the mark her note says SHE HEARD YOU "She'll come to
   check when she's done." (under a calm: "She heard you. She's busy for now."); full, on her way, SHE HEARD THAT "She dropped
   everything. She is coming." in place of the footsteps.
   Her windows grow from there: a chat question from y 270 with your three answers as moon pills (pink when pointed

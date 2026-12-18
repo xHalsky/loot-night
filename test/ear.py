@@ -34,12 +34,12 @@ async def main():
                 for act, room, want in CASES:
                     await ev(f"Object.assign(n.apt,{{activity:'{act}',room:'{room}',moving:0,t:500,calm:0,calmHard:false,asleep:false,ajar:false}}); n.noise=0; 0"); await pg.wait_for_timeout(250)
                     got = await ev("L.herView().stats.ear"); m = await ev("L.hearing ? L.hearing() : null")
-                    if col == 'beige': check(got == want, f'x{k}: {act} in the {room}: {want} waves (got {got}, hearing x{m})')
-                    if k == 2 or col == 'beige':
+                    if col == 'lilac': check(got == want, f'x{k}: {act} in the {room}: {want} waves (got {got}, hearing x{m})')
+                    if k == 2 or col == 'lilac':
                         await pg.screenshot(path=f'test/shots/ear/ear_{col}_{want}_x{k}.png', clip={'x': 0, 'y': 330 * k, 'width': 148 * k, 'height': 30 * k})
-                    if col == 'beige':
+                    if col == 'lilac':
                         ink = await px(29, SY + 19)   # the top of the ear's rim: beige
-                        check(tuple(ink) == RGB['beige'], f'x{k}: {want} waves: the ear in the chosen colour {ink}')
+                        check(tuple(ink) == RGB['lilac'], f'x{k}: {want} waves: the ear in the chosen colour {ink}')
                         if want == 0: check(tuple(await px(29, SY + 22)) == RGB['lilac'], f'x{k}: 0: one lilac line across the ear')
                         if want in (1, 2): check(tuple(await px(33, SY + 22)) == RGB['lilac'], f'x{k}: {want}: the first wave lilac')
                         if want == 3: check(tuple(await px(33, SY + 22)) == RGB['crimson'], f'x{k}: 3: the waves crimson (danger)')
