@@ -181,37 +181,69 @@ function distracted(now: number, free: boolean) {   // a bout of Excel, then a g
 }
 const cheapestNext = () => CITY.filter(c => (S.g.furniture[c.id] ?? 0) < 3).map(c => ({ c, lvl: S.g.furniture[c.id] ?? 0 }))
   .map(x => ({ ...x, gold: x.c.gold[x.lvl], mats: x.c.mats[x.lvl] })).sort((a, b) => a.gold - b.gold)[0];
+const cheapestNextAt = (lvlOf: (id: string) => number) => CITY.filter(c => lvlOf(c.id) < 3).map(c => ({ c, lvl: lvlOf(c.id) }))
+  .map(x => ({ ...x, gold: x.c.gold[x.lvl], mats: x.c.mats[x.lvl] })).sort((a, b) => a.gold - b.gold)[0];
 let bagValue = 0;
-function cityRound(): string[] {
+// #471: what the bot's town routine sold and salvaged, by rarity (BANKLOG=1 prints it): `city` between nights, `bank` when it banks mid-night
+type Sold = { sell: Record<string, number>; salvage: Record<string, number>; upgrades: number; gold: number; mats: number };
+const newSold = (): Sold => ({ sell: {}, salvage: {}, upgrades: 0, gold: 0, mats: 0 });
+let soldCity = newSold(), soldBank = newSold();
+const bagMix = () => ({ items: S.g.bag.filter(e => e.kind === 'item').length, shards: S.g.bag.filter(e => e.kind === 'shard').length, maps: S.g.bag.filter(e => e.kind === 'map').length, feathers: S.g.bag.filter(e => e.kind === 'feather').length });
+function dispose(e: any, how: 'sell' | 'salvage', row: Sold) {
+  const rar = e.item.rarity as string, g0 = S.g.gold, m0 = S.g.mats;
+  const upgrade = S.g.heroes.some(h => canWear(h, e.item) && score(heroStats(h, { [e.item.slot]: e.item })) - score(heroStats(h)) > 0);   // would it have been an upgrade (unidentified ones are not equipped)
+  if (how === 'salvage') salvage(); else vendor();
+  if (S.g.gold === g0 && S.g.mats === m0) return;
+  (row[how] as Record<string, number>)[rar] = ((row[how] as Record<string, number>)[rar] ?? 0) + 1; if (upgrade) row.upgrades++; row.gold += S.g.gold - g0; row.mats += S.g.mats - m0;
+}
+// The town routine (docs/design/city.md, #2): equip upgrades, then, for the cheapest building still to build: build it when it is
+// affordable, else salvage the cheapest item (short of scraps) or sell the best (short of gold), until the bag has no loose item.
+// build=false (#471, a bank in the middle of the night): the same rules, but a build costs game time and stays between nights, so the
+// builds are only counted (a virtual spend), so the bot sells and salvages exactly what it would have before building them.
+function townRound(build: boolean): string[] {
   tryEquip();
   const sellOf = (e: any) => Math.round(e.item.value * (e.item.identified ? 1 : T.UNIDENTIFIED_VENDOR_MULT));
   const loose = () => S.g.bag.filter((e: any) => e.kind === 'item' && !e.item.locked);
-  bagValue = loose().reduce((a, e: any) => a + sellOf(e), 0);
-  if (process.env.DBG_CITY) console.error('city: gold', S.g.gold, 'mats', S.g.mats, 'bag value', bagValue, 'items', loose().length);
+  const row = build ? soldCity : soldBank;
+  if (build) {
+    bagValue = loose().reduce((a, e: any) => a + sellOf(e), 0);
+    if (process.env.DBG_CITY) console.error('city: gold', S.g.gold, 'mats', S.g.mats, 'bag value', bagValue, 'items', loose().length);
+  }
   const built: string[] = [];
+  let vGold = 0, vMats = 0; const vLvl: Record<string, number> = {};
+  const lvlOf = (id: string) => (S.g.furniture[id] ?? 0) + (vLvl[id] ?? 0);
   for (let k = 0; k < 40; k++) {
-    const next = cheapestNext();
+    const next = build ? cheapestNext() : cheapestNextAt(lvlOf);
     if (!next) break;
-    if (S.g.gold >= next.gold && S.g.mats >= next.mats) { buildCity(next.c.id); built.push(`${next.c.id}${next.lvl + 1}`); continue; }
+    if (S.g.gold - vGold >= next.gold && S.g.mats - vMats >= next.mats) {
+      if (build) { buildCity(next.c.id); built.push(`${next.c.id}${next.lvl + 1}`); } else { vGold += next.gold; vMats += next.mats; vLvl[next.c.id] = (vLvl[next.c.id] ?? 0) + 1; }
+      continue;
+    }
     const items = loose().sort((a: any, b: any) => sellOf(a) - sellOf(b));
     if (!items.length) break;
-    N().selected = (S.g.mats < next.mats ? items[0] : items[items.length - 1]).id;   // short of scraps: salvage the cheapest; of gold: sell the best
-    if (S.g.mats < next.mats) salvage(); else vendor();
+    const short = S.g.mats - vMats < next.mats, pick: any = short ? items[0] : items[items.length - 1];
+    N().selected = pick.id;   // short of scraps: salvage the cheapest; of gold: sell the best
+    dispose(pick, short ? 'salvage' : 'sell', row);
   }
   return built;
 }
-// SELLBAG=1: a bank in the middle of the night: a player sells what the bag holds before going back down (C3, #279: without it the bag stayed full and every floor ended in a bank)
-function sellBag() {
-  tryEquip();
-  const loose = () => S.g.bag.filter((e: any) => e.kind === 'item' && !e.item.locked);
-  for (let k = 0; k < 40 && loose().length; k++) { N().selected = loose()[0].id; vendor(); }
-}
+const cityRound = () => townRound(true);
+// SELLBAG (#471; default on, SELLBAG=0 is the old bot, a diagnostic): a bank in the middle of the night is a town visit, and the bot runs the
+// city's sell and salvage rules before it goes back down (C3, #279: without it the bag stayed full and every floor ended in a bank; #463: a
+// bag of feathers, shards and maps plus items made the bot portal from floor 1 for the rest of the week). Identify, build, list, gamble
+// and reroll cost game time and stay between nights. Only for the bots that bank (good, distracted, q4bot, nocards, dawn): not greedy,
+// not idle, not a probe; not after a wipe (a wipe's town visit sells nothing, as before).
+const SELLBAG = process.env.SELLBAG !== '0', BANKLOG = !!process.env.BANKLOG, BANKON_ITEMS = process.env.BANKON === 'items';
+const banks: { f: number; bag: number; why: string; items: number; shards: number; maps: number; feathers: number }[] = [];
+let wipedBack = false;
+function sellBag() { townRound(false); N().selected = null; }
 void salvageYield;
 S.g = initialState();
 if (process.env.HOME === '1') S.g.owned.push('vacuum', 'speaker', 'tv', 'seal');   // HOME=1 (#57): every device installed
 S.g.day = Number(process.env.DAY ?? 0);   // the week (#56): DAY=n starts on that night (0 = Monday); the save's day carries over with NIGHTS
 for (let night = 1; night <= NIGHTS; night++) {
 nightNo = night;
+soldCity = newSold(); soldBank = newSold(); banks.length = 0; wipedBack = false;
 let built: string[] = [];
 // EVE=warm|quick|rude (J3): the bot plays her evening before each night with that answer (default: none, like the bots always did)
 if (process.env.EVE) { const p = eveningPlan(); eveningLaunch(p, p ? ANS.indexOf(process.env.EVE as Ans) : -1); } else startNight();
@@ -347,7 +379,12 @@ while (S.g.screen === 'night' && t < 2000) {
     if (n.phase === 'mapChoice' && !n.selected) {
       // bank the run when the party is hurt or the bag is nearly full (a careful player), else go on
       const hp = S.g.heroes.reduce((a, h) => a + h.hp / maxHp(h), 0) / S.g.heroes.length;
-      if (mode === 'good' && !GREEDY && !probeSpec && (hp < 0.45 || S.g.bag.length >= S.g.bagSize - 2)) returnToTown();
+      const bagFull = (BANKON_ITEMS ? S.g.bag.filter(e => e.kind === 'item').length : S.g.bag.length) >= S.g.bagSize - 2;   // BANKON=items (#471, a diagnostic, not the bot): feathers, shards and maps do not count towards a full bag
+      if (mode === 'good' && !GREEDY && !probeSpec && (hp < 0.45 || bagFull)) {
+        const f = n.floor, bag = S.g.bag.length, why = hp < 0.45 ? 'hp' : 'bag', mix = bagMix();
+        returnToTown();
+        if (N().location === 'town' || N().tp) banks.push({ f, bag, why, ...mix });   // #471: a refused portal is no bank
+      }
       if (N().location === 'dungeon' && N().phase === 'mapChoice') { const k = n.paths?.findIndex(c => c.map) ?? -1; choosePath(k >= 0 ? k : 0); }   // #277: a refused portal (the Pilgrim's oath) used to leave the bot at the stairs for good   // a map card if it has one, else the first path
     }
     if (n.dropPopup) {
@@ -422,9 +459,9 @@ while (S.g.screen === 'night' && t < 2000) {
     if (N().fallen && !spiralFallen) { spiralFallen = true; spiralWiped = true; if (process.env.SPIRAL) LOG.push({ e: 'spiral_wipe', floor: N().floor, before: spiralWorn, runBefore: spiralRun, after: worn().length, trashed: trashedFor } as any); }
     else if (!N().fallen) { spiralFallen = false; const w = worn(); spiralWorn = w.length; spiralRun = w.filter(it => it.run).length; }
   }
-  if (S.g.night && N().fallen) skipFallen(true);   // the party has fallen (#234): the bot skips the death screen the moment it may
+  if (S.g.night && N().fallen) { skipFallen(true); wipedBack = true; }   // the party has fallen (#234): the bot skips the death screen the moment it may
   // back in town after a wipe or a bank: the next run starts at the deepest checkpoint (#52, 1.4)
-  if (S.g.night && N().location === 'town' && !N().fallen && S.g.screen === 'night' && !process.env.STAY) { if (mode === 'good' && !GREEDY && !probeSpec && process.env.SELLBAG) sellBag(); if (!process.env.NOTREE) buyTrees(); S.g.startFloor = probeSpec ? probeFloor : Math.max(...S.g.checkpoints); if (STEPBACK && spiralWiped) { const lower = S.g.checkpoints.filter(c => c < spiralStart); if (lower.length) S.g.startFloor = Math.max(...lower); } spiralWiped = false; spiralStart = S.g.startFloor; if (process.env.SPIRAL) LOG.push({ e: 'spiral', night: nightNo, start: S.g.startFloor, cps: S.g.checkpoints, clock: N().clock, lvl: S.g.heroes.map(h => h.level), worn: S.g.heroes.map(h => Object.values(h.gear).filter(Boolean).length), ilvl: S.g.heroes.map(h => Object.values(h.gear).reduce((a, it: any) => a + (it?.ilvl ?? 0), 0)), atk: S.g.heroes.map(h => Math.round(heroStats(h).atk)), hp: S.g.heroes.map(h => Math.round(maxHp(h))), gold: S.g.gold, bag: S.g.bag.length } as any); travelToDungeon(); runs++; }   // SPIRAL=1: each run's start in the log (PLOG_OUT), for #442
+  if (S.g.night && N().location === 'town' && !N().fallen && S.g.screen === 'night' && !process.env.STAY) { if (SELLBAG && mode === 'good' && !GREEDY && !probeSpec && !wipedBack) sellBag(); wipedBack = false; if (!process.env.NOTREE) buyTrees(); S.g.startFloor = probeSpec ? probeFloor : Math.max(...S.g.checkpoints); if (STEPBACK && spiralWiped) { const lower = S.g.checkpoints.filter(c => c < spiralStart); if (lower.length) S.g.startFloor = Math.max(...lower); } spiralWiped = false; spiralStart = S.g.startFloor; if (process.env.SPIRAL) LOG.push({ e: 'spiral', night: nightNo, start: S.g.startFloor, cps: S.g.checkpoints, clock: N().clock, lvl: S.g.heroes.map(h => h.level), worn: S.g.heroes.map(h => Object.values(h.gear).filter(Boolean).length), ilvl: S.g.heroes.map(h => Object.values(h.gear).reduce((a, it: any) => a + (it?.ilvl ?? 0), 0)), atk: S.g.heroes.map(h => Math.round(heroStats(h).atk)), hp: S.g.heroes.map(h => Math.round(maxHp(h))), gold: S.g.gold, bag: S.g.bag.length } as any); travelToDungeon(); runs++; }   // SPIRAL=1: each run's start in the log (PLOG_OUT), for #442
   if (S.g.mats > soulsLast) soulsIn += S.g.mats - soulsLast; soulsLast = S.g.mats;
   if (S.g.night && S.g.heroes[0].level > lvlAt.length + 1) lvlAt.push(Math.round(t));
   if (SNAP && S.g.night && N().location === 'dungeon' && N().phase === 'battle' && N().enemies.some(e => e.boss && e.hp > 0) && !snapped.has(N().floor)) {   // RP12: the good bot's party at a boss, for the card bench
@@ -440,6 +477,7 @@ const gearStats = { equips, skipped, swapped, gearAtk: +(gear.reduce((a, x) => a
   slots: gear.reduce((a, x) => a + x.slots, 0), gearIlvl: +(gear.reduce((a, x) => a + x.ilvl, 0) / Math.max(1, gear.reduce((a, x) => a + x.slots, 0))).toFixed(1), wipeAt };
 if (process.env.STATS) console.log('STATS ' + JSON.stringify(BATTLE_STATS));   // the balance check (#228)
 console.log(JSON.stringify({ mode, night, flees, fleeLeft, shardsUsed, shards: S.g.bag.filter(e => e.kind === 'shard').length, causes, quiet: noiseN ? Math.round(quietN / noiseN * 100) / 100 : 0, ...(Object.keys(cardsTaken).length ? { cards: { taken: { ...cardsTaken }, offered: { ...cardsOffered } } } : {}), day: dayName(r.day), turn: turnAt, home: homeUsed, battEnd: battOn() ? battery() : null, demands, teases, asks, baths, laps, ...(answersGiven.sweet + answersGiven.rude ? { answers: { ...answersGiven } } : {}), gwEnd: Math.round(S.g.goodwill), secApart: demands ? Math.round(t01 / demands) : null, q4: S.g.results?.q4 ?? 0, cash: Math.floor(S.g.cash), q4title: S.g.q4.title, q4own: { ...S.g.q4.own }, ...gearStats, built, bagValue, city: { ...S.g.furniture }, goldAfterCity, nextCost: next ? [next.gold, next.mats] : null, realSec: Math.round(t), ending: r.ending, stars: r.stars, depth: r.depth, endClock: r.endClock, mood: r.mood, visits, kinds, caught, wipes, texts, wakes, maxWake: Math.round(maxWake), monsters, tired: Math.round(N0tired), avgNoise: Math.round(noiseSum / noiseN), debt: r.debtAfter, gold: S.g.gold, mats: S.g.mats, sell: S.g.bag.map(e => e.kind === 'item' ? Math.round(e.item.value * (e.item.identified ? 1 : T.UNIDENTIFIED_VENDOR_MULT)) : 15), bagRar: S.g.bag.map(e => e.kind === 'item' ? ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity) : -1), salvage: S.g.bag.reduce((a, e) => a + (e.kind === 'item' ? T.SALVAGE_YIELD[['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(e.item.rarity)] : 0), 0), bag: S.g.bag.length, levels: S.g.heroes.map(h => h.level), party: S.g.heroes.map(h => h.id).join(','), lineFixes, nodesBought, trees: S.g.heroes.map(h => (S.g.trees?.[h.id] ?? []).length).join(','), runEnds, firstLegend, lvlAt, curioPicks, preUsed, calls, epicFound, betweenCasts, rarePlus: S.g.bag.filter(e => e.kind === 'item' && ['rare', 'epic', 'legendary'].includes(e.item.rarity)).length, witched: S.g.bag.filter(e => e.kind === 'item' && e.item.witched).length, near: r.nearMisses, runs, banked, loot: { lostLow: PACE.lostLow, lostHigh: PACE.lostHigh, holds: PACE.holds, heldSec: Math.round(PACE.heldSec), lostLeg: PACE.lostLeg, legs: PACE.legs, picked: PACE.picked, pickedHigh: PACE.pickedHigh, pickedRare: PACE.pickedRare, runs: PACE.runs, trashedFor }, lfAt, floorSecs, soulsIn, ckpt: Math.max(...S.g.checkpoints), hpAt, next2: nextTwo(), firstKill, distractSec: Math.round(distractSec), q4Acts, promoAt, probe: probeOut, ...(FORCE ? { band: { ...BAND } } : {}), split: { ...BATTLE_STATS.split }, pace: { ...PACE, combat: Math.round(PACE.combat), encounter: +(PACE.encounterSum / Math.max(1, PACE.encounters)).toFixed(1), floor: +(PACE.floorSum / Math.max(1, PACE.floors)).toFixed(1) } }));
+if (BANKLOG) console.log('BANKS ' + JSON.stringify({ night, mode, bagSize: S.g.bagSize, banks: [...banks], soldCity, soldBank, bagEnd: bagMix() }));   // #471: every mid-night bank (floor, bag, why, what the bag held), what the town routine sold, what is left
 if (process.env.DEPTH) {   // DEPTH=1 (#310): one extra line a night for test/scripts/depth.py: how deep, and when each boss was first met and first killed (read from the playtest log's boss events)
   const bosses: Record<number, { met?: [number, number]; killed?: [number, number]; tries: number }> = {};
   for (const l of LOG) if ((l.e === 'boss' || l.e === 'boss_end') && l.n <= (S.g.day ?? 0)) { const b = (bosses[l.f as number] ??= { tries: 0 }); if (l.e === 'boss' && !b.met) b.met = [l.n + 1, l.try as number]; if (l.e === 'boss_end' && l.res === 'win' && !b.killed) b.killed = [l.n + 1, l.try as number]; if (l.e === 'boss') b.tries = Math.max(b.tries, l.try as number); }

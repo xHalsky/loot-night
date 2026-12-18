@@ -38,6 +38,23 @@ targets, never the other way round.
    screen. If he notices it, he wonders what happened, and the help reads as a bug or as pity.
 10. **Legendaries are events** (Paweł, 2026-12-07). A legendary must spike dopamine. If it's "the usual", it isn't.
 
+### The bot (measured this way from 0.338.0, #471)
+
+The board's numbers come from `test/sim.ts`. Its `good` bot (and the `distracted` one, the same bot with 40% of its attention
+off the game) goes to town when its party is under 45% health or the bag is within two of full. Since 0.338.0 that trip
+runs the same town routine the bot uses between nights: it equips what is an upgrade, then sells or salvages loose items
+(cheapest salvage when it is short of Souls or materials, best sale when short of gold) for what it would have built. It
+builds nothing on a mid-night bank (a build costs game time, so builds, identify, gambling and rerolls stay between nights).
+A wipe sells nothing, as before. The idle, greedy and probe bots never bank, so their numbers did not move.
+Feathers, Halo Shards and maps are never touched by the routine: they stay in the bag.
+
+The stall check (`T1`, and `test/scripts/depth.py`): a night where 3 banks in a row happen at floor 1 or 2 with the bag at
+bagSize - 2 or more is printed as `STALL bot <kind> seed <s> night <n>`. Any STALL fails the board. A bot that
+banks at floor 1 every run measures nothing about the game.
+
+**Numbers measured before 0.338.0 are not comparable** (the old bot sold nothing on a bank and stalled on most seeds from
+night 2). `SELLBAG=0` runs the old bot, for a before and after. The targets in this file did not change.
+
 ## 1. Who we balance for (decided, Paweł 2026-12-07)
 
 Two players, one week:

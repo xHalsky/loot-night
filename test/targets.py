@@ -49,7 +49,7 @@ def run_job(j):
     kind, i, env, args = j
     base = f'{OUT}/{kind}_{i}'
     if '--reuse' in A and os.path.exists(base + '.out'): return j
-    e = dict(os.environ, SEED=str(i + 1), PLOG_OUT=base + '.jsonl', **{k: str(v) for k, v in env.items()})
+    e = dict(os.environ, SEED=str(i + 1), PLOG_OUT=base + '.jsonl', BANKLOG='1', **{k: str(v) for k, v in env.items()})   # BANKLOG: the sim's BANKS lines, for the stall check (#471)
     r = subprocess.run(['npx', 'tsx', 'test/sim.ts', *args], capture_output=True, text=True, env=e, cwd=ROOT)
     open(base + '.out', 'w').write(r.stdout)
     if r.returncode: open(base + '.err', 'w').write(r.stderr[-2000:])
@@ -401,6 +401,24 @@ row('O6', 'Week one for a new player (an estimate from the bot)', '60 to 90 min;
 na('O7', "A new player's Monday", 'the route in about 10 to 12 real minutes, the night in about 15', f'the playtest log decides; the good bot\'s Monday is {fmt((med([n["s"]["realSec"] for n in mon]) or 0) / 60)} min before the 20 steps\' reading (tutmonday.py plays the route)')
 na('O8', 'Dollars: something worth buying every night to Saturday', 'with the new stock (spec 11.3)', 'the stock is O8 (#464); B10 reads the current Shop')
 
+# ---------------------------------------------------------------- T. the bot (#471)
+# A stalled bot measures nothing: STALL_RUNS banks in a row at floor 1 or 2 with the bag at bagSize - 2 or more (a night where every run ends at the first
+# map because the bag never empties, #463). Any STALL fails the board. SELLBAG=0 runs the old bot, which stalls on some seeds.
+STALL_RUNS = 3
+stall_lines, banking_nights = [], 0
+for kind in ('good', 'distracted', 'q4bot', 'nocards', 'dawn'):
+    for i in range(10):
+        f = f'{OUT}/{kind}_{i}.out'
+        if not os.path.exists(f): continue
+        for l in open(f):
+            if not l.startswith('BANKS '): continue
+            nb = json.loads(l[6:]); banking_nights += 1; run = worst = 0
+            for b in nb['banks']:
+                run = run + 1 if b['f'] <= 2 and b['bag'] >= nb['bagSize'] - 2 else 0; worst = max(worst, run)
+            if worst >= STALL_RUNS: stall_lines.append(f"STALL bot {kind} seed {i + 1} night {nb['night']}: {worst} banks in a row at floor 1 or 2 with the bag at {nb['bagSize'] - 2}+ of {nb['bagSize']}")
+row('T1', 'The bot never stalls', f'no night where {STALL_RUNS} banks in a row are at floor 1 or 2 with the bag at bagSize - 2 or more',
+    f'{len(stall_lines)} STALL in {banking_nights} bot nights' + (' (the old bot, SELLBAG=0)' if os.environ.get('SELLBAG') == '0' else ''), not stall_lines and banking_nights > 0, stall_lines)
+
 # ---------------------------------------------------------------- the board
 only = [x.strip() for x in opt('--only', '').split(',') if x.strip()]
 before = {r['id']: r for r in json.load(open(opt('--vs')))['rows']} if opt('--vs') and os.path.exists(opt('--vs')) else {}
@@ -423,3 +441,4 @@ if opt('--save'):
     os.makedirs(os.path.dirname(os.path.abspath(opt('--save'))), exist_ok=True)
     json.dump({'version': CONST['version'], 'date': time.strftime('%Y-%m-%d %H:%M'), 'bots': {k: len(v) for k, v in RUNS.items()}, 'quick': QUICK, 'rows': ROWS}, open(opt('--save'), 'w'), indent=1)
     print('saved', opt('--save'))
+if stall_lines: sys.exit(1)   # #471: a stalled bot fails the board run

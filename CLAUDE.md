@@ -151,6 +151,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/fonts.py            # text at devicePixelRatio 1, 1.25, 1.5, 2: the same pixels at every scale (#247)
     python3 test/pointer.py          # the in-game pointer: each zone's pointer and state at k 2 and 3, no OS cursor in the frame, real device scales; the contact sheet and the edge GIF (P1)
     python3 test/targets.py          # the balance scoreboard: every measurable target of docs/design/balance-targets.md, PASS/FAIL (#276; --quick, --save, --vs; --plog log.jsonl for the run picks' R4)
+    python3 test/scripts/depth.py 7 1,2,3,4,5,6,7,8,9 [--out f.md]  # 7-night campaigns, good and distracted: deepest floor and checkpoint a night, the bosses' first meeting and kill, what the bot sold at its banks, and the STALL check (#471; exits 1 on a STALL; SELLBAG=0 runs the old bot that sold nothing on a bank, BANKON=items a diagnostic that ignores feathers, shards and maps in "bag full")
     python3 test/scripts/usage.py    # buy and equip rates of every node, Shop item and legendary, flags never/ALWAYS; reads sim or tester logs (#278; --out file.md)
     python3 test/plog.py             # the playtest log: events, Export log in pause, the results' two taps (#275)
     PLOG_OUT=/tmp/log.jsonl npx tsx test/sim.ts good   # the sim writes the same log events to the file

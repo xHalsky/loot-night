@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.338.0 (2026-12-18)
+
+The sim bot sells when it banks (#471; measurement tooling, no game code, no `tuning.ts` number). **Paweł decided** (the handoff of 18:59): a bank, mid-night or between nights, runs the bot's own town routine
+(the sell and salvage rules it already used between nights, for the `good`, `careful` and `distracted` bots); time-costing town actions stay between nights; `SELLBAG=0` is the old bot; the board is re-measured, the targets stay;
+a stall detector in the reports, and a board run with any STALL fails. Not a retune, not a new sell rule, no discarded seeds.
+- `test/sim.ts`: `townRound(build)` is the old `cityRound` with a switch. On a bank it plans the builds the bot would make (gold, materials and levels are tracked virtually) so it sells and salvages exactly what it would have
+  before building, and builds nothing. A wipe sells nothing (as before); idle, greedy and probe bots never sell. The old opt-in `SELLBAG=1` is now the default; `SELLBAG=0` turns it off. Every sale is logged by rarity,
+  with whether the item was an upgrade for someone who could wear it (`BANKLOG=1` prints a `BANKS` line a night; the default JSON lines are unchanged).
+- Stall check: 3 banks in a row at floor 1 or 2 with the bag at bagSize - 2 or more, in a night = `STALL bot <kind> seed <s> night <n>`. In `depth.py` (exits 1) and as board row `T1`.
+- `depth.py` prints the sold table (sold and salvaged at banks and between nights by rarity, upgrades sold, gold from banks, what the bag still holds: items, shards, maps, feathers).
+- Seeded sims (good and idle, seeds 1 to 3, the 3-night runs): `SELLBAG=0` is byte for byte 0.335.1's. New bot: the idle runs are byte for byte the same (it never banks). Good seeds 1 to 3 differ from night 1 on in gold
+  (283 to 456, 248 to 518, 228 to 442; seed 3 also 3 more equips); the good 3-night run diverges on nights 2 and 3 (night 3: depth 2 to 8, checkpoint 1 to 6, 2 to 3 stars, gold 731 to 2153).
+- **Not done: zero STALL.** With the routine as it is, 20 STALL remain in the 7-night depth run (good seeds 2, 6, 9; distracted 1, 3, 5, 8; 68 before) and 4 on the board (distracted seeds 1, 4, 6). The cause is the bag: the
+  routine sells items only, so feathers (up to 13), Halo Shards and maps stay in the bag, the bot is still within two of full after selling, and banks again at the first map. `BANKON=items` (a diagnostic, off by default) counts
+  only items for "bag full" and gives zero STALL on the depth run and on the board. It is a bot rule change the Issue did not allow, so it is a **call for Paweł**.
+- **My calls, for Paweł's review:** the STALL run count is 3 banks in a row (a night with 3 is a loop, one or two is a bad map); the routine is run as is (it sells epics and rares when short of gold; upgrades sold: about 0 to 0.2 a night);
+  the board's boss rows (O1, O2) swing with the bot (O1 4 of 9 on the new bot, 2 of 9 with `BANKON=items`, 0 of 9 before), so a pass or fail on 9 seeds is not yet a finding.
+- Measured values (targets unchanged), before (`SELLBAG=0`) and after, on `test/targets.py` with 9 good bots: see the build notes (`claude/loot-night-bot-bank-build-notes.md`) and `docs/design/balance-targets.md` (the bot).
+- `docs/design/balance-targets.md`: "The bot" note (what it does on a bank, the stall check, measured this way from 0.338.0; earlier numbers are not comparable).
+
 ## 0.337.0 (2026-12-18)
 
 Dim means dead (#475; spec `claude/loot-night-step-look.md` section 3b). **Paweł decided** (14:53): while a step is up, only what it teaches can be touched, tooltips
