@@ -1939,7 +1939,8 @@ const swallowOffTarget = (ev: PointerEvent | MouseEvent) => {
   ev.preventDefault(); ev.stopImmediatePropagation();
   if (ev.type === 'pointerdown') { tutWrong('click off target'); coachAt = 0; }
 };
-for (const t of ['pointerdown', 'click', 'contextmenu', 'wheel'] as const)   // never pointerup: a held button is always let go window.addEventListener(t, swallowOffTarget as EventListener, { capture: true, passive: false });
+// never pointerup: a held button is always let go
+for (const t of ['pointerdown', 'click', 'contextmenu', 'wheel'] as const) window.addEventListener(t, swallowOffTarget as EventListener, { capture: true, passive: false });
 window.addEventListener('keydown', ev => {
   if (!stepDoUp() || ev.key === 'Escape' || (ev.target as HTMLElement).closest?.('#debug')) return;
   const c = tutCur()!, want = c.def.key;
