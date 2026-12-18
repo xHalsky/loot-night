@@ -675,6 +675,7 @@ function stepDim(ctx, o) {
       }
     }
   }
+  if (o.holes) for (const [hx, hy, hw, hh] of o.holes) for (let y = Math.max(0, hy); y < Math.min(H, hy + hh); y++) for (let x = Math.max(0, hx); x < Math.min(W, hx + hw); x++) out[y * W + x] = 0;   // #475: a tooltip card the renderer drew under the dim stays as drawn
   ctx.putImageData(STEP_IMG, 0, 0);
 }
 
@@ -859,9 +860,17 @@ function drawRecordLive(o, t) {
 // tooltips next to the pointer (frame px), in the look of where the pointer is (grid doc 7k): 'desk' the desk's glass
 // (a name and its key, + and - lines, a count), 'pc' Windows 98's yellow, 'her' her PC-98 paper. tip: { style, title,
 // key, lines: [[sign, text]], note }. Drawn only when it changes.
-let TIP_KEY = '';
+let TIP_KEY = '', TIP_AVOID = [];
+/** #475: the step's box and arrow (frame px): a tooltip is never drawn over them (the first candidate that clears them wins). */
+function setTipAvoid(r) { TIP_AVOID = r || []; }
+const hitsRect = (x, y, w, h) => TIP_AVOID.some(([ax, ay, aw, ah]) => x < ax + aw + 1 && ax - 1 < x + w && y < ay + ah + 1 && ay - 1 < y + h);
+/** The first of these corners that clears the avoided rectangles (the one as built when none does). */
+function tipClear(w, h, cands) {
+  for (const [x, y] of cands) if (!hitsRect(x, y, w, h)) return [x, y];
+  return cands[0];
+}
 function drawTipLive(tip, px, py) {
-  const c = smCanvas('tip', 640, 360), key = JSON.stringify(tip) + '|' + px + ',' + py;
+  const c = smCanvas('tip', 640, 360), key = JSON.stringify(tip) + '|' + px + ',' + py + '|' + JSON.stringify(TIP_AVOID);
   if (key === TIP_KEY) return c;
   TIP_KEY = key;
   const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 640, 360);
@@ -869,7 +878,7 @@ function drawTipLive(tip, px, py) {
   if (st === 'pc') {   // Windows' own: pale yellow, a black line, black Tiny5; a title (#222) in Silkscreen Bold (#237), underlined, a gap after it
     const paras = lines.map(([, s2]) => wrapTiny(s2, 170)), ws = paras.flat(), tw = tip.title ? measure(tip.title, 'silkb') : 0, th = tip.title ? 10 : 0;
     const w = Math.max(tw, ...ws.map((l) => measure(l, 'tiny'))) + 8, h = th + ws.length * 8 + (paras.length - 1) * 2 + 5;   // 2 px between paragraphs
-    const x = Math.max(2, Math.min(638 - w, px + 2)), y = py + 16 + h > 358 ? py - h - 4 : py + 16;
+    const cl = (x, y) => [Math.max(2, Math.min(638 - w, x)), Math.max(2, Math.min(358 - h, y))], [x, y] = tipClear(w, h, [[Math.max(2, Math.min(638 - w, px + 2)), py + 16 + h > 358 ? py - h - 4 : py + 16], cl(px + 2, py - h - 4), cl(px - w - 2, py + 16), cl(px - w - 2, py - h - 4)]);
     const L = smLayer(640, 360, () => {
       rectI(x, y, w, h, P.pale); frameI(x, y, w, h, P.void);
       if (tip.title) { text(tip.title, x + 4, y + 3, 'silkb', P.void); rectI(x + 4, y + 10, tw, 1, P.u4); }   // the face's own bold, drawn once (it was Tiny5 twice, a px apart: the smear)
@@ -878,7 +887,7 @@ function drawTipLive(tip, px, py) {
     ctx.drawImage(L, 0, 0);
   } else if (st === 'her') {   // her paper: the name in plum, the line in brown
     const w = 132, paras = lines.map(([, s2]) => wrapTiny(s2, w - 12)), body = paras.flat(), h = (tip.title ? 9 : 0) + body.length * 8 + (paras.length - 1) * 2 + 12;
-    const x = Math.max(2, Math.min(638 - w, px + 10)), y = Math.max(2, Math.min(356 - h, py + 10));
+    const cl = (x, y) => [Math.max(2, Math.min(638 - w, x)), Math.max(2, Math.min(356 - h, y))], [x, y] = tipClear(w, h, [cl(px + 10, py + 10), cl(px + 10, py - h - 6), cl(px - w - 10, py + 10), cl(px - w - 10, py - h - 6)]);
     const L = smLayer(640, 360, () => {
       win9(x, y, w, h); let yy = y + 5;
       if (tip.title) { text(tip.title, x + 6, yy, 'tiny', C9.plum); yy += 9; }
@@ -889,7 +898,7 @@ function drawTipLive(tip, px, py) {
     const w = 156, mid = [], titleH = tip.title ? 11 : 0;
     let h = 8 + titleH; for (const [sign, s2] of lines) h += wrapTiny(s2, w - (sign ? 18 : 12)).length * 8 + 2;   // 2 px after each paragraph (#222)
     if (tip.note) h += 9;
-    const x = Math.max(2, Math.min(638 - w, px + 10)), y = py + 14 + h > 358 ? Math.max(2, py - h - 6) : py + 14;
+    const cl = (x, y) => [Math.max(2, Math.min(638 - w, x)), Math.max(2, Math.min(358 - h, y))], [x, y] = tipClear(w, h, [[Math.max(2, Math.min(638 - w, px + 10)), py + 14 + h > 358 ? Math.max(2, py - h - 6) : py + 14], cl(px + 10, py - h - 6), cl(px - w - 10, py + 14), cl(px - w - 10, py - h - 6)]);
     const L = smLayer(640, 360, () => {
       shadowFlatSm(x + 2, y + 3, w, h); smGlass(x, y, w, h);
       let yy = y + 5;

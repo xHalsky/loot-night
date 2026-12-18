@@ -1263,12 +1263,23 @@ function livePop(pop, top, bagY, t) {
 // h (the head), c (a hero's class, under his name), + and - (bullets), b (a plain line), n (a note); below the pointer, or above it near the bottom.
 // dock 'band' (a skill's tip, #259): at the top of the battle area, over the band, centred on the hovered skill's column, so it
 // never covers the fight (going below the bar would leave the monitor: screen.md, everything RPG is on the monitor)
-function liveTip(tip) {
-  const w = Math.min(tip.w || 132, W - 4);
+/** Where a card tooltip sits in an area of Wa x Ha (#475: one function for the drawing and for the dim's hole): as built, unless
+ *  it would cover a rectangle in tip.avoid (the step's box and arrow, area px), then the first of its mirrored places that does not. */
+function tipPlace(tip, Wa, Ha) {
+  const w = Math.min(tip.w || 132, Wa - 4);
   let h = 8; for (const [k, s] of tip.lines) h += tipLineH(k, s, w);
-  if (tip.dock === 'band') { tipCard(clamp(Math.round(tip.x - w / 2), 2, W - w - 2), 2, w, tip.lines.map(([k, s]) => [k, s, null])); return; }
-  const x = clamp(Math.round(tip.x + 8), 2, W - w - 2), y = tip.y + 14 + h > H - 2 ? Math.max(2, Math.round(tip.y - h - 6)) : Math.round(tip.y + 14);
-  tipCard(x, y, w, tip.lines.map(([k, s]) => [k, s, null]));
+  if (tip.dock === 'band') return { x: clamp(Math.round(tip.x - w / 2), 2, Wa - w - 2), y: 2, w, h };
+  const cx = (x) => clamp(Math.round(x), 2, Wa - w - 2), cy = (y) => clamp(Math.round(y), 2, Ha - h - 2);
+  const first = { x: cx(tip.x + 8), y: tip.y + 14 + h > Ha - 2 ? Math.max(2, Math.round(tip.y - h - 6)) : Math.round(tip.y + 14) };
+  const av = tip.avoid;
+  if (!av || !av.length) return { ...first, w, h };
+  const hit = (x, y) => av.some(([ax, ay, aw, ah]) => x < ax + aw + 1 && ax - 1 < x + w + 3 && y < ay + ah + 1 && ay - 1 < y + h + 4);   // the card's shadow is 2 to 3 px
+  for (const [x, y] of [[first.x, first.y], [cx(tip.x + 8), cy(tip.y - h - 6)], [cx(tip.x - w - 8), cy(tip.y + 14)], [cx(tip.x - w - 8), cy(tip.y - h - 6)]]) if (!hit(x, y)) return { x, y, w, h };
+  return { ...first, w, h };
+}
+function liveTip(tip) {
+  const p = tipPlace(tip, W, H);
+  tipCard(p.x, p.y, p.w, tip.lines.map(([k, s]) => [k, s, null]));
 }
 
 

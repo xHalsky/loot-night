@@ -20,7 +20,7 @@ export type TutForm = 'lesson' | 'pointer' | 'thought';
 export type TutSlot = 'hero' | 'room' | 'condition' | 'item' | 'cause' | 'zone';
 /** A variant: the first whose `when` holds (a test named in systems/tutwatch.ts; none: always) and whose slots all have
  *  values picks the words. None does: the entry's plain `body` (which has no slots). */
-export interface TutVariant { when?: string; title?: string; body: string; thought?: string; banks?: string[] }   // banks: shown, these are banked silently (path's skulls)
+export interface TutVariant { when?: string; title?: string; body: string; thought?: string; banks?: string[]; also?: string[] }   // also: this variant's own extra targets (#475)   // banks: shown, these are banked silently (path's skulls)
 /** The pause record's groups (How to play), in its order. */
 export type TutGroup = 'night' | 'party' | 'hiding' | 'excel' | 'phone' | 'you';
 export const TUT_GROUPS: [TutGroup, string][] = [['night', 'Your night'], ['party', 'Your party'], ['hiding', 'Hiding'], ['excel', 'Excel'], ['phone', 'Phone and home'], ['you', 'You']];
@@ -35,6 +35,7 @@ export interface TutDef {
   thought?: string;       // O5 (§2): a do step's own thought in parentheses (the why), above the gold line; at most two rows
   variants?: TutVariant[];   // the moment's words (T5, #270): tried in order before `body`
   target?: string;        // what it rings (main.ts resolves it to a frame rectangle); none: it points at nothing
+  also?: string[];        // #475 (dim means dead): what else its action needs, lit with the target (an item and the hero it is dragged onto); the arrow and the box go to `target`
   urgent?: boolean;       // jumps the queue and the spacing: footsteps, her at your door, her tell, a wind-up, a hold, the phone
   visit?: boolean;        // the visit's own Lesson: may show over that visit
   excel?: boolean;        // about Excel: may show with Excel in front
@@ -61,7 +62,7 @@ export const TUT: Record<string, TutDef> = {
   portal: { form: 'lesson', rev: 2, group: 'party', title: 'The dungeon', body: 'Click the cathedral to start the raid.', target: 'portal', side: 'below', record: 'Click the cathedral to start the raid. The night\'s clock only runs down there.' },   // O5 (§6): rev 3
   skills: { form: 'lesson', rev: 1, group: 'party', title: 'Skills', thought: "(The party fights on its own. The big moves are up to me.)", body: "Press [1] to use Dutch's skill.", key: '1', target: 'skill1', side: 'above', now: true },   // O5 (§6): the first enemy in reach
   loot: { form: 'lesson', keepOnClick: true, rev: 2, group: 'party', title: 'Loot', body: 'Click it, or press [Space], to pick it up.', key: 'Space', target: 'drop', side: 'right', anchor: { y: 6 } },   // O5 (§6): the placed drop, an upgrade for Dutch
-  gear: { form: 'lesson', rev: 1, group: 'party', title: 'Gear', body: 'Right-click it to put it on.', variants: [{ when: 'selWears', body: '{hero} can wear this. Right-click it to put it on.' }, { body: '{hero} can wear this. Drag it onto {hero}.' }], target: 'bagItem', side: 'left', record: 'Right-click an item to put it on. Each class wears its own.' },   // O5: straight after `loot`; the hero named; right-click wears on the picked hero, so a drag when he isn't the one
+  gear: { form: 'lesson', rev: 1, group: 'party', title: 'Gear', body: 'Right-click it to put it on.', variants: [{ when: 'selWears', body: '{hero} can wear this. Right-click it to put it on.' }, { body: '{hero} can wear this. Drag it onto {hero}.', also: ['wearer'] }], target: 'bagItem', side: 'left', record: 'Right-click an item to put it on. Each class wears its own.' },   // O5: straight after `loot`; the hero named; right-click wears on the picked hero, so a drag when he isn't the one
   path: { form: 'lesson', rev: 1, group: 'party', title: 'Next floor', body: 'Pick where the party goes next. Hover a card to read it.', target: 'paths', side: 'above' },   // O5 (§6): the first floor map
   home: { form: 'lesson', rev: 1, group: 'party', title: 'Bank it', thought: "(That's good stuff in the bag. I'd hate to lose it.)", body: 'Go home through the portal. What you bring home is banked: safe for good.', target: 'toTown', side: 'below', record: 'The town portal on the floor map takes the run home. What you bring home is banked: safe for good.' },   // O5 (§6): was the Home app (week two); `bank` is renamed here
   merchant: { form: 'lesson', rev: 1, group: 'party', title: 'The Merchant', body: 'Sell what nobody wears. Click the Merchant.', target: 'merchant', side: 'below', record: 'Sell what nobody wears at the Merchant in town.' },   // O5 (§6): town, a sellable item in the bag

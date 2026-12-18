@@ -150,6 +150,8 @@ function aimOf(h: Hero): { slot: string; bad: boolean } | null {
   const e = S.g.bag.find(x => x.id === hd.id);
   return e && e.kind === 'item' ? { slot: e.item.slot, bad: !canWear(h, e.item) } : null;
 }
+/** The bag cell the pointer is over (its ring), for the tests (#475). */
+export const panelHoverNow = () => panelPtr.hover;
 export function setPanelPtr(p: Partial<typeof panelPtr>) { Object.assign(panelPtr, p); }
 /** The fight as a discard zone (#257, from main.ts): zone while an item that may be discarded is in your hand and the battle
  *  area can take it (the crimson veil and its label), hot with the pointer over it. */

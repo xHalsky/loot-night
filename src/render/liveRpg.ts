@@ -19,7 +19,7 @@ let launchSnap: HTMLCanvasElement | null = null;   // the launch's last frame be
 let hits: Hit[] = [];
 let msAvg = 0;
 /** The RPG's tooltip card (V11): main.ts sets it from the hover each frame; the battle area or the panel draws it. */
-export type RpgTip = { area: 'ba' | 'sp'; x: number; y: number; w?: number; dock?: 'band'; lines: [string, string][] };   // dock 'band': a skill's tip, docked at the top of the battle area (#259)
+export type RpgTip = { area: 'ba' | 'sp'; x: number; y: number; w?: number; dock?: 'band'; lines: [string, string][]; avoid?: [number, number, number, number][] };   // avoid (#475): the step's box and arrow in this area's px: the card steps round them   // dock 'band': a skill's tip, docked at the top of the battle area (#259)
 let rpgTip: RpgTip | null = null, rpgTipDrawn = false;
 export function setRpgTip(t: RpgTip | null) { rpgTip = t; }
 /** Whether the last frames drew the card (else the DOM tooltip shows it: the town, the tree and the path cards). */
@@ -27,6 +27,8 @@ export const rpgTipShown = () => rpgTipDrawn;
 let ptr: [number, number] | null = null, hovPath = -1, hovT = 0, hovChoice = "";
 let animT = 0, animLast = 0;   // the battle area's own clock (#192: it stops for the hit-stop)
 /** The pointer over the battle area (grid px), for hovers the renderer draws (the floor map's paths, a hero's card). */
+/** Where the pointer is over the battle area, for the tests (#475): null when it is off it. */
+export const livePointerAt = () => ptr;
 export function livePointer(p: [number, number] | null) { ptr = p; if (drag && p) { drag.x = p[0]; drag.y = p[1]; if (Math.hypot(p[0] - drag.x0, p[1] - drag.y0) > 4) drag.moved = true; } }
 // Swap by drag (marching order, #52 1.6): press on a portrait or a hero, drag onto another, let go.
 let drag: { from: number; x0: number; y0: number; x: number; y: number; moved: boolean } | null = null;

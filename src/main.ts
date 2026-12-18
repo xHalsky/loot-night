@@ -86,9 +86,9 @@ import { toggleAutocast, buyNode, respec } from './systems/tree';
 import type { NodeId } from './data/trees';
 import type { HeroId, Slot, Night } from './core/state';
 import { setRpgTip, rpgTipShown, type RpgTip } from './render/liveRpg';
-import { setPanelPtr, setFieldPtr, shakeDx, zoneLines } from './render/rpgView';
+import { setPanelPtr, setFieldPtr, shakeDx, zoneLines, panelHoverNow } from './render/rpgView';
 import { canWear } from './systems/gear';
-import { drawLiveRpg, liveHitAt, liveShown, livePointer, liveDragStart, liveDragEnd, liveDragging, drawLivePanel, panelHitAt, panelNopeAt, livePanelShown, liveDrewAt, liveHitsNow, panelHitsNow } from './render/liveRpg';
+import { drawLiveRpg, liveHitAt, liveShown, livePointer, livePointerAt, liveDragStart, liveDragEnd, liveDragging, drawLivePanel, panelHitAt, panelNopeAt, livePanelShown, liveDrewAt, liveHitsNow, panelHitsNow } from './render/liveRpg';
 import { PK } from 'virtual:pagekit';
 import { phoneShown, phoneView, shopFlashed, voiceUp } from './render/phoneView';
 import { deskView, deskTip, feedView, feedHidden } from './render/deskView';
@@ -1787,6 +1787,11 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'windupSkill': return live(h => h.act === 'ability' && h.arg === arg) ?? live(h => h.act === 'ability');
     case 'drop': return live(h => h.act === 'lootTake' && h.arg === arg);
     case 'bagItem': return panel(h => h.act === 'bagCell' && h.arg === arg);
+    case 'wearer': {   // #475 (gear's drag variant): the party card of the hero who can wear the item, in the side panel: where it is dropped
+      const e = S.g.bag.find(x => x.id === arg); if (!e || e.kind !== 'item') return null;
+      const who = S.g.heroes.findIndex(h => canWear(h, e.item));
+      return who < 0 ? null : panel(h => h.act === 'heroTab' && h.arg === String(who));
+    }
     case 'gearSlot': return panel(h => h.act === 'gearCell' && h.arg === arg);   // a hero's gear slot (O1's gear step)
     case 'paths': return live(h => h.act === 'path');
     case 'skulls': {   // T5 (3.2): the skulls on the card with the most (live.js pathCard2: 3 pips 6 px apart in its top right)
@@ -1939,21 +1944,23 @@ function drawCoachScreen() {
   const go = want ? letsGoRect() : null;
   const hn = !c && !go ? tutHint() : null;   // a hint (#302): the thing itself blinks gold, no callout, no arrow; clicks go through (pointer-events: none)
   const hintOn = !!hn && hn.shown && PK.ready() && g.screen === 'night' && !g.paused && !g.howto && !(g.night?.scare) && caughtT(now) < 0 && !inspectOpen;
-  if (hintOn) { coachCanvas.style.display = 'block'; coachHits = []; tutRectNow = null; if (now - coachAt >= 66) { coachAt = now; drawHint(hn!); } return; }
+  if (hintOn) { gate = null; coachCanvas.style.display = 'block'; coachHits = []; tutRectNow = null; if (now - coachAt >= 66) { coachAt = now; drawHint(hn!); } return; }
   const on = !!go || (on0 && !!c);
   coachCanvas.style.display = on ? 'block' : 'none';
-  if (!on) { coachHits = []; tutRectNow = null; return; }
+  if (!on) { gate = null; coachHits = []; tutRectNow = null; return; }
   coachAt = now;   // #473: redrawn every frame (the dimmed copy of the frame follows the live layers, her slowed walk included; the arrow's bob is a whole pixel a step by the clock, T4 #268)
   // O2 (#458): every step in one look (PK.step): the dim with its target cut out and ringed, the box at the bottom centre
   const stepOf = (kind: 'do' | 'see' | 'story', page: string | undefined, gold: string | undefined, shapes: (StepShape | null)[], side: string | undefined, bt: number, tag: string, extra: { keyed?: boolean; n?: number; done?: boolean } = {}) => {
-    return PK.step({ kind, page, gold, side, bt, t: now / 1000, nudge: tutNudgeY(), flash: !!ghost, ...stepLookArgs(shapes, tag), ...extra }, now / 1000);
+    const a = stepLookArgs(shapes, tag); gateLook = a.look;
+    return PK.step({ kind, page, gold, side, bt, t: now / 1000, nudge: tutNudgeY(), flash: !!ghost, ...a, holes: tipHoles(), ...extra }, now / 1000);
   };
   let r: ReturnType<typeof PK.step>, rects: (R4 | null)[] = [], shapesNow: (StepShape | null)[] = [];
   if (go) { const d = TUT.letsgo; rects = [go]; shapesNow = [{ rect: go, clip: layerClip(go) }]; r = stepOf('do', undefined, d.body, shapesNow, d.side ?? 'right', now / 1000, 'letsgo'); }
   else {
     const d = c!.def, kind = (c as { kind: 'do' | 'see' | 'story' }).kind, lines = tutLines(c!.id);
-    rects = d.target ? [tutRect(d.target, c!.arg)] : [];
-    const shapes = shapesNow = d.target ? [tutShape(d.target, c!.arg, rects[0])] : [];
+    const vi = (c as { variant?: number }).variant ?? -1, keys = d.target ? [d.target, ...((vi >= 0 ? d.variants?.[vi]?.also : undefined) ?? d.also ?? [])] : [];   // #475: what its action needs besides: all lit, the arrow and the box go to the first
+    rects = keys.map(k => tutRect(k, c!.arg));
+    const shapes = shapesNow = keys.map((k, i) => tutShape(k, c!.arg, rects[i]));
     tutTargetSeen(!d.target || !!rects[0]);
     if (kind === 'do') {
       const keyed = !!d.key && /\[[^\]]+\]/.test(lines.join(' '));
@@ -1970,29 +1977,88 @@ function drawCoachScreen() {
   coachHits = go ? [] : kindNow === 'do' ? r.hits : [{ x: 0, y: 0, w: 640, h: 360, act: 'tutGot', arg: '', tip: '' }];   // a see step or a story page: a click anywhere goes on
   lastTut = { id: go ? 'letsgo' : c!.id, rect: r.rect, arrow: r.arrow, target: rects[0] ?? null, shape: shapesNow[0]?.rect ?? null, fallback: r.fallback, overflow: r.overflow, rows: r.rows, goldRows: r.goldRows };
   setTutArrow(r.arrow ? r.arrow.side : r.fallback ? 'none, box at the bottom centre (no side fits)' : 'none');   // #473: a fallback shows in the debug overlay
+  gate = { look: gateLook, box: r.rect, arrow: r.arrow ? [r.arrow.x - 3, r.arrow.y - 3, 18, 18] : null, kind: kindNow as 'do' | 'see' | 'story' };   // #475: where the step answers (its lit area and its box); the arrow's rectangle is for the tooltips to avoid
+  tipAvoidSet(gate);
 }
-/** O2 (#458): a do step takes input only on its targets (and its keycap): any other click or key nudges the keycap and
- *  reaches nothing. Esc still opens the pause; the debug panel is never caught. */
+/** Dim means dead (#475; claude/loot-night-step-look.md section 3b). While a step is up its lit area (the targets' own shapes and
+ *  their outlines) and its box answer; everything else is dead: no hover, no tooltip, no "can click" pointer, no click, right
+ *  click, drag or wheel reaching what is underneath, and only the step's own keys. The one gate is `deadAtFrame`; the pointer's
+ *  moves, clicks, wheel, keys, the pointer's state and the tooltips all ask it. The step's box answers its own clicks (the
+ *  keycap, the nudge); a see step or a story page takes every click as its "go on". The target's own hover and tooltip work as
+ *  without a step. Never a trap: a do step whose target is not on screen has nothing dead. */
 let tutRectsNow: R4[] = [];
+let gate: { look: StepLook | null; box: R4; arrow: R4 | null; kind: 'do' | 'see' | 'story' } | null = null, gateLook: StepLook | null = null;
 const stepDoUp = () => { const c = tutCur(); return !!c && c.kind === 'do' && coachCanvas.style.display === 'block' && !S.g.paused; };
-const inStepTarget = (ev: PointerEvent | MouseEvent) => { const [x, y] = smXY(coachCanvas, ev as PointerEvent); return tutRectsNow.some(([rx, ry, rw, rh]) => x >= rx - 1 && y >= ry - 1 && x < rx + rw + 1 && y < ry + rh + 1); };
+const stepUp = () => !!gate && !stepPreviewOn && coachCanvas.style.display === 'block' && !S.g.paused;
+const inR = (r: R4 | null, x: number, y: number) => !!r && x >= r[0] && y >= r[1] && x < r[0] + r[2] && y < r[1] + r[3];
+/** A frame pixel under the dim: not in the lit area, not on its outline, not on the step's box. */
+function deadAtFrame(fx: number, fy: number): boolean {
+  if (!stepUp()) return false;
+  const x = Math.floor(fx), y = Math.floor(fy);
+  if (x < 0 || y < 0 || x >= 640 || y >= 360) return false;
+  const g = gate!;
+  if (g.kind === 'do' && !g.look?.bounds) return false;   // its target is not on screen: nothing is dead
+  if (inR(g.box, x, y)) return false;
+  const k = y * 640 + x;
+  return !(g.look && (g.look.lit[k] || g.look.outline[k]));
+}
+const deadAt = (ev: { clientX: number; clientY: number }) => { const [x, y] = frameXY(ev); return deadAtFrame(x, y); };
+/** A press that landed on the lit area carries its moves and its release (a drag, the lean's held door), wherever they go. */
+let heldThrough = false, ptrAt: { x: number; y: number } | null = null, deadMode = false;
+/** Every hover state there is, cleared: nothing under the dim is hovered. */
+function quietHover() {
+  if (hover.key) hover.key = '';
+  livePointer(null); setPanelPtr({ hover: null });
+  if (herHover) { herHover = ''; herDirty = true; }
+  deskPhoneHover = false; askHover = -1; q4Hover(null);
+}
+const setDeadMode = (d: boolean) => { if (d !== deadMode) { deadMode = d; document.documentElement.classList.toggle('dim-dead', d); } };   // the system cursor: plain over the dim
+// the pointer's moves: over the dim they stop here, before any canvas's own handler (the pointer's own listener, on the same
+// node, still runs: stopPropagation, not stopImmediatePropagation)
+window.addEventListener('pointermove', ev => {
+  ptrAt = { x: ev.clientX, y: ev.clientY };
+  const dead = ev.isTrusted && !heldThrough && deadAt(ev);
+  setDeadMode(dead);
+  if (!dead) return;
+  quietHover(); ev.stopPropagation();
+}, { capture: true });
 const swallowOffTarget = (ev: PointerEvent | MouseEvent) => {
-  if (!ev.isTrusted || !stepDoUp() || (ev.target as HTMLElement).closest?.('#debug')) return;   // the tests' synthetic action buttons aren't a player's click
-  if (coachHits.length && smHitAt(coachHits, ...smXY(coachCanvas, ev as PointerEvent))) return;   // the keycap: its own handler
-  if (!tutRectsNow.length || inStepTarget(ev)) return;
+  if (!ev.isTrusted || !stepUp() || (ev.target as HTMLElement).closest?.('#debug')) return;   // the tests' synthetic action buttons aren't a player's click
+  const see = gate!.kind !== 'do';
+  if (see && ev.type === 'pointerdown') return;   // a see step or a story page: its own handler below takes the press (a click anywhere goes on)
+  if (!see && coachHits.length && smHitAt(coachHits, ...smXY(coachCanvas, ev as PointerEvent))) return;   // the keycap: its own handler
+  if (!see && !deadAt(ev)) { if (ev.type === 'pointerdown') heldThrough = true; return; }
   ev.preventDefault(); ev.stopImmediatePropagation();
-  if (ev.type === 'pointerdown') { tutWrong('click off target'); coachAt = 0; }
+  if (ev.type === 'pointerdown') { tutWrong('click off target'); ptrRefused(true); coachAt = 0; }   // the keycap nudges, and the pointer says "not now" for 0.6 s
 };
 // never pointerup: a held button is always let go
 for (const t of ['pointerdown', 'click', 'contextmenu', 'wheel'] as const) window.addEventListener(t, swallowOffTarget as EventListener, { capture: true, passive: false });
+for (const t of ['pointerup', 'pointercancel'] as const) window.addEventListener(t, () => { heldThrough = false; }, { capture: true, passive: true });
+/** The keys a do step answers to: its own (its keycap's), or none. `cover` is typing: every key. */
+function stepKeys(): string[] | 'all' {
+  const c = tutCur(); if (!c) return [];
+  if (c.id === 'cover') return 'all';
+  const want = c.def.key; if (!want) return [];
+  if (want !== '*') return [want];
+  const m = /\[([^\]]+)\]/.exec(tutLines(c.id).join(' ')); return m ? [m[1]] : [];
+}
 window.addEventListener('keydown', ev => {
   if (!stepDoUp() || ev.key === 'Escape' || (ev.target as HTMLElement).closest?.('#debug')) return;
-  const c = tutCur()!, want = c.def.key;
-  if (!want || want === '*' || c.id === 'cover') return;   // no key named (or typing is the step): keys go through
+  if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(ev.key) || ev.code === 'Backquote' || ev.key === 'F11') return;   // a modifier alone does nothing; the dev panel and fullscreen are not the game's keys
+  const want = stepKeys(); if (want === 'all') return;
   const k = ev.key === ' ' ? 'Space' : ev.key.length === 1 ? ev.key.toUpperCase() : ev.key;
-  if (k.toUpperCase() === want.toUpperCase()) return;
+  if (want.some(w => w.toUpperCase() === k.toUpperCase())) return;
   ev.preventDefault(); ev.stopImmediatePropagation(); if (!ev.repeat) { tutWrong('key ' + k); coachAt = 0; }
 }, true);
+/** The tooltips' rectangles to step round (the step's box and arrow), frame px; and the holes in the dim for the cards the renderer
+ *  drew under it (a tooltip draws above the dim). */
+function tipAvoidSet(g: NonNullable<typeof gate>) { PK.tipAvoid([g.box, ...(g.arrow ? [g.arrow] : [])]); }
+function tipHoles(): R4[] {
+  const t = lastRpgTip; if (!t) return [];
+  const [id, w, h] = t.area === 'ba' ? ['rpgArea', 334, 232] as const : ['spArea', 140, 232] as const;
+  const p = PK.tipPlace(t, w, h), f = frameOf(id, w, h, [p.x, p.y, p.w + 3, p.h + 4]);   // the card and its shadow
+  return f ? [f] : [];
+}
 // a control under the pointer: the cursor is a hand, so a click visibly lands (P4, #283)
 let coachTipOn = false;
 window.addEventListener('pointermove', ev => {
@@ -2140,7 +2206,16 @@ function realTip(): TipModel | null {
 let lastRpgTip: RpgTip | null = null;   // for the tests (#206)
 /** A tooltip string as the RPG card's lines: the title as its head, the rest plain. */
 function cardLines(s: string): [string, string][] { const p = tipParts(s); return [...(p.title ? [['h', p.title] as [string, string]] : []), ...p.lines.map((l, k) => (/^[+-] /.test(l) ? [l[0], l.slice(2)] : [k < p.lines.length - 1 ? 'p' : 'b', l]) as [string, string])]; }   // "+ " and "- ": the map card's moss and crimson bullets (#451)
+/** #475: the step's box and arrow in an area's own px (a card tooltip steps round them). */
+function tipAvoidIn(area: 'ba' | 'sp'): R4[] | undefined {
+  if (!gate || !stepUp()) return undefined;
+  const o = area === 'ba' ? frameOf('rpgArea', 334, 232, [0, 0, 0, 0]) : frameOf('spArea', 140, 232, [0, 0, 0, 0]);
+  return o ? [gate.box, ...(gate.arrow ? [gate.arrow] : [])].map(r => [r[0] - o[0], r[1] - o[1], r[2], r[3]] as R4) : undefined;
+}
 function rpgTipNow(): RpgTip | null {
+  const t = rpgTipRaw(); if (t) t.avoid = tipAvoidIn(t.area); return t;
+}
+function rpgTipRaw(): RpgTip | null {
   const k = hover.key;
   if (k && hover.src === 'rpg' && /^(bag|gear):/.test(k)) {   // an item (#206): the RPG's card, not the old DOM box
     const L = itemTipLines(k); return L ? { area: hover.area as 'ba' | 'sp', x: hover.ax, y: hover.ay, w: 132, lines: L } : null; }
@@ -2152,12 +2227,26 @@ function rpgTipNow(): RpgTip | null {
   return lines.length ? { area: hover.area as 'ba' | 'sp', x: hover.ax, y: hover.ay, w: hover.area === 'sp' ? 132 : 150, dock, lines } : null;
 }
 function drawTips() {
-  const g = S.g, quiet = !g.night || inv?.moved || g.screen !== 'night' || g.paused || g.howto;
+  const dead = !!ptrAt && !heldThrough && deadAt({ clientX: ptrAt.x, clientY: ptrAt.y });   // #475: the pointer rests on the dim (a step opened under it): nothing is hovered
+  if (dead) quietHover();
+  setDeadMode(dead);
+  const g = S.g, quiet = !g.night || inv?.moved || g.screen !== 'night' || g.paused || g.howto || dead;
   const real = quiet || !PK.ready() ? null : realTip(), rpg = quiet || !PK.ready() ? null : rpgTipNow();
   setRpgTip(rpg); lastRpgTip = rpg;
   tipCanvas.style.display = real ? 'block' : 'none';
   if (real) { tipCtx.clearRect(0, 0, 640, 360); tipCtx.drawImage(PK.tip(real, Math.round(hover.x / 2), Math.round(hover.y / 2)), 0, 0); }
   setHtml('tooltipLayer', quiet || real || (rpg && rpgTipShown()) ? '' : tooltipHtml());
+  if (gate && stepUp()) fitDomTip();
+}
+/** #475: the DOM tooltip (path cards, the town, the tree) steps round the step's box and arrow, as the canvas ones do. */
+function fitDomTip() {
+  const t = document.querySelector('#tooltipLayer .tooltip') as HTMLElement | null; if (!t || !gate) return;
+  const w = t.offsetWidth, h = t.offsetHeight, av = [gate.box, ...(gate.arrow ? [gate.arrow] : [])];
+  const hit = (l: number, tp: number) => av.some(([ax, ay, aw, ah]) => l / 2 < ax + aw + 1 && ax - 1 < (l + w) / 2 && tp / 2 < ay + ah + 1 && ay - 1 < (tp + h) / 2);   // stage px are twice the grid's
+  const l0 = parseFloat(t.style.left), t0 = t.style.top ? parseFloat(t.style.top) : NaN;
+  if (Number.isNaN(l0) || Number.isNaN(t0) || !hit(l0, t0)) return;
+  const cl = (l: number, tp: number): [number, number] => [Math.max(8, Math.min(1280 - w - 8, l)), Math.max(8, Math.min(720 - h - 8, tp))];
+  for (const [l, tp] of [cl(l0, hover.y + 20), cl(hover.x - w - 16, t0), cl(hover.x - w - 16, hover.y + 20), cl(l0, hover.y - h - 12)]) if (!hit(l, tp)) { t.style.left = l + 'px'; t.style.top = tp + 'px'; t.style.bottom = ''; return; }
 }
 
 // #235: Paweł's two calls on a dead hero (the tombstone look, the cry through Excel), switched for the review stills and tests
@@ -2167,6 +2256,7 @@ function drawTips() {
 const textCheckOn = (() => { try { return import.meta.env.DEV || localStorage.getItem('lootnight.textcheck') === '1'; } catch { return import.meta.env.DEV; } })();
 PK.textDev(textCheckOn);
 (window as unknown as Record<string, unknown>).__lnText = { layout: (s: string, f: string, ls = 0) => PK.layout(s, f, ls), missing: () => PK.missingGlyphs() };   // for the tests (#247)
+(window as unknown as Record<string, unknown>).__lnHover = () => ({ key: hover.key, src: hover.src, tipHtml: (document.getElementById('tooltipLayer')?.innerHTML ?? '').length, real: !!realTip(), rpg: !!lastRpgTip, live: livePointerAt(), panel: panelHoverNow(), her: herHover, desk: deskPhoneHover, ask: askHover, box: gate?.box ?? null, arrow: gate?.arrow ?? null, holes: tipHoles(), up: stepUp() });   // for the tests (#475): every hover state there is, and the step's box and the card's holes
 (window as unknown as Record<string, unknown>).__lnTips = { hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits }), now: () => ({ real: realTip(), rpg: lastRpgTip, key: hover.key }) };   // for the tests (#222): where the tooltips are, and the one showing
 (window as unknown as Record<string, unknown>).__lnPhone = () => { const r = phCanvas.getBoundingClientRect(); return phHits.map(h => ({ act: h.act, arg: h.arg, x: r.left + (h.x + h.w / 2) * r.width / phCanvas.width, y: r.top + (h.y + h.h / 2) * r.height / phCanvas.height })); };   // for the tests
 (window as unknown as Record<string, unknown>).__lnCoach = () => coachHits;   // for the tests: the close box, then the callout
@@ -2568,13 +2658,20 @@ function ptrOpaque(c: HTMLCanvasElement, ev: { clientX: number; clientY: number 
   const [x, y] = canvasXY(c, ev); if (x < 0 || y < 0 || x >= c.width || y >= c.height) return false;
   try { return c.getContext('2d')!.getImageData(Math.floor(x), Math.floor(y), 1, 1).data[3] >= 200; } catch { return false; }
 }
+/** #475: over a step's dim the pointer is the plain point of its world (no hand, no grab, no cell cross, no "not now" from what is
+ *  underneath): what answers is the lit area. A press carried through (a drag, the lean) keeps what it is doing. */
 function ptrZone(e: Element | null, cx: number, cy: number): PtrZone {
+  const z = ptrZoneRaw(e, cx, cy);
+  if (heldThrough || z.world === 'hide' || !deadAt({ clientX: cx, clientY: cy })) return z;
+  return { world: z.world === 'native' ? 'game' : z.world, base: 'point', wait: z.wait, win: z.world === 'win' ? 'arrow' : undefined };
+}
+function ptrZoneRaw(e: Element | null, cx: number, cy: number): PtrZone {
   const ev = { clientX: cx, clientY: cy }, g = S.g, n = g.night;
   if (n?.lean && !g.paused) return { world: 'hide', base: 'point' };   // B (#381): leaned in, no pointer anywhere; the mouse is his head
   if (!e) return { world: 'game', base: 'point' };
   if (e.closest('#debug')) return { world: 'game', base: ptrBase(ptrCss(e)).base };   // the dev panel: a tool, in the game's pointer
   // a callout (Lesson, Pointer, his thought) over anything: real life; its controls answer
-  if (coachCanvas.style.display === 'block' && !e.closest('#modalArea, #morningArea, #titleArea, #prologueArea, #caughtArea') && ptrOpaque(coachCanvas, ev)) {
+  if (coachCanvas.style.display === 'block' && !e.closest('#modalArea, #morningArea, #titleArea, #prologueArea, #caughtArea') && !deadAt(ev) && ptrOpaque(coachCanvas, ev)) {
     const h = coachHits.length ? smHitAt(coachHits, ...smXY(coachCanvas, ev as PointerEvent)) : null;
     return { world: 'game', base: h ? 'click' : 'point' };
   }

@@ -201,6 +201,10 @@ export const PK = {
   record: (o, t) => drawRecordLive(o, t),
   /** A tooltip over the whole frame, transparent (V11): { style: desk | pc | her, title, key, lines, note } at the pointer. */
   tip: (tip, x, y) => drawTipLive(tip, x, y),
+  /** #475: the rectangles a tooltip steps round while a step is up (its box and arrow, frame px). */
+  tipAvoid: (r) => setTipAvoid(r),
+  /** #475: where a card tooltip sits in an area of w x h (the dim leaves that rectangle as drawn): { x, y, w, h }. */
+  tipPlace: (tip, w, h) => tipPlace(tip, w, h),
   /** Caught (V7, #72; grid doc 7e): the full-frame scare, 640 x 360. rung 1 to 3, T seconds since the catch, cost the line. */
   caught: (rung, T, cost, pic) => drawCaughtLive(rung, T, cost, pic),
   /** The cable fix (V6): start it on the game's deal and rule; the pointer in scene px; draw it over the right screen. */

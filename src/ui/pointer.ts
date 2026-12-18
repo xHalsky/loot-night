@@ -178,7 +178,7 @@ export function ptrInit(o: { zone: (e: Element | null, cx: number, cy: number) =
 }
 /** A click the game refused with its soft "nope" (or the realm's refuse): the pointer says "not now" for 0.6 s. Only when the
  *  refusal came from a pointer press (a key that refuses shows nothing). */
-export function ptrRefused() { const t = performance.now(); if (t - downAt < 250) { refusedUntil = t + 600; update(); } }
+export function ptrRefused(press = false) { const t = performance.now(); if (press || t - downAt < 250) { refusedUntil = t + 600; update(); } }   // press (#475): the caller's own press (a click the dim ate: the pointer's listener never saw it)
 /** Every frame: what is under a pointer that hasn't moved can change (a window opens, the night holds). */
 export function ptrTick() { if (last) update(); else applyMode(); }
 /** The setting changed (pause, the dev panel). */
