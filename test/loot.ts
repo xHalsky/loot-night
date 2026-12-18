@@ -58,8 +58,8 @@ party(2); n = fight(); legend('widow');
   ok(hit.size === 2, `Widow's Kiss: Backstab on a Chilled enemy steps on to a second and stabs it too (${hit.size} stabbed)`); }
 party(2); n = fight(); legend('vigil'); H('healer').ult = 1; n.ward = 0; cast('healer', 3);
 ok(n.ward >= T.LEGEND_VIGIL_WARD_SEC - 0.01, 'Vigil Censer: Miracle raises Ward');
-party(2); n = fight(); legend('ashchoir'); n.partyBuffs = [{ name: 'Curse', dmg: -0.15, floor: true } as any]; n.crash = 5; cast('healer', 1);
-ok(!n.partyBuffs.length && n.crash === 0, 'Ash Choir: Mend clears the curse and the crash');
+party(2); n = fight(); legend('ashchoir'); n.partyBuffs = [{ name: 'Curse', dmg: -0.15, floor: true } as any]; (n as any).fuel = { rush: 0, crash: 5, cans: 1, billTired: 0, billCrash: 0 }; cast('healer', 1);
+ok(!n.partyBuffs.length && (n as any).fuel.crash === 0, 'Ash Choir: Mend clears the curse and the crash');
 party(2); n = fight(); legend('tithe'); const g0 = S.g.gold + (n.run?.gold ?? 0); cast('knight', 1);
 n.enemies.forEach(e => { e.atk = 5; e.atb = 99.9; }); updateBattle(0.05);
 ok(S.g.gold + (n.run?.gold ?? 0) > g0, 'The Tithe: Taunted hits on the Knight drop gold');

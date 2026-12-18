@@ -30,6 +30,7 @@ section in place; never append "round N" notes.
 | [class-dim.md](class-dim.md) | The bag dims what the selected hero can't wear: one test with the red outline (spec, as built) |
 | [title-buttons.md](title-buttons.md) | The title's buttons (2026-12-12): Continue and New game, the New game box, week two's stop; As built at the end |
 | [run-picks.md](run-picks.md) | Run picks (2026-12-11): the run bar, three cards a pick, loud cards and her check, boss relics; As built at the end |
+| [fuel-rush.md](fuel-rush.md) | Goblin Fuel's rush and bill (0.345.0): rooms, the multiplier, the faint, the boss pause, swings that fit |
 | [goblin-fuel-rework.md](goblin-fuel-rework.md) | Goblin Fuel reworked (2026-12-11): the grab zones, the tab, the flat toss, the drink's jaw and jet, the Trick pour; As built at the end |
 | [screen.md](screen.md) | Screen layout, the three UI flavours, art direction, audio |
 | [preemptive.md](preemptive.md) | Actions before a visit: the framework, Text her, the Raid pass, Charge; the rest planned (the smart home is desk.md's) |

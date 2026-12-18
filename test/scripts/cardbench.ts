@@ -32,7 +32,7 @@ import { PACE, BAND } from '../../src/systems/pacing';
 import { CARDS } from '../../src/data/cards';
 import { ULT_SLOT } from '../../src/data/heroes';
 import { readFileSync } from 'fs';
-import { setRushAttackMult } from '../../src/systems/fuel';
+import { setRushAttackMult, setRushOnBosses } from '../../src/systems/fuel';
 
 const MODE = process.env.MODE ?? 'fair', FRONT = MODE === 'frontier' ? Number(process.env.FRONT ?? 3) : 0;
 const RUNS = Number(process.argv[2] ?? (MODE === 'frontier' ? 600 : 30)), ONLY = (process.argv[3] ?? '').split(',').filter(Boolean);
@@ -71,7 +71,8 @@ function bench(card: string): M {
         n.location = 'dungeon'; n.floor = bf; n.battleIdx = T.BATTLES_PER_FLOOR - 1; n.floorMap = 'plain'; n.goblin = null; n.floorLoot = []; n.floorGold = [];
         n.taunt = n.ward = n.smoke = n.heist = n.lastStand = 0; n.sanctuary = 0; n.frenzy = []; n.rallyBy = [];
         spawnBattle(bf, true, false); n.phase = 'battle';
-        if (rush) { setRushAttackMult(rush); (n as any).fuel = { rush: 999, crash: 0, cans: 1, billTired: 0, billCrash: 0 }; } else (n as any).fuel = { rush: 0, crash: 0, cans: 0, billTired: 0, billCrash: 0 };
+        if (rush) { setRushAttackMult(rush); setRushOnBosses(process.env.RUSHBOSS !== '0');   // F2: the bench measures the rush ON a boss (RUSHBOSS=0: paused, as RUSH_ON_BOSSES false)
+          (n as any).fuel = { rush: 999, crash: 0, cans: 1, billTired: 0, billCrash: 0 }; } else (n as any).fuel = { rush: 0, crash: 0, cans: 0, billTired: 0, billCrash: 0 };
         if (!snap) for (const e of n.enemies) { e.hp = e.maxHp = Math.round(e.maxHp * HP); e.atk = e.atk * ATK; }
         let t = 0, res: string | null = null;
         let next = 0; const tk0 = BAND.taken;

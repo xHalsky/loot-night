@@ -68,7 +68,7 @@ fixed by kind (as listed), never by when it started, so icons don't shuffle.
 
 | Entry | When | Under it | Frame |
 |---|---|---|---|
-| Goblin Fuel, Sugar crash | as built (moved here) | seconds | as built |
+| Goblin Fuel, Sugar crash | as built (moved here) | rooms left (0.345.0, [fuel-rush.md](fuel-rush.md)) | as built |
 | Good Boy, Guilt | as built (moved here) | seconds | as built |
 | **Zone** (new) | headset on | seconds until full, then "full"; the sweep fills as Zone fills | green |
 | **Tired** (new) | Tired 30+ (`TIRED_YAWN`) | the number, "72" | crimson |

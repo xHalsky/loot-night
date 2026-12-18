@@ -68,7 +68,7 @@ async def main():
         fl = await pg.evaluate("()=>window.__lnFluid()"); print('poured: drunk', fl['drunk'], 'left in the can', fl['inCan'])
         await pg.keyboard.up(' ')
         assert await until('toss'), f'drink: {await stage()}'
-        drunk = await ev("n.boost > 0 ? 'boost ' + Math.round(n.boost) + ' s' : 'none'")
+        drunk = await ev("n.fuel && n.fuel.rush > 0 ? 'rush ' + n.fuel.rush + ' rooms' : 'none'")
         # 5 the throw: grab the can at his hand, pull back, let go
         hd = (await eb())['hand']; x, y = sc(hd[0], hd[1])
         await pg.mouse.move(x, y); await pg.mouse.down()

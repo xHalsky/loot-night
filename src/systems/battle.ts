@@ -223,7 +223,7 @@ function castAbility(h: Hero, slot: number, manual = false) {
   attacker = h; statSrc = `${h.id}:${ABILITIES[h.id][slot].name}`; castMan = manual;
   const hi = S.g.heroes.indexOf(h);   // #192: the cast shows (the slot, his flare, the skill's name over him), autocast or not
   if (!(h.id === 'rogue' && slot === 1)) juice(slot === ULT_SLOT ? 'ult' : 'cast', heroCenter(hi), slot === ULT_SLOT ? 3 : 1.5, { hero: hi, slot, label: ABILITIES[h.id][slot].name.toUpperCase() + '!', color: HERO_COLORS[h.id] });   // Backstab's name shows where he appears (#228)
-  if (MELEE_SKILL[h.id] === slot) h.swing = T.SWING_SEC;   // Bash, Backstab: the weapon swings (#97)
+  if (MELEE_SKILL[h.id] === slot) h.swing = h.swingLen = T.SWING_SEC;   // Bash, Backstab: the weapon swings (#97)
   if (slot === ULT_SLOT) return castUlt(h, st, mult, me);
   h.cd[slot] = cooldownOf(h, slot);
   if (n.cond !== 'silent') noiseAdd(T.NOISE_ABILITY);   // Silent Halls: skills make no Noise
@@ -522,7 +522,7 @@ function updateStrike(h: Hero, dt: number) {
 function heroAct(h: Hero, skill = false) {
   const n = N();
   h.lunge = 0.3;
-  if (h.id === 'knight' || h.id === 'rogue') h.swing = T.SWING_SEC;   // Slash, Stab: melee swings the weapon (#97)
+  if (h.id === 'knight' || h.id === 'rogue') h.swing = h.swingLen = Math.min(T.SWING_SEC, h.rate ? (100 / h.rate) * T.SWING_FIT : T.SWING_SEC);   // Slash, Stab: melee swings the weapon (#97); faster than a swing lasts (a Goblin Fuel rush), the swing fits the gap (F2)
   const me = heroCenter(S.g.heroes.indexOf(h));
   if (!loudOnce) noiseAdd(T.NOISE_ACTION);
   const st = heroStats(h);
@@ -819,7 +819,8 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
     if (h.strike) { updateStrike(h, dt); if (h.strike) continue; }   // Backstab: out of the line, no attacks (#228)
     if (h.moving) continue;   // changing places: no attacks for SWAP_SEC (#52, 1.6)
     autocast(h);   // the tree's autocasts: dumb, and they keep firing while you're away (#53, 2.3)
-    h.atb += atbRate(heroStats(h).speed) * dt * speedMult() * curioSpeedMult() * flowK * (1 + heroFx(h, 'atkSpeed')) * (n.frenzy?.length ? 1 + T.RP_FRENZY_PER * n.frenzy.length : 1);   // run picks' Blood Frenzy
+    h.rate = atbRate(heroStats(h).speed) * speedMult() * curioSpeedMult() * flowK * (1 + heroFx(h, 'atkSpeed')) * (n.frenzy?.length ? 1 + T.RP_FRENZY_PER * n.frenzy.length : 1);   // run picks' Blood Frenzy; atb a second, kept for the swing's length (F2)
+    h.atb += h.rate * dt;
     if (h.atb >= 100) { h.atb -= 100; heroAct(h); }
   }
   for (const e of n.enemies) {

@@ -64,6 +64,11 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/rooms.ts            # floors of rooms (#453): fights by act, elite never first, stops distinct, boss floors, the first floor, a card's feature
     python3 test/scripts/pips_stills.py  # the corner's room pips at x2 and x3 (test/shots/rooms/)
     python3 test/scripts/fuelpips_stills.py  # Goblin Fuel's rooms on the pips (F1, #483): the rush's acid frames, the crash's crimson, the "+N" carry, the dashed preview on the real Drink button, x2 and x3 (test/shots/fuelpips/)
+    npx tsx test/fuel.ts             # Goblin Fuel's rush and bill (F2, #484): rooms tick in the dungeon only, chained bills add, the night's multiplier, the 4th can faints, a boss fight pauses it (RUSH_ON_BOSSES), swings fit the gap
+    python3 test/scripts/fuelrush_stills.py  # the same fight with no rush, x1.5 and x2 (a GIF at x2), the status row's rush and crash tooltips at x2 and x3 (test/shots/fuelrush/)
+    python3 test/scripts/rushsound.py  # the fight's sound in a rush: cues a second, the most of one at once, the output's peak (no voice cap needed at x2)
+    FUELBOT=boss npx tsx test/sim.ts good  # the good bot also drinks before a boss floor (tired: at Tired 50+, the default; none); RUSHMULT=1.5 the rush's speed
+    MODE=boss SNAP5=1 BOSS_FLOORS=5,10 SNAPS=/tmp/snap1.json,... npx tsx test/scripts/cardbench.ts 60 rush,rush1.5  # a boss from full health with a rush at x2 and x1.5 (RUSHBOSS=0: as RUSH_ON_BOSSES false)
     npx tsx test/flee.ts             # Flee (#454) and the Halo Shard (#455): what is left behind, what comes home, the grace period, the guard, the shard, its drops
     python3 test/flee.py             # Flee in Chrome at x2 and x3: the plate, the window's variants, real clicks, Esc as STAY, a real Flee, dimmed in a boss fight
     python3 test/scripts/dark_stills.py  # the dark by depth (#456): floors 1 to 6 at x2 and x3 (test/shots/dark/)

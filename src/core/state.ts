@@ -43,6 +43,8 @@ export interface Hero {
   queued: number | null; // ability slot queued for next turn
   lunge?: number;        // attack animation timer
   swing?: number;        // a melee attack's weapon swing, seconds left (#97)
+  swingLen?: number;     // that swing's whole length (SWING_SEC, or shorter when attacks come faster: F2)
+  rate?: number;         // atb gained a second at the last tick (the swing's length reads it; not saved state that matters)
   moving?: number;       // seconds left changing position (a swap, a Hook, a Shove): he doesn't act (#52, 1.6)
   from?: number;         // the position he is moving from (0-based), for the walk between positions
   zflash?: number;       // seconds left of his zone mark's flash on the bar: he just changed zone (#318)

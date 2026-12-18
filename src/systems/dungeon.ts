@@ -255,7 +255,7 @@ export function updateDungeon(realDt: number) {
       if (!n.goblin && ((cardOn('goblinsScent') && (boss || n.enemies.some(e => e.elite))) || n.floorMap === 'goblin' || chance(T.GOBLIN_CHANCE * (n.goodDog > 0 ? T.GOOD_BOY_GOBLIN : 1)))) { spawnGoblin(); partySay('GOBLIN'); toast('A LOOT GOBLIN!', '#f2b84b'); sfx.goblin(); }
       n.battleIdx++;
       const fr = fightRoom(n.battleIdx - 1); if (fr) fr.done = true;   // #453: the fight's room is cleared
-      fuelRoomLeft();   // the Goblin Fuel's rush and crash spend it (F2; a boss fight is one room)
+      fuelRoomLeft(boss);   // the Goblin Fuel's rush and crash spend it (F2; a boss fight is one room, none while RUSH_ON_BOSSES is off)
       if (n.battleIdx >= floorFights() && cardOn('deepPockets')) rollBattleDrops(n.floor, { count: T.RP_DEEP_POCKETS, at: [ENEMY_SLOTS[MID_SLOT].x + 24] });   // run picks: Deep Pockets (RP7): the floor's last pack leaves one more
       n.phase = 'walk'; n.phaseT = 0; n.linger = T.LOOT_LINGER_SEC;   // the party stays while the loot lies there (#190)
     } else if (r === 'wipe') wipe();

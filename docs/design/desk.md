@@ -446,7 +446,8 @@ step, the jingle 0 ms from the contact on the audio clock.
    drawer, the can, the pickup, the throw's press, a Trick callout (they pop silently), the close box or the try-out's AGAIN and BACK.
    - **Rejected:** a pour sound (water noise rising with the flow) and a splash in his mouth (the design chat's 16:35 list): Paweł
      (16:44) chose the fizz and the glug instead. The busier, higher fizz (E2) and the tonal gulp (C) were tried and dropped. When the can is empty: `MONSTER_DRINK_FULL` (85%) or more is the full
-   boost, `MONSTER_DRINK_HALF` (60%) or more half of it (half the time, half the Tiredness drop), less is nothing.
+   rush (`RUSH_ROOMS`, 5 rooms), `MONSTER_DRINK_HALF` (60%) or more a short one (`RUSH_ROOMS_HALF`, 3 rooms), less is no rush (the can
+   still counts tonight). The rush and its bill: [fuel-rush.md](fuel-rush.md).
    How it plays (`test/pour.ts`, 0.297.0, seeds 1 to 3, close): a skilled hand pours the whole can in one go, easing off while his mouth is
    half full, about 80% in 13 s, no cough (Paweł, 2026-12-12 12:22: the pauses dragged); pouring in bursts (tilt to a third full, let go
    until it is nearly empty) 83% in 19 s; a steady careful pour 75% in 14 s; tilting until his mouth is nearly full 70% in 9.5 s; holding
@@ -514,8 +515,8 @@ a loot chest with a coin and a ruby held up, gold spilling over the lip, a plum 
 The renderer uses its pixel sprites (`render/page/cans_img.js`): 72 x 174 standing, 36 x 87 in the drink, 15 x 36
 thrown and lying, and the cylinder in the drawer wrapped in the 36 x 87 one.
 
-Effect: party `MONSTER_SPEED` faster for `MONSTER_BOOST_SEC`, Tiredness `MONSTER_TIRED`, no
-microsleeps; then a `MONSTER_CRASH_SEC` crash (slower, Tiredness +`MONSTER_CRASH_TIRED`).
+Effect (0.345.0, #484): a rush in rooms, then the bill (Tiredness and a crash in rooms), each can tonight doubling the next bill, the
+4th can knocks him out. The whole rule, its numbers and what was decided: [fuel-rush.md](fuel-rush.md).
 
 **The try-out** (#400, 0.283.0; playtest builds only, like Skip intro). A way to hand the minigame to people who will not test the
 main game. On the title, once its intro has landed, an 18 x 43 can (`fuel_can18`, a placeholder baked once from the 36 x 87, its own

@@ -11,7 +11,7 @@ import { rule } from '../systems/tree';
 import { legendOn, setOn } from '../systems/gear';
 import { on } from '../systems/week';
 import { isWitching } from '../systems/affixes';
-import { fuel } from '../systems/fuel';
+import { fuel, rushOnBosses } from '../systems/fuel';
 import { blessingTip } from './tips';
 import { CONDITION_TEXT } from '../data/routes';
 import { tiredLines, zoneLines as zoneWords, witchingLines } from './statusWords';
@@ -73,10 +73,10 @@ export function statusList(): StatusEntry[] {
   // #477: a full bag. Last of the AOJ group (it comes and goes with the bag, so nothing else moves); shown only while it is full
   if (n.location === 'dungeon' && S.g.bag.length >= S.g.bagSize) aoj.push({ icon: 'bag', label: 'full', bad: true, group: 'aoj', tip: tip(...BAG_FULL_LINES) });
   // ---- real life: the desk (what comes from it changes the fight, her or the loot)
-  { const f = fuel(), rooms = (k: number) => `${k} room${k === 1 ? '' : 's'} left.`;   // the Goblin Fuel in rooms (F2): its rush, then the crash
+  { const f = fuel(), rooms = (k: number) => `${k} room${k === 1 ? '' : 's'} left.`, pause = rushOnBosses() ? [] : ['A boss fight pauses it.'];   // the Goblin Fuel in rooms (F2): its rush, then the crash
     if (f.rush > 0) rl.push({ icon: 'can', label: String(f.rush), group: 'rl', tip: tip('Goblin Fuel', 'The party attacks faster. Skills come back sooner.',
-      ...(f.billTired || f.billCrash ? [`Then the crash: Tiredness +${f.billTired} and ${f.billCrash} rooms slower.`] : []), rooms(f.rush)) });
-    if (f.crash > 0) rl.push({ icon: 'crash', label: String(f.crash), bad: true, group: 'rl', tip: tip('Sugar crash', 'The party attacks slower.', rooms(f.crash)) }); }
+      ...(f.billTired || f.billCrash ? [`Then the crash: Tiredness +${f.billTired} and ${f.billCrash} rooms slower.`] : []), ...pause, rooms(f.rush)) });
+    if (f.crash > 0) rl.push({ icon: 'crash', label: String(f.crash), bad: true, group: 'rl', tip: tip('Sugar crash', 'The party attacks slower.', ...pause, rooms(f.crash)) }); }
   if (n.goodDog > 0) timed(rl, 'judge', n.goodDog, T.GOOD_BOY_SEC, ['Good Boy', `He found you a lucky sock: loot goblins show up ${T.GOOD_BOY_GOBLIN} times as often.`]);
   if (n.guilt > 0) timed(rl, 'crash', n.guilt, T.GUILT_SEC, ['Guilt', `She caught you: the party deals ${pc(T.GUILT_DMG)} less damage.`], true);
   if (n.headset) {

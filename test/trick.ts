@@ -60,7 +60,7 @@ triggerVisitNow('peek'); const t1 = n.visit.t;
 ok(Math.abs(t1 - t0 - T.TRICK_EARS_EARLY) < 1e-9, `GULP, Sharp ears: her footsteps start ${t1 - t0} s earlier`);
 for (let i = 0; i < 60 * 10; i++) updateVisits(1 / 60);
 ok(Math.abs((n.sharpEars ?? 0) - (T.TRICK_EARS_SEC - 10)) < 0.1, `...for ${T.TRICK_EARS_SEC} real s (${Math.round(n.sharpEars ?? 0)} left after 10)`);
-const sleepy = (wired: boolean) => { const m = night(); m.tired = 100; m.boost = 0; m.blink = { state: 'open', lid: 0, nextIn: 0.01 }; if (wired) trickTier(2); updateTired(0.1, 0); return m.blink.state; };
+const sleepy = (wired: boolean) => { const m = night(); m.tired = 100; m.blink = { state: 'open', lid: 0, nextIn: 0.01 }; if (wired) trickTier(2); updateTired(0.1, 0); return m.blink.state; };
 ok(sleepy(false) === 'closing' && sleepy(true) === 'open', 'CHUG, Wired: no microsleep for the rest of the night');
 n = night(); S.g.monsters = 3; trickTier(3); const one = S.g.monsters; S.g.monsters = T.MONSTER_DRAWER; trickTier(3);
 ok(one === 4 && S.g.monsters === T.MONSTER_DRAWER, 'GOBLIN MODE, Lucky can: a can drops into the drawer (not past its 8)');

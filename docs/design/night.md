@@ -309,7 +309,7 @@ end card.
 | 70+ | Sluggish: phone timers 15% shorter, Flow builds 25% slower |
 | 90+ | Wrecked (threshold exists; extra effect not built) |
 
-Goblin Fuel lowers Tiredness and blocks microsleeps while the boost lasts (see [desk.md](desk.md)).
+Goblin Fuel sets Tiredness to 0 and blocks microsleeps while its rush lasts; its crash brings Tiredness back (see [fuel-rush.md](fuel-rush.md)).
 
 **Onboarding (the first night, #28).** No tutorial level and no walls of text; the first night teaches by
 happening.

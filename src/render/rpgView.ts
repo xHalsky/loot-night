@@ -2,6 +2,7 @@
 // (src/render/page/live.js). Rules never live here; this file only reads S.g / N() and lays things out on the grid.
 import { waitCue } from './waitCue';
 import { townLocked } from '../systems/turn';
+import { fuel, billMult, fuelFaintNext, rushOnBosses } from '../systems/fuel';
 import { tpView, tpFade, tpCardReady } from '../systems/townportal';
 import { fallenNow, beatsOf, fallenSkippable, thrownSay, thrownWaits } from '../systems/fallen';
 import { readView } from '../systems/readwait';
@@ -67,10 +68,9 @@ import { goldTip, soulsTip, recordTip, flowTip, portalTip, stakeTip, descendTip,
 let drinkPointed = () => false;
 export const setDrinkPointed = (f: () => boolean) => { drinkPointed = f; };
 function fuelRooms(): { rush: number; crash: number; preview: boolean } {
-  const n = N(), live = (n as { rushRooms?: number }).rushRooms ?? 0, crash = (n as { crashRooms?: number }).crashRooms ?? 0;
-  if (drinkPointed() && n.location === 'dungeon' && S.g.monsters > 0) {
-    const drunk = (n as { cansTonight?: number }).cansTonight ?? 0, mult = T.FUEL_BILL_MULT[Math.min(drunk, T.FUEL_BILL_MULT.length - 1)];
-    return { rush: T.RUSH_ROOMS, crash: T.CRASH_ROOMS * mult + (live > 0 ? 0 : crash), preview: true };
+  const n = N(), f = fuel(), live = f.rush, crash = live > 0 ? f.billCrash : f.crash;   // in a rush, the crash shown after it is the bill so far
+  if (drinkPointed() && n.location === 'dungeon' && S.g.monsters > 0 && !fuelFaintNext()) {   // the next can (the 4th faints: nothing to show)
+    return { rush: T.RUSH_ROOMS, crash: T.CRASH_ROOMS * billMult(f.cans) + (live > 0 ? f.billCrash : f.crash), preview: true };
   }
   return { rush: live, crash, preview: false };
 }
@@ -92,7 +92,7 @@ function roomPips(): { t: string; s: 'done' | 'here' | 'next' | 'later'; f?: 'ru
   });
   const fu = fuelRooms(); let left = fu.rush, cr = fu.crash;   // the rush covers the room he's in and the next ones; the crash after it
   const marked = out.map(p => {
-    if (p.s === 'done' || (!left && !cr)) return p;
+    if (p.s === 'done' || (!left && !cr) || (p.t === 'boss' && !rushOnBosses())) return p;   // a boss shrugs it off: his room spends nothing (F2)
     if (left > 0) { left--; return { ...p, f: 'rush' as const, pv: fu.preview || undefined }; }
     cr--; return { ...p, f: 'crash' as const, pv: fu.preview || undefined };
   });
@@ -619,7 +619,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     const dpose = downPose(h.id, h.downed, h.dfx?.fell ?? (h.downed ? 99 : null), h.dfx?.rise ?? null, n.fallen ? n.fallen.t : null, position);
     const ip = idlePose(h.id, position, n.phase === 'walk' && !holding, holding || n.phase === 'loot', !!(n.corpses && n.corpses.length), h.downed || !!h.strike || !!ex || !!en);
     const pf = equipFxOf(g.heroes.indexOf(h));   // the equip payoff (#303): a gold flash, the save's first "+N" over him
-    return { id, x: heroX(position) - fleeRun(), walk: fleeRun() > 0 || undefined, ...(pf ? { eqFlash: pf.flash, plus: pf.plus } : {}), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / T.SWING_SEC : null,
+    return { id, x: heroX(position) - fleeRun(), walk: fleeRun() > 0 || undefined, ...(pf ? { eqFlash: pf.flash, plus: pf.plus } : {}), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / (h.swingLen || T.SWING_SEC) : null,
       ...(ip ? ip : {}),
       ...(dpose ? { pose: dpose } : {}),   // a downed hero kneels, a wiped party lies down (D1): where he is in it, or getting up
       ...(dragDx ? { dx: ((ip as { dx?: number } | null)?.dx ?? 0) - dragDx } : {}),   // the Gaoler's turnkeys drag the fallen off (#256)

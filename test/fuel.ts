@@ -7,7 +7,7 @@
 import { T } from '../src/config/tuning';
 import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
-import { fuel, fuelDrank, fuelRoomLeft, inRush, inCrash, fuelAttackMult, fuelCdRate, billMult } from '../src/systems/fuel';
+import { fuel, fuelDrank, fuelRoomLeft, inRush, inCrash, fuelAttackMult, fuelCdRate, billMult, setRushOnBosses, setRushAttackMult } from '../src/systems/fuel';
 import { roomDone } from '../src/systems/curios';
 import { openMonster } from '../src/systems/monster';
 import { speedMult } from '../src/systems/tired';
@@ -65,5 +65,24 @@ n = night(); S.g.monsters = 5; S.g.sleepDebt = 0; fuelDrank(0.9); fuelDrank(0.9)
 const cans = S.g.monsters; openMonster();
 ok(!S.g.night?.game && S.g.monsters === cans && S.g.screen !== 'night', `the 4th can: no pour (${S.g.monsters} cans still in the drawer), the night is over (${S.g.screen})`);
 ok(S.g.sleepDebt === T.SLEEP_DEBT_MAX, `sleep debt as for dawn (${S.g.sleepDebt})`);
+
+// a boss fight pauses the drink while RUSH_ON_BOSSES is off (Paweł 12-19, a switch for the playtest), and spends no room
+n = night(); fuelDrank(0.9); n.location = 'dungeon'; n.phase = 'battle'; n.curioFight = false;
+n.enemies = [{ boss: true, hp: 100, maxHp: 100 } as never];
+ok(T.RUSH_ON_BOSSES === false && fuelAttackMult() === 1 && fuelCdRate() === 1 && inRush(), 'off by default: in a boss fight the rush gives nothing, and it is still there');
+fuelRoomLeft(true); ok(fuel().rush === T.RUSH_ROOMS, 'the boss\'s room spends nothing');
+n.enemies = [{ boss: false, hp: 100, maxHp: 100 } as never];
+ok(fuelAttackMult() === T.RUSH_ATTACK_MULT, 'the next fight: the rush again');
+setRushOnBosses(true); n.enemies = [{ boss: true, hp: 100, maxHp: 100 } as never];
+ok(fuelAttackMult() === T.RUSH_ATTACK_MULT, 'the switch on: the rush works on the boss');
+fuelRoomLeft(true); ok(fuel().rush === T.RUSH_ROOMS - 1, 'and his room counts');
+setRushOnBosses(false);
+// the swing fits the gap (only a rush gets there): x1 and x1.5 keep 0.42 s, x2 shortens it
+{ const fits = (m: number) => { n = night(); S.g.realLifeOff = true; travelToDungeon(); setRushAttackMult(Math.max(1.25, m)); if (m > 1) fuelDrank(0.9);
+    const lens: number[] = []; for (let i = 0; i < 60 * 30; i++) { step(1 / 60); for (const h of S.g.heroes) if (h.swing && h.swingLen && Math.abs(h.swing - h.swingLen) < 1e-9) lens.push(h.swingLen); }
+    setRushAttackMult(T.RUSH_ATTACK_MULT); return lens; };
+  const x1 = fits(1), x2 = fits(2);
+  ok(x1.length > 0 && x1.every(l => l === T.SWING_SEC), `no rush: every swing ${T.SWING_SEC} s (${x1.length})`);
+  ok(x2.some(l => l < T.SWING_SEC), `x2: some swings shorter (shortest ${Math.min(...x2).toFixed(2)} s)`); }
 
 if (fails) { console.log(`${fails} FAILED`); process.exit(1); } else console.log('PASS');

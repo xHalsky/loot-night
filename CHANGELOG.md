@@ -3,6 +3,38 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.345.0 (2026-12-19)
+
+Goblin Fuel as a rush, F2: the rush and the bill (#484; spec `claude/loot-night-fuel-rush.md` §2, §2a to §2c; the bible's
+`docs/design/fuel-rush.md`). Gameplay. **Paweł decided** (12-18): the rush and the bill in rooms; the multiplier x1, x2, x4 and the faint at
+the 4th can; RUSH_ATTACK_MULT on a dev slider. **(12-19 00:20)** he can't pick x2 or x1.5, or whether bosses take the rush, before a
+playtest, and wants something now that is easy to change.
+- **The rush:** a can 85%+ IN YOU gives 5 rooms (60%+: 3) of attacks x`RUSH_ATTACK_MULT` (2) and cooldowns x`RUSH_CD_MULT` (0.6),
+  Tiredness to 0, no microsleeps. Rooms tick in the dungeon only, when a fight is won or a stop is passed; a boss fight is one room.
+- **The bill:** when the rush's last room is left, Tiredness +25 and 2 rooms of crash (attacks x0.75), both x the can's multiplier (cans
+  tonight: x1, x2, x4), Tiredness capped at 100. Chaining as the spec's §2a: a can in a rush restarts it and adds its bill; a can in a
+  crash ends it and the unpaid rooms join the bill. Under 60%: no rush, no bill, the can counts.
+- **The 4th can:** before the pour, "Your head hits the keyboard. Out cold.", the night ends as Sleep with dawn's sleep debt, unbanked loot
+  kept. The warnings after the 2nd and 3rd cans in the Drink tooltip and the inspect window; the drum-solo thought after the 3rd.
+- The status row's Goblin Fuel and Sugar crash in rooms with the spec's tooltips; the Tired tooltip's last line; the inspect window and
+  the Drink tooltip from tuning.ts at draw time; the pips (F1) now read the real rush, crash and bill. The old boost and crash numbers
+  (`MONSTER_TIRED`, `MONSTER_BOOST_SEC`, `MONSTER_SPEED`, `MONSTER_CRASH_*`, `MONSTER_HALF_MULT`) are gone.
+- **Verify first, found:** swings had a fixed length (`SWING_SEC` 0.42 s); at x2, 42 of 60 of the Rogue's stabs were cut short (x1 and
+  x1.5 none). Hit and swing sounds at x2: 12.5 cues a second (8.4 without), at most 3 of one at once, the output's peak 0.20, nothing at
+  full scale: no voice cap (`test/scripts/rushsound.py`). The boss bench with the rush on the boss: the Bellringer 68% first-try wins
+  without a can, 100% at x2 and at x1.5. Both reported to Paweł before going on.
+- **My calls, for Paweł's review (both switches, for the playtest):** x2 stays, and a swing shortens to `SWING_FIT` (0.9) of the gap to
+  the next attack when attacks come faster than it lasts (the animation system's one change; at x1 and x1.5 every swing keeps 0.42 s, none
+  cut short at any speed now). `RUSH_ON_BOSSES` false: a boss fight pauses the rush and the crash, his room spends nothing, his pip isn't
+  lit, and the tooltips say "A boss fight pauses it."; the dev panel's Real life tab toggles it, next to the speed slider. The crash pauses
+  too (one rule). The faint has no morning picture of its own yet; the crimson warnings are the Drink tooltip's red lines.
+- Seeded sims (good and idle, seeds 1 to 3, the 3-night runs): the same as 0.344.0 but the two new log fields (`fuelCans`, `tired01`),
+  since Fuel is still Friday's (F5 moves it). The week (Monday to Sunday, both bots, seeds 1 to 3): 39 of 42 the same; the 3 nights the
+  good bot drank its one can (Friday seeds 1 and 2, Sunday seed 1) keep their depth, Souls, catches and stars. The sim's `FUELBOT`
+  (tired, boss, none) and `RUSHMULT` choose how the bot drinks.
+- Tests: `test/fuel.ts` (new: rooms in the dungeon only, chained bills, the night's multiplier, the 4th can, the boss pause and its
+  switch, the swing's fit); `test/status.ts`, `test/loot.ts`, `test/trick.ts` and the Chrome checks moved to the night's fuel state.
+
 ## 0.344.0 (2026-12-18)
 
 Goblin Fuel as a rush, F1: the rooms on the pips, the look only (#483; spec `claude/loot-night-fuel-rush.md` §2a, §8). **Paweł decided**

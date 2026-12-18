@@ -12,7 +12,7 @@ from PIL import Image
 GO = "a=>{const [act, arg] = a.split('|'); const e=document.createElement('button'); e.dataset.act=act; if (arg != null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,pointerType:'mouse',button:0,clientX:1,clientY:1})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
 OUT = 'test/shots/bagfull'
-CLEAR = "n.boost=0;n.crash=0;n.lastStand=0;n.taunt=0;n.ward=0;n.smoke=0;n.heist=0;n.sanctuary=0;n.frenzy=[];n.goodDog=0;n.guilt=0;n.sulk=0;n.headset=false;n.zone=0;n.tired=0;n.sharpEars=0;n.wired=false;n.partyBuffs=[];"
+CLEAR = "n.fuel={rush:0,crash:0,cans:0,billTired:0,billCrash:0};n.lastStand=0;n.taunt=0;n.ward=0;n.smoke=0;n.heist=0;n.sanctuary=0;n.frenzy=[];n.goodDog=0;n.guilt=0;n.sulk=0;n.headset=false;n.zone=0;n.tired=0;n.sharpEars=0;n.wired=false;n.partyBuffs=[];"
 BOSS = ("n.floor=5; n.phase='battle'; n.phaseT=0; n.reserve=[]; n.pack=null; n.floorLoot=[]; n.juice=[]; n.curio=null;"
         "n.enemies=[{uid:7, defId:'bailiff', name:'The Gaoler', hp:9000, maxHp:9000, atk:1, armor:5, speed:0, atb:-1e9, aliveSec:5, stunned:0, boss:true, flash:0, slot:5, acts:9, wind:1.6, windMax:3, smashN:4}];"
         "n.bossSay={x:250,text:'You will rot down here with the rest.',t:0.5}; g.timeScale=0;")
@@ -54,7 +54,7 @@ async def run(b, K):
 
     # ---- the status row
     for scene, js in (('boss', BOSS), ('curio', CURIO)):
-        await ev(f"(()=>{{ {js} {CLEAR} n.taunt=3; n.ward=4; n.smoke=2; n.boost=40; return 0 }})()"); await pg.wait_for_timeout(250)
+        await ev(f"(()=>{{ {js} {CLEAR} n.taunt=3; n.ward=4; n.smoke=2; n.fuel={rush:3,crash:0,cans:1,billTired:0,billCrash:0}; return 0 }})()"); await pg.wait_for_timeout(250)
         n0 = len(await placed()); check(not any(q['tip'] == BAGTIP for q in await placed()), f'x{K} {scene}: room in the bag: no entry')
         save(await shot(pg), f'row_{scene}_room')
         await ev(FILL); await pg.wait_for_timeout(250)

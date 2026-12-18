@@ -20,13 +20,13 @@ const n = S.g.night!;
 const T_ = T as any;
 
 function clear() {
-  Object.assign(n, { boost: 0, crash: 0, lastStand: 0, taunt: 0, ward: 0, smoke: 0, heist: 0, sanctuary: 0, frenzy: [], goodDog: 0,
+  Object.assign(n, { fuel: { rush: 0, crash: 0, cans: 0, billTired: 0, billCrash: 0 }, lastStand: 0, taunt: 0, ward: 0, smoke: 0, heist: 0, sanctuary: 0, frenzy: [], goodDog: 0,
     guilt: 0, sulk: 0, headset: false, zone: 0, tired: 0, sharpEars: 0, wired: false, partyBuffs: [], clock: 20 * 60 });
   if (n.run) n.run.blessings = [];
 }
 const titles = () => statusList().map(e => e.tip.split('\n')[0]);
 const lastLine = (e: StatusEntry) => { const l = e.tip.split('\n'); return l[l.length - 1]; };
-const HOW_LONG = /^(\d+ s left\.|Until .+\.|All night\.|The last fades in \d+ s\.)$/;
+const HOW_LONG = /^(\d+ s left\.|\d+ rooms? left\.|Until .+\.|All night\.|The last fades in \d+ s\.)$/;   // F2: the drink in rooms
 
 // every entry: on, then off. [title prefix, group, set it on]
 const ENTRIES: [string, 'aoj' | 'rl', () => void][] = [
@@ -38,8 +38,8 @@ const ENTRIES: [string, 'aoj' | 'rl', () => void][] = [
   ['Sanctuary', 'aoj', () => { n.sanctuary = 3; }],
   ['Blood Frenzy', 'aoj', () => { n.frenzy = [1.5, 2.5]; }],
   [' sulks', 'aoj', () => { n.sulk = 10; }],
-  ['Goblin Fuel', 'rl', () => { n.boost = 30; }],
-  ['Sugar crash', 'rl', () => { n.crash = 10; }],
+  ['Goblin Fuel', 'rl', () => { n.fuel = { rush: 3, crash: 0, cans: 1, billTired: 0, billCrash: 0 }; }],
+  ['Sugar crash', 'rl', () => { n.fuel = { ...n.fuel!, crash: 2 }; }],   // both on only in the cap's all-on test
   ['Good Boy', 'rl', () => { n.goodDog = 30; }],
   ['Guilt', 'rl', () => { n.guilt = 10; }],
   ['Zone', 'rl', () => { n.headset = true; n.zone = 0.3; }],
@@ -68,9 +68,9 @@ ok(statusList().find(e => e.tip.startsWith('Tired'))!.tip.includes('She comes to
 clear(); n.tired = 55; { const t = statusList().find(e => e.tip.startsWith('Tired'))!.tip; ok(t.includes(`At ${T.TIRED_SLUGGISH}:`) && !t.includes('door more often.\n'), 'Tired 55: what applies now, then the next step at 70'); }
 
 // the order is fixed by kind: AOJ first, then real life, whatever started first
-clear(); n.boost = 30; n.tired = 80; n.taunt = 3; n.smoke = 2; n.ward = 3;
+clear(); n.fuel = { rush: 3, crash: 0, cans: 1, billTired: 0, billCrash: 0 }; n.tired = 80; n.taunt = 3; n.smoke = 2; n.ward = 3;
 const a = titles();
-clear(); n.ward = 3; n.smoke = 2; n.taunt = 3; n.tired = 80; n.boost = 30;
+clear(); n.ward = 3; n.smoke = 2; n.taunt = 3; n.tired = 80; n.fuel = { rush: 3, crash: 0, cans: 1, billTired: 0, billCrash: 0 };
 ok(JSON.stringify(a) === JSON.stringify(titles()), `the order does not depend on what started first (${a.join(', ')})`);
 const groups = statusList().map(e => e.group).join('');
 ok(/^a*(r)*$/.test(groups.replace(/aoj/g, 'a').replace(/rl/g, 'r')), 'AOJ entries come before real life');
@@ -112,7 +112,7 @@ ok(desk.includes("case 'tired': return tip(...tiredLines());") && desk.includes(
   n.phase = 'mapChoice'; ok(!statusList().some(e => e.cond), 'on the floor map: no plaque');
   n.phase = 'descend'; ok(!statusList().some(e => e.cond), 'on the stair: no plaque');
   n.phase = 'battle'; n.location = 'town'; ok(!statusList().some(e => e.cond), 'in town: no plaque'); n.location = 'dungeon';
-  n.lastStand = 5; n.taunt = 3; n.ward = 3; n.smoke = 3; n.heist = 3; n.sanctuary = 3; n.goodDog = 5; n.guilt = 5; n.boost = 5; n.headset = true; n.wired = true;
+  n.lastStand = 5; n.taunt = 3; n.ward = 3; n.smoke = 3; n.heist = 3; n.sanctuary = 3; n.goodDog = 5; n.guilt = 5; n.fuel = { rush: 3, crash: 0, cans: 1, billTired: 0, billCrash: 0 }; n.headset = true; n.wired = true;
   n.partyBuffs = [{ name: 'A', dmg: 0.1, t: 5, max: 9 }, { name: 'B', dmg: 0.1, t: 5, max: 9 }, { name: 'C', dmg: 0.1, t: 5, max: 9 }] as any;
   const L = statusList();
   ok(L.length === STATUS_CAP && L[0].cond === true && !!L[L.length - 1].more, `12 and more: the plaque stays first, "+N" folds the others (${L[L.length - 1].more})`);

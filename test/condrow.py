@@ -9,8 +9,8 @@ GO = "a=>{const e=document.createElement('button'); e.dataset.act=a; document.ge
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
 PX = "([x,y])=>{const c=document.getElementById('rpgArea'),k=c.width/334,d=c.getContext('2d').getImageData(Math.floor(x*k),Math.floor(y*k),1,1).data;return d[0]+','+d[1]+','+d[2]}"
 MANY = ("n.lastStand=4; n.taunt=3; n.ward=4; n.smoke=2; n.heist=6; n.sanctuary=3; n.frenzy=[1.2,2,2.8]; n.sulk=20;"
-        "n.boost=40; n.goodDog=30; n.guilt=10; n.headset=true; n.zone=1; n.tired=92; n.sharpEars=120; n.wired=true;")
-CLEAR = "n.boost=0;n.crash=0;n.lastStand=0;n.taunt=0;n.ward=0;n.smoke=0;n.heist=0;n.sanctuary=0;n.frenzy=[];n.goodDog=0;n.guilt=0;n.sulk=0;n.headset=false;n.zone=0;n.tired=0;n.sharpEars=0;n.wired=false;n.partyBuffs=[];"
+        "n.fuel={rush:3,crash:0,cans:1,billTired:0,billCrash:0}; n.goodDog=30; n.guilt=10; n.headset=true; n.zone=1; n.tired=92; n.sharpEars=120; n.wired=true;")
+CLEAR = "n.fuel={rush:0,crash:0,cans:0,billTired:0,billCrash:0};n.lastStand=0;n.taunt=0;n.ward=0;n.smoke=0;n.heist=0;n.sanctuary=0;n.frenzy=[];n.goodDog=0;n.guilt=0;n.sulk=0;n.headset=false;n.zone=0;n.tired=0;n.sharpEars=0;n.wired=false;n.partyBuffs=[];"
 BOSS = ("n.phase='battle'; n.reserve=[]; n.pack=null; n.floorLoot=[]; n.curio=null;"
         "n.enemies=[{uid:7, defId:'bailiff', name:'The Gaoler', hp:9000, maxHp:9000, atk:1, armor:5, speed:0, atb:-1e9, aliveSec:5, stunned:0, boss:true, flash:0, slot:5, acts:9, wind:1.6, windMax:3, smashN:4}];"
         "n.bossSay={x:250,text:'You will rot down here with the rest.',t:0.5}; g.timeScale=0;")

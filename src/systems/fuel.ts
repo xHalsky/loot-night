@@ -21,14 +21,23 @@ let attackMult = T.RUSH_ATTACK_MULT;
 export const rushAttackMult = () => attackMult;
 export function setRushAttackMult(v: number) { attackMult = Math.max(T.RUSH_ATTACK_RANGE[0], Math.min(T.RUSH_ATTACK_RANGE[1], v)); }
 
+/** The dev panel's toggle: whether the rush and the crash work in a boss fight (T.RUSH_ON_BOSSES until it's flipped). Off: a boss fight
+ *  takes nothing from the drink and spends no room of it; the rush or crash goes on after. */
+let onBosses = T.RUSH_ON_BOSSES;
+export const rushOnBosses = () => onBosses;
+export function setRushOnBosses(v: boolean) { onBosses = v; }
+/** A boss is in this fight (the drink pauses in it while RUSH_ON_BOSSES is off). */
+const bossFight = () => { const n = N(); return n.location === 'dungeon' && n.phase === 'battle' && !n.curioFight && (n.enemies ?? []).some(e => e.boss); };
+export const fuelPaused = () => !onBosses && bossFight();
+
 export const inRush = () => fuel().rush > 0;
 export const inCrash = () => fuel().crash > 0;
 /** The bill's multiplier for the can after `cans` cans tonight (the 1st x1, the 2nd x2, the 3rd x4). */
 export const billMult = (cans: number) => T.FUEL_BILL_MULT[Math.min(cans, T.FUEL_BILL_MULT.length - 1)];
 /** The party's attack speed from the drink: the rush, the crash, or nothing. */
-export const fuelAttackMult = () => (inRush() ? attackMult : inCrash() ? T.CRASH_MULT : 1);
+export const fuelAttackMult = () => (fuelPaused() ? 1 : inRush() ? attackMult : inCrash() ? T.CRASH_MULT : 1);
 /** Skill cooldowns run this much faster in a rush (x0.6 cooldowns: 1 / 0.6). */
-export const fuelCdRate = () => (inRush() ? 1 / T.RUSH_CD_MULT : 1);
+export const fuelCdRate = () => (inRush() && !fuelPaused() ? 1 / T.RUSH_CD_MULT : 1);
 /** The 4th can: no pour, he faints (FUEL_FAINT_AT). */
 export const fuelFaintNext = () => fuel().cans >= T.FUEL_FAINT_AT - 1;
 
@@ -47,8 +56,9 @@ export function fuelDrank(share: number, clean = false, fizz = 0): number {
 }
 
 /** A room was left (its fight won, its stop passed): the rush spends it, then the crash. In the dungeon only (rooms exist only there). */
-export function fuelRoomLeft() {
+export function fuelRoomLeft(boss = false) {
   const n = N(), f = fuel();
+  if (boss && !onBosses) return;   // the boss's room: the drink paused in it, it spends nothing
   if (f.rush > 0) {
     f.rush--;
     if (f.rush === 0 && (f.billTired > 0 || f.billCrash > 0)) {   // the bill lands

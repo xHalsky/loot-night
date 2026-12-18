@@ -1,5 +1,5 @@
 import { partySay } from './systems/party';
-import { fuel, billMult, rushAttackMult, setRushAttackMult } from './systems/fuel';
+import { fuel, billMult, rushAttackMult, setRushAttackMult, rushOnBosses, setRushOnBosses } from './systems/fuel';
 import { plog, plogExport, plogLoad, plogText, LOG } from './systems/plog';
 import { textIn, textsView, phoneUp } from './systems/texts';
 import { awayState, awayTexts } from './systems/away';
@@ -1641,6 +1641,7 @@ function fuelLines(): [string, string][] {
   const m = rushAttackMult(), f = fuel(), mult = billMult(f.cans), fast = m >= 2 ? 'twice as fast' : `${Math.round((m - 1) * 100)}% faster`;
   const out: [string, string][] = [['+', `A rush for ${T.RUSH_ROOMS} rooms: the party attacks ${fast}, skills come back sooner. Tiredness to 0.`],
     ['-', `Then the crash: Tiredness +${T.CRASH_TIRED * mult} and ${T.CRASH_ROOMS * mult} rooms slower.`]];
+  if (!rushOnBosses()) out.push(['-', 'A boss fight pauses it.']);
   if (f.cans >= T.FUEL_FAINT_AT - 1) out.push(['-', 'A 4th can knocks you out. The night ends.']);
   else if (f.cans === T.FUEL_FAINT_AT - 2) out.push(['-', 'One more and the next bill is x4.']);
   return out;
@@ -2633,12 +2634,13 @@ if (import.meta.env.DEV) document.addEventListener('input', ev => {
   const m = /^dbgTrick(\d)$/.exec(t.id);
   if (m) { const k = Number(m[1]), TT = T.TRICK_TIERS, lo = k ? TT[k - 1] + 100 : 100, hi = k < 3 ? TT[k + 1] - 100 : 60000; TT[k] = Math.max(lo, Math.min(hi, Number(t.value))); syncTrickTiers(); }
 });
-document.addEventListener('input', ev => { const t = ev.target as HTMLInputElement; if (t.id === 'dbgRushMult') { setRushAttackMult(Number(t.value)); syncRushMult(); } });   // F2: the rush's attack speed, live
+document.addEventListener('input', ev => { const t = ev.target as HTMLInputElement; if (t.id === 'dbgRushMult') { setRushAttackMult(Number(t.value)); syncRushMult(); } if (t.id === 'dbgRushBoss') setRushOnBosses((t as HTMLInputElement).checked); });   // F2: the rush's attack speed, live
 /** The dev panel's rush slider (F2): its value and label. */
 function syncRushMult() {
   const s = document.getElementById('dbgRushMult') as HTMLInputElement | null; if (!s) return;
   if (document.activeElement !== s) s.value = String(rushAttackMult());
   const v = document.getElementById('dbgRushMultV'); if (v) v.textContent = 'x' + rushAttackMult().toFixed(2);
+  const b = document.getElementById('dbgRushBoss') as HTMLInputElement | null; if (b) b.checked = rushOnBosses();
 }
 document.addEventListener('input', ev => { const t = ev.target as HTMLElement; if (t.id === 'dbgSfxFilter') { sfxFilter = (t as HTMLInputElement).value; filterSfx(); } });
 /** Force the next drawDebug to rebuild (a click on a tab or a switch shows at once, not DEBUG_LIVE_SEC later). */

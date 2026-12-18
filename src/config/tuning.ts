@@ -90,6 +90,7 @@ export const T = {
   RUSH_ROOMS: 5, RUSH_ROOMS_HALF: 3,   // the rush's rooms, a full pour (85%+ in you) / a half (60%+)
   RUSH_ATTACK_MULT: 2,                 // the party's auto-attack speed in the rush (the dev panel's slider moves it live, §2c)
   RUSH_ATTACK_RANGE: [1.25, 2] as [number, number],
+  RUSH_ON_BOSSES: false,               // F2 (Paweł 12-19: a switch for the playtest): off, a boss fight pauses the rush and the crash
   RUSH_CD_MULT: 0.6,                   // skill cooldowns in the rush (they come back 1 / 0.6 as fast)
   CRASH_TIRED: 25, CRASH_ROOMS: 2,     // the bill when the rush ends: Tiredness and the crash's rooms, x the can's multiplier
   CRASH_MULT: 0.75,                    // the party's attack speed in the crash
@@ -327,6 +328,7 @@ export const T = {
   TP_OUT_AT: 0.4, TP_OUT_GAP: 0.3, TP_OUT_IN: 0.35, TP_OUT: 0.8, TP_CLOSE: 0.35, TP_CLOSE_AFTER: 0.05, TP_CARD_AFTER: 0.1,
   TP_WAIT: 2.5, TP_WALK_GAP: 0.3, TP_WALK_SEC: 8,
   TP_MUSIC_OUT_SEC: 1,   // the crypt's music fades out over this from the click
+  SWING_FIT: 0.9,                 // F2: a swing never lasts longer than this share of the gap to the next attack (only a rush reaches it)
   SWING_SEC: 0.42,                // a melee hit's weapon swing (the Knight, the Rogue; #97): wind-up, the cut, back to the guard
   // the boys' chat between the calls (#109; systems/boys.ts): text pacing only, no effect on play
   BOYS_GAP_SEC: 40,               // at least this long (night seconds) between two posts
