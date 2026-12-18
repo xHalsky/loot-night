@@ -76,7 +76,7 @@ canvas per word (`src/ui/domtext.ts`) shown on a second frame above their DOM bo
 **Missing characters** draw a hollow box (every build, plus a once-only console warning in dev or with localStorage
 `lootnight.textcheck` set to 1), never another font's glyph. No face has: Polish ą ć ę ł ń ś ź ż and their capitals
 (ó is there), arrows → ← (and ↑ ↓ in `silkb`, `micro`, `black`, `head`), ▲ ▼ ◆ ♥ ♫ ✕ ≈; `micro`, `black` and `head` also lack ±
-and ². The game asks for two: 👀 in the guild chat's "who is that??" (`systems/lap.ts`) and a ♥ in the middle of a
+and ². The game asks for one: a ♥ in the middle of a
 string in `data/preemptive.ts` (the phone draws a ♥ itself only at the end of a line). The one exception is the dev panel's dev
 panel: a tool, not the game's look, so it is plain DOM text in the system font (Debug below). Tests: `test/atlas.ts` (PNG = JSON = the game's bits, the layout rules, the browser's widths),
 `test/fonts.py` (Chrome at devicePixelRatio 1, 1.25, 1.5 and 2: the taskbar's six tooltips and Skip intro are the

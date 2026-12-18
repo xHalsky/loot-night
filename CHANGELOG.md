@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.334.2 (2026-12-18)
+
+Housekeeping from the backlog: two missing glyphs and the monkey's blind spot. Fixes #450, #467, #469, #470. No balance change: the sims are untouched (no rule changed; the sims never draw text).
+
+- **#467:** the guild chat's "who is that?? 👀" is "who is that??" (the tiny font has no emoji; the text rules say atlas text only). `docs/design/screen.md` lists one asked-for missing glyph now, not two.
+- **#470:** the item tooltip's power line used a ▲ and a ▼, which the tiny font lacks (a box on every hover). It is the item card's own form now: a moss "+ 4 power for Dutch" or a crimson "- 4 power for Dutch" (`ui/panels.ts`, `docs/design/loot.md`). The hero card's green ▲ is drawn as a shape and was never the problem.
+- **#450, #469 (one gap):** `test/monkey.py` did not know the week-one stop, so every day after Sunday was the cliff screen and counted as STUCK. It presses the cliff through (map, chat, end card) and then uses the dev panel's carry-on into the repeat week, as a tester with the panel would. A full run: page errors 0, console errors 0, bad state 0, **STUCK 0** (days 8 to 13 are played now), missing glyphs only `silkb U+25C6` twice (the known ◆ in the silk face).
+- Open: #466 (the pause that Resume doesn't lift) did not show in this run; the only thing that sets `paused` is Esc, so it stays open until it reproduces.
+
 ## 0.334.1 (2026-12-18)
 
 Bug fix, found while looking at #468 (three Chrome tests failing). Fixes #468. No balance change: the tutorial is off in the sims, which are untouched.

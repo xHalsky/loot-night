@@ -96,7 +96,10 @@ async def main():
                 seen_screens.add(scr)
                 if scr != 'night' and (not ended or ended[-1] != scr): ended.append(scr)
                 if scr != 'night':   # the night ended: results / morning / title: move on like a player would
-                    for a in ('morning', 'continue', 'startNight', 'resume'):
+                    # #450, #469: the week-one stop. The cliff plays its map, chat and end card (a press goes on, the end card's press is Continue);
+                    # then the title has only New game, and the dev panel's carry-on goes into the repeat week, as a tester with the panel would.
+                    acts = ('cliffPress', 'cliffEnd') if scr == 'cliff' else ('dbgCarryOn',) if scr == 'title' and await ev("g.weekOne === 'ended'") else ('morning', 'continue', 'startNight', 'resume')
+                    for a in acts:
                         await go(a); await pg.wait_for_timeout(120)
                 if i % 20 == 0:
                     bad = await pg.evaluate(CHECK)

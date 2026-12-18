@@ -26,7 +26,7 @@ export const LAP_QS: LapQ[] = [
   { q: 'Can I stay here a bit?', a: ['Always. Best view in the house.', 'I guess.', 'You are blocking the healer.'] },
 ];
 let lastLap = -999;
-const GUILD = [['xXBartekXx', 'who is that?? 👀'], ['Kubson', 'bro is AFK. good for him'], ['Ania_Heals', 'tell her I said hi!'], ['LeeroyPL', 'tank stopped moving, everyone ok?'],
+const GUILD = [['xXBartekXx', 'who is that??'], ['Kubson', 'bro is AFK. good for him'], ['Ania_Heals', 'tell her I said hi!'], ['LeeroyPL', 'tank stopped moving, everyone ok?'],
   ['Wiktor', 'screenshot or it did not happen'], ['GoldSeller99', 'selling: excuses, 5g. bulk price for Dutch'], ['Zbyszek', 'gg, he is gone'], ['DarkLord2009', 'imagine having a gf lol']];
 const guild = () => { const [who, msg] = GUILD[Math.floor(Math.random() * GUILD.length)]; toast(`[Guild] ${who}: ${msg}`, '#6fe08a'); };
 

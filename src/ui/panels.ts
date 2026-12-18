@@ -166,7 +166,7 @@ const wrongClass = (h: Hero, it: Item) => `<span style="color:#ff8a80">${HERO_CL
 function powerCompare(h: Hero, item: Item): string {
   if (!canWear(h, item)) return wrongClass(h, item);
   const d = heroPower(h, { [item.slot]: item }) - heroPower(h);
-  return d > 0 ? `<span style="color:#6fcf7f">\u25b2 +${d} power for ${heroLabel(h.id)}</span>` : d < 0 ? `<span style="color:#ff8a80">\u25bc ${d} power for ${heroLabel(h.id)}</span>` : `<span class="dim">Same power for ${heroLabel(h.id)}</span>`;
+  return d > 0 ? `<span style="color:#6fcf7f">+ ${d} power for ${heroLabel(h.id)}</span>` : d < 0 ? `<span style="color:#ff8a80">- ${-d} power for ${heroLabel(h.id)}</span>` : `<span class="dim">Same power for ${heroLabel(h.id)}</span>`;
 }
 
 

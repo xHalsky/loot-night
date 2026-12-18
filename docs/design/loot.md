@@ -242,8 +242,8 @@ ways to throw an item away, next to the bin, the Drop button and locking, which 
 multiplier, the same scale that sets its stats (unidentified items count as 0 until identified). A hero's
 Power is the average of their 6 slots, an empty slot counting as 0, so filling an empty slot matters as much
 as upgrading. Shown as ◆ on the party cards (next to the level), in the selected hero's header, on every slot, on
-bag items, and in item tooltips as one line on the Power change for the selected hero ("▲ +4 power for
-Dutch (Knight)"). Sell prices show in the Merchant's window, not in tooltips. A hero gets a red "!" on his party card only while the bag holds an item that is an
+bag items, and in item tooltips as one line on the Power change for the selected hero ("+ 4 power for
+Dutch (Knight)", a moss + or a crimson - bullet; no ▲ in text: the tiny font lacks it, #470). Sell prices show in the Merchant's window, not in tooltips. A hero gets a red "!" on his party card only while the bag holds an item that is an
 upgrade for him, by the same test as the bag's green ▲ (`upgradesHero`, `systems/boys.ts`), so the two always agree (B3, #353; it used to
 show when his power fell 15% behind the party's best, which nothing in the bag answered). Never on a downed hero; not while the
 only upgrade is the item in your hand (its cell shows no arrow then either). `npx tsx test/badge.ts` checks it over a seeded run.
