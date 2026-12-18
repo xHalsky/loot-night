@@ -27,7 +27,7 @@ async def main():
             s = Image.open(io.BytesIO(await pg.screenshot(clip={'x': 0, 'y': 0, 'width': 296, 'height': 720}))).convert('RGB')
             one = s.resize((148, 360), Image.NEAREST)
             one.resize((296, 720), Image.NEAREST).save(f'test/shots/herasides_{name}_x2.png'); one.resize((444, 1080), Image.NEAREST).save(f'test/shots/herasides_{name}_x3.png')
-        await pg.add_init_script('window.__lnDay = 1'); await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(700)
+        await pg.add_init_script('window.__lnDay = 3'); await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(700)
         await go('newGame'); await pg.wait_for_timeout(200); await go('howtoClose')
         await ev("g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map','phone','dog','caught','cuddle'); n.phoneScript=[]; n.friendsLeft=0; n.dog.nextAt=1e9; n.turn=null; 0")
         await go('portal'); await pg.wait_for_timeout(600)

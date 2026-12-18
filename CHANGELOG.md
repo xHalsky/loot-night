@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.334.1 (2026-12-18)
+
+Bug fix, found while looking at #468 (three Chrome tests failing). Fixes #468. No balance change: the tutorial is off in the sims, which are untouched.
+
+- **A do step takes input only on its targets again.** Since O2 (0.324.0) a `//` comment in `src/main.ts` had swallowed the line that registers the
+  "click off target" guard (`for (const t of ['pointerdown', 'click', 'contextmenu', 'wheel']) window.addEventListener(...)`), so a stray mouse click
+  during a do step (the portal's "click the cathedral", the skills' "press 1") reached whatever was under it, with no nudge and no dead-input log.
+  The comment is on its own line now. `test/tutorial.py` caught it (its "a real click off the target reaches nothing" check); the keys were never
+  affected (the keydown guard has its own listener).
+- `test/herasides.py` started on Tuesday, but the headset is Thursday's since O3 (0.330.0), so H did nothing there: it starts on Thursday now.
+- `test/lean.py` already passes since O4 (the first stretch is Monday's).
+- Not fixed, own issue: `test/tutorial.py` fails two more checks (a banked step coming back after a reload, the record) about one run in three
+  while the machine is busy; five quiet runs in a row passed.
+
 ## 0.334.0 (2026-12-18)
 
 O8, content for Thursday to Saturday (#464; spec `claude/loot-night-onboarding-route.md` §11.2, §11.3, §8). Content, not systems: one placed loot
