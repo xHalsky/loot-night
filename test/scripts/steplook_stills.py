@@ -8,7 +8,7 @@ EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}
 fails = []
 import sys
 K = int(sys.argv[1]) if len(sys.argv) > 1 else 2
-OUT = 'docs/review/step-look'; RECS = []
+OUT = os.environ.get('OUT', 'docs/review/step-look'); RECS = []
 def check(ok, what):
     print(('ok   ' if ok else 'FAIL ') + what)
     if not ok: fails.append(what)

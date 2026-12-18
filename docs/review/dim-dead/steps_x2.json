@@ -1,0 +1,287 @@
+[
+ {
+  "id": "tonight",
+  "k": 2,
+  "tut": {
+   "id": "tonight",
+   "rect": [
+    255,
+    90,
+    277,
+    68
+   ],
+   "arrow": null,
+   "target": null,
+   "shape": null,
+   "fallback": false,
+   "overflow": false,
+   "rows": 2,
+   "goldRows": 0
+  }
+ },
+ {
+  "id": "portal",
+  "k": 2,
+  "tut": {
+   "id": "portal",
+   "rect": [
+    191,
+    128,
+    266,
+    33
+   ],
+   "arrow": {
+    "side": "below",
+    "dir": "up",
+    "x": 320,
+    "y": 114
+   },
+   "target": [
+    281,
+    8,
+    86,
+    97
+   ],
+   "shape": [
+    281,
+    8,
+    86,
+    97
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 0,
+   "goldRows": 1
+  }
+ },
+ {
+  "id": "skills",
+  "k": 2,
+  "tut": {
+   "id": "skills",
+   "rect": [
+    150,
+    114,
+    262,
+    83
+   ],
+   "arrow": {
+    "side": "above",
+    "dir": "down",
+    "x": 194,
+    "y": 201
+   },
+   "target": [
+    191,
+    220,
+    15,
+    18
+   ],
+   "shape": [
+    191,
+    220,
+    15,
+    18
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 2,
+   "goldRows": 1
+  }
+ },
+ {
+  "id": "loot",
+  "k": 2,
+  "tut": {
+   "id": "loot",
+   "rect": [
+    203,
+    237,
+    275,
+    33
+   ],
+   "arrow": {
+    "side": "below",
+    "dir": "up",
+    "x": 336,
+    "y": 223
+   },
+   "target": [
+    322,
+    132,
+    36,
+    82
+   ],
+   "shape": [
+    322,
+    132,
+    36,
+    82
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 0,
+   "goldRows": 1
+  }
+ },
+ {
+  "id": "gear",
+  "k": 2,
+  "tut": {
+   "id": "gear",
+   "rect": [
+    181,
+    118,
+    293,
+    53
+   ],
+   "arrow": {
+    "side": "left",
+    "dir": "right",
+    "x": 478,
+    "y": 140
+   },
+   "target": [
+    497,
+    134,
+    21,
+    21
+   ],
+   "shape": [
+    497,
+    134,
+    21,
+    21
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 0,
+   "goldRows": 2
+  }
+ },
+ {
+  "id": "path",
+  "k": 2,
+  "tut": {
+   "id": "path",
+   "rect": [
+    178,
+    90,
+    293,
+    53
+   ],
+   "arrow": {
+    "side": "above",
+    "dir": "down",
+    "x": 320,
+    "y": 147
+   },
+   "target": [
+    225,
+    166,
+    199,
+    48
+   ],
+   "shape": [
+    225,
+    166,
+    199,
+    48
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 0,
+   "goldRows": 2
+  }
+ },
+ {
+  "id": "home",
+  "k": 2,
+  "tut": {
+   "id": "home",
+   "rect": [
+    293,
+    67,
+    287,
+    103
+   ],
+   "arrow": {
+    "side": "below",
+    "dir": "up",
+    "x": 432,
+    "y": 53
+   },
+   "target": [
+    400,
+    23,
+    73,
+    21
+   ],
+   "shape": [
+    400,
+    23,
+    73,
+    21
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 2,
+   "goldRows": 2
+  }
+ },
+ {
+  "id": "lie",
+  "k": 2,
+  "tut": {
+   "id": "lie",
+   "rect": [
+    249,
+    90,
+    289,
+    68
+   ],
+   "arrow": null,
+   "target": null,
+   "shape": null,
+   "fallback": false,
+   "overflow": false,
+   "rows": 2,
+   "goldRows": 0
+  }
+ },
+ {
+  "id": "steps",
+  "k": 2,
+  "tut": {
+   "id": "steps",
+   "rect": [
+    222,
+    159,
+    250,
+    62
+   ],
+   "arrow": {
+    "side": "above",
+    "dir": "down",
+    "x": 343,
+    "y": 225
+   },
+   "target": [
+    301,
+    244,
+    92,
+    11
+   ],
+   "shape": [
+    301,
+    244,
+    92,
+    11
+   ],
+   "fallback": false,
+   "overflow": false,
+   "rows": 1,
+   "goldRows": 1
+  }
+ }
+]

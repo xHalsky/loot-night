@@ -3,6 +3,24 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.337.0 (2026-12-18)
+
+Dim means dead (#475; spec `claude/loot-night-step-look.md` section 3b). **Paweł decided** (14:53): while a step is up, only what it teaches can be touched, tooltips
+included. View and input only: no step's words, order, trigger or ending change, no rule changes, no new art, no new sound. The seeded sims (good and idle, seeds 1 to 3,
+and the 3-night runs) are byte for byte the same as 0.336.0. Built on top of 0.336.0 (`wip-step-look`): if the look is rejected this branch is rebased.
+- One gate (`deadAtFrame`, `main.ts`): a frame pixel is dead if a step is up, it is not in the lit area (the targets' shapes and outlines) and not in the step's box. The pointer's moves
+  (stopped before every canvas's own handler, every hover state cleared), clicks, right clicks, wheel, the pointer's state (`ptrZone`), the tooltips (`drawTips`) and the keys ask it.
+- Do step: a click on the dim reaches nothing, nudges the keycap and shows the pointer's "not now" badge for 0.6 s. See step and story page: a click anywhere goes on and is used up.
+  Right click and wheel are dead everywhere under a step. A press that landed on a target carries its release (a drag onto another hero, the lean's held door).
+- Keys: only the step's own key (and Esc). A step with no key named used to let every key through (Tab switched to Excel during `portal`); now none does. `cover` takes every key.
+- A target keeps its own hover and tooltip. The renderer's cards (items, skills, hero and path cards) sit under the dim, so `PK.step` takes `holes` (the card's rectangle) and the card steps
+  round the step's box and arrow (`tip.avoid`; the canvas and DOM tooltips too).
+- `gear`'s drag variant has two targets: the item and the wearer's party card (`also: ['wearer']`, a new `tutRect` case); a step can list several targets, all lit, the arrow and box go to the first.
+- Tests: `test/dimdead.py` (every layer under the dim, the target's tooltip above it, keys, Esc, wheel, right click, a see step's clicks). New test hook `window.__lnHover`.
+- **Flags:** `test/tutmonday.py` fails its "guided first visit" check on 0.336.0 and on this version alike: the `home` step can open after the map is picked (#476, not fixed here).
+- **Flags (my calls, for Paweł's review):** the pointer over the dim is the world's own Point; the arrow's area is dead; a step with a target off screen gates nothing; a band-docked
+  skill tip does not step round the box; `path` lights one rectangle round all three cards.
+
 ## 0.336.0 (2026-12-18)
 
 The step's look (#473; spec `claude/loot-night-step-look.md`, **Paweł decided** the look 2026-12-18). View only: no step's words, trigger or ending change, and

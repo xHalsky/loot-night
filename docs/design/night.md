@@ -625,7 +625,23 @@ happening.
   (`pcSound.tutorial`) as a step opens. Three kinds:
   - **do:** ends only when the player does the thing (its done test in `TESTS`, or a system's `tutDid`). No close: a real
     click off its targets or a wrong key reaches nothing and nudges the keycap (the dead-input log says so); the keycap
-    does what its key does; Esc opens the pause menu over it. The game is paused under it (time scale 0); `steps` (her first
+    does what its key does; Esc opens the pause menu over it. **Dim means dead** (#475, 0.337.0; **Paweł decided**: only what the
+    step teaches can be touched, tooltips included; the rest is spec section 3b, my calls below): while a step is up, the lit
+    area is the union of its targets' own shapes (`target`, plus the `also` ones: `gear`'s drag variant adds the wearer's party
+    card) with their outlines, and the step's box. Nothing else answers: no hover state, no tooltip, no "can click" or "can
+    grab" pointer, no click, right click, drag or wheel reaching what is under it; the pointer there is the plain Point of
+    the layer it is over (the sword on the monitor, the arrow on the desk), and a click shows the keycap's nudge and the
+    pointer's "not now" badge for 0.6 s. A press that lands on a target carries its moves and its release wherever they go (a
+    drag, the lean's held door). Only the step's own key (its keycap's) and Esc work; `cover` is typing and takes every key;
+    the dev panel's backtick, F11 and a modifier alone pass. A target keeps its own hover and tooltip, and a tooltip card steps
+    round the step's box and arrow (the renderer's cards, which sit under the dim, are cut out of it, so they draw whole). A do
+    step whose target is not on screen kills nothing. One gate does all this: `deadAtFrame` in `main.ts`, read by the pointer's
+    moves, the clicks, the keys, the pointer's state and the tips. A see step or a story page is the same, but a click anywhere
+    goes on, and is used up. **Rejected:** gating by the target's rectangle (the cathedral's rectangle overlaps the Merchant);
+    hiding the tooltips only (the clicks and the pointer would still say "alive"); a new "dead" pointer art (no new art).
+    **My calls, for Paweł's review:** the pointer over the dim is the world's own Point, not a new one; the arrow's area counts
+    as dead; the step's box answers its own clicks; held presses are carried (drags and the lean); `path` lights one rectangle
+    round all three cards; a band-docked skill tip does not move for the box. The game is paused under it (time scale 0); `steps` (her first
     footsteps) runs it at `STEP_SLOW` 0.3 so pressing Tab while she walks is still the lesson; `dog`, `tease` and `lap`
     keep running (doing them takes game time). With the game paused a done test reads the player's input, not its effect
     (`lean1` is done when the door is held; `steps` when the switch to Excel starts). Lessons are do steps, and so are
