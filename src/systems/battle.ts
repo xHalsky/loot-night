@@ -712,7 +712,7 @@ function eviction(e: Enemy) {
   if (e.hp > 0) { e.shield = true; toast(`${e.name} raises his shield again.`, '#8fd8ff'); }
 }
 
-function grantXp(amount: number) {
+export function grantXp(amount: number) {
   // O6 (§7): Tuesday's first kill is a level up, so his shout rides on the Noise bar the first time (the `heard` step)
   if (!N().leveled && on('noise') && tutSetup('heard') && N().floor <= 1) { N().leveled = true; for (const h of S.g.heroes) if (!h.downed) h.xp = Math.max(h.xp, xpNeeded(h) - amount); }
   for (const h of S.g.heroes) {
