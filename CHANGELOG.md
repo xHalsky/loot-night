@@ -3,6 +3,18 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.347.0 (2026-12-19)
+
+Stage layouts, the YOU card (#488, the audit's last hole; spec `claude/loot-night-stage-layouts.md` §5). View only. **Paweł decided**
+(12-19 08:58): build the proposal: one meter centred against the Drink button; Monday left as it is (no card, the game chat fills the
+column).
+- The YOU card lays out what's on tonight: Tired alone (Tuesday, Wednesday) sits centred in the card; Tired and Zone stack as before
+  (Thursday on). **My call, for Paweł's review:** with no Drink button tonight (Tuesday to Thursday until F5 moves Goblin Fuel to Tuesday)
+  the bars run to the card's right edge, so its right side isn't an empty space either. A lone meter's hover covers the card's height.
+- Stills at x2 `test/shots/stages/you_card_x2.png`: Tuesday as now, Tuesday with Fuel moved (a local build with Fuel on Tuesday, not
+  committed: what F5 will show), Thursday, Friday.
+- Seeded sims: the desk's drawing only, byte for byte the same.
+
 ## 0.346.0 (2026-12-19)
 
 Every panel designed for every stage: her panel and the skill bar (#488, #489; spec `claude/loot-night-stage-layouts.md` §3 to §6). View

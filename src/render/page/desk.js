@@ -221,16 +221,23 @@ function youCard(st, t) {
   YOU_CAN = null;
   if (!on.tired && !on.zone && !on.fuel) return;   // Monday: nothing of yours to show yet
   glassCard(x, y, w, h);
+  // stage layouts (#488; Paweł 12-19 08:58): the card is laid out for what's on tonight. One meter sits centred against the Drink button
+  // (Tuesday, Wednesday: Tired alone); two stack as before; with no Drink button tonight the bars run to the card's right edge.
+  const barW = on.fuel ? w - 87 : w - 44, hw = on.fuel ? w - 46 : w;
   const bar = (yy, label, v, max, fill, mark) => {
     text(label, x + 5, yy, 'tiny', P.u5);
-    const bx = x + 28, bw = w - 87; rectI(bx, yy + 1, bw, 3, P.void); rectI(bx, yy + 1, Math.round((bw * v) / max), 3, fill);
+    const bx = x + 28, bw = barW; rectI(bx, yy + 1, bw, 3, P.void); rectI(bx, yy + 1, Math.round((bw * v) / max), 3, fill);
     if (v > 0) putI(bx, yy + 1, P.moon);
     if (mark) rectI(bx + Math.round((bw * mark) / max), yy - 1, 1, 7, v >= mark ? P.gold : P.u5);
     text(String(v), bx + bw + 12, yy, 'tiny', P.moon, { align: 'r' });
   };
   const yawn = st.yawn ?? 30;   // where yawning starts (the game passes TIRED_YAWN)
-  if (on.tired) { bar(y + 5, 'TIRED', st.tired, 100, P.arcane, yawn); dhit(x, y, w - 46, 13, '', '', 'tired'); }
-  if (on.zone) { bar(y + (on.tired ? 15 : 5), 'ZONE', st.zone, 30, P.s6, 0); dhit(x, y + (on.tired ? 13 : 0), w - 46, 13, '', '', 'zone'); }
+  const rows = [on.tired && 'tired', on.zone && 'zone'].filter(Boolean), one = rows.length === 1;
+  rows.forEach((r, i) => {
+    const yy = one ? y + 10 : y + 5 + i * 10, hy = one ? y : y + i * 13, hh = one ? h : 13;
+    if (r === 'tired') bar(yy, 'TIRED', st.tired, 100, P.arcane, yawn); else bar(yy, 'ZONE', st.zone, 30, P.s6, 0);
+    dhit(x, hy, hw, hh, '', '', r);
+  });
   if (!on.fuel) return;
   // the Monster button: glows gold (the next action) from the yawn mark while a can is left
   const bx = x + w - 43, by = y + 3, bw = 40, bh = 20, glow = (st.tired >= yawn && st.cans > 0) || st.hideCans, pulse = 0.5 + 0.5 * Math.sin(t * (st.hideCans ? 8 : 4));

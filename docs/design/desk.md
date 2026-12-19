@@ -9,8 +9,12 @@ ignoring the interrupt. While a minigame has your hands, skills are paused and F
 ### The YOU card (desk, bottom right; #49)
 
 Tired and Zone as bars, and the Goblin Fuel button (see Goblin Fuel energy break), each from its night (the week,
-[night.md](night.md)): none on Monday (no card), Tired and Zone from Tuesday, the button from Thursday. Noise is a row in her panel, under
-Goodwill ([screen.md](screen.md)).
+[night.md](night.md)): none on Monday (no card: the game chat takes the whole column), Tired from Tuesday, Zone with the headset
+(Thursday), the button with Goblin Fuel (Friday, Tuesday once the fuel rush's F5 is in). Noise is a row in her panel ([screen.md](screen.md)).
+**Laid out for each stage** (stage layouts #488, 0.347.0; Paweł approved 2026-12-19): one meter sits centred in the card, against the
+Drink button; two stack 10 px apart as before; with no Drink button tonight the bars run to the card's right edge. Each meter's hover
+covers its own row (the whole card's height when it is alone). Nothing moves within a night. Rejected: keeping ZONE's row empty before
+its night.
 
 | Meter | Rises from | Falls | Matters |
 |---|---|---|---|
