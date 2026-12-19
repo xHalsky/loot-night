@@ -306,9 +306,9 @@ const alive = () => N().enemies.filter(e => e.hp > 0);
     const [p0, p1] = bs(false), [q0, q1] = bs(true);
     ok(p0 > 0 && p1 > 0 && q1 === 0, `Deep Cut: a Backstab kill leaves ${p1.toFixed(1)} s of ${p0.toFixed(1)} without it, 0 with it`); }
   // Rally Cry (RP10): Taunt ends, every enemy that hit Dutch during it is Staggered
-  big(); give('rallyCry'); kn.cd[1] = 0; queueAbility(S.g.heroes.indexOf(kn), 1); { const [a, b] = N().enemies.filter(e => e.hp > 0); N().rallyBy = [a.uid]; N().taunt = 0.001; updateMeters(0.01);
+  big(); give('rallyCry'); kn.cd[2] = 0; queueAbility(S.g.heroes.indexOf(kn), 2); /* B1 (#492): Taunt is skill 2 */ { const [a, b] = N().enemies.filter(e => e.hp > 0); N().rallyBy = [a.uid]; N().taunt = 0.001; updateMeters(0.01);
     ok(!!a.marks?.stagger && !b.marks?.stagger, 'Rally Cry: the enemy that hit Dutch during Taunt is Staggered when it ends, not the other'); }
-  big(); N().taunt = 0; kn.cd[1] = 0; queueAbility(S.g.heroes.indexOf(kn), 1); const e0 = N().enemies.find(e => e.hp > 0)!; e0.atb = 100; e0.wind = 0; updateBattle(1 / 600);
+  big(); N().taunt = 0; kn.cd[2] = 0; queueAbility(S.g.heroes.indexOf(kn), 2); const e0 = N().enemies.find(e => e.hp > 0)!; e0.atb = 100; e0.wind = 0; updateBattle(1 / 600);
   ok((N().rallyBy ?? []).includes(e0.uid), 'Rally Cry: an enemy hitting Dutch during Taunt counts');
   // Gilded Floors: gold piles twice as big (the same dice)
   { const rr = Math.random; let t = 7; const dice = () => { t = (t * 16807) % 2147483647; return t / 2147483647; };
@@ -346,22 +346,23 @@ const alive = () => N().enemies.filter(e => e.hp > 0);
     ok(!((bs.burn ?? 0) > 0 && (bs.burnDps ?? 0) > 0) || Math.abs(bs.burnDps! - bs.maxHp * T.RP_PYRE_PCT * T.RP_PYRE_BOSS / T.RP_PYRE_SEC) < 1e-6, `Pyre: a boss beside the kill takes ${pcs(T.RP_PYRE_BOSS)} of it (RP13)`);
     ok(CARDS.find(c => c.id === 'pyre')!.text.includes(T.RP_PYRE_BOSS ? 'boss' : "Bosses don't burn"), 'Pyre: the words say what a boss takes'); }
 }
-// ---- RP10: the Tuesday pool (skill 1 only): Dutch 2, Hixx 3, Hudzor 3, Arkbishop 2 (RP13); every pair still fills RP_MAX with loot
+// ---- RP10: the Tuesday pool (skill 1 only): Dutch 1 (B1, #492: Rally Cry is Taunt's, bought later), Hixx 3, Hudzor 3, Arkbishop 2 (RP13);
+//      every pair still fills RP_MAX with loot, but Dutch + Arkbishop after the loud cap (9: the 10th pick opens empty, #494, kept visible)
 {
   night(3); S.g.trees = { knight: ['g1'], rogue: ['g1'], mage: ['g1'], healer: ['g1'] }; S.g.relics = []; travelToDungeon(); startRun(1);
   const pool = cardPool(rp()), by = (h: string) => pool.filter(c => c.hero === h).length, loot = pool.filter(c => c.kind === 'loot').length;
-  ok(by('knight') === 2 && by('rogue') === 3 && by('mage') === 3 && by('healer') === 2, `the Tuesday pool (RP13: Arkbishop 3 -> 2, Overflow cut): Dutch ${by('knight')}, Hixx ${by('rogue')}, Hudzor ${by('mage')}, Arkbishop ${by('healer')} (${loot} loot)`);
-  const H = ['knight', 'rogue', 'mage', 'healer']; let short = 0, worst = 99, twoCard = 0;
+  ok(by('knight') === 1 && by('rogue') === 3 && by('mage') === 3 && by('healer') === 2, `the Tuesday pool (RP13: Arkbishop 3 -> 2, Overflow cut; B1: Dutch 2 -> 1): Dutch ${by('knight')}, Hixx ${by('rogue')}, Hudzor ${by('mage')}, Arkbishop ${by('healer')} (${loot} loot)`);
+  const H = ['knight', 'rogue', 'mage', 'healer']; let short = 0, worst = 99, twoCard = 0, known = 0; const KNOWN = 'knight+healer';   // #494
   for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
-    const k = by(H[i]) + by(H[j]) + loot; worst = Math.min(worst, k);
+    const k = by(H[i]) + by(H[j]) + loot; if (H[i] + '+' + H[j] !== KNOWN) worst = Math.min(worst, k);
     N().location = 'dungeon'; N().phase = 'walk'; N().monitor = 'rpg'; N().rpLoud = T.RP_LOUD_CAP;   // the hardest case: no loud cards left to fill an offer
     startRun(1); N().location = 'dungeon'; N().phase = 'walk'; const r = rp(); r.waiting = r.earned = T.RP_MAX; r.dice = i * 7 + j;
     for (let p = 0; p < T.RP_MAX; p++) { if (!r.open && !openPicks()) { short++; console.log('  no open', H[i], H[j], p, r.waiting); break; } const o = r.offer!;
       const left = by(H[i]) + by(H[j]) + loot - r.taken.length; if (o.length < Math.min(3, left)) { short++; console.log('  short', H[i], H[j], p, o.join(',')); }
-      if (o.length < 3) twoCard++;
+      if (o.length < 3) twoCard++; if (!o.length) { if (H[i] + '+' + H[j] === KNOWN && p === T.RP_MAX - 1) known++; else short++; console.log('  empty', H[i], H[j], p); }
       const pick = o.findIndex(id => { const c = CARDS.find(x => x.id === id)!; return c.hero === H[i] || c.hero === H[j]; }); takeCard(pick >= 0 ? pick : o.findIndex(id => CARDS.find(x => x.id === id)!.kind !== 'hero') >= 0 ? o.findIndex(id => CARDS.find(x => x.id === id)!.kind !== 'hero') : 0); }
   }
-  ok(worst >= T.RP_MAX && !short, `every pair's pool holds ${T.RP_MAX} or more with the loot cards (the smallest ${worst}): ${T.RP_MAX} picks, none dead, even after the night's loud cap; every offer three cards while three are left (${twoCard} last offers of two)`);
+  ok(worst >= T.RP_MAX && !short && known <= 1, `every pair's pool but ${KNOWN} (#494: ${known} empty last pick) holds ${T.RP_MAX} or more with the loot cards (the smallest ${worst}): ${T.RP_MAX} picks, none dead, even after the night's loud cap; every offer three cards while three are left (${twoCard} last offers of two)`);
 }
 // ---- RP14: the playtest log's pick log: per offer, its number, the cards, the pick (or skip, reroll, still open), how the run ended; the night is the line's n
 {

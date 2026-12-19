@@ -5,7 +5,7 @@
 const BAND = 64, BAR_Y = 206, BAR_H = 26;
 // names and classes: the game's table (data/heroes.ts) overwrites these at start (facade heroNames; cast of 2026-11-27)
 const HEROES = [
-  { id: 'knight', name: 'Dutch', short: 'Dutch', cls: 'Knight', lv: 5, pow: 44, keys: ['1', '2', '3', '4'], skills: ['taunt', 'cleave', 'shield'] },
+  { id: 'knight', name: 'Dutch', short: 'Dutch', cls: 'Knight', lv: 5, pow: 44, keys: ['1', '2', '3', '4'], skills: ['cleave', 'taunt', 'shield'] },   // B1 (#492): Bash (the 'cleave' picture) is skill 1
   { id: 'rogue', name: 'Hixx', short: 'Hixx', cls: 'Rogue', lv: 5, pow: 38, keys: ['Q', 'W', 'E', 'R'], skills: ['backstab', 'smoke', 'pickpocket'] },
   { id: 'mage', name: 'Hudzor', short: 'Hudzor', cls: 'Mage', lv: 5, pow: 31, keys: ['A', 'S', 'D', 'F'], skills: ['hellfire', 'frost', 'soul'] },
   { id: 'priest', name: 'Arkbishop', short: 'Arkbishop', cls: 'Priest', lv: 5, pow: 12, keys: ['Z', 'X', 'C', 'V'], skills: ['mend', 'ward', 'judge'] },

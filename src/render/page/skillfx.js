@@ -418,7 +418,7 @@ function ultFx(c, lights) {
 // redrawn rather than blown up: Scale2x rounds its diagonals, then every edge facing the light is lit a step and every
 // edge facing away shaded a step, so it reads as the same icon with more to it. A glow in his colour behind it; it
 // rises with the name and fades out (dithered)
-const BIG_ICON_OF = { 'knight:1': 'taunt', 'knight:3': 'shield', 'rogue:2': 'smoke', 'rogue:3': 'pickpocket', 'healer:1': 'mend', 'healer:2': 'ward', 'healer:3': 'judge' };
+const BIG_ICON_OF = { 'knight:2': 'taunt', 'knight:3': 'shield', 'rogue:2': 'smoke', 'rogue:3': 'pickpocket', 'healer:1': 'mend', 'healer:2': 'ward', 'healer:3': 'judge' };
 const IC_LIT = { s1: 's2', s2: 's3', s3: 's4', s4: 's5', s5: 's6', s6: 'moon', d1: 'd2', d2: 'd3', d3: 'd4', d4: 'd5', d5: 'd6', d6: 'pale', u1: 'u2', u2: 'u3', u3: 'u4', u4: 'u5', u5: 'u6', u6: 'pale', g1: 'g2', g2: 'g3', g3: 'g4', g4: 'g5', g5: 'g6', g6: 'moon', wine: 'crimson', crimson: 'd6', copper: 'gold', gold: 'pale', pale: 'moon', arcane: 's6' };
 const IC_SHADE = { s2: 's1', s3: 's2', s4: 's3', s5: 's4', s6: 's5', moon: 's6', d2: 'd1', d3: 'd2', d4: 'd3', d5: 'd4', d6: 'd5', u2: 'u1', u3: 'u2', u4: 'u3', u5: 'u4', u6: 'u5', g2: 'g1', g3: 'g2', g4: 'g3', g5: 'g4', g6: 'g5', pale: 'gold', gold: 'copper', copper: 'wine', crimson: 'wine', arcane: 'd2' };
 const BIG_ICONS = {};

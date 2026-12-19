@@ -43,15 +43,16 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
 export const TREES: Record<HeroId, TreeDef> = {
   knight: {
     rules: {
-      r1a: { id: 'holdTheLine', name: 'Hold the Line', fx: `Taunt also gives the Knight +${pct(T.RULE_HOLD_ARMOR)} armor.` },
-      r1b: { id: 'thorns', name: 'Thorns', fx: `Taunted enemies take ${pct(T.RULE_THORNS)} of their hits back.` },
-      r2a: { id: 'cleave', name: 'Cleaving Bash', fx: 'Bash hits the two front enemies.' },
-      r2b: { id: 'concussion', name: 'Concussion', fx: 'Bash stuns twice as long.' },
+      // B1 (#492): Bash is skill 1 and Taunt the unlock, so their branches swap: Bash's rules need nothing, Taunt's need its unlock
+      r1a: { id: 'cleave', name: 'Cleaving Bash', fx: 'Bash hits the two front enemies.' },
+      r1b: { id: 'concussion', name: 'Concussion', fx: 'Bash stuns twice as long.' },
+      r2a: { id: 'holdTheLine', name: 'Hold the Line', fx: `Taunt also gives the Knight +${pct(T.RULE_HOLD_ARMOR)} armor.` },
+      r2b: { id: 'thorns', name: 'Thorns', fx: `Taunted enemies take ${pct(T.RULE_THORNS)} of their hits back.` },
     },
     stats: {
       g1: { name: 'Veteran', fx: '+8% damage.', give: { dmg: 0.08 } }, g2: { name: 'Brute', fx: '+10% damage.', give: { dmg: 0.1 } },
-      p1: { name: 'Bulwark', fx: '+10% armor.', give: { armor: 0.1 } }, q1: { name: 'Iron Skin', fx: '+10% HP.', give: { hp: 0.1 } },
-      p2: { name: 'Crushing', fx: 'Bash deals +20% damage.', give: { bashDmg: 0.2 } }, q2: { name: 'Hardened', fx: 'Healing on him +15%.', give: { healIn: 0.15 } },
+      p1: { name: 'Crushing', fx: 'Bash deals +20% damage.', give: { bashDmg: 0.2 } }, q1: { name: 'Iron Skin', fx: '+10% HP.', give: { hp: 0.1 } },
+      p2: { name: 'Bulwark', fx: '+10% armor.', give: { armor: 0.1 } }, q2: { name: 'Hardened', fx: 'Healing on him +15%.', give: { healIn: 0.15 } },
       m1: { name: 'Stalwart', fx: '+15% HP.', give: { hp: 0.15 } }, m2: { name: 'Tower Shield', fx: '+15% armor.', give: { armor: 0.15 } },
       m3: { name: 'Shield Brother', fx: `His front and back bonuses are ${Math.round(T.ZONE_TREE * 100)}% stronger.`, give: { zone: T.ZONE_TREE } },
     },

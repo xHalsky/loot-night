@@ -99,7 +99,7 @@ export function runOnce(seed: number, o: Opts): Run {
     if (skills && n.action === 'none' && n.phase === 'battle') {
       S.g.heroes.forEach((h, i) => [1, 2, 3].forEach(s => {
         if (h.cd[s] > 0 || !abilityUnlocked(h, s) || (s === 3 && h.ult < 1) || h.downed || !n.enemies.some(e => e.hp > 0)) return;
-        if (answering && answerSlots(h, s)) { if (slamming && windAge >= 0.5 && !(h.id === 'knight' && s === 2 && boss!.braced)) queueAbility(i, s); return; }   // held for the Smash, cast half a second into the wind-up
+        if (answering && answerSlots(h, s)) { if (slamming && windAge >= 0.5 && !(h.id === 'knight' && s === 1 && boss!.braced)) queueAbility(i, s); return; }   // held for the Smash, cast half a second into the wind-up
         queueAbility(i, s);
       }));
     }

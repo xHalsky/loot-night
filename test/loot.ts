@@ -49,8 +49,8 @@ const cast = (id: HeroId, slot: number) => { const h = H(id); h.cd[slot] = 0; qu
 // legendaries
 party(2); let n = fight(); legend('frostbinder'); cast('mage', 2);
 ok(n.enemies.filter(e => e.marks?.chill! > 0).length === 2, 'Frostbinder: Frost chills two enemies');
-party(2); n = fight(); legend('lantern'); H('knight').cd[1] = 9; n.enemies.forEach(e => { e.marks = { stagger: 5 }; }); cast('knight', 2);
-ok(H('knight').cd[1] === 0, 'Last Lantern: Bash on a Staggered enemy resets Taunt');
+party(2); n = fight(); legend('lantern'); H('knight').cd[2] = 9; n.enemies.forEach(e => { e.marks = { stagger: 5 }; }); cast('knight', 1);   // B1 (#492): Bash 1, Taunt 2
+ok(H('knight').cd[2] === 0, 'Last Lantern: Bash on a Staggered enemy resets Taunt');
 party(2); n = fight(); legend('widow');
 { const a = n.enemies.filter(e => e.hp > 0); a[0].hp = a[0].maxHp * 0.5; a[0].marks = { chill: 5 };   // the most hurt, Chilled (#228)
   cast('rogue', 1); const hit = new Set<number>();
@@ -60,7 +60,7 @@ party(2); n = fight(); legend('vigil'); H('healer').ult = 1; n.ward = 0; cast('h
 ok(n.ward >= T.LEGEND_VIGIL_WARD_SEC - 0.01, 'Vigil Censer: Miracle raises Ward');
 party(2); n = fight(); legend('ashchoir'); n.partyBuffs = [{ name: 'Curse', dmg: -0.15, floor: true } as any]; (n as any).fuel = { rush: 0, crash: 5, cans: 1, billTired: 0, billCrash: 0 }; cast('healer', 1);
 ok(!n.partyBuffs.length && (n as any).fuel.crash === 0, 'Ash Choir: Mend clears the curse and the crash');
-party(2); n = fight(); legend('tithe'); const g0 = S.g.gold + (n.run?.gold ?? 0); cast('knight', 1);
+party(2); n = fight(); legend('tithe'); const g0 = S.g.gold + (n.run?.gold ?? 0); cast('knight', 2);
 n.enemies.forEach(e => { e.atk = 5; e.atb = 99.9; }); updateBattle(0.05);
 ok(S.g.gold + (n.run?.gold ?? 0) > g0, 'The Tithe: Taunted hits on the Knight drop gold');
 party(2); n = fight(); legend('stormcoil'); { const m = H('mage'); n.enemies.forEach(e => { e.hp = e.maxHp = 1; }); const alive0 = n.enemies.filter(e => e.hp > 0).length; m.atb = 99.99; updateBattle(0.01); ok(alive0 - n.enemies.filter(e => e.hp > 0).length >= 2, 'Stormcoil: a killing Bolt jumps to another enemy'); }
@@ -71,7 +71,7 @@ ok(heroStats(H('knight')).armor > a0 * (1 + T.SET_IRONWAKE_ARMOR) - 0.5, `Ironwa
 party(2); const c0 = heroStats(H('rogue')).crit; set('nightglass', 2); ok(heroStats(H('rogue')).crit === c0 + T.SET_NIGHTGLASS_CRIT, 'Nightglass 2: +10 crit');
 party(2); const cK = heroStats(H('knight')).crit; set('nightglass', 2); H('knight').gear = { ...H('rogue').gear }; H('rogue').gear = {};
 ok(heroStats(H('knight')).crit === cK, 'a set on another hero gives no set bonus');
-party(2); n = fight(); set('ironwake', 3); H('knight').hp = 20; cast('knight', 1); ok(H('knight').hp >= 20 + maxHp(H('knight')) * T.SET_IRONWAKE_HEAL - 1, 'Ironwake 3: Taunt heals the Knight');
+party(2); n = fight(); set('ironwake', 3); H('knight').hp = 20; cast('knight', 2); ok(H('knight').hp >= 20 + maxHp(H('knight')) * T.SET_IRONWAKE_HEAL - 1, 'Ironwake 3: Taunt heals the Knight');
 party(2); n = fight(); set('embervow', 3); n.enemies.forEach(e => { e.hp = e.maxHp = 1; }); cast('mage', 1); ok(H('mage').cd[1] === 0, 'Embervow 3: Fire resets when it kills 3 or more');
 party(2); n = fight(); set('dawnward', 3); n.ward = 5; for (const h of S.g.heroes) h.hp = 10; updateBattle(1); ok(S.g.heroes.every(h => h.hp > 10), 'Dawnward 3: Ward heals over time');
 party(2); n = fight(); set('nightglass', 3); cast('rogue', 2); ok(S.g.heroes.every(h => h.nextCrit), "Nightglass 3: Smoke Bomb makes everyone's next hit a crit");

@@ -1,0 +1,169 @@
+{
+ "v": 1,
+ "heroes": [
+  {
+   "id": "knight",
+   "name": "Dutch",
+   "role": "Knight",
+   "level": 1,
+   "xp": 0,
+   "hp": 130,
+   "downed": false,
+   "atb": 2.7076434598029775,
+   "gear": {},
+   "cd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ult": 0,
+   "queued": null
+  },
+  {
+   "id": "rogue",
+   "name": "Hixx",
+   "role": "Rogue",
+   "level": 1,
+   "xp": 0,
+   "hp": 85,
+   "downed": false,
+   "atb": 32.7092509339618,
+   "gear": {},
+   "cd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ult": 0,
+   "queued": null
+  },
+  {
+   "id": "mage",
+   "name": "Hudzor",
+   "role": "Mage",
+   "level": 1,
+   "xp": 0,
+   "hp": 75,
+   "downed": false,
+   "atb": 6.225476914171379,
+   "gear": {},
+   "cd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ult": 0,
+   "queued": null
+  },
+  {
+   "id": "healer",
+   "name": "Arkbishop",
+   "role": "Priest",
+   "level": 1,
+   "xp": 0,
+   "hp": 90,
+   "downed": false,
+   "atb": 19.211804004808574,
+   "gear": {},
+   "cd": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "ult": 0,
+   "queued": null
+  }
+ ],
+ "bag": [],
+ "bagSize": 18,
+ "gold": 321,
+ "mats": 9583,
+ "cash": 50,
+ "furniture": {
+  "training": 0,
+  "inn": 0,
+  "library": 0,
+  "treasury": 0
+ },
+ "sleepDebt": 0,
+ "monsters": 0,
+ "q4": {
+  "life": 0,
+  "title": 0,
+  "mailed": 0,
+  "own": {},
+  "sheet": 0,
+  "saves": 0,
+  "cells": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "sums": [
+   null,
+   null,
+   null
+  ],
+  "sortCharge": 0,
+  "firstSum": true
+ },
+ "owned": [],
+ "bestStars": 0,
+ "record": 0,
+ "nightsPlayed": 3,
+ "day": 3,
+ "mapPath": [],
+ "tipsSeen": [],
+ "pendingListings": [],
+ "pity": 0,
+ "uid": 1,
+ "autoSalvage": false,
+ "seen": [],
+ "curiosSeen": [],
+ "goodwill": 0,
+ "floorCans": [],
+ "checkpoints": [
+  1
+ ],
+ "bossTries": {},
+ "startFloor": 1,
+ "drops": 0,
+ "legendaryFound": false,
+ "orderSet": true,
+ "trees": {
+  "knight": [
+   "p1",
+   "r1a",
+   "g1",
+   "g2",
+   "s2",
+   "p2",
+   "r2a",
+   "q2",
+   "a2"
+  ],
+  "rogue": [
+   "p1",
+   "r1b"
+  ]
+ },
+ "autocast": {
+  "knight:2": true
+ }
+}

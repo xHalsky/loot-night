@@ -25,9 +25,9 @@ ok(!abilityUnlocked(H('knight'), 2) && !abilityUnlocked(H('knight'), 3) && abili
 ok(nodeState('knight', 's2') === 'locked' && nodeState('knight', 'g1') === 'buy', 'skill 2 waits behind its two stats');
 const c0 = nodeCost('knight', 'g1'); buy('knight', 'g1'); const c1 = nodeCost('knight', 'g2');
 ok(c0 === T.TREE_COST.stat && c1 === Math.round(T.TREE_COST.stat * (1 + T.TREE_COST_STEP)) && S.g.mats === 200 - c0, `costs: ${c0}, then ${c1} (+15% a node)`);
-buy('knight', 'g2', 's2'); ok(abilityUnlocked(H('knight'), 2), 'buying Bash unlocks skill 2');
+buy('knight', 'g2', 's2'); ok(abilityUnlocked(H('knight'), 2), 'buying the unlock gives skill 2 (Taunt, B1)');
 party();
-buy('knight', 'g1', 'g2', 's2', 'p2', 'r2a'); ok(nodeState('knight', 'r2b') === 'shut', 'a rule pair: Cleaving Bash shuts Concussion');
+buy('knight', 'g1', 'g2', 's2', 'p2', 'r2a'); ok(nodeState('knight', 'r2b') === 'shut', 'a rule pair: Hold the Line shuts Thorns');   // B1 (#492): Taunt's rules on the unlock's branch
 ok(nodeState('knight', 'ult') === 'locked', 'the ultimate needs 6 nodes (5 bought)'); buy('knight', 'm1'); ok(nodeState('knight', 'ult') === 'buy', '...and opens at 6');
 buy('knight', 'ult'); ok(abilityUnlocked(H('knight'), 3), 'Last Stand bought');
 const before = S.g.mats; respec('knight'); ok(!owns('knight', 's2') && S.g.mats > before && nodeState('knight', 'r2b') !== 'shut', `respec refunds (${S.g.mats - before} Souls) and frees the pair`);
@@ -57,9 +57,9 @@ ok(Math.round(k1.armor * 10) === Math.round(k0.armor * 1.15 * 10) && maxHp(H('kn
   ok(near(H('knight').hp, 10 + maxHp(H('knight')) * T.ZONE_PRIEST_BACK_REGEN * 1.5), 'Halo: Sanctuary x1.5'); }
 party(); buy('rogue', 'p1'); ok(heroStats(H('rogue')).crit === heroStats(H('rogue'), {}).crit && heroStats(H('rogue')).crit >= 22, 'Keen Eye: +10 crit');
 party(); buy('healer', 'g1', 'g2', 's2', 'p2'); ok(Math.abs(wardTaken() - (1 - 0.4 * 1.2)) < 1e-9, 'Bastion: Ward soaks 20% more');
-party(); buy('knight', 'g1', 'g2', 's2', 'p2', 'r2b'); n = fight(); H('knight').cd[2] = 0; queueAbility(S.g.heroes.indexOf(H('knight')), 2);
+party(); buy('knight', 'p1', 'r1b'); n = fight(); H('knight').cd[1] = 0; queueAbility(S.g.heroes.indexOf(H('knight')), 1);   // B1: Bash's rules need nothing
 ok(n.enemies.some(e => Math.abs(e.stunned - T.BASH_STUN_SEC * T.RULE_CONCUSSION) < 0.01), 'Concussion: Bash stuns twice as long');
-party(); buy('knight', 'g1', 'g2', 's2', 'p2', 'r2a'); n = fight(); queueAbility(S.g.heroes.indexOf(H('knight')), 2);
+party(); buy('knight', 'p1', 'r1a'); n = fight(); queueAbility(S.g.heroes.indexOf(H('knight')), 1);
 ok(n.enemies.filter(e => e.marks?.stagger! > 0).length === 2, 'Cleaving Bash: the two front enemies');
 party(); buy('mage', 'p1', 'r1a'); n = fight(); queueAbility(S.g.heroes.indexOf(H('mage')), 1);
 ok(n.enemies.every(e => (e.burn ?? 0) > 0), 'Wildfire: every enemy Fire hits burns');

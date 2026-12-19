@@ -44,7 +44,7 @@ export function statusList(): StatusEntry[] {
   for (const b of n.run?.blessings ?? []) counts.set(b, (counts.get(b) ?? 0) + 1);
   for (const [id, k] of counts) { const d = BLESSINGS[id as BlessingId]; aoj.push({ picon: d.icon, run: true, label: k > 1 ? `x${k}` : 'run', tip: `${blessingTip(id as BlessingId, k)}\nUntil this run ends.`, group: 'aoj' }); }
   if (n.lastStand > 0) timed(aoj, 'shield', n.lastStand, T.LAST_STAND_SEC, ['Last Stand', 'No hero can drop below 1 health.']);
-  if (n.taunt > 0) timed(aoj, 'taunt', n.taunt, ABILITIES.knight[1].dur ?? 5, ['Taunt', `Every enemy attacks ${K}. He takes ${pc(T.TAUNT_DR)} less from normal hits.`,
+  if (n.taunt > 0) timed(aoj, 'taunt', n.taunt, ABILITIES.knight[2].dur ?? 5, ['Taunt', `Every enemy attacks ${K}. He takes ${pc(T.TAUNT_DR)} less from normal hits.`,
     rule('knight', 'holdTheLine') && `He has ${pc(T.RULE_HOLD_ARMOR)} more armor.`, rule('knight', 'thorns') && `Enemies take ${pc(T.RULE_THORNS)} of their hits on him back.`,
     cardOn('rallyCry') && 'When it ends, every enemy that hit him is Staggered.']);
   if (n.ward > 0) timed(aoj, 'ward', n.ward, ABILITIES.healer[2].dur ?? 6, ['Ward', `The party takes ${pc(1 - wardTaken())} less damage from normal hits, ${pc(1 - T.BOSS_SLAM_WARD_MULT)} less from big moves.`,

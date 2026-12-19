@@ -34,7 +34,7 @@ import { musicOn, toggleMusic, wipePrefs, pointerPref, togglePointerPref, launch
 import { nightHeld, nudgeLetsGo, nudgeAge, letsGoHint } from './ui/hold';
 import * as hold from './ui/hold';
 import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS, heroRole } from './data/heroes';
-import { queueAbility, abilityUnlocked, abilitiesLocked } from './systems/battle';
+import { queueAbility, abilityUnlocked, abilitiesLocked, smashAnswer } from './systems/battle';
 import { ptrInit, ptrTick, ptrRefused, ptrInfo, ptrModeChanged, ptrSheet, ptrSprite, type PtrZone, type PtrBase } from './ui/pointer';
 import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem, discardItem, discardYes, discardKeep } from './systems/bag';
 import { skipDrop, rollBattleDrops, genItem, itemEntry, mapEntry, toggleLock, isLocked, takeDrop, lootSpace } from './systems/loot';
@@ -1880,13 +1880,14 @@ function keysLine(): string {
   const h = keysHero();
   return h ? `Press [${HOTKEYS[h.id][1].toUpperCase()}] to use ${HERO_NAME[h.id]}'s skill.` : 'Press a hero\'s key to use his skill.';
 }
-/** The wind-up's line names the best answer bought, with its key (#194 audit: on Monday only Taunt is ready). */
+/** The wind-up's line names the best answer the player owns, with its key (B1, #492: Bash on key 1 from Monday; its key from HOTKEYS). */
 function windupLine(): string {
-  const has = (id: string, slot: number) => { const h = S.g.heroes.find(x => x.id === id); return !!h && !h.downed && abilityUnlocked(h, slot); };
-  if (has('knight', 2)) return 'The boss winds up. Press [2]: Bash stops the blow.';
-  if (has('knight', 1)) return 'The boss winds up. Press [1]: Taunt draws it to Dutch.';
-  if (has('healer', 2)) return 'The boss winds up. Press [S]: Ward softens it.';
-  return 'The boss winds up a big blow. Brace for it.';
+  const e = N().enemies.find(x => x.hp > 0 && (x.wind ?? 0) > 0), a = smashAnswer(e);
+  if (!a) return 'The boss winds up a big blow. Brace for it.';
+  const h = S.g.heroes[a[0]], key = HOTKEYS[h.id][a[1]].toUpperCase();
+  if (h.id === 'knight' && a[1] === 1) return `Press [${key}] before the bar fills. Bash breaks it.`;
+  if (h.id === 'knight') return `Press [${key}] before the bar fills. Taunt pulls it onto Dutch.`;
+  return `Press [${key}] before the bar fills. Ward softens it.`;
 }
 let lastTut: { id: string; rect: number[]; arrow: unknown; target: number[] | null; shape: number[] | null; fallback: boolean; overflow: boolean; rows: number; goldRows: number } | null = null;   // for the tests: the callout, its arrow and its target
 const ARROW_O = { gap: T.TUT_ARROW_GAP, amp: T.TUT_ARROW_AMP, bobSec: T.TUT_ARROW_BOB_SEC };   // the tutorial's arrow (T4, #268)

@@ -919,15 +919,15 @@ function comboLabel(id: HeroId, si: number): string {
   const alive = N().enemies.filter(e => e.hp > 0);
   const has = (e: Enemy | undefined, m: string) => !!e && ((e.marks as Record<string, number> | undefined)?.[m] ?? 0) > 0;
   if (id === 'mage' && si === 1 && alive.some(e => has(e, 'stagger'))) return `x${T.MARK_STAGGER_FIRE}`;
-  if (id === 'knight' && si === 2 && has(alive.find(e => (e.wind ?? 0) > 0) ?? alive.find(e => e.shield) ?? alive[0], 'chill')) return `x${T.MARK_CHILL_BASH}`;
+  if (id === 'knight' && si === 1 && has(alive.find(e => (e.wind ?? 0) > 0) ?? alive.find(e => e.shield) ?? alive[0], 'chill')) return `x${T.MARK_CHILL_BASH}`;
   if (id === 'healer' && si === 2 && alive.some(e => has(e, 'taunted'))) return 'back';
   return '';
 }
 /** Skills that answer a boss's wind-up (as the old skill bar's red pulse). */
 function answers(e: Enemy, id: HeroId, si: number): boolean {
   const move = ENEMY_BY_ID[e.defId]?.move;
-  if (move === 'slam') return (id === 'knight' && (si === 1 || (si === 2 && !e.braced))) || (id === 'healer' && si === 2);
-  if (move === 'evict') return (id === 'knight' && si === 1) || (id === 'healer' && si === 2);
+  if (move === 'slam') return (id === 'knight' && (si === 2 || (si === 1 && !e.braced))) || (id === 'healer' && si === 2);   // B1 (#492): Bash 1, Taunt 2
+  if (move === 'evict') return (id === 'knight' && si === 2) || (id === 'healer' && si === 2);
   if (move === 'loan') return id === 'mage' && si === 1;
   return false;
 }

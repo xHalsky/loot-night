@@ -86,11 +86,27 @@ export function batLook(uid: number): 'ironwing' | 'vigil' {
   let h = Math.imul(uid ^ 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
   return (h >>> 0) % 2 ? 'vigil' : 'ironwing';
 }
+/** The best answer to this enemy's SMASH the player owns now (B1, #492): Bash breaks it (not when he's braced), Taunt pulls it onto
+ *  Dutch, Ward softens it. [heroIdx, slot] or null. The `windup` step lights it and names it. */
+export function smashAnswer(e?: Enemy): [number, number] | null {
+  const ok = (id: HeroId, slot: number) => { const i = S.g.heroes.findIndex(h => h.id === id), h = S.g.heroes[i]; return h && !h.downed && abilityUnlocked(h, slot) ? i : -1; };
+  const k = ok('knight', 1); if (k >= 0 && !e?.braced) return [k, 1];
+  const t = ok('knight', 2); if (t >= 0) return [t, 2];
+  const w = ok('healer', 2); if (w >= 0) return [w, 2];
+  return null;
+}
+/** The Gaoler's meet line names only the answers the player owns (B1, #492; the moment test). */
+export function meetLine(def: EnemyDef): string {
+  if (def.id !== 'bailiff') return def.meet!;
+  const owns = (id: HeroId, slot: number) => S.g.heroes.some(h => h.id === id && abilityUnlocked(h, slot));
+  const parts = [owns('knight', 1) && 'Bash breaks it', owns('healer', 2) && 'Ward softens it', owns('knight', 2) && 'Taunt pulls it onto Dutch'].filter(Boolean) as string[];
+  return `Boss: The Gaoler. SMASH hits everyone.${parts.length ? ' ' + parts.join(', ').replace(/^./, c => c.toUpperCase()) + '.' : ''}`;
+}
 /** The first time you meet an enemy type, a line says what it wants from you. */
 function meet(def: EnemyDef) {
   if (!def.meet || S.g.seen.includes(def.id)) return;
   S.g.seen.push(def.id);
-  toast(def.meet, def.boss ? '#f2b84b' : '#ffd9a0');
+  toast(meetLine(def), def.boss ? '#f2b84b' : '#ffd9a0');
 }
 export const roleOf = (e: Enemy) => ENEMY_BY_ID[e.defId]?.role;
 export const moveOf = (e: Enemy) => ENEMY_BY_ID[e.defId]?.move;
@@ -212,9 +228,9 @@ export function queueAbility(heroIdx: number, slot: number, byKey = false) {
 }
 
 /** A skill's own sound when it is cast (#155); Bash, Backstab, Fire and Frost sound in their blows. */
-const SKILL_SOUND: Partial<Record<HeroId, string[]>> = { knight: ['', 'taunt'], rogue: ['', '', 'smoke'], healer: ['', 'mend', 'ward'] };
+const SKILL_SOUND: Partial<Record<HeroId, string[]>> = { knight: ['', '', 'taunt'], rogue: ['', '', 'smoke'], healer: ['', 'mend', 'ward'] };
 /** The skill slot that is a melee hit with the weapon (#97): the Knight's Bash, the Rogue's Backstab. */
-const MELEE_SKILL: Partial<Record<HeroId, number>> = { knight: 2 };   // Backstab is his own (#228): he goes behind them
+const MELEE_SKILL: Partial<Record<HeroId, number>> = { knight: 1 };   // B1 (#492): Bash is skill 1   // Backstab is his own (#228): he goes behind them
 function castAbility(h: Hero, slot: number, manual = false) {
   const n = N();
   const me = heroCenter(S.g.heroes.indexOf(h));
@@ -234,18 +250,18 @@ function castAbility(h: Hero, slot: number, manual = false) {
   const snd = SKILL_SOUND[h.id]?.[slot];
   if (snd) sfx.skill(snd); else sfx.duck('skill');   // #192: the ones heard in their blows dip the music too
   const A = ABILITIES[h.id][slot];
-  if (h.id === 'knight' && slot === 1) {
+  if (h.id === 'knight' && slot === 2) {   // Taunt (B1, #492: the tree's unlock)
     n.taunt = A.dur!; n.rallyBy = []; vfx('taunt', me, undefined, 0.7); toast(`${heroLabel(h.id)}: TAUNT`, '#6aa8ff');
     if (setOn('knight', 'ironwake', 3)) healHero(h, maxHp(h) * T.SET_IRONWAKE_HEAL);   // Ironwake, three pieces
     n.enemies.filter(e => e.hp > 0).forEach(e => mark(e, 'taunted', A.dur!));
     return;
   }
-  if (h.id === 'knight' && slot === 2) {
+  if (h.id === 'knight' && slot === 1) {   // Bash (B1, #492: skill 1)
     const first = bashTarget();
     const targets = first ? [first, ...(rule('knight', 'cleave') ? n.enemies.filter(x => x !== first && x.hp > 0).slice(0, 1) : [])] : [];   // Cleaving Bash
     for (const e of targets) {
       if (e.shield) { e.shield = false; const c = enemyCenter(e); floatText(c.x, enemyNumY(e) - 10, 'SHIELD BROKEN!', '#8fd8ff'); sfx.shieldBreak(); }
-      if (e.marks?.stagger! > 0 && legendOn('lantern') && h.cd[1] > 0) { h.cd[1] = 0; floatText(me.x, heroNumY - 8, 'TAUNT READY', '#f2b84b'); }   // Last Lantern
+      if (e.marks?.stagger! > 0 && legendOn('lantern') && h.cd[2] > 0) { h.cd[2] = 0; floatText(me.x, heroNumY - 8, 'TAUNT READY', '#f2b84b'); }   // Last Lantern
       const sx = rule('mage', 'shatterpoint') ? T.RULE_SHATTER : T.MARK_CHILL_BASH;   // Shatterpoint (the mage's tree)
       const shatter = cashIn(e, 'chill', `SHATTER x${sx}`) ? sx : 1;
       hitEnemy(e, st.atk * A.power! * mult * shatter * (1 + heroFx(h, 'bashDmg')), st.crit, 'bash');   // Crushing
@@ -637,7 +653,7 @@ function bossMove(e: Enemy): boolean {
   const move = moveOf(e);
   if (move === 'slam' && !bossFight(e.defId) && e.acts % T.BOSS_SLAM_EVERY === 0) {
     e.wind = e.windMax = T.BOSS_WINDUP_SEC;
-    toast(`${e.name} winds up SMASH!`, '#ff8a80'); sfx.windup('smash', e.uid); tut('windup');
+    toast(`${e.name} winds up SMASH!`, '#ff8a80'); sfx.windup('smash', e.uid); tut('windup', smashAnswer(e)?.join(',') ?? '');
     return true;
   }
   if (move === 'loan' && e.acts % T.LOAN_EVERY === 0) {
@@ -750,7 +766,7 @@ function startSmash(e: Enemy) {
   const f = bossFight(e.defId); if (!f) return;
   e.smashN = (e.smashN ?? 0) + 1; e.smashNext = (e.smashNext ?? 0) + f.smash.gapSec;
   e.wind = e.windMax = T.BOSS_WINDUP_SEC;
-  toast(e.smashN >= f.smash.chainFrom ? `${e.name} winds up SMASH x${e.smashN}!` : `${e.name} winds up SMASH!`, '#ff8a80'); sfx.windup('smash', e.uid); tut('windup');
+  toast(e.smashN >= f.smash.chainFrom ? `${e.name} winds up SMASH x${e.smashN}!` : `${e.name} winds up SMASH!`, '#ff8a80'); sfx.windup('smash', e.uid); tut('windup', smashAnswer(e)?.join(',') ?? '');
 }
 
 /** The boss's telegraphed big attack lands. */
