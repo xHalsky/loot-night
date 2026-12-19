@@ -148,7 +148,7 @@ ok(n.visit.kind === 'chat' && !n.apt.promise, '...and it is');
 n = peek(2); forceAsk('Want tea?'); quipAnswer(SWEET); run(T.ANSWER_STAY_SEC + 0.3);
 ok(n.apt.promise === 'tea' && n.apt.forceKind === 'snack', '"Yes please, love": her next visit is a tea run');
 n.apt.lastVisitEnd = -999; n.apt.t = 0; for (let i = 0; i < 60 * 120 && n.visit.stage === 'idle'; i++) updateVisits(1 / 60);
-toIn(); ok(n.visit.tea === true && n.visit.result === 'offer', '...a tea run: "Your tea."');
+n.cansHidden = true; toIn(); ok(n.visit.tea === true && n.visit.result === 'offer', '...a tea run: "Your tea."');   // F5: Wednesday has cans now; hidden, so her tea run doesn't find them
 n.tired = 30; takePlate(); ok(n.tired === 30 - T.TEA_TIRED, `Take the tea: Tiredness -${T.TEA_TIRED}`);
 // a promise answer only on sweet
 n = peek(2); forceAsk('Want tea?'); quipAnswer(MEH); ok(!n.apt.promise, 'a meh answer to "Want tea?" promises nothing');

@@ -4,7 +4,7 @@
 // One head pose, emote layers on top, gear as layers (#38). Placeholder art through pixel.ts until #5.
 import { pixelSprite, blit, smooth, cel, type Pt } from './pixel';
 
-export type HisFace = 'neutral' | 'guilty' | 'relief' | 'panic' | 'blush' | 'grin' | 'meh' | 'rude' | 'tired' | 'yawn' | 'asleep' | 'focused';
+export type HisFace = 'neutral' | 'guilty' | 'relief' | 'panic' | 'blush' | 'grin' | 'meh' | 'rude' | 'tired' | 'yawn' | 'asleep' | 'focused' | 'wired' | 'slump' | 'slumpBlink';   // wired, slump: Goblin Fuel's rush and crash (F5, #487)
 export interface HimOpts { face: HisFace; back?: boolean; turn?: 0 | 1 | 2; look?: number; headset?: boolean; jitter?: number; glow?: string; lens?: string }
 
 const C = {
@@ -26,6 +26,9 @@ const TORSO: Pt[] = [[-24, 94], [-62, 108], [-92, 130], [-104, 180], [-106, 200,
 function lensState(f: HisFace): { state: 'on' | 'dim' | 'off' | 'fog' | 'shock'; dy: number; tilt: number } {
   if (f === 'asleep') return { state: 'off', dy: 7, tilt: 0.12 };      // glasses slid down his nose
   if (f === 'panic') return { state: 'shock', dy: 0, tilt: -0.08 };
+  if (f === 'wired') return { state: 'shock', dy: -1, tilt: 0 };          // the rush: eyes wide open behind the lenses
+  if (f === 'slump') return { state: 'dim', dy: 5, tilt: 0.1 };           // the crash: glasses down his nose, head tipped
+  if (f === 'slumpBlink') return { state: 'off', dy: 5, tilt: 0.1 };      // ...and a slow blink
   if (f === 'blush') return { state: 'fog', dy: 0, tilt: 0 };
   if (f === 'tired') return { state: 'dim', dy: 2, tilt: 0 };
   if (f === 'yawn') return { state: 'on', dy: -2, tilt: 0.06 };
@@ -79,6 +82,12 @@ function emote(c: CanvasRenderingContext2D, f: HisFace) {
     case 'yawn':
       c.fillStyle = m; c.beginPath(); c.ellipse(0, 80, 8, 12, 0, 0, Math.PI * 2); c.fill();
       c.fillStyle = C.mouthD; c.beginPath(); c.ellipse(0, 82, 5, 8, 0, 0, Math.PI * 2); c.fill(); break;
+    case 'wired':   // the rush: a tight, too-wide grin and a bead of sweat
+      line([[-14, 75], [-7, 78], [0, 78.5], [7, 78], [14, 75]], 2.2); line([[-13, 77], [13, 77]], 1, C.teeth); drop(36, 20, 0.9); break;
+    case 'slump':   // the crash: a slack, drooping mouth
+      line([[-7, 82], [0, 80], [7, 82]], 2); break;
+    case 'slumpBlink':   // the crash's slow blink: eyes shut over the slipped glasses
+      line([[-21, 46], [-9, 46]], 1.6, C.rim); line([[9, 46], [21, 46]], 1.6, C.rim); line([[-7, 82], [0, 80], [7, 82]], 2); break;
     case 'asleep':   // eyes shut above the slipped glasses, mouth open a little
       line([[-21, 44], [-9, 44]], 1.6, C.rim); line([[9, 44], [21, 44]], 1.6, C.rim);
       c.fillStyle = m; c.beginPath(); c.ellipse(0, 82, 3, 2.5, 0, 0, Math.PI * 2); c.fill(); break;

@@ -12,7 +12,7 @@ import { isBossBattle } from '../src/systems/dungeon';
 
 let fails = 0;
 const ok = (c: boolean, m: string) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
-S.g = initialState(); S.g.day = 1; startNight();
+S.g = initialState(); S.g.day = 2; startNight();   // curios and chest rooms are Wednesday's since F5 (#487)
 const n = N();
 const fightsOf = () => (n.rooms ?? []).filter(r => r.t === 'pack' || r.t === 'elite' || r.t === 'boss');
 

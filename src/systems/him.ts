@@ -1,5 +1,5 @@
 import { T } from '../config/tuning';
-import { inRush } from './fuel';
+import { inRush, inCrash } from './fuel';
 import { eyesBusy } from './eyes';
 import { N } from '../core/state';
 import { ROOM_LOOK } from '../data/apartment';
@@ -44,11 +44,13 @@ function visitFace(): HisFace | null {
   return by[v.result] ?? 'guilty';   // she just came in: he freezes, guilty smile
 }
 
-export interface HisLook { face: HisFace; look: number; jitter: number; nod: number; glow: number }
+export interface HisLook { face: HisFace; look: number; jitter: number; nod: number; glow: number; bounce: number }
 export function hisLook(): HisLook {
   const n = N();
   const stat: HisFace = n.blink.state !== 'open' && n.blink.lid > 0.2 ? 'asleep'   // nodding off: seen while the lids close (closed, the screen goes dark)
     : n.yawn > 0 ? 'yawn'
+    : inRush() ? 'wired'                                                          // F5 (#487): Goblin Fuel's rush, frantic
+    : inCrash() ? (n.threat % T.CRASH_BLINK_EVERY < T.CRASH_BLINK_SEC ? 'slumpBlink' : 'slump')   // ...and the crash: slumped, a slow blink
     : n.zone >= 1 ? 'focused'
     : n.tired >= T.TIRED_YAWN ? 'tired'
     : 'neutral';
@@ -57,7 +59,8 @@ export function hisLook(): HisLook {
     face,
     look: n.visit.stage === 'in' ? 1 : flickT > 0 ? flickLook : 0,            // she is in: he looks at her (the door is to his right)
     jitter: inRush() ? (Math.random() < 0.5 ? -1 : 1) : 0,                  // the Monster: jittery
-    nod: stat === 'asleep' && face === 'asleep' ? 6 : 0,                       // nodding off: his head drops
+    nod: stat === 'asleep' && face === 'asleep' ? 6 : (stat === 'slump' || stat === 'slumpBlink') ? 6 : 0,   // nodding off: his head drops; the crash: he slumps
+    bounce: inRush() ? (Math.floor(n.threat * T.RUSH_BOUNCE_HZ * 2) % 2) * 2 : 0,   // F5: his leg bounces under the desk (out of frame): his shoulders bob with it
     glow: n.zone >= 1 ? 1 : 0,                                                 // full Zone: the purple glow
   };
 }

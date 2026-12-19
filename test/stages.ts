@@ -56,7 +56,7 @@ for (let d = 0; d < 7; d++) {
   night(1); const d2 = S.g.heroes.find(h => h.id === 'knight')!, h2 = S.g.heroes.find(h => h.id === 'rogue')!;
   ok([1, 2, 3].every(s => !slotSocket(d2, s) && !slotSocket(h2, s)), 'Tuesday: no sockets (locks for what the tree opens)'); }
 // the desk's dead keys
-{ const want: Record<number, string> = { 0: '2 3 Q W E A S D Z X C G', 1: 'G', 2: 'G', 3: 'G', 4: '', 5: '', 6: '' };
+{ const want: Record<number, string> = { 0: '2 3 Q W E A S D Z X C G', 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' };   // F5: G is Tuesday's
   for (let d = 0; d < 7; d++) { night(d); ok(deadKeys().join(' ') === want[d], `${DAYS[d]}: dead keys "${deadKeys().join(' ')}"`); } }
 
 // nothing moves within a night: Monday and Friday played in the dungeon past her bedtime, her card and the bar's sockets read each second

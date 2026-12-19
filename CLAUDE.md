@@ -69,6 +69,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/fuelpips_stills.py  # Goblin Fuel's rooms on the pips (F1, #483): the rush's acid frames, the crash's crimson, the "+N" carry, the dashed preview on the real Drink button, x2 and x3 (test/shots/fuelpips/)
     npx tsx test/fuel.ts             # Goblin Fuel's rush and bill (F2, #484): rooms tick in the dungeon only, chained bills add, the night's multiplier, the 4th can faints, a boss fight pauses it (RUSH_ON_BOSSES), swings fit the gap
     python3 test/scripts/fuelrush_stills.py  # the same fight with no rush, x1.5 and x2 (a GIF at x2), the status row's rush and crash tooltips at x2 and x3 (test/shots/fuelrush/)
+    python3 test/scripts/fuelrush_gif.py  # the rush and the crash on screen (F5): a GIF at x2 of a fight with him in the webcam, stills rush_x2 and crash_x2 (test/shots/fuelrush/)
     python3 test/scripts/rushsound.py  # the fight's sound in a rush: cues a second, the most of one at once, the output's peak (no voice cap needed at x2)
     FUELBOT=boss npx tsx test/sim.ts good  # the good bot also drinks before a boss floor (tired: at Tired 50+, the default; none); RUSHMULT=1.5 the rush's speed
     MODE=boss SNAP5=1 BOSS_FLOORS=5,10 SNAPS=/tmp/snap1.json,... npx tsx test/scripts/cardbench.ts 60 rush,rush1.5  # a boss from full health with a rush at x2 and x1.5 (RUSHBOSS=0: as RUSH_ON_BOSSES false)
@@ -87,7 +88,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/o8.ts               # O8 (#464): the placed loot highlights (Thu goblin room, Fri set piece, Sat legendary), the Shop's Extras by night, their prices and effects, the gold dot
     python3 test/o8shop.py           # the Extras in Chrome on Saturday: the gold dot, the tab, two pages, a real buy (stills test/shots/o8shop_*)
     npx tsx test/route6.ts           # Tuesday to Sunday's steps and set-ups (O6, #462): every id and kind of the spec's table, the rewritten 20:00 stories, no dash, set-ups only in the browser game (sims untouched)
-    python3 test/tutweek.py [tue wed thu fri sat sun]  # each night's steps in Chrome (O6): the 20:00 story, every step at its moment, real clicks and keys end them (run one night at a time, in the background: each takes 1 to 3 min); stills test/shots/week_*
+    python3 test/tutweek.py [tue wed wedcans thu fri sat sun]  # each night's steps in Chrome (O6): the 20:00 story, every step at its moment, real clicks and keys end them (run one night at a time, in the background: each takes 1 to 3 min); stills test/shots/week_*
     python3 test/bedtime.py          # Monday's bedtime steps in Chrome (O5): `bed` (story), `phone` (a real click), `selfie` over her photo; stills test/shots/bed_*
     python3 test/tutmonday.py        # a whole Monday with the steps on, doing what each asks (real clicks, keys and the mouse's lean): the order, no trap, every target on screen
     npx tsx test/goodnight.ts        # Monday's bedtime and goodnight (O4, #460): bed at 00:00, "night night" and the duvet selfie when Mood is not red, "night" alone when it is, once, the selfie kept past 60 s, asleep is quiet before Noise, the phone shows her chat only

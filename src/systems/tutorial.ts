@@ -49,10 +49,10 @@ const RUNS = new Set(['dog', 'tease', 'lap', 'lean2', 'lean3']);   // the lean m
 /** The night each step is taught on (the record, by night; §3). Anything else: Any night. */
 export const NIGHTS: [string, string, string[]][] = [
   ['mon', 'Monday', ['tonight', 'portal', 'skills', 'loot', 'gear', 'path', 'home', 'merchant', 'lie', 'cover', 'back', 'steps', 'clear', 'listen', 'lean1', 'lean2', 'lean3', 'bed', 'phone', 'selfie']],
-  ['tue', 'Tuesday', ['new_tue', 'target_tue', 'keys', 'heard', 'tired', 'sleep', 'forge', 'tree', 'appraiser']],
-  ['wed', 'Wednesday', ['new_wed', 'chatTab', 'chat', 'snack', 'goodwill', 'shop', 'text', 'zone', 'auction']],
+  ['tue', 'Tuesday', ['new_tue', 'target_tue', 'keys', 'fuel', 'heard', 'tired', 'sleep', 'forge', 'tree', 'appraiser']],
+  ['wed', 'Wednesday', ['new_wed', 'chatTab', 'chat', 'snack', 'cans', 'goodwill', 'shop', 'text', 'zone', 'auction']],
   ['thu', 'Thursday', ['new_thu', 'target_thu', 'headset', 'flow', 'dog', 'picks', 'chatHs']],
-  ['fri', 'Friday', ['new_fri', 'fuel', 'cans', 'asleep', 'witching', 'comebed']],
+  ['fri', 'Friday', ['new_fri', 'asleep', 'witching', 'comebed']],
   ['sat', 'Saturday', ['new_sat', 'tease', 'towel', 'cuddle', 'lap']],
   ['sun', 'Sunday', ['target_sun']],
 ];

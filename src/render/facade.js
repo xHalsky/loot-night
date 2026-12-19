@@ -197,6 +197,8 @@ export const PK = {
   thoughtRows: (page) => thoughtRows(page),
   /** The frame rectangle a built coach mark pointed at (lean in's door, slit and eye: they move with the lean). */
   coachRect: (id) => coachTarget(id),
+  /** The live corner's room pips in battle-area grid px [x, y, w, h], or null (F5, #487). */
+  pipsRect: () => PIPS_AT,
   /** The pause record, How to play (#194): { groups, tab, tiles, tonight, off }; hits: tabs, Back, reset, on / off. */
   record: (o, t) => drawRecordLive(o, t),
   /** A tooltip over the whole frame, transparent (V11): { style: desk | pc | her, title, key, lines, note } at the pointer. */

@@ -10,7 +10,7 @@ ignoring the interrupt. While a minigame has your hands, skills are paused and F
 
 Tired and Zone as bars, and the Goblin Fuel button (see Goblin Fuel energy break), each from its night (the week,
 [night.md](night.md)): none on Monday (no card: the game chat takes the whole column), Tired from Tuesday, Zone with the headset
-(Thursday), the button with Goblin Fuel (Friday, Tuesday once the fuel rush's F5 is in). Noise is a row in her panel ([screen.md](screen.md)).
+(Thursday), the button with Goblin Fuel (Tuesday, F5). Noise is a row in her panel ([screen.md](screen.md)).
 **Laid out for each stage** (stage layouts #488, 0.347.0; Paweł approved 2026-12-19): one meter sits centred in the card, against the
 Drink button; two stack 10 px apart as before; with no Drink button tonight the bars run to the card's right edge. Each meter's hover
 covers its own row (the whole card's height when it is alone). Nothing moves within a night. Rejected: keeping ZONE's row empty before
@@ -333,7 +333,7 @@ jingle ends, when the break closes to the card and after BACK (it used to fade o
 
 Click the button; the desk's glass window opens over the right screen, which dims behind it (V5, #70; grid doc 7c):
 "Energy break", "Hands busy: abilities paused", a close box, five step pills (done moss, now gold, to come dim), the
-step's line, and the scene, 392 x 258 on the grid. `MONSTER_PER_NIGHT` (3) cans per night from Thursday (a new game has none). Real life, so the desk's
+step's line, and the scene, 392 x 258 on the grid. `MONSTER_PER_NIGHT` (3) cans per night from Tuesday (F5, #487; a new game has none). Real life, so the desk's
 world: Graphite lit by the monitor, the can in its own print colours, Tiny5. **One camera per scene**: every scene is
 ray-cast through a pinhole camera in centimetres, so the desk, the drawer, the cans and the room share one
 perspective (`render/page/ebreak.js`). The cursor does the handling (the game's pixel hand, open and grabbing, as a

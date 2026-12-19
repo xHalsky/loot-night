@@ -150,7 +150,7 @@ function scriptNext(n: Night) {
   if (n.visit.result === 'caught') return;
   if (day === 2 && n.visit.kind === 'chat' && on('snack') && tutSetup('snack')) set('snack');   // Wednesday: her first visit is a chat visit (the schedule's), her second a snack run
   else if (day === 3 && on('headset') && tutSetup('chatHs') && n.headset && !W.chatForce) { W.chatForce = true; set('chat'); }   // Thursday: with the headset on, a chat visit (`chatHs`)
-  else if (day === 4 && on('fuel') && tutSetup('cans') && cansInSight() && !W.cansForce) { W.cansForce = true; set('snack'); }   // Friday: after he has drunk, a snack run with the cans on the desk (`cans`)
+  else if (day === 2 && on('fuel') && n.visit.kind !== 'chat' && tutSetup('cans') && cansInSight() && !W.cansForce) { W.cansForce = true; set('snack'); }   // Wednesday (F5: Fuel is Tuesday's, snack runs Wednesday's): after he has drunk, a snack run with the cans on the desk (`cans`)
   else if (day === 5 && on('cuddle') && tutSetup('cuddle') && n.visit.kind === 'tease' && moodZone(n.mood) === 'green' && !W.cuddleForce) { W.cuddleForce = true; set('cuddle'); }   // Saturday: after her first tease, a cuddle (`cuddle`)
 }
 /** Each frame (real seconds): the triggers. */
@@ -273,7 +273,8 @@ export function tutWatch(dt: number) {
 
   // ---- you
   if (n.clock >= T.EARLIEST_SLEEP && W.clock < T.EARLIEST_SLEEP && on('tired')) tut('sleep');   // Tuesday on (the Monday thought went, §6)
-  if (n.yawn > 0 && W.yawn <= 0 && on('tired')) { tut('tired'); if (on('fuel') && g.monsters > 0) tut('fuel'); }   // the first yawn (O6: Friday's `fuel` rings the can)
+  if (n.yawn > 0 && W.yawn <= 0 && on('tired')) { tut('tired'); if (on('fuel') && g.monsters > 0) tut('fuel'); }   // the first yawn (the Fuel's fallback if it hasn't come yet)
+  if (on('fuel') && g.monsters > 0 && n.location === 'dungeon' && n.phase === 'battle' && (banked('keys') || tutRan('keys')) && (!n.note || n.note.state === 'gone') && n.clock < T.TIRED_FROM) tut('fuel');   // her sticky note sits over the corner's pips: after it's read   // F5 (#487, spec §6): early Tuesday, after the party's keys and before Tiredness rises, so it's learned as the rush
   if (n.clock >= T.BEDTIME && W.clock < T.BEDTIME && on('tired') && !rules().end) tut('late');   // 01:00, bedtime: the night goes on
   if (n.clock >= T.WITCHING_FROM && W.clock < T.WITCHING_FROM && on('witching')) tut('witching');
 

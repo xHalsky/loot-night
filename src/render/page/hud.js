@@ -22,7 +22,7 @@ function cornerOverlay(st, t, hit) {
   statusKeep(0, 0, ow + 2, st.stake ? 36 : 28);   // its text, pips and Flow bar (the status row never goes under them)
   text(a, 4, 4, 'tiny', P.u6, { shadow: P.void });
   const lw = text(rest.join(' · '), 4, 11, 'tiny', P.u5, { shadow: P.void });
-  if (st.rooms && st.rooms.length) roomPips(4 + lw + 4, 10, st.rooms);
+  if (st.rooms && st.rooms.length) { roomPips(4 + lw + 4, 10, st.rooms); if (hit) PIPS_AT = [4 + lw + 2, 6, st.rooms.length * 10 + carryW + 4, 13]; }   // F5: where the pips are, for the Fuel's step (it lights them)
   if (fc && st.rooms) {   // the rush (acid) and the crash (crimson) past the floor's door: "+N", carried to the next floor (fuel rush F1)
     let cx = 4 + lw + 4 + st.rooms.length * 10;
     if (fc.rush) cx += 2 + text('+' + fc.rush, cx, 10, 'tiny', P.acid, { shadow: P.void });
@@ -53,6 +53,7 @@ const PIP = {
   door: ['..xxx..', '.x...x.', 'x.....x', 'x.....x', 'x.....x', 'x.....x', 'xxxxxxx'],      // an arch
 };
 const PIP_COL = { pack: P.u6, elite: P.crimson, boss: P.crimson, curio: P.copper, chest: P.gold, goblin: P.gold, '?': P.d3, door: P.u5 };
+let PIPS_AT = null;   // the live corner's pips, in battle-area grid px [x, y, w, h] (F5, #487: the Fuel's step lights them)
 function roomPips(x, y, rooms) {
   rooms.forEach((r, k) => {
     const px = x + k * 10;

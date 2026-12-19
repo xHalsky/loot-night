@@ -8,10 +8,10 @@ from playwright.async_api import async_playwright
 GO = "a=>{const [act, arg] = a.split('|'); const e=document.createElement('button'); e.dataset.act=act; if (arg != null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
 MON = ['tonight','portal','skills','loot','gear','path','home','merchant','lie','cover','back','steps','clear','listen','lean1','lean2','lean3','bed','phone','selfie']
-TUE = ['new_tue','target_tue','keys','heard','tired','sleep','forge','tree','appraiser']
-WED = ['new_wed','chatTab','chat','snack','goodwill','shop','text','zone','auction']
+TUE = ['new_tue','target_tue','keys','fuel','heard','tired','sleep','forge','tree','appraiser']
+WED = ['new_wed','chatTab','chat','snack','cans','goodwill','shop','text','zone','auction']
 THU = ['new_thu','target_thu','headset','flow','dog','picks','chatHs']
-FRI = ['new_fri','fuel','cans','asleep','witching','comebed']
+FRI = ['new_fri','asleep','witching','comebed']   # F5 (#487): fuel is Tuesday's, cans Wednesday's
 SAT = ['new_sat','tease','towel','cuddle','lap']
 BEFORE = {1: MON, 2: MON + TUE, 3: MON + TUE + WED, 4: MON + TUE + WED + THU, 5: MON + TUE + WED + THU + FRI}
 fails = []
@@ -94,6 +94,17 @@ async def tuesday(b):
     check(await n.cur() == 'keys', "Dutch's key does not end it (any other hero's skill does)")
     await n.pg.keyboard.press('Key' + key.upper()); await n.pg.wait_for_timeout(500)
     check(await n.ev("L.tut.banked('keys')"), f'pressing [{key}]: done, banked')
+    # F5 (#487): early Tuesday, after the party's keys and before Tiredness rises: the fuel step, the rush's rooms lit on the pips
+    await n.ev("if (n.note) n.note.state = 'gone'; 0")   # her sticky note sits over the corner: the step waits for it to be read
+    check(await n.until("(L.tut.cur()||{}).id === 'fuel'", 15000), 'after the keys, before 22:00: the fuel step')
+    check(await n.ev("n.clock") < 22 * 60, 'before Tiredness rises (22:00)')
+    await n.pg.wait_for_timeout(400); await n.shot('fuel')
+    r = await n.ev("L.tut.rect()"); check(bool(r), f'it rings the can ({r})')
+    print('     line:', await n.ev("L.tut.lines('fuel').join(' ')"))
+    await n.pg.keyboard.press('KeyG'); await n.pg.wait_for_timeout(500)
+    check(await n.ev("L.tut.banked('fuel')"), '[G]: done, banked, the break is open')
+    await n.pg.keyboard.press('Escape'); await n.pg.wait_for_timeout(400)   # its close box (the break itself is tested elsewhere)
+    print('     after Esc:', await n.ev("JSON.stringify({game: n.game && n.game.kind, act: n.action, cur: (L.tut.cur()||{}).id, blk: L.tut.blocked(), q: L.tut.queue.map(q=>q.id)})"))
     # the first kill is a level up: his shout rides on the Noise bar, `heard`
     await n.ev("n.enemies.forEach(e=>{e.hp=1; e.atk=0}); 0")
     check(await n.until("(L.tut.cur()||{}).id === 'heard'", 20000), 'the first kill levels the party: his shout, the heard step')
@@ -267,6 +278,19 @@ async def thursday(b):
     check(await n.ev("n.headset === false && L.tut.banked('chatHs')"), '[H]: headset off, done, banked')
     check(not n.errs, 'no page errors ' + ' / '.join(n.errs[:2]))
 
+async def wednesday_cans(b):   # F5 (#487): the cans step is Wednesday's (the first night with cans and snack runs)
+    print('--- Wednesday, the cans')
+    n = await fresh(b, 2, BEFORE[2] + [w for w in WED if w != 'cans'])
+    await n.go('portal'); check(await n.until("n.location === 'dungeon' && n.phase === 'battle'", 40000), 'the raid starts')
+    await n.ev("n.enemies.forEach(e=>{e.maxHp=Math.max(e.maxHp,400); e.hp=e.maxHp; e.atk=0}); g.monsters = 3; n.cansHidden = false; n.cans = 1; 0")
+    await n.go('dbgVisit|snack'); await n.ev("n.firstSafe = 'snack'; 0")
+    check(await n.until("(L.tut.cur()||{}).id === 'cans'", 40000), 'a snack run with the cans on the desk: the cans step')
+    await n.pg.wait_for_timeout(300); await n.shot('cans')
+    r = await n.ev("L.tut.rect()"); check(bool(r), f'it rings the cans ({r})')
+    await n.ev("n.cansHidden = true; 0"); await n.pg.wait_for_timeout(400)
+    check(await n.ev("L.tut.banked('cans')"), 'hiding them: done, banked')
+    check(not n.errs, 'no page errors ' + ' / '.join(n.errs[:2]))
+
 async def friday(b):
     print('--- Friday')
     n = await fresh(b, 4, BEFORE[4])
@@ -274,21 +298,7 @@ async def friday(b):
     await story(n, 'new_fri')
     check(await n.ev("L.tut.banked('new_fri')"), "the 20:00 thought is read and banked")
     await n.go('portal'); check(await n.until("n.location === 'dungeon' && n.phase === 'battle'", 40000), 'the raid starts')
-    await n.ev("n.enemies.forEach(e=>{e.maxHp=Math.max(e.maxHp,400); e.hp=e.maxHp; e.atk=0}); g.monsters = 3; n.cansHidden = false; 0")
-    await n.ev("n.tired = Math.max(n.tired, L.tut.T.TIRED_YAWN + 1); n.yawn = 1; 0")
-    check(await n.until("(L.tut.cur()||{}).id === 'fuel'", 8000), 'the first yawn (tired is banked from Tuesday): the fuel step')
-    await n.pg.wait_for_timeout(300); await n.shot('fuel')
-    r = await n.ev("L.tut.rect()"); check(bool(r), f'it rings the can on the desk ({r})')
-    await n.pg.keyboard.press('KeyG'); await n.pg.wait_for_timeout(500)
-    check(await n.ev("L.tut.banked('fuel')"), '[G]: done, banked, the can is open')
-    await n.pg.keyboard.press('Escape'); await n.pg.wait_for_timeout(300)
-    # cans: her first visit after he has drunk is a snack run, the cans in sight
-    await n.go('dbgVisit|snack'); await n.ev("n.firstSafe = 'snack'; 0")
-    check(await n.until("(L.tut.cur()||{}).id === 'cans'", 40000), 'a snack run with the cans on the desk: the cans step')
-    await n.pg.wait_for_timeout(300); await n.shot('cans')
-    r = await n.ev("L.tut.rect()"); check(bool(r), f'it rings the cans ({r})')
-    await n.ev("n.cansHidden = true; 0"); await n.pg.wait_for_timeout(400)
-    check(await n.ev("L.tut.banked('cans')"), 'hiding them: done, banked')
+    await n.ev("n.enemies.forEach(e=>{e.maxHp=Math.max(e.maxHp,400); e.hp=e.maxHp; e.atk=0}); 0")
     # comebed: a tease that asks him to come to bed
     await n.until("n.visit.stage === 'idle'", 60000)
     await n.go('dbgVisit|tease')
@@ -356,7 +366,7 @@ async def sunday(b):
     check(not [i for i in ids if i], 'nothing new is taught on Sunday: no step in the first seconds')
     check(not n.errs, 'no page errors ' + ' / '.join(n.errs[:2]))
 
-SCEN = {'tue': tuesday, 'wed': wednesday, 'thu': thursday, 'fri': friday, 'sat': saturday, 'sun': sunday}
+SCEN = {'tue': tuesday, 'wed': wednesday, 'wedcans': wednesday_cans, 'thu': thursday, 'fri': friday, 'sat': saturday, 'sun': sunday}
 async def main():
     os.makedirs('test/shots', exist_ok=True)
     want = sys.argv[1:] or list(SCEN)

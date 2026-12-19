@@ -251,7 +251,7 @@ function room(c: CanvasRenderingContext2D, t: number) {
     // leaning in (#77): turned round, out of the chair toward the crack
     // the lean's turn (#381): he swivels and leans to the crack in step with the right screen's slide (leanTurnK, view only)
     const tk = leanTurnK(), turn = tk >= 0.75 ? 2 : tk >= 0.35 ? 1 : 0, tdx = 2 * Math.round(8 * tk), tdy = 2 * Math.round(3 * tk);
-    drawHim(c, HIM_X + tdx, HIM_Y + bob + me.nod + tdy, { face: me.face, turn, back: tk > 0 ? false : n.peek > 0.05 || n.peeking || eyesBusy(), look: tk > 0 && !turn ? 1 : me.look, headset: n.headset, jitter: me.jitter, glow, lens: excel ? '#b3bdb2' : undefined });   // under Excel his glasses go grey-green
+    drawHim(c, HIM_X + tdx, HIM_Y + bob + me.nod + me.bounce + tdy, { face: me.face, turn, back: tk > 0 ? false : n.peek > 0.05 || n.peeking || eyesBusy(), look: tk > 0 && !turn ? 1 : me.look, headset: n.headset, jitter: me.jitter, glow, lens: excel ? '#b3bdb2' : undefined });   // under Excel his glasses go grey-green
     drawChairWrap(c, HIM_X, HIM_Y);
     if (!onLap()) lapLightOff();
     if (onLap() && spriteArt?.ready(LAP_IDS)) {   // the lap sit's pictures (0.253.0, #357): the view at grid size, her place baked in; the panel draws it raw over him

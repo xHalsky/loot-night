@@ -37,10 +37,10 @@ export const T = {
   // its tab) Tuesday; goodwill (its readout), zones (front and back) and auction Wednesday; flow (Flow and the Zone) and shard Thursday.
   NIGHT_SCHEDULE: [
     { day: 'Monday', adds: ['her', 'peek', 'lean', 'goodnight', 'q4'], hp: 0.27, visits: 1.25, bed: 24 * 60, end: 25 * 60, dog: null, friends: 0 },
-    { day: 'Tuesday', adds: ['noise', 'tired', 'partyKeys', 'curios', 'forge', 'appraiser', 'tree'], hp: 0.45, visits: 1.1, bed: 0, end: 0, dog: null, friends: 0 },
-    { day: 'Wednesday', adds: ['chat', 'quip', 'onDesk', 'snack', 'shop', 'messages', 'goodwill', 'zones', 'auction'], hp: 0.4, visits: 1.2, bed: 0, end: 0, dog: null, friends: 0, first: 'chat' },
+    { day: 'Tuesday', adds: ['noise', 'tired', 'partyKeys', 'fuel', 'forge', 'appraiser', 'tree'], hp: 0.45, visits: 1.1, bed: 0, end: 0, dog: null, friends: 0 },
+    { day: 'Wednesday', adds: ['chat', 'quip', 'onDesk', 'snack', 'shop', 'messages', 'goodwill', 'zones', 'auction', 'curios'], hp: 0.4, visits: 1.2, bed: 0, end: 0, dog: null, friends: 0, first: 'chat' },
     { day: 'Thursday', adds: ['headset', 'picks', 'dog', 'flow', 'shard'], visits: 1.0, bed: 0, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0 },
-    { day: 'Friday', adds: ['fuel', 'bed', 'witching', 'mask', 'comeToBed', 'selfies'], visits: 1.0, bed: 24 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0 },
+    { day: 'Friday', adds: ['bed', 'witching', 'mask', 'comeToBed', 'selfies'], visits: 1.0, bed: 24 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0 },
     { day: 'Saturday', adds: ['cuddle', 'tease', 'lapSit', 'towelReq', 'bath'], visits: 2.0, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0, teases: [1, 2] },
     { day: 'Sunday', adds: [], visits: 3.6, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0, teases: [2, 3] },
   ] as NightPlan[],
@@ -84,13 +84,15 @@ export const T = {
   SLUGGISH_TIMER_MULT: 0.85, SLUGGISH_FLOW_MULT: 0.75,
 
   // --- Monster ---
-  MONSTER_PER_NIGHT: 3,           // topped up to this at night start once the Goblin Fuel is in (Thursday on); the Shop sells more
+  MONSTER_PER_NIGHT: 3,           // topped up to this at night start once the Goblin Fuel is in (Tuesday on, F5); the Shop sells more
   MONSTER_DRAWER: 8,              // the drawer holds this many (the inspect window shows the slots; the Shop, #55, fills them)
   // Goblin Fuel as a rush with a bill (claude/loot-night-fuel-rush.md §2; F1 #483, F2 #484; systems/fuel.ts). Rooms are the floor's pips;
   // they tick in the dungeon only, when a room is left. The old boost (30% for 60 s, Tiredness -35) and sugar crash (15% slower 20 s) went.
   RUSH_ROOMS: 5, RUSH_ROOMS_HALF: 3,   // the rush's rooms, a full pour (85%+ in you) / a half (60%+)
   RUSH_ATTACK_MULT: 2,                 // the party's auto-attack speed in the rush (the dev panel's slider moves it live, §2c)
   RUSH_ATTACK_RANGE: [1.25, 2] as [number, number],
+  RUSH_BOUNCE_HZ: 6,                   // F5 (#487): his leg's bounce in the rush (his shoulders bob, view only)
+  CRASH_BLINK_EVERY: 3.2, CRASH_BLINK_SEC: 0.5,   // F5: the crash's slow blink (view only)
   TRICK_SIP_ROOMS: 1,                  // F4 (#486): the Trick pour's SIP, Extra fizz: this many more rooms of rush
   RUSH_ON_BOSSES: false,               // F2 (Paweł 12-19: a switch for the playtest): off, a boss fight pauses the rush and the crash
   RUSH_CD_MULT: 0.6,                   // skill cooldowns in the rush (they come back 1 / 0.6 as fast)

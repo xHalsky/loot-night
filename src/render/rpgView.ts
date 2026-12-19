@@ -7,7 +7,7 @@ import { tpView, tpFade, tpCardReady } from '../systems/townportal';
 import { fallenNow, beatsOf, fallenSkippable, thrownSay, thrownWaits } from '../systems/fallen';
 import { readView } from '../systems/readwait';
 import { equipFxOf } from './equipFx';
-import { tutHint } from '../systems/tutorial';
+import { tutHint, tutCur } from '../systems/tutorial';
 import { stillImage } from './stillArt';
 import { STILLS } from '../data/stills';
 import { townChat } from '../systems/townchat';
@@ -69,7 +69,7 @@ let drinkPointed = () => false;
 export const setDrinkPointed = (f: () => boolean) => { drinkPointed = f; };
 function fuelRooms(): { rush: number; crash: number; preview: boolean } {
   const n = N(), f = fuel(), live = f.rush, crash = live > 0 ? f.billCrash : f.crash;   // in a rush, the crash shown after it is the bill so far
-  if (drinkPointed() && n.location === 'dungeon' && S.g.monsters > 0 && !fuelFaintNext()) {   // the next can (the 4th faints: nothing to show)
+  if ((drinkPointed() || tutCur()?.id === 'fuel') && n.location === 'dungeon' && S.g.monsters > 0 && !fuelFaintNext()) {   // the next can (the 4th faints: nothing to show); F5: lit while the Fuel's step is up (it names them)
     return { rush: T.RUSH_ROOMS, crash: T.CRASH_ROOMS * billMult(f.cans) + (live > 0 ? f.billCrash : f.crash), preview: true };
   }
   return { rush: live, crash, preview: false };

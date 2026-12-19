@@ -3,6 +3,39 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.350.0 (2026-12-19)
+
+Goblin Fuel as a rush, F5: the night and the look (#487; spec `claude/loot-night-fuel-rush.md` §4, §6). Gameplay. **Paweł decided**
+(2026-12-18 15:44): Goblin Fuel moves to Tuesday; **(15:54, my 15:44 calls approved)** 3 cans in the drawer on Tuesday, curios move from
+Tuesday to Wednesday, the Fuel's step early Tuesday before Tiredness rises; the frantic look.
+- **The week:** `fuel` is Tuesday's (the Drink button, the drawer topped up to 3 each night); `curios` Wednesday's, with the chest rooms
+  that share it. Snack runs stay Wednesday's, so the first night with cans has no hunt for them.
+- **The step:** `fuel` comes in a fight on Tuesday after the party's keys and before 22:00, once her sticky note is read (it covers the
+  corner); the first yawn stays its fallback. His thought "(Goblin Fuel. A few rooms of going nuts. Then I pay for it.)", the gold line
+  "Press [G] to drink: a rush for the lit rooms. Then a crash." (`rev` 2). It lights the Drink button and the corner's pips, which
+  preview the rush's rooms and the crash while it's up (the moment test). The `cans` step moves to Wednesday (the first night with cans
+  and snack runs); Friday's story drops its Goblin Fuel page.
+- **His look** (the webcam, code-drawn): the rush: eyes wide, a too-wide grin, a bead of sweat, his shoulders bobbing with his leg
+  (`RUSH_BOUNCE_HZ`); the crash: slumped lower, glasses down his nose, a slack mouth, a slow blink (`CRASH_BLINK_EVERY`,
+  `CRASH_BLINK_SEC`). One sprite: his layers keep their order. AOJ unchanged.
+- **My calls, for Paweł's review:** his leg and mouse hand aren't in any view (the webcam shows him from the chest up), so the leg is his
+  shoulders' bob and the hand's twitch isn't drawn; no faster click sounds (there is no idle clicking to speed up); chest rooms move
+  with curios (one id); the `cans` step and Friday's story as above; the step waits for her note.
+- **Sims** (good and idle, seeds 1 to 3, the 3-night runs; before = 0.349.0): Monday the same. 3-night good: night 2 (Tuesday) the bot
+  drinks once (Tired 53 at 01:00 → 6), depth 10 → 8, Souls 251 → 305; night 1 Souls 285 → 280. 3-night idle: depth 3,2 → 2,3, Souls
+  77,95 → 95,96, Tired at 01:00 34,40 → 48,47 (no curios on Tuesday). Week (seeds 1 to 3): Tuesday good depth 5,5,4 → 4,4,4, Souls
+  120,160,99 → 161,138,159, Tired at 01:00 55,53,53 → 3,3,3, one can each; Tuesday idle Souls 57,57,57 → 19,57,38 (no curios);
+  Wednesday good one can each, Tired at 01:00 51,50,51 → 1,0,1, depth and Souls the same; Thursday good seeds 1 and 2 one can, Tired
+  51 → 1; Thursday idle Souls 76,114,133 → 95,38,95. Catches unchanged everywhere but Wednesday idle seed 2 (4 → 3). Friday to Sunday
+  the same. The good bot drinks at Tired 50+ (`FUELBOT=tired`), so a can lands near midnight, too late to move depth; Tired at 01:00 is
+  low because its bill hasn't landed yet when the night ends.
+- **A boss with a can:** `RUSH_ON_BOSSES` is off, so a can changes nothing in a boss fight (F2's bench, with the rush on the boss: the
+  Bellringer's first-try wins 68% → 100% at x2 and at x1.5).
+- Tests: `test/nights.ts` (curios and chests from Wednesday), `test/week.ts` (Goblin Fuel Tuesday's), `test/rooms.ts` (Wednesday),
+  `test/stages.ts` (G lit from Tuesday), `test/answers.ts` (Wednesday's tea run with the cans hidden), `test/tutweek.py` (Tuesday's
+  `fuel` step with the pips lit, Wednesday's `cans`). Review: `test/scripts/fuelrush_gif.py` (a GIF at x2 of the rush and the crash
+  with him in the webcam).
+
 ## 0.349.0 (2026-12-19)
 
 Goblin Fuel as a rush, F4: the Trick pour's tiers (#486; spec `claude/loot-night-fuel-rush.md` §5). **Paweł decided** (2026-12-18

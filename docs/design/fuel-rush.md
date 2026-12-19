@@ -45,13 +45,30 @@ back sooner, for a number of **rooms** (the floor's pips). When the rush's last 
   46), the crash's after them in crimson, a "+N" after the last pip when they carry to the next floor; pointing at the Drink button in the
   dungeon previews the next can's (dashed). Never RPG loot or gold, never a change to her visit rate or drop quality.
 
+## Tuesday and the look (F5, #487)
+
+- **The night:** the Goblin Fuel and the drawer's 3 cans come on Tuesday (were Friday's); curios and chest rooms move from Tuesday to
+  Wednesday (they share the `curios` id). Snack runs stay Wednesday's, so the first night with cans has no hunt for them; the `cans`
+  step moves to Wednesday with them.
+- **The step:** `fuel` comes early on Tuesday, in a fight after the party's keys and before Tiredness rises (22:00), once her sticky
+  note is read (it sits over the corner); the first yawn is its fallback. His thought "(Goblin Fuel. A few rooms of going nuts. Then I
+  pay for it.)", the gold line "Press [G] to drink: a rush for the lit rooms. Then a crash." It lights the Drink button and the
+  corner's pips, which show the rush's rooms (dashed acid) and the bill's crash (crimson) while it's up.
+- **His look in the webcam** (code-drawn, Paweł redraws): in the rush his eyes go wide behind the lenses, a too-wide grin and a bead
+  of sweat, and his shoulders bob with his leg (`RUSH_BOUNCE_HZ` 6); in the crash he slumps (lower in the chair, glasses down his nose,
+  slack mouth) with a slow blink every `CRASH_BLINK_EVERY` 3.2 s for `CRASH_BLINK_SEC` 0.5 s. One sprite, so his layers keep their order
+  in every frame. Age of Judgment is unchanged: no speed lines.
+
 ## Decided
 
 **Paweł decided (2026-12-18):** the rush and the bill; rooms that the pips show; the multiplier x1, x2, x4 and the faint at the 4th; Clean
 burn; Fuel on Tuesday; the break makes no Noise; Tiredness never calls her. **(22:32)** the pips' look, acid included.
 **(12-19 00:20)** can't pick x2 or x1.5, or whether bosses take the rush, before a playtest: something now that is easy to change.
 
-**My calls, for Paweł's review:** both as switches. x2 by default, with swings that fit the gap (the animation system's one change);
+**My calls, for Paweł's review (F5):** his leg and mouse hand are out of every view (the webcam shows him from the chest up), so the
+leg's bounce reads as his shoulders bobbing and the hand's twitch isn't drawn; no faster click sounds (the desk has no idle clicking to
+speed up); chest rooms move with curios; the `cans` step to Wednesday; the new Friday story drops its Goblin Fuel page; the step waits
+for her sticky note. **(F2)** both as switches. x2 by default, with swings that fit the gap (the animation system's one change);
 boss fights pause the drink by default, since a can made the Bellringer a sure first-try kill (the bench: 68% to 100% at x2 and at x1.5)
 against two decisions (a good player's first kill in 2 or 3 tries; the casual player's wall). The crash pauses in a boss fight too (one
 rule for both). Rooms tick when a fight is won or a stop is passed. The faint has no morning picture of its own yet (the Sleep morning

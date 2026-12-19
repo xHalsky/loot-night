@@ -21,7 +21,7 @@ const ok = (c: boolean, what: string) => { console.log((c ? 'ok   ' : 'FAIL ') +
 const night = (day: number) => { S.g = initialState(); S.g.day = day; S.g.realLifeOff = true; S.g.curiosSeen = ['shrine']; startNight(); S.g.howto = false; return N(); };
 
 // the schedule: the night each id comes in
-const FIRST: Record<string, number> = { partyKeys: 1, curios: 1, forge: 1, appraiser: 1, tree: 1, goodwill: 2, zones: 2, auction: 2, flow: 3, shard: 3 };
+const FIRST: Record<string, number> = { partyKeys: 1, curios: 2, forge: 1, appraiser: 1, tree: 1, goodwill: 2, zones: 2, auction: 2, flow: 3, shard: 3 };
 for (const [id, d] of Object.entries(FIRST)) {
   const days = T.NIGHT_SCHEDULE.map((p, i) => T.NIGHT_SCHEDULE.slice(0, i + 1).some(q => q.adds.includes(id)));
   ok(days.findIndex(x => x) === d, `${id}: first on ${T.NIGHT_SCHEDULE[d].day}`);
@@ -63,11 +63,11 @@ for (const day of [2, 3]) {
   ok(day === 2 ? got === 0 : got > 0, `${T.NIGHT_SCHEDULE[day].day}: ${got} shards in 3000 big fights`);
 }
 
-// curios and chest rooms: Tuesday's (the save's first floor keeps its locked chest)
-for (const day of [0, 1]) {
+// curios and chest rooms: Wednesday's since F5 (#487; the save's first floor keeps its locked chest)
+for (const day of [0, 1, 2]) {
   const n = night(day); let withCurio = 0;
   for (let i = 0; i < 400; i++) { n.floor = 2 + (i % 12); n.feature = null; planCurios(); if ((n.rooms ?? []).some(r => r.t === 'curio' || r.t === 'chest')) withCurio++; }
-  ok(day === 0 ? withCurio === 0 : withCurio > 40, `${T.NIGHT_SCHEDULE[day].day}: ${withCurio} of 400 floors have a curio or a chest`);
+  ok(day <= 1 ? withCurio === 0 : withCurio > 40, `${T.NIGHT_SCHEDULE[day].day}: ${withCurio} of 400 floors have a curio or a chest`);
 }
 { const n = night(0); S.g.curiosSeen = []; n.floor = 1; planCurios(); ok(n.curioPlan.length === 1 && (n.rooms ?? []).some(r => r.t === 'chest'), 'Monday: the first floor keeps its locked chest'); }
 

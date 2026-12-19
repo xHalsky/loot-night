@@ -32,8 +32,8 @@ ok(['her', 'peek', 'lean', 'goodnight', 'q4'].every(f => has(0, f)) && !['noise'
   'Monday: her, her peeks, the lean (the door is the lean), her goodnight, Q4; nothing else');
 ok(['noise', 'tired'].every(f => has(1, f) && !has(0, f)) && !['chat', 'headset', 'snack'].some(f => has(1, f)), 'Tuesday: Noise and Tiredness; no chat visits, no headset yet');
 ok(['chat', 'quip', 'onDesk', 'snack', 'shop', 'messages'].every(f => has(2, f) && !has(1, f)) && !has(2, 'phone'), 'Wednesday: chat visits, snack runs, the Shop and Messages; the phone does not ring yet');
-ok(['headset', 'picks', 'dog'].every(f => has(3, f) && !has(2, f)) && !['fuel', 'cuddle', 'friends', 'home'].some(f => has(3, f)), 'Thursday: the headset, run picks, the dog');
-ok(['fuel', 'bed', 'witching'].every(f => has(4, f) && !has(3, f)), 'Friday: Goblin Fuel, she goes to bed, the Witching Hour');
+ok(['headset', 'picks', 'dog'].every(f => has(3, f) && !has(2, f)) && !['cuddle', 'friends', 'home'].some(f => has(3, f)), 'Thursday: the headset, run picks, the dog');
+ok(['bed', 'witching'].every(f => has(4, f) && !has(3, f)) && has(1, 'fuel') && !has(0, 'fuel'), 'Friday: she goes to bed, the Witching Hour (Goblin Fuel is Tuesday\'s since F5)');
 ok(has(5, 'cuddle') && !has(4, 'cuddle'), 'Saturday: cuddle visits');
 ok(['phone', 'friends', 'home', 'mirror', 'wine'].every(f => !has(6, f) && has(7, f) && has(13, f)), 'the phone ringing, the boys\' call, the Home app, the mirror and the wine are week two\'s');
 ok([1, 2, 3, 4, 5, 6].every(d => rulesFor(d - 1).on.every(f => has(d, f))), 'what came in stays on');
@@ -81,7 +81,7 @@ n = night(1); endNight('dawn'); ok(S.g.day === 2, 'dawn moves on to Wednesday');
 
 // --- Thursday, Friday ---
 n = night(3);
-ok(S.g.monsters === 0 && n.dog.next === 90 && n.friendsLeft === 0 && n.phoneScript.length === 0, 'Thursday: the dog at 90 s; no cans yet, no boys\' call, no phone calls (week two)');
+ok(S.g.monsters === T.MONSTER_PER_NIGHT && n.dog.next === 90 && n.friendsLeft === 0 && n.phoneScript.length === 0, 'Thursday: the dog at 90 s; the drawer\'s cans (Tuesday on since F5), no boys\' call, no phone calls (week two)');
 n = night(4); ok(S.g.monsters === T.MONSTER_PER_NIGHT, 'Friday: 3 cans');
 n = night(10); ok(n.friendsLeft === 1 && n.phoneScript.length === 3, 'week two, Thursday: the boys once, the three calls');
 n = night(3);

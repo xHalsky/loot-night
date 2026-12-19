@@ -51,6 +51,7 @@ declare module 'virtual:pagekit' {
     thoughtRows(page: string): string[];
     tut(o: { form: string; title: string; lines: string[]; rect: [number, number, number, number] | null; side?: string; anchor?: { x?: number; y?: number }; first?: boolean; keep?: boolean; hot?: boolean; noClose?: boolean; foot?: string; keyed?: boolean; nudge?: number; help?: boolean; flash?: boolean; bt?: number; gap?: number; amp?: number; bobSec?: number }, t: number): { canvas: HTMLCanvasElement; rect: [number, number, number, number]; arrow: { side: string; dir: string; flipped: boolean; fits: boolean; x: number; y: number; b: number } | null; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     coachRect(id: string): [number, number, number, number];
+    pipsRect(): [number, number, number, number] | null;
     record(o: { groups: { group: string; name: string; items: { title: string; line: string }[] }[]; tab: number; tiles: string[]; tonight: string; off: boolean }, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     tip(tip: unknown, x: number, y: number): HTMLCanvasElement;
     tipAvoid(rects: [number, number, number, number][]): void;

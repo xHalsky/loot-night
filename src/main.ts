@@ -1834,6 +1834,7 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'clock': return desk(h => h.tip === 'clock' || h.tip === 'witching');
     case 'tired': return desk(h => h.tip === 'tired');
     case 'drink': return desk(h => h.tip === 'drink');
+    case 'pips': { const r = PK.pipsRect(); return r && N()?.location === 'dungeon' ? frameOf('rpgArea', 334, 232, r) : null; }   // F5 (#487): the Fuel's step lights the rooms its rush covers
     case 'phoneDesk': { const r = desk(h => h.act === 'phone'); return r && r[0] < 148 ? [148, r[1], r[2] - (148 - r[0]), r[3]] : r; }   // clipped to the desk (her panel is the frame's left 148 px)   // O5: the phone as it lies on the desk (its hit region), not the corners' bounding box
     case 'phone': return deskHits.some(h => h.act === 'phone') ? PK.coachRect('phone') : frameOf('phHand', 126, 252, [0, 0, 126, 252]);   // on the desk: its corners through the desk's camera
     case 'phoneHand': return frameOf('phHand', 126, 252, [0, 0, 126, 252]);
