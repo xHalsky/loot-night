@@ -176,11 +176,20 @@ share of what it has). Smash never used armor and still does not. Smash #1 and #
 Smash on, each one is `CHAIN_STEP` (0.35) heavier than the one before (x1, x1, x1.35, x1.7 ...), and the chain **never resets** in
 the fight, answered or not: a long fight ends in a chain nobody survives. The boss shows a **CHAIN** tag and "Smash x3" on
 its cast bar from the third on, so the player sees it growing. Three answers, one per hero:
-- **Bash** (knight, skill slot 2) interrupts it, but then the boss is **braced**: his next SMASH cannot be interrupted;
+- **Bash** (knight, skill slot 1, key 1) interrupts it, but then the boss is **braced**: his next SMASH cannot be interrupted;
 - **Ward** (healer, skill slot 2) halves it (`BOSS_SLAM_WARD_MULT`);
-- **Taunt** (knight, skill slot 1) pulls it onto the knight alone (`BOSS_SLAM_TAUNT_PCT` of his max HP).
+- **Taunt** (knight, skill slot 2, the tree's unlock) pulls it onto the knight alone (`BOSS_SLAM_TAUNT_PCT` of his max HP).
 So a boss fight is a rotation: Bash, then Ward or Taunt, then Bash again. On Excel during a wind-up, nobody answers. Slot 2
-skills need the `s2` tree node (about 95 Souls), so a fresh save answers with Taunt alone on its first try.
+skills need the `s2` tree node (about 95 Souls), so a fresh save answers with Bash alone on its first try: every other Smash
+(the braced one lands in full).
+**Bash first (B1, #492; Paweł 2026-12-18/19).** Bash was skill 2 and Taunt skill 1 until 0.351.0. Paweł decided: Taunt is boring
+as Dutch's first skill and on Monday it is the only one he has; Bash (a shield slam) takes slot 1 and key 1, Taunt becomes the
+tree's unlock, in the unlock's place at its cost. The tree's rule pairs follow their skill (Bash's need nothing, Taunt's need the
+unlock), and so do the autocast nodes (a1 Bash, a2 Taunt). The node ids stay positional, so a save from before keeps its ids:
+its bought unlock now gives Taunt, and a rule or stat bought on a branch now reads that branch's new rule (Cleaving Bash on
+r2a reads Hold the Line). Rejected: moving bought ids with their skill (a Taunt rule bought without the unlock would sit
+under an unbought unlock). The Gaoler's meet line names only the answers the player owns ("Boss: The Gaoler. SMASH hits
+everyone. Bash breaks it." on Monday; Ward and Taunt added once owned); the `windup` step's line the best one with its key.
 The old rule (every 2nd boss action, 60% of max HP to all) stays for the Bellringer's and the Inquisitor's fights, which
 are not rebuilt here (`BOSS_SLAM_EVERY`, `BOSS_SLAM_PCT` are theirs now). Tuned against the table in `test/gaoler.ts` (the
 bot's win rate by how much of its gear is worn and whether it answers): decision and the rejected values are under
@@ -261,7 +270,7 @@ automatically. 4, R and F stay dark.
 
 | Hero | Skill 1 | Skill 2 (the tree) | Ultimate (the tree) |
 |---|---|---|---|
-| Knight (1, 2, 3) | Taunt: enemies hit the knight for 5 s, marks them Taunted | Bash: 2x to the front enemy, 1.5 s stun, Stagger; interrupts SMASH | Last Stand: for `LAST_STAND_SEC` (6 s) no hero can drop below 1 HP |
+| Knight (1, 2, 3) | Bash (a shield slam): 2x to the front enemy, 1.5 s stun, Stagger; interrupts SMASH (B1, #492) | Taunt: enemies hit the knight for 5 s, marks them Taunted | Last Stand: for `LAST_STAND_SEC` (6 s) no hero can drop below 1 HP |
 | Rogue (Q, W, E) | Backstab (#228): behind the most wounded enemy, two stabs of 2x, both crits, x`MARK_STAGGER_BACKSTAB` (2) on Staggered (spends it); a normal enemy under 25% after them dies; a kill gives back half the cooldown; cd 10 | Smoke Bomb: enemies miss `SMOKE_MISS` (50%) of their attacks for `SMOKE_SEC` (4 s); big moves still land; cd 14 | Heist: for `HEIST_SEC` (8 s) every kill drops an item |
 | Mage (A, S, D) | Fire: 1x to every enemy | Frost: 2.6x to the front enemy, Chill | Cataclysm: `CATACLYSM_POWER` (8x) to every enemy, double on Staggered or Chilled |
 | Healer (Z, X, C) | Mend: heals the party | Ward: 40% less damage for 6 s | Miracle: revives every downed hero and fully heals the party |

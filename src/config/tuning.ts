@@ -465,6 +465,7 @@ export const T = {
   FURY_AFTER_SEC: 10,             // Fury: an enemy alive longer than this hits harder every second (was "Interest")
   FURY_PER_SEC: 0.03,
   BASH_STUN_SEC: 1.5,             // Bash stuns for this long (was "a turn")
+  BASH_CD: 8,                     // Bash's cooldown, s (B1, #492: the one lever for Bash as skill 1 on Monday)
   // Ultimates (#52, 1.2): the third slot, a charge that fills only during fights; always manual, never autocast
   ULT_CHARGE_SEC: 20,
   LAST_STAND_SEC: 6,              // Knight: for this long no hero can drop below 1 HP

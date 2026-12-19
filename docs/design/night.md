@@ -444,7 +444,7 @@ happening.
       tutorials off do not stop them). The town's steps wait for the run card's OK. Decisions: `heard` opens on his first shout or the bar's
       first pass of `NOISE_SOON` (a level-up shout cannot take the bar to the mark); the `new_*` stories are revision 3 so an old bank does not
       hide the new thoughts; `goodwill` and `flow` are his thoughts; `comebed` stays a gold Pointer (#368).
-  - **Met steps, any night:** `windup` (the first boss wind-up: the best answer bought, with its key: Bash 2, Taunt 1, Ward S) and `hold` (the
+  - **Met steps, any night:** `windup` (the first boss wind-up: the best answer owned, with its key: Bash 1 (not when the boss is braced), Taunt 2, Ward X; "Press [1] before the bar fills. Bash breaks it.") and `hold` (the
     first rare-or-better hold). Their moments are the game's own; nothing else may open a step.
   - **Decisions:** the thought of `skills` says "up to me", not "mine": the word check bans it (spec's wording was "mine", flagged). `home` took
     the old Home app's id (the Home app is week two). `cover`'s line no longer names the report; its ring does. The selfie's story sits over
