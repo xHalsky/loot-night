@@ -788,11 +788,14 @@ def register(cue, write, kenney):
 
     @cue('rpg_bash')
     def _bash():
-        """Bash: the Knight's shield driven in with his weight behind it, wood and iron and the frame inside cracking."""
+        """Bash: the Knight's shield driven in with his weight behind it, wood and iron and the frame inside cracking. B2 (#493): the blow lands
+        at the picture's contact (0.12 s after the press: the wind-up and the lunge, the whoosh under them), and a short metal ring rides it.
+        The game plays it at the press with a 5% pitch jitter."""
         D.seed(12400)
         m = Mix()
-        m.add(whoosh(0.12, [(0, 200), (1, 900)], at=0.8, q=1.0), 0.0, 0.35)
-        hit = 0.08
+        m.add(whoosh(0.14, [(0, 200), (1, 900)], at=0.8, q=1.0), 0.0, 0.35)
+        hit = 0.12
+        m.add(iron(640, 0.35, 0.09, 0.8), hit, 0.22)   # the shield's rim ringing off them
         blow(m, hit, 1.6, 150, 42, 0.13, punch=1, crunch_lo=300, crunch_hi=3000, crunch_tau=0.07, crunch_g=1.5)
         m.add(K('impact_wood_heavy_000', -4), hit, 0.9)
         m.add(thunk(170, 0.2, 0.05), hit, 0.35)
@@ -1425,15 +1428,22 @@ def register(cue, write, kenney):
 
     @cue('rpg_interrupt')
     def _interrupt():
-        """Bash stops the SMASH: shield meets the ball's chain hard, the chain goes slack, the ball drops."""
+        """Bash stops the SMASH: shield meets the ball's chain hard, the chain goes slack, the ball drops. B2 (#493): it plays at the press and
+        lands at the picture's contact (0.12 s): a deep anvil clang with a few high shard ticks (the bar breaking), then the ball's thud as it
+        hits the floor (the contact, the 0.1 s freeze and about 0.8 s of fall)."""
         D.seed(15900)
         m = Mix()
-        blow(m, 0.0, 1.4, 170, 45, 0.11, punch=1, crunch_lo=400, crunch_hi=4000, crunch_g=1.4)
-        m.add(K('impact_wood_heavy_000', -3), 0.0, 0.6)
-        m.add(thunk(330, 0.15, 0.04), 0.0, 0.4)
-        m.add(heavy_chain(0.5, 26, env=lambda u: np.exp(-u / 0.18)), 0.04, 0.5)
-        m.add(kick(90, 35, 0.4, 0.12), 0.3, 0.5)   # the ball drops
-        m.add(K('impact_wood_heavy_001', -8), 0.3, 0.6)
+        hit = 0.12
+        blow(m, hit, 1.4, 170, 45, 0.11, punch=1, crunch_lo=400, crunch_hi=4000, crunch_g=1.4)
+        m.add(iron(180, 1.4, 0.45, 0.7), hit, 0.5)   # the anvil clang
+        m.add(thunk(330, 0.15, 0.04), hit, 0.4)
+        for k, (f, at) in enumerate([(4200, 0.03), (5600, 0.07), (3800, 0.12), (6100, 0.18), (4700, 0.26)]):
+            m.add(tink(f, 0.08, 0.018), hit + at, 0.16 - 0.02 * k)   # the bar's shards
+        m.add(heavy_chain(0.5, 26, env=lambda u: np.exp(-u / 0.18)), hit + 0.04, 0.4)
+        land = hit + 0.1 + 0.8
+        m.add(kick(90, 35, 0.4, 0.12), land, 0.6)   # the ball hits the floor
+        m.add(K('impact_wood_heavy_001', -8), land, 0.6)
+        m.add(rubble(0.4, 5, 0.06, 150, 700), land + 0.02, 0.3)
         out('rpg_interrupt', m, drive=3.0, wet=0.12, decay=1.1)
 
     @cue('enrage')

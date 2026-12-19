@@ -636,11 +636,11 @@ function rpg(cue: string, o: PlayOpts = {}, gap = 0.05): boolean {
 }
 /** The wind-ups playing, by who makes them. */
 const winds = new Map<number, { src: AudioBufferSourceNode; g: GainNode }>();
-function windStop(uid: number, fade = 0.05) {
+function windStop(uid: number, fade = 0.05, after = 0) {   // after: seconds the wind-up still plays (B2, #493: to Bash's contact)
   const w = winds.get(uid);
   if (!w || !ctx) return;
   winds.delete(uid);
-  const t = ctx.currentTime;
+  const t = ctx.currentTime + after;
   w.g.gain.cancelScheduledValues(t); w.g.gain.setValueAtTime(w.g.gain.value, t); w.g.gain.linearRampToValueAtTime(0, t + fade);
   try { w.src.stop(t + fade + 0.02); } catch { /* already stopped */ }
 }
@@ -806,7 +806,7 @@ export const sfx = {
     if (!play('rpg_' + move, { bus: BOSS_MOVE.has(move) ? 'loud' : 'game', pan: move === 'toll' ? PAN_FOE : 0.1 })) { tone(70, 0.5, 'sawtooth', 0.25, 0, 35, 'loud'); noise(0.4, 0.4, 900, 0, 'loud'); }
   },
   /** Bash stops the SMASH. */
-  interrupt(uid: number) { windStop(uid, 0.06); play('rpg_interrupt', { pan: PAN_FOE }) || sfx.good(); },
+  interrupt(uid: number) { windStop(uid, 0.02, T.BASH_FX.contactSec); play('rpg_interrupt', { pan: PAN_FOE }) || sfx.good(); },   // B2 (#493): the wind-up cuts off at once at the contact
   /** An enemy crumbles (#154): its own kind's fall (DIE_CUE), a boss its own; a swarm's bodies one by one. Several at
    *  once (a Fire, a Cataclysm) follow each other a moment apart; the variant follows the corpse (no random draw). */
   die(cue: string, uid: number, boss: boolean) {

@@ -289,8 +289,21 @@ function gaoler(cx, fy, t, o = {}) {
   const restF = [cx + 20, Y - 34], restN = [cx - 23, Y - 31], restBall = [cx - 33, fy - 9];
   const F0 = [cx - 2, Y - 84], Fd = [cx - 26, Y - 36], impact = [cx - 46, fy - 9];
   const N = 4, phiEnd = -0.6, O = [F0[0], F0[1] - 4], R0 = 24, RY = 6;
-  let fist, ball, lean = 0, chain = 'taut', behind = false, trail = null, liftK = 1;
-  if (s > 0 || (o.strike != null && o.strike >= 1)) {             // the slam: over and down, accelerating
+  let fist, ball, lean = 0, chain = 'taut', behind = false, trail = null, liftK = 1, dropRaise = false;
+  if (o.drop != null) {   // B2 (#493): Bash broke his Smash mid-whirl: the ball flies off behind him, bounces once and lies there; his fist comes
+    // down to his side; at the end he drags it back to its place. o.drop: seconds since the contact; o.dropW: how far the whirl had come
+    const k = o.drop, u = Math.max(0, (clamp(o.dropW == null ? 0.5 : o.dropW) - 0.2) / 0.8), phi = phiEnd - 2 * Math.PI * N * (1 - u ** 1.7);
+    const b0 = [O[0] + R0 * Math.cos(phi), O[1] + RY * Math.sin(phi)], G = 420, floorY = fy - 9, vy = -70;
+    const t1 = (-vy + Math.sqrt(vy * vy + 2 * G * Math.max(0, floorY - b0[1]))) / G, vb = 0.3 * (vy + G * t1), t2 = 2 * vb / G;
+    const vx = (restBall[0] + 6 - b0[0]) / (t1 + 0.5 * t2);   // it lands a little short of where it rests, on screen at every place of the whirl
+    if (k < t1) ball = [b0[0] + vx * k, b0[1] + vy * k + G * k * k / 2];
+    else if (k < t1 + t2) { const q = k - t1; ball = [b0[0] + vx * t1 + vx * 0.5 * q, floorY - vb * q + G * q * q / 2]; }
+    else ball = [b0[0] + vx * t1 + vx * 0.5 * t2, floorY];
+    const back = clamp((k - (o.dropEnd ?? 2.4) + 0.5) / 0.5); if (back > 0) ball = [lerp(ball[0], restBall[0], smoothQ(back)), lerp(ball[1], restBall[1], smoothQ(back))];
+    fist = [F0[0] + 3 * Math.cos(phi), F0[1] + 1.5 * Math.sin(phi)]; liftK = 1 - smoothQ(clamp(k / 0.35)); dropRaise = liftK > 0;
+    chain = 'slack'; behind = ball[1] < Y - 50;   // over his back while it is high; in front of him on the floor (depth)
+    if (k >= t1 && k < t1 + 0.5) EFX.ballLand = [b0[0] + vx * t1, floorY, k - t1];   // the landing: a thud's dust
+  } else if (s > 0 || (o.strike != null && o.strike >= 1)) {             // the slam: over and down, accelerating
     const e = s ** 1.8, ss = smoothQ(s);
     fist = [lerp(F0[0], Fd[0], ss) - Math.sin(ss * Math.PI) * 5, lerp(F0[1], Fd[1], ss)]; lean = -10 * e;
     const p0 = [O[0] + R0 * Math.cos(phiEnd), O[1] + RY * Math.sin(phiEnd)], v0 = [p0[0] - F0[0], p0[1] - F0[1]];
@@ -317,7 +330,7 @@ function gaoler(cx, fy, t, o = {}) {
       if (u > 0.5) { const ring = []; for (let a = 0; a < 80; a++) { const an = a / 80 * Math.PI * 2; if (Math.sin(an) < 0 === behind) ring.push([O[0] + R0 * Math.cos(an), O[1] + RY * Math.sin(an)]); } trail.push(ring); }
     }
   } else { fist = null; ball = restBall.slice(); }
-  const raised = !!fist && active && liftK > 0.35;
+  const raised = !!fist && (active || dropRaise) && liftK > 0.35;
   const fh = fist && r === 0 ? [lerp(restF[0], fist[0] + 2, liftK), lerp(restF[1], fist[1], liftK)] : fist ? [fist[0], fist[1]] : restF;
   const nh = fist && r === 0 ? [lerp(restN[0], fist[0] - 3, liftK), lerp(restN[1], fist[1] + 2, liftK)] : fist ? [lerp(fist[0] - 3, restN[0], smoothQ(r)), lerp(fist[1] + 2, restN[1], smoothQ(r))] : restN;
   // the upper body leans into the slam (a skew above the belt)
@@ -1122,6 +1135,10 @@ function drawFoe(f, x, fy, tt, t, lights) {
   } else if (k === 'gravedigger') gravedigger(x, fy, tt, { swing: !!f.swing });
   else if (k === 'gaoler') {
     gaoler(x, fy, t, p);
+    if (p.drop != null && EFX.ballLand) {   // B2 (#493): the dropped ball lands: umber dust kicked along the floor
+      const [bx, by, q] = EFX.ballLand; EFX.ballLand = null;
+      for (let j = 0; j < 16; j++) { const an = hash(j, 3, 977) * Math.PI, d = q * 50 * (0.4 + hash(j, 4, 977)); if (q / 0.5 < hash(j, 5, 977)) put(Math.round(bx + Math.cos(an) * d), Math.round(by + 7 - Math.sin(an) * d * 0.35), 0.6 - q, M_UMBER, 1); }
+    }
     if (p.after != null && p.after < 1 && EFX.ball) {   // the ball lands: a flash and dust
       const q = p.after * 0.5, [bx, by] = EFX.ball;
       lights.push({ x: bx, y: by, r: 80, i: 1.0 * (1 - q / 0.5), c: [1.2, 1.0, 0.74] });

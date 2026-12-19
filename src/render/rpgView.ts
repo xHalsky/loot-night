@@ -610,6 +610,8 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   const order = g.heroes.map((h, i) => ({ h, i }));
   const holding = n.phase === 'walk' && (lootHolding() || n.linger > 0);   // the party stays after a fight, or for a rare+ in front of it (#189, #190)
   const dragDx = fl?.kind === 'thrown' && fl.t >= (fB as ThrownBeats).grab ? Math.round(T.THROWN.dragPx * Math.min(1, (fl.t - (fB as ThrownBeats).grab) / T.THROWN.dragSec)) : 0;
+  bashTrack(nowMs);
+  const bd = bashDutch(nowMs);   // B2 (#493): Dutch's shield slam
   const party = order.map(({ h }, position) => {
     const id = PAGE_ID[h.id];
     // the march out (#178): each hero walks on the stopped floor; at the door he steps up onto its sill and into the dark
@@ -625,7 +627,8 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
       ...(dragDx ? { dx: ((ip as { dx?: number } | null)?.dx ?? 0) - dragDx } : {}),   // the Gaoler's turnkeys drag the fallen off (#256)
       ...(sv ? { strike: sv, hide: sv.mode !== 'tell', dy: sv.mode === 'tell' ? 1 : 0 } : {}),
       ...(ex ? { walk: ex.k < 1, fade: ex.k, dy: -Math.round(ex.k * 5), hide: ex.k >= 1 } : {}),
-      ...(en ? { walk: en.walking, fade: en.k, dy: -Math.round(en.k * 5), hide: en.k >= 1 } : {}) };
+      ...(en ? { walk: en.walking, fade: en.k, dy: -Math.round(en.k * 5), hide: en.k >= 1 } : {}),
+      ...(bd && h.id === 'knight' && !h.downed ? { lunge: bd.dx, swing: undefined, shield: bd.shield } : {}) };
   });
   // the enemies: six positions, fodder in two lanes, the boss or the lieutenant behind them. The next pack stands in
   // the corridor ahead, as far right as the party still has to walk (#118); a newcomer runs in from off the right edge
@@ -649,6 +652,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     if (e.enraged) tags.push(['ENRAGED', 'crimson']);
     for (const k of Object.keys(e.marks ?? {})) if ((e.marks as Record<string, number>)[k] > 0 && MARK_TAG[k]) tags.push(MARK_TAG[k]);
     if (e.stunned > 0) tags.push(['STUNNED', 'moon']);
+    const bb = bashOn(e.uid), bc = bb ? bashClock(bb, nowMs) : null, BF = T.BASH_FX;
     let wind: { label: string; f: number; broke?: number } | null = (e.wind ?? 0) > 0 && e.windMax ? { label: windLabel(e), f: 1 - (e.wind ?? 0) / e.windMax } : null;
     if (wind) lastWind.set(e.uid, { f: wind.f, label: wind.label });
     else {   // #375: a Bash ended it (he braces): the bar breaks and empties
@@ -656,9 +660,30 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
       const b = brokeWind.get(e.uid), k = b ? (nowMs - b.at) / 1000 / 0.45 : 1;
       if (b && k < 1) wind = { label: b.label, f: b.f, broke: k }; else if (b) brokeWind.delete(e.uid);
     }
+    let hpShown = Math.max(0, e.hp / (e.maxHp || 1)), drain: number | undefined, bflash = false, reel = 0, knock = 0, eflash = e.flash, tagsShown = tags.slice(0, 2);
+    if (bb && bc) {   // B2 (#493): Bash lands at the contact, not at the press
+      eflash = 0;
+      if (bc.pre) { hpShown = bb.hp0; tagsShown = tagsShown.filter(([l]) => l !== 'STAGGERED' && l !== 'STUNNED'); }
+      else {
+        bflash = bc.frozen || bc.tb < BF.flashSec; reel = bc.tb >= 0 && bc.tb < BF.reelSec ? 1 : 0; knock = bashKnock(bb, nowMs);
+        drain = bc.tb < BF.drainHoldSec ? bb.hp0 : hpShown + (bb.hp0 - hpShown) * Math.max(0, 1 - (bc.tb - BF.drainHoldSec) / BF.drainSec);
+        if (bc.frozen || bc.tb < 0.02) tagsShown = tagsShown.filter(([l]) => l !== 'STAGGERED' && l !== 'STUNNED');
+      }
+      if (bb.brk) {
+        if (bc.pre) wind = { label: bb.brk.label, f: bb.brk.f };
+        else if (bc.frozen) wind = { label: bb.brk.label, f: bb.brk.f, broke: -1 };   // the frozen frame: a crack at the fill line, the name in moon
+        else wind = bc.tb < BF.breakSec ? { label: bb.brk.label, f: bb.brk.f, broke: bc.tb / BF.breakSec } : null;
+        if (fp && look === 'gaoler') {   // his Smash goes on whirling to the contact; then the ball drops
+          const ws = T.BOSS_WINDUP_SEC - 0.3, uc = Math.min(ws - 0.001, bb.brk.u + Math.min(bc.s, BF.contactSec));
+          if (bc.pre || bc.frozen) fp.pose = timeline(uc, ws, 0, 0.3, 0.5, 0.8);
+          else if (bc.tb < BF.dropSec) fp.pose = { drop: bc.tb, dropW: uc / ws, dropEnd: BF.dropSec };
+        }
+      }
+    }
+    lastHpView.set(e.uid, Math.max(0, e.hp / (e.maxHp || 1)));
     return {
-      dead: e.hp <= 0 && !execNow(e.uid), exec: execNow(e.uid), boss, lane, x: x + Math.round((boss ? 2 : 4) * Math.max(0, e.flash ?? 0) / 0.15), barY, back: lane === 'back', hp: Math.max(0, e.hp / (e.maxHp || 1)), flash: e.flash, lunge: (e.lunge ?? 0) > 0 ? 3 : 0, ph: (e.uid % 7) * 0.9,   // #192: knocked back while it flashes
-      rig: rig?.rig, o: rig?.o, px: rig || look ? null : d?.sprite, s, bodies: e.per ? bodies(e) : 1, fly: look ? fly : e.defId === 'bat', tags: tags.slice(0, 2), wind,
+      dead: e.hp <= 0 && !execNow(e.uid), exec: execNow(e.uid), boss, lane, x: x + knock + Math.round((boss ? 2 : 4) * Math.max(0, eflash ?? 0) / 0.15), barY, back: lane === 'back', hp: hpShown, drain, bflash, reel, flash: eflash, lunge: (e.lunge ?? 0) > 0 ? 3 : 0, ph: (e.uid % 7) * 0.9,   // #192: knocked back while it flashes
+      rig: rig?.rig, o: rig?.o, px: rig || look ? null : d?.sprite, s, bodies: e.per ? bodies(e) : 1, fly: look ? fly : e.defId === 'bat', tags: tagsShown, wind,
       ...(fp ?? {}), n: e.uid % 4,
       ahead: !!pack, alert,   // coming up: no HP bar; as it sees the party, a red "!" pops over its head for a moment
     };
@@ -672,8 +697,9 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
       k: Math.min(1, c.t / T.DEATH_SEC), fade: Math.max(0, Math.min(1, (c.t - T.CORPSE_SEC) / T.CORPSE_FADE_SEC)), age: c.t };
   }).filter(c => c.x > -80 && c.x < 420);
   // floating numbers and effects: the systems place them on the grid (core/arena.ts)
-  const floaters = n.fx.map(f => ({ text: f.text, x: f.x, y: f.y, idx: colorIdx(f.color), big: f.text.endsWith('!') }));
-  const vfx = n.vfx.map(v => ({ kind: v.kind, x: v.kind === 'chain' ? heroX(0) + 6 : v.x, y: v.kind === 'ward' ? 196 : v.y, x2: v.x2, y2: v.y2, k: v.t / v.dur, age: v.t, dur: v.dur, sd: Math.floor(v.seed * 100000), fy: ENEMY_SLOTS.find(sl => sl.x === v.x)?.y ?? FLOOR_Y }));   // #193: its age, seed and floor for the skills' own   // the Hook's chain follows the hooked hero
+  const bpre = bashes.filter(b => bashClock(b, nowMs).pre);   // B2 (#493): a Bash's numbers wait for its contact
+  const floaters = n.fx.filter(f => !bpre.some(b => Math.abs(f.x - b.x) < 40 && f.t <= bashClock(b, nowMs).s + 0.02)).map(f => ({ text: f.text, x: f.x, y: f.y, idx: colorIdx(f.color), big: f.text.endsWith('!') }));
+  const vfx = n.vfx.filter(v => !(v.kind === 'bash' && bashes.length)).map(v => ({ kind: v.kind, x: v.kind === 'chain' ? heroX(0) + 6 : v.x, y: v.kind === 'ward' ? 196 : v.y, x2: v.x2, y2: v.y2, k: v.t / v.dur, age: v.t, dur: v.dur, sd: Math.floor(v.seed * 100000), fy: ENEMY_SLOTS.find(sl => sl.x === v.x)?.y ?? FLOOR_Y }));   // #193: its age, seed and floor for the skills' own   // the Hook's chain follows the hooked hero
   const dim = fl ? Math.min(1, fl.t / 1.2) : 0;   // fallen (#234): the pillars fade, the crypt keeps them
   const loot = n.floorLoot.map(l => ({ id: l.entry.id, x: l.x, y: FLOOR_Y, r: rarOf(l.entry), name: entryName(l.entry), idx: RARITY_IDX[rarOf(l.entry)] ?? 'stone', dim,
     hold: l.hold ? { k: l.hold.left / l.hold.max, left: l.hold.left, brk: T.LOOT_HOLD_BREAK_SEC, lit: waitSeen() && waitCue(`loot:${l.entry.id}`, 'aoj') } : null,   // A2 (0.248.0): it holds the walk: its bar's frame blinks gold twice
@@ -703,7 +729,13 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   // (k: how far it has come, 0 to 1; still: how far it has to go, so the page knows where the floor will stop)
   const door = n.door ? { x: Math.round(n.door.x), open: n.phase === 'exit' ? Math.min(1, n.phaseT / T.DOOR_OPEN_SEC) : 0,
     k: n.door.x0 > T.DOOR_X ? (n.door.x0 - n.door.x) / (n.door.x0 - T.DOOR_X) : 1, still: n.door.x - T.DOOR_X } : null;
-  const markLine = heavyMarks(party as Record<string, unknown>[]);   // #375: before the hit, who it will hit (drawn from the wind-up's own state)
+  let markLine = heavyMarks(party as Record<string, unknown>[]);   // #375: before the hit, who it will hit (drawn from the wind-up's own state)
+  for (const b of bashes) if (b.brk) {   // B2 (#493): a broken Smash: its rings stay to the contact, then collapse
+    const c = bashClock(b, nowMs), k = c.pre || c.frozen ? 0 : c.tb / T.BASH_FX.ringsSec; if (k >= 1) continue;
+    const up = party.filter((_, i) => !g.heroes[i].downed && !g.heroes[i].strike && (!(n.taunt > 0) || g.heroes[i].id === 'knight')) as Record<string, unknown>[];
+    for (const p of up) p.mark = { f: b.brk.f, b: 1, ward: false, shrink: k };
+    markLine = k === 0 && up.length > 1 ? { x0: Math.min(...up.map(p => p.x as number)), x1: Math.max(...up.map(p => p.x as number)), b: 1 } : null;
+  }
   const juice = juiceView();
   juice.heavies.forEach(hv => {   // #375: on the hit: his flash held, a recoil, the lost chunk of his bar pale, then draining
     const m = party[S.g.heroes.findIndex(h => h.id === hv.hid)] as Record<string, unknown> | undefined, H = T.HEAVY;
@@ -739,7 +771,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     const earlier = L.earlier.length ? `Floor${L.earlier.length > 1 ? 's' : ''} ${L.earlier.length > 1 ? L.earlier.slice(0, -1).join(', ') + ' and ' + L.earlier[L.earlier.length - 1] : L.earlier[0]} come${L.earlier.length > 1 ? '' : 's'} home with you.` : 'Nothing else is in this run yet.';
     return { t: n.flee.t, grace: L.grace, cells, worn: L.worn, gold: L.gold, earlier, shards: S.g.bag.filter(e => e.kind === 'shard').length };
   })() : null;
-  return { dark, fleePlate, fleeWin, fleeK: fleeDark(), markLine, fallen, bubble, bossSay: n.bossSay ? { x: n.bossSay.x, text: n.bossSay.text, age: n.bossSay.t } : null, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, bagFly, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  return { dark, bashFx: bashFxView(nowMs), fleePlate, fleeWin, fleeK: fleeDark(), markLine, fallen, bubble, bossSay: n.bossSay ? { x: n.bossSay.x, text: n.bossSay.text, age: n.bossSay.t } : null, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, bagFly, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null, discard: fieldPtr.zone && panelPtr.lift ? { hot: fieldPtr.hot } : null };   // no veil over the fight (Paweł: the tutorial teaches it); the field only goes quiet
 }
 
@@ -762,10 +794,61 @@ function idlePose(id: string, position: number, walking: boolean, stopped: boole
   if (id === 'healer' && stopped && ((now + ph) % 30) > 2 && ((now + ph) % 30) < 14) return { b: 5 };   // sits once the stop is a while
   return null;
 }
+// ---- Bash's feel (B2, #493; spec claude/loot-night-bash-first.md, the approved mock): drawn only, from the juice the rules log at the
+// press (the cast, the 'bash' blow). The rules hit at once; the picture plays the wind-up and the lunge first and lands at contactSec:
+// until then the target shows its HP, its wind-up and no flash, then the freeze, the flash, the star, the sparks, the shake, the
+// knock-back, and a broken wind-up's shards. Never touches a rule or the dice.
+interface BashFx { at: number; uid: number; boss: boolean; hp0: number; x: number; brk: { f: number; label: string; u: number } | null; seed: number }
+const bashSeen = new WeakSet<object>(), lastHpView = new Map<number, number>();
+let bashes: BashFx[] = [], bashN = 0;
+function bashClock(b: BashFx, nowMs: number) {
+  const B = T.BASH_FX, s = (nowMs - b.at) / 1000, hs = reducedMotion() ? 0 : b.boss ? B.stopBossSec : B.stopSec;
+  return { s, pre: s < B.contactSec, frozen: s >= B.contactSec && s < B.contactSec + hs, tb: s - B.contactSec - hs, hs };
+}
+const easeQ = (k: number) => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k), easeO = (k: number) => k <= 0 ? 0 : k >= 1 ? 1 : 1 - (1 - k) * (1 - k);
+/** New Bash casts in the rules' juice: who it hit, his HP before it, whether it broke his wind-up (he braced, his bar just ended). */
+function bashTrack(nowMs: number) {
+  const n = N(), ki = S.g.heroes.findIndex(h => h.id === 'knight'), all = n.juice ?? [];
+  for (const j of all) {
+    if (bashSeen.has(j)) continue; bashSeen.add(j);
+    if (j.kind !== 'cast' || j.hero !== ki || j.slot !== 1) continue;
+    const hit = all.find(q => (q.kind === 'hit' || q.kind === 'crit') && q.fx === 'bash' && Math.abs(q.t - j.t) < 0.05);
+    const e = hit ? n.enemies.find(q => (ENEMY_SLOTS[q.slot] ?? ENEMY_SLOTS[0]).x === hit.x) : undefined;
+    const lw = e ? lastWind.get(e.uid) : undefined, broke = !!e && !!lw && e.braced && !((e.wind ?? 0) > 0);
+    bashes.push({ at: nowMs - j.t * 1000, uid: e?.uid ?? -1, boss: !!e?.boss, hp0: e ? lastHpView.get(e.uid) ?? e.hp / (e.maxHp || 1) : 1, x: hit?.x ?? heroX(0) + 50,
+      brk: broke && e ? { f: lw!.f, label: lw!.label, u: (e.windMax ?? 0) - (prevWind.get(e.uid) ?? 0) } : null, seed: (bashN++ * 0.6180339887) % 1 });
+    if (broke && e) brokeWind.delete(e.uid);
+  }
+  bashes = bashes.filter(b => (nowMs - b.at) / 1000 < T.BASH_FX.endSec);
+}
+const bashOn = (uid: number) => bashes.filter(b => b.uid === uid).pop();
+/** Dutch in a Bash: a step back with the shield up, the lunge, held through the contact, eased back. dx his body, shield ahead of it. */
+function bashDutch(nowMs: number): { dx: number; shield: { dx: number; dy: number } } | null {
+  const b = bashes[bashes.length - 1]; if (!b) return null;
+  const B = T.BASH_FX, c = bashClock(b, nowMs), L = b.boss ? B.lungeBossPx : B.lungePx, A = B.shieldAheadPx;
+  if (c.s < B.windSec) return { dx: -1, shield: { dx: -1, dy: -1 } };
+  if (c.pre) return { dx: Math.round(-1 + (L + 1) * (c.s - B.windSec) / (B.contactSec - B.windSec)), shield: { dx: A, dy: 0 } };
+  if (c.frozen || c.tb < B.holdSec) return { dx: L, shield: { dx: A, dy: 0 } };
+  const k = easeQ((c.tb - B.holdSec) / B.backSec);
+  return k >= 1 ? null : { dx: Math.round(L * (1 - k)), shield: { dx: Math.round(A * (1 - k)), dy: 0 } };
+}
+/** The target's knock-back (a stumble when Bash broke a boss's wind-up), in px away from the party. */
+function bashKnock(b: BashFx, nowMs: number): number {
+  const B = T.BASH_FX, c = bashClock(b, nowMs); if (c.pre || c.frozen) return 0;
+  const st = !!b.brk, P = st ? B.stumblePx : B.knockPx, out = st ? B.stumbleSec : B.knockSec, hold = st ? B.stumbleHoldSec : B.knockHoldSec, back = st ? B.stumbleBackSec : B.knockBackSec;
+  if (c.tb < out) return Math.round(P * easeO(c.tb / out));
+  if (c.tb < hold) return P;
+  return Math.round(P * (1 - easeQ((c.tb - hold) / back)));
+}
+/** The impact's pieces for the page (the star, the boss's ring, sparks, dust), from the contact on. */
+function bashFxView(nowMs: number) {
+  return bashes.map(b => { const c = bashClock(b, nowMs); const B = T.BASH_FX; return c.pre ? null : { x: b.x, boss: b.boss, tb: Math.max(0, c.tb), frozen: c.frozen, seed: b.seed, brk: !!b.brk,
+    starSec: B.starSec, starPx: b.boss ? B.starBossPx : B.starPx, ringSec: B.ringSec, sparks: b.boss ? B.sparksBoss : B.sparks, dust: b.boss ? B.dustBoss : B.dust }; }).filter(Boolean);
+}
 const HERO_IDX: Record<string, string> = { knight: 's6', rogue: 'copper', mage: 'arcane', healer: 'g6' };
 function juiceView() {
   const n = N(), all = n.juice ?? [];
-  const impacts = all.filter(j => j.kind === 'hit' || j.kind === 'crit' || j.kind === 'hurt').map(j => ({ kind: j.kind, fx: j.fx ?? 'slash', x: j.x, y: j.y, k: j.t / j.dur, age: j.t, power: j.power, seed: j.seed }));
+  const impacts = all.filter(j => j.kind === 'hit' || j.kind === 'crit' || j.kind === 'hurt').filter(j => !(j.fx === 'bash' && bashes.length)).map(j => ({ kind: j.kind, fx: j.fx ?? 'slash', x: j.x, y: j.y, k: j.t / j.dur, age: j.t, power: j.power, seed: j.seed }));
   const casts = all.filter(j => j.kind === 'cast' || j.kind === 'ult').map(j => {
     const h = S.g.heroes[j.hero ?? 0];
     return { hero: j.hero ?? 0, id: h?.id ?? 'knight', slot: j.slot, ult: j.kind === 'ult', x: j.noIcon ? j.x : heroX(j.hero ?? 0), k: j.t / j.dur, age: j.t, label: j.label ?? '', idx: HERO_IDX[h?.id ?? 'knight'] ?? 'moon', power: j.power, seed: j.seed };
@@ -774,8 +857,15 @@ function juiceView() {
   const heals = all.filter(j => j.kind === 'heal').map(j => ({ hero: j.hero ?? 0, k: j.t / j.dur }));   // #193: the healed flash
   const heavies = all.filter(j => j.kind === 'heavy').map(j => ({ hid: j.hid ?? '', age: j.t, hp0: j.hp0 ?? 0, wide: !!j.wide, answered: j.answered ?? null, nodmg: !!j.nodmg }));   // #375
   let shake = 0, stop = 0;
-  const H = T.HEAVY, still = reducedMotion();
+  const H = T.HEAVY, still = reducedMotion(), ki = S.g.heroes.findIndex(h => h.id === 'knight'), nowMs = performance.now();
+  for (const b of bashes) {   // B2 (#493): the freeze at the contact and the shake after it, in whole px; none with reduced motion
+    if (still) break;
+    const c = bashClock(b, nowMs), B = T.BASH_FX, amp = b.boss ? B.shakeBossPx : B.shakePx, sec = b.boss ? B.shakeBossSec : B.shakeSec;
+    if (c.frozen) { stop = Math.max(stop, c.hs - (c.s - B.contactSec)); shake = Math.max(shake, amp); }
+    else if (!c.pre && c.tb < sec) shake = Math.max(shake, amp * (1 - c.tb / sec) ** 2);
+  }
   for (const j of all) {
+    if (j.kind === 'cast' && j.hero === ki && j.slot === 1) continue;   // Bash's press: no hit-stop of its own (its freeze is at the contact)
     if (j.kind === 'heavy') {   // #375: whole grid px, decaying; an answered hit 1 px at most; Hook and Shove shake like a one-hero hit, no hit-stop
       if (still) continue;
       const a = j.answered ? H.answeredPx : j.wide ? H.shakeWide : H.shakeOne;

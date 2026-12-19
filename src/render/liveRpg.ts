@@ -100,7 +100,7 @@ export function drawLiveRpg(cv: HTMLCanvasElement) {
   const c2 = cv.getContext('2d')!, sh = jv?.shake ?? 0;
   if (sh > 0.2) {
     const dx = Math.round(Math.sin(now * 0.091) * sh), dy = Math.round(Math.cos(now * 0.077) * sh * 0.7);
-    c2.fillStyle = '#000'; c2.fillRect(0, 0, cv.width, cv.height); c2.drawImage(r.canvas, dx, dy);
+    c2.fillStyle = '#0a0814'; c2.fillRect(0, 0, cv.width, cv.height); c2.drawImage(r.canvas, dx, dy);   // the edge a shake uncovers: Moonwell's void, not #000 (#495)
   } else c2.drawImage(r.canvas, 0, 0);
   const fk = launchFadeK(); if (fk > 0) { PK.ditherBlack(cv, fk); hits = []; }   // after the launch the town fades in from black (#127)
   const ms = performance.now() - now; msAvg = msAvg ? msAvg * 0.9 + ms * 0.1 : ms;

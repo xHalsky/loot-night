@@ -365,7 +365,7 @@ function drawDungeon(F, t, o = {}) {
     const P = m.pose, sk = P && (P.mode === 'sink' || P.mode === 'kneel' || P.mode === 'rise') ? P : null, limp = sk && sk.mode === 'kneel' && wk;
     const lf = limp ? Math.floor(t * 6 + m.ph * 1.3) % 4 : 0;
     const bs = limp ? P.limp + [0, P.limpDip, 1, 0][lf] : sk ? sk.b : m.b != null ? m.b : b, ss = limp ? [0, 1, 0, -2][lf] : sk ? 0 : s;
-    PARTY_DRAW[m.id](m.x + (m.lunge || 0) + (m.dx || 0) + (sk ? (limp ? -1 : sk.dx) : 0), y0, ss, bs, t, !o.battle, sk && !limp ? null : wp, sk || wk ? null : m.swing);   // (dx, b: the idling, #249)
+    PARTY_DRAW[m.id](m.x + (m.lunge || 0) + (m.dx || 0) + (sk ? (limp ? -1 : sk.dx) : 0), y0, ss, bs, t, !o.battle, sk && !limp ? null : wp, sk || wk ? null : m.swing, m.id === 'knight' ? m.shield : undefined);   // (dx, b: the idling, #249; shield: Bash's slam, B2)
     TAG = 0; MAT = M_STONE;
   });
   lights.push({ x: CX, y: 292, r: 190, i: 0.42, c: COLD, sy: 1.6 });

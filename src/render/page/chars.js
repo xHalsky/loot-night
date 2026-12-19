@@ -79,7 +79,7 @@ function armTo(S, H, L, side, w0, w1, lo, hi, mat) {
   limb(S[0], S[1], E[0], E[1], w0, w0 - 0.4, lo, hi, mat); limb(E[0], E[1], H[0], H[1], w1, w1 - 0.4, lo + 0.04, hi + 0.04, mat);
 }
 
-function knight(cx, fy, s, b, t, _carry, _wp, swq) {
+function knight(cx, fy, s, b, t, _carry, _wp, swq, shield) {   // shield (B2, #493): Bash's slam, {dx, dy} of the shield off his arm
   const Y = fy + b, sh = s >> 1, sw = Math.sin(t * 1.7) * 0.6;
   // ragged cape, hanging straight behind the far shoulder
   const hem = [];
@@ -168,7 +168,8 @@ function knight(cx, fy, s, b, t, _carry, _wp, swq) {
   // near pauldron first: the shield, held on the forearm, covers its lower lames
   pauldron(cx + 11, Y - 47, 12, 1, 1.05, true, 3, true, 5.2);
   // great heater shield: straight sides, short point, battered brass rim, wine field, pale sun
-  const x0 = cx + 5, x1 = cx + 29, y0 = Y - 42, y1 = fy - 15, tip = fy - 1, mid = (x0 + x1) / 2;
+  const sdx = shield ? shield.dx : 0, sdy = shield ? shield.dy : 0;
+  const x0 = cx + 5 + sdx, x1 = cx + 29 + sdx, y0 = Y - 42 + sdy, y1 = fy - 15 + sdy, tip = fy - 1 + sdy, mid = (x0 + x1) / 2;
   const heater = (o) => [[x0 + o, y0 + 2 + o * 0.5], [mid, y0 + o], [x1 - o, y0 + 2 + o * 0.5], [x1 - o, y1 - o * 0.3], [mid + 0.5, tip - o * 1.7], [x0 + o, y1 - o * 0.3]];
   line(x0 - 1, y0 + 3, x0 - 1, y1, 0.1, M_STONE);
   poly(heater(0), (x) => 0.5 + 0.45 * clamp((x - x0) / (x1 - x0)), M_UMBER);

@@ -919,6 +919,12 @@ export const T = {
   // RECOIL_SEC, his HP bar keeps the lost chunk pale DRAIN_HOLD_SEC then drains over DRAIN_SEC; the battle area shakes (whole grid px,
   // decaying over SHAKE_SEC) and holds the impact frame STOP_SEC. An answered hit (Taunt took it, Ward softened it): ANSWERED_PX shake and recoil.
   HEAVY: { ringHz: [2, 8], flashSec: 0.12, recoilPx: 2, recoilSec: 0.25, drainHoldSec: 0.4, drainSec: 0.3, shakeWide: 3, shakeOne: 2, answeredPx: 1, shakeSec: 0.3, stopSec: 0.07, dustSec: 0.45, dur: 0.8 },
+  // Bash's feel (B2, #493; the approved mock, claude/loot-night-bash-first.md): drawn only, from the press. The wind-up and the lunge
+  // play before the contact; the freeze, the flash, the star, the sparks, the shake, the knock-back and a broken wind-up's shards after.
+  BASH_FX: { contactSec: 0.12, windSec: 0.07, lungePx: 6, lungeBossPx: 7, shieldAheadPx: 2, holdSec: 0.08, backSec: 0.32, stopSec: 0.06, stopBossSec: 0.1,
+    flashSec: 0.05, starPx: 5, starBossPx: 8, starSec: 0.05, ringSec: 0.14, shakePx: 2, shakeSec: 0.25, shakeBossPx: 4, shakeBossSec: 0.45,
+    knockPx: 3, knockSec: 0.08, knockHoldSec: 1.0, knockBackSec: 0.5, stumblePx: 4, stumbleSec: 0.25, stumbleHoldSec: 1.4, stumbleBackSec: 0.5,
+    reelSec: 0.35, drainHoldSec: 0.4, drainSec: 0.3, sparks: 10, sparksBoss: 18, dust: 7, dustBoss: 11, breakSec: 0.6, ringsSec: 0.12, dropSec: 2.4, endSec: 2.6 },
   HITSTOP_SEC: { hit: 0, crit: 0.06, hurt: 0, cast: 0.05, ult: 0.11, stab: 0.06, exec: 0.08 } as Record<string, number>,
   AOJ_MUTE_SEC: 0.25,             // Excel in front: Age of Judgment's sound shuts over this (#164)
   DESK_MUSIC_FADE_IN_SEC: 0.8,    // Excel's music comes up as Excel is in front (#164)...

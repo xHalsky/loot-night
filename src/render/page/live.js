@@ -491,7 +491,7 @@ function liveBattleArea(ctx, vm, t) {
   LIVE_SEE.k += ((vm.see ? 1 : 0) - LIVE_SEE.k) * Math.min(1, dt * SEE_RATE);
   // the party in marching order, from the front (right)
   PARTY.length = 0;
-  for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, walk: m.walk, dy: m.dy, dx: m.dx, b: m.b, hide: m.hide, pose: m.pose, down: m.down });
+  for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, shield: m.shield, walk: m.walk, dy: m.dy, dx: m.dx, b: m.b, hide: m.hide, pose: m.pose, down: m.down });
   const bs = (vm.party.find((m) => m.strike) || {}).strike || null;   // Backstab under way (#228)
   const battle = vm.mode === 'battle';
   const r = drawDungeon(F, t, {
@@ -540,6 +540,8 @@ function liveBattleArea(ctx, vm, t) {
           const wf = e.flash / 0.15;
           for (let i = 0; i < W * H; i++) if (F.T[i] === 11 + n) { if (wf > 0.6) { F.V[i] = 0.98; F.M[i] = M_STONE; F.G[i] = Math.min(1, F.G[i] + 0.4); } else if (!F.E[i]) F.V[i] = Math.min(1, F.V[i] + 0.55 * wf); }
         }
+        if (e.bflash) for (let i = 0; i < W * H; i++) if (F.T[i] === 11 + n) { F.V[i] = 0.98; F.M[i] = M_STONE; F.G[i] = Math.min(1, F.G[i] + 0.4); }   // B2 (#493): Bash lands: moon white through the freeze
+        if (e.reel) bashReel(F, 11 + n);   // B2: his head reels back a pixel
         if (e.back) for (let i = 0; i < W * H; i++) if (F.T[i] === 11 + n) { F.G[i] *= 0.62; if (F.E[i] === 0) F.V[i] *= 0.9; }
         if (!e.look && e.rig === 'necro' && EFX.necro) lights.push({ x: EFX.necro[0], y: EFX.necro[1], r: 70, i: 0.55, c: [1.0, 0.8, 1.6] });
       });
@@ -576,6 +578,7 @@ function liveBattleArea(ctx, vm, t) {
   bind(F); CLIP = null;
   // over the scene: HP bars, marks, casts, numbers
   heavyMarks(vm, F);   // #375: a heavy move's targets, a ring at each one's feet, under every character
+  for (const b of vm.bashFx || []) bashImpact(b, F);   // B2 (#493): Bash's star, ring, sparks and dust, over the scene, under the bars
   (vm.tags || []).forEach(friendTag);   // between fights, who is who (#249)
   vm.party.forEach((m) => { if (!m.fade) hpBar(m.x, 120, m.down ? 0 : m.hp, false, m.drain); });   // #375: drain, the lost chunk after a heavy hit   // gone through the door: no bar (#178)
   vm.party.forEach((m) => plusRise(m.x, 112, m.plus));   // the save's first upgrade (#303): "+N" over him
@@ -583,7 +586,7 @@ function liveBattleArea(ctx, vm, t) {
     if (e.dead) return;
     const by = e.barY;
     if (e.ahead) { if (e.alert != null) spottedMark(e.x - 2, by + 3, e.alert); return; }   // the next pack, coming up: a red "!" as it sees the party (#118, #120)
-    hpBar(e.x - 2, by, e.hp, true); statusKeep(e.x - 14, by - 1, 25, 6);
+    hpBar(e.x - 2, by, e.hp, true, e.drain); statusKeep(e.x - 14, by - 1, 25, 6);   // B2 (#493): a Bash's chunk pale, then draining
     let ty = by - 10;
     for (const [label, idx] of e.tags || []) { markTag(e.x - 2, ty, label, P[LIVE_IDX[idx] || idx]); ty -= 10; }
     if (e.wind) windup(e.x - 2, ty - 2, e.wind.label, e.wind.f, e.wind.broke);
@@ -1326,12 +1329,53 @@ function heavyMarks(vm, F) {
   const at = (x, y, idx) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H || F.T[y * W + x]) return; putI(x, y, idx); };
   for (const m of vm.party) {
     const k = m.mark; if (!k || m.hide) continue;
-    const hi = k.ward ? P.gold : P.crimson, lo = k.ward ? P.copper : P.wine, c = k.b > 0.5 ? hi : lo, cy = CHAR_Y + 1;
-    for (let a = 0; a < 120; a++) { const an = a / 120 * 6.283; at(m.x + Math.cos(an) * 13, cy + Math.sin(an) * 3.6, c); }
-    for (let a = 0; a < 80; a++) { const an = a / 80 * 6.283; if (a & 1) continue; at(m.x + Math.cos(an) * 9, cy + Math.sin(an) * 2.4, lo); }
+    const hi = k.ward ? P.gold : P.crimson, lo = k.ward ? P.copper : P.wine, c = k.b > 0.5 ? hi : lo, cy = CHAR_Y + 1, sz = 1 - (k.shrink || 0);   // shrink (B2): a broken Smash's rings collapse
+    for (let a = 0; a < 120; a++) { const an = a / 120 * 6.283; at(m.x + Math.cos(an) * 13 * sz, cy + Math.sin(an) * Math.max(1, 3.6 * sz), c); }
+    if (sz > 0.5) for (let a = 0; a < 80; a++) { const an = a / 80 * 6.283; if (a & 1) continue; at(m.x + Math.cos(an) * 9 * sz, cy + Math.sin(an) * 2.4 * sz, lo); }
   }
   const Ln = vm.markLine;
   if (Ln) for (let x = Math.round(Ln.x0); x <= Math.round(Ln.x1); x++) if (vm.party.every((m) => !m.mark || Math.abs(x - m.x) > 13)) at(x, CHAR_Y + 1, Ln.b > 0.5 ? P.crimson : P.wine);
+}
+// B2 (#493): Bash's impact, from the approved mock: at the contact a moon star (half size in pale steel after starSec), on a boss a dithered
+// pale steel ring spreading from it; steel sparks cooling moon, pale steel, steel (never gold); umber dust at the target's feet. Palette
+// pixels only, under the HP bars and the tags. b.x the target's centre; the contact is its near edge at shield height.
+function bashImpact(b, F) {
+  const at = (x, y, idx) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= BAR_Y) return; putI(x, y, idx); };
+  const px = Math.round(b.x - (b.boss ? 18 : 10)), py = CHAR_Y - 28, tb = b.tb, R = (k) => hash(k, Math.floor(b.seed * 1e6), 4931);
+  if (b.frozen || tb < 0.1) {
+    const S = b.frozen || tb < b.starSec ? b.starPx : Math.ceil(b.starPx / 2), c = b.frozen || tb < b.starSec ? P.moon : P.s6;
+    for (let k = -S; k <= S; k++) { at(px + k, py, c); at(px, py + k, c); }
+    const d = Math.round(S * 0.55); for (let k = -d; k <= d; k++) { at(px + k, py + k, P.s6); at(px + k, py - k, P.s6); }
+    if (b.frozen || tb < b.starSec) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) at(px + i, py + j, P.moon);
+  }
+  if (b.boss && !b.frozen && tb < b.ringSec) { const r = 3 + tb * 130; for (let a = 0; a < 90; a++) { const an = a / 90 * 6.283, x = Math.round(px + r * Math.cos(an)), y = Math.round(py + r * 0.8 * Math.sin(an)); if (BAYER8[((y & 7) << 3) | (x & 7)] > 0.45) at(x, y, P.s6); } }
+  if (b.frozen) return;
+  const n = b.sparks;
+  for (let k = 0; k < n; k++) {
+    const back = b.boss && k % 5 === 0, a = back ? -Math.PI * 0.75 - R(k) * 0.4 : -Math.PI / 2 + (R(k + 50) - 0.25) * Math.PI * 0.85, sp = 40 + R(k + 90) * (b.boss ? 130 : 90);
+    const life = 0.25 + R(k + 130) * 0.3; if (tb > life) continue;
+    const f = tb / life, c = f < 0.3 ? P.moon : f < 0.65 ? P.s6 : P.s5, vx = -Math.cos(a) * sp, vy = Math.sin(a) * sp - 15, t2 = Math.max(0, tb - 0.016);
+    at(px + vx * tb, py + vy * tb + 150 * tb * tb, c); at(px + vx * t2, py + vy * t2 + 150 * t2 * t2, c);
+  }
+  const nd = b.dust, fy = CHAR_Y + 3;
+  for (let k = 0; k < nd; k++) {
+    const life = 0.45 + R(k + 200) * 0.35; if (tb > life) continue;
+    const f = tb / life, x = Math.round(px + R(k + 240) * (b.boss ? 24 : 12) + (R(k + 280) - 0.3) * 30 * tb), y = Math.round(fy + Math.round(R(k + 320) * 2) + (-4 - R(k + 360) * 8) * tb);
+    if (BAYER8[((y & 7) << 3) | (x & 7)] < f) continue;   // fades out through the dither
+    at(x, y, f < 0.4 ? P.u5 : P.u4); if (f < 0.5) at(x + 1, y, P.u4);
+  }
+}
+// B2 (#493): a Bash's reel: the top fifth of the target's figure (his head) a pixel back, away from the party
+function bashReel(F, tag) {
+  let y0 = H, y1 = -1;
+  for (let i = 0; i < W * H; i++) if (F.T[i] === tag) { const y = (i / W) | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (y1 < 0) return;
+  const top = y0 + Math.max(3, Math.round((y1 - y0) * 0.2)), ch = [F.V, F.M, F.E, F.T, F.A, F.DX, F.I, F.G, F.X].filter(Boolean);
+  for (let y = y0; y <= top; y++) for (let x = W - 1; x > 0; x--) {
+    const i = y * W + x, j = i - 1;
+    if (F.T[j] === tag) { for (const a of ch) a[i] = a[j]; }
+    else if (F.T[i] === tag) { F.T[i] = 0; F.V[i] = Math.min(F.V[i], 0.05); }
+  }
 }
 // #375, on a heavy hit: dust kicked along the floor at his feet; an answered hit flares its answer (the Ward's gold ring, Dutch's shield glint)
 function heavyFx(m, lights) {

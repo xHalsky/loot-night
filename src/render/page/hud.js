@@ -258,18 +258,35 @@ function markTag(cx, y, label, idx) {
   text(label, x + 3, y + 2, 'tiny', idx, { shadow: P.void });
 }
 // an enemy's cast: just its name (Tiny5, crimson, void outline) and a thin cast bar under it, as wide as the name
-function windup(cx, y, label, f, broke) {   // broke (#375): 0..1 after a Bash interrupted it: the bar snaps into pieces that fall away and empty
-  const w = Math.max(24, measure(label, 'tiny')), x = Math.round(cx - w / 2);
+function windup(cx, y, label, f, broke) {   // broke (#375, B2 #493): -1 the frozen frame of a Bash's contact (a moon crack at the fill line, the name in moon);
+  // 0..1 after it: the bar breaks into 3 px shards that fly and fall keeping their crimson and dark track, the name's letters fall, both fade out through the dither
+  const w = Math.max(24, measure(label, 'tiny')), x = Math.round(cx - w / 2), fw = Math.round(w * clamp(f));
   statusKeep(Math.min(x, Math.round(cx - measure(label, 'tiny') / 2)) - 1, y, Math.max(w, measure(label, 'tiny')) + 3, 13);
-  if (broke == null || (Math.floor(broke * 10) & 1) === 0) text(label, Math.round(cx), y + 1, 'tiny', P.crimson, { align: 'c', shadow: P.void });
-  rectI(x - 1, y + 8, w + 2, 4, P.void);
-  rectI(x, y + 9, w, 2, P.d1);
-  if (broke == null) { rectI(x, y + 9, Math.round(w * clamp(f)), 2, P.crimson); return; }
-  const fw = Math.round(w * clamp(f)), seg = Math.max(2, Math.ceil(fw / 4)), gap = Math.round(broke * 5), drop = Math.round(broke * broke * 6);
-  for (let s = 0; s * seg < fw; s++) {
-    const sw = Math.max(0, Math.min(seg, fw - s * seg) - Math.round(broke * seg)); if (!sw) continue;
-    const sx = x + s * seg + (s - 1.5) * gap, sy = y + 9 + drop * (s & 1 ? 1 : 0.6);
-    rectI(Math.round(sx), Math.round(sy), sw, 2, broke < 0.5 ? P.crimson : P.wine ?? P.crimson);
+  if (broke == null || broke < 0) {
+    text(label, Math.round(cx), y + 1, 'tiny', broke < 0 ? P.moon : P.crimson, { align: 'c', shadow: P.void });
+    rectI(x - 1, y + 8, w + 2, 4, P.void); rectI(x, y + 9, w, 2, P.d1); rectI(x, y + 9, fw, 2, P.crimson);
+    if (broke < 0) { const ck = x + fw; [[0, 7], [1, 8], [0, 9], [1, 10], [0, 11], [1, 12]].forEach(([dx, dy]) => putI(ck - 2 + dx, y + dy, P.moon)); putI(ck - 3, y + 8, P.moon); putI(ck, y + 11, P.moon); }
+    return;
+  }
+  const tb = broke * 0.6, g = label.length * 7 + w;   // seconds since the contact; the pieces' own dice (no game RNG)
+  const fade = (px, py, k) => BAYER8[((py & 7) << 3) | (px & 7)] < k;
+  for (let i = 0; i * 3 < w + 2; i++) {
+    const life = 0.55 + hash(i, g, 61) * 0.25; if (tb > life) continue;
+    const k = tb / life, x0 = x - 1 + i * 3, vx = (x0 + 1.5 - cx) * 5 + (hash(i, g, 67) - 0.5) * 20, vy = -50 - hash(i, g, 71) * 55;
+    const ox = x0 + vx * tb, oy = y + 8 + vy * tb + 160 * tb * tb;
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 4; b++) {
+      const px = Math.round(ox + a), py = Math.round(oy + b), gi = x0 + a; if (fade(px, py, k)) continue;
+      putI(px, py, b === 0 || b === 3 || gi < x || gi >= x + w ? P.void : gi < x + fw ? P.crimson : P.d1);
+    }
+  }
+  let lx = Math.round(cx - measure(label, 'tiny') / 2);
+  for (let i = 0; i < label.length; i++) {
+    const ch = label[i], cw = measure(ch, 'tiny') + 1, life = 0.55 + hash(i, g, 73) * 0.2;
+    if (ch !== ' ' && tb < life) {
+      const k = tb / life, px = Math.round(lx + (hash(i, g, 79) - 0.5) * 36 * tb), py = Math.round(y + 1 + (-26 - hash(i, g, 83) * 24) * tb + 125 * tb * tb);
+      if (!(k > 0.7 && BAYER8[((py & 7) << 3) | (px & 7)] < (k - 0.7) * 3)) text(ch, px, py, 'tiny', P.crimson, { shadow: P.void });
+    }
+    lx += cw;
   }
 }
 function floater(s, cx, y, idx, big) { text(s, cx, y, big ? 'silkb' : 'tiny', idx, { align: 'c', outline: P.void }); }

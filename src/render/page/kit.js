@@ -148,7 +148,7 @@ const SKULL = ['.aaa.', 'aaaaa', 'a.a.a', 'aaaaa', '.a.a.'];
 const ARROW = ['a..', 'aa.', 'aaa', 'aa.', 'a..'];
 // ---------------------------------------------------------------- icons (11x11)
 const ICON = {
-  cleave: ['.......Mu..', '......M65..', '.M...M65...', 'M...M65....', 'M..M65.....', '.MM65......', '..65.......', '.su........', 'tqs........', 'qt.........', 't..........'],
+  cleave: ['....vvvvv....', '...vvM53vv...', '.R.vM5553v...', '..RvM5t53vR..', '...vM5u53v...', '..RvM5s53vR..', '.RRvM5553vRR.', '.RWv65553vWR.', 'RWWvv653vvWWR', 'RW..v653v..WR', 'RW..vv6vv..WR', '.....vvv.....', '.............'],   // Bash (B2, #493): a heater shield driven up through the red arc (placeholder, Paweł draws the real one)
   taunt: ['....RRR....', '...RRWRR...', '..3456666..', 'R.3vvvvvv.R', '.R345v566R.', 'R.345v566.R', '..2345566..', '...23455...', '...........', '...........', '...........'],
   shield: ['.ttttttttt.', '.tccdddcct.', '.tcdduddct.', '.tcduuudct.', '.tcdduddct.', '.tccdddcct.', '..tcccccq..', '..tqccccq..', '...tcccq...', '....tqt....', '.....t.....'],
   hellfire: ['.....u.....', '....uu.....', '...ttu..t..', '..tuuMt.t..', '..tuMMut...', '.stuMMMuts.', '.stuMMMuts.', 'rstuMMMutsr', 'rsstuuutssr', '.rssttttsr.', '..rrrsssr..'],
