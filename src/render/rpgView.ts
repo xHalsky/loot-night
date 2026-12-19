@@ -33,7 +33,7 @@ import { SPECIAL_BY_ID } from '../data/affixes';
 import { LEGEND_BY_ID, SET_BY_ID } from '../data/legendaries';
 import { STAT_LABEL } from '../data/items';
 import { maxHp } from '../systems/stats';
-import { abilitiesLocked, abilityUnlocked, skillsOff, bodies, moveOf, betweenFights, partySkill, wardTaken } from '../systems/battle';
+import { abilitiesLocked, abilityUnlocked, skillsOff, slotSocket, bodies, moveOf, betweenFights, partySkill, wardTaken } from '../systems/battle';
 import { bossFight } from '../data/bosses';
 import { curioDef, curioBlocked, curioText } from '../systems/curios';
 import { exitPose, enterPose } from '../systems/dungeon';
@@ -870,16 +870,18 @@ function goblinView() {
 // the skill bar (grid doc §5): groups in marching order, two skills and the ultimate's gilded well
 function barView(heroes: Hero[]) {
   const n = N();
-  const hp = [1, 1, 1, 1], cooldown: Record<string, { f: number; s: number | string }> = {}, ult: Record<string, string | { need: number | string }> = {}, autocast: Record<string, boolean> = {}, hide: Record<string, boolean> = {};
+  const hp = [1, 1, 1, 1], cooldown: Record<string, { f: number; s: number | string }> = {}, ult: Record<string, string | { need: number | string }> = {}, autocast: Record<string, boolean> = {}, sockets: Record<string, boolean[]> = {};
   const off: Record<string, 'locked' | 'idle'> = {}, between = betweenFights();   // grey and dim (#123): not bought, or between fights a skill that needs an enemy (#122)
   let answer: string | null = null, combo: { key: string; label: string } | null = null;
   const wind = n.enemies.find(e => e.hp > 0 && (e.wind ?? 0) > 0);
   heroes.forEach(h => {
     const pid = PAGE_ID[h.id];
     hp[PAGE_SLOT[pid]] = h.downed ? 0 : h.hp / maxHp(h);
-    if (skillsOff(h)) { hide[pid] = true; return; }   // O3 (#459): before Tuesday the slots are not drawn
+    sockets[pid] = [1, 2, 3].map(si => slotSocket(h, si));   // stage layouts §4: a slot not on tonight is an empty socket (O3 hid it)
+    if (skillsOff(h)) return;
     KEYS[h.id].forEach((key, k) => {
       const si = k + 1, A = ABILITIES[h.id][si];
+      if (sockets[pid][k]) return;
       if (between && !partySkill(h.id, si)) off[key] = 'idle';
       if (si === ULT_SLOT && !abilityUnlocked(h, si)) { const need = T.TREE_ULT_NEEDS - boughtCount(h.id); ult[key] = { need: need > 0 ? need : '+' }; return; }   // the tree: nodes still missing
       if (!abilityUnlocked(h, si)) { off[key] = 'locked'; return; }   // skill 2: unlocked in the skill tree (#53)
@@ -905,7 +907,7 @@ function barView(heroes: Hero[]) {
     if (h.downed && d?.deny != null && d.key && d.deny < T.DOWN_FX.tip) downTip = { n: gi, lines: downLines(h) };
   });
   if (n.fallen) { for (const h of heroes) for (const key of KEYS[h.id]) { off[key] = 'idle'; delete cooldown[key]; delete ult[key]; } answer = null; combo = null; }   // fallen (#234): the HUD goes out
-  return { order: heroes.map(h => PAGE_ID[h.id]), heroIdx: heroes.map((_, i) => i), selected: n.heroTab, hp, cooldown, ult, answer, combo, queued: null, autocast, off, hide, blocked: abilitiesLocked() && n.location === 'dungeon' ? abilitiesLocked() : null,
+  return { order: heroes.map(h => PAGE_ID[h.id]), heroIdx: heroes.map((_, i) => i), selected: n.heroTab, hp, cooldown, ult, answer, combo, queued: null, autocast, off, sockets, blocked: abilitiesLocked() && n.location === 'dungeon' ? abilitiesLocked() : null,
     down, rise, downTip, tomb: DOWN_LOOK.tomb, fx: T.DOWN_FX,
     zones: on('zones') ? Object.fromEntries(heroes.map(h => [PAGE_ID[h.id], zoneOf(h)])) : {}, zdown: heroes.filter(h => h.downed).map(h => PAGE_ID[h.id]), zflash: heroes.filter(h => h.zflash).map(h => PAGE_ID[h.id]),   // the zone marks (#318)
     stopped: heroes.filter(h => h.moving).map(h => PAGE_ID[h.id]), dropOn: -1 };

@@ -179,8 +179,7 @@ function buildDeskLayer() {
     for (let x = K.sx0 + 1; x <= K.sx1 - 1; x++) { let yb = -1; for (let y = yTop; y <= yEnd; y++) if (KID[y * W + x] === n + 1) yb = y; if (yb >= 0) yl = Math.min(yl, yb); }
     if (yl < 0 || yl >= RS_H) return;
     const row = []; for (let x = K.sx0; x <= K.sx1; x++) if (KID[yl * W + x] === n + 1) row.push(yl * W + x);
-    if (K.lab === 'H') { K.ul = row; return; }   // H's glow is drawn per frame: dark until the headset is in (#103)
-    for (const i of row) B.I[i] = P[K.lit];
+    K.ul = row;   // every lit key's glow is drawn per frame: dark until its night (#103's H; stage layouts §5: a key that does nothing tonight stays unlit)
   });
   DXV = 0;
   return (DESK_LAYER = L);
@@ -526,7 +525,7 @@ function phone(st, t, lights) {
 function keyLights(lights, st, lightsOnly, v = DESK_VARIANT) {
   for (const k of KEYS) {
     if (k.cy >= RS_H - 2) continue;
-    const off = k.lab === 'H' && st.you && !st.you.zone;   // the headset is Tuesday's: H stays dark before it (#103)
+    const off = (k.lab === 'H' && st.you && !st.you.zone) || !!(st.deadKeys && st.deadKeys.includes(k.lab));   // a key that does nothing tonight stays a plain key until its night (#103's H; stage layouts §5)
     if (lightsOnly) { if (k.lit && !off) lights.push({ x: k.base[0], y: k.base[1] + 1, r: 13, i: 0.35, c: KEYGLOW[k.lit] }); continue; }
     let idx = k.lit && !off ? P[k.lit] : P.s3;
     if (k.ul && !off) for (const i of k.ul) putI(i % W, Math.floor(i / W), P[k.lit]);

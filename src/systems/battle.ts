@@ -161,6 +161,10 @@ export const aliveHeroes = () => S.g.heroes.filter(h => !h.downed);
 export const abilityUnlocked = (h: Hero, slot: number) => slot <= ULT_SLOT && skillOwned(h.id, slot) && !skillsOff(h);
 /** O3 (#459): before Tuesday only Dutch uses skills; the others attack and their skill slots are not drawn. */
 export const skillsOff = (h: Hero) => h.id !== 'knight' && !on('partyKeys');
+/** A slot that comes on a later night (stage layouts §4): every slot of a hero whose keys aren't on yet, and slots 2 and 3 not owned
+ *  before the tree's night (nothing can open them that night). It shows as an empty socket and answers no key, hover or click. A slot
+ *  already owned is never a socket (a player can't own one before the tree; the sim's bot can, #490). */
+export const slotSocket = (h: Hero, slot: number) => skillsOff(h) || (slot >= 2 && !on('tree') && !skillOwned(h.id, slot));
 /** The ultimate is ready when its charge is full. */
 export const ultReady = (h: Hero) => h.ult >= 1;
 
@@ -193,9 +197,9 @@ export function castableNow(id: HeroId, slot: number): boolean {
 export function queueAbility(heroIdx: number, slot: number, byKey = false) {
   const h = S.g.heroes[heroIdx];
   if (!h || slot === 0) return;
+  if (slotSocket(h, slot)) return;   // O3, stage layouts §4: no such slot yet (a socket), so the key does nothing anywhere, not even a refusal
   if (h.downed) { if (!N().fallen) deadPressed(h, byKey); return; }   // never a cast; it always answers (#235)
   if (abilitiesLocked()) { sfx.refuse(); return; }
-  if (skillsOff(h)) return;   // O3: no such slot yet, so the key does nothing, not even a refusal
   if (!abilityUnlocked(h, slot) || h.cd[slot] > 0 || (slot === ULT_SLOT && !ultReady(h))) { sfx.refuse(); return; }
   if (h.moving) { toast(`${heroLabel(h.id)} is changing places.`, '#a999bd'); sfx.refuse(); return; }   // a swap: 1 s without acting (#52, 1.6)
   if (!castableNow(h.id, slot)) { toast('No enemies in reach.', '#a999bd'); sfx.refuse(); return; }   // party skills work between fights too (#122)

@@ -360,6 +360,18 @@ function ultSlot(x, y, sk, key, st, t) {
   rectI(x + 1, y + 12, 7, 6, fc); rectI(x + 1, y + 12, 7, 1, sc); text(key, x + 2, y + 13, 'tiny', tc);
   if (locked) { sprite(x + 5, y + 4, LOCK, LOCK_INK); text(String(u.need), x + w - 2, y + 12, 'tiny', P.ash5, { align: 'r', outline: P.void }); }
 }
+// A slot that comes on a later night (stage layouts §4, Paweł 2026-12-18 19:14): an empty socket in its own place. The slot's well in
+// the leather, darker inside, the broken halo (the world's emblem) pressed into it in the leather's own tone with a dark lip under it.
+// No key tab, no frame, no hit (live.js draws none): it says something will go here and doesn't draw the eye. A placeholder Paweł redraws.
+const SOCKET_HALO = ['..xxxx...', '.x.......', 'x.......x', 'x.......x', 'x.......x', 'x.......x', 'x.......x', '.x.....x.', '..xxxxx..'];   // a ring broken at the upper right (two pixels: at 9 px a wider gap reads as a letter)
+function socketSlot(x, y) {
+  wellU(x, y, 15, 18, { v: 0.09, mat: M_UMBER });
+  const hx = x + 3, hy = y + 4, at = (i, j) => j >= 0 && j < 9 && i >= 0 && i < 9 && SOCKET_HALO[j][i] === 'x';
+  for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) {
+    if (at(i, j)) putU(hx + i, hy + j, 0.4, M_UMBER);
+    else if (at(i, j - 1)) putU(hx + i, hy + j, 0.03, M_UMBER);   // the dark lip under the pressed line
+  }
+}
 // carved pilaster between hero groups
 function pilasterU(x, y0, y1) {
   for (let j = y0; j <= y1; j++) { putU(x - 1, j, 0.08); putU(x, j, 0.7 + 0.08 * (GR(x, j) - 0.5)); putU(x + 1, j, 0.32); putU(x + 2, j, 0.04); }
@@ -400,7 +412,7 @@ function skillBar(st, t) {
       const filled = j >= y0 + 4 + 21 - hh;
       putU(i, j, filled ? (i === x + 23 ? (crit ? 1 : 0.88) : (crit ? 0.78 : 0.64)) : 0.07, filled ? (crit ? M_DANGER : M_MOSS) : M_DUSK);
     }
-    if (!(st.hide && st.hide[hero.id])) hero.skills.forEach((sk, k) => skillSlot(x + 28 + k * 16, y0 + 6, sk, hero.keys[k], st, t, k === 2));   // O3: before their night the other heroes' slots are not drawn
+    hero.skills.forEach((sk, k) => (st.sockets && st.sockets[hero.id] && st.sockets[hero.id][k] ? socketSlot(x + 28 + k * 16, y0 + 6) : skillSlot(x + 28 + k * 16, y0 + 6, sk, hero.keys[k], st, t, k === 2)));   // a slot not on tonight is an empty socket in its place (stage layouts §4)
     if (n < HEROES.length - 1) pilasterU(x + 79, y0 + 7, y0 + 23);
     if (typeof positionMarks === 'function') positionMarks(x, y0, hero.id, n, st, t);
     if (typeof zoneMark === 'function') zoneMark(x, y0, hero.id, st);   // front or back (#318)

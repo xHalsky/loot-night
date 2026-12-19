@@ -314,7 +314,7 @@ function herUILive(st, t) {
     rectI(0, 266, HP_W, HP_H - 266, C9.plum);
     for (let x = 0; x < HP_W; x++) { putI(x, 266, C9.purple); putI(x, 267, chk(x, 267) ? C9.purple : C9.plum); }
   }
-  const hk = st.hover || '';
+  const hk = st.hover || '', cardTop = st.stats.cardTop;   // her stats card's top tonight (herView's herCardTop)
   if (st.heard && !st.chat) {   // ♫ KETTLE · kitchen · now; ? Nothing yet. Listen.; the headset: you hear nothing
     const H0 = st.heard;
     if (H0.glyph === '?') text('?', 5, 270, 'tiny', C9.lilac); else g9(H0.glyph === 'hs' ? 'hs' : 'note', 4, 270, C9N(H0.glyphCol, C9.lilac));
@@ -367,35 +367,49 @@ function herUILive(st, t) {
         hhit(px, yy, w, ph1, q.act, q.arg, q.tip || ''); if (stack) yy += pitch; else px += w + 4;
       });
     }
-  } else if (st.note) {   // her note: what she is up to as far as you can tell
-    const N0 = st.note, y = 279, warn = N0.tone === 'warn', alarm = N0.tone === 'alarm';
-    win9(3, y, 141, 29, warn || alarm ? { fill: C9.beige, edge: C9.brown } : {});
+  } else if (st.note) {   // her note: what she is up to as far as you can tell; lined paper down to her stats card (stage layouts §3)
+    const N0 = st.note, y = 279, h = Math.max(29, cardTop - 3 - y), warn = N0.tone === 'warn', alarm = N0.tone === 'alarm';
+    win9(3, y, 141, h, warn || alarm ? { fill: C9.beige, edge: C9.brown } : {});
     if (warn) for (let i = 5; i < 142; i++) putI(i, y + 2, chk(i, 0) ? C9.gold : C9.moon);
     if (alarm) { const on = Math.floor(t * 4) & 1; for (let i = 5; i < 142; i++) putI(i, y + 2, (chk(i, 0) ^ on) ? C9.crimson : C9.moon); }
+    for (let ry = y + 20; ry <= y + h - 4; ry += 8) for (let i = 6; i < 141; i += 2) putI(i, ry, C9.tan);   // the rules: dotted tan every 8 px, under her lines and on down
     text(N0.label, 8, y + 5, 'tiny', alarm ? C9.crimson : warn ? C9.brown : C9.rose);
-    wrap9(N0.body, 128).slice(0, 2).forEach((l, k) => text(l, 8, y + 13 + k * 8, 'tiny', C9.plum));
-  }
-  if (st.buttons) {   // what you can do before she comes: two pink buttons
-    st.buttons.slice(0, 2).forEach((q, k) => {
-      const bx = 3 + k * 72, by = 310;
-      pill9(bx, by, 69, 17, q.name, q.sub, { off: q.off, hover: hk === q.act + ':' + q.arg, botCol: q.subCol ? C9N(q.subCol) : undefined });
-      hhit(bx, by, 69, 17, q.off ? '' : q.act, q.arg, q.tip || '');
-    });
+    wrap9(N0.body, 128).slice(0, Math.max(2, Math.floor((h - 15) / 8))).forEach((l, k) => text(l, 8, y + 13 + k * 8, 'tiny', C9.plum));
   }
   if (st.say) sayBubble(st.say.text, st.say.open, st.say.typed);   // what she says, from behind the door (#139)
-  // stats: fixed slots at the bottom
-  const HS = st.stats, sy = 331;
-  text('Mood', 4, sy, 'tiny', C9.beige);   // her Mood as hearts: they drain as she gets upset (#223; was Patience)
-  for (let k = 0; k < 5; k++) heart9(42 + k * 8, sy - 1, k < HS.patience);
-  text('Caught', 88, sy, 'tiny', C9.beige);
-  for (let k = 0; k < 3; k++) eye9(119 + k * 8, sy, k < HS.caught);
-  hhit(0, sy - 1, 84, 9, '', '', 'patience'); hhit(84, sy - 1, 64, 9, '', '', 'caught');
-  if (!HS.gwBlank) text('Goodwill', 4, sy + 10, 'tiny', C9.beige); if (!HS.gwBlank) bar9(42, sy + 10, 92, HS.goodwill / 100, C9.rose, HS.gwMarks || []); if (!HS.gwBlank) text(String(HS.goodwill), 144, sy + 10, 'tiny', C9.beige, { align: 'r' });   // O3 (#459): Goodwill is Wednesday's, no row before it
-  if (st.gwTag && !HS.gwBlank) { const w = measure(st.gwTag, 'tiny') + 4, x = Math.min(134 - w, 42 + Math.round(92 * HS.goodwill / 100) + 2); rectI(x, sy + 9, w, 7, C9.plum); text(st.gwTag, x + 2, sy + 10, 'tiny', C9.pink); }
-  if (!HS.gwBlank) hhit(0, sy + 9, HP_W, 9, '', '', 'goodwill');
-  if (!HS.noiseBlank) { text('Noise', 4, sy + 20, 'tiny', C9.beige); bar9(42, sy + 20, 92, HS.noise / 100, C9[HS.noiseCol || 'gold'], HS.noiseMarks || []); text(String(HS.noise), 144, sy + 20, 'tiny', C9.beige, { align: 'r' }); }   // N2 (#446): asleep, blank
-  hhit(0, sy + 19, HP_W, 9, '', '', 'noise');
-  if (!HS.noiseBlank && HS.ear >= 0) { ear9(26, sy + 19, HS.ear, HS.earCol); hhit(25, sy + 18, 15, 10, '', '', 'ear'); }   // #452: its own tooltip (after the row's: the last hit wins)
+  // her stats (stage layouts §3): a sunken card anchored 3 px above the panel's bottom, one row per meter that is on tonight, 10 px apart.
+  // A row that goes within a night is replaced in its place (asleep, the Noise row becomes Waking): nothing moves within a night.
+  const HS = st.stats;
+  card9(3, cardTop, 141, HP_H - 3 - cardTop);
+  HS.rows.forEach((row, i) => {
+    const y = cardTop + 4 + i * 10;
+    if (row === 'mood') {   // her Mood as hearts: they drain as she gets upset (#223; was Patience)
+      text('Mood', 8, y, 'tiny', C9.beige); for (let k = 0; k < 5; k++) heart9(48 + k * 8, y - 1, k < HS.patience);
+      hhit(3, y - 2, 141, 10, '', '', 'patience');
+    } else if (row === 'caught') {
+      text('Caught', 8, y, 'tiny', C9.beige); for (let k = 0; k < 3; k++) eye9(48 + k * 8, y, k < HS.caught);
+      hhit(3, y - 2, 141, 10, '', '', 'caught');
+    } else if (row === 'goodwill') {
+      text('Goodwill', 8, y, 'tiny', C9.beige); bar9(48, y, 76, HS.goodwill / 100, C9.rose, HS.gwMarks || []); text(String(HS.goodwill), 139, y, 'tiny', C9.beige, { align: 'r' });
+      if (st.gwTag) { const w = measure(st.gwTag, 'tiny') + 4, x = Math.min(124 - w, 48 + Math.round(76 * HS.goodwill / 100) + 2); rectI(x, y - 1, w, 7, C9.plum); text(st.gwTag, x + 2, y, 'tiny', C9.pink); }
+      hhit(3, y - 2, 141, 10, '', '', 'goodwill');
+    } else if (row === 'noise') {   // N2 (#446): gold under the mark, crimson past it; the ear (#452) its own tooltip (the last hit wins)
+      text('Noise', 8, y, 'tiny', C9.beige); bar9(48, y, 76, HS.noise / 100, C9[HS.noiseCol || 'gold'], HS.noiseMarks || []); text(String(HS.noise), 139, y, 'tiny', C9.beige, { align: 'r' });
+      hhit(3, y - 2, 141, 10, '', '', 'noise');
+      if (HS.ear >= 0) { ear9(30, y - 1, HS.ear, HS.earCol); hhit(29, y - 2, 15, 10, '', '', 'ear'); }
+    } else if (row === 'wake') {    // asleep: the Noise row's place, her waking bar ("texts you" at the mark)
+      text('Waking', 8, y, 'tiny', C9.beige); bar9(48, y, 76, Math.min(1, HS.wake / 100), C9.lilac, HS.wakeMarks || []); text(String(HS.wake), 139, y, 'tiny', C9.beige, { align: 'r' });
+      hhit(3, y - 2, 141, 10, '', '', 'wake');
+    }
+  });
+}
+// her stats card: a sunken window in her 16 (plum inside, a purple edge, void along its top and left, purple along its bottom and right)
+function card9(x, y, w, h) {
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    if ((i === 0 || i === w - 1) && (j === 0 || j === h - 1)) continue;
+    const edge = i === 0 || j === 0 || i === w - 1 || j === h - 1;
+    putI(x + i, y + j, edge ? C9.purple : (i === 1 || j === 1) ? C9.void : (i === w - 2 || j === h - 2) ? C9.purple : C9.plum);
+  }
 }
 // Her sprite in the doorway (0.238.0, #338): drawn RAW in its own 24 colours (docs/design/her-sprites.md), after the webcam's dither and
 // under the UI, the way the scene frame draws its pictures; clipped to the doorway, the emote's box left to the webcam (it is on top).
@@ -434,7 +448,7 @@ function drawHerLive(src, st, t) {
   if (!HER_CANVAS) { HER_CANVAS = document.createElement('canvas'); HER_CANVAS.width = HP_W; HER_CANVAS.height = HP_H; }
   // the UI is drawn again only when what it shows changes (its blinking lines tick at 4 Hz)
   const blink = st.note?.tone === 'alarm' || st.win?.line2 === 'alarm' ? Math.floor(t * 4) & 1 : 0;
-  const key = JSON.stringify([st.mood, st.heard, st.note, st.win, st.chat, st.buttons, st.stats, st.hover, st.gwTag, st.say, blink, st.win && (st.win.pink || st.win.line2) ? Math.floor(t * 8) : 0]);   // a blinking top line redraws
+  const key = JSON.stringify([st.mood, st.heard, st.note, st.win, st.chat, st.stats, st.hover, st.gwTag, st.say, blink, st.win && (st.win.pink || st.win.line2) ? Math.floor(t * 8) : 0]);   // a blinking top line redraws
   if (!HER_UI || HER_UI.key !== key) {
     setRes(HP_W, HP_H); CLIP = null;
     const G = buf('herPC', HP_W, HP_H); G.I.fill(-1); bind(G);

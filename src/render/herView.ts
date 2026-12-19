@@ -26,7 +26,7 @@ interface Pill { name: string; cost?: string; act: string; arg: string; tip?: st
  *  costs you under it (never a Mood number); growing up from above her stats. After an answer: her reaction, no pills. With the
  *  headset on she is muffled: "...?", no pills, "Headset on. (H)". */
 function answersWin(o: { label: string; right?: string; q: string; t?: number; max?: number; a: [string, string, string]; order: number[]; act: string; promise?: boolean; react?: string | null; muffled?: boolean }) {
-  const base = { label: o.label, right: o.right, bottom: ANSWERS_BOTTOM };
+  const base = { label: o.label, right: o.right, bottom: answersBottom() };
   if (o.react) return { win: { ...base, line: o.react } };
   const bar = o.t != null && o.max ? Math.max(0, Math.min(1, o.t / o.max)) : undefined;
   if (o.muffled) return { win: { ...base, line: '"...?"', bar, hint: 'Headset on. (H)', ask: true } };
@@ -36,7 +36,18 @@ function answersWin(o: { label: string; right?: string; q: string; t?: number; m
 }
 /** A question of hers as far as it is typed (0.264.0). */
 const typedOr = (line: string) => line.slice(0, herTyped(line));
-const ANSWERS_BOTTOM = 329;   // her stats start at 331
+/** Her stats card's rows tonight (stage layouts §3): one per meter that is on, in this order. Asleep, the Noise row is her Waking bar
+ *  in the same place (Noise and waking both come on Tuesday; she sleeps from Friday, and on Monday nothing can wake her: no row). */
+export function herStatRows(): ('mood' | 'caught' | 'goodwill' | 'noise' | 'wake')[] {
+  const rows: ('mood' | 'caught' | 'goodwill' | 'noise' | 'wake')[] = ['mood', 'caught'];
+  if (on('goodwill')) rows.push('goodwill');
+  if (on('noise')) rows.push(N().apt.asleep ? 'wake' : 'noise');
+  return rows;
+}
+/** The card's top: anchored 3 px above the panel's bottom (360), 10 px a row plus its 4 px of frame. */
+export const herCardTop = (rows = herStatRows().length) => 353 - 10 * rows;
+/** Her answers' window grows up from 2 px above the card. */
+const answersBottom = () => herCardTop() - 2;
 
 const up = (s: string) => s.toUpperCase();
 /** The first Monday's labelled cues in her note (END_HINT, VISIT_CUE): the first night ever played, not every Monday (#195:
@@ -64,9 +75,10 @@ function heard(): { glyph: 'note' | '?' | 'hs'; glyphCol?: Col; parts: [string, 
 function middle(hover: string) {
   const n = N(), v = n.visit;
   let label = 'her', body = n.headset ? 'In the zone. She could be anywhere.' : turnHolds() ? 'On the couch with her show.' : 'She is busy with her own thing.', tone: 'calm' | 'warn' | 'alarm' = 'calm';
-  if (v.stage === 'idle' && n.apt.asleep) {   // asleep: the waking meter in her window
-    return { win: { label: 'ASLEEP', labelCol: 'purple' as Col, right: n.apt.wake >= T.WAKE_TEXT ? 'stirring' : 'shh', bar: Math.min(1, n.apt.wake / 100), barCol: 'lilac' as Col,
-      marks: [T.WAKE_TEXT / 100], barLabels: [[T.WAKE_TEXT / 100, 'texts you'], [1, 'gets up']] as [number, string][], barTip: 'wake' } };
+  if (v.stage === 'idle' && n.apt.asleep) {   // asleep (stage layouts §3): her note says so; her Waking bar is the stats card's Noise row
+    if (!on('noise')) return { note: { label: 'ASLEEP', body: 'She is asleep. A quiet hour.', tone: 'calm' as const } };   // Monday: nothing can wake her
+    return n.apt.wake >= T.WAKE_TEXT ? { note: { label: 'ASLEEP', body: 'She is stirring. Keep it down.', tone: 'warn' as const } }
+      : { note: { label: 'ASLEEP', body: 'She is asleep. Loud things can wake her.', tone: 'calm' as const } };
   }
   if (v.stage === 'idle' && firstNight() && n.apt.cued && !n.headset && END_HINT[n.apt.activity]) { label = 'listen'; body = END_HINT[n.apt.activity]; tone = 'warn'; }   // first night: name the tell
   if (n.leanSpotted && v.stage === 'idle') return { win: { label: 'HER', pink: true, line: '"Enjoying the view?"' } };   // she saw you leaning in (#77)
@@ -182,13 +194,12 @@ export function herView(hover = '') {
     mood: turnHolds() ? 'happy' : n.leanSpotted?.good || (tease && v.result === 'kissed') ? 'flustered' : tease && v.bed ? 'sleepy' : n.apt.asleep ? 'asleep' : zone === 'green' ? 'happy' : zone === 'yellow' ? 'annoyed' : 'furious',
     heard: heard(),
     ...mid,
-    buttons: null,   // Make her tea and the towel went with step 6 (#57): bubble tea and the door seal are in the Home app
     hover,
     stats: {
-      patience: Math.ceil((100 - n.mood) / 20), caught: n.catches, goodwill: Math.floor(S.g.goodwill), noise: Math.round(n.noise),
-      gwMarks: [T.GOODWILL_RAID / 100, T.GOODWILL_FORGIVE / 100], noiseMarks: [T.NOISE_SOON / 100], ear: earLevel(), earCol: (globalThis as { __lnEarColor?: string }).__lnEarColor ?? T.EAR_COLOR,   // the ear (#452): 0 to 3 waves, -1 blank; the mark (#445): past it she comes when she's done
-      // N2 (#446): gold under the mark, crimson past it, full blinks crimson and gold (twice a second, game time); blank asleep (the slot keeps its space)
-      gwBlank: !on('goodwill'), noiseBlank: n.apt.asleep || !on('noise'), noiseCol: noiseFull() ? (Math.floor(n.threat * 4) % 2 ? 'gold' : 'crimson') : noiseSoon() ? 'crimson' : 'gold',
+      rows: herStatRows(), cardTop: herCardTop(),
+      patience: Math.ceil((100 - n.mood) / 20), caught: n.catches, goodwill: Math.floor(S.g.goodwill), noise: Math.round(n.noise), wake: Math.round(n.apt.wake),
+      gwMarks: [T.GOODWILL_RAID / 100, T.GOODWILL_FORGIVE / 100], noiseMarks: [T.NOISE_SOON / 100], wakeMarks: [T.WAKE_TEXT / 100], ear: earLevel(), earCol: (globalThis as { __lnEarColor?: string }).__lnEarColor ?? T.EAR_COLOR,   // the ear (#452): 0 to 3 waves, -1 blank; the mark (#445): past it she comes when she's done
+      noiseCol: noiseFull() ? (Math.floor(n.threat * 4) % 2 ? 'gold' : 'crimson') : noiseSoon() ? 'crimson' : 'gold',   // N2 (#446): gold under the mark, crimson past it, full blinks crimson and gold (twice a second, game time)
     },
     side: webcamSide(),
     sprite: doorSpriteNow(),   // her sprite, drawn raw (0.238.0)

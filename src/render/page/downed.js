@@ -92,6 +92,7 @@ function downGroup(n, gx0, x, y0, hero, dn, st, t) {
   // the wells: void, the icons gone (crumbling while he dies)
   hero.skills.forEach((sk, k) => {
     const wx = x + 28 + k * 16, wy = y0 + 6, ult = k === 2, key = hero.keys[k];
+    if (st && st.sockets && st.sockets[hero.id] && st.sockets[hero.id][k]) { socketSlot(wx, wy); return; }   // a slot not on tonight stays a socket (stage layouts §4)
     wellU(wx, wy, 15, 18, { v: 0.02 });
     rectI(wx + 1, wy + 1, 13, 16, P.void);
     if (age < F.fall) iconCrumble(wx, wy, sk, age, 2351 + k * 31 + n * 7);

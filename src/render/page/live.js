@@ -626,7 +626,7 @@ function liveBattleArea(ctx, vm, t) {
   bar.order.forEach((id, n) => {
     const x = gx[n];
     liveHit(x, BAR_Y + 3, 22, 24, 'heroTab', bar.heroIdx[n], '');
-    if (!(bar.hide && bar.hide[id])) for (let k = 0; k < 3; k++) liveHit(x + 28 + k * 16, BAR_Y + 6, 15, 18, 'ability', `${bar.heroIdx[n]},${k + 1}`, `skill:${bar.heroIdx[n]}:${k + 1}`);
+    for (let k = 0; k < 3; k++) if (!(bar.sockets && bar.sockets[id] && bar.sockets[id][k])) liveHit(x + 28 + k * 16, BAR_Y + 6, 15, 18, 'ability', `${bar.heroIdx[n]},${k + 1}`, `skill:${bar.heroIdx[n]}:${k + 1}`);
   });
   if (bar.downTip) downCard(bar.downTip.n, bar.downTip.lines);   // a dead hero's key pressed (#235)
   runTwistDots(bar); runBar(vm.runBar, t);   // run picks (picks.js): a twisted skill's moss dot; the run bar over the skill bar

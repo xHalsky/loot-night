@@ -3,6 +3,41 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.346.0 (2026-12-19)
+
+Every panel designed for every stage: her panel and the skill bar (#488, #489; spec `claude/loot-night-stage-layouts.md` §3 to §6). View
+only. **Paweł decided** (2026-12-18 19:02, 19:03): wherever UI is hidden, the panels are laid out to look good at every stage, from hidden
+to full. **(19:14)** her panel approved as mocked; a slot that comes later is an empty socket (the packed, centred bar rejected).
+- **Her panel (§3):** a sunken stats card anchored 3 px above the panel's bottom, one row per meter on tonight, 10 px apart: Mood,
+  Caught (their own rows now), Goodwill from Wednesday, Noise from Tuesday; labels at x 8, values from 48, bars 76 wide, numbers at 139,
+  the ear at 30. The card's top 333, 323, 313 by night; her note is lined paper down to it (51, 41, 31 tall). Asleep, the Noise row
+  becomes **Waking** in its place and her window's ASLEEP bar goes; her note reads ASLEEP "She is asleep. Loud things can wake her." /
+  "She is stirring. Keep it down." past the mark. The empty button slot (since #57) is gone. Her answers' window grows up from 2 px
+  above the card (from Wednesday about 18 px higher than the old 329: it covers that much more of the webcam, as the spec flagged).
+- **#489, Monday asleep:** no Waking row (nothing can wake her on Monday: Noise is Tuesday's) and the note "She is asleep. A quiet
+  hour."; `test/stages.ts` checks nothing fills her waking bar on Monday.
+- **The skill bar (§4):** the layout never changes; every slot not on tonight is an empty socket in its place: the other heroes' on
+  Monday and Dutch's 2 and 3 on Monday. The socket: the slot's well, darker inside, the broken halo pressed into the leather in its own
+  tone with a dark lip under it (Moonwell, no new colour). No key tab, frame, hover, hit, tooltip or click; its key does nothing, not
+  even a refusal (`slotSocket`). A downed hero's socket stays a socket.
+- **The desk keyboard (§5):** keys that do nothing tonight stay plain keys until their night: Dutch's 2 and 3 before the tree, the
+  others' rows before their keys, G before Goblin Fuel (H as before). Every lit key's glow is now drawn per frame, as H's was.
+- **My calls, for Paweł's review:** the halo's gap two pixels (wider read as a letter); the note shows as many of her lines as fit;
+  the ASLEEP label kept the spec's caps; G added to the dead keys (the spec named the heroes' keys and 2 and 3); the socket check sits
+  before the downed and locked checks, so a socket's key is silent everywhere.
+- **The audit's holes, not built (stopped for Paweł):** the YOU card. Tuesday and Wednesday show TIRED alone with ZONE's row empty and,
+  until F5 moves Fuel to Tuesday, the Drink button's place empty too. Proposal: one meter is centred against the Drink button (mock
+  `test/shots/stages/you_card_proposal_x2.png`). Monday: the YOU card isn't drawn, the game chat fills the column, so the black is the
+  chat's empty history, not a reserved box: proposal, leave it. The phone (Messages alone on Monday), the town's tabs, the floor map
+  without Flow, the taskbar before Excel: no hole found (stills `test/shots/stages/audit_*`).
+- **Found on the way:** the sim's bot buys tree nodes on Monday, which a player can't (#490); a socket is only an unowned slot, so the
+  sims stay the same. `test/goblin.ts` fails now and then, unseeded (#491). `test/noisepanel.py` expected the far stage on a near room
+  since H2 (0.341.0): it now uses the bedroom.
+- Seeded sims (good and idle, seeds 1 to 3, the 3-night runs, and the week): byte for byte the same as 0.345.0.
+- Tests: `test/stages.ts` (new: her rows and card by night and asleep, the notes, #489, the answers' bottom, sockets and their silent
+  keys, the dead keys, Monday and Friday played past her bedtime with nothing moving); `test/ear.py`, `test/noisepanel.py` on the new
+  geometry. Stills: `test/scripts/stage_stills.py`, `test/scripts/stage_audit.py` (test/shots/stages/).
+
 ## 0.345.0 (2026-12-19)
 
 Goblin Fuel as a rush, F2: the rush and the bill (#484; spec `claude/loot-night-fuel-rush.md` §2, §2a to §2c; the bible's

@@ -9,7 +9,7 @@ EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}
 PX = "([x,y])=>{const c=document.getElementById('herArea'),k=c.width/148,d=c.getContext('2d').getImageData(Math.floor(x*k),Math.floor(y*k),1,1).data;return [d[0],d[1],d[2]]}"
 URL = 'file://' + os.path.abspath('dist/index.html')
 RGB = {'beige': (0xed, 0xd7, 0xb5), 'lilac': (0xa2, 0x80, 0xc2), 'crimson': (0xd5, 0x35, 0x4f), 'plum': (0x2f, 0x13, 0x1e)}
-SY = 331
+SY = 327   # stage layouts (#488): the Noise row is the card's last, its text at 347 on Tuesday and from Wednesday; the ear 4 px right (x 30)
 fails = []
 def check(ok, what):
     print(('ok   ' if ok else 'FAIL ') + what)
@@ -38,15 +38,15 @@ async def main():
                     if k == 2 or col == 'lilac':
                         await pg.screenshot(path=f'test/shots/ear/ear_{col}_{want}_x{k}.png', clip={'x': 0, 'y': 330 * k, 'width': 148 * k, 'height': 30 * k})
                     if col == 'lilac':
-                        ink = await px(29, SY + 19)   # the top of the ear's rim: beige
+                        ink = await px(33, SY + 19)   # the top of the ear's rim: beige
                         check(tuple(ink) == RGB['lilac'], f'x{k}: {want} waves: the ear in the chosen colour {ink}')
-                        if want == 0: check(tuple(await px(29, SY + 22)) == RGB['lilac'], f'x{k}: 0: one lilac line across the ear')
-                        if want in (1, 2): check(tuple(await px(33, SY + 22)) == RGB['lilac'], f'x{k}: {want}: the first wave lilac')
-                        if want == 3: check(tuple(await px(33, SY + 22)) == RGB['crimson'], f'x{k}: 3: the waves crimson (danger)')
-                        if want < 3: check(tuple(await px(37 + 1, SY + 22)) != RGB['crimson'] and (want == 2 or tuple(await px(35, SY + 22)) != RGB['lilac']), f'x{k}: {want}: no more waves than that')
-            # asleep: blank with the row; the row's slot keeps its space
+                        if want == 0: check(tuple(await px(33, SY + 22)) == RGB['lilac'], f'x{k}: 0: one lilac line across the ear')
+                        if want in (1, 2): check(tuple(await px(37, SY + 22)) == RGB['lilac'], f'x{k}: {want}: the first wave lilac')
+                        if want == 3: check(tuple(await px(37, SY + 22)) == RGB['crimson'], f'x{k}: 3: the waves crimson (danger)')
+                        if want < 3: check(tuple(await px(41 + 1, SY + 22)) != RGB['crimson'] and (want == 2 or tuple(await px(39, SY + 22)) != RGB['lilac']), f'x{k}: {want}: no more waves than that')
+            # asleep: no ear; the row is her Waking bar in the Noise row's place (stage layouts #488)
             await ev("n.apt.asleep=true; 0"); await pg.wait_for_timeout(250)
-            check(await ev("L.herView().stats.ear") == -1 and await ev("L.herView().stats.noiseBlank") is True, f'x{k}: asleep: the ear is blank with the row')
+            check(await ev("L.herView().stats.ear") == -1 and await ev("L.herView().stats.rows.includes('wake')") is True, f'x{k}: asleep: no ear, the Waking row in its place')
             check(await ev("L.herTip('ear')") == '', f'x{k}: asleep: no ear tooltip')
             await ev("n.apt.asleep=false; 0")
             # the tooltip's words by level, and the real mouse over the ear (the first hit wins over the row's)
@@ -56,7 +56,7 @@ async def main():
                 t = await ev("L.herTip('ear')")
                 check(t and 'How well she hears you' in t and tips[want] in t and 'Loud things are cheaper when this is low.' in t, f'x{k}: the tooltip at {want}')
             hitAt = lambda x, y: ev(f"(L.herHits.filter(h => {x} >= h.x && {x} < h.x + h.w && {y} >= h.y && {y} < h.y + h.h).pop() || {{}}).tip")   # the last hit wins (main.ts)
-            check(await hitAt(30, SY + 23) == 'ear', f'x{k}: the pointer over the ear: its own tooltip')
+            check(await hitAt(34, SY + 23) == 'ear', f'x{k}: the pointer over the ear: its own tooltip')
             check(await hitAt(90, SY + 23) == 'noise', f'x{k}: over the bar: the row\'s tooltip stays')
             check(await hitAt(10, SY + 23) == 'noise', f'x{k}: over the label: the row\'s tooltip stays')
             check(not errs, f'x{k}: no page errors ' + ' / '.join(errs[:2]))

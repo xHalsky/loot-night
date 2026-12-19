@@ -48,6 +48,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 tools/art/key_green.py <jpgs> <out>  # a green-screen batch keyed to cutouts (batch 5) before her_lean_pass.py
     python3 test/leancost.py         # the lean's cost (H4) in Chrome at x2 and x3, the real mouse on the door: the slit opening's creak into her Noise bar from Tuesday (a chip at the door), none in the turn or on Monday; spotted: her line, her walk (near), her spotted door line, no Goodwill; stills test/shots/leancost/
     LEAN=careless LEANHOLD=12 npx tsx test/sim.ts good  # the good bot also leans in to watch her (careless: ignores her tell; watch: lets go at it; LEANEVERY s apart): leanBouts, leanSpots in its JSON
+    npx tsx test/stages.ts           # every panel at every stage (#488, #489): her stats card's rows and top by night and asleep, her notes, nothing fills her waking bar on Monday, the answers' bottom, skill-bar sockets and their silent keys, the desk's dead keys, two nights played with nothing moving
+    python3 test/scripts/stage_stills.py [stage...]  # her panel, the skill bar and the desk at every stage at x2 (Monday sockets, a hero down, the bar blocked, asleep, a Wednesday chat): test/shots/stages/
+    python3 test/scripts/stage_audit.py  # the gated views at each stage at x2 (Monday's allowance taskbar, the town's tabs, the floor map, the phone's home and Messages): test/shots/stages/audit_*
     npx tsx test/noise.ts            # Noise she heard (#445): her hearing, the drain, empty at the door, the marks, calms, asleep, the turn
     python3 test/noisechips.py       # Noise chips and his shout in Chrome (#447): each anchor, the bubble, its chip, +0 lilac, never over her, her 16 only
     python3 test/ear.py              # the ear on her Noise row in Chrome (#452): 0 to 3 waves at each of her activities, the colours, blank asleep, the tooltip's words, the hit over the row's; stills of the colour pick (test/shots/ear/)

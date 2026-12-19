@@ -555,22 +555,31 @@ front, below her: both read at once.
   marker for her, plus a line on which rooms are next to yours. The game keeps running. Close with ✕, Esc or a
   click outside.
 - **Her UI** (PC-98, grid px): "Jessie" in Tiny5 16 px over the wall with a rose heart, her mood in a plum pill
-  (happy moss, a bit annoyed gold, furious crimson, asleep lilac). A plum band from y 266 with fixed slots that never
-  move (#46): the last-heard line (y 270: a note glyph, the sound in rose, the room and when in lilac; "?" when it is
-  stale; cyan "Headset on. You hear nothing."; blank while she stands in the doorway), her note (y 279, a beige paper
-  window 29 tall, two lines; amber dotted line for footsteps, crimson blinking for her at the door), the two pink
-  pre-emptive buttons (y 310, 69 × 17: the name, and the cost or why not; dim purple when they can't; hidden during
-  a visit) and the stats from y 331: Patience (five hearts) and Caught (three eyes: lit white with a crimson iris once spent, a dim outline while free; a heart read as affection, the catches are her seeing you), Goodwill (rose, marks at
-  `GOODWILL_RAID` and `GOODWILL_FORGIVE`), Noise (what she heard: a mark at `NOISE_SOON`, gold under it, danger crimson past it, blinking crimson and gold twice a
-  second when full; blank while she is asleep, its slot kept; N2, #446). **The ear** (#452, `claude/loot-night-noise.md` §3b) sits between the label and the bar: 0 to 3
+  (happy moss, a bit annoyed gold, furious crimson, asleep lilac). A plum band from y 266, **laid out for each stage**
+  (stage layouts #488, 0.346.0, spec `claude/loot-night-stage-layouts.md` §3; Paweł 2026-12-18: no panel shows a hole where something is
+  off tonight). Between nights rows come and go; **within a night nothing moves** (a row that goes is replaced in its place). From the top:
+  the last-heard line (y 270: a note glyph, the sound in rose, the room and when in lilac; "?" when it is stale; cyan "Headset on. You hear
+  nothing."; blank while she stands in the doorway); her note (y 279, a beige paper window down to 3 px above the stats card, lined paper:
+  dotted tan rules every 8 px under her lines; amber dotted line for footsteps, crimson blinking for her at the door); the **stats card**,
+  a sunken window (plum, a purple edge, void top and left, purple bottom and right) anchored 3 px above the panel's bottom, **one row per
+  meter on tonight**, 10 px apart: Mood (five hearts), Caught (three eyes: lit white with a crimson iris once spent, a dim outline while
+  free; a heart read as affection, the catches are her seeing you), Goodwill (Wednesday on: rose, marks at `GOODWILL_RAID` and
+  `GOODWILL_FORGIVE`), Noise (Tuesday on: what she heard, a mark at `NOISE_SOON`, gold under it, danger crimson past it, blinking crimson
+  and gold twice a second when full; N2, #446). Labels at x 8, values from x 48, bars 76 wide, numbers right-aligned at x 139. The card's
+  top: 333 on Monday (two rows), 323 Tuesday, 313 from Wednesday, so the note is 51, 41 and 31 tall. **Asleep** the Noise row becomes
+  **Waking** in its place (a lilac bar, a mark at `WAKE_TEXT`, the number; the `wake` tooltip) and her note reads ASLEEP: "She is asleep.
+  Loud things can wake her.", past the mark (warn) "She is stirring. Keep it down."; on Monday, when nothing can wake her, there is no
+  Waking row and the note reads "She is asleep. A quiet hour." (#489). The old pre-emptive buttons' slot (y 310) is gone: it had been
+  empty since #57. Every row's hit covers the whole row. **The ear** (#452, `claude/loot-night-noise.md` §3b) sits on the Noise row at x 30, between the label and the bar: 0 to 3
   waves for how well she hears you right now (`earLevel` in `systems/noise.ts`, on the hearing multiplier the bar uses; `EAR_LEVELS` 0.6 and 1.5: 0 at m 0, 1 under 0.6, 2 under 1.5, else 3), lilac waves,
   crimson at 3, at 0 the ear alone with a lilac line across it; blank asleep; its own tooltip ("How well she hears you"). The ear's own colour is `EAR_COLOR`: lilac (Paweł's pick, 2026-12-18; plum, the spec's, vanishes on the stats' plum; beige was the alternative). At 1 and 2 waves the ear and the waves are both lilac; at 0 the strike is lilac on a lilac ear, so only its ends outside the outline show. Past the mark her note says SHE HEARD YOU "She'll come to
   check when she's done." (under a calm: "She heard you. She's busy for now."); full, on her way, SHE HEARD THAT "She dropped
   everything. She is coming." in place of the footsteps.
   Her windows grow from there: a chat question from y 270 with your three answers as moon pills (pink when pointed
   at); the snack run (SNACK RUN, the seconds, Take the plate) and the cuddle ask (CUDDLE, Come here, One sec, babe)
-  as her window with pink answers. Asleep, her window says ASLEEP with the waking meter (lilac, a mark at
-  `WAKE_TEXT` "texts you", "gets up" at its end). `python3 test/her.py` shoots the states next to the stills.
+  as her window with pink answers; her answers' window grows up from 2 px above the stats card (so from Wednesday it covers about 18 px
+  more of the webcam than the old fixed 329). **Rejected:** fixed slots across nights (#46; they left holes on the early nights).
+  `python3 test/scripts/stage_stills.py` shoots every stage at x2 (test/shots/stages/).
 
 **Tooltips** are written for a player who has never played an RPG (#222): a title (the thing's name), then what
 clicking it does, what it costs (time on the night's clock, gold, Souls, Noise) and what that means, one short line

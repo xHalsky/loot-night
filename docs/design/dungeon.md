@@ -441,6 +441,15 @@ cooldown: the picture in grayscale at full value under the dark sweep and its se
 with its glow only when it is ready; charging, the frame, crest and tab are copper and the picture grey under the
 sweep; locked (the tree's nodes still missing) or not usable between fights, the whole slot, crest and tab included,
 is dim grey with the lock and the count of missing nodes, so at the start of the game it no longer stands out.
+**A slot that comes on a later night is an empty socket** (stage layouts #488, 0.346.0; Paweł 2026-12-18 19:14; spec
+`claude/loot-night-stage-layouts.md` §4): the other heroes' six slots on Monday, and Dutch's 2 and 3 on Monday (the tree is Tuesday's,
+so nothing could open his locks that night). The bar's layout never changes (four groups at x 6, 88, 170, 252, 76 px each). The socket
+is the slot's 15 x 18 well in the leather, darker inside (0.09 with the grain), the broken halo pressed into it as a 9 x 9 ring broken at
+the upper right in the leather's own tone (0.4) with a dark lip under it: no key tab, frame, hover, hit, tooltip or click, and its key
+does nothing, not even a refusal (`slotSocket` in `systems/battle.ts`). A downed hero's socket stays a socket. A lock is only for what
+can be opened tonight. Rejected: the packed, centred groups (19:14); O3's not drawing the slots (bare leather where they belong).
+The desk keyboard keeps a key that does nothing tonight a plain key until its night (Dutch's 2 and 3 before the tree, the others' rows
+before their keys, G before Goblin Fuel, H before the headset as before).
 **Why real greys** (#126; Paweł: the knight's skills are blue-ish and the locked ones looked the same colour): the
 first version used Moonwell's stone ramp, which is night blue like the knight's steel, so a knight skill read the same
 usable or not. Moonwell has no neutral grey, so the skill bar has six of its own (`#1c1c1c` to `#aeaeae`), UI-only

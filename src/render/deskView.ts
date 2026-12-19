@@ -67,6 +67,16 @@ function deskPhone0(n: ReturnType<typeof N>, it: ReturnType<typeof N>['interrupt
   return { phone: 'off' };
 }
 
+/** The desk keys that do nothing tonight (stage layouts §5): they stay plain keys until their night. Dutch's 2 and 3 before the tree,
+ *  the other heroes' rows before their keys, G before Goblin Fuel (H is the YOU card's headset, as before). */
+export function deadKeys(): string[] {
+  const out: string[] = [];
+  if (!on('tree')) out.push('2', '3');
+  if (!on('partyKeys')) out.push('Q', 'W', 'E', 'A', 'S', 'D', 'Z', 'X', 'C');
+  if (!on('fuel')) out.push('G');
+  return out;
+}
+
 export function deskView(phoneHover = false) {
   const n = N(), g = S.g;
   // Windows-style attention flash: the game wants you back (the party in trouble while you are away)
@@ -79,7 +89,7 @@ export function deskView(phoneHover = false) {
   const canDrink = fuel && g.monsters > 0 && !n.game && !n.pre;
   const ph = deskPhone();
   const hn = tutHint();   // skills' hint (#302): the desk keyboard's 1 blinks with skill slot 1
-  return { hintKey: hn && hn.id === 'skills' && hn.shown && hn.on ? '1' : null,
+  return { hintKey: hn && hn.id === 'skills' && hn.shown && hn.on ? '1' : null, deadKeys: deadKeys(),
     screen: n.monitor === 'excel' ? 'excel' : 'rpg', noExcel: excelLocked(), feedOff: feedHidden() || undefined,   // the first Monday's allowance: Excel's button isn't on the taskbar yet (#272)
     clock: fmtClock(n.clock), cash: Math.floor(g.cash), witching: isWitching(), sleepOk: n.clock >= T.EARLIEST_SLEEP, flash, blink: blinkLit(), music: musicOn(), xlFull: q4SheetFull(), lootHold: lootHoldView(),
     you: { tired: on('tired'), zone: on('headset'), fuel },   // the YOU card shows what is in tonight (#56)
