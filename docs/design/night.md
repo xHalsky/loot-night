@@ -307,7 +307,7 @@ end card.
 | 30+ | Yawns blur the desk for 2 s, every `YAWN_EVERY_SEC` |
 | 50+ | Microsleeps every 30 to 50 s: eyelids drift shut over 1.6 s, an almond closing from top and bottom, warm where the light comes through them, the view greying toward them. Any click or key snaps them open (that input does nothing else). Fully shut = dark with one faint seam, "zzz..." and "click or press any key", until you react; you can miss her shadow. |
 | 70+ | Sluggish: phone timers 15% shorter, Flow builds 25% slower |
-| 90+ | Wrecked (threshold exists; extra effect not built) |
+| 90+ | Wrecked: microsleeps come twice as often (`WRECKED_MICRO_MULT` 2; F3, #485). Tiredness never brings her to the door (the old +0.15 on her door rolls is gone; Paweł 2026-12-18 15:44) |
 
 Goblin Fuel sets Tiredness to 0 and blocks microsleeps while its rush lasts; its crash brings Tiredness back (see [fuel-rush.md](fuel-rush.md)).
 

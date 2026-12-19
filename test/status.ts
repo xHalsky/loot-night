@@ -64,7 +64,7 @@ for (const [name, group, set] of ENTRIES) {
 // Tired below 30 shows nothing; Monday (no tiredness) never
 clear(); n.tired = T.TIRED_YAWN - 1; ok(!titles().some(t => t.startsWith('Tired')), 'Tired under 30: no icon');
 clear(); n.tired = 95; ok(statusList().find(e => e.tip.startsWith('Tired'))!.bad === true, 'Tired: crimson at every stage');
-ok(statusList().find(e => e.tip.startsWith('Tired'))!.tip.includes('She comes to the door more often.'), 'Tired 90+: her door line');
+ok(statusList().find(e => e.tip.startsWith('Tired'))!.tip.includes('Your eyes close more often.') && !statusList().find(e => e.tip.startsWith('Tired'))!.tip.includes('door'), 'Tired 90+: your eyes close more often, nothing about her door (F3)');
 clear(); n.tired = 55; { const t = statusList().find(e => e.tip.startsWith('Tired'))!.tip; ok(t.includes(`At ${T.TIRED_SLUGGISH}:`) && !t.includes('door more often.\n'), 'Tired 55: what applies now, then the next step at 70'); }
 
 // the order is fixed by kind: AOJ first, then real life, whatever started first

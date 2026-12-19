@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.348.0 (2026-12-19)
+
+Goblin Fuel as a rush, F3: Tiredness stops calling her, and the break makes no Noise (#485; spec `claude/loot-night-fuel-rush.md` §3,
+§5.0). Gameplay. **Paweł decided** (2026-12-18 15:44): Tiredness never brings her to the door; **(15:54)** at 90+ microsleeps come twice as
+often; **(15:57)** the break makes no Noise (spills, coughs, clanks): the drink never brings her by any path.
+- Her door rolls lose the Tired 90+ term (+0.15 a roll in `apartment.ts`). At Tired 90+ (`TIRED_WRECKED`) the microsleeps' countdown runs
+  at `WRECKED_MICRO_MULT` (2). The Tired tooltip's 90+ line is "Your eyes close more often." (the next-step line follows).
+- Opening the can, a cough and the toss's clanks add no Noise and wake nothing; their sounds still play. `MONSTER_QUIET_NOISE`,
+  `MONSTER_COUGH_NOISE`, `MONSTER_CLANK_NOISE` are gone. The cough's line drops "(Noise)". SIP's Hush now has nothing to do (F4
+  replaces it with Extra fizz).
+- Seeded sims (good and idle, seeds 1 to 3, the 3-night runs): the same as 0.347.0 (nobody reaches Tired 90+ or drinks Monday to
+  Wednesday). The week (Monday to Sunday, both bots, seeds 1 to 3): 39 of 42 the same. Thursday's idle bot (up to dawn, Tired 90+): seed
+  1 her visits 9 to 8 (one peek fewer), the rest the same apart from the dice; seed 2 the same opening, then the night drifts: her
+  visits the same count (8), but this time she pulled the plug before dawn (ending unplugged, Mood 94 to 100; wipes 10 to 9). Friday's
+  good bot seed 1, the night of its one can: her waking bar's peak 73 to 71 (the can no longer adds Noise). Depth, Souls, catches,
+  stars and cans unchanged in every run.
+- Tests: `test/fuel.ts` (her door rolls with the same dice at Tired 0 and 100: the same 77 doors; the microsleep countdown x2 at 95;
+  the break adds no Noise awake and wakes nothing asleep); `test/status.ts` (the 90+ line); `test/trick.ts` (Hush has nothing left to
+  silence).
+
 ## 0.347.0 (2026-12-19)
 
 Stage layouts, the YOU card (#488, the audit's last hole; spec `claude/loot-night-stage-layouts.md` §5). View only. **Paweł decided**

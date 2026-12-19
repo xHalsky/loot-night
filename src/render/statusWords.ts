@@ -17,7 +17,7 @@ function tiredSteps(): [number, string, string][] {   // [from, what it does now
     [T.TIRED_MICROSLEEP, `Your eyes start to close: click or press any key to snap awake.${wake}`, 'your eyes start to close.'],
     [T.TIRED_SLUGGISH, `Your party's hits miss 1 in ${Math.round(1 / T.ECHO_DROWSY_MISS)}. Flow builds ${pc(1 - T.SLUGGISH_FLOW_MULT)} slower. Calls give you ${pc(1 - T.SLUGGISH_TIMER_MULT)} less time to answer.`,
       `your party misses more, Flow builds slower and calls give you less time.`],
-    [T.TIRED_WRECKED, 'She comes to the door more often.', 'she comes to the door more often.'],
+    [T.TIRED_WRECKED, 'Your eyes close more often.', 'your eyes close more often.'],   // F3 (#485): Tiredness never brings her to the door
   ];
 }
 

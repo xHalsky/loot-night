@@ -185,8 +185,8 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
     goToBed(); return null;
   }
   if (a.calm > 0 && !a.forceDoor) { pickActivity(); return null; }   // a pre-emptive action bought some quiet
-  let p = (T.DOOR_BASE_CHANCE + (moodZone(n.mood) === 'red' ? T.DOOR_RED_CHANCE : 0)) * vm;   // her own visit: no Noise term (#445)
-  if (n.tired >= T.TIRED_WRECKED) p += 0.15;
+  const p0 = (T.DOOR_BASE_CHANCE + (moodZone(n.mood) === 'red' ? T.DOOR_RED_CHANCE : 0)) * vm;   // her own visit: no Noise term (#445), no Tiredness term (F3, #485)
+  let p = p0;
   if (gap > maxGap || a.forceDoor) p = 1;
   if (gap < minGap) p = 0;          // even a forced visit waits for the minimum gap
   if (chance(p)) { a.forceDoor = false; a.doorFrom = a.room; a.room = 'hallway'; a.doorCause = 'own'; return 'door'; }

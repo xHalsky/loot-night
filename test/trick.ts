@@ -52,7 +52,7 @@ const night = () => { S.g = initialState(); S.g.day = 4; startNight(); /* Friday
 let n = night(); openMonster(); n.game!.kind === 'monster' && ((n.game as any).stage = 'drink');
 n.noise = 10; monsterCough(); const coughed = n.noise;
 n.noise = 10; trickTier(0); monsterCough(); monsterClank(1);
-ok(coughed > 10 && n.noise === 10, `SIP, Hush: a cough (${coughed - 10} Noise before) and a clank make none from then on`);
+ok(coughed === 10 && n.noise === 10, `F3 (#485): a cough and a clank make no Noise, Hush or not (${coughed - 10} before Hush)`);
 n = night(); n.visit.nextAt = 1e9; n.apt.activity = 'tv';
 triggerVisitNow('peek'); const t0 = n.visit.t;
 n = night(); n.visit.nextAt = 1e9; n.apt.activity = 'tv'; trickTier(1);

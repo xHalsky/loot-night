@@ -40,7 +40,7 @@ are in "As built" at the end. The game as it is now: [desk.md](desk.md), The sta
   5. Real-life states that change the fight, her or the loot have no icon here, and some have no explanation anywhere:
      - Tired 70+ (`TIRED_SLUGGISH`): hero hits miss 10% (`ECHO_DROWSY_MISS`), Flow builds 25% slower (`SLUGGISH_FLOW_MULT`), interrupt
        timers 15% shorter (`SLUGGISH_TIMER_MULT`). The YOU card's tooltip only says "misses more and you react slower".
-     - Tired 90+ (`TIRED_WRECKED`): her door visits come more often (+0.15 on each roll, `apartment.ts`). Not said anywhere.
+     - Tired 90+ (`TIRED_WRECKED`): her door visits come more often (+0.15 on each roll, `apartment.ts`). Not said anywhere. (Gone in F3, #485, 0.348.0: Tiredness never calls her.)
      - Zone: its bonus works only when full (`n.zone >= 1`).
      - Sharp ears and Wired (the Trick pour, #399): no indicator.
 
@@ -115,7 +115,7 @@ Drafts (the builder fixes the numbers and the facts):
 | Blood Frenzy | "Each recent kill: the party deals 10% more damage. Up to 5." "The oldest fades in 2 s." |
 | Zone, filling | "Fills while you wear the headset. Full in 12 s." "When full: Flow builds 25% faster and your drops get better." "The catch: you can barely hear her." |
 | Zone, full | "Flow builds 25% faster and your drops get better." "The catch: you can barely hear her. Take the headset off (H) and it empties." |
-| Tired | Title "Tired 72". Then only what applies now, then the next step: 30+ "You yawn now and then." 50+ "Your eyes start to close: click or press any key to snap awake." 70+ "The party misses more often. Flow builds slower. You get less time to answer her and the phone." 90+ "She comes to the door more often." Next: "At 90: she comes to the door more often." Last: "Goblin Fuel brings it down." |
+| Tired | Title "Tired 72". Then only what applies now, then the next step: 30+ "You yawn now and then." 50+ "Your eyes start to close: click or press any key to snap awake." 70+ "The party misses more often. Flow builds slower. You get less time to answer her and the phone." 90+ "Your eyes close more often." Next: "At 90: your eyes close more often." Last: "A Goblin Fuel sets it to 0. The crash brings some back." (F2, F3: Tiredness never calls her) |
 | Sharp ears | "You hear her footsteps sooner and louder." |
 | Wired | "No microsleeps for the rest of the night." |
 | Witching Hour | The desk's own witching tooltip, plus "Until dawn." |

@@ -5,7 +5,6 @@ import { toastAs } from '../core/fx';
 const toast = toastAs('YOU');   // feed tag (#49)
 import { sfx } from '../ui/audio';
 import { placeDropped, trimPile, nextPileId, type PileCan } from './pile';
-import { noiseAdd } from './noise';
 import { fuelDrank, fuelFaintNext } from './fuel';
 import { endNight } from './night';
 
@@ -38,7 +37,6 @@ export function monsterOpenCan() {
   const g = G();
   if (!g || g.stage !== 'open') return;
   const n = N();
-  noiseAdd(T.MONSTER_QUIET_NOISE, 'can');
   g.opened = true; S.g.monsters--;
   g.stage = 'drink'; g.feedback = '';
 }
@@ -48,8 +46,7 @@ export function monsterCough() {
   const g = G();
   if (!g) return;
   const n = N();
-  if (!g.hush) noiseAdd(T.MONSTER_COUGH_NOISE, 'cough');   // Hush (#399): no Noise from here on this break
-  g.feedback = g.hush ? '*cough cough* Too fast!' : '*cough cough* Too fast! (Noise)';
+  g.feedback = '*cough cough* Too fast!';   // F3 (#485, Paweł 12-18 15:57): the break makes no Noise; the cough's sound still plays
   sfx.bad();
 }
 
@@ -76,12 +73,8 @@ function faint() {
   endNight('sleep', true);
 }
 
-/** A thrown can hit something hard (Noise for loud bounces). */
-export function monsterClank(power: number) {
-  const n = N();
-  if (G()?.hush) return;   // Hush (#399)
-  if (power > 0.5) noiseAdd(T.MONSTER_CLANK_NOISE * power, 'can');
-}
+/** A thrown can hit something hard. F3 (#485, Paweł 12-18 15:57): no Noise; the clank's sound still plays (the toss's own). */
+export function monsterClank(_power: number) { /* nothing reaches her */ }
 
 /** The Trick pour reached tier k (0 SIP to 3 GOBLIN MODE): its bonus, real life only (#399; never RPG loot or gold, never the boost
  *  or the crash). SIP Hush: this break's coughs and clanks make no Noise from now. GULP Sharp ears: her footsteps come TRICK_EARS_EARLY s

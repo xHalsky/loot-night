@@ -18,7 +18,7 @@ its night.
 
 | Meter | Rises from | Falls | Matters |
 |---|---|---|---|
-| Noise 0 to 100 | Every hero action `NOISE_ACTION`, crit, skill cast, level-up, boss kill, Treasure Vault, dog whining, Goblin Fuel coughs and clanks | `NOISE_DECAY_PER_SEC` | Brings her sooner, scaled by how far she is ([her.md](her.md)); wakes her after midnight |
+| Noise 0 to 100 | Every hero action `NOISE_ACTION`, crit, skill cast, level-up, boss kill, Treasure Vault, dog whining (never the Goblin Fuel break: F3, #485) | `NOISE_DECAY_PER_SEC` | Brings her sooner, scaled by how far she is ([her.md](her.md)); wakes her after midnight |
 | Tired | See [night.md](night.md) | Goblin Fuel | Yawns, microsleeps, sluggish |
 
 ### The phone
@@ -370,7 +370,8 @@ step, the jingle 0 ms from the contact on the audio clock.
    lid; at rest the low camera squashes it to a sliver, so it gets a blinking gold rim). Press on the can's top third or
    up to `MONSTER_TAB_ZONE_PX` above it and drag up about `MONSTER_TAB_PULL_PX`: it creaks, then the seal pops:
    "psssht", acid fizz out of the mouth.
-   Noise +`MONSTER_QUIET_NOISE`, one can used.
+   One can used. **The break makes no Noise** (F3, #485, Paweł 2026-12-18 15:57: the drink never brings her by any path): the
+   opening, the coughs and the toss's clanks still sound for you, but nothing reaches her, awake or asleep.
 4. **Drink** (a liquid-physics puzzle, close on him from his left, level with his glasses; the monitor at the far left
    with the game on its glass, the moonlit blinds behind him). **0.281.0 (#398):** he leans back in the chair
    (`MONSTER_LEAN`) and tips his head far back (`MONSTER_HEAD_TILT`), his face nearly straight up; no lips: his lower jaw
@@ -419,8 +420,8 @@ step, the jingle 0 ms from the contact on the audio clock.
    - **Rejected:** each caught drop sliding to the throat with a rivulet (0.289.0): inside the mouth it read as a string, not liquid in a cup.
    - **Rejected:** the pool filling the whole gap from lip to lip (0.294.0 and 0.295.0).
    He swallows only `MONSTER_SWALLOW` (8) drops a second and his mouth holds
-   `MONSTER_MOUTH_CAP` (8) (0.297.0, #416: 8, was 3.5 at 0.295.0 and 30 before; the cap was 14): pour faster and it fills to the brim and runs down his chin; enough of that at once is a cough (spray, Noise
-   +`MONSTER_COUGH_NOISE`). His cheeks puff as his mouth fills ("mmf!"). **He gulps a mouthful at a time** (0.286.0, #404):
+   `MONSTER_MOUTH_CAP` (8) (0.297.0, #416: 8, was 3.5 at 0.295.0 and 30 before; the cap was 14): pour faster and it fills to the brim and runs down his chin; enough of that at once is a cough (spray; no Noise
+   since F3). His cheeks puff as his mouth fills ("mmf!"). **He gulps a mouthful at a time** (0.286.0, #404):
    each `MONSTER_GULP_MOUTHFUL` (6) drops swallowed is a gulp (at most one every 0.75 s; about every 0.96 s on a careful pour), or
    what is left in his mouth once nothing has come in for `MONSTER_GULP_FLUSH_SEC`; the level in his mouth is what shows how fast it
    fills him (0.295.0: the gulps keep one tempo; at 0.286.0's numbers they sped up as it filled). On each gulp a lump

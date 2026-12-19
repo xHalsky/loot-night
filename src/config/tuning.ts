@@ -79,6 +79,7 @@ export const T = {
   TIRED_YAWN: 30, TIRED_MICROSLEEP: 50, TIRED_SLUGGISH: 70, TIRED_WRECKED: 90,
   YAWN_EVERY_SEC: 60, YAWN_SEC: 2,
   MICROSLEEP_EVERY_SEC: [30, 50] as [number, number],
+  WRECKED_MICRO_MULT: 2,          // F3 (#485, Paweł 12-18 15:54): at Tired 90+ (TIRED_WRECKED) microsleeps come this many times as often
   MICROSLEEP_CLOSE_SEC: 1.6,      // eyelids drift shut over this long; any click or key snaps them open
   SLUGGISH_TIMER_MULT: 0.85, SLUGGISH_FLOW_MULT: 0.75,
 
@@ -198,9 +199,6 @@ export const T = {
   PILE_ROLL_SEC: [0.5, 1.5] as [number, number], PILE_ROLL_CM_PER_SEC: 90, PILE_ROCK_SEC: 0.3, PILE_RISE_SEC: 0.22, PILE_TIP_SEC: 0.2,
   PILE_ODDS: { stand: 0.14, leanBin: 0.3, leanCan: 0.35, cross: 0.35 },
   PILE_STAIN_CHANCE: 0.3, PILE_STAIN_CM: [4, 8] as [number, number],
-  MONSTER_COUGH_NOISE: 6,
-  MONSTER_QUIET_NOISE: 3,         // the click + psst of opening
-  MONSTER_CLANK_NOISE: 4,         // a hard bounce of a thrown can
   MONSTER_SWISH_FLOW: 0.15,       // clean bin shot: a little Flow
   // Phone declines: costs less than ignoring, more than answering
   MOM_DECLINE_MOOD: 3, MOM_CALLBACK_SEC: [40, 60] as [number, number],

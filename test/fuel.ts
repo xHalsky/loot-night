@@ -5,12 +5,13 @@
 (globalThis as any).localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 (globalThis as any).performance ??= { now: () => Date.now() };
 import { T } from '../src/config/tuning';
+import { updateApartment } from '../src/systems/apartment';
+import { openMonster, monsterDrawerOpen, monsterPlaced, monsterOpenCan, monsterCough, monsterClank } from '../src/systems/monster';
 import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { fuel, fuelDrank, fuelRoomLeft, inRush, inCrash, fuelAttackMult, fuelCdRate, billMult, setRushOnBosses, setRushAttackMult } from '../src/systems/fuel';
 import { roomDone } from '../src/systems/curios';
-import { openMonster } from '../src/systems/monster';
-import { speedMult } from '../src/systems/tired';
+import { speedMult, updateTired } from '../src/systems/tired';
 import { tickCooldowns } from '../src/systems/battle';
 import { step } from '../src/core/loop';
 import { travelToDungeon } from '../src/systems/dungeon';
@@ -84,5 +85,22 @@ setRushOnBosses(false);
   const x1 = fits(1), x2 = fits(2);
   ok(x1.length > 0 && x1.every(l => l === T.SWING_SEC), `no rush: every swing ${T.SWING_SEC} s (${x1.length})`);
   ok(x2.some(l => l < T.SWING_SEC), `x2: some swings shorter (shortest ${Math.min(...x2).toFixed(2)} s)`); }
+
+// F3 (#485): her door rolls have no Tiredness term: the same dice give the same doors at Tired 0 and 100
+{ const doors = (tired: number) => { let seed = 7; const keep = Math.random; Math.random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const m = night(2); m.tired = tired; const out: number[] = [];
+    for (let i = 0; i < 20000; i++) { m.tired = tired; m.threat += 0.1; const r = updateApartment(0.1); if (r === 'door') { out.push(i); m.apt.room = 'living'; m.apt.t = 30; } }
+    Math.random = keep; return out; };
+  const a = doors(0), b = doors(100); ok(a.length > 3 && JSON.stringify(a) === JSON.stringify(b), `her door rolls ignore Tiredness (${a.length} doors at 0, ${b.length} at 100, the same steps)`); }
+// F3: at Tired 90+ microsleeps come twice as often (the countdown runs at x2)
+{ const m = night(2); m.tired = 95; m.blink = { state: 'open', lid: 0, nextIn: 10 }; updateTired(1, 0); const w = 10 - m.blink.nextIn;
+  const k = night(2); k.tired = 60; k.blink = { state: 'open', lid: 0, nextIn: 10 }; updateTired(1, 0); const s = 10 - k.blink.nextIn;
+  ok(Math.abs(w - 2 * s) < 1e-6 && s > 0, `Tired 95: the microsleep countdown runs ${w.toFixed(2)} a second, Tired 60: ${s.toFixed(2)}`); }
+// F3: the break makes no Noise (opening, a cough, a clank), awake or asleep
+{ const m = night(2); S.g.monsters = 3; openMonster(); monsterDrawerOpen(); monsterPlaced(); const n0 = m.noise;
+  monsterOpenCan(); monsterCough(); monsterClank(1); monsterClank(0.9);
+  ok(m.noise === n0 && n0 === 0, `the break adds no Noise (${m.noise})`);
+  const z = night(4); z.apt.asleep = true; S.g.monsters = 3; openMonster(); monsterDrawerOpen(); monsterPlaced(); monsterOpenCan(); monsterCough(); monsterClank(1);
+  ok(z.apt.wake === 0, `asleep, it wakes nothing (${z.apt.wake})`); }
 
 if (fails) { console.log(`${fails} FAILED`); process.exit(1); } else console.log('PASS');
