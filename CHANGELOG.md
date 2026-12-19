@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.349.0 (2026-12-19)
+
+Goblin Fuel as a rush, F4: the Trick pour's tiers (#486; spec `claude/loot-night-fuel-rush.md` §5). **Paweł decided** (2026-12-18
+15:44): CHUG becomes Clean burn, Wired goes; **(15:57, my call approved)** SIP becomes Extra fizz, Hush goes.
+- SIP **Extra fizz:** this can's rush lasts `TRICK_SIP_ROOMS` (1) more room (on a pour of 60% or more; the pips show the longer rush).
+  GULP Sharp ears and GOBLIN MODE Lucky can as built. CHUG **Clean burn:** this can's bill (Tiredness and the crash) is skipped; the can
+  still counts toward tonight's multiplier and the faint.
+- Hush (nothing left to silence since F3) and Wired go, with Wired's status-row icon and its line in the Tired tooltip. The end card's line
+  names the new bonuses: "TRICK POUR 18,240: CHUG. Extra fizz, Sharp ears, Clean burn."
+- Not changed: the break's steps, the pour, the Trick pour's scoring and callouts.
+- Seeded sims (the 3-night runs and the week): byte for byte the same as 0.348.0 (the bots don't score the Trick pour).
+- Tests: `test/trick.ts` (Extra fizz's rooms, Clean burn's skipped bill and counted can, no rush under 60%, Wired gone, the end card's
+  words); `test/status.ts` without Wired.
+
 ## 0.348.0 (2026-12-19)
 
 Goblin Fuel as a rush, F3: Tiredness stops calling her, and the break makes no Noise (#485; spec `claude/loot-night-fuel-rush.md` §3,

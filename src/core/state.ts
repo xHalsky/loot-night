@@ -191,7 +191,6 @@ export interface MonsterGame {
   opened: boolean; feedback: string;
   drunk: number;                         // share of the can that went down (set when it is empty)
   result: 'full' | 'half' | 'none' | null;
-  hush?: boolean;                        // #399, the Trick pour's SIP: from then on this break's coughs and clanks make no Noise
   clean?: boolean; fizz?: number;        // the Trick pour (F4): Clean burn skips this can's bill; Extra fizz adds rooms to its rush
   trick?: { score: number; tier: number; line: string };   // #399: the Trick pour's end (the end card's line)
 }
@@ -351,7 +350,6 @@ export interface Night {
   fuel?: { rush: number; crash: number; cans: number; billTired: number; billCrash: number };   // Goblin Fuel (F2, systems/fuel.ts): rooms left of the rush and the crash, cans tonight, the unpaid bill
   fainted?: boolean;             // the 4th can (F2): he fainted; the night ended as Sleep with dawn's debt
   sharpEars?: number;            // #399, the Trick pour's GULP: real s left of her footsteps coming earlier and louder
-  wired?: boolean;               // #399, the Trick pour's CHUG: no microsleep for the rest of the night
   cans: number;                  // empty cans in the bin
   bin: CanPose[];                // where they lie in the bin (tonight)
   log: { text: string; color: string; time: string; tag?: string }[];   // the feed (tag: YOU, LOOT, HER, PHONE, GAME, or a name)

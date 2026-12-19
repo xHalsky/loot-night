@@ -30,6 +30,8 @@ back sooner, for a number of **rooms** (the floor's pips). When the rush's last 
   the last rush ends. A can in a crash ends the crash and starts a rush; the unpaid crash joins the new bill. Under 60%: no rush and no
   bill, but the can counts tonight.
 - **The multiplier counts tonight's cans,** chained or not, and scales both parts of the bill. Three cans fill Tiredness by themselves.
+- **The Trick pour** (F4, #486): SIP Extra fizz adds `TRICK_SIP_ROOMS` (1) room to this can's rush; CHUG Clean burn skips this can's bill
+  and the can still counts. GULP Sharp ears and GOBLIN MODE Lucky can as built. Hush and Wired are gone.
 - **The 4th can:** "Your head hits the keyboard. Out cold." The night ends as Sleep, with the sleep debt of staying up to dawn
   (`SLEEP_DEBT_MAX`); unbanked loot is kept, as with Sleep. Warnings: after the 2nd can the Drink tooltip and the inspect window say
   "One more and the next bill is x4."; after the 3rd "A 4th can knocks you out. The night ends." and his thought "(My heart is doing a

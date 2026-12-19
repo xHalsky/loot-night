@@ -11,12 +11,12 @@ from playwright.async_api import async_playwright
 GO = "a=>{const [act, arg] = a.split('|'); const e=document.createElement('button'); e.dataset.act=act; if (arg != null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
 IDS = re.findall(r"^  (\w+): \{ form:", open('src/data/tutorial.ts').read(), re.M)
-CLEAR = "n.fuel={rush:0,crash:0,cans:0,billTired:0,billCrash:0};n.lastStand=0;n.taunt=0;n.ward=0;n.smoke=0;n.heist=0;n.sanctuary=0;n.frenzy=[];n.goodDog=0;n.guilt=0;n.sulk=0;n.headset=false;n.zone=0;n.tired=0;n.sharpEars=0;n.wired=false;n.partyBuffs=[];"
+CLEAR = "n.fuel={rush:0,crash:0,cans:0,billTired:0,billCrash:0};n.lastStand=0;n.taunt=0;n.ward=0;n.smoke=0;n.heist=0;n.sanctuary=0;n.frenzy=[];n.goodDog=0;n.guilt=0;n.sulk=0;n.headset=false;n.zone=0;n.tired=0;n.sharpEars=0;n.partyBuffs=[];"
 SETS = {
     3: ("n.taunt=3; n.ward=4; n.fuel={rush:3,crash:0,cans:1,billTired:0,billCrash:0};", 3),
     7: ("n.taunt=3; n.ward=4; n.smoke=2; n.heist=6; n.fuel={rush:3,crash:0,cans:1,billTired:0,billCrash:0}; n.headset=true; n.zone=0.6; n.tired=72;", 7),
     15: ("n.lastStand=4; n.taunt=3; n.ward=4; n.smoke=2; n.heist=6; n.sanctuary=3; n.frenzy=[1.2,2,2.8]; n.sulk=20;"
-         "n.fuel={rush:3,crash:0,cans:1,billTired:0,billCrash:0}; n.goodDog=30; n.guilt=10; n.headset=true; n.zone=1; n.tired=92; n.sharpEars=120; n.wired=true;", 15),   # RP10: Afterglow went with its card
+         "n.fuel={rush:3,crash:0,cans:1,billTired:0,billCrash:0}; n.goodDog=30; n.guilt=10; n.headset=true; n.zone=1; n.tired=92; n.sharpEars=120;", 15),   # RP10: Afterglow went with its card
 }
 BOSS = ("n.floor=5; n.phase='battle'; n.phaseT=0; n.reserve=[]; n.pack=null; n.floorLoot=[]; n.juice=[]; n.curio=null;"
         "n.enemies=[{uid:7, defId:'bailiff', name:'The Gaoler', hp:9000, maxHp:9000, atk:1, armor:5, speed:0, atb:-1e9, aliveSec:5, stunned:0, boss:true, flash:0, slot:5, acts:9, wind:1.6, windMax:3, smashN:4}];"

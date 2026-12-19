@@ -91,6 +91,7 @@ export const T = {
   RUSH_ROOMS: 5, RUSH_ROOMS_HALF: 3,   // the rush's rooms, a full pour (85%+ in you) / a half (60%+)
   RUSH_ATTACK_MULT: 2,                 // the party's auto-attack speed in the rush (the dev panel's slider moves it live, §2c)
   RUSH_ATTACK_RANGE: [1.25, 2] as [number, number],
+  TRICK_SIP_ROOMS: 1,                  // F4 (#486): the Trick pour's SIP, Extra fizz: this many more rooms of rush
   RUSH_ON_BOSSES: false,               // F2 (Paweł 12-19: a switch for the playtest): off, a boss fight pauses the rush and the crash
   RUSH_CD_MULT: 0.6,                   // skill cooldowns in the rush (they come back 1 / 0.6 as fast)
   CRASH_TIRED: 25, CRASH_ROOMS: 2,     // the bill when the rush ends: Tiredness and the crash's rooms, x the can's multiplier

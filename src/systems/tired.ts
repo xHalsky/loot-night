@@ -29,7 +29,7 @@ export function updateTired(dt: number, clockDelta: number) {
   // Microsleeps.
   const b = n.blink;
   if (b.state === 'open') {
-    if (n.tired >= T.TIRED_MICROSLEEP && !inRush() && !n.wired) {   // Wired (#399, the Trick pour's CHUG): none for the rest of the night
+    if (n.tired >= T.TIRED_MICROSLEEP && !inRush()) {
       b.nextIn -= dt * (n.tired >= T.TIRED_WRECKED ? T.WRECKED_MICRO_MULT : 1);   // F3 (#485): at 90+ they come twice as often
       if (b.nextIn <= 0) { b.state = 'closing'; b.lid = 0; }
     }

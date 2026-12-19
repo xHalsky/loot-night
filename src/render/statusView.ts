@@ -85,7 +85,6 @@ export function statusList(): StatusEntry[] {
   }
   if (on('tired') && n.tired >= T.TIRED_YAWN) rl.push({ icon: 'tired', label: String(Math.round(n.tired)), bad: true, tip: tip(...tiredLines()), group: 'rl' });
   if ((n.sharpEars ?? 0) > 0) timed(rl, 'ear', n.sharpEars!, T.TRICK_EARS_SEC, ['Sharp ears', `You hear her footsteps ${T.TRICK_EARS_EARLY} s sooner and louder.`]);
-  if (n.wired) rl.push({ icon: 'wired', label: 'night', tip: tip('Wired', 'No microsleeps for the rest of the night.', 'All night.'), group: 'rl' });
   if (isWitching()) rl.push({ icon: 'moon', label: 'dawn', tip: tip(...witchingLines(), 'Until dawn.'), group: 'rl' });
   return capStatus([...aoj, ...rl]);
 }

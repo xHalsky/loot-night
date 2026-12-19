@@ -11,7 +11,7 @@ const pc = (v: number) => `${Math.round(Math.abs(v) * 100)}%`;
 /** What each Tired step does, from the lowest (tired.ts: yawns, microsleeps; battle.ts: the drowsy miss; meters.ts: Flow;
  *  interrupts.ts: a call's time to answer; apartment.ts: her door rolls). */
 function tiredSteps(): [number, string, string][] {   // [from, what it does now, what it will do]
-  const n = N(), wake = n.wired ? ' Not tonight: you are wired.' : inRush() ? ' Not while the Goblin Fuel lasts.' : '';
+  const n = N(), wake = inRush() ? ' Not while the Goblin Fuel lasts.' : '';
   return [
     [T.TIRED_YAWN, 'You yawn now and then.', 'you start to yawn.'],
     [T.TIRED_MICROSLEEP, `Your eyes start to close: click or press any key to snap awake.${wake}`, 'your eyes start to close.'],

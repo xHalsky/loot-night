@@ -21,7 +21,7 @@ const T_ = T as any;
 
 function clear() {
   Object.assign(n, { fuel: { rush: 0, crash: 0, cans: 0, billTired: 0, billCrash: 0 }, lastStand: 0, taunt: 0, ward: 0, smoke: 0, heist: 0, sanctuary: 0, frenzy: [], goodDog: 0,
-    guilt: 0, sulk: 0, headset: false, zone: 0, tired: 0, sharpEars: 0, wired: false, partyBuffs: [], clock: 20 * 60 });
+    guilt: 0, sulk: 0, headset: false, zone: 0, tired: 0, sharpEars: 0, partyBuffs: [], clock: 20 * 60 });
   if (n.run) n.run.blessings = [];
 }
 const titles = () => statusList().map(e => e.tip.split('\n')[0]);
@@ -45,7 +45,6 @@ const ENTRIES: [string, 'aoj' | 'rl', () => void][] = [
   ['Zone', 'rl', () => { n.headset = true; n.zone = 0.3; }],
   ['Tired', 'rl', () => { n.tired = 72; }],
   ['Sharp ears', 'rl', () => { n.sharpEars = 100; }],
-  ['Wired', 'rl', () => { n.wired = true; }],
   ['Witching Hour', 'rl', () => { n.clock = T.WITCHING_FROM + 10; }],
 ];
 for (const [name, group, set] of ENTRIES) {
@@ -112,7 +111,7 @@ ok(desk.includes("case 'tired': return tip(...tiredLines());") && desk.includes(
   n.phase = 'mapChoice'; ok(!statusList().some(e => e.cond), 'on the floor map: no plaque');
   n.phase = 'descend'; ok(!statusList().some(e => e.cond), 'on the stair: no plaque');
   n.phase = 'battle'; n.location = 'town'; ok(!statusList().some(e => e.cond), 'in town: no plaque'); n.location = 'dungeon';
-  n.lastStand = 5; n.taunt = 3; n.ward = 3; n.smoke = 3; n.heist = 3; n.sanctuary = 3; n.goodDog = 5; n.guilt = 5; n.fuel = { rush: 3, crash: 0, cans: 1, billTired: 0, billCrash: 0 }; n.headset = true; n.wired = true;
+  n.lastStand = 5; n.taunt = 3; n.ward = 3; n.smoke = 3; n.heist = 3; n.sanctuary = 3; n.goodDog = 5; n.guilt = 5; n.fuel = { rush: 3, crash: 0, cans: 1, billTired: 0, billCrash: 0 }; n.headset = true;
   n.partyBuffs = [{ name: 'A', dmg: 0.1, t: 5, max: 9 }, { name: 'B', dmg: 0.1, t: 5, max: 9 }, { name: 'C', dmg: 0.1, t: 5, max: 9 }] as any;
   const L = statusList();
   ok(L.length === STATUS_CAP && L[0].cond === true && !!L[L.length - 1].more, `12 and more: the plaque stays first, "+N" folds the others (${L[L.length - 1].more})`);

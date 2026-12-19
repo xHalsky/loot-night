@@ -9,5 +9,5 @@ import { isWitching } from './affixes';
 export function realLifeStatusOn(): boolean {
   const n = N();
   return inRush() || inCrash() || n.goodDog > 0 || n.guilt > 0 || n.headset || (on('tired') && n.tired >= T.TIRED_YAWN)
-    || (n.sharpEars ?? 0) > 0 || !!n.wired || isWitching();
+    || (n.sharpEars ?? 0) > 0 || isWitching();
 }

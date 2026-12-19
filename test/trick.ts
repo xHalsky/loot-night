@@ -1,5 +1,5 @@
 // The Trick pour (#399): the score, the combo landing after TRICK_LAND_SEC off his mouth, a cough's bail, the height words, the 12
-// notches each popping its callout once and in order, and each tier's bonus in the rules (Hush, Sharp ears, Wired, Lucky can).
+// notches each popping its callout once and in order, and each tier's bonus in the rules (F4, #486: Extra fizz, Sharp ears, Clean burn, Lucky can).
 // Run: npx tsx test/trick.ts
 (globalThis as any).localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 (globalThis as any).performance ??= { now: () => Date.now() };
@@ -7,7 +7,7 @@ import { T } from '../src/config/tuning';
 import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { newTrick, trickCatch, trickTick, trickBail, trickLand, heightMult, notchAt, gaugeAt, trickLine, CALLOUTS } from '../src/systems/trick';
-import { openMonster, monsterCough, monsterClank, trickTier } from '../src/systems/monster';
+import { openMonster, monsterCough, monsterClank, trickTier, monsterDrank } from '../src/systems/monster';
 import { updateTired } from '../src/systems/tired';
 import { updateVisits, triggerVisitNow } from '../src/systems/visits';
 
@@ -44,15 +44,22 @@ ok(seen.join() === [...Array(12).keys()].join(), `the 12 notches pop in order, o
 ok(tiers.join() === '0,1,2,3' && s.tier === 4, 'the four tiers, each once');
 s = newTrick(); for (let i = 0; i < 3000; i++) trickCatch(s, 200, 0); trickLand(s);
 ok(s.calls.length === 12 && s.calls.every((k, i) => k === i), 'one landing past every notch still queues all 12, in order');
-ok(trickLine(s) === `TRICK POUR ${s.score.toLocaleString('en-US')}: GOBLIN MODE. Hush, Sharp ears, Wired, Lucky can.`, `the end card: "${trickLine(s)}"`);
-const s3 = newTrick(); s3.score = 18240; s3.tier = 3; ok(trickLine(s3) === 'TRICK POUR 18,240: CHUG. Hush, Sharp ears, Wired.', 'the spec\'s example line');
+ok(trickLine(s) === `TRICK POUR ${s.score.toLocaleString('en-US')}: GOBLIN MODE. Extra fizz, Sharp ears, Clean burn, Lucky can.`, `the end card: "${trickLine(s)}"`);
+const s3 = newTrick(); s3.score = 18240; s3.tier = 3; ok(trickLine(s3) === 'TRICK POUR 18,240: CHUG. Extra fizz, Sharp ears, Clean burn.', 'the spec\'s example line');
 
 // --- the bonuses (rules)
 const night = () => { S.g = initialState(); S.g.day = 4; startNight(); /* Friday: Goblin Fuel (O4) */ S.g.howto = false; const n = N(); n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.apt.lastVisitEnd = 1e9; S.g.monsters = 3; return n; };
 let n = night(); openMonster(); n.game!.kind === 'monster' && ((n.game as any).stage = 'drink');
 n.noise = 10; monsterCough(); const coughed = n.noise;
 n.noise = 10; trickTier(0); monsterCough(); monsterClank(1);
-ok(coughed === 10 && n.noise === 10, `F3 (#485): a cough and a clank make no Noise, Hush or not (${coughed - 10} before Hush)`);
+ok(coughed === 10 && n.noise === 10, `F3 (#485): a cough and a clank make no Noise (${coughed - 10})`);
+// F4 (#486): SIP, Extra fizz: this can's rush is TRICK_SIP_ROOMS longer; CHUG, Clean burn: no bill, the can still counts
+{ const m = night(); openMonster(); (m.game as any).stage = 'drink'; trickTier(0); monsterDrank(0.9); const f = (m as any).fuel;
+  ok(f.rush === T.RUSH_ROOMS + T.TRICK_SIP_ROOMS && f.billCrash === T.CRASH_ROOMS, `SIP, Extra fizz: ${f.rush} rooms of rush (full pour ${T.RUSH_ROOMS} + ${T.TRICK_SIP_ROOMS}), the bill as usual`);
+  const c = night(); openMonster(); (c.game as any).stage = 'drink'; trickTier(0); trickTier(1); trickTier(2); monsterDrank(0.9); const g = (c as any).fuel;
+  ok(g.cans === 1 && g.billTired === 0 && g.billCrash === 0 && g.rush === T.RUSH_ROOMS + T.TRICK_SIP_ROOMS, `CHUG, Clean burn: no bill (Tiredness +${g.billTired}, ${g.billCrash} rooms), the can counts (${g.cans})`);
+  const h = night(); openMonster(); (h.game as any).stage = 'drink'; trickTier(0); monsterDrank(0.4);
+  ok((h as any).fuel.rush === 0, 'Extra fizz on a pour under 60%: still no rush'); }
 n = night(); n.visit.nextAt = 1e9; n.apt.activity = 'tv';
 triggerVisitNow('peek'); const t0 = n.visit.t;
 n = night(); n.visit.nextAt = 1e9; n.apt.activity = 'tv'; trickTier(1);
@@ -60,8 +67,8 @@ triggerVisitNow('peek'); const t1 = n.visit.t;
 ok(Math.abs(t1 - t0 - T.TRICK_EARS_EARLY) < 1e-9, `GULP, Sharp ears: her footsteps start ${t1 - t0} s earlier`);
 for (let i = 0; i < 60 * 10; i++) updateVisits(1 / 60);
 ok(Math.abs((n.sharpEars ?? 0) - (T.TRICK_EARS_SEC - 10)) < 0.1, `...for ${T.TRICK_EARS_SEC} real s (${Math.round(n.sharpEars ?? 0)} left after 10)`);
-const sleepy = (wired: boolean) => { const m = night(); m.tired = 100; m.blink = { state: 'open', lid: 0, nextIn: 0.01 }; if (wired) trickTier(2); updateTired(0.1, 0); return m.blink.state; };
-ok(sleepy(false) === 'closing' && sleepy(true) === 'open', 'CHUG, Wired: no microsleep for the rest of the night');
+const sleepy = (chug: boolean) => { const m = night(); m.tired = 100; m.blink = { state: 'open', lid: 0, nextIn: 0.01 }; if (chug) { openMonster(); trickTier(2); } updateTired(0.1, 0); return m.blink.state; };
+ok(sleepy(false) === 'closing' && sleepy(true) === 'closing', 'CHUG: Wired is gone (microsleeps as usual)');
 n = night(); S.g.monsters = 3; trickTier(3); const one = S.g.monsters; S.g.monsters = T.MONSTER_DRAWER; trickTier(3);
 ok(one === 4 && S.g.monsters === T.MONSTER_DRAWER, 'GOBLIN MODE, Lucky can: a can drops into the drawer (not past its 8)');
 console.log(fails ? `\n${fails} FAILED` : '\nall Trick pour checks passed');

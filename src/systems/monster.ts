@@ -76,15 +76,15 @@ function faint() {
 /** A thrown can hit something hard. F3 (#485, Paweł 12-18 15:57): no Noise; the clank's sound still plays (the toss's own). */
 export function monsterClank(_power: number) { /* nothing reaches her */ }
 
-/** The Trick pour reached tier k (0 SIP to 3 GOBLIN MODE): its bonus, real life only (#399; never RPG loot or gold, never the boost
- *  or the crash). SIP Hush: this break's coughs and clanks make no Noise from now. GULP Sharp ears: her footsteps come TRICK_EARS_EARLY s
- *  earlier and TRICK_EARS_VOL louder for TRICK_EARS_SEC real s. CHUG Wired: no microsleep for the rest of the night. GOBLIN MODE Lucky
- *  can: a can drops into the drawer, if it has room. */
+/** The Trick pour reached tier k (0 SIP to 3 GOBLIN MODE): its bonus, real life only (#399; never RPG loot or gold). F4 (#486, spec §5):
+ *  SIP Extra fizz: this can's rush lasts TRICK_SIP_ROOMS more rooms. GULP Sharp ears: her footsteps come TRICK_EARS_EARLY s earlier and
+ *  TRICK_EARS_VOL louder for TRICK_EARS_SEC real s. CHUG Clean burn: this can's bill (Tiredness and the crash) is skipped; the can still
+ *  counts toward tonight's multiplier and the faint. GOBLIN MODE Lucky can: a can drops into the drawer, if it has room. */
 export function trickTier(k: number) {
   const n = N(), g = G();
-  if (k === 0 && g) g.hush = true;
+  if (k === 0 && g) g.fizz = T.TRICK_SIP_ROOMS;   // F4 (#486): SIP, Extra fizz: this can's rush lasts more rooms (Hush went: the break makes no Noise since F3)
   else if (k === 1) n.sharpEars = T.TRICK_EARS_SEC;
-  else if (k === 2) n.wired = true;
+  else if (k === 2 && g) g.clean = true;            // F4: CHUG, Clean burn: this can's bill is skipped; the can still counts (Wired went)
   else if (k === 3 && S.g.monsters < T.MONSTER_DRAWER) S.g.monsters++;
 }
 

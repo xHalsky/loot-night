@@ -162,7 +162,7 @@ const ICON = {
   can: ['...6666....', '..6MMMM6...', '..jjjjjj...', '..jklkkj...', '..jkllkj...', '..jklkkj...', '..jkklkj...', '..jklkkj...', '..jjjjjj...', '..666666...', '...........'],
   crash: ['....RR.....', '....RR.....', '....RR.....', '..RRRRRR...', '...RRRR....', '....RR.....', '...........', '..MMMMM....', '..M666M....', '..MMMMM....', '...........'],
   // the status row's icons (#430): placeholders Pawel redraws. AOJ: Smoke Bomb, Heist, Sanctuary, Blood Frenzy (Afterglow's went with its card, RP10);
-  // real life: Zone (the headset), Tired (a drooping eye), Sharp ears, Wired (a can with a bolt), the Witching Hour (a moon)
+  // real life: Zone (the headset), Tired (a drooping eye), Sharp ears, the Witching Hour (a moon); Wired's can went with F4 (#486)
   smoke: ['...........', '....444....', '..4455544..', '.455665554.', '.456MM6654.', '45566M66554', '45556665554', '.4455555444', '..444.4444.', '...........', '...........'],
   heist: ['....qq.....', '...q..q....', '....qq.....', '...rsssr...', '..rssttsr..', '.rsstOOtsr.', '.rstOYYOtr.', '.rsstOOtsr.', '.rssttttsr.', '..rrssssr..', '...rrrrr...'],
   sanctuary: ['.ttttttttt.', '.tssskssst.', '.tssskssst.', '.tskklkkst.', '.tssskssst.', '.tssskssst.', '..tssssst..', '..tssssst..', '...tssst...', '....tst....', '.....t.....'],
@@ -170,7 +170,6 @@ const ICON = {
   headset: ['...........', '...44444...', '..4.....4..', '.4.......4.', '.4.......4.', '33.......33', '3X3.....3X3', '3X3.....3X3', '333.....333', '...........', '...........'],
   tired: ['...........', '...........', '.......MMM.', '........M..', '..44444MMM.', '.444444444.', '44MMvvvMM44', '.4MMvvvMM4.', '..4MMMMM4..', '...44444...', '...........'],
   ear: ['...tttt....', '..tuuuut...', '.tus..sut..', '.tus.ss.t..', '.tus.s..t.Y', '.tuss.st..Y', '..tus.t..Y.', '..tus.t....', '...tut...Y.', '....t....Y.', '..........Y'],
-  wired: ['...6666....', '..6MMMM6...', '..jjjjjj...', '..jkkkOj...', '..jkkOkj...', '..jkOOOj...', '..jkkOkj...', '..jkOkkj...', '..jjjjjj...', '..666666...', '...........'],
   // #477: a full bag (a pouch tied with gold): a placeholder Pawel redraws
   bag: ['...........', '...uOOOu...', '....sss....', '..rtttttr..', '.rttuuuttr.', '.rttuttttr.', '.rtttttttr.', '.rtttttttr.', '.rrtttttrr.', '..rrrrrrr..', '...........'],
   moon: ['...........', '...YYYY....', '..YYY......', '.YYY.....X.', '.YY........', '.YY....X...', '.YY........', '.YYY.......', '..YYY...X..', '...YYYY....', '...........'],

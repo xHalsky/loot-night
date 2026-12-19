@@ -11,7 +11,7 @@ import { T } from '../config/tuning';
 // No drawing and no state of the game here: test/trick.ts runs it headless.
 
 export const TIER_NAMES = ['SIP', 'GULP', 'CHUG', 'GOBLIN'] as const;
-export const TIER_BONUS = ['Hush', 'Sharp ears', 'Wired', 'Lucky can'] as const;
+export const TIER_BONUS = ['Extra fizz', 'Sharp ears', 'Clean burn', 'Lucky can'] as const;   // F4 (#486): Hush and Wired went
 export const TIER_LINE = ['SIP: HUSH', 'GULP: SHARP EARS', 'CHUG: WIRED', 'GOBLIN MODE: A LUCKY CAN'] as const;
 /** Paweł's callouts (2026-12-11 13:21, 13:22), three a tier, in order. */
 export const CALLOUTS = ['GG!', 'EZ!', 'NOT BAD, NOOB!', 'QQ BITCHES!', 'SHEESH!', '360 NO SCOPE SIP!', 'HEADSHOT!', 'ABSOLUTE UNIT!', 'SHAKA BROOO!', 'GOBLIN GOD!', 'TOUCH GRASS? NEVER!', '100% GREED!!!'] as const;
@@ -62,7 +62,7 @@ export function trickTick(s: Trick, t: number, held: boolean, empty: boolean) {
 }
 /** A cough: the live combo is gone, the multiplier starts again. */
 export function trickBail(s: Trick) { if (s.live || s.caught) s.bails++; s.live = 0; s.caught = 0; s.mult = 1; }
-/** The end card's line: "TRICK POUR 18,240: CHUG. Hush, Sharp ears, Wired." ('' if nothing scored). */
+/** The end card's line: "TRICK POUR 18,240: CHUG. Extra fizz, Sharp ears, Clean burn." ('' if nothing scored). */
 export function trickLine(s: Trick) {
   if (!s.score) return '';
   const n = s.score.toLocaleString('en-US');

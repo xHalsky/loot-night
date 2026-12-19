@@ -479,9 +479,11 @@ step, the jingle 0 ms from the contact on the audio clock.
    where it hung, drifting outward and dimming `a4` then `a3` for 1.1 s, behind the live ones; one new at most every 0.35 s (a burst
    ripples in, none dropped); the stack's base at (112, 196). They pop silently (0.306.1, #429: no UI tick in the break). The tier bonuses' gold lines under the
    callouts are gone (Paweł, 2026-12-12): the end verdict names them. **Rejected:** a new callout replacing the last (0.282.0: too fast). A tier's
-   bonus comes when banked points reach it, real life only: SIP Hush (this break's coughs and clanks make no Noise from
-   then), GULP Sharp ears (her footsteps 2 s earlier and 1.5x louder for 3 real minutes), CHUG Wired (no microsleep for
-   the rest of the night), GOBLIN MODE Lucky can (a can into the drawer if it has room). The end card's line and a
+   bonus comes when banked points reach it, real life only (F4, #486, Paweł 2026-12-18 15:44 and 15:57): SIP Extra fizz (this can's rush lasts `TRICK_SIP_ROOMS` 1 more
+   room; the pips show it), GULP Sharp ears (her footsteps 2 s earlier and 1.5x louder for 3 real minutes), CHUG Clean burn (this
+   can's bill, Tiredness and the crash, is skipped; the can still counts toward tonight's multiplier and the faint), GOBLIN MODE
+   Lucky can (a can into the drawer if it has room). **Rejected:** Hush (the break makes no Noise since F3) and Wired (no microsleeps
+   for the night made a second can pointless). The end card's line and a
    toast: "TRICK POUR 18,240: CHUG. Hush, Sharp ears, Wired." In the drink's end verdict the line wraps inside the scene, clear of the
    glass (0.293.0, #412; `render/verdict.ts`): too long, it breaks after the score's sentence, then by words. Never RPG loot or gold; never the boost or the crash.
 5. **Toss**: from his chair, turned round, at the bin's depth (0.284.0, #401: the eye 85 cm up, 9 degrees down, f 330, so there is

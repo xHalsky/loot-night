@@ -10,12 +10,12 @@ MODES = (sys.argv[2] if len(sys.argv) > 2 else 'A,C,A2').split(',')
 OUT = os.path.join(os.path.dirname(__file__), '..', 'shots', 'status'); os.makedirs(OUT, exist_ok=True)
 GO = "([a,arg])=>{const e=document.createElement('button'); e.dataset.act=a; if(arg!=null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
-CLEAR = "n.boost=0;n.crash=0;n.lastStand=0;n.taunt=0;n.ward=0;n.smoke=0;n.heist=0;n.sanctuary=0;n.afterglow=null;n.frenzy=[];n.goodDog=0;n.guilt=0;n.sulk=0;n.headset=false;n.zone=0;n.tired=0;n.sharpEars=0;n.wired=false;n.partyBuffs=[];"
+CLEAR = "n.boost=0;n.crash=0;n.lastStand=0;n.taunt=0;n.ward=0;n.smoke=0;n.heist=0;n.sanctuary=0;n.afterglow=null;n.frenzy=[];n.goodDog=0;n.guilt=0;n.sulk=0;n.headset=false;n.zone=0;n.tired=0;n.sharpEars=0;n.partyBuffs=[];"
 SETS = {
     3: "n.taunt=3; n.ward=4; n.boost=40;",
     7: "n.taunt=3; n.ward=4; n.smoke=2; n.heist=6; n.boost=40; n.headset=true; n.zone=0.6; n.tired=72;",
     12: "n.lastStand=4; n.taunt=3; n.ward=4; n.smoke=2; n.heist=6; n.sanctuary=3; n.afterglow={t:3,dps:5}; n.frenzy=[1.2,2,2.8]; n.sulk=20;"
-        "n.boost=40; n.goodDog=30; n.guilt=10; n.headset=true; n.zone=1; n.tired=92; n.sharpEars=120; n.wired=true;",
+        "n.boost=40; n.goodDog=30; n.guilt=10; n.headset=true; n.zone=1; n.tired=92; n.sharpEars=120;",
     'aoj': "n.lastStand=4; n.taunt=3; n.ward=4; n.smoke=2; n.heist=6; n.sanctuary=3;",
     'rl': "n.boost=40; n.goodDog=30; n.headset=true; n.zone=0.4; n.tired=55; n.sharpEars=120;",
 }
