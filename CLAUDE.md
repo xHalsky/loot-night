@@ -67,6 +67,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/rooms.ts            # floors of rooms (#453): fights by act, elite never first, stops distinct, boss floors, the first floor, a card's feature
     python3 test/scripts/pips_stills.py  # the corner's room pips at x2 and x3 (test/shots/rooms/)
     python3 test/scripts/fuelpips_stills.py  # Goblin Fuel's rooms on the pips (F1, #483): the rush's acid frames, the crash's crimson, the "+N" carry, the dashed preview on the real Drink button, x2 and x3 (test/shots/fuelpips/)
+    npx tsx test/bashfirst.ts        # Bash first (B1, #492): Bash skill 1 from Monday, Taunt the unlock, the tree's branches, a 0.350.0 save loads with nothing moved, Rally Cry, the meet line and the wind-up's answer
+    KTRACK=1 npx tsx test/sim.ts good  # the Knight tracker (#377, rebuilt B1): each normal and boss encounter's first hero down, Taunt cast, cleared ("kenc" in the JSON)
     npx tsx test/fuel.ts             # Goblin Fuel's rush and bill (F2, #484): rooms tick in the dungeon only, chained bills add, the night's multiplier, the 4th can faints, a boss fight pauses it (RUSH_ON_BOSSES), swings fit the gap
     python3 test/scripts/fuelrush_stills.py  # the same fight with no rush, x1.5 and x2 (a GIF at x2), the status row's rush and crash tooltips at x2 and x3 (test/shots/fuelrush/)
     python3 test/scripts/fuelrush_gif.py  # the rush and the crash on screen (F5): a GIF at x2 of a fight with him in the webcam, stills rush_x2 and crash_x2 (test/shots/fuelrush/)

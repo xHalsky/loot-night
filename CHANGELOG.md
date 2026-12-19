@@ -3,6 +3,34 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.351.0 (2026-12-19)
+
+Bash first, B1: Bash is Dutch's skill 1, Taunt the tree's unlock (#492; spec `claude/loot-night-bash-first.md`). Gameplay.
+**Paweł decided** (2026-12-18 19:19, 19:21, 20:51; 2026-12-19 08:16; 21:36 "yes", shipping with the KEEP misses below): Taunt is
+boring as Dutch's first skill, and on Monday it's the only one a player has; Bash moves to slot 1 (key 1), Taunt becomes the tree's
+first unlock; Bash is a shield slam (the icon changes, not the animation, B2); the mock's feel is approved. **My calls (design chat),
+for Paweł's review:** the tree changes, the save migration, the teaching words, the balance targets and lever, the placeholder icon,
+the B1/B2 split. **Build calls, for Paweł's review:** the node ids stay by position (below).
+- **The slots:** Bash skill 1 (key 1, cooldown `BASH_CD` 8 now in tuning.ts), Taunt skill 2 (key 2). Dutch starts with Bash; Taunt
+  only through the unlock `s2` (same place, same cost), never on Monday. Taunt's own rules unchanged (`TAUNT_DR`).
+- **The tree:** the rule pairs follow their skill (Cleaving Bash and Concussion on skill 1's branch, need nothing; Hold the Line and
+  Thorns on the unlock's), the stats too (Crushing, Bulwark), the autocasts too (a1 Bash, a2 Taunt). Rally Cry is Taunt's card (slot 2);
+  the Last Lantern resets Taunt (slot 2).
+- **Saves:** node ids stay by position, so an old save needs no rewrite: its bought unlock now gives Taunt, and a rule or stat
+  bought on a branch reads that branch's new one (Cleaving Bash on r2a reads Hold the Line). Rejected: moving bought ids with their
+  skill (a Taunt rule would sit under an unbought unlock). `test/bashfirst.ts` loads a real 0.350.0 save (`test/fixtures/`).
+- **Teaching:** Bash's tooltip "Dutch slams his shield into the front enemy for {dmg}. It's Staggered (stunned) for a moment. It
+  also breaks a SMASH the boss is winding up." The `windup` step names the best answer owned with its key ("Press [1] before the bar
+  fills. Bash breaks it."; braced: Taunt [2], Ward [X]) and lights it. The Gaoler's meet line names only what the player owns
+  (Monday "Boss: The Gaoler. SMASH hits everyone. Bash breaks it."; Ward and Taunt added once owned).
+- **Balance (KEEP missed, accepted by Paweł):** the Gaoler for a fresh save is harder (Bash breaks one Smash, then he braces and the
+  next lands in full; Taunt caught every one): harness 1:on 53% -> 39% (band 85-92, already out before). C7 attempt 1 -> 1.5. K2 on
+  the no-skill row 40% -> 40%; Dutch first down in the good bot's falls 80% -> 51%. targets.py: A2, B2, B10, E2 (Saturday stars 2.5 ->
+  2.8) lost; A5, B3, E1, O1, O2 won. Seeded good Monday: depth 4,3,2 -> 4,4,4, Souls 137,116,38 -> 208,196,118. The lever (BASH_CD 5,
+  10, 12) moved none of it. Tables on #492.
+- `test/sim.ts` `KTRACK=1`: the #377 Knight tracker rebuilt (counting only). Found: #494 (an empty pool opens a dead pick, reachable
+  now that Dutch's Tuesday pool is one card).
+
 ## 0.350.0 (2026-12-19)
 
 Goblin Fuel as a rush, F5: the night and the look (#487; spec `claude/loot-night-fuel-rush.md` §4, §6). Gameplay. **Paweł decided**
