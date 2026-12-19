@@ -68,6 +68,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/pips_stills.py  # the corner's room pips at x2 and x3 (test/shots/rooms/)
     python3 test/scripts/fuelpips_stills.py  # Goblin Fuel's rooms on the pips (F1, #483): the rush's acid frames, the crash's crimson, the "+N" carry, the dashed preview on the real Drink button, x2 and x3 (test/shots/fuelpips/)
     npx tsx test/bashfirst.ts        # Bash first (B1, #492): Bash skill 1 from Monday, Taunt the unlock, the tree's branches, a 0.350.0 save loads with nothing moved, Rally Cry, the meet line and the wind-up's answer
+    python3 test/scripts/bash_gifs.py [hollow smash]  # Bash's feel (B2, #493) in Chrome: GIFs at x2 of Bash on a Hollow and breaking the Gaoler's Smash, real time and 1/4, every frame's pixels against the canvas palette, stills (test/shots/bash/)
     KTRACK=1 npx tsx test/sim.ts good  # the Knight tracker (#377, rebuilt B1): each normal and boss encounter's first hero down, Taunt cast, cleared ("kenc" in the JSON)
     npx tsx test/fuel.ts             # Goblin Fuel's rush and bill (F2, #484): rooms tick in the dungeon only, chained bills add, the night's multiplier, the 4th can faints, a boss fight pauses it (RUSH_ON_BOSSES), swings fit the gap
     python3 test/scripts/fuelrush_stills.py  # the same fight with no rush, x1.5 and x2 (a GIF at x2), the status row's rush and crash tooltips at x2 and x3 (test/shots/fuelrush/)

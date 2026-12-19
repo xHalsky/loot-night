@@ -148,7 +148,7 @@ const SKULL = ['.aaa.', 'aaaaa', 'a.a.a', 'aaaaa', '.a.a.'];
 const ARROW = ['a..', 'aa.', 'aaa', 'aa.', 'a..'];
 // ---------------------------------------------------------------- icons (11x11)
 const ICON = {
-  cleave: ['....vvvvv....', '...vvM53vv...', '.R.vM5553v...', '..RvM5t53vR..', '...vM5u53v...', '..RvM5s53vR..', '.RRvM5553vRR.', '.RWv65553vWR.', 'RWWvv653vvWWR', 'RW..v653v..WR', 'RW..vv6vv..WR', '.....vvv.....', '.............'],   // Bash (B2, #493): a heater shield driven up through the red arc (placeholder, Paweł draws the real one)
+  cleave: ['.......Mu..', '......M65..', '.M...M65...', 'M...M65....', 'M..M65.....', '.MM65......', '..65.......', '.su........', 'tqs........', 'qt.........', 't..........'],
   taunt: ['....RRR....', '...RRWRR...', '..3456666..', 'R.3vvvvvv.R', '.R345v566R.', 'R.345v566.R', '..2345566..', '...23455...', '...........', '...........', '...........'],
   shield: ['.ttttttttt.', '.tccdddcct.', '.tcdduddct.', '.tcduuudct.', '.tcdduddct.', '.tccdddcct.', '..tcccccq..', '..tqccccq..', '...tcccq...', '....tqt....', '.....t.....'],
   hellfire: ['.....u.....', '....uu.....', '...ttu..t..', '..tuuMt.t..', '..tuMMut...', '.stuMMMuts.', '.stuMMMuts.', 'rstuMMMutsr', 'rsstuuutssr', '.rssttttsr.', '..rrrsssr..'],
@@ -177,7 +177,7 @@ const ICON = {
 // skill icons 13x13, themed by class: knight = steel and blood, heavy; mage = arcane elements, glowing;
 // priest = gold, ivory and green light. Dark 1 px outline baked in so silhouettes read at a glance.
 const SKILL_ICON = {
-  cleave: ['M6v...vRRRvv.', '5M6v...vWRRRv', 'v5M6v...vvWRR', '.v5M6v....vRR', '..v5M6v...vWR', '...v5M6v..vRR', '....v5M6vvWRv', '....vv5M6RRv.', '...vOOv5MRv..', '....vOCOvv...', '.....vOsv....', '......vsrv...', '.......vOOv..'],
+  cleave: ['....vvvvv....', '...vvM53vv...', '.R.vM5553v...', '..RvM5t53vR..', '...vM5u53v...', '..RvM5s53vR..', '.RRvM5553vRR.', '.RWv65553vWR.', 'RWWvv653vvWWR', 'RW..v653v..WR', 'RW..vv6vv..WR', '.....vvv.....', '.............'],   // Bash (B2, #493): a heater shield driven up through the red arc (placeholder, Paweł draws the real one)
   taunt: ['....vRRRv....', '...vRRWRRv...', 'v.v3456666v.v', 'Rvv3456M66vvR', 'vRv3vvvvvvvRv', '.vR345v566Rv.', 'vRv345v566vRv', 'Rvv3455566vvR', 'v.v2345566v.v', '...v23455v...', '....vvvvv....', '.............', '.............'],
   shield: ['.vvvvvvvvvYvY', 'v5666666MvvYv', 'v5WWWWWW6vYvY', 'v5WWROWW6vv.v', 'v5WROOOW6v...', 'v5WWROWW6v...', 'v5WWWOWW6v...', 'v5WWWWWW6v...', 'v45WWWW65v...', '.v45WW65v....', '..v4556v.....', '...v45v......', '....vv.......'],
   hellfire: ['.....vRv..v..', '....vRCv.vRv.', '...vRCCvvRCv.', '..vRCOCvRCCv.', '.vRCOOCRCOCv.', '.vRCOYOCOOCRv', 'vRCOYYYOOYCRv', 'vRCOYMMYYOCRv', 'vRCOYMMMYOCRv', '.vRCOYYYOCRv.', '..vRCCOCCRv..', '...vRRRRRv...', '....vvvvv....'],

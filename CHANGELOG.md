@@ -3,6 +3,34 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.352.0 (2026-12-19)
+
+Bash first, B2: the cast's feel (#493; spec `claude/loot-night-bash-first.md`, the approved mock). View only: the seeded sims are
+byte for byte B1's (0.351.0). **Paweł decided** (as 0.351.0; 2026-12-19 08:16): the mock's feel is approved as drawn; Bash is a
+shield slam, the icon changes. **My calls (design chat), for Paweł's review:** the timings and sizes as the spec lists them, the
+placeholder icon. **Build calls, for Paweł's review:** below, marked.
+- **The cast** (`BASH_FX` in tuning.ts): from the press, Dutch steps 1 px back with the shield up (0.07 s), lunges 6 px (7 on a boss),
+  the shield 2 px ahead, no sword swing, and eases back. The rules still hit at the press; the picture lands at 0.12 s: until then
+  the target keeps its HP bar, its wind-up and its tags, its numbers wait, and the old Bash arc is gone.
+- **The contact:** a freeze of the battle's clock (0.06 s, 0.10 on a boss), the target moon white through it, a moon star then
+  pale steel, a dithered ring on a boss, steel sparks (never gold), umber dust, the shake (2 px over 0.25 s, 4 over 0.45 s), a 3 px
+  knock-back eased back while Staggered, the head a pixel back for 0.35 s, the HP chunk pale then draining. Reduced motion: no
+  freeze, no shake. Bash's press has no hit-stop of its own any more (its freeze is at the contact).
+- **A broken wind-up:** in the frozen frame a moon crack at the fill line and the name in moon; then 3 px shards fly and fall in
+  their crimson and dark, the letters fall, both fade through the dither over 0.6 s; the floor rings collapse over 0.12 s; the boss
+  stumbles 4 px; the Gaoler's ball flies off the whirl, bounces, lands with umber dust just short of its resting place, and he
+  drags it back at 2.4 s.
+- **Sound** (re-baked): `rpg_bash` whoosh under the lunge, the blow at 0.12 s with a short metal ring; `rpg_interrupt` an anvil clang
+  and shard ticks at 0.12 s, the ball's thud about 0.9 s later; the wind-up's own sound cuts at the contact, not the press.
+- **Icon:** a heater shield driven up through the red arc (placeholder, 13 x 13, the knight's tile).
+- **Build calls:** the star and sparks sit at the target's near edge, not the shield's (in the arena the lunged shield stops 13 px
+  short of the front enemy and over 100 px short of a boss; the mock had them touching). The ball falls in front of him once it is
+  below his head (it starts behind him on the whirl's far side). The shards and dust fade out through the dither as the spec says
+  (the mock's code faded them in).
+- #495: the shake's uncovered edge was `#000` (off the palette); now Moonwell's void. Found on the way: #496 (`test/sound.py`'s her
+  loops) and #497 (`test/juice.py`'s six casts) fail on 0.350.0 already, not fixed here.
+- `test/scripts/bash_gifs.py`: the GIFs (real time and 1/4) and the palette count; `docs/review/bash-first/`.
+
 ## 0.351.0 (2026-12-19)
 
 Bash first, B1: Bash is Dutch's skill 1, Taunt the tree's unlock (#492; spec `claude/loot-night-bash-first.md`). Gameplay.

@@ -301,7 +301,7 @@ function gaoler(cx, fy, t, o = {}) {
     else ball = [b0[0] + vx * t1 + vx * 0.5 * t2, floorY];
     const back = clamp((k - (o.dropEnd ?? 2.4) + 0.5) / 0.5); if (back > 0) ball = [lerp(ball[0], restBall[0], smoothQ(back)), lerp(ball[1], restBall[1], smoothQ(back))];
     fist = [F0[0] + 3 * Math.cos(phi), F0[1] + 1.5 * Math.sin(phi)]; liftK = 1 - smoothQ(clamp(k / 0.35)); dropRaise = liftK > 0;
-    chain = 'slack'; behind = ball[1] < Y - 50;   // over his back while it is high; in front of him on the floor (depth)
+    chain = 'slack'; behind = Math.sin(phi) < 0 && ball[1] < Y - 70;   // on the whirl's far side it starts over his back; it comes down in front of him (depth)
     if (k >= t1 && k < t1 + 0.5) EFX.ballLand = [b0[0] + vx * t1, floorY, k - t1];   // the landing: a thud's dust
   } else if (s > 0 || (o.strike != null && o.strike >= 1)) {             // the slam: over and down, accelerating
     const e = s ** 1.8, ss = smoothQ(s);

@@ -111,10 +111,31 @@ crimson flash held `HEAVY.flashSec` 0.12 s, a 2 px recoil away from the enemy ov
 party-wide hit, 2 for one hero, decaying over 0.3 s) and holds the impact frame 0.07 s (the battle's own clock stops; the rules run on);
 dust kicked along the floor at his feet. **Answered** (Taunt took it, Ward softened it): recoil and shake 1 px, no hit-stop, and the
 answer flares (the Ward's gold ring, a steel glint round Dutch). Hook and Shove do no damage: the ring, the dust and a 2 px shake. **A
-Bash that interrupts Smash:** its bar snaps into pieces that fall away and empty (0.45 s). Sound: `rpg_heavy` (a deep thud, the AOJ
+Bash that interrupts Smash:** see Bash's feel below. Sound: `rpg_heavy` (a deep thud, the AOJ
 synth) under Smash's and EXECUTE's own landing cues, muted with the game in Excel. The browser's reduced-motion setting turns off the
 shake and the hit-stop (the game has no motion setting of its own). The Abbot has no telegraphed move (his hits are normal hits), so
-nothing marks him. Their lights: each Penitent's candle and the Bellringer's and
+nothing marks him.
+**Bash's feel (B2, #493; the approved mock, `claude/loot-night-bash-first.md`; numbers `BASH_FX`).** Drawn only, from the press: the
+rules hit at once, the picture lands `contactSec` 0.12 s later. Press: the slot's flash as every skill's (#192; Bash has no press
+hit-stop of its own). Wind-up 0.07 s: Dutch 1 px back, the shield 1 px up. Lunge: 6 px (7 on a boss) in 0.05 s, the shield 2 px
+ahead of his body, no sword swing; held 0.08 s, eased back over 0.32 s. Until the contact the target keeps its HP, its wind-up bar
+and its tags, and its numbers wait. **Contact:** the battle's clock freezes 0.06 s (0.10 on a boss) and the area jolts; the target
+flashes moon white through the freeze and 0.05 s more; a moon star at its near edge at shield height (arms 5 px, 8 on a boss), then
+half size in pale steel; on a boss a dithered pale steel ring spreads from it; steel sparks (moon, pale steel, steel as they cool,
+never gold); umber dust at its feet fading through the dither; the shake decays from 2 px over 0.25 s (4 px over 0.45 s on a boss),
+whole px; the target is knocked 3 px back and eases back while Staggered, its head (the top fifth of the figure) a pixel back for
+0.35 s; its bar keeps the lost chunk pale 0.4 s, then drains 0.3 s; STAGGERED shows after the freeze. **Breaking a wind-up:** the
+skill shows its answer state as built; in the frozen frame the bar has a moon crack at its fill line and the cast's name turns moon;
+then the bar breaks into 3 px shards that fly and fall, keeping their crimson and dark track, and the name's letters fall, both
+fading through the dither over 0.6 s; the floor rings collapse over 0.12 s; the boss stumbles 4 px back (held 1.4 s, then eased);
+the Gaoler's ball flies off the whirl, bounces once and lands just short of its resting place (umber dust), and he drags it back at
+2.4 s. Sound (re-baked, AOJ chain): `rpg_bash` has the whoosh under the lunge and the blow at 0.12 s (crunch, thump, a short metal
+ring; 5% pitch jitter); `rpg_interrupt` a deep anvil clang and shard ticks at 0.12 s and the ball's thud about 0.9 s later; the
+wind-up's sound cuts off at the contact. Reduced motion: no freeze, no shake. Placeholder icon: a heater shield driven up through
+the red arc on the knight's steel tile. The contact is at the target's near edge, not the shield's: in the arena the lunged shield stops
+about 13 px short of the front enemy and over 100 px short of a boss, so a star at the shield would land in the air (the mock had
+them touching).
+Their lights: each Penitent's candle and the Bellringer's and
 the Abbot's candles, the Confessor's two lights, the Gravedigger's cage lantern, a crimson light at each flyer's
 heart or eye (stronger in the back lane, so they read where it is dimmed), the torn Hollows' heart-lens, the bell's
 cold light while it tolls. HP bars sit clear of each figure (`LOOK_BAR`: the bosses' over their heads and wings, a
