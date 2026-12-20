@@ -234,7 +234,6 @@ function tiParts(t) {
       const cx = sx + (ex - sx) * e, cy = sy + (ey - sy) * e - 34 * 4 * e * (1 - e), dx = Math.round(cx - ex), dy = Math.round(cy - ey), k = Math.min(1, u * 4);
       out[n] = (x, y) => (tiBay(x, y) < k ? [x + dx, y + dy] : null); }); }
   { const u = tiK(t, TI.badge), dx = Math.round((1 - tiBack(u)) * 190); out.badge = u <= 0 ? null : u >= 1 ? 'all' : (x, y) => [x + dx, y]; }
-  { const u = tiK(t, TI.text); out.studio = u <= 0 ? null : u >= 1 ? 'all' : (x, y) => (tiBay(x, y) < u ? [x, y] : null); }   // the studio's logo dissolves in with the words
   return out;
 }
 /** The intro's shake this frame: LOOT's letters landing. */
@@ -291,8 +290,8 @@ function drawTitleLive(o) {
     { const Hp = TITLE.parts.heap; titleText(D, 'PRE-ALPHA PLAYTEST', 320, Hp.y0 + Hp.h + 4, 'tiny', '#c7b18c', { align: 'c', ls: 2, k: tk }); }   // the build's stage, under the logo (Paweł, 12-11)
     titleText(D, 'BUILD v' + o.ver, 12, 344, 'tiny', '#39719d', { k: tk });
     titleText(D, 'Play with sound: her footsteps are your warning.', 320, 344, 'tiny', '#81c1c8', { align: 'c', k: tk });
-    // HALSKY LABS is the studio's logo now, a part of the picture (bottom right)   // its box's right edge at 628 holds the last letter's 2 px spacing (as the reference's CSS)
   }
+  if (tk > 0) titleCard(D, tk);   // the Halsky Labs card, top left (0.367.0): it dissolves in with the words, as the old badge did
   TITLE_FS = null;
   if (o.fs && tk > 0) titleFs(D, o.fs, tk);
   if (o.menu && it >= TI.end) titleMenu(D, o.menu, o.next || '');   // the menu window once the intro has landed (#426; PC-98, 0.366.0)
@@ -355,6 +354,16 @@ function titleMenu(D, m, caption) {
   tiCapText(D, 'Your saved game will be erased.', 320, 156 + U16_TOP, 'u16', '#f2efdc', { align: 'c' });
   tiCapText(D, 'This cannot be undone.', 320, 174 + U16_TOP, 'u16', '#d23c5a', { align: 'c' });
   for (const p of m.plates) tiRow(D, p, true);
+}
+/** The Halsky Labs card (0.367.0, claude/loot-night-halsky-mark.md): HALSKY_CARD (logos.js) at 1 x with its top-left pixel at
+ *  (5, 5), palette-exact, never scaled; k below 1 thins it by the Bayer (the intro's dissolve). The old badge was in the picture
+ *  (bottom right) and is gone from it. */
+const TITLE_CARD_AT = [5, 5], TITLE_CARD_RGB = {};
+for (const [ch, hex] of [['V', '#0a0814'], ['M', '#f2efdc'], ['B', '#c7b18c'], ['N', '#263160'], ['T', '#39719d']]) TITLE_CARD_RGB[ch] = TITLE_HEX(hex);
+function titleCard(D, k) {
+  const [X, Y] = TITLE_CARD_AT;
+  for (let y = 0; y < HALSKY_CARD.length; y++) { const r = HALSKY_CARD[y];
+    for (let x = 0; x < r.length; x++) { if (k < 1 && tiBay(X + x, Y + y) >= k) continue; const c = TITLE_CARD_RGB[r[x]], i = ((Y + y) * 640 + X + x) * 4; D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255; } }
 }
 /** The Fullscreen button (#229), top right, in the bottom row's parchment (gold when pointed at, the next action's
  *  colour): four corner marks, then the word and its key. Its box (grid px) is kept for the pointer. */

@@ -1,6 +1,6 @@
 // ===========================================================================
 // LOGOS: the Age of Judgment title logo and the two studio stings (Halsky Labs, Procrastination Studios).
-// Halsky Labs' mark is Paweł's logo as a two-tone bitmap (HALSKY_MARK); everything else is drawn.
+// Halsky Labs' mark is a framed card bitmap (HALSKY_CARD, 0.367.0); everything else is drawn.
 // Vector type is rasterised crisp at its native size (threshold, no anti-aliasing), then shaded by hand into the
 // palette: a chiselled bevel lit from the upper left, a metal gradient on the face, outlines and a drop shadow.
 // Everything here writes palette indices to the UI layer (putI), so it is exact; glows go into the lit scene.
@@ -145,97 +145,120 @@ function aojLogo(cx, cy, s, t, o = {}) {
   return { by, capTop: by - WM.cap, wordW: WM.tw, ringR: rc };
 }
 
-// Halsky Labs mark (tools: halsky_mark.py from Paweł's logo, docs/ref/halsky-labs-logo-source.png).
-// 75 x 88: . outside, r rim (moon), 0 dark (void), 1-9 lit (moon), the digit its brightness.
-const HALSKY_MARK = [
-  '......................................rrrr.................................',
-  '...................................rrrrrrrrrrr.............................',
-  '.................................rrrrrrrrrrrrrrrrr.........................',
-  '...............................rrrrrrr00000rrrrrrrrrr......................',
-  '.............................rrrrrr000000000000rrrrrrrrr...................',
-  '...........................rrrrrr000000000000000000rrrrrrr.................',
-  '..........................rrrrrr0000000000000000000000rrrrrr...............',
-  '........................rrrrr000000000450000000000000000rrrrr..............',
-  '......................rrrrrr000000340050540550450000000000rrrrr............',
-  '.....................rrrrr0000040000450065066060556550000000rrrr...........',
-  '....................rrrr0000000440400655005006506607600000000rrrrr.........',
-  '..................rrrrr000004400505500500050560506005500000000rrrrr........',
-  '.................rrrr0000000004055005500550000500550066500000000rrr........',
-  '................rrrr000000440040056067056005505000055005404000000rrr.......',
-  '...............rrrr0000000000004006677050055050450057600004000000rrrr......',
-  '...............rrr000000030044005006060055000505665087650555000000rrr......',
-  '..............rrrr000000003000003004066005550066006670676706400000rrrr.....',
-  '..............rrr00000034000400004505776000550606600670067005000000rrr.....',
-  '.............rrrr00000004550403400406087660660056660067770666040000rrrr....',
-  '.............rrr0000033000400400500500770678760607760670766005040000rrr....',
-  '.............rrr00000000000405055055056067880766070777777004660000005rrr...',
-  '............rrr000004003450450500650550067077066777770077706806650000rrr...',
-  '............rrr0000040000500666660006776066076007898707707788877000000rrr..',
-  '...........rrrr0000400300556060065560077067887668998777870607880660000rrr..',
-  '...........rrr00000000000056005500777887600770767870780066706076670000rrrr.',
-  '..........rrrr00000000000000405660777870777607807700698506055006700000rrrr.',
-  '..........rrr0000000330000000050767889877706677707777880066606606650000rrr.',
-  '.........rrr0000000000000000000060079888067070077707700550056060006400rrrr.',
-  '........rrrr00000000000000000000550780997077777607606760660050040600000rrr.',
-  '........rrr000000000000000000000005067788770077067700670656004005506400rrr.',
-  '.......rrrr000003000036500000000005060067988870770777777005500400056000rrrr',
-  '......rrrr0000040030048860560000040660068888870777777007660660655000540rrrr',
-  '......rrr00000055500000899990000056776500779877777070660600786705400500rrrr',
-  '.....rrrr00000005005400579970000478980000007707806660550056777700550000rrrr',
-  '.....rrr000000305055055005600030089980000000005770770055050078750054000rrrr',
-  '....rrrr000000456600550050065003688970000000000050605005006770065700400rrrr',
-  '...rrrr0000000006770606667760005998700000000000000505500466006677000400rrrr',
-  '...rrrr0000003407777067700600450997003000000000000056600560506607540000rrr.',
-  '..rrrrr0000000570087078760550568980054004400000003050054000550006055000rrr.',
-  '..rrrr0000003007778787007600500986050044076000000000576005400040500000rrrr.',
-  '.rrrrr0000000467880787670040579987660500078604750030077660005400550400rrrr.',
-  '.rrrr00000040060077780660040789980678705006899970000077076045066065000rrr..',
-  '.rrrr00000000056679987000005899960678760005078800000460050050055005000rrr..',
-  'rrrr00000000450078898700300689996006708656600005003005600045000056000rrrr..',
-  'rrrr00000000050060670640000579870400779987055004004005044000440004000rrr...',
-  'rrrr00000003004506006000000006060650689997777650660550050540004000000rrr...',
-  'rrr000000000004004004000000000006700699999999870787700400500005030000rrr...',
-  'rrr000000000300040540540000000004600799999999999999876000045045000000rrrr..',
-  'rrr0000000003004005000000000000000458999999999999998870440040004000000rrr..',
-  'rrr0000000000040030000000000000000068999999999999998876005500400000000rrrr.',
-  'rrr00000000000400000000000040000030679999999988999998060500045505600000rrr.',
-  'rrr00000000020000000000000000000457709999999988999986000550469999997000rrr.',
-  'rrr00000000030000000000000000004789989999999999999970550040689998765000rrrr',
-  'rrr00000000000000000003564000000699878999999889999970650000680050000000rrrr',
-  'rrr00000000040000000000067750000068807899998888999876005504005667000000rrrr',
-  'rrr00000000054000000000000660400007987770898988888006666600007999755000rrrr',
-  'rrr00000000300400000000000000400047980787798988887050050050039999876000rrr.',
-  'rrr00000000000404003400000000000000778997077899997050005064008987700000rrr.',
-  'rrr00000000040056000675000000030005007888770899997666404076007998870000rrr.',
-  'rrr0000000000305055006760550000030044077088870898006600557876899996000rrrr.',
-  'rrr0000000000000050400077886000000450077770777806600666069998999980000rrr..',
-  '.rr000000000000004000000578704000005667066060880054000509999999970000rrrr..',
-  '.rrr0000000030030000000000776500020066060066776000044006999999900000rrrr...',
-  '.rrr000000000030004000000460776500460776055006004400000799999900000rrrrr...',
-  '.rrr00000000000030040000005608876006606006005600065003578777700000rrrrr....',
-  '.rrr0000000000040404500460057780750060044004004400540079708800000rrrrr.....',
-  '.rrr000000000004050055056500507870550500050055005000009980000000rrrrr......',
-  '..rrr0000000000000560066005500067005040004005055000004600000000rrrrr.......',
-  '..rrr000000000004568777066600650750000000055005000000000000000rrrrr........',
-  '..rrr00000000000007878987076676000004043004004003000000000000rrrrr.........',
-  '..rrr000000000030000689870050005555040004004000000000000000rrrrrr..........',
-  '...rrr00000000000300000056005505605000003004000000000000rrrrrrrr...........',
-  '...rrr000000000000004000065050005000000000000000000000rrrrrrrr.............',
-  '...rrrr0000000000000000200550030000000000000000000000rrrrrrrr..............',
-  '....rrr000000000000000000400500000000000000000000000rrrrrrr................',
-  '....rrr00000000000000000000000000000000000000000000rrrrr...................',
-  '....rrrr000000000000000000000000000000000000000000rrrrr....................',
-  '.....rrrr000000000000000000000000000000000000000rrrrrr.....................',
-  '.....rrrrr000000000000000000000000000000000000rrrrrr.......................',
-  '......rrrrr0000000000000000000000000000000000rrrrrr........................',
-  '.......rrrrrr00000000000000000000000000000rrrrrrr..........................',
-  '........rrrrrr0000000000000000000000000rrrrrrrr............................',
-  '..........rrrrrr000000000000000000000rrrrrrrrr.............................',
-  '...........rrrrrrr000000000000rrrrrrrrrrrrrr...............................',
-  '.............rrrrrrrrrrrrrrrrrrrrrrrrrrrr..................................',
-  '...............rrrrrrrrrrrrrrrrrrrrrrr.....................................',
-  '.................rrrrrrrrrrrrrrrr..........................................',
-  '...................rrrrr...................................................'];
+// The Halsky Labs mark (0.367.0, Paweł 2026-12-20; claude/loot-night-halsky-mark.md, docs/ref/halsky-labs-mark.txt): one framed card,
+// 76 x 111, drawn at 1 x and never scaled. V void, M moon, B bone, N stone-2, T stone (Moonwell 32 only). Placeholder for Paweł's redraw.
+const HALSKY_CARD = [
+  'NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN',
+  'NVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVN',
+  'NVNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBMMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBBMMMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBBBVMMMVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBBMMMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBMMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBBMMMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBBMMMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBBMMMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBBMMMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBBMMMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBBMMMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVBBBBBBBBMMMMMMMMMVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVBBBBBBBBVMMMMMMMMMVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVBBBBBBBBMMMMMMMMMVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVBBVVVVVVVVVVVVVMMVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVBBVVVVVVVVVVVVVMMVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBBBMMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMBBMMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVMMMMMMMMVVVMVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVMVVVVVVVVVVMMVVVVVVVVMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVMVVVVVVVVVMMVVVMMMVVVVMMVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVMMMMMVVVMMVVMVVMMVVMMMMVVMMVVMMVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVMVVVVVVVVMVVMMVMMMMMMMVVMVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVMVVVVVVVMVVMMVMMMVMMVMMVVMVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVMVVVVMMVMMMMMVMMVMVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVMVVMMVMMMMMMVMMMMVVMVVMMVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVMVVVMMVMMMMMMVMVMMVMVTVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVMVVVVVVMMVVMMVMVVMVMVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVMVVVVVVMMVVVVMMMVVVMVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVMVVMMMVMMVVMVVVMMVVVMVVVVMVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVMVVMMMVMMMMMMMMVVMMVVMVVMVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVMVVMMVMMMMMMMMMMMVMMMVMVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVMVVVMMVVMVVMMMMMMMVMMVMVTVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVMVVVMMVVVVMMMMMMVMMMVVMVVTVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVMVVVVMVVVVMMMMMMMVMMVMVVTVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVMVVVVVVVVVVMMMMVMVMVVMVTVTVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMVVVMMVMVVVVMVVVTVVVVMVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVMVVVMVVMMMVVMVMVVVMMVVTVVVVVMVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVMVVVVMVVMMMVVVVVVMMVVTVTVVMMMMMVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVMMVVMVVVVMVVMMMVVVVVMVVTVTVVVVVMVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVMVVVVMMMVVVVVVVMVVTVTVVVVVVMVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVMVVVVVVVVVVVVMVVTVTVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVMVVVVVVVVVVVMVVTVTVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVMMVVMVVVVVVVVMMVVTVTVMMVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVMMMVVVMMMVVTVTVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMMMMMVVVTVTVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVMVVVVVVVVVTVTVMVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTBTMTVTVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMTBTMTVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBBMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBBMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVMMVVVMMVVVVMVVVVMMVVVVVMMMMMVVMMVVMMVMMVVVVMMVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVMMTVVMMVVVMMMVVVMMTVVVMMMMMMMVMMTVMMTMMVVVVMMVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVMMVTVMMTVMMMMMVVMMVTVVMMVTVMMTMMVTMMVMMTVVVMMTVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVMMTVVMMVMMMVMMMVMMTVVVMMTVTVTVMMTMMVTMMVTVVMMVTVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVMMMMMMMTMMVTVMMTMMVTVVMMMMMMVTMMMMVTVMMMVVMMMTVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVMMMMMMMVMMTVTMMVMMTVVVVMMMMMMVMMMMMVTVMMMMMMTVTVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVMMVTVMMTMMMMMMMTMMVTVVVVVTVMMTMMVMMMVVVMMMMTVTVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVMMTVTMMVMMMMMMMVMMTVVVMMVVTMMVMMTVMMTVVVMMTVTVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVMMVTVMMTMMVTVMMTMMMMMVMMMMMMMTMMVTMMVTVVMMVTVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVMMTVVMMVMMTVTMMVMMMMMVVMMMMMTVMMTVMMTVVVMMTVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVTVTVVVTVTVTVVVTVTVTVTVVVTVTVTVTVTVTVTVVVTVTVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVTVVVVVTVTVVVVVTVTVTVTVVVTVTVVVTVVVTVVVVVTVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVMMMMMMVMMMMMMMVVMMMMMVVVMMMMMMVVVMMMMMVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVBBBBBBBBTMMMMMMVMMMMMMVMMVMMMMVMMVMMMMVMMMMMMMMTBBBBBBBBVVVVNVVNVN',
+  'NVNVVVVVVVBBBBBBBBTMMMMMMVMMMMMMVVVVMMMMVVVMMMMMMVVMMMMMMTBBBBBBBBVVVVVVVNVN',
+  'NVNVVNVVVVVBBBBBBBTMMMMMMVMMMMMMVMMVMMMMVMMVMMMMMMMVMMMMMTBBBBBBBVVVVVNVVNVN',
+  'NVNVVVVVVVVVBBBBBBTMMMMMMVVVMMMMVMMVMMMMVVVMMMMMVVVMMMMMMTBBBBBBVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVBBBBBTMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMTBBBBBVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVBBBBTMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMTBBBBVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVBBBBBTBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBTBBBBBVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVBBBBBBTVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTBBBBBBVVVVVVVVVNVN',
+  'NVNVVNVVVVVBBBBBBBTVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTBBBBBBBVVVVVNVVNVN',
+  'NVNVVVVVVVBBBBBBBBTVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTBBBBBBBBVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNVNNVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVNVN',
+  'NVNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNVN',
+  'NVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVN',
+  'NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN'];
 
 // ---------------------------------------------------------------------------
 // THE SCENE'S TOOLS (#133, Paweł 2026-11-27: both studio logos with the flair of the 16-bit cracktro and demo scene's
@@ -337,85 +360,45 @@ function sineScroller(str, y, t, o = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// HALSKY LABS (#133, Paweł 2026-11-27: an 80s Japanese studio-gear flair, then the scene's flair, more detail). Paweł's
-// mark (HALSKY_MARK, a stippled face on a white sticker, void and moon only) beside HALSKY in a wide, heavy face
-// (Syncopate Bold) in banded chrome with a deep extrusion, a red copper rule ending in a LABS badge like a rack unit's
-// model badge (screws in its corners), and PRESENTS, spaced, between two rules the lockup's width, centred under it.
-// A slow starfield behind. In: the stars; a red power-on line; the mark rasters in top to bottom behind a scanline;
-// HALSKY flies in from the right on speed lines and locks with a flash, a lens streak and a burst of sparkles, its
-// extrusion pushing out; the badge flickers on like a panel LED; PRESENTS opens from the middle; a glint across the
-// chrome. Then it holds (the face's grain alive, the sparkles twinkling) until the next screen fades in over it.
+// HALSKY LABS (#133; the card since 0.367.0, claude/loot-night-halsky-mark.md). The card alone, centred on the screen at 1 x:
+// the stars; the card rasters in top to bottom behind a bright scanline (the old mark's beat); on the old lock beat a flash, a
+// lens streak across the wordmark and a burst of sparkles on the frame, which then twinkle; PRESENTS opens from the middle
+// under it. Then it holds until the next screen fades in over it. The card's own wordmark and banner replace 0.366.0's chrome
+// HALSKY and LABS badge (and their beats: the power-on line, the fly-in, the badge's flicker, the glint; build call, flagged).
 // ---------------------------------------------------------------------------
-let HM = null;   // the mark's pixels, once: [x, y, kind (0 void, 1 face, 2 rim), level]
-function halskyMarkPx() {
-  if (HM) return HM;
-  const rows = HALSKY_MARK, mh = rows.length, mw = rows[0].length, px = [];
-  for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) { const ch = rows[y][x]; if (ch === '.') continue; px.push([x, y, ch === 'r' ? 2 : ch === '0' ? 0 : 1, ch === 'r' || ch === '0' ? 0 : +ch]); }
-  HM = { px, mw, mh }; return HM;
+const HC_IDX = { V: P.void, M: P.moon, B: P.u6, N: P.s2, T: P.s4 };   // #0a0814, #f2efdc, #c7b18c, #263160, #39719d
+let HC = null;   // the card as palette indices, once
+function halskyCardPx() {
+  if (HC) return HC;
+  const h = HALSKY_CARD.length, w = HALSKY_CARD[0].length, idx = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) idx[y * w + x] = HC_IDX[HALSKY_CARD[y][x]];
+  HC = { w, h, idx }; return HC;
 }
-// the sticker's rim as a mask (for its sparkles)
-function halskyRimMask() { const M = halskyMarkPx(); return fnMask('hlrim', M.mw + 2, M.mh + 2, (x, y) => { const r = HALSKY_MARK[y - 1]; return !!r && x >= 1 && x <= M.mw && r[x - 1] === 'r'; }); }
-const HL_T = { line: 0.2, lineLen: 0.42, scan: 0.45, scanLen: 0.75, fly: 1.0, flyLen: 0.42, badge: 1.6, presents: 2.0, glint: 2.7, glintLen: 0.7 };
+/** The card at (x0, y0), its pixels exact; rows past `row` not yet (the raster), those just above it lit as the scanline. */
+function halskyCard(x0, y0, row = 1e9) {
+  const C = halskyCardPx();
+  for (let y = 0; y < C.h; y++) { if (y > row) break;
+    for (let x = 0; x < C.w; x++) putI(x0 + x, y0 + y, y > row - 1.5 ? P.moon : y > row - 4 && ((x + y) & 1) ? P.s6 : C.idx[y * C.w + x]); }
+}
+// the card's outer frame as a mask (its sparkles)
+function halskyFrameMask() { const C = halskyCardPx(); return fnMask('hlframe', C.w + 2, C.h + 2, (x, y) => x >= 1 && y >= 1 && x <= C.w && y <= C.h && (x === 1 || y === 1 || x === C.w || y === C.h)); }
+const HL_T = { scan: 0.45, scanLen: 0.75, lock: 1.42, presents: 2.0 };   // the old beats (the lock was the word's: fly 1.0 + 0.42)
 const eOut3 = (k) => 1 - (1 - k) ** 3;
-const HL_BANDS = [[0.14, P.moon], [0.3, P.s6], [0.44, P.s5], [0.52, P.s2], [0.62, P.s3], [0.76, P.s4], [0.9, P.s5], [1.01, P.s6]];
 function halskyLabs(u, len, cx, cy) {
-  const M = halskyMarkPx(), WF = '36px sync', WMk = typeMask('HALSKY', WF, { ls: 2 }), wordW = WMk.tw, cap = WMk.cap;
-  const gap = 16, lockW = M.mw + gap + wordW, lx0 = Math.round(cx - lockW / 2);
-  const mx0 = lx0, my0 = Math.round(cy - M.mh / 2) - 8, wx = lx0 + M.mw + gap, base = Math.round(cy - 2);
-  const BW = 34, BH = 12, bx = wx + wordW - BW, by = base + 7, ruleY = by + 5;
+  const C = halskyCardPx(), x0 = Math.round(cx - C.w / 2), y0 = Math.floor(cy - C.h / 2), WY = y0 + 78;   // WY: the wordmark's middle row
   sceneStars(u, clamp(u / 0.4));
-  // 1. the red power-on line (a three-row copper rule), ending at the badge
-  const lp = eIO(clamp((u - HL_T.line) / HL_T.lineLen)), rx1 = Math.round(lerp(wx - 2, bx - 3, lp));
-  if (lp > 0) { for (let x = wx - 2; x <= rx1; x++) { putI(x, ruleY - 1, P.pale); putI(x, ruleY, P.crimson); putI(x, ruleY + 1, P.wine); } if (lp < 1) for (const [dx, idx] of [[1, P.moon], [2, P.pale], [3, P.crimson]]) putI(rx1 + dx, ruleY, idx); }
-  // 2. the mark rasters in, top to bottom, behind a bright scanline; its grain lives while it holds. Once the word
-  //    locks, the sticker gets the same extrusion, and sparkles on its rim
-  const sp = clamp((u - HL_T.scan) / HL_T.scanLen), row = sp * (M.mh + 2), grainF = Math.floor(u * 8), held = sp >= 1;
-  const mDepth = u >= HL_T.fly + HL_T.flyLen ? Math.round(5 * eOut3(clamp((u - HL_T.fly - HL_T.flyLen) / 0.3))) : 0;
-  if (held && mDepth > 0) for (let d = mDepth + 1; d >= 1; d--) { const idx = d === mDepth + 1 ? P.void : [P.d2, P.s1, P.d1][Math.min(2, Math.floor(((d - 1) / mDepth) * 3))]; for (const [x, y] of M.px) putI(mx0 + x + d, my0 + y + d, idx); }
-  if (sp > 0) for (const [x, y, kind, L] of M.px) {
-    const X = mx0 + x, Y = my0 + y;
-    if (y > row) continue;
-    if (!held && y > row - 1.5) { putI(X, Y, kind === 0 ? P.d6 : P.moon); continue; }
-    if (!held && y > row - 4 && kind !== 0 && ((y + x) & 1)) { putI(X, Y, P.d6); continue; }
-    let on = kind !== 0;
-    if (held && kind === 1 && L <= 6 && hash(x, y, 9712 + grainF) < 0.07) on = false;
-    putI(X, Y, on ? P.moon : P.void);
-  }
-  // 3. HALSKY flies in from the right on speed lines (ghosts trailing), locks, and its extrusion pushes out
-  const fp = clamp((u - HL_T.fly) / HL_T.flyLen), dx = Math.round((1 - eOut3(fp)) * 230), lockAt = HL_T.fly + HL_T.flyLen, locked = u >= lockAt;
-  const flash = locked && u < lockAt + 0.08, depth = locked ? Math.round(5 * eOut3(clamp((u - lockAt) / 0.3))) : 0;
-  const gl = u > HL_T.glint && u < HL_T.glint + HL_T.glintLen ? (u - HL_T.glint) / HL_T.glintLen : null;
-  const X0 = wx + dx - WMk.pad, Y0 = base + WMk.oy;
-  if (fp > 0) {
-    if (!locked) for (const [k, col] of [[2, P.s2], [1, P.s3]]) { const gx = wx + dx + k * Math.round(14 * (1 - fp)); if (k * (1 - fp) < 0.15) continue; shadeMask(WMk, gx - WMk.pad, Y0, { ramp: [col, col], B: 0, face: () => 1 }); }
-    chromeMask(WMk, X0, Y0, { depth, side: [P.d2, P.s1, P.d1], bands: HL_BANDS, capTop: base - cap, cap, flash, lipLow: P.s6, dark: P.s2,
-      glint: gl != null ? (X, Y) => { const g = (X - wx) / wordW - (gl * 1.5 - 0.25) - (Y - base) * 0.025; return Math.abs(g) < 0.03 ? P.moon : Math.abs(g) < 0.06 ? P.s6 : 0; } : null });
-    if (!locked) for (const [yy, col, l0] of [[base - cap + 3, P.crimson, 60], [base - Math.round(cap * 0.55), P.s5, 90], [base - 3, P.crimson, 44], [base - Math.round(cap * 0.3), P.s3, 70]]) {
-      const x1 = wx + dx + wordW + 4, L = Math.round(l0 * (1 - fp) + 6);
-      for (let x = x1; x < x1 + L; x++) if (x < W && ((x - x1) < L * 0.7 || lgBay(x, yy) < 0.5)) putI(x, yy, col);
-    }
-  }
-  // the lock: a lens streak through the word, a burst of sparkles, then they twinkle
-  const st = locked ? clamp((u - lockAt) / 0.45) : 0;
-  if (st > 0 && st < 1) { const yy = base - Math.round(cap * 0.62), half = Math.round(20 + 150 * eOut3(st)), mid = wx + wordW / 2; for (let x = Math.round(mid - half); x <= Math.round(mid + half); x++) { const f = 1 - Math.abs(x - mid) / half; if (lgBay(x, yy) < f * (1 - st)) putI(x, yy, f > 0.6 ? P.moon : P.s6); } }
-  if (locked) { sparkles(WMk, 'halsky', X0, Y0, u, 1, st < 1 ? 1 - st : 0); sparkles(halskyRimMask(), 'halskyRim', mx0 - 1, my0 - 1, u + 0.37, 0.8, 0); }
-  // 4. the LABS badge lights like a panel LED: two flickers, then on (screws in its corners)
-  const bu = u - HL_T.badge, bon = bu >= 0 && !(bu > 0.05 && bu < 0.1) && !(bu > 0.15 && bu < 0.2);
-  if (bu >= 0) {
-    if (bon) {
-      rectI(bx, by, BW, BH, P.crimson); rectI(bx, by, BW, 1, P.pale); rectI(bx, by + BH - 1, BW, 1, P.wine); rectI(bx + BW - 1, by + 1, 1, BH - 2, P.wine);
-      for (const [sx, sy] of [[bx + 2, by + 2], [bx + BW - 3, by + 2], [bx + 2, by + BH - 3], [bx + BW - 3, by + BH - 3]]) putI(sx, sy, P.wine);
-      text('LABS', bx + BW / 2 + 1, by + 3, 'silkb', P.void, { align: 'c' });
-    } else frameI(bx, by, BW, BH, P.wine);
-  }
-  // 5. PRESENTS, spaced, centred under the lockup between two rules as wide as it (they open from the middle)
-  const pr = clamp((u - HL_T.presents) / 0.45), py = my0 + M.mh + 12;
+  const sp = clamp((u - HL_T.scan) / HL_T.scanLen);
+  if (sp > 0) halskyCard(x0, y0, sp >= 1 ? 1e9 : sp * (C.h + 2));
+  const locked = u >= HL_T.lock, flash = locked && u < HL_T.lock + 0.08, st = locked ? clamp((u - HL_T.lock) / 0.45) : 0;
+  if (st > 0 && st < 1) { const half = Math.round(20 + 150 * eOut3(st)); for (let x = Math.round(cx - half); x <= Math.round(cx + half); x++) { const f = 1 - Math.abs(x - cx) / half; if (lgBay(x, WY) < f * (1 - st)) putI(x, WY, f > 0.6 ? P.moon : P.s6); } }
+  if (locked) sparkles(halskyFrameMask(), 'halskyFrame', x0 - 1, y0 - 1, u + 0.37, 0.8, st < 1 ? 1 - st : 0);
+  const pr = clamp((u - HL_T.presents) / 0.45), py = y0 + C.h + 12;
   if (pr > 0) {
-    const pw = measure('PRESENTS', 'tinyL', 3), half = Math.round((lockW / 2) * eIO(pr)), gapW = pw / 2 + 8;
+    const pw = measure('PRESENTS', 'tinyL', 3), half = Math.round(100 * eIO(pr)), gapW = pw / 2 + 8;
     for (let x = cx - half; x <= cx + half; x++) { if (Math.abs(x - cx) < gapW) continue; putI(x, py + 4, P.s3); putI(x, py + 5, P.s1); }
     textRows('PRESENTS', cx, py, 'tinyL', (dy) => (pr < 1 && lgBay(cx + dy, py + dy) > pr ? P.s2 : [P.moon, P.moon, P.s6, P.s6, P.s5, P.s5, P.s4, P.s4, P.s3, P.s3][Math.min(9, dy)]), { align: 'c', ls: 3, shadow: P.void });
   }
-  return { mx: wx + wordW / 2, my: base - cap / 2, glow: flash ? 1 : st > 0 ? 0.6 * (1 - st) : 0 };
+  return { mx: cx, my: WY, glow: flash ? 1 : st > 0 ? 0.6 * (1 - st) : 0 };
 }
 
 // ---------------------------------------------------------------------------

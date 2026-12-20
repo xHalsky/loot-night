@@ -420,15 +420,11 @@ const LAUNCH_SOUND = [
   // the engine
   [3.25, 'cdspin', 'pc: the CD drive spins up under the start-up lines (2.6 s, quiet)'],
   ...[0, 1, 2, 3, 4, 5, 6].map((n) => [3.45 + n * 0.34, 'bootline', 'the engine: a soft tick per start-up line']),
-  // Halsky Labs (publisher), u = T - 6.2 (#133: the scene's flair, an 80s studio-gear sting through the Amiga's sound;
+  // Halsky Labs (publisher), u = T - 6.2 (#133: the scene's flair, an 80s studio-gear sting through the Amiga's sound; the card since 0.367.0;
   // it holds, the next screen fades in over it)
-  [6.4, 'hl_line', 'the red power-on line sweeps across: an analog synth sweeping up through its filter, settling on a tone (0.45 s)'],
-  [6.65, 'hl_scan', 'the mark rasters in behind its scanline: a soft digital data chirp (0.75 s)'],
-  [7.2, 'hl_fly', 'HALSKY flies in from the right: a whoosh rising into the lock (0.42 s)'],
-  [7.62, 'hl_hit', 'HALSKY locks with the flash, the lens streak and a burst of sparkles, its extrusion pushing out: a sampler orchestra stab with a gated snare and an FM bell chord ringing on (the sting\'s one big beat)'],
-  [7.8, 'hl_badge', 'the LABS badge lights like a panel LED: three short digital blips (two flickers, then on)'],
+  [6.65, 'hl_scan', 'the card rasters in behind its scanline: a soft digital data chirp (0.75 s)'],
+  [7.62, 'hl_hit', 'the card locks: the flash, the lens streak across its wordmark and a burst of sparkles on its frame: a sampler orchestra stab with a gated snare and an FM bell chord ringing on (the sting\'s one big beat; since 0.367.0 the card has no chrome word, badge or glint, and their four cues are off)'],
   [8.2, 'hl_presents', 'PRESENTS opens from the middle: a soft FM chime, two notes'],
-  [8.9, 'hl_glint', 'the glint runs across the chrome: a thin bright shimmer (0.7 s)'],
   // Procrastination Studios (developer), u = T - 10.6 (#133: a cracktro; it fades in over Halsky Labs and holds)
   [10.75, 'ps_drop', 'the logo drops in from above: a falling whistle (0.4 s)'],
   [11.15, 'ps_mod', 'it lands on the first kick of a 4-channel tracker jingle (125 BPM, arpeggio chords, a bass, the drums, a lead) that ends on a D minor chord ringing out by 17 s (a bar more since #151, #153)'],
@@ -539,7 +535,7 @@ function launchEngine(u) {
 }
 // ---- 3. the publisher: Halsky Labs (logos.js). It holds once it is in; the developer's screen fades in over it.
 function launchPublisher(u, len) {
-  const F = launchBuf(), cx = 237, cy = 100;
+  const F = launchBuf(), cx = 237, cy = 116;   // the card centred on the 474 x 232 screen: its top-left (199, 60) (0.367.0)
   rect(0, 0, W, H, 0.02, M_STONE);
   const r = halskyLabs(u, len, cx, cy);
   return launchOut(F, [{ x: r.mx, y: r.my, r: 120, i: 0.8 * r.glow, c: [1.2, 1.15, 1.3] }], [0.3, 0.3, 0.4]);
