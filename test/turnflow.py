@@ -56,13 +56,13 @@ async def run(b, ans, got, shots):
     await pg.evaluate("""()=>{window.__samp=[]; const L=window.__lootnight; const f=()=>{const n=L.S.g.night; if(n&&n.turn) window.__samp.push([performance.now()|0, n.turn.stage, L.modals(), n.monitor, !!n.switching, L.tut.cur()&&L.tut.cur().id]); requestAnimationFrame(f)}; f()}""")
     marks['ask'] = time.time() - T0
     check(st == 'ask', f'[{ans}/{got}] the question came up at 21:00')
-    await until("L.tut.hits().her.some(h=>h.act==='turnAnswer')", 4)
+    await until("(window.__lootnight.askHits||[]).some(h=>h.act==='turnAnswer')", 4)   # #378: her question is in the dialogue window
     await pg.wait_for_timeout(300)
-    await shot('turn-question'); hits = await ev("L.tut.hits().her"); print('   hits', [h['act']+':'+str(h.get('arg')) for h in hits])
+    await shot('turn-question'); hits = await ev("window.__lootnight.askHits || []"); print('   hits', [h['act']+':'+str(h.get('arg')) for h in hits])
     check(not any('bar' in json.dumps(h) for h in hits) and await ev("!L.herView || !JSON.stringify(L.herView()).match(/\"bar\"|\"secs\"/)") , f'[{ans}/{got}] the question has no time bar and no seconds')
     if ans == 'click':
         h0 = [h for h in hits if h['act'] == 'turnAnswer' and h['arg'] == '0'][0]
-        pt = await pg.evaluate("h=>{const b=document.getElementById('herArea').getBoundingClientRect(); return [b.left+(h.x+h.w/2)/148*b.width, b.top+(h.y+h.h/2)/360*b.height]}", h0)
+        pt = await pg.evaluate("h=>{const b=document.getElementById('stage').getBoundingClientRect(); return [b.left+(h.x+h.w/2)/640*b.width, b.top+(h.y+h.h/2)/360*b.height]}", h0)   # the dialogue window's grid (#378)
         await pg.mouse.move(*pt); await pg.wait_for_timeout(150); await pg.mouse.click(*pt)
     else: await pg.keyboard.press('Enter' if ans == 'enter' else 'Space')
     await pg.wait_for_timeout(1000); await shot('turn-her-reply')
