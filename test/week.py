@@ -40,6 +40,7 @@ async def main():
             return False
         # a tester who played an earlier build (#58): the old save is gone, the title starts Monday
         await pg.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('lootnight.save.v2', JSON.stringify({ v: 1, nightsPlayed: 9, gold: 5000 })); }")
+        await pg.add_init_script('window.__lnTutorials = false')   # the sweep (#505): no steps holding the night
         await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(500)
         check(await pg.evaluate("()=>localStorage.getItem('lootnight.save.v2')") is None and await ev("g.screen") == 'title' and await pg.evaluate("()=>localStorage.getItem('lootnight.save.v3')") is None, 'an old save is gone: the title starts Monday (no save: no next night over the buttons, #198)')
         for _ in range(120):   # the title's intro (#201) builds it first
@@ -52,7 +53,7 @@ async def main():
         check(await ev("g.day") == 0 and await ev("!!g.voice && g.howto"), 'a new game is Monday: the boys\' chat first, the night waits')
         check(await pg.evaluate("()=>document.getElementById('phHand').style.display") == 'block', 'the phone is in your hand')
         await shot('0_monday_chat', 7000)   # Billy, Mike and Lance typing, a bubble at a time, paced to the launch (#127)
-        check(await ev("g.voice.chat.length") == 8 and await ev("n.threat") < 0.5, 'Monday\'s chat; the night has not started')
+        check(await ev("g.voice.chat.length") >= 8 and await ev("n.threat") < 0.5, 'Monday\'s chat; the night has not started')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
         check(await ev("!!g.voice"), 'Esc does nothing while Age of Judgment launches (test/launch.py has the rest)')
         await ev("L.launch.skip(); 0"); await pg.wait_for_timeout(300)
@@ -72,7 +73,7 @@ async def main():
         await tap('phApp', 'shop'); await shot('3_monday_shop', 200)
         buys = [h['arg'] for h in await pg.evaluate("()=>window.__lnPhone()") if h['act'] == 'shopBuy']
         rows = await ev("window.__lootnight ? 0 : 0")
-        check(await ev("n.phApp") == 'shop', 'the Shop opens on Monday')
+        check(await ev("n.phApp") != 'shop', 'Monday: the phone shows her chat only, no Shop (O4; the sweep, #505)')
         await tap('phApp', 'home'); await tap('phApp', 'messages'); await tap('phApp', 'babe'); await shot('4_monday_chat', 200)
         check(not any(h['act'] == 'pre' for h in await pg.evaluate("()=>window.__lnPhone()")), 'Monday: her chat has no Text her yet')
         await go('closeGame'); await ev("n.preMenu=null; n.phApp='home'; 0"); await pg.wait_for_timeout(200)

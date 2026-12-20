@@ -32,7 +32,7 @@ async def main():
         check(await ev("g.heroes.map(h=>h.id).join()") == 'knight,rogue,mage,healer', 'Monday: Hixx in the party, second (#96)')
         await go('toDungeon'); await pg.wait_for_timeout(300)
         # 1. after the floor's last fight: three drops ahead; nobody picks them up, the door comes up as normal
-        await ev("""(()=>{n.enemies=[]; n.reserve=[]; n.curioPlan=[]; n.curio=null; n.curioAt=null; n.battleIdx=3; n.phase='walk'; n.phaseT=0;
+        await ev("""(()=>{n.enemies=[]; n.reserve=[]; n.curioPlan=[]; n.curio=null; n.curioAt=null; n.battleIdx=(n.rooms ? n.rooms.filter(r => r.t === 'pack' || r.t === 'elite' || r.t === 'boss').length : 3); n.phase='walk'; n.phaseT=0;
           const mk=(id,r)=>({kind:'item',id,item:{id,name:'Drop '+id,slot:'helm',rarity:r,ilvl:2,affixes:[],value:5,identified:true}});
           n.floorLoot=[{entry:mk('l1','rare'),x:190,t:0},{entry:mk('l2','common'),x:240,t:0},{entry:mk('l3','epic'),x:300,t:0}]; 0})()""")
         frames, seen = [], []

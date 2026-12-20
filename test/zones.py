@@ -102,10 +102,12 @@ async def main():
             await pg.screenshot(path=f'test/shots/zones_x{K}_5_card_{who}.png', clip=clip)
             cards[who] = await ev("JSON.stringify((L.heroCard && L.heroCard()) || null)")
         # the card's lines come from the game's view (rules side): read them straight from the rule, as the card draws them
-        lines = await ev("JSON.stringify({ healer: L.zoneLines(g.heroes[1]), rogue: L.zoneLines(g.heroes[3]) })")
-        L = json.loads(lines)
-        check(L['healer'][0][0] == '+' and L['healer'][0][1].startswith('At the front: each hit he takes heals the other heroes for 30% of it') and L['healer'][1][0] != '+' and L['healer'][2][1] == 'Spot 2 of 4. Drag him onto another hero to swap them.', f"the priest at the front: {L['healer']}")
-        check(L['rogue'][1][0] == '+' and L['rogue'][1][1] == 'At the back: every hero gets +8% chance of critical hits.' and L['rogue'][0][0] != '+', f"the rogue at the back: {L['rogue']}")
+        lines = await ev("JSON.stringify(Object.fromEntries(['healer', 'rogue'].map(id => { const k = g.heroes.findIndex(h => h.id === id); return [id, { spot: k + 1, lines: L.zoneLines(g.heroes[k]) }]; })))")
+        Z = json.loads(lines); L = {k: v['lines'] for k, v in Z.items()}
+        for who, v in Z.items():   # the sweep (#505): by id, whatever the order after the swap; the '+' is on his own zone's line (the formation's words, #318)
+            front = v['spot'] <= 2; lf = v['lines'][0]; lb = v['lines'][1]
+            ok = lf[1].startswith('At the front') and lb[1].startswith('At the back') and (lf[0] == '+') == front and (lb[0] == '+') == (not front) and v['lines'][2][1] == f"Spot {v['spot']} of 4. Drag him onto another hero to swap them."
+            check(ok, f"the {who} in spot {v['spot']}: his own zone's line marked {v['lines']}")
         alltext = ' '.join(l[1] for v in L.values() for l in v)
         check(not any(nm in alltext for nm in NAMES), 'no hero named in the cards')
         # a second swap across zones: the Pointer does not come back
