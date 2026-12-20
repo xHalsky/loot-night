@@ -405,7 +405,7 @@ frame (the webcam, the monitor, the desk; the rest dims), bent forward with her 
 running off the bottom right (`drawHerPeek` in `src/ui/her.ts`, `drawLapFx` in `src/ui/deskFx.ts`; her picture is
 the prototype's until Paweł's art). Her line and your answers are in her PC-98 window, bottom center (#207, #379;
 `render/page/herask.js`, grid doc 7m): centred on x 320, its bottom on the frame's bottom edge, growing upward over the keyboard, the taskbar
-and the bottom of the monitor on purpose (Paweł 2026-12-11: her questions take the focus), swallowing clicks on its body and tab: her name on a pink tab, SHE LEANS IN 1/3 in rose with her seconds, her line in
+and the bottom of the monitor on purpose (Paweł 2026-12-11: her questions take the focus), swallowing clicks on its body and tab: her name on a pink tab, SHE LEANS IN in rose (no count, #378) with her seconds, her line in
 beige, her time in a pink bar, your three answers as pink pills (rose under the pointer). Hotkeys still work (#9). No visits or phone meanwhile. She asks
 `LAP_QUESTIONS` (3) questions, `LAP_ASK_SEC` each, with a sweet, a meh and a rude answer, shuffled. Each answer is the
 answer table's (below; Paweł 2026-12-09: the lean-in too): sweet, she stays leaning a bit longer; one rude, she gets
@@ -417,7 +417,7 @@ sweet: she kisses your cheek and leaves happy (Goodwill `GOODWILL_LAP`). After a
 **On your lap** (fan-service step 10, #86; grid doc 7m), a step up from leaning in. From Saturday, at Goodwill
 `LAP_GOODWILL` (70) or more, a chat visit becomes a lap sit: she hums her way over as for a chat, then comes in and
 sits on your lap facing the monitor to watch you play. No check, so the game on screen is fine (Excel too):
-her window is the chat's with ON YOUR LAP 1/3 and KEEP PLAYING. The back of her head and her shoulder, backlit by
+her window is the dialogue window with ON YOUR LAP (no count, #378) and KEEP PLAYING. The back of her head and her shoulder, backlit by
 the screen, cover the battle's left third and run off the frame's bottom (the renderer's `lapOver`); you play
 around her, the side panel stays clear. In the webcam she sits on his lap, him behind her (a stand-in for Paweł's
 art). She asks three things about the game (`LAP_SIT_ASK_SEC` 10 each; sweet / meh / rude, each the answer table's;
@@ -482,6 +482,15 @@ visits and when she leans in. A small reaction bubble (?, !, heart, ...) over he
 
 ## Decisions
 
+- **One dialogue system on the desk** (#378, 0.361.0; spec `claude/loot-night-dialogue.md`, Paweł approved the lists and stills
+  2026-12-20): if she wants an answer, it's the dialogue window (the lean-in's plum window with the Jessie tab, bottom center,
+  `herask.js` askWin): the chat, the lap sit, her asides, come to bed, the tease, the snack and the tea, the towel and the wine, the
+  cuddle ask, the first Monday's turn (her reply types into the same window). If she's just talking (a reaction after an answer, a
+  bark, a line from the doorway), it's her bubble; any narration around the quote goes to the feed, as her toasts split them. The band
+  under his head keeps only what he can hear or tell (the last-heard line, footsteps, the door, asleep, third-person notes such as
+  "She is talking to you."); it holds no line of hers and no pills. No count of steps anywhere (CHAT, ON YOUR LAP, SHE LEANS IN).
+  One of her windows at a time: her bubble is hidden while the dialogue window is up. The lap sit's small `lapSay` window is gone.
+  The overheard phone line in LISTEN (`"Ok, bye, love you." She is off the phone.`) stays in the band (build call: heard, not said to him).
 - **Her questions in her window** (0.137.0, #207; the UI audit after Paweł: update every window the latest redesign
   never touched). The leaning-in questions kept the prototype's DOM speech bubble and white pills in its handwritten
   font; now they use her PC-98 window as her moments do (7m). Her own picture stays the prototype's (her art is

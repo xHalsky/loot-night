@@ -10,7 +10,9 @@ import { startLap, updateLap, answer as leanAnswer } from '../src/systems/lap';
 import { SWEET, MEH, RUDE } from '../src/systems/answers';
 import { quipAnswer, startQuip } from '../src/systems/asides';
 import { HER_ASKS, PEEK_PASS } from '../src/data/content';
-import { herView } from '../src/render/herView';
+import { herView, herDialog } from '../src/render/herView';
+/** #378: her window waits on you in the dialogue window now (herDialog), not in her panel's view */
+const hvw = () => { herView(); return { win: herDialog() ?? undefined } as Record<string, unknown>; };
 import { herReset } from '../src/ui/prefs';
 import { herWeek } from '../src/systems/promises';
 import { endNight } from '../src/systems/night';
@@ -99,9 +101,9 @@ ok(n.mood === m + T.ANSWER_RUDE_MOOD && n.visit.stage === 'idle' && n.apt.lastVi
 n = peek(2); m = n.mood; settle(); run(T.QUIP_SEC + T.ANSWER_NEXT_SEC + 0.2); ok(n.mood === m + T.ANSWER_SILENT_MOOD && n.visit.stage === 'idle', 'aside, silence: the table, then she leaves');
 n = peek(2); n.monitor = 'rpg'; run(0.05); ok(['caught', 'forgiven'].includes(n.visit.result), 'the game on screen while she asks: caught');
 // the headset: no pills, "...?"
-n = peek(2); n.headset = true; const hv = herView() as { win?: { line?: string; pills?: unknown[]; hint?: string } };
+n = peek(2); n.headset = true; const hv = hvw() as unknown as { win?: { line?: string; pills?: unknown[]; hint?: string } };
 ok(hv.win?.line === '"...?"' && !hv.win.pills && hv.win.hint === 'Headset on. (H)', 'the headset: "...?", no pills, "Headset on. (H)"');
-n.headset = false; settle(); const hv2 = herView() as { win?: { pills?: { cost?: string }[] } };
+n.headset = false; settle(); const hv2 = hvw() as unknown as { win?: { pills?: { cost?: string }[] } };
 ok(hv2.win?.pills?.length === 3 && hv2.win.pills.every(p => !!p.cost && !/Mood|\d/.test(p.cost)), 'headset off: three pills, each with its second line (no Mood number)');
 // the caps
 n = peek(2); quipAnswer(MEH); run(1); n.visit.stage = 'idle'; triggerVisitNow('peek'); n.visit.lean = false; toIn(); quipAnswer(MEH); run(1);

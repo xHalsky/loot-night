@@ -653,7 +653,8 @@ happening.
     its target not drawn, another step up) is held `STEP_DUE_SEC` 5 s of clear screen, then let go unbanked; its next
     moment brings it back. Under a scene (`tutorialBlocked()`: a still, thrown out, the cathedral's doors, her scene frame...)
     a step that is up waits, not drawn, and the due ones' clocks stop; the screen must be clear `TUT_AFTER_SCENE_SEC` before a
-    step opens (an urgent one excepted). A do step done as a scene starts (the cathedral's click) ends at once.
+    step opens (an urgent one excepted, and the floor map's own steps, `onOpen`: `path` and `home` open with the map, or the
+    player could pick a path before they name it, #476). A do step done as a scene starts (the cathedral's click) ends at once.
   - **Once per player:** banked in the player's settings (`lootnight.prefs`, `tutorial: { seen: { id: rev }, off, v2 }`)
     when it ends; a new game, "Monday, again", a reload never bring a banked step back. Old banks move once (`v2`): `bank` is
     `home`, `souls` is `tree`, `peek` is `lean1`; a bank with `night1` (Monday played) has every Monday step banked.

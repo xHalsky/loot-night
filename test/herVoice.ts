@@ -10,7 +10,9 @@ import { updateVisits, triggerVisitNow } from '../src/systems/visits';
 import { updateAsks, startAsk } from '../src/systems/asks';
 import { herAskBegin, herTyping, herTyped, murmurLog, askLine } from '../src/systems/herType';
 import { say, sayHold } from '../src/core/fx';
-import { herView, sayTyped } from '../src/render/herView';
+import { herView, sayTyped, herDialog } from '../src/render/herView';
+/** #378: her window waits on you in the dialogue window now (herDialog), not in her panel's view */
+const hvw = () => { herView(); return { win: herDialog() ?? undefined } as Record<string, unknown>; };
 import { herReset } from '../src/ui/prefs';
 import { waitCue, setWaitSound, waitLog } from '../src/render/waitCue';
 
@@ -43,14 +45,14 @@ n.say![0].t = n.say![0].max - 5; ok(sayTyped() >= mid.length, '...and all of it 
 n = peek();
 const q = n.visit.quip!;
 ok(n.visit.result === 'quip' && !!q, 'a believed peek, the roll hit: she asks');
-const line = (herView() as W).win!.line!, full = `"${(n.herTy?.line ?? '').slice(1, -1)}"`;
+const line = (hvw() as W).win!.line!, full = `"${(n.herTy?.line ?? '').slice(1, -1)}"`;
 ok(herTyping() && n.herTy!.line === full && line.length < full.length, `she is typing it (${line.length} of ${full.length} letters in at the start)`);
-ok(!(herView() as W).win!.pills && (herView() as W).win!.ask === true, 'no pills while she types; the window says it is a question');
+ok(!(hvw() as W).win!.pills && (hvw() as W).win!.ask === true, 'no pills while she types; the window says it is a question');
 ok(murmurLog.length >= 1, 'the murmur: she made one when it began');
 const ml = murmurLog.length, t0 = q.t;
 run(typeSec(full) / 2); ok(q.t === t0 && herTyping(), 'half typed: her bar has not moved');
-run(typeSec(full) / 2 + 0.05); ok(!herTyping() && (herView() as W).win!.line === full, 'typed: the whole line');
-ok(!!(herView() as W).win!.pills && (herView() as W).win!.pills!.length === 3, '...and her three pills');
+run(typeSec(full) / 2 + 0.05); ok(!herTyping() && (hvw() as W).win!.line === full, 'typed: the whole line');
+ok(!!(hvw() as W).win!.pills && (hvw() as W).win!.pills!.length === 3, '...and her three pills');
 run(1); ok(q.t < t0 - 0.9 && q.t > t0 - 1.1, 'her bar drains only from the last letter');
 herView(); herView(); ok(murmurLog.length === ml, 'drawn again and again: typed once, murmured once');
 n.headset = true; herView(); n.headset = false; herView(); ok(murmurLog.length === ml && herTyped(full) === full.length, 'the headset off again: the line whole, no second murmur');
@@ -82,9 +84,9 @@ const cv = n.visit.t; run(0.3); ok(n.visit.t === cv, '...her seconds wait'); run
 
 // --- the towel and the wine ---
 n = night(5); startAsk('towel'); const k = n.herAsk!, tl = askLine('towel');
-ok(herTyping() && (herView() as W).win!.line!.length < tl.length && !(herView() as W).win!.pills, 'the towel: it types, no pill yet');
+ok(herTyping() && (hvw() as W).win!.line!.length < tl.length && !(hvw() as W).win!.pills, 'the towel: it types, no pill yet');
 for (let i = 0; i < 20; i++) updateVisits(1 / 60);
-ok(k.t === T.ASK_SEC, '...her seconds wait'); run(typeSec(tl) + 1); ok(k.t < T.ASK_SEC && (herView() as W).win!.line === tl && ((herView() as W).win!.pills?.length ?? 0) === 1, '...then run, with the pill');
+ok(k.t === T.ASK_SEC, '...her seconds wait'); run(typeSec(tl) + 1); ok(k.t < T.ASK_SEC && (hvw() as W).win!.line === tl && ((hvw() as W).win!.pills?.length ?? 0) === 1, '...then run, with the pill');
 
 // --- a question that has gone is dropped (a catch, the visit over) ---
 n = peek(); n.monitor = 'rpg'; run(0.1); ok(!herTyping(), 'a catch while she types: the typing is dropped, her time is not held');

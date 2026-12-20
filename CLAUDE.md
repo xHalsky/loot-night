@@ -180,6 +180,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     PLOG_OUT=/tmp/log.jsonl npx tsx test/sim.ts good   # the sim writes the same log events to the file
     python3 test/monkey.py           # after a build: a random player through two weeks; 0 errors, 0 bad state
     python3 test/scripts/<name>.py   # stills, review videos and reports, no pass/fail (output in test/shots/)
+    python3 test/scripts/dialogue_stills.py  # her dialogue window as built (#378): chat, aside, a real click and her reaction bubble, come to bed, the lap sit, the headset, the towel, the quiet band; x2 and x3 (test/shots/dialogue/built_*)
     python3 test/scripts/tag_stills.py   # the four name tags on the walk after a won fight, Dutch up and down, x2 and x3 (#374): test/shots/tags/
     python3 test/scripts/heart_stills.py  # her heart mid-line and at the end in her phone chat at x2 and x3 (#502): test/shots/heart/
     python3 test/leavewarn.py        # the leave warning (#499): the browser asks before a reload during a night, not on the title, quiet under automation without __lnUnloadCheck

@@ -3,6 +3,32 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.361.0 (2026-12-20)
+
+Two builds in one version (both view and steps only: seeded sims byte for byte the same as 0.360.0, 12 of 12).
+
+**One dialogue system on the desk (#378).** **Paweł decided** (2026-12-11, spec `claude/loot-night-dialogue.md`; the lists and stills
+approved 2026-12-20): if she wants an answer it's the dialogue window, if she's just talking it's her bubble, the band under his head
+keeps only what he can hear, and no count of steps anywhere. Built: every window of hers that waits on you (pills, her question still
+typing, the headset's "...?") now draws in the dialogue window at bottom center (the chat, the lap sit, her asides, come to bed, the tease,
+the snack and the tea, the towel and the wine, the cuddle ask, the turn); its pills answer there (the real mouse, their tooltips, the Esc
+stack). A line of hers with no answer (a reaction, a doorway line) goes to her bubble once, its narration to the feed; the band says what
+is going on in the third person ("She is talking to you."). Counts gone: CHAT n/3, ON YOUR LAP n/3, SHE LEANS IN n/3. Her bubble is hidden
+while the window is up. The lap sit's small `lapSay` window is gone. **Build calls, for Paweł's review:** the band's words when her line
+moved to the bubble ("SHE IS IN / She is talking to you.", "HER / She is talking to you from out there."); the turn's reply types in the
+window (as P4 had it); the overheard phone line stays in LISTEN. Stills: new `test/scripts/dialogue_stills.py` (real state, no mock; chat,
+aside, a real click and her reaction bubble, come to bed, the lap sit, the headset, the towel, the quiet band) at x2 and x3,
+`test/shots/dialogue/built_*`. The test hooks `herView().win` and `herHits` read the window and its pills where they are now.
+**Flag:** `test/asks.py`, `test/lapsit.py`, `test/hervoice.py` and `test/herasides.py` fail on 0.359.0 the same way (sweep, #505).
+
+**The floor map's steps open with the map (#476).** The `home` step ("Bank it") was queued when the map opened but waited the
+1.5 s every step waits after a scene (the map opening is one), so a quick pick left it unseen (0.1 s, "passed"). Now `path` and `home`
+(`onOpen`) open in the map's first frame; every other step still waits. **Build call:** this, rather than holding the map's pick.
+`test/tutgate.ts` checks it; `test/tutmonday.py` passes again (its bot's picks wait for an open step in the same frame, and it OKs the
+run card it now gets after banking).
+
+Also in: `BOSS_TUNE` in tuning.ts (a boss's own HP and attack multipliers, all 1 here), for the Bellringer's pass next.
+
 ## 0.360.0 (2026-12-20)
 
 Two real-life entries in the status row (#498). **Paweł decided** (housekeeping, 2026-12-20, from #430's audit): **She heard you**
