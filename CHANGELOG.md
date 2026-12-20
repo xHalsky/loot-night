@@ -3,6 +3,25 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.357.0 (2026-12-20)
+
+The tree is off on Monday in the rules too (#490). O3 (#459) said every gated id is `on(id)` in the rules, never only the picture; the
+tree's screen was off on Monday but `buyNode` still took a buy, so the sim's good bot bought 8 to 12 nodes on Monday (the idle bot 7 or 8)
+that no player could. Now `buyNode` refuses before the tree's night (Tuesday): no Souls spent, the refuse sound. **Build call, for Paweł's
+review:** the gate is in the rule (the spec's way), not a bot that waits, so a dev call or any future caller is refused the same way.
+`test/sim.ts` counts only buys that went through; `test/scripts/targets_consts.ts` counts the trees' totals on Tuesday (unchanged:
+62 nodes, 3,329 Souls); `test/nights.ts` checks a Monday buy is refused and a Tuesday one goes through.
+
+Sims (seeds 1 to 3, a 3-night run; 0.356.0 → 0.357.0): Monday's nodes 12, 11, 8 → 0 (good), 7, 7, 8 → 0 (idle). Monday's depth 4, 4, 4 →
+3, 4, 3; wipes 4, 3, 4 → 3, 2, 2 (good), 6, 4, 6 → 8, 7, 7 (idle). The 3-night good run: nodes 18 and 29 → 17 and 23 by Tuesday and
+Wednesday, Wednesday's depth 3 → 8 and stars 2 → 3 (noise: Tuesday's buys land on different nodes). The scoreboard (`test/targets.py`):
+B2 (nodes on night 1, target 1 to 2) 2.1 → 0, so **flag:** B2's target predates O3 and can't be met with the tree off on Monday; it should
+measure Tuesday (Paweł's call). Two scoreboard runs (it is not fully seeded: rows like A5 and B10 flip between runs): the Bellringer by Thursday 4 → 2 and 1 of 6
+seeds (O1 fails), the Gaoler's first kill a night later on three seeds (2, 1, 1, 1, 2, 2 → 2, 1, 2, 3, 2, 2), the Inquisitor 1 → 0 of 6;
+B4 (all four trees) 12.4 → 11 nights, still in band. The bots were a night of nodes ahead of a player, so the earlier boss pacing was
+too kind: **flag** for the balance pass. Light Fingers re-measured: #508 (II on Tuesday for a player who
+saves for it; not caused by this). Found on the way: `test/o8.ts` fails now and then (#507).
+
 ## 0.356.0 (2026-12-20)
 
 Dutch's name tag (#374). **Paweł decided** (housekeeping, 2026-12-20; he asked for it from his playtest on 2026-12-10): Dutch gets the same

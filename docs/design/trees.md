@@ -33,7 +33,9 @@ more), Zeal, Shepherd (the party's max HP +5%), Vigil, Halo (his front and back 
 
 **Costs** `TREE_COST`: stat 10, unlock 30, rule 30, autocast 70, ultimate 30 Souls; Light Fingers I 45 and II 68
 (`TREE_COST_NODE`); each × (1 + `TREE_COST_STEP` 0.15 × nodes already bought in that tree). Souls are one pool for the four trees and the buildings. **Respec** is free
-while testing: every Soul spent in that tree comes back. Buying is in town only.
+while testing: every Soul spent in that tree comes back. Buying is in town only, and from Tuesday (the tree's night, O3): on
+Monday the tree is off on screen and in the rules, so `buyNode` refuses a buy (#490, 0.357.0). Until 0.357.0 the bots bought 8 to 12
+nodes on Monday that no player could, so the measured numbers below that predate it ran about a night ahead of a player.
 
 **Cost tuning** (B1 to B4, #278): the careful bot earns about 290 Souls a night (`SOULS_PER_FLOOR_BASE` 15; 3 gave 142, 24
 gave 385), so the four trees (62 nodes, about 3,300 Souls) take 11.6 nights and the first ultimate is bought on night 3.5,

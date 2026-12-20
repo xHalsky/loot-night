@@ -14,6 +14,7 @@ import { tryForgive, addGoodwill } from '../src/systems/goodwill';
 import { rollShard } from '../src/systems/shard';
 import { planCurios } from '../src/systems/curios';
 import { genItem } from '../src/systems/loot';
+import { buyNode, owns } from '../src/systems/tree';
 import type { BagEntry } from '../src/core/state';
 
 let fail = 0;
@@ -37,6 +38,10 @@ ok(abilityUnlocked(hero('knight'), 1), 'Monday: Dutch has his first skill');
 ok(!abilityUnlocked(hero('rogue'), 1) && !abilityUnlocked(hero('healer'), 1), 'Monday: Hixx and Arkbishop have none');
 { const h = hero('rogue'); const cd = h.cd[1]; queueAbility(S.g.heroes.indexOf(h), 1, true); ok(h.cd[1] === cd && !h.queued, 'Monday: Hixx\'s key does nothing'); }
 night(1); ok(S.g.heroes.every(h => !skillsOff(h)) && abilityUnlocked(hero('rogue'), 1), 'Tuesday: every hero has his first skill');
+
+// the tree: its rule refuses a buy on Monday, not only its picture (#490)
+for (const day of [0, 1]) { night(day).location = 'town'; S.g.mats = 1000; const got = buyNode('knight', 'g1'); const name = T.NIGHT_SCHEDULE[day].day;
+  ok(got === (day >= 1) && owns('knight', 'g1') === (day >= 1) && (S.g.mats === 1000) === (day < 1), `${name}: a tree buy ${got ? 'goes through' : 'is refused, no Souls spent'}`); }
 
 // front and back: no bonus and no bonus line before Wednesday
 night(1);
