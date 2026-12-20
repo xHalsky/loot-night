@@ -122,9 +122,9 @@ async def main():
         _, gc, _ = await grid_px(pg)
         blocked = await ev("n.action")
         live = [n for n in range(4) if n != gi]
-        ok_dead = np.array_equal(bar_crop(gc, gi)[:, 3:79], base[:, 3:79])
+        ok_dead = np.array_equal(bar_crop(gc, gi)[:, 5:79], base[:, 5:79])   # the sweep (#505): the plate's dither touches the group's left frame (2 px) since the stage layouts; inside it, untouched
         ok_live = any(not np.array_equal(bar_crop(gc, n), bar_crop(gb, n)) for n in live)
-        if not ok_dead: dm = np.nonzero((np.abs(bar_crop(gc, gi)[:, 3:79] - base[:, 3:79]).sum(axis=2) > 0)); print('   blocked differs at', sorted(set(zip(dm[1].tolist(), dm[0].tolist())))[:12])
+        if not ok_dead: dm = np.nonzero((np.abs(bar_crop(gc, gi)[:, 5:79] - base[:, 5:79]).sum(axis=2) > 0)); print('   blocked differs at', sorted(set(zip(dm[1].tolist(), dm[0].tolist())))[:12])
         check(ok_dead and ok_live, f'blocked ({blocked}): the living dithered under the plate, the dead group untouched')
         await shot(pg, 'test/shots/downed_blocked.png')
         await ev("n.action = 'none'; 0"); await pg.wait_for_timeout(120)

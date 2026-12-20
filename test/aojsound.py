@@ -71,7 +71,8 @@ async def main():
         check('rpg_slash' in heard and 'rpg_stab' in heard, 'the Knight slashes, the Rogue stabs')
 
         # every skill and ultimate its own
-        skills = [('knight', 1, 'rpg_taunt'), ('knight', 2, 'rpg_bash'), ('rogue', 1, 'rpg_bs_vanish'), ('rogue', 2, 'rpg_smoke'),
+        skills = [('knight', 1, 'rpg_bash'), ('knight', 2, 'rpg_taunt'),   # B1 (#492): Bash is skill 1, Taunt skill 2
+                  ('rogue', 1, 'rpg_bs_vanish'), ('rogue', 2, 'rpg_smoke'),
                   ('mage', 1, 'rpg_fire'), ('mage', 2, 'rpg_frost'), ('healer', 1, 'rpg_mend'), ('healer', 2, 'rpg_ward'),
                   ('knight', 3, 'rpg_laststand'), ('rogue', 3, 'rpg_heist'), ('mage', 3, 'rpg_cataclysm'), ('healer', 3, 'rpg_miracle')]
         for hid, slot, cue in skills:
@@ -111,7 +112,7 @@ async def main():
             await fight()
             boss = 'true' if d in ('bailiff', 'shark', 'landlord') else 'false'
             await log()
-            await ev(f"n.enemies.filter(e => e.hp > 0).slice(1).forEach(e => {{ e.atb = -1e9; }}); const e = n.enemies.find(e => e.hp > 0); e.defId = '{d}'; e.boss = {boss}; e.acts = {acts}; e.atb = 99.9; e.stunned = 0; e.enter = 0; e.wind = 0; e.braced = false; 0")
+            await ev(f"n.enemies.filter(e => e.hp > 0).slice(1).forEach(e => {{ e.atb = -1e9; }}); const e = n.enemies.find(e => e.hp > 0); e.defId = '{d}'; e.boss = {boss}; e.acts = {acts}; e.atb = 99.9; e.stunned = 0; e.enter = 0; e.wind = 0; e.braced = false; if ('{d}' === 'bailiff') {{ e.smashN = 0; e.smashNext = e.aliveSec; }} 0")
             await pg.wait_for_timeout(300)
             heard = await log(False)
             check(f'rpg_wind_{mv}' in heard, f'{d} winds up: rpg_wind_{mv}' + ('' if f'rpg_wind_{mv}' in heard else f' (heard {heard})'))
@@ -122,12 +123,12 @@ async def main():
 
         # Bash stops the SMASH
         await fight()
-        await ev("n.enemies.filter(e => e.hp > 0).slice(1).forEach(e => { e.atb = -1e9; }); const e = n.enemies.find(e => e.hp > 0); e.defId = 'bailiff'; e.boss = true; e.acts = 1; e.atb = 99.9; e.stunned = 0; e.enter = 0; e.wind = 0; e.braced = false; 0")
+        await ev("n.enemies.filter(e => e.hp > 0).slice(1).forEach(e => { e.atb = -1e9; }); const e = n.enemies.find(e => e.hp > 0); e.defId = 'bailiff'; e.boss = true; e.acts = 1; e.atb = 99.9; e.stunned = 0; e.enter = 0; e.wind = 0; e.braced = false; e.smashN = 0; e.smashNext = e.aliveSec; 0")   # #255: his Smash is on his clock
         await pg.wait_for_timeout(500)
         k = await ev("g.heroes.findIndex(h => h.id === 'knight')")
         await ev(f"const h = g.heroes[{k}]; h.cd = h.cd.map(() => 0); h.downed = false; h.moving = 0; 0")
         await log()
-        await pg.evaluate(GO, f'ability|{k},2'); await pg.wait_for_timeout(200)
+        await pg.evaluate(GO, f'ability|{k},1'); await pg.wait_for_timeout(200)   # B1: Bash is skill 1
         heard = await log()
         check('rpg_interrupt' in heard, 'Bash interrupts SMASH: rpg_interrupt')
         check(await ev("n.enemies.some(e => e.braced)"), '...and the boss braces')
@@ -160,10 +161,10 @@ async def main():
 
         # the wipe: the dirge, and the desk slam on its last chord
         await fight()
-        await ev("n.enemies.filter(e => e.hp > 0).slice(1).forEach(e => { e.atb = -1e9; }); const e = n.enemies.find(e => e.hp > 0); e.defId = 'bailiff'; e.boss = true; e.acts = 1; e.atb = 99.9; e.stunned = 0; e.enter = 0; e.wind = 0; e.braced = false; 0")
+        await ev("n.enemies.filter(e => e.hp > 0).slice(1).forEach(e => { e.atb = -1e9; }); const e = n.enemies.find(e => e.hp > 0); e.defId = 'bailiff'; e.boss = true; e.acts = 1; e.atb = 99.9; e.stunned = 0; e.enter = 0; e.wind = 0; e.braced = false; e.smashN = 0; e.smashNext = e.aliveSec; 0")   # #255: his Smash is on his clock
         await pg.wait_for_timeout(400)
         await log()
-        await ev("n.lastStand = 0; g.heroes.forEach(h => { h.hp = 0; h.downed = true; }); 0")
+        await ev("g.gaolerDown = true; n.lastStand = 0; g.heroes.forEach(h => { h.hp = 0; h.downed = true; }); 0")   # the plain respawn (his thrown-out scene is longer, #256)
         await pg.wait_for_timeout(300)
         heard = await log()
         check('wipe' in heard and 'slam' in heard, 'PARTY WIPE: the dirge, then the desk slam (real life)')

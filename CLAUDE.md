@@ -156,6 +156,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/fuelpace.py         # Goblin Fuel's pace (#417) in Chrome: a whole break in ?fuel and in a night, each last action to the next step under 0.5 s, contact to closed 0.5 s, the jingle on the contact's frame (swish, rim, bank, miss); GIFs test/shots/gf/pace_*
     python3 test/fueltry.py          # the Goblin Fuel try-out (#400): the title's can (rest, pointed at, the shake), a real click, three whole tries with the mouse, the save untouched, the best kept, ?fuel; `release`: no can, ?fuel ignored
     python3 test/scripts/lfprice.py . <lf2> [lf1] [first|one|''] [seeds]  # #508: the night a saver (or the usual plan) buys Light Fingers I and II, seeded, Monday to Saturday
+    python3 test/scripts/bellbythu.py . '<TUNE json or ->' <label> [seeds]  # the Bellringer by Thursday: seeded good bots Monday to Thursday, the night each boss first falls, his fights
     python3 test/scripts/balance.py 16 good  # balance report: visits, variety, catches, Noise, income vs the cheapest building
     python3 test/scripts/campaign.py 8 4     # NIGHTS=4 bot campaigns: city builds per night (sim.ts NIGHTS=n)
     python3 test/photoart.py         # her two selfies and the towel as AI placeholder pictures: crop, window and right screen 1:1; `release` checks the fallback art (0.221.0)

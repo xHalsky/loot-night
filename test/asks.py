@@ -22,7 +22,11 @@ async def main():
         async def shot(name, wait=400, clip=LP):
             await pg.wait_for_timeout(wait); path = f'test/shots/asks_{name}.png'; await pg.screenshot(path=path, clip=clip); shots.append((name, path))
         async def click_hit(act):
-            h = next((h for h in await pg.evaluate("()=>window.__lootnight.herHits") if h['act'] == act), None)
+            h = None
+            for _ in range(40):   # her question types in first (0.264.0): the pills come with its last letter
+                h = next((h for h in await pg.evaluate("()=>window.__lootnight.herHits") if h['act'] == act), None)
+                if h: break
+                await pg.wait_for_timeout(100)
             if not h: return False
             await pg.mouse.click(h['x'] * 2 + h['w'], h['y'] * 2 + h['h']); await pg.wait_for_timeout(300); return True
         await pg.add_init_script('window.__lnDay = 5'); await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(500)

@@ -19,7 +19,7 @@ value; B2 as the build chat recommended.
   against "1 to 2": Monday's Souls (about 170) are spent on Tuesday's first trip. The target needs your number (or "after the first trip").
 - Seeded sims byte for byte the same as 0.361.0 (no bot buys II in three nights). The scoreboard otherwise as 0.357.0's.
 - **The Bellringer: not changed, a question for Paweł.** `BOSS_TUNE` (0.361.0) lets his HP and attack drop. Measured on seeds 1 to 18,
-  Monday to Thursday (`/home/claude/work/bell.py`, the build chat's): by Thursday 8 of 18 at 1.0 and 8 of 18 at 0.8 HP and attack; on 10
+  Monday to Thursday (`test/scripts/bellbythu.py`): by Thursday 8 of 18 at 1.0 and 8 of 18 at 0.8 HP and attack; on 10
   of 18 seeds the bot never reaches floor 10 by Thursday; where it does, it mostly wins the first try (fights 22 to 106 s; at 0.8 some
   under 20 s, below C8's 40). He is not what stops the bots: getting to floor 10 is. Left at 1.0 until you choose.
 

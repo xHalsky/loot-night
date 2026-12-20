@@ -29,7 +29,7 @@ async def main():
         ev = lambda js: pg.evaluate(EV, js)
         await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(500)
         await pg.evaluate(GO, 'newGame'); await pg.wait_for_timeout(1500)
-        await ev("L.launch.seek(38.5); 0"); await pg.wait_for_timeout(600)
+        await ev("L.launch.seek(36); 0"); await pg.wait_for_timeout(100)   # 0.220.0 (#315): the load runs 30.4 to 40 in 2 real s now
         check(await ev("L.audio.musicNow()") is None, 'the launch still runs: no music under its theme')
         await until(ev, pg, "L.launch.t() > 40.3", 5)
         now = await ev("L.audio.musicNow()")

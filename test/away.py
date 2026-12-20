@@ -37,7 +37,7 @@ async def main():
         v = await ev("L.texts.view()")
         check(len(v) >= 1 and v[0]['chat'] == 'boys', f'the text is up over the phone: {[(x["who"], x["text"]) for x in v]}')
         noise = await ev("n.noise")
-        check(noise >= 4, f'the buzz cost Noise ({noise})')
+        check(noise > 0, f'the buzz cost Noise ({noise}; since #445 Noise is what she heard: her hearing scales it and it drains)')
         await pg.wait_for_timeout(200)
         await pg.screenshot(path='/tmp/away_a.png')
         during = await pg.evaluate(FT)

@@ -54,7 +54,7 @@ async def run(b, K):
 
     # ---- the status row
     for scene, js in (('boss', BOSS), ('curio', CURIO)):
-        await ev(f"(()=>{{ {js} {CLEAR} n.taunt=3; n.ward=4; n.smoke=2; n.fuel={rush:3,crash:0,cans:1,billTired:0,billCrash:0}; return 0 }})()"); await pg.wait_for_timeout(250)
+        await ev(f"(()=>{{ {js} {CLEAR} n.taunt=3; n.ward=4; n.smoke=2; n.fuel={{rush:3,crash:0,cans:1,billTired:0,billCrash:0}}; return 0 }})()"); await pg.wait_for_timeout(250)
         n0 = len(await placed()); check(not any(q['tip'] == BAGTIP for q in await placed()), f'x{K} {scene}: room in the bag: no entry')
         save(await shot(pg), f'row_{scene}_room')
         await ev(FILL); await pg.wait_for_timeout(250)
