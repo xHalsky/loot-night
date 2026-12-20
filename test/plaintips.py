@@ -77,7 +77,7 @@ async def main():
         await hover('map', 'panel', "h=>/^bag:/.test(h.tip) && window.__lootnight.S.g.bag.find(e=>'bag:'+e.id===h.tip)?.kind==='map'", ['adds this path'])
         await hover('autosalvage', 'panel', "h=>h.tip==='autosalvage'", ['Souls'])
         await hover('trash', 'panel', "h=>h.tip==='trash'", ['for good'])
-        await hover('hero', 'panel', "h=>/^hero:/.test(h.tip)", ['marching order'])
+        await hover('hero', 'panel', "h=>/^hero:/.test(h.tip)", ['Drag him onto another hero'])   # the formation's words (#318)
         # a curio's choices (the Moonwell)
         await ev("(n.curio={id:'moonwell', stage:'ask', t:20, max:20}, n.curioAt={id:'moonwell', x:200}, n.phase='curio', 0)"); await pg.wait_for_timeout(300)
         await hover('curio', 'live', "h=>h.act==='curio' && h.arg==='moonwell'", ['You get', 'Flow drops'])

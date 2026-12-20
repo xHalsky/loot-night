@@ -14,6 +14,7 @@ def check(ok, what):
     if not ok: fails.append(what)
 async def night(pg, ev):
     go = lambda a, arg=None: pg.evaluate(GO, [a, arg])
+    await pg.add_init_script('window.__lnDay = 1; window.__lnTutorials = false')   # the sweep (#505): Tab to Excel is Tuesday's (Monday's allowance), no steps over it
     await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(500)
     await go('newGame'); await pg.wait_for_timeout(200); await go('howtoClose')
     # real life stays away: this is about Excel

@@ -93,7 +93,7 @@ async def run(b, W, H, k, sheet=False):
     drop = await ev("L.pointer.hits().live.find(h=>h.act==='lootTake') || null")
     check(drop is not None, f'k{k} a drop on the floor')
     if drop:
-        q, css, xy = await at(157 + drop['x'] + drop['w'] / 2, 8 + drop['y'] + drop['h'] - 4)
+        q, css, xy = await at(157 + drop['x'] + drop['w'] / 2, 8 + drop['y'] + drop['h'] / 2)   # the sweep (#505): the middle of its click area
         check(q['world'] == 'aoj' and q['sprite'] == 'gauntletOpen', f'k{k} over loot on the floor: the open gauntlet ({q["sprite"]})')
     await ev("g.timeScale = 0.05; 0")
 
