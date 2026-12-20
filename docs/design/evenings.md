@@ -100,6 +100,11 @@ On the choice, her card's hearts or Goodwill bar tick to the new value (the effe
   never while asleep, never during a visit.
 - **No answer needed and no cost for ignoring.** No timer chip. They stay in her chat's history.
 - Spacing: never within 3 game minutes of another text of hers.
+- **Her weekday selfies** (Paweł decided 2026-12-20, `claude/loot-night-weekday-selfies.md`): from Tuesday, the night's first
+  life text that lands at a calm moment carries a photo of what she is doing, with its own line. At most one a night, each photo
+  once a save. Opening it is a small optional trade (Goodwill the first time); ignoring it costs nothing. They never unsend (the
+  60 s unsend stays the after-midnight selfies' rule). Rejected: a photo every night on its own timer (spam, and it would compete
+  with the after-midnight selfies); an unsend for these (it turns a gift into a test).
 
 ## 5. She remembers
 
@@ -231,6 +236,25 @@ Filled in as J1 to J6 land.
   12 runs: the good bots the same; 2 of 6 idle runs one floor apart (5 to 4, 3 to 4), the sums equal. Without the buzz's Noise
   both come back: the buzz is the only thing that moves.
 - **Tests:** `test/lifetexts.ts`. Stills: `test/shots/lifetext_x2.png` and x3 (`test/scripts/lifetext_stills.py`).
+
+### Her weekday selfies (0.368.0, #516)
+- **Which:** `data/jessie.ts` `WEEKDAY_PHOTOS`: the key, her activity, the TV's stage for the couch set, her line, and `pic` (the
+  picture is in the build). The couch set is `tv` by `herStage()` (intro 0, episode 1, climax 2, credits 3); the headstand is
+  `yoga`; the pasta is `tea` (the kitchen); bed reading and the mirror selfie are `phone` in the bedroom (getting ready for bed).
+- **When:** `systems/lifetexts.ts`. A life text due (its timing and pool dice unchanged) checks first: no photo yet tonight, a calm
+  moment (`photoCalm`: `realLifeFree()`, so no visit, lean-in, interrupt or the `REAL_LIFE_GAP_SEC` gap, no enemy wind-up; no
+  boss fight; no rare hold), and an unseen photo that fits her activity and the TV's stage. Then her line goes with the photo
+  (`sendSelfie(key, false, stay)`); otherwise the regular life text goes. A text that can't carry one leaves the night's next life
+  text free to (build call).
+- **Own dice:** `n.photoRng`, seeded by the day, picks among photos that fit; the game's seeded RNG and the life texts' dice are
+  untouched. **Once a save:** `g.photosSent`.
+- **The bubble and the window are the selfies' own** (crop per picture in `data/sceneArt.ts` `SELFIE_ART`); `stay` on the chat
+  line: no 60 s countdown and no unsend at the night's end. Opened: `openPhoto`, Goodwill +`SELFIE_GOODWILL` the first time.
+- **Art:** AI placeholders (`config/placeholders.ts`, fallback the code-drawn selfie). Not shipped yet: `couch_credits` (letters
+  still readable on its TV at 180 x 240) and `pasta` (not delivered); both are `pic: false`, so they are never sent.
+- **Sims:** byte for byte the same as 0.367.0 (12 of 12): the bots never open texts and the photo uses its own dice.
+- **Tests:** `test/weekdayselfies.ts` (two seeded weeks with visits, wind-ups, holds and boss fights thrown in), `test/photoart.py`
+  (each picture 1:1 as the bubble and in the window; `release` the fallback). Stills: `test/scripts/weekday_stills.py` (x3).
 
 ### Her morning line (J6, 0.236.0)
 - **Which** (`systems/morningline.ts`; lines `data/jessie.ts` `MORNING_LINES`): unplugged, caught 3 or more times, her Mood red

@@ -1,4 +1,4 @@
-# Her selfies and the towel (0.221.0) and the wine (0.259.0) as AI placeholder pictures: in her chat the bubble crop, tapped the whole photo at 1:1, and
+# Her selfies and the towel (0.221.0), her weekday selfies (0.368.0) and the wine (0.259.0) as AI placeholder pictures: in her chat the bubble crop, tapped the whole photo at 1:1, and
 # while you bring her a towel the picture on the right screen under the away card. All drawn 1:1 in their own colours.
 # `python3 test/photoart.py` checks dist/index.html (the playtest build: the pictures show). `python3 test/photoart.py release`
 # builds a release into a temp folder (every own/ file faked, so it is let through) and checks the fallback art shows.
@@ -53,8 +53,11 @@ async def main():
         await go('newGame'); await pg.wait_for_timeout(200); await go('howtoClose')
         await ev(QUIET); await go('portal'); await pg.wait_for_timeout(900)
         # --- the two selfies: the bubble in her thread, the photo window ---
-        for key, pic, crop in (('jersey', 'selfie_hoodie', (53, 38)), ('duvet', 'selfie_bed', (53, 68))):
+        WEEKDAY = [('couch_intro', 'selfie_couch_intro', (96, 40)), ('couch_episode', 'selfie_couch_episode', (62, 44)), ('couch_climax', 'selfie_couch_climax', (60, 66)),
+                   ('headstand', 'selfie_headstand', (40, 150)), ('pasta_closeup', 'selfie_pasta_closeup', (53, 50)), ('bed_reading', 'selfie_bed_reading', (50, 138)), ('mirror_selfie', 'selfie_mirror', (36, 26))]   # her weekday selfies (0.368.0)
+        for key, pic, crop in [('jersey', 'selfie_hoodie', (53, 38)), ('duvet', 'selfie_bed', (53, 68))] + WEEKDAY:
             await go('dbgSelfie', key); await pg.wait_for_timeout(300)
+            if key not in ('jersey', 'duvet'): await ev("g.herThread[g.herThread.length - 1].stay = true; 0")   # as the life text sends it: no 60 s
             await ev("n.phone = n.phone; 0")
             ph = await pg.evaluate("()=>{const h=(window.__lootnight.deskHits||[]).find(h=>h.act==='phone'); return h ? [296 + (h.x + h.w / 2) * 2, (h.y + h.h / 2) * 2] : null}")
             if key == 'jersey':

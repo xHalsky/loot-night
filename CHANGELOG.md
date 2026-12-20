@@ -3,6 +3,23 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.368.0 (2026-12-21)
+
+**Her weekday selfies** (#516; spec `claude/loot-night-weekday-selfies.md`). **Paweł decided** (2026-12-20): from Tuesday some of her
+life texts carry a photo of what she is doing; opening one is a small trade, ignoring it costs nothing. Seeded sims byte for byte
+the same as 0.367.0 (12 of 12): the bots never open texts and the photo has its own dice.
+
+- **The rule:** the night's first life text at a calm moment (no visit, lean-in or interrupt, the real-life gap, no wind-up, no
+  boss fight, no rare hold) carries a photo that fits her activity, the couch set by the TV's stage. At most one a night, each
+  once a save (`g.photosSent`), own dice (`n.photoRng`). Never on Monday. Never unsent: the after-midnight 60 s rule is unchanged.
+- **Opened:** Goodwill +`SELFIE_GOODWILL` the first time, as every selfie. **Ignored:** nothing.
+- **Lines:** spec §5, the four new ones included (`data/jessie.ts` `WEEKDAY_PHOTOS`).
+- **Art:** seven AI placeholders, 180 x 240 in their own 24 colours (`tools/art/selfie_pass.py`), each with its bubble crop, all in
+  `AI_PLACEHOLDERS` with the code-drawn selfie as fallback. **Held back:** `couch_credits` (its TV's credits still read as letters
+  at game size: the handoff's stop rule) and `pasta` (not in the archive). Neither is sent until its picture lands.
+- **Tests:** `test/weekdayselfies.ts` new; `test/photoart.py` checks the seven at 1:1 and the release fallback; `test/lifetexts.ts`
+  and `test/placeholder.ts` updated. Stills `test/scripts/weekday_stills.py` (x3, test/shots/weekday/).
+
 ## 0.367.0 (2026-12-21)
 
 **The Halsky Labs mark** (#515; spec and asset `claude/loot-night-halsky-mark.md`). **Paweł decided** (2026-12-20): a vertical framed card
