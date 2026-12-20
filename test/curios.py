@@ -25,7 +25,9 @@ async def main():
         # the card's close box (drawn in the canvas since the redesign: the curioLeave hit at its top right) really closes it
         await pg.evaluate("()=>{window.__lootnight.S.g.timeScale=1}")
         r = await pg.evaluate("()=>{const a=document.getElementById('rpgArea').getBoundingClientRect(); return [a.left,a.top,a.width/334]}")
-        await pg.mouse.click(r[0] + 268 * r[2], r[1] + 5 * r[2]); await pg.wait_for_timeout(250)
+        cb = await pg.evaluate("()=>(window.__lnTips.hits().live || []).find(h => h.act === 'curioLeave') || null")   # the sweep (#505): its own hit, wherever the card puts it
+        cx, cy = (cb['x'] + cb['w'] / 2, cb['y'] + cb['h'] / 2) if cb else (268, 5)
+        await pg.mouse.click(r[0] + cx * r[2], r[1] + cy * r[2]); await pg.wait_for_timeout(250)
         st = await pg.evaluate("()=>{const n=window.__lootnight.S.g.night; return [n.phase, !!n.curio]}")
         ok = st[0] != 'curio' and not st[1]
         print(('ok   ' if ok else 'FAIL ') + f'the close box walks past the curio (phase {st[0]})')
