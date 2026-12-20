@@ -7,6 +7,7 @@ import { NODES, TREES, inTree, type NodeId, type RuleId, type StatFx } from '../
 import { toastAs } from '../core/fx';
 import { sfx } from '../ui/audio';
 import { boysSay } from './boys';
+import { on } from './week';
 const toast = toastAs('GAME');
 
 export type NodeState = 'owned' | 'buy' | 'poor' | 'locked' | 'shut';
@@ -30,6 +31,7 @@ export function nodeState(hero: HeroId, node: NodeId): NodeState {
 export function buyNode(hero: HeroId, node: NodeId): boolean {
   const st = nodeState(hero, node);
   if (st !== 'buy' || S.g.night?.location === 'dungeon') { sfx.refuse(); return false; }
+  if (!on('tree')) { sfx.refuse(); return false; }   // #490: no tree before its night (Tuesday): the rules match the screen, a bot or a dev call can't buy on Monday
   S.g.mats -= nodeCost(hero, node); eco('souls', -nodeCost(hero, node), 'node:' + hero + ':' + node);
   bought(hero).push(node);
   if (NODES[node].kind === 'auto' && (node === 'a1' || node === 'a2')) (S.g.autocast ??= {})[`${hero}:${node === 'a1' ? 1 : 2}`] = true;

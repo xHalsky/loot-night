@@ -19,13 +19,13 @@ function buyTrees() {
   for (const id of LF_FIRST) {
     if (!S.g.heroes.some(h => h.id === 'rogue') || owns('rogue', id as NodeId)) continue;
     if (nodeState('rogue', id as NodeId) !== 'buy') return;   // saving for it
-    buyNode('rogue', id as NodeId); nodesBought++; if (id.startsWith('lf')) lfAt[id] = `${nightNo}@${S.g.night ? Math.round(N().clock) : 0}`;
+    if (!buyNode('rogue', id as NodeId)) return; nodesBought++; if (id.startsWith('lf')) lfAt[id] = `${nightNo}@${S.g.night ? Math.round(N().clock) : 0}`;
   }
   for (let pass = 0; pass < 40; pass++) {
     let any = false;
     for (const h of S.g.heroes) {
       const next = TREE_PLAN.find(id => inTree(h.id, id) && !(process.env.NOLF && id.startsWith('lf')) && !owns(h.id, id) && nodeState(h.id, id) !== 'shut');
-      if (next && nodeState(h.id, next) === 'buy') { buyNode(h.id, next); nodesBought++; any = true; if (next.startsWith('lf')) lfAt[next] = `${nightNo}@${S.g.night ? Math.round(N().clock) : 0}`; }
+      if (next && nodeState(h.id, next) === 'buy' && buyNode(h.id, next)) { nodesBought++; any = true;   /* #490: refused before Tuesday */ if (next.startsWith('lf')) lfAt[next] = `${nightNo}@${S.g.night ? Math.round(N().clock) : 0}`; }
     }
     if (!any) break;
   }

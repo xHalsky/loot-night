@@ -7,7 +7,7 @@ import { buyNode, nodeState } from '../../src/systems/tree';
 import { inTree, NODES } from '../../src/data/trees';
 import { T } from '../../src/config/tuning';
 import { VERSION } from '../../src/config/version';
-S.g = initialState(); startNight();
+S.g = initialState(); S.g.day = 1; startNight();   // Tuesday: the tree is off on Monday (#490)
 S.g.mats = 1e9;
 let spent = 0, bought = 0; const ults: number[] = [];
 for (let pass = 0; pass < 200; pass++) {
