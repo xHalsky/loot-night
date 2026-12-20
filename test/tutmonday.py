@@ -6,6 +6,9 @@
 # Run after `npm run build`: python3 test/tutmonday.py   Writes test/shots/tutmon_*.png and test/shots/tutmonday.log
 import asyncio, os, json, time
 from playwright.async_api import async_playwright
+# #476: the bot's own picks go through only while no step is up, checked in the same frame as the press (a real click under a
+# step's dim answers nothing, test/dimdead.py; a synthetic button press would go round it)
+FREE = "a=>{if (window.__lootnight.tut.cur()) return false; const [act, arg] = a.split('|'); const e=document.createElement('button'); e.dataset.act=act; if (arg != null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove(); return true}"
 GO = "a=>{const [act, arg] = a.split('|'); const e=document.createElement('button'); e.dataset.act=act; if (arg != null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
 fails = []
@@ -109,7 +112,7 @@ async def main():
             if ph[2] == 'excel' and ph[3] == 'idle': await pg.keyboard.press('Tab')
             if ph[3] in ('far', 'hall') and ph[2] == 'rpg' and await ev("L.tut.banked('steps')"): await pg.keyboard.press('Tab')   # he hides on his own once taught (before, he'd beat `steps` to its first frame)
             if await ev("n.floorLoot.length > 0 && n.monitor === 'rpg' && L.tut.banked('loot')"): await pg.keyboard.press('Space')   # he knows how, once taught
-            if ph[0] == 'mapChoice': await pg.evaluate(GO, 'path|0')
+            if ph[0] == 'mapChoice': await pg.evaluate(FREE, 'path|0')
             if ph[1] == 'town' and await ev("n.svc"): await ev("n.svc = null; 0")
             if ph[1] == 'town' and await ev("!L.tut.cur() && L.tut.banked('portal') && (L.tut.banked('merchant') || !g.bag.some(e => e.kind === 'item'))"): await pg.evaluate(GO, 'portal')   # #272: he waits for the Lesson (6 s after Let's go) that says which building
             if await ev("n.visit.result === 'offer'"): await pg.evaluate(GO, 'takePlate|0')
