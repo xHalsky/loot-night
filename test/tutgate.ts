@@ -96,5 +96,14 @@ for (const sc of SCENES) {
   ok(tutorialBlocked() === null, 'and nothing else holds it');
   void tutClear; void tutDid;
 }
+// #476: the floor map's own steps (onOpen: path, home) open with the map, not TUT_AFTER_SCENE_SEC after its opening scene,
+// so the path can't be picked before they name it; any other step still waits the settle time
+{
+  const n = night(); setTutTargetOn(() => true);
+  n.phase = 'exit'; run(1); ok(tutorialBlocked() === 'the route map opening', 'the map opening is a scene');
+  tut('home'); tut('flow'); n.phase = 'mapChoice'; updateTutorial(0.05);
+  ok(cur() === 'home', `home opens with the map (${cur() || 'nothing'} in the first frame)`);
+  tutClose(); run(0.2); ok(cur() !== 'flow' || tutClear().clear >= T.TUT_AFTER_SCENE_SEC, 'a step that is not the map\'s still waits the settle time');
+}
 console.log(fails ? `${fails} FAILED` : 'PASS');
 process.exit(fails ? 1 : 0);

@@ -355,10 +355,12 @@ export function updateTutorial(dt: number) {
       if (!banked(q.id)) tutLog.push({ id: q.id, form: stepKind(q.id) ?? '', clock: fmtClock(N().clock), secs: 0, how: gone ? 'passed by' : 'let go' });
     }
   }
-  if (clearT < T.TUT_AFTER_SCENE_SEC && !queue.some(q => TUT[q.id].urgent)) return;   // the screen has only just come back
+  const settling = clearT < T.TUT_AFTER_SCENE_SEC;
+  if (settling && !queue.some(q => TUT[q.id].urgent || TUT[q.id].onOpen)) return;   // the screen has only just come back
   const order = [...queue].sort((a, b) => (TUT[a.id].urgent ? 0 : 1) - (TUT[b.id].urgent ? 0 : 1) || a.at - b.at);
   for (const q of order) {
     const d = TUT[q.id];
+    if (settling && !d.urgent && !d.onOpen) continue;   // #476: only the map's own steps open with the map
     if (blocked(q.id, d)) continue;
     if (d.target && !targetOn(q.id, q.arg)) continue;   // what it names isn't drawn yet: it stays due
     queue.splice(queue.indexOf(q), 1);
