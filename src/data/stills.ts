@@ -16,7 +16,7 @@ export const STILLS: Record<string, StillDef> = {
   // the Gaoler's thrown-out scene (6.2): played inside that scene, on its own clock, at every wipe until his first kill
   gaoler_thrown_out: { id: 'gaoler_thrown_out', card: ['THROWN OUT', GRACE_LINE, 'The Gaoler throws out the fallen. Until he falls.'], sound: 'rain', plays: 'untilGaolerKill' },
   // his first kill (6.5): after his loot is picked up, before the floor map opens; his keys rattle once and stop
-  gaoler_dead: { id: 'gaoler_dead', card: ['THE GAOLER FALLS', 'Nobody throws you out now.', 'A wipe takes what you wear.'], sound: 'gaoler_keys', plays: 'once' },
+  gaoler_dead: { id: 'gaoler_dead', card: ['THE GAOLER FALLS', 'Nobody throws you out now.', 'A wipe takes the unbanked loot.'], sound: 'gaoler_keys', plays: 'once' },
   // W7, the Judgment (claude/loot-night-judgment-still-issue.md; #313): a save's first descent to floor 6, the Ossuary (systems/stills.ts
   // fallAtStair): in the dark beat between the path pick and the new floor fading in; or at the start of a run that begins at floor 6 or
   // deeper. It had been out of the game since 0.195.0 (a lore card on the first cathedral click stalled the start).

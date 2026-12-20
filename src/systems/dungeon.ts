@@ -348,7 +348,7 @@ function wipe() {
   partyNote('wipe', thrown ? 0 : u.gold);   // what it cost, for the away texts (#251)
   boysSay(trash ? 'wipeTrash' : 'wipe');   // the boys' chat (#109)
   n.clock += T.COST_TRAVEL_MIN;
-  fallenStart({ kind: thrown ? 'thrown' : 'plain', bag: thrown ? [] : bag, gear: thrown ? S.g.heroes.map(() => ({})) : gear, floor, items: thrown ? 0 : u.items, gold: thrown ? 0 : u.gold, souls });   // in the grace nothing crumbles
+  fallenStart({ kind: thrown ? 'thrown' : 'plain', bag: thrown ? [] : bag, gear, floor, items: thrown ? 0 : u.items, gold: thrown ? 0 : u.gold, souls });   // in the grace nothing crumbles
 }
 
 export function catchGoblin() {

@@ -35,10 +35,10 @@ function fleeWindow(f, t) {
   if (f.grace) { text('Nothing is lost yet: you are still learning.', x + w / 2, yy, 'tiny', P.g5, { align: 'c' }); yy += 12; }
   else {
     text('Found on this floor, left behind:', x + 8, yy, 'tiny', P.crimson); yy += 9;
-    if (!cells.length && !f.worn) { text(f.gold ? 'no items' : 'nothing', x + 8, yy + 2, 'tiny', P.u4); yy += 12; }
+    if (!cells.length) { text(f.gold ? 'no items' : 'nothing', x + 8, yy + 2, 'tiny', P.u4); yy += 12; }
     cells.slice(0, 24).forEach((c, k) => liveCell(x + 8 + (k % 8) * 25, yy + Math.floor(k / 8) * 23, c));
     if (cells.length) yy += rows * 23;
-    const tail = [more ? `+${more}` : '', f.worn ? `${f.worn} worn` : '', f.gold ? `and ${f.gold} g` : ''].filter(Boolean).join(', ');
+    const tail = [more ? `+${more}` : '', f.gold ? `and ${f.gold} g` : ''].filter(Boolean).join(', ');
     if (tail) { text(tail, x + 8, yy, 'tiny', P.crimson); yy += 10; }
   }
   text(f.earlier, x + w / 2, yy + 1, 'tiny', P.u6, { align: 'c' });

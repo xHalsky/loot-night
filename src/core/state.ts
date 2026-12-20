@@ -21,7 +21,7 @@ export interface Item {
   locked?: boolean;              // locked items can't be sold, salvaged, listed or dropped
   special?: string; specialAmt?: number;   // a special affix id (src/data/affixes.ts) and its stat or gold amount
   witched?: boolean;             // the Witching Hour shifted it up a rarity
-  run?: boolean;                 // picked up this run, not banked yet (#52, 1.4): lost on a wipe, even worn
+  run?: boolean;                 // picked up this run, not banked yet (#52, 1.4): lost on a wipe unless a hero wears it (#504)
   fl?: number;                   // the floor it was picked up on (Flee, #454: this floor's finds stay behind)
   rerolls?: number;              // times the Forge rerolled a line on it (#221): each costs REROLL_STEP more
   legend?: LegendId;             // a legendary: its rule (src/data/legendaries.ts, #52 1.8)

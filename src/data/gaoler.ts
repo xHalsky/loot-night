@@ -20,4 +20,4 @@ export const THROWN_POOLS: [string[], string[], string[]] = [
 /** His last words, a bubble as he dies the first time (6.5). */
 export const GAOLER_LAST_WORDS = 'Who... throws you out... now?';
 /** The feed line after his first kill, once per save (6.5). */
-export const GAOLER_DEAD_FEED = 'The Gaoler is dead. Nobody throws you out now. A wipe takes what you wear.';
+export const GAOLER_DEAD_FEED = 'The Gaoler is dead. Nobody throws you out now. A wipe takes the unbanked loot.';

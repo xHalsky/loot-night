@@ -1,6 +1,6 @@
 // The Gaoler throws you out (#256; docs/design/dungeon.md "Wipes"; claude/loot-night-gaoler-gate.md 6). The rules:
 //   - before his first kill a wipe on floor 3 and on floor 5 keeps worn gear found this run (banked), loses the bag's run items
-//     and the gold, keeps the Souls; the scene is his; after his kill a wipe takes worn run gear too and is the plain respawn
+//     and the gold, keeps the Souls; the scene is his; after his kill a wipe is the plain respawn and still keeps worn run gear (#504)
 //   - his first kill: his mercy off (saved), his last words, the feed line once, the first-kill still queued and played at the
 //     floor's end (before the map), the map's away pick waiting under it; a still away from the screen is held, then plays
 //   - the first scene's script is fixed until one is watched through; the pools never repeat a line twice in a row
@@ -96,7 +96,8 @@ for (const f of [3, 5]) {
   save(); S.g = initialState(); load(); ok(S.g.gaolerDown === true, 'his death is saved');
   const n2 = N() ?? (startNight(), N()); n2.dog.next = 1e9;
   const { n: n3 } = wipeOn(3);
-  ok(n3.fallen?.kind === 'plain' && !S.g.heroes[0].gear.ring, 'after his kill: a plain wipe, and it takes the worn run ring'); }
+  const r3 = S.g.heroes[0].gear.ring;
+  ok(n3.fallen?.kind === 'plain' && !!r3 && !r3.run && !S.g.bag.some(e => e.run), 'after his kill: a plain wipe; the worn run ring is kept and banked (#504), the bag\'s run items are gone'); }
 
 // ---- an old save that killed him before the flag existed (his checkpoint, floor 6)
 { fresh(); S.g.checkpoints = [1, 6]; ok(!gaolerMercy(), "a save with his checkpoint has killed him: no mercy"); }

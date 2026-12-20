@@ -32,6 +32,9 @@ export function equipOn(heroIdx: number) { const n = N(); if (n.selected) equipI
 
 /** Equip a bag item on a hero (drag and drop, right-click, or the Equip buttons). False when it didn't go on: the
  *  wrong class shakes the item in its square (#113), the wrong slot says which one. */
+/** A piece coming off a hero back into the bag keeps its run mark (#509): this run's find is unbanked again (and its floor, for
+ *  Flee), so taking a piece off can't bank it, and a wipe takes it as it takes the rest of the bag. */
+function runMark(e: BagEntry & { kind: 'item' }): BagEntry { if (e.item.run) { e.run = true; e.fl = e.item.fl; } return e; }
 export function equipItemOn(itemId: string, heroIdx: number, wantSlot?: string): boolean {
   const n = N();
   const i = S.g.bag.findIndex(e => e.id === itemId);
@@ -48,7 +51,7 @@ export function equipItemOn(itemId: string, heroIdx: number, wantSlot?: string):
   plog('equip', { slot: e.item.slot, rar: e.item.rarity, up: isUpgradeForSomeone(e.item), ilvl: e.item.ilvl, hero: h.id });
   const old: Item | undefined = h.gear[e.item.slot];
   h.gear[e.item.slot] = e.item;
-  if (old) S.g.bag[i] = { kind: 'item', id: old.id, item: old };
+  if (old) S.g.bag[i] = runMark({ kind: 'item', id: old.id, item: old });
   else S.g.bag.splice(i, 1);
   if (!h.downed) h.hp = Math.max(1, Math.round(maxHp(h) * ratio));
   n.selected = null;
@@ -85,7 +88,7 @@ export function unequip(heroIdx: number, slot: string): boolean {
   if (S.g.bag.length >= S.g.bagSize) { toast('Bag is full.', '#ff8a80'); sfx.refuse(); return false; }
   const ratio = h.hp / maxHp(h);
   delete h.gear[slot as Item['slot']];
-  S.g.bag.push({ kind: 'item', id: it.id, item: it });
+  S.g.bag.push(runMark({ kind: 'item', id: it.id, item: it }));
   if (!h.downed) h.hp = Math.max(1, Math.min(maxHp(h), Math.round(maxHp(h) * ratio)));
   sfx.aoj('unequip');
   return true;

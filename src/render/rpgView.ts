@@ -222,7 +222,7 @@ function cellOf(e: BagEntry | undefined, ring = false): Record<string, unknown> 
 function gearCell(it: Item | undefined, slot: string) {
   if (!it) return null;
   if (panelPtr.lift === `gear:${slot}`) return { id: it.id, lifted: true };
-  return { id: it.id, icon: itemIcon(it), r: it.rarity, pow: it.identified ? itemPower(it) : '?', lock: !!it.locked, run: !!it.run };
+  return { id: it.id, icon: itemIcon(it), r: it.rarity, pow: it.identified ? itemPower(it) : '?', lock: !!it.locked, run: false };   // #504: worn is kept, so never the unbanked mark
 }
 /** The bag's trash can (#148): open (its lid up) while an item is in your hand, hot (glowing) with the item over it,
  *  bad when that item is locked (the lid stays down), clap: 0..1 through the lid slamming after an item went in. */
@@ -285,10 +285,9 @@ function partyPanelView() {
   const row = (k: Stat, label: string, f: (v: number) => string) => { const d = st[k] - base[k]; return [label, f(st[k]), Math.abs(d) >= 0.05 ? `${d > 0 ? '+' : ''}${f(d)}` : ''] as const; };
   const gear: Record<string, unknown> = {};
   const fl = holdNow(), worn = fl ? fl.gear[S.g.heroes.indexOf(h)] ?? h.gear : h.gear;   // fallen (#234): his gear as it was
-  let r = fl ? fl.bag.filter(e => e.run).length : 0;
   for (const sl of ['weapon', 'helm', 'armor', 'boots', 'ring', 'trinket'] as const) {
     const c = gearCell(worn[sl], sl) as Record<string, unknown> | null;
-    if (fl && c && worn[sl]?.run) { const q = crumbleAt(fl, r++); gear[sl] = q >= 1 ? null : { ...c, crumble: q }; } else gear[sl] = c;
+    gear[sl] = c;   // #504: worn gear is kept on a wipe: nothing on him crumbles
   }
   return { party: partyCards(rightClassOf(h)), sel: S.g.heroes.indexOf(h), hero: { name: h.name, cls: HERO_CLASS[h.id], pow: equipFxOf(S.g.heroes.indexOf(h))?.pow ?? heroPower(h), powUp: !!equipFxOf(S.g.heroes.indexOf(h))?.up }, gear, ghosts: CLASS_ICON[h.id], aim: aimOf(h),
     stats: [row('hp', 'HP', r0), row('atk', 'ATK', r1), row('armor', 'ARM', r1), row('speed', 'SPD', r1), row('crit', 'CRIT', r1), row('luck', 'LUCK', r1)], ...bagView(true), ...foot(),
@@ -770,7 +769,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   const fleeWin = n.flee ? (() => {
     const L = fleeLoss(), cells = L.items.map(e => cellOf(e));
     const earlier = L.earlier.length ? `Floor${L.earlier.length > 1 ? 's' : ''} ${L.earlier.length > 1 ? L.earlier.slice(0, -1).join(', ') + ' and ' + L.earlier[L.earlier.length - 1] : L.earlier[0]} come${L.earlier.length > 1 ? '' : 's'} home with you.` : 'Nothing else is in this run yet.';
-    return { t: n.flee.t, grace: L.grace, cells, worn: L.worn, gold: L.gold, earlier, shards: S.g.bag.filter(e => e.kind === 'shard').length };
+    return { t: n.flee.t, grace: L.grace, cells, gold: L.gold, earlier, shards: S.g.bag.filter(e => e.kind === 'shard').length };
   })() : null;
   return { dark, bashFx: bashFxView(nowMs), fleePlate, fleeWin, fleeK: fleeDark(), markLine, fallen, bubble, bossSay: n.bossSay ? { x: n.bossSay.x, text: n.bossSay.text, age: n.bossSay.t } : null, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, bagFly, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null, discard: fieldPtr.zone && panelPtr.lift ? { hot: fieldPtr.hot } : null };   // no veil over the fight (Paweł: the tutorial teaches it); the field only goes quiet

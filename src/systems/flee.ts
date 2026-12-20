@@ -23,15 +23,15 @@ export function fleeWhy(): string {
 }
 /** The plate shows in the dungeon (dimmed when fleeWhy says no), not on the floor map, not while the party leaves. */
 export const fleeShown = () => { const n = N(); return !!n && n.location === 'dungeon' && !!n.run && n.phase !== 'mapChoice' && n.fleeing == null && !n.tp; };
-/** What Flee would leave behind: this floor's finds (in the bag and worn) and this floor's gold; nothing in the grace period. */
-export function fleeLoss(): { items: BagEntry[]; worn: number; gold: number; grace: boolean; earlier: number[] } {
+/** What Flee would leave behind: this floor's finds in the bag and this floor's gold; nothing in the grace period. What the
+ *  heroes wear comes home, as on a wipe (#504). */
+export function fleeLoss(): { items: BagEntry[]; gold: number; grace: boolean; earlier: number[] } {
   const n = N(), fl = n.floor;
   const grace = gaolerMercy();
   const items = grace ? [] : S.g.bag.filter(e => e.run && e.fl === fl);
-  const worn = grace ? 0 : S.g.heroes.reduce((a, h) => a + Object.values(h.gear).filter(it => it?.run && it.fl === fl).length, 0);
   const gold = grace ? 0 : Math.max(0, (n.run?.gold ?? 0) - (n.floorGold0 ?? 0));
   const earlier: number[] = []; for (let f = n.run?.startFloor ?? fl; f < fl; f++) earlier.push(f);
-  return { items, worn, gold, grace, earlier };
+  return { items, gold, grace, earlier };
 }
 /** This floor's find, in the bag's crimson ring (it stays behind on a Flee). */
 export const foundHere = (e: { run?: boolean; fl?: number }) => { const n = N(); return !!e.run && n?.location === 'dungeon' && e.fl === n.floor && !gaolerMercy(); };
@@ -63,16 +63,15 @@ export function fleeLand() {
   if (!L.grace) {
     const gone = new Set(L.items.map(e => e.id));
     S.g.bag = S.g.bag.filter(e => !gone.has(e.id));
-    for (const h of S.g.heroes) for (const [k, it] of Object.entries(h.gear)) if (it?.run && it.fl === fl) delete h.gear[k as keyof typeof h.gear];
     n.run.gold = Math.max(0, n.run.gold - L.gold);
     if (n.selected && !S.g.bag.some(e => e.id === n.selected)) n.selected = null;
   }
-  plog('flee', { floor: fl, items: L.items.length + L.worn, gold: L.gold, grace: L.grace });
+  plog('flee', { floor: fl, items: L.items.length, gold: L.gold, grace: L.grace });
   n.clock += T.COST_TRAVEL_MIN;
   bankRun();
   save();
   leaveToTown();
-  toast(L.grace || (!L.items.length && !L.worn && !L.gold) ? 'The party fled home. Nothing was left behind.' : `The party fled home. Left behind: ${L.items.length + L.worn} items, ${L.gold} gold.`, '#a999bd');
+  toast(L.grace || (!L.items.length && !L.gold) ? 'The party fled home. Nothing was left behind.' : `The party fled home. Left behind: ${L.items.length} items, ${L.gold} gold.`, '#a999bd');
 }
 let leave: () => void = () => {};
 /** dungeon.ts gives the way to town (its cleanup), so this file doesn't import it (a cycle). */

@@ -43,30 +43,34 @@ export function startRun(floor: number) {
   plog('run', { start: floor });
   boysSay('invite');   // the boys' chat (#109): the night's first trip down
 }
-/** What the run would bank or lose now: items and maps in the bag and on the heroes picked up this run. */
+/** What a wipe would take now (#504): this run's finds in the bag (items, maps, feathers, shards) and its gold. What the
+ *  heroes wear is kept, so it is not counted. */
 export function unbanked(): { items: number; gold: number } {
   const n = S.g.night;
   if (!n?.run) return { items: 0, gold: 0 };
-  const inBag = S.g.bag.filter(e => e.run).length;
-  const worn = S.g.heroes.reduce((a, h) => a + Object.values(h.gear).filter(it => it?.run).length, 0);
-  return { items: inBag + worn, gold: n.run.gold };
+  return { items: S.g.bag.filter(e => e.run).length, gold: n.run.gold };
 }
+/** This run's finds the heroes wear now (kept on a wipe, #504; the bank still counts them as the run's). */
+const wornThisRun = () => S.g.heroes.reduce((a, h) => a + Object.values(h.gear).filter(it => it?.run).length, 0);
+/** Worn gear is safe (#504): a piece picked up this run and worn now is banked, whatever happens to the run. */
+function keepWorn() { for (const h of S.g.heroes) for (const it of Object.values(h.gear)) if (it) { delete it.run; delete it.fl; } }
 /** The town portal: everything picked up this run is yours. */
 export function bankRun() {
   const n = N();
   if (!n.run) return;
-  const u = unbanked();
+  const items = unbanked().items + wornThisRun();   // the card counts everything the run found, worn too
   S.g.gold += n.run.gold;
   for (const e of S.g.bag) { delete e.run; if (e.kind === 'item') delete e.item.run; }
-  for (const h of S.g.heroes) for (const it of Object.values(h.gear)) if (it) delete it.run;
+  keepWorn();
   boysRunBanked();   // the boys' chat (#109): a clean run
-  endRun(n.run, true, u.items);
+  endRun(n.run, true, items);
 }
 /** The grace period (F3, #281; was the Gaoler's mercy, #256): until he has been killed on this save, a wipe loses nothing. (A save from
  *  before the flag existed that has his checkpoint, floor 6, has killed him.) */
 export const gaolerMercy = () => !S.g.gaolerDown && !S.g.checkpoints.includes(6);
 
-/** A wipe: the unbanked items and gold are lost (locked ones too); the Souls stay. keepAll (the grace period, F3 #281: until
+/** A wipe (and a night that ends the run: dawn, unplugged): the unbanked finds in the bag and the run's gold are lost (locked ones
+ *  too); what the heroes wear is kept (#504, Paweł 2026-12-20: keep a share); the Souls stay. keepAll (the grace period, F3 #281: until
  *  the Gaoler's first kill): nothing is lost, the run's items and gold are banked as on a portal, and the card says so. */
 export function loseRun(o: { keepAll?: boolean } = {}) {
   const n = N();
@@ -80,10 +84,7 @@ export function loseRun(o: { keepAll?: boolean } = {}) {
   }
   const u = unbanked();
   S.g.bag = S.g.bag.filter(e => !e.run);
-  for (const h of S.g.heroes) for (const [k, it] of Object.entries(h.gear)) {
-    if (!it?.run) continue;
-    delete h.gear[k as keyof typeof h.gear];
-  }
+  keepWorn();
   if (n.selected && !S.g.bag.some(e => e.id === n.selected)) n.selected = null;
   endRun(n.run, false, u.items);
 }

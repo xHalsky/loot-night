@@ -45,7 +45,7 @@ function compare(h: Hero | undefined, it: Item): Line[] {
   return [d > 0 ? ['+', `+${d} power for ${heroLabel(h.id)}`] : d < 0 ? ['-', `${d} power for ${heroLabel(h.id)}`] : ['n', `Same power for ${heroLabel(h.id)}`]];
 }
 /** A bag entry picked up this run (the dashed outline): unbanked (#222). */
-const CARRIED: Line = ['n', 'Unbanked (the dashed outline): lost if the whole party dies. The town portal or Sleep banks it.'];
+const CARRIED: Line = ['n', 'Unbanked (the dashed outline): lost if the whole party dies. Worn by a hero, it is safe. The town portal or Sleep banks it.'];
 function entryBody(e: BagEntry): Line[] {
   const run = e.run ? [CARRIED, ...(foundHere(e) ? [['n', 'Found on this floor. Left behind if you flee.'] as Line] : [])] : [];
   if (e.kind === 'map') return [['h:rare', entryName(e)], ['b', `${MAP_INFO[e.map].desc}.`], ['n', 'A map: when a floor ends, it adds this path to your choices. Used up when you take it.'], ...run];

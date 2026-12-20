@@ -28,7 +28,7 @@ const fresh = () => { S.g = initialState(); S.g.realLifeOff = true; startNight()
 const step = (sec: number) => { for (let t = 0; t < sec; t += 1 / 30) { updateGate(1 / 30); updateStills(1 / 30); updateTutorial(1 / 30); } };
 
 // ---- the entries
-for (const [id, card, sound] of [['gaoler_dead', ['THE GAOLER FALLS', 'Nobody throws you out now.', 'A wipe takes what you wear.'], 'gaoler_keys'],
+for (const [id, card, sound] of [['gaoler_dead', ['THE GAOLER FALLS', 'Nobody throws you out now.', 'A wipe takes the unbanked loot.'], 'gaoler_keys'],
   ['the_fall', ['THE JUDGMENT', 'Iron angels fell burning and died where they landed.', 'Ravenhold was built on one of them.'], 'thunder_far'],
   ['bellringer_dead', ['THE BELL FALLS SILENT', 'Under the bones, iron.', 'Something inside it is awake.'], 'none'],
   ['inquisitor_dead', ['JUDGMENT PASSED', 'He kept the way down.', 'Other angels fell. Not all are dead.'], 'none']] as const) {
