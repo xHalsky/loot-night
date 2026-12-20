@@ -26,6 +26,14 @@ export const caughtArtFor = (rung: number, has: (id: string) => boolean): string
 export const SELFIE_ART: Record<string, { id: string; crop: [number, number] }> = {
   jersey: { id: 'selfie_hoodie', crop: [53, 38] },
   duvet: { id: 'selfie_bed', crop: [53, 68] },
+  // her weekday selfies (0.368.0, claude/loot-night-weekday-selfies.md §5): AI placeholders, the code-drawn duvet selfie without them
+  couch_intro: { id: 'selfie_couch_intro', crop: [96, 40] },       // the TV's bottom edge and her toes
+  couch_episode: { id: 'selfie_couch_episode', crop: [62, 44] },   // the same
+  couch_climax: { id: 'selfie_couch_climax', crop: [60, 66] },     // the TV and her knee
+  headstand: { id: 'selfie_headstand', crop: [40, 150] },          // her face
+  pasta_closeup: { id: 'selfie_pasta_closeup', crop: [53, 50] },   // her eyes over the pot
+  bed_reading: { id: 'selfie_bed_reading', crop: [50, 138] },      // the book and her hand
+  mirror_selfie: { id: 'selfie_mirror', crop: [36, 26] },          // her face and the phone
 };
 /** The towel picture (0.221.0; step 8): 492 x 360, the right screen while you bring her a towel, under the away card. */
 export const TOWEL_ART = 'towel';

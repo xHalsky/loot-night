@@ -9,7 +9,12 @@ import { on } from './week';
 import { herSay } from './messages';
 import { textIn } from './texts';
 import { plog } from './plog';
-import { LIFE_TEXTS, LifeText } from '../data/jessie';
+import { LIFE_TEXTS, LifeText, WEEKDAY_PHOTOS, type WeekdayPhoto } from '../data/jessie';
+import { sendSelfie } from './selfies';
+import { realLifeFree } from './reallife';
+import { isBossBattle } from './dungeon';
+import { lootHolding } from './loot';
+import { herStage } from './apartment';
 
 function lifeRand(): number {
   const n = N();
@@ -34,6 +39,25 @@ export function lifeFree(): boolean {
   return n.herTextAt == null || n.clock - n.herTextAt >= T.LIFE_TEXT_GAP_MIN;
 }
 
+/** Her weekday selfies' own dice (0.368.0): a stream of their own, seeded by the day, so a photo never moves the life texts' dice. */
+function photoRand(): number {
+  const n = N();
+  n.photoRng = ((n.photoRng ?? (0x51ed270b ^ Math.imul((S.g.day ?? 0) + 1, 0x85ebca6b))) + 0x6D2B79F5) >>> 0;
+  let t = n.photoRng; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+/** A calm moment for a photo (spec §1): no visit or her lean-in (lifeFree), nothing else asking for him and the real-life gap since the
+ *  last thing that did (realLifeFree: also no boss wind-up), no boss fight, no rare drop holding the walk. */
+export function photoCalm(): boolean {
+  const n = N();
+  return realLifeFree() && !(n.location === 'dungeon' && n.phase === 'battle' && isBossBattle()) && !lootHolding();
+}
+/** The photos that fit what she is doing now and she hasn't sent this save (the couch set by the TV's stage). */
+export function photosNow(): WeekdayPhoto[] {
+  const n = N(), act = n.apt.activity, sent = S.g.photosSent ?? [];
+  return WEEKDAY_PHOTOS.filter(p => p.pic && !sent.includes(p.key) && p.act === act && (p.tv == null || p.tv === Math.min(3, herStage())));
+}
+
 /** Every step of the night (real life on). */
 export function updateLifeTexts() {
   const n = N();
@@ -44,6 +68,16 @@ export function updateLifeTexts() {
   const pool = LIFE_TEXTS.filter(x => !L.sent.includes(x.line) && fits(x));
   if (!pool.length) return;   // nothing fits what she is doing: she waits for the next thing
   const x = pool[Math.floor(lifeRand() * pool.length)];
+  // a weekday selfie (0.368.0): the night's first life text at a calm moment carries one, if a photo fits; its own line goes with it
+  const ph = !L.photo && photoCalm() ? photosNow().filter(p => !L.sent.includes(p.line)) : [];
+  if (ph.length) {
+    const p = ph[Math.floor(photoRand() * ph.length)];
+    herSay('l', p.line); textIn('Jessie', 'babe', p.line); sendSelfie(p.key, false, true);
+    (S.g.photosSent ??= []).push(p.key); L.photo = true;
+    L.sent.push(p.line); L.left--; L.at = n.threat + span(T.LIFE_TEXT_NEXT_SEC);
+    plog('life_text', { act: n.apt.activity, text: p.line, photo: p.key });
+    return;
+  }
   herSay('l', x.line); textIn('Jessie', 'babe', x.line);
   L.sent.push(x.line); L.left--; L.at = n.threat + span(T.LIFE_TEXT_NEXT_SEC);
   plog('life_text', { act: n.apt.activity, text: x.line });

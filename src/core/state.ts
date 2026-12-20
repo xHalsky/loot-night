@@ -293,7 +293,7 @@ export interface CurioAt { id: string; x: number; passed: boolean; done?: string
 export interface PackAhead { at: number; front: number; spot: number }
 /** A timed party buff or debuff (curios, the friends' raid buff). floor: lasts until the next floor instead of t. */
 /** A line in a phone chat: hers or theirs (l), yours (r), a grey note (sys); when it was sent. */
-export interface ChatLine { s: 'l' | 'r' | 'sys' | 'photo'; text: string; night: number; clock: number; day?: number; at?: number; seen?: boolean; keep?: boolean }   // photo (#92): text = the photo's key; at: when she sent it (n.threat); seen: you opened it   // night: the sitting (nightsPlayed); day: the week's day (#56)
+export interface ChatLine { s: 'l' | 'r' | 'sys' | 'photo'; text: string; night: number; clock: number; day?: number; at?: number; seen?: boolean; keep?: boolean; stay?: boolean }   // photo (#92): text = the photo's key; at: when she sent it (n.threat); seen: you opened it   // night: the sitting (nightsPlayed); day: the week's day (#56)
 export interface PartyBuff { name: string; dmg: number; speed: number; t: number; max: number; icon: string; floor?: boolean; crit?: number; fights?: number; cd?: number; night?: boolean; untilBoss?: boolean }   // fights: lasts this many battles instead of t; night: until dawn; untilBoss: until a boss fight ends; cd: cooldowns down
 
 export interface Night {
@@ -372,7 +372,9 @@ export interface Night {
   lapMouse: number; lapSay: { text: string; t: number } | null;
   rudeDelay?: number;
   herTextAt?: number;   // the clock minute of her last text (J5): her life texts keep LIFE_TEXT_GAP_MIN from any of hers
-  life?: { left: number; at: number; sent: string[] } | null;   // her life texts tonight (J5): how many still to come, not before this second, what she sent
+  life?: { left: number; at: number; sent: string[]; photo?: boolean } | null;   // photo: tonight's weekday selfie is sent (0.368.0, one a night)
+  photoRng?: number;   // her weekday selfies' own dice (0.368.0), never the game's
+   // her life texts tonight (J5): how many still to come, not before this second, what she sent
   lifeRng?: number;   // their own dice, seeded by the night (never the game's stream)
   quips?: number; quipRng?: number; lastVisitKind?: string;
   herTy?: { line: string; t: number } | null;   // her voice on the desk (0.264.0): the question being typed into her window (the whole line, the seconds typed so far)
@@ -505,7 +507,9 @@ export interface GameState {
   weekOne?: 'due' | 'ended';     // the cliffhanger (#312): 'due' once the first Sunday is passed, 'ended' when its end card is read (saved; the title stops there in a playtest build)
   cliff?: Cliff | null;          // the cliffhanger playing (not saved)
   carry?: { goodwill: number; drops: BagEntry[] };
-  herThread?: ChatLine[]; boysThread?: ChatLine[]; herSeen?: number; boysSeen?: number;   // the phone's chats (V8, #73): hers kept for good, The Boys' last exchange   // the morning's rewards for the next night: Trust's Goodwill, a chest that found the bag full
+  herThread?: ChatLine[]; boysThread?: ChatLine[]; herSeen?: number; boysSeen?: number;
+  photosSent?: string[];   // her weekday selfies sent this save (0.368.0): each once a save
+   // the phone's chats (V8, #73): hers kept for good, The Boys' last exchange   // the morning's rewards for the next night: Trust's Goodwill, a chest that found the bag full
 }
 
 export function newHero(id: HeroId, name: string, role: string, hp: number): Hero {

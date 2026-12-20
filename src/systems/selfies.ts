@@ -18,12 +18,13 @@ export function maybeSelfie(): boolean {
   sendSelfie();
   return true;
 }
-export function sendSelfie(key?: string, keep = false) {
+export function sendSelfie(key?: string, keep = false, stay = false) {
   const n = N(), top = n.wear.top;
   const k = key ?? pick(['jersey', 'duvet']);
   herSay('photo', k === 'jersey' && top ? `jersey:${top}` : k);   // in her gift (#91), if she has one on tonight
   const t = S.g.herThread!; t[t.length - 1].at = n.threat;
   if (keep) t[t.length - 1].keep = true;   // Monday's goodnight selfie never unsends in 60 s (that is Friday's rule); it goes with the night
+  if (stay) t[t.length - 1].stay = true;   // a weekday selfie (0.368.0) never unsends, not even at the night's end; no 60 s on it
 }
 /** Monday's goodnight (O4, spec §6 chapter 4): as she goes to bed, her text. Mood not red (the Sweet star's own test, easy on purpose):
  *  the duvet selfie and "night night"; otherwise "night" alone. Once a night. */
@@ -36,7 +37,7 @@ export function goodnightText() {
   if (happy) sendSelfie('duvet', true);
 }
 /** The photo lines still waiting to be opened, and how long each has. */
-export const photoLeft = (l: ChatLine) => l.s === 'photo' && !l.seen && l.night === S.g.nightsPlayed ? Math.max(0, T.SELFIE_SEC - (N().threat - (l.at ?? 0))) : null;
+export const photoLeft = (l: ChatLine) => l.s === 'photo' && !l.seen && !l.stay && l.night === S.g.nightsPlayed ? Math.max(0, T.SELFIE_SEC - (N().threat - (l.at ?? 0))) : null;
 
 /** Tap the crop: the whole photo beside the phone. idx: its line in her thread. */
 export function openPhoto(idx: number) {
@@ -57,7 +58,7 @@ export function updateSelfies(dt: number) {
   if (!th) return;
   for (let i = 0; i < th.length; i++) {
     const l = th[i];
-    if (l.s !== 'photo' || l.seen) continue;
+    if (l.s !== 'photo' || l.seen || l.stay) continue;   // a weekday selfie stays (0.368.0)
     if (l.night !== S.g.nightsPlayed || (!l.keep && n.threat - (l.at ?? 0) >= T.SELFIE_SEC)) th[i] = { ...l, s: 'sys', text: 'Jessie unsent a photo.' };
   }
 }

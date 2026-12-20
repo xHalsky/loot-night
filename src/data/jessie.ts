@@ -139,6 +139,23 @@ export const LIFE_TEXTS: LifeText[] = [
   { act: 'any', line: "Found your hoodie. It's mine now." },
 ];
 
+/** Her weekday selfies (0.368.0; claude/loot-night-weekday-selfies.md §1, §5): a photo rides the night's first life text that lands at
+ *  a calm moment, Tuesday on, one a night, each once a save, only while she is doing what it shows. act: her activity (`phone`: her
+ *  phone time in the bedroom); tv: the TV's stage it shows (0 intro, 1 episode, 2 climax, 3 credits). line: her text with it. pic:
+ *  its picture is in (playtest placeholders; a release shows the code-drawn selfie). Without a picture a photo is never sent. */
+export interface WeekdayPhoto { key: string; act: 'tv' | 'yoga' | 'tea' | 'phone'; tv?: number; line: string; pic: boolean }
+export const WEEKDAY_PHOTOS: WeekdayPhoto[] = [
+  { key: 'couch_intro', act: 'tv', tv: 0, line: "My show's on. Bye forever.", pic: true },
+  { key: 'couch_episode', act: 'tv', tv: 1, line: 'This show is unhinged.', pic: true },
+  { key: 'couch_climax', act: 'tv', tv: 2, line: "The smart one is dead. I'm in mourning.", pic: true },
+  { key: 'couch_credits', act: 'tv', tv: 3, line: "It's over. I need the next one.", pic: false },   // held back: its TV still shows credit text (0.368.0)
+  { key: 'headstand', act: 'yoga', line: 'Headstand. 40 seconds. Tell no one.', pic: true },
+  { key: 'pasta', act: 'tea', line: "Made too much pasta. It's yours now.", pic: false },   // its picture was not in the handover (0.368.0)
+  { key: 'pasta_closeup', act: 'tea', line: 'Bring a fork.', pic: true },
+  { key: 'bed_reading', act: 'phone', line: "Bed's cold. Just saying.", pic: true },
+  { key: 'mirror_selfie', act: 'phone', line: 'Cosy level: maximum.', pic: true },
+];
+
 /** Her morning line (lines doc §8): how the night ended, first match wins. */
 export const MORNING_LINES = {
   unplugged: L('neutral', "Coffee's on. The plug stays where I put it."),

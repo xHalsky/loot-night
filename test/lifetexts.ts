@@ -7,7 +7,7 @@ import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { updateLifeTexts, fits } from '../src/systems/lifetexts';
 import { textIn, updateTexts } from '../src/systems/texts';
-import { LIFE_TEXTS } from '../src/data/jessie';
+import { LIFE_TEXTS, WEEKDAY_PHOTOS } from '../src/data/jessie';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
@@ -27,7 +27,7 @@ const counts: number[] = [];
 for (let d = 1; d <= 6; d++) for (let w = 0; w < 6; w++) { n = night(d + 7 * w); run(900); counts.push(thread().length); }
 ok(counts.every(c => c === 1 || c === 2), `1 or 2 a night over 36 nights (${counts.join('')})`);
 ok(counts.includes(1) && counts.includes(2), 'both one and two happen');
-n = night(2); run(900); ok(thread().every(t => LIFE_TEXTS.some(x => x.line === t)), 'they are her lines, in her chat history');
+n = night(2); run(900); ok(thread().every(t => LIFE_TEXTS.some(x => x.line === t) || WEEKDAY_PHOTOS.some(x => x.line === t)), 'they are her lines (or a weekday selfie\'s, 0.368.0), in her chat history');
 ok(!n.interrupts.some(i => i.kind === 'text') && n.mood === T.MOOD_START && S.g.goodwill === 0, 'no answer asked, no timer, no cost (Mood, Goodwill untouched)');
 
 // only while she does what the line is about
