@@ -259,6 +259,7 @@ function castAbility(h: Hero, slot: number, manual = false) {
   if (h.id === 'knight' && slot === 1) {   // Bash (B1, #492: skill 1)
     const first = bashTarget();
     const targets = first ? [first, ...(rule('knight', 'cleave') ? n.enemies.filter(x => x !== first && x.hp > 0).slice(0, 1) : [])] : [];   // Cleaving Bash
+    if (first && cardOn('shieldThrow')) { const last = lastEnemy(); if (last && !targets.includes(last)) targets.push(last); }   // run picks: Shield Throw (#503): the last one in line, the whole Bash
     for (const e of targets) {
       if (e.shield) { e.shield = false; const c = enemyCenter(e); floatText(c.x, enemyNumY(e) - 10, 'SHIELD BROKEN!', '#8fd8ff'); sfx.shieldBreak(); }
       if (e.marks?.stagger! > 0 && legendOn('lantern') && h.cd[2] > 0) { h.cd[2] = 0; floatText(me.x, heroNumY - 8, 'TAUNT READY', '#f2b84b'); }   // Last Lantern
@@ -457,6 +458,8 @@ export function tauntEnds() {
 }
 /** Marked for Death (RP10): the toughest enemy in the pack: a boss, then an elite, then the most health. */
 function toughest(): Enemy | undefined { const a = N().enemies.filter(e => e.hp > 0); return a.find(e => e.boss) ?? a.find(e => e.elite) ?? [...a].sort((p, q) => q.hp - p.hp)[0]; }
+/** The last enemy in line (the one furthest back, standing in its place): Shield Throw's second target (#503). */
+function lastEnemy(): Enemy | undefined { const a = N().enemies.filter(e => e.hp > 0 && !((e.enter ?? 0) > 0)); return a.sort((p, q) => (ENEMY_SLOTS[q.slot] ?? ENEMY_SLOTS[0]).x - (ENEMY_SLOTS[p.slot] ?? ENEMY_SLOTS[0]).x)[0]; }
 /** The enemies beside one (the slots next to it, alive). */
 function besideOf(e: Enemy): Enemy[] { const x = (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x, a = N().enemies.filter(o => o !== e && o.hp > 0).sort((p, q) => Math.abs((ENEMY_SLOTS[p.slot] ?? ENEMY_SLOTS[0]).x - x) - Math.abs((ENEMY_SLOTS[q.slot] ?? ENEMY_SLOTS[0]).x - x)); const near = a[0]; return near ? a.filter(o => Math.abs((ENEMY_SLOTS[o.slot] ?? ENEMY_SLOTS[0]).x - x) === Math.abs((ENEMY_SLOTS[near.slot] ?? ENEMY_SLOTS[0]).x - x)) : []; }
 /** A kill's card effects: Tally (and the loud and relic ones, RP3, RP4, RP10's Pyre). */

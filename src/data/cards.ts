@@ -29,6 +29,8 @@ export interface CardDef {
 
 export const CARDS: CardDef[] = [
   // ---- the hero cards (§5; RP10 cut Shield Throw, Iron Vow, Long Con and Afterglow and rewrote six, spec §5c; RP11 cut Hard Freeze: under 8% on boss fights)
+  // Shield Throw is back (#503, Paweł 2026-12-20, for #494's dead pick): Bash is skill 1 since B1, so it is no longer a rare cast
+  { id: 'shieldThrow', fx: 'bashLastInLine', name: 'Shield Throw', kind: 'hero', hero: 'knight', slot: 1, text: 'Bash also hits the last enemy in line. Both are Staggered.', like: ['cleave'] },
   { id: 'markedForDeath', fx: 'backstabMarksToughest', name: 'Marked for Death', kind: 'hero', hero: 'rogue', slot: 1, text: `Backstab also marks the toughest enemy in the pack (a boss or an elite first): every hero's hits on it crit for ${T.RP_MARKED_SEC} s.`, like: ['ambush', 'shiv', 'widow'] },
   { id: 'chainFire', fx: 'fireSplash', name: 'Chain Fire', kind: 'hero', hero: 'mage', slot: 1, text: `Fire splashes: the enemies beside its target take ${T.RP_CHAIN_FIRE === 0.5 ? 'half' : `${pc(T.RP_CHAIN_FIRE)} of`} its damage.`, like: ['wildfire', 'inferno', 'embervow'] },
   // ---- RP7 (spec §5b): one per auto attack (slot 0) and a second per skill 1 (RP10 rewrote Measured Blows, Rally Cry, Deep Cut, Cold Bolt, Two Hands)
