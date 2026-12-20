@@ -39,7 +39,7 @@ async def main():
         async def shot(name): await pg.screenshot(path=f'test/shots/q4_{name}.png')
         if 'keys' in which:
             await night(pg, ev)
-            check(await ev("v.cells.every(c => !c) && v.status.length === 0 && v.lastIn === null && Math.abs(v.hustleX - 3) < 0.05"), 'the first open: an empty report, Hustle x3, nothing typed yet')
+            fo = await ev("[v.cells.every(c => !c), v.status.length, v.lastIn, v.hustleX]"); check(fo[0] and fo[1] == 0 and fo[2] is None and 1 <= fo[3] <= 3, f'the first open: an empty report, nothing typed yet, Hustle x1 to x3 by the time he spent in the game first {fo}')   # the sweep (#505, #294): Hustle is what charged while away (q4.ts), not x3 on every first open
             await shot('keys_open')
             mail = hired = 0; t0 = await ev("n.q4.t")
             for step in range(1500):
