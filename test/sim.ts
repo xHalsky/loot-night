@@ -95,7 +95,7 @@ import { openPicks, takeCard, updatePicks, relicCards, takeRelic } from '../src/
 // BOT_CARD_SEC, then takes the first of a fixed priority (never skips, never rerolls); it takes a boss's relic at the map the same
 // way. The idle bot never opens the cards. NOCARDS=1: the good bot without them (R3's baseline).
 const CARD_PRIORITY = ['toll', 'reliquary', 'raidCall', 'bloodFrenzy', 'jackpot',
-  'quickening', 'rallyCry', 'twoHands', 'chainFire', 'kindling', 'measuredBlows', 'coldBolt', 'sunder', 'deepCut', 'markedForDeath', 'cellKey', 'confession', 'gaolBell', 'greatBell', 'pyre', 'deepPockets', 'eliteBlood', 'gildedFloors', 'tally', 'setHunter', 'goblinsScent'];
+  'quickening', 'rallyCry', 'shieldThrow', 'twoHands', 'chainFire', 'kindling', 'measuredBlows', 'coldBolt', 'sunder', 'deepCut', 'markedForDeath', 'cellKey', 'confession', 'gaolBell', 'greatBell', 'pyre', 'deepPockets', 'eliteBlood', 'gildedFloors', 'tally', 'setHunter', 'goblinsScent'];
 const best = (ids: string[]) => { let bi = 0, bp = 1e9; ids.forEach((id, i) => { const p = CARD_PRIORITY.indexOf(id); if (p >= 0 && p < bp) { bp = p; bi = i; } }); return bi; };
 let cardAt = -1; const cardsTaken: Record<string, number> = {}, cardsOffered: Record<string, number> = {};
 // RP8's card band (test/scripts/cardband.py): FORCE_CARD=id gives every run from Tuesday that one card and no other (no offers opened,
