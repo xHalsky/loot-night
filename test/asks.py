@@ -53,7 +53,10 @@ async def main():
         await ev("g.timeScale = 1; 0"); await go('dbgAsk', 'towel'); await pg.wait_for_timeout(300)
         check(await ev("n.herAsk && n.herAsk.kind === 'towel'"), '"Babe, towel!"')
         await shot('5_towel', 100)
-        await ev("n.herAsk.t = 0.05; n.monitor"); await pg.wait_for_timeout(400)
+        await ev("n.herAsk.t = 0.05; n.monitor")
+        for _ in range(30):   # her timer runs once her line has typed in (#372): up to a second or so
+            if await ev("n.visit.ask === 'towel' && n.visit.stage !== 'idle'"): break
+            await pg.wait_for_timeout(100)
         check(await ev("n.visit.ask === 'towel' && n.visit.stage !== 'idle'"), 'ignored: she comes to get one herself')
         await ev("n.monitor = 'excel'; 0")
         for _ in range(40):

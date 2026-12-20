@@ -3,6 +3,35 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.363.0 (2026-12-20)
+
+The test sweep before the playtest (#505), and what it found in the game. Seeded sims byte for byte the same as 0.362.0 (12 of 12):
+view and steps only.
+
+**Game fixes the sweep found:**
+- **Steps on her answers were stuck since 0.361.0** (#378's regression, caught by `test/tutweek.py`). The steps that ring her answers
+  (Wednesday's chat, the snack run's plate, Saturday's cuddle, towel and lap sit) looked for them in her panel; they are in the
+  dialogue window now. They find them there, and the outline is clipped to the window's layer.
+- **R under the Run level step** (#512): the step swallowed every key but its own, so R did nothing. A step can now list keys that
+  also do its action with no keycap drawn (`allow`); the picks step allows R. Its words are unchanged.
+- **The cuddle step rings "Come here" only** (#513): side by side in the window, the two pills' union had its middle between them.
+  **Flag:** the step says "Click Yes" and no pill says Yes (#513, the design chat's call).
+- **#378 follow-ups:** a line of hers from the band becomes a bubble only when no bubble of hers is up (her spotted line at the door was
+  lost under the lean's); her bubble is silent while the dialogue window is up.
+- Filed, not fixed: her text's buzz chip covers her desk bubble's first letters for 1.2 s (#511).
+
+**The sweep.** Every browser check run (`test/*.py`), each failure fixed in the test or filed. Fixed in the tests (stale against the
+game as it is): aojsound (Bash is skill 1, the Gaoler's Smash timer), asks (her timer starts when her line has typed), away, bagfull,
+classgear and curios (steps off), corpses, downed (the crop), excelaudio, fastboot (the band's times), her, home (week two's day),
+herbatch3, hervoice, herwin (the plan's close box), juice (the hotkeys), lapsit, laplight, leanctl, leangain, pack, photoart, pickup,
+plaintips, pointer, q4 (Monday, Hustle as charged), scale (the version line is DOM over the frame, hidden while it compares), small and
+sound (trimmed to what they own; her loops are herstages.py's), status, stillsplay, textbubbles (waits for the chip, #511), tilesets and
+walk (the floor's rooms; #189's hold has the door wait too), turnflow and waits (the dialogue window), tutweek (the cans step first on
+Wednesday; the drops identified before the town, so the forge step is first whatever they roll), week (Monday's own checks), zones.
+Deleted: `her_screens.py`, `rl_screens.py`, `redesign_chunks.py` (DOM windows that are gone, #405). New hook: `__lootnight.planHits`.
+
+**Still failing:** downed.py's plate dither touches the dead group's inside columns (#355). Long runs: see the build notes.
+
 ## 0.362.0 (2026-12-20)
 
 Light Fingers II at a fair price (#508), and B2 reads Tuesday (#490's follow-up). **Paweł decided** (2026-12-20): raise II to a fair

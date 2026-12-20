@@ -632,7 +632,7 @@ happening.
     grab" pointer, no click, right click, drag or wheel reaching what is under it; the pointer there is the plain Point of
     the layer it is over (the sword on the monitor, the arrow on the desk), and a click shows the keycap's nudge and the
     pointer's "not now" badge for 0.6 s. A press that lands on a target carries its moves and its release wherever they go (a
-    drag, the lean's held door). Only the step's own key (its keycap's) and Esc work; `cover` is typing and takes every key;
+    drag, the lean's held door). Only the step's own key (its keycap's), the keys that also do its action (`allow`: the Run level step's R, #512) and Esc work; `cover` is typing and takes every key;
     the dev panel's backtick, F11 and a modifier alone pass. A target keeps its own hover and tooltip, and a tooltip card steps
     round the step's box and arrow (the renderer's cards, which sit under the dim, are cut out of it, so they draw whole). A do
     step whose target is not on screen kills nothing. One gate does all this: `deadAtFrame` in `main.ts`, read by the pointer's
