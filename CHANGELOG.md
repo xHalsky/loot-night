@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.356.0 (2026-12-20)
+
+Dutch's name tag (#374). **Paweł decided** (housekeeping, 2026-12-20; he asked for it from his playtest on 2026-12-10): Dutch gets the same
+tag as Hixx, Hudzor and Arkbishop. Reverses party-voices §6 ("None over Dutch": he is the player, the tags marking the other three as other
+players). Same rule as theirs: on the walk and at loot, never in a fight, hidden while he would speak (he never does), grey when he is down,
+in his class colour (pale steel). Stills at x2 and x3, up and down (`test/scripts/tag_stills.py`, `test/shots/tags/`): clear of his plume
+and his HP bar. **Flag:** Arkbishop's and Hudzor's tags nearly touch on the walk (before this change too). No rule change.
+
 ## 0.355.0 (2026-12-20)
 
 Her heart mid-line (#502). **Paweł decided** (housekeeping, 2026-12-20): pixel a heart in her font for the bath text ("in the bath ♥ talk

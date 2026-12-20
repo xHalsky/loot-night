@@ -758,8 +758,9 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   const see = n.phase === 'battle' || n.phase === 'loot' || n.phase === 'curio' || holding;
   const pb = bubbleNow();   // what the party says (#249): over the speaker, one at a time
   const bubble = pb ? { x: heroX(pb.index), name: pb.name, idx: HERO_IDX[pb.hero] ?? 'moon', lines: pb.lines, age: pb.age, left: pb.sec - pb.age, down: pb.down } : null;
-  // the name tags (#249): over Hudzor, Hixx and Arkbishop while the party walks or stops, not in a fight, not over the one speaking
-  const tags = n.phase === 'walk' || n.phase === 'loot' ? order.map(({ h }, position) => ({ h, position })).filter(({ h, position }) => h.id !== 'knight' && !h.strike && !(pb && pb.hero === h.id) && !(n.phase === 'walk' && n.pack && n.pack.spot >= 0 && n.pack.spot < T.PACK_ALERT_SEC) && position >= 0)
+  // the name tags (#249): over every hero while the party walks or stops, not in a fight, not over the one speaking; Dutch's too since #374
+  // (Paweł, 2026-12-20: its absence read as a bug; reverses party-voices §6)
+  const tags = n.phase === 'walk' || n.phase === 'loot' ? order.map(({ h }, position) => ({ h, position })).filter(({ h, position }) => !h.strike && !(pb && pb.hero === h.id) && !(n.phase === 'walk' && n.pack && n.pack.spot >= 0 && n.pack.spot < T.PACK_ALERT_SEC) && position >= 0)
     .map(({ h, position }) => ({ x: heroX(position), name: HERO_NAME[h.id], idx: HERO_IDX[h.id] ?? 'moon', down: h.downed })) : [];
   const dpos = (n.floor - 1) % T.CHECKPOINT_EVERY;   // #456: the floor's place in its act (the boss floor last); the next act starts light
   const dark = { k: T.DARK_STEPS[dpos] ?? 0, vig: T.DARK_VIGNETTE[dpos] ?? 0 };

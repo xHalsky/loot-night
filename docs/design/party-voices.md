@@ -240,8 +240,9 @@ The samples that checked the voices are the opening rows of each group in the li
 
 ## 6. They look like players
 
-- **Name tags** over Hudzor, Hixx and Arkbishop between fights: the town's tag look in class colours, hidden in fights and
-  while speaking. None over Dutch.
+- **Name tags** over every hero between fights: the town's tag look in class colours, hidden in fights and while speaking.
+  Dutch's too (#374, Paweł 2026-12-20: his missing tag read as a bug in his own play). Rejected: none over Dutch (he is the
+  player, the tags marking the other three as other players), the rule until 0.355.0.
 - **On the walk and at stops** (cosmetic only: the formation is unchanged for the rules, and they're back in place before
   a fight):
   - Billy hops, runs a few steps ahead and back, spins.
