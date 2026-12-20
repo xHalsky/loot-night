@@ -198,15 +198,14 @@ function route(mid: { win?: Win; note?: unknown }, hover: string): { win?: Win; 
     const nt = mid.note as { label: string; body: string; tone: 'calm' | 'warn' | 'alarm' } | undefined;
     if (!nt || nt.label === 'LISTEN' || !herWords(nt.body).said) { bubbled = ''; return mid; }
     const words = herWords(nt.body);
-    if (bubbled !== nt.body) { bubbled = nt.body; if (!N().say?.some(s => s.text === words.said)) toast(`[Her] ${nt.body}`); }
+    if (bubbled !== nt.body) { bubbled = nt.body; if (!N().say?.length) toast(`[Her] ${nt.body}`); }   // a bubble of hers is already up (a toast's quote): only it stays (#378's list)
     return { note: { ...nt, body: words.rest || 'She is talking to you.' } };
   }
   if (w.pills?.length || w.ask || w.keep) { dialog = { ...w, hover }; return {}; }   // she waits on you: the window; the band is quiet under it
   const line = w.line ?? '', words = herWords(line);
   if (words.said && bubbled !== line) {   // she is just talking: the bubble (once per line)
     bubbled = line;
-    const n = N(), up = n.say?.some(s => s.text === words.said);
-    if (!up) toast(`[Her] ${line}`);
+    if (!N().say?.length) toast(`[Her] ${line}`);   // a bubble of hers is already up: only it stays (#378's list)
   }
   const inRoom = N().visit.stage === 'in';
   return { note: { label: up(inRoom ? 'she is in' : 'her'), body: words.rest || (inRoom ? 'She is talking to you.' : 'She is talking to you from out there.'), tone: 'calm' as const } };
