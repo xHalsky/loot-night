@@ -18,7 +18,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
 | Text (no browser text: baked 1-bit atlases, `drawText`) | `src/text/atlas.ts`, baked by `tools/fonts/bake.py` into `src/assets/glyphs/` and `src/text/glyphs.gen.ts` |
 | Sounds | files `src/assets/sfx/` (baked by `tools/sfx/make.py`; your own in `own/` win), mix `src/data/sounds.ts` |
 | Design bible (one file per system) | `docs/design/` (start at `README.md`) |
-| Reference pictures still in use (the title's stills for `test/title.py`, the Halsky Labs logo source) | `docs/ref/` |
+| Reference pictures still in use (the title's stills for `test/title.py`, the Halsky Labs card's grid `halsky-labs-mark.txt`; the old logo's source PNG) | `docs/ref/` |
 | How the title's picture is made (the bake and its outputs) | `tools/title/` |
 | Old design handoffs (mockups, the redesign's and v2's page code, stills, palettes, Q4's reference) | archived in the git tag `design-archive-0.158`, not in the tree: `git show design-archive-0.158:design/q4/page/q4r.js`. Comments cite them as `design-archive-0.158:design/...` |
 | Tests | `test/` (see below) |
@@ -168,6 +168,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/weekmap.py          # the week-one map picture: 334 x 232, only Moonwell 32, the pass reproduces it byte for byte (#317)
     python3 test/prologue.py         # the opener: title, opener, launch; the menu (mouse, arrows, Space, 1 and 2), the typing, the bank, the sound (#271)
     npx tsx test/titlemenu.ts        # the title's buttons as rules (#426): plates per state, the caption, focus, what each plate does, the keys
+    python3 test/halskymark.py       # the Halsky Labs card (0.367.0): the asset = the grid (and Paweł's PNG if in docs/ref), the title at (5, 5) pixel-equal at x2 and x3, the old corner clean, the box's checker over it, the sting's card centred (199, 60); stills test/shots/halskymark/
     python3 test/titlebuttons.py     # the title's buttons in Chrome (#426): the four states at x2 and x3, the save's bytes on NO and Esc, keys, the box's guard, sound with no autoplay flag; `release`: no week-two screen
     python3 test/sceneframe.py       # the scene frame as a reusable piece: card fields hidden, the art 1:1 in its own colours (0.200.0)
     python3 test/scripts/sceneframe_stills.py  # the opener's stills at 1x and 3x: typing, the ▶, the menu, line 4b

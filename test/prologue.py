@@ -46,7 +46,7 @@ async def main():
             await enter(pg)
             check(await until(pg, "L.prologue.on()", 4), 'a new game, first time: the opener (not the launch)')
             check(await ev("g.screen") == 'title' and await ev("L.launch.t()") < 0, '...no night yet, no launch')
-            check(await ev("!!document.getElementById('skipIntro') && getComputedStyle(document.getElementById('skipIntro')).display") == 'block', "the testers' Skip intro is up (a player has none)")
+            check(await until(pg, "!!document.getElementById('skipIntro') && getComputedStyle(document.getElementById('skipIntro')).display === 'block'", 1), "the testers' Skip intro is up (a player has none)")   # shown by the next frame's render
             check(await ev("(L.audio.ambienceNow() || {}).cue") == 'tv' and await ev("(L.audio.ambienceNow() || {}).room") == 'living', 'her TV plays, clear (you are in the room)')
             check(await ev("L.title().theme") == 'prologue_pad', 'the FM pad under it (no title theme)')
             seam = await ev("L.audio.seam('prologue_pad')"); loop = await ev("L.audio.loopPoints().prologue_pad")

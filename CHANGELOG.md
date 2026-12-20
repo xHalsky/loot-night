@@ -3,6 +3,34 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.367.0 (2026-12-21)
+
+**The Halsky Labs mark** (#515; spec and asset `claude/loot-night-halsky-mark.md`). **Paweł decided** (2026-12-20): a vertical framed card
+(an upright head with a sword through it, the HALSKY wordmark, a LABS banner, a dim frame), smaller than the first vertical. View only:
+seeded sims byte for byte the same as 0.366.0 (12 of 12).
+
+- **The asset:** `HALSKY_CARD` in `page/logos.js`, 76 x 111, V M B N T (void, moon, bone, stone-2, stone; Moonwell 32 only), stored as
+  rows like the old mark; the spec's grid kept as `docs/ref/halsky-labs-mark.txt`. It replaces `HALSKY_MARK` (and `tools/halsky_mark.py`).
+  **Flag:** the grid was copied from the spec by hand (one row came out 1 px long and was fixed; its frame and dotted line check out).
+  `test/halskymark.py` compares Paweł's `halsky-labs-mark.png` pixel for pixel as soon as it is put in `docs/ref/`.
+- **The title:** the card at (5, 5), drawn over the picture at 1 x, dissolving in with the words as the old badge did. **Verified first:**
+  the badge was baked into `title_base.png` (bottom right, 510 to 627 by 305 to 351) and was an intro part (`studio`); that corner is
+  pasted from `title_bg.png` (as the mock did) and the part is gone from `title_parts.json`. The confirm box's checker covers the card.
+- **The launch sting** (`launchPublisher`, `halskyLabs`). **Verified first, and it diverges from the spec:** the sting plays on the
+  monitor's 474 x 232 screen, not a 640 x 360 frame, so the card is centred there, at (199, 60) (the spec's (282, 124) is the centre
+  of 640 x 360). And the old sting was not the mark alone: the mark sat beside a chrome HALSKY that flew in, with a red power-on line, a
+  LABS badge and a glint. **Build call, sent to Paweł before building:** the card alone, as the card already says HALSKY and LABS. It
+  rasters in on the old mark's beat (0.45 s), the old lock beat (1.42 s) gives it the flash of light, a lens streak across its wordmark
+  and a burst of sparkles on its frame, PRESENTS opens under it at 2.0 s; the stars stay. The red line, the fly-in, the badge and the
+  glint are gone, with their four cues (`hl_line`, `hl_fly`, `hl_badge`, `hl_glint`; the sounds stay baked). The timings that stay are
+  unchanged. The other way (the old sequence with the card where the mark was) shows HALSKY and LABS twice.
+- **Tests:** new `test/halskymark.py` (the asset = the grid, the title at (5, 5) pixel-equal at x2 and x3 in exactly the five colours,
+  the corner clean, the box's checker over it, the sting's card centred and pixel-equal once in, nothing inside it at PRESENTS) passes
+  in Chrome. `test/title.py` leaves the card's corner out of its comparison with the old stills; `test/prologue.py`'s Skip intro check
+  waits for the next frame (it read the button in the same frame the opener started). `launch.py`, `titlebuttons.py`, `version.py`,
+  `sound.py` pass. Firefox not verified for this version. `night.md` (the launch, the title, the intro) and `aoj-world.md` (the sting
+  and its sound) updated.
+
 ## 0.366.0 (2026-12-20)
 
 **The title's menu in the PC-98 style** (#514; spec `claude/loot-night-title-pc98-menu.md`). **Paweł decided** (2026-12-20): the plates

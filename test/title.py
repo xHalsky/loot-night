@@ -17,7 +17,7 @@ def check(ok, what):
     if not ok: fails.append(what)
 
 # the text's boxes on the grid (the stills' text is the browser's, smoothed: compared by place, not by pixel)
-TEXT_BOXES = [(0, 305, 640, 356)]   # the band the text sits in (the stills' text has the browser's shadows round it)
+TEXT_BOXES = [(0, 305, 640, 356), (5, 5, 81, 116)]   # the band the text sits in (the stills' text has the browser's shadows round it); the Halsky card since 0.367.0 (test/halskymark.py checks it; the stills have the old badge, which this band covers)
 COMPARE = """async ([src, t, twist, fade, boxes]) => {
   const im = new Image(); await new Promise(r => { im.onload = r; im.src = src; });
   const L = window.__lootnight, f = L.titleFrame({ t, twist, fade, prompt: false, next: '', ver: '' });   // drawn and read in one go: the live title draws into the same canvas every frame

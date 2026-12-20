@@ -109,8 +109,8 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   (`LAUNCH_SKIP_DISSOLVE_SEC`); its sound fires nothing it jumped over and the theme and the rain pick up at the new T,
   faded in over 0.5 s. No input, the first boot is about 28 s; clicking through, about 11 to 13 s; a seen launch clicked
   at once, about 6 s. The beats: Windows 98 and the Age of Judgment icon (the broken halo)
-  double-clicked (0 to 3.2 s); the engine's start-up lines (to 6.2); **Halsky Labs**, the publisher, its mark Paweł's
-  logo as a two-tone pixel mark (`HALSKY_MARK`, `tools/halsky_mark.py` from `docs/ref/`; to 10.6);
+  double-clicked (0 to 3.2 s); the engine's start-up lines (to 6.2); **Halsky Labs**, the publisher, its mark the Halsky Labs
+  card since 0.367.0 (`HALSKY_CARD`, 76 × 111, `docs/ref/halsky-labs-mark.txt`, centred on the monitor at (199, 60); to 10.6);
   **Procrastination Studios**, the developer, its sine scroller snaking under it (to 17; 2 s longer since #151 and #153 so the
   scroller can be read; both logos redrawn for #133: each holds once it is in and the next screen fades in over it,
   dithered, `LAUNCH_XFADE` in `aoj.js`); the title, rain and lightning over the fallen angel, the halo forged, JUDGMENT
@@ -323,8 +323,10 @@ happening.
   banner, LOOT in carved gold over a heap of treasure) is the old parts scaled to 0.68 (`relayout()`, from the kept `title_parts_src.*`),
   top left at (170, 12), centred on the gap between LOOT's two O's. **No sponsor badge** (its art stays in the _src atlas, unused) and
   **no mirror, no twist hint** (Paweł 2026-12-11, reversing #254: the meta's `twist` is empty; `TITLE_TWIST` does nothing now). The
-  studio's mark (HALSKY LABS, 118 × 47, `tools/title/photo/studio_logo.py` from his head, pixel-drawn, its own colours) is a part, bottom
-  right (its right edge at 628). One baked picture (`title_base.png` in `page/title_img.js`, written by `tools/title/make_img.py`) with what
+  studio's mark is the Halsky Labs card (0.367.0, Paweł 2026-12-20, `claude/loot-night-halsky-mark.md`): `HALSKY_CARD` (76 × 111,
+  five Moonwell 32 colours, never scaled) drawn by `page/title.js` with its top-left pixel at (5, 5), over the picture; it dissolves in
+  with the words. The old badge (HALSKY LABS, 118 × 47, bottom right) is gone from `title_base.png` (that corner pasted from
+  `title_bg.png`) and from the intro's parts; the confirm box's checker covers the card as it covered the badge. One baked picture (`title_base.png` in `page/title_img.js`, written by `tools/title/make_img.py`) with what
   moves drawn over it each frame (`page/title.js`): the game on his monitor in the monitor's own perspective (Paweł's marked quad,
   `SCREEN_Q`), with a flicker and a slow scan band; the rain on the painted window (its own city, streaks and drops); the hall door's light
   breathing (a slow swell and now and then a dip, a share of its pixels one palette step lighter or darker, never on her); a glint across
@@ -349,7 +351,7 @@ happening.
     with a small bounce and a shake (L's 3 px, the others 2 px; from 2.3 s); the glow of the loot blooms out behind
     them and the heap of treasure rises at their foot (from 2.85 s); the coins drop onto the stack, loose one first and
     the stood one last, while the four loose coins are tossed up out of the heap to their places (from 3.05 s); the
-    sponsor badge slid in from the right with an overshoot (3.65 s; no badge since 0.270.0); the words and the studio's mark dissolve in last (3.9 s). Then the
+    sponsor badge slid in from the right with an overshoot (3.65 s; no badge since 0.270.0); the words and the Halsky card dissolve in last (3.9 s). Then the
     glint's first sweep and the buttons. Every part keeps its drop shadow as it moves. The last frame is the
     picture pixel for pixel, and from there the title draws as before. **A press during the intro skips it to its
     end** and does nothing more (where the browser blocks sound it also brings in the theme).
