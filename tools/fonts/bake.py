@@ -38,6 +38,8 @@ PIXEL = [
     dict(id='head', file='jersey10-400.woff2', size=1400 / 75, cap=10, dx=0.0625, snap=True),
     dict(id='headL', file='jersey15-400.woff2', size=27, cap=15, dx=0.0625, snap=True),   # the scene frame's clock (0.200.0): Jersey 15's own pixel is 1/27 em, so a font pixel = a grid pixel and the digits are 15 tall (Jersey 10 doubled would be a scaled font)
     dict(id='dot16', file='dotgothic16-400.woff2', size=16, cap=11, dx=0.40625),   # 13/32: mono samples its round dots as crisply as Chrome's 0.375 did (checked by eye, tools/fonts/compare.py)
+    dict(id='u16', file='unscii-16.ttf', size=16, cap=14, only=(0x20, 0x7e)),   # Unscii-16 by Viznut (public domain): the title's menu, PC-98 style. Its em is 16 font pixels, so a font pixel = a grid pixel; capitals on cell rows 2 to 12, the cell's bottom the baseline (cap 14); ASCII only
+    dict(id='u8', file='unscii-8.ttf', size=8, cap=8, only=(0x20, 0x7e)),       # Unscii-8: the menu window's title; capitals on cell rows 0 to 6 (cap 8)
 ]
 # ---- display faces (outline faces drawn big by the logos, and the webcam panel's marks): a set of sizes, a vertical
 # stretch, and the characters each is asked for. Positions are whole pixels; kerning is baked as a pair table.
@@ -128,6 +130,7 @@ def bake_pixel(F, report):
     entries = []; chars = []
     for cp in sorted(cm):
         if cp < 32 or 0x7f <= cp < 0xa0: continue
+        if 'only' in F and not (F['only'][0] <= cp <= F['only'][1]): continue   # a face baked for a few strings: its own range only
         rows, left, top, cb = mono_glyph(face, face.get_char_index(cp), size, size, F.get('dx', 0))
         adv = hm[cm[cp]][0] * px
         entries.append(dict(cp=cp, adv=round(adv, 4), ox=left, top=-top, w=len(rows[0]) if rows else 0, h=len(rows), rows=rows))

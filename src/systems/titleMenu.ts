@@ -1,21 +1,26 @@
 // The title's buttons (#426, 0.305.0; docs/design/title-buttons.md): Continue and New game replace PRESS ANY BUTTON. Rules only:
-// which plates show, where, their look, the focus and the confirm box. No DOM, no sound (main.ts presses them, page/title.js
+// which plates show, where, their look, the focus and the confirm box (the look: PC-98, 0.366.0). No DOM, no sound (main.ts presses them, page/title.js
 // draws them). Grid px on the 640 x 360 frame.
 export type PlateId = 'continue' | 'newGame' | 'yes' | 'no';
 export type PlateKind = 'gold' | 'bronze' | 'crimson';
 export interface Plate { id: PlateId; x: number; y: number; w: number; h: number; label: string; kind: PlateKind }
 
-export const PLATE_W = 200, PLATE_H = 22;
+// PC-98 style (0.366.0, claude/loot-night-title-pc98-menu.md section 1): one command window, a 17 px bar a row; the plates are
+// the rows' bars, so a hit is the bar.
+export const PLATE_W = 148, PLATE_H = 17;
+/** The menu window: 160 wide, centred, its top edge at y 262; 57 tall with two rows, 37 with one. */
+export const MENU_WIN = { x: 240, y: 262, w: 160 };
+export const menuWinH = (rows: number) => rows > 1 ? 57 : 37;
 /** The confirm box (outer, centred on the screen). */
-export const TITLE_BOX = { x: 90, y: 92, w: 460, h: 160 };
-const plate = (id: PlateId, x: number, y: number, label: string, kind: PlateKind): Plate => ({ id, x, y, w: PLATE_W, h: PLATE_H, label, kind });
+export const TITLE_BOX = { x: 180, y: 135, w: 280, h: 90 };
+const plate = (id: PlateId, x: number, y: number, label: string, kind: PlateKind, w = PLATE_W): Plate => ({ id, x, y, w, h: PLATE_H, label, kind });
 
 /** The plates on screen. save: a save exists; weekTwo: the playtest build's stop after week one (it has a save); box: the
  *  confirm box is open (only its two plates take input). */
 export function titlePlates(save: boolean, weekTwo: boolean, box: boolean): Plate[] {
-  if (box) return [plate('yes', 110, 196, 'YES', 'crimson'), plate('no', 330, 196, 'NO', 'bronze')];
-  if (!save || weekTwo) return [plate('newGame', 220, 306, 'NEW GAME', 'gold')];   // alone: the one gold plate, no Continue (not greyed)
-  return [plate('continue', 220, 276, 'CONTINUE', 'gold'), plate('newGame', 220, 306, 'NEW GAME', 'bronze')];
+  if (box) return [plate('yes', 204, 195, 'YES', 'crimson', 72), plate('no', 292, 195, 'NO', 'gold', 72)];
+  if (!save || weekTwo) return [plate('newGame', 246, 272, 'NEW GAME', 'gold')];   // alone: one row, no Continue (not greyed)
+  return [plate('continue', 246, 272, 'CONTINUE', 'gold'), plate('newGame', 246, 292, 'NEW GAME', 'gold')];
 }
 
 /** The line above the stack: the next night (save), "Week two is coming." (the stop), or nothing. */

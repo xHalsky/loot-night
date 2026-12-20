@@ -29,7 +29,7 @@ async def main():
             if await ev("L.title().introDone"): break
             await pg.wait_for_timeout(50)
         check(await ev("g.screen") == 'title' and await ev("L.title().state") == 'suspended', 'the title waits, silent until the first click')
-        await pg.mouse.click(320 * K, 317 * K); await pg.wait_for_timeout(300)   # New game's middle at x2 (grid 320, 317)
+        await pg.mouse.click(320 * K, 280 * K); await pg.wait_for_timeout(300)   # New game's bar (grid 320, 280; the PC-98 window, 0.366.0)
         check(await ev("L.prologue.on()") and await ev("L.title().state") == 'running', 'one click on New game: the sound runs and the opener starts')
         # (g.screen is no proof of play: the Let's go close below and the callouts after it are)
         await pg.evaluate(GO, 'skipIntro'); await pg.wait_for_timeout(600); await pg.evaluate(GO, 'howtoClose'); await pg.wait_for_timeout(300)   # the testers' skip, then the Let's go card (since the opener, #307)

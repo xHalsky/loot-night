@@ -45,9 +45,10 @@ numbers), the phone's caller and app titles and the Home app's device names, the
 "?!" in How to hide's Answer her picture is Silkscreen bold at 1x, crimson (pink was too faint on the paper). Kept at
 2x where the size is the point and it sits together with the phone's look: the lock-screen clock, the battery's %, the
 dead phone's 0%, the boss's sum, the microsleep's "zzz" (Paweł, 2026-11-27). Rejected: Silkscreen bold for the
-headings (0.88.1: 1x but small caps and small), Pixelify Sans (off the grid: uneven strokes at any size). **The title screen's 16 px text is DotGothic16** (#198;
-Fontsource, SIL OFL 1.1, `src/assets/fonts/dotgothic16-OFL.txt`): the title's buttons and its box's question (#426, [title-buttons.md](title-buttons.md); Silkscreen Bold, which the spec named, has a
-1/8 em pixel and doesn't land on the grid at 14 px) and HALSKY LABS, drawn at 16 px with
+headings (0.88.1: 1x but small caps and small), Pixelify Sans (off the grid: uneven strokes at any size). **The title's menu and its confirm box are Unscii-16 and Unscii-8** (0.366.0, `u16` and `u8`, by Viznut, public domain,
+`src/assets/fonts/unscii-LICENSE.txt`; [title-buttons.md](title-buttons.md)): bitmap faces whose font pixel is a grid pixel, baked ASCII only, each glyph checked
+against Unscii's own hex bitmaps (`tools/fonts/check_unscii.py`). **DotGothic16** (#198; Fontsource, SIL OFL 1.1,
+`src/assets/fonts/dotgothic16-OFL.txt`) was the title's 16 px text (0.305.0's buttons, #426, and the old HALSKY LABS); since 0.366.0 no code draws with it (still baked). It was drawn at 16 px with
 its dots set 0.375 px right (where it renders crispest) and thresholded ([night.md](night.md), the title screen). Its
 dots aren't square at any size, so the cut (alpha above half) decides about a fifth of its edges: whole grid pixels,
 but not the face's own.

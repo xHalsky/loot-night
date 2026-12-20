@@ -3,7 +3,7 @@
 # the theme in and enters; music off: one click enters, no theme); keys (Up and Down, W and S, Enter on release, a held key's repeat
 # does nothing, Esc does nothing on the title and is NO in the box, the box's 0.35 s guard); the box (NO, Esc and a click outside
 # leave the save's bytes as they were; YES starts a fresh save); Continue to the next night's login; the pixels at x2 and x3 (flat
-# blocks, Moonwell 32 only in the plates, the arrow and the box). `release`: a release build after the ended save shows Continue
+# blocks, Moonwell 32 only in the window and the box; PC-98 look since 0.366.0). `release`: a release build after the ended save shows Continue
 # and New game, never the week-two screen. Stills in test/shots/titlebuttons/. Run after `npm run build`.
 import asyncio, os, sys, json, re, base64, subprocess, tempfile
 from playwright.async_api import async_playwright
@@ -70,10 +70,14 @@ def crisp(im, k, rects, pal):
                 if px[gx * k, gy * k] not in PALSET: bad_pal += 1
     return bad_flat, bad_pal
 
-INSIDE = lambda y: (223, y + 1, 417, y + 21)    # a plate inside its chamfer
-MENU = [(206, 260, 422, 330)]                   # the caption, the stack and the arrow
-BOX = [(88, 90, 552, 254)]                      # the box and its plates (and the arrow beside NO)
-BOXPAL = [(90, 92, 550, 252)]
+# PC-98 style (0.366.0, claude/loot-night-title-pc98-menu.md section 1): the window 160 wide at (240, 262), 57 tall with two rows,
+# 37 with one; its 2 px shadow; the title tab 2 px above; bars 148 x 17 at x 246, rows at y 272 and 292
+WIN = lambda rows: (240, 262, 400, 262 + (57 if rows > 1 else 37))   # the window itself: Moonwell 32 only
+MENU = [(238, 258, 404, 323)]                   # the window, its shadow and its title (flat blocks)
+BOX = [(178, 131, 464, 229)]                    # the confirm box, its shadow and its title
+BOXPAL = [(180, 135, 460, 225)]
+def wedge_ok(rows, ink):   # the 5 x 9 wedge: rows 1, 2, 3, 4, 5, 4, 3, 2, 1 wide, nothing else of its ink in the 5 x 9 box
+    return all(sum(1 for c in range(5) if rows[r][c] == ink) == min(r, 8 - r) + 1 and all(rows[r][c] == ink for c in range(min(r, 8 - r) + 1)) for r in range(9))
 
 async def main():
     os.makedirs(OUT, exist_ok=True)
@@ -104,19 +108,19 @@ async def main():
         check(await until(pg, "L.title().introDone"), 'the intro lands')
         check(await ev("L.title().state") == 'suspended' and await ev("L.title().theme") is None, 'blocked: the menu is silent (the context suspended, no theme) until the first click')
         pl = await ev("L.title().plates")
-        check([(q['id'], q['x'], q['y'], q['kind']) for q in pl] == [('newGame', 220, 306, 'gold')], f'no save: one gold New game at (220, 306) ({pl})')
-        rows = await grid_px(pg, 220, 270, 200, 30)
-        check(count(rows, HEX('#f1a934')) == 0, 'no save: nothing gold in the Continue slot (not greyed, not drawn)')
-        cap = await grid_px(pg, 220, 262, 200, 10)
-        check(count(cap, HEX('#d9a69c')) == 0, 'no save: no caption')
-        face = await grid_px(pg, 220, 306, 200, 22)
-        check(count(face, HEX('#f1a934')) > 2500 and count(face, HEX('#fae299')) == 388 and count(face, HEX('#c16229')) == 388, 'New game is the gold plate: face, lit band, shade band')
-        arrow = await grid_px(pg, 208, 311, 10, 12)
-        check(count(arrow, HEX('#f2efdc')) > 15 and count(arrow, HEX('#0a0814')) > 15, 'the focus arrow sits left of the focused plate (moon, void outline)')
-        im = await shot(pg, 'nosave_x2'); f, pbad = crisp(im, 2, MENU, [INSIDE(306)])
+        check([(q['id'], q['x'], q['y'], q['w'], q['h']) for q in pl] == [('newGame', 246, 272, 148, 17)], f'no save: New game alone, its bar 148 x 17 at (246, 272) ({pl})')
+        bot = await grid_px(pg, 240, 298, 160, 23)
+        check(count(bot[:1], HEX('#f2efdc')) == 160 and count(bot[20:21], HEX('#f2efdc')) < 20, 'no save: the window is 37 tall (its moon bottom edge on y 298, none on y 318)')
+        cap = await grid_px(pg, 240, 258, 160, 8)
+        check(count(cap, HEX('#d9a69c')) == 0, 'no save: no title in the border')
+        face = await grid_px(pg, 246, 272, 148, 17)
+        check(count(face, HEX('#f1a934')) > 1800 and count(face, HEX('#0a0814')) > 60, 'New game focused: the gold bar, its label in void')
+        wd = await grid_px(pg, 250, 276, 5, 9)
+        check(wedge_ok(wd, HEX('#0a0814')), 'the wedge: 5 x 9 in void at the bar\'s x + 4, y + 4')
+        im = await shot(pg, 'nosave_x2'); f, pbad = crisp(im, 2, MENU, [WIN(1)])
         check(f == 0 and pbad == 0, f'x2: the stack is flat blocks, Moonwell 32 only ({f} not flat, {pbad} off the palette)')
         await ev("L.audio.soundLog(true); 0")
-        await click_grid(pg, 320, 317)
+        await click_grid(pg, 320, 280)
         check(await until(pg, "g.screen === 'night' && g.day === 0", 2) and 0 <= await ev("L.launch.t()") < 4, "one click on New game enters: the first Monday's launch")
         log = await ev("L.plog.lines().map(l => JSON.stringify(l)).filter(l => l.includes('\"title\"')).join('|')")
         check('"theme":true' in log and '"b":"newGame"' in log, f'...the same click started the theme ({log[:160]})')
@@ -126,7 +130,7 @@ async def main():
 
         cx, pg, errs = await fresh(auto, w=1920, h=1080)
         await until(pg, "L.title().introDone")
-        im = await shot(pg, 'nosave_x3'); f, pbad = crisp(im, 3, MENU, [INSIDE(306)])
+        im = await shot(pg, 'nosave_x3'); f, pbad = crisp(im, 3, MENU, [WIN(1)])
         check(f == 0 and pbad == 0, f'x3: the stack with no save, flat blocks, Moonwell 32 only ({f}, {pbad})')
         await cx.close()
 
@@ -134,7 +138,7 @@ async def main():
         cx, pg, errs = await fresh(plain, prefs={'music': False})
         ev = lambda js: pg.evaluate(EV, js)
         await until(pg, "L.title().introDone")
-        await click_grid(pg, 320, 317)
+        await click_grid(pg, 320, 280)
         check(await until(pg, "g.screen === 'night'", 2), 'music off: one click enters')
         log = await ev("L.plog.lines().map(l => JSON.stringify(l)).filter(l => l.includes('\"title\"')).join('|')")
         check('"theme":false' in log and await ev("L.title().theme") is None, f'...no theme ({log[:120]})')
@@ -152,13 +156,15 @@ async def main():
             await until(pg, "L.title().introDone")
             pl = await ev("L.title().plates")
             if k == 2:
-                check([(q['id'], q['y'], q['kind']) for q in pl] == [('continue', 276, 'gold'), ('newGame', 306, 'bronze')], f'a save: Continue (gold, 276) then New game (bronze, 306) ({[(q["id"], q["y"], q["kind"]) for q in pl]})')
-                cap = await grid_px(pg, 220, 262, 200, 12)
-                check(count(cap, HEX('#d9a69c')) > 40, f"the night's caption in her pink above Continue ({count(cap, HEX('#d9a69c'))} px)")
+                check([(q['id'], q['y']) for q in pl] == [('continue', 272), ('newGame', 292)], f'a save: Continue (272) then New game (292) ({[(q["id"], q["y"]) for q in pl]})')
+                cap = await grid_px(pg, 240, 258, 160, 9)
+                check(count(cap, HEX('#d9a69c')) > 40, f"the night line in her pink, set into the window's top border ({count(cap, HEX('#d9a69c'))} px)")
+                bot = await grid_px(pg, 240, 318, 160, 1)
+                check(count(bot, HEX('#f2efdc')) == 160, 'a save: the window is 57 tall (its moon bottom edge on y 318)')
                 check(await ev("L.title().focus") == 0, 'focus starts on the first plate (Continue)')
-                br = await grid_px(pg, 220, 306, 200, 22)
-                check(count(br, HEX('#452c3d')) > 2500 and count(br, HEX('#6a4240')) == 16 and count(br, HEX('#241c2e')) == 388, 'New game is the bronze plate with its lit left column')
-            im = await shot(pg, f'save_x{k}'); f, pbad = crisp(im, k, MENU, [INSIDE(276), INSIDE(306)])
+                br = await grid_px(pg, 246, 292, 148, 17)
+                check(count(br, HEX('#f1a934')) == 0 and count(br, HEX('#f2efdc')) > 40 and count(br, HEX('#0a0814')) > 40, 'New game unfocused: no bar, its label moon with a void shadow')
+            im = await shot(pg, f'save_x{k}'); f, pbad = crisp(im, k, MENU, [WIN(2)])
             check(f == 0 and pbad == 0, f'x{k}: a save\'s stack, flat blocks, Moonwell 32 only ({f}, {pbad})')
             if k == 3:
                 await cx.close(); continue
@@ -175,13 +181,13 @@ async def main():
             await pg.evaluate("()=>{ document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', repeat: true, bubbles: true })); document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', bubbles: true })); }"); await pg.wait_for_timeout(100)
             check(await ev("g.screen") == 'title' and await ev("L.title().press") < 0, "a held key's repeat does not press")
             # hover sets focus
-            x, y = await screen_xy(pg, 320, 317); await pg.mouse.move(x, y); await pg.wait_for_timeout(60)
+            x, y = await screen_xy(pg, 320, 300); await pg.mouse.move(x, y); await pg.wait_for_timeout(60)
             check(await ev("L.title().focus") == 1, 'a pointer over New game sets focus')
             await pg.keyboard.press('ArrowUp'); await pg.wait_for_timeout(60)
             await pg.keyboard.down('Enter'); await pg.wait_for_timeout(60)
-            check(await ev("g.screen") == 'title' and await ev("L.title().down") == 'continue', 'Enter presses Continue (it sits 1 px lower)...')
-            dn = await grid_px(pg, 220, 276, 200, 23)
-            check(dn[0][100] != HEX('#0a0814') and dn[1][100] == HEX('#0a0814') and count(dn, HEX('#c16229')) == 0, '...pressed: 1 px lower, its shade band gone')
+            check(await ev("g.screen") == 'title' and await ev("L.title().down") == 'continue', 'Enter presses Continue...')
+            dn = await grid_px(pg, 246, 272, 148, 17)
+            check(count(dn, HEX('#fae299')) > 1800 and count(dn, HEX('#f1a934')) == 0, '...pressed: the bar turns pale gold while held')
             await pg.keyboard.up('Enter'); await pg.wait_for_timeout(150)
             check(await until(pg, "g.screen === 'night' && g.day === 1", 2) and await ev("L.launch.t()") >= 23, "...and enters on release: the next night's login, as before")
             check(not errs, f'no page errors {errs[:2]}')
@@ -205,18 +211,23 @@ async def main():
             await pg.keyboard.press('ArrowRight'); await pg.wait_for_timeout(40)
             im = await shot(pg, 'box_x2'); f, pbad = crisp(im, 2, BOX, BOXPAL)
             check(f == 0 and pbad == 0, f'x2: the box, flat blocks, Moonwell 32 only ({f}, {pbad})')
-            no = await grid_px(pg, 330, 196, 200, 22)
-            check(count(no, HEX('#f1a934')) > 30, "NO focused: its label is gold")
+            no = await grid_px(pg, 292, 195, 72, 17)
+            check(count(no, HEX('#f1a934')) > 600, "NO focused: the gold bar")
+            ys = await grid_px(pg, 204, 195, 72, 17)
+            check(count(ys, HEX('#d23c5a')) == 0 and count(ys, HEX('#f2efdc')) > 20, 'YES unfocused: no bar, its label moon')
             await pg.keyboard.press('Escape'); await pg.wait_for_timeout(80)
             check(not await ev("L.title().box") and await ev("L.title().focus") == 1 and await pg.evaluate("k=>localStorage.getItem(k)", KEY) == before, 'Esc is NO: the box closes, focus on New game, the save byte for byte as it was')
             await pg.keyboard.press('Enter'); await pg.wait_for_timeout(420)
-            await click_grid(pg, 430, 207)
+            await click_grid(pg, 328, 203)
             check(not await ev("L.title().box") and await pg.evaluate("k=>localStorage.getItem(k)", KEY) == before, 'a click on NO: closed, the save unchanged')
             await pg.keyboard.press('Enter'); await pg.wait_for_timeout(420)
             await click_grid(pg, 30, 30)
             check(not await ev("L.title().box") and await pg.evaluate("k=>localStorage.getItem(k)", KEY) == before and await ev("g.screen") == 'title', 'a click outside the box: closed, the save unchanged')
             await pg.keyboard.press('Enter'); await pg.wait_for_timeout(420)
-            await click_grid(pg, 210, 207)
+            await pg.keyboard.press('ArrowLeft'); await pg.wait_for_timeout(60)
+            ys = await grid_px(pg, 204, 195, 72, 17)
+            check(count(ys, HEX('#d23c5a')) > 600 and count(ys, HEX('#f2efdc')) > 20, 'YES focused: a crimson bar, its label and wedge moon')
+            await click_grid(pg, 240, 203)
             check(await until(pg, "g.screen === 'night'", 2) and await ev("g.day") == 0 and 0 <= await ev("L.launch.t()") < 4, "YES: a fresh save, the first Monday's launch")
             after = await pg.evaluate("k=>localStorage.getItem(k)", KEY)
             check(after != before and (after is None or json.loads(after).get('day', 0) == 0), 'the old save is gone')
@@ -234,10 +245,10 @@ async def main():
             await until(pg, "L.title().introDone")
             pl = await ev("L.title().plates")
             if k == 2:
-                check([(q['id'], q['y'], q['kind']) for q in pl] == [('newGame', 306, 'gold')], f'week two: New game alone, gold ({pl})')
-                cap = await grid_px(pg, 220, 262, 200, 12)
-                check(count(cap, HEX('#d9a69c')) > 40, 'week two: its caption in her pink')
-            im = await shot(pg, f'weektwo_x{k}'); f, pbad = crisp(im, k, MENU, [INSIDE(306)])
+                check([(q['id'], q['y']) for q in pl] == [('newGame', 272)], f'week two: New game alone ({pl})')
+                cap = await grid_px(pg, 240, 258, 160, 9)
+                check(count(cap, HEX('#d9a69c')) > 40, "week two: its line in her pink in the window's border")
+            im = await shot(pg, f'weektwo_x{k}'); f, pbad = crisp(im, k, MENU, [WIN(1)])
             check(f == 0 and pbad == 0, f'x{k}: week two\'s stack, flat blocks, Moonwell 32 only ({f}, {pbad})')
             if k == 2:
                 await pg.keyboard.press('Enter'); await pg.wait_for_timeout(60)

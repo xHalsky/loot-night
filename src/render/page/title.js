@@ -287,7 +287,7 @@ function drawTitleLive(o) {
   // the text (§2): the caption over the buttons, the bottom row
   const tk = it < TI.end ? tiK(it, TI.text) : 1;   // the words dissolve in last
   if (tk > 0) {
-    if (o.next) titleText(D, o.next, 320, 265, 'tiny', '#d9a69c', { align: 'c', k: tk });   // her pink, centred on y 268, above the buttons (#426)
+    // the night line is the menu window's title now (0.366.0, PC-98 style): drawn with the window, below
     { const Hp = TITLE.parts.heap; titleText(D, 'PRE-ALPHA PLAYTEST', 320, Hp.y0 + Hp.h + 4, 'tiny', '#c7b18c', { align: 'c', ls: 2, k: tk }); }   // the build's stage, under the logo (Paweł, 12-11)
     titleText(D, 'BUILD v' + o.ver, 12, 344, 'tiny', '#39719d', { k: tk });
     titleText(D, 'Play with sound: her footsteps are your warning.', 320, 344, 'tiny', '#81c1c8', { align: 'c', k: tk });
@@ -295,64 +295,66 @@ function drawTitleLive(o) {
   }
   TITLE_FS = null;
   if (o.fs && tk > 0) titleFs(D, o.fs, tk);
-  if (o.menu && it >= TI.end) titleMenu(D, o.menu);   // the buttons once the intro has landed (#426)
+  if (o.menu && it >= TI.end) titleMenu(D, o.menu, o.next || '');   // the menu window once the intro has landed (#426; PC-98, 0.366.0)
   const [sx, sy] = it < TI.end ? tiShake(it) : [0, 0];   // LOOT's letters landing shake the screen
   if (sx || sy) { TITLE.ctx.fillStyle = '#0a0814'; TITLE.ctx.fillRect(0, 0, 640, 360); }
   TITLE.ctx.putImageData(TITLE.img, sx, sy);
   return TITLE.canvas;
 }
-// ---- the title's buttons (#426, docs/design/title-buttons.md): chamfered plates in Moonwell 32, palette-exact, no dither.
-const PLATE_INK = {
-  gold: { face: '#f1a934', top: '#fae299', bot: '#c16229', label: '#0a0814' },
-  bronze: { face: '#452c3d', top: '#8a614d', bot: '#241c2e', lit: '#6a4240', label: '#f2efdc' },
-  crimson: { face: '#852e30', top: '#d23c5a', bot: '#452c3d', label: '#f2efdc' },
-};
+// ---- the title's menu (#426; its look PC-98 since 0.366.0, claude/loot-night-title-pc98-menu.md): one command window, an
+// inverse bar on the focused row with a wedge cursor, the night line set into the window's top border. Unscii-16 (u16) for the
+// labels and the box's lines, Unscii-8 (u8) for the window's title. Moonwell 32, palette-exact, no dither.
 function tiFill(D, x, y, w, h, hex) {
   const c = TITLE_HEX(hex);
   for (let yy = Math.max(0, y); yy < Math.min(360, y + h); yy++) for (let xx = Math.max(0, x); xx < Math.min(640, x + w); xx++) { const i = (yy * 640 + xx) * 4; D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255; }
 }
-/** A chamfered shape: w x h, its corners cut by c px (row by row). */
-function tiChamfer(D, x, y, w, h, c, hex) {
-  for (let r = 0; r < h; r++) { const k = Math.max(0, c - r, c - (h - 1 - r)); tiFill(D, x + k, y + r, w - 2 * k, 1, hex); }
+/** A string in a pixel face with its capitals' top at y (the atlas's own y), its pen at x ('c': centred on x), whole pixels;
+ *  shadow: a 1 px void copy down-right first. Returns its width. */
+function tiCapText(D, str, x, capTop, f, hex, o = {}) {
+  const g = glyphs(str, f), p = g.pts, x0 = Math.round(o.align === 'c' ? x - g.w / 2 : x);
+  if (o.shadow) for (let k = 0; k < p.length; k += 2) tiFill(D, p[k] + x0 + 1, p[k + 1] + capTop + 1, 1, 1, '#0a0814');
+  for (let k = 0; k < p.length; k += 2) tiFill(D, p[k] + x0, p[k + 1] + capTop, 1, 1, hex);
+  return g.w;
 }
-/** One plate: the void outline round a 3 px chamfer, the face, a 2 px lit band on top and a 2 px shade band under (gone while
- *  pressed, the plate 1 px lower), the bronze plate's 1 px lit left column, and its label in the atlas's dot16, centred. A focused
- *  bronze or crimson plate's label turns gold. */
-function titlePlate(D, p) {
-  const ink = PLATE_INK[p.kind], y = p.y + (p.down ? 1 : 0), w = p.w, h = p.h;
-  tiChamfer(D, p.x, y, w, h, 3, '#0a0814');
-  tiChamfer(D, p.x + 1, y + 1, w - 2, h - 2, 2, ink.face);
-  tiFill(D, p.x + 3, y + 2, w - 6, 2, ink.top);
-  if (!p.down) tiFill(D, p.x + 3, y + h - 4, w - 6, 2, ink.bot);
-  if (ink.lit) tiFill(D, p.x + 1, y + 3, 1, h - 6, ink.lit);
-  const lab = p.focus && p.kind !== 'gold' ? '#f1a934' : ink.label;
-  titleText(D, p.label, p.x + w / 2, y + Math.round(h / 2) - 7, 'dot16', lab, { align: 'c', edge: false });   // dot16's capitals are 13 rows of ink: rows 5 to 17, centred on the plate's y + 11, between the two bands
+const U16_TOP = 2, U8_TOP = 0;   // where the capitals start in the 8 x 16 and 8 x 8 cells (spec section 2): a glyph origin is the cell's top
+/** The window: a 2 px void shadow right and below (offset 2), then 1 px moon, 1 px void, 1 px steel, the navy fill. title: set
+ *  into the top border in Unscii-8, centred, the three border rows cut for its width plus 5 px a side, its top 2 px above. */
+function tiWindow(D, x, y, w, h, title, titleHex) {
+  tiFill(D, x + 2, y + 2, w, h, '#0a0814');
+  tiFill(D, x, y, w, h, '#f2efdc'); tiFill(D, x + 1, y + 1, w - 2, h - 2, '#0a0814'); tiFill(D, x + 2, y + 2, w - 4, h - 4, '#5398b5');
+  tiFill(D, x + 3, y + 3, w - 6, h - 6, '#1e1a3e');
+  if (!title) return;
+  const tw = glyphs(title, 'u8').w, tx = Math.round(x + w / 2 - tw / 2);
+  tiFill(D, tx - 5, y, tw + 10, 3, '#1e1a3e');
+  tiCapText(D, title, tx, y - 2 + U8_TOP, 'u8', titleHex, { shadow: true });
 }
-/** The focus arrow (a placeholder drawn in code): 10 x 12, moon with a void outline, pointing right at the plate, 2 px left of it. */
-function titleArrow(D, p) {
-  const x0 = p.x - 12, y0 = p.y + Math.round(p.h / 2) - 6 + (p.down ? 1 : 0);
-  const wid = (r) => Math.round(1 + Math.min(r, 11 - r) * 1.8);   // the row's width from the left edge: 1 at the ends, 10 at the middle
-  for (let r = 0; r < 12; r++) tiFill(D, x0, y0 + r, wid(r), 1, '#0a0814');
-  for (let r = 1; r < 11; r++) { const w = Math.min(wid(r - 1), wid(r), wid(r + 1)) - 1; if (w > 1) tiFill(D, x0 + 1, y0 + r, w - 1, 1, '#f2efdc'); }
+/** The wedge cursor: 5 x 9, its rows 1, 2, 3, 4, 5, 4, 3, 2, 1 wide, pointing right. */
+function tiWedge(D, x, y, hex) { for (let r = 0; r < 9; r++) tiFill(D, x, y + r, Math.min(r, 8 - r) + 1, 1, hex); }
+/** One row of the window: the focused row an inverse bar (gold; YES crimson; pressed pale gold, a pressed YES dark crimson) with the
+ *  wedge at its x + 4, y + 4 and the label in void (moon on crimson); an unfocused row no bar, its label moon with a void shadow.
+ *  The label's glyph origin 1 px below the bar's top, its x the bar's x + 16; in the box (centred: true) the wedge, a 7 px gap
+ *  and the label are centred on the bar as a group. */
+function tiRow(D, p, centred) {
+  const tw = glyphs(p.label, 'u16').w, lx = centred ? Math.round(p.x + p.w / 2 - (5 + 7 + tw) / 2) + 12 : p.x + 16, wx = lx - 12;
+  const capTop = p.y + 1 + U16_TOP;
+  if (!p.focus) { tiCapText(D, p.label, lx, capTop, 'u16', '#f2efdc', { shadow: true }); return; }
+  const crim = p.kind === 'crimson', bar = p.down ? (crim ? '#852e30' : '#fae299') : (crim ? '#d23c5a' : '#f1a934'), ink = crim ? '#f2efdc' : '#0a0814';
+  tiFill(D, p.x, p.y, p.w, p.h, bar);
+  tiWedge(D, centred ? wx : p.x + 4, p.y + 4, ink);
+  tiCapText(D, p.label, lx, capTop, 'u16', ink);
 }
-/** The buttons, and over them (dimmed under a 50% void checker) the confirm box with its words and YES and NO. */
-function titleMenu(D, m) {
-  if (m.box) {
-    for (let y = 0; y < 360; y++) for (let x = (y & 1); x < 640; x += 2) { const i = (y * 640 + x) * 4; D[i] = 10; D[i + 1] = 8; D[i + 2] = 20; D[i + 3] = 255; }
-    const B = { x: 90, y: 92, w: 460, h: 160 };
-    tiFill(D, B.x, B.y, B.w, B.h, '#0a0814');                          // the outer void edge, 2 px
-    tiFill(D, B.x + 2, B.y + 2, B.w - 4, B.h - 4, '#263160');          // the face, 1 px
-    tiFill(D, B.x + 3, B.y + 3, B.w - 6, B.h - 6, '#8a614d');          // the bronze band, 2 px
-    tiFill(D, B.x + 5, B.y + 5, B.w - 10, B.h - 10, '#1e1a3e');        // the inside
-    const L = 8, c = '#39719d';                                         // the inset line, 6 px inside the face
-    tiFill(D, B.x + L, B.y + L, B.w - 2 * L, 1, c); tiFill(D, B.x + L, B.y + B.h - L - 1, B.w - 2 * L, 1, c);
-    tiFill(D, B.x + L, B.y + L, 1, B.h - 2 * L, c); tiFill(D, B.x + B.w - L - 1, B.y + L, 1, B.h - 2 * L, c);
-    titleText(D, 'START A NEW GAME?', 320, 112, 'dot16', '#f1a934', { align: 'c', edge: false });
-    titleText(D, 'Your saved game will be erased.', 320, 144, 'tiny', '#f2efdc', { align: 'c', edge: false });
-    titleText(D, 'This cannot be undone.', 320, 164, 'tiny', '#d23c5a', { align: 'c', edge: false });
-  }
-  for (const p of m.plates) titlePlate(D, p);
-  const f = m.plates.find(p => p.focus); if (f) titleArrow(D, f);
+/** The menu window with its rows, and over them (the title dimmed under a 50% void checker) the confirm box: the same window, its
+ *  question in the top border, two lines, YES and NO as bars. caption: the night line (the window's title), or ''. */
+function titleMenu(D, m, caption) {
+  const rows = m.box ? [] : m.plates;
+  if (rows.length) tiWindow(D, 240, 262, 160, rows.length > 1 ? 57 : 37, caption, '#d9a69c');
+  for (const p of rows) tiRow(D, p, false);
+  if (!m.box) return;
+  for (let y = 0; y < 360; y++) for (let x = (y & 1); x < 640; x += 2) { const i = (y * 640 + x) * 4; D[i] = 10; D[i + 1] = 8; D[i + 2] = 20; D[i + 3] = 255; }
+  tiWindow(D, 180, 135, 280, 90, 'START A NEW GAME?', '#f1a934');
+  tiCapText(D, 'Your saved game will be erased.', 320, 156 + U16_TOP, 'u16', '#f2efdc', { align: 'c' });
+  tiCapText(D, 'This cannot be undone.', 320, 174 + U16_TOP, 'u16', '#d23c5a', { align: 'c' });
+  for (const p of m.plates) tiRow(D, p, true);
 }
 /** The Fullscreen button (#229), top right, in the bottom row's parchment (gold when pointed at, the next action's
  *  colour): four corner marks, then the word and its key. Its box (grid px) is kept for the pointer. */

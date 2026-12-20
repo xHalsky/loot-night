@@ -1,0 +1,7 @@
+Unscii by Viznut (https://github.com/viznut/unscii), fontfiles/unscii-16.ttf and fontfiles/unscii-8.ttf.
+
+From the project's README: "You can consider it Public Domain (or CC-0) except for the files derived from or containing
+parts of Roman Czyborra's Unifont project (unifont.hex, hex2bdf.pl, unscii-16-full.*) which fall under GPL."
+
+The game uses unscii-16 and unscii-8 only (not unscii-16-full), so the public domain / CC0 terms apply.
+Baked to the atlas faces u16 and u8 by tools/fonts/bake.py (the title's menu, the PC-98 style, 0.366.0).

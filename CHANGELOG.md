@@ -3,6 +3,32 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.366.0 (2026-12-20)
+
+**The title's menu in the PC-98 style** (#514; spec `claude/loot-night-title-pc98-menu.md`). **Paweł decided** (2026-12-20): the plates
+and their font read as modern mobile UI; variant A, one command window with an inverse bar on the focused row; Unscii-16; no dither pass.
+View only: seeded sims byte for byte the same.
+
+- **Two new atlas faces, `u16` and `u8`:** Unscii-16 and Unscii-8 by Viznut (public domain, `src/assets/fonts/unscii-LICENSE.txt`), baked
+  ASCII only (a new `only` range in `tools/fonts/bake.py`; the other faces' bitmaps unchanged). **Verified first:** baked mono at 16 px
+  and 8 px, all 95 glyphs of each match Unscii's own `.hex` bitmaps pixel for pixel, 8 px advance; kept as a check,
+  `tools/fonts/check_unscii.py` (with the ASCII lines of the two hex files).
+- **The window** (`title.js`: `tiWindow`, `tiRow`, `tiWedge`, `tiCapText`; `titleMenu.ts` geometry): 160 wide at (240, 262), 57 or 37
+  tall, moon, void and steel border rows over navy, a 2 px void shadow; the night line in her pink in Unscii-8 set into the top border;
+  bars 148 x 17 at y 272 and 292, the focused one gold with the 5 x 9 wedge, the others a moon label with a void shadow. The bars are the
+  hit areas. The confirm box: the same window, 280 x 90 at (180, 135), its question in the border, its lines in Unscii-16, YES and NO as
+  72 x 17 bars (NO gold, a focused YES crimson). Behind it, the 50% void checker as before.
+- **Pressed** (my call in the spec): a gold bar turns pale gold while held; enters on release as before. **Build call:** a pressed YES is
+  dark crimson #852e30 (pale gold under moon text would not read).
+- **Flags for Paweł:** (1) **YES and NO sit left of the box's centre** as the spec places them (the pair's centre x 284, the box's 320);
+  built as specced, centring them is one number. (2) **Week two's line** ("Week two is coming.") goes in the window's border like the night
+  line. (3) The night line now shows with the window (after the intro), not with the bottom row's words. (4) DotGothic16 is drawn by
+  nothing now; it stays baked.
+- **Tests:** `test/titlemenu.ts` (the new geometry, 24 checks) and `test/titlebuttons.py` (the window, bars, wedge, pressed and box
+  pixels, crisp and Moonwell 32 only at x2 and x3; behaviour checks unchanged) pass in Chrome; `test/title.py`, `test/tutmonday.py`
+  and `test/scripts/steplook_stills.py` click New game's new bar. Firefox not verified for this version. `docs/design/title-buttons.md`
+  §1, §2 and the as-built notes, `screen.md`'s type note updated.
+
 ## 0.365.0 (2026-12-20)
 
 **The Bellringer at 85% of his HP and attack.** **Paweł decided** (2026-12-20, 23:25): easier at 85%, rather than easier floors 6 to 9.

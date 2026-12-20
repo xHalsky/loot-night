@@ -171,7 +171,7 @@ async def main():
         ev = lambda js: pg.evaluate(EV, js)
         await ev("L.audio.soundLog(true); 0")
         await until(pg, "L.title().introDone", 6)
-        await pg.mouse.click(640, 634); await pg.wait_for_timeout(80)   # New game's middle at x2 (grid 320, 317)
+        await pg.mouse.click(640, 561); await pg.wait_for_timeout(80)   # New game's bar at x2 (grid 320, 280; the PC-98 window, 0.366.0)
         check(await ev("g.screen === 'night' && L.title().theme === null"), 'music off: one click on New game enters, no theme')
         check(await until(pg, "L.audio.soundLog().includes('press_start')", 2), '...the press still sounds')
         await pg.wait_for_timeout(1600)

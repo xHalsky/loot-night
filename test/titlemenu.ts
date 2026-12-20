@@ -2,17 +2,21 @@
 // caption, the focus (where it starts, held at the ends), what each plate does with and without a save, the keys, and the box's
 // hit area. The browser half (pixels, sound, the save's bytes, x2 and x3) is test/titlebuttons.py.
 // Run: npx tsx test/titlemenu.ts
-import { titlePlates, titleCaption, defaultFocus, moveFocus, plateAt, inBox, plateAction, menuKey, PLATE_W, PLATE_H } from '../src/systems/titleMenu';
+import { titlePlates, titleCaption, defaultFocus, moveFocus, plateAt, inBox, plateAction, menuKey, PLATE_W, PLATE_H, MENU_WIN, menuWinH, TITLE_BOX } from '../src/systems/titleMenu';
 
 let fail = 0, checks = 0;
 const ok = (c: boolean, what: string) => { checks++; if (!c) { fail++; console.log('FAIL ' + what); } };
 const sig = (p: ReturnType<typeof titlePlates>) => p.map(q => `${q.id}@${q.x},${q.y}:${q.kind}`).join(' ');
 
-ok(sig(titlePlates(false, false, false)) === 'newGame@220,306:gold', 'no save: one gold New game at (220, 306)');
-ok(sig(titlePlates(true, false, false)) === 'continue@220,276:gold newGame@220,306:bronze', 'a save: Continue (gold, 276), New game (bronze, 306)');
-ok(sig(titlePlates(true, true, false)) === 'newGame@220,306:gold', 'week two: New game alone, gold');
-ok(sig(titlePlates(true, false, true)) === 'yes@110,196:crimson no@330,196:bronze', 'the box: YES (crimson) at (110, 196), NO (bronze) at (330, 196)');
-ok(titlePlates(true, false, false).every(p => p.w === 200 && p.h === 22) && PLATE_W === 200 && PLATE_H === 22, 'plates are 200 x 22');
+// PC-98 style (0.366.0, claude/loot-night-title-pc98-menu.md section 1): a row's bar is its plate
+ok(sig(titlePlates(false, false, false)) === 'newGame@246,272:gold', 'no save: New game alone, its bar at (246, 272)');
+ok(sig(titlePlates(true, false, false)) === 'continue@246,272:gold newGame@246,292:gold', 'a save: Continue (272), New game (292), 20 px apart');
+ok(sig(titlePlates(true, true, false)) === 'newGame@246,272:gold', 'week two: New game alone');
+ok(sig(titlePlates(true, false, true)) === 'yes@204,195:crimson no@292,195:gold', 'the box: YES (a crimson bar when focused) at (204, 195), NO (gold) at (292, 195)');
+ok(titlePlates(true, false, false).every(p => p.w === 148 && p.h === 17) && PLATE_W === 148 && PLATE_H === 17, 'the menu\'s bars are 148 x 17');
+ok(titlePlates(true, false, true).every(p => p.w === 72 && p.h === 17), 'the box\'s bars are 72 x 17');
+ok(MENU_WIN.x === 240 && MENU_WIN.y === 262 && MENU_WIN.w === 160 && menuWinH(2) === 57 && menuWinH(1) === 37, 'the window: 160 wide at (240, 262), 57 tall with two rows, 37 with one');
+ok(TITLE_BOX.x === 180 && TITLE_BOX.y === 135 && TITLE_BOX.w === 280 && TITLE_BOX.h === 90, 'the confirm box: 280 x 90 at (180, 135)');
 ok(titlePlates(true, false, false).map(p => p.label).join() === 'CONTINUE,NEW GAME' && titlePlates(true, false, true).map(p => p.label).join() === 'YES,NO', 'the labels');
 
 ok(titleCaption(true, false, 'Tuesday', 2) === 'TUESDAY, NIGHT 2', 'the caption: the next night, a comma');
@@ -29,8 +33,8 @@ ok(plateAction('newGame', true) === 'box', 'New game with a save asks first');
 ok(plateAction('yes', true) === 'newGame' && plateAction('no', true) === 'close', 'YES starts afresh, NO closes the box');
 
 const pl = titlePlates(true, false, false);
-ok(plateAt(pl, 220, 276) === 0 && plateAt(pl, 419, 297) === 0 && plateAt(pl, 320, 298) === -1 && plateAt(pl, 320, 306) === 1 && plateAt(pl, 219, 280) === -1, 'hits: each plate its own 200 x 22, the gap between them none');
-ok(inBox(90, 92) && inBox(549, 251) && !inBox(89, 150) && !inBox(320, 252), 'the box: 460 x 160 at (90, 92)');
+ok(plateAt(pl, 246, 272) === 0 && plateAt(pl, 393, 288) === 0 && plateAt(pl, 320, 289) === -1 && plateAt(pl, 320, 292) === 1 && plateAt(pl, 245, 280) === -1, 'hits: each bar its own 148 x 17, the 3 px gap between them none');
+ok(inBox(180, 135) && inBox(459, 224) && !inBox(179, 150) && !inBox(320, 225), 'the box: 280 x 90 at (180, 135)');
 
 ok(menuKey('ArrowUp', 'ArrowUp', false) === 'up' && menuKey('w', 'KeyW', false) === 'up' && menuKey('ArrowDown', 'ArrowDown', false) === 'down' && menuKey('s', 'KeyS', false) === 'down', 'Up, W, Down, S');
 ok(menuKey('ArrowLeft', 'ArrowLeft', false) === null && menuKey('ArrowLeft', 'ArrowLeft', true) === 'up' && menuKey('ArrowRight', 'ArrowRight', true) === 'down', 'Left and Right only in the box (its plates side by side)');
