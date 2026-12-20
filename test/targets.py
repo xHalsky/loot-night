@@ -139,11 +139,11 @@ week = [sum(souls(n) for n in r) for r in RUNS['good'] if len(r) >= 7]
 row('B1', 'Souls a night', '200 to 350 a night; about 2,050 by Sunday', f'median per night {fmt(med(list(sd.values())), 0)}; by Sunday {fmt(med(week), 0) if week else "(needs 7 nights)"}',
     bool(sd) and all(within(v, 200, 350) for v in sd.values()) and (not week or about(med(week), 2050)), ['by night: ' + daytab(sd)])
 def nodes_per_run(n):
-    if n['k'] != 0: return None
+    if n['k'] != 1: return None   # #490 (Paweł, 2026-12-20): the tree is off on Monday, so B2 reads Tuesday, the tree's first night
     runs = len(ev(n, 'run')); b = len([l for l in ev(n, 'spend', cur='souls') if str(l['what']).startswith('node:')])
     return b / runs if runs else None
 npr = [nodes_per_run(n) for n in flat('good')]
-row('B2', 'Tree nodes on night 1', '1 to 2 per run', f'median {fmt(med(npr), 2)} per run', within(med(npr), 1, 2))
+row('B2', 'Tree nodes on Tuesday (the tree\'s first night)', '1 to 2 per run', f'median {fmt(med(npr), 2)} per run', within(med(npr), 1, 2))
 def ult_nights(r):
     out = []
     for n in r:

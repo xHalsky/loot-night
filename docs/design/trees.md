@@ -31,8 +31,8 @@ Hardened (healing on him +15%), Stalwart, Tower Shield, Shield Brother (his fron
 (ultimate +20% faster), Warded, Mentor (his front and back bonuses x1.5); Arkbishop Devotion, Faith, Grace, Mercy, Bastion (Ward soaks 20%
 more), Zeal, Shepherd (the party's max HP +5%), Vigil, Halo (his front and back bonuses x1.5).
 
-**Costs** `TREE_COST`: stat 10, unlock 30, rule 30, autocast 70, ultimate 30 Souls; Light Fingers I 45 and II 68
-(`TREE_COST_NODE`); each × (1 + `TREE_COST_STEP` 0.15 × nodes already bought in that tree). Souls are one pool for the four trees and the buildings. **Respec** is free
+**Costs** `TREE_COST`: stat 10, unlock 30, rule 30, autocast 70, ultimate 30 Souls; Light Fingers I 45 and II 600
+(`TREE_COST_NODE`; II was 68 until #508); each × (1 + `TREE_COST_STEP` 0.15 × nodes already bought in that tree). Souls are one pool for the four trees and the buildings. **Respec** is free
 while testing: every Soul spent in that tree comes back. Buying is in town only, and from Tuesday (the tree's night, O3): on
 Monday the tree is off on screen and in the rules, so `buyNode` refuses a buy (#490, 0.357.0). Until 0.357.0 the bots bought 8 to 12
 nodes on Monday that no player could, so the measured numbers below that predate it ran about a night ahead of a player.
@@ -67,12 +67,12 @@ mostly banked with a full bag, 3.5 to 4.5 minutes; a rare or better every 16 to 
 
 - **Light Fingers on Hixx's tree** (0.123.0, #189; Paweł approved it in two stages, 2026-11-29). Loot is picked up by
   hand now ([loot.md](loot.md)); auto-pickup comes back as a Rogue node when her systems start taking your attention.
-  Target: I around Tuesday or Wednesday, II around Thursday or Friday. Measured (week-long bot campaigns from Monday,
-  16 seeds; `python3 test/scripts/early.py lf`; the bot earns 55 to 80 Souls a night and spends some on the city): a player who
-  saves for Nimble and Light Fingers I gets I on night 2.2 (Tuesday, Monday to Thursday); one who goes on saving for
-  II gets it on night 5.0 (Friday) at 90 Souls; at the spec's 120 it was night 5.9 (Saturday), so II costs 90. A
-  player who spreads his Souls over the four trees (the bots' usual plan) gets neither in the first week (I once in 16
-  weeks, on Friday): Light Fingers is a choice you make, not a node you drift into.
+  Target: I around Tuesday or Wednesday, II around Thursday or Friday for a player who saves for it. Measured (#508, 0.362.0;
+  seeded good bots, 8 seeds, Monday to Saturday; `python3 test/scripts/lfprice.py . 600`; the bots earn 170 to
+  300 Souls a night now, and the tree opens on Tuesday): at II 68 a player who saves for it got both on Tuesday; II 450 gave Wednesday
+  twice, 520 once, **600** gives Thursday 5 and Friday 3 of 8 (Paweł asked for a fair price, 2026-12-20). I stays 45: Tuesday for the
+  saver, Tuesday or Wednesday for the usual plan (6 and 2). A player who spreads his Souls over the four trees, or saves for I only,
+  does not get II by Saturday: Light Fingers II is a choice you make, not a node you drift into.
   Rejected: a trinket with the same effect (a gear slot; a random drop can't be timed to her nights).
 
 - **Skills from the tree only** (0.60, #53). Night 1 is played with skill 1 and the auto attack; skill 2 is the first

@@ -97,7 +97,7 @@ to grips with Age of Judgment). This settles the conflict between a floor of abo
 | # | Target | Value | From | Measured by |
 |---|---|---|---|---|
 | B1 | Souls a night | 200 to 350, about 2,050 by Sunday | grid doc 6c | campaign sim |
-| B2 | Tree nodes on night 1 | 1 to 2 per run | handoff 1.9, grid doc 6c | campaign sim |
+| B2 | Tree nodes on Tuesday, the tree's first night (was night 1 until the tree went off on Monday: #490, Paweł 2026-12-20) | 1 to 2 per run | handoff 1.9, grid doc 6c | campaign sim |
 | B3 | Ultimates | the first around nights 3 and 4; all four by Sunday | grid doc 6c | campaign sim |
 | B4 | All four trees bought out | about two weeks | grid doc 6c | model |
 | B5 | Gold: the next useful buy | **new** always within one night of play; never more than 1.5 nights of saving | rule 8 | campaign sim |
