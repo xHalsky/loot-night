@@ -12,6 +12,8 @@ import { legendOn, setOn } from '../systems/gear';
 import { on } from '../systems/week';
 import { isWitching } from '../systems/affixes';
 import { fuel, rushOnBosses } from '../systems/fuel';
+import { moodTxt } from '../systems/meters';
+import { wearing } from '../systems/wardrobe';
 import { blessingTip } from './tips';
 import { CONDITION_TEXT } from '../data/routes';
 import { tiredLines, zoneLines as zoneWords, witchingLines } from './statusWords';
@@ -73,12 +75,15 @@ export function statusList(): StatusEntry[] {
   // #477: a full bag. Last of the AOJ group (it comes and goes with the bag, so nothing else moves); shown only while it is full
   if (n.location === 'dungeon' && S.g.bag.length >= S.g.bagSize) aoj.push({ icon: 'bag', label: 'full', bad: true, group: 'aoj', tip: tip(...BAG_FULL_LINES) });
   // ---- real life: the desk (what comes from it changes the fight, her or the loot)
+  // #498 (Paweł, 2026-12-20): a loud card's check is coming (picks.ts updateLoudChecks: until her visit starts)
+  if (n.rpChecks?.length) rl.push({ icon: 'ear', label: 'soon', bad: true, group: 'rl', tip: tip('She heard you', 'You cheered at the screen.', "She's coming to check.", 'Until she comes to the door.') });
   { const f = fuel(), rooms = (k: number) => `${k} room${k === 1 ? '' : 's'} left.`, pause = rushOnBosses() ? [] : ['A boss fight pauses it.'];   // the Goblin Fuel in rooms (F2): its rush, then the crash
     if (f.rush > 0) rl.push({ icon: 'can', label: String(f.rush), group: 'rl', tip: tip('Goblin Fuel', 'The party attacks faster. Skills come back sooner.',
       ...(f.billTired || f.billCrash ? [`Then the crash: Tiredness +${f.billTired} and ${f.billCrash} rooms slower.`] : []), ...pause, rooms(f.rush)) });
     if (f.crash > 0) rl.push({ icon: 'crash', label: String(f.crash), bad: true, group: 'rl', tip: tip('Sugar crash', 'The party attacks slower.', ...pause, rooms(f.crash)) }); }
   if (n.goodDog > 0) timed(rl, 'judge', n.goodDog, T.GOOD_BOY_SEC, ['Good Boy', `He found you a lucky sock: loot goblins show up ${T.GOOD_BOY_GOBLIN} times as often.`]);
   if (n.guilt > 0) timed(rl, 'crash', n.guilt, T.GUILT_SEC, ['Guilt', `She caught you: the party deals ${pc(T.GUILT_DMG)} less damage.`], true);
+  if (n.catches > 0) rl.push({ icon: 'caught', label: `${n.catches}x`, bad: true, group: 'rl', tip: tip(...(catchLines(n.catches) as [string, ...string[]]), 'All night.') });   // #498
   if (n.headset) {
     const full = n.zone >= 1;
     rl.push({ icon: 'headset', label: full ? 'full' : `${Math.ceil((1 - n.zone) * T.ZONE_FILL_SEC)}s`, sweep: full ? undefined : 1 - n.zone, tip: tip(...zoneWords()), group: 'rl' });
@@ -87,6 +92,13 @@ export function statusList(): StatusEntry[] {
   if ((n.sharpEars ?? 0) > 0) timed(rl, 'ear', n.sharpEars!, T.TRICK_EARS_SEC, ['Sharp ears', `You hear her footsteps ${T.TRICK_EARS_EARLY} s sooner and louder.`]);
   if (isWitching()) rl.push({ icon: 'moon', label: 'dawn', tip: tip(...witchingLines(), 'Until dawn.'), group: 'rl' });
   return capStatus([...aoj, ...rl]);
+}
+/** Caught tonight (#498): the count and what the next catch costs (visits.ts caught(): each rung's Mood, Guilt every time, the
+ *  third rung's monitor off and Flow reset; the Goblin Fury tee halves the Mood). */
+export function catchLines(k: number): string[] {
+  const step = Math.min(k + 1, 3), mood = moodTxt(Math.round(T.CATCH_MOOD[step - 1] * (wearing('fury') ? T.GIFT_FURY_CATCH_MOOD : 1)));
+  const guilt = `Guilt again: the party deals ${pc(T.GUILT_DMG)} less damage for ${T.GUILT_SEC} s.`;
+  return [`Caught ${k}x`, ...(step === 3 ? ['The next catch: she turns the monitor off.', `Flow resets. ${mood}.`] : [`The next catch: ${mood}.`]), guilt];
 }
 /** At most STATUS_CAP: the last slot becomes "+N", naming each hidden entry and its first line (nothing dropped silently). */
 export function capStatus(all: StatusEntry[]): StatusEntry[] {

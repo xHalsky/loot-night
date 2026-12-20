@@ -68,16 +68,18 @@ fixed by kind (as listed), never by when it started, so icons don't shuffle.
 
 | Entry | When | Under it | Frame |
 |---|---|---|---|
+| **She heard you** (#498, 0.360.0) | a loud run-pick card's check is waiting (`n.rpChecks`), until her visit starts | "soon" | crimson (the ear) |
 | Goblin Fuel, Sugar crash | as built (moved here) | rooms left (0.345.0, [fuel-rush.md](fuel-rush.md)) | as built |
 | Good Boy, Guilt | as built (moved here) | seconds | as built |
 | **Zone** (new) | headset on | seconds until full, then "full"; the sweep fills as Zone fills | green |
+| **Caught Nx** (#498, 0.360.0) | `n.catches > 0`, all night | "2x" | crimson (her door) |
 | **Tired** (new) | Tired 30+ (`TIRED_YAWN`) | the number, "72" | crimson |
 | **Sharp ears** (new) | `n.sharpEars > 0` | seconds | green |
 | **Wired** (new) | `n.wired` | "night" | green |
 | **Witching Hour** (new) | `isWitching()` (from Friday, 01:00 on) | "dawn" | green |
 
 New icons are 11 × 11 in `kit.js`'s ICON set, in the manner of `can` and `crash`: a headset (Zone), a drooping eye (Tired), an ear (Sharp
-ears), a can with a bolt (Wired), a moon (Witching Hour); for the AOJ ones, the skill bar's own picture simplified (as Taunt and Ward are),
+ears), a can with a bolt (Wired), a moon (Witching Hour), her door with a crimson ! (Caught, #498); for the AOJ ones, the skill bar's own picture simplified (as Taunt and Ward are),
 a blood drop for Blood Frenzy. Placeholders: Paweł redraws them.
 
 **Not in the row:** Noise, Flow, Goodwill, the hearts, Hustle (Excel's own chip), Hush (it lasts only inside the break), the values of Zone
@@ -119,6 +121,8 @@ Drafts (the builder fixes the numbers and the facts):
 | Sharp ears | "You hear her footsteps sooner and louder." |
 | Wired | "No microsleeps for the rest of the night." |
 | Witching Hour | The desk's own witching tooltip, plus "Until dawn." |
+| She heard you | "You cheered at the screen." "She's coming to check." "Until she comes to the door." |
+| Caught Nx | What the next catch costs, from the rules (visits.ts `caught`): "The next catch: Mood -10." after one; from two on "The next catch: she turns the monitor off." "Flow resets. Mood -25."; then "Guilt again: the party deals 10% less damage for 30 s." "All night." (the Goblin Fury tee halves the Mood) |
 
 **One source of words:** the YOU card's Tired and Zone tooltips (`deskTip` in `src/render/deskView.ts`) say the same as these (Tired's
 "misses more and you react slower" becomes the truthful lines above).

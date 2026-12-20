@@ -172,6 +172,7 @@ const ICON = {
   ear: ['...tttt....', '..tuuuut...', '.tus..sut..', '.tus.ss.t..', '.tus.s..t.Y', '.tuss.st..Y', '..tus.t..Y.', '..tus.t....', '...tut...Y.', '....t....Y.', '..........Y'],
   // #477: a full bag (a pouch tied with gold): a placeholder Pawel redraws
   bag: ['...........', '...uOOOu...', '....sss....', '..rtttttr..', '.rttuuuttr.', '.rttuttttr.', '.rtttttttr.', '.rtttttttr.', '.rrtttttrr.', '..rrrrrrr..', '...........'],
+  caught: ['...........', '.tttttt..R.', '.tsssst..R.', '.tsssst..R.', '.tsssMt..R.', '.tsssst..R.', '.tsssst....', '.tsssst..R.', '.tsssst....', '.ttttttt...', '...........'],   // #498: her door, crimson
   moon: ['...........', '...YYYY....', '..YYY......', '.YYY.....X.', '.YY........', '.YY....X...', '.YY........', '.YYY.......', '..YYY...X..', '...YYYY....', '...........'],
 };
 // skill icons 13x13, themed by class: knight = steel and blood, heavy; mage = arcane elements, glowing;

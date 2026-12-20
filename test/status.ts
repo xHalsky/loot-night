@@ -21,7 +21,7 @@ const T_ = T as any;
 
 function clear() {
   Object.assign(n, { fuel: { rush: 0, crash: 0, cans: 0, billTired: 0, billCrash: 0 }, lastStand: 0, taunt: 0, ward: 0, smoke: 0, heist: 0, sanctuary: 0, frenzy: [], goodDog: 0,
-    guilt: 0, sulk: 0, headset: false, zone: 0, tired: 0, sharpEars: 0, partyBuffs: [], clock: 20 * 60 });
+    guilt: 0, sulk: 0, headset: false, zone: 0, tired: 0, sharpEars: 0, partyBuffs: [], clock: 20 * 60, rpChecks: [], catches: 0 });
   if (n.run) n.run.blessings = [];
 }
 const titles = () => statusList().map(e => e.tip.split('\n')[0]);
@@ -40,6 +40,8 @@ const ENTRIES: [string, 'aoj' | 'rl', () => void][] = [
   [' sulks', 'aoj', () => { n.sulk = 10; }],
   ['Goblin Fuel', 'rl', () => { n.fuel = { rush: 3, crash: 0, cans: 1, billTired: 0, billCrash: 0 }; }],
   ['Sugar crash', 'rl', () => { n.fuel = { ...n.fuel!, crash: 2 }; }],   // both on only in the cap's all-on test
+  ['She heard you', 'rl', () => { n.rpChecks = ['peek']; }],   // #498
+  ['Caught', 'rl', () => { n.catches = 1; }],   // #498
   ['Good Boy', 'rl', () => { n.goodDog = 30; }],
   ['Guilt', 'rl', () => { n.guilt = 10; }],
   ['Zone', 'rl', () => { n.headset = true; n.zone = 0.3; }],
@@ -60,6 +62,12 @@ for (const [name, group, set] of ENTRIES) {
   ok(group === 'rl' ? realLifeStatusOn() : !realLifeStatusOn(), `${name}: the Pointer's trigger agrees (real life ${group === 'rl'})`);
   clear(); ok(!titles().some(t => t.includes(name)), `${name}: goes when it ends`);
 }
+// #498: the catches' next cost as the rules have it (visits.ts caught())
+clear(); n.catches = 1; { const t = statusList().find(e => e.tip.startsWith('Caught'))!;
+  ok(t.label === '1x' && t.bad === true && t.tip.includes(`The next catch: Mood -${T.CATCH_MOOD[1]}.`) && t.tip.includes(`for ${T.GUILT_SEC} s`), `Caught 1x: crimson, the next catch costs Mood -${T.CATCH_MOOD[1]} and Guilt`); }
+clear(); for (const k of [2, 5]) { n.catches = k; const t = statusList().find(e => e.tip.startsWith('Caught'))!;
+  ok(t.tip.startsWith(`Caught ${k}x`) && t.tip.includes('she turns the monitor off.') && t.tip.includes(`Mood -${T.CATCH_MOOD[2]}`), `Caught ${k}x: the next catch turns the monitor off (the third rung's)`); }
+clear(); n.rpChecks = ['chat']; ok(statusList().find(e => e.tip.startsWith('She heard you'))!.bad === true, 'She heard you: crimson');
 // Tired below 30 shows nothing; Monday (no tiredness) never
 clear(); n.tired = T.TIRED_YAWN - 1; ok(!titles().some(t => t.startsWith('Tired')), 'Tired under 30: no icon');
 clear(); n.tired = 95; ok(statusList().find(e => e.tip.startsWith('Tired'))!.bad === true, 'Tired: crimson at every stage');
