@@ -3,6 +3,30 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.358.0 (2026-12-20)
+
+A wipe keeps the worn gear, loses the bag (#504). **Paweł decided** (housekeeping, 2026-12-20, for the greedy spiral #442): keep a
+share, the Loop Hero way. After the Gaoler's first kill a wipe keeps every piece the heroes wear (found this run too: banked now) and
+loses this run's finds in the bag and its gold; Souls stay as before. **Flag:** dungeon.md had rejected exactly this in #256 ("keeping
+only what the party wears", when it was the whole penalty); Paweł's decision reopens it as the share kept.
+What shows it: the stake ("unbanked 3 items · 420 g"), the tooltips and the run card count the bag only; worn gear never has the
+dashed mark; the wipe hold crumbles the bag's finds only (`test/fallen.py`'s stills: Dutch's ring stays on him). The item card's
+unbanked line adds "Worn by a hero, it is safe."
+**Build calls, for Paweł's review:**
+- Flee keeps worn gear too (it left this floor's worn finds before): a Flee must not cost more than a wipe. Its window drops the "N worn" count.
+- A forced night end (dawn, unplugged) keeps worn gear the same way (dungeon.md said it took worn run gear), so the mark never lies.
+- The Gaoler's first-kill still and feed line said "A wipe takes what you wear.", now untrue: changed to "A wipe takes the unbanked
+  loot." The still's card is the design chat's words: say if you want other ones.
+- The bank's card still counts the worn finds as the run's.
+Found on the way and fixed here (#509): a run item taken off a hero, or swapped out, came back to the bag banked. Under the new rule
+that would bank anything by putting it on and taking it off; the entry now takes the item's run mark and floor back.
+New `test/keepworn.ts`; `test/thrown.ts` and `test/fallen.py` updated (they checked the old rule).
+Sims (seeds 1 to 3, 3 nights; 0.357.0 → 0.358.0): identical on 9 of 12 lines (Monday is in the grace period); the good bot's seed 1
+moves (Monday 5 runs instead of 7, Tuesday depth 5 → 7, Wednesday 8 → 9, gear ilvl 5.5 → 7.0 on Wednesday). Greedy bots (`GREEDY=1`,
+seeds 1 to 6, 7 nights): wipes 56 → 49 in the week, Sunday 10 → 4 (the most on one night 4 → 3), Sunday depth 20.5 → 22.5 on average,
+the party's gear share of attack on Sunday 0.33 to 0.82 → 0.76 to 0.89 (seed 5 had been stripped to 0.33). The seeded greedy bots
+never spiralled this badly; the unseeded spiral of #442 is the case this answers.
+
 ## 0.357.0 (2026-12-20)
 
 The tree is off on Monday in the rules too (#490). O3 (#459) said every gated id is `on(id)` in the rules, never only the picture; the

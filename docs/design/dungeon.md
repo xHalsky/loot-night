@@ -43,8 +43,8 @@ corner (dimmed in a boss fight: "Not while the boss stands."; not on the floor m
 holds under it; nothing answers in its first `FLEE_GUARD_SEC`; a click outside and Esc are STAY): this floor's finds as bag cells in
 their crimson ring and this floor's gold, what comes home, STAY and FLEE, and with a Halo Shard a third button. FLEE: the party runs off
 the left edge (`FLEE_RUN_PACE`), the battle area dithers to dark (`FLEE_RUN_SEC`), then the town fades in (`FLEE_FADE_IN_SEC`) and the
-run end card as on a bank. At the dark: what was picked up on this floor (items, worn ones too, and gold since the floor began) is left
-behind, the rest banked, Souls kept, a portal trip's time. In the grace period (before the Gaoler's first kill) nothing is lost. The
+run end card as on a bank. At the dark: what was picked up on this floor (items in the bag, and gold since the floor began) is left
+behind (what the heroes wear comes home, as on a wipe, #504), the rest banked, Souls kept, a portal trip's time. In the grace period (before the Gaoler's first kill) nothing is lost. The
 bag's unbanked ring is crimson on this floor's finds, bone on earlier floors'; the item card says "Found on this floor. Left behind if
 you flee." The good bot flees after a fight with a hero under 30%, the next room an elite or two or more rooms left, and 2 or fewer of
 this floor's finds; it crushes a shard instead when it has one.
@@ -653,8 +653,8 @@ every hero fell to one toll, muted in Excel). Times in `T.DOWN_FX`; `systems/dow
   dull knock (`rpg_down_tick`, no blow in it), and by a key his card over the group ("Hixx · down", "Skills return on
   revive.") for 1.6 s; hovered, his skills' tooltip says the same. A held key answers once.
 - **A revive** (the floor's end, a feather, Miracle, the shrine, Mom's call): a relight sweeps across his group from
-  the left (0.6 s), a small chime (`rpg_relight`), and the group is as it was. All down = **a wipe** (below): the run's unbanked items (locked
-ones too, and worn ones once the Gaoler is dead) and gold are lost, its Souls stay, and the party wakes in the city at full
+  the left (0.6 s), a small chime (`rpg_relight`), and the group is as it was. All down = **a wipe** (below): the run's unbanked finds in the bag (locked
+ones too) and its gold are lost; **every piece the heroes wear is kept** and banked (#504, below), its Souls stay, and the party wakes in the city at full
 HP after the portal's 4 minutes. He still slams the desk (Noise, the dog comes to see).
 
 **A downed hero kneels; a wiped party lies down** (D1, 0.176.0 and 0.177.0; Paweł: the darkened standing figure read as a
@@ -703,7 +703,11 @@ runs the clock, `render/page/fallen.js` draws it.
 - **Until the Gaoler's first kill, he throws you out** (`gaolerMercy` in `systems/run.ts`: `S.g.gaolerDown` unset, saved;
   a save with his checkpoint, floor 6, has killed him). Any wipe then **loses nothing** (the grace period, F3, #281: the tutorial's
   stretch): the run's items and gold are banked as on a portal, nothing crumbles in the hold, the card says the grace line (logged on `run_end` as
-  `grace`). After his first kill a wipe costs the run, for good. Rejected: keeping only what the party wears (the old rule, #256). He says why, and it plays instead of the loading
+  `grace`). After his first kill a wipe costs the run's bag and gold, for good, and keeps what the party wears (**keep a share**, #504, Paweł
+  2026-12-20, the Loop Hero way, for the greedy spiral #442: a wipe that also stripped the heroes left a weaker party that wiped again).
+  This reopens what #256 had rejected ("keeping only what the party wears"): there it was the whole penalty, here it is the share
+  kept. The wipe screen crumbles the bag's finds only; worn gear never shows the unbanked mark; a piece taken off a hero is unbanked
+  again (#509), so taking it off can't bank it. He says why, and it plays instead of the loading
   screen:
 
 | s | What happens |
@@ -741,10 +745,10 @@ runs the clock, `render/page/fallen.js` draws it.
   panels were swept into read, status and choice on #300 for Paweł to approve; only the stills and his card wait so far.
 - **Not in front:** it plays out unseen (the taskbar blinks). Real life never pauses; Esc pauses it; the night ending
   aborts it; a reload never returns to it. Curio fights and bosses fall the same way. A night's forced end (dawn,
-  unplugged) is not a wipe: it still loses the run, worn run gear included.
+  unplugged) is not a wipe: it still loses the run, but like a wipe it keeps the worn gear (#504; build call, flagged).
 - **His first kill** (`systems/stills.ts` `gaolerFirstKill`): his last words over him ("Who... throws you out... now?"),
-  his mercy off for good, the feed line once per save ("The Gaoler is dead. Nobody throws you out now. A wipe takes what
-  you wear."), and the first-kill still waits for the floor's end: after his loot, before the floor map, which waits under
+  his mercy off for good, the feed line once per save ("The Gaoler is dead. Nobody throws you out now. A wipe takes the
+  unbanked loot."; was "what you wear" until #504), and the first-kill still waits for the floor's end: after his loot, before the floor map, which waits under
   it (no away pick). From then every wipe is plain.
 - **Stills** (`data/stills.ts`, `render/page/stills.js`, `render/stillArt.ts`): a hand-drawn picture over the whole battle
   area with a three-line card in its bottom 16% (37 px: leather, a bronze moulding, the title in Cinzel 14 px, a line in
@@ -756,7 +760,7 @@ runs the clock, `render/page/fallen.js` draws it.
   (`tipsSeen` `still:<id>`). A new still is a data entry and its picture, no code (`test/thrown.ts` plays a dummy one).
   Built (the stills handoff, `claude/loot-night-stills-handoff.md`, wins over the gate doc for the table):
   - `gaoler_thrown_out`: inside his scene, every time until his kill; the rain under it.
-  - `gaoler_dead`: once, after his first kill (THE GAOLER FALLS / Nobody throws you out now. / A wipe takes what you wear.);
+  - `gaoler_dead`: once, after his first kill (THE GAOLER FALLS / Nobody throws you out now. / A wipe takes the unbanked loot.; its third line changed with #504);
     his keys rattle once and stop.
   - `the_fall`, the premise (THE JUDGMENT / Iron angels fell burning and died where they landed. / Ravenhold was built on one of them.;
     the launch's far thunder under it, low and pitched down): **W7, plays at the first descent to floor 6** (Issue D, 0.218.0;
@@ -1020,7 +1024,7 @@ floor 10: 35; about 180 a normal night), shown in the feed. Steady income beside
   and half a still; the still a dev-only placeholder he redraws; every other wipe a plain return to town; the still rule.
   My calls: the turnkeys are Gravediggers; his voice off-screen on floors 1 to 4; the respawn as a short loading screen; the
   boss lines on the run end card after his wipe; the first-kill still after the loot and before the map; a still held while
-  the RPG is away; worn gear a wipe keeps is banked (a later wipe can't take it); a forced night end still takes worn run gear.
+  the RPG is away; worn gear a wipe keeps is banked (a later wipe can't take it). Since #504 every wipe and a forced night end keep worn gear.
 - **Backstab goes behind them** (0.152.0, #228, Paweł's spec): out of the line to the most wounded enemy, two crits, an
   execute under 25% for normal enemies, half the cooldown back on a kill. It was a 3x hit on the front enemy, the same
   job as Bash's. My calls: one refund a cast (two kills with Widow's Kiss don't give the whole cooldown back); the

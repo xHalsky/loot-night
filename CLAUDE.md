@@ -82,6 +82,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/routes.ts           # route choice: every feature and condition, the away pick (never a map)
     npx tsx test/positions.ts        # marching order and Hixx: front and back (#318), swaps, Hook and Shove, EXECUTE by position
     npx tsx test/scripts/zonebench.ts [n]  # a controlled fight bench for the default order (runs in an older tree too: compare)
+    npx tsx test/keepworn.ts         # a wipe keeps the worn gear, loses the bag (#504): the stake, the hold, take-offs unbanked again (#509), dawn, Flee
     npx tsx test/runend.ts           # a night's end mid-run: Sleep banks, dawn and unplugged lose it, the warnings
     npx tsx test/loot.ts             # loot rules: affix lines, legendaries and sets (every rule)
     npx tsx test/tree.ts             # skill trees: costs, pairs, the ultimate's 6, respec, autocast, rules and stats

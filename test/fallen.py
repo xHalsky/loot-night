@@ -108,9 +108,9 @@ async def main():
         check(await ev("!n.fallen && n.location === 'town'"), 'skipped: in town')
         # ---------------- the Gaoler dead: the plain respawn
         await ev("g.gaolerDown = true; n.runCard = null; 0"); await down(pg, ev); await wipe(pg, ev)
-        st = json.loads(await ev("JSON.stringify({ kind: n.fallen.kind, ring: !!g.heroes[0].gear.ring, card: n.runCard })"))
+        st = json.loads(await ev("JSON.stringify({ kind: n.fallen.kind, ring: !!g.heroes[0].gear.ring && !g.heroes[0].gear.ring.run, card: n.runCard })"))
         check(st['kind'] == 'plain', 'the Gaoler dead: a plain wipe')
-        check(not st['ring'], 'the worn ring found this run is lost with the rest')
+        check(st['ring'], 'the worn ring found this run is kept, and banked (#504)')
         check(st['card'] and not st['card']['thrown'], 'the run end card: Party wipe')
         await sheet(pg, PLAIN_BEATS, 'plain')
         await pg.evaluate("t=>window.__lnFallenSeek(t)", 4.9); await pg.wait_for_timeout(100)

@@ -104,7 +104,7 @@ icon in `moon` with a 5 px `moon` tick under it; the next: its icon in its own c
 horned skull, curio `copper` candle, chest and goblin `gold`; later rooms a `d3` "?", a boss floor shows its three; the door a `u5`
 arch; a 1 px void outline round each; the smoke grows to fit; the map's name went from the line) and "Flow x1.4" with a small bar sit in the battle's top-left corner, 10 px at about 70%,
 on no plate. Each time Flow passes a step of `FLOW_GLOW_STEP` (0.5) the Flow text brightens, grows and glows gold
-for `FLOW_GLOW_SEC`. Under it, while the run holds something, "unbanked 3 items · 420 g" (#258: the town portal is on
+for `FLOW_GLOW_SEC`. Under it, while the run holds something, "unbanked 3 items · 420 g" (what a wipe would take: the bag's finds and the gold, #504; #258: the town portal is on
 the floor map now, so the stake stays in sight down here). The city's bottom-left corner reads "Ravenhold · town".
 
 **The side panel** (140 × 232 on the grid, drawn by the redesign's renderer since 0.61: `livePanelAll` in
@@ -115,7 +115,7 @@ click one to select it (its card gets the gold frame and a bronze glow pooling u
 ◆44"), a 3 × 2 gear grid (weapon, helm, armor / boots, ring, trinket; power in the corner) and the six stats with the
 gear's share. The bag: "BAG 7/18" and the AUTO salvage switch in its header, 6 × 3 slots, then the Treasury row (the
 building opens 2 per level, the rest show a lock). A cell: the rarity light, the icon, its power, a yellow outline while fresh (no NEW label, #116), a lock, a
-green ▲ when it is an upgrade for someone who can wear it, dashes when it is unbanked, a gold frame when picked. The footer: gold ·
+green ▲ when it is an upgrade for someone who can wear it, dashes when it is unbanked (bag cells only: worn gear is kept on a wipe, so it never has them, #504), a gold frame when picked. The footer: gold ·
 Souls, and the deepest floor ever. In town three tabs over it (Town: the build list, the way down and the bag, or
 the open service's page, [city.md](city.md); Inventory: as in the dungeon, and drag a party card onto another to
 swap their positions; Skill Tree: [trees.md](trees.md)). The town map itself is drawn on the battle area (0.62). Drag from the bag onto a gear slot or a card to
