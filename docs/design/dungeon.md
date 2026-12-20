@@ -618,7 +618,7 @@ stays over the city until its gold OK is clicked (#225, Paweł: at 2.5 s it went
 it closes it, the next run clears it) (#206, the RPG's card in the middle of Ravenhold): "Run banked" in moss with a
 moss moulding or "Party wipe" in crimson with a crimson one, the deepest floor, what was banked or lost as a bullet,
 the Souls (kept), the run's blessings. **After a wipe the card always shows** (#256): "Party wipe", or "Thrown out" with
-the grace line (`GRACE_LINE`, placeholder "Nothing lost. You're still learning.", Paweł to write it) while the Gaoler lives; after a boss wipe, the boss's two lines (4.4 of the handoff).
+the grace line (`GRACE_LINE`, Paweł's: "Nothing lost until the Gaoler falls.", #501) while the Gaoler lives; after a boss wipe, the boss's two lines (4.4 of the handoff).
 `npx tsx test/runend.ts` checks the three endings and the warnings.
 
 **Downed and wipe.** At 0 HP a hero is downed and stops attacking. Downed heroes return at 30% when the floor ends,

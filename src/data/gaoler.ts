@@ -4,7 +4,7 @@
 export const GAOLER_NAME = 'The Gaoler';
 
 /** The run end card's line in the grace period (F3, #281). TBD: Paweł writes it (2026-12-07); this is the placeholder. */
-export const GRACE_LINE = "Nothing lost. You're still learning.";
+export const GRACE_LINE = 'Nothing lost until the Gaoler falls.';   // Paweł's line (2026-12-20, #501; was the placeholder "Nothing lost. You're still learning.")
 
 export const THROWN_FIRST: [string, string, string] = [
   'TURNKEYS!',

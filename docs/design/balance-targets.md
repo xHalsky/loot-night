@@ -178,8 +178,7 @@ week one §5.
 **F3, the grace period** (decided, Paweł 2026-12-07): from a new game until the party first beats the Gaoler, a wipe
 loses nothing. The unbanked items and gold stay in the bag, and the run end card says so. This stretch is the RPG's
 tutorial, and it makes the Gaoler easier to beat. After the Gaoler's first kill, wipes cost the run as in F1, for good.
-- The run end card's line: **TBD** (Paweł, 2026-12-07). Placeholder until he writes it: "Nothing lost. You're still
-  learning."
+- The run end card's line (Paweł, 2026-12-20, #501): "Nothing lost until the Gaoler falls."
 - The Gaoler's attempts during the grace period count toward C7 (*start*).
 
 **F2, the quiet easing** (Paweł's rule: the goal is that he never sees it; his example: the enemies' HP down 10%, not

@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.354.0 (2026-12-20)
+
+The grace-period line (#501). **Paweł decided** (housekeeping, 2026-12-20; settled rules §9's open item): after a wipe before the Gaoler's
+first kill the run's card says "Nothing lost until the Gaoler falls." (was the placeholder "Nothing lost. You're still learning."). Same
+length, so it fits where the old one did. **Flag:** the thrown-out still's card now reads "Nothing lost until the Gaoler falls." over "The
+Gaoler throws out the fallen. Until he falls.": the same idea twice. Not changed (its caption is the design chat's); say if its third line
+should go. Words only.
+
 ## 0.353.0 (2026-12-20)
 
 The browser warns before the game is closed mid-night (#499; Paweł decided in housekeeping, 2026-12-20, from #79). **Paweł decided:**
