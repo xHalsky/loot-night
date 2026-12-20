@@ -66,7 +66,7 @@ async def main():
             check(ok, f'a fight on floor {fl}')
             await seeShot(tag, {'base': 1950.7, 'boss': 1320.2}[tag])
             if tag == 'base':   # the floor's exit door (#213): only the dark in it, and a light far in, deeper down
-                await ev("(n.battleIdx = 2, n.reserve = [], n.enemies.forEach(e => e.hp = 0), 0)")   # the last fight won
+                await ev("(n.battleIdx = Math.max(n.battleIdx, (n.rooms ? n.rooms.filter(r => r.t === 'pack' || r.t === 'elite' || r.t === 'boss').length : 3) - 1), n.reserve = [], n.enemies.forEach(e => e.hp = 0), 0)")   # the last fight won (#453: the floor's rooms decide how many; the sweep, #505)
                 ok = await until("n.phase === 'exit'", 30)
                 check(ok, 'the floor ends at its door')
                 for k in range(3):
