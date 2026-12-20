@@ -214,7 +214,7 @@ function route(mid: { win?: Win; note?: unknown }, hover: string): { win?: Win; 
 export function herView(hover = '') {
   const n = N(), zone = moodZone(n.mood), v = n.visit, tease = v.kind === 'tease' && v.stage === 'in';
   const mid = route(middle(hover) as { win?: Win }, hover), said = n.say?.[0]?.text, shown = dialog?.line ?? '';   // #378: only the dialogue window can already show her words
-  sayShown = said && !shown.includes(said.slice(0, 14)) ? said : null;
+  sayShown = !dialog && said && !shown.includes(said.slice(0, 14)) ? said : null;   // #378: one of her windows at a time: under the dialogue window her bubble is neither drawn nor voiced
   const w = dialog;
   if (w?.pills?.length) w.blink = waitCue(`her:${w.label}|${w.line ?? ''}`, 'her', undefined, !!(w as { ask?: boolean }).ask);   // her questions blink without the dlg_blip: the murmur was their sound (0.264.0)   // A2 (0.248.0): her window waits on you: its frame blinks gold twice, her blip
   return {

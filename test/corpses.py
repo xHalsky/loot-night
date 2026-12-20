@@ -32,6 +32,9 @@ async def main():
         await pg.evaluate(GO, 'newGame'); await pg.wait_for_timeout(200); await pg.evaluate(GO, 'howtoClose')
         await ev("g.realLifeOff=true; g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map'); 0")
         await pg.evaluate(GO, 'portal'); await pg.wait_for_timeout(600)
+        for _ in range(100):   # the sweep (#505): through the cathedral's doors, into the dungeon (its rules run from there)
+            if await ev("n.location === 'dungeon' && n.gate == null"): break
+            await pg.wait_for_timeout(100)
         async def grab(name, corpses, label=None):
             import json
             await ev(f"n.corpses = {json.dumps(corpses)}; n.pack = null; n.enemies = []; n.phase = 'battle'; g.paused = true; 0"); await pg.wait_for_timeout(120)   # the fight's light
