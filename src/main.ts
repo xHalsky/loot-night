@@ -1754,6 +1754,10 @@ const unionOf = (hs: Hit4[]): R4 | null => { if (!hs.length) return null; const 
 /** The layer a target lives on, in frame pixels: the step's lit area and outline stop at its edge (#473). */
 function layerClip(r: R4): R4 {
   const cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2;
+  if (askCanvas.style.display === 'block' && askBlock[0]) {   // #378: her dialogue window is its own layer (bottom center, over the desk and the monitor)
+    const b = askBlock[0], f = frameOf('askArea', 640, 360, [b.x, b.y, b.w, b.h]);
+    if (f && cx >= f[0] && cy >= f[1] && cx < f[0] + f[2] && cy < f[1] + f[3]) return f;
+  }
   for (const [id, w, h] of [['rpgArea', 334, 232], ['spArea', 140, 232], ['herArea', 148, 360], ['rsArea', 492, 360]] as [string, number, number][]) {
     const f = frameOf(id, w, h, [0, 0, w, h]);
     if (f && cx >= f[0] && cy >= f[1] && cx < f[0] + f[2] && cy < f[1] + f[3]) return f;
@@ -1796,7 +1800,7 @@ function tutRect(key: string, arg: string): R4 | null {
   const live = (f: (h: Hit4) => boolean) => { const r = unionOf(liveHitsNow().filter(f)); return r && frameOf('rpgArea', 334, 232, r); };
   const panel = (f: (h: Hit4) => boolean) => { const r = unionOf(panelHitsNow().filter(f)); return r && frameOf('spArea', 140, 232, r); };
   const desk = (f: (h: Hit4) => boolean) => { const r = unionOf(deskHits.filter(f)); return r && frameOf('rsArea', 492, 360, r); };
-  const her = (f: (h: Hit4) => boolean) => { const r = unionOf(herHits.filter(f)); return r && frameOf('herArea', 148, 360, r); };
+  const her = (f: (h: Hit4) => boolean) => { const a = askCanvas.style.display === 'block' ? unionOf((askHits as Hit4[]).filter(f)) : null; if (a) return frameOf('askArea', 640, 360, a); const r = unionOf(herHits.filter(f)); return r && frameOf('herArea', 148, 360, r); };   // #378: her pills are in the dialogue window
   const hero = (id: string) => S.g.heroes.findIndex(h => h.id === id);
   switch (key) {
     case 'letsgo': return letsGoRect();
@@ -1852,7 +1856,7 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'plate': return her(h => h.act === 'takePlate');
     case 'coming': return her(h => h.tip === 'coming');
     case 'ask': return her(h => h.tip === 'ask');
-    case 'herChat': return her(h => h.act === 'chatAnswer' || h.act === 'lapSitAnswer' || h.act === 'quipAnswer' || h.act === 'cuddle');
+    case 'herChat': return her(h => h.tip === 'cuddleYes') ?? her(h => h.act === 'chatAnswer' || h.act === 'lapSitAnswer' || h.act === 'quipAnswer' || h.act === 'cuddle');
     case 'chatPrep': {   // the chat Lesson (#196) rings the next step: Excel, then the headset, then her answers
       const n = N();
       if (n.monitor !== 'excel' && !n.switching) return desk(h => h.act === 'showExcel');
@@ -2059,9 +2063,9 @@ for (const t of ['pointerup', 'pointercancel'] as const) window.addEventListener
 function stepKeys(): string[] | 'all' {
   const c = tutCur(); if (!c) return [];
   if (c.id === 'cover') return 'all';
-  const want = c.def.key; if (!want) return [];
-  if (want !== '*') return [want];
-  const m = /\[([^\]]+)\]/.exec(tutLines(c.id).join(' ')); return m ? [m[1]] : [];
+  const also = c.def.allow ?? [], want = c.def.key; if (!want) return also;
+  if (want !== '*') return [want, ...also];
+  const m = /\[([^\]]+)\]/.exec(tutLines(c.id).join(' ')); return m ? [m[1], ...also] : also;
 }
 window.addEventListener('keydown', ev => {
   if (!stepDoUp() || ev.key === 'Escape' || (ev.target as HTMLElement).closest?.('#debug')) return;

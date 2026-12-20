@@ -44,8 +44,10 @@ class Night:
           return null}""", arg)
         if not pt: return False
         await s.pg.mouse.move(*pt); await s.pg.wait_for_timeout(250); await s.pg.mouse.click(*pt); return True
-    async def click_her(s, filt):   # a real click on a hit of her panel (the pills, the plate): filt is JS over h
-        pt = await s.pg.evaluate("f=>{const L=window.__lootnight, h=L.tut.hits().her.find(new Function('h','return '+f)), a=document.getElementById('herArea').getBoundingClientRect(), k=a.width/148; return h ? [a.left+(h.x+h.w/2)*k, a.top+(h.y+h.h/2)*k] : null}", filt)
+    async def click_her(s, filt):   # a real click on a pill of hers: the dialogue window's (#378), else her panel's (the plate's hits are there too)
+        pt = await s.pg.evaluate("""f=>{const L=window.__lootnight, fn=new Function('h','return '+f);
+          const a=(L.askHits||[]).find(fn); if (a) { const b=document.getElementById('stage').getBoundingClientRect(); return [b.left+(a.x+a.w/2)*b.width/640, b.top+(a.y+a.h/2)*b.height/360]; }
+          const h=L.tut.hits().her.find(fn), r=document.getElementById('herArea').getBoundingClientRect(), k=r.width/148; return h ? [r.left+(h.x+h.w/2)*k, r.top+(h.y+h.h/2)*k] : null}""", filt)
         if not pt: return False
         await s.pg.mouse.move(*pt); await s.pg.wait_for_timeout(250); await s.pg.mouse.click(*pt); return True
     async def read(s):   # a see step or a story: press Enter until it is gone
@@ -127,6 +129,7 @@ async def tuesday(b):
     await n.ev("n.enemies.forEach(e=>{e.hp=1}); 0")
     await n.go('dbgFloor'); await n.until("n.phase === 'mapChoice'", 30000)
     await n.until("!!document.querySelector('canvas')", 1000)
+    await n.ev("g.bag.forEach(e=>{ if (e.kind==='item') e.item.identified = true }); 0")   # before the town: the drops' own rolls decide which town step is first otherwise
     await n.go('toTown'); check(await n.until("n.location === 'town' && !n.tp && n.gate == null", 40000), 'home through the portal')
     await n.ev("g.bag.forEach(e=>{ if (e.kind==='item') e.item.identified = true }); 0")
     await n.until('!!n.runCard', 8000); await n.pg.wait_for_timeout(800); check(await n.ev("!!n.runCard && !L.tut.cur()"), "the run's summary card is up over the town: no step under it")
@@ -191,6 +194,8 @@ async def wednesday(b):
     await n.ev("n.apt.t = 0; n.apt.forceDoor = true; n.apt.lastVisitEnd = -1e6; 0")
     check(await n.until("n.visit.stage !== 'idle'", 90000), 'her second visit comes')
     check(await n.ev("n.visit.kind") == 'snack', 'it is a snack run')
+    if await n.until("(L.tut.cur()||{}).id === 'cans'", 6000):   # F5 (#487): cans on the desk, the cans step first (wednesday_cans checks it)
+        await n.pg.keyboard.press('g'); await n.pg.wait_for_timeout(600)
     check(await n.until("(L.tut.cur()||{}).id === 'snack'", 25000), 'the snack step')
     await n.pg.wait_for_timeout(400); await n.shot('snack')
     check(await n.click_her("h.act==='takePlate'"), 'a real click on the plate'); await n.pg.wait_for_timeout(500)

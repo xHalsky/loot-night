@@ -159,7 +159,7 @@ async def main():
             await pp.evaluate(GO, 'newGame'); await pp.wait_for_timeout(200); await pp.evaluate(GO, 'howtoClose')
             await evv("g.realLifeOff = false; n.phoneDown = 0; n.interrupts = []; n.noise = 0; 0")
             if kind == 'desk':
-                await evv(f"L.texts.in('Jessie','babe','{TXT}'); 0"); await pp.wait_for_timeout(500)
+                await evv(f"L.texts.in('Jessie','babe','{TXT}'); 0"); await pp.wait_for_timeout(1600)   # the buzz's Noise chip (NOISE_CHIP_SEC 1.2) sits over the bubble's first letters until then (filed on its own)
                 blk = (await evv("L.pk.deskGeom().stack"))['blocks'][-1]
             else:
                 await evv(f"g.herThread = [{{s: 'l', text: '{TXT}', night: g.nightsPlayed, day: g.day ?? g.nightsPlayed, clock: Math.floor(n.clock)}}]; n.preMenu = 'phone'; n.phApp = 'babe'; 0"); await pp.wait_for_timeout(600)

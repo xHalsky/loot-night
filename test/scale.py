@@ -15,8 +15,8 @@ from PIL import Image
 URL = 'file:///home/claude/loot-night/dist/index.html'
 GO = "([a,arg])=>{const e=document.createElement('button'); e.dataset.act=a; if(arg!=null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
-FREEZE = "()=>{ if (window.__frz) return; window.__raf = window.requestAnimationFrame.bind(window); window.__q = []; window.requestAnimationFrame = f => { window.__q.push(f); return 0; }; window.__frz = true; }"
-THAW = "()=>{ window.requestAnimationFrame = window.__raf; const q = window.__q; window.__frz = false; q.forEach(f => window.__raf(f)); }"
+FREEZE = "()=>{ if (window.__frz) return; const vt = document.getElementById('verTag'); if (vt) vt.style.visibility = 'hidden'; window.__raf = window.requestAnimationFrame.bind(window); window.__q = []; window.requestAnimationFrame = f => { window.__q.push(f); return 0; }; window.__frz = true; }"
+THAW = "()=>{ const vt = document.getElementById('verTag'); if (vt) vt.style.visibility = ''; window.requestAnimationFrame = window.__raf; const q = window.__q; window.__frz = false; q.forEach(f => window.__raf(f)); }"
 # P1: the game's pointer is a DOM sprite over the frame, not part of the picture's backing store: hidden for the comparison
 HIDE_PTR = "addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '#ptrSprite{visibility:hidden!important}'; document.head.appendChild(s); })"
 HEAD = 87   # headless Chrome's window is this much taller than its page
