@@ -101,12 +101,15 @@ async def main():
         await pg.evaluate(GO, 'dbgGaoler'); await pg.wait_for_timeout(200)
         check(await ev("g.gaolerDown && n.phase === 'mapChoice'"), 'gaoler_dead: his mercy off, the floor ended')
         await play(pg, ev, 'gaoler_dead', 'rpg_gaoler_keys', 'gaoler_dead')
-        check(await ev("n.phase === 'mapChoice'") and await pg.evaluate("()=>window.__lnTips.hits().live.some(h=>h.act==='toTown')"), 'gaoler_dead: then the floor map')
+        await pg.wait_for_timeout(300); await pg.evaluate(GO, 'rpClose'); await pg.wait_for_timeout(200)   # the boss's relic choice comes first (run picks): put off
+        dbg = await ev("JSON.stringify([n.phase, !!n.relicUp, !!(n.run && n.run.oath), (window.__lnTips.hits().live||[]).map(h=>h.act).filter((a,i,x)=>x.indexOf(a)===i)])")
+        check(await ev("n.phase === 'mapChoice'") and await pg.evaluate("()=>window.__lnTips.hits().live.some(h=>h.act==='toTown')"), f'gaoler_dead: then the floor map {dbg}')
         # ---- bellringer_dead and inquisitor_dead: their first kills (the dev panel hooks): the still before the floor map, once, the card waits for a click
         for hook, sid in (('dbgBellringer', 'bellringer_dead'), ('dbgInquisitor', 'inquisitor_dead')):
             await ev("n.phase = 'walk'; n.paths = null; n.mapAway = 0; 0"); await pg.wait_for_timeout(200)
             await pg.evaluate(GO, hook); await pg.wait_for_timeout(300)
             await play(pg, ev, sid, None, sid)
+            await pg.evaluate(GO, 'rpClose'); await pg.wait_for_timeout(300)   # the boss's relic choice first: put off
             check(await ev("n.phase === 'mapChoice'") and await pg.evaluate("()=>window.__lnTips.hits().live.some(h=>h.act==='toTown')"), f'{sid}: then the floor map')
         # ---- the Judgment held at the floor-6 stair: the first descent 5 -> 6 does not arrive while it plays; once per save
         await ev("g.tipsSeen = g.tipsSeen.filter(k => k !== 'still:the_fall'); n.floor = 5; n.phase = 'mapChoice'; n.enemies = []; n.reserve = []; n.pack = null; 0")

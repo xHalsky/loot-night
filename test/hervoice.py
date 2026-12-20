@@ -28,7 +28,7 @@ async def main():
             one = s.resize((148, 360), Image.NEAREST)
             one.resize((296, 720), Image.NEAREST).save(f'test/shots/hervoice_{name}_x2.png')
         log = lambda: ev("L.audio.soundLog(true)")
-        await pg.add_init_script('window.__lnDay = 1'); await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(700)
+        await pg.add_init_script('window.__lnDay = 3'); await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(700)
         await pg.mouse.click(640, 360)
         await go('newGame'); await pg.wait_for_timeout(200); await go('howtoClose')
         await ev("g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map','phone','dog','caught','cuddle'); n.phoneScript=[]; n.friendsLeft=0; n.dog.nextAt=1e9; n.turn=null; 0")
@@ -68,8 +68,12 @@ async def main():
         check(hs.count('her_ask') == 0 and hs.count('dlg_blip') == 0, 'headset on: no murmur, no blip')
         check((await ev("L.herView().win"))['line'] == '"...?"', '...and "...?" in her window')
         await pg.keyboard.press('h'); await pg.wait_for_timeout(300)
-        hs = await log(); w = await ev("L.herView().win")
-        check(hs.count('her_ask') == 0 and w['line'].startswith('"') and len(w['pills']) == 3, 'H takes it off: the line whole, her pills, no murmur')
+        for _ in range(20):   # the sweep (#505): her window redraws a beat after the key
+            w = await ev("L.herView().win")
+            if w and w.get('pills'): break
+            await pg.wait_for_timeout(50)
+        hs = await log()
+        check(hs.count('her_ask') == 0 and w['line'].startswith('"') and len(w.get('pills') or []) == 3, f'H takes it off: the line whole, her pills, no murmur ({hs.count("her_ask")}, {w})')
         await ev("n.visit.quip && L.asides.answer(0); 0"); await pg.wait_for_timeout(2500)
         # --- the towel, a long line: caught mid-typing for the still ---
         await ev("n.visit.stage='idle'; n.headset=false; n.herAsk={kind:'towel', t:10, max:10}; n.herTy={line:'\"I forgot my towel. Bring me one?\"', t:0}; 0"); await log()
