@@ -24,7 +24,7 @@ async def main():
         check(await pg.evaluate("()=>!!document.getElementById('dbgLeanGain')"), 'dev build: the slider is in the Real life tab')
         check(await pg.evaluate("()=>window.__lootnight.leanGain()") == 400 and await pg.evaluate("()=>document.getElementById('dbgLeanGain').value") == '400', 'dev build: it starts at 400')
         check(await pg.evaluate("()=>[document.getElementById('dbgLeanGain').min, document.getElementById('dbgLeanGain').max]") == ['200', '800'], 'dev build: 200 to 800')
-        r = await pg.evaluate("()=>{const q=document.getElementById('dbgLeanGain').getBoundingClientRect(); return [q.left,q.top,q.width,q.height]}")
+        r = await pg.evaluate("()=>{const e=document.getElementById('dbgLeanGain'); e.scrollIntoView({block: 'center'}); const q=e.getBoundingClientRect(); return [q.left,q.top,q.width,q.height]}")   # the sweep (#505): the Real life tab grew past the window: scroll to it
         await pg.mouse.move(r[0] + r[2] * 0.5, r[1] + r[3] / 2); await pg.mouse.down(); await pg.mouse.move(r[0] + r[2] * 0.95, r[1] + r[3] / 2, steps=8); await pg.wait_for_timeout(1000)
         g = await pg.evaluate("()=>window.__lootnight.leanGain()")
         check(g > 650, f'dev build: dragging sets the gain live ({g}), and the panel does not rebuild under the drag')
