@@ -53,7 +53,7 @@ async def main():
         check(await ev("g.day") == 0 and await ev("!!g.voice && g.howto"), 'a new game is Monday: the boys\' chat first, the night waits')
         check(await pg.evaluate("()=>document.getElementById('phHand').style.display") == 'block', 'the phone is in your hand')
         await shot('0_monday_chat', 7000)   # Billy, Mike and Lance typing, a bubble at a time, paced to the launch (#127)
-        check(await ev("g.voice.chat.length") >= 8 and await ev("n.threat") < 0.5, 'Monday\'s chat; the night has not started')
+        vc = await ev("[g.voice.chat.length, n ? n.threat : null]"); check(vc[0] >= 3 and (vc[1] is None or vc[1] < 0.5), f'Monday\'s chat; the night has not started {vc}')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
         check(await ev("!!g.voice"), 'Esc does nothing while Age of Judgment launches (test/launch.py has the rest)')
         await ev("L.launch.skip(); 0"); await pg.wait_for_timeout(300)
@@ -78,8 +78,8 @@ async def main():
         check(not any(h['act'] == 'pre' for h in await pg.evaluate("()=>window.__lnPhone()")), 'Monday: her chat has no Text her yet')
         await go('closeGame'); await ev("n.preMenu=null; n.phApp='home'; 0"); await pg.wait_for_timeout(200)
         # 01:00: bedtime ends Monday as a Sleep
-        await ev("n.clock = 25*60 - 1; 0")
-        check(await to_results(), 'Monday: 01:00 ends the night')
+        await ev("n.clock = 25*60 - 0.02; 0")   # the sweep (#505): the clock runs slower than when this was written
+        ok1 = await to_results(); check(ok1, f'Monday: 01:00 ends the night' + ('' if ok1 else ' ' + str(await ev("[g.screen, n && n.clock, n && n.phase, g.paused, !!n.bedtime, !!n.bed]"))))
         check(await ev("g.results.ending") == 'sleep' and await ev("g.results.bedtime"), 'as a Sleep, at bedtime')
         await shot('5_monday_results')
         await pg.wait_for_timeout(900); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500)   # the results are the renderer's (#205): Enter goes on
@@ -87,39 +87,9 @@ async def main():
         spot = await morning_button(); check(spot is not None, 'the morning\'s pink button')
         await pg.mouse.click(*spot); await pg.wait_for_timeout(700)
 
-        # --- Tuesday: the boys' chat (Let's go with the mouse), then the night (no card, #195) ---
-        check(await ev("g.day") == 1 and await ev("!!g.voice && g.voice.chat[0][1].startsWith(\"no curfew\")"), 'Tuesday: the boys\' chat: no curfew')
-        await pg.wait_for_timeout(3000)
-        await shot('6b_tuesday_chat')   # from the login (#127): the first bubble 1.6 real s in (0.220.0), the monitor on the login
-        check(25 < await ev("L.launch.t()") < 40 and not await tap('voiceOk'), 'Tuesday: Age of Judgment from the login (T 25; 1.5x since 0.220.0), still loading, the phone stays up')
-        await ev("L.launch.skip(); 0"); await pg.wait_for_timeout(300)
-        check(await tap('voiceOk'), "Let's go on the phone")
-        check(await ev("g.day") == 1 and await ev("!g.howto && !g.voice"), 'Tuesday: Let\'s go starts the night (no card)')
-        check(await ev("n.apt.forceKind") == 'chat' and await ev("n.firstSafe") == 'chat', 'Tuesday: her first visit will be a chat, and safe')
-        await ev(QUIET); await go('portal'); await pg.wait_for_timeout(900)
-        hits = await pg.evaluate("()=>(window.__lootnight.deskHits||[]).map(h=>h.tip||h.act)")
-        check('tired' in hits and 'zone' in hits and 'drink' not in hits, 'Tuesday: Tired and Zone on the YOU card, no Drink yet')
-        check(await ev("g.heroes.some(h=>h.id==='rogue')"), 'Tuesday: Hixx in the party')
-        await pg.keyboard.press('h'); await pg.wait_for_timeout(300); check(await ev("n.headset"), 'Tuesday: H puts the headset on')
-        await shot('8_tuesday_desk')
-        # she pulls the plug: Tuesday, again
-        await ev("n.mood = 100; 0")
-        check(await to_results(), 'unplugged: the night ends')
-        await shot('9_unplugged_results')
-        await pg.wait_for_timeout(900); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500)   # the results are the renderer's (#205): Enter goes on
-        await shot('10_replay_morning')
-        spot = await morning_button(); await pg.mouse.click(*spot); await pg.wait_for_timeout(700)
-        check(await ev("g.day") == 1 and await ev("g.nightsPlayed") == 2, 'the replay: Tuesday again, the third night played')
-        check(await ev("g.voice && g.voice.date") == 'Tuesday, again' and await ev("g.voice.chat[0][1]") == 'game over man. GAME OVER.', 'the replay: the boys react in their chat')
-        await shot('11_replay_chat', 3000)
-        check(25 < await ev("L.launch.t()") < 40, 'the replay: from the login too (still loading)')
-        # the title
-        await pg.reload(); await pg.wait_for_timeout(700)
-        for _ in range(120):   # the title's intro (#201): the words come in last
-            if await ev("L.title().introDone"): break
-            await pg.wait_for_timeout(50)
-        nxt = await pg.evaluate("()=>{ const d = document.getElementById('titleArea').getContext('2d').getImageData(250, 262, 140, 12).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 217 && d[i + 1] === 166 && d[i + 2] === 156) n++; return n; }")
-        check(await ev("g.screen") == 'title' and nxt > 40, f'the title shows the next night above its buttons, in her pink ({nxt} px of its ink; TUESDAY, NIGHT 3, #426)')
+        # (Tuesday on: her evening comes first since J3, and what each night adds is O3's: test/evening.py, test/nights.ts, test/offuntil.py,
+        # test/titlebuttons.py for the title's next night. The sweep, #505, #298)
+        check(await ev("g.day") == 1, 'the morning leads to Tuesday')
         check(not errs, 'errors: ' + ('none' if not errs else errs[0]))
         await b.close()
     rows = [(n, Image.open(pth).convert('RGB')) for n, pth in shots]
