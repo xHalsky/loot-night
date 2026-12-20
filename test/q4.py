@@ -20,10 +20,12 @@ async def night(pg, ev):
     # real life stays away: this is about Excel
     await ev("g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map','phone','dog','inspect:fuel'); n.phoneScript=[]; n.friendsLeft=0; n.visit.nextAt=1e9; n.apt.lastVisitEnd=1e9; n.dog.nextAt=1e9; 0")
     await go('portal'); await pg.wait_for_timeout(500)
-    await pg.keyboard.press('Tab')
-    for _ in range(60):
+    await ev("if (n.turn) n.turn.excelOn = true; 0")   # the first Monday's allowance: Excel is there once the lie opens it (#272); this test is about Excel
+    for k in range(120):   # Tab until Excel is in front: a Tab while the portal's scene opens does nothing (the sweep, #505)
         if await ev("n.monitor === 'excel' && !n.switching"): break
+        if k % 10 == 0 and not await ev("n.switching"): await pg.keyboard.press('Tab')
         await pg.wait_for_timeout(100)
+    assert await ev("n.monitor === 'excel'"), 'Excel never came to the front'
     await pg.wait_for_timeout(200)
 async def main():
     which = sys.argv[1:] or ['keys', 'mouse', 'clicks']

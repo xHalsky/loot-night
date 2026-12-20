@@ -180,6 +180,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/usage.py    # buy and equip rates of every node, Shop item and legendary, flags never/ALWAYS; reads sim or tester logs (#278; --out file.md)
     python3 test/plog.py             # the playtest log: events, Export log in pause, the results' two taps (#275)
     PLOG_OUT=/tmp/log.jsonl npx tsx test/sim.ts good   # the sim writes the same log events to the file
+    python3 tools/firefox/run.py test/<name>.py  # a browser check in Firefox (#506): the main ones in tools/firefox/main.txt; sound and device scales not testable there
     python3 test/monkey.py           # after a build: a random player through two weeks; 0 errors, 0 bad state
     python3 test/scripts/<name>.py   # stills, review videos and reports, no pass/fail (output in test/shots/)
     python3 test/scripts/dialogue_stills.py  # her dialogue window as built (#378): chat, aside, a real click and her reaction bubble, come to bed, the lap sit, the headset, the towel, the quiet band; x2 and x3 (test/shots/dialogue/built_*)

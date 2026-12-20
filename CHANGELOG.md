@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.364.0 (2026-12-20)
+
+The browser checks in Firefox (#506). No change to the game's code: the seeded sims are the same by construction.
+
+- **Run:** the 42 main checks (`tools/firefox/main.txt`) in Playwright's Firefox 155 through new `tools/firefox/run.py` (each check as
+  written, Chrome's launch turned into Firefox's). **No difference in the game was found.** 33 passed as they are; prologue.py passed once Chrome's autoplay flag became Firefox's prefs.
+- **Differences that were the tests':** dimdead's hero tab (the random item sometimes fits that hero, whose tab is then lit: now a tab
+  the step doesn't light), zones' second swap (checked against the order before it), fuelpace's contact-to-closed gap (the contact is
+  seen up to two frames late in Firefox: 0.477 s against a 0.49 floor, now 0.466), q4 (Excel shut on the first Monday until the lie
+  opens it, so the mouse half never typed: it opens Excel itself and passes in both browsers, 137 s and 213 s).
+- **Not testable here (assumption, verify on a desktop Firefox):** sound. Headless Firefox in the build container has no audio output,
+  so an AudioContext never runs (title.py's three sound checks, titlebuttons' press_start, fuelsound's gulp gaps). Device scales:
+  pointer.py sets them with a Chrome flag, so in Firefox it ran at 1 only.
+
 ## 0.363.0 (2026-12-20)
 
 The test sweep before the playtest (#505), and what it found in the game. Seeded sims byte for byte the same as 0.362.0 (12 of 12):

@@ -48,7 +48,8 @@ def gaps(pace, where):
         g = out.get(ev)
         check(g is not None and g < 0.5, f"{where}: {ev} -> {NEXT[ev][6:]} {g if g is None else round(g, 3)} s")
     g = out.get('contact')
-    check(g is not None and CLOSE - 0.01 < g < CLOSE + 0.1, f"{where}: the can's contact -> closed {g if g is None else round(g, 3)} s (FUEL_TOSS_CLOSE_SEC {CLOSE})")
+    # the contact is seen on the first sampled frame after it: up to two frames late in Firefox, so the gap reads short (#506)
+    check(g is not None and CLOSE - 0.034 < g < CLOSE + 0.1, f"{where}: the can's contact -> closed {g if g is None else round(g, 3)} s (FUEL_TOSS_CLOSE_SEC {CLOSE})")
     return out
 
 async def tryout(b):
