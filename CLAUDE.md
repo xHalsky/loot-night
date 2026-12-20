@@ -147,6 +147,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/condrow.py          # the floor's condition plaque in the status row (#451) in Chrome at x2 and x3: each condition, the ring, the real mouse's tooltip, pinned, the map
     python3 test/status.py           # the status row in Chrome (ZK=3 for x3): nothing covered (a boss winding up, a curio card), every state an icon or in "+N", the real mouse's hover, Excel hides it, no step (reference)
     python3 test/scripts/status_stills.py [k] [modes]  # the row's layouts (A, C, A2) with 3, 7 and 12+ states over a boss and a curio card, AOJ only, real life only (test/shots/status/)
+    python3 test/scripts/status498_stills.py  # She heard you and Caught Nx (#498) at x2 and x3, each hovered by the real mouse with its tooltip (test/shots/status498/)
     python3 test/scripts/status_gif.py  # the row in a fight: icons coming and going, a GIF at x2 (test/shots/status/row_fight_x2.gif)
     npx tsx test/toss.ts             # Goblin Fuel throw: hits and misses, the reach, bank shots; a miss leaves the 2D throw where it lands (#401)
     npx tsx test/pile.ts             # the misses as a mess (#401): every roll and rest goes through nothing, touches floor, can or bin; 0.5 to 1.5 s; the four rest states; saves and old saves

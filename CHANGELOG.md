@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.360.0 (2026-12-20)
+
+Two real-life entries in the status row (#498). **Paweł decided** (housekeeping, 2026-12-20, from #430's audit): **She heard you**
+(crimson ear, "soon": a loud run-pick card's check is waiting, until her visit starts; "You cheered at the screen. She's coming to
+check.") and **Caught Nx** (crimson, "2x", all night; the tooltip says what the next catch costs, read from the catch rule: Mood, and from
+two catches on "The next catch: she turns the monitor off." with the Flow reset; Guilt every time; the Goblin Fury tee's half Mood).
+**Build calls:** the label "soon"; a new 11 x 11 placeholder icon for Caught (her door with a crimson !, existing colours); both count as
+real-life entries for the row's first-time Pointer. View and words only: seeded sims byte for byte the same (12 of 12). `test/status.ts`
+checks both on and off and the next cost; new `test/scripts/status498_stills.py` hovers each with the real mouse at x2 and x3
+(`test/shots/status498/`).
+
 ## 0.359.0 (2026-12-20)
 
 Shield Throw is back as Dutch's Bash card (#503, fixes #494). **Paweł decided** (housekeeping, 2026-12-20): "Bash also hits the last
