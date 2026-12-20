@@ -65,7 +65,7 @@ async def main():
                 # the confirm box: its 50% checker covers the card
                 fr = await pg.evaluate("()=>{const c = window.__lootnight.titleFrame({ t: 9, menu: { box: true, plates: [] } }); return c ? Array.from(c.getContext('2d').getImageData(5, 5, 76, 111).data) : null}")
                 if fr:
-                    on = sum(1 for y in range(H) for x in range((y + 5) & 1, W, 2) if tuple(fr[((y) * W + x) * 4:((y) * W + x) * 4 + 3]) == RGB['V'])
+                    on = sum(1 for y in range(H) for x in range(y & 1, W, 2) if tuple(fr[((y) * W + x) * 4:((y) * W + x) * 4 + 3]) == RGB['V'])
                     check(on >= (W * H) // 2 - 60, f'the confirm box: the checker covers the card ({on} of its {W * H // 2} checker pixels void)')
                     await pg.evaluate(EV, "L.S.g.day = 1; L.save(); 0"); await pg.reload(); await pg.wait_for_timeout(600)
                     for _ in range(140):
@@ -86,8 +86,8 @@ async def main():
                         check((cw, chh, x0, y0) == (474, 232, 199, 60), f'the sting\'s screen is {cw} x {chh}: the card centred at ({x0}, {y0})')
                         check(region_diff(lp, x0, y0) == 0, 'the sting: the card pixel-equal once scanned in, nothing over it')
                     if T == 9.5:
-                        inner = sum(1 for y in range(3, H - 3) for x in range(3, W - 3) if lp(x0 + x, y0 + y) != RGB[GRID[y][x]])
-                        check(inner == 0, f'with PRESENTS up: nothing of the sting inside the card (its sparkles stay on the frame; {inner} px)')
+                        inner = sum(1 for y in range(4, H - 4) for x in range(4, W - 4) if lp(x0 + x, y0 + y) != RGB[GRID[y][x]])
+                        check(inner == 0, f'with PRESENTS up: nothing of the sting inside the card (its sparkles twinkle on the frame, up to 3 px in; {inner} px)')
             check(not errs, f'no page errors {errs[:2]}')
             await pg.close()
         await b.close()

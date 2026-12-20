@@ -366,13 +366,13 @@ function sineScroller(str, y, t, o = {}) {
 // under it. Then it holds until the next screen fades in over it. The card's own wordmark and banner replace 0.366.0's chrome
 // HALSKY and LABS badge (and their beats: the power-on line, the fly-in, the badge's flicker, the glint; build call, flagged).
 // ---------------------------------------------------------------------------
-const HC_IDX = { V: P.void, M: P.moon, B: P.u6, N: P.s2, T: P.s4 };   // #0a0814, #f2efdc, #c7b18c, #263160, #39719d
-let HC = null;   // the card as palette indices, once
+const HLC_IDX = { V: P.void, M: P.moon, B: P.u6, N: P.s2, T: P.s4 };   // #0a0814, #f2efdc, #c7b18c, #263160, #39719d
+let HLC = null;   // the card as palette indices, once
 function halskyCardPx() {
-  if (HC) return HC;
+  if (HLC) return HLC;
   const h = HALSKY_CARD.length, w = HALSKY_CARD[0].length, idx = new Uint8Array(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) idx[y * w + x] = HC_IDX[HALSKY_CARD[y][x]];
-  HC = { w, h, idx }; return HC;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) idx[y * w + x] = HLC_IDX[HALSKY_CARD[y][x]];
+  HLC = { w, h, idx }; return HLC;
 }
 /** The card at (x0, y0), its pixels exact; rows past `row` not yet (the raster), those just above it lit as the scanline. */
 function halskyCard(x0, y0, row = 1e9) {
