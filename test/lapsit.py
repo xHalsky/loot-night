@@ -49,6 +49,7 @@ async def main():
         await ev("n.visit.chat.t = 0.05; 0"); await pg.wait_for_timeout(300)
         check(await ev("n.lapMouse > 0 && n.visit.chat.mouse"), 'ignored: she has the mouse')
         await ev("g.timeScale = 0.05; 0"); await shot('3_mouse', 300)
+        await ev("g.timeScale = 1; 0")   # her new line (the mouse) types in at game speed before its pills come
         check(await click_hit('lapSitAnswer', '0'), 'answer her')
         check(await ev("n.lapMouse === 0"), 'the mouse is yours again')
         await ev("g.timeScale = 1; 0")

@@ -72,9 +72,9 @@ async def main():
                 for fc, st in [('blush', 'c.last=0; c.mouse=false'), ('pout', 'c.last=2; c.mouse=false'), ('wink', 'c.last=-1; c.mouse=true'), ('smile', 'c.last=-1; c.mouse=false')]:   # every face at all four levels
                     face = fc; await ev(f"const c=n.visit.chat; {st}; 0"); await pg.wait_for_timeout(250); levels.clear(); bad = 0
                     for _ in range(8): await sample(); await pg.wait_for_timeout(60)
-                    for tries in range(12):
+                    for tries in range(36):   # the sweep (#505, #407): a loaded machine catches the flash's middle level later
                         if {2, 3} <= set(levels): break
-                        await ev("n.juice.push({kind:'cast',x:0,y:0,t:0,dur:0.4,power:1.5,seed:0}); 0"); await pg.wait_for_timeout(30 if 3 not in levels else 150); await sample()
+                        await ev("n.juice.push({kind:'cast',x:0,y:0,t:0,dur:0.4,power:1.5,seed:0}); 0"); await pg.wait_for_timeout(30 if 3 not in levels else 60 + 40 * (tries % 6)); await sample()
                     check(bad == 0 and set(levels) == {0, 1, 2, 3}, f'x{k}: {fc} at all four levels, each 1:1 at grid 0, 0 ({sorted(set(levels))}, {bad} off)')
                 check(flat, f'x{k}: her pixels flat {k}x{k} blocks at every level')
                 if k == 2:
