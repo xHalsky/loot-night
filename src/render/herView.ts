@@ -19,6 +19,7 @@ import { ROOM_NAME } from '../data/apartment';
 import { webcamSide, doorSpriteNow, daydreamNow } from '../ui/door';
 import { herTyped, CUDDLE_LINE, TURN_LINE, askLine } from '../systems/herType';
 import { noiseSoon, noiseFull, earLevel } from '../systems/noise';
+import { toast, herWords } from '../core/fx';
 
 type Col = 'rose' | 'lilac' | 'cyan' | 'purple' | 'pink' | 'brown' | 'crimson' | 'moss' | 'gold';
 interface Pill { name: string; cost?: string; act: string; arg: string; tip?: string }
@@ -106,7 +107,7 @@ function middle(hover: string) {
     if (v.result === 'lap' && v.chat) {   // on your lap (#86): the chat's window, KEEP PLAYING; her answers with their second lines (0.228.0)
       const q = lapSitQ()!, c = v.chat;
       const order = [0, 1, 2].sort((a, b) => ((c.order[0] * 7 + a * 5 + c.asked) % 3) - ((c.order[0] * 7 + b * 5 + c.asked) % 3));
-      return answersWin({ label: `ON YOUR LAP ${Math.min(T.CHAT_QUESTIONS, c.asked + (c.react ? 0 : 1))}/${T.CHAT_QUESTIONS}`, right: 'KEEP PLAYING', q: c.line, t: c.t, max: c.mouse ? T.LAP_MOUSE_SEC : T.LAP_SIT_ASK_SEC, a: q.a, order, act: 'lapSitAnswer', react: c.react?.line });
+      return answersWin({ label: 'ON YOUR LAP', right: 'KEEP PLAYING', q: c.line, t: c.t, max: c.mouse ? T.LAP_MOUSE_SEC : T.LAP_SIT_ASK_SEC, a: q.a, order, act: 'lapSitAnswer', react: c.react?.line });
     }
     if (v.result === 'lapGood') { label = 'on your lap'; body = 'She kisses your cheek and hops off. "Go get them, knight."'; tone = 'calm'; }
     if (v.result === 'lapMeh') { label = 'on your lap'; body = '"Okay, nerd. I\'ll let you play."'; tone = 'warn'; }
@@ -114,7 +115,7 @@ function middle(hover: string) {
     if (v.result === 'chat' && v.chat) {   // the chat (0.226.0 the table; 0.228.0 her answers' window, the second lines, the headset's "...?")
       const c = v.chat, q = CHAT_QS[c.order[Math.min(c.asked, c.order.length - 1)]];
       const order = [0, 1, 2].sort((a, b) => ((c.order[0] * 7 + a * 5 + c.asked) % 3) - ((c.order[0] * 7 + b * 5 + c.asked) % 3));
-      return answersWin({ label: `CHAT ${Math.min(T.CHAT_QUESTIONS, c.asked + (c.react ? 0 : 1))}/${T.CHAT_QUESTIONS}`, right: 'KEEP EXCEL UP', q: c.line, t: c.t, max: T.CHAT_ASK_SEC, a: q.a, order, act: 'chatAnswer', react: c.react?.line, muffled: n.headset });
+      return answersWin({ label: 'CHAT', right: 'KEEP EXCEL UP', q: c.line, t: c.t, max: T.CHAT_ASK_SEC, a: q.a, order, act: 'chatAnswer', react: c.react?.line, muffled: n.headset });
     }
     if (v.result === 'quip' && v.quip) {   // her aside (0.228.0): she asks, you answer by the table
       const q = v.quip, ask = HER_ASKS[q.ask];
@@ -150,7 +151,7 @@ function askWin() {
 /** The turn's question (#272), in her window like her other asks: both answers are the lie, neither costs anything. */
 function turnWin() {
   const t = N().turn!;
-  if (t.stage === 'reply') { const r = turnReply(); return { win: { label: 'BABE?', pink: true, line: `"${r}${turnReplyDone() ? '"' : ''}` } }; }   // pills gone on the click's frame; her reply types in (P4, 1.2)
+  if (t.stage === 'reply') { const r = turnReply(); return { win: { label: 'BABE?', pink: true, keep: true, line: `"${r}${turnReplyDone() ? '"' : ''}` } }; }   // #378: her reply types into the same window   // pills gone on the click's frame; her reply types in (P4, 1.2)
   return { win: {   // no bar and no seconds: the question can't cost anything (P4, 1.1)
     label: 'BABE?', pink: true, slim: true, ask: true,
     line: typedOr(TURN_LINE),
@@ -182,14 +183,43 @@ let sayShown: string | null = null;   // the bubble's text the last time her pan
 export const herSayShown = () => sayShown;
 export function sayTyped(): number { const s = N().say?.[0]; return s ? Math.max(0, Math.floor((s.max - s.t) * T.HER_SAY_CPS)) : 0; }
 
+/** One dialogue system on the desk (#378, claude/loot-night-dialogue.md; Paweł approved the lists and stills 2026-12-20): if she wants
+ *  an answer, it's the dialogue window (herask.js askWin, bottom center); if she's just talking, it's her bubble; the band under his head
+ *  keeps only what he can hear of her. A window of hers that waits on you (pills, or her question still typing, or muffled) goes to the
+ *  dialogue window; a line of hers with no answer goes to her bubble once (the quote; any narration to the feed, as her toasts split
+ *  them), and the band shows what is going on in the third person. */
+type Win = { label: string; line?: string; pills?: Pill[]; blink?: boolean; ask?: boolean; keep?: boolean; right?: string; look?: number; bar?: number; hint?: string; pink?: boolean };
+let dialog: (Win & { hover?: string }) | null = null, bubbled = '';
+/** The dialogue window's content this frame (read by main.ts's ask layer), or null. */
+export const herDialog = () => dialog;
+function route(mid: { win?: Win; note?: unknown }, hover: string): { win?: Win; note?: unknown } {
+  const w = mid.win; dialog = null;
+  if (!w) {   // a note of hers with her own words in it: the words to her bubble, the band keeps what happened (LISTEN keeps its overheard line)
+    const nt = mid.note as { label: string; body: string; tone: 'calm' | 'warn' | 'alarm' } | undefined;
+    if (!nt || nt.label === 'LISTEN' || !herWords(nt.body).said) { bubbled = ''; return mid; }
+    const words = herWords(nt.body);
+    if (bubbled !== nt.body) { bubbled = nt.body; if (!N().say?.some(s => s.text === words.said)) toast(`[Her] ${nt.body}`); }
+    return { note: { ...nt, body: words.rest || 'She is talking to you.' } };
+  }
+  if (w.pills?.length || w.ask || w.keep) { dialog = { ...w, hover }; return {}; }   // she waits on you: the window; the band is quiet under it
+  const line = w.line ?? '', words = herWords(line);
+  if (words.said && bubbled !== line) {   // she is just talking: the bubble (once per line)
+    bubbled = line;
+    const n = N(), up = n.say?.some(s => s.text === words.said);
+    if (!up) toast(`[Her] ${line}`);
+  }
+  const inRoom = N().visit.stage === 'in';
+  return { note: { label: up(inRoom ? 'she is in' : 'her'), body: words.rest || (inRoom ? 'She is talking to you.' : 'She is talking to you from out there.'), tone: 'calm' as const } };
+}
+
 export function herView(hover = '') {
   const n = N(), zone = moodZone(n.mood), v = n.visit, tease = v.kind === 'tease' && v.stage === 'in';
-  const mid = middle(hover), said = n.say?.[0]?.text, shown = (mid as { win?: { line?: string } }).win?.line ?? '';
+  const mid = route(middle(hover) as { win?: Win }, hover), said = n.say?.[0]?.text, shown = dialog?.line ?? '';   // #378: only the dialogue window can already show her words
   sayShown = said && !shown.includes(said.slice(0, 14)) ? said : null;
-  const w = (mid as { win?: { label: string; line?: string; pills?: Pill[]; blink?: boolean } }).win;
+  const w = dialog;
   if (w?.pills?.length) w.blink = waitCue(`her:${w.label}|${w.line ?? ''}`, 'her', undefined, !!(w as { ask?: boolean }).ask);   // her questions blink without the dlg_blip: the murmur was their sound (0.264.0)   // A2 (0.248.0): her window waits on you: its frame blinks gold twice, her blip
   return {
-    say: said && !shown.includes(said.slice(0, 14)) ? { text: said, open: v.stage === 'in', typed: sayTyped() } : undefined,   // what she says (#139): from behind the door, or above her in the open doorway; not when her window already shows it
+    say: !dialog && said && !shown.includes(said.slice(0, 14)) ? { text: said, open: v.stage === 'in', typed: sayTyped() } : undefined,   // what she says (#139): from behind the door, or above her in the open doorway; not when her window already shows it
     gwTag: tease && (v.gw ?? 0) >= 1 ? `+${Math.floor(v.gw ?? 0)}${v.bed && eyesBusy() ? ' x2' : ''}` : undefined,   // looking at her: Goodwill rises on its bar
     mood: turnHolds() ? 'happy' : n.leanSpotted?.good || (tease && v.result === 'kissed') ? 'flustered' : tease && v.bed ? 'sleepy' : n.apt.asleep ? 'asleep' : zone === 'green' ? 'happy' : zone === 'yellow' ? 'annoyed' : 'furious',
     heard: heard(),

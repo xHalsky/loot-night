@@ -113,6 +113,7 @@ async def main():
             if ph[3] in ('far', 'hall') and ph[2] == 'rpg' and await ev("L.tut.banked('steps')"): await pg.keyboard.press('Tab')   # he hides on his own once taught (before, he'd beat `steps` to its first frame)
             if await ev("n.floorLoot.length > 0 && n.monitor === 'rpg' && L.tut.banked('loot')"): await pg.keyboard.press('Space')   # he knows how, once taught
             if ph[0] == 'mapChoice': await pg.evaluate(FREE, 'path|0')
+            if ph[1] == 'town' and await ev("!!n.runCard && !L.tut.cur()"): await pg.evaluate(FREE, 'runCardOk')   # #476: home now shows, so he banks: he reads the run's card and OKs it
             if ph[1] == 'town' and await ev("n.svc"): await ev("n.svc = null; 0")
             if ph[1] == 'town' and await ev("!L.tut.cur() && L.tut.banked('portal') && (L.tut.banked('merchant') || !g.bag.some(e => e.kind === 'item'))"): await pg.evaluate(GO, 'portal')   # #272: he waits for the Lesson (6 s after Let's go) that says which building
             if await ev("n.visit.result === 'offer'"): await pg.evaluate(GO, 'takePlate|0')

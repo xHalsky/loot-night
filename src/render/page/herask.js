@@ -20,7 +20,7 @@ function drawHerAsk(v, t) {
   win9(wx, wy, ww, wh, { fill: C9.plum, hi: C9.purple, lo: C9.void, edge: C9.lilac });
   tab9(wx + 10, wy - 9, 'Jessie');
   let y = wy + 9;
-  text(v.stage === 'leave' ? 'SHE LEAVES' : `SHE LEANS IN ${Math.min(v.of, Math.max(1, v.n))}/${v.of}`, wx + 12, y, 'tiny', C9.rose);
+  text(v.stage === 'leave' ? 'SHE LEAVES' : 'SHE LEANS IN', wx + 12, y, 'tiny', C9.rose);   // #378: never how many steps
   if (ask) text(Math.ceil(v.secs) + ' s', wx + ww - 12, y, 'tiny', C9.lilac, { align: 'r' });
   y += 11;
   lines.forEach((l) => { text(l, wx + 12, y, 'tiny', C9.beige); y += 9; });
