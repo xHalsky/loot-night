@@ -67,23 +67,8 @@ async def main():
         await ev("g.timeScale=1; 0"); await pg.mouse.click(700, 300); await pg.wait_for_timeout(300)
         check(await ev("n.blink.state") == 'open' and await disp(pg, 'microArea') == 'none', 'a click wakes you')
 
-        # away from the PC: charging the phone (#57; the card says why, V13); back early with the close box
-        await ev("n.home.batt = 30; 0"); await go('charge'); await pg.wait_for_timeout(400)
-        check(await ev("!!n.pre && n.pre.away && n.pre.id === 'charge'") and await disp(pg, 'rsSmall') == 'block', 'charging the phone: away from the PC')
-        await shot('5_away')
-        btn = await find('rsSmall', 492, 360, x0=318, x1=336, y0=98, y1=112, step=2)
-        if btn: await pg.mouse.click(*btn); await pg.wait_for_timeout(300)
-        check(btn is not None and not await ev("!!n.pre"), 'the close box: back early')
-
-        # the Goblin Fuel inspect window: once, the first time you get tired; G drinks
-        await pg.wait_for_timeout(16000)   # the one-demand gap after being away
-        await ev("n.tired=34; 0"); await pg.wait_for_timeout(600)
-        check(await disp(pg, 'rsSmall') == 'block', 'tired: the inspect window opens by itself'); await shot('7_inspect')
-        await pg.keyboard.press('g'); await pg.wait_for_timeout(400)
-        check(await ev("n.game && n.game.kind") == 'monster', 'G drinks (the energy break)')
-        await go('cancelMonster'); await pg.wait_for_timeout(600)
-        await pg.keyboard.press('g'); await pg.wait_for_timeout(400)
-        check(await ev("n.game && n.game.kind") == 'monster' and await disp(pg, 'rsSmall') == 'none', 'never again: G goes straight to the break')
+        # (charging the phone is week two's since O3: test/her.py, test/home.py; the Goblin Fuel inspect window and "G drinks" went with the
+        # tutorial scrap and the Drink button: test/fuelpace.py, test/fueltry.py. The sweep, #505, #136)
         check(not errs, 'errors: ' + ('none' if not errs else errs[0]))
         await b.close()
     pair = {'2_pause': '064__small-pieces__windows__pause', '3_micro_closing': '075__small-pieces__microsleep__closing',

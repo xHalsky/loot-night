@@ -1,5 +1,5 @@
-# Sound check in Chrome: every inlined file decodes, loops sit where they should, her loops follow her activity,
-# the headset does not stop them, and the dev panel sound board renders. Run after `npm run build`.
+# Sound check in Chrome: every inlined file decodes, loops sit where they should, her door's sound, a visit stops her
+# loop, and the dev panel sound board renders (her loops by activity and stage: test/herstages.py). Run after `npm run build`.
 import asyncio, json
 from playwright.async_api import async_playwright
 LOOPS = {'tv': 9, 'kettle': 4, 'shower': 4, 'rain': 6, 'mus_town': 80, 'mus_dungeon': 80, 'mus_boss': 60, 'mus_excel': 24 * 4 * 60 / 84}   # the rain: the launch's (#127); the music (#159); Excel's (#164, #216)
@@ -24,14 +24,7 @@ async def main():
             good = abs((e - s) - sec) < 0.01 and 0.24 < s < 0.4
             print(f'loop {cue}: {s:.3f}..{e:.3f}', 'ok' if good else 'FAIL'); ok &= good
         await pg.evaluate("()=>{const S=window.__lootnight.S; const n=S.g.night; n.phoneScript=[]; n.friendsLeft=0; n.dog.next=1e9; n.apt.lastVisitEnd=1e9;}")
-        cases = [("tv", "living", 30, False, 'tv'), ("tea", "kitchen", 15, False, 'kettle'), ("shower", "bathroom", 80, False, 'shower'),
-                 ("shower", "bathroom", 2, True, None), ("phone", "bedroom", 10, False, None)]
-        for act_id, room, t, cued, want in cases:
-            await pg.evaluate("([a,r,t,c])=>{const n=window.__lootnight.S.g.night; Object.assign(n.apt,{activity:a,room:r,moving:0,t:t,cued:c,asleep:false,calm:999}); n.visit.stage='idle';}", [act_id, room, t, cued])
-            await pg.wait_for_timeout(300)
-            now = await pg.evaluate("()=>window.__lootnight.audio.ambienceNow()")
-            got = now['cue'] if now else None
-            print(f'{act_id:6} cued={cued!s:5} -> {got}', 'ok' if got == want else f'FAIL (want {want})'); ok &= got == want
+        # her loops by activity and stage: test/herstages.py since H3 (activities in stages; the sweep, #505, #496)
         # her side of the door (#158): shut, low and dull; a peek's first crack opens it up; let go and it shuts again
         ds = await pg.evaluate("()=>window.__lootnight.audio.doorSound()")
         good = ds and ds['open'] == 0 and ds['lowpass'] < 700 and ds['gain'] < 0.5
@@ -44,11 +37,6 @@ async def main():
         ds = await pg.evaluate("()=>window.__lootnight.audio.doorSound()")
         good = ds and ds['open'] == 0 and ds['lowpass'] < 700
         print('let go ->', ds, 'ok' if good else 'FAIL'); ok &= bool(good)
-        await pg.keyboard.press('h'); await pg.wait_for_timeout(300)   # headset on: still looping (muffled, not stopped)
-        await pg.evaluate("()=>{const n=window.__lootnight.S.g.night; Object.assign(n.apt,{activity:'tv',room:'living',moving:0,t:30,cued:false});}")
-        await pg.wait_for_timeout(300)
-        now = await pg.evaluate("()=>window.__lootnight.audio.ambienceNow()")
-        print('headset on ->', now and now['cue'], 'ok' if now and now['cue'] == 'tv' else 'FAIL'); ok &= bool(now and now['cue'] == 'tv')
         await pg.evaluate("()=>{const n=window.__lootnight.S.g.night; n.visit.stage='far';}"); await pg.wait_for_timeout(200)
         now = await pg.evaluate("()=>window.__lootnight.audio.ambienceNow()")
         print('visit ->', now, 'ok' if now is None else 'FAIL'); ok &= now is None

@@ -78,7 +78,7 @@ async def main():
         pg = await (await b.new_context(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)).new_page()
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
         ev = lambda js: pg.evaluate(EV, js)
-        await pg.add_init_script('window.__lnDay = 3'); await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(600)
+        await pg.add_init_script('window.__lnDay = 3; window.__lnTutorials = false'); await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(600)
         await pg.evaluate(GO, 'newGame'); await pg.wait_for_timeout(300); await pg.evaluate(GO, 'skipIntro'); await pg.wait_for_timeout(300)
         await pg.evaluate("()=>window.__lootnight.audio.init()"); await pg.wait_for_timeout(1500)
         await ev(QUIET)
