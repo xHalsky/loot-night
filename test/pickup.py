@@ -18,6 +18,7 @@ async def main():
         errs = []
         pg = await b.new_page(viewport={'width': 1280, 'height': 720}); pg.on('pageerror', lambda e: errs.append(str(e)))
         ev = lambda js: pg.evaluate(EV, js)
+        await pg.add_init_script('window.__lnDay = 1; window.__lnTutorials = false')   # the sweep (#505): Excel by Tab is Tuesday's (Monday's allowance, the stage layouts)
         await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(600)
         await pg.evaluate(GO, 'newGame'); await pg.wait_for_timeout(300); await pg.evaluate(GO, 'howtoClose')
         await ev("g.realLifeOff = true; g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map'); 0")

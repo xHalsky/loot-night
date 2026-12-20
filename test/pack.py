@@ -29,8 +29,9 @@ async def main():
             await pg.wait_for_timeout(25)
         print('  pack placed:', await ev("n.pack ? n.phase + ' at ' + n.pack.at.toFixed(0) : n.phase + ' ' + n.phaseT.toFixed(1)"))
         check(await ev("!!n.pack && n.phase==='walk'"), 'the walk places the next pack in the corridor')
+        await ev("g.timeScale = 0.3; 0")   # the sweep (#505): slow the walk so a loaded machine still sees the pack before its spot line (PACK_SPOT_X 326)
         for _ in range(200):
-            if await ev("n.pack && n.pack.front + n.pack.at < 345"): break
+            if await ev("n.pack && n.pack.front + n.pack.at < 345 && n.pack.spot < 0"): break
             await pg.wait_for_timeout(10)
         await shot('1_coming')
         before = await pg.evaluate(RED, [150, 334, 60, 150])
@@ -46,6 +47,7 @@ async def main():
             await pg.wait_for_timeout(10)
         gone = await pg.evaluate(RED, [150, 334, 60, 150])
         check(await ev("!!n.pack") and gone < red - 6, f'half a second later it is gone, the pack still coming (red px {red} -> {gone})')
+        await ev("g.timeScale = 1; 0")
         for _ in range(300):
             if await ev("!n.pack || n.pack.at < 70"): break
             await pg.wait_for_timeout(10)

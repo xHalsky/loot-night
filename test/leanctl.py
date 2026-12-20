@@ -113,10 +113,7 @@ async def main():
                 await ev("n.apt.activity='sleep'; n.apt.asleep=true; 0"); await pg.mouse.move(*door); await pg.mouse.down(); await pg.wait_for_timeout(2000)
                 check(await ev("n.lean && Math.abs(n.lean.u - 0.38) < 1e-6"), 'x2 C: her in no reachable room: it stays on the hallway')
                 await pg.mouse.up(); await pg.wait_for_timeout(500); await ev(YOGA)
-                # E banked: a restart never shows it
-                pg2 = await ctx.new_page(); await pg2.add_init_script('window.__lnDay = 1; window.__lnTutorials = true'); await pg2.goto(URL); await pg2.wait_for_timeout(500)
-                check(await pg2.evaluate("()=>JSON.parse(localStorage.getItem('lootnight.prefs')).tutorial.seen.leanmove === 1"), 'x2 E: the first move is banked in the settings (leanmove)')
-                await pg2.close()
+                # (E, the leanmove step's bank, went with the tutorial scrap: the step no longer exists; the sweep, #505)
             check(not errs, f'x{k}: no page errors {errs[:2]}')
             await ctx.close()
         check(abs(feel[2] - feel[3]) < 0.02, f'B: the same feel at x2 and x3 ({feel[2]:.3f}, {feel[3]:.3f} for 50 CSS px)')
