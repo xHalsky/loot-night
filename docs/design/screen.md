@@ -75,9 +75,10 @@ as masks or blits. The few DOM words (Skip intro, the drag ghost's name, the old
 canvas per word (`src/ui/domtext.ts`) shown on a second frame above their DOM boxes, so they land on the grid too.
 **Missing characters** draw a hollow box (every build, plus a once-only console warning in dev or with localStorage
 `lootnight.textcheck` set to 1), never another font's glyph. No face has: Polish ą ć ę ł ń ś ź ż and their capitals
-(ó is there), arrows → ← (and ↑ ↓ in `silkb`, `micro`, `black`, `head`), ▲ ▼ ◆ ♥ ♫ ✕ ≈; `micro`, `black` and `head` also lack ±
-and ². The game asks for one: a ♥ in the middle of a
-string in `data/preemptive.ts` (the phone draws a ♥ itself only at the end of a line). The one exception is the dev panel's dev
+(ó is there), arrows → ← (and ↑ ↓ in `silkb`, `micro`, `black`, `head`), ▲ ▼ ◆ ♥ ♫ ✕ ≈ (but `tiny` has ♥, below); `micro`, `black`
+and `head` also lack ± and ². **Hand-drawn glyphs** (`CUSTOM` in `tools/fonts/bake.py`): a face can be given a bitmap for a character
+its font lacks, standing on the baseline. `tiny` has her ♥ (#502, Paweł 2026-12-20), the phone's own 5 x 4 heart, so a ♥ in the middle of
+her text (`data/preemptive.ts`'s bath line) draws in the text's ink; at the end of a line the phone still draws its pink heart sprite. The one exception is the dev panel's dev
 panel: a tool, not the game's look, so it is plain DOM text in the system font (Debug below). Tests: `test/atlas.ts` (PNG = JSON = the game's bits, the layout rules, the browser's widths),
 `test/fonts.py` (Chrome at devicePixelRatio 1, 1.25, 1.5 and 2: the taskbar's six tooltips and Skip intro are the
 same pixels at every scale, each grid pixel one k x k block, no DOM text node outside the dev panel, `document.fonts` empty; it prints a hash to

@@ -54,6 +54,9 @@ DISPLAY = [
 ]
 # a bitmap for a character the face lacks, drawn by hand (rows of '#' and '.'), keyed by face id then character
 CUSTOM = {
+    'tiny': {   # #502 (Paweł, 2026-12-20): her heart mid-line in a text ('in the bath ♥ talk after'), the phone's own heart (PG.heart)
+        '♥': ['.#.#.', '#####', '.###.', '..#..'],
+    },
     'int15': {
         '♥': ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'],
     },
@@ -129,6 +132,11 @@ def bake_pixel(F, report):
         adv = hm[cm[cp]][0] * px
         entries.append(dict(cp=cp, adv=round(adv, 4), ox=left, top=-top, w=len(rows[0]) if rows else 0, h=len(rows), rows=rows))
         chars.append(chr(cp))
+    for ch, r in CUSTOM.get(F['id'], {}).items():   # a hand-drawn glyph the face lacks, standing on the baseline
+        if ord(ch) in cm: continue
+        rows = [[1 if c == '#' else 0 for c in row] for row in r]
+        entries.append(dict(cp=ord(ch), adv=float(len(rows[0]) + 1), ox=0, top=-len(rows), w=len(rows[0]), h=len(rows), rows=rows))
+    entries.sort(key=lambda e: e['cp'])
     W, H = atlas_png(entries, F['id'])
     kern = kern_pairs(data, [c for c in chars if 32 <= ord(c) < 0x250], px) if 'GPOS' in t else {}
     return dict(id=F['id'], kind='pixel', file=F['file'], size=round(size, 4), cap=F['cap'], dx=F.get('dx', 0), snap=bool(F.get('snap')),

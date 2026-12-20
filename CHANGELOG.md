@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.355.0 (2026-12-20)
+
+Her heart mid-line (#502). **Paweł decided** (housekeeping, 2026-12-20): pixel a heart in her font for the bath text ("in the bath ♥ talk
+after", drawn as a hollow box until now), and drop the guild chat's 👀 (#289: already gone since 0.334.2, nothing to do). **Build calls, for
+Paweł's review:** the heart is the phone's own 5 x 4 heart, baked into the `tiny` face as a hand-drawn glyph (`CUSTOM` in
+`tools/fonts/bake.py` now takes pixel faces too); mid-line it is in the text's ink (moon on her grey bubble), not pink: a text run has one
+colour. At the end of a line the phone's pink sprite is unchanged. Only `tiny`'s atlas changed. Stills `test/shots/heart/` (new
+`test/scripts/heart_stills.py`). No rule change.
+
 ## 0.354.0 (2026-12-20)
 
 The grace-period line (#501). **Paweł decided** (housekeeping, 2026-12-20; settled rules §9's open item): after a wipe before the Gaoler's
