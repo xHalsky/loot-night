@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.353.0 (2026-12-20)
+
+The browser warns before the game is closed mid-night (#499; Paweł decided in housekeeping, 2026-12-20, from #79). **Paweł decided:**
+for the playtest, closing during a night asks first, since the night is lost (only the town's fields autosave); resuming a night waits for
+the Steam saves (#82). **Build calls, for Paweł's review:** the browser shows its own words (pages can no longer set the text), so "Tonight's
+run is lost" can't appear in it; on while the night screen is up (the dungeon, town and real life), not on the title, in her evening or the
+morning, nor when the dev panel's New player reloads; quiet under test automation unless a check asks, so other checks' reloads never hang.
+New `test/leavewarn.py`. No rule change.
+
 ## 0.352.0 (2026-12-19)
 
 Bash first, B2: the cast's feel (#493; spec `claude/loot-night-bash-first.md`, the approved mock). View only: the seeded sims are

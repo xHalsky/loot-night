@@ -178,6 +178,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     PLOG_OUT=/tmp/log.jsonl npx tsx test/sim.ts good   # the sim writes the same log events to the file
     python3 test/monkey.py           # after a build: a random player through two weeks; 0 errors, 0 bad state
     python3 test/scripts/<name>.py   # stills, review videos and reports, no pass/fail (output in test/shots/)
+    python3 test/leavewarn.py        # the leave warning (#499): the browser asks before a reload during a night, not on the title, quiet under automation without __lnUnloadCheck
     python3 test/sound.py            # after a build: every sound decodes in Chrome, her loops behave
     python3 tools/sfx/make.py [cue]  # re-bake sound files (Kenney CC0 + synthesis), needs ffmpeg
 

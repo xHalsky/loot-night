@@ -141,7 +141,7 @@ import { prologueView } from './render/prologueView';
 import { talkTick, talkReset } from './ui/talk';
 import { herTyping, herTyped } from './systems/herType';
 import { setWaitSound, waitLog, rpgFrozen } from './render/waitCue';
-import { load, save, wipeSave, freezeSaves, hasSave, savedDay, autosave } from './systems/save';
+import { load, save, wipeSave, freezeSaves, savesFrozen, hasSave, savedDay, autosave } from './systems/save';
 import { titlePlates, titleCaption, defaultFocus, moveFocus, plateAt, inBox, plateAction, menuKey, type PlateId } from './systems/titleMenu';
 import { VERSION } from './config/version';
 import { versionLine } from './config/placeholders';
@@ -2758,4 +2758,12 @@ plogLoad();   // the playtest log of earlier sessions (#275)
 startLoop(render);
 // #244: leaving the page (a reload, a closed tab, a switch away) writes the town's changes at once, not at the next second
 addEventListener('pagehide', () => { autosave(); });
+// #499 (Paweł, 2026-12-20; #79): closing the game during a night loses that night (only the town's fields autosave), so the browser asks
+// first. Not on the title, in her evening or the morning. The browser words it (a page can't set the text any more). Skipped under test
+// automation (navigator.webdriver: a reload in a check would hang on the dialog) unless a check asks for it (__lnUnloadCheck).
+addEventListener('beforeunload', e => {
+  if (S.g.screen !== 'night' || !S.g.night || savesFrozen()) return;
+  if (navigator.webdriver && !(window as unknown as { __lnUnloadCheck?: boolean }).__lnUnloadCheck) return;
+  e.preventDefault(); e.returnValue = '';
+});
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') autosave(); });

@@ -19,6 +19,7 @@ const PERSIST: (keyof GameState)[] = ['failedNights', 'heroes', 'bag', 'bagSize'
 /** The dev panel's New player: no more writes this page (the reload's pagehide would otherwise put the save back). */
 let frozen = false;
 export function freezeSaves() { frozen = true; }
+export const savesFrozen = () => frozen;   // the dev panel's New player is reloading: no leave warning (#499)
 
 /** #400: while the Goblin Fuel try-out runs on its throwaway night, nothing is saved. */
 let held = false;
