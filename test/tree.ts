@@ -76,7 +76,7 @@ ok(nodeState('rogue', 'lf1') === 'buy' && lfc === Math.round(T.TREE_COST_NODE.lf
 const ac0 = JSON.stringify(S.g.autocast ?? {}); buy('rogue', 'lf1');
 ok(owns('rogue', 'lf1') && JSON.stringify(S.g.autocast ?? {}) === ac0, 'bought; no skill well gets an autocast mark');
 const lf2c = nodeCost('rogue', 'lf2'); buy('rogue', 'lf2');
-ok(owns('rogue', 'lf2') && lf2c === Math.round(T.TREE_COST_NODE.lf2 * (1 + 2 * T.TREE_COST_STEP)), `Light Fingers II: ${lf2c} Souls`);
+ok(owns('rogue', 'lf2') && lf2c === T.TREE_COST_NODE.lf2, `Light Fingers II: ${lf2c} Souls, flat (#508: no step)`);
 const m0 = S.g.mats; respec('rogue'); ok(S.g.mats === 1500 && m0 < 1500 && !owns('rogue', 'lf1'), 'respec gives every Soul back');
 
 console.log(fail ? `${fail} failed` : 'all passed');

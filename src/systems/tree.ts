@@ -17,6 +17,7 @@ export function owns(hero: HeroId, node: NodeId): boolean { return node === 'roo
 export const boughtCount = (hero: HeroId) => bought(hero).length;
 const baseCost = (node: NodeId) => { const k = NODES[node].kind; return T.TREE_COST_NODE[node] ?? T.TREE_COST[k === 'skill' ? 'unlock' : k] ?? 0; };
 export function nodeCost(hero: HeroId, node: NodeId): number {
+  if (T.TREE_COST_FLAT.includes(node)) return baseCost(node);   // #508: a big-ticket node keeps its price wherever it comes in the tree
   return Math.round(baseCost(node) * (1 + T.TREE_COST_STEP * bought(hero).length));
 }
 export function nodeState(hero: HeroId, node: NodeId): NodeState {
@@ -43,7 +44,7 @@ export function respec(hero: HeroId) {
   const list = bought(hero);
   if (!list.length) return;
   let refund = 0;
-  for (let k = 0; k < list.length; k++) refund += Math.round(baseCost(list[k]) * (1 + T.TREE_COST_STEP * k));
+  for (let k = 0; k < list.length; k++) refund += T.TREE_COST_FLAT.includes(list[k]) ? baseCost(list[k]) : Math.round(baseCost(list[k]) * (1 + T.TREE_COST_STEP * k));   // what each cost (#508: a flat node at its price)
   S.g.mats += refund; S.g.trees![hero] = [];
   for (const s of [1, 2]) delete S.g.autocast?.[`${hero}:${s}`];
   toast(`Respec: +${refund} Souls back.`, '#c9b08a'); sfx.aoj('respec');

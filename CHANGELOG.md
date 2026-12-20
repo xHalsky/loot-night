@@ -3,6 +3,26 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.362.0 (2026-12-20)
+
+Light Fingers II at a fair price (#508), and B2 reads Tuesday (#490's follow-up). **Paweł decided** (2026-12-20): raise II to a fair
+value; B2 as the build chat recommended.
+
+- **Light Fingers II: 68 -> 780 Souls, flat** (`TREE_COST_NODE`, new `TREE_COST_FLAT`). Measured with new `test/scripts/lfprice.py`
+  (seeded good bots, 8 seeds, Monday to Saturday, the bot that saves for Nimble, I, then II): at 68 both came on Tuesday; with the
+  +15% step, 450 gave Wednesday twice, 520 once, 600 (780 as his third node) Thursday 5 and Friday 3. **Build call, for Paweł's
+  review:** II is flat (no +15% a node), because with the step a player who buys it last in Hixx's tree would pay 1,950 and the four
+  trees would cost 5,138 Souls (18.8 nights, B4 out of its band). Flat at 780: the same Thursday 5 and Friday 3 for the saver; the trees
+  3,878 Souls (B4 in band, about 14 nights). I stays 45 (Tuesday for the saver; Tuesday or Wednesday for the usual plan). The usual plan
+  and a player who saves for I only don't get II by Saturday. Respec refunds a flat node at its price (`test/tree.ts` caught it).
+- **B2** (`test/targets.py`, balance-targets.md) reads Tuesday, the tree's first night. **Flag:** Tuesday's median is 4.38 nodes a run
+  against "1 to 2": Monday's Souls (about 170) are spent on Tuesday's first trip. The target needs your number (or "after the first trip").
+- Seeded sims byte for byte the same as 0.361.0 (no bot buys II in three nights). The scoreboard otherwise as 0.357.0's.
+- **The Bellringer: not changed, a question for Paweł.** `BOSS_TUNE` (0.361.0) lets his HP and attack drop. Measured on seeds 1 to 18,
+  Monday to Thursday (`/home/claude/work/bell.py`, the build chat's): by Thursday 8 of 18 at 1.0 and 8 of 18 at 0.8 HP and attack; on 10
+  of 18 seeds the bot never reaches floor 10 by Thursday; where it does, it mostly wins the first try (fights 22 to 106 s; at 0.8 some
+  under 20 s, below C8's 40). He is not what stops the bots: getting to floor 10 is. Left at 1.0 until you choose.
+
 ## 0.361.0 (2026-12-20)
 
 Two builds in one version (both view and steps only: seeded sims byte for byte the same as 0.360.0, 12 of 12).
