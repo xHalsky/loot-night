@@ -548,7 +548,7 @@ export const T = {
   // about GAOLER_KILL_SEC. His Smash runs on a clock (first cast at SMASH_FIRST_SEC, then every SMASH_GAP_SEC, cast to cast),
   // hits for SMASH_PCT of a PREPARED hero's max HP (GAOLER_REF_HERO_HP, before armor, which Smash never used), and from the
   // CHAIN_FROM-th Smash each one is CHAIN_STEP heavier than the last (never resets in the fight).
-  BOSS_TUNE: { shark: { hp: 1, atk: 1 } } as Record<string, { hp: number; atk: number }>,   // one boss's own HP and attack on top of the rest (Paweł 2026-12-20: the Bellringer easier)
+  BOSS_TUNE: { shark: { hp: 0.85, atk: 0.85 } } as Record<string, { hp: number; atk: number }>,   // one boss's own HP and attack on top of the rest (Paweł 2026-12-20: the Bellringer easier, 85% HP and attack)
   BOSS_HP_MULT: 14,                // C8 (#279): the HP of every boss but the Gaoler (his is GAOLER_KILL_SEC): the Warlock and the Black Knight fell in 8 to 26 s against 40 to 70; x2 gave 10 to 16 s at floor 10 (the party's damage grows with its gear), x6 median 37 s, x7 next
   GAOLER_KILL_SEC: 42,
   GAOLER_REF_PARTY_DPS: 332,       // sustained damage on him (armor applied) of the prepared bot, median of the seeded runs (test/gaoler.ts MEASURE=1)
