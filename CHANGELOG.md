@@ -3,6 +3,18 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.365.0 (2026-12-20)
+
+**The Bellringer at 85% of his HP and attack.** **Paweł decided** (2026-12-20, 23:25): easier at 85%, rather than easier floors 6 to 9.
+`BOSS_TUNE` (0.361.0) `shark: { hp: 0.85, atk: 0.85 }`. Gameplay change.
+
+- **Seeded sims** (good and idle, seeds 1 to 3, the 3-night run): byte for byte the same as 0.364.0, 12 of 12. None of them reaches floor 10.
+- **Measured** (`test/scripts/bellbythu.py`, seeded good bots Monday to Thursday, seeds 1 to 18): by Thursday 6 of 18 (8 of 18 at 1.0 and
+  at 0.8 earlier today). 10 of 18 seeds reach him (11 fights, 6 won; the wins last 19 to 68 s, three of them under C8's 40 s); the other 8 never
+  reach floor 10 by Thursday. The change in his own numbers is smaller than the dice between runs: the fights roll differently once
+  any number moves. **For Paweł:** as said before, he is not what holds the bots back; reaching floor 10 is. Playtests will say whether a
+  player feels the 15%.
+
 ## 0.364.0 (2026-12-20)
 
 The browser checks in Firefox (#506). No change to the game's code: the seeded sims are the same by construction.

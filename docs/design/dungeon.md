@@ -177,6 +177,8 @@ rules in the page), `python3 test/scripts/backstabvideo.py` (a review video with
 **Bosses** rotate per checkpoint floor: floor 5 the Gaoler, 10 the Bellringer, 15 the Inquisitor, then around
 again with floor scaling. Each has its own telegraphed move: a cast bar at the top centre and the skills
 that answer it pulsing red. The floor map names the boss in the margin note of the boss floor's path.
+A boss can carry its own HP and attack factor on top of the floor scaling (`BOSS_TUNE`, 0.361.0): the Bellringer is at 85% of both
+(Paweł, 2026-12-20; measured in the 0.365.0 CHANGELOG entry).
 
 | Boss (HP / attack at floor 1 scale) | Move | Answer |
 |---|---|---|
