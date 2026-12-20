@@ -80,7 +80,9 @@ async def main():
         await pg.mouse.click(*spot); await pg.wait_for_timeout(400); await shot('6_plan')
         await pg.mouse.click(200, 400); await pg.wait_for_timeout(300)
         check(await pg.evaluate("()=>document.getElementById('planArea').style.display") == 'block', 'a click on the sheet keeps it open')
-        await pg.mouse.click(2 * (8 + 196 - 11), 2 * (34 + 4 + 8 + 6)); await pg.wait_for_timeout(300)
+        cb = next((q for q in (await pg.evaluate("()=>window.__lootnight.planHits || []")) if q['act'] == 'planClose'), None)   # the sweep (#505): its own box, wherever the sheet draws it
+        if cb: await pg.mouse.click(2 * (cb['x'] + cb['w'] / 2), 2 * (cb['y'] + cb['h'] / 2))
+        await pg.wait_for_timeout(300)
         check(await pg.evaluate("()=>document.getElementById('planArea').style.display") == 'none', 'the close box closes it')
         await pg.mouse.click(*spot); await pg.wait_for_timeout(600); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)   # past the 0.35 s Esc guard (T6)
         check(await pg.evaluate("()=>document.getElementById('planArea').style.display") == 'none' and not await ev("g.paused"), 'Esc closes it (and does not pause)')

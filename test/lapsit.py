@@ -21,7 +21,11 @@ async def main():
         async def shot(name, wait=400, clip=None):
             await pg.wait_for_timeout(wait); path = f'test/shots/lapsit_{name}.png'; await pg.screenshot(path=path, clip=clip); shots.append((name, path))
         async def click_hit(act, arg):
-            h = next((h for h in await pg.evaluate("()=>window.__lootnight.herHits") if h['act'] == act and h['arg'] == arg), None)
+            h = None
+            for _ in range(30):
+                h = next((h for h in await pg.evaluate("()=>window.__lootnight.herHits") if h['act'] == act and h['arg'] == arg), None)
+                if h: break
+                await pg.wait_for_timeout(100)
             if not h: return False
             await pg.mouse.click(h['x'] * 2 + h['w'], h['y'] * 2 + h['h']); await pg.wait_for_timeout(300); return True
         await pg.add_init_script('window.__lnDay = 5'); await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(500)
@@ -38,7 +42,11 @@ async def main():
         await ev("n.floorLoot.push({ entry: { kind: 'item', item: { rarity: 'rare' } }, x: 0, y: 0 }); g.timeScale = 1; 0"); await pg.wait_for_timeout(150)
         check(await ev("n.lapSay && n.lapSay.text") == 'ooh, shiny', '"ooh, shiny" on a rare drop')
         await ev("n.floorLoot.pop(); g.timeScale = 0.05; 0"); await shot('2_shiny', 300)
-        await ev("g.timeScale = 1; n.visit.chat.t = 0.05; 0"); await pg.wait_for_timeout(300)
+        await ev("g.timeScale = 1; 0")
+        for _ in range(60):   # her question types in first (0.264.0): her timer starts at its last letter
+            if await ev("!!(L.herDialog() && L.herDialog().pills)"): break
+            await pg.wait_for_timeout(100)
+        await ev("n.visit.chat.t = 0.05; 0"); await pg.wait_for_timeout(300)
         check(await ev("n.lapMouse > 0 && n.visit.chat.mouse"), 'ignored: she has the mouse')
         await ev("g.timeScale = 0.05; 0"); await shot('3_mouse', 300)
         check(await click_hit('lapSitAnswer', '0'), 'answer her')

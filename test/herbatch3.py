@@ -79,7 +79,10 @@ async def lapsit(pg, ev, k, sheet):
             m = np.zeros((360, 640), bool); h, w = spr.shape[:2]; m[y:y + h, x:x + w] = spr[..., 3] >= 128
             check(not (bad & m).any(), f'x{k} lap {face}: its pixels flat {k}x{k} blocks')
         sheet.append((f'lap_{face}', back))
-    spr = sprite(f'{H}her_lap_back.png'); same, vis = match(grid, spr, 0, 0)
+    spr = sprite(f'{H}her_lap_back.png').copy()
+    for bx in (await ev("window.__lootnight.askBlock || []")):   # #378: her question sits in the dialogue window at bottom center, over her back (intended, dialogue.md 2b)
+        spr[max(0, bx['y']):bx['y'] + bx['h'] + 2, max(0, bx['x']):bx['x'] + bx['w'] + 2, 3] = 0
+    same, vis = match(grid, spr, 0, 0)
     if REL: check(same < vis * 0.05, f'x{k} lap back: the release shows the code-drawn back of her head ({same} of {vis} px)')
     else:
         check(same > vis * 0.9, f'x{k} lap back: her_lap_back.png 1:1 over the battle ({same} of {vis} px)')

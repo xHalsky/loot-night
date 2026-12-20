@@ -1522,7 +1522,7 @@ function drawPlanScreen() {
   const now = performance.now(); if (now - planAt < 250) return; planAt = now;
   const f = planFrame.getContext('2d')!; f.drawImage(herCanvas, 0, 0); f.drawImage(rsCanvas, 148, 0);   // her panel and the right screen (the game screen is in it)
   const r = PK.plan(planFrame, owns('mirror') ? PLAN_MIRROR : PLAN, now / 1000);   // the hall mirror on it once you buy it (#77)
-  planCtx.drawImage(r.canvas, 0, 0); planHits = r.hits;
+  planCtx.drawImage(r.canvas, 0, 0); planHits = r.hits; (window as unknown as { __lootnight: { planHits?: unknown } }).__lootnight.planHits = planHits;   // for the tests (the sweep, #505)
 }
 const planXY = (ev: PointerEvent) => canvasXY(planCanvas, ev);
 const planHitAt = (ev: PointerEvent) => { const [x, y] = planXY(ev); return planHits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) ?? null; };

@@ -50,8 +50,8 @@ async def main():
             o = Image.new('RGB', (334 * 4 + 12, 232), (10, 8, 14))
             for i, im in enumerate(ims): o.paste(im, (i * 338, 0))
             o.save(f'test/shots/juice_{name}.png')
-        KEYS = {'knight': '123', 'rogue': 'zxc', 'mage': 'qwe', 'healer': 'asd'}
-        for name, hid, slot in (('taunt', 'knight', 1), ('bash', 'knight', 2), ('backstab', 'rogue', 1), ('smoke', 'rogue', 2), ('fire', 'mage', 1), ('frost', 'mage', 2), ('mend', 'healer', 1), ('ward', 'healer', 2), ('cataclysm', 'mage', 3), ('laststand', 'knight', 3), ('heist', 'rogue', 3), ('miracle', 'healer', 3)):
+        KEYS = {'knight': '123', 'rogue': 'qwe', 'mage': 'asd', 'healer': 'zxc'}   # data/heroes.ts HOTKEYS (#218)
+        for name, hid, slot in (('bash', 'knight', 1), ('taunt', 'knight', 2), ('backstab', 'rogue', 1), ('smoke', 'rogue', 2), ('fire', 'mage', 1), ('frost', 'mage', 2), ('mend', 'healer', 1), ('ward', 'healer', 2), ('cataclysm', 'mage', 3), ('laststand', 'knight', 3), ('heist', 'rogue', 3), ('miracle', 'healer', 3)):
             before = await ev("n.juice.filter(j => j.kind === 'cast' || j.kind === 'ult').length")
             await burst(name, KEYS[hid][slot - 1])
             st = await ev(f"[g.heroes.find(h => h.id === '{hid}').cd.map(x => +x.toFixed(1)), n.phase, n.action, n.toasts.slice(-2).map(t => t.text)]")
