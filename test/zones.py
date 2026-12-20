@@ -112,9 +112,10 @@ async def main():
         check(not any(nm in alltext for nm in NAMES), 'no hero named in the cards')
         # a second swap across zones: the Pointer does not come back
         await pg.mouse.move(5, 5); await pg.wait_for_timeout(300)
+        o0 = (await ev("g.heroes.map(h => h.id).join(',')")).split(','); want = ','.join([o0[2], o0[1], o0[0], o0[3]])   # spots 1 and 3 trade, whatever the order now
         await pg.mouse.move(*bar(0)); await pg.mouse.down(); await pg.mouse.move(*at(120, 219), steps=6); await pg.mouse.move(*bar(2), steps=8); await pg.mouse.up()
         await pg.wait_for_timeout(1500)
-        check(await ev("g.heroes.map(h => h.id).join(',')") == 'mage,healer,knight,rogue' and not await ev("(L.tut.cur() || {}).id === 'zone'"), 'a second swap across zones: no step again')
+        check(await ev("g.heroes.map(h => h.id).join(',')") == want and not await ev("(L.tut.cur() || {}).id === 'zone'"), 'a second swap across zones: no step again')
         # a downed hero: his mark goes grey
         await ev("const h = g.heroes[3]; h.hp = 0; h.downed = true; 0"); await pg.wait_for_timeout(800)
         await pg.screenshot(path=f'test/shots/zones_x{K}_6_bar_downed.png', clip=clip)

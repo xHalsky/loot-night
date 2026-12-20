@@ -147,10 +147,12 @@ async def main():
         await ev("L.tut.pin('gear', 'stillgear'); 0"); await pg.wait_for_timeout(500)
         print('scene B: gear pinned:', await ev("(L.tut.cur()||{}).id"), 'target', await ev("JSON.stringify(L.tut.rect())"))
         live = await hits(ev, 'rpg'); panel = await hits(ev, 'sp'); desk = await hits(ev, 'desk'); her = await hits(ev, 'her')
+        # a hero tab that is not lit: the random item may fit another hero, whose tab is then the step's other target (the drag variant)
+        offTab = await ev("(()=>{const c=L.tut.cur(), w=c && c.slots && c.slots.hero, i=g.heroes.findIndex(h=>h.name===w); return String([1,2,3,0].find(k=>k!==i && k!==n.heroTab))})()")
         pts = [('monitor: a skill slot', 'rpg', pick(live, lambda h: h.get('act') == 'ability')),
                ('monitor: a party card', 'rpg', pick(live, lambda h: h.get('act') == 'heroTab' and h.get('arg') == '1')),
                ('panel: the other bag item', 'sp', pick(panel, lambda h: h.get('act') == 'bagCell' and h.get('arg') == 'stillgear2')),
-               ('panel: a hero tab', 'sp', pick(panel, lambda h: h.get('act') == 'heroTab' and h.get('arg') == '1')),
+               ('panel: a hero tab', 'sp', pick(panel, lambda h: h.get('act') == 'heroTab' and h.get('arg') == offTab)),
                ('desk: the clock', 'desk', pick(desk, lambda h: h.get('tip') == 'clock')),
                ('taskbar: Excel (tab)', 'desk', pick(desk, lambda h: h.get('act') == 'showExcel')),
                ('her panel: Noise', 'her', pick(her, lambda h: h.get('tip') == 'noise'))]
