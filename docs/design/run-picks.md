@@ -563,6 +563,20 @@ as the brief asked.)
 - **Measured Blows and Rally Cry** need a number or a rewrite from the design chat (Measured Blows' share is already the whole Slash).
 - **The Inquisitor can't judge anything in week one** (RP12): Confession and Pyre are his, judged on the other two.
 
+### Shield Throw back, 0.359.0 (#503)
+
+**Paweł decided** (housekeeping, 2026-12-20, answering #494's dead pick): Shield Throw returns as Dutch's Bash card, "Bash also hits
+the last enemy in line. Both are Staggered." (`fx` `bashLastInLine`, skill 1). RP10 cut it because Bash was then a rare cast; since
+B1 (#492) Bash is skill 1, cast every few seconds. The last enemy in line (the one furthest back, standing in its place) gets the whole
+Bash: the hit, the Stagger, the stun, a broken shield, a stopped Smash. Dutch's Tuesday pool is 2 again, so every pair fills
+`RP_MAX` after the loud cap and no pick opens empty (`test/picks.ts`, the pair check; #494's known case gone).
+The paired bench (`test/scripts/cardbench.ts`, the same runs with and without it): clear time -6.5% over 180 runs (-8.2% over 60),
+damage taken -7.9%, healing -8.2%; at the frontier (600 runs, 3 floors over) wipes -8.3% (408 to 374); a boss from full health:
+the fight -1.4% (well under the 25% ceiling), damage taken -4.4%. **Flag:** on its own measure (clear time) it sits at the band's
+low edge (8 to 20%) and a rule card has no number to raise; RP10's bench had it at +4.8%, "low".
+**Build call:** the card bot takes it right after Rally Cry. Seeded sims byte for byte the same (cards are Thursday's, O4; the 3-night
+run stops on Wednesday).
+
 ### RP14, 0.317.0 (#441): the pick log
 
 The playtest log (`systems/plog.ts`, Export log in pause) gets one line per offer when its run ends: `rp_offer_end` with `offer` (its

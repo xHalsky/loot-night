@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.359.0 (2026-12-20)
+
+Shield Throw is back as Dutch's Bash card (#503, fixes #494). **Paweł decided** (housekeeping, 2026-12-20): "Bash also hits the last
+enemy in line. Both are Staggered." The last enemy gets the whole Bash (hit, Stagger, stun, shield break, a stopped Smash). Dutch's
+Tuesday pool is 2 again, so no pick opens empty after the loud cap (#494's dead pick). Bench (paired): clear time -6.5% over 180 runs,
+damage taken -7.9%, frontier wipes -8.3% over 600, a boss fight -1.4%. **Flag:** at the band's low edge on clear time (8 to 20%), and a
+rule card has no number to raise. **Build call:** the card bot takes it after Rally Cry. Seeded sims byte for byte the same (cards are
+Thursday's). Still: the card fits at x2 and x3. Found on the way (noted on #505): `test/scripts/rp_stills.py` still opens the cards on
+Tuesday, so it fails on 0.357.0 too.
+
 ## 0.358.0 (2026-12-20)
 
 A wipe keeps the worn gear, loses the bag (#504). **Paweł decided** (housekeeping, 2026-12-20, for the greedy spiral #442): keep a
