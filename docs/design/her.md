@@ -472,8 +472,9 @@ of `tease_stretch`; looked at for `TEASE_LOOK_SEC`, D2 (jumped into the doorway,
 one a night (`n.fake`); A spent at the lean's start, B when sent, D at the escalation; no dice (each the first moment it fits); no cost
 beyond the built moment's. Only with every one of its pictures loaded (the browser says, `setFakeArt`): the sims and a release carry
 none, so they never meet one and the built moment plays as before. No Gallery (2026-11-20), so nothing unlocks. Her sprites in her 24
-(`tools/art/fakeout_pass.py`); A2's tube top is white (her 24 have no pink; snapped, it went to a skin tone and A2 read as topless).
-B's photo has its own 24 plus her face's colours (35, Paweł 12:08: her blush). Accepted losses on A's night: no couch stages and no
+(`tools/art/fakeout_pass.py`); A2's tube top is flat rose, her panel's pink, the one colour added to her 24 for it (her 24 have no pink; snapped, it went to a
+skin tone and A2 read as topless; Paweł 12:22). B and its bubble picture: their own 24, and her face's skin in 48 colours of its own (Paweł
+12:08 and 12:22: her blush), the bubble's face unlevelled. Accepted losses on A's night: no couch stages and no
 tell (the built tell is in the white tee and would give it away). Rejected: a skin-tone outfit, the bath or a shower silhouette.
 
 **Her hallway sprites** (0.241.0, #342). Through the peek's gap, in playtest builds: `hallway_far` (79 px, where the code-drawn her

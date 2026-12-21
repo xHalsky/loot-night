@@ -2,8 +2,8 @@
 """The fakeouts' pictures (#527; claude/loot-night-fakeouts.md §3 revised, §4, §5c): Paweł's six AI placeholders to game sprites.
 Every output is an AI placeholder listed in AI_PLACEHOLDERS (src/config/placeholders.ts); never run on his final art.
 
-  A1, A2 (the lean at the couch, green screen with the couch drawn in; A2's pink tube top recoloured white, her 24 having no
-    pink): keyed by colour (the green, then the couch's own pixels
+  A1, A2 (the lean at the couch, green screen with the couch drawn in; A2's tube top flat rose, her panel's pink, added to her 24 for
+    it alone, Paweł 2026-12-21 12:22): keyed by colour (the green, then the couch's own pixels
     above its top edge, the bowl kept), cut at the couch back's top edge like the built couch frames (her_lean_pass.py). Sized by the
     built couch measure, her hair mass 22 px wide (A1's is 520 src px); A2 at A1's factor (the two share one couch in the source), so
     she doesn't change size between them. The focus is A1 at 2.4 x (the lean pass's focus lens). The anchor row (LEAN_ANCHOR 'couch')
@@ -14,9 +14,9 @@ Every output is an AI placeholder listed in AI_PLACEHOLDERS (src/config/placehol
   D2 (the jump, green): the doorway sprites' standing measure, 148 px from the top of her hair to the sole of the foot she stands on,
     that sole on the feet line (row 154) and its centre on the feet column. Its canvas is wider than 106 (her arms reach past the
     doorway): the printout gives its width and feet column.
-  B, B_preview (the photo and its bubble picture): B through selfie_pass's steps (3:4, 180 x 240, 24 colours from the picture), plus
-    up to 20 colours from her face in the two pictures (Paweł: her blush didn't read in 24; this photo only); B_preview scaled whole to
-    54 px tall, the columns the ratio leaves over trimmed evenly from both sides (never her face), 74 x 54; the two share one set.
+  B, B_preview (the photo and its bubble picture): B through selfie_pass's steps (3:4, 180 x 240, 24 colours from the picture);
+    B_preview scaled whole to 54 px tall, the columns the ratio leaves over trimmed evenly from both sides (never her face), 74 x 54,
+    in the photo's 24. Her face's skin in each gets FACE_COLOURS of its own (Paweł: her blush didn't read in 24; this photo only).
 Her sprites (A, D) snap to her shared 24 colours (docs/design/her-sprites-palette.json; a flat tone or a 50% checker between two closer
 than 22 in Lab), 1-bit alpha.
    python3 tools/art/fakeout_pass.py <folder with A1.jpg A2.jpg B.jpg B_preview.jpg D1.jpg D2.jpg>"""
@@ -31,6 +31,7 @@ from selfie_pass import crop_3_4
 
 HER = os.path.join(ROOT, 'src/assets/her/placeholder'); SCN = os.path.join(ROOT, 'src/assets/scenes/placeholder')
 A_HAIR, A_F = 520, 22 / 520            # A1's hair mass (src px) and the couch measure
+A2_TOP = (0xee, 0x66, 0x88)   # A2's tube top: rose, her panel's pink (render/page/her.js PC98[5]), the one colour added to her 24 for it
 A_CUT = {'A1': 1860, 'A2': 1918}       # the couch back's top edge under her (A1: her shoulders go behind it; A2: under her forearms)
 A_BOWL = {'A1': [(1260, 1320, 1612, 1525), (1260, 1525, 1556, 1610)], 'A2': [(1285, 1715, 1625, 1925)]}   # the bowl, kept whole
 DW, DH, FEET_ROW, TALL = 106, 159, 154, 148
@@ -39,8 +40,8 @@ DW, DH, FEET_ROW, TALL = 106, 159, 154, 148
 D2_EYES, D1_EYES, PEEK_DROP = ((787, 540), (885, 502)), ((357, 297), (413, 240)), 8
 
 
-def her_palette():
-    hexes = json.load(open(os.path.join(ROOT, 'docs/design/her-sprites-palette.json')))
+def her_palette(extra=()):
+    hexes = json.load(open(os.path.join(ROOT, 'docs/design/her-sprites-palette.json'))) + ['#%02x%02x%02x' % c for c in extra]
     PAL = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in hexes], float); K = len(PAL); lab = to_lab(PAL)
     cands = [(i, i) for i in range(K)] + [(i, j) for i, j in itertools.combinations(range(K), 2) if np.linalg.norm(lab[i] - lab[j]) <= 22]
     cl = np.array([(lab[i] + lab[j]) / 2 for i, j in cands]); pen = np.array([0 if i == j else 6.0 for i, j in cands])
@@ -76,11 +77,10 @@ def despill(a):
 def couch_cut(src, name):
     a = np.asarray(Image.open(os.path.join(src, name + '.jpg')).convert('RGB')).astype(np.float32)
     alpha, green, dark, skin, sat, mx = classes(a)
-    if name == 'A2':   # her 24 colours have no pink (the nearest is 50 Lab away): the tube top turns white, as D2's (shading kept)
+    if name == 'A2':   # Paweł 12:22: the tube top in her pink, rose from her panel's 16 (her 24 have no pink), one flat colour (the outline stays)
         r, g, b = a[..., 0], a[..., 1], a[..., 2]; top = (r > g + 60) & (b > g + 20) & (sat > 0.4)
         top = ndimage.binary_closing(top, iterations=2) & ~dark
-        lum = (0.3 * r + 0.59 * g + 0.11 * b); v = np.clip(236 + (lum - lum[top].mean()) * 1.4, 150, 246)
-        a = a.copy(); a[top] = np.stack([v[top], v[top] + 1, v[top] + 4], -1)
+        a = a.copy(); a[top] = A2_TOP
     h, w = alpha.shape; cut = A_CUT[name]
     bowl = np.zeros((h, w), bool)
     for x0, y0, x1, y1 in A_BOWL[name]: bowl[y0:y1, x0:x1] = True
@@ -107,7 +107,7 @@ def a_pass(src, pal):
         for oid, m in outs:
             f = A_F * m
             rgb, al = resize(rgba[y0:cut, x0:x1 + 1], f)
-            img = her_snap(rgb, al, pal)
+            img = her_snap(rgb, al, her_palette([A2_TOP]) if name == 'A2' else pal)
             Image.fromarray(img).save(os.path.join(HER, oid + '.png'))
             # the anchor: the column of her centre (her hair's middle in A1, her chin in A2: the source's centre column) and the cut row
             col = round((832 - x0) * f); row = img.shape[0]
@@ -159,8 +159,22 @@ def d_pass(src, pal):
     print(f'her_fake_peek.png {DW} x {DH} (her {w} x {h} at {ox}, {oy})  CUT_COL {cut}  factor {f1:.4f}')
 
 
-B_FACE, PV_FACE = (64, 30, 114, 90), (14, 0, 62, 42)   # her face in the 180 x 240 photo and in the 74 x 54 bubble picture
-B_FACE_EXTRA = 10   # Paweł 2026-12-21 12:08: her blush didn't read in 24; this one photo gets her face's own colours on top (both pictures share the set)
+B_FACE, PV_FACE = (62, 28, 118, 92), (12, 0, 64, 44)   # her face in the 180 x 240 photo and in the 74 x 54 bubble picture
+FACE_COLOURS = 48   # Paweł 2026-12-21 12:08 and 12:22: her blush didn't read in 24; her face (its skin only, not her hair) gets its own
+
+
+def face_pass(img, snapped, box):
+    """Her face's skin pixels in an ellipse in `box` from the levelled picture, in FACE_COLOURS of their own (flat, median cut), over the
+    24-colour picture; her hair, the background and everything else keep the 24."""
+    x0, y0, x1, y1 = box; face = img.crop(box)
+    q = np.asarray(face.quantize(colors=FACE_COLOURS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB'))
+    src = np.asarray(face).astype(int); out = np.asarray(snapped).copy()
+    h, w = q.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]
+    ell = ((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2 <= 1
+    skin = (src[..., 0] > 110) & (src[..., 0] > src[..., 2] + 25) & (src[..., 0] >= src[..., 1])
+    m = ell & skin
+    out[y0:y1, x0:x1][m] = q[m]
+    return Image.fromarray(out)
 
 
 def b_pass(src):
@@ -170,16 +184,13 @@ def b_pass(src):
     pv = Image.open(os.path.join(src, 'B_preview.jpg')).convert('RGB')
     w = round(pv.width * 54 / pv.height)
     pv = pv.resize((w * 4, 54 * 4), Image.LANCZOS).resize((w, 54), Image.BOX)
-    l = (w - 74) // 2; pv = pv.crop((l, 0, l + 74, 54))
-    pv = levels(pv, gamma=0.8, sat=1.15)
-    pal = list(adaptive_palette(im, 24))
-    lab = lambda h: to_lab(np.array([[int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)]], float))[0]
-    for extra in list(adaptive_palette(im.crop(B_FACE), B_FACE_EXTRA)) + list(adaptive_palette(pv.crop(PV_FACE), B_FACE_EXTRA)):
-        if all(np.linalg.norm(lab(extra) - lab(h)) > 4 for h in pal): pal.append(extra)
-    snap(im, pal, keep=None).save(os.path.join(SCN, 'selfie_fake_couch.png'))
-    snap(pv, pal, keep=None).save(os.path.join(SCN, 'selfie_fake_couch_preview.png'))
-    n = len(set(Image.open(os.path.join(SCN, 'selfie_fake_couch.png')).getdata()) | set(Image.open(os.path.join(SCN, 'selfie_fake_couch_preview.png')).getdata()))
-    print('selfie_fake_couch.png 180 x 240; selfie_fake_couch_preview.png 74 x 54 (scaled to', w, 'x 54, trimmed', l, 'and', w - 74 - l, ');', len(pal), 'colours offered,', n, 'used')
+    l = (w - 74) // 2; pv0 = pv.crop((l, 0, l + 74, 54))
+    pv = levels(pv0, gamma=0.8, sat=1.15)
+    pal = adaptive_palette(im, 24)
+    face_pass(im, snap(im, pal, keep=24), B_FACE).save(os.path.join(SCN, 'selfie_fake_couch.png'))
+    face_pass(pv0, snap(pv, pal, keep=24), PV_FACE).save(os.path.join(SCN, 'selfie_fake_couch_preview.png'))   # the bubble's face unlevelled: at 74 x 54 the levels step takes its blush
+    n = [len(set(Image.open(os.path.join(SCN, f)).convert('RGB').getdata())) for f in ('selfie_fake_couch.png', 'selfie_fake_couch_preview.png')]
+    print('selfie_fake_couch.png 180 x 240,', n[0], 'colours; selfie_fake_couch_preview.png 74 x 54 (scaled to', w, 'x 54, trimmed', l, 'and', w - 74 - l, '),', n[1], 'colours')
 
 
 if __name__ == '__main__':
