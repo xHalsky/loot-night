@@ -487,6 +487,14 @@ export const T = {
   // the Knight's cliff (#377, claude/loot-night-knight-cliff.md): K1, enemies spread their hits for SPREAD_SEC after a hero is downed or
   // starts hanging on: every normal melee hit picks among the living heroes with equal weight (SPREAD_FIRST_TWO: the first two only)
   SPREAD_SEC: 4, SPREAD_FIRST_TWO: false,
+  // K2, Hanging on: the first normal hit in an encounter that would down a hero leaves him at HANG_HP with HANG_HITS pips; each normal
+  // hit then breaks a pip instead of taking HP, one with none left downs him; he deals and heals HANG_OUT_MULT; healed to HANG_EXIT_FRAC of
+  // his max HP he's out (no pips back, the charge stays spent). The heavy moves (Smash, EXECUTE, the Abbot) skip it and ignore pips.
+  HANG_ON: true, HANG_HP: 1, HANG_HITS: 2, HANG_OUT_MULT: 0.7, HANG_EXIT_FRAC: 0.25,   // HANG_ON: false only to measure K1 alone
+  // K3, help him up: a click on a kneeling hero, the nearest living hero by spot lifts him in LIFT_SEC (no casts, no autocast, no attacks
+  // for him meanwhile; his cooldowns run); back at LIFT_HP_FRAC; LIFT_USES a fight for the party. A downed or moved helper, or a revive
+  // another way, stops it and the use isn't spent.
+  LIFT_SEC: 2.0, LIFT_HP_FRAC: 0.25, LIFT_USES: 1,
   RULE_HOLD_ARMOR: 0.3, RULE_THORNS: 0.3, RULE_CONCUSSION: 2,
   RULE_SHIV: 0.3, RULE_CHOKE_DPS: 0.25,
   RULE_WILDFIRE: 0.3, RULE_WILDFIRE_SEC: 3, RULE_INFERNO_DMG: 0.4, RULE_INFERNO_CD: 3, RULE_LINGER: 2, RULE_SHATTER: 4,
@@ -922,7 +930,7 @@ export const T = {
   MUSIC_DUCK_SEC: 0.35,           // ...and comes back over this
   // the hit feel (#192), drawn only (render/liveRpg.ts): how long each moment shows, the screen's shake (grid px) and the
   // hit-stop (the picture holds still for an instant) by kind
-  JUICE_SEC: { heavy: 0.8, hit: 0.32, crit: 0.45, hurt: 0.32, cast: 1.1, ult: 1.6, heal: 0.3, stab: 0.4, exec: 0.6 } as Record<string, number>,   // cast: its name and (buffs, heals) its icon rising (#193)
+  JUICE_SEC: { heavy: 0.8, hit: 0.32, crit: 0.45, hurt: 0.32, cast: 1.1, ult: 1.6, heal: 0.3, stab: 0.4, exec: 0.6, pip: 0.35 } as Record<string, number>,   // cast: its name and (buffs, heals) its icon rising (#193)
   VFX_SEC: { slash: 0.35, bolt: 0.35, smite: 0.45, bash: 0.75, backstab: 0.55, stab1: 0.4, stab2: 0.5, exec: 0.6, fire: 1.0, frost: 0.95, heal: 1.0 } as Record<string, number>,   // a skill's effect, drawn only (#193)
   SHAKE_PX: { hit: 0, crit: 1.5, hurt: 0.7, cast: 2, ult: 4, stab: 2, exec: 3 } as Record<string, number>,
   SHAKE_SEC: 0.22,

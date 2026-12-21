@@ -34,7 +34,7 @@ import { musicOn, toggleMusic, wipePrefs, pointerPref, togglePointerPref, launch
 import { nightHeld, nudgeLetsGo, nudgeAge, letsGoHint } from './ui/hold';
 import * as hold from './ui/hold';
 import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS, heroRole } from './data/heroes';
-import { queueAbility, abilityUnlocked, abilitiesLocked, smashAnswer } from './systems/battle';
+import { queueAbility, abilityUnlocked, abilitiesLocked, smashAnswer, startLift } from './systems/battle';
 import { ptrInit, ptrTick, ptrRefused, ptrInfo, ptrModeChanged, ptrSheet, ptrSprite, type PtrZone, type PtrBase } from './ui/pointer';
 import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem, discardItem, discardYes, discardKeep } from './systems/bag';
 import { skipDrop, rollBattleDrops, genItem, itemEntry, mapEntry, toggleLock, isLocked, takeDrop, lootSpace } from './systems/loot';
@@ -850,7 +850,7 @@ document.addEventListener('pointerup', ev => {
     const { key, moved, rect, ring } = inv; inv = null; setPanelPtr({ hold: null });
     const [kind, a, b] = key.split(':');
     let went = false;
-    if (!moved) { if (kind === 'bag') clickBagSlot(a); else if (kind === 'hero') actions.heroTab(a); }
+    if (!moved) { if (kind === 'bag') clickBagSlot(a); else if (kind === 'hero' && !startLift(Number(a))) actions.heroTab(a); }   // K3 (#377): a click on a kneeling hero, while a lift is there, lifts him
     else {
       const [dk, dv] = dropAt(ev).split(':');
       if (kind === 'bag' && dk === 'slot') went = equipItemOn(a, N().heroTab, dv);
@@ -1816,6 +1816,7 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'skill1': return live(h => h.act === 'ability' && h.arg === `${hero('knight')},1`);
     case 'pickPlate': return live(h => h.act === 'rpOpen');   // run picks: the PICK plate
     case 'windupSkill': return live(h => h.act === 'ability' && h.arg === arg) ?? live(h => h.act === 'ability');
+    case 'downedHero': return live(h => h.act === 'hero' && h.arg === String(hero(arg)));   // K3 (#377): the kneeling hero to click
     case 'drop': return live(h => h.act === 'lootTake' && h.arg === arg);
     case 'bagItem': return panel(h => h.act === 'bagCell' && h.arg === arg);
     case 'wearer': {   // #475 (gear's drag variant): the party card of the hero who can wear the item, in the side panel: where it is dropped

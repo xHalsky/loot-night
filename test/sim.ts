@@ -1,6 +1,6 @@
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { plogText, LOG } from '../src/systems/plog';
-import { queueAbility, abilityUnlocked, betweenFights, BATTLE_STATS } from '../src/systems/battle';
+import { queueAbility, abilityUnlocked, betweenFights, BATTLE_STATS, liftable, liftHelper, startLift, smashAnswer } from '../src/systems/battle';
 import { canWear } from '../src/systems/gear';
 import { swapHeroes, zoneOf } from '../src/systems/positions';
 import { buyNode, nodeState, owns } from '../src/systems/tree';
@@ -246,16 +246,28 @@ S.g.day = Number(process.env.DAY ?? 0);   // the week (#56): DAY=n starts on tha
 // The Knight tracker (#377's K1 and K2, rebuilt for B1 #492; counting only: it reads the state, draws no dice). Per encounter: a boss
 // fight or not, the floor, whether Taunt was up at any time, the first hero down, and whether the party still cleared it after that.
 const KTRACK = !!process.env.KTRACK;
-const kenc: { boss: boolean; floor: number; taunt: boolean; first: string | null; cleared: boolean }[] = [];
-let kCur: { key: string; boss: boolean; floor: number; taunt: boolean; first: string | null; down: Set<string> } | null = null;
+type KHang = { hero: string; sec: number; end: 'down' | 'healed' | 'won' | 'wipe' };
+type KLift = { hero: string; done: boolean; cleared: boolean; held: number };
+const kenc: { boss: boolean; floor: number; taunt: boolean; first: string | null; cleared: boolean; hang?: KHang[]; lift?: KLift[] }[] = [];
+let kCur: { key: string; boss: boolean; floor: number; taunt: boolean; first: string | null; down: Set<string>; hangAt: Record<string, number>; hang: KHang[]; lift: KLift[]; liftCur?: KLift & { down: string } } | null = null;
 function kTrack() {
   const n = N(), inFight = n.location === 'dungeon' && n.phase === 'battle' && n.enemies.length > 0;
   if (inFight) {   // an encounter: one stretch of battle (adds summoned mid-fight stay in it)
-    if (!kCur) kCur = { key: '', boss: n.enemies.some(e => !!ENEMY_DEF_BOSS(e.defId)), floor: n.floor, taunt: false, first: null, down: new Set(S.g.heroes.filter(h => h.downed).map(h => h.id)) };
+    if (!kCur) kCur = { key: '', boss: n.enemies.some(e => !!ENEMY_DEF_BOSS(e.defId)), floor: n.floor, taunt: false, first: null, down: new Set(S.g.heroes.filter(h => h.downed).map(h => h.id)), hangAt: {}, hang: [], lift: [] };
+    for (const h of S.g.heroes) {   // K2 (#377): Hanging on, from entering it to being downed or healed out
+      if (h.hang && kCur.hangAt[h.id] == null) kCur.hangAt[h.id] = n.threat;
+      else if (!h.hang && kCur.hangAt[h.id] != null) { kCur.hang.push({ hero: h.id, sec: n.threat - kCur.hangAt[h.id], end: h.downed ? 'down' : 'healed' }); delete kCur.hangAt[h.id]; }
+    }
+    if (n.lift) { if (!kCur.liftCur) kCur.liftCur = { hero: n.lift.down, down: n.lift.down, done: false, cleared: false, held: 0 }; kCur.liftCur.held = n.lift.t; }   // K3: a lift, the helper's held seconds
+    else if (kCur.liftCur) { const L = kCur.liftCur; L.done = !S.g.heroes.find(h => h.id === L.down)?.downed; kCur.lift.push({ hero: L.hero, done: L.done, cleared: false, held: L.held }); kCur.liftCur = undefined; }
     if (n.taunt > 0) kCur.taunt = true;
     for (const h of S.g.heroes) if (h.downed && !kCur.down.has(h.id)) { kCur.down.add(h.id); if (!kCur.first) kCur.first = h.id; }
   } else if (kCur) {
-    kenc.push({ boss: kCur.boss, floor: kCur.floor, taunt: kCur.taunt, first: kCur.first, cleared: !n.fallen && !S.g.heroes.every(h => h.downed) });
+    const cleared = !n.fallen && !S.g.heroes.every(h => h.downed);
+    for (const id in kCur.hangAt) kCur.hang.push({ hero: id, sec: n.threat - kCur.hangAt[id], end: cleared ? 'won' : 'wipe' });
+    if (kCur.liftCur) { const L = kCur.liftCur; kCur.lift.push({ hero: L.hero, done: false, cleared: false, held: L.held }); }   // the fight ended mid-lift: not finished
+    for (const l of kCur.lift) l.cleared = l.done && cleared;
+    kenc.push({ boss: kCur.boss, floor: kCur.floor, taunt: kCur.taunt, first: kCur.first, cleared, ...(kCur.hang.length ? { hang: kCur.hang } : {}), ...(kCur.lift.length ? { lift: kCur.lift } : {}) });
     kCur = null;
   }
 }
@@ -455,6 +467,15 @@ while (S.g.screen === 'night' && t < 2000) {
     }
     if (mode === 'good' && n.action === 'none' && n.monitor === 'rpg' && !n.switching) fixLine();
     if (!process.env.NOSKILL) S.g.heroes.forEach((h, i) => { [1, 2, 3].forEach(s => { if (n.action === 'none' && n.monitor === 'rpg' && h.cd[s] <= 0 && abilityUnlocked(h, s) && (s !== 3 || h.ult >= 1) && n.phase === 'battle' && !h.downed && n.enemies.some(e => e.hp > 0)) queueAbility(i, s); }); });
+    // K3 (#377, knight-cliff §6): help him up. The good bot lifts when a hero kneels and a use is there, unless a wind-up is on the bar and
+    // the helper is the one who owns its answer (he'd stop answering it); the greedy bot lifts whenever it can; no-skill and idle never.
+    if (mode === 'good' && !process.env.NOSKILL && n.monitor === 'rpg' && !n.switching && n.location === 'dungeon' && n.phase === 'battle') {
+      const d = S.g.heroes.findIndex(h => liftable(h));
+      if (d >= 0) {
+        const helper = liftHelper(S.g.heroes[d]), w = n.enemies.find(e => e.hp > 0 && (e.wind ?? 0) > 0), ans = w ? smashAnswer(w) : null;
+        if (GREEDY || !(ans && helper && S.g.heroes[ans[0]] === helper)) { startLift(d); }
+      }
+    }
     // a good player heals up between fights (#122): Miracle when someone is down, Mend when someone is under 70%
     if (mode === 'good' && !process.env.NOSKILL && n.action === 'none' && n.monitor === 'rpg' && !n.switching && betweenFights()) {   // NOSKILL=1: a bot that never presses a skill (#189, the early-night report)
       const pi = S.g.heroes.findIndex(h => h.id === 'healer'), p = S.g.heroes[pi];

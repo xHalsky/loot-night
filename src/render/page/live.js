@@ -555,6 +555,11 @@ function liveBattleArea(ctx, vm, t) {
       });
       vm.party.forEach((m, n) => { if (m.fade > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.V[i] *= 1 - m.fade; F.G[i] *= 1 - 0.6 * m.fade; } });   // stepping into the door's dark (#178)
       vm.party.forEach((m, n) => { if (m.eqFlash) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.M[i] = M_LOOT; F.V[i] = Math.max(F.V[i], 0.85); } });   // an upgrade put on (#303): 2 frames of gold
+      vm.party.forEach((m, n) => {   // K2 (#377): hanging on, a crimson edge round his figure
+        if (m.hang == null || m.down) return;
+        const id = n + 1;
+        for (let i = W; i < W * H - W; i++) if (F.T[i] === id && (F.T[i - 1] !== id || F.T[i + 1] !== id || F.T[i - W] !== id || F.T[i + W] !== id)) { F.M[i] = M_DANGER; F.V[i] = Math.max(F.V[i], 0.62); }
+      });
       vm.party.forEach((m, n) => {   // #192: hit, he flashes crimson; casting, he flares
         if (m.hurt > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1 && !F.E[i]) { if (m.hurt > 0.75) { F.M[i] = M_DANGER; F.V[i] = Math.max(F.V[i], 0.75); } else F.V[i] = Math.min(1, F.V[i] + 0.3 * m.hurt); }
         if (m.heal > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { if (m.heal > 0.55) { F.M[i] = M_MOSS; F.V[i] = Math.max(F.V[i], 0.92); F.G[i] = Math.min(1, F.G[i] + 0.6); } else F.V[i] = Math.min(1, F.V[i] + 0.4 * m.heal); }   // healed: a flash of green-white (#193)
@@ -582,6 +587,7 @@ function liveBattleArea(ctx, vm, t) {
   (vm.tags || []).forEach(friendTag);   // between fights, who is who (#249)
   vm.party.forEach((m) => { if (!m.fade) hpBar(m.x, 120, m.down ? 0 : m.hp, false, m.drain); });   // #375: drain, the lost chunk after a heavy hit   // gone through the door: no bar (#178)
   vm.party.forEach((m) => plusRise(m.x, 112, m.plus));   // the save's first upgrade (#303): "+N" over him
+  vm.party.forEach((m) => liftMarks(m, t));   // K3 (#377): help him up: the gold marker, the lift's ring
   vm.enemies.forEach((e) => {
     if (e.dead) return;
     const by = e.barY;
@@ -1436,4 +1442,23 @@ function bsOver(F, bs, t, lights) {
     lights.push({ x: sx - 6, y: sy - 30, r: 46, i: 0.5, c: [1.4, 0.75, 0.45] });   // the ember round him, so he reads in the back lane
   }
   if (bs.mode === 'back' && bs.u > 0.7) bsBlit(F, bsFigure(hx, hy, t), hx, false, (bs.u - 0.7) / 0.3);   // home: dithering back in
+}
+
+// K3 (#377), help him up (placeholder, Paweł redraws): a kneeling hero who can be helped carries a gold marker over him (gold: what you can
+// tap now), a small downward wedge that bobs 1 px; during the lift a ring round him fills clockwise in moon over a dark track.
+function liftMarks(m, t) {
+  if (m.fade || m.hide) return;
+  const cx = Math.round(m.x), cy = CHAR_Y - 20;
+  if (m.liftable) {
+    const y0 = 104 + ((Math.floor(t * 2.5) & 1) ? 1 : 0);
+    for (let r = 0; r < 4; r++) for (let i = -3 + r; i <= 3 - r; i++) putI(cx + i, y0 + r, P.gold);
+    for (let i = -4; i <= 4; i++) { putI(cx + i, y0 - 1, P.void); } putI(cx - 4, y0, P.void); putI(cx + 4, y0, P.void);
+  }
+  if (m.liftK != null) {
+    const R = 13, k = Math.max(0, Math.min(1, m.liftK));
+    for (let a = 0; a < 96; a++) {
+      const th = -Math.PI / 2 + a / 96 * Math.PI * 2, x = Math.round(cx + R * Math.cos(th)), y = Math.round(cy + R * Math.sin(th));
+      putI(x, y, a / 96 < k ? P.moon : P.s2);
+    }
+  }
 }

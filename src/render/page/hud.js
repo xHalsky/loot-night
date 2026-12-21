@@ -422,6 +422,7 @@ function skillBar(st, t) {
       return;
     }
     portrait(hero.id, x, y0 + 3, { selected: sel, downed: hp <= 0 });
+    if (st.hang && st.hang[hero.id]) hangMarks(x, y0 + 3, st.hang[hero.id], t);   // K2 (#377): Hanging on
     // vertical HP tube beside the portrait
     const crit = hp < 0.35, hh = Math.round(21 * clamp(hp));
     for (let j = y0 + 3; j < y0 + 26; j++) for (let i = x + 22; i < x + 26; i++) {
@@ -506,4 +507,19 @@ function itemCell(x, y, it, o = {}) {
   if (it.dim) classDim(x, y, it.dim);   // the selected hero can't wear it (#435): the floor, icon and number go under the void
   if (it.lock) sprite(x + 2, y + s - 7, ['.3.', '3.3', '222', '222']);
   if (o.isNew) { frameI(x - 1, y - 1, s + 2, s + 2, P.pale); frameI(x, y, s, s, P.gold); }   // fresh item: the outline only, no NEW label (#116)
+}
+
+// K2 (#377), Hanging on, on his portrait (placeholder, Paweł redraws): one crimson pip per hit left along the art's foot, a broken one an
+// empty socket (a moon crack across it for 0.3 s after it breaks); the ring pulses crimson, faster with no pips left (the next hit downs him).
+function hangMarks(x, y, hg, t) {
+  if (typeof liveHit === 'function' && hg.tip) liveHit(x + 1, y + 1, 20, 22, '', '', hg.tip);   // its tooltip
+  const fast = hg.pips <= 0, on = Math.floor(t * (fast ? 8 : 3)) & 1;
+  if (on) for (let j = y + 1; j < y + 23; j++) for (let i = x + 1; i < x + 21; i++) if (Math.min(i - x - 1, x + 20 - i, j - y - 1, y + 22 - j) === 0) putI(i, j, P.crimson);
+  const n = hg.max, w = n * 4 - 1, x0 = x + 2 + Math.floor((18 - w) / 2), py = y + 17;
+  for (let k = 0; k < n; k++) {
+    const px = x0 + k * 4, full = k < hg.pips;
+    for (let j = py - 1; j < py + 4; j++) for (let i = px - 1; i < px + 4; i++) putI(i, j, P.void);
+    for (let j = py; j < py + 3; j++) for (let i = px; i < px + 3; i++) putI(i, j, full ? P.crimson : P.s2);
+    if (!full && k === hg.pips && hg.broke != null && hg.broke < 0.3) { putI(px, py, P.moon); putI(px + 1, py + 1, P.moon); putI(px + 2, py + 2, P.moon); putI(px + 2, py, P.moon); putI(px, py + 2, P.moon); }
+  }
 }

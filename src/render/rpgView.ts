@@ -33,7 +33,7 @@ import { SPECIAL_BY_ID } from '../data/affixes';
 import { LEGEND_BY_ID, SET_BY_ID } from '../data/legendaries';
 import { STAT_LABEL } from '../data/items';
 import { maxHp } from '../systems/stats';
-import { abilitiesLocked, abilityUnlocked, skillsOff, slotSocket, bodies, moveOf, betweenFights, partySkill, wardTaken } from '../systems/battle';
+import { abilitiesLocked, abilityUnlocked, skillsOff, slotSocket, bodies, moveOf, betweenFights, partySkill, wardTaken, liftable, lifting } from '../systems/battle';
 import { bossFight } from '../data/bosses';
 import { curioDef, curioBlocked, curioText } from '../systems/curios';
 import { exitPose, enterPose } from '../systems/dungeon';
@@ -620,7 +620,10 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     const dpose = downPose(h.id, h.downed, h.dfx?.fell ?? (h.downed ? 99 : null), h.dfx?.rise ?? null, n.fallen ? n.fallen.t : null, position);
     const ip = idlePose(h.id, position, n.phase === 'walk' && !holding, holding || n.phase === 'loot', !!(n.corpses && n.corpses.length), h.downed || !!h.strike || !!ex || !!en);
     const pf = equipFxOf(g.heroes.indexOf(h));   // the equip payoff (#303): a gold flash, the save's first "+N" over him
-    return { id, x: heroX(position) - fleeRun(), walk: fleeRun() > 0 || undefined, ...(pf ? { eqFlash: pf.flash, plus: pf.plus } : {}), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / (h.swingLen || T.SWING_SEC) : null,
+    const hangPips = h.hang && !h.downed ? h.hang.pips : undefined;   // K2 (#377): the crimson edge while he hangs on
+    const L = n.lift, liftK = L && L.down === h.id ? L.t / T.LIFT_SEC : undefined, liftOk = liftable(h);   // K3: the ring on him, the gold marker
+    const helpDx = L && L.helper === h.id ? Math.sign(S.g.heroes.findIndex(x => x.id === L.down) - S.g.heroes.indexOf(h)) * -6 : 0;   // the helper steps to him (placeholder for kneeling beside him)
+    return { id, hang: hangPips, liftK, liftable: liftOk || undefined, x: heroX(position) - fleeRun() + helpDx, walk: fleeRun() > 0 || undefined, ...(pf ? { eqFlash: pf.flash, plus: pf.plus } : {}), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / (h.swingLen || T.SWING_SEC) : null,
       ...(ip ? ip : {}),
       ...(dpose ? { pose: dpose } : {}),   // a downed hero kneels, a wiped party lies down (D1): where he is in it, or getting up
       ...(dragDx ? { dx: ((ip as { dx?: number } | null)?.dx ?? 0) - dragDx } : {}),   // the Gaoler's turnkeys drag the fallen off (#256)
@@ -747,6 +750,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   });
   juice.casts.forEach(c => { const m = party[c.hero] as Record<string, unknown> | undefined; if (m && c.age < 0.26) { m.cast = 1 - c.age / 0.26; m.castIdx = c.idx; } });   // his flare
   juice.heals.forEach(c => { const m = party[c.hero] as Record<string, unknown> | undefined; if (m) m.heal = Math.max(Number(m.heal ?? 0), 1 - c.k); });   // healed: he flashes (#193)
+  for (const j of N().juice ?? []) if (j.kind === 'pip' && !j.enter && j.t < 0.1) { const m = party[j.hero ?? 0] as Record<string, unknown> | undefined; if (m) m.x = (m.x as number) - 1; }   // K2 (#377): a pip breaks, a 1 px stagger
   juice.hurts.forEach(c => { const m = party[c.hero] as Record<string, unknown> | undefined; if (m && c.k < 0.4) { m.hurt = 1 - c.k / 0.4; m.x = (m.x as number) - Math.round(3 * (1 - c.k / 0.4)); } });   // red, knocked back
   (bar as Record<string, unknown>).press = juice.casts.filter(c => c.slot != null && c.age < 0.34).map(c => ({ hero: c.hero, slot: c.slot, k: c.age / 0.34, ult: c.ult }));
   // the door they came in by (#210, #211): opening as the floor fades in (the great door is open already, from town),
@@ -961,12 +965,14 @@ function goblinView() {
 function barView(heroes: Hero[]) {
   const n = N();
   const hp = [1, 1, 1, 1], cooldown: Record<string, { f: number; s: number | string }> = {}, ult: Record<string, string | { need: number | string }> = {}, autocast: Record<string, boolean> = {}, sockets: Record<string, boolean[]> = {};
+  const hang: Record<string, { pips: number; max: number; broke: number | null; tip: string }> = {};   // K2 (#377)
   const off: Record<string, 'locked' | 'idle'> = {}, between = betweenFights();   // grey and dim (#123): not bought, or between fights a skill that needs an enemy (#122)
   let answer: string | null = null, combo: { key: string; label: string } | null = null;
   const wind = n.enemies.find(e => e.hp > 0 && (e.wind ?? 0) > 0);
   heroes.forEach(h => {
     const pid = PAGE_ID[h.id];
     hp[PAGE_SLOT[pid]] = h.downed ? 0 : h.hp / maxHp(h);
+    if (h.hang && !h.downed) { const hi = S.g.heroes.indexOf(h), j = (n.juice ?? []).filter(x => x.kind === 'pip' && x.hero === hi && !x.enter).pop(); hang[pid] = { pips: h.hang.pips, max: T.HANG_HITS, broke: j ? j.t : null, tip: hangTip(h.hang.pips) }; }   // K2 (#377): the pips on his portrait
     sockets[pid] = [1, 2, 3].map(si => slotSocket(h, si));   // stage layouts §4: a slot not on tonight is an empty socket (O3 hid it)
     if (skillsOff(h)) return;
     KEYS[h.id].forEach((key, k) => {
@@ -996,8 +1002,9 @@ function barView(heroes: Hero[]) {
     else if (!h.downed && d?.rise != null) rise[pid] = d.rise;
     if (h.downed && d?.deny != null && d.key && d.deny < T.DOWN_FX.tip) downTip = { n: gi, lines: downLines(h) };
   });
+  for (const h of heroes) if (lifting(h)) for (const key of KEYS[h.id]) { off[key] = 'idle'; delete cooldown[key]; }   // K3 (#377): helping a hero up, his group greys (the existing idle look)
   if (n.fallen) { for (const h of heroes) for (const key of KEYS[h.id]) { off[key] = 'idle'; delete cooldown[key]; delete ult[key]; } answer = null; combo = null; }   // fallen (#234): the HUD goes out
-  return { order: heroes.map(h => PAGE_ID[h.id]), heroIdx: heroes.map((_, i) => i), selected: n.heroTab, hp, cooldown, ult, answer, combo, queued: null, autocast, off, sockets, blocked: abilitiesLocked() && n.location === 'dungeon' ? abilitiesLocked() : null,
+  return { hang, order: heroes.map(h => PAGE_ID[h.id]), heroIdx: heroes.map((_, i) => i), selected: n.heroTab, hp, cooldown, ult, answer, combo, queued: null, autocast, off, sockets, blocked: abilitiesLocked() && n.location === 'dungeon' ? abilitiesLocked() : null,
     down, rise, downTip, tomb: DOWN_LOOK.tomb, fx: T.DOWN_FX,
     zones: on('zones') ? Object.fromEntries(heroes.map(h => [PAGE_ID[h.id], zoneOf(h)])) : {}, zdown: heroes.filter(h => h.downed).map(h => PAGE_ID[h.id]), zflash: heroes.filter(h => h.zflash).map(h => PAGE_ID[h.id]),   // the zone marks (#318)
     stopped: heroes.filter(h => h.moving).map(h => PAGE_ID[h.id]), dropOn: -1 };
@@ -1020,4 +1027,10 @@ function answers(e: Enemy, id: HeroId, si: number): boolean {
   if (move === 'evict') return (id === 'knight' && si === 2) || (id === 'healer' && si === 2);
   if (move === 'loan') return id === 'mage' && si === 1;
   return false;
+}
+
+/** K2 (#377): Hanging on's tooltip on his portrait (knight-cliff §2's words). */
+export function hangTip(pips: number): string {
+  return ['Hanging on', pips > 0 ? `He can take ${pips} more hit${pips === 1 ? '' : 's'}.` : 'The next hit downs him.',
+    `He deals and heals ${Math.round((1 - T.HANG_OUT_MULT) * 100)}% less until he's healed.`, 'A hit that would down him leaves him hanging on. Once a fight.'].join('\n');
 }

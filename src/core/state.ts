@@ -37,6 +37,7 @@ export type HeroId = 'knight' | 'rogue' | 'mage' | 'healer';
 export interface Hero {
   id: HeroId; name: string; role: string; level: number; xp: number;
   hp: number; downed: boolean; atb: number;   // atb: progress to the next auto attack, 0..100 (real time, #52)
+  hang?: { pips: number; at: number } | null; hangUsed?: boolean;   // K2 (#377): Hanging on (pips left, the night's threat clock at entry); spent this encounter
   gear: Partial<Record<Slot, Item>>;
   cd: number[];          // seconds left per ability slot (auto, skill 1, skill 2, the ultimate)
   ult: number;           // the ultimate's charge, 0..1 (fills during fights, #52)
@@ -97,7 +98,9 @@ export interface Vfx { kind: VfxKind; x: number; y: number; x2: number; y2: numb
 /** A moment the screen answers (#192): a blow landing (its flash, knock, sparks), a hero hit, a skill cast (the slot,
  *  the hero's flare, its name over him), an ultimate. Drawn only: the shake and the hit-stop are the renderer's.
  *  power: 1 a blow, 1.6 a skill's, 2 a crit, 3 an ultimate. Seeded without the game's RNG (sims stay the same). */
-export interface Juice { noIcon?: boolean; kind: 'hit' | 'crit' | 'hurt' | 'cast' | 'ult' | 'heal' | 'stab' | 'exec' | 'heavy';
+export interface Juice { noIcon?: boolean; kind: 'hit' | 'crit' | 'hurt' | 'cast' | 'ult' | 'heal' | 'stab' | 'exec' | 'heavy' | 'pip';
+  /** 'pip' (#377, K2): a hero starts hanging on (enter) or a pip breaks; the pips left. View only. */
+  pips?: number; enter?: boolean;
   /** 'heavy' (#375): a heavy move landed on this hero: his id (Hook and Shove reorder), his HP share before it, a party-wide hit, the answer that softened it, no damage (Hook, Shove). View only. */
   hid?: string; hp0?: number; wide?: boolean; answered?: 'taunt' | 'ward'; nodmg?: boolean; x: number; y: number; t: number; dur: number; power: number; seed: number; fx?: VfxKind; hero?: number; slot?: number; label?: string; color?: string }
 
@@ -406,7 +409,7 @@ export interface Night {
   tp?: { t: number; banked: boolean; said: Record<string, number>; shard?: boolean } | null;   // shard: crushed mid-floor (#455), the portal's way home from anywhere   // the town portal's teleport home (#309; systems/townportal.ts): seconds from the click, the run banked, the sound cues fired
   entry?: { x: number; x0: number; big: boolean; shut: number; cam0: number } | null;   // the door the party came in by (#210, #211): its centre (grid px), from x0; big: the cathedral's great door (floor 1 from town); shut: seconds since it began to swing shut (-1: not yet); cam0: the walk's scroll when the floor began (the view keeps the foreground's pillar off the door)
   sulk: number; bankNotice: number; bankItem: string;
-  goodBoy: number; excused: boolean; goodDog: number; forgiven: boolean; witchingSaid: boolean; walkby: boolean; goodnight?: boolean; placed?: boolean; fake?: 'A' | 'B' | 'D'; spread?: number; packHold?: { item: Item | null; dx: number; why: string; done?: boolean } | null; zoned?: number; leveled?: boolean;   // forgiven: tonight's Forgiveness is used   // goodDog: Good Boy (petted on his favourite spot), goblins x2   // goodBoy: seconds the petted dog still counts; excused: tonight's excuse is used
+  goodBoy: number; excused: boolean; goodDog: number; forgiven: boolean; witchingSaid: boolean; walkby: boolean; goodnight?: boolean; placed?: boolean; fake?: 'A' | 'B' | 'D'; spread?: number; lift?: { down: string; helper: string; at: number; t: number } | null; liftsLeft?: number; packHold?: { item: Item | null; dx: number; why: string; done?: boolean } | null; zoned?: number; leveled?: boolean;   // forgiven: tonight's Forgiveness is used   // goodDog: Good Boy (petted on his favourite spot), goblins x2   // goodBoy: seconds the petted dog still counts; excused: tonight's excuse is used
   smoke: number; heist: number;   // seconds left of the rogue's Smoke Bomb and Heist (#52, 1.7)
   frenzy?: number[];              // run picks' Blood Frenzy: each kill's stack, seconds left
   rpLoud?: number;                // run picks' loud cards taken this night (RP9: at RP_LOUD_CAP the loud slot draws a normal card)

@@ -47,7 +47,7 @@ export const MIX: Record<string, number> = {
   die_abbot: 0.7,
   rpg_spotted: 0.45, rpg_portal: 0.45, rpg_victory: 0.6, rpg_floor: 0.45, rpg_door: 0.5, rpg_descend: 0.42, rpg_cathedral: 0.55, rpg_greatshut: 0.5, rpg_doorshut: 0.4,
   // a wipe (#234, #256): the Gaoler's scene (the dirge is `wipe`)
-  rpg_cry_knight: 1.0, rpg_cry_rogue: 1.0, rpg_cry_mage: 1.0, rpg_cry_priest: 1.0, rpg_down_tick: 0.55, rpg_relight: 0.45,   // a hero's death and return (#235)
+  rpg_cry_knight: 1.0, rpg_cry_rogue: 1.0, rpg_cry_mage: 1.0, rpg_cry_priest: 1.0, rpg_down_tick: 0.55, rpg_relight: 0.45, rpg_hang_on: 0.7, rpg_hang_pip: 0.45, rpg_lift: 0.5,   // a hero's death and return (#235)
   rpg_fallen_step: 0.42, rpg_fallen_body: 0.5, rpg_fallen_shut: 0.6, rpg_fallen_rain: 0.3,
   rpg_gaoler_say: 0.75, rpg_gaoler_keys: 0.5, rpg_turnkey_drag: 0.45, rpg_thrown_thunder: 0.45,
   rpg_floordrop: 0.3, rpg_glint: 0.3, rpg_lost: 0.55, rpg_pickup: 0.3, rpg_loot: 0.5, rpg_identify: 0.4,

@@ -133,6 +133,7 @@ export function spawnBattle(floor: number, boss: boolean, elite: boolean) {
   n.enemies = []; n.reserve = [];
   packHoldStart(floor, boss);   // P1 (#525): Monday's first pack holds its drops
   n.spread = 0;   // K1 (#377): a new encounter, no spread
+  hangReset();   // K2: every hero's charge back, nobody hanging on
   BATTLE_STATS.fights++;
   for (const d of defs) {
     const slot = freeSlot(d);
@@ -170,7 +171,7 @@ export { BOSSES };
 export function spawnCurioFight(def: EnemyDef) {
   S.g.heroes.forEach(h => { h.strike = undefined; });
   const n = N();
-  n.enemies = [makeEnemy(def, n.floor, n.floorMap === 'elite', MID_SLOT)]; n.reserve = []; n.spread = 0;
+  n.enemies = [makeEnemy(def, n.floor, n.floorMap === 'elite', MID_SLOT)]; n.reserve = []; n.spread = 0; hangReset();
   if (isAway()) autopilotPull();
 }
 
@@ -219,7 +220,8 @@ export function queueAbility(heroIdx: number, slot: number, byKey = false) {
   if (h.downed) { if (!N().fallen) deadPressed(h, byKey); return; }   // never a cast; it always answers (#235)
   if (abilitiesLocked()) { sfx.refuse(); return; }
   if (!abilityUnlocked(h, slot) || h.cd[slot] > 0 || (slot === ULT_SLOT && !ultReady(h))) { sfx.refuse(); return; }
-  if (h.moving) { toast(`${heroLabel(h.id)} is changing places.`, '#a999bd'); sfx.refuse(); return; }   // a swap: 1 s without acting (#52, 1.6)
+  if (h.moving) { toast(`${heroLabel(h.id)} is changing places.`, '#a999bd'); sfx.refuse(); return; }
+  if (lifting(h)) { toast(`${heroLabel(h.id)} is helping ${heroLabel(N().lift!.down as HeroId)} up.`, '#a999bd'); sfx.refuse(); return; }   // K3 (#377)   // a swap: 1 s without acting (#52, 1.6)
   if (!castableNow(h.id, slot)) { toast('No enemies in reach.', '#a999bd'); sfx.refuse(); return; }   // party skills work between fights too (#122)
   // Cast right now: no waiting for the hero's turn, no global cooldown.
   h.lunge = 0.3;
@@ -361,7 +363,7 @@ function castUlt(h: Hero, st: ReturnType<typeof heroStats>, mult: number, me: { 
 /** Who is acting right now (for crit damage from his tree). */
 let attacker: Hero | null = null;
 /** The priest's healing power: Dawnward, Grace and Mercy. */
-const healPow = (h: Hero) => dawnward() * (1 + heroFx(h, 'healOut'));
+const healPow = (h: Hero) => dawnward() * (1 + heroFx(h, 'healOut')) * (h.hang ? T.HANG_OUT_MULT : 1);   // K2 (#377): hanging on heals 30% less
 /** How long a Chill lasts: Lingering Chill doubles it, Elementalist adds 25%. */
 const chillSec = () => T.MARK_SEC * (rule('mage', 'lingering') ? T.RULE_LINGER : 1) * (1 + heroFx(heroById('mage'), 'elemDur'));
 /** Damage taken under Ward: Bastion makes it soak more. */
@@ -597,6 +599,38 @@ function enemyAct(e: Enemy) {
   for (let k = 0; k < hits; k++) attackHero(e, e.atk);
 }
 
+/** K2 (#377): an encounter starts: every hero's Hanging on charge back, nobody hanging on (the last fight's survivor recovers as any hurt hero). */
+export function hangReset() { for (const h of S.g.heroes) { h.hang = null; h.hangUsed = false; } const n = N(); n.lift = null; n.liftsLeft = T.LIFT_USES; }   // K3: the fight's lift back
+/** K3 (#377): who would lift this kneeling hero now: the nearest living hero by spot (a tie: the lower spot), never one out of the line. */
+export function liftHelper(down: Hero): Hero | null {
+  const i = S.g.heroes.indexOf(down);
+  let best: Hero | null = null, bd = 99;
+  S.g.heroes.forEach((h, j) => { if (h === down || h.downed || h.strike) return; const d = Math.abs(j - i); if (d < bd) { bd = d; best = h; } });
+  return best;
+}
+/** K3: can this hero be helped up now? A fight on, a use left, no lift running, he kneels, someone can help. */
+export function liftable(h: Hero | undefined): boolean {
+  const n = N();
+  return !!h && h.downed && !n.fallen && n.location === 'dungeon' && n.phase === 'battle' && n.enemies.some(e => e.hp > 0) && (n.liftsLeft ?? 0) > 0 && !n.lift && !!liftHelper(h);
+}
+/** K3: the click on a kneeling hero. Returns true when a lift starts. */
+export function startLift(i: number): boolean {
+  const n = N(), h = S.g.heroes[i];
+  if (!liftable(h)) return false;
+  const helper = liftHelper(h)!;
+  n.lift = { down: h.id, helper: helper.id, at: S.g.heroes.indexOf(helper), t: 0 }; helper.queued = null;
+  sfx.lift(); plog('lift', { hero: h.id, helper: helper.id });
+  return true;
+}
+/** K3: the helper is busy lifting (no casts, no autocast, no attacks; his cooldowns run). */
+export const lifting = (h: Hero) => !!N().lift && N().lift!.helper === h.id;
+function liftTick(dt: number) {
+  const n = N(), L = n.lift; if (!L) return;
+  const down = heroById(L.down as HeroId), helper = heroById(L.helper as HeroId);
+  if (!down || !helper || helper.downed || S.g.heroes.indexOf(helper) !== L.at || !down.downed) { n.lift = null; return; }   // stopped: the use isn't spent
+  L.t += dt;
+  if (L.t >= T.LIFT_SEC) { n.lift = null; n.liftsLeft = Math.max(0, (n.liftsLeft ?? 1) - 1); reviveHero(down, T.LIFT_HP_FRAC); partySay('REVIVE'); }   // back on his feet; the relight plays as for any revive
+}
 /** The Abbot's blows (the troll curio's mini-boss) count with the heavy moves (knight-cliff §1): no spread, no Hanging on (#377). */
 const heavyHit = (e: Enemy) => e.defId === 'troll';
 /** One enemy hit on a hero. Taunt overrides everything (everything hits the Knight); melee hits the front position (70%)
@@ -629,12 +663,19 @@ function attackHero(e: Enemy, atk: number) {
   const armor = st.armor * (n.sanctuary! > 0 ? 1 + T.RULE_SANCTUARY_ARMOR : 1) * (target.id === 'knight' && n.taunt > 0 && rule('knight', 'holdTheLine') ? 1 + T.RULE_HOLD_ARMOR : 1);
   const dmg = Math.max(1, Math.round(raw * rand(0.9, 1.1) - armor * 0.5));
   const i = S.g.heroes.indexOf(target);
+  if (target.hang && !heavyHit(e)) {   // K2 (#377): hanging on, a normal hit breaks a pip (or, with none left, downs him); no HP, no number
+    vfx('claw', heroCenter(i), undefined, 0.35); juice('hurt', heroCenter(i), 1, { hero: i });
+    sfx.hurt(role === 'healer' ? 'hex' : e.defId === 'bat' || role === 'swarm' ? 'bite' : 'hurt');
+    if (target.hang.pips > 0) { target.hang.pips--; juice('pip', heroCenter(i), 1, { hero: i, pips: target.hang.pips }); sfx.hangPip(); }
+    else hurtHero(target, target.hp, false);
+    return;
+  }
   vfx('claw', heroCenter(i), undefined, 0.35);
   juice('hurt', heroCenter(i), 1, { hero: i });   // #192: he takes it: a red flash, knocked back
   sfx.hurt(role === 'healer' ? 'hex' : e.defId === 'bat' || role === 'swarm' ? 'bite' : 'hurt');   // its own blow (#155)
   floatText(heroCenter(i).x + rand(-6, 6), heroNumY, `-${fmtNum(dmg)}`, '#ff8a80');
   martyr(target, dmg, maxHp);   // Martyr (the priest at the front, #318): his hit heals the others; he was up when it landed
-  hurtHero(target, dmg);
+  hurtHero(target, dmg, !heavyHit(e));
   if (target === knight && n.taunt > 0 && cardOn('rallyCry') && !(n.rallyBy ??= []).includes(e.uid)) n.rallyBy.push(e.uid);   // run picks: Rally Cry (RP7)
   reflect(e, dmg);
   if (target === knight && n.taunt > 0 && e.marks?.taunted! > 0 && legendOn('tithe')) {   // The Tithe
@@ -642,7 +683,7 @@ function attackHero(e: Enemy, atk: number) {
   }
 }
 /** Damage on a hero. Last Stand keeps everyone at 1 HP or more. */
-function hurtHero(h: Hero, dmg: number) {
+function hurtHero(h: Hero, dmg: number, normal = false) {
   if (h.shield) { const soak = Math.min(h.shield, dmg); h.shield -= soak; dmg -= soak; }   // run picks' Overflow
   BAND.taken += Math.max(0, Math.min(dmg, h.hp));
   h.hp -= dmg;
@@ -652,7 +693,13 @@ function hurtHero(h: Hero, dmg: number) {
     floatText(heroCenter(i).x, heroNumY - 8, 'SAVED', '#6fcf7f'); sfx.healOne();
     healHero(h, (heroStats(pr).atk * 1.6 + 8) * healPow(pr)); return;
   }
-  if (h.hp <= 0) { N().spread = T.SPREAD_SEC; ctx.down.push(h.id); plog('down', { hero: h.id, k: ctx.down.length, by: ctx.lastBy, move: ctx.lastMove }); h.hp = 0; h.downed = true; h.queued = null; toast(`${heroLabel(h.id)} is down!`, '#ff8a80'); heroFell(h); boysNoteDown(); }   // his own cry, his group dying on the bar (#235)
+  if (h.hp <= 0 && normal && T.HANG_ON && !h.hangUsed && !h.hang) {   // K2 (#377): Hanging on, once a fight; whatever the overkill
+    h.hangUsed = true; h.hp = T.HANG_HP; h.hang = { pips: T.HANG_HITS, at: N().threat }; N().spread = T.SPREAD_SEC;
+    const i = S.g.heroes.indexOf(h); floatText(heroCenter(i).x, heroNumY - 8, 'HANGING ON', '#ff8a80'); juice('pip', heroCenter(i), 1, { hero: i, pips: T.HANG_HITS, enter: true }); sfx.hangOn();
+    plog('hang', { hero: h.id, by: ctx.lastBy });
+    return;
+  }
+  if (h.hp <= 0) { h.hang = null; N().spread = T.SPREAD_SEC; ctx.down.push(h.id); plog('down', { hero: h.id, k: ctx.down.length, by: ctx.lastBy, move: ctx.lastMove }); h.hp = 0; h.downed = true; h.queued = null; toast(`${heroLabel(h.id)} is down!`, '#ff8a80'); heroFell(h); boysNoteDown(); }   // his own cry, his group dying on the bar (#235)
 }
 
 /** A boss's telegraphed move starts instead of a normal action. Returns true when it did. */
@@ -835,6 +882,8 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
   dots(dt);
   if (n.frenzy?.length) n.frenzy = n.frenzy.map(x => x - dt).filter(x => x > 0);
   if (n.spread) n.spread = Math.max(0, n.spread - dt);   // K1 (#377)
+  for (const h of S.g.heroes) if (h.hang && !h.downed && h.hp >= maxHp(h) * T.HANG_EXIT_FRAC) h.hang = null;   // K2: healed out (no pips back)
+  liftTick(dt);   // K3
   if (n.ward > 0 && setOn('healer', 'dawnward', 3)) for (const h of aliveHeroes()) h.hp = Math.min(maxHp(h), h.hp + maxHp(h) * T.SET_DAWNWARD_REGEN * dt);   // Dawnward, three pieces
   for (const e of n.enemies) {
     e.flash = Math.max(0, e.flash - dt);
@@ -848,6 +897,7 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
     if (abilityUnlocked(h, ULT_SLOT)) h.ult = Math.min(1, h.ult + dt / T.ULT_CHARGE_SEC * blessPow('moonwell', T.BLESS_MOON_ULT) * (n.cond === 'haunted' ? 1 + T.COND_HAUNTED_ULT : 1) * (1 + heroFx(h, 'ultRate')));   // only during fights, once bought (Ley Lines: faster)
     if (h.strike) { updateStrike(h, dt); if (h.strike) continue; }   // Backstab: out of the line, no attacks (#228)
     if (h.moving) continue;   // changing places: no attacks for SWAP_SEC (#52, 1.6)
+    if (lifting(h)) continue;   // K3 (#377): helping a hero up: no autocast, no attacks
     autocast(h);   // the tree's autocasts: dumb, and they keep firing while you're away (#53, 2.3)
     h.rate = atbRate(heroStats(h).speed) * speedMult() * curioSpeedMult() * flowK * (1 + heroFx(h, 'atkSpeed')) * (n.frenzy?.length ? 1 + T.RP_FRENZY_PER * n.frenzy.length : 1);   // run picks' Blood Frenzy; atb a second, kept for the swing's length (F2)
     h.atb += h.rate * dt;
