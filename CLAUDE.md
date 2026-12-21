@@ -163,6 +163,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/campaign.py 8 4     # NIGHTS=4 bot campaigns: city builds per night (sim.ts NIGHTS=n)
     python3 test/photoart.py         # her selfies (the two, her weekday seven) and the towel as AI placeholder pictures: crop, window and right screen 1:1; `release` checks the fallback art (0.221.0, 0.368.0)
     npx tsx test/weekdayselfies.ts   # her weekday selfies (#516): none Monday, one a night at most, never busy, once a save, the TV's stage, own dice, Goodwill once
+    npx tsx test/mondayphoto.ts      # Monday's photo (#523): after the merchant moment, before 20:50, calm, her show's intro, once a save, the phone step's thought
+    python3 test/scripts/monphoto_stills.py  # Monday's photo in Chrome at x3: the phone step on it, a real click, the photo opened (test/shots/monphoto/)
     python3 test/scripts/weekday_stills.py  # her weekday selfies at x3: each as its bubble with her line and opened (test/shots/weekday/)
     python3 test/zones.py            # front and back in Chrome: a drag across zones, the marks, flash, float, the zone Pointer, the cards (ZK=3 for x3)
     npx tsx test/starpola.ts         # the star polaroids' captions: effect text, the debt 0 case, only earned stars, every caption fits (0.224.0)

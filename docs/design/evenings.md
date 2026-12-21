@@ -257,6 +257,22 @@ Filled in as J1 to J6 land.
 - **Tests:** `test/weekdayselfies.ts` (two seeded weeks with visits, wind-ups, holds and boss fights thrown in), `test/photoart.py`
   (each picture 1:1 as the bubble and in the window; `release` the fallback). Stills: `test/scripts/weekday_stills.py` (x3).
 
+### Monday's photo (0.374.0, #523)
+- **Paweł decided** (2026-12-21): one photo on Monday before 21:00, during her show (reverses "from Tuesday" for this one). It shows her warm
+  side before the lie and teaches the phone. Spec `claude/loot-night-weekday-selfies.md` §6.
+- **When:** `systems/lifetexts.ts` `mondayPhoto`, in his promised hour (`turn.stage` 'allow'), once the route's `merchant` moment has passed
+  (`n.monMerchant`, set by the step watch: the step done, or its moment met with the step banked or tutorials off), at the first calm moment
+  (no demand, the real-life gap, no wind-up, no boss fight, no rare hold; her own first-stretch calm, held through the hour, doesn't count),
+  before `MONDAY_PHOTO_BY` (20:50). Missed: none that night (`n.monPhoto` false).
+- **Her TV:** the whole hour she is on the couch with her show, her routine held, the TV's timer at its start: the intro stage. Nothing had to
+  be scripted (a guard sets it if that ever changes).
+- **What:** `couch_intro` with "My show's on. Bye forever.", never unsent, spent for the save (`g.photosSent`; the weekday pool skips it; a
+  "Monday, again" gets none). Opened: Goodwill as every selfie.
+- **The phone step:** `phone` shows on it with his thought "(Jessie's on the couch with her show. She sent me a photo.)" (its `monPhoto`
+  variant) over the same gold line; it ends when he picks the phone up, as built. Banked, so at bedtime her goodnight text just buzzes. Missed
+  window: `phone` at bedtime as before. The `selfie` thought rings only on her goodnight photo (#522).
+- **Sims:** the step watch runs in the browser only, so the bots never get a Monday photo: byte for byte the same.
+
 ### Her morning line (J6, 0.236.0)
 - **Which** (`systems/morningline.ts`; lines `data/jessie.ts` `MORNING_LINES`): unplugged, caught 3 or more times, her Mood red
   (`MOOD_RED`), up to dawn, came to bed ("Coming, babe"), caught once or twice, the Sweet star, otherwise. The night's results now

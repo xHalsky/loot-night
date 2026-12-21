@@ -72,7 +72,8 @@ async def main():
                     last_c = time.time() + 1.5   # he reads it from its last page, not its first
                 elif cid == 'portal': await ring_click()
                 elif cid == 'skills': await pg.keyboard.press('1')
-                elif cid in ('loot', 'hold'): await pg.keyboard.press('Space')
+                elif cid == 'loot': await pg.keyboard.press('Space')
+                elif cid == 'hold': await ring_click()   # the hold step has no key: under its dim only a click on the drop takes it (#475)
                 elif cid == 'gear':
                     r = await ev("L.tut.rect()")
                     if r:
@@ -132,10 +133,15 @@ async def main():
         ids = [l['id'] for l in shown]
         check(all(i in ids for i in ('lie', 'cover', 'back', 'steps', 'clear')) and ids.index('lie') < ids.index('cover') < ids.index('back') < ids.index('steps') < ids.index('clear'), f'the turn (lie, cover, back), then the guided first visit (steps, clear) ({ids})')
         check(all(l['how'] == 'done' for l in shown if l['id'] in ('cover', 'back', 'steps', 'clear')), 'each done by doing it')
-        # Monday's photo (weekday-selfies §6, #523): after `merchant`, before 20:50, her show on, the turn not yet; `phone` on it, once
-        check(mon_photo is not None and mon_photo[0] < 1250 and mon_photo[1] == 'tv' and mon_photo[2] == 'allow' and mon_photo[3], f'her photo before 20:50, after merchant, her show on ({mon_photo})')
+        # Monday's photo (weekday-selfies §6, #523): merchant done before 20:50 -> the photo before 20:50 with her show on and `phone` on it
+        # (its thought), before the turn; merchant later (a slow first hour) -> no Monday photo and `phone` at bedtime as built
         ph_rows = [l for l in shown if l['id'] == 'phone']
-        check(len(ph_rows) == 1 and ids.index('merchant') < ids.index('phone') < ids.index('lie') and ph_rows[0].get('variant') == 0, f"`phone` once, on the photo (between merchant and lie, its thought): {[(l['clock'], l.get('variant')) for l in ph_rows]}")
+        m_row = next((l for l in shown if l['id'] == 'merchant'), None)
+        if m_row and m_row['clock'] < '20:50':
+            check(mon_photo is not None and mon_photo[0] < 1250 and mon_photo[1] == 'tv' and mon_photo[2] == 'allow' and mon_photo[3], f'merchant at {m_row["clock"]}: her photo before 20:50, her show on ({mon_photo})')
+            check(len(ph_rows) == 1 and ids.index('merchant') < ids.index('phone') < ids.index('lie') and ph_rows[0].get('variant') == 0, f"`phone` once, on the photo, its thought: {[(l['clock'], l.get('variant')) for l in ph_rows]}")
+        else:
+            check(mon_photo is None and len(ph_rows) == 1 and ph_rows[0].get('variant') == -1 and ids.index('lie') < ids.index('phone'), f"merchant at {m_row and m_row['clock']} (after 20:50): no Monday photo, `phone` at bedtime as built ({[(l['clock'], l.get('variant')) for l in ph_rows]})")
         trap = [f"{l['id']} {l['secs']}s" for l in shown if l['form'] == 'do' and l['secs'] > 30]
         check(not trap, f'no do step traps the player: each ends within 30 s ({trap or "all"})')
         # T5 (#270): what each callout names is on screen when it shows (its target found while it was up)

@@ -3,6 +3,28 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.374.0 (2026-12-21)
+
+**Monday's photo before 21:00** (#523; spec `claude/loot-night-weekday-selfies.md` §6) and **the `selfie` thought only on her goodnight photo**
+(#522). **Paweł decided** (2026-12-21): one of her selfies on Monday, during his promised hour, with her show on; it teaches the phone.
+
+- **When:** in his hour, once the route's `merchant` moment has passed (the step done, or its moment met with it banked or tutorials off), at
+  the first calm moment (no demand, the real-life gap, no wind-up, no boss fight, no rare hold), before `MONDAY_PHOTO_BY` 20:50. Missed: none
+  that night. `couch_intro` with "My show's on. Bye forever.", never unsent, once a save (the weekday pool skips it; "Monday, again" gets none).
+- **Step 0 (by reading, then in Chrome):** all hour she is on the couch with her show, her routine held and the TV's timer at its start, so the
+  TV is in its intro stage: nothing to script (a guard keeps it so). Her lean night's first-stretch calm is set at 20:00 and held through the
+  hour, so the weekday calm test (which counts her own calm) would never pass: Monday's photo counts only what asks for him.
+- **The `phone` step** shows on it with his thought "(Jessie's on the couch with her show. She sent me a photo.)" over the same gold line, and
+  ends as built, when he picks the phone up (flag: the handoff says "ended by opening the photo" and also "keep its rules as built"; I kept
+  the built rule). Banked, so her goodnight text at bedtime just buzzes. Window missed: `phone` at bedtime as before.
+- **#522:** the `selfie` thought ("I should go to bed...") rang on the first photo he opened, so a weekday or Monday photo could bring it in
+  the evening. Now only her goodnight photo (`duvet`) rings it.
+- **Seen in Chrome** (`test/tutmonday.py`): the bot's first trip home had nothing to sell, so `merchant` came at 21:07, after the window: no
+  Monday photo and `phone` at bedtime, the slow case as specced. The in-time case: `test/scripts/monphoto_stills.py` (x3, test/shots/monphoto/).
+  The bot also clicks a held drop now (the hold step has no key, so Space is dead under its dim).
+- **Sims:** byte for byte the same as 0.373.0 (the merchant moment is set by the step watch, which the bots don't run).
+- **Tests:** `test/mondayphoto.ts` new; `test/tutmonday.py` checks either case.
+
 ## 0.373.0 (2026-12-21)
 
 **Two weekday selfie previews reframed** (#521). **Paweł decided** (2026-12-21): the previews of `couch_intro` and `couch_climax` show more of
