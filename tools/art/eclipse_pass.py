@@ -6,9 +6,8 @@ placeholder listed in AI_PLACEHOLDERS (src/config/placeholders.ts); never run on
     from the top of her hair to the sole, the sole on row 154, the 106 x 159 canvas, her shared 24. The three share one source framing (her
     head and body in the same place), so they share one factor and one origin, eclipse_smile's: her head never jumps when the picture steps.
     The wine glasses' mint tint (the green showing through) goes to its own grey before the snap.
-  eclipse_cg: 640 x 360 whole, its own 32 colours, a 4 x 4 ordered dither (as wine.png); then her highlights (skin and the glass only, on the
-    side the light comes from) take the two Ascendant colours.
-   python3 tools/art/eclipse_pass.py <folder with the four .jpeg> [--before out.png]"""
+  eclipse_cg: 640 x 360 whole, its own 32 colours, a 4 x 4 ordered dither (as wine.png). No cold light on her (Paweł, 2026-12-21 23:46).
+   python3 tools/art/eclipse_pass.py <folder with the four .jpeg>"""
 import sys, os, numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -45,15 +44,12 @@ def sprites(src, pal):
         print(f'her_eclipse_{n}.png {DW} x {DH}, her {w} x {h} at {ox}, {oy}; source top {t} sole {s}; mint px {mint}')
 
 
-ICE, WHITE = (0xa9, 0xdc, 0xff), (0xf7, 0xfb, 0xff)          # the Ascendant's two (0.382.0)
 B4 = (np.array([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]).reshape(4, 4) + 0.5) / 16 - 0.5
 SPREAD = 14                                                  # the dither's reach, on 0 to 255
-GLASS = (185, 36, 226, 122)                                  # the wine glass in the 640 x 360 picture
-FACE = (308, 72, 368, 132)                                   # her face: one smooth shape for the light (no light in her eyes or on her lips)
-HEM = (356, 276, 386, 296)                                   # the sliver of skin at the hem: no light there
+FACE = (308, 72, 368, 132)                                   # her face in the 640 x 360 picture
 
 
-def cg(src, before=None):
+def cg(src):
     im = Image.open(os.path.join(src, 'eclipse_cg.jpeg')).convert('RGB')
     h0 = round(im.width * 9 / 16); y0 = (im.height - h0) // 2
     im = im.crop((0, y0, im.width, y0 + h0)).resize((2560, 1440), Image.LANCZOS).resize((640, 360), Image.BOX)
@@ -71,27 +67,10 @@ def cg(src, before=None):
     fx0, fy0, fx1, fy1 = FACE; D[fy0:fy1 - 22, fx0:fx1, 13:16] = 1e9          # her eyes are brown: the wine's reds stay out of them
     idx = D.argmin(-1)
     out = PAL[idx].round().astype(np.uint8)
-    if before: Image.fromarray(out).save(before)
-    # the Reliquary's light: from the monitor, so from the viewer's side and the left. The skin mask's own roundness stands in for her shape
-    skin = (a[..., 0] > a[..., 1] + 18) & (a[..., 1] > a[..., 2]) & (mx > 175) & ((mx - mn) < 150)
-    lab, k = ndimage.label(skin); sizes = ndimage.sum(skin, lab, range(1, k + 1)); skin = np.isin(lab, 1 + np.where(sizes >= 60)[0])
-    door = np.zeros_like(skin); door[:, 455:] = True; skin &= ~door
-    f = np.zeros_like(skin); f[fy0:fy1, fx0:fx1] = True
-    solid = ndimage.binary_closing(skin, iterations=2); solid |= f & ndimage.binary_fill_holes(ndimage.binary_closing(skin & f, iterations=6))
-    inner = ndimage.binary_erosion(solid & f, iterations=4)                     # her features sit inside: only the edge of her face takes the light
-    hx0, hy0, hx1, hy1 = HEM; skin &= ~inner; skin[hy0:hy1, hx0:hx1] = False
-    m = ndimage.gaussian_filter(solid.astype(np.float32), 3.2); gy, gx = np.gradient(m)
-    facing = (gx * 0.55 + gy * 0.83) * 9                       # > 0 where the surface turns up and left, to the light
-    lum = a @ np.array([0.3, 0.59, 0.11]); spec = np.clip((lum - 222) / 18, 0, 1)
-    v = np.where(skin, facing + 0.35 * spec, 0) + np.tile(B4, (H // 4, W // 4)) * 0.5
-    ice = skin & (v > 0.62); white = skin & (v > 0.98)
-    x0, y0, x1, y1 = GLASS; g = np.zeros_like(skin); g[y0:y1, x0:x1] = True
-    pale = g & ((mx - mn) < 60); ice |= pale & (lum > 120); white |= pale & (lum > 195)
-    out[ice] = ICE; out[white] = WHITE
     Image.fromarray(out).save(os.path.join(SCN, 'eclipse_cg.png'))
-    print('eclipse_cg.png 640 x 360,', len(np.unique(out.reshape(-1, 3), axis=0)), 'colours; ice', int((ice & ~white).sum()), 'white', int(white.sum()), 'px')
+    print('eclipse_cg.png 640 x 360,', len(np.unique(out.reshape(-1, 3), axis=0)), 'colours')
 
 
 if __name__ == '__main__':
     sprites(sys.argv[1], her_palette())
-    cg(sys.argv[1], sys.argv[sys.argv.index('--before') + 1] if '--before' in sys.argv else None)
+    cg(sys.argv[1])

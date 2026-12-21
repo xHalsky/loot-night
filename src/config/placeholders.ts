@@ -100,7 +100,7 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
     ['her_eclipse_final_warm', 'the toast, a glass in each hand (looked at)']] as const).map(([id, w]) => ({
     id, what: `AI PLACEHOLDER: her doorway sprite in the drop beat: ${w} (#537; 106 x 159, her shared 24 colours)`, fallback: "the built tease's poses (tease_lean, blown_kiss), or the code-drawn her",
     placeholder: `src/assets/her/placeholder/${id}.png`, own: `src/assets/her/own/${id}.png` })),
-  { id: 'eclipse_cg', what: "AI PLACEHOLDER: the drop beat's event picture: her on his lap raising a glass, lit by the Reliquary (#537; 640 x 360, its own 32 colours and the Ascendant's two)", fallback: 'the code-drawn eclipse, whole (render/page/eclipse.js drawBeat)',
+  { id: 'eclipse_cg', what: "AI PLACEHOLDER: the drop beat's event picture: her on his lap raising a glass (#537; 640 x 360, its own 32 colours)", fallback: 'the code-drawn eclipse, whole (render/page/eclipse.js drawBeat)',
     placeholder: 'src/assets/scenes/placeholder/eclipse_cg.png', own: 'src/assets/scenes/own/eclipse_cg.png' },
   // her hallway sprites (0.241.0, #342): far 79 px, near and caught 141 px on one canvas, her shared 24 colours
   ...(['far', 'near', 'caught'] as const).map(p => ({

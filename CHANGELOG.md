@@ -3,6 +3,12 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.387.0 (2026-12-21)
+
+**The event picture without the cold light** (#537). **Paweł decided (23:46):** the Ascendant's white and ice on her in the drop beat's event picture don't work; the picture keeps
+its own 32 colours with the 4 x 4 dither. Her two lines ("There you are.", "Now go get it.") are approved.
+- `tools/art/eclipse_pass.py`: the light's step is gone. Nothing else changed; the seeded sims are byte for byte the same.
+
 ## 0.386.0 (2026-12-21)
 
 **The Eclipse's dressing** (E5, Fixes #538; spec `claude/loot-night-eclipse.md` §1 and §2; log 2026-12-21). **Paweł decided:** the login announces it from Monday, Sunday's

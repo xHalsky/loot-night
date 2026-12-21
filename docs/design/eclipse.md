@@ -64,5 +64,6 @@ the party stands by the Reliquary; no Flee over it; it outlives the night's end 
 - **The beat (E4).** **Paweł decided:** both at once; the full look locks the Sweet star; the pink ring; the picture and the three sprites as placeholders. Skipped: the
   monitor's light on her in the doorway (it reads as a glowing outline at 148 px). The spec's Tonight note left the game in 0.88.0, so the stamp is a paper slip and a status
   icon. Missing pictures: a pout and a walk away in the same clothes.
+  **Rejected (Paweł, 2026-12-21):** the Ascendant's cold light on her in the event picture; it keeps its own 32 colours.
 - **The dressing (E5).** The spec's five hype lines cover six nights: Mike counts twice (Wednesday, Saturday), since "6 nights" is true only on Monday. The town's lines come
   from the chat's own dice, so the sims never move.
