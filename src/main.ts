@@ -971,7 +971,7 @@ el('rpgArea').addEventListener('contextmenu', ev => {
 el('rpgArea').addEventListener('pointerup', () => {
   const d = liveDragEnd();
   if (!d) return;
-  if (!d.moved) actions.heroTab(String(d.from));                       // a click selects the hero
+  if (!d.moved) { if (!startLift(d.from)) actions.heroTab(String(d.from)); }   // a click selects the hero; on a kneeling hero, while a lift is there, it lifts him (K3, #377)
   else if (d.to >= 0 && d.to !== d.from) actions.swap(`${d.from},${d.to}`);
 });
 el('rpgArea').addEventListener('pointermove', ev => {

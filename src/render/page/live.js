@@ -558,7 +558,7 @@ function liveBattleArea(ctx, vm, t) {
       vm.party.forEach((m, n) => {   // K2 (#377): hanging on, a crimson edge round his figure
         if (m.hang == null || m.down) return;
         const id = n + 1;
-        for (let i = W; i < W * H - W; i++) if (F.T[i] === id && (F.T[i - 1] !== id || F.T[i + 1] !== id || F.T[i - W] !== id || F.T[i + W] !== id)) { F.M[i] = M_DANGER; F.V[i] = Math.max(F.V[i], 0.62); }
+        for (let i = W; i < W * H - W; i++) if (F.T[i] === id && (F.T[i - 1] !== id || F.T[i + 1] !== id || F.T[i - W] !== id || F.T[i + W] !== id)) { F.M[i] = M_DANGER; F.V[i] = Math.max(F.V[i], 0.86); }
       });
       vm.party.forEach((m, n) => {   // #192: hit, he flashes crimson; casting, he flares
         if (m.hurt > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1 && !F.E[i]) { if (m.hurt > 0.75) { F.M[i] = M_DANGER; F.V[i] = Math.max(F.V[i], 0.75); } else F.V[i] = Math.min(1, F.V[i] + 0.3 * m.hurt); }
