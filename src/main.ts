@@ -37,7 +37,7 @@ import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS, heroRole } from './data/he
 import { queueAbility, abilityUnlocked, abilitiesLocked, smashAnswer } from './systems/battle';
 import { ptrInit, ptrTick, ptrRefused, ptrInfo, ptrModeChanged, ptrSheet, ptrSprite, type PtrZone, type PtrBase } from './ui/pointer';
 import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem, discardItem, discardYes, discardKeep } from './systems/bag';
-import { skipDrop, rollBattleDrops, genItem, itemEntry, mapEntry, toggleLock, isLocked, takeDrop, lootSpace } from './systems/loot';
+import { skipDrop, rollBattleDrops, genItem, genAscendant, itemEntry, mapEntry, toggleLock, isLocked, takeDrop, lootSpace } from './systems/loot';
 import { takeGold } from './systems/gold';
 import { spawnGoblin } from './systems/goblin';
 import { choosePath, catchGoblin, pickStartFloor, debugEndFloor } from './systems/dungeon';
@@ -693,6 +693,7 @@ const actions: Record<string, (arg: string) => void> = {
   dbgCalm: () => { N().apt.calm += 30; toast(`Debug: her next visit waits (calm ${Math.round(N().apt.calm)} s).`, '#a999bd'); },   // the framework's debug action (#19)
   dbgEpic: () => dbgDrop(itemEntry(genItem(N().floor, 3))),
   dbgLeg: () => dbgDrop(itemEntry(genItem(N().floor, 4))),
+  dbgAsc: () => { const n = N(), k = (['knight', 'rogue', 'mage', 'healer'] as const).filter(id => S.g.heroes.some(h => h.id === id)); n.dbgAsc = (n.dbgAsc ?? -1) + 1; dbgDrop(itemEntry(genAscendant(k[n.dbgAsc % k.length], n.floor))); },   // E1 (#534): the tier's only source until E3, the next hero's a click
   dbgMap: () => N().dropQueue.push(mapEntry('vault')),
   dbgGold: () => { S.g.gold += 1000; S.g.mats += 30; },
   dbgMood: () => addMood(20),

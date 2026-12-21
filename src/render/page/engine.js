@@ -17,6 +17,7 @@ let W = 384, H = 220;
 let PAL = ["#0a0814", "#1e1a3e", "#263160", "#2d4e80", "#39719d", "#5398b5", "#81c1c8", "#092334", "#113c44", "#135a54", "#3f7960", "#749970", "#aebb89", "#241939", "#452750", "#6b3b62", "#925673", "#b87a83", "#d9a69c", "#241c2e", "#452c3d", "#6a4240", "#8a614d", "#aa8667", "#c7b18c", "#f2efdc", "#852e30", "#c16229", "#f1a934", "#fae299", "#d23c5a", "#8b5ad6"];
 const P = {void: 0, s1: 1, s2: 2, s3: 3, s4: 4, s5: 5, s6: 6, g1: 7, g2: 8, g3: 9, g4: 10, g5: 11, g6: 12, d1: 13, d2: 14, d3: 15, d4: 16, d5: 17, d6: 18, u1: 19, u2: 20, u3: 21, u4: 22, u5: 23, u6: 24, moon: 25, wine: 26, copper: 27, gold: 28, pale: 29, crimson: 30, arcane: 31};
 // materials
+const M_ASC = 7;   // the Ascendant tier's light (E1, #534): its ramp and quantiser are below the palette
 const M_STONE = 0, M_LOOT = 1, M_MAGIC = 2, M_DANGER = 3, M_MOSS = 4, M_DUSK = 5, M_UMBER = 6;
 const RAMP_IDX = [
   [P.void, P.s1, P.s2, P.s3, P.s4, P.s5, P.s6, P.moon],          // 0 stone (night blue)
@@ -62,14 +63,18 @@ function makePalSet(hexes, rampIdx, lutN = hexes.length) {
     }
     return t;
   });
+  return { PAL: hexes, PAL_RGB: rgb, PAL_LAB: lab, RAMPS: ramps, LUT: makeLut(lab, Array.from({ length: lutN }, (_, k) => k)) };
+}
+// the nearest of these slots for every 6-bit sRGB colour
+function makeLut(lab, slots) {
   const lut = new Uint8Array(64 * 64 * 64);
   for (let r = 0; r < 64; r++) for (let g = 0; g < 64; g++) for (let b = 0; b < 64; b++) {
     const L = oklab(r / 63, g / 63, b / 63);
     let best = 0, bd = 1e9;
-    for (let k = 0; k < lutN; k++) { const Q = lab[k], dl = (L[0] - Q[0]) * 1.3, da = L[1] - Q[1], db = L[2] - Q[2], d = dl * dl + da * da + db * db; if (d < bd) { bd = d; best = k; } }
+    for (const k of slots) { const Q = lab[k], dl = (L[0] - Q[0]) * 1.3, da = L[1] - Q[1], db = L[2] - Q[2], d = dl * dl + da * da + db * db; if (d < bd) { bd = d; best = k; } }
     lut[(r << 12) | (g << 6) | b] = best;
   }
-  return { PAL: hexes, PAL_RGB: rgb, PAL_LAB: lab, RAMPS: ramps, LUT: lut };
+  return lut;
 }
 let PAL_RGB, PAL_LAB, RAMPS, LUT;
 function usePal(set) { PAL = set.PAL; PAL_RGB = set.PAL_RGB; PAL_LAB = set.PAL_LAB; RAMPS = set.RAMPS; LUT = set.LUT; }
@@ -89,7 +94,15 @@ P.gr1 = 40; P.gr2 = 41; P.gr3 = 42; P.gr4 = 43; P.gr5 = 44; P.gr6 = 45;
 // the pips the rush covers and its "+N" carry
 const ACID_HEX = '#b8e637';
 P.acid = 46;
-const PAL_BASE = makePalSet([...PAL, FLOW_Y, FLOW_Y2, ...ASH_HEX, ...GRAPHITE_HEX, ACID_HEX], RAMP_IDX, 32);
+// + the Ascendant tier's white and ice (E1, #534; Paweł, 2026-12-21). They appear in the world (the beam, the corona, the lanterns), so
+// they are dithered, but only by their own material, M_ASC: it quantises to ASC_SET alone (night blue up to ice and white), and nothing
+// else in the game can land on them, so the two colours keep their one meaning and every other picture stays as it was.
+const ASC_WHITE = '#f7fbff', ASC_ICE = '#a9dcff';
+P.ascW = 47; P.ascI = 48;
+const ASC_SET = [P.void, P.s1, P.s2, P.s3, P.ascI, P.ascW];
+RAMP_IDX.push(ASC_SET);
+const PAL_BASE = makePalSet([...PAL, FLOW_Y, FLOW_Y2, ...ASH_HEX, ...GRAPHITE_HEX, ACID_HEX, ASC_WHITE, ASC_ICE], RAMP_IDX, 32);
+const ASC_LUT = makeLut(PAL_BASE.PAL_LAB, ASC_SET);
 usePal(PAL_BASE);
 
 // Bayer 8x8 ordered-dither thresholds
@@ -338,7 +351,7 @@ function compose(F, img, lights, ambient, tintK = 0.4, vig = 0) {
     const t = (BAYER8[((y & 7) << 3) | ((x + F.DX[i]) & 7)] - 0.5) * str;
     r += t; g += t; b += t;
     const ri = r <= 0 ? 0 : r >= 1 ? 63 : (r * 63 + 0.5) | 0, gi = g <= 0 ? 0 : g >= 1 ? 63 : (g * 63 + 0.5) | 0, bi = b <= 0 ? 0 : b >= 1 ? 63 : (b * 63 + 0.5) | 0;
-    const q = LUT[(ri << 12) | (gi << 6) | bi];
+    const q = (F.M[i] === M_ASC ? ASC_LUT : LUT)[(ri << 12) | (gi << 6) | bi];
     const c = PAL_RGB[q]; D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = 255;
   }
   }

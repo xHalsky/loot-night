@@ -8,8 +8,10 @@ import { S, N, type BagEntry, type Hero, type Item } from '../core/state';
 import { T } from '../config/tuning';
 import { STAT_LABEL, MAP_INFO, FEATHER } from '../data/items';
 import { HERO_CLASS, HERO_NAME, heroLabel } from '../data/heroes';
+import { ASCENDANTS, ascRules } from '../data/ascendant';
+import { RARITY_MULT } from '../data/items';
 import { LEGEND_BY_ID, SET_BY_ID } from '../data/legendaries';
-import { legendOn, setPieces, canWear } from '../systems/gear';
+import { legendOn, ascOn, setPieces, canWear } from '../systems/gear';
 import { specialText } from '../systems/affixes';
 import { itemPower, heroPower } from '../systems/stats';
 import { entryName, cap } from '../systems/loot';
@@ -18,11 +20,19 @@ import { BLESSINGS, type BlessingId } from '../data/blessings';
 import { foundHere } from '../systems/flee';
 
 export type Line = [string, string];
+const CLASS_IDX: Record<string, string> = { knight: 's5', rogue: 'copper', mage: 'arcane', healer: 'gold' };   // the class colours as palette names (kit.js CLASS_COL)
 const kindOf = (it: Item) => `${cap(it.rarity)} ${it.cls ? HERO_CLASS[it.cls] + ' ' : ''}${cap(it.slot)}`;
 const wrong = (h: Hero, it: Item) => `${HERO_CLASS[it.cls!]} only: ${heroLabel(h.id)} can't use it.`;
 
 /** What an item is and does: its head, kind, stats, special, legend rule or set. */
 function itemBody(it: Item, name: string): Line[] {
+  if (it.asc) {   // the Ascendant tier (E1, #534): its gap to the best legendary, its two rules, a line of its own
+    const d = ASCENDANTS[it.asc], on = ascOn(it.asc), pw = itemPower(it);
+    return [['h:ascendant', name], ['b:ascI', `Ascendant ${d.noun}`], [`p:${CLASS_IDX[it.asc]}`, `${HERO_NAME[it.asc]}, the ${HERO_CLASS[it.asc]}`],
+      ['b:ascW', `Power ${pw}`], ['p:copper', `best legendary ${Math.round(pw * RARITY_MULT.legendary / RARITY_MULT.ascendant)}`],
+      ...it.affixes.map((a, i) => [i === it.affixes.length - 1 ? 'p' : 'b', `+${a.amount} ${STAT_LABEL[a.stat]}`] as Line),
+      ...ascRules(d).map(r => [on ? 'p:ascW' : 'p', r] as Line), ['p:u4', d.flavour.join(' ')]];
+  }
   const L: Line[] = [['h:' + it.rarity, name], ['n', kindOf(it)], ['n', `From floor ${it.ilvl} · power ${it.identified ? itemPower(it) : '?'}`]];
   if (it.locked) L.push(['n', 'Locked: it cannot be sold, melted or dropped by mistake. L unlocks it.']);
   if (!it.identified) { L.push(['n', 'Unknown: nobody can wear it until the Appraiser in town identifies it, for gold.']); return L; }

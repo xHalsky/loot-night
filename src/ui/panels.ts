@@ -230,7 +230,7 @@ export function debugParts(): { tabs: string; live: string; body: string } {
       + (import.meta.env.DEV ? sec('Trick pour tiers (#399, dev only)', [0, 1, 2, 3].map(k => `<div>${['SIP', 'GULP', 'CHUG', 'GOBLIN'][k]} <input id="dbgTrick${k}" type="range" min="100" max="60000" step="100"> <span id="dbgTrick${k}V"></span></div>`).join('') + '<p class="dim">Points for each tier, live. The numbers go into tuning.ts (TRICK_TIERS).</p>') : '') : '';
   } else if (t === 'loot') {
     live = n ? dl('Wallet', `${g.gold} g · ${g.mats} mats · floor ${n.floor}`) : '<div class="dim">No night running.</div>';
-    body = n ? sec('Drops', `${btn('dbgEpic', 'Epic item')}${btn('dbgLeg', 'Legendary')}${btn('dbgMap', 'Vault map')}${btn('dbgGoblin', 'Loot goblin')}`)
+    body = n ? sec('Drops', `${btn('dbgEpic', 'Epic item')}${btn('dbgLeg', 'Legendary')}${btn('dbgAsc', 'Ascendant')}${btn('dbgMap', 'Vault map')}${btn('dbgGoblin', 'Loot goblin')}`)
       + sec('Money', btn('dbgGold', '+1000 g, +30 mats')) : '';
   } else if (t === 'sound') {
     const st = soundStatus();

@@ -1,4 +1,4 @@
-import { S, N, RARITIES, type Item, type BagEntry } from '../core/state';
+import { S, N, rarityIdx, type Item, type BagEntry } from '../core/state';
 import { plog } from './plog';
 import { isUpgradeForSomeone } from './boys';
 import { removeEntry, entryName, entryColor, swapDrop, isLocked, cap } from './loot';
@@ -128,12 +128,12 @@ export function discardLookup(id: string): { ref: DiscardRef; name: string; colo
   const e = S.g.bag.find(x => x.id === id);
   if (e) {
     const it = e.kind === 'item' ? e.item : null;
-    return { ref: { bag: id }, name: entryName(e), color: entryColor(e), locked: !!it?.locked, asks: !!it && (!it.identified || RARITIES.indexOf(it.rarity) >= T.DISCARD_CONFIRM_FROM), entry: e };
+    return { ref: { bag: id }, name: entryName(e), color: entryColor(e), locked: !!it?.locked, asks: !!it && (!it.identified || rarityIdx(it.rarity) >= T.DISCARD_CONFIRM_FROM), entry: e };
   }
   for (let i = 0; i < S.g.heroes.length; i++) {
     for (const slot of Object.keys(S.g.heroes[i].gear)) {
       const it = S.g.heroes[i].gear[slot as Item['slot']];
-      if (it && it.id === id) return { ref: { hero: i, slot }, name: it.identified ? it.name : `??? Unidentified ${cap(it.rarity)}`, color: entryColor({ kind: 'item', id, item: it }), locked: !!it.locked, asks: !it.identified || RARITIES.indexOf(it.rarity) >= T.DISCARD_CONFIRM_FROM };
+      if (it && it.id === id) return { ref: { hero: i, slot }, name: it.identified ? it.name : `??? Unidentified ${cap(it.rarity)}`, color: entryColor({ kind: 'item', id, item: it }), locked: !!it.locked, asks: !it.identified || rarityIdx(it.rarity) >= T.DISCARD_CONFIRM_FROM };
     }
   }
   return null;

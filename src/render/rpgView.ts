@@ -12,7 +12,8 @@ import { stillImage } from './stillArt';
 import { STILLS } from '../data/stills';
 import { townChat } from '../systems/townchat';
 import { T } from '../config/tuning';
-import { S, N, RARITIES, type Enemy, type Hero, type HeroId, type Item, type BagEntry, type Stat, type ServiceSpot, type Slot, type FallenState, type ThrownBeats } from '../core/state';
+import { ASCENDANTS } from '../data/ascendant';
+import { S, N, rarityIdx, type Enemy, type Hero, type HeroId, type Item, type BagEntry, type Stat, type ServiceSpot, type Slot, type FallenState, type ThrownBeats } from '../core/state';
 import { ENEMY_BY_ID, bossFor } from '../data/enemies';
 import { MAP_INFO, CLASS_ICON, isClassSlot } from '../data/items';
 import { canWear } from '../systems/gear';
@@ -153,6 +154,7 @@ function popPanel() {
 const SLOT_ICON: Record<string, string> = { weapon: 'sword', helm: 'helm', armor: 'armor', boots: 'boots', ring: 'ring', trinket: 'amulet' };
 function itemIcon(it: Item): string {
   if (!it.identified) return 'unknown';
+  if (it.asc) return ASCENDANTS[it.asc].icon;   // E1 (#534)
   if (it.cls && isClassSlot(it.slot)) return CLASS_ICON[it.cls][it.slot];   // class gear (#113): a staff looks like a staff
   return SLOT_ICON[it.slot];
 }
@@ -339,7 +341,7 @@ function servicePanelView(svc: ServiceSpot) {
   if (svc === 'forge') { S0.summary = `${k} picked: +${sum}`; S0.button = `Salvage ${k} · +${sum}`; S0.note = "The bag's AUTO melts commons and uncommons as they drop."; }
   if (svc === 'merchant') {
     S0.summary = `${k} picked: +${sum} g`; S0.button = `Sell ${k} · +${sum} g`;
-    const rare = picked.map(id => g.bag.find(e => e.id === id)).find(e => e?.kind === 'item' && RARITIES.indexOf(e.item.rarity) >= 2);
+    const rare = picked.map(id => g.bag.find(e => e.id === id)).find(e => e?.kind === 'item' && rarityIdx(e.item.rarity) >= 2);
     if (rare && rare.kind === 'item') S0.note = `${rare.item.name} is ${rare.item.rarity}: the Auction House may pay more for it.`;
   }
   if (svc === 'auction') { S0.summary = `${k} picked: ~$${sum}`; S0.button = `List ${k} · ~$${sum}`; S0.note = `Pays tomorrow morning. ${T.COST_LIST_MIN} min each.`; }
@@ -503,7 +505,7 @@ function foePose(e: Enemy, nowMs: number, deep = false) {   // deep: the Iron Sa
 }
 const MOVE_LABEL: Record<string, string> = { slam: 'Smash', loan: 'Summon', evict: 'Execute', hook: 'Hook', shove: 'Shove' };
 const MARK_TAG: Record<string, [string, string]> = { stagger: ['STAGGERED', 'bone'], chill: ['CHILLED', 'stone'], judged: ['JUDGED', 'pale'], taunted: ['TAUNTED', 'dusk'] };
-const RARITY_IDX: Record<string, string> = { common: 'moon', uncommon: 'moss', rare: 'stone', epic: 'arcane', legendary: 'gold' };
+const RARITY_IDX: Record<string, string> = { common: 'moon', uncommon: 'moss', rare: 'stone', epic: 'arcane', legendary: 'gold', ascendant: 'ascW' };
 const colorIdx = (c: string) => /f2b84b|ffd/.test(c) ? 'gold' : /ff8a80|ff5a5a|e0524a/.test(c) ? 'crimson' : /6fcf7f|9fe08a/.test(c) ? 'heal' : /8fd8ff|8fb3ff|6aa8ff/.test(c) ? 'stone' : 'moon';
 
 let flowStep = 0, flowGlowUntil = 0;
@@ -701,7 +703,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   const floaters = n.fx.filter(f => !bpre.some(b => Math.abs(f.x - b.x) < 40 && f.t <= bashClock(b, nowMs).s + 0.02)).map(f => ({ text: f.text, x: f.x, y: f.y, idx: colorIdx(f.color), big: f.text.endsWith('!') }));
   const vfx = n.vfx.filter(v => !(v.kind === 'bash' && bashes.length)).map(v => ({ kind: v.kind, x: v.kind === 'chain' ? heroX(0) + 6 : v.x, y: v.kind === 'ward' ? 196 : v.y, x2: v.x2, y2: v.y2, k: v.t / v.dur, age: v.t, dur: v.dur, sd: Math.floor(v.seed * 100000), fy: ENEMY_SLOTS.find(sl => sl.x === v.x)?.y ?? FLOOR_Y }));   // #193: its age, seed and floor for the skills' own   // the Hook's chain follows the hooked hero
   const dim = fl ? Math.min(1, fl.t / 1.2) : 0;   // fallen (#234): the pillars fade, the crypt keeps them
-  const loot = n.floorLoot.map(l => ({ id: l.entry.id, x: l.x, y: FLOOR_Y, r: rarOf(l.entry), name: entryName(l.entry), idx: RARITY_IDX[rarOf(l.entry)] ?? 'stone', dim,
+  const loot = n.floorLoot.map(l => ({ id: l.entry.id, x: l.x, y: FLOOR_Y, r: rarOf(l.entry), name: l.entry.kind === 'item' && l.entry.item.asc ? '' : entryName(l.entry), age: l.t, idx: RARITY_IDX[rarOf(l.entry)] ?? 'stone', dim,
     hold: l.hold ? { k: l.hold.left / l.hold.max, left: l.hold.left, brk: T.LOOT_HOLD_BREAK_SEC, lit: waitSeen() && waitCue(`loot:${l.entry.id}`, 'aoj') } : null,   // A2 (0.248.0): it holds the walk: its bar's frame blinks gold twice
     air: landed(l) ? null : { k: (l.t - (l.spill ?? 0)) / T.GOBLIN_SPILL_FLY } }));   // #189: take it by hand; #245: still in the air out of a goblin's sack (k < 0: still in it)
   const goldPiles = n.floorGold.map(p => ({ id: p.id, x: p.x, y: FLOOR_Y, tier: pileOf(p.amount), name: `${p.amount} gold`, t: p.t }));   // #219: gold on the floor

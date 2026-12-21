@@ -44,11 +44,20 @@ function tipLineH(k, s, w) {
   const b = tipKind(k);   // 'p' (#222): a paragraph of a tooltip written in plain words, a 'b' with room after it
   return b === 'h' ? wrapTiny(s, w - 12).length * 7 + 3 : b === 'c' ? 9 : b === 'k' ? 9 : wrapTiny(s, w - (b === 'n' || b === 'b' || b === 'p' ? 12 : 17)).length * 7 + (b === 'p' ? 3 : 1);
 }
+// the Ascendant tier's and the Eclipse's plate (E1, #534): night blue in a white frame with an ice line inside it, a spark on two corners
+function ascPlate(x, y, w, h, o = {}) {
+  rectI(x, y, w, h, P.s1);
+  frameI(x, y, w, h, P.ascW); frameI(x + 1, y + 1, w - 2, h - 2, P.ascI);
+  if (o.sparks !== false) for (const [cx, cy] of [[x, y], [x + w - 1, y + h - 1]]) for (const [dx, dy] of [[0, 0], [1, 0], [2, 0], [-1, 0], [-2, 0], [0, 1], [0, 2], [0, -1], [0, -2]]) putI(cx + dx, cy + dy, P.ascW);
+}
 function tipCard(x, y, w, lines, o = {}) {
   let h = 8 + (o.padB || 0); for (const [k, s] of lines) h += tipLineH(k, s, w);
   shadowU(x, y, w, h, { k: 0.7, r: 4, dx: 2, dy: 3 });
-  leatherU(x + 3, y + 3, w - 6, h - 6, { v: 0.13, vig: 0.25 });
-  mouldU(x, y, w, h, { k: 0.9, bosses: false, mat: o.mat });
+  if (lines[0] && lines[0][0] === 'h:ascendant') ascPlate(x, y, w, h);   // E1: the tier's own card
+  else {
+    leatherU(x + 3, y + 3, w - 6, h - 6, { v: 0.13, vig: 0.25 });
+    mouldU(x, y, w, h, { k: 0.9, bosses: false, mat: o.mat });
+  }
   let yy = y + 5;
   for (const [k, s, extra] of lines) {
     const b = tipKind(k);

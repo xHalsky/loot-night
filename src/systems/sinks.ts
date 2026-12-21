@@ -50,7 +50,7 @@ export function rerollCost(it: Item): number {
   return Math.round(T.REROLL_BASE[RARITIES.indexOf(it.rarity)] * (1 + T.REROLL_PER_ILVL * it.ilvl) * T.REROLL_STEP ** (it.rerolls ?? 0));
 }
 /** Can the Forge reroll this item: identified, with affix lines (commons have none). Locked items can: nothing is lost. */
-export const canReroll = (it: Item) => it.identified && it.affixes.length > 0;
+export const canReroll = (it: Item) => it.identified && it.affixes.length > 0 && !it.asc;   // an Ascendant weapon is what it is (E1)
 
 /** Pay and roll one line: the panel then offers the old line and two new ones (rerollKeep). */
 export function rerollLine(id: string, line: number) {

@@ -56,7 +56,7 @@ export function vendor() {
 export function salvageYield(id: string): number {
   const e = S.g.bag.find(x => x.id === id);
   if (!e || e.kind !== 'item') return 0;
-  return T.SALVAGE_YIELD[RARITIES.indexOf(e.item.rarity)];
+  return T.SALVAGE_YIELD[RARITIES.indexOf(e.item.rarity)] ?? 0;
 }
 export function salvage() {
   const n = N();

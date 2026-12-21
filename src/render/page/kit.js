@@ -8,7 +8,7 @@ const PX = {
   a: 'd1', b: 'd2', c: 'd3', d: 'd4', e: 'd5', f: 'd6',
   p: 'u1', q: 'u2', r: 'u3', s: 'u4', t: 'u5', u: 'u6',
   g: 'g1', h: 'g2', i: 'g3', j: 'g4', k: 'g5', l: 'g6',
-  W: 'wine', C: 'copper', O: 'gold', Y: 'pale', R: 'crimson', X: 'arcane',
+  W: 'wine', C: 'copper', O: 'gold', Y: 'pale', R: 'crimson', X: 'arcane', w: 'ascW', y: 'ascI',
 };
 function sprite(x, y, rows, recolor) {
   rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = r[i]; if (c === '.' || c === ' ') continue; let n = PX[c]; if (recolor && recolor[c]) n = recolor[c]; if (n != null) putI(x + i, y + j, P[n]); } });
@@ -21,8 +21,8 @@ function lineI(x0, y0, x1, y1, idx) {
 function discI(cx, cy, r, idx) { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r) putI(x, y, idx); }
 
 // ---------------------------------------------------------------- colours with meaning
-const RARITY = { common: 'u5', uncommon: 'g5', rare: 's5', epic: 'arcane', legendary: 'copper' };
-const RARITY_TEXT = { common: 'u6', uncommon: 'g6', rare: 's6', epic: 'arcane', legendary: 'copper' };
+const RARITY = { common: 'u5', uncommon: 'g5', rare: 's5', epic: 'arcane', legendary: 'copper', ascendant: 'ascW' };
+const RARITY_TEXT = { common: 'u6', uncommon: 'g6', rare: 's6', epic: 'arcane', legendary: 'copper', ascendant: 'ascW' };
 
 // ---------------------------------------------------------------- UI materials
 // Surfaces go into VALUE + MATERIAL with E=2 (unlit, no vignette), so compose runs them through the same
@@ -222,6 +222,11 @@ const ITEM = {
   ring: ['............', '.....XX.....', '....XMMX....', '.....XX.....', '....tutt....', '...t....t...', '..t......t..', '..t......t..', '..t......q..', '...t....q...', '....tqqq....', '............'],
   amulet: ['...t....t...', '....t..t....', '.....tt.....', '.....tt.....', '....tuut....', '...tu66ut...', '...t6MM6t...', '...t6MM6t...', '...tu66ut...', '....tuut....', '.....tt.....', '............'],
   map: ['............', '.tuuuuuuuut.', 'quu.uuuu.uuq', 'qu.r.uu.R.uq', 'quu.r..rRuuq', 'quuu.rr.uuuq', 'quuuuu.r.uuq', 'qu.uuuuu.r.q', 'quuuuuuuuuuq', '.tuuuuuuuut.', '..qqqqqqqq..', '............'],
+  // the Ascendant four (E1, #534): white and ice blades, the gold of the fallen angel's harness (placeholders, Paweł redraws)
+  asc_sword: ['..........w.', '.........wy.', '........wwy.', '.......wwy..', '......wwy...', '.....wwy....', '.O..wwy.....', '..Owwy......', '..CO........', '.CrOO.......', 'Cr..........', 'O...........'],
+  asc_dagger: ['............', '............', '.w........w.', '.yw......wy.', '..yw....wy..', '...yw..wy...', '....ywwy....', '.....wy.....', '..O.wyyw.O..', '...O....O...', '..C.O..O.C..', '.C........C.'],
+  asc_staff: ['......www...', '.....wvvvw..', '....wvvvvvw.', '....wvvvvvw.', '....yvvvvvy.', '.....yvvvy..', '....O.yyy...', '...CO.......', '..CO........', '.CO.........', 'CO..........', 'O...........'],
+  asc_mace: ['.......w....', '....w..w..w.', '.....wywyw..', '.....ywwwy..', '...wwwwwwwww', '.....ywwwy..', '.....wywyw..', '....Ow.w..w.', '...CO..w....', '..CO........', '.CO.........', 'O...........'],
   shard: ['....Y.......', '..OOOO.Y....', '.OO..OO.....', 'OO....O..Y..', 'O.....O.....', 'O...........', 'O......Y....', 'OO..........', '.O..........', '.OO..Y......', '..OO........', '............'],   // the Halo Shard (#455): a broken arc, placeholder (Pawel redraws)
   feather: ['.........MM.', '........M66.', '.......M66..', '......M665..', '.....M665...', '....M665....', '...M665.....', '..M665......', '..665.......', '.u5.........', 'u...........', '............'],
   unknown: ['............', '....XXXX....', '...XX..XX...', '...XX..XX...', '......XX....', '.....XX.....', '.....XX.....', '............', '.....XX.....', '.....XX.....', '............', '............'],

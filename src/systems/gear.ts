@@ -24,3 +24,5 @@ export function setOn(hero: HeroId, id: SetId, k: number): boolean {
   const h = S.g.heroes.find(x => x.id === hero);
   return !!h && setPieces(h, id) >= k;
 }
+/** His own Ascendant weapon in his hand (E1, #534): both its rules work. */
+export const ascOn = (hero: HeroId): boolean => { const w = S.g.heroes.find(x => x.id === hero)?.gear.weapon; return !!w && w.asc === hero; };

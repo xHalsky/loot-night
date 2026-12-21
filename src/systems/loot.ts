@@ -2,7 +2,7 @@ import { T } from '../config/tuning';
 import { on, rules } from './week';
 import { cardOn } from './picks';
 import { eco, plog, bagLog } from './plog';
-import { S, N, uid, RARITIES, SLOTS, type Night, type BagEntry, type Item, type Rarity, type Stat, type MapKind, type Slot, type Enemy, type HeroId, type Affix } from '../core/state';
+import { S, N, uid, RARITIES, rarityIdx, SLOTS, type Night, type BagEntry, type Item, type Rarity, type Stat, type MapKind, type Slot, type Enemy, type HeroId, type Affix } from '../core/state';
 import { pick, weighted, chance, rand } from '../core/rng';
 import { ADJECTIVES, SLOT_STATS, nounsFor, isClassSlot, SOFT_NOUNS, METAL_ADJECTIVES, STAT_BASE, RARITY_MULT, HAS_DOWNSIDE, MAP_INFO, FEATHER, RARITY_COLOR } from '../data/items';
 import { toastAs } from '../core/fx';
@@ -18,6 +18,7 @@ import { owns } from './tree';
 import { holdCue } from './lootcues';
 import { LEGENDS, SETS, SET_SLOTS } from '../data/legendaries';
 import { legendOn } from './gear';
+import { ASCENDANTS } from '../data/ascendant';
 import { boysSay, isUpgradeForSomeone, upgradesHero } from './boys';
 import { takeGold, leftmostGold } from './gold';
 import { partySay } from './party';
@@ -148,6 +149,14 @@ export function genItem(ilvl: number, minRarity = 0, up = 0, o: GenOpts = {}): I
     ...(legend ? { legend: legend.id } : {}), ...(set ? { set: set.id } : {}), ...(cls ? { cls } : {}) };
 }
 
+/** An Ascendant weapon (E1, #534): the hero's own, at this item level. No dice: every line of a weapon at the top of a legendary's roll x
+ *  the tier's 1.5, no downside, no special. Kept for good (locked): it can't be sold, melted, listed, rerolled or thrown away. */
+export function genAscendant(hero: HeroId, ilvl: number): Item {
+  const d = ASCENDANTS[hero], mult = RARITY_MULT.ascendant;
+  const affixes = SLOT_STATS.weapon.map((stat, i) => ({ stat, amount: round1(statBase(stat, ilvl) * mult * T.ASC_ROLL * (i === 0 ? 1 : 0.6)) }));
+  return { id: uid(), name: d.name, slot: 'weapon', rarity: 'ascendant', ilvl, affixes, value: 0, identified: true, locked: true, cls: hero, asc: hero };
+}
+
 /** One affix line rolled again (the Forge's reroll, #221): the main line (0) keeps its stat and rolls its amount; a
  *  bonus line rolls a stat the item doesn't have yet; the downside (a minus) rolls another downside. */
 export function rollAffixLine(it: Item, i: number): Affix {
@@ -172,7 +181,7 @@ export function itemName(slot: Slot, rarity: Rarity, special?: string, cls?: Her
 }
 /** True if the name uses the current word lists (old saves carry names from before #44, and before class gear, #113). */
 export function nameIsCurrent(it: Item): boolean {
-  if (it.legend || it.set) return true;   // named by their legend or set (#52, 1.8)
+  if (it.legend || it.set || it.asc) return true;   // named by their legend or set (#52, 1.8)
   if (isClassSlot(it.slot) && !it.cls) return false;
   const sp = it.special ? SPECIAL_BY_ID[it.special] : undefined;
   return ADJECTIVES[it.rarity].some(a => nounsFor(it.slot, it.cls).some(n => it.name === `${a} ${n}${sp ? ` ${sp.suffix}` : ''}`));
@@ -208,6 +217,7 @@ export function toggleLock(id: string) {
   let it = S.g.bag.find(x => x.id === id && x.kind === 'item') as { item: { locked?: boolean; name: string } } | undefined;
   const item = it?.item ?? S.g.heroes.flatMap(h => Object.values(h.gear)).find(g => g && g.id === id);
   if (!item) return;
+  if ((item as Item).asc) { toast(`${item.name} stays with you. It can't be unlocked.`, '#f2c46b'); sfx.refuse(); return; }   // E1: never sold, melted or thrown away
   item.locked = !item.locked;
   toast(item.locked ? `Locked: ${item.name}` : `Unlocked: ${item.name}`, '#f2c46b'); sfx.aoj('lock');
 }
@@ -501,7 +511,7 @@ function announce(e: BagEntry) {
   const n = N();
   const color = entryColor(e);
   if (e.kind === 'item') {
-    const ri = RARITIES.indexOf(e.item.rarity);
+    const ri = rarityIdx(e.item.rarity);
     plog('drop', { rar: e.item.rarity, up: isUpgradeForSomeone(e.item), ilvl: e.item.ilvl, why: rareWhy });
     if (e.item.rarity === 'legendary') plog('legend', { drops: S.g.drops, why: rareWhy });
     sfx.loot(ri);

@@ -3,10 +3,10 @@ import type { Rarity, Slot, Stat, MapKind, HeroId } from '../core/state';
 /** The bag's trash can, its tooltip (#148). */
 export const TRASH_TIP = 'Trash\nDrag an item here to destroy it for good. You get nothing for it: in town, the Merchant pays gold and the Salvage Forge pays Souls.';
 export const RARITY_COLOR: Record<Rarity, string> = {
-  common: '#8e8a99', uncommon: '#6fcf7f', rare: '#6aa8ff', epic: '#b98cff', legendary: '#ff9a4d',
+  common: '#8e8a99', uncommon: '#6fcf7f', rare: '#6aa8ff', epic: '#b98cff', legendary: '#ff9a4d', ascendant: '#f7fbff',
 };
-export const RARITY_MULT: Record<Rarity, number> = { common: 1, uncommon: 1.3, rare: 1.7, epic: 2.2, legendary: 3 };
-export const HAS_DOWNSIDE: Record<Rarity, boolean> = { common: false, uncommon: false, rare: true, epic: true, legendary: true };
+export const RARITY_MULT: Record<Rarity, number> = { common: 1, uncommon: 1.3, rare: 1.7, epic: 2.2, legendary: 3, ascendant: 4.5 };
+export const HAS_DOWNSIDE: Record<Rarity, boolean> = { common: false, uncommon: false, rare: true, epic: true, legendary: true, ascendant: false };
 
 export const SLOT_STATS: Record<Slot, Stat[]> = {
   weapon: ['atk', 'crit', 'speed'],
@@ -63,6 +63,7 @@ export const ADJECTIVES: Record<Rarity, string[]> = {
   rare: ['Steel', 'Silver', 'Runed', 'Elven'],
   epic: ['Arcane', 'Shadow', 'Dwarven', 'Blessed'],
   legendary: ['Dragon', 'Ancient', 'Mythic', 'Titan'],
+  ascendant: [],   // named in data/ascendant.ts
 };
 
 export const MAP_INFO: Record<MapKind, { name: string; desc: string; color: string; value: number }> = {

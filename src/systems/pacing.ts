@@ -1,4 +1,4 @@
-import { S, N, RARITIES } from '../core/state';
+import { S, N, rarityIdx, type Rarity } from '../core/state';
 import { nodeCost } from './tree';
 
 // Live pacing numbers for the debug overlay (#52, 1.1; targets in docs/design/archive/handoff-redesign.md 1.9): how long an
@@ -19,7 +19,7 @@ export function resetPacing() {
 /** A drop hit the floor (systems/loot.ts). */
 export function noteDrop(rarity: string | null, why = 'roll') {
   PACE.items++; if (rarity === 'legendary') PACE.legs++;
-  if (rarity && RARITIES.indexOf(rarity as (typeof RARITIES)[number]) >= 2) { PACE.rarePlus++; PACE.rareWhy[why] = (PACE.rareWhy[why] ?? 0) + 1; }
+  if (rarity && rarityIdx(rarity as Rarity) >= 2) { PACE.rarePlus++; PACE.rareWhy[why] = (PACE.rareWhy[why] ?? 0) + 1; }
 }
 /** Why the last generated item came out rare or better (for the pacing numbers): roll, sure, pity, first, cursed, witching. */
 export let rareWhy = 'roll';

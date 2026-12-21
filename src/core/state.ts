@@ -5,8 +5,11 @@ import type { PathCard, FeatureId, ConditionId } from '../data/routes';
 import type { ReadWait } from '../systems/readwait';
 import type { PileCan } from '../systems/pile';
 
-export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
-export const RARITIES: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
+/** 'ascendant' (E1, #534): the tier above legendary, never rolled: the Eclipse's one weapon (data/ascendant.ts). */
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'ascendant';
+export const RARITIES: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];   // what the dice can roll
+/** How high a rarity stands (0 common to 4 legendary, 5 ascendant). */
+export const rarityIdx = (r: Rarity) => (r === 'ascendant' ? 5 : RARITIES.indexOf(r));
 export type Slot = 'weapon' | 'helm' | 'armor' | 'boots' | 'ring' | 'trinket';
 export const SLOTS: Slot[] = ['weapon', 'helm', 'armor', 'boots', 'ring', 'trinket'];
 export type Stat = 'atk' | 'hp' | 'armor' | 'speed' | 'crit' | 'luck';
@@ -26,6 +29,7 @@ export interface Item {
   rerolls?: number;              // times the Forge rerolled a line on it (#221): each costs REROLL_STEP more
   legend?: LegendId;             // a legendary: its rule (src/data/legendaries.ts, #52 1.8)
   set?: SetId;                   // a set piece
+  asc?: HeroId;                  // an Ascendant weapon: whose (data/ascendant.ts, E1 #534)
   cls?: HeroId;                  // class gear (#113): a weapon, helm or armor only this hero can wear; boots, rings and trinkets have none
 }
 export type BagEntry = (
@@ -65,7 +69,7 @@ export interface DownFx { fell: number | null; begun: boolean; rise: number | nu
  *  target at the cast (the bracket mark); widow: a second target is owed; raw: a stab's damage before the mark. */
 export interface Strike {
   t: number; uid: number; slot: number; stab: number; seg: number; appear: number; leave?: number; from: number;
-  kills: number; exec?: number; tell: number; widow: boolean; raw: number; m: number; trail?: number; retarget?: boolean;
+  kills: number; exec?: number; tell: number; widow: boolean; twice?: boolean /* Last Feather (E1): the whole strike once more */; raw: number; m: number; trail?: number; retarget?: boolean;
   cd: number; first?: number;   // the cooldown it was cast on (the kill refund's share); Widow's first target
 }
 
@@ -301,6 +305,7 @@ export interface ChatLine { s: 'l' | 'r' | 'sys' | 'photo'; text: string; night:
 export interface PartyBuff { name: string; dmg: number; speed: number; t: number; max: number; icon: string; floor?: boolean; crit?: number; fights?: number; cd?: number; night?: boolean; untilBoss?: boolean }   // fights: lasts this many battles instead of t; night: until dawn; untilBoss: until a boss fight ends; cd: cooldowns down
 
 export interface Night {
+  dbgAsc?: number;   // the dev panel's Ascendant button: whose weapon came last
   clock: number; threat: number;
   location: 'town' | 'dungeon';
   phase: DungeonPhase; phaseT: number;

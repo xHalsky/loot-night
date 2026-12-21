@@ -1091,6 +1091,10 @@ export const T = {
   ALT_TAB_LAG_SEC: 1.5,
   IDENTIFY_COST: { epic: 40, legendary: 100 },
   UNIDENTIFIED_VENDOR_MULT: 0.5,
+  // The Ascendant tier (E1, #534): power and stats 1.5x a legendary's of the same floor (RARITY_MULT); every line a top roll, no downside
+  ASC_ROLL: 1.15,                 // each line at the top of a legendary's roll, so 1.5x holds against the best legendary, not the average
+  ASC_BURN: 0.5, ASC_BURN_SEC: 4, // Corona: Fire leaves every enemy burning: this share of its hit over these seconds (on top of Wildfire)
+  ASC_CHOIR_WARD_SEC: 3,          // The Choir: Mend also raises Ward
   SALVAGE_YIELD: [1, 2, 4, 8, 16],
   CASH_PER_VALUE: 1 / 6,
   MARKET_RANGE: [0.8, 1.3] as [number, number],

@@ -31,7 +31,7 @@ import { dropFromKill, packKill, packHoldStart } from './loot';
 import { dropGold } from './gold';
 import { layFallen } from './corpses';
 import { zoneTaken, zoneCrit, zoneCd, zoneDmg, zoneSkill, martyr, heroById, hookLine, shoveLine } from './positions';
-import { legendOn, setOn } from './gear';
+import { legendOn, setOn, ascOn } from './gear';
 import { skillOwned, rule, heroFx, autocastOn } from './tree';
 import { boysSay, boysNoteDown } from './boys';
 import { partyNote, partySay } from './party';
@@ -116,7 +116,7 @@ export const bodies = (e: Enemy) => e.per ? Math.max(0, Math.ceil(e.hp / e.per -
 /** A pack (#52, 1.3): PACK_MIN + floor / 2 enemies, six on screen (the boss or the lieutenant behind the fodder
  *  in two lanes), the rest waiting off screen. An Elite Pack is stronger and its lieutenant always drops a rare. */
 export function spawnBattle(floor: number, boss: boolean, elite: boolean) {
-  S.g.heroes.forEach(h => { h.strike = undefined; if (cardOn('raidCall') && !h.downed && abilityUnlocked(h, ULT_SLOT)) h.ult = 1; });   // a Backstab never carries into a new fight (#228); run picks' Raid Call: ultimates start charged
+  S.g.heroes.forEach(h => { h.strike = undefined; if ((cardOn('raidCall') || ascOn(h.id)) && !h.downed && abilityUnlocked(h, ULT_SLOT)) h.ult = 1; });   // a Backstab never carries into a new fight (#228); run picks' Raid Call: ultimates start charged
   N().fightKills = 0; N().saved = false;   // run picks' Two Hands: once a fight
   const n = N();
   boysSay(boss ? 'bossStart' : 'trashStart');   // the boys' chat (#109)
@@ -169,7 +169,7 @@ export { BOSSES };
 
 /** A curio's fight (the troll): one mini-boss, scaled like the floor. */
 export function spawnCurioFight(def: EnemyDef) {
-  S.g.heroes.forEach(h => { h.strike = undefined; });
+  S.g.heroes.forEach(h => { h.strike = undefined; if (ascOn(h.id) && !h.downed && abilityUnlocked(h, ULT_SLOT)) h.ult = 1; });
   const n = N();
   n.enemies = [makeEnemy(def, n.floor, n.floorMap === 'elite', MID_SLOT)]; n.reserve = []; n.spread = 0; hangReset();
   if (isAway()) autopilotPull();
@@ -262,6 +262,7 @@ function castAbility(h: Hero, slot: number, manual = false) {
   if (h.id === 'knight' && slot === 1) {   // Bash (B1, #492: skill 1)
     const first = bashTarget();
     const targets = first ? [first, ...(rule('knight', 'cleave') ? n.enemies.filter(x => x !== first && x.hp > 0).slice(0, 1) : [])] : [];   // Cleaving Bash
+    if (first && ascOn('knight')) for (const x of n.enemies) if (x.hp > 0 && !targets.includes(x) && laneOf(x) === laneOf(first)) targets.push(x);   // Halo-Breaker (E1): every enemy in the row
     if (first && cardOn('shieldThrow')) { const last = lastEnemy(); if (last && !targets.includes(last)) targets.push(last); }   // run picks: Shield Throw (#503): the last one in line, the whole Bash
     for (const e of targets) {
       if (e.shield) { e.shield = false; const c = enemyCenter(e); floatText(c.x, enemyNumY(e) - 10, 'SHIELD BROKEN!', '#8fd8ff'); sfx.shieldBreak(); }
@@ -284,7 +285,7 @@ function castAbility(h: Hero, slot: number, manual = false) {
     if (!e) return;
     juice('cast', heroCenter(hi), 0.6, { hero: hi, slot: 1, label: '' });   // the press and his flare; the name shows where he appears
     if (cardOn('markedForDeath')) { const tough = toughest(); if (tough) mark(tough, 'marked', T.RP_MARKED_SEC); }   // run picks: Marked for Death (RP10)
-    h.strike = { t: 0, uid: e.uid, tell: e.uid, slot: e.slot, stab: -1, seg: 0, appear: T.BS_APPEAR, from: hi, kills: 0, widow: legendOn('widow') && e.marks?.chill! > 0, raw: st.atk * A.power! * mult, m: 1, cd: h.cd[1] };
+    h.strike = { t: 0, uid: e.uid, tell: e.uid, slot: e.slot, stab: -1, seg: 0, appear: T.BS_APPEAR, from: hi, kills: 0, widow: legendOn('widow') && e.marks?.chill! > 0, twice: ascOn('rogue'), raw: st.atk * A.power! * mult, m: 1, cd: h.cd[1] };
     sfx.skill('bs_vanish');
     return;
   }
@@ -299,6 +300,7 @@ function castAbility(h: Hero, slot: number, manual = false) {
       const m = cashIn(e, 'stagger', `STAGGER x${T.MARK_STAGGER_FIRE}`) ? T.MARK_STAGGER_FIRE : 1;
       const dealt = firedHit[e.uid] = hitEnemy(e, st.atk * A.power! * mult * m * (1 + heroFx(h, 'fireDmg')) * (rule('mage', 'inferno') ? 1 + T.RULE_INFERNO_DMG : 1), st.crit, 'fire', me);
       if (rule('mage', 'wildfire') && e.hp > 0) { const sec = T.RULE_WILDFIRE_SEC * (1 + heroFx(h, 'elemDur')); e.burn = sec; e.burnDps = dealt * T.RULE_WILDFIRE / sec; }   // Wildfire
+      if (ascOn('mage') && e.hp > 0) { const left = e.burn! > 0 && rule('mage', 'wildfire') ? e.burnDps! * e.burn! : 0; e.burn = Math.max(e.burn ?? 0, T.ASC_BURN_SEC); e.burnDps = (left + dealt * T.ASC_BURN) / e.burn; }   // Corona (E1): burning, with Wildfire's share in it
       if (cardOn('toll') && e.hp > 0) e.stunned = Math.max(e.stunned, T.RP_TOLL_SEC);   // run picks: Toll (the Bellringer's relic)
       if (cardOn('kindling') && e.hp > 0) e.kindle = T.RP_KINDLING_SEC;   // run picks: Kindling (RP7)
     });
@@ -320,6 +322,7 @@ function castAbility(h: Hero, slot: number, manual = false) {
     aliveHeroes().forEach(x => { healHero(x, (st.atk * A.power! + A.flat!) * healPow(h) * (rule('healer', 'greaterMend') ? 1 + T.RULE_GREATER_MEND : 1)); });
     if (rule('healer', 'sanctuary')) n.sanctuary = T.RULE_SANCTUARY_SEC;   // Sanctuary
     if (cardOn('quickening')) aliveHeroes().forEach(x => { for (const k of [1, 2]) if (!(x === h && k === slot)) x.cd[k] = Math.max(0, (x.cd[k] ?? 0) - T.RP_QUICKEN_SEC); });   // run picks: Quickening (RP7; never Mend's own)
+    if (ascOn('healer')) { n.ward = Math.max(n.ward, T.ASC_CHOIR_WARD_SEC); vfx('ward', heroCenter(1), undefined, 0.8); }   // The Choir (E1)
     if (legendOn('ashchoir')) clearDebuffs();   // Ash Choir
     return;
   }
@@ -463,6 +466,8 @@ export function tauntEnds() {
 function toughest(): Enemy | undefined { const a = N().enemies.filter(e => e.hp > 0); return a.find(e => e.boss) ?? a.find(e => e.elite) ?? [...a].sort((p, q) => q.hp - p.hp)[0]; }
 /** The last enemy in line (the one furthest back, standing in its place): Shield Throw's second target (#503). */
 function lastEnemy(): Enemy | undefined { const a = N().enemies.filter(e => e.hp > 0 && !((e.enter ?? 0) > 0)); return a.sort((p, q) => (ENEMY_SLOTS[q.slot] ?? ENEMY_SLOTS[0]).x - (ENEMY_SLOTS[p.slot] ?? ENEMY_SLOTS[0]).x)[0]; }
+/** The row an enemy stands in (front, back, or the lieutenant's own place). */
+const laneOf = (e: Enemy) => (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).lane;
 /** The enemies beside one (the slots next to it, alive). */
 function besideOf(e: Enemy): Enemy[] { const x = (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x, a = N().enemies.filter(o => o !== e && o.hp > 0).sort((p, q) => Math.abs((ENEMY_SLOTS[p.slot] ?? ENEMY_SLOTS[0]).x - x) - Math.abs((ENEMY_SLOTS[q.slot] ?? ENEMY_SLOTS[0]).x - x)); const near = a[0]; return near ? a.filter(o => Math.abs((ENEMY_SLOTS[o.slot] ?? ENEMY_SLOTS[0]).x - x) === Math.abs((ENEMY_SLOTS[near.slot] ?? ENEMY_SLOTS[0]).x - x)) : []; }
 /** A kill's card effects: Tally (and the loud and relic ones, RP3, RP4, RP10's Pyre). */
@@ -539,6 +544,10 @@ function updateStrike(h: Hero, dt: number) {
     if (s.widow && s.seg === 0) {   // Widow's Kiss: on to a second enemy
       const next = bsTarget(s.uid);
       if (next) { s.first = s.uid; s.trail = s.slot; s.seg = 1; s.uid = next.uid; s.stab = -1; s.appear = s.t + T.BS_STEP; return; }
+    }
+    if (s.twice) {   // Last Feather (E1): the whole strike again, on the most wounded (the same one if it still stands)
+      s.twice = false; const again = bsTarget();
+      if (again) { s.first = undefined; s.trail = s.slot; s.seg = 1; s.uid = again.uid; s.stab = -1; s.appear = s.t + T.BS_STEP; return; }
     }
     s.leave = s.appear + T.BS_LEAVE;
   }

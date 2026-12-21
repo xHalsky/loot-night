@@ -32,11 +32,11 @@ function pxSprite(rects, x, y, s, flip) {
 const pxSize = (rects, s) => [Math.max(...rects.map((q) => q[0] + q[2])) * s, Math.max(...rects.map((q) => q[1] + q[3])) * s];
 
 // ---- loot lying on the floor: a pool of its rarity light, the pillar rising from it, motes
-const LOOT_MAT = { common: [M_STONE, 0.7], uncommon: [M_MOSS, 0.78], rare: [M_STONE, 0.9], epic: [M_MAGIC, 0.9], legendary: [M_LOOT, 1], map: [M_UMBER, 0.85] };
+const LOOT_MAT = { common: [M_STONE, 0.7], uncommon: [M_MOSS, 0.78], rare: [M_STONE, 0.9], epic: [M_MAGIC, 0.9], legendary: [M_LOOT, 1], ascendant: [M_ASC, 1], map: [M_UMBER, 0.85] };
 // every drop stands in a pillar of its rarity light (#174: a common one was lost in a pile of corpses), taller and
 // wider the rarer: [height, side columns]; full strength for its first LOOT_PILLAR_FULL px (over a corpse pile), then
 // it fades (#175: the top, where it clears the pile, was the faintest); rare and up also cast a soft shaft of light
-const LOOT_PILLAR = { common: [56, 1], map: [60, 1], uncommon: [64, 1], rare: [88, 1], epic: [104, 2], legendary: [120, 2] };
+const LOOT_PILLAR = { common: [56, 1], map: [60, 1], uncommon: [64, 1], rare: [88, 1], epic: [104, 2], legendary: [120, 2], ascendant: [192, 4] };
 const LOOT_PILLAR_FULL = 18;
 // ---- the floor's door (#178): the corridor ends in a masonry block jutting from the back wall, its front face on the
 // curio row, its side face receding to the far wall; a pointed arch in it with iron-bound double doors on a stone sill,
@@ -236,7 +236,36 @@ function spillFly(F, it, t, lights) {
   const [lx, ly] = at(k); lights.push({ x: Math.round(lx), y: Math.round(ly), r: 22, i: 0.5 * kk, c: lc });
 }
 
+// an Ascendant drop (E1, #534): a beam from the stone to the top of the battle area, white at its core, ice at its sides, thinning out
+// upward; glints and motes drift round it; the thing itself is a small sealed box, void in a white rim (the Reliquary).
+const ICE_L = [0.78, 1.0, 1.3];
+function ascOnFloor(F, it, t, lights) {
+  const IX = Math.round(it.x), IY = it.y, kd = 1 - (it.dim || 0), grow = clamp((it.age ?? 9) / 0.5), top = Math.round((IY - 3) * (1 - grow)), pulse = 0.5 + 0.5 * Math.sin(t * 2.2);
+  for (let y = IY - 4; y <= IY + 4; y++) for (let x = IX - 20; x <= IX + 20; x++) {   // its light on the stone
+    const d = ((x - IX) / 20) ** 2 + ((y - IY) / 4) ** 2; if (d >= 1 || x < 0 || x >= W || y < 0 || y >= H) continue;
+    const i2 = y * W + x; if (F.T[i2]) continue;
+    const a = (1 - d) * (0.85 + 0.15 * pulse) * kd; if (a > BAYER8[((y & 7) << 3) | (x & 7)]) put(x, y, d < 0.25 ? 1 : 0.82, M_ASC, 1);
+  }
+  for (let y = IY - 3; y >= Math.max(0, top); y--) {
+    const h = (IY - 3 - y) / (IY - 3), a = (1 - h * 0.55) * kd, wob = Math.sin(y * 0.22 - t * 4), hw = 4 + (h < 0.12 ? 1 : 0);
+    for (let dx = -hw - 2; dx <= hw + 2; dx++) {
+      const x = IX + dx, ad = Math.abs(dx + 0.25 * wob), th = BAYER8[((y & 7) << 3) | (x & 7)];
+      const dens = ad < 2.2 ? a * 1.5 : ad < 4 ? a * 1.05 : a * 0.5 * (1 - (ad - 4) / 3);
+      if (dens > th) put(x, y, ad < 2.2 ? 1 : ad < 3.4 ? (th < 0.5 ? 1 : 0.82) : 0.82, M_ASC, 1);
+    }
+  }
+  for (let k = 0; k < 26; k++) {   // motes rising, a few glints among them
+    const sp = 5 + 9 * hash(k, 1, 71), q = ((t * sp / 60 + hash(k, 2, 71)) % 1), x = Math.round(IX + (hash(k, 3, 71) - 0.5) * 70 + 4 * Math.sin(t * 0.8 + k)), y = Math.round(IY - 8 - q * 120);
+    if (Math.sin(q * Math.PI) * kd * grow < 0.35 + 0.3 * hash(k, 4, 71)) continue;
+    put(x, y, k & 1 ? 1 : 0.82, M_ASC, 1);
+    if (k % 6 === 0) { const r = Math.sin(t * 3 + k) > 0.3 ? 2 : 1; for (let j = 1; j <= r; j++) for (const [dx, dy] of [[j, 0], [-j, 0], [0, j], [0, -j]]) put(x + dx, y + dy, j === 1 ? 1 : 0.82, M_ASC, 1); }
+  }
+  rect(IX - 5, IY - 5, 11, 7, 1, M_ASC, 1); rect(IX - 4, IY - 4, 9, 5, 0, M_ASC, 1); rect(IX - 4, IY - 4, 9, 1, 0.82, M_ASC, 1); put(IX, IY - 2, 0.82 + 0.18 * pulse, M_ASC, 1);
+  lights.push({ beam: true, x: IX, y: 0, x1: IX, y1: IY - 3, w: 16, i: (0.24 + 0.06 * pulse) * kd * grow, air: 0.02, c: ICE_L, r: 1 });
+  lights.push({ x: IX, y: IY - 4, r: 70, i: (0.55 + 0.15 * pulse) * kd * grow, c: ICE_L });
+}
 function lootOnFloor(F, it, t, lights) {
+  if (it.r === 'ascendant') { ascOnFloor(F, it, t, lights); return; }
   const IX = Math.round(it.x), IY = it.y, [mat, k] = LOOT_MAT[it.r] || LOOT_MAT.common, pulse = 0.5 + 0.5 * Math.sin(t * 3 + IX);
   const big = it.r === 'epic' || it.r === 'legendary' || it.r === 'rare';
   const [ph, pw] = LOOT_PILLAR[it.r] || LOOT_PILLAR.common;
@@ -285,8 +314,8 @@ function lootGoneFx(F, g, t, lights) {
 // ---- loot flying to the bag (#189): it lifts with a squash, arcs to the bag's next slot (or the Souls counter) with a
 // trail of its rarity's sparks, more the rarer. Drawn by the battle area and by the side panel, each its own part
 // (ox: the canvas's left edge in game px). Indexed pixels over everything.
-const FLIGHT_COL = { common: ['u6', 'moon'], uncommon: ['g6', 'g5'], rare: ['s6', 's5'], epic: ['arcane', 'pale'], legendary: ['gold', 'copper'] };
-const FLIGHT_SPARKS = { common: 3, uncommon: 5, rare: 9, epic: 14, legendary: 22 };
+const FLIGHT_COL = { common: ['u6', 'moon'], uncommon: ['g6', 'g5'], rare: ['s6', 's5'], epic: ['arcane', 'pale'], legendary: ['gold', 'copper'], ascendant: ['ascW', 'ascI'] };
+const FLIGHT_SPARKS = { common: 3, uncommon: 5, rare: 9, epic: 14, legendary: 22, ascendant: 30 };
 const flightTo = (f) => f.to || [BA_W + 8 + measure(f.gold, 'tiny') + measure(' · ', 'tiny') + 3, H - 6];   // the Souls counter
 function flightAt(f, u) {   // the arc: from above the drop to the slot, the control point high between them
   const sx = f.x0, sy = f.y0 - 14, [tx, ty] = flightTo(f), cx = (sx + tx) / 2, cy = Math.min(sy, ty) - 46, v = 1 - u;
@@ -301,7 +330,7 @@ function lootFlights(list, ox, t) {
       continue;
     }
     const u = (f.k - f.lift) / (1 - f.lift), e = u * u * (3 - 2 * u);   // ease in and out
-    const n = FLIGHT_SPARKS[f.r] || 3, big = f.r === 'epic' || f.r === 'legendary';
+    const n = FLIGHT_SPARKS[f.r] || 3, big = f.r === 'epic' || f.r === 'legendary' || f.r === 'ascendant';
     for (let i = 1; i <= n; i++) {   // the trail: sparks shed along the arc, jittered, drifting down as they fade
       const ub = e - i * 0.022; if (ub <= 0) break;
       const [px, py] = flightAt(f, ub), j = hash(i, f.seed, Math.floor(t * 20)), age = i / (n + 1);
@@ -480,9 +509,9 @@ const SPOTTED = ['.vvvv.', 'vRRRWv', 'vRRRWv', 'vRRRWv', '.vRWv.', '.vRWv.', '.v
 function spottedMark(cx, by, k) { sprite(Math.round(cx) - 3, by - SPOTTED.length - (k < 0.5 ? Math.round(Math.sin(k / 0.5 * Math.PI) * 3) : 0), SPOTTED); }
 const LIVE_HERO = { knight: 0, rogue: 1, mage: 2, priest: 3 };
 const LIVE_SEE = { k: 0, t: null }, SEE_RATE = 7;   // the front layer's see-through, 0 to 1, eased at SEE_RATE per second (#213)
-const LIVE_IDX = { crimson: 'crimson', gold: 'gold', moon: 'moon', moss: 'g6', heal: 'g6', bone: 'u6', pale: 'pale', arcane: 'arcane', stone: 's6', dusk: 'd5' };
+const LIVE_IDX = { crimson: 'crimson', gold: 'gold', moon: 'moon', moss: 'g6', heal: 'g6', bone: 'u6', pale: 'pale', arcane: 'arcane', stone: 's6', dusk: 'd5', ascW: 'ascW', ascI: 'ascI' };
 function liveBattleArea(ctx, vm, t) {
-  LIVE_HITS = []; LIVE_VM = vm; STATUS_KEEP = [];
+  LIVE_HITS = []; LIVE_VM = vm; STATUS_KEEP = []; CELL_T = t;
   setRes(BA_W, GS_H, BAR_Y); CX = 167;
   useTileset(vm.tileset || 'basement');   // the floor's look (#215): the cathedral's nave, its crypt, a boss's vault
   const F = buf('live', BA_W, GS_H); clearFrame(F); bind(F);
