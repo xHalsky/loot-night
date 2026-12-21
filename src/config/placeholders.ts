@@ -81,8 +81,10 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
     id: `her_lean_yoga_${n}`, what: `AI PLACEHOLDER: her lean view, ${w} (watching her H3; tools/art/her_lean_pass.py, her shared 24 colours)`,
     fallback: "yoga's three stages and one tell (her_lean_yoga_1 to 3, _tell), else the lean rig",
     placeholder: `src/assets/her/placeholder/her_lean_yoga_${n}.png`, own: `src/assets/her/own/her_lean_yoga_${n}.png` })),
-  { id: 'her_leaving', what: 'AI PLACEHOLDER: her doorway sprite, leaving: her back, a wave (0.255.0; 106 x 159, her shared 24 colours)', fallback: 'none: she goes as before (the code-drawn her shows no leaving pose)',
+  { id: 'her_leaving', what: 'AI PLACEHOLDER: her doorway sprite, leaving: her back, mid-step, a neutral look over her shoulder (V2, 0.375.0; 106 x 159, her shared 24 colours, the planted foot on the feet line)', fallback: 'none: she goes as before (the code-drawn her shows no leaving pose)',
     placeholder: 'src/assets/her/placeholder/her_leaving.png', own: 'src/assets/her/own/her_leaving.png' },
+  { id: 'her_leaving_smile', what: 'AI PLACEHOLDER: her doorway sprite, leaving with a smile over her shoulder (V2, 0.375.0; 106 x 159, her shared 24 colours)', fallback: 'her_leaving, or none: she goes as before',
+    placeholder: 'src/assets/her/placeholder/her_leaving_smile.png', own: 'src/assets/her/own/her_leaving_smile.png' },
   // her hallway sprites (0.241.0, #342): far 79 px, near and caught 141 px on one canvas, her shared 24 colours
   ...(['far', 'near', 'caught'] as const).map(p => ({
     id: `her_hallway_${p}`, what: `AI PLACEHOLDER: her in the hallway, ${p} (0.241.0; her shared 24 colours)`, fallback: 'the code-drawn her (ui/her.ts)',

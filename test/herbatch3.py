@@ -156,20 +156,20 @@ async def leaving(pg, ev, k, sheet):
     seen = None
     for _ in range(40):
         d = await ev("(()=>{const d=L.doorSprite(); return d && {id:d.id,x:d.x,y:d.y}})()")
-        if d and d['id'] == 'her_leaving': seen = d; break
+        if d and d['id'] in ('her_leaving', 'her_leaving_smile'): seen = d; break   # V2: neutral or smiling
         if await ev("n.visit.stage") == 'idle' and d is None and REL: break
         await pg.wait_for_timeout(30)
     if REL: check(seen is None, f'x{k}: the release: she goes as before, no leaving picture'); return
     check(seen is not None, f'x{k}: leaving shows in the doorway as she goes ({seen})')
     if not seen: return
     await pg.wait_for_timeout(120); kk, grid, bad, back = await grid_of(pg)
-    spr = sprite(f'{H}her_leaving.png'); same, vis = match(grid, spr, seen['x'], seen['y'])
-    check(same > vis * 0.88, f'x{k}: her_leaving.png 1:1 in the doorway ({same} of {vis} px; her speech bubble covers her crown)')
+    spr = sprite(f"{H}{seen['id']}.png"); same, vis = match(grid, spr, seen['x'], seen['y'])
+    check(same > vis * 0.88, f"x{k}: {seen['id']}.png 1:1" f' in the doorway ({same} of {vis} px; her speech bubble covers her crown)')
     m = np.zeros((360, 640), bool); h, w = spr.shape[:2]; m[seen['y']:seen['y'] + h, seen['x']:seen['x'] + w] = spr[..., 3] >= 128
     check(not (bad & m).any(), f'x{k}: leaving flat {k}x{k} blocks')
     sheet.append(('leaving', back))
     await pg.wait_for_timeout(1200)
-    check(await ev("L.doorSprite() === null || L.doorSprite().id !== 'her_leaving'"), f'x{k}: then she is gone, as before')
+    check(await ev("L.doorSprite() === null || !L.doorSprite().id.startsWith('her_leaving')"), f'x{k}: then she is gone, as before')
 async def main():
     os.makedirs('test/shots', exist_ok=True)
     url = 'file://' + os.path.abspath('dist/index.html')

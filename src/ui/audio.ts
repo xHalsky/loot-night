@@ -645,6 +645,11 @@ function windStop(uid: number, fade = 0.05, after = 0) {   // after: seconds the
   try { w.src.stop(t + fade + 0.02); } catch { /* already stopped */ }
 }
 
+let doorShutAsked = -1;
+/** The door's shut asked for in the last second (V2): taken once by ui/door.ts. */
+export function takeDoorShut(): boolean {
+  const asked = doorShutAsked >= 0 && performance.now() - doorShutAsked < 1000; doorShutAsked = -1; return asked;
+}
 export const sfx = {
   // ----- her (apartment bus) -----
   /** Her footsteps. loud 0..1 (quiet room-to-room moves use the soft ones). */
@@ -656,7 +661,10 @@ export const sfx = {
   stepClear(loud: number) { if (!play('step', { bus: 'game', vol: 0.25 + loud * 0.6, lowpass: 900 + loud * 2000, jitter: 0.05 })) noise(0.09, 0.15 + loud * 0.4, 300 + loud * 300, 0, 'game'); },
   handle() { if (!play('latch', { bus: 'room' })) { tone(900, 0.05, 'square', 0.15, 0, undefined, 'room'); tone(500, 0.08, 'square', 0.15, 0.06, undefined, 'room'); } },   // your door's own handle: in your room
   door() { if (!play('door', { bus: 'room' })) tone(180, 0.5, 'sawtooth', 0.08, 0, 120, 'room'); },
-  doorClose() { play('doorclose', { bus: 'room' }); },
+  /** The rules end a visit (systems/visits.ts endVisit): the door's shut is asked for, and the doorway's view plays it when the door
+   *  visibly shuts (V2: after her leave beat, ui/door.ts), or at once when there is no beat. */
+  doorClose() { doorShutAsked = typeof performance !== 'undefined' ? performance.now() : 0; },
+  doorCloseNow() { play('doorclose', { bus: 'room' }); },
   /** She arrives at an activity. */
   aptStart(_id: string, _room: Room) {},   // her arrival's sound is her first stage's now (H3: the toilet's lock, the bath's tap filling it)
   /** Her stage's one-shot or tick (H3, data/herStages.ts), through the door like the rest of her. */

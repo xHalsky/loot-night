@@ -7,6 +7,7 @@ import { leanTurnK } from './leanTurn';
 import { drawHim, drawChair, drawChairWrap } from './him';
 import { hisLook } from '../systems/him';
 import { T } from '../config/tuning';
+import { sfx, takeDoorShut } from './audio';
 import { on } from '../systems/week';
 import { ACT_BY_ID } from '../data/apartment';
 import { PLAN_WALLS, PLAN_YOU } from './plan';
@@ -22,12 +23,23 @@ const LAP_IDS = LAP_FACES.map(lapSpriteId);
 /** The browser's reduced-motion setting (the game has none of its own): the lap's light holds still. */
 const rmQuery = typeof window !== 'undefined' ? window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null : null;
 const reducedMotion = () => !!rmQuery?.matches;
-/** Leaving (0.255.0, #359): when a visit ends from the doorway she shows her back and a wave for HER_LEAVE_POSE_SEC, view only (the rules
- *  ended the visit already; the door's shut sound has played). Not when she sits on your lap or goes to a cuddle. Only with her sprite. */
-let lastStage = 'idle', leaveAt = -1, leaving = false;
+/** Leaving (0.255.0, #359; V2 0.375.0): when a visit ends from the doorway she walks away, looking back over her shoulder, for
+ *  HER_LEAVE_POSE_SEC, view only (the rules ended the visit already), and then the door shuts with its sound (asked for by the rules,
+ *  played here). Smiling after a pass, a sweet answer at the door or a taken plate; neutral otherwise. Not when she sits on your lap or
+ *  goes to a cuddle. Only with her sprite; without it (a release) the door shuts at once, as before. */
+let lastStage = 'idle', leaveAt = -1, leaving = false, leaveId = 'her_leaving', shutDue = false, lastAnswer = -1;
+const SMILE_RESULTS = ['pass', 'chatGood', 'snackOk'];
+/** Her leave beat is on screen (the doorway still open): her bubble keeps its place above her (render/herView.ts). */
+export const herLeavingDoor = () => leaving;
 function leavingNow(t: number): boolean {
-  const n = S.g.night, st = n?.visit.stage ?? 'idle';
-  if (lastStage === 'in' && st === 'idle' && n && !n.lap && !onLap() && n.game?.kind !== 'cuddle' && spriteArt?.ready(['her_leaving'])) leaveAt = t;
+  const n = S.g.night, st = n?.visit.stage ?? 'idle', v = n?.visit, asked = takeDoorShut();
+  if (st === 'in' && v) { const k = v.quip?.react?.k ?? (v.chat?.react ? v.chat.last : undefined); if (k != null) lastAnswer = k; } else if (st !== 'idle') lastAnswer = -1;
+  if (lastStage === 'in' && st === 'idle' && n && v && !n.lap && !onLap() && n.game?.kind !== 'cuddle' && spriteArt?.ready(['her_leaving'])) {
+    leaveAt = t; shutDue = asked;
+    const smile = SMILE_RESULTS.includes(v.result) || (v.result === 'quipDone' && lastAnswer === 0);   // 0: a sweet answer (a promise is one)
+    leaveId = smile && spriteArt.ready(['her_leaving_smile']) ? 'her_leaving_smile' : 'her_leaving';
+  } else if (asked) sfx.doorCloseNow();   // no leave beat: the door shuts at once
+  if (shutDue && (st !== 'idle' || !n || t - leaveAt >= T.HER_LEAVE_POSE_SEC)) { sfx.doorCloseNow(); shutDue = false; }   // the door visibly shuts
   if (st !== 'idle' || !n) leaveAt = -1;
   lastStage = st;
   return leaveAt >= 0 && t - leaveAt < T.HER_LEAVE_POSE_SEC;
@@ -105,7 +117,7 @@ export function drawDoor(c: CanvasRenderingContext2D) {
       c.save(); c.beginPath(); c.rect(X0, TOP, DW, H); c.clip();
       c.fillStyle = 'rgba(60,30,10,.35)'; c.beginPath(); c.ellipse((gx + DOOR_SPRITE.feetCol) * 2 - OFF, BOT - 6, 30, 6, 0, 0, Math.PI * 2); c.fill();
       c.restore();
-      doorSprite = { id: 'her_leaving', img: spriteArt!.img('her_leaving')!, pose: 'leaving', x: gx, y: gy, clip: [(X0 + OFF) / 2, (X0 + DW + OFF) / 2, TOP / 2, BOT / 2], hole: null };
+      doorSprite = { id: leaveId, img: spriteArt!.img(leaveId)!, pose: 'leaving', x: gx, y: gy, clip: [(X0 + OFF) / 2, (X0 + DW + OFF) / 2, TOP / 2, BOT / 2], hole: null };
     } else if (!onLap()) {   // on your lap (#86) she's in the room with you, not in the doorway
     const look = herLook(v.bed ? 'night' : v.from ?? 'tv');   // come to bed: your hoodie (#89); the set and her gifts (#90, #91)
     const face = herFace(v, n!.catches, n!.mood, t);
