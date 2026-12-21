@@ -6,7 +6,7 @@ import { lapMouse } from './lapsit';
 import { eyesBusy } from './eyes';
 import { S, N, type Enemy, type Hero, type HeroId, type VfxKind, type MarkId, type Juice } from '../core/state';
 import { ctx, plog } from './plog';
-import { ENEMIES, BOSSES, ENEMY_BY_ID, bossFor, type EnemyDef } from '../data/enemies';
+import { ENEMIES, BOSSES, ENEMY_BY_ID, bossFor, type EnemyDef, ECLIPSED } from '../data/enemies';
 import { bossFight, chainMult } from '../data/bosses';
 import { TROLL } from '../data/curios';
 import { ABILITIES, ULT_SLOT, heroLabel, HERO_NAME, HERO_COLORS } from '../data/heroes';
@@ -173,6 +173,17 @@ export function spawnCurioFight(def: EnemyDef) {
   const n = N();
   n.enemies = [makeEnemy(def, n.floor, n.floorMap === 'elite', MID_SLOT)]; n.reserve = []; n.spread = 0; hangReset();
   if (isAway()) autopilotPull();
+}
+
+/** Totality (E3, #536): the Eclipsed alone, at the lieutenant's place, scaled like the floor. Marked elite: Backstab never executes him. */
+export function spawnEclipsed() {
+  const n = N();
+  S.g.heroes.forEach(h => { h.strike = undefined; if ((cardOn('raidCall') || ascOn(h.id)) && !h.downed && abilityUnlocked(h, ULT_SLOT)) h.ult = 1; });
+  n.fightKills = 0; n.saved = false; n.spread = 0; hangReset();
+  const e = makeEnemy(ECLIPSED, n.floor, false, MID_SLOT); e.elite = true;
+  n.enemies = [e]; n.reserve = []; BATTLE_STATS.fights++;
+  n.ecl = { ...n.ecl, fight: true, tries: (n.ecl?.tries ?? 0) + 1 };
+  if (isAway()) { autopilotPull(); askAttention(); }
 }
 
 export const aliveHeroes = () => S.g.heroes.filter(h => !h.downed);

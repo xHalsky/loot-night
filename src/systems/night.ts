@@ -27,6 +27,7 @@ import { rules, on, dayName, voiceNote } from './week';
 import { tpFinish } from './townportal';
 import { noiseNight } from './noise';
 import { eclipseNow } from './eclipse';
+import { relicBank } from './reliquary';
 
 export function newNight(): Night {
   return {
@@ -120,6 +121,7 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
   // Pending drops land in the bag where possible.
   n.dropQueue.forEach(e => { if (S.g.bag.length < S.g.bagSize) S.g.bag.push(e); });
   if (n.dropPopup && S.g.bag.length < S.g.bagSize) S.g.bag.push(n.dropPopup.entry);
+  if (ending !== 'unplugged') relicBank(ending);   // the Reliquary, claimed or not, outlives the night (E3, #536): it opens on the morning
   const run = n.run ? { ...unbanked(), deepest: n.run.deepest } : null;
   if (n.run) { if (bank) bankRun(); else loseRun(); }
   logCtx.runWhy = '';   // #444: no run to end: the reason must not reach the next night's first run

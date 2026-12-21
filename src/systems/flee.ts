@@ -18,6 +18,7 @@ export function fleeWhy(): string {
   const n = N();
   if (!n || n.location !== 'dungeon' || !n.run) return 'Only in the dungeon.';
   if (n.enemies.some(e => e.boss && e.hp > 0)) return 'Not while the boss stands.';
+  if (n.relic?.on === 'floor') return 'Take the Reliquary first.';   // E3 (#536)
   if (n.tp || n.fleeing != null || n.fallen || stillOn() || ['fallen', 'exit', 'descend', 'enter', 'mapChoice'].includes(n.phase)) return 'Not now.';
   return '';
 }

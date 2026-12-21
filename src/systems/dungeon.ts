@@ -11,7 +11,8 @@ import { save } from './save';
 import { T } from '../config/tuning';
 import { updateCorpses, walkCorpses, clearCorpses } from './corpses';
 import { S, N, type MapKind } from '../core/state';
-import { spawnBattle, updateBattle, reviveHero, tickCooldowns } from './battle';
+import { eclipsedDue, eclipsedDown, relicOnFloor, relicLost } from './reliquary';
+import { spawnBattle, spawnEclipsed, updateBattle, reviveHero, tickCooldowns } from './battle';
 import { spawnGoblin, goblinX } from './goblin';
 import { packHoldReset, rollBattleDrops, rollBattleExtras, removeEntry, entryName, moveFloorLoot, leaveFloorLoot, lootHolding, holdAtDoor, lootToTake } from './loot';
 import { moveFloorGold, leaveFloorGold } from './gold';
@@ -38,7 +39,7 @@ import { partySay, partyNote } from './party';
 import { tpFinish } from './townportal';
 import { noiseAdd } from './noise';
 
-export const isBossBattle = () => { const n = N(); return !n.curioFight && n.floor % T.CHECKPOINT_EVERY === 0 && n.battleIdx === floorFights() - 1; };
+export const isBossBattle = () => { const n = N(); return !n.curioFight && !n.ecl?.fight && n.floor % T.CHECKPOINT_EVERY === 0 && n.battleIdx === floorFights() - 1; };
 
 export function enterDungeon(floor: number) {
   const n = N();
@@ -200,6 +201,8 @@ export function updateDungeon(realDt: number) {
     n.linger -= dt; return;
   }
   if (n.phase === 'walk' && lootHolding()) return;   // a rare+ in front of the party holds the walk (#189, #190): nothing comes up, the party waits
+  if (n.relic) n.relic.t += dt;
+  if (n.phase === 'walk' && relicOnFloor()) return;   // the Reliquary lies there (E3, #536): the party stands until you take it
   n.phaseT += dt;
   if (n.phase === 'walk') {   // the walk: WALK_SEC, plus any holds (#189: the loot is yours to take, nobody walks over it)
     if (!n.curioAt && !n.pack && !n.door && n.curioPlan.includes(n.battleIdx)) approachCurio();   // a curio comes into view (#99)
@@ -212,6 +215,10 @@ export function updateDungeon(realDt: number) {
     walkCurio(dt * sp * 0.7);
     if (n.phase !== 'walk') return;   // the party stopped at the curio
     if (n.pack) { walkPack(dt * sp * 0.7, dt); return; }   // the next pack comes up; the fight starts when it is in position (#118)
+    if (eclipsedDue() && !n.door) {   // totality (E3, #536): the Eclipsed is this floor's next fight, whichever that is; the floor's own fights wait behind him
+      if (n.phaseT >= T.PACK_PLANT_SEC && packFits()) { spawnEclipsed(); n.pack = { at: T.PACK_ENTER_X - ENEMY_SLOTS[MID_SLOT].x + 40, front: ENEMY_SLOTS[MID_SLOT].x - 40, spot: -1 }; toast('TOTALITY. The Eclipsed walks on your floor.', '#a9dcff'); sfx.enrage(2); }
+      return;
+    }
     if (n.battleIdx >= floorFights()) {   // after the floor's last fight: the walk out to the floor's door (#178)
       if (n.door) {   // it comes up; at its spot the scroll stops and the party marches out through it
         n.door.x -= dt * sp * 0.7;
@@ -227,7 +234,9 @@ export function updateDungeon(realDt: number) {
   } else if (n.phase === 'battle') {
     const r = updateBattle(dt);
     if (r === 'victory') battleEnded(isBossBattle());
-    if (r === 'victory' && n.curioFight) {   // a curio's fight: then the walk goes on (not one of the floor's battles)
+    if (r === 'victory' && n.ecl?.fight) {   // the Eclipsed is down (E3, #536): not one of the floor's fights
+      eclipsedDown(T.RELIC_X); sfx.victory(); n.phase = 'walk'; n.phaseT = 0; n.linger = 0;
+    } else if (r === 'victory' && n.curioFight) {   // a curio's fight: then the walk goes on (not one of the floor's battles)
       if (n.curioFight === 'abbot') {   // the troll: his tithe
         const x = ENEMY_SLOTS[MID_SLOT].x;
         rollBattleDrops(n.floor, { count: T.CURIO_TROLL_DROPS, minRare: true, at: [x - 20, x, x + 20] });
@@ -344,7 +353,10 @@ function wipe() {
   const fought = n.enemies.find(e => e.boss && e.hp > 0), bossLines = fought ? bossWipeLines(fought.defId, fought.hp / (fought.maxHp || 1)) : null;   // what the boss wipe teaches (#255, 4.4)
   n.lootFlights = []; n.goldFlights = []; n.lootSpace = null; n.linger = 0; n.dropQueue = []; n.goblin = null;   // nothing more comes in (the floor's drops stay to be seen, out of reach)
   const u = unbanked(), thrown = gaolerMercy();   // until the Gaoler's first kill he throws the fallen out and nothing is lost (F3, #281)
+  if (n.ecl?.fight) n.ecl.fight = false;   // the party fell to him: he comes back when you next go down (E3, #536)
+  const relicGone = !thrown && relicLost();
   loseRun({ keepAll: thrown });
+  if (relicGone && n.runCard) n.runCard.bossLines = ['The Ascendant Reliquary went with the run.'];
   if (bossLines && n.runCard) n.runCard.bossLines = bossLines;
   partyNote('wipe', thrown ? 0 : u.gold);   // what it cost, for the away texts (#251)
   boysSay(trash ? 'wipeTrash' : 'wipe');   // the boys' chat (#109)
@@ -379,6 +391,7 @@ export function canLeaveDungeon() { const n = N(); return n.location === 'dungeo
 /** Into town: the dungeon cleared away (the portal's and Flee's way home). */
 function leaveDungeon() {
   const n = N();
+  if (n.ecl) n.ecl.fight = false;   // fled from the Eclipsed: he comes back when you next go down (E3, #536)
   clearCorpses(); n.location = 'town'; n.enemies = []; n.reserve = []; n.pack = null; n.door = null; n.entry = null; n.descend = null; n.paths = null; n.goblin = null; n.curio = null; n.curioAt = null; n.phase = 'walk';
 }
 setFleeLeave(leaveDungeon);

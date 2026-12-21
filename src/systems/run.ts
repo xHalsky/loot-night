@@ -7,6 +7,7 @@ import { boysSay, boysRunBanked } from './boys';
 import { plog, eco, ctx as logCtx } from './plog';
 import { GRACE_LINE } from '../data/gaoler';
 import { newRunPicks, picksRunEnd } from './picks';
+import { relicBank } from './reliquary';
 const toast = toastAs('GAME');
 
 // Runs (#52, 1.4; docs/design/dungeon.md): a run goes from the town portal until the town portal (banked) or a wipe
@@ -58,6 +59,7 @@ function keepWorn() { for (const h of S.g.heroes) for (const it of Object.values
 export function bankRun() {
   const n = N();
   if (!n.run) return;
+  relicBank();   // the Eclipse's Reliquary (E3, #536)
   const items = unbanked().items + wornThisRun();   // the card counts everything the run found, worn too
   S.g.gold += n.run.gold;
   for (const e of S.g.bag) { delete e.run; if (e.kind === 'item') delete e.item.run; }
@@ -76,6 +78,7 @@ export function loseRun(o: { keepAll?: boolean } = {}) {
   const n = N();
   if (!n.run) return;
   if (o.keepAll) {
+    relicBank('grace');   // nothing is lost: the Reliquary neither (E3)
     S.g.gold += n.run.gold;
     for (const e of S.g.bag) { delete e.run; if (e.kind === 'item') delete e.item.run; }
     for (const h of S.g.heroes) for (const it of Object.values(h.gear)) if (it) delete it.run;

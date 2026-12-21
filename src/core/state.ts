@@ -306,6 +306,9 @@ export interface ChatLine { s: 'l' | 'r' | 'sys' | 'photo'; text: string; night:
 export interface PartyBuff { name: string; dmg: number; speed: number; t: number; max: number; icon: string; floor?: boolean; crit?: number; fights?: number; cd?: number; night?: boolean; untilBoss?: boolean }   // fights: lasts this many battles instead of t; night: until dawn; untilBoss: until a boss fight ends; cd: cooldowns down
 
 export interface Night {
+  ecl?: { fight?: boolean; killed?: boolean; lost?: boolean; tries?: number };   // totality tonight (E3, #536): his fight is on, he fell, the Reliquary lost to a wipe
+  relic?: { on: 'floor' | 'carried'; x: number; fl: number; t: number };         // the Ascendant Reliquary tonight, not banked yet (t: seconds as it is)
+  relicOpen?: boolean;                                                           // its window is up over the town
   dbgAsc?: number;   // the dev panel's Ascendant button: whose weapon came last
   clock: number; threat: number;
   location: 'town' | 'dungeon';
@@ -516,6 +519,7 @@ export interface GameState {
   herWeek?: { week: number; rude: number; bedKept: number; bedBroken: number; work?: number; catches?: number; dawns?: number; dawnRun?: number; unplugs?: number;
     last?: { day: number; end: string; caught: number; kept: boolean; broken: boolean } | null };   // her memory of this week (0.229.0, her-asides §4 and §4b): rude answers, bed promises kept and broken (saved; a new week starts it again). Her evening lines read it (next batch)
   evening?: { used: string[]; arc: Partial<Record<'tue' | 'thu' | 'sat', 'warm' | 'quick' | 'rude'>>; seed: number; n: number };   // her evenings (J3, 0.233.0; evenings.md §2): the scenes shown (never again in this save), the arc's answers, the save's own dice, evenings played (saved)
+  relic?: { s: 'banked' | 'taken'; fl: number; hero?: HeroId };   // the Eclipse's Reliquary (E3, #536): banked and closed, or opened (whose weapon); its floor is the weapon's level (saved)
   weekOne?: 'due' | 'ended';     // the cliffhanger (#312): 'due' once the first Sunday is passed, 'ended' when its end card is read (saved; the title stops there in a playtest build)
   cliff?: Cliff | null;          // the cliffhanger playing (not saved)
   carry?: { goodwill: number; drops: BagEntry[] };

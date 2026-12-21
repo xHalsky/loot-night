@@ -1,5 +1,6 @@
 import type { Px } from './heroes';
 import { TROLL } from './curios';
+import { T } from '../config/tuning';
 
 /** role: what answer the enemy asks for (docs/design/dungeon.md). healer: heals friends; shield: takes
  *  SHIELD_TAKEN damage until Bash breaks it; swarm: `stacks` small bodies, one per single-target hit.
@@ -51,5 +52,8 @@ export const BOSSES: EnemyDef[] = [
   { id: 'landlord', name: 'The Inquisitor', hp: 1600, atk: 26, armor: 6, speed: 7, boss: true, sprite: blackKnight, move: 'evict', role: 'shield',
     meet: 'Boss: The Inquisitor. Shielded. His EXECUTE hits one hero hard.' },
 ];
+/** The Eclipsed (E3, #536): totality's champion, one a night, scaled to the floor he walks on. His big move is the SMASH every fight knows. */
+export const ECLIPSED: EnemyDef = { id: 'eclipsed', name: 'The Eclipsed', hp: T.ECL_HP, atk: T.ECL_ATK, armor: T.ECL_ARMOR, speed: T.ECL_SPEED, sprite: blackKnight, move: 'slam', breaker: true,
+  meet: 'The Eclipsed. He came down with the light. His SMASH hits everyone.' };
 export const bossFor = (floor: number, every: number) => BOSSES[(Math.max(1, Math.floor(floor / every)) - 1) % BOSSES.length];
-export const ENEMY_BY_ID: Record<string, EnemyDef> = Object.fromEntries([...ENEMIES, ...BOSSES, TROLL].map(e => [e.id, e]));
+export const ENEMY_BY_ID: Record<string, EnemyDef> = Object.fromEntries([...ENEMIES, ...BOSSES, TROLL, ECLIPSED].map(e => [e.id, e]));

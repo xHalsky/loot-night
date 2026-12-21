@@ -43,4 +43,33 @@ for (const k of ['chat', 'snack'] as VisitKind[]) { let c = 0; for (let i = 0; i
 { const shares = (clock: number) => { const n = night(6, clock); n.location = 'dungeon'; n.mood = 50; let a = 12345; const R = Math.random; Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; const c: Record<string, number> = {}; S.g.legendaryFound = true; for (let i = 0; i < 200000; i++) { S.g.pity = 0; const r = rollRarity(6); c[r] = (c[r] ?? 0) + 1; } Math.random = R; return c; };
   const a = shares(21 * 60), b = shares(22 * 60);
   ok(Math.abs(b.rare / a.rare - T.ECL_RARE) < 0.03, `rares x${(b.rare / a.rare).toFixed(2)} (${a.rare} to ${b.rare} in 200000)`); ok(a.epic === b.epic && a.legendary === b.legendary && Math.abs(a.uncommon / b.uncommon - 1) < 0.02, `epics (${a.epic}) and legendaries (${a.legendary}) exactly as before, uncommons too (${a.uncommon}, ${b.uncommon})`); }
+// ---- E3: totality
+const { travelToDungeon, updateDungeon, returnToTown } = await import('../src/systems/dungeon');
+const { eclipsedDue, relicTake, relicOnFloor, relicWaits, relicOpen, relicPick } = await import('../src/systems/reliquary');
+const { endNight } = await import('../src/systems/night');
+const { fleeWhy, fleeLand } = await import('../src/systems/flee');
+const { heroById } = await import('../src/systems/positions');
+const { bankRun, loseRun } = await import('../src/systems/run');
+const { save, load } = await import('../src/systems/save');
+const store: Record<string, string> = {}; (globalThis as any).localStorage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; }, removeItem: (k: string) => { delete store[k]; } };
+const down = (clock: number, grace = false) => { const n = night(6, clock); S.g.realLifeOff = true; S.g.gaolerDown = !grace; S.g.heroes.forEach(h => { h.level = 30; h.hp = 1e6; }); travelToDungeon(1); n.clock = clock; return n; };
+const run = (until: () => boolean, max = 400) => { let t = 0; for (; t < max && !until(); t += 0.05) { updateDungeon(0.05); for (const h of S.g.heroes) if (!h.downed) h.hp = Math.max(h.hp, 500); } return until(); };
+const him = () => N().enemies.find(e => e.defId === 'eclipsed' && e.hp > 0);
+{ const n = down(23 * 60); run(() => n.phase === 'battle'); ok(!him(), 'before midnight: the floor\'s own fights'); const idx = n.battleIdx; n.clock = T.ECL_TOTAL; n.enemies.forEach(e => { e.hp = 0; }); n.reserve = [];
+  ok(run(() => !!him() && n.phase === 'battle'), 'at 00:00 he is the next fight on the floor you are on'); ok(n.enemies.length === 1 && n.battleIdx === idx + 1 && !fleeWhy(), 'alone; not one of the floor\'s fights; Flee works');
+  const at = n.battleIdx; him()!.hp = 0; n.enemies[0].hp = 0; ok(run(() => relicOnFloor()), 'killed: the Reliquary lies there'); ok(n.battleIdx === at && !eclipsedDue(), 'the floor goes on where it was; no second one');
+  const p = n.phaseT; for (let i = 0; i < 400; i++) updateDungeon(0.05); ok(n.phaseT === p && relicOnFloor() && fleeWhy() !== '', 'the party stands until it is taken; no Flee past it');
+  relicTake(); ok(n.relic?.on === 'carried' && !relicWaits(), 'taken: carried, unbanked'); n.phase = 'mapChoice'; n.paths = []; returnToTown(); ok(relicWaits() && !n.relic && S.g.relic!.fl === 1, 'the portal banks it'); save(); S.g.relic = undefined; load(); ok(relicWaits(), 'a reload keeps it'); }
+{ const n = down(T.ECL_TOTAL); run(() => !!him() && n.phase === 'battle'); fleeLand(); ok(!n.ecl!.fight && eclipsedDue(), 'fled from him: he waits'); travelToDungeon(1); ok(run(() => !!him()), '...and is the first fight when you go down again'); ok(n.ecl!.tries === 2, 'his second try'); }
+{ const n = down(T.ECL_TOTAL); run(() => !!him() && n.phase === 'battle'); S.g.heroes.forEach(h => { h.hp = 0; h.downed = true; }); updateDungeon(0.05); ok(n.phase === 'fallen' && !n.ecl!.fight && eclipsedDue(), 'a wipe against him: he comes back'); }
+{ const n = down(T.ECL_TOTAL); run(() => !!him()); n.clock = T.ECL_TO; n.ecl!.fight = false; ok(!eclipsedDue(), 'after 01:00 he is gone'); }
+const carried = (grace = false) => { const n = down(T.ECL_TOTAL, grace); n.ecl = { killed: true }; n.relic = { on: 'carried', x: 0, fl: 7, t: 0 }; return n; };
+{ const n = carried(); run(() => n.phase === 'battle'); S.g.heroes.forEach(h => { h.hp = 0; h.downed = true; }); updateDungeon(0.05); ok(!n.relic && !S.g.relic && !eclipsedDue(), 'a wipe with it unbanked takes it, and there is no second Eclipsed'); ok(!!n.runCard?.bossLines?.length, 'the run card says so'); }
+{ const n = carried(true); run(() => n.phase === 'battle'); S.g.heroes.forEach(h => { h.hp = 0; h.downed = true; }); updateDungeon(0.05); ok(relicWaits(), 'in the grace period a wipe loses nothing: it is banked'); }
+for (const end of ['sleep', 'dawn'] as const) { const n = carried(); n.phase = 'walk'; endNight(end, true); ok(relicWaits(), `the night ends (${end}) with it unbanked: it is kept`); }
+{ const n = down(T.ECL_TOTAL); n.relic = { on: 'floor', x: 0, fl: 7, t: 0 }; endNight('dawn'); ok(relicWaits(), '...left on the floor too'); }
+{ const n = carried(); endNight('unplugged'); ok(!relicWaits(), 'unplugged: gone with the run (and Sunday is played again)'); }
+{ night(6); S.g.relic = { s: 'banked', fl: 7 }; const n = N(); n.location = 'town'; ok(relicOpen() && n.relicOpen === true, 'the altar opens it'); ok(relicPick('mage') && S.g.relic.s === 'taken' && S.g.bag.some(e => e.kind === 'item' && e.item.asc === 'mage' && e.item.ilvl === 7) && !n.relicOpen, 'one weapon, at its floor\'s level, in the bag'); ok(!relicPick('knight') && !relicOpen(), 'the other three are dark'); n.clock = T.ECL_TOTAL; ok(!eclipsedDue(), 'and no Eclipsed on a Sunday played again'); }
+{ night(6); S.g.relic = { s: 'banked', fl: 7 }; S.g.bag = Array.from({ length: S.g.bagSize }, (_, i) => ({ kind: 'feather' as const, id: 'f' + i })); heroById('rogue'); relicPick('rogue'); ok(heroById('rogue')?.gear.weapon?.asc === 'rogue' && S.g.bag.length === S.g.bagSize, 'a full bag: it goes straight in his hand'); }
+void bankRun; void loseRun;
 console.log(fail ? `${fail} FAILED` : 'PASS'); process.exit(fail ? 1 : 0);
