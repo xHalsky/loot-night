@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.371.0 (2026-12-21)
+
+**Her mood word matches on her panel and the end screen** (Fixes #519). **Paweł decided** (2026-12-21): the two match. Her panel's pill now
+says "a bit grumpy" and "really upset" like the end-of-night screen since 0.369.0; its colours are unchanged and both fit the pill. View
+only: seeded sims byte for byte the same as 0.370.0. Flag: the Sweet star's condition still reads "she ends not furious" (held in the text
+pass's section C, star.sweet).
+
 ## 0.370.0 (2026-12-21)
 
 **Weekday selfies: the last couch photo** (Fixes #517). **Paweł decided** (2026-12-21): `couch_credits` is fine as it is; `pasta_closeup` is

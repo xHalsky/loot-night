@@ -2,8 +2,8 @@
 
 ## Now
 
-**Her stats** (left panel, "Jessie" box): her **Mood** as five hearts with a mood word (happy, a bit annoyed,
-furious, asleep), catches as broken hearts, and after midnight a "waking up" meter.
+**Her stats** (left panel, "Jessie" box): her **Mood** as five hearts with a mood word (happy, a bit grumpy,
+really upset, asleep), catches as broken hearts, and after midnight a "waking up" meter.
 Internally `n.mood` counts her anger 0 to 100: green below `MOOD_GREEN` (+10% loot luck), red from `MOOD_RED`
 (visits likelier). 100 ends the night. **The player reads it the other way round** (#223): the hearts are 100 minus
 that, a heart per 20, and every change in the toasts says which way the hearts go (`moodTxt`: the rules' +6 reads

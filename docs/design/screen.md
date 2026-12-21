@@ -557,7 +557,7 @@ front, below her: both read at once.
   marker for her, plus a line on which rooms are next to yours. The game keeps running. Close with ✕, Esc or a
   click outside.
 - **Her UI** (PC-98, grid px): "Jessie" in Tiny5 16 px over the wall with a rose heart, her mood in a plum pill
-  (happy moss, a bit annoyed gold, furious crimson, asleep lilac). A plum band from y 266, **laid out for each stage**
+  (happy moss, a bit grumpy gold, really upset crimson, asleep lilac). A plum band from y 266, **laid out for each stage**
   (stage layouts #488, 0.346.0, spec `claude/loot-night-stage-layouts.md` §3; Paweł 2026-12-18: no panel shows a hole where something is
   off tonight). Between nights rows come and go; **within a night nothing moves** (a row that goes is replaced in its place). From the top:
   the last-heard line (y 270: a note glyph, the sound in rose, the room and when in lilac; "?" when it is stale; cyan "Headset on. You hear

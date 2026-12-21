@@ -212,8 +212,8 @@ plug. Half the bag is gone. Tuesday, again."). Three cards, one per star: the me
 what it asked ("reach floor 3", "never caught", "she ends not furious") and what it pays in the morning ("a chest",
 "her trust", "breakfast") or "missed". The medallions land one by one (from 0.35 s, 0.3 s apart: a swell to 1.3 and
 back), each earned one with a soft bell a step higher (`sfx.star`) and twinkles round it after. Then the numbers:
-Deepest floor and Record ("4, new!" in gold), She ended (her mood's word in its colour: happy, a bit annoyed,
-furious), Sleep debt before > after (from Tuesday, crimson when it grew); SO CLOSE with the near misses ("Deep: N
+Deepest floor and Record ("4, new!" in gold), She ended (her mood's word in its colour: happy, a bit grumpy,
+really upset), Sleep debt before > after (from Tuesday, crimson when it grew); SO CLOSE with the near misses ("Deep: N
 floors short of tonight's target", Sweet's Mood short, Unseen's catches, the run the night ended, the cheapest city
 building with the gold and Souls still missing); AT THE APPRAISER with the unknown items as ? chips; the sleep-debt
 rule when the debt grew. **Two one-tap questions for the playtest** (#275, G1 and G2 of `balance-targets.md`): "How hard was

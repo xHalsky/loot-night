@@ -107,7 +107,7 @@ function bar9(x, y, w, v, idx, marks = [], h = 5) {   // h: the bar's height (B4
 
 // ---------------------------------------------------------------- the panel UI (PC-98): header over the room, then
 // the last-heard line, her note (grows for a chat), the two buttons, the stats
-const MOOD9 = { flustered: [C9.rose, 'flustered'], happy: [C9.moss, 'happy'], annoyed: [C9.gold, 'a bit annoyed'], furious: [C9.crimson, 'furious'], asleep: [C9.lilac, 'asleep'], sleepy: [C9.lilac, 'sleepy'] };
+const MOOD9 = { flustered: [C9.rose, 'flustered'], happy: [C9.moss, 'happy'], annoyed: [C9.gold, 'a bit grumpy'], furious: [C9.crimson, 'really upset'], asleep: [C9.lilac, 'asleep'], sleepy: [C9.lilac, 'sleepy'] };
 
 // ---------------------------------------------------------------- frame
 let HER_CANVAS = null;
