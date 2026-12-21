@@ -146,7 +146,7 @@ function deskBubbleSize(str, who) {
   let lines = wrapT(str, DESK_BUB_W - 8);
   if (lines.length > 2) lines = [lines[0], fitT(lines.slice(1).join(' '), DESK_BUB_W - 8)];
   const w = Math.max(...lines.map((l) => mw(l))) + 9, nm = who === 'Jessie' ? 'Jessie ♥' : who;
-  return { lines, w, h: lines.length * 8 + 5, head: { w: 18 + mw(nm), h: DESK_HEAD, nm } };
+  return { lines, w, h: lines.length * 8 + 5, head: { w: 18 + mw(nm), nameR: 14 + mw(nm), h: DESK_HEAD, nm } };   // nameR: where the name ends
 }
 const inRR = (i, j, w, h, r) => {   // rrI's own shape test: is (i, j) inside a w x h rounded rectangle of radius r
   if (i < 0 || j < 0 || i >= w || j >= h) return false;

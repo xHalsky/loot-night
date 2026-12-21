@@ -154,6 +154,8 @@ The samples that checked the voices are the opening rows of each group in the li
 - **A click on a bubble** picks the phone up at that chat.
 - **Face down:** no bubbles (that is what face down is for); the glow flares as now. **Phone in hand:** none (you're
   reading). **During a call:** they wait.
+- **The buzz's Noise chip** ("+4", N3) stands at the right end of the header row of the bubble that buzzed, on the name's line, still, never
+  over the words (0.381.0); just left of her timer chip when both show. The bubble keeps room for it for as long as it is up.
 - **A text that waits for an answer** (hers) carries a small gold timer chip, on the newest of her bubbles, with the
   seconds left. It goes with the bubble: the lock screen's banners go on showing her text until it is answered or times
   out.

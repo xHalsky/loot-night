@@ -7,6 +7,7 @@ import { T } from '../config/tuning';
 import { PK } from 'virtual:pagekit';
 import { drawText, layout } from '../text/atlas';
 import { noiseEvents, shoutShown, type ChipAt } from '../systems/noise';
+import { textsView } from '../systems/texts';
 import { launchHolds } from '../systems/launch';
 
 const HP = 148;                       // her panel's width: the right screen (the desk) starts here
@@ -85,7 +86,10 @@ export function noiseFxView() {
     if (age < 0 || age >= T.NOISE_CHIP_SEC) continue;
     const rise = Math.round(T.NOISE_CHIP_RISE * age / T.NOISE_CHIP_SEC);
     if (e.shout && shout && sh && e.t === sh.t) chips.push({ at: 'head', heard: e.heard, x: shout.x + shout.w, y: shout.y + 6 - rise, right: true, asleep: e.asleep });   // on the bubble's top right corner
-    else { const [x, y] = anchor(e.at); chips.push({ at: e.at, heard: e.heard, x, y: y - rise, right: false, asleep: e.asleep }); }
+    else if (e.src === 'buzz' && textsView().some(u => u.buzz)) {   // a text's buzz: at the end of its bubble's header row, still, never over the words
+      const pip = PK.deskGeom().stack?.pip;   // where the desk placed the row this frame; not placed yet: nothing for a frame
+      if (pip && pip.t === e.t) chips.push({ at: e.at, heard: pip.n, x: HP + pip.x, y: pip.y + 7, right: true, asleep: e.asleep });
+    } else { const [x, y] = anchor(e.at); chips.push({ at: e.at, heard: e.heard, x, y: y - rise, right: false, asleep: e.asleep }); }
   }
   return { chips, shout };
 }

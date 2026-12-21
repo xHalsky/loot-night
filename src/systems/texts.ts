@@ -4,7 +4,7 @@ import { sfx } from '../ui/audio';
 import { tut } from './tutorial';
 import { PRE_BY_ID, type PreId } from '../data/preemptive';
 import { phoneDead } from './home';
-import { noiseAdd } from './noise';
+import { noiseAdd, noiseEvents } from './noise';
 
 // Incoming texts over the lying phone (#250; docs/design/party-voices.md section 4, phone.md). Every text that reaches
 // the phone (her, the boss, the boys' chat) lands here: the first of a burst buzzes, and the buzz is Noise through the
@@ -12,7 +12,7 @@ import { noiseAdd } from './noise';
 // Visual and Noise only: nothing here reads or draws from the game's own random stream.
 
 export type Chat = 'babe' | 'boys' | 'work';
-interface Up { who: string; chat: Chat; text: string; age: number; sec: number; ask: boolean }
+interface Up { who: string; chat: Chat; text: string; age: number; sec: number; ask: boolean; buzz?: { n: number; t: number } }   // buzz: the Noise chip its buzz made (what she heard, when): the bubble keeps room for it on its header row
 let ups: Up[] = [];
 let since = 1e9;   // seconds since the last text came in: texts closer than PHONE_BURST_GAP_SEC are one burst
 let last: Chat | null = null;   // where a click on the bubbles picks the phone up
@@ -45,13 +45,15 @@ export function textIn(who: string, chat: Chat, text: string, ask = false) {
   const burst = since >= T.PHONE_BURST_GAP_SEC;
   since = 0;
   if (!phoneUp() || phoneDead()) return;
+  let buzz: Up['buzz'];
   if (burst) {   // the first text of a burst buzzes once; the rest of it is silent
     sfx.vibMsg();
     noiseAdd(T.PHONE_BUZZ_NOISE, 'buzz');
+    const e = noiseEvents[noiseEvents.length - 1]; if (e?.src === 'buzz' && e.t === n.threat) buzz = { n: Math.round(e.heard), t: e.t };
     tut('buzz');
   }
-  ups.push({ who, chat, text, age: 0, sec: T.TEXTBUB_SEC + T.TEXTBUB_PER_CHAR * text.length, ask });
-  if (ups.length > T.TEXTBUB_MAX) ups.shift();
+  ups.push({ who, chat, text, age: 0, sec: T.TEXTBUB_SEC + T.TEXTBUB_PER_CHAR * text.length, ask, buzz });
+  if (ups.length > T.TEXTBUB_MAX) { const gone = ups.shift()!; if (gone.buzz) ups[0].buzz ??= gone.buzz; }   // pushed out while its chip may still show: the next one carries it
   ban.push({ who, chat, text }); if (ban.length > T.TEXTBUB_MAX) ban.shift();
   lit = T.TEXTBUB_LIT_AFTER_SEC;   // lit from this very frame: deskView reads it before the next update
   last = chat;
@@ -94,5 +96,6 @@ export function textsView() {
     who: u.who, chat: u.chat, text: u.text, head: k === 0 || ups[k - 1].who !== u.who,
     a: u.age < u.sec ? 1 : Math.max(0, 1 - (u.age - u.sec) / T.TEXTBUB_FADE), age: u.age,
     chip: u.ask && ask && k === ups.length - 1 ? Math.ceil(ask.t) : 0,   // on the newest one only
+    buzz: u.buzz,
   }));
 }

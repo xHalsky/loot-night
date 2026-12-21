@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.381.0 (2026-12-21)
+
+**The phone's Noise chip no longer covers the text** (Fixes #533). The "+4" on a text's bubble is the Noise chip of the phone's buzz (N3), not
+a message count: it stood at the phone's anchor, where the bubbles stack. **Paweł decided:** it stands at the right end of the bubble's header
+row, on the line of the sender's name; her waiting text shows it and her gold timer chip together.
+- Right-aligned with the left side's 5 px; just left of the timer chip when both show. The bubble is as wide as the wider of its text and its
+  header row (name, 4 px, chip, timer chip), and keeps that width after the chip goes, so nothing jumps. The header row's height is the same.
+- It stands still there (the other anchors' chips still rise); its time, number and colours are unchanged. A text pushed out of the stack
+  hands its chip to the next bubble's run.
+- The timer chip is now counted in the header's width too: a short text of hers could have had it over her name.
+- Widest cases: 82 px for "+10" with "58 s"; 94 px for a long text of hers. A full 88 px line makes a 97 px bubble, as it has since 0.169.0
+  (not changed).
+- View only: the seeded sims are byte for byte the same. New: `test/noisepip.py`.
+
 ## 0.380.0 (2026-12-21)
 
 **FLEE lights gold when a fight turns** (K4, #531, of #377; spec `claude/loot-night-knight-cliff.md` §R4 and §R5; log 2026-12-21). The

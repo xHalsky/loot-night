@@ -396,9 +396,18 @@ function kbBox() {   // the keyboard case's bounding box: the far lip, the near 
 // would, it shifts left (never right), and if it still would, the oldest bubble goes. Every rect comes from the camera
 // and RSZ, none typed in.
 const TB_GAP = 2, TB_HEAD = 9, TB_IN = 0.15;   // TB_HEAD: the header row inside a bubble (phone.js DESK_HEAD)
+const TB_PAD = 5, TB_PIP_GAP = 4, TB_CHIP_GAP = 2;   // the header row's right padding (the left's), and the gaps name to Noise chip to timer chip
 const TB_DIM = 0.9;   // while bubbles are up the lying phone's screen is this much ordered-dither black (§D: a hint, the bubbles are what you read)
 const TB_DIM_LIGHT = 0.1;   // and its light on the desk at this share of its strength
-let TB_LAST = null;   // what the last frame placed: { blocks: [[x, y, w, h]], box, shifted, dropped } (for the tests)
+let TB_LAST = null;   // what the last frame placed: { blocks: [[x, y, w, h]], box, shifted, dropped, pip } (for the tests; pip: where noiseFx.ts draws the buzz's Noise chip)
+const chipW = (b) => (b.chip ? measure(b.chip + ' s', 'tiny') + 6 : 0);   // the gold timer chip: it stands 3 px out past the bubble's right edge
+/** A header row's width: the avatar and name, then what stands at its right end: the buzz's Noise chip, her timer chip, or both. */
+function headW(it) {
+  const { z, pip, b } = it, cw = b.chip ? measure('00 s', 'tiny') + 6 : 0;   // two digits kept, so the bubble doesn't narrow at 9 s
+  if (!pip && !cw) return z.head.w;
+  const right = cw ? cw - 3 + TB_CHIP_GAP : TB_PAD;   // what the row's end keeps clear
+  return z.head.nameR + (pip ? TB_PIP_GAP + measure('+' + pip.n, 'tiny') + 4 : 0) + right;
+}
 // The stack rises from the phone's top edge: the newest bubble's tail tip 3 px above it, centred on the phone. Where it
 // would run into the game screen or the taskbar it starts lower instead, over the phone (Paweł, 2026-12-04: it may cover
 // the phone). Then, shifting left only, it clears the keyboard and the cards; if it cannot, the oldest bubble goes.
@@ -408,7 +417,7 @@ function tbPlace(sub, pcx, py0) {
   const blocks = [];
   for (let k = sub.length - 1; k >= 0; k--) {
     const it = sub[k], bt = yb - it.z.h - (it.head ? TB_HEAD : 0);
-    blocks.unshift({ it, y: bt + (it.head ? TB_HEAD : 0), top: bt, bot: yb, x: 0, w: Math.max(it.z.w, it.head ? it.z.head.w : 0) });
+    blocks.unshift({ it, y: bt + (it.head ? TB_HEAD : 0), top: bt, bot: yb, x: 0, w: Math.max(it.z.w, it.head ? headW(it) : 0) });
     W = Math.max(W, blocks[0].w); yb = bt - TB_GAP;
   }
   const x00 = Math.round(pcx - W / 2);
@@ -430,16 +439,19 @@ function textBubbles(st) {
   let put = null, n = all.length;
   for (; n >= 1 && !put; n--) {
     const sub = all.slice(all.length - n).map((it, k, a) => ({ ...it, head: k === 0 || a[k - 1].b.who !== it.b.who }));
+    // the buzz's Noise chip stands on the header row of its bubble's run (the top one's if that bubble is gone)
+    all.forEach((it, i) => { if (!it.b.buzz) return; let h = Math.max(0, i - (all.length - n)); while (!sub[h].head) h--; sub[h].pip = it.b.buzz; });
     put = tbPlace(sub, pcx, py0);
   }
-  if (!put) { TB_LAST = { blocks: [], box: null, shifted: 0, dropped: all.length }; return; }
-  TB_LAST = { blocks: put.blocks.map((q, k) => { const r = put.rect(q, q.x, k); return [r[0], r[1], r[2] - r[0], r[3] - r[1]]; }), box: put.box, shifted: put.shifted, dropped: all.length - put.blocks.length };
+  if (!put) { TB_LAST = { blocks: [], box: null, shifted: 0, dropped: all.length, pip: null }; return; }
+  TB_LAST = { blocks: put.blocks.map((q, k) => { const r = put.rect(q, q.x, k); return [r[0], r[1], r[2] - r[0], r[3] - r[1]]; }), box: put.box, shifted: put.shifted, dropped: all.length - put.blocks.length, pip: null };
   put.blocks.forEach((q, k) => {
     const { b, z } = q.it, newest = k === put.blocks.length - 1;
     const rise = Math.min(1, b.age / TB_IN), a = rise * b.a, dy = Math.round(3 * (1 - rise));   // slides up 3 px and fades in over 0.15 s; out over 0.3 s
     if (a <= 0) return;
     FADE_I = a;
     PHONEOS.deskBubble(q.x, q.top + dy, b.text, b.who, z, { w: q.w, head: q.it.head, tail: newest ? Math.max(q.x + 5, Math.min(q.x + q.w - 7, Math.round(pcx))) : null });
+    if (q.it.pip) TB_LAST.pip = { ...q.it.pip, x: q.x + q.w - (b.chip ? chipW(b) - 3 + TB_CHIP_GAP : TB_PAD), y: q.top + dy + 1 };   // its right edge and top: 7 rows round the name's letters
     if (b.chip) {   // her text waits for an answer: the gold timer chip on the bubble's top right corner
       const lab = b.chip + ' s', lw = measure(lab, 'tiny') + 6, cx = q.x + q.w - lw + 3, cy = q.top + dy - 4;
       rectI(cx, cy, lw, 9, P.gold); for (const [aa, c] of [[0, 0], [lw - 1, 0], [0, 8], [lw - 1, 8]]) putI(cx + aa, cy + c, -1);
