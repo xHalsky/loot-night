@@ -75,7 +75,7 @@ const P = (k: string) => WEEKDAY_PHOTOS.find(p => p.key === k)!;
 ok(sent.every(s => P(s.key).act === s.act), 'each fits what she is doing');
 ok(sent.filter(s => s.key.startsWith('couch')).every(s => P(s.key).tv === s.stage), `the couch set matches the TV's stage (${sent.filter(s => s.key.startsWith('couch')).map(s => s.key + '@' + s.stage).join(' ') || 'none sent'})`);
 ok(sent.every(s => s.line === P(s.key).line), 'each comes with its own line');
-ok(sent.every(s => P(s.key).pic), 'only photos with a picture are sent (couch_credits and pasta held back)');
+ok(sent.every(s => P(s.key).pic), 'only photos with a picture are sent (every row has one since 0.370.0)');
 const th = S.g.herThread ?? [];
 ok(th.filter(l => l.s === 'photo').length === sent.length && th.every(l => l.text !== 'Jessie unsent a photo.'), 'none unsent: not after 60 s, not at the night\'s end');
 

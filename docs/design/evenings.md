@@ -250,8 +250,9 @@ Filled in as J1 to J6 land.
   untouched. **Once a save:** `g.photosSent`.
 - **The bubble and the window are the selfies' own** (crop per picture in `data/sceneArt.ts` `SELFIE_ART`); `stay` on the chat
   line: no 60 s countdown and no unsend at the night's end. Opened: `openPhoto`, Goodwill +`SELFIE_GOODWILL` the first time.
-- **Art:** AI placeholders (`config/placeholders.ts`, fallback the code-drawn selfie). Not shipped yet: `couch_credits` (letters
-  still readable on its TV at 180 x 240) and `pasta` (not delivered); both are `pic: false`, so they are never sent.
+- **Art:** eight AI placeholders (`config/placeholders.ts`, fallback the code-drawn selfie). `couch_credits` in since 0.370.0 (Paweł:
+  its credits as they are); `pasta_closeup` is the pasta photo (Paweł), so the spec's separate `pasta` row is gone and its line stays
+  a plain life text.
 - **Sims:** byte for byte the same as 0.367.0 (12 of 12): the bots never open texts and the photo uses its own dice.
 - **Tests:** `test/weekdayselfies.ts` (two seeded weeks with visits, wind-ups, holds and boss fights thrown in), `test/photoart.py`
   (each picture 1:1 as the bubble and in the window; `release` the fallback). Stills: `test/scripts/weekday_stills.py` (x3).

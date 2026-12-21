@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.370.0 (2026-12-21)
+
+**Weekday selfies: the last couch photo** (Fixes #517). **Paweł decided** (2026-12-21): `couch_credits` is fine as it is; `pasta_closeup` is
+what the pasta photo was meant to be. Seeded sims byte for byte the same as 0.369.0.
+
+- `couch_credits` in: 180 x 240 in its own 24 colours, the bubble crop on the credits and her toes (53, 34; my call), an AI placeholder
+  with the code-drawn selfie as fallback. Her show's end stage now has its photo.
+- The `pasta` row is gone from `WEEKDAY_PHOTOS`: the kitchen's photo is `pasta_closeup` with "Bring a fork." (the spec's line for it);
+  "Made too much pasta. It's yours now." stays a plain life text.
+- Tests: `test/placeholder.ts` counts 40 (35 with a fallback); `test/photoart.py` and `test/scripts/weekday_stills.py` take the eighth photo.
+
 ## 0.369.0 (2026-12-21)
 
 **Text pass 2026-12-20** (#518; spec `claude/loot-night-text-pass-1220.md`). **Paweł decided** (2026-12-20): his rewrites of day 1 and the

@@ -30,6 +30,7 @@ export const SELFIE_ART: Record<string, { id: string; crop: [number, number] }> 
   couch_intro: { id: 'selfie_couch_intro', crop: [96, 40] },       // the TV's bottom edge and her toes
   couch_episode: { id: 'selfie_couch_episode', crop: [62, 44] },   // the same
   couch_climax: { id: 'selfie_couch_climax', crop: [60, 66] },     // the TV and her knee
+  couch_credits: { id: 'selfie_couch_credits', crop: [53, 34] },   // the credits and her toes (0.370.0)
   headstand: { id: 'selfie_headstand', crop: [40, 150] },          // her face
   pasta_closeup: { id: 'selfie_pasta_closeup', crop: [53, 50] },   // her eyes over the pot
   bed_reading: { id: 'selfie_bed_reading', crop: [50, 138] },      // the book and her hand

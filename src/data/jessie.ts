@@ -148,9 +148,8 @@ export const WEEKDAY_PHOTOS: WeekdayPhoto[] = [
   { key: 'couch_intro', act: 'tv', tv: 0, line: "My show's on. Bye forever.", pic: true },
   { key: 'couch_episode', act: 'tv', tv: 1, line: 'This show is unhinged.', pic: true },
   { key: 'couch_climax', act: 'tv', tv: 2, line: "The smart one is dead. I'm in mourning.", pic: true },
-  { key: 'couch_credits', act: 'tv', tv: 3, line: "It's over. I need the next one.", pic: false },   // held back: its TV still shows credit text (0.368.0)
+  { key: 'couch_credits', act: 'tv', tv: 3, line: "It's over. I need the next one.", pic: true },   // in since 0.370.0: Paweł, its credits as they are
   { key: 'headstand', act: 'yoga', line: 'Headstand. 40 seconds. Tell no one.', pic: true },
-  { key: 'pasta', act: 'tea', line: "Made too much pasta. It's yours now.", pic: false },   // its picture was not in the handover (0.368.0)
   { key: 'pasta_closeup', act: 'tea', line: 'Bring a fork.', pic: true },
   { key: 'bed_reading', act: 'phone', line: "Bed's cold. Just saying.", pic: true },
   { key: 'mirror_selfie', act: 'phone', line: 'Cosy level: maximum.', pic: true },

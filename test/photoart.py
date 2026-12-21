@@ -53,7 +53,7 @@ async def main():
         await go('newGame'); await pg.wait_for_timeout(200); await go('howtoClose')
         await ev(QUIET); await go('portal'); await pg.wait_for_timeout(900)
         # --- the two selfies: the bubble in her thread, the photo window ---
-        WEEKDAY = [('couch_intro', 'selfie_couch_intro', (96, 40)), ('couch_episode', 'selfie_couch_episode', (62, 44)), ('couch_climax', 'selfie_couch_climax', (60, 66)),
+        WEEKDAY = [('couch_intro', 'selfie_couch_intro', (96, 40)), ('couch_episode', 'selfie_couch_episode', (62, 44)), ('couch_climax', 'selfie_couch_climax', (60, 66)), ('couch_credits', 'selfie_couch_credits', (53, 34)),
                    ('headstand', 'selfie_headstand', (40, 150)), ('pasta_closeup', 'selfie_pasta_closeup', (53, 50)), ('bed_reading', 'selfie_bed_reading', (50, 138)), ('mirror_selfie', 'selfie_mirror', (36, 26))]   # her weekday selfies (0.368.0)
         for key, pic, crop in [('jersey', 'selfie_hoodie', (53, 38)), ('duvet', 'selfie_bed', (53, 68))] + WEEKDAY:
             await go('dbgSelfie', key); await pg.wait_for_timeout(300)
