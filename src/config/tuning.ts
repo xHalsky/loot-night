@@ -484,6 +484,9 @@ export const T = {
   // #377 (Pawel, 2026-12-11): while Taunt is up the knight takes this much less from enemies' normal hits (before armour; stacks with
   // Hold the Line's armour). A taunted SMASH or EXECUTE keeps its own share (BOSS_SLAM_TAUNT_PCT).
   TAUNT_DR: 0.2,
+  // the Knight's cliff (#377, claude/loot-night-knight-cliff.md): K1, enemies spread their hits for SPREAD_SEC after a hero is downed or
+  // starts hanging on: every normal melee hit picks among the living heroes with equal weight (SPREAD_FIRST_TWO: the first two only)
+  SPREAD_SEC: 4, SPREAD_FIRST_TWO: false,
   RULE_HOLD_ARMOR: 0.3, RULE_THORNS: 0.3, RULE_CONCUSSION: 2,
   RULE_SHIV: 0.3, RULE_CHOKE_DPS: 0.25,
   RULE_WILDFIRE: 0.3, RULE_WILDFIRE_SEC: 3, RULE_INFERNO_DMG: 0.4, RULE_INFERNO_CD: 3, RULE_LINGER: 2, RULE_SHATTER: 4,
