@@ -172,7 +172,7 @@ function teaseWin() {
   if (v.result === 'pout') return { win: { label: 'HER', pink: true, look, line: bed ? '"Fine. Goodnight."' : '"Fine. Enjoy your elves."' } };
   return { win: {
     label: bed ? 'COME TO BED' : 'HER', pink: true, fast: !!v.esc, look,
-    line: v.esc ? (bed ? '"Babe... come to bed."' : '"Baaabe."') : bed ? '"come to bed... it\'s late"' : '"babe? come here a sec..."',
+    line: v.fakeout === 'jump' ? '"Made you look."' : v.esc ? (bed ? '"Babe... come to bed."' : '"Baaabe."') : bed ? '"come to bed... it\'s late"' : '"babe? come here a sec..."',
     bar: bed ? undefined : Math.max(0, v.t / (v.esc ? T.TEASE_ESCALATE_SEC : T.TEASE_SEC)), barCol: 'rose' as Col,
     right: bed ? `${Math.max(0, Math.ceil(v.t))} s` : undefined,   // with the pill, the seconds in the corner (as the cuddle ask)
     pills: bed ? [{ name: 'Coming, babe', cost: 'ends the night', act: 'comingBabe', arg: '0', tip: 'coming' }] as Pill[] : undefined,

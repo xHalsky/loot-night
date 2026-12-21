@@ -20,6 +20,7 @@ import { sfx } from '../ui/audio';
 import { noiseAdd } from './noise';
 import { spottedVisit } from './visits';
 import { plog } from './plog';
+import { fakeOk, fakeStart } from './fakeouts';
 import { LEAN_PICTURE, YOGA_POSE_FRAME, YOGA_POSE_TELL } from '../data/herStages';
 import { herStage, herStageSet } from './apartment';
 
@@ -65,6 +66,7 @@ function start() {
   const u = T.LEAN_HALL_U;
   n.lean = { u, u0: u, to, drift: to === u ? -1 : 0, moved: 0, slit: T.LEAN_SLIT_START, focus: false, look: 'busy', lookT: rand(...T.LEAN_LOOK_GAP), bar: 0, notchAt: -9, t: 0, safe: first ? T.LEAN_FIRST_SAFE_SEC : 0, scripted: first };
   if (first) S.g.tipsSeen.push('lean:first');
+  if (n.apt.activity === 'tv' && fakeOk('A')) fakeStart('A');   // the fakeout A (#527): A1 on the couch for the rest of tonight
   tutDid('lean1'); tut('lean2');   // leaning in: the door's Lesson is done (or banked, if he found it alone)
   if (noiseAdd(T.LEAN_OPEN_NOISE, 'creak') > 0 || on('noise')) sfx.doorOpen();   // H4 (B): the slit opening creaks into her Noise bar, from Tuesday (noiseAdd: Noise's night); a glance let go in the turn never gets here
 }

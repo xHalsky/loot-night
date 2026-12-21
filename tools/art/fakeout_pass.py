@@ -14,9 +14,9 @@ Every output is an AI placeholder listed in AI_PLACEHOLDERS (src/config/placehol
   D2 (the jump, green): the doorway sprites' standing measure, 148 px from the top of her hair to the sole of the foot she stands on,
     that sole on the feet line (row 154) and its centre on the feet column. Its canvas is wider than 106 (her arms reach past the
     doorway): the printout gives its width and feet column.
-  B, B_preview (the photo and its bubble picture): B through selfie_pass's steps (3:4, 180 x 240, 24 colours from the picture);
-    B_preview scaled whole to 54 px tall, the columns the ratio leaves over trimmed evenly from both sides (never her face), 74 x 54,
-    snapped to B's 24 colours so the two share one set.
+  B, B_preview (the photo and its bubble picture): B through selfie_pass's steps (3:4, 180 x 240, 24 colours from the picture), plus
+    up to 20 colours from her face in the two pictures (Paweł: her blush didn't read in 24; this photo only); B_preview scaled whole to
+    54 px tall, the columns the ratio leaves over trimmed evenly from both sides (never her face), 74 x 54; the two share one set.
 Her sprites (A, D) snap to her shared 24 colours (docs/design/her-sprites-palette.json; a flat tone or a 50% checker between two closer
 than 22 in Lab), 1-bit alpha.
    python3 tools/art/fakeout_pass.py <folder with A1.jpg A2.jpg B.jpg B_preview.jpg D1.jpg D2.jpg>"""
@@ -159,19 +159,27 @@ def d_pass(src, pal):
     print(f'her_fake_peek.png {DW} x {DH} (her {w} x {h} at {ox}, {oy})  CUT_COL {cut}  factor {f1:.4f}')
 
 
+B_FACE, PV_FACE = (64, 30, 114, 90), (14, 0, 62, 42)   # her face in the 180 x 240 photo and in the 74 x 54 bubble picture
+B_FACE_EXTRA = 10   # Paweł 2026-12-21 12:08: her blush didn't read in 24; this one photo gets her face's own colours on top (both pictures share the set)
+
+
 def b_pass(src):
     im = crop_3_4(Image.open(os.path.join(src, 'B.jpg')).convert('RGB'), 0.5, 0.5)
     im = im.resize((180 * 4, 240 * 4), Image.LANCZOS).resize((180, 240), Image.BOX)
     im = levels(im, gamma=0.8, sat=1.15)
-    pal = adaptive_palette(im, 24)
-    snap(im, pal, keep=24).save(os.path.join(SCN, 'selfie_fake_couch.png'))
     pv = Image.open(os.path.join(src, 'B_preview.jpg')).convert('RGB')
     w = round(pv.width * 54 / pv.height)
     pv = pv.resize((w * 4, 54 * 4), Image.LANCZOS).resize((w, 54), Image.BOX)
     l = (w - 74) // 2; pv = pv.crop((l, 0, l + 74, 54))
     pv = levels(pv, gamma=0.8, sat=1.15)
-    snap(pv, pal, keep=24).save(os.path.join(SCN, 'selfie_fake_couch_preview.png'))
-    print('selfie_fake_couch.png 180 x 240; selfie_fake_couch_preview.png 74 x 54 (scaled to', w, 'x 54, trimmed', l, 'and', w - 74 - l, ')')
+    pal = list(adaptive_palette(im, 24))
+    lab = lambda h: to_lab(np.array([[int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)]], float))[0]
+    for extra in list(adaptive_palette(im.crop(B_FACE), B_FACE_EXTRA)) + list(adaptive_palette(pv.crop(PV_FACE), B_FACE_EXTRA)):
+        if all(np.linalg.norm(lab(extra) - lab(h)) > 4 for h in pal): pal.append(extra)
+    snap(im, pal, keep=None).save(os.path.join(SCN, 'selfie_fake_couch.png'))
+    snap(pv, pal, keep=None).save(os.path.join(SCN, 'selfie_fake_couch_preview.png'))
+    n = len(set(Image.open(os.path.join(SCN, 'selfie_fake_couch.png')).getdata()) | set(Image.open(os.path.join(SCN, 'selfie_fake_couch_preview.png')).getdata()))
+    print('selfie_fake_couch.png 180 x 240; selfie_fake_couch_preview.png 74 x 54 (scaled to', w, 'x 54, trimmed', l, 'and', w - 74 - l, ');', len(pal), 'colours offered,', n, 'used')
 
 
 if __name__ == '__main__':

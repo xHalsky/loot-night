@@ -143,7 +143,7 @@ export const LIFE_TEXTS: LifeText[] = [
  *  a calm moment, Tuesday on, one a night, each once a save, only while she is doing what it shows. act: her activity (`phone`: her
  *  phone time in the bedroom); tv: the TV's stage it shows (0 intro, 1 episode, 2 climax, 3 credits). line: her text with it. pic:
  *  its picture is in (playtest placeholders; a release shows the code-drawn selfie). Without a picture a photo is never sent. */
-export interface WeekdayPhoto { key: string; act: 'tv' | 'yoga' | 'tea' | 'phone'; tv?: number; line: string; pic: boolean }
+export interface WeekdayPhoto { key: string; act: 'tv' | 'yoga' | 'tea' | 'phone'; tv?: number; line: string; pic: boolean; fake?: 'B' }
 export const WEEKDAY_PHOTOS: WeekdayPhoto[] = [
   { key: 'couch_intro', act: 'tv', tv: 0, line: "My show's on. Bye forever.", pic: true },
   { key: 'couch_episode', act: 'tv', tv: 1, line: 'This show is unhinged.', pic: true },
@@ -153,6 +153,7 @@ export const WEEKDAY_PHOTOS: WeekdayPhoto[] = [
   { key: 'pasta_closeup', act: 'tea', line: 'Bring a fork.', pic: true },
   { key: 'bed_reading', act: 'phone', line: "Bed's cold. Just saying.", pic: true },
   { key: 'mirror_selfie', act: 'phone', line: 'Cosy level: maximum.', pic: true },
+  { key: 'fake_couch', act: 'tv', line: 'Saved you a spot.', pic: true, fake: 'B' },   // the fakeout B (#527): its bubble is its own picture, any TV stage
 ];
 
 /** Her morning line (lines doc §8): how the night ended, first match wins. */

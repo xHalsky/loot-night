@@ -3,6 +3,7 @@
 // buzzes, and the buzz is Noise like every text). Only while she is doing what the line is about; never while asleep,
 // never during a visit (or her lean-in, or a cuddle); never within LIFE_TEXT_GAP_MIN game minutes of another text of hers.
 // No answer needed, no timer, no cost for ignoring; they stay in her chat. Their own dice, seeded by the night.
+import { fakeOk, fakeStart } from './fakeouts';
 import { T } from '../config/tuning';
 import { S, N } from '../core/state';
 import { on } from './week';
@@ -59,7 +60,7 @@ export function photoCalm(herCalmOk = false): boolean {
 /** The photos that fit what she is doing now and she hasn't sent this save (the couch set by the TV's stage). */
 export function photosNow(): WeekdayPhoto[] {
   const n = N(), act = n.apt.activity, sent = S.g.photosSent ?? [];
-  return WEEKDAY_PHOTOS.filter(p => p.pic && !sent.includes(p.key) && p.act === act && (p.tv == null || p.tv === Math.min(3, herStage())));
+  return WEEKDAY_PHOTOS.filter(p => p.pic && !sent.includes(p.key) && p.act === act && (p.tv == null || p.tv === Math.min(3, herStage())) && (!p.fake || fakeOk(p.fake)));
 }
 
 /** Every step of the night (real life on). */
@@ -94,6 +95,7 @@ export function updateLifeTexts() {
     const p = ph[Math.floor(photoRand() * ph.length)];
     herSay('l', p.line); textIn('Jessie', 'babe', p.line); sendSelfie(p.key, false, true);
     (S.g.photosSent ??= []).push(p.key); L.photo = true;
+    if (p.fake) fakeStart(p.fake);   // the fakeout B (#527): tonight's, spent when sent
     L.sent.push(p.line); L.left--; L.at = n.threat + span(T.LIFE_TEXT_NEXT_SEC);
     plog('life_text', { act: n.apt.activity, text: p.line, photo: p.key });
     return;

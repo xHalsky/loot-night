@@ -123,7 +123,8 @@ import { cliffScreenView } from './render/cliffView';
 import { setEquipFx } from './systems/bag';
 import { equipFxNote, equipFxs, setEquipFxClock } from './render/equipFx';
 import { HER_SPRITE_IDS } from './config/placeholders';
-import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, LEAN_REFL, leanSpriteId, bedRoutine, LAP_BACK, YOGA_EXTRA, FAKE_A, FAKE_A_FILES, type LeanSet } from './data/herSprites';
+import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, LEAN_REFL, leanSpriteId, bedRoutine, LAP_BACK, YOGA_EXTRA, FAKE_A, FAKE_A_FILES, FAKE_DOOR, type LeanSet } from './data/herSprites';
+import { setFakeArt } from './systems/fakeouts';
 import { MORNING_ART, CAUGHT_ART, CAUGHT_RUNGS, caughtArtFor, SELFIE_ART, TOWEL_ART, WINE_ART, STAR_ART, CUDDLE_ART, type CuddleFace } from './data/sceneArt';
 /** A morning's picture, if it has one loaded (own/ or the playtests' placeholder); null: the code-drawn CG. */
 const morningPic = (scene: string) => { const a = MORNING_ART[scene], img = a ? stillImage(a.id) : null; return img && a ? { img, side: a.summary } : null; };
@@ -136,6 +137,7 @@ for (const id of Object.values(CUDDLE_ART)) stillImage(id);   // the cuddle pict
 const cuddlePic = (f: CuddleFace) => (Object.values(CUDDLE_ART).every(id => stillImage(id)) ? stillImage(CUDDLE_ART[f]) : null);
 for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART); stillImage(WINE_ART); stillImage('corridor'); stillImage('lean_hand'); { const p = () => { if (!leanPano()) setTimeout(p, 500); }; p(); }   // the lean's painting (0.263.0): prepared as soon as it loads, never in a lean frame
 for (const id of HER_SPRITE_IDS) stillImage(id); setDoorSpriteArt({ ready: allLoaded, img: stillImage });   // her sprites (0.238.0): loaded up front, so her first visit already has them   // her two selfies and the towel (0.221.0)
+setFakeArt(f => allLoaded(f === 'A' ? FAKE_A_FILES : f === 'B' ? ['selfie_fake_couch', 'selfie_fake_couch_preview'] : Object.values(FAKE_DOOR)));   // the fakeouts (#527): only with every picture
 PK.setPhotoArt(key => { const a = SELFIE_ART[key.split(':')[0]], img = a ? stillImage(a.id) : null; return a && img ? { img, crop: a.crop, preview: a.preview ? stillImage(a.preview) : null } : null; });   // a photo key ('jersey:fury') -> its picture and bubble crop, or the code-drawn selfie
 import { prologueView } from './render/prologueView';
 import { talkTick, talkReset } from './ui/talk';

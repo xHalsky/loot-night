@@ -1,4 +1,5 @@
 import { plog } from './plog';
+import { fakeOk, fakeStart } from './fakeouts';
 import { awayNow, cueAge } from './plogwatch';
 import { q4Look, q4Up } from './q4';
 import { herLook, stepsFor, wearing } from './wardrobe';
@@ -270,12 +271,14 @@ function updateTease(dt: number) {
     v.looked = (v.looked ?? 0) + dt;
     if (v.looked >= T.TEASE_LOOK_SEC) {
       v.result = 'kissed'; v.t = 1.8; sfx.kiss();
-      toast(`${v.bed ? 'She smiles, half asleep. "Don\'t be long."' : 'She blows you a kiss. "Ok. Go play."'} Goodwill +${Math.round(v.gw ?? 0)}.`, '#ff9ab8');
+      if (v.fakeout === 'peek') v.fakeout = 'jump';   // the fakeout D (#527): she jumps into the doorway
+      toast(`${v.fakeout === 'jump' ? '"Made you look."' : v.bed ? 'She smiles, half asleep. "Don\'t be long."' : 'She blows you a kiss. "Ok. Go play."'} Goodwill +${Math.round(v.gw ?? 0)}.`, '#ff9ab8');
     }
     return;
   }
   if (v.t > 0) return;
-  if (!v.esc) { v.esc = true; v.t = T.TEASE_ESCALATE_SEC; sfx.hum(); toast(v.bed ? '"Babe... come to bed."' : '"Baaabe."', '#ff9ab8'); return; }
+  if (!v.esc) { if (!v.bed && fakeOk('D')) { v.fakeout = 'peek'; fakeStart('D'); }   // the fakeout D (#527): D1 instead of the escalation pose
+    v.esc = true; v.t = T.TEASE_ESCALATE_SEC; sfx.hum(); toast(v.bed ? '"Babe... come to bed."' : '"Baaabe."', '#ff9ab8'); return; }
   const m = Math.round(T.TEASE_IGNORE_MOOD * (v.bed ? T.BED_TEASE_MOOD_MULT : 1));
   addMood(m, 'teaseIgnored'); v.result = 'pout'; v.t = 1.5;
   toast(`${v.bed ? '"Fine. Goodnight."' : '"Fine. Enjoy your elves."'} ${moodTxt(m)}.`, '#ffb07a');
