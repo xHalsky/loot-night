@@ -3,6 +3,33 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.385.0 (2026-12-21)
+
+**The drop beat, "Baby, wait."** (E4, Fixes #537; spec `claude/loot-night-eclipse.md` §5; log 2026-12-21). **Paweł decided:** as the Reliquary drops
+she calls from the doorway; hold Space to claim it, point at her to look, both at once if you can; a full look locks Sunday's Sweet star.
+- 0.6 s after the Eclipsed falls the game crawls (a Lesson's speed) and she stands in the doorway, no footsteps, for 5 s. The party stands still
+  until it is over. Whatever visit was on its way gives way to it at no cost. In a call or a minigame she waits for you.
+- **The claim:** Space held 3 s, an ice ring round the Reliquary. **The look:** the pointer on her 3 s, a pink ring round it, eight rising notes; at 1.5 s she
+  smiles. Let go, a ring waits; nothing drains. The claim still works after she has gone.
+- **Looked at:** she raises a glass and goes happy; "keep her happy" is stamped and the Sweet star is yours whatever her Mood does after. **Only the loot:** she
+  pouts, the ignored tease's Mood. **Both** (the second ring closes with the other still held): the event picture, "Okay. That's pretty.", one click.
+- His thought as she calls, in his own style: "(Both. I can do both.)".
+- **Music:** two synthesised stems, the Eclipse's choir and her slow song; the one he is on swells. **Verified:** both start on one audio time and share one
+  loop point, so they can't drift. The RPG's music is silent under them.
+- **Pictures:** three doorway sprites on one origin (her head never jumps as they step) and the event picture, 32 colours of its own with the 4 x 4 dither, her
+  highlights in the Ascendant's two. **Verified:** the glasses' mint tint comes out grey. All four in the AI guard, each with a fallback (the built tease;
+  the code-drawn eclipse).
+- **Skipped, as the spec allows:** the monitor's light on her in the doorway. On a 148 px sprite it reads as a glowing outline.
+- **Divergence, for Paweł:** the spec stamps the Tonight note, which left the game in 0.88.0. Instead a paper slip slides over the webcam with the stamp, and the
+  status row keeps a heart ("locked") for the night.
+- **My calls, for Paweł's review:** her two new lines ("There you are.", "Now go get it."); clicking and holding the Reliquary works as Space; the pout keeps the first
+  picture and the door shuts on her with no walk away (the built pout and back view are in other clothes).
+- **Sims** (the bots claim and never look, so she pouts once): good and idle, seeds 1 to 3, and the 3-night run: byte for byte the same. The 7-night campaign, Sunday, 8 seeds, 0.384.0 and
+  now: good: visits 12.5, 12.6 (chat 4.2, tease 2.9, cuddle 2.4, peek 2.2, snack 0.8); catches 0; Excel 87, 91 s; rares 20.4, 20.5; stars 2.62, 2.75.
+  Distracted: visits 13.1, 13.1 (chat 3.6, tease 3.0, cuddle 2.6, peek 2.1, snack 1.6); catches 0; Excel 272, 278 s; rares 10.2, 9.8; stars 2.12, 2.12. All noise but the pout. In 3 of the
+  distracted bot's 8 Sundays the night ended before she could call: he fell too late, and the Reliquary was banked by the night's end.
+- New: `test/beat.ts`, `test/scripts/ecl_beat.py`, `tools/art/eclipse_pass.py`, `tools/sfx/eclipse_music.py`.
+
 ## 0.384.0 (2026-12-21)
 
 **Totality: the Eclipsed and the Reliquary** (E3, Fixes #536; spec `claude/loot-night-eclipse.md` §2 and §4; log 2026-12-21). **Paweł decided:** at 00:00 on

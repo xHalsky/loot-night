@@ -1,5 +1,5 @@
 import { relicPick, relicWaits } from '../src/systems/reliquary';
-import { relicHold } from '../src/systems/beat';
+import { relicHold, beatClose } from '../src/systems/beat';
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { plogText, LOG } from '../src/systems/plog';
 import { queueAbility, abilityUnlocked, betweenFights, BATTLE_STATS } from '../src/systems/battle';
@@ -54,7 +54,7 @@ let spiralFallen = false, spiralWorn = 0, spiralRun = 0, spiralWiped = false, sp
 const STEPBACK = !!process.env.STEPBACK;   // #442 (a question, not a fix): after a wipe the next run starts a checkpoint below the wiped run's start
 function pickBot(now: number) {
   const n = N();
-  relicHold(n.relic?.on === 'floor' && n.relic.t > 1);   // E4 (#537): the bots hold for the claim, never look
+  relicHold(n.relic?.on === 'floor' && n.relic.t > 1); beatClose();   // E4 (#537): the bots hold for the claim, never look
   if (n.location !== 'dungeon' || !lootWatching()) { seenAt.clear(); return; }
   const nv = (e: any) => (e.kind === 'item' ? e.item.value : 15);
   for (const l of [...n.floorLoot]) {
@@ -389,7 +389,7 @@ while (S.g.screen === 'night' && t < 2000) {
     if (v === 'in' && n.visit.result === 'lap') { if (!lapSeen) laps++; lapSeen = true; if (vc && !vc.react) botAnswer(`${visits}:lap:${vc.asked}:${vc.mouse ? 1 : 0}`, t, k => lapSitAnswer(k)); } else if (v !== 'in') lapSeen = false;   // on your lap (#86)
     if (v === 'in' && n.visit.result === 'ask') cuddleAnswer(true);
     if (n.herAsk && !n.game && !n.pre) { takeAsk(); asks[n.pre?.id ?? '?'] = (asks[n.pre?.id ?? '?'] ?? 0) + 1; }   // her towel, her wine (#93, #88): a good player brings it
-    n.looking = v === 'in' && k === 'tease';   // her tease (#85): a good player looks at her (Eyes busy) till she blows the kiss
+    n.looking = v === 'in' && k === 'tease' && !n.visit.beat;   // her tease (#85): a good player looks at her (Eyes busy) till she blows the kiss
     if (k === 'tease' && n.visit.result && n.visit.result !== lastTease) teases += n.visit.result === 'kissed' ? 1 : 0;
     lastTease = k === 'tease' ? n.visit.result ?? '' : '';
     if (n.game?.kind === 'cuddle') { const [x, y] = cuddleDot(1 - n.game.t / n.game.max); cuddlePointer(x, y); }

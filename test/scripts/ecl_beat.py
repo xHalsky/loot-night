@@ -1,23 +1,31 @@
 # E4 (#537): the drop beat "Baby, wait." in Chrome at x2 and x3, by a real mouse and a real Space: both at once (the event picture, one click),
 # looking only (the toast, the claim waits), the loot only (she pouts), a ring let go and picked up again; the two music stems' one clock.
-# Stills and a sheet in test/shots/ecl/.
-import asyncio, os, sys
+# Stills in test/shots/ecl/. `python3 test/scripts/ecl_beat.py release` builds a release (every own/ file faked) and plays the both-at-once beat with the
+# fallbacks: no AI picture, the code-drawn her and the eclipse itself.
+import asyncio, base64, os, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ecl_common import *
+import ecl_common as C
 from playwright.async_api import async_playwright
 OUT = 'test/shots/ecl'; fails = []
-KS = [int(a) for a in sys.argv[1:]] or [2, 3]
+REL = 'release' in sys.argv; KS = [2] if REL else [int(a) for a in sys.argv[1:]] or [2, 3]
 HER, AWAY = (74, 58), (420, 250)
 def check(ok, what):
     print(('ok   ' if ok else 'FAIL ') + what)
     if not ok: fails.append(what)
 async def main():
     os.makedirs(OUT, exist_ok=True)
+    if REL:
+        tmp = tempfile.mkdtemp(); root = os.path.join(tmp, 'root'); PIX = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==')
+        for m in re.finditer(r"own: '([^']+)'", open('src/config/placeholders.ts').read()):
+            f = os.path.join(root, m.group(1)); os.makedirs(os.path.dirname(f), exist_ok=True); open(f, 'wb').write(PIX)
+        r = subprocess.run(['node_modules/.bin/vite', 'build', '--mode', 'release', '--outDir', os.path.join(tmp, 'out'), '--emptyOutDir'], capture_output=True, text=True, env={**os.environ, 'LN_ART_ROOT': root})
+        check(r.returncode == 0, 'the release build goes through' + ('' if r.returncode == 0 else (r.stdout + r.stderr)[-600:])); C.URL = 'file://' + os.path.join(tmp, 'out', 'index.html')
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
         for k in KS:
             P = await boot(b, k, prefs="{music: true, tutorial: {off: true, seen: {}, shows: {}}}"); ev = P.ev
-            async def shot(n): (await P.shot()).save(f'{OUT}/{n}_x{k}.png')
+            async def shot(n): (await P.shot()).save(f'{OUT}/{n}{"_release" if REL else ""}_x{k}.png')
             async def until(js, ms=8000, step=30):
                 for _ in range(ms // step):
                     if await ev(js): return True
@@ -48,6 +56,7 @@ async def main():
             await P.pg.mouse.down(); await P.pg.mouse.up(); await P.wait(250)
             check(await ev("n.beat.s==='done' && n.visit.stage==='idle' && n.relic.on==='carried'"), f'x{k}: one click: back, the Reliquary claimed'); await shot('beat_back')
             await P.wait(3600); await P.at(*AWAY); await shot('beat_after')
+            if REL: check(not P.errs, f'x{k}: no page errors {P.errs[:1]}'); await P.pg.close(); continue
             # ---- looking only, the claim let go and picked up
             await kill(); await until("n.beat && n.beat.s==='on'"); await P.pg.keyboard.down('Space'); await P.wait(700); await P.pg.keyboard.up('Space'); h = await ev('n.relic.hold')
             await P.at(*HER); await P.wait(500); check(abs(await ev('n.relic.hold') - h) < 1e-9 and h > 0.3, f'x{k}: let go, the ice ring waits ({h:.2f} s)')
