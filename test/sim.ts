@@ -249,11 +249,12 @@ const KTRACK = !!process.env.KTRACK;
 type KHang = { hero: string; sec: number; end: 'down' | 'healed' | 'won' | 'wipe' };
 type KLift = { hero: string; done: boolean; cleared: boolean; held: number };
 const kenc: { boss: boolean; floor: number; taunt: boolean; first: string | null; cleared: boolean; hang?: KHang[]; lift?: KLift[] }[] = [];
-let kCur: { key: string; boss: boolean; floor: number; taunt: boolean; first: string | null; down: Set<string>; hangAt: Record<string, number>; hang: KHang[]; lift: KLift[]; liftCur?: KLift & { down: string } } | null = null;
+let kCur: { key: string; boss: boolean; floor: number; taunt: boolean; first: string | null; down: Set<string>; hangAt: Record<string, number>; lastT?: number; hang: KHang[]; lift: KLift[]; liftCur?: KLift & { down: string } } | null = null;
 function kTrack() {
   const n = N(), inFight = n.location === 'dungeon' && n.phase === 'battle' && n.enemies.length > 0;
   if (inFight) {   // an encounter: one stretch of battle (adds summoned mid-fight stay in it)
     if (!kCur) kCur = { key: '', boss: n.enemies.some(e => !!ENEMY_DEF_BOSS(e.defId)), floor: n.floor, taunt: false, first: null, down: new Set(S.g.heroes.filter(h => h.downed).map(h => h.id)), hangAt: {}, hang: [], lift: [] };
+    kCur.lastT = n.threat;   // the fight's last tick (a wipe can end the night and reset the clock before the end is seen)
     for (const h of S.g.heroes) {   // K2 (#377): Hanging on, from entering it to being downed or healed out
       if (h.hang && kCur.hangAt[h.id] == null) kCur.hangAt[h.id] = n.threat;
       else if (!h.hang && kCur.hangAt[h.id] != null) { kCur.hang.push({ hero: h.id, sec: n.threat - kCur.hangAt[h.id], end: h.downed ? 'down' : 'healed' }); delete kCur.hangAt[h.id]; }
@@ -264,7 +265,7 @@ function kTrack() {
     for (const h of S.g.heroes) if (h.downed && !kCur.down.has(h.id)) { kCur.down.add(h.id); if (!kCur.first) kCur.first = h.id; }
   } else if (kCur) {
     const cleared = !n.fallen && !S.g.heroes.every(h => h.downed);
-    for (const id in kCur.hangAt) kCur.hang.push({ hero: id, sec: n.threat - kCur.hangAt[id], end: cleared ? 'won' : 'wipe' });
+    for (const id in kCur.hangAt) kCur.hang.push({ hero: id, sec: (kCur.lastT ?? n.threat) - kCur.hangAt[id], end: cleared ? 'won' : 'wipe' });
     if (kCur.liftCur) { const L = kCur.liftCur; kCur.lift.push({ hero: L.hero, done: false, cleared: false, held: L.held }); }   // the fight ended mid-lift: not finished
     for (const l of kCur.lift) l.cleared = l.done && cleared;
     kenc.push({ boss: kCur.boss, floor: kCur.floor, taunt: kCur.taunt, first: kCur.first, cleared, ...(kCur.hang.length ? { hang: kCur.hang } : {}), ...(kCur.lift.length ? { lift: kCur.lift } : {}) });
