@@ -13,7 +13,7 @@ import { STILLS } from '../data/stills';
 import { townChat } from '../systems/townchat';
 import { T } from '../config/tuning';
 import { ASCENDANTS } from '../data/ascendant';
-import { eclipseView } from './eclipseView';
+import { eclipseView, relicView, reliquaryView } from './eclipseView';
 import { S, N, rarityIdx, type Enemy, type Hero, type HeroId, type Item, type BagEntry, type Stat, type ServiceSpot, type Slot, type FallenState, type ThrownBeats } from '../core/state';
 import { ENEMY_BY_ID, bossFor } from '../data/enemies';
 import { MAP_INFO, CLASS_ICON, isClassSlot } from '../data/items';
@@ -440,15 +440,15 @@ const RIG: Record<string, { rig: string; o?: Record<string, unknown> }> = {
 // The v2 roster (#130, aoj-world §4): every enemy by id as its Age of Judgment figure (render/page/foes.js drawFoe).
 // The ids stay (saves key on them); each bat is the Ironwing or the Vigil, rolled from its uid when it spawns, kept for
 // its life (systems/battle.ts batLook).
-const LOOK: Record<string, string> = {
+const LOOK: Record<string, string> = { eclipsed: 'eclipsed',
   skeleton: 'hollow', shelter: 'guardian', collector: 'revenant', ghoul: 'penitent', auditor: 'confessor', junk: 'cherub',
   brute: 'gravedigger', bailiff: 'gaoler', shark: 'bellringer', landlord: 'inquisitor', troll: 'abbot',
 };
 /** Where a figure's HP bar sits (its marks and the cast above it): clear of its head, its wings or its rotor. */
-const LOOK_BAR: Record<string, number> = { gravedigger: 128, gaoler: 64, bellringer: 76, inquisitor: 90, abbot: 104 };
+const LOOK_BAR: Record<string, number> = { gravedigger: 128, gaoler: 64, bellringer: 76, inquisitor: 90, abbot: 104, eclipsed: 82 };
 /** The bosses stand where the page staged them (the boss slot is x 300): the Gaoler's ball, the Inquisitor's wings and the
  *  Abbot's banner stay inside the battle area. */
-const LOOK_DX: Record<string, number> = { gaoler: -6, inquisitor: -8, abbot: -10 };
+const LOOK_DX: Record<string, number> = { gaoler: -6, inquisitor: -8, abbot: -10, eclipsed: -24 };
 /** A flyer's height over the lane's floor (the page flew them 72 to 88 px up, at head height); the cherubs lower. */
 const FLY: Record<string, Record<string, number>> = { ironwing: { front: 86, back: 72, mid: 80 }, vigil: { front: 88, back: 74, mid: 80 }, cherub: { front: 50, back: 54, mid: 52 } };
 // the attack timelines (aoj-world §2; foes.js strikeTimeline): wind-up under the cast bar, the hit as the cast resolves,
@@ -495,6 +495,7 @@ function foePose(e: Enemy, nowMs: number, deep = false) {   // deep: the Iron Sa
   const mv = moveOf(e), winding = (e.wind ?? 0) > 0;
   const o: Record<string, unknown> = { look };
   if (look === 'gaoler') { const u = castU(e, nowMs); if (u >= 0) o.pose = timeline(u, T.BOSS_WINDUP_SEC - 0.3, 0, 0.3, 0.5, 0.8); }   // Smash: whirled, then over and down in the last 0.3 s
+  else if (look === 'eclipsed') { const u = castU(e, nowMs); if (u >= 0) o.pose = timeline(u, T.BOSS_WINDUP_SEC - 0.3); }   // his SMASH: the blade up, then down
   else if (look === 'inquisitor') { const u = castU(e, nowMs); if (u >= 0) o.pose = timeline(u, T.EVICT_WINDUP_SEC - 0.4); }   // Execute: the raise, a hold, the 0.15 s cut
   else if (look === 'abbot') { const u = abbotU(e, nowMs); if (u >= 0) o.pose = timeline(u, 1.3); }
   else if (look === 'bellringer') o.toll = winding ? 1 : 0;   // Summon / Empower: he hauls the rope
@@ -604,7 +605,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     ...(fl.kind === 'thrown' ? { say: thrownSay(fl), boss: fl.boss ? gaolerX() : null, still: stillImage('gaoler_thrown_out'), card: STILLS.gaoler_thrown_out.card, go: fl.go ?? null,
       rd: readView(fl.rd, fl.t, (fB as ThrownBeats).card + (fB as ThrownBeats).cardSec, fl.go != null || fl.skip != null) } : {}) } : null;
   if (n.location === 'town' && n.townTab === 'tree' && !fl) return { tree: treeView(treeHov ?? n.treeSel ?? null) };
-  if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), gateOpen: T.GATE_OPEN_SEC, ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: null, party: townParty(), chat: townChat, tp: tpView() }, fade: Math.max(gateFade(), tpFade(), fleeDark()), fallen };   // Flee (#454): the town fading in after the run-off   // the cathedral's doors opening, the town fading to black (#210)
+  if (n.location === 'town') return { town: { ...townView(townHov), gate: gateNow(), gateOpen: T.GATE_OPEN_SEC, ...(fl ? { runCard: null, noTip: true, hover: null } : {}), glint: null, party: townParty(), chat: townChat, relic: reliquaryView(), tp: tpView() }, fade: Math.max(gateFade(), tpFade(), fleeDark()), fallen };   // Flee (#454): the town fading in after the run-off   // the cathedral's doors opening, the town fading to black (#210)
   // a path taken (#181): the map stays, the taken card lit, and fades to black while the party goes down the stair
   if (n.phase === 'descend' && n.paths) return { paths: pathsView(n.descend?.k ?? -1, 0), fade: Math.min(1, n.phaseT / T.DESCEND_FADE_SEC) };
   if (n.phase === 'mapChoice' && n.paths) return { paths: { ...pathsView(hov, hovT), lit: waitSeen() && !n.tp && waitCue(`map:${n.floor}`, 'aoj'), relic: n.relicUp ? cardsView() : null }, fade: tpFade() };   // RP4: a boss's relic choice over the map   // A2 (0.248.0): the party waits at the stair: the cards' frames blink gold twice   // the town portal (#309): the map fades out on the teleport
@@ -777,7 +778,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     const earlier = L.earlier.length ? `Floor${L.earlier.length > 1 ? 's' : ''} ${L.earlier.length > 1 ? L.earlier.slice(0, -1).join(', ') + ' and ' + L.earlier[L.earlier.length - 1] : L.earlier[0]} come${L.earlier.length > 1 ? '' : 's'} home with you.` : 'Nothing else is in this run yet.';
     return { t: n.flee.t, grace: L.grace, cells, gold: L.gold, earlier, shards: S.g.bag.filter(e => e.kind === 'shard').length };
   })() : null;
-  return { ecl: eclipseView(), dark, bashFx: bashFxView(nowMs), fleePlate, fleeWin, fleeK: fleeDark(), markLine, fallen, bubble, bossSay: n.bossSay ? { x: n.bossSay.x, text: n.bossSay.text, age: n.bossSay.t } : null, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, bagFly, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  return { ecl: eclipseView(), relic: relicView(), dark, bashFx: bashFxView(nowMs), fleePlate, fleeWin, fleeK: fleeDark(), markLine, fallen, bubble, bossSay: n.bossSay ? { x: n.bossSay.x, text: n.bossSay.text, age: n.bossSay.t } : null, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, bagFly, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null, discard: fieldPtr.zone && panelPtr.lift ? { hot: fieldPtr.hot } : null };   // no veil over the fight (Paweł: the tutorial teaches it); the field only goes quiet
 }
 

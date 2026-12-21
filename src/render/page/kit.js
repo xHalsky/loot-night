@@ -171,6 +171,7 @@ const ICON = {
   tired: ['...........', '...........', '.......MMM.', '........M..', '..44444MMM.', '.444444444.', '44MMvvvMM44', '.4MMvvvMM4.', '..4MMMMM4..', '...44444...', '...........'],
   ear: ['...tttt....', '..tuuuut...', '.tus..sut..', '.tus.ss.t..', '.tus.s..t.Y', '.tuss.st..Y', '..tus.t..Y.', '..tus.t....', '...tut...Y.', '....t....Y.', '..........Y'],
   // #477: a full bag (a pouch tied with gold): a placeholder Pawel redraws
+  relic: ['.....w.....', '....www....', '..yyyyyyy..', '..yvvvvvy..', '..yvvwvvy..', '..yvwwwvy..', '..yvvwvvy..', '..yvvvvvy..', '..yyyyyyy..', '.wwwwwwwww.', '...........'],   // the Reliquary carried (E3, #536)
   bag: ['...........', '...uOOOu...', '....sss....', '..rtttttr..', '.rttuuuttr.', '.rttuttttr.', '.rtttttttr.', '.rtttttttr.', '.rrtttttrr.', '..rrrrrrr..', '...........'],
   caught: ['...........', '.tttttt..R.', '.tsssst..R.', '.tsssst..R.', '.tsssMt..R.', '.tsssst..R.', '.tsssst....', '.tsssst..R.', '.tsssst....', '.ttttttt...', '...........'],   // #498: her door, crimson
   moon: ['...........', '...YYYY....', '..YYY......', '.YYY.....X.', '.YY........', '.YY....X...', '.YY........', '.YYY.......', '..YYY...X..', '...YYYY....', '...........'],

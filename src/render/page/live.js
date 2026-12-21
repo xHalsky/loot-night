@@ -604,6 +604,7 @@ function liveBattleArea(ctx, vm, t) {
       for (const [x, y] of AOJ.candles) lights.push({ x, y, r: 30, i: 0.7, c: WARM });
       for (const [x, y] of AOJ.lamps) lights.push({ x, y, r: 36, i: 0.85, c: WARM });
       for (const p of vm.goldPiles || []) goldPile(F, p, t, lights);   // #219: gold under the loot's pillars
+      if (vm.relic) ascOnFloor(F, vm.relic, t, lights);   // the Reliquary (E3, #536)
       for (const it of vm.loot) { if (it.air) spillFly(F, it, t, lights); else lootOnFloor(F, it, t, lights); } for (const g of vm.gone || []) lootGoneFx(F, g, t, lights);
       for (const v of vm.vfx || []) liveVfx(v, t, lights);
       if (bs) bsOver(F, bs, t, lights);   // Backstab (#228): the mark, the vanish, him behind the target, never under the front layer
@@ -622,12 +623,13 @@ function liveBattleArea(ctx, vm, t) {
     if (e.dead) return;
     const by = e.barY;
     if (e.ahead) { if (e.alert != null) spottedMark(e.x - 2, by + 3, e.alert); return; }   // the next pack, coming up: a red "!" as it sees the party (#118, #120)
-    hpBar(e.x - 2, by, e.hp, true, e.drain); statusKeep(e.x - 14, by - 1, 25, 6);   // B2 (#493): a Bash's chunk pale, then draining
+    if (e.look === 'eclipsed') eclHp(e.x - 2, by, e.hp, e.drain); else hpBar(e.x - 2, by, e.hp, true, e.drain); statusKeep(e.x - 14, by - 1, 25, 6);   // B2 (#493): a Bash's chunk pale, then draining
     let ty = by - 10;
+    if (e.look === 'eclipsed') { text('The Eclipsed', e.x - 2, by - 9, 'tiny', P.crimson, { align: 'c', outline: P.void }); ty -= 9; }   // totality's champion (E3, #536)
     for (const [label, idx] of e.tags || []) { markTag(e.x - 2, ty, label, P[LIVE_IDX[idx] || idx]); ty -= 10; }
     if (e.wind) windup(e.x - 2, ty - 2, e.wind.label, e.wind.f, e.wind.broke);
   });
-  for (const it of vm.loot || []) if (it.r === 'ascendant' && (it.age ?? 9) > 0.25) {   // E1: its name flies up out of the beam and hangs there, white, void round it
+  for (const it of [...(vm.loot || []), ...(vm.relic ? [{ ...vm.relic, r: 'ascendant' }] : [])]) if (it.r === 'ascendant' && (it.age ?? 9) > 0.25) {   // E1: its name flies up out of the beam and hangs there, white, void round it
     const q = clamp(((it.age ?? 9) - 0.25) / 0.6), e = 1 - (1 - q) ** 3, nm = 'ASCENDANT RELIQUARY', nw = measure(nm, 'silkb', 1);
     text(nm, clamp(Math.round(it.x - nw / 2), 4, W - nw - 4), Math.round(lerp(it.y - 20, 74, e)), 'silkb', P.ascW, { outline: P.void, ls: 1 });
   }
@@ -640,6 +642,7 @@ function liveBattleArea(ctx, vm, t) {
   cornerOverlay(vm.corner, t, true);
   fleePlate(vm.fleePlate, vm.corner.stake ? 46 : 38);   // Flee (#454): under the corner
   if (vm.ecl && !(vm.curio && vm.curio.card)) { eclBand(vm.ecl, t); statusKeep(...ECL_BAND); liveHit(...ECL_BAND, '', '', vm.ecl.tip); }   // the Eclipse's band (E2, #535); the curio card takes its place
+  if (vm.relic) statusKeep(vm.relic.x - 7, 0, 15, 60);
   // the status row (#430): never under the curio card (drawn after it) or its close box
   if (vm.curio && vm.curio.card) statusKeep(82, 0, 84 + 188 + 10 - 82, 90);
   const stSlots = buffs(vm.buffs, t, { curio: !!(vm.curio && vm.curio.card), cornerH: vm.corner.stake ? 36 : 28 });
@@ -652,6 +655,7 @@ function liveBattleArea(ctx, vm, t) {
   }
   // the party: press on a hero (or his portrait) and drag onto another to swap (grid doc §5d)
   vm.party.forEach((m, i) => { if (!m.hide) liveHit(m.x - 12, 150, 24, 48, 'hero', i, ''); });
+  if (vm.relic) liveHit(vm.relic.x - 16, 0, 32, vm.relic.y + 6, 'relicTake', '', vm.relic.tip);   // the whole beam is the Reliquary's
   lootOverlay(vm, t);   // after the heroes: a click on a drop's pillar takes it, even with a hero standing in it (#189)
   if (vm.goblin && vm.goblin.caught == null) liveHit(vm.goblin.x - 20, LANE.back - 50, 44, 52, 'goblin', '', 'Loot goblin\nClick him before he runs off: his sack holds rare loot.');   // the goblin and his sack (#177), over the loot
   if (vm.drag) for (const rx of vm.drag.rings) floorRing(rx, t);
@@ -1089,7 +1093,7 @@ function livePanelAll(ctx, st, t) {
 function liveTown(ctx, st, t) {
   LIVE_HITS = [];
   for (const [id, b] of Object.entries(st.build)) BUILD[id] = { ...BUILD[id], fx: (l) => b.fx[l] ?? '', cost: b.cost };
-  screenTown(ctx, t, { live: { locked: st.locked, dark: st.dark, levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, gate: st.gate, gateOpen: st.gateOpen, bagFull: st.bagFull, glint: st.glint, party: st.party, chat: st.chat, tp: st.tp }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null, runCard: st.runCard });
+  screenTown(ctx, t, { live: { locked: st.locked, dark: st.dark, levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, gate: st.gate, gateOpen: st.gateOpen, bagFull: st.bagFull, glint: st.glint, party: st.party, chat: st.chat, tp: st.tp }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null || !!st.relic, runCard: st.runCard, relic: st.relic });
   // #230: each building by its own pixels (the layer's tag map, props included; the cathedral its whole mass), then
   // the trade signs and the cathedral's plaque over them
   const L = ISO_LAYER;
@@ -1099,6 +1103,7 @@ function liveTown(ctx, st, t) {
     liveHit(b[0], b[1], b[2] - b[0] + 1, b[3] - b[1] + 1, 'townSpot', sp.id, '', (x, y) => L.BT[(y | 0) * BA_W + (x | 0)] === k);
   }
   for (const [id, x, y, w, h] of ISO_SIGNS) if (!(st.dark && st.dark.includes(id))) liveHit(x, y, w, h, 'townSpot', id, '');
+  if (st.relic) for (const q of RELIC_HITS) liveHit(...q);   // the Reliquary's window over the town (E3, #536)
   if (RUN_CARD_AT) liveHit(...RUN_CARD_AT, 'runCardOk', '');   // the run end card: a click anywhere on it closes it (#225)
   return LIVE_HITS;
 }

@@ -495,7 +495,8 @@ function screenTown(ctx, t, o = {}) {
   const lights = [];
   isoFrame(F, t, lights, L, o);
   RUN_CARD_AT = null;
-  if (o.runCard) {   // the run end card (#206): what the run banked or lost, over the city until its button is clicked (#225)
+  if (o.relic) { CELL_T = t; reliquaryWindow(11, 20, o.relic, t); }   // the Reliquary's four (E3, #536)
+  else if (o.runCard) {   // the run end card (#206): what the run banked or lost, over the city until its button is clicked (#225)
     const w = 150; let h = 8 + 20; for (const [k, s] of o.runCard.lines) h += tipLineH(k, s, w);
     const x = Math.round(BA_W / 2 - w / 2), y = Math.round(GS_H / 2 - h / 2) - 8;
     tipCard(x, y, w, o.runCard.lines.map(([k, s]) => [k, s, null]), { mat: o.runCard.banked ? M_MOSS : M_DANGER, padB: 20 });

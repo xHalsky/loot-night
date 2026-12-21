@@ -1098,7 +1098,7 @@ export const T = {
   // Totality (E3, #536): the Eclipsed. Not a boss (Flee works), one champion; HP and attack as on floor 1, before the floor's growth
   ECL_HP: 9000, ECL_ATK: 22, ECL_ARMOR: 4, ECL_SPEED: 8,
   ECL_SECOND: false,              // a wipe took the Reliquary: a second Eclipsed that night (off, my call)
-  RELIC_X: 236,                   // where the Reliquary lands (battle area px)
+  RELIC_X: 292,                   // where the Reliquary lands (battle area px)
   // The Ascendant tier (E1, #534): power and stats 1.5x a legendary's of the same floor (RARITY_MULT); every line a top roll, no downside
   ASC_ROLL: 1.15,                 // each line at the top of a legendary's roll, so 1.5x holds against the best legendary, not the average
   ASC_BURN: 0.5, ASC_BURN_SEC: 4, // Corona: Fire leaves every enemy burning: this share of its hit over these seconds (on top of Wildfire)

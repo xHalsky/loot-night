@@ -120,6 +120,8 @@ import { stillImage, allLoaded } from './render/stillArt';
 import { leanPano } from './render/leanPano';
 import { cliffDue, cliffStart, cliffPress, cliffEnd, weekOneStop } from './systems/cliff';
 import { cliffScreenView } from './render/cliffView';
+import { reliquaryView, setRelicHot } from './render/eclipseView';
+import { relicTake, relicOpen, relicClose, relicPick, relicWaits, relicOnFloor } from './systems/reliquary';
 import { setEquipFx } from './systems/bag';
 import { equipFxNote, equipFxs, setEquipFxClock } from './render/equipFx';
 import { HER_SPRITE_IDS } from './config/placeholders';
@@ -533,7 +535,7 @@ const actions: Record<string, (arg: string) => void> = {
   },
   continue: () => { load(); if (cliffDue()) { cliffStart(); return; } beginNight(); },   // her evening first (J3)   // the cliffhanger waits behind a passed first Sunday (#312)
   dbgCarryOn: () => { const dev = S.g.debug; load(); S.g.debug = dev; startNight(); },   // dev panel (#312): past the playtest build's stop, into the repeat week
-  startNight: () => { if (cliffDue()) { cliffStart(); return; } beginNight(); },   // the first Sunday's morning button plays the cliffhanger first (#312)
+  startNight: () => { if (S.g.screen === 'morning' && relicWaits()) return; if (cliffDue()) { cliffStart(); return; } beginNight(); },   // the first Sunday's morning button plays the cliffhanger first (#312)
   cliffPress: () => { cliffPress(); },
   cliffEnd: () => { cliffEnd(); },
   morning: () => toMorning(),
@@ -614,6 +616,10 @@ const actions: Record<string, (arg: string) => void> = {
   rpReroll: () => rerollPick(),
   rpClose: () => closePicks(),
   rpRelic: (i) => { takeRelic(Number(i)); },   // RP4: a boss's relic
+  relicTake: () => { relicTake(); },   // the Reliquary on the floor (E3, #536)
+  relicOpen: () => { relicOpen(); },
+  relicClose: () => { relicClose(); sfx.click(); },
+  relicPick: a => { relicPick(a as HeroId); },
   lootTake: (id) => { takeDrop(id); },   // a click on a drop's pillar takes it (#189)
   goldTake: (id) => { takeGold(Number(id)); },   // a click on a pile of gold (#219)
   pickFloor: a => pickStartFloor(Number(a)),   // #52, 1.4: the town's floor picker
@@ -979,6 +985,7 @@ el('rpgArea').addEventListener('pointermove', ev => {
   if (inv?.moved) { livePointer(null); (el('rpgArea') as HTMLElement).style.cursor = 'default'; return; }   // a dragged item is over the fight (#257): no pillar names, no goblin, no skill tips
   const [x, y] = rpgXY(ev), h = liveHitAt(x, y), p = toStage(ev);
   livePointer([x, y]);
+  setRelicHot(h?.act === 'relicPick' ? h.arg as HeroId : null);   // the Reliquary's window over the town (E3)
   (el('rpgArea') as HTMLElement).style.cursor = liveDragging() ? 'grabbing' : h?.act === 'hero' || h?.act === 'heroTab' ? 'grab' : h?.act ? 'pointer' : 'default';
   hover.key = h?.tip ? (h.tip.startsWith('skill:') ? h.tip : `text:${h.tip}`) : ''; hover.x = p.x; hover.y = p.y;
   hover.src = 'rpg'; hover.area = 'ba'; hover.ax = x; hover.ay = y;
@@ -1132,7 +1139,7 @@ document.addEventListener('pointerdown', ev => {
   const t = target.closest('[data-act]') as HTMLElement | null;
   if (!t) return;
   const act = t.dataset.act!;
-  if (!S.g.night && !['newGame', 'continue', 'startNight', 'morning', 'cliffPress', 'cliffEnd', 'dbgCarryOn', 'dbgEvening', 'skipIntro', 'dbgTab', 'dbgSide', 'dbgWipe', 'dbgSfx', 'dbgGrid'].includes(act)) return;
+  if (!S.g.night && !['newGame', 'continue', 'startNight', 'morning', 'cliffPress', 'cliffEnd', 'relicPick', 'dbgCarryOn', 'dbgEvening', 'skipIntro', 'dbgTab', 'dbgSide', 'dbgWipe', 'dbgSfx', 'dbgGrid'].includes(act)) return;
   ev.preventDefault();
   if (t.dataset.tip) hover.key = '';   // the button you just used: its tooltip goes (it may be gone, e.g. a chat in the phone)
   actions[act]?.(t.dataset.arg ?? '');
@@ -1272,7 +1279,7 @@ window.addEventListener('keydown', ev => {
     ev.preventDefault();
     if (n.fallen) { if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0) pressFallen(); return; }   // a wipe (#234, #256): Space skips it, when it may; on his card it reads it (#300)
     if (n.still) { if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0) skipStill(); return; }   // a still (#256): from its card, Space finishes it or reads it (#300)
-    if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0 && n.location === 'dungeon') lootSpace(true);
+    if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0 && n.location === 'dungeon') { if (relicOnFloor()) relicTake(); else lootSpace(true); }
     return;
   }
   g.heroes.forEach((h, hi) => {
@@ -1614,6 +1621,9 @@ function drawMorningScreen() {
     morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits; return;
   }
   if (cl) { const r = PK.cliff(cliffScreenView(), morningHover); morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits; return; }   // the week-one cliffhanger (#312)
+  if (relicWaits()) {   // the Reliquary first (E3, #536): one of its four, then her morning
+    const r = PK.reliquary(reliquaryView(true), performance.now() / 1000); morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits; return;
+  }
   const mv = morningView(), nowS2 = performance.now() / 1000;   // her morning line types in (J6), with the blip
   if (morningAt < 0 || morningFor !== mv.her.line + mv.when) { morningAt = nowS2; morningFor = mv.her.line + mv.when; talkReset(); }
   mv.her.n = Math.floor((nowS2 - morningAt) * T.PROLOGUE_CPS); talkTick(mv.her.line, mv.her.n);
@@ -1622,7 +1632,7 @@ function drawMorningScreen() {
 }
 const morningHitAt = (ev: PointerEvent) => { const [x, y] = canvasXY(morningCanvas, ev); return morningHits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) ?? null; };
 morningCanvas.addEventListener('pointerdown', ev => { initAudio(); const h = morningHitAt(ev); if (h) { ev.preventDefault(); sfx.click(); actions[h.act]?.((h as { arg?: string }).arg ?? ''); } });
-morningCanvas.addEventListener('pointermove', ev => { morningHover = !!morningHitAt(ev); morningCanvas.style.cursor = morningHover ? 'pointer' : 'default'; });
+morningCanvas.addEventListener('pointermove', ev => { { const q = morningHitAt(ev); morningHover = !!q; setRelicHot(q?.act === 'relicPick' ? q.arg as HeroId : null); } morningCanvas.style.cursor = morningHover ? 'pointer' : 'default'; });
 morningCanvas.addEventListener('pointerleave', () => { morningHover = false; });
 
 // The small pieces (V11, #76; grid doc 7k), the renderer's. Full frame (#modalArea): pause and How to hide, with their
@@ -2124,6 +2134,7 @@ layerDefs([
   { id: 'read-card', esc: 'pass', what: "a read panel in Age of Judgment: a still's card or the Gaoler's Thrown out card, waiting for a click (#300)", up: () => !!nightNow() && (stillWaits() || thrownWaits()), end: () => {} },
   { id: 'bag-full', esc: 'pass', what: 'Bag full: new drop (both answers lose something)', up: () => sidePanelUp() && !!nightNow()!.dropPopup, end: () => {} },
   { id: 'discard', esc: 'safe', what: 'the discard card: Esc is Keep', up: () => sidePanelUp() && !nightNow()!.dropPopup && !!nightNow()!.discardAsk, end: () => discardKeep() },
+  { id: 'reliquary', esc: 'close', what: 'the Reliquary\'s window over the town: it waits', up: () => !!nightNow()?.relicOpen && relicWaits(), end: () => relicClose() },
   { id: 'flee', esc: 'close', what: 'the Flee window: Esc is STAY', up: () => !!nightNow()?.flee, end: () => { fleeStay(); } },
   { id: 'run-picks', esc: 'close', what: 'the run picks\' three cards: Esc closes them, the pick still waits', up: () => !!nightNow() && picksHold(), end: escEnd('rpClose') },
   { id: 'curio', esc: 'close', what: 'the curio card in the corridor: Esc walks past', up: () => { const n = nightNow(); return sidePanelUp() && !!n && n.phase === 'curio' && n.curio?.stage === 'ask'; }, end: escEnd('curioLeave') },

@@ -26,7 +26,7 @@ function eclDisc(cx, cy, r, share, o = {}) {
 }
 // the band above the battle (E2): the moon being eaten, the event, what it gives, a bar filling toward totality; at totality the word and one
 // line. v { share, total, clock, name, line, sub, at }
-const ECL_BAND = [110, 4, 152, 42];
+const ECL_BAND = [108, 4, 160, 42];
 function eclBand(v, t) {
   const [x, y, w, h] = ECL_BAND;
   shadowU(x, y, w, h, { k: 0.6, r: 4, dx: 2, dy: 3 });
@@ -52,4 +52,101 @@ function eclRim(F) {
     const i = y * W + x, T = F.T[i]; if (T < 11) continue;
     if (F.T[i - W] === 0 || F.T[i + 1] === 0) { F.M[i] = M_ASC; F.V[i] = 0.82; F.E[i] = 2; F.X[i] = 0; F.G[i] = 1; }
   }
+}
+
+// the Eclipsed (E3, #536), totality's champion: a tall iron husk in a robe of lapped plates, two wings of blackened blades raised behind him,
+// the eclipse itself standing where his halo was, crimson eyes under it, a long blade held point down. o { w: the SMASH's wind-up 0..1,
+// s: its strike 0..1 }: the blade goes up over the halo and comes down. Depth: the far wing, the halo's glow, the near wing, the robe,
+// the arms, the head, the blade in front.
+function eclipsedFoe(cx, fy, t, lights, o = {}) {
+  const bob = Math.sin(t * 1.1) > 0.75 ? 1 : 0, Y = fy + bob, w = smoothQ(clamp(o.w || 0)), s = clamp(o.s || 0) ** 1.6, S = M_STONE;
+  const hx = cx - 1, hy = Y - 83, haloY = Y - 93, spread = 1 + 0.18 * w - 0.1 * s + 0.02 * Math.sin(t * 1.4);
+  const wing = (dir, far) => {   // blades fanned from the shoulder, the longest highest
+    const sx = cx + dir * 9, sy = Y - 66, d = far ? 0.72 : 1;
+    for (let k = 6; k >= 0; k--) {
+      const an = -Math.PI / 2 + dir * (0.32 + k * 0.27) * spread, L = 62 - k * 6.5, bx = sx + Math.cos(an) * L, by = sy + Math.sin(an) * L * 0.98 + k * 1.2, nx = -Math.sin(an), ny = Math.cos(an), hw = 4.6 - k * 0.25;
+      const B = [[sx + nx * 2, sy + ny * 2 + 4], [sx - nx * 2, sy - ny * 2], [sx + (bx - sx) * 0.62 - nx * hw, sy + (by - sy) * 0.62 - ny * hw], [bx, by], [sx + (bx - sx) * 0.62 + nx * hw, sy + (by - sy) * 0.62 + ny * hw]];
+      rimPoly(B, 0.9); plate(B, 0.05 * d, (0.3 + 0.03 * (6 - k)) * d, S, { edge: false, grain: 1 });
+      line(B[1][0], B[1][1], B[3][0], B[3][1], 0.5 * d, S); line(sx, sy + 2, bx, by, 0.16 * d, S);
+    }
+  };
+  wing(1, true); wing(-1, false);
+  // the robe: seven laps of plate, wider to the floor, torn at the hem
+  for (let k = 0; k < 8; k++) {
+    const y0 = Y - 64 + k * 8, a = 9.5 + k * 1.15, b = 10.8 + k * 1.2, L = [[cx - a, y0], [cx + a, y0], [cx + b, y0 + 9], [cx - b, y0 + 9]];
+    if (k === 0) rimPoly([[cx - 11, Y - 66], [cx + 11, Y - 66], [cx + 20, Y], [cx - 20, Y]], 1.2);
+    plate(L, 0.07, 0.34 - 0.012 * k, S, { edge: false, grain: 1 }); line(L[0][0], y0, L[1][0], y0, 0.03, S); line(L[0][0], y0 + 1, L[1][0] - 5, y0 + 1, 0.56 - 0.03 * k, S);
+    if (k % 2 === 1) for (const rx of [-a + 3, a - 4]) put(Math.round(cx + rx), y0 + 4, 0.8, M_UMBER);
+  }
+  for (let k = 0; k < 9; k++) { const x = Math.round(cx - 18 + k * 4.4), h = 1 + Math.round(3 * hash(k, 5, 611)); for (let j = 0; j < h; j++) rect(x, Y - j, 2, 1, 0, S); }
+  { const a = 0.5 + 0.5 * Math.sin(t * 2.3); for (let j = 0; j < 40; j++) if ((j * 7) % 5 < 3) put(Math.round(cx + Math.sin(j * 0.6) * 0.8), Y - 58 + j, 0.55 + 0.45 * a, M_DANGER, 1); }   // the seam down his front, lit from inside
+  // the shoulders and the arms
+  for (const dir of [1, -1]) { const P0 = [[cx + dir * 5, Y - 69], [cx + dir * 15, Y - 67], [cx + dir * 18, Y - 58], [cx + dir * 9, Y - 57]]; rimPoly(P0, 1); plate(P0, 0.08, dir < 0 ? 0.5 : 0.36, S, { edge: false }); line(P0[0][0], P0[0][1], P0[1][0], P0[1][1], 0.85, S); }
+  const rest = [cx - 17, Y - 40], up = [cx - 8, Y - 96], dn = [cx - 26, Y - 34], hand = s > 0 ? [lerp(up[0], dn[0], s), lerp(up[1], dn[1], s)] : [lerp(rest[0], up[0], w), lerp(rest[1], up[1], w)];
+  limb(cx - 14, Y - 61, (cx - 14 + hand[0]) / 2 - 4, (Y - 61 + hand[1]) / 2 + 2, 5, 4, 0.08, 0.44, S); limb((cx - 14 + hand[0]) / 2 - 4, (Y - 61 + hand[1]) / 2 + 2, hand[0], hand[1], 4, 4, 0.08, 0.5, S);
+  limb(cx + 14, Y - 61, cx + 17, Y - 48, 5, 4, 0.06, 0.32, S); limb(cx + 17, Y - 48, cx + 12, Y - 38, 4, 3.5, 0.06, 0.34, S);
+  // the head: a narrow iron mask, no mouth
+  const HD = [[hx - 5, hy], [hx + 5, hy], [hx + 6, hy + 9], [hx + 2, hy + 16], [hx - 2, hy + 16], [hx - 6, hy + 9]];
+  rimPoly(HD, 1); plate(HD, 0.08, 0.44, S, { edge: false }); line(hx, hy + 1, hx, hy + 14, 0.7, S); rect(hx - 5, hy + 6, 11, 2, 0, S);
+  const ey = 0.75 + 0.25 * Math.sin(t * 5); rect(hx - 4, hy + 6, 3, 2, ey, M_DANGER, 1); rect(hx + 2, hy + 6, 3, 2, ey, M_DANGER, 1);
+  // the eclipse for a halo, over the brow: void in a white ring, the corona breathing, brighter as he winds up
+  const R = 10, cor = 8 + 5 * w, k0 = 0.95 + 0.5 * w + 0.1 * Math.sin(t * 2);
+  for (let y = -R - 14; y <= R + 14; y++) for (let x = -R - 14; x <= R + 14; x++) {
+    const d = Math.hypot(x + 0.5, y + 0.5), X = Math.round(hx) + x, Yy = Math.round(haloY) + y;
+    if (d <= R - 0.4) { if (Yy < hy + 1) put(X, Yy, 0, M_ASC, 2); continue; }
+    if (Yy >= hy + 1 && Math.abs(x) < 7) continue;   // the mask stands before it
+    if (d <= R + 1) { put(X, Yy, 1, M_ASC, 2); continue; }
+    const q = (d - R) / cor; if (q < 1 && k0 * (1 - q) ** 1.1 * (0.8 + 0.25 * Math.sin(Math.atan2(y, x) * 6 + t * 0.5)) > BAYER8[((Yy & 7) << 3) | (X & 7)]) put(X, Yy, q < 0.18 ? 1 : 0.82, M_ASC, 2);
+  }
+  // the blade: as long as he is, its point on the stone; hauled over the halo, then down on the party
+  const ang = s > 0 ? lerp(-2.1, -3.45, s) : lerp(1.44, -2.1, w), L1 = 58, tip = [hand[0] + Math.cos(ang) * (s > 0 || w > 0.02 ? L1 : 44), hand[1] + Math.sin(ang) * (s > 0 || w > 0.02 ? L1 : 44)], butt = [hand[0] - Math.cos(ang) * 14, hand[1] - Math.sin(ang) * 14];
+  limb(butt[0], butt[1], hand[0], hand[1], 2.4, 2.4, 0.2, 0.6, M_UMBER);
+  { const nx = -Math.sin(ang), ny = Math.cos(ang), g0 = [hand[0] + Math.cos(ang) * 4, hand[1] + Math.sin(ang) * 4], B = [[g0[0] + nx * 2.6, g0[1] + ny * 2.6], [g0[0] - nx * 2.6, g0[1] - ny * 2.6], tip]; rimPoly(B, 0.8); plate(B, 0.4, 0.8, S, { edge: false }); line(g0[0] - nx * 2, g0[1] - ny * 2, tip[0], tip[1], 1, M_ASC, 2);
+    line(g0[0] + nx * 6, g0[1] + ny * 6, g0[0] - nx * 6, g0[1] - ny * 6, 0.7, M_UMBER); }
+  rect(hand[0] - 2, hand[1] - 2, 5, 5, 0.5, S); rect(hand[0] - 2, hand[1] - 2, 4, 1, 0.8, S);
+  lights.push({ x: hx, y: haloY, r: 120, i: 0.75 + 0.5 * w, c: ICE_L });
+}
+
+// his HP over him, 62 px wide (a champion's), in the enemies' crimson; the lost chunk pale, then draining, as every bar
+function eclHp(cx, y, f, drain) {
+  const w = 62, x = Math.round(cx - w / 2); shadowU(x, y, w, 4, { k: 0.5, r: 2, dx: 1, dy: 1 }); groove(x, y, w, 4, f, M_DANGER, [1, 0.78]); statusKeep(x, y - 10, w, 15);
+  if (drain != null && drain > f) for (let i = Math.round((w - 2) * clamp(f)); i < Math.round((w - 2) * clamp(drain)); i++) for (let j = y + 1; j < y + 3; j++) putI(x + 1 + i, j, P.pale);
+}
+// THE RELIQUARY OPENS (E3, #536): the window over the town and over the morning, 312 x 182: four columns, the hovered one framed gold with
+// its Take it. (x, y): its corner. RELIC_HITS: the columns, the close box, and the window itself (so nothing under it answers).
+let RELIC_HITS = [];
+function reliquaryWindow(x, y, v, t) {
+  const w = 312, h = 186, cw = 75;
+  RELIC_HITS = [];
+  shadowU(x, y, w, h, { k: 0.8, r: 6, dx: 2, dy: 4 });
+  ascPlate(x, y, w, h);
+  text(v.title, x + w / 2, y + 7, 'headL', P.ascW, { align: 'c' });
+  text(v.sub, x + w / 2, y + 26, 'tiny', P.ascI, { align: 'c' });
+  v.cols.forEach((c, k) => {
+    const cx = x + 6 + k * cw, mid = cx + cw / 2, cy = y + 37;
+    if (c.hot) { rectI(cx, cy, cw - 1, 143, P.void); frameI(cx, cy, cw - 1, 143, P.gold); frameI(cx + 1, cy + 1, cw - 3, 141, P.copper); }
+    const px = Math.round(mid - 11), py = cy + 5;
+    rectI(px, py, 22, 24, P.void); sprite(px + 2, py + 2, PORTRAIT[c.cls === 'priest' ? 'priest' : c.cls]); frameI(px, py, 22, 24, P[CLASS_COL[c.cls]]);
+    text(c.who, mid, cy + 32, 'tiny', P[CLASS_COL[c.cls]], { align: 'c' });
+    itemCell(Math.round(mid - 11), cy + 42, { icon: c.icon, r: 'ascendant', pow: c.pow }, {});
+    text(c.name, mid, cy + 67, 'tiny', P.ascW, { align: 'c' });
+    let yy = cy + 77; for (const ln of wrapTiny(c.rule, cw - 6)) { text(ln, mid, yy, 'tiny', P.moon, { align: 'c' }); yy += 7; }
+    yy += 2; for (const ln of wrapTiny(c.ult, cw - 6)) { text(ln, mid, yy, 'tiny', P.u6, { align: 'c' }); yy += 7; }
+    if (c.hot) { flatButton(cx + 8, cy + 125, cw - 17, v.take, true); }
+    RELIC_HITS.push([cx, cy, cw - 1, 143, 'relicPick', c.id, '']);
+  });
+  if (v.close) { closeX(x + w - 13, y + 5); RELIC_HITS.push([x + w - 15, y + 3, 13, 13, 'relicClose', '', 'Close (Esc)\nIt waits for you.']); }
+  RELIC_HITS.unshift([0, 0, W, H, '', 'relic', '']);
+}
+/** The same window over the morning (640 x 360, its own dark), hits in frame px. */
+let RELIC_CANVAS = null;
+function drawReliquary(v, t) {
+  if (!RELIC_CANVAS) { RELIC_CANVAS = document.createElement('canvas'); RELIC_CANVAS.width = 640; RELIC_CANVAS.height = 360; }
+  setRes(640, 360); CLIP = null; CELL_T = t;
+  const F = buf('relic', 640, 360); clearFrame(F); bind(F); MAT = M_STONE; EMI = 0; TAG = 0;
+  for (let y = 0; y < 360; y++) for (let x = 0; x < 640; x++) if (((x * 3 + y * 5) % 11) === 0 && ((x + y * 2) % 7) === 0) putI(x, y, P.d2); else putI(x, y, P.void);
+  eclDisc(320, 42, 17, 1, { cor: 13, k: 0.9, bead: -0.8, t });
+  reliquaryWindow(164, 82, v, t);
+  composeInto(RELIC_CANVAS.getContext('2d'), F, { lights: [], ambient: [1, 1, 1], tint: 0, vig: 0 }, 0);
+  return { canvas: RELIC_CANVAS, hits: RELIC_HITS.filter((q) => q[4]).map(([x, y, w, h, act, arg]) => ({ x, y, w, h, act, arg })) };
 }

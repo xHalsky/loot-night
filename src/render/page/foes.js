@@ -1149,5 +1149,6 @@ function drawFoe(f, x, fy, tt, t, lights) {
     if (f.toll && EFX.bell) lights.push({ x: EFX.bell[0], y: EFX.bell[1], r: 90, i: 0.5, c: [0.9, 1.0, 1.4] });   // the bell's cold light while it tolls
   } else if (k === 'inquisitor') inquisitor(x, fy, t, { ...p, shield: !!f.shield });
   else if (k === 'abbot') abbot(x, fy, t, p);
+  else if (k === 'eclipsed') eclipsedFoe(x, fy, t, lights, { w: p.wind, s: p.strike });   // totality's champion (eclipse.js, E3 #536)
   if (f.boss) lights.push({ x: x - 10, y: 110, r: 110, i: 0.5, c: WARM });
 }
