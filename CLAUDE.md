@@ -93,8 +93,12 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/loot.ts             # loot rules: affix lines, legendaries and sets (every rule)
     npx tsx test/ascendant.ts        # the Ascendant tier (E1, #534): never rolled, 1.5x the best legendary, kept for good, the ultimate at every fight's start, each weapon's skill rule
     python3 test/scripts/asc_stills.py  # the tier's look in Chrome at x2 and x3: the beam, the cells and glint, the cards under the real mouse (test/shots/asc/)
-    npx tsx test/eclipse.ts          # the Eclipse (E2, #535): its clock (21:30, 00:00, 01:00), Sunday of week one only, rares x1.5 from the commons, no visit checks or catches, her Mood one short of the plug
+    npx tsx test/eclipse.ts          # the Eclipse (E2, #535): its clock (21:30, 00:00, 01:00), Sunday of week one only, rares x1.5 from the commons, no visit checks or catches, her Mood one short of the plug; totality (E3): the Eclipsed once, the Reliquary taken, banked, lost, opened
     python3 test/scripts/ecl_stills.py  # the band, the rim, totality in Chrome at x2 and x3 (test/shots/ecl/)
+    python3 test/scripts/ecl_total.py  # totality (E3, #536) in Chrome at x2 and x3: the Eclipsed, his SMASH, the Reliquary, its window over the town and the morning by real clicks (test/shots/ecl/)
+    npx tsx test/beat.ts             # the drop beat (E4, #537): both rings, every outcome, a ring let go waits, a call or her asleep, the Sweet star locked
+    python3 test/scripts/ecl_beat.py # the drop beat in Chrome at x2 and x3: a real Space and a real mouse, the three outcomes, the event picture and its one click, the two stems on one clock (test/shots/ecl/)
+    python3 tools/art/eclipse_pass.py <folder> [--before out.png]  # the Eclipse's four AI pictures: three doorway sprites on one origin, the event picture's colours and light
     npx tsx test/tree.ts             # skill trees: costs, pairs, the ultimate's 6, respec, autocast, rules and stats
     npx tsx test/nights.ts           # off until its night (O3, #459): every id off the night before and on from its own; Dutch alone Monday; zones, Flow, Forgiveness, the shard, curio plans, identified drops
     python3 test/offuntil.py         # off until its night in Chrome (O3): Monday to Thursday, dark buildings open nothing, the tree tab, Hixx's slots, Flow's readout; stills test/shots/offuntil_*

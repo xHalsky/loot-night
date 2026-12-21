@@ -25,7 +25,7 @@ async def main():
                 return False
             async def kill():   # totality again, him down
                 await ev("g.realLifeOff=true; n.ecl={}; n.relic=undefined; n.beat=undefined; n.sweetLock=false; n.floor=7; n.clock=24*60+2; g.gaolerDown=true; g.relic=undefined; n.enemies=[]; n.phase='walk'; n.phaseT=0; n.visit.stage='idle'; n.mood=20; g.heroes.forEach(h=>{h.hp=L.maxHp(h); h.downed=false}); 0")
-                ok = await until("n.phase==='battle' && !!n.ecl && n.ecl.fight", 60000, 100)
+                ok = await until("(n.phase==='battle' && !(n.ecl && n.ecl.fight) && n.enemies.forEach(e=>e.hp=0), n.phase==='battle' && !!n.ecl && n.ecl.fight)", 60000, 100)
                 await ev("n.enemies[0].hp=0; g.realLifeOff=false; n.dog.next=1e9; n.phoneScript=[]; 0"); 
                 if not await until("!!n.relic", 6000): print('   no kill:', ok, await ev("JSON.stringify([n.phase, n.phaseT, n.location, n.ecl, n.clock, n.enemies.length, n.floorLoot.length, n.beat, !!n.curio, !!n.door, n.monitor, n.visit.stage, n.visit.kind, g.paused])")); await P.shot()
                 return ok

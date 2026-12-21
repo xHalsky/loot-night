@@ -306,7 +306,7 @@ export interface ChatLine { s: 'l' | 'r' | 'sys' | 'photo'; text: string; night:
 export interface PartyBuff { name: string; dmg: number; speed: number; t: number; max: number; icon: string; floor?: boolean; crit?: number; fights?: number; cd?: number; night?: boolean; untilBoss?: boolean }   // fights: lasts this many battles instead of t; night: until dawn; untilBoss: until a boss fight ends; cd: cooldowns down
 
 export interface Night {
-  ecl?: { fight?: boolean; killed?: boolean; lost?: boolean; tries?: number };   // totality tonight (E3, #536): his fight is on, he fell, the Reliquary lost to a wipe
+  ecl?: { fight?: boolean; killed?: boolean; lost?: boolean; tries?: number; at?: number };   // totality tonight (E3, #536): his fight is on, he fell, the Reliquary lost to a wipe
   relic?: { on: 'floor' | 'carried'; x: number; fl: number; t: number; hold?: number; held?: boolean };         // the Ascendant Reliquary tonight, not banked yet (t: seconds as it is)
   beat?: { s: 'due' | 'on' | 'cg' | 'done'; t: number; look: number; asleep?: boolean; took?: boolean; stamp?: number; out?: string };   // the drop beat (E4, #537): its stage, its clock, seconds looked at her (real)
   holding?: boolean;                                                             // Space is down on the Reliquary
@@ -471,7 +471,7 @@ export interface Results {
   debtBefore: number; debtAfter: number; mood: number; caught: boolean; catches?: number;   // catches: how many times she caught you (J6, her morning line)
   q4?: number;                     // $ Q4 paid that night (#55)
   unidentified: number; nearMisses: string[];
-  goals: { deep: boolean; unseen: boolean; sweet: boolean; target: number };   // the three stars (#54, 3.1)
+  goals: { deep: boolean; unseen: boolean; sweet: boolean; target: number; locked?: boolean };   // the three stars (#54, 3.1)
   hard?: number; again?: 'yes' | 'no';   // the playtest's two taps (#275; G1 and G2)
 }
 
