@@ -251,7 +251,7 @@ type KLift = { hero: string; done: boolean; cleared: boolean; held: number };
 const kenc: { boss: boolean; floor: number; taunt: boolean; first: string | null; cleared: boolean; others?: number; alive?: number; hang?: KHang[]; lift?: KLift[] }[] = [];
 let kCur: { key: string; boss: boolean; floor: number; taunt: boolean; first: string | null; down: Set<string>; hangAt: Record<string, number>; lastT?: number; others?: number; alive?: number; hang: KHang[]; lift: KLift[]; liftCur?: KLift & { down: string } } | null = null;
 /** The enemies' HP left, % of their max (the fight's progress when the first hero fell). */
-const enemiesAliveFrac = (n: ReturnType<typeof N>) => { const all = [...n.enemies, ...(n.reserve ?? [])] as { hp: number; maxHp: number }[]; const m = all.reduce((a, e) => a + e.maxHp, 0); return m ? Math.round(all.reduce((a, e) => a + Math.max(0, e.hp), 0) / m * 100) : 0; };
+const enemiesAliveFrac = (n: ReturnType<typeof N>) => { const m = n.enemies.reduce((a, e) => a + e.maxHp, 0); return m ? Math.round(n.enemies.reduce((a, e) => a + Math.max(0, e.hp), 0) / m * 100) + 100 * (n.reserve?.length ?? 0) : 0; };   // the on-screen enemies' HP left, % of their max, +100 for each waiting off screen
 function kTrack() {
   const n = N(), inFight = n.location === 'dungeon' && n.phase === 'battle' && n.enemies.length > 0;
   if (inFight) {   // an encounter: one stretch of battle (adds summoned mid-fight stay in it)
