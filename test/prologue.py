@@ -100,7 +100,7 @@ async def main():
             check(px == (DIFF[3] if choice == 1 else DIFF[2]), f"the liar picture is on screen for 4b only, 1:1, in its own colours ({px})")
             check(v['line'].startswith('Liar.') == (choice == 1) and v['line'].startswith('Of course') == (choice == 0), f"her line: {v['line']}")
             await pg.wait_for_timeout(2400); await pg.screenshot(path=f'test/shots/prologue_answer{choice}.png')
-            await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1900)
+            await pg.keyboard.press('Enter'); await pg.wait_for_timeout(2600)   # line 5 types longer since the text pass (2026-12-20)
             check(await ev("L.prologue.step()") == 4, 'line 5')
             await pg.keyboard.press('Enter'); await pg.wait_for_timeout(2000)
             check(await ev("L.prologue.step()") == 5, 'line 6')

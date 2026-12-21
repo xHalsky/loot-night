@@ -3,6 +3,28 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.369.0 (2026-12-21)
+
+**Text pass 2026-12-20** (#518; spec `claude/loot-night-text-pass-1220.md`). **Paweł decided** (2026-12-20): his rewrites of day 1 and the
+shared line pools go in for now, and no game text describes what she wears. Text only: seeded sims byte for byte the same as 0.368.0.
+
+- **Section A** (65 rows) as written: the opener's pick and her line 5, the Monday steps (titles, gold lines, his thoughts, the records),
+  the wind-up lines, her turn pills, the footsteps cue, her spotted door lines, the peek and catch toasts, the end screen's mood words,
+  two morning lines, four party lines (`docs/design/party-lines.md`, regenerated), three of Lance's night chats, six of her answers.
+- **Section B** (10 rows) with the design chat's minimal fixes: "yo. i'm here", lie page 2, the lean title "She's looking!", the boys'
+  two lines, four morning lines shortened to fit her window, "drops spawn".
+- **Section C** (16 rows) held as the spec says: the build keeps its text.
+- **What she wears:** the good-night toast is her two lines ("Night, babe." "Don't stay up too late."), the quip toast "She stops at your
+  door.", her panel's good-night line "Night, babe.". Her sprite is unchanged. The gift toast ("She's wearing ... you got her.") is
+  flagged to Paweł, not changed.
+- **Fitted by the build (my calls, flagged):** her turn pill "Need more time... my stupid boss wants the report tomorrow." (his line was
+  248 px in the pill's 208 and was cut off); the stray space in "(I promised Jessie I'll be done in an hour.)" removed.
+- **Tests:** the old wording in `test/tutorial.ts`, `launch.ts`, `week.ts`, `week.py`, `route.ts` and `thought.ts` updated. `test/herasks.ts`
+  checks that each answer fits its pill in pixels (the 26-character cap belonged to the old side-by-side pills). The word lint allows
+  "Let me just check the coast is clear" (no permission in it). `test/steplook.ts` lists `listen` in the living room (3 rows) with the
+  known long pages.
+- **Checked, no Issue:** the heart in "in the bath ♥ talk after" draws as a heart (the tiny face has U+2665), not a box.
+
 ## 0.368.0 (2026-12-21)
 
 **Her weekday selfies** (#516; spec `claude/loot-night-weekday-selfies.md`). **Paweł decided** (2026-12-20): from Tuesday some of her
