@@ -10,7 +10,7 @@ const toast = toastAs('LOOT');   // feed tag (#49)
 import { LIFE_AFFIXES, CROSS_AFFIXES, INSOMNIAC_AFFIXES, SPECIAL_BY_ID, type SpecialAffix } from '../data/affixes';
 import { crossBonus, isWitching } from './affixes';
 import { sfx } from '../ui/audio';
-import { tut, tutDid } from './tutorial';
+import { tutDid, tutGearPick } from './tutorial';
 import { noteDrop, rareWhy, setRareWhy, PACE, BAND } from './pacing';
 import { blessPow } from './run';
 import { ENEMY_SLOTS } from '../core/arena';
@@ -220,19 +220,46 @@ export function removeEntry(id: string): BagEntry | undefined {
   return e;
 }
 
-/** Monday's first drop is placed (the onboarding route O5, §6): the first kill of the night on the first floors drops an item that
- *  upgrades Dutch, whoever is watching (the step `loot` rings it; with the tutorials off it is simply a good first drop). */
-function placedDue(e: Enemy): boolean {
+/** Monday's first drop is placed (the onboarding route O5, §6): an item that upgrades Dutch, whoever is watching (the step `loot`
+ *  rings it; with the tutorials off it is simply a good first drop). P1 (#525; claude/loot-night-first-drop-pacing.md): it, and every
+ *  other drop and pile of gold of the first pack, wait for that pack's LAST kill, so the fight makes the gap after `skills`. The first
+ *  kill generates it (exactly today's draws, in today's order) and holds it; the kills between roll their drops and gold as always
+ *  and throw them away (the random stream does not move); the last kill drops its own roll and the held item where it died. */
+function packHoldDue(floor: number, boss: boolean): boolean {
   const n = N(), r = rules();
-  return !n.placed && r.week === 1 && r.day % 7 === 0 && !e.boss && n.floor <= 2 && n.location === 'dungeon';
+  return !n.placed && !n.packHold && !boss && r.week === 1 && r.day % 7 === 0 && floor <= 2 && n.location === 'dungeon';
 }
-function placedDrop(x: number) {
+/** A pack spawns (battle.ts spawnBattle): the first of a Monday's first floors starts holding its drops. */
+export function packHoldStart(floor: number, boss: boolean) { if (packHoldDue(floor, boss)) N().packHold = { item: null, dx: 0, why: 'roll' }; }
+/** A wipe in the first pack (the grace period: nothing lost) resets the hold: the next pack runs the rule again. */
+export function packHoldReset() { const n = N(); if (n.packHold && !n.packHold.done) { n.packHold = null; n.placed = false; } }
+/** What this kill is in the first pack: 'hold' (drops thrown away), 'last' (nobody else alive, nobody waiting off screen), or null. */
+export type PackKill = 'hold' | 'last' | null;
+export function packKill(e: Enemy): PackKill {
+  const n = N(), h = n.packHold;
+  if (!h || h.done) return null;
+  return n.reserve.length === 0 && n.enemies.every(x => x === e || (x.hp <= 0 && x.maxHp === 0)) ? 'last' : 'hold';
+}
+function placedItem(): Item | null {
   const n = N(), dutch = S.g.heroes.find(h => h.id === 'knight');
-  n.placed = true;
   let it: Item | null = null;
   for (let i = 0; i < 80 && !it; i++) { const c = genItem(n.floor, i < 40 ? 0 : 1); if (dutch && upgradesHero(dutch, c)) it = c; }
-  if (!it) return;   // nothing found (he already wears better): the ordinary drops stand
-  n.floorLoot.push({ entry: itemEntry(it), x: x + (Math.random() - 0.5) * 7, t: 0 }); noteDrop(it.rarity, rareWhy); sfx.dropFloor(false);
+  return it;
+}
+let quiet = false;   // a thrown-away roll: the same draws, no sound, no counters, nothing on the floor
+function placedDrop(e: Enemy, x: number, pk: PackKill) {
+  const n = N(), h = n.packHold!, first = !n.placed;
+  if (first) { n.placed = true; h.item = placedItem(); h.why = rareWhy; h.dx = (Math.random() - 0.5) * 7; }   // the first kill: today's draws, in today's order, and no roll of its own
+  if (pk === 'hold') {
+    if (first) return;
+    const len = n.floorLoot.length; quiet = true;   // a kill between: rolled as ever, thrown away
+    try { rollKillDrops(e, x); } finally { quiet = false; }
+    n.floorLoot.length = len;
+    return;
+  }
+  h.done = true;   // the last kill: the held item where it died (nothing placed if he already wears better: the ordinary drops stand), then its own roll
+  if (h.item) { n.floorLoot.push({ entry: itemEntry(h.item), x: x + h.dx, t: 0 }); noteDrop(h.item.rarity, h.why); sfx.dropFloor(false); }
+  if (!first || h.item) rollKillDrops(e, x);
 }
 /** The night's placed highlight (O8, #464; route §11.2): Friday the first set piece, Saturday a legendary, dropped by the first elite or boss
  *  to fall (the Thursday one is a goblin room, planned with the floor: systems/curios.ts). On top of the kill's own drops; once a night. */
@@ -250,10 +277,14 @@ function highlightDrop(x: number) {
 }
 /** One kill (#52, 1.3): an item with DROP_CHANCE, an elite always (a rare), a boss BOSS_DROPS; it falls where the
  *  enemy died. */
-export function dropFromKill(e: Enemy) {
+export function dropFromKill(e: Enemy, pk: PackKill = packKill(e)) {
   const n = N();
   const x = ENEMY_SLOTS[e.slot]?.x ?? 200;
-  if (placedDue(e)) { placedDrop(x); return; }
+  if (pk) { placedDrop(e, x, pk); return; }   // the first pack of Monday's first floors (P1, #525)
+  rollKillDrops(e, x);
+}
+function rollKillDrops(e: Enemy, x: number) {
+  const n = N();
   if (highlightDue(e)) highlightDrop(x);   // O8: Friday's set piece, Saturday's legendary
   if (e.boss) rollBattleDrops(n.floor, { count: T.BOSS_DROPS + (cardOn('greatBell') ? T.RP_GREAT_BELL : 0), minRare: true, at: [x - 20, x, x + 20] });   // run picks: The Great Bell (RP10: bosses and elites)
   else if (e.elite) { const k = (n.floor <= T.EARLY_DROP_UNTIL ? T.EARLY_ELITE_DROPS : 1) * (cardOn('eliteBlood') ? T.RP_ELITE_BLOOD : 1) + (cardOn('greatBell') ? T.RP_GREAT_BELL : 0); rollBattleDrops(n.floor, { count: k, minRare: true, at: [x - 14, x, x + 14] }); if (cardOn('jackpot')) for (let j = 0; j < T.RP_JACKPOT_EPICS; j++) jackpotDrop(x + 24 + j * 11); }   // run picks: Jackpot (RP10): an epic from every elite
@@ -286,13 +317,13 @@ export function rollBattleDrops(floor: number, opts: { boss?: boolean; elite?: b
   }
   // each drop lands where an enemy fell (spread a little when several share a body)
   const at = opts.at?.length ? opts.at : [186, 226, 266];
-  out.forEach((e, i) => noteDrop(e.kind === 'item' ? e.item.rarity : null, whys[i]));
+  if (!quiet) out.forEach((e, i) => noteDrop(e.kind === 'item' ? e.item.rarity : null, whys[i]));
   out.forEach((e, i) => {
     let x = at[i % at.length] + (Math.floor(i / at.length) * 11) + (Math.random() - 0.5) * 7;
     if (opts.clamp) x = Math.max(opts.clamp[0], Math.min(opts.clamp[1], x));
     n.floorLoot.push({ entry: e, x, t: 0, ...(opts.spill ? { spill: opts.spill[i % opts.spill.length] } : {}) });   // spill: it leaves a goblin's sack at this time (#245)
   });
-  if (out.length) sfx.dropFloor(out.some(e => e.kind === 'item' && RARITIES.indexOf(e.item.rarity) >= 2));   // it lands on the stone; a rare glints (#155)
+  if (out.length && !quiet) sfx.dropFloor(out.some(e => e.kind === 'item' && RARITIES.indexOf(e.item.rarity) >= 2));   // it lands on the stone; a rare glints (#155)
 }
 
 
@@ -441,7 +472,7 @@ export function updateDrops(dt: number) {
     return;
   }
   announce(e);
-  if (bagFree() > 0) { S.g.bag.push(e); n.fresh.push({ id: e.id, t: T.BAG_NEW_SEC }); if (e.kind === 'item') tut('gear', e.id); }
+  if (bagFree() > 0) { S.g.bag.push(e); n.fresh.push({ id: e.id, t: T.BAG_NEW_SEC }); if (e.kind === 'item') tutGearPick(e.id); }
   else { n.dropPopup = { entry: e, t: T.DROP_WAIT_SEC }; sfx.bagFull(); toast('Bag full! The drop waits on the floor.', '#ff8a80'); }
 }
 
@@ -454,7 +485,7 @@ function landDrop(f: Night['lootFlights'][number]) {
     return;
   }
   announce(e);
-  if (bagFree() > 0) { S.g.bag.push(e); n.fresh.push({ id: e.id, t: T.BAG_NEW_SEC }); if (e.kind === 'item') tut('gear', e.id); }
+  if (bagFree() > 0) { S.g.bag.push(e); n.fresh.push({ id: e.id, t: T.BAG_NEW_SEC }); if (e.kind === 'item') tutGearPick(e.id); }
   else { n.dropPopup = { entry: e, t: T.DROP_WAIT_SEC }; sfx.bagFull(); toast('Bag full! The drop waits on the floor.', '#ff8a80'); }
 }
 /** Echo: a legendary makes him yell. Noise (less into the headset mic); she asks if she is awake. */

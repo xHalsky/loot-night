@@ -99,19 +99,20 @@ const cur = () => tutCur()?.id ?? '';
   const y0 = tutNudgeY(); tutWrong('click off target'); run(0.05); ok(tutNudgeY() > 0 || y0 > 0 || tutDeadLog().length > 0, 'an off-target input nudges the keycap');
   tutDid('skills'); ok(cur() === '' && banked('skills'), 'done: it ends and is banked');
   // the footsteps step runs at STEP_SLOW; dog keeps running
+  ok((tut('steps'), run(T.STEP_GAP_SEC - 0.5), cur() === ''), `P1: nothing opens within STEP_GAP_SEC (${T.STEP_GAP_SEC} s) of the last step ending (even an urgent one)`); tutReset(); tutDid('skills');
   n.visit.stage = 'far'; n.visit.t = 99; tut('steps'); run(0.3); ok(cur() === 'steps' && tutScale() === T.STEP_SLOW, `steps: her walk at STEP_SLOW ${T.STEP_SLOW} (${cur()} ${tutScale()} ${JSON.stringify(tutLog.slice(-2))} mon ${n.monitor})`); tutDid('steps'); n.visit.stage = 'idle';
   // a see step holds the night and ends on a click after the guard
-  run(0.3); tut('flow'); run(0.1); ok(cur() === 'flow' && tutHolds() && tutScale() === 1, 'a see step holds the night');
+  run(T.STEP_GAP_SEC + 0.3); tut('flow'); run(0.1); ok(cur() === 'flow' && tutHolds() && tutScale() === 1, 'a see step holds the night');
   tutGot(); ok(cur() === 'flow', 'a click within the guard does nothing');
   run(T.THOUGHT_GUARD_SEC); tutGot(); tutGot(); tutGot(); ok(cur() === '' && banked('flow'), 'after the guard a click ends it, banked');
   // a story page goes page by page
-  tut('lie'); run(0.1); const pages = TUT.lie.body.split(' / ').length; run(T.THOUGHT_GUARD_SEC);
+  run(T.STEP_GAP_SEC); tut('lie'); run(0.1); const pages = TUT.lie.body.split(' / ').length; run(T.THOUGHT_GUARD_SEC);
   let clicks = 0; while (cur() === 'lie' && clicks < 20) { tutGot(); clicks++; }
   ok(clicks >= pages && banked('lie'), `a story: ${pages} pages, ${clicks} clicks (type out, then next)`);
   // one at a time; the next opens as soon as the first ends (no spacing); urgent first
   n = night(); tutReset(); n.visit.stage = 'far'; n.visit.t = 99; n.visit.kind = 'peek';
   tut('flow'); tut('steps'); run(0.1); ok(cur() === 'steps', `two due at once: the urgent one first (${cur()})`);
-  tutDid('steps'); n.visit.stage = 'idle'; run(0.3); ok(cur() === 'flow', 'the other opens as soon as it ends (no spacing)');
+  tutDid('steps'); n.visit.stage = 'idle'; run(T.STEP_GAP_SEC - 0.3); ok(cur() === '', 'the other waits STEP_GAP_SEC after the first ends'); run(0.6); ok(cur() === 'flow', 'then it opens');
   run(T.THOUGHT_GUARD_SEC + 0.1); for (let k = 0; k < 5 && cur() === 'flow'; k++) tutGot(); ok(cur() !== 'flow', `flow ends on its clicks (t ${tutCur()?.t})`);
   // a moment that can't open is held STEP_DUE_SEC, then let go unbanked
   n.monitor = 'excel'; tut('path'); run(T.STEP_DUE_SEC + 0.5); n.monitor = 'rpg'; run(0.2);

@@ -5,7 +5,7 @@
 import { T } from '../src/config/tuning';
 import { S, N, initialState, type Enemy } from '../src/core/state';
 import { startNight } from '../src/systems/night';
-import { dropFromKill } from '../src/systems/loot';
+import { dropFromKill, packHoldStart } from '../src/systems/loot';
 import { upgradesHero } from '../src/systems/boys';
 import { TUT } from '../src/data/tutorial';
 import { stepKind } from '../src/systems/tutorial';
@@ -16,19 +16,20 @@ const ok = (c: boolean, what: string) => { console.log((c ? 'ok   ' : 'FAIL ') +
 const night = (day: number) => { S.g = initialState(); S.g.day = day; S.g.realLifeOff = true; startNight(); S.g.howto = false; const n = N(); n.location = 'dungeon'; return n; };
 const foe = (): Enemy => ({ slot: 0, boss: false, elite: false } as unknown as Enemy);
 
-// the placed drop
+// the placed drop (P1, #525: the first pack holds it to its last kill; test/firstpack.ts plays the pack; here: who is eligible)
 for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
   const n = night(0); n.floorLoot = []; n.floor = 1;
-  dropFromKill(foe());
-  const it = n.floorLoot.find(l => l.entry.kind === 'item');
-  const dutch = S.g.heroes.find(h => h.id === 'knight')!;
-  ok(!!it && it.entry.kind === 'item' && upgradesHero(dutch, it.entry.item) && n.placed === true, `Monday, the first kill (try ${seed}): an item that upgrades Dutch is on the floor`);
-  n.floorLoot = []; const before = n.placed;
-  dropFromKill(foe()); ok(before === true && n.placed === true, `the placing happens once (try ${seed})`);
+  packHoldStart(1, false);
+  ok(!!n.packHold, `Monday, the first pack (try ${seed}): it holds its drops`);
+  const e = foe();
+  dropFromKill(e, 'hold');   // the first kill of a pack with others still standing: the item is generated and held, nothing on the floor
+  const dutch = S.g.heroes.find(h => h.id === 'knight')!, it = n.packHold!.item;
+  ok(n.floorLoot.length === 0 && n.placed === true && !!it && upgradesHero(dutch, it), `the first kill (try ${seed}): an item that upgrades Dutch is held, nothing lands`);
+  packHoldStart(1, false); ok(n.packHold!.item === it, `the placing happens once (try ${seed})`);
 }
-{ const n = night(1); n.floorLoot = []; dropFromKill(foe()); ok(!n.placed, 'Tuesday: nothing is placed'); }
-{ const n = night(0); n.floorLoot = []; n.floor = 5; dropFromKill(foe()); ok(!n.placed, 'Monday, floor 5 (past the first floors): nothing is placed'); }
-{ const n = night(0); n.floorLoot = []; n.floor = 1; const b = { ...foe(), boss: true } as Enemy; dropFromKill(b); ok(!n.placed, 'a boss kill never uses it'); }
+{ const n = night(1); packHoldStart(1, false); ok(!n.packHold, 'Tuesday: nothing is held'); }
+{ const n = night(0); packHoldStart(5, false); ok(!n.packHold, 'Monday, floor 5 (past the first floors): nothing is held'); }
+{ const n = night(0); packHoldStart(1, true); ok(!n.packHold, 'a boss fight never holds'); }
 
 // the safe tell: the first lean's tell ends with her turning back, never seeing him; the next glance is real
 {

@@ -1,7 +1,7 @@
 // One gate for the tutorial's callouts (A1, 0.247.0; claude/loot-night-ui-fixes-1210.md §1): a scene is never interrupted.
 // A callout due while a scene owns the screen (thrown out, a still, a read panel's waiting card, her scene frame, the rest of
 // tutorialBlocked()'s list) waits in the queue (never dropped), and shows only once the screen has been clear for
-// TUT_AFTER_SCENE_SEC; TUT_GAP_SEC from one callout closing (or a Lesson done) to the next opening, urgent ones too; a queued
+// TUT_AFTER_SCENE_SEC; STEP_GAP_SEC from one callout closing (or a Lesson done) to the next opening, urgent ones too (P1, #525: the gap was dead from O2 to 0.376.0); a queued
 // callout whose target is gone when its turn comes is skipped, not banked, and comes back at its next trigger.
 // Run: npx tsx test/tutgate.ts
 const store: Record<string, string> = {};
@@ -58,10 +58,11 @@ for (const sc of SCENES) {
   SCENES[1].on(); run(0.5); SCENES[1].off(); run(T.TUT_AFTER_SCENE_SEC - 0.3); ok(cur() === '', 'a scene inside the clear window starts the window again');
   run(0.5); ok(cur() === 'flow', 'then it opens'); run(T.THOUGHT_GUARD_SEC); tutGot(); tutGot();
 }
-// no gap any more (O2): the next step opens as soon as one ends (the keycap's flash aside); urgent ones first; never over a scene
+// the gap (P1, #525): the next step opens STEP_GAP_SEC after one ends, urgent ones too; urgent ones first; never over a scene
 {
-  night(); tut('lie'); run(0.1); ok(cur() === 'lie', 'a story opens at its moment'); run(T.THOUGHT_GUARD_SEC); tutGot(true); tut('flow'); run(0.1);
-  ok(cur() === 'flow', 'the next opens at once (no TUT_GAP_SEC)'); run(T.THOUGHT_GUARD_SEC); tutGot(); tutGot();
+  night(); tut('lie'); run(0.1); ok(cur() === 'lie', 'a story opens at its moment'); run(T.THOUGHT_GUARD_SEC); tutGot(true); tut('flow'); run(T.STEP_GAP_SEC - 0.3);
+  ok(cur() === '', `the next waits (${(T.STEP_GAP_SEC - 0.3).toFixed(1)} s after the first ended: nothing)`); run(0.5);
+  ok(cur() === 'flow', `...and opens STEP_GAP_SEC (${T.STEP_GAP_SEC} s) after it`); run(T.THOUGHT_GUARD_SEC); tutGot(); tutGot();
   night(); SCENES[0].on(); run(0.5); N().visit.stage = 'far'; N().visit.t = 99; tut('steps'); run(1); ok(cur() === '', 'never over a scene, urgent or not');
   SCENES[0].off(); const at3 = firstShow('steps'); ok(at3 != null && at3 <= 0.1, `an urgent one at once when the scene is gone, no clear window (${at3?.toFixed(2)} s)`);
   N().monitor = 'excel'; run(0.1); ok(banked('steps'), 'done (Tab)'); N().monitor = 'rpg'; N().visit.stage = 'idle';

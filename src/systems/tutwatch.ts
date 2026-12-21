@@ -1,6 +1,6 @@
 import { T } from '../config/tuning';
 import { S, N, type Night } from '../core/state';
-import { tut, tutPending, tutSetup, banked, tutTests, tutRan, setTutWatch, setTutResolve, tutCur, tutOn } from './tutorial';
+import { tut, tutPending, tutSetup, banked, tutTests, tutRan, setTutWatch, setTutResolve, tutCur, tutOn, tutNote, tutNow } from './tutorial';
 import { rules, on } from './week';
 import { canWear } from './gear';
 import { bagFree } from './loot';
@@ -35,7 +35,7 @@ import type { NodeId } from '../data/trees';
 // it changes), so a dropped one waits for the next time its trigger happens (rule 3).
 
 let night: Night | null = null;
-let W = { shout: false, noise: 0, chatForce: false, snackForce: false, cansForce: false, cuddleForce: false, kind: '', first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, batt: 100, asleep: false, raidOk: false, goodnight: false, monPhoto: false, photo: false, sawItem: false, bedAsk: false, phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, zoneSeq: zoneMove.seq, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0, thrown: false, rlStatus: false };
+let W = { shout: false, noise: 0, chatForce: false, snackForce: false, cansForce: false, cuddleForce: false, kind: '', first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, batt: 100, asleep: false, raidOk: false, goodnight: false, monPhoto: false, photo: false, sawItem: false, dropId: '', dropAt: 0, bedAsk: false, phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, zoneSeq: zoneMove.seq, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0, thrown: false, rlStatus: false };
 const hearts = (n: Night) => Math.ceil((100 - n.mood) / 20);
 
 /** The cheapest Shop item on tonight's shelves (the Shop opens Monday: For you and For her). */
@@ -159,7 +159,7 @@ export function tutWatch(dt: number) {
   const n = N(), g = S.g, r = rules();
   if (night !== n) {   // a new night: fresh edges
     night = n;
-    W = { shout: false, noise: n.noise, chatForce: false, snackForce: false, cansForce: false, cuddleForce: false, kind: '', thrown: false, first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, goodnight: false, monPhoto: !!n.monPhoto, photo: false, sawItem: false, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, zoneSeq: zoneMove.seq, wallet: g.cash, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0, rlStatus: false };
+    W = { shout: false, noise: n.noise, chatForce: false, snackForce: false, cansForce: false, cuddleForce: false, kind: '', thrown: false, first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, goodnight: false, monPhoto: !!n.monPhoto, photo: false, sawItem: false, dropId: '', dropAt: 0, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, zoneSeq: zoneMove.seq, wallet: g.cash, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0, rlStatus: false };
   }
   if (g.voice || g.howto) return;   // the night hasn't started: Let's go first
   W.rt += dt;
@@ -195,7 +195,11 @@ export function tutWatch(dt: number) {
   // O6 (§7): the headset at the start of Thursday's first run (and then, with it on, her first visit is a chat visit: chatHs)
   if (on('headset') && n.location === 'dungeon' && W.dungeonSec >= 2 && n.visit.stage === 'idle' && !n.headset) tut('headset');
   const drop = n.floorLoot.find(l => l.entry.kind === 'item');
-  if (drop) { tut('loot', drop.entry.id); W.sawItem = true; }
+  if (drop) {   // P1 (#525): `loot` opens FIRST_DROP_BEAT_SEC after the drop lands (and, in the engine, not within STEP_GAP_SEC of the last step): the kill and the pillar are seen first
+    if (W.dropId !== drop.entry.id) { W.dropId = drop.entry.id; W.dropAt = W.rt; tutNote('loot', tutNow(), undefined, true); }
+    W.sawItem = true;
+    if (W.rt - W.dropAt >= T.FIRST_DROP_BEAT_SEC) tut('loot', drop.entry.id); else tutNote('loot', tutNow(), 'beat');
+  }
   const held = n.floorLoot.find(l => l.hold);
   if (held && !W.hold) tut('hold', held.entry.id);
   W.hold = !!held;

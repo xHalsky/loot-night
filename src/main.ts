@@ -146,7 +146,7 @@ import { titlePlates, titleCaption, defaultFocus, moveFocus, plateAt, inBox, pla
 import { VERSION } from './config/version';
 import { versionLine } from './config/placeholders';
 import { addMood } from './systems/meters';
-import { tutBody, tutPage, setTutScene, setTutTargetOn, tutorialBlocked, tutClear, tutHint, tutGhostStop, queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, tutLive, tutFlagged, setTutArrow, tutArrow, tutPin, tutTargetSeen, tutWrong, tutNudgeY, tutHelp, tutGhost, tutKeycapPressed, tutDead, setTutNudgeSound, tutDeadLog, tut } from './systems/tutorial';
+import { tutBody, tutPage, setTutScene, setTutTargetOn, tutorialBlocked, tutClear, tutHint, tutGhostStop, queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, setTutHand, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, tutLive, tutFlagged, setTutArrow, tutArrow, tutPin, tutTargetSeen, tutWrong, tutNudgeY, tutHelp, tutGhost, tutKeycapPressed, tutDead, setTutNudgeSound, tutDeadLog, tut } from './systems/tutorial';
 import { CONDITIONS } from './data/routes';
 import { TUT, RECORD_TILES, targetLine } from './data/tutorial';
 import { keysHero } from './systems/tutwatch';   // the tutorial's triggers (#195, #196)
@@ -2170,6 +2170,7 @@ setTutNudgeSound(() => sfx.tick());
 setTutLive(!navigator.webdriver || !!(window as unknown as { __lnTutorials?: boolean }).__lnTutorials);
 setTutChime(() => pcSound.tutorial());
 setTutBlock((id, d) => inspectOpen || planOpen || !!S.g.night?.pre?.away || (!!S.g.night?.photo && id !== 'selfie') || (d.form === 'thought' && phWas && id !== 'selfie'));   // O5: `selfie` is his thought over her open photo   // T7: a thought never covers the phone in hand
+setTutHand(() => !!inv?.moved);   // P1 (#525): an item lifted in his hand (a bag drag in progress): `gear` does not open over it
 // A1 (0.247.0): what only the page knows owns the screen (her caught picture, the cuddle's last look), and whether a
 // callout's target is on screen when its turn comes (else it is skipped, not banked)
 setWaitSound(kind => { if (kind === 'her') play('dlg_blip', { bus: 'loud' }); else sfx.uiSelect(); });   // A2 (0.248.0): her soft blip for her windows, the RPG's select tick for its own

@@ -406,12 +406,12 @@ happening.
   (`steps` runs her walk at `STEP_SLOW`; `dog`, `tease`, `lap`, `lean2`, `lean3` keep running), everything but the target darkens, one box
   at the bottom centre: his thought in parentheses on top (the why, optional), the gold line under it with its keycap (the how). **Do**
   steps end only when the player does the thing; **see** steps end on a click; **story** pages go page by page. Nothing closes itself and
-  nothing queues; a step that can't open waits `STEP_DUE_SEC` of clear screen, then is let go unbanked. Once per player, banked in
+  nothing queues; **no step opens within `STEP_GAP_SEC` (2 s) of the last one ending** (every step, urgent ones too; P1, 0.376.0); a step that can't open waits `STEP_DUE_SEC` of clear screen, then is let go unbanked. Once per player, banked in
   `lootnight.prefs` (pause > How to play: Show tutorials again, on / off). Tutorials off (bots, sims): no box, but the set-ups below still
   happen. The words are the registry's (`src/data/tutorial.ts`), the moments `src/systems/tutwatch.ts`.
   - **Monday's route** (20 steps, 4 of them stories; each at its set-up, never "whenever it happens"):
     - *The raid:* `tonight` (story, rev 3, after Let's go) · `portal` (do, town, only the cathedral lit) · `skills` (do, the first fight, as the
-      first enemy is in reach; Dutch's slot 1) · `loot` (do) · `gear` (do, straight after the pickup) · `path` (do, the first floor map) ·
+      first enemy is in reach; Dutch's slot 1) · `loot` (do, `FIRST_DROP_BEAT_SEC` (1 s) after the first drop lands, and 2 s after `skills` at the soonest) · `gear` (do, `GEAR_STEP_DELAY_SEC` (5 s) of game time after the pickup, at the first calm moment: no enemy, no scene, no step, no item in his hand; if he wears the item first, or it leaves the bag any other way, it is banked silently and never shows) · `path` (do, the first floor map) ·
       `home` (do, the first map after a floor that dropped loot, the town portal) · `merchant` (do, back in town with an item in the bag).
     - *The lie* (the first calm moment after 21:00): `lie` (story, rev 2) · `cover` (do, three cells) · `back` (do, Tab).
     - *Her:* `steps` (do, the guided first visit 30 s after `back`, `TURN_FIRST_VISIT_SEC`; the safe first chance, it can't catch him; no give-up
@@ -420,8 +420,12 @@ happening.
       `lean3` (do, her first tell while leaning).
     - *Bedtime* (00:00): `bed` (story, she went to bed) · `phone` (do, her goodnight text buzzes it) · `selfie` (story, only once he has opened
       her photo).
-  - **The set-ups** (they happen with tutorials off too): **the placed first drop** (`loot.ts` `placedDrop`): the first kill of Monday's first
-    two floors always drops an item that upgrades Dutch, once a night (`Night.placed`); **the safe tell** (`lean.ts`, `LeanState.scripted`):
+  - **The set-ups** (they happen with tutorials off too): **the placed first drop** (`loot.ts` `placedDrop`, P1 #525): Monday's first pack (the first fight of a night on the first
+    two floors, five enemies) holds all its drops and gold until its LAST kill: the first kill generates the item that upgrades Dutch and holds it
+    (`Night.packHold`), the kills between roll their item and gold as always and throw them away (the same draws, so the random stream does not move),
+    the last kill drops its own roll and the held item where it died. So `skills`, `loot` and `gear` come seconds apart, the fight making the gap
+    before loot and a timer the gap before gear. Once a night (`Night.placed`); a wipe in the pack resets it; with the steps banked and with
+    tutorials off it still happens; **the safe tell** (`lean.ts`, `LeanState.scripted`):
     the first lean ever has a safe stretch (`LEAN_FIRST_SAFE_SEC`), then her first tell, and it ends with her turning back, never seeing him;
     **the guided visit** (tutwatch `steps`); her first stretch on the couch (apartment.ts, O4); and from O8 (#464, `LOOT_HIGHLIGHT`) **one placed loot highlight a night**, Thursday to Saturday, week one only, once a night (`Night.hi`): Thursday the first floor that can hold one plans a goblin room (`curios.ts`), Friday the first elite or boss to fall adds a set piece for a hero in the party (a legendary if none fits), Saturday a legendary (`loot.ts` `highlightDrop`). They happen in the sims too (the drops are real): the 3-night sims are untouched, the 7-night campaigns shift from Thursday.
   - **Tuesday to Sunday** (O6 #462, 0.332.0; the same engine: the 20:00 story first, then each step at its set-up, each night's earlier steps

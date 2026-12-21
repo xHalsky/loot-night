@@ -829,7 +829,9 @@ export const T = {
   // (tutorialBlocked()); once it is gone the screen must be clear this long before the first callout (fades count as the scene)...
   TUT_AFTER_SCENE_SEC: 1.5,
   TUT_TARGET_GRACE_SEC: 1,        // a callout whose target isn't on screen at its turn waits this long for it, then is skipped (not banked)
-  TUT_GAP_SEC: 2.0,               // ...and at least this long from one callout closing (or a Lesson done) to the next opening, every form, urgent ones too
+  STEP_GAP_SEC: 2.0,              // P1 (#525): no step opens sooner than this after the previous one ended, every route step, urgent ones too (was TUT_GAP_SEC, dead since the O2 engine)
+  FIRST_DROP_BEAT_SEC: 1.0,       // P1: `loot` opens this long after the first drop lands (not before the gap): the kill and the pillar are seen before the dim
+  GEAR_STEP_DELAY_SEC: 5.0,       // P1: `gear` opens this much game time after the pickup, at the first calm moment; equipped (or the item gone) before then: banked, never shown
   // A wait is shown (A2, 0.248.0): the waiting thing's frame blinks gold WAIT_BLINKS times, each WAIT_BLINK_SEC lit then as
   // long off (the first lit at once, so within 0.3 s); a wait not on screen this long is a new one when it is back (view only)
   WAIT_BLINKS: 2, WAIT_BLINK_SEC: 0.15, WAIT_FORGET_SEC: 0.5,

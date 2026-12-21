@@ -3,6 +3,38 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.376.0 (2026-12-21)
+
+**P1: the first drop and the first equip, staggered** (#525; spec `claude/loot-night-first-drop-pacing.md`, amending the onboarding route §6 rows
+`loot` and `gear`). **Paweł decided** (2026-12-20 16:19): `skills` at the first mob stays; the first loot AND gold of a game drop on the last enemy
+of the first pack, so loot can't follow skills at once; `gear` waits 5 s after the pickup and never shows if he equips the item himself in that time.
+No new words, callouts, hints or blinks. A gameplay change (the first pack's drops).
+
+- **Step 0 (on the Issue):** the first drop was PLACED (`placedDrop`, the first kill of Monday's first two floors, replacing that kill's own
+  roll); the first pack is 5 enemies, all on screen, nobody late (so no stop); `TUT_GAP_SEC` was a dead constant since the O2 engine (nothing
+  read it), so the gap is new (`STEP_GAP_SEC`); every equip route ends in `bag.ts` `equipItemOn`; no shared "calm moment" test existed.
+- **A. The first pack holds its drops** (`loot.ts` `packHoldStart`, `packKill`, `placedDrop`; `gold.ts` `dropGold(e, held)`; `battle.ts` the kill
+  loop). Monday's first pack (the first `spawnBattle` of the night on floor 1 or 2) is held: kills before the last drop nothing (no item, no gold,
+  no sound, no counter; their rolls are made and thrown away, so the random stream is **identical** to 0.375.0 to the end of the pack, checked by
+  playing the same five kills on both trees: the next random matches on seeds 1 to 3); the first kill generates the item that upgrades Dutch
+  exactly as before and holds it (`Night.packHold`); the last kill (nobody alive, nobody waiting off screen: late arrivals count) drops its own
+  roll plus the held item where it died. A wipe in the pack resets the hold (`dungeon.ts` `wipe()`). With the steps banked and with tutorials off
+  it still happens. Later packs, floors, odds, elites and bosses unchanged.
+- **B. A gap between steps** (`tutorial.ts`): no step opens within `STEP_GAP_SEC` (2.0 s) of the last one ending, every step, urgent ones
+  too (`TUT_GAP_SEC`, dead since the O2 engine, is gone). `loot` opens `FIRST_DROP_BEAT_SEC` (1.0 s) after the drop lands (`tutwatch.ts`), never
+  before the gap. Taking the item before it opens banks it silently, as built; gold never closes it.
+- **C. `gear` waits** (`tutorial.ts` `tutGearPick`, `gearTick`): the clock starts when the item lands in the bag, `GEAR_STEP_DELAY_SEC` (5.0 s) of
+  game time, no countdown. At 5 s it opens at the first calm moment: no enemy standing or in the fight, no scene, no step open, no item lifted
+  in his hand (`main.ts` `setTutHand`), and the gap; with a fight on it waits for the fight to end and then the gap. The item worn by any route
+  before it opens (they all end in `equipItemOn`), or gone from the bag any other way (my call), banks `gear` silently, never shown.
+- **The overlay log** (pause > dev panel, the tutorial log) now reads `(from 7.5s, opened 12.6s, waited for fight, gap)`: the pickup or landing
+  time, the open time, and what a step waited for (`beat`, `gap`, `fight`, `scene`, `hand`).
+- **Tests:** `test/firstpack.ts` new (the hold through the real battle loop on 12 seeds, Swarming's late arrivals, a wipe, who is held, the
+  engine's beat, gap, calm moment, hand, both cancels); `test/firstdrop.py` new (Chrome: the real fight, the real clicks, the log); `route.ts`,
+  `tutorial.ts`, `tutgate.ts`, `lean.ts` follow the gap.
+- **Sims (seeded, good and idle, seeds 1 to 3, a 3-night run):** see the log: every run moves after the first pack, as the pack's other drops
+  and gold are gone; 10 more good seeds: depth 3.50 against 3.50, Souls 169.0 against 170.5, stars 3.0 both.
+
 ## 0.375.0 (2026-12-21)
 
 **V2: the leave beat** (#524; spec `claude/loot-night-visit-length.md` §3). **Paweł decided** (2026-12-20, his pictures 2026-12-21): she

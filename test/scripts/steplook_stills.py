@@ -106,7 +106,7 @@ async def main():
                 await pg.wait_for_timeout(300)
                 continue
             # between callouts he plays: back to the game after a visit, takes loot, picks a path, answers her. He reads first:
-            # nothing for a moment after a callout closes (A1, 0.247.0: the next one comes TUT_GAP_SEC after, so a bot that acts
+            # nothing for a moment after a callout closes (A1, 0.247.0: the next one comes STEP_GAP_SEC after, so a bot that acts
             # at once would leave Excel before `cover` can come)
             if time.time() - last_c < 2.6: await pg.wait_for_timeout(100); continue
             if await ev("n.turn && n.turn.stage === 'ask'"): await pg.evaluate(GO, 'turnAnswer|0')   # her question at 21:00 (#272): the first lie

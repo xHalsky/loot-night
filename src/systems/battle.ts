@@ -27,7 +27,7 @@ import { overtimeGold } from './affixes';
 import { curioDmgMult, curioSpeedMult, partyCrit, partyCdMult } from './curios';
 import { tut, tutDid, tutSetup, tutRan } from './tutorial';
 import { POS_X, ENEMY_SLOTS, MID_SLOT, HEAD_Y } from '../core/arena';
-import { dropFromKill } from './loot';
+import { dropFromKill, packKill, packHoldStart } from './loot';
 import { dropGold } from './gold';
 import { layFallen } from './corpses';
 import { zoneTaken, zoneCrit, zoneCd, zoneDmg, zoneSkill, martyr, heroById, hookLine, shoveLine } from './positions';
@@ -131,6 +131,7 @@ export function spawnBattle(floor: number, boss: boolean, elite: boolean) {
   if (!boss && S.g.heroes.length > 1 && on('zones') && tutSetup('zone') && (n.zoned ?? 0) < T.ZONE_SETUP_FIGHTS && !tutRan('zone') && !defs.some(d => d.breaker)) { defs.push(ENEMY_BY_ID.ghoul); n.zoned = (n.zoned ?? 0) + 1; }
   while (defs.length < size) defs.push(pick(pool));
   n.enemies = []; n.reserve = [];
+  packHoldStart(floor, boss);   // P1 (#525): Monday's first pack holds its drops
   BATTLE_STATS.fights++;
   for (const d of defs) {
     const slot = freeSlot(d);
@@ -862,10 +863,11 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
       grantXp((e.boss ? T.XP_PER_BOSS : T.XP_PER_KILL) * n.floor);
       const ot = overtimeGold();   // Spreadsheet Warrior: kills while Excel is up pay overtime
       if (ot) { gainGold(ot); const c = enemyCenter(e); floatText(c.x, enemyNumY(e) + 8, `+${ot}g overtime`, '#6fcf7f'); }
-      dropFromKill(e);   // #52, 1.3: drops fall where the enemy died
+      const pk = packKill(e);   // P1 (#525): the first pack holds its drops until its last kill
+      dropFromKill(e, pk);   // #52, 1.3: drops fall where the enemy died
       rpKill(e);   // run picks: the run bar fills with kills
       picksOnKill(e);
-      dropGold(e);   // #219: and now and then a pile of its gold
+      dropGold(e, pk === 'hold');   // #219: and now and then a pile of its gold
       layFallen(e);   // #154: it crumbles where it stood and leaves its pile of iron bones
       if (n.cond === 'haunted') noiseAdd(T.COND_HAUNTED_NOISE, 'game');
       if (e.boss) {

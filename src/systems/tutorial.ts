@@ -79,7 +79,7 @@ export const tutSetup = (id: string) => live && !banked(id);
 export const isStop = (d: TutDef) => d.form === 'thought' && d.weight === 'stop';
 export const isPass = (d: TutDef) => d.form === 'thought' && d.weight === 'pass';
 
-interface Cur { page?: number; pt?: number; id: string; t: number; arg: string; mark: number; town: boolean; clock: number; first: boolean; t0?: number; title?: string; body?: string; thought?: string; variant?: number; slots?: Record<string, string>; drawn?: boolean; seen?: boolean }
+interface Cur { page?: number; pt?: number; id: string; t: number; arg: string; mark: number; town: boolean; clock: number; first: boolean; t0?: number; title?: string; body?: string; thought?: string; variant?: number; slots?: Record<string, string>; drawn?: boolean; seen?: boolean; from?: number; wait?: string }
 
 // ---- the moment's words (T5, #270; `claude/loot-night-tutorial-moment.md` section 2): picked when it shows
 type Resolve = { when: (name: string, id: string, arg: string) => boolean; slot: (slot: TutSlot, id: string, arg: string) => string };
@@ -151,7 +151,7 @@ export const tutTargetSeen = (on: boolean) => { if (cur) { cur.drawn = true; cur
 export const setTutArrow = (s: string) => { arrowNow = s; };
 export const tutArrow = () => arrowNow;
 /** The overlay's log (dev panel): each step, its kind, the clock when it opened, seconds up, how it ended. */
-export const tutLog: { id: string; form: string; clock: string; secs: number; how: string; at?: number; end?: number; town?: boolean; arrow?: string; variant?: number; slots?: Record<string, string>; dead?: string[]; seen?: boolean }[] = [];
+export const tutLog: { id: string; form: string; clock: string; secs: number; how: string; at?: number; end?: number; town?: boolean; arrow?: string; variant?: number; slots?: Record<string, string>; dead?: string[]; seen?: boolean; from?: number; wait?: string }[] = [];   // P1 (#525): from = the moment the step waited from (the drop landing, the pickup), wait = what it waited for
 
 /** Wrong inputs (an off-target click, a key it doesn't want): the keycap's nudge. */
 let wrongAt: number[] = [], nudgeT = -1, helpOn = false;
@@ -183,6 +183,32 @@ export const tutHelp = () => helpOn;
 export function tutKeycapPressed() { if (cur) kcCheck = { id: cur.id, at: rt }; }
 
 /** A step's moment: it opens now if it can, else it is due for STEP_DUE_SEC. */
+/** P1 (#525): the engine's clock, and what a step waited from and for (the overlay log: pickup time, open time, what it waited for). */
+export const tutNow = () => rt;
+const notes: Record<string, { from: number; wait: Set<string> }> = {};
+export function tutNote(id: string, from: number, why?: string, reset = false) { const q = (!reset && notes[id]) || (notes[id] = { from, wait: new Set() }); if (why) q.wait.add(why); }
+let lastEnd = -1e9;   // when the last step ended (STEP_GAP_SEC)
+/** main.ts: an item is in his hand (a bag drag in progress): `gear` does not open over it. */
+let hand: () => boolean = () => false;
+export const setTutHand = (f: () => boolean) => { hand = f; };
+/** P1 (#525): the `gear` step's clock starts when an item lands in the bag. GEAR_STEP_DELAY_SEC of game time later it opens at the first
+ *  calm moment; equipped, or gone from the bag by any other way, before it opens: banked silently, never shown. */
+let gearWait: { id: string; t: number; at: number; fightAt?: number } | null = null;
+export function tutGearPick(id: string) { if (!gearWait && !banked('gear') && tutOn()) { gearWait = { id, t: 0, at: rt }; tutNote('gear', rt); } }
+function gearTick(dt: number) {
+  const w = gearWait;
+  if (!w) return;
+  if (banked('gear') || cur?.id === 'gear') { gearWait = null; return; }   // done, or it is open now: the wait is over
+  if (!S.g.bag.some(e => e.id === w.id)) { gearWait = null; delete notes.gear; tutDid('gear'); return; }   // worn, dropped, sold, trashed: it is known now
+  w.t += dt;
+  if (w.t < T.GEAR_STEP_DELAY_SEC || cur || queue.some(q => q.id === 'gear')) return;
+  const n = N();
+  let why = n.phase === 'battle' || n.enemies.some(e => e.hp > 0) ? 'fight' : sceneNow ? 'scene' : hand() ? 'hand' : rt - lastEnd < T.STEP_GAP_SEC ? 'gap' : '';
+  if (why === 'fight') w.fightAt = rt;
+  else if (!why && w.fightAt != null && rt - w.fightAt < T.STEP_GAP_SEC) why = 'gap';   // a fight was on: it waits for the fight to end, then the gap
+  if (why) { tutNote('gear', w.at, why); return; }
+  tut('gear', w.id);
+}
 export function tut(id: string, arg: string | number = '') {
   if (!TUT[id] || stepKind(id) === null) return;
   if (!tutOn() || banked(id) || !S.g.night) return;
@@ -288,7 +314,8 @@ const inTown = () => N().location === 'town';
 
 function show(q: { id: string; arg: string }) {
   const n = N(), w = tutWords(q.id, q.arg);
-  cur = { id: q.id, t: 0, arg: q.arg, mark: TESTS[q.id]?.mark?.() ?? 0, town: inTown(), clock: n.clock, first: false, t0: rt, ...w };
+  const nt = notes[q.id]; delete notes[q.id];
+  cur = { id: q.id, t: 0, arg: q.arg, mark: TESTS[q.id]?.mark?.() ?? 0, town: inTown(), clock: n.clock, first: false, t0: rt, ...w, ...(nt ? { from: nt.from, wait: [...nt.wait].join(', ') } : {}) };
   wrongAt = []; nudgeT = -1; helpOn = false;
   ran.add(q.id);
   chime?.();
@@ -306,11 +333,11 @@ export const setTutChime = (f: () => void) => { chime = f; };
 function end(how: string) {
   if (!cur) return;
   const c = cur, d = TUT[c.id];
-  cur = null; kcCheck = null;
+  cur = null; kcCheck = null; lastEnd = rt;
   if (how === 'done' && d.key && !pinned) ghost = { c, t: T.TUT_FLASH_SEC };   // the keycap flashes once before the step goes
   const deadNow = dead; dead = []; wrongAt = []; nudgeT = -1; helpOn = false;
   if (how === 'done' || how === 'got') put(c.id);   // 'passed': its moment went before it was done: not banked, it comes back
-  tutLog.push({ id: c.id, form: stepKind(c.id) ?? d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how, at: Math.round((c.t0 ?? rt) * 10) / 10, end: Math.round(rt * 10) / 10, town: c.town, arrow: arrowNow || undefined, variant: c.variant, slots: c.slots, dead: deadNow.length ? deadNow : undefined, seen: c.drawn ? !!c.seen : undefined });
+  tutLog.push({ id: c.id, form: stepKind(c.id) ?? d.form, clock: fmtClock(c.clock), secs: Math.round(c.t * 10) / 10, how, at: Math.round((c.t0 ?? rt) * 10) / 10, end: Math.round(rt * 10) / 10, town: c.town, arrow: arrowNow || undefined, variant: c.variant, slots: c.slots, dead: deadNow.length ? deadNow : undefined, seen: c.drawn ? !!c.seen : undefined, from: c.from != null ? Math.round(c.from * 10) / 10 : undefined, wait: c.wait });
   arrowNow = '';
   if (tutLog.length > 60) tutLog.shift();
 }
@@ -333,6 +360,7 @@ export function updateTutorial(dt: number) {
   if (!sceneNow) clearT += dt;
   if (bank().off) { if (cur) end('passed'); queue.length = 0; return; }
   watch?.(dt);
+  gearTick(dt);
   if (ghost) { ghost.t -= dt; if (ghost.t <= 0) ghost = null; return; }
   if (cur && stepKind(cur.id) === 'do' && TESTS[cur.id]?.done?.(cur)) { end('done'); return; }   // done as a scene starts (the cathedral's doors): done
   if (sceneNow) return;   // a scene owns the screen: the step up waits under it (not drawn), the due ones' clocks stop
@@ -355,6 +383,7 @@ export function updateTutorial(dt: number) {
       if (!banked(q.id)) tutLog.push({ id: q.id, form: stepKind(q.id) ?? '', clock: fmtClock(N().clock), secs: 0, how: gone ? 'passed by' : 'let go' });
     }
   }
+  if (rt - lastEnd < T.STEP_GAP_SEC) { for (const q of queue) tutNote(q.id, q.at, 'gap'); return; }   // P1 (#525): the gap after the last step, every route step, urgent ones too
   const settling = clearT < T.TUT_AFTER_SCENE_SEC;
   if (settling && !queue.some(q => TUT[q.id].urgent || TUT[q.id].onOpen)) return;   // the screen has only just come back
   const order = [...queue].sort((a, b) => (TUT[a.id].urgent ? 0 : 1) - (TUT[b.id].urgent ? 0 : 1) || a.at - b.at);
@@ -381,6 +410,6 @@ export function tutRecord(): { group: string; name: string; items: { id: string;
   ];
 }
 /** Show tutorials again: the bank cleared (they come back at their next moments, the opener too); on / off kept. */
-export function tutReset() { const b = bank(); b.seen = {}; b.shows = {}; (b as { order?: string[] }).order = []; tutKeep(); queue.length = 0; cur = null; }
+export function tutReset() { gearWait = null; lastEnd = -1e9; const b = bank(); b.seen = {}; b.shows = {}; (b as { order?: string[] }).order = []; tutKeep(); queue.length = 0; cur = null; }
 export function tutToggle() { const b = bank(); b.off = !b.off; tutKeep(); if (b.off && cur) end('passed'); }
 export const tutIsOff = () => bank().off;

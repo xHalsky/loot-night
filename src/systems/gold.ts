@@ -29,10 +29,11 @@ export function goldFor(e: Enemy, floor: number): number {
 }
 
 /** A kill: gold where the enemy fell, a little in front of its item (the two must not share a spot). */
-export function dropGold(e: Enemy) {
+export function dropGold(e: Enemy, held = false) {
   const n = N();
   if (!e.boss && !e.elite && !chance(T.GOLD_DROP_CHANCE)) return;
   const amount = Math.round(goldFor(e, n.floor) * (cardOn('gildedFloors') ? T.RP_GILDED_MULT : 1)), x = (ENEMY_SLOTS[e.slot]?.x ?? 200) - 9 + rand(-4, 4);
+  if (held) return;   // P1 (#525): the first pack's gold waits for its last kill: rolled as ever, thrown away (the same draws, the random stream does not move)
   n.floorGold.push({ id: ++seq, x, amount, t: 0 }); partySay('GOLD'); BAND.gold += amount;
   PACE.goldPiles++;
   sfx.aoj(pileOf(amount) === 2 ? 'goldhoard' : 'golddrop');   // the coins landing on the stone

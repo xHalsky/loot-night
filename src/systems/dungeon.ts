@@ -13,7 +13,7 @@ import { updateCorpses, walkCorpses, clearCorpses } from './corpses';
 import { S, N, type MapKind } from '../core/state';
 import { spawnBattle, updateBattle, reviveHero, tickCooldowns } from './battle';
 import { spawnGoblin, goblinX } from './goblin';
-import { rollBattleDrops, rollBattleExtras, removeEntry, entryName, moveFloorLoot, leaveFloorLoot, lootHolding, holdAtDoor, lootToTake } from './loot';
+import { packHoldReset, rollBattleDrops, rollBattleExtras, removeEntry, entryName, moveFloorLoot, leaveFloorLoot, lootHolding, holdAtDoor, lootToTake } from './loot';
 import { moveFloorGold, leaveFloorGold } from './gold';
 import { ENEMY_SLOTS, MID_SLOT, POS_X } from '../core/arena';
 import { gainGold, gainSouls, startRun, bankRun, loseRun, blessCount, unbanked, gaolerMercy } from './run';
@@ -333,6 +333,7 @@ function walkPack(dx: number, dt: number) {
 function wipe() {
   const n = N();
   const bag = S.g.bag.slice(), gear = S.g.heroes.map(h => ({ ...h.gear })), floor = n.floor, souls = n.run?.souls ?? 0;   // for the hold: what crumbles
+  packHoldReset();   // P1 (#525): a wipe in the first pack resets its hold
   battleEnded();
   noiseAdd(T.ECHO_SLAM_NOISE, 'slam');   // echo: he slams the desk, the dog comes to see
   if (n.dog.stage === 'away' && !n.unplugged) triggerDog();

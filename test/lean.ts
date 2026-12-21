@@ -36,13 +36,13 @@ let n = night(0); yoga(); n.peeking = true; run(T.LEAN_DELAY + 0.3); ok(!!n.lean
 n = night(0);
 ok(n.apt.activity === 'tv' && n.apt.calm > 0 && n.apt.calmHard, 'Monday opens with her on the couch, TV on, and no visit while it lasts');
 ok(!voiceNote()!.chat.some(c => /lean in|door open/.test(c[1])), "the boys' chat doesn't teach it (#141): the tutorial does");
-tutReset(); settle(T.TUT_AFTER_SCENE_SEC + 0.1); updateLean(0.01); show(); ok(!cur(), 'lean1 waits for her first visit to be dealt with (steps, clear)'); tutFlag('clear'); updateLean(0.01); settle(T.TUT_GAP_SEC); show(); ok(cur() === 'lean1', 'Lesson lean1: the door (she is on the couch)'); closeCoach();
+tutReset(); settle(T.TUT_AFTER_SCENE_SEC + 0.1); updateLean(0.01); show(); ok(!cur(), 'lean1 waits for her first visit to be dealt with (steps, clear)'); tutFlag('clear'); updateLean(0.01); settle(T.STEP_GAP_SEC); show(); ok(cur() === 'lean1', 'Lesson lean1: the door (she is on the couch)'); closeCoach();
 n.peeking = true; run(T.LEAN_DELAY - 0.1); ok(!n.lean, 'holding the door: not yet...');
-run(0.2); settle(T.TUT_GAP_SEC); show(); ok(!!n.lean && cur() === 'lean2', `...past ${T.LEAN_DELAY} s you lean in (Lesson lean2)`); closeCoach();
+run(0.2); settle(T.STEP_GAP_SEC); show(); ok(!!n.lean && cur() === 'lean2', `...past ${T.LEAN_DELAY} s you lean in (Lesson lean2)`); closeCoach();
 ok(abilitiesLocked() === 'Eyes busy', 'Eyes busy: no skills');
 // the first lean is safe for 6 s
 yoga(); n.lean!.lookT = 0.1; run(T.LEAN_FIRST_SAFE_SEC - 0.5); ok(n.lean!.look === 'busy' && n.lean!.bar === 0, `the first lean: no tell in its first ${T.LEAN_FIRST_SAFE_SEC} s`);
-run(0.6); show(); ok(n.lean!.look === 'tell' && cur() === 'lean3', 'then her tell (Lesson lean3, urgent: no spacing)');
+run(0.6); settle(T.STEP_GAP_SEC); show(); ok(n.lean!.look === 'tell' && cur() === 'lean3', 'then her tell (Lesson lean3, urgent, STEP_GAP_SEC after lean2 closed: the lean test runs its own clock, so the tutorial clock goes on here)');
 run(3); ok(n.lean!.look === 'tell' && n.lean!.bar === 0, 'the first tell crawls till you let go: it never spots you');
 n.peeking = false; run(0.05); show(); ok(!n.lean && !cur(), 'let go: back to the game');
 
