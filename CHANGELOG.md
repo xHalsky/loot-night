@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.388.0 (2026-12-22)
+
+**The drop beat's pout** (#541). **Paweł decided (2026-12-21 23:46, 2026-12-22 00:13):** his picture (an AI placeholder, it never ships), used as he sent it, no repainting. Non-gameplay:
+the seeded sims are byte for byte the same.
+- Not looked at, she pouts in her own picture (`her_eclipse_pout`), on the same origin as the other three. Before, the calling picture stayed. Without it (a release) it still does.
+- **Not in: her walk away** (`eclipse_leaving`). The picture shows her bare behind under the lifted skirt, which breaks the clothed rule. The leave beat is wired for it
+  (`ui/door.ts`) and waits for a version with the skirt down; until then the door shuts at once, as before.
+
 ## 0.387.0 (2026-12-21)
 
 **The event picture without the cold light** (#537). **Paweł decided (23:46):** the Ascendant's white and ice on her in the drop beat's event picture don't work; the picture keeps

@@ -12,7 +12,7 @@ import { on } from '../systems/week';
 import { ACT_BY_ID } from '../data/apartment';
 import { PLAN_WALLS, PLAN_YOU } from './plan';
 import { drawDisplay } from '../text/atlas';
-import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_HEAD, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, lapLightId, LAP_LIGHT_IDS, FAKE_DOOR, BEAT_DOOR, FAKE_PEEK_X, FAKE_JUMP_FEET, FAKE_HEAD, type DoorPose } from '../data/herSprites';
+import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_HEAD, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, lapLightId, LAP_LIGHT_IDS, FAKE_DOOR, BEAT_DOOR, BEAT_POUT, BEAT_LEAVE, FAKE_PEEK_X, FAKE_JUMP_FEET, FAKE_HEAD, type DoorPose } from '../data/herSprites';
 import { lapLightLevel, lapLightOff } from '../render/lapLight';
 const DOOR_IDS = DOOR_POSES.map(doorSpriteId);
 export const CORRIDOR_ART = 'corridor';   // the doorway's painted corridor (0.262.0)
@@ -33,12 +33,12 @@ const SMILE_RESULTS = ['pass', 'chatGood', 'snackOk'];
 export const herLeavingDoor = () => leaving;
 function leavingNow(t: number): boolean {
   const n = S.g.night, st = n?.visit.stage ?? 'idle', v = n?.visit, asked = takeDoorShut();
-  if (st === 'in' && v) wasBeat = !!v.beat;   // the drop beat (E4): she walks away in other clothes, so the door shuts on her
+  if (st === 'in' && v) wasBeat = !!v.beat;   // the drop beat (E4): she walks away in that night's clothes (#541); after the event picture she was with him, so the door only shuts
   if (st === 'in' && v) { const k = v.quip?.react?.k ?? (v.chat?.react ? v.chat.last : undefined); if (k != null) lastAnswer = k; } else if (st !== 'idle') lastAnswer = -1;
-  if (lastStage === 'in' && st === 'idle' && n && v && !wasBeat && !n.lap && !onLap() && n.game?.kind !== 'cuddle' && spriteArt?.ready(['her_leaving'])) {
+  if (lastStage === 'in' && st === 'idle' && n && v && !(wasBeat && n.beat?.out === 'both') && !n.lap && !onLap() && n.game?.kind !== 'cuddle' && spriteArt?.ready([wasBeat ? BEAT_LEAVE : 'her_leaving'])) {
     leaveAt = t; shutDue = asked;
     const smile = SMILE_RESULTS.includes(v.result) || (v.result === 'quipDone' && lastAnswer === 0);   // 0: a sweet answer (a promise is one)
-    leaveId = smile && spriteArt.ready(['her_leaving_smile']) ? 'her_leaving_smile' : 'her_leaving';
+    leaveId = wasBeat ? BEAT_LEAVE : smile && spriteArt.ready(['her_leaving_smile']) ? 'her_leaving_smile' : 'her_leaving';
   } else if (asked) sfx.doorCloseNow();   // no leave beat: the door shuts at once
   if (shutDue && (st !== 'idle' || !n || t - leaveAt >= T.HER_LEAVE_POSE_SEC)) { sfx.doorCloseNow(); shutDue = false; }   // the door visibly shuts
   if (st !== 'idle' || !n) leaveAt = -1;
@@ -144,7 +144,7 @@ export function drawDoor(c: CanvasRenderingContext2D) {
       doorSprite = { id: doorSpriteId(pose), img: spriteArt.img(doorSpriteId(pose))!, pose, x: gx, y: gy, clip: [(X0 + OFF) / 2, (X0 + DW + OFF) / 2, TOP / 2, BOT / 2],
         hole: shown ? [Math.floor((ex - 14 + OFF) / 2), Math.floor((ey - 16) / 2), 15, 18] : null };   // the emote stays on top of her
       const bd = v.kind === 'tease' && v.beat && spriteArt.ready(Object.values(BEAT_DOOR)) ? BEAT_DOOR[v.beat] : null;   // the drop beat (E4, #537)
-      if (bd) doorSprite = { ...doorSprite, id: bd, img: spriteArt.img(bd)!, x: gxStand, y: gy, hole: null };
+      if (bd) { const id = v.result === 'pout' && spriteArt.ready([BEAT_POUT]) ? BEAT_POUT : bd; doorSprite = { ...doorSprite, id, img: spriteArt.img(id)!, x: gxStand, y: gy, hole: null }; }
       if (fk) {   // D1's fingers over the frame (the clip 8 px past the doorway), D2's arms past the doorway (her panel's width)
         const id = FAKE_DOOR[fk];
         doorSprite = { id, img: spriteArt.img(id)!, pose, x: gx, y: gy, clip: fk === 'peek' ? [(X0 + OFF) / 2, (X0 + DW + OFF) / 2 + 8, TOP / 2, BOT / 2] : [0, 999, TOP / 2, BOT / 2], hole: doorSprite.hole };

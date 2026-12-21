@@ -9,6 +9,7 @@ import ecl_common as C
 from playwright.async_api import async_playwright
 OUT = 'test/shots/ecl'; fails = []
 REL = 'release' in sys.argv; KS = [2] if REL else [int(a) for a in sys.argv[1:]] or [2, 3]
+LEAVE = "'her_eclipse_leaving'" in open('src/config/placeholders.ts').read()
 HER, AWAY = (74, 58), (420, 250)
 def check(ok, what):
     print(('ok   ' if ok else 'FAIL ') + what)
@@ -31,6 +32,10 @@ async def main():
                     if await ev(js): return True
                     await P.wait(step)
                 return False
+            async def walks(when):   # #541: her back in the doorway, then the door shut; without the picture the door only shuts
+                if not LEAVE: check(await until("!L.doorSprite()", 500, 15), f'x{k}: {when} the door shuts at once'); return
+                check(await until("L.doorSprite() && L.doorSprite().id==='her_eclipse_leaving'", 500, 15), f'x{k}: {when} she walks away in the same clothes'); await P.wait(200); await shot('beat_leave_' + when.split()[-1])
+                check(await until("!L.doorSprite()", 2000), f'x{k}: ...and the door is shut')
             async def kill():   # totality again, him down
                 await ev("g.realLifeOff=true; n.ecl={}; n.relic=undefined; n.beat=undefined; n.sweetLock=false; n.floor=7; n.clock=24*60+2; g.gaolerDown=true; g.relic=undefined; n.enemies=[]; n.phase='walk'; n.phaseT=0; n.visit.stage='idle'; n.mood=20; g.heroes.forEach(h=>{h.hp=L.maxHp(h); h.downed=false}); 0")
                 ok = await until("(n.phase==='battle' && !(n.ecl && n.ecl.fight) && n.enemies.forEach(e=>e.hp=0), n.phase==='battle' && !!n.ecl && n.ecl.fight)", 60000, 100)
@@ -54,7 +59,7 @@ async def main():
             check(await ev('n.clock') == c0, f'x{k}: the night waits under it'); await P.pg.keyboard.press('Space'); await P.wait(150)
             check(await ev("n.beat.s==='cg'"), f'x{k}: Space does not close it')
             await P.pg.mouse.down(); await P.pg.mouse.up(); await P.wait(250)
-            check(await ev("n.beat.s==='done' && n.visit.stage==='idle' && n.relic.on==='carried'"), f'x{k}: one click: back, the Reliquary claimed'); await shot('beat_back')
+            check(await ev("n.beat.s==='done' && n.visit.stage==='idle' && n.relic.on==='carried'"), f'x{k}: one click: back, the Reliquary claimed'); check(await ev('!L.doorSprite()'), f'x{k}: after the event picture nobody walks away'); await shot('beat_back')
             await P.wait(3600); await P.at(*AWAY); await shot('beat_after')
             if REL: check(not P.errs, f'x{k}: no page errors {P.errs[:1]}'); await P.pg.close(); continue
             # ---- looking only, the claim let go and picked up
@@ -62,12 +67,12 @@ async def main():
             await P.at(*HER); await P.wait(500); check(abs(await ev('n.relic.hold') - h) < 1e-9 and h > 0.3, f'x{k}: let go, the ice ring waits ({h:.2f} s)')
             check(await until("n.visit.result==='kissed'", 6000), f'x{k}: a full look: she is happy'); await P.wait(500); await shot('beat_warm')
             check(await ev("n.visit.beat==='warm' && n.sweetLock && n.relic.on==='floor'"), f'x{k}: the toast, the star locked, the claim waits')
-            check(await until("n.beat.s==='done'", 5000), f'x{k}: she leaves'); await P.at(*AWAY); await P.wait(300); await shot('beat_waits')
+            check(await until("n.beat.s==='done'", 5000), f'x{k}: she leaves'); await walks('after the toast'); await P.at(*AWAY); await P.wait(300); await shot('beat_waits')
             await P.pg.keyboard.down('Space'); check(await until("n.relic && n.relic.on==='carried'", 5000), f'x{k}: the claim still works after'); await P.pg.keyboard.up('Space')
             # ---- the loot only
             await kill(); await until("n.beat && n.beat.s==='on'"); md = await ev('n.mood'); await P.pg.keyboard.down('Space'); await until("n.relic && n.relic.on==='carried'", 5000); await P.pg.keyboard.up('Space')
-            check(await ev("n.beat.s==='on'"), f'x{k}: the loot first, she still stands there'); check(await until("n.visit.result==='pout'", 6000), f'x{k}: not looked at, she pouts'); await P.wait(300); await shot('beat_pout')
-            check(await ev('n.mood') > md and not await ev('n.sweetLock'), f'x{k}: the ignored tease costs its Mood, no star'); check(await until("n.beat.s==='done'", 5000), f'x{k}: she goes')
+            check(await ev("n.beat.s==='on'"), f'x{k}: the loot first, she still stands there'); check(await until("n.visit.result==='pout'", 6000), f'x{k}: not looked at, she pouts'); await P.wait(300); await shot('beat_pout'); check(await ev("L.doorSprite().id==='her_eclipse_pout'"), f'x{k}: the pout has its own picture')
+            check(await ev('n.mood') > md and not await ev('n.sweetLock'), f'x{k}: the ignored tease costs its Mood, no star'); check(await until("n.beat.s==='done'", 5000), f'x{k}: she goes'); await walks('after the pout')
             check(not P.errs, f'x{k}: no page errors {P.errs[:1]}'); await P.pg.close()
         await b.close()
     print('FAILED' if fails else 'PASS'); raise SystemExit(bool(fails))

@@ -6,8 +6,9 @@ placeholder listed in AI_PLACEHOLDERS (src/config/placeholders.ts); never run on
     from the top of her hair to the sole, the sole on row 154, the 106 x 159 canvas, her shared 24. The three share one source framing (her
     head and body in the same place), so they share one factor and one origin, eclipse_smile's: her head never jumps when the picture steps.
     The wine glasses' mint tint (the green showing through) goes to its own grey before the snap.
+  eclipse_pout (#541): the same framing, the same origin.
   eclipse_cg: 640 x 360 whole, its own 32 colours, a 4 x 4 ordered dither (as wine.png). No cold light on her (Paweł, 2026-12-21 23:46).
-   python3 tools/art/eclipse_pass.py <folder with the four .jpeg>"""
+   python3 tools/art/eclipse_pass.py <folder with the five .jpeg>"""
 import sys, os, numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -30,7 +31,7 @@ def keyed(path):
 
 
 def sprites(src, pal):
-    P = {n: keyed(os.path.join(src, f'eclipse_{n}.jpeg')) for n in ('call', 'smile', 'final_warm')}
+    P = {n: keyed(os.path.join(src, f'eclipse_{n}.jpeg')) for n in ('call', 'smile', 'final_warm', 'pout')}
     _, solid, _ = P['smile']; ys, _x = np.where(solid); top, sole = ys.min(), ys.max()
     fx = np.where(solid[sole - 40:sole + 1].any(0))[0]; fcx = (fx.min() + fx.max()) / 2
     f = TALL / (sole - top + 1)

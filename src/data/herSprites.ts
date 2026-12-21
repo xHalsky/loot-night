@@ -148,6 +148,9 @@ export const FAKE_A_FILES = Object.values(FAKE_A);
 /** The drop beat (E4, #537; tools/art/eclipse_pass.py): the three pictures share one origin, so her head stays put as they step. All
  *  three loaded, or the built tease's poses play. */
 export const BEAT_DOOR = { call: 'her_eclipse_call', smile: 'her_eclipse_smile', warm: 'her_eclipse_final_warm' } as const;
+/** Not looked at (#541): her pout, on the same origin; without it the calling picture stays. Then, and after the toast, she walks away in
+ *  the same clothes (the leave beat, ui/door.ts); that picture isn't in yet, so the door shuts at once. */
+export const BEAT_POUT = 'her_eclipse_pout', BEAT_LEAVE = 'her_eclipse_leaving';
 export const BEAT_CG = 'eclipse_cg';
 export const FAKE_DOOR = { peek: 'her_fake_peek', jump: 'her_fake_jump' } as const;
 /** D1's cut edge (column 102, the slab's left edge) on the doorway's right edge, grid x 120, as peek_around's; its fingers (columns
