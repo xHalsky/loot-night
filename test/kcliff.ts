@@ -50,7 +50,6 @@ seed(1);
     }
     return c.map(x => x / k);
   };
-  for (const h of S.g.heroes) (h as Hero & { hpCap?: number }).hp = 1e6;
   const base = count(false), spread = count(true);
   ok(Math.abs(base[0] - 0.7) < 0.04 && Math.abs(base[1] - 0.3) < 0.04 && base[2] + base[3] === 0, `no spread: spot 1 ${(base[0] * 100).toFixed(0)}%, spot 2 ${(base[1] * 100).toFixed(0)}%, the back ${(base[2] * 100 + base[3] * 100).toFixed(0)}%`);
   ok(spread.every(x => Math.abs(x - 0.25) < 0.04), `in the window: ${spread.map(x => (x * 100).toFixed(0) + '%').join(', ')} (equal over the living)`);
@@ -58,7 +57,7 @@ seed(1);
   ok(Math.abs(two[0] - 0.5) < 0.04 && Math.abs(two[1] - 0.5) < 0.04 && two[2] + two[3] === 0, `SPREAD_FIRST_TWO: ${two.map(x => (x * 100).toFixed(0) + '%').join(', ')}`);
   e.defId = 'troll'; const abbot = count(true); e.defId = 'skeleton';
   ok(Math.abs(abbot[0] - 0.7) < 0.04 && abbot[2] + abbot[3] === 0, `the Abbot never spreads (spot 1 ${(abbot[0] * 100).toFixed(0)}%)`);
-  n.spread = 0; S.g.heroes[3].hp = 1; S.g.heroes[3].hangUsed = true; n.spread = 0;
+  n.spread = 0;
   // a fall opens the window
   for (const h of S.g.heroes) h.hp = 1e6;
   S.g.heroes[0].hp = 1; S.g.heroes[0].hangUsed = true; e.atk = 50;
