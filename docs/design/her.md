@@ -217,10 +217,18 @@ can't be told on in its first `LEAN_FIRST_SAFE_SEC` (6 s).
 | Far steps | `TELEGRAPH_SEC.far` (5 s) | Steps, tempo shows her mood (muffled with the headset on) |
 | Hallway | `hall` (3 s) | Louder steps; her bare toes in the light gap under the door |
 | Handle | `handle` (0.9 s) | The handle turns |
-| In | `VISIT_IN_SEC` | She stands in the doorway and checks |
+| In | `VISIT_IN_SEC`, longer for her lines (below) | She stands in the doorway and checks |
 
 The column is the time left before she looks, so the walk from far is 5 s in all: far steps 2 s, the hallway 2.1 s, the handle
 0.9 s (slippers start `SLIPPERS_EARLY_SEC` earlier; socks are silent in the far stage, the fluffy socks always).
+
+**Time to read her** (V1, 0.372.0, spec `claude/loot-night-visit-length.md` §2; Paweł decided 2026-12-20: he
+couldn't read her lines before she left). One formula, `readSec(text)` = its typing (`HER_SAY_CPS`) + `HER_READ_BASE_SEC` (1.5) +
+`HER_READ_PER_CHAR_SEC` (0.04) a character. A pass or caught visit stays at least `readSec` of everything she said (her opening line and
+her verdict), from `VISIT_IN_SEC` to `VISIT_STAY_MAX_SEC` (5.5), counted in real seconds from the door's opening: looking busy in Excel
+(her timer x1.5) never cuts it short. A catch later in the visit (switching back) stays for its own line from that moment. Meh, rude and
+silent reactions (a chat at the door, an aside) hold at least `readSec` of her line; sweet keeps `ANSWER_STAY_SEC`; the lap sit keeps its
+own. The dev panel has the three numbers.
 
 **Near and far** (watching her H2, 0.341.0, [watch-her.md](watch-her.md)): from a room next to yours (`ROOM_DISTANCE` next: the
 living room, the kitchen, the hallway; the room she was in when she decided to come, `doorFrom`) her walk skips the far stage: her
@@ -368,7 +376,7 @@ lean-in and her asides all use one table (`systems/answers.ts`), applied the mom
 | Answer | Player sees | `addMood` | And then |
 |---|---|---|---|
 | Sweet | Mood +3 | `ANSWER_SWEET_MOOD` −3 | She stays a bit: her reaction holds `ANSWER_STAY_SEC` (3) before she goes or asks the next thing. You stay put meanwhile |
-| Meh | Mood +1 | `ANSWER_MEH_MOOD` −1 | She leaves now (in a run of questions: the next after `ANSWER_NEXT_SEC`) |
+| Meh | Mood +1 | `ANSWER_MEH_MOOD` −1 | She leaves now (in a run of questions: the next after `ANSWER_NEXT_SEC`, or her line's `readSec` if longer) |
 | Rude | Mood −4 | `ANSWER_RUDE_MOOD` +4 | She leaves now and leaves you alone: her next visit `RUDE_DELAY_SEC` (30) later. A run of questions ends |
 | Silence | Mood −4 | `ANSWER_SILENT_MOOD` +4 | Nothing gained. In a run, the next question follows |
 

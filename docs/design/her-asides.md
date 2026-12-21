@@ -28,7 +28,7 @@ Toasts use `moodTxt()`.
 | Answer | Player sees | `addMood` | And then | Pill's second line |
 |---|---|---|---|---|
 | Sweet | Mood +3 | `ANSWER_SWEET_MOOD` −3 | **She stays:** her reaction line holds `ANSWER_STAY_SEC` (*start* 3) before she goes (or before the next question). You stay in Excel meanwhile; the party fights on | "she stays a bit" (a promise: "a promise", §4) |
-| Meh | Mood +1 | `ANSWER_MEH_MOOD` −1 | She leaves now (in a run of questions: the next after `ANSWER_NEXT_SEC` 0.6 s; after the last, she leaves) | "she leaves" |
+| Meh | Mood +1 | `ANSWER_MEH_MOOD` −1 | She leaves now (in a run of questions: the next after `ANSWER_NEXT_SEC` 0.6 s, or her line's `readSec` if longer, 0.372.0; after the last, she leaves) | "she leaves" |
 | Rude | Mood −4 | `ANSWER_RUDE_MOOD` +4 | She leaves now **and leaves you alone:** her next visit comes `RUDE_DELAY_SEC` (*start* 30) later. In a run, one rude answer ends it (no more questions, so no silence cost). **She remembers it** (§4b) | "leaves you alone" |
 | Silence (her bar runs out) | Mood −4 | `ANSWER_SILENT_MOOD` +4 | Nothing gained: she waited her whole bar. In a run, the next question follows | (none) |
 
