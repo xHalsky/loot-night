@@ -17,7 +17,7 @@ export function resultsView() {
     stars: [
       { name: 'Deep', cond: `reach floor ${r.goals.target}`, pay: 'a chest', got: r.goals.deep },
       { name: 'Unseen', cond: 'never caught', pay: 'her trust', got: r.goals.unseen },
-      { name: 'Sweet', cond: 'she ends not furious', pay: 'breakfast', got: r.goals.sweet },
+      { name: 'Sweet', cond: r.goals.locked ? 'she saw you look up' : 'she ends not furious', pay: 'breakfast', got: r.goals.sweet },
     ],
     depth: r.depth, record: r.prevRecord, newRecord: r.depth > r.prevRecord && r.depth > 0,
     mood: { key, word: key === 'happy' ? 'happy' : key === 'annoyed' ? 'a bit grumpy' : 'really upset' },

@@ -139,7 +139,7 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
   // catch or an excuse she bought doesn't count), Sweet (her Mood ends under red). Unplugged: none.
   const survived = ending !== 'unplugged';
   const depth = n.deepest, target = n.deepTarget;
-  const goals = { deep: survived && depth >= target, unseen: survived && !n.everCaught, sweet: survived && (!!n.sweetLock || n.mood < T.MOOD_RED), target };
+  const goals = { deep: survived && depth >= target, unseen: survived && !n.everCaught, sweet: survived && (!!n.sweetLock || n.mood < T.MOOD_RED), target, ...(n.sweetLock ? { locked: true } : {}) };
   const stars = +goals.deep + +goals.unseen + +goals.sweet;
 
   const prevRecord = S.g.record;

@@ -471,7 +471,7 @@ export interface Results {
   debtBefore: number; debtAfter: number; mood: number; caught: boolean; catches?: number;   // catches: how many times she caught you (J6, her morning line)
   q4?: number;                     // $ Q4 paid that night (#55)
   unidentified: number; nearMisses: string[];
-  goals: { deep: boolean; unseen: boolean; sweet: boolean; target: number };   // the three stars (#54, 3.1)
+  goals: { deep: boolean; unseen: boolean; sweet: boolean; target: number; locked?: boolean };   // the three stars (#54, 3.1)
   hard?: number; again?: 'yes' | 'no';   // the playtest's two taps (#275; G1 and G2)
 }
 
