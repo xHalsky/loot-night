@@ -11,10 +11,11 @@ import { textIn } from './texts';
 import { plog } from './plog';
 import { LIFE_TEXTS, LifeText, WEEKDAY_PHOTOS, type WeekdayPhoto } from '../data/jessie';
 import { sendSelfie } from './selfies';
-import { realLifeFree } from './reallife';
+import { realLifeFree, demandActive } from './reallife';
 import { isBossBattle } from './dungeon';
 import { lootHolding } from './loot';
 import { herStage } from './apartment';
+import { ACT_BY_ID } from '../data/apartment';
 
 function lifeRand(): number {
   const n = N();
@@ -48,9 +49,12 @@ function photoRand(): number {
 }
 /** A calm moment for a photo (spec §1): no visit or her lean-in (lifeFree), nothing else asking for him and the real-life gap since the
  *  last thing that did (realLifeFree: also no boss wind-up), no boss fight, no rare drop holding the walk. */
-export function photoCalm(): boolean {
+export function photoCalm(herCalmOk = false): boolean {
   const n = N();
-  return realLifeFree() && !(n.location === 'dungeon' && n.phase === 'battle' && isBossBattle()) && !lootHolding();
+  const free = herCalmOk   // Monday's photo: her own calm (the lean night's first stretch, held through his hour) is not him being busy
+    ? !demandActive() && n.threat - n.lastDemand >= T.REAL_LIFE_GAP_SEC && !n.enemies.some(e => (e.wind ?? 0) > 0)
+    : realLifeFree();
+  return free && !(n.location === 'dungeon' && n.phase === 'battle' && isBossBattle()) && !lootHolding();
 }
 /** The photos that fit what she is doing now and she hasn't sent this save (the couch set by the TV's stage). */
 export function photosNow(): WeekdayPhoto[] {
@@ -59,9 +63,25 @@ export function photosNow(): WeekdayPhoto[] {
 }
 
 /** Every step of the night (real life on). */
+/** Monday's one photo (weekday-selfies §6, Paweł 2026-12-21): during his promised hour, at the first calm moment after the route's
+ *  `merchant` moment and before MONDAY_PHOTO_BY, her show starts and she sends `couch_intro`. Once a save, never unsent. Missed: none. */
+export function mondayPhoto() {
+  const n = N(), key = 'couch_intro', p = WEEKDAY_PHOTOS.find(x => x.key === key);
+  if (!p || n.monPhoto != null || n.turn?.stage !== 'allow' || !n.monMerchant) return;
+  if ((S.g.photosSent ?? []).includes(key)) { n.monPhoto = false; return; }   // a "Monday, again" after it came: once a save
+  if (n.clock >= T.MONDAY_PHOTO_BY) { n.monPhoto = false; return; }   // a slow first hour: no Monday photo
+  if (!lifeFree() || !photoCalm(true)) return;
+  const a = n.apt, d = ACT_BY_ID.tv.dur;   // her hour on the couch: the TV from 20:00, its timer held at the start (intro) until her routine starts at 21:00
+  if (a.activity !== 'tv' || herStage() !== 0) { a.activity = 'tv'; a.room = 'living'; a.dur = a.t = (d[0] + d[1]) / 2; }   // never seen; kept so the photo always matches
+  herSay('l', p.line); textIn('Jessie', 'babe', p.line); sendSelfie(key, false, true);
+  (S.g.photosSent ??= []).push(key); n.monPhoto = true;
+  plog('life_text', { act: 'tv', text: p.line, photo: key, monday: true });
+}
+
+/** Every step of the night (real life on). */
 export function updateLifeTexts() {
   const n = N();
-  if ((S.g.day ?? 0) % 7 === 0) return;   // Monday: none
+  if ((S.g.day ?? 0) % 7 === 0) { mondayPhoto(); return; }   // Monday: no life texts; her one photo before 21:00
   if (!n.life) n.life = { left: lifeRand() < T.LIFE_TEXT_TWO_CHANCE ? 2 : 1, at: span(T.LIFE_TEXT_FIRST_SEC), sent: [] };
   const L = n.life;
   if (L.left <= 0 || n.threat < L.at || !lifeFree()) return;

@@ -765,6 +765,7 @@ export const T = {
   EVENING_WARM_DELAY_MIN: 15,
   // Her life texts (J5, 0.235.0; evenings.md §4, *start*): 1 or 2 a night, Tuesday to Sunday, matched to what she's doing
   LIFE_TEXT_TWO_CHANCE: 0.5,      // the chance tonight has two
+  MONDAY_PHOTO_BY: 1250,          // Monday's photo (weekday-selfies §6): only before 20:50 (game minutes), well clear of her question at 21:00
   LIFE_TEXT_FIRST_SEC: [60, 200] as [number, number],   // the first, this many real seconds into the night (then when she's free)
   LIFE_TEXT_NEXT_SEC: [120, 260] as [number, number],   // the second, this long after the first
   LIFE_TEXT_GAP_MIN: 3,           // never within this many game minutes of another text of hers

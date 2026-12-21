@@ -1,6 +1,6 @@
 import { T } from '../config/tuning';
 import { S, N, type Night } from '../core/state';
-import { tut, tutPending, tutSetup, banked, tutTests, tutRan, setTutWatch, setTutResolve } from './tutorial';
+import { tut, tutPending, tutSetup, banked, tutTests, tutRan, setTutWatch, setTutResolve, tutCur, tutOn } from './tutorial';
 import { rules, on } from './week';
 import { canWear } from './gear';
 import { bagFree } from './loot';
@@ -35,7 +35,7 @@ import type { NodeId } from '../data/trees';
 // it changes), so a dropped one waits for the next time its trigger happens (rule 3).
 
 let night: Night | null = null;
-let W = { shout: false, noise: 0, chatForce: false, snackForce: false, cansForce: false, cuddleForce: false, kind: '', first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, batt: 100, asleep: false, raidOk: false, goodnight: false, photo: false, sawItem: false, bedAsk: false, phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, zoneSeq: zoneMove.seq, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0, thrown: false, rlStatus: false };
+let W = { shout: false, noise: 0, chatForce: false, snackForce: false, cansForce: false, cuddleForce: false, kind: '', first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, batt: 100, asleep: false, raidOk: false, goodnight: false, monPhoto: false, photo: false, sawItem: false, bedAsk: false, phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, zoneSeq: zoneMove.seq, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0, thrown: false, rlStatus: false };
 const hearts = (n: Night) => Math.ceil((100 - n.mood) / 20);
 
 /** The cheapest Shop item on tonight's shelves (the Shop opens Monday: For you and For her). */
@@ -112,6 +112,7 @@ setTutResolve({
   when: (name, id, arg) => {
     if (name === 'skulls') return skullsOnMap();
     if (name === 'near' || name === 'far') { const h = N().apt.heard; return !!h && (ROOM_DISTANCE[h] === 'next') === (name === 'near'); }   // watching her §6: the room's reach
+    if (name === 'monPhoto') return arg === 'photo';   // the phone step on Monday's photo (weekday-selfies §6)
     if (name === 'selWears') { const e = S.g.bag.find(x => x.id === arg), sel = S.g.heroes[N().heroTab]; return !!sel && !!e && e.kind === 'item' && canWear(sel, e.item); }
     return false;
   },
@@ -158,7 +159,7 @@ export function tutWatch(dt: number) {
   const n = N(), g = S.g, r = rules();
   if (night !== n) {   // a new night: fresh edges
     night = n;
-    W = { shout: false, noise: n.noise, chatForce: false, snackForce: false, cansForce: false, cuddleForce: false, kind: '', thrown: false, first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, goodnight: false, photo: false, sawItem: false, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, zoneSeq: zoneMove.seq, wallet: g.cash, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0, rlStatus: false };
+    W = { shout: false, noise: n.noise, chatForce: false, snackForce: false, cansForce: false, cuddleForce: false, kind: '', thrown: false, first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, goodnight: false, monPhoto: !!n.monPhoto, photo: false, sawItem: false, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, zoneSeq: zoneMove.seq, wallet: g.cash, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0, rlStatus: false };
   }
   if (g.voice || g.howto) return;   // the night hasn't started: Let's go first
   W.rt += dt;
@@ -204,7 +205,10 @@ export function tutWatch(dt: number) {
   // T5 (3.3): the town portal is only on the floor map (#258): the pointer comes with the map, when a hero came out of the
   // fights under 40% and this run's loot is in the bag (floor 2 cleared alone is no longer a reason: nothing was at risk)
   if (n.phase === 'mapChoice' && W.phase !== 'mapChoice' && (banked('path') || tutRan('path')) && W.sawItem) tut('home');   // O5 (§6): the first map after a floor that dropped loot
-  if (n.location === 'town' && n.gate == null && !n.tp && W.dungeonSec > 0 && g.bag.some(e => e.kind === 'item')) tut('merchant');   // O5 (§6): town, a sellable item in the bag
+  const merch = n.location === 'town' && n.gate == null && !n.tp && W.dungeonSec > 0 && g.bag.some(e => e.kind === 'item');
+  if (merch) tut('merchant');   // O5 (§6): town, a sellable item in the bag
+  // Monday's photo (weekday-selfies §6): it waits for the `merchant` moment to pass: the step done, or its moment met with the step banked or off
+  if (!n.monMerchant && ((merch && (!tutOn() || banked('merchant'))) || (tutRan('merchant') && tutCur()?.id !== 'merchant'))) n.monMerchant = true;
   const fs = Math.floor(n.flow / T.FLOW_GLOW_STEP);
   if (fs > W.flowStep && n.flow > T.FLOW_MIN + 0.01) tut('flow');
   if (n.visit.result === 'quip' && n.visit.quip && !n.visit.quip.react && !n.headset) tut('quip');   // her first aside's pills (0.228.0)
@@ -255,8 +259,9 @@ export function tutWatch(dt: number) {
   if (g.goodwill > W.goodwill + 0.01 && W.rt > 0.5 && on('goodwill')) tut('goodwill');   // its first gain (a carried-over bank isn't one)
   const monday = r.week === 1 && r.day % 7 === 0;
   if (n.apt.asleep && !W.asleep && monday && on('goodnight')) tut('bed');   // O5 (§6 chapter 4): midnight, she has gone to bed (a story)
-  if (!!n.goodnight && !W.goodnight && monday) tut('phone');   // her goodnight text: click the phone
-  if (!!n.photo?.first && !W.photo) tut('selfie');   // the photo opened for the first time
+  if (n.monPhoto && !W.monPhoto && monday) tut('phone', 'photo');   // Monday's photo (weekday-selfies §6): the phone is taught on it, before 21:00
+  if (!!n.goodnight && !W.goodnight && monday) tut('phone');   // her goodnight text: click the phone (banked if the photo taught it)
+  if (!!n.photo?.first && !W.photo && n.photo.key === 'duvet') tut('selfie');   // her goodnight photo opened for the first time (#522: never a weekday photo's)
   if (n.apt.asleep && !W.asleep && on('bed')) tut('asleep');   // she went to bed: his stopping thought (the night's one more)
   // ---- the phone
   const withHer = ['hall', 'handle', 'in'].includes(n.visit.stage) || !!n.lap;   // at your door, or leaning into your face after it
@@ -278,6 +283,6 @@ export function tutWatch(dt: number) {
   if (n.clock >= T.BEDTIME && W.clock < T.BEDTIME && on('tired') && !rules().end) tut('late');   // 01:00, bedtime: the night goes on
   if (n.clock >= T.WITCHING_FROM && W.clock < T.WITCHING_FROM && on('witching')) tut('witching');
 
-  W.yawn = n.yawn; W.goodwill = g.goodwill; W.batt = batt; W.asleep = n.apt.asleep; W.phase = n.phase; W.loc = n.location; W.clock = n.clock; W.hearts = hearts(n); W.flowStep = fs; W.heardAt = n.apt.heardAt; W.goodnight = !!n.goodnight; W.photo = !!n.photo?.first; W.activity = n.apt.activity; W.floor = n.floor; W.wallet = g.cash; W.visit = n.visit.stage; W.souls = g.mats;
+  W.yawn = n.yawn; W.goodwill = g.goodwill; W.batt = batt; W.asleep = n.apt.asleep; W.phase = n.phase; W.loc = n.location; W.clock = n.clock; W.hearts = hearts(n); W.flowStep = fs; W.heardAt = n.apt.heardAt; W.goodnight = !!n.goodnight; W.monPhoto = !!n.monPhoto; W.photo = !!n.photo?.first; W.activity = n.apt.activity; W.floor = n.floor; W.wallet = g.cash; W.visit = n.visit.stage; W.souls = g.mats;
 }
 setTutWatch(tutWatch);

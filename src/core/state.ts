@@ -375,6 +375,8 @@ export interface Night {
   herTextAt?: number;   // the clock minute of her last text (J5): her life texts keep LIFE_TEXT_GAP_MIN from any of hers
   life?: { left: number; at: number; sent: string[]; photo?: boolean } | null;   // photo: tonight's weekday selfie is sent (0.368.0, one a night)
   photoRng?: number;   // her weekday selfies' own dice (0.368.0), never the game's
+  monMerchant?: boolean;   // Monday's photo (weekday-selfies §6, 0.374.0): the route's `merchant` moment has passed (set by the step watch, browser only)
+  monPhoto?: boolean;      // Monday's photo: true sent, false its window passed
    // her life texts tonight (J5): how many still to come, not before this second, what she sent
   lifeRng?: number;   // their own dice, seeded by the night (never the game's stream)
   quips?: number; quipRng?: number; lastVisitKind?: string;

@@ -45,7 +45,7 @@ async def main():
             if not r: return False
             pt = await pg.evaluate("([r,f])=>{const b=document.getElementById('coachArea').getBoundingClientRect(); return [b.left+(r[0]+r[2]/2)/640*b.width, b.top+(r[1]+r[3]*f)/360*b.height]}", [r, frac])
             await pg.mouse.click(*pt); return True
-        first_fight = None; reads_before_fight = []; last_c = 0; mx = [0]
+        first_fight = None; reads_before_fight = []; last_c = 0; mx = [0]; mon_photo = None
         t_start = time.time(); t_end = t_start + 420; jumped = False; cleared_at = None; forced = 0
         while time.time() < t_end:
             if forced == 0 and await ev("L.tut.banked('gear') && n.phase === 'battle'") and not await ev("L.tut.cur()"): forced = 1; await pg.evaluate(GO, 'dbgFloor')   # the floor ends now: the first map (path)
@@ -117,6 +117,7 @@ async def main():
             if ph[1] == 'town' and await ev("n.svc"): await ev("n.svc = null; 0")
             if ph[1] == 'town' and await ev("!L.tut.cur() && L.tut.banked('portal') && (L.tut.banked('merchant') || !g.bag.some(e => e.kind === 'item'))"): await pg.evaluate(GO, 'portal')   # #272: he waits for the Lesson (6 s after Let's go) that says which building
             if await ev("n.visit.result === 'offer'"): await pg.evaluate(GO, 'takePlate|0')
+            if mon_photo is None and await ev("(g.photosSent || []).includes('couch_intro')"): mon_photo = await ev("[Math.round(n.clock), n.apt.activity, n.turn && n.turn.stage, L.tut.banked('merchant')]")   # Monday's photo (weekday-selfies §6)
             pi = await ev("n.game && n.game.kind === 'phone' && g.herThread ? g.herThread.findIndex(l => l.s === 'photo' && !l.seen) : -1")
             if pi is not None and pi >= 0: await pg.evaluate(GO, f'photoOpen|{pi}')   # the phone is up: he opens her photo
             if await ev("g.screen") != 'night': break
@@ -131,6 +132,10 @@ async def main():
         ids = [l['id'] for l in shown]
         check(all(i in ids for i in ('lie', 'cover', 'back', 'steps', 'clear')) and ids.index('lie') < ids.index('cover') < ids.index('back') < ids.index('steps') < ids.index('clear'), f'the turn (lie, cover, back), then the guided first visit (steps, clear) ({ids})')
         check(all(l['how'] == 'done' for l in shown if l['id'] in ('cover', 'back', 'steps', 'clear')), 'each done by doing it')
+        # Monday's photo (weekday-selfies §6, #523): after `merchant`, before 20:50, her show on, the turn not yet; `phone` on it, once
+        check(mon_photo is not None and mon_photo[0] < 1250 and mon_photo[1] == 'tv' and mon_photo[2] == 'allow' and mon_photo[3], f'her photo before 20:50, after merchant, her show on ({mon_photo})')
+        ph_rows = [l for l in shown if l['id'] == 'phone']
+        check(len(ph_rows) == 1 and ids.index('merchant') < ids.index('phone') < ids.index('lie') and ph_rows[0].get('variant') == 0, f"`phone` once, on the photo (between merchant and lie, its thought): {[(l['clock'], l.get('variant')) for l in ph_rows]}")
         trap = [f"{l['id']} {l['secs']}s" for l in shown if l['form'] == 'do' and l['secs'] > 30]
         check(not trap, f'no do step traps the player: each ends within 30 s ({trap or "all"})')
         # T5 (#270): what each callout names is on screen when it shows (its target found while it was up)
