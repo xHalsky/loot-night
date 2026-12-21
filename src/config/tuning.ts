@@ -1096,7 +1096,7 @@ export const T = {
   ECL_RARE: 1.5,                  // a drop's chance to be rare during it, x this (taken from the commons: every other rarity's chance stays)
   ECL_SWAP: { tease: 1, cuddle: 1, chat: 1 } as Record<string, number>,   // her visits during it never check the screen: a peek becomes one of these (a cuddle only while she's happy)
   // Totality (E3, #536): the Eclipsed. Not a boss (Flee works), one champion; HP and attack as on floor 1, before the floor's growth
-  ECL_HP: 9000, ECL_ATK: 22, ECL_ARMOR: 4, ECL_SPEED: 8,
+  ECL_HP: 20000, ECL_ATK: 40, ECL_ARMOR: 4, ECL_SPEED: 8,
   ECL_SECOND: false,              // a wipe took the Reliquary: a second Eclipsed that night (off, my call)
   RELIC_X: 292,                   // where the Reliquary lands (battle area px)
   // The Ascendant tier (E1, #534): power and stats 1.5x a legendary's of the same floor (RARITY_MULT); every line a top roll, no downside

@@ -24,7 +24,7 @@ export function eclipsedDown(x: number) {
   const n = N();
   n.ecl = { ...n.ecl, fight: false, killed: true, lost: false };
   n.relic = { on: 'floor', x, fl: n.floor, t: 0 };
-  plog('eclipse', { what: 'kill', floor: n.floor, tries: n.ecl.tries ?? 1, clock: Math.floor(n.clock) });
+  plog('eclipse', { what: 'kill', floor: n.floor, tries: n.ecl.tries ?? 1, sec: Math.round(n.threat - (n.ecl.at ?? n.threat)), clock: Math.floor(n.clock) });
   toast('The Eclipsed falls. He leaves a Reliquary.', '#a9dcff');
 }
 /** It lies on the floor: the party stands there until you take it. */

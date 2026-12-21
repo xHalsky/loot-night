@@ -53,7 +53,7 @@ export const BOSSES: EnemyDef[] = [
     meet: 'Boss: The Inquisitor. Shielded. His EXECUTE hits one hero hard.' },
 ];
 /** The Eclipsed (E3, #536): totality's champion, one a night, scaled to the floor he walks on. His big move is the SMASH every fight knows. */
-export const ECLIPSED: EnemyDef = { id: 'eclipsed', name: 'The Eclipsed', hp: T.ECL_HP, atk: T.ECL_ATK, armor: T.ECL_ARMOR, speed: T.ECL_SPEED, sprite: blackKnight, move: 'slam', breaker: true,
+export const ECLIPSED: EnemyDef = { id: 'eclipsed', name: 'The Eclipsed', get hp() { return T.ECL_HP; }, get atk() { return T.ECL_ATK; }, armor: T.ECL_ARMOR, speed: T.ECL_SPEED, sprite: blackKnight, move: 'slam', breaker: true,
   meet: 'The Eclipsed. He came down with the light. His SMASH hits everyone.' };
 export const bossFor = (floor: number, every: number) => BOSSES[(Math.max(1, Math.floor(floor / every)) - 1) % BOSSES.length];
 export const ENEMY_BY_ID: Record<string, EnemyDef> = Object.fromEntries([...ENEMIES, ...BOSSES, TROLL, ECLIPSED].map(e => [e.id, e]));

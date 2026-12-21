@@ -306,7 +306,7 @@ export interface ChatLine { s: 'l' | 'r' | 'sys' | 'photo'; text: string; night:
 export interface PartyBuff { name: string; dmg: number; speed: number; t: number; max: number; icon: string; floor?: boolean; crit?: number; fights?: number; cd?: number; night?: boolean; untilBoss?: boolean }   // fights: lasts this many battles instead of t; night: until dawn; untilBoss: until a boss fight ends; cd: cooldowns down
 
 export interface Night {
-  ecl?: { fight?: boolean; killed?: boolean; lost?: boolean; tries?: number };   // totality tonight (E3, #536): his fight is on, he fell, the Reliquary lost to a wipe
+  ecl?: { fight?: boolean; killed?: boolean; lost?: boolean; tries?: number; at?: number };   // totality tonight (E3, #536): his fight is on, he fell, the Reliquary lost to a wipe
   relic?: { on: 'floor' | 'carried'; x: number; fl: number; t: number };         // the Ascendant Reliquary tonight, not banked yet (t: seconds as it is)
   relicOpen?: boolean;                                                           // its window is up over the town
   dbgAsc?: number;   // the dev panel's Ascendant button: whose weapon came last
