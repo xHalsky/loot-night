@@ -1,8 +1,7 @@
-# STILLS and GIFs for the Knight's cliff (#377, K2 and K3; claude/loot-night-knight-cliff.md §2, §3), the battle canvas (the fight and the
-# skill bar), Wednesday's party, in the playtest build:
-#   hang2 (Dutch hanging on, 2 pips), hang0 (no pips left), kneel (Hixx down, the gold marker), lift_mid (the real mouse clicked him, the ring
-#   half full, Arkbishop's... the helper's group grey), lift_done (Hixx standing). Stills at x2 and x3.
-#   pips_x2.gif: Dutch hanging on, the enemy's real hits breaking both pips, then the one that downs him; lift_x2.gif: the click to standing.
+# STILLS and a GIF for Hanging on (#529, K2 of #377; claude/loot-night-knight-cliff.md §2), the battle canvas (the fight and the skill
+# bar), Wednesday's party, in the playtest build:
+#   hang2 (Dutch hanging on, 2 pips), hang0 (no pips left). Stills at x2 and x3.
+#   pips_x2.gif: Dutch hanging on, the enemy's real hits breaking both pips, then the one that downs him.
 # Checks only that each state is the one drawn. test/shots/kcliff/
 import asyncio, io, base64, os
 from PIL import Image
@@ -35,8 +34,8 @@ async def main():
             await pg.wait_for_timeout(150)
             if await ev("n.phase==='battle' || n.phase==='walk' && n.location==='dungeon'"): break
         await ev("g.heroes.forEach(h=>{h.level=3; h.xp=0}); 0")
-        FIGHT = """(()=>{ n.fallen=null; n.floor=3; n.phase='battle'; n.phaseT=0; n.reserve=[]; n.pack=null; n.floorLoot=[]; n.taunt=0; n.ward=0; n.juice=[]; n.vfx=[]; n.spread=0; n.lift=null; n.liftsLeft=1;
-          g.heroes.forEach(h=>{ h.downed=false; h.hp=L.maxHp(h); h.cd=[0,0,0,0]; h.hang=null; h.hangUsed=false; h.atb=-1e9; });
+        FIGHT = """(()=>{ n.fallen=null; n.floor=3; n.phase='battle'; n.phaseT=0; n.reserve=[]; n.pack=null; n.floorLoot=[]; n.taunt=0; n.ward=0; n.juice=[]; n.vfx=[]; n.spread=0; n.turned=undefined;
+          g.heroes.forEach(h=>{ h.downed=false; h.hp=L.maxHp(h); h.cd=[0,0,0,0]; h.hang=null; h.hangUsed=false; h.hangLow=false; h.atb=-1e9; });
           n.enemies=[Object.assign({uid:Math.floor(Math.random()*1e6), defId:'skeleton', name:'Hollow', hp:9000, maxHp:9000, atk:%s, armor:5, speed:%s, atb:%s, aliveSec:5, stunned:0, boss:false, flash:0, slot:0, acts:0, marks:{}, enter:0, wind:0})]; return 0; })()"""
         async def still(name):
             u = await pg.evaluate("()=>document.getElementById('rpgArea').toDataURL()"); im = img(u); w, h = im.size
@@ -64,24 +63,6 @@ async def main():
         await task
         await ev("n.enemies.forEach(e=>{e.speed=0; e.atb=-1e9}); 0")
         check(await ev("g.heroes[0].downed"), 'pips: the hits broke both pips, then one downed him')
-        # --- the kneeling hero with the gold marker ---
-        await ev(FIGHT % (1, 0, -1e9)); await pg.wait_for_timeout(150)
-        await ev("const r=g.heroes[1]; r.downed=true; r.hp=0; 0"); await pg.wait_for_timeout(900)
-        await still('kneel'); check(await ev("n.liftsLeft===1 && !n.lift && g.heroes[1].downed"), 'kneel: Hixx down, a lift available (the gold marker)')
-        # --- the lift: the real mouse on him ---
-        # the kneeling figure's own hit box (live.js: m.x - 12, 150, 24 x 48 on the 334 x 232 battle grid); his x read off the kneel still's columns
-        r = await pg.evaluate("()=>{const L=window.__lootnight, r=L.tut.targetRect('downedHero','rogue'), s=document.getElementById('stage').getBoundingClientRect(); return r ? [s.left+(r[0]+r[2]/2)/640*s.width, s.top+(r[1]+r[3]/2)/360*s.height] : null}")
-        if r is None:
-            a = await pg.evaluate("()=>{const b=document.getElementById('rpgArea').getBoundingClientRect(); return [b.left,b.top,b.width,b.height]}")
-            r = [a[0] + 88 / 334 * a[2], a[1] + 180 / 232 * a[3]]
-        check(r is not None, f'the kneeling hero has a click target ({r})')
-        if r:
-            task = asyncio.ensure_future(gif('lift', 3400))
-            await pg.wait_for_timeout(300); await pg.mouse.click(*r)
-            await pg.wait_for_timeout(950); await still('lift_mid')
-            check(await ev("!!n.lift && n.lift.down==='rogue'"), f"lift_mid: the lift runs, helper {await ev('n.lift && n.lift.helper')}")
-            await task
-            await still('lift_done'); check(await ev("!g.heroes[1].downed && n.liftsLeft===0"), 'lift_done: Hixx standing, the use spent')
         check(not errs, 'no page errors ' + ' | '.join(errs))
         await b.close()
     print('FAIL' if fails else 'PASS')
