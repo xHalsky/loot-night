@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.386.0 (2026-12-21)
+
+**The Eclipse's dressing** (E5, Fixes #538; spec `claude/loot-night-eclipse.md` §1 and §2; log 2026-12-21). **Paweł decided:** the login announces it from Monday, Sunday's
+login, loading and town are the event's. Non-gameplay: the seeded sims are byte for byte the same.
+- **The login, Monday to Saturday:** a SERVER EVENT plate beside the panel: the small eclipse, "Sunday, 21:30 to 01:00", "One Ascendant weapon.", "6 nights to go" down to
+  "1 night to go". On the first Monday it stands on the left: the phone is on the right.
+- **Sunday's login and loading:** the eclipse in the sky, "TONIGHT 21:30 TO 01:00", an ice bar and its tip.
+- **Sunday's town:** the eclipsed moon, banners at the square's corners and by the great door, lantern strings, the saint under a cloth, and the Reliquary's altar with a white
+  flame before it. The crowd gathers there. With a Reliquary banked the altar is named and a click opens it. The rest of the diorama is untouched.
+- The town chat's five lines, Sunday only, about a third of the turns. The boys' line at 20:00, one a night Monday to Saturday.
+- **My calls, for Paweł's review:** the spec has five lines for six nights and "6 nights" is true only on Monday, so Mike counts twice ("4 nights" on Wednesday, "1 night" on
+  Saturday). Monday's chat has seven bubbles, one more on the login.
+- New: `test/eclipsedress.ts`, `test/scripts/ecl_dress.py`.
+
 ## 0.385.0 (2026-12-21)
 
 **The drop beat, "Baby, wait."** (E4, Fixes #537; spec `claude/loot-night-eclipse.md` §5; log 2026-12-21). **Paweł decided:** as the Reliquary drops
