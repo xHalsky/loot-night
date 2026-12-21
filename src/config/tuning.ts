@@ -867,6 +867,10 @@ export const T = {
   HER_SAY_HOLD_BASE_SEC: 2.5,     // a bubble holds its typing time + this + HER_SAY_HOLD_PER_CHAR_SEC a character, at most HER_SAY_HOLD_MAX_SEC (a line with its own hold, the turn's, keeps it)
   HER_SAY_HOLD_PER_CHAR_SEC: 0.06,
   HER_SAY_HOLD_MAX_SEC: 8,
+  // --- Her lines get time to be read (V1, claude/loot-night-visit-length.md §2): readSec = the typing + BASE + PER_CHAR a character ---
+  HER_READ_BASE_SEC: 1.5,         // a line of hers is on screen at least its typing + this + HER_READ_PER_CHAR_SEC a character (the dev panel has the three)
+  HER_READ_PER_CHAR_SEC: 0.04,
+  VISIT_STAY_MAX_SEC: 5.5,        // a pass or caught visit stays at least readSec(her opening line + her verdict), VISIT_IN_SEC to this
   PROLOGUE_PAD_IN_SEC: 2.5, PROLOGUE_PAD_OUT_SEC: 1.2,   // the FM pad under it fades in at the start and out into the launch
   // --- The prologue: the allowance and the turn (#272; claude/loot-night-prologue.md) ---
   TURN_AT: 21 * 60,               // the first Monday: until this she lets you play (her TV, no visits, requests or Mood changes); then the turn

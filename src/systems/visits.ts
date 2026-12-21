@@ -17,7 +17,7 @@ import { T } from '../config/tuning';
 import { S, N, type VisitKind } from '../core/state';
 import { chance, pick, weighted, rand } from '../core/rng';
 import { addMood, moodZone, moodTxt } from './meters';
-import { toastAs, say } from '../core/fx';
+import { toastAs, say, readSec } from '../core/fx';
 import { DOOR_FIRST } from '../data/doorLines';
 const toast = toastAs('HER');   // feed tag (#49)
 import { sfx, ambience } from '../ui/audio';
@@ -63,7 +63,7 @@ function endVisit() {
   const v = n.visit;
   if (v.stage === 'in') sfx.doorClose();      // she pulls the door shut behind her
   if (v.stage === 'in' && !v.fake) n.lastVisitKind = v.kind;   // no aside on the visit right after a chat visit (0.228.0)
-  v.stage = 'idle'; v.checked = false; v.chat = null; v.quip = null;
+  v.stage = 'idle'; v.checked = false; v.chat = null; v.quip = null; v.minStay = 0; v.inAge = 0;   // V1
   n.cansHidden = false;                       // you pull the cans back out
   afterVisit();
 }
@@ -174,8 +174,10 @@ export function updateVisits(dt: number) {
   if (look !== 1 || v.stage !== 'in') n.q4.asked = look === 0 && !n.turn?.guide;
   if (v.result === 'pass' && n.q4.asked && quipRoll('idle')) startQuip('idle');   // you sat idle in Excel: she asks about it (0.228.0)
   if (!(v.stage === 'in' && herTyping())) v.t -= dt * look;   // her question is typing: her time waits (0.264.0)
+  if (v.stage === 'in') v.inAge = (v.inAge ?? 0) + dt;   // V1: real time, never hurried by Excel's look
   if (v.stage === 'in') { updateIn(dt); if (v.t > 0) return; }
   if (v.t > 0) return;
+  if (v.stage === 'in' && (v.result === 'pass' || v.result === 'caught') && (v.inAge ?? 0) < (v.minStay ?? 0)) return;   // V1: she stays until her lines can be read
   switch (v.stage) {
     case 'far':
       if (v.fake) { v.stage = 'passing'; v.t = 2; } else { v.stage = 'hall'; v.t = HALL; }
@@ -183,7 +185,8 @@ export function updateVisits(dt: number) {
     case 'passing': if (hearsApartment()) toast(pick(FAKEOUT_LINES), '#a999bd'); endVisit(); break;
     case 'hall': v.stage = 'handle'; v.t = HANDLE; sfx.handle(); break;
     case 'handle': v.stage = 'in'; v.t = T.VISIT_IN_SEC; v.checked = false; sfx.door(); n.peekCaught = false;   // peekCaught: view only (0.241.0)
-      if (v.kind === 'peek' && !v.woke && !v.lean && !v.ask) say(doorFirst(v.cause ?? 'own'));   // N4 (#448): her first line names why she came
+      v.inAge = 0; v.minStay = 0; v.heard = '';   // V1
+      if (v.kind === 'peek' && !v.woke && !v.lean && !v.ask) { v.heard = doorFirst(v.cause ?? 'own'); say(v.heard); }   // N4 (#448): her first line names why she came
       break;
     case 'in': leave(); break;
   }
@@ -335,6 +338,7 @@ function check() {
   if (first) { n.turn!.peeked = true; n.turn!.guide = true; }
   const ask = v.sealAsk ? 'seal' : quipRoll('peek') ? 'peek' : null;   // an aside (0.228.0): the seal's, or a peek's on its own roll
   toast(`Clear. Back to the game.${ask ? '' : ' ' + (first ? '"Working hard? Cute."' : line)}`, '#6fcf7f'); sfx.good();
+  stayToRead(ask ? '' : first ? '"Working hard? Cute."' : line);
   if (ask) startQuip(ask);
 }
 
@@ -392,7 +396,7 @@ export function chatAnswer(kind: number, timeout = false) {
   if (k === SWEET) c.good++; else if (k === RUDE) c.bad++;
   const line = applyAnswer(k, 'chat', c.asked);
   c.asked++;
-  c.react = { line: `"${line}"`, t: answerHold(k), end: k === RUDE || c.asked >= T.CHAT_QUESTIONS };
+  c.react = { line: `"${line}"`, t: answerHold(k, line), end: k === RUDE || c.asked >= T.CHAT_QUESTIONS };   // V1: long enough to read
 }
 /** Her reaction is over: the next question, or she goes. */
 function chatNext() {
@@ -431,6 +435,15 @@ export function cuddleDone(score: number | null) {
 
 /** why (the playtest log, H1/H2): missed (never hid), lag (the switch was still running), back (back to the game while she watched),
  *  away (an empty chair). */
+/** V1 (visit-length §2): a pass or a catch stays at least readSec(all she said this visit), VISIT_IN_SEC to VISIT_STAY_MAX_SEC, counted from
+ *  the door's opening in real time (Excel's look never hurries it). A catch later in the visit (switching back) counts from that moment, for
+ *  its own line. */
+function stayToRead(verdict: string) {
+  const v = N().visit, age = v.inAge ?? 0, said = (v.minStay ? '' : v.heard ?? '') + verdict;   // the first verdict of the visit counts her opening too
+  v.heard = (v.heard ?? '') + verdict;
+  v.minStay = Math.max(v.minStay ?? 0, (v.minStay ? age : 0) + Math.min(T.VISIT_STAY_MAX_SEC, Math.max(T.VISIT_IN_SEC, said ? readSec(said) : 0)));
+}
+
 function caught(why: 'missed' | 'lag' | 'back' | 'away' = 'missed') {
   const n = N();
   if (n.visit.safe) {   // the night's first chance (#56): she lets it go, once
@@ -456,7 +469,9 @@ function caught(why: 'missed' | 'lag' | 'back' | 'away' = 'missed') {
   n.scare = T.SCARE_SEC;
   sfx.sting();
   const step = Math.min(n.catches, 3);
-  toast(`CAUGHT! ${pick(PEEK_CAUGHT)}`, '#ff8a80');
+  const line = pick(PEEK_CAUGHT);
+  toast(`CAUGHT! ${line}`, '#ff8a80');
+  stayToRead(line);
   addMood(Math.round(T.CATCH_MOOD[step - 1] * (wearing('fury') ? T.GIFT_FURY_CATCH_MOOD : 1)), 'caught');   // in the Goblin Fury tee she gets it (#91)
   n.guilt = T.GUILT_SEC; toast(`Guilt: party -${Math.round(T.GUILT_DMG * 100)}% damage for ${T.GUILT_SEC} s.`, '#ff8a80');   // every rung (echo)
   if (step === 1) { n.flow = T.FLOW_MIN; toast('Warning: Flow reset.', '#ff8a80'); }

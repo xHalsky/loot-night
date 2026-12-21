@@ -7,7 +7,10 @@ import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { updateVisits, triggerVisitNow, chatAnswer } from '../src/systems/visits';
 import { startLap, updateLap, answer as leanAnswer } from '../src/systems/lap';
-import { SWEET, MEH, RUDE } from '../src/systems/answers';
+import { SWEET, MEH, RUDE, REACTIONS } from '../src/systems/answers';
+import { readSec } from '../src/core/fx';
+/** V1 (visit-length §2): meh, rude and silence hold until their line is read; the longest of them */
+const NEXT = Math.max(T.ANSWER_NEXT_SEC, ...[...REACTIONS.meh, ...REACTIONS.rude, ...REACTIONS.silent].map(l => readSec(l)));
 import { quipAnswer, startQuip } from '../src/systems/asides';
 import { HER_ASKS, PEEK_PASS } from '../src/data/content';
 import { herView, herDialog } from '../src/render/herView';
@@ -40,9 +43,9 @@ chatAnswer(SWEET); ok(n.mood === m + T.ANSWER_SWEET_MOOD, `sweet: Mood +${-T.ANS
 run(T.ANSWER_STAY_SEC - 0.2); ok(n.visit.chat!.asked === 1 && !!n.visit.chat!.react, `sweet: she stays a bit (${T.ANSWER_STAY_SEC} s) before the next question`);
 run(0.3); ok(!n.visit.chat!.react, '...then the next question');
 m = n.mood; chatAnswer(MEH); ok(n.mood === m + T.ANSWER_MEH_MOOD, `meh: Mood +${-T.ANSWER_MEH_MOOD}`);
-run(T.ANSWER_NEXT_SEC + 0.05); ok(!n.visit.chat!.react && n.visit.chat!.asked === 2, `meh: the next question after ${T.ANSWER_NEXT_SEC} s`);
+run(NEXT + 0.05); ok(!n.visit.chat!.react && n.visit.chat!.asked === 2, `meh: the next question once her reaction is read (at most ${NEXT.toFixed(2)} s, V1)`);
 m = n.mood; settle(); run(T.CHAT_ASK_SEC + 0.05); ok(n.mood === m + T.ANSWER_SILENT_MOOD, `silence (her bar ran out): Mood -${T.ANSWER_SILENT_MOOD}, not meh`);
-run(T.ANSWER_NEXT_SEC + 0.05); ok(n.visit.result === 'chatMeh', 'after the third she goes (1 sweet: no Goodwill)');
+run(NEXT + 0.05); ok(n.visit.result === 'chatMeh', 'after the third she goes (1 sweet: no Goodwill)');
 
 // three sweet: Goodwill for the talk
 n = chat(); m = n.mood; const g0 = S.g.goodwill;
@@ -52,18 +55,18 @@ ok(n.mood === m + 3 * T.ANSWER_SWEET_MOOD && S.g.goodwill === g0 + T.GOODWILL_CH
 // one rude ends it, no silence cost after
 n = chat(); m = n.mood;
 chatAnswer(RUDE); ok(n.mood === m + T.ANSWER_RUDE_MOOD, `rude: Mood -${T.ANSWER_RUDE_MOOD}`);
-run(T.ANSWER_NEXT_SEC + 0.05); ok(n.visit.result === 'chatBad' && !n.visit.chat, 'one rude answer ends the chat');
+run(NEXT + 0.05); ok(n.visit.result === 'chatBad' && !n.visit.chat, 'one rude answer ends the chat');
 run(T.CHAT_ASK_SEC * 3); ok(n.mood === m + T.ANSWER_RUDE_MOOD, 'no more questions, so no silence cost');
 ok(n.visit.stage === 'idle', 'she has gone');
 ok(n.apt.lastVisitEnd >= n.threat - 1 / 60 + T.RUDE_DELAY_SEC - 0.5, `rude: her next visit comes ${T.RUDE_DELAY_SEC} s later (the gap counts from the end, pushed back)`);
 // a meh-ended chat: no delay
-n = chat(); for (let k = 0; k < 3; k++) { chatAnswer(MEH); run(T.ANSWER_NEXT_SEC + 0.05); } run(0.1);
+n = chat(); for (let k = 0; k < 3; k++) { chatAnswer(MEH); run(NEXT + 0.05); } run(0.1);
 ok(n.visit.stage === 'idle' && Math.abs(n.apt.lastVisitEnd - n.threat) < 0.5, 'a meh chat: her next visit on the usual gap');
 
 // the headset: no instant end; muffled, each question left unanswered is silence
 n = night(); n.headset = true; m = n.mood; triggerVisitNow('chat'); toIn();
 ok(n.visit.result === 'chat' && !!n.visit.chat, 'the headset on: the chat goes on (no instant "Are you even listening?")');
-run(3 * (T.CHAT_ASK_SEC + T.ANSWER_NEXT_SEC) + 0.5);
+run(3 * (T.CHAT_ASK_SEC + NEXT) + 0.5);
 ok(n.mood === m + 3 * T.ANSWER_SILENT_MOOD, `three silences: Mood -${3 * T.ANSWER_SILENT_MOOD} (the worst case)`);
 
 // switching to the game during her sweet stay is a catch: the stay costs screen time
@@ -95,10 +98,10 @@ n = peek(2, false); ok(n.visit.result === 'pass' && !n.visit.quip, 'a believed p
 n = peek(2); ok(n.visit.result === 'quip' && HER_ASKS[n.visit.quip!.ask].ctx === 'peek', 'a believed peek, the roll hit: she asks (from the peek pool)');
 m = n.mood; quipAnswer(SWEET); ok(n.mood === m + T.ANSWER_SWEET_MOOD, 'aside, sweet: the table');
 run(T.ANSWER_STAY_SEC - 0.2); ok(n.visit.stage === 'in', 'aside, sweet: she stays a bit'); run(0.5); ok(n.visit.stage === 'idle', '...then goes');
-n = peek(2); m = n.mood; quipAnswer(MEH); run(T.ANSWER_NEXT_SEC + 0.1); ok(n.mood === m + T.ANSWER_MEH_MOOD && n.visit.stage === 'idle', 'aside, meh: she leaves');
-n = peek(2); m = n.mood; quipAnswer(RUDE); run(T.ANSWER_NEXT_SEC + 0.1);
+n = peek(2); m = n.mood; quipAnswer(MEH); run(NEXT + 0.1); ok(n.mood === m + T.ANSWER_MEH_MOOD && n.visit.stage === 'idle', 'aside, meh: she leaves');
+n = peek(2); m = n.mood; quipAnswer(RUDE); run(NEXT + 0.1);
 ok(n.mood === m + T.ANSWER_RUDE_MOOD && n.visit.stage === 'idle' && n.apt.lastVisitEnd > n.threat + T.RUDE_DELAY_SEC - 1, `aside, rude: she leaves and her next visit is ${T.RUDE_DELAY_SEC} s later`);
-n = peek(2); m = n.mood; settle(); run(T.QUIP_SEC + T.ANSWER_NEXT_SEC + 0.2); ok(n.mood === m + T.ANSWER_SILENT_MOOD && n.visit.stage === 'idle', 'aside, silence: the table, then she leaves');
+n = peek(2); m = n.mood; settle(); run(T.QUIP_SEC + NEXT + 0.2); ok(n.mood === m + T.ANSWER_SILENT_MOOD && n.visit.stage === 'idle', 'aside, silence: the table, then she leaves');
 n = peek(2); n.monitor = 'rpg'; run(0.05); ok(['caught', 'forgiven'].includes(n.visit.result), 'the game on screen while she asks: caught');
 // the headset: no pills, "...?"
 n = peek(2); n.headset = true; const hv = hvw() as unknown as { win?: { line?: string; pills?: unknown[]; hint?: string } };
@@ -123,7 +126,7 @@ ok(n.visit.quip?.ctx === 'seal' && n.mood === m + T.SEAL_SEEN_MOOD + T.PEEK_PASS
 n = night(4); n.monitor = 'rpg'; n.mood = 10; n.apt.forceKind = 'night'; TT.QUIP_CHANCE = 0; triggerVisitNow('night'); toIn();
 ok(n.visit.quip?.ctx === 'walkby', 'the good-night walk-by always asks (the walk-by pool)');
 run(1); ok(n.visit.result === 'quip', 'the game on screen during the walk-by: no catch');
-quipAnswer(MEH); run(1); ok(n.visit.stage === 'idle', 'answered from the game: she goes to bed');
+quipAnswer(MEH); run(NEXT + 0.1); ok(n.visit.stage === 'idle', 'answered from the game: she goes to bed');
 ok(!PEEK_PASS.some(l => /tea/i.test(l)), '"Want tea? No? Okay." is out of the peek pass lines (it is in the pool)');
 TT.QUIP_CHANCE = 0.2;
 

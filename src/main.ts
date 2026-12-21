@@ -246,7 +246,7 @@ function setHtml(id: string, html: string) {
   if (cache.get(id) === html) return;
   cache.set(id, html);
   el(id).innerHTML = html;
-  if (id.startsWith('dbg')) { if (id === 'dbgBody') { filterSfx(); syncLeanGain(); syncTrickTiers(); syncRushMult(); } return; }   // The dev panel is plain text in the system font
+  if (id.startsWith('dbg')) { if (id === 'dbgBody') { filterSfx(); syncLeanGain(); syncTrickTiers(); syncRushMult(); syncReadTime(); } return; }   // The dev panel is plain text in the system font
   atlasize(el(id), 'tiny');   // #247: the browser draws no text; each word is a canvas cut from the atlas
 }
 
@@ -2645,6 +2645,16 @@ if (import.meta.env.DEV) document.addEventListener('input', ev => {
   if (m) { const k = Number(m[1]), TT = T.TRICK_TIERS, lo = k ? TT[k - 1] + 100 : 100, hi = k < 3 ? TT[k + 1] - 100 : 60000; TT[k] = Math.max(lo, Math.min(hi, Number(t.value))); syncTrickTiers(); }
 });
 document.addEventListener('input', ev => { const t = ev.target as HTMLInputElement; if (t.id === 'dbgRushMult') { setRushAttackMult(Number(t.value)); syncRushMult(); } if (t.id === 'dbgRushBoss') setRushOnBosses((t as HTMLInputElement).checked); });   // F2: the rush's attack speed, live
+/** The dev panel's reading-time sliders (V1, visit-length §2): T's three numbers, live until a reload. */
+const READ_KEYS = { dbgHerReadBase: 'HER_READ_BASE_SEC', dbgHerReadChar: 'HER_READ_PER_CHAR_SEC', dbgVisitStayMax: 'VISIT_STAY_MAX_SEC' } as const;
+document.addEventListener('input', ev => { const t = ev.target as HTMLInputElement, k = READ_KEYS[t.id as keyof typeof READ_KEYS]; if (k) { (T as Record<string, unknown>)[k] = Number(t.value); syncReadTime(); } });
+function syncReadTime() {
+  for (const [id, k] of Object.entries(READ_KEYS)) {
+    const s = document.getElementById(id) as HTMLInputElement | null; if (!s) continue;
+    if (document.activeElement !== s) s.value = String(T[k]);
+    const v = document.getElementById(id + 'V'); if (v) v.textContent = T[k] + ' s';
+  }
+}
 /** The dev panel's rush slider (F2): its value and label. */
 function syncRushMult() {
   const s = document.getElementById('dbgRushMult') as HTMLInputElement | null; if (!s) return;

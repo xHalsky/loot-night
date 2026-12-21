@@ -130,6 +130,7 @@ export interface FloorRoom { t: RoomType; gap?: number; done?: boolean }
 export interface VisitState {
   stage: VisitStage; t: number; nextAt: number; fake: boolean; checked: boolean; result: string; from?: string; lean?: boolean;
   safe?: boolean;   // the night's first chance (the week, #56): a catch on it is let go
+  inAge?: number; minStay?: number; heard?: string;   // V1: real seconds since the door opened, the stay her lines need (from the door's opening), what she said this visit
   woke?: boolean;   // she got up because you woke her (her wake-up keeps its own opening, N4)
   cause?: 'soon' | 'full' | 'own' | 'spotted';   // why she came (the Noise rework, #445): past the mark, full, or her own visit (a peek's first line names it, N4); spotted: she saw you peeking (H4)
   bed?: boolean; looked?: number; gw?: number; esc?: boolean;   // the tease (#85): come to bed (#89), seconds you looked, Goodwill it paid, escalated

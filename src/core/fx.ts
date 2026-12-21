@@ -15,6 +15,12 @@ export function herWords(text: string): { said: string; rest: string } {
 }
 /** How long her bubble is up (her voice on the desk, 0.264.0): the typing, then 2.5 s and 0.06 s a character to read it, at most 8 s. */
 export const sayHold = (text: string) => Math.min(T.HER_SAY_HOLD_MAX_SEC, text.length / T.HER_SAY_CPS + T.HER_SAY_HOLD_BASE_SEC + T.HER_SAY_HOLD_PER_CHAR_SEC * text.length);
+/** How long a line of hers needs on screen to be read (V1, visit-length §2): its typing, then HER_READ_BASE_SEC and
+ *  HER_READ_PER_CHAR_SEC a character. Quotes don't count. */
+export function readSec(text: string): number {
+  const c = text.replace(/["“”]/g, '').trim().length;
+  return c / T.HER_SAY_CPS + T.HER_READ_BASE_SEC + T.HER_READ_PER_CHAR_SEC * c;
+}
 /** She says it: a speech bubble from behind the door on her panel (#139), one at a time, each long enough to read. */
 export function say(text: string, hold?: number) {
   const n = S.g.night; if (!n) return;

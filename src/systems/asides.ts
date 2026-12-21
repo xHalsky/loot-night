@@ -54,7 +54,8 @@ export function quipAnswer(kind: number, timeout = false) {
   const n = N(), v = n.visit, q = v.quip;
   if (v.result !== 'quip' || !q || q.react) return;
   const k = (timeout ? SILENT : kind) as AnswerKind, ask = HER_ASKS[q.ask], promise = k === SWEET && !!ask.promise;
-  q.react = { line: `"${applyAnswer(k, 'aside', n.quips ?? 0, promise)}"`, t: answerHold(k), k };
+  const said = applyAnswer(k, 'aside', n.quips ?? 0, promise);
+  q.react = { line: `"${said}"`, t: answerHold(k, said), k };   // V1: long enough to read
   if (promise) makePromise(ask.promise!);   // a debt she comes back to collect (§4, 0.229.0)
 }
 
