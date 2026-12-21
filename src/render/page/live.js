@@ -555,6 +555,11 @@ function liveBattleArea(ctx, vm, t) {
       });
       vm.party.forEach((m, n) => { if (m.fade > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.V[i] *= 1 - m.fade; F.G[i] *= 1 - 0.6 * m.fade; } });   // stepping into the door's dark (#178)
       vm.party.forEach((m, n) => { if (m.eqFlash) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { F.M[i] = M_LOOT; F.V[i] = Math.max(F.V[i], 0.85); } });   // an upgrade put on (#303): 2 frames of gold
+      vm.party.forEach((m, n) => {   // K2 (#377): hanging on, a crimson edge round his figure
+        if (m.hang == null || m.down) return;
+        const id = n + 1;
+        for (let i = W; i < W * H - W; i++) if (F.T[i] === id && (F.T[i - 1] !== id || F.T[i + 1] !== id || F.T[i - W] !== id || F.T[i + W] !== id)) { F.M[i] = M_DANGER; F.V[i] = Math.max(F.V[i], 0.86); }
+      });
       vm.party.forEach((m, n) => {   // #192: hit, he flashes crimson; casting, he flares
         if (m.hurt > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1 && !F.E[i]) { if (m.hurt > 0.75) { F.M[i] = M_DANGER; F.V[i] = Math.max(F.V[i], 0.75); } else F.V[i] = Math.min(1, F.V[i] + 0.3 * m.hurt); }
         if (m.heal > 0) for (let i = 0; i < W * H; i++) if (F.T[i] === n + 1) { if (m.heal > 0.55) { F.M[i] = M_MOSS; F.V[i] = Math.max(F.V[i], 0.92); F.G[i] = Math.min(1, F.G[i] + 0.6); } else F.V[i] = Math.min(1, F.V[i] + 0.4 * m.heal); }   // healed: a flash of green-white (#193)

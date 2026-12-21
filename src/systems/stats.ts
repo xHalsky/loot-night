@@ -34,6 +34,7 @@ export function heroStats(h: Hero, gearOverride?: Partial<Record<string, Item | 
   out.hp *= 1 + HP_PCT[S.g.furniture.inn ?? 0];
   out.hp = Math.round(out.hp); out.atk = Math.round(out.atk * 10) / 10;
   out.speed = Math.max(1, out.speed);
+  if (h.hang && !gearOverride) out.atk = Math.round(out.atk * T.HANG_OUT_MULT * 10) / 10;   // K2 (#377): hanging on, 30% less (a gear comparison sees his own stats)
   return out;
 }
 

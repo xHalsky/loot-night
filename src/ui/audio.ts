@@ -759,6 +759,9 @@ export const sfx = {
     if (crit) { rpg('rpg_crit', { pan: PAN_FOE, jitter: 0.04 }, 0.06); duck('crit'); }
   },
   /** An enemy's blow on a hero: steel on mail, a bite (Ironwings, Cherubs), a hex (the Confessor). */
+  /** K2 (#377): a hero starts hanging on (one low heartbeat) / a pip breaks (a quieter beat). The AOJ chain, not looping. */
+  hangOn() { rpg('rpg_hang_on', { pan: PAN_PARTY }, 0.2); },
+  hangPip() { rpg('rpg_hang_pip', { pan: PAN_PARTY }, 0.08); },
   hurt(kind: 'hurt' | 'bite' | 'hex') { rpg('rpg_' + kind, { pan: PAN_PARTY, jitter: 0.05 }, 0.06) || tone(160, 0.06, 'square', 0.06, 0, 90); },
   /** A miss: Smoke Bomb, a dodge, a drowsy swing. */
   whiff(party = true) { rpg('rpg_whiff', { pan: party ? PAN_PARTY : PAN_FOE }, 0.08); },

@@ -1240,6 +1240,24 @@ def register(cue, write, kenney):
         m.add(D.lp(grit(0.03, 0.008, 300, 2000, 900), 1800), 0.0, 0.25)
         out('rpg_down_tick', m, drive=0.6, wet=0.06, decay=0.6)
 
+    @cue('rpg_hang_on')
+    def _hang_on():
+        """Hanging on (#377, K2): one low heartbeat, lub-dub, when a hero stays in at 1 HP. Not looping."""
+        D.seed(23670)
+        m = Mix()
+        m.add(thunk(62, 0.16, 0.012), 0.0, 1.0)
+        m.add(thunk(54, 0.18, 0.012), 0.21, 0.8)
+        out('rpg_hang_on', m, drive=0.5, wet=0.08, decay=0.6)
+
+    @cue('rpg_hang_pip')
+    def _hang_pip():
+        """A pip breaks while he hangs on (#377, K2): a quieter beat with a small dry crack on it."""
+        D.seed(23675)
+        m = Mix()
+        m.add(thunk(66, 0.12, 0.01), 0.0, 0.55)
+        m.add(D.lp(grit(0.025, 0.004, 1800, 6000, 3000), 6500), 0.0, 0.22)
+        out('rpg_hang_pip', m, drive=0.5, wet=0.05, decay=0.5)
+
     @cue('rpg_relight')
     def _relight():
         """A hero back on his feet (#235): his skills light again along the bar, a small rising glint and a soft bell."""

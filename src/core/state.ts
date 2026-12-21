@@ -37,6 +37,7 @@ export type HeroId = 'knight' | 'rogue' | 'mage' | 'healer';
 export interface Hero {
   id: HeroId; name: string; role: string; level: number; xp: number;
   hp: number; downed: boolean; atb: number;   // atb: progress to the next auto attack, 0..100 (real time, #52)
+  hang?: { pips: number; at: number } | null; hangUsed?: boolean; hangLow?: boolean;   // K2 (#377): Hanging on (pips left, the night's threat clock at entry); hangUsed: a save spent on him this encounter (Hanging on or Two Hands, R2); hangLow: the charge spent till he's healed to HANG_EXIT_FRAC
   gear: Partial<Record<Slot, Item>>;
   cd: number[];          // seconds left per ability slot (auto, skill 1, skill 2, the ultimate)
   ult: number;           // the ultimate's charge, 0..1 (fills during fights, #52)
@@ -97,7 +98,9 @@ export interface Vfx { kind: VfxKind; x: number; y: number; x2: number; y2: numb
 /** A moment the screen answers (#192): a blow landing (its flash, knock, sparks), a hero hit, a skill cast (the slot,
  *  the hero's flare, its name over him), an ultimate. Drawn only: the shake and the hit-stop are the renderer's.
  *  power: 1 a blow, 1.6 a skill's, 2 a crit, 3 an ultimate. Seeded without the game's RNG (sims stay the same). */
-export interface Juice { noIcon?: boolean; kind: 'hit' | 'crit' | 'hurt' | 'cast' | 'ult' | 'heal' | 'stab' | 'exec' | 'heavy';
+export interface Juice { noIcon?: boolean; kind: 'hit' | 'crit' | 'hurt' | 'cast' | 'ult' | 'heal' | 'stab' | 'exec' | 'heavy' | 'pip';
+  /** 'pip' (#377, K2): a hero starts hanging on (enter) or a pip breaks; the pips left. View only. */
+  pips?: number; enter?: boolean;
   /** 'heavy' (#375): a heavy move landed on this hero: his id (Hook and Shove reorder), his HP share before it, a party-wide hit, the answer that softened it, no damage (Hook, Shove). View only. */
   hid?: string; hp0?: number; wide?: boolean; answered?: 'taunt' | 'ward'; nodmg?: boolean; x: number; y: number; t: number; dur: number; power: number; seed: number; fx?: VfxKind; hero?: number; slot?: number; label?: string; color?: string }
 

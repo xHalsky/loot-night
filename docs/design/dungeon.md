@@ -74,7 +74,7 @@ stands), and while it's up he takes `TAUNT_DR` (20%) less from their normal hits
 EXECUTE keeps its own share, `BOSS_SLAM_TAUNT_PCT`; it stacks with Hold the Line's armour). Rejected: a reduction of
 40% or more (it made floors 1 to 4 much easier for a player who uses Taunt). Otherwise melee hits the front living hero (70%) or the next, the Confessor hits positions 3 and 4, the flyers (Ironwings and Vigils) hit anyone
 (positions: the marching order below). **They spread after a fall** (K1 #528, of #377; Paweł 2026-12-20, `claude/loot-night-knight-cliff.md` §1, §R1):
-for `SPREAD_SEC` (4 s) after any hero is downed, a normal melee hit picks among all the living heroes with equal
+for `SPREAD_SEC` (4 s) after any hero is downed or starts Hanging on (below), a normal melee hit picks among all the living heroes with equal
 weight instead of 70/30 on the front two; a second fall restarts the window, it never stacks. Taunt still wins (it is checked first);
 the casters and the flyers keep their own picks; the five heavy moves (Smash, EXECUTE, the Abbot's hit, Shove, Hook) never spread.
 The party sees nothing new: it just doesn't fall like dominoes. Kept as a switch: `SPREAD_FIRST_TWO` (the window picks 50/50 on the front
@@ -629,6 +629,24 @@ the grace line (`GRACE_LINE`, Paweł's: "Nothing lost until the Gaoler falls.", 
 
 **Downed and wipe.** At 0 HP a hero is downed and stops attacking. Downed heroes return at 30% when the floor ends,
 or via a Phoenix Feather from the bag (50%), or Miracle. His zone bonus is off (his zone mark goes grey).
+
+**Hanging on** (K2 #529, of #377; Paweł 2026-12-20 and 2026-12-21 17:25, `claude/loot-night-knight-cliff.md` §2, §R2; `hurtHero` in
+`systems/battle.ts`). The first time in an encounter that a normal enemy hit would take a hero to 0 HP, he stays at `HANG_HP` (1) with
+`HANG_HITS` (2) pips, whatever the overkill. While he hangs on a normal hit takes no HP: it breaks a pip; a hit with no pips left downs him.
+He deals and heals `HANG_OUT_MULT` (30% less). Healed to `HANG_EXIT_FRAC` (25%) he is out: no pips, no penalty, the charge spent for the
+encounter. The five heavy moves skip it: they down him outright and don't spend the charge. Revive and the Phoenix Feather work only on a
+downed hero, as before. **One save a hero a fight** (§R2): Two Hands (the run card) and Hanging on never both save the same hero in one
+encounter; whichever fires first spends both. **The charge comes back only at 25%** (§R2): a hero who starts an encounter under
+`HANG_EXIT_FRAC` (or downed) has no fresh charge until a heal takes him to 25%, in that fight or a later one (without it, a hero who ends a
+fight at 1 HP would start the next with a free save). Kept for its drama: the hero visibly hangs on before he falls. Look (placeholder,
+Paweł redraws): one crimson pip per hit left on his portrait, a broken pip an empty socket with a moon crack, the rim pulsing crimson
+(faster at none left); a crimson edge round his figure; "HANGING ON" over him; a low heartbeat as he enters it and a quieter one per pip
+(`rpg_hang_on`, `rpg_hang_pip`, the AOJ chain). The portrait's tooltip: "Hanging on / He can take {n} more hits." (or "The next hit downs
+him."), "He deals and heals 30% less until he's healed.", "A hit that would down him leaves him hanging on. Once a fight."
+Measured (§R5): the no-skill bot (seeds 1 to 24, Monday to Wednesday) clears 9% after the first fall without it and 6% with it, wipes
+2.69 and 2.54 a night: under the spec's real cost (5 points, or 10% more wipes), so it stays. The reading time (the first Hanging on or
+fall to the second fall) goes from about 3 s to 6 to 9 s. **Cut** (§R3): help him up (K3, #530), a click lifting a kneeling hero, failed its
+own free-save test. Rejected (2026-12-20): a chance per hit to finish him, seconds where he can't be downed.
 
 **A downed hero is unmistakable** (#235, 0.158.0; Paweł's playtests: a downed group read as a skill on cooldown or
 blocked, so he pressed dead Hixx's skills; he watches the cooldowns, not the battlefield, so he missed the death; and

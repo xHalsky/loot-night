@@ -3,6 +3,32 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.379.0 (2026-12-21)
+
+**Hanging on** (K2, #529, of #377; spec `claude/loot-night-knight-cliff.md` §2 and §R2; log 2026-12-21). **Paweł decided:** a last-breath
+state as a hit count shown as pips (2026-12-20 19:22); keep it, with two rules, unless the no-skill check shows a real cost (2026-12-21 17:25).
+- The first normal hit in an encounter that would down a hero leaves him at 1 HP with 2 pips; each normal hit breaks a pip instead of taking
+  HP; with none left the next downs him. 30% less damage and healing while he hangs on; healed to 25% he's out, the charge spent. The heavy
+  moves skip it. It also opens K1's spread window.
+- **One save a hero a fight:** Two Hands (the run card) and Hanging on never both save the same hero in one encounter; the first to fire
+  spends both. **The charge back only at 25%:** a hero who starts an encounter under 25% (or downed) gets no fresh charge until a heal takes
+  him there.
+- The look (placeholder): crimson pips on his portrait (a broken one an empty socket with a moon crack), the rim pulsing crimson, faster at
+  none left; a crimson edge round his figure; "HANGING ON" over him; a low heartbeat as he enters it, a quieter one per pip (`rpg_hang_on`,
+  `rpg_hang_pip`, baked in `tools/sfx/aoj_sfx.py`). The portrait's tooltip in the spec's words.
+- **The no-skill check (§R5; decides Hanging on):** no-skill, seeds 1 to 24, Monday to Wednesday: cleared after the first fall 9% with K1
+  alone, 6% with Hanging on (3 points lower); wipes 2.69 and 2.54 a night (6% fewer). Under the real cost (5 points, or 10% more wipes): it
+  stays.
+- Measured (the three bots, K1 then K1 + K2; good / greedy / no-skill): cleared after the first fall 16 / 13 / 18% then 19 / 15 / 10%; wipes
+  a night 1.28 / 1.89 / 2.33 then 1.28 / 1.83 / 2.50; Dutch first down without Taunt 69 / 67 / 47% then 50 / 50 / 40%; **the reading time**
+  (the first Hanging on or fall to the second fall, median) 4.0 / 3.6 / 3.3 s then 8.8 / 9.0 / 6.0 s. Hanging on lasts 2.0 s on average
+  (median 1.5 s); about half end downed, a third healed out.
+- The Bellringer by Thursday (good, seeds 1 to 18): 5 of 18 with K1, 5 of 18 with Hanging on too (7 of 18 at 0.377.0). No drop for this piece.
+- Seeded sims against 0.378.0: 0 of 12 the same; summed, the good bot's depth 28 to 32, stars 18 to 18, wipes 13 to 13, Souls 1133 to 915;
+  the idle bot's caught 13 to 17, stars 4 to 2 (idle seed 1 Monday 1 to 3 catches).
+- **Cut** (§R3): help him up (K3, #530, closed as not planned): it failed its own free-save test.
+- Tests: `test/kcliff.ts` adds Hanging on and both rules; `test/scripts/kcliff_stills.py` (2 pips, none, a GIF of real hits breaking both).
+
 ## 0.378.0 (2026-12-21)
 
 **Enemies spread their hits after a fall** (K1, #528, of #377; spec `claude/loot-night-knight-cliff.md` §1 and §R1; log 2026-12-21).
