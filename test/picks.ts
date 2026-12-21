@@ -295,7 +295,7 @@ const alive = () => N().enemies.filter(e => e.hp > 0);
   big(); rp().taken = []; give('twoHands'); N().saved = false; kn.hp = 5; kn.downed = false;
   { const e = front(); e.atk = 9999; e.atb = 100; e.wind = 0; e.defId = 'skel'; N().taunt = 1; updateBattle(1 / 600); e.atb = -1e9;
     ok(!kn.downed && kn.hp > 1 && N().saved, `Two Hands: Dutch would have gone down: he stays up, healed to ${kn.hp}`);
-    e.atb = 100; kn.hp = 5; updateBattle(1 / 600); e.atb = -1e9; ok(kn.downed, '...once a fight: the next one downs him'); N().taunt = 0; kn.downed = false; kn.hp = maxHp(kn); }
+    e.atb = 100; kn.hp = 5; kn.hangUsed = true; updateBattle(1 / 600); e.atb = -1e9; ok(kn.downed, '...once a fight: the next one downs him (his Hanging on spent, #377 K2)'); kn.hangUsed = false; N().taunt = 0; kn.downed = false; kn.hp = maxHp(kn); }
   // Kindling: Fire's targets take more for a while
   big(); give('kindling'); mg.cd[1] = 0; queueAbility(S.g.heroes.indexOf(mg), 1);
   ok(N().enemies.filter(e => e.hp > 0).every(e => e.kindle === T.RP_KINDLING_SEC), 'Kindling: every enemy Fire hit is kindled');
