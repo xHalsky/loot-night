@@ -97,6 +97,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/tutmonday.py        # a whole Monday with the steps on, doing what each asks (real clicks, keys and the mouse's lean): the order, no trap, every target on screen
     npx tsx test/goodnight.ts        # Monday's bedtime and goodnight (O4, #460): bed at 00:00, "night night" and the duvet selfie when Mood is not red, "night" alone when it is, once, the selfie kept past 60 s, asleep is quiet before Noise, the phone shows her chat only
     npx tsx test/phone.ts            # the phone: night script, one demand at a time, speaker, Do Not Disturb, payouts
+    npx tsx test/readtime.ts         # her lines get time to be read (V1, #520): readSec, a pass or caught visit stays for her opening and verdict even with Excel busy, her reactions
+    EXCELSEC=1 npx tsx test/sim.ts good  # the sim's JSON also has excelSec, the seconds with Excel up (V1)
     npx tsx test/answers.ts          # her answers (#323 on): the one answer table in a chat, an aside, the lean-in; rude ends a chat; the delay; the headset; the asides' caps; promises; the week's counts
     npx tsx test/badge.ts            # the "!" on a portrait = the bag holds an upgrade for him, the bag's ▲ test; a seeded run of gear changes (B3, 0.250.0)
     npx tsx test/classdim.ts         # the bag's class dim (#435): dimmed exactly when the red ring shows on hover, every hero and item kind, one shared test

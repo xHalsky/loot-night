@@ -3,6 +3,29 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.372.0 (2026-12-21)
+
+**V1: her lines get time to be read** (#520; spec `claude/loot-night-visit-length.md` §1 to §2). **Paweł decided** (2026-12-20): he can't read
+her lines in the time she is at the door. A gameplay change: one reading-time floor on her visit and her reactions.
+
+- **The formula:** `readSec(text)` = its typing (`HER_SAY_CPS` 30) + `HER_READ_BASE_SEC` 1.5 + `HER_READ_PER_CHAR_SEC` 0.04 a character.
+- **A pass or caught visit** stays at least `readSec(her opening line + her verdict)`, from `VISIT_IN_SEC` 2.5 to `VISIT_STAY_MAX_SEC` 5.5,
+  in real seconds from the door's opening: looking busy in Excel (her timer x1.5) no longer cuts it short. A catch later in the visit
+  (switching back) stays for its own line from that moment (my call).
+- **Her reactions** (a chat at the door, an aside): meh, rude and silence hold at least `readSec` of her line ("Mhm." 0.6 s to 1.8 s, "Fine.
+  I'll leave you alone." 0.6 to 3.5 s). Sweet keeps `ANSWER_STAY_SEC`; the lap sit keeps its own.
+- **Dev panel:** the three numbers as sliders, until a reload.
+- **Step 0, verified by reading:** her opening bubble outlives the visit (it was never cleared); the pass line is a second bubble queued
+  behind it, so before V1 it showed only after she had gone; Excel's look shortened her stay; nothing on the first Monday is tied to the
+  2.5 s (the guided visit never hurries; "She's gone" comes when she goes).
+- **Sims** (good and idle, seeds 1 to 3, the 3-night run; before 0.371.0): visits 46 to 43, catches 14 to 14 (all "missed", none from
+  switching back), seconds in Excel 194 to 208 (good bot, +7%), depth 41 to 43, stars 22 to 21. One night's catches rose more than 20%:
+  the idle bot seed 3's Monday, 2 to 3 (the idle bot never hides; the longer stays move her later visits). Not tuned.
+- **Flag (not changed):** the snack run's take window (`SNACK_TAKE_SEC` 3 s) starts at her arrival, so a 40-character line leaves about
+  1.7 s to act.
+- **Tests:** `test/readtime.ts` new (the formula, every door line with every pass line while Excel is busy, a catch, her longest
+  reactions); `test/answers.ts` waits for her reactions to be read. `test/sim.ts` reports `excelSec` with `EXCELSEC=1`.
+
 ## 0.371.0 (2026-12-21)
 
 **Her mood word matches on her panel and the end screen** (Fixes #519). **Paweł decided** (2026-12-21): the two match. Her panel's pill now
