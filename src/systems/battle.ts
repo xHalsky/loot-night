@@ -132,6 +132,7 @@ export function spawnBattle(floor: number, boss: boolean, elite: boolean) {
   while (defs.length < size) defs.push(pick(pool));
   n.enemies = []; n.reserve = [];
   packHoldStart(floor, boss);   // P1 (#525): Monday's first pack holds its drops
+  n.spread = 0;   // K1 (#377): a new encounter, no spread
   BATTLE_STATS.fights++;
   for (const d of defs) {
     const slot = freeSlot(d);
@@ -169,7 +170,7 @@ export { BOSSES };
 export function spawnCurioFight(def: EnemyDef) {
   S.g.heroes.forEach(h => { h.strike = undefined; });
   const n = N();
-  n.enemies = [makeEnemy(def, n.floor, n.floorMap === 'elite', MID_SLOT)]; n.reserve = [];
+  n.enemies = [makeEnemy(def, n.floor, n.floorMap === 'elite', MID_SLOT)]; n.reserve = []; n.spread = 0;
   if (isAway()) autopilotPull();
 }
 
@@ -596,6 +597,8 @@ function enemyAct(e: Enemy) {
   for (let k = 0; k < hits; k++) attackHero(e, e.atk);
 }
 
+/** The Abbot's blows (the troll curio's mini-boss) count with the heavy moves (knight-cliff §1): no spread, no Hanging on (#377). */
+const heavyHit = (e: Enemy) => e.defId === 'troll';
 /** One enemy hit on a hero. Taunt overrides everything (everything hits the Knight); melee hits the front position (70%)
  *  or the next; casters hit positions 3 and 4; fliers hit anyone (#52, 1.6: positions are the marching order). */
 function attackHero(e: Enemy, atk: number) {
@@ -605,11 +608,13 @@ function attackHero(e: Enemy, atk: number) {
   if (!alive.length) return;
   let target: Hero;
   const role = roleOf(e), knight = heroById('knight');
+  const spread = (n.spread ?? 0) > 0 && !heavyHit(e);   // K1 (#377): after a fall the melee hits spread (never the Abbot's)
+  const melee = (xs: Hero[]) => spread ? pick(T.SPREAD_FIRST_TWO ? xs.slice(0, 2) : xs) : xs[chance(0.7) || xs.length < 2 ? 0 : 1];
   if (n.taunt > 0 && knight && !knight.downed) target = knight;
-  else if (n.smoke > 0 && rule('rogue', 'vanish') && alive.some(h => h.id !== 'rogue') && role !== 'healer' && e.defId !== 'bat') { const vis = alive.filter(h => h.id !== 'rogue'); target = vis[chance(0.7) || vis.length < 2 ? 0 : 1]; }   // Vanish
+  else if (n.smoke > 0 && rule('rogue', 'vanish') && alive.some(h => h.id !== 'rogue') && role !== 'healer' && e.defId !== 'bat') { const vis = alive.filter(h => h.id !== 'rogue'); target = melee(vis); }   // Vanish
   else if (role === 'healer') { const back = alive.filter(h => S.g.heroes.indexOf(h) >= 2); target = pick(back.length ? back : alive); }
   else if (e.defId === 'bat') target = pick(alive);
-  else target = alive[chance(0.7) || alive.length < 2 ? 0 : 1];
+  else target = melee(alive);
   if (n.smoke > 0 && rule('rogue', 'vanish') && target.id === 'rogue') { const vis = alive.filter(h => h.id !== 'rogue'); if (vis.length) target = pick(vis); }
   if (heroFx(target, 'dodge') > 0 && chance(heroFx(target, 'dodge'))) { floatText(heroCenter(S.g.heroes.indexOf(target)).x + rand(-6, 6), heroNumY, 'dodge', '#a999bd'); sfx.whiff(); return; }   // Shadow
   if (n.smoke > 0 && chance(T.SMOKE_MISS)) { floatText(heroCenter(S.g.heroes.indexOf(target)).x + rand(-6, 6), heroNumY, 'miss', '#a999bd'); sfx.whiff(); return; }   // Smoke Bomb
@@ -647,7 +652,7 @@ function hurtHero(h: Hero, dmg: number) {
     floatText(heroCenter(i).x, heroNumY - 8, 'SAVED', '#6fcf7f'); sfx.healOne();
     healHero(h, (heroStats(pr).atk * 1.6 + 8) * healPow(pr)); return;
   }
-  if (h.hp <= 0) { ctx.down.push(h.id); plog('down', { hero: h.id, k: ctx.down.length, by: ctx.lastBy, move: ctx.lastMove }); h.hp = 0; h.downed = true; h.queued = null; toast(`${heroLabel(h.id)} is down!`, '#ff8a80'); heroFell(h); boysNoteDown(); }   // his own cry, his group dying on the bar (#235)
+  if (h.hp <= 0) { N().spread = T.SPREAD_SEC; ctx.down.push(h.id); plog('down', { hero: h.id, k: ctx.down.length, by: ctx.lastBy, move: ctx.lastMove }); h.hp = 0; h.downed = true; h.queued = null; toast(`${heroLabel(h.id)} is down!`, '#ff8a80'); heroFell(h); boysNoteDown(); }   // his own cry, his group dying on the bar (#235)
 }
 
 /** A boss's telegraphed move starts instead of a normal action. Returns true when it did. */
@@ -829,6 +834,7 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
   tickCooldowns(dt);
   dots(dt);
   if (n.frenzy?.length) n.frenzy = n.frenzy.map(x => x - dt).filter(x => x > 0);
+  if (n.spread) n.spread = Math.max(0, n.spread - dt);   // K1 (#377)
   if (n.ward > 0 && setOn('healer', 'dawnward', 3)) for (const h of aliveHeroes()) h.hp = Math.min(maxHp(h), h.hp + maxHp(h) * T.SET_DAWNWARD_REGEN * dt);   // Dawnward, three pieces
   for (const e of n.enemies) {
     e.flash = Math.max(0, e.flash - dt);
