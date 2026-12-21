@@ -3,6 +3,23 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.382.0 (2026-12-21)
+
+**The Ascendant tier** (E1, Fixes #534; spec `claude/loot-night-eclipse.md` §3; log 2026-12-21). **Paweł decided:** a tier above legendary, weapons
+only, much better than legendaries, one per Eclipse; two new colours, white `#f7fbff` and ice `#a9dcff`.
+- Four weapons, one per hero (`src/data/ascendant.ts`; placeholder names): Halo-Breaker, Last Feather, Corona, The Choir. Power and attack 1.5x
+  the best legendary of the same floor (`RARITY_MULT` 4.5 against 3, every line a top roll, no downside, no dice).
+- Two rules each, for their own hero: his ultimate is ready at the start of every fight (a curio's too), and one skill rule: Bash hits every
+  enemy in the row; Backstab strikes twice; Fire leaves every enemy burning for 4 s; Mend also raises Ward for 3 s.
+- **Swapped, for Paweł's review** (on #534): the spec's burning floor doesn't exist, so Fire burns the enemies; Mend already heals the whole
+  party, so its rule is Ward.
+- Kept for good (my call): it can't be unlocked, sold, melted, rerolled, listed or thrown away.
+- The look: a white frame with an ice line and a glint crossing it every 2 s, ice light in the slot; its own card (the gap as "best legendary
+  N"); a beam from the stone to the top of the battle area with motes and glints, "ASCENDANT RELIQUARY" flying up out of it.
+- The two colours are two more slots of the RPG's palette, dithered by their own material only (`M_ASC`), so no other picture can show them.
+- No source but the dev panel's Ascendant button until E3. The seeded sims are byte for byte the same.
+- New: `test/ascendant.ts`, `test/scripts/asc_stills.py`.
+
 ## 0.381.0 (2026-12-21)
 
 **The phone's Noise chip no longer covers the text** (Fixes #533). The "+4" on a text's bubble is the Noise chip of the phone's buzz (N3), not

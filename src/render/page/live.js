@@ -238,29 +238,30 @@ function spillFly(F, it, t, lights) {
 
 // an Ascendant drop (E1, #534): a beam from the stone to the top of the battle area, white at its core, ice at its sides, thinning out
 // upward; glints and motes drift round it; the thing itself is a small sealed box, void in a white rim (the Reliquary).
+// Drawn unlit and past the vignette (E 2), or its top would sink into the dark ceiling.
 const ICE_L = [0.78, 1.0, 1.3];
 function ascOnFloor(F, it, t, lights) {
   const IX = Math.round(it.x), IY = it.y, kd = 1 - (it.dim || 0), grow = clamp((it.age ?? 9) / 0.5), top = Math.round((IY - 3) * (1 - grow)), pulse = 0.5 + 0.5 * Math.sin(t * 2.2);
   for (let y = IY - 4; y <= IY + 4; y++) for (let x = IX - 20; x <= IX + 20; x++) {   // its light on the stone
     const d = ((x - IX) / 20) ** 2 + ((y - IY) / 4) ** 2; if (d >= 1 || x < 0 || x >= W || y < 0 || y >= H) continue;
     const i2 = y * W + x; if (F.T[i2]) continue;
-    const a = (1 - d) * (0.85 + 0.15 * pulse) * kd; if (a > BAYER8[((y & 7) << 3) | (x & 7)]) put(x, y, d < 0.25 ? 1 : 0.82, M_ASC, 1);
+    const a = (1 - d) * (0.85 + 0.15 * pulse) * kd; if (a > BAYER8[((y & 7) << 3) | (x & 7)]) put(x, y, d < 0.25 ? 1 : 0.82, M_ASC, 2);
   }
   for (let y = IY - 3; y >= Math.max(0, top); y--) {
     const h = (IY - 3 - y) / (IY - 3), a = (1 - h * 0.55) * kd, wob = Math.sin(y * 0.22 - t * 4), hw = 4 + (h < 0.12 ? 1 : 0);
     for (let dx = -hw - 2; dx <= hw + 2; dx++) {
       const x = IX + dx, ad = Math.abs(dx + 0.25 * wob), th = BAYER8[((y & 7) << 3) | (x & 7)];
       const dens = ad < 2.2 ? a * 1.5 : ad < 4 ? a * 1.05 : a * 0.5 * (1 - (ad - 4) / 3);
-      if (dens > th) put(x, y, ad < 2.2 ? 1 : ad < 3.4 ? (th < 0.5 ? 1 : 0.82) : 0.82, M_ASC, 1);
+      if (dens > th) put(x, y, ad < 2.2 ? 1 : ad < 3.4 ? (th < 0.5 ? 1 : 0.82) : 0.82, M_ASC, 2);
     }
   }
   for (let k = 0; k < 26; k++) {   // motes rising, a few glints among them
     const sp = 5 + 9 * hash(k, 1, 71), q = ((t * sp / 60 + hash(k, 2, 71)) % 1), x = Math.round(IX + (hash(k, 3, 71) - 0.5) * 70 + 4 * Math.sin(t * 0.8 + k)), y = Math.round(IY - 8 - q * 120);
     if (Math.sin(q * Math.PI) * kd * grow < 0.35 + 0.3 * hash(k, 4, 71)) continue;
-    put(x, y, k & 1 ? 1 : 0.82, M_ASC, 1);
-    if (k % 6 === 0) { const r = Math.sin(t * 3 + k) > 0.3 ? 2 : 1; for (let j = 1; j <= r; j++) for (const [dx, dy] of [[j, 0], [-j, 0], [0, j], [0, -j]]) put(x + dx, y + dy, j === 1 ? 1 : 0.82, M_ASC, 1); }
+    put(x, y, k & 1 ? 1 : 0.82, M_ASC, 2);
+    if (k % 6 === 0) { const r = Math.sin(t * 3 + k) > 0.3 ? 2 : 1; for (let j = 1; j <= r; j++) for (const [dx, dy] of [[j, 0], [-j, 0], [0, j], [0, -j]]) put(x + dx, y + dy, j === 1 ? 1 : 0.82, M_ASC, 2); }
   }
-  rect(IX - 5, IY - 5, 11, 7, 1, M_ASC, 1); rect(IX - 4, IY - 4, 9, 5, 0, M_ASC, 1); rect(IX - 4, IY - 4, 9, 1, 0.82, M_ASC, 1); put(IX, IY - 2, 0.82 + 0.18 * pulse, M_ASC, 1);
+  rect(IX - 5, IY - 5, 11, 7, 1, M_ASC, 2); rect(IX - 4, IY - 4, 9, 5, 0, M_ASC, 2); rect(IX - 4, IY - 4, 9, 1, 0.82, M_ASC, 2); put(IX, IY - 2, 0.82 + 0.18 * pulse, M_ASC, 2);
   lights.push({ beam: true, x: IX, y: 0, x1: IX, y1: IY - 3, w: 16, i: (0.24 + 0.06 * pulse) * kd * grow, air: 0.02, c: ICE_L, r: 1 });
   lights.push({ x: IX, y: IY - 4, r: 70, i: (0.55 + 0.15 * pulse) * kd * grow, c: ICE_L });
 }
@@ -625,6 +626,10 @@ function liveBattleArea(ctx, vm, t) {
     for (const [label, idx] of e.tags || []) { markTag(e.x - 2, ty, label, P[LIVE_IDX[idx] || idx]); ty -= 10; }
     if (e.wind) windup(e.x - 2, ty - 2, e.wind.label, e.wind.f, e.wind.broke);
   });
+  for (const it of vm.loot || []) if (it.r === 'ascendant' && (it.age ?? 9) > 0.25) {   // E1: its name flies up out of the beam and hangs there, white, void round it
+    const q = clamp(((it.age ?? 9) - 0.25) / 0.6), e = 1 - (1 - q) ** 3, nm = 'ASCENDANT RELIQUARY', nw = measure(nm, 'silkb', 1);
+    text(nm, clamp(Math.round(it.x - nw / 2), 4, W - nw - 4), Math.round(lerp(it.y - 20, 74, e)), 'silkb', P.ascW, { outline: P.void, ls: 1 });
+  }
   for (const f of vm.floaters) floater(f.text, Math.round(f.x), Math.round(f.y), P[LIVE_IDX[f.idx] || 'moon'], f.big);
   if (vm.juice) for (const c of vm.juice.casts) castCallout(c);   // the skill's name over the caster (#192), a buff's or a heal's icon over it (#193)
   for (const f of vm.flies) text(f.text, Math.round(f.x), Math.round(f.y), 'tiny', P[LIVE_IDX[f.idx] || 'moon'], { align: 'c', outline: P.void });

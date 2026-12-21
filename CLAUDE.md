@@ -91,6 +91,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/keepworn.ts         # a wipe keeps the worn gear, loses the bag (#504): the stake, the hold, take-offs unbanked again (#509), dawn, Flee
     npx tsx test/runend.ts           # a night's end mid-run: Sleep banks, dawn and unplugged lose it, the warnings
     npx tsx test/loot.ts             # loot rules: affix lines, legendaries and sets (every rule)
+    npx tsx test/ascendant.ts        # the Ascendant tier (E1, #534): never rolled, 1.5x the best legendary, kept for good, the ultimate at every fight's start, each weapon's skill rule
+    python3 test/scripts/asc_stills.py  # the tier's look in Chrome at x2 and x3: the beam, the cells and glint, the cards under the real mouse (test/shots/asc/)
     npx tsx test/tree.ts             # skill trees: costs, pairs, the ultimate's 6, respec, autocast, rules and stats
     npx tsx test/nights.ts           # off until its night (O3, #459): every id off the night before and on from its own; Dutch alone Monday; zones, Flow, Forgiveness, the shard, curio plans, identified drops
     python3 test/offuntil.py         # off until its night in Chrome (O3): Monday to Thursday, dark buildings open nothing, the tree tab, Hixx's slots, Flow's readout; stills test/shots/offuntil_*

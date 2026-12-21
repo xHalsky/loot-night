@@ -477,7 +477,7 @@ function footerMoney(X0, PW, st, hit) {
   if (hit && st.recordTip) panelHit(X0 + PW - (st.trash ? 19 : 4) - rw - 1, ty - 2, rw + 2, 9, '', '', st.recordTip);
 }
 // ---------------------------------------------------------------- side panel (140 x 232)
-const RAR_MAT = { common: [M_UMBER, 0.22], uncommon: [M_MOSS, 0.3], rare: [M_STONE, 0.32], epic: [M_MAGIC, 0.36], legendary: [M_LOOT, 0.5], ascendant: [M_ASC, 0.72] };
+const RAR_MAT = { common: [M_UMBER, 0.22], uncommon: [M_MOSS, 0.3], rare: [M_STONE, 0.32], epic: [M_MAGIC, 0.36], legendary: [M_LOOT, 0.5], ascendant: [M_ASC, 0.8] };
 let CELL_T = 0;   // the live screen's clock, for a cell that moves (the Ascendant glint)
 // the bag's class dim (#435): pat ('#' = void) tiled from the cell's top left over the inside of the rarity frame; the frame's
 // four inner corner pixels are the frame's and stay. Everything after this (the lock, the fresh outline, the ▲, the run's ring,
@@ -505,12 +505,12 @@ function itemCell(x, y, it, o = {}) {
   frameI(x, y, s, s, rc); putI(x + 1, y + 1, rc); putI(x + s - 2, y + 1, rc); putI(x + 1, y + s - 2, rc); putI(x + s - 2, y + s - 2, rc);
   icon(it.icon, x + 4 + (o.dx || 0), y + 3);   // o.dx: the item shaking in its square (class gear on the wrong hero, #113)
   if (it.pow != null) text(String(it.pow), x + s - 2, y + s - 7, 'tiny', P[RARITY_TEXT[it.r]], { align: 'r', outline: P.void });
+  if (it.dim) classDim(x, y, it.dim);   // the selected hero can't wear it (#435): the floor, icon and number go under the void
   if (it.r === 'ascendant') {   // E1: an ice line inside the white frame; every 2 s a glint crosses the cell, corner to corner
     frameI(x + 1, y + 1, s - 2, s - 2, P.ascI);
     const k = (CELL_T % 2) / 0.45;
     if (k < 1) { const gx = x + 2 + Math.round(k * (s - 5)), gy = y + 2 + Math.round(k * (s - 5)); for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) putI(gx + dx, gy + dy, P.ascW); if (k > 0.25 && k < 0.75) for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) putI(gx + dx, gy + dy, P.ascW); }
   }
-  if (it.dim) classDim(x, y, it.dim);   // the selected hero can't wear it (#435): the floor, icon and number go under the void
   if (it.lock) sprite(x + 2, y + s - 7, ['.3.', '3.3', '222', '222']);
   if (o.isNew) { frameI(x - 1, y - 1, s + 2, s + 2, P.pale); frameI(x, y, s, s, P.gold); }   // fresh item: the outline only, no NEW label (#116)
 }

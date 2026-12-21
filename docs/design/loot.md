@@ -47,6 +47,18 @@ wearer's class (renamed to his words when it wasn't one of them); a legendary or
 someone else, it goes back to the bag if there is room); bag items went by their word (an old Spear or Hammer to the
 knight). `npx tsx test/loot.ts` checks the pool, the names, the equip rule and the old saves.
 
+**Ascendant** (E1, 0.382.0; `src/data/ascendant.ts`): the tier above legendary. Weapons only, one per hero, never rolled: the Eclipse's one
+Reliquary makes one (`docs/design/eclipse.md`). Power and attack are 1.5x the best legendary of its floor, with no downside. Two rules for
+its own hero: his ultimate is ready at the start of every fight, and one skill rule. It can't be unlocked, sold, melted, rerolled or thrown away.
+White and ice are its colours and the Eclipse's, nothing else's (material `M_ASC`, engine.js).
+
+| Ascendant | Hero | Skill rule |
+|---|---|---|
+| Halo-Breaker | Dutch | Bash hits every enemy in the row |
+| Last Feather | Hixx | Backstab strikes twice |
+| Corona | Hudzor | Fire leaves every enemy burning (`ASC_BURN` of the hit over `ASC_BURN_SEC`) |
+| The Choir | Arkbishop | Mend also raises Ward for `ASC_CHOIR_WARD_SEC` |
+
 **Legendaries change a rule** (`src/data/legendaries.ts`, rules in `src/systems/battle.ts`). Every legendary is one
 of eight named items, the name is the whole name ("Frostbinder", or "Frostbinder of Stealth" with a special). Each
 belongs to one hero: its rule works only while he wears it, and it drops only while he is in the party (all four are
