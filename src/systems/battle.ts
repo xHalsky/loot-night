@@ -599,7 +599,9 @@ function enemyAct(e: Enemy) {
 }
 
 /** K2 (#377): an encounter starts: every hero's Hanging on charge back, nobody hanging on (the last fight's survivor recovers as any hurt hero). */
-export function hangReset() { for (const h of S.g.heroes) { h.hang = null; h.hangUsed = false; h.hangLow = h.downed || h.hp < maxHp(h) * T.HANG_EXIT_FRAC; } }   // R2: under HANG_EXIT_FRAC at the start, no fresh charge
+export function hangReset() { for (const h of S.g.heroes) { h.hang = null; h.hangUsed = false; h.hangLow = h.downed || h.hp < maxHp(h) * T.HANG_EXIT_FRAC; } N().turned = undefined; }   // R2: under HANG_EXIT_FRAC at the start, no fresh charge; K4: the fight hasn't turned
+/** K4 (#531, knight-cliff §R4): the fight turns (the first Hanging on or fall in a normal fight, never a boss fight): FLEE lights gold till it ends. */
+function fightTurns() { const n = N(); if (n.turned == null && !n.enemies.some(e => e.boss)) n.turned = n.threat; }
 /** The Abbot's blows (the troll curio's mini-boss) count with the heavy moves (knight-cliff §1): no spread, no Hanging on (#377). */
 const heavyHit = (e: Enemy) => e.defId === 'troll';
 /** One enemy hit on a hero. Taunt overrides everything (everything hits the Knight); melee hits the front position (70%)
@@ -663,12 +665,12 @@ function hurtHero(h: Hero, dmg: number, normal = false) {
     healHero(h, (heroStats(pr).atk * 1.6 + 8) * healPow(pr)); return;
   }
   if (h.hp <= 0 && normal && T.HANG_ON && !h.hangUsed && !h.hangLow && !h.hang) {   // K2 (#377): Hanging on, once a fight; whatever the overkill; one save a hero a fight (R2: Two Hands spends it too); none while his charge waits for 25%
-    h.hangUsed = true; h.hp = T.HANG_HP; h.hang = { pips: T.HANG_HITS, at: N().threat }; N().spread = T.SPREAD_SEC;
+    h.hangUsed = true; h.hp = T.HANG_HP; h.hang = { pips: T.HANG_HITS, at: N().threat }; N().spread = T.SPREAD_SEC; fightTurns();
     const i = S.g.heroes.indexOf(h); floatText(heroCenter(i).x, heroNumY - 8, 'HANGING ON', '#ff8a80'); juice('pip', heroCenter(i), 1, { hero: i, pips: T.HANG_HITS, enter: true }); sfx.hangOn();
     plog('hang', { hero: h.id, by: ctx.lastBy });
     return;
   }
-  if (h.hp <= 0) { h.hang = null; N().spread = T.SPREAD_SEC; ctx.down.push(h.id); plog('down', { hero: h.id, k: ctx.down.length, by: ctx.lastBy, move: ctx.lastMove }); h.hp = 0; h.downed = true; h.queued = null; toast(`${heroLabel(h.id)} is down!`, '#ff8a80'); heroFell(h); boysNoteDown(); }   // his own cry, his group dying on the bar (#235)
+  if (h.hp <= 0) { h.hang = null; N().spread = T.SPREAD_SEC; fightTurns(); ctx.down.push(h.id); plog('down', { hero: h.id, k: ctx.down.length, by: ctx.lastBy, move: ctx.lastMove }); h.hp = 0; h.downed = true; h.queued = null; toast(`${heroLabel(h.id)} is down!`, '#ff8a80'); heroFell(h); boysNoteDown(); }   // his own cry, his group dying on the bar (#235)
 }
 
 /** A boss's telegraphed move starts instead of a normal action. Returns true when it did. */

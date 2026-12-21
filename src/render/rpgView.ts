@@ -767,7 +767,8 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   const dark = { k: T.DARK_STEPS[dpos] ?? 0, vig: T.DARK_VIGNETTE[dpos] ?? 0 };
   // Flee (#454): the plate under the corner, its window, the run-off's dark
   const fw = fleeWhy();
-  const fleePlate = fleeShown() ? { off: !!fw, tip: fw && fw !== 'Not now.' ? `Flee\n${fw}` : 'Flee\nRun home now. What you found on this floor stays behind.' } : null;
+  const lit = n.turned != null && !fw && n.phase === 'battle' && n.enemies.some(e => e.hp > 0) ? Math.max(0, n.threat - n.turned) : undefined;   // K4 (#531): the fight turned, FLEE lights gold till it ends (its age: the blink)
+  const fleePlate = fleeShown() ? { off: !!fw, lit, blink: T.FLEE_LIT_BLINK, tip: fw && fw !== 'Not now.' ? `Flee\n${fw}` : 'Flee\nRun home now. What you found on this floor stays behind.' } : null;
   const fleeWin = n.flee ? (() => {
     const L = fleeLoss(), cells = L.items.map(e => cellOf(e));
     const earlier = L.earlier.length ? `Floor${L.earlier.length > 1 ? 's' : ''} ${L.earlier.length > 1 ? L.earlier.slice(0, -1).join(', ') + ' and ' + L.earlier[L.earlier.length - 1] : L.earlier[0]} come${L.earlier.length > 1 ? '' : 's'} home with you.` : 'Nothing else is in this run yet.';

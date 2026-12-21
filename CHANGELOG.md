@@ -3,6 +3,32 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.380.0 (2026-12-21)
+
+**FLEE lights gold when a fight turns** (K4, #531, of #377; spec `claude/loot-night-knight-cliff.md` §R4 and §R5; log 2026-12-21). The
+design chat's call, for Paweł's review: the first fall is the first visible sign of a fight already lost, so the answer is a readable moment
+and a way out.
+- In a normal fight (never a boss fight), the first time a hero starts Hanging on or is downed, the FLEE plate's face turns gold (a pale top
+  line, the label in void: the PICK plate's look) with one blink as it lights (`FLEE_LIT_BLINK`: gold, stone, gold), then steady until the
+  fight ends (won, a wipe or a flee). Grace period included. No sound, no words, no step; the tooltip and Flee's rule, window and cost
+  unchanged.
+- The good bot flees then if the pack still holds more than half its total HP (the waiting ones counted at full); the greedy, no-skill and
+  idle bots never. `NOTURNFLEE=1` turns it off.
+- **Step 0** (on #531): Flee works in the middle of a fight (the window holds the fight, FLEE runs home 1.2 s later with the run banked);
+  no rule test covered it, `test/kcliff.ts` does now. Flee is taught by nothing but its tooltip (the `bank` Pointer's Flee variant was left
+  out at 0.358.0). **Found, own Issue #532:** the good bot's old Flee rule has not fired since 0.358.0 (`fleeLoss().worn` is gone; NaN).
+- Measured (good bot, 12 seeds, Monday to Wednesday; before = 0.379.0): flees at the turn 0 then 86 (2.4 a night), left behind 10 items and
+  209 gold in all (most flees in the grace period); wipes a night 1.28 then 0.44; the Deep star 35 then 34 of 36 nights. The Bellringer by
+  Thursday (seeds 1 to 18): 5 of 18 then 7 of 18.
+- **KEEP, flagged:** encounters 9.7 s (in band); the careful bot's wipes 0.10 and 0.19 a night (0.69 and 0.55 at 0.377.0: lower, allowed).
+  Rows that passed both 0.377.0 runs and fail now: O2 (the Inquisitor in the week, 1 of 6 seeds then 0 of 6, both runs); in one of the two
+  runs only: O1 (the Bellringer by Thursday, 2 of 6), R1 (no run from floor 1 reached a pick), B5 (2 nights without a build) and C8 (a boss
+  fight's length). Not tuned (the spec's rule: stop and report).
+- Seeded sims against 0.379.0: the idle runs the same (6 of 6); the good bot's depth 32 to 22 summed (the 3-night run: 7 to 3 on Tuesday, 10
+  to 7 on Wednesday), wipes 13 to 1, Souls 915 to 1084.
+- New: `test/scripts/kflee_stills.py` (stone, lit, won, a boss fight never lit; a GIF of the turn with the blink drawn on the game's
+  clock; 0 pixels off the palette).
+
 ## 0.379.0 (2026-12-21)
 
 **Hanging on** (K2, #529, of #377; spec `claude/loot-night-knight-cliff.md` §2 and §R2; log 2026-12-21). **Paweł decided:** a last-breath

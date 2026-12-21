@@ -1,4 +1,4 @@
-// The Knight's cliff (#377, K1 #528 and K2 #529; claude/loot-night-knight-cliff.md), through the real battle loop:
+// The Knight's cliff (#377, K1, K2 and K4; claude/loot-night-knight-cliff.md), through the real battle loop:
 //   K1: during SPREAD_SEC after a fall (or someone starting to hang on) a normal melee hit picks among the living heroes with equal weight;
 //       otherwise spot 1 70%, spot 2 30%; the Abbot's hits never spread; the window restarts, it doesn't stack.
 //   K2: the first normal lethal hit in an encounter leaves him at HANG_HP with HANG_HITS pips; each normal hit breaks one and takes no HP; a hit
@@ -6,6 +6,7 @@
 //       him outright and doesn't use the charge; a new encounter gives the charge back.
 //   R2: one save a hero a fight (Two Hands and Hanging on: the first to fire spends both); a fresh charge only at HANG_EXIT_FRAC or more
 //       at a fight's start, else not till a heal takes him there.
+//   K4: the first Hanging on or fall in a normal fight turns it (n.turned, FLEE lit); never a boss fight; a new encounter resets it.
 // Run: npx tsx test/kcliff.ts
 import './lib/headless';
 import { T } from '../src/config/tuning';
@@ -14,6 +15,9 @@ import { startNight } from '../src/systems/night';
 import { spawnBattle, updateBattle, reviveHero } from '../src/systems/battle';
 import { heroStats, maxHp } from '../src/systems/stats';
 import { startRun } from '../src/systems/run';
+import { travelToDungeon, updateDungeon } from '../src/systems/dungeon';
+import { fleeOpen, fleeGo, fleeWhy } from '../src/systems/flee';
+import { step } from '../src/core/loop';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
@@ -130,6 +134,41 @@ seed(4);
   const hi = S.g.heroes[1]; hi.hp = Math.ceil(maxHp(hi) * T.HANG_EXIT_FRAC);
   spawnBattle(3, false, false);
   ok(!hi.hangLow && !hi.hangUsed, 'a fight starts with him at 25%: a fresh charge');
+}
+
+// ---- K4: the fight turns (§R4)
+seed(5);
+{
+  let { n, e } = fight(); e.atk = 1e5;
+  ok(n.turned == null, 'a fight starts unturned');
+  const d = S.g.heroes[0]; d.hp = 30; let g = 0;
+  while (!d.hang && g++ < 300) { for (const h of S.g.heroes.slice(1)) h.hp = 1e7; n.spread = 0; blow(e); }
+  ok(n.turned != null && Math.abs(n.turned - n.threat) < 1e-6, 'the first Hanging on turns it (FLEE lights)');
+  const at = n.turned; n.threat += 2; d.hang = null; d.hp = 1; d.hangUsed = true; g = 0;
+  while (!d.downed && g++ < 300) { for (const h of S.g.heroes.slice(1)) h.hp = 1e7; n.spread = 0; blow(e); }
+  ok(d.downed && n.turned === at, 'a fall later keeps the first moment (one blink)');
+  spawnBattle(3, false, false);
+  ok(n.turned == null, 'the next encounter starts unturned');
+  ({ n, e } = fight()); e.atk = 1e5; const f = S.g.heroes[0]; f.hp = 30; f.hangUsed = true; g = 0;
+  while (!f.downed && g++ < 300) { for (const h of S.g.heroes.slice(1)) h.hp = 1e7; n.spread = 0; blow(e); }
+  ok(f.downed && n.turned != null, 'a fall turns it too');
+  ({ n, e } = fight()); e.atk = 1e5; e.boss = true; const b = S.g.heroes[0]; b.hp = 30; g = 0;
+  while (!b.hang && !b.downed && g++ < 300) { for (const h of S.g.heroes.slice(1)) h.hp = 1e7; n.spread = 0; blow(e); }
+  ok((b.hang || b.downed) && n.turned == null, 'a boss fight never turns');
+}
+
+// ---- Flee in the middle of a fight (Step 0 on #531): the window holds the RPG, FLEE runs home, the run is banked
+{
+  S.g = initialState(); S.g.day = 2; S.g.realLifeOff = true; startNight(); S.g.howto = false; S.g.voice = null;
+  const n = N(); n.phoneScript = []; n.friendsLeft = 0;
+  travelToDungeon(1);
+  let t = 0; while (t < 120 && !(n.phase === 'battle' && n.enemies.some(e => e.hp > 0 && !(e.enter! > 0)))) { updateDungeon(0.05); t += 0.05; }
+  ok(n.phase === 'battle' && !fleeWhy(), `mid-fight (${n.enemies.filter(e => e.hp > 0).length} enemies up): Flee can be pressed`);
+  const hp0 = n.enemies.map(e => e.hp).join(','); fleeOpen(); n.flee!.t = 1; for (let i = 0; i < 30; i++) step(1 / 60);
+  ok(n.enemies.map(e => e.hp).join(',') === hp0, 'the window holds the fight');
+  ok(fleeGo(), 'FLEE');
+  t = 0; while (t < 5 && n.location === 'dungeon') { step(1 / 60); t += 1 / 60; }
+  ok(n.location === 'town' && !n.run && Math.abs(t - T.FLEE_RUN_SEC) < 0.05, `in town ${t.toFixed(2)} s later, the run banked`);
 }
 
 console.log(fails ? `${fails} FAILED` : 'PASS'); process.exit(fails ? 1 : 0);
