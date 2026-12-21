@@ -3,6 +3,35 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.383.0 (2026-12-21)
+
+**The Eclipse** (E2, Fixes #535; spec `claude/loot-night-eclipse.md` §2; log 2026-12-21). **Paweł decided:** a server event on week one's
+Sunday, 21:30 to 01:00 on the night's clock, totality at 00:00; rare drops x1.5; her visits at the same rate, costing time and never a catch.
+- A drop's chance to be rare is x1.5 (`ECL_RARE`), taken from the commons; every other rarity keeps its chance and the dice are the same.
+- A visit that would check the screen comes as a tease, a cuddle or a chat instead (`ECL_SWAP`). A chat asks with no check; the headset, the game
+  coming back in front of her and an empty chair are no catch either. A woken visit or a spotted lean only looks.
+- Her Mood stops one short of the plug while it runs (easing, never shown).
+- Over the battle: the band (the moon being eaten, "THE ECLIPSE", "Rare drops x1.5 until 01:00", a bar to totality; then TOTALITY) with a tooltip,
+  and a one-pixel ice rim on every enemy. White and ice only, the Ascendant tier's two.
+- **My calls, for Paweł's review:** the three swapped-in visits are even odds; the hidden Mood cap; the woken and spotted ones only look.
+- **Sims:** good and idle, seeds 1 to 3, and the 3-night run: byte for byte 0.382.0's. The 7-night campaign, 8 seeds, Sunday, before and after:
+  | | good | distracted |
+  |---|---|---|
+  | visits | 12.5, 12.5 | 14.1, 13.9 |
+  | peek | 5.4, 2.2 | 4.0, 2.1 |
+  | chat | 2.5, 3.4 | 2.9, 4.2 |
+  | tease | 2.1, 3.1 | 2.5, 3.5 |
+  | cuddle | 1.6, 2.9 | 2.6, 2.1 |
+  | snack | 0.9, 0.9 | 1.9, 1.8 |
+  | catches | 0, 0 | 0, 0 |
+  | seconds in Excel | 86, 76 | 282, 289 |
+  | rares dropped | 13.8, 20.2 | 8.5, 10.4 |
+  | stars | 2.62, 2.62 | 2.38, 2.12 |
+
+  The distracted bot's stars moved by two Deep stars in eight nights (Unseen and Sweet are 8 of 8 both ways). The other six nights are the same to
+  the byte. The idle bot never reaches Sunday. The bots were never caught on a Sunday before either, so the sims can't show that the event is kinder.
+- New: `docs/design/eclipse.md`, `test/eclipse.ts`, `test/scripts/ecl_stills.py`.
+
 ## 0.382.0 (2026-12-21)
 
 **The Ascendant tier** (E1, Fixes #534; spec `claude/loot-night-eclipse.md` §3; log 2026-12-21). **Paweł decided:** a tier above legendary, weapons
