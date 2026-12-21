@@ -248,8 +248,10 @@ S.g.day = Number(process.env.DAY ?? 0);   // the week (#56): DAY=n starts on tha
 const KTRACK = !!process.env.KTRACK;
 type KHang = { hero: string; sec: number; end: 'down' | 'healed' | 'won' | 'wipe' };
 type KLift = { hero: string; done: boolean; cleared: boolean; held: number };
-const kenc: { boss: boolean; floor: number; taunt: boolean; first: string | null; cleared: boolean; hang?: KHang[]; lift?: KLift[] }[] = [];
-let kCur: { key: string; boss: boolean; floor: number; taunt: boolean; first: string | null; down: Set<string>; hangAt: Record<string, number>; lastT?: number; hang: KHang[]; lift: KLift[]; liftCur?: KLift & { down: string } } | null = null;
+const kenc: { boss: boolean; floor: number; taunt: boolean; first: string | null; cleared: boolean; others?: number; alive?: number; hang?: KHang[]; lift?: KLift[] }[] = [];
+let kCur: { key: string; boss: boolean; floor: number; taunt: boolean; first: string | null; down: Set<string>; hangAt: Record<string, number>; lastT?: number; others?: number; alive?: number; hang: KHang[]; lift: KLift[]; liftCur?: KLift & { down: string } } | null = null;
+/** The enemies' HP left, % of their max (the fight's progress when the first hero fell). */
+const enemiesAliveFrac = (n: ReturnType<typeof N>) => { const all = [...n.enemies, ...(n.reserve ?? [])] as { hp: number; maxHp: number }[]; const m = all.reduce((a, e) => a + e.maxHp, 0); return m ? Math.round(all.reduce((a, e) => a + Math.max(0, e.hp), 0) / m * 100) : 0; };
 function kTrack() {
   const n = N(), inFight = n.location === 'dungeon' && n.phase === 'battle' && n.enemies.length > 0;
   if (inFight) {   // an encounter: one stretch of battle (adds summoned mid-fight stay in it)
@@ -262,13 +264,13 @@ function kTrack() {
     if (n.lift) { if (!kCur.liftCur) kCur.liftCur = { hero: n.lift.down, down: n.lift.down, done: false, cleared: false, held: 0 }; kCur.liftCur.held = n.lift.t; }   // K3: a lift, the helper's held seconds
     else if (kCur.liftCur) { const L = kCur.liftCur; L.done = !S.g.heroes.find(h => h.id === L.down)?.downed; kCur.lift.push({ hero: L.hero, done: L.done, cleared: false, held: L.held }); kCur.liftCur = undefined; }
     if (n.taunt > 0) kCur.taunt = true;
-    for (const h of S.g.heroes) if (h.downed && !kCur.down.has(h.id)) { kCur.down.add(h.id); if (!kCur.first) kCur.first = h.id; }
+    for (const h of S.g.heroes) if (h.downed && !kCur.down.has(h.id)) { kCur.down.add(h.id); if (!kCur.first) { kCur.first = h.id; const o = S.g.heroes.filter(x => x !== h && !x.downed); kCur.others = o.length ? Math.round(o.reduce((a, x) => a + x.hp / maxHp(x), 0) / o.length * 100) : 0; kCur.alive = enemiesAliveFrac(n); } }
   } else if (kCur) {
     const cleared = !n.fallen && !S.g.heroes.every(h => h.downed);
     for (const id in kCur.hangAt) kCur.hang.push({ hero: id, sec: (kCur.lastT ?? n.threat) - kCur.hangAt[id], end: cleared ? 'won' : 'wipe' });
     if (kCur.liftCur) { const L = kCur.liftCur; kCur.lift.push({ hero: L.hero, done: false, cleared: false, held: L.held }); }   // the fight ended mid-lift: not finished
     for (const l of kCur.lift) l.cleared = l.done && cleared;
-    kenc.push({ boss: kCur.boss, floor: kCur.floor, taunt: kCur.taunt, first: kCur.first, cleared, ...(kCur.hang.length ? { hang: kCur.hang } : {}), ...(kCur.lift.length ? { lift: kCur.lift } : {}) });
+    kenc.push({ boss: kCur.boss, floor: kCur.floor, taunt: kCur.taunt, first: kCur.first, cleared, ...(kCur.others != null ? { others: kCur.others, alive: kCur.alive } : {}), ...(kCur.hang.length ? { hang: kCur.hang } : {}), ...(kCur.lift.length ? { lift: kCur.lift } : {}) });
     kCur = null;
   }
 }
