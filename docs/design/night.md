@@ -518,7 +518,7 @@ happening.
   town `NUDGE_SEC` (15 s) after Let's go, Mike says "hello?? cathedral." (the text bubble over the phone, once).
   **The turn** comes at the first calm moment after 21:00 (the party on a walk or the floor map; never in a fight, a hold,
   a still, a curio, a visit or a minigame): her voice from behind the door in her panel's speech bubble, "Babe? It's nine.
-  You said one hour.", and her window with two pink pills, both the lie ("Done! Just work stuff now.", "Can't. The Q4
+  You said one hour.", and her window with two pink pills, both the lie ("We are done already! I have to finish some work stuff now.", "Can't. The Q4
   report's due."; nothing is lost either way). **The window has no time bar and no seconds** (P4: the question can't cost
   anything, so it shows no deadline; the bar first appears on Tuesday); the game crawls (`TURN_CRAWL`) while she waits, and
   `TURN_ASK_SEC` game seconds of silence answer for him, unseen. **The wait is shown** (A2, 0.248.0, #349; Paweł watched Age of

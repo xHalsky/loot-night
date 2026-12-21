@@ -12,12 +12,12 @@ export const PRO_ASK = 'What do you say?';
 export const PRO_HEY: ProLine = { who: 'Jessie', line: 'Hey, you. Long day?' };
 export const PRO_GUESS: ProLine = { who: 'Jessie', line: 'Let me guess. The boys are online.' };
 /** The choice: the two answers (index = pick). Nothing is kept from it (my call; it only changes line 4). */
-export const PRO_CHOICES = ['Raid night. A big one.', "Nope. Tonight's all yours."];
+export const PRO_CHOICES = ['Yeah. Raid night. A big one.', "Nope. Tonight's all yours."];
 export const PRO_ANSWER: ProLine[] = [
   { who: 'Jessie', line: 'Of course it is.' },
   { who: 'Jessie', line: "Liar. Billy's been texting you all evening.", pic: 'liar' },
 ];
 export const PRO_AFTER: ProLine[] = [
-  { who: 'Jessie', line: "One hour. Then it's our time." },
+  { who: 'Jessie', line: 'Alright, but promise me you won\'t stay up long.' },
   { who: 'Jessie', line: "I'll be right here with my show." },
 ];

@@ -131,7 +131,7 @@ function middle(hover: string) {
     if (v.result === 'cuddleMeh') { label = 'cuddle'; body = '"You are so restless."'; tone = 'warn'; }
     if (v.result === 'refused') { label = 'cuddle'; body = 'She sighs and leaves.'; tone = 'alarm'; }
     if (v.result === 'quipDone') { label = 'she is in'; body = 'She goes back to her evening.'; tone = 'calm'; }
-    if (v.result === 'night') { label = 'good night'; body = '"Night, babe." Your hoodie, sleeves past her hands.'; tone = 'calm'; }
+    if (v.result === 'night') { label = 'good night'; body = '"Night, babe."'; tone = 'calm'; }
     if (v.result === 'forgiven') { label = 'forgiven'; body = '"I know, I know. Raid night." She lets it go.'; tone = 'warn'; }
   }
   return { note: { label: up(label), body, tone } };
@@ -155,7 +155,7 @@ function turnWin() {
   return { win: {   // no bar and no seconds: the question can't cost anything (P4, 1.1)
     label: 'BABE?', pink: true, slim: true, ask: true,
     line: typedOr(TURN_LINE),
-    pills: herTyped(TURN_LINE) < TURN_LINE.length ? undefined : [{ name: 'Done! Just work stuff now.', act: 'turnAnswer', arg: '0', tip: 'turn' }, { name: "Can't. The report's due.", act: 'turnAnswer', arg: '1', tip: 'turn' }] as Pill[],
+    pills: herTyped(TURN_LINE) < TURN_LINE.length ? undefined : [{ name: 'We are done already! I have to finish some work stuff now.', act: 'turnAnswer', arg: '0', tip: 'turn' }, { name: 'Need more time... my stupid boss wants the report tomorrow.', act: 'turnAnswer', arg: '1', tip: 'turn' }] as Pill[],
   } };
 }
 function thanksWin() {

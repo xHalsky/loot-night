@@ -162,20 +162,20 @@ bed at some point.
 
 | Night ended | Line |
 |---|---|
-| Unplugged | [neutral] Coffee's on. The plug stays where I put it. |
-| Caught 3 or more times | [neutral] We'll talk. After coffee. |
-| Her Mood red | [upset] I'm still annoyed. Pass the milk. |
+| Unplugged | [neutral] Coffee's on. We're both sorry. Mostly the plug. |
+| Caught 3 or more times | [neutral] Coffee first. Then tell me about this "report." |
+| Her Mood red | [upset] Pass the milk. Thank you. Still annoyed. |
 | Up to dawn | [tired] You smell like energy drink. Romantic. |
 | Came to bed | [smile] You came to bed. Who are you? |
-| Caught once or twice | [smirk] Morning, Mister Spreadsheet. |
-| She was happy (Sweet) | [smile] Last night was nice. More of that. |
-| Otherwise | [sleepy] Morning. Coffee. Don't talk yet. |
+| Caught once or twice | [smirk] Morning, Mr. Spreadsheet. Find anything legendary? |
+| She was happy (Sweet) | [smile] Last night was lovely. Let's do more of that. |
+| Otherwise | [sleepy] Morning. Coffee first. Words later. |
 
 ## 9. "Q4" in what the player reads (known strings; the full list is in the CHANGELOG, J2)
 
 | Then | Now |
 |---|---|
 | The `cover` Lesson: "The Q4 sales report. Type anything: it pays real money." | "Your sales report. Type anything: it pays real money." |
-| The turn's pill: "Can't. The Q4 report's due." | "Can't. The report's due." |
+| The turn's pill: "Can't. The Q4 report's due." | "Need more time... my stupid boss wants the report tomorrow." |
 | Excel's window title and taskbar button | Sales Report.xls |
 | Any HR mail, Pointer, tooltip, How to play record, boys' line or caption with "Q4" | "the report" or "spreadsheets", whichever reads naturally |

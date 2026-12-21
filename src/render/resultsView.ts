@@ -20,7 +20,7 @@ export function resultsView() {
       { name: 'Sweet', cond: 'she ends not furious', pay: 'breakfast', got: r.goals.sweet },
     ],
     depth: r.depth, record: r.prevRecord, newRecord: r.depth > r.prevRecord && r.depth > 0,
-    mood: { key, word: key === 'happy' ? 'happy' : key === 'annoyed' ? 'a bit annoyed' : 'furious' },
+    mood: { key, word: key === 'happy' ? 'happy' : key === 'annoyed' ? 'a bit grumpy' : 'really upset' },
     debt: tired || r.debtBefore || r.debtAfter ? [r.debtBefore, r.debtAfter] : null,
     debtNote: tired && r.debtAfter > r.debtBefore ? `Each ${T.SLEEP_DEBT_STEP_MIN} min up past ${fmtClock(T.BEDTIME)} adds 1 sleep debt; every point starts the next night ${T.TIRED_PER_DEBT} Tiredness higher.` : '',
     near: r.nearMisses, unknown: r.unidentified, next: 'Next morning',

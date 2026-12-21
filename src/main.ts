@@ -1891,11 +1891,11 @@ function keysLine(): string {
 /** The wind-up's line names the best answer the player owns, with its key (B1, #492: Bash on key 1 from Monday; its key from HOTKEYS). */
 function windupLine(): string {
   const e = N().enemies.find(x => x.hp > 0 && (x.wind ?? 0) > 0), a = smashAnswer(e);
-  if (!a) return 'The boss winds up a big blow. Brace for it.';
+  if (!a) return 'Enemy is charging a big attack. Brace for it.';
   const h = S.g.heroes[a[0]], key = HOTKEYS[h.id][a[1]].toUpperCase();
-  if (h.id === 'knight' && a[1] === 1) return `Press [${key}] before the bar fills. Bash breaks it.`;
+  if (h.id === 'knight' && a[1] === 1) return `Enemy is charging an attack. Press [${key}] to stop it before this bar fills.`;
   if (h.id === 'knight') return `Press [${key}] before the bar fills. Taunt pulls it onto Dutch.`;
-  return `Press [${key}] before the bar fills. Ward softens it.`;
+  return `This attack hits your party. Press [${key}] to Ward: a shield absorbs part of the damage.`;
 }
 let lastTut: { id: string; rect: number[]; arrow: unknown; target: number[] | null; shape: number[] | null; fallback: boolean; overflow: boolean; rows: number; goldRows: number } | null = null;   // for the tests: the callout, its arrow and its target
 const ARROW_O = { gap: T.TUT_ARROW_GAP, amp: T.TUT_ARROW_AMP, bobSec: T.TUT_ARROW_BOB_SEC };   // the tutorial's arrow (T4, #268)

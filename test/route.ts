@@ -49,28 +49,28 @@ for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
   ok(!!n.lean && !n.lean.scripted, 'a later lean is not scripted');
 }
 
-// the words: the spec's, the lengths its box takes
+// the words: the spec's, with Paweł's text pass (0.369.0, claude/loot-night-text-pass-1220.md), the lengths its box takes
 const words: Record<string, string> = {
-  portal: 'Click the cathedral to start the raid.',
-  loot: 'Click it, or press [Space], to pick it up.',
+  portal: 'Click the cathedral to enter the dungeon.',
+  loot: 'Click the dropped loot, or press [Space], to pick the closest one.',
   path: 'Pick where the party goes next. Hover a card to read it.',
   home: 'Go home through the portal. What you bring home is banked: safe for good.',
-  merchant: 'Sell what nobody wears. Click the Merchant.',
-  cover: 'Type anything. Every cell pays real money.',
-  back: 'Press [Tab] to go back to the raid. Excel is your cover.',
-  steps: 'Press [Tab]. Excel hides the game.',
-  clear: 'Press [Tab] to get back to the raid.',
+  merchant: "Sell items you don't need. Click the Merchant.",
+  cover: 'Type anything into the cell. Each cell filled pays you money.',
+  back: 'Press [Tab] to switch back to the game. Press [Tab] again to switch back to Excel.',
+  steps: 'Press [Tab] to switch to Excel. Quick!',
+  clear: 'Press [Tab] to get back to the game.',
   lean1: 'Hold your door open to lean in.',
-  lean2: 'Move the mouse to look around. Let go to play.',
-  lean3: "She's turning! Let go now.",
+  lean2: 'Move the mouse to look around. Release the button to close the door.',
+  lean3: "Quick, she's turning around. Let go of the button!",
   phone: 'Your phone buzzed. Click it to pick it up.',
 };
 for (const [id, w] of Object.entries(words)) ok(TUT[id].body === w, `${id}: the gold line is the spec's`);
 ok(TUT.gear.variants![0].body === '{hero} can wear this. Right-click it to put it on.', 'gear: the spec\'s line');
 ok(TUT.skills.body === "Press [1] to use Dutch's skill." && /The party fights on its own/.test(TUT.skills.thought!), 'skills: thought and gold line');
-ok(TUT.steps.thought === "(She's coming!)" && TUT.home.thought === "(That's good stuff in the bag. I'd hate to lose it.)", 'steps and home: their thoughts');
-ok(TUT.lean1.thought === "(She's on the couch. I could take a look.)", 'lean1: its thought');
-ok(TUT.bed.body === '(She went to bed alone. I said one hour.)' && TUT.selfie.body === "(She's adorable. I'm the worst. Okay. One more floor.)", 'bed and selfie: the story pages');
+ok(TUT.steps.thought === "(She's coming!)" && TUT.home.thought === "(Got some good drops in the bag. I'd hate to lose it.)", 'steps and home: their thoughts');
+ok(TUT.lean1.thought === "(She's on the couch. Let me just check the coast is clear.)", 'lean1: its thought');
+ok(TUT.bed.body === "(She went to bed without me. I'm a terrible boyfriend.)" && TUT.selfie.body === "(She's way too cute. I should go to bed. Anyway, the dungeon won't clear itself.)", 'bed and selfie: the story pages');
 
 // Monday's list: 20 steps, 4 of them stories
 const monday = ['tonight', 'portal', 'skills', 'loot', 'gear', 'path', 'home', 'merchant', 'lie', 'cover', 'back', 'steps', 'clear', 'listen', 'lean1', 'lean2', 'lean3', 'bed', 'phone', 'selfie'];

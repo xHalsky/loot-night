@@ -16,10 +16,10 @@ export const MOM_LINES: { text: string; need: 0 | 1 | 2 }[] = [
 export const CHAT_QS: { q: string; a: [string, string, string] }[] = [
   { q: 'Do you think I should cut my hair short?', a: ['You would look great either way', 'Hm, maybe?', 'Whatever is cheaper'] },
   { q: 'My sister wants us over on Sunday. Okay?', a: ['Sure, I will bring wine', 'If we must', 'Sunday is raid day'] },
-  { q: 'What should we eat tomorrow?', a: ['Your pick, I will cook', 'Pizza, I guess', 'Whatever, I am busy'] },
+  { q: 'What should we eat tomorrow?', a: ['Your pick, I will cook', 'Pizza, I guess', "I don't care"] },
   { q: 'Did you hear what Kasia did at work?', a: ['No, tell me everything', 'Mhm', 'Who is Kasia?'] },
   { q: 'Do you still love me when I snore?', a: ['Especially then', 'Define snore', 'Why do you think I stay up?'] },
-  { q: 'Should we get a plant for the balcony?', a: ['Two plants. Let us go wild', 'Sure', 'Plants do not drop loot'] },
+  { q: 'Should we get a plant for the balcony?', a: ['Two plants. Let us go wild', 'Sure', 'Plants need work'] },
 ];
 // Her asides (claude/loot-night-her-asides.md §5, docs/design/her-asides.md; 0.227.0): a question she asks during a visit, and
 // three answers [sweet, meh, rude], each the answer table's (systems/answers.ts). ctx: when she asks it (peek: after she believed
@@ -30,11 +30,11 @@ export type AskPromise = 'bed' | 'later' | 'tea';
 export interface HerAsk { ctx: AskCtx; q: string; a: [string, string, string]; promise?: AskPromise }
 export const HER_ASKS: HerAsk[] = [
   { ctx: 'peek', q: 'Want tea?', a: ['Yes please, love', "I'm good, thanks", 'Do I look thirsty?'], promise: 'tea' },
-  { ctx: 'peek', q: 'Did you eat today?', a: ['Not yet. Join me later?', 'Yeah, something', "I'll eat when I'm dead"], promise: 'later' },
-  { ctx: 'peek', q: 'Is it cold in here, or is it me?', a: ["Come here, I'll warm you", 'Bit cold, yeah', "It's you"] },
+  { ctx: 'peek', q: 'Did you eat today?', a: ['Not yet. Join me later?', 'Yeah, something', 'Not now. I\'m busy.'], promise: 'later' },
+  { ctx: 'peek', q: 'Is it cold in here, or is it me?', a: ["Come here, I'll warm you", 'Bit cold, yeah', "It's probably you"] },
   { ctx: 'peek', q: 'Can I steal your hoodie?', a: ["It's yours now", 'Sure', 'Get your own'] },
-  { ctx: 'peek', q: 'Does this top look okay?', a: ['You look amazing in it', 'Yeah, fine', "It's a top"] },
-  { ctx: 'peek', q: 'Want to hear about my day?', a: ['Always. Tell me later', 'Sure, in a bit', 'Is it short?'], promise: 'later' },
+  { ctx: 'peek', q: 'Does this top look okay?', a: ['You look amazing in it', 'Yeah, fine', "It's a top, I dunno"] },
+  { ctx: 'peek', q: 'Want to hear about my day?', a: ['I always want to hear it. Just give me a minute.', 'Sure, in a bit', 'Is it short?'], promise: 'later' },
   { ctx: 'peek', q: 'Can we watch something tomorrow?', a: ["Your pick, I'm in", 'Maybe', "If there's no raid"] },
   { ctx: 'peek', q: 'Did you lock the front door?', a: ['Checked it for you', 'Think so', 'Probably not'] },
   { ctx: 'peek', q: 'Guess who texted me?', a: ['Tell me everything', 'Who?', "Don't care"] },
@@ -52,7 +52,7 @@ export const HER_ASKS: HerAsk[] = [
 ];
 // The hallway cue for each visit type (shown as a label on the first night; later nights rely on sound).
 export const VISIT_CUE: Record<string, string> = {
-  peek: 'Quick light steps. She is checking on you: Excel!',
+  peek: 'Footsteps! She\'s coming to check on you. Quick, switch to Excel!',
   snack: 'Plates clinking. A snack for you: take the plate.',   // only the first Monday shows these (no cans yet, #124)
   chat: 'She is humming. She wants to talk: Excel, headset off.',
   cuddle: 'Slow slipper steps. She wants a cuddle.',
@@ -61,7 +61,7 @@ export const VISIT_CUE: Record<string, string> = {
 export const MOM_REPLIES = ['mhm', 'really?!', 'wow'];
 
 export const PEEK_PASS = ['"Okay. Don\'t stay up too late."', '"Mhm. Spreadsheets. Sure."', '"Wow, so productive."'];   // "Want tea? No? Okay." is her aside now (HER_ASKS, 0.228.0)
-export const PEEK_CAUGHT = ['"Is that... a dragon?"', '"Work, huh?"', '"Seriously? Again?"'];
+export const PEEK_CAUGHT = ['"Is that... an angel?"', '"Work, huh?"', '"Seriously? Again?"'];
 export const FAKEOUT_LINES = ['Steps go past. She went to the kitchen.', 'Bathroom. False alarm.'];
 
 

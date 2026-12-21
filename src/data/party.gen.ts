@@ -5,9 +5,9 @@ export type PartyRow = [Who, string, string[]];
 export type PartyThread = { id: string; trigger: string; turns: [Who, string][] };
 
 export const PARTY_ROWS: PartyRow[] = [
-  ['B', 'WALK', ['why are we walking', 'is there a run button', 'i can feel my dps going to waste', 'faster. just faster', 'walking is waiting with legs', 'nothing to hit. nothing', 'is there a skip', 'i\'m bored. i\'m so bored', 'something hit me. anything']],
-  ['M', 'WALK', ['check the corners as we go. all of them', 'a pile of bones can hide a ring', 'stay near the walls. that\'s where drops roll', 'technically anything on the floor is unclaimed', 'someone should watch the floor. me', 'i\'m only looking down for safety', 'keep your eyes up. mine are on the ground']],
-  ['L', 'WALK', ['it\'s quiet. i don\'t trust quiet.', 'i have full mana and a grudge.', 'nobody has said thank you on this floor.', 'it\'s {time}. still no thanks.', 'i\'ll walk at the back. it\'s where the healing is.', 'this floor smells like a bill.', 'i see the stairs. i don\'t see a thank you.']],
+  ['B', 'WALK', ['why are we walking', 'is there a run button', 'i can feel my dps going to waste', 'faster. just faster', 'walking is waiting with legs', 'nothing to hit. nothing', 'is there a skip', 'is there a fast travel in this game?', 'call me walkie walkerson']],
+  ['M', 'WALK', ['check the corners as we go. all of them', 'a pile of bones can hide some loot', 'stay near the walls. that\'s where drops spawn', 'technically anything on the floor is unclaimed', 'someone should watch the floor. me', 'i\'m only looking down for safety', 'keep your eyes up. mine are on the ground']],
+  ['L', 'WALK', ['it\'s quiet. i don\'t trust quiet.', 'i have full mana and a grudge.', 'nobody has said thank you on this floor.', 'it\'s {time}. still no thanks.', 'i\'ll walk at the back. it\'s where the healing is.', 'this floor smells like a wipe', 'i see the stairs. i don\'t see a thank you.']],
   ['B', 'PULL', ['PULLING', 'i see them GO', 'tank catch up', '3 2 1 nvm went', 'they\'re awake now my bad', 'no wait go go go', 'hello? hello? HELLO']],
   ['M', 'PULL', ['billy. billy no.', '{pulls} pulls tonight. noted.', 'nobody touch the chests', 'fine. i\'m on loot duty', 'pulled. the calm is over']],
   ['L', 'PULL', ['that was billy. note it.', 'pull {pulls}. noted.', 'ok. i\'m ready. nobody asked.', 'i\'ll stand here. healing.']],

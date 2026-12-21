@@ -158,14 +158,14 @@ export const WEEKDAY_PHOTOS: WeekdayPhoto[] = [
 
 /** Her morning line (lines doc §8): how the night ended, first match wins. */
 export const MORNING_LINES = {
-  unplugged: L('neutral', "Coffee's on. The plug stays where I put it."),
-  caught3: L('neutral', "We'll talk. After coffee."),
-  red: L('upset', "I'm still annoyed. Pass the milk."),
+  unplugged: L('neutral', "Coffee's on. We're both sorry. Mostly the plug."),
+  caught3: L('neutral', 'Coffee first. Then tell me about this "report."'),
+  red: L('upset', 'Pass the milk. Thank you. Still annoyed.'),
   dawn: L('tired', 'You smell like energy drink. Romantic.'),
   bed: L('smile', 'You came to bed. Who are you?'),
-  caught: L('smirk', 'Morning, Mister Spreadsheet.'),
-  sweet: L('smile', 'Last night was nice. More of that.'),
-  otherwise: L('sleepy', "Morning. Coffee. Don't talk yet."),
+  caught: L('smirk', 'Morning, Mr. Spreadsheet. Find anything legendary?'),
+  sweet: L('smile', "Last night was lovely. Let's do more of that."),
+  otherwise: L('sleepy', 'Morning. Coffee first. Words later.'),
 };
 export type MorningCase = keyof typeof MORNING_LINES;
 

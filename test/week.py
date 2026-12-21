@@ -60,7 +60,7 @@ async def main():
         check(await ev("!!g.voice"), "the town comes in, the phone stays up for Let's go (#142)")
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
         check(await ev("!g.voice && !g.howto") and await pg.evaluate("()=>document.getElementById('phHand').style.display") == 'none', 'Esc puts the phone down; the night starts (no How-to cards, #195)')
-        check(await ev("g.boysThread && g.boysThread[1].text.startsWith(`Billy: yo. realm's up`)"), 'the chat stays in The Boys\' chat')
+        check(await ev("g.boysThread && g.boysThread[1].text.startsWith(`Billy: yo. i'm here`)"), 'the chat stays in The Boys\' chat')
         await ev(QUIET); await go('portal'); await pg.wait_for_timeout(900)
         hits = await pg.evaluate("()=>(window.__lootnight.deskHits||[]).map(h=>h.tip||h.act)")
         check(not any(h in ('tired', 'zone', 'drink') for h in hits), 'Monday: no YOU card (no Tired, Zone or Drink)')

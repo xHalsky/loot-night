@@ -81,7 +81,7 @@ ok(!launchHolds() && n.log.some(l => l.text.startsWith('Welcome to Age of Judgme
 ok(!!S.g.voice && !launchHolds(), 'and the phone stays up: Let\'s go is there now, the player clicks it (#142)');
 run(3); ok(!!S.g.voice, 'it waits for the player');
 chatDown();
-ok(!S.g.voice && S.g.howto === false && S.g.boysThread?.length === FIRST_CHAT.length + 1 && S.g.boysThread[1].text === "Billy: yo. realm's up", "Let's go: the chat in The Boys', the night runs (no How-to cards since 0.129)");
+ok(!S.g.voice && S.g.howto === false && S.g.boysThread?.length === FIRST_CHAT.length + 1 && S.g.boysThread[1].text === "Billy: yo. i'm here", "Let's go: the chat in The Boys', the night runs (no How-to cards since 0.129)");
 // the skip (dev panel)
 S.g = initialState(); S.g.day = 0; startNight(); run(5);
 skipLaunch();
@@ -146,7 +146,7 @@ S.g = initialState(); S.g.day = 0; startNight(); run(1 / 60);
 let clicks = 0, realT = 0; while (launchHolds() && realT < 60) { updateLaunch(1 / 60); realT += 1 / 60; if (launchPress()) clicks++; }
 const got = launchChatAt(FIRST_CHAT, 40).lines.map(l => l[1]);
 ok(clicks === 3 && realT > 9 && realT < 13, `a new player clicking all through: 3 skips, the town in ${realT.toFixed(1)} s (about 11)`);
-ok(got.length === 4 && got[0] === "yo. realm's up" && got[1].startsWith('launching') && got[2].startsWith('in. arkbishop') && got[3].startsWith("we're at the cathedral"), 'Lance\'s Halsky Labs bubble and Billy\'s developer bubble never come (half-typed ones too): ' + got.join(' | '));
+ok(got.length === 4 && got[0] === "yo. i'm here" && got[1].startsWith('launching') && got[2].startsWith('in. arkbishop') && got[3].startsWith("we're at the cathedral"), 'Lance\'s Halsky Labs bubble and Billy\'s developer bubble never come (half-typed ones too): ' + got.join(' | '));
 // a seen launch: a click in the desktop lands on the login; only the two login bubbles come
 fresh(true);
 S.g = initialState(); S.g.day = 0; startNight(); run(0.5);

@@ -128,11 +128,11 @@ optional promise tag on the sweet one. Every answer 26 characters or fewer. Draw
 | Question | Sweet | Meh | Rude |
 |---|---|---|---|
 | "Want tea?" | Yes please, love (`tea`) | I'm good, thanks | Do I look thirsty? |
-| "Did you eat today?" | Not yet. Join me later? (`later`) | Yeah, something | I'll eat when I'm dead |
+| "Did you eat today?" | Not yet. Join me later? (`later`) | Yeah, something | Not now. I'm busy. |
 | "Is it cold in here, or is it me?" | Come here, I'll warm you | Bit cold, yeah | It's you |
 | "Can I steal your hoodie?" | It's yours now | Sure | Get your own |
 | "Does this top look okay?" | You look amazing in it | Yeah, fine | It's a top |
-| "Want to hear about my day?" | Always. Tell me later (`later`) | Sure, in a bit | Is it short? |
+| "Want to hear about my day?" | I always want to hear it. Just give me a minute. (`later`) | Sure, in a bit | Is it short? |
 | "Can we watch something tomorrow?" | Your pick, I'm in | Maybe | If there's no raid |
 | "Did you lock the front door?" | Checked it for you | Think so | Probably not |
 | "Guess who texted me?" | Tell me everything | Who? | Don't care |
@@ -212,7 +212,7 @@ Filled in as each part lands (0.226.0 the table; 0.227.0 the pool; 0.228.0 the a
   (2026-12-09: "use own judgement"; his own pass comes later). Old -> new:
   - Chat, "What should we eat tomorrow?", meh: "Pizza again?" (a jab at her) -> "Pizza, I guess".
   - Chat, "Do you still love me when I snore?", rude: "You snore?" (read kind) -> "Why do you think I stay up?".
-  - Chat, "Should we get a plant for the balcony?", rude: "They always die" (the joke could land on her) -> "Plants do not drop loot".
+  - Chat, "Should we get a plant for the balcony?", rude: "They always die" (the joke could land on her) -> "Plants need work".
   - Lean-in, "Do I look cute in this?", rude: "Is that my shirt?" (read cute) -> "Later. I am mid-fight.".
   - Lean-in, "Did you miss me?", meh: "You were gone?" (ruder than the rude one) -> "Sure, a bit.".
   - Lean-in, "Are you coming to bed soon?", sweet: "Five more minutes, I promise." (a promise she never collects) -> "Soon. Keep

@@ -2,7 +2,7 @@
 // with their own opening (the snack run, tea, a chat, the lap sit, the tease, cuddles, the walk-by, the towel, the wine, a wake-up,
 // the lean) keep theirs. The design chat's lines; Paweł rewrites them.
 export const DOOR_FIRST: Record<'soon' | 'full' | 'own' | 'spotted', string[]> = {
-  spotted: ['Saw you peeking. Working hard?', 'Hi, spy.', 'Done staring? Show me your report.'],   // she caught you leaning in (watching her H4): amused, never possessive; start wording
+  spotted: ['I saw you peeking, you know. Is the report that interesting?', 'Hi, spy.', "Caught you staring. I'd show you more, but you've got work to do."],   // she caught you leaning in (watching her H4): amused, never possessive; start wording
   soon: ['What was that? You okay?', 'Was that you? All good?', 'I heard a thud. Still alive?', 'Everything okay in here?', 'That was loud, babe.'],
   full: ['WHAT was that?!', 'Okay. What fell?', 'Babe?! What happened?'],
   own: ['Hey you.', 'Missed your face.', 'Just came to see you.', "Hi. How's work?"],

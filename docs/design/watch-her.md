@@ -69,7 +69,7 @@ Rejected: no autocasts while leaning (option C: too hard on the friend who barel
 ## 6. Teaching
 
 Monday's `listen` thought names the room's reach (near: "Right next door. From there she's here fast."; far: "Far away. I'd hear her
-coming for a while."). Monday's `lean3` gains "(If she sees me, she'll come and check.)". No new steps.
+coming for a while."). Monday's `lean3` gains "(If she catches me peeking, she'll come right over.)". No new steps.
 
 ## 7. The sounds (placeholders, synthesised in `tools/sfx/her_stages.py` and `make.py`; none is AI; Paweł's sound pass)
 

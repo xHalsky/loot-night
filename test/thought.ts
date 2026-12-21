@@ -51,6 +51,7 @@ const OTHER: [RegExp, RegExp, string][] = [
   [/party\.gen\.ts|content\.ts|townchat\.ts|curios\.ts|shouts\.ts/, /^(mine|the boss)$/i, "the boys' and the town's loot talk, his loot shout, the RPG's boss"],
   [/heroes\.ts|tutorial\.ts|main\.ts|paths\.js|rpgView\.ts|battle\.ts|dungeon\.ts|small\.js|interrupts\.ts|lapsit\.ts|flee\.ts|itemCard\.ts|shard\.ts/, /^the boss$/i, "the RPG's boss, or his work boss on the phone"],
   [/prologue\.ts/, /^let me$/i, 'her "Let me guess.": no permission in it'],
+  [/tutorial\.ts/, /^let me$/i, 'his "Let me just check the coast is clear." (Paweł\'s text pass 2026-12-20): no permission in it'],
 ];
 /** Hits about her that no spec gives a new line for: listed for Pawel, not rewritten. [file, the line] */
 const KNOWN: [string, string][] = [
@@ -75,6 +76,6 @@ ok(!hits.length, 'the word lint: no player string uses a never-word about her or
 console.log(`     listed for Pawel (her lines, no new wording given): ${known.length}\n       ` + [...new Set(known)].join('\n       '));
 const allSrc = files.filter(f => !/panels\.ts$/.test(f)).map(f => readFileSync(f, 'utf8').split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n').replace(/\s\/\/\s.*$/gm, '')).join('\n');
 ok(![...allSrc.matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)].some(m => /\ballowance\b/i.test(m[2]) && /[a-z] [a-z]/i.test(m[2])), '"Allowance" is in no player string (code and docs only)');
-ok(allSrc.includes(`"One hour. Then it's our time."`) && !allSrc.includes("Then you're mine"), 'the opener: "One hour. Then it\'s our time." (her guardrail 11)');
+ok(allSrc.includes(`'Alright, but promise me you won\\'t stay up long.'`) && !allSrc.includes("Then you're mine"), 'the opener: "Alright, but promise me you won\'t stay up long." (Paweł\'s text pass 2026-12-20; never "Then you\'re mine", her guardrail 11)');
 if (fails) { console.log(`${fails} FAILED`); process.exit(1); }
 console.log('PASS');

@@ -22,9 +22,9 @@
 
 ### A1. On the walk and at stops (cap 56)
 
-B | WALK | why are we walking | is there a run button | i can feel my dps going to waste | faster. just faster | walking is waiting with legs | nothing to hit. nothing | is there a skip | i'm bored. i'm so bored | something hit me. anything
-M | WALK | check the corners as we go. all of them | a pile of bones can hide a ring | stay near the walls. that's where drops roll | technically anything on the floor is unclaimed | someone should watch the floor. me | i'm only looking down for safety | keep your eyes up. mine are on the ground
-L | WALK | it's quiet. i don't trust quiet. | i have full mana and a grudge. | nobody has said thank you on this floor. | it's {time}. still no thanks. | i'll walk at the back. it's where the healing is. | this floor smells like a bill. | i see the stairs. i don't see a thank you.
+B | WALK | why are we walking | is there a run button | i can feel my dps going to waste | faster. just faster | walking is waiting with legs | nothing to hit. nothing | is there a skip | is there a fast travel in this game? | call me walkie walkerson
+M | WALK | check the corners as we go. all of them | a pile of bones can hide some loot | stay near the walls. that's where drops spawn | technically anything on the floor is unclaimed | someone should watch the floor. me | i'm only looking down for safety | keep your eyes up. mine are on the ground
+L | WALK | it's quiet. i don't trust quiet. | i have full mana and a grudge. | nobody has said thank you on this floor. | it's {time}. still no thanks. | i'll walk at the back. it's where the healing is. | this floor smells like a wipe | i see the stairs. i don't see a thank you.
 
 ### A2. The pull (fights start; cap 28)
 

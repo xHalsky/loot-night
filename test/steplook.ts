@@ -115,7 +115,7 @@ ok(PAD === 2 && T.STEP_SHADE === 0.4 && RAMP === 6 && T.STEP_BOX_W === 300, 'the
   }
   // Pages that take 3 or 4 rows at 300 px: Paweł's words, not changed here (#473 is view only). The box grows to hold them (never cut);
   // listed for his review: a wider box, a second page, or a trim. Anything NEW fails.
-  const KNOWN = ['lie: thought 3 rows', 'lie: thought 4 rows', 'sleep: thought 3 rows', 'new_tue: thought 3 rows', 'new_thu: thought 3 rows', 'target_sun: thought 3 rows'];
+  const KNOWN = ['lie: thought 3 rows', 'lie: thought 4 rows', 'sleep: thought 3 rows', 'new_tue: thought 3 rows', 'new_thu: thought 3 rows', 'target_sun: thought 3 rows', 'listen: thought 3 rows'];   // listen far in the living room: Paweł's text pass (2026-12-20)
   const fresh = over.filter(o => !KNOWN.some(k => o.startsWith(k)));
   ok(!fresh.length, `fit: ${golds} gold lines and ${thoughts} thoughts at STEP_BOX_W ${BOX}, two rows at most each (the widest row ${worstW} px of ${INNER}); ${over.length} thought pages are longer (KNOWN, listed for Paweł)` + (fresh.length ? '\n  ' + fresh.join('\n  ') : ''));
   if (over.length) console.log('     KNOWN, for Paweł:\n       ' + over.join('\n       '));

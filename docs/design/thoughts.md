@@ -17,7 +17,7 @@ are see steps). The box's look, his voice and the word lint below stand; the wei
   doesn't see me playing and I keep her happy, this will be a perfect night!"
 - **Jessie never gives, allows or controls anything.** She is not his warden. She wants to spend time with him and he
   knows it. The hour is still read as "one hour", but as his own plan or promise, never her ruling on his schedule.
-- **She is never possessive.** The opener's line is **"One hour. Then it's our time."** (was "One hour. Then you're
+- **She is never possessive.** The opener's line is **"Alright, but promise me you won't stay up long."** (was "One hour. Then you're
   mine."). Her guardrail 11.
 - **The plug stays** (funny to women and men in testing); **its words are softened** (her guardrail 12).
 - **His voice rules (§3) are a standing rule** for every line he says or thinks, not only the thought box.
@@ -87,8 +87,8 @@ Everything he says or thinks: thoughts, his answer pills, his texts.
 
 | id | When | Pages |
 |---|---|---|
-| `tonight` (rev 3) | After Let's go, first Monday | (I promised Jessie one hour of raiding. Then it's our time on the couch.) / (Okay, I'm aiming for dungeon floor {floor} before nine. Let's go!) |
-| `lie` (rev 2) | The turn, Excel open | (Great. I just told Jessie I'm working. Not my proudest moment.) / (But the boys are still down there. I'll keep raiding, and she can't catch me playing.) / (Okay, I'm aiming for dungeon floor {floor} tonight. If she doesn't see me playing and I keep her happy, this will be a perfect night!) |
+| `tonight` (rev 3) | After Let's go, first Monday | (I promised Jessie I'll be done in an hour.) / (Okay, I'm aiming for dungeon floor {floor} before nine. Let's go!) |
+| `lie` (rev 2) | The turn, Excel open | (Great. I just told Jessie I'm working. Not my proudest moment.) / (The boys are still down there, though. I'll keep playing and try to be quiet.) / (Okay, I'm aiming for dungeon floor {floor} tonight. If she doesn't see me playing and I keep her happy, this will be a perfect night!) |
 | `new_tue` (rev 2) | 20:00 Tuesday | (Monday wiped me out. I'll get tired tonight. I can go to sleep from eleven, or push on till dawn.) / (Our door never shuts all the way. When Jessie's busy, I can hold it open and see what she's up to.) / (My headset puts me in the Zone with the boys. With it on, though, I won't hear her coming.) |
 | `target_tue` | Right after `new_tue` | {target} |
 | `new_wed` (rev 2) | 20:00 Wednesday | (My phone's going to ring tonight. Picking up can be worth it.) / (And if Jessie's waiting on me, a sweet text goes a long way. She'll know I'm thinking of her.) / {target} |

@@ -303,8 +303,8 @@ function walkBy() {
   v.result = 'night'; v.t = T.WALKBY_SEC;
   addMood(T.WALKBY_MOOD);
   sfx.kiss();
-  if (on('quip')) { toast('She stops at your door in your gaming hoodie, sleeves past her hands.', '#ff9ab8'); startQuip('walkby'); return; }   // she always asks (0.228.0): answer from the game, no check
-  toast('"Night, babe." She is wearing your gaming hoodie, sleeves past her hands. "Don\'t stay up too late."', '#ff9ab8');
+  if (on('quip')) { toast('She stops at your door.', '#ff9ab8'); startQuip('walkby'); return; }   // she always asks (0.228.0): answer from the game, no check
+  toast('"Night, babe." "Don\'t stay up too late."', '#ff9ab8');
 }
 
 /** She just leans on the door frame and looks at you: no check, a little warmth. */
@@ -334,7 +334,7 @@ function check() {
   const line = pick(PEEK_PASS), first = n.turn && !n.turn.peeked;   // the first Monday's first visit (#272): she checks on the lie
   if (first) { n.turn!.peeked = true; n.turn!.guide = true; }
   const ask = v.sealAsk ? 'seal' : quipRoll('peek') ? 'peek' : null;   // an aside (0.228.0): the seal's, or a peek's on its own roll
-  toast(`Peek passed.${ask ? '' : ' ' + (first ? '"Working hard? Cute."' : line)}`, '#6fcf7f'); sfx.good();
+  toast(`Clear. Back to the game.${ask ? '' : ' ' + (first ? '"Working hard? Cute."' : line)}`, '#6fcf7f'); sfx.good();
   if (ask) startQuip(ask);
 }
 
@@ -460,5 +460,5 @@ function caught(why: 'missed' | 'lag' | 'back' | 'away' = 'missed') {
   addMood(Math.round(T.CATCH_MOOD[step - 1] * (wearing('fury') ? T.GIFT_FURY_CATCH_MOOD : 1)), 'caught');   // in the Goblin Fury tee she gets it (#91)
   n.guilt = T.GUILT_SEC; toast(`Guilt: party -${Math.round(T.GUILT_DMG * 100)}% damage for ${T.GUILT_SEC} s.`, '#ff8a80');   // every rung (echo)
   if (step === 1) { n.flow = T.FLOW_MIN; toast('Warning: Flow reset.', '#ff8a80'); }
-  if (step === 3) { n.monitorOff = T.MONITOR_OFF_SEC; n.flow = T.FLOW_MIN; toast('She turned the monitor off!', '#ff8a80'); }
+  if (step === 3) { n.monitorOff = T.MONITOR_OFF_SEC; n.flow = T.FLOW_MIN; toast('Hey! She switched my screen off!', '#ff8a80'); }
 }
