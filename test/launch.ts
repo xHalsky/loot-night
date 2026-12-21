@@ -63,15 +63,15 @@ ok(launchRate(41) === 1 && launchRate(-1) === 1, '1 before and after');
 const PAGE = runInNewContext(src.slice(src.indexOf('const LAUNCH = ['), src.indexOf('\n', src.indexOf('const LAUNCH = ['))) + '\nLAUNCH') as [string, number, number][];
 ok(T.LAUNCH_STAGES.slice(0, 5).every(([k, a2, b2], i) => PAGE[i][0] === k && PAGE[i][1] === a2 && PAGE[i][2] === b2) && PAGE.find(x => x[0] === 'login')![1] === 25, 'the stages match the page\'s LAUNCH (its login split at the Log in press)');
 // the chat by stage: six bubbles (three cut), Mike's line new; none lands within 1.6 s of another; the last with the town
-ok(FIRST_CHAT.length === 6 && FIRST_CHAT[1][1] === 'launching. never skipping this intro' && T.CHAT_LAUNCH_STAGE.length === 6, 'six bubbles, Mike\'s new line');
-ok(!FIRST_CHAT.some(c => /patch notes|nerfed|night spawns|tab to excel/i.test(c[1])) && FIRST_CHAT[5][1].startsWith("we're at the cathedral"), 'the cut lines gone; Mike\'s "we\'re at the cathedral" the last (#272)');
+ok(FIRST_CHAT.length === 7 && FIRST_CHAT[1][1] === 'launching. never skipping this intro' && T.CHAT_LAUNCH_STAGE.length === 7, 'seven bubbles (E5 #538: the Eclipse\'s), Mike\'s new line');
+ok(!FIRST_CHAT.some(c => /patch notes|nerfed|night spawns|tab to excel/i.test(c[1])) && FIRST_CHAT[6][1].startsWith("we're at the cathedral"), 'the cut lines gone; Mike\'s "we\'re at the cathedral" the last (#272)');
 const real0 = (t2: number) => { let r = 0; for (const [, a2, b2] of T.LAUNCH_STAGES) { if (t2 <= a2) break; r += (Math.min(t2, b2) - a2) / launchRate((a2 + b2) / 2); } return r; };
 const lands = FIRST_CHAT.map((_, k) => real0(firstChatAt(k)[1]));
 ok(lands.every((l, k) => k === 0 || l - lands[k - 1] >= 1.6 - 1e-9), 'no two land within 1.6 real s: ' + lands.map(l => l.toFixed(1)).join(', '));
-ok(firstChatAt(5)[1] === T.LAUNCH_SEC && firstChatAt(1)[1] > 6.2 && firstChatAt(1)[1] < 6.4, 'Mike\'s DOS-boot bubble lands early in Halsky Labs; the last with the town');
+ok(firstChatAt(6)[1] === T.LAUNCH_SEC && firstChatAt(1)[1] > 6.2 && firstChatAt(1)[1] < 6.4, 'Mike\'s DOS-boot bubble lands early in Halsky Labs; the last with the town');
 const shownAt = (s2: number) => launchChatAt(FIRST_CHAT, s2);
 ok(shownAt(0.2 * 1.6 - 0.01).typing === null && shownAt(0.2 * 1.6 + 0.01).typing === 'Billy' && shownAt(1.8 * 1.6 + 0.01).lines.length === 1, 'Billy types 0.2 s into the desktop, lands at 1.8 s');
-ok(shownAt(22).lines.length === 4 && shownAt(25.01).typing === 'Lance' && shownAt(30.39).lines.length === 5 && shownAt(39.99).typing === 'Mike' && shownAt(40).lines.length === 6, 'the login: Lance, then Mike types through the load and lands with the town');
+ok(shownAt(22).lines.length === 4 && shownAt(25.01).typing === 'Lance' && shownAt(28).typing === 'Mike' && shownAt(30.39).lines.length === 6 && shownAt(39.99).typing === 'Mike' && shownAt(40).lines.length === 7, 'the login: Lance, Mike\'s Eclipse, then Mike types through the load and lands with the town');
 { let k2 = 0; while (launchAdvance(launchT(), 1 / 60) < 40 && k2++ < 5000) updateLaunch(1 / 60); }
 ok(launchT() > 39.5 && launchT() < 40 && launchHolds() && !!S.g.voice, 'just before 40 s: still loading, the chat still up');
 ok(n.clock === clock0, 'the night\'s clock waits all through it');
@@ -92,7 +92,7 @@ ok(launchT() >= T.LAUNCH_SEC && !launchHolds() && launchSkipped() && !!S.g.voice
 const fromLogin = (setup: () => void) => { setup(); startNight(); run(1 / 60); return S.g.voice; };
 let v = fromLogin(() => { S.g = initialState(); S.g.day = 0; startNight(); S.g.howto = false; S.g.voice = null; N().mood = T.MOOD_MAX; endNight('unplugged'); });
 ok(!!v && v.launch === 'login' && v.date === 'Monday, again' && launchT() >= T.LAUNCH_LOGIN_AT && launchT() < T.LAUNCH_LOGIN_AT + 0.1, 'Monday\'s replay: the replay\'s chat, the launch from the login (T 25)');
-ok([1, 2, 3, 4, 5, 6].every(d => { const w = fromLogin(() => { S.g = initialState(); S.g.day = d; }); return w?.launch === 'login' && w.chat.length === 3 && launchT() >= 25 && launchT() < 25.1; }), 'Tuesday to Sunday: their three bubbles with the launch from the login');
+ok([1, 2, 3, 4, 5, 6].every(d => { const w = fromLogin(() => { S.g = initialState(); S.g.day = d; }); return w?.launch === 'login' && w.chat.length === (d < 6 ? 4 : 3) && launchT() >= 25 && launchT() < 25.1; }), 'Tuesday to Sunday: their three bubbles (and the Eclipse\'s to Saturday, E5) with the launch from the login');
 v = fromLogin(() => { S.g = initialState(); S.g.day = 7; });
 ok(!!v && v.launch === 'login' && v.chat.length === 0, 'week two: the login plays (no news from the boys, only the loading pill)');
 // later nights: the dots start as the login fades in, the three land 1.6, 3.6 and 5.6 real s in (the last with the town); a replay's fourth 2 s after
@@ -146,14 +146,14 @@ S.g = initialState(); S.g.day = 0; startNight(); run(1 / 60);
 let clicks = 0, realT = 0; while (launchHolds() && realT < 60) { updateLaunch(1 / 60); realT += 1 / 60; if (launchPress()) clicks++; }
 const got = launchChatAt(FIRST_CHAT, 40).lines.map(l => l[1]);
 ok(clicks === 3 && realT > 9 && realT < 13, `a new player clicking all through: 3 skips, the town in ${realT.toFixed(1)} s (about 11)`);
-ok(got.length === 4 && got[0] === "yo. i'm here" && got[1].startsWith('launching') && got[2].startsWith('in. arkbishop') && got[3].startsWith("we're at the cathedral"), 'Lance\'s Halsky Labs bubble and Billy\'s developer bubble never come (half-typed ones too): ' + got.join(' | '));
-// a seen launch: a click in the desktop lands on the login; only the two login bubbles come
+ok(got.length === 5 && got[3] === 'eclipse is sunday' && got[0] === "yo. i'm here" && got[1].startsWith('launching') && got[2].startsWith('in. arkbishop') && got[4].startsWith("we're at the cathedral"), 'Lance\'s Halsky Labs bubble and Billy\'s developer bubble never come (half-typed ones too): ' + got.join(' | '));
+// a seen launch: a click in the desktop lands on the login; only the login's bubbles come
 fresh(true);
 S.g = initialState(); S.g.day = 0; startNight(); run(0.5);
 ok(launchPress() && launchT() === 25, 'a seen launch: a click in the desktop goes to the login (T 25)');
 let rt2 = 0; while (launchHolds() && rt2 < 20) { updateLaunch(1 / 60); rt2 += 1 / 60; }
 const got2 = launchChatAt(FIRST_CHAT, 40).lines.map(l => l[1]);
-ok(got2.length === 2 && got2[0].startsWith('in. arkbishop') && got2[1].startsWith("we're at the cathedral") && Math.abs(rt2 + 0.5 - 6.1) < 0.1, `only the two login bubbles; the town ${(rt2 + 0.5).toFixed(1)} s from the start (about 6)`);
+ok(got2.length === 3 && got2[1] === 'eclipse is sunday' && got2[0].startsWith('in. arkbishop') && got2[2].startsWith("we're at the cathedral") && Math.abs(rt2 + 0.5 - 6.1) < 0.1, `only the login's bubbles; the town ${(rt2 + 0.5).toFixed(1)} s from the start (about 6)`);
 fresh(true); S.g = initialState(); S.g.day = 0; startNight(); run(0.2);
 ok(!launchPress() && launchT() < 1, 'not in its first 0.35 s either');
 // the sound over a skip: the sound driver stops what plays and steps from the new T (lastT = T), so nothing the skip passed fires
