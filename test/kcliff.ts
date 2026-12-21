@@ -4,13 +4,16 @@
 //   K2: the first normal lethal hit in an encounter leaves him at HANG_HP with HANG_HITS pips; each normal hit breaks one and takes no HP; a hit
 //       with none left downs him; 30% less damage while hanging on; healed to HANG_EXIT_FRAC he's out, the charge spent; the Abbot's hit downs
 //       him outright and doesn't use the charge; a new encounter gives the charge back.
+//   R2: one save a hero a fight (Two Hands and Hanging on: the first to fire spends both); a fresh charge only at HANG_EXIT_FRAC or more
+//       at a fight's start, else not till a heal takes him there.
 // Run: npx tsx test/kcliff.ts
 import './lib/headless';
 import { T } from '../src/config/tuning';
-import { S, N, initialState, type Hero } from '../src/core/state';
+import { S, N, initialState, type Hero, type Enemy } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { spawnBattle, updateBattle, reviveHero } from '../src/systems/battle';
 import { heroStats, maxHp } from '../src/systems/stats';
+import { startRun } from '../src/systems/run';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
@@ -21,7 +24,7 @@ function fight(day = 2) {
   const n = N(); n.phoneScript = []; n.friendsLeft = 0; n.location = 'dungeon'; n.floor = 3; n.phase = 'battle'; n.floorLoot = []; n.floorGold = [];
   spawnBattle(3, false, false);
   n.enemies = n.enemies.slice(0, 1); n.reserve = [];
-  const e = n.enemies[0]; Object.assign(e, { hp: 1e9, maxHp: 1e9, atk: 1, armor: 0, speed: 10, enter: 0, wind: 0, stunned: 0, aliveSec: 0, acts: 0 });
+  const e = n.enemies[0]; Object.assign(e, { defId: 'skeleton', hp: 1e9, maxHp: 1e9, atk: 1, armor: 0, speed: 10, enter: 0, wind: 0, stunned: 0, aliveSec: 0, acts: 0 });   // a melee Hollow, whatever the seed spawned
   for (const h of S.g.heroes) { h.hp = maxHp(h); h.downed = false; h.atb = -1e12; h.cd = [99, 99, 99, 99]; }
   n.taunt = 0; n.ward = 0; n.smoke = 0;
   return { n, e };
@@ -77,7 +80,7 @@ seed(2);
   ok(d.downed, 'the next hit with no pips left downs him');
   // a new encounter: the charge back
   spawnBattle(3, false, false); n.enemies = n.enemies.slice(0, 1); Object.assign(n.enemies[0], { hp: 1e9, atk: 1e5, enter: 0, wind: 0, stunned: 0 });
-  reviveHero(d, 0.1); ok(!d.hangUsed && !d.hang, 'a new encounter gives the charge back');
+  reviveHero(d, 1); updateBattle(0.0001); ok(!d.hangUsed && !d.hang && !d.hangLow, 'a new encounter gives the charge back (he is up at 25% or more)');
   // healed out: no pips back, the charge stays spent
   for (const h of S.g.heroes) h.hp = 1e7; d.hp = 30;
   guard = 0; while (!d.hang && guard++ < 200) { for (const h of S.g.heroes.slice(1)) h.hp = 1e7; n.spread = 0; blow(n.enemies[0]); }
@@ -90,6 +93,44 @@ seed(2);
   reviveHero(d, 0.1); for (const h of S.g.heroes) h.hp = 1e7; d.hp = 30;
   guard = 0; while (!d.downed && guard++ < 200) { for (const h of S.g.heroes.slice(1)) h.hp = 1e7; blow(n.enemies[0]); }
   ok(d.downed && !d.hangUsed, "the Abbot's hit downs him outright and doesn't use the charge");
+}
+
+// ---- K2's two rules (§R2)
+seed(4);
+{
+  const lethal = (who: Hero, e: Enemy) => { let g = 0; const others = S.g.heroes.filter(h => h !== who), hp0 = who.hp; while (!who.downed && !who.hang && who.hp >= hp0 && g++ < 300) { for (const h of others) h.hp = 1e7; N().spread = 0; blow(e); } };
+  const healer = () => S.g.heroes.find(h => h.id === 'healer')!;
+  // one save a hero a fight: Two Hands first spends his Hanging on
+  let { n, e } = fight(); e.atk = 1e5; startRun(3); n.run!.rp!.taken.push('twoHands'); n.run!.rp!.waiting = 0; n.saved = false;
+  const d = S.g.heroes[0]; d.hp = 30; healer().hp = 1e7;
+  lethal(d, e);
+  ok(!!n.saved && !d.downed && !d.hang && !!d.hangUsed, `Two Hands saved him first (HP ${Math.round(d.hp)}): his Hanging on is spent with it`);
+  d.hp = 30; lethal(d, e);
+  ok(d.downed && !d.hang, 'the next lethal hit downs him: no Hanging on after Two Hands');
+  // Hanging on first (the Priest was down, so Two Hands couldn't), then the Priest is back: Two Hands never saves him after it
+  ({ n, e } = fight()); e.atk = 1e5; startRun(3); n.run!.rp!.taken.push('twoHands'); n.run!.rp!.waiting = 0; n.saved = false;
+  const d2 = S.g.heroes[0], pr = healer(); pr.downed = true; pr.hp = 0; d2.hp = 30;
+  lethal(d2, e);
+  ok(!!d2.hang && !n.saved, 'the Priest down: Hanging on fired first (Two Hands unspent)');
+  reviveHero(pr, 1);
+  let g = 0; while (!d2.downed && g++ < 400) { for (const h of S.g.heroes.slice(1)) h.hp = 1e7; N().spread = 0; blow(e); }
+  ok(d2.downed && !n.saved, 'the Priest up, his pips gone: the lethal hit downs him; Two Hands does not save the same hero twice');
+  // the charge back only at 25%
+  ({ n, e } = fight()); e.atk = 1e5;
+  const lo = S.g.heroes[0]; lo.hp = Math.floor(maxHp(lo) * T.HANG_EXIT_FRAC) - 1;
+  spawnBattle(3, false, false); n.enemies = n.enemies.slice(0, 1); n.reserve = []; Object.assign(n.enemies[0], { defId: 'skeleton', hp: 1e9, maxHp: 1e9, atk: 1e5, enter: 0, wind: 0, stunned: 0, speed: 10, armor: 0 });
+  ok(!!lo.hangLow && !lo.hangUsed, `a fight starts with him under ${T.HANG_EXIT_FRAC * 100}%: no fresh charge`);
+  lethal(lo, n.enemies[0]);
+  ok(lo.downed && !lo.hang, 'so the lethal hit downs him');
+  reviveHero(lo, 0.1); spawnBattle(3, false, false); n.enemies = n.enemies.slice(0, 1); n.reserve = []; Object.assign(n.enemies[0], { defId: 'skeleton', hp: 1e9, maxHp: 1e9, atk: 1e5, enter: 0, wind: 0, stunned: 0, speed: 10, armor: 0 });
+  ok(!!lo.hangLow, 'revived at 10%: still no charge');
+  lo.hp = Math.ceil(maxHp(lo) * T.HANG_EXIT_FRAC); updateBattle(0.0001);
+  ok(!lo.hangLow, 'healed to 25% mid-fight: the charge is back');
+  lethal(lo, n.enemies[0]);
+  ok(!!lo.hang && !lo.downed, 'and the lethal hit leaves him hanging on');
+  const hi = S.g.heroes[1]; hi.hp = Math.ceil(maxHp(hi) * T.HANG_EXIT_FRAC);
+  spawnBattle(3, false, false);
+  ok(!hi.hangLow && !hi.hangUsed, 'a fight starts with him at 25%: a fresh charge');
 }
 
 console.log(fails ? `${fails} FAILED` : 'PASS'); process.exit(fails ? 1 : 0);

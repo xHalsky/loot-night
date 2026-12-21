@@ -599,7 +599,7 @@ function enemyAct(e: Enemy) {
 }
 
 /** K2 (#377): an encounter starts: every hero's Hanging on charge back, nobody hanging on (the last fight's survivor recovers as any hurt hero). */
-export function hangReset() { for (const h of S.g.heroes) { h.hang = null; h.hangUsed = false; } }
+export function hangReset() { for (const h of S.g.heroes) { h.hang = null; h.hangUsed = false; h.hangLow = h.downed || h.hp < maxHp(h) * T.HANG_EXIT_FRAC; } }   // R2: under HANG_EXIT_FRAC at the start, no fresh charge
 /** The Abbot's blows (the troll curio's mini-boss) count with the heavy moves (knight-cliff §1): no spread, no Hanging on (#377). */
 const heavyHit = (e: Enemy) => e.defId === 'troll';
 /** One enemy hit on a hero. Taunt overrides everything (everything hits the Knight); melee hits the front position (70%)
@@ -657,12 +657,12 @@ function hurtHero(h: Hero, dmg: number, normal = false) {
   BAND.taken += Math.max(0, Math.min(dmg, h.hp));
   h.hp -= dmg;
   if (h.hp <= 0 && N().lastStand > 0) { h.hp = 1; return; }
-  if (h.hp <= 0 && cardOn('twoHands') && !N().saved && heroUp('healer')) {   // run picks: Two Hands (RP10): once a fight he stays at 1, and Smite heals him at once
-    N().saved = true; h.hp = 1; const pr = heroById('healer')!, i = S.g.heroes.indexOf(h);
+  if (h.hp <= 0 && cardOn('twoHands') && !N().saved && !h.hangUsed && heroUp('healer')) {   // run picks: Two Hands (RP10): once a fight he stays at 1, and Smite heals him at once; never a second save for a hero Hanging on saved (R2)
+    N().saved = true; h.hangUsed = true; h.hp = 1; const pr = heroById('healer')!, i = S.g.heroes.indexOf(h);
     floatText(heroCenter(i).x, heroNumY - 8, 'SAVED', '#6fcf7f'); sfx.healOne();
     healHero(h, (heroStats(pr).atk * 1.6 + 8) * healPow(pr)); return;
   }
-  if (h.hp <= 0 && normal && T.HANG_ON && !h.hangUsed && !h.hang) {   // K2 (#377): Hanging on, once a fight; whatever the overkill
+  if (h.hp <= 0 && normal && T.HANG_ON && !h.hangUsed && !h.hangLow && !h.hang) {   // K2 (#377): Hanging on, once a fight; whatever the overkill; one save a hero a fight (R2: Two Hands spends it too); none while his charge waits for 25%
     h.hangUsed = true; h.hp = T.HANG_HP; h.hang = { pips: T.HANG_HITS, at: N().threat }; N().spread = T.SPREAD_SEC;
     const i = S.g.heroes.indexOf(h); floatText(heroCenter(i).x, heroNumY - 8, 'HANGING ON', '#ff8a80'); juice('pip', heroCenter(i), 1, { hero: i, pips: T.HANG_HITS, enter: true }); sfx.hangOn();
     plog('hang', { hero: h.id, by: ctx.lastBy });
@@ -851,7 +851,7 @@ export function updateBattle(dt: number): 'victory' | 'wipe' | null {
   dots(dt);
   if (n.frenzy?.length) n.frenzy = n.frenzy.map(x => x - dt).filter(x => x > 0);
   if (n.spread) n.spread = Math.max(0, n.spread - dt);   // K1 (#377)
-  for (const h of S.g.heroes) if (h.hang && !h.downed && h.hp >= maxHp(h) * T.HANG_EXIT_FRAC) h.hang = null;   // K2: healed out (no pips back)
+  for (const h of S.g.heroes) if (!h.downed && h.hp >= maxHp(h) * T.HANG_EXIT_FRAC) { if (h.hang) h.hang = null; if (h.hangLow) h.hangLow = false; }   // K2: healed out (no pips back); R2: healed to 25%, a charge spent for low HP comes back
   if (n.ward > 0 && setOn('healer', 'dawnward', 3)) for (const h of aliveHeroes()) h.hp = Math.min(maxHp(h), h.hp + maxHp(h) * T.SET_DAWNWARD_REGEN * dt);   // Dawnward, three pieces
   for (const e of n.enemies) {
     e.flash = Math.max(0, e.flash - dt);

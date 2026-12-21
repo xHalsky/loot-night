@@ -37,7 +37,7 @@ export type HeroId = 'knight' | 'rogue' | 'mage' | 'healer';
 export interface Hero {
   id: HeroId; name: string; role: string; level: number; xp: number;
   hp: number; downed: boolean; atb: number;   // atb: progress to the next auto attack, 0..100 (real time, #52)
-  hang?: { pips: number; at: number } | null; hangUsed?: boolean;   // K2 (#377): Hanging on (pips left, the night's threat clock at entry); spent this encounter
+  hang?: { pips: number; at: number } | null; hangUsed?: boolean; hangLow?: boolean;   // K2 (#377): Hanging on (pips left, the night's threat clock at entry); hangUsed: a save spent on him this encounter (Hanging on or Two Hands, R2); hangLow: the charge spent till he's healed to HANG_EXIT_FRAC
   gear: Partial<Record<Slot, Item>>;
   cd: number[];          // seconds left per ability slot (auto, skill 1, skill 2, the ultimate)
   ult: number;           // the ultimate's charge, 0..1 (fills during fights, #52)
