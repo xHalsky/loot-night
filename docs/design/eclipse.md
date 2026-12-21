@@ -43,6 +43,13 @@ first walk with no door or loot in the way; the floor's own fights wait behind h
 - Her pictures: `her_eclipse_call`, `_smile`, `_final_warm` (one origin for the three), `eclipse_cg` (`tools/art/eclipse_pass.py`). Without them: the built tease's poses, the code-drawn
   eclipse.
 
+**The dressing** (`src/render/page/eclipse.js`, view `launchEvent` in `eclipseView.ts`):
+- The login, Monday to Saturday: the SERVER EVENT plate, on the side the phone isn't, counting the nights down. Sunday's login and loading: the eclipse in the sky, the hours, the tip.
+- The town on Sunday: built into the diorama's cached layer under its own key, with depth (`eclTownItems`, `eclDrape`): banners, lantern strings, the draped saint, the altar at
+  (79.5, 79.5). On top each frame: the eaten moon, the flame. More than half of the crowd's strolls end round the altar.
+- The altar answers only with a Reliquary banked (`relicOpen`); else its tooltip.
+- Words: `ECLIPSE_LINES` (town chat, `TOWNCHAT_ECL_P` of the turns, from the chat's own dice), the boys' first line in `data/voice.ts`.
+
 ## Decisions
 
 **Paweł decided (2026-12-21):** the event on Sunday, 21:30 to 01:00; rares x1.5; visits at the same rate that cost time and never a catch; the
@@ -57,3 +64,5 @@ the party stands by the Reliquary; no Flee over it; it outlives the night's end 
 - **The beat (E4).** **Paweł decided:** both at once; the full look locks the Sweet star; the pink ring; the picture and the three sprites as placeholders. Skipped: the
   monitor's light on her in the doorway (it reads as a glowing outline at 148 px). The spec's Tonight note left the game in 0.88.0, so the stamp is a paper slip and a status
   icon. Missing pictures: a pout and a walk away in the same clothes.
+- **The dressing (E5).** The spec's five hype lines cover six nights: Mike counts twice (Wednesday, Saturday), since "6 nights" is true only on Monday. The town's lines come
+  from the chat's own dice, so the sims never move.

@@ -99,6 +99,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/beat.ts             # the drop beat (E4, #537): both rings, every outcome, a ring let go waits, a call or her asleep, the Sweet star locked
     python3 test/scripts/ecl_beat.py # the drop beat in Chrome at x2 and x3: a real Space and a real mouse, the three outcomes, the event picture and its one click, the two stems on one clock (test/shots/ecl/)
     python3 tools/art/eclipse_pass.py <folder> [--before out.png]  # the Eclipse's four AI pictures: three doorway sprites on one origin, the event picture's colours and light
+    npx tsx test/eclipsedress.ts     # the dressing (E5, #538): the plate's countdown, week one only, the boys' line a night, the town's five lines on Sunday only from the chat's own dice
+    python3 test/scripts/ecl_dress.py  # the dressing in Chrome at x2 and x3: the login Monday, Saturday, Sunday and week two, the loading, the town on Saturday and Sunday, a real click on the altar (test/shots/ecl/)
     npx tsx test/tree.ts             # skill trees: costs, pairs, the ultimate's 6, respec, autocast, rules and stats
     npx tsx test/nights.ts           # off until its night (O3, #459): every id off the night before and on from its own; Dutch alone Monday; zones, Flow, Forgiveness, the shard, curio plans, identified drops
     python3 test/offuntil.py         # off until its night in Chrome (O3): Monday to Thursday, dark buildings open nothing, the tree tab, Hixx's slots, Flow's readout; stills test/shots/offuntil_*
