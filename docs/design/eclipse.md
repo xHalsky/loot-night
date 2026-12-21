@@ -41,8 +41,8 @@ first walk with no door or loot in the way; the floor's own fights wait behind h
 - Music (`src/ui/beatMusic.ts`): two stems of one length from one audio start and one loop point; the one he is on at 1, the other at `BEAT_DUCK`. Your own: `own/ecl_choir`,
   `own/ecl_song`, the same length.
 - Her pictures: `her_eclipse_call`, `_smile`, `_final_warm` (one origin for the three), `eclipse_cg` (`tools/art/eclipse_pass.py`). Not looked at, `her_eclipse_pout` (the same origin; without it the calling
-  picture stays). Then the door shuts at once: her walk
-  away in these clothes (`her_eclipse_leaving`, #541) is wired in `ui/door.ts` and waits for its picture. Without the first four: the built tease's poses, the code-drawn
+  picture stays). After the pout and after the toast she walks away in the
+  same clothes, `her_eclipse_leaving`, for `HER_LEAVE_POSE_SEC`, then the door shuts (without it, at once); after the event picture the door only shuts. Without the first four: the built tease's poses, the code-drawn
   eclipse.
 
 **The dressing** (`src/render/page/eclipse.js`, view `launchEvent` in `eclipseView.ts`):

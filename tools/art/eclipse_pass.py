@@ -7,8 +7,10 @@ placeholder listed in AI_PLACEHOLDERS (src/config/placeholders.ts); never run on
     head and body in the same place), so they share one factor and one origin, eclipse_smile's: her head never jumps when the picture steps.
     The wine glasses' mint tint (the green showing through) goes to its own grey before the snap.
   eclipse_pout (#541): the same framing, the same origin.
+  eclipse_leaving (#541): her back, walking away, at eclipse_smile's factor; the foot she stands on (the viewer's left) on row 154 and on
+    the feet column, as her_door_pass.py.
   eclipse_cg: 640 x 360 whole, its own 32 colours, a 4 x 4 ordered dither (as wine.png). No cold light on her (Paweł, 2026-12-21 23:46).
-   python3 tools/art/eclipse_pass.py <folder with the five .jpeg>"""
+   python3 tools/art/eclipse_pass.py <folder with the six .jpeg>"""
 import sys, os, numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -44,9 +46,21 @@ def sprites(src, pal):
         Image.fromarray(img).save(os.path.join(HER, f'her_eclipse_{n}.png'))
         print(f'her_eclipse_{n}.png {DW} x {DH}, her {w} x {h} at {ox}, {oy}; source top {t} sole {s}; mint px {mint}')
 
+    # her back: the planted foot is the lowest solid row left of the gap between her feet
+    rgba, solid, mint = keyed(os.path.join(src, 'eclipse_leaving.jpeg'))
+    ys, xs = np.where(solid); y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+    s = np.where(solid[:, :PLANTED_X].any(1))[0].max(); px = np.where(solid[s - 40:s + 1, :PLANTED_X].any(0))[0]
+    rgb, al = resize(rgba[y0:y1 + 1, x0:x1 + 1], f); h, w = al.shape
+    oy = FEET_ROW - round((s - y0 + 1) * f) + 1; ox = 53 - round(((px.min() + px.max()) / 2 - x0) * f)
+    assert ox >= 0 and ox + w <= DW and oy >= 0 and oy + h <= DH, ('leaving', ox, oy, w, h)
+    img = np.zeros((DH, DW, 4), np.uint8); img[oy:oy + h, ox:ox + w] = her_snap(rgb, al, pal, ox, oy)
+    Image.fromarray(img).save(os.path.join(HER, 'her_eclipse_leaving.png'))
+    print(f'her_eclipse_leaving.png {DW} x {DH}, her {w} x {h} at {ox}, {oy}; planted sole {s}; mint px {mint}')
+
 
 B4 = (np.array([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]).reshape(4, 4) + 0.5) / 16 - 0.5
 SPREAD = 14                                                  # the dither's reach, on 0 to 255
+PLANTED_X = 856                                              # eclipse_leaving: the gap between her feet (src px)
 FACE = (308, 72, 368, 132)                                   # her face in the 640 x 360 picture
 
 

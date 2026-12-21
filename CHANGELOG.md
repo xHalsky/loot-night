@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.389.0 (2026-12-22)
+
+**Her walk away after the drop beat** (Fixes #541). **Paweł decided (2026-12-22 00:28):** his second picture (an AI placeholder, it never ships), used as he sent it. The first one is not
+used: her bare behind showed. Non-gameplay: the seeded sims are byte for byte the same.
+- After the pout and after the toast she walks away with the glasses (`her_eclipse_leaving`), 0.9 s, then the door shuts. Before, the door shut at once.
+- After the event picture the door still only shuts: she was with him, not in the doorway. Without the picture (a release) the door shuts at once.
+- **My call, for Paweł's review:** one walk away for both endings.
+
 ## 0.388.0 (2026-12-22)
 
 **The drop beat's pout** (#541). **Paweł decided (2026-12-21 23:46, 2026-12-22 00:13):** his picture (an AI placeholder, it never ships), used as he sent it, no repainting. Non-gameplay:
