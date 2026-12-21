@@ -120,6 +120,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/herbatch3.py        # her sprites batch 3 in Chrome at x2 and x3: the lean-in's faces, the lap sit (webcam faces, the back of her head), the evening faces, caught's rungs, leaving; `release` checks the code-drawn art (0.252.0 on)
     npx tsx test/lapLight.ts         # the lap sit's monitor light (0.256.0): idle L0/L1, the flash and its restart, the hooks, reduced motion, never Math.random
     python3 test/laplight.py         # the lap sit's light in Chrome at x2 and x3: every face at all four levels 1:1 in place, the flicker, the flashes, the fallback
+    python3 test/scripts/leave_stills.py  # the leave beat (V2, #524) in Chrome: her line, her walking away, the door shut at x2 and x3, a GIF at x2 and the sound log (test/shots/leave/)
+    python3 tools/art/her_door_pass.py <keyed folder>  # her leaving sprites (V2) from Paweł's keyed walking_out pair: the doorway canvas, the planted foot on the feet line
     python3 tools/art/her_lean_pass.py <cutouts folder>  # her lean sprites from Pawel's full-res cutouts, sized for the lean camera, snapped to her 24
     npx tsx test/herVoice.ts         # her voice on the desk (#372, 0.264.0): her questions type, murmur once (never the same twice), her timers start at the last letter, the headset, the bubble's hold
     python3 test/hervoice.py         # her voice in Chrome: the blip per letter, one murmur, no blip on the A2 blink, the headset silent; stills at x2 (0.264.0)

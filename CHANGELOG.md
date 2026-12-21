@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.375.0 (2026-12-21)
+
+**V2: the leave beat** (#524; spec `claude/loot-night-visit-length.md` §3). **Paweł decided** (2026-12-20, his pictures 2026-12-21): she
+turns, walks away, and the door shuts with its sound. View and audio only: seeded sims byte for byte the same as 0.374.0 (V1's).
+
+- **Step 0:** the door's shut sound moves without touching the rules' file: `sfx.doorClose()` (still called by `endVisit`) now only asks for
+  it, and the doorway's view (`ui/door.ts`) plays it when the door visibly shuts, `HER_LEAVE_POSE_SEC` (0.9) after the rules end the visit,
+  or at once when there is no beat (a release, the lap, a cuddle). The feet: the planted foot's sole on the feet line (row 154) and its
+  centre on the feet column (53), under the shadow; the lifted rear foot's toes reach row 158, the canvas's last row. Measured at x2 and x3:
+  the shut comes 0.91 and 0.93 s after the visit ends.
+- **The pictures:** `her_leaving` (neutral) and `her_leaving_smile`, AI placeholders through `tools/art/her_door_pass.py` (keyed, area
+  downscale, her shared 24 colours, 1-bit alpha). Smiling after a pass, a sweet answer at the door or a taken plate; neutral otherwise.
+- **Found and fixed with it:** during the beat her bubble dropped to the shut door's spot and covered her face; it now keeps its place above
+  her until the door shuts.
+- **Stills:** `test/scripts/leave_stills.py` (her line, the turn, the door shut at x2 and x3; a GIF at x2 with the sound log).
+
 ## 0.374.0 (2026-12-21)
 
 **Monday's photo before 21:00** (#523; spec `claude/loot-night-weekday-selfies.md` §6) and **the `selfie` thought only on her goodnight photo**

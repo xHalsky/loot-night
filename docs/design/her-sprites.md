@@ -219,6 +219,17 @@ wave; the doorway canvas and feet line): when a visit ends from the doorway, the
 daydream waits until she is gone. The door's shut sound plays when the rules end the visit, as before, so it sounds as she turns to go
 (my call; moving the sound would touch the rules' file). A release (no sprite) shows no leaving pose.
 
+**0.375.0, the leave beat (V2, #524; spec `claude/loot-night-visit-length.md` §3).** Paweł decided: the old `leaving` (her back, a hand on her
+hip, a wave) read as angry, and the door sounded shut while she still stood in it. His two pictures replace it: `her_leaving` (walking
+away, mid-step, a neutral look back over her shoulder) and `her_leaving_smile` (the same, smiling); baked by `tools/art/her_door_pass.py`
+from the keyed JPEGs (`tools/art/key_green.py`): her 148 px from her hair to the sole of her planted foot, that sole on the feet line (row
+154) and its centre on the feet column (53), so the shadow sits under it; the lifted rear foot's toes reach row 158. Smiling after a pass,
+a sweet answer at the door (an aside or a chat), or a taken plate; neutral otherwise (`ui/door.ts`). **The door's shut** now plays when
+the door visibly shuts, `HER_LEAVE_POSE_SEC` after the rules end the visit; with no beat (a release, the lap, a cuddle) at once, as
+before. The rules' file is untouched: `sfx.doorClose()` (called by `endVisit`) only asks, and the doorway's view plays it. Her bubble
+keeps its place above her while she walks away (it used to drop to the door's spot and cover her face). Still no new pose, slide or door
+animation.
+
 **0.256.0, the lap sit lit by the monitor (#362).** `her_lap_<face>_L0..L3` (the design chat's bake, `tools/art/lap_relight.py`, kept as
 the record; its 10 colours outside her 24 are the webcam room's own greys and her 16's void, all already on screen), drawn in place of
 `her_lap_<face>` at the same place (each level's mask is its face's, pixel for pixel). Which level: `render/lapLight.ts`, view only, on the

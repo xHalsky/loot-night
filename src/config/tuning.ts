@@ -744,7 +744,7 @@ export const T = {
   LAP_LIGHT_FLASH: [[3, 0.12], [2, 0.15]] as const,   // a big battle moment: level 3 this long, then 2, then idle; a new one restarts it
   LAP_LIGHT_BIG_HIT: 1.6,                 // a hit with at least this juice power is big (a skill's hit, a crit); casts, ults, Backstab, EXECUTE and drops always are
   LAP_LIGHT_STILL: 1,                     // with the browser's reduced motion on, she stays at this level: no flicker, no flash
-  HER_LEAVE_POSE_SEC: 0.9,      // view only (0.255.0, #359): after a visit she shows `leaving` (her back, a wave) in the doorway this long, then goes as before
+  HER_LEAVE_POSE_SEC: 0.9,      // view only (0.255.0, #359; V2 0.375.0): after a visit she walks away in the doorway this long, then the door shuts with its sound
   DAYDREAM_FOG: [0.12, 0.62] as [number, number],   // the daydream picture's fog (0.243.0, view only): the dither's share at the shower's start and its end; cleared as the water stops         // her doorway sprite (0.238.0, view only): a peek shows her peeking round the frame this long as she checks, then standing          // T5: from Thursday she looks up at your desk this long as she comes in on a snack run (the cans check)
   SNACK_TAKE_SEC: 3, SNACK_HEAL: 0.2, SNACK_PASS_MOOD: -5, SNACK_IGNORE_MOOD: 3, SNACK_FAIL_MOOD: 8,   // fail = cans in sight: she takes one
   CHAT_QUESTIONS: 3, CHAT_ASK_SEC: 5,
