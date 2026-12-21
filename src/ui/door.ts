@@ -12,7 +12,7 @@ import { on } from '../systems/week';
 import { ACT_BY_ID } from '../data/apartment';
 import { PLAN_WALLS, PLAN_YOU } from './plan';
 import { drawDisplay } from '../text/atlas';
-import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_HEAD, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, lapLightId, LAP_LIGHT_IDS, type DoorPose } from '../data/herSprites';
+import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_HEAD, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, lapLightId, LAP_LIGHT_IDS, FAKE_DOOR, FAKE_PEEK_X, FAKE_JUMP_FEET, FAKE_HEAD, type DoorPose } from '../data/herSprites';
 import { lapLightLevel, lapLightOff } from '../render/lapLight';
 const DOOR_IDS = DOOR_POSES.map(doorSpriteId);
 export const CORRIDOR_ART = 'corridor';   // the doorway's painted corridor (0.262.0)
@@ -128,9 +128,11 @@ export function drawDoor(c: CanvasRenderingContext2D) {
     if (inSince < 0) inSince = t;
     if (spriteArt?.ready(DOOR_IDS)) {   // her sprite (0.238.0): the canvas's feet where the code-drawn her's are; the panel draws it raw
       const pose = doorPose({ ...v, outfit: look.outfit }, t - inSince, T.HER_PEEK_POSE_SEC);
-      const gx = DOOR_POSE_X[pose] ?? Math.round((X0 + DW / 2 + 4 + OFF) / 2) - DOOR_SPRITE.feetCol, gy = Math.round(feet / 2) - DOOR_SPRITE.feetRow;
-      const [hx, hy] = DOOR_HEAD[pose], ex = (gx + hx) * 2 - OFF + 34, ey = (gy + hy) * 2 - 6;   // the emote over her head, as before
-      if (pose !== 'peek_around') {   // her contact shadow (peeking round the frame, her feet are out of sight)
+      const fk = v.kind === 'tease' && v.fakeout && spriteArt.ready([FAKE_DOOR[v.fakeout]]) ? v.fakeout : null;   // the fakeout D (#527)
+      const gx0 = DOOR_POSE_X[pose] ?? Math.round((X0 + DW / 2 + 4 + OFF) / 2) - DOOR_SPRITE.feetCol, gy = Math.round(feet / 2) - DOOR_SPRITE.feetRow;
+      const gx = fk === 'peek' ? FAKE_PEEK_X : fk === 'jump' ? Math.round((X0 + DW / 2 + 4 + OFF) / 2) - FAKE_JUMP_FEET : gx0;
+      const [hx, hy] = fk ? FAKE_HEAD[fk] : DOOR_HEAD[pose], ex = (gx + hx) * 2 - OFF + 34, ey = (gy + hy) * 2 - 6;   // the emote over her head, as before
+      if (pose !== 'peek_around' && fk !== 'peek') {   // her contact shadow (peeking round the frame, her feet are out of sight)
         c.save(); c.beginPath(); c.rect(X0, TOP, DW, H); c.clip();
         c.fillStyle = 'rgba(60,30,10,.35)'; c.beginPath(); c.ellipse((gx + DOOR_SPRITE.feetCol) * 2 - OFF, feet, 30, 6, 0, 0, Math.PI * 2); c.fill();
         c.restore();
@@ -139,6 +141,10 @@ export function drawDoor(c: CanvasRenderingContext2D) {
       const shown = !!face && ['suspicious', 'angry', 'furious', 'smile', 'blush', 'wink', 'pout', 'sleepy'].includes(face);
       doorSprite = { id: doorSpriteId(pose), img: spriteArt.img(doorSpriteId(pose))!, pose, x: gx, y: gy, clip: [(X0 + OFF) / 2, (X0 + DW + OFF) / 2, TOP / 2, BOT / 2],
         hole: shown ? [Math.floor((ex - 14 + OFF) / 2), Math.floor((ey - 16) / 2), 15, 18] : null };   // the emote stays on top of her
+      if (fk) {   // D1's fingers over the frame (the clip 8 px past the doorway), D2's arms past the doorway (her panel's width)
+        const id = FAKE_DOOR[fk];
+        doorSprite = { id, img: spriteArt.img(id)!, pose, x: gx, y: gy, clip: fk === 'peek' ? [(X0 + OFF) / 2, (X0 + DW + OFF) / 2 + 8, TOP / 2, BOT / 2] : [0, 999, TOP / 2, BOT / 2], hole: doorSprite.hole };
+      }
     } else {
     c.save(); c.beginPath(); c.rect(X0, TOP, DW, H); c.clip();
     c.fillStyle = 'rgba(60,30,10,.35)'; c.beginPath(); c.ellipse(cx, feet, 30, 6, 0, 0, Math.PI * 2); c.fill();     // contact shadow

@@ -133,7 +133,7 @@ export interface VisitState {
   inAge?: number; minStay?: number; heard?: string;   // V1: real seconds since the door opened, the stay her lines need (from the door's opening), what she said this visit
   woke?: boolean;   // she got up because you woke her (her wake-up keeps its own opening, N4)
   cause?: 'soon' | 'full' | 'own' | 'spotted';   // why she came (the Noise rework, #445): past the mark, full, or her own visit (a peek's first line names it, N4); spotted: she saw you peeking (H4)
-  bed?: boolean; looked?: number; gw?: number; esc?: boolean;   // the tease (#85): come to bed (#89), seconds you looked, Goodwill it paid, escalated
+  bed?: boolean; looked?: number; gw?: number; esc?: boolean; fakeout?: 'peek' | 'jump';   // the tease (#85): come to bed (#89), seconds you looked, Goodwill it paid, escalated; fakeout: the fakeout D's pose (#527)
   ask?: 'towel' | 'wine';   // she came to get it herself (#93, #88)
   feet?: string;            // what's on her feet on this walk (#90): her footsteps
   room?: Room;              // the room she set out from (watching her, H2): near or far
@@ -406,7 +406,7 @@ export interface Night {
   tp?: { t: number; banked: boolean; said: Record<string, number>; shard?: boolean } | null;   // shard: crushed mid-floor (#455), the portal's way home from anywhere   // the town portal's teleport home (#309; systems/townportal.ts): seconds from the click, the run banked, the sound cues fired
   entry?: { x: number; x0: number; big: boolean; shut: number; cam0: number } | null;   // the door the party came in by (#210, #211): its centre (grid px), from x0; big: the cathedral's great door (floor 1 from town); shut: seconds since it began to swing shut (-1: not yet); cam0: the walk's scroll when the floor began (the view keeps the foreground's pillar off the door)
   sulk: number; bankNotice: number; bankItem: string;
-  goodBoy: number; excused: boolean; goodDog: number; forgiven: boolean; witchingSaid: boolean; walkby: boolean; goodnight?: boolean; placed?: boolean; packHold?: { item: Item | null; dx: number; why: string; done?: boolean } | null; zoned?: number; leveled?: boolean;   // forgiven: tonight's Forgiveness is used   // goodDog: Good Boy (petted on his favourite spot), goblins x2   // goodBoy: seconds the petted dog still counts; excused: tonight's excuse is used
+  goodBoy: number; excused: boolean; goodDog: number; forgiven: boolean; witchingSaid: boolean; walkby: boolean; goodnight?: boolean; placed?: boolean; fake?: 'A' | 'B' | 'D'; packHold?: { item: Item | null; dx: number; why: string; done?: boolean } | null; zoned?: number; leveled?: boolean;   // forgiven: tonight's Forgiveness is used   // goodDog: Good Boy (petted on his favourite spot), goblins x2   // goodBoy: seconds the petted dog still counts; excused: tonight's excuse is used
   smoke: number; heist: number;   // seconds left of the rogue's Smoke Bomb and Heist (#52, 1.7)
   frenzy?: number[];              // run picks' Blood Frenzy: each kill's stack, seconds left
   rpLoud?: number;                // run picks' loud cards taken this night (RP9: at RP_LOUD_CAP the loud slot draws a normal card)
@@ -512,6 +512,7 @@ export interface GameState {
   carry?: { goodwill: number; drops: BagEntry[] };
   herThread?: ChatLine[]; boysThread?: ChatLine[]; herSeen?: number; boysSeen?: number;
   photosSent?: string[];   // her weekday selfies sent this save (0.368.0): each once a save
+  fakes?: ('A' | 'B' | 'D')[];   // the fakeouts (#527) spent this save: each once a save
    // the phone's chats (V8, #73): hers kept for good, The Boys' last exchange   // the morning's rewards for the next night: Trust's Goodwill, a chest that found the bag full
 }
 

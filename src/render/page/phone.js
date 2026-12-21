@@ -1025,17 +1025,26 @@ PHONE_SCREENS.boyschat = (t, o) => {
 };
 // 20:00 (week one, section 2b): the boys' chat, the live 'intro' screen below. They always text, never send voice notes
 // (#108), so the mockup's voice-note screen is gone from the game.
+// a photo's own bubble picture (the fakeout B, #527): exactly the bubble's size, painted whole; else null (the crop)
+const PREVIEW_PIX = new Map();
+function previewPix(key, w, h) {
+  const a = selfiePic(key), im = a && a.preview;
+  if (!im || !im.complete || im.naturalWidth !== w || im.naturalHeight !== h) return null;
+  let d = PREVIEW_PIX.get(im);
+  if (!d) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); d = g.getImageData(0, 0, w, h).data; PREVIEW_PIX.set(im, d); }
+  return d;
+}
 // paint the photo crops the screen asked for onto the composed phone, in her colours
 function paintPhotos(g) {
   for (const s of PH_PHOTOS) {
-    const S = selfie(s.key), img = g.getImageData(s.x, s.y, s.w, s.h), D = img.data, r = 3;
+    const S = selfie(s.key), img = g.getImageData(s.x, s.y, s.w, s.h), D = img.data, r = 3, pv = previewPix(s.key, s.w, s.h);   // #527: its own bubble picture
     for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) {
       const X = s.x + i, Y = s.y + j;
       if (s.clip && (X < s.clip[0] || Y < s.clip[1] || X >= s.clip[2] || Y >= s.clip[3])) continue;
       const cx = i < r ? r - i - 0.5 : i >= s.w - r ? i - (s.w - r) + 0.5 : 0, cy = j < r ? r - j - 0.5 : j >= s.h - r ? j - (s.h - r) + 0.5 : 0;
       if (cx && cy && cx * cx + cy * cy > r * r) continue;
-      const k = ((s.sy + j) * SELFIE_W + s.sx + i) * 4, o = (j * s.w + i) * 4;
-      D[o] = S.img.data[k]; D[o + 1] = S.img.data[k + 1]; D[o + 2] = S.img.data[k + 2];
+      const k = pv ? (j * s.w + i) * 4 : ((s.sy + j) * SELFIE_W + s.sx + i) * 4, o = (j * s.w + i) * 4, src = pv || S.img.data;
+      D[o] = src[k]; D[o + 1] = src[k + 1]; D[o + 2] = src[k + 2];
     }
     g.putImageData(img, s.x, s.y);
   }

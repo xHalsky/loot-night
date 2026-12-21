@@ -123,7 +123,7 @@ import { cliffScreenView } from './render/cliffView';
 import { setEquipFx } from './systems/bag';
 import { equipFxNote, equipFxs, setEquipFxClock } from './render/equipFx';
 import { HER_SPRITE_IDS } from './config/placeholders';
-import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, LEAN_REFL, leanSpriteId, bedRoutine, LAP_BACK, YOGA_EXTRA, type LeanSet } from './data/herSprites';
+import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, LEAN_REFL, leanSpriteId, bedRoutine, LAP_BACK, YOGA_EXTRA, FAKE_A, FAKE_A_FILES, type LeanSet } from './data/herSprites';
 import { MORNING_ART, CAUGHT_ART, CAUGHT_RUNGS, caughtArtFor, SELFIE_ART, TOWEL_ART, WINE_ART, STAR_ART, CUDDLE_ART, type CuddleFace } from './data/sceneArt';
 /** A morning's picture, if it has one loaded (own/ or the playtests' placeholder); null: the code-drawn CG. */
 const morningPic = (scene: string) => { const a = MORNING_ART[scene], img = a ? stillImage(a.id) : null; return img && a ? { img, side: a.summary } : null; };
@@ -136,7 +136,7 @@ for (const id of Object.values(CUDDLE_ART)) stillImage(id);   // the cuddle pict
 const cuddlePic = (f: CuddleFace) => (Object.values(CUDDLE_ART).every(id => stillImage(id)) ? stillImage(CUDDLE_ART[f]) : null);
 for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART); stillImage(WINE_ART); stillImage('corridor'); stillImage('lean_hand'); { const p = () => { if (!leanPano()) setTimeout(p, 500); }; p(); }   // the lean's painting (0.263.0): prepared as soon as it loads, never in a lean frame
 for (const id of HER_SPRITE_IDS) stillImage(id); setDoorSpriteArt({ ready: allLoaded, img: stillImage });   // her sprites (0.238.0): loaded up front, so her first visit already has them   // her two selfies and the towel (0.221.0)
-PK.setPhotoArt(key => { const a = SELFIE_ART[key.split(':')[0]], img = a ? stillImage(a.id) : null; return a && img ? { img, crop: a.crop } : null; });   // a photo key ('jersey:fury') -> its picture and bubble crop, or the code-drawn selfie
+PK.setPhotoArt(key => { const a = SELFIE_ART[key.split(':')[0]], img = a ? stillImage(a.id) : null; return a && img ? { img, crop: a.crop, preview: a.preview ? stillImage(a.preview) : null } : null; });   // a photo key ('jersey:fury') -> its picture and bubble crop, or the code-drawn selfie
 import { prologueView } from './render/prologueView';
 import { talkTick, talkReset } from './ui/talk';
 import { herTyping, herTyped } from './systems/herType';
@@ -994,6 +994,7 @@ function herHitAt(ev: PointerEvent) {
  *  Her bedtime bathroom slot (`mask`) shows tonight's pick (0.259.0): the routine at the mirror, else (or without its files) the sheet mask. */
 const bedNow = () => (window as unknown as { __lnBed?: 'mask' | 'mirror' }).__lnBed ?? bedRoutine(S.g.day ?? 0, S.g.evening?.seed ?? 0);   // __lnBed: the browser tests pick the night's routine
 function leanArt(act: string): ReturnType<typeof leanSet> {
+  if (act === 'couch' && S.g.night?.fake === 'A') { const a = fakeA(); if (a) return a; }   // the fakeout A's night (#527)
   if (act === 'mask' && bedNow() === 'mirror') return leanSet('mirror') ?? leanSet('mask');
   return leanSet(act);
 }
@@ -1002,6 +1003,11 @@ function leanRefl(act: string) {
   if (act !== 'mask' || bedNow() !== 'mirror' || !allLoaded([LEAN_REFL.img, LEAN_REFL.focus.img]) || !leanSet('mirror')) return null;
   const R = LEAN_REFL;
   return { img: stillImage(R.img), ax: R.ax, ay: R.ay, focus: { img: stillImage(R.focus.img), ax: R.focus.ax, ay: R.focus.ay } };
+}
+/** The fakeout A (#527): A1 for every couch frame but spotted (A2) and the focus (A1's close-up); all three loaded, or null. */
+function fakeA() {
+  if (!allLoaded(FAKE_A_FILES)) return null;
+  return Object.fromEntries(LEAN_FRAMES.map(f => { const id = f === 'spotted' ? FAKE_A.spotted : f === 'focus' ? FAKE_A.focus : FAKE_A.frame, [ax, ay, mode] = LEAN_ANCHOR[id]; return [f, { img: stillImage(id), ax, ay, mode }]; }));
 }
 function leanSet(act: string) {
   const set = (LEAN_SETS as readonly string[]).includes(act) ? LEAN_FRAMES.map(f => leanSpriteId(act as LeanSet, f)) : null;

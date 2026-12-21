@@ -23,7 +23,7 @@ export const caughtArtFor = (rung: number, has: (id: string) => boolean): string
 /** Her two starting selfies (0.221.0; fan-service step 5): the photo key's first word -> the still it shows and where its bubble crop
  *  (74 x 54, the photo at its own pixel size) starts in the 180 x 240 picture. Every jersey variant ('jersey:fury', ...) shows the
  *  hoodie picture: an AI picture cannot wear her gifts. Without a picture the code-drawn selfie shows, with its own crops. */
-export const SELFIE_ART: Record<string, { id: string; crop: [number, number] }> = {
+export const SELFIE_ART: Record<string, { id: string; crop: [number, number]; preview?: string }> = {
   jersey: { id: 'selfie_hoodie', crop: [53, 38] },
   duvet: { id: 'selfie_bed', crop: [53, 68] },
   // her weekday selfies (0.368.0, claude/loot-night-weekday-selfies.md §5): AI placeholders, the code-drawn duvet selfie without them
@@ -35,6 +35,8 @@ export const SELFIE_ART: Record<string, { id: string; crop: [number, number] }> 
   pasta_closeup: { id: 'selfie_pasta_closeup', crop: [53, 50] },   // her eyes over the pot
   bed_reading: { id: 'selfie_bed_reading', crop: [50, 138] },      // the book and her hand
   mirror_selfie: { id: 'selfie_mirror', crop: [36, 26] },          // her face and the phone
+  // the fakeout B (#527): its bubble is its own picture (74 x 54, painted whole), not a crop; Paweł 2026-12-21 11:38
+  fake_couch: { id: 'selfie_fake_couch', crop: [53, 34], preview: 'selfie_fake_couch_preview' },
 };
 /** The towel picture (0.221.0; step 8): 492 x 360, the right screen while you bring her a towel, under the away card. */
 export const TOWEL_ART = 'towel';

@@ -92,6 +92,8 @@ export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'a
   her_lean_couch_1: [13, 26, 'couch'], her_lean_couch_2: [8, 15, 'couch'], her_lean_couch_3: [28, 59, 'couch'], her_lean_couch_spotted: [10, 22, 'couch'],
   her_lean_couch_focus: [32, 41, 'couch'],
   her_lean_yoga_tell: [32, 159, 'floor'], her_lean_couch_tell: [9, 40, 'couch'],
+  // the fakeout A (#527): her source's centre column, the cut row on the couch back's top edge (A2: under her forearms)
+  her_lean_fakea_1: [17, 33, 'couch'], her_lean_fakea_focus: [41, 79, 'couch'], her_lean_fakea_spotted: [18, 49, 'couch'],
   // batch 5 (watching her H3, #480): yoga's poses 2, 3 and 5 and a tell for each pose; 'floor' at her hips' column on the mat's row, so a
   // tell sits where its pose does (the dog and the bridge by their feet, at the picture's right edge)
   her_lean_yoga_warrior: [79, 135, 'floor'], her_lean_yoga_tell_warrior: [47, 150, 'floor'],
@@ -138,3 +140,14 @@ export const lapFace = (mouse: boolean, last: number): LapFace => (mouse ? 'wink
 export const LAP_LEVELS = [0, 1, 2, 3] as const;
 export const lapLightId = (f: LapFace, level: number) => `her_lap_${f}_L${level}`;
 export const LAP_LIGHT_IDS = LAP_FACES.flatMap(f => LAP_LEVELS.map(l => lapLightId(f, l)));
+
+/** The fakeouts (#527; claude/loot-night-fakeouts.md). A: on its night every couch frame is A1 (its close-up for the focus) and spotted
+ *  is A2. D: the tease's escalation pose is D1, the reveal D2. Without all of a fakeout's pictures it doesn't play. */
+export const FAKE_A = { frame: 'her_lean_fakea_1', focus: 'her_lean_fakea_focus', spotted: 'her_lean_fakea_spotted' } as const;
+export const FAKE_A_FILES = Object.values(FAKE_A);
+export const FAKE_DOOR = { peek: 'her_fake_peek', jump: 'her_fake_jump' } as const;
+/** D1's cut edge (column 102, the slab's left edge) on the doorway's right edge, grid x 120, as peek_around's; its fingers (columns
+ *  102 to 105) draw over the frame. D2's canvas is 117 wide, her standing foot's centre on column 59 (the usual feet column is 53). */
+export const FAKE_PEEK_X = 120 - 102, FAKE_JUMP_FEET = 59;
+/** Their heads (as DOOR_HEAD: the head's centre column, its top row), for her emote. */
+export const FAKE_HEAD: Record<keyof typeof FAKE_DOOR, [number, number]> = { peek: [88, 16], jump: [58, 8] };
