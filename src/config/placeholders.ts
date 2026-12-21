@@ -95,6 +95,13 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
     ['her_fake_jump', 'the fakeout D, D2: jumped into the doorway, arms wide, a white tube top and shorts (117 x 159, her arms past the doorway)']] as const).map(([id, w]) => ({
     id, what: `AI PLACEHOLDER: ${w} (#527)`, fallback: 'the built moment (the couch set, tease_stretch, blown_kiss)',
     placeholder: `src/assets/her/placeholder/${id}.png`, own: `src/assets/her/own/${id}.png` })),
+  // the Eclipse's drop beat (E4, #537; tools/art/eclipse_pass.py)
+  ...([['her_eclipse_call', 'she calls him from the doorway, two wine glasses in her hand'], ['her_eclipse_smile', 'he looked: she smiles'],
+    ['her_eclipse_final_warm', 'the toast, a glass in each hand (looked at)']] as const).map(([id, w]) => ({
+    id, what: `AI PLACEHOLDER: her doorway sprite in the drop beat: ${w} (#537; 106 x 159, her shared 24 colours)`, fallback: "the built tease's poses (tease_lean, blown_kiss), or the code-drawn her",
+    placeholder: `src/assets/her/placeholder/${id}.png`, own: `src/assets/her/own/${id}.png` })),
+  { id: 'eclipse_cg', what: "AI PLACEHOLDER: the drop beat's event picture: her on his lap raising a glass, lit by the Reliquary (#537; 640 x 360, its own 32 colours and the Ascendant's two)", fallback: 'the code-drawn eclipse, whole (render/page/eclipse.js drawBeat)',
+    placeholder: 'src/assets/scenes/placeholder/eclipse_cg.png', own: 'src/assets/scenes/own/eclipse_cg.png' },
   // her hallway sprites (0.241.0, #342): far 79 px, near and caught 141 px on one canvas, her shared 24 colours
   ...(['far', 'near', 'caught'] as const).map(p => ({
     id: `her_hallway_${p}`, what: `AI PLACEHOLDER: her in the hallway, ${p} (0.241.0; her shared 24 colours)`, fallback: 'the code-drawn her (ui/her.ts)',
@@ -121,7 +128,7 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
 export const HER_SPRITE_IDS = PLACEHOLDER_ART.filter(a => a.id.startsWith('her_')).map(a => a.id);
 /** AI art never ships (0.200.0): the listed placeholders that ARE AI images, by id. A release build is refused if the finished bundle
  *  carries the bytes of any of them (vite.config.ts, placeholderGuard's generateBundle), whatever else lets it through. */
-export const AI_PLACEHOLDERS = ['intro_scene_default', 'intro_scene_liar', 'morning_green', 'morning_yellow', 'morning_red', 'morning_unplugged', 'caught', 'caught_2', 'caught_3', 'selfie_hoodie', 'selfie_bed', 'selfie_couch_intro', 'selfie_couch_episode', 'selfie_couch_climax', 'selfie_couch_credits', 'selfie_headstand', 'selfie_pasta_closeup', 'selfie_bed_reading', 'selfie_mirror', 'selfie_fake_couch', 'selfie_fake_couch_preview', 'towel', 'wine', 'corridor', 'lean_apartment', 'lean_hand', 'week_one_map', 'bellringer_dead', 'inquisitor_dead', 'star_breakfast', 'star_trust', 'star_chest', 'cuddle_smile', 'cuddle_eyes_closed', 'cuddle_annoyed', 'cuddle_sleepy', 'evening_neutral', 'evening_laugh', 'evening_sleepy', 'evening_teasing', 'evening_tired', 'evening_upset', ...HER_SPRITE_IDS];
+export const AI_PLACEHOLDERS = ['intro_scene_default', 'intro_scene_liar', 'morning_green', 'morning_yellow', 'morning_red', 'morning_unplugged', 'caught', 'caught_2', 'caught_3', 'selfie_hoodie', 'selfie_bed', 'selfie_couch_intro', 'selfie_couch_episode', 'selfie_couch_climax', 'selfie_couch_credits', 'selfie_headstand', 'selfie_pasta_closeup', 'selfie_bed_reading', 'selfie_mirror', 'her_eclipse_call', 'her_eclipse_smile', 'her_eclipse_final_warm', 'eclipse_cg', 'selfie_fake_couch', 'selfie_fake_couch_preview', 'towel', 'wine', 'corridor', 'lean_apartment', 'lean_hand', 'week_one_map', 'bellringer_dead', 'inquisitor_dead', 'star_breakfast', 'star_trust', 'star_chest', 'cuddle_smile', 'cuddle_eyes_closed', 'cuddle_annoyed', 'cuddle_sleepy', 'evening_neutral', 'evening_laugh', 'evening_sleepy', 'evening_teasing', 'evening_tired', 'evening_upset', ...HER_SPRITE_IDS];
 /** Does the built text carry this file's bytes? (a run of its base64 from the middle of the file, as the single-file build inlines it) */
 export const carriesBytes = (built: string, base64: string) => built.includes(base64.slice(400, 480));
 /** The listed assets whose own/ file is missing under `root` (the repo's root; the test points it elsewhere). A parked one is

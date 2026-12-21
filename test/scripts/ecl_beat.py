@@ -1,0 +1,65 @@
+# E4 (#537): the drop beat "Baby, wait." in Chrome at x2 and x3, by a real mouse and a real Space: both at once (the event picture, one click),
+# looking only (the toast, the claim waits), the loot only (she pouts), a ring let go and picked up again; the two music stems' one clock.
+# Stills and a sheet in test/shots/ecl/.
+import asyncio, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ecl_common import *
+from playwright.async_api import async_playwright
+OUT = 'test/shots/ecl'; fails = []
+KS = [int(a) for a in sys.argv[1:]] or [2, 3]
+HER, AWAY = (74, 58), (420, 250)
+def check(ok, what):
+    print(('ok   ' if ok else 'FAIL ') + what)
+    if not ok: fails.append(what)
+async def main():
+    os.makedirs(OUT, exist_ok=True)
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
+        for k in KS:
+            P = await boot(b, k, prefs="{music: true, tutorial: {off: true, seen: {}, shows: {}}}"); ev = P.ev
+            async def shot(n): (await P.shot()).save(f'{OUT}/{n}_x{k}.png')
+            async def until(js, ms=8000, step=30):
+                for _ in range(ms // step):
+                    if await ev(js): return True
+                    await P.wait(step)
+                return False
+            async def kill():   # totality again, him down
+                await ev("g.realLifeOff=true; n.ecl={}; n.relic=undefined; n.beat=undefined; n.sweetLock=false; n.floor=7; n.clock=24*60+2; g.gaolerDown=true; g.relic=undefined; n.enemies=[]; n.phase='walk'; n.phaseT=0; n.visit.stage='idle'; n.mood=20; g.heroes.forEach(h=>{h.hp=L.maxHp(h); h.downed=false}); 0")
+                ok = await until("n.phase==='battle' && !!n.ecl && n.ecl.fight", 60000, 100)
+                await ev("n.enemies[0].hp=0; g.realLifeOff=false; n.dog.next=1e9; n.phoneScript=[]; 0"); 
+                if not await until("!!n.relic", 6000): print('   no kill:', ok, await ev("JSON.stringify([n.phase, n.phaseT, n.location, n.ecl, n.clock, n.enemies.length, n.floorLoot.length, n.beat, !!n.curio, !!n.door, n.monitor, n.visit.stage, n.visit.kind, g.paused])")); await P.shot()
+                return ok
+            await P.at(*AWAY)
+            # ---- both
+            await kill(); check(await until("n.beat && n.beat.s==='on'"), f'x{k}: she calls after his fall')
+            check(await ev("n.visit.beat==='call' && n.visit.stage==='in' && n.visit.kind==='tease'"), f'x{k}: she is in the doorway, no footsteps')
+            await P.wait(350); await shot('beat_call')
+            await P.at(*HER); await P.pg.keyboard.down('Space'); await P.wait(900); await shot('beat_both1')
+            m0 = await ev("L.beatMusicNow()"); await P.wait(600); await shot('beat_both2')
+            check(await ev("n.visit.beat==='smile'"), f'x{k}: her picture steps to the smile')
+            m1 = await ev("L.beatMusicNow()")
+            check(bool(m1) and m1['t0'] == m0['t0'] and m1['loops'][0] == m1['loops'][1], f"x{k}: both stems on one start and one loop ({m1 and m1['loops'][0]})")
+            check(bool(m0) and m0['to'][1] == 1 and m0['to'][0] < 0.5, f'x{k}: her song is the one that swells')
+            got = await until("n.beat.s==='cg'", 5000)
+            check(got, f'x{k}: both rings, both held: the event picture'); check(await ev("n.relic && n.relic.on==='carried' && n.sweetLock===true"), f'x{k}: claimed, and the Sweet star locked')
+            await P.pg.keyboard.up('Space'); c0 = await ev('n.clock'); await P.wait(900); await shot('beat_cg0'); await P.wait(1600); await shot('beat_cg')
+            check(await ev('n.clock') == c0, f'x{k}: the night waits under it'); await P.pg.keyboard.press('Space'); await P.wait(150)
+            check(await ev("n.beat.s==='cg'"), f'x{k}: Space does not close it')
+            await P.pg.mouse.down(); await P.pg.mouse.up(); await P.wait(250)
+            check(await ev("n.beat.s==='done' && n.visit.stage==='idle' && n.relic.on==='carried'"), f'x{k}: one click: back, the Reliquary claimed'); await shot('beat_back')
+            await P.wait(3600); await P.at(*AWAY); await shot('beat_after')
+            # ---- looking only, the claim let go and picked up
+            await kill(); await until("n.beat && n.beat.s==='on'"); await P.pg.keyboard.down('Space'); await P.wait(700); await P.pg.keyboard.up('Space'); h = await ev('n.relic.hold')
+            await P.at(*HER); await P.wait(500); check(abs(await ev('n.relic.hold') - h) < 1e-9 and h > 0.3, f'x{k}: let go, the ice ring waits ({h:.2f} s)')
+            check(await until("n.visit.result==='kissed'", 6000), f'x{k}: a full look: she is happy'); await P.wait(500); await shot('beat_warm')
+            check(await ev("n.visit.beat==='warm' && n.sweetLock && n.relic.on==='floor'"), f'x{k}: the toast, the star locked, the claim waits')
+            check(await until("n.beat.s==='done'", 5000), f'x{k}: she leaves'); await P.at(*AWAY); await P.wait(300); await shot('beat_waits')
+            await P.pg.keyboard.down('Space'); check(await until("n.relic && n.relic.on==='carried'", 5000), f'x{k}: the claim still works after'); await P.pg.keyboard.up('Space')
+            # ---- the loot only
+            await kill(); await until("n.beat && n.beat.s==='on'"); md = await ev('n.mood'); await P.pg.keyboard.down('Space'); await until("n.relic && n.relic.on==='carried'", 5000); await P.pg.keyboard.up('Space')
+            check(await ev("n.beat.s==='on'"), f'x{k}: the loot first, she still stands there'); check(await until("n.visit.result==='pout'", 6000), f'x{k}: not looked at, she pouts'); await P.wait(300); await shot('beat_pout')
+            check(await ev('n.mood') > md and not await ev('n.sweetLock'), f'x{k}: the ignored tease costs its Mood, no star'); check(await until("n.beat.s==='done'", 5000), f'x{k}: she goes')
+            check(not P.errs, f'x{k}: no page errors {P.errs[:1]}'); await P.pg.close()
+        await b.close()
+    print('FAILED' if fails else 'PASS'); raise SystemExit(bool(fails))
+asyncio.run(main())

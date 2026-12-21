@@ -320,6 +320,7 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; }
 #lapFx{ position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 12; pointer-events: none; }
 #askArea{ position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 13; pointer-events: none; image-rendering: pixelated; display: none; }   /* her questions (#207); clicks reach it through the stage */
 #noiseFx{ position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 11; pointer-events: none; image-rendering: pixelated; display: none; }   /* N3 (#447): Noise chips and his shout, over the desk, the monitor and the note (8), under her lean-in (12) */
+#beatArea{ position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 34; pointer-events: none; image-rendering: pixelated; display: none; }   /* the Eclipse's drop beat (E4, #537) */
 #noteArea{ position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 8; pointer-events: none; image-rendering: pixelated; display: none; }   /* her sticky note (J4): over the desk and the monitor (4 to 7), under the phone in your hand (9); clicks through the stage */
 #morningArt{ display: block; width: 480px; height: 240px; margin: 0 auto 6px; border-radius: 8px; image-rendering: pixelated; }
 

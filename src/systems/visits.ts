@@ -60,7 +60,7 @@ export function initVisits() {
   if (f && on(f)) { N().apt.forceKind = f as VisitKind; N().firstSafe = f; }
 }
 
-function endVisit() {
+export function endVisit() {
   const n = N();
   const v = n.visit;
   if (v.stage === 'in') sfx.doorClose();      // she pulls the door shut behind her
@@ -271,6 +271,7 @@ function teaseDue(dt: number): 'tease' | 'bed' | null {
  *  gaming. Come to bed (#89) is the same, stronger, and Coming, babe ends the night. */
 function updateTease(dt: number) {
   const n = N(), v = n.visit;
+  if (v.beat) return;   // the drop beat's (E4, #537): systems/beat.ts runs her
   v.t -= dt;
   if (v.stage === 'far') { if (v.t <= 0) { v.stage = 'in'; v.t = T.TEASE_SEC; v.checked = true; sfx.door(); n.peekCaught = false; } return; }
   if (v.stage !== 'in') { endTease(); return; }

@@ -1,4 +1,5 @@
-import { relicTake, relicPick, relicWaits } from '../src/systems/reliquary';
+import { relicPick, relicWaits } from '../src/systems/reliquary';
+import { relicHold } from '../src/systems/beat';
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { plogText, LOG } from '../src/systems/plog';
 import { queueAbility, abilityUnlocked, betweenFights, BATTLE_STATS } from '../src/systems/battle';
@@ -53,7 +54,7 @@ let spiralFallen = false, spiralWorn = 0, spiralRun = 0, spiralWiped = false, sp
 const STEPBACK = !!process.env.STEPBACK;   // #442 (a question, not a fix): after a wipe the next run starts a checkpoint below the wiped run's start
 function pickBot(now: number) {
   const n = N();
-  if (n.relic?.on === 'floor' && n.relic.t > 2 && lootWatching()) relicTake();   // E3 (#536): the bots claim it, never look
+  relicHold(n.relic?.on === 'floor' && n.relic.t > 1);   // E4 (#537): the bots hold for the claim, never look
   if (n.location !== 'dungeon' || !lootWatching()) { seenAt.clear(); return; }
   const nv = (e: any) => (e.kind === 'item' ? e.item.value : 15);
   for (const l of [...n.floorLoot]) {

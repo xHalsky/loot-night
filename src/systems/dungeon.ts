@@ -12,6 +12,7 @@ import { T } from '../config/tuning';
 import { updateCorpses, walkCorpses, clearCorpses } from './corpses';
 import { S, N, type MapKind } from '../core/state';
 import { eclipsedDue, eclipsedDown, relicOnFloor, relicLost } from './reliquary';
+import { beatDue, beatScale } from './beat';
 import { spawnBattle, spawnEclipsed, updateBattle, reviveHero, tickCooldowns } from './battle';
 import { spawnGoblin, goblinX } from './goblin';
 import { packHoldReset, rollBattleDrops, rollBattleExtras, removeEntry, entryName, moveFloorLoot, leaveFloorLoot, lootHolding, holdAtDoor, lootToTake } from './loot';
@@ -201,7 +202,7 @@ export function updateDungeon(realDt: number) {
     n.linger -= dt; return;
   }
   if (n.phase === 'walk' && lootHolding()) return;   // a rare+ in front of the party holds the walk (#189, #190): nothing comes up, the party waits
-  if (n.relic) n.relic.t += dt;
+  if (n.relic) n.relic.t += dt / (beatScale() || 1);
   if (n.phase === 'walk' && relicOnFloor()) return;   // the Reliquary lies there (E3, #536): the party stands until you take it
   n.phaseT += dt;
   if (n.phase === 'walk') {   // the walk: WALK_SEC, plus any holds (#189: the loot is yours to take, nobody walks over it)
@@ -235,7 +236,7 @@ export function updateDungeon(realDt: number) {
     const r = updateBattle(dt);
     if (r === 'victory') battleEnded(isBossBattle());
     if (r === 'victory' && n.ecl?.fight) {   // the Eclipsed is down (E3, #536): not one of the floor's fights
-      eclipsedDown(T.RELIC_X); sfx.victory(); n.phase = 'walk'; n.phaseT = 0; n.linger = 0;
+      eclipsedDown(T.RELIC_X); beatDue(); sfx.victory(); n.phase = 'walk'; n.phaseT = 0; n.linger = 0;
     } else if (r === 'victory' && n.curioFight) {   // a curio's fight: then the walk goes on (not one of the floor's battles)
       if (n.curioFight === 'abbot') {   // the troll: his tithe
         const x = ENEMY_SLOTS[MID_SLOT].x;

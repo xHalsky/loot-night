@@ -12,7 +12,7 @@ import { on } from '../systems/week';
 import { ACT_BY_ID } from '../data/apartment';
 import { PLAN_WALLS, PLAN_YOU } from './plan';
 import { drawDisplay } from '../text/atlas';
-import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_HEAD, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, lapLightId, LAP_LIGHT_IDS, FAKE_DOOR, FAKE_PEEK_X, FAKE_JUMP_FEET, FAKE_HEAD, type DoorPose } from '../data/herSprites';
+import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_HEAD, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, lapLightId, LAP_LIGHT_IDS, FAKE_DOOR, BEAT_DOOR, FAKE_PEEK_X, FAKE_JUMP_FEET, FAKE_HEAD, type DoorPose } from '../data/herSprites';
 import { lapLightLevel, lapLightOff } from '../render/lapLight';
 const DOOR_IDS = DOOR_POSES.map(doorSpriteId);
 export const CORRIDOR_ART = 'corridor';   // the doorway's painted corridor (0.262.0)
@@ -27,14 +27,15 @@ const reducedMotion = () => !!rmQuery?.matches;
  *  HER_LEAVE_POSE_SEC, view only (the rules ended the visit already), and then the door shuts with its sound (asked for by the rules,
  *  played here). Smiling after a pass, a sweet answer at the door or a taken plate; neutral otherwise. Not when she sits on your lap or
  *  goes to a cuddle. Only with her sprite; without it (a release) the door shuts at once, as before. */
-let lastStage = 'idle', leaveAt = -1, leaving = false, leaveId = 'her_leaving', shutDue = false, lastAnswer = -1;
+let lastStage = 'idle', leaveAt = -1, leaving = false, leaveId = 'her_leaving', shutDue = false, lastAnswer = -1, wasBeat = false;
 const SMILE_RESULTS = ['pass', 'chatGood', 'snackOk'];
 /** Her leave beat is on screen (the doorway still open): her bubble keeps its place above her (render/herView.ts). */
 export const herLeavingDoor = () => leaving;
 function leavingNow(t: number): boolean {
   const n = S.g.night, st = n?.visit.stage ?? 'idle', v = n?.visit, asked = takeDoorShut();
+  if (st === 'in' && v) wasBeat = !!v.beat;   // the drop beat (E4): she walks away in other clothes, so the door shuts on her
   if (st === 'in' && v) { const k = v.quip?.react?.k ?? (v.chat?.react ? v.chat.last : undefined); if (k != null) lastAnswer = k; } else if (st !== 'idle') lastAnswer = -1;
-  if (lastStage === 'in' && st === 'idle' && n && v && !n.lap && !onLap() && n.game?.kind !== 'cuddle' && spriteArt?.ready(['her_leaving'])) {
+  if (lastStage === 'in' && st === 'idle' && n && v && !wasBeat && !n.lap && !onLap() && n.game?.kind !== 'cuddle' && spriteArt?.ready(['her_leaving'])) {
     leaveAt = t; shutDue = asked;
     const smile = SMILE_RESULTS.includes(v.result) || (v.result === 'quipDone' && lastAnswer === 0);   // 0: a sweet answer (a promise is one)
     leaveId = smile && spriteArt.ready(['her_leaving_smile']) ? 'her_leaving_smile' : 'her_leaving';
@@ -130,6 +131,7 @@ export function drawDoor(c: CanvasRenderingContext2D) {
       const pose = doorPose({ ...v, outfit: look.outfit }, t - inSince, T.HER_PEEK_POSE_SEC);
       const fk = v.kind === 'tease' && v.fakeout && spriteArt.ready([FAKE_DOOR[v.fakeout]]) ? v.fakeout : null;   // the fakeout D (#527)
       const gx0 = DOOR_POSE_X[pose] ?? Math.round((X0 + DW / 2 + 4 + OFF) / 2) - DOOR_SPRITE.feetCol, gy = Math.round(feet / 2) - DOOR_SPRITE.feetRow;
+      const gxStand = Math.round((X0 + DW / 2 + 4 + OFF) / 2) - DOOR_SPRITE.feetCol;
       const gx = fk === 'peek' ? FAKE_PEEK_X : fk === 'jump' ? Math.round((X0 + DW / 2 + 4 + OFF) / 2) - FAKE_JUMP_FEET : gx0;
       const [hx, hy] = fk ? FAKE_HEAD[fk] : DOOR_HEAD[pose], ex = (gx + hx) * 2 - OFF + 34, ey = (gy + hy) * 2 - 6;   // the emote over her head, as before
       if (pose !== 'peek_around' && fk !== 'peek') {   // her contact shadow (peeking round the frame, her feet are out of sight)
@@ -141,6 +143,8 @@ export function drawDoor(c: CanvasRenderingContext2D) {
       const shown = !!face && ['suspicious', 'angry', 'furious', 'smile', 'blush', 'wink', 'pout', 'sleepy'].includes(face);
       doorSprite = { id: doorSpriteId(pose), img: spriteArt.img(doorSpriteId(pose))!, pose, x: gx, y: gy, clip: [(X0 + OFF) / 2, (X0 + DW + OFF) / 2, TOP / 2, BOT / 2],
         hole: shown ? [Math.floor((ex - 14 + OFF) / 2), Math.floor((ey - 16) / 2), 15, 18] : null };   // the emote stays on top of her
+      const bd = v.kind === 'tease' && v.beat && spriteArt.ready(Object.values(BEAT_DOOR)) ? BEAT_DOOR[v.beat] : null;   // the drop beat (E4, #537)
+      if (bd) doorSprite = { ...doorSprite, id: bd, img: spriteArt.img(bd)!, x: gxStand, y: gy, hole: null };
       if (fk) {   // D1's fingers over the frame (the clip 8 px past the doorway), D2's arms past the doorway (her panel's width)
         const id = FAKE_DOOR[fk];
         doorSprite = { id, img: spriteArt.img(id)!, pose, x: gx, y: gy, clip: fk === 'peek' ? [(X0 + OFF) / 2, (X0 + DW + OFF) / 2 + 8, TOP / 2, BOT / 2] : [0, 999, TOP / 2, BOT / 2], hole: doorSprite.hole };

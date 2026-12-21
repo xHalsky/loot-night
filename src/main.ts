@@ -121,11 +121,14 @@ import { leanPano } from './render/leanPano';
 import { cliffDue, cliffStart, cliffPress, cliffEnd, weekOneStop } from './systems/cliff';
 import { cliffScreenView } from './render/cliffView';
 import { reliquaryView, setRelicHot } from './render/eclipseView';
-import { relicTake, relicOpen, relicClose, relicPick, relicWaits, relicOnFloor } from './systems/reliquary';
+import { relicOpen, relicClose, relicPick, relicWaits, relicOnFloor } from './systems/reliquary';
+import { relicHold, beatClose, beatPicture } from './systems/beat';
+import { beatMusicNow } from './ui/beatMusic';
+import { eyesBusy } from './systems/eyes';
 import { setEquipFx } from './systems/bag';
 import { equipFxNote, equipFxs, setEquipFxClock } from './render/equipFx';
 import { HER_SPRITE_IDS } from './config/placeholders';
-import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, LEAN_REFL, leanSpriteId, bedRoutine, LAP_BACK, YOGA_EXTRA, FAKE_A, FAKE_A_FILES, FAKE_DOOR, type LeanSet } from './data/herSprites';
+import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, LEAN_REFL, leanSpriteId, bedRoutine, LAP_BACK, YOGA_EXTRA, BEAT_CG, FAKE_A, FAKE_A_FILES, FAKE_DOOR, type LeanSet } from './data/herSprites';
 import { setFakeArt } from './systems/fakeouts';
 import { MORNING_ART, CAUGHT_ART, CAUGHT_RUNGS, caughtArtFor, SELFIE_ART, TOWEL_ART, WINE_ART, STAR_ART, CUDDLE_ART, type CuddleFace } from './data/sceneArt';
 /** A morning's picture, if it has one loaded (own/ or the playtests' placeholder); null: the code-drawn CG. */
@@ -137,7 +140,7 @@ starPics();
 for (const id of Object.values(CUDDLE_ART)) stillImage(id);   // the cuddle picture's four faces (0.225.0)
 /** The cuddle picture for a face, only when all four are in (a release build has none: the window shows over the dimmed battle). */
 const cuddlePic = (f: CuddleFace) => (Object.values(CUDDLE_ART).every(id => stillImage(id)) ? stillImage(CUDDLE_ART[f]) : null);
-for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART); stillImage(WINE_ART); stillImage('corridor'); stillImage('lean_hand'); { const p = () => { if (!leanPano()) setTimeout(p, 500); }; p(); }   // the lean's painting (0.263.0): prepared as soon as it loads, never in a lean frame
+for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART); stillImage(WINE_ART); stillImage(BEAT_CG); stillImage('corridor'); stillImage('lean_hand'); { const p = () => { if (!leanPano()) setTimeout(p, 500); }; p(); }   // the lean's painting (0.263.0): prepared as soon as it loads, never in a lean frame
 for (const id of HER_SPRITE_IDS) stillImage(id); setDoorSpriteArt({ ready: allLoaded, img: stillImage });   // her sprites (0.238.0): loaded up front, so her first visit already has them   // her two selfies and the towel (0.221.0)
 setFakeArt(f => allLoaded(f === 'A' ? FAKE_A_FILES : f === 'B' ? ['selfie_fake_couch', 'selfie_fake_couch_preview'] : Object.values(FAKE_DOOR)));   // the fakeouts (#527): only with every picture
 PK.setPhotoArt(key => { const a = SELFIE_ART[key.split(':')[0]], img = a ? stillImage(a.id) : null; return a && img ? { img, crop: a.crop, preview: a.preview ? stillImage(a.preview) : null } : null; });   // a photo key ('jersey:fury') -> its picture and bubble crop, or the code-drawn selfie
@@ -164,7 +167,7 @@ import { autoSalvageTip } from './render/tips';
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
 setDrinkPointed(() => hover.key === 'desk:drink');   // the fuel rush F1: the pips preview the next can while the Drink button is pointed at
-(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, leanGain: () => leanGainPx(), fuelMult: (v: number) => setRushAttackMult(v), maxHp: (h: Parameters<typeof maxHp>[0]) => maxHp(h), genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? caughtPic(rung) : null), caughtArt: (rung: number) => caughtArtFor(rung, id => !!stillImage(id)), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), load: () => load(), title: () => ({ ...TT, plates: menuPlates(), introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { titleDuck: titleDuckNow, titleLevel: titleMusicLevel, seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, soundLogT, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep, fuelMusic: fuelMusicNow, ahh: ahhNow, coughAhh: () => { sfx.cough(); sfx.ahh(); }, time: audioTime, herStep: (l: number) => sfx.step(l) }, herView: () => { const v = herView() as Record<string, unknown>; return { ...v, win: herDialog() ?? v.win }; }, herDialog: () => herDialog(), /* #378: the tests read her window where it is now */ herTip: (k: string) => herTip(k), noiseFx: () => noiseFxView(), noiseAdd: (v: number, src: NoiseSrc) => noiseAdd(v, src), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, note: { state: () => (S.g.night?.note ? { ...S.g.night.note } : null), hits: () => noteHits, k: () => (S.g.night?.note?.state === 'open' ? noteK() : 0), shown: () => noteCanvas.style.display === 'block' }, prologue: { on: proOn, step: proStep, kind: proKind, view: () => (proKind() === 'evening' ? eveningView() : prologueView()), evening: () => (evePlan ? { id: evePlan.scene.id, slot: evePlan.slot, replay: evePlan.replay, callback: evePlan.callback.line } : null), eveningNow: (i: number) => eveningNow(i), pick: proPick, hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id), faceStill: (f: string) => faceStill(f) }, zoneLines, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
+(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, beatMusicNow, leanGain: () => leanGainPx(), fuelMult: (v: number) => setRushAttackMult(v), maxHp: (h: Parameters<typeof maxHp>[0]) => maxHp(h), genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? caughtPic(rung) : null), caughtArt: (rung: number) => caughtArtFor(rung, id => !!stillImage(id)), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), load: () => load(), title: () => ({ ...TT, plates: menuPlates(), introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { titleDuck: titleDuckNow, titleLevel: titleMusicLevel, seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, soundLogT, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep, fuelMusic: fuelMusicNow, ahh: ahhNow, coughAhh: () => { sfx.cough(); sfx.ahh(); }, time: audioTime, herStep: (l: number) => sfx.step(l) }, herView: () => { const v = herView() as Record<string, unknown>; return { ...v, win: herDialog() ?? v.win }; }, herDialog: () => herDialog(), /* #378: the tests read her window where it is now */ herTip: (k: string) => herTip(k), noiseFx: () => noiseFxView(), noiseAdd: (v: number, src: NoiseSrc) => noiseAdd(v, src), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, note: { state: () => (S.g.night?.note ? { ...S.g.night.note } : null), hits: () => noteHits, k: () => (S.g.night?.note?.state === 'open' ? noteK() : 0), shown: () => noteCanvas.style.display === 'block' }, prologue: { on: proOn, step: proStep, kind: proKind, view: () => (proKind() === 'evening' ? eveningView() : prologueView()), evening: () => (evePlan ? { id: evePlan.scene.id, slot: evePlan.slot, replay: evePlan.replay, callback: evePlan.callback.line } : null), eveningNow: (i: number) => eveningNow(i), pick: proPick, hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id), faceStill: (f: string) => faceStill(f) }, zoneLines, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
@@ -214,6 +217,7 @@ stage.innerHTML = `
   <canvas id="lapFx" width="1280" height="720"></canvas>
   <canvas id="askArea" width="640" height="360"></canvas>
   <canvas id="noteArea" width="640" height="360"></canvas>
+  <canvas id="beatArea" width="640" height="360"></canvas>
   <canvas id="noiseFx" width="640" height="360"></canvas>
   <div id="screens"></div>
   <canvas id="modalArea" width="640" height="360"></canvas>
@@ -616,7 +620,7 @@ const actions: Record<string, (arg: string) => void> = {
   rpReroll: () => rerollPick(),
   rpClose: () => closePicks(),
   rpRelic: (i) => { takeRelic(Number(i)); },   // RP4: a boss's relic
-  relicTake: () => { relicTake(); },   // the Reliquary on the floor (E3, #536)
+  relicTake: () => { relicHold(true); },   // the Reliquary on the floor: held, as Space (E4, #537); the release is document's pointerup
   relicOpen: () => { relicOpen(); },
   relicClose: () => { relicClose(); sfx.click(); },
   relicPick: a => { relicPick(a as HeroId); },
@@ -1107,8 +1111,9 @@ window.addEventListener('blur', () => { if (S.g.night?.peeking) setPeeking(false
 document.addEventListener('pointerdown', leanButtons, true);
 document.addEventListener('wheel', ev => { if (!S.g.night?.lean) return; ev.preventDefault(); leanNotch(ev.deltaY < 0 ? 1 : -1); }, { passive: false });
 document.addEventListener('contextmenu', ev => { if (S.g.night?.lean || S.g.night?.peeking) ev.preventDefault(); });
-document.addEventListener('keyup', ev => { if (S.g.screen === 'title' && !proOn() && !fuelTryOn()) { titleKeyUp(ev); return; } if (!S.g.night) return; if (ev.key === ' ' || ev.code === 'Space') { monsterTilt(false); lootSpace(false); if (S.g.night?.game?.kind === 'monster') ev.preventDefault(); } });
-window.addEventListener('blur', () => monsterTilt(false));
+document.addEventListener('keyup', ev => { if (S.g.screen === 'title' && !proOn() && !fuelTryOn()) { titleKeyUp(ev); return; } if (!S.g.night) return; if (ev.key === ' ' || ev.code === 'Space') { monsterTilt(false); lootSpace(false); relicHold(false); if (S.g.night?.game?.kind === 'monster') ev.preventDefault(); } });
+window.addEventListener('blur', () => { monsterTilt(false); relicHold(false); });
+document.addEventListener('pointerup', () => { if (S.g.night?.holding) relicHold(false); });
 document.addEventListener('pointercancel', () => { drag = null; setDrag(0); setHold(false); });
 
 document.addEventListener('pointerdown', ev => {
@@ -1268,6 +1273,7 @@ window.addEventListener('keydown', ev => {
     if (q4Key(ev.key, ev.ctrlKey || ev.metaKey, ev.altKey)) ev.preventDefault();
     return;
   }
+  if (beatPicture()) { ev.preventDefault(); if (ev.key === 'Enter' && !ev.repeat) beatClick(); return; }   // the Eclipse's event picture (E4): Enter as its click; the Space he still holds does nothing
   if (ev.key === 'Enter' && (n.fallen || n.still) && n.monitor === 'rpg' && n.monitorOff <= 0) {   // a read panel (#300): Enter as Space and a click
     ev.preventDefault();
     if (!ev.repeat) { if (n.fallen) pressFallen(); else skipStill(); }
@@ -1279,7 +1285,7 @@ window.addEventListener('keydown', ev => {
     ev.preventDefault();
     if (n.fallen) { if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0) pressFallen(); return; }   // a wipe (#234, #256): Space skips it, when it may; on his card it reads it (#300)
     if (n.still) { if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0) skipStill(); return; }   // a still (#256): from its card, Space finishes it or reads it (#300)
-    if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0 && n.location === 'dungeon') { if (relicOnFloor()) relicTake(); else lootSpace(true); }
+    if (!ev.repeat && n.monitor === 'rpg' && n.monitorOff <= 0 && n.location === 'dungeon') { if (relicOnFloor()) relicHold(true); else lootSpace(true); }
     return;
   }
   g.heroes.forEach((h, hi) => {
@@ -1594,6 +1600,32 @@ stage.addEventListener('pointerdown', ev => {
   if (noteRead()) { noteAt = performance.now(); sfx.click(); }
 }, true);
 stage.addEventListener('pointermove', ev => { if (noteCanvas.style.display !== 'block') return; const h = noteHitAt(ev); if (h?.act === 'noteOpen') stage.style.cursor = 'pointer'; }, true);
+// The Eclipse's drop beat (E4, #537; systems/beat.ts): over the whole frame the pink ring round the pointer, his thought, the Sweet star's slip,
+// and the event picture with her line (it takes the one click). Clicks go through it otherwise.
+const beatCanvas = el('beatArea') as HTMLCanvasElement, beatCtx = beatCanvas.getContext('2d')!;
+let beatAt = 0, beatWas = '';
+const BEAT_LINE = "Okay. That's pretty.", BEAT_THOUGHT = '(Both. I can do both.)';
+const beatXY = { x: 74, y: 120 };
+document.addEventListener('pointermove', ev => { if (!S.g.night?.beat) return; const p = toStage(ev); beatXY.x = p.x / STAGE_K; beatXY.y = p.y / STAGE_K; }, true);
+function drawBeatLayer() {
+  const n = S.g.night, b = n?.beat, slip = b?.stamp != null && b.stamp < T.BEAT_STAMP_SEC, on = S.g.screen === 'night' && !S.g.paused && !!b && PK.ready() && (b.s === 'on' || b.s === 'cg' || slip);
+  beatCanvas.style.display = on ? 'block' : 'none';
+  if (!on || !n || !b) { if (!b || b.s === 'done') beatWas = ''; return; }
+  const now = performance.now() / 1000, cg = b.s === 'cg'; beatCanvas.style.pointerEvents = cg ? 'auto' : 'none'; beatCanvas.style.cursor = cg ? 'pointer' : '';
+  if (beatWas !== b.s) { beatWas = b.s; beatAt = now; talkReset(); }
+  const t = now - beatAt, typed = Math.floor(Math.max(0, t - 0.7) * T.PROLOGUE_CPS); if (cg) talkTick(BEAT_LINE, typed);
+  const v = n.visit, look = b.s === 'on' && !v.result && eyesBusy(), out = b.stamp != null && b.stamp > T.BEAT_STAMP_SEC - 0.25 ? (T.BEAT_STAMP_SEC - b.stamp) / 0.25 : 1;
+  beatCtx.clearRect(0, 0, 640, 360);
+  if (b.s === 'on' && !v.result && t < 3.2 + 0.4) {   // his thought as she calls: it stops nothing
+    const tn = Math.floor(t * T.THOUGHT_CPS); beatCtx.drawImage(PK.thought({ weight: 'pass', page: BEAT_THOUGHT, n: tn }, now).canvas, 0, 0);
+  }
+  const r = PK.beat({ ring: b.s === 'on' && !v.result && (look || b.look > 0) ? { ...beatXY, k: b.look / T.BEAT_LOOK_SEC } : null, slip: !cg && slip ? { in: Math.min(1, b.stamp! / 0.18) * out, stamp: b.stamp! > 0.45 } : null,
+    cg: cg ? { img: stillImage(BEAT_CG), line: BEAT_LINE, n: typed, done: typed >= BEAT_LINE.length, t } : null }, now);
+  beatCtx.drawImage(r.canvas, 0, 0);
+}
+/** The one click (Enter and Esc too): types her line out, then ends it. The Space he is still holding never does. */
+function beatClick() { const typed = Math.floor(Math.max(0, performance.now() / 1000 - beatAt - 0.7) * T.PROLOGUE_CPS); if (typed < BEAT_LINE.length) { beatAt = performance.now() / 1000 - 0.7 - BEAT_LINE.length / T.PROLOGUE_CPS; return; } if (beatClose()) sfx.click(); }
+beatCanvas.addEventListener('pointerdown', ev => { if (!beatPicture()) return; ev.preventDefault(); ev.stopPropagation(); beatClick(); });
 const askHitAt = (ev: PointerEvent) => { if (askCanvas.style.display !== 'block') return null; const p = toStage(ev), x = p.x / 2, y = p.y / 2; return askHits.find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) ?? null; };
 // The window covers the desk: a click on it that is not a pill does nothing, and nothing under it is clickable through it (dialogue.md 2b).
 const askCovers = (ev: PointerEvent) => { if (askCanvas.style.display !== 'block') return false; const p = toStage(ev), x = p.x / 2, y = p.y / 2; return askBlock.some(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h); };
@@ -2134,6 +2166,7 @@ layerDefs([
   { id: 'read-card', esc: 'pass', what: "a read panel in Age of Judgment: a still's card or the Gaoler's Thrown out card, waiting for a click (#300)", up: () => !!nightNow() && (stillWaits() || thrownWaits()), end: () => {} },
   { id: 'bag-full', esc: 'pass', what: 'Bag full: new drop (both answers lose something)', up: () => sidePanelUp() && !!nightNow()!.dropPopup, end: () => {} },
   { id: 'discard', esc: 'safe', what: 'the discard card: Esc is Keep', up: () => sidePanelUp() && !nightNow()!.dropPopup && !!nightNow()!.discardAsk, end: () => discardKeep() },
+  { id: 'drop-beat', esc: 'close', what: 'the Eclipse\'s event picture: Esc, as its one click', up: () => !!nightNow() && beatPicture(), end: () => beatClick() },
   { id: 'reliquary', esc: 'close', what: 'the Reliquary\'s window over the town: it waits', up: () => !!nightNow()?.relicOpen && relicWaits(), end: () => relicClose() },
   { id: 'flee', esc: 'close', what: 'the Flee window: Esc is STAY', up: () => !!nightNow()?.flee, end: () => { fleeStay(); } },
   { id: 'run-picks', esc: 'close', what: 'the run picks\' three cards: Esc closes them, the pick still waits', up: () => !!nightNow() && picksHold(), end: escEnd('rpClose') },
@@ -2606,6 +2639,7 @@ function render() {
   drawTitleScreen();   // the title screen (#198): the renderer's, its sound and its press
   drawPrologueScreen();   // the opener (#271)
   drawNoteLayer();   // her sticky note (J4)
+  drawBeatLayer();   // the Eclipse's drop beat (E4, #537)
   if (!g.night || g.screen !== 'night') planOpen = false;
   drawPlanScreen();   // V9 (#74): the plan off the wall, drawn by the renderer
   drawCoachScreen();   // V11 (#76): the coach mark, the renderer's; never over the caught screen

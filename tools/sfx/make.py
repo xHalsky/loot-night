@@ -705,6 +705,10 @@ _fmus.register(cue, OUT, LOOP_PAD)
 import her_stages as _hst  # noqa: E402
 _hst.register(cue, write, sys.modules[__name__])
 
+# the Eclipse's drop beat (E4, #537): two stems of one length: tools/sfx/eclipse_music.py
+import eclipse_music as _ecl  # noqa: E402
+_ecl.register(cue, write)
+
 
 if __name__ == '__main__':
     # a name ending in * bakes every cue that starts with it ('rpg_*', 'die_*')

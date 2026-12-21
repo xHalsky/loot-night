@@ -633,6 +633,7 @@ function liveBattleArea(ctx, vm, t) {
     const q = clamp(((it.age ?? 9) - 0.25) / 0.6), e = 1 - (1 - q) ** 3, nm = 'ASCENDANT RELIQUARY', nw = measure(nm, 'silkb', 1);
     text(nm, clamp(Math.round(it.x - nw / 2), 4, W - nw - 4), Math.round(lerp(it.y - 20, 74, e)), 'silkb', P.ascW, { outline: P.void, ls: 1 });
   }
+  if (vm.relic && vm.relic.ring) relicRing(Math.round(vm.relic.x), vm.relic.y, vm.relic.ring, t);   // E4 (#537)
   for (const f of vm.floaters) floater(f.text, Math.round(f.x), Math.round(f.y), P[LIVE_IDX[f.idx] || 'moon'], f.big);
   if (vm.juice) for (const c of vm.juice.casts) castCallout(c);   // the skill's name over the caster (#192), a buff's or a heal's icon over it (#193)
   for (const f of vm.flies) text(f.text, Math.round(f.x), Math.round(f.y), 'tiny', P[LIVE_IDX[f.idx] || 'moon'], { align: 'c', outline: P.void });

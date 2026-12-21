@@ -150,3 +150,64 @@ function drawReliquary(v, t) {
   composeInto(RELIC_CANVAS.getContext('2d'), F, { lights: [], ambient: [1, 1, 1], tint: 0, vig: 0 }, 0);
   return { canvas: RELIC_CANVAS, hits: RELIC_HITS.filter((q) => q[4]).map(([x, y, w, h, act, arg]) => ({ x, y, w, h, act, arg })) };
 }
+// ---------------------------------------------------------------- the drop beat, "Baby, wait." (E4, #537)
+// A ring that fills clockwise from the top: a void track 5 px wide, the fill 3 px inside it with a lit inner edge. put1(x, y, idx).
+function beatRing(cx, cy, r, k, col, lit, dim, ink) {
+  for (let y = -r - 3; y <= r + 3; y++) for (let x = -r - 3; x <= r + 3; x++) {
+    const d = Math.hypot(x, y); if (d < r - 2.5 || d > r + 2.5) continue;
+    let c = ink;
+    if (d >= r - 1.5 && d <= r + 1.5) { const a = (Math.atan2(x, -y) / (2 * Math.PI) + 1) % 1; c = a < k || k >= 1 ? (d < r - 0.5 ? lit : col) : dim; }
+    putI(cx + x, cy + y, c);
+  }
+}
+// the claim's ring round the Reliquary, in ice; under it how to fill it (gold: what you can do now). v { hold 0..1, held, ask }
+function relicRing(x, y, v, t) {
+  const cy = y - 13, r = 15; beatRing(x, cy, r, v.hold, P.ascI, P.ascW, P.u3, P.void);
+  if (v.held && v.hold < 1) { const a = v.hold * 2 * Math.PI, px = Math.round(x + Math.sin(a) * r), py = Math.round(cy - Math.cos(a) * r); rectI(px - 1, py - 1, 3, 3, P.ascW); }   // the fill's bright end while it runs
+  if (!v.ask) return;
+  const lab = 'Hold', kw = measure('Space', 'tiny') + 8, w = measure(lab, 'tiny') + 4 + kw, lx = Math.round(x - w / 2), ly = cy - r - 17, on = Math.floor(t * 2.5) % 2 === 0 || v.held;
+  text(lab, lx, ly + 3, 'tiny', P.gold, { outline: P.void });
+  const kx = lx + w - kw; rectI(kx - 1, ly - 1, kw + 2, 13, P.void); rectI(kx, ly, kw, 11, on ? P.gold : P.copper); rectI(kx + 1, ly + 1, kw - 2, v.held ? 9 : 8, P.u1); text('Space', kx + 4, ly + 3, 'tiny', on ? P.gold : P.copper);
+}
+// The beat over the whole frame (640 x 360, clear but for what it draws): the pink ring round the pointer, his thought, the Sweet star's
+// slip over her panel, or the event picture with her line. v { ring: { x, y, k } | null, slip: 0..1 | null, cg: { img, line, n, done, t } | null }
+let BEAT_CANVAS = null;
+function drawBeat(v, t) {
+  if (!BEAT_CANVAS) { BEAT_CANVAS = document.createElement('canvas'); BEAT_CANVAS.width = 640; BEAT_CANVAS.height = 360; }
+  const ctx = BEAT_CANVAS.getContext('2d'); ctx.clearRect(0, 0, 640, 360);
+  setRes(640, 360); CLIP = null;
+  const F = buf('beat', 640, 360), flush = () => {   // her PC-98 16 over what is there
+    const img = ctx.getImageData(0, 0, 640, 360), D = img.data;
+    for (let i = 0; i < 640 * 360; i++) { const c = F.I[i]; if (c < 0) continue; const q = PC98_RGB[c], p = i * 4; D[p] = q[0]; D[p + 1] = q[1]; D[p + 2] = q[2]; D[p + 3] = 255; }
+    ctx.putImageData(img, 0, 0);
+  };
+  if (v.cg) {
+    if (v.cg.img) { ctx.imageSmoothingEnabled = false; ctx.drawImage(v.cg.img, 0, 0); }
+    else {   // without his picture: the eclipse itself, whole
+      clearFrame(F); bind(F); MAT = M_STONE; EMI = 0; TAG = 0;
+      for (let y = 0; y < 360; y++) for (let x = 0; x < 640; x++) putI(x, y, ((x * 7 + y * 13) % 97) === 0 && ((x * 3 + y) % 11) < 2 ? P.u4 : P.void);
+      eclDisc(320, 128, 52, 1, { cor: 60, k: 1, bead: -0.8, prom: true, t });
+      composeInto(ctx, F, { lights: [], ambient: [1, 1, 1], tint: 0, vig: 0 }, 0);
+    }
+    F.I.fill(-1); bind(F);
+    const R = SF_DLG; sfFrame(R.x, R.y, R.w, R.h, C9.beige);   // her dialogue window, as every scene's
+    text(v.cg.line.slice(0, v.cg.n), R.x + 18, R.y + 17, 'head', C9.plum);
+    for (let i = 0; i < 2; i++) rule9(R.x + 12, R.y + 34 + i * 21, R.w - 24, C9.tan, C9.beige);
+    rectI(30, 258, 92, 18, C9.rose); frameI(30, 258, 92, 18, C9.void); rectI(31, 259, 90, 1, C9.skin);
+    sfHeart(36, 264, C9.void, null); text('Jessie', 48, 262, 'head', C9.plum);
+    if (v.cg.done && (Math.floor(v.cg.t * 2) & 1) === 0) spr(R.x + R.w - 28, R.y + R.h - 22, SF_PLAY, { x: C9.rose });
+    flush(); return { canvas: BEAT_CANVAS };
+  }
+  F.I.fill(-1); bind(F);
+  if (v.slip != null) {   // a paper slip slides in over the webcam, under her; the stamp lands on it
+    const w = 122, h = 40, y = 206, x = Math.round(-w - 3 + (w + 16) * Math.min(1, v.slip.in)); rectI(x + 2, y + 2, w, h, C9.void); rectI(x, y, w, h, C9.beige); frameI(x, y, w, h, C9.void);
+    text('TONIGHT', x + 8, y + 7, 'tiny', C9.brown); rule9(x + 6, y + 16, w - 12, C9.tan, C9.beige);
+    text('keep her happy', x + 8, y + 22, 'silkb', C9.plum);
+    if (v.slip.stamp) { const sx = x + w - 21, sy = y + 4; frameI(sx, sy, 17, 17, C9.rose); frameI(sx + 1, sy + 1, 15, 15, C9.rose);
+      ['..........xx', '.........xxx', '........xxx.', 'xx.....xxx..', 'xxx...xxx...', '.xxx.xxx....', '..xxxxx.....', '...xxx......', '....x.......'].forEach((r, j) => [...r].forEach((c, i) => { if (c === 'x') putI(sx + 3 + i, sy + 4 + j, C9.rose); })); }
+    const bw = measure('locked in', 'tiny'); if (v.slip.stamp) text('locked in', x + w - bw - 8, y + 31, 'tiny', C9.rose);
+  }
+  if (v.ring) beatRing(Math.round(v.ring.x), Math.round(v.ring.y), 13, v.ring.k, C9.pink, C9.skin, C9.plum, C9.void);
+  flush();
+  return { canvas: BEAT_CANVAS };
+}

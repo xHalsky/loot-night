@@ -141,7 +141,7 @@ export interface VisitState {
   ecl?: boolean;    // she set out during the Eclipse (#535): no check, no catch
   woke?: boolean;   // she got up because you woke her (her wake-up keeps its own opening, N4)
   cause?: 'soon' | 'full' | 'own' | 'spotted';   // why she came (the Noise rework, #445): past the mark, full, or her own visit (a peek's first line names it, N4); spotted: she saw you peeking (H4)
-  bed?: boolean; looked?: number; gw?: number; esc?: boolean; fakeout?: 'peek' | 'jump';   // the tease (#85): come to bed (#89), seconds you looked, Goodwill it paid, escalated; fakeout: the fakeout D's pose (#527)
+  bed?: boolean; looked?: number; gw?: number; esc?: boolean; fakeout?: 'peek' | 'jump'; beat?: 'call' | 'smile' | 'warm';   // the tease (#85): come to bed (#89), seconds you looked, Goodwill it paid, escalated; fakeout: the fakeout D's pose (#527)
   ask?: 'towel' | 'wine';   // she came to get it herself (#93, #88)
   feet?: string;            // what's on her feet on this walk (#90): her footsteps
   room?: Room;              // the room she set out from (watching her, H2): near or far
@@ -307,7 +307,10 @@ export interface PartyBuff { name: string; dmg: number; speed: number; t: number
 
 export interface Night {
   ecl?: { fight?: boolean; killed?: boolean; lost?: boolean; tries?: number };   // totality tonight (E3, #536): his fight is on, he fell, the Reliquary lost to a wipe
-  relic?: { on: 'floor' | 'carried'; x: number; fl: number; t: number };         // the Ascendant Reliquary tonight, not banked yet (t: seconds as it is)
+  relic?: { on: 'floor' | 'carried'; x: number; fl: number; t: number; hold?: number; held?: boolean };         // the Ascendant Reliquary tonight, not banked yet (t: seconds as it is)
+  beat?: { s: 'due' | 'on' | 'cg' | 'done'; t: number; look: number; asleep?: boolean; took?: boolean; stamp?: number; out?: string };   // the drop beat (E4, #537): its stage, its clock, seconds looked at her (real)
+  holding?: boolean;                                                             // Space is down on the Reliquary
+  sweetLock?: boolean;                                                           // the Sweet star is locked in (E4): a full look in the beat
   relicOpen?: boolean;                                                           // its window is up over the town
   dbgAsc?: number;   // the dev panel's Ascendant button: whose weapon came last
   clock: number; threat: number;

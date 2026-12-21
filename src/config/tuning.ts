@@ -1099,6 +1099,16 @@ export const T = {
   ECL_HP: 9000, ECL_ATK: 22, ECL_ARMOR: 4, ECL_SPEED: 8,
   ECL_SECOND: false,              // a wipe took the Reliquary: a second Eclipsed that night (off, my call)
   RELIC_X: 292,                   // where the Reliquary lands (battle area px)
+  // The drop beat, "Baby, wait." (E4, #537), in real seconds (the game crawls meanwhile)
+  BEAT_AFTER_SEC: 0.6,            // from his fall to her call
+  BEAT_STAY_SEC: 5,               // she stands there this long: grabbing first (3 s) leaves too little to look
+  BEAT_HOLD_SEC: 3, BEAT_LOOK_SEC: 3,   // Space held (the claim), the pointer on her (the look): each ring's time, never drained
+  BEAT_SMILE_AT: 1.5,             // this much of the look: her picture steps to the smile
+  BEAT_WARM_SEC: 2.2, BEAT_POUT_SEC: 1.6,   // looked at: the toast, then she goes; not: the pout
+  BEAT_CRAWL: 0.25,               // the game's speed while she stands there (a Lesson's)
+  BEAT_CHIMES: 8,                 // the look's rising notes, one each 1/8 of the ring
+  BEAT_DUCK: 0.22, BEAT_SWELL_SEC: 0.35,   // the two stems: the one he isn't on sinks to this, over this long
+  BEAT_STAMP_SEC: 3.2,            // the Sweet star's slip over her panel
   // The Ascendant tier (E1, #534): power and stats 1.5x a legendary's of the same floor (RARITY_MULT); every line a top roll, no downside
   ASC_ROLL: 1.15,                 // each line at the top of a legendary's roll, so 1.5x holds against the best legendary, not the average
   ASC_BURN: 0.5, ASC_BURN_SEC: 4, // Corona: Fire leaves every enemy burning: this share of its hit over these seconds (on top of Wildfire)

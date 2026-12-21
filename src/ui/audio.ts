@@ -917,6 +917,8 @@ export const sfx = {
   heal() { tone(660, 0.1, 'sine', 0.15); tone(990, 0.15, 'sine', 0.15, 0.08); },
   level() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.12, 'square', 0.12, i * 0.08)); },
   /** The night's results (#205): an earned star's medallion lands, a soft bell a step higher each (k 0..2). */
+  look(k = 0) { const f = 523.25 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, k)] / 12); tone(f, 0.3, 'sine', 0.1); tone(f * 2, 0.22, 'sine', 0.035, 0.02); },   // the look's ring filling, a note higher each time (E4, #537)
+  stamp() { noise(0.05, 0.2, 700); tone(130, 0.09, 'triangle', 0.22); tone(784, 0.28, 'triangle', 0.08, 0.09); tone(1175, 0.34, 'sine', 0.05, 0.16); },   // the Sweet star stamped (E4)
   star(k = 0) { const f = [784, 880, 988][k] ?? 784; tone(f, 0.2, 'triangle', 0.09); tone(f * 1.5, 0.28, 'sine', 0.05, 0.05); },
   bad() { tone(200, 0.25, 'sawtooth', 0.15, 0, 90); },
   good() { tone(660, 0.08, 'square', 0.12); tone(880, 0.12, 'square', 0.12, 0.07); },

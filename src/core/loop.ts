@@ -37,6 +37,7 @@ import '../systems/away';   // the away texts hook themselves into the party eng
 import { updateTexts } from '../systems/texts';
 import { updateLaunch } from '../systems/launch';
 import { updateTurn, turnScale } from '../systems/turn';
+import { updateBeat, beatScale } from '../systems/beat';
 import { updateAutosave } from '../systems/save';
 import { updateFlee, fleeHold } from '../systems/flee';
 
@@ -55,6 +56,7 @@ export function step(dt: number) {
   updateBoys(dt);   // the boys' chat between the calls (#109)
   updateBubbles(dt);   // the party's bubbles in the dungeon (#249)
   updateTexts(dt);     // the texts over the lying phone (#250)
+  updateBeat(dt);   // the Eclipse's drop beat (E4, #537)
   if (life) { updateVisits(dt); updatePeek(dt); updateLean(dt); }   // lean in (#77)
   if (life) updateLifeTexts();   // her life texts (J5)
   if (life) updateLoudChecks();   // run picks' loud cards (RP3): her check once she can
@@ -92,7 +94,7 @@ export function startLoop(render: () => void) {
     updateTutorial(real);   // the tutorial (#194): real seconds
     updateLaunch(real);   // the first Monday's launch (#127): its own clock, real seconds
     updateAutosave(real); plogTick(real);   // the town's changes, saved as they happen (#244)
-    acc += real * S.g.timeScale * Math.min(tutScale(), turnScale());   // a Lesson makes the game crawl (#194)
+    acc += real * S.g.timeScale * Math.min(tutScale(), turnScale(), beatScale());   // a Lesson makes the game crawl (#194)
     last = now;
     while (acc >= STEP) { step(STEP); acc -= STEP; }
     render();

@@ -50,6 +50,8 @@ declare module 'virtual:pagekit' {
     phoneShape(): { x: number; y: number; w: number; h: number; mask: Uint8Array; bounds: [number, number, number, number] } | null;
     thought(o: { weight: 'stop' | 'pass'; page: string; n?: number; done?: boolean; t?: number; rect?: [number, number, number, number] | null; side?: string; bt?: number }, t: number): { canvas: HTMLCanvasElement; rect: [number, number, number, number]; rows: number; arrow: { side: string; dir: string; x: number; y: number } | null };
     thoughtRows(page: string): string[];
+    /** The drop beat over the frame (E4, #537). */
+    beat(v: { ring: { x: number; y: number; k: number } | null; slip: { in: number; stamp: boolean } | null; cg: { img: HTMLImageElement | null; line: string; n: number; done: boolean; t: number } | null }, t: number): { canvas: HTMLCanvasElement };
     tut(o: { form: string; title: string; lines: string[]; rect: [number, number, number, number] | null; side?: string; anchor?: { x?: number; y?: number }; first?: boolean; keep?: boolean; hot?: boolean; noClose?: boolean; foot?: string; keyed?: boolean; nudge?: number; help?: boolean; flash?: boolean; bt?: number; gap?: number; amp?: number; bobSec?: number }, t: number): { canvas: HTMLCanvasElement; rect: [number, number, number, number]; arrow: { side: string; dir: string; flipped: boolean; fits: boolean; x: number; y: number; b: number } | null; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     coachRect(id: string): [number, number, number, number];
     pipsRect(): [number, number, number, number] | null;

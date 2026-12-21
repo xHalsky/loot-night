@@ -167,6 +167,8 @@ function thanksWin() {
 function teaseWin() {
   const v = N().visit, bed = !!v.bed;
   const look = Math.min(3, Math.floor(((v.looked ?? 0) / T.TEASE_LOOK_SEC) * 3 + (v.result === 'kissed' ? 3 : 0)));
+  if (v.beat && v.result !== 'pout') return { win: { label: 'HER', pink: true, look: Math.min(3, Math.floor((v.looked ?? 0) / T.BEAT_LOOK_SEC * 3 + 0.01)), line: v.beat === 'warm' ? '"Now go get it."' : v.beat === 'smile' ? '"There you are."' : '"babe? come here a sec..."',
+    bar: v.beat === 'warm' ? undefined : Math.max(0, 1 - (N().beat?.t ?? 0) / T.BEAT_STAY_SEC), barCol: 'rose' as Col } };   // the drop beat (E4, #537)
   if (v.stage === 'far') return { win: { label: 'HER', pink: true, line: bed ? '"babe...?"' : '"babe?"' } };
   if (v.result === 'kissed') return { win: { label: 'HER', pink: true, look: 3, line: bed ? 'She smiles, half asleep. "Don\'t be long."' : 'She blows you a kiss. "Ok. Go play."' } };
   if (v.result === 'pout') return { win: { label: 'HER', pink: true, look, line: bed ? '"Fine. Goodnight."' : '"Fine. Enjoy your elves."' } };

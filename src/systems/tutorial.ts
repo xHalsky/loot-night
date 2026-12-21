@@ -125,6 +125,7 @@ export function tutorialBlocked(): string | null {
   if (g.howto || g.voice) return 'the cards before the night';
   if (launchHolds()) return 'the launch';
   if (n.scare > 0) return 'caught';
+  if (n.beat && n.beat.s !== 'done') return 'the drop beat';   // E4 (#537)
   if (stillOn()) return 'a still';   // the Gaoler's, the Judgment, the bosses': a read panel (its card waits for a click)
   if (n.fallen) return n.fallen.kind === 'thrown' ? 'thrown out' : 'the respawn';   // thrown out's card is a read panel too
   if (n.phase === 'fallen') return 'the wipe';

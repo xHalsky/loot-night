@@ -14,6 +14,9 @@ import { T } from '../config/tuning';
 import { tpTimes } from '../systems/townportal';
 import { vaultWant } from '../systems/vaultmusic';
 import { updateVault, vaultAdjust } from './vault';
+import { beatMusic } from './beatMusic';
+import { beatBusy, beatPicture } from '../systems/beat';
+import { eyesBusy } from '../systems/eyes';
 import { fuelMusicHolds } from './audio';
 
 /** The track that fits the night right now (null: none). */
@@ -50,7 +53,9 @@ export function updateMusic() {
   const g = S.g;
   const on = musicOn();
   const fight = g.night?.location === 'dungeon' && g.night.phase === 'battle' ? T.MUSIC_FIGHT_LEVEL : 1;   // #192: the blows read over it
-  const level = g.paused || muted || !on || fuelMusicHolds() ? 0 : fight;   // #409: silent (holding its place) under Goblin Fuel's music
+  const beat = g.screen === 'night' && !!g.night && beatBusy() && g.night.beat!.s !== 'due';   // the Eclipse's drop beat (E4, #537): its own two stems, the RPG's music silent under them
+  beatMusic(beat ? (beatPicture() ? 'both' : eyesBusy() || g.night!.visit.beat === 'warm' ? 'her' : 'game') : null, g.paused || !on ? 0 : 1);
+  const level = g.paused || muted || !on || beat || fuelMusicHolds() ? 0 : fight;   // #409: silent (holding its place) under Goblin Fuel's music
   // the Vault (#246): its own player, three stems on one clock; the Crypt fades out under it, and Judgment follows the drop
   const w = vaultAdjust(vaultWant()), judgment = updateVault(w, level);
   let cue = musicFor();

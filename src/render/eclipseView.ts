@@ -24,7 +24,9 @@ export function eclipseView() {
 /** The Reliquary on the dungeon's floor (E3, #536). */
 export function relicView() {
   const r = N().relic; if (r?.on !== 'floor') return null;
-  return { x: r.x, y: FLOOR_Y, age: r.t, tip: 'The Ascendant Reliquary\nOne Ascendant weapon is sealed in it. Take it, then bank it: it opens in town.' };
+  const due = N().beat?.s === 'due';   // a breath before the rings
+  return { x: r.x, y: FLOOR_Y, age: r.t, ring: due ? null : { hold: Math.min(1, (r.hold ?? 0) / T.BEAT_HOLD_SEC), held: !!r.held, ask: true },
+    tip: 'The Ascendant Reliquary\nOne Ascendant weapon is sealed in it. Hold Space to take it, then bank it: it opens in town.' };
 }
 /** THE RELIQUARY OPENS: the four weapons, over the town (n.relicOpen) or the morning. */
 export function reliquaryView(morning = false) {

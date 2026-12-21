@@ -75,6 +75,7 @@ export function statusList(): StatusEntry[] {
   // #477: a full bag. Last of the AOJ group (it comes and goes with the bag, so nothing else moves); shown only while it is full
   if (n.location === 'dungeon' && S.g.bag.length >= S.g.bagSize) aoj.push({ icon: 'bag', label: 'full', bad: true, group: 'aoj', tip: tip(...BAG_FULL_LINES) });
   if (n.relic?.on === 'carried') aoj.push({ icon: 'relic', label: 'carried', group: 'aoj', tip: tip('The Ascendant Reliquary', 'One Ascendant weapon is sealed in it.', 'It is not banked: a wipe takes it.', 'Until you bank it: the town portal, or the end of the night.') });   // E3 (#536)
+  if (n.sweetLock) rl.push({ icon: 'sweet', label: 'locked', group: 'rl', tip: tip('Sweet star', 'She saw you look up from the game.', 'It is yours tonight, whatever her mood does.', 'Until the end of the night.') });   // E4 (#537)
   // ---- real life: the desk (what comes from it changes the fight, her or the loot)
   // #498 (Paweł, 2026-12-20): a loud card's check is coming (picks.ts updateLoudChecks: until her visit starts)
   if (n.rpChecks?.length) rl.push({ icon: 'ear', label: 'soon', bad: true, group: 'rl', tip: tip('She heard you', 'You cheered at the screen.', "She's coming to check.", 'Until she comes to the door.') });

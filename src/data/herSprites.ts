@@ -145,6 +145,10 @@ export const LAP_LIGHT_IDS = LAP_FACES.flatMap(f => LAP_LEVELS.map(l => lapLight
  *  is A2. D: the tease's escalation pose is D1, the reveal D2. Without all of a fakeout's pictures it doesn't play. */
 export const FAKE_A = { frame: 'her_lean_fakea_1', focus: 'her_lean_fakea_focus', spotted: 'her_lean_fakea_spotted' } as const;
 export const FAKE_A_FILES = Object.values(FAKE_A);
+/** The drop beat (E4, #537; tools/art/eclipse_pass.py): the three pictures share one origin, so her head stays put as they step. All
+ *  three loaded, or the built tease's poses play. */
+export const BEAT_DOOR = { call: 'her_eclipse_call', smile: 'her_eclipse_smile', warm: 'her_eclipse_final_warm' } as const;
+export const BEAT_CG = 'eclipse_cg';
 export const FAKE_DOOR = { peek: 'her_fake_peek', jump: 'her_fake_jump' } as const;
 /** D1's cut edge (column 102, the slab's left edge) on the doorway's right edge, grid x 120, as peek_around's; its fingers (columns
  *  102 to 105) draw over the frame. D2's canvas is 117 wide, her standing foot's centre on column 59 (the usual feet column is 53). */
