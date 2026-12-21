@@ -468,7 +468,7 @@ couch at any TV stage from Tuesday, "Saved you a spot.", riding the selfie rules
 `SELFIE_ART.preview`), the only bubble that isn't a crop of its photo (Paweł, 2026-12-21 11:38). **D** (knowing): the first tease
 escalation of the save, Saturday or Sunday, never come-to-bed: D1 (peeking round the right frame, her fingers drawn over it) instead
 of `tease_stretch`; looked at for `TEASE_LOOK_SEC`, D2 (jumped into the doorway, arms past it, drawn in front of the frame) instead of
-`blown_kiss`, her line "Made you look." with the Goodwill as built; ignored, the pout as built. Each once a save (`g.fakes`), at most
+`blown_kiss` (its top rose, as A2's), her line "Made you look." with the Goodwill as built; ignored, the pout as built. Each once a save (`g.fakes`), at most
 one a night (`n.fake`); A spent at the lean's start, B when sent, D at the escalation; no dice (each the first moment it fits); no cost
 beyond the built moment's. Only with every one of its pictures loaded (the browser says, `setFakeArt`): the sims and a release carry
 none, so they never meet one and the built moment plays as before. No Gallery (2026-11-20), so nothing unlocks. Her sprites in her 24

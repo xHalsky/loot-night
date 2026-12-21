@@ -8,12 +8,12 @@ Versions before 0.14.0 predate the repository (they exist only as published arti
 **The fakeouts A, B and D** (#527; spec `claude/loot-night-fakeouts.md` §3 revised, §4, §5, §5c; log 2026-12-21). **Paweł decided:**
 fakeouts of her go in, knowing and unknowing (A, B, D); D's reveal is a tube top and shorts, white (11:38); `B_preview` is in for the
 playtest as B's bubble, its own picture, not a crop (11:38); the look approved (12:07); her blush in B gets more colours, her face only (12:08,
-12:22); A2's tube top in a new pink, the closest to pink in her palette (12:22).
+12:22); A2's tube top in a new pink, the closest to pink in her palette (12:22), D2's in the same pink (12:27).
 - A: the first couch lean of a night from Tuesday shows A1 for every couch frame that night and A2 when she spots him. B: a weekday photo,
   "Saved you a spot.", its bubble its own picture. D: the first weekend tease escalation shows D1; looked at, D2 and "Made you look.".
 - Once a save each, one a night, no dice, no cost beyond the built moments. Only with every picture loaded, so the sims and a release
   never meet one (`systems/fakeouts.ts`, `setFakeArt`).
-- Art: `tools/art/fakeout_pass.py` (A and D in her 24, A2's top flat rose from her panel's 16, D2 117 px wide; B and its bubble in their own
+- Art: `tools/art/fakeout_pass.py` (A and D in her 24, A2's and D2's tops flat rose from her panel's 16, D2 117 px wide; B and its bubble in their own
   24, her face's skin in 48 of its own). Seven AI placeholders.
 - Seeded sims byte for byte the same as 0.376.0. New: `test/fakeouts.ts`, `test/scripts/fakeout_stills.py`.
 

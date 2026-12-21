@@ -11,7 +11,7 @@ Every output is an AI placeholder listed in AI_PLACEHOLDERS (src/config/placehol
   D1 (the peek, green with a grey slab): keyed by colour (the green AND the slab), so her fingertips over the slab stay and draw over
     the game's door frame. Sized so her head matches D2's (D1 has no feet). The slab's left edge is the cut edge (CUT_COL in the
     printout), placed on the doorway's right edge like peek_around's.
-  D2 (the jump, green): the doorway sprites' standing measure, 148 px from the top of her hair to the sole of the foot she stands on,
+  D2 (the jump, green; its white tube top flat rose like A2's, Paweł 12:27): the doorway sprites' standing measure, 148 px from the top of her hair to the sole of the foot she stands on,
     that sole on the feet line (row 154) and its centre on the feet column. Its canvas is wider than 106 (her arms reach past the
     doorway): the printout gives its width and feet column.
   B, B_preview (the photo and its bubble picture): B through selfie_pass's steps (3:4, 180 x 240, 24 colours from the picture);
@@ -31,7 +31,8 @@ from selfie_pass import crop_3_4
 
 HER = os.path.join(ROOT, 'src/assets/her/placeholder'); SCN = os.path.join(ROOT, 'src/assets/scenes/placeholder')
 A_HAIR, A_F = 520, 22 / 520            # A1's hair mass (src px) and the couch measure
-A2_TOP = (0xee, 0x66, 0x88)   # A2's tube top: rose, her panel's pink (render/page/her.js PC98[5]), the one colour added to her 24 for it
+A2_TOP = (0xee, 0x66, 0x88)   # A2's and D2's tube top: rose, her panel's pink (render/page/her.js PC98[5]), the one colour added to her 24 for it
+D2_TOP_BOX = (730, 1110, 830, 1040)   # D2's tube top (src px: x0, x1, y0, y1), found by its white rows 840 to 1020
 A_CUT = {'A1': 1860, 'A2': 1918}       # the couch back's top edge under her (A1: her shoulders go behind it; A2: under her forearms)
 A_BOWL = {'A1': [(1260, 1320, 1612, 1525), (1260, 1525, 1556, 1610)], 'A2': [(1285, 1715, 1625, 1925)]}   # the bowl, kept whole
 DW, DH, FEET_ROW, TALL = 106, 159, 154, 148
@@ -122,6 +123,11 @@ def d_pass(src, pal):
     alpha, green, dark, skin, sat, mx = classes(a)
     lab, k = ndimage.label(alpha > 0.5); sizes = ndimage.sum(np.ones_like(alpha), lab, range(1, k + 1))
     body = ndimage.binary_dilation(lab == 1 + int(np.argmax(sizes)), iterations=6); alpha = alpha * body
+    # Paweł 12:27: D2's white tube top in the same flat rose as A2's (its box only, so her eyes and teeth stay white)
+    x0t, x1t, y0t, y1t = D2_TOP_BOX; mxc, mnc = a.max(-1), a.min(-1)
+    tt = np.zeros(alpha.shape, bool); tt[y0t:y1t, x0t:x1t] = ((mnc > 150) & ((mxc - mnc) < 45))[y0t:y1t, x0t:x1t]
+    tt = ndimage.binary_closing(tt, iterations=3) & ~dark
+    a = a.copy(); a[tt] = A2_TOP
     rgba = np.dstack([despill(a), alpha * 255]).clip(0, 255).astype(np.uint8); solid = alpha > 0.5
     ys, xs = np.where(solid); top, sole = ys.min(), ys.max()
     fx = np.where(solid[sole - 40:sole + 1].any(0))[0]; fcx = (fx.min() + fx.max()) / 2
@@ -130,7 +136,7 @@ def d_pass(src, pal):
     rgb, al = resize(rgba[top:sole + 1, x0:x1 + 1], f2)
     h, w = al.shape; W = max(DW, w + 4); fcol = round((fcx - x0) * f2) + (W - w) // 2
     oy = FEET_ROW - h + 1; ox = (W - w) // 2
-    img = np.zeros((DH, W, 4), np.uint8); img[oy:oy + h, ox:ox + w] = her_snap(rgb, al, pal, ox, oy)
+    img = np.zeros((DH, W, 4), np.uint8); img[oy:oy + h, ox:ox + w] = her_snap(rgb, al, her_palette([A2_TOP]), ox, oy)
     Image.fromarray(img).save(os.path.join(HER, 'her_fake_jump.png'))
     ed2 = np.hypot(*np.subtract(*D2_EYES)); eye_row = FEET_ROW - (sole - np.mean([e[1] for e in D2_EYES])) * f2
     print(f'her_fake_jump.png {W} x {DH}  feet column {fcol}  height {TALL} px over {sole - top + 1} src px  head (hair top to chin, 355 src '
