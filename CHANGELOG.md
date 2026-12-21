@@ -3,6 +3,25 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.378.0 (2026-12-21)
+
+**Enemies spread their hits after a fall** (K1, #528, of #377; spec `claude/loot-night-knight-cliff.md` §1 and §R1; log 2026-12-21).
+**Paweł decided** (2026-12-20): enemies spread their hits after the front hero falls, one of three answers to bouncing back from one hero
+falling. **Re-aimed** (2026-12-21, §R): the 55% clear target retired; K1 ships if the Bellringer by Thursday holds.
+- For `SPREAD_SEC` (4 s) after a hero is downed, a normal melee hit picks among all the living heroes with equal weight instead of 70/30 on
+  the front two. A second fall restarts the window. Taunt still wins; the casters and flyers keep their picks; the five heavy moves (Smash,
+  EXECUTE, the Abbot's hit, Shove, Hook) never spread. Nothing new on screen. `SPREAD_FIRST_TWO` (the front two only) is a switch, off.
+- Measured (KTRACK, Monday to Wednesday, floors 1 to 10, normal fights; good 12 seeds, greedy 6, no-skill 8): the party cleared after the
+  first fall 10 / 13 / 6% before, 16 / 13 / 18% after; wipes a night 1.50 / 2.28 / 2.62 before, 1.28 / 1.89 / 2.33 after; the reading time
+  (the first fall to the second) 3.0 / 2.8 / 2.8 s before, 4.0 / 3.6 / 3.3 s after. No-skill, seeds 1 to 24: cleared 7% to 9%, wipes 2.79
+  to 2.69 a night. The front two only (the switch): 12 / 11 / 11%.
+- The Bellringer by Thursday (good, seeds 1 to 18): 7 of 18 before, 5 of 18 after; fights won 7 of 14, then 5 of 12. A drop of 2:
+  reported, not blocking (spec §R5).
+- Seeded sims (good and idle, seeds 1 to 3, the 3-night run) against 0.377.0: 0 of 12 the same; e.g. good seed 1 depth 2 to 3, stars 2
+  to 3; good seed 2 depth 3 to 4; idle seed 2 caught 2 to 1; the 3-night good run depth 5 to 4 on Tuesday, 9 to 10 on Wednesday.
+- New: `test/kcliff.ts` (the spread through the battle loop: 70/30 without it, equal in it, the front two, the Abbot, a fall opens it, it
+  runs down), `test/scripts/kcliff.py` (the tables).
+
 ## 0.377.0 (2026-12-21)
 
 **The fakeouts A, B and D** (#527; spec `claude/loot-night-fakeouts.md` §3 revised, §4, §5, §5c; log 2026-12-21). **Paweł decided:**

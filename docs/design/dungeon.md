@@ -73,8 +73,8 @@ Enemies compound per floor (1.2); levels add `HERO_LEVEL_SCALE` (+4%) and the ge
 stands), and while it's up he takes `TAUNT_DR` (20%) less from their normal hits (0.287.0, #377; Paweł's pick: a taunted SMASH or
 EXECUTE keeps its own share, `BOSS_SLAM_TAUNT_PCT`; it stacks with Hold the Line's armour). Rejected: a reduction of
 40% or more (it made floors 1 to 4 much easier for a player who uses Taunt). Otherwise melee hits the front living hero (70%) or the next, the Confessor hits positions 3 and 4, the flyers (Ironwings and Vigils) hit anyone
-(positions: the marching order below). **They spread after a fall** (K1, #377; Paweł 2026-12-21, `claude/loot-night-knight-cliff.md`):
-for `SPREAD_SEC` (4 s) after any hero is downed, or starts Hanging on, a normal melee hit picks among all the living heroes with equal
+(positions: the marching order below). **They spread after a fall** (K1 #528, of #377; Paweł 2026-12-20, `claude/loot-night-knight-cliff.md` §1, §R1):
+for `SPREAD_SEC` (4 s) after any hero is downed, a normal melee hit picks among all the living heroes with equal
 weight instead of 70/30 on the front two; a second fall restarts the window, it never stacks. Taunt still wins (it is checked first);
 the casters and the flyers keep their own picks; the five heavy moves (Smash, EXECUTE, the Abbot's hit, Shove, Hook) never spread.
 The party sees nothing new: it just doesn't fall like dominoes. Kept as a switch: `SPREAD_FIRST_TWO` (the window picks 50/50 on the front
