@@ -182,7 +182,7 @@ export function spawnEclipsed() {
   n.fightKills = 0; n.saved = false; n.spread = 0; hangReset();
   const e = makeEnemy(ECLIPSED, n.floor, false, MID_SLOT); e.elite = true;
   n.enemies = [e]; n.reserve = []; BATTLE_STATS.fights++;
-  n.ecl = { ...n.ecl, fight: true, tries: (n.ecl?.tries ?? 0) + 1 };
+  n.ecl = { ...n.ecl, fight: true, tries: (n.ecl?.tries ?? 0) + 1, at: n.threat };
   if (isAway()) { autopilotPull(); askAttention(); }
 }
 
