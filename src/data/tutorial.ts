@@ -17,7 +17,7 @@ import { SHOP_ITEMS } from './shop';
 export type TutForm = 'lesson' | 'pointer' | 'thought';
 /** A slot in a callout's words (T5, #270; `claude/loot-night-tutorial-moment.md` section 2), filled from the live state
  *  when it shows. A slot with no value never shows as a gap: its variant fails and the next one is tried. */
-export type TutSlot = 'hero' | 'room' | 'condition' | 'item' | 'cause' | 'zone' | 'helper';
+export type TutSlot = 'hero' | 'room' | 'condition' | 'item' | 'cause' | 'zone';
 /** A variant: the first whose `when` holds (a test named in systems/tutwatch.ts; none: always) and whose slots all have
  *  values picks the words. None does: the entry's plain `body` (which has no slots). */
 export interface TutVariant { when?: string; title?: string; body: string; thought?: string; banks?: string[]; also?: string[] }   // also: this variant's own extra targets (#475)   // banks: shown, these are banked silently (path's skulls)
@@ -83,7 +83,6 @@ export const TUT: Record<string, TutDef> = {
   // ---- when it first matters (any night)
   listen: { form: 'thought', weight: 'pass', rev: 2, group: 'night', title: 'Listen', body: "(I can hear Jessie through the door. I can tell where she is by the sounds.)", variants: [{ when: 'near', body: "(Sounds like Jessie's in the {room}. Good to know. I'll keep an ear out.)" }, { when: 'far', body: "(Jessie's all the way in the {room}. I'll hear her coming long before she gets here.)" }, { body: "(Sounds like Jessie's in the {room}. I can hear her from here.)" }], target: 'heard', side: 'right', excel: true, record: "(Jessie's up and about. I can tell where she is from what I hear.)" },   // O5 (§6): a see step; its words are his thought, ringing the last-heard line
   windup: { form: 'lesson', rev: 1, group: 'party', title: 'Big attack incoming', body: '{windup}', key: '*', target: 'windupSkill', side: 'above', urgent: true, record: 'An enemy is charging an attack: Bash stops it. Taunt makes your character take the hit. Ward absorbs part of it.' },
-  lift: { form: 'pointer', rev: 1, group: 'party', title: 'Help him up', body: 'Click a fallen hero and the one beside him lifts him. Once a fight.', variants: [{ body: `{hero} is down. Click him: {helper} lifts him in ${T.LIFT_SEC} seconds. Once a fight.` }], target: 'downedHero', side: 'above', record: 'A hero is down: click him and the nearest hero lifts him, once a fight. The helper does nothing else meanwhile.' },   // K3 (#377), knight-cliff §3
   hold: { form: 'lesson', rev: 1, group: 'party', title: "It won't wait", body: 'Pick up the item before the bar runs out. Your party won\'t wait forever.', target: 'drop', side: 'right', anchor: { y: 6 }, urgent: true, record: 'A rare item dropped! Click it before its bar runs out, or you lose it.' },
   bank: { form: 'pointer', rev: 2, group: 'party', title: 'Bank it', body: "A wipe loses this run's loot. The town portal keeps it.", variants: [{ body: "{hero} is hurt. A wipe loses this run's loot. The town portal keeps it." }], target: 'toTown', side: 'below', record: "A wipe loses this run's loot. The town portal keeps it; it opens on the floor map." },   // T5: a hero hurt, run loot in the bag
   town: { form: 'pointer', rev: 1, group: 'party', title: 'Ravenhold', body: 'Gold and Souls build the town. Click a plot.', target: 'plot', side: 'below' },
@@ -167,7 +166,6 @@ export const TUT_SLOT_VALUES: Record<TutSlot, () => string[]> = {
   item: () => SHOP_ITEMS.map(i => 'the ' + i.name.toLowerCase()),
   cause: () => [...Object.values(MOOD_CAUSE), ...Object.values(GOODWILL_CAUSE), ...Object.values(FLOW_CAUSE)],
   zone: () => ['front', 'back'],   // #318
-  helper: () => Object.values(HERO_NAME),   // K3 (#377): who lifts him
 };
 
 /** The night's stopping thought at 20:00 (week one), by the day's index (0 = Monday: `tonight`; Sunday: its goal alone). */

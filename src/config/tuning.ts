@@ -491,10 +491,6 @@ export const T = {
   // hit then breaks a pip instead of taking HP, one with none left downs him; he deals and heals HANG_OUT_MULT; healed to HANG_EXIT_FRAC of
   // his max HP he's out (no pips back, the charge stays spent). The heavy moves (Smash, EXECUTE, the Abbot) skip it and ignore pips.
   HANG_ON: true, HANG_HP: 1, HANG_HITS: 2, HANG_OUT_MULT: 0.7, HANG_EXIT_FRAC: 0.25,   // HANG_ON: false only to measure K1 alone
-  // K3, help him up: a click on a kneeling hero, the nearest living hero by spot lifts him in LIFT_SEC (no casts, no autocast, no attacks
-  // for him meanwhile; his cooldowns run); back at LIFT_HP_FRAC; LIFT_USES a fight for the party. A downed or moved helper, or a revive
-  // another way, stops it and the use isn't spent.
-  LIFT_SEC: 2.0, LIFT_HP_FRAC: 0.25, LIFT_USES: 1,
   RULE_HOLD_ARMOR: 0.3, RULE_THORNS: 0.3, RULE_CONCUSSION: 2,
   RULE_SHIV: 0.3, RULE_CHOKE_DPS: 0.25,
   RULE_WILDFIRE: 0.3, RULE_WILDFIRE_SEC: 3, RULE_INFERNO_DMG: 0.4, RULE_INFERNO_CD: 3, RULE_LINGER: 2, RULE_SHATTER: 4,

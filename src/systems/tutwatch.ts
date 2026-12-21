@@ -23,7 +23,7 @@ import { ROOM_NAME, ROOM_DISTANCE } from '../data/apartment';
 import { CONDITIONS, CONDITION_TEXT } from '../data/routes';
 import { SHOP_ITEMS } from '../data/shop';
 import { maxHp } from './stats';
-import { abilityUnlocked, liftable, liftHelper } from './battle';
+import { abilityUnlocked } from './battle';
 import { shoutShown } from './noise';
 import type { HeroId } from '../core/state';
 import type { Hero } from '../core/state';
@@ -88,7 +88,6 @@ tutTests({
   cans: { done: () => N().cansHidden, valid: () => ['hall', 'handle'].includes(N().visit.stage) && cansInSight() },
   call: { done: () => { const g = N().game; return !(g?.kind === 'phone' && g.app === 'friends') || (g.beat ?? 0) > 0; } },
   tease: { done: () => !!N().visit.result, valid: () => N().visit.kind === 'tease' && N().visit.stage === 'in' },
-  lift: { done: () => !!N().lift, valid: () => S.g.heroes.some(h => liftable(h)) },   // K3 (#377): ends when he clicks the kneeling hero
   // O2: were Pointers, done steps now
   zone: { mark: () => zoneMove.seq, done: c => zoneMove.seq > c.mark },
   shop: { done: () => (N().preMenu === 'phone' && N().phApp === 'shop') || (N().game?.kind === 'phone' && (N().game as { app?: string }).app === 'shop') },   // O6: the idle phone up on its Shop app (the ring covers the phone in hand, so the tap on the icon is on target)
@@ -123,9 +122,7 @@ setTutResolve({
       if (id === 'bank') { const h = hurtHero(); return h ? HERO_NAME[h.id as HeroId] : ''; }
       if (id === 'gear') { const h = wearer(arg); return h ? HERO_NAME[h.id as HeroId] : ''; }
       if (id === 'zone') { const h = heroById(arg as HeroId); return h ? HERO_NAME[h.id as HeroId] : ''; }
-      if (id === 'lift') { const h = heroById(arg as HeroId); return h ? HERO_NAME[h.id as HeroId] : ''; }
     }
-    if (slot === 'helper' && id === 'lift') { const h = heroById(arg as HeroId), p = h && liftHelper(h); return p ? HERO_NAME[p.id as HeroId] : ''; }
     if (slot === 'zone' && id === 'zone') { const h = heroById(arg as HeroId); return h ? zoneOf(h) : ''; }   // #318: 'front' or 'back'
     if (slot === 'room' && id === 'listen' && n.apt.heard) return ROOM_NAME[n.apt.heard].toLowerCase();
     if (slot === 'condition' && id === 'skulls') {
@@ -256,7 +253,6 @@ export function tutWatch(dt: number) {
     else if (n.headset) tut('chatHs');   // O6: Thursday's, once Wednesday's chatTab is banked (the tab is no longer the news; with the headset on she cannot talk)
   }
   if (n.visit.kind === 'chat' && n.visit.result === 'chat' && !!n.visit.chat && on('chat')) tut('chat');
-  { const fallen = S.g.heroes.find(h => liftable(h)); if (fallen) tut('lift', fallen.id); }   // K3 (#377): the first fight where a hero kneels and can be helped
   if (n.visit.kind === 'snack' && ['hall', 'handle'].includes(n.visit.stage) && cansInSight()) tut('cans');
   if (n.visit.kind === 'tease' && n.visit.stage === 'in' && !n.visit.result) { tut('tease'); if (n.visit.bed && !W.bedAsk) tut('comebed'); }
   W.bedAsk = n.visit.kind === 'tease' && !!n.visit.bed && n.visit.stage === 'in' && !n.visit.result;

@@ -1258,16 +1258,6 @@ def register(cue, write, kenney):
         m.add(D.lp(grit(0.025, 0.004, 1800, 6000, 3000), 6500), 0.0, 0.22)
         out('rpg_hang_pip', m, drive=0.5, wet=0.05, decay=0.5)
 
-    @cue('rpg_lift')
-    def _lift():
-        """Help him up (#377, K3): the lift starts, a soft low cloth-and-effort swell, no blow in it."""
-        D.seed(23680)
-        m = Mix()
-        t = tt(0.45)
-        m.add(D.lp(swept(0.45, [(0, 180), (1, 420)], np.sin(np.pi * t / 0.45) ** 2, q=0.7), 900), 0.0, 0.35)
-        m.add(thunk(90, 0.1, 0.03), 0.05, 0.3)
-        out('rpg_lift', m, drive=0.4, wet=0.1, decay=0.7)
-
     @cue('rpg_relight')
     def _relight():
         """A hero back on his feet (#235): his skills light again along the bar, a small rising glint and a soft bell."""

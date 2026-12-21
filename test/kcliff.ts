@@ -1,17 +1,15 @@
-// The Knight's cliff (#377, K1 to K3; claude/loot-night-knight-cliff.md), through the real battle loop:
+// The Knight's cliff (#377, K1, K2 and K4; claude/loot-night-knight-cliff.md), through the real battle loop:
 //   K1: during SPREAD_SEC after a fall (or someone starting to hang on) a normal melee hit picks among the living heroes with equal weight;
 //       otherwise spot 1 70%, spot 2 30%; the Abbot's hits never spread; the window restarts, it doesn't stack.
 //   K2: the first normal lethal hit in an encounter leaves him at HANG_HP with HANG_HITS pips; each normal hit breaks one and takes no HP; a hit
 //       with none left downs him; 30% less damage while hanging on; healed to HANG_EXIT_FRAC he's out, the charge spent; the Abbot's hit downs
 //       him outright and doesn't use the charge; a new encounter gives the charge back.
-//   K3: a click on a kneeling hero: the nearest living hero by spot (a tie: the lower spot) lifts him in LIFT_SEC, no attacks meanwhile; he's
-//       back at LIFT_HP_FRAC; once a fight; a downed helper or a revive another way stops it and the use isn't spent.
 // Run: npx tsx test/kcliff.ts
 import './lib/headless';
 import { T } from '../src/config/tuning';
 import { S, N, initialState, type Hero } from '../src/core/state';
 import { startNight } from '../src/systems/night';
-import { spawnBattle, updateBattle, startLift, liftHelper, liftable, reviveHero } from '../src/systems/battle';
+import { spawnBattle, updateBattle, reviveHero } from '../src/systems/battle';
 import { heroStats, maxHp } from '../src/systems/stats';
 
 let fails = 0;
@@ -94,28 +92,4 @@ seed(2);
   ok(d.downed && !d.hangUsed, "the Abbot's hit downs him outright and doesn't use the charge");
 }
 
-// ---- K3: help him up
-seed(3);
-{
-  const { n, e } = fight();
-  const [k, r, m, p] = S.g.heroes;
-  r.downed = true; r.hp = 0;
-  ok(liftHelper(r) === k, `the helper is the nearest by spot, a tie to the lower (${liftHelper(r)?.id})`);
-  m.downed = true; m.hp = 0; ok(liftHelper(m) === p, `for spot 3 with spot 2 down: spot 4 (${liftHelper(m)?.id})`); m.downed = false; m.hp = maxHp(m);
-  ok(liftable(r) && startLift(1), 'a click on him starts the lift');
-  ok(!startLift(1), 'one lift at a time');
-  const at0 = k.atb; k.atb = 99; updateBattle(0.5);
-  ok(n.lift?.helper === 'knight' && k.atb === 99, 'the helper does nothing meanwhile (no attack, no autocast)');
-  updateBattle(T.LIFT_SEC);
-  ok(!r.downed && r.hp === Math.max(1, Math.round(maxHp(r) * T.LIFT_HP_FRAC)) && (n.liftsLeft ?? 0) === T.LIFT_USES - 1, `back at ${Math.round(T.LIFT_HP_FRAC * 100)}%, the use spent`);
-  r.downed = true; r.hp = 0; ok(!liftable(r) && !startLift(1), 'once a fight');
-  void at0;
-  // interrupts: the helper downed, a revive another way: stopped, the use not spent
-  const f2 = fight(); const [k2, r2] = S.g.heroes;
-  r2.downed = true; r2.hp = 0; startLift(1); updateBattle(0.3); k2.downed = true; k2.hp = 0; updateBattle(0.01);
-  ok(!f2.n.lift && (f2.n.liftsLeft ?? 0) === T.LIFT_USES && r2.downed, 'the helper downed: stopped, not spent');
-  k2.downed = false; k2.hp = maxHp(k2); startLift(1); updateBattle(0.3); reviveHero(r2, 1); updateBattle(0.01);
-  ok(!f2.n.lift && (f2.n.liftsLeft ?? 0) === T.LIFT_USES, 'revived another way: stopped, not spent');
-  void e;
-}
 console.log(fails ? `${fails} FAILED` : 'PASS'); process.exit(fails ? 1 : 0);

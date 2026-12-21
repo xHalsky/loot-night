@@ -3,7 +3,6 @@
 #   K1: of the encounters where a hero fell, how often the party still cleared it; per bot, and per hero who fell first.
 #   K2: of the encounters without Taunt where a hero fell, how often Dutch fell first.
 #   Hanging on (K2's piece): entries, seconds from entering it to being downed or healed out, how it ended.
-#   The lift (K3's piece): lifts, the party cleared after one, the helper's lost seconds.
 # Usage: python3 test/scripts/kcliff.py [label] ['<TUNE json>'] [--sets good,greedy,noskill] [--tree <repo dir>]
 # Prints one table; --json writes the raw numbers. Runs two sims at a time.
 import json, os, subprocess, sys
@@ -55,13 +54,7 @@ for b in sets:
         secs = sorted(x['sec'] for x in hang)
         ends = {k: sum(x['end'] == k for x in hang) for k in ('down', 'healed', 'won', 'wipe')}
         raw[b]['hang'] = {'n': len(hang), 'median': secs[len(secs) // 2], 'mean': sum(secs) / len(secs), **ends}
-    lifts = [x for e in E for x in e.get('lift', [])]
-    if lifts:
-        done = [x for x in lifts if x['done']]
-        raw[b]['lift'] = {'n': len(lifts), 'done': len(done), 'cleared': sum(x['cleared'] for x in done), 'lostSec': sum(x['held'] for x in lifts)}
 for b in sets:
     if 'hang' in raw[b]:
         h = raw[b]['hang']; print(f"- {b}: Hanging on {h['n']} times, {h['mean']:.1f} s on average (median {h['median']:.1f} s); ended: downed {h['down']}, healed out {h['healed']}, fight won {h['won']}, wipe {h['wipe']}")
-    if 'lift' in raw[b]:
-        l = raw[b]['lift']; print(f"- {b}: lifts {l['n']} started, {l['done']} finished; the party cleared after {l['cleared']} of {l['done']}; helper held {l['lostSec']:.0f} s in all")
 if '--json' in args: json.dump(raw, open(f'/tmp/kcliff_{label}.json', 'w'))

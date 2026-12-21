@@ -33,7 +33,7 @@ import { SPECIAL_BY_ID } from '../data/affixes';
 import { LEGEND_BY_ID, SET_BY_ID } from '../data/legendaries';
 import { STAT_LABEL } from '../data/items';
 import { maxHp } from '../systems/stats';
-import { abilitiesLocked, abilityUnlocked, skillsOff, slotSocket, bodies, moveOf, betweenFights, partySkill, wardTaken, liftable, lifting } from '../systems/battle';
+import { abilitiesLocked, abilityUnlocked, skillsOff, slotSocket, bodies, moveOf, betweenFights, partySkill, wardTaken } from '../systems/battle';
 import { bossFight } from '../data/bosses';
 import { curioDef, curioBlocked, curioText } from '../systems/curios';
 import { exitPose, enterPose } from '../systems/dungeon';
@@ -621,9 +621,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     const ip = idlePose(h.id, position, n.phase === 'walk' && !holding, holding || n.phase === 'loot', !!(n.corpses && n.corpses.length), h.downed || !!h.strike || !!ex || !!en);
     const pf = equipFxOf(g.heroes.indexOf(h));   // the equip payoff (#303): a gold flash, the save's first "+N" over him
     const hangPips = h.hang && !h.downed ? h.hang.pips : undefined;   // K2 (#377): the crimson edge while he hangs on
-    const L = n.lift, liftK = L && L.down === h.id ? L.t / T.LIFT_SEC : undefined, liftOk = liftable(h);   // K3: the ring on him, the gold marker
-    const helpDx = L && L.helper === h.id ? Math.sign(S.g.heroes.findIndex(x => x.id === L.down) - S.g.heroes.indexOf(h)) * -6 : 0;   // the helper steps to him (placeholder for kneeling beside him)
-    return { id, hang: hangPips, liftK, liftable: liftOk || undefined, x: heroX(position) - fleeRun() + helpDx, walk: fleeRun() > 0 || undefined, ...(pf ? { eqFlash: pf.flash, plus: pf.plus } : {}), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / (h.swingLen || T.SWING_SEC) : null,
+    return { id, hang: hangPips, x: heroX(position) - fleeRun(), walk: fleeRun() > 0 || undefined, ...(pf ? { eqFlash: pf.flash, plus: pf.plus } : {}), ph: PH[id], hp: h.downed ? 0 : h.hp / maxHp(h), down: h.downed, lunge: (h.lunge ?? 0) > 0 && !h.moving ? 3 : 0, swing: (h.swing ?? 0) > 0 && !h.downed ? 1 - h.swing! / (h.swingLen || T.SWING_SEC) : null,
       ...(ip ? ip : {}),
       ...(dpose ? { pose: dpose } : {}),   // a downed hero kneels, a wiped party lies down (D1): where he is in it, or getting up
       ...(dragDx ? { dx: ((ip as { dx?: number } | null)?.dx ?? 0) - dragDx } : {}),   // the Gaoler's turnkeys drag the fallen off (#256)
@@ -1002,7 +1000,6 @@ function barView(heroes: Hero[]) {
     else if (!h.downed && d?.rise != null) rise[pid] = d.rise;
     if (h.downed && d?.deny != null && d.key && d.deny < T.DOWN_FX.tip) downTip = { n: gi, lines: downLines(h) };
   });
-  for (const h of heroes) if (lifting(h)) for (const key of KEYS[h.id]) { off[key] = 'idle'; delete cooldown[key]; }   // K3 (#377): helping a hero up, his group greys (the existing idle look)
   if (n.fallen) { for (const h of heroes) for (const key of KEYS[h.id]) { off[key] = 'idle'; delete cooldown[key]; delete ult[key]; } answer = null; combo = null; }   // fallen (#234): the HUD goes out
   return { hang, order: heroes.map(h => PAGE_ID[h.id]), heroIdx: heroes.map((_, i) => i), selected: n.heroTab, hp, cooldown, ult, answer, combo, queued: null, autocast, off, sockets, blocked: abilitiesLocked() && n.location === 'dungeon' ? abilitiesLocked() : null,
     down, rise, downTip, tomb: DOWN_LOOK.tomb, fx: T.DOWN_FX,
