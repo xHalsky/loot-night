@@ -24,6 +24,7 @@ import { takeGold, leftmostGold } from './gold';
 import { partySay } from './party';
 import { noiseAdd, shoutShown } from './noise';
 import { rollShard } from './shard';
+import { eclipseNow } from './eclipse';
 
 function round1(v: number) { return Math.round(v * 10) / 10; }
 /** A stat's base roll at this item level. Attack, HP and armor compound (ITEM_POWER_GROWTH a level, #52 1.2) to keep pace
@@ -55,6 +56,7 @@ export function rollRarity(floor: number, minIdx = 0, noLegend = false): Rarity 
   luck += partyLuck * 0.01;
   for (let i = 1; i < w.length; i++) w[i] *= luck;
   for (let i = 0; i < minIdx; i++) w[i] = 0;
+  if (eclipseNow() && n!.location === 'dungeon' && minIdx < 2) { const more = Math.min(w[minIdx], w[2] * (T.ECL_RARE - 1)); w[2] += more; w[minIdx] -= more; }   // the Eclipse (E2, #535): rares x1.5, out of the commons, so an epic or a legendary is as likely as ever
   if (noLegend || legendBarred()) w[4] = 0;
   let idx = weighted(w);
   setRareWhy(minIdx >= 2 ? 'sure' : 'roll');

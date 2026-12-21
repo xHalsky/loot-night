@@ -26,6 +26,7 @@ import { cityOutlook } from './town';
 import { rules, on, dayName, voiceNote } from './week';
 import { tpFinish } from './townportal';
 import { noiseNight } from './noise';
+import { eclipseNow } from './eclipse';
 
 export function newNight(): Night {
   return {
@@ -83,6 +84,7 @@ export function startNight(lateMin = 0) {
 /** Checks the three ways a night ends (docs/design/night.md). */
 export function checkNightEnd() {
   const n = N();
+  if (eclipseNow()) n.mood = Math.min(n.mood, T.MOOD_MAX - 1);   // the Eclipse (E2, #535): nobody pulls the plug during it; one short, never shown
   warnRun();
   if (n.mood >= T.MOOD_MAX) endNight('unplugged');
   else if (rules().end && n.clock >= rules().end) endNight('sleep', true);   // Monday: bedtime ends the night, as a Sleep (#56)

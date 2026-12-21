@@ -13,6 +13,7 @@ import { STILLS } from '../data/stills';
 import { townChat } from '../systems/townchat';
 import { T } from '../config/tuning';
 import { ASCENDANTS } from '../data/ascendant';
+import { eclipseView } from './eclipseView';
 import { S, N, rarityIdx, type Enemy, type Hero, type HeroId, type Item, type BagEntry, type Stat, type ServiceSpot, type Slot, type FallenState, type ThrownBeats } from '../core/state';
 import { ENEMY_BY_ID, bossFor } from '../data/enemies';
 import { MAP_INFO, CLASS_ICON, isClassSlot } from '../data/items';
@@ -776,7 +777,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     const earlier = L.earlier.length ? `Floor${L.earlier.length > 1 ? 's' : ''} ${L.earlier.length > 1 ? L.earlier.slice(0, -1).join(', ') + ' and ' + L.earlier[L.earlier.length - 1] : L.earlier[0]} come${L.earlier.length > 1 ? '' : 's'} home with you.` : 'Nothing else is in this run yet.';
     return { t: n.flee.t, grace: L.grace, cells, gold: L.gold, earlier, shards: S.g.bag.filter(e => e.kind === 'shard').length };
   })() : null;
-  return { dark, bashFx: bashFxView(nowMs), fleePlate, fleeWin, fleeK: fleeDark(), markLine, fallen, bubble, bossSay: n.bossSay ? { x: n.bossSay.x, text: n.bossSay.text, age: n.bossSay.t } : null, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, bagFly, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
+  return { ecl: eclipseView(), dark, bashFx: bashFxView(nowMs), fleePlate, fleeWin, fleeK: fleeDark(), markLine, fallen, bubble, bossSay: n.bossSay ? { x: n.bossSay.x, text: n.bossSay.text, age: n.bossSay.t } : null, tags, mode: n.phase, cam: n.walkScroll * 0.7, walking: n.phase === 'walk' && !holding, tileset: tilesetOf(n.floor), see, door, entry, gone, lootFlights: lootFlightsView(), goldPiles, goldFlights: goldFlightsView(), grab: T.LOOT_GRAB_HALF, juice, fade: n.fadeIn ? n.fadeIn / T.FLOOR_FADE_SEC : 0, party, enemies, corpses, floaters, vfx, loot, bagFly, flies, corner, buffs: buffList(), curio: curioView(), goblin: goblinView(), bar,
     drag, heroCard: !pp.drag && pp.hover >= 0 ? heroCard(pp.hover) : null, discard: fieldPtr.zone && panelPtr.lift ? { hot: fieldPtr.hot } : null };   // no veil over the fight (Paweł: the tutorial teaches it); the field only goes quiet
 }
 

@@ -37,6 +37,7 @@ import { addBuff } from './curios';
 import { addGoodwill, tryForgive } from './goodwill';
 import { tut } from './tutorial';
 import { boysSay } from './boys';
+import { eclipseNow } from './eclipse';
 
 // Her visits (docs/design/her.md). Her movements between visits come from apartment.ts.
 // Each visit type asks for a different answer:
@@ -81,6 +82,14 @@ export function pickKind(from: string, woken = false, green = moodZone(N().mood)
   return kinds[weighted(kinds.map(k => table[k]))];
 }
 
+/** The Eclipse (E2, #535): no visit that sets out or stands at the door while it runs checks the screen or catches; it costs time, and Mood as built. */
+const noCheck = () => !!N().visit.ecl || eclipseNow();
+/** A visit that would check the screen, during the Eclipse: she comes for something else (T.ECL_SWAP; a cuddle only while she's happy). */
+function eclipseKind(): VisitKind {
+  const kinds = Object.keys(T.ECL_SWAP).filter(k => on(k) && (k !== 'cuddle' || moodZone(N().mood) === 'green')) as VisitKind[];
+  return kinds[weighted(kinds.map(k => T.ECL_SWAP[k]))];
+}
+
 export function startVisit(woken = false, kind?: VisitKind) {
   const v = N().visit;
   if (v.stage !== 'idle') return;
@@ -92,6 +101,7 @@ export function startVisit(woken = false, kind?: VisitKind) {
   v.from = woken ? 'sleep' : N().apt.activity;
   { const ap = N().apt; v.room = woken ? 'bedroom' : ap.doorFrom ?? (ap.moving > 0 ? 'hallway' : ap.room); ap.doorFrom = undefined; v.near = ROOM_DISTANCE[v.room] === 'next'; }   // where she set out from (H2)
   v.kind = kind ?? N().apt.forceKind ?? pickKind(v.from, woken);   // a pre-emptive action can set the type
+  v.ecl = eclipseNow(); if (v.ecl && v.kind === 'peek') v.kind = eclipseKind();   // E2 (#535)
   v.tea = !kind && N().apt.promise === 'tea' && v.kind === 'snack';   // a promised tea (0.229.0)
   if (!kind) { N().apt.forceKind = null; N().apt.promise = null; }
   if (v.kind === 'night') v.from = 'night';   // the hoodie outfit
@@ -221,7 +231,7 @@ function updateIn(dt: number) {
     return;
   }
   // Switching back to the game while she still watches (Peek, Chat) gets you caught.
-  if ((v.result === 'pass' || v.result === 'chat' || (v.result === 'quip' && v.quip?.ctx !== 'walkby')) && n.monitor === 'rpg' && n.monitorOff <= 0) { v.result = 'caught'; v.chat = null; v.quip = null; v.t = T.VISIT_IN_SEC; caught('back'); return; }
+  if ((v.result === 'pass' || v.result === 'chat' || (v.result === 'quip' && v.quip?.ctx !== 'walkby')) && !noCheck() && n.monitor === 'rpg' && n.monitorOff <= 0) { v.result = 'caught'; v.chat = null; v.quip = null; v.t = T.VISIT_IN_SEC; caught('back'); return; }
   if (v.result === 'quip') { updateQuip(dt); return; }   // her aside: she waits for an answer, then goes (0.228.0)
   if (v.result === 'lap') { updateLapSit(dt); return; }
   if (v.result === 'chat' && v.chat) {
@@ -298,6 +308,7 @@ export function comingBabe() {
 /** She comes in while you are out of the room: the screen speaks for you. */
 function emptyChair() {
   const v = N().visit;
+  if (noCheck() && !screenPasses()) { v.result = 'look'; toast('She finds your chair empty. She waits a moment, then goes.', '#ff9ab8'); return; }   // E2 (#535)
   if (screenPasses()) { v.result = 'pass'; toast('She finds your chair empty. Excel is open. "Hm. Working, I guess."', '#6fcf7f'); return; }
   v.result = 'caught'; toast('She finds your chair empty, and the game running.', '#ff8a80'); caught('away');
 }
@@ -328,7 +339,8 @@ const screenPasses = () => { const n = N(); return n.monitorOff > 0 || n.monitor
 function check() {
   const n = N();
   const v = n.visit;
-  if (!screenPasses()) { v.result = 'caught'; caught(n.switching?.to === 'excel' ? 'lag' : 'missed'); return; }
+  if (noCheck() && v.kind === 'peek') { lookOnly(); return; }   // E2 (#535): she set out before the Eclipse, she's here during it: she only looks at him
+  if (!noCheck() && !screenPasses()) { v.result = 'caught'; caught(n.switching?.to === 'excel' ? 'lag' : 'missed'); return; }
   if (v.kind === 'chat') {   // the headset no longer ends it (0.226.0): she is muffled, each question left unanswered is silence
     const order = CHAT_QS.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, T.CHAT_QUESTIONS);
     v.chat = { order, asked: 0, good: 0, bad: 0, t: T.CHAT_ASK_SEC, line: `"${CHAT_QS[order[0]].q}"`, last: -1 };

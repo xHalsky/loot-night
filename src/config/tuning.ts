@@ -3,7 +3,7 @@ import { RELEASE } from './build';
 // Times: night clock in minutes after midnight of the evening (20:00 = 1200, 01:00 = 1500).
 
 /** One night of the week (NIGHT_SCHEDULE). */
-export interface NightPlan { day: string; adds: string[]; hp?: number; visits: number; bed: number; end: number; dog: [number, number, number] | null; friends: number; friends1?: number; first?: string; teases?: [number, number] }
+export interface NightPlan { day: string; adds: string[]; hp?: number; visits: number; bed: number; end: number; dog: [number, number, number] | null; friends: number; friends1?: number; first?: string; teases?: [number, number]; eclipse?: boolean }   // eclipse: the Eclipse runs that night, week one only (#535)
 
 export const T = {
   TEST_SKIP_INTRO: !RELEASE,     // testing only (#191): a small "Skip intro" button while the launch and the boys' chat hold the night; off in the release build (config/build.ts, #238)
@@ -42,7 +42,7 @@ export const T = {
     { day: 'Thursday', adds: ['headset', 'picks', 'dog', 'flow', 'shard'], visits: 1.0, bed: 0, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0 },
     { day: 'Friday', adds: ['bed', 'witching', 'mask', 'comeToBed', 'selfies'], visits: 1.0, bed: 24 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0 },
     { day: 'Saturday', adds: ['cuddle', 'tease', 'lapSit', 'towelReq', 'bath'], visits: 2.0, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0, teases: [1, 2] },
-    { day: 'Sunday', adds: [], visits: 3.6, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0, teases: [2, 3] },
+    { day: 'Sunday', adds: [], visits: 3.6, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0, teases: [2, 3], eclipse: true },
   ] as NightPlan[],
   WEEK_TWO_ADDS: ['phone', 'friends', 'home', 'mirror', 'wine'],   // week two's first list (spec §5, parked): the phone ringing, the Home app, the hall mirror, the wine; on from the second Monday
   // --- The quiet easing (F2, #281; docs/design/balance-targets.md F2): a night unplugged twice in a row is eased from the third attempt, one step per attempt, at most EASE_STEPS_MAX,
@@ -1091,6 +1091,10 @@ export const T = {
   ALT_TAB_LAG_SEC: 1.5,
   IDENTIFY_COST: { epic: 40, legendary: 100 },
   UNIDENTIFIED_VENDOR_MULT: 0.5,
+  // The Eclipse (E2, #535; claude/loot-night-eclipse.md): the server event of week one's Sunday (NIGHT_SCHEDULE's eclipse), on the night's clock
+  ECL_FROM: 21 * 60 + 30, ECL_TOTAL: 24 * 60, ECL_TO: 25 * 60,   // it starts, totality, it ends (she calls him to bed)
+  ECL_RARE: 1.5,                  // a drop's chance to be rare during it, x this (taken from the commons: every other rarity's chance stays)
+  ECL_SWAP: { tease: 1, cuddle: 1, chat: 1 } as Record<string, number>,   // her visits during it never check the screen: a peek becomes one of these (a cuddle only while she's happy)
   // The Ascendant tier (E1, #534): power and stats 1.5x a legendary's of the same floor (RARITY_MULT); every line a top roll, no downside
   ASC_ROLL: 1.15,                 // each line at the top of a legendary's roll, so 1.5x holds against the best legendary, not the average
   ASC_BURN: 0.5, ASC_BURN_SEC: 4, // Corona: Fire leaves every enemy burning: this share of its hit over these seconds (on top of Wildfire)

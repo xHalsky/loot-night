@@ -18,6 +18,7 @@ export interface WeekRules {
   visits: number; bed: number; end: number; dog: [number, number, number] | null; friends: number;
   first: string;         // week one: her first visit tonight is this type, early and safe ('' = none)
   teases: [number, number];   // her tease visits tonight (#85)
+  eclipse: boolean;      // the Eclipse is tonight (E2, #535): week one's Sunday
 }
 
 const WEEK = () => T.NIGHT_SCHEDULE as NightPlan[];
@@ -34,7 +35,7 @@ export function rulesFor(day: number): WeekRules {
     day: d, name: p.day, week, on, isNew: week === 1 ? [...p.adds] : [],
     hp: week === 1 ? p.hp ?? 1 : 1,
     visits: p.visits, bed: week === 1 ? p.bed : p.bed || T.WEEK_TWO_BED, end: week === 1 ? p.end : 0, dog: p.dog, friends: week === 1 ? p.friends1 ?? p.friends : p.friends,
-    first: week === 1 ? p.first ?? '' : '', teases: p.teases ?? [0, 0],
+    first: week === 1 ? p.first ?? '' : '', teases: p.teases ?? [0, 0], eclipse: week === 1 && !!p.eclipse,
   };
 }
 

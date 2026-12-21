@@ -575,6 +575,7 @@ function liveBattleArea(ctx, vm, t) {
         if (e.back) for (let i = 0; i < W * H; i++) if (F.T[i] === 11 + n) { F.G[i] *= 0.62; if (F.E[i] === 0) F.V[i] *= 0.9; }
         if (!e.look && e.rig === 'necro' && EFX.necro) lights.push({ x: EFX.necro[0], y: EFX.necro[1], r: 70, i: 0.55, c: [1.0, 0.8, 1.6] });
       });
+      if (vm.ecl) eclRim(F);   // the Eclipse (E2, #535)
       if (vm.fallen && vm.fallen.kind === 'thrown') thrownTurnkeys(vm.fallen, t, lights);   // the Gaoler's turnkeys (#256)
       // downed heroes: dark, out of the light. D1: over his fall (the light going as he goes over), and climbing him from his feet as he is
       // relit on getting up (his own sweep: the bar's clock)
@@ -638,6 +639,7 @@ function liveBattleArea(ctx, vm, t) {
   // the corner and the buffs (#258: no town portal down here: it is on the floor map, between floors)
   cornerOverlay(vm.corner, t, true);
   fleePlate(vm.fleePlate, vm.corner.stake ? 46 : 38);   // Flee (#454): under the corner
+  if (vm.ecl && !(vm.curio && vm.curio.card)) { eclBand(vm.ecl, t); statusKeep(...ECL_BAND); liveHit(...ECL_BAND, '', '', vm.ecl.tip); }   // the Eclipse's band (E2, #535); the curio card takes its place
   // the status row (#430): never under the curio card (drawn after it) or its close box
   if (vm.curio && vm.curio.card) statusKeep(82, 0, 84 + 188 + 10 - 82, 90);
   const stSlots = buffs(vm.buffs, t, { curio: !!(vm.curio && vm.curio.card), cornerH: vm.corner.stake ? 36 : 28 });
