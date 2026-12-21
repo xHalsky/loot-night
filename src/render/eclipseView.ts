@@ -5,6 +5,7 @@ import { HERO_NAME } from '../data/heroes';
 import { RARITY_MULT } from '../data/items';
 import { eclipsedDue, relicWaits } from '../systems/reliquary';
 import { T } from '../config/tuning';
+import { rules } from '../systems/week';
 import { fmtClock } from '../core/fx';
 import { eclipseNow, eclipseShare, totalityNow } from '../systems/eclipse';
 
@@ -21,6 +22,12 @@ export function eclipseView() {
   };
 }
 
+/** The login's news (E5, #538): nights to go to week one's Sunday (0: tonight, the sky itself), null outside week one. */
+export function launchEvent(): { left: number; when: string; tonight: string; lines: string[]; tip: string } | null {
+  const r = rules(); if (r.week !== 1) return null;
+  const left = 6 - r.day % 7, hours = `${fmtClock(T.ECL_FROM)} to ${fmtClock(T.ECL_TO)}`;
+  return { left, when: `Sunday, ${hours}`, tonight: `TONIGHT ${hours.toUpperCase()}`, lines: ['One Ascendant weapon.', left === 1 ? '1 night to go' : `${left} nights to go`], tip: 'Tip: the Ascendant drops once. Bank it before a wipe takes it.' };
+}
 /** The Reliquary on the dungeon's floor (E3, #536). */
 export function relicView() {
   const r = N().relic; if (r?.on !== 'floor') return null;

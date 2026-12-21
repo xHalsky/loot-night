@@ -69,6 +69,8 @@ export const NAMES: Name[] = [
 const S = (cat: Cat, where: Where[], persona: Persona | undefined, ...texts: string[]): Line[] => texts.map(text => ({ cat, where, persona, text }));
 const G: Where[] = ['gate'], GS: Where[] = ['gate', 'square'], ANY: Where[] = ['any'], MKT: Where[] = ['street', 'square', 'merchant', 'auction'], DOOR: Where[] = ['door'];
 
+/** Sunday's own, while the Eclipse is on in town (E5, #538): anyone may say them. */
+export const ECLIPSE_LINES = ['anyone got an ascendant yet??', 'LFG eclipse', 'the moon looks wrong tonight', 'dont wipe. DONT WIPE', 'first time seeing the town like this'];
 /** The single lines (about 150): by category, the persona's own beside the ones anyone may say. */
 export const SINGLES: Line[] = [
   // ---- party forming, ready checks (the gate)

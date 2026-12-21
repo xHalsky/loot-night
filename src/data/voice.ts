@@ -11,16 +11,18 @@ export const FIRST_CHAT: [string, string][] = [   // by stage (CHAT_LAUNCH_STAGE
   ['Lance', "good. it's the best part"],             // Halsky Labs
   ['Billy', 'this intro looks like an old crack intro lol'],   // Procrastination: his own intro, not your screen
   ['Lance', 'in. arkbishop ready to be ignored again'],   // the login: his own login, not your screen (#141)
+  ['Mike', 'eclipse is sunday'],   // the login, while the server event's plate is up (E5, #538)
   ['Mike', "we're at the cathedral. get in"],   // at the Log in press, lands with the town: the boys point the way (#272)
 ];
-/** Their chat at 20:00, week one from Tuesday: one bubble each, the three of them in turn. Banter about her and the
+/** Their chat at 20:00, week one from Tuesday: one bubble each, the three of them in turn; Monday to Saturday one line about Sunday's Eclipse
+ *  first (E5, #538), while the login shows its plate. Banter about her and the
  *  raid, never how to play (#141, Paweł): the How-to cards teach tonight's new things. */
 export const NIGHT_CHAT: Record<string, [string, string][]> = {
-  Tuesday: [['Billy', 'no early night tonight. play till you drop lol'], ['Mike', 'is she still doing the yoga thing in the living room?'], ['Lance', "dutch stopped responding. i assume she's doing yoga again"]],
-  Wednesday: [['Billy', 'my mom called me four times today. FOUR.'], ['Lance', "we'll call you mid-raid. as is tradition"], ['Mike', 'tell her i said hi. she still mad about last week?']],
-  Thursday: [['Mike', 'your dog barked at me through the mic last time. i felt judged'], ['Billy', "goblin fuel restock day. i'm on can three already"], ['Lance', "my phone's at 4%. if i die, it was the phone"]],
-  Friday: [['Lance', 'friday. everyone in my flat is asleep but me'], ['Billy', 'friday. dutch is on thin ice. again'], ['Mike', "witching hour at 1. i've seen drops you wouldn't believe"]],
-  Saturday: [['Billy', "weekend. she's off tomorrow and she wants you"], ['Mike', 'siege night. dutch has no plan. as usual'], ['Lance', "saturday. no work tomorrow. i'll be here, healing, as always"]],
+  Tuesday: [['Billy', 'clearing my whole sunday'], ['Billy', 'no early night tonight. play till you drop lol'], ['Mike', 'is she still doing the yoga thing in the living room?'], ['Lance', "dutch stopped responding. i assume she's doing yoga again"]],
+  Wednesday: [['Mike', '4 nights. not that im counting'], ['Billy', 'my mom called me four times today. FOUR.'], ['Lance', "we'll call you mid-raid. as is tradition"], ['Mike', 'tell her i said hi. she still mad about last week?']],
+  Thursday: [['Billy', 'isnt sunday your thing with jessie'], ['Mike', 'your dog barked at me through the mic last time. i felt judged'], ['Billy', "goblin fuel restock day. i'm on can three already"], ['Lance', "my phone's at 4%. if i die, it was the phone"]],
+  Friday: [['Mike', 'dutch. sunday. you know what sunday is'], ['Lance', 'friday. everyone in my flat is asleep but me'], ['Billy', 'friday. dutch is on thin ice. again'], ['Mike', "witching hour at 1. i've seen drops you wouldn't believe"]],
+  Saturday: [['Mike', '1 night. not that im counting'], ['Billy', "weekend. she's off tomorrow and she wants you"], ['Mike', 'siege night. dutch has no plan. as usual'], ['Lance', "saturday. no work tomorrow. i'll be here, healing, as always"]],
   Sunday: [['Lance', "sunday. last night of the week. i've healed everyone all week and nobody noticed"], ['Billy', 'last night of the week. no regrets'], ['Mike', 'monday the patch drops. tonight we farm']],
 };
 /** The morning after the first Sunday (#312; claude/loot-night-biomes.md 1): the realm's news is out, and the boys react, three bubbles over the

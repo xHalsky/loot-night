@@ -12,7 +12,7 @@ import { T } from '../config/tuning';
 import { updateCorpses, walkCorpses, clearCorpses } from './corpses';
 import { S, N, type MapKind } from '../core/state';
 import { eclipsedDue, eclipsedDown, relicOnFloor, relicLost } from './reliquary';
-import { beatDue, beatScale } from './beat';
+import { beatDue, beatOn, beatScale } from './beat';
 import { spawnBattle, spawnEclipsed, updateBattle, reviveHero, tickCooldowns } from './battle';
 import { spawnGoblin, goblinX } from './goblin';
 import { packHoldReset, rollBattleDrops, rollBattleExtras, removeEntry, entryName, moveFloorLoot, leaveFloorLoot, lootHolding, holdAtDoor, lootToTake } from './loot';
@@ -203,7 +203,7 @@ export function updateDungeon(realDt: number) {
   }
   if (n.phase === 'walk' && lootHolding()) return;   // a rare+ in front of the party holds the walk (#189, #190): nothing comes up, the party waits
   if (n.relic) n.relic.t += dt / (beatScale() || 1);
-  if (n.phase === 'walk' && relicOnFloor()) return;   // the Reliquary lies there (E3, #536): the party stands until you take it
+  if (n.phase === 'walk' && (relicOnFloor() || beatOn())) return;   // the Reliquary lies there (E3, #536): the party stands until you take it
   n.phaseT += dt;
   if (n.phase === 'walk') {   // the walk: WALK_SEC, plus any holds (#189: the loot is yours to take, nobody walks over it)
     if (!n.curioAt && !n.pack && !n.door && n.curioPlan.includes(n.battleIdx)) approachCurio();   // a curio comes into view (#99)

@@ -54,6 +54,8 @@ export const PK = {
   /** The launch (#127, aoj.js): the game screen at its second T (474 x 232: the battle area, then the side panel), or null
    *  from LAUNCH_END on; ditherBlack(canvas, a) is its palette-exact fade to black (the town fading in); its cue sheet. */
   launch: pkLaunch,
+  /** The Eclipse on the login and the loading (E5, #538): { left, when, tonight, lines, tip } or null. */
+  launchEvent: (v) => { LAUNCH_EV = v; },
   ditherBlack: (c, a) => ditherBlack(c, a),
   /** A skip in the launch (0.220.0): over c, keep old where the 8 x 8 Bayer value is at or above k (k 0 all old, 1 all new). */
   ditherFrom: (c, old, k) => ditherFrom(c, old, k),

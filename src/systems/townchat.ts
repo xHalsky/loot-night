@@ -1,9 +1,10 @@
 import { T } from '../config/tuning';
 import { S } from '../core/state';
 import { townBank, townKeep } from '../ui/prefs';
+import { eclipseNight } from './eclipse';
 import {
   CATS, WEIGHTS, SINGLES, THREADS, NAMES, GATE_PERSONAS, GATE_HOP, RUNNER_PERSONAS, DANCER_PERSONA, ROLES, FLOORS, PRICES, RARITIES, NS,
-  type Cat, type Persona, type Where, type Name, type ThreadLine,
+  ECLIPSE_LINES, type Cat, type Persona, type Where, type Name, type ThreadLine,
 } from '../data/townchat';
 
 // Ravenhold's chat (#252; docs/design/town-chat.md): who the players in town are, and what they say. This is the whole
@@ -167,6 +168,10 @@ function choose(h: Head, heads: Head[], ctx: Ctx, skip: Set<string>, fits: (h: H
   const okT = (i: number) => { const th = THREADS[i], l = th.lines[0]; return !skip.has(keyT(i)) && mayLine(l, th.cat, persona) && whereOk(th.where, h.place) && !recent(keyT(i)) && hasSlots(l.text) && replier(i); };
   const all = CATS.filter(c => c !== lastCat && weight(persona, c) > 0).map(c => ({ c, s: SING[c].some(okS), t: THR[c].some(okT) })).filter(o => o.s || o.t);
   if (!all.length) return null;
+  if (eclipseNight() && rnd() < T.TOWNCHAT_ECL_P) {   // the Eclipse's Sunday (E5, #538): its own lines, none again within TOWNCHAT_ECL_REPEAT_SEC
+    const free = ECLIPSE_LINES.filter(l => !skip.has('e|' + l) && clock() - (townBank().said['e|' + l] ?? -1e9) >= T.TOWNCHAT_ECL_REPEAT_SEC && fits(h, l));
+    if (free.length) { const text = pick(free); return { cat: 'party', thread: false, i: -1, take() {}, text, dict: {} }; }
+  }
   const wantThread = rnd() < T.TOWNCHAT_THREAD_P;   // about one turn in four, whichever category it falls in
   let opts = all.filter(o => (wantThread ? o.t : o.s));
   const thread = opts.length > 0 ? wantThread : !wantThread;
@@ -206,10 +211,10 @@ export function tick(t: number, heads: Head[], fits: (h: Head, line: string) => 
     for (let tries = 0; tries < 2; tries++) {
       const c = choose(h, heads, ctx, skip, fits);
       if (!c) break;
-      const key = c.thread ? keyT(c.i) : keyS(c.i);
+      const key = c.i < 0 ? 'e|' + c.text : c.thread ? keyT(c.i) : keyS(c.i);
       if (h.until < showSec(c.text) || !fits(h, c.text)) { skip.add(key); continue; }   // nobody has spent anything: try another line
       c.take(); townBank().said[key] = clock(); turn++;
-      speak(t, h, { cat: c.cat, text: c.text, tpl: c.thread ? THREADS[c.i].lines[0].text : SINGLES[c.i].text, th: c.thread ? c.i : undefined, idx: c.thread ? 0 : undefined });
+      speak(t, h, { cat: c.cat, text: c.text, tpl: c.i < 0 ? c.text : c.thread ? THREADS[c.i].lines[0].text : SINGLES[c.i].text, th: c.thread ? c.i : undefined, idx: c.thread ? 0 : undefined });
       pend = c.thread ? { th: c.i, idx: 1, dict: c.dict, deadline: 0, lines: 1 } : null;
       townKeep();
       return;

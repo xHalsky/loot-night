@@ -93,7 +93,7 @@ const cZone = (i, j) => {
 
 function cSky() {
   rect(0, 0, W, H, (x, y) => 0.06 + 0.16 * (y / H) ** 1.4 + 0.07 * Math.max(0, fbm(x / 46, y / 12, 911) - 0.5), M_STONE, 1);
-  ellipse(40, 26, 8, 8, (x, y) => (Math.hypot(x - 37, y - 23) < 6 ? 0.94 : 0.8), M_STONE, 1);
+  if (!ISO_ECL) ellipse(40, 26, 8, 8, (x, y) => (Math.hypot(x - 37, y - 23) < 6 ? 0.94 : 0.8), M_STONE, 1);   // the Eclipse's night (E5, #538): the eaten moon takes its place (isoframe.js draws it)
   for (let y = 0; y < 70; y++) for (let x = 0; x < 110; x++) { const d = Math.hypot(x - 40, y - 26); if (d < 44 && d > 9) { const i = y * W + x; B.V[i] += 0.05 * (1 - d / 44) ** 2; } }
 }
 // the block's two front faces: solid stone, the left in the moon's light, the right in shade, darker toward a straight
@@ -287,6 +287,7 @@ function cStall(p) {
 function isoWalkable(i, j) {
   for (const [a, b] of [[43, 43], [95, 43], [43, 95], [95, 95]]) if (Math.abs(i - a) < 2 && Math.abs(j - b) < 2) return false;   // the fire bowls
   if (isoPostAt(i, j)) return false;
+  if (ISO_ECL && Math.max(Math.abs(i - ECL_ALTAR[0]), Math.abs(j - ECL_ALTAR[1])) < 5.5) return false;   // the Reliquary's altar (E5)
   if (i >= 40 && i < 97 && j >= 40 && j < 97) return Math.hypot(i - 69, j - 69) > 10;   // the square, not the saint's plinth
   if (i >= 28 && i < 40 && j >= 28 && j < 40) return i + j > 71.5 || (i + j > 64 && Math.abs(i - j) > 10);   // the forecourt, below the steps (the steps are the gate's: isoOnSteps)
   if (i >= 33 && i < 40.5 && j >= 33 && j < 106) return true;   // the left row's street, to the edge (past the square it runs between the plot and the front rim's homes); a half unit into the square, so the corner round its end is walkable
@@ -346,7 +347,8 @@ function buildC(L) {
   items.push({ d: 30, f: () => tagged(L, 9, cCathedral) });
   for (const sp of C_SPOTS) if (sp.lot) items.push({ d: sp.lot[0] + sp.lot[1] + 20, f: () => { const fn = () => { sp.top = C_DRAW[sp.id](sp.lot); }; tagged(L, C_SPOTS.indexOf(sp) + 1, sp.kind === 'plot' && !sp.lv && !C_ALL_BUILT ? () => cPlanSheet(sp) : fn); } });
   for (const p of ISO_POSTS) if (p.kind === 'trader') items.push({ d: p.i + p.j + 3, f: () => cStall(p) });   // the traders' stalls (#236)
-  items.push({ d: 140, f: () => { const V0 = L.V.slice(); cSaint(); for (let k = 0; k < V0.length; k++) if (L.V[k] !== V0[k] && CDEP[k] < 140) CDEP[k] = 140; } });
+  items.push({ d: 140, f: () => { const V0 = L.V.slice(); cSaint(); for (let k = 0; k < V0.length; k++) if (L.V[k] !== V0[k] && CDEP[k] < 140) CDEP[k] = 140; if (ISO_ECL) eclDrape(L, V0); } });
+  if (ISO_ECL) items.push(...eclTownItems(L));   // the Eclipse's dressing (E5, #538)
   items.sort((a, b) => a.d - b.d);
   for (const it of items) it.f();
   L.DEP = CDEP; CDEP = null;

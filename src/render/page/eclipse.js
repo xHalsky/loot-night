@@ -211,3 +211,85 @@ function drawBeat(v, t) {
   flush();
   return { canvas: BEAT_CANVAS };
 }
+// ---------------------------------------------------------------- the dressing (E5, #538): the login, the loading, the town
+let LAUNCH_EV = null, ISO_ECL = false;
+const ECL_ALTAR = [79.5, 79.5];   // in front of the saint, on the square (isotown.js's units)
+// Monday to Saturday's login: the server event's plate beside the login panel, on the side the phone isn't (the first Monday: left), sliding in after it. k 0..1
+function eclNews(t, k) {
+  if (k <= 0) return;
+  const w = 116, h = 108, L = LAUNCH_EV.leftSide, x = Math.round(L ? lerp(-120, 22, eIO(k)) : lerp(W + 4, 340, eIO(k))), y = 88, cx = x + w / 2;
+  shadowU(x, y, w, h, { k: 0.7, r: 4, dx: 3, dy: 4 }); ascPlate(x, y, w, h);
+  text('SERVER EVENT', cx, y + 7, 'silkb', P.ascI, { align: 'c', ls: 1 });
+  eclDisc(Math.round(cx), y + 36, 11, 1, { cor: 8, k: 0.95, bead: -0.8, t });
+  text('THE ECLIPSE', cx, y + 56, 'head', P.ascW, { align: 'c' });
+  text(LAUNCH_EV.when, cx, y + 71, 'tiny', P.moon, { align: 'c' });
+  text(LAUNCH_EV.lines[0], cx, y + 80, 'tiny', P.ascI, { align: 'c' });
+  rectI(x + 14, y + 91, w - 28, 11, P.void); frameI(x + 14, y + 91, w - 28, 11, P.copper); text(LAUNCH_EV.lines[1], cx, y + 94, 'tiny', P.gold, { align: 'c' });
+}
+// Sunday's login: the eclipse itself over the hills, right of the panel, its name and hours under it
+function eclLoginSky(t) {
+  eclDisc(392, 74, 34, 1, { cor: 44, k: 1.05, bead: -0.8, prom: true, t });
+  text('THE ECLIPSE', 392, 132, 'headL', P.ascW, { align: 'c', outline: P.void });
+  text(LAUNCH_EV.tonight, 392, 151, 'silkb', P.ascI, { align: 'c', ls: 1, outline: P.void });
+}
+// Sunday's loading: it fills the sky; the bar in ice, the event's tip
+function eclLoading(t, prog) {
+  const cx = Math.round(W / 2);
+  eclDisc(cx, 70, 32, 1, { cor: 58, k: 1.15, bead: -0.8, prom: true, t });
+  smokeU(cx, 142, 120, 22, 0.7);
+  text('THE ECLIPSE', cx, 128, 'headL', P.ascW, { align: 'c', outline: P.void });
+  text(LAUNCH_EV.tonight, cx, 147, 'silkb', P.ascI, { align: 'c', ls: 1, outline: P.void });
+  const w = 220, x = Math.round((W - w) / 2), y = 196, f = Math.round((w - 2) * prog);
+  smokeU(cx, y + 2, 150, 22, 0.75);
+  text(`Loading ${Math.round(prog * 100)}%`, cx, y - 9, 'tiny', P.moon, { align: 'c', shadow: P.void });
+  rectI(x, y, w, 8, P.void); frameI(x, y, w, 8, P.copper); rectI(x + 1, y + 1, f, 6, P.ascI); if (f > 0) rectI(x + 1, y + 1, f, 1, P.ascW);
+  if (f > 2) { const px = x + f; rectI(px - 1, y + 2, 3, 3, P.ascW); putI(px, y + 1, P.ascW); putI(px, y + 5, P.ascW); }
+  text(LAUNCH_EV.tip, cx, y + 14, 'tiny', P.u5, { align: 'c', shadow: P.void });
+}
+// ---- the town: what stands is baked into the diorama (with its depth, so the people pass before and behind it)
+const eclMark = (cx, cy, r = 2.6) => { for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const d = Math.hypot(x, y); if (d <= r - 1) put(cx + x, cy + y, 0, M_ASC, 2); else if (d <= r) put(cx + x, cy + y, 1, M_ASC, 2); } };
+function eclCloth(x, y, w, h) {   // a hanging cloth, folds down it, a pointed hem in ice, the event's ring on it
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const tail = Math.abs(i - (w - 1) / 2) < (w / 2) * (1 - Math.max(0, j - (h - 4)) / 4) ? 1 : 0; if (!tail) continue; put(x + i, y + j, 0.2 + 0.1 * Math.sin(i * 1.7) - 0.006 * j, M_DUSK, 0); }
+  for (let i = 0; i < w; i++) { const j = h - 4 + Math.max(0, 4 - Math.ceil(Math.abs(i - (w - 1) / 2) * 4 / (w / 2))); put(x + i, y + Math.min(h - 1, j) - 1, 0.82, M_ASC, 2); }
+  rect(x, y, w, 1, 0.82, M_ASC, 2); eclMark(x + (w >> 1), y + Math.round(h * 0.42));
+}
+const ECL_POSTS = [[41.5, 41.5], [97, 41.5], [41.5, 97], [98.5, 98.5]], ECL_LAMPS = [];
+function eclTownItems(L) {
+  const items = [], dep = (d, fn) => () => { CUR_DEP = d; const V0 = L.V.slice(), M0 = L.M.slice(); fn(); if (CDEP) for (let k = 0; k < V0.length; k++) if ((L.V[k] !== V0[k] || L.M[k] !== M0[k]) && CDEP[k] < d) CDEP[k] = d; };
+  for (const [i, j] of ECL_POSTS) items.push({ d: i + j, f: dep(i + j, () => {   // a banner at each corner of the square
+    const [x, y] = isoP(i, j, 0); const h = i + j > 190 ? 20 : 25; rect(x, y - h, 1, h, 0.42, M_STONE, 0); rect(x - 5, y - h, 11, 1, 0.5, M_UMBER, 0); eclCloth(x - 4, y - h + 1, 9, 15);
+  }) });
+  items.push({ d: 41, f: dep(41, () => { const D = C_DOOR; if (!D) return; for (const s of [-1, 1]) eclCloth(Math.round(D.cx + s * (D.dw + 6) - 3), Math.round(D.spring - 9), 7, Math.round(D.yb - D.spring) + 4); }) });   // both sides of the great door
+  // the lantern strings: from post to post over the square's back, and from the two side posts to the saint
+  const top = (i, j) => { const q = isoP(i, j, 0); return [q[0], q[1] - 25]; }, S = isoP(69, 69, 0), saint = [S[0], S[1] - 30], [n, e, w] = [top(...ECL_POSTS[0]), top(...ECL_POSTS[1]), top(...ECL_POSTS[2])];
+  ECL_LAMPS.length = 0;
+  const string = (a, b, sag, d) => items.push({ d, f: dep(d, () => {
+    const N = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1])), m = Math.max(2, Math.round(N / 11));
+    const at = (q) => [Math.round(lerp(a[0], b[0], q)), Math.round(lerp(a[1], b[1], q) + sag * 4 * q * (1 - q))];
+    for (let k = 0; k <= N; k++) if (k % 2 === 0) { const [x, y] = at(k / N); put(x, y, 0.34, M_STONE, 0); }
+    for (let k = 1; k < m; k++) { const [x, y] = at(k / m); put(x, y + 1, 0.82, M_ASC, 2); rect(x - 1, y + 2, 3, 3, 0.82, M_ASC, 2); rect(x - 1, y + 2, 2, 2, 1, M_ASC, 2); ECL_LAMPS.push([x, y + 3]); tl(x, y + 4, 13, 0.32, ICE_L); }
+  }) });
+  string(w, n, 7, 137); string(n, e, 7, 137); string(w, saint, 9, 168); string(saint, e, 9, 168);
+  const [ai, aj] = ECL_ALTAR; items.push({ d: ai + aj, f: dep(ai + aj, () => {   // the altar: two steps of dark stone, an ice edge on the slab
+    isoBox(ai - 5, aj - 5, 10, 10, 1.5, { v: 0.36 }); isoBox(ai - 3, aj - 3, 6, 6, 5, { v: 0.46 });
+    const c = isoP(ai, aj, 5), a = isoP(ai - 3, aj + 3, 5), b = isoP(ai + 3, aj + 3, 5), d = isoP(ai + 3, aj - 3, 5); line(a[0], a[1], b[0], b[1], 0.82, M_ASC, 2); line(b[0], b[1], d[0], d[1], 0.82, M_ASC, 2);
+    tl(c[0], c[1] - 6, 34, 0.9, ICE_L);
+  }) });
+  return items;
+}
+// the saint under a cloth for the night: its own shape in folded dark cloth, the hem in ice, the eclipse where its halo was
+function eclDrape(L, V0) {
+  const p = isoP(69, 69, 0), cx = Math.round(p[0]), by = Math.round(p[1] - 11);
+  for (let x = cx - 16; x <= cx + 16; x++) { let low = -1; for (let y = by - 34; y <= by - 1; y++) { const k = y * W + x; if (L.V[k] === V0[k]) continue; put(x, y, 0.24 + 0.09 * Math.sin((x - cx) * 1.25) + 0.1 * clamp((by - 12 - y) / 20), M_DUSK, 0); low = y; } if (low > 0) put(x, low, 0.82, M_ASC, 2); }
+  for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) { const d = Math.hypot(x, y); if (d <= 4.2) put(cx + x, by - 25 + y, 0, M_ASC, 2); else if (d <= 5.3) put(cx + x, by - 25 + y, 1, M_ASC, 2); else if (d <= 7.2 && BAYER8[((y & 7) << 3) | (x & 7)] < 0.5) put(cx + x, by - 25 + y, 0.82, M_ASC, 2); }
+  tl(cx, by - 25, 22, 0.5, ICE_L);
+}
+// what moves: the eaten moon's corona, the altar's white flame, a lantern flickering now and then. o { altar: a Reliquary waits }
+function eclTownLive(F, t, lights, o) {
+  eclDisc(40, 30, 15, 1, { cor: 15, k: 1, bead: -0.8, t });
+  for (const [k, [x, y]] of ECL_LAMPS.entries()) if (hash(Math.floor(t * 5), k, 733) < 0.05) { rect(x - 1, y - 1, 2, 2, 0.82, M_ASC, 2); }
+  const [cx, cy] = isoP(ECL_ALTAR[0], ECL_ALTAR[1], 5), big = o.altar ? 1.35 : 1;
+  for (let y = 0; y < 13 * big; y++) { const q = y / (13 * big), hw = 2.7 * big * (1 - q) ** 0.8 * (0.7 + 0.6 * Math.min(1, y / 3)), sw = Math.sin(t * 7 - y * 0.6) * q * 1.6; for (let x = -4; x <= 4; x++) { const d = Math.abs(x - sw); if (d <= hw) put(Math.round(cx) + x, Math.round(cy) - 1 - y, d < hw * 0.55 ? 1 : 0.82, M_ASC, 2); } }
+  for (let k = 0; k < 6; k++) { const q = (t * 0.45 + k / 6) % 1; if (q < 0.9) put(Math.round(cx + Math.sin(k * 2.4 + t * 1.6) * 5), Math.round(cy - 10 - q * 20), k & 1 ? 1 : 0.82, M_ASC, 2); }
+  lights.push({ x: cx, y: cy - 6, r: 44, i: (o.altar ? 0.85 : 0.55) + 0.08 * Math.sin(t * 9), c: ICE_L }, { x: 40, y: 30, r: 70, i: 0.4, c: ICE_L });
+}

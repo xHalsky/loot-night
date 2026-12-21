@@ -369,6 +369,7 @@ export const T = {
   TOWNCHAT_REPLY_SEC: [0.5, 1.0], // the answer comes this long after the bubble before it ends
   TOWNCHAT_REPLY_PX: 220,         // ...from the nearest player in sight within this many px of the one who spoke; none, the thread just stops
   TOWNCHAT_THREAD_WAIT_SEC: 2.5,  // an answer that cannot be shown yet (no room, nobody ready) is waited for this long
+  TOWNCHAT_ECL_P: 0.35, TOWNCHAT_ECL_REPEAT_SEC: 45,   // the Eclipse's Sunday (E5, #538): this share of the turns is one of its five lines, each at most once in this long
   TOWNCHAT_THREAD_REST_SEC: 0.8,  // a thread's extra lines rest the chat this long after it (so threads do not make the bubbles busier)
   TOWNCHAT_ROTATE: 4,             // a third of the twelve seats gets a new name each night
   CHAT_FIRST_SEC: 0.4, CHAT_TYPE_SEC: 0.25, CHAT_TYPE_PER_CHAR: 0.012, CHAT_TYPE_MAX: 0.8, CHAT_GAP_SEC: 0.2,   // the other 20:00 chats (#102): typing dots, then the bubble
@@ -390,7 +391,7 @@ export const T = {
   // real s later, but the last ('load', 0) lands with the town. A skip drops every bubble of the stages it jumps over not
   // yet landed. Later nights: the dots start as the login fades in, bubbles land at CHAT_LOGIN_LAND real s (a fourth
   // and more, CHAT_LOGIN_GAP after the one before)
-  CHAT_LAUNCH_STAGE: [['desktop', 0.2], ['engine', 0], ['publisher', 1.4], ['developer', 0.6], ['login', 0], ['load', 0]] as [string, number][],
+  CHAT_LAUNCH_STAGE: [['desktop', 0.2], ['engine', 0], ['publisher', 1.4], ['developer', 0.6], ['login', 0], ['login', 1.6], ['load', 0]] as [string, number][],
   CHAT_LAUNCH_TYPING: 1.6, CHAT_LOGIN_LAND: [1.6, 3.6, 5.6], CHAT_LOGIN_GAP: 2.0,
   // Every night after the first Monday starts from the login (#127, Paweł 2026-11-27): T starts at 25, a dithered fade in
   // from black over it, the sound from T 25 (the theme at its offset and the rain faded in)

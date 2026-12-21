@@ -8,7 +8,7 @@
 let ISO_LAYER = null, ISO_KEY = '';
 /** The static layer for these plot levels ({ training, inn, library, treasury }); null: the mockup's own. */
 function isoLayer(levels) {
-  const key = levels ? JSON.stringify(levels) : '-';
+  const key = (levels ? JSON.stringify(levels) : '-') + (ISO_ECL ? 'ecl' : '');
   if (ISO_LAYER && ISO_KEY === key) return ISO_LAYER;
   if (levels) for (const sp of C_SPOTS) if (sp.kind === 'plot') sp.lv = levels[sp.id] | 0;
   setRes(BA_W, GS_H);
@@ -97,7 +97,8 @@ function crowdSpot(S, a, far) {
   }
   for (let tries = 0; tries < 30; tries++) {
     let p;
-    {
+    if (ISO_ECL && R() < 0.55) { const an = R() * 6.283, rr = 7.5 + R() * 9; p = [ECL_ALTAR[0] + Math.cos(an) * rr, ECL_ALTAR[1] + Math.sin(an) * rr]; }   // the Eclipse's night: round the altar
+    else {
       const r = R();
       if (r < 0.62) { p = [33 + R() * 73, 33 + R() * 73]; if (p[0] < 62 && p[1] < 62 && R() < 0.4) continue; }   // the whole ground, the square's front and the streets' far ends too (#236); the back, where the doors bring them anyway, a little less
       else if (r < 0.8) { const a2 = 34 + R() * 5.5, b2 = 42 + R() * 64; p = R() < 0.5 ? [a2, b2] : [b2, a2]; }   // along a street (#236: they never walked them)
@@ -433,6 +434,7 @@ function isoFrame(F, t, lights, L, o) {
   for (const [sx, sy] of C_SPARK) for (let k = 0; k < 7; k++) { const q = (t * 0.7 + k / 7) % 1, x = sx + Math.round(Math.sin(k * 3 + t * 4) * 2 + q * 4), y = sy - Math.round(q * 20); put(x, y, 1 - q * 0.4, M_LOOT, 1); }
   const gate = o.live?.gate;
   if (gate != null) isoDoors(Math.min(1, gate / o.live.gateOpen) ** 0.8, t, lights);   // gateOpen: T.GATE_OPEN_SEC
+  if (ISO_ECL) eclTownLive(F, t, lights, o.live.ecl);   // the Eclipse's night (E5, #538)
   let heads = [];
   if (!o.noLife) {
     rainFx(F, t, 140, (x, y) => { const [i, j] = isoInv(x, y); return cZone(i, j) >= 1 && cZone(i, j) <= 3; });
@@ -464,6 +466,7 @@ function isoFrame(F, t, lights, L, o) {
     if (on) plaque(sp.name, tx, y - 10, { hot: true, pips: plot ? sp.lv : null });
   }
   text('Ravenhold', 4, 3, 'tiny', P.u6, { shadow: P.void });
+  if (ISO_ECL && o.live.ecl.altar) { const q = isoP(ECL_ALTAR[0], ECL_ALTAR[1], 0); plaque('The Reliquary', q[0], q[1] + 7, { hot: true }); }   // one waits: open it here
   const hs = C_SPOTS[hk - 1];
   let tip = null;
   if (hs && !o.noTip) {
@@ -486,7 +489,7 @@ const ISO_SIGNS = [];
 
 /** The town in the battle area (V2, #53; grid doc §6; #230): the cached diorama, its frame, the run end card. */
 function screenTown(ctx, t, o = {}) {
-  setRes(BA_W, GS_H); CX = 167;
+  setRes(BA_W, GS_H); CX = 167; ISO_ECL = !!o.live?.ecl;
   const L = isoLayer(o.live?.levels ? { library: o.live.levels.library | 0, treasury: o.live.levels.treasury | 0, training: o.live.levels.training | 0, inn: o.live.levels.inn | 0 } : null);
   setRes(BA_W, GS_H);
   const F = buf('ba', BA_W, GS_H); bind(F); CLIP = null; OX = 0; OY = 0;

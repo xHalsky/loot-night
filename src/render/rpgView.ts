@@ -14,6 +14,8 @@ import { townChat } from '../systems/townchat';
 import { T } from '../config/tuning';
 import { ASCENDANTS } from '../data/ascendant';
 import { eclipseView, relicView, reliquaryView } from './eclipseView';
+import { eclipseNight } from '../systems/eclipse';
+import { relicWaits } from '../systems/reliquary';
 import { S, N, rarityIdx, type Enemy, type Hero, type HeroId, type Item, type BagEntry, type Stat, type ServiceSpot, type Slot, type FallenState, type ThrownBeats } from '../core/state';
 import { ENEMY_BY_ID, bossFor } from '../data/enemies';
 import { MAP_INFO, CLASS_ICON, isClassSlot } from '../data/items';
@@ -581,7 +583,7 @@ function townView(hov: string | null) {
   const g = S.g, n = N(), build: Record<string, { fx: string[]; says: string[]; cost: number[][] }> = {}, levels: Record<string, number> = {};
   for (const c of CITY) { build[c.id] = { fx: ['', ...c.effect], says: ['', 1, 2, 3].map(l => (l ? buildSays(c, l as number) : '')), cost: c.gold.map((gg, k) => [gg, c.mats[k]]) }; levels[c.id] = g.furniture[c.id] ?? 0; }
   const dark = (['forge', 'appraiser', 'auction'] as const).filter(id => !on(id));   // O3 (#459): a service stands dark until its night
-  return { locked: townLocked() || undefined, dark: dark.length ? dark : undefined, build, levels, mins: { build: T.COST_FURNITURE_MIN, travel: T.COST_TRAVEL_MIN }, gold: g.gold, souls: g.mats, hover: hov ?? n.svc ?? n.plotHot ?? null, noTip: !hov, runCard: tpCardReady() ? runCardView() : null, bagFull: S.g.bag.length >= S.g.bagSize || undefined };   // (the run card waits for the portal to close, #309)
+  return { ecl: eclipseNight() ? { altar: relicWaits() } : undefined, locked: townLocked() || undefined, dark: dark.length ? dark : undefined, build, levels, mins: { build: T.COST_FURNITURE_MIN, travel: T.COST_TRAVEL_MIN }, gold: g.gold, souls: g.mats, hover: hov ?? n.svc ?? n.plotHot ?? null, noTip: !hov, runCard: tpCardReady() ? runCardView() : null, bagFull: S.g.bag.length >= S.g.bagSize || undefined };   // (the run card waits for the portal to close, #309)
 }
 
 /** The battle area's view, with a still over it when one plays (#256, 6.6): the facade draws the still instead. */

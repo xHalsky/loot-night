@@ -1094,7 +1094,7 @@ function livePanelAll(ctx, st, t) {
 function liveTown(ctx, st, t) {
   LIVE_HITS = [];
   for (const [id, b] of Object.entries(st.build)) BUILD[id] = { ...BUILD[id], fx: (l) => b.fx[l] ?? '', cost: b.cost };
-  screenTown(ctx, t, { live: { locked: st.locked, dark: st.dark, levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, gate: st.gate, gateOpen: st.gateOpen, bagFull: st.bagFull, glint: st.glint, party: st.party, chat: st.chat, tp: st.tp }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null || !!st.relic, runCard: st.runCard, relic: st.relic });
+  screenTown(ctx, t, { live: { locked: st.locked, dark: st.dark, levels: st.levels, build: st.build, mins: st.mins, gold: st.gold, souls: st.souls, ecl: st.ecl, gate: st.gate, gateOpen: st.gateOpen, bagFull: st.bagFull, glint: st.glint, party: st.party, chat: st.chat, tp: st.tp }, hover: st.gate != null ? 'portal' : st.hover, noTip: st.noTip || st.gate != null || !!st.relic, runCard: st.runCard, relic: st.relic });
   // #230: each building by its own pixels (the layer's tag map, props included; the cathedral its whole mass), then
   // the trade signs and the cathedral's plaque over them
   const L = ISO_LAYER;
@@ -1104,6 +1104,7 @@ function liveTown(ctx, st, t) {
     liveHit(b[0], b[1], b[2] - b[0] + 1, b[3] - b[1] + 1, 'townSpot', sp.id, '', (x, y) => L.BT[(y | 0) * BA_W + (x | 0)] === k);
   }
   for (const [id, x, y, w, h] of ISO_SIGNS) if (!(st.dark && st.dark.includes(id))) liveHit(x, y, w, h, 'townSpot', id, '');
+  if (st.ecl) { const q = isoP(ECL_ALTAR[0], ECL_ALTAR[1], 0); liveHit(q[0] - 10, q[1] - 19, 20, 25, st.ecl.altar ? 'relicOpen' : '', st.ecl.altar ? '' : 'altar', st.ecl.altar ? 'The Reliquary\'s altar\nYour Reliquary opens here: one Ascendant weapon of the four.' : 'The Reliquary\'s altar\nA banked Reliquary opens here.'); if (st.ecl.altar) liveHit(q[0] - 36, q[1] + 6, 72, 10, 'relicOpen', '', ''); }   // E5 (#538)
   if (st.relic) for (const q of RELIC_HITS) liveHit(...q);   // the Reliquary's window over the town (E3, #536)
   if (RUN_CARD_AT) liveHit(...RUN_CARD_AT, 'runCardOk', '');   // the run end card: a click anywhere on it closes it (#225)
   return LIVE_HITS;

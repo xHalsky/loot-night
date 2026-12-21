@@ -629,10 +629,12 @@ function launchLogin(u, len) {
   const e = eIO(clamp(u / 0.9)), sc = lerp(1, 0.5, e), cx = 237, cy = lerp(LOGO_BIG[1], LOGO_SMALL[1], e), pin = clamp((u - 0.45) / 0.45);
   st.dy = Math.round((1 - eIO(pin)) * 40);
   return screenBoot(15 + 8 + u, { vis: lerp(1, 0.74, e), halo: false, plaque: false, bar: false, ui: (F, t) => {
+    if (LAUNCH_EV && LAUNCH_EV.left === 0) eclLoginSky(t);   // Sunday (E5, #538)
     smokeU(cx, cy + 6, 240 * sc, 52 * sc, 0.55);
     aojLogo(cx, cy, sc, t, { spark: 1 });
     AOJ.spark = AOJ.logoSpark;
     if (pin > 0) loginPanel(u, st);
+    if (LAUNCH_EV && LAUNCH_EV.left > 0) eclNews(t, clamp((u - 0.8) / 0.5));   // Monday to Saturday: the server event's plate
     if (pin > 0.8) { text('Options', 196, 206, 'tiny', P.s5, { shadow: P.void }); text('Credits', 226, 206, 'tiny', P.s5, { shadow: P.void }); text('Quit', 256, 206, 'tiny', P.s5, { shadow: P.void }); }
     text('v 2.4.1', W - 4, H - 8, 'tiny', P.s4, { align: 'r', shadow: P.void });
     text('Realm: Ravenhold · PvE', 4, H - 8, 'tiny', P.s4, { shadow: P.void });
@@ -647,7 +649,8 @@ function launchEnter(u, len) {
     return screenBoot(31 + u, { vis: 0.74, halo: false, plaque: false, bar: false, ui: (F, t) => { smokeU(LOGO_SMALL[0], LOGO_SMALL[1] + 6, 120, 26, 0.55); aojLogo(LOGO_SMALL[0], LOGO_SMALL[1], 0.5, t, { spark: 1 }); AOJ.spark = AOJ.logoSpark; loginPanel(u, { dialog: line }); text('v 2.4.1', W - 4, H - 8, 'tiny', P.s4, { align: 'r', shadow: P.void }); } });
   }
   const q = u - 2.6, prog = clamp(q / 3.5), out = clamp((u - (len - 0.8)) / 0.8);
-  const c = screenBoot(31 + u, { vis: 0.42, plaque: false, bar: false, ui: () => {
+  const c = screenBoot(31 + u, { vis: 0.42, plaque: false, bar: false, halo: LAUNCH_EV && LAUNCH_EV.left === 0 ? false : undefined, ui: (F, t) => {
+    if (LAUNCH_EV && LAUNCH_EV.left === 0) { eclLoading(t, prog); return; }   // Sunday: the eclipse fills the sky (E5, #538)
     smokeU(W / 2, 92, 120, 30, 0.6);
     text('Ravenhold', W / 2, 78, 'black', P.moon, { align: 'c', outline: P.void });
     text('Entering the world', W / 2, 98, 'tiny', P.s5, { align: 'c', shadow: P.void });

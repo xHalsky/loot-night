@@ -5,6 +5,7 @@ import { PK } from 'virtual:pagekit';
 import { S } from '../core/state';
 import { buildBattleView, liveActive, panelActive, panelView, type PartyPointer } from './rpgView';
 import { launchT, launchFrom, launchSinceJump } from '../systems/launch';
+import { launchEvent } from './eclipseView';
 import { T } from '../config/tuning';
 import { sfx } from '../ui/audio';
 
@@ -65,6 +66,7 @@ export function drawLiveRpg(cv: HTMLCanvasElement) {
   if (now - lastDraw < FRAME_MS - 1) return;
   lastDraw = now;
   if (launchOn()) {   // the launch (#127): the monitor runs it instead, the battle area and the panel from one frame
+    { const v = launchEvent(); PK.launchEvent(v && { ...v, leftSide: launchFrom() === 0 }); }   // the Eclipse's news on the login (E5, #538)
     const lt = launchT(), lf = PK.launch(lt) as HTMLCanvasElement | null;
     if (lf) {
       const f0 = launchFrom(); if (f0 > 0 && lt < f0 + T.LAUNCH_LOGIN_FADE_SEC) PK.ditherBlack(lf, 1 - (lt - f0) / T.LAUNCH_LOGIN_FADE_SEC);   // from the login: a dithered fade in from black (#127)
