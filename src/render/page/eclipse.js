@@ -235,7 +235,7 @@ function eclLoginSky(t) {
 // Sunday's loading: it fills the sky; the bar in ice, the event's tip
 function eclLoading(t, prog) {
   const cx = Math.round(W / 2);
-  eclDisc(cx, 70, 32, 1, { cor: 58, k: 1.15, bead: -0.8, prom: true, t });
+  eclDisc(cx, 64, 32, 1, { cor: 52, k: 1.15, bead: -0.8, prom: true, t });
   smokeU(cx, 142, 120, 22, 0.7);
   text('THE ECLIPSE', cx, 128, 'headL', P.ascW, { align: 'c', outline: P.void });
   text(LAUNCH_EV.tonight, cx, 147, 'silkb', P.ascI, { align: 'c', ls: 1, outline: P.void });
