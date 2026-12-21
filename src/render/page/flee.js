@@ -3,12 +3,16 @@
 // when it can't be pressed), and its window: the RPG holds under it. "Flee to town?", what this floor's finds are (bag cells with
 // their crimson ring, up to 8 a row, 3 rows, then "+N"; "and N g"), what comes home, STAY (focused) and FLEE (wine); with a Halo
 // Shard a third button. A click outside is STAY. Nothing answers in its first FLEE_GUARD_SEC (the game's side).
+// K4 (#531, knight-cliff §R4): when a normal fight turns (the first Hanging on or fall) the face goes gold (what you can tap now), as the
+// PICK plate: a pale top line, the label in void. One blink as it lights (gold, back to stone, gold), then steady till the fight ends.
 function fleePlate(p, y) {
   if (!p) return;
   const x = 4, w = 34, h = 12;
+  const lit = p.lit != null && !p.off && !(p.lit >= p.blink[0] && p.lit < p.blink[1]);
   statusKeep(x, y, w + 2, h + 2);   // the status row never goes under it
-  rectI(x, y, w, h, P.void); rectI(x + 1, y + 1, w - 2, h - 2, P.u2); for (let i = x + 1; i < x + w - 1; i++) putI(i, y + 1, P.u4);
-  text('FLEE', x + w / 2, y + 3, 'silkb', P.u6, { align: 'c', shadow: P.void });
+  rectI(x, y, w, h, P.void); rectI(x + 1, y + 1, w - 2, h - 2, lit ? P.gold : P.u2); for (let i = x + 1; i < x + w - 1; i++) putI(i, y + 1, lit ? P.pale : P.u4);
+  if (lit) text('FLEE', x + w / 2, y + 3, 'silkb', P.void, { align: 'c' });
+  else text('FLEE', x + w / 2, y + 3, 'silkb', P.u6, { align: 'c', shadow: P.void });
   if (p.off) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if ((i + j) & 1) putI(i, j, P.void);
   liveHit(x, y, w, h, p.off ? '' : 'fleeOpen', '', p.tip);
 }

@@ -286,6 +286,7 @@ export const T = {
   FLEE_RUN_SEC: 1.2,              // ...the party runs off the left edge and the battle area dithers to dark over this
   FLEE_RUN_PACE: 240,             // ...grid px a second
   FLEE_FADE_IN_SEC: 0.8,          // ...then the town fades in
+  FLEE_LIT_BLINK: [0.12, 0.24] as [number, number],   // K4 (#531): FLEE lit gold when a fight turns, its one blink's dark beat (s after it lights)
   SHARD_DROP: 0.05,               // the Halo Shard (#455): a won fight drops one this often (from Tuesday)...
   SHARD_DROP_BIG: 3,              // ...this many times as often when an elite or a boss was in it
   SHARD_MAX: 2,                   // ...never a third held
