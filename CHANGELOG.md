@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.373.0 (2026-12-21)
+
+**Two weekday selfie previews reframed** (#521). **Paweł decided** (2026-12-21): the previews of `couch_intro` and `couch_climax` show more of
+what makes them worth opening. View only: seeded sims byte for byte the same as 0.372.0.
+
+- `couch_intro`'s bubble crop (90, 60): her shin and foot up on the table, the TV behind (was the TV's bottom edge and her toes).
+- `couch_climax`'s bubble crop (54, 24): the funeral on her TV (was the TV's base and her knee).
+- Both stay 1:1 crops of the picture. Paweł's framing for the legs is wider than the bubble's 74 x 54: the crop takes its shin and foot
+  part; a shrunk thumbnail of the whole leg is the other way (not built, flagged).
+
 ## 0.372.0 (2026-12-21)
 
 **V1: her lines get time to be read** (#520; spec `claude/loot-night-visit-length.md` §1 to §2). **Paweł decided** (2026-12-20): he can't read

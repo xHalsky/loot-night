@@ -27,9 +27,9 @@ export const SELFIE_ART: Record<string, { id: string; crop: [number, number] }> 
   jersey: { id: 'selfie_hoodie', crop: [53, 38] },
   duvet: { id: 'selfie_bed', crop: [53, 68] },
   // her weekday selfies (0.368.0, claude/loot-night-weekday-selfies.md §5): AI placeholders, the code-drawn duvet selfie without them
-  couch_intro: { id: 'selfie_couch_intro', crop: [96, 40] },       // the TV's bottom edge and her toes
+  couch_intro: { id: 'selfie_couch_intro', crop: [90, 60] },   // her shin and foot up, the TV behind (Paweł, 0.373.0: more legs)
   couch_episode: { id: 'selfie_couch_episode', crop: [62, 44] },   // the same
-  couch_climax: { id: 'selfie_couch_climax', crop: [60, 66] },     // the TV and her knee
+  couch_climax: { id: 'selfie_couch_climax', crop: [54, 24] },   // the funeral on her TV (Paweł, 0.373.0)
   couch_credits: { id: 'selfie_couch_credits', crop: [53, 34] },   // the credits and her toes (0.370.0)
   headstand: { id: 'selfie_headstand', crop: [40, 150] },          // her face
   pasta_closeup: { id: 'selfie_pasta_closeup', crop: [53, 50] },   // her eyes over the pot
