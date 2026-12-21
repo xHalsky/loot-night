@@ -41,6 +41,21 @@ async def main():
             check(bool(d) and d['id'] == want, f'{name}: the doorway draws {want} ({d})')
             await pg.screenshot(path=f'{OUT}{name}_x3.png', clip={'x': her[0], 'y': her[1], 'width': her[2], 'height': min(her[3], 620)})
         await ev("n.visit.stage='idle'; n.visit.kind='peek'; n.visit.fakeout=undefined; 0"); await pg.wait_for_timeout(300)
+        # D played by the rules: a tease escalates (D1 by fakeOk), then the real mouse rests on her webcam (looking) until the kiss (D2)
+        await pg.mouse.move(1900, 1060)
+        await ev("g.tipsSeen.push('her_show'); g.timeScale=1; n.fake=undefined; g.fakes=[]; n.monitor='game'; " + BASE + "n.visit.t=0.3; 0")
+        for _ in range(40):
+            await pg.wait_for_timeout(100)
+            if await ev("!!n.visit.esc"): break
+        check(await ev("n.visit.fakeout === 'peek' && n.fake === 'D' && g.fakes.includes('D')"), 'D by the rules: the escalation is D1, spent for the save')
+        await pg.wait_for_timeout(1200); await pg.screenshot(path=f'{OUT}D1_rules_x3.png', clip={'x': her[0], 'y': her[1], 'width': her[2], 'height': min(her[3], 620)})
+        await pg.mouse.move(her[0] + her[2] / 2, her[1] + 300)
+        for _ in range(80):
+            await pg.wait_for_timeout(100)
+            if await ev("n.visit.result === 'kissed'"): break
+        check(await ev("n.visit.result === 'kissed' && n.visit.fakeout === 'jump'"), 'D by the rules: looked at, D2')
+        await pg.wait_for_timeout(500); await pg.screenshot(path=f'{OUT}D2_rules_x3.png', clip={'x': her[0], 'y': her[1], 'width': her[2], 'height': min(her[3], 620)})
+        await pg.mouse.move(1900, 1060); await ev("n.visit.stage='idle'; n.visit.kind='peek'; n.visit.fakeout=undefined; g.timeScale=0.2; 0"); await pg.wait_for_timeout(300)
 
         # --- B: the photo in her thread, then opened ---
         await ev("(g.herThread ??= []).push({s: 'l', text: 'Saved you a spot.', night: g.nightsPlayed, day: g.day ?? g.nightsPlayed, clock: Math.floor(n.clock)}); 0")

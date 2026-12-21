@@ -3,6 +3,18 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.377.0 (2026-12-21)
+
+**The fakeouts A, B and D** (#527; spec `claude/loot-night-fakeouts.md` §3 revised, §4, §5, §5c; log 2026-12-21). **Paweł decided:**
+fakeouts of her go in, knowing and unknowing (A, B, D); D's reveal is a tube top and shorts, white (11:38); `B_preview` is in for the
+playtest as B's bubble, its own picture, not a crop (11:38); the look approved (12:07); her blush in B gets more colours (12:08).
+- A: the first couch lean of a night from Tuesday shows A1 for every couch frame that night and A2 when she spots him. B: a weekday photo,
+  "Saved you a spot.", its bubble its own picture. D: the first weekend tease escalation shows D1; looked at, D2 and "Made you look.".
+- Once a save each, one a night, no dice, no cost beyond the built moments. Only with every picture loaded, so the sims and a release
+  never meet one (`systems/fakeouts.ts`, `setFakeArt`).
+- Art: `tools/art/fakeout_pass.py` (A and D in her 24, D2 117 px wide; B in its own 24 plus her face's colours, 35). Seven AI placeholders.
+- Seeded sims byte for byte the same as 0.376.0. New: `test/fakeouts.ts`, `test/scripts/fakeout_stills.py`.
+
 ## 0.376.0 (2026-12-21)
 
 **P1: the first drop and the first equip, staggered** (#525; spec `claude/loot-night-first-drop-pacing.md`, amending the onboarding route §6 rows

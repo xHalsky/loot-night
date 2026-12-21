@@ -170,6 +170,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/mondayphoto.ts      # Monday's photo (#523): after the merchant moment, before 20:50, calm, her show's intro, once a save, the phone step's thought
     python3 test/scripts/monphoto_stills.py  # Monday's photo in Chrome at x3: the phone step on it, a real click, the photo opened (test/shots/monphoto/)
     python3 test/scripts/weekday_stills.py  # her weekday selfies at x3: each as its bubble with her line and opened (test/shots/weekday/)
+    npx tsx test/fakeouts.ts         # the fakeouts (#527): A at the couch lean from Tuesday, B a weekday photo, D the first weekend tease escalation; once a save, one a night, none on Monday, none without their pictures, D's reveal and pout as built
+    python3 test/scripts/fakeout_stills.py  # the fakeouts in Chrome at x3: A1, A2, B's bubble (its own picture, 1:1) and photo, D1 and D2, and D played by the rules (the real mouse looking); test/shots/fakeouts/
     python3 test/zones.py            # front and back in Chrome: a drag across zones, the marks, flash, float, the zone Pointer, the cards (ZK=3 for x3)
     npx tsx test/starpola.ts         # the star polaroids' captions: effect text, the debt 0 case, only earned stars, every caption fits (0.224.0)
     python3 test/starpola.py         # the star polaroids' pixels: 1:1 in their own colours (24), nothing else recoloured, x2 and the x3 sheet (0.224.0)

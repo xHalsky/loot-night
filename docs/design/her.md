@@ -459,6 +459,23 @@ cuddle ask `ask`, refused or meh `stand_pout`; anything else `stand_neutral`. Sh
 batch 2). No blink. The toes and socks under the door stay code-drawn. The set shows only whole: a release build (no placeholder)
 shows the code-drawn her; every sprite is in `AI_PLACEHOLDERS`, so the release is refused if one's bytes are in it.
 
+**The fakeouts** (0.377.0, #527; spec `claude/loot-night-fakeouts.md`, `systems/fakeouts.ts`). Three once-a-save moments where he sees
+part of her, thinks she's undressed, and she isn't; each a variant of a built moment, no new system. **A** (unknowing): the first lean of
+a night from Tuesday that opens on her at the couch with her show; every couch frame is A1 for the rest of that night (from behind,
+slumped, her hair, bare shoulders and the bowl above the couch back; its close-up for the focus) and spotted is A2 (turned round,
+kneeling, forearms on the couch back, the tube top); the spotted visit as built. **B** (unknowing): a weekday photo, `fake_couch`, on the
+couch at any TV stage from Tuesday, "Saved you a spot.", riding the selfie rules; its bubble is its own picture (74 x 54, painted whole,
+`SELFIE_ART.preview`), the only bubble that isn't a crop of its photo (Paweł, 2026-12-21 11:38). **D** (knowing): the first tease
+escalation of the save, Saturday or Sunday, never come-to-bed: D1 (peeking round the right frame, her fingers drawn over it) instead
+of `tease_stretch`; looked at for `TEASE_LOOK_SEC`, D2 (jumped into the doorway, arms past it, drawn in front of the frame) instead of
+`blown_kiss`, her line "Made you look." with the Goodwill as built; ignored, the pout as built. Each once a save (`g.fakes`), at most
+one a night (`n.fake`); A spent at the lean's start, B when sent, D at the escalation; no dice (each the first moment it fits); no cost
+beyond the built moment's. Only with every one of its pictures loaded (the browser says, `setFakeArt`): the sims and a release carry
+none, so they never meet one and the built moment plays as before. No Gallery (2026-11-20), so nothing unlocks. Her sprites in her 24
+(`tools/art/fakeout_pass.py`); A2's tube top is white (her 24 have no pink; snapped, it went to a skin tone and A2 read as topless).
+B's photo has its own 24 plus her face's colours (35, Paweł 12:08: her blush). Accepted losses on A's night: no couch stages and no
+tell (the built tell is in the white tee and would give it away). Rejected: a skin-tone outfit, the bath or a shower silhouette.
+
 **Her hallway sprites** (0.241.0, #342). Through the peek's gap, in playtest builds: `hallway_far` (79 px, where the code-drawn her
 stood at the hallway's end), `hallway_near` (141 px, at your door: the visit's hall and handle) and, once she has seen you peeking
 ("What are you doing?!", `systems/peek.ts` spotted), `hallway_caught` until she comes in (`n.peekCaught`, view only: no rule reads it).
