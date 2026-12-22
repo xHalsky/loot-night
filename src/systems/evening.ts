@@ -13,7 +13,7 @@ import { addGoodwill } from './goodwill';
 import { addMood } from './meters';
 import { startNight } from './night';
 import { plog } from './plog';
-import { EVE_ARC, EVE_POOL, EVE_SUNDAY, EVE_CALLBACK, EVE_CALLBACK_MIN, EVE_SENDOFFS, ANS, Ans, EveScene, JLine } from '../data/jessie';
+import { EVE_ARC, EVE_POOL, EVE_SUNDAY, EVE_CALLBACK, EVE_CALLBACK_MIN, EVE_SENDOFFS, EVE_SENDOFF_TUE, ANS, Ans, EveScene, JLine } from '../data/jessie';
 import type { ProScript, ProRow } from './prologue';
 import type { ProLine } from '../data/prologue';
 
@@ -74,7 +74,7 @@ export function eveningPlan(): EvePlan | null {
   }
   if (!scene) { const next = deal(EVE_POOL.length, 7).map(i => EVE_POOL[i]).find(s => fresh(s.id)); if (!next) return null; scene = next; }
   const order = deal(EVE_SENDOFFS.length, 100 + Math.floor(m.n / EVE_SENDOFFS.length));
-  return { scene, slot, replay, callback: eveCallback(replay), sendoff: EVE_SENDOFFS[order[m.n % EVE_SENDOFFS.length]] };
+  return { scene, slot, replay, callback: eveCallback(replay), sendoff: d === 1 ? EVE_SENDOFF_TUE : EVE_SENDOFFS[order[m.n % EVE_SENDOFFS.length]] };   // Tuesday's is fixed (#552)
 }
 
 /** The answers' second lines (the trade, shown as her asides show theirs). */

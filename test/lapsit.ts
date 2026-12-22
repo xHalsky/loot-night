@@ -62,5 +62,5 @@ n.floorLoot.push({ entry: { kind: 'item', item: { rarity: 'rare' } } } as never)
 run(T.LAP_SAY_SEC + 0.1); ok(!n.lapSay, '...for a moment');
 // rude: the chat's outcome
 n = night(5); triggerVisitNow('chat'); toIn(); const m1 = n.mood; lapSitAnswer(2); run(T.ANSWER_NEXT_SEC + 0.05);
-ok(n.visit.result === 'lapBad' && n.mood === m1 + T.ANSWER_RUDE_MOOD, 'one rude answer: she gets up, "Fine. Enjoy your elf."');
+ok(n.visit.result === 'lapBad' && n.mood === m1 + T.ANSWER_RUDE_MOOD, 'one rude answer: she gets up, "Fine. Enjoy your report."');
 console.log(fails ? `${fails} FAILED` : 'PASS');

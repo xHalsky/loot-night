@@ -8,7 +8,8 @@ import { endNight } from '../src/systems/night';
 import { eveningPlan, eveningLaunch, eveningScript, eveCallback, eveSub } from '../src/systems/evening';
 import { herWeek, noteRude } from '../src/systems/promises';
 import { proStart, proAdvance, proChoose, proChoosing, proLine, proOn, proUpdate, proPick, proStep } from '../src/systems/prologue';
-import { EVE_ARC, EVE_POOL, EVE_SUNDAY, EVE_ALL, EVE_SENDOFFS, EVE_CALLBACK, ANS, FACES } from '../src/data/jessie';
+import { EVE_ARC, EVE_POOL, EVE_SUNDAY, EVE_ALL, EVE_SENDOFFS, EVE_SENDOFF_TUE, EVE_CALLBACK, ANS, FACES } from '../src/data/jessie';
+import { LAP_QS } from '../src/systems/lap';
 import { layout } from '../src/text/atlas';
 
 let fails = 0;
@@ -44,6 +45,11 @@ ok(order.length === EVE_POOL.length && new Set(order).size === EVE_POOL.length, 
 S.g.day = 2; ok(eveningPlan() === null, 'out of scenes: no evening');
 const sends: string[] = []; fresh(2); for (let i = 0; i < 5; i++) { const p = eveningPlan()!; sends.push(p.sendoff.line); eveningLaunch(p, 1); S.g.night = null; S.g.day = 2; }
 ok(new Set(sends).size === EVE_SENDOFFS.length, 'the send-offs are a deck: five evenings, five different send-offs');
+ok([1, 2, 3, 4, 5, 6, 7, 8].every(seed => { fresh(1, seed); return eveningPlan()!.sendoff === EVE_SENDOFF_TUE; }) && EVE_SENDOFF_TUE.line === 'Go. Save the spreadsheets.', "Tuesday's send-off is always what he told her (#552)");
+{ const d = new Set([1, 2, 3, 4, 5, 6, 7, 8].map(seed => { fresh(2, seed); return eveningPlan()!.sendoff.line; })); ok(d.size > 2, `the other nights' are dealt (${d.size} over 8 seeds)`); }
+// she was told he is working: nobody at home says tonight is a raid, or tells him to go and play (#552)
+{ const all = [...EVE_ALL.flatMap(s => [...s.lines.map(l => l.line), ...ANS.flatMap(a => [s.answers[a].say, s.answers[a].react.line])]), ...EVE_SENDOFFS.map(l => l.line)], bad = all.filter(x => /\braid|go play|they're waiting|elf\b/i.test(x)); ok(!bad.length, `no evening line says tonight is a raid (${all.length} lines${bad.length ? ': ' + bad.join(' / ') : ''})`); }
+{ const all = [...LAP_QS.flatMap(q => [q.q, ...q.a])], bad = all.filter(x => /\braid|playing|\belf|loot|boss|healer|mid-fight|\bfloor/i.test(x)); ok(!bad.length && all.every(x => x.length <= 42), `the lean-in talks about the report (${all.length} lines${bad.length ? ': ' + bad.join(' / ') : ''})`); }
 
 // --- the trade, at the launch ---
 fresh(1); S.g.goodwill = 40; let p = eveningPlan()!;

@@ -5,6 +5,8 @@ Status: first pool, the design chat's writing, for Paweł's cuts and edits (2026
 `jessie.md` §3. Her voice: dry, warm, quick, sentence case, short sentences, no emoji (the atlas), no em dashes. She calls him
 "babe" sometimes. His answers: his voice, 26 characters or fewer per pill if the menu needs it.
 
+**What she knows (Paweł, 2026-12-22, #552):** he loves the game, and tonight he told her he is working (`jessie.md` §1).
+
 **Two questions before a line goes in (#551):** (1) can this speaker know it? (2) is it true every time its trigger can fire?
 
 Expression tags in brackets: [neutral] [smile] [smirk] [tired] [upset] [laughing] [teasing] [sleepy].
@@ -43,14 +45,14 @@ shares it with him first. (Guardrail: her success never depends on him.)
 - [tired] I'm excited. And a little bit dying.
 - Warm: **You'll crush it. Tell me.** → [laughing] Okay. Short version. Then go.
 - Quick: **Blazer Jessie. Love it.** → [smile] Blazer Jessie. I'm stealing that.
-- Rude: **Cool. Big raid tonight.** → [upset] Right. The raid. Of course.
+- Rude: **Cool. Big report tonight.** → [upset] Right. The report. Of course.
 
 **Thursday, "the nerves"**
 - [tired] Don't laugh. I practised my slides on the dog.
 - [laughing] He fell asleep on slide three.
 - Warm: **Show me. I'm the audience.** → [laughing] You're a terrible audience. Thank you.
 - Quick: **The dog has no taste.** → [smile] He really doesn't.
-- Rude: **It's fine. Raid at eight.** → [upset] Sure. It's fine.
+- Rude: **It's fine. I've got work.** → [upset] Sure. It's fine.
 
 **Saturday, "the result"** (told first if he answered warm on Tuesday or Thursday; otherwise she told Mia first)
 - Told first:
@@ -64,7 +66,7 @@ shares it with him first. (Guardrail: her success never depends on him.)
   - [tired] I told Mia first. You were busy.
   - Warm: **I'm sorry. Tell me now.** → [smile] Okay. From the blazer.
   - Quick: **That's amazing. Really.** → [neutral] Thanks. It is.
-  - Rude: **Cool. Raid's starting.** → [upset] Yeah. I know.
+  - Rude: **Cool. Work's waiting.** → [upset] Yeah. I know.
 
 ## 4. The pool (Wednesday, Friday, replays)
 
@@ -80,7 +82,7 @@ shares it with him first. (Guardrail: her success never depends on him.)
 - [upset] I smiled. I'm still smiling. Look.
 - Warm: **Come here. Tell me all of it.** → [smile] Hug first. Then rant.
 - Quick: **He's a clown. You're not.** → [smile] I know. Still.
-- Rude: **Happens. Raid at eight.** → [upset] Right. Happens.
+- Rude: **Happens. Report's due.** → [upset] Right. Happens.
 
 **P3, her show**
 - [laughing] My show just killed off the only smart character.
@@ -122,18 +124,19 @@ shares it with him first. (Guardrail: her success never depends on him.)
 - [smile] Five minutes on the couch. Then you can go.
 - Warm: **Make it ten.** → [sleepy] Mm. Ten.
 - Quick: **Five. I'm timing you.** → [smile] Deal.
-- Rude: **Can't. They're waiting.** → [upset] Of course they are.
+- Rude: **Can't. There's a deadline.** → [upset] Of course there is.
 
 ## 5. Sunday (fixed)
 
 - [sleepy] Sundays should be illegal to end.
 - [smile] This week was a lot. You did okay. Mostly.
 - Warm: **Couch with you first.** → [smile] Good answer.
-- Quick: **Best week. Raid's at eight.** → [smirk] Mostly best.
+- Quick: **Best week. Report's due.** → [smirk] Mostly best.
 - Rude: **Can we skip the speech?** → [upset] Speech skipped.
 
-**Send-offs** (after every reaction, from a deck): [smile] Go. Work hard. Or whatever it is you do. / [teasing] Go on.
-Don't stay up too late. / [smile] Go play. I'll be here. / [smirk] Go. Save the spreadsheets. / [sleepy] Go. Come to
+**Send-offs** (after every reaction, from a deck; Tuesday's is always "Go. Save the spreadsheets.", so the first evening says what he
+told her): [smile] Go. Work hard. Or whatever it is you do. / [teasing] Go on.
+Don't stay up too late. / [smile] Go work. I'll be here. / [smirk] Go. Save the spreadsheets. / [sleepy] Go. Come to
 bed at some point.
 
 ## 6. Sticky notes (one a night, Tuesday to Sunday; first match wins, else the day's)

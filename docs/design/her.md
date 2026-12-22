@@ -418,7 +418,7 @@ and the bottom of the monitor on purpose (Paweł 2026-12-11: her questions take 
 beige, her time in a pink bar, your three answers as pink pills (rose under the pointer). Hotkeys still work (#9). No visits or phone meanwhile. She asks
 `LAP_QUESTIONS` (3) questions, `LAP_ASK_SEC` each, with a sweet, a meh and a rude answer, shuffled. Each answer is the
 answer table's (below; Paweł 2026-12-09: the lean-in too): sweet, she stays leaning a bit longer; one rude, she gets
-up ("Fine. Enjoy your elf.") and her next visit comes `RUDE_DELAY_SEC` later; silence costs as rude. Two or more
+up ("Fine. Enjoy your report."; she believed Excel, so the lean-in talks about the report, #552) and her next visit comes `RUDE_DELAY_SEC` later; silence costs as rude. Two or more
 sweet: she kisses your cheek and leaves happy (Goodwill `GOODWILL_LAP`). After any lean-in, no visits for
 `LAP_CALM_SEC`. Poses change with each sweet answer
 (a finger on her lips, twirling her hair, her chin on her fist).

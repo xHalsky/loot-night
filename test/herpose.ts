@@ -40,8 +40,8 @@ for (const [what, got, want] of [
   ['she arrives', L('arrive', 0), 'smile'], ['she asks, no sweet answer yet', L('ask', 0), 'smile'], ['after one sweet', L('react', 1, 'blush'), 'blush'],
   ['asking again after one sweet', L('ask', 1), 'blush'], ['after two sweet', L('react', 2, 'wink'), 'wink'], ['after a meh', L('react', 0, 'pout'), 'pout'],
   ['after a rude one, with a sweet before it', L('react', 1, 'pout'), 'pout'], ['asking again after a meh', L('ask', 0), 'smile'],
-  ['leaving: "Fine. Enjoy your elf."', L('leave', 0, 'pout', '"Fine. Enjoy your elf."'), 'pout'], ['leaving: "Okay, nerd. Have fun."', L('leave', 1, 'neutral', '"Okay, nerd. Have fun."'), 'neutral'],
-  ['leaving after two sweet ("Love you!")', L('leave', 2, 'blush', '"Okay, I will let you play. Love you!" *kiss*'), 'wink'],
+  ['leaving: "Fine. Enjoy your report."', L('leave', 0, 'pout', '"Fine. Enjoy your report."'), 'pout'], ['leaving: "Okay, nerd. Have fun."', L('leave', 1, 'neutral', '"Okay, nerd. Have fun."'), 'neutral'],
+  ['leaving after two sweet ("Love you!")', L('leave', 2, 'blush', '"Okay, back to work. Love you!" *kiss*'), 'wink'],
 ] as const) ok(got === want, `lean-in, ${what}: ${want} (${got})`);
 ok(LEANIN_FACES.every(f => AI_PLACEHOLDERS.includes(leaninSpriteId(f))), 'the lean-in: 5 faces, AI placeholders (0.252.0)');
 for (const [mouse, last, want] of [[true, 0, 'wink'], [true, -1, 'wink'], [false, 0, 'blush'], [false, 2, 'pout'], [false, 1, 'smile'], [false, -1, 'smile'], [false, 3, 'smile']] as const)

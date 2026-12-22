@@ -16,15 +16,17 @@ import { sfx } from '../ui/audio';
 // rude, she gets up. Two sweet: Goodwill, and she leaves you alone a while (LAP_CALM_SEC).
 
 // Two questions before a line goes in (#551): (1) can this speaker know it? (2) is it true every time its trigger can fire?
+// What she knows (Paweł, 2026-12-22, #552): he loves the game, and tonight he told her he is working. She suspects and teases, never says she knows; neither
+// talks as if tonight is a raid until she sees the game (a catch, the tease, the lap sit) or he tells her. General talk about his game is fine.
 export interface LapQ { q: string; a: [string, string, string] }   // [sweet, meh, rude]
 export const LAP_QS: LapQ[] = [
-  { q: 'Do you love me more than your elf?', a: ['More than all my loot.', 'Depends on her stats.', 'Shh, boss fight.'] },
-  { q: 'What are you playing, babe?', a: ['Something boring. You are way more fun.', 'Just a game.', 'Can you move? I cannot see.'] },
-  { q: 'Do I look cute in this?', a: ['You look amazing.', 'Sure.', 'Later. I am mid-fight.'] },
+  { q: 'Do you love me more than that report?', a: ['More than every column.', 'Depends on the numbers.', 'Shh, deadline.'] },
+  { q: "Who's winning, you or the report?", a: ['You, since you came in.', 'The report.', 'Can you move? I cannot see.'] },
+  { q: 'Do I look cute in this?', a: ['You look amazing.', 'Sure.', 'Later. I am mid-formula.'] },
   { q: 'Did you miss me?', a: ['Every second.', 'Sure, a bit.', 'I was busy.'] },
   { q: 'Guess what I am thinking.', a: ['That I am the luckiest guy alive.', 'Food?', 'That I should log off? No.'] },
-  { q: 'Are you coming to bed soon?', a: ['Soon. Keep it warm for me.', 'Maybe.', 'After this floor. And the next.'] },
-  { q: 'Can I stay here a bit?', a: ['Always. Best view in the house.', 'I guess.', 'You are blocking the healer.'] },
+  { q: 'Are you coming to bed soon?', a: ['Soon. Keep it warm for me.', 'Maybe.', 'After this page. And the next.'] },
+  { q: 'Can I stay here a bit?', a: ['Always. Best view in the house.', 'I guess.', 'You are blocking the chart.'] },
 ];
 let lastLap = -999;
 /** Strangers in the guild once had lines here; they can't see her (cut, #551). Their old draw stays: the seeded nights. */
@@ -86,11 +88,11 @@ function leave() {
   const l = n.lap!;
   l.stage = 'leave'; l.t = 1.4;
   if (l.sweet >= 2) {   // the Mood was paid per answer (0.226.0); a good talk still pays Goodwill and buys the calm after
-    l.face = 'blush'; l.line = '"Okay, I will let you play. Love you!" *kiss*';
+    l.face = 'blush'; l.line = '"Okay, back to work. Love you!" *kiss*';
     toast('She kisses your cheek and leaves happy. She will leave you alone for a while.', '#ff9ab8'); sfx.kiss();
     addGoodwill(T.GOODWILL_LAP, 'sweet answers');
   } else if (l.rude) {
-    l.face = 'pout'; l.line = '"Fine. Enjoy your elf."';
+    l.face = 'pout'; l.line = '"Fine. Enjoy your report."';
     toast('She gets up and leaves you to it.', '#ff8a80');
   } else { l.face = 'neutral'; l.line = '"Okay, nerd. Have fun."'; toast('She leaves you to it.', '#ffb3c7'); }
 }

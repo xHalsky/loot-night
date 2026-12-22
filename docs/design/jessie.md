@@ -19,6 +19,11 @@ Paweł's review. `claude/loot-night-decisions.md` wins over this. Her evenings, 
 - **"Curfew" goes.**
 - **The bath lean:** the redraw shows her enjoying her own moment, never a leering shot.
 - **She knows about the lie only subtly in week one;** the ending confirms it (parked).
+- **She knows he loves the game, but he has told her he is going to do some work** (Paweł, 2026-12-22, #552). She suspects and teases,
+  and never says she knows. Neither of them talks as if tonight is a raid until she sees the game or he tells her. She may talk about
+  him playing: Monday's opener and first hour (he promised one hour), a catch and a forgiven catch, the tease visits, the lap sit, the
+  Raid night text (he asks her openly), the Eclipse's drop beat. General talk about his game is always fine ("I tried your game").
+  Case against, given: his rude answers are a little less funny, and the lie is now said in the evening scenes too.
 - **Glasses:** settled. Paweł's new caught placeholder has no glasses, so she wears none anywhere.
 
 ## 1. Why this is in the current phase

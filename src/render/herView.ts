@@ -111,8 +111,8 @@ function middle(hover: string) {
       return answersWin({ label: 'ON YOUR LAP', right: 'KEEP PLAYING', q: c.line, t: c.t, max: c.mouse ? T.LAP_MOUSE_SEC : T.LAP_SIT_ASK_SEC, a: q.a, order, act: 'lapSitAnswer', react: c.react?.line });
     }
     if (v.result === 'lapGood') { label = 'on your lap'; body = 'She kisses your cheek and hops off. "Go get them, knight."'; tone = 'calm'; }
-    if (v.result === 'lapMeh') { label = 'on your lap'; body = '"Okay, nerd. I\'ll let you play."'; tone = 'warn'; }
-    if (v.result === 'lapBad') { label = 'on your lap'; body = '"Fine. Enjoy your elf."'; tone = 'alarm'; }
+    if (v.result === 'lapMeh') { label = 'on your lap'; body = '"Okay, nerd. Go play."'; tone = 'warn'; }
+    if (v.result === 'lapBad') { label = 'on your lap'; body = '"Fine. Enjoy your report."'; tone = 'alarm'; }
     if (v.result === 'chat' && v.chat) {   // the chat (0.226.0 the table; 0.228.0 her answers' window, the second lines, the headset's "...?")
       const c = v.chat, q = CHAT_QS[c.order[Math.min(c.asked, c.order.length - 1)]];
       const order = [0, 1, 2].sort((a, b) => ((c.order[0] * 7 + a * 5 + c.asked) % 3) - ((c.order[0] * 7 + b * 5 + c.asked) % 3));
@@ -128,7 +128,7 @@ function middle(hover: string) {
     if (v.result === 'chatBad') { label = 'chat'; body = '"Wow. Okay."'; tone = 'alarm'; }
     if (v.result === 'chatMeh') { label = 'chat'; body = '"Mhm. Talk later."'; tone = 'warn'; }
     if (v.result === 'cuddling') { label = 'cuddle'; body = 'Warm. The party fights on without you.'; tone = 'calm'; }
-    if (v.result === 'cuddleGood') { label = 'cuddle'; body = '"Okay, go play. Love you."'; tone = 'calm'; }
+    if (v.result === 'cuddleGood') { label = 'cuddle'; body = '"Okay, back to it. Love you."'; tone = 'calm'; }
     if (v.result === 'cuddleMeh') { label = 'cuddle'; body = '"You are so restless."'; tone = 'warn'; }
     if (v.result === 'refused') { label = 'cuddle'; body = 'She sighs and leaves.'; tone = 'alarm'; }
     if (v.result === 'quipDone') { label = 'she is in'; body = 'She goes back to her evening.'; tone = 'calm'; }

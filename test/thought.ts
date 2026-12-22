@@ -55,9 +55,6 @@ const OTHER: [RegExp, RegExp, string][] = [
 ];
 /** Hits about her that no spec gives a new line for: listed for Pawel, not rewritten. [file, the line] */
 const KNOWN: [string, string][] = [
-  ['src/render/herView.ts', "Okay, nerd. I'll let you play."],
-  ['src/systems/lapsit.ts', "Okay, nerd. I'll let you play."],
-  ['src/systems/lap.ts', 'Okay, I will let you play. Love you!'],
   ['src/data/jessie.ts', "Found your hoodie. It's mine now."],
 ];
 const hits: string[] = [], known: string[] = [];

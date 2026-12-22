@@ -118,7 +118,7 @@ export const LEANIN_FACES = ['smile', 'blush', 'wink', 'pout', 'neutral'] as con
 export type LeaninFace = typeof LEANIN_FACES[number];
 export const leaninSpriteId = (f: LeaninFace) => `her_leanin_${f}`;
 /** Which picture (view only, read from systems/lap.ts's state): smile while she arrives and asks with no sweet answer yet, blush after
- *  one sweet, wink after two; pout after a meh or rude answer and when she leaves with "Fine. Enjoy your elf."; neutral when she leaves
+ *  one sweet, wink after two; pout after a meh or rude answer and when she leaves with "Fine. Enjoy your report."; neutral when she leaves
  *  with "Okay, nerd. Have fun.". Leaving after two sweet answers ("Love you!") keeps the wink. */
 export function leaninFace(l: { stage: string; sweet: number; face: string }): LeaninFace {
   if (l.stage === 'leave') return l.face === 'pout' ? 'pout' : l.face === 'neutral' ? 'neutral' : 'wink';   // lap.ts leave(): pout with "Fine.", neutral with "Okay, nerd.", blush with "Love you!"

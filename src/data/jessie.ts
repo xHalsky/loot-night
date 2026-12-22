@@ -2,6 +2,8 @@
 // quick, short sentences, no em dashes. Each line carries her face, one of the 8 expression slots (evenings.md §2, The frame).
 // The design chat's first pool, for Paweł's cuts and edits: change the words here and in the doc together.
 // Two questions before a line goes in (#551): (1) can this speaker know it? (2) is it true every time its trigger can fire?
+// What she knows (Paweł, 2026-12-22, #552): he loves the game, and tonight he told her he is working. She suspects and teases, never says she knows; neither
+// talks as if tonight is a raid until she sees the game (a catch, the tease, the lap sit) or he tells her. General talk about his game is fine.
 
 export type Face = 'neutral' | 'smile' | 'smirk' | 'tired' | 'upset' | 'laughing' | 'teasing' | 'sleepy';
 export const FACES: Face[] = ['neutral', 'smile', 'smirk', 'tired', 'upset', 'laughing', 'teasing', 'sleepy'];
@@ -43,7 +45,7 @@ export const EVE_ARC: Record<'tue' | 'thu' | 'satFirst' | 'satMia', EveScene> = 
     answers: {
       warm: A("You'll crush it. Tell me.", 'laughing', 'Okay. Short version. Then go.'),
       quick: A('Blazer Jessie. Love it.', 'smile', "Blazer Jessie. I'm stealing that."),
-      rude: A('Cool. Big raid tonight.', 'upset', 'Right. The raid. Of course.'),
+      rude: A('Cool. Big report tonight.', 'upset', 'Right. The report. Of course.'),
     },
   },
   thu: {
@@ -52,7 +54,7 @@ export const EVE_ARC: Record<'tue' | 'thu' | 'satFirst' | 'satMia', EveScene> = 
     answers: {
       warm: A("Show me. I'm the audience.", 'laughing', "You're a terrible audience. Thank you."),
       quick: A('The dog has no taste.', 'smile', "He really doesn't."),
-      rude: A("It's fine. Raid at eight.", 'upset', "Sure. It's fine."),
+      rude: A("It's fine. I've got work.", 'upset', "Sure. It's fine."),
     },
   },
   satFirst: {
@@ -70,7 +72,7 @@ export const EVE_ARC: Record<'tue' | 'thu' | 'satFirst' | 'satMia', EveScene> = 
     answers: {
       warm: A("I'm sorry. Tell me now.", 'smile', 'Okay. From the blazer.'),
       quick: A("That's amazing. Really.", 'neutral', 'Thanks. It is.'),
-      rude: A("Cool. Raid's starting.", 'upset', 'Yeah. I know.'),
+      rude: A("Cool. Work's waiting.", 'upset', 'Yeah. I know.'),
     },
   },
 };
@@ -81,7 +83,7 @@ export const EVE_POOL: EveScene[] = [
   { id: 'p1_sword', lines: [L('laughing', "Mia's dating a guy who owns a sword. A real one."), L('teasing', "Don't get ideas.")],
     answers: { warm: A('Tell me about sword guy.', 'laughing', 'Okay, so. He named it.'), quick: A('Respect to sword guy.', 'smirk', "Of course you'd say that."), rude: A('Is this gonna take long?', 'upset', 'Not anymore.') } },
   { id: 'p2_badday', lines: [L('tired', 'My manager took credit for my slide. In front of everyone.'), L('upset', "I smiled. I'm still smiling. Look.")],
-    answers: { warm: A('Come here. Tell me all of it.', 'smile', 'Hug first. Then rant.'), quick: A("He's a clown. You're not.", 'smile', 'I know. Still.'), rude: A('Happens. Raid at eight.', 'upset', 'Right. Happens.') } },
+    answers: { warm: A('Come here. Tell me all of it.', 'smile', 'Hug first. Then rant.'), quick: A("He's a clown. You're not.", 'smile', 'I know. Still.'), rude: A("Happens. Report's due.", 'upset', 'Right. Happens.') } },
   { id: 'p3_show', lines: [L('laughing', 'My show just killed off the only smart character.'), L('teasing', "Now it's all pretty idiots. Like your elves.")],
     answers: { warm: A('Recap it. Every bit.', 'laughing', "You'll regret this. Okay."), quick: A('Justice for the smart one.', 'smile', 'Thank you.'), rude: A('Elves are cooler.', 'smirk', "Elves can't read.") } },
   { id: 'p4_headstand', lines: [L('smile', 'I held a headstand for a whole minute today.'), L('teasing', "You couldn't. I checked.")],
@@ -93,24 +95,26 @@ export const EVE_POOL: EveScene[] = [
   { id: 'p7_wedding', lines: [L('smile', "Ola's getting married. We're invited."), L('teasing', "You'd have to wear real shoes.")],
     answers: { warm: A("I'm in. Real shoes too.", 'laughing', "I'll believe it when I see it."), quick: A("I'll dance badly. Count me in.", 'smile', 'Counting.'), rude: A('Is there wifi?', 'smirk', "There's a dress code.") } },
   { id: 'p8_rain', lines: [L('sleepy', "It's raining. Perfect blanket weather."), L('smile', 'Five minutes on the couch. Then you can go.')],
-    answers: { warm: A('Make it ten.', 'sleepy', 'Mm. Ten.'), quick: A("Five. I'm timing you.", 'smile', 'Deal.'), rude: A("Can't. They're waiting.", 'upset', 'Of course they are.') } },
+    answers: { warm: A('Make it ten.', 'sleepy', 'Mm. Ten.'), quick: A("Five. I'm timing you.", 'smile', 'Deal.'), rude: A("Can't. There's a deadline.", 'upset', 'Of course there is.') } },
 ];
 
 /** Sunday (lines doc §5), fixed. */
 export const EVE_SUNDAY: EveScene = {
   id: 'sunday',
   lines: [L('sleepy', 'Sundays should be illegal to end.'), L('smile', 'This week was a lot. You did okay. Mostly.')],
-  answers: { warm: A('Couch with you first.', 'smile', 'Good answer.'), quick: A("Best week. Raid's at eight.", 'smirk', 'Mostly best.'), rude: A('Can we skip the speech?', 'upset', 'Speech skipped.') },
+  answers: { warm: A('Couch with you first.', 'smile', 'Good answer.'), quick: A("Best week. Report's due.", 'smirk', 'Mostly best.'), rude: A('Can we skip the speech?', 'upset', 'Speech skipped.') },
 };
 
-/** Her send-off after every reaction, dealt from a deck (lines doc §5). */
+/** Her send-off after every reaction, dealt from a deck (lines doc §5); Tuesday's is always EVE_SENDOFF_TUE. */
 export const EVE_SENDOFFS: JLine[] = [
   L('smile', 'Go. Work hard. Or whatever it is you do.'),
   L('teasing', "Go on. Don't stay up too late."),
-  L('smile', "Go play. I'll be here."),
+  L('smile', "Go work. I'll be here."),
   L('smirk', 'Go. Save the spreadsheets.'),
   L('sleepy', 'Go. Come to bed at some point.'),
 ];
+/** The first evening says what he told her (#552): on Tuesday this card is the one played, its place in the deal kept for the others. */
+export const EVE_SENDOFF_TUE = EVE_SENDOFFS[3];
 
 /** Her sticky notes (lines doc §6; one a night, Tuesday to Sunday; first match wins, else the day's). She signs with " J"
  *  (the card draws it in its corner). day: by day of the week, 1 Tuesday to 6 Sunday (Thursday and Saturday have their own). */

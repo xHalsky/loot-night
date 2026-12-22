@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.397.0 (2026-12-22)
+
+**What Jessie knows** (Fixes #552). **Paweł decided (2026-12-22):** she knows he loves the game, but he has told her he is going to do some work. The new lines are the design chat's calls, for his review.
+Text only.
+- **The evenings:** six of his answers talk about the report, not a raid at eight, and "Go play. I'll be here." is "Go work. I'll be here." Tuesday's send-off is always "Go. Save the spreadsheets.": the
+  first evening says what he told her. The other nights are dealt as before.
+- **The lean-in** comes after she believed Excel, so it asks about the report: "Do you love me more than that report?", "Who's winning, you or the report?".
+- A good cuddle: "Okay, back to it. Love you." The lap sit: "Okay, nerd. Go play." The word lint's last lines about letting him play are gone from its list.
+- Unchanged: Monday's opener and first hour, a catch, the tease, the Raid night text, the Eclipse's drop beat, general talk about his game.
+- Not gameplay: the seeded sims are byte for byte the same.
+
 ## 0.396.0 (2026-12-22)
 
 **No line says what its speaker can't know, or what isn't true when it plays** (Fixes #551). **Paweł decided (2026-12-22):** the boys may mention her, but never know or comment on what she is doing,

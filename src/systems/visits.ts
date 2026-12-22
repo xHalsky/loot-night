@@ -442,7 +442,7 @@ export function cuddleDone(score: number | null) {
   v.t = 1.6;
   if (score === null) { v.result = 'refused'; addMood(T.CUDDLE_REFUSE_MOOD, 'pulledAway'); toast(`You pulled away for the game. ${moodTxt(T.CUDDLE_REFUSE_MOOD)}.`, '#ff8a80'); return; }
   if (score >= T.CUDDLE_PASS) {
-    v.result = 'cuddleGood'; addMood(T.CUDDLE_PASS_MOOD); toast(`Warm. "Okay, go play, I love you." ${moodTxt(T.CUDDLE_PASS_MOOD)}.`, '#ff9ab8'); sfx.kiss();
+    v.result = 'cuddleGood'; addMood(T.CUDDLE_PASS_MOOD); toast(`Warm. "Okay, back to it. Love you." ${moodTxt(T.CUDDLE_PASS_MOOD)}.`, '#ff9ab8'); sfx.kiss();
     addGoodwill(T.GOODWILL_CUDDLE, 'cuddle');
     addBuff({ name: 'Loved', dmg: T.ECHO_LOVED_DMG, speed: 0, crit: T.ECHO_LOVED_CRIT, t: 1, max: 1, icon: 'loved', fights: 1 });   // echo: life feeds the RPG
     toast(`Loved: party +${Math.round(T.ECHO_LOVED_DMG * 100)}% damage, +${T.ECHO_LOVED_CRIT}% crit for the next fight.`, '#ff9ab8');
