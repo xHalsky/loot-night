@@ -713,7 +713,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   // floating numbers and effects: the systems place them on the grid (core/arena.ts)
   const fxAge = (f: { t: number }) => (1 - f.t) / 1.2;   // a floater runs down from 1 at 1.2 a second (meters.ts)
   const bpre = bashes.filter(b => bashClock(b, nowMs).pre);   // B2 (#493): a Bash's numbers wait for its contact
-  const floaters = n.fx.filter(f => !bpre.some(b => [b, ...b.also].some(q => Math.abs(f.x - q.x) < 40) && fxAge(f) <= bashClock(b, nowMs).s + 0.05)).filter(f => !staggerSaid(f, wordsAt)).map(f => ({ text: f.text, x: f.x, y: f.y + numberShift(f, wordsAt), idx: colorIdx(f.color), big: f.text.endsWith('!') || /^-\d/.test(f.text) && bashes.some(b => Math.abs(f.x - b.x) < 12 && Math.abs(fxAge(f) - (nowMs - b.at) / 1000) < 0.08) }));
+  const floaters = n.fx.filter(f => !bpre.some(b => [b, ...b.also].some(q => Math.abs(f.x - q.x) < 40) && fxAge(f) <= bashClock(b, nowMs).s + 0.05)).filter(f => !saidByTag(f, wordsAt)).map(f => ({ text: f.text, x: f.x, y: f.y + numberShift(f, wordsAt), idx: colorIdx(f.color), big: f.text.endsWith('!') || /^-\d/.test(f.text) && bashes.some(b => Math.abs(f.x - b.x) < 12 && Math.abs(fxAge(f) - (nowMs - b.at) / 1000) < 0.08) }));
   const vfx = n.vfx.filter(v => !(v.kind === 'bash' && bashes.length)).map(v => ({ kind: v.kind, x: v.kind === 'chain' ? heroX(0) + 6 : v.x, y: v.kind === 'ward' ? 196 : v.y, x2: v.x2, y2: v.y2, k: v.t / v.dur, age: v.t, dur: v.dur, sd: Math.floor(v.seed * 100000), fy: ENEMY_SLOTS.find(sl => sl.x === v.x)?.y ?? FLOOR_Y }));   // #193: its age, seed and floor for the skills' own   // the Hook's chain follows the hooked hero
   const dim = fl ? Math.min(1, fl.t / 1.2) : 0;   // fallen (#234): the pillars fade, the crypt keeps them
   const loot = n.floorLoot.map(l => ({ id: l.entry.id, x: l.x, y: FLOOR_Y, r: rarOf(l.entry), name: l.entry.kind === 'item' && l.entry.item.asc ? '' : entryName(l.entry), age: l.t, idx: RARITY_IDX[rarOf(l.entry)] ?? 'stone', dim,
@@ -841,13 +841,17 @@ function bashTrack(nowMs: number) {
   }
   bashes = bashes.filter(b => (nowMs - b.at) / 1000 < T.BASH_FX.endSec);
 }
-// The words over an enemy (#559, Paweł 2026-12-22): STAGGERED is said once, by the tag that stays (the floating word only when two other tags
-// keep it out), and what flies up over an enemy, the damage number first, flies clear of its tags: above them, or, on a boss whose bar hangs
+// The words over an enemy (#559, #564, Paweł 2026-12-22): a mark (STAGGERED, CHILLED, JUDGED, TAUNTED) is said once, by the tag that stays (the
+// floating word only when two other tags keep it out), and what flies up over an enemy, the damage number first, flies clear of its tags: above them, or, on a boss whose bar hangs
 // high, under his bar. Settled the first time the number is drawn, so it never jumps. Drawn only.
 type Words = { x: number; num: number; bar: number; tags: string[]; wind: boolean };
 const shifts = new WeakMap<object, number>(), FLOAT_RISE = 25, FLOAT_H = 9, FLOAT_TOP = 62;   // num: where battle.ts starts his numbers (enemyNumY); px one rises in its life, its height, the highest it may start
 const over = (f: { x: number }, w: Words[]) => w.find(q => Math.abs(f.x - q.x) <= 7);
-const staggerSaid = (f: { x: number; text: string }, w: Words[]) => f.text === MARK_TAG.stagger[0] && !!over(f, w)?.tags.includes(MARK_TAG.stagger[0]);
+const MARK_WORDS = new Set(Object.values(MARK_TAG).map(([l]) => l)), tagSaid = new WeakMap<object, boolean>();
+function saidByTag(f: { x: number; text: string }, w: Words[]): boolean {   // settled the first time it would be drawn: a mark spent a moment later never brings its word back
+  if (!MARK_WORDS.has(f.text)) return false;
+  let d = tagSaid.get(f); if (d == null) tagSaid.set(f, d = !!over(f, w)?.tags.includes(f.text)); return d;
+}
 function numberShift(f: { x: number }, w: Words[]): number {   // everything over one enemy moves together, so SHIELD BROKEN! stays 10 px over the number
   let d = shifts.get(f); if (d != null) return d;
   const q = over(f, w); d = 0;

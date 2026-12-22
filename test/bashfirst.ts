@@ -19,6 +19,8 @@ import { ENEMY_BY_ID } from '../src/data/enemies';
 import { CARD_BY_ID } from '../src/data/cards';
 import { cardPool } from '../src/systems/picks';
 import { queueAbility } from '../src/systems/battle';
+import { floatText } from '../src/core/fx';
+import { ENEMY_SLOTS } from '../src/core/arena';
 import { layFallen } from '../src/systems/corpses';
 import { registerHooks } from 'node:module';
 
@@ -111,6 +113,12 @@ const { buildBattleView } = await import('../src/render/rpgView');
         if (v.floaters.some((f: any) => f.text === 'STAGGERED') === q.tags.some((l: any) => l[0] === 'STAGGERED')) bad.push(`${id}: STAGGERED twice or not at all`); }
       if (words !== (shield ? 2 : 1)) bad.push(`${id}: ${words} floaters`); }
     ok(!bad.length, `the number flies clear of the tags and the bar on every figure, STAGGERED once${bad.length ? ': ' + bad.slice(0, 8).join('; ') : ''}`); }
+  // #564: every mark's word is said once, by its tag; a mark spent while the word would still fly never brings it back; two other tags in the way: the word flies
+  { const bad: string[] = []; for (const [id, tag] of [['stagger', 'STAGGERED'], ['chill', 'CHILLED'], ['judged', 'JUDGED'], ['taunted', 'TAUNTED']]) for (const kept of [false, true]) {
+      const e = press(900); N().juice.length = 0; N().fx = []; e.stunned = 0; e.marks = { [id]: 5 } as any; e.shield = e.enraged = kept; clock += 60000; floatText(ENEMY_SLOTS[e.slot].x, ENEMY_SLOTS[e.slot].bar - 18, tag, '#fff');
+      const word = (t: number) => see(t).floaters.some((f: any) => f.text === tag), a = word(0), tagged = see(0).enemies[0].tags.some((l: any) => l[0] === tag); step(0.2); e.marks = {}; const b = word(0.2);
+      if (a === tagged || a !== kept || b !== kept) bad.push(`${tag}${kept ? ' behind two tags' : ''}: word ${a}, tag ${tagged}, after it is spent ${b}`); }
+    ok(!bad.length, `STAGGERED, CHILLED, JUDGED and TAUNTED are said once${bad.length ? ': ' + bad.join('; ') : ''}`); }
   { const e = press(900); e.defId = 'bat'; N().juice.length = 0; K().cd = [0, 0, 0, 0]; clock += 60000; buildBattleView(clock); queueAbility(S.g.heroes.indexOf(K()), 1); see(0); step(0.13);
     const v = see(0.13), d = v.party.find((m: any) => m.id === 'knight'); ok(d.dy < -30 && Math.abs((196 + d.dy - 31) - (202 - v.enemies[0].fly)) < 2, `a flyer: he leaps, the shield at its height (${-d.dy} px up)`);
     step(0.6); ok(!see(0.73).party.find((m: any) => m.id === 'knight').dy, 'and he is down again'); }
