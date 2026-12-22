@@ -33,4 +33,6 @@ export function caughtEnd(now: number): boolean {
   if (caughtT(now) < T.SCARE_SEC) return false;
   at = -1e9; return true;
 }
+/** The dev panel (#543): the screen goes, and the count it set back is the one to go up from. */
+export function caughtReset() { at = -1e9; seen = S.g.night?.catches ?? 0; }
 export const caughtShot = () => ({ rung, line });

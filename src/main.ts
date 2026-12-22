@@ -75,7 +75,7 @@ import { resultsView } from './render/resultsView';
 import { cuddleView, winToCuddle, CUD_WIN, cuddleFace, cuddleFaceWant, faceLog } from './render/herWinView';
 import { demandActive } from './systems/reallife';
 import { PLAN, PLAN_MIRROR } from './ui/plan';
-import { caughtTick, caughtT, caughtEnd, caughtShot } from './render/caughtView';
+import { caughtTick, caughtT, caughtEnd, caughtShot, caughtReset } from './render/caughtView';
 import { dogStroked, DOG_SPOTS } from './render/dogView';
 import { GRID_W, GRID_H, STAGE_K, gridScale } from './render/grid';
 import { atlasize } from './ui/domtext';
@@ -105,6 +105,7 @@ import { turnAnswer, townLocked, turnWindowUp, turnPress } from './systems/turn'
 import { lapSitAnswer, onLap } from './systems/lapsit';
 import { quipAnswer, startQuip } from './systems/asides';
 import { openPhoto, closePhoto, sendSelfie } from './systems/selfies';
+import { devHer, devHerTick, devVisit, devAct, devPhoto, devText, devNote, devMood, devGoodwill, devMorning } from './systems/devher';
 import { setLeanTurn } from './ui/leanTurn';
 import { leanMove, leanMoved, leanNotch, leanFocus, leanView, leanGainPx, setLeanGainPx } from './systems/lean';
 import { cuddlePointer, endCuddle } from './systems/cuddle';
@@ -681,6 +682,18 @@ const actions: Record<string, (arg: string) => void> = {
   dbgAsk: a => { const n = N(), ap = n.apt; if (n.visit.stage !== 'idle') return; ap.activity = a === 'wine' ? 'bath' : 'shower'; ap.room = 'bathroom'; ap.moving = 0; ap.asleep = false; ap.t = 60; ap.cued = false; startAsk(a as 'towel' | 'wine'); },
   dbgBath: () => { const ap = N().apt; ap.activity = 'bath'; ap.room = 'bathroom'; ap.moving = 0.5; ap.asleep = false; ap.t = 130; ap.cued = false; ap.ajar = true; ap.towelAsk = true; ap.wineAt = 110; },
   dbgSelfie: a => sendSelfie(a || undefined),   // her photo (#92)
+  // The Real life tab (#543, systems/devher.ts): each of her moments now, whatever the night
+  dbgHerVisit: a => { devVisit(a); caughtReset(); },
+  dbgHerSkip: () => { devHer.skip = !devHer.skip; dbgNow(); },
+  dbgHerAct: a => { const [id, i] = a.split(':'); devAct(id, Number(i)); caughtReset(); dbgNow(); },
+  dbgHerFree: () => { devHer.held = null; dbgNow(); },
+  dbgHerArm: a => { devHer.arm = devHer.arm === a ? '' : a as 'tell'; dbgNow(); },
+  dbgHerPhoto: a => devPhoto(a),
+  dbgHerText: a => devText(a),
+  dbgHerNote: a => devNote(Number(a)),
+  dbgHerMorning: a => devMorning(a),
+  dbgHerMood: a => devMood(Number(a)),
+  dbgHerGw: a => devGoodwill(Number(a)),
   dbgLapSit: () => { const n = N(); if (n.visit.stage !== 'idle') return; triggerVisitNow('chat'); n.visit.lapSit = true; },   // the lap sit (#86)
   dbgBedTease: () => { const n = N(); if (n.visit.stage !== 'idle') return; triggerVisitNow('tease'); n.visit.bed = true; n.visit.from = 'night'; n.apt.asleep = false; },   // come to bed (#89)
   hideCans: () => { hideCans(); },
@@ -2643,7 +2656,7 @@ function render() {
   if (!g.night || g.screen !== 'night') planOpen = false;
   drawPlanScreen();   // V9 (#74): the plan off the wall, drawn by the renderer
   drawCoachScreen();   // V11 (#76): the coach mark, the renderer's; never over the caught screen
-  drawDebug(performance.now());
+  devHerTick(); drawDebug(performance.now());
   drawCaughtScreen();   // V7 (#72)
   drawSmallPieces();   // V11 (#76): pause, How to hide, the microsleep, away from the PC, the Goblin Fuel inspect
   layersSync(performance.now());   // T6 (#285): which windows are up now, and since when (the Esc guard)

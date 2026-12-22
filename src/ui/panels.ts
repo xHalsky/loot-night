@@ -1,3 +1,4 @@
+import { devHer, DEV_VISITS, DEV_ACTS, DEV_PHOTOS, DEV_TEXTS, DEV_NOTES, DEV_MORNINGS } from '../systems/devher';
 import { EVE_ALL } from '../data/jessie';
 import { TRASH_TIP } from '../data/items';
 import { tipParts } from './tipText';
@@ -199,6 +200,9 @@ function soundGroups(): string {
   return out.join('');
 }
 
+/** Her evenings: tonight's, or any scene (Night and Real life tabs). */
+const eveSec = () => sec('Evening (J3)', `${btn('dbgEvening', 'Evening now', '-1', 'gold')}${EVE_ALL.map((sc, i) => btn('dbgEvening', sc.id === 'arc_sat' ? (i === 2 ? 'sat first' : 'sat Mia') : sc.id.replace(/^arc_/, ''), String(i))).join('')}`);
+
 export function debugParts(): { tabs: string; live: string; body: string } {
   const g = S.g, n = g.night, t = dbg.tab;
   const tabs = `<div class="dbgHead"><b>Dev tools</b><span class="dim">v${VERSION} · &#96; to close</span>${btn('dbgSide', dbg.right ? '⇤' : '⇥', '', 'icon')}</div>
@@ -210,7 +214,7 @@ export function debugParts(): { tabs: string; live: string; body: string } {
     body = (n ? sec('Speed', [1, 2, 4, 10].map(s => btn('dbgSpeed', `x${s}`, String(s), g.timeScale === s ? 'on' : '')).join(''))
       + sec('Play night (from 20:00)', ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, i) => btn('dbgDay', d, String(i), (g.day ?? 0) % 7 === i ? 'on' : '')).join(''))
       + sec('Time and meters', `${btn('dbgClock', 'Clock +1 h')}${btn('dbgDebt', 'Tired +20')}${btn('dbgMood', 'Her mood +20')}${btn('dbgFloor', 'End floor')}${launchT() >= 0 && launchT() < T.LAUNCH_SEC ? btn('dbgSkipLaunch', 'Skip the launch', '', 'gold') : ''}`)
-      + sec('Evening (J3)', `${btn('dbgEvening', 'Evening now', '-1', 'gold')}${EVE_ALL.map((sc, i) => btn('dbgEvening', sc.id === 'arc_sat' ? (i === 2 ? 'sat first' : 'sat Mia') : sc.id.replace(/^arc_/, ''), String(i))).join('')}`)
+      + eveSec()
       + sec('Stills', `${btn('dbgGaoler', 'Gaoler dies')}${btn('dbgBellringer', 'Bellringer dies')}${btn('dbgInquisitor', 'Inquisitor dies')}${btn('dbgFall', 'The Fall')}${btn('dbgCliff', 'Week-one map')}`) : '')
       + sec('Save', `${g.weekOne === 'ended' ? btn('dbgCarryOn', 'Carry on past the week-one stop') : ''}${btn('dbgWipe', dbg.wipeArmed > performance.now() ? 'Sure? Click again to wipe' : 'New player (wipe save)', '', 'danger')}`)
       + '<p class="dim">Wipes the progress save and the tutorial / chat banks, then reloads to the title, as a first-time player sees it. The playtest log is kept.</p>';
@@ -218,14 +222,25 @@ export function debugParts(): { tabs: string; live: string; body: string } {
     live = n ? `${dl('Real life', g.realLifeOff ? 'OFF (nobody home)' : 'on')}${dl('Her', `visit ${n.visit.stage} ${n.visit.t.toFixed(1)} s · next gap ${Math.max(0, T.REAL_LIFE_GAP_SEC - (n.threat - n.lastDemand)).toFixed(0)} s`)}
       ${dl('Phone', n.phoneScript.filter(x => !x.done).map(x => x.kind + ' ' + fmtClock(x.at)).join(', ') || 'done')}${n.friendsLeft ? dl('Boys left', String(n.friendsLeft)) : ''}` : '<div class="dim">No night running.</div>';
     body = n ? sec('Switch', btn('dbgLife', g.realLifeOff ? 'Real life: OFF' : 'Real life: on', '', g.realLifeOff ? 'gold' : '')
-        + btn('dbgNear', T.NEAR_SKIPS_FAR ? 'Near skips far: on' : 'Near skips far: OFF', '', T.NEAR_SKIPS_FAR ? '' : 'gold'))
+        + btn('dbgHerSkip', devHer.skip ? 'Her walk: skipped' : 'Her walk: as played', '', devHer.skip ? 'gold' : ''))
+      + '<p class="dim">Every button plays the real moment now, any night, and takes over whatever of hers is on. Nothing is used up for the save. Mood, Goodwill and catches count as usual.</p>'
+      + DEV_VISITS.map(([title, list]) => sec(title, list.map(([id, label]) => btn('dbgHerVisit', label, id)).join(''))).join('')
+      + sec('Watch her (hold your door)', btn('dbgHerArm', 'Next lean: she almost looks', 'tell', devHer.arm === 'tell' ? 'gold' : '') + btn('dbgHerArm', 'Next lean: she sees you', 'spot', devHer.arm === 'spot' ? 'gold' : '')
+        + (devHer.held ? btn('dbgHerFree', 'Let her go', '', 'gold') : '')
+        + DEV_ACTS.map(x => `<div class="acts"><span>${x.label}</span>${x.stages.map((st, i) => btn('dbgHerAct', st, `${x.id}:${i}`, devHer.held?.id === x.id && devHer.held.stage === i ? 'on' : '')).join('')}</div>`).join(''))
+      + '<p class="dim">She stays at that stage until Let her go or a visit.</p>'
+      + sec('Her photos', DEV_PHOTOS.map(([id, label]) => btn('dbgHerPhoto', label, id)).join('') + btn('dbgHerPhoto', 'All of them', 'all', 'gold'))
+      + '<p class="dim">Opens her chat on the phone: click the photo there.</p>'
+      + sec('Her texts', DEV_TEXTS.map(([id, label]) => btn('dbgHerText', label, id)).join(''))
+      + sec('Her note on the monitor', DEV_NOTES.map((x, i) => btn('dbgHerNote', esc(x.replace(/ J$/, '')), String(i), 'sfx')).join(''))
+      + eveSec() + sec('End the night on her morning', DEV_MORNINGS.map(([id, label]) => btn('dbgHerMorning', label, id)).join(''))
+      + sec('Her Mood and Goodwill', [['Mood: happy', 0], ['grumpy', 55], ['upset', 80]].map(([l, v]) => btn('dbgHerMood', String(l), String(v))).join('') + [0, 50, 100].map(v => btn('dbgHerGw', `Goodwill ${v}`, String(v))).join(''))
+      + sec('Asks from the bathroom', `${btn('dbgAsk', 'Towel', 'towel')}${btn('dbgAsk', 'Wine', 'wine')}`)
+      + sec('Phone and dog', `${btn('dbgMom', 'Mom')}${btn('dbgBoss', 'Boss')}${btn('dbgCall', 'Courier', 'courier')}${btn('dbgCall', 'Boys', 'friends')}${btn('dbgDog', 'Dog')}`)
+      + sec('Tuning', btn('dbgNear', T.NEAR_SKIPS_FAR ? 'Near skips far: on' : 'Near skips far: OFF', '', T.NEAR_SKIPS_FAR ? '' : 'gold'))
+      + '<p class="dim">Near skips far (H2): from the living room, the kitchen or the hallway her walk to your door has no far stage. OFF: every walk as from far (until a reload).</p>'
       + sec('Her reading time (V1)', [['HerReadBase', 'Base', 0, 4, 0.1], ['HerReadChar', 'Per character', 0, 0.15, 0.005], ['VisitStayMax', 'Stay at most', 2.5, 10, 0.25]].map(([id, nm, lo, hi, st]) => `<div>${nm} <input id="dbg${id}" type="range" min="${lo}" max="${hi}" step="${st}"> <span id="dbg${id}V"></span></div>`).join('') + '<p class="dim">A line of hers is on screen at least its typing + Base + Per character x its length; a pass or caught visit stays that long for her lines, at least VISIT_IN_SEC, at most Stay at most. tuning.ts HER_READ_BASE_SEC, HER_READ_PER_CHAR_SEC, VISIT_STAY_MAX_SEC; until a reload.</p>')
       + sec('Goblin Fuel rush (F2)', '<input id="dbgRushMult" type="range" min="1.25" max="2" step="0.05"> <span id="dbgRushMultV"></span><p class="dim">The party\'s attack speed in the rush. tuning.ts RUSH_ATTACK_MULT; until a reload.</p><label><input id="dbgRushBoss" type="checkbox"> The rush works in boss fights</label><p class="dim">Off: a boss fight pauses the rush and the crash. tuning.ts RUSH_ON_BOSSES; until a reload.</p>')
-      + '<p class="dim">Near skips far (H2): from the living room, the kitchen or the hallway her walk to your door has no far stage. OFF: every walk as from far (until a reload).</p>'
-      + sec('Her visits', `${btn('dbgVisit', 'Snack', 'snack')}${btn('dbgVisit', 'Chat', 'chat')}${btn('dbgVisit', 'Cuddle', 'cuddle')}${btn('dbgVisit', 'Tease', 'tease')}${btn('dbgBedTease', 'Come to bed')}${btn('dbgLapSit', 'Lap sit')}${btn('dbgLap', 'Lean in')}`)
-      + sec('Her asks', `${btn('dbgAsk', 'Towel', 'towel')}${btn('dbgAsk', 'Wine', 'wine')}${btn('dbgSelfie', 'Selfie')}`)
-      + sec('Phone', `${btn('dbgMom', 'Mom')}${btn('dbgBoss', 'Boss')}${btn('dbgCall', 'Courier', 'courier')}${btn('dbgCall', 'Boys', 'friends')}`)
-      + sec('Home', btn('dbgDog', 'Dog'))
       + (import.meta.env.DEV ? sec('Lean-in gain (#390, dev only)', '<input id="dbgLeanGain" type="range" step="10"> <span id="dbgLeanGainV"></span><p class="dim">Mouse CSS px for the whole lean. Bigger is slower. The number goes into tuning.ts (LEAN_GAIN_PX).</p>') : '')
       + (import.meta.env.DEV ? sec('Trick pour tiers (#399, dev only)', [0, 1, 2, 3].map(k => `<div>${['SIP', 'GULP', 'CHUG', 'GOBLIN'][k]} <input id="dbgTrick${k}" type="range" min="100" max="60000" step="100"> <span id="dbgTrick${k}V"></span></div>`).join('') + '<p class="dim">Points for each tier, live. The numbers go into tuning.ts (TRICK_TIERS).</p>') : '') : '';
   } else if (t === 'loot') {

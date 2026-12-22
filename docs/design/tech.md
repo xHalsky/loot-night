@@ -70,6 +70,9 @@ The claude.ai artifact stays the in-session preview.
 **Debug overlay** (the backtick key): live state, time scale, Real life on/off (#52: nobody home, no Tiredness, Noise, Mood or night
 clock), live pacing numbers (`systems/pacing.ts`), spawn buttons for visits, interrupts and drops, meter setters,
 the scale and Show grid, and the sound board.
+**Real life tab** (#543, `systems/devher.ts`): every visit of hers by outcome, every activity at every stage (she stays there until Let her go), every photo, text, note, evening
+and morning, on a button. Each plays the real moment through the game's own functions, on any night, its chance and her walk skipped, and takes over whatever of hers is on. It uses up
+nothing for the save (no photo marked sent, no fakeout spent); Mood, Goodwill and catches count. Rejected: a viewer of her pictures alone (it would show the art, not the moment).
 
 **The playtest log** (#275; `systems/plog.ts`, `systems/plogwatch.ts`; the events are `docs/design/balance-targets.md` section 3). Local
 only, nothing is sent: `localStorage` key `lootnight.log`, one JSON object per line, each with `n` (the night), `c` (the

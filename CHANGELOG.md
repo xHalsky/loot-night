@@ -3,6 +3,18 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.390.0 (2026-12-22)
+
+**The dev panel's Real life tab: every moment of hers on a button** (Fixes #543). **Paweł decided (2026-12-22 00:44):** all her visits, selfies and the rest, so he can test each without
+playing to it or waiting on chance. A test tool: no rule, number or tuning change; the seeded sims are byte for byte the same.
+- **Her visits:** 29 buttons by what you want to see (passed, let go, caught 1 to 3, heard you, saw you peeking, just looks, asides, chat, lap sit, lean in, snack, cans, tea, cuddle,
+  towel, wine, the teases, the fakeout, come to bed, the Eclipse's "Baby, wait."). Her walk to the door is skipped (a switch plays it).
+- **Watch her:** every activity at every stage; she stays there until "Let her go" or a visit. Two switches for the next lean: she almost looks, she sees you.
+- **Photos** (all eleven, one by one or all at once, her chat opened), **texts**, **notes**, **evenings**, **mornings**, her Mood and Goodwill.
+- Each button plays the real moment through the game's own functions and takes over whatever of hers is on. No photo or fakeout is used up for the save.
+- Every button works on Monday too, but for the cans (none before Tuesday: she brings the plate). The Eclipse's beat needs the dungeon.
+- New: `src/systems/devher.ts`, `test/devher.py`. Found, own Issue: #544 (the next tease after the fakeout starts with its picture).
+
 ## 0.389.0 (2026-12-22)
 
 **Her walk away after the drop beat** (Fixes #541). **Paweł decided (2026-12-22 00:28):** his second picture (an AI placeholder, it never ships), used as he sent it. The first one is not
