@@ -3,6 +3,18 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.391.0 (2026-12-22)
+
+**The front enemy is the one standing in front** (Fixes #545). **Paweł decided (2026-12-22 02:06):** fix it, with the numbers before and after. Bash, Dutch's and Hixx's own attacks and Frost's
+second choice took the first enemy in the pack's list. An Auditor rolled first leads the list from the back row, so they went past the enemy in front (floor 2: 26% of packs, floors 3
+to 11: 7 to 8% for Bash). Now: the front row first, then the row behind it, then the place at the back (`frontToBack`). Frost still goes for a healer first.
+- **Gameplay, before > after.** Only fights led by an Auditor change, and they get longer: Monday's floor 2, 10.1 > 14.4 s, won 100 > 95%; floor 8, 37.6 > 43.1 s, won 96 > 95% (300 fights each).
+- Full weeks, 12 seeds: good bot depth 9.13 > 8.80, stars 2.80 > 2.67, wipes 0.25 > 0.27; distracted bot depth 6.99 > 6.64, stars 2.69 > 2.80, wipes 0.70 > 0.87. Depth and wipes inside
+  the noise; the good bot's stars just outside it; the distracted bot's gold in hand at a night's end 2969 > 2162.
+- The bot that never uses a skill, 48 seeds: Monday wipes 3.46 > 3.73, depth 3.40 > 3.21; Tuesday wipes 2.65 > 3.10, depth 3.29 > 2.85 (Tuesday outside the noise).
+- Seeded sims (good and idle, seeds 1 to 3, a 3-night run): none byte for byte the same. Nothing was tuned.
+- Tests: `test/bashfirst.ts` checks 500 packs led by an Auditor; `test/ascendant.ts` no longer sorts its pack.
+
 ## 0.390.1 (2026-12-22)
 
 **Her next tease after "Made you look." opens on its own picture** (Fixes #544). The fakeout's flag stayed on the visit, so a second tease or come to bed the same night

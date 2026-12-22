@@ -168,7 +168,8 @@ what to do about it (#141; the tutorial teaches): "New: Penitent. Its Hook drags
 | Penitent | floor `LINE_BREAK_FROM` (6) | Hook (marching order below) | Drag the hooked hero back, or kill it during the 1 s wind-up |
 | Gravedigger | floor 6 | Shove (marching order below) | Drag the front hero back |
 
-Skill targeting: Bash goes for a winding-up boss, then a shield, then the front enemy; Frost goes for a
+Skill targeting: the front enemy is the one standing nearest: the front row first, then the row behind it, then the place at the back (`frontToBack`, #545;
+never the order the pack was rolled). Bash goes for a winding-up boss, then a shield, then the front enemy; Frost goes for a
 healer, then the front enemy; Backstab goes for the most wounded Staggered enemy, else the most wounded (its HP share),
 anywhere in the pack, a tie to the one furthest back (one still stepping in only if there's no other).
 

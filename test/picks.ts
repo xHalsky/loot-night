@@ -279,7 +279,7 @@ const alive = () => N().enemies.filter(e => e.hp > 0);
   const kn = heroById('knight')!, rg = heroById('rogue')!, mg = heroById('mage')!, pr = heroById('healer')!;
   const big = () => { fight(3); for (const e of N().enemies) { e.hp = e.maxHp = 99999; e.armor = 0; e.atb = -1e9; e.stunned = 0; e.enter = 0; e.marks = {}; } for (const h of S.g.heroes) { h.atb = -1e9; h.cd = h.cd.map(() => 99); h.strike = undefined; } N().tired = 0; };
   const swing = (h: typeof kn) => { h.atb = 100; updateBattle(1 / 600); h.atb = -1e9; };
-  const front = () => N().enemies.find(e => e.hp > 0)!;
+  const front = () => N().enemies.filter(e => e.hp > 0).sort((a, b) => a.slot - b.slot)[0];   // by where he stands (#545)
   // Measured Blows (RP10): Slash hits the two front enemies
   big(); swing(kn); const hit1 = N().enemies.filter(e => e.hp < e.maxHp).length; big(); give('measuredBlows'); swing(kn); const hit2 = N().enemies.filter(e => e.hp < e.maxHp).length;
   ok(hit1 === 1 && hit2 === 2, `Measured Blows: one Slash hits ${hit1} enemy without it, ${hit2} with it`);

@@ -462,7 +462,10 @@ function healHero(h: Hero, amount: number): number {
   return Math.max(0, Math.round(amount) - (h.hp - before));   // past full (run picks' Overflow)
 }
 
-function frontEnemy(): Enemy | undefined { return N().enemies.find(e => e.hp > 0); }
+/** The living enemies, front to back by where they stand: the front row, the back row, the place behind them (#545). The list itself is in
+ *  the order the pack was rolled: a caster rolled first leads it from the back. */
+const frontToBack = (): Enemy[] => N().enemies.filter(e => e.hp > 0).sort((p, q) => p.slot - q.slot);
+function frontEnemy(): Enemy | undefined { return frontToBack()[0]; }
 // ---- run picks' helpers (docs/design/run-picks.md)
 const firedHit: Record<number, number> = {};
 /** A hero standing. */
@@ -491,9 +494,9 @@ function picksOnKill(e: Enemy) {
   if (cardOn('tally') && rpKills() % T.RP_TALLY_EVERY === 0) { const x = (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x; rollBattleDrops(n.floor, { count: 1, minRare: true, at: [x] }); }
 }
 /** Bash goes for a winding-up boss, then a shield, then the front enemy. */
-export function bashTarget(): Enemy | undefined { const a = N().enemies.filter(e => e.hp > 0); return a.find(e => (e.wind ?? 0) > 0) ?? a.find(e => e.shield) ?? a[0]; }
+export function bashTarget(): Enemy | undefined { const a = frontToBack(); return a.find(e => (e.wind ?? 0) > 0) ?? a.find(e => e.shield) ?? a[0]; }
 /** Frost goes for a healer first (focus the healer), then the front enemy. */
-export function frostTarget(): Enemy | undefined { const a = N().enemies.filter(e => e.hp > 0); return a.find(e => roleOf(e) === 'healer') ?? a[0]; }
+export function frostTarget(): Enemy | undefined { const a = frontToBack(); return a.find(e => roleOf(e) === 'healer') ?? a[0]; }
 function weakestEnemy(): Enemy | undefined { return [...N().enemies].filter(e => e.hp > 0).sort((a, b) => a.hp - b.hp)[0]; }
 /** Backstab's target (#228): the most wounded Staggered enemy, else the most wounded (HP share), anywhere in the pack;
  *  a tie goes to the one furthest back. One still stepping in only if there's no other. (A player's mark would come

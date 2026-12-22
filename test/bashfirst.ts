@@ -7,10 +7,10 @@ import { readFileSync } from 'node:fs';
 const store: Record<string, string> = {};
 (globalThis as any).localStorage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; }, removeItem: (k: string) => { delete store[k]; } };
 (globalThis as any).performance ??= { now: () => Date.now() };
-import { S, initialState } from '../src/core/state';
+import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { ensureParty, heroById } from '../src/systems/positions';
-import { abilityUnlocked, smashAnswer, meetLine } from '../src/systems/battle';
+import { abilityUnlocked, smashAnswer, meetLine, spawnBattle, bashTarget, frostTarget } from '../src/systems/battle';
 import { buyNode, nodeState, nodeCost, owns, autocastBought, autocastOn } from '../src/systems/tree';
 import { load, save } from '../src/systems/save';
 import { ABILITIES, HOTKEYS } from '../src/data/heroes';
@@ -70,6 +70,14 @@ save(); const again = JSON.parse(store['lootnight.save.v3']);
 const keep = Object.keys(old).filter(k => k !== 'heroes');
 ok(keep.every(k => JSON.stringify(again[k]) === JSON.stringify(old[k])), `every other field saves back the same (${keep.length} fields)`);
 ok(again.heroes.length === old.heroes.length && again.heroes.every((h: any, i: number) => JSON.stringify(h.gear) === JSON.stringify(old.heroes[i].gear) && h.level === old.heroes[i].level && h.xp === old.heroes[i].xp), 'the heroes\' gear, levels and XP the same');
+
+// #545: the front enemy is the one standing nearest, whatever the order the pack was rolled in (an Auditor rolled first leads the list from the back)
+{ S.g = initialState(); S.g.day = 6; startNight(); ensureParty(); let led = 0, wrong = 0, frost = 0;
+  for (let i = 0; i < 3000; i++) { const fl = 2 + i % 7; N().floor = fl; spawnBattle(fl, false, false); const n = N(), shield = n.enemies.some(e => e.shield); if (n.enemies[0].slot !== 5) continue; led++;
+    if (!shield && bashTarget()!.slot !== 0) wrong++; if (ENEMY_BY_ID[frostTarget()!.defId].role === 'healer') frost++;
+    const front = n.enemies.find(e => e.slot === 0)!; front.hp = 0; if (!shield && bashTarget()!.slot !== 1) wrong++; }
+  ok(led > 100 && wrong === 0, `Bash hits the front enemy, then the next in the front row (${led} packs led by an Auditor, ${wrong} wrong)`);
+  ok(frost === led, 'Frost still goes for the healer first'); }
 
 console.log(fail ? `${fail} failed` : 'PASS');
 process.exit(fail ? 1 : 0);
