@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.395.0 (2026-12-22)
+
+**More Eclipse lines for the town's strangers, Wednesday to Sunday** (Fixes #549; amends #547). Text only; the design chat's lines, for Paweł's review.
+- Wednesday 21 lines, Thursday 23, Friday 27, Saturday 31 (they had 9 or 10). Six older ones are shorter, to fit 26 characters.
+- Sunday before 21:30: 16 lines and a count of the time by the half hour ("2 hours", "1 hour", "30 min. get ready"). From 21:30 seven more, from 00:00 four more.
+- No event line comes twice in 15 minutes of town, Wednesday to Saturday. During the Eclipse one comes again after about 2 minutes, as its own 45 s rule allows.
+- **Correction to 0.394.0:** its turn counts came from a test crowd that stood still and fell silent after 8 minutes. With a walking crowd (`test/scripts/eventlines.ts`) the chat has about 9 turns
+  a minute; Monday's and Tuesday's share (1 in 8) and "none twice in 15 minutes" hold.
+- Not gameplay: the seeded sims are byte for byte the same.
+
 ## 0.394.0 (2026-12-22)
 
 **The town's strangers have more to say about the moon** (Fixes #548). **Paweł decided (2026-12-22 16:20):** more event lines on Monday and Tuesday, so the same ones don't come over and over.

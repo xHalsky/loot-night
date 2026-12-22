@@ -100,6 +100,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/ecl_beat.py # the drop beat in Chrome at x2 and x3: a real Space and a real mouse, the three outcomes, the event picture and its one click, the two stems on one clock (test/shots/ecl/)
     python3 tools/art/eclipse_pass.py <folder>  # the Eclipse's six AI pictures: four doorway sprites on one origin, her walk away, the event picture's 32 colours
     npx tsx test/eclipsedress.ts     # the dressing and the week's teasers (E5, E6): the login plate's stages, the moon, the boys' exchange a night, their screenshots kept and unread, the strangers' lines by night, the game's dice untouched
+    npx tsx test/scripts/eventlines.ts [seeds]  # the strangers' Eclipse lines (#549) with a walking crowd: minutes of town till one comes again, till all are said, their share, by night and Sunday window
     python3 test/scripts/ecl_tease.py [2 3] [--only=chat,plate,moon,app,note]  # the teasers in Chrome (E6, #547): each night's chat, its screenshot opened by a real click and shut by Esc, the plate, the seven moons, the phone's gold dot, Saturday's note; stills test/shots/tease/
     python3 test/scripts/ecl_dress.py  # the dressing in Chrome at x2 and x3: the login Monday, Saturday, Sunday and week two, the loading, the town on Saturday and Sunday, a real click on the altar (test/shots/ecl/)
     npx tsx test/tree.ts             # skill trees: costs, pairs, the ultimate's 6, respec, autocast, rules and stats

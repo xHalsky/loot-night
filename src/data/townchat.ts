@@ -71,10 +71,14 @@ const G: Where[] = ['gate'], GS: Where[] = ['gate', 'square'], ANY: Where[] = ['
 
 /** Sunday's own, once the Eclipse has begun (E5, #538): anyone may say them. */
 export const ECLIPSE_LINES = ['anyone got an ascendant yet??', 'LFG eclipse', 'the moon looks wrong tonight', 'dont wipe. DONT WIPE', 'first time seeing the town like this'];
+/** ...until totality only (#549). */
+export const ECLIPSE_FIRST = [
+  'it started. go go go', 'wiped. going back down', 'look at the moon', 'no ascendant yet. back in', 'LF1M, eclipse floor run', 'brb, snacks before 00:00',
+  'what happens at midnight'];   // 21:30 to 00:00
 /** ...and from totality: `TOTALITY` only while it lasts. */
 export const TOTALITY_LINE = 'TOTALITY';
-export const ECLIPSE_LATE = ['gz to whoever got the staff', 'my screen is so white rn'];
-/** Week one before it (E6, #547), by night: never about her, never how to play. Outside the pool's own lint (they may say lol and screen) and longer than its 26 characters: one a turn, never in a thread. */
+export const ECLIPSE_LATE = ['gz to whoever got the staff', 'my screen is so white rn', "it's here. it's HERE", 'gz all. that light', 'got it. GOT IT', 'still no reliquary'];   // four more in #549
+/** Week one before it (E6, #547), by night: never about her, never how to play. Outside the pool's own lint (the event is tonight's); one a turn, never in a thread. */
 export const TEASE_EARLY = [
   "moon's bugged again", 'did the moon shrink?', 'patch notes when', 'devs are teasing something', 'is the moon broken for you', 'look up. is that normal?',
   'who fixes the sky here', 'relogged. still looks off', "new drivers. moon's worse", 'reported the moon. twice.', 'ticket 3 about the moon',
@@ -82,11 +86,19 @@ export const TEASE_EARLY = [
   'WTS moon screenshot, 5g', 'no patch notes. why', 'is this the new patch?', 'moon was round last week'];   // Monday, Tuesday (E6; 16 more in #548, at most 26 characters)
 export const TEASE_FIVE = [
   "what's the 5 on login", '5 what. 5 days?', 'login screen changed', "moon's worse than monday", 'not a bug. I was wrong', "they won't say what 5 is"];   // Tuesday only: the login's plate shows a 5
-export const TEASE_MID = ["eclipse sunday who's in", 'LFG eclipse sunday', 'WTB anything. saving gold for sunday', 'is ascendant real or fake', 'that screenshot looked fake tbh', 'tier above legendary lol ok',
-  'taking sunday off work', "my guild's camping the square sunday", 'calling the sword. CALLING IT'];   // Wednesday to Saturday
-export const TEASE_LANTERNS = "they're hanging lanterns already";   // from Friday
-export const TEASE_HOURS = '2 hours';   // Sunday, in the first half hour only
-export const TEASE_SUNDAY = ['eclipse soon. hydrate', "who's here for the eclipse o/"];   // Sunday before it starts
+export const TEASE_MID = [
+  "eclipse sunday who's in", 'LFG eclipse sunday', 'WTS all. need gold sunday', 'is ascendant real or fake', 'screenshot looks fake tbh', 'tier above legendary. ok',
+  'taking sunday off work', 'guild camps square sunday', 'calling the sword. MINE', 'LFG sunday, no newbies', 'LF healer for sunday. pls', 'is sunday server time',
+  'sunday group, 1 of 10', 'so it was never a bug', 'I reported that moon', 'repairing now for sunday', 'is the eclipse free', 'what do I wear to eclipse',
+  'sunday roster is full', 'skipping a wedding sunday', 'which floor is eclipse on'];   // Wednesday to Saturday (12 more in #549)
+export const TEASE_THU = ['is the sword two handed', 'WTB ascendant, 500g'];   // from Thursday: the boys have shown the sword
+export const TEASE_FRI = ['lanterns going up already', "what's under the cloth", 'who pays for the lanterns', 'got my spot by the altar'];   // from Friday: the square is half dressed
+export const TEASE_SAT = ['one more night', 'sleeping early for this', 'last repairs before sunday', "it's tomorrow. TOMORROW"];   // Saturday only
+export const TEASE_CLOCK: [from: number, to: number, line: string][] = [[0, 1230, '2 hours'], [1230, 1260, '1 hour'], [1260, 1290, '30 min. get ready']];   // Sunday, by the clock: to 20:30, to 21:00, to 21:30
+export const TEASE_SUNDAY = [
+  'eclipse soon. hydrate', "who's here for the eclipse o/", "tonight's the night", 'LFG eclipse, tonight', 'LF1M eclipse, need tank', 'logged in early for this',
+  "everyone's in the square", 'server better hold', 'eclipse group full, sorry', 'first eclipse. nervous', 'repaired, potted, ready', "moon's almost gone",
+  "who's staying till 1?", 'WTB potions. NOW.', 'do we wait in town?', 'cancelled plans for this'];   // Sunday before it starts (14 more in #549)
 /** The single lines (about 150): by category, the persona's own beside the ones anyone may say. */
 export const SINGLES: Line[] = [
   // ---- party forming, ready checks (the gate)

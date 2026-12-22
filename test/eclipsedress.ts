@@ -9,9 +9,10 @@ import { boysLog, boysPush, boysRead, boysUnread } from '../src/systems/messages
 import { openShot, closePhoto, isShot } from '../src/systems/selfies';
 import { launchEvent, townMoon, shotData } from '../src/render/eclipseView';
 import { FIRST_CHAT, NIGHT_CHAT, TEASE, SHOTS, replayChat } from '../src/data/voice';
-import { ECLIPSE_LINES, ECLIPSE_LATE, TOTALITY_LINE, TEASE_EARLY, TEASE_FIVE, TEASE_MID, TEASE_LANTERNS, TEASE_HOURS, TEASE_SUNDAY, NAMES } from '../src/data/townchat';
-import { state, tick, townChatReset, eventLines, type Head } from '../src/systems/townchat';
-import { townReset } from '../src/ui/prefs';
+import { ECLIPSE_LINES, ECLIPSE_FIRST, ECLIPSE_LATE, TOTALITY_LINE, TEASE_EARLY, TEASE_FIVE, TEASE_MID, TEASE_THU, TEASE_FRI, TEASE_SAT, TEASE_CLOCK, TEASE_SUNDAY, SINGLES } from '../src/data/townchat';
+import { eventLines } from '../src/systems/townchat';
+import { walk } from './scripts/townwalk';
+import { lineFails } from '../tools/townchat-check/check';
 let bad = 0; const ok = (c: boolean, w: string) => { console.log((c ? 'ok   ' : 'FAIL ') + w); if (!c) bad++; };
 const on = (day: number, keep = false) => { if (!keep) S.g = initialState(); S.g.day = day; startNight(); if (!keep) { S.g.voice = null; S.g.howto = false; } S.g.screen = 'night'; };
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -51,12 +52,11 @@ ok(th.length === T.BOYS_THREAD_MAX && th.filter(l => l.s === 'photo').length ===
 on(2, true); chatDown(); th = S.g.boysThread!; ok(th.filter(l => l.text === 'shot_teaser').length === 1 && th.filter(l => /its official/.test(l.text)).length === 1 && boysUnread() === 0, 'a replayed night sends it again: one of each, still read');
 
 // the strangers
-const heads = (): Head[] => NAMES.filter(x => !x.portal).slice(0, 12).map((m, k) => ({ p: m as never, x: 20 + k * 25, y: 100, vis: true, steps: false, until: 99, place: k < 4 ? 'gate' : 'square' }));
-const EV = new Set([...ECLIPSE_LINES, ...ECLIPSE_LATE, TOTALITY_LINE, ...TEASE_EARLY, ...TEASE_FIVE, ...TEASE_MID, TEASE_LANTERNS, TEASE_HOURS, ...TEASE_SUNDAY]);
-const talk = (day: number, clock: number, secs = 600) => {
-  on(day); N().clock = clock; townReset(77 + day); townChatReset(); const hs = heads(), r = Math.random; let calls = 0; Math.random = () => { calls++; return r(); };
-  for (let t = 0; t < secs; t += 0.1) tick(t, hs, () => true, false, { names: {} }); Math.random = r;
-  const lines = state.log.map(c => c.line); return { lines, ev: lines.filter(l => EV.has(l)), calls };
+const HOURS = TEASE_CLOCK.map(c => c[2]), POOL = [...ECLIPSE_LINES, ...ECLIPSE_FIRST, ...ECLIPSE_LATE, TOTALITY_LINE, ...TEASE_EARLY, ...TEASE_FIVE, ...TEASE_MID, ...TEASE_THU, ...TEASE_FRI, ...TEASE_SAT, ...HOURS, ...TEASE_SUNDAY], EV = new Set(POOL);
+const talk = (day: number, clock: number, secs = 600) => {   // a walking crowd (test/scripts/townwalk.ts): one that stands still falls silent after 8 minutes
+  on(day); N().clock = clock; const r = Math.random; let calls = 0; Math.random = () => { calls++; return r(); };
+  const lines = walk(77 + day, secs).map(x => x.line); Math.random = r;
+  return { lines, ev: lines.filter(l => EV.has(l)), calls };
 };
 const H20 = 20 * 60, W = [0, 1, 2, 3, 4, 5].map(d => talk(d, H20 + 30));
 const share = (w: { ev: string[]; lines: string[] }) => w.ev.length / w.lines.length;
@@ -64,13 +64,24 @@ ok(W[0].ev.every(l => TEASE_EARLY.includes(l)) && W[1].ev.every(l => TEASE_EARLY
 ok(TEASE_EARLY.length === 20 && TEASE_FIVE.length === 6 && [...TEASE_EARLY, ...TEASE_FIVE].every(l => l.length <= 26), '20 lines on Monday, 26 on Tuesday, 26 characters at most (#548)');
 const long = [0, 1].map(d => talk(d, H20 + 30, 900));   // fifteen minutes in town without a break: they don't run out
 ok(long.every(w => share(w) > 0.06 && share(w) < 0.2 && new Set(w.ev).size === w.ev.length), `their share holds for 15 minutes, none twice (${long.map(w => `${w.ev.length} of ${w.lines.length}`).join(', ')})`);
-ok(W.slice(2).every(w => w.ev.length >= 5 && w.ev.every(l => TEASE_MID.includes(l) || l === TEASE_LANTERNS)) && !W[2].ev.includes(TEASE_LANTERNS) && !W[3].ev.includes(TEASE_LANTERNS), `Wednesday to Saturday: ${W.slice(2).map(w => w.ev.length).join(', ')}; the lanterns from Friday`);
+const pools = [2, 3, 4, 5].map(d => { on(d); return eventLines()!.lines; });
+ok(pools.map(p => p.length).join() === '21,23,27,31' && !pools[0].some(l => TEASE_THU.includes(l)) && !pools[1].some(l => TEASE_FRI.includes(l)) && !pools[2].some(l => TEASE_SAT.includes(l)), 'Wednesday to Saturday: 21, 23, 27 and 31 lines, each from its night (#549)');
+ok(W.slice(2).every((w, i) => w.ev.length >= 5 && w.ev.every(l => pools[i].includes(l))), `Wednesday to Saturday: only their night's (${W.slice(2).map(w => w.ev.length).join(', ')} in 10 minutes)`);
+const long4 = [2, 3, 4, 5].map(d => talk(d, H20 + 30, 900)); ok(long4.every(w => new Set(w.ev).size === w.ev.length && share(w) > 0.1), `...and none twice in 15 minutes (${long4.map(w => `${w.ev.length} of ${w.lines.length}`).join(', ')})`);
 ok(W.every(w => new Set(w.ev).size === w.ev.length), 'none twice in those 10 minutes');
 const s0 = talk(6, H20 + 5), s1 = talk(6, H20 + 50), s2 = talk(6, T.ECL_FROM + 5), s3 = talk(6, T.ECL_TOTAL + 5, 1200), wk2 = talk(13, H20);
-ok(s0.ev.every(l => l === TEASE_HOURS || TEASE_SUNDAY.includes(l)) && s0.ev.includes(TEASE_HOURS) && !s1.ev.includes(TEASE_HOURS) && s1.ev.length > 0, 'Sunday before it: they count the time; "2 hours" in the first half hour only');
-ok(s2.ev.every(l => ECLIPSE_LINES.includes(l)) && ECLIPSE_LINES.every(l => s2.ev.includes(l)) && s2.ev.length < s2.lines.length * 0.5, `from 21:30: all five of its own, ${s2.ev.length} of ${s2.lines.length} turns`);
+const at = (c: number) => { on(6); N().clock = c; return eventLines()!.lines.filter(l => HOURS.includes(l)).join(); };
+ok(s0.ev.length > 0 && [...s0.ev, ...s1.ev].every(l => HOURS.includes(l) || TEASE_SUNDAY.includes(l)) && [1200, 1229, 1230, 1259, 1260, 1289, 1290].map(at).join('|') === '2 hours|2 hours|1 hour|1 hour|30 min. get ready|30 min. get ready|', 'Sunday before it: they count the time, each count in its own half hour');
+ok(s2.ev.every(l => ECLIPSE_LINES.includes(l) || ECLIPSE_FIRST.includes(l)) && s2.ev.length < s2.lines.length * 0.5 && !s3.ev.some(l => ECLIPSE_FIRST.includes(l)), `from 21:30: its own twelve, ${s2.ev.length} of ${s2.lines.length} turns; "it started" not after 00:00`);
 ok([TOTALITY_LINE, ...ECLIPSE_LATE].every(l => s3.ev.includes(l) && !s2.ev.includes(l)), 'TOTALITY and what comes of it: from totality');
-ok(wk2.ev.length === 0 && eventLines() === null, 'week two: none');
+on(13); ok(wk2.ev.length === 0 && eventLines() === null, 'week two: none');
 ok([...W, s0, s1, s2, s3].every(w => w.calls === 0), "the game's own dice never touched");
 ok([...EV].every(l => !/jessie|girlfriend|gf\b|wife|space|click|press|\bhold /i.test(l) && !/[\u2013\u2014]/.test(l)), 'never about her, never how to play');
+// the pool's own checks on the event's lines (#549): 26 characters, no banned term, no dash, no doubles. The known ones, as written by Paweł's specs and reported, not rewritten:
+const KNOWN = ['anyone got an ascendant yet??', 'the moon looks wrong tonight', 'first time seeing the town like this', 'gz to whoever got the staff', "who's here for the eclipse o/",   // over 26 (E5, E6)
+  'my screen is so white rn', 'login screen changed', 'one more night', "tonight's the night", 'LFG eclipse, tonight'];   // screen, night, tonight: words the everyday pool keeps out
+const fails = POOL.filter(l => lineFails({ text: l, where: ['any'], id: l } as never).length);
+if (process.argv[2] === 'lint') for (const l of fails) console.log('     ', lineFails({ text: l, where: ['any'], id: l } as never).join('; '), `(${l.length})`);
+ok(fails.length === KNOWN.length && fails.every(l => KNOWN.includes(l)), `every event line passes the pool's length and word checks but the ${KNOWN.length} known: ${fails.filter(l => !KNOWN.includes(l)).join(' | ')}`);
+ok(new Set(POOL.map(l => l.toLowerCase())).size === POOL.length && !SINGLES.some(l => EV.has(l.text)), 'no event line twice, none in the everyday pool');
 console.log(bad ? 'FAILED' : 'PASS'); process.exit(bad ? 1 : 0);

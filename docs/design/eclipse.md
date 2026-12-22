@@ -1,6 +1,6 @@
 # The Eclipse (Sunday's event) and the Ascendant weapon
 
-Spec: `claude/loot-night-eclipse.md` (design chat, 2026-12-21; `claude/loot-night-decisions.md` wins over it). Issues #534 to #538, #547. The
+Spec: `claude/loot-night-eclipse.md` (design chat, 2026-12-21; `claude/loot-night-decisions.md` wins over it). Issues #534 to #538, #547 to #549. The
 Ascendant tier itself is `loot.md`. Everything is code-drawn placeholder but Paweł's four AI test pictures of her (never shipped).
 
 ## Now
@@ -50,7 +50,8 @@ first walk with no door or loot in the way; the floor's own fights wait behind h
 - The town on Sunday: built into the diorama's cached layer under its own key, with depth (`eclTownItems`, `eclDrape`): banners, lantern strings, the draped saint, the altar at
   (79.5, 79.5). On top each frame: the eaten moon, the flame. More than half of the crowd's strolls end round the altar.
 - The altar answers only with a Reliquary banked (`relicOpen`); else its tooltip.
-- Words: `ECLIPSE_LINES` in the town chat from 21:30 (`TOWNCHAT_ECL_P` of the turns); from totality also `TOTALITY` (only while it lasts) and `ECLIPSE_LATE`.
+- Words: the town chat's own from 21:30 (`TOWNCHAT_ECL_P` of the turns, each at most once in `TOWNCHAT_ECL_REPEAT_SEC`): `ECLIPSE_LINES` all night, `ECLIPSE_FIRST` until
+  totality, `ECLIPSE_LATE` after it, `TOTALITY` only while it lasts. Twelve in each window, so one comes again after about 2 minutes of town.
 
 **The teasers, Monday to Saturday (E6, #547)**, week one only; a replayed night shows its night's:
 - **The boys at 20:00** (`TEASE` in `data/voice.ts`): one exchange a night, first in the chat, in the place of one usual bubble; Monday's is a hint inside the first chat, at the login.
@@ -61,8 +62,9 @@ first walk with no door or loot in the way; the floor's own fights wait behind h
   Not opened: unread, the phone's gold dot. Let's go asks later while one is unopened (`LETSGO_SHOT_SEC`), since its dim would put it out of reach.
 - **The login's plate** grows (`launchEvent().stage`): Monday none; Tuesday the moon and 5; Wednesday and Thursday THE ECLIPSE too; Friday and Saturday all of it. Its moon is tonight's.
 - **The town's moon** is eaten from the right, a bite more each night (`ECL_MOON`), baked into the diorama's layer under its own key; Sunday it is the eclipse's own.
-- **The strangers** (`eventLines` in `systems/townchat.ts`, `TEASE_*` in `data/townchat.ts`): `TOWNCHAT_TEASE_P` of the turns by night, under the pool's own no-repeat. Monday 20 lines, Tuesday 26 (six about
-  the login's 5; #548), enough for 15 minutes in town with none twice.
+- **The strangers** (`eventLines` in `systems/townchat.ts`, `TEASE_*` in `data/townchat.ts`): `TOWNCHAT_TEASE_P` of the turns by night, under the pool's own no-repeat:
+  none twice in 15 minutes of town. Monday 20 lines, Tuesday 26 (six about the login's 5), Wednesday 21, Thursday 23, Friday 27, Saturday 31, Sunday 17 and a count of the time by the
+  half hour (`TEASE_CLOCK`). A long stay says them all: in about 10 minutes on Wednesday, 15 on Saturday, 4 on Sunday; then the everyday chat (`test/scripts/eventlines.ts`).
 - **Her note on Saturday:** "Tomorrow is ours. ♥" (`EVE_NOTES.eclipseEve`), whatever else would come. The head face has no ♥, so the card draws the dialogue's pixel heart.
 
 ## Decisions
