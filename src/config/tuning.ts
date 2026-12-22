@@ -219,6 +219,8 @@ export const T = {
   LEAN_OUT_SEC: 0.3,              // letting go: back to the desk about twice as fast as the turn in (view only)
   LEAN_OPEN_SEC: 0.3,             // the slit opens from shut to the dragged width (view only)
   LEAN_HALL_U: 0.38,              // stop 2: straight down the hallway, the bathroom door ahead
+  LEAN_AIM: { yoga: 0.55, tv: 0.73, tea: 0.1, mask: 0.39, maskMirror: 0.84, bath: 0.4 } as Record<string, number>,   // where that is: she is in a 64 px slit there, in every pose (test/leansee.py)
+  LEAN_SEE_PX: 40,                // her pixels in the slit before he sees her: only then can she notice him
   LEAN_DRIFT_SEC: 0.5,            // then his head drifts on its own to where she is, eased; any mouse move takes over
   LEAN_GAIN_PX: 400,              // mouse px (CSS) for the whole lean, 0 to 1 (0.274.0, #390: was 250; the dev panel's slider sets it live, 200 to 800)
   LEAN_GAIN_RANGE: [200, 800],    // the dev slider's range

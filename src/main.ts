@@ -109,7 +109,7 @@ import { shotData } from './render/eclipseView';
 import { SHOTS } from './data/voice';
 import { devHer, devHerTick, devVisit, devAct, devPhoto, devText, devNote, devMood, devGoodwill, devMorning } from './systems/devher';
 import { setLeanTurn } from './ui/leanTurn';
-import { leanMove, leanMoved, leanNotch, leanFocus, leanView, leanGainPx, setLeanGainPx } from './systems/lean';
+import { leanMove, leanMoved, leanSee, leanNotch, leanFocus, leanView, leanGainPx, setLeanGainPx } from './systems/lean';
 import { cuddlePointer, endCuddle } from './systems/cuddle';
 import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
@@ -1756,7 +1756,7 @@ function drawSmallPieces() {
   if (rs === 'lean') rsSmallCanvas.style.cursor = 'none'; else if (rsSmallCanvas.style.cursor === 'none') rsSmallCanvas.style.cursor = '';   // leaning, the pointer is his head (only then: the hover's pointer stays)
   if (!rs) { rsSmallHits = []; return; }
   if (rs !== 'turn' && now - rsSmallAt < 33) return; rsSmallAt = now;
-  if (rs === 'lean') { const lv = leanView(t); leanLastView = lv; rsSmallCtx.drawImage(PK.lean({ ...lv, art: leanArt(lv.act), refl: leanRefl(lv.act), pano: leanPano(), hint: leanHintOn(), hand: stillImage('lean_hand') }), 0, 0); rsSmallHits = []; return; }
+  if (rs === 'lean') { const lv = leanView(t); leanLastView = lv; rsSmallCtx.drawImage(PK.lean({ ...lv, art: leanArt(lv.act), refl: leanRefl(lv.act), pano: leanPano(), hint: leanHintOn(), hand: stillImage('lean_hand'), seePx: T.LEAN_SEE_PX }), 0, 0); leanSee(PK.leanSeen()); rsSmallHits = []; return; }
   if (rs === 'turn') { drawLeanTurn(t); rsSmallHits = []; return; }
   const bg = now - rsSmallBg > 250 ? rsCanvas : null; if (bg) rsSmallBg = now;
   const what = p?.id === 'charge' ? 'Charging your phone' : p?.id === 'towel' ? 'Bringing her a towel' : p?.id === 'wine' ? 'Bringing her wine' : 'Away from the PC';   // the away card says why (V13)
@@ -2570,6 +2570,7 @@ function modalsNow(): string[] {
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.doorSprite = doorSpriteNow;
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.daydream = () => { const d = daydreamNow(); return d && { cx: d.cx, cy: d.cy, r: d.r, fog: d.fog }; };   // the shower daydream's picture (0.243.0), for the tests
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.leanHer = () => PK.leanHer();
+(window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.leanSeen = () => PK.leanSeen();
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.leanPano = () => leanPano();   // the lean's painting (0.263.0), for the tests   // her lean sprite in the last frame (0.239.0)   // her doorway sprite this frame (0.238.0), for the tests
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tp: { start: tpStart, finish: tpFinish, step: updateTownPortal, view: tpView, locked: tpLocked }, waits: { log: waitLog, frozen: rpgFrozen },
   tut: { blocked: tutorialBlocked, clear: tutClear, target: (id: string, arg = '') => tutTargetOn(id, arg), targetRect: (key: string, arg = '') => tutRect(key, arg), hint: tutHint, ghostStop: tutGhostStop, pin: tutPin, lines: tutLines, show: tut, did: tutDid, reset: tutReset, ids: () => Object.keys(TUT), dead: tutDeadLog, close: tutClose, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, record: tutRecord, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)

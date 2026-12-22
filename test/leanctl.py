@@ -55,10 +55,10 @@ async def main():
             check(all(x[3] == 'block' for x in seen if x[1] > 0), f'x{k} A: the slide is on screen the whole turn (no cut, no pop)')
             check(seen[-1][2], f'x{k} A: past LEAN_DELAY he leans in')
             check(await ev("!!L.pk.leanHand()"), f'x{k} D: his hand is on the door from the turn on')
-            # C: it opens on the hallway, then drifts to her (yoga: stop 3)
+            # C: it opens on the hallway, then drifts to her (yoga: 0.55, on her)
             u0 = await ev("n.lean.u0"); check(abs(u0 - 0.38) < 1e-6, f'x{k} C: the lean opens on the hallway (u {u0})')
             await ev("g.timeScale = 1; 0"); await pg.wait_for_timeout(1300)
-            check(abs(await ev("n.lean.u") - 0.64) < 0.01, f'x{k} C: then drifts to her ({await ev("n.lean.u")})')
+            check(abs(await ev("n.lean.u") - 0.55) < 0.01, f'x{k} C: then drifts to her ({await ev("n.lean.u")})')
             # B: no pointer; the mouse moves his head from where it is, relative
             info = await ev("L.pointer.info()"); check(not info['shown'], f'x{k} B: leaned in, no pointer')
             check(await ev("!!L.pk.leanHint()"), f'x{k} E: the move hint is up before the first move')
@@ -107,7 +107,7 @@ async def main():
                     if await ev("n.lean && n.lean.drift > 0"): break
                     await pg.wait_for_timeout(20)
                 await pg.mouse.move(door[0] - 20, door[1]); await pg.wait_for_timeout(50)
-                check(await ev("n.lean.drift === -1 && n.lean.u < 0.64"), f'x2 C: a move during the drift takes over ({await ev("n.lean.u")})')
+                check(await ev("n.lean.drift === -1 && n.lean.u < 0.73"), f'x2 C: a move during the drift takes over ({await ev("n.lean.u")})')
                 await pg.mouse.up(); await pg.wait_for_timeout(500)
                 # with her in no room the lean reaches, it stays on the hallway
                 await ev("n.apt.activity='sleep'; n.apt.asleep=true; 0"); await pg.mouse.move(*door); await pg.mouse.down(); await pg.wait_for_timeout(2000)

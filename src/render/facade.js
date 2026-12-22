@@ -150,6 +150,7 @@ export const PK = {
   lean: (o) => drawLean(o),
   /** Her lean sprite in the last frame drawn (0.239.0), for the tests: { src, x, y, w, h } or null. */
   leanHer: () => LEAN_LAST.her,
+  leanSeen: () => LEAN_LAST.seen,
   /** The lean's move hint in the last frame drawn (#381), for the tests: [x, y, w, h] or null. */
   leanHint: () => LEAN_LAST.hint,
   /** His hand in the last lean frame (#382): [x, y, w, h, 'picture' | 'code'] or null. */

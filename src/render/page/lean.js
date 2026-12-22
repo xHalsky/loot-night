@@ -7,7 +7,7 @@
 // What shows through the slit: her 16 PC-98 colours plus the desk's darks and greiges (as the webcam bake). The door's
 // leaf and frame: the desk's Graphite. Nothing is scaled: every picture is drawn at its size for this camera.
 
-const LEAN_LAST = { xl: 200, xr: 296, her: null, hint: null, hand: null };   // her: the sprite drawn in the last frame (src, x, y, w, h), for the tests   // the slit's edges in the last frame drawn (the coach marks point at them)
+const LEAN_LAST = { xl: 200, xr: 296, seen: 0, her: null, hint: null, hand: null };   // her: the sprite drawn in the last frame (src, x, y, w, h), for the tests   // the slit's edges in the last frame drawn (the coach marks point at them)
 const LEAN = { f: 650, cx: 246, hy: 226, eyeZ: 21, d: 3, slit: [140, 88.4], W: 492, H: 360 };   // the gap's middle (the jamb at y 88)
 // the lean's stops (the eye's y; x stays 143): 1 the kitchen, 2 the bathroom straight down the hallway, 3 the living
 // room through the far opening and the arch, then the mirror at the far end of the lean
@@ -579,6 +579,9 @@ function drawLean(o) {
     blitFig(F, Math.round(pr.sx - F.ax), Math.round(pr.sy - F.ay), pr.d, xl, xr, refl);
   }
   propSprites(S, C, xl, xr, o);
+  // how many pixels of her this frame really shows (in the slit, nothing nearer over them): the red bar's rule reads it (systems/lean.ts)
+  let seen = 0; for (let y = 0; y < H; y++) for (let x = xl; x < xr; x++) { const q = y * W + x; if (raw[q] >= 0 || LEANBUF.her[q]) seen++; }
+  LEAN_LAST.seen = seen;
   // the hall mirror fogged: her outline only, in a pale wash
   if (mirror === 'fog') fogMirror(xl, xr, o.t);
   // to pixels: what's in the slit in her colours; the door and its frame in the desk's Graphite
@@ -610,7 +613,7 @@ function drawLean(o) {
   if (o.grid) leanGrid(ctx, C, xl, xr);
   LEAN_LAST.xl = xl; LEAN_LAST.xr = xr;
   leanHand(ctx, o.hand, xl, gp);   // D (#382): his hand on the leaf's edge, the nearest layer; only the UI over it
-  if (o.ui !== false) leanUI(ctx, o, w, xl, xr);
+  if (o.ui !== false) leanUI(ctx, o.seePx && seen < o.seePx ? { ...o, look: 'busy' } : o, w, xl, xr);   // she isn't in the slit: the eye is shut
   if (o.hint && o.ui !== false) leanHint(ctx, xl, xr);
   return LEAN_CANVAS;
 }
@@ -625,7 +628,7 @@ function blitFig(F, x0, y0, d, xl, xr, refl) {
   for (let j = 0; j < F.h; j++) { const y = y0 + j; if (y < 0 || y >= LEAN.H) continue;
     for (let i = 0; i < F.w; i++) { const x = x0 + i; if (x < xl || x >= xr) continue; const c = F.I[j * F.w + i]; if (c < 0) continue;
       const q = y * W + x, dz = depth[q];
-      if (refl) { if (dz < 0 && d < -dz + 0.5) { idx[q] = c; LEANBUF.her[q] = 1; } } else if (dz > 0 && d < dz + 0.5) idx[q] = c; } }
+      if (refl) { if (dz < 0 && d < -dz + 0.5) { idx[q] = c; LEANBUF.her[q] = 1; } } else if (dz > 0 && d < dz + 0.5) { idx[q] = c; LEANBUF.her[q] = 1; } } }
 }
 // small things, drawn at their size for this camera and z-tested: the snack bowl, the wine glass, the candles' flames,
 // the kettle's steam and its light

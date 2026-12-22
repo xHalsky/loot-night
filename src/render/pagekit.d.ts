@@ -34,10 +34,11 @@ declare module 'virtual:pagekit' {
     micro(frame: HTMLCanvasElement | null, lid: number, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     away(bg: HTMLCanvasElement | null, st: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     lap(t: number, o: { say?: string; mouse?: boolean; img?: HTMLImageElement | null }): HTMLCanvasElement;
+    leanSeen(): number;
     leanHer(): { src: string; x: number; y: number; w: number; h: number } | null;
     leanHint(): number[] | null;
     leanHand(): (number | string)[] | null;
-    lean(o: { act: string; stage: number; u: number; slit: number; focus: boolean; mirror: string; look: string; bar: number; t: number; open?: number; ui?: boolean; hint?: boolean; hand?: HTMLImageElement | null; art?: Record<string, { img: HTMLImageElement | null; ax: number; ay: number; mode: string }> | null; refl?: { img: HTMLImageElement | null; ax: number; ay: number; focus: { img: HTMLImageElement | null; ax: number; ay: number } } | null; pano?: import('./leanPano').LeanPano | null }): HTMLCanvasElement;
+    lean(o: { act: string; stage: number; u: number; slit: number; focus: boolean; mirror: string; look: string; bar: number; t: number; open?: number; ui?: boolean; seePx?: number; hint?: boolean; hand?: HTMLImageElement | null; art?: Record<string, { img: HTMLImageElement | null; ax: number; ay: number; mode: string }> | null; refl?: { img: HTMLImageElement | null; ax: number; ay: number; focus: { img: HTMLImageElement | null; ax: number; ay: number } } | null; pano?: import('./leanPano').LeanPano | null }): HTMLCanvasElement;
     setPhotoArt(f: (key: string) => { img: HTMLImageElement; crop: [number, number] } | null): void;
     photo(key: string, t: number, o: { first?: boolean; time?: string; boys?: boolean }): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string }[] };
     setShots(data: () => unknown, list: Record<string, { name: string; crop: [number, number] }>): void;

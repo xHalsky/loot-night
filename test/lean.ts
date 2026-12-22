@@ -8,7 +8,7 @@
 import { T } from '../src/config/tuning';
 import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
-import { updateLean, leanNotch, leanTo, leanFocus, leanMirror, leanStage, leanAct, spotMult } from '../src/systems/lean';
+import { updateLean, leanNotch, leanTo, leanFocus, leanMirror, leanStage, leanAct, spotMult, leanSee } from '../src/systems/lean';
 import { abilitiesLocked } from '../src/systems/battle';
 import { setTutLive, tutClose, tutDid, updateTutorial, tutCur, tutReset, tutFlag } from '../src/systems/tutorial';
 setTutLive(true);   // the tutorial (#194): lean in's three Lessons
@@ -75,6 +75,12 @@ for (const [day, room, act] of [[1, 'living', 'yoga'], [1, 'bathroom', 'mask'], 
   ok(early === 0 && Math.abs(n.noise - want) < 1e-6, `H4 (B): ${day ? 'Tuesday' : 'Monday'}, ${act}: the turn let go early adds nothing; the slit opening adds ${want.toFixed(2)} (${n.noise.toFixed(2)})`);
   n.peeking = false; run(0.1);
 }
+// only while he sees her (leanSee: her pixels in the slit, from the view)
+n = night(1); yoga(); S.g.tipsSeen.push('lean:first'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.slit = 160; n.lean!.lookT = 0.5;
+leanSee(0); run(20); ok(n.lean!.look === 'busy' && n.lean!.bar === 0 && n.lean!.lookT > 0.4, 'her out of the slit for 20 s: her next glance waits, the bar stays empty');
+leanSee(T.LEAN_SEE_PX); run(0.6); ok(n.lean!.look === 'tell', 'her in the slit again: her tell');
+run(T.SPOT_TELL_SEC + 0.3); const b0 = n.lean!.bar; ok(n.lean!.look === 'sees' && b0 > 0.1, `she looks at him: the bar fills (${b0.toFixed(2)})`);
+leanSee(T.LEAN_SEE_PX - 1); run(0.2); ok(n.lean!.look === 'sees' && n.lean!.bar < b0, 'he looks away while she looks: it drains'); n.peeking = false; run(0.1);
 // where she can't see your door, no glances
 n = night(1); const a = n.apt; a.activity = 'shower'; a.room = 'bathroom'; a.t = 80; a.moving = 0; S.g.tipsSeen.push('lean:first'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.lookT = 0.01;
 run(5); ok(leanAct() === 'shut' && n.lean!.look === 'busy' && n.lean!.bar === 0, 'the shower: the door shut, she never looks');

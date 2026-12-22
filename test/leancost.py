@@ -2,13 +2,13 @@
 # the door: (B) on Tuesday the slit opening adds LEAN_OPEN_NOISE x her hearing to her Noise bar with a chip at your door; a glance let
 # go during the turn adds nothing; on Monday nothing, no chip. (A) spotted: her line, then she walks from the room she's in (near:
 # the hallway first) and her doorway line is one of the spotted lines; no Goodwill or Mood for it. Stills: test/shots/leancost/.
-import asyncio, os
+import asyncio, os, re
 from playwright.async_api import async_playwright
 GO = "([a,arg])=>{const e=document.createElement('button'); e.dataset.act=a; if(arg!=null) e.dataset.arg=arg; document.getElementById('stage').appendChild(e); e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0})); e.remove()}"
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}"
 QUIET = "g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map','phone','dog','inspect:fuel','lean1','lean2','lean3','lean:first'); n.phoneScript=[]; n.friendsLeft=0; n.dog.next=1e9; n.tease.left=0; n.turn=null; 0"
 HOLD = "n.enemies=[]; n.reserve=[]; n.apt.moving=0; n.apt.asleep=false; n.apt.calm=99; n.apt.calmHard=true; n.apt.lastVisitEnd=1e9; n.apt.activity='yoga'; n.apt.room='living'; n.apt.t=60; n.apt.dur=70; n.noise=0; 0"
-SPOTTED = ['Saw you peeking. Working hard?', 'Hi, spy.', 'Done staring? Show me your report.']
+SPOTTED = [a or b for a, b in re.findall(r"'([^']+)'|\"([^\"]+)\"", re.search(r"^  spotted: \[(.*?)\],", open('src/data/doorLines.ts').read(), re.M).group(1))]   # the game's own lines (#567), so a rewrite never breaks this
 fails = []
 def check(ok, what):
     print(('ok   ' if ok else 'FAIL ') + what)

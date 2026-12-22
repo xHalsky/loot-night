@@ -62,9 +62,9 @@ const inMirror = () => leanMirror() !== 'off' && leanAct() === 'mask';
 function start() {
   const n = N(), first = !S.g.tipsSeen.includes('lean:first');
   // where she is: each activity's stop (C, #381: every lean opens on the hallway, then drifts there); in no room the lean reaches, the hallway
-  const to = leanAct() === 'none' ? T.LEAN_HALL_U : n.apt.activity === 'tea' ? 0.1 : n.apt.activity === 'mask' ? 0.84 : n.apt.room === 'bathroom' ? 0.38 : 0.64;
+  const act = n.apt.activity, to = leanAct() === 'none' ? T.LEAN_HALL_U : T.LEAN_AIM[act === 'mask' && owns('mirror') ? 'maskMirror' : act] ?? (n.apt.room === 'bathroom' ? T.LEAN_HALL_U : 0.64);
   const u = T.LEAN_HALL_U;
-  n.lean = { u, u0: u, to, drift: to === u ? -1 : 0, moved: 0, slit: T.LEAN_SLIT_START, focus: false, look: 'busy', lookT: rand(...T.LEAN_LOOK_GAP), bar: 0, notchAt: -9, t: 0, safe: first ? T.LEAN_FIRST_SAFE_SEC : 0, scripted: first };
+  n.lean = { u, u0: u, to, drift: to === u ? -1 : 0, moved: 0, slit: T.LEAN_SLIT_START, focus: false, look: 'busy', lookT: rand(...T.LEAN_LOOK_GAP), bar: 0, seen: true, notchAt: -9, t: 0, safe: first ? T.LEAN_FIRST_SAFE_SEC : 0, scripted: first };
   if (first) S.g.tipsSeen.push('lean:first');
   if (n.apt.activity === 'tv' && fakeOk('A')) fakeStart('A');   // the fakeout A (#527): A1 on the couch for the rest of tonight
   tutDid('lean1'); tut('lean2');   // leaning in: the door's Lesson is done (or banked, if he found it alone)
@@ -89,9 +89,10 @@ export function updateLean(dt: number) {
   }
   l.safe = Math.max(0, l.safe - dt);
   // her glances: busy, her tell (let go now), then she looks; only from where she can see your door
+  // ...and only while he sees her: with her out of the slit her next glance waits, and a look already begun fills nothing
   if (!canLook()) { l.look = 'busy'; l.lookT = Math.max(l.lookT, 1); }
   else {
-    l.lookT -= dt;
+    if (l.seen || l.look !== 'busy') l.lookT -= dt;
     if (l.look === 'busy' && l.lookT <= 0 && l.safe <= 0) { l.look = 'tell'; l.lookT = T.SPOT_TELL_SEC + easeTellSec(); tut('lean3'); }
     else if (l.look === 'tell' && l.lookT <= 0 && tutCur()?.id !== 'lean3') {   // her first tell waits for his step (the step runs the game)
       if (l.scripted) { l.scripted = false; l.look = 'busy'; l.lookT = rand(...T.LEAN_LOOK_GAP); }   // O5 (§6): the first lean's tell is a lesson: she turns back, never sees him
@@ -99,10 +100,12 @@ export function updateLean(dt: number) {
     }
     else if (l.look === 'sees' && l.lookT <= 0) { l.look = 'busy'; l.lookT = rand(...T.LEAN_LOOK_GAP); }
   }
-  if (l.look === 'sees') l.bar += T.LEAN_SPOT_RATE * spotMult(l) * dt;
+  if (l.look === 'sees' && l.seen) l.bar += T.LEAN_SPOT_RATE * spotMult(l) * dt;
   else l.bar = Math.max(0, l.bar - T.LEAN_SPOT_DECAY * dt);
   if (l.bar >= 1) spotted();
 }
+/** The view says whether he sees her: LEAN_SEE_PX of her drawn in the slit this frame. No view (the sims, the rule tests): he does. */
+export function leanSee(px: number) { const l = N()?.lean; if (l) l.seen = px >= T.LEAN_SEE_PX; }
 /** How fast the red bar fills: the slit's width, the closer framing, the mirror. */
 export function spotMult(l: LeanState): number {
   const k = (l.slit - T.LEAN_SLIT[0]) / (T.LEAN_SLIT[1] - T.LEAN_SLIT[0]);
