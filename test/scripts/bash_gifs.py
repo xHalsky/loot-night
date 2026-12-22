@@ -29,7 +29,7 @@ async def main():
             if await ev("n.phase==='battle' || n.phase==='walk' && n.location==='dungeon'"): break
         await ev("g.heroes.forEach(h=>{h.level=3; h.xp=0}); 0")
         PAL = ["#0a0814", "#1e1a3e", "#263160", "#2d4e80", "#39719d", "#5398b5", "#81c1c8", "#092334", "#113c44", "#135a54", "#3f7960", "#749970", "#aebb89", "#241939", "#452750", "#6b3b62", "#925673", "#b87a83", "#d9a69c", "#241c2e", "#452c3d", "#6a4240", "#8a614d", "#aa8667", "#c7b18c", "#f2efdc", "#852e30", "#c16229", "#f1a934", "#fae299", "#d23c5a", "#8b5ad6"]
-        palette = set(PAL + ['#eadf3a', '#fbf5a8', '#1c1c1c', '#303030', '#484848', '#646464', '#868686', '#aeaeae', '#17191e', '#24272e', '#363b44', '#525a65', '#828b96', '#c9c3b8', '#b8e637'])   # the canvas's palette: Moonwell 32 and the UI-only slots (engine.js)
+        palette = set(PAL + ['#eadf3a', '#fbf5a8', '#1c1c1c', '#303030', '#484848', '#646464', '#868686', '#aeaeae', '#17191e', '#24272e', '#363b44', '#525a65', '#828b96', '#c9c3b8', '#b8e637', '#a9dcff', '#f7fbff'])   # the canvas's palette: Moonwell 32 and the UI-only slots (engine.js), the Eclipsed's corona (E3)
         async def case(name, foes, key_at=600, ms=2200, floor=3, setup="0", after="0"):   # foes: [defId, slot, extra JS]
             if ONLY and name not in ONLY: return None
             defs = ', '.join(f"Object.assign({{uid:1000+(window.__u=(window.__u||0)+1), defId:'{d}', name:'{d}', hp:9000, maxHp:9000, atk:1, armor:5, speed:0, atb:-1e9, aliveSec:5, stunned:0, boss:{'true' if d in BOSSES else 'false'}, flash:0, slot:{sl}, acts:9}}, {x})" for d, sl, x in foes)
@@ -68,8 +68,9 @@ async def main():
         await case('pos3', [H(0), H(1), ['shelter', 3, '{shield:true}']], setup="g.heroes.splice(2, 0, g.heroes.shift())")   # Dutch third in line
         await case('pos4', [H(0), H(1)], setup="g.heroes.push(g.heroes.shift())")
         await case('cleave', [H(0), H(1), H(2)], setup="g.trees={...g.trees, knight:['p1','r1a']}")
-        await case('row', [H(0), H(1), H(2)], setup="g.trees={...g.trees, knight:['p1','r1a']}; (n.run ??= {}).picks = {taken: ['shieldThrow']}")
-        await case('bat', [['bat', 0, '{}'], H(1)]); await case('cherub', [['junk', 0, '{per:75, hp:300, maxHp:375}'], H(1)])
+        await case('row', [H(0), H(1), H(2)], setup="g.trees={...g.trees, knight:['p1','r1a']}; if (n.run && n.run.rp) n.run.rp.taken = ['shieldThrow']")
+        await ev("g.trees={...g.trees, knight:[]}; if (n.run && n.run.rp) n.run.rp.taken=[]; 0")
+        await case('bat', [['bat', 0, '{}'], H(1)]); await case('batback', [H(0), H(1), ['bat', 3, "{look:'vigil', shield:true}"]]); await case('cherub', [['junk', 0, '{per:75, hp:300, maxHp:375}'], H(1)])
         await case('bigs', [['ghoul', 0, '{}'], ['brute', 1, '{}'], ['auditor', 3, '{}']])
         await case('bellringer', [['shark', 5, '{}']], floor=10); await case('inquisitor', [['landlord', 5, '{shield:true}']], floor=15); await case('eclipsed', [['eclipsed', 5, '{}']], floor=5)
         print('ERRORS', errs)

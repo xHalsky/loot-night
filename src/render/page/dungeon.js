@@ -356,7 +356,7 @@ function drawDungeon(F, t, o = {}) {
     const wk = m.walk ?? walking, y0 = CHAR_Y + (m.dy || 0);   // the game's march out (#178): each hero walks on a stopped floor
     const f = wk ? Math.floor(t * 8 + m.ph * 1.3) % 4 : 0;
     const s = wk ? [0, 2, 0, -2][f] : 0, b = wk ? [0, -1, 0, -1][f] : (Math.sin(t * 2.1 + m.ph) > 0.55 ? -1 : 0);
-    if (!m.dy) mulEllipse(m.x + (m.shield ? m.lunge || 0 : 0), CHAR_Y, 13, 3.5, 0.25);   // Bash: his shadow runs with him (#558)
+    if (!m.dy || m.shield) mulEllipse(m.x + (m.shield ? m.lunge || 0 : 0), CHAR_Y, 13, 3.5, 0.25);   // Bash: his shadow runs with him (#558)
     TAG = n + 1;
     // out of battle the rogue carries his daggers reverse-gripped; walking, he runs his own gait (phase quantized to 8 frames)
     const wp = wk ? Math.floor((((t / ROGUE_WALK.T) + m.ph * 0.2) % 1) * ROGUE_WALK.frames) / ROGUE_WALK.frames : null;

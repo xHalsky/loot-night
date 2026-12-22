@@ -18,8 +18,8 @@ export function layFallen(e: Enemy) {
 }
 function layCorpse(e: Enemy, body?: number) {
   const cue = e.defId === 'bat' ? (e.look === 'vigil' ? 'die_vigil' : 'die_ironwing') : DIE_CUE[e.defId];
-  const bash = N().juice?.find(j => j.fx === 'bash' && j.t < 0.05);   // #558: a killing Bash is seen and heard at its contact
-  if (cue) sfx.die(cue, e.uid * 8 + (body ?? 7), e.boss || e.defId === 'troll', bash?.x === (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x ? T.BASH_FX.contactSec : 0);   // its own fall (#155)
+  const x = (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x, bash = N().juice?.some(j => j.fx === 'bash' && j.t < 0.05 && j.x === x);   // #558: a killing Bash is seen and heard at its contact
+  if (cue) sfx.die(cue, e.uid * 8 + (body ?? 7), e.boss || e.defId === 'troll', bash ? T.BASH_FX.contactSec : 0);   // its own fall (#155)
   list().push({ uid: e.uid * 8 + (body ?? 7), defId: e.defId, ...(e.look ? { look: e.look } : {}), slot: e.slot, boss: e.boss, dx: 0, t: 0, ...(body != null ? { body } : {}) });
 }
 /** Every frame in the dungeon: the corpses age; a swarm that lost a body lays that body's wreck; old ones go. */

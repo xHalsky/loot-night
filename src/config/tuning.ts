@@ -940,7 +940,7 @@ export const T = {
   HEAVY: { ringHz: [2, 8], flashSec: 0.12, recoilPx: 2, recoilSec: 0.25, drainHoldSec: 0.4, drainSec: 0.3, shakeWide: 3, shakeOne: 2, answeredPx: 1, shakeSec: 0.3, stopSec: 0.07, dustSec: 0.45, dur: 0.8 },
   // Bash's feel (B2, #493; the approved mock, claude/loot-night-bash-first.md): drawn only, from the press. The wind-up and the lunge
   // play before the contact; the freeze, the flash, the star, the sparks, the shake, the knock-back and a broken wind-up's shards after.
-  BASH_FX: { contactSec: 0.12, windSec: 0.05, pullPx: 5, pullLean: -5, chargeLean: 8, reachPx: 29, bitePx: 3, edgePx: 10, edgeBossPx: 18, shieldAheadPx: 4, holdSec: 0.1, backSec: 0.34, stopSec: 0.1, stopBossSec: 0.15,
+  BASH_FX: { contactSec: 0.12, windSec: 0.05, pullPx: 5, pullLean: -5, chargeLean: 8, reachPx: 29, bitePx: 3, edgePx: 10, edgeBossPx: 18, shieldAheadPx: 4, shieldUpPx: 31, landSec: 0.16, holdSec: 0.1, backSec: 0.34, stopSec: 0.1, stopBossSec: 0.15,
     flashSec: 0.03, starPx: 27, starBossPx: 38, starSec: 0.07, ringSec: 0.24, shakePx: 5, shakeSec: 0.32, shakeBossPx: 7, shakeBossSec: 0.5,
     knockPx: 12, knockSec: 0.14, knockHoldSec: 1.0, knockBackSec: 0.5, stumblePx: 9, stumbleSec: 0.25, stumbleHoldSec: 1.4, stumbleBackSec: 0.5,
     foeLean: 11, foeLeanBoss: 6, foeSway: 3, dimBg: 0.45, drainHoldSec: 0.4, drainSec: 0.3, sparks: 26, sparksBoss: 40, chips: 12, chipsBoss: 20, dust: 14, dustBoss: 22, breakSec: 0.6, ringsSec: 0.12, dropSec: 2.4, endSec: 2.6 },

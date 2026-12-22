@@ -620,7 +620,7 @@ function liveBattleArea(ctx, vm, t) {
   heavyMarks(vm, F);   // #375: a heavy move's targets, a ring at each one's feet, under every character
   for (const b of vm.bashFx || []) bashImpact(b, F);   // B2 (#493): Bash's star, ring, sparks and dust, over the scene, under the bars
   (vm.tags || []).forEach(friendTag);   // between fights, who is who (#249)
-  vm.party.forEach((m) => { if (!m.fade) hpBar(m.x + (m.shield ? m.lunge || 0 : 0), 120, m.down ? 0 : m.hp, false, m.drain); });   // #375: drain, the lost chunk after a heavy hit   // gone through the door: no bar (#178)
+  vm.party.forEach((m) => { if (!m.fade) hpBar(m.x + (m.shield ? m.lunge || 0 : 0), 120 + (m.shield ? m.dy || 0 : 0), m.down ? 0 : m.hp, false, m.drain); });   // #375: drain, the lost chunk after a heavy hit   // gone through the door: no bar (#178)
   vm.party.forEach((m) => plusRise(m.x, 112, m.plus));   // the save's first upgrade (#303): "+N" over him
   vm.enemies.forEach((e) => {
     if (e.dead) return;
@@ -1392,21 +1392,21 @@ function heavyMarks(vm, F) {
 // bounce, the flagstones cracked, dust, the skid. Steel, moon and umber, never gold. Under the HP bars, the tags and the numbers.
 function bashLight(b, F, lights) {
   if (b.frozen && b.dim < 1) for (let i = 0; i < W * H; i++) if (!F.T[i]) F.V[i] *= b.dim;
-  if (!b.pre && (b.frozen || b.tb < 0.25)) lights.push({ x: b.x - b.edge, y: CHAR_Y - 30, r: b.boss ? 170 : 130, i: b.frozen ? 2.2 : 2.2 * (1 - b.tb / 0.25) ** 2, c: COLD });
+  if (!b.pre && (b.frozen || b.tb < 0.25)) lights.push({ x: b.x - b.edge, y: CHAR_Y - 30 - b.lift, r: b.boss ? 170 : 130, i: b.frozen ? 2.2 : 2.2 * (1 - b.tb / 0.25) ** 2, c: COLD });
 }
 function bashImpact(b, F) {
   const at = (x, y, idx, behind) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= BAR_Y || (behind && F.T[y * W + x])) return; putI(x, y, idx); };
   const bay = (x, y) => BAYER8[((Math.round(y) & 7) << 3) | (Math.round(x) & 7)], R = (k) => hash(k, Math.floor(b.seed * 1e6), 4931);
-  const px = Math.round(b.x - b.edge), py = CHAR_Y - 28, tb = b.tb, big = b.boss ? 1.4 : 1, fy = CHAR_Y + 3;
+  const px = Math.round(b.x - b.edge), py = CHAR_Y - 28 - b.lift, tb = b.tb, big = b.boss ? 1.4 : 1, fy = CHAR_Y + 3;
   const dn = LIVE_VM.party.findIndex((m) => m.shield), me = LIVE_VM.party[dn];
   if (me && (b.dash || b.frozen || (!b.pre && tb < 0.05))) {   // the charge: two after-images, then streaks from where he stood
-    const X = me.x + (me.lunge || 0), len = Math.max(0, X - b.home), g = Math.max(6, Math.round(len / 3));
-    for (const [o, c, d] of [[2 * g, P.s3, 0.45], [g, P.s4, 0.7]]) for (let y = CHAR_Y - 68; y <= CHAR_Y; y++) for (let x = X - 22; x < X + 45; x++) if (x >= 0 && x < W && F.T[y * W + x] === dn + 1 && bay(x - o, y) < d) at(x - o, y, c, true);
-    for (let k = 0; k < 13; k++) { const y = CHAR_Y - 62 + Math.round(k * 4.7 + R(k + 700) * 3), L = (len + 14) * (0.55 + 0.45 * R(k + 720)), x1 = X - 8; for (let q = 0; q < L; q++) if (bay(x1 - q, y) > q / L - 0.1) at(x1 - q, y, q < L * 0.3 ? P.moon : q < L * 0.6 ? P.s6 : P.s5, true); }
+    const X = me.x + (me.lunge || 0), Y0 = CHAR_Y + (me.dy || 0), len = Math.max(0, X - b.home), g = Math.max(6, Math.round(len / 3)), dn1 = (o) => Math.round((CHAR_Y - Y0) * Math.min(1, o / Math.max(1, len)));   // dn1: a leap's trail comes up from the floor
+    for (const [o, c, d] of [[2 * g, P.s3, 0.45], [g, P.s4, 0.7]]) for (let y = Y0 - 68; y <= Y0; y++) for (let x = X - 22; x < X + 45; x++) if (x >= 0 && x < W && F.T[y * W + x] === dn + 1 && bay(x - o, y) < d) at(x - o, y + dn1(o), c, true);
+    for (let k = 0; k < 13; k++) { const y = Y0 - 62 + Math.round(k * 4.7 + R(k + 700) * 3), L = (len + 14) * (0.55 + 0.45 * R(k + 720)), x1 = X - 8; for (let q = 0; q < L; q++) if (bay(x1 - q, y) > q / L - 0.1) at(x1 - q, y + dn1(q), q < L * 0.3 ? P.moon : q < L * 0.6 ? P.s6 : P.s5, true); }
   }
   if (b.pre) return;
   // the floor first, always under the figures: the flagstones cracked from the target's feet, the skid
-  if (!b.frozen) {
+  if (!b.frozen && !b.lift) {   // (a flyer took it in the air: the floor is whole)
     const life = 1.5, f = tb / life;
     if (f < 1) for (let c = 0; c < (b.boss ? 9 : 7); c++) {
       const an = c / (b.boss ? 9 : 7) * 6.283 + R(c + 400) * 0.7, L = (16 + 20 * R(c + 420)) * big * Math.min(1, tb / 0.06); let x = b.x, y = b.fy;
@@ -1436,12 +1436,12 @@ function bashImpact(b, F) {
     for (let q = 0; q <= 6; q++) { const s = Math.max(0, tb - tail * q / 6), y = py + vy * s + 260 * s * s; if (y < fy + 4) at(px + vx * s, y, q < 2 && f < 0.5 ? P.moon : f < 0.6 ? P.s6 : P.s5); }
   }
   for (let k = 0; k < b.chips; k++) {   // chips of stone: thrown, one bounce, then they lie there a moment
-    const vx = (R(k + 160) - 0.3) * 150, v0 = -70 - R(k + 180) * 110, G = 520, y0 = -8 - R(k + 190) * 22, land = (-v0 + Math.sqrt(v0 * v0 - 2 * G * y0)) / G, gy = fy - 3 + Math.floor(R(k + 210) * 8), life = 1.0 + R(k + 220) * 0.4; if (tb > life) continue;
+    const vx = (R(k + 160) - 0.3) * 150, v0 = -70 - R(k + 180) * 110, G = 520, y0 = -8 - R(k + 190) * 22 - b.lift, land = (-v0 + Math.sqrt(v0 * v0 - 2 * G * y0)) / G, gy = fy - 3 + Math.floor(R(k + 210) * 8), life = 1.0 + R(k + 220) * 0.4; if (tb > life) continue;
     const u = tb - land, bn = 0.18, x = b.x + vx * Math.min(tb, land) + (u > 0 ? vx * 0.4 * Math.min(u, bn) : 0), y = u < 0 ? gy + y0 + v0 * tb + G / 2 * tb * tb : u < bn ? gy - 26 * (u / bn) * (1 - u / bn) * 4 * 0.3 : gy, sz = R(k + 230) > 0.6 ? 3 : 2;
     if (tb > life - 0.2 && k % 2) continue;
     for (let j = 0; j < sz; j++) for (let i = 0; i < sz; i++) at(x + i, y - j, j === sz - 1 ? P.s6 : i ? P.s3 : P.s4);
   }
-  for (let k = 0; k < b.dust; k++) {   // dust rolling out low, both ways
+  if (!b.lift) for (let k = 0; k < b.dust; k++) {   // dust rolling out low, both ways
     const life = 0.4 + R(k + 200) * 0.45; if (tb > life) continue;
     const f = tb / life, dir = k % 3 ? 1 : -1, x = b.x + dir * (4 + 46 * R(k + 240) * (1 - (1 - f) ** 2)), y = b.fy - 1 - f * (4 + 9 * R(k + 260)), r = (2 + 4.5 * f) * (0.7 + 0.5 * R(k + 270));
     for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j * 1.6 <= r * r && bay(x + i, y + j) > 0.25 + f * 0.8) at(x + i, y + j, j < -r * 0.3 ? P.u6 : f < 0.5 ? P.u5 : P.u4);

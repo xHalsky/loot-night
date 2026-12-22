@@ -101,6 +101,12 @@ const { buildBattleView } = await import('../src/render/rpgView');
     ok(said(v2).length >= 2 && v2.floaters.some((f: any) => /^-\d/.test(f.text) && f.big) && v2.enemies[0].hp < 1, `${name}: at the contact the number (big), STAGGERED and the HP (${said(v2).join(', ')})`);
     const d = v2.party.find((m: any) => m.id === 'knight'), gap = v2.enemies[0].x - (d.x + d.lunge); ok(gap < (boss ? 56 : 48), `${name}: his shield reaches the target (${gap} px between their feet)`);
   }
+  { const e = press(900); e.defId = 'bat'; N().juice.length = 0; K().cd = [0, 0, 0, 0]; clock += 60000; buildBattleView(clock); queueAbility(S.g.heroes.indexOf(K()), 1); see(0); step(0.13);
+    const v = see(0.13), d = v.party.find((m: any) => m.id === 'knight'); ok(d.dy < -30 && Math.abs((196 + d.dy - 31) - (202 - v.enemies[0].fly)) < 2, `a flyer: he leaps, the shield at its height (${-d.dy} px up)`);
+    step(0.6); ok(!see(0.73).party.find((m: any) => m.id === 'knight').dy, 'and he is down again'); }
+  { press(900); const n = N(), two = { ...n.enemies[0], uid: 990, slot: 1, hp: 900 }; n.enemies.push(two as any); S.g.trees.knight = ['p1', 'r1a']; n.juice.length = 0; n.fx = []; K().cd = [0, 0, 0, 0]; clock += 60000; buildBattleView(clock); queueAbility(S.g.heroes.indexOf(K()), 1);
+    const a = see(0); step(0.13); const b = see(0.13), nums = (v: any) => v.floaters.filter((f: any) => /^-\d/.test(f.text)).length;
+    ok(two.hp < 900 && nums(a) === 0 && a.enemies[1].hp === 1 && !(a.enemies[1].flash > 0) && nums(b) === 2 && b.enemies[1].hp < 1 && b.enemies[1].flash > 0, 'Cleaving Bash: the second one\'s number, HP and flash wait for the contact too'); }
   const e = press(1); layFallen(e); N().enemies = []; const c0 = see(0).corpses[0]; step(0.2); const c1 = see(0.2).corpses[0]; step(0.1); const c2 = see(0.3).corpses[0];
   ok(c0.k === 0 && c1.k === 0 && c2.k > 0, `a killing blow: the body stands to the end of the freeze, then falls (k ${c0.k}, ${c1.k}, ${c2.k.toFixed(2)})`);
   N().corpses = []; layFallen({ ...e, uid: 77 }); clock += 9000; N().corpses![0].t = 0.2; ok(see(0).corpses[0].k > 0.2, 'any other death falls at once'); }
