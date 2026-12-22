@@ -16,11 +16,17 @@ const CASES: [string, Record<string, unknown>, number, string][] = [
   ['the tease', { kind: 'tease', result: '' }, 0, 'tease_lean'], ['its escalation', { kind: 'tease', result: '', esc: true }, 0, 'tease_stretch'],
   ['happy', { kind: 'tease', result: 'kissed' }, 0, 'blown_kiss'], ['ignored', { kind: 'tease', result: 'pout' }, 0, 'stand_pout'],
   ['come to bed', { kind: 'tease', bed: true, result: '' }, 0, 'come_to_bed'], ['the walk-by in his hoodie', { kind: 'night', result: 'night' }, 0, 'come_to_bed'],
+  ['out of the bath', { outfit: 'towel' }, 0, 'towel_happy'],
+  ['out of the bath, a cuddle ask', { kind: 'cuddle', result: 'ask', outfit: 'towel' }, 0, 'towel_happy'], ['refused', { kind: 'cuddle', result: 'refused', outfit: 'towel' }, 0, 'towel'],
+  ['back from that cuddle', { kind: 'cuddle', result: 'cuddleGood', outfit: 'towel' }, 0, 'stand_smile'], ['out of the bath, caught', { result: 'caught', outfit: 'towel' }, 0, 'towel'],
+  ['the couch fakeout\'s night, she checks', { result: 'pass', pink: true }, 0, 'pink_door'], ['caught that night', { result: 'caught', pink: true }, 0, 'pink_door'], ['a chat that night', { kind: 'chat', result: 'chat', pink: true }, 0, 'pink_door'],
+  ['a snack that night', { kind: 'snack', result: 'offer', pink: true }, 0, 'plate'], ['a cuddle ask that night', { kind: 'cuddle', result: 'ask', pink: true }, 0, 'ask'],
+  ['a snack after the shower', { kind: 'snack', result: 'offer', outfit: 'towel' }, 0, 'plate'],
   ['towel ignored', { ask: 'towel' }, 0, 'towel'], ['wine ignored', { ask: 'wine' }, 0, 'towel'],
   ['anything not listed (a cuddle ask)', { kind: 'cuddle', result: 'ask' }, 0, 'ask'], ['anything not listed', { kind: 'peek', result: 'none' }, 2, 'stand_neutral'],
 ];
 for (const [what, o, t, want] of CASES) { const got = doorPose(V(o), t, 1); ok(got === want, `${what}: ${want} (${got})`); }
-ok(DOOR_POSES.length === 14 && !DOOR_POSES.includes('leaving' as never) && !DOOR_POSES.includes('leaving_2' as never), '14 poses in the table; batch 1\'s leaving and leaving_2 (failed, front views) are not; batch 3\'s leaving is drawn apart (0.255.0)');
+ok(DOOR_POSES.length === 16 && !DOOR_POSES.includes('leaving' as never) && !DOOR_POSES.includes('leaving_2' as never), '16 poses in the table; batch 1\'s leaving and leaving_2 (failed, front views) are not; batch 3\'s leaving is drawn apart (0.255.0)');
 ok(AI_PLACEHOLDERS.includes('her_leaving'), 'leaving (batch 3): an AI placeholder');
 ok(DOOR_POSES.every(p => DOOR_HEAD[p]), 'every pose has its head anchor (the emote)');
 ok(HER_SPRITE_PAL.length === 24 && JSON.stringify(HER_SPRITE_PAL) === JSON.stringify(JSON.parse(readFileSync('docs/design/her-sprites-palette.json', 'utf8'))), 'her 24 colours: the same set as the pass wrote');

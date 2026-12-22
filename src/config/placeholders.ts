@@ -58,7 +58,7 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   { id: 'bellringer_dead', what: "AI PLACEHOLDER: the Bellringer's first-kill still (D; 0.237.0, #336; a Gemini picture through tools/art/fakepass.py, 334 x 195 and 37 rows of void under it)", placeholder: 'src/assets/scenes/placeholder/bellringer_dead.png', own: 'src/assets/scenes/own/bellringer_dead.png' },
   { id: 'inquisitor_dead', what: "AI PLACEHOLDER: the Inquisitor's first-kill still (E; 0.237.0, #336; a Gemini picture through tools/art/fakepass.py, 334 x 232)", placeholder: 'src/assets/scenes/placeholder/inquisitor_dead.png', own: 'src/assets/scenes/own/inquisitor_dead.png' },
   // her doorway sprites (0.238.0, #338): AI direction tests from one character sheet, 106 x 159 each, drawn raw in their shared 24 colours
-  ...(['stand_neutral', 'stand_smile', 'stand_pout', 'plate', 'tease_lean', 'tease_stretch', 'blown_kiss', 'come_to_bed', 'towel', 'peek_around', 'ask', 'suspicious', 'tea', 'hurt'] as const).map(p => ({
+  ...(['pink_door', 'towel_happy', 'stand_neutral', 'stand_smile', 'stand_pout', 'plate', 'tease_lean', 'tease_stretch', 'blown_kiss', 'come_to_bed', 'towel', 'peek_around', 'ask', 'suspicious', 'tea', 'hurt'] as const).map(p => ({
     id: `her_${p}`, what: `AI PLACEHOLDER: her doorway sprite, ${p.replace(/_/g, ' ')} (0.238.0; 106 x 159, her shared 24 colours)`, fallback: 'the code-drawn her (ui/her.ts)',
     placeholder: `src/assets/her/placeholder/her_${p}.png`, own: `src/assets/her/own/her_${p}.png` })),
   // her lean view (0.239.0, #339; the kitchen, the sheet mask and every tell 0.240.0, #341): 3 stages, her tell, spotted and focus each,
@@ -95,6 +95,11 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
     ['her_fake_jump', 'the fakeout D, D2: jumped into the doorway, arms wide, a white tube top and shorts (117 x 159, her arms past the doorway)']] as const).map(([id, w]) => ({
     id, what: `AI PLACEHOLDER: ${w} (#527)`, fallback: 'the built moment (the couch set, tease_stretch, blown_kiss)',
     placeholder: `src/assets/her/placeholder/${id}.png`, own: `src/assets/her/own/${id}.png` })),
+  ...([['her_leaving_tank', 'her tank top, a hand in her hair (after come to bed and the walk-by)'], ['her_leaving_towel', 'the towel, her hair wet']] as const).map(([id, w]) => ({
+    id, what: `AI PLACEHOLDER: her walk away in ${w} (106 x 159, her shared 24 colours)`, fallback: 'none: the door shuts at once',
+    placeholder: `src/assets/her/placeholder/${id}.png`, own: `src/assets/her/own/${id}.png` })),
+  { id: 'her_fake_leaving', what: 'AI PLACEHOLDER: the fakeout D, after D2: her back in the pink tube top, looking back, one finger up (106 x 159, her shared 24 colours and D2\'s rose)', fallback: 'none: the door shuts at once',
+    placeholder: 'src/assets/her/placeholder/her_fake_leaving.png', own: 'src/assets/her/own/her_fake_leaving.png' },
   // the Eclipse's drop beat (E4, #537; tools/art/eclipse_pass.py)
   ...([['her_eclipse_call', 'she calls him from the doorway, two wine glasses in her hand'], ['her_eclipse_smile', 'he looked: she smiles'],
     ['her_eclipse_final_warm', 'the toast, a glass in each hand (looked at)']] as const).map(([id, w]) => ({

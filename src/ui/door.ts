@@ -12,7 +12,7 @@ import { on } from '../systems/week';
 import { ACT_BY_ID } from '../data/apartment';
 import { PLAN_WALLS, PLAN_YOU } from './plan';
 import { drawDisplay } from '../text/atlas';
-import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_HEAD, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, lapLightId, LAP_LIGHT_IDS, FAKE_DOOR, BEAT_DOOR, BEAT_POUT, BEAT_LEAVE, FAKE_PEEK_X, FAKE_JUMP_FEET, FAKE_HEAD, type DoorPose } from '../data/herSprites';
+import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, LEAVE_WEAR, DOOR_HEAD, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, lapLightId, LAP_LIGHT_IDS, FAKE_DOOR, FAKE_LEAVE, BEAT_DOOR, BEAT_POUT, BEAT_LEAVE, FAKE_PEEK_X, FAKE_JUMP_FEET, FAKE_HEAD, type DoorPose } from '../data/herSprites';
 import { lapLightLevel, lapLightOff } from '../render/lapLight';
 const DOOR_IDS = DOOR_POSES.map(doorSpriteId);
 export const CORRIDOR_ART = 'corridor';   // the doorway's painted corridor (0.262.0)
@@ -27,18 +27,20 @@ const reducedMotion = () => !!rmQuery?.matches;
  *  HER_LEAVE_POSE_SEC, view only (the rules ended the visit already), and then the door shuts with its sound (asked for by the rules,
  *  played here). Smiling after a pass, a sweet answer at the door or a taken plate; neutral otherwise. Not when she sits on your lap or
  *  goes to a cuddle. Only with her sprite; without it (a release) the door shuts at once, as before. */
-let lastStage = 'idle', leaveAt = -1, leaving = false, leaveId = 'her_leaving', shutDue = false, lastAnswer = -1, wasBeat = false;
+let lastStage = 'idle', leaveAt = -1, leaving = false, leaveId = 'her_leaving', shutDue = false, lastAnswer = -1, wasBeat = false, wasFake: 'peek' | 'jump' | undefined, lastPose: DoorPose = 'stand_neutral';   // lastPose: what she wore at the door
 const SMILE_RESULTS = ['pass', 'chatGood', 'snackOk'];
 /** Her leave beat is on screen (the doorway still open): her bubble keeps its place above her (render/herView.ts). */
 export const herLeavingDoor = () => leaving;
 function leavingNow(t: number): boolean {
   const n = S.g.night, st = n?.visit.stage ?? 'idle', v = n?.visit, asked = takeDoorShut();
   if (st === 'in' && v) wasBeat = !!v.beat;   // the drop beat (E4): she walks away in that night's clothes (#541); after the event picture she was with him, so the door only shuts
+  if (st === 'in' && v) wasFake = v.kind === 'tease' ? v.fakeout : undefined;   // the fakeout D: after the jump she leaves in the tube top; ignored, she only peeked, so the door shuts at once
   if (st === 'in' && v) { const k = v.quip?.react?.k ?? (v.chat?.react ? v.chat.last : undefined); if (k != null) lastAnswer = k; } else if (st !== 'idle') lastAnswer = -1;
-  if (lastStage === 'in' && st === 'idle' && n && v && !(wasBeat && n.beat?.out === 'both') && !n.lap && !onLap() && n.game?.kind !== 'cuddle' && spriteArt?.ready([wasBeat ? BEAT_LEAVE : 'her_leaving'])) {
+  const happy = !!v && (SMILE_RESULTS.includes(v.result) || (v.result === 'quipDone' && lastAnswer === 0));   // 0: a sweet answer (a promise is one)
+  // the tube top's walk away smiles (Paweł's picture): after a catch or a sour answer the door shuts at once
+  if (lastStage === 'in' && st === 'idle' && n && v && !(wasBeat && n.beat?.out === 'both') && wasFake !== 'peek' && !(lastPose === 'pink_door' && !happy) && !n.lap && !onLap() && n.game?.kind !== 'cuddle' && spriteArt?.ready([wasBeat ? BEAT_LEAVE : wasFake ? FAKE_LEAVE : LEAVE_WEAR[lastPose] ?? 'her_leaving'])) {
     leaveAt = t; shutDue = asked;
-    const smile = SMILE_RESULTS.includes(v.result) || (v.result === 'quipDone' && lastAnswer === 0);   // 0: a sweet answer (a promise is one)
-    leaveId = wasBeat ? BEAT_LEAVE : smile && spriteArt.ready(['her_leaving_smile']) ? 'her_leaving_smile' : 'her_leaving';
+    leaveId = wasBeat ? BEAT_LEAVE : wasFake ? FAKE_LEAVE : LEAVE_WEAR[lastPose] ? LEAVE_WEAR[lastPose]! : happy && spriteArt.ready(['her_leaving_smile']) ? 'her_leaving_smile' : 'her_leaving';
   } else if (asked) sfx.doorCloseNow();   // no leave beat: the door shuts at once
   if (shutDue && (st !== 'idle' || !n || t - leaveAt >= T.HER_LEAVE_POSE_SEC)) { sfx.doorCloseNow(); shutDue = false; }   // the door visibly shuts
   if (st !== 'idle' || !n) leaveAt = -1;
@@ -128,7 +130,8 @@ export function drawDoor(c: CanvasRenderingContext2D) {
     const cx = X0 + DW / 2 + (lean ? -12 : 4);
     if (inSince < 0) inSince = t;
     if (spriteArt?.ready(DOOR_IDS)) {   // her sprite (0.238.0): the canvas's feet where the code-drawn her's are; the panel draws it raw
-      const pose = doorPose({ ...v, outfit: look.outfit }, t - inSince, T.HER_PEEK_POSE_SEC);
+      const pose = doorPose({ ...v, outfit: look.outfit, pink: n?.fake === 'A' && v.from === 'tv' }, t - inSince, T.HER_PEEK_POSE_SEC);
+      lastPose = pose;
       const fk = v.kind === 'tease' && v.fakeout && spriteArt.ready([FAKE_DOOR[v.fakeout]]) ? v.fakeout : null;   // the fakeout D (#527)
       const gx0 = DOOR_POSE_X[pose] ?? Math.round((X0 + DW / 2 + 4 + OFF) / 2) - DOOR_SPRITE.feetCol, gy = Math.round(feet / 2) - DOOR_SPRITE.feetRow;
       const gxStand = Math.round((X0 + DW / 2 + 4 + OFF) / 2) - DOOR_SPRITE.feetCol;
