@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.392.0 (2026-12-22)
+
+**The Auditor heals less** (#545). **Paweł decided (2026-12-22 03:11):** his heal goes from 60% to 40% of his own health (`AUDITOR_HEAL`), so 0.391.0's fix doesn't make week one harder.
+- **Gameplay, 0.390.1 > 0.391.0 > this.** The bot that never uses a skill, wipes a night (48 seeds): Monday 3.46 > 3.73 > 3.12, Tuesday 2.65 > 3.10 > 2.29. Average depth over a week
+  (12 seeds): good bot 9.13 > 8.80 > 9.18, distracted bot 6.99 > 6.64 > 6.92. Stars and wipes of both inside the noise of 0.390.1.
+- Rejected: 30% (that bot's Tuesday 1.44 wipes, clearly easier than before).
+
 ## 0.391.0 (2026-12-22)
 
 **The front enemy is the one standing in front** (Fixes #545). **Paweł decided (2026-12-22 02:06):** fix it, with the numbers before and after. Bash, Dutch's and Hixx's own attacks and Frost's

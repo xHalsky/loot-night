@@ -575,7 +575,7 @@ export const T = {
   EVICT_EVERY: 3, EVICT_WINDUP_SEC: 3, EVICT_PCT: 0.9,   // taunted: the knight takes BOSS_SLAM_TAUNT_PCT; Ward halves
   // Enemy roles (docs/design/dungeon.md).
   SHIELD_TAKEN: 0.25,             // a shielded enemy takes this share of damage until a Bash breaks the shield
-  AUDITOR_HEAL: 0.6,              // the Shaman heals a friend for this share of his own max HP
+  AUDITOR_HEAL: 0.4,              // the Shaman heals a friend for this share of his own max HP (0.392.0: was 0.6; he lives longer since Bash hits the front, #545)
   AUDITOR_HEAL_BELOW: 0.75,       // ...when that friend is under this share of their max HP; else he attacks
   // Away from the game (Excel, switching, minigames, cables out): no manual skills, auto attacks only (#52, 1.2)
   AUTOPILOT_CHAT_GAP_SEC: 12,     // party chat lines about you being away, at most this often

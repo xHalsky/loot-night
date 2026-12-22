@@ -161,7 +161,7 @@ what to do about it (#141; the tutorial teaches): "New: Penitent. Its Hook drags
 
 | Enemy | From | Role | Answer |
 |---|---|---|---|
-| Confessor | floor 2 | Heals the most hurt friend under `AUDITOR_HEAL_BELOW` (75%) for `AUDITOR_HEAL` (60%) of his own max HP instead of attacking | Frost goes for him first; the mage's auto Bolt picks the weakest, often him |
+| Confessor | floor 2 | Heals the most hurt friend under `AUDITOR_HEAL_BELOW` (75%) for `AUDITOR_HEAL` (40%) of his own max HP instead of attacking | Frost goes for him first; the mage's auto Bolt picks the weakest, often him |
 | Guardian | floor 3 | Shielded: takes `SHIELD_TAKEN` (25%) damage until a Bash breaks the shield | Bash (it goes for a shield before the front enemy), then burst |
 | Cherubs | floor 4 | A swarm of 5 cherubs; each single hit takes one at most, and every cherub bites when it attacks | Fire and Cataclysm hit every cherub; Taunt soaks the bites |
 
