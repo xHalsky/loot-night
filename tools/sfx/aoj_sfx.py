@@ -788,25 +788,27 @@ def register(cue, write, kenney):
 
     @cue('rpg_bash')
     def _bash():
-        """Bash: the Knight's shield driven in with his weight behind it, wood and iron and the frame inside cracking. B2 (#493): the blow lands
-        at the picture's contact (0.12 s after the press: the wind-up and the lunge, the whoosh under them), and a short metal ring rides it.
-        The game plays it at the press with a 5% pitch jitter."""
+        """Bash: the Knight's shield driven in with his weight behind it. It plays at the press and lands at the picture's contact, 0.12 s later. #562:
+        the blow lives where every speaker plays it (200 Hz to 3 kHz): a hard crack, a heavy plate struck and stopped (never a ring: a ring is a
+        pan), wood splitting under it, then his body a beat behind the steel. The low thump sits under that, not instead of it. The rush of
+        air stops just short of the hit, so the hit comes out of nothing."""
         D.seed(12400)
         m = Mix()
-        m.add(whoosh(0.14, [(0, 200), (1, 900)], at=0.8, q=1.0), 0.0, 0.35)
+        m.add(whoosh(0.1, [(0, 250), (1, 1500)], at=0.9, q=0.9), 0.0, 0.5)
         hit = 0.12
-        m.add(iron(420, 0.9, 0.28, 0.75), hit, 0.42)   # the shield's rim ringing off them, lower and longer
-        m.add(iron(640, 0.35, 0.09, 0.8), hit, 0.22)
-        blow(m, hit, 1.9, 150, 42, 0.16, punch=1, crunch_lo=300, crunch_hi=3000, crunch_tau=0.07, crunch_g=1.5)
-        m.add(K('impact_wood_heavy_000', -4), hit, 0.9)
-        m.add(K('impact_wood_heavy_001', -9), hit + 0.012, 0.9)   # his weight, a beat behind the steel
-        m.add(thunk(170, 0.2, 0.05), hit, 0.6)
-        m.add(boom(0.8, 420, 0.24), hit, 1.3)
-        m.add(kick(120, 48, 0.5, 0.18, sat=2.4), hit, 1.1)   # and the floor taking it
-        m.add(crack(0.05, 1400, 7000, 4, 0.012), hit, 1.5)
-        m.add(crunch(0.25, 0.08, 700, 5500, grain=0.8), hit + 0.01, 1.9)
-        m.add(rubble(1.0, 14, 0.2, 200, 1100), hit + 0.12, 0.7)   # the chips coming down
-        out('rpg_bash', m, 'gamehq', lowcut=60, drive=3.4, wet=0.1, decay=1.1)
+        m.add(crack(0.06, 1100, 6500, 4, 0.016), hit, 4.6)
+        m.add(slap(0.02, 900, 6000), hit, 2.4)
+        m.add(thunk(290, 0.26, 0.07), hit, 1.5)   # the plate: struck, stopped by the man behind it
+        m.add(thunk(520, 0.18, 0.045), hit, 1.8)
+        m.add(K('impact_wood_heavy_000', 3), hit, 1.6)
+        m.add(K('impact_punch_heavy_001', -2), hit, 0.6)
+        m.add(kick(280, 105, 0.34, 0.1, sat=3.0), hit, 0.95)
+        m.add(crunch(0.22, 0.06, 600, 4500, grain=0.75), hit + 0.004, 6.5)   # bone and iron giving
+        m.add(body(0.26, 0.09, 220, 1200), hit + 0.055, 2.4)   # his shoulder, a beat behind the shield
+        m.add(K('impact_wood_heavy_001', -3), hit + 0.055, 1.5)
+        m.add(boom(0.7, 900, 0.2), hit, 1.0)
+        m.add(rubble(0.9, 12, 0.18, 300, 1300), hit + 0.14, 0.5)   # the chips coming down
+        out('rpg_bash', m, 'gamehq', lowcut=80, drive=2.6, wet=0.07, decay=0.9)
 
     @cue('rpg_backstab')
     def _backstab():

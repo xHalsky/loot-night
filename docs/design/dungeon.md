@@ -147,7 +147,11 @@ bow of force through him, a dust ring on the floor, sparks with tails, chips of 
 cast's name turns moon; then the bar breaks into 3 px shards that fly and fall, and the name's letters fall, both fading through the
 dither over 0.6 s; the floor rings collapse over 0.12 s; the boss stumbles 9 px back (held 1.4 s, then eased); the Gaoler's ball flies
 off the whirl, bounces once and lands just short of its resting place (umber dust), and he drags it back at 2.4 s. Sound (AOJ chain):
-`rpg_bash` has the whoosh under the charge and the blow at 0.12 s, 53% of its energy under 250 Hz (measured, not judged by ear);
+`rpg_bash` has a rush of air under the charge that stops just short, and the blow at 0.12 s: a hard crack, a plate struck and stopped (never a ring), wood
+splitting, his body a beat behind. Most of it lies between 200 Hz and 2.5 kHz, where every speaker plays (#562: the deep version, 53% under 250 Hz, was
+barely heard; Paweł, 2026-12-22). It lands past the game's glue compressor (`aojHit`, still inside the game's window, so Excel in front shuts it),
+and from the press the fight and its music fall to `BASH_SND.gap` 0.3 until 0.14 s after the contact, then come back over 0.4 s. In the game's mix it
+stands about 9 dB over a sword blow (`test/scripts/bashsound.py`, which fails under 7). A crit's crunch and a broken shield sound at the contact too;
 `rpg_interrupt` a deep anvil clang and shard ticks at 0.12 s and the ball's thud about 0.9 s later; the wind-up's sound cuts off at the
 contact. Reduced motion: no freeze, no shake, no dark. Placeholder icon: a heater shield driven up through the red arc on the knight's
 steel tile. **Why rebuilt:** the first build copied the mock's pixel numbers, but the mock's Dutch was about 23 px tall and the game's is

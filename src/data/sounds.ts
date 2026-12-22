@@ -30,7 +30,7 @@ export const MIX: Record<string, number> = {
   // the audio-first ones a step over the rest, since every effect is trimmed under the music (AOJ_SFX_GAIN, #161)
   legendary: 1.4, bagfull: 1.0, goblin: 1.35, goblincatch: 1.09, goblinlost: 1.08, down: 1.0, enrage: 1.32,
   wipe: 1.07, slam: 0.75, coins: 0.5,
-  rpg_slash: 0.5, rpg_stab: 0.5, rpg_bolt: 0.53, rpg_smite: 0.5, rpg_bash: 1.4, rpg_backstab: 0.9, rpg_fire: 1.0,
+  rpg_slash: 0.5, rpg_stab: 0.5, rpg_bolt: 0.53, rpg_smite: 0.5, rpg_bash: 2.5, rpg_backstab: 0.9, rpg_fire: 1.0,   // Bash (#562) lands past the glue, about 9 dB over a sword blow in the game (test/scripts/bashsound.py)
   rpg_bs_vanish: 0.75, rpg_bs_appear: 0.75, rpg_bs_stab1: 0.8, rpg_bs_stab2: 0.9, rpg_bs_execute: 1.0,   // Backstab (#228): 3 to 5 dB over the blows
   rpg_frost: 0.95, rpg_crit: 0.91, rpg_combo: 0.84, rpg_shieldbreak: 0.9, rpg_whiff: 0.25,
   rpg_hurt: 0.45, rpg_bite: 0.52, rpg_hex: 0.64, rpg_darkmend: 0.3,
@@ -41,7 +41,7 @@ export const MIX: Record<string, number> = {
   // back in a fight and dips under the big ones, MUSIC_DUCK); the realm's UI, each kind of click its own and crunchy
   rpg_press: 1.13, rpg_tab: 0.89, rpg_select: 0.72, rpg_hover: 0.65, rpg_stamp: 0.83, rpg_close: 0.68, rpg_toggle: 0.76, rpg_tick: 0.72,
   rpg_wind_smash: 1.5, rpg_smash: 0.85, rpg_wind_toll: 0.6, rpg_toll: 0.7, rpg_wind_execute: 0.7, rpg_execute: 0.85,
-  rpg_wind_hook: 0.4, rpg_hook: 0.5, rpg_wind_shove: 0.45, rpg_shove: 0.55, rpg_interrupt: 0.6,
+  rpg_wind_hook: 0.4, rpg_hook: 0.5, rpg_wind_shove: 0.45, rpg_shove: 0.55, rpg_interrupt: 1.3,
   die_hollow: 0.45, die_guardian: 0.48, die_revenant: 0.45, die_penitent: 0.42, die_confessor: 0.42, die_cherub: 0.3,
   die_ironwing: 0.4, die_vigil: 0.4, die_gravedigger: 0.5, die_gaoler: 0.8, die_bellringer: 0.8, die_inquisitor: 0.8,
   die_abbot: 0.7,

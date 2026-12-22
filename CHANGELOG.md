@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.400.0 (2026-12-22)
+
+**Bash is heard** (Fixes #562). **Paweł (2026-12-22):** visually it's great, the sound has no impact and is barely heard. How it is fixed is the build chat's call, for his review. Sound only.
+- **Why it was weak:** in the game's own mix a Bash stood 2 dB over an ordinary sword blow. More than half its energy was bass that small speakers don't play, the game's output compressor flattened it, and the music dipped at the
+  press and was coming back when the shield landed.
+- **Now** it stands about 9 dB over a sword blow, on good speakers and on a laptop's. The blow is baked again: a hard crack, an iron plate struck and stopped, wood splitting, his body a beat behind. It lands past the compressor. The
+  fight and the music fall away from the press and come back after the hit.
+- A crit's crunch and a broken shield now sound at the hit, not at the press. The clang of a broken Smash is louder, so it isn't lost under the Bash.
+- With Excel in front it is muted, as before. The hit still lands 0.12 s after the press. The seeded sims are byte for byte the same.
+- New: `test/scripts/bashsound.py` records the game's output and fails if a Bash is under 7 dB over a sword blow. **Not judged by ear:** nobody has heard it yet.
+
 ## 0.399.2 (2026-12-22)
 
 **The words over a struck enemy** (Fixes #559). **Paweł decided (2026-12-22):** drop the floating STAGGERED and lift the number above the tags. View only.

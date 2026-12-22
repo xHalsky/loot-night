@@ -14,6 +14,7 @@ let roomBus: GainNode | null = null;    // your side of the door
 let hsIn: GainNode | null = null, hsFilter: BiquadFilterNode | null = null;   // the headset over both
 let gameBus: GainNode | null = null;
 let aojIn: GainNode | null = null, aojSfx: GainNode | null = null;   // Age of Judgment: one machine playing (#161)
+let aojGap: GainNode | null = null, aojHit: GainNode | null = null;   // Bash's blow (#562): the fight and its music drop out round it, and it lands past the glue
 let aojOut: GainNode | null = null;   // its window's sound: shut while Excel is in front (#164)
 let musDuck: GainNode | null = null;   // the RPG's music dips under a skill, a crit, an ultimate (#192)
 let doorNow = -1;
@@ -141,7 +142,9 @@ export function initAudio() {
     const glue = ctx.createDynamicsCompressor();
     glue.threshold.value = T.AOJ_GLUE_DB; glue.knee.value = 12; glue.ratio.value = 2.5; glue.attack.value = 0.01; glue.release.value = 0.25;
     aojOut = ctx.createGain(); aojOut.gain.value = 1;
-    aojIn.connect(dac); dac.connect(glue); glue.connect(aojOut); aojOut.connect(gameBus);
+    aojGap = ctx.createGain(); aojGap.gain.value = 1;
+    aojIn.connect(aojGap); aojGap.connect(dac); dac.connect(glue); glue.connect(aojOut); aojOut.connect(gameBus);
+    aojHit = ctx.createGain(); aojHit.gain.value = 1; aojHit.connect(aojOut);   // through the game's window still: Excel in front shuts it too
     aojSfx = ctx.createGain(); aojSfx.gain.value = T.AOJ_SFX_GAIN; aojSfx.connect(aojIn);
     musDuck = ctx.createGain(); musDuck.gain.value = 1; musDuck.connect(aojIn);
     void loadBank(ctx);
@@ -176,7 +179,7 @@ const out = (bus: Bus) => (bus === 'apt' ? aptBus : bus === 'room' ? roomBus : b
 const AOJ_FX = new Set(['legendary', 'bagfull', 'goblin', 'goblincatch', 'goblinlost', 'down', 'enrage', 'wipe']);
 const isAoj = (cue: string) => cue.startsWith('rpg_') || cue.startsWith('die_') || AOJ_FX.has(cue);
 
-interface PlayOpts { vol?: number; bus?: Bus; when?: number; lowpass?: number; jitter?: number; variant?: number; pan?: number; rate?: number; direct?: boolean }   // direct: past the game's window (#235)
+interface PlayOpts { vol?: number; bus?: Bus; when?: number; lowpass?: number; jitter?: number; variant?: number; pan?: number; rate?: number; direct?: boolean; hit?: boolean }   // direct: past the game's window (#235); hit: past the game's glue, inside its window (Bash, #562)
 
 /** The cues started lately, newest last (for the tests: test/aojsound.py). */
 const heard: string[] = [];
@@ -189,7 +192,7 @@ export const soundLogT = (clear = false) => { const out = heardAt.slice(); if (c
 function start(cue: string, o: PlayOpts = {}): { src: AudioBufferSourceNode; g: GainNode } | null {
   const list = buffers[cue];
   const bus = o.bus ?? 'game';
-  const dest = !o.direct && bus !== 'apt' && bus !== 'room' && isAoj(cue) ? aojSfx : out(bus);   // the game's own, through the game (#161)
+  const dest = !o.direct && bus !== 'apt' && bus !== 'room' && isAoj(cue) ? (o.hit ? aojHit : aojSfx) : out(bus);   // the game's own, through the game (#161)
   if (!ctx || !dest || !list?.length) return null;
   let k = o.variant != null ? o.variant % list.length : Math.floor(Math.random() * list.length);
   if (o.variant == null && list.length > 1 && k === lastPick[cue]) k = (k + 1) % list.length;   // never the same step twice
@@ -459,6 +462,13 @@ function duck(kind: string) {
   if (to >= g.value) return;   // already under a deeper dip
   g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(to, now + 0.012);
   g.setTargetAtTime(1, now + 0.06, T.MUSIC_DUCK_SEC / 3);
+}
+/** Bash (#562): from the press the fight and its music fall away, so the blow lands in a gap `after` s later; they come back once it has been heard. */
+function hitGap(after: number) {
+  if (!ctx || !aojGap) return;
+  const B = T.BASH_SND, now = ctx.currentTime, g = aojGap.gain;
+  g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(B.gap, now + after * 0.6);
+  g.setValueAtTime(B.gap, now + after + B.holdSec); g.setTargetAtTime(1, now + after + B.holdSec, B.backSec / 3);
 }
 let titleSlot: Slot | null = null;   // the title's theme (#200)
 let titleDuck: GainNode | null = null;   // #392 (Issue 4): the theme's own dip under the logo's cue; the cue itself does not pass through it
@@ -755,6 +765,13 @@ export const sfx = {
    *  over it. 'none': the cast has its own sound (Cataclysm). */
   strike(kind: string, crit: boolean) {
     if (kind === 'none') return;
+    if (kind === 'bash' && buffers.rpg_bash?.length) {   // #562: one heavy blow at the picture's contact, a crit's crunch with it, not at the press; several targets are one blow
+      const c = T.BASH_FX.contactSec;
+      if (ctx && ctx.currentTime - (lastAt.rpg_bash ?? -9) >= 0.045) hitGap(c);
+      rpg('rpg_bash', { pan: PAN_FOE, jitter: 0.04, hit: true }, 0.045);
+      if (crit) { rpg('rpg_crit', { pan: PAN_FOE, jitter: 0.04, when: c, hit: true }, 0.06); duck('crit'); }
+      return;
+    }
     if (!rpg('rpg_' + kind, { pan: PAN_FOE, vol: crit ? 1.15 : 1, jitter: 0.05 }, 0.045)) { if (crit) { tone(440, 0.1, 'square', 0.12, 0, 220); noise(0.08, 0.15, 2000); } else tone(220, 0.06, 'square', 0.08, 0, 110); }
     if (crit) { rpg('rpg_crit', { pan: PAN_FOE, jitter: 0.04 }, 0.06); duck('crit'); }
   },
@@ -788,7 +805,7 @@ export const sfx = {
   revive() { rpg('rpg_revive', {}, 0.3) || (tone(660, 0.1, 'sine', 0.15), tone(990, 0.15, 'sine', 0.15, 0.08)); },
   /** The Confessor mends one of them. */
   darkMend() { rpg('rpg_darkmend', { pan: PAN_FOE }, 0.4); },
-  shieldBreak() { rpg('rpg_shieldbreak', { pan: PAN_FOE }) || (tone(440, 0.1, 'square', 0.12, 0, 220), noise(0.08, 0.15, 2000)); },
+  shieldBreak() { rpg('rpg_shieldbreak', { pan: PAN_FOE, when: T.BASH_FX.contactSec, hit: true }) || (tone(440, 0.1, 'square', 0.12, 0, 220), noise(0.08, 0.15, 2000)); },
   /** A mark cashed in (Shatter, Backstab on Stagger, Fire on Stagger). */
   combo() { rpg('rpg_combo', { pan: PAN_FOE }, 0.08) || tone(880, 0.12, 'square', 0.1, 0, 1320); },
   /** A hero levels up (several at once: heard once). */
@@ -817,7 +834,7 @@ export const sfx = {
     if (!play('rpg_' + move, { bus: BOSS_MOVE.has(move) ? 'loud' : 'game', pan: move === 'toll' ? PAN_FOE : 0.1 })) { tone(70, 0.5, 'sawtooth', 0.25, 0, 35, 'loud'); noise(0.4, 0.4, 900, 0, 'loud'); }
   },
   /** Bash stops the SMASH. */
-  interrupt(uid: number) { windStop(uid, 0.02, T.BASH_FX.contactSec); play('rpg_interrupt', { pan: PAN_FOE }) || sfx.good(); },   // B2 (#493): the wind-up cuts off at once at the contact
+  interrupt(uid: number) { windStop(uid, 0.02, T.BASH_FX.contactSec); play('rpg_interrupt', { pan: PAN_FOE, hit: true }) || sfx.good(); },   // B2 (#493): the wind-up cuts off at once at the contact
   /** An enemy crumbles (#154): its own kind's fall (DIE_CUE), a boss its own; a swarm's bodies one by one. Several at
    *  once (a Fire, a Cataclysm) follow each other a moment apart; the variant follows the corpse (no random draw). */
   die(cue: string, uid: number, boss: boolean, wait = 0) {   // wait: killed by a Bash, it falls at the contact (#558)

@@ -1,4 +1,4 @@
-# Bash's sound in the game's own mix (#563): the page's output recorded in Chrome while Dutch fights with the music on, the real key 1 every 2.6 s.
+# Bash's sound in the game's own mix (#562): the page's output recorded in Chrome while Dutch fights with the music on, the real key 1 every 2.6 s.
 # How far a Bash stands over the fight around it, over Dutch's own sword blows, over the music alone, for good speakers (K-weighted, BS.1770)
 # and for a laptop's (nothing under 220 Hz). Clips: test/shots/bash/bash_<label>_<monday|party>.mp3. After `npm run build`.
 #   python3 test/scripts/bashsound.py [label] [html]
@@ -21,7 +21,7 @@ LAP = signal.butter(4, [220, 9000], 'band', fs=SR, output='sos')
 def env(x, w): n = int(w * SR); c = np.cumsum(np.concatenate([[0], x ** 2])); return 10 * np.log10((c[n:] - c[:-n]) / n + 1e-12)
 def at(e, t, a, b): i, j = max(0, int((t + a) * SR)), int((t + b) * SR); return e[i:j].max() if j > i and i < len(e) else np.nan
 async def main():
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(OUT, exist_ok=True); low, peak = 99, 0
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
         for scene, day in (('monday', 0), ('party', 4)):
@@ -45,11 +45,13 @@ async def main():
             print(f'{LABEL} {scene}: {len(bash)} Bashes, {len(slash)} sword blows, errors {errs or "none"}')
             for name, y in (('speakers', kw(x)), ('laptop', kw(signal.sosfilt(LAP, x)))):
                 e5, e2 = env(y, .05), env(y, .3); B = np.array([at(e5, t, -.04, .12) for t in bash]); B2 = np.array([at(e2, t, -.05, .12) for t in bash])
-                near = np.array([np.median(e5[int((t - .9) * SR):int((t - .25) * SR)]) for t in bash]); Sl = np.array([at(e5, t, -.04, .1) for t in slash]); m = e5[int((mus0 - t0) * SR):]
-                print(f'   {name:8s} Bash {np.median(B):6.1f} dB (50 ms; {B.min():.1f} to {B.max():.1f}), 300 ms {np.median(B2):6.1f} | over the fight just before {np.median(B - near):+5.1f} | over a sword blow {np.median(B) - np.median(Sl) if len(Sl) else float("nan"):+5.1f} | over the music alone {np.median(B) - np.median(m):+5.1f}')
+                near = np.array([np.median(e5[int((t - .9) * SR):int((t - .25) * SR)]) if t > .95 else np.nan for t in bash]); Sl = np.array([at(e5, t, -.04, .1) for t in slash]); m = e5[int((mus0 - t0) * SR):]
+                print(f'   {name:8s} Bash {np.median(B):6.1f} dB (50 ms; {B.min():.1f} to {B.max():.1f}), 300 ms {np.median(B2):6.1f} | over the fight just before {np.nanmedian(B - near):+5.1f} | over a sword blow {np.median(B) - np.median(Sl) if len(Sl) else float("nan"):+5.1f} | over the music alone {np.median(B) - np.median(m):+5.1f}')
+            low = min(low, np.median(B) - np.median(Sl)); peak = max(peak, np.abs(x).max())
             print(f'   peak {20 * np.log10(np.abs(x).max() + 1e-9):.1f} dBFS')
             pcm16 = (np.clip(x * 2.2, -1, 1) * 32767).astype(np.int16).tobytes()   # (the clip 7 dB up, for listening)
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-t', '14', '-b:a', '128k', f'{OUT}/bash_{LABEL}_{scene}.mp3'], input=pcm16, check=True)
             np.save(f'/tmp/bash_{LABEL}_{scene}.npy', x); await pg.close()
         await b.close()
+    ok = low >= 7 and peak < 0.9; print(('ok   ' if ok else 'FAIL ') + f'a Bash is at least 7 dB over a sword blow in both fights ({low:+.1f}) and nothing clips'); raise SystemExit(0 if ok else 1)
 asyncio.run(main())
