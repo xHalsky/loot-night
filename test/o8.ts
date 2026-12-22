@@ -40,8 +40,9 @@ for (const day of [0, 1, 2, 3, 6, 7 + 4, 7 + 5]) { const n = night(day); n.floor
 {
   const n = night(3); n.floor = 2; S.g.curiosSeen = ['shrine']; n.feature = null; n.floorMap = 'plain'; planCurios();
   ok(n.rooms!.some(r => r.t === 'goblin') && n.hi === true, 'Thursday: the first planned floor holds a goblin room');
-  const had = n.rooms!.filter(r => r.t === 'goblin').length; n.floor = 3; planCurios();
-  ok(n.rooms!.filter(r => r.t === 'goblin').length <= 1 && had === 1, 'Thursday: the next floor plans as before (at most its own chance)');
+  // the next floors plan as before: at most one, at the room's own chance, measured over 600 floors (#507; the first floor may hold a second by that same chance)
+  let most = 0, held = 0; for (let k = 0; k < 600; k++) { n.floor = 3; n.feature = null; n.floorMap = 'plain'; planCurios(); const c = n.rooms!.filter(r => r.t === 'goblin').length; most = Math.max(most, c); held += c ? 1 : 0; }
+  ok(most <= 1 && held > 600 * T.ROOM_GOBLIN_CHANCE * 0.4 && held < 600 * T.ROOM_GOBLIN_CHANCE * 1.8, `Thursday: the next floor plans as before (at most its own chance: ${held} of 600)`);
   const n2 = night(3); n2.floor = 5; S.g.curiosSeen = ['shrine']; n2.feature = null; n2.floorMap = 'plain'; planCurios();
   ok(!n2.rooms!.some(r => r.t === 'goblin'), 'Thursday: a boss floor takes none');
   ok(!n2.hi, 'Thursday: a boss floor leaves the highlight for the next floor');
