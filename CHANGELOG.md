@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.399.0 (2026-12-22)
+
+**Her answers, big and without hints** (Fixes #560). **Paweł decided (2026-12-22):** her lines and his answers in the big font, no hint of what an answer will do (players should think about what to say to her, not pick by her actions),
+more time to choose. The face, the times and which buttons keep their second line are the design chat's calls, for his review (`claude/loot-night-big-answers.md`).
+- **The dialogue window** draws every line of hers and every answer in the `head` face. A long answer wraps and its pill grows; the whole pill clicks. The lean-in uses the same drawing now.
+- **No second line or tooltip** on any answer to a question: asides, the chat, the lap sit (with "a promise"), the cuddle ask. Single buttons (the plate, the tea, the towel, the wine, Coming, babe) keep theirs.
+- **Time:** an aside 4 to 8 s, a chat question 5 to 8, a lean-in question 7 to 8, the cuddle ask 6 to 8. The lap sit stays at 10.
+- **Added in the build:** her question no longer moves its words from line to line while it types; the Wednesday chat step lights her whole window, because its box covered the bigger question; 3 px of air where there is no bar
+  between her line and the answers.
+- The answer table, moods, pools, reactions and toasts are unchanged. Her bubbles at the door keep their size, and so do her reactions there: only the lean-in's reactions show in the window (#378).
+- **Sims:** the seeded set (good and idle, seeds 1 to 3, a 3-night run) and six whole weeks before and after are byte for byte the same. The spec expected the idle bot to move; it is caught at the door before she can ask, and the good bot
+  answers at once. A real player who doesn't answer waits longer.
+- Found: the cuddle step says "Click Yes" and there is no Yes (#561).
+
 ## 0.398.1 (2026-12-22)
 
 **Lance's text for a look at a clean tab fits over the phone** (Fixes #557). **Paweł decided (2026-12-22):** "dutch stopped moving. i kept everyone alive". It was cut with "..." before. Text only; every boys' text now fits, and

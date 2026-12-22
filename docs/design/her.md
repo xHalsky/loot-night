@@ -392,15 +392,15 @@ a question during a visit, answered by the table above: after she believed the s
 during it, at the sealed door (each `QUIP_CHANCE` 20%, on the asides' own dice), and always on her good-night walk-by (from the
 walk-by pool, answered from the game: it has no check). At most `QUIP_MAX_PER_NIGHT` (2) a night, the walk-by not counted;
 never on the visit right after a chat visit, never on a chat, lap sit, snack run, cuddle, tease, come to bed, a lean, a fakeout
-or a caught visit. While she asks (`QUIP_SEC` 4) she stays in the doorway: the game on screen is a catch, except on the
+or a caught visit. While she asks (`QUIP_SEC` 8) she stays in the doorway: the game on screen is a catch, except on the
 walk-by. Her window (and the chat's and the lap sit's): SHE ASKS (rose), the seconds, her line, her bar, three pills stacked
-full width with what each answer costs you under it ("she stays a bit", "a promise", "she leaves", "leaves you alone"),
-growing up from above her stats; after an answer her reaction; with the headset on "...?", no pills and "Headset on. (H)"
+full width, her line and the answers big (the `head` face), nothing on a pill saying what the answer will do (Paweł, 2026-12-22;
+[her-asides.md](her-asides.md) §2, "How it looks"); after an answer her reaction in her bubble; with the headset on "...?", no pills and "Headset on. (H)"
 (taking it off shows the pills with the time left). The questions come from `HER_ASKS`, a deck per context in the
-player's prefs. Teaching: the Pointer `quip` ("She asked") on the pills the first time.
+player's prefs.
 
-**Promises and her memory** (0.229.0; her-asides §4 and §4b, `systems/promises.ts`). Some sweet answers are a promise (the pill
-says "a promise"), a debt she comes back to collect. `bed` ("Ten minutes, promise", her walk-by): she checks `PROMISE_BED_MIN`
+**Promises and her memory** (0.229.0; her-asides §4 and §4b, `systems/promises.ts`). Some sweet answers are a promise (only
+her reaction says so), a debt she comes back to collect. `bed` ("Ten minutes, promise", her walk-by): she checks `PROMISE_BED_MIN`
 (10) game minutes later; still up, "Ten minutes, you said." and Mood -8 (`PROMISE_BROKEN_MOOD`); one a night. `later`: her next
 visit is a chat. `tea`: her next visit is a tea run, the snack run with a mug ("Your tea."), Take the tea for Tiredness
 -`TEA_TIRED` (3); ignored, as a plate. One `later` or `tea` waits at a time; a new one replaces it. The save keeps this week's

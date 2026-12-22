@@ -35,7 +35,8 @@ function askOut(F) {
 const ASK_W = 236, ASK_LINE = 13, ASK_PILL = 18, ASK_PILL_LINE = 12, ASK_COST = 8;
 function askWin(w) {
   const ww = ASK_W, lines = wrap9(w.line || '', ww - 24, 'head'), P = (w.pills || []).map((q) => { const ls = wrap9(q.name, ww - 32, 'head'); return { ...q, ls, h: ASK_PILL + (ls.length - 1) * ASK_PILL_LINE + (q.cost ? ASK_COST : 0) }; });
-  const wh = 10 + 10 + lines.length * ASK_LINE + (w.bar != null ? 9 : 0) + (w.hint ? 9 : 0) + P.reduce((a, q) => a + q.h + 3, 0) + 8, { wx, wy } = askPlace(ww, wh);
+  const gap = P.length && w.bar == null ? 3 : 0;   // no bar between her line and the first pill: a little air
+  const wh = 10 + 10 + lines.length * ASK_LINE + (w.bar != null ? 9 : 0) + (w.hint ? 9 : 0) + gap + P.reduce((a, q) => a + q.h + 3, 0) + 8, { wx, wy } = askPlace(ww, wh);
   win9(wx, wy, ww, wh, { fill: C9.plum, hi: C9.purple, lo: C9.void, edge: w.blink ? C9.gold : C9.lilac });
   tab9(wx + 10, wy - 9, 'Jessie');
   let y = wy + 9;
@@ -47,9 +48,10 @@ function askWin(w) {
   lines.forEach((l) => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; if (s) text(s, wx + 12, y, 'head', C9.beige); y += ASK_LINE; });
   if (w.bar != null) { bar9(wx + 12, y + 1, ww - 24, Math.max(0, Math.min(1, w.bar)), C9.pink); y += 9; }
   if (w.hint) { text(w.hint, wx + 12, y, 'tiny', C9.lilac); y += 9; }
+  y += gap;
   P.forEach((q) => {
     pill9(wx + 10, y, ww - 20, q.h, '', '', { hover: w.hover === q.act + ':' + q.arg });
-    q.ls.forEach((l, k) => text(l, wx + 16, y + 5 + k * ASK_PILL_LINE, 'head', C9.plum));
+    q.ls.forEach((l, k) => text(l, wx + 16, y + 4 + k * ASK_PILL_LINE, 'head', C9.plum));
     if (q.cost) text(q.cost, wx + 16, y + q.h - 9, 'tiny', C9.purple);
     ASK_HITS.push({ x: wx + 10, y, w: ww - 20, h: q.h, act: q.act, arg: q.arg, tip: q.tip || '' });
     y += q.h + 3;

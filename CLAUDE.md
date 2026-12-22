@@ -121,7 +121,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/phone.ts            # the phone: night script, one demand at a time, speaker, Do Not Disturb, payouts
     npx tsx test/readtime.ts         # her lines get time to be read (V1, #520): readSec, a pass or caught visit stays for her opening and verdict even with Excel busy, her reactions
     EXCELSEC=1 npx tsx test/sim.ts good  # the sim's JSON also has excelSec, the seconds with Excel up (V1)
-    npx tsx test/answers.ts          # her answers (#323 on): the one answer table in a chat, an aside, the lean-in; rude ends a chat; the delay; the headset; the asides' caps; promises; the week's counts
+    npx tsx test/answers.ts          # her answers (#323 on): the one answer table in a chat, an aside, the lean-in; rude ends a chat; the delay; the headset; the asides' caps; promises; the week's counts; no hint on any answer, every line and answer fits the big window (#560)
     npx tsx test/badge.ts            # the "!" on a portrait = the bag holds an upgrade for him, the bag's ▲ test; a seeded run of gear changes (B3, 0.250.0)
     npx tsx test/classdim.ts         # the bag's class dim (#435): dimmed exactly when the red ring shows on hover, every hero and item kind, one shared test
     python3 test/classdim.py         # the class dim in Chrome at x2 and x3: the real mouse's red ring = the dim, only void at the pattern inside the frame, frame, ▲ and lock untouched, flat blocks, Moonwell 32, gear's hint over it
@@ -196,7 +196,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/starpola.ts         # the star polaroids' captions: effect text, the debt 0 case, only earned stars, every caption fits (0.224.0)
     python3 test/starpola.py         # the star polaroids' pixels: 1:1 in their own colours (24), nothing else recoloured, x2 and the x3 sheet (0.224.0)
     python3 test/cuddlewin.py        # the cuddle break redesigned: window in her 16, the picture 1:1, her face never under it, the four faces and the 0.3 s hold, the edge, the pull-away; `release` checks the fallback (0.225.0)
-    python3 test/herasides.py        # her asides and her answers' window: a real click on a pill, the headset and H, the chat's second lines (0.228.0)
+    python3 test/herasides.py        # her asides and her answers' window: a real click on a pill, the headset and H, no second lines (#560)
+    python3 test/biganswers.py [names...]  # her answers, big and without hints (#560) in Chrome at x2 and x3: an aside, the longest answer (a real click on each of its two lines), typing, a chat, the lap sit, the lean-in asking and reacting, the cuddle ask, a single button, the headset, the first Monday's turn; stills test/shots/biganswers/
     python3 test/weekmap.py          # the week-one map picture: 334 x 232, only Moonwell 32, the pass reproduces it byte for byte (#317)
     python3 test/prologue.py         # the opener: title, opener, launch; the menu (mouse, arrows, Space, 1 and 2), the typing, the bank, the sound (#271)
     npx tsx test/titlemenu.ts        # the title's buttons as rules (#426): plates per state, the caption, focus, what each plate does, the keys

@@ -45,13 +45,14 @@ n.say![0].t = n.say![0].max - 5; ok(sayTyped() >= mid.length, '...and all of it 
 n = peek();
 const q = n.visit.quip!;
 ok(n.visit.result === 'quip' && !!q, 'a believed peek, the roll hit: she asks');
-const line = (hvw() as W).win!.line!, full = `"${(n.herTy?.line ?? '').slice(1, -1)}"`;
+const drawn = () => { const w = (hvw() as W).win as { line?: string; typed?: number }; return w.line!.slice(0, w.typed ?? 1e9); };   // #560: the window gets the whole line and how much of it is in
+const line = drawn(), full = `"${(n.herTy?.line ?? '').slice(1, -1)}"`;
 ok(herTyping() && n.herTy!.line === full && line.length < full.length, `she is typing it (${line.length} of ${full.length} letters in at the start)`);
 ok(!(hvw() as W).win!.pills && (hvw() as W).win!.ask === true, 'no pills while she types; the window says it is a question');
 ok(murmurLog.length >= 1, 'the murmur: she made one when it began');
 const ml = murmurLog.length, t0 = q.t;
 run(typeSec(full) / 2); ok(q.t === t0 && herTyping(), 'half typed: her bar has not moved');
-run(typeSec(full) / 2 + 0.05); ok(!herTyping() && (hvw() as W).win!.line === full, 'typed: the whole line');
+run(typeSec(full) / 2 + 0.05); ok(!herTyping() && drawn() === full, 'typed: the whole line');
 ok(!!(hvw() as W).win!.pills && (hvw() as W).win!.pills!.length === 3, '...and her three pills');
 run(1); ok(q.t < t0 - 0.9 && q.t > t0 - 1.1, 'her bar drains only from the last letter');
 herView(); herView(); ok(murmurLog.length === ml, 'drawn again and again: typed once, murmured once');
@@ -84,7 +85,7 @@ const cv = n.visit.t; run(0.3); ok(n.visit.t === cv, '...her seconds wait'); run
 
 // --- the towel and the wine ---
 n = night(5); startAsk('towel'); const k = n.herAsk!, tl = askLine('towel');
-ok(herTyping() && (hvw() as W).win!.line!.length < tl.length && !(hvw() as W).win!.pills, 'the towel: it types, no pill yet');
+ok(herTyping() && drawn().length < tl.length && !(hvw() as W).win!.pills, 'the towel: it types, no pill yet');
 for (let i = 0; i < 20; i++) updateVisits(1 / 60);
 ok(k.t === T.ASK_SEC, '...her seconds wait'); run(typeSec(tl) + 1); ok(k.t < T.ASK_SEC && (hvw() as W).win!.line === tl && ((hvw() as W).win!.pills?.length ?? 0) === 1, '...then run, with the pill');
 

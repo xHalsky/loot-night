@@ -1,6 +1,6 @@
 # Her asides and her answers' window in Chrome (0.228.0; claude/loot-night-her-asides.md §3): she asks after a believed peek,
-# three pills stacked full width with what each costs under it, clicked with the real mouse; the headset muffles her ("...?", no
-# pills, "Headset on. (H)") and H brings the pills back; the chat's window has the same second lines. Stills at x2 and x3:
+# three pills stacked full width with no second line (#560), clicked with the real mouse; the headset muffles her ("...?", no
+# pills, "Headset on. (H)") and H brings the pills back; the chat's window the same. Stills at x2 and x3:
 # test/shots/herasides_*.png. Needs a build.
 import asyncio, io, os
 from playwright.async_api import async_playwright
@@ -39,10 +39,10 @@ async def main():
             return await until("n.visit.result==='quip'", 3000)
         check(await aside(), 'a believed peek: she asks (an aside)')
         await pg.wait_for_timeout(1700); await panel('three_pills')   # (her question types in first, 0.264.0: the pills come with the last letter)
-        hv = await ev("JSON.stringify(L.herView().win)")
-        check('"pills"' in hv and hv.count('"cost"') == 3 and 'SHE ASKS' in hv, 'her window: SHE ASKS, three pills, each with its second line')
+        hv = await ev("L.herDialog()")   # (#378: her window is the dialogue window)
+        check(bool(hv) and hv['label'] == 'SHE ASKS' and len(hv.get('pills') or []) == 3 and not any(p.get('cost') or p.get('tip') for p in hv['pills']), 'her window: SHE ASKS, three pills, no second line')
         # click a pill with the real mouse: the meh one
-        box = await ev("(L.herHits||[]).filter(x=>x.act==='quipAnswer').map(x=>[x.x,x.y,x.w,x.h,x.arg])")
+        box = await ev("(L.askHits||[]).filter(x=>x.act==='quipAnswer').map(x=>[x.x,x.y,x.w,x.h,x.arg])")
         m0 = await ev("n.mood")
         if box:
             x, y, w, h, arg = [q for q in box if q[4] == '1'][0]
@@ -56,17 +56,17 @@ async def main():
         # the headset: muffled, then H shows the pills with the time left
         check(await aside(True), 'with the headset on she still asks')
         await pg.wait_for_timeout(200); await panel('headset')
-        hv = await ev("L.herView().win")
+        hv = await ev("L.herDialog()") or {}
         check(hv.get('line') == '"...?"' and not hv.get('pills') and hv.get('hint') == 'Headset on. (H)', 'the headset: "...?", no pills, "Headset on. (H)"')
         await pg.keyboard.press('h'); await pg.wait_for_timeout(200)
-        hv = await ev("L.herView().win")
+        hv = await ev("L.herDialog()") or {}
         check(len(hv.get('pills') or []) == 3, 'H takes it off: the pills, with the time left on her bar')
         await ev("n.visit.quip && L.asides.answer(0); 0"); await pg.wait_for_timeout(3500)
-        # the chat's window: the same second lines
+        # the chat's window: no second lines either
         await ev("n.visit.stage='idle'; n.headset=false; n.monitor='excel'; g.timeScale=4; 0"); await go('dbgVisit', 'chat')
         check(await until("n.visit.result==='chat'"), 'a chat visit'); await ev("g.timeScale=1; 0"); await pg.wait_for_timeout(1700); await panel('chat')
-        hv = await ev("L.herView().win")
-        check(len(hv.get('pills') or []) == 3 and all(p.get('cost') for p in hv['pills']), "the chat's pills have the second lines")
+        hv = await ev("L.herDialog()") or {}
+        check(len(hv.get('pills') or []) == 3 and not any(p.get('cost') for p in hv['pills']), "the chat's three pills have no second line")
         check(not errs, 'errors: ' + ('none' if not errs else errs[0]))
         await b.close()
     print('\nall ok' if not fails else f'\n{len(fails)} FAILED'); raise SystemExit(1 if fails else 0)

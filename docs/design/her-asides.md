@@ -25,14 +25,17 @@ Toasts use `moodTxt()`.
 
 ## 2. The answer table (asides, chat visits, the lap sit, the lean-in)
 
-| Answer | Player sees | `addMood` | And then | Pill's second line |
-|---|---|---|---|---|
-| Sweet | Mood +3 | `ANSWER_SWEET_MOOD` −3 | **She stays:** her reaction line holds `ANSWER_STAY_SEC` (*start* 3) before she goes (or before the next question). You stay in Excel meanwhile; the party fights on | "she stays a bit" (a promise: "a promise", §4) |
-| Meh | Mood +1 | `ANSWER_MEH_MOOD` −1 | She leaves now (in a run of questions: the next after `ANSWER_NEXT_SEC` 0.6 s, or her line's `readSec` if longer, 0.372.0; after the last, she leaves) | "she leaves" |
-| Rude | Mood −4 | `ANSWER_RUDE_MOOD` +4 | She leaves now **and leaves you alone:** her next visit comes `RUDE_DELAY_SEC` (*start* 30) later. In a run, one rude answer ends it (no more questions, so no silence cost). **She remembers it** (§4b) | "leaves you alone" |
-| Silence (her bar runs out) | Mood −4 | `ANSWER_SILENT_MOOD` +4 | Nothing gained: she waited her whole bar. In a run, the next question follows | (none) |
+| Answer | Player sees | `addMood` | And then |
+|---|---|---|---|
+| Sweet | Mood +3 | `ANSWER_SWEET_MOOD` −3 | **She stays:** her reaction line holds `ANSWER_STAY_SEC` (*start* 3) before she goes (or before the next question). You stay in Excel meanwhile; the party fights on |
+| Meh | Mood +1 | `ANSWER_MEH_MOOD` −1 | She leaves now (in a run of questions: the next after `ANSWER_NEXT_SEC` 0.6 s, or her line's `readSec` if longer, 0.372.0; after the last, she leaves) |
+| Rude | Mood −4 | `ANSWER_RUDE_MOOD` +4 | She leaves now **and leaves you alone:** her next visit comes `RUDE_DELAY_SEC` (*start* 30) later. In a run, one rude answer ends it (no more questions, so no silence cost). **She remembers it** (§4b) |
+| Silence (her bar runs out) | Mood −4 | `ANSWER_SILENT_MOOD` +4 | Nothing gained: she waited her whole bar. In a run, the next question follows |
 
-- The three pills are shuffled per question. The player never sees a Mood number on a pill.
+- The three pills are shuffled per question. **Nothing on a pill says what the answer will do** (Paweł, 2026-12-22, 0.399.0: players should think about what
+  to say to her, not pick by her actions). They learn from her reaction and the Mood toast. The second lines of 0.228.0 ("she stays a bit", "a
+  promise", "she leaves", "leaves you alone") are gone. The case against, on the record: rude's 30 s of peace is invisible now, so sweet may look
+  like the only right answer; the playtest log's `answer` line shows it, and her reactions should say more before a hint comes back.
 - **Goodwill stays a whole-conversation reward:** a chat or a lap sit that ends with 2 or more sweet answers gives
   `GOODWILL_CHAT`; a lean-in with 2 or more gives `GOODWILL_LAP` (Paweł, 2026-12-09). A separate meter, so the Mood rule
   stays one rule.
@@ -61,7 +64,7 @@ Toasts use `moodTxt()`.
 - **The week:** a new `NIGHT_SCHEDULE` key `quip`, on from **Tuesday** (with chat visits). Monday has none.
 
 ### While she asks
-- A visit result `quip` with its own timer `QUIP_SEC` (*start* 4). While it is up she stays in the doorway: **switching
+- A visit result `quip` with its own timer `QUIP_SEC` (8, was 4: time to read three answers and choose, 0.399.0). While it is up she stays in the doorway: **switching
   to the RPG is a catch**, as for `pass` and `chat` (not on the walk-by).
 - `q4Look()` doesn't hurry her during an aside: she waits for an answer.
 - **Her voice (0.264.0, `claude/loot-night-her-voice.md`; every question of hers: asides, the chat's, the lap sit's with its "My turn!",
@@ -83,20 +86,24 @@ Toasts use `moodTxt()`.
   case of a chat with the headset left on is now 3 silences: Mood −12 for the player.
 
 ### How it looks
-- Her window (the chat's window on her panel, PC-98): label **she asks** at the left (rose), the seconds at the right,
-  her line in plum, her bar (130 × 5, pink), three pink pills, each with the answer and its second line (§2), 18 tall,
-  as her other pills. Mouse only: in Excel every key types a digit into the report.
-- After an answer: her reaction line (§5) in the window for its time; him: grin (sweet), flat (meh), smirk (rude).
-- The chat's window gets the same second lines on its pills.
+- The dialogue window (bottom center, #378; `herask.js` `askWin`; big since 0.399.0, `claude/loot-night-big-answers.md`): the label (SHE ASKS, rose)
+  and the seconds tiny, **her line and the answers in the `head` face**, her bar (pink), three pink pills, 18 tall. An answer too long for its pill
+  wraps and the pill grows 12 a line; the whole pill is the hit area. The window is 236 wide and grows upward. While she types, the lines are
+  already the whole question's, so no word jumps and the window doesn't grow under it. Mouse only: in Excel every key types a digit into the
+  report. The chat, the lap sit, the lean-in, the cuddle ask and the first Monday's turn (its second answer takes three lines) look the same.
+- A single button (the plate, the tea, the towel, the wine, Coming, babe) keeps what it costs under its name, tiny: an action with a price, not
+  something you say to her.
+- After an answer at the door: her reaction line (§5) in her bubble, at its usual size (#378); in the lean-in, in the window, big. Him: grin
+  (sweet), flat (meh), smirk (rude).
 
 ### Teaching
-- A Pointer `quip`, the first time an aside shows, on the pills: title "She asked", body "Answer her. Under each reply:
-  what it costs you." Its record goes in How to play.
+- The chat step (`chat`, Wednesday) lights her whole window, so its box never covers what she asked (0.399.0). The old Pointer `quip` is gone with
+  the old tutorial (2026-12-14); its text no longer speaks of costs under the replies.
 - The chat's existing callouts: reword any line that says silence is safe or that the chat is scored as a whole.
 
 ## 4. Promises (some sweet answers)
 
-Tagged in the pools (§5). A promise is a debt she comes back to collect. The pill's second line reads "a promise".
+Tagged in the pools (§5). A promise is a debt she comes back to collect. The pill doesn't say so (0.399.0); her "Holding you to that." does.
 
 | Tag | What she collects | Kept | Broken |
 |---|---|---|---|
@@ -198,7 +205,7 @@ Filled in as each part lands (0.226.0 the table; 0.227.0 the pool; 0.228.0 the a
   peek roll are separate (one aside a visit): a peek whose roll missed can still ask when you sit idle. The seal's roll comes
   first; on a hit the feed says only that she frowns at the seal and the question waits for the check (a caught visit drops it).
   The aside dice live in the night's state, seeded by the night (the deck's in the prefs), so a seeded night replays exactly.
-  The window grows up from above her stats over the webcam's lower part (three pills with second lines need about 100 px).
+  (The window moved to the bottom center in #378.)
 - **0.229.0, the promises and the counts.** As §4 and §4b. My calls: `TEA_TIRED` 3, one point of sleep debt's worth
   (`TIRED_PER_DEBT`); a bed promise still open when the night ends by dawn or the plug counts as broken, with no Mood (the night
   is over); the tea run keeps the snack run's other rules (the cans on the desk still cost a can; ignored, "Fine. I'll drink it.");

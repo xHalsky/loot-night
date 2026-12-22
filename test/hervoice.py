@@ -79,7 +79,7 @@ async def main():
         await ev("n.visit.stage='idle'; n.headset=false; n.herAsk={kind:'towel', t:10, max:10}; n.herTy={line:'\"I forgot my towel. Bring me one?\"', t:0}; 0"); await log()
         await pg.wait_for_timeout(520)
         w = await ev("L.herView().win")
-        check(0 < len(w['line']) < 34 and not w.get('pills'), f"the towel mid-typing: {len(w['line'])} of 34 letters, no pill")
+        check(0 < (w.get('typed') or 0) < 34 and not w.get('pills'), f"the towel mid-typing: {w.get('typed')} of 34 letters, no pill")
         await panel('typing'); await pg.wait_for_timeout(1000)
         w = await ev("L.herView().win"); check(len(w['line']) == 34 and len(w['pills']) == 1, 'the towel typed: the whole line and its pill')
         await panel('typed_towel'); await ev("n.herAsk=null; 0")
