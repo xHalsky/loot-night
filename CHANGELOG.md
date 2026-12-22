@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.395.1 (2026-12-22)
+
+**During the Eclipse a stranger's event line waits 3 minutes before it comes again** (Fixes #550; amends #549). `TOWNCHAT_ECL_REPEAT_SEC` 45 to 180, a start value (the design chat's call, for
+Paweł's review). None free: the turn goes to the usual chat.
+- Measured, 40 crowds: the first repeat after 21:30 comes at 4.0 minutes of town (median; the soonest 3.1), after 00:00 at 3.6 (3.0). It was about 2 (the soonest 1).
+- A turn falls back to the usual chat 1.5% of the time from 21:30, 1.9% from 00:00. The event keeps its third of the turns.
+- Not gameplay: the seeded sims are byte for byte the same.
+
 ## 0.395.0 (2026-12-22)
 
 **More Eclipse lines for the town's strangers, Wednesday to Sunday** (Fixes #549; amends #547). Text only; the design chat's lines, for Paweł's review.

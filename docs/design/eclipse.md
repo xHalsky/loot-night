@@ -1,6 +1,6 @@
 # The Eclipse (Sunday's event) and the Ascendant weapon
 
-Spec: `claude/loot-night-eclipse.md` (design chat, 2026-12-21; `claude/loot-night-decisions.md` wins over it). Issues #534 to #538, #547 to #549. The
+Spec: `claude/loot-night-eclipse.md` (design chat, 2026-12-21; `claude/loot-night-decisions.md` wins over it). Issues #534 to #538, #547 to #550. The
 Ascendant tier itself is `loot.md`. Everything is code-drawn placeholder but Paweł's four AI test pictures of her (never shipped).
 
 ## Now
@@ -51,7 +51,8 @@ first walk with no door or loot in the way; the floor's own fights wait behind h
   (79.5, 79.5). On top each frame: the eaten moon, the flame. More than half of the crowd's strolls end round the altar.
 - The altar answers only with a Reliquary banked (`relicOpen`); else its tooltip.
 - Words: the town chat's own from 21:30 (`TOWNCHAT_ECL_P` of the turns, each at most once in `TOWNCHAT_ECL_REPEAT_SEC`): `ECLIPSE_LINES` all night, `ECLIPSE_FIRST` until
-  totality, `ECLIPSE_LATE` after it, `TOTALITY` only while it lasts. Twelve in each window, so one comes again after about 2 minutes of town.
+  totality, `ECLIPSE_LATE` after it, `TOTALITY` only while it lasts. Twelve in each window, so one comes again after 3 to 4 minutes of town;
+  none free, the turn goes to the usual chat (under 2% of the turns).
 
 **The teasers, Monday to Saturday (E6, #547)**, week one only; a replayed night shows its night's:
 - **The boys at 20:00** (`TEASE` in `data/voice.ts`): one exchange a night, first in the chat, in the place of one usual bubble; Monday's is a hint inside the first chat, at the login.

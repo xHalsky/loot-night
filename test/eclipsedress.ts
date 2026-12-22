@@ -74,6 +74,8 @@ const at = (c: number) => { on(6); N().clock = c; return eventLines()!.lines.fil
 ok(s0.ev.length > 0 && [...s0.ev, ...s1.ev].every(l => HOURS.includes(l) || TEASE_SUNDAY.includes(l)) && [1200, 1229, 1230, 1259, 1260, 1289, 1290].map(at).join('|') === '2 hours|2 hours|1 hour|1 hour|30 min. get ready|30 min. get ready|', 'Sunday before it: they count the time, each count in its own half hour');
 ok(s2.ev.every(l => ECLIPSE_LINES.includes(l) || ECLIPSE_FIRST.includes(l)) && s2.ev.length < s2.lines.length * 0.5 && !s3.ev.some(l => ECLIPSE_FIRST.includes(l)), `from 21:30: its own twelve, ${s2.ev.length} of ${s2.lines.length} turns; "it started" not after 00:00`);
 ok([TOTALITY_LINE, ...ECLIPSE_LATE].every(l => s3.ev.includes(l) && !s2.ev.includes(l)), 'TOTALITY and what comes of it: from totality');
+for (const c of [T.ECL_FROM + 5, T.ECL_TOTAL + 5]) { on(6); N().clock = c; const last = new Map<string, number>(); let least = 1e9, n = 0; for (const { t, line } of walk(900 + c, 1200)) if (EV.has(line)) { n++; if (last.has(line)) least = Math.min(least, t - last.get(line)!); last.set(line, t); }
+  ok(least >= 180 - 0.1 && least < 400 && n > 30, `during it, from ${c < T.ECL_TOTAL ? '21:30' : '00:00'}: a line waits 3 minutes before it comes again (least ${least.toFixed(0)} s, ${n} in 20 minutes; #550)`); }
 on(13); ok(wk2.ev.length === 0 && eventLines() === null, 'week two: none');
 ok([...W, s0, s1, s2, s3].every(w => w.calls === 0), "the game's own dice never touched");
 ok([...EV].every(l => !/jessie|girlfriend|gf\b|wife|space|click|press|\bhold /i.test(l) && !/[\u2013\u2014]/.test(l)), 'never about her, never how to play');

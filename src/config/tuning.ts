@@ -369,7 +369,7 @@ export const T = {
   TOWNCHAT_REPLY_SEC: [0.5, 1.0], // the answer comes this long after the bubble before it ends
   TOWNCHAT_REPLY_PX: 220,         // ...from the nearest player in sight within this many px of the one who spoke; none, the thread just stops
   TOWNCHAT_THREAD_WAIT_SEC: 2.5,  // an answer that cannot be shown yet (no room, nobody ready) is waited for this long
-  TOWNCHAT_ECL_P: 0.35, TOWNCHAT_ECL_REPEAT_SEC: 45,   // the Eclipse's Sunday (E5, #538): this share of the turns is one of its five lines, each at most once in this long
+  TOWNCHAT_ECL_P: 0.35, TOWNCHAT_ECL_REPEAT_SEC: 180,   // the Eclipse's Sunday (E5, #538): this share of the turns is one of its own lines, each at most once in this long (a start value, 45 before #550); none free: the usual chat
   TOWNCHAT_TEASE_P: [0.125, 0.125, 0.25, 0.25, 0.25, 0.25, 0.5],   // week one before the Eclipse (E6, #547), Monday to Sunday: this share of the turns is about it
   TOWNCHAT_THREAD_REST_SEC: 0.8,  // a thread's extra lines rest the chat this long after it (so threads do not make the bubbles busier)
   TOWNCHAT_ROTATE: 4,             // a third of the twelve seats gets a new name each night
