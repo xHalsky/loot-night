@@ -39,7 +39,7 @@ ok(goblinDur(99) >= 3.5, `never under 3.5 s (deepest ${goblinDur(99).toFixed(2)}
   run(g.dur / 2 - 0.05); ok(near(goblinX(g), -10, 4), `and off the left edge at x ${goblinX(g).toFixed(0)}`); }
 
 // an escape still escapes
-{ const n = fresh(1); spawnGoblin(); run(6.2);
+{ const n = fresh(1); spawnGoblin(); for (let t = 0; t < 6.2; t += DT) { n.linger = 1e9; run(DT); }   // the party stands still all the way: an empty floor cuts its wait short, and a fight's own drop is not his (#526)
   ok(n.goblin === null && toasted('escaped') && n.floorLoot.length === 0, 'an escape still escapes (toast, nothing dropped)'); }
 
 // a catch: the escape stops, the drops are rolled now, a second click does nothing, he stays for the animation

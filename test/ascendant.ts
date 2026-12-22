@@ -23,7 +23,7 @@ function party() {
   S.g = initialState(); S.g.day = 6; S.g.realLifeOff = true; startNight(); S.g.howto = false; ensureParty(); for (const h of S.g.heroes) { h.level = 8; h.gear = {}; }
   S.g.trees = Object.fromEntries(S.g.heroes.map(h => [h.id, ['g1', 'g2', 's2', 'm1', 'm2', 'm3', 'ult']])); travelToDungeon(); N().monitor = 'rpg'; N().switching = null; N().action = 'none'; N().tired = 0;
 }
-const fight = (hp = 1e6) => { const n = N(); n.location = 'dungeon'; n.floor = 8; spawnBattle(8, false, false); n.phase = 'battle'; for (const e of n.enemies) { e.enter = 0; e.shield = false; e.per = undefined; e.maxHp = e.hp = hp; e.atk = 0; e.defId = 'skeleton'; } };
+const fight = (hp = 1e6) => { const n = N(); n.location = 'dungeon'; n.floor = 8; spawnBattle(8, false, false); n.phase = 'battle'; n.enemies.sort((a, b) => a.slot - b.slot); /* front to back: a caster rolled first stands behind but leads the list (#545) */ for (const e of n.enemies) { e.enter = 0; e.shield = false; e.per = undefined; e.maxHp = e.hp = hp; e.atk = 0; e.defId = 'skeleton'; } };
 const wear = (id: HeroId, on = true) => { if (on) H(id).gear.weapon = genAscendant(id, 8); else delete H(id).gear.weapon; };
 
 party();

@@ -53,7 +53,7 @@ const { bankRun, loseRun } = await import('../src/systems/run');
 const { save, load } = await import('../src/systems/save');
 const store: Record<string, string> = {}; (globalThis as any).localStorage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; }, removeItem: (k: string) => { delete store[k]; } };
 const down = (clock: number, grace = false) => { const n = night(6, clock); S.g.realLifeOff = true; S.g.gaolerDown = !grace; S.g.heroes.forEach(h => { h.level = 30; h.hp = 1e6; }); travelToDungeon(1); n.clock = clock; return n; };
-const run = (until: () => boolean, max = 400) => { let t = 0; for (; t < max && !until(); t += 0.05) { updateDungeon(0.05); for (const h of S.g.heroes) if (!h.downed) h.hp = Math.max(h.hp, 500); } return until(); };
+const run = (until: () => boolean, max = 400) => { let t = 0; for (; t < max && !until(); t += 0.05) { N().floorLoot = []; /* taken: a rare lying there holds the walk (#542) */ updateDungeon(0.05); for (const h of S.g.heroes) if (!h.downed) h.hp = Math.max(h.hp, 500); } return until(); };
 const him = () => N().enemies.find(e => e.defId === 'eclipsed' && e.hp > 0);
 { const n = down(23 * 60); run(() => n.phase === 'battle'); ok(!him(), 'before midnight: the floor\'s own fights'); const idx = n.battleIdx; n.clock = T.ECL_TOTAL; n.enemies.forEach(e => { e.hp = 0; }); n.reserve = [];
   ok(run(() => !!him() && n.phase === 'battle'), 'at 00:00 he is the next fight on the floor you are on'); ok(n.enemies.length === 1 && n.battleIdx === idx + 1 && !fleeWhy(), 'alone; not one of the floor\'s fights; Flee works');
