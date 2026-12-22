@@ -4,6 +4,7 @@
 // renderer's (render/page/corpses.js); this keeps the list: who fell where, how old, how far the walk has carried it.
 import { N, type Enemy } from '../core/state';
 import { T } from '../config/tuning';
+import { ENEMY_SLOTS } from '../core/arena';
 import { sfx } from '../ui/audio';
 import { DIE_CUE } from '../data/sounds';
 
@@ -17,7 +18,8 @@ export function layFallen(e: Enemy) {
 }
 function layCorpse(e: Enemy, body?: number) {
   const cue = e.defId === 'bat' ? (e.look === 'vigil' ? 'die_vigil' : 'die_ironwing') : DIE_CUE[e.defId];
-  if (cue) sfx.die(cue, e.uid * 8 + (body ?? 7), e.boss || e.defId === 'troll');   // its own fall (#155)
+  const bash = N().juice?.find(j => j.fx === 'bash' && j.t < 0.05);   // #558: a killing Bash is seen and heard at its contact
+  if (cue) sfx.die(cue, e.uid * 8 + (body ?? 7), e.boss || e.defId === 'troll', bash?.x === (ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0]).x ? T.BASH_FX.contactSec : 0);   // its own fall (#155)
   list().push({ uid: e.uid * 8 + (body ?? 7), defId: e.defId, ...(e.look ? { look: e.look } : {}), slot: e.slot, boss: e.boss, dx: 0, t: 0, ...(body != null ? { body } : {}) });
 }
 /** Every frame in the dungeon: the corpses age; a swarm that lost a body lays that body's wreck; old ones go. */

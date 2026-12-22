@@ -696,11 +696,12 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   });
   // the fallen (#154): crumbling (k 0 to 1 over DEATH_SEC), then their pile, fading after CORPSE_SEC (fade 0 to 1)
   const corpses = (n.corpses ?? []).map(c => {
+    const ct = Math.max(0, c.t - corpseHold(c, nowMs));   // killed by a Bash: it stands to the contact (#558)
     const look = c.defId === 'bat' ? (c.look ?? 'ironwing') : LOOK[c.defId], sl = ENEMY_SLOTS[c.slot] ?? ENEMY_SLOTS[0];
     let x = sl.x + (look && LOOK_DX[look] && c.slot === MID_SLOT ? LOOK_DX[look] : 0) - Math.round(c.dx), fly = look && FLY[look] ? FLY[look][sl.lane] ?? 60 : 0;
     if (c.body != null) { x += (c.body % 2) * 16 - 8 + (c.body >> 1) * 6; fly += (c.body % 2) * 14 - (c.body >> 1) * 10; }   // its place in the swarm (foes.js cherubAt)
     return { look: actOf(n.floor) >= 3 && (look === 'hollow' || look === 'guardian') ? 'revenant' : look ?? 'hollow', x, lane: sl.lane, back: sl.lane === 'back', boss: c.boss, fly, n: c.uid % 4, seed: c.uid,
-      k: Math.min(1, c.t / T.DEATH_SEC), fade: Math.max(0, Math.min(1, (c.t - T.CORPSE_SEC) / T.CORPSE_FADE_SEC)), age: c.t };
+      k: Math.min(1, ct / T.DEATH_SEC), fade: Math.max(0, Math.min(1, (c.t - T.CORPSE_SEC) / T.CORPSE_FADE_SEC)), age: ct };
   }).filter(c => c.x > -80 && c.x < 420);
   // floating numbers and effects: the systems place them on the grid (core/arena.ts)
   const fxAge = (f: { t: number }) => (1 - f.t) / 1.2;   // a floater runs down from 1 at 1.2 a second (meters.ts)
@@ -804,12 +805,12 @@ function idlePose(id: string, position: number, walking: boolean, stopped: boole
   if (id === 'healer' && stopped && ((now + ph) % 30) > 2 && ((now + ph) % 30) < 14) return { b: 5 };   // sits once the stop is a while
   return null;
 }
-// ---- Bash's feel (B2, #493; spec claude/loot-night-bash-first.md, the approved mock): drawn only, from the juice the rules log at the
-// press (the cast, the 'bash' blow). The rules hit at once; the picture plays the wind-up and the lunge first and lands at contactSec:
+// ---- Bash's feel (#493, #558; spec claude/loot-night-bash-juice.md): drawn only, from the juice the rules log at the
+// press (the cast, the 'bash' blow). The rules hit at once; the picture plays the wind-up and the charge first and lands at contactSec:
 // until then the target shows its HP, its wind-up and no flash, then the freeze, the flash, the star, the sparks, the shake, the
 // knock-back, and a broken wind-up's shards. Never touches a rule or the dice.
 interface BashFx { at: number; uid: number; boss: boolean; hp0: number; x: number; brk: { f: number; label: string; u: number } | null; seed: number }
-const bashSeen = new WeakSet<object>(), lastHpView = new Map<number, number>();
+const bashSeen = new WeakSet<object>(), bashHeld = new WeakMap<object, number>(), lastHpView = new Map<number, number>();
 let bashes: BashFx[] = [], bashN = 0;
 function bashClock(b: BashFx, nowMs: number) {
   const B = T.BASH_FX, s = (nowMs - b.at) / 1000, hs = reducedMotion() ? 0 : b.boss ? B.stopBossSec : B.stopSec;
@@ -823,13 +824,22 @@ function bashTrack(nowMs: number) {
     if (bashSeen.has(j)) continue; bashSeen.add(j);
     if (j.kind !== 'cast' || j.hero !== ki || j.slot !== 1) continue;
     const hit = all.find(q => (q.kind === 'hit' || q.kind === 'crit') && q.fx === 'bash' && Math.abs(q.t - j.t) < 0.05);
-    const e = hit ? n.enemies.find(q => (ENEMY_SLOTS[q.slot] ?? ENEMY_SLOTS[0]).x === hit.x) : undefined;
+    const e = hit ? n.enemies.find(q => slotX(q) === hit.x) : undefined;
+    const boss = !!e?.boss || !!hit && (n.corpses ?? []).some(q => q.boss && slotX(q) === hit.x && Math.abs(q.t - j.t) < 0.05);   // a killing blow: he is off the enemies already
     const lw = e ? lastWind.get(e.uid) : undefined, broke = !!e && !!lw && e.braced && !((e.wind ?? 0) > 0);
-    bashes.push({ at: nowMs - j.t * 1000, uid: e?.uid ?? -1, boss: !!e?.boss, hp0: e ? lastHpView.get(e.uid) ?? e.hp / (e.maxHp || 1) : 1, x: hit?.x ?? heroX(0) + 50,
+    bashes.push({ at: nowMs - j.t * 1000, uid: e?.uid ?? -1, boss, hp0: e ? lastHpView.get(e.uid) ?? e.hp / (e.maxHp || 1) : 1, x: hit?.x ?? heroX(0) + 50,
       brk: broke && e ? { f: lw!.f, label: lw!.label, u: (e.windMax ?? 0) - (prevWind.get(e.uid) ?? 0) } : null, seed: (bashN++ * 0.6180339887) % 1 });
     if (broke && e) brokeWind.delete(e.uid);
   }
   bashes = bashes.filter(b => (nowMs - b.at) / 1000 < T.BASH_FX.endSec);
+}
+const slotX = (q: { slot: number }) => (ENEMY_SLOTS[q.slot] ?? ENEMY_SLOTS[0]).x;
+/** #558: a killing Bash: the body (a swarm's lost one too) stands until the shield has hit it and the freeze is over. Seconds, settled
+ *  the first time the corpse is drawn. */
+function corpseHold(c: { slot: number; t: number }, nowMs: number): number {
+  let d = bashHeld.get(c);
+  if (d == null) { const b = bashes.find(q => q.x === slotX(c) && Math.abs(c.t - (nowMs - q.at) / 1000) < 0.06); bashHeld.set(c, d = b ? T.BASH_FX.contactSec + bashClock(b, nowMs).hs : 0); }
+  return d;
 }
 const bashOn = (uid: number) => bashes.filter(b => b.uid === uid).pop();
 const dutchHome = () => heroX(Math.max(0, S.g.heroes.findIndex(h => h.id === 'knight')));   // after a swap he may stand further back

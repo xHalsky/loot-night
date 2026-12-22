@@ -18,6 +18,9 @@ import { TREES } from '../src/data/trees';
 import { ENEMY_BY_ID } from '../src/data/enemies';
 import { CARD_BY_ID } from '../src/data/cards';
 import { cardPool } from '../src/systems/picks';
+import { queueAbility } from '../src/systems/battle';
+import { layFallen } from '../src/systems/corpses';
+import { registerHooks } from 'node:module';
 
 let fail = 0;
 const ok = (c: boolean, what: string) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fail++; };
@@ -78,6 +81,29 @@ ok(again.heroes.length === old.heroes.length && again.heroes.every((h: any, i: n
     const front = n.enemies.find(e => e.slot === 0)!; front.hp = 0; if (!shield && bashTarget()!.slot !== 1) wrong++; }
   ok(led > 100 && wrong === 0, `Bash hits the front enemy, then the next in the front row (${led} packs led by an Auditor, ${wrong} wrong)`);
   ok(frost === led, 'Frost still goes for the healer first'); }
+
+// #558: the picture lands at the contact (0.12 s after the press): the number, STAGGERED, the HP bar and a killed enemy's fall wait for it
+registerHooks({   // the view without a browser: no page kit, no pictures
+  resolve: (id, c, next) => id === 'virtual:pagekit' ? { url: 'data:text/javascript,export const PK = new Proxy({}, { get: () => () => 0 })', shortCircuit: true } : /\.(png|jpg|mp3|wav|webp|css)(\?|$)/.test(id) ? { url: 'data:text/javascript,export default ""', shortCircuit: true } : next(id, c),
+  load: (url, c, next) => { const r = next(url, c); if (/\/src\/.*\.ts/.test(url) && r.source) r.source = String(typeof r.source === 'string' ? r.source : new TextDecoder().decode(r.source as Uint8Array)).replaceAll('import.meta.glob(', '(() => ({}))('); return r; } });
+const { buildBattleView } = await import('../src/render/rpgView');
+{ const press = (hp: number, slot = 0, bossId = '') => {
+    S.g = initialState(); S.g.day = 1; startNight(); ensureParty(); spawnBattle(1, false, false); const n = N(); n.location = 'dungeon'; n.phase = 'battle'; n.still = null; n.fx = []; n.juice = []; n.corpses = []; n.reserve = [];
+    const e = n.enemies[0]; n.enemies = [e]; Object.assign(e, { slot, hp, maxHp: 900, atb: -1e9, enter: 0, stunned: 0, shield: false }); if (bossId) { e.defId = bossId; e.boss = true; }
+    const k = K(); k.cd = [0, 0, 0, 0]; k.atb = -1e9; clock += 60000; buildBattleView(clock); queueAbility(S.g.heroes.indexOf(k), 1); return e; };
+  let clock = 1000; const see = (sec: number): any => buildBattleView(clock + sec * 1000);
+  const step = (sec: number) => { for (const f of [...N().fx]) f.t -= sec * 1.2; for (const j of N().juice) j.t += sec; for (const c of N().corpses ?? []) c.t += sec; };
+  for (const [name, slot, boss] of [['front', 0, ''], ['back', 4, ''], ['boss', 5, 'bailiff']] as const) {
+    const e = press(900, slot, boss), said = (v: any) => v.floaters.map((f: any) => f.text).filter((t: string) => /^-\d|STAGGERED/.test(t));
+    const v0 = see(0), hp0 = v0.enemies[0].hp; step(0.1); const v1 = see(0.1); step(0.03); const v2 = see(0.13);
+    ok(e.hp < 900 && N().fx.some(f => /^-\d/.test(f.text)), `${name}: the rules hit at the press`);
+    ok(!said(v0).length && !said(v1).length && hp0 === 1 && v1.enemies[0].hp === 1 && !v1.enemies[0].tags.length, `${name}: no number, STAGGERED or lost HP drawn before the contact`);
+    ok(said(v2).length >= 2 && v2.floaters.some((f: any) => /^-\d/.test(f.text) && f.big) && v2.enemies[0].hp < 1, `${name}: at the contact the number (big), STAGGERED and the HP (${said(v2).join(', ')})`);
+    const d = v2.party.find((m: any) => m.id === 'knight'), gap = v2.enemies[0].x - (d.x + d.lunge); ok(gap < (boss ? 56 : 48), `${name}: his shield reaches the target (${gap} px between their feet)`);
+  }
+  const e = press(1); layFallen(e); N().enemies = []; const c0 = see(0).corpses[0]; step(0.2); const c1 = see(0.2).corpses[0]; step(0.1); const c2 = see(0.3).corpses[0];
+  ok(c0.k === 0 && c1.k === 0 && c2.k > 0, `a killing blow: the body stands to the end of the freeze, then falls (k ${c0.k}, ${c1.k}, ${c2.k.toFixed(2)})`);
+  N().corpses = []; layFallen({ ...e, uid: 77 }); clock += 9000; N().corpses![0].t = 0.2; ok(see(0).corpses[0].k > 0.2, 'any other death falls at once'); }
 
 console.log(fail ? `${fail} failed` : 'PASS');
 process.exit(fail ? 1 : 0);

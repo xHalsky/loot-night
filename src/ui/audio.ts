@@ -820,13 +820,13 @@ export const sfx = {
   interrupt(uid: number) { windStop(uid, 0.02, T.BASH_FX.contactSec); play('rpg_interrupt', { pan: PAN_FOE }) || sfx.good(); },   // B2 (#493): the wind-up cuts off at once at the contact
   /** An enemy crumbles (#154): its own kind's fall (DIE_CUE), a boss its own; a swarm's bodies one by one. Several at
    *  once (a Fire, a Cataclysm) follow each other a moment apart; the variant follows the corpse (no random draw). */
-  die(cue: string, uid: number, boss: boolean) {
+  die(cue: string, uid: number, boss: boolean, wait = 0) {   // wait: killed by a Bash, it falls at the contact (#558)
     windStop(Math.floor(uid / 8), 0.08);
     if (!ctx) return;
-    const now = ctx.currentTime, next = dieNext[cue] ?? 0, when = Math.max(0, next - now);
+    const now = ctx.currentTime + wait, next = dieNext[cue] ?? 0, when = Math.max(0, next - now);
     if (!boss && when > (cue === 'die_cherub' ? 0.25 : 0.5)) return;   // heard enough of those
     dieNext[cue] = now + when + (cue === 'die_cherub' ? 0.09 : 0.16);
-    play(cue, { variant: uid, when, pan: PAN_FOE, bus: boss ? 'loud' : 'game' });
+    play(cue, { variant: uid, when: when + wait, pan: PAN_FOE, bus: boss ? 'loud' : 'game' });
   },
   /** Loot falls on the stone from a kill; one rare or better glints as it lands. */
   dropFloor(rare: boolean) { rpg('rpg_floordrop', { pan: PAN_FOE, when: 0.35 }, 0.1); if (rare) rpg('rpg_glint', { pan: PAN_FOE, when: 0.4 }, 0.2); },
