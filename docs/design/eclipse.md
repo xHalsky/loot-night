@@ -61,7 +61,8 @@ first walk with no door or loot in the way; the floor's own fights wait behind h
   Not opened: unread, the phone's gold dot. Let's go asks later while one is unopened (`LETSGO_SHOT_SEC`), since its dim would put it out of reach.
 - **The login's plate** grows (`launchEvent().stage`): Monday none; Tuesday the moon and 5; Wednesday and Thursday THE ECLIPSE too; Friday and Saturday all of it. Its moon is tonight's.
 - **The town's moon** is eaten from the right, a bite more each night (`ECL_MOON`), baked into the diorama's layer under its own key; Sunday it is the eclipse's own.
-- **The strangers** (`eventLines` in `systems/townchat.ts`, `TEASE_*` in `data/townchat.ts`): `TOWNCHAT_TEASE_P` of the turns by night, under the pool's own no-repeat.
+- **The strangers** (`eventLines` in `systems/townchat.ts`, `TEASE_*` in `data/townchat.ts`): `TOWNCHAT_TEASE_P` of the turns by night, under the pool's own no-repeat. Monday 20 lines, Tuesday 26 (six about
+  the login's 5; #548), enough for 15 minutes in town with none twice.
 - **Her note on Saturday:** "Tomorrow is ours. ♥" (`EVE_NOTES.eclipseEve`), whatever else would come. The head face has no ♥, so the card draws the dialogue's pixel heart.
 
 ## Decisions

@@ -9,7 +9,7 @@ import { boysLog, boysPush, boysRead, boysUnread } from '../src/systems/messages
 import { openShot, closePhoto, isShot } from '../src/systems/selfies';
 import { launchEvent, townMoon, shotData } from '../src/render/eclipseView';
 import { FIRST_CHAT, NIGHT_CHAT, TEASE, SHOTS, replayChat } from '../src/data/voice';
-import { ECLIPSE_LINES, ECLIPSE_LATE, TOTALITY_LINE, TEASE_EARLY, TEASE_MID, TEASE_LANTERNS, TEASE_HOURS, TEASE_SUNDAY, NAMES } from '../src/data/townchat';
+import { ECLIPSE_LINES, ECLIPSE_LATE, TOTALITY_LINE, TEASE_EARLY, TEASE_FIVE, TEASE_MID, TEASE_LANTERNS, TEASE_HOURS, TEASE_SUNDAY, NAMES } from '../src/data/townchat';
 import { state, tick, townChatReset, eventLines, type Head } from '../src/systems/townchat';
 import { townReset } from '../src/ui/prefs';
 let bad = 0; const ok = (c: boolean, w: string) => { console.log((c ? 'ok   ' : 'FAIL ') + w); if (!c) bad++; };
@@ -52,14 +52,18 @@ on(2, true); chatDown(); th = S.g.boysThread!; ok(th.filter(l => l.text === 'sho
 
 // the strangers
 const heads = (): Head[] => NAMES.filter(x => !x.portal).slice(0, 12).map((m, k) => ({ p: m as never, x: 20 + k * 25, y: 100, vis: true, steps: false, until: 99, place: k < 4 ? 'gate' : 'square' }));
-const EV = new Set([...ECLIPSE_LINES, ...ECLIPSE_LATE, TOTALITY_LINE, ...TEASE_EARLY, ...TEASE_MID, TEASE_LANTERNS, TEASE_HOURS, ...TEASE_SUNDAY]);
+const EV = new Set([...ECLIPSE_LINES, ...ECLIPSE_LATE, TOTALITY_LINE, ...TEASE_EARLY, ...TEASE_FIVE, ...TEASE_MID, TEASE_LANTERNS, TEASE_HOURS, ...TEASE_SUNDAY]);
 const talk = (day: number, clock: number, secs = 600) => {
   on(day); N().clock = clock; townReset(77 + day); townChatReset(); const hs = heads(), r = Math.random; let calls = 0; Math.random = () => { calls++; return r(); };
   for (let t = 0; t < secs; t += 0.1) tick(t, hs, () => true, false, { names: {} }); Math.random = r;
   const lines = state.log.map(c => c.line); return { lines, ev: lines.filter(l => EV.has(l)), calls };
 };
 const H20 = 20 * 60, W = [0, 1, 2, 3, 4, 5].map(d => talk(d, H20 + 30));
-ok(W.slice(0, 2).every(w => w.ev.length > 0 && w.ev.every(l => TEASE_EARLY.includes(l))), `Monday and Tuesday: only the hints (${W[0].ev.length} and ${W[1].ev.length} of ${W[0].lines.length} and ${W[1].lines.length} turns in 10 minutes)`);
+const share = (w: { ev: string[]; lines: string[] }) => w.ev.length / w.lines.length;
+ok(W[0].ev.every(l => TEASE_EARLY.includes(l)) && W[1].ev.every(l => TEASE_EARLY.includes(l) || TEASE_FIVE.includes(l)), "Monday and Tuesday: only the hints, the login's 5 on Tuesday alone");
+ok(TEASE_EARLY.length === 20 && TEASE_FIVE.length === 6 && [...TEASE_EARLY, ...TEASE_FIVE].every(l => l.length <= 26), '20 lines on Monday, 26 on Tuesday, 26 characters at most (#548)');
+const long = [0, 1].map(d => talk(d, H20 + 30, 900));   // fifteen minutes in town without a break: they don't run out
+ok(long.every(w => share(w) > 0.06 && share(w) < 0.2 && new Set(w.ev).size === w.ev.length), `their share holds for 15 minutes, none twice (${long.map(w => `${w.ev.length} of ${w.lines.length}`).join(', ')})`);
 ok(W.slice(2).every(w => w.ev.length >= 5 && w.ev.every(l => TEASE_MID.includes(l) || l === TEASE_LANTERNS)) && !W[2].ev.includes(TEASE_LANTERNS) && !W[3].ev.includes(TEASE_LANTERNS), `Wednesday to Saturday: ${W.slice(2).map(w => w.ev.length).join(', ')}; the lanterns from Friday`);
 ok(W.every(w => new Set(w.ev).size === w.ev.length), 'none twice in those 10 minutes');
 const s0 = talk(6, H20 + 5), s1 = talk(6, H20 + 50), s2 = talk(6, T.ECL_FROM + 5), s3 = talk(6, T.ECL_TOTAL + 5, 1200), wk2 = talk(13, H20);

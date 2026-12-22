@@ -5,7 +5,7 @@ import { totalityNow } from './eclipse';
 import { rules } from './week';
 import {
   CATS, WEIGHTS, SINGLES, THREADS, NAMES, GATE_PERSONAS, GATE_HOP, RUNNER_PERSONAS, DANCER_PERSONA, ROLES, FLOORS, PRICES, RARITIES, NS,
-  ECLIPSE_LINES, ECLIPSE_LATE, TOTALITY_LINE, TEASE_EARLY, TEASE_MID, TEASE_LANTERNS, TEASE_HOURS, TEASE_SUNDAY, type Cat, type Persona, type Where, type Name, type ThreadLine,
+  ECLIPSE_LINES, ECLIPSE_LATE, TOTALITY_LINE, TEASE_EARLY, TEASE_FIVE, TEASE_MID, TEASE_LANTERNS, TEASE_HOURS, TEASE_SUNDAY, type Cat, type Persona, type Where, type Name, type ThreadLine,
 } from '../data/townchat';
 
 // Ravenhold's chat (#252; docs/design/town-chat.md): who the players in town are, and what they say. This is the whole
@@ -162,7 +162,7 @@ export function eventLines(): { lines: string[]; p: number; every: number } | nu
   const n = S.g.night, r = rules(), d = r.day % 7;
   if (!n || r.week !== 1) return null;
   if (d === 6 && n.clock >= T.ECL_FROM) return { lines: [...ECLIPSE_LINES, ...(totalityNow() ? [TOTALITY_LINE] : []), ...(n.clock >= T.ECL_TOTAL ? ECLIPSE_LATE : [])], p: T.TOWNCHAT_ECL_P, every: T.TOWNCHAT_ECL_REPEAT_SEC };
-  const lines = d === 6 ? [...(n.clock < T.ECL_FROM - 60 ? [TEASE_HOURS] : []), ...TEASE_SUNDAY] : d < 2 ? TEASE_EARLY : [...TEASE_MID, ...(d >= 4 ? [TEASE_LANTERNS] : [])];
+  const lines = d === 6 ? [...(n.clock < T.ECL_FROM - 60 ? [TEASE_HOURS] : []), ...TEASE_SUNDAY] : d < 2 ? [...TEASE_EARLY, ...(d === 1 ? TEASE_FIVE : [])] : [...TEASE_MID, ...(d >= 4 ? [TEASE_LANTERNS] : [])];
   return { lines, p: T.TOWNCHAT_TEASE_P[d], every: T.TOWNCHAT_REPEAT_SEC };
 }
 

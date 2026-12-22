@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.394.0 (2026-12-22)
+
+**The town's strangers have more to say about the moon** (Fixes #548). **Paweł decided (2026-12-22 16:20):** more event lines on Monday and Tuesday, so the same ones don't come over and over.
+- 16 more lines for both nights and 6 for Tuesday only, about the 5 on the login's plate: Monday has 20, Tuesday 26 (it was 4). "anyone else see the moon shrink?" is now "did the moon shrink?".
+- The rate stays 1 turn in 8, and it now holds: 15 minutes in town say 13 of them in 78 turns on Monday, 16 in 84 on Tuesday, none twice (`test/eclipsedress.ts`).
+- Not gameplay: the seeded sims are byte for byte the same.
+
 ## 0.393.0 (2026-12-22)
 
 **The Eclipse is teased all week** (E6, Fixes #547; amends #538). **Paweł decided (2026-12-21):** the boys talk about it from a new game's first chat and send screenshots, and never remind

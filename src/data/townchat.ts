@@ -75,7 +75,13 @@ export const ECLIPSE_LINES = ['anyone got an ascendant yet??', 'LFG eclipse', 't
 export const TOTALITY_LINE = 'TOTALITY';
 export const ECLIPSE_LATE = ['gz to whoever got the staff', 'my screen is so white rn'];
 /** Week one before it (E6, #547), by night: never about her, never how to play. Outside the pool's own lint (they may say lol and screen) and longer than its 26 characters: one a turn, never in a thread. */
-export const TEASE_EARLY = ["moon's bugged again", 'anyone else see the moon shrink?', 'patch notes when', 'devs are teasing something'];   // Monday, Tuesday
+export const TEASE_EARLY = [
+  "moon's bugged again", 'did the moon shrink?', 'patch notes when', 'devs are teasing something', 'is the moon broken for you', 'look up. is that normal?',
+  'who fixes the sky here', 'relogged. still looks off', "new drivers. moon's worse", 'reported the moon. twice.', 'ticket 3 about the moon',
+  'GM said no comment on moon', 'LFM to look at the moon', 'not going under that moon', "forum says it's on purpose", 'my guild has a moon theory',
+  'WTS moon screenshot, 5g', 'no patch notes. why', 'is this the new patch?', 'moon was round last week'];   // Monday, Tuesday (E6; 16 more in #548, at most 26 characters)
+export const TEASE_FIVE = [
+  "what's the 5 on login", '5 what. 5 days?', 'login screen changed', "moon's worse than monday", 'not a bug. I was wrong', "they won't say what 5 is"];   // Tuesday only: the login's plate shows a 5
 export const TEASE_MID = ["eclipse sunday who's in", 'LFG eclipse sunday', 'WTB anything. saving gold for sunday', 'is ascendant real or fake', 'that screenshot looked fake tbh', 'tier above legendary lol ok',
   'taking sunday off work', "my guild's camping the square sunday", 'calling the sword. CALLING IT'];   // Wednesday to Saturday
 export const TEASE_LANTERNS = "they're hanging lanterns already";   // from Friday
