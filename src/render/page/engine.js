@@ -152,7 +152,9 @@ function fbm(x, y, s = 0, P = 0) { return (vnoise(x, y, s, P) * 0.57 + vnoise(x 
 const mixMat = (x, y, a, b, f) => (f > BAYER8[((y & 7) << 3) | (x & 7)] ? b : a);
 
 // ---------- primitives (into bound buffer) ----------
+let SHEAR = 0, SHEAR_FY = 0;   // a figure leaning from its feet: SHEAR px at 60 px up, whole pixels a row (Bash)
 function put(x, y, v, mat = MAT, emi = EMI) {
+  if (SHEAR !== 0) x = Math.floor(x) + Math.round(SHEAR * Math.max(0, SHEAR_FY - Math.floor(y)) / 60);
   x = (x | 0) + OX; y = (y | 0) + OY; if (x < 0 || y < 0 || x >= BW || y >= BH) return;
   const i = y * BW + x;
   if (PUT_DEP !== null && (PUT_DEP[i] > PUT_D || (PUT_FADE < 1 && PUT_FADE <= BAYER8[((y & 7) << 3) | (x & 7)]))) return; B.V[i] = v; B.M[i] = mat; B.E[i] = emi; B.T[i] = TAG; B.A[i] = 1; B.DX[i] = DXV;

@@ -521,7 +521,7 @@ function liveBattleArea(ctx, vm, t) {
   LIVE_SEE.k += ((vm.see ? 1 : 0) - LIVE_SEE.k) * Math.min(1, dt * SEE_RATE);
   // the party in marching order, from the front (right)
   PARTY.length = 0;
-  for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, shield: m.shield, walk: m.walk, dy: m.dy, dx: m.dx, b: m.b, hide: m.hide, pose: m.pose, down: m.down });
+  for (const m of vm.party) PARTY.push({ id: m.id, x: m.x, ph: m.ph, hp: m.hp, lunge: m.lunge, swing: m.swing, shield: m.shield, walk: m.walk, dy: m.dy, dx: m.dx, lean: m.lean, b: m.b, hide: m.hide, pose: m.pose, down: m.down });
   const bs = (vm.party.find((m) => m.strike) || {}).strike || null;   // Backstab under way (#228)
   const battle = vm.mode === 'battle';
   const r = drawDungeon(F, t, {
@@ -552,6 +552,9 @@ function liveBattleArea(ctx, vm, t) {
         const fy = LANE[e.lane] || CHAR_Y, x = e.x - (e.lunge || 0), tt = t + (e.ph || 0);
         if (e.look ? !FOE_FLY[e.look] && e.look !== 'confessor' : !e.boss) mulEllipse(x, fy, e.boss ? 18 : 11, 3, 0.3);
         TAG = 11 + n;
+        if (e.lean) { SHEAR = e.lean; SHEAR_FY = fy; }
+        const bk = e.lane === 'back' ? vm.party.findIndex((m) => m.shield) : -1;   // Dutch charging past the back lane stays in front of it
+        if (bk >= 0) { PUT_DEP = Uint8Array.from(F.T, (q) => (q === bk + 1 ? 2 : 0)); PUT_D = 1; PUT_FADE = 1; }
         if (e.look) drawFoe(e, x, fy, tt, t, lights);   // the v2 roster (#130): every enemy as its Age of Judgment figure
         else if (e.rig === 'skel') skeletonWarrior(x, fy, tt, { b: Math.sin(tt * 2) > 0.6 ? -1 : 0, ...(e.o || {}) });
         else if (e.rig === 'zomb') zombie(x, fy, tt, e.o || {});
@@ -560,7 +563,7 @@ function liveBattleArea(ctx, vm, t) {
           const [w, h] = pxSize(e.px, e.s), bodies = e.bodies || 1, fly = e.fly ? Math.round(-18 + Math.sin(tt * 4) * 3) : 0;
           for (let k = 0; k < bodies; k++) { const ox = bodies > 1 ? (k % 3) * 13 - 13 + (k >= 3 ? 6 : 0) : 0, oy = bodies > 1 ? (k >= 3 ? -6 : 0) : 0; pxSprite(e.px, Math.round(x - w / 2 + ox), fy - h + oy + fly, e.s, true); }
         }
-        TAG = 0;
+        TAG = 0; SHEAR = 0; PUT_DEP = null;
         if (e.exec) {   // Backstab's execute (#228): two frames of a void silhouette on a crimson flash, then it crumbles
           for (let i = 0; i < W * H; i++) if (F.T[i] === 11 + n) { F.V[i] = 0; F.M[i] = 0; F.E[i] = 1; }
           lights.push({ x, y: fy - 30, r: 150, i: 3, c: [2.4, 0.2, 0.28] });
@@ -571,7 +574,6 @@ function liveBattleArea(ctx, vm, t) {
           for (let i = 0; i < W * H; i++) if (F.T[i] === 11 + n) { if (wf > 0.6) { F.V[i] = 0.98; F.M[i] = M_STONE; F.G[i] = Math.min(1, F.G[i] + 0.4); } else if (!F.E[i]) F.V[i] = Math.min(1, F.V[i] + 0.55 * wf); }
         }
         if (e.bflash) for (let i = 0; i < W * H; i++) if (F.T[i] === 11 + n) { F.V[i] = 0.98; F.M[i] = M_STONE; F.G[i] = Math.min(1, F.G[i] + 0.4); }   // B2 (#493): Bash lands: moon white through the freeze
-        if (e.reel) bashReel(F, 11 + n);   // B2: his head reels back a pixel
         if (e.back) for (let i = 0; i < W * H; i++) if (F.T[i] === 11 + n) { F.G[i] *= 0.62; if (F.E[i] === 0) F.V[i] *= 0.9; }
         if (!e.look && e.rig === 'necro' && EFX.necro) lights.push({ x: EFX.necro[0], y: EFX.necro[1], r: 70, i: 0.55, c: [1.0, 0.8, 1.6] });
       });
@@ -599,6 +601,7 @@ function liveBattleArea(ctx, vm, t) {
       if (battle) lights.push({ beam: true, x: 232, y: 0, x1: 206, y1: 204, w: 66, i: 0.5, air: 0.04, c: COLD, r: 1 });
     },
     fx(F, t, lights) {
+      for (const b of vm.bashFx || []) bashLight(b, F, lights);   // the room drops dark behind the hit, a cold flash at the contact
       curioFx();   // the curio's flames, smoke, sigils and sparks (#131)
       candleFlames(t);   // the Penitents' candles, the Confessor's ring, the Bellringer's and the Abbot's (#130): a warm light each
       for (const [x, y] of AOJ.candles) lights.push({ x, y, r: 30, i: 0.7, c: WARM });
@@ -617,7 +620,7 @@ function liveBattleArea(ctx, vm, t) {
   heavyMarks(vm, F);   // #375: a heavy move's targets, a ring at each one's feet, under every character
   for (const b of vm.bashFx || []) bashImpact(b, F);   // B2 (#493): Bash's star, ring, sparks and dust, over the scene, under the bars
   (vm.tags || []).forEach(friendTag);   // between fights, who is who (#249)
-  vm.party.forEach((m) => { if (!m.fade) hpBar(m.x, 120, m.down ? 0 : m.hp, false, m.drain); });   // #375: drain, the lost chunk after a heavy hit   // gone through the door: no bar (#178)
+  vm.party.forEach((m) => { if (!m.fade) hpBar(m.x + (m.shield ? m.lunge || 0 : 0), 120, m.down ? 0 : m.hp, false, m.drain); });   // #375: drain, the lost chunk after a heavy hit   // gone through the door: no bar (#178)
   vm.party.forEach((m) => plusRise(m.x, 112, m.plus));   // the save's first upgrade (#303): "+N" over him
   vm.enemies.forEach((e) => {
     if (e.dead) return;
@@ -1384,45 +1387,64 @@ function heavyMarks(vm, F) {
   const Ln = vm.markLine;
   if (Ln) for (let x = Math.round(Ln.x0); x <= Math.round(Ln.x1); x++) if (vm.party.every((m) => !m.mark || Math.abs(x - m.x) > 13)) at(x, CHAR_Y + 1, Ln.b > 0.5 ? P.crimson : P.wine);
 }
-// B2 (#493): Bash's impact, from the approved mock: at the contact a moon star (half size in pale steel after starSec), on a boss a dithered
-// pale steel ring spreading from it; steel sparks cooling moon, pale steel, steel (never gold); umber dust at the target's feet. Palette
-// pixels only, under the HP bars and the tags. b.x the target's centre; the contact is its near edge at shield height.
-function bashImpact(b, F) {
-  const at = (x, y, idx) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= BAR_Y) return; putI(x, y, idx); };
-  const px = Math.round(b.x - (b.boss ? 18 : 10)), py = CHAR_Y - 28, tb = b.tb, R = (k) => hash(k, Math.floor(b.seed * 1e6), 4931);
-  if (b.frozen || tb < 0.1) {
-    const S = b.frozen || tb < b.starSec ? b.starPx : Math.ceil(b.starPx / 2), c = b.frozen || tb < b.starSec ? P.moon : P.s6;
-    for (let k = -S; k <= S; k++) { at(px + k, py, c); at(px, py + k, c); }
-    const d = Math.round(S * 0.55); for (let k = -d; k <= d; k++) { at(px + k, py + k, P.s6); at(px + k, py - k, P.s6); }
-    if (b.frozen || tb < b.starSec) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) at(px + i, py + j, P.moon);
-  }
-  if (b.boss && !b.frozen && tb < b.ringSec) { const r = 3 + tb * 130; for (let a = 0; a < 90; a++) { const an = a / 90 * 6.283, x = Math.round(px + r * Math.cos(an)), y = Math.round(py + r * 0.8 * Math.sin(an)); if (BAYER8[((y & 7) << 3) | (x & 7)] > 0.45) at(x, y, P.s6); } }
-  if (b.frozen) return;
-  const n = b.sparks;
-  for (let k = 0; k < n; k++) {
-    const back = b.boss && k % 5 === 0, a = back ? -Math.PI * 0.75 - R(k) * 0.4 : -Math.PI / 2 + (R(k + 50) - 0.25) * Math.PI * 0.85, sp = 40 + R(k + 90) * (b.boss ? 130 : 90);
-    const life = 0.25 + R(k + 130) * 0.3; if (tb > life) continue;
-    const f = tb / life, c = f < 0.3 ? P.moon : f < 0.65 ? P.s6 : P.s5, vx = -Math.cos(a) * sp, vy = Math.sin(a) * sp - 15, t2 = Math.max(0, tb - 0.016);
-    at(px + vx * tb, py + vy * tb + 150 * tb * tb, c); at(px + vx * t2, py + vy * t2 + 150 * t2 * t2, c);
-  }
-  const nd = b.dust, fy = CHAR_Y + 3;
-  for (let k = 0; k < nd; k++) {
-    const life = 0.45 + R(k + 200) * 0.35; if (tb > life) continue;
-    const f = tb / life, x = Math.round(px + R(k + 240) * (b.boss ? 24 : 12) + (R(k + 280) - 0.3) * 30 * tb), y = Math.round(fy + Math.round(R(k + 320) * 2) + (-4 - R(k + 360) * 8) * tb);
-    if (BAYER8[((y & 7) << 3) | (x & 7)] < f) continue;   // fades out through the dither
-    at(x, y, f < 0.4 ? P.u5 : P.u4); if (f < 0.5) at(x + 1, y, P.u4);
-  }
+// Bash's juice, at the game's own figure size (they stand about 65 px): the charge's streaks and after-images, a burst at the shield's
+// face with a void rim so it reads against a white target, a ring in the air and one on the floor, sparks with tails, chips of stone that
+// bounce, the flagstones cracked, dust, the skid. Steel, moon and umber, never gold. Under the HP bars, the tags and the numbers.
+function bashLight(b, F, lights) {
+  if (b.frozen && b.dim < 1) for (let i = 0; i < W * H; i++) if (!F.T[i]) F.V[i] *= b.dim;
+  if (!b.pre && (b.frozen || b.tb < 0.25)) lights.push({ x: b.x - b.edge, y: CHAR_Y - 30, r: b.boss ? 170 : 130, i: b.frozen ? 2.2 : 2.2 * (1 - b.tb / 0.25) ** 2, c: COLD });
 }
-// B2 (#493): a Bash's reel: the top fifth of the target's figure (his head) a pixel back, away from the party
-function bashReel(F, tag) {
-  let y0 = H, y1 = -1;
-  for (let i = 0; i < W * H; i++) if (F.T[i] === tag) { const y = (i / W) | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  if (y1 < 0) return;
-  const top = y0 + Math.max(3, Math.round((y1 - y0) * 0.2)), ch = [F.V, F.M, F.E, F.T, F.A, F.DX, F.I, F.G, F.X].filter(Boolean);
-  for (let y = y0; y <= top; y++) for (let x = W - 1; x > 0; x--) {
-    const i = y * W + x, j = i - 1;
-    if (F.T[j] === tag) { for (const a of ch) a[i] = a[j]; }
-    else if (F.T[i] === tag) { F.T[i] = 0; F.V[i] = Math.min(F.V[i], 0.05); }
+function bashImpact(b, F) {
+  const at = (x, y, idx, behind) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= BAR_Y || (behind && F.T[y * W + x])) return; putI(x, y, idx); };
+  const bay = (x, y) => BAYER8[((Math.round(y) & 7) << 3) | (Math.round(x) & 7)], R = (k) => hash(k, Math.floor(b.seed * 1e6), 4931);
+  const px = Math.round(b.x - b.edge), py = CHAR_Y - 28, tb = b.tb, big = b.boss ? 1.4 : 1, fy = CHAR_Y + 3;
+  const dn = LIVE_VM.party.findIndex((m) => m.shield), me = LIVE_VM.party[dn];
+  if (me && (b.dash || b.frozen || (!b.pre && tb < 0.05))) {   // the charge: two after-images, then streaks from where he stood
+    const X = me.x + (me.lunge || 0), len = Math.max(0, X - b.home), g = Math.max(6, Math.round(len / 3));
+    for (const [o, c, d] of [[2 * g, P.s3, 0.45], [g, P.s4, 0.7]]) for (let y = CHAR_Y - 68; y <= CHAR_Y; y++) for (let x = X - 22; x < X + 45; x++) if (x >= 0 && x < W && F.T[y * W + x] === dn + 1 && bay(x - o, y) < d) at(x - o, y, c, true);
+    for (let k = 0; k < 13; k++) { const y = CHAR_Y - 62 + Math.round(k * 4.7 + R(k + 700) * 3), L = (len + 14) * (0.55 + 0.45 * R(k + 720)), x1 = X - 8; for (let q = 0; q < L; q++) if (bay(x1 - q, y) > q / L - 0.1) at(x1 - q, y, q < L * 0.3 ? P.moon : q < L * 0.6 ? P.s6 : P.s5, true); }
+  }
+  if (b.pre) return;
+  // the floor first, always under the figures: the flagstones cracked from the target's feet, the skid
+  if (!b.frozen) {
+    const life = 1.5, f = tb / life;
+    if (f < 1) for (let c = 0; c < (b.boss ? 9 : 7); c++) {
+      const an = c / (b.boss ? 9 : 7) * 6.283 + R(c + 400) * 0.7, L = (16 + 20 * R(c + 420)) * big * Math.min(1, tb / 0.06); let x = b.x, y = b.fy;
+      for (let s = 0; s < L; s++) { x += Math.cos(an) + (hash(c * 41 + s, 7, 5) - 0.5) * 1.2; y += Math.sin(an) * 0.28; if (f > 0.6 && bay(x, y) < (f - 0.6) / 0.4) continue; at(x, y, P.void, true); at(x, y + 1, s < L * 0.5 ? P.s5 : P.s4, true); }
+    }
+    if (tb < 0.9) for (const o of [-5, 4]) for (let q = 0; q < b.knock + 4; q++) if (bay(b.x + o + q, b.fy) > tb / 0.9) { at(b.x + o + q, b.fy + (o > 0 ? 1 : 0), P.u6, true); at(b.x + o + q, b.fy + 1 + (o > 0 ? 1 : 0), P.u4, true); }
+    if (tb < 0.4) { const k = tb / 0.4, r = (14 + 62 * (1 - (1 - k) ** 2)) * big; for (let a = 0; a < 420; a++) { const an = a / 420 * 6.283; for (let w = 0; w < 3; w++) { const x = px + Math.cos(an) * (r - w), y = fy + Math.sin(an) * (r - w) * 0.2; if (bay(x, y) > k * 1.05) at(x, y, w ? P.u4 : P.u6, true); } } }
+  }
+  // the burst: a ragged star thrown forward, moon in pale steel, void round it; after the freeze it tears apart from the middle
+  if (b.frozen || tb < b.starSec) {
+    const S = b.starPx * (b.frozen ? 1 : 1.2), n = b.boss ? 11 : 9, tear = b.frozen ? 0 : 0.35 + 0.65 * tb / b.starSec;
+    const rad = (an) => { const u = ((an / 6.283 + 1 + b.seed) % 1) * n, i = Math.floor(u), q = Math.abs(u - i - 0.5) * 2, o = i % 2 ? 0.45 + 0.25 * R(i + 500) : 0.8 + 0.3 * R(i + 500); return S * (0.3 + o * (1 - q) ** 1.35) * (1 + 0.25 * Math.cos(an)); };
+    for (let j = -S * 1.5; j <= S * 1.5; j++) for (let i = -S * 1.8; i <= S * 1.8; i++) {
+      const I = Math.round(i), J = Math.round(j), d = Math.hypot(I, J * 1.15), r = rad(Math.atan2(J * 1.15, I));
+      if (d > r + 1.3 || (tear && (bay(px + I, py + J) < tear * 1.1 || d < r * tear * 0.8))) continue;
+      at(px + I, py + J, d > r ? P.void : d > r * 0.74 ? P.s6 : tear ? P.s6 : P.moon);
+    }
+  }
+  if (b.frozen) return;
+  if (tb < b.ringSec) {   // the shock driven through him: a bow of force running on past, thick in its middle
+    const k = tb / b.ringSec, r = (22 + 58 * (1 - (1 - k) ** 2)) * big;
+    for (let a = -150; a <= 150; a++) { const u = a / 150, an = u * 1.15, th = Math.round(5 * (1 - u * u) * (1 - k * 0.6)); for (let w = 0; w <= th; w++) { const x = px + (r - w) * Math.cos(an), y = py + (r - w) * 0.8 * Math.sin(an); if (bay(x, y) > k * 1.05 - (w < 2 ? 0.15 : 0)) at(x, y, w < 2 && k < 0.6 ? P.moon : k < 0.5 ? P.s6 : P.s5); } }
+  }
+  for (let k = 0; k < b.sparks; k++) {   // sparks: off the steel, up and past him, each with a tail
+    const back = k % 4 === 0, a = back ? Math.PI + (R(k) - 0.3) * 1.2 : -0.35 + (R(k) - 0.6) * 1.9, sp = (90 + R(k + 90) * 190) * (b.boss ? 1.2 : 1), life = 0.22 + R(k + 130) * 0.34; if (tb > life) continue;
+    const f = tb / life, vx = Math.cos(a) * sp, vy = Math.sin(a) * sp - 20, tail = 0.032 * (1 - f * 0.6);
+    for (let q = 0; q <= 6; q++) { const s = Math.max(0, tb - tail * q / 6), y = py + vy * s + 260 * s * s; if (y < fy + 4) at(px + vx * s, y, q < 2 && f < 0.5 ? P.moon : f < 0.6 ? P.s6 : P.s5); }
+  }
+  for (let k = 0; k < b.chips; k++) {   // chips of stone: thrown, one bounce, then they lie there a moment
+    const vx = (R(k + 160) - 0.3) * 150, v0 = -70 - R(k + 180) * 110, G = 520, y0 = -8 - R(k + 190) * 22, land = (-v0 + Math.sqrt(v0 * v0 - 2 * G * y0)) / G, gy = fy - 3 + Math.floor(R(k + 210) * 8), life = 1.0 + R(k + 220) * 0.4; if (tb > life) continue;
+    const u = tb - land, bn = 0.18, x = b.x + vx * Math.min(tb, land) + (u > 0 ? vx * 0.4 * Math.min(u, bn) : 0), y = u < 0 ? gy + y0 + v0 * tb + G / 2 * tb * tb : u < bn ? gy - 26 * (u / bn) * (1 - u / bn) * 4 * 0.3 : gy, sz = R(k + 230) > 0.6 ? 3 : 2;
+    if (tb > life - 0.2 && k % 2) continue;
+    for (let j = 0; j < sz; j++) for (let i = 0; i < sz; i++) at(x + i, y - j, j === sz - 1 ? P.s6 : i ? P.s3 : P.s4);
+  }
+  for (let k = 0; k < b.dust; k++) {   // dust rolling out low, both ways
+    const life = 0.4 + R(k + 200) * 0.45; if (tb > life) continue;
+    const f = tb / life, dir = k % 3 ? 1 : -1, x = b.x + dir * (4 + 46 * R(k + 240) * (1 - (1 - f) ** 2)), y = b.fy - 1 - f * (4 + 9 * R(k + 260)), r = (2 + 4.5 * f) * (0.7 + 0.5 * R(k + 270));
+    for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j * 1.6 <= r * r && bay(x + i, y + j) > 0.25 + f * 0.8) at(x + i, y + j, j < -r * 0.3 ? P.u6 : f < 0.5 ? P.u5 : P.u4);
   }
 }
 // #375, on a heavy hit: dust kicked along the floor at his feet; an answered hit flares its answer (the Ward's gold ring, Dutch's shield glint)

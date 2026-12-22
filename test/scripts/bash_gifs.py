@@ -1,7 +1,8 @@
-# Bash's feel (B2, #493): GIFs at x2 of the battle area, the real key 1 pressed: Bash on a Hollow, and Bash breaking the Gaoler's Smash; each at
+# Bash's feel (B2, #493): GIFs at x2 of the battle area, the real key 1 pressed: a Monday pack, a killing blow, a shielded Guardian
+# at the back, breaking the Gaoler's Smash, Dutch swapped back, several targets, every kind of target (#558); each at
 # real speed and at 1/4 speed (the same frames held four times as long). Frames are the battle canvas itself, every rendered frame (30 a
-# second). Also every frame's pixels checked against Moonwell 32 + Graphite (the canvas palette) and stills of the key frames.
-# Writes test/shots/bash/. Needs a build. python3 test/scripts/bash_gifs.py [hollow smash]
+# second). Also every frame's pixels checked against Moonwell 32 + Graphite (the canvas palette) and a sheet of the key frames.
+# Writes test/shots/bash/. Needs a build. python3 test/scripts/bash_gifs.py [pack kill guardian smash ...]
 import asyncio, io, base64, sys
 from playwright.async_api import async_playwright
 from PIL import Image
@@ -10,6 +11,7 @@ EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night; return eval(js)}
 CAP = """ms => new Promise(res => { const cv=document.getElementById('rpgArea'), out=[], t0=performance.now();
   const step = () => { out.push([performance.now()-t0, cv.toDataURL()]); if (performance.now()-t0 < ms) requestAnimationFrame(step); else res(out); }; requestAnimationFrame(step); })"""
 ONLY = sys.argv[1:] or None
+BOSSES = ('bailiff', 'shark', 'landlord', 'eclipsed')
 OUT = 'test/shots/bash'
 async def main():
     async with async_playwright() as p:
@@ -28,12 +30,13 @@ async def main():
         await ev("g.heroes.forEach(h=>{h.level=3; h.xp=0}); 0")
         PAL = ["#0a0814", "#1e1a3e", "#263160", "#2d4e80", "#39719d", "#5398b5", "#81c1c8", "#092334", "#113c44", "#135a54", "#3f7960", "#749970", "#aebb89", "#241939", "#452750", "#6b3b62", "#925673", "#b87a83", "#d9a69c", "#241c2e", "#452c3d", "#6a4240", "#8a614d", "#aa8667", "#c7b18c", "#f2efdc", "#852e30", "#c16229", "#f1a934", "#fae299", "#d23c5a", "#8b5ad6"]
         palette = set(PAL + ['#eadf3a', '#fbf5a8', '#1c1c1c', '#303030', '#484848', '#646464', '#868686', '#aeaeae', '#17191e', '#24272e', '#363b44', '#525a65', '#828b96', '#c9c3b8', '#b8e637'])   # the canvas's palette: Moonwell 32 and the UI-only slots (engine.js)
-        async def case(name, defId, extra, key_at, ms, floor):
+        async def case(name, foes, key_at=600, ms=2200, floor=3, setup="0", after="0"):   # foes: [defId, slot, extra JS]
             if ONLY and name not in ONLY: return None
-            boss = defId == 'bailiff'
-            await ev(f"""(()=>{{ n.floor={floor}; n.phase='battle'; n.phaseT=0; n.reserve=[]; n.pack=null; n.floorLoot=[]; n.taunt=0; n.ward=0; n.juice=[]; n.fx=[]; n.vfx=[];
-              g.heroes.forEach(h=>{{ h.downed=false; h.hp=L.maxHp(h); h.cd=[0,0,0,0]; }});
-              n.enemies=[Object.assign({{uid:Math.floor(Math.random()*1e6), defId:'{defId}', name:'{defId}', hp:9000, maxHp:9000, atk:1, armor:5, speed:0, atb:-1e9, aliveSec:5, stunned:0, boss:{'true' if boss else 'false'}, flash:0, slot:{5 if boss else 0}, acts:9}}, {extra})]; g.timeScale=1; return 0; }})()""")
+            defs = ', '.join(f"Object.assign({{uid:1000+(window.__u=(window.__u||0)+1), defId:'{d}', name:'{d}', hp:9000, maxHp:9000, atk:1, armor:5, speed:0, atb:-1e9, aliveSec:5, stunned:0, boss:{'true' if d in BOSSES else 'false'}, flash:0, slot:{sl}, acts:9}}, {x})" for d, sl, x in foes)
+            await ev(f"""(()=>{{ n.floor={floor}; n.phase='battle'; n.phaseT=0; n.reserve=[]; n.pack=null; n.floorLoot=[]; n.floorGold=[]; n.taunt=0; n.ward=0; n.juice=[]; n.fx=[]; n.vfx=[]; n.corpses=[]; n.curio=null;
+              g.heroes.sort((a,b)=>['knight','rogue','mage','healer'].indexOf(a.id)-['knight','rogue','mage','healer'].indexOf(b.id));
+              g.heroes.forEach(h=>{{ h.downed=false; h.hp=L.maxHp(h); h.cd=[0,99,99,99]; h.atb=-1e9; if (h.id==='knight') h.cd=[0,0,0,0]; }});
+              {setup}; n.enemies=[{defs}]; g.timeScale=1; return 0; }})()""")
             await pg.wait_for_timeout(150)
             task = asyncio.ensure_future(pg.evaluate(CAP, ms))
             await pg.wait_for_timeout(key_at); await pg.keyboard.press('1')
@@ -51,11 +54,24 @@ async def main():
             if palette:
                 for _, im in sel:
                     off += sum(1 for c in im.get_flattened_data() if '#%02x%02x%02x' % c not in palette)
-            for i, (tm, im) in enumerate(sel):
-                if key_at - 40 <= tm <= key_at + 900: im.resize((w * 3, h * 3), Image.NEAREST).save(f'{OUT}/{name}_f{i:02d}_{int(tm)}ms.png')
+            key = [(tm, im) for tm, im in sel if key_at - 20 <= tm <= key_at + 900]   # one sheet of the key frames, at x2, read left to right
+            key = key[:18]; S = Image.new('RGB', (w * 2 * 3 + 8, (h * 2 + 4) * ((len(key) + 2) // 3)))
+            for i, (tm, im) in enumerate(key): S.paste(im.resize((w * 2, h * 2), Image.NEAREST), ((i % 3) * (w * 2 + 4), (i // 3) * (h * 2 + 4)))
+            S.save(f'{OUT}/{name}_sheet.png')
             print(name, len(frames), 'canvas frames,', len(sel), 'distinct', f'{w}x{h}', 'colours off the palette:', off if palette else 'no palette exposed')
-        await case('hollow', 'skeleton', "{}", 600, 2600, 3)
-        await case('smash', 'bailiff', "{wind:2.2, windMax:3, smashN:1}", 800, 4200, 5)
+        H = lambda sl, x='{}': ['skeleton', sl, x]
+        await case('pack', [H(0), ['collector', 1, '{}'], H(2), H(3)])                                                 # a Monday pack
+        await case('kill', [H(0, '{hp:5}'), H(1), H(3)])                                                               # a killing blow
+        await case('killlast', [H(0, '{hp:5}')])                                                                       # ...the last of the pack
+        await case('guardian', [H(0), H(1), ['shelter', 4, '{shield:true}']])                                          # a shielded Guardian at the back
+        await case('smash', [['bailiff', 5, '{wind:2.2, windMax:3, smashN:1}']], 800, 4200, 5)                         # breaking the Smash
+        await case('pos3', [H(0), H(1), ['shelter', 3, '{shield:true}']], setup="g.heroes.splice(2, 0, g.heroes.shift())")   # Dutch third in line
+        await case('pos4', [H(0), H(1)], setup="g.heroes.push(g.heroes.shift())")
+        await case('cleave', [H(0), H(1), H(2)], setup="g.trees={...g.trees, knight:['p1','r1a']}")
+        await case('row', [H(0), H(1), H(2)], setup="g.trees={...g.trees, knight:['p1','r1a']}; (n.run ??= {}).picks = {taken: ['shieldThrow']}")
+        await case('bat', [['bat', 0, '{}'], H(1)]); await case('cherub', [['junk', 0, '{per:75, hp:300, maxHp:375}'], H(1)])
+        await case('bigs', [['ghoul', 0, '{}'], ['brute', 1, '{}'], ['auditor', 3, '{}']])
+        await case('bellringer', [['shark', 5, '{}']], floor=10); await case('inquisitor', [['landlord', 5, '{shield:true}']], floor=15); await case('eclipsed', [['eclipsed', 5, '{}']], floor=5)
         print('ERRORS', errs)
         await b.close()
 asyncio.run(main())

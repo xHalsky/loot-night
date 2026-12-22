@@ -795,16 +795,18 @@ def register(cue, write, kenney):
         m = Mix()
         m.add(whoosh(0.14, [(0, 200), (1, 900)], at=0.8, q=1.0), 0.0, 0.35)
         hit = 0.12
-        m.add(iron(640, 0.35, 0.09, 0.8), hit, 0.22)   # the shield's rim ringing off them
-        blow(m, hit, 1.6, 150, 42, 0.13, punch=1, crunch_lo=300, crunch_hi=3000, crunch_tau=0.07, crunch_g=1.5)
+        m.add(iron(420, 0.9, 0.28, 0.75), hit, 0.42)   # the shield's rim ringing off them, lower and longer
+        m.add(iron(640, 0.35, 0.09, 0.8), hit, 0.22)
+        blow(m, hit, 1.9, 150, 42, 0.16, punch=1, crunch_lo=300, crunch_hi=3000, crunch_tau=0.07, crunch_g=1.5)
         m.add(K('impact_wood_heavy_000', -4), hit, 0.9)
-        m.add(thunk(170, 0.2, 0.05), hit, 0.35)
-        m.add(boom(0.5, 600, 0.14), hit, 0.6)
-        m.add(rubble(0.6, 6, 0.06, 200, 800), hit + 0.03, 0.4)
-        m.add(crack(0.05, 1400, 7000, 4, 0.012), hit, 1.6)   # #192: the frame inside giving way
-        m.add(crunch(0.25, 0.08, 700, 5500, grain=0.8), hit + 0.01, 2.2)
-        m.add(kick(110, 45, 0.4, 0.12, sat=2.4), hit, 0.25)  # and the floor taking it
-        out('rpg_bash', m, 'gamehq', lowcut=95, drive=4.4, wet=0.06, decay=0.8)
+        m.add(K('impact_wood_heavy_001', -9), hit + 0.012, 0.9)   # his weight, a beat behind the steel
+        m.add(thunk(170, 0.2, 0.05), hit, 0.6)
+        m.add(boom(0.8, 420, 0.24), hit, 1.3)
+        m.add(kick(120, 48, 0.5, 0.18, sat=2.4), hit, 1.1)   # and the floor taking it
+        m.add(crack(0.05, 1400, 7000, 4, 0.012), hit, 1.5)
+        m.add(crunch(0.25, 0.08, 700, 5500, grain=0.8), hit + 0.01, 1.9)
+        m.add(rubble(1.0, 14, 0.2, 200, 1100), hit + 0.12, 0.7)   # the chips coming down
+        out('rpg_bash', m, 'gamehq', lowcut=60, drive=3.4, wet=0.1, decay=1.1)
 
     @cue('rpg_backstab')
     def _backstab():

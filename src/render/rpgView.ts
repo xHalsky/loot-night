@@ -634,7 +634,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
       ...(sv ? { strike: sv, hide: sv.mode !== 'tell', dy: sv.mode === 'tell' ? 1 : 0 } : {}),
       ...(ex ? { walk: ex.k < 1, fade: ex.k, dy: -Math.round(ex.k * 5), hide: ex.k >= 1 } : {}),
       ...(en ? { walk: en.walking, fade: en.k, dy: -Math.round(en.k * 5), hide: en.k >= 1 } : {}),
-      ...(bd && h.id === 'knight' && !h.downed ? { lunge: bd.dx, swing: undefined, shield: bd.shield } : {}) };
+      ...(bd && h.id === 'knight' && !h.downed ? { lunge: bd.dx, lean: bd.lean, swing: undefined, shield: bd.shield } : {}) };
   });
   // the enemies: six positions, fodder in two lanes, the boss or the lieutenant behind them. The next pack stands in
   // the corridor ahead, as far right as the party still has to walk (#118); a newcomer runs in from off the right edge
@@ -666,12 +666,12 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
       const b = brokeWind.get(e.uid), k = b ? (nowMs - b.at) / 1000 / 0.45 : 1;
       if (b && k < 1) wind = { label: b.label, f: b.f, broke: k }; else if (b) brokeWind.delete(e.uid);
     }
-    let hpShown = Math.max(0, e.hp / (e.maxHp || 1)), drain: number | undefined, bflash = false, reel = 0, knock = 0, eflash = e.flash, tagsShown = tags.slice(0, 2);
+    let hpShown = Math.max(0, e.hp / (e.maxHp || 1)), drain: number | undefined, bflash = false, lean = 0, knock = 0, eflash = e.flash, tagsShown = tags.slice(0, 2);
     if (bb && bc) {   // B2 (#493): Bash lands at the contact, not at the press
       eflash = 0;
       if (bc.pre) { hpShown = bb.hp0; tagsShown = tagsShown.filter(([l]) => l !== 'STAGGERED' && l !== 'STUNNED'); }
       else {
-        bflash = bc.frozen || bc.tb < BF.flashSec; reel = bc.tb >= 0 && bc.tb < BF.reelSec ? 1 : 0; knock = bashKnock(bb, nowMs);
+        bflash = bc.frozen && bc.s < BF.contactSec + BF.flashSec; lean = bashFoeLean(bb, nowMs); knock = bashKnock(bb, nowMs);
         drain = bc.tb < BF.drainHoldSec ? bb.hp0 : hpShown + (bb.hp0 - hpShown) * Math.max(0, 1 - (bc.tb - BF.drainHoldSec) / BF.drainSec);
         if (bc.frozen || bc.tb < 0.02) tagsShown = tagsShown.filter(([l]) => l !== 'STAGGERED' && l !== 'STUNNED');
       }
@@ -688,7 +688,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     }
     lastHpView.set(e.uid, Math.max(0, e.hp / (e.maxHp || 1)));
     return {
-      dead: e.hp <= 0 && !execNow(e.uid), exec: execNow(e.uid), boss, lane, x: x + knock + Math.round((boss ? 2 : 4) * Math.max(0, eflash ?? 0) / 0.15), barY, back: lane === 'back', hp: hpShown, drain, bflash, reel, flash: eflash, lunge: (e.lunge ?? 0) > 0 ? 3 : 0, ph: (e.uid % 7) * 0.9,   // #192: knocked back while it flashes
+      dead: e.hp <= 0 && !execNow(e.uid), exec: execNow(e.uid), boss, lane, x: x + knock + Math.round((boss ? 2 : 4) * Math.max(0, eflash ?? 0) / 0.15), barY, back: lane === 'back', hp: hpShown, drain, bflash, lean, flash: eflash, lunge: (e.lunge ?? 0) > 0 ? 3 : 0, ph: (e.uid % 7) * 0.9,   // #192: knocked back while it flashes
       rig: rig?.rig, o: rig?.o, px: rig || look ? null : d?.sprite, s, bodies: e.per ? bodies(e) : 1, fly: look ? fly : e.defId === 'bat', tags: tagsShown, wind,
       ...(fp ?? {}), n: e.uid % 4,
       ahead: !!pack, alert,   // coming up: no HP bar; as it sees the party, a red "!" pops over its head for a moment
@@ -703,8 +703,9 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
       k: Math.min(1, c.t / T.DEATH_SEC), fade: Math.max(0, Math.min(1, (c.t - T.CORPSE_SEC) / T.CORPSE_FADE_SEC)), age: c.t };
   }).filter(c => c.x > -80 && c.x < 420);
   // floating numbers and effects: the systems place them on the grid (core/arena.ts)
+  const fxAge = (f: { t: number }) => (1 - f.t) / 1.2;   // a floater runs down from 1 at 1.2 a second (meters.ts)
   const bpre = bashes.filter(b => bashClock(b, nowMs).pre);   // B2 (#493): a Bash's numbers wait for its contact
-  const floaters = n.fx.filter(f => !bpre.some(b => Math.abs(f.x - b.x) < 40 && f.t <= bashClock(b, nowMs).s + 0.02)).map(f => ({ text: f.text, x: f.x, y: f.y, idx: colorIdx(f.color), big: f.text.endsWith('!') }));
+  const floaters = n.fx.filter(f => !bpre.some(b => Math.abs(f.x - b.x) < 40 && fxAge(f) <= bashClock(b, nowMs).s + 0.05)).map(f => ({ text: f.text, x: f.x, y: f.y, idx: colorIdx(f.color), big: f.text.endsWith('!') || /^-\d/.test(f.text) && bashes.some(b => Math.abs(f.x - b.x) < 12 && Math.abs(fxAge(f) - (nowMs - b.at) / 1000) < 0.08) }));
   const vfx = n.vfx.filter(v => !(v.kind === 'bash' && bashes.length)).map(v => ({ kind: v.kind, x: v.kind === 'chain' ? heroX(0) + 6 : v.x, y: v.kind === 'ward' ? 196 : v.y, x2: v.x2, y2: v.y2, k: v.t / v.dur, age: v.t, dur: v.dur, sd: Math.floor(v.seed * 100000), fy: ENEMY_SLOTS.find(sl => sl.x === v.x)?.y ?? FLOOR_Y }));   // #193: its age, seed and floor for the skills' own   // the Hook's chain follows the hooked hero
   const dim = fl ? Math.min(1, fl.t / 1.2) : 0;   // fallen (#234): the pillars fade, the crypt keeps them
   const loot = n.floorLoot.map(l => ({ id: l.entry.id, x: l.x, y: FLOOR_Y, r: rarOf(l.entry), name: l.entry.kind === 'item' && l.entry.item.asc ? '' : entryName(l.entry), age: l.t, idx: RARITY_IDX[rarOf(l.entry)] ?? 'stone', dim,
@@ -831,28 +832,38 @@ function bashTrack(nowMs: number) {
   bashes = bashes.filter(b => (nowMs - b.at) / 1000 < T.BASH_FX.endSec);
 }
 const bashOn = (uid: number) => bashes.filter(b => b.uid === uid).pop();
-/** Dutch in a Bash: a step back with the shield up, the lunge, held through the contact, eased back. dx his body, shield ahead of it. */
-function bashDutch(nowMs: number): { dx: number; shield: { dx: number; dy: number } } | null {
+const dutchHome = () => heroX(Math.max(0, S.g.heroes.findIndex(h => h.id === 'knight')));   // after a swap he may stand further back
+/** How far Dutch charges: the shield's face ends bitePx inside the target's near edge, whoever he hits and wherever he stands. */
+const bashReach = (b: BashFx) => { const B = T.BASH_FX; return Math.max(8, Math.round(b.x - (b.boss ? B.edgeBossPx : B.edgePx) + B.bitePx - (dutchHome() + B.reachPx + B.shieldAheadPx + Math.round(B.chargeLean / 2)))); };
+/** Dutch in a Bash: pulled back and coiled, the charge to the target, held against it through the freeze, eased back. lean: px at his head. */
+function bashDutch(nowMs: number): { dx: number; lean: number; shield: { dx: number; dy: number } } | null {
   const b = bashes[bashes.length - 1]; if (!b) return null;
-  const B = T.BASH_FX, c = bashClock(b, nowMs), L = b.boss ? B.lungeBossPx : B.lungePx, A = B.shieldAheadPx;
-  if (c.s < B.windSec) return { dx: -1, shield: { dx: -1, dy: -1 } };
-  if (c.pre) return { dx: Math.round(-1 + (L + 1) * (c.s - B.windSec) / (B.contactSec - B.windSec)), shield: { dx: A, dy: 0 } };
-  if (c.frozen || c.tb < B.holdSec) return { dx: L, shield: { dx: A, dy: 0 } };
+  const B = T.BASH_FX, c = bashClock(b, nowMs), L = bashReach(b), A = B.shieldAheadPx;
+  if (c.s < B.windSec) return { dx: -B.pullPx, lean: B.pullLean, shield: { dx: -2, dy: -3 } };
+  if (c.pre) { const k = (c.s - B.windSec) / (B.contactSec - B.windSec); return { dx: Math.round(-B.pullPx + (L + B.pullPx) * k), lean: B.chargeLean, shield: { dx: A, dy: 0 } }; }
+  if (c.frozen || c.tb < B.holdSec) return { dx: L, lean: B.chargeLean, shield: { dx: A, dy: 0 } };
   const k = easeQ((c.tb - B.holdSec) / B.backSec);
-  return k >= 1 ? null : { dx: Math.round(L * (1 - k)), shield: { dx: Math.round(A * (1 - k)), dy: 0 } };
+  return k >= 1 ? null : { dx: Math.round(L * (1 - k)), lean: B.chargeLean * (1 - k) * (1 - k), shield: { dx: Math.round(A * (1 - k)), dy: 0 } };
 }
 /** The target's knock-back (a stumble when Bash broke a boss's wind-up), in px away from the party. */
 function bashKnock(b: BashFx, nowMs: number): number {
   const B = T.BASH_FX, c = bashClock(b, nowMs); if (c.pre || c.frozen) return 0;
-  const st = !!b.brk, P = st ? B.stumblePx : B.knockPx, out = st ? B.stumbleSec : B.knockSec, hold = st ? B.stumbleHoldSec : B.knockHoldSec, back = st ? B.stumbleBackSec : B.knockBackSec;
+  const st = !!b.brk || b.boss, P = st ? B.stumblePx : B.knockPx, out = st ? B.stumbleSec : B.knockSec, hold = st ? B.stumbleHoldSec : B.knockHoldSec, back = st ? B.stumbleBackSec : B.knockBackSec;
   if (c.tb < out) return Math.round(P * easeO(c.tb / out));
   if (c.tb < hold) return P;
   return Math.round(P * (1 - easeQ((c.tb - hold) / back)));
 }
-/** The impact's pieces for the page (the star, the boss's ring, sparks, dust), from the contact on. */
+/** The target thrown back from its feet: bent hard through the freeze, then swaying while it is Staggered. Px at 60 px up. */
+function bashFoeLean(b: BashFx, nowMs: number): number {
+  const B = T.BASH_FX, c = bashClock(b, nowMs), P = b.boss ? B.foeLeanBoss : B.foeLean; if (c.pre) return 0;
+  if (c.frozen) return P * 0.7;
+  const up = easeQ(c.tb / 0.4), sway = c.tb < B.knockHoldSec ? Math.sin(c.tb * 9) * B.foeSway * (1 - c.tb / B.knockHoldSec) : 0;
+  return P * (1 - up) + sway * up;
+}
+/** The impact's pieces for the page, from the press on (pre: the charge's streaks). */
 function bashFxView(nowMs: number) {
-  return bashes.map(b => { const c = bashClock(b, nowMs); const B = T.BASH_FX; return c.pre ? null : { x: b.x, boss: b.boss, tb: Math.max(0, c.tb), frozen: c.frozen, seed: b.seed, brk: !!b.brk,
-    starSec: B.starSec, starPx: b.boss ? B.starBossPx : B.starPx, ringSec: B.ringSec, sparks: b.boss ? B.sparksBoss : B.sparks, dust: b.boss ? B.dustBoss : B.dust }; }).filter(Boolean);
+  return bashes.map(b => { const c = bashClock(b, nowMs), B = T.BASH_FX; return { x: b.x, edge: b.boss ? B.edgeBossPx : B.edgePx, home: dutchHome(), fy: ENEMY_SLOTS.find(sl => sl.x === b.x)?.y ?? FLOOR_Y, boss: b.boss, pre: c.pre, dash: c.pre && c.s >= B.windSec, tb: Math.max(0, c.tb), frozen: c.frozen, seed: b.seed, brk: !!b.brk, dim: c.frozen && !reducedMotion() ? B.dimBg : 1,
+    knock: bashKnock(b, nowMs), starSec: B.starSec, starPx: b.boss ? B.starBossPx : B.starPx, ringSec: B.ringSec, sparks: b.boss ? B.sparksBoss : B.sparks, chips: b.boss ? B.chipsBoss : B.chips, dust: b.boss ? B.dustBoss : B.dust }; });
 }
 const HERO_IDX: Record<string, string> = { knight: 's6', rogue: 'copper', mage: 'arcane', healer: 'g6' };
 function juiceView() {
