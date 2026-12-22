@@ -79,7 +79,7 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   the raid in their chat voice, **never how to play** (#141, Paweł: the boys only talk about your girlfriend in the
   group chat, never like a tutorial; the tutorial teaches tonight's new things): the Eclipse's
   exchange first (eclipse.md, the teasers; `TEASE`), then two of their usual lines (`NIGHT_CHAT`). After the plug the boys react the same way (Billy
-  "game over man. GAME OVER.", "tuesday again then.", Mike "she pulled the plug? mid-raid??", Lance "all that loot, gone like tears in rain"; two or
+  "game over man. GAME OVER.", "tuesday again then.", Mike "dutch disconnected. just like that??", Lance "all that loot, gone like tears in rain"; two or
   three of them, then the night's teaser again; `replayChat`), under "Tuesday, again". These
   nights' chats are paced to the launch from the login (below): the dots start as the login fades in and the bubbles land
   1.6, 3.6 and 5.6 real s in, the last with the town (`CHAT_LOGIN_LAND`; 0.220.0); the replay's fourth 2 s after, with
@@ -128,8 +128,10 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   thread): the town, the night running. `python3 test/skipintro.py`. Its sound and music: [screen.md](screen.md), Audio.
 - **The boys' chat between the calls** (#109, #248; `data/boys.ts`, `systems/boys.ts`): the real-life moments post a line
   (or a short exchange) in The Boys' chat, grey, quiet (no banner, no sound, no effect on play), kept until the next call
-  or 20:00 chat: the raid invite on the night's first trip down ("it's 20:15" only near 20:15), a call you didn't take,
-  a clean tab-out, her on her way, Raid night? open, Raid night? after 23:00. Spaced: `BOYS_GAP_SEC` (40 s) between
+  or 20:00 chat: a short exchange on the night's first trip down (they are there already), a call you didn't take, a clean
+  tab-out (only with the party in the dungeon), Dutch gone dark (Billy: once the RPG goes off the front while she is about, with the
+  party in the dungeon; never at her first step, and nothing if he never leaves the game or was in Excel already: a line there told
+  the player she was coming, #551), Raid night? open (not on Saturday or Sunday: the line is about Saturday), Raid night? after 23:00. Spaced: `BOYS_GAP_SEC` (40 s) between
   posts, `BOYS_SAME_GAP_SEC` (240 s) for the same moment, a few once a night; the thread keeps `BOYS_THREAD_MAX` (30).
   The in-dungeon moments (a wipe, a crit kill, a boss starting and down, Backstab, the party low, an upgrade or a
   legendary, a clean banked run, a damage buff, the odd line) are the **party's voices**: [party-voices.md](party-voices.md),
@@ -414,7 +416,7 @@ happening.
     - *The lie* (the first calm moment after 21:00): `lie` (story, rev 2) · `cover` (do, three cells) · `back` (do, Tab).
     - *Her:* `steps` (do, the guided first visit 30 s after `back`, `TURN_FIRST_VISIT_SEC`; the safe first chance, it can't catch him; no give-up
       timer) · `clear` (do, she has left: "Working hard? Cute.") · `listen` (see, her next sound, ringing the last-heard line) · `lean1`
-      (do, her TV on the couch, the first stretch scripted at a yoga's length with no visit while it lasts) · `lean2` (do, leaning) ·
+      (do, her TV on the couch, or her yoga video: his thought says which, #551; the first stretch scripted at a yoga's length with no visit while it lasts) · `lean2` (do, leaning) ·
       `lean3` (do, her first tell while leaning).
     - *Bedtime* (00:00): `bed` (story, she went to bed) · `phone` (do, her goodnight text buzzes it) · `selfie` (story, only once he has opened
       her photo).

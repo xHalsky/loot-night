@@ -15,6 +15,7 @@ import { sfx } from '../ui/audio';
 // She asks three things; each answer is the answer table's (systems/answers.ts, 0.226.0): sweet, she stays a bit;
 // rude, she gets up. Two sweet: Goodwill, and she leaves you alone a while (LAP_CALM_SEC).
 
+// Two questions before a line goes in (#551): (1) can this speaker know it? (2) is it true every time its trigger can fire?
 export interface LapQ { q: string; a: [string, string, string] }   // [sweet, meh, rude]
 export const LAP_QS: LapQ[] = [
   { q: 'Do you love me more than your elf?', a: ['More than all my loot.', 'Depends on her stats.', 'Shh, boss fight.'] },
@@ -26,9 +27,8 @@ export const LAP_QS: LapQ[] = [
   { q: 'Can I stay here a bit?', a: ['Always. Best view in the house.', 'I guess.', 'You are blocking the healer.'] },
 ];
 let lastLap = -999;
-const GUILD = [['xXBartekXx', 'who is that??'], ['Kubson', 'bro is AFK. good for him'], ['Ania_Heals', 'tell her I said hi!'], ['LeeroyPL', 'tank stopped moving, everyone ok?'],
-  ['Wiktor', 'screenshot or it did not happen'], ['GoldSeller99', 'selling: excuses, 5g. bulk price for Dutch'], ['Zbyszek', 'gg, he is gone'], ['DarkLord2009', 'imagine having a gf lol']];
-const guild = () => { const [who, msg] = GUILD[Math.floor(Math.random() * GUILD.length)]; toast(`[Guild] ${who}: ${msg}`, '#6fe08a'); };
+/** Strangers in the guild once had lines here; they can't see her (cut, #551). Their old draw stays: the seeded nights. */
+const guildDraw = () => { Math.random(); };
 
 /** Called when a visit passes. Returns true if she decides to lean in instead of leaving. */
 export function maybeLap(): boolean {
@@ -48,7 +48,7 @@ export function startLap() {
   n.visit.stage = 'idle';
   sfx.kiss();
   toast('She leans in between you and the screen.', '#ff9ab8');
-  guild();
+  guildDraw();
 }
 
 export function updateLap(dt: number) {
@@ -61,7 +61,7 @@ export function updateLap(dt: number) {
     if (l.asked >= T.LAP_QUESTIONS) { leave(); return; }
     const qs = (l as unknown as { qs: number[] }).qs;
     l.q = qs[l.asked]; l.order = [0, 1, 2].sort(() => Math.random() - 0.5);
-    if (Math.random() < 0.6) guild();
+    if (Math.random() < 0.6) guildDraw();
     l.stage = 'ask'; l.t = T.LAP_ASK_SEC; l.face = l.sweet >= 2 ? 'wink' : 'smile'; l.line = `"${LAP_QS[l.q].q}"`;
   } else if (l.stage === 'ask') answer(SILENT, true);     // her bar ran out: silence (0.226.0; was meh)
   else if (l.stage === 'leave') { n.lap = null; n.apt.lastVisitEnd = spendRudeDelay(n.threat + T.LAP_CALM_SEC); }

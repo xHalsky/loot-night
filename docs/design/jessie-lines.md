@@ -5,6 +5,8 @@ Status: first pool, the design chat's writing, for Paweł's cuts and edits (2026
 `jessie.md` §3. Her voice: dry, warm, quick, sentence case, short sentences, no emoji (the atlas), no em dashes. She calls him
 "babe" sometimes. His answers: his voice, 26 characters or fewer per pill if the menu needs it.
 
+**Two questions before a line goes in (#551):** (1) can this speaker know it? (2) is it true every time its trigger can fire?
+
 Expression tags in brackets: [neutral] [smile] [smirk] [tired] [upset] [laughing] [teasing] [sleepy].
 Slots: `{n}` a true count, `{day}` today's name. Her sister is Mia.
 
@@ -23,7 +25,7 @@ Slots: `{n}` a true count, `{day}` today's name. Her sister is Mia.
 | Unplugged last night | [neutral] I'd unplug it again. Just so you know. Hi. |
 | 3 or more rude answers this week | [smirk] {n} rude answers this week. I'm counting those too. |
 | Caught 3 or more times this week | [smirk] {n} catches this week. I'm keeping score too. |
-| Caught last night | [smirk] So. Spreadsheets have dragons now? |
+| Caught last night | [smirk] So. Spreadsheets have angels now? |
 | To dawn two nights running | [teasing] Two sunrises in a row. You're turning into a vampire. |
 | 3 or more nights of "work" | [teasing] Night {n} of spreadsheets. Your boss must love you. |
 | Otherwise | [smile] Hey, you. / [smile] There you are. / [tired] Hi. Long day? |
@@ -138,7 +140,7 @@ bed at some point.
 
 | Condition | Note |
 |---|---|
-| Caught last night | Your report looks a lot like dragons. J |
+| Caught last night | Your report has wings. Interesting. J |
 | Broke a promise last night | Ten minutes is ten minutes. J |
 | Thursday | Friday. Blazer. Pray for me. J |
 | Saturday, told first | WE GOT IT. Tell you tonight. J |
@@ -165,7 +167,8 @@ bed at some point.
 | Unplugged | [neutral] Coffee's on. We're both sorry. Mostly the plug. |
 | Caught 3 or more times | [neutral] Coffee first. Then tell me about this "report." |
 | Her Mood red | [upset] Pass the milk. Thank you. Still annoyed. |
-| Up to dawn | [tired] You smell like energy drink. Romantic. |
+| Up to dawn, after a can that night | [tired] You smell like energy drink. Romantic. |
+| Up to dawn, no can | [tired] Did you sleep? Don't answer that. |
 | Came to bed | [smile] You came to bed. Who are you? |
 | Caught once or twice | [smirk] Morning, Mr. Spreadsheet. Find anything legendary? |
 | She was happy (Sweet) | [smile] Last night was lovely. Let's do more of that. |

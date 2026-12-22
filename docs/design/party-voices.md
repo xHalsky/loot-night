@@ -44,7 +44,7 @@ impatient charger who plays the mage, Mike a loot goblin.
 | Lens | Standing still is losing | Every moment is a loot moment | Everything proves nobody thanks the healer |
 | Wants | The next fight, the biggest number | The drop. All of them | One thank you (and his bed) |
 | Flaw | No patience: pulls before the tank, then panics and blames lag, the tank, the healer | Greed dressed as fairness: still the calm organiser, but every rule he writes is for him; he'd sell anyone for an epic and explain why it's fair | Keeps score, passive-aggressive, secretly loves being needed |
-| On Dutch | Needs him: no tank, no fight. The loudest when Dutch is gone | Dutch away is an opportunity: his share, his gold, his drops on the floor | Covers for him: he knows (she's home) |
+| On Dutch | Needs him: no tank, no fight. The loudest when Dutch is gone | Dutch away is an opportunity: his share, his gold, his drops on the floor | Covers for him: he can guess why, and never says it |
 | On the others | Demands heals from Lance; ruins Mike's plans by pulling | Lets Billy die if a chest is nearer; eyes Lance's drops | Keeps Billy's ledger; the only one who sees through Mike |
 | Types | Bursts of short messages, no punctuation, capitals when it's happening, counts down | Calm whole sentences, numbers, rules, "technically", "we"; capitals for one thing only: a drop | One sentence, full stops, often a number or the time; never capitals, never "!" |
 | Never | Waits, reads, says sorry | Panics, gives anything away | Hurries, shouts |
@@ -65,11 +65,15 @@ impatient charger who plays the mage, Mike a loot goblin.
 - **The archetype, not the meme:** Billy is the reckless-charger type. Never the famous name or its shout (the town
   chat's no-memes rule). Mike's lines never call him a goblin: the Loot Goblin is the critter's name.
 - Style rules unchanged: lowercase (shouts in capitals), short, no em dashes, no real people. They know she exists and
-  that you hide from her, and they may talk about your life and your girl (decided in #251: "good luck, be on the lookout
-  for your girl" is fine, they know what your relationship is like). **They never teach.** A line that tells you what to
-  do about her, or what the game will do ("she'll visit from time to time, so switch to Excel when you hear steps"), is
-  teaching and stays out. A line that only says how things are ("he's not afk. she's home.") is fine. Nagging you to
-  come back isn't teaching. To be tuned after the playtests.
+  that you hide from her, and they may mention her ("tell her i said hi"). **They never know or comment on what she is
+  doing**, unless Paweł says so for a line (Paweł, 2026-12-22, #551; it narrows #251, which allowed any line that only says how
+  things are, "he's not afk. she's home."). All they have is the game, the chat and the call: they can see Dutch stand still,
+  not why. The one exception is Lance's "your mic is on. we hear her tv." in the week-two call, for when the calls come back.
+  **They never teach.** A line that tells you what to do about her, or what the game will do ("she'll visit from time to time,
+  so switch to Excel when you hear steps"), is teaching and stays out. Nagging you to come back isn't teaching.
+- **Two questions before a line goes in (#551):** (1) can this speaker know it? (2) is it true every time its trigger can fire?
+  `test/lines.ts` holds both: it forces each trigger in the wrong state, and fails a boys' line that names what she does or a room
+  of the flat.
 
 The samples that checked the voices are the opening rows of each group in the lines doc.
 
@@ -190,7 +194,7 @@ The samples that checked the voices are the opening rows of each group in the li
 - **Events while away:** a wipe; a boss pulled; a rare-or-better held on the floor (Mike counts its timer down: real
   information, played as greed); a legendary in the bag; the party low; the goblin.
 - **Coming back:** within 1 s of the game returning to front after 12 s or more away, one of them answers in a party
-  bubble: a welcome back or a recap ("you missed an epic", "we died. twice.").
+  bubble: a welcome back or a recap ("you missed a rare", "we died. i healed everyone. once.").
 - **Memory:**
   - Absences tonight: the third in five minutes opens on "again?" lines, and Lance's cover stories run out.
   - Running counts are true: Billy's pulls, Lance's revives, Mike's tally.
@@ -204,7 +208,11 @@ The samples that checked the voices are the opening rows of each group in the li
   - **Tiers:** `AWAY_NOTICE` until `AWAY_NAG_SEC` 30 s, `AWAY_NAG` until `AWAY_MUTINY_SEC` 70 s, then `AWAY_MUTINY`.
     About one text in four (`AWAY_DOING_CHANCE`) says what the party is doing instead (`AWAY_FIGHT`, `AWAY_WALK`),
     and with a rare holding on the floor half of them (`AWAY_HOLD_CHANCE`) are `AWAY_HOLD` with the hold's real seconds
-    left. {secs} is always the true number (seconds away, or the hold's timer).
+    left (a rare or better item: a map or a feather holds the walk too, but it is no rare). {secs} is always the true number
+    (seconds away, or the hold's timer).
+  - **What a line needs** (#551): a line its trigger alone can't keep true carries a tag in the lines doc, `[dungeon]`, `[town]` or
+    `[clean]`: pulling only in the dungeon, standing still only in town, "nobody died" only after a clean run. One small field, not a
+    trigger per line (`NEEDS`, `needOk` in `systems/party.ts`). Lines about a mob, a wound or a rare sit in the fight's and the hold's pools.
   - **The cap:** `AWAY_MAX_TEXTS` 10 an absence, events included in the count, and events still go out after it.
   - **Events:** the wipe, a boss pulled (`BOSS_START`), a legendary, the party low and the goblin are rerouted to
     `EV_*`; a rare held (the hold's start, `loot.ts`) says `EV_RARE` with the real timer. A wipe's {gold} is the run's
@@ -214,7 +222,7 @@ The samples that checked the voices are the opening rows of each group in the li
     on `AWAY_AGAIN` with the real count.
   - **Coming back:** after `AWAY_BACK_MIN_SEC` 12 s or more, within `AWAY_BACK_WITHIN_SEC` 1 s of the RPG coming to the
     front, one bubble: `BACK_WIPE` (deaths and gold lost, real), else `BACK_BOSS` (the boss went down), else `BACK_EPIC`
-    (a rare or better dropped), else `BACK_AGAIN`, else `BACK`. A text thread still going stops.
+    (a rare or better was left behind while he was away, not only dropped: #551), else `BACK_AGAIN`, else `BACK`. A text thread still going stops.
   - **Texts are not a voice over the party:** they have their own sink (the phone), do not hold the bubbles' one at a time
     nor their 8 s gap, and the buzz is 5c's (once per burst).
   - Rejected: holding a bubble's moment for his return (a stale line, and the welcome back says what happened);

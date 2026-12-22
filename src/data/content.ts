@@ -12,10 +12,11 @@ export const MOM_LINES: { text: string; need: 0 | 1 | 2 }[] = [
   { text: 'Your father fixed the gutter, finally...', need: 0 },
   { text: 'Did you see my message on Facebook?', need: 1 },
 ];
+// Two questions before a line goes in (#551): (1) can this speaker know it? (2) is it true every time its trigger can fire?
 // Chat visit: she asks while you keep Excel up. [good, meh, bad] answers, shuffled on screen.
 export const CHAT_QS: { q: string; a: [string, string, string] }[] = [
   { q: 'Do you think I should cut my hair short?', a: ['You would look great either way', 'Hm, maybe?', 'Whatever is cheaper'] },
-  { q: 'My sister wants us over on Sunday. Okay?', a: ['Sure, I will bring wine', 'If we must', 'Sunday is raid day'] },
+  { q: 'My sister wants us over next week. Okay?', a: ['Sure, I will bring wine', 'If we must', 'Raids all week, sorry'] },
   { q: 'What should we eat tomorrow?', a: ['Your pick, I will cook', 'Pizza, I guess', "I don't care"] },
   { q: 'Did you hear what Kasia did at work?', a: ['No, tell me everything', 'Mhm', 'Who is Kasia?'] },
   { q: 'Do you still love me when I snore?', a: ['Especially then', 'Define snore', 'Why do you think I stay up?'] },
@@ -62,7 +63,8 @@ export const MOM_REPLIES = ['mhm', 'really?!', 'wow'];
 
 export const PEEK_PASS = ['"Okay. Don\'t stay up too late."', '"Mhm. Spreadsheets. Sure."', '"Wow, so productive."'];   // "Want tea? No? Okay." is her aside now (HER_ASKS, 0.228.0)
 export const PEEK_CAUGHT = ['"Is that... an angel?"', '"Work, huh?"', '"Seriously? Again?"'];
-export const FAKEOUT_LINES = ['Steps go past. She went to the kitchen.', 'Bathroom. False alarm.'];
+/** A fake-out (Paweł, 2026-12-20): once she is there, with the room she really went to (systems/apartment.ts). */
+export const FAKEOUT_LINE = "She walked right past. Now she's in the {room}.";
 
 
 // Calls with a short dialogue (#23): each step shows the caller's line and three replies; one is right.

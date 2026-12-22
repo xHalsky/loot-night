@@ -2,6 +2,8 @@
 // post in The Boys' chat as the night goes. Grey, quiet (no banner, no sound), kept until the next call or the next
 // 20:00 chat replaces the thread. Lowercase, short, one idea a line, the speaker first. An entry is one message or an
 // exchange (several in a row). systems/boys.ts posts them; tuning BOYS_* paces them.
+// Two questions before a line goes in (#551): (1) can this speaker know it? (2) is it true every time its trigger can fire?
+// They may mention her, never know or say what she is doing (Paweł, 2026-12-22; test/lines.ts).
 export type BoysTrigger =
   | 'invite' | 'wipe' | 'wipeTrash' | 'oneShot' | 'mageBoss' | 'late' | 'badDrop' | 'bossStart' | 'tired' | 'build'
   | 'cheap' | 'bossKill' | 'cleanTab' | 'raidLate' | 'upgrade' | 'legendary' | 'raidUnlock' | 'herVisit' | 'partyLow'
@@ -12,17 +14,17 @@ type Say = [string, string];
  *  her on her way, a clean tab-out). The in-dungeon lines moved to the party's voices (#248, data/party.ts, and from
  *  #249 bubbles over the party): section G of docs/design/party-lines.md. */
 export const BOYS_LINES: Partial<Record<BoysTrigger, Say[][]>> = {
-  // the night's first trip down: the raid invite, or one of its exchanges
+  // the night's first trip down: they are there already, waiting for him
   invite: [
-    [['Billy', 'judgment day at 11? come with me if you want to loot'], ['Mike', 'aoj raid at 11. stay frosty'], ['Lance', '11 works. i prefer the term "support main"']],
-    [['Mike', 'raid at 11.'], ['Billy', "i'm already in the lobby"], ['Lance', "it's 20:15"]],
+    [['Billy', 'come with me if you want to loot'], ['Mike', 'stay frosty'], ['Lance', 'i prefer the term "support main"']],
+    [['Mike', 'everyone in. good.'], ['Billy', 'i was here first'], ['Lance', 'you were not.']],
     [['Billy', 'one more upgrade.'], ['Mike', 'no.'], ['Billy', 'one more.']],
   ],
   late: [[['Billy', "dead or alive you're coming to the raid"]]],   // you didn't come when they called
-  cleanTab: [[['Lance', 'dutch stopped moving. good thing i kept everyone alive']]],   // she came in and saw Excel
+  cleanTab: [[['Lance', 'dutch stopped moving. good thing i kept everyone alive']]],   // she came in and saw Excel, with the party in the dungeon
   raidLate: [[['Lance', "i'm too old for this"]]],   // Raid night? from 23:00
-  raidUnlock: [[['Mike', "siege on saturday. bring pots. don't be late"]]],   // Raid night? is open (Goodwill)
-  herVisit: [[['Billy', "dutch went dark. i'm pulling the next pack anyway"]]],   // she's on her way to your door
+  raidUnlock: [[['Mike', "siege on saturday. bring pots. don't be late"]]],   // Raid night? is open (Goodwill); not on Saturday or Sunday
+  herVisit: [[['Billy', "dutch went dark. i'm pulling the next pack anyway"]]],   // while she is on her way or in: once Dutch really leaves the game with the party in the dungeon, never at her first step
   nudge: [[['Mike', 'hello?? cathedral.']]],   // the first Monday (#272): the party is still in town, 15 s after it came in
 };
 /** The in-dungeon moments now said by the party's voices: the old trigger and the doc's. */

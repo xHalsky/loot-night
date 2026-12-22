@@ -163,7 +163,7 @@ export type ActivityId = 'tv' | 'tea' | 'toilet' | 'shower' | 'bath' | 'phone' |
 export interface Apartment {
   room: Room; activity: ActivityId; t: number; moving: number; soundT: number;
   heard: Room | null; heardWhat: string; heardAt: number;
-  showerUsed: boolean; lastVisitEnd: number; forceDoor: boolean;
+  showerUsed: boolean; lastVisitEnd: number; forceDoor: boolean; passed?: boolean;   // passed: a fake-out walked past, its line waits till she is in her room (#551)
   asleep: boolean; wake: number; textSent: boolean; cued: boolean;   // cued: the end-of-activity sound has played
   calm: number; forceKind: VisitKind | null;
   doorCause?: 'soon' | 'full' | 'own';   // why her next door decision was made (#445): the visit takes it
@@ -470,6 +470,7 @@ export interface Results {
   day: number;                     // the day just played (#56); unplugged: it is played again
   endClock: number; stars: number; depth: number; prevRecord: number;
   debtBefore: number; debtAfter: number; mood: number; caught: boolean; catches?: number;   // catches: how many times she caught you (J6, her morning line)
+  cans?: number;                   // the cans he drank that night (#551, her dawn line)
   q4?: number;                     // $ Q4 paid that night (#55)
   unidentified: number; nearMisses: string[];
   goals: { deep: boolean; unseen: boolean; sweet: boolean; target: number; locked?: boolean };   // the three stars (#54, 3.1)

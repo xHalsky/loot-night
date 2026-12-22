@@ -6,7 +6,8 @@ import { maybeSelfie, goodnightText } from './selfies';
 import { wearing } from './wardrobe';
 import { rules, bedAt, on, isNewTonight } from './week';
 import { S, N, type ActivityId, type Room } from '../core/state';
-import { ACTIVITIES, ACT_BY_ID, ROOM_DISTANCE, wet } from '../data/apartment';
+import { ACTIVITIES, ACT_BY_ID, ROOM_DISTANCE, ROOM_NAME, wet } from '../data/apartment';
+import { FAKEOUT_LINE } from '../data/content';
 import { herStageAt, HER_STAGES } from '../data/herStages';
 import { bedRoutine } from '../data/herSprites';
 import { askFree, startAsk } from './asks';
@@ -153,7 +154,7 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
     a.moving -= dt;
     a.soundT -= dt;
     if (a.soundT <= 0) { a.soundT = 0.5; sfx.step(0.15 * sealSteps()); hear('hallway', 'STEPS', hearsHallway()); }
-    if (a.moving <= 0) { a.soundT = 0.3; sfx.aptStart(a.activity, a.room); }
+    if (a.moving <= 0) { a.soundT = 0.3; sfx.aptStart(a.activity, a.room); if (a.passed) { a.passed = false; if (hearsApartment()) toast(FAKEOUT_LINE.replace('{room}', ROOM_NAME[a.room].toLowerCase()), '#a999bd'); } }
     return null;
   }
   const act = ACT_BY_ID[a.activity];

@@ -8,17 +8,18 @@ import { maxHp, heroPower } from './stats';
 import { BOYS_LINES, BOYS_MOVED, BOYS_ONCE, type BoysTrigger } from '../data/boys';
 import { partyNote, partySay, partyUpdate } from './party';
 import { on } from './week';
+import { awayNow } from './front';
 
 // The boys' chat between the calls (#109; data/boys.ts): a game moment posts one of its lines in The Boys' chat, quiet
 // (no banner, no sound, no effect on play), kept until the next call or 20:00 chat replaces the thread. Spaced so the
 // thread reads like a chat: BOYS_GAP_SEC between any two posts, BOYS_SAME_GAP_SEC between two of the same moment, some
 // moments once a night; and now and then, in the dungeon, a line with no moment of its own.
-type Pace = { night: Night; last: number; byTrigger: Partial<Record<BoysTrigger, number>>; once: Set<BoysTrigger>; nextRandom: number; downRun: unknown };
+type Pace = { night: Night; last: number; byTrigger: Partial<Record<BoysTrigger, number>>; once: Set<BoysTrigger>; nextRandom: number; downRun: unknown; dark: { line: [string, string][]; front: boolean } | null };   // dark (#551): Billy's line, waiting for Dutch to leave the game; front: the RPG has been in front since she set out
 let pace: Pace | null = null;
 function P(): Pace | null {
   const n = S.g.night;
   if (!n) return null;
-  if (pace?.night !== n) pace = { night: n, last: -1e9, byTrigger: {}, once: new Set(), nextRandom: rand(...T.BOYS_RANDOM_SEC), downRun: null };
+  if (pace?.night !== n) pace = { night: n, last: -1e9, byTrigger: {}, once: new Set(), nextRandom: rand(...T.BOYS_RANDOM_SEC), downRun: null, dark: null };
   return pace;
 }
 const clockNow = () => S.g.night?.threat ?? 0;
@@ -48,10 +49,12 @@ export function boysSay(trigger: BoysTrigger): boolean {
     Math.random();   // the old pick's draw, burned: the seeded nights play exactly as before (#248)
     return true;
   }
-  let lines = pool;
-  if (trigger === 'invite' && n.clock > 20 * 60 + 20) lines = pool.map(x => x).filter(x => !x.some(([, s]) => s === "it's 20:15"));   // only while it is about 20:15
-  const line = pick(lines);
-  if (trigger === 'invite' && n.turn) return true;   // the first Monday (#272): they are at the cathedral already; "raid at 11" would say otherwise (the draw above is kept)
+  const line = pick(pool);   // (the draw and the spacing are always taken, said or not: the seeded nights)
+  if (trigger === 'invite' && n.turn) return true;   // the first Monday (#272): its first hour is the route's, nobody invites
+  // what they can know (#551): Dutch standing still in the dungeon, nothing of the flat
+  if (trigger === 'herVisit') { p.dark = { line, front: false }; return true; }   // never at her first step: updateBoys posts it once he is off the game
+  if (trigger === 'cleanTab' && n.location !== 'dungeon') return true;   // in town nobody has to be kept alive
+  if (trigger === 'raidUnlock' && (S.g.day ?? 0) % 7 >= 5) return true;   // "siege on saturday" is over, or tonight
   post(line);
   return true;
 }
@@ -68,13 +71,19 @@ export function bagUpgradeFor(h: Hero, except: string | null = null): boolean {
 /** A hero went down this run: a banked run is not a clean one. */
 export function boysNoteDown() { const p = P(); if (p) p.downRun = S.g.night?.run ?? null; partyNote('revive'); partySay('DOWN'); }   // ...and one more revive owed: Lance's count (#248)
 /** The run is banked: a clean one (nobody went down) gets Lance's line. */
-export function boysRunBanked() { const p = P(), r = S.g.night?.run; partySay('BANKED'); if (p && r && p.downRun !== r) boysSay('cleanRun'); }
+export function boysRunBanked() { const p = P(), r = S.g.night?.run; partySay('BANKED', { clean: !!p && !!r && p.downRun !== r }); if (p && r && p.downRun !== r) boysSay('cleanRun'); }
 
 /** Each frame: the moments that are states (the party low, Raid night? open) and the odd line in the dungeon. */
 export function updateBoys(dt: number) {
   const p = P(), n = S.g.night, g = S.g;
   if (!p || !n || g.screen !== 'night' || g.paused) return;
   partyUpdate(dt);
+  if (p.dark) {   // Billy's "dutch went dark" (#551): only when the RPG goes off the front while she is about, and only if the party is in the dungeon
+    const off = awayNow(n) && !n.switching;
+    if (n.visit.stage === 'idle') p.dark = null;   // she has come and gone, he never left the game: nobody says it
+    else if (!off) p.dark.front = true;
+    else if (p.dark.front && n.location === 'dungeon') { const { line } = p.dark; p.dark = null; post(line); }
+  }
   if (n.location === 'dungeon' && n.phase === 'battle') {
     const hp = g.heroes.reduce((a, h) => a + (h.downed ? 0 : h.hp), 0) / g.heroes.reduce((a, h) => a + maxHp(h), 0);
     if (hp < T.AUTOPILOT_FLASH_HP) boysSay('partyLow');

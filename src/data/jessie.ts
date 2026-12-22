@@ -1,6 +1,7 @@
 // Jessie's lines (J3 on; docs/design/jessie-lines.md is the source, docs/design/evenings.md the rules). Her voice: dry, warm,
 // quick, short sentences, no em dashes. Each line carries her face, one of the 8 expression slots (evenings.md §2, The frame).
 // The design chat's first pool, for Paweł's cuts and edits: change the words here and in the doc together.
+// Two questions before a line goes in (#551): (1) can this speaker know it? (2) is it true every time its trigger can fire?
 
 export type Face = 'neutral' | 'smile' | 'smirk' | 'tired' | 'upset' | 'laughing' | 'teasing' | 'sleepy';
 export const FACES: Face[] = ['neutral', 'smile', 'smirk', 'tired', 'upset', 'laughing', 'teasing', 'sleepy'];
@@ -25,7 +26,7 @@ export const EVE_CALLBACK = {
   unplugged: L('neutral', "I'd unplug it again. Just so you know. Hi."),
   rude: L('smirk', "{n} rude answers this week. I'm counting those too."),
   caughtWeek: L('smirk', "{n} catches this week. I'm keeping score too."),
-  caughtLast: L('smirk', 'So. Spreadsheets have dragons now?'),
+  caughtLast: L('smirk', 'So. Spreadsheets have angels now?'),
   dawnTwice: L('teasing', "Two sunrises in a row. You're turning into a vampire."),
   work: L('teasing', 'Night {n} of spreadsheets. Your boss must love you.'),
   otherwise: [L('smile', 'Hey, you.'), L('smile', 'There you are.'), L('tired', 'Hi. Long day?')],
@@ -114,7 +115,7 @@ export const EVE_SENDOFFS: JLine[] = [
 /** Her sticky notes (lines doc §6; one a night, Tuesday to Sunday; first match wins, else the day's). She signs with " J"
  *  (the card draws it in its corner). day: by day of the week, 1 Tuesday to 6 Sunday (Thursday and Saturday have their own). */
 export const EVE_NOTES = {
-  caughtLast: 'Your report looks a lot like dragons. J',
+  caughtLast: 'Your report has wings. Interesting. J',
   brokePromise: 'Ten minutes is ten minutes. J',
   eclipseEve: 'Tomorrow is ours. ♥ J',   // week one's Saturday (E6, #547): it takes that night's note, whatever else would come
   thursday: 'Friday. Blazer. Pray for me. J',
@@ -162,7 +163,8 @@ export const MORNING_LINES = {
   unplugged: L('neutral', "Coffee's on. We're both sorry. Mostly the plug."),
   caught3: L('neutral', 'Coffee first. Then tell me about this "report."'),
   red: L('upset', 'Pass the milk. Thank you. Still annoyed.'),
-  dawn: L('tired', 'You smell like energy drink. Romantic.'),
+  dawnCan: L('tired', 'You smell like energy drink. Romantic.'),   // up to dawn, and he drank a can tonight (#551)
+  dawn: L('tired', "Did you sleep? Don't answer that."),
   bed: L('smile', 'You came to bed. Who are you?'),
   caught: L('smirk', 'Morning, Mr. Spreadsheet. Find anything legendary?'),
   sweet: L('smile', "Last night was lovely. Let's do more of that."),

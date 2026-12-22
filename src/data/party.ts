@@ -2,7 +2,7 @@
 // be, and the slots a line can carry. The lines themselves are src/data/party.gen.ts, built from the lines doc by
 // tools/party-lines/gen.py; tools/party-lines-check/check.ts fails on a line that breaks a cap or a voice rule.
 // Not balance: the pacing numbers (gaps, tiers, the buzz) are in config/tuning.ts.
-import { PARTY_ROWS, PARTY_THREADS, type Who, type PartyRow, type PartyThread } from './party.gen';
+import { PARTY_ROWS, PARTY_THREADS, PARTY_NEEDS, type Who, type PartyRow, type PartyThread } from './party.gen';
 export { PARTY_ROWS, PARTY_THREADS, type Who, type PartyRow, type PartyThread };
 
 /** B Billy plays Hudzor the Mage, M Mike Hixx the Rogue, L Lance Arkbishop the Priest (the heroes' ids in the code). */
@@ -47,6 +47,8 @@ export function fill(line: string, v: SlotValues): string | null {
 /** The same line at its longest (what the check measures). */
 export const widest = (line: string) => line.replace(SLOT_RE, (_, k: string) => SLOT_MAX[k] ?? '{' + k + '}');
 
+/** What a line needs beyond its trigger, by its text (the doc's [dungeon], [town] or [clean] at its end, #551). */
+export const NEEDS: Record<string, 'dungeon' | 'town' | 'clean' | undefined> = PARTY_NEEDS;
 /** Every single line by speaker and trigger, and the threads by trigger (built once). */
 export const SINGLES: Record<string, Partial<Record<Who, string[]>>> = {};
 for (const [who, trig, lines] of PARTY_ROWS) ((SINGLES[trig] ??= {})[who] ??= []).push(...lines);

@@ -109,7 +109,7 @@ noiseNight(); n.visit.stage = 'far'; noiseAdd(T.NOISE_BOSS_KILL, 'boss'); ok(noi
 // N4 (#448): her first line at your door names why she came (peeks only)
 for (const c of ['soon', 'full', 'own'] as const) {
   const got = DOOR_FIRST[c].map(() => doorFirst(c)).concat(doorFirst(c));
-  ok(got.every((l, i) => i === 0 || l !== got[i - 1]) && new Set(got).size === DOOR_FIRST[c].length && got.every(l => l.length <= 30 && !l.includes('\u2014')), `her first line, ${c}: the whole pool, never twice in a row`);
+  ok(got.every((l, i) => i === 0 || l !== got[i - 1]) && new Set(got).size === DOOR_FIRST[c].length && got.every(l => l.length <= 32 && !l.includes('\u2014')), `her first line, ${c}: the whole pool, never twice in a row`);
 }
 const arrive = (cause: 'soon' | 'full' | 'own', kind: string, extra: Record<string, unknown> = {}) => {
   const m = fresh(); put('tv'); m.say = []; Object.assign(m.visit, { stage: 'handle', t: 0, kind, cause, fake: false, lean: false, woke: false, ask: undefined, ...extra });

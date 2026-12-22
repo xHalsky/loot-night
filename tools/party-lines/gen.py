@@ -10,12 +10,23 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[2]
 src = (root / 'docs/design/party-lines.md').read_text(encoding='utf-8')
-rows, threads = [], []
+rows, threads, needs = [], [], {}
+
+def need(s):  # a line's own need, `[dungeon]`, `[town]` or `[clean]` at its end (#551): taken off, kept by the line's text
+    s = s.strip()
+    m = re.match(r'^(.*\S) \[(\w+)\]$', s)
+    if not m:
+        return s
+    if m.group(2) not in ('dungeon', 'town', 'clean'):
+        sys.exit(f'"{s}": no such need')
+    needs[m.group(1)] = m.group(2)
+    return m.group(1)
+
 for raw in src.splitlines():
     line = raw.strip()
     m = re.match(r'^([BML]) \| ([A-Z_]+) \| (.+)$', line)
     if m:
-        rows.append([m.group(1), m.group(2), [s.strip() for s in m.group(3).split(' | ') if s.strip()]])
+        rows.append([m.group(1), m.group(2), [need(s) for s in m.group(3).split(' | ') if s.strip()]])
         continue
     m = re.match(r'^(A?T\d+) \| ([A-Z_]+) \| (.+)$', line)
     if m:
@@ -24,7 +35,7 @@ for raw in src.splitlines():
             tm = re.match(r'^([BML]): (.+)$', t.strip())
             if not tm:
                 sys.exit(f'{m.group(1)}: cannot read the turn "{t}"')
-            turns.append([tm.group(1), tm.group(2).strip()])
+            turns.append([tm.group(1), need(tm.group(2))])
         threads.append({'id': m.group(1), 'trigger': m.group(2), 'turns': turns})
 
 def ts(v):  # a TypeScript literal with single quotes, as the repo writes them
@@ -44,7 +55,9 @@ for who, trig, lines in rows:
 out += ["];", "", "export const PARTY_THREADS: PartyThread[] = ["]
 for t in threads:
     out.append(f"  {{ id: {q(t['id'])}, trigger: {q(t['trigger'])}, turns: [{', '.join('[' + q(w) + ', ' + q(x) + ']' for w, x in t['turns'])}] }},")
-out.append("];")
+out += ["];", "", "/** What a line needs beyond its trigger (#551), by its text. */", "export const PARTY_NEEDS: Record<string, 'dungeon' | 'town' | 'clean'> = {"]
+out += [f"  {q(k)}: {q(v)}," for k, v in needs.items()]
+out.append("};")
 (root / 'src/data/party.gen.ts').write_text('\n'.join(out) + '\n', encoding='utf-8')
 n = sum(len(r[2]) for r in rows)
 print(f'{len(rows)} rows, {n} single lines, {len(threads)} threads, {sum(len(t["turns"]) for t in threads)} turns -> src/data/party.gen.ts')

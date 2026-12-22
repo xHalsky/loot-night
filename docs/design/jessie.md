@@ -100,11 +100,11 @@ that call him babe stay ("Babe? It's nine.", "Babe... come to bed.", "Baaabe.", 
 | Biomes §1, week one's end | Mike: tell her its a work trip | Gone since 0.217.1 ("dutch probably already thinking of new excuses"); Lance's "take her out saturday. then we raid." not added (flagged) |
 | Tuesday 20:00 chat | Billy: no curfew tonight. play till you drop lol | Billy: no early night tonight. play till you drop lol |
 | Tuesday 20:00 chat | Mike: hold your door open longer: you lean in and see what she's doing | Already gone |
-| The replay's chat | Mike: tab out BEFORE she opens the door this time | Not in the build (the replay's Mike line is "she pulled the plug? mid-raid??") |
+| The replay's chat | Mike: tab out BEFORE she opens the door this time | Not in the build (the replay's Mike line is "dutch disconnected. just like that??") |
 | C1b, away | Lance: he's gone quiet. she's winning. | Lance: he's gone quiet. good for him. |
-| C4, absences | Lance: she's persistent. so are you. | Lance: she misses you. so do i. a bit. |
+| C4, absences | Lance: she's persistent. so are you. | Lance: mike misses you. so do i. a bit. (#551) |
 
-Kept: Billy's "careful with her tonight, they mostly come at night" (Paweł), Lance's "he's not afk. she's home.",
+Kept: Billy's "careful with her tonight, they mostly come at night" (Paweł), Lance's
 "i know why you left.", "tell him i said hi.", "she can see you too. don't get weird".
 
 **Her asides:** done in the asides build (`her-asides.md` §5 and As built).

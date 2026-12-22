@@ -235,7 +235,8 @@ living room, the kitchen, the hallway; the room she was in when she decided to c
 end sound, then the hallway and the handle, 3 s in all. From the bathroom and the bedroom (woken: the bedroom) it is the 5 s walk.
 Every kind that walks; the tease keeps its own call. `NEAR_SKIPS_FAR`, and the dev panel's Real life tab flips it.
 
-`FAKEOUT_CHANCE` of the far steps just walk past ("She went to the kitchen"); from near, a fake-out is the hall stage only (she
+`FAKEOUT_CHANCE` of the far steps just walk past ("She walked right past. Now she's in the kitchen.", the room she really goes to, said once she is
+there, #551); from near, a fake-out is the hall stage only (she
 walks past, quiet).
 
 **Visit types** (`src/systems/visits.ts`). Each type asks for a different answer, so the player has to
@@ -420,7 +421,7 @@ answer table's (below; Paweł 2026-12-09: the lean-in too): sweet, she stays lea
 up ("Fine. Enjoy your elf.") and her next visit comes `RUDE_DELAY_SEC` later; silence costs as rude. Two or more
 sweet: she kisses your cheek and leaves happy (Goodwill `GOODWILL_LAP`). After any lean-in, no visits for
 `LAP_CALM_SEC`. Poses change with each sweet answer
-(a finger on her lips, twirling her hair, her chin on her fist). Guild chat reacts ("who is that??").
+(a finger on her lips, twirling her hair, her chin on her fist).
 
 **On your lap** (fan-service step 10, #86; grid doc 7m), a step up from leaning in. From Saturday, at Goodwill
 `LAP_GOODWILL` (70) or more, a chat visit becomes a lap sit: she hums her way over as for a chat, then comes in and

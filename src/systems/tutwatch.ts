@@ -112,6 +112,7 @@ setTutResolve({
   when: (name, id, arg) => {
     if (name === 'skulls') return skullsOnMap();
     if (name === 'near' || name === 'far') { const h = N().apt.heard; return !!h && (ROOM_DISTANCE[h] === 'next') === (name === 'near'); }   // watching her §6: the room's reach
+    if (name === 'yoga') return N().apt.activity === 'yoga';   // lean1's thought (#551)
     if (name === 'monPhoto') return arg === 'photo';   // the phone step on Monday's photo (weekday-selfies §6)
     if (name === 'selWears') { const e = S.g.bag.find(x => x.id === arg), sel = S.g.heroes[N().heroTab]; return !!sel && !!e && e.kind === 'item' && canWear(sel, e.item); }
     return false;

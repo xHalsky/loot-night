@@ -218,7 +218,6 @@ Filled in as each part lands (0.226.0 the table; 0.227.0 the pool; 0.228.0 the a
   - Lean-in, "Are you coming to bed soon?", sweet: "Five more minutes, I promise." (a promise she never collects) -> "Soon. Keep
     it warm for me.".
   - Lap sit, "Is that gold? Are we rich?", rude: "It is pretend gold, babe." (talked down to her) -> "Shh. I am counting it.".
-  - The lean-in's guild chat: "selling: girlfriend patience potions, 5g" (nag coding) -> "selling: excuses, 5g. bulk price for
-    Dutch"; "bro is AFK, his girl is in the way" (her as the obstacle) -> "bro is AFK. good for him".
+  - The lean-in's guild chat: two lines rewritten, then all eight cut (#551): strangers can't see her and say nothing about her.
   - The first night's turn pill: "Can't. The Q4 report's due." -> "Can't. The quarterly report's due." (the player never reads
     "Q4"; the global rename is the Jessie batch's).

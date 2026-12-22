@@ -13,6 +13,11 @@
 - **Slots** (live game data, a test expands every one at its largest value): `{time}` the in-game clock, `{pulls}` Billy's
   pulls tonight, `{revives}` Lance's revives tonight, `{secs}` seconds away or left on a hold, `{floor}`, `{gold}` gold lost,
   `{deaths}` deaths while away, `{n}` the night's absences.
+- **A need** at a line's end, `[dungeon]`, `[town]` or `[clean]` (nobody went down in the run just banked): the line is said only
+  then. For a line its trigger alone can't keep true (#551). `gen.py` takes it off the text.
+- **Two questions before a line goes in (#551):** (1) can this speaker know it? (2) is it true every time its trigger can fire?
+  They see the game and Dutch standing in it, hear the call, read the chat. They may mention her, never know or say what she is
+  doing or name a room of the flat (Paweł, 2026-12-22; `test/lines.ts`).
 - **Length caps after slots:** fight lines 28 characters (one bubble line); every other bubble line 56 (two lines); away
   texts 60; Ravenhold 26 (the town's bubble). A test fails on any line over its cap.
 - **Voice rules a test checks:** no em dash; Lance has no capital letter and no "!"; no meme, film, game or real name.
@@ -120,7 +125,7 @@ M | BOSS_NEXT | check the bag. i mean it | boss next. equip what you found | any
 L | BOSS_NEXT | i hear there's a ball | there's a boss. i'll be at the back | it's a boss. i'll heal. do your part
 B | BANKED | banked banked BANKED
 M | BANKED | banked. i'll count it. | split it three ways. mine, mine, mine
-L | BANKED | support main. nobody thanks the support main. | nobody died. you're welcome.
+L | BANKED | support main. nobody thanks the support main. | nobody died. you're welcome. [clean]
 B | BUFF | we're buffed. HIT SOMETHING | buff's on. go go go
 M | BUFF | don't waste the buff. loot faster
 L | BUFF | buffs are not infinite.
@@ -196,50 +201,50 @@ T49 | BOSS_NEXT | L: there's a boss on the stairs. / B: let it come / M: bag fir
 
 ### C1. Tier 1, they notice (12 to 30 s)
 
-B | AWAY_NOTICE | dutch | you there | dutch? | hello? | where'd you go | we're pulling soon | standing still. why | brb? no you brb | quick quick quick | ok i'll wait. not long | yo. yo yo | the mob is right there
+B | AWAY_NOTICE | dutch | you there | dutch? | hello? | where'd you go | we're pulling soon [dungeon] | standing still. why [town] | brb? no you brb | quick quick quick | ok i'll wait. not long | yo. yo yo
 M | AWAY_NOTICE | dutch is quiet. | loot is open again. | quick check. dutch? | afk? ok. noted. | i'll hold your drops. for safety. | looking after your stuff. you're welcome. | i've got your share. it's fine. | don't worry about the loot. | everything is under control. mine. | i'm taking a quick look at the floor.
-L | AWAY_NOTICE | he's not afk. she's home. | take your time, dutch. | i'll cover. i always do. | no rush. there's always a rush. | it's quiet. too quiet. | he's busy. leave him. | i know why you left. | i understand. i don't like it.
+L | AWAY_NOTICE | take your time, dutch. | i'll cover. i always do. | no rush. there's always a rush. | it's quiet. too quiet. | he's busy. leave him. | i know why you left. | i understand. i don't like it.
 
 ### C2. Tier 2, they nag (30 to 70 s)
 
-B | AWAY_NAG | DUTCH | we're just standing here | 10 seconds then i pull | pulling in 5 | pulled | I PULLED | dutch we're dying | dutch come back dutch | this is not a drill | TANK. WHERE. | hurry hurry hurry | it's been {secs} seconds
-M | AWAY_NAG | dutch. your share is waiting. for now. | a rare has your name on it. crossing it out | 8 seconds before that epic is legally mine | motion to split dutch's gold | loot is free for all now | i'll hold it. in my bag. forever. | your share is intact. i'm guarding it. | the clock is running on your drops
-L | AWAY_NAG | take your time, dutch. we're only dying. | i've been healing a statue for two minutes. | {secs} seconds. i counted. | i'm out of mana. and patience. | he'll be back. he's always back. | i'm not angry. i'm just counting.
+B | AWAY_NAG | DUTCH | we're just standing here [town] | 10 seconds then i pull [dungeon] | pulling in 5 [dungeon] | pulled [dungeon] | I PULLED [dungeon] | dutch come back dutch | this is not a drill | TANK. WHERE. | hurry hurry hurry | it's been {secs} seconds
+M | AWAY_NAG | dutch. your share is waiting. for now. | motion to split dutch's gold | loot is free for all now | i'll hold it. in my bag. forever. | your share is intact. i'm guarding it.
+L | AWAY_NAG | i've been healing a statue this whole time [dungeon] | {secs} seconds. i counted. | i'm out of mana. and patience. | he'll be back. he's always back. | i'm not angry. i'm just counting.
 
 ### C3. Tier 3, they give up or mutiny (70 s and more)
 
 B | AWAY_MUTINY | ok i'm tanking. i'm a mage. i'm TANKING | fine we go without | i'm going in | MUTINY | i'm taking the lead | you had your chance | bye dutch (until you're back)
-M | AWAY_MUTINY | dutch is gone. loot is free for all. | i'm promoting myself to leader. | the gold is split. into one share. | if he's not back, i'm keeping his rare | dutch has been removed from the loot list
+M | AWAY_MUTINY | dutch is gone. loot is free for all. | i'm promoting myself to leader. | the gold is split. into one share. | dutch has been removed from the loot list
 L | AWAY_MUTINY | take your time. we've all been there. | i'll keep healing. nobody asks. | we'll manage. we always do. | don't hurry. i'll be here. dying.
 
 ### C4. The third absence in five minutes ("again?")
 
 B | AWAY_AGAIN | AGAIN | you just left | is this a habit | every five minutes. EVERY | absence number {n}. NUMBER {n}
-M | AWAY_AGAIN | that's the third time. i'm keeping count. | attendance is part of loot rights. | i'm updating the loot list. without you. | absence {n}. i have it on paper.
-L | AWAY_AGAIN | i've run out of reasons. | i'm out of excuses for you. | again. | she misses you. so do i. a bit.
+M | AWAY_AGAIN | again. i'm keeping count. | attendance is part of loot rights. | i'm updating the loot list. without you. | absence {n}. i have it on paper.
+L | AWAY_AGAIN | i've run out of reasons. | i'm out of excuses for you. | again. | mike misses you. so do i. a bit.
 
 ### C5. While the party is doing something without you
 
-B | AWAY_FIGHT | they're everywhere | who's tanking | i'm tanking now | HEALS | we're winning? we're not | lance mend mend
+B | AWAY_FIGHT | they're everywhere | who's tanking | i'm tanking now | HEALS | we're winning? we're not | lance mend mend | the mob is right there | the pack is RIGHT THERE | dutch we're dying
 M | AWAY_FIGHT | we're losing. i've hidden the gold. | keep fighting. i'll watch the chests. | don't die near the loot.
-L | AWAY_FIGHT | i can't heal everyone. | this is fine. i'm lying. | i'm triaging. you're not on the list.
+L | AWAY_FIGHT | i can't heal everyone. | this is fine. i'm lying. | i'm triaging. you're not on the list. | take your time, dutch. we're only dying.
 B | AWAY_WALK | we're walking. WITHOUT you | so slow. speed up | walking without a tank is fun
 M | AWAY_WALK | i'm checking the walls. for you. | there's a ring in a corner. i'll look.
 L | AWAY_WALK | it's quiet without you. i don't like it.
 B | AWAY_HOLD | grab the shiny | it's right there DUTCH
-M | AWAY_HOLD | that rare has {secs} seconds | your rare is going to expire. i'm not touching it. | it's yours. for {secs} seconds.
+M | AWAY_HOLD | that rare has {secs} seconds | your rare is going to expire. i'm not touching it. | it's yours. for {secs} seconds. | a rare has your name on it. crossing it out | {secs} seconds before that rare is legally mine | the clock is running on your drops | if he's not back, i'm keeping his rare
 L | AWAY_HOLD | it's going to vanish. like my hope.
 
 ### C1b to C6b. More away lines (same triggers; the pool must outlast long absences)
 
-B | AWAY_NOTICE | you alive | dutch we can see you're not here | the pack is RIGHT THERE | i'll wait. 3 seconds | dutch. i'm bored. come on | afk? AFK? now?? | we need you for ONE second
+B | AWAY_NOTICE | you alive | dutch we can see you're not here | i'll wait. 3 seconds | dutch. i'm bored. come on | afk? AFK? now?? | we need you for ONE second
 M | AWAY_NOTICE | dutch? i'm not touching your stuff. yet. | noting the time. it's {time}. | your gold is safe. mostly. | someone should supervise the loot. me. | i'm watching your share. closely. | no need to hurry. i'm fine.
 L | AWAY_NOTICE | he's gone quiet. good for him. | tell him i said hi. | i see his status. it says away. | i'll cover for you. again.
-B | AWAY_NAG | DUTCH. {secs} SECONDS | what's the holdup | we can't do this without a tank | FINE. i'm pulling | i'm being so patient | i'm not patient | we've stood here {secs} seconds | pull pull pull pull
-M | AWAY_NAG | a rare doesn't wait for you | dutch. a rare has a timer. just saying. | i'm reading the loot rules. aloud. | i'd like a decision. i'll make it. | i'll keep an eye on your bag. | i'm not stealing. i'm guarding. | split now. discuss later.
+B | AWAY_NAG | DUTCH. {secs} SECONDS | what's the holdup | we can't do this without a tank | FINE. i'm pulling [dungeon] | i'm being so patient | i'm not patient | we've stood here {secs} seconds [town] | pull pull pull pull [dungeon]
+M | AWAY_NAG | i'm reading the loot rules. aloud. | i'd like a decision. i'll make it. | i'll keep an eye on your bag. | i'm not stealing. i'm guarding. | split now. discuss later.
 L | AWAY_NAG | i'm doing this for the thank you. | the healing is going to waste. | {secs} seconds. i counted every one. | i'm not mad. i'm tired. | it's {time}. he's still gone. | no one's thanked me for this either.
 B | AWAY_MUTINY | new tank. me. | tanks are overrated | i'm the tank now. i have a staff | we're a mage team now | take your time. no don't | lance. STAND IN FRONT
-M | AWAY_MUTINY | dutch's rare is now my rare. | motion to keep his gold. carried. | i've drafted new loot rules. | it's my party now. it's fair.
+M | AWAY_MUTINY | motion to keep his gold. carried. | i've drafted new loot rules. | it's my party now. it's fair.
 L | AWAY_MUTINY | he's not coming. i know. | ok. i'll lead. badly. | i'll heal. billy will die. | i'll do the healing. you do the dying.
 B | AWAY_AGAIN | SERIOUSLY | you're doing it on purpose | AGAIN AGAIN AGAIN
 M | AWAY_AGAIN | i've added a strike. | absence {n}. i'm filing it.
@@ -251,19 +256,19 @@ B | AWAY_WALK | WITHOUT YOU. fine.
 M | AWAY_WALK | scanning the walls. alone.
 L | AWAY_WALK | i'm leading the walk. it's slower.
 B | AWAY_HOLD | get it get it
-M | AWAY_HOLD | that rare is 30 percent mine now.
+M | AWAY_HOLD | that rare is 30 percent mine now. | a rare doesn't wait for you | dutch. a rare has a timer. just saying. | dutch's rare is now my rare.
 L | AWAY_HOLD | it's a nice rare. it'll be gone soon.
 
 ### C6. Away threads (count toward this section)
 
 AT01 | AWAY_NAG | M: motion to split dutch's gold / B: yes / L: no. / M: 2 to 1. motion passes
 AT02 | AWAY_NAG | B: where is he / L: he's fine. / B: where is he / L: he's fine, billy.
-AT03 | AWAY_NAG | M: 8 seconds on that epic / B: take it / M: i couldn't / B: TAKE IT
+AT03 | AWAY_HOLD | M: {secs} seconds on that rare / B: take it / M: i couldn't / B: TAKE IT
 AT04 | AWAY_NOTICE | B: dutch? / L: he's busy. / B: with what / L: his life.
 AT05 | AWAY_MUTINY | M: i'm leader now / B: since when / M: since he left / L: it's {secs} seconds.
 AT06 | AWAY_AGAIN | L: again. / M: i'm counting / B: counting what / M: absences
 AT07 | AWAY_FIGHT | B: HEAL / L: you're not on the list. / B: WHAT LIST
-AT08 | AWAY_NAG | L: i've healed a statue for two minutes / M: nice statue / L: it's a tree.
+AT08 | AWAY_NAG | L: i've been healing a statue this whole time [dungeon] / M: nice statue / L: it's a tree.
 AT09 | AWAY_MUTINY | B: i'm tanking / L: you're a mage. / B: that's why i'm fast
 AT10 | AWAY_NOTICE | M: dutch? / B: DUTCH / L: leave him. we've all been there.
 
@@ -290,21 +295,21 @@ L | EV_GOBLIN | it's the goblin. i'm not chasing.
 
 ## E. Coming back (one party bubble, within 1 s of the game returning after 12 s or more; cap 56)
 
-B | BACK | WB | finally | dutch!! | about time | took you long enough | we pulled without you | i pulled. i did
+B | BACK | WB | finally | dutch!! | about time | took you long enough | we pulled without you [dungeon] | i pulled. i did [dungeon]
 M | BACK | welcome back. your share is intact. mostly. | you're back. i hadn't touched anything. | we split your gold. 2 to 1. | i held your drops. all of them. | you're back. i can stop guarding.
 L | BACK | wb. | there you are. | the ledger says {secs} seconds. | you missed nothing. (lie) | welcome back. it was quiet. i hated it.
 B | BACK_WIPE | we died {deaths} times | WE DIED. YOU WEREN'T HERE
 M | BACK_WIPE | we died. i'm out {gold} gold. | we wiped while you were gone. the gold is gone.
-L | BACK_WIPE | we died. twice. i healed everyone. once.
-B | BACK_EPIC | you missed an epic | there was an EPIC
-M | BACK_EPIC | you missed an epic. it's in my bag. for safety. | there was a rare. i took it. for you.
-L | BACK_EPIC | there was an epic. mike has it. i saw.
+L | BACK_WIPE | we died. i healed everyone. once.
+B | BACK_EPIC | you missed a rare | there was a RARE
+M | BACK_EPIC | you missed a rare. i watched it go. | there was a rare. i'd have kept it safe.
+L | BACK_EPIC | there was a rare. mike said goodbye to it.
 B | BACK_BOSS | WE KILLED THE BOSS. WITHOUT YOU
 M | BACK_BOSS | the boss is down. we split it. i took the split.
 L | BACK_BOSS | the boss is down. i healed. it was nothing.
 B | BACK_AGAIN | AGAIN. you're back again
 M | BACK_AGAIN | you're back. again. i'm updating the list.
-L | BACK_AGAIN | the third time. i'm out of reasons.
+L | BACK_AGAIN | you're back. again. i'm out of reasons.
 
 ## F. Ravenhold: the party on the cathedral's steps (town bubbles; cap 26)
 
@@ -330,20 +335,20 @@ T46 | TOWN | B: pull / L: we're in town. / B: pull
 - **Cut:** "dead or alive you're coming to the raid" (a call line the phone keeps, not the bubbles), "nuke it from orbit"
   (a film quote that fits no lens), "ain't got time to sleep" (Mike would not say it; Lance's {time} lines took its place).
 
-## H. Totals (counted by the check, 2026-12-04: 0 failures)
+## H. Totals (counted by the check, 2026-12-22: 0 failures)
 
 | Part | Single lines | Threads (turns) |
 |---|---|---|
 | A. Dungeon singles | 290 | |
 | B. Dungeon threads | | 43 (135) |
-| C. Away texts | 180 | 10 (36) |
+| C. Away texts | 179 | 10 (36) |
 | D. Events while away | 31 | |
 | E. Coming back | 37 | |
 | F. Ravenhold | 19 | 6 (19) |
-| **Total** | **557** | **59 (190)** |
+| **Total** | **556** | **59 (190)** |
 
-About 600 lines (557 singles, 59 threads) against the 550 planned. The dungeon is over its 160 because the pool is spread over 22 triggers. Away texts are
-180 singles and 10 threads, short of the 220 planned: that is the part to extend first once Paweł has read these, since
+About 600 lines (556 singles, 59 threads) against the 550 planned. The dungeon is over its 160 because the pool is spread over 22 triggers. Away texts are
+179 singles and 10 threads, short of the 220 planned: that is the part to extend first once Paweł has read these, since
 the player is off the game most.
 (The check lives in the build as `tools/party-lines-check`: it counts, and fails on any cap, em dash, banned term or Lance
 capital.)

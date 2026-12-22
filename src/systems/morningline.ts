@@ -11,7 +11,7 @@ export function morningCase(r: Results | null | undefined): MorningCase {
   if (r.ending === 'unplugged') return 'unplugged';
   if (caught >= 3) return 'caught3';
   if (r.mood >= T.MOOD_RED) return 'red';
-  if (r.ending === 'dawn') return 'dawn';
+  if (r.ending === 'dawn') return (r.cans ?? 0) > 0 ? 'dawnCan' : 'dawn';
   if (r.coming) return 'bed';
   if (caught >= 1) return 'caught';
   if (r.goals?.sweet) return 'sweet';

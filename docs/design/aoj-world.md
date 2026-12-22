@@ -25,7 +25,7 @@ bodies. **Ravenhold** stands in the ribcage of one; under its crypts, something 
 
 - Every word stays medieval: saints, relics, iron, the Church. **The RPG plays it straight** (plain fantasy names of one
   or two words, no real-life jokes); the jokes stay in the real-life half and the boys' chat.
-- **"Judgment" is also the weekly raid,** so the boys' "judgment day at 11?" means something in the world.
+- **"Judgment" is also the weekly raid,** the one the boys call the siege.
 - The Church worships the fallen angels: its emblem is the broken halo, its saints are iron.
 
 ## 2. The rules that hold

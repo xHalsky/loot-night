@@ -22,7 +22,7 @@ import { toastAs, say, readSec } from '../core/fx';
 import { DOOR_FIRST } from '../data/doorLines';
 const toast = toastAs('HER');   // feed tag (#49)
 import { sfx, ambience } from '../ui/audio';
-import { PEEK_PASS, PEEK_CAUGHT, FAKEOUT_LINES, CHAT_QS } from '../data/content';
+import { PEEK_PASS, PEEK_CAUGHT, CHAT_QS } from '../data/content';
 import { applyAnswer, answerHold, SWEET, RUDE, SILENT, type AnswerKind } from './answers';
 import { quipRoll, startQuip, updateQuip } from './asides';
 import { updatePromises } from './promises';
@@ -94,6 +94,7 @@ export function startVisit(woken = false, kind?: VisitKind) {
   const v = N().visit;
   if (v.stage !== 'idle') return;
   tut('steps');
+  N().apt.passed = false;
   v.cause = woken || kind ? 'own' : N().apt.doorCause ?? 'own'; N().apt.doorCause = undefined;   // why she came (#445)
   v.stage = 'far'; v.t = FAR; v.fake = !woken && !kind && !N().apt.forceKind && v.cause === 'own' && chance(T.FAKEOUT_CHANCE); v.checked = false; v.result = ''; v.chat = null; v.woke = woken;   // she heard you: never a fake-out
   if (!v.fake) boysSay('herVisit');   // the boys' chat (#109)
@@ -193,7 +194,7 @@ export function updateVisits(dt: number) {
     case 'far':
       if (v.fake) { v.stage = 'passing'; v.t = 2; } else { v.stage = 'hall'; v.t = HALL; }
       break;
-    case 'passing': if (hearsApartment()) toast(pick(FAKEOUT_LINES), '#a999bd'); endVisit(); break;
+    case 'passing': if (hearsApartment()) { Math.random(); n.apt.passed = true; } endVisit(); break;   // the line comes once she is in the room she goes to (#551; the old pick's draw is kept)
     case 'hall': v.stage = 'handle'; v.t = HANDLE; sfx.handle(); break;
     case 'handle': v.stage = 'in'; v.t = T.VISIT_IN_SEC; v.checked = false; sfx.door(); n.peekCaught = false;   // peekCaught: view only (0.241.0)
       v.inAge = 0; v.minStay = 0; v.heard = '';   // V1

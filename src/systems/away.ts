@@ -4,21 +4,18 @@ import { WHO } from '../data/party';
 import { partySay, partyRand, setAway, setPartySink, partyWipeGold, partyEndAwayThread, type Ctx, type Utter } from './party';
 import { textIn } from './texts';
 import { boysPush } from './messages';
+import { awayNow } from './front';
+import { rareUp } from './loot';
 
 // Away texts and coming back (#251; docs/design/party-voices.md 5b). While the RPG is not in front the boys text, on the
 // phone, in three tiers; the moments that would be bubbles go out as event texts; when he comes back, one of them
 // answers in a bubble. Text and Noise only: nothing here touches a rule of play.
 
-/** The RPG is not in front: Excel, mid alt-tab, the monitor off, away from the PC, her on your lap, the lean-in view.
- *  A peek at the door does not count (it changes none of these). */
-export function awayNow(n: Night): boolean {
-  if (S.g.screen !== 'night' || (n.location !== 'dungeon' && n.location !== 'town')) return false;
-  return n.monitor === 'excel' || !!n.switching || n.monitorOff > 0 || n.action !== 'none' || !!n.unplugged || !!n.lean || !!n.lap;
-}
+export { awayNow };
 
 interface Pend { trigger: string; ctx: Ctx }
-interface Log { wipes: number; gold: number; boss: boolean; epic: boolean }
-const fresh = (): Log => ({ wipes: 0, gold: 0, boss: false, epic: false });
+interface Log { wipes: number; gold: number; boss: boolean; left: boolean }   // left: a rare or better was left behind while he was away
+const fresh = (): Log => ({ wipes: 0, gold: 0, boss: false, left: false });
 const st = {
   night: null as Night | null, t: 0,               // the night, and its clock (the window for "again?")
   in: false, on: false, secs: 0, next: 0, sent: 0, // an absence: in front-less now, past the grace, how long, when the next text, texts so far
@@ -44,7 +41,7 @@ function route(trigger: string, ctx: Ctx): { trigger: string; ctx: Ctx } | 'drop
   const n = S.g.night;
   if (!n || st.night !== n || !awayNow(n)) return null;
   if (trigger === 'BOSS_DOWN') st.log.boss = true;
-  if (trigger === 'DROP_RARE') st.log.epic = true;
+  if (trigger === 'LOOT_LEFT' && ctx.rare) st.log.left = true;   // really gone, not only dropped (#551)
   if (trigger === 'WIPE') { st.log.wipes++; st.log.gold += partyWipeGold(); }
   const ev = EVENT[trigger] ?? (trigger.startsWith('EV_') ? trigger : null);
   if (ev) {
@@ -60,7 +57,7 @@ function route(trigger: string, ctx: Ctx): { trigger: string; ctx: Ctx } | 'drop
 function pickTrigger(n: Night): { trigger: string; slots: Ctx['slots'] } {
   const secs = Math.round(st.secs);
   if (st.first && st.again) return { trigger: 'AWAY_AGAIN', slots: { n: Math.min(9, st.count), secs } };
-  const hold = n.floorLoot.find(l => l.hold && l.hold.left >= 1);
+  const hold = n.floorLoot.find(l => l.hold && l.hold.left >= 1 && rareUp(l.entry));   // every hold line says "rare": not a map or a feather (#551)
   if (hold && partyRand() < T.AWAY_HOLD_CHANCE) return { trigger: 'AWAY_HOLD', slots: { secs: Math.min(999, Math.ceil(hold.hold!.left)) } };
   if (n.location === 'dungeon' && partyRand() < T.AWAY_DOING_CHANCE) return { trigger: n.phase === 'battle' ? 'AWAY_FIGHT' : 'AWAY_WALK', slots: { secs } };
   return { trigger: st.secs >= T.AWAY_MUTINY_SEC ? 'AWAY_MUTINY' : st.secs >= T.AWAY_NAG_SEC ? 'AWAY_NAG' : 'AWAY_NOTICE', slots: { secs } };
@@ -85,7 +82,7 @@ function end() {   // the RPG is in front again
   const [trigger, slots]: [string, Ctx['slots']] =
     l.wipes ? ['BACK_WIPE', { deaths: Math.min(9, l.wipes), gold: Math.min(9999, l.gold), secs: s }]
     : l.boss ? ['BACK_BOSS', { secs: s }]
-    : l.epic ? ['BACK_EPIC', { secs: s }]
+    : l.left ? ['BACK_EPIC', { secs: s }]
     : st.again ? ['BACK_AGAIN', { secs: s }]
     : ['BACK', { secs: s }];
   st.back = { trigger, ctx: { slots }, left: T.AWAY_BACK_WITHIN_SEC };

@@ -356,6 +356,8 @@ function markRun(e: BagEntry) { const n = N(); if (!n.run) return; e.run = true;
 const rIdx = (e: BagEntry) => (e.kind === 'item' ? RARITIES.indexOf(e.item.rarity) : 2);   // a map or a feather: as a rare
 /** Rare and up (and maps and feathers) hold the walk at the left edge; commons and uncommons are lost there. */
 export const isHigh = (e: BagEntry) => rIdx(e) >= 2;
+/** A rare or better item: what the boys mean by "a rare" (not a map, not a feather). */
+export const rareUp = (e: BagEntry) => e.kind === 'item' && RARITIES.indexOf(e.item.rarity) >= 2;
 const isLeg = (e: BagEntry) => e.kind === 'item' && e.item.rarity === 'legendary';
 const holdSec = (e: BagEntry) => (e.kind === 'item' ? T.LOOT_HOLD_SEC[e.item.rarity] ?? T.LOOT_HOLD_SEC.rare : T.LOOT_HOLD_SEC.rare);
 /** Light Fingers on Hixx's tree: I takes commons and uncommons by himself, II everything. */
@@ -409,7 +411,7 @@ function loseDrop(l: Night['floorLoot'][number], kind: 'gutter' | 'sink') {
   n.floorLoot = n.floorLoot.filter(x => x !== l);
   if (!bagFree()) bagLog.left++;   // #477: gone while the bag was full (the log only)
   n.lootGone.push({ x: l.x, r: l.entry.kind === 'item' ? l.entry.item.rarity : 'map', t: 0, kind });
-  if (kind === 'sink' || (l.entry.kind === 'item' && RARITIES.indexOf(l.entry.item.rarity) >= 2)) partySay('LOOT_LEFT');   // rare and up left behind
+  if (kind === 'sink' || (l.entry.kind === 'item' && RARITIES.indexOf(l.entry.item.rarity) >= 2)) partySay('LOOT_LEFT', { rare: rareUp(l.entry) });   // rare and up left behind
   if (kind === 'gutter') { PACE.lostLow++; return; }
   PACE.lostHigh++; if (isLeg(l.entry)) PACE.lostLeg++;
   if (l.hold) PACE.heldSec += l.hold.max;

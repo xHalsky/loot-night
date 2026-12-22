@@ -1,7 +1,7 @@
 import { T } from '../config/tuning';
 import { S, type Night } from '../core/state';
 import { fmtClock } from '../core/fx';
-import { SINGLES, THREADS, WHO, fill, kindOf, type Who, type Kind, type SlotValues, type PartyThread } from '../data/party';
+import { SINGLES, THREADS, NEEDS, WHO, fill, kindOf, type Who, type Kind, type SlotValues, type PartyThread } from '../data/party';
 import { partyBank, partyKeep } from '../ui/prefs';
 
 // The party's voices (#248; docs/design/party-voices.md): Billy, Mike and Lance say a line when something happens in
@@ -32,7 +32,7 @@ let away: AwayHooks | null = null;
 export function setAway(h: AwayHooks) { away = h; }
 
 /** What the moment adds to the slots ({secs}, {gold}, {deaths}, {n}) and who it is about. */
-export interface Ctx { slots?: SlotValues; who?: Who; only?: Who[]; thread?: boolean }   // thread: always a thread if one fits (the boys' three lines at a boss's door, #255)
+export interface Ctx { slots?: SlotValues; who?: Who; only?: Who[]; thread?: boolean; clean?: boolean; rare?: boolean }   // thread: always a thread if one fits (the boys' three lines at a boss's door, #255); clean: nobody went down in the run just banked, rare: the drop left behind was a rare or better (#551)
 const sinkOf = (kind: string): PartySink => (kind === 'away' && sinkAway ? sinkAway : sink);
 
 type Pending = { th: PartyThread; i: number; at: number; ctx: Ctx; gave: number };
@@ -91,6 +91,11 @@ function draw(key: string, items: string[], ok: (i: number) => boolean, _thread 
 }
 const recent = (who: Who, text: string) => clockNow() - (partyBank().said[who + '|' + text] ?? -1e9) < T.PARTY_REPEAT_SEC;
 
+/** What a line needs beyond its moment (its [tag] in the lines doc, #551): the party in the dungeon, in town, a clean run. */
+function needOk(line: string, r: Run, ctx: Ctx): boolean {
+  const need = NEEDS[line];
+  return !need || (need === 'clean' ? !!ctx.clean : r.night.location === need);
+}
 function slotValues(r: Run, ctx: Ctx): SlotValues {
   const n = r.night;
   return { time: fmtClock(n.clock), floor: n.floor, pulls: r.pulls, revives: r.revives, ...ctx.slots };
@@ -136,7 +141,7 @@ export function partySay(trigger: string, ctx: Ctx = {}): boolean {
   let shownNot = false;
   const ths = THREADS[trigger];
   if (ths?.length && (ctx.thread || rnd() * T.PARTY_THREAD_ONE_IN < 1)) {
-    const i = draw('T|' + trigger, ths.map(t => t.id), k => ths[k].turns.every(([w, x]) => { const f = fill(x, v); return f !== null && !recent(w, f); }), true);
+    const i = draw('T|' + trigger, ths.map(t => t.id), k => ths[k].turns.every(([w, x]) => { const f = fill(x, v); return f !== null && !recent(w, f) && needOk(x, r, ctx); }), true);
     if (i >= 0) {
       const th = ths[i], [who, text] = th.turns[0], u: Utter = { who, text: fill(text, v)!, trigger, kind, thread: th.id, turn: 0 };
       if (sink.ready && !sink.ready(u)) shownNot = true;
@@ -148,7 +153,7 @@ export function partySay(trigger: string, ctx: Ctx = {}): boolean {
   const speakers = (['B', 'M', 'L'] as Who[]).filter(w => pool?.[w]?.length && (!ctx.only || ctx.only.includes(w)) && (!ctx.who || ctx.who === w));
   for (const who of shuffle(speakers)) {
     const lines = pool![who]!;
-    const i = draw(`S|${who}|${trigger}`, lines, k => { const f = fill(lines[k], v); return f !== null && !recent(who, f) && (!sink.ready || sink.ready({ who, text: f, trigger, kind })); }, false);
+    const i = draw(`S|${who}|${trigger}`, lines, k => { const f = fill(lines[k], v); return f !== null && !recent(who, f) && needOk(lines[k], r, ctx) && (!sink.ready || sink.ready({ who, text: f, trigger, kind })); }, false);
     if (i < 0) continue;
     emit(r, { who, text: fill(lines[i], v)!, trigger, kind }, true);
     r.held = null;
@@ -188,7 +193,7 @@ export function partyUpdate(dt: number) {
     const sink = sinkOf(kind);
     if (sink.busy?.()) return;
     const [who, text] = th.turns[p.i], line = fill(text, slotValues(r, p.ctx));
-    if (line === null || recent(who, line)) { r.thread = null; return; }
+    if (line === null || recent(who, line) || !needOk(text, r, p.ctx)) { r.thread = null; return; }
     const u: Utter = { who, text: line, trigger: trig, kind, thread: th.id, turn: p.i };
     if (sink.ready && !sink.ready(u)) return;   // over a cast bar or a curio's window: it waits
     emit(r, u, false);
