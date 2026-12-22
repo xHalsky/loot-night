@@ -154,7 +154,7 @@ Filled in as J1 to J6 land.
   after each answer. The opener's script is step for step what it was (`test/prologue.py` unchanged). The evening's script
   (`systems/evening.ts` `eveningScript`): her callback, the scene's two or three lines, the choice (the last line stays up,
   "What do you say?" under it), her reaction, her send-off, the fade.
-- **The menu** takes three rows; a row can carry a second line (Tiny5, her purple): the trade. (Her asides lost theirs in 0.399.0; whether these go too is Paweł's call.) The two-row
+- **The menu** takes three rows; a row can carry a second line (Tiny5, her purple): the trade. (Her asides lost theirs in 0.399.0; these stay: Paweł, 2026-12-22.) The two-row
   opener menu draws the same pixels as before. Keys 1 to 3, the arrows and Enter, a click.
 - **Her card** shows the start of the night, not the night before: her show, her TV, Mood at `MOOD_START`, Goodwill as it carries
   (`GOODWILL_CARRY`). On the answer it moves to the night's value: warm's Goodwill shows on the bar. **Rude's Mood 4 does not
