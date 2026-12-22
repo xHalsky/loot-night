@@ -3,6 +3,11 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.390.1 (2026-12-22)
+
+**Her next tease after "Made you look." opens on its own picture** (Fixes #544). The fakeout's flag stayed on the visit, so a second tease or come to bed the same night
+started with the fakeout's picture and could say its line again. Every visit now starts without it. The seeded sims are byte for byte the same (they carry no fakeout).
+
 ## 0.390.0 (2026-12-22)
 
 **The dev panel's Real life tab: every moment of hers on a button** (Fixes #543). **Paweł decided (2026-12-22 00:44):** all her visits, selfies and the rest, so he can test each without

@@ -97,7 +97,7 @@ export function startVisit(woken = false, kind?: VisitKind) {
   v.cause = woken || kind ? 'own' : N().apt.doorCause ?? 'own'; N().apt.doorCause = undefined;   // why she came (#445)
   v.stage = 'far'; v.t = FAR; v.fake = !woken && !kind && !N().apt.forceKind && v.cause === 'own' && chance(T.FAKEOUT_CHANCE); v.checked = false; v.result = ''; v.chat = null; v.woke = woken;   // she heard you: never a fake-out
   if (!v.fake) boysSay('herVisit');   // the boys' chat (#109)
-  v.bed = false; v.looked = 0; v.gw = 0; v.esc = false; v.ask = undefined; v.lapSit = false; v.quip = null; v.quipTried = []; v.sealAsk = false;
+  v.bed = false; v.looked = 0; v.gw = 0; v.esc = false; v.fakeout = undefined; v.ask = undefined; v.lapSit = false; v.quip = null; v.quipTried = []; v.sealAsk = false;
   v.from = woken ? 'sleep' : N().apt.activity;
   { const ap = N().apt; v.room = woken ? 'bedroom' : ap.doorFrom ?? (ap.moving > 0 ? 'hallway' : ap.room); ap.doorFrom = undefined; v.near = ROOM_DISTANCE[v.room] === 'next'; }   // where she set out from (H2)
   v.kind = kind ?? N().apt.forceKind ?? pickKind(v.from, woken);   // a pre-emptive action can set the type

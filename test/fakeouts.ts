@@ -70,6 +70,10 @@ n.monitor = 'game'; n.looking = true; n.switching = false; n.monitorOff = 0;
 const gw0 = S.g.goodwill;
 for (let i = 0; i < 400 && !vd.result; i++) updateVisits(0.05);
 ok(vd.result === 'kissed' && vd.fakeout === 'jump' && S.g.goodwill > gw0, `looked at: D2, the Goodwill as built (+${(S.g.goodwill - gw0).toFixed(1)})`);
+for (let k = 0; k < 80 && vd.stage !== 'idle'; k++) updateVisits(0.05);
+startVisit(false, 'tease');
+ok(vd.stage !== 'idle' && !vd.fakeout, 'her next tease that night opens on its own picture (#544)');
+vd.stage = 'idle';
 n.visit.stage = 'idle';
 // Sunday: D spent; a tease escalates as built; ignored, the pout
 n = night(6);
