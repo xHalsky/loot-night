@@ -28,7 +28,9 @@ unless he says so for a line. The new lines and trigger changes are the design c
 - The eight guild lines when she leans over the screen are cut. His thought at the door says yoga when she does yoga. A fake-out says the room she really went to, once she is there. "You smell like energy
   drink" only after a can. Two dragons are angels, and her sister wants them over next week.
 - **Not built as written, for Paweł:** Lance's "legendary. in the bag." stays. That text goes out as the legendary lands in the bag (Light Fingers took it), so "on the floor" would be false.
-- New: `test/lines.ts` (each trigger in the wrong state and the right one, no boys' line names what she does, a seeded week). Old draws are kept: the seeded sims are byte for byte the same.
+- New: `test/lines.ts` (each trigger in the wrong state and the right one, no boys' line names what she does, a seeded week). Old draws are kept: the seeded sims (good and idle, seeds 1 to 3, a 3-night run) are byte for byte the same. **A whole seeded week is not:**
+  a boys' text buzzes, a buzz is Noise, and a changed pool sends its texts at other moments. Six good-bot weeks before and after: visits 7.5 and 7.6 a night, no catches, average Noise 8.7 and 9.1, depth 9.2
+  and 9.4.
 
 ## 0.395.1 (2026-12-22)
 

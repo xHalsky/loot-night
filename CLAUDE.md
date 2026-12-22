@@ -39,6 +39,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 tools/party-lines/gen.py # rebuild src/data/party.gen.ts after editing docs/design/party-lines.md
     npx tsx test/party.ts            # the party's voices: the pool's check, decks, 15 min no-repeat, gaps, threads (#248)
     npx tsx test/lines.ts            # who can know it, is it true when it plays (#551): each trigger in the wrong state (nothing) and the right one, no boys' line names what she does, a seeded week of Billy's line (DARK=1 test/sim.ts)
+    python3 test/scripts/lines_stills.py [2 3] [--only=chat,texts,...]  # those lines and what Jessie knows (#552) where the game shows them, in Chrome at x2 and x3 (test/shots/lines/; about 5 min a scale)
     npx tsx test/atlas.ts            # text atlas: PNG = JSON = the game's bits, layout rules, the browser's widths (#247)
     npx tsx test/autopilot.ts        # reckless autopilot: present vs 40 s away (wipes, party HP)
     npx tsx test/bagfull.ts          # a full bag the player can see (#477): the row's entry on and off with the spec's words, every bag kind counts, a refused take keeps the drop and flies "Bag full", the log's fullSec, leftFull and refused
