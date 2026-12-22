@@ -21,7 +21,7 @@ export const BOYS_LINES: Partial<Record<BoysTrigger, Say[][]>> = {
     [['Billy', 'one more upgrade.'], ['Mike', 'no.'], ['Billy', 'one more.']],
   ],
   late: [[['Billy', "dead or alive you're coming to the raid"]]],   // you didn't come when they called
-  cleanTab: [[['Lance', 'dutch stopped moving. good thing i kept everyone alive']]],   // she came in and saw Excel, with the party in the dungeon
+  cleanTab: [[['Lance', 'dutch stopped moving. i kept everyone alive']]],   // she came in and saw Excel, with the party in the dungeon
   raidLate: [[['Lance', "i'm too old for this"]]],   // Raid night? from 23:00
   raidUnlock: [[['Mike', "siege on saturday. bring pots. don't be late"]]],   // Raid night? is open (Goodwill); not on Saturday or Sunday
   herVisit: [[['Billy', "dutch went dark. pulling anyway"]]],   // while she is on her way or in: once Dutch really leaves the game with the party in the dungeon, never at her first step

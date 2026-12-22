@@ -3,6 +3,11 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.398.1 (2026-12-22)
+
+**Lance's text for a look at a clean tab fits over the phone** (Fixes #557). **Paweł decided (2026-12-22):** "dutch stopped moving. i kept everyone alive". It was cut with "..." before. Text only; every boys' text now fits, and
+`test/lines.ts` has no exceptions left.
+
 ## 0.398.0 (2026-12-22)
 
 **Bash hits** (Fixes #558). **Paweł (2026-12-22):** when he presses Bash it feels like nothing is happening; it is Monday's only skill, so it has to have juice. The look and its numbers are the design chat's calls (patch and spec
