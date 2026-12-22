@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.400.1 (2026-12-22)
+
+- **Bash sounds real** (Fixes #563; Paweł: "sounds fake, too synthetic"). The noise bursts, falling sines and whistling chips are gone. The blow is
+  made of recordings only: an iron plate, a slammed door, a struck wooden box, a hammer on iron, a drum, leather and mail. Three takes, never the
+  same twice running. It lands at the same moment and as loud as before: 9.5 dB or more over a sword blow in the game's mix, no clipping.
+- New CC0 source: the Versilian Community Sample Library (`tools/sfx/vcsl/`). Thanks to Versilian Studios.
+- The sims are byte for byte the same.
+
 ## 0.400.0 (2026-12-22)
 
 **Bash is heard** (Fixes #562). **Paweł (2026-12-22):** visually it's great, the sound has no impact and is barely heard. How it is fixed is the build chat's call, for his review. Sound only.

@@ -29,7 +29,8 @@ KEN = os.path.join(HERE, 'kenney')
 LOOP_PAD = 0.25
 PROFILES = {'wall': (24000, '32k'), 'room': (32000, '40k'), 'desk': (32000, '48k'),
             'game': (22050, '40k'),   # the RPG (#155): its console's 22,050 Hz holds nothing above 11 kHz
-            'gamehq': (22050, '64k')}   # the same console band, less smear (#177): a voice and a pour of coins at 40k swirl
+            'gamehq': (22050, '64k'),   # the same console band, less smear (#177): a voice and a pour of coins at 40k swirl
+            'real': (32000, '96k')}   # a cue made of recordings only (Bash, #563): their air kept
 CUES = {}
 
 

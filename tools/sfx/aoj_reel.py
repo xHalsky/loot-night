@@ -61,7 +61,7 @@ class Track:
 
 GROUPS = [
     ('The party\'s blows', ['rpg_slash_0', 'rpg_slash_1', 'rpg_slash_2', 'rpg_stab_0', 'rpg_stab_1', 'rpg_stab_2', 'rpg_bolt_0', 'rpg_bolt_1',
-                            'rpg_bolt_2', 'rpg_smite_0', 'rpg_smite_1', 'rpg_bash', 'rpg_backstab', 'rpg_fire', 'rpg_frost', 'rpg_crit_0',
+                            'rpg_bolt_2', 'rpg_smite_0', 'rpg_smite_1', 'rpg_bash_0', 'rpg_backstab', 'rpg_fire', 'rpg_frost', 'rpg_crit_0',
                             'rpg_crit_1', 'rpg_combo', 'rpg_shieldbreak', 'rpg_whiff_0']),
     ('The enemies\' blows', ['rpg_hurt_0', 'rpg_hurt_1', 'rpg_hurt_2', 'rpg_bite_0', 'rpg_bite_1', 'rpg_hex', 'rpg_darkmend']),
     ('Skills and ultimates', ['rpg_taunt', 'rpg_smoke', 'rpg_mend', 'rpg_ward', 'rpg_heal_0', 'rpg_heal_1', 'rpg_laststand', 'rpg_heist',

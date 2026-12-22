@@ -19,6 +19,9 @@ laughs when he gets away and is crushed when caught), his feet, his hoard grindi
 files. The wind-ups are as long as tuning's (BOSS_WINDUP_SEC 3, LOAN_WINDUP_SEC 2, EVICT_WINDUP_SEC 3,
 LINE_BREAK_WINDUP_SEC 1) and a little more: the game cuts them where the move lands.
 """
+import os
+import subprocess
+
 import numpy as np
 from scipy import signal
 
@@ -86,6 +89,34 @@ def K(name, semis=0.0, gain=1.0):
     if semis:
         x = resample_pitch(x, 2 ** (-semis / 12))
     return x * gain
+
+
+_RC = {}
+
+
+def rec(name, semis=0.0, tau=None, hold=0.0, lo=None, hi=None, at=0.0, cut=1.6, onset=True):
+    """A recording as it is (#563): from its onset (or `at` seconds after it), pitched, damped by a hand after `hold`, its peak at 1.
+    From tools/sfx/vcsl/ (struck things, CC0) or kenney/ (CC0)."""
+    if name not in _RC:
+        here = os.path.dirname(os.path.abspath(__file__))
+        p = os.path.join(here, 'vcsl', name + '.flac')
+        p = p if os.path.exists(p) else os.path.join(here, 'kenney', name + '.ogg')
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+        _RC[name] = np.frombuffer(raw, np.float32).astype(np.float64)
+    x = _RC[name]
+    i = int(np.argmax(np.abs(x) > 0.12 * np.max(np.abs(x)))) if onset else 0
+    x = x[max(0, i - 60) + secs(at):][:secs(cut)].copy()
+    x[:90] *= np.linspace(0, 1, 90)
+    if semis:
+        x = resample_pitch(x, 2 ** (-semis / 12))
+    if lo:
+        x = D.hp(x, lo, 2)
+    if hi:
+        x = signal.sosfilt(signal.butter(2, hi, fs=SR, output='sos'), x)
+    if tau:
+        t = np.arange(len(x)) / SR
+        x = x * np.exp(-np.clip(t - hold, 0, None) / tau)
+    return x / (np.max(np.abs(x)) + 1e-9)
 
 
 IRON = [(1.0, 1.0), (2.32, 0.7), (3.86, 0.5), (5.41, 0.34), (7.13, 0.22), (9.6, 0.12)]     # a plate of angel iron
@@ -788,27 +819,36 @@ def register(cue, write, kenney):
 
     @cue('rpg_bash')
     def _bash():
-        """Bash: the Knight's shield driven in with his weight behind it. It plays at the press and lands at the picture's contact, 0.12 s later. #562:
-        the blow lives where every speaker plays it (200 Hz to 3 kHz): a hard crack, a heavy plate struck and stopped (never a ring: a ring is a
-        pan), wood splitting under it, then his body a beat behind the steel. The low thump sits under that, not instead of it. The rush of
-        air stops just short of the hit, so the hit comes out of nothing."""
-        D.seed(12400)
-        m = Mix()
-        m.add(whoosh(0.1, [(0, 250), (1, 1500)], at=0.9, q=0.9), 0.0, 0.5)
+        """Bash: the Knight's shield driven in with his weight behind it. It plays at the press and lands at the picture's contact, 0.12 s later.
+        Every layer is a recording (#563: the built one, noise bursts and falling sines, sounded fake); nothing here is synthesised but the room.
+        An iron plate struck twice over (the shield's face, bigger under it), a heavy door slammed (its boards and ironwork), a wooden box hit hard,
+        a hammer on iron stopped by the hand, a slapstick's crack, a bass drum with its bottom off, then his leather and mail 20 ms behind. Three
+        takes, each from other recordings and a little off in pitch. Played no more than 7 semitones slow: slower, a small thing slowed down is heard."""
         hit = 0.12
-        m.add(crack(0.06, 1100, 6500, 4, 0.016), hit, 4.6)
-        m.add(slap(0.02, 900, 6000), hit, 2.4)
-        m.add(thunk(290, 0.26, 0.07), hit, 1.5)   # the plate: struck, stopped by the man behind it
-        m.add(thunk(520, 0.18, 0.045), hit, 1.8)
-        m.add(K('impact_wood_heavy_000', 3), hit, 1.6)
-        m.add(K('impact_punch_heavy_001', -2), hit, 0.6)
-        m.add(kick(280, 105, 0.34, 0.1, sat=3.0), hit, 0.95)
-        m.add(crunch(0.22, 0.06, 600, 4500, grain=0.75), hit + 0.004, 6.5)   # bone and iron giving
-        m.add(body(0.26, 0.09, 220, 1200), hit + 0.055, 2.4)   # his shoulder, a beat behind the shield
-        m.add(K('impact_wood_heavy_001', -3), hit + 0.055, 1.5)
-        m.add(boom(0.7, 900, 0.2), hit, 1.0)
-        m.add(rubble(0.9, 12, 0.18, 300, 1300), hit + 0.14, 0.5)   # the chips coming down
-        out('rpg_bash', m, 'gamehq', lowcut=80, drive=2.6, wet=0.07, decay=0.9)
+        for k in range(3):
+            dt = (0, -0.6, 0.5)[k]
+            door = (('door_close_1', 0.178, 0.45), ('door_close_4', 0.0, 0.5)) if k < 2 else (('door_close_3', 0.232, 0.45), ('door_close_4', 0.0, 0.5))
+            m = Mix()
+            m.add(rec('cloth_1', -2 + dt, lo=200, cut=0.1, onset=False), hit - 0.105, 0.1)   # his cloak and mail as he goes in
+            m.add(rec(f'impact_plate_light_00{k}', -3 + dt, 0.12, 0.04), hit, 1.0)
+            m.add(rec(f'impact_plate_light_00{(k + 2) % 5}', -7 + dt, 0.16, 0.05), hit + 0.003, 0.8)
+            for j, (n, at, g) in enumerate(door):
+                m.add(rec(n, (-4, -1)[j] + dt, 0.07, 0.05, at=at, cut=0.3), hit, g * (1.0, 0.8, 1.1)[(k + j) % 3])
+            m.add(rec(f'cajon_{k}', -3 + dt, 0.12, 0.05), hit + 0.001, 0.8)
+            m.add(rec(f'brake_{k % 2}', -9 + dt, 0.05, 0.01), hit, 0.22)   # struck and stopped, never a ring
+            m.add(rec(f'slapstick_{k}', -6 + dt, 0.05, 0.01), hit, 0.3)
+            m.add(rec(f'bassdrum_{k % 2}', 4 + dt, 0.07, 0.03, lo=90), hit + 0.002, 0.55)
+            m.add(rec('drop_leather', -1 + dt, 0.1, 0.05, lo=110, at=0.07), hit + 0.022, 0.33)
+            m.add(rec(f'impact_punch_heavy_00{k}', 3 + dt, 0.08, 0.03, lo=110), hit + 0.018, 0.25)
+            m.add(rec('handle_coins', -5 + dt, 0.05, 0.04, hi=6000, cut=0.12), hit + 0.03, 0.1)
+            m.add(rec('metal_latch', -4 + dt, 0.1), hit + 0.075, 0.09)
+            for n, st, at, g in ((f'impact_tin_medium_00{k}', -2, 0.17, 0.09), (f'impact_tin_medium_00{k + 1}', 1, 0.24, 0.07), ('impact_wood_heavy_001', 5, 0.33, 0.05)):
+                m.add(rec(n, st + dt, 0.12), hit + at, g)   # the chips coming down
+            x = D.hp(m.out(), 85, 2)
+            x = np.tanh(2.0 * x / np.max(np.abs(x))) / np.tanh(2.0)   # only the first milliseconds' tips are rounded, as tape would
+            g = int(np.gcd(PSR, SR))
+            y = ps1.hall(signal.resample_poly(x, PSR // g, SR // g), decay=1.0, wet=0.1, pre=0.012, damp=0.55).mean(axis=1)   # the RPG's room, without the console's grain
+            write(f'rpg_bash_{k}', trim_tail(ps1.from_psr(y), -50), 'real')
 
     @cue('rpg_backstab')
     def _backstab():

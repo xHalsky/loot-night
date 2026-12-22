@@ -70,7 +70,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/rooms.ts            # floors of rooms (#453): fights by act, elite never first, stops distinct, boss floors, the first floor, a card's feature
     python3 test/scripts/pips_stills.py  # the corner's room pips at x2 and x3 (test/shots/rooms/)
     python3 test/scripts/fuelpips_stills.py  # Goblin Fuel's rooms on the pips (F1, #483): the rush's acid frames, the crash's crimson, the "+N" carry, the dashed preview on the real Drink button, x2 and x3 (test/shots/fuelpips/)
-    npx tsx test/bashfirst.ts        # Bash first (B1, #492): Bash skill 1 from Monday, Taunt the unlock, the tree's branches, a 0.350.0 save loads with nothing moved, Rally Cry, the meet line and the wind-up's answer; the picture at the contact (#558): the number, STAGGERED, the HP and a killed enemy's fall wait for it, the shield reaches front, back, boss and flyer; STAGGERED said once, the number clear of the tags on every figure (#559)
+    npx tsx test/bashfirst.ts        # Bash first (B1, #492): Bash skill 1 from Monday, Taunt the unlock, the tree's branches, a 0.350.0 save loads with nothing moved, Rally Cry, the meet line and the wind-up's answer; the picture at the contact (#558): the number, STAGGERED, the HP and a killed enemy's fall wait for it, the shield reaches front, back, boss and flyer; a mark's word said once, the number clear of the tags on every figure (#559, #564)
     python3 test/scripts/bash_gifs.py [pack kill guardian smash bat ...]  # Bash's feel (#558) in Chrome, the real key 1: a Monday pack, a killing blow, a shielded Guardian at the back, breaking the Smash, Dutch third and fourth in line, several targets, flyers, every boss: GIFs at x2, real time and 1/4, a sheet of the key frames, every pixel on the canvas palette (test/shots/bash/)
     python3 test/scripts/bashsound.py [label] [html]  # Bash's sound in the game's own mix (#562), Chrome's output recorded with the music on: dB over a sword blow, the fight and the music, for good speakers and a laptop's; fails under 7 dB over a blow or if it clips; a clip each of Monday and the full party (test/shots/bash/)
     KTRACK=1 npx tsx test/sim.ts good  # the Knight tracker (#377, rebuilt B1): each normal and boss encounter's first hero down, Taunt cast, cleared ("kenc" in the JSON)
@@ -224,7 +224,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/heart_stills.py  # her heart mid-line and at the end in her phone chat at x2 and x3 (#502): test/shots/heart/
     python3 test/leavewarn.py        # the leave warning (#499): the browser asks before a reload during a night, not on the title, quiet under automation without __lnUnloadCheck
     python3 test/sound.py            # after a build: every sound decodes in Chrome, her loops behave
-    python3 tools/sfx/make.py [cue]  # re-bake sound files (Kenney CC0 + synthesis), needs ffmpeg
+    python3 tools/sfx/make.py [cue]  # re-bake sound files (Kenney and VCSL CC0 recordings + synthesis), needs ffmpeg
 
 Dev panel in game: the backtick key (`).
 
