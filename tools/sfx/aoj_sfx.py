@@ -823,23 +823,23 @@ def register(cue, write, kenney):
         Every layer is a recording (#563: the built one, noise bursts and falling sines, sounded fake); nothing here is synthesised but the room.
         An iron plate struck twice over (the shield's face, bigger under it), a heavy door slammed (its boards and ironwork), a wooden box hit hard,
         a hammer on iron stopped by the hand, a slapstick's crack, a bass drum with its bottom off, then his leather and mail 20 ms behind. Three
-        takes, each from other recordings and a little off in pitch. Played no more than 7 semitones slow: slower, a small thing slowed down is heard."""
+        takes, each from other recordings and a little off in pitch. The boards and his body lead, the iron sits back (Paweł's pick of three mixes, #565). Played no more than 7 semitones slow: slower, a small thing slowed down is heard."""
         hit = 0.12
         for k in range(3):
             dt = (0, -0.6, 0.5)[k]
             door = (('door_close_1', 0.178, 0.45), ('door_close_4', 0.0, 0.5)) if k < 2 else (('door_close_3', 0.232, 0.45), ('door_close_4', 0.0, 0.5))
             m = Mix()
             m.add(rec('cloth_1', -2 + dt, lo=200, cut=0.1, onset=False), hit - 0.105, 0.1)   # his cloak and mail as he goes in
-            m.add(rec(f'impact_plate_light_00{k}', -3 + dt, 0.12, 0.04), hit, 1.0)
+            m.add(rec(f'impact_plate_light_00{k}', -4 + dt, 0.12, 0.04), hit, 0.55)
             m.add(rec(f'impact_plate_light_00{(k + 2) % 5}', -7 + dt, 0.16, 0.05), hit + 0.003, 0.8)
             for j, (n, at, g) in enumerate(door):
                 m.add(rec(n, (-4, -1)[j] + dt, 0.07, 0.05, at=at, cut=0.3), hit, g * (1.0, 0.8, 1.1)[(k + j) % 3])
-            m.add(rec(f'cajon_{k}', -3 + dt, 0.12, 0.05), hit + 0.001, 0.8)
-            m.add(rec(f'brake_{k % 2}', -9 + dt, 0.05, 0.01), hit, 0.22)   # struck and stopped, never a ring
-            m.add(rec(f'slapstick_{k}', -6 + dt, 0.05, 0.01), hit, 0.3)
-            m.add(rec(f'bassdrum_{k % 2}', 4 + dt, 0.07, 0.03, lo=90), hit + 0.002, 0.55)
-            m.add(rec('drop_leather', -1 + dt, 0.1, 0.05, lo=110, at=0.07), hit + 0.022, 0.33)
-            m.add(rec(f'impact_punch_heavy_00{k}', 3 + dt, 0.08, 0.03, lo=110), hit + 0.018, 0.25)
+            m.add(rec(f'cajon_{k}', -5 + dt, 0.12, 0.05), hit + 0.001, 1.2)
+            m.add(rec(f'brake_{k % 2}', -9 + dt, 0.05, 0.01), hit, 0.07)   # struck and stopped, never a ring
+            m.add(rec(f'slapstick_{k}', -6 + dt, 0.05, 0.01), hit, 0.18)
+            m.add(rec(f'bassdrum_{k % 2}', 4 + dt, 0.07, 0.03, lo=80), hit + 0.002, 0.8)
+            m.add(rec('drop_leather', -1 + dt, 0.1, 0.05, lo=110, at=0.07), hit + 0.022, 0.6)
+            m.add(rec(f'impact_punch_heavy_00{k}', 3 + dt, 0.08, 0.03, lo=110), hit + 0.018, 0.45)
             m.add(rec('handle_coins', -5 + dt, 0.05, 0.04, hi=6000, cut=0.12), hit + 0.03, 0.1)
             m.add(rec('metal_latch', -4 + dt, 0.1), hit + 0.075, 0.09)
             for n, st, at, g in ((f'impact_tin_medium_00{k}', -2, 0.17, 0.09), (f'impact_tin_medium_00{k + 1}', 1, 0.24, 0.07), ('impact_wood_heavy_001', 5, 0.33, 0.05)):

@@ -149,7 +149,7 @@ dither over 0.6 s; the floor rings collapse over 0.12 s; the boss stumbles 9 px 
 off the whirl, bounces once and lands just short of its resting place (umber dust), and he drags it back at 2.4 s. Sound (AOJ chain):
 `rpg_bash` is built from recordings only (#563, Paweł 2026-12-22: the synthesised one "sounds fake"): his cloak as he goes in, then at 0.12 s an iron plate,
 a slammed door, a struck wooden box, a hammer on iron stopped by the hand (never a ring), a drum with its bottom off, his leather and mail behind it, the
-chips. Three takes, never the same twice running. CC0: Kenney and the Versilian Community Sample Library (`tools/sfx/vcsl/`). Most of it lies where every
+chips. The wood and his body lead and the iron sits back (#565, Paweł's pick over an even mix and an ironier one). Three takes, never the same twice running. CC0: Kenney and the Versilian Community Sample Library (`tools/sfx/vcsl/`). Most of it lies where every
 speaker plays (#562: the deep version, 53% under 250 Hz, was barely heard). It lands past the game's glue compressor (`aojHit`, still inside the game's window, so Excel in front shuts it),
 and from the press the fight and its music fall to `BASH_SND.gap` 0.3 until 0.14 s after the contact, then come back over 0.4 s. In the game's mix it
 stands about 9 dB over a sword blow (`test/scripts/bashsound.py`, which fails under 7). A crit's crunch and a broken shield sound at the contact too;

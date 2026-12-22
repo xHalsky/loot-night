@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.400.3 (2026-12-22)
+
+- **Bash's heavier mix** (Fixes #565; Paweł's pick of three). The struck wood, the drum and his body lead; the iron and the crack sit back. Same
+  recordings, same three takes, same moment. `rpg_bash` 2.5 to 2.85, so it stands 7.9 dB or more over a sword blow on a laptop's speakers too
+  (about 10 on good ones), no clipping.
+- The sims are byte for byte the same.
+
 ## 0.400.2 (2026-12-22)
 
 - **CHILLED, JUDGED and TAUNTED are said once** (Fixes #564), by their tag, as STAGGERED since 0.399.2. A Taunt on five enemies shows five words, not
