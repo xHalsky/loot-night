@@ -3,6 +3,10 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.399.1 (2026-12-22)
+
+**The cuddle step names the answer on screen** (Fixes #561). **Paweł decided (2026-12-22):** "Click Come here to go to her." It said "Click Yes", and there is no Yes. The rest of the step is unchanged. Text only.
+
 ## 0.399.0 (2026-12-22)
 
 **Her answers, big and without hints** (Fixes #560). **Paweł decided (2026-12-22):** her lines and his answers in the big font, no hint of what an answer will do (players should think about what to say to her, not pick by her actions),
