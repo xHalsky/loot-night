@@ -1924,7 +1924,7 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'plate': return her(h => h.act === 'takePlate');
     case 'coming': return her(h => h.tip === 'coming');
     case 'ask': return her(h => h.tip === 'ask');
-    case 'herChat': return her(h => h.tip === 'cuddleYes') ?? her(h => h.act === 'chatAnswer' || h.act === 'lapSitAnswer' || h.act === 'quipAnswer' || h.act === 'cuddle');
+    case 'herChat': return her(h => h.act === 'chatAnswer' || h.act === 'lapSitAnswer' || h.act === 'quipAnswer' || h.act === 'cuddle');
     case 'chatPrep': {   // the chat Lesson (#196) rings the next step: Excel, then the headset, then her answers
       const n = N();
       if (n.monitor !== 'excel' && !n.switching) return desk(h => h.act === 'showExcel');

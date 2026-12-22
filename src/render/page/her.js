@@ -78,9 +78,9 @@ function runs9(parts, x, y) {
   }
   return x;
 }
-function wrap9(str, maxW) {
+function wrap9(str, maxW, face = 'tiny') {
   const words = str.split(' '), lines = []; let cur = '';
-  for (const w of words) { const n = cur ? cur + ' ' + w : w; if (measure(n, 'tiny') > maxW && cur) { lines.push(cur); cur = w; } else cur = n; }
+  for (const w of words) { const n = cur ? cur + ' ' + w : w; if (measure(n, face) > maxW && cur) { lines.push(cur); cur = w; } else cur = n; }
   if (cur) lines.push(cur); return lines;
 }
 // a PC-98 window: plum outline, a lilac/purple bevel, beige paper with a moon top lip, rounded corners, a plum shadow

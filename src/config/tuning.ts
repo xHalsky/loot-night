@@ -267,7 +267,7 @@ export const T = {
   LAP_SIT_ASK_SEC: 10,            // each question waits this long; ignored, she takes your mouse...
   LAP_MOUSE_SEC: 3,               // ...for this long (skills blocked: SHE HAS THE MOUSE), unless you answer her
   LAP_SAY_SEC: 2,                 // "ooh, shiny" by her head on a rare or better drop
-  LAP_CHANCE: 0.4, LAP_MIN_GAP_SEC: 180, LAP_ASK_SEC: 7, LAP_QUESTIONS: 3, LAP_CALM_SEC: 60,
+  LAP_CHANCE: 0.4, LAP_MIN_GAP_SEC: 180, LAP_ASK_SEC: 8, LAP_QUESTIONS: 3, LAP_CALM_SEC: 60,
 
   // --- Flow ---
   FLOW_MIN: 1, FLOW_MAX: 3, FLOW_BUILD_SEC: 60, FLOW_DECAY_MULT: 2,
@@ -757,7 +757,7 @@ export const T = {
   HER_LEAVE_POSE_SEC: 0.9,      // view only (0.255.0, #359; V2 0.375.0): after a visit she walks away in the doorway this long, then the door shuts with its sound
   DAYDREAM_FOG: [0.12, 0.62] as [number, number],   // the daydream picture's fog (0.243.0, view only): the dither's share at the shower's start and its end; cleared as the water stops         // her doorway sprite (0.238.0, view only): a peek shows her peeking round the frame this long as she checks, then standing          // T5: from Thursday she looks up at your desk this long as she comes in on a snack run (the cans check)
   SNACK_TAKE_SEC: 3, SNACK_HEAL: 0.2, SNACK_PASS_MOOD: -5, SNACK_IGNORE_MOOD: 3, SNACK_FAIL_MOOD: 8,   // fail = cans in sight: she takes one
-  CHAT_QUESTIONS: 3, CHAT_ASK_SEC: 5,
+  CHAT_QUESTIONS: 3, CHAT_ASK_SEC: 8,
   // One rule for every answer to her (claude/loot-night-her-asides.md §2, 0.226.0): asides, chat visits, the lap sit and the lean-in.
   // Code sign (+ is worse; the player reads it the other way). *start* values: tuned after the playtests.
   ANSWER_SWEET_MOOD: -3, ANSWER_MEH_MOOD: -1, ANSWER_RUDE_MOOD: 4, ANSWER_SILENT_MOOD: 4,
@@ -765,7 +765,7 @@ export const T = {
   ANSWER_NEXT_SEC: 0.6,           // meh, rude, silence: her reaction this long, then the next question (or she goes)
   RUDE_DELAY_SEC: 30,
   // Her asides (§3, 0.228.0, *start*): after a believed peek, idle in Excel, at the sealed door (each a roll), and always on her good night
-  QUIP_CHANCE: 0.2, QUIP_MAX_PER_NIGHT: 2, QUIP_SEC: 4,
+  QUIP_CHANCE: 0.2, QUIP_MAX_PER_NIGHT: 2, QUIP_SEC: 8,
   // Promises (§4, 0.229.0, *start*): some sweet answers are a debt she comes back to collect
   PROMISE_BED_MIN: 10,            // "Ten minutes, promise": she checks this many game minutes later
   PROMISE_BROKEN_MOOD: 8,         // ...and you're still up: Mood -8 for the player
@@ -781,7 +781,7 @@ export const T = {
   LIFE_TEXT_GAP_MIN: 3,           // never within this many game minutes of another text of hers
   NOTE_ZOOM_SEC: 0.2,             // her sticky note (J4): the card grows from the note in this long, in 4 steps     // the night's clock starts this many game minutes after 20:00 (her routine keeps its own times)
   TEA_TIRED: 3,                   // a promised tea, taken: Tiredness down this much (one point of sleep debt's worth, TIRED_PER_DEBT)             // rude: her next visit comes this much later (the knob if rude becomes the default in fights)
-  CUDDLE_ASK_SEC: 6, CUDDLE_SEC: 12, CUDDLE_PASS: 0.6, CUDDLE_RADIUS: 34, CUDDLE_JERK: 900,   // px/s of mouse speed that counts as rushing
+  CUDDLE_ASK_SEC: 8, CUDDLE_SEC: 12, CUDDLE_PASS: 0.6, CUDDLE_RADIUS: 34, CUDDLE_JERK: 900,   // px/s of mouse speed that counts as rushing
   CUDDLE_FACE_HOLD_SEC: 0.3, CUDDLE_OUTRO_SEC: 1.6,   // the picture (0.225.0, view only): each face held at least this long; after the end, how long the last face stays (her visit's own 1.6 s)
   CUDDLE_PASS_MOOD: -20, CUDDLE_FAIL_MOOD: 5, CUDDLE_REFUSE_MOOD: 12,
   CATCH_MOOD: [15, 10, 25],

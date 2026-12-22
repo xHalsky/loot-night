@@ -34,8 +34,6 @@ export const answerMood = (k: AnswerKind) => [T.ANSWER_SWEET_MOOD, T.ANSWER_MEH_
 /** How long her reaction holds before she goes or asks the next thing. With her line (a chat at the door, an aside: V1), meh, rude and
  *  silence hold at least the time to read it (readSec); sweet keeps ANSWER_STAY_SEC. The lap sit passes no line and keeps the table's. */
 export const answerHold = (k: AnswerKind, line?: string) => (k === SWEET ? T.ANSWER_STAY_SEC : Math.max(T.ANSWER_NEXT_SEC, line ? readSec(line) : 0));
-/** The pill's second line (§2): what the answer costs you, never a Mood number. */
-export const answerSub = (k: 0 | 1 | 2, promise = false) => (k === SWEET ? (promise ? 'a promise' : 'she stays a bit') : k === MEH ? 'she leaves' : 'leaves you alone');
 
 /** The reaction line for an answer, by the asked count (so it is repeatable without dice). */
 export function reaction(k: AnswerKind, n: number, promise = false): string {
