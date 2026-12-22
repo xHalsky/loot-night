@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ecl_common import *
 from playwright.async_api import async_playwright
 OUT = 'test/shots/tease'; fails = []
-only = next((a.split('=')[1].split(',') for a in sys.argv if a.startswith('--only=')), ['chat', 'plate', 'moon', 'note'])
+only = next((a.split('=')[1].split(',') for a in sys.argv if a.startswith('--only=')), ['chat', 'plate', 'moon', 'app', 'note'])
 KS = [int(a) for a in sys.argv[1:] if a.isdigit()] or [2]
 DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 SHOT = [None, 'shot_leak', 'shot_teaser', 'shot_sword', 'shot_town', 'shot_four', None]
@@ -42,6 +42,15 @@ async def main():
             if 'moon' in only:
                 for d in range(8):
                     P = await boot(b, k, day=d, dungeon=False); await P.wait(1500); (await P.shot()).save(f'{OUT}/moon_{d}{(DAYS + ["week2"])[d]}_x{k}.png'); check(not P.errs, f'x{k} night {d}: the town, no page errors {P.errs[:1]}'); await P.pg.close()
+            if 'app' in only:   # later in the night: the gold dot, the screenshots in The Boys' chat, a real click there
+                P = await launch(b, k, 2); await P.ev("g.boysThread = [{s: 'l', text: 'Billy: leaked from the test server', night: 0, day: 1, clock: 1200, stay: true}, {s: 'photo', text: 'shot_leak', night: 0, day: 1, clock: 1200, stay: true, seen: true}]; g.boysSeen = 2; g.nightsPlayed = 1; 0")
+                await P.ev('L.launch.skip(); 0'); await P.wait(4000); await P.go('voiceOk'); await P.wait(300); await P.ev(QUIET); await P.ev("n.preMenu='phone'; n.phApp='home'; 0"); await P.wait(700); (await P.shot()).save(f'{OUT}/app_home_x{k}.png')
+                await P.ev("n.phApp='messages'; 0"); await P.wait(400); (await P.shot()).save(f'{OUT}/app_messages_x{k}.png'); check(await P.ev('(g.boysSeen ?? 0) < g.boysThread.length'), f'x{k}: an unopened screenshot is unread')
+                await P.go('phApp', 'boys'); await P.wait(500); (await P.shot()).save(f'{OUT}/app_boys_x{k}.png'); h = await P.pg.evaluate("window.__lnPhone().filter(h => h.act === 'photoOpen').map(h => [h.x, h.y, h.arg])")
+                check(any(q[2] == 'shot_teaser' for q in h), f"x{k}: it is in The Boys' chat ({[q[2] for q in h]})")
+                q = h[-1]; await P.pg.mouse.move(q[0], q[1]); await P.pg.mouse.click(q[0], q[1]); await P.wait(400); check(await P.ev("n.photo && n.photo.boys === true"), f'x{k}: a real click opens it there too'); (await P.shot()).save(f'{OUT}/app_open_x{k}.png')
+                same = await P.ev("(() => { const t0 = performance.now(); L.pk.shot('shot_town'); return performance.now() - t0; })()"); print(f'     the town\'s screenshot took {same:.0f} ms to draw')
+                check(not P.errs, f'x{k}: the phone, no page errors {P.errs[:1]}'); await P.pg.close()
             if 'note' in only:
                 P = await boot(b, k, day=5, dungeon=False); await P.ev("n.note = {text: 'Tomorrow is ours. ♥ J', state: 'stuck'}; 0"); check(True, f'x{k}: Saturday\'s note'); await P.at(190, 36); await P.wait(200)
                 await P.pg.mouse.down(); await P.pg.mouse.up(); await P.wait(1200); (await P.shot()).save(f'{OUT}/note_x{k}.png'); check(not P.errs, f'x{k}: the note, no page errors {P.errs[:1]}'); await P.pg.close()

@@ -99,7 +99,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/beat.ts             # the drop beat (E4, #537): both rings, every outcome, a ring let go waits, a call or her asleep, the Sweet star locked
     python3 test/scripts/ecl_beat.py # the drop beat in Chrome at x2 and x3: a real Space and a real mouse, the three outcomes, the event picture and its one click, the two stems on one clock (test/shots/ecl/)
     python3 tools/art/eclipse_pass.py <folder>  # the Eclipse's six AI pictures: four doorway sprites on one origin, her walk away, the event picture's 32 colours
-    npx tsx test/eclipsedress.ts     # the dressing (E5, #538): the plate's countdown, week one only, the boys' line a night, the town's five lines on Sunday only from the chat's own dice
+    npx tsx test/eclipsedress.ts     # the dressing and the week's teasers (E5, E6): the login plate's stages, the moon, the boys' exchange a night, their screenshots kept and unread, the strangers' lines by night, the game's dice untouched
+    python3 test/scripts/ecl_tease.py [2 3] [--only=chat,plate,moon,app,note]  # the teasers in Chrome (E6, #547): each night's chat, its screenshot opened by a real click and shut by Esc, the plate, the seven moons, the phone's gold dot, Saturday's note; stills test/shots/tease/
     python3 test/scripts/ecl_dress.py  # the dressing in Chrome at x2 and x3: the login Monday, Saturday, Sunday and week two, the loading, the town on Saturday and Sunday, a real click on the altar (test/shots/ecl/)
     npx tsx test/tree.ts             # skill trees: costs, pairs, the ultimate's 6, respec, autocast, rules and stats
     npx tsx test/nights.ts           # off until its night (O3, #459): every id off the night before and on from its own; Dutch alone Monday; zones, Flow, Forgiveness, the shard, curio plans, identified drops

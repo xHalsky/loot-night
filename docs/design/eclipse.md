@@ -1,6 +1,6 @@
 # The Eclipse (Sunday's event) and the Ascendant weapon
 
-Spec: `claude/loot-night-eclipse.md` (design chat, 2026-12-21; `claude/loot-night-decisions.md` wins over it). Issues #534 to #538. The
+Spec: `claude/loot-night-eclipse.md` (design chat, 2026-12-21; `claude/loot-night-decisions.md` wins over it). Issues #534 to #538, #547. The
 Ascendant tier itself is `loot.md`. Everything is code-drawn placeholder but Paweł's four AI test pictures of her (never shipped).
 
 ## Now
@@ -46,11 +46,23 @@ first walk with no door or loot in the way; the floor's own fights wait behind h
   eclipse.
 
 **The dressing** (`src/render/page/eclipse.js`, view `launchEvent` in `eclipseView.ts`):
-- The login, Monday to Saturday: the SERVER EVENT plate, on the side the phone isn't, counting the nights down. Sunday's login and loading: the eclipse in the sky, the hours, the tip.
+- Sunday's login and loading: the eclipse in the sky, the hours, the tip. The nights before: the teasers, below.
 - The town on Sunday: built into the diorama's cached layer under its own key, with depth (`eclTownItems`, `eclDrape`): banners, lantern strings, the draped saint, the altar at
   (79.5, 79.5). On top each frame: the eaten moon, the flame. More than half of the crowd's strolls end round the altar.
 - The altar answers only with a Reliquary banked (`relicOpen`); else its tooltip.
-- Words: `ECLIPSE_LINES` (town chat, `TOWNCHAT_ECL_P` of the turns, from the chat's own dice), the boys' first line in `data/voice.ts`.
+- Words: `ECLIPSE_LINES` in the town chat from 21:30 (`TOWNCHAT_ECL_P` of the turns); from totality also `TOTALITY` (only while it lasts) and `ECLIPSE_LATE`.
+
+**The teasers, Monday to Saturday (E6, #547)**, week one only; a replayed night shows its night's:
+- **The boys at 20:00** (`TEASE` in `data/voice.ts`): one exchange a night, first in the chat, in the place of one usual bubble; Monday's is a hint inside the first chat, at the login.
+  Never about her, never how to play. After the plug two or three of the replay's bubbles, then the night's exchange again.
+- **Their screenshots** (`SHOTS`, `src/render/page/shots.js`), Tuesday to Saturday: the leak, the teaser, Halo-Breaker's tooltip, the square half dressed, the Reliquary's four. 312 x 186,
+  drawn once each by the renderer from the game's own pieces, so a redraw of those redraws these. In the chat a 74 x 54 crop at 1:1; a tap opens the photo window beside the phone, titled
+  The Boys, no Goodwill (`openShot`); it opens while the night waits for Let's go too. They stay in The Boys' chat, each under its line (`boysLog` and `boysPush` keep `stay` lines).
+  Not opened: unread, the phone's gold dot. Let's go asks later while one is unopened (`LETSGO_SHOT_SEC`), since its dim would put it out of reach.
+- **The login's plate** grows (`launchEvent().stage`): Monday none; Tuesday the moon and 5; Wednesday and Thursday THE ECLIPSE too; Friday and Saturday all of it. Its moon is tonight's.
+- **The town's moon** is eaten from the right, a bite more each night (`ECL_MOON`), baked into the diorama's layer under its own key; Sunday it is the eclipse's own.
+- **The strangers** (`eventLines` in `systems/townchat.ts`, `TEASE_*` in `data/townchat.ts`): `TOWNCHAT_TEASE_P` of the turns by night, under the pool's own no-repeat.
+- **Her note on Saturday:** "Tomorrow is ours. ♥" (`EVE_NOTES.eclipseEve`), whatever else would come. The head face has no ♥, so the card draws the dialogue's pixel heart.
 
 ## Decisions
 
@@ -67,5 +79,6 @@ the party stands by the Reliquary; no Flee over it; it outlives the night's end 
   monitor's light on her in the doorway (it reads as a glowing outline at 148 px). The spec's Tonight note left the game in 0.88.0, so the stamp is a paper slip and a status
   icon. Missing pictures: a pout and a walk away in the same clothes.
   **Rejected (Paweł, 2026-12-21):** the Ascendant's cold light on her in the event picture; it keeps its own 32 colours.
-- **The dressing (E5).** The spec's five hype lines cover six nights: Mike counts twice (Wednesday, Saturday), since "6 nights" is true only on Monday. The town's lines come
-  from the chat's own dice, so the sims never move.
+- **The teasers (E6).** **Paweł decided (2026-12-21):** teased all week; the boys from the first chat, with screenshots, never reminding him of her ("it's creepy"); the strangers' lines; the
+  moon; her Saturday note. They replace E5's hype lines and countdown. **The build's calls:** a screenshot sits right under the line that points at it; `TOTALITY`, the staff and the white screen
+  only from totality, "2 hours" only in the first half hour (else they are false); which usual bubble goes. The town's lines come from the chat's own dice, so the sims never move.

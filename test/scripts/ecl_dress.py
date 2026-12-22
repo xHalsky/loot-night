@@ -21,8 +21,8 @@ async def main():
                 await pg.goto(URL); await pg.wait_for_timeout(900); await pg.mouse.click(320 * k, 180 * k); await P.go('newGame'); await P.wait(600)
                 await P.ev(f"L.launch.seek({t}, true); 0"); await P.wait(400); im = await P.shot(); im.save(f'{OUT}/{name}_x{k}.png'); g = im.resize((640, 360), Image.NEAREST); errs = P.errs; await pg.close()
                 check(not errs, f'x{k} {name}: no page errors {errs[:1]}'); return g
-            g = await launch(0, 'login_mon', 28.5); check(count(g, (160, 90, 310, 210), WHITE) > 200, f'x{k}: Monday, the plate stands by the login')
-            await launch(5, 'login_sat', 28.5)
+            g = await launch(0, 'login_mon', 28.5); check(count(g, (160, 90, 310, 210), WHITE) == 0, f'x{k}: Monday, no plate yet (E6)')
+            g = await launch(5, 'login_sat', 28.5); check(count(g, (480, 90, 631, 210), WHITE) > 200, f'x{k}: Saturday, the whole plate stands by the login')
             g = await launch(6, 'login_sun', 28.5); check(count(g, (157, 8, 631, 240), WHITE) > 300, f'x{k}: Sunday, the eclipse in the login\'s sky')
             await launch(6, 'loading_sun', 37.8)
             g = await launch(7, 'login_week2', 28.5); check(count(g, (157, 8, 631, 240), WHITE) == 0, f'x{k}: week two: nothing of it')

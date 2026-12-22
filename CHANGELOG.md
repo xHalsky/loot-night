@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.393.0 (2026-12-22)
+
+**The Eclipse is teased all week** (E6, Fixes #547; amends #538). **Paweł decided (2026-12-21):** the boys talk about it from a new game's first chat and send screenshots, and never remind
+him of her; the town's strangers get lines; the town's moon is eaten a little more each night; her Saturday note says "Tomorrow is ours. ♥".
+- **The boys at 20:00:** one exchange a night in the place of a usual bubble; Monday's hint is in the first chat. E5's hype lines are gone. A replayed night says its night's again.
+- **Five screenshots**, Tuesday to Saturday, drawn by the renderer from the game's own pieces (`shots.js`, 312 x 186): a crop in the chat, a tap opens it beside the phone. No Goodwill. They
+  stay in The Boys' chat, through calls and Raid night; unopened, the phone's dot is gold. Let's go's ask waits longer while one is unopened, and Esc shuts the picture before the chat.
+- **The login's plate** grows from a moon and a "5" on Tuesday to the whole of it on Friday. **The town's moon** has seven stages. **The strangers:** 1 turn in 8, then 4, then 2.
+- The dev panel's Real life tab opens each screenshot.
+- Not gameplay: the seeded sims are byte for byte the same (good and idle, seeds 1 to 3, the 3-night run). `npm test` 113 of 113; Chrome at x2 and x3.
+
 ## 0.392.0 (2026-12-22)
 
 **The Auditor heals less** (#545). **Paweł decided (2026-12-22 03:11):** his heal goes from 60% to 40% of his own health (`AUDITOR_HEAL`), so 0.391.0's fix doesn't make week one harder.

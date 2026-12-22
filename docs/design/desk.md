@@ -123,7 +123,7 @@ phone itself (she is awake and wondering; holding it back would let her walk in 
   thread scrolls back like a smartphone's (#140): grab it and drag (it follows the pointer, a tap on a photo still
   opens it; let go and it settles on a bubble's edge), or the wheel, a bubble at a time; a floating chip at the bottom
   right goes back to the newest. The Boys' chat, her text and the 20:00 chat scroll the same way; Text her at the bottom (dim, with a lock and
-  why, when it can't). **The Boys' chat** shows the last call's exchange (their lines, your replies, how it ended)
+  why, when it can't). **The Boys' chat** keeps their screenshots of the Eclipse (eclipse.md) and shows the last call's exchange (their lines, your replies, how it ended)
   until the next, and their lines between the calls ([night.md](night.md), #109), with Raid night? at the bottom (dim with "Needs 40 Goodwill" while it can't). Sending types the
   message into the chat (hands busy), then Delivered.
 - **The Shop** (step 4.6, #55; grid doc 7i and 7f; `systems/shop.ts`, `data/shop.ts`): real-life things for dollars,

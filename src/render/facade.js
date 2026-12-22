@@ -76,7 +76,7 @@ export const PK = {
   battleArea: pkBattleArea,
   panel: pkPanel,
   /** The phone in your hand (V8, #73): a 126 x 252 canvas and its hit regions (its pixels). */
-  phone: (vm, t) => { for (const m of vm.items || []) if (m[0] === 'photo') shotWarm(m[1]); return livePhone(vm, t); },   // a screenshot is drawn before the phone, never inside it (E6)
+  phone: (vm, t) => { for (const k of vm.warm || []) shotWarm(k); for (const m of vm.items || []) if (m[0] === 'photo') shotWarm(m[1]); return livePhone(vm, t); },   // a screenshot is drawn before the phone, never inside it (E6)
   /** Her panel (V4, #69; grid doc 7b): the game's webcam canvas (296 x 532) dithered onto the grid, her PC-98 UI under it;
    *  148 x 360 and the UI's hit regions. */
   her: (src, st, t) => drawHerLive(src, st, t),

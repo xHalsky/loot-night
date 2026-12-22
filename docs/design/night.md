@@ -55,7 +55,7 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   DOS boot: Mike "launching. never skipping this intro" (it lands early in Halsky Labs; was "still can't skip the
   intro", untrue since the skips); Halsky Labs: Lance "good. it's the best part"; Procrastination: Billy "this intro
   looks like an old crack intro lol" (his own intro: the boys only ever see their own screens, Paweł 2026-12-09); the
-  title: none (its sounds stand alone); the login: Lance's own login, "in. arkbishop ready to be ignored again", then
+  title: none (its sounds stand alone); the login: Mike's "anyone else's moon look weird in town", Billy's "probably a bug" (E6, #547; in Lance's place), then
   at the Log in press Mike's "we're at the cathedral. get in", landing with the town. Cut in 0.220.0: Billy's patch
   notes and Lance's healer nerf (a pair), Billy's night spawns. **On
   this first boot the phone sits over her panel** (#152, Paweł): centred on the left panel, so the launch shows whole on
@@ -77,16 +77,14 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   **The boys always text, never send voice notes**
   (#108): **from Tuesday** it is the same live chat, three bubbles (one from each, `NIGHT_CHAT`): banter about her and
   the raid in their chat voice, **never how to play** (#141, Paweł: the boys only talk about your girlfriend in the
-  group chat, never like a tutorial; the tutorial teaches tonight's new things): Tuesday "is she still doing the
-  yoga thing in the living room?", Wednesday "we'll call you mid-raid. as is tradition", Thursday "goblin fuel restock
-  day", Friday "witching hour at 1. i've seen drops you wouldn't believe", Saturday "she's bored. you're the
-  entertainment.", Sunday "monday the patch drops. tonight we farm". After the plug the boys react the same way (Billy
-  "game over man. GAME OVER.", "tuesday again then.", Lance "all that loot, gone like tears in rain", Mike "she pulled
-  the plug? mid-raid??"; `replayChat`), under "Tuesday, again". These
+  group chat, never like a tutorial; the tutorial teaches tonight's new things): the Eclipse's
+  exchange first (eclipse.md, the teasers; `TEASE`), then two of their usual lines (`NIGHT_CHAT`). After the plug the boys react the same way (Billy
+  "game over man. GAME OVER.", "tuesday again then.", Mike "she pulled the plug? mid-raid??", Lance "all that loot, gone like tears in rain"; two or
+  three of them, then the night's teaser again; `replayChat`), under "Tuesday, again". These
   nights' chats are paced to the launch from the login (below): the dots start as the login fades in and the bubbles land
   1.6, 3.6 and 5.6 real s in, the last with the town (`CHAT_LOGIN_LAND`; 0.220.0); the replay's fourth 2 s after, with
   the town already in (`CHAT_LOGIN_GAP`); no button until the town; then Let's go (#142; `chatDown`), and the night starts (its stopping thought first, #196). The message stays in The Boys' chat
-  until the next call. Week two has no chat (nothing new): the phone comes up empty while the login plays, Let's go
+  until the next call; a screenshot stays for good. Week two has no chat (nothing new): the phone comes up empty while the login plays, Let's go
   with the town.
 - **What the boys say in the dungeon** is not in the phone any more (#248, #249; [party-voices.md](party-voices.md)):
   Billy, Mike and Lance talk in bubbles over their heroes in the dungeon and on the cathedral's steps in Ravenhold, from

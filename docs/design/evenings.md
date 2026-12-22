@@ -203,7 +203,7 @@ Filled in as J1 to J6 land.
   (no gaps under the tilt): the glue strip (skin over a tan line), four seeded lines of plum handwriting, a rose heart 5 x 4, the
   lower right corner lifted (a cut, a beige flap, a tan fold). Her PC-98 16. (J4's first build: 14 x 14 at (200, 2), a few scribbles.)
   Hidden while `tutorialBlocked()` is set, which folds in #337.
-- **Which** (`systems/note.ts` `pickNote`, at the night's start; lines in `data/jessie.ts` `EVE_NOTES`): caught last night,
+- **Which** (`systems/note.ts` `pickNote`, at the night's start; lines in `data/jessie.ts` `EVE_NOTES`): week one's Saturday "Tomorrow is ours. ♥" (E6, #547), then caught last night,
   broke the ten minutes last night, Thursday, Saturday (told first or told Mia first, as the evening decides), else the day's.
   Monday none. No dice: sims byte for byte the same.
 - **Click:** it grows to the card in `NOTE_ZOOM_SEC` (0.2 s) in four steps, no alpha: 160 x 120 in the middle of the frame (240,

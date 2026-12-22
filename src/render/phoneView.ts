@@ -103,6 +103,7 @@ export function phoneView() {
     const { lines, typing } = launch ? launchChatAt(g.voice!.chat, lt) : (({ shown, typing: ty }) => ({ lines: g.voice!.chat.slice(0, shown), typing: ty }))(chatAt(g.voice!.chat, tt)); const shown = lines.length;   // the boys typing, a bubble at a time (#102; always text, #108); paced to the launch (#127: the first Monday's whole, every night after from the login)
     if (shown > chatSeen) { chatSeen = shown; sfx.chatIn(); }
     return { ...base, screen: 'intro', date: g.voice!.date, items: lines.flatMap(([w, s, shot]): Item[] => [['l', `${w}: ${s}`], ...(shot ? [['photo', shot, { tap: shot }] as Item] : [])]), typing,
+      warm: g.voice!.chat.flatMap(l => l[2] ?? []),   // tonight's screenshot is drawn as the phone comes up, not as its bubble lands (the town's takes about 0.15 s)
       loading: launch && launchHolds() ? Math.min(1, Math.max(0, (lt - launchFrom()) / (T.LAUNCH_SEC - launchFrom()))) : null,   // until it has loaded: "Age of Judgment is loading", not a button
       hint: letsGoHint() };   // Let's go breathes while it waits, and asks for you (#173)
   }

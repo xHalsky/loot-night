@@ -19,7 +19,7 @@ section in place; never append "round N" notes.
 | [dungeon.md](dungeon.md) | Party, battle, skills, floors and maps, death, the cave diorama |
 | [town-portal.md](town-portal.md) | The town portal's teleport home: the sequence, the locks, the walk (#309) |
 | [loot.md](loot.md) | Drops, rarity, items, the bag, lock and auto-salvage |
-| [eclipse.md](eclipse.md) | The Eclipse, Sunday's server event: its clock, rares, visits, the band (#534 to #538) |
+| [eclipse.md](eclipse.md) | The Eclipse, Sunday's server event: its clock, rares, visits, the band, the week's teasers (#534 to #538, #547) |
 | [trees.md](trees.md) | Skill trees, Souls and autocast (#53) |
 | [city.md](city.md) | The city hub, services, buildings, currencies |
 | [her.md](her.md) | The girlfriend: apartment, visits, the door, peeking, bed phase, the desk visit |

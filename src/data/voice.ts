@@ -37,9 +37,9 @@ export const NIGHT_CHAT: Record<string, BoysLine[]> = {
   Tuesday: [...TEASE.Tuesday, ['Mike', 'is she still doing the yoga thing in the living room?'], ['Lance', "dutch stopped responding. i assume she's doing yoga again"]],
   Wednesday: [...TEASE.Wednesday, ['Mike', 'tell her i said hi. she still mad about last week?'], ['Billy', 'my mom called me four times today. FOUR.']],
   Thursday: [...TEASE.Thursday, ['Lance', "my phone's at 4%. if i die, it was the phone"], ['Mike', 'your dog barked at me through the mic last time. i felt judged']],
-  Friday: [...TEASE.Friday, ['Lance', 'friday. everyone in my flat is asleep but me'], ['Mike', "witching hour at 1. i've seen drops you wouldn't believe"]],
+  Friday: [...TEASE.Friday, ['Lance', 'friday. everyone in my flat is asleep but me'], ['Billy', 'friday. dutch is on thin ice. again']],
   Saturday: [...TEASE.Saturday, ['Lance', "saturday. no work tomorrow. i'll be here, healing, as always"], ['Mike', 'siege night. dutch has no plan. as usual']],
-  Sunday: [...TEASE.Sunday, ['Lance', "sunday. last night of the week. i've healed everyone all week and nobody noticed"], ['Mike', 'monday the patch drops. tonight we farm']],
+  Sunday: [...TEASE.Sunday, ['Lance', "sunday. last night of the week. i've healed everyone all week and nobody noticed"], ['Billy', 'last night of the week. no regrets']],
 };
 /** The morning after the first Sunday (#312; claude/loot-night-biomes.md 1): the realm's news is out, and the boys react, three bubbles over the
  *  morning, after the map. They tease him and the week, never advise on her or on any scheme (decided 2026-12-09), never teach. */
