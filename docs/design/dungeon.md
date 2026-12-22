@@ -152,8 +152,10 @@ off the whirl, bounces once and lands just short of its resting place (umber dus
 contact. Reduced motion: no freeze, no shake, no dark. Placeholder icon: a heater shield driven up through the red arc on the knight's
 steel tile. **Why rebuilt:** the first build copied the mock's pixel numbers, but the mock's Dutch was about 23 px tall and the game's is
 about 65, so everything landed at a third of its size and the shield stopped 13 px short of a front enemy, 100 px short of a boss
-(Paweł, 2026-12-22: "nothing is happening"). If it tires over a night, the shake and the burst's size are the first two to lower. Known: the
-words over a struck enemy pile up (#559).
+(Paweł, 2026-12-22: "nothing is happening"). If it tires over a night, the shake and the burst's size are the first two to lower. **The words over
+him** (#559, Paweł 2026-12-22): STAGGERED is said once, by the tag that stays (the floating word only when two other tags keep it out). The number, and
+SHIELD BROKEN! over it, fly above the tags; on a boss whose bar hangs too high for that, and on a flyer, they fly under the bar. Tags are drawn over
+every bar, so a neighbour's bar never cuts one. Two struck enemies 40 px apart still overlap their tags by a few px.
 Their lights: each Penitent's candle and the Bellringer's and
 the Abbot's candles, the Confessor's two lights, the Gravedigger's cage lantern, a crimson light at each flyer's
 heart or eye (stronger in the back lane, so they read where it is dimmed), the torn Hollows' heart-lens, the bell's

@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.399.2 (2026-12-22)
+
+**The words over a struck enemy** (Fixes #559). **Paweł decided (2026-12-22):** drop the floating STAGGERED and lift the number above the tags. View only.
+- STAGGERED is said once, by the tag that stays. The floating word comes back only when two other tags (a chain, ENRAGED) keep the tag out.
+- The number flies above the tags, with SHIELD BROKEN! over it. On the bosses and the flyers, whose bars hang high, it flies under the bar instead. This holds for every number over a tagged enemy, not only Bash's.
+- The tags are drawn over every HP bar, so a neighbour's bar no longer cuts them.
+- The seeded sims are byte for byte the same. `test/bashfirst.ts` checks every figure through the number's whole flight.
+
 ## 0.399.1 (2026-12-22)
 
 **The cuddle step names the answer on screen** (Fixes #561). **Paweł decided (2026-12-22):** "Click Come here to go to her." It said "Click Yes", and there is no Yes. The rest of the step is unchanged. Text only.

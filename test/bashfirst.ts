@@ -92,15 +92,25 @@ const { buildBattleView } = await import('../src/render/rpgView');
     const e = n.enemies[0]; n.enemies = [e]; Object.assign(e, { slot, hp, maxHp: 900, atb: -1e9, enter: 0, stunned: 0, shield: false }); if (bossId) { e.defId = bossId; e.boss = true; }
     const k = K(); k.cd = [0, 0, 0, 0]; k.atb = -1e9; clock += 60000; buildBattleView(clock); queueAbility(S.g.heroes.indexOf(k), 1); return e; };
   let clock = 1000; const see = (sec: number): any => buildBattleView(clock + sec * 1000);
-  const step = (sec: number) => { for (const f of [...N().fx]) f.t -= sec * 1.2; for (const j of N().juice) j.t += sec; for (const c of N().corpses ?? []) c.t += sec; };
+  const step = (sec: number) => { for (const f of [...N().fx]) { f.t -= sec * 1.2; f.y -= sec * 30; } for (const j of N().juice) j.t += sec; for (const c of N().corpses ?? []) c.t += sec; };
   for (const [name, slot, boss] of [['front', 0, ''], ['back', 4, ''], ['boss', 5, 'bailiff']] as const) {
     const e = press(900, slot, boss), said = (v: any) => v.floaters.map((f: any) => f.text).filter((t: string) => /^-\d|STAGGERED/.test(t));
     const v0 = see(0), hp0 = v0.enemies[0].hp; step(0.1); const v1 = see(0.1); step(0.03); const v2 = see(0.13);
     ok(e.hp < 900 && N().fx.some(f => /^-\d/.test(f.text)), `${name}: the rules hit at the press`);
     ok(!said(v0).length && !said(v1).length && hp0 === 1 && v1.enemies[0].hp === 1 && !v1.enemies[0].tags.length, `${name}: no number, STAGGERED or lost HP drawn before the contact`);
-    ok(said(v2).length >= 2 && v2.floaters.some((f: any) => /^-\d/.test(f.text) && f.big) && v2.enemies[0].hp < 1, `${name}: at the contact the number (big), STAGGERED and the HP (${said(v2).join(', ')})`);
+    ok(said(v2).length === 1 && v2.floaters.some((f: any) => /^-\d/.test(f.text) && f.big) && v2.enemies[0].hp < 1, `${name}: at the contact the number (big) and the HP, no floating STAGGERED beside its tag (#559: ${said(v2).join(', ')})`);
     const d = v2.party.find((m: any) => m.id === 'knight'), gap = v2.enemies[0].x - (d.x + d.lunge); ok(gap < (boss ? 56 : 48), `${name}: his shield reaches the target (${gap} px between their feet)`);
   }
+  // #559: over a struck enemy the tags hang and what flies up stays clear of them, all the way up, for every figure
+  { const LOOKS: [string, number][] = [['skeleton', 0], ['shelter', 4], ['collector', 1], ['auditor', 3], ['ghoul', 2], ['brute', 0], ['junk', 0], ['bat', 1], ['bailiff', 5], ['shark', 5], ['landlord', 5], ['troll', 5]]; const bad: string[] = [];
+    for (const [id, slot] of LOOKS) for (const shield of [false, true]) {
+      const e = press(900, slot, ['bailiff', 'shark', 'landlord'].includes(id) ? id : ''); e.defId = id; e.hp = 900; N().fx = []; N().juice.length = 0; e.shield = shield; e.marks = {}; K().cd = [0, 0, 0, 0]; clock += 60000; buildBattleView(clock); queueAbility(S.g.heroes.indexOf(K()), 1); see(0);
+      let words = 0; for (let t = 0.05; t < 0.8; t += 0.05) { step(0.05); const v = see(t), q = v.enemies[0]; if (!q.tags.length) continue;
+        const top = q.barY - 10 * q.tags.length, ys = v.floaters.map((f: any) => f.y); words = Math.max(words, ys.length);
+        for (const y of ys) if (y + 7 > top && y < q.barY + 5 || y < 30) bad.push(`${id} slot ${slot} at ${t.toFixed(2)}: y ${Math.round(y)}, tags ${top} to ${q.barY}`);
+        if (v.floaters.some((f: any) => f.text === 'STAGGERED') === q.tags.some((l: any) => l[0] === 'STAGGERED')) bad.push(`${id}: STAGGERED twice or not at all`); }
+      if (words !== (shield ? 2 : 1)) bad.push(`${id}: ${words} floaters`); }
+    ok(!bad.length, `the number flies clear of the tags and the bar on every figure, STAGGERED once${bad.length ? ': ' + bad.slice(0, 8).join('; ') : ''}`); }
   { const e = press(900); e.defId = 'bat'; N().juice.length = 0; K().cd = [0, 0, 0, 0]; clock += 60000; buildBattleView(clock); queueAbility(S.g.heroes.indexOf(K()), 1); see(0); step(0.13);
     const v = see(0.13), d = v.party.find((m: any) => m.id === 'knight'); ok(d.dy < -30 && Math.abs((196 + d.dy - 31) - (202 - v.enemies[0].fly)) < 2, `a flyer: he leaps, the shield at its height (${-d.dy} px up)`);
     step(0.6); ok(!see(0.73).party.find((m: any) => m.id === 'knight').dy, 'and he is down again'); }

@@ -640,6 +640,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   // the corridor ahead, as far right as the party still has to walk (#118); a newcomer runs in from off the right edge
   const pack = n.phase === 'walk' ? n.pack ?? null : null;
   const alert = pack && pack.spot >= 0 && pack.spot < T.PACK_ALERT_SEC ? pack.spot / T.PACK_ALERT_SEC : null;   // the "!": 0 to 1, then gone (#120)
+  const wordsAt: Words[] = [];   // what hangs over each one, for the numbers (#559)
   const enemies = (n.phase === 'walk' && !pack ? [] : n.enemies).map((e: Enemy) => {
     const d = ENEMY_BY_ID[e.defId], sl = ENEMY_SLOTS[e.slot] ?? ENEMY_SLOTS[0];
     const boss = e.boss, lane = sl.lane; let x = sl.x + Math.round(pack?.at ?? 0) + Math.round((e.enter ?? 0) / T.STEP_IN_SEC * Math.max(50, T.PACK_ENTER_X - sl.x));
@@ -658,6 +659,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
     if (e.enraged) tags.push(['ENRAGED', 'crimson']);
     for (const k of Object.keys(e.marks ?? {})) if ((e.marks as Record<string, number>)[k] > 0 && MARK_TAG[k]) tags.push(MARK_TAG[k]);
     if (e.stunned > 0) tags.push(['STUNNED', 'moon']);
+    if (e.hp > 0) wordsAt.push({ x: sl.x, num: sl.bar - (e.boss ? 30 : 12), bar: barY, tags: tags.slice(0, 2).map(([l]) => l), wind: (e.wind ?? 0) > 0 });
     const bb = bashOn(e.uid), bc = bb ? bashClock(bb, nowMs) : null, BF = T.BASH_FX;
     let wind: { label: string; f: number; broke?: number } | null = (e.wind ?? 0) > 0 && e.windMax ? { label: windLabel(e), f: 1 - (e.wind ?? 0) / e.windMax } : null;
     if (wind) lastWind.set(e.uid, { f: wind.f, label: wind.label });
@@ -711,7 +713,7 @@ function battleView(nowMs: number, hov = -1, hovT = 0, pp: PartyPointer = { drag
   // floating numbers and effects: the systems place them on the grid (core/arena.ts)
   const fxAge = (f: { t: number }) => (1 - f.t) / 1.2;   // a floater runs down from 1 at 1.2 a second (meters.ts)
   const bpre = bashes.filter(b => bashClock(b, nowMs).pre);   // B2 (#493): a Bash's numbers wait for its contact
-  const floaters = n.fx.filter(f => !bpre.some(b => [b, ...b.also].some(q => Math.abs(f.x - q.x) < 40) && fxAge(f) <= bashClock(b, nowMs).s + 0.05)).map(f => ({ text: f.text, x: f.x, y: f.y, idx: colorIdx(f.color), big: f.text.endsWith('!') || /^-\d/.test(f.text) && bashes.some(b => Math.abs(f.x - b.x) < 12 && Math.abs(fxAge(f) - (nowMs - b.at) / 1000) < 0.08) }));
+  const floaters = n.fx.filter(f => !bpre.some(b => [b, ...b.also].some(q => Math.abs(f.x - q.x) < 40) && fxAge(f) <= bashClock(b, nowMs).s + 0.05)).filter(f => !staggerSaid(f, wordsAt)).map(f => ({ text: f.text, x: f.x, y: f.y + numberShift(f, wordsAt), idx: colorIdx(f.color), big: f.text.endsWith('!') || /^-\d/.test(f.text) && bashes.some(b => Math.abs(f.x - b.x) < 12 && Math.abs(fxAge(f) - (nowMs - b.at) / 1000) < 0.08) }));
   const vfx = n.vfx.filter(v => !(v.kind === 'bash' && bashes.length)).map(v => ({ kind: v.kind, x: v.kind === 'chain' ? heroX(0) + 6 : v.x, y: v.kind === 'ward' ? 196 : v.y, x2: v.x2, y2: v.y2, k: v.t / v.dur, age: v.t, dur: v.dur, sd: Math.floor(v.seed * 100000), fy: ENEMY_SLOTS.find(sl => sl.x === v.x)?.y ?? FLOOR_Y }));   // #193: its age, seed and floor for the skills' own   // the Hook's chain follows the hooked hero
   const dim = fl ? Math.min(1, fl.t / 1.2) : 0;   // fallen (#234): the pillars fade, the crypt keeps them
   const loot = n.floorLoot.map(l => ({ id: l.entry.id, x: l.x, y: FLOOR_Y, r: rarOf(l.entry), name: l.entry.kind === 'item' && l.entry.item.asc ? '' : entryName(l.entry), age: l.t, idx: RARITY_IDX[rarOf(l.entry)] ?? 'stone', dim,
@@ -838,6 +840,22 @@ function bashTrack(nowMs: number) {
     if (broke && e) brokeWind.delete(e.uid);
   }
   bashes = bashes.filter(b => (nowMs - b.at) / 1000 < T.BASH_FX.endSec);
+}
+// The words over an enemy (#559, Paweł 2026-12-22): STAGGERED is said once, by the tag that stays (the floating word only when two other tags
+// keep it out), and what flies up over an enemy, the damage number first, flies clear of its tags: above them, or, on a boss whose bar hangs
+// high, under his bar. Settled the first time the number is drawn, so it never jumps. Drawn only.
+type Words = { x: number; num: number; bar: number; tags: string[]; wind: boolean };
+const shifts = new WeakMap<object, number>(), FLOAT_RISE = 25, FLOAT_H = 9, FLOAT_TOP = 62;   // num: where battle.ts starts his numbers (enemyNumY); px one rises in its life, its height, the highest it may start
+const over = (f: { x: number }, w: Words[]) => w.find(q => Math.abs(f.x - q.x) <= 7);
+const staggerSaid = (f: { x: number; text: string }, w: Words[]) => f.text === MARK_TAG.stagger[0] && !!over(f, w)?.tags.includes(MARK_TAG.stagger[0]);
+function numberShift(f: { x: number }, w: Words[]): number {   // everything over one enemy moves together, so SHIELD BROKEN! stays 10 px over the number
+  let d = shifts.get(f); if (d != null) return d;
+  const q = over(f, w); d = 0;
+  if (q?.tags.length) {
+    const top = q.bar - 10 * q.tags.length - (q.wind ? 13 : 0), up = top - FLOAT_H;
+    if (q.num + FLOAT_H > top && q.num - 10 - FLOAT_RISE < q.bar + 6) d = up >= FLOAT_TOP ? up - q.num : Math.max(0, q.bar + 16 + FLOAT_RISE - q.num);
+  }
+  shifts.set(f, d); return d;
 }
 const slotX = (q: { slot: number }) => (ENEMY_SLOTS[q.slot] ?? ENEMY_SLOTS[0]).x;
 /** #558: a killing Bash: the body (a swarm's lost one too) stands until the shield has hit it and the freeze is over. Seconds, settled

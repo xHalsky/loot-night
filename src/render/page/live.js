@@ -627,7 +627,10 @@ function liveBattleArea(ctx, vm, t) {
     const by = e.barY;
     if (e.ahead) { if (e.alert != null) spottedMark(e.x - 2, by + 3, e.alert); return; }   // the next pack, coming up: a red "!" as it sees the party (#118, #120)
     if (e.look === 'eclipsed') eclHp(e.x - 2, by, e.hp, e.drain); else hpBar(e.x - 2, by, e.hp, true, e.drain); statusKeep(e.x - 14, by - 1, 25, 6);   // B2 (#493): a Bash's chunk pale, then draining
-    let ty = by - 10;
+  });
+  vm.enemies.forEach((e) => {   // the words over every bar (#559): a neighbour's bar never cuts a tag
+    if (e.dead || e.ahead) return;
+    const by = e.barY; let ty = by - 10;
     if (e.look === 'eclipsed') { text('The Eclipsed', e.x - 2, by - 9, 'tiny', P.crimson, { align: 'c', outline: P.void }); ty -= 9; }   // totality's champion (E3, #536)
     for (const [label, idx] of e.tags || []) { markTag(e.x - 2, ty, label, P[LIVE_IDX[idx] || idx]); ty -= 10; }
     if (e.wind) windup(e.x - 2, ty - 2, e.wind.label, e.wind.f, e.wind.broke);
