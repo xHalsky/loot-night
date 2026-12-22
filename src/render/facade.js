@@ -76,7 +76,7 @@ export const PK = {
   battleArea: pkBattleArea,
   panel: pkPanel,
   /** The phone in your hand (V8, #73): a 126 x 252 canvas and its hit regions (its pixels). */
-  phone: (vm, t) => livePhone(vm, t),
+  phone: (vm, t) => { for (const m of vm.items || []) if (m[0] === 'photo') shotWarm(m[1]); return livePhone(vm, t); },   // a screenshot is drawn before the phone, never inside it (E6)
   /** Her panel (V4, #69; grid doc 7b): the game's webcam canvas (296 x 532) dithered onto the grid, her PC-98 UI under it;
    *  148 x 360 and the UI's hit regions. */
   her: (src, st, t) => drawHerLive(src, st, t),
@@ -133,12 +133,16 @@ export const PK = {
     }), 0, 0);
     return c;
   },
+  /** The boys' screenshots (E6, #547): data() what the game's rules put in them, list their crops. */
+  setShots: (data, list) => { SHOT_DATA = data; SHOT_LIST = list; },
+  /** For the tests: a screenshot's canvas (312 x 186). */
+  shot: (key) => shotWarm(key).canvas,
   /** Her selfies as pictures (0.221.0): f(key) -> { img, crop: [x, y] } or null (the code-drawn selfie). */
   setPhotoArt: (f) => PHONEOS.setSelfieArt(f),
   photo: (key, t, o) => {
-    const c = smCanvas('photo', 640, 360), g = c.getContext('2d'); g.clearRect(0, 0, 640, 360);
+    shotWarm(key); const c = smCanvas('photo', 640, 360), g = c.getContext('2d'); g.clearRect(0, 0, 640, 360);
     PHONEOS.photoWindow(g, key, t, o || {});
-    const w = PHONEOS.SELFIE_W + 12, h = PHONEOS.SELFIE_H + 22, x = 356, y = 50;
+    const [x, y, w, h] = PHONEOS.photoBox(key);
     return { canvas: c, hits: [{ x: x + w - 15, y, w: 14, h: 14, act: 'photoClose', arg: '', tip: 'Close (Esc)' }, { x, y, w, h, act: 'photoNoop', arg: '' }, { x: 0, y: 0, w: 640, h: 360, act: 'photoClose', arg: '' }] };
   },
   /** Lean in (V12, #77; grid doc 7l): his view through the crack, 492 x 360 over the right screen. o { act, stage, u,

@@ -8,7 +8,7 @@
 let ISO_LAYER = null, ISO_KEY = '';
 /** The static layer for these plot levels ({ training, inn, library, treasury }); null: the mockup's own. */
 function isoLayer(levels) {
-  const key = (levels ? JSON.stringify(levels) : '-') + (ISO_ECL ? 'ecl' : '');
+  const key = (levels ? JSON.stringify(levels) : '-') + (ISO_ECL ? 'ecl' + ISO_ECL : 'm' + (ISO_MOON ?? ''));
   if (ISO_LAYER && ISO_KEY === key) return ISO_LAYER;
   if (levels) for (const sp of C_SPOTS) if (sp.kind === 'plot') sp.lv = levels[sp.id] | 0;
   setRes(BA_W, GS_H);
@@ -434,7 +434,7 @@ function isoFrame(F, t, lights, L, o) {
   for (const [sx, sy] of C_SPARK) for (let k = 0; k < 7; k++) { const q = (t * 0.7 + k / 7) % 1, x = sx + Math.round(Math.sin(k * 3 + t * 4) * 2 + q * 4), y = sy - Math.round(q * 20); put(x, y, 1 - q * 0.4, M_LOOT, 1); }
   const gate = o.live?.gate;
   if (gate != null) isoDoors(Math.min(1, gate / o.live.gateOpen) ** 0.8, t, lights);   // gateOpen: T.GATE_OPEN_SEC
-  if (ISO_ECL) eclTownLive(F, t, lights, o.live.ecl);   // the Eclipse's night (E5, #538)
+  if (ISO_ECL === true) eclTownLive(F, t, lights, o.live.ecl);   // the Eclipse's night (E5, #538)
   let heads = [];
   if (!o.noLife) {
     rainFx(F, t, 140, (x, y) => { const [i, j] = isoInv(x, y); return cZone(i, j) >= 1 && cZone(i, j) <= 3; });
@@ -489,7 +489,7 @@ const ISO_SIGNS = [];
 
 /** The town in the battle area (V2, #53; grid doc §6; #230): the cached diorama, its frame, the run end card. */
 function screenTown(ctx, t, o = {}) {
-  setRes(BA_W, GS_H); CX = 167; ISO_ECL = !!o.live?.ecl;
+  setRes(BA_W, GS_H); CX = 167; ISO_ECL = o.half ? 'half' : !!o.live?.ecl; ISO_MOON = o.live?.moon ?? null;
   const L = isoLayer(o.live?.levels ? { library: o.live.levels.library | 0, treasury: o.live.levels.treasury | 0, training: o.live.levels.training | 0, inn: o.live.levels.inn | 0 } : null);
   setRes(BA_W, GS_H);
   const F = buf('ba', BA_W, GS_H); bind(F); CLIP = null; OX = 0; OY = 0;

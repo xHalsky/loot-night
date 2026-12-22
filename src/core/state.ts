@@ -400,7 +400,8 @@ export interface Night {
   note?: { text: string; state: 'stuck' | 'open' | 'gone'; readAt?: number } | null;   // her sticky note on the bezel (J4, 0.234.0): stuck, read (the card), gone for the night
   bedPromise?: { at: number; done: boolean; kept?: boolean } | null;   // "Ten minutes, promise" (0.229.0): she checks at this clock minute; one a night   // her asides tonight (the walk-by not counted), their own dice, the last visit's kind (no aside right after a chat)   // a rude answer (0.226.0): her next visit comes this many seconds later (spent where the visit ends)
   wear: { top: string | null; feet: string | null }; giftFirst?: string[];
-  photo: { key: string; first: boolean; clock: number; t: number } | null;
+  photo: { key: string; first: boolean; clock: number; t: number; boys?: boolean } | null;   // boys: a screenshot of theirs (E6, #547), no Goodwill in it
+
   lean: LeanState | null; leanHold: number; leanFog: number; leanSpotted: { t: number; good: boolean } | null;   // lean in (#77): his view through the crack; holding the door; the mirror's fog; "Enjoying the view?"   // her photo open beside the phone (#92): hands busy   // her gifts tonight (#91), one per slot; worn for the first time   // the lap sit (#86): seconds she has your mouse; her line by her head          // you brought it: her line for a moment   // pre-emptive actions (#19)
   phApp?: 'home' | 'messages' | 'babe' | 'boys' | 'shop' | 'homeapp'; shopTab?: 'you' | 'her' | 'home' | 'extra'; shopPage?: number; shopSeen?: boolean; hi?: boolean; phUp?: number;   // the idle phone in your hand: which app; her chat scrolled back; when it came up (performance ms)
   seal: boolean;   // the door seal is on (the Home app, #57; it was the towel)
@@ -495,7 +496,7 @@ export interface GameState {
   mapPath: (string | null)[];    // the dungeon map (#48): what each floor was the last time you entered it, by floor number
   tipsSeen: string[];   // first-time tips already shown (#28)
   howto: boolean;       // the night waits before it starts: the boys' message, then How to hide, then tonight's stars (#28, #56, #101)
-  voice?: { date: string; chat: [string, string][]; launch?: 'full' | 'login' } | null;   // the boys' chat at 20:00 while it is up (#102, #108; not saved); launch: Age of Judgment launching on the PC with it, the whole launch on the first Monday, from the login every night after (#127)
+  voice?: { date: string; chat: [string, string, string?][]; launch?: 'full' | 'login'; opened?: boolean } | null;   // the boys' chat at 20:00 while it is up (#102, #108; not saved); launch: Age of Judgment launching on the PC with it, the whole launch on the first Monday, from the login every night after (#127)
   seen: string[];                // enemy ids met before: the first meeting shows what they want
   curiosSeen: string[];          // the last few curios, so they don't repeat back to back
   goodwill: number;              // her Goodwill bank, 0-100 (systems/goodwill.ts); half carries over

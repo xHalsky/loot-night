@@ -13,22 +13,35 @@ export function herSay(s: ChatLine['s'], text: string) {
   t.push({ s, text, ...now() });
   if (t.length > HER_MAX) { const cut = t.length - HER_MAX; t.splice(0, cut); S.g.herSeen = Math.max(0, (S.g.herSeen ?? 0) - cut); }
 }
-/** The Boys' chat becomes this exchange. */
-export function boysLog(lines: [ChatLine['s'], string][]) {
-  S.g.boysThread = lines.map(([s, text]) => ({ s, text, ...now() }));
-  S.g.boysSeen = S.g.boysThread.length;   // an exchange you played through (a call, the 20:00 chat): read
+/** The Boys' chat becomes this exchange, under the screenshots they sent earlier (E6, #547): those stay, each with the line it came with. */
+export type LogLine = [ChatLine['s'], string, Partial<ChatLine>?];
+export function boysLog(lines: LogLine[]) {
+  const was = S.g.boysThread ?? [], again = new Set(lines.filter(l => l[0] === 'photo').map(l => l[1])), kept: ChatLine[] = [], seen = new Set<string>();
+  was.forEach((l, i) => {
+    if (l.s !== 'photo') return;
+    if (l.seen) seen.add(l.text);
+    if (again.has(l.text)) return;   // a replayed night sends its night's again
+    const said = was[i - 1]; if (said?.stay && said.s === 'l') kept.push(said);
+    kept.push(l);
+  });
+  const th = S.g.boysThread = [...kept, ...lines.map(([s, text, o]) => ({ s, text, ...now(), ...o, ...(s === 'photo' && seen.has(text) ? { seen: true } : {}) }))];
+  const wait = th.findIndex((l, i) => i >= kept.length && l.s === 'photo' && !l.seen);
+  S.g.boysSeen = wait < 0 ? th.length : wait;   // an exchange you played through (a call, the 20:00 chat): read, but for a screenshot you haven't opened
 }
 /** A text from the boys lands in their chat, unread (the phone's dot, #388). The thread keeps its last `max` lines. */
 export function boysPush(text: string, max: number, at: { night: number; day: number; clock: number } = now()) {
   const th = (S.g.boysThread ??= []);
   S.g.boysSeen ??= th.length;   // a save from before the dot: what is there was read
   th.push({ s: 'l', text, ...at });
-  if (th.length > max) { const cut = th.length - max; th.splice(0, cut); S.g.boysSeen = Math.max(0, S.g.boysSeen - cut); }
+  for (let i = 0; i < th.length && th.length > max;) {   // the oldest go, the screenshots and their lines stay
+    if (th[i].stay) { i++; continue; }
+    th.splice(i, 1); if (i < S.g.boysSeen) S.g.boysSeen--;
+  }
 }
 /** Their texts you haven't seen in The Boys' chat. */
 export function boysUnread(): number {
   const t = S.g.boysThread ?? [], seen = S.g.boysSeen;
-  return seen === undefined ? 0 : t.slice(seen).filter(l => l.s === 'l').length;
+  return seen === undefined ? 0 : t.slice(seen).filter(l => l.s === 'l' || l.s === 'photo').length;
 }
 export function boysRead() { S.g.boysSeen = (S.g.boysThread ?? []).length; }
 /** Her messages you haven't seen in her chat. */

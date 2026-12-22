@@ -69,8 +69,18 @@ export const NAMES: Name[] = [
 const S = (cat: Cat, where: Where[], persona: Persona | undefined, ...texts: string[]): Line[] => texts.map(text => ({ cat, where, persona, text }));
 const G: Where[] = ['gate'], GS: Where[] = ['gate', 'square'], ANY: Where[] = ['any'], MKT: Where[] = ['street', 'square', 'merchant', 'auction'], DOOR: Where[] = ['door'];
 
-/** Sunday's own, while the Eclipse is on in town (E5, #538): anyone may say them. */
+/** Sunday's own, once the Eclipse has begun (E5, #538): anyone may say them. */
 export const ECLIPSE_LINES = ['anyone got an ascendant yet??', 'LFG eclipse', 'the moon looks wrong tonight', 'dont wipe. DONT WIPE', 'first time seeing the town like this'];
+/** ...and from totality: `TOTALITY` only while it lasts. */
+export const TOTALITY_LINE = 'TOTALITY';
+export const ECLIPSE_LATE = ['gz to whoever got the staff', 'my screen is so white rn'];
+/** Week one before it (E6, #547), by night: never about her, never how to play. Outside the pool's own lint (they may say lol and screen) and longer than its 26 characters: one a turn, never in a thread. */
+export const TEASE_EARLY = ["moon's bugged again", 'anyone else see the moon shrink?', 'patch notes when', 'devs are teasing something'];   // Monday, Tuesday
+export const TEASE_MID = ["eclipse sunday who's in", 'LFG eclipse sunday', 'WTB anything. saving gold for sunday', 'is ascendant real or fake', 'that screenshot looked fake tbh', 'tier above legendary lol ok',
+  'taking sunday off work', "my guild's camping the square sunday", 'calling the sword. CALLING IT'];   // Wednesday to Saturday
+export const TEASE_LANTERNS = "they're hanging lanterns already";   // from Friday
+export const TEASE_HOURS = '2 hours';   // Sunday, in the first half hour only
+export const TEASE_SUNDAY = ['eclipse soon. hydrate', "who's here for the eclipse o/"];   // Sunday before it starts
 /** The single lines (about 150): by category, the persona's own beside the ones anyone may say. */
 export const SINGLES: Line[] = [
   // ---- party forming, ready checks (the gate)

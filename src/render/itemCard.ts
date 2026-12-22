@@ -25,7 +25,7 @@ const kindOf = (it: Item) => `${cap(it.rarity)} ${it.cls ? HERO_CLASS[it.cls] + 
 const wrong = (h: Hero, it: Item) => `${HERO_CLASS[it.cls!]} only: ${heroLabel(h.id)} can't use it.`;
 
 /** What an item is and does: its head, kind, stats, special, legend rule or set. */
-function itemBody(it: Item, name: string): Line[] {
+export function itemBody(it: Item, name: string): Line[] {
   if (it.asc) {   // the Ascendant tier (E1, #534): its gap to the best legendary, its two rules, a line of its own
     const d = ASCENDANTS[it.asc], pw = itemPower(it);
     return [['h:ascendant', name], ['b:ascI', `Ascendant ${d.noun}`], [`p:${CLASS_IDX[it.asc]}`, `${HERO_NAME[it.asc]}, the ${HERO_CLASS[it.asc]}`],

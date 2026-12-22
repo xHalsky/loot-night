@@ -116,6 +116,7 @@ export const EVE_SENDOFFS: JLine[] = [
 export const EVE_NOTES = {
   caughtLast: 'Your report looks a lot like dragons. J',
   brokePromise: 'Ten minutes is ten minutes. J',
+  eclipseEve: 'Tomorrow is ours. ♥ J',   // week one's Saturday (E6, #547): it takes that night's note, whatever else would come
   thursday: 'Friday. Blazer. Pray for me. J',
   saturdayFirst: 'WE GOT IT. Tell you tonight. J',
   saturdayMia: 'We got it. J',

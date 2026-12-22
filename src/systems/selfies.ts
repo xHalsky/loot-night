@@ -11,6 +11,8 @@ import { addGoodwill } from './goodwill';
 import { sfx } from '../ui/audio';
 import { moodZone } from './meters';
 import { textIn } from './texts';
+import { SHOTS } from '../data/voice';
+import { plog } from './plog';
 
 /** With her text: maybe a photo. */
 export function maybeSelfie(): boolean {
@@ -47,6 +49,16 @@ export function openPhoto(idx: number) {
   l.seen = true;
   n.photo = { key: l.text, first, clock: l.clock, t: 0 };
   if (first) addGoodwill(T.SELFIE_GOODWILL, 'her photo');
+  sfx.click();
+}
+/** A screenshot of the boys (E6, #547), from their chat or while it is still up at 20:00: the same window, nothing paid. */
+export const isShot = (key: string) => key in SHOTS;
+export function openShot(key: string) {
+  const n = N(), l = S.g.voice ? undefined : S.g.boysThread?.find(x => x.s === 'photo' && x.text === key);
+  if (S.g.voice) S.g.voice.opened = true;
+  if (l) l.seen = true;
+  n.photo = { key, first: false, clock: l?.clock ?? n.clock, t: 0, boys: true };
+  plog('shot_open', { key });
   sfx.click();
 }
 export function closePhoto() { const n = N(); if (n.photo) { n.photo = null; sfx.click(); } }

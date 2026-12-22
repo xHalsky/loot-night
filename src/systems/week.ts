@@ -1,7 +1,7 @@
-import { NIGHT_CHAT, FIRST_CHAT, replayChat } from '../data/voice';
+import { NIGHT_CHAT, FIRST_CHAT, replayChat, type BoysLine } from '../data/voice';
 import { T, type NightPlan } from '../config/tuning';
 import { S } from '../core/state';
-import { boysLog } from './messages';
+import { boysLog, type LogLine } from './messages';
 
 // The week (#56; docs/design/night.md, the week). Nights are weekdays: Monday to Friday each bring something new,
 // the weekend brings her (and more of her). The schedule is data (T.NIGHT_SCHEDULE); this turns it into tonight's
@@ -60,7 +60,7 @@ export const bedAt = () => { const b = rules().bed; return b ? b - (S.g.night?.w
  *  over (#142). */
 export function chatDown() {
   const v = S.g.voice; if (!v) return;
-  if (v.chat.length) boysLog([['sys', v.date], ...v.chat.map(([w, s]) => ['l', `${w}: ${s}`] as ['l', string])]);
+  if (v.chat.length) boysLog([['sys', v.date], ...v.chat.flatMap(([w, s, shot]): LogLine[] => shot ? [['l', `${w}: ${s}`, { stay: true }], ['photo', shot, { stay: true, seen: !!v.opened }]] : [['l', `${w}: ${s}`]])]);
   S.g.voice = null; S.g.howto = false;
 }
 
@@ -68,7 +68,7 @@ export function chatDown() {
  *  tonight's new thing, week one only; after the plug, the replay's. Age of Judgment launches with it (#127): the whole
  *  launch on the first Monday, from the login every night after (replays and week two included; week two has no news
  *  from the boys, so its phone shows no bubbles; Let's go comes up as the town comes in, #142). */
-export function voiceNote(): { date: string; chat: [string, string][]; launch?: 'full' | 'login' } | null {
+export function voiceNote(): { date: string; chat: BoysLine[]; launch?: 'full' | 'login' } | null {
   const r = rules(), res = S.g.results;
   if (res?.ending === 'unplugged' && res.day === r.day) return { date: `${r.name}, again`, chat: replayChat(r.name), launch: 'login' };
   if (r.week > 1) return { date: 'Today 20:00', chat: [], launch: 'login' };

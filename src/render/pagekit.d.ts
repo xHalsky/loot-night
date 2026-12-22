@@ -39,7 +39,9 @@ declare module 'virtual:pagekit' {
     leanHand(): (number | string)[] | null;
     lean(o: { act: string; stage: number; u: number; slit: number; focus: boolean; mirror: string; look: string; bar: number; t: number; open?: number; ui?: boolean; hint?: boolean; hand?: HTMLImageElement | null; art?: Record<string, { img: HTMLImageElement | null; ax: number; ay: number; mode: string }> | null; refl?: { img: HTMLImageElement | null; ax: number; ay: number; focus: { img: HTMLImageElement | null; ax: number; ay: number } } | null; pano?: import('./leanPano').LeanPano | null }): HTMLCanvasElement;
     setPhotoArt(f: (key: string) => { img: HTMLImageElement; crop: [number, number] } | null): void;
-    photo(key: string, t: number, o: { first?: boolean; time?: string }): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string }[] };
+    photo(key: string, t: number, o: { first?: boolean; time?: string; boys?: boolean }): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string }[] };
+    setShots(data: () => unknown, list: Record<string, { name: string; crop: [number, number] }>): void;
+    shot(key: string): HTMLCanvasElement;
     q4(st: unknown, t: number): HTMLCanvasElement;
     q4Hit(x: number, y: number, st: unknown): { a: string; c?: number; id?: string; tip?: string } | null;
     q4Cursor(kind: string): string;

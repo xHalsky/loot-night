@@ -10,6 +10,7 @@ import { EVE_NOTES } from '../data/jessie';
 export function pickNote(): string | null {
   const day = S.g.day ?? 0, d = day % 7, l = herWeek().last, arc = S.g.evening?.arc ?? {};
   if (d === 0) return null;
+  if (day === 5) return EVE_NOTES.eclipseEve;   // week one's Saturday (E6, #547)
   if (l && l.caught > 0) return EVE_NOTES.caughtLast;
   if (l?.broken) return EVE_NOTES.brokePromise;
   if (d === 3) return EVE_NOTES.thursday;

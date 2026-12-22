@@ -104,7 +104,9 @@ import { takeAsk, startAsk } from './systems/asks';
 import { turnAnswer, townLocked, turnWindowUp, turnPress } from './systems/turn';
 import { lapSitAnswer, onLap } from './systems/lapsit';
 import { quipAnswer, startQuip } from './systems/asides';
-import { openPhoto, closePhoto, sendSelfie } from './systems/selfies';
+import { openPhoto, openShot, isShot, closePhoto, sendSelfie } from './systems/selfies';
+import { shotData } from './render/eclipseView';
+import { SHOTS } from './data/voice';
 import { devHer, devHerTick, devVisit, devAct, devPhoto, devText, devNote, devMood, devGoodwill, devMorning } from './systems/devher';
 import { setLeanTurn } from './ui/leanTurn';
 import { leanMove, leanMoved, leanNotch, leanFocus, leanView, leanGainPx, setLeanGainPx } from './systems/lean';
@@ -144,6 +146,7 @@ const cuddlePic = (f: CuddleFace) => (Object.values(CUDDLE_ART).every(id => stil
 for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART); stillImage(WINE_ART); stillImage(BEAT_CG); stillImage('corridor'); stillImage('lean_hand'); { const p = () => { if (!leanPano()) setTimeout(p, 500); }; p(); }   // the lean's painting (0.263.0): prepared as soon as it loads, never in a lean frame
 for (const id of HER_SPRITE_IDS) stillImage(id); setDoorSpriteArt({ ready: allLoaded, img: stillImage });   // her sprites (0.238.0): loaded up front, so her first visit already has them   // her two selfies and the towel (0.221.0)
 setFakeArt(f => allLoaded(f === 'A' ? FAKE_A_FILES : f === 'B' ? ['selfie_fake_couch', 'selfie_fake_couch_preview'] : Object.values(FAKE_DOOR)));   // the fakeouts (#527): only with every picture
+PK.setShots(shotData, SHOTS);   // the boys' screenshots (E6, #547), drawn by the renderer from the game's own pieces
 PK.setPhotoArt(key => { const a = SELFIE_ART[key.split(':')[0]], img = a ? stillImage(a.id) : null; return a && img ? { img, crop: a.crop, preview: a.preview ? stillImage(a.preview) : null } : null; });   // a photo key ('jersey:fury') -> its picture and bubble crop, or the code-drawn selfie
 import { prologueView } from './render/prologueView';
 import { talkTick, talkReset } from './ui/talk';
@@ -656,7 +659,7 @@ const actions: Record<string, (arg: string) => void> = {
   comingBabe: () => comingBabe(),   // come to bed (#89): the night ends with her
   herAsk: () => takeAsk(),           // her towel, her wine (#93, #88)
   lapSitAnswer: a => lapSitAnswer(Number(a)),   // on your lap (#86)
-  photoOpen: a => openPhoto(Number(a)),          // her photo (#92)
+  photoOpen: a => (isShot(a) ? openShot(a) : openPhoto(Number(a))),          // her photo (#92), or a screenshot of the boys (E6, #547)
   photoClose: () => closePhoto(),
   photoNoop: () => {},
   shopTab: a => { N().shopTab = a as 'you'; N().shopPage = 0; sfx.click(); },
@@ -689,6 +692,7 @@ const actions: Record<string, (arg: string) => void> = {
   dbgHerFree: () => { devHer.held = null; dbgNow(); },
   dbgHerArm: a => { devHer.arm = devHer.arm === a ? '' : a as 'tell'; dbgNow(); },
   dbgHerPhoto: a => devPhoto(a),
+  dbgShot: a => openShot(a),
   dbgHerText: a => devText(a),
   dbgHerNote: a => devNote(Number(a)),
   dbgHerMorning: a => devMorning(a),
@@ -741,7 +745,7 @@ const actions: Record<string, (arg: string) => void> = {
 };
 // The night waits for Let's go and the How-to cards after it (#173, ui/hold.ts): every action but those (and the debug
 // ones) is refused until then, from wherever it came (the game, the desk, her panel, the phone), and points at Let's go.
-const HELD_OK = new Set(['voiceOk', 'howtoClose', 'skipIntro', 'ptrToggle']);
+const HELD_OK = new Set(['voiceOk', 'howtoClose', 'skipIntro', 'ptrToggle', 'photoOpen', 'photoClose', 'photoNoop']);   // the boys' screenshots open while their chat is up (E6, #547)
 for (const k of Object.keys(actions)) {
   if (HELD_OK.has(k) || k.startsWith('dbg')) continue;
   const f = actions[k];
@@ -1702,7 +1706,7 @@ function recordView() {
 function voiceOk() {
   const v = S.g.voice;
   if (!v || launchHolds()) return;   // nothing starts the night before Age of Judgment has loaded (#127); then Let's go (#142)
-  chatDown(); sfx.click();
+  chatDown(); if (S.g.night?.photo) S.g.night.photo = null; sfx.click();
 }
 /** What the next can does (F2), from tuning.ts at draw time: the rush, its bill at tonight's multiplier, the warnings (crimson: '-'). */
 function fuelLines(): [string, string][] {
@@ -1734,7 +1738,7 @@ function drawSmallPieces() {
   if (modal && now - modalAt >= 66) {
     modalAt = now;
     if (modal === 'photo') modalCtx.clearRect(0, 0, modalCanvas.width, modalCanvas.height);
-    const r = modal === 'pause' ? PK.pause(t, pointerPref()) : modal.startsWith('record') ? PK.record(recordView(), t) : PK.photo(n!.photo!.key, n!.photo!.t, { first: n!.photo!.first, time: fmtClock(n!.photo!.clock) });
+    const r = modal === 'pause' ? PK.pause(t, pointerPref()) : modal.startsWith('record') ? PK.record(recordView(), t) : PK.photo(n!.photo!.key, n!.photo!.t, { first: n!.photo!.first, time: fmtClock(n!.photo!.clock), boys: n!.photo!.boys });
     modalCtx.drawImage(r.canvas, 0, 0); modalHits = r.hits;
   }
   // the microsleep: the lids close over the frame; shut, zzz
@@ -2192,8 +2196,8 @@ layerDefs([
   // O2 (#458): a do step has no close: Esc falls through to the pause menu, opened over it
   { id: 'thought', esc: 'safe', what: 'a see step or a story page (O2): Esc ends it, as its last click would', up: () => tutHolds() && !S.g.paused, end: () => { sfx.click(); tutGot(true); } },
   // a passing thought (T7) is ambient, as a Pointer: Esc passes it by
-  { id: 'photo', esc: 'close', what: 'her photo window', up: () => !!nightNow()?.photo, end: () => closePhoto() },
   { id: 'lets-go', esc: 'safe', what: "the boys' chat: Let's go", up: () => S.g.screen === 'night' && S.g.howto && !S.g.paused, end: () => { if (S.g.voice) voiceOk(); else actions.howtoClose(''); } },
+  { id: 'photo', esc: 'close', what: 'her photo window, or a screenshot of the boys (over their chat at 20:00 too, E6)', up: () => !!nightNow()?.photo, end: () => closePhoto() },
   { id: 'note', esc: 'close', what: 'her sticky note, open as a card (J4)', up: () => !!nightNow() && noteOpen(), end: () => { noteClose(); sfx.click(); } },
 ]);
 /** Esc on the night: her screen first (as built), the pause's own levels, then the stack, Excel's own Esc, the pause. */
@@ -2802,7 +2806,7 @@ function ptrZoneRaw(e: Element | null, cx: number, cy: number): PtrZone {
     if (overReal && askCanvas.style.display === 'block' && askHitAt(ev as PointerEvent)) base = 'click';
     else if (overReal) base = 'point';
     if (id === 'phHand' && n) { const [px, py] = phXY(ev as PointerEvent); if (phNope.some(h => px >= h.x && px < h.x + h.w && py >= h.y && py < h.y + h.h)) base = 'nope'; }
-    if (nightHeld() && (base === 'click' || base === 'grab') && !e.closest('#phHand, #phClose, #debug, #skipIntro')) base = 'nope';   // before Let's go: nothing else answers
+    if (nightHeld() && (base === 'click' || base === 'grab') && !e.closest('#phHand, #phClose, #modalArea, #debug, #skipIntro')) base = 'nope';   // before Let's go: nothing else answers
     return { world: 'game', base };
   }
   // the monitor's picture: the PC decides

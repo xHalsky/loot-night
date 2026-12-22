@@ -5,6 +5,7 @@
 // first boot, the load 2 s every night). A click or Space skips the logos and the title (a player who has seen the launch:
 // everything before the login); nothing starts the night before it ends. The render side is render/page/aoj.js (launchScreen), the
 // sound ui/launchSound.ts.
+import type { BoysLine } from '../data/voice';
 import { S } from '../core/state';
 import { T as TU } from '../config/tuning';
 import { toast } from '../core/fx';
@@ -102,8 +103,8 @@ export function loginChatAt(k: number): [number, number] {
   return [k === 0 ? a : launchAdvance(a, land(k - 1)), launchAdvance(a, land(k))];
 }
 /** The chat's bubbles paced to the launch: the ones in (a skipped stage's never come), and who is typing the next one. */
-export function launchChatAt(chat: [string, string][], t: number, start = from): { lines: [string, string][]; typing: string | null } {
-  const lines: [string, string][] = [];
+export function launchChatAt(chat: BoysLine[], t: number, start = from): { lines: BoysLine[]; typing: string | null } {
+  const lines: BoysLine[] = [];
   for (let k = 0; k < chat.length; k++) {
     if (start === 0 && dropped.has(k)) continue;
     const [d, at] = start > 0 ? loginChatAt(k) : firstChatAt(k);

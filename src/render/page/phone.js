@@ -894,6 +894,7 @@ let SELFIE_PIC = null;
 const SELFIE_ART = {};
 const selfiePic = (key) => { const a = SELFIE_PIC && SELFIE_PIC(key); return a && a.img.naturalWidth === SELFIE_W && a.img.naturalHeight === SELFIE_H ? a : null; };
 function selfie(key) {   // { I: C9 indices, rgba: ImageData, canvas }
+  const shot = boysShot(key); if (shot) return shot;   // a screenshot of the boys (E6, #547): its own size
   const art = selfiePic(key);
   if (art) {   // the picture itself, 1:1, in its own colours: never recoloured or re-dithered
     if (SELFIE_ART[key] && SELFIE_ART[key].src === art.img) return SELFIE_ART[key];
@@ -930,9 +931,9 @@ function drawItem(m, y, t) {
   if (m[0] === 'date') { const w = measure(m[1], 'tiny'), a = Math.round(56 - w / 2 - 5), b = Math.round(56 + w / 2 + 4); tx(m[1], 56, y + 3, P.s4, { align: 'c' }); rrI(10, y + 5, a - 10, 1, 0, P.s2); rrI(b, y + 5, PH.sw - 10 - b, 1, 0, P.s2); return; }
   if (m[0] === 'sys') { tx(m[1], 56, y + 2, P.s4, { align: 'c' }); return; }
   if (m[0] === 'photo') {
-    const x = 7, o = m[2] || {};
+    const x = 7, o = m[2] || {}; if (boysShot(m[1])) y += 3;   // a screenshot comes under its line (E6, #547)
     rrI(x, y, PB.w, PB.h, 4, P.d3); rrI(x - 1, y + PB.h - 1, 2, 1, 0, P.d3);
-    const [sx, sy] = (selfiePic(m[1]) || { crop: PHOTO_CROP[m[1].split(':')[0]] || PHOTO_CROP.duvet }).crop;   // a weekday selfie without its picture: the duvet's code-drawn selfie and crop (0.368.0)
+    const [sx, sy] = (boysShot(m[1]) || selfiePic(m[1]) || { crop: PHOTO_CROP[m[1].split(':')[0]] || PHOTO_CROP.duvet }).crop;   // a weekday selfie without its picture: the duvet's code-drawn selfie and crop (0.368.0)
     PH_PHOTOS.push({ key: m[1], x: PHX(x + 1), y: PHY(y + 1), w: PB.w - 2, h: PB.h - 2, sx, sy, clip: CLIP && CLIP.slice() });
     if (o.ring) { const on = Math.floor(t * 6) & 1; for (let k = 0; k < PB.w + 4; k++) if (((k >> 1) + on) & 1) { px(x - 2 + k, y - 2, P.gold); px(x - 2 + k, y + PB.h + 1, P.gold); } for (let k = 0; k < PB.h + 4; k++) if (((k >> 1) + on) & 1) { px(x - 2, y - 2 + k, P.gold); px(x + PB.w + 1, y - 2 + k, P.gold); } }
     if (o.tap != null) hit(x, y, PB.w, PB.h, 'photoOpen', o.tap);   // the game: tap it to open it (#92)
@@ -1043,7 +1044,7 @@ function paintPhotos(g) {
       if (s.clip && (X < s.clip[0] || Y < s.clip[1] || X >= s.clip[2] || Y >= s.clip[3])) continue;
       const cx = i < r ? r - i - 0.5 : i >= s.w - r ? i - (s.w - r) + 0.5 : 0, cy = j < r ? r - j - 0.5 : j >= s.h - r ? j - (s.h - r) + 0.5 : 0;
       if (cx && cy && cx * cx + cy * cy > r * r) continue;
-      const k = pv ? (j * s.w + i) * 4 : ((s.sy + j) * SELFIE_W + s.sx + i) * 4, o = (j * s.w + i) * 4, src = pv || S.img.data;
+      const k = pv ? (j * s.w + i) * 4 : ((s.sy + j) * (S.w || SELFIE_W) + s.sx + i) * 4, o = (j * s.w + i) * 4, src = pv || S.img.data;
       D[o] = src[k]; D[o + 1] = src[k + 1]; D[o + 2] = src[k + 2];
     }
     g.putImageData(img, s.x, s.y);
@@ -1051,16 +1052,20 @@ function paintPhotos(g) {
 }
 // the photo opened: a normal window beside the phone, the whole photo at its own pixel size, her name and the time on
 // its bar, the close box (or Esc, or a click outside). The first time: Goodwill +5 (fan-service step 5).
+/** Where a photo opens: hers upright (180 x 240), a screenshot of the boys lying (312 x 186), both clear of the phone in his hand. */
+function photoBox(key) { const s = boysShot(key); return s ? [306, 60, s.w + 12, s.h + 22] : [356, 50, SELFIE_W + 12, SELFIE_H + 22]; }
 function photoWindow(ctx, key, t, o = {}) {
-  const w = SELFIE_W + 12, h = SELFIE_H + 22, x = o.x ?? 356, y = o.y ?? 50;
+  const [x, y, w, h] = photoBox(key);
   let L = smLayer(640, 360, () => {
     shadowFlatSm(x + 2, y + 3, w, h);
     smGlass(x, y, w, h);
+    if (o.boys) text('The Boys', x + 6, y + 4, 'tiny', P.moon); else {
     text('Jessie', x + 6, y + 4, 'tiny', P.d6);
     const hx = x + 6 + measure('Jessie', 'tiny') + 3; for (const [a, b] of [[0, 1], [1, 0], [2, 1], [3, 0], [4, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [1, 3], [2, 3], [3, 3], [2, 4]]) putI(hx + a, y + 4 + b, P.d6);
+    }
     text(o.time || '00:41', x + w - 18, y + 4, 'tiny', P.s5, { align: 'r' });
     smClose(x + w - 13, y + 2);
-    rectI(x + 5, y + 15, SELFIE_W + 2, SELFIE_H + 2, P.s2);
+    rectI(x + 5, y + 15, w - 10, h - 20, P.s2);
   });
   ctx.drawImage(L, 0, 0);
   ctx.drawImage(selfie(key).canvas, x + 6, y + 16);
@@ -1312,6 +1317,6 @@ function livePhone(v, t) {
   const c = drawPhoneHand('live', t, { v });
   return { canvas: c, hits: PH_HITS, scroll: PH_SCROLL, nope: PH_NOPE };   // scroll: the thread on screen, for the scroller (#140), or null
 }
-return { whoCol, deskBubbleSize, deskBubble, PH, HAND, DT, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, deskScreen, CALLERS, avatarAt, glyphAt, fitT, photoWindow, selfie, setSelfieArt: (f) => { SELFIE_PIC = f; }, SELFIE_W, SELFIE_H, vPaint, arcCut, livePhone };
+return { whoCol, deskBubbleSize, deskBubble, PH, HAND, DT, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, deskScreen, CALLERS, avatarAt, glyphAt, fitT, photoWindow, photoBox, selfie, setSelfieArt: (f) => { SELFIE_PIC = f; }, SELFIE_W, SELFIE_H, vPaint, arcCut, livePhone };
 })();
 const { PH, PHONE_SCREENS, drawPhoneHand, drawPhoneOver, livePhone } = PHONEOS;

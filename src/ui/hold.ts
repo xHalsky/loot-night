@@ -18,13 +18,15 @@ export const nudgeAge = () => (performance.now() - nudgeAt) / 1000;
 export function letsGoWait(): number {
   const up = S.g.screen === 'night' && !!S.g.voice && !launchHolds();
   if (!up) { readyAt = -1; return -1; }
-  if (readyAt < 0) readyAt = performance.now();
+  if (readyAt < 0 || S.g.night?.photo) readyAt = performance.now();   // looking at the boys' screenshot (E6, #547): it waits again after it
   return (performance.now() - readyAt) / 1000;
 }
+/** A screenshot nobody has opened is in the chat: the ask's dim would put it out of reach, so it comes later (LETSGO_SHOT_SEC). */
+const shotWaits = () => !!S.g.voice && !S.g.voice.opened && S.g.voice.chat.some(l => l[2]);
 /** The hint: 0 none; 1 the button breathes; 2 it asks (a refused click just now, or it has waited LETSGO_HINT_SEC):
  *  the gold ring and the callout point at it. */
 export function letsGoHint(): 0 | 1 | 2 {
   const w = letsGoWait();
   if (w < 0) return 0;
-  return nudgeAge() < T.LETSGO_NUDGE_SEC || w > T.LETSGO_HINT_SEC ? 2 : 1;
+  return nudgeAge() < T.LETSGO_NUDGE_SEC || w > (shotWaits() ? T.LETSGO_SHOT_SEC : T.LETSGO_HINT_SEC) ? 2 : 1;
 }

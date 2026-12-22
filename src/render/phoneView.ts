@@ -1,5 +1,6 @@
 // The phone in your hand (V8, #73; grid doc 7f) as a view model for the renderer's live phone (phone.js, LIVE).
-import { photoLeft } from '../systems/selfies';
+import { photoLeft, isShot } from '../systems/selfies';
+import type { BoysLine } from '../data/voice';
 import { launchT, launchChatAt, launchHolds, launchFrom } from '../systems/launch';
 import { on, dayName } from '../systems/week';
 import { battOn, battery, phoneDead, battCost, deviceState, deviceBlocked, teaDue } from '../systems/home';
@@ -25,7 +26,7 @@ export function phoneShown(): boolean {
   return !!n && S.g.screen === 'night' && (voiceUp() || n.game?.kind === 'phone' || n.preMenu === 'phone' || phoneAction());
 }
 
-type Item = ['date' | 'sys' | 'l' | 'r', string] | ['photo', string, { left?: number; ring?: boolean; tap?: number }];
+type Item = ['date' | 'sys' | 'l' | 'r', string] | ['photo', string, { left?: number; ring?: boolean; tap?: number | string }];
 /** A chat's lines with a grey separator between sittings: the day for an earlier night, "Today 23:12" for the first
  *  of tonight, the time after a gap of half an hour. */
 export function chatItems(lines: ChatLine[], extra: Item[] = []): Item[] {
@@ -34,7 +35,7 @@ export function chatItems(lines: ChatLine[], extra: Item[] = []): Item[] {
   for (const l of lines) {
     if (!prev || prev.night !== l.night) out.push(['date', l.night === S.g.nightsPlayed ? `Today ${fmtClock(l.clock)}` : dayName(l.day ?? l.night)]);
     else if (l.clock - prev.clock >= 30) out.push(['date', fmtClock(l.clock)]);
-    if (l.s === 'photo') { const left = photoLeft(l), i = lines.indexOf(l); out.push(['photo', l.text, left != null ? { left, ring: true, tap: i } : { tap: i }]); }   // her photo (#92): tap it
+    if (l.s === 'photo') { const left = photoLeft(l), i = lines.indexOf(l); out.push(['photo', l.text, isShot(l.text) ? { tap: l.text } : left != null ? { left, ring: true, tap: i } : { tap: i }]); }   // her photo (#92): tap it
     else out.push([l.s, l.text]);
     prev = l;
   }
@@ -81,7 +82,7 @@ export function shopFlashed(id: string) { shopFlash = { id, at: performance.now(
 export const voiceUp = () => !!S.g.voice && S.g.howto && !S.g.paused;
 let voiceOf: unknown = null, voiceAt = 0, chatSeen = 0;
 /** The boys' chat at tt seconds (#102, #108): how many bubbles are in, and who is typing the next one (null when done). */
-export function chatAt(chat: [string, string][], tt: number): { shown: number; typing: string | null } {
+export function chatAt(chat: BoysLine[], tt: number): { shown: number; typing: string | null } {
   let at = T.CHAT_FIRST_SEC;
   for (let k = 0; k < chat.length; k++) {
     const type = Math.min(T.CHAT_TYPE_MAX, T.CHAT_TYPE_SEC + chat[k][1].length * T.CHAT_TYPE_PER_CHAR);
@@ -101,7 +102,7 @@ export function phoneView() {
     const tt = launch ? lt : (performance.now() - voiceAt) / 1000;
     const { lines, typing } = launch ? launchChatAt(g.voice!.chat, lt) : (({ shown, typing: ty }) => ({ lines: g.voice!.chat.slice(0, shown), typing: ty }))(chatAt(g.voice!.chat, tt)); const shown = lines.length;   // the boys typing, a bubble at a time (#102; always text, #108); paced to the launch (#127: the first Monday's whole, every night after from the login)
     if (shown > chatSeen) { chatSeen = shown; sfx.chatIn(); }
-    return { ...base, screen: 'intro', date: g.voice!.date, items: lines.map(([w, s]) => ['l', `${w}: ${s}`]), typing,
+    return { ...base, screen: 'intro', date: g.voice!.date, items: lines.flatMap(([w, s, shot]): Item[] => [['l', `${w}: ${s}`], ...(shot ? [['photo', shot, { tap: shot }] as Item] : [])]), typing,
       loading: launch && launchHolds() ? Math.min(1, Math.max(0, (lt - launchFrom()) / (T.LAUNCH_SEC - launchFrom()))) : null,   // until it has loaded: "Age of Judgment is loading", not a button
       hint: letsGoHint() };   // Let's go breathes while it waits, and asks for you (#173)
   }
@@ -117,7 +118,7 @@ export function phoneView() {
     const her = g.herThread ?? [], boys = g.boysThread ?? [], lh = her[her.length - 1], lb = boys[boys.length - 1];
     return { ...base, screen: 'messages', rows: [
       { id: 'babe', who: 'Jessie', av: 'babe', her: true, last: lh ? (lh.s === 'r' ? 'You: ' : '') + lh.text.replace(' ♥', '') : 'No messages yet', time: lh ? fmtClock(lh.clock) : '', unread: herUnread() },
-      { id: 'boys', who: 'The Boys (3)', av: 'boys', last: lb ? (lb.s === 'r' ? 'You: ' : '') + lb.text : 'No messages yet', time: lb ? fmtClock(lb.clock) : '', unread: boysUnread() },
+      { id: 'boys', who: 'The Boys (3)', av: 'boys', last: lb ? (lb.s === 'r' ? 'You: ' : '') + (lb.s === 'photo' ? 'a screenshot' : lb.text) : 'No messages yet', time: lb ? fmtClock(lb.clock) : '', unread: boysUnread() },
     ].filter(r => r.her || on('messages')) };   // Monday and Tuesday: her chat only (O4); the boys' chat is on the phone from Wednesday
   }
   if (app === 'babe') return { ...base, screen: 'babe', items: chatItems(g.herThread ?? []), action: chatAction('text') };

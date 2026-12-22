@@ -73,9 +73,10 @@ function drawNote(v) {
     notePaper(x, y, w, h, NOTE_TILT.small + (NOTE_TILT.card - NOTE_TILT.small) * k);
     if (k >= 1) {
       rectI(B.x + B.w / 2 - 18, B.y - 4, 36, 9, C9.beige); frameI(B.x + B.w / 2 - 18, B.y - 4, 36, 9, C9.tan);   // a strip of tape
-      const words = String(v.text || '').replace(/\s+J$/, ''), lines = sfWrap(words, B.w - 32).slice(0, 4);
+      const all = String(v.text || '').replace(/\s+J$/, ''), heart = /\s*♥$/.test(all), words = all.replace(/\s*♥$/, ''), lines = sfWrap(words, B.w - 32).slice(0, 4);
       const top = B.y + Math.round((B.h - 14 * lines.length) / 2) - 4;
       lines.forEach((l, i) => text(l, B.x + 16, top + i * 14, 'head', C9.plum));
+      if (heart) sfHeart(B.x + 20 + measure(lines[lines.length - 1], 'head'), top + (lines.length - 1) * 14 + 3, C9.rose, null);   // her heart closes the last line (E6, #547): the head face has none, so it is the dialogue's own pixel heart
       text('J', B.x + B.w - 24, B.y + B.h - 26, 'headL', C9.rose);
     }
     NOTE_HITS.push({ x: 0, y: 0, w: 640, h: 360, act: 'noteClose', arg: '', tip: '' });   // another click anywhere closes it

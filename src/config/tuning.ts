@@ -370,6 +370,7 @@ export const T = {
   TOWNCHAT_REPLY_PX: 220,         // ...from the nearest player in sight within this many px of the one who spoke; none, the thread just stops
   TOWNCHAT_THREAD_WAIT_SEC: 2.5,  // an answer that cannot be shown yet (no room, nobody ready) is waited for this long
   TOWNCHAT_ECL_P: 0.35, TOWNCHAT_ECL_REPEAT_SEC: 45,   // the Eclipse's Sunday (E5, #538): this share of the turns is one of its five lines, each at most once in this long
+  TOWNCHAT_TEASE_P: [0.125, 0.125, 0.25, 0.25, 0.25, 0.25, 0.5],   // week one before the Eclipse (E6, #547), Monday to Sunday: this share of the turns is about it
   TOWNCHAT_THREAD_REST_SEC: 0.8,  // a thread's extra lines rest the chat this long after it (so threads do not make the bubbles busier)
   TOWNCHAT_ROTATE: 4,             // a third of the twelve seats gets a new name each night
   CHAT_FIRST_SEC: 0.4, CHAT_TYPE_SEC: 0.25, CHAT_TYPE_PER_CHAR: 0.012, CHAT_TYPE_MAX: 0.8, CHAT_GAP_SEC: 0.2,   // the other 20:00 chats (#102): typing dots, then the bubble
@@ -949,7 +950,7 @@ export const T = {
   DESK_MUSIC_FADE_OUT_SEC: 0.3,   // ...and goes as you switch back
   TASK_BLINK_FLASHES: 3,          // the game chose for you while Excel was in front: its taskbar button blinks this often (#165)
   TASK_BLINK_ON_SEC: 0.4,
-  LETSGO_HINT_SEC: 6,             // Let's go waited this long: the ring and the callout point at it (#173)
+  LETSGO_HINT_SEC: 6, LETSGO_SHOT_SEC: 15,             // Let's go waited this long: the ring and the callout point at it (#173)
   LETSGO_NUDGE_SEC: 4,            // ...and for this long after a click the hold refused         // each blink on (and off) this long, like a Windows app asking for you
   AOJ_TOP_HZ: 9500,               // the console's output rolls off above this
   AOJ_GLUE_DB: -22,               // the glue's threshold (ratio 2.5, soft knee): the loud moments lean on the music a little
@@ -1094,6 +1095,8 @@ export const T = {
   UNIDENTIFIED_VENDOR_MULT: 0.5,
   // The Eclipse (E2, #535; claude/loot-night-eclipse.md): the server event of week one's Sunday (NIGHT_SCHEDULE's eclipse), on the night's clock
   ECL_FROM: 21 * 60 + 30, ECL_TOTAL: 24 * 60, ECL_TO: 25 * 60,   // it starts, totality, it ends (she calls him to bed)
+  ECL_MOON: [0.16, 0.3, 0.44, 0.58, 0.72, 0.87],   // week one's town moon before it (E6, #547): how much is eaten, Monday to Saturday; Sunday is the whole eclipse
+  ECL_SHOT_FLOOR: 10,             // the floor the boys' screenshots' weapons are from
   ECL_RARE: 1.5,                  // a drop's chance to be rare during it, x this (taken from the commons: every other rarity's chance stays)
   ECL_SWAP: { tease: 1, cuddle: 1, chat: 1 } as Record<string, number>,   // her visits during it never check the screen: a peek becomes one of these (a cuddle only while she's happy)
   // Totality (E3, #536): the Eclipsed. Not a boss (Flee works), one champion; HP and attack as on floor 1, before the floor's growth

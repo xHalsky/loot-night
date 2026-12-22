@@ -1,10 +1,11 @@
 import { T } from '../config/tuning';
 import { S } from '../core/state';
 import { townBank, townKeep } from '../ui/prefs';
-import { eclipseNight } from './eclipse';
+import { totalityNow } from './eclipse';
+import { rules } from './week';
 import {
   CATS, WEIGHTS, SINGLES, THREADS, NAMES, GATE_PERSONAS, GATE_HOP, RUNNER_PERSONAS, DANCER_PERSONA, ROLES, FLOORS, PRICES, RARITIES, NS,
-  ECLIPSE_LINES, type Cat, type Persona, type Where, type Name, type ThreadLine,
+  ECLIPSE_LINES, ECLIPSE_LATE, TOTALITY_LINE, TEASE_EARLY, TEASE_MID, TEASE_LANTERNS, TEASE_HOURS, TEASE_SUNDAY, type Cat, type Persona, type Where, type Name, type ThreadLine,
 } from '../data/townchat';
 
 // Ravenhold's chat (#252; docs/design/town-chat.md): who the players in town are, and what they say. This is the whole
@@ -155,6 +156,16 @@ const dist = (a: Head, b: Head) => Math.hypot(a.x - b.x, a.y - b.y);
 /** A place pulls its own talk: at a door, the chores and the trading. */
 const pull = (place: string, c: Cat) => (place.startsWith('door:') && (c === 'chore' ? 2.5 : c === 'trade' ? 1.5 : 1)) || 1;
 
+/** What the strangers may say about the Eclipse now: the lines, their share of the turns, and how long before one comes again. Null outside
+ *  week one. Before it the pool's own no-repeat holds; during it TOWNCHAT_ECL_REPEAT_SEC. */
+export function eventLines(): { lines: string[]; p: number; every: number } | null {
+  const n = S.g.night, r = rules(), d = r.day % 7;
+  if (!n || r.week !== 1) return null;
+  if (d === 6 && n.clock >= T.ECL_FROM) return { lines: [...ECLIPSE_LINES, ...(totalityNow() ? [TOTALITY_LINE] : []), ...(n.clock >= T.ECL_TOTAL ? ECLIPSE_LATE : [])], p: T.TOWNCHAT_ECL_P, every: T.TOWNCHAT_ECL_REPEAT_SEC };
+  const lines = d === 6 ? [...(n.clock < T.ECL_FROM - 60 ? [TEASE_HOURS] : []), ...TEASE_SUNDAY] : d < 2 ? TEASE_EARLY : [...TEASE_MID, ...(d >= 4 ? [TEASE_LANTERNS] : [])];
+  return { lines, p: T.TOWNCHAT_TEASE_P[d], every: T.TOWNCHAT_REPEAT_SEC };
+}
+
 type Chosen = { cat: Cat; thread: boolean; i: number; take(): void; text: string; dict: Dict };
 /** The line this speaker says now, or null (nothing he may say, or nothing that fits). Nothing is spent until it is shown. */
 function choose(h: Head, heads: Head[], ctx: Ctx, skip: Set<string>, fits: (h: Head, line: string) => boolean): Chosen | null {
@@ -168,8 +179,9 @@ function choose(h: Head, heads: Head[], ctx: Ctx, skip: Set<string>, fits: (h: H
   const okT = (i: number) => { const th = THREADS[i], l = th.lines[0]; return !skip.has(keyT(i)) && mayLine(l, th.cat, persona) && whereOk(th.where, h.place) && !recent(keyT(i)) && hasSlots(l.text) && replier(i); };
   const all = CATS.filter(c => c !== lastCat && weight(persona, c) > 0).map(c => ({ c, s: SING[c].some(okS), t: THR[c].some(okT) })).filter(o => o.s || o.t);
   if (!all.length) return null;
-  if (eclipseNight() && rnd() < T.TOWNCHAT_ECL_P) {   // the Eclipse's Sunday (E5, #538): its own lines, none again within TOWNCHAT_ECL_REPEAT_SEC
-    const free = ECLIPSE_LINES.filter(l => !skip.has('e|' + l) && clock() - (townBank().said['e|' + l] ?? -1e9) >= T.TOWNCHAT_ECL_REPEAT_SEC && fits(h, l));
+  const ev = eventLines();   // the Eclipse: week one's teasers (E6, #547) and Sunday's own (E5, #538)
+  if (ev && rnd() < ev.p) {
+    const free = ev.lines.filter(l => !skip.has('e|' + l) && clock() - (townBank().said['e|' + l] ?? -1e9) >= ev.every && fits(h, l));
     if (free.length) { const text = pick(free); return { cat: 'party', thread: false, i: -1, take() {}, text, dict: {} }; }
   }
   const wantThread = rnd() < T.TOWNCHAT_THREAD_P;   // about one turn in four, whichever category it falls in

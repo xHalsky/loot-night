@@ -153,10 +153,12 @@ export function genItem(ilvl: number, minRarity = 0, up = 0, o: GenOpts = {}): I
 
 /** An Ascendant weapon (E1, #534): the hero's own, at this item level. No dice: every line of a weapon at the top of a legendary's roll x
  *  the tier's 1.5, no downside, no special. Kept for good (locked): it can't be sold, melted, listed, rerolled or thrown away. */
-export function genAscendant(hero: HeroId, ilvl: number): Item {
+export const genAscendant = (hero: HeroId, ilvl: number): Item => ascendantItem(hero, ilvl, uid());
+/** The same without an id of the save's (the boys' screenshot, E6 #547, is no item). */
+export function ascendantItem(hero: HeroId, ilvl: number, id: string): Item {
   const d = ASCENDANTS[hero], mult = RARITY_MULT.ascendant;
   const affixes = SLOT_STATS.weapon.map((stat, i) => ({ stat, amount: round1(statBase(stat, ilvl) * mult * T.ASC_ROLL * (i === 0 ? 1 : 0.6)) }));
-  return { id: uid(), name: d.name, slot: 'weapon', rarity: 'ascendant', ilvl, affixes, value: 0, identified: true, locked: true, cls: hero, asc: hero };
+  return { id, name: d.name, slot: 'weapon', rarity: 'ascendant', ilvl, affixes, value: 0, identified: true, locked: true, cls: hero, asc: hero };
 }
 
 /** One affix line rolled again (the Forge's reroll, #221): the main line (0) keeps its stat and rolls its amount; a

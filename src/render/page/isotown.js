@@ -93,7 +93,7 @@ const cZone = (i, j) => {
 
 function cSky() {
   rect(0, 0, W, H, (x, y) => 0.06 + 0.16 * (y / H) ** 1.4 + 0.07 * Math.max(0, fbm(x / 46, y / 12, 911) - 0.5), M_STONE, 1);
-  if (!ISO_ECL) ellipse(40, 26, 8, 8, (x, y) => (Math.hypot(x - 37, y - 23) < 6 ? 0.94 : 0.8), M_STONE, 1);   // the Eclipse's night (E5, #538): the eaten moon takes its place (isoframe.js draws it)
+  if (ISO_ECL !== true) { const sx = 40 + 16 * (1 - (ISO_MOON ?? 0)) + 0.5, eaten = (x, y) => ISO_MOON != null && Math.hypot(x + 0.5 - sx, y + 0.5 - 26) <= 8.3; ellipse(40, 26, 8, 8, (x, y) => (eaten(x, y) ? 0.02 : Math.hypot(x - 37, y - 23) < 6 ? 0.94 : 0.8), M_STONE, 1); }   // week one: a bite more each night (E6, #547)   // the Eclipse's night (E5, #538): the eaten moon takes its place (isoframe.js draws it)
   for (let y = 0; y < 70; y++) for (let x = 0; x < 110; x++) { const d = Math.hypot(x - 40, y - 26); if (d < 44 && d > 9) { const i = y * W + x; B.V[i] += 0.05 * (1 - d / 44) ** 2; } }
 }
 // the block's two front faces: solid stone, the left in the moon's light, the right in shade, darker toward a straight
@@ -347,7 +347,7 @@ function buildC(L) {
   items.push({ d: 30, f: () => tagged(L, 9, cCathedral) });
   for (const sp of C_SPOTS) if (sp.lot) items.push({ d: sp.lot[0] + sp.lot[1] + 20, f: () => { const fn = () => { sp.top = C_DRAW[sp.id](sp.lot); }; tagged(L, C_SPOTS.indexOf(sp) + 1, sp.kind === 'plot' && !sp.lv && !C_ALL_BUILT ? () => cPlanSheet(sp) : fn); } });
   for (const p of ISO_POSTS) if (p.kind === 'trader') items.push({ d: p.i + p.j + 3, f: () => cStall(p) });   // the traders' stalls (#236)
-  items.push({ d: 140, f: () => { const V0 = L.V.slice(); cSaint(); for (let k = 0; k < V0.length; k++) if (L.V[k] !== V0[k] && CDEP[k] < 140) CDEP[k] = 140; if (ISO_ECL) eclDrape(L, V0); } });
+  items.push({ d: 140, f: () => { const V0 = L.V.slice(); cSaint(); for (let k = 0; k < V0.length; k++) if (L.V[k] !== V0[k] && CDEP[k] < 140) CDEP[k] = 140; if (ISO_ECL === true) eclDrape(L, V0); } });
   if (ISO_ECL) items.push(...eclTownItems(L));   // the Eclipse's dressing (E5, #538)
   items.sort((a, b) => a.d - b.d);
   for (const it of items) it.f();

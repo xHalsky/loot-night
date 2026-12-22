@@ -1,3 +1,4 @@
+import { SHOTS } from '../data/voice';
 import { devHer, DEV_VISITS, DEV_ACTS, DEV_PHOTOS, DEV_TEXTS, DEV_NOTES, DEV_MORNINGS } from '../systems/devher';
 import { EVE_ALL } from '../data/jessie';
 import { TRASH_TIP } from '../data/items';
@@ -231,6 +232,7 @@ export function debugParts(): { tabs: string; live: string; body: string } {
       + '<p class="dim">She stays at that stage until Let her go or a visit.</p>'
       + sec('Her photos', DEV_PHOTOS.map(([id, label]) => btn('dbgHerPhoto', label, id)).join('') + btn('dbgHerPhoto', 'All of them', 'all', 'gold'))
       + '<p class="dim">Opens her chat on the phone: click the photo there.</p>'
+      + sec("The boys' screenshots", Object.entries(SHOTS).map(([id, s]) => btn('dbgShot', s.name, id)).join(''))
       + sec('Her texts', DEV_TEXTS.map(([id, label]) => btn('dbgHerText', label, id)).join(''))
       + sec('Her note on the monitor', DEV_NOTES.map((x, i) => btn('dbgHerNote', esc(x.replace(/ J$/, '')), String(i), 'sfx')).join(''))
       + eveSec() + sec('End the night on her morning', DEV_MORNINGS.map(([id, label]) => btn('dbgHerMorning', label, id)).join(''))
