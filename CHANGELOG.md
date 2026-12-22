@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.401.0 (2026-12-23)
+
+- **She notices him only while he sees her** (Fixes #566; Paweł, 2026-12-22). The lean's red bar rises only while Jessie is really in the slit.
+  Look away from her and her next glance waits and the bar drains. It ran on a timer before, wherever he looked.
+- **The lean ends on her.** On the couch his head drifted to the empty doorway, and at the sheet mask to a bare wall. Now it stops where she is.
+- Monday's `lean3` step waits until she is in the slit.
+- `test/leancost.py` reads her door lines from the game (Fixes #567; test only).
+- The sims are byte for byte the same, the careless lean bot's too: with no view, she counts as seen.
+
 ## 0.400.3 (2026-12-22)
 
 - **Bash's heavier mix** (Fixes #565; Paweł's pick of three). The struck wood, the drum and his body lead; the iron and the crack sit back. Same

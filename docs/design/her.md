@@ -150,7 +150,7 @@ leans to the crack in the webcam while the battle slides off the right screen an
 shut; then the slit opens to the dragged width (`LEAN_OPEN_SEC`) and the right screen is his view through the crack: one
 camera at his eye 16 cm behind the gap, a slit of her flat as wide as the door is open (`LEAN_SLIT` 24 to 160 px,
 `LEAN_SLIT_START` 64). Let go during the turn: a glance, it plays back; let go leaned in: back in `LEAN_OUT_SEC`. Every lean
-opens straight down the hallway (stop 2) and his head drifts to where she is (`LEAN_DRIFT_SEC`); in no room the lean reaches it
+opens straight down the hallway (stop 2) and his head drifts to where she is (`LEAN_DRIFT_SEC`; `LEAN_AIM`: she is in a 64 px slit there, in every pose); in no room the lean reaches it
 stays on the hallway. Leaned in there is no pointer: the mouse moves his head from wherever it is, left and right, relative, the view
 following the mouse (`LEAN_GAIN_PX` 400 CSS px for the whole lean, the same at every scale; no pointer lock), and any move takes over from the drift:
 1 the kitchen, 2 the bathroom through its door, 3 the living room, then the hall mirror; a gold "move" with two arrows under
@@ -190,9 +190,10 @@ all of them), pre-dithering the painting (resampling breaks a checker), new colo
 
 **She can see you.** From where she sits she glances at your door every `LEAN_LOOK_GAP` (5 to 12) s: her tell first
 (`SPOT_TELL_SEC` 0.5: she pauses, her head turns; the eye over the slit half opens, blinking), then she looks for
-`LEAN_LOOK_SEC` (1.6 s) and the red bar fills: `LEAN_SPOT_RATE` (0.45) a second x1 at a 24 px slit to x2.5 at 160, x1.5
+`LEAN_LOOK_SEC` (1.6 s) and, **while he sees her** (#566, Paweł 2026-12-22; [lean-sight.md](lean-sight.md)), the red bar fills: `LEAN_SPOT_RATE` (0.45) a second x1 at a 24 px slit to x2.5 at 160, x1.5
 in the closer framing, x2 when she's in the mirror (it works both ways); it drains while she's busy. Let go during her
-tell and nothing fills. Full: "Enjoying the view?", you let go (the door shuts), and **she comes to check** (watching her
+tell and nothing fills. He sees her when the slit really shows `LEAN_SEE_PX` (40) of her pixels, whatever hides the rest; with her out of the slit
+her next glance waits, the bar drains and the eye over the slit is shut. No view (the sims) counts as seen. Full: "Enjoying the view?", you let go (the door shuts), and **she comes to check** (watching her
 H4, 0.343.0, [watch-her.md](watch-her.md)): a peek walking from the room she's in, near or far, never a fake-out, her doorway
 line one of the spotted ones ("Hi, spy."). Excel up is a pass, the game up a catch. Never in Monday's scripted first lean. Being
 seen pays nothing (it was Goodwill +10 at 40+, else Mood +5). **The slit opening creaks** into her Noise bar, from Tuesday:
@@ -207,7 +208,7 @@ bathroom (her at the basin in her sheet mask) and the bedroom; her shower or bat
 meanwhile), the tutorial's three Lessons: `lean1` at the door ("She's busy. Hold your door open to lean in and
 watch."; holding the door ends its crawl), `lean2` on the slit ("The mouse looks around. Let go to play.", till you
 lean through a stop or let go), `lean3` at her first tell ("Let go now, or she sees you.", the game crawls till you let
-go: it never spots you). The wheel and the right button are in the pause record and the door's tooltip. The first lean
+go: it never spots you; it waits until she is in the slit, on the next lean if he lets go first). The wheel and the right button are in the pause record and the door's tooltip. The first lean
 can't be told on in its first `LEAN_FIRST_SAFE_SEC` (6 s).
 
 **Visit telegraph.**
