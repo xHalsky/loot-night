@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.396.0 (2026-12-22)
+
+**No line says what its speaker can't know, or what isn't true when it plays** (Fixes #551). **Paweł decided (2026-12-22):** the boys may mention her, but never know or comment on what she is doing,
+unless he says so for a line. The new lines and trigger changes are the design chat's calls, for his review. Text and its moments only.
+- **Billy's "dutch went dark"** no longer comes at her first step (it gave her away, every night). It comes when he really leaves the game while she is about, with the party in the dungeon. If he never
+  leaves it, or was in Excel already as she set out, nobody says it.
+- Lance's clean-tab line only with the party in the dungeon; the siege on Saturday not on Saturday or Sunday; the first descent's exchanges no longer set a time for a raid they are already in.
+- Tuesday's chat and the replay's: three lines that saw into the flat are gone.
+- **The away texts:** lines about a mob or a wound wait for a fight, lines about a rare for a rare held on the floor (a map or a feather doesn't count). A line can carry a need (`[dungeon]`, `[town]`,
+  `[clean]` in the lines doc): pulling only in the dungeon, standing still only in town, "nobody died" only after a clean run.
+- **"You missed a rare"** only when one was really left behind while he was away, not when one dropped.
+- The eight guild lines when she leans over the screen are cut. His thought at the door says yoga when she does yoga. A fake-out says the room she really went to, once she is there. "You smell like energy
+  drink" only after a can. Two dragons are angels, and her sister wants them over next week.
+- **Not built as written, for Paweł:** Lance's "legendary. in the bag." stays. That text goes out as the legendary lands in the bag (Light Fingers took it), so "on the floor" would be false.
+- New: `test/lines.ts` (each trigger in the wrong state and the right one, no boys' line names what she does, a seeded week). Old draws are kept: the seeded sims are byte for byte the same.
+
 ## 0.395.1 (2026-12-22)
 
 **During the Eclipse a stranger's event line waits 3 minutes before it comes again** (Fixes #550; amends #549). `TOWNCHAT_ECL_REPEAT_SEC` 45 to 180, a start value (the design chat's call, for
