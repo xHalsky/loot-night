@@ -3,6 +3,18 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.398.0 (2026-12-22)
+
+**Bash hits** (Fixes #558). **Paweł (2026-12-22):** when he presses Bash it feels like nothing is happening; it is Monday's only skill, so it has to have juice. The look and its numbers are the design chat's calls (patch and spec
+`claude/loot-night-bash-juice.md`), for his review. View and sound only.
+- **What was wrong:** 0.352.0 copied the mock's pixel numbers onto a Dutch almost three times as tall. The lunge stopped short of everyone, the star was lost on a white target, and the number showed at the press, before the hit.
+- **Now** he pulls back and charges all the way to the target, front, back or boss, with streaks and after-images. At the hit the game freezes for a moment, the room goes dark, and a ragged burst opens at the shield. Then a bow of
+  force, sparks, chips, cracked flagstones, a harder shake, and the target thrown back. The sound is re-baked with more low end.
+- **Added in the build:** he leaps at a flyer (the patch's shield passed under an Ironwing); an enemy killed by a Bash stands until the hit, then crumbles; with several targets the others' numbers and flashes wait for the contact too;
+  his shadow runs with him.
+- The hit still lands 0.12 s after the press. No rule, damage, cooldown or dice changed: the seeded sims are byte for byte the same.
+- `test/bashfirst.ts` checks that the number, the HP and the fall wait for the contact and that the shield reaches every kind of target. Found: the words over a struck enemy pile up (#559), not fixed here.
+
 ## 0.397.1 (2026-12-22)
 
 **Three texts, after the line audit** (Fixes #553, #554, #555). Text only.
