@@ -66,6 +66,7 @@ first walk with no door or loot in the way; the floor's own fights wait behind h
 - **The strangers** (`eventLines` in `systems/townchat.ts`, `TEASE_*` in `data/townchat.ts`): `TOWNCHAT_TEASE_P` of the turns by night, under the pool's own no-repeat:
   none twice in 15 minutes of town. Monday 20 lines, Tuesday 26 (six about the login's 5), Wednesday 21, Thursday 23, Friday 27, Saturday 31, Sunday 17 and a count of the time by the
   half hour (`TEASE_CLOCK`). A long stay says them all: in about 10 minutes on Wednesday, 15 on Saturday, 4 on Sunday; then the everyday chat (`test/scripts/eventlines.ts`).
+  They are flavour, so a few that are loose at the edges stay ("2 hours" at 20:00, "LFG eclipse" after 01:00, Friday's lanterns; Paweł, 2026-12-22, #555). The one rule: none the day after.
 - **Her note on Saturday:** "Tomorrow is ours. ♥" (`EVE_NOTES.eclipseEve`), whatever else would come. The head face has no ♥, so the card draws the dialogue's pixel heart.
 
 ## Decisions

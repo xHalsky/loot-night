@@ -37,7 +37,7 @@ async def main():
                     await P.ev('L.launch.skip(); 0'); await P.wait(5500); await save(P, name); await done(P, name)
             if 'texts' in only:   # the first descent's exchanges, Billy's line, the longest away texts
                 for name, lines in (('invite1', [('Billy', 'come with me if you want to loot'), ('Mike', 'stay frosty'), ('Lance', 'i prefer the term "support main"')]), ('invite2', [('Mike', 'everyone in. good.'), ('Billy', 'i was here first'), ('Lance', 'you were not.')]),
-                                    ('away', [('Mike', '41 seconds before that rare is legally mine'), ('Lance', "i've been healing a statue this whole time")]), ('away2', [('Billy', "dutch went dark. i'm pulling the next pack anyway"), ('Lance', 'mike misses you. so do i. a bit.')])):
+                                    ('away', [('Mike', '41 seconds before that rare is legally mine'), ('Lance', "i've been healing a statue this whole time")]), ('away2', [('Billy', "dutch went dark. pulling anyway"), ('Lance', 'mike misses you. so do i. a bit.')])):
                     P = await boot(b, k, day=1); await P.ev("g.realLifeOff = false; n.interrupts = []; n.phoneDown = 0; n.apt.lastVisitEnd = 1e9; 0"); await P.wait(300)
                     for who, x in lines: await P.ev(f"L.texts.in({who!r}, 'boys', {x!r}); 0"); await P.wait(150)
                     await P.wait(500); await save(P, 'texts_' + name, (140, 180, 400, 360)); await done(P, 'texts ' + name)

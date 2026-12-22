@@ -24,7 +24,7 @@ export const BOYS_LINES: Partial<Record<BoysTrigger, Say[][]>> = {
   cleanTab: [[['Lance', 'dutch stopped moving. good thing i kept everyone alive']]],   // she came in and saw Excel, with the party in the dungeon
   raidLate: [[['Lance', "i'm too old for this"]]],   // Raid night? from 23:00
   raidUnlock: [[['Mike', "siege on saturday. bring pots. don't be late"]]],   // Raid night? is open (Goodwill); not on Saturday or Sunday
-  herVisit: [[['Billy', "dutch went dark. i'm pulling the next pack anyway"]]],   // while she is on her way or in: once Dutch really leaves the game with the party in the dungeon, never at her first step
+  herVisit: [[['Billy', "dutch went dark. pulling anyway"]]],   // while she is on her way or in: once Dutch really leaves the game with the party in the dungeon, never at her first step
   nudge: [[['Mike', 'hello?? cathedral.']]],   // the first Monday (#272): the party is still in town, 15 s after it came in
 };
 /** The in-dungeon moments now said by the party's voices: the old trigger and the doc's. */

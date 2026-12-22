@@ -215,7 +215,8 @@ The samples that checked the voices are the opening rows of each group in the li
     trigger per line (`NEEDS`, `needOk` in `systems/party.ts`). Lines about a mob, a wound or a rare sit in the fight's and the hold's pools.
   - **The cap:** `AWAY_MAX_TEXTS` 10 an absence, events included in the count, and events still go out after it.
   - **Events:** the wipe, a boss pulled (`BOSS_START`), a legendary, the party low and the goblin are rerouted to
-    `EV_*`; a rare held (the hold's start, `loot.ts`) says `EV_RARE` with the real timer. A wipe's {gold} is the run's
+    `EV_*`; a drop held (the hold's start, `loot.ts`: a rare or better, a map, a feather) says `EV_RARE` with
+    the real timer, and calls it a drop or loot, never a rare (#553). A wipe's {gold} is the run's
     unbanked gold. An event in the grace waits for it (the newest `AWAY_EVENT_MAX` 2). The other bubble moments are
     dropped while away (not held for your return).
   - **The third absence in five minutes** (`AWAY_AGAIN_COUNT` 3 in `AWAY_AGAIN_WINDOW_SEC` 300 s, counted tonight) opens

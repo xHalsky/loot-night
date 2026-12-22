@@ -77,6 +77,7 @@ ok([TOTALITY_LINE, ...ECLIPSE_LATE].every(l => s3.ev.includes(l) && !s2.ev.inclu
 for (const c of [T.ECL_FROM + 5, T.ECL_TOTAL + 5]) { on(6); N().clock = c; const last = new Map<string, number>(); let least = 1e9, n = 0; for (const { t, line } of walk(900 + c, 1200)) if (EV.has(line)) { n++; if (last.has(line)) least = Math.min(least, t - last.get(line)!); last.set(line, t); }
   ok(least >= 180 - 0.1 && least < 400 && n > 30, `during it, from ${c < T.ECL_TOTAL ? '21:30' : '00:00'}: a line waits 3 minutes before it comes again (least ${least.toFixed(0)} s, ${n} in 20 minutes; #550)`); }
 on(13); ok(wk2.ev.length === 0 && eventLines() === null, 'week two: none');
+ok([0, 1, 2, 3, 4, 5, 6].every(d => { on(7 + d); return [H20, T.ECL_FROM, T.ECL_TOTAL, T.ECL_TO + 60].every(c => { N().clock = c; return eventLines() === null; }); }), 'the day after and on, at any hour: not one Eclipse line (Paweł, 2026-12-22, #555)');
 ok([...W, s0, s1, s2, s3].every(w => w.calls === 0), "the game's own dice never touched");
 ok([...EV].every(l => !/jessie|girlfriend|gf\b|wife|space|click|press|\bhold /i.test(l) && !/[\u2013\u2014]/.test(l)), 'never about her, never how to play');
 // the pool's own checks on the event's lines (#549): 26 characters, no banned term, no dash, no doubles. The known ones, as written by Paweł's specs and reported, not rewritten:

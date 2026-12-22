@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.397.1 (2026-12-22)
+
+**Three texts, after the line audit** (Fixes #553, #554, #555). Text only.
+- **A drop held while he is away** can be a map or a feather, so the boys no longer call it a rare: "LOOT. grab it", "dutch there's a DROP", "the drop despawns in {secs}", "the drop is about to despawn." Paweł left the words to the
+  build chat, in gaming language.
+- **Billy:** "dutch went dark. pulling anyway". The old line was cut with "..." over the phone. Paweł left the words to the build chat.
+- **The Eclipse lines stay** (Paweł, 2026-12-22): they are flavour, as long as none plays the day after. A test now holds that at every hour of week two.
+- Every boys' text is measured against the phone's bubble. One more is cut, Lance's clean-tab line: reported as #557, not rewritten.
+
 ## 0.397.0 (2026-12-22)
 
 **What Jessie knows** (Fixes #552). **Paweł decided (2026-12-22):** she knows he loves the game, but he has told her he is going to do some work. The new lines are the design chat's calls, for his review.

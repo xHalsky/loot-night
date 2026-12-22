@@ -19,7 +19,8 @@ import { partyReset } from '../src/ui/prefs';
 import { BOYS_LINES } from '../src/data/boys';
 import { FIRST_CHAT, NIGHT_CHAT, WEEK_ONE_CHAT, replayChat } from '../src/data/voice';
 import { FRIENDS_TALKS } from '../src/data/content';
-import { PARTY_ROWS, PARTY_THREADS, NEEDS } from '../src/data/party';
+import { PARTY_ROWS, PARTY_THREADS, NEEDS, kindOf, widest } from '../src/data/party';
+import { layout } from '../src/text/atlas';
 import { dayName } from '../src/systems/week';
 
 let fails = 0;
@@ -99,6 +100,13 @@ ok(backTo(() => { P.partySay('DROP_RARE'); }) === 'BACK', 'a rare dropped while 
 ok(backTo(sink(rare())) === 'BACK_EPIC', 'a rare sank into the floor while he was away: "you missed a rare"');
 ok(backTo(sink(mapEntry('vault'))) === 'BACK', 'a map sank: a plain welcome back');
 ok(backTo(n => { n.floorLoot = [{ entry: common(), x: T.LOOT_EDGE_X + 1, t: 5 }]; moveFloorLoot(5); }) === 'BACK', 'a common was left behind: a plain welcome back');
+
+ok(PARTY_ROWS.filter(r => r[1] === 'EV_RARE').flatMap(r => r[2]).every(x => !/rare/i.test(x)), "a drop held while he is away may be a map or a feather: its texts say drop or loot, never rare (#553)");
+// over the lying phone a text has two lines of 88 px, then "..." (phone.js deskBubbleSize): every boys' text fits (#554)
+{ const wrap = (s: string) => { const o: string[] = []; let c = ''; for (const w of s.split(' ')) { const n = c ? c + ' ' + w : w; if (layout('tiny', n).w > 88 && c) { o.push(c); c = w; } else c = n; } return c ? [...o, c] : o; };
+  const away = [...Object.values(BOYS_LINES).flat(2).map(l => (l as string[])[1]), ...PARTY_ROWS.filter(r => kindOf(r[1]) === 'away').flatMap(r => r[2]), ...PARTY_THREADS.filter(t => kindOf(t.trigger) === 'away').flatMap(t => t.turns.map(x => x[1]))];
+  const KNOWN = ['dutch stopped moving. good thing i kept everyone alive'];   // reported, not rewritten (#557)
+  const cut = away.filter(x => wrap(widest(x)).length > 2 && !KNOWN.includes(x)); ok(!cut.length, `every text fits over the phone (${away.length}${cut.length ? '; cut: ' + cut.join(' / ') : ''})`); }
 
 // ---- 1d. his thought at the door, her morning, the fake-out
 { const n = night(0); const say = (a: 'tv' | 'yoga') => { n.apt.activity = a; return tutWords('lean1').thought; };

@@ -280,9 +280,9 @@ L | EV_WIPE | gg. | we wiped. i healed. i did. | that's on the ledger.
 B | EV_BOSS | BOSS dutch BOSS | boss is here | we need a tank NOW
 M | EV_BOSS | boss spawned. i'm not waiting. | we pulled the boss. it was billy.
 L | EV_BOSS | the boss. alone. without you. i see.
-B | EV_RARE | RARE. grab it | dutch there's a RARE
-M | EV_RARE | rare on the floor. {secs} seconds left. | the rare expires in {secs}. i'd hate to waste it. | i could take it. i'm not. yet.
-L | EV_RARE | the rare is going to vanish.
+B | EV_RARE | LOOT. grab it | dutch there's a DROP
+M | EV_RARE | good drop on the floor. {secs} seconds left. | the drop despawns in {secs}. i'd hate to waste it. | i could take it. i'm not. yet.
+L | EV_RARE | the drop is about to despawn.
 B | EV_LEGEND | LEGENDARY DUTCH LEGENDARY
 M | EV_LEGEND | a legendary dropped. i'm guarding it. | LEGENDARY. i'll hold it. for you.
 L | EV_LEGEND | legendary. in the bag. you're welcome?
