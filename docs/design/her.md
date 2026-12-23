@@ -178,8 +178,8 @@ set; a release build shows the rig.
 
 **The rooms' pictures** (0.407.0, `render/leanRooms.ts`). In playtest builds four AI placeholders, `lean_room_<id>`, 480 px tall and 1120 or 853 wide, each in its own 48
 colours (24 turned the mugs brown), no dither: the view scrolls and a dither would crawl. `tools/art/lean_rooms_pass.py` makes them. The shut door is code-drawn. The TV, the
-wine and the candles are drawn over them by her stage; the snack bowl is Paweł's picture on the couch's back (`lean_couch_bowl`, `COUCH_BOWL`, 0.414.0),
-always full (the code-drawn one emptied by the show; a release still has it). Paweł's own must keep the size and the furniture's places. Missing (a release): flat blocks of the same
+wine and the candles are drawn over them by her stage. No snack bowl stands by itself (Paweł, 0.416.0, #591: it looked bad):
+a bowl is only in a picture of her holding it, the couch fakeout's. Paweł's own must keep the size and the furniture's places. Missing (a release): flat blocks of the same
 rooms (`LEAN_CODE`) and the rig. Replaces the one painting from the door's real point (0.263.0): it was true to his eye, but it had to be wide, and wide gave her away.
 
 **She can see you.** From where she sits she glances at your door after `LEAN_LOOK_GAP` (2 to 4.5) s of him watching her, then every

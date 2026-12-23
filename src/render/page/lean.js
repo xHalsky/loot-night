@@ -30,9 +30,9 @@ function leanRoomCode(id, w, h) {
   return (LEAN_CODE_PX[id] = { w, px });
 }
 
-// what the activity changes in the rooms: the TV, the snack bowl, the bath's candles and wine
+// what the activity changes in the rooms: the TV, the bath's candles and wine
 function leanScene(act, stage, o = {}) {
-  const S = { act, stage, tv: null, bowl: null, candles: null, wine: null }, k = [0.12, 0.5, 0.9][stage];
+  const S = { act, stage, tv: null, candles: null, wine: null }, k = [0.12, 0.5, 0.9][stage];
   if (act === 'yoga' || act === 'couch') {
     // the TV by her show's stage (watching her H3): the intro's title colours flashing, the episode's slow cuts, the climax's fast
     // cuts, the credits dark with white lines; the yoga video's instructor in her pose. o.tvStage
@@ -41,7 +41,6 @@ function leanScene(act, stage, o = {}) {
     const cut = ts === 1 ? Math.floor(t / 2.6) : ts === 2 ? Math.floor(t / 0.8) : ts === 0 ? Math.floor(t / 0.45) : 0;
     S.tv = act === 'yoga' ? { kind: 'yoga', k } : { kind: ['intro', 'film', 'climax', 'credits'][ts], k, cut };
   }
-  if (act === 'couch') S.bowl = [1, 0.5, 0][stage];
   if (act === 'bath') { S.candles = [2.6, 1.5, 0.5][stage]; S.wine = [0.85, 0.45, 0.06][stage]; }
   return S;
 }
@@ -279,7 +278,6 @@ function drawLean(o) {
   if (w && o.rooms) {
     const tvA = o.act === 'yoga' && o.art && (o.art[o.poseKey] || o.art[String(o.stage + 1)]), tvPic = tvA && herSpritePix(tvA.img);   // the instructor: her pose's outline
     const S = leanScene(o.act, o.stage, o), top = o.top, off = Math.round(o.x) - LEAN.cx;   // the flat's x at the canvas's x 0
-    if (o.art && o.art[1] && o.art[1].bowl) S.bowl = null;   // the couch fakeout: the bowl is in her picture
     for (let x = xl; x < xr; x++) {
       const fx = x + off, R = o.rooms.find((r) => fx >= r.x && fx < r.x + r.w);
       if (!R) { for (let y = 0; y < H; y++) raw[y * W + x] = LEAN_INT[LC.s1]; continue; }
@@ -301,7 +299,7 @@ function drawLean(o) {
         const art = o.art, k = o.look === 'sees' ? (o.poseSpot && art[o.poseSpot] ? o.poseSpot : 'spotted') : o.look === 'tell' ? (o.poseTell && art[o.poseTell] ? o.poseTell : 'tell') : (o.poseKey && art[o.poseKey] ? o.poseKey : String(o.stage + 1));
         leanSprite(art[k], hx, hy, xl, xr);
       } else leanRig(o, hx, hy, xl, xr);
-      leanProps(S, rx0, top, xl, xr, o.t || 0, o.bathProps, o.bowl);
+      leanProps(S, rx0, top, xl, xr, o.t || 0, o.bathProps);
     }
   }
   // how many pixels of her this frame really shows: the red bar's rule reads it (systems/lean.ts)
@@ -341,19 +339,9 @@ function leanRig(o, hx, hy, xl, xr) {
   const F = herFigure(n[o.stage], LEAN.her, o.look, { flip: false }), dy = LEAN_RIG_DY[o.act] || 0, x0 = Math.round(hx - F.ax), y0 = Math.round(hy + dy - F.ay);
   for (let j = 0; j < F.h; j++) { if (dy && y0 + j > hy) break; for (let i = 0; i < F.w; i++) { const c = F.I[j * F.w + i]; if (c >= 0) leanPut(x0 + i, y0 + j, LEAN_INT[c], xl, xr, true); } }
 }
-// small things over the rooms: the snack bowl on the couch's back (without its picture: code-drawn, on the right arm), the wine and the candles on the tub's rim
-function leanProps(S, rx0, top, xl, xr, t, props, bowl) {
+// small things over the rooms: the wine and the candles on the tub's rim
+function leanProps(S, rx0, top, xl, xr, t, props) {
   const k = LEAN_K, put = (x, y, c) => leanPut(Math.round(x), Math.round(y), LEAN_INT[c], xl, xr, false);
-  if (S.bowl != null && bowl && bowl.img) {   // Paweł's bowl on the couch's back (#589), in front of her
-    const { w, h, px } = herSpritePix(bowl.img);
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = (j * w + i) * 4; if (px[p + 3] >= 128) leanPut(rx0 + bowl.at.x + i, bowl.at.y + j - top, (px[p] << 16) | (px[p + 1] << 8) | px[p + 2], xl, xr, false); }
-  } else if (S.bowl != null) {
-    const sx = rx0 + 498, base = 332 - top, rw = 1.9 * k, rh = 1.5 * k, y0 = base - rh;
-    for (let j = 0; j <= rh; j++) { const hw = rw * Math.sqrt(Math.max(0, 1 - (j / rh) ** 2)) * (1 - j / rh * 0.25); for (let i = -hw; i <= hw; i++) put(sx + i, y0 + j, Math.abs(Math.abs(i) - hw) < 1 || j >= rh - 0.6 ? HC.plum : (i < -hw * 0.3 ? HC.pink : HC.rose)); }
-    const fill = S.bowl, mh = fill * 1.3 * k;   // the chips: a mound over the rim, then level, then crumbs
-    for (let j = -mh; j <= 0.5; j++) { const hw = rw * 0.9 * (fill > 0.6 ? Math.sqrt(Math.max(0, 1 + j / Math.max(1, mh))) : 1); for (let i = -hw; i <= hw; i++) { const x = Math.round(sx + i), y = Math.round(y0 + j); if (fill <= 0.05) { if (((x * 7 + y * 3) % 11) === 0 && j > -0.5) put(x, y + 1, HC.tan); continue; } if (j > 0 && fill < 0.6 && Math.abs(i) > hw * 0.75) continue; put(x, y, (x + y) & 1 ? HC.gold : HC.tan); } }
-    if (fill <= 0.05) for (let i = -rw * 0.85; i <= rw * 0.85; i++) put(sx + i, y0, HC.plum);
-  }
   if (S.wine != null && props && props.img) {   // Paweł's glass and candles (#578), a row of cells a stage
     const { w: pw, px } = herSpritePix(props.img), B = props.at, y0 = B.y - B.cellH - top;
     for (const c of [B.glass, ...B.candles]) for (let j = 0; j < B.cellH; j++) { const fl = c.wax && j < c.wax[S.stage] - 2 && Math.sin(t * 13 + c.x) > 0.3 ? 1 : 0;

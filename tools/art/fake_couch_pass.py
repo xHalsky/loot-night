@@ -6,8 +6,7 @@ AI placeholders; never run on his final art. Replaces fakeout_pass.py's A1 and A
   A2 (turned round): in front of it, her forearms and the bowl on its top; the sketch lines left round her elbows are taken off.
   couch_2 (the normal night's second picture, her elbow on the couch's back): in front of it like A2, her tee hangs over its edge.
   couch_1 (her back) and couch_spotted (looking round at him): behind the couch, as A1.
-  bowl (the normal night's snack bowl, where he put it on the couch's back): lean_couch_bowl.png.
-   python3 tools/art/fake_couch_pass.py [a1=<A1_fakeout.png>] [a2=<A2_fakeout.png>] [tell=<A1_fakeout_tell.png>] [couch1=<couch_2_new_2.png>] [couch2=<couch_2_new.png>] [spotted=<couch_2_new_spotted.png>] [bowl=<A3_bowl.png>]"""
+   python3 tools/art/fake_couch_pass.py [a1=<A1_fakeout.png>] [a2=<A2_fakeout.png>] [tell=<A1_fakeout_tell.png>] [couch1=<couch_2_new_2.png>] [couch2=<couch_2_new.png>] [spotted=<couch_2_new_spotted.png>]"""
 import sys, os, numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -23,11 +22,11 @@ def couch_edge(x0, x1):   # the first row of the couch back's dark outline under
     return ndimage.median_filter(e, 5)
 
 TEE = ('couch1', 'couch2', 'spotted')   # the normal night's: the white tee, no bowl in them
-OUT = {'a1': 'her_lean_fakea_1', 'a2': 'her_lean_fakea_spotted', 'tell': 'her_lean_fakea_tell', 'couch1': 'her_lean_couch_1', 'couch2': 'her_lean_couch_2', 'spotted': 'her_lean_couch_spotted', 'bowl': 'lean_couch_bowl'}
+OUT = {'a1': 'her_lean_fakea_1', 'a2': 'her_lean_fakea_spotted', 'tell': 'her_lean_fakea_tell', 'couch1': 'her_lean_couch_1', 'couch2': 'her_lean_couch_2', 'spotted': 'her_lean_couch_spotted'}
 for key, path in (q.split('=', 1) for q in sys.argv[1:]):
     name = OUT[key]
     a = np.asarray(Image.open(path).convert('RGBA')).astype(np.float32).copy(); assert a.shape[:2] == (1280, 2986), (path, a.shape)
-    r, g, b, al = (a[..., i] for i in range(4)); a2 = key == 'a2'; front = key in ('a2', 'couch2', 'bowl')
+    r, g, b, al = (a[..., i] for i in range(4)); a2 = key == 'a2'; front = key in ('a2', 'couch2')
     if a2:
         top = (al > 200) & (r > g + 90) & (b > g + 25); top = ndimage.binary_closing(ndimage.binary_opening(top, iterations=2), iterations=2) & (a[..., :3].max(-1) > 110)
         a[top, :3] = A2_TOP
@@ -54,5 +53,5 @@ for key, path in (q.split('=', 1) for q in sys.argv[1:]):
     if key == 'spotted':   # the warm light on her cheek's edge: her 24 have no warm white, it came out cold
         rim = on & (xx > 330) & (yy > 185) & (yy < 212) & (im[..., :3].min(-1) > 150); im[rim, :3] = SKIN
     im[on & ~inner, :3] = np.where(im[on & ~inner, :3].max(-1, keepdims=True) > 80, LINE, im[on & ~inner, :3])
-    Image.fromarray(im).save(os.path.join(HER if key != 'bowl' else os.path.dirname(ROOM), name + '.png'))
+    Image.fromarray(im).save(os.path.join(HER, name + '.png'))
     print(f'{name}.png {x1 - x0} x {y1 - y0} at {x0}, {y0}  anchor [{SPOT[0] - x0}, {SPOT[1] - y0}]')

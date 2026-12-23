@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Her tell on the couch (batch 2's couch_tell.jpg, green screen with the couch drawn in) at the closer view's size (#577). The green is keyed; from
 the couch arms' top down she, her arm and the bowl are cut out by hand (KEEP, source px), because the couch's colours are too near the bowl's; cut at
-the couch back's top edge under her. The bowl painted in and her hand in it go (#589: the room has Paweł's own bowl). 0.043 x CLOSE (the set's scale), her shared 24. AI placeholder.
+the couch back's top edge under her. The bowl painted in and her hand in it go (#589; no bowl by itself since #591). 0.043 x CLOSE (the set's scale), her shared 24. AI placeholder.
    python3 tools/art/couch_tell_pass.py <couch_tell.jpg> [scale, 2.4 x the couch's FIT]"""
 import sys, os, numpy as np
 from PIL import Image, ImageDraw

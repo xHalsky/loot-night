@@ -121,7 +121,7 @@ import { lapLightLog, lapLightNow } from './render/lapLight';
 import { proOn, proStart, proUpdate, proAdvance, proChoose, proSkip, proLineDone, proStep, proChoosing, proMoveSel, proSetSel, proConfirm, proSel, proKind, proPick, proScript } from './systems/prologue';
 import { stillImage, allLoaded } from './render/stillArt';
 import { leanRooms } from './render/leanRooms';
-import { leanU, LEAN_FLAT, BATH_PROPS, COUCH_BOWL, LEAN_BED } from './data/leanFlat';
+import { leanU, LEAN_FLAT, BATH_PROPS, LEAN_BED } from './data/leanFlat';
 import { cliffDue, cliffStart, cliffPress, cliffEnd, weekOneStop } from './systems/cliff';
 import { cliffScreenView } from './render/cliffView';
 import { reliquaryView, setRelicHot } from './render/eclipseView';
@@ -144,7 +144,7 @@ starPics();
 for (const id of Object.values(CUDDLE_ART)) stillImage(id);   // the cuddle picture's four faces (0.225.0)
 /** The cuddle picture for a face, only when all four are in (a release build has none: the window shows over the dimmed battle). */
 const cuddlePic = (f: CuddleFace) => (Object.values(CUDDLE_ART).every(id => stillImage(id)) ? stillImage(CUDDLE_ART[f]) : null);
-for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART); stillImage(WINE_ART); stillImage(BEAT_CG); stillImage('corridor'); stillImage('lean_hand'); stillImage('lean_bath_props'); stillImage('lean_couch_bowl'); stillImage('lean_bed_shadow'); { const p = () => { if (!leanRooms()) setTimeout(p, 500); }; p(); }   // the lean's painting (0.263.0): prepared as soon as it loads, never in a lean frame
+for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART); stillImage(WINE_ART); stillImage(BEAT_CG); stillImage('corridor'); stillImage('lean_hand'); stillImage('lean_bath_props'); stillImage('lean_bed_shadow'); { const p = () => { if (!leanRooms()) setTimeout(p, 500); }; p(); }   // the lean's painting (0.263.0): prepared as soon as it loads, never in a lean frame
 for (const id of HER_SPRITE_IDS) stillImage(id); setDoorSpriteArt({ ready: allLoaded, img: stillImage });   // her sprites (0.238.0): loaded up front, so her first visit already has them   // her two selfies and the towel (0.221.0)
 setFakeArt(f => allLoaded(f === 'A' ? FAKE_A_FILES : f === 'B' ? ['selfie_fake_couch', 'selfie_fake_couch_preview'] : Object.values(FAKE_DOOR)));   // the fakeouts (#527): only with every picture
 PK.setShots(shotData, SHOTS);   // the boys' screenshots (E6, #547), drawn by the renderer from the game's own pieces
@@ -1032,10 +1032,10 @@ function leanArt(act: string): ReturnType<typeof leanSet> {
   if (act === 'mask' && bedNow() === 'mirror') return leanSet('mirror') ?? leanSet('mask');
   return leanSet(act);
 }
-/** The fakeout A (#527): A1 for every couch frame but her tell (its own) and spotted (A2); all loaded, or null. She has the snack bowl with her, so the code-drawn one goes. */
+/** The fakeout A (#527): A1 for every couch frame but her tell (its own) and spotted (A2); all loaded, or null. */
 function fakeA() {
   if (!allLoaded(FAKE_A_FILES)) return null;
-  return Object.fromEntries(LEAN_FRAMES.map(f => { const id = f === 'spotted' ? FAKE_A.spotted : f === 'tell' ? FAKE_A.tell : FAKE_A.frame, [ax, ay, mode] = LEAN_ANCHOR[id]; return [f, { img: stillImage(id), ax, ay, mode, bowl: true }]; }));
+  return Object.fromEntries(LEAN_FRAMES.map(f => { const id = f === 'spotted' ? FAKE_A.spotted : f === 'tell' ? FAKE_A.tell : FAKE_A.frame, [ax, ay, mode] = LEAN_ANCHOR[id]; return [f, { img: stillImage(id), ax, ay, mode }]; }));
 }
 function leanSet(act: string) {
   const set = (LEAN_SETS as readonly string[]).includes(act) ? LEAN_FRAMES.map(f => leanSpriteId(act as LeanSet, f)) : null;
@@ -1751,7 +1751,7 @@ function drawSmallPieces() {
   if (rs === 'lean') rsSmallCanvas.style.cursor = 'none'; else if (rsSmallCanvas.style.cursor === 'none') rsSmallCanvas.style.cursor = '';   // leaning, the pointer is his head (only then: the hover's pointer stays)
   if (!rs) { rsSmallHits = []; return; }
   if (rs !== 'turn' && now - rsSmallAt < 33) return; rsSmallAt = now;
-  if (rs === 'lean') { const lv = leanView(t); leanLastView = lv; rsSmallCtx.drawImage(PK.lean({ ...lv, art: leanArt(lv.act), roomPix: leanRooms(), bathProps: { img: stillImage('lean_bath_props'), at: BATH_PROPS }, bowl: { img: stillImage('lean_couch_bowl'), at: COUCH_BOWL }, bed: LEAN_BED, bedShadow: stillImage('lean_bed_shadow'), hint: leanHintOn(), hand: stillImage('lean_hand'), seePx: T.LEAN_SEE_PX }), 0, 0); leanSee(PK.leanSeen()); rsSmallHits = []; return; }
+  if (rs === 'lean') { const lv = leanView(t); leanLastView = lv; rsSmallCtx.drawImage(PK.lean({ ...lv, art: leanArt(lv.act), roomPix: leanRooms(), bathProps: { img: stillImage('lean_bath_props'), at: BATH_PROPS }, bed: LEAN_BED, bedShadow: stillImage('lean_bed_shadow'), hint: leanHintOn(), hand: stillImage('lean_hand'), seePx: T.LEAN_SEE_PX }), 0, 0); leanSee(PK.leanSeen()); rsSmallHits = []; return; }
   if (rs === 'turn') { drawLeanTurn(t); rsSmallHits = []; return; }
   const bg = now - rsSmallBg > 250 ? rsCanvas : null; if (bg) rsSmallBg = now;
   const what = p?.id === 'charge' ? 'Charging your phone' : p?.id === 'towel' ? 'Bringing her a towel' : p?.id === 'wine' ? 'Bringing her wine' : 'Away from the PC';   // the away card says why (V13)

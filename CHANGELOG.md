@@ -3,6 +3,12 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.416.0 (2026-12-23)
+
+- **No snack bowl stands on the couch by itself any more** (Fixes #591; Paweł, 22:06: it looks bad in the game). Neither his picture (0.414.0) nor the older code-drawn one, in a release too.
+  A bowl is there only when she holds it in her own picture: the couch fakeout's night.
+- Pictures only: the seeded sims are byte for byte the same.
+
 ## 0.415.0 (2026-12-23)
 
 - **The couch: her first picture and spotted, redrawn at the new height (#590).** Paweł's two pictures, at his own size and place in the living room.
