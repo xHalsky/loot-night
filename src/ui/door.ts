@@ -12,7 +12,7 @@ import { on } from '../systems/week';
 import { ACT_BY_ID } from '../data/apartment';
 import { PLAN_WALLS, PLAN_YOU } from './plan';
 import { drawDisplay } from '../text/atlas';
-import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_POSE_UP, LEAVE_WEAR, DOOR_HEAD, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, lapLightId, LAP_LIGHT_IDS, FAKE_DOOR, FAKE_LEAVE, BEAT_DOOR, BEAT_POUT, BEAT_LEAVE, FAKE_PEEK_X, FAKE_JUMP_FEET, FAKE_HEAD, type DoorPose } from '../data/herSprites';
+import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_POSE_UP, LEAVE_WEAR, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, lapLightId, LAP_LIGHT_IDS, FAKE_DOOR, FAKE_LEAVE, BEAT_DOOR, BEAT_POUT, BEAT_LEAVE, FAKE_PEEK_X, FAKE_JUMP_FEET, type DoorPose } from '../data/herSprites';
 import { lapLightLevel, lapLightOff } from '../render/lapLight';
 const DOOR_IDS = DOOR_POSES.map(doorSpriteId);
 export const CORRIDOR_ART = 'corridor';   // the doorway's painted corridor (0.262.0)
@@ -56,7 +56,7 @@ export const setDoorSpriteArt = (a: typeof spriteArt) => { spriteArt = a; };
 let inSince = -1;   // when she came into the doorway (the panel's clock): the peek pose while she checks (view only)
 /** Her sprite in the doorway this frame (0.238.0, #338): which pose, where its canvas sits and what clips it, in her panel's grid px.
  *  The panel draws it raw over its dither (render/page/her.js); null while the code-drawn her shows (no sprites: a release build). */
-export interface DoorSprite { id: string; img: HTMLImageElement; pose: DoorPose | HallPose | 'lap' | 'leaving'; x: number; y: number; clip: [number, number, number, number]; hole: [number, number, number, number] | null }
+export interface DoorSprite { id: string; img: HTMLImageElement; pose: DoorPose | HallPose | 'lap' | 'leaving'; x: number; y: number; clip: [number, number, number, number] }
 let doorSprite: DoorSprite | null = null;
 export const doorSpriteNow = () => doorSprite;
 /** The shower daydream's picture this frame (0.243.0, #344): its centre and the bubble's radius in her panel's grid px, and how thick
@@ -120,7 +120,7 @@ export function drawDoor(c: CanvasRenderingContext2D) {
       c.save(); c.beginPath(); c.rect(X0, TOP, DW, H); c.clip();
       c.fillStyle = 'rgba(60,30,10,.35)'; c.beginPath(); c.ellipse((gx + DOOR_SPRITE.feetCol) * 2 - OFF, BOT - 6, 30, 6, 0, 0, Math.PI * 2); c.fill();
       c.restore();
-      doorSprite = { id: leaveId, img: spriteArt!.img(leaveId)!, pose: 'leaving', x: gx, y: gy, clip: [(X0 + OFF) / 2, (X0 + DW + OFF) / 2, TOP / 2, BOT / 2], hole: null };
+      doorSprite = { id: leaveId, img: spriteArt!.img(leaveId)!, pose: 'leaving', x: gx, y: gy, clip: [(X0 + OFF) / 2, (X0 + DW + OFF) / 2, TOP / 2, BOT / 2] };
     } else if (!onLap()) {   // on your lap (#86) she's in the room with you, not in the doorway
     const look = herLook(v.bed ? 'night' : v.from ?? 'tv');   // come to bed: your hoodie (#89); the set and her gifts (#90, #91)
     const face = herFace(v, n!.catches, n!.mood, t);
@@ -136,21 +136,17 @@ export function drawDoor(c: CanvasRenderingContext2D) {
       const gx0 = DOOR_POSE_X[pose] ?? Math.round((X0 + DW / 2 + 4 + OFF) / 2) - DOOR_SPRITE.feetCol, gy = Math.round(feet / 2) - DOOR_SPRITE.feetRow - (v.kind === 'tease' && (v.fakeout || v.beat) ? 0 : DOOR_POSE_UP[pose] ?? 0);
       const gxStand = Math.round((X0 + DW / 2 + 4 + OFF) / 2) - DOOR_SPRITE.feetCol;
       const gx = fk === 'peek' ? FAKE_PEEK_X : fk === 'jump' ? Math.round((X0 + DW / 2 + 4 + OFF) / 2) - FAKE_JUMP_FEET : gx0;
-      const [hx, hy] = fk ? FAKE_HEAD[fk] : DOOR_HEAD[pose], ex = (gx + hx) * 2 - OFF + 34, ey = (gy + hy) * 2 - 6;   // the emote over her head, as before
       if (pose !== 'peek_around' && fk !== 'peek') {   // her contact shadow (peeking round the frame, her feet are out of sight)
         c.save(); c.beginPath(); c.rect(X0, TOP, DW, H); c.clip();
         c.fillStyle = 'rgba(60,30,10,.35)'; c.beginPath(); c.ellipse((gx + DOOR_SPRITE.feetCol) * 2 - OFF, feet, 30, 6, 0, 0, Math.PI * 2); c.fill();
         c.restore();
       }
-      emote(c, ex, ey, face, t);
-      const shown = !!face && ['suspicious', 'angry', 'furious', 'smile', 'blush', 'wink', 'pout', 'sleepy'].includes(face);
-      doorSprite = { id: doorSpriteId(pose), img: spriteArt.img(doorSpriteId(pose))!, pose, x: gx, y: gy, clip: [(X0 + OFF) / 2, (X0 + DW + OFF) / 2, TOP / 2, BOT / 2],
-        hole: shown ? [Math.floor((ex - 14 + OFF) / 2), Math.floor((ey - 16) / 2), 15, 18] : null };   // the emote stays on top of her
+      doorSprite = { id: doorSpriteId(pose), img: spriteArt.img(doorSpriteId(pose))!, pose, x: gx, y: gy, clip: [(X0 + OFF) / 2, (X0 + DW + OFF) / 2, TOP / 2, BOT / 2] };
       const bd = v.kind === 'tease' && v.beat && spriteArt.ready(Object.values(BEAT_DOOR)) ? BEAT_DOOR[v.beat] : null;   // the drop beat (E4, #537)
-      if (bd) { const id = v.result === 'pout' && spriteArt.ready([BEAT_POUT]) ? BEAT_POUT : bd; doorSprite = { ...doorSprite, id, img: spriteArt.img(id)!, x: gxStand, y: gy, hole: null }; }
+      if (bd) { const id = v.result === 'pout' && spriteArt.ready([BEAT_POUT]) ? BEAT_POUT : bd; doorSprite = { ...doorSprite, id, img: spriteArt.img(id)!, x: gxStand, y: gy }; }
       if (fk) {   // D1's fingers over the frame (the clip 8 px past the doorway), D2's arms past the doorway (her panel's width)
         const id = FAKE_DOOR[fk];
-        doorSprite = { id, img: spriteArt.img(id)!, pose, x: gx, y: gy, clip: fk === 'peek' ? [(X0 + OFF) / 2, (X0 + DW + OFF) / 2 + 8, TOP / 2, BOT / 2] : [0, 999, TOP / 2, BOT / 2], hole: doorSprite.hole };
+        doorSprite = { id, img: spriteArt.img(id)!, pose, x: gx, y: gy, clip: fk === 'peek' ? [(X0 + OFF) / 2, (X0 + DW + OFF) / 2 + 8, TOP / 2, BOT / 2] : [0, 999, TOP / 2, BOT / 2] };
       }
     } else {
     c.save(); c.beginPath(); c.rect(X0, TOP, DW, H); c.clip();
@@ -164,7 +160,6 @@ export function drawDoor(c: CanvasRenderingContext2D) {
     const item = lean ? 'none' : snack ? 'platephone' : look.item;
     drawHer(c, cx, top, s, { outfit: look.outfit, item, face, pose: lean ? 'lean' : 'stand', blink: face !== 'wink' && (t % 3.7) < 0.12, feet: look.feet, gaze: snack && !glance ? 'down' : undefined });
     c.restore();
-    emote(c, cx + 34, top - 6, face, t);
     }
     }
   } else {
@@ -283,7 +278,7 @@ function room(c: CanvasRenderingContext2D, t: number) {
       const v = n.visit, face = lapFace(!!v.chat?.mouse, v.chat?.last ?? -1);
       // lit by the monitor (0.256.0): one of four baked light levels, flickering low, flashing on the battle's big moments (render/lapLight.ts)
       const id = spriteArt.ready(LAP_LIGHT_IDS) ? lapLightId(face, lapLightLevel(n, t, reducedMotion())) : lapSpriteId(face);
-      doorSprite = { id, img: spriteArt.img(id)!, pose: 'lap', x: 0, y: 0, clip: [0, VW / 2 + OFF, 0, DOOR_H / 2], hole: null };
+      doorSprite = { id, img: spriteArt.img(id)!, pose: 'lap', x: 0, y: 0, clip: [0, VW / 2 + OFF, 0, DOOR_H / 2] };
     } else if (onLap()) {   // the lap sit (#86): she sits on his lap facing the monitor (and the camera), him behind her; a stand-in for Paweł's art
       const v = n.visit, look = herLook(v.from ?? 'tv'), last = v.chat?.last ?? -1;
       const face: Face = lapFace(!!v.chat?.mouse, last);
@@ -465,7 +460,7 @@ function drawHallway(c: CanvasRenderingContext2D, x: number, y: number, w: numbe
     if (spriteArt?.ready(HALL_IDS)) {   // her sprite (0.241.0): its feet where the code-drawn her's are; the panel draws it raw, clipped to the gap
       const pose: HallPose = near ? (n.peekCaught ? 'hallway_caught' : 'hallway_near') : 'hallway_far', [fc, fr] = near ? HALL_FEET.near : HALL_FEET.far;
       const id = 'her_' + pose, gx = Math.round(((near ? HALL_X.near : HALL_X.far) + X0 - PX + OFF) / 2) - fc, gy = Math.round(feet / 2) - fr;
-      doorSprite = { id, img: spriteArt.img(id)!, pose, x: gx, y: gy, clip: [(x + OFF) / 2, (x + w + OFF) / 2, y / 2, (y + h) / 2], hole: null };
+      doorSprite = { id, img: spriteArt.img(id)!, pose, x: gx, y: gy, clip: [(x + OFF) / 2, (x + w + OFF) / 2, y / 2, (y + h) / 2] };
     } else drawHer(c, near ? HALL_X.near : HALL_X.far, feet - 239.5 * s, s, { outfit: look.outfit, item: look.item, face: near ? 'neutral' : 'smile', pose: 'stand', feet: look.feet });
   }
   c.restore();
@@ -483,15 +478,4 @@ function herFace(v: { checked: boolean; result: string; from?: string; kind?: st
   if (v.result === 'pass') return v.from === 'sleep' ? 'sleepy' : mood > 66 ? 'neutral' : 'smile';
   if (v.from === 'sleep') return 'pout';
   return mood > 66 ? 'angry' : 'suspicious';
-}
-/** A small reaction bubble over her head. */
-function emote(c: CanvasRenderingContext2D, x: number, y: number, f: Face, t: number) {
-  const sym: Partial<Record<Face, [string, string]>> = { suspicious: ['?', '#6a4a8a'], angry: ['!', '#e0304a'], furious: ['!!', '#e0304a'], smile: ['\u2665', '#e05a7a'], blush: ['\u2665', '#e05a7a'], wink: ['\u2665', '#e05a7a'], pout: ['...', '#6a4a8a'], sleepy: ['z', '#6a6aa8'] };
-  const e = sym[f];
-  if (!e) return;
-  const bob = Math.round(Math.sin(t * 4) * 2);
-  c.fillStyle = '#fff'; c.beginPath(); c.roundRect(x - 13, y - 13 + bob, 26, 22, 8); c.fill();
-  c.beginPath(); c.moveTo(x - 6, y + 8 + bob); c.lineTo(x - 12, y + 15 + bob); c.lineTo(x + 1, y + 8 + bob); c.fill();
-  c.strokeStyle = '#3a1d24'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(x - 13, y - 13 + bob, 26, 22, 8); c.stroke();
-  drawDisplay(c, 'int15', 15, e[0], x, y + 4 + bob, e[1], { align: 'c' });
 }

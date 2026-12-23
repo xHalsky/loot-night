@@ -1,6 +1,6 @@
 # Her doorway sprites (0.238.0, #338; docs/design/her-sprites.md) in the browser: the pose table walked visit by visit and answer by
 # answer, each pose drawn 1:1 against its PNG in her panel (raw, never through the panel's dither), no pixel of her outside her 24
-# colours, the emote on top of her, peek_around's cut edge under the doorway's frame; at x2 and x3 the same through the stage.
+# colours, nothing drawn over her (the reaction bubbles are gone), peek_around's cut edge under the doorway's frame; at x2 and x3 the same through the stage.
 # `python3 test/doorsprites.py release` builds a release (every own/ file faked) and checks the code-drawn her shows, no sprite.
 # The hallway's three sprites (0.241.0) through the peek's gap; the shower daydream at four fog levels (0.243.0). Stills: test/shots/doorsprites_*.png and the sheets test/shots/doorsprites_sheet_x2.png, _x3.png.
 import asyncio, os, io, sys, json, base64, subprocess, tempfile, re
@@ -65,7 +65,7 @@ async def main():
                     await ev("n.visit.stage='idle'; 0"); await pg.wait_for_timeout(150)
                 if not name.startswith('hall'): await ev(BASE + js + "0"); await pg.wait_for_timeout(300 if name != 'peek_believed' else 1100)
                 if name == 'tease_escalated': await ev("n.say = []; 0"); await pg.wait_for_timeout(60)   # her bubble covers her raised hands: not here
-                d = await pg.evaluate("()=>{const d=window.__lootnight.doorSprite(); return d && {id:d.id, pose:d.pose, x:d.x, y:d.y, clip:d.clip, hole:d.hole}}")
+                d = await pg.evaluate("()=>{const d=window.__lootnight.doorSprite(); return d && {id:d.id, pose:d.pose, x:d.x, y:d.y, clip:d.clip}}")
                 if REL and name.startswith('hall'):
                     check(d is None, f'{name}: release: no sprite, the code-drawn her in the hallway'); continue
                 if REL:   # no sprite; the code-drawn her stands in the doorway (her pixels, not the hallway's, in its middle)
@@ -78,17 +78,16 @@ async def main():
                 if not d: continue
                 panel = png(await pg.evaluate("()=>document.getElementById('herArea').toDataURL()"))
                 back = None
-                if k > 1:   # through the stage at x2 / x3 (read a frame later: compared on her pixels only, the emote bobs)
+                if k > 1:   # through the stage at x2 / x3 (read a frame later: compared on her pixels only)
                     back = png(await pg.evaluate("()=>__lnScale().backing()")); blk = back.reshape(360, k, 640, k, 3)
                     check((blk == blk[:, :1, :, :1, :]).all(), f'{name} x{k}: every grid pixel a flat {k}x{k} block (no smoothing)')
                     sheet.append((name, Image.fromarray(back[:185 * k, :148 * k])))
                 spr = np.asarray(Image.open(f'src/assets/her/placeholder/{d["id"]}.png').convert('RGBA'))
-                x0, x1, y0, y1 = d['clip']; hole = d['hole']; tot = same = off = bsame = 0
+                x0, x1, y0, y1 = d['clip']; tot = same = off = bsame = 0
                 for j in range(spr.shape[0]):
                     for i in range(spr.shape[1]):
                         x, y = d['x'] + i, d['y'] + j
                         if spr[j, i, 3] < 128 or not (x0 <= x < x1 and y0 <= y < y1): continue
-                        if hole and hole[0] <= x < hole[0] + hole[2] and hole[1] <= y < hole[1] + hole[3]: continue
                         tot += 1; px = tuple(panel[y, x]); same += px == tuple(spr[j, i, :3]); off += px not in PAL
                         if back is not None: bsame += tuple(back[y * k, x * k]) == tuple(spr[j, i, :3])
                 if back is not None: check(bsame / max(tot, 1) >= 0.97, f'{name} x{k}: drawn 1:1 through the stage ({bsame}/{tot} px)')
@@ -107,8 +106,6 @@ async def main():
                     spr = np.asarray(Image.open('src/assets/her/placeholder/her_hallway_far.png').convert('RGBA'))[..., 3] >= 128
                     right = d['x'] + int(np.nonzero(spr.any(0))[0].max()); wall = (150 + (300 - 160) / 2.16 + 8) / 2
                     check(right <= wall - 4, f'hall_far: clear of the right wall (her right edge at grid x {right}, the wall at {wall:.1f})')
-                if name == 'sweet':
-                    check(hole is not None, 'an emote over her head is left on top of her (its box is not overdrawn)')
             # the shower daydream (0.243.0, #344): the picture raw in its own 24 inside the bubble, the fog dithered over it
             DPAL = {tuple(c) for c in np.asarray(Image.open('src/assets/her/placeholder/her_daydream_shower.png').convert('RGB')).reshape(-1, 3)}
             dsheet = []

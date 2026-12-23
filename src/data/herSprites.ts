@@ -27,11 +27,6 @@ export const DOOR_POSE_UP: Partial<Record<DoorPose, number>> = { tease_stretch: 
 export const FAKE_LEAVE = 'her_fake_leaving';
 /** She walks away in what she wore at the door; every other pose is the tee (her_leaving, her_leaving_smile). No picture: the door shuts at once. */
 export const LEAVE_WEAR: Partial<Record<DoorPose, string>> = { come_to_bed: 'her_leaving_tank', towel: 'her_leaving_towel', towel_happy: 'her_leaving_towel', pink_door: FAKE_LEAVE };
-/** Her head's top row and centre column in each pose's canvas: where her emote goes. */
-export const DOOR_HEAD: Record<DoorPose, [number, number]> = {
-  stand_neutral: [52, 7], stand_smile: [52, 7], stand_pout: [52, 7], plate: [52, 7], tease_lean: [57, 9], tease_stretch: [66, 23], blown_kiss: [52, 8],
-  come_to_bed: [53, 7], towel: [52, 8], towel_happy: [52, 8], pink_door: [52, 8], peek_around: [48, 15], ask: [52, 7], suspicious: [52, 7], tea: [52, 7], hurt: [52, 7],
-};
 
 /** What a doorway visit shows (view only: no rule reads it). The visit's own fields, and how long she has stood in the doorway. */
 export interface PoseVisit {
@@ -173,5 +168,3 @@ export const FAKE_DOOR = { peek: 'her_fake_peek', jump: 'her_fake_jump' } as con
 /** D1's cut edge (column 102, the slab's left edge) on the doorway's right edge, grid x 120, as peek_around's; its fingers (columns
  *  102 to 105) draw over the frame. D2's canvas is 117 wide, her standing foot's centre on column 59 (the usual feet column is 53). */
 export const FAKE_PEEK_X = 120 - 102, FAKE_JUMP_FEET = 59;
-/** Their heads (as DOOR_HEAD: the head's centre column, its top row), for her emote. */
-export const FAKE_HEAD: Record<keyof typeof FAKE_DOOR, [number, number]> = { peek: [80, 10], jump: [58, 8] };

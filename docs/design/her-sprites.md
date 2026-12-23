@@ -126,7 +126,7 @@ In `claude/loot-night-decisions.md` (2026-12-09 and 2026-12-10, design chat; bat
 
 **0.238.0, the doorway (#338).** 14 poses (not `leaving`, `leaving_2`) in `src/assets/her/placeholder/her_<pose>.png`, the batch's
 files as they are; the pose table and the placement in `src/data/herSprites.ts`. Her panel (`render/page/her.js`) draws the webcam's
-dither first, then her sprite's own pixels raw (clipped to the doorway, her emote's box left to the webcam), then its UI: no
+dither first, then her sprite's own pixels raw (clipped to the doorway), then its UI: no
 structural change was needed (the panel already builds its picture in its own grid-sized buffer). The canvas's feet line (row 154,
 column 53) sits where the code-drawn her's feet were (grid 76, 182). `peek_around` sits with its cut column 65 on grid x 120, the
 doorway's right edge; `tease_lean` mirrored (0.239.1, #340: on the left she leaned on the open door; the code-drawn her leaned on the right-hand frame),

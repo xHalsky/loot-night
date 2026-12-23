@@ -258,38 +258,68 @@ function pill9(x, y, w, h, top, bot, o = {}) {   // her pink answer: a name and 
   text(top, x + 4, y + 3, 'tiny', off ? C9.lilac : C9.plum);
   if (bot) text(bot, x + 4, y + 10, 'tiny', off ? C9.pink : o.botCol ?? C9.purple);
 }
-// What she says (#139): a speech bubble on her panel, as comics and manga draw a voice from behind a door. The door
-// shut: over its upper half, a short tail toward the door's latch side, where she is; the door open (she is in view):
-// above her head, the short tail down toward her, her face clear. Only the direction (#143, Paweł: a normal short
-// tail). A wavy outline for her ordinary lines (muffled through the door), a spiky burst when she shouts (a '!').
-// White, ink outline, her words in plum; drawn over the webcam, under nothing.
-const SAY_SEAM = [120, 84];   // the door's opening edge (door.ts X0 + DW, in the panel's px), a little above the handle
-const SAY_HEAD = [68, 42];    // her head in the open doorway (door.ts)
-const SAY_TAIL = 8;           // how far the tail reaches out of the bubble
-function sayBubble(str, open = false, typed = str.length) {   // typed: how many letters are in so far (0.264.0: her bubble types in; its size is the whole line's, so it never resizes)
-  const lines = wrap9(str, 90).slice(0, 4), tw = Math.max(...lines.map((l) => measure(l, 'tiny'))), shout = /!/.test(str);
-  const w = tw + (shout ? 38 : 18), h = lines.length * 8 + (shout ? 22 : 12);
-  const x = open ? Math.max(3, Math.min(HP_W - 3 - w, SAY_HEAD[0] - w / 2)) : Math.max(4, 114 - w), y = open ? Math.max(1, SAY_HEAD[1] - 4 - SAY_TAIL - h) : shout ? 20 : 24;
+// What she says (#139): a speech bubble on her panel. In sight (the doorway, or the hallway through the crack) its tail points
+// at her head, wherever the pose has it: the head is measured in the picture itself (herHead), so a redrawn or a new pose needs no
+// number. Out of sight (the door shut) the same tail goes down toward where she stands and fades into the wood, dithered out from its middle
+// (Paweł, 2026-12-23: B; the inward notch was A). A wavy outline for her ordinary lines, a spiky burst when she shouts (a '!'). White, ink
+// outline, her words in plum; drawn over the webcam, under nothing.
+const SAY_BEHIND = [76, 35];  // her head in the doorway when no picture says: behind the shut door, or the code-drawn her (door.ts)
+const SAY_TAIL = 8;           // how far the tail reaches out of the bubble 
+const SAY_FADE = 28;         // out of sight: the tail's whole length under the bubble, fading into the door
+const SAY_BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map((r) => r.map((v) => (v + 0.5) / 16));
+const HER_HEADS = new Map();  // img -> her head in it: [centre column, the hair's top row]
+/** Her head in a picture of her: her hair's first rows (dark, at least 8 px across, so raised hands and their outlines don't count). */
+function herHead(img) {
+  let hd = HER_HEADS.get(img); if (hd) return hd;
+  const { w, h, px } = herSpritePix(img), dark = (i, j) => { const p = (j * w + i) * 4; return px[p + 3] >= 128 && px[p] + px[p + 1] + px[p + 2] < 200; };
+  let top = -1;
+  for (let j = 0; j < h && top < 0; j++) { let n = 0; for (let i = 0; i < w; i++) { n = dark(i, j) ? n + 1 : 0; if (n >= 8) { top = j; break; } } }
+  const xs = []; for (let j = Math.max(0, top); j < Math.min(h, top + 14); j++) for (let i = 0; i < w; i++) if (dark(i, j)) xs.push(i);
+  xs.sort((a, b) => a - b); hd = xs.length ? [xs[xs.length >> 1], top] : [w >> 1, 0];
+  HER_HEADS.set(img, hd); return hd;
+}
+/** Where her head is on her panel, or null when she is out of sight. */
+function herHeadAt(sp, open) {
+  if (sp && sp.pose !== 'lap') { const [hx, hy] = herHead(sp.img), x = sp.x + hx, y = sp.y + hy; if (x >= sp.clip[0] && x < sp.clip[1]) return [x, y]; }
+  return open ? SAY_BEHIND : null;
+}
+let SAY_BOX = null;   // the line's box: it stays put while she moves or changes pose, only the tail follows her head (unless it would cover her face)
+function sayBubble(str, open = false, typed = str.length, sp = null) {   // typed: how many letters are in so far (0.264.0: her bubble types in; its size is the whole line's, so it never resizes)
+  const head = herHeadAt(sp, open), at = head ?? SAY_BEHIND;
+  const cut = [90, 106, 118].map((m) => wrap9(str, m)), lines = (cut.find((l) => l.length <= 2) ?? cut[2]).slice(0, 4);   // two rows if they fit the panel: a tall bubble would sit on her head
+  const tw = Math.max(...lines.map((l) => measure(l, 'tiny'))), shout = /!/.test(str);
+  const w = Math.min(HP_W - 6, tw + (shout ? 38 : 18)), h = lines.length * 8 + (shout ? 22 : 12) + (lines.length > 2 ? 5 : 0);   // three rows: room for the first one's corners
+  // above her head; through the crack, under the red bar, or left of her when there is no room above; the door shut: over its upper half
+  const lift = head && open && Math.abs(at[1] - SAY_BEHIND[1]) <= 10 ? Math.min(at[1], SAY_BEHIND[1]) : at[1], room = lift - 3 - SAY_TAIL - h, min = open ? 1 : 14;
+  let x = Math.round(Math.max(3, Math.min(HP_W - 3 - w, at[0] - w / 2))), y = head ? Math.max(min, room) : 18;
+  if (head && !open && y + h > at[1] - 3) { x = Math.round(Math.max(3, at[0] - 14 - w)); y = 18; }
+  const covers = (B) => head && B.x < at[0] + 12 && B.x + w > at[0] - 12 && B.y + h > at[1] + 2 && B.y < at[1] + 24;
+  if (SAY_BOX && SAY_BOX.str === str && (y + h > at[1] + 2 ? SAY_BOX.y <= y : !covers(SAY_BOX))) ({ x, y } = SAY_BOX); else SAY_BOX = { str, x, y };
   const cx = x + w / 2, cy = y + h / 2, a = w / 2, b = h / 2, amp = shout ? 0.3 : 0.05, freq = shout ? 9 : 13;
   const inB = (px, py) => {
     const u = (px + 0.5 - cx) / a, v = (py + 0.5 - cy) / b, r = Math.pow(Math.abs(u) ** 3 + Math.abs(v) ** 3, 1 / 3);
     const th = Math.atan2(v * b, u * a), wv = shout ? Math.abs(((th * freq / Math.PI) % 2 + 2) % 2 - 1) : 0.5 + 0.5 * Math.cos(th * freq);
     return r <= 1 - amp * wv;
   };
-  // the tail: a short wedge from the bubble's rim toward her (the door's latch side, or her in the doorway)
-  const aim = open ? [SAY_HEAD[0] + 2, SAY_HEAD[1]] : SAY_SEAM;
-  const base = open ? [Math.round(cx) + 2, y + h - 2] : [x + w * 0.78, y + h * 0.82];
-  const dx = aim[0] - base[0], dy = aim[1] - base[1], dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl;
-  const T = [base[0] + ux * (SAY_TAIL + 4), base[1] + uy * (SAY_TAIL + 4)], b1 = [base[0] - uy * 4, base[1] + ux * 4], b2 = [base[0] + uy * 4, base[1] - ux * 4];
-  const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
-  const inT = (px, py) => {
-    const P = [px + 0.5, py + 0.5], d1 = side(b1, b2, P), d2 = side(b2, T, P), d3 = side(T, b1, P);
-    return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+  const tri = (p, q, r) => {
+    const sd = (m, n, o) => (n[0] - m[0]) * (o[1] - m[1]) - (n[1] - m[1]) * (o[0] - m[0]);
+    return (px, py) => { const P = [px + 0.5, py + 0.5], d1 = sd(p, q, P), d2 = sd(q, r, P), d3 = sd(r, p, P); return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)); };
   };
-  const x0 = Math.floor(Math.min(x, T[0])) - 2, x1 = Math.ceil(Math.max(x + w, T[0])) + 2, y0 = y - 2, y1 = Math.ceil(Math.max(y + h, T[1])) + 2, M = new Map();
-  const inside = (px, py) => { const k = px + ',' + py; if (!M.has(k)) M.set(k, inB(px, py) || inT(px, py)); return M.get(k); };
+  const m = Math.min(14, w / 3), bx = Math.max(x + m, Math.min(x + w - m, at[0]));   // where the tail leaves the bubble: over her head if it can
+  let tail, T = [bx, y + h];
+  if (!head) {   // out of sight: straight down, to where she stands behind the door
+    T = [bx - 3, y + h + SAY_FADE]; tail = tri([bx - 9, y + h * 0.7], [bx + 7, y + h * 0.7], T);
+  } else {
+    const below = at[1] >= y + h - 6, B0 = below ? [bx, y + h * 0.7] : [x + w * 0.8, cy + 1], rim = below ? h * 0.3 : w * 0.2;
+    const aim = below ? [at[0], Math.max(at[1] - 2, Math.min(at[1] + 9, y + h + 4))] : [at[0] - 12, at[1] + 10];   // just over her hair, or her face's side; under a tall bubble on into her fringe, never to her eyes
+    const dx = aim[0] - B0[0], dy = aim[1] - B0[1], d = Math.hypot(dx, dy) || 1, L = Math.min(d, rim + SAY_TAIL * 2), ux = dx / d, uy = dy / d;
+    T = [B0[0] + ux * L, B0[1] + uy * L]; tail = tri([B0[0] - uy * 5, B0[1] + ux * 5], [B0[0] + uy * 5, B0[1] - ux * 5], T);
+  }
+  const x0 = Math.floor(Math.min(x, T[0])) - 2, x1 = Math.ceil(Math.max(x + w, T[0])) + 2, y0 = Math.floor(y) - 2, y1 = Math.ceil(Math.max(y + h, T[1])) + 2, M = new Map();
+  const inside = (px, py) => { const k = px + ',' + py; if (!M.has(k)) M.set(k, inB(px, py) || tail(px, py)); return M.get(k); };
   for (let py = y0; py <= y1; py++) for (let px = x0; px < x1; px++) {
     if (!inside(px, py)) continue;
+    if (!head && py > y + h && (py - y - h) / SAY_FADE > 0.12 + 0.8 * SAY_BAYER[py & 3][px & 3]) continue;   // into the wood
     putI(px, py, !inside(px - 1, py) || !inside(px + 1, py) || !inside(px, py - 1) || !inside(px, py + 1) ? C9.void : C9.moon);
   }
   let used = 0;
@@ -297,7 +327,9 @@ function sayBubble(str, open = false, typed = str.length) {   // typed: how many
     const take = Math.max(0, Math.min(l.length, typed - used)); used += l.length + 1;
     if (take > 0) text(l.slice(0, take), Math.round(Math.round(cx) - measure(l, 'tiny') / 2), Math.round(cy - lines.length * 4) + 1 + k * 8, 'tiny', C9.plum);
   });
+  SAY_LAST = { x, y, w, h, lines: lines.length, head, tip: T.map(Math.round) };
 }
+let SAY_LAST = null;   // the last bubble drawn, for test/saybubble.py
 function herUILive(st, t) {
   // P4 (#283): the whole band is drawn from the first frame, the first Monday's allowance and turn included (the old
   // `bare` panel skipped it, and the reused ImageData kept the last window's pixels there: a frozen question)
@@ -376,7 +408,7 @@ function herUILive(st, t) {
     text(N0.label, 8, y + 5, 'tiny', alarm ? C9.crimson : warn ? C9.brown : C9.rose);
     wrap9(N0.body, 128).slice(0, Math.max(2, Math.floor((h - 15) / 8))).forEach((l, k) => text(l, 8, y + 13 + k * 8, 'tiny', C9.plum));
   }
-  if (st.say) sayBubble(st.say.text, st.say.open, st.say.typed);   // what she says, from behind the door (#139)
+  if (st.say) sayBubble(st.say.text, st.say.open, st.say.typed, st.sprite);   // what she says, from behind the door (#139)
   // her stats (stage layouts §3): a sunken card anchored 3 px above the panel's bottom, one row per meter that is on tonight, 10 px apart.
   // A row that goes within a night is replaced in its place (asleep, the Noise row becomes Waking): nothing moves within a night.
   const HS = st.stats;
@@ -412,7 +444,7 @@ function card9(x, y, w, h) {
   }
 }
 // Her sprite in the doorway (0.238.0, #338): drawn RAW in its own 24 colours (docs/design/her-sprites.md), after the webcam's dither and
-// under the UI, the way the scene frame draws its pictures; clipped to the doorway, the emote's box left to the webcam (it is on top).
+// under the UI, the way the scene frame draws its pictures; clipped to the doorway.
 const HER_SPRITE_PIX = new Map();   // img -> its RGBA, decoded once
 function herSpritePix(img) {
   let d = HER_SPRITE_PIX.get(img);
@@ -420,12 +452,11 @@ function herSpritePix(img) {
   return d;
 }
 function herSprite(D, sp) {
-  const { w, h, px } = herSpritePix(sp.img), [cx0, cx1, cy0, cy1] = sp.clip, hole = sp.hole;
+  const { w, h, px } = herSpritePix(sp.img), [cx0, cx1, cy0, cy1] = sp.clip;
   for (let j = 0; j < h; j++) {
     const y = sp.y + j; if (y < cy0 || y >= cy1 || y >= VIEW_H) continue;
     for (let i = 0; i < w; i++) {
       const x = sp.x + i, p = (j * w + i) * 4; if (x < cx0 || x >= cx1 || px[p + 3] < 128) continue;
-      if (hole && x >= hole[0] && x < hole[0] + hole[2] && y >= hole[1] && y < hole[1] + hole[3]) continue;
       const q = (y * HP_W + x) * 4; D[q] = px[p]; D[q + 1] = px[p + 1]; D[q + 2] = px[p + 2];
     }
   }
@@ -448,7 +479,7 @@ function drawHerLive(src, st, t) {
   if (!HER_CANVAS) { HER_CANVAS = document.createElement('canvas'); HER_CANVAS.width = HP_W; HER_CANVAS.height = HP_H; }
   // the UI is drawn again only when what it shows changes (its blinking lines tick at 4 Hz)
   const blink = st.note?.tone === 'alarm' || st.win?.line2 === 'alarm' ? Math.floor(t * 4) & 1 : 0;
-  const key = JSON.stringify([st.mood, st.heard, st.note, st.win, st.chat, st.stats, st.hover, st.gwTag, st.say, blink, st.win && (st.win.pink || st.win.line2) ? Math.floor(t * 8) : 0]);   // a blinking top line redraws
+  const key = JSON.stringify([st.mood, st.heard, st.note, st.win, st.chat, st.stats, st.hover, st.gwTag, st.say, st.say && herHeadAt(st.sprite, st.say.open), blink, st.win && (st.win.pink || st.win.line2) ? Math.floor(t * 8) : 0]);   // a blinking top line redraws
   if (!HER_UI || HER_UI.key !== key) {
     setRes(HP_W, HP_H); CLIP = null;
     const G = buf('herPC', HP_W, HP_H); G.I.fill(-1); bind(G);

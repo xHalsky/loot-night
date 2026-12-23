@@ -94,10 +94,12 @@ corner draws.
 game chat: every quote in one of her lines (the HER tag, or a `[Her]` line from anywhere; not one named after
 someone else, "You: ...") becomes a speech bubble on her panel (`core/fx.ts` `herWords`, `say`; `n.say`, her.js
 `sayBubble`), and what happened around it stays in the feed ("CAUGHT!", "She takes the plate back. Mood +5."). The
-door shut: a white bubble over the door's upper half with a short tail toward the door's latch side, where she is;
-a softly wavy outline for an ordinary line (muffled), a spiky burst when she shouts (a '!'). The door open, she in
-view: the bubble above her head, its short tail down toward her, her face clear. The tail is a comic's short wedge,
-only the direction (#143, Paweł; it ran into the door's seam and was cut there in 0.102.0). It **types in letter by letter with the typing blip** (`HER_SAY_CPS` 30; her voice on the desk, 0.264.0, `claude/loot-night-her-voice.md`; the box is
+door shut: a white bubble over the door's upper half whose tail goes down toward where she stands and fades into the wood, dithered
+out (Paweł's B, 0.404.0, #575; rejected: A, manga's inward notch, which reads as a dent). A softly wavy outline for an ordinary line, a spiky
+burst when she shouts (a '!'). She in view, in the doorway or through the crack: a short tail that points at her head in
+every pose (`herHead` measures the head in the picture itself, so a new or redrawn picture needs no number), her eyes
+clear; the box stays put when her pose changes in mid-line, only the tail moves. No reaction bubbles (♥, ..., ?, !, z)
+over her any more: her pose and her words say it. (#143's short wedge stays for her in view.) `test/saybubble.py`. It **types in letter by letter with the typing blip** (`HER_SAY_CPS` 30; her voice on the desk, 0.264.0, `claude/loot-night-her-voice.md`; the box is
 the whole line's size, so it never resizes) and holds its typing time + 2.5 s + 0.06 s a letter, at most 8 s (`HER_SAY_HOLD_*`; the first
 Monday's question has its own hold). One at a time, the
 same line twice in a row once, a pile-up keeps the one showing and the two newest. Not when her own window already
@@ -450,8 +452,8 @@ The colours sit on her panel's PC-98 sixteen, so the dither keeps the cloth soli
 replaced by Paweł's placeholder sprites (AI direction tests from one character sheet: a black wavy shag with bangs, a white oversized
 tee, grey shorts, barefoot; one outfit for the alpha, so the outfits above and her gifts do not show on her in the doorway). 14
 poses, 106 x 159 each on one feet line (`src/assets/her/placeholder/her_<pose>.png`, `data/herSprites.ts`), drawn RAW in their
-shared 24 colours over her panel's dither and under its UI (`render/page/her.js` herSprite), clipped to the doorway, her emote left
-on top. Which pose (`doorPose`, view only; no rule reads it): a peek while she checks (her first `HER_PEEK_POSE_SEC` 1 s in the
+shared 24 colours over her panel's dither and under its UI (`render/page/her.js` herSprite), clipped to the
+doorway. Which pose (`doorPose`, view only; no rule reads it): a peek while she checks (her first `HER_PEEK_POSE_SEC` 1 s in the
 doorway) `peek_around`, its cut edge under the doorway's right frame; believed `stand_neutral`; an aside or a chat question `ask`;
 idle in Excel or the seal `suspicious`; after an answer sweet `stand_smile`, meh `stand_neutral`, rude `hurt`, silence `stand_pout`;
 the snack run and its Thursday glance `plate` (`stand_smile` once taken); the tea run `tea`; the tease `tease_lean` (on the right

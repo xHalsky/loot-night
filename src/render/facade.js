@@ -80,6 +80,8 @@ export const PK = {
   /** Her panel (V4, #69; grid doc 7b): the game's webcam canvas (296 x 532) dithered onto the grid, her PC-98 UI under it;
    *  148 x 360 and the UI's hit regions. */
   her: (src, st, t) => drawHerLive(src, st, t),
+  /** Her last speech bubble (test/saybubble.py): its box, its rows, her head on the panel (null: out of sight) and the tail's tip. */
+  sayLast: () => SAY_LAST,
   /** The energy break (V5, #70; grid doc 7c) over the right screen, 492 x 360: bg (the right screen, when it should be
    *  dimmed anew) or null, the game's view of the step; and its hit regions. ebWarm bakes ahead (ms), ebMap says where
    *  things are on screen, ebCursor gives the CSS cursor. */

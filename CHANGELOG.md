@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.404.0 (2026-12-23)
+
+- **Her speech bubble's tail points at her head** (Fixes #575; Paweł, 2026-12-23), in every pose, both fakeouts, the walk away and through the crack.
+  The head is measured in the picture, so a new or redrawn one needs no numbers. The box stays put when her pose changes in mid-line.
+- **With the door shut the tail fades into the wood**, so her voice comes from behind it (Paweł's B).
+- **The little reaction bubbles over her are gone** (the heart, "...", ?, !, z).
+- A three-line bubble no longer touches its first letter.
+- View only: the sims are byte for byte the same.
+
 ## 0.403.0 (2026-12-23)
 
 - **In the bath her hair is wet** (Fixes #574; Paweł's three pictures). They replace the ones with her hair up in a bun. Spotted has a picture of its own;

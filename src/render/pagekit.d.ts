@@ -96,6 +96,7 @@ declare module 'virtual:pagekit' {
     };
     ebCursor(kind: 'hand' | 'grab'): string;
     her(src: HTMLCanvasElement, st: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
+    sayLast(): { x: number; y: number; w: number; h: number; lines: number; head: [number, number] | null; tip: number[] | null } | null;
     desk(src: HTMLCanvasElement, st: unknown, t: number, phase?: 0 | 1 | 2): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; overlay: HTMLCanvasElement | null; shake: number } | null;
     /** The game chat (#138): its own layer; how far it scrolls (#140). */
     feed(rows: [string, string, string, string?][], youOn: boolean, off: number, drag: boolean): { canvas: HTMLCanvasElement; rect: number[]; max: number; stops: number[]; total: number; chip: number[] | null; off: number };
