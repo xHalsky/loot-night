@@ -31,7 +31,7 @@ room) is checked against that and corrected (`FIT` in `tools/art/her_lean_pass.p
 
 | Pictures | Were, against standing | Now |
 |---|---|---|
-| The couch's five | about 0.78 | x 1.28; the second since 0.414.0 (#589) is Paweł's `couch_2_new`, his own size and place, in front of the couch's back |
+| The couch's five | about 0.78 | x 1.28; the first, the second and spotted since 0.414.0 and 0.415.0 (#589, #590) are Paweł's, his own size and place; the second in front of the couch's back |
 | The fakeout on the couch, both | about 0.84 | x 1.24; since 0.413.0 (#588) Paweł's two new pictures, his own size and place in the room (`tools/art/fake_couch_pass.py`) |
 | Reading, all three | about 1.24 (bigger than sitting on the same bed) | x 0.8, further back on the bed: a little smaller than sitting |
 | The bath, all three | about 1.2 | x 0.87 round her place on the rim |

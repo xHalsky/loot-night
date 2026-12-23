@@ -100,7 +100,7 @@ export const bedroomPick = (day: number, seed = 0): 'call' | 'read' => (nightCoi
  *  back; 'rim' (the bath): that row on the tub's rim. One size for her in every room: 379 px standing, eyes to chin 24 to 26 px (docs/design/lean-rooms.md, Her size). */
 export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'rim']> = {
   her_lean_yoga_1: [29, 453, 'floor'], her_lean_yoga_spotted: [79, 393, 'floor'], her_lean_yoga_2: [217, 186, 'floor'], her_lean_yoga_3: [175, 78, 'floor'],
-  her_lean_couch_1: [40, 79, 'couch'], her_lean_couch_2: [84, 117, 'floor'], her_lean_couch_3: [86, 182, 'couch'], her_lean_couch_spotted: [31, 68, 'couch'],
+  her_lean_couch_1: [54, 141, 'couch'], her_lean_couch_2: [84, 117, 'floor'], her_lean_couch_3: [86, 182, 'couch'], her_lean_couch_spotted: [49, 142, 'couch'],
   her_lean_yoga_tell: [77, 383, 'floor'], her_lean_couch_tell: [28, 123, 'couch'],
   // the fakeout A (#527), Paweł's two made for this room (2026-12-23), where he put her in it (tools/art/fake_couch_pass.py). A2 is in front of the
   // couch's back, her forearms and the bowl on it: 'floor', nothing cut
